@@ -102,9 +102,9 @@ private theorem idPSU_exists_diagJ_of_torus {F : Type} [Field F] [Finite F] [Cha
     exact ⟨_, hd2, fun z hzm => by rw [hz z hzm, conj_eq_conjSU_diagJ hd1 hd2]⟩
   choose! T hT hTz using hdiag
   have hsr : ∀ k : Fin (n / 2), Pi.single k 1 ∈ (rootDatum hF n).roots := fun k =>
-    single_mem_roots (D := rootDatum hF n) k
+    AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem (D := rootDatum hF n) k
   have hnr : ∀ k : Fin (n / 2), -Pi.single k 1 ∈ (rootDatum hF n).roots := fun k =>
-    neg_single_mem_roots (D := rootDatum hF n) k
+    SeitzReduction.F4Pilot.neg_single_mem_roots (D := rootDatum hF n) k
   set Tp : Fin (n / 2) → Fin n → F := fun k => T (Pi.single k 1) with hTp
   have hTp0 : ∀ k s, Tp k s ≠ 0 := fun k s => ne_zero_of_unitary (hT _ (hsr k)) s
   set L : Fin (n / 2) := ⟨n / 2 - 1, by omega⟩ with hL
@@ -278,8 +278,8 @@ private theorem idPSU_suInnerDiagConj_three_small {F : Type} [Field F] [Finite F
       rw [hcomm, mul_assoc, mul_inv_cancel, mul_one]
     have hE : β.eqLocus ψ = ⊤ :=
       eq_top_of_rankOne_le hCT _ fun k =>
-        sup_le (hrootle _ (single_mem_roots (D := rootDatum hF 3) k))
-          (hrootle _ (neg_single_mem_roots (D := rootDatum hF 3) k))
+        sup_le (hrootle _ (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem (D := rootDatum hF 3) k))
+          (hrootle _ (SeitzReduction.F4Pilot.neg_single_mem_roots (D := rootDatum hF 3) k))
     have hu : u ∈ β.eqLocus ψ := by rw [hE]; exact Subgroup.mem_top u
     rw [← hβx]
     exact hu
@@ -385,25 +385,6 @@ private theorem idPSU_heisenberg_pow_four {F : Type} [Field F] [CharP F 2] {n : 
     _ = 1 := by
           rw [zero_add, zero_mul, sub_zero, CharTwo.add_self_eq_zero]
           exact heisenbergMatrix_zero σ i k
-
-open Matrix CFSG.LieType.Universal.Unitary CFSG.LieType.Universal.Unitary.SUExtras in
-private theorem idPSU_two_scalar {F : Type} [Field F] {M : Matrix (Fin 2) (Fin 2) F}
-    (h1 : M * longRootMatrix (0 : Fin 2) (1 : F) = longRootMatrix 0 1 * M)
-    (h2 : M * longRootMatrix (1 : Fin 2) (1 : F) = longRootMatrix 1 1 * M) :
-    ∃ c : F, M = Matrix.scalar (Fin 2) c := by
-  have e1 := congrFun (congrFun h1 0) 0
-  have e2 := congrFun (congrFun h1 0) 1
-  have e3 := congrFun (congrFun h2 0) 0
-  simp [longRootMatrix, Matrix.mul_apply, Fin.sum_univ_two] at e1 e2 e3
-  have h10 : M 1 0 = 0 := e1
-  have h01 : M 0 1 = 0 := e3
-  have h11 : M 1 1 = M 0 0 := by
-    have h := e2
-    rw [e3, zero_add, add_zero] at h
-    exact h.symm
-  refine ⟨M 0 0, ?_⟩
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [Matrix.scalar_apply, h10, h01, h11]
 
 open Matrix CFSG.LieType.Universal.Unitary CFSG.LieType.Universal.Unitary.SUExtras
   CFSG.LieType.BorelTits CFSG.StandardType.InnerDiagSU in
@@ -541,8 +522,8 @@ private theorem idPSU_unique_core {F : Type} [Field F] [Finite F] [CharP F 2] {f
         exact idPSU_heisenberg_pow_four (unitaryInvolution F 2 f) hi hik hk a b
     have hEtop : E = ⊤ :=
       eq_top_of_rankOne_le (isCTGroupDatum hc n (by omega) oneTZ one_ne_zero) E fun k =>
-        sup_le (hroot _ (single_mem_roots (D := rootDatum hc n) k))
-          (hroot _ (neg_single_mem_roots (D := rootDatum hc n) k))
+        sup_le (hroot _ (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem (D := rootDatum hc n) k))
+          (hroot _ (SeitzReduction.F4Pilot.neg_single_mem_roots (D := rootDatum hc n) k))
     have hcentral : ∀ u : SU (unitaryInvolution F 2 f) n, g * ↑u = ↑u * g := by
       intro u
       have hu : u ∈ E := by rw [hEtop]; exact Subgroup.mem_top u
@@ -573,7 +554,7 @@ private theorem idPSU_unique_core {F : Type} [Field F] [Finite F] [CharP F 2] {f
           (Subgroup.mem_center_iff.mp hzcenter v).symm
       have hzscal : ∃ c : F,
           ((↑z : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) = Matrix.scalar (Fin 2) c := by
-        apply idPSU_two_scalar
+        apply InnerDiagSU.suTwo_two_scalar
         · have hv := hzcomm (longRootHom (unitaryInvolution F 2 f)
             (show (0 : Fin 2) ≠ Fin.rev 0 from by decide)
             (Multiplicative.ofAdd oneTZ))
@@ -619,7 +600,7 @@ private theorem idPSU_unique_core {F : Type} [Field F] [Finite F] [CharP F 2] {f
         _ = ↑u * g := by rw [heq1]
     have hgscal : ∃ c : F,
         ((g : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) = Matrix.scalar (Fin 2) c := by
-      apply idPSU_two_scalar
+      apply InnerDiagSU.suTwo_two_scalar
       · have hv := hcomm (longRootHom (unitaryInvolution F 2 f)
           (show (0 : Fin 2) ≠ Fin.rev 0 from by decide)
           (Multiplicative.ofAdd oneTZ))

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.LowRankRow
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.Omega8Lift
+import CFSG.Shared.LocalAnalysis.AGLEmbedding.KFactProofs.JStarElimOrders
 
 public section
 
@@ -13,7 +14,7 @@ open CFSG.AGLEmbedding CFSG.AGLEmbeddingD2.McLaughlin
 theorem outL27_proved : CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.OutL27 := by
   intro X _ hX
   have hsimple : IsSimpleGroup X := isLThreeTwo_simple hX
-  have hcard168 : Nat.card X = 168 := isLThreeTwo_card_eq hX
+  have hcard168 : Nat.card X = 168 := LocalAnalysis.RankThreeTheoremC.a6a_card_isLThreeTwo hX
   have hcardAut : Nat.card (MulAut X) = 336 := by
     obtain ⟨d, hd, ⟨e⟩⟩ := hX
     have : Fact (Nat.Prime 7) := ⟨by norm_num⟩

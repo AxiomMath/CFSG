@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKFact64iiComp
 import CFSG.RankThree.PartOne.D4RC.Burnside
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -107,7 +108,7 @@ theorem z_mem_of_outer (hOuter : KFact64iiOuterSylow) (hI121 : KFact64iiI121)
     Subgroup.eq_of_le_of_card_ge hAYB (by rw [hcard, h.card_plane])
   have hzB : z ∈ zpowers a ⊔ zpowers y := by
     rw [hAYeq]
-    exact mem_sup_right (mem_zpowers z)
+    exact Subgroup.mem_sup_right (mem_zpowers z)
   have hza : z ∈ zpowers a :=
     transvection_aux hp hao hyo h.z_order hay hzB hra hry hcz hc1 hrz
   exact (zpowers_le.mpr haK) hza
@@ -233,14 +234,14 @@ theorem z_mem_or_of_centralizing (hI121 : KFact64iiI121) {K : Subgroup Z}
   have hBeq : zpowers y₁ ⊔ zpowers (a : Z) = zpowers x ⊔ zpowers z :=
     Subgroup.eq_of_le_of_card_ge hY₁B (by rw [hcard, h.card_plane])
   have hgB : (g : Z) ∈ normalizer ((zpowers x ⊔ zpowers z : Subgroup Z) : Set Z) := by
-    refine L6LeavesNS.mem_normalizer_of_map_conj_le ?_
+    refine mem_normalizer_of_map_conj_le ?_
     rw [← hBeq, Subgroup.map_sup, MonoidHom.map_zpowers, MonoidHom.map_zpowers]
     refine sup_le (zpowers_le.mpr ?_) (zpowers_le.mpr ?_)
     · have : (MulAut.conj (g : Z)).toMonoidHom y₁ = y₁ := hgy
       rw [this]
-      exact mem_sup_left (mem_zpowers y₁)
+      exact Subgroup.mem_sup_left (mem_zpowers y₁)
     · have : (MulAut.conj (g : Z)).toMonoidHom (a : Z) ∈ zpowers (a : Z) := hgaB
-      exact mem_sup_right this
+      exact Subgroup.mem_sup_right this
   have hgz : (g : Z) * z * (g : Z)⁻¹ ∈ zpowers z :=
     (mem_normalizer_iff.mp (h.NB hgB) z).mp (mem_zpowers z)
   by_cases hy₁z : y₁ ∈ zpowers z
@@ -248,7 +249,7 @@ theorem z_mem_or_of_centralizing (hI121 : KFact64iiI121) {K : Subgroup Z}
   · left
     have hzB : z ∈ zpowers y₁ ⊔ zpowers (a : Z) := by
       rw [hBeq]
-      exact mem_sup_right (mem_zpowers z)
+      exact Subgroup.mem_sup_right (mem_zpowers z)
     exact (zpowers_le.mpr haK)
       (L6LeavesNS.lines_aux hp hy₁o hao h.z_order hy₁a hzB hgy hgaB hne hgz hy₁z)
 

@@ -14,12 +14,8 @@ open scoped Pointwise
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ lam rho tau om : G}
 
 omit [Finite G] in
-private theorem conj_eq_of_comm {g x : G} (h : g * x = x * g) : g * x * g⁻¹ = x := by
-  rw [h, mul_assoc, mul_inv_cancel, mul_one]
-
-omit [Finite G] in
 private theorem conj_inv_eq {g x : G} (h : g * x = x * g) : g * x⁻¹ * g⁻¹ = x⁻¹ := by
-  have hx : g * x * g⁻¹ = x := conj_eq_of_comm h
+  have hx : g * x * g⁻¹ = x := ClassicalInvolution.Q3.TL4.Z2W.conj_eq_of_comm h
   calc g * x⁻¹ * g⁻¹ = (g * x * g⁻¹)⁻¹ := by group
     _ = x⁻¹ := by rw [hx]
 
@@ -36,14 +32,6 @@ private theorem q13a_x₁_ne_x₂_aux (h : Q13Om t L S x₁ x₂ lam rho tau om)
     exact Subgroup.mem_inf.mpr
       ⟨Subgroup.mem_zpowers x₁, by rw [hEq]; exact Subgroup.mem_zpowers x₂⟩
   exact q13a_x₁_ne_one_aux h (by simpa using hmem)
-
-private theorem q13a_tlam_sq_aux (h : Q13Om t L S x₁ x₂ lam rho tau om) :
-    (t * lam) * (t * lam) = 1 := by
-  have htl : t * lam = lam * t := (q13a_t_comm h).1
-  calc (t * lam) * (t * lam) = t * (lam * t) * lam := by group
-    _ = t * (t * lam) * lam := by rw [← htl]
-    _ = (t * t) * (lam * lam) := by group
-    _ = 1 := by rw [q13a_t_mul_self h, q13a_lam_mul_self h, one_mul]
 
 private theorem q13a_tlam_rho_aux (h : Q13Om t L S x₁ x₂ lam rho tau om) :
     (t * lam) * rho * (t * lam)⁻¹ = rho⁻¹ := by

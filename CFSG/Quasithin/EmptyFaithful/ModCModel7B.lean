@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.ModCModel7Defs
 public import CFSG.Permutation.FinPackWalk
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -31,8 +32,6 @@ theorem testBit_bitsOf (f : ℕ → Bool) : ∀ (m j : ℕ),
       by_cases h : j < m
       · simp [h, show j < m + 1 by omega]
       · simp [h, show ¬ j < m + 1 by omega]
-
-theorem zmod2_cases (a : ZMod 2) : a = 0 ∨ a = 1 := by revert a; decide
 
 @[expose] def decP (c : ℕ) : PermMod 7 :=
   Multiplicative.ofAdd fun i => if c.testBit i then 1 else 0

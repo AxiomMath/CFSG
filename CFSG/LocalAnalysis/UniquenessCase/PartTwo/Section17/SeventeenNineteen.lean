@@ -184,7 +184,7 @@ theorem seventeen_nineteen (D : Data G) (V₀ V : Subgroup G)
         at hnorm
       exact hg (by simpa using D.M.inv_mem hnorm)
   have hUc : UniqueMax D.M (UC22.conjClosure D.M L) :=
-    uc22p22u_uniqueMax_mono D (TwelveTwentyThree.le_conjClosure D.M L)
+    uc22p22u_uniqueMax_mono D (InS3.Campbell340.le_conjClosure_self D.M L)
       (TwelveTwentyThree.conjClosure_le c.mem_calC.1.le) hU
   have hL1 : barSub V₀ V c.hyp125.isElemAbelian L ≠ ⊥ :=
     barSub_ne_bot_of_uniqueMax h127 c.hyp125 h117 c.mem_calC hU

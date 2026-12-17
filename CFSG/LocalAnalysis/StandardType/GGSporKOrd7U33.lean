@@ -15,11 +15,9 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.SuzukiModelPointStructure
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.OrderingMax
 public import CFSG.Quasithin.Vol2.Ch1Local
 public import CFSG.RankThree.PartTwo.Sec12.Notation
@@ -32,6 +30,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.propos
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 public import Certificates.Certificate43
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 
@@ -66,7 +66,7 @@ theorem ord7Param_U33 : Ord7Param .PSU 3 3 1 := by
         ≤ (2 * Nat.card R).factorization 7 :=
           (Nat.factorization_le_iff_dvd hAut0 h2R0).mpr hdvd 7
     _ = (2 : ℕ).factorization 7 + (Nat.card R).factorization 7 := by
-          rw [Nat.factorization_mul (by norm_num : (2 : ℕ) ≠ 0) hR0, Finsupp.add_apply]
+          rw [Nat.factorization_mul (by norm_num : (2 : ℕ) ≠ 0) hR0, add_apply]
     _ = (Nat.card R).factorization 7 := by
           rw [Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 7 ∣ 2), zero_add]
 

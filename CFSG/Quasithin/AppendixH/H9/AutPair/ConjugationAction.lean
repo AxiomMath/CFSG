@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.AppendixH.H9.GLBasics
 public import CFSG.Quasithin.AppendixH.H9.GLAutomorphisms
 public import CFSG.Quasithin.AppendixH.H9.AutPair.StabilizerElements
+import CFSG.Quasithin.AppendixH.H9.GL.DualNotInner
 
 public section
 
@@ -99,7 +100,7 @@ theorem conjAction_injective (hm : 3 ≤ m) : Function.Injective (conjAction m) 
         _ = X * B := by rw [h]
     rw [hB, map_one]
   · exfalso
-    refine dualGLn_not_inner hm ⟨B⁻¹, fun X => ?_⟩
+    refine GL.dualGLn_not_inner_aux hm ⟨B⁻¹, fun X => ?_⟩
     have h := key X
     rw [conjAction_kappa_mul_swapElt] at h
     calc dualGLn m X = B⁻¹ * (B * dualGLn m X * B⁻¹) * B := by group

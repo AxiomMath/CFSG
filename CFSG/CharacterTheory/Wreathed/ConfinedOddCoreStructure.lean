@@ -2,6 +2,9 @@ module
 
 public import CFSG.CharacterTheory.Wreathed.ConfinedOddCoreSupport
 public import CFSG.CharacterTheory.Wreathed.ConfinedOddCoreFrobenius
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,13 +15,6 @@ namespace CFSG.Wreathed.ConfinedOddCore
 open CFSG.Wreathed.BaseFourCentralizerStructure CFSG.Wreathed.TorusSplitting
 
 variable {G : Type} [Group G]
-
-theorem mem_zpowers_of_pow_orderOf_eq_one {A : Type*} [Group A] [Finite A] [IsCyclic A]
-    {c a : A} (h : a ^ orderOf c = 1) : a ∈ Subgroup.zpowers c := by
-  have hle : Subgroup.zpowers a ≤ Subgroup.zpowers c := by
-    rw [IsCyclic.subgroup_le_iff_card_dvd, Nat.card_zpowers, Nat.card_zpowers]
-    exact orderOf_dvd_of_pow_eq_one h
-  exact hle (Subgroup.mem_zpowers a)
 
 theorem exists_prod_mulEquiv_of_commute (W A C : Subgroup G)
     (hcomm : ∀ g ∈ W, ∀ z ∈ A, g * z = z * g) (hWA : W ⊓ A = ⊥) (hsup : W ⊔ A = C) :
@@ -97,7 +93,7 @@ theorem centralizer_le_of_conf (n : ℕ) (S : Sylow 2 G) (e : S ≃* Wreath (2 ^
       Subgroup.normalizer (Subgroup.zpowers r : Set G) ≤ involutionCentralizer n S e)
     {r : G} (hr : r ∈ (centralizerOddCore n S e).map (involutionCentralizer n S e).subtype)
     (hr1 : r ≠ 1) : Subgroup.centralizer {r} ≤ involutionCentralizer n S e :=
-  (centralizer_singleton_le_normalizer_zpowers r).trans (hconf r hr hr1)
+  (ggCentralizer_le_normalizer_zpowers r).trans (hconf r hr hr1)
 
 theorem fixed_core_malnormal [Finite G] (n : ℕ) (S : Sylow 2 G)
     (e : S ≃* Wreath (2 ^ n))
@@ -198,7 +194,7 @@ theorem inverted_centralizer_trivial [Finite G] (n : ℕ) (hn : 2 ≤ n) (S : Sy
   set y := wreathModelHom S e (Original.x2 (2 ^ n)) with hydef
   have hainv : a⁻¹ ∈ Subgroup.normalizer (fourGroup n S e : Set G) := Subgroup.inv_mem _ haT
   have hc' : a⁻¹ * c * a ∈ torusCore n S e := by
-    have h1 := ambientOddCore_conj_mem _ (normalizer_le_normalizer_centralizer _ hainv)
+    have h1 := ambientOddCore_conj_mem _ (normalizer_le_centralizer_normalizer _ hainv)
       (torusFixedCore_le_torusCore n S e hc)
     rwa [inv_inv] at h1
   set z := μ.symm ⟨a⁻¹ * c * a, hc'⟩ with hzdef
@@ -280,7 +276,7 @@ theorem inverted_centralizer_trivial [Finite G] (n : ℕ) (hn : 2 ≤ n) (S : Sy
     rw [sq]
     nth_rewrite 2 [hvv]
     exact mul_inv_cancel v
-  exact eq_one_of_sq_eq_one (oddCore_map_odd n S e) hv hv2
+  exact secTwo_eq_one_of_sq (oddCore_map_odd n S e) hv hv2
 
 theorem conj_mem_of_characteristic (n : ℕ) (S : Sylow 2 G) (e : S ≃* Wreath (2 ^ n))
     {B : Subgroup G}
@@ -376,7 +372,7 @@ theorem confined_core_structure [Finite G] [IsSimpleGroup G]
     change a * x = x * a at h1
     rw [h1, mul_inv_cancel_right]
   have hconjA : ∀ u ∈ A₀, a * u * a⁻¹ ∈ C₀ := fun u hu =>
-    ambientOddCore_conj_mem _ (normalizer_le_normalizer_centralizer _ haT) (hA₀C₀ hu)
+    ambientOddCore_conj_mem _ (normalizer_le_centralizer_normalizer _ haT) (hA₀C₀ hu)
   have hmal : ∀ u ∈ A₀, a * u * a⁻¹ ∈ A₀ → u = 1 := fun u hu hau =>
     fixed_core_malnormal n S e hconf hwA haodd hwa haN hu hau
   obtain ⟨hA₀cyc, hA₀dvd⟩ := fixed_core_cyclic W₀ A₀ C₀ μ hμ hconjA hmal

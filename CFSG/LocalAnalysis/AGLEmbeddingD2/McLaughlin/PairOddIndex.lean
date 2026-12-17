@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.StrongThreeAutomizer
 import CFSG.RankThree.PartTwo.Sec21.StronglyEmbedded
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.GuestConj
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -29,7 +30,7 @@ theorem transitive_of_oddIndex_of_pair {G : Type} [Group G] [Finite G]
     (show (3 : ℕ) ∣ 9 by norm_num).trans (hR9.trans (Subgroup.card_dvd_of_le hRHM))
   set N₀ : Subgroup ↥H := (H ⊓ M).subgroupOf H with hN₀
   have hstr : GLBStronglyEmbedded 3 N₀ :=
-    CFSG.RankThree.PartTwo.Sec21.glbStronglyEmbedded_subgroupOf_inf hstr hesc.not_le h3HM
+    glbStronglyEmbedded_subgroupOf_inf hstr hesc.not_le h3HM
   have hrk : Open.pRank 3 N₀ = 2 := by
     rw [hN₀, CFSG.RankThreeEvenClassification.Helpers.pRank_subgroupOf 3 h3 _ _ inf_le_left]
     apply le_antisymm

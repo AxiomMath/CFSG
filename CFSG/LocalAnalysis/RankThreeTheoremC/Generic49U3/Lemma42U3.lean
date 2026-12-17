@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3.Lemma42Generic
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3.Lemma42Torus
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3.CenterCard
 import CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3.Case1Index
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -75,59 +77,6 @@ private theorem commutator_mem_of_central_sup {P T Z : Subgroup G} (hsup : T ⊔
   rw [key]
   exact T.mul_mem (T.mul_mem (T.mul_mem ht₁ ht₂) (T.inv_mem ht₁)) (T.inv_mem ht₂)
 
-omit [Finite G] in
-private theorem exists_noncomm_commutator_central {p : ℕ} [Fact p.Prime] {A : Subgroup G}
-    (hcard : Nat.card A = p ^ 3) (hnc : ¬ IsMulCommutative A) :
-    ∃ s ∈ A, ∃ t ∈ A, s * t * s⁻¹ * t⁻¹ ≠ 1 ∧
-      ∀ u ∈ A, u * (s * t * s⁻¹ * t⁻¹) = (s * t * s⁻¹ * t⁻¹) * u := by
-  have hpair : ∃ s t : A, s * t ≠ t * s := by
-    by_contra hcon
-    push Not at hcon
-    exact hnc ⟨⟨fun a b => hcon a b⟩⟩
-  obtain ⟨s, t, hst⟩ := hpair
-  have hZc : Nat.card (center A) = p := card_center_of_nonabelian_card_p_cube hcard hnc
-  have hq : Nat.card (A ⧸ center A) = p ^ 2 := by
-    have h := Subgroup.card_eq_card_quotient_mul_card_subgroup (center A)
-    rw [hcard, hZc] at h
-    apply Nat.eq_of_mul_eq_mul_right (Fact.out : p.Prime).pos
-    rw [← h]
-    ring
-  have hQcomm : IsMulCommutative (A ⧸ center A) := IsPGroup.isMulCommutative_of_card_eq_prime_sq hq
-  have hcomm : s * t * s⁻¹ * t⁻¹ ∈ center A := by
-    rw [← QuotientGroup.eq_one_iff]
-    have h : (QuotientGroup.mk s : A ⧸ center A) * QuotientGroup.mk t =
-        QuotientGroup.mk t * QuotientGroup.mk s := hQcomm.is_comm.comm _ _
-    simp only [QuotientGroup.mk_mul, QuotientGroup.mk_inv]
-    rw [h]
-    group
-  have hw1 : s * t * s⁻¹ * t⁻¹ ≠ 1 := by
-    intro h
-    apply hst
-    calc s * t = (s * t * s⁻¹ * t⁻¹) * (t * s) := by group
-      _ = t * s := by rw [h, one_mul]
-  refine ⟨(s : G), s.2, (t : G), t.2, fun h => hw1 (Subtype.ext h), ?_⟩
-  intro u hu
-  have := Subgroup.mem_center_iff.1 hcomm ⟨u, hu⟩
-  exact (congrArg Subtype.val this)
-
-private theorem mem_zpowers_of_cyclic {p : ℕ} [Fact p.Prime] {Z : Subgroup G} (hZ : IsCyclic Z) {x z : G}
-    (hxZ : x ∈ Z) (hx1 : x ≠ 1) (hxp : x ^ p = 1) (hzZ : z ∈ Z) (hzp : z ^ p = 1) :
-    z ∈ zpowers x := by
-  by_cases hz1 : z = 1
-  · rw [hz1]
-    exact one_mem _
-  have hxo : orderOf x = p := orderOf_eq_prime hxp hx1
-  have hzo : orderOf z = p := orderOf_eq_prime hzp hz1
-  set x' : Z := ⟨x, hxZ⟩ with hx'
-  set z' : Z := ⟨z, hzZ⟩ with hz'
-  have h1 : Nat.card (zpowers x') = Nat.card (zpowers z') := by
-    rw [Nat.card_zpowers, Nat.card_zpowers]
-    simp [hx', hz', Subgroup.orderOf_mk, hxo, hzo]
-  have h2 : zpowers x' = zpowers z' := (IsCyclic.subgroup_eq_iff_card_eq).2 h1
-  have h3 : z' ∈ zpowers x' := h2 ▸ mem_zpowers z'
-  obtain ⟨k, hk⟩ := mem_zpowers_iff.1 h3
-  exact ⟨k, by simpa [hx', hz'] using congrArg Subtype.val hk⟩
-
 private theorem eq_zpow_mul_zpow_of_card_sq {p : ℕ} [Fact p.Prime] {U : Subgroup G} (hUcard : Nat.card U = p ^ 2)
     {c a : G} (hcU : c ∈ U) (haU : a ∈ U) (hca : c * a = a * c)
     (hco : orderOf c = p) (hao : orderOf a = p) (hdisj : zpowers c ⊓ zpowers a = ⊥) :
@@ -139,7 +88,7 @@ private theorem eq_zpow_mul_zpow_of_card_sq {p : ℕ} [Fact p.Prime] {U : Subgro
     exact Commute.zpow_left (hca : Commute c a) k
   have hAn : zpowers a ≤ normalizer ((zpowers c : Subgroup G) : Set G) :=
     zpowers_le.2 (centralizer_le_normalizer _ hacent)
-  have hcard := card_sup_mul_card_inf_of_le_normalizer hAn
+  have hcard := GroupTheory.card_sup_mul_card_inf_of_normalizes hAn
   rw [hdisj, card_bot, mul_one, Nat.card_zpowers, Nat.card_zpowers, hco, hao] at hcard
   have hle : zpowers c ⊔ zpowers a ≤ U := sup_le (zpowers_le.2 hcU) (zpowers_le.2 haU)
   have heq : zpowers c ⊔ zpowers a = U :=
@@ -165,13 +114,6 @@ private theorem zpowers_inf_zpowers_eq_bot {p : ℕ} [Fact p.Prime] {c a : G} (h
     apply hac
     have : a ∈ zpowers c ⊓ zpowers a := by rw [heq]; exact mem_zpowers a
     exact this.1
-
-private theorem mem_zpowers_of_mem_zpowers {p : ℕ} [Fact p.Prime] {x a : G} (hxo : orderOf x = p)
-    (hao : orderOf a = p) (hxa : x ∈ zpowers a) : a ∈ zpowers x := by
-  have heq : zpowers x = zpowers a :=
-    Subgroup.eq_of_le_of_card_ge (zpowers_le.2 hxa) (by rw [Nat.card_zpowers, Nat.card_zpowers, hao, hxo])
-  rw [heq]
-  exact mem_zpowers a
 
 end Helpers
 
@@ -232,7 +174,7 @@ theorem u3_second_u3_false (hc : U3Config G p P M x J)
       have h3 := hyp
       rw [hcz.mul_pow, hTexp t ht, one_mul] at h3
       exact h3
-    have hzx : z ∈ Subgroup.zpowers x := mem_zpowers_of_cyclic hZcyc hxZ hx1 hxp hz hzp
+    have hzx : z ∈ Subgroup.zpowers x := spw_mem_zpowers_of_cyclic hZcyc hxZ hx1 hxp hz hzp
     exact Subgroup.mul_mem _ (Subgroup.mem_sup_left htZT) (Subgroup.mem_sup_right hzx)
   obtain ⟨s, hs, t, ht, hc1, hcent⟩ := exists_noncomm_commutator_central hTacard hTanab
   set c : G := s * t * s⁻¹ * t⁻¹ with hcdef
@@ -270,7 +212,7 @@ theorem u3_second_u3_false (hc : U3Config G p P M x J)
     have hxa : x ∈ Subgroup.zpowers a := by
       rw [hij, h1, one_mul]
       exact Subgroup.zpow_mem _ (Subgroup.mem_zpowers a) j
-    exact hax (mem_zpowers_of_mem_zpowers hxo hao hxa)
+    exact hax (spw_mem_zpowers_of_mem_zpowers hxo hao hxa)
   have hj : ¬ (p : ℤ) ∣ j := by
     intro hdvd
     have h1 : a ^ j = 1 := orderOf_dvd_iff_zpow_eq_one.1 (by rw [hao]; exact hdvd)

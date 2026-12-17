@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.LinkZ2L2Big22
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.LinkZ2L2Big23
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -69,7 +70,7 @@ theorem not_isSquare_of_orderOf (h2 : (2 : F) ≠ 0) {ξ : Fˣ} {r : ℕ} (hξ :
     exact orderOf_dvd_of_pow_eq_one hpow
   have h2dvd : 2 ∣ Nat.card Fˣ := by
     have h := orderOf_dvd_natCard (-1 : Fˣ)
-    rwa [orderOf_units_neg_one h2] at h
+    rwa [orderOf_neg_one_units h2] at h
   obtain ⟨m, hm⟩ := h2dvd
   have hdiv : Nat.card Fˣ / 2 = m := by
     rw [hm, Nat.mul_div_cancel_left m (by norm_num : (0 : ℕ) < 2)]

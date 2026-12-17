@@ -19,9 +19,9 @@ theorem s168e3_s2_163_12 {D : Data G} {V₀ V L : Subgroup G} {hV : IsElemAbelia
   have hodd : Odd (Nat.card ↥(lBar V₀ V hV L)) := by
     rw [hc.2]
     decide
-  have hV1 := s16e_v1Sub_eq_of_odd D hV hodd
+  have hV1 := s16h_v1Sub_eq_of_odd_card_Z3 D hV hodd
   obtain ⟨g, hg⟩ := s16e_twoConj D c.std.h1217 hV c.setting c.ne hV1 hs
-  have hsq := s15_Infra_vtil_sq_eq_one V₀ V hV
+  have hsq := s15_LP_vtil_sq_eq_one V₀ V hV
   have hcard : Nat.card ↥(Mbar D.M V₀ V hV) ∣ 2 * 168 ^ 2 := s168e3_z7_card_dvd hsq hg hrk
   have h3 : 3 ∉ D.sig := by
     intro h3

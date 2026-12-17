@@ -2,7 +2,14 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec13.S3Orbit
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec13.L131b
-public import CFSG.GH74.GLS.Stage1.Thm6.Sec13.Grow
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+public import Mathlib.GroupTheory.Nilpotent
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
+import Mathlib.GroupTheory.IndexNormal
 
 public section
 
@@ -11,51 +18,6 @@ namespace CFSG.GH74.GLS.Stage1.Thm6.Sec13
 open Subgroup
 
 variable {R : Type} [Group R]
-
-theorem mem_zpowers_invol {c : R} (hcc : c * c = 1) {y : R} (hy : y ∈ zpowers c) :
-    y = 1 ∨ y = c := by
-  have hci : c⁻¹ = c := inv_eq_of_mul_eq_one_right hcc
-  rw [zpowers_eq_closure] at hy
-  induction hy using Subgroup.closure_induction with
-  | mem x hx => right; simpa using hx
-  | one => left; rfl
-  | mul x y _ _ hx hy =>
-    rcases hx with rfl | rfl <;> rcases hy with rfl | rfl
-    · left; simp
-    · right; simp
-    · right; simp
-    · left; exact hcc
-  | inv x _ hx =>
-    rcases hx with rfl | rfl
-    · left; simp
-    · right; exact hci
-
-theorem exp_two_comm (h : ∀ g : R, g * g = 1) (a b : R) : a * b = b * a := by
-  have hi : ∀ g : R, g⁻¹ = g := fun g => inv_eq_of_mul_eq_one_right (h g)
-  calc a * b = (a * b)⁻¹ := (hi _).symm
-    _ = b⁻¹ * a⁻¹ := mul_inv_rev a b
-    _ = b * a := by rw [hi, hi]
-
-theorem exists_central_involution [Finite R] (hR : IsPGroup 2 R) (hnt : Nontrivial R) :
-    ∃ c : R, c ∈ center R ∧ c ≠ 1 ∧ c * c = 1 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have := hR.center_nontrivial
-  have hZ : IsPGroup 2 ↥(center R) := hR.to_subgroup _
-  have hd : 2 ∣ Nat.card ↥(center R) := by
-    rcases hZ.card_eq_or_dvd with h | h
-    · exfalso
-      have : Subsingleton ↥(center R) := Nat.card_eq_one_iff_unique.1 h |>.1
-      exact not_subsingleton _ this
-    · exact h
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := ↥(center R)) 2 hd
-  refine ⟨x.1, x.2, ?_, ?_⟩
-  · intro h1
-    have : x = 1 := Subtype.ext h1
-    rw [this, orderOf_one] at hx
-    omega
-  · have h2 : x ^ 2 = 1 := orderOf_dvd_iff_pow_eq_one.1 (by rw [hx])
-    have := congrArg Subtype.val h2
-    simpa [pow_two] using this
 
 theorem centralizer_eq_four [Finite R] {z c : R} (hz1 : z ≠ 1) (hc1 : c ≠ 1) (hcz : c ≠ z)
     (hcc : c * c = 1) (hcard : Nat.card (centralizer ({z} : Set R)) ≤ 4)
@@ -189,7 +151,7 @@ theorem exists_cyclic_index_two :
     omega
   have hnt : Nontrivial R := by
     rw [← Finite.one_lt_card_iff_nontrivial]; omega
-  obtain ⟨c, hcZ, hc1, hcc⟩ := exists_central_involution hR hnt
+  obtain ⟨c, hcZ, hc1, hcc⟩ := exists_central_involution' hR hnt
   have hcz : c ≠ z := fun h => hzc' (h ▸ hcZ)
   have hzc : z * c = c * z := (mem_center_iff.1 hcZ) z
   have hC4 := centralizer_eq_four hz1 hc1 hcz hcc hcard hzc hzz
@@ -205,7 +167,7 @@ theorem exists_cyclic_index_two :
     rw [← QuotientGroup.mk_mul, hzz, QuotientGroup.mk_one]
   have hzne : (QuotientGroup.mk z : R ⧸ zpowers c) ≠ 1 := by
     intro h
-    rcases mem_zpowers_invol hcc ((QuotientGroup.eq_one_iff z).1 h) with h1 | h1
+    rcases zpowers_cases hcc ((QuotientGroup.eq_one_iff z).1 h) with h1 | h1
     · exact hz1 h1
     · exact hcz h1.symm
   have hQc : Nat.card ↥(centralizer ({(QuotientGroup.mk z : R ⧸ zpowers c)} : Set (R ⧸ zpowers c)))
@@ -228,7 +190,7 @@ theorem exists_cyclic_index_two :
       have := orderOf_map_dvd (QuotientGroup.mk' (zpowers c)) a
       exact this
     have hmpos : 0 < m := by omega
-    rcases mem_zpowers_invol hcc ham with h1 | h1
+    rcases zpowers_cases hcc ham with h1 | h1
     ·
       exfalso
       have hmo : orderOf a = m := Nat.dvd_antisymm (orderOf_dvd_of_pow_eq_one h1) hmdvd
@@ -267,11 +229,11 @@ theorem exists_cyclic_index_two :
       set ν := (a ^ i)⁻¹ * (z * a * z⁻¹) with hνdef
       have hzaz : z * a * z⁻¹ = a ^ i * ν := by rw [hνdef, mul_inv_cancel_left]
       have hνcomm : Commute (a ^ i) ν := by
-        rcases mem_zpowers_invol hcc hν with h | h
+        rcases zpowers_cases hcc hν with h | h
         · rw [h]; exact Commute.one_right _
         · rw [h]; exact (mem_center_iff.1 hcZ) (a ^ i)
       have hν2 : ν ^ (2 * m') = 1 := by
-        rcases mem_zpowers_invol hcc hν with h | h
+        rcases zpowers_cases hcc hν with h | h
         · rw [h]; exact one_pow _
         · rw [h, pow_mul, pow_two, hcc, one_pow]
       have hconj : z * a ^ (2 * m') * z⁻¹ = (a ^ (2 * m')) ^ i := by
@@ -282,7 +244,7 @@ theorem exists_cyclic_index_two :
           _ = (a ^ (2 * m')) ^ i := by
             rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast]
       have hei : (a ^ (2 * m')) ^ i = 1 ∨ (a ^ (2 * m')) ^ i = a ^ (2 * m') :=
-        mem_zpowers_invol hee (mem_zpowers_iff.2 ⟨i, rfl⟩)
+        zpowers_cases hee (mem_zpowers_iff.2 ⟨i, rfl⟩)
       have hfix : z * a ^ (2 * m') * z⁻¹ = a ^ (2 * m') := by
         rcases hei with h | h
         · exfalso
@@ -523,7 +485,7 @@ theorem two_group_klein [Finite R] (hR : IsPGroup 2 R) {z : R} (hzz : z * z = 1)
         intro w hw
         rw [Set.mem_singleton_iff] at hw
         rw [hw]; exact hzc
-      rcases mem_zpowers_invol hcc hg with h | h
+      rcases zpowers_cases hcc hg with h | h
       · rw [h]; exact one_mem _
       · rw [h]; exact ⟨hcK, hcC⟩
   have hord2 : orderOf c = 2 := orderOf_eq_prime (by rw [pow_two]; exact hcc) hc1
@@ -576,7 +538,7 @@ theorem two_group_klein [Finite R] (hR : IsPGroup 2 R) {z : R} (hzz : z * z = 1)
         exact hKc _ hk₀K _ hk'K
       exact (mul_inv_eq_iff_eq_mul.1 e4)
     rw [hKC] at hu
-    rcases mem_zpowers_invol hcc hu with h | h
+    rcases zpowers_cases hcc hu with h | h
     · exfalso
       have : k' = k₀ := by
         have := mul_inv_eq_one.1 h
@@ -591,7 +553,7 @@ theorem two_group_klein [Finite R] (hR : IsPGroup 2 R) {z : R} (hzz : z * z = 1)
   have hD : K ⊔ zpowers z = ⊤ := by
     by_contra hD
     have hlt' : K ⊔ zpowers z < ⊤ := lt_top_iff_ne_top.2 hD
-    obtain ⟨n, -, hnD, hnN⟩ := exists_mem_normalizer_not_mem (hR.to_subgroup ⊤) hlt'
+    obtain ⟨n, -, hnD, hnN⟩ := LargeExtraspecial.exists_mem_normalizer_not_mem_of_lt (hR.to_subgroup ⊤) hlt'
     have hzD : z ∈ K ⊔ zpowers z := Subgroup.mem_sup_right (mem_zpowers z)
     have hwD : n * z * n⁻¹ ∈ K ⊔ zpowers z := (mem_normalizer_iff.1 hnN z).1 hzD
     have hKD : K ≤ K ⊔ zpowers z := le_sup_left
@@ -636,7 +598,7 @@ theorem two_group_klein [Finite R] (hR : IsPGroup 2 R) {z : R} (hzz : z * z = 1)
         rw [Set.mem_singleton_iff] at hw'
         rw [hw']; exact hqC
       rw [hKC] at hqKC
-      rcases mem_zpowers_invol hcc hqKC with hq | hq
+      rcases zpowers_cases hcc hqKC with hq | hq
       · apply hnD
         apply (hCD n)
         have : n * z * n⁻¹ = z := by rw [hw, hq]; group

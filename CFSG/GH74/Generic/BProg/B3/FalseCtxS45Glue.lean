@@ -2,6 +2,14 @@ module
 
 public import CFSG.GH74.Generic.BProg.B3.FalseCtxS45K
 public import CFSG.GH74.Generic.BProg.B1.PilotS4
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -21,27 +29,13 @@ open scoped commutatorElement
 
 section Small
 
-theorem isPerfect_of_simple_nonab {S : Type*} [Group S] (hS : IsSimpleGroup S) (hn : ∃ a b : S, a * b ≠ b * a) :
-    Group.IsPerfect S := by
-  rcases (inferInstance : (_root_.commutator S).Normal).eq_bot_or_eq_top with h | h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hn
-    have h1 : ⁅a, b⁆ ∈ _root_.commutator S := commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-    rw [h, Subgroup.mem_bot] at h1
-    exact hab (commutatorElement_eq_one_iff_mul_comm.mp h1)
-  · exact ⟨h⟩
-
-theorem commutator_self_of_simple_nonab {Kt : Type} [Group Kt] {S : Subgroup Kt}
-    (hS : IsSimpleGroup ↥S) (hn : ∃ a b : ↥S, a * b ≠ b * a) : ⁅S, S⁆ = S :=
-  Subgroup.isPerfect_iff.mp (isPerfect_of_simple_nonab hS hn)
-
 theorem false_of_odd_surjection {S V : Type} [Group S] [Group V] [Finite V] (hS : IsSimpleGroup S)
     (hn : ∃ a b : S, a * b ≠ b * a) (g : V →* S) (hg : Function.Surjective g) (hodd : Odd (Nat.card V)) :
     False := by
   have hsolv : Group.IsSolvable V := CFSG.FeitThompson.isSolvable_of_odd_natCard _ hodd
   have hsolv' : Group.IsSolvable S := Group.isSolvable_of_surjective hg
   have hnt : Nontrivial S := hS.toNontrivial
-  have hp : Group.IsPerfect S := isPerfect_of_simple_nonab hS hn
+  have hp : Group.IsPerfect S := EvenSporadicStandard.HSStd.Zassenhaus.ONan.S5.isPerfect_of_simple hS hn
   have h1 := Group.IsSolvable.commutator_lt_top_of_nontrivial S
   have h2 : _root_.commutator S = ⊤ := Group.IsPerfect.commutator_eq_top (G := S)
   rw [h2] at h1
@@ -114,8 +108,8 @@ theorem exists_e (hc : Ctx21 G x K A a D J) (hax : a ≠ x) {E : Subgroup G} (hE
     have hgx : g * x = x * g := Subgroup.mem_centralizer_singleton_iff.1 (hKx (hEK hg))
     exact (Commute.zpow_right (show Commute g x from hgx) k).eq
   have haA : a ∈ E ⊔ zpowers x := hAE ▸ hc.a_mem
-  obtain ⟨e, heE, z, hz, hae⟩ := mem_sup_of_commute hcommEx haA
-  rcases mem_zpowers_of_two hx hz with hz1 | hz1
+  obtain ⟨e, heE, z, hz, hae⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcommEx haA
+  rcases ProperTwoGeneratedCore.involution_zpowers_elements hx hz with hz1 | hz1
   · have hae' : a = e := by rw [hae, hz1, mul_one]
     refine ⟨e, heE, ?_, by rw [hae']⟩
     rw [← hae']
@@ -171,7 +165,7 @@ theorem mem_normalizer_of_pumpup {K : Subgroup G} {a e f : G} {J H : Subgroup G}
   set T : Subgroup ↥K := ⁅H.subgroupOf K, H'.subgroupOf K⁆ with hT
   have hTmap : T.map ψ = S := by
     rw [hT, Subgroup.map_commutator, h1, h2]
-    exact commutator_self_of_simple_nonab hS hSn
+    exact perfect_of_simple_sub hS hSn
   have hTodd : Odd (Nat.card T) := by
     have h3 : T.map K.subtype = ⁅H, H'⁆ := by
       rw [hT, Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hHK,
@@ -181,8 +175,8 @@ theorem mem_normalizer_of_pumpup {K : Subgroup G} {a e f : G} {J H : Subgroup G}
     have h5 : Nat.card (T.map K.subtype) ∣ Nat.card (pPrimeCoreOf 2 J) :=
       Subgroup.card_dvd_of_le (h3 ▸ hcomm)
     rw [h4]
-    exact (card_pPrimeCoreOf_odd J).of_dvd_nat h5
-  have hS1 : ⁅S, S⁆ = S := commutator_self_of_simple_nonab hS hSn
+    exact (Stage2.Signalizer.L52Two.odd_card_O J).of_dvd_nat h5
+  have hS1 : ⁅S, S⁆ = S := perfect_of_simple_sub hS hSn
   have hSne : S ≠ ⊥ := by
     have : Nontrivial ↥S := hS.toNontrivial
     exact (Subgroup.nontrivial_iff_ne_bot S).mp this
@@ -383,7 +377,7 @@ theorem comm_of_fixed (hJ : IsPCompIn 2 (centralizer ({a} : Set G)) J) (hx : ord
       rw [map_zpow]
       exact (Commute.zpow_left (show Commute (tbar a x hxY) (τ : barQ ↥Y) from hcomm0) k).eq
     obtain ⟨g, hgψ, hgc⟩ := B1.centralizer_quotient_of_pGroup R hRodd
-      (B1.isPGroup_two_zpowers_of_orderOf hordY) hcomm
+      (isPGroup_zpowers_of_orderOf_two hordY) hcomm
     have hge : (⟨x, hxY⟩ : ↥Y) * g = g * ⟨x, hxY⟩ := hgc _ (mem_zpowers _)
     have hgM : (g : G) ∈ M₀ := ⟨Subgroup.mem_centralizer_singleton_iff.2
       (congrArg Subtype.val hge).symm, g.2⟩
@@ -430,17 +424,9 @@ variable {G : Type} [Group G] [Finite G]
 theorem qshape_transport {A B : Type} [Group A] [Group B] (e : A ≃* B) (h : QShape4 A ∨ QShape5 A) :
     QShape4 B ∨ QShape5 B := by
   rcases h with ⟨f, hf⟩ | h5
-  · exact Or.inl ⟨f, CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e hf⟩
+  · exact Or.inl ⟨f, LieModel.of_mulEquiv e hf⟩
   · obtain ⟨e'⟩ := h5
     exact Or.inr ⟨e.symm.trans e'⟩
-
-omit [Finite G] in
-theorem exponent_two_image {Y : Type} [Group Y] {L T : Subgroup Y} (hT : ∀ t ∈ T, t * t = 1) :
-    ∀ b ∈ (T.subgroupOf (normalizer (L : Set Y))).map (rhoL L), b * b = 1 := by
-  rintro _ ⟨n, hn, rfl⟩
-  rw [← map_mul]
-  have : n * n = 1 := Subtype.ext (hT n (Subgroup.mem_subgroupOf.mp hn))
-  rw [this, map_one]
 
 omit [Finite G] in
 theorem bar_sq_of_sq {T : Subgroup G} (hT : ∀ d ∈ T, d * d = 1) {a : G} :
@@ -460,8 +446,8 @@ theorem false_of_locBal (hc : Ctx21 G x K A a D J) (hAJ : A ≤ normalizer (J : 
   obtain ⟨hDA, hDel, hDrk⟩ := hc.obs.D_le
   obtain ⟨-, hDsq⟩ := C3.Layer1.Back.forall_of_isElementaryAbelian hDel
   rcases hc.obs_cases with h2 | ⟨h1, -⟩ | ⟨-, e', he'A, he'N, -⟩
-  · exact hc.obs.not_locBal32_rank2 h2 (hLoc _ (exponent_two_image (bar_sq_of_sq hDsq)))
-  · exact hc.obs.not_locBal32_rank1 h1 hAJ (hLoc _ (exponent_two_image (bar_sq_of_sq hAsq)))
+  · exact hc.obs.not_locBal32_rank2 h2 (hLoc _ (S1Three.rhoL_sq_of_sq (bar_sq_of_sq hDsq)))
+  · exact hc.obs.not_locBal32_rank1 h1 hAJ (hLoc _ (S1Three.rhoL_sq_of_sq (bar_sq_of_sq hAsq)))
   · exact he'N (hAJ he'A)
 
 end Final
@@ -469,12 +455,6 @@ end Final
 section Branches
 
 variable {G : Type} [Group G] [Finite G] {x : G} {K A : Subgroup G} {a : G} {D J : Subgroup G}
-
-theorem orderOf_psi {K : Subgroup G} {e : G} (heK : e ∈ K) (he2 : orderOf e = 2) :
-    orderOf (QuotientGroup.mk' (pPrimeCore 2 ↥K) ⟨e, heK⟩) = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hNodd : Odd (Nat.card (pPrimeCore 2 ↥K)) := Nat.coprime_two_left.mp CFSG.pPrimeCore_coprime_card
-  exact UnbalancedLayer.orderOf_mk_eq_two hNodd (by rw [Subgroup.orderOf_mk]; exact he2)
 
 theorem qshape_of_eq (hc : Ctx21 G x K A a D J) (hax : a = x)
     (hcen : ∀ z : ↥K ⧸ pPrimeCore 2 ↥K, (∀ g : ↥K ⧸ pPrimeCore 2 ↥K, g * z = z * g) → z = 1)

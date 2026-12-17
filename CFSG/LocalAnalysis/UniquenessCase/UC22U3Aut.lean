@@ -184,7 +184,7 @@ theorem exists_fixed_eq_range (hU : UnitaryFieldData 2 k E) (hk : 2 ≤ k) {p : 
     exact hβi (mem_inner_of_mem_primeFormD hU (le_refl 3) hne' hp hdiv' hD hβ)
   have hσord : orderOf σ = p := orderOf_eq_prime hσp hσ1
   obtain ⟨-, -, -, -, -, M, hM⟩ :=
-    unitary_prime_semilinear_field_descent' hU (le_refl 3) hne' hp hp2 β hβord σ hσdef.symm hσord
+    RankThree.UnitaryDescent.unitary_prime_semilinear_field_descent_core hU (le_refl 3) hne' hp hp2 β hβord σ hσdef.symm hσord
   set u := primeFormConjHom hU ((1 : GL (Fin 3) E) : Matrix (Fin 3) (Fin 3) E) M with hu
   set fσ := primeFormFieldHom hU (isPrimeFormGram_one (n := 3)) σ with hfσ
   have hβu : β = u * fσ * u⁻¹ := by

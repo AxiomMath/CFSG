@@ -19,10 +19,10 @@ theorem exists_fixedPoint_of_involutive_of_odd {α : Type*} [Finite α] (hodd : 
   have hσ : σ ^ 2 = 1 := by
     ext a
     simp [hσdef, pow_two, Equiv.Perm.mul_apply, hf a]
-  have hsupp : σ.support = Finset.univ := by
+  have hsupp : σ.supportFinset = Finset.univ := by
     ext a
-    simp [Equiv.Perm.mem_support, hσdef, hne a]
-  have h2 := Equiv.Perm.two_dvd_card_support hσ
+    simp [Equiv.Perm.mem_supportFinset_iff, hσdef, hne a]
+  have h2 := Equiv.Perm.two_dvd_card_supportFinset hσ
   rw [hsupp, Finset.card_univ, ← Nat.card_eq_fintype_card] at h2
   exact (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr h2)
 

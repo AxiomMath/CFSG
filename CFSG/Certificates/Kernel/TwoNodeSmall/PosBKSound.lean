@@ -2,6 +2,8 @@ module
 
 public import CFSG.Certificates.Kernel.TwoNodeSmall.WitKSound
 public import CFSG.LocalAnalysis.StandardType.GGTwoNodeSmallPosClosed
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -64,7 +66,7 @@ theorem prime_of {p : Nat} (hp : p = 3 ∨ p = 5 ∨ p = 7) : p.Prime := by
 
 theorem nthK_pkG {P : Pt} {j : Nat} (hj : j < P.gens.length) :
     nthK (0, 0) (pkG P) j = packR P (P.gens.getD j ⟨[], []⟩) := by
-  rw [nthK_eq', List.getD_eq_getElem _ _ (by simpa using hj), List.getElem_map,
+  rw [LaneSound.nthK_eq, List.getD_eq_getElem _ _ (by simpa using hj), List.getElem_map,
     List.getD_eq_getElem _ _ hj]
   rfl
 
@@ -110,11 +112,6 @@ theorem two_ne {P : Pt} (hp3 : 3 ≤ P.p) : (2 : ZMod P.p) ≠ 0 := by
   rw [ZMod.natCast_eq_natCast_iff', Nat.zero_mod, Nat.mod_eq_of_lt (by omega)] at h2
   omega
 
-theorem ne_of_not_beq {x y : Nat} (h : (!Nat.beq x y) = true) : x ≠ y := by
-  intro e
-  rw [e, Nat.beq_refl] at h
-  exact absurd h (by decide)
-
 theorem vecNZ_of {P : Pt} {v : Vec} (h : P.vec v ≠ 0) : P.vecNZ v = true := by
   by_contra hc
   apply h
@@ -156,7 +153,7 @@ theorem vec_combV {P : Pt} [Fact P.p.Prime] (a : Nat) (x y : Vec) :
   have hp0 : 0 < P.p := (Fact.out : P.p.Prime).pos
   funext i
   simp only [Pt.vec, combV, getD_range_map _ _ i.isLt, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
-  rw [cast_refl _ _ _ hp0, Nat.cast_mul]
+  rw [tnw_cast_refl_coord _ _ _ hp0, Nat.cast_mul]
 
 theorem smul_fw {p : Nat} (hp : p = 3 ∨ p = 5 ∨ p = 7) (D l : Nat) (hl : l < p)
     (x : Nat → Nat) (hx : ∀ i, x i ≤ p - 1) :
@@ -222,10 +219,6 @@ theorem pkrP_of_vec {P : Pt} (hp : 0 < P.p) (hp' : P.p < 65536) {a b : Vec}
     (h : P.vec a = P.vec b) : pkrP P.p P.D a = pkrP P.p P.D b :=
   (LaneSound.pkrP_inj rfl hp (by omega) a b).mpr (vecEq_of_vec P h)
 
-theorem vec_refl_congr {P : Pt} [Fact P.p.Prime] (r : Refl) {a b : Vec}
-    (h : P.vec a = P.vec b) : P.vec (P.applyRefl r a) = P.vec (P.applyRefl r b) := by
-  rw [vec_refl, vec_refl, h]
-
 theorem verifyT_of {P : Pt} [Fact P.p.Prime] {W : Word} {u φ : Vec} (hw : P.wordOK W = true)
     (hu : P.vec u ≠ 0) (hφ : P.vec φ ≠ 0) (hφu : P.dot (P.vec φ) (P.vec u) = 0)
     (hact : ∀ v, P.vec (P.applyWord W v) = P.vec v + P.dot (P.vec φ) (P.vec v) • P.vec u) :
@@ -280,7 +273,7 @@ theorem par_verify {P : Pt} [Fact P.p.Prime] (hp : P.p = 3 ∨ P.p = 5 ∨ P.p =
         P.dot (P.vec S.1.f) (P.vec v - P.dot (P.vec T.1.f) (P.vec v) • P.vec T.1.h) •
           P.vec S.1.h := by
     intro v
-    rw [applyWord_append, sw_act hwf hSs, vec_refl, sw_act hwf hTs, vec_refl]
+    rw [LaneSound.applyWord_append, sw_act hwf hSs, vec_refl, sw_act hwf hTs, vec_refl]
   cases h0 : Nat.beq kd 0
   · rw [h0, Bool.cond_false, Bool.and_eq_true] at hk
     obtain ⟨e1, e2⟩ := hk
@@ -300,10 +293,10 @@ theorem par_verify {P : Pt} [Fact P.p.Prime] (hp : P.p = 3 ∨ P.p = 5 ∨ P.p =
     · intro e
       rw [e] at dS
       exact h2 (dS.symm.trans (dot_zero_left P _))
-    · rw [vec_combV, dot_sub, dot_smul, dS, key, sub_self]
+    · rw [vec_combV, tnw_dot_sub, tnw_dot_smul, dS, key, sub_self]
     · intro v
       rw [act, vec_combV, eT]
-      simp only [dot_sub, dot_smul, smul_dot]
+      simp only [tnw_dot_sub, tnw_dot_smul, smul_dot]
       funext i
       simp only [Pi.add_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
       linear_combination (P.dot (P.vec S.1.f) (P.vec v) * P.vec S.1.h i) * key
@@ -318,7 +311,7 @@ theorem par_verify {P : Pt} [Fact P.p.Prime] (hp : P.p = 3 ∨ P.p = 5 ∨ P.p =
       rw [smul_pkrP hp hlp, pkrP_of_vec hp0 hp' e, Nat.beq_refl] at e2
       exact absurd e2 (by decide)
     have key : (l : ZMod P.p) * P.dot (P.vec T.1.f) (P.vec S.1.h) = 2 := by
-      rw [← dot_smul, ← eT, dT]
+      rw [← tnw_dot_smul, ← eT, dT]
     refine ⟨⟨sw S ++ sw T, S.1.h, combV P 1 (scV P l T.1.f) S.1.f⟩, verifyT_of hW ?_ ?_ ?_ ?_⟩
     · intro e
       rw [e] at dS
@@ -329,7 +322,7 @@ theorem par_verify {P : Pt} [Fact P.p.Prime] (hp : P.p = 3 ∨ P.p = 5 ∨ P.p =
     · rw [vec_combV, vec_scV, Nat.cast_one, one_smul, sub_dot, smul_dot, dS, key, sub_self]
     · intro v
       rw [act, vec_combV, vec_scV, Nat.cast_one, one_smul, eT]
-      simp only [dot_sub, dot_smul, sub_dot, smul_dot, dS]
+      simp only [tnw_dot_sub, tnw_dot_smul, sub_dot, smul_dot, dS]
       funext i
       simp only [Pi.add_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
       ring
@@ -382,9 +375,9 @@ theorem cyc_verify {Q : SPt} [Fact Q.pt.p.Prime] (hp : Q.pt.p = 3 ∨ Q.pt.p = 5
   apply ne_of_not_beq hcm
   apply pkP_of_vec hp0 hp'
   have h1 := congrArg Q.pt.vec heq
-  rw [applyWord_append, applyWord_append Q.pt [j'], applyWord_single Q.pt hj',
+  rw [LaneSound.applyWord_append, LaneSound.applyWord_append Q.pt [j'], applyWord_single Q.pt hj',
     applyWord_single Q.pt hj', ← hsw, sw_act hwf hTs,
-    vec_refl_congr (Q.pt.gens.getD j' ⟨[], []⟩) (sw_act hwf hTs _)] at h1
+    OK.vec_congr_refl (Q.pt.gens.getD j' ⟨[], []⟩) (sw_act hwf hTs _)] at h1
   exact h1
 
 theorem recOK_verify {Q : SPt} (hp : Q.pt.p = 3 ∨ Q.pt.p = 5 ∨ Q.pt.p = 7) (hD : Q.pt.D ≤ 10)
@@ -409,7 +402,7 @@ theorem recOK_verify {Q : SPt} (hp : Q.pt.p = 3 ∨ Q.pt.p = 5 ∨ Q.pt.p = 7) (
 theorem last_pk {P : Pt} (hlen : P.gens.length = P.D) (hnF : P.nFrame = P.D - 1) (h1 : 1 ≤ P.D) :
     nthK (0, 0) (pkG P) (P.D - 1) = (pkP P.p P.D P.lastRefl.h, pkrP P.p P.D P.lastRefl.f) := by
   have hi : P.D - 1 < P.gens.length := by omega
-  rw [nthK_eq', List.getD_eq_getElem _ _ (by simpa using hi), List.getElem_map, Pt.lastRefl,
+  rw [LaneSound.nthK_eq, List.getD_eq_getElem _ _ (by simpa using hi), List.getElem_map, Pt.lastRefl,
     hnF, List.getD_eq_getElem _ _ hi]
 
 theorem fixed_of {F : Fd} {G : List (Nat × Nat)} {X N s bnd : Nat} {Q : SPt}
@@ -690,7 +683,7 @@ theorem gens_eq {p N s oi : Nat} (_hp0 : 0 < p) (hN : N = 5 ∨ N = 6 ∨ N = 7)
   intro i
   unfold gensB
   rw [getElem?_addAt, getElem?_addAt]
-  simp only [nthK_eq']
+  simp only [LaneSound.nthK_eq]
   rcases Nat.lt_trichotomy i (N - 1) with hi | hi | hi
   · have hl : i < (baseB p N s oi).length := by simp [baseB, hi]
     rw [List.getElem?_append_left hl, List.getElem?_append_left (by simpa using hi)]
@@ -821,7 +814,7 @@ theorem ord_of_chunks {B n : Nat} {OS : List (List ORec)} (hB : 0 < B)
     exact ⟨g, hg, j / B, hjB, rfl⟩
   obtain ⟨i, hi, hget⟩ := List.getElem_of_mem hmem
   have h := hc i (hn ▸ hi)
-  simp only [ochunkB, List.getD_eq_getElem _ _ hi, hget, dropK_eq, Nat.mul_eq, List.all_eq_true]
+  simp only [ochunkB, List.getD_eq_getElem _ _ hi, hget, CFSG.TwoNodeSmall.PosBK.OKS.dropK_eq', Nat.mul_eq, List.all_eq_true]
     at h
   apply h
   have e := Nat.div_add_mod' j B

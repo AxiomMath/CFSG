@@ -3,6 +3,7 @@ module
 public import Mathlib.GroupTheory.Sylow
 public import Mathlib.GroupTheory.Perm.Cycle.Concrete
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -13,14 +14,14 @@ open Equiv Equiv.Perm
 theorem no_even_order_six_fixed {m : Perm (Fin 7)} (hm : m.sign = 1) (h6 : orderOf m = 6)
     (f : Fin 7) (hf : m f = f) : False := by
   have hlcm : m.cycleType.lcm = 6 := by rw [Equiv.Perm.lcm_cycleType, h6]
-  have hsum : m.cycleType.sum = m.support.card := Equiv.Perm.sum_cycleType m
-  have hsupp : m.support.card ≤ 6 := by
-    have h1 : m.support ⊆ Finset.univ.erase f := by
+  have hsum : m.cycleType.sum = m.supportFinset.card := Equiv.Perm.sum_cycleType m
+  have hsupp : m.supportFinset.card ≤ 6 := by
+    have h1 : m.supportFinset ⊆ Finset.univ.erase f := by
       intro x hx
       rw [Finset.mem_erase]
       refine ⟨?_, Finset.mem_univ x⟩
       rintro rfl
-      exact (Equiv.Perm.mem_support.mp hx) hf
+      exact (Equiv.Perm.mem_supportFinset_iff.mp hx) hf
     simpa using Finset.card_le_card h1
   have hsign := Equiv.Perm.sign_of_cycleType m
   rw [hm] at hsign
@@ -123,9 +124,6 @@ theorem mem_altThreeProd_of_pow_three :
     ∀ x : Perm (Fin 3) × Perm (Fin 3), x ^ 3 = 1 → x ∈ altThreeProd := by
   simp only [Subgroup.mem_prod, Equiv.Perm.mem_alternatingGroup]
   decide
-
-theorem card_symThree_prod : Nat.card (Perm (Fin 3) × Perm (Fin 3)) = 36 := by
-  rw [Nat.card_prod, Nat.card_perm, Nat.card_fin]; rfl
 
 theorem orderOf_cycle_swap_s3s3 : orderOf (((c[0, 1, 2] : Perm (Fin 3)), (swap 0 1 : Perm (Fin 3))) :
     Perm (Fin 3) × Perm (Fin 3)) = 6 := by

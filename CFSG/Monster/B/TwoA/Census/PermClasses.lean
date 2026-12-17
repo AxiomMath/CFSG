@@ -10,7 +10,6 @@ public meta import CFSG.Monster.B.TwoA.Census.PermBFS
 public meta import CFSG.Monster.B.TwoA.Census.MonoData
 public import CFSG.Monster.B.TwoA.Census.PermClassesInputs
 public import Certificates.Certificate3018
-public import Certificates.Certificate3017
 
 public section
 
@@ -43,23 +42,10 @@ theorem orb1Cert_size : orb1Cert.pts.size = 11385 :=
 theorem orb2Cert_size : orb2Cert.pts.size = 31878 :=
   Certificates.certificate3018.2.2.2.2.2.2.2.2.2.1
 
-theorem invIdx_sylow_length : (invIdx sylowCert).length = 191 :=
-  Certificates.certificate3018.2.2.2.2.2.2.2.2.2.2.1
-
-theorem invCovered_eq_true : invCovered = true :=
-  Certificates.certificate3018.2.2.2.2.2.2.2.2.2.2.2.1
-
 theorem getD_mem_of_lt {l : List (Array ℕ)} {k : ℕ} (hk : k < l.length) (d : Array ℕ) :
     l.getD k d ∈ l := by
   rw [List.getD_eq_getElem _ _ hk]
   exact List.getElem_mem hk
-
-theorem getElem!_toArray_eq_getD (l : List (Array ℕ)) (k : ℕ) :
-    l.toArray[k]! = l.getD k #[] := by
-  by_cases hk : k < l.length
-  · rw [getElem!_pos _ _ (by simpa using hk), List.getElem_toArray, List.getD_eq_getElem _ _ hk]
-  · rw [getElem!_neg _ _ (by simpa using hk), List.getD_eq_default _ _ (by omega)]
-    rfl
 
 theorem sylowGens_perm : ∀ k < sylowGens.size, PermArr sylowGens[k]! = true := by
   intro k hk
@@ -96,31 +82,22 @@ theorem image_gens_eq_range {l : List (Array ℕ)} {n : ℕ} (hn : l.length = n)
   · rintro ⟨k, rfl⟩
     exact ⟨k, hn ▸ k.2, rfl⟩
 
-theorem sylowGenArr_aut : ∀ a ∈ sylowGenArr, AutArr a :=
-  Certificates.certificate3018.2.2.2.2.2.2.2.2.2.2.2.2.1
-
-theorem centGenArr_aut : ∀ j < 3, ∀ a ∈ centGenArrs j, AutArr a :=
-  Certificates.certificate3018.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-
-theorem seedArr_aut : ∀ a ∈ seedArr, AutArr a :=
-  Certificates.certificate3018.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-
 theorem sylowGen_mem (k : Fin 10) : sylowGen k ∈ AutPerm := by
   have hk : (k : ℕ) < sylowGenArr.length := by simp [sylowGenArr]
   exact mem_AutPerm_of_arr (sylowGenArr_perm _ (getD_mem_of_lt hk _))
-    (sylowGenArr_aut _ (getD_mem_of_lt hk _))
+    (CertificateChecks.Batch3018.aut1 _ (getD_mem_of_lt hk _))
 
 theorem seedPerm_mem {j : ℕ} (hj : j < 3) : seedPerm j ∈ AutPerm :=
     by
   have hk : j < seedArr.length := by simpa [seedArr] using hj
   exact mem_AutPerm_of_arr (seedArr_perm _ (getD_mem_of_lt hk _))
-    (seedArr_aut _ (getD_mem_of_lt hk _))
+    (CertificateChecks.Batch3018.aut3 _ (getD_mem_of_lt hk _))
 
 theorem centGen_mem {j k : ℕ} (hj : j < 3)
     (hk : k < (centGenArrs j).length) :
     centGen j k ∈ AutPerm :=
   mem_AutPerm_of_arr (centGenArr_perm j hj _ (getD_mem_of_lt hk _))
-    (centGenArr_aut j hj _ (getD_mem_of_lt hk _))
+    (CertificateChecks.Batch3018.aut2 j hj _ (getD_mem_of_lt hk _))
 
 @[expose] noncomputable def sylowSub : Subgroup (Equiv.Perm (Fin 24)) :=
   Subgroup.closure (Set.range fun k : Fin 10 => sylowGen k)
@@ -176,7 +153,7 @@ theorem ncard_sylowSub_involutions :
     {x | x ∈ sylowSub ∧ x * x = 1 ∧ x ≠ 1}.ncard = 191 := by
   rw [sylowSub_involutions, Set.InjOn.ncard_image]
   · rw [show {i | i ∈ invIdx sylowCert} = ((invIdx sylowCert).toFinset : Set ℕ) by ext; simp,
-      Set.ncard_coe_finset, List.toFinset_card_of_nodup invIdx_nodup, invIdx_sylow_length]
+      Set.ncard_coe_finset, List.toFinset_card_of_nodup invIdx_nodup, CertificateChecks.Batch3018.invLen]
   · intro i hi j hj e
     have hi' : i < sylowCert.pts.size := by
       have := hi
@@ -187,15 +164,6 @@ theorem ncard_sylowSub_involutions :
       simp only [Set.mem_ofPred_eq, invIdx, List.mem_filter, List.mem_range] at this
       exact this.1
     exact certOK_inj sylowCert_ok hi' hj' e
-
-theorem factorization_card_AutPerm :
-    (Nat.card AutPerm).factorization 2 = 10 := by
-  rw [card_AutPerm, show (244823040 : ℕ) = 2 ^ 10 * 239085 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
-
-instance : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
 
 @[expose] noncomputable def sylowP :
     Sylow 2 AutPerm :=
@@ -317,7 +285,7 @@ theorem fixCount_of_mem_conjClass {p x : Equiv.Perm (Fin 24)} (hx : x ∈ conjCl
 theorem invCovered_spec {i : ℕ}
     (hi : i ∈ invIdx sylowCert) :
     pt sylowCert i ∈ conjClass (seedPerm 1) ∪ conjClass (seedPerm 2) := by
-  have h := invCovered_eq_true
+  have h := CertificateChecks.Batch3018.covered
   simp only [invCovered, List.all_eq_true, Bool.or_eq_true] at h
   rcases h i hi with h1 | h2
   · left
@@ -443,10 +411,6 @@ theorem card_centralizer_two :
   rw [orb2Cert_size] at this
   exact Nat.eq_of_mul_eq_mul_right (by norm_num) (this.trans (by norm_num))
 
-theorem centGenArr_comm : ∀ j ∈ [1, 2], ∀ a ∈ centGenArrs j,
-    amul a (seedArr.getD j #[]) = amul (seedArr.getD j #[]) a :=
-  Certificates.certificate3018.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
-
 theorem centGen_comm {j : ℕ} (hj : j = 1 ∨ j = 2) {k : ℕ}
     (hk : k < (centGenArrs j).length) :
     centGen j k * seedPerm j = seedPerm j * centGen j k := by
@@ -455,7 +419,7 @@ theorem centGen_comm {j : ℕ} (hj : j = 1 ∨ j = 2) {k : ℕ}
   have ha := centGenArr_perm j hj' _ hmem
   have hs := seedArr_perm _ (getD_mem_of_lt (show j < seedArr.length by simp [seedArr]; omega) #[])
   rw [centGen, seedPerm, ← decode_amul ha hs, ← decode_amul hs ha,
-    centGenArr_comm j (by simp; omega) _ hmem]
+    CertificateChecks.Batch3018.comm j (by simp; omega) _ hmem]
 
 theorem closure_centGen_eq {j : ℕ} (hj : j = 1 ∨ j = 2) {gens : Array (Array ℕ)}
     (hg : gens = (centGenArrs j).toArray) :

@@ -1,8 +1,9 @@
 module
 
-public import Certificates.Certificate22206
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsCentralFourModel
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsCyclicCenterModelBase
+import Certificates.Kernel.L34Cov.Facts22206
+public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsCover2CertInputs
 
 public section
 
@@ -18,7 +19,7 @@ structure Cover2Parts : Prop where
   cce : cceOK = true
 
 theorem cover2Parts : Cover2Parts := by
-  obtain ⟨h1, h2, h3, h4⟩ := Certificates.certificate22206
+  obtain ⟨h1, h2, h3, h4⟩ := CertificateChecks.KernelL34Cov.facts22206
   simp only [List.all_eq_true, Bool.and_eq_true, Bool.or_eq_true, beq_iff_eq] at h2
   exact ⟨h1, h2, h3, h4⟩
 

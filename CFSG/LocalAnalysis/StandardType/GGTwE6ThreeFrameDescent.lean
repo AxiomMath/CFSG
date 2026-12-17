@@ -138,13 +138,6 @@ theorem exists_normalForm_cube {f : ℕ} (hf : 1 ≤ f)
   obtain ⟨a, u, δ, hαeq⟩ := hnf α
   exact ⟨a, u, δ, hαeq, by rw [← hΘ.1 α a u δ hαeq, ← map_pow, hα, map_one]⟩
 
-theorem twIncl_fieldActor_eq_entrywiseAdjointAut {K : Type} [Field K] [Finite K]
-    (σ : K ≃+* K) (η : K ≃+* K)
-    (g : ↥(twistedE6RootGroup K σ)) :
-    twIncl σ (fieldActor (t := TwistTag.E6) σ η g) =
-      entrywiseAdjointAut Tag.E6 η (twIncl σ g) :=
-  rfl
-
 theorem twIncl_twistedE6InndiagConj {f : ℕ} (hf : 1 ≤ f)
     (d : ↥(twistedE6InndiagGL (GaloisField 2 (2 * f)) (frobQEquiv hf)))
     (z : ↥(twistedE6RootGroup (GaloisField 2 (2 * f)) (frobQEquiv hf))) :
@@ -166,7 +159,7 @@ theorem twLiftHom_mul_entrywiseAdjointAut_apply_twIncl {f : ℕ} (hf : 1 ≤ f)
       = twLiftHom hf d (entrywiseAdjointAut Tag.E6 δ (twIncl (frobQEquiv hf) z)) := rfl
     _ = twLiftHom hf d (twIncl (frobQEquiv hf)
           (fieldActor (t := TwistTag.E6) (frobQEquiv hf) δ z)) := by
-        rw [twIncl_fieldActor_eq_entrywiseAdjointAut (σ := frobQEquiv hf)]
+        rw [LieType.SeitzGeneration.ExcOuterLeOne.twIncl_fieldActor (σ := frobQEquiv hf)]
     _ = twIncl (frobQEquiv hf)
           (twistedE6InndiagConj (GaloisField 2 (2 * f)) (frobQEquiv hf) d
             (fieldActor (t := TwistTag.E6) (frobQEquiv hf) δ z)) :=
@@ -237,7 +230,7 @@ theorem fieldActor_mul_twistedE6InndiagConj_mul_inv {f : ℕ} (hf : 1 ≤ f)
           ((MulEquiv.symm (fieldActor (t := TwistTag.E6) (frobQEquiv hf) δ)) z) =
         (entrywiseAdjointAut Tag.E6 δ)⁻¹ (twIncl (frobQEquiv hf) z) := by
     intro z
-    have h := twIncl_fieldActor_eq_entrywiseAdjointAut (σ := frobQEquiv hf) δ
+    have h := LieType.SeitzGeneration.ExcOuterLeOne.twIncl_fieldActor (σ := frobQEquiv hf) δ
       ((MulEquiv.symm (fieldActor (t := TwistTag.E6) (frobQEquiv hf) δ)) z)
     simp only [MulEquiv.apply_symm_apply] at h
     have h' := congrArg (fun u => ((entrywiseAdjointAut Tag.E6 δ)⁻¹) u) h
@@ -246,7 +239,7 @@ theorem fieldActor_mul_twistedE6InndiagConj_mul_inv {f : ℕ} (hf : 1 ≤ f)
     Subgroup.inclusion_injective _
   refine MulEquiv.ext fun z => hincl ?_
   simp only [MulAut.mul_apply, MulAut.inv_apply]
-  rw [twIncl_fieldActor_eq_entrywiseAdjointAut (σ := frobQEquiv hf) δ]
+  rw [LieType.SeitzGeneration.ExcOuterLeOne.twIncl_fieldActor (σ := frobQEquiv hf) δ]
   rw [twIncl_twistedE6InndiagConj hf d]
   rw [hEin]
   rw [← MulAut.mul_apply, ← MulAut.mul_apply]

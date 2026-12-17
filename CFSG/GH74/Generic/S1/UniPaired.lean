@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Generic.S1.UniForm
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherInvolutionEigen
+import CFSG.Mathlib.Algebra.Module.Submodule.Ker
 
 public section
 
@@ -57,7 +58,7 @@ end cT
 theorem rank_map_le (σ : F →+* F) {m n : Type} [Fintype m] [Fintype n] (B : Matrix m n F) :
     (B.map σ).rank ≤ B.rank := by
   classical
-  rw [Matrix.rank_eq_finrank_span_cols, Matrix.rank_eq_finrank_span_cols]
+  rw [← Matrix.finrank_span_range_col, ← Matrix.finrank_span_range_col]
   set W : Submodule F (m → F) := Submodule.span F (Set.range B.col) with hW
   let φ : (m → F) →ₛₗ[σ] (m → F) :=
     { toFun := fun v i => σ (v i)
@@ -108,19 +109,20 @@ theorem finrank_eigen_eq_two (hp2 : p ≠ 2) {Bm : Matrix (Fin 4) (Fin 4) F} (hB
     (hBu : cT h Bm * Bm = -1) :
     Module.finrank F (LinearMap.ker (Matrix.toLin' Bm - 1)) = 2 ∧
       Module.finrank F (LinearMap.ker (Matrix.toLin' Bm + 1)) = 2 := by
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd h hp2
+  have h2 : (2 : F) ≠ 0 := BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   have hBs := cT_eq_neg_of_sq h hBB hBu
   have hTT : Matrix.toLin' Bm * Matrix.toLin' Bm = 1 := by
-    rw [Module.End.mul_eq_comp, ← Matrix.toLin'_mul, hBB, Matrix.toLin'_one]
+    rw [Module.End.mul_eq_comp, Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, hBB, Matrix.mulVecLin_one]
     rfl
-  have hc := isCompl_ker_sub_one_ker_add_one h2 hTT
+  have hc := isCompl_ker_sq_one h2 hTT
   have hsum := Submodule.finrank_add_eq_of_isCompl hc
   rw [Module.finrank_fin_fun] at hsum
   have hT1 : Matrix.toLin' Bm - 1 = Matrix.toLin' (Bm - 1) := by
-    rw [map_sub, Matrix.toLin'_one]
+    rw [map_sub, Matrix.toLin'_apply' (1 : Matrix (Fin 4) (Fin 4) F), Matrix.mulVecLin_one]
     rfl
   have hT2 : Matrix.toLin' Bm + 1 = Matrix.toLin' (Bm + 1) := by
-    rw [map_add, Matrix.toLin'_one]
+    rw [map_add, Matrix.toLin'_apply' (1 : Matrix (Fin 4) (Fin 4) F), Matrix.mulVecLin_one]
+
     rfl
   have hr1 := LinearMap.finrank_range_add_finrank_ker (Matrix.toLin' (Bm - 1))
   have hr2 := LinearMap.finrank_range_add_finrank_ker (Matrix.toLin' (Bm + 1))
@@ -132,8 +134,10 @@ theorem finrank_eigen_eq_two (hp2 : p ≠ 2) {Bm : Matrix (Fin 4) (Fin 4) F} (hB
       simp
       ring
     rw [h1, Matrix.rank_smul_of_mem_nonZeroDivisors _ (by simp), rank_cT]
-  have e1 : Module.finrank F (LinearMap.range (Matrix.toLin' (Bm - 1))) = (Bm - 1).rank := rfl
-  have e2 : Module.finrank F (LinearMap.range (Matrix.toLin' (Bm + 1))) = (Bm + 1).rank := rfl
+  have e1 : Module.finrank F (LinearMap.range (Matrix.toLin' (Bm - 1))) = (Bm - 1).rank := by
+    rw [← Matrix.finrank_range_mulVecLin]; rfl
+  have e2 : Module.finrank F (LinearMap.range (Matrix.toLin' (Bm + 1))) = (Bm + 1).rank := by
+    rw [← Matrix.finrank_range_mulVecLin]; rfl
   rw [hT1, hT2]
   rw [hT1, hT2] at hsum
   omega
@@ -169,21 +173,21 @@ theorem exists_paired_basis (hp2 : p ≠ 2) {Bm : Matrix (Fin 4) (Fin 4) F} (hBB
       Bm * (P : Matrix (Fin 4) (Fin 4) F) =
         (P : Matrix (Fin 4) (Fin 4) F) * blk4 (1 : Matrix (Fin 2) (Fin 2) F) (-1) := by
   classical
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd h hp2
+  have h2 : (2 : F) ≠ 0 := BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   have hBs : cT h Bm = -Bm := cT_eq_neg_of_sq h hBB hBu
   obtain ⟨hU2, hW2⟩ := finrank_eigen_eq_two h hp2 hBB hBu
   set T : Module.End F (Fin 4 → F) := Matrix.toLin' Bm with hT
   set U := LinearMap.ker (T - 1) with hUdef
   set W := LinearMap.ker (T + 1) with hWdef
   have hTT : T * T = 1 := by
-    rw [hT, Module.End.mul_eq_comp, ← Matrix.toLin'_mul, hBB, Matrix.toLin'_one]
+    rw [hT, Module.End.mul_eq_comp, Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, hBB, Matrix.mulVecLin_one]
     rfl
-  have hc : IsCompl U W := isCompl_ker_sub_one_ker_add_one h2 hTT
+  have hc : IsCompl U W := isCompl_ker_sq_one h2 hTT
   set D := gramForm h (1 : Matrix (Fin 4) (Fin 4) F) with hD
   have hDT : ∀ v w, D (T v) (T w) = -D v w := by
     intro v w
     rw [hD, hT]
-    simp only [Matrix.toLin'_apply]
+    simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     rw [gramForm_mulVec]
     have : (Bm.map h.bar)ᵀ * (1 : Matrix (Fin 4) (Fin 4) F) * Bm = -1 := by
       rw [Matrix.mul_one]; exact hBu
@@ -242,14 +246,14 @@ theorem exists_paired_basis (hp2 : p ≠ 2) {Bm : Matrix (Fin 4) (Fin 4) F} (hBB
     ext i j
     have h1 : Bm *ᵥ (bU j : Fin 4 → F) = bU j := by
       have := apply_eq_of_mem_ker_sub_one (bU j).2
-      simpa [hT, Matrix.toLin'_apply] using this
+      simpa [hT, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using this
     exact congrFun h1 i
   have hBW : Bm * W₀ = -W₀ := by
     rw [mul_colsOf]
     ext i j
     have h1 : Bm *ᵥ (bW j : Fin 4 → F) = -(bW j : Fin 4 → F) := by
       have := apply_eq_neg_of_mem_ker_add_one (bW j).2
-      simpa [hT, Matrix.toLin'_apply] using this
+      simpa [hT, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using this
     exact congrFun h1 i
   have hEE : cT h E₀ * E₀ = 0 := by
     ext a b

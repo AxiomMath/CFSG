@@ -1,12 +1,14 @@
 module
 
-public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19TabJ2CentCheck
 public import CFSG.LocalAnalysis.ComponentClassification.J2CoverExternalOuter
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdGen
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdOrders
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19TabBasic
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Adapters.StatedClassicalSmallOrders
+import Certificates.Kernel.J2Cover.K4151G
 
 public section
 
@@ -31,7 +33,7 @@ theorem centralizer_fixD_P
   have hcount : countProducts 315 (commAll 315 [toTable permX, toTable permY])
       (levelTables autChain) (idT 315) = 1 := by
     rw [toTable_eq_arrTable rep_permX, toTable_eq_arrTable rep_permY, levelTables_autChain]
-    exact centPD_check
+    exact CertificateChecks.J2Cover4151.centPD
   have h1 : (q : Equiv.Perm (Fin 315)) = 1 :=
     eq_one_of_countProducts autChain_valid hcount
       (by rw [autChain_originalSubgroup]; exact q.2) hqX hqY
@@ -54,7 +56,7 @@ theorem tabAutCent_patB
   have hX : Group.IsPerfect ↥X := hXq.1
   have hKXt : K ≤ X ⊓ Subgroup.centralizer ({t} : Set G) := by
     rw [hK]
-    exact perfectResidualOf_le _
+    exact OddStandard.Seitz77.prOf_le _
   have hKX : K ≤ X := hKXt.trans inf_le_left
   have hα2 := quotAct_mul_self (quotProj e') hπ hker ht ht2
   have hα1 := quotAct_ne_one (quotProj e') hπ hker ht hXq hcomm
@@ -66,7 +68,7 @@ theorem tabAutCent_patB
   let ρ : ↥K →* P := (quotProj e').comp (Subgroup.inclusion hKX)
   have hKcenter : Subgroup.center ↥K = ⊥ := by
     have hf := l2pFacts ↥K (Or.inr hL32)
-    exact center_eq_bot_of_simple_nonabelian hf.simple hf.nonabelian
+    exact sd_center_eq_bot_of_simple hf.simple hf.nonabelian
   have hρinj : Function.Injective ρ := by
     rw [injective_iff_map_eq_one]
     intro k hk
@@ -83,7 +85,7 @@ theorem tabAutCent_patB
   have hKbcard : Nat.card ρ.range = 168 := by
     have h := Nat.card_congr (MonoidHom.ofInjective hρinj).toEquiv
     rw [← h]
-    exact card_of_psl_three_two hL32
+    exact StatedAPI.card_of_statedClassicalModel_psl_three_two hL32
   have hKbF : ρ.range ≤ fixSub (quotAct (quotProj e') hπ hker ht) := by
     rintro _ ⟨k, rfl⟩
     rw [mem_fixSub]

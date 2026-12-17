@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co3ThreeKit
 public import CFSG.HardMathSupport.Timmesfeld.Coordinator.LocalThreeReduction
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -125,7 +126,7 @@ theorem gfr3_oPrime_subtype {n : ℕ} (P : Subgroup (Equiv.Perm (Fin n))) (s : �
     Nat.card ↥(Subgroup.centralizer ({s} : Set ↥P)) = Nat.card C ∧
       GLAPPrimeCoreOf 3 (Subgroup.centralizer ({s} : Set ↥P)) = ⊥ := by
   have hmapC : (Subgroup.centralizer ({s} : Set ↥P)).map P.subtype = C := by
-    have hc := map_inf_centralizer_of_injective P.subtype P.subtype_injective ⊤ s
+    have hc := map_inf_centralizer_singleton P.subtype P.subtype_injective ⊤ s
     rw [top_inf_eq, ← MonoidHom.range_eq_map, Subgroup.range_subtype] at hc
     rw [hc, hC, inf_comm]
     rfl

@@ -6,6 +6,8 @@ public import CFSG.RankThree.PartTwo.Sec6.Item612Local
 import CFSG.GroupTheory.LocalCores.Layer
 public import CFSG.RankThree.PartTwo.Sec21.Item232
 public import CFSG.RankThree.PartTwo.Sec21.Item23Tools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -15,38 +17,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 open CFSG.Assembly (IsElemAbelian)
 
 variable {G : Type} [Group G]
-
-theorem map_conj_map_conj' (X : Subgroup G) (a b : G) :
-    (X.map (MulAut.conj a).toMonoidHom).map (MulAut.conj b).toMonoidHom =
-      X.map (MulAut.conj (b * a)).toMonoidHom := by
-  rw [Subgroup.map_map, map_mul]
-  rfl
-
-theorem map_conj_eq_self {X : Subgroup G} {a : G} (ha : a ∈ Subgroup.normalizer (X : Set G)) :
-    X.map (MulAut.conj a).toMonoidHom = X := by
-  apply le_antisymm
-  · rintro _ ⟨x, hx, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.mp ha x).mp hx
-  · intro x hx
-    refine ⟨a⁻¹ * x * a, ?_, by simp [MulAut.conj_apply, mul_assoc]⟩
-    have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ ha) x).mp hx
-    simpa using this
-
-theorem mem_normalizer_of_map_conj_eq_self' {X : Subgroup G} {a : G}
-    (ha : X.map (MulAut.conj a).toMonoidHom = X) : a ∈ Subgroup.normalizer (X : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [← ha]
-    exact ⟨x, hx, rfl⟩
-  · intro hx
-    rw [← ha] at hx
-    obtain ⟨y, hy, hyx⟩ := hx
-    have : y = x := by
-      have h1 : a * y * a⁻¹ = a * x * a⁻¹ := hyx
-      simpa using h1
-    rwa [← this]
 
 theorem map_conj_le_normalizer_map {X B : Subgroup G} (h : B ≤ Subgroup.normalizer (X : Set G))
     (a : G) : B.map (MulAut.conj a).toMonoidHom ≤
@@ -80,7 +50,7 @@ theorem exists_mem_map_conj_eq [Finite G] {p : ℕ} [Fact p.Prime] {A M A' : Sub
     exact hcard
   refine ⟨(m' : G)⁻¹, M.inv_mem m'.2, ?_⟩
   rw [inv_inv]
-  exact huniq S _ hAS hA'S (isElemAbelian_map hA'e _) hcard'
+  exact huniq S _ hAS hA'S (Quasithin.Vol2.Ch11.O10.isElemAbelian_map_hom hA'e _) hcard'
 
 theorem item233Components_of (hi : Item233ComponentsOne) (h45 : Sec4.Item4_5) (h232 : Item232) :
     Item233Components := by
@@ -109,7 +79,7 @@ theorem item233Components_of (hi : Item233ComponentsOne) (h45 : Sec4.Item4_5) (h
   set H := Subgroup.centralizer (B : Set G) with hHdef
   set K := iGroup A ⊓ H with hKdef
   set Y := layerCent (iGroup A) B with hYdef
-  have hAH : A ≤ H := le_centralizer_of_isElemAbelian hAe hBA
+  have hAH : A ≤ H := LocalAnalysis.GLTheoremB.MovingAround.le_centralizer_of_comm' hAe hBA
   have h45b : ∀ X ∈ thetaComponentsAt 3 b, A ≤ Subgroup.normalizer (X : Set G) :=
     Sec6.le_normalizer_of_mem_thetaComponentsAt h45 hpair.standing.toTheoremFourHyp hAe
       (hBA hbB) hb1
@@ -142,24 +112,24 @@ theorem item233Components_of (hi : Item233ComponentsOne) (h45 : Sec4.Item4_5) (h
     have hAhM : A.map (MulAut.conj h⁻¹).toMonoidHom ≤ M := by
       refine le_inf ?_ ?_
       · have h1 := map_conj_le_normalizer_map (h45b _ hX'hθ) h⁻¹
-        rwa [map_conj_map_conj', inv_mul_cancel, show (MulAut.conj (1 : G)).toMonoidHom =
+        rwa [LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, inv_mul_cancel, show (MulAut.conj (1 : G)).toMonoidHom =
           MonoidHom.id G from by ext; simp, Subgroup.map_id] at h1
       · rintro _ ⟨a, ha, rfl⟩
         exact H.mul_mem (H.mul_mem (H.inv_mem hh) (hAH ha)) (H.inv_mem (H.inv_mem hh))
     obtain ⟨m, hmM, hmA⟩ := exists_mem_map_conj_eq hAe huniq hAM hAhM
-      (isElemAbelian_map hAe _) (le_of_eq
+      (Quasithin.Vol2.Ch11.O10.isElemAbelian_map_hom hAe _) (le_of_eq
         (Subgroup.card_map_of_injective (MulAut.conj h⁻¹).injective).symm)
     have hwA : h * m ∈ Subgroup.normalizer (A : Set G) := by
       have h1 : A.map (MulAut.conj (m⁻¹ * h⁻¹)).toMonoidHom = A := by
-        rw [← map_conj_map_conj', hmA]
-      have h2 := Subgroup.inv_mem _ (mem_normalizer_of_map_conj_eq_self' h1)
+        rw [← LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, hmA]
+      have h2 := Subgroup.inv_mem _ (mem_normalizer_of_map_conj_eq_self h1)
       rwa [_root_.mul_inv_rev, inv_inv, inv_inv] at h2
     have hwH : h * m ∈ H := H.mul_mem hh hmM.2
     have hX'm : X'.map (MulAut.conj m⁻¹).toMonoidHom = X' :=
       map_conj_eq_self (Subgroup.inv_mem _ hmM.1)
     calc X'.map (MulAut.conj h).toMonoidHom
         = (X'.map (MulAut.conj m⁻¹).toMonoidHom).map (MulAut.conj (h * m)).toMonoidHom := by
-          rw [map_conj_map_conj', mul_inv_cancel_right]
+          rw [LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, mul_inv_cancel_right]
       _ = X'.map (MulAut.conj (h * m)).toMonoidHom := by rw [hX'm]
       _ ≤ Y.map (MulAut.conj (h * m)).toMonoidHom := Subgroup.map_mono hX'Y
       _ = Y := hwY _ hwH (hW hwA)
@@ -171,7 +141,7 @@ theorem item233Components_of (hi : Item233ComponentsOne) (h45 : Sec4.Item4_5) (h
     rw [← Subgroup.map_map]
     exact key h hh X hX
   intro h hh
-  refine mem_normalizer_of_map_conj_eq_self' (le_antisymm (hYh h hh) ?_)
+  refine mem_normalizer_of_map_conj_eq_self (le_antisymm (hYh h hh) ?_)
   intro y hy
   have h1 := hYh h⁻¹ (H.inv_mem hh) ⟨y, hy, rfl⟩
   exact ⟨_, h1, by simp [MulAut.conj_apply, mul_assoc]⟩

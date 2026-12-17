@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SteinbergBXGMSEvenPairAffinePlane
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -236,7 +238,7 @@ theorem mul_eq_one_of_isDilatation_of_fix [Finite Ω] (hG : InvolutionGeometry N
       intro x hx
       apply hgf x
       have h1 := congrArg (⇑g) hx
-      rw [GMSAffine.perm_apply_inv] at h1
+      rw [perm_apply_inv_self] at h1
       exact h1.symm
 
 theorem mem_translationGroup [Finite Ω] (hG : InvolutionGeometry N τ α β s)
@@ -573,7 +575,7 @@ theorem exists_regular_normal_translations [Finite Ω] (hG : InvolutionGeometry 
       apply hgf (h⁻¹ x)
       have h1 : h (g (h⁻¹ x)) = x := hx
       have h2 := congrArg (⇑h⁻¹) h1
-      rwa [GMSAffine.perm_inv_apply] at h2
+      rwa [pinv_apply_self] at h2
   have hAn : (A.subgroupOf N).Normal := by
     constructor
     intro g hg h
@@ -601,7 +603,7 @@ theorem exists_regular_normal_translations [Finite Ω] (hG : InvolutionGeometry 
     obtain ⟨g₂, hg₂, hg₂α⟩ := htransα y
     refine ⟨⟨g₂ * g₁⁻¹, mul_mem hg₂ (inv_mem hg₁)⟩, ?_, ?_⟩
     · show g₂ (g₁⁻¹ x) = y
-      rw [← hg₁α, GMSAffine.perm_inv_apply, hg₂α]
+      rw [← hg₁α, pinv_apply_self, hg₂α]
     · rintro ⟨g, hg⟩ hgx
       have hgx' : g x = y := hgx
       apply Subtype.ext
@@ -610,7 +612,7 @@ theorem exists_regular_normal_translations [Finite Ω] (hG : InvolutionGeometry 
         refine hfree _ (mul_mem (inv_mem (mul_mem hg₂ (inv_mem hg₁))) hg) x ?_
         show (g₂ * g₁⁻¹)⁻¹ (g x) = x
         rw [hgx', mul_inv_rev, inv_inv, Equiv.Perm.mul_apply, ← hg₂α,
-          GMSAffine.perm_inv_apply, hg₁α]
+          pinv_apply_self, hg₁α]
       calc g = (g₂ * g₁⁻¹) * ((g₂ * g₁⁻¹)⁻¹ * g) := by group
         _ = g₂ * g₁⁻¹ := by rw [h1, mul_one]
   have haR : a ∈ regInvolutions N := ⟨haN, ha2, hafree⟩
@@ -650,7 +652,7 @@ theorem exists_regular_normal_translations [Finite Ω] (hG : InvolutionGeometry 
     have hbα' : b α = g α := hbα
     refine ⟨b, hb, b⁻¹ * g, mul_mem (inv_mem (hAN hb)) hg, ?_, by group⟩
     show b⁻¹ (g α) = α
-    rw [← hbα', GMSAffine.perm_inv_apply]
+    rw [← hbα', pinv_apply_self]
   exact ⟨A, hAN, hAn, fun g => mem_translationGroup hG, hchar, hreg, hcardA,
     fun g hg hgα => hfree g hg α hgα, hdec⟩
 

@@ -7,6 +7,8 @@ import CFSG.RankThree.PartTwo.Sec15.Sylow155Gen
 import CFSG.RankThree.PartTwo.Sec15.Gagen155W315PBasic
 import CFSG.RankThree.PartTwo.Sec17.Item17Q0ProofTools
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -24,13 +26,6 @@ open Sylow155R
 section Center
 
 variable {Q : Type} [Group Q]
-
-theorem mulAut_mem_center (σ : MulAut Q) {z : Q} (hz : z ∈ Subgroup.center Q) :
-    σ z ∈ Subgroup.center Q := by
-  rw [Subgroup.mem_center_iff] at hz ⊢
-  intro g
-  obtain ⟨h, rfl⟩ := σ.surjective g
-  rw [← map_mul, ← map_mul, hz h]
 
 theorem center_eq_zpowers [Finite Q] (hZ : Nat.card (Subgroup.center Q) = 3) {ζ : Q}
     (hζ : ζ ∈ Subgroup.center Q) (hζ1 : ζ ≠ 1) : Subgroup.center Q = Subgroup.zpowers ζ := by
@@ -51,12 +46,12 @@ theorem fixes_center_of_fixes [Finite Q] (hZ : Nat.card (Subgroup.center Q) = 3)
 
 theorem fixes_center_of_pow_three [Finite Q] (hZ : Nat.card (Subgroup.center Q) = 3)
     {σ : MulAut Q} (hσ : σ ^ 3 = 1) : ∀ z ∈ Subgroup.center Q, σ z = z := by
-  obtain ⟨ζ, hζ, hζ1⟩ := LocalAnalysis.GLTheoremB.Prop95I1921.exists_mem_center_ne_one hZ
+  obtain ⟨ζ, hζ, hζ1⟩ := exists_central_ne_one hZ
   refine fixes_center_of_fixes hZ hζ hζ1 ?_
   have hζ3 : ζ ^ (3 : ℤ) = 1 := by exact_mod_cast pow_three_of_mem_center hZ hζ
   have hσζ : σ ζ ∈ Subgroup.zpowers ζ := by
     rw [← center_eq_zpowers hZ hζ hζ1]
-    exact mulAut_mem_center σ hζ
+    exact aut_mem_center σ hζ
   obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hσζ
   rw [zpow_eq_zpow_emod k hζ3] at hk
   obtain h | h | h : k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2 := by omega
@@ -78,13 +73,6 @@ end Center
 section Rho6
 
 variable {G : Type} [Group G] {W K : Subgroup G} [(K.subgroupOf W).Normal]
-
-omit [(K.subgroupOf W).Normal] in
-theorem mk_eq_mk_iff {x y : G} (hx : x ∈ W) (hy : y ∈ W) :
-    (QuotientGroup.mk ⟨x, hx⟩ : ↥W ⧸ K.subgroupOf W) = QuotientGroup.mk ⟨y, hy⟩ ↔
-      x⁻¹ * y ∈ K := by
-  rw [QuotientGroup.eq, Subgroup.mem_subgroupOf]
-  rfl
 
 omit [(K.subgroupOf W).Normal] in
 theorem mk_eq_mk_of_mul_inv_mem (hWK : W ≤ Subgroup.normalizer (K : Set G)) {x y : G}
@@ -186,7 +174,7 @@ theorem exists_mem_inf_center {A : Subgroup G} (hAF : A ∈ partTwoF G)
       (QuotientGroup.mk ⟨z, hz.2⟩ : ↥W ⧸ K.subgroupOf W) ∈
           Subgroup.center (↥W ⧸ K.subgroupOf W) ∧
         (QuotientGroup.mk ⟨z, hz.2⟩ : ↥W ⧸ K.subgroupOf W) ≠ 1 := by
-  obtain ⟨ζ, hζ, hζ1⟩ := LocalAnalysis.GLTheoremB.Prop95I1921.exists_mem_center_ne_one hZ
+  obtain ⟨ζ, hζ, hζ1⟩ := exists_central_ne_one hZ
   obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective ζ
   have hfix : ∀ a ∈ A, a * (y : G) * a⁻¹ * (y : G)⁻¹ ∈ K := by
     intro a ha
@@ -252,7 +240,7 @@ theorem conj_mem_fixZ {g : G} (hg : g ∈ nWK W K) {x : G} (hx : x ∈ fixZ W K)
   have e : (⟨g * x * g⁻¹, hgx⟩ : ↥(nWK W K)) = ⟨g, hg⟩ * ⟨x, hxn⟩ * (⟨g, hg⟩)⁻¹ :=
     Subtype.ext rfl
   rw [e, map_mul, map_mul, map_inv, MulAut.mul_apply, MulAut.mul_apply,
-    hfx _ (mulAut_mem_center (qAct W K ⟨g, hg⟩)⁻¹ hz), MulAut.apply_inv_self]
+    hfx _ (aut_mem_center (qAct W K ⟨g, hg⟩)⁻¹ hz), MulAut.apply_inv_self]
 
 theorem le_fixZ {A V : Subgroup G} (hAF : A ∈ partTwoF G) (hAn : A ≤ nWK W K)
     (hWK : W ≤ Subgroup.normalizer (K : Set G)) (hK : ¬ 3 ∣ Nat.card K)
@@ -291,7 +279,7 @@ theorem le_fixZ {A V : Subgroup G} (hAF : A ∈ partTwoF G) (hAn : A ≤ nWK W K
     have e : (⟨a * v * a⁻¹ * v⁻¹, hmem⟩ : ↥(nWK W K)) =
         ⟨a, hAn ha⟩ * ⟨v, hvn⟩ * (⟨a, hAn ha⟩)⁻¹ * (⟨v, hvn⟩)⁻¹ := Subtype.ext rfl
     have hz' : (qAct W K ⟨v, hvn⟩)⁻¹ z ∈ Subgroup.center (↥W ⧸ K.subgroupOf W) :=
-      mulAut_mem_center _ hz
+      aut_mem_center _ hz
     have hainv : (qAct W K ⟨a, hAn ha⟩)⁻¹ ((qAct W K ⟨v, hvn⟩)⁻¹ z) =
         (qAct W K ⟨v, hvn⟩)⁻¹ z :=
       (MulEquiv.symm_apply_eq _).mpr (hAfix a ha _ hz').symm

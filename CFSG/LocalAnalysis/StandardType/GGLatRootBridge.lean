@@ -20,18 +20,6 @@ open CFSG.Assembly CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Universa
   | .twistedE6 => .E6
   | t => t
 
-theorem det_cartan_F4 : (Tag.cartan .F4).det = 1 :=
-  CFSG.LieType.Chevalley.det_cartan_F4
-
-theorem det_cartan_E6 : (Tag.cartan .E6).det = 3 :=
-  CFSG.LieType.Chevalley.det_cartan_E6
-
-theorem det_cartan_E7 : (Tag.cartan .E7).det = 2 :=
-  CFSG.LieType.Chevalley.det_cartan_E7
-
-theorem det_cartan_E8 : (Tag.cartan .E8).det = 1 :=
-  CFSG.LieType.Chevalley.det_cartan_E8
-
 section Bridge
 
 theorem ggU_cartan_F4 (n f : ℕ) : (ggU .F4 n f).D.cartan = Tag.cartan .F4 := rfl
@@ -419,5 +407,29 @@ theorem isRootGram_E8 (n f : ℕ)
       ∀ (p : ℕ), p.Prime → p ≠ 2 → ∀ q2 : Prop, LatAdmPlane (ggU (absTag τ) 6 f).D S p q2 π
 
 end Bridge
+
+end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType.StepTwoToralSmall
+open CFSG.Blueprint.Chevalley
+open CFSG.StandardType
+open scoped Matrix
+variable {τ : Tag} {p : ℕ}
+
+public theorem _root_.CFSG.StandardType.StepTwoToralCert.tcW_latChar_single (f : Fin τ.rank → ZMod p) (i : Fin τ.rank) :
+    latChar p f (Pi.single i 1) = f i := by
+  simp [latChar, Pi.single_apply]
+
+end CFSG.StandardType.StepTwoToralSmall
+
+namespace CFSG.StandardType
+
+public lemma latChar_smul {N : ℕ} (p : ℕ) (f : Fin N → ZMod p) (c : ℤ) (α : Fin N → ℤ) :
+    latChar p f (c • α) = (c : ZMod p) * latChar p f α := by
+  simp only [latChar, Pi.smul_apply, smul_eq_mul, Int.cast_mul, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  ring
 
 end CFSG.StandardType

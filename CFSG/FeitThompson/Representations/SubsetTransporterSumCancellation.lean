@@ -45,7 +45,7 @@ theorem symmDiff_singleton_ne (s : Set α) (x : α) : symmDiff s ({x} : Set α) 
 theorem symmDiff_singleton_ne_singleton (hs : s.Nonempty) :
     symmDiff s ({x} : Set α) ≠ ({x} : Set α) := by
   intro h
-  refine absurd ?_ (Set.nonempty_iff_ne_empty.1 hs)
+  refine absurd ?_ (Set.ne_empty_iff_nonempty.2 hs)
   have h2 := symmDiff_symmDiff_singleton s x
   rw [h] at h2
   simpa using h2.symm
@@ -107,7 +107,7 @@ theorem insert_mem_dadeInvariantSubsets (ha : a ∈ A) (hB : B ∈ dadeInvariant
 theorem sdiff_singleton_mem_dadeInvariantSubsets (hB : B ∈ dadeInvariantSubsets A a)
     (haB : a ∈ B) (hne : B ≠ {a}) : B \ {a} ∈ dadeInvariantSubsets A a := by
   refine ⟨?_, Set.sdiff_subset.trans hB.2.1, mem_normalizer_sdiff_singleton hB.2.2⟩
-  rw [Set.nonempty_iff_ne_empty]
+  rw [← Set.ne_empty_iff_nonempty]
   intro h
   refine hne ?_
   rw [← Set.insert_sdiff_self_of_mem haB, h]

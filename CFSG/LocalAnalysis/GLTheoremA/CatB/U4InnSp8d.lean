@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.U4InnSp8c
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.U4InnRed
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.U4OutSp8
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -59,7 +61,7 @@ theorem u4InnAt_sp8two : U4InnAt S9.isSp8two := by
       rw [hZ, Subgroup.mem_bot] at h2
       simpa using h2
     have hq' : HasU4Quot (Subgroup.centralizer ({e g} : Set (StatedSp 4 (ZMod 2)))) := by
-      rw [← centralizer_map_equiv e g]
+      rw [← map_centralizer_singleton_eq e g]
       exact hq.map_equiv e
     refine pPrimeCore_centralizer_of_equiv e g ?_
     refine U4Sp8.pPrimeCore_centralizer_sp8 (by rw [← map_pow, hg3, map_one]) ?_ hq'

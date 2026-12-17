@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenBN.U5.LinBasic
 public import CFSG.LocalAnalysis.EvenBN.U5.CaseBDiagonal
 public import CFSG.LocalAnalysis.EvenBN.LinearThree.ModelRadicals
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public noncomputable section
 
@@ -35,17 +37,17 @@ theorem lin_s12 : (d.F ⊔ c.Kc) ⊔ (d.F ⊔ c.Kt) = d.L₁ ∧ (d.F ⊔ c.Kc) 
   k.s12 c.k inferInstance inferInstance c.card_k c.ψ
 
 theorem lin_L₁_le_normalizer_FK : d.L₁ ≤ normalizer ((d.F ⊔ c.Kc : Subgroup G) : Set G) :=
-  fun _ hg => Common.mem_normalizer_sup (lin_L₁_le_normalizer_F hl k c hg)
+  fun _ hg => BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes (lin_L₁_le_normalizer_F hl k c hg)
     (lin_L₁_le_normalizer_Kc hl k c hg)
 
 theorem lin_L₁_le_normalizer_FKt : d.L₁ ≤ normalizer ((d.F ⊔ c.Kt : Subgroup G) : Set G) :=
-  fun _ hg => Common.mem_normalizer_sup (lin_L₁_le_normalizer_F hl k c hg)
+  fun _ hg => BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes (lin_L₁_le_normalizer_F hl k c hg)
     (lin_L₁_le_normalizer_Kt hl k c hg)
 
 theorem lin_D_le_L₁ : d.D ≤ d.L₁ := (lin_L₁_eq hl k c) ▸ le_sup_left
 
 theorem lin_L₁_le_normalizer_Bc : d.L₁ ≤ normalizer (c.Bc : Set G) :=
-  fun _ hg => Common.mem_normalizer_inf (lin_L₁_le_normalizer_FK hl k c hg)
+  fun _ hg => mem_normalizer_inf_of_mem (lin_L₁_le_normalizer_FK hl k c hg)
     (lin_L₁_le_normalizer_D hl k c hg)
 
 theorem lin_F_le_Bc : d.F ≤ c.Bc := le_inf le_sup_left (lin_F_le_D hl k c)
@@ -66,7 +68,7 @@ theorem lin_comm_Bc_Y {b y : G} (hb : b ∈ c.Bc) (hy : y ∈ c.Y) : y * b * y�
   obtain ⟨-, hinf, -⟩ := lin_s12 hl k c
   have hyL : y ∈ d.L₁ := lin_Y_le_L₁ hl k c hy
   have hbL : b ∈ d.L₁ := lin_D_le_L₁ hl k c (lin_Bc_le_D hl k c hb)
-  have hyKt : y ∈ d.F ⊔ c.Kt := mem_sup_right (lin_Y_le_Kt hl k c hy)
+  have hyKt : y ∈ d.F ⊔ c.Kt := Subgroup.mem_sup_right (lin_Y_le_Kt hl k c hy)
   have h1 : y * b * y⁻¹ * b⁻¹ ∈ d.F ⊔ c.Kc :=
     mul_mem ((mem_normalizer_iff.1 (lin_L₁_le_normalizer_FK hl k c hyL) b).1
       (lin_Bc_le_FK hl k c hb)) (inv_mem (lin_Bc_le_FK hl k c hb))
@@ -129,7 +131,7 @@ theorem lin_Bc_sup_Bt : c.Bc ⊔ c.Bt = d.D := by
   have hle : c.Bc ⊔ c.Bt ≤ d.D := sup_le (lin_Bc_le_D hl k c) hBt
   have hnorm : c.Bt ≤ normalizer (c.Bc : Set G) :=
     hBt.trans ((lin_D_le_L₁ hl k c).trans (lin_L₁_le_normalizer_Bc hl k c))
-  have hcard := Common.card_sup_mul_card_inf_eq hnorm
+  have hcard := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hnorm
   rw [lin_Bc_inf_Bt hl k c, lin_card_F hl k c, lin_card_Bc hl k c, lin_card_Bt hl k c] at hcard
   have hD : Nat.card d.D = (2 ^ f) ^ 16 := k.s9e.card_D
   refine Subgroup.eq_of_le_of_card_ge hle ?_
@@ -185,7 +187,7 @@ theorem lin_Bc_elem (h41 : c.Sec41) : IsElemAbelian 2 c.Bc := by
     group
   have hCF : ∀ z ∈ C, z ∈ d.F → z = 1 := fun z hz hzF => hfree z hzF (hCfix z hz)
   have hFcomm : ∀ {v w : G}, v ∈ d.F → w ∈ d.F → v * w = w * v := fun {v w} hv hw =>
-    Prelim.mul_comm_of_mem (lin_isElementaryAbelian_F hl k c) hv hw
+    Sporadic.LySchreier.ea_comm (lin_isElementaryAbelian_F hl k c) hv hw
   have hFsq : ∀ v ∈ d.F, v * v = 1 := fun v hv => by
     have := lin_isElementaryAbelian_F hl k c
     have := CFSG.elemPow_eq_one_of_isElementaryAbelian (p := 2) (A := d.F) v hv

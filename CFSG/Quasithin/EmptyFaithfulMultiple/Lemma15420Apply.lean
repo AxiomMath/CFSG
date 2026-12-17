@@ -2,6 +2,13 @@ module
 
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma15420Xi
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Inputs5
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_3
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -43,8 +50,8 @@ theorem pCoreOf_X_le_TI (hyp : MultipleCentralizerHypothesis G T) (h12 : Stmt154
     (c : Config15420 s I₀) : pCoreOf 2 s.X ≤ T ⊓ I₀ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hXI : s.X ⊔ T ⊓ I₀ ≤ I₀ := sup_le (c.le_X hyp h12) inf_le_right
-  have hsyl := L15420.isSylowTwoOf_of_le_of_le c.sylow (le_sup_right : T ⊓ I₀ ≤ _) hXI
-  refine le_trans ?_ (L15420.pCoreOf_le_of_isSylowTwoOf hsyl)
+  have hsyl := H13.F431.D4q.Out.isSylowTwoOf_of_le_of_le c.sylow (le_sup_right : T ⊓ I₀ ≤ _) hXI
+  refine le_trans ?_ (pCoreOf_le_of_isSylowTwoOf hsyl)
   have hTX : T ⊓ I₀ ≤ Subgroup.normalizer (s.X : Set G) :=
     (inf_le_left.trans s.inM₁.2).trans (M₁_le_normalizer_X h12 s)
   refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
@@ -67,7 +74,7 @@ theorem le_pCoreOf_sup_normalizer (hyp : MultipleCentralizerHypothesis G T)
     (Ch1Sec3.isSylowIn_map_conj hP (hX.2.1 ht))
   rw [← hX.pCoreOf_sup_eq (by norm_num) h3 hP] at hgX
   obtain ⟨q, hq, a, ha, rfl⟩ :=
-    (Ch1Sec3.mem_sup_iff_of_le_normalizer hP.le_normalizer_pCoreOf_two).1 hgX
+    (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hP.le_normalizer_pCoreOf_two).1 hgX
   have hn : q⁻¹ * t ∈ (T ⊓ I₀) ⊓ Subgroup.normalizer (P : Set G) := by
     refine ⟨(T ⊓ I₀).mul_mem ((T ⊓ I₀).inv_mem (hQT hq)) ht,
       Subgroup.mem_normalizer_iff.2 fun z => ?_⟩
@@ -109,30 +116,30 @@ theorem not_autCyclic (hyp : MultipleCentralizerHypothesis G T) (h12 : Stmt15412
   set V₂ := (⁅V, s.X₂⁆ : Subgroup G) with hV₂def
   have hV := s.isElemAbelian_VZ hyp
   have hVN : s.M₁ ≤ Subgroup.normalizer (V : Set G) := le_normalizer_conjClosure _ _
-  have hV₁V : V₁ ≤ V := commutator_le_of_le_normalizer ((s.X₁_le_X.trans s.le_X).trans hVN)
-  have hV₂V : V₂ ≤ V := commutator_le_of_le_normalizer ((s.X₂_le_X.trans s.le_X).trans hVN)
+  have hV₁V : V₁ ≤ V := comm_le_of_le_normalizer ((s.X₁_le_X.trans s.le_X).trans hVN)
+  have hV₂V : V₂ ≤ V := comm_le_of_le_normalizer ((s.X₂_le_X.trans s.le_X).trans hVN)
   have hV₁2 : ∀ v ∈ V₁, v * v = 1 := fun v hv => by rw [← sq]; exact hV.2 v (hV₁V hv)
   have hXV₁ : s.X ≤ Subgroup.normalizer (V₁ : Set G) := fun x hx =>
-    A4.mem_normalizer_commutator (hVN (s.le_X hx)) (s.X_le_normalizer_X₁ hx)
+    mem_normalizer_commutator' (hVN (s.le_X hx)) (s.X_le_normalizer_X₁ hx)
   have hNC : pCoreOf 2 s.X ≤ Subgroup.centralizer (V : Set G) :=
     s.pCoreOf_X_le_centralizer hyp h12
   obtain ⟨a, haJ, ha2, haC₂, haC₁⟩ := s.exists_diag hyp
-  have haTI : a ∈ T ⊓ I₀ := c.lt.le (s.baum_le_T₀ (L15420.thompsonJ_le_baum T haJ))
+  have haTI : a ∈ T ⊓ I₀ := c.lt.le (s.baum_le_T₀ (C5.thompsonJ_le_baum' T haJ))
   have haN₁ : a ∈ Subgroup.normalizer (V₁ : Set G) := by
     obtain ⟨-, -, -, -, -, -, -, -, -, -, -, hS₁, -⟩ := s.dataX
-    exact A4.mem_normalizer_commutator (hVN (s.inM₁.2 haTI.1))
-      (hS₁ (L15420.thompsonJ_le_baum T haJ))
+    exact mem_normalizer_commutator' (hVN (s.inM₁.2 haTI.1))
+      (hS₁ (C5.thompsonJ_le_baum' T haJ))
   obtain ⟨u, huTI, hu₁, hu₂⟩ := c.exists_swap' hyp h12
   have huV : u ∈ Subgroup.normalizer (V : Set G) := hVN (s.inM₁.2 huTI.1)
   have huV₁ : V₁.map (MulAut.conj u).toMonoidHom = V₂ := by
-    rw [hV₁def, Subgroup.map_commutator, map_conj_eq_of_mem_normalizer huV, hu₁]
+    rw [hV₁def, Subgroup.map_commutator, map_conj_eq_of_mem_normalizer' huV, hu₁]
   have hfr := c.le_pCoreOf_sup_normalizer hyp h12 hP
   have hTQ : (T ⊓ I₀) ⊓ Subgroup.normalizer (P : Set G) ≤
       Subgroup.normalizer (pCoreOf 2 s.X : Set G) :=
     (inf_le_left.trans ((inf_le_left.trans s.inM₁.2).trans (M₁_le_normalizer_X h12 s))).trans
       (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 s.X)
-  obtain ⟨o, ho, a', ha', hao⟩ := (Ch1Sec3.mem_sup_iff_of_le_normalizer hTQ).1 (hfr haTI)
-  obtain ⟨o', ho', u', hu', huo⟩ := (Ch1Sec3.mem_sup_iff_of_le_normalizer hTQ).1 (hfr huTI)
+  obtain ⟨o, ho, a', ha', hao⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hTQ).1 (hfr haTI)
+  obtain ⟨o', ho', u', hu', huo⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hTQ).1 (hfr huTI)
   have hoV : ∀ v ∈ V, o * v = v * o := fun v hv =>
     (Subgroup.mem_centralizer_iff.mp (hNC ho) v hv).symm
   have ho'V : ∀ v ∈ V, o' * v = v * o' := fun v hv =>
@@ -195,10 +202,10 @@ theorem not_autCyclic (hyp : MultipleCentralizerHypothesis G T) (h12 : Stmt15412
     have hpu := s.permutesX hyp h12 (s.inM₁.2 ((T ⊓ I₀).inv_mem hu'.1).1)
     have hfix := PermutesPair.commutator_fix s.dataX.ne hpa hpu
     have hgX₁ : g ∈ Subgroup.normalizer (s.X₁ : Set G) := by
-      rw [mem_normalizer_iff_map_conj]
+      rw [mem_normalizer_iff_map]
       convert hfix using 3
       rw [commutatorElement_def, hgdef, inv_inv, inv_inv]
-    exact A4.mem_normalizer_commutator (hVN (s.inM₁.2 hgTI.1)) hgX₁
+    exact mem_normalizer_commutator' (hVN (s.inM₁.2 hgTI.1)) hgX₁
   have hgC : g ∉ Subgroup.centralizer (V₁ : Set G) := by
     intro hgc
     apply haC₁
@@ -274,7 +281,7 @@ theorem not_autCyclic (hyp : MultipleCentralizerHypothesis G T) (h12 : Stmt15412
     have hxf1 : x * f * x⁻¹ ≠ 1 := fun h => hf1 (by
       calc f = x⁻¹ * (x * f * x⁻¹) * x := by group
         _ = 1 := by rw [h]; group)
-    have he := L15420.eq_of_card_eq_two hcard ⟨hxf, hxfC⟩ hf hxf1 hf1
+    have he := LieType.Multipliers.L34Upper.eq_of_card_two hcard ⟨hxf, hxfC⟩ hf hxf1 hf1
     have hxodd : Odd (orderOf x) := by
       obtain ⟨n, hn⟩ := hP.isPGroup ⟨x, hx⟩
       have ho : orderOf x ∣ 3 ^ n := by

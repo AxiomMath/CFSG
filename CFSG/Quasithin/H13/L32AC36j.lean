@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.H13.L32AC47a
 public import CFSG.Quasithin.H13.L32AC30b
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -35,7 +38,7 @@ theorem mk_eq_mk_iff {x y : ↥H} :
     (QuotientGroup.mk' (CFSG.pCore 2 ↥H) x = QuotientGroup.mk' (CFSG.pCore 2 ↥H) y) ↔
       (x : G)⁻¹ * y ∈ pCoreOf 2 H := by
   rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq,
-    ← subgroupOf_pCoreOf_eq_pCore H, Subgroup.mem_subgroupOf]
+    ← subgroupOf_pCoreOf_eq H, Subgroup.mem_subgroupOf]
   simp
 
 theorem hat_center (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (h1334 : A6.Stmt13_3_4)
@@ -53,14 +56,14 @@ theorem hat_center (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (h1334 : A6.Stmt13_
   set Kb := modO2Image H K with hKb
   obtain ⟨e⟩ := CFSG.Quasithin.modO2_mulEquiv hK
   have hZ3 : Nat.card (Subgroup.center ↥Kb) = 3 := by
-    rw [← card_center_eq_of_mulEquiv ((cStarEquiv K).trans e)]
+    rw [← card_center_congr ((cStarEquiv K).trans e)]
     exact hHat.2.1
   set Zb := (Subgroup.center ↥Kb).map Kb.subtype with hZb
   have hZbc : Nat.card Zb = 3 := by
     rw [hZb, Subgroup.card_map_of_injective Kb.subtype_injective, hZ3]
-  have hKbs : Kb.IsSubnormal := A3.subnormal_top_iff.mp (modO2Image_mem_cComp hK).2.2.1
+  have hKbs : Kb.IsSubnormal := IsSubnormal.top_iff.mp (modO2Image_mem_cComp hK).2.2.1
   have hZn : (Zb.subgroupOf Kb).Normal := by
-    rw [hZb, map_subtype_subgroupOf']
+    rw [hZb, map_subtype_subgroupOf_eq]
     infer_instance
   have hZs : Zb.IsSubnormal :=
     Subgroup.IsSubnormal.step _ _ (Subgroup.map_subtype_le _) hKbs hZn
@@ -74,13 +77,13 @@ theorem hat_center (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (h1334 : A6.Stmt13_
     · exact h1
   have hZL : Zb = modO2Image H (l1 T L V) := by
     rw [hO] at hle
-    have hoddL : Odd (Nat.card (modO2Image H (l1 T L V))) := hO ▸ odd_card_oddCore
+    have hoddL : Odd (Nat.card (modO2Image H (l1 T L V))) := hO ▸ GH74.GLS.SP.Local.zstar_odd_card_oddCore
     have hd := card_modO2Image_dvd_three hL1H hL3 hoddL
     refine Subgroup.eq_of_le_of_card_ge hle ?_
     rw [hZbc]
     exact Nat.le_of_dvd (by norm_num) hd
   have hnormal : (modO2Image H (l1 T L V)).Normal := by
-    rw [← hO, oddCore_eq_pPrimeCore]
+    rw [← hO, ComponentClassification.AS76b.Lemma22Full.oddCore_eq_pPrimeCore]
     exact CFSG.pPrimeCore_normal
   have hcent : ∀ k : G, ∀ hk : k ∈ K,
       (∀ k' ∈ K, k * k' * k⁻¹ * k'⁻¹ ∈ pCoreOf 2 K) ↔ mk ⟨k, hKH hk⟩ ∈ Zb := by

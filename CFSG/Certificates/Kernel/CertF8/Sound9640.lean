@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.CertF8.Syl9640
 public import CFSG.Certificates.Kernel.CertF8.F512Sound
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanChevOuterD48SylowGroup
+import CFSG.Certificates.Kernel.LocalQTPermSound
 
 public section
 
@@ -55,11 +56,6 @@ theorem encG_pow (h1 : codeA oneArr = oneK) (g : GL (Fin 8) GF512) :
     rw [pow_succ', (encG_enc h1).enc_mul, encG_pow h1 g n]
     rfl
 
-theorem orB_true {a b : Bool} (h : CFSG.KC.Ord.orB a b = true) : a = true ∨ b = true := by
-  cases a
-  · exact Or.inr h
-  · exact Or.inl rfl
-
 theorem eqB_eq {a b : Bool} (h : eqB a b = true) : a = b := by
   revert h
   cases a <;> cases b <;> decide
@@ -71,7 +67,7 @@ theorem memF_spec {r o j : ℕ} : ∀ n, memF r o n j = true → ∃ t < n, fld 
   | n + 1, h => by
     change CFSG.KC.Ord.orB (Nat.beq (fld r (Nat.add o (Nat.mul 10 n)) 10) j) (memF r o n j) = true
       at h
-    rcases orB_true h with h | h
+    rcases Hall82K.orB_eq_true82 h with h | h
     · exact ⟨n, by omega, Nat.eq_of_beq_eq_true h⟩
     · obtain ⟨t, ht, e⟩ := memF_spec n h
       exact ⟨t, by omega, e⟩
@@ -81,15 +77,15 @@ theorem rowAt_parts {T : ℕ → ℕ} {j : ℕ} (h : rowAt T j = true) :
       closedAt mulS512 (G T) 2 729 (E T) (CT T) j = true ∧ cubeF T j = cubeK (E T j) ∧
       conjAt T j (E T j) = true := by
   rw [rowAt] at h
-  obtain ⟨h1, h⟩ := andB_eq_true h
-  obtain ⟨h2, h⟩ := andB_eq_true h
-  obtain ⟨h3, h⟩ := andB_eq_true h
-  rw [letB_eq] at h
-  obtain ⟨h4, h5⟩ := andB_eq_true h
+  obtain ⟨h1, h⟩ := KS.Mat3.andB_true3 h
+  obtain ⟨h2, h⟩ := KS.Mat3.andB_true3 h
+  obtain ⟨h3, h⟩ := KS.Mat3.andB_true3 h
+  rw [Misc.E6Std.letB_eq'] at h
+  obtain ⟨h4, h5⟩ := KS.Mat3.andB_true3 h
   exact ⟨h1, h2, h3, eqB_eq h4, h5⟩
 
 theorem cubeK_of {c : ℕ} (h : mulS512 c (mulS512 c c) = oneK) : cubeK c = true := by
-  rw [cubeK, letB_eq, h]
+  rw [cubeK, Misc.E6Std.letB_eq', h]
   exact Nat.beq_refl oneK
 
 theorem conj_parts {T : ℕ → ℕ} {j : ℕ} (h : conjAt T j (E T j) = true) (hc : cubeF T j = true) :
@@ -98,26 +94,26 @@ theorem conj_parts {T : ℕ → ℕ} {j : ℕ} (h : conjAt T j (E T j) = true) (
         mulS512 (E T (fld (T j) 618 10)) (E T j) =
           mulS512 (E T (fld (T (731 + fld (T j) 628 3)) 0 10)) (E T (fld (T j) 618 10))) := by
   rw [conjAt] at h
-  rcases orB_true (impB_eq_true h hc) with h | h
+  rcases Hall82K.orB_eq_true82 (LQT.PH.impB_true h hc) with h | h
   · exact Or.inl (memF_spec 3 h)
-  · rw [letB_eq, letB_eq, letB_eq, letB_eq] at h
-    obtain ⟨h1, h⟩ := andB_eq_true h
-    obtain ⟨h2, h3⟩ := andB_eq_true h
+  · rw [Misc.E6Std.letB_eq', Misc.E6Std.letB_eq', Misc.E6Std.letB_eq', Misc.E6Std.letB_eq'] at h
+    obtain ⟨h1, h⟩ := KS.Mat3.andB_true3 h
+    obtain ⟨h2, h3⟩ := KS.Mat3.andB_true3 h
     exact Or.inr ⟨Nat.blt_eq.mp h1, Nat.blt_eq.mp h2, Nat.eq_of_beq_eq_true h3⟩
 
 theorem rep_lt {T : ℕ → ℕ} {q j : ℕ} (h : repAt T q j = true) :
     fld (T (731 + q)) 0 10 < 729 := by
-  rw [repAt, letB_eq, letB_eq] at h
-  exact Nat.blt_eq.mp (andB_eq_true h).1
+  rw [repAt, Misc.E6Std.letB_eq', Misc.E6Std.letB_eq'] at h
+  exact Nat.blt_eq.mp (KS.Mat3.andB_true3 h).1
 
 theorem rep_mem {T : ℕ → ℕ} {q j : ℕ} (h : repAt T q j = true) (hc : cubeF T j = true)
     (hm : mulS512 (E T j) (E T (fld (T (731 + q)) 0 10)) =
       mulS512 (E T (fld (T (731 + q)) 0 10)) (E T j)) :
     ∃ t < 9, fld (T (731 + q)) (10 + 10 * t) 10 = j := by
-  rw [repAt, letB_eq, letB_eq] at h
-  have h2 := impB_eq_true (andB_eq_true h).2 hc
-  rw [letB_eq, letB_eq] at h2
-  refine memF_spec 9 (impB_eq_true h2 ?_)
+  rw [repAt, Misc.E6Std.letB_eq', Misc.E6Std.letB_eq'] at h
+  have h2 := LQT.PH.impB_true (KS.Mat3.andB_true3 h).2 hc
+  rw [Misc.E6Std.letB_eq', Misc.E6Std.letB_eq'] at h2
+  refine memF_spec 9 (LQT.PH.impB_true h2 ?_)
   have hm' : mulS512 (E T j) (E T (fld (T (Nat.add 731 q)) 0 10)) =
       mulS512 (E T (fld (T (Nat.add 731 q)) 0 10)) (E T j) := hm
   rw [hm']
@@ -132,7 +128,7 @@ theorem sound9640 {T : ℕ → ℕ} (h1 : codeA oneArr = oneK)
   classical
   have henc := encG_enc h1
   rw [gensOK] at hgen
-  obtain ⟨hgA, hgB⟩ := andB_eq_true hgen
+  obtain ⟨hgA, hgB⟩ := KS.Mat3.andB_true3 hgen
   have eA : G T 0 = encG sylowA := by
     rw [Nat.eq_of_beq_eq_true hgA, sylowA, encG_word h1 hl _ sylowWordA_lt]
   have eB : G T 1 = encG sylowB := by

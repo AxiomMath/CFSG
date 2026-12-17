@@ -21,10 +21,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1F3ThetaE7
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1F3ThetaE7Tw
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1PU1
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1PU4
-public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S73Props
 public import CFSG.LocalAnalysis.ComponentClassification.Sol78Functor
 public import CFSG.LocalAnalysis.ComponentClassification.Sol78Maximal
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.B2Thompson
 public import CFSG.Quasithin.Vol2.KGFactC31RuRef
@@ -37,9 +35,8 @@ public import CFSG.RankThree.PartOne.KE.SigmaUntwisted
 public import CFSG.Sporadic.HeldB.OuterFixed
 public import Certificates.Certificate14953
 public import Certificates.Certificate5133
-public import Certificates.Certificate7233Base
-public import Certificates.Certificate8026Base
-public import Certificates.Certificate8064
+public import CFSG.Quasithin.Background.G2UGroupsInputs
+import CFSG.Shared.LocalAnalysis.ComponentClassification.SimpleEvenOrder
 
 public noncomputable section
 
@@ -242,7 +239,7 @@ theorem eq_one_or_eq_thetaDiag_of_commute_rootSL2 [Finite K] (p : ℕ) [Fact p.P
     intro j hjJ
     have h := TwE7.rootChar_eq_one_of_commute (isRoot_single _ j)
       (by rw [← hb]; exact hLj j hjJ (uSL 1))
-    rwa [P51Q.rootChar_piSingle_eq_coord] at h
+    rwa [RankThree.PartOne.KE.CTTorus.rootChar_single] at h
   set i₀ : Fin (Tag.rank .E7) := ⟨0, by decide⟩ with hi₀
   have hbθ : b = thetaDiag thetaE7 (b i₀) := by
     funext i
@@ -273,7 +270,7 @@ theorem eq_one_or_eq_thetaDiag_of_commute_rootSL2 [Finite K] (p : ℕ) [Fact p.P
     have hneg : (-1 : SL2 L) = HSL (-1 : Lˣ) := by
       ext i j
       fin_cases i <;> fin_cases j <;> simp [HSL]
-    rw [hgL, h, hneg, baseChangeGL_rootDiagUnit]
+    rw [hgL, h, hneg, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
     refine (rootTorusSL2_thetaE7 (-1 : Lˣ)).trans (congrArg (rootDiagUnit .E7) ?_)
     funext i
     simp [thetaDiag]
@@ -306,7 +303,7 @@ theorem centInvModel_e7_t1 [Finite K] (p : ℕ) [Fact p.Prime] [CharP K p] (hp2 
       intro k hk
       rw [← hkerχ]
       refine ⟨isRoot_single _ k, ?_⟩
-      rw [P51Q.rootChar_piSingle_eq_coord, hcθ, thetaDiag, iform_thetaE7_single_of_mem hk,
+      rw [RankThree.PartOne.KE.CTTorus.rootChar_single, hcθ, thetaDiag, iform_thetaE7_single_of_mem hk,
         zpow_zero]
     have hjχ := hker j hjJ
     have hnχ : -Pi.single j 1 ∈ kernelRoots χ := by
@@ -321,7 +318,7 @@ theorem centInvModel_e7_t1 [Finite K] (p : ℕ) [Fact p.Prime] [CharP K p] (hp2 
       refine ⟨hnχ, mk_eq_of_iform_ne_zero ?_⟩
       change iform (-Pi.single j 1 : Fin (Tag.rank .E7) → ℤ) (Pi.single j 1) ≠ 0
       rw [show (-Pi.single j 1 : Fin (Tag.rank .E7) → ℤ) = (-1 : ℤ) • Pi.single j 1 by simp,
-        iform_smul_left, iform_self_isRoot_E7 (isRoot_single _ j)]
+        iform_smul_left, HardMathSupport.Timmesfeld.CrossChar.iform_self_E7 (isRoot_single _ j)]
       norm_num
     have hmemk : Pi.single k 1 ∈ componentRoots χ ψ := ⟨hkχ, mk_eq_of_iform_ne_zero hjk⟩
     have hfin : (componentRoots χ ψ).Finite :=
@@ -362,14 +359,14 @@ theorem centInvModel_e7_t1 [Finite K] (p : ℕ) [Fact p.Prime] [CharP K p] (hp2 
     · rw [h1, hcθ]
   exact ⟨{ψ : KernelComponent χ // 2 < (componentRoots χ ψ).ncard},
     fun ψ => (componentRootSpan K χ ψ.1).subgroupOf (toralCentralizer .E7 K c), hS,
-    fun ψ => Burgoyne.even_card_of_isQuasisimple (hS ψ).1,
+    fun ψ => GH74.GLS.Prop27.even_card_of_quasisimple (hS ψ).1,
     fun g h hg hh hg2 hh2 hg1 hh1 =>
       Subtype.ext ((key g hg hg2 hg1).trans (key h hh hh2 hh1).symm)⟩
 
 theorem e7ThreeEvenCentInv_holds : E7ThreeEvenCentInv := by
   intro X _ _ _ hX z hz
   obtain ⟨K, _, _, hK, ⟨E⟩⟩ := nonempty_mulEquiv_adjointGroup .E7
-    (GH74.chevalleyExceptionalModel_of_lieModel (t := .E7) (by decide) hX).2
+    (F3FG.lieModel_exceptional (τ := .E7) (by decide) hX).2
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hp2 : (3 : ℕ) ≠ 2 := by norm_num
   obtain ⟨hf, hK3⟩ := one_le_and_three_le_of_card Nat.prime_three hp2 hK

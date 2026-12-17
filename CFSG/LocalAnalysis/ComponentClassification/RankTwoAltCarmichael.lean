@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltIdent
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -199,11 +200,6 @@ theorem glueFam_of_ge (k : CarmichaelIndex (n + 4)) (h : n ≤ (k : ℕ)) :
       ψB.symm (gam hn ⟨⟨k - n + 2, by have := k.1.isLt; omega⟩, by simp⟩) := by
   rw [glueFam, dite_eq_right (by omega)]
 
-theorem sq_mul_comm_of {a b : G} (h : (a * b) ^ 2 = 1) : (b * a) ^ 2 = 1 := by
-  rw [sq] at h ⊢
-  calc b * a * (b * a) = a⁻¹ * (a * b * (a * b)) * a := by group
-    _ = 1 := by rw [h]; group
-
 theorem conj_c45 {v : Perm (Fin n)} (h4 : v (l4 hn) = l4 hn) (h5 : v (l5 hn) = l5 hn)
     (o : Fin n) : v * c45 hn o * v⁻¹ = c45 hn (v o) := by
   rw [c45, show v * (swap (l4 hn) (l5 hn) * swap (l5 hn) o) * v⁻¹ =
@@ -333,7 +329,7 @@ theorem glueFam_rel (k l : CarmichaelIndex (n + 4)) (hkl : k ≠ l) :
       rfl
     · exact glueFam_rel_lt_ge hn ψA ψB hT hR hstar hU k l hk (by omega)
   · by_cases hl : (l : ℕ) < n
-    · exact sq_mul_comm_of (glueFam_rel_lt_ge hn ψA ψB hT hR hstar hU l k hl (by omega))
+    · exact sq_swap_eq_one (glueFam_rel_lt_ge hn ψA ψB hT hR hstar hU l k hl (by omega))
     · have hk4 := k.1.isLt
       have hl4 := l.1.isLt
       rw [glueFam_of_ge hn ψA ψB k (by omega), glueFam_of_ge hn ψA ψB l (by omega),

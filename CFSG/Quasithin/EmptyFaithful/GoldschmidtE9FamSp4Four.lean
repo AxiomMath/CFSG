@@ -7,6 +7,7 @@ public import CFSG.Quasithin.Background.A3StructureDefs
 public import CFSG.ClassicalGroups.Symplectic.Simple
 public import CFSG.Assembly.GL83LieDefs
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -145,7 +146,7 @@ theorem noFiveIndex_statedProj_sp (hr : 1 ≤ r) (hK3 : ∀ x : K, x ≠ 0 → x
     NoFiveIndex (StatedProj (StatedSp r K)) := by
   obtain ⟨P, hP⟩ := exists_sylow_projUnipotent (K := K) 2 hr
   have hS : IsSylowTwoOf (projUnipotent r K) ⊤ := by
-    rw [isSylowTwoOf_top_iff, ← hP]
+    rw [X1512.sylow_top_iff, ← hP]
     exact ⟨P.isPGroup, P.not_dvd_index⟩
   refine noFiveIndex_of_dichotomy (B := projBorel r K) hS ?_ ?_ ?_
   · rintro _ ⟨b, hb, rfl⟩ _ ⟨s, hs, rfl⟩
@@ -199,7 +200,7 @@ theorem rowOK_of_isPSp4_two_two {X : Type} [Group X] (h : IsPSp4 2 2 X) : RowOK 
   refine ⟨?_, CFSG.Quasithin.H23Out.Out5Pow.of_noFiveOut
     (CFSG.Quasithin.H23Out.NoFiveOut.of_mulEquiv e hout),
     NoFiveIndex.of_mulEquiv e (noFiveIndex_statedProj_sp (by norm_num)
-      (pow_three_eq_one_of_card_four hK4))⟩
+      (unit_pow_three_of_card_four hK4))⟩
   have hcard : Nat.card ((projUnipotent 2 K).map (e.symm : StatedProj (StatedSp 2 K) →* X)) =
       256 := by
     rw [Subgroup.card_map_of_injective e.symm.injective, card_projUnipotent (by norm_num), hK4]

@@ -29,19 +29,19 @@ private theorem pairs_permZ_4 : evalCodes [m12gA, m12gB] wordZ = permZ := by
 private theorem pairs_permZ_5 : evalCodes [m12gA, m12bp] wordZ = permZ := by
   decide +kernel
 
-private theorem permX_apply_6 : ∀ i, permX i = ![0, 3, 8, 6, 10, 1, 11, 2, 4, 9, 7, 5] i := by
+public theorem permX_apply_6 : ∀ i, permX i = ![0, 3, 8, 6, 10, 1, 11, 2, 4, 9, 7, 5] i := by
   decide +kernel
 
-private theorem permY_apply_7 : ∀ i, permY i = ![6, 0, 2, 3, 7, 11, 5, 9, 10, 8, 4, 1] i := by
+public theorem permY_apply_7 : ∀ i, permY i = ![6, 0, 2, 3, 7, 11, 5, 9, 10, 8, 4, 1] i := by
   decide +kernel
 
-private theorem permZ_apply_8 : ∀ i, permZ i = ![9, 7, 3, 2, 11, 10, 8, 1, 6, 0, 5, 4] i := by
+public theorem permZ_apply_8 : ∀ i, permZ i = ![9, 7, 3, 2, 11, 10, 8, 1, 6, 0, 5, 4] i := by
   decide +kernel
 
-private theorem permZ_sq_9 : permZ ^ 2 = 1 := by
+public theorem permZ_sq_9 : permZ ^ 2 = 1 := by
   decide +kernel
 
-private theorem fourGroupArrays_sorted_10 : (∀ i, (fourGroupArrays i).Pairwise (· < ·)) ∧
+public theorem fourGroupArrays_sorted_10 : (∀ i, (fourGroupArrays i).Pairwise (· < ·)) ∧
       (List.ofFn fourGroupArrays).Pairwise (· < ·) := by
   decide +kernel
 
@@ -51,16 +51,16 @@ private theorem fivePointHom_mem_11 : permX ^ 5 = 1 := by
 private theorem fivePointHom_mem_12 : permY ^ 5 = 1 := by
   decide +kernel
 
-private theorem permX_comm_permZ_13 : permX * permZ = permZ * permX := by
+public theorem permX_comm_permZ_13 : permX * permZ = permZ * permX := by
   decide +kernel
 
-private theorem permY_comm_permZ_14 : permY * permZ = permZ * permY := by
+public theorem permY_comm_permZ_14 : permY * permZ = permZ * permY := by
   decide +kernel
 
-private theorem permX_commutator_15 : permX = permY⁻¹ * (permY⁻¹ * permX⁻¹) * permY⁻¹⁻¹ * (permY⁻¹ * permX⁻¹)⁻¹ := by
+public theorem permX_commutator_15 : permX = permY⁻¹ * (permY⁻¹ * permX⁻¹) * permY⁻¹⁻¹ * (permY⁻¹ * permX⁻¹)⁻¹ := by
   decide +kernel
 
-private theorem permY_commutator_16 : permY = permX⁻¹ * (permX⁻¹ * permY⁻¹) * permX⁻¹⁻¹ * (permX⁻¹ * permY⁻¹)⁻¹ := by
+public theorem permY_commutator_16 : permY = permX⁻¹ * (permX⁻¹ * permY⁻¹) * permX⁻¹⁻¹ * (permX⁻¹ * permY⁻¹)⁻¹ := by
   decide +kernel
 
 end CertificateChecks.Batch11003

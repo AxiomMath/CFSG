@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.B3B.Assembly
 import CFSG.HardMathSupport.Dickson.Sec6.Up34SporAux.BMNum
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.Shape
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34SporAux.BMInvBData
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -30,8 +31,8 @@ theorem glaPComponent_conj_type {X : Type} [Group X] [Finite X] {s : X} (c : X)
   refine ⟨?_, ?_⟩
   · have h := CFSG.HardMathSupport.Dickson.I271.glaPComponent_map_equiv Nat.prime_three
       (MulAut.conj c) hJ
-    rwa [bmInv_map_centralizer_singleton] at h
-  · exact catalogIs_of_mulEquiv
+    rwa [map_centralizer_singleton_eq] at h
+  · exact MovingAround.Lemma1315b.catalogIs_of_equiv
       (CFSG.HardMathSupport.Dickson.I271.pSimpleEquiv 3
         (J.equivMapOfInjective _ (MulAut.conj c).injective)).symm hT
 

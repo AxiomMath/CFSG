@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixOrderPAutTrialityBridgeLang
 public import CFSG.RankThree.PartTwo.Sec21.LangTwistedProofD4Geom
 public import CFSG.RankThree.PartTwo.Sec21.LangTwistedProofD4Cent
 public import CFSG.RankThree.PartTwo.Sec21.LangTwistedProofD4SecIrred
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -102,7 +103,7 @@ theorem exists_conj_classes_D4 {x : ModGL TwistTag.D4.tag K}
     rw [map_mul, map_inv, hιP]
   have hs3 : (baseChangeGL (algebraMap K L) x * (diagramMap TwistTag.D4 L)⁻¹) ^ 3 = 1 := by
     rw [← hιs, ← map_pow, hx3, map_one]
-  have halg := LangTwistedProof.isAlgebraic_zmod_algebraicClosure K 2
+  have halg := OddE6AllInvolution.isAlgebraic_zmod_algebraicClosure K 2
   obtain ⟨g, hg, hgA⟩ := d4TrialityGeomClasses_holds L halg (baseChangeGL (algebraMap K L) x)
     (baseChangeGL_mem_adjointGroup (algebraMap K L) hx) hs3
   have hFr : ∀ c : L, iterateFrobenius L 2 f c = c ^ Nat.card K := fun c => by

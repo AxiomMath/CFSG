@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.InducedQuotInf
 import CFSG.LocalAnalysis.UniquenessCase.UC22S2113
 import CFSG.GroupTheory.PermutingProducts
 import CFSG.Quasithin.EmptyFaithful.GoldschmidtH23P4Mul
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 

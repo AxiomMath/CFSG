@@ -7,7 +7,6 @@ public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
 public import CFSG.ClassicalInvolution.Balance.PassTwoFinal
 public import CFSG.ClassicalInvolution.Models.LinearFrames
-public import CFSG.ClassicalInvolution.Models.LinearPairs
 public import CFSG.LieType.Ree.SmallReeModelSchreier
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBDerivedNormalSectionBound
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOddLieClassical
@@ -39,6 +38,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -51,15 +51,6 @@ open CFSG.ClassicalInvolution.Phan CFSG.ClassicalInvolution.Balance.StrongBalanc
   ⨆ (I : Finset (Fin N)) (_ : I.card = 4), coordBlockSU K 2 1 I
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
-
-omit [Finite K] [CharP K 2] in
-private theorem qTwoNGB_ufd (hK : Nat.card K = 4) :
-    CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData 2 1 K :=
-  ⟨Nat.prime_two, le_refl 1, by rw [hK]; norm_num⟩
-
-omit [Field K] [Finite K] [CharP K 2] in
-private theorem qTwoNGB_card_eq (hK : Nat.card K = 4) : Nat.card K = ((2 : ℕ) ^ 1) ^ 2 := by
-  rw [hK]; norm_num
 
 private noncomputable def qTwoNGB_suEquiv (hK : Nat.card K = 4) (d : ℕ) :
     Su K 2 1 d ≃* CFSG.ClassicalGroups.UnitaryFlag.unitarySU 2 1 K d :=

@@ -13,6 +13,9 @@ public meta import CFSG.Sporadic.Schreier.J4SOrbits
 public import CFSG.Sporadic.Schreier.J4SSylowData
 public meta import CFSG.Sporadic.Schreier.J4SSylowData
 public import CFSG.Sporadic.J4.Local
+import Certificates.Kernel.J4Count.KFacts
+import Certificates.Kernel.J4Hub.Card
+import CFSG.Shared.Certificates.Kernel.J4Hub.Card
 
 public noncomputable section
 
@@ -20,19 +23,9 @@ namespace CFSG.Sporadic.J4Schreier
 
 open CFSG.Sporadic.J4 CFSG.Sporadic.GLQ CFSG.Sporadic.SmallF2 CFSG.Sporadic.SmallF2.Native
 
-theorem eq_of_actsBy
-    {g h : J} (hg : g ∈ K) (hh : h ∈ K) {C : Array ℕ} (h1 : ActsBy g C)
-    (h2 : ActsBy h C) : g = h := by
-  have e : ρK ⟨g, hg⟩ = ρK ⟨h, hh⟩ := by
-    refine MulEquiv.ext fun n => Subtype.ext ?_
-    obtain ⟨a, -, ha⟩ := exists_η_eq n.2
-    rw [ρK_apply, ρK_apply, ← ha]
-    exact (h1 a).trans (h2 a).symm
-  exact congrArg Subtype.val (ρK_injective e)
-
 theorem uElt_zero :
     uElt 0 = 1 :=
-  eq_of_actsBy (U_le_K (uElt_mem_U 0)) K.one_mem (uElt_acts (by norm_num))
+  CertificateChecks.KernelJ4Count.eq_of_actsBy' (U_le_K (uElt_mem_U 0)) K.one_mem (uElt_acts (by norm_num))
     (elem_zero ▸ actsBy_one)
 
 theorem uElt_mul_kgen
@@ -40,7 +33,7 @@ theorem uElt_mul_kgen
     uElt e * kgen i = uElt (rightEdges[e]!)[i]! := by
   obtain ⟨-, -, -, hedge⟩ := elem_all e he
   obtain ⟨hlt, heq⟩ := hedge i hi
-  refine eq_of_actsBy (K.mul_mem (U_le_K (uElt_mem_U e)) (kgen_mem_K i))
+  refine CertificateChecks.KernelJ4Count.eq_of_actsBy' (K.mul_mem (U_le_K (uElt_mem_U e)) (kgen_mem_K i))
     (U_le_K (uElt_mem_U _)) (actsBy_mul (uElt_acts he) (kgen_acts hi)) ?_
   rw [← heq]
   exact uElt_acts hlt
@@ -94,13 +87,10 @@ theorem card_S0 :
   rw [← Nat.card_congr (Equiv.ofBijective f hf), Nat.card_prod, card_N, card_U]
   norm_num
 
-theorem card_J4J :
-    Nat.card J = 86775571046077562880 := card_J j4Facts
-
 theorem factorization_card_J :
     (Nat.card J).factorization 2 = 21 := by
-  rw [card_J4J, show (86775571046077562880 : ℕ) = 2 ^ 21 * 41377816699065 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+  rw [CertificateChecks.KernelJ4Hub.card_J', show (86775571046077562880 : ℕ) = 2 ^ 21 * 41377816699065 by norm_num,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by decide), add_zero]
 

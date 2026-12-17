@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec16.Item163StepsAltProofTools
 public import CFSG.RankThree.PartTwo.KFacts.KS14MathieuAutCore
 import CFSG.RankThree.PartTwo.Sec16.Item163StepsAltProofA7
 import CFSG.LocalAnalysis.SignalizerFunctor.TwoPrimeOrderSolvability
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Type
 
 public section
 

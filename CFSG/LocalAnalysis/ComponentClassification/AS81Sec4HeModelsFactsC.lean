@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4HeModelsFacts
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4HeBridge
 import all CFSG.LocalAnalysis.ComponentClassification.AS81Sec4HeModels
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Star_3
 
 public section
 
@@ -11,11 +13,6 @@ namespace CFSG.ComponentClassification.AS81.HeTri
 open Subgroup CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.RankThree.Native
 open CFSG.Monster.B.Fischer CFSG.ComponentClassification.AS81.HeSylow
 open CFSG.ComponentClassification.AS81.Hexa
-
-theorem all_range_congr {N : ℕ} {f g : ℕ → Bool} (h : ∀ v < N, f v = g v) :
-    (List.range N).all f = (List.range N).all g := by
-  rw [Bool.eq_iff_iff, List.all_eq_true, List.all_eq_true]
-  exact forall₂_congr fun v hv => by rw [h v (List.mem_range.1 hv)]
 
 theorem stabW_congr {k : ℕ} (hk : 2 ^ k ≤ 32) {t u : Array ℕ} {x : Equiv.Perm (Fin 32)}
     (ht : Rep 32 t x) (hu : Rep 32 u x) : stabW k t = stabW k u := by

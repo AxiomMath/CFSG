@@ -6,6 +6,10 @@ import CFSG.RankThree.PartTwo.Sec13.Item134SylowBarT
 import CFSG.RankThree.PartTwo.Sec13.Item13Plane
 import CFSG.RankThree.PartTwo.Sec6.Item612Core
 import CFSG.RankThree.Classical.EvenSurvivingScalarRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureSuzukiPointGroupSemilinear
 
 public section
 
@@ -69,28 +73,6 @@ namespace Proof1623End
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem card_sup_eq_mul {T R : Subgroup G} (hTR : T ≤ Subgroup.centralizer (R : Set G))
-    (hbot : T ⊓ R = ⊥) : Nat.card (T ⊔ R : Subgroup G) = Nat.card T * Nat.card R := by
-  have hcomm : ∀ (t : T) (r : R), Commute (T.subtype t) (R.subtype r) := fun t r =>
-    (Subgroup.mem_centralizer_iff.mp (hTR t.2) r r.2).symm
-  set φ : T × R →* G := MonoidHom.noncommCoprod T.subtype R.subtype hcomm with hφ
-  have hrange : φ.range = T ⊔ R := by
-    rw [hφ, MonoidHom.noncommCoprod_range, Subgroup.range_subtype, Subgroup.range_subtype]
-  have hinj : Function.Injective φ := by
-    rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-    rintro ⟨t, r⟩ hx
-    have h1 : (t : G) * r = 1 := hx
-    have htr : (t : G) = (r : G)⁻¹ := eq_inv_of_mul_eq_one_left h1
-    have htR : (t : G) ∈ T ⊓ R := ⟨t.2, by rw [htr]; exact R.inv_mem r.2⟩
-    rw [hbot, Subgroup.mem_bot] at htR
-    have hr1 : (r : G) = 1 := by
-      rw [htR, one_mul] at h1
-      exact h1
-    rw [Subgroup.mem_bot]
-    exact Prod.ext (Subtype.ext htR) (Subtype.ext hr1)
-  rw [← hrange, ← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv, Nat.card_prod]
-
-omit [Finite G] in
 theorem isElemAbelian_sup_of_kleinFour {T R : Subgroup G} [IsKleinFour T] [IsKleinFour R]
     (hTR : T ≤ Subgroup.centralizer (R : Set G)) :
     CFSG.Assembly.IsElemAbelian 2 (T ⊔ R) := by
@@ -142,7 +124,7 @@ theorem step1623EndT_of (hS : Step1623EndS) : Step1623EndT := by
   have hAR : A ≤ Subgroup.normalizer (R : Set G) := hRmin.1.1.1.1.1.2.2
   have hCH : Subgroup.centralizer ({c} : Set G) ≤
       Subgroup.normalizer (Subgroup.zpowers c : Set G) := fun x hx =>
-    Item134SylowBarProof.mem_normalizer_zpowers_of_mem_centralizer hx
+    mem_normalizer_zpowers_uc6b hx
   have hAcomm : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x := fun x hx y hy => h.commute hx hy
   obtain ⟨T, hTS, hTmin⟩ := Finite.exists_le_minimal
     (p := fun T : Subgroup G => A ≤ Subgroup.normalizer (T : Set G) ∧ ⁅T, B⁆ ≠ ⊥) ⟨hAS, hSB⟩
@@ -151,9 +133,9 @@ theorem step1623EndT_of (hS : Step1623EndS) : Step1623EndT := by
   have hT1 : T ≠ ⊥ := fun h0 => hTB (by rw [h0, Subgroup.commutator_bot_left])
   have hTc : T ⊓ Subgroup.centralizer ({c} : Set G) = ⊥ :=
     hno _ ⟨inf_le_right.trans hCH, (isPiSubgroup_piOf_iff Nat.prime_two _).mpr
-      (hT2.to_le inf_le_left), Proof169.le_normalizer_inf hAT
+      (hT2.to_le inf_le_left), le_normalizer_inf' hAT
         (h.A_le_centralizer.trans Subgroup.le_normalizer)⟩
-  have hT3 : Nat.Coprime 3 (Nat.card T) := Proof169.coprime_three_of_isPGroup_two hT2
+  have hT3 : Nat.Coprime 3 (Nat.card T) := coprime_three_of_isPGroup_two hT2
   have hgen := CFSG.SignalizerFunctor.Helpers.elementary_abelian_centralizer_generation 3 2
     Nat.prime_three A T ⟨h.isElemAbelian.1, h.isElemAbelian.2⟩ (by rw [h.card_eq]; norm_num)
     hAT hT3
@@ -168,7 +150,7 @@ theorem step1623EndT_of (hS : Step1623EndS) : Step1623EndT := by
     Subgroup.mem_centralizer_iff.mpr fun y hy => hAcomm y (hFA hy) x hx
   have hFT : T ≤ Subgroup.centralizer (F : Set G) := by
     have h1 := hmin (y := T ⊓ Subgroup.centralizer (F : Set G))
-      ⟨Proof169.le_normalizer_inf hAT (hAF.trans Subgroup.le_normalizer), fun h0 =>
+      ⟨le_normalizer_inf' hAT (hAF.trans Subgroup.le_normalizer), fun h0 =>
         hFB (Subgroup.commutator_eq_bot_iff_le_centralizer.mp h0)⟩ inf_le_left
     exact h1.trans inf_le_right
   have hcF : c ∉ F := by
@@ -188,7 +170,7 @@ theorem step1623EndT_of (hS : Step1623EndS) : Step1623EndT := by
     apply hFB
     rw [hBeq]
     exact inf_le_right
-  obtain ⟨β, hβB, hβF⟩ := IsConcreteLE.not_le_iff_exists.mp hBF
+  obtain ⟨β, hβB, hβF⟩ := not_le_iff_exists_mem_notMem.mp hBF
   obtain ⟨i, hi3, f, hf, hβ⟩ := exists_pow_mul_of_mem h.isElemAbelian h.mem_A hAcF hβB.1
   have hi0 : i ≠ 0 := by
     rintro rfl
@@ -224,7 +206,7 @@ theorem step1623EndT_of (hS : Step1623EndS) : Step1623EndT := by
   have hcT : c ∈ Subgroup.normalizer (T : Set G) := hAT h.mem_A
   have hZ : (Subgroup.center ↥T).map T.subtype = T := by
     refine hdich _ (Subgroup.map_subtype_le _)
-      (hAT.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _)) ?_
+      (hAT.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map _)) ?_
     have : Nontrivial ↥T := (Subgroup.nontrivial_iff_ne_bot T).mpr hT1
     have hc := hT2.center_nontrivial
     intro hbot
@@ -336,7 +318,7 @@ theorem step1623EndT_of (hS : Step1623EndS) : Step1623EndT := by
   have hW₀eq := hdich W₀ hW₀T hAW hW₀1
   have hTR1 : T ⊓ R = ⊥ := by
     by_contra hne
-    have h1 := hdich (T ⊓ R) inf_le_left (Proof169.le_normalizer_inf hAT hAR) hne
+    have h1 := hdich (T ⊓ R) inf_le_left (le_normalizer_inf' hAT hAR) hne
     apply hTB
     have hTR' : T ≤ R := h1 ▸ inf_le_right
     rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
@@ -360,7 +342,7 @@ theorem step1623End_of (hT : Step1623EndT) (hSz : KS1623SzCent) : Step1623End :=
   set W := T ⊔ R with hWdef
   have hWel : CFSG.Assembly.IsElemAbelian 2 W := isElemAbelian_sup_of_kleinFour hTR
   have hW16 : Nat.card W = 16 := by
-    rw [hWdef, card_sup_eq_mul hTR hTRbot, IsKleinFour.card_four, IsKleinFour.card_four]
+    rw [hWdef, ShultStronglyClosedTI.SuzukiExclusion.card_sup_of_commute hTR hTRbot, IsKleinFour.card_four, IsKleinFour.card_four]
   have hWX : W ≤ X := sup_le hTX hRX
   have hAW : A ≤ Subgroup.normalizer (W : Set G) := by
     intro a ha
@@ -370,14 +352,14 @@ theorem step1623End_of (hT : Step1623EndT) (hSz : KS1623SzCent) : Step1623End :=
   have hW2 : IsPGroup 2 W := IsPGroup.of_card (n := 4) (by rw [hW16]; norm_num)
   have hCH : Subgroup.centralizer ({c} : Set G) ≤
       Subgroup.normalizer (Subgroup.zpowers c : Set G) := fun x hx =>
-    Item134SylowBarProof.mem_normalizer_zpowers_of_mem_centralizer hx
+    mem_normalizer_zpowers_uc6b hx
   have hAC : A ≤ Subgroup.centralizer ({c} : Set G) := h.A_le_centralizer
   have hWc : W ⊓ Subgroup.centralizer ({c} : Set G) = ⊥ :=
     hno _ ⟨inf_le_right.trans hCH, (isPiSubgroup_piOf_iff Nat.prime_two _).mpr
-      (hW2.to_le inf_le_left), Proof169.le_normalizer_inf hAW
+      (hW2.to_le inf_le_left), le_normalizer_inf' hAW
         (hAC.trans Subgroup.le_normalizer)⟩
   have hCb : Subgroup.centralizer ({b} : Set G) ≠ ⊤ :=
-    Sec6.centralizer_ne_top_of_ne_one h.toTheoremFourHyp hb1
+    Sec17.Proof1711.centralizer_ne_top h.toTheoremFourHyp hb1
   have hXtop : X ≠ ⊤ := fun hX => hCb (top_le_iff.mp (hX ▸ pPrimeCoreOf_le 3 _))
   have hXK : IsKGroup ↥X := (h.toTheoremFourHyp.sectionFourHyp hXtop).kGroup
   have hX3 : ¬ 3 ∣ Nat.card X := by
@@ -407,7 +389,7 @@ theorem step1623End_of (hT : Step1623EndT) (hSz : KS1623SzCent) : Step1623End :=
       ⟨_, ht0, ht2, rfl⟩
     have hle : X ⊓ Subgroup.centralizer ({t} : Set G) ≤
         Subgroup.normalizer ((Subgroup.zpowers t : Subgroup G) : Set G) := fun x hx =>
-      Item134SylowBarProof.mem_normalizer_zpowers_of_mem_centralizer hx.2
+      mem_normalizer_zpowers_uc6b hx.2
     have h1 := (CFSG.SectionRank.pRank_mono hr.one_lt hle).trans
       (CFSG.RankThree.Classical.pRank_le_localRank hr.one_lt hloc)
     have h2 := h.toTheoremFourHyp.localRank_lt r hr hr3

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecB35C
 public import CFSG.Quasithin.Vol2.Ch11SecB35
 public import CFSG.Quasithin.Vol2.Ch11SecBRootLiftE22
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -139,7 +140,7 @@ theorem stmt11_3_5_ofF (hNF : NatFacts) (hE22 : E2.E22StatementC) (hSchur : Inpu
     isSylowTwoOf_of_quasithinIsSylowTwo hyp.fsu.sylow hTX
   have hDpT : (Dp : Set G) * (T : Set G) = (T : Set G) * (Dp : Set G) :=
     mul_comm_sylow_of_normalizes (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (H ⊓ M))
-      (B6.pCoreOf_two_le_of_isSylowTwoOf hTS) hTX (fun x hx => hD.1 (mem_torsionSub.mp hx).1)
+      (pCoreOf_le_of_isSylowTwoOf hTS) hTX (fun x hx => hD.1 (mem_torsionSub.mp hx).1)
       hTD hNDp
   have htDp : t ∈ Subgroup.normalizer (Dp : Set G) := hNDp ⟨htT, htD⟩
   obtain ⟨r, hr⟩ := hCP G L (fsuV T I) T Dp n p (isElemAbelian_fsuV hyp) hyp.one_lt

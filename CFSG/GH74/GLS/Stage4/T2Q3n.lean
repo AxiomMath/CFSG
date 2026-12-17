@@ -4,6 +4,8 @@ public import CFSG.GH74.GLS.Stage4.T2FourK
 public import CFSG.GH74.GLS.Stage4.T2Sing
 public import CFSG.GH74.GLS.Stage4.T2HGal
 public import CFSG.GH74.GLS.Stage4.Q3n.Setting
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -124,7 +126,7 @@ theorem t2q3n_setting_core (hr : pRank 2 G = 3) {n : ℕ} (hn : 3 ≤ n)
         exact ⟨e.trans e'⟩,
       K_comm := hSet.comm, K_inter := hSet.inter_eq,
       K_normal := fun c hc x hx => by
-        obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_comm hSet.comm x).1 hx
+        obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_comm' hSet.comm x).1 hx
         have e : c * (a * b) * c⁻¹ = (c * a * c⁻¹) * (c * b * c⁻¹) := by group
         rw [e]
         exact Subgroup.mul_mem _ (Subgroup.mem_sup_left (hT.C_norm₁ c hc a ha))
@@ -145,7 +147,7 @@ theorem t2q3n_setting_core (hr : pRank 2 G = 3) {n : ℕ} (hn : 3 ≤ n)
         have hcC₁ := hC₁ hc
         by_cases hcK : c ∈ K₁ ⊔ K₂
         · exact ⟨c, hcK, 1, Subgroup.one_mem _, by simp⟩
-        · have h1 := t2C_outer_coset hSet.index_two hcC₁ htC₁ hcK htK
+        · have h1 := mul_inv_mem_of_relIndex_two hSet.index_two hcC₁ htC₁ hcK htK
           refine ⟨c * t⁻¹, h1, t, htU, ?_⟩
           group,
       P := P, P_le := hP,

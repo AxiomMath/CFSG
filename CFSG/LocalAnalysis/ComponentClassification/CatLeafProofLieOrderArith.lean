@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafInputs
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafBasic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -119,13 +121,6 @@ theorem lieOrderCofactor_ne_zero {t : StatedLieTag} {n p f : ℕ}
   rw [h0, Nat.coprime_zero_left] at hc
   exact hadm.1.one_lt.ne' hc
 
-theorem sub_one_dvd_sq_sub_one (q : ℕ) : q - 1 ∣ q ^ 2 - 1 := by
-  simpa using Nat.sub_dvd_pow_sub_pow q 1 2
-
-theorem add_one_dvd_sq_sub_one (q : ℕ) : q + 1 ∣ q ^ 2 - 1 := by
-  rw [show q ^ 2 - 1 = q ^ 2 - 1 ^ 2 by norm_num, Nat.sq_sub_sq]
-  exact dvd_mul_right _ _
-
 theorem lieOrderDivisor_dvd_cofactor {t : StatedLieTag} {n p f : ℕ}
     (hadm : StatedLieAdmissible t n p f) :
     lieOrderDivisor t n (p ^ f) ∣ lieOrderCofactor t n (p ^ f) := by
@@ -134,20 +129,20 @@ theorem lieOrderDivisor_dvd_cofactor {t : StatedLieTag} {n p f : ℕ}
   case PSL =>
     obtain ⟨-, -, hn, -, -⟩ := hadm
     have h2 : (2 : ℕ) ∈ Finset.Icc 2 n := by simp; omega
-    exact (Nat.gcd_dvd_right _ _).trans ((sub_one_dvd_sq_sub_one q).trans
+    exact (Nat.gcd_dvd_right _ _).trans ((LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.pred_dvd_sq_sub_one q).trans
       (Finset.dvd_prod_of_mem (fun i => q ^ i - 1) h2))
   case PSU =>
     obtain ⟨-, -, hn, -⟩ := hadm
     have h2 : (2 : ℕ) ∈ Finset.Icc 2 n := by simp; omega
     have h := Finset.dvd_prod_of_mem (fun i => if Even i then q ^ i - 1 else q ^ i + 1) h2
     simp only [even_two, ite_true] at h
-    exact (Nat.gcd_dvd_right _ _).trans ((add_one_dvd_sq_sub_one q).trans h)
+    exact (Nat.gcd_dvd_right _ _).trans ((RankThree.PartTwo.Sec13.K135GL12.gl12kE_add_one_dvd q).trans h)
   case PSp =>
     obtain ⟨-, -, hn, -⟩ := hadm
     have h1 : (1 : ℕ) ∈ Finset.Icc 1 n := by simp; omega
     have h := Finset.dvd_prod_of_mem (fun i => q ^ (2 * i) - 1) h1
     simp only [mul_one] at h
-    exact (Nat.gcd_dvd_right _ _).trans ((sub_one_dvd_sq_sub_one q).trans h)
+    exact (Nat.gcd_dvd_right _ _).trans ((LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.pred_dvd_sq_sub_one q).trans h)
   case POmegaOdd =>
     obtain ⟨hp, -, hn, hp2⟩ := hadm
     have h1 : (1 : ℕ) ∈ Finset.Icc 1 n := by simp; omega
@@ -158,11 +153,11 @@ theorem lieOrderDivisor_dvd_cofactor {t : StatedLieTag} {n p f : ℕ}
     exact (even_iff_two_dvd.mp he).trans h
   case POmegaPlus => exact (Nat.gcd_dvd_right _ _).trans (dvd_mul_right _ _)
   case POmegaMinus => exact (Nat.gcd_dvd_right _ _).trans (dvd_mul_right _ _)
-  case E6 => exact (Nat.gcd_dvd_right _ _).trans ((sub_one_dvd_sq_sub_one q).trans
+  case E6 => exact (Nat.gcd_dvd_right _ _).trans ((LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.pred_dvd_sq_sub_one q).trans
       (dvd_mul_left _ _))
-  case E7 => exact (Nat.gcd_dvd_right _ _).trans ((sub_one_dvd_sq_sub_one q).trans
+  case E7 => exact (Nat.gcd_dvd_right _ _).trans ((LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.pred_dvd_sq_sub_one q).trans
       (dvd_mul_left _ _))
-  case twistedE6 => exact (Nat.gcd_dvd_right _ _).trans ((add_one_dvd_sq_sub_one q).trans
+  case twistedE6 => exact (Nat.gcd_dvd_right _ _).trans ((RankThree.PartTwo.Sec13.K135GL12.gl12kE_add_one_dvd q).trans
       (dvd_mul_left _ _))
   all_goals exact one_dvd _
 
@@ -187,7 +182,7 @@ theorem factorization_lieOrderNumerator {t : StatedLieTag} {n p f : ℕ}
   have hp := hadm.1
   rw [lieOrderNumerator_eq hadm, ← pow_mul,
     Nat.factorization_mul (pow_ne_zero _ hp.ne_zero) (lieOrderCofactor_ne_zero hadm),
-    Finsupp.add_apply, hp.factorization_pow, Finsupp.single_eq_same,
+    add_apply, hp.factorization_pow, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd
       ((Nat.Prime.coprime_iff_not_dvd hp).mp (lieOrderCofactor_coprime hadm).symm), add_zero,
     mul_comm]

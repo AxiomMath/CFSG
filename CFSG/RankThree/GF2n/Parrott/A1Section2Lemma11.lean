@@ -5,6 +5,7 @@ import all CFSG.RankThree.GF2n.Parrott.A1Section2Lemma11FirstHalf
 import all CFSG.RankThree.GF2n.Parrott.A1LocalData
 import CFSG.Monster.Existence.StdOdd.Coprime
 import TauCeti.Algebra.Group.Subgroup.ZPowers
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -94,7 +95,7 @@ private theorem card_sq_eq_one_le (d : CaseIData z σ J₀ J₁) :
       · rw [h1, mul_one, mul_inv_cancel]
       · rw [h1, ← hzc x, mul_inv_cancel_right]
     show ν ⁅(w : G), ((x * y : ↥J₁) : G)⁆ = ν ⁅(w : G), (x : G)⁆ * ν ⁅(w : G), (y : G)⁆
-    rw [Subgroup.coe_mul, commutatorElement_mul_right', hcy, hν _ _ (hcm x w) (hcm y w)]
+    rw [Subgroup.coe_mul, cmE_mul_right, hcy, hν _ _ (hcm x w) (hcm y w)]
   have hinner : ∀ w : ↥J₁, (∑ x : ↥J₁, ε x w) =
       if (w : G) ∈ Subgroup.zpowers z then 128 else 0 := by
     intro w
@@ -228,14 +229,6 @@ private theorem relIndex_le_seventy (d : CaseIData z σ J₀ J₁) {j : G} (hj1 
         relIndex_inf_centralizer_le_ncard (Set.toFinite T) hmem
     _ ≤ 70 := by omega
 
-private theorem exists_mul_mod_nine_eq_three {r : ℕ} (hr0 : r % 9 ≠ 0) :
-    ∃ e : ℕ, r * e % 9 = 3 := by
-  have key : ∀ s : Fin 9, s.val ≠ 0 → ∃ e : Fin 9, s.val * e.val % 9 = 3 := by decide
-  obtain ⟨e, he⟩ := key ⟨r % 9, Nat.mod_lt _ (by norm_num)⟩ hr0
-  refine ⟨e.val, ?_⟩
-  rw [Nat.mul_mod, Nat.mod_eq_of_lt e.isLt]
-  exact he
-
 private theorem nine_dvd_relIndex (d : CaseIData z σ J₀ J₁) {ρ : ↥(H z)} (hρ9 : orderOf ρ = 9)
     (hρσ : ((ρ ^ 3 : ↥(H z)) : G) = σ) {j : G} (hj1 : j ∈ J₁)
     (hjz : j ∉ Subgroup.zpowers z) :
@@ -314,7 +307,7 @@ private theorem five_dvd_card_inf_centralizer
     rw [← pow_two, ← hj2]
     exact pow_orderOf_eq_one j
   have hF2 : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hJp : IsPGroup 2 (J z) := IsPGroup.of_card (n := 9) (card_J_A1 d.hyp)
+  have hJp : IsPGroup 2 (J z) := IsPGroup.of_card (n := 9) (Tim79a.ParrottHypA1.card_J d.hyp)
   have hJy : ¬ J z ≤ Subgroup.centralizer ({j} : Set G) := by
     intro hle
     exact hjzp (d.mem_zpowers_of_commute (d.J₁_le hj1) fun y hy =>

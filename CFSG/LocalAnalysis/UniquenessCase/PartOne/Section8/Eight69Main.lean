@@ -13,6 +13,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.CatalogSchreier
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight69R876K762
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight7xKOutPComplement
 import CFSG.LocalAnalysis.UniquenessCase.UC1K32
+import CFSG.Shared.RankThree.PartOne.TCB.SchreierFinal
 
 public section
 

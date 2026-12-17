@@ -13,8 +13,6 @@ open Module CFSG.LieType.Universal CFSG.LieType.CurtisTits CFSG.LieType.RootSyst
   CFSG.LieType.Steinberg CFSG.Timmesfeld.ARS CFSG.Timmesfeld.ARS.ExclNS CFSG.Blueprint.Chevalley
   CFSG.RankThree.OrthogonalInvolutions CFSG.Open CFSG.Blueprint
 
-theorem ordF4_two_eq : ordF4 2 = 2 ^ 24 * 197358525 := by decide
-
 theorem ordTwistedE6_two_eq : ordTwistedE6 2 = 2 ^ 36 * 1113694156575 := by decide
 
 theorem thirteen_not_dvd : ∀ j, 1 ≤ j → j ≤ 7 + 2 * 2 → ¬ 13 ∣ 2 ^ j - 1 := by decide

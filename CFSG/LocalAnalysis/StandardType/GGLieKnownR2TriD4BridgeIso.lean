@@ -42,13 +42,6 @@ theorem triD4BridgeEquiv_coe
       ((g : adjointGroup d4 K) : ModGL d4 K) := by
   rfl
 
-private theorem tbridge_map_subtype_rootGroup
-    {τ : Tag} {K : Type} [Field K]
-    (F : RootOperatorFamily τ) {δ : Fin τ.rank → ℤ} (hδ : IsRoot τ δ) :
-    (rootGroup F K δ).map (adjointGroup τ K).subtype = rootSubgroup τ K δ := by
-  rw [rootGroup_of_isRoot hδ, ← F.subgroupOf_rootSubgroup_eq K ⟨δ, hδ⟩,
-    Subgroup.subgroupOf_map_subtype, inf_of_le_left (rootSubgroup_le_adjointGroup δ)]
-
 private theorem tbridge_twistedRootSubgroupD4_highRoot
     {K : Type} [Field K] (σ : K →+* K) (hσ : ∀ c, σ (σ (σ c)) = c) :
     (twistedRootSubgroupD4 σ (highRoot .G2)).map (adjointGroup d4 K).subtype =

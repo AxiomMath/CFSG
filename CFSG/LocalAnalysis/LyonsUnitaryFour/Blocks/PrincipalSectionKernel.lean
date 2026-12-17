@@ -169,7 +169,7 @@ theorem principal_section_kernel_inverse [Fintype G] (basis : FiniteIrreducibleC
       ∑ label ∈ coefficientBlock basis (localizedComplexIntegerRing ideal) principal,
         (basis.representation label).character ((centralizerSelf u * ry : _) : G) *
           (basis.representation label).character ((centralizerSelf u * rx : _) : G)⁻¹ := by
-    rw [characterSubsetProjection_apply']
+    rw [Semidihedral.Principal.BrauerSecondMain.characterSubsetProjection_apply_sum]
     apply Finset.sum_congr rfl
     intro label _
     rw [conjugatorCount_pairing, inv_inv, Subgroup.coe_inv]
@@ -199,7 +199,7 @@ theorem principal_section_kernel_inverse [Fintype G] (basis : FiniteIrreducibleC
       ∑ label ∈ coefficientBlock localBasis (localizedComplexIntegerRing ideal) localPrincipal,
         (localBasis.representation label).character (centralizerSelf u * ry) *
           (localBasis.representation label).character (centralizerSelf u * rx)⁻¹ := by
-    rw [characterSubsetProjection_apply']
+    rw [Semidihedral.Principal.BrauerSecondMain.characterSubsetProjection_apply_sum]
     apply Finset.sum_congr rfl
     intro label _
     rw [conjugatorCount_pairing, inv_inv]

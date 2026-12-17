@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431Lie
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -50,7 +54,7 @@ theorem lemma_F433_aux {KK : Subgroup Mb} (bK : KK →* M) (hbK : Function.Injec
     rw [Subgroup.relIndex_top_right, h]
     exact S.not_dvd_index
   obtain ⟨n, hnS, hnN, hnP⟩ :=
-    exists_mem_normalizer_not_mem_of_isPGroup S.isPGroup hPS hPneS
+    exists_mem_normalizer_sub S.isPGroup hPS hPneS
   set N : Subgroup M := P ⊔ Subgroup.zpowers n with hN
   have hNS : N ≤ S := sup_le hPS (Subgroup.zpowers_le.2 hnS)
   have hNp : IsPGroup 2 N := S.isPGroup.to_le hNS
@@ -150,7 +154,7 @@ theorem lemma_F433_aux {KK : Subgroup Mb} (bK : KK →* M) (hbK : Function.Injec
   have hNle : N ≤ bK.range := fun x hx => hCw (by
     rw [Subgroup.mem_centralizer_singleton_iff]
     exact hwN x hx)
-  have hNeq := eq_of_isSylowTwoOf_of_isPGroup hSylM1 hPN hNle hNp
+  have hNeq := BenC.eq_of_isSylowTwoOf hSylM1 hPN hNle hNp
   exact hnP (hNeq ▸ hnN')
 theorem F431LieK.lemma_F433 (D : F431LieK T M1 M2 I z) (C : F431Comp M1 M2 b1 b2)
     (hb : Subgroup.centralizer ({amalgamMap b1 b2 z} : Set M) ≤ b1.range ∨
@@ -200,7 +204,7 @@ theorem F431LieK.fusion_in (D : F431LieK T M1 M2 I z) (C : F431Comp M1 M2 b1 b2)
   have hxi : IsConj x (m⁻¹ * x * m) := isConj_iff.mpr ⟨m⁻¹, by simp⟩
   have hio : orderOf (m⁻¹ * x * m) = 2 := by
     rw [← hxo]
-    exact (CFSG.ShultStronglyClosedTI.InvolutionCounting.orderOf_eq_of_isConj hxi).symm
+    exact (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hxi).symm
   have hone : amalgamMap b1 b2 1 = 1 := by
     have h11 : amalgamMap b1 b2 (1 * 1) = amalgamMap b1 b2 1 * amalgamMap b1 b2 1 :=
       hmul 1 K.one_mem 1 K.one_mem
@@ -231,7 +235,7 @@ theorem F431LieK.exists_conj_image [Finite M] (D : F431LieK T M1 M2 I z)
     rw [pow_one]
     exact hx ▸ pow_orderOf_eq_one x
   have hp : IsPGroup 2 (Subgroup.zpowers x) :=
-    BenderStart.isPGroup_zpowers_of_pow_eq_one (k := 1) h2
+    GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := 1) h2
   obtain ⟨g, -, hg⟩ := F7.isSylowTwoOf_exists_conj_le hSyl (le_top : Subgroup.zpowers x ≤ ⊤) hp
   obtain ⟨y, hyT, hyx⟩ := Subgroup.mem_map.mp (mem_conjSub.mp (hg (Subgroup.mem_zpowers x)))
   have hxy : IsConj x (b1 y) := by
@@ -239,7 +243,7 @@ theorem F431LieK.exists_conj_image [Finite M] (D : F431LieK T M1 M2 I z)
     exact isConj_iff.mpr ⟨g⁻¹, by simp⟩
   have hyo : orderOf (y : Mb) = 2 := by
     rw [Subgroup.orderOf_coe, ← orderOf_injective b1 C.inj₁ y,
-      ← CFSG.ShultStronglyClosedTI.InvolutionCounting.orderOf_eq_of_isConj hxy]
+      ← EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hxy]
     exact hx
   have hyT' : (y : Mb) ∈ T := hyT
   have hφy : amalgamMap b1 b2 (y : Mb) = b1 y := amalgamMap_of_mem₁ b1 b2 y.2

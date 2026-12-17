@@ -103,7 +103,7 @@ theorem stroth_2_6_of_le_M {M Q Z : Subgroup G} (hh : StrothHyp M Q Z) {K : Type
       rw [h3] at h1 h5
       nlinarith
     have hcardB : Nat.card B = Nat.card K := by
-      rw [hB, card_conjSubgroup, h.card]
+      rw [hB, natCard_conjSubgroup, h.card]
     omega
   have hT1 : ∀ e : M₀.E, T e = e :=
     Tim79.QuadModel.eq_one_of_fix_perp (T := (T : M₀.E →ₗ[K] M₀.E)) hTQ ht0 hts hDzero

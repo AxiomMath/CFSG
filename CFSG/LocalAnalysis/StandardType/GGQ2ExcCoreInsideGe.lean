@@ -38,7 +38,7 @@ theorem coroot_mem_codeComponent (hτ : τ = .F4 ∨ τ = .E6 ∨ τ = .E7 ∨ �
   let w : ModGL τ L := rootSL2 τ L (d.γ i) WSL
   let w' : ModGL τ L := h * w * h⁻¹
   have hh_eq : h = rootDiagUnit τ (fun j => d.ζ ^ corootPair (d.γ i) (Pi.single j 1)) :=
-    rootSL2_HSL_eq (d.isRoot i) d.ζ
+    LangRat.j4e_rootSL2_HSL_eq_rootDiagUnit (d.isRoot i) d.ζ
   rw [← hh_eq]
   have hhT : h ∈ T₀ := by
     rw [hh_eq]
@@ -93,7 +93,7 @@ theorem coroot_mem_codeComponent (hτ : τ = .F4 ∨ τ = .E6 ∨ τ = .E7 ∨ �
   have hconj : w * h * w⁻¹ = h⁻¹ := by
     have hHSL_inv : HSL d.ζ⁻¹ = (HSL d.ζ)⁻¹ := (HSL_inv d.ζ).symm
     have h1 := congrArg (rootSL2 τ L (d.γ i))
-      (CFSG.StandardType.LangRat.WSL_conj_HSL d.ζ)
+      (GH74.GLS.Stage1.Thm3.Sec8.G2Syl.WSL_conj_HSL d.ζ)
     rw [hHSL_inv] at h1
     simpa [h, w] using h1
   have hw_inv : w⁻¹ = w := inv_eq_of_mul_eq_one_right hw2

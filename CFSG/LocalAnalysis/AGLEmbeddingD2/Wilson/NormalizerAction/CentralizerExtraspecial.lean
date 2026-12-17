@@ -5,6 +5,7 @@ public import CFSG.LinearAlgebra.BinaryReflectionNormalizer
 public import CFSG.LocalAnalysis.ComponentInitial.SelfCentralizingCoreAutomorphisms
 public import Mathlib.Tactic.NormNum.Prime
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.IsometryScalar
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -135,9 +136,6 @@ theorem exists_pow_eq_of_pow_eleven_eq_one {K : Type*} [Ring K] [Finite K] (hK :
   obtain ⟨k, -, hk⟩ := hcS
   exact ⟨k, hk⟩
 
-theorem orderOf_two_zmod_eleven' : orderOf (2 : ZMod 11) = 11 - 1 :=
-  (orderOf_eq_iff (by norm_num)).2 ⟨by decide, by decide⟩
-
 theorem centralizer_le_zpowers_of_realization {G : Type*} [Group G] [Finite G]
     {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] [FiniteDimensional (ZMod 2) V]
     {q : QuadraticForm (ZMod 2) V} (hnd : (QuadraticMap.polarBilin q).Nondegenerate)
@@ -169,7 +167,7 @@ theorem centralizer_le_zpowers_of_realization {G : Type*} [Group G] [Finite G]
     exact Monoid.pow_exponent_eq_one z
   have hρz11 : ρ z ^ 11 = 1 := by rw [← map_pow, hz11, map_one]
   obtain ⟨hcompl, hUtriv, hfield, hKcard, -, ⟨hW0, -⟩, hW, -, e, he⟩ :=
-    extraspecial_prime_cyclotomic_minimal_module (p := 11) (by norm_num) orderOf_two_zmod_eleven'
+    extraspecial_prime_cyclotomic_minimal_module (p := 11) (by norm_num) orderOf_two_zmod_eleven
       hQ hQc hQe hgen hz ρ (r := 2) (by norm_num) (by rw [hV]) hU
   have hU' : finrank (ZMod 2) (centralFixed ρ z) = 2 := hU
   have hKfin : Finite (centralImageAlgebra ρ z) :=
@@ -237,7 +235,7 @@ theorem centralizer_le_zpowers_of_realization {G : Type*} [Group G] [Finite G]
         ((Λ (h : G) : V ≃ₗ[ZMod 2] V) : V →ₗ[ZMod 2] V) u ∈ centralFixed ρ z := by
       intro u hu
       have := hφU h ⟨u, hu⟩
-      rw [LinearEquiv.coe_coe, ← this]
+      rw [LinearEquiv.coe_toLinearMap, ← this]
       exact Subtype.coe_prop _
     by_cases hc1 : (((φ h).2 : (centralImageAlgebra ρ z)ˣ) : centralImageAlgebra ρ z) = 1
     · have hAW : ∀ w ∈ centralImage ρ z,
@@ -245,7 +243,7 @@ theorem centralizer_le_zpowers_of_realization {G : Type*} [Group G] [Finite G]
         intro w hw
         have := hφW h ⟨w, hw⟩
         rw [hc1] at this
-        rw [LinearEquiv.coe_coe, ← this]
+        rw [LinearEquiv.coe_toLinearMap, ← this]
         rfl
       have hle := range_sub_id_le_centralFixed hcompl hAU hAW
       have h3' := hsmall _ hmem (Or.inr hord)

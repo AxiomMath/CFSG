@@ -59,20 +59,10 @@ theorem mQuot_conjAut (P X : Subgroup (MulAut W)) (m : MulAut W) :
   rw [Subgroup.relIndex_map_map_of_injective (f := (MulAut.conj m).toMonoidHom) _ _
     (MulAut.conj m).injective]
 
-theorem fixV_le_gammaCheck {k : ℕ} {P X : Subgroup (MulAut W)} (hX : X ≤ P)
-    (hXk : mQuot P X ≤ k) : fixV X ≤ gammaCheck k P := by
-  unfold gammaCheck
-  exact le_iSup₂_of_le (f := fun X (_ : X ≤ P) => ⨆ (_ : mQuot P X ≤ k), fixV X) X hX
-    (le_iSup_of_le hXk le_rfl)
-
 theorem gammaCheck_le {k : ℕ} {P : Subgroup (MulAut W)} {S : Subgroup W}
     (h : ∀ X ≤ P, mQuot P X ≤ k → fixV X ≤ S) : gammaCheck k P ≤ S := by
   unfold gammaCheck
   exact iSup₂_le fun X hX => iSup_le fun hXk => h X hX hXk
-
-theorem gammaCheck_mono {k k' : ℕ} (h : k ≤ k') (P : Subgroup (MulAut W)) :
-    gammaCheck k P ≤ gammaCheck k' P :=
-  gammaCheck_le fun _ hX hXk => fixV_le_gammaCheck hX (hXk.trans h)
 
 theorem gammaCheck_conjAut (k : ℕ) (P : Subgroup (MulAut W)) (m : MulAut W) :
     gammaCheck k (conjAut P m) = (gammaCheck k P).map m.toMonoidHom := by
@@ -120,7 +110,7 @@ theorem card_gammaCheck_three_of_lemH93Use (hH93 : LemH93Use) [Finite W]
   rcases hm with h | h | h <;> rw [h, card_gammaCheck_conjAut]
   · have h1 : gammaCheck 3 A₀ = ⊤ := by
       rw [eq_top_iff, ← hA₀]
-      exact gammaCheck_mono (by norm_num) _
+      exact Sec1217.gammaCheck_mono (by norm_num) _
     rw [h1, Subgroup.card_top, card_W hyp]
     norm_num
   · exact (h7 A₁ (Set.mem_insert _ _)).2.2
@@ -198,7 +188,7 @@ theorem card_fixV_inf_le_of_lemH92 (hH92 : LemH92) [Finite W] {M L T : Subgroup 
     Nat.card ↥(fixV A ⊓ W₁) ≤ 2 ^ 2 ∨ Nat.card ↥(fixV A ⊓ W₂) ≤ 2 ^ 2 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨-, -, ⟨U, hUW₁, hUcard, -, h3a, h3b, h4⟩, -⟩ := hH92 W M L T W₁ W₂ β hyp hβ
-  have hAp : IsPGroup 2 ↥A := isPGroup_of_isElemAbelian2 hA
+  have hAp : IsPGroup 2 ↥A := IsElemAbelian2.isPGroup hA
   have hdvd : 2 ^ 5 ∣ Nat.card ↥A := by
     rw [card_eq_two_pow_of_isPGroup hAp] at hcard ⊢
     exact pow_dvd_pow 2 ((Nat.pow_le_pow_iff_right (by norm_num)).mp hcard)

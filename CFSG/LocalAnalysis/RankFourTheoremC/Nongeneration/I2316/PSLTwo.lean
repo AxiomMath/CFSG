@@ -119,7 +119,7 @@ theorem exists_mem_iwasawaT_of_pow_eq_one (hp2 : p ≠ 2) {u : PSL(2, F)} (hu1 :
     exact (QuotientGroup.eq_one_iff A).2 hAc
   set f : (Fin 2 → F) →ₗ[F] (Fin 2 → F) := Matrix.toLin' N with hf
   have hf2 : f ∘ₗ f = 0 := by
-    rw [hf, ← Matrix.toLin'_mul, hN2, map_zero]
+    rw [hf, Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, hN2, Matrix.mulVecLin_zero]
   have hf0 : f ≠ 0 := fun h => hN0 ((map_eq_zero_iff _ (Matrix.toLin').injective).1 h)
   have hrk : LinearMap.range f ≤ LinearMap.ker f := LinearMap.range_le_ker_iff.2 hf2
   have hsum : Module.finrank F (LinearMap.range f) + Module.finrank F (LinearMap.ker f) = 2 := by

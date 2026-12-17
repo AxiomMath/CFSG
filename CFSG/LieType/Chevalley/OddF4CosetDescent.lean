@@ -4,6 +4,8 @@ public import CFSG.LieType.Chevalley.OddF4G2AutomorphismNormalForm
 public import CFSG.LieType.Chevalley.ChevalleyFrobeniusFixedNormalizer
 public import CFSG.LieType.AlgebraicGroups.AllCharacteristicLang
 public import CFSG.GroupTheory.LangNormOneDescent
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Star.Rat
 
 public noncomputable section
 
@@ -11,19 +13,6 @@ namespace CFSG.LieType.Chevalley
 
 open CFSG.Blueprint.Chevalley CFSG.LocalAnalysis.ComponentInitial CFSG.LieType.AlgebraicGroups
 open CFSG.GroupTheory
-
-theorem conj_mul_pow {C : Type*} [Group C] (x : C) (T : MulAut C) (n : ℕ) :
-    (MulAut.conj x * T) ^ n =
-      MulAut.conj (((List.range n).map fun i => (T ^ i) x).prod) * T ^ n := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    have hT : T ^ n * MulAut.conj x = MulAut.conj ((T ^ n) x) * T ^ n := by
-      ext u
-      simp [MulAut.conj_apply, map_mul, map_inv]
-    rw [pow_succ, ih, List.range_succ, List.map_append, List.prod_append, List.map_singleton,
-      List.prod_singleton, map_mul, mul_assoc, ← mul_assoc (T ^ n), hT, pow_succ]
-    simp only [mul_assoc]
 
 section Entrywise
 
@@ -56,20 +45,7 @@ theorem entrywiseAdjointAut_pow
     entrywiseAdjointAut τ (σ ^ n) = entrywiseAdjointAut τ σ ^ n :=
   map_pow (entrywiseAdjointAutHom (τ := τ)) σ n
 
-theorem units_map_entrywiseHom_eq_baseChangeGL
-    (σ : K →+* K) (g : ModGL τ K) :
-    Units.map (entrywiseHom σ) g = baseChangeGL σ g :=
-  Units.ext ((baseChange_entrywise σ _).unique (baseChange_baseChangeEnd σ _))
-
 end Entrywise
-
-theorem ringEquiv_pow_apply {K : Type} [Field K] (T : K ≃+* K) (n : ℕ) (c : K) :
-    (T ^ n) c = (⇑T)^[n] c := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-    rw [pow_succ', Function.iterate_succ_apply', ← ih]
-    rfl
 
 theorem exists_conj_eq_entrywiseAdjointAut
     (τ : Tag) {ℓ f e p : ℕ} [Fact ℓ.Prime] (K : Type)
@@ -85,7 +61,7 @@ theorem exists_conj_eq_entrywiseAdjointAut
   have : CharP L ℓ := charP_of_injective_algebraMap (algebraMap K L).injective ℓ
   have hTp : T ^ p = 1 := by
     refine RingEquiv.ext fun c => ?_
-    rw [ringEquiv_pow_apply, RingAut.one_apply]
+    rw [ringAut_pow_apply, RingAut.one_apply]
     have hit : ∀ n : ℕ, (⇑T)^[n] c = c ^ ((ℓ ^ e) ^ n) := by
       intro n
       induction n with
@@ -94,7 +70,7 @@ theorem exists_conj_eq_entrywiseAdjointAut
     rw [hit, ← pow_mul, hep, ← hK, Nat.card_eq_fintype_card]
     exact FiniteField.pow_card c
   have hβp' := hβp
-  rw [conj_mul_pow, ← entrywiseAdjointAut_pow, hTp, entrywiseAdjointAut_one, mul_one] at hβp'
+  rw [conj_mul_pow_aut, ← entrywiseAdjointAut_pow, hTp, entrywiseAdjointAut_one, mul_one] at hβp'
   generalize hNdef : ((List.range p).map fun i => (entrywiseAdjointAut τ T ^ i) x).prod = N
     at hβp'
   have hN1 : N = 1 := by
@@ -121,8 +97,8 @@ theorem exists_conj_eq_entrywiseAdjointAut
   have hSι : ∀ u, S (ι u) = ι (entrywiseAdjointAut τ T u) := by
     intro u
     apply Subtype.ext
-    rw [hS, hι, hι, coe_entrywiseAdjointAut, units_map_entrywiseHom_eq_baseChangeGL,
-      units_map_entrywiseHom_eq_baseChangeGL, baseChangeGL_baseChangeGL,
+    rw [hS, hι, hι, coe_entrywiseAdjointAut, HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
+      HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, baseChangeGL_baseChangeGL,
       baseChangeGL_baseChangeGL, hFrc]
   have hSιi : ∀ (i : ℕ) (u : adjointGroup τ K),
       (⇑S.toMonoidHom)^[i] (ι u) = ι ((entrywiseAdjointAut τ T ^ i) u) := by
@@ -174,7 +150,7 @@ theorem exists_conj_eq_entrywiseAdjointAut
   have hmap : ((adjointGroup τ K).map (baseChangeGL (algebraMap K L))).map
       (MulAut.conj (h : ModGL τ L)).toMonoidHom =
         (adjointGroup τ K).map (baseChangeGL (algebraMap K L)) :=
-    map_conj_eq_of_mem_normalizer (hnorml hhfix)
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hnorml hhfix)
   let eH : adjointGroup τ K ≃* (adjointGroup τ K).map (baseChangeGL (algebraMap K L)) :=
     Subgroup.equivMapOfInjective (adjointGroup τ K) (baseChangeGL (algebraMap K L))
       (baseChangeGL_injective _)
@@ -259,7 +235,7 @@ theorem odd_F4_prime_field_coset_descent
       constructor
       · intro hc τ' hτ'
         obtain ⟨n, -, rfl⟩ := Finset.mem_image.1 (mem_zpowers_iff_mem_range_orderOf.1 hτ')
-        rw [ringEquiv_pow_apply]
+        rw [ringAut_pow_apply]
         exact Function.iterate_fixed hc n
       · intro hc
         exact hc σ (Subgroup.mem_zpowers σ)
@@ -269,7 +245,7 @@ theorem odd_F4_prime_field_coset_descent
   have he1 : 1 ≤ e := Nat.div_pos (Nat.le_of_dvd (by omega) hpf) hp.pos
   have hT : ∀ c, (φ ^ e) c = c ^ (ℓ ^ e) := by
     intro c
-    rw [ringEquiv_pow_apply]
+    rw [ringAut_pow_apply]
     have hit : ∀ n : ℕ, (⇑φ)^[n] c = c ^ (ℓ ^ n) := by
       intro n
       induction n with
@@ -305,7 +281,7 @@ theorem odd_F4_prime_field_coset_descent
     rwa [pow_one] at h2
   have hβ : α ^ j' = MulAut.conj (((List.range j').map fun i =>
       (entrywiseAdjointAut .F4 σ ^ i) x).prod) * entrywiseAdjointAut .F4 (φ ^ e) := by
-    rw [hασ, conj_mul_pow, ← entrywiseAdjointAut_pow, hj']
+    rw [hασ, conj_mul_pow_aut, ← entrywiseAdjointAut_pow, hj']
   have hβp : (MulAut.conj (((List.range j').map fun i =>
       (entrywiseAdjointAut .F4 σ ^ i) x).prod) * entrywiseAdjointAut .F4 (φ ^ e)) ^ p = 1 := by
     rw [← hβ, ← pow_mul, mul_comm, pow_mul, hαpow, one_pow]

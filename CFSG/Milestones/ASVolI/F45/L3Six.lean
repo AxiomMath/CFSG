@@ -5,6 +5,8 @@ public import CFSG.Milestones.ASVolI.F45.Six
 public import CFSG.Milestones.ASVolI.F4Native
 import all CFSG.Milestones.ASVolI.F4
 import all CFSG.Milestones.ASVolI.F45.L3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -195,7 +197,7 @@ theorem burnsideF45_flag_le_normalizer :
         ((LinearFlag.projUnitriangular 3 K : Subgroup (LinearFlag.projectiveSL 3 K)) :
           Set (LinearFlag.projectiveSL 3 K)) := by
   rw [burnsideF45_stabilizer_inl_p0, burnsideF45_stabilizer_inr_l0,
-    ← burnsideF4h_cl_map_inf_of_ker_le _
+    ← map_inf_of_ker_le _
       (by rw [LinearFlag.ker_proj]; exact LinearFlag.scalars_le_stabilizer _),
     burnsideF4h_cl_sl_stab_inf, ← LinearFlag.normalizer_unitriangular]
   exact Subgroup.le_normalizer_map _
@@ -250,9 +252,9 @@ theorem burnsideF45_C6_L3 {p f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : Subgr
     CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic hp
       marking.exponent_pos hK
   have hP : IsLieParabolics p Gp (Gp ⊓ (M₁ ⊓ M₂)) (Gp ⊓ M₁) (Gp ⊓ M₂) := by
-    have hmap := burnsideF4h_isLieParabolics_map Gp.subtype Gp.subtype_injective
+    have hmap := burnsideF4h_ree_isLieParabolics_map Gp.subtype Gp.subtype_injective
       (burnsideF4h_cl_L3 p f ↥Gp marking)
-    rw [burnsideF4h_map_subtype_top] at hmap
+    rw [map_top_subtype] at hmap
     rw [hbor, hpts, hlines, h1, h2, h3]
     exact hmap
   have hsub : ∀ (M : Subgroup E) (b : Bool), Gp ⊓ M = (marking.parabolic b).map Gp.subtype →

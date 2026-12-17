@@ -102,9 +102,6 @@ theorem Sp4Base.faithful (h : Sp4Base G V V₂ J T S M M₂ e) {F : Type} [Field
   have h0 := hcon j hj
   refine ⟨(hV _ hcJ).2 (by rw [h0]; rfl), (hV₂ _ hcJ).2 (by rw [h0]; rfl)⟩
 
-theorem mul_mem_cj' (g : G) {H : Subgroup G} {x : G} (hx : x ∈ H) : g * x * g⁻¹ ∈ cj g H :=
-  Subgroup.mem_map.2 ⟨x, hx, rfl⟩
-
 theorem Sp4Base.wdiag (h : Sp4Base G V V₂ J T S M M₂ e) {F : Type} [Field F] (c : Cls2Coord F J)
     (hV : ∀ x ∈ J, (x ∈ V ↔ (c.π x).2 = 0)) (hV₂ : ∀ x ∈ J, (x ∈ V₂ ↔ (c.π x).1 = 0))
     {s : G} (hsT : s ∈ T) : WDiag c s := by
@@ -113,9 +110,9 @@ theorem Sp4Base.wdiag (h : Sp4Base G V V₂ J T S M M₂ e) {F : Type} [Field F]
   intro x hx
   have hxJ := h.conj_J hs hx
   refine ⟨fun h0 => ?_, fun h0 => ?_⟩
-  · have : s * x * s⁻¹ ∈ V := h1 ▸ mul_mem_cj' s ((hV x hx).2 h0)
+  · have : s * x * s⁻¹ ∈ V := h1 ▸ mul_mem_cj s ((hV x hx).2 h0)
     exact (hV _ hxJ).1 this
-  · have : s * x * s⁻¹ ∈ V₂ := h2 ▸ mul_mem_cj' s ((hV₂ x hx).2 h0)
+  · have : s * x * s⁻¹ ∈ V₂ := h2 ▸ mul_mem_cj s ((hV₂ x hx).2 h0)
     exact (hV₂ _ hxJ).1 this
 
 theorem Sp4Base.wswap (h : Sp4Base G V V₂ J T S M M₂ e) {F : Type} [Field F] (c : Cls2Coord F J)
@@ -125,9 +122,9 @@ theorem Sp4Base.wswap (h : Sp4Base G V V₂ J T S M M₂ e) {F : Type} [Field F]
   intro x hx
   have hxJ := h.conj_J hs hx
   refine ⟨fun h0 => ?_, fun h0 => ?_⟩
-  · have : s * x * s⁻¹ ∈ V₂ := h1 ▸ mul_mem_cj' s ((hV x hx).2 h0)
+  · have : s * x * s⁻¹ ∈ V₂ := h1 ▸ mul_mem_cj s ((hV x hx).2 h0)
     exact (hV₂ _ hxJ).1 this
-  · have : s * x * s⁻¹ ∈ V := h2 ▸ mul_mem_cj' s ((hV₂ x hx).2 h0)
+  · have : s * x * s⁻¹ ∈ V := h2 ▸ mul_mem_cj s ((hV₂ x hx).2 h0)
     exact (hV _ hxJ).1 this
 
 end CFSG.CGT.PushingUpLit.A78Sp4

@@ -95,7 +95,7 @@ theorem exists_cube_of_commute (hF : ∃ ζ : F, IsPrimitiveRoot ζ 3) {x h : Ma
       Matrix.one_mul, Matrix.mul_one]
   set Tl : (Fin 3 → F) →ₗ[F] (Fin 3 → F) := Matrix.toLin' T with hTl
   have hK : v ∈ LinearMap.ker Tl := by
-    rw [LinearMap.mem_ker, hTl, Matrix.toLin'_apply]; exact hTv
+    rw [LinearMap.mem_ker, hTl, Matrix.toLin'_apply', Matrix.mulVecLin_apply]; exact hTv
   have hKne : 1 ≤ finrank F (LinearMap.ker Tl) :=
     Submodule.one_le_finrank_iff.2 (fun h0 => hv0 (by
       have : v ∈ (⊥ : Submodule F (Fin 3 → F)) := h0 ▸ hK
@@ -113,12 +113,12 @@ theorem exists_cube_of_commute (hF : ∃ ζ : F, IsPrimitiveRoot ζ 3) {x h : Ma
   rw [Module.finrank_fin_fun] at hrn
   have hstabK : ∀ u ∈ LinearMap.ker Tl, h.mulVec u ∈ LinearMap.ker Tl := by
     intro u hu
-    rw [LinearMap.mem_ker, hTl, Matrix.toLin'_apply] at hu ⊢
+    rw [LinearMap.mem_ker, hTl, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at hu ⊢
     rw [Matrix.mulVec_mulVec, hTh, ← Matrix.mulVec_mulVec, hu, Matrix.mulVec_zero]
   have hstabR : ∀ u ∈ LinearMap.range Tl, h.mulVec u ∈ LinearMap.range Tl := by
     rintro u ⟨z, rfl⟩
     refine ⟨h.mulVec z, ?_⟩
-    rw [hTl, Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec,
+    rw [hTl, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec,
       hTh]
   have hone : finrank F (LinearMap.ker Tl) = 1 ∨ finrank F (LinearMap.range Tl) = 1 := by omega
   obtain ⟨c, w, hw0, hhw⟩ : ∃ (c : F) (w : Fin 3 → F), w ≠ 0 ∧ h.mulVec w = c • w := by

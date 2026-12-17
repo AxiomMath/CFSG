@@ -24,11 +24,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem l2c_catalog_transport {S S' : Type} [Group S] [Group S'] {Q : TauCeti.CFSGIndex → Prop}
-    (e : S ≃* S') (h : catalogIs S Q) : catalogIs S' Q := by
-  obtain ⟨i, hi, ⟨f⟩⟩ := h
-  exact ⟨i, hi, ⟨e.symm.trans f⟩⟩
-
 theorem l2c_fixed (h0 : L2CentreThree) (h1 : L2Aut3Classification)
     (h2 : L2FieldFixed) {Y L K : Subgroup G} {x : G} {m : ℕ} (hL : GLAPComponent 3 Y L)
     (hLc : catalogIs (PSimple 3 L) (isL2n m)) (hxN : x ∈ Subgroup.normalizer (L : Set G))
@@ -42,7 +37,7 @@ theorem l2c_fixed (h0 : L2CentreThree) (h1 : L2Aut3Classification)
   obtain ⟨J₁, hJ₁, hJmap⟩ := exists_comp_subgroupOf
     (inf_le_left : L ⊓ Subgroup.centralizer ({x} : Set G) ≤ L) hK
   have hS := comp_map_fixSub hxN hx3 hJ₁
-  have ha3 := barAut_pow_three hxN hx3
+  have ha3 := K148F.k148f_barAut_pow_three hxN hx3
   set a := CFSG.HardMathSupport.Solomon.LocalBalance.barAut 3 L ⟨x, hxN⟩ with ha
   set S := J₁.map (QuotientGroup.mk' (GLAPPrimeCore 3 ↥L)) with hSdef
   let f₁ : ↥K →* PQuot 3 L := (QuotientGroup.mk' (GLAPPrimeCore 3 ↥L)).comp (Subgroup.inclusion hKL)
@@ -67,9 +62,9 @@ theorem l2c_fixed (h0 : L2CentreThree) (h1 : L2Aut3Classification)
       rw [ha1, fixSub_one] at hS
       have hOt := glaPPrimeCore_top_eq_bot hO
       have hq' : CFSG.Open.IsQuasisimple ↥(⊤ : Subgroup (PQuot 3 L)) :=
-        isQuasisimple_open_of_mulEquiv Subgroup.topEquiv hQ
+        Open.IsQuasisimple.of_mulEquiv Subgroup.topEquiv hQ
       obtain ⟨-, comp, -⟩ := layer_of_normal_quasisimple (F := (⊤ : Subgroup (PQuot 3 L)))
-        (S := (⊤ : Subgroup (PQuot 3 L))) le_rfl (commutator_le_self _)
+        (S := (⊤ : Subgroup (PQuot 3 L))) le_rfl (Subgroup.commutator_le_self _)
         (fun x _ => ⟨0, by simp⟩) hq' hOt
       exact (comp S).1 hS
     have hf₁ : Function.Surjective f₁ := fun q => by
@@ -80,11 +75,11 @@ theorem l2c_fixed (h0 : L2CentreThree) (h1 : L2Aut3Classification)
     let eB : (PQuot 3 L ⧸ GLAPPrimeCore 3 (PQuot 3 L)) ≃* PQuot 3 L :=
       (QuotientGroup.quotientMulEquivOfEq hO).trans QuotientGroup.quotientBot
     have hB : CFSG.Open.IsQuasisimple (PQuot 3 L ⧸ GLAPPrimeCore 3 (PQuot 3 L)) :=
-      CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv eB.symm hQ
+      RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv eB.symm hQ
     obtain ⟨φ⟩ := nonempty_pSimple_equiv_of_surjective hp f₁ hf₁ hA hB
     have hPS : PSimple 3 K ≃* PSimple 3 L :=
       φ.trans (QuotientGroup.congr _ _ eB (Subgroup.map_center_eq eB))
-    exact ⟨m, l2c_catalog_transport hPS.symm hLc⟩
+    exact ⟨m, I2018.catalogIs_congr' hPS.symm hLc⟩
   ·
     obtain ⟨k, F₀, hF₀f, hF₀fin, hk2, hk, ⟨ψS⟩⟩ :=
       l2c_field_case h0 h1 h2 hQ hO hF hm1 e ha3 ha1 hS
@@ -103,7 +98,7 @@ theorem l2c_fixed (h0 : L2CentreThree) (h1 : L2Aut3Classification)
     let eBS : (PQuot 3 S ⧸ GLAPPrimeCore 3 (PQuot 3 S)) ≃* PQuot 3 S :=
       (QuotientGroup.quotientMulEquivOfEq hOS).trans QuotientGroup.quotientBot
     have hBS : CFSG.Open.IsQuasisimple (PQuot 3 S ⧸ GLAPPrimeCore 3 (PQuot 3 S)) :=
-      CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv eBS.symm hqS
+      RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv eBS.symm hqS
     have hA : CFSG.Open.IsQuasisimple (↥K ⧸ GLAPPrimeCore 3 ↥K) :=
       isQuasisimple_pQuot_of_glaPComponent hp hK
     obtain ⟨φ⟩ := nonempty_pSimple_equiv_of_surjective hp f hf hA hBS
@@ -132,6 +127,6 @@ theorem l2CentAt_holds (G : Type) [Group G] [Finite G] :
     obtain ⟨k, hk⟩ := l2c_fixed h0 h1 h2 (h𝒞 L hL𝒞).1 hLc hxN' hx3 hKL hKc
     exact ⟨k, hk⟩
   · obtain ⟨φ⟩ := l2c_diag hx3 hxV hLV hKV h1 h2 hKd
-    exact ⟨m, l2c_catalog_transport φ.symm hLc⟩
+    exact ⟨m, I2018.catalogIs_congr' φ.symm hLc⟩
 
 end CFSG.LocalAnalysis.GLTheoremA

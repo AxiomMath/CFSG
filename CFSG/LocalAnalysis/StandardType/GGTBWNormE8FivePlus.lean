@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSecFiveSplitNbrRowZDet
 public import CFSG.LocalAnalysis.StandardType.GGL45NtE8Five
 public import CFSG.RankThree.PartOne.KE.E8FourA1Family
 public import CFSG.RankThree.PartOne.KE8F.Stab5
+import TauCeti.LinearAlgebra.Reflection
 
 public noncomputable section
 

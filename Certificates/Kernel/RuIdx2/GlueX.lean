@@ -6,7 +6,6 @@ import Certificates.Kernel.RuIdx2.X
 import Mathlib.Tactic.IntervalCases
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Delta5Fin
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Inputs
-public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3Cover
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3SporLineMain
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppCCases
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.Basic
@@ -14,6 +13,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.L2_4_27
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellMotion
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_2
 public import Certificates.Kernel.RuIdx2.DefsX
+import CFSG.Init.Data.List.BasicAux
+public import Certificates.Certificate17030
 
 set_option maxRecDepth 100000
 
@@ -36,7 +37,7 @@ attribute [local instance] act4060
 theorem B_eq : ruData.base.toList = Ru4120.B := by decide
 
 theorem ctx : Ru4120.H.Ctx (a ruData) (b ruData) :=
-  ⟨Ru.ru_ta, Ru.ru_tb, fun g hg => base_property Ru.ru_facts g (by rw [B_eq]; exact hg)⟩
+  ⟨QuasithinUnique.A5.Kc3SporRu.ru_ta, QuasithinUnique.A5.Kc3SporRu.ru_tb, fun g hg => base_property CFSG.Sporadic.Ru.ruFacts g (by rw [B_eq]; exact hg)⟩
 
 theorem sgK_eq : ruSgK = [lt (a ruData) (b ruData) 2, lt (a ruData) (b ruData) 3,
     lt (a ruData) (b ruData) 4] := by
@@ -77,11 +78,8 @@ theorem ruLet_eq : ruLet = #[a ruData, b ruData, lt (a ruData) (b ruData) 2,
   generalize b ruData = x1
   rfl
 
-theorem arr_getD {G : Type} (L : List G) (i : Nat) (d : G) : L.toArray.getD i d = L.getD i d := by
-  simp [List.getD_eq_getElem?_getD]
-
 theorem let_eq {l : Nat} (hl : l < 8) : ruLet.getD l 1 = lt (a ruData) (b ruData) l := by
-  rw [ruLet_eq, arr_getD]
+  rw [ruLet_eq, getD_toArray]
   have h5 := (hinv ctx 2 (by norm_num)).symm
   have h6 := (hinv ctx 3 (by norm_num)).symm
   have h7 := (hinv ctx 4 (by norm_num)).symm
@@ -216,8 +214,8 @@ theorem mem_VA {u w : List Nat}
     exact Ru7032.ctx.labF_eq_lab hwl
   have ht : (s * u')⁻¹ * evalElt Ru7032.ctx.els w ∈ Ru7032.ctx.S :=
     (Ru7032.ctx.lab_eq_iff_S _).mp
-      ((mem_stab DcSoundCtx.hlaw Ru7032.ctx.hΔ).mp
-        ((lab_eq_iff DcSoundCtx.hlaw Ru7032.ctx.hΔ _ _).mp hlab'))
+      ((mem_stab QuasithinUnique.Ch1.SporLat.ptLab_lawful Ru7032.ctx.hΔ).mp
+        ((lab_eq_iff QuasithinUnique.Ch1.SporLat.ptLab_lawful Ru7032.ctx.hΔ _ _).mp hlab'))
   have hSY : Ru7032.ctx.S ≤ ruVA := by
     rw [Ru7032.S_eq]
     exact Ru7032.S_le_VA
@@ -263,10 +261,6 @@ theorem mem_map_conj {G : Type} [Group G] (g : G) (K : Subgroup G) {y : G} :
     y ∈ K.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * y * g ∈ K := by
   rw [Subgroup.mem_map_equiv, MulAut.conj_symm_apply]
 
-theorem card_map_conj {G : Type} [Group G] (g : G) (K : Subgroup G) :
-    Nat.card (K.map (MulAut.conj g).toMonoidHom) = Nat.card K :=
-  Subgroup.card_map_of_injective (MulAut.conj g).injective
-
 theorem mem_W1 {y : J ruData} : y ∈ W1 ↔ cQ⁻¹ * y * cQ ∈ ruVA :=
   mem_map_conj cQ ruVA
 
@@ -274,10 +268,10 @@ theorem mem_W2 {y : J ruData} : y ∈ W2 ↔ τ1⁻¹ * y * τ1 ∈ W1 :=
   mem_map_conj τ1 W1
 
 theorem card_W1 : Nat.card W1 = 245760 := by
-  rw [W1, card_map_conj, Ru7032.card_VA]
+  rw [W1, Quasithin.F53.card_map_conj, Ru7032.card_VA]
 
 theorem card_W2 : Nat.card W2 = 245760 := by
-  rw [W2, card_map_conj, card_W1]
+  rw [W2, Quasithin.F53.card_map_conj, card_W1]
 
 theorem mem_W1_of {y : J ruData} (h : ruWord QCI * (y * cQ) ∈ ruVA) : y ∈ W1 := by
   have h0 : ruWord QCI * cQ ∈ ruVA := by

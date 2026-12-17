@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LargeExtraspecial.S4SevenCases
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.BilinearForm.Properties_2
 
 public section
 
@@ -27,7 +30,7 @@ theorem exists_spDer_apply_eq_of_eq_one (hβ : β.IsAlt) (hnd : β.Nondegenerate
     intro h
     have : y = x := by
       have := congrArg (· + y) h
-      simpa [add_assoc, vec_add_self] using this.symm
+      simpa [add_assoc, f2_add_self] using this.symm
     rw [this, hβ.self_eq_zero] at hxy
     exact zero_ne_one hxy
   refine ⟨spTransvection β hβ (x + y) * spTransvection β hβ w,
@@ -48,7 +51,7 @@ theorem spDer_transitive (hβ : β.IsAlt) (hnd : β.Nondegenerate)
       rw [Set.pair_eq_singleton]
       intro hmem
       obtain ⟨k, hk⟩ := Submodule.mem_span_singleton.mp hmem
-      rcases zmod2_eq_zero_or_eq_one k with rfl | rfl
+      rcases A2Mod.zmodTwo_eq_zero_or_one k with rfl | rfl
       · rw [zero_smul] at hk
         exact hx hk.symm
       · rw [one_smul, add_eq_left] at hk
@@ -59,7 +62,7 @@ theorem spDer_transitive (hβ : β.IsAlt) (hnd : β.Nondegenerate)
     exact (zmod2_eq_of_add_eq_zero hd).symm
   obtain ⟨g₁, hg₁, hg₁x⟩ := exists_spDer_apply_eq_of_eq_one hβ hnd h3 hxw
   obtain ⟨g₂, hg₂, hg₂w⟩ := exists_spDer_apply_eq_of_eq_one hβ hnd h3
-    (show β w y = 1 by rw [isAlt_symm hβ, hyw])
+    (show β w y = 1 by rw [alt_comm hβ, hyw])
   exact ⟨g₂ * g₁, mul_mem hg₂ hg₁, by rw [mul_apply_eq_comp, hg₁x, hg₂w]⟩
 
 end Abstract

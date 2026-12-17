@@ -6,8 +6,6 @@ public import CFSG.Adapters.CatalogAgree
 public import CFSG.Open.QTH13MaximalLocalTauCeti
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Co3Std.CentT
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Co3Std.CentT.KDCatHolds
-public import CFSG.LocalAnalysis.EvenSporadicStandard.Frontier.Child1
-public import CFSG.LocalAnalysis.EvenSporadicStandard.Frontier.Child2
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Thm54Reach.CTEvenSmallLieMilestone
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.FS79Inner
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.Rbc.TopAlt
@@ -15,6 +13,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.Rbc.TopM12Lie
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.Rbc.TopM12Spor
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.Rbc.TopStd
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoSuz.Unconditional2
+public import CFSG.LocalAnalysis.EvenSporadicStandard.Children
 
 public section
 
@@ -65,8 +64,8 @@ theorem topIsM12
       hCo3G hX hF (fun hm hA => alt_top_outcome hCIT hGH h6 h7 hX hm hA)
       (fun hlie h5' h6' hF3 => oddLie_top_outcome hCIT hGH hX hlie h5' h6' hF3)
   exact isSporadic_m12_of_sporadicRep
-    CFSG.EvenSporadicStandard.Frontier.child1_of_frontier
-    CFSG.EvenSporadicStandard.Frontier.child2_of_frontier h4 h5 h6 h7 h8 h9 h10 h11 h12 hHe hUG
+    CFSG.EvenSporadicStandard.centralTwoBound
+    CFSG.EvenSporadicStandard.m11Exclusion h4 h5 h6 h7 h8 h9 h10 h11 h12 hHe hUG
     hNo hX hCo3X hSuz hMJ hSpor
 
 end Certified

@@ -20,9 +20,9 @@ theorem exists_mem_conj_eight (hS : Sec3 T T₁)
       x ∈ conjSubgroup g (normIn T₁ T) ∧ x ≠ 1 ∧ ⁅t₀, x⁆ ∈ normIn T T₁ := by
   have hS2 := hS.conj_of_mem_normalizer hg
   have hLg : normIn T (conjSubgroup g T₁) = conjSubgroup g (normIn T T₁) :=
-    normIn_conj_left_of_mem_normalizer hg T₁
+    Timmesfeld75.normIn_conjSubgroup_of_mem_normalizer hg T₁
   have hcardU : Nat.card T = Nat.card (normIn T (conjSubgroup g T₁)) * 2 := by
-    rw [hLg, card_conjSubgroup]
+    rw [hLg, RankThree.GF2n.Stroth80.natCard_conjSubgroup]
     exact hcard
   have hwc := hS.cfg.wc
   have hUT : normIn T (conjSubgroup g T₁) ≤ T := normIn_le _ _
@@ -33,7 +33,7 @@ theorem exists_mem_conj_eight (hS : Sec3 T T₁)
     have hpos : 0 < Nat.card T := Nat.card_pos
     rw [heq] at hcardU
     omega
-  obtain ⟨t₀, ht₀T, ht₀U⟩ := IsConcreteLE.not_le_iff_exists.1 hTnle
+  obtain ⟨t₀, ht₀T, ht₀U⟩ := not_le_iff_exists_mem_notMem.1 hTnle
   have ht₀M : t₀ ∉ cfgM T (conjSubgroup g T₁) := fun hM => ht₀U (by
     rw [← hS2.cfg.inf_cfgM]
     exact ⟨ht₀T, hM⟩)
@@ -77,7 +77,7 @@ theorem Sec4Hyp.exists_x_eight [IsSimpleGroup G] (h214 : Lemma214) (hInv : Invol
   have hL₂g : normIn (conjSubgroup g T₁) T = conjSubgroup g (normIn T₁ T) :=
     normIn_conj_right_of_mem_normalizer hg T₁
   have hsqg : ∀ z ∈ conjSubgroup g (normIn T₁ T), z * z = 1 := fun z hz =>
-    elemAbelian_mul_self (isElemAbelian_conjSubgroup h.sec3.cfg.wc₁.1 g)
+    Sporadic.Co2Heavy.mul_self_of_isElemAbelian (isElemAbelian_conjSubgroup h.sec3.cfg.wc₁.1 g)
       (conjSubgroup_mono (normIn_le T₁ T) hz)
   have hl₀g : l₀ ∉ normIn T (conjSubgroup g T₁) := by
     intro hl

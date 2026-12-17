@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesOuterCore
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesOuterSym
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -175,7 +177,7 @@ theorem offender_transpositions (h5 : Fintype.card Ω = 5) (hW16 : Nat.card W = 
   have hc : 4 ≤ r + Module.finrank (ZMod 2) ↥(evenWeight Ω ⊓ fixedVectors B) := by
     have h := hoff
     rw [hW16, hr, hCeq, hCcard] at h
-    exact le_of_two_pow_le_mul (a := 4) (by simpa using h)
+    exact exp_le_of_pow_le (a := 4) (by simpa using h)
   obtain ⟨hstruct, hfin⟩ := transposition_structure h5 B hBr hBne (by rw [hE4]; omega)
   refine ⟨hstruct, ?_⟩
   rw [hW16, hr, hCeq, hCcard, ← pow_add]
@@ -265,7 +267,7 @@ theorem binary_SL2_outer_quadratic_offender_deleted_module {n : ℕ} (hn : 2 ≤
     fun y hy => (sup_le Subgroup.le_normalizer hAN) hy
   obtain ⟨ψ, hψinj, hψeq, hψL, hψsurj⟩ :=
     exists_sym_extension hΩ β (MulAction.toPermHom SL(2, F) (ℙ F (Fin 2 → F))) hπ ρU hβ G hLG hGN
-  obtain ⟨a, haA, haL⟩ := IsConcreteLE.not_le_iff_exists.mp hAL
+  obtain ⟨a, haA, haL⟩ := not_le_iff_exists_mem_notMem.mp hAL
   have hsurj : Function.Surjective ψ := hψsurj ⟨a, hAG haA, haL⟩
   let ψe : ↥G ≃* Equiv.Perm (ℙ F (Fin 2 → F)) := MulEquiv.ofBijective ψ ⟨hψinj, hsurj⟩
   have hψe : ψe.toMonoidHom = ψ := rfl

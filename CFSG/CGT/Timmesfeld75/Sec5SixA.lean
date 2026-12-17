@@ -79,7 +79,7 @@ theorem commute_conj_secA_conj_secA_of_card_lt (h1 : Sec4NoA) (h3 : Sec4Nine)
     obtain ⟨a, haA, hane⟩ := hClaim y hyg hy1
     have hyN : y ∈ Subgroup.normalizer (T : Set G) := hg.conj_secA_le_normalizer hP hS hyg
     have hyT : y ∈ conjSubgroup g T := conjSubgroup_mono secA_le_left hyg
-    have hyy : y * y = 1 := elemAbelian_mul_self (isElemAbelian_conjSubgroup hP.wc.1 g) hyT
+    have hyy : y * y = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian (isElemAbelian_conjSubgroup hP.wc.1 g) hyT
     have hyD : y ∈ classD T := mem_classD_of_mem_conjSubgroup hyT hy1
     have hyR : y ∈ secR₁ T (conjSubgroup h T) := by
       rw [hRe]
@@ -110,7 +110,7 @@ theorem commute_conj_secA_conj_secA_of_card_lt (h1 : Sec4NoA) (h3 : Sec4Nine)
     have hz' : z ∈ conjSubgroup (y * t) (T ⊔ conjSubgroup h T) := by rw [hconj]; exact hz
     exact mem_conjSubgroup.1 hz'
   have hcard' : Nat.card T < Nat.card (conjSubgroup g (secA T T₁)) * Nat.card ↥(T ⊓ Z) := by
-    rw [card_conjSubgroup]
+    rw [RankThree.GF2n.Stroth80.natCard_conjSubgroup]
     have hle : normIn T (conjSubgroup h T) ≤ T ⊓ Z := by
       rw [← hcfg'.inf_cfgM, hZ]
       exact inf_le_inf_left T (le_trivActing hMX hMn)
@@ -127,8 +127,8 @@ theorem commute_conj_secA_conj_secA_of_card_lt (h1 : Sec4NoA) (h3 : Sec4Nine)
       ((cfgM T (conjSubgroup h T) : Subgroup G) : Set G) := fun z hz =>
     hcfg'.le_normalizer_cfgM (Subgroup.mem_sup_right hz)
   have hM2 : IsPGroup 2 ↥(cfgM T (conjSubgroup h T)) :=
-    isPGroup_two_of_isElemAbelian hcfg'.isElemAbelian_cfgM
-  have hT2 : IsPGroup 2 ↥(conjSubgroup h T) := isPGroup_two_of_isElemAbelian hcfg'.wc₁.1
+    Quasithin.G92.isPGroup_two_of_elem hcfg'.isElemAbelian_cfgM
+  have hT2 : IsPGroup 2 ↥(conjSubgroup h T) := Quasithin.G92.isPGroup_two_of_elem hcfg'.wc₁.1
   have hS2 : IsPGroup 2 ↥(cfgM T (conjSubgroup h T) ⊔ conjSubgroup h T) :=
     hM2.to_sup_of_normal_left' hT2 hnorm
   have hyN1 : y ∈ Subgroup.normalizer ((conjSubgroup h T : Subgroup G) : Set G) := by

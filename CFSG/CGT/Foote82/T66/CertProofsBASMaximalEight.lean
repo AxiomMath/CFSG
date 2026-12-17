@@ -15,9 +15,12 @@ import CFSG.CGT.Foote82.T66.FaithfulBasic
 import CFSG.ClassicalGroups.Orthogonal.NormalizerOmega
 import Mathlib.Tactic.Group
 import CFSG.Fischer.Uniq.CompTau
-import CFSG.LargeExtraspecial.OrthoF2
 import CFSG.LargeExtraspecial.S2Basic
 import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListA7Iso
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.ClassicalGroups.Orthogonal.Derived
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -83,7 +86,7 @@ theorem eq_reflect_of_rank_one {D : V8 ≃ₗ[ZMod 2] V8} (hD : D ∈ O8) (hD1 :
       rw [QuadraticMap.polarBilin_apply_apply, QuadraticMap.polar_comm, hpol, h0, mul_zero]
     · exact h1
   refine ⟨hQc, LinearEquiv.ext fun v => ?_⟩
-  rw [reflect_apply_of_map_eq_one hQc, hpol, hQc, mul_one, hlam]
+  rw [LocalAnalysis.ComponentInitial.BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one hQc, hpol, hQc, mul_one, hlam]
   abel
 
 theorem reflect_injective {a b : V8} (ha : quadQ 3 a = 1)
@@ -103,16 +106,16 @@ theorem reflect_injective {a b : V8} (ha : quadQ 3 a = 1)
     intro hb0
     rw [reflect_of_map_eq_zero hb0] at h
     have := congrArg (fun g : V8 ≃ₗ[ZMod 2] V8 => g x) h
-    simp only [reflect_apply_of_map_eq_one ha] at this
+    simp only [LocalAnalysis.ComponentInitial.BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one ha] at this
     rw [show ((1 : V8 ≃ₗ[ZMod 2] V8) x) = x from rfl, add_eq_left] at this
     rcases hz2 (QuadraticMap.polar (quadQ 3) x a) with h0 | h1
     · exact hx h0
     · rw [h1, one_smul] at this
       exact ha0 this
-  have hb1 : quadQ 3 b = 1 := zmod_two_eq_one_of_ne_zero hb
-  have hx1 : QuadraticMap.polar (quadQ 3) x a = 1 := zmod_two_eq_one_of_ne_zero hx
+  have hb1 : quadQ 3 b = 1 := zmod_two_eq_one hb
+  have hx1 : QuadraticMap.polar (quadQ 3) x a = 1 := zmod_two_eq_one hx
   have := congrArg (fun g : V8 ≃ₗ[ZMod 2] V8 => g x) h
-  simp only [reflect_apply_of_map_eq_one ha, reflect_apply_of_map_eq_one hb1, hx1, one_smul,
+  simp only [LocalAnalysis.ComponentInitial.BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one ha, LocalAnalysis.ComponentInitial.BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one hb1, hx1, one_smul,
     add_right_inj] at this
   rcases hz2 (QuadraticMap.polar (quadQ 3) x b) with h0 | h1
   · rw [h0, zero_smul] at this
@@ -164,9 +167,6 @@ end Max
 
 section Tree
 
-theorem stabTreeCheck_holds : stabTreeCheck () = true :=
-  Certificates.certificate919011
-
 private noncomputable def colOf (p : ℕ) : ℕ := (stabTree ()).2.2.2.1[p]!
 
 private noncomputable def depOf (p : ℕ) : ℕ := (stabTree ()).2.2.1[p]!
@@ -183,7 +183,7 @@ private theorem tree_spec :
           colOf (parOf p) = colOf p ∧ (omegaS[stabIdx.getD (labOf p) 0]!)[parOf p]! = p)) ∧
       (Finset.univ.filter fun p : Fin 136 => colOf p = 1).card = 63 ∧
       (Finset.univ.filter fun p : Fin 136 => colOf p = 2).card = 72 := by
-  have h := stabTreeCheck_holds
+  have h := Certificates.stabTreeCheck_k
   simp only [stabTreeCheck, stabTreeOK, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq,
     List.all_eq_true, List.mem_range, Bool.or_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨h0, -⟩, -⟩, -⟩, -⟩, hc1⟩, hc2⟩, hall⟩, hn1⟩, hn2⟩ := h
@@ -370,7 +370,7 @@ theorem isCoatom_stabZero :
         show rhoO g⁻¹ (k • (0 : Fin 136)) = (sgen j)⁻¹ (k • (0 : Fin 136))
         rw [map_inv, hg]
     have h0B : (0 : Fin 136) ∈ B := MulAction.mem_orbit_self 0
-    obtain ⟨k, hkK, hkH⟩ := _root_.IsConcreteLE.exists_of_lt hK
+    obtain ⟨k, hkK, hkH⟩ := _root_.exists_mem_notMem_of_lt hK
     have hp : rhoO k 0 ∈ B := ⟨⟨k, hkK⟩, rfl⟩
     have hp0 : rhoO k 0 ≠ 0 := fun h => hkH ((hmemH k).mpr h)
     have hdvd : B.ncard ∣ 136 := by
@@ -411,10 +411,6 @@ section ModuleTransport
 open CFSG.Open CFSG.Quasithin.G11 CFSG.RankThree.PartTwo Matrix
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
-
-private theorem conj_eq_iff_comm {G : Type*} [Group G] (a b : G) :
-    a * b * a⁻¹ = b ↔ a * b = b * a := by
-  rw [mul_inv_eq_iff_eq_mul]
 
 theorem basMaximal_omegaEight
     [Finite V] (L : Subgroup (GLV V))

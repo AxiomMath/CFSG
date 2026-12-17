@@ -11,24 +11,13 @@ open scoped Pointwise commutatorElement
 
 variable {G : Type*} [Group G]
 
-private theorem mem_conjugate_iff' {H : Subgroup G} {g x : G} :
-    x ∈ CFSG.conjugate H g ↔ g * x * g⁻¹ ∈ H := by
-  unfold CFSG.conjugate
-  rw [mem_map_equiv, MulAut.conj_symm_apply, inv_inv]
-
-private theorem conjugate_conjugate' (H : Subgroup G) (a b : G) :
-    CFSG.conjugate (CFSG.conjugate H a) b = CFSG.conjugate H (a * b) := by
-  ext x
-  rw [mem_conjugate_iff', mem_conjugate_iff', mem_conjugate_iff',
-    show a * (b * x * b⁻¹) * a⁻¹ = a * b * x * (a * b)⁻¹ by group]
-
 theorem commute_of_conjugates_meet {V : Subgroup G}
     (hV : ∀ x : G, V ⊓ CFSG.conjugate V x ≠ ⊥ → ⁅V, CFSG.conjugate V x⁆ = ⊥) {a b z : G}
     (hz1 : z ≠ 1) (hza : z ∈ CFSG.conjugate V a) (hzb : z ∈ CFSG.conjugate V b) {y y' : G}
     (hy : y ∈ CFSG.conjugate V a) (hy' : y' ∈ CFSG.conjugate V b) : y * y' = y' * y := by
-  rw [mem_conjugate_iff'] at hza hzb hy hy'
+  rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv] at hza hzb hy hy'
   have hx : ∀ t, b * t * b⁻¹ ∈ V → a * t * a⁻¹ ∈ CFSG.conjugate V (b * a⁻¹) := fun t ht => by
-    rw [mem_conjugate_iff', show b * a⁻¹ * (a * t * a⁻¹) * (b * a⁻¹)⁻¹ = b * t * b⁻¹ by group]
+    rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, show b * a⁻¹ * (a * t * a⁻¹) * (b * a⁻¹)⁻¹ = b * t * b⁻¹ by group]
     exact ht
   have hne : V ⊓ CFSG.conjugate V (b * a⁻¹) ≠ ⊥ := by
     refine (ne_bot_iff_exists_ne_one.mpr ⟨⟨a * z * a⁻¹, hza, hx z hzb⟩, fun h => hz1 ?_⟩)
@@ -75,20 +64,20 @@ theorem intersecting_conjugates_two_hulls_class_two {V : Subgroup G}
   intro W I X Y
   have hconj1 : ∀ H : Subgroup G, CFSG.conjugate H 1 = H := fun H => by
     ext x
-    rw [mem_conjugate_iff', one_mul, inv_one, mul_one]
+    rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, one_mul, inv_one, mul_one]
   have hcomm : ∀ {H : Subgroup G}, IsMulCommutative H → ∀ a ∈ H, ∀ b ∈ H, a * b = b * a :=
     fun hH a ha b hb => congrArg Subtype.val (hH.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
   have hWconj : ∀ v : G, CFSG.conjugate W v = CFSG.conjugate V (g * v) :=
-    fun v => conjugate_conjugate' V g v
+    fun v => H13.A7.conjugate_conjugate_eq_conjugate_mul V g v
   obtain ⟨⟨a₀, ha₀V, ha₀C⟩, ha₀1'⟩ := ne_bot_iff_exists_ne_one.mp hVW
   have ha₀1 : a₀ ≠ 1 := fun h => ha₀1' (Subtype.ext h)
   obtain ⟨⟨c₀, hc₀W, hc₀C⟩, hc₀1'⟩ := ne_bot_iff_exists_ne_one.mp hWV
   have hc₀1 : c₀ ≠ 1 := fun h => hc₀1' (Subtype.ext h)
   have ha₀ : ∀ w ∈ W, a₀ ∈ CFSG.conjugate V w := fun w hw => by
-    rw [mem_conjugate_iff', mem_centralizer_iff.mp ha₀C w hw, mul_inv_cancel_right]
+    rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, mem_centralizer_iff.mp ha₀C w hw, mul_inv_cancel_right]
     exact ha₀V
   have hc₀ : ∀ v ∈ V, c₀ ∈ CFSG.conjugate W v := fun v hv => by
-    rw [mem_conjugate_iff', mem_centralizer_iff.mp hc₀C v hv, mul_inv_cancel_right]
+    rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, mem_centralizer_iff.mp hc₀C v hv, mul_inv_cancel_right]
     exact hc₀W
   have hXcl : X = closure (⋃ w : W, (CFSG.conjugate V w : Set G)) := iSup_eq_closure _
   have hYcl : Y = closure (⋃ v : V, (CFSG.conjugate W v : Set G)) := iSup_eq_closure _
@@ -118,7 +107,7 @@ theorem intersecting_conjugates_two_hulls_class_two {V : Subgroup G}
     exact le_iSup (fun v : V => CFSG.conjugate W v) ⟨1, V.one_mem⟩
   have hconjI : ∀ {H : Subgroup G}, H ≤ I → ∀ t ∈ I, CFSG.conjugate H t ≤ I := by
     intro H hH t ht x hx
-    rw [mem_conjugate_iff'] at hx
+    rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv] at hx
     have : x = t⁻¹ * (t * x * t⁻¹) * t := by group
     rw [this]
     exact I.mul_mem (I.mul_mem (I.inv_mem ht) (hH hx)) ht
@@ -128,14 +117,14 @@ theorem intersecting_conjugates_two_hulls_class_two {V : Subgroup G}
     rw [hXcl, le_normalizer_closure_iff]
     rintro h hh s ⟨_, ⟨w, rfl⟩, hsw⟩
     refine subset_closure (Set.mem_iUnion.mpr ⟨⟨w * h⁻¹, W.mul_mem w.2 (W.inv_mem hh)⟩, ?_⟩)
-    rw [SetLike.mem_coe, mem_conjugate_iff'] at hsw ⊢
+    rw [SetLike.mem_coe, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv] at hsw ⊢
     rw [show w * h⁻¹ * (h * s * h⁻¹) * (w * h⁻¹)⁻¹ = w * s * (w : G)⁻¹ by group]
     exact hsw
   have hVNY : V ≤ normalizer (Y : Set G) := by
     rw [hYcl, le_normalizer_closure_iff]
     rintro h hh s ⟨_, ⟨v, rfl⟩, hsv⟩
     refine subset_closure (Set.mem_iUnion.mpr ⟨⟨v * h⁻¹, V.mul_mem v.2 (V.inv_mem hh)⟩, ?_⟩)
-    rw [SetLike.mem_coe, mem_conjugate_iff'] at hsv ⊢
+    rw [SetLike.mem_coe, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv] at hsv ⊢
     rw [show v * h⁻¹ * (h * s * h⁻¹) * (v * h⁻¹)⁻¹ = v * s * (v : G)⁻¹ by group]
     exact hsv
   have hINX : I ≤ normalizer (X : Set G) := sup_le (hVX.trans le_normalizer) hWNX

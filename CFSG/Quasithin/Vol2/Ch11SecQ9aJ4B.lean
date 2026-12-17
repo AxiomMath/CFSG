@@ -41,7 +41,7 @@ theorem obl11_1_2StarShapeJ4_of
     rw [modO2Image_k0Of K hP.c₂.2.1] at e₂
     exact ⟨F, inferInstance, inferInstance, hF4, ⟨e₂.trans e⟩⟩
   have hXK₀b : X ⊓ k0Of K P₂ ≠ ⊥ := by
-    obtain ⟨x, hx, hx1⟩ := exists_ne_one_of_card_three cL.card₁
+    obtain ⟨x, hx, hx1⟩ := LocalAnalysis.GLTheoremB.MovingAround.Lemma1112b.exists_ne_one_of_card_three cL.card₁
     intro hb
     have : x ∈ X ⊓ k0Of K P₂ := ⟨hx.1, h.cartan_inf_L₁_le_k0Of hP hx⟩
     rw [hb, Subgroup.mem_bot] at this

@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec13.K135SFDefs
 public import CFSG.RankThree.PartTwo.Sec13.K135G1Out
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -38,11 +40,6 @@ open scoped commutatorElement
         ⁅V, Subgroup.zpowers (centerQuotMulAut I f)⁆ = V →
         ∃ T : Subgroup I, T ≠ ⊥ ∧ IsPGroup 2 T ∧ T.map f.toMonoidHom = T
 
-private theorem mulAut_mul_conj_mul_inv {S : Type*} [Group S] (α : MulAut S) (g : S) :
-    α * (MulAut.conj g : MulAut S) * α⁻¹ = MulAut.conj (α g) := by
-  ext x
-  simp [MulAut.conj_apply, MulAut.mul_apply, map_mul, map_inv]
-
 theorem kFactG1GL12_of_outGL12 (hO : KFactOutGL12) : KFactG1GL12 := by
   intro I _ _ hQ hK hGL p hp hp7 f hf V hV1 hV2 hVn hVc
   have : Fact p.Prime := ⟨hp⟩
@@ -62,6 +59,6 @@ theorem kFactG1GL12_of_outGL12 (hO : KFactOutGL12) : KFactG1GL12 := by
   intro v _ s hs
   obtain ⟨g, rfl⟩ := (Subgroup.zpowers_le.mpr hfb) hs
   refine ⟨v g * g⁻¹, ?_⟩
-  rw [map_mul, map_inv, commutatorElement_def, ← mulAut_mul_conj_mul_inv v g]
+  rw [map_mul, map_inv, commutatorElement_def, ← Fischer.mul_conj_mul_inv v g]
 
 end CFSG.RankThree.PartTwo.Sec13.K135SF

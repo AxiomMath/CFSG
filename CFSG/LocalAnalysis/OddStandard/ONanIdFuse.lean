@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.ONanIdQ
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -86,27 +87,6 @@ section CentMod
 
 variable {G : Type*} [Group G]
 
-theorem normalizer_le_normalizer_centralizer (V : Subgroup G) :
-    normalizer (V : Set G) ≤ normalizer (centralizer (V : Set G) : Set G) := by
-  intro n hn
-  have key : ∀ m : G, m ∈ normalizer (V : Set G) → ∀ c : G, c ∈ centralizer (V : Set G) →
-      m * c * m⁻¹ ∈ centralizer (V : Set G) := by
-    intro m hm c hc
-    rw [mem_centralizer_iff] at hc ⊢
-    intro v hv
-    have hv' : m⁻¹ * v * m ∈ V := by
-      have := (mem_normalizer_iff.1 (inv_mem hm) v).1 hv
-      rwa [inv_inv] at this
-    have h := hc _ hv'
-    calc v * (m * c * m⁻¹) = m * ((m⁻¹ * v * m) * c) * m⁻¹ := by group
-      _ = m * (c * (m⁻¹ * v * m)) * m⁻¹ := by rw [h]
-      _ = m * c * m⁻¹ * v := by group
-  rw [mem_normalizer_iff]
-  intro c
-  refine ⟨key n hn c, fun h => ?_⟩
-  have := key n⁻¹ (inv_mem hn) _ h
-  rwa [show n⁻¹ * (n * c * n⁻¹) * n⁻¹⁻¹ = c by group] at this
-
 @[expose] def centMod (V : Subgroup G) (g : G) : Subgroup G where
   carrier := {n | n ∈ normalizer (V : Set G) ∧ g⁻¹ * (n * g * n⁻¹) ∈ centralizer (V : Set G)}
   one_mem' := ⟨one_mem _, by simp⟩
@@ -114,7 +94,7 @@ theorem normalizer_le_normalizer_centralizer (V : Subgroup G) :
     rintro a b ⟨ha, ha'⟩ ⟨hb, hb'⟩
     refine ⟨mul_mem ha hb, ?_⟩
     have h1 : a * (g⁻¹ * (b * g * b⁻¹)) * a⁻¹ ∈ centralizer (V : Set G) :=
-      (mem_normalizer_iff.1 (normalizer_le_normalizer_centralizer V ha) _).1 hb'
+      (mem_normalizer_iff.1 (normalizer_le_centralizer_normalizer V ha) _).1 hb'
     have e : g⁻¹ * (a * b * g * (a * b)⁻¹) =
         (g⁻¹ * (a * g * a⁻¹)) * (a * (g⁻¹ * (b * g * b⁻¹)) * a⁻¹) := by group
     rw [e]
@@ -123,7 +103,7 @@ theorem normalizer_le_normalizer_centralizer (V : Subgroup G) :
     rintro a ⟨ha, ha'⟩
     refine ⟨inv_mem ha, ?_⟩
     have h1 : a⁻¹ * (g⁻¹ * (a * g * a⁻¹))⁻¹ * a⁻¹⁻¹ ∈ centralizer (V : Set G) :=
-      (mem_normalizer_iff.1 (normalizer_le_normalizer_centralizer V (inv_mem ha)) _).1
+      (mem_normalizer_iff.1 (normalizer_le_centralizer_normalizer V (inv_mem ha)) _).1
         (inv_mem ha')
     have e : g⁻¹ * (a⁻¹ * g * a⁻¹⁻¹) = a⁻¹ * (g⁻¹ * (a * g * a⁻¹))⁻¹ * a⁻¹⁻¹ := by group
     rw [e]
@@ -379,7 +359,7 @@ theorem exists_conj_mem_s2V {u : G} (hu : u ∈ normalizer (alpV v1 v2 v3 : Set 
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set c := (s ^ 2)⁻¹ * u with hc
   have hue : u = s ^ 2 * c := by rw [hc]; group
-  have hN := normalizer_le_normalizer_centralizer (alpV v1 v2 v3)
+  have hN := normalizer_le_centralizer_normalizer (alpV v1 v2 v3)
   have huM : u ∈ centMod (alpV v1 v2 v3) (s ^ 2) := by
     refine ⟨hu, ?_⟩
     have h1 : s ^ 2 * c⁻¹ * (s ^ 2)⁻¹ ∈ centralizer (alpV v1 v2 v3 : Set G) :=

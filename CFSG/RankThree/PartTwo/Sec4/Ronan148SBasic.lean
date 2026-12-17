@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowHCore
 public import CFSG.RankThree.PartTwo.Sec10.Step1012ClaimKProof
 public import CFSG.RankThree.PartTwo.Sec13.Item136E
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.RankThree.PartTwo.KFacts.K72SLPiElems
 
 public section
 
@@ -20,11 +22,6 @@ section Transport
 
 variable {X Y : Type} [Group X] [Group Y]
 
-theorem isSLThreePi_congr (e : X ≃* Y) (h : IsSLThreePi X) : IsSLThreePi Y := by
-  obtain ⟨q, F, _, _, ⟨hF, hq, ⟨f⟩⟩ | ⟨hF, hq, ⟨f⟩⟩⟩ := h
-  · exact ⟨q, F, inferInstance, inferInstance, Or.inl ⟨hF, hq, ⟨e.symm.trans f⟩⟩⟩
-  · exact ⟨q, F, inferInstance, inferInstance, Or.inr ⟨hF, hq, ⟨e.symm.trans f⟩⟩⟩
-
 theorem isExtOf_congr {S B : Type*} [Group S] [Group B] (e : X ≃* Y) (h : IsExtOf X S B) :
     IsExtOf Y S B := by
   obtain ⟨N, hN, ⟨eN⟩, ⟨eQ⟩⟩ := h
@@ -35,7 +32,7 @@ theorem isExtOf_congr {S B : Type*} [Group S] [Group B] (e : X ≃* Y) (h : IsEx
 
 theorem isType425_congr (e : X ≃* Y) (h : IsType425 X) : IsType425 Y := by
   rcases h with h | h | h | h
-  · exact Or.inl (isSLThreePi_congr e h)
+  · exact Or.inl (Sec19.SimsC198.iso_isSLThreePi e h)
   · exact Or.inr (Or.inl (isExtOf_congr e h))
   · exact Or.inr (Or.inr (Or.inl (isExtOf_congr e h)))
   · exact Or.inr (Or.inr (Or.inr (isExtOf_congr e h)))
@@ -51,10 +48,6 @@ section Center
 
 variable {X : Type} [Group X]
 
-theorem center_alternatingGroup_eq_bot {n : ℕ} (hn : 4 ≤ n) :
-    Subgroup.center (alternatingGroup (Fin n)) = ⊥ :=
-  alternatingGroup.center_eq_bot (by simpa using hn)
-
 theorem card_center_of_isExtOf {Y : Type*} [Group Y] (hX : IsQuasisimple X)
     (hY : Subgroup.center Y = ⊥) (h : IsExtOf X Y (Multiplicative (ZMod 3))) :
     Nat.card (Subgroup.center X) = 3 :=
@@ -65,13 +58,13 @@ theorem card_center_of_isType425
     Nat.card (Subgroup.center X) = 3 := by
   rcases h with h | h | h | h
   · exact Sec13.card_center_of_isSLThreePi h
-  · exact card_center_of_isExtOf hX (center_alternatingGroup_eq_bot (by norm_num)) h
-  · exact card_center_of_isExtOf hX (center_alternatingGroup_eq_bot (by norm_num)) h
-  · exact card_center_of_isExtOf hX CFSG.Sporadic.Schreier.m22_center_eq_bot' h
+  · exact card_center_of_isExtOf hX (center_alt_bot (by norm_num)) h
+  · exact card_center_of_isExtOf hX (center_alt_bot (by norm_num)) h
+  · exact card_center_of_isExtOf hX Quasithin.H13.J4.center_M22 h
 
 theorem isQuasisimple_theta_quot [Finite X] (hX : IsQuasisimple X) :
     IsQuasisimple (X ⧸ aschbacherSolvableCore 3 X) :=
-  (CFSG.LocalCores.quasisimple_central_quotient hX _ (aschbacherSolvableCore_le_center hX)).1
+  (CFSG.LocalCores.quasisimple_central_quotient hX _ (Sec21.Item224Res5Proof.aschbacherSolvableCore_le_center hX)).1
 
 end Center
 
@@ -97,20 +90,6 @@ section Map
 
 variable {S T : Type} [Group S] [Group T] [Finite S]
 
-omit [Finite S] in
-theorem map_centralizer_singleton_equiv (e : S ≃* T) (s : S) :
-    (Subgroup.centralizer ({s} : Set S)).map (e : S →* T) =
-      Subgroup.centralizer ({e s} : Set T) := by
-  ext y
-  simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, _root_.MonoidHom.coe_ofClass]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    exact hx.map (e : S →* T)
-  · intro hy
-    refine ⟨e.symm y, ?_, by simp⟩
-    apply e.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply, hy]
-
 theorem CC425.map (e : S ≃* T) {s : S} {K : Subgroup S} (h : CC425 s K) :
     CC425 (e s) (K.map (e : S →* T)) := by
   have : Finite T := Finite.of_equiv S e.toEquiv
@@ -118,12 +97,12 @@ theorem CC425.map (e : S ≃* T) {s : S} {K : Subgroup S} (h : CC425 s K) :
   refine ⟨by rw [MulEquiv.orderOf_eq]; exact h.orderOf_eq, ⟨s, h.mem, rfl⟩, ?_,
     CFSG.LocalCores.isQuasisimple_of_mulEquiv eK h.isQuasisimple, ?_,
     isType425_theta_congr eK h.isType⟩
-  · rw [← map_centralizer_singleton_equiv e s]
+  · rw [← t1428_map_centralizer e s]
     exact Subgroup.map_mono h.le_centralizer
   ·
     set C := Subgroup.centralizer ({s} : Set S)
     have hC : C.map (e : S →* T) = Subgroup.centralizer ({e s} : Set T) :=
-      map_centralizer_singleton_equiv e s
+      t1428_map_centralizer e s
     let eC : C ≃* Subgroup.centralizer ({e s} : Set T) :=
       (C.equivMapOfInjective _ e.injective).trans (MulEquiv.subgroupCongr hC)
     have hsurj : Function.Surjective (eC : C →* Subgroup.centralizer ({e s} : Set T)) :=

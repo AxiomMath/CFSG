@@ -4,7 +4,49 @@ public import CFSG.Sporadic.Co1Patterson.IndexNineBase
 
 public import CFSG.RankThree.PartOne.SPOR.Outer
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoSetupSylow
-public import Certificates.Certificate744110
+import Certificates.Kernel.Co1Nine.Glue
+public import CFSG.GH74.SmallRanks.AltM11
+public import CFSG.LocalAnalysis.ComponentClassification.BlockTwoProductAction
+public import CFSG.LocalAnalysis.ComponentClassification.NormalizedProductSylow
+public import CFSG.LocalAnalysis.ComponentClassification.TwoActionFixedInvolution
+public import CFSG.LocalAnalysis.ComponentClassification.TwoActionInvariantSylow
+public import CFSG.LocalAnalysis.ComponentInitial.Finkelstein1977Commuting
+public import CFSG.LocalAnalysis.QuasithinUnique.K1.EvenClassicalFamily
+public import CFSG.LocalAnalysis.QuasithinUnique.K1.EvenClassicalLinearStrong
+public import CFSG.LocalAnalysis.SectionRank.QTK.Insp443.Hyp
+public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.SporadicPermutesCover
+public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.SporadicPermutesPackage
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
+public import CFSG.Quasithin.Background.A1cA132Action
+public import CFSG.Quasithin.Background.A1cA133Three
+public import CFSG.Quasithin.Background.B216Quotient
+public import CFSG.Quasithin.Background.E3OffenderB
+public import CFSG.Quasithin.Background.E3Uniq
+public import CFSG.Quasithin.Background.E4Solv
+public import CFSG.Quasithin.Background.F6Amalgams
+public import CFSG.Quasithin.Background.F6SolvableQuotient
+public import CFSG.Quasithin.Background.F9G2
+public import CFSG.Quasithin.Background.HFF
+public import CFSG.Quasithin.Background.HPairBridge
+public import CFSG.Quasithin.Background.HSL3Inner
+public import CFSG.Quasithin.EmptyFaithful.GoldschmidtH23P4OutBase
+public import CFSG.Quasithin.EmptyFaithful.S14110
+public import CFSG.Quasithin.EmptyFaithful.S143Pre
+public import CFSG.Quasithin.EmptyFaithful.S153Baum
+public import CFSG.Quasithin.EmptyFaithful.S153Nine
+public import CFSG.Quasithin.EmptyFaithful.T1531Close2
+public import CFSG.Quasithin.EmptyFaithful.T1531In66b
+public import CFSG.Quasithin.EmptyFaithfulMultiple.InputB19Proof
+public import CFSG.Quasithin.Vol2.Ch1Faithful
+public import CFSG.Quasithin.Vol2.Ch4Sec1Lem415
+public import CFSG.Quasithin.Vol2.Ch4Sec4Lem445
+public import CFSG.Sporadic.Schreier.J4SCommGenBase1
+public import CFSG.Sporadic.Schreier.J4SLocalNodes
+public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Bender1970_18
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -23,7 +65,7 @@ theorem co1_index_nine_package :
   have : Finite (CFSG.Blueprint.NativeSporadic.Co1) :=
     Nat.finite_of_card_ne_zero (by rw [CFSG.Sporadic.Co1.card_Co1]; norm_num)
   have : Finite ↥L₀ := Nat.finite_of_card_ne_zero (by rw [card_L₀]; norm_num)
-  have hΔ : InnerIndexNinePackage L₀ := Certificates.certificate744110
+  have hΔ : InnerIndexNinePackage L₀ := CertificateChecks.KernelCo1Nine.package744110
   obtain ⟨Ubar, -, -, hUbar, -⟩ := id hΔ
   have hcardUbar : Nat.card Ubar = 2 ^ 12 := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -54,7 +96,7 @@ theorem co1_index_nine_package :
   have hkerP : IsPGroup 2 φ.ker := IsPGroup.of_card (n := 9) hker_card
   have hcardUC : Nat.card UC = 2 ^ 21 := by
     rw [hUC]
-    have h := CFSG.GroupTheory.card_comap_eq_card_ker_mul_card φ hφsurj Ubar
+    have h := Semidihedral.FixedFieldCentralizer.preimage_card φ hφsurj Ubar
     rw [hker_card, hcardUbar] at h
     norm_num at h ⊢
     exact h

@@ -27,9 +27,9 @@ theorem altOn_eq (F : Set (Fin m)) :
   refine and_congr_right fun _ => ⟨fun h x hx => ?_, fun h x hx => ?_⟩
   · rw [Set.mem_toFinset]
     by_contra hxF
-    exact (Perm.mem_support.1 hx) (h x hxF)
+    exact (Perm.mem_supportFinset_iff.1 hx) (h x hxF)
   · by_contra hσ
-    exact hx (Set.mem_toFinset.1 (h (Perm.mem_support.2 hσ)))
+    exact hx (Set.mem_toFinset.1 (h (Perm.mem_supportFinset_iff.2 hσ)))
 
 theorem card_altOn {F : Set (Fin m)} (hF : 2 ≤ F.ncard) :
     Nat.card ↥(altOn F) = F.ncard.factorial / 2 := by
@@ -55,12 +55,12 @@ theorem commute_of_fix {F : Set (Fin m)} {u σ : Perm (Fin m)} (hu : ∀ x ∈ F
 end AltOn
 
 theorem four_le_card_support {α : Type*} [Fintype α] [DecidableEq α] {σ : Perm α}
-    (h2 : orderOf σ = 2) (hσ : σ ∈ alternatingGroup α) : 4 ≤ σ.support.card := by
+    (h2 : orderOf σ = 2) (hσ : σ ∈ alternatingGroup α) : 4 ≤ σ.supportFinset.card := by
   obtain ⟨-, h1, h3⟩ :=
     CFSG.ComponentClassification.GSThmB.Catalog82A10.cycleType_of_orderOf_two h2
   by_contra hlt
-  have h22 : σ.support.card = 2 := by omega
-  have hsw : σ.IsSwap := Perm.card_support_eq_two.1 h22
+  have h22 : σ.supportFinset.card = 2 := by omega
+  have hsw : σ.IsSwap := Perm.card_supportFinset_eq_two.1 h22
   have := hsw.sign_eq
   rw [Equiv.Perm.mem_alternatingGroup] at hσ
   rw [hσ] at this

@@ -54,9 +54,6 @@ theorem res_eq_of_div_eq {a b : ℤ} {e f : ℕ} (h : (a : ℚ) / 2 ^ e = (b : �
   linear_combination (3 ^ e * 3 ^ f : ZMod 5) * hz5 - (a : ZMod 5) * 3 ^ e *
     three_pow_mul_two_pow f + (b : ZMod 5) * 3 ^ f * three_pow_mul_two_pow e
 
-theorem aIdx_lt_300 (i j : Fin 24) : Native.aIdx i j < 300 :=
-  (Native.aIdx_spec i j i.2 j.2).1
-
 theorem posOf_add_lt (c : ShortIdx) : 300 + posOf c < 196884 := by
   have := posOf_lt c
   omega

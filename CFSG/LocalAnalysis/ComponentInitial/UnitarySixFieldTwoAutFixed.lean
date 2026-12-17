@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.UnitarySixFieldTwoAutOuter
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -107,14 +108,14 @@ theorem gramForm_self_eq_of_mem_fixed {x : Fin 6 → F} (hx : lOne h x = x) :
     gramForm h (sixJ h : Matrix (Fin 6) (Fin 6) F) x x =
       gramForm h (sixJ h : Matrix (Fin 6) (Fin 6) F) (Pi.single 0 1) x := by
   rw [lOne_apply] at hx
-  have e0 : x 0 ^ 2 + x 3 ^ 2 = x 0 := by simpa [bar_eq_sq h] using congrFun hx 0
-  have e1 : x 1 ^ 2 = x 1 := by simpa [bar_eq_sq h] using congrFun hx 1
-  have e2 : x 2 ^ 2 = x 2 := by simpa [bar_eq_sq h] using congrFun hx 2
-  have e3 : x 3 ^ 2 = x 3 := by simpa [bar_eq_sq h] using congrFun hx 3
-  have e4 : x 4 ^ 2 = x 4 := by simpa [bar_eq_sq h] using congrFun hx 4
-  have e5 : x 5 ^ 2 = x 5 := by simpa [bar_eq_sq h] using congrFun hx 5
+  have e0 : x 0 ^ 2 + x 3 ^ 2 = x 0 := by simpa [UnitaryFourCover.bar_apply_two h] using congrFun hx 0
+  have e1 : x 1 ^ 2 = x 1 := by simpa [UnitaryFourCover.bar_apply_two h] using congrFun hx 1
+  have e2 : x 2 ^ 2 = x 2 := by simpa [UnitaryFourCover.bar_apply_two h] using congrFun hx 2
+  have e3 : x 3 ^ 2 = x 3 := by simpa [UnitaryFourCover.bar_apply_two h] using congrFun hx 3
+  have e4 : x 4 ^ 2 = x 4 := by simpa [UnitaryFourCover.bar_apply_two h] using congrFun hx 4
+  have e5 : x 5 ^ 2 = x 5 := by simpa [UnitaryFourCover.bar_apply_two h] using congrFun hx 5
   rw [gramForm_sixJ, gramForm_sixJ]
-  simp only [bar_eq_sq h, Pi.single_apply]
+  simp only [UnitaryFourCover.bar_apply_two h, Pi.single_apply]
   simp
   linear_combination x 3 * e0 + x 4 * e1 + x 5 * e2 + (x 0 - x 3 - 1) * e3 + x 1 * e4 +
     x 2 * e5 + (x 1 * x 4 + x 2 * x 5 + x 0 * x 3 - x 3) * two_eq_zero h
@@ -199,7 +200,7 @@ theorem mulVec_single_zero_of_twisted {g : sixS h}
       Submodule.span_le.mpr fun x hx => hvan x hx
     rw [hspan] at hle
     exact hle (Submodule.mem_top (x := y))
-  have h0 := gramForm_separatingLeft h (primeFormGram_det_ne_zero (sixJ h)) _ hall
+  have h0 := gramForm_separatingLeft h (det_ne_zero_of_gl (sixJ h)) _ hall
   exact sub_eq_zero.mp h0
 
 theorem commute_t0Elt_of_twisted {g : sixS h} (hg : t0Elt h * sigmaS h g * (t0Elt h)⁻¹ = g) :

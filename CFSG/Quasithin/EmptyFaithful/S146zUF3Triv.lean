@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S146zUF3Seq
 public import CFSG.Quasithin.EmptyFaithful.S145Facts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -47,11 +49,6 @@ theorem actH_eq_one_iff {V₁ IH H : Subgroup G} (hV₁ : H ≤ Subgroup.normali
     rw [e]
     exact h3
 
-theorem le_normalizer_of_le_of_comm {U W : Subgroup G} (hWU : W ≤ U)
-    (hU : ∀ a ∈ U, ∀ b ∈ U, a * b = b * a) : U ≤ Subgroup.normalizer (W : Set G) := fun a ha =>
-  Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun x hx =>
-    (hU a ha x (hWU hx)).symm)
-
 end Gen
 
 section Hyp
@@ -87,40 +84,36 @@ section Setting
 
 variable {G : Type} [Group G] [Finite G] {T M : Subgroup G}
 
-theorem hypF91_mcOf (S : Setting146 G T M) :
-    HypF91 T (VZ T M) (yOfL22 T M) (quasithinOmegaOneCenter T) (VZ T M) (mcOf T) :=
-  (S.lemma_14_5_14 (S.isHz_iff.mpr S.isHTM_mcOf)).2.toHypF91
-
 theorem isElemAbelian_uOfL22 (S : Setting146 G T M) : IsElemAbelian 2 (uOfL22 T M) :=
   S.lemma_14_5_15_two S.isHTM_mcOf
 
 theorem uOfL22_le_normalizer_Z (S : Setting146 G T M) :
     uOfL22 T M ≤ Subgroup.normalizer (quasithinOmegaOneCenter T : Set G) :=
-  ((hypF91_mcOf S).conjClosure_Vp_le_pCoreOf.trans (pCoreOf_le 2 (mcOf T))).trans
-    (hypF91_mcOf S).H_normalizes_V₁
+  ((UA.hypG S).conjClosure_Vp_le_pCoreOf.trans (pCoreOf_le 2 (mcOf T))).trans
+    (UA.hypG S).H_normalizes_V₁
 
 theorem uOfL22_le_normalizer_of_le (S : Setting146 G T M) {W : Subgroup G}
     (hWU : W ≤ uOfL22 T M) : uOfL22 T M ≤ Subgroup.normalizer (W : Set G) :=
   le_normalizer_of_le_of_comm hWU fun _ ha _ hb =>
-    B2F.isElemAbelian_comm (isElemAbelian_uOfL22 S) ha hb
+    LocalAnalysis.RankThreeTheoremC.parity_comm (isElemAbelian_uOfL22 S) ha hb
 
 theorem isElemAbelian_tildeOf_of_le (S : Setting146 G T M) (W : Subgroup G) {J : Subgroup G}
     (hJU : J ≤ uOfL22 T M) : IsElemAbelian 2 (tildeOf W J) :=
-  isElemAbelian_secImg (B2F.isElemAbelian_mono hJU (isElemAbelian_uOfL22 S))
+  isElemAbelian_secImg (Fan86.Sigma3.elem_mono hJU (isElemAbelian_uOfL22 S))
 
 theorem trivial_sections (S : Setting146 G T M) {W J : Subgroup G}
     (hZW : quasithinOmegaOneCenter T ≤ W) (hWJ : W ≤ J) (hJU : J ≤ uOfL22 T M)
     (hWN : mcOf T ≤ Subgroup.normalizer (W : Set G))
     (hJN : mcOf T ≤ Subgroup.normalizer (J : Set G)) {x : ↥(mcOf T)}
     (hx : (x : G) ∈ pCoreOf 2 (mcOf T)) : actH hWN hJN x = 1 :=
-  actH_eq_one_of_mem_pCoreOf (hypF91_mcOf S) hZW hJU hWN hJN
+  actH_eq_one_of_mem_pCoreOf (UA.hypG S) hZW hJU hWN hJN
     (hJU.trans (uOfL22_le_normalizer_of_le S (hWJ.trans hJU))) hx
 
 theorem actH_Z_U_eq_one_iff (S : Setting146 G T M)
     (hZN : mcOf T ≤ Subgroup.normalizer (quasithinOmegaOneCenter T : Set G))
     (hUN : mcOf T ≤ Subgroup.normalizer (uOfL22 T M : Set G)) (x : ↥(mcOf T)) :
     actH hZN hUN x = 1 ↔ (x : G) ∈ pCoreOf 2 (mcOf T) :=
-  actH_eq_one_iff_mem_pCoreOf (hypF91_mcOf S) hZN hUN (uOfL22_le_normalizer_Z S) x
+  actH_eq_one_iff_mem_pCoreOf (UA.hypG S) hZN hUN (uOfL22_le_normalizer_Z S) x
 
 end Setting
 

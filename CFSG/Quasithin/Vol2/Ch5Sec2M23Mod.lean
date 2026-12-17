@@ -2,6 +2,8 @@ module
 
 public import Certificates.Certificate7097
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246C123Alt7Base
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -163,23 +165,6 @@ theorem normCount_eq {σ : Perm (Fin 7)}
     (hσ : σ.cycleType = {3}) : normCount σ = 72 :=
   Certificates.certificate7097.2.2.2.2.2.2 σ hσ
 
-theorem le_or_le_of_subset_union {X : Type*} [Group X] {S S₁ S₂ : Subgroup X}
-    (h : ∀ g ∈ S, g ∈ S₁ ∨ g ∈ S₂) : S ≤ S₁ ∨ S ≤ S₂ := by
-  by_contra hcon
-  push Not at hcon
-  obtain ⟨h1, h2⟩ := hcon
-  obtain ⟨a, haS, ha1⟩ := Set.not_subset.mp h1
-  obtain ⟨b, hbS, hb2⟩ := Set.not_subset.mp h2
-  have ha2 : a ∈ S₂ := (h a haS).resolve_left ha1
-  have hb1 : b ∈ S₁ := (h b hbS).resolve_right hb2
-  rcases h (a * b) (S.mul_mem haS hbS) with hab | hab
-  · apply ha1
-    have := S₁.mul_mem hab (S₁.inv_mem hb1)
-    rwa [mul_inv_cancel_right] at this
-  · apply hb2
-    have := S₂.mul_mem (S₂.inv_mem ha2) hab
-    rwa [inv_mul_cancel_left] at this
-
 theorem eq_fanoStab_of_card {S : Subgroup A7}
     (hS : Nat.card S = 168) (hc : cyc7A ∈ S) (hd : dbl7A ∈ S) :
     S = fanoStab fano1 ∨ S = fanoStab fano2 := by
@@ -201,7 +186,7 @@ theorem eq_fanoStab_of_card {S : Subgroup A7}
       have hdvd := Subgroup.orderOf_dvd_natCard S hwS
       rw [hwo, hS] at hdvd
       norm_num at hdvd
-  rcases le_or_le_of_subset_union hsub with h | h
+  rcases le_or_le_of_forall_mem_or hsub with h | h
   · exact Or.inl (Subgroup.eq_of_le_of_card_ge h (by rw [card_fanoStab_fano1, hS]))
   · exact Or.inr (Subgroup.eq_of_le_of_card_ge h (by rw [card_fanoStab_fano2, hS]))
 
@@ -228,12 +213,6 @@ variable {A U : Type*} [Group A] [Group U]
 
 theorem mem_vecStab {ρ : A →* MulAut U} {u : U} {g : A} : g ∈ vecStab ρ u ↔ ρ g u = u := Iff.rfl
 
-theorem inv_apply_apply (ρ : A →* MulAut U) (g : A) (u : U) : ρ g⁻¹ (ρ g u) = u := by
-  rw [← MulAut.mul_apply, ← map_mul, inv_mul_cancel, map_one, MulAut.one_apply]
-
-theorem apply_inv_apply (ρ : A →* MulAut U) (g : A) (u : U) : ρ g (ρ g⁻¹ u) = u := by
-  rw [← MulAut.mul_apply, ← map_mul, mul_inv_cancel, map_one, MulAut.one_apply]
-
 theorem card_vecStab_mul [Finite A] [Finite U] (ρ : A →* MulAut U) (hU : Nat.card U = 16)
     {u0 : U} (hu0 : u0 ≠ 1) (htr : ∀ u : U, u ≠ 1 → ∃ g, ρ g u0 = u) :
     Nat.card (vecStab ρ u0) * 15 = Nat.card A := by
@@ -251,7 +230,7 @@ theorem card_vecStab_mul [Finite A] [Finite U] (ρ : A →* MulAut U) (hU : Nat.
       apply hu0
       have := congrArg (ρ g⁻¹) h
       change ρ g⁻¹ (ρ g u0) = ρ g⁻¹ 1 at this
-      rwa [inv_apply_apply, map_one] at this
+      rwa [act_inv_cancel, map_one] at this
     · intro hu
       obtain ⟨g, hg⟩ := htr u hu
       exact ⟨g, hg⟩
@@ -361,7 +340,7 @@ theorem exists_fixed_cyc7 (ρ : A7 →* MulAut U) (hinj : Function.Injective ρ)
   · exfalso
     apply hu0
     have := congrArg (ρ dbl7A⁻¹) h
-    rwa [inv_apply_apply, map_one] at this
+    rwa [act_inv_cancel, map_one] at this
   · exact h
 
 theorem vecStab_eq_fanoStab (ρ : A7 →* MulAut U)
@@ -399,10 +378,10 @@ theorem mem_of_fixed_of_stab_eq (ρ : A7 →* MulAut U) (hU : Nat.card U = 16)
       simp only [e, map_mul, MulAut.mul_apply]
       constructor
       · intro h
-        rw [h, inv_apply_apply]
+        rw [h, act_inv_cancel]
       · intro h
         have := congrArg (ρ (rA j)) h
-        rwa [apply_inv_apply] at this
+        rwa [act_cancel'] at this
     rw [e1, hstab]
     rfl
   have hinj : Function.Injective e := by
@@ -413,14 +392,14 @@ theorem mem_of_fixed_of_stab_eq (ρ : A7 →* MulAut U) (hU : Nat.card U = 16)
       rw [map_mul, MulAut.mul_apply]
       change ρ (rA i)⁻¹ (e j) = u0
       rw [← hij]
-      exact inv_apply_apply ρ (rA i) u0
+      exact act_inv_cancel ρ (rA i) u0
     have h2 := (hstab _).mp h1
     simpa [rA] using h2
   have hne1 : ∀ i, e i ≠ 1 := by
     intro i h
     apply hu0
     have := congrArg (ρ (rA i)⁻¹) h
-    rwa [inv_apply_apply, map_one] at this
+    rwa [act_inv_cancel, map_one] at this
   have := Fintype.ofFinite U
   have hcover : ∀ u : U, u ≠ 1 → ∃ i, e i = u := by
     have hcard : Fintype.card {u : U // u ≠ 1} = 15 := by
@@ -448,19 +427,19 @@ theorem mem_of_fixed_of_stab_eq (ρ : A7 →* MulAut U) (hU : Nat.card U = 16)
   obtain ⟨g, rfl⟩ := htr v hv
   set w' := ρ g⁻¹ w with hw'
   set x' := ρ g⁻¹ x with hx'
-  have hww : w = ρ g w' := by rw [hw', apply_inv_apply]
-  have hxx : x = ρ g x' := by rw [hx', apply_inv_apply]
+  have hww : w = ρ g w' := by rw [hw', act_cancel']
+  have hxx : x = ρ g x' := by rw [hx', act_cancel']
   have hw'1 : w' ≠ 1 := fun h => hw (by rw [hww, h, map_one])
   have hx'1 : x' ≠ 1 := fun h => hx (by rw [hxx, h, map_one])
   have hw'u : w' ≠ u0 := fun h => hvw (by rw [hww, h])
   have hfx' : ∀ h : A7, ρ h u0 = u0 → ρ h w' = w' → ρ h x' = x' := by
     intro h hhu hhw
     have hc := hfx (g * h * g⁻¹)
-      (by rw [map_mul, map_mul, MulAut.mul_apply, MulAut.mul_apply, inv_apply_apply, hhu])
-      (by rw [hww, map_mul, map_mul, MulAut.mul_apply, MulAut.mul_apply, inv_apply_apply, hhw])
-    rw [hxx, map_mul, map_mul, MulAut.mul_apply, MulAut.mul_apply, inv_apply_apply] at hc
+      (by rw [map_mul, map_mul, MulAut.mul_apply, MulAut.mul_apply, act_inv_cancel, hhu])
+      (by rw [hww, map_mul, map_mul, MulAut.mul_apply, MulAut.mul_apply, act_inv_cancel, hhw])
+    rw [hxx, map_mul, map_mul, MulAut.mul_apply, MulAut.mul_apply, act_inv_cancel] at hc
     have := congrArg (ρ g⁻¹) hc
-    rwa [inv_apply_apply, inv_apply_apply] at this
+    rwa [act_inv_cancel, act_inv_cancel] at this
   obtain ⟨j, hj⟩ := hcover w' hw'1
   have hj0 : j ≠ 0 := fun h => hw'u (by rw [← hj, h, he0])
   have huw1 : u0 * w' ≠ 1 := fun h => hw'u (by

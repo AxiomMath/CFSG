@@ -3,16 +3,16 @@ module
 public import Certificates.Data.Kernel.LocalQT.Cov
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.M22CoverCheck
 import CFSG.Certificates.Kernel.Common.StrSplit
+import CFSG.Init.Data.String.Bootstrap
+import CFSG.Init.Data.Char.Basic
+import CFSG.Init.Data.String.Search
+import CFSG.Init.Prelude
 
 public section
 
 namespace CFSG.KC.LQT.Cov.Parse
 
 open CFSG.KC.Ord CFSG.KC.LQT.Syl CFSG.KC.LQT.Cov CFSG.QuasithinUnique.Ch1.M22Cover
-
-theorem andB_eq' (a b : Bool) : andB a b = (a && b) := by cases a <;> rfl
-
-theorem notB_eq' (a : Bool) : notB a = !a := by cases a <;> rfl
 
 theorem lenK_length {α : Type} : ∀ l : List α, lenK l = l.length
   | [] => rfl
@@ -35,9 +35,6 @@ theorem brec_some {β : Type} {b : Bool} {x y : β}
   cases b with
   | false => cases h
   | true => exact Option.some.inj h
-
-private theorem beq_nat (a b : Nat) : Nat.beq a b = (a == b) := by
-  rw [Bool.eq_iff_iff, Nat.beq_eq, beq_iff_eq]
 
 private theorem splitRec_eq (q : Char → Bool) : ∀ (cs cur : List Char),
     List.rec (motive := fun _ => List Char → List (List Char)) (fun cur => [List.reverse cur])
@@ -76,10 +73,6 @@ theorem tokK_eq (l : List Char) : tokK l = l.splitOn ' ' := by
   rw [List.splitOn_eq_splitOnP, List.splitOnP_eq_splitOnPPrepend]
   exact e
 
-theorem sp_eq : (" " : String) = String.singleton ' ' := by decide
-
-theorem nl_eq : ("\n" : String) = String.singleton '\n' := by decide
-
 theorem getElem!_lines (Ls : List (List Char)) (i : Nat) :
     (Ls.map String.ofList).toArray[i]! = String.ofList (getK Ls i []) := by
   rw [List.getElem!_toArray, List.getElem!_eq_getElem?_getD, List.getElem?_map, getK_getD,
@@ -89,7 +82,7 @@ theorem getElem!_lines (Ls : List (List Char)) (i : Nat) :
   | some l => rfl
 
 private theorem digK_eq (c : Char) : digK c = c.isDigit := by
-  rw [Bool.eq_iff_iff, digK, andB_eq', Bool.and_eq_true, Nat.ble_eq, Nat.ble_eq,
+  rw [Bool.eq_iff_iff, digK, Misc.E6Std.andB_eq', Bool.and_eq_true, Nat.ble_eq, Nat.ble_eq,
     Char.isDigit_iff_toNat]
   exact Iff.rfl
 
@@ -98,7 +91,7 @@ private theorem allDig_eq : ∀ l : List Char,
       l.all fun c => c.isDigit
   | [] => rfl
   | c :: l => by
-    rw [List.all_cons, ← allDig_eq l, ← digK_eq, ← andB_eq']
+    rw [List.all_cons, ← allDig_eq l, ← digK_eq, ← Misc.E6Std.andB_eq']
 
 private theorem valRec_eq : ∀ (l : List Char) (acc : Nat),
     List.rec (motive := fun _ => Nat → Nat) (fun acc => acc)
@@ -122,7 +115,7 @@ theorem natK_spec {l : List Char} {v : Nat} (h : natK l = some v) :
   | false => rw [hb] at h; cases h
   | true =>
     rw [hb] at h
-    rw [andB_eq', notB_eq', allDig_eq, lenK_length, Bool.and_eq_true, Bool.not_eq_true',
+    rw [Misc.E6Std.andB_eq', notB_eq', allDig_eq, lenK_length, Bool.and_eq_true, Bool.not_eq_true',
       List.all_eq_true] at hb
     refine ⟨fun hl => ?_, hb.2, ?_⟩
     · subst hl
@@ -136,15 +129,12 @@ theorem toNat?_natK {l : List Char} {v : Nat} (h : natK l = some v) :
   have hn : (String.ofList l).isNat = true :=
     String.isNat_of_isDigit (by simpa using hne) (by simpa using hd)
   rw [String.toNat?_eq_some_ofDigitChars hn, String.toList_ofList,
-    List.filter_eq_self.2 fun c hc => by simpa using CFSG.KC.Str.ne_underscore (hd c hc)]
+    List.filter_eq_self.2 fun c hc => by simpa using ne_underscore (hd c hc)]
 
 theorem toNat!_natK {l : List Char} {v : Nat} (h : natK l = some v) :
     (String.ofList l).toNat! = v := by
   obtain ⟨hne, hd, rfl⟩ := natK_spec h
   rw [CFSG.KC.Str.toNat!_ofList hne hd, ofDigitChars_decVal]
-
-private theorem toNat?_nil : (String.ofList []).toNat? = none :=
-  String.toNat?_eq_none (Bool.eq_false_iff.2 fun h => (String.isNat_iff.1 h).1 String.ofList_nil)
 
 private theorem natsRec_sound : ∀ (ts : List (List Char)) (xs : List Nat),
     List.rec (motive := fun _ => Option (List Nat)) (some [])
@@ -161,7 +151,7 @@ private theorem natsRec_sound : ∀ (ts : List (List Char)) (xs : List Nat),
 theorem natsK_sound {l : List Char} {xs : List Nat} (h : natsK l = some xs) :
     parseNats (String.ofList l) = xs := by
   unfold parseNats
-  rw [sp_eq, CFSG.KC.Str.splitOn_ofList, List.filterMap_map]
+  rw [space_eq, CFSG.KC.Str.splitOn_ofList, List.filterMap_map]
   cases l with
   | nil =>
     rw [← Option.some.inj h, List.splitOn_nil, List.filterMap_cons, Function.comp_apply,
@@ -174,7 +164,7 @@ theorem rhoK_sound {l : List Char} {r : List (Nat × Bool)} (h : rhoK l = some r
     (parseNats (String.ofList l)).map (fun m => (m / 2, m % 2 == 0)) = r := by
   obtain ⟨xs, hxs, h⟩ := orec_some h
   rw [natsK_sound hxs, ← Option.some.inj h]
-  exact List.map_congr_left fun m _ => by rw [beq_nat]; rfl
+  exact List.map_congr_left fun m _ => by rw [nbeq_eq]; rfl
 
 private theorem letter_eq {c : Char} (h1 : 48 ≤ c.toNat) (h2 : c.toNat ≤ 50) :
     (if c = '0' then some 0 else if c = '1' then some 1 else if c = '2' then some 2 else none) =
@@ -205,7 +195,7 @@ theorem wordK_sound : ∀ {l : List Char} {w : List Nat}, wordK l = some w →
       rw [hb] at h'
       obtain ⟨xs, hxs, h'⟩ := orec_some h'
       obtain ⟨ih1, ih2⟩ := wordK_sound hxs
-      rw [andB_eq', Bool.and_eq_true, Nat.ble_eq, Nat.ble_eq] at hb
+      rw [Misc.E6Std.andB_eq', Bool.and_eq_true, Nat.ble_eq, Nat.ble_eq] at hb
       rw [← Option.some.inj h']
       unfold parseWord at ih1 ⊢
       rw [String.toList_ofList] at ih1 ⊢

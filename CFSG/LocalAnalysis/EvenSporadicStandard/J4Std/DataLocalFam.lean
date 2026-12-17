@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.J4Std.DataLocalFamNative
 public import Std.Data.HashSet.Lemmas
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -11,20 +12,16 @@ open CFSG.Sporadic.J4.QT
 
 attribute [local irreducible] invs commMasks prodTab fixList fixLists tabL
 
-theorem getD_of_lt {α : Type} {l : List α} {i : Nat} (h : i < l.length) (d : α) :
-    l.getD i d = l[i] := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem h, Option.getD_some]
-
 theorem mem_invs {t : List Nat} : t ∈ invs ↔ t ∈ tabL ∧ compT t t = idT ∧ t ≠ idT := by
   simp only [invs, List.mem_filter, Bool.and_eq_true, beq_iff_eq, bne_iff_ne, ne_eq]
 
 theorem inv_mem {i : Nat} (hi : i < nInv) : inv i ∈ invs := by
-  rw [inv, getD_of_lt hi]
+  rw [inv, KC.CF23L34.getD_lt hi]
   exact List.getElem_mem hi
 
 theorem exists_inv {t : List Nat} (ht : t ∈ invs) : ∃ i < nInv, inv i = t := by
   obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.1 ht
-  exact ⟨i, hi, by rw [inv, getD_of_lt hi]⟩
+  exact ⟨i, hi, by rw [inv, KC.CF23L34.getD_lt hi]⟩
 
 theorem foldl_maskOf_testBit (l : List Nat) (a k : Nat) :
     (l.foldl (fun acc j => acc ||| (1 <<< j)) a).testBit k = (a.testBit k || decide (k ∈ l)) := by
@@ -150,7 +147,7 @@ theorem chkFam_spec (h : chkFam = true) :
   obtain ⟨⟨h1, h2⟩, h3⟩ := h
   refine ⟨h1, h2, fun k m hm => ?_⟩
   by_cases hk : k < levels.length
-  · rw [lvl, getD_of_lt hk] at hm
+  · rw [lvl, KC.CF23L34.getD_lt hk] at hm
     have := h3 _ (List.getElem_mem hk) m hm
     simpa using this
   · rw [lvl, List.getD_eq_getElem?_getD, List.getElem?_eq_none (by omega)] at hm

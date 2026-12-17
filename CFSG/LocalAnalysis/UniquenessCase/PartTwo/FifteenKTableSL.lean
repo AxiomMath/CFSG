@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenKTableDefs
 public import CFSG.LocalAnalysis.SectionRank.ClassicalEven.OrthRot
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -329,10 +330,6 @@ private theorem s15k_tsl_rotGL_pow_ne {m : Fin n → ZMod 2} {j a b a' b' : Fin 
 
 end SLVectorRank
 
-private theorem s15k_tsl_fin_ne {n a b : ℕ} (ha : a < n) (hb : b < n) (hab : a ≠ b) :
-    (⟨a, ha⟩ : Fin n) ≠ ⟨b, hb⟩ :=
-  fun h => hab (congrArg Fin.val h)
-
 theorem s15k_table_sl_rank {n : ℕ} (hn : 3 ≤ n) (m : Fin n → ZMod 2) :
     1 ≤ pRank 3 (s15kVecStab m) ∧ (5 ≤ n → 2 ≤ pRank 3 (s15kVecStab m)) := by
   obtain ⟨n', rfl⟩ : ∃ n', n = n' + 1 := ⟨n - 1, by omega⟩
@@ -349,7 +346,7 @@ theorem s15k_table_sl_rank {n : ℕ} (hn : 3 ≤ n) (m : Fin n → ZMod 2) :
   have hja : j ≠ a := (Fin.succAbove_ne j ⟨0, by omega⟩).symm
   have hjb : j ≠ b := (Fin.succAbove_ne j ⟨1, by omega⟩).symm
   have hab : a ≠ b := fun h =>
-    s15k_tsl_fin_ne (by omega) (by omega) (by omega) (Fin.succAbove_right_injective h)
+    s16g_fin_ne (by omega) (by omega) (by omega) (Fin.succAbove_right_injective h)
   have hcomp : (s15k_tsl_rot m j a b).comp ((s15k_tsl_rot m j a b).comp
       (s15k_tsl_rot m j a b)) = LinearMap.id := s15k_tsl_rot_comp_three hja hjb hab
   let x : Matrix.GeneralLinearGroup (Fin (n' + 1)) (ZMod 2) := s15k_tsl_rotGL hcomp
@@ -364,20 +361,20 @@ theorem s15k_table_sl_rank {n : ℕ} (hn : 3 ≤ n) (m : Fin n → ZMod 2) :
   have hja' : j ≠ a' := (Fin.succAbove_ne j ⟨2, by omega⟩).symm
   have hjb' : j ≠ b' := (Fin.succAbove_ne j ⟨3, by omega⟩).symm
   have ha'b' : a' ≠ b' := fun h =>
-    s15k_tsl_fin_ne (by omega) (by omega) (by omega) (Fin.succAbove_right_injective h)
+    s16g_fin_ne (by omega) (by omega) (by omega) (Fin.succAbove_right_injective h)
   have hcomp' : (s15k_tsl_rot m j a' b').comp ((s15k_tsl_rot m j a' b').comp
       (s15k_tsl_rot m j a' b')) = LinearMap.id := s15k_tsl_rot_comp_three hja' hjb' ha'b'
   let y : Matrix.GeneralLinearGroup (Fin (n' + 1)) (ZMod 2) := s15k_tsl_rotGL hcomp'
   have hyH : y ∈ s15kVecStab m := s15k_tsl_rotGL_mem hcomp' hj
   have hy3 : y ^ 3 = 1 := s15k_tsl_rotGL_pow_three hcomp'
   have haa' : a ≠ a' := fun h =>
-    s15k_tsl_fin_ne (by omega) (by omega) (by omega) (Fin.succAbove_right_injective h)
+    s16g_fin_ne (by omega) (by omega) (by omega) (Fin.succAbove_right_injective h)
   have hab' : a ≠ b' := fun h =>
-    s15k_tsl_fin_ne (by omega) (by omega) (by omega) (Fin.succAbove_right_injective h)
+    s16g_fin_ne (by omega) (by omega) (by omega) (Fin.succAbove_right_injective h)
   have hba' : b ≠ a' := fun h =>
-    s15k_tsl_fin_ne (by omega) (by omega) (by omega) (Fin.succAbove_right_injective h)
+    s16g_fin_ne (by omega) (by omega) (by omega) (Fin.succAbove_right_injective h)
   have hbb' : b ≠ b' := fun h =>
-    s15k_tsl_fin_ne (by omega) (by omega) (by omega) (Fin.succAbove_right_injective h)
+    s16g_fin_ne (by omega) (by omega) (by omega) (Fin.succAbove_right_injective h)
   have ha'a : a' ≠ a := haa'.symm
   have ha'b : a' ≠ b := hba'.symm
   have hb'a : b' ≠ a := hab'.symm

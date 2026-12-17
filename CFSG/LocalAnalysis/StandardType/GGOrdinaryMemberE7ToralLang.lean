@@ -377,7 +377,7 @@ theorem exists_langData_of_original_E7_bstar_actor_of_ne_three
   have hA : IsElemAbelian p A := CFSG.Open.IsElemAbelian.map hE rho
   have hAadj : A ≤ adjointGroup .E7 (AlgebraicClosure K) := by
     rintro z ⟨u, -, rfl⟩
-    exact TableBExcTwo.baseChangeGL_mem_adjointGroup _ (theta u).2
+    exact Quasithin.R3c18.baseChangeGL_mem_adj _ (theta u).2
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have halg : letI := ZMod.algebra (AlgebraicClosure K) 2;
       Algebra.IsAlgebraic (ZMod 2) (AlgebraicClosure K) :=

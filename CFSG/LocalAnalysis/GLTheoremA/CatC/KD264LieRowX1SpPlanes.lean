@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowX1LinCorePlanes
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -121,12 +123,6 @@ theorem range_sub (i : Fin n) (v : W) : D.e i v - v ∈ D.X i := by
   · rw [D.eact i j x hx, ite_eq_right hji, sub_self]
     exact Submodule.zero_mem _
 
-omit [FiniteDimensional (ZMod 2) W] in
-theorem two_smul_eq_zero' (z : W) : z + z = 0 := by
-  have h : ((1 : ZMod 2) + 1) • z = 0 := by
-    rw [show ((1 : ZMod 2) + 1) = 0 from rfl, zero_smul]
-  rwa [add_smul, one_smul] at h
-
 theorem exists_pre (hE : IsElemAbelian 3 E) (i : Fin n) (x : W) (hx : x ∈ D.X i) :
     ∃ y ∈ D.X i, D.e i y - y = x := by
   set ρ := D.ρ i with hρ
@@ -141,8 +137,8 @@ theorem exists_pre (hE : IsElemAbelian 3 E) (i : Fin n) (x : W) (hx : x ∈ D.X 
     rw [D.eact i i _ (Submodule.add_mem _ hx hρρx), ite_eq_left rfl]
   rw [hy, map_add, hcube]
   have hc := D.cyc i x hx
-  have h4 := two_smul_eq_zero' (ρ (ρ x))
-  have h5 := two_smul_eq_zero' x
+  have h4 := add_self_V (ρ (ρ x))
+  have h5 := add_self_V x
   linear_combination (norm := module) hc - h4 - h5
 
 end PlaneData

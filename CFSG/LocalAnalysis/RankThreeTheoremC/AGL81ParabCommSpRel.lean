@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ParabCommSpBlock
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ParabCommSpMat
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ParabCommSpRes
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ParabCommSpAut
+import CFSG.Mathlib.LinearAlgebra.Isomorphisms
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -90,18 +92,8 @@ theorem res_relation (hmax : ∀ c ∈ I, c ≤ t) {α : MulAut (StatedSp r K)}
   have h1 := resHom_eq_one_of_leviHom_eq_one hI htI hu1
   rw [hu', map_mul, map_mul, map_mul, map_inv, map_inv, mul_inv_eq_one,
     mul_inv_eq_iff_eq_mul, resHom_fieldSp' hI htI σ ⟨x₀, hx₀Q⟩ hσx₀,
-    resHom_resEmb hI htI hmax c] at h1
+    AGLEmbedding.LeviBlock.spFlagResHom_resEmb hI htI hmax c] at h1
   exact h1
-
-theorem ringEquiv_eq_one_of_card_two (hK : Nat.card K = 2) (σ : K ≃+* K) : σ = 1 := by
-  obtain ⟨u, hu0, huniq⟩ := (Nat.card_eq_two_iff' (0 : K)).mp hK
-  have h1 : (1 : K) = u := huniq 1 one_ne_zero
-  ext x
-  by_cases hx : x = 0
-  · rw [hx, map_zero]
-    rfl
-  · rw [huniq x hx, ← h1, map_one]
-    rfl
 
 theorem pairRootMat_inl_inr_self_eq {m : ℕ} (i : Fin m) (t : K) :
     SymplecticHigher.pairRootMat K (Sum.inl i) (Sum.inr i) t =
@@ -114,7 +106,7 @@ theorem sigma_eq_one [Finite K] [CharP K 2] (hI1 : ∀ i ∈ I, 1 ≤ i) (hmax :
     (hn : SpNormFix hI htI α) {g : flagStabilizer r K I} {σ : K ≃+* K}
     (hα : ∀ x, α x = (g : StatedSp r K) * fieldSp r K σ x * (g : StatedSp r K)⁻¹) : σ = 1 := by
   by_cases hK : Nat.card K = 2
-  · exact ringEquiv_eq_one_of_card_two hK σ
+  · exact StandardType.ggOmW6dB_ringEquiv_eq_one hK σ
   have key : ∀ t' : K, σ t' = t' := by
     rcases hbig with hm | ⟨b, hb, hk⟩
     ·

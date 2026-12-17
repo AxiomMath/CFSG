@@ -5,6 +5,9 @@ import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoNFGroup
 import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoReeAux
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -14,35 +17,6 @@ open CFSG.Open
 open scoped Pointwise
 
 variable {X : Type*} [Group X]
-
-theorem d1_isElemAbelian_sup_of_le_centralizer {p : ℕ} {A B : Subgroup X}
-    (hA : IsElemAbelian p A) (hB : IsElemAbelian p B)
-    (hAB : A ≤ Subgroup.centralizer (B : Set X)) : IsElemAbelian p (A ⊔ B) := by
-  have hAA : A ≤ Subgroup.centralizer (A : Set X) :=
-    Subgroup.le_centralizer_iff_isMulCommutative.mpr hA.1
-  have hBB : B ≤ Subgroup.centralizer (B : Set X) :=
-    Subgroup.le_centralizer_iff_isMulCommutative.mpr hB.1
-  have hBA : B ≤ Subgroup.centralizer (A : Set X) := Subgroup.le_centralizer_iff.mp hAB
-  refine ⟨Subgroup.le_centralizer_iff_isMulCommutative.mp (sup_le ?_ ?_), fun x hx => ?_⟩
-  · exact Subgroup.le_centralizer_iff.mp (sup_le hAA hBA)
-  · exact Subgroup.le_centralizer_iff.mp (sup_le hAB hBB)
-  · have hx' : x ∈ ((A : Set X) * (B : Set X)) := by
-      rw [← Subgroup.coe_mul_of_left_le_normalizer_right A B
-        (hAB.trans (Subgroup.centralizer_le_normalizer _))]
-      exact hx
-    obtain ⟨a, ha, b, hb, rfl⟩ := hx'
-    have hc : Commute a b := (Subgroup.mem_centralizer_iff.mp (hAB ha) b hb).symm
-    rw [hc.mul_pow, hA.2 a ha, hB.2 b hb, one_mul]
-
-theorem d1_isElemAbelian_of_le {p : ℕ} {E F : Subgroup X} (hE : IsElemAbelian p E)
-    (hFE : F ≤ E) : IsElemAbelian p F := CFSG.Open.IsElemAbelian.mono hE hFE
-
-theorem card_sup_of_le_centralizer {A B : Subgroup X}
-    (hAB : B ≤ Subgroup.centralizer (A : Set X)) (hAB' : A ⊓ B = ⊥) :
-    Nat.card (A ⊔ B : Subgroup X) = Nat.card A * Nat.card B := by
-  have h1 := card_sup_mul_card_inf_eq_of_le_normalizer
-    (hAB.trans (Subgroup.centralizer_le_normalizer _))
-  rwa [hAB', Subgroup.card_bot, mul_one] at h1
 
 theorem d1_mem_centralizer_of_rep {A : Subgroup X} {r u : X} (hr : r ∈ A)
     (hru : r⁻¹ * u ∈ Subgroup.centralizer (A : Set X)) :
@@ -106,13 +80,13 @@ theorem card_sup_zpowers_rep {A : Subgroup X} {r ζ : X} (hr : r ∈ A)
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
     exact (Commute.zpow_left (show Commute r ζ from hrζ) n).eq
   have hbot : Subgroup.zpowers r ⊓ Subgroup.zpowers ζ = ⊥ := by
-    have h0 := zpowers_inf_eq_bot_of_not_mem' Nat.prime_three hro hrn
+    have h0 := zpowers_inf_eq_bot_of_notMem Nat.prime_three hro hrn
     refine eq_bot_iff.mpr (le_trans (inf_le_inf_left _ ?_) h0.le)
     rw [Subgroup.zpowers_le]
     exact hζC
-  refine ⟨?_, d1_isElemAbelian_sup_of_le_centralizer (isElemAbelian_zpowers_three hr3)
-    (isElemAbelian_zpowers_three hζ3) (Subgroup.le_centralizer_iff.mp hle)⟩
-  rw [card_sup_of_le_centralizer hle hbot, Nat.card_zpowers, Nat.card_zpowers, hro, hζo]
+  refine ⟨?_, d1_isElemAbelian_sup_of_le_centralizer (Quasithin.SBd19F.isElemAbelian_zpowers_of_cube hr3)
+    (Quasithin.SBd19F.isElemAbelian_zpowers_of_cube hζ3) (Subgroup.le_centralizer_iff.mp hle)⟩
+  rw [card_sup_of_commute hle hbot, Nat.card_zpowers, Nat.card_zpowers, hro, hζo]
   norm_num
 
 theorem card_three_reps_center {A₀ A₁ A₂ : Subgroup X}
@@ -140,13 +114,13 @@ theorem card_three_reps_center {A₀ A₁ A₂ : Subgroup X}
   have hd1 : E₀ ⊓ Subgroup.zpowers r₁ = ⊥ := by
     rw [inf_comm]
     exact eq_bot_iff.mpr (le_trans (inf_le_inf_left _ hE₀C₁)
-      (zpowers_inf_eq_bot_of_not_mem' Nat.prime_three hr₁o hr₁n).le)
+      (zpowers_inf_eq_bot_of_notMem Nat.prime_three hr₁o hr₁n).le)
   set E₁ := E₀ ⊔ Subgroup.zpowers r₁ with hE₁
   have hE₁c : Nat.card E₁ = 3 ^ 3 := by
-    rw [hE₁, card_sup_of_le_centralizer hc1 hd1, hE₀c, Nat.card_zpowers, hr₁o]
+    rw [hE₁, card_sup_of_commute hc1 hd1, hE₀c, Nat.card_zpowers, hr₁o]
     norm_num
   have hE₁e : IsElemAbelian 3 E₁ := d1_isElemAbelian_sup_of_le_centralizer hE₀e
-    (isElemAbelian_zpowers_three hr₁3) (Subgroup.le_centralizer_iff.mp hc1)
+    (Quasithin.SBd19F.isElemAbelian_zpowers_of_cube hr₁3) (Subgroup.le_centralizer_iff.mp hc1)
   have hE₁C₂ : E₁ ≤ Subgroup.centralizer (A₂ : Set X) := by
     refine sup_le (hE₀A.trans (Subgroup.le_centralizer_iff.mp h02)) ?_
     exact ((Subgroup.zpowers_le).mpr hr₁).trans (Subgroup.le_centralizer_iff.mp h12)
@@ -157,10 +131,10 @@ theorem card_three_reps_center {A₀ A₁ A₂ : Subgroup X}
   have hd2 : E₁ ⊓ Subgroup.zpowers r₂ = ⊥ := by
     rw [inf_comm]
     exact eq_bot_iff.mpr (le_trans (inf_le_inf_left _ hE₁C₂)
-      (zpowers_inf_eq_bot_of_not_mem' Nat.prime_three hr₂o hr₂n).le)
-  refine ⟨?_, d1_isElemAbelian_sup_of_le_centralizer hE₁e (isElemAbelian_zpowers_three hr₂3)
+      (zpowers_inf_eq_bot_of_notMem Nat.prime_three hr₂o hr₂n).le)
+  refine ⟨?_, d1_isElemAbelian_sup_of_le_centralizer hE₁e (Quasithin.SBd19F.isElemAbelian_zpowers_of_cube hr₂3)
     (Subgroup.le_centralizer_iff.mp hc2')⟩
-  rw [card_sup_of_le_centralizer hc2' hd2, hE₁c, Nat.card_zpowers, hr₂o]
+  rw [card_sup_of_commute hc2' hd2, hE₁c, Nat.card_zpowers, hr₂o]
   norm_num
 
 theorem card_sup_zpowers_elem {F D : Subgroup X} {w : X} (hFD : F ≤ D) (hw3 : w ^ 3 = 1)
@@ -175,7 +149,7 @@ theorem card_sup_zpowers_elem {F D : Subgroup X} {w : X} (hFD : F ≤ D) (hw3 : 
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
     exact ((Commute.zpow_left (Subgroup.mem_centralizer_singleton_iff.mp (hFw hf)).symm n).eq)
   refine ⟨card_sup_zpowers Nat.prime_three hFD hwo hwD hFw', ?_⟩
-  exact d1_isElemAbelian_sup_of_le_centralizer hF (isElemAbelian_zpowers_three hw3) hFw'
+  exact d1_isElemAbelian_sup_of_le_centralizer hF (Quasithin.SBd19F.isElemAbelian_zpowers_of_cube hw3) hFw'
 
 theorem d1_pow_three_of_mem_map_conj {A : Subgroup X}
     (hb : ∀ l ∈ A, (∃ k : ℕ, l ^ 3 ^ k = 1) → l ^ 3 = 1) {g r : X}

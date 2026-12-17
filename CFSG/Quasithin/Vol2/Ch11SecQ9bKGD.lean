@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecQ9aCartA
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -14,63 +16,6 @@ open CFSG.Assembly.LowTwoRank (StatedSL)
 namespace C11P9B
 
 variable {K : Type} [Field K]
-
-theorem ringHom_eq_id_or_sq [Finite K] (hK : Nat.card K = 4) (σ : K →+* K) :
-    (∀ c, σ c = c) ∨ ∀ c, σ c = c ^ 2 := by
-  have h3 : ∀ s : Kˣ, s ^ 3 = 1 := fun s => by
-    have h := pow_card_eq_one' (G := Kˣ) (x := s)
-    rw [Nat.card_units, hK] at h
-    exact h
-  have hc3 : ∀ c : K, c ≠ 0 → c ^ 3 = 1 := fun c hc0 => by
-    have h := congrArg Units.val (h3 (Units.mk0 c hc0))
-    simpa using h
-  have hdich : ∀ c : K, c ≠ 0 → c ≠ 1 → σ c = c ∨ σ c = c ^ 2 := by
-    intro c hc0 hc1
-    have hq : c ^ 2 + c + 1 = 0 := by
-      have : (c - 1) * (c ^ 2 + c + 1) = 0 := by linear_combination hc3 c hc0
-      exact (mul_eq_zero.mp this).resolve_left (sub_ne_zero.mpr hc1)
-    have hy : σ c ^ 2 + σ c + 1 = 0 := by
-      have := congrArg σ hq
-      simpa using this
-    have : (σ c - c) * (σ c - c ^ 2) = 0 := by
-      linear_combination hy - σ c * hq + hc3 c hc0
-    rcases mul_eq_zero.mp this with h | h
-    · exact Or.inl (sub_eq_zero.mp h)
-    · exact Or.inr (sub_eq_zero.mp h)
-  by_cases hex : ∃ c : K, c ≠ 0 ∧ c ≠ 1 ∧ σ c = c
-  · obtain ⟨c₀, h0, h1, hσ0⟩ := hex
-    left
-    intro c
-    by_cases hc : c = 0
-    · rw [hc, map_zero]
-    have hord : orderOf (Units.mk0 c₀ h0) = 3 := by
-      rcases (Nat.dvd_prime Nat.prime_three).mp
-          (orderOf_dvd_of_pow_eq_one (h3 (Units.mk0 c₀ h0))) with h | h
-      · exfalso
-        have := congrArg Units.val (orderOf_eq_one_iff.mp h)
-        exact h1 (by simpa using this)
-      · exact h
-    have htop : Subgroup.zpowers (Units.mk0 c₀ h0) = ⊤ :=
-      Subgroup.eq_top_of_card_eq _ (by rw [Nat.card_zpowers, hord, Nat.card_units, hK])
-    have hmem : Units.mk0 c hc ∈ Submonoid.powers (Units.mk0 c₀ h0) :=
-      mem_powers_iff_mem_zpowers.mpr (htop ▸ Subgroup.mem_top _)
-    obtain ⟨k, hk⟩ := (Submonoid.mem_powers_iff _ _).mp hmem
-    have hck : c = c₀ ^ k := by
-      have := congrArg Units.val hk
-      simpa using this.symm
-    rw [hck, map_pow, hσ0]
-  · right
-    intro c
-    by_cases hc0 : c = 0
-    · rw [hc0, map_zero, zero_pow two_ne_zero]
-    by_cases hc1 : c = 1
-    · rw [hc1, map_one, one_pow]
-    exact (hdich c hc0 hc1).resolve_left fun h => hex ⟨c, hc0, hc1, h⟩
-
-theorem matrix_eq_of_mulVec {A B : Matrix (Fin 3) (Fin 3) K} (h : ∀ x, A *ᵥ x = B *ᵥ x) :
-    A = B :=
-  Matrix.toLin'.injective (LinearMap.ext fun x => by
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, h])
 
 variable {W : Type} [CommGroup W] {H : Subgroup (MulAut W)} {Z : Subgroup W}
   {π : ↥(StatedSL 3 K) →* ↥H} {f : W → (Fin 3 → K)}
@@ -120,7 +65,7 @@ theorem exists_mat_conj (T : (Fin 3 → K) →+ (Fin 3 → K)) (hT : ∀ (c : K)
 
 theorem col_mulVec_e0 {X : Matrix (Fin 3) (Fin 3) K} (x10 : X 1 0 = 0) (x20 : X 2 0 = 0) :
     X *ᵥ ![1, 0, 0] = X 0 0 • ![1, 0, 0] :=
-  vec3_eq (by simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three])
+  vec3_ext (by simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three])
     (by simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three, x10])
     (by simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three, x20])
 

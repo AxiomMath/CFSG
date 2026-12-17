@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.GroupComponents
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -135,10 +137,6 @@ section Involutions
 
 variable {G : Type*} [Group G]
 
-theorem card_centralizer_singleton_map (φ : MulAut G) (y : G) :
-    Nat.card (Subgroup.centralizer {φ y}) = Nat.card (Subgroup.centralizer {y}) := by
-  rw [← map_centralizer_singleton, Subgroup.card_map_of_injective φ.injective]
-
 theorem involution_class_centralizer_recovery [Finite G] {z : G} (hz : orderOf z = 2) {r : ℕ}
     (x : Fin r → G) (_hx : ∀ i, orderOf (x i) = 2)
     (hcl : ∀ y : G, orderOf y = 2 → IsConj z y ∨ ∃ i, IsConj (x i) y)
@@ -150,11 +148,11 @@ theorem involution_class_centralizer_recovery [Finite G] {z : G} (hz : orderOf z
   rcases hcl (α z) hαz with hconj | ⟨i, hi⟩
   · obtain ⟨g, hg⟩ := isConj_iff.1 hconj
     refine ⟨hconj, g, ?_⟩
-    rw [map_centralizer_singleton, map_centralizer_singleton, MulAut.conj_apply, hg]
+    rw [map_centralizer_singleton_apply, map_centralizer_singleton_apply, MulAut.conj_apply, hg]
   · exfalso
     obtain ⟨g, hg⟩ := isConj_iff.1 hi
-    have h1 := card_centralizer_singleton_map (MulAut.conj g) (x i)
-    rw [MulAut.conj_apply, hg, card_centralizer_singleton_map] at h1
+    have h1 := card_centralizer_mulAut (MulAut.conj g) (x i)
+    rw [MulAut.conj_apply, hg, card_centralizer_mulAut] at h1
     have := hcard i
     omega
 

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LargeExtraspecial.DWCaseIIGBasic
 public import CFSG.LargeExtraspecial.DW2AStruct
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
 
 public section
 
@@ -133,7 +135,7 @@ theorem exists_Abar_eq (φ : Module.Dual (ZMod 2) (S.clSub A))
     · rw [zero_smul, eq_comm, sub_eq_zero] at hμ
       exact hμ
     · exfalso
-      rw [one_smul, eq_comm, sub_eq_iff_eq_add, add_self_zmod2] at hμ
+      rw [one_smul, eq_comm, sub_eq_iff_eq_add, f2_add_self] at hμ
       exact hc0 ((LinearEquiv.map_eq_zero_iff t).mp hμ)
   obtain ⟨t, ⟨τ, hτ, rfl⟩, htw⟩ := exists_eq_add_smul_of_dual hc0 hTc hTW φ fun w hw => by
     refine hφ w ((hA.fix_Abar_iff hM hII hxA hxz w.2).mp fun t ht => ?_)

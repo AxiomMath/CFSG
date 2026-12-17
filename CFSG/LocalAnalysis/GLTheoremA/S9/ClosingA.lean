@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.S9.Contra
 public import CFSG.LocalAnalysis.GLTheoremA.S9.InputsClosing
 public import CFSG.LocalAnalysis.GLTheoremA.S9.Lemma94
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -108,17 +110,17 @@ theorem D_facts {x y : G} {L J : Subgroup G} (hL : GLAPComponent 3 (cx x) L) (hx
         rw [heq]
         exact Subgroup.mem_zpowers y
       exact this.1
-  refine ⟨isElemAbelian_sup_of_commute hxel hyel hcomm, ?_, ?_, ?_⟩
+  refine ⟨AGLEmbedding.d1_isElemAbelian_sup_of_le_centralizer hxel hyel hcomm, ?_, ?_, ?_⟩
   · have hnorm : Subgroup.zpowers y ≤ Subgroup.normalizer (Subgroup.zpowers x : Set G) :=
       (Subgroup.le_centralizer_iff.1 hcomm).trans (Subgroup.centralizer_le_normalizer _)
-    have h := card_sup_mul_card_inf_of_le_normalizer hnorm
+    have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hnorm
     rw [hinf, mul_one, Nat.card_zpowers, Nat.card_zpowers, hox, hoy] at h
     rw [h]
     norm_num
   · rw [eq_bot_iff]
     intro g hg
     obtain ⟨hgD, hgJ⟩ := hg
-    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup hcomm hgD
+    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_le_centralizer' hcomm hgD
     have haL : a ∈ L := by
       have := L.mul_mem (hJL hgJ) (L.inv_mem (Subgroup.zpowers_le.2 hyL hb))
       simpa using this
@@ -169,21 +171,12 @@ theorem bstar_facts {D E J : Subgroup G} {z : G} (hD : IsElemAbelian 3 D) (hE : 
   have hinf : E ⊓ D = ⊥ := by
     rw [eq_bot_iff, ← hDJ']
     exact le_inf inf_le_right (inf_le_left.trans hEJ')
-  refine ⟨isElemAbelian_sup_of_commute hE hD hEcD, ?_, sup_le (hEJ.trans inf_le_right) ?_⟩
-  · have h := card_sup_mul_card_inf_of_le_normalizer hDnE
+  refine ⟨AGLEmbedding.d1_isElemAbelian_sup_of_le_centralizer hE hD hEcD, ?_, sup_le (hEJ.trans inf_le_right) ?_⟩
+  · have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hDnE
     rwa [hinf, Subgroup.card_bot, mul_one] at h
   · intro d hd
     rw [Subgroup.mem_centralizer_singleton_iff]
     exact (Subgroup.mem_centralizer_iff.1 (hDJ hd) z hzJ).symm
-
-omit [Finite G] in
-theorem isPGroup_zpowers_of_sq {z : G} (hz2 : z ^ 2 = 1) : IsPGroup 2 (Subgroup.zpowers z) := by
-  intro g
-  obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.1 g.2
-  refine ⟨1, Subtype.ext ?_⟩
-  rw [pow_one, Subgroup.coe_pow, ← hm, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast,
-    hz2, one_zpow]
-  rfl
 
 omit [Finite G] in
 theorem centralizer_eq_inf_of_gen {D : Subgroup G} {u v : G}
@@ -221,7 +214,7 @@ theorem isTwoLocal_cx_of_sq {z : G} (hz2 : z ^ 2 = 1) (hz1 : z ≠ 1) : IsTwoLoc
     · right
       simp [h]
   refine ⟨Subgroup.zpowers z, fun h => hz1 (Subgroup.zpowers_eq_bot.1 h), ?_, ?_⟩
-  · exact isPGroup_zpowers_of_sq hz2
+  · exact frattini_isPGroup_zpowers hz2
   · ext g
     constructor
     · intro hg
@@ -243,7 +236,7 @@ theorem bmax_of_elem {Bs : Subgroup G} {z : G} (hBs : IsElemAbelian 3 Bs)
     (hcard : Nat.card Bs = 3 ^ 4) (hrank : GLATwoLocalRank 3 G = 4) (hBz : Bs ≤ cx z)
     (hz2 : z ^ 2 = 1) (hz1 : z ≠ 1) : GLAIsBmax 3 Bs := by
   refine ⟨hBs, by rw [hcard, hrank], Subgroup.zpowers z,
-    fun h => hz1 (Subgroup.zpowers_eq_bot.1 h), isPGroup_zpowers_of_sq hz2, ?_⟩
+    fun h => hz1 (Subgroup.zpowers_eq_bot.1 h), frattini_isPGroup_zpowers hz2, ?_⟩
   intro g hg
   have hg' : g ∈ Subgroup.centralizer ((Subgroup.zpowers z : Subgroup G) : Set G) := by
     rw [S3.centralizer_zpowers]
@@ -262,7 +255,7 @@ theorem J_comp_centralizer {x y : G} {L J D : Subgroup G} (hL : GLAPComponent 3 
     · exact le_inf inf_le_left (le_inf (inf_le_left.trans hL.1) inf_le_right)
     · exact inf_le_inf_left L inf_le_right
   have hsn : IsSubnormal (L ⊓ Subgroup.centralizer (D : Set G))
-      (cx x ⊓ Subgroup.centralizer (D : Set G)) := isSubnormal_inf hL.2.1 _
+      (cx x ⊓ Subgroup.centralizer (D : Set G)) := IsSubnormal.inf hL.2.1 _
   have hcx : cx x ⊓ Subgroup.centralizer (D : Set G) = Subgroup.centralizer (D : Set G) :=
     inf_eq_right.2 (Subgroup.centralizer_le (Set.singleton_subset_iff.2 hxD))
   rw [hcx] at hsn
@@ -278,9 +271,9 @@ theorem exists_cfg (hc : S9Ctx G 3) (h23 : Rank23At G) (h81 : I81U5At G) (h2811 
   have hX : CFSG.Open.IsKGroup ↥(cx x) := isKGroup_cx hc hC.h.ne_one
   obtain ⟨y, hyL, hy3, hy1, J, hJ, hJt, hJO⟩ := h81 (cx x) L hX hL hB.type
   have hZL : Subgroup.center (PQuot 3 L) = ⊥ :=
-    (h23 (cx x) L hL (catalogIs_mono (fun i hi => Or.inr (Or.inr (Or.inr hi))) hB.type)).1
+    (h23 (cx x) L hL (S10.catalogIs_imp (fun i hi => Or.inr (Or.inr (Or.inr hi))) hB.type)).1
   have hZJ : Subgroup.center (PQuot 3 J) = ⊥ :=
-    (h23 (L ⊓ cx y) J hJ (catalogIs_mono (fun i hi => Or.inr (Or.inl hi)) hJt)).1
+    (h23 (L ⊓ cx y) J hJ (S10.catalogIs_imp (fun i hi => Or.inr (Or.inl hi)) hJt)).1
   have hoddL : Odd (Nat.card (GLAPPrimeCoreOf 3 L)) :=
     hB.odd.of_dvd_nat (Subgroup.card_dvd_of_le (glaPPrimeCoreOf_le_of_isSubnormal hp3 hL.2.1))
   have hoddJ : Odd (Nat.card (GLAPPrimeCoreOf 3 J)) :=

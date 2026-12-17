@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FSp4
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4LayerE
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4OutCard
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -14,10 +16,6 @@ open CFSG.ComponentClassification CFSG.ComponentClassification.CatFactsSp4
 @[expose] def PConfig {Y : Type} [Group Y] (α : MulAut Y) (p : ℕ) (X : Subgroup Y) : Prop :=
   IsPGroup p ↥X ∧ X ≠ ⊥ ∧ Subgroup.closure ((fun x : Y => x * (α x)⁻¹) '' (X : Set Y)) = X ∧
     fixSub α ≤ normalizer (X : Set Y)
-
-theorem congr_apply_mk {Y Y' : Type} [Group Y] [Group Y'] (e : Y ≃* Y') (α : MulAut Y) (y : Y) :
-    (MulAut.congr e α) (e y) = e (α y) := by
-  simp [MulAut.congr_apply]
 
 theorem PConfig.of_mulEquiv {Y Y' : Type} [Group Y] [Group Y'] (e : Y ≃* Y') {α : MulAut Y} {p : ℕ}
     {X : Subgroup Y} (h : PConfig α p X) : PConfig (MulAut.congr e α) p (X.map e.toMonoidHom) := by
@@ -214,7 +212,7 @@ theorem psp4Core_of_classes (hInner : CoreInner) (hI : CoreI) (hII : CoreII) (hF
   intro Y _ _ hY α hα2 hα1 p _ hp2 X hXp hX1 hcomm hN
   obtain ⟨p0, f0, hp0, hf0, hp02, hlie⟩ := hY
   obtain ⟨-, F, iF, fF, hcard, ⟨e⟩⟩ := CFSG.GH74.GLS.Stage2.Final.lieModel_psp_unpack hlie
-  have hodd : ringChar F ≠ 2 := ringChar_ne_two_of_card_psp4 hp0 hp02 hcard
+  have hodd : ringChar F ≠ 2 := ringChar_ne_two_of_card hp0 hp02 hcard
   have hcfg := PConfig.of_mulEquiv e (α := α) (p := p) (X := X) ⟨hXp, hX1, hcomm, hN⟩
   have hα'2 : MulAut.congr e α * MulAut.congr e α = 1 := by rw [← map_mul, hα2, map_one]
   have hα'1 : MulAut.congr e α ≠ 1 := fun h => hα1 ((MulAut.congr e).injective (by rw [h, map_one]))

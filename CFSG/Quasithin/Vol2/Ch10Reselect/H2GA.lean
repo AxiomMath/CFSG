@@ -30,7 +30,7 @@ theorem exists_corrector (hAut : AutSL2Exists)
   have haN : (a : G) ∈ fsuML T L := L_le_fsuML a.2
   have hyN : (y : G) ∈ fsuML T L := L_le_fsuML y.2
   have hb : t⁻¹ * (y : G) * t ∈ CFSG.conjugate L t := by
-    rw [mem_conjugate_iff]
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     have e : t * (t⁻¹ * (y : G) * t) * t⁻¹ = (y : G) := by group
     rw [e]
     exact y.2

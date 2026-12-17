@@ -8,27 +8,11 @@ namespace CFSG.ClassicalInvolution.QuaternionStructure
 
 open CFSG
 
-theorem map_oddCore_le_oddCore {A B : Type*} [Group A] [Group B] [Finite A] (e : A ≃* B) :
-    (oddCore A).map e.toMonoidHom ≤ oddCore B := by
-  have hn : ((oddCore A).map e.toMonoidHom).Normal :=
-    (inferInstance : (oddCore A).Normal).map _ e.surjective
-  have hodd : Odd (Nat.card ((oddCore A).map e.toMonoidHom)) := by
-    rw [Subgroup.card_map_of_injective e.injective]
-    exact odd_natCard_oddCore A
-  exact le_sSup ⟨hn, hodd⟩
-
-theorem oddCore_map_mulEquiv {A B : Type*} [Group A] [Group B] [Finite A] [Finite B]
-    (e : A ≃* B) : (oddCore A).map e.toMonoidHom = oddCore B := by
-  apply le_antisymm (map_oddCore_le_oddCore e)
-  intro y hy
-  have hx : e.symm y ∈ oddCore A := map_oddCore_le_oddCore e.symm ⟨y, hy, rfl⟩
-  exact ⟨e.symm y, hx, by simp⟩
-
 theorem oddCore_eq_subgroupOf {X : Type*} [Group X] [Finite X] (K : Subgroup X) [K.Normal]
     (hK : oddCore X ≤ K) : oddCore K = (oddCore X).subgroupOf K := by
   apply le_antisymm
   · have hchar : (oddCore K).Characteristic := by
-      rw [oddCore_eq_pPrimeCore_two]
+      rw [ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two]
       infer_instance
     have hW : ((oddCore K).map K.subtype).Normal := ConjAct.normal_of_characteristic_of_normal
     have hodd : Odd (Nat.card ((oddCore K).map K.subtype)) := by

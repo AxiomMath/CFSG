@@ -9,14 +9,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple
 open Matrix CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial
   CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
 
-theorem isPrimeFormGram_one_three {K : Type} [Field K] :
-    IsPrimeFormGram (1 : GL (Fin 3) K) := by
-  refine ⟨by rw [Units.val_one, transpose_one], fun i j => ?_⟩
-  rw [Units.val_one, Matrix.one_apply]
-  split_ifs
-  · exact one_mem _
-  · exact zero_mem _
-
 private def hpairD {K : Type} [Field K] (ω : K) : Matrix (Fin 3) (Fin 3) K :=
   Matrix.diagonal ![1, ω, ω ^ 2]
 

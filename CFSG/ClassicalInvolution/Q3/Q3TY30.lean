@@ -43,7 +43,7 @@ theorem twinYPatternAtL3_td5 (h3 : OddThreeFreeInput) (hcls : TwinInvolution3) :
   have hadm : StatedLieAdmissible .POmegaMinus 5 3 1 :=
     ⟨Nat.prime_three, le_rfl, by norm_num⟩
   obtain ⟨c⟩ := nonempty_tctx3 (yData3_minus (by norm_num) hadm) h3 hR hshape
-  have hodd : Odd (Nat.card (GaloisField 3 1)) := odd_gf3
+  have hodd : Odd (Nat.card (GaloisField 3 1)) := Quasithin.Ch3E213M.OLB.odd_card_gf3
   have cq := centralQuot3_minus hadm
   have hKJ : Commutes K J := hcfg.twin.comm_K J hcfg.mem_J hcfg.J_ne_K
   have hKJ' : Commutes K J' := hcfg.twin.comm_K J' hcfg.mem_J' hcfg.J'_ne_K
@@ -127,12 +127,12 @@ theorem twinYPatternAtL3_td5 (h3 : OddThreeFreeInput) (hcls : TwinInvolution3) :
   obtain ⟨N₁, hN₁, N₂, hN₂, hKN₁, hβN₁, hKN₂, hβN₂, hnc, hne₁₂, n₂, hn₂, hn₂N₁⟩ :=
     exists_bridge_members_td5_3 hΩ hex hP1u' hO3u' hty' hKu hcfg.memβ hR.cls hcfg.clsβ hcfg.linear
   have hN₁z : N₁ ∈ centralizingMembers (conjClass3 K) {z} :=
-    mem_centralizingMembers_of_commutes hN₁.1 hR.cls.mem (commutes_symm hKN₁)
+    mem_centralizingMembers_of_commutes hN₁.1 hR.cls.mem (Commutes.symm hKN₁)
   have hN₂z : N₂ ∈ centralizingMembers (conjClass3 K) {z} :=
-    mem_centralizingMembers_of_commutes hN₂.1 hR.cls.mem (commutes_symm hKN₂)
+    mem_centralizingMembers_of_commutes hN₂.1 hR.cls.mem (Commutes.symm hKN₂)
   obtain ⟨hN₁K, hN₁Q⟩ := c.ne_and_not_le_Q₁3 hN₁z hN₂z hne₁₂ hnc
   obtain ⟨hN₂K, hN₂Q⟩ := c.ne_and_not_le_Q₁3 hN₂z hN₁z hne₁₂.symm
-    (fun h => hnc (commutes_symm h))
+    (fun h => hnc (Commutes.symm h))
   obtain ⟨RN₁, hRN₁, hN₁R⟩ := c.exists_fund_of_ne hN₁z hN₁K hN₁Q
   obtain ⟨RN₂, hRN₂, hN₂R⟩ := c.exists_fund_of_ne hN₂z hN₂K hN₂Q
   have hbr := bridgeOmega_of_members3 cq c hN₁z hN₂z hRN₁ hRN₂ hRN₁ hRN₂ hN₁R hN₂R hnc hne₁₂
@@ -154,11 +154,11 @@ theorem twinYPatternAtL3_td5 (h3 : OddThreeFreeInput) (hcls : TwinInvolution3) :
       PartnerPatternMinus3 5 (conjClass3 K) K β s := by
     intro J₁ hJ₁Ω hMJ₁ hKJ₁ hβJ₁ hQ
     have hJ₁z : J₁ ∈ centralizingMembers (conjClass3 K) {z} :=
-      mem_centralizingMembers_of_commutes hJ₁Ω hR.cls.mem (commutes_symm hKJ₁)
+      mem_centralizingMembers_of_commutes hJ₁Ω hR.cls.mem (Commutes.symm hKJ₁)
     have hJ₁K : J₁ ≠ K := fun h => not_commutes_self3 hR.cls (by rw [h] at hKJ₁; exact hKJ₁)
     obtain ⟨RJ₁, hRJ₁, hJ₁R⟩ := c.exists_fund_of_ne hJ₁z hJ₁K (hQ hJ₁z)
     obtain ⟨W₁, hW₁⟩ := id hβJ₁
-    have hW₁' := linearBlockStandardPair_symm hW₁
+    have hW₁' := Generic.linearBlockStandardPair_symm hW₁
     have hJ₁t : conjSub s J₁ = J₁ :=
       conjSub_eq_of_standardPair h2 hW₁' hcfg.clsβ.mem hcfg.clsβ.orderOf_eq_two
     obtain ⟨x₁, hx₁J, hx₁1, hx₁p, hx₁inv⟩ :=
@@ -185,7 +185,7 @@ theorem twinYPatternAtL3_td5 (h3 : OddThreeFreeInput) (hcls : TwinInvolution3) :
     have hJM : J₁ ≠ J := fun h => not_commutes_self3 hcfg.clsJ (by rw [h] at hMJ₁; exact hMJ₁)
     have hRJM : RJ₁ ≠ RM := fun h => hJM (c.eq_of_locImg_eq hJ₁z hMz (by rw [hJ₁R, hMR, h]))
     have hnβJ₁ : ¬ Commutes β J₁ := not_commutes_of_linearBlockStandardPair hW₁
-    have hJ₁J' : J₁ ≠ J' := fun h => hnβJ₁ (by rw [h]; exact commutes_symm hJ'β)
+    have hJ₁J' : J₁ ≠ J' := fun h => hnβJ₁ (by rw [h]; exact Commutes.symm hJ'β)
     have hRJM' : RJ₁ ≠ RJ' := fun h =>
       hJ₁J' (c.eq_of_locImg_eq hJ₁z hJ'z (by rw [hJ₁R, hJ'R, h]))
     have hcomm : Commutes (RM.map (spinAction (quadMinus 5 (GaloisField 3 1) (minusCoeffs 3 1).1
@@ -208,9 +208,9 @@ theorem twinYPatternAtL3_td5 (h3 : OddThreeFreeInput) (hcls : TwinInvolution3) :
     exact pattern_td5_3 c htz hJ₁Ω hKJ₁ hβJ₁ hn2 hαθ hg₀O hconj
       (by rcases hε with rfl | rfl <;> norm_num) hscal
   have hJ₂z : J₂ ∈ centralizingMembers (conjClass3 K) {z} :=
-    mem_centralizingMembers_of_commutes hJ₂Ω hR.cls.mem (commutes_symm hKJ₂)
+    mem_centralizingMembers_of_commutes hJ₂Ω hR.cls.mem (Commutes.symm hKJ₂)
   have hJ₃z : J₃ ∈ centralizingMembers (conjClass3 K) {z} :=
-    mem_centralizingMembers_of_commutes hJ₃Ω hR.cls.mem (commutes_symm hKJ₃)
+    mem_centralizingMembers_of_commutes hJ₃Ω hR.cls.mem (Commutes.symm hKJ₃)
   by_cases hQ2 : locImg (conjClass3 K) z J₂ ≤ c.d.Q₁
   · exact key J₃ hJ₃Ω hMJ₃ hKJ₃ hW₃ fun hz3 hQ3 =>
       hne23 (c.eq_of_locImg_le_Q₁ hJ₂z hz3 hQ2 hQ3)

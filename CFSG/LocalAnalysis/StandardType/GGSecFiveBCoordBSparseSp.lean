@@ -105,8 +105,8 @@ theorem nonempty_mulEquiv_statedSp_of_quotient_mulEquiv [Finite G] {L K : Subgro
     Nonempty (↥K ≃* StatedSp m (GaloisField 2 f)) := by
   refine nonempty_mulEquiv_statedSp_of_hasLabel hK hm hf ?_
   rcases hlab with h | h
-  · exact Or.inl (ggHasLabel_of_mulEquiv e h)
-  · exact Or.inr (ggHasLabel_of_mulEquiv e h)
+  · exact Or.inl (ggTP_hasLabel_of_mulEquiv e h)
+  · exact Or.inr (ggTP_hasLabel_of_mulEquiv e h)
 
 theorem ggSecFiveBCoordBSparseSpLargeInput_of_spFour (hSF : GGSecFiveBCoordBSpFourInput)
     (hX : GGResXDichotomyInput) (hTCJ : GGTCJKnown) (hRig : GGLabelRigidInput)

@@ -7,6 +7,8 @@ public import CFSG.Quasithin.EmptyFaithful.S152RDef
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.CharTwo
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Quasithin.Vol2.Ch1Local
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -30,7 +32,7 @@ theorem charTwo_of_charTwo_inf_centralizer {H : Subgroup G} {z : G} (hz : z ∈ 
     subst ha
     exact Subgroup.mem_centralizer_iff.mp hx.2 a hz⟩
   have hHN : H ≤ Subgroup.normalizer (N : Set G) :=
-    CFSG.RankThreeCoreUniqueness.Helpers.common_normalizer_le_normalizer_inf H H
+    SignalizerFunctor.Helpers.normalizer_inf_of_le H H
       (Subgroup.centralizer (R : Set G)) Subgroup.le_normalizer
       ((le_normalizer_pCoreOf 2 H).trans
         (CFSG.RankThreeCoreUniqueness.Helpers.normalizer_le_normalizer_centralizer R))
@@ -117,8 +119,8 @@ theorem lemma_1_2_11 (hK : quasithinIsQTKECat G) {T H K : Subgroup G} (hT : quas
       rw [Set.mem_singleton_iff] at ha
       subst ha
       exact (hzTc t ht).symm
-  have hTM : T ≤ M := hTc.trans (centralizer_singleton_le_normalizer_zpowers z)
-  have hNM : N ≤ M := inf_le_right.trans (centralizer_singleton_le_normalizer_zpowers z)
+  have hTM : T ≤ M := hTc.trans (ggCentralizer_le_normalizer_zpowers z)
+  have hNM : N ≤ M := inf_le_right.trans (ggCentralizer_le_normalizer_zpowers z)
   have hOHN : pCoreOf 2 H ≤ N := fun x hx => ⟨(hOH hx).2, hTc (hOH hx).1⟩
   have hOHO : pCoreOf 2 H ≤ pCoreOf 2 N :=
     le_pCoreOf_of_le_normalizer hOHN

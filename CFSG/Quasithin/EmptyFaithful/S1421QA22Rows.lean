@@ -7,6 +7,7 @@ public import CFSG.Quasithin.EmptyFaithful.R3c6Psl
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L238BridgeAlt57
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Quasithin.Vol2.Ch11SecA11Cases2
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -41,23 +42,16 @@ theorem Core3Ctx.action_cases (c : Core3Ctx T M H K1 L M₁)
   · exact Or.inl (inner hin)
   · obtain ⟨ψ, hψ⟩ := c.perm_datum hc hz hact
     refine Or.inr (Or.inl ⟨?_, ψ, σ, hsw, hψ⟩)
-    have := Vol2.Ch11.SecA.card_alt6 (Y := ↥L ⧸ CFSG.pCore 2 ↥L) ⟨ψ⟩
+    have := H13.Ch4.L4314Row.card_alt6 (X := ↥L ⧸ CFSG.pCore 2 ↥L) ⟨ψ⟩
     rw [this]
     norm_num
   · obtain ⟨ψ, hψ⟩ := c.perm_datum hc hz hact
     refine Or.inr (Or.inr ⟨?_, ψ, σ, hcyc, hψ⟩)
-    have := Vol2.Ch11.SecA.card_alt7 (Y := ↥L ⧸ CFSG.pCore 2 ↥L) ⟨ψ⟩
+    have := H13.Ch4.L4314Row.card_alt7 (X := ↥L ⧸ CFSG.pCore 2 ↥L) ⟨ψ⟩
     rw [this]
     norm_num
   · exact Or.inl (inner hin)
   · exact Or.inl (inner ⟨l, hl, hact⟩)
-
-omit [Finite G] in
-theorem exists_mem_orderOf_five {X : Type} [Group X] [Finite X] {J : Subgroup X}
-    (h5 : 5 ∣ Nat.card J) : ∃ g ∈ J, orderOf g = 5 := by
-  have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
-  obtain ⟨g, hg⟩ := exists_prime_orderOf_dvd_card' 5 h5
-  exact ⟨g, g.2, by rw [Subgroup.orderOf_coe]; exact hg⟩
 
 omit [Finite G] in
 theorem false_of_alt6_perm {X : Type} [Group X] [Finite X] {J : Subgroup X}

@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co2ThreeKit
 public import CFSG.RankThree.Native.F2Tail
 public import CFSG.Certificates.Kernel.PackSetSound
 public import Certificates.Data.Kernel.Co2Three.DSearchM
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -13,18 +14,9 @@ open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Certificates CFSG.Certifi
   CFSG.RankThree.Native CFSG.RankThree.Native.F2 CFSG.KC.Enum CFSG.Certificates.ChainArrays
   CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co2T
 
-theorem foldr_range_addN (g : ℕ → ℕ) : ∀ c a,
-    (List.range c).foldr (fun k s => Nat.add s (g k)) a = a + ∑ k ∈ Finset.range c, g k
-  | 0, a => by simp
-  | c + 1, a => by
-    rw [List.range_succ, List.foldr_append, List.foldr_cons, List.foldr_nil, foldr_range_addN g c,
-      Finset.sum_range_succ]
-    change a + g c + _ = _
-    omega
-
 theorem foldN_addN_eq (g : ℕ → ℕ) (c : ℕ) :
     foldN c (fun k s => Nat.add s (g k)) 0 = ∑ k ∈ Finset.range c, g k := by
-  rw [CFSG.KC.Pack.foldN_eq, foldr_range_addN, Nat.zero_add]
+  rw [CFSG.KC.Pack.foldN_eq, foldr_sum, Nat.zero_add]
 
 variable {d : ℕ} {V : Array ℕ} {VG LK : ℕ → ℕ}
 
@@ -128,7 +120,7 @@ theorem dsearchM_spec (hA : ChainArrays Q O S base W) (hF : ChainCheckFacts n O 
     cases hr : RF i with
     | false =>
       change K.card ≤ foldN (m i) _ 0
-      simp only [CFSG.KC.Pack.strictN_eq]
+      simp only [KS.QMdlK.strictN_q]
       rw [foldN_addN_eq, Finset.card_eq_sum_card_fiberwise (f := key) (t := Finset.range (m i))
         (by intro c hc; exact Finset.mem_range.2 (hkey c hc).1)]
       apply Finset.sum_le_sum
@@ -153,7 +145,7 @@ theorem dsearchM_spec (hA : ChainArrays Q O S base W) (hF : ChainCheckFacts n O 
         exact (hkey c hc.1).2
     | true =>
       change K.card ≤ strictN (vm (vm (VG (BS (RS i))) A) (RY i)) _
-      simp only [CFSG.KC.Pack.strictN_eq]
+      simp only [KS.QMdlK.strictN_q]
       rcases K.eq_empty_or_nonempty with he | ⟨c0, hc0⟩
       · rw [he, Finset.card_empty]
         exact Nat.zero_le _

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267ClsCompFamOut
 import CFSG.HardMathSupport.Dickson.I271.Support.EngineKL
 public import CFSG.LocalAnalysis.GLTheoremA.Pump
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -39,11 +40,11 @@ theorem extLin_apply_mem (g : E₀ →ₗ[F] E₀) (x : E₀) : extLin b b₀ g 
 @[expose] noncomputable def extEquiv (g : E₀ ≃ₗ[F] E₀) : E ≃ₗ[K] E :=
   LinearEquiv.ofLinearMap (extLin b b₀ g.toLinearMap) (extLin b b₀ g.symm.toLinearMap)
     (b.ext fun i => by
-      rw [LinearMap.comp_apply, extLin_apply_basis, extLin_apply_mem b b₀ hb, LinearEquiv.coe_coe,
-        LinearEquiv.coe_coe, LinearEquiv.apply_symm_apply, LinearMap.id_apply, hb])
+      rw [LinearMap.comp_apply, extLin_apply_basis, extLin_apply_mem b b₀ hb, LinearEquiv.coe_toLinearMap,
+        LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply, LinearMap.id_apply, hb])
     (b.ext fun i => by
-      rw [LinearMap.comp_apply, extLin_apply_basis, extLin_apply_mem b b₀ hb, LinearEquiv.coe_coe,
-        LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply, LinearMap.id_apply, hb])
+      rw [LinearMap.comp_apply, extLin_apply_basis, extLin_apply_mem b b₀ hb, LinearEquiv.coe_toLinearMap,
+        LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply, LinearMap.id_apply, hb])
 
 theorem extEquiv_apply_mem (g : E₀ ≃ₗ[F] E₀) (x : E₀) : extEquiv b b₀ hb g x = g x :=
   extLin_apply_mem b b₀ hb g.toLinearMap x
@@ -54,11 +55,11 @@ theorem extEquiv_apply_basis (g : E₀ ≃ₗ[F] E₀) (i : Fin m) : extEquiv b 
 @[expose] noncomputable def extHom' : (E₀ ≃ₗ[F] E₀) →* (E ≃ₗ[K] E) where
   toFun := extEquiv b b₀ hb
   map_one' := LinearEquiv.toLinearMap_injective (b.ext fun i => by
-    rw [LinearEquiv.coe_coe, extEquiv_apply_basis, LinearEquiv.coe_coe, FunLike.coe_one_eq_id,
+    rw [LinearEquiv.coe_toLinearMap, extEquiv_apply_basis, LinearEquiv.coe_toLinearMap, FunLike.coe_one_eq_id,
       id, hb]
     rfl)
   map_mul' g g' := LinearEquiv.toLinearMap_injective (b.ext fun i => by
-    rw [LinearEquiv.coe_coe, extEquiv_apply_basis, LinearEquiv.coe_coe, mul_apply_eq_comp,
+    rw [LinearEquiv.coe_toLinearMap, extEquiv_apply_basis, LinearEquiv.coe_toLinearMap, mul_apply_eq_comp,
       mul_apply_eq_comp, extEquiv_apply_basis, ← extEquiv_apply_mem b b₀ hb g (g' (b₀ i))])
 
 theorem extHom'_apply (g : E₀ ≃ₗ[F] E₀) : extHom' b b₀ hb g = extEquiv b b₀ hb g :=
@@ -86,7 +87,7 @@ theorem coe_resFix_apply (e : E ≃ₗ[K] E) (he : ∀ x ∈ E₀, e x ∈ E₀)
 theorem extEquiv_resFix (e : E ≃ₗ[K] E) (he : ∀ x ∈ E₀, e x ∈ E₀)
     (he' : ∀ x ∈ E₀, e.symm x ∈ E₀) : extEquiv b b₀ hb (resFix e he he') = e :=
   LinearEquiv.toLinearMap_injective (b.ext fun i => by
-    rw [LinearEquiv.coe_coe, extEquiv_apply_basis, coe_resFix_apply, LinearEquiv.coe_coe, hb])
+    rw [LinearEquiv.coe_toLinearMap, extEquiv_apply_basis, coe_resFix_apply, LinearEquiv.coe_toLinearMap, hb])
 
 theorem extEquiv_comm {σ : K →+* K} (a : E ≃+ E) (ha : ∀ (c : K) (v : E), a (c • v) = σ c • a v)
     (hfix : ∀ x : E₀, a x = x) (g : E₀ ≃ₗ[F] E₀) (v : E) :
@@ -207,18 +208,10 @@ theorem extEquiv_mem_isomU {U : Submodule K (ι → K)} {F : Subfield K} {U₀ :
       (U.subtype ∘ₗ (extEquiv b b₀ hb g).toLinearMap))
     (B' := (β.comp U.subtype).compl₂ U.subtype) fun i j => by
       simp only [LinearMap.compl₂_apply, LinearMap.comp_apply, Submodule.subtype_apply,
-        LinearEquiv.coe_coe]
+        LinearEquiv.coe_toLinearMap]
       rw [← hb i, ← hb j, extEquiv_apply_mem, extEquiv_apply_mem]
       exact hg (b₀ i) (b₀ j)
   exact congrArg (fun B : U →ₗ[K] U →ₛₗ[τ] K => B x y) key
-
-theorem conj_mem_commutator_self {G : Type*} [Group G] {H : Subgroup G} {x c : G} (hx : x ∈ H)
-    (hc : c ∈ ⁅H, H⁆) : x * c * x⁻¹ ∈ ⁅H, H⁆ := by
-  have hN := Subgroup.normal_subgroupOf_commutator_sup H H
-  have hxs : x ∈ H ⊔ H := Subgroup.mem_sup_left hx
-  have hcs : c ∈ H ⊔ H := Subgroup.mem_sup_left (Subgroup.commutator_le_self H hc)
-  have h := hN.conj_mem ⟨c, hcs⟩ (Subgroup.mem_subgroupOf.2 hc) ⟨x, hxs⟩
-  exact Subgroup.mem_subgroupOf.1 h
 
 variable {U W : Submodule K (ι → K)}
 

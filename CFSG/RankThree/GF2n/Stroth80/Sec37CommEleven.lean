@@ -14,25 +14,12 @@ theorem orderOf_four_zmod_eleven : orderOf ((4 : ℕ) : ZMod 11) = 5 := by
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   exact orderOf_eq_prime (by decide) (by decide)
 
-theorem charP_two_of_card_eq_four {F : Type*} [Field F] [Finite F] (hF : Nat.card F = 4) :
-    CharP F 2 := by
-  have := Fintype.ofFinite F
-  obtain ⟨p, hp, n, hpp, hcard⟩ := FiniteField.card' F
-  have h4 : p ^ (n : ℕ) = 4 := by rw [← hcard, ← Nat.card_eq_fintype_card, hF]
-  have hdvd : p ∣ 2 ^ 2 := by
-    rw [show (2 : ℕ) ^ 2 = 4 by norm_num, ← h4]
-    exact dvd_pow_self p n.ne_zero
-  have hp2 : p = 2 :=
-    (Nat.prime_dvd_prime_iff_eq hpp Nat.prime_two).mp (hpp.dvd_of_dvd_pow hdvd)
-  rw [hp2] at hp
-  exact hp
-
 theorem eq_one_of_pow_eleven_eq_one {F V : Type*} [Field F] [Finite F] [AddCommGroup V]
     [Module F V] [FiniteDimensional F V] (hF : Nat.card F = 4) (hV : Module.finrank F V = 6)
     (B : LinearMap.BilinForm F V) (hB : B.IsAlt) (hnd : B.Nondegenerate) {T : V ≃ₗ[F] V}
     (hiso : ∀ x y, B (T x) (T y) = B x y) (hT : T ^ 11 = 1) : T = 1 := by
   by_contra hne
-  have := charP_two_of_card_eq_four hF
+  have := Quasithin.D35Core.charP_two_of_card_four hF
   have : Fact (Nat.Prime 11) := ⟨by norm_num⟩
   have hord : orderOf T = 11 := orderOf_eq_prime hT hne
   have hodd : Odd (orderOf ((Nat.card F : ℕ) : ZMod 11)) := by

@@ -6,6 +6,11 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.KleinFourMapInjective
 public import CFSG.GH74.GLS.IVK.L2.Lemma13fc
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239ListedMain
 public import CFSG.Quasithin.Background.E2TwoProofY
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Adapters.StatedPSLTwoSeven
 
 public section
 
@@ -20,25 +25,13 @@ section L2
 
 variable {L : Type} [Group L] [Finite L]
 
-omit [Finite L] in
-theorem conj_injective (hZ : Subgroup.center L = ⊥) :
-    Function.Injective (MulAut.conj : L →* MulAut L) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro x hx
-  rw [← hZ, Subgroup.mem_center_iff]
-  intro y
-  have h := congrArg (fun φ : MulAut L => φ y) (MonoidHom.mem_ker.mp hx)
-  simp only [MulAut.conj_apply, MulAut.one_apply] at h
-  calc y * x = x * y * x⁻¹ * x := by rw [h]
-    _ = x * y := by group
-
 theorem three_dvd_card_normalizer_four
     {F : Type} [Field F] [Finite F] (hF : GH74.GLS.IVK.L2Field F) (e : L ≃* GH74.GLS.IVK.L2 F)
     (hZ : Subgroup.center L = ⊥) {V : Subgroup L} (hV : IsKleinFour ↥V) :
     3 ∣ Nat.card (Subgroup.normalizer (V : Set L)) := by
   classical
   set c : L →* MulAut L := MulAut.conj with hcdef
-  have hc := conj_injective hZ
+  have hc := conj_inj_of_center_bot hZ
   set U := V.map c with hU
   have hsq : ∀ x ∈ V, x * x = 1 := fun x hx => by
     have h := Monoid.pow_exponent_eq_one (⟨x, hx⟩ : ↥V)
@@ -77,7 +70,7 @@ theorem three_dvd_card_normalizer_four
     rw [← hmap, Subgroup.card_map_of_injective hc]
   rw [hcard]
   rcases h with ⟨⟨eA⟩⟩ | ⟨⟨eS⟩⟩
-  · rw [Nat.card_congr eA.toEquiv, Goldschmidt.G3b.card_alternatingGroup_four']
+  · rw [Nat.card_congr eA.toEquiv, card_alternatingGroup_four]
     norm_num
   · rw [Nat.card_congr eS.toEquiv, Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_fin]
     decide
@@ -190,14 +183,6 @@ theorem isKleinFour_of_mulEquiv {A B : Type} [Group A] [Group B] (e : A ≃* B)
 
 end Inj
 
-theorem sixteen_dvd_sq_sub_one {q : ℕ} (h8 : q % 8 = 1 ∨ q % 8 = 7) : 16 ∣ q ^ 2 - 1 := by
-  have h16 : q % 16 = 1 ∨ q % 16 = 7 ∨ q % 16 = 9 ∨ q % 16 = 15 := by omega
-  have hq1 : 1 ≤ q ^ 2 := Nat.one_le_pow _ _ (by omega)
-  have hsq : q ^ 2 % 16 = 1 := by
-    rw [Nat.pow_mod]
-    rcases h16 with h | h | h | h <;> rw [h]
-  omega
-
 section Main
 
 variable {X : Type} [Group X] [Finite X] {K T M : Subgroup X}
@@ -206,11 +191,6 @@ namespace ASHyp
 
 variable (hX : ASHyp K T M)
 include hX
-
-theorem autCard_eq_card : E2.autCard T K = Nat.card T := by
-  unfold E2.autCard
-  have hN : Subgroup.normalizer (K : Set X) = ⊤ := Subgroup.normalizer_eq_top_iff.mpr hX.normal
-  rw [hN, hX.cent, inf_top_eq, inf_bot_eq, Subgroup.relIndex_bot_left]
 
 theorem exists_dihedral {p f : ℕ} [Fact p.Prime] (hp : Odd p) (hf : 0 < f)
     (e : ↥K ≃* PSL(2, GaloisField p f)) :
@@ -233,7 +213,7 @@ theorem eight_dvd_card_inf {F : Type} [Field F] [Finite F] (hF : GH74.GLS.IVK.L2
     8 ∣ Nat.card ↥(T ⊓ K) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hK := GH74.GLS.IVK.ivk_1_2b F hF ↥K e₀
-  have h16 := E2P.sixteen_dvd_sq_sub_one h8
+  have h16 := sixteen_dvd_sq_sub_one h8
   have hdvd : 2 ^ 3 ∣ Nat.card ↥K := by
     rw [hK]
     obtain ⟨k, hk⟩ := h16
@@ -308,7 +288,7 @@ theorem ASHyp.oddL2_of_one_mod_eight
   have hZ2 : Nat.card ↥(zOf (T ⊓ K)) = 2 := by
     rw [zOf_eq_map_center, Subgroup.card_map_of_injective (T ⊓ K).subtype_injective,
       Nat.card_congr (Subgroup.centerCongr eD).toEquiv]
-    exact Walter.card_center_dihedralGroup
+    exact card_center_dihedral
       (le_trans (by norm_num) (Nat.pow_le_pow_right (by norm_num) hm2))
       (Nat.even_pow.mpr ⟨even_two, by omega⟩)
   obtain ⟨z, hzZ, hz1, hz2, hall, hnorm⟩ := exists_zOf_eq hZ2
@@ -362,15 +342,15 @@ theorem ASHyp.oddL2_of_one_mod_eight
           omega
       obtain ⟨rfl, rfl⟩ := hpf
       have h37 : IsPSL 3 2 1 ↥K :=
-        QuasithinUnique.Vol2Native.L239.statedClassicalModel_psl_three_two_of_psl_two_seven h
+        Open.StatedAPI.statedClassicalModel_psl_three_two_of_psl_two_seven h
       obtain ⟨-, S', hS', hMS'⟩ := hX.l3 h37
       have hSS' : T ⊓ K ≤ Subgroup.normalizer (S' : Set X) :=
         (hX.inf_le_inf_M.trans hMS'.le).trans inf_le_right
       have hp2 : IsPGroup 2 ↥(T ⊓ K ⊔ S') :=
         IsPGroup.to_sup_of_normal_right' hX.isSylow_inf.2.1 hS'.2.1 hSS'
-      have h1 := eq_of_isSylowTwoOf_le hS' hp2 le_sup_right (sup_le inf_le_right hS'.1)
+      have h1 := H13.eq_of_sylow_le_kz2 hS' hp2 le_sup_right (sup_le inf_le_right hS'.1)
       have hle : T ⊓ K ≤ S' := h1 ▸ le_sup_left
-      have h2' := eq_of_isSylowTwoOf_le hX.isSylow_inf hS'.2.1 hle hS'.1
+      have h2' := H13.eq_of_sylow_le_kz2 hX.isSylow_inf hS'.2.1 hle hS'.1
       rw [hMS', h2']
       rintro x ⟨hxK, hxN⟩
       refine ⟨hxK, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
@@ -422,7 +402,7 @@ theorem ASHyp.oddL2_of_one_mod_eight
           omega
       obtain ⟨rfl, rfl⟩ := hpf
       have h37 : IsPSL 3 2 1 ↥K :=
-        QuasithinUnique.Vol2Native.L239.statedClassicalModel_psl_three_two_of_psl_two_seven h
+        Open.StatedAPI.statedClassicalModel_psl_three_two_of_psl_two_seven h
       obtain ⟨hD, -⟩ := hX.l3 h37
       obtain ⟨P, hP, hBP⟩ := hX.exists_maxParabolic
       refine hD P hP hBP fun t ht => Subgroup.le_normalizer (hBP ⟨hTK ht, ?_⟩)

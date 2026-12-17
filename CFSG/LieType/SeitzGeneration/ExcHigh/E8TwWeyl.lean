@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LieType.SeitzGeneration.ExcHigh.E8Layer
+import CFSG.LieType.Steinberg.PartBRankOne
+import CFSG.LieType.Chevalley.RankOneGaussian
 
 public noncomputable section
 
@@ -10,20 +12,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.RankThree.PartOne.KE
   CFSG.LieType.SeitzGeneration.ExcHigh.E8Layer
 
 section Rigid
-
-theorem coe_sl2Upper' {K : Type*} [Field K] (c : K) :
-    ((CFSG.LieType.Steinberg.sl2Upper c : Matrix.SpecialLinearGroup (Fin 2) K) :
-      Matrix (Fin 2) (Fin 2) K) = !![1, c; 0, 1] := rfl
-
-theorem coe_sl2Lower' {K : Type*} [Field K] (c : K) :
-    ((CFSG.LieType.Steinberg.sl2Lower c : Matrix.SpecialLinearGroup (Fin 2) K) :
-      Matrix (Fin 2) (Fin 2) K) = !![1, 0; c, 1] := rfl
-
-theorem coe_uSL' {K : Type*} [Field K] (c : K) :
-    ((uSL c : SL2 K) : Matrix (Fin 2) (Fin 2) K) = !![1, c; 0, 1] := rfl
-
-theorem coe_vSL' {K : Type*} [Field K] (c : K) :
-    ((vSL c : SL2 K) : Matrix (Fin 2) (Fin 2) K) = !![1, 0; c, 1] := rfl
 
 theorem sl2_rigid {K L G : Type*} [Field K] [Field L] [Group G] {R : SL2 L →* G}
     (hR : Function.Injective R) (φ : Matrix.SpecialLinearGroup (Fin 2) K →* G) (f : K →+* L)
@@ -35,19 +23,19 @@ theorem sl2_rigid {K L G : Type*} [Field K] [Field L] [Group G] {R : SL2 L →* 
       CFSG.LieType.Steinberg.sl2Lower (-1) * (CFSG.LieType.Steinberg.sl2Upper 1 *
         CFSG.LieType.Steinberg.sl2Lower (-1) * CFSG.LieType.Steinberg.sl2Upper 1) := by
     ext i j
-    simp only [Matrix.SpecialLinearGroup.coe_mul, coe_sl2Upper', coe_sl2Lower']
+    simp only [Matrix.SpecialLinearGroup.coe_mul, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe]
     fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
   have e1 : R (uSL a * vSL (-b) * uSL a * uSL a) = R (vSL (-b) * (uSL a * vSL (-b) * uSL a)) := by
     simpa only [map_mul, hu, hl, map_one, map_neg, mul_one, mul_neg] using congrArg φ hw
   have hLm : ((uSL a * vSL (-b) * uSL a * uSL a : SL2 L) : Matrix (Fin 2) (Fin 2) L) =
       !![1 - a * b, 3 * a - 2 * a ^ 2 * b; -b, 1 - 2 * a * b] := by
     ext i j
-    simp only [Matrix.SpecialLinearGroup.coe_mul, coe_uSL', coe_vSL']
+    simp only [Matrix.SpecialLinearGroup.coe_mul, CFSG.LieType.Chevalley.coe_uSL, CFSG.LieType.Chevalley.coe_vSL]
     fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two] <;> ring
   have hRm : ((vSL (-b) * (uSL a * vSL (-b) * uSL a) : SL2 L) : Matrix (Fin 2) (Fin 2) L) =
       !![1 - a * b, 2 * a - a ^ 2 * b; -b * (1 - a * b) - b, -b * (2 * a - a ^ 2 * b) + 1 - a * b] := by
     ext i j
-    simp only [Matrix.SpecialLinearGroup.coe_mul, coe_uSL', coe_vSL']
+    simp only [Matrix.SpecialLinearGroup.coe_mul, CFSG.LieType.Chevalley.coe_uSL, CFSG.LieType.Chevalley.coe_vSL]
     fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two] <;> ring
   have e2 := congrArg (fun X : SL2 L => (X : Matrix (Fin 2) (Fin 2) L) 0 1) (hR e1)
   simp only [hLm, hRm] at e2
@@ -90,7 +78,7 @@ theorem e6W0E8_foldr_a2 : ∀ i j : Fin 3,
 theorem tw8W_smul_e6 (k : Fin 6) :
     tw8W • (Pi.single (e8E6Node k) 1 : Fin Tag.E8.rank → ℤ) =
       Pi.single (e8E6Node (CFSG.LieType.Steinberg.TwistedE6.rhoPerm k)) 1 := by
-  rw [tw8W, mul_smul, wordProd_smul, e6W0E8_foldr_single, qplusW_smul (Or.inr rfl), neg_neg]
+  rw [tw8W, mul_smul, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul', e6W0E8_foldr_single, qplusW_smul (Or.inr rfl), neg_neg]
 
 theorem tw8W_smul_neg_e6 (k : Fin 6) :
     tw8W • (-Pi.single (e8E6Node k) 1 : Fin Tag.E8.rank → ℤ) =
@@ -101,8 +89,8 @@ theorem tw8W_smul_sigmaRoot (i j : Fin 3) :
     tw8W • sigmaRootE8 a2W i j = sigmaRootE8 a2W j i := by
   have hv : ∀ k, wbE8 a2W k = wordL.foldr (reflect .E8) (e8a2Weight k) := fun k => by
     rw [wbE8, a2W]
-    exact wordProd_smul (τ := Tag.E8) wordL _
+    exact HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul' (τ := Tag.E8) wordL _
   rw [sigmaRootE8, sigmaRootE8, hv i, hv j, tw8W, mul_smul]
-  rw [wordProd_smul (τ := Tag.E8), e6W0E8_foldr_a2, qplusW_smul (Or.inr rfl), neg_sub]
+  rw [HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul' (τ := Tag.E8), e6W0E8_foldr_a2, qplusW_smul (Or.inr rfl), neg_sub]
 
 end CFSG.LieType.SeitzGeneration.ExcHigh.E8Tw

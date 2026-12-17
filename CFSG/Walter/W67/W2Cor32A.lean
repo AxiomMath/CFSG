@@ -5,6 +5,8 @@ import CFSG.Walter.W67.W1Prop24B
 public import CFSG.FeitThompson.OddOrderTheorem
 public import CFSG.Walter.ReeOrder.JT.Section2
 public import CFSG.Walter.W67.Interface
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -14,53 +16,6 @@ open scoped MatrixGroups Pointwise
 open CFSG.RankThreeEvenClassification.Helpers
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem relIndex_eq_of_supplement {D H M : Subgroup G} (hDM : D ≤ M)
-    (hsupp : ∀ x ∈ M, ∃ d ∈ D, ∃ c ∈ H, x = d * c) : H.relIndex D = H.relIndex M := by
-  rw [Subgroup.relIndex, Subgroup.relIndex, Subgroup.index, Subgroup.index]
-  refine Nat.card_congr (Equiv.ofBijective (Subgroup.quotientSubgroupOfEmbeddingOfLE H hDM)
-    ⟨(Subgroup.quotientSubgroupOfEmbeddingOfLE H hDM).injective, fun y => ?_⟩)
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective y
-  obtain ⟨d, hd, c, hc, hx⟩ := hsupp x x.2
-  refine ⟨QuotientGroup.mk ⟨d, hd⟩, ?_⟩
-  rw [Subgroup.quotientSubgroupOfEmbeddingOfLE_apply_mk, QuotientGroup.eq]
-  rw [Subgroup.mem_subgroupOf]
-  have : ((Subgroup.inclusion hDM ⟨d, hd⟩)⁻¹ * x : M) = (c : G) := by
-    simp [hx]
-  rw [this]
-  exact hc
-
-omit [Finite G] in
-theorem card_mul_card_inf_of_supplement {D H M : Subgroup G} (hDM : D ≤ M) (hHM : H ≤ M)
-    (hsupp : ∀ x ∈ M, ∃ d ∈ D, ∃ c ∈ H, x = d * c) :
-    Nat.card M * Nat.card (D ⊓ H : Subgroup G) = Nat.card D * Nat.card H := by
-  have h1 := Subgroup.relIndex_mul_card (H := H) (K := M)
-  have h2 := Subgroup.relIndex_mul_card (H := H) (K := D)
-  rw [inf_eq_left.mpr hHM, ← relIndex_eq_of_supplement hDM hsupp] at h1
-  rw [inf_comm] at h2
-  rw [← h1, ← h2]
-  ring
-
-omit [Finite G] in
-theorem card_sup_mul_card_inf_of_le_normalizer {A B : Subgroup G}
-    (hB : B ≤ Subgroup.normalizer (A : Set G)) :
-    Nat.card (A ⊔ B : Subgroup G) * Nat.card (A ⊓ B : Subgroup G) = Nat.card A * Nat.card B := by
-  set N := Subgroup.normalizer (A : Set G)
-  have hAN : A ≤ N := Subgroup.le_normalizer
-  have : (A.subgroupOf N).Normal := Subgroup.normal_in_normalizer
-  have h := card_sup_mul_card_inf_of_normal (A.subgroupOf N) (B.subgroupOf N)
-  have hc : ∀ X : Subgroup G, X ≤ N → Nat.card (X.subgroupOf N) = Nat.card X := fun X hX =>
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hX).toEquiv
-  have hsup : A.subgroupOf N ⊔ B.subgroupOf N = (A ⊔ B).subgroupOf N := by
-    apply Subgroup.map_injective N.subtype_injective
-    rw [Subgroup.map_sup, Subgroup.subgroupOf_map_subtype, Subgroup.subgroupOf_map_subtype,
-      Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hAN, inf_eq_left.mpr hB,
-      inf_eq_left.mpr (sup_le hAN hB)]
-  have hinf : A.subgroupOf N ⊓ B.subgroupOf N = (A ⊓ B).subgroupOf N :=
-    Subgroup.ext fun _ => Iff.rfl
-  rw [hsup, hinf, hc _ (sup_le hAN hB), hc _ (inf_le_left.trans hAN), hc A hAN, hc B hB] at h
-  exact h
 
 theorem jGroup_no_odd_subgroup {L : Type} [Group L] [Finite L] (hJ1 : J1Prop L)
     (hJ2 : J2Prop L) (hJ2e : J2Extra L) (Y : Subgroup L) (hY : Odd (Nat.card Y))
@@ -104,7 +59,7 @@ theorem jGroup_no_odd_subgroup {L : Type} [Group L] [Finite L] (hJ1 : J1Prop L)
   have hfac : (Nat.card L).factorization 7 = 1 := by
     rw [hcard]
     have : 2 ^ 3 * 3 * 5 * 7 * 11 * 19 = 7 ^ 1 * 25080 := by norm_num
-    rw [this, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    rw [this, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow (by norm_num), Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   set P := Sylow.ofCard P' (by rw [hP'7, hfac, pow_one])
@@ -189,7 +144,7 @@ theorem exists_conj_le_of_hall {L : Type} [Group L] [Finite L] {r : ℕ} [Fact r
   have hR' : Nat.card R' = r ^ (Nat.card L).factorization r := by
     rw [Subgroup.card_map_of_injective C.subtype_injective, Sylow.card_eq_multiplicity,
       ← C.card_mul_index, Nat.factorization_mul (Nat.card_pos (α := C)).ne'
-        C.index_ne_zero_of_finite, Finsupp.add_apply, hi, add_zero]
+        C.index_ne_zero_of_finite, add_apply, hi, add_zero]
   obtain ⟨P, hP⟩ := hN.exists_le_sylow
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq L P (Sylow.ofCard R' hR')
   refine ⟨g, fun x hx => hR'C ?_⟩
@@ -282,7 +237,7 @@ theorem no_odd_subgroup_of_hall_pair {L : Type} [Group L] [Finite L] (C : Bool �
       apply hc1'
       have := congrArg (fun x => g⁻¹ * x * g) h1
       simpa [mul_assoc] using this
-    refine JT.mem_normalizer_of_conj_mem fun x hx => ?_
+    refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun x hx => ?_
     rw [← hcent s _ hwc' hne1]
     rw [← hcent s _ hc' hne1'] at hx
     rw [Subgroup.mem_centralizer_singleton_iff] at hx ⊢

@@ -2,6 +2,9 @@ module
 
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisExc.OffenderData
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisExc.BinRep
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 
 public section
@@ -46,7 +49,7 @@ theorem offender_periodic_data_fix
   let φS : S ≃* ↥L' := ι.trans eL
   have hφS : ∀ s, ((φS s : ↥L') : (Module.End (ZMod 2) V)ˣ) = Ψ ((ι s : ↥L) : MulAut W) := fun s => rfl
   have hLperf : Group.IsPerfect ↥L' :=
-    CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisExc.isPerfect_of_mulEquiv eL hperf
+    isPerfect_of_equiv eL hperf
   have hLnt : L' ≠ ⊥ := by
     intro h
     obtain ⟨s, hs⟩ := exists_ne (1 : S)
@@ -206,11 +209,13 @@ theorem offender_periodic_data_fix
       rw [hMf, hMf', ← LinearMap.toMatrix_mul, hf'f, LinearMap.toMatrix_one]
     refine ⟨Matrix.toLin' (Mf.map ιD), ?_, fun s => ?_⟩
     · refine ⟨⟨Matrix.toLin' (Mf.map ιD), Matrix.toLin' (Mf'.map ιD), ?_, ?_⟩, rfl⟩
-      · rw [Module.End.mul_eq_comp, ← Matrix.toLin'_mul, ← Matrix.map_mul, hMM',
-          Matrix.map_one _ (map_zero _) (map_one _), Matrix.toLin'_one]
+      · rw [Module.End.mul_eq_comp, Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul,
+          ← Matrix.map_mul, hMM',
+          Matrix.map_one _ (map_zero _) (map_one _), Matrix.mulVecLin_one]
         rfl
-      · rw [Module.End.mul_eq_comp, ← Matrix.toLin'_mul, ← Matrix.map_mul, hM'M,
-          Matrix.map_one _ (map_zero _) (map_one _), Matrix.toLin'_one]
+      · rw [Module.End.mul_eq_comp, Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul,
+          ← Matrix.map_mul, hM'M,
+          Matrix.map_one _ (map_zero _) (map_one _), Matrix.mulVecLin_one]
         rfl
     · set s' : S := ι.symm (X1.conjAut L (hEN ha) (ι s)) with hs'
       have hΨ' : Ψ ((ι s' : ↥L) : MulAut W) = Ψ a * Ψ ((ι s : ↥L) : MulAut W) * (Ψ a)⁻¹ := by
@@ -232,7 +237,8 @@ theorem offender_periodic_data_fix
         exact h1
       show Matrix.toLin' (Mf.map ιD) * Matrix.toLin' ((matRep b (φS s)).map ιD) =
         Matrix.toLin' ((matRep b (φS s')).map ιD) * Matrix.toLin' (Mf.map ιD)
-      rw [Module.End.mul_eq_comp, Module.End.mul_eq_comp, ← Matrix.toLin'_mul, ← Matrix.toLin'_mul,
+      rw [Module.End.mul_eq_comp, Module.End.mul_eq_comp, Matrix.toLin'_apply', Matrix.toLin'_apply',
+        Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, ← Matrix.mulVecLin_mul,
         ← Matrix.map_mul, ← Matrix.map_mul, hMrel]
 
   · intro A

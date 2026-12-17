@@ -5,6 +5,8 @@ public import CFSG.ClassicalInvolution.RouteD.SmallAKer
 public import CFSG.ClassicalInvolution.RouteD.GapsOrthTransfer
 public import CFSG.ClassicalInvolution.RouteD.ExoticShapes
 public import CFSG.ClassicalInvolution.RouteD.TypeENodes
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.ClassicalInvolution.ModelFacts.OddCover.Standard
 
 public section
 
@@ -106,14 +108,6 @@ theorem inv_ne_of_ne {J : Subgroup G} {v : G} (d : ETCtx p f tY nY Ω J v)
     eq_of_involutions_of_mk d.hP1 (Subtype.ext hww) (Subtype.ext hww')
       (show locElt Ω v w _ = locElt Ω v w' _ from hr.symm.trans hr')
   exact hG1 hN.1 hN'.1 hne hw hw' (congrArg Subtype.val heq)
-
-omit [Finite G] in
-theorem mul_self_of_commute {a b : G} (ha : a * a = 1) (hb : b * b = 1) (hab : a * b = b * a) :
-    (a * b) * (a * b) = 1 := by
-  calc (a * b) * (a * b) = a * (b * a) * b := by group
-    _ = a * (a * b) * b := by rw [← hab]
-    _ = (a * a) * (b * b) := by group
-    _ = 1 := by rw [ha, hb, one_mul]
 
 theorem involution_mul_eq {J : Subgroup G} {v : G} (d : ETCtx p f tY nY Ω J v)
     (hTK : TwinInvolutionKernel (modelFund p f tY nY))
@@ -409,7 +403,7 @@ theorem shapePiece_of_glueFacts {t : StatedLieTag} {n : ℕ} (ht : t ≠ .triali
   let c : ETCtx p f t n (conjClass K) K z :=
     { hp2 := S.odd, hq := S.five, hΩ := S.inClass, hex := S.exact, hK := mem_conjClass_self K,
       hz := S.cls, hP1 := S.p1, d := hd,
-      hF := CFSG.ClassicalInvolution.RouteD.oddCoverSL3_of_five_le S.five, hY := hY }
+      hF := NonClassical.oddCoverSL3 S.five, hY := hY }
   exact false_of_twin_glue c (single_class K) hshape hF.nonempty hF.twins hF.hub hF.twinWithin
     hF.orth hF.kernel
 
@@ -424,7 +418,7 @@ theorem shapePiece_of_cliqueFacts {t : StatedLieTag} {n : ℕ} (ht : t ≠ .tria
   let c : ETCtx p f t n (conjClass K) K z :=
     { hp2 := S.odd, hq := S.five, hΩ := S.inClass, hex := S.exact, hK := mem_conjClass_self K,
       hz := S.cls, hP1 := S.p1, d := hd,
-      hF := CFSG.ClassicalInvolution.RouteD.oddCoverSL3_of_five_le S.five, hY := hY }
+      hF := NonClassical.oddCoverSL3 S.five, hY := hY }
   exact false_of_clique_glue c (single_class K) hshape hF.nonempty hF.clique hF.prod
 
 end CFSG.ClassicalInvolution.RouteD.Exotic

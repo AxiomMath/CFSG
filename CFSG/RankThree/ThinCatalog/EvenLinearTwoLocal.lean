@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.CentralCover.SteinbergBNSL2Elements
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
 public import CFSG.LocalAnalysis.ComponentInitial.BasicFacts
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -51,13 +52,6 @@ theorem exists_orderOf_mem_normalizer_upper [Finite K] {r : ℕ} (hr : r.Prime)
   obtain ⟨a, ha⟩ := exists_prime_orderOf_dvd_card' (G := Kˣ) r (by rwa [Nat.card_units])
   exact ⟨sl2Diag a, by rw [orderOf_sl2Diag, ha], sl2Diag_mem_normalizer_upper a⟩
 
-theorem three_pow_mod_eight_cases (k : ℕ) : 3 ^ k % 8 = 1 ∨ 3 ^ k % 8 = 3 := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [pow_succ, Nat.mul_mod]
-    rcases ih with h | h <;> rw [h] <;> norm_num
-
 theorem le_two_of_two_local_prime_support {S : Type} [Group S] [Finite S] {f : ℕ}
     (hm : StatedClassicalModel S .PSL 2 2 f)
     (hloc : ∀ V : Subgroup S, V ≠ ⊥ → IsPGroup 2 V → ∀ r : ℕ, r.Prime →
@@ -96,7 +90,7 @@ theorem le_two_of_two_local_prime_support {S : Type} [Group S] [Finite S] {f : �
     rw [show f = 3 + (f - 3) by omega, pow_add]
     exact Dvd.dvd.mul_right (by norm_num) _
   have h1 : 1 ≤ 2 ^ f := Nat.one_le_two_pow
-  rcases three_pow_mod_eight_cases (2 ^ f - 1).primeFactorsList.length with h | h <;>
+  rcases three_pow_mod_eight (2 ^ f - 1).primeFactorsList.length with h | h <;>
     rw [← hpow] at h <;> omega
 
 end CFSG.RankThree.ThinCatalog

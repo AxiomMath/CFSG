@@ -2,6 +2,7 @@ module
 
 public import Mathlib.LinearAlgebra.Dual.Lemmas
 public import Mathlib.FieldTheory.Finiteness
+import CFSG.Init.Data.Fin.Basic
 
 public section
 
@@ -12,8 +13,6 @@ open Module
 @[expose] def bd4OuterIdx : Fin 3 → Fin 4 := ![0, 1, 3]
 
 private theorem outer_cover : ∀ i : Fin 4, i = 2 ∨ ∃ j, bd4OuterIdx j = i := by decide
-
-private theorem add_one_ne_self_three : ∀ j : Fin 3, j + 1 ≠ j := by decide
 
 variable {K : Type*} [Field K]
 
@@ -125,7 +124,7 @@ theorem finrank_span_add_le_five {S₁ : Set (Fin 4 → K)} {S₂ S₃ : Set (Fi
       intro w hw
       funext j'
       obtain ⟨x, hxS, hxu⟩ := hunit (j' + 1)
-      have hne := add_one_ne_self_three j'
+      have hne := fin3_add1_ne j'
       have hx1 : x (bd4OuterIdx (j' + 1)) = 1 := by rw [hxu, ite_eq_left rfl]
       have hx0 : x (bd4OuterIdx j') = 0 := by rw [hxu, ite_eq_right (Ne.symm hne)]
       have h := span_cond (y := w)

@@ -3,6 +3,7 @@ module
 import CFSG.HardMathSupport.Solomon.Coordinator.I19_1Aut
 public import CFSG.LocalAnalysis.GLTheoremA.Basic
 public import CFSG.LocalAnalysis.GLTheoremB.BarXTools
+import CFSG.Shared.LocalAnalysis.GLTheoremA.Basic
 
 public section
 
@@ -13,18 +14,6 @@ open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremB
 namespace L6364
 
 variable {G : Type} [Group G] [Finite G] {p : ℕ}
-
-omit [Finite G] in
-private theorem centralizerQuot_eq_centModSubgroup (p : ℕ) (L : Subgroup G) :
-    CFSG.HardMathSupport.Solomon.LocalBalance.centralizerQuot L (GLAPPrimeCoreOf p L) =
-      centModSubgroup p L := by
-  ext g
-  constructor
-  · rintro ⟨hgL, -, hg⟩
-    exact ⟨hgL, fun l hl => by simpa [commutatorElement_def] using hg l hl⟩
-  · rintro ⟨hgL, hg⟩
-    exact ⟨hgL, normalizer_le_normalizer_glaPPrimeCoreOf p L hgL,
-      fun l hl => by simpa [commutatorElement_def] using hg l hl⟩
 
 theorem exists_elemAbelian_aut {L B : Subgroup G} (hB : IsElemAbelian p B)
     (hBL : B ≤ Subgroup.normalizer (L : Set G)) {k : ℕ}
@@ -58,7 +47,7 @@ theorem exists_elemAbelian_aut {L B : Subgroup G} (hB : IsElemAbelian p B)
     exact Subgroup.card_mul_index _
   refine ⟨φ.range, ?_, ?_⟩
   · rw [MonoidHom.domRestrict_range]
-    exact CFSG.SectionRank.isElemAbelian_map (isElemAbelian_subgroupOf hB N)
+    exact CFSG.SectionRank.isElemAbelian_map (IsElemAbelian.subgroupOf hB N)
       (CFSG.HardMathSupport.Solomon.LocalBalance.barAut p L)
   · have hpos : 0 < Nat.card φ.ker := Nat.card_pos
     rw [hkercard] at hpos h1

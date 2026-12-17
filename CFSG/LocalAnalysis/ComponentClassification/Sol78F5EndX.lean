@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Sol78F5EndOne
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public noncomputable section
 
@@ -13,22 +14,10 @@ open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem isDihedralTwoGroup_of_mulEquiv {Y : Type} [Group Y] {P : Subgroup G} {Q : Subgroup Y}
-    (e : P ≃* Q) (h : AschbacherTheorem3.IsDihedralTwoGroup P) :
-    AschbacherTheorem3.IsDihedralTwoGroup Q := by
-  obtain ⟨n, hn, ⟨f⟩⟩ := h
-  exact ⟨n, hn, ⟨e.symm.trans f⟩⟩
-
-omit [Finite G] in
-theorem card_conjugate (K : Subgroup G) (g : G) : Nat.card ↥(conjugate K g) = Nat.card ↥K :=
-  (Nat.card_congr (K.equivMapOfInjective (MulAut.conj g⁻¹).toMonoidHom
-    (MulAut.conj g⁻¹).injective).toEquiv).symm
-
 theorem orderOf_mk_eq_two {Y : Type*} [Group Y] [Finite Y] {y : Y} (hy : orderOf y = 2) :
     orderOf (QuotientGroup.mk' (pPrimeCore 2 Y) y) = 2 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hP : IsPGroup 2 (zpowers y) := isPGroup_zpowers_of_orderOf hy
+  have hP : IsPGroup 2 (zpowers y) := isPGroup_zpowers_of_orderOf_two hy
   have hy1 : y ≠ 1 := fun h => by rw [h, orderOf_one] at hy; omega
   refine orderOf_eq_prime ?_ fun h => hy1 ?_
   · rw [← map_pow, ← hy, pow_orderOf_eq_one, map_one]
@@ -53,7 +42,7 @@ theorem factorization_card_eq_of_quotient_equiv {A C : Type} [Group A] [Group C]
   rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (pPrimeCore 2 A),
     Subgroup.card_eq_card_quotient_mul_card_subgroup (pPrimeCore 2 C),
     Nat.factorization_mul (hne' A) (hne A), Nat.factorization_mul (hne' C) (hne C),
-    Finsupp.add_apply, Finsupp.add_apply, hodd A, hodd C, Nat.card_congr e.toEquiv]
+    add_apply, add_apply, hodd A, hodd C, Nat.card_congr e.toEquiv]
 
 theorem isTwoComponentAt_oddQuotImage {B M : Subgroup G} {b : G} (hbB : b ∈ B) (hMB : M ≤ B)
     (hM : IsTwoComponentAt b M) :
@@ -72,7 +61,7 @@ theorem isTwoComponentAt_oddQuotImage {B M : Subgroup G} {b : G} (hbB : b ∈ B)
   have hMBpc : IsPComponent 2 ((M.subgroupOf B).subgroupOf (centralizer ({bB} : Set ↥B))) := by
     rw [centralizer_mk_eq hbB, isPComponent_subgroupOf_subgroupOf_iff' inf_le_right 2
       Nat.prime_two]
-    exact isPComponent_subgroupOf_of_le (le_inf hMC hMB) inf_le_left hMpc
+    exact GSThmB.B5a.isPComponent_subgroupOf_of_le (le_inf hMC hMB) inf_le_left hMpc
   have hK := GSThmB.OddQuot.isPComponent_map π hker hMBC hMBpc
   rw [← GSThmB.OddQuot.centralizer_singleton_map_eq hbB2] at hK
   refine ⟨orderOf_mk_eq_two (by rw [Subgroup.orderOf_mk]; exact hb2), ?_, hK⟩
@@ -95,7 +84,7 @@ variable {L₀ L Q S T : Subgroup G} {z t s : G} {𝕊 : Type} [Group 𝕊] [Fin
 include H
 
 theorem isDihedralTwoGroup_Rs : AschbacherTheorem3.IsDihedralTwoGroup (conjugate (S ⊓ L) s) :=
-  isDihedralTwoGroup_of_mulEquiv ((S ⊓ L).equivMapOfInjective (MulAut.conj s⁻¹).toMonoidHom
+  AschbacherTheorem5.SectionSix.BarTools.isDihedral_of_equiv ((S ⊓ L).equivMapOfInjective (MulAut.conj s⁻¹).toMonoidHom
     (MulAut.conj s⁻¹).injective) H.isDihedralTwoGroup_R
 
 theorem exists_quotient_data (h3 : Asc76.Asc76Theorem3Large) {B : Subgroup G} (hLB : L ≤ B)
@@ -188,8 +177,8 @@ theorem exists_quotient_data (h3 : Asc76.Asc76Theorem3Large) {B : Subgroup G} (h
     by rw [← map_mul, ← map_mul, show zB * tB = tB * zB from Subtype.ext hzt],
     mem_map_of_mem π (show zB ∈ RsB from H.z_mem_Rs), le_inf hDC hDK, hPD, hRsB2.map π, ?_, ?_,
     hsolv⟩
-  · rw [← Nat.card_congr eD.toEquiv, ← Nat.card_congr eRs.toEquiv, card_conjugate]
-  · exact isDihedralTwoGroup_of_mulEquiv (eRs.trans eD) H.isDihedralTwoGroup_Rs
+  · rw [← Nat.card_congr eD.toEquiv, ← Nat.card_congr eRs.toEquiv, GH74.GLS.Stage1.Thm3.Sec8.conjugate_card]
+  · exact AschbacherTheorem5.SectionSix.BarTools.isDihedral_of_equiv (eRs.trans eD) H.isDihedralTwoGroup_Rs
 
 end Hyp
 

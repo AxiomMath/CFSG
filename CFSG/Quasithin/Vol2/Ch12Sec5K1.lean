@@ -55,7 +55,7 @@ theorem exists_k1 (h1222 : Stmt12_2_2) (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h3
   have hTL₁ := T_le_normalizer_l1 h1222 F hH
   have hL₁G₁ : li L F.V1 ≤ Subgroup.normalizer (F.V1 : Set G) := S125K6.li_le_normalizer L _
   have hS : QuasithinUnique.IsSylowTwoOf T (Subgroup.normalizer (F.V1 : Set G)) :=
-    isSylowTwoOf_of_quasithinIsSylowTwo hyp.sylow hTV₁
+    isSylowTwoOf_of_isSylowTwo hyp.sylow hTV₁
   have hcard := S125L9a.card_V1 F
   have hO : pCoreOf 2 (Subgroup.normalizer (F.V1 : Set G)) ≠ ⊥ := by
     intro hb

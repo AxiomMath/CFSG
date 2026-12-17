@@ -9,6 +9,7 @@ public import CFSG.Timmesfeld.ARS.Sec12Center
 public import CFSG.Timmesfeld.ARS.Sec13Closed
 public import CFSG.Timmesfeld.ARS.Sec13Maximal
 public import CFSG.Timmesfeld.Special.TwoCore
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -25,29 +26,6 @@ private def AllTrans {n : ℕ} {F : Type} [Field F]
 private def Visible {n : ℕ} {F : Type} [Field F]
     (a₁ a₂ x : Fin n ⊕ Fin n → F) : Prop :=
   (spForm n F).β a₁ x ≠ 0 ∨ (spForm n F).β a₂ x ≠ 0
-
-private theorem spForm_β_smul_left {n : ℕ} {F : Type} [Field F]
-    (c : F) (u v : Fin n ⊕ Fin n → F) :
-    (spForm n F).β (c • u) v = c * (spForm n F).β u v := by
-  rw [(spForm n F).smul_left]
-  rfl
-
-private theorem spForm_β_symm {n : ℕ} {F : Type} [Field F] [CharP F 2]
-    (x y : Fin n ⊕ Fin n → F) :
-    (spForm n F).β x y = (spForm n F).β y x := by
-  have h0 : (spForm n F).β x y + (spForm n F).β y x = 0 := by
-    have h := spForm_self n F (x + y)
-    simpa [(spForm n F).add_left, (spForm n F).add_right, spForm_self, add_assoc, add_comm,
-      add_left_comm] using h
-  have h1 : (spForm n F).β y x = -(spForm n F).β x y := by
-    rw [eq_neg_iff_add_eq_zero, add_comm]
-    exact h0
-  rw [h1, CharTwo.neg_eq]
-
-private theorem add_self_eq_zero_vec {n : ℕ} {F : Type} [Field F] [CharP F 2]
-    (v : Fin n ⊕ Fin n → F) : v + v = 0 := by
-  funext i
-  exact CharTwo.add_self_eq_zero (v i)
 
 private theorem cm_spForm_eq_β {n : ℕ} {F : Type} [Field F]
     (v w : Fin n ⊕ Fin n → F) :
@@ -213,7 +191,7 @@ private theorem allTrans_add_of_mem_span_of_visible {n : ℕ} {F : Type} [Field 
       have hres := allTrans_add_of_β_ne_zero hrad hxd hsum had
       have heq : (x + a₁) + (a + a₁) = x + a := by
         have h : (x + a₁) + (a + a₁) = x + a + (a₁ + a₁) := by abel
-        rw [h, add_self_eq_zero_vec a₁, add_zero]
+        rw [h, add_self_vec a₁, add_zero]
       rwa [heq] at hres
     · have ha₂ : a₂ ∈ Submodule.span F {a₁, a₂} := Submodule.subset_span (by simp)
       have hxd : AllTrans H (x + a₂) := allTrans_add_of_β_ne_zero hrad hx ha₂ h2
@@ -224,7 +202,7 @@ private theorem allTrans_add_of_mem_span_of_visible {n : ℕ} {F : Type} [Field 
       have hres := allTrans_add_of_β_ne_zero hrad hxd hsum had
       have heq : (x + a₂) + (a + a₂) = x + a := by
         have h : (x + a₂) + (a + a₂) = x + a + (a₂ + a₂) := by abel
-        rw [h, add_self_eq_zero_vec a₂, add_zero]
+        rw [h, add_self_vec a₂, add_zero]
       rwa [heq] at hres
   · exact allTrans_add_of_β_ne_zero hrad hx ha hax
 
@@ -394,7 +372,7 @@ private theorem allTrans_of_mem_perp_ne_zero {n : ℕ} {F : Type} [Field F] [Cha
   have hres := allTrans_add_of_β_eq_one hu huvP hsum
   have heq : u + (u + v) = v := by
     have h : u + (u + v) = v + (u + u) := by abel
-    rw [h, add_self_eq_zero_vec u, add_zero]
+    rw [h, add_self_vec u, add_zero]
   rwa [heq] at hres
 
 private theorem allTrans_all {n : ℕ} {F : Type} [Field F] [CharP F 2]
@@ -454,7 +432,7 @@ private theorem allTrans_b₁ {n : ℕ} {F : Type} [Field F] [CharP F 2]
     rw [h1', h2', zero_smul, one_smul, add_zero]
     have heq : a₂ + b₁ + a₂ = b₁ := by
       have h : a₂ + b₁ + a₂ = b₁ + (a₂ + a₂) := by abel
-      rw [h, add_self_eq_zero_vec a₂, add_zero]
+      rw [h, add_self_vec a₂, add_zero]
     rw [heq]
   rwa [h4] at h3
 
@@ -489,7 +467,7 @@ private theorem allTrans_b₂ {n : ℕ} {F : Type} [Field F] [CharP F 2]
     rw [h1', h2', one_smul, zero_smul, add_zero]
     have heq : a₁ + b₂ + a₁ = b₂ := by
       have h : a₁ + b₂ + a₁ = b₂ + (a₁ + a₁) := by abel
-      rw [h, add_self_eq_zero_vec a₁, add_zero]
+      rw [h, add_self_vec a₁, add_zero]
     rw [heq]
   rwa [h4] at h3
 

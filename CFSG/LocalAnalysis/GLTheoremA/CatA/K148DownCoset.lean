@@ -26,7 +26,7 @@ theorem k148_ker_le {J I : Subgroup G} (hIJ : I ≤ J) :
   have hcop : Nat.Coprime 3 (Nat.card ((GLAPPrimeCore 3 ↥J).comap (Subgroup.inclusion hIJ))) :=
     Nat.Coprime.coprime_dvd_right
       (Subgroup.card_comap_dvd_of_injective _ _ (Subgroup.inclusion_injective hIJ))
-      (CFSG.coprime_card_pPrimeCore 3 ↥J)
+      (MI.pPrimeCore_coprime_card_any 3 ↥J)
   have hle : (GLAPPrimeCore 3 ↥J).comap (Subgroup.inclusion hIJ) ≤ GLAPPrimeCore 3 ↥I :=
     le_sSup ⟨inferInstance, hcop⟩
   exact hle (Subgroup.mem_comap.2 hO)
@@ -64,8 +64,8 @@ theorem k148_fix_lift {J : Subgroup G} {d : G} (hdN : d ∈ Subgroup.normalizer 
     rw [lemma102_conjQ_mk] at h1
     have h3 : (a⁻¹ * lemma102_conjHomL hdN a : ↥J) ∈ GLAPPrimeCore 3 ↥J := by
       rw [← QuotientGroup.eq_one_iff, QuotientGroup.mk_mul, QuotientGroup.mk_inv, h1, inv_mul_cancel]
-    have h4 := (lemma102_mem_glaPPrimeCore_iff (p := 3) (H := J)
-      (x := ((a⁻¹ * lemma102_conjHomL hdN a : ↥J) : G)) (a⁻¹ * lemma102_conjHomL hdN a).2).1 h3
+    have h4 := (S9.lemma93_mem_core_iff (p := 3) (I := J)
+      (y := ((a⁻¹ * lemma102_conjHomL hdN a : ↥J) : G)) (a⁻¹ * lemma102_conjHomL hdN a).2).1 h3
     rw [Subgroup.coe_mul, Subgroup.coe_inv, lemma102_conjHomL_val] at h4
     exact h4
   have hT : ¬ 3 ∣ Nat.card (GLAPPrimeCoreOf 3 J) := fun h =>
@@ -81,7 +81,7 @@ theorem k148_fix_lift {J : Subgroup G} {d : G} (hdN : d ∈ Subgroup.normalizer 
     exact hmem
   obtain ⟨n, hn, hfix⟩ := td4g2_fix_lift (GLAPPrimeCoreOf 3 J) hT hg3 hgT haT hc
   rw [inv_inv] at hfix
-  have hnJ : n ∈ J := lemma102_core_le (p := 3) J hn
+  have hnJ : n ∈ J := HardMathSupport.Solomon.UniquenessMaximal.glaPPrimeCoreOf_le (p := 3) J hn
   have hy'J : (a : G) * n ∈ J := J.mul_mem a.2 hnJ
   have hcomm : d * ((a : G) * n) = ((a : G) * n) * d := by
     calc d * ((a : G) * n) = d * (d⁻¹ * ((a : G) * n) * d) := by rw [hfix]
@@ -89,7 +89,7 @@ theorem k148_fix_lift {J : Subgroup G} {d : G} (hdN : d ∈ Subgroup.normalizer 
   refine ⟨⟨(a : G) * n, hy'J⟩, ?_, hcomm⟩
   rw [QuotientGroup.eq]
   have hnO : (⟨n, hnJ⟩ : ↥J) ∈ GLAPPrimeCore 3 ↥J :=
-    (lemma102_mem_glaPPrimeCore_iff (p := 3) (H := J) (x := n) hnJ).2 hn
+    (S9.lemma93_mem_core_iff (p := 3) (I := J) (y := n) hnJ).2 hn
   have heq : (⟨(a : G) * n, hy'J⟩ : ↥J)⁻¹ * a = (⟨n, hnJ⟩ : ↥J)⁻¹ :=
     Subtype.ext (by simp only [Subgroup.coe_mul, Subgroup.coe_inv]; group)
   rw [heq]

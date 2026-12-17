@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Background.C58Core
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -83,7 +86,7 @@ theorem exists_conj_not_le_centralizer [Finite G] {M₀ : Subgroup G} (hNC : NoC
       have h1 := hall (x * g⁻¹) (mul_mem hx (inv_mem (hTM₀ hg)))
       rw [← conjSubgroup_conjSubgroup] at h1
       have h2 := (le_centralizer_iff_conj g).mp h1
-      rwa [conjSubgroup_inv_conjSubgroup] at h2
+      rwa [E3.conjSubgroup_inv_conj] at h2
     exact (le_inf hxH hxC).trans hcfg.CH
   have hU₀Q : U₀ ≤ pCoreOf 2 H := by
     refine conjClosure_le fun m hm u hu => ?_
@@ -108,7 +111,7 @@ theorem exists_conj_not_le_centralizer [Finite G] {M₀ : Subgroup G} (hNC : NoC
       have := mem_conjClosure (inv_mem (hTM₀ hg)) hw
       simpa using this
     intro k hk
-    exact B6.mem_normalizer_of_forall_mem (fun u hu => key k hk u hu)
+    exact r5e_mem_normalizer_of_conj (fun u hu => key k hk u hu)
       (fun u hu => by simpa using key k⁻¹ (inv_mem hk) u hu)
   have hHU₀ : H ≤ normalizer (U₀ : Set G) := by
     refine hH.trans (sup_le ?_ (hTM₀.trans hM₀U₀))
@@ -169,22 +172,22 @@ theorem exists_good_elt [Finite G] {M₀ : Subgroup G} (hNC : NoCommonNormal R H
   have hT₁S : T₁ ≤ normalizer (S : Set G) := inf_le_left.trans (hTM₀.trans hM₀S)
   have hT₁U : T₁ ≤ normalizer (U₁ : Set G) := inf_le_right.trans (IsA4Block.normalizer_le hA)
   have hT₁Q : T₁ ≤ normalizer (Q : Set G) := fun t ht =>
-    mem_normalizer_inf (hT₁S ht) (mem_normalizer_centralizer (hT₁U ht))
+    mem_normalizer_inf_of_mem (hT₁S ht) (mem_normalizer_centralizer_of_mem (hT₁U ht))
   have hT₁D : T₁ ≤ normalizer (D : Set G) := fun t ht =>
-    mem_normalizer_inf (hT₁Q ht) (mem_normalizer_centralizer ht.2)
+    mem_normalizer_inf_of_mem (hT₁Q ht) (mem_normalizer_centralizer_of_mem ht.2)
   have hT₁F : T₁ ≤ normalizer (F : Set G) := fun t ht =>
     conjSubgroup_eq_iff_mem_normalizer.mp (conjSubgroup_sqSub_of_mem_normalizer (hT₁D ht))
   have hT₁N' : T₁ ≤ N' := fun t ht => ⟨⟨hTM₀ ht.1, hT₁F ht⟩, hT₁Q ht⟩
   have hT₁M₁ : T₁ ≤ M₁ := hT₁N'.trans inf_le_left
   have hT₁2 : IsPGroup 2 T₁ := hT2.to_le inf_le_left
-  obtain ⟨T₀, hT₀, hT₁T₀⟩ := A4.exists_isSylowTwoOf_ge hT₁M₁ hT₁2
+  obtain ⟨T₀, hT₀, hT₁T₀⟩ := Loc442Q.exists_sylowTwo_ge hT₁M₁ hT₁2
   have hT₀N' : ¬ T₀ ≤ N' := by
     intro hle
     apply hT₀.2.2
     show 2 ∣ T₀.relIndex M₁
     rw [← Subgroup.relIndex_mul_relIndex T₀ N' M₁ hle inf_le_left, hidx]
     exact dvd_mul_left 2 _
-  obtain ⟨x, hxT₀, hxN'⟩ := IsConcreteLE.not_le_iff_exists.mp hT₀N'
+  obtain ⟨x, hxT₀, hxN'⟩ := not_le_iff_exists_mem_notMem.mp hT₀N'
   have hxM₁ : x ∈ M₁ := hT₀.1 hxT₀
   have hxQ : x ∉ normalizer (Q : Set G) := fun h => hxN' ⟨hxM₁, h⟩
   set Tsyl : Sylow 2 G := hT.1.toSylow hT.2 with hTsyldef

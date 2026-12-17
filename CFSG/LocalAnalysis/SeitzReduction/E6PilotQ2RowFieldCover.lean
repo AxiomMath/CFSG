@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotQ2RowOverlap
 import CFSG.Dihedral.DisconnectedInvolutionGraph.OddCore
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -24,8 +27,8 @@ theorem perfectCore_centralizerPerfectCore_inf_centralizer_nonsplit_E6 {t : G} {
     {X : Subgroup G} (hX : X = (A.map e.symm.toMonoidHom).map L.subtype) {D : Subgroup G}
     (hDe : D = ((a5Levi K).map e.symm.toMonoidHom).map L.subtype) :
     perfectCore (centralizerPerfectCore X ⊓ centralizer ({t} : Set G)) = D := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hw.card_eq
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hw.card_eq
+  have := finite_of_card_eq_two_pow hw.card_eq
+  have := charTwo_of_natCard_eq_two_pow hw.card_eq
   have htC := hw.mem_centralizer
   obtain ⟨hcent, -, hAD⟩ := centralizer_nonsplit_E6 hAJ hA hcyc
   have hDperf : ⁅D, D⁆ = D := by
@@ -53,7 +56,7 @@ theorem perfectCore_centralizerPerfectCore_inf_centralizer_nonsplit_E6 {t : G} {
   have hXD : X ≤ centralizer (D : Set G) := le_centralizer_iff.mp hDH
   have hXX : X ≤ centralizer (X : Set G) := by
     rw [hX]
-    exact F4Pilot.map_map_symm_le_centralizer e (F4Pilot.le_centralizer_self_of_isCyclic hcyc)
+    exact F4Pilot.map_map_symm_le_centralizer e (le_centralizer_self_of_isCyclic hcyc)
   calc P = ⁅P, P⁆ := hP.symm
     _ ≤ ⁅X ⊔ D, X ⊔ D⁆ := by
       rw [← hLX]
@@ -72,9 +75,9 @@ theorem exists_surjective_centralizerPerfectCore_nonsplit_E6_two {t : G} (hw : F
     ∃ p : centralizerPerfectCore X →* a5Levi K₂, Function.Surjective p ∧
       p.ker ≤ center (centralizerPerfectCore X) ∧ Odd (Nat.card p.ker) := by
   have hK2 : Nat.card K = 2 := by rw [hw.card_eq, pow_one]
-  have := F4Pilot.finite_of_natCard_eq_two_pow hw.card_eq
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hw.card_eq
-  have : CharP K₂ 2 := F4Pilot.charP_two_of_natCard_eq_two_pow (f := 2) (by rw [hK₂]; norm_num)
+  have := finite_of_card_eq_two_pow hw.card_eq
+  have := charTwo_of_natCard_eq_two_pow hw.card_eq
+  have : CharP K₂ 2 := charTwo_of_natCard_eq_two_pow (f := 2) (by rw [hK₂]; norm_num)
   have htC := hw.mem_centralizer
   have htt : t * t = 1 := by rw [← sq, ← hw.orderOf_eq, pow_orderOf_eq_one]
   have hA' : Nat.card A = Nat.card K + 1 := by rw [hA, hK2]
@@ -108,7 +111,7 @@ theorem exists_surjective_centralizerPerfectCore_nonsplit_E6_two {t : G} (hw : F
     exact Subtype.ext (mem_centralizer_singleton_iff.1 (hDt (mem_subgroupOf.1 hd)))
   obtain ⟨-, hsyl, -⟩ := neighbour_standard_E6_nonsplit_of_one_le hw.standard.standard htC
     hw.orderOf_eq hw.inf_eq le_rfl hw.card_eq e hAJ hA' hcyc hX htX hDe
-  obtain ⟨F, _, _, hF, ⟨eF⟩⟩ := LinearPilot.exists_projectiveSL_equiv_of_lieModel_PSL hmodel
+  obtain ⟨F, _, _, hF, ⟨eF⟩⟩ := LocalAnalysis.ComponentInitial.LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hmodel
   have hOut : Group.IsSolvable (Outer Kb) :=
     LinearPilot.isSolvable_outer_of_mulEquiv (by norm_num) eF
   have hcore := LinearPilot.perfectCore_top_eq_of_isComponent
@@ -168,8 +171,8 @@ theorem exists_normalized_cover_nonsplit_E6_two {K₂ : Type} [Field K₂] [Fini
         (y : G) = ((e.symm (x : adjointGroup .E6 (fixSubfield σ)) : L) : G) ∧
           p y = leviInclusion σ .high x := by
   have hK2 : Nat.card (fixSubfield σ) = 2 := by rw [hw.card_eq, pow_one]
-  have := F4Pilot.finite_of_natCard_eq_two_pow hw.card_eq
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hw.card_eq
+  have := finite_of_card_eq_two_pow hw.card_eq
+  have := charTwo_of_natCard_eq_two_pow hw.card_eq
   have hK₂ : Nat.card K₂ = 4 := by rw [hq.card_eq]; norm_num
   have hA' : Nat.card A = Nat.card (fixSubfield σ) + 1 := by rw [hA, hK2]
   have hcyc : IsCyclic A := by

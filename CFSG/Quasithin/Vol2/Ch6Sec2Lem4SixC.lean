@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Vol2.Ch6Sec2Lem4SixB
 public import CFSG.Quasithin.Vol2.Ch11SecD556A
 public import CFSG.Quasithin.H13.U3S1348H
 public import CFSG.Quasithin.Vol2.Ch6Sec2Lem4
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -30,16 +32,16 @@ theorem res624Six_of (h36 : A36ForSQTK) (h37 : A37ForSQTK) : Res624Six := by
     rw [h0, Subgroup.card_bot] at hU4
     omega
   have hVab := h.toHyp611.isElemAbelian
-  have hU2 : IsPGroup 2 U := (B2F.isPGroup_of_isElemAbelian hVab).to_le hUV
+  have hU2 : IsPGroup 2 U := (G92.isPGroup_two_of_elem hVab).to_le hUV
   have hHN : H ≤ N := Subgroup.centralizer_le_normalizer _
   have hUH : U ≤ H := fun u hu => Subgroup.mem_centralizer_iff.mpr fun u' hu' =>
-    B2F.isElemAbelian_comm hVab (hUV hu') (hUV hu)
+    LocalAnalysis.RankThreeTheoremC.parity_comm hVab (hUV hu') (hUV hu)
   have hUO : U ≤ O := CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hUH hHN hU2
   have hO1 : O ≠ ⊥ := fun h0 => hU1 (eq_bot_iff.mpr (h0 ▸ hUO))
   have hO2 : IsPGroup 2 O := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H
   have hOH : O ≤ H := CFSG.LieType.BorelTits.pCoreOf_le 2 H
   have hON : N ≤ Subgroup.normalizer (O : Set G) := fun n hn =>
-    CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 H (mem_normalizer_centralizer_ch62 hn)
+    CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 H (mem_normalizer_centralizer_of_mem_normalizer hn)
   have hKH : K ≤ H := le_of_mem_cComp hK
   have hK'H : K' ≤ H := le_of_mem_cComp hK'
   have h3LU : 3 ∣ Nat.card LU := ⟨_, hLU⟩
@@ -57,7 +59,7 @@ theorem res624Six_of (h36 : A36ForSQTK) (h37 : A37ForSQTK) : Res624Six := by
     have := (Nat.prime_dvd_prime_iff_eq Nat.prime_three Nat.prime_two).mp
       (Nat.Prime.dvd_of_dvd_pow Nat.prime_three h2)
     omega
-  have hdNH : d ∈ Subgroup.normalizer (H : Set G) := mem_normalizer_centralizer_ch62 hdN
+  have hdNH : d ∈ Subgroup.normalizer (H : Set G) := mem_normalizer_centralizer_of_mem_normalizer hdN
   have hnab : ∃ a b : G, a * b ≠ b * a := h.nonabelian
   have hcommC : ∀ J J' : Subgroup G, J ∈ cComp H → J' ∈ cComp H → J ≠ J' → ⁅J, J'⁆ ≤ O :=
     fun J J' hJ hJ' hne' => commutator_le_pCoreOf_of_ne
@@ -128,7 +130,7 @@ theorem res624Six_of (h36 : A36ForSQTK) (h37 : A37ForSQTK) : Res624Six := by
     intro J hJN' x hx hx3 hnc c hc hcc
     obtain ⟨k, hk, hxk⟩ := hnc
     by_contra hc1
-    obtain ⟨i, hi⟩ := mem_zpowers_of_ne_one624 (hπo x _ hx3) hc hc1
+    obtain ⟨i, hi⟩ := s1t_mem_zpowers_of_prime (hπo x _ hx3) hc hc1
     apply hxk
     rw [← hπcomm x k (hJN' hx) (hJN' hk)]
     have := (hcc k hk).zpow_left i
@@ -248,7 +250,7 @@ theorem res624Six_of (h36 : A36ForSQTK) (h37 : A37ForSQTK) : Res624Six := by
         have hb1 : (π ⟨e₂, hJN hJ h₂⟩) ^ j = 1 := by
           by_contra hb1
           apply hnot
-          have h1 := mem_zpowers_of_ne_one624 (hπo e₂ _ ho₂) ⟨j, rfl⟩ hb1
+          have h1 := s1t_mem_zpowers_of_prime (hπo e₂ _ ho₂) ⟨j, rfl⟩ hb1
           have h2 : (π ⟨e₂, hJN hJ h₂⟩) ^ j ∈ Subgroup.zpowers (π ⟨e₁, hJN hJ h₁⟩) := by
             rw [hb']
             exact Subgroup.inv_mem _ ⟨i, rfl⟩
@@ -297,7 +299,7 @@ theorem res624Six_of (h36 : A36ForSQTK) (h37 : A37ForSQTK) : Res624Six := by
         eq_inv_of_mul_eq_one_right habe
       have he1 : e = 1 := by
         by_contra he1
-        obtain ⟨k, hk⟩ := mem_zpowers_of_ne_one624 (hπo d hdN hd3) he he1
+        obtain ⟨k, hk⟩ := s1t_mem_zpowers_of_prime (hπo d hdN hd3) he he1
         have hwH : (w ^ i * w' ^ j)⁻¹ ^ k ∈ H := by
           refine H.zpow_mem (H.inv_mem (H.mul_mem (H.zpow_mem (hKH hwK) i)
             (H.zpow_mem (hK'H hw'K') j))) k

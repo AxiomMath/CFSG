@@ -4,6 +4,9 @@ public import Mathlib.Data.Set.Card
 public import Mathlib.LinearAlgebra.Matrix.Symmetric
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -85,12 +88,10 @@ theorem rf_comm_of_bf {a b : Fin n → ZMod 3} (h : bf C a b = 0) (h' : bf C b a
   simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
   ring
 
-private theorem sq_one_of_ne : ∀ x : ZMod 3, x ≠ 0 → x * x = 1 := by decide
-
 theorem rf_braid (hC : C.IsSymm) {a b : Fin n → ZMod 3} (ha : bf C a a = 2) (hb : bf C b b = 2)
     (h : bf C a b ≠ 0) : rf C a * rf C b * rf C a = rf C b * rf C a * rf C b := by
   rw [rf_conj hC ha, rf_conj hC hb, bf_symm hC b a]
-  have hu := sq_one_of_ne _ h
+  have hu := zmod3_sq_eq_one _ h
   have e : b - bf C a b • a = (-bf C a b) • (a - bf C a b • b) := by
     rw [smul_sub, smul_smul, neg_mul, hu, neg_smul, neg_smul, one_smul]
     abel
@@ -107,15 +108,13 @@ private theorem smul_eq_zero3 {u : ZMod 3} {v : Fin n → ZMod 3} (h : u • v =
   by_cases hu : u = 0
   · exact Or.inl hu
   · right
-    rw [← one_smul (ZMod 3) v, ← sq_one_of_ne u hu, ← smul_smul, h, smul_zero]
+    rw [← one_smul (ZMod 3) v, ← zmod3_sq_eq_one u hu, ← smul_smul, h, smul_zero]
 
 theorem rf_fix {c : Fin n → ZMod 3} (hc : bf C c c = 2) (x : Fin n → ZMod 3) :
     rf C c *ᵥ x = x ↔ c ⬝ᵥ x = 0 := by
   rw [rf_mulVec, sub_eq_self]
   refine ⟨fun h => (smul_eq_zero3 h).resolve_right (mulVec_ne_zero hc), fun h => ?_⟩
   rw [h, zero_smul]
-
-private theorem sq_cases : ∀ x : ZMod 3, x * x = 1 → x = 1 ∨ x = -1 := by decide
 
 private theorem key2 : ∀ x : ZMod 3, x * (x * 2) = 2 → x * x = 1 := by decide
 
@@ -130,7 +129,7 @@ theorem rf_inj {a b : Fin n → ZMod 3} (ha : bf C a a = 2) (hb : bf C b b = 2)
     by_contra hc
     push Not at hc
     exact mulVec_ne_zero ha (funext hc)
-  have hsq := sq_one_of_ne _ hp
+  have hsq := zmod3_sq_eq_one _ hp
   have hab : a = ((C *ᵥ b) p * (C *ᵥ a) p) • b := by
     funext q
     have h1 : a q * (C *ᵥ a) p = b q * (C *ᵥ b) p := by
@@ -147,7 +146,7 @@ theorem rf_inj {a b : Fin n → ZMod 3} (ha : bf C a a = 2) (hb : bf C b b = 2)
       rw [hab, mulVec_smul, dotProduct_smul, smul_dotProduct, smul_eq_mul, smul_eq_mul]
     rw [ha, hb] at e
     exact key2 l e.symm
-  rcases sq_cases l hll with h1 | h1
+  rcases zmod_sq_eq_one l hll with h1 | h1
   · left
     rw [hab, h1, one_smul]
   · right
@@ -161,13 +160,13 @@ theorem rf_ne_comm (hC : C.IsSymm) {a b : Fin n → ZMod 3} (ha : bf C a a = 2)
     rw [← rf_conj hC ha, h, mul_assoc, rf_mul_self ha, mul_one]
   have hn : bf C (b - bf C a b • a) (b - bf C a b • a) = 2 := by
     have hs := bf_symm hC a b
-    have hu := sq_one_of_ne _ h0
+    have hu := zmod3_sq_eq_one _ h0
     unfold bf at ha hb hs ⊢
     simp only [mulVec_sub, mulVec_smul, dotProduct_sub, sub_dotProduct, dotProduct_smul,
       smul_dotProduct, smul_eq_mul, ha, hb]
     rw [← hs]
     ring
-  have hu := sq_one_of_ne _ h0
+  have hu := zmod3_sq_eq_one _ h0
   rcases rf_inj hn hb e with e1 | e1
   · have e2 : bf C a b • a = 0 := by
       have e3 : bf C a b • a = -((b - bf C a b • a) - b) := by abel
@@ -189,7 +188,7 @@ theorem rf_ne_comm (hC : C.IsSymm) {a b : Fin n → ZMod 3} (ha : bf C a a = 2)
         rw [h3, mul_neg_one]
       calc a = bf C a b • (b + b) := e4
         _ = (-bf C a b) • b := by rw [← two_smul (ZMod 3) b, smul_smul, h2]
-    rcases sq_cases _ hu with h1 | h1
+    rcases zmod_sq_eq_one _ hu with h1 | h1
     · apply hab'
       rw [e2, h1, neg_one_smul]
     · apply hab

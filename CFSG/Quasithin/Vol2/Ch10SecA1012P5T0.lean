@@ -25,13 +25,13 @@ theorem T0_le_sup
     B6.isSylowTwoOf_inf_normal ⟨le_sup_right, hloc.1, hloc.2.2.1⟩ (fsuL0_le_sup T L)
       (sup_le ((le_fsuL0 T L).trans Subgroup.le_normalizer) (le_fsuM T L))
   have hsyl₁ : IsSylowTwoOf S₁ ⊤ :=
-    isSylowTwoOf_map_of_surjective (isSylowTwoOf_inf hloc) _ (QuotientGroup.mk'_surjective _)
+    L619.isSylowTwoOf_map_surj (isSylowTwoOf_inf hloc) _ (QuotientGroup.mk'_surjective _)
   have hTLt : IsSylowTwoOf (T ⊓ CFSG.conjugate L t) (CFSG.conjugate L t) := by
     have h := B6.isSylowTwoOf_inf_normal hL0syl (conjugate_le_fsuL0 ht)
       (fsuL0_le_normalizer_conjugate hloc (le_fsuM T L ht))
     rwa [inf_assoc, inf_eq_right.mpr (conjugate_le_fsuL0 ht)] at h
   have hsyl₂ : IsSylowTwoOf S₂ ⊤ :=
-    isSylowTwoOf_map_of_surjective hTLt _ (QuotientGroup.mk'_surjective _)
+    L619.isSylowTwoOf_map_surj hTLt _ (QuotientGroup.mk'_surjective _)
   have hφT0 : ((T0 T L).subgroupOf (fsuL0 T L)).map φ = S₁.prod S₂ := by
     refine (eq_of_isSylowTwoOf_le ?_ ?_ ?_).symm
     · refine ⟨le_top, ?_, ?_⟩

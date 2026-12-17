@@ -2,6 +2,7 @@ module
 
 public import CFSG.Monster.B.TwoA.Fischer.CliqueModuleIso
 public import CFSG.Monster.B.TwoA.Fischer.CliqueModuleIrred
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -21,7 +22,7 @@ variable {S V : Type*} [Group S] {act : S →* Equiv.Perm V} {lab : V → S} {Y 
   add_mem' {x y} hx hy := N.mul_mem hx hy
   zero_mem' := N.one_mem
   smul_mem' c x hx := by
-    rcases zmod2_cases c with rfl | rfl
+    rcases CFSG.zmod2_cases c with rfl | rfl
     · rw [zero_smul]
       exact N.one_mem
     · rw [one_smul]
@@ -103,7 +104,7 @@ theorem eq_bot_or_eq_closure
     have hy' := hS.conj_mem_closure_of_mem f.2 (Additive.toMul y).2
     have h := hS.map_conj_eq_rhoW hθ hφ f (Additive.toMul y) hy'
     rw [ofMul_toMul] at h
-    rw [Submodule.mem_comap, LinearEquiv.coe_coe, ← h]
+    rw [Submodule.mem_comap, LinearEquiv.coe_toLinearMap, ← h]
     exact ⟨Additive.ofMul ⟨_, hy'⟩, hN f f.2 _ hy, rfl⟩
   rcases hirr U hinv with h | h
   · refine Or.inl ((Subgroup.eq_bot_iff_forall N).2 fun n hn => ?_)
@@ -116,7 +117,7 @@ theorem eq_bot_or_eq_closure
     obtain ⟨y, hy, hyr⟩ : φ (Additive.ofMul ⟨r, hr⟩) ∈ U := by
       rw [h]
       exact Submodule.mem_top
-    rw [LinearEquiv.coe_coe, φ.injective.eq_iff] at hyr
+    rw [LinearEquiv.coe_toLinearMap, φ.injective.eq_iff] at hyr
     rw [SetLike.mem_coe, mem_labSubspace, hyr] at hy
     exact hy
 
@@ -165,7 +166,7 @@ theorem commutator_setStab
     rwa [Subtype.ext hyx] at hy
   have hq : (_root_.commutator (setStab act lab Y C ⧸ Rq)) = ⊤ := by
     have h := Subgroup.map_commutator ⊤ ⊤ θ.symm.toMonoidHom
-    rw [← commutator_def, commutator_M22,
+    rw [← commutator_def, Quasithin.H13.J4.commutator_M22,
       Subgroup.map_top_of_surjective _ θ.symm.surjective, ← commutator_def] at h
     exact h.symm
   have hmap : (_root_.commutator (setStab act lab Y C)).map (QuotientGroup.mk' Rq) = ⊤ := by
@@ -190,7 +191,7 @@ theorem center_setStab
       obtain ⟨f, rfl⟩ := QuotientGroup.mk_surjective x
       rw [← map_mul, ← map_mul, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul,
         Subgroup.mem_center_iff.1 hz f]
-    rw [center_M22, Subgroup.mem_bot, MulEquiv.map_eq_one_iff, QuotientGroup.eq_one_iff,
+    rw [Quasithin.H13.J4.center_M22, Subgroup.mem_bot, MulEquiv.map_eq_one_iff, QuotientGroup.eq_one_iff,
       Subgroup.mem_subgroupOf, hcl] at h1
     exact h1
   rcases hirrR (Subgroup.closure (lab '' C) ⊓ Subgroup.centralizer (setStab act lab Y C))

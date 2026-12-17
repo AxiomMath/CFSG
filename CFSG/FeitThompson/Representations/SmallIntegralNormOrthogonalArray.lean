@@ -22,13 +22,6 @@ theorem cfInner_eq_classFunInner (f h : G → ℂ) :
     cfInner f h = CauchySchwarzProjection.classFunInner f h := by
   rw [cfInner_def, CauchySchwarzProjection.classFunInner_apply, Nat.card_eq_fintype_card]
 
-theorem IsOrthonormalFamily.cfInner_eq_ite {ι : Type*} [DecidableEq ι] {η : ι → G → ℂ}
-    (hη : IsOrthonormalFamily η) (i j : ι) :
-    cfInner (η i) (η j) = if i = j then 1 else 0 := by
-  by_cases h : i = j
-  · subst h; simp [hη.cfInner_self i]
-  · simp [h, isOrthogonal_iff.1 (hη.isOrthogonal h)]
-
 theorem sum_norm_sq_cfInner_le {ι : Type*} [Fintype ι] [DecidableEq ι] {η : ι → G → ℂ}
     (hη : IsOrthonormalFamily η) (f : G → ℂ) :
     ∑ k, ‖cfInner f (η k)‖ ^ 2 ≤ (cfInner f f).re := by

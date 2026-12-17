@@ -14,15 +14,6 @@ section Kernel
 
 variable {K : Type} [Field K] [Finite K] {n : ℕ}
 
-theorem conjAut_eq_one_iff_of_three_le (hn : 3 ≤ n) (A : GL (Fin n) K) :
-    conjAut n K A = 1 ↔ ∃ u : Kˣ, A = GeneralLinearGroup.scalar (Fin n) u := by
-  constructor
-  · intro h
-    obtain ⟨-, c, hc⟩ := eq_one_of_conjAut_mul_fieldAut_eq_one hn A 1 (by rw [map_one, mul_one, h])
-    exact ⟨c, hc.symm⟩
-  · rintro ⟨u, rfl⟩
-    exact conjAut_scalar u
-
 end Kernel
 
 section Lifts

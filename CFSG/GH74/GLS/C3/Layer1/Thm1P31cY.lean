@@ -37,7 +37,7 @@ theorem kBar_comm_of_map_comm (Λ : Subgroup Y) (a c : ↥Λ)
     Odd.of_dvd_nat (Nat.coprime_two_left.1 (pPrimeCore_coprime_card (p := 2) (G := Y)))
       (Subgroup.card_dvd_of_injective ι hι)
   have hle : N' ≤ pPrimeCore 2 ↥Λ :=
-    GroupTheory.le_pPrimeCore_of_normal hN'n (Nat.coprime_two_left.2 hN'odd)
+    LocalAnalysis.ComponentInitial.le_pPrimeCore hN'n (Nat.coprime_two_left.2 hN'odd)
   rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, QuotientGroup.eq]
   apply hle
   rw [Subgroup.mem_subgroupOf, ← ker_barMk, MonoidHom.mem_ker]

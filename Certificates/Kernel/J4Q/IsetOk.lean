@@ -4,6 +4,10 @@ public import Certificates.Kernel.J4Q.IsetAll
 public import Certificates.Kernel.J4Q.X0OrbOk
 public import Certificates.Kernel.J4Q.MaskU
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Init.Prelude
+import CFSG.Shared.Certificates.Kernel.J4Q.X0Orb
 
 public section
 
@@ -12,11 +16,6 @@ set_option maxRecDepth 400000
 namespace CertificateChecks.KernelJ4Q
 
 open CFSG.KC.J4Q CFSG.KD.J4Q CFSG.KD.IS CFSG.Sporadic.J4.QT CFSG.Sporadic.J4.QT2
-
-theorem nblt_false {a b : Nat} (h : b ≤ a) : Nat.blt a b = false := by
-  cases hb : Nat.blt a b
-  · rfl
-  · exact absurd (lt_of_blt hb) (by omega)
 
 theorem iAt_spec {k : Nat} (hk : k < 43264) : iAtK k = true := by
   have hc : Nat.div k 64 < 676 := by change k / 64 < 676; omega
@@ -29,8 +28,6 @@ theorem iAt_spec {k : Nat} (hk : k < 43264) : iAtK k = true := by
 
 theorem lpl_chk : allR 6 (fun g => andB (letterTab (letters.getD g 0) == unpackP (getN 0 LPL g))
     (letterTab (-(letters.getD g 0)) == unpackP (getN 0 LPL (Nat.mod (Nat.add g 3) 6)))) = true := by quickRfl
-
-theorem idT_eq : idT = unpackP idP := beq_iff_eq.1 (by quickRfl)
 
 theorem letConj_eq {g : Nat} (hg : g < 6) (p : Nat) :
     letConj (letters.getD g 0) (unpackP p) = unpackP (lcB g p) := by
@@ -54,41 +51,30 @@ theorem iAt_dec {k : Nat} (hk : k < 43264) :
   simp only [andB_eq, Bool.and_eq_true] at h
   obtain ⟨⟨h1, h2, h3, h4⟩, h5, ⟨h6, h7, h8⟩, h9⟩ := h
   refine ⟨fun hk1 => ?_, fun hk1 hk2 => ?_, ?_, Nat.eq_of_beq_eq_true h4, fun g hg => ?_,
-    ⟨lt_of_blt h6, lt_of_blt h7, Nat.eq_of_beq_eq_true h8⟩, fun hk2 => ?_⟩
-  · rw [nblt_false hk1] at h1
+    ⟨CFSG.lt_of_blt h6, CFSG.lt_of_blt h7, Nat.eq_of_beq_eq_true h8⟩, fun hk2 => ?_⟩
+  · rw [CFSG.blt_f hk1] at h1
     change ((iPar k).blt k && ((iLab k).blt 6 && (iKey k).beq (lcB (iLab k) (iKey (iPar k))))) = true at h1
     simp only [Bool.and_eq_true] at h1
-    exact ⟨lt_of_blt h1.1, lt_of_blt h1.2.1, Nat.eq_of_beq_eq_true h1.2.2⟩
-  · rw [nblt_false hk1, nbeq_false (by omega : Nat.succ k ≠ 43264)] at h2
-    exact lt_of_blt h2
-  · have := lt_of_blt h3
+    exact ⟨CFSG.lt_of_blt h1.1, CFSG.lt_of_blt h1.2.1, Nat.eq_of_beq_eq_true h1.2.2⟩
+  · rw [CFSG.blt_f hk1, CFSG.KC.SlpM.chk_beq_false (by omega : Nat.succ k ≠ 43264)] at h2
+    exact CFSG.lt_of_blt h2
+  · have := CFSG.lt_of_blt h3
     simpa [Nat.shiftLeft_eq] using this
   · have hg' := allR_spec h5 g hg
     beta_reduce at hg'
     simp only [orB_eq'', Bool.and_eq_true, Bool.or_eq_true] at hg'
     obtain ⟨⟨a1, a2⟩, a3⟩ := hg'
-    refine ⟨lt_of_blt a1, ?_, Nat.eq_of_beq_eq_true a3⟩
+    refine ⟨CFSG.lt_of_blt a1, ?_, Nat.eq_of_beq_eq_true a3⟩
     rcases a2 with a2 | a2
-    · exact Or.inl (lt_of_blt a2)
+    · exact Or.inl (CFSG.lt_of_blt a2)
     · exact Or.inr (Nat.le_of_ble_eq_true a2)
-  · rw [nbeq_false (by omega : Nat.succ k ≠ 43264)] at h9
-    exact lt_of_blt h9
+  · rw [CFSG.KC.SlpM.chk_beq_false (by omega : Nat.succ k ≠ 43264)] at h9
+    exact CFSG.lt_of_blt h9
 
 theorem iPL_split (k : Nat) : iPar k * 6 + iLab k = iPL k := by
   unfold iPar iLab
   change iPL k / 6 * 6 + iPL k % 6 = iPL k
   omega
-
-theorem mono_lt {f : Nat → Nat} {n : Nat} (h : ∀ a, a + 1 < n → f a < f (a + 1)) :
-    ∀ {a b : Nat}, a < b → b < n → f a < f b := by
-  intro a b hab hbn
-  induction b with
-  | zero => omega
-  | succ b ih =>
-    rcases Nat.lt_succ_iff_lt_or_eq.1 hab with h' | h'
-    · exact lt_trans (ih h' (by omega)) (h b hbn)
-    · rw [h']
-      exact h b hbn
 
 theorem iKey_inj {i j : Nat} (hi : i < 43264) (hj : j < 43264) (h : iKey i = iKey j) : i = j := by
   have hs : ∀ a, a + 1 < 43264 → iKey (iSig a) < iKey (iSig (a + 1)) := fun a ha =>
@@ -97,9 +83,9 @@ theorem iKey_inj {i j : Nat} (hi : i < 43264) (hj : j < 43264) (h : iKey i = iKe
   obtain ⟨-, hj1, hj2⟩ := (iAt_dec hj).2.2.2.2.2.1
   rw [← hi2, ← hj2] at h ⊢
   rcases Nat.lt_trichotomy (iSigI i) (iSigI j) with hl | he | hl
-  · exact absurd h (Nat.ne_of_lt (mono_lt (f := fun a => iKey (iSig a)) hs hl hj1))
+  · exact absurd h (Nat.ne_of_lt (CFSG.mono_lt (f := fun a => iKey (iSig a)) hs hl hj1))
   · rw [he]
-  · exact absurd h.symm (Nat.ne_of_lt (mono_lt (f := fun a => iKey (iSig a)) hs hl hi1))
+  · exact absurd h.symm (Nat.ne_of_lt (CFSG.mono_lt (f := fun a => iKey (iSig a)) hs hl hi1))
 
 theorem iTS_inj {i j : Nat} (hi : i < 43264) (hj : j < 43264) (h : iTS i = iTS j) : i = j :=
   iKey_inj hi hj (unpackP_inj (iAt_dec hi).2.2.1 (iAt_dec hj).2.2.1 h)
@@ -161,7 +147,7 @@ theorem iset_ok : chkIset = true := by
   · obtain ⟨k, hk, rfl⟩ := mem_iset.1 ht
     refine ⟨?_, fun ℓ hℓ => ?_⟩
     · unfold iTS
-      rw [← compB_sound, (iAt_dec hk).2.2.2.1, ← idT_eq]
+      rw [← compB_sound, (iAt_dec hk).2.2.2.1, ← idT_U]
     obtain ⟨g, hg, rfl⟩ : ∃ g < 6, letters.getD g 0 = ℓ := by
       simp only [letters, List.mem_cons, List.not_mem_nil, or_false] at hℓ
       rcases hℓ with rfl | rfl | rfl | rfl | rfl | rfl

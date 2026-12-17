@@ -13,6 +13,8 @@ public import CFSG.LocalAnalysis.StandardType.GGR4JNCDefs
 public import CFSG.LocalAnalysis.StandardType.GGSixLSixSevenA3ExcRank
 import CFSG.LocalAnalysis.StandardType.GGKGForkLinNsB
 import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyOrthTorus
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -117,7 +119,7 @@ theorem ggTwTorusAutKnown_of_families :
   · have h := ggTwSL_label (r := 3) le_rfl h3
     rwa [h48] at h
   · have h := ggTwOm_label (r := 3) hf le_rfl (by
-      rcases three_dvd_two_pow_pred_or_succ f with h | h
+      rcases ltqS1_three_dvd f with h | h
       · exact Or.inl h
       · exact Or.inr ⟨by decide, h⟩)
     rwa [h48] at h

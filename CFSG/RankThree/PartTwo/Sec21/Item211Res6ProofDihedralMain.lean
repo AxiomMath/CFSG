@@ -3,6 +3,11 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.Item211Res6ProofDihedral
 public import CFSG.RankThree.PartTwo.Sec21.Item211Res6ProofBlockCommon
 public import CFSG.RankThree.PartTwo.Sec21.Item211Res6ProofLinBasics
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -162,7 +167,7 @@ theorem outerCentConcl_of_dihedral [Finite K] (hK2 : (2 : K) ≠ 0)
     apply upper_mul_eq_of_fixed hK2 hg hZ
     rw [← ht'eq]
     apply conj_injective_three
-    rw [← mul_conj_mul_inv', Subgroup.mem_centralizer_iff.mp hZT t' ht', mul_inv_cancel_right]
+    rw [← Fischer.mul_conj_mul_inv, Subgroup.mem_centralizer_iff.mp hZT t' ht', mul_inv_cancel_right]
   have hrot3 : ∀ Z : SL(3, K), Z * sZero = sZero * Z →
       MulAut.conj (proj 3 K Z) ∈ Subgroup.centralizer (T : Set (MulAut (projectiveSL 3 K))) →
       MulAut.conj (proj 3 K Z) ^ 3 = 1 →
@@ -209,7 +214,7 @@ theorem outerCentConcl_of_dihedral [Finite K] (hK2 : (2 : K) ≠ 0)
       rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul]
       exact hZZ)
     rw [← map_mul, ← map_mul, ← map_mul, ← map_mul, h1]
-  have hNcomm := commute_of_mem_closure hS3
+  have hNcomm := GroupTheory.TwoWeights.closure_comm hS3
   refine ⟨fun P hPN _ _ x hx n hn => hNcomm x (hPN hx) n hn, fun P hP hP2 => ?_⟩
   obtain ⟨Zd, hZd, rfl⟩ := exists_block_of_mem hX hdC
   have hdN : MulAut.conj (proj 3 K Zd) ∈ threeClosureIn (innP K) T :=

@@ -14,22 +14,6 @@ open QuadraticMap
 variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V]
   {Q : QuadraticForm (ZMod 3) V}
 
-omit [FiniteDimensional (ZMod 3) V] in
-private lemma toProj_eq_or_eq_piOrth {a b : OGroup Q} (h : toProj Q a = toProj Q b) :
-    a = b ∨ a = piOrth Q * b := by
-  have hmem : a / b ∈ piGroup Q := by
-    refine (QuotientGroup.eq_iff_div_mem (N := piGroup Q)).mp ?_
-    change toProj Q a = toProj Q b
-    exact h
-  rcases mem_piGroup_iff.mp hmem with h1 | h1
-  · left
-    rw [div_eq_mul_inv] at h1
-    exact mul_inv_eq_one.mp h1
-  · right
-    rw [div_eq_mul_inv] at h1
-    rw [← h1]
-    group
-
 private lemma invDim_piOrth_mul (hQ : Q.Nondegenerate) {u : OGroup Q} (huu : u * u = 1) :
     invDim (piOrth Q * u) = Module.finrank (ZMod 3) V - invDim u := by
   simpa only [invType] using congrArg Prod.fst (invType_piOrth_mul hQ huu)
@@ -56,7 +40,7 @@ private lemma mul_comm_of_toProj_mul_comm (hQ : Q.Nondegenerate)
     (hdim : Module.finrank (ZMod 3) V = 7) {s t : OGroup Q} (_hss : s * s = 1) (htt : t * t = 1)
     (_hs : invDim s = 6) (ht : invDim t = 6) (h : toProj Q (s * t) = toProj Q (t * s)) :
     s * t = t * s := by
-  rcases toProj_eq_or_eq_piOrth h with h1 | h1
+  rcases fg_toProj_eq_or h with h1 | h1
   · exact h1
   · exfalso
     have heq : s * t * s⁻¹ = piOrth Q * t := by
@@ -94,7 +78,7 @@ theorem sec4F_sixsix_proj (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 3)
   have hud : invDim u = 4 := congrArg Prod.fst hu
   have hproj : toProj Q u = toProj Q (s * t) := by
     rw [hu', map_mul]
-  rcases toProj_eq_or_eq_piOrth hproj with hu1 | hu1
+  rcases fg_toProj_eq_or hproj with hu1 | hu1
   · rw [hu1] at hud
     omega
   · have h5 : 5 ≤ invDim u := by

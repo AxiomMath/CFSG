@@ -3,6 +3,9 @@ module
 public import CFSG.CGT.Foote81L6.Setup
 public import CFSG.CGT.Foote81L6.Dihedral
 public import CFSG.CharacterTheory.Semidihedral.NormalForm
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -13,72 +16,6 @@ open Subgroup DihedralGroup
 section General
 
 variable {G : Type*} [Group G]
-
-theorem mem_sup_iff_of_le_normalizer {H K : Subgroup G} (hK : K ≤ normalizer (H : Set G))
-    {g : G} : g ∈ H ⊔ K ↔ ∃ x ∈ H, ∃ y ∈ K, g = x * y := by
-  rw [← SetLike.mem_coe, coe_mul_of_right_le_normalizer_left H K hK, Set.mem_mul]
-  constructor
-  · rintro ⟨x, hx, y, hy, rfl⟩
-    exact ⟨x, hx, y, hy, rfl⟩
-  · rintro ⟨x, hx, y, hy, rfl⟩
-    exact ⟨x, hx, y, hy, rfl⟩
-
-theorem le_normalizer_of_comm {H K : Subgroup G} (hc : ∀ x ∈ H, ∀ y ∈ K, x * y = y * x) :
-    K ≤ normalizer (H : Set G) := by
-  intro y hy
-  rw [mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    have : y * h * y⁻¹ = h := by rw [← hc h hh y hy, mul_inv_cancel_right]
-    rw [this]
-    exact hh
-  · intro hh
-    have h2 := hc _ hh y hy
-    have : h = y * h * y⁻¹ := by
-      calc h = y⁻¹ * ((y * h * y⁻¹) * y) := by group
-        _ = y⁻¹ * (y * (y * h * y⁻¹)) := by rw [h2]
-        _ = y * h * y⁻¹ := by group
-    rw [this]
-    exact hh
-
-theorem mem_normalizer_of_involution {H : Subgroup G} {g : G} (hg : g * g = 1)
-    (h : ∀ x ∈ H, g * x * g⁻¹ ∈ H) : g ∈ normalizer (H : Set G) := by
-  rw [mem_normalizer_iff]
-  intro x
-  refine ⟨h x, fun hx => ?_⟩
-  have hgi : g⁻¹ = g := inv_eq_of_mul_eq_one_right hg
-  have := h _ hx
-  have e : g * (g * x * g⁻¹) * g⁻¹ = x := by
-    rw [hgi, ← mul_assoc, ← mul_assoc, hg, one_mul, mul_assoc, hg, mul_one]
-  rwa [e] at this
-
-theorem card_sup_of_le_normalizer {H K : Subgroup G} (hK : K ≤ normalizer (H : Set G))
-    (hi : H ⊓ K = ⊥) : Nat.card ↥(H ⊔ K) = Nat.card H * Nat.card K := by
-  let f : ↥H × ↥K → ↥(H ⊔ K) := fun p =>
-    ⟨(p.1 : G) * p.2, mul_mem (mem_sup_left p.1.2) (mem_sup_right p.2.2)⟩
-  have hf : Function.Bijective f := by
-    constructor
-    · rintro ⟨x, y⟩ ⟨x', y'⟩ hxy
-      have h1 : ((x : G) * y) = x' * y' := congrArg Subtype.val hxy
-      have h2 : (x' : G)⁻¹ * x = y' * (y : G)⁻¹ := by
-        calc (x' : G)⁻¹ * x = (x' : G)⁻¹ * (x * y) * (y : G)⁻¹ := by group
-          _ = (x' : G)⁻¹ * (x' * y') * (y : G)⁻¹ := by rw [h1]
-          _ = y' * (y : G)⁻¹ := by group
-      have hmem : (x' : G)⁻¹ * x ∈ H ⊓ K :=
-        mem_inf.2 ⟨mul_mem (inv_mem x'.2) x.2, h2 ▸ mul_mem y'.2 (inv_mem y.2)⟩
-      rw [hi, mem_bot] at hmem
-      have hx : (x : G) = x' := by
-        rw [← mul_inv_cancel_left (x' : G) x, hmem, mul_one]
-      have hy : (y : G) = y' := by
-        rw [hx] at h1
-        exact mul_left_cancel h1
-      simp only [Prod.mk.injEq]
-      exact ⟨Subtype.ext hx, Subtype.ext hy⟩
-    · rintro ⟨g, hg⟩
-      obtain ⟨x, hx, y, hy, rfl⟩ := (mem_sup_iff_of_le_normalizer hK).1 hg
-      exact ⟨(⟨x, hx⟩, ⟨y, hy⟩), rfl⟩
-  rw [← Nat.card_prod, Nat.card_congr (Equiv.ofBijective f hf)]
 
 end General
 
@@ -122,7 +59,7 @@ theorem A_le_T : D.A ≤ T := (le_sup_left.trans le_sup_left).trans D.T_eq.symm.
 
 theorem B_le_T : D.B ≤ T := (le_sup_right.trans le_sup_left).trans D.T_eq.symm.le
 
-theorem t_mem_T : D.t ∈ T := D.T_eq.symm.le (mem_sup_right (mem_zpowers _))
+theorem t_mem_T : D.t ∈ T := D.T_eq.symm.le (Subgroup.mem_sup_right (mem_zpowers _))
 
 theorem T₀_le_T : D.T₀ ≤ T := sup_le D.A_le_T D.B_le_T
 
@@ -132,7 +69,7 @@ theorem B₁_le_B : D.B₁ ≤ D.B := by rw [D.B_eq]; exact le_sup_right.trans l
 
 theorem B₀B₁_le_B : D.B₀ ⊔ D.B₁ ≤ D.B := sup_le D.B₀_le_B D.B₁_le_B
 
-theorem s_mem_B : D.s ∈ D.B := by rw [D.B_eq]; exact mem_sup_right (mem_zpowers _)
+theorem s_mem_B : D.s ∈ D.B := by rw [D.B_eq]; exact Subgroup.mem_sup_right (mem_zpowers _)
 
 theorem a_mem_T : D.a ∈ T := D.A_le_T D.a_mem
 
@@ -141,7 +78,7 @@ theorem b₀_mem_B : D.b₀ ∈ D.B := D.B₀_le_B D.b₀_mem
 theorem b₁_mem_B : D.b₁ ∈ D.B := D.B₁_le_B D.b₁_mem
 
 theorem b_mem_B₀B₁ : D.b ∈ D.B₀ ⊔ D.B₁ :=
-  mul_mem (mem_sup_left D.b₀_mem) (mem_sup_right D.b₁_mem)
+  mul_mem (Subgroup.mem_sup_left D.b₀_mem) (Subgroup.mem_sup_right D.b₁_mem)
 
 theorem b_mem_B : D.b ∈ D.B := D.B₀B₁_le_B D.b_mem_B₀B₁
 
@@ -192,7 +129,7 @@ theorem eq_one_or_a_of_comm_At {x : G} (hx : x ∈ D.A ⊔ zpowers D.t)
     obtain ⟨y, rfl⟩ := e.surjective g
     rw [← map_mul, ← map_mul]
     exact congrArg e (Subtype.ext (huc y y.2))
-  have haA : D.a ∈ D.A ⊔ zpowers D.t := mem_sup_left D.a_mem
+  have haA : D.a ∈ D.A ⊔ zpowers D.t := Subgroup.mem_sup_left D.a_mem
   have hea : e ⟨D.a, haA⟩ = zc m := by
     rcases hcen haA D.a_comm with h | h
     · exact absurd (congrArg Subtype.val (e.injective (h.trans e.map_one.symm))) D.a_ne_one
@@ -250,7 +187,7 @@ theorem t_not_mem_A : D.t ∉ D.A := by
   omega
 
 theorem mem_T₀_iff {g : G} : g ∈ D.T₀ ↔ ∃ x ∈ D.A, ∃ y ∈ D.B, g = x * y :=
-  mem_sup_iff_of_le_normalizer (le_normalizer_of_comm D.A_comm_B)
+  SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (le_normalizer_of_elementwise_commute D.A_comm_B)
 
 theorem t_not_mem_T₀ : D.t ∉ D.T₀ := by
   intro ht
@@ -258,7 +195,7 @@ theorem t_not_mem_T₀ : D.t ∉ D.T₀ := by
   have hyAt : y ∈ D.A ⊔ zpowers D.t := by
     have : y = x⁻¹ * D.t := by rw [hxy]; group
     rw [this]
-    exact mul_mem (mem_sup_left (inv_mem hx)) (mem_sup_right (mem_zpowers _))
+    exact mul_mem (Subgroup.mem_sup_left (inv_mem hx)) (Subgroup.mem_sup_right (mem_zpowers _))
   have hcy : D.A ⊔ zpowers D.t ≤ centralizer ({y} : Set G) := by
     refine sup_le (fun u hu => ?_) (zpowers_le.2 ?_)
     · rw [mem_centralizer_singleton_iff]
@@ -277,12 +214,12 @@ theorem t_ne_one : D.t ≠ 1 := fun h => D.t_not_mem_T₀ (h ▸ one_mem _)
 
 theorem orderOf_t : orderOf D.t = 2 := orderOf_eq_prime D.t_sq D.t_ne_one
 
-private theorem zc_succ_eq (b : ℕ) : zc (b + 1) = r ((2 ^ b : ℕ) : ZMod (2 ^ (b + 1))) := by
+public theorem zc_succ_eq (b : ℕ) : zc (b + 1) = r ((2 ^ b : ℕ) : ZMod (2 ^ (b + 1))) := by
   rw [← rho_pow (by omega : 1 ≤ b + 1), r_pow, one_mul, Nat.add_sub_cancel]
 
 theorem At_iso_apply_a (e : ↥(D.A ⊔ zpowers D.t) ≃* DihedralGroup (2 ^ m)) :
-    e ⟨D.a, mem_sup_left D.a_mem⟩ = zc m := by
-  rcases eq_one_or_zc_of_comm D.two_le_m (c := e ⟨D.a, mem_sup_left D.a_mem⟩) (fun g => by
+    e ⟨D.a, Subgroup.mem_sup_left D.a_mem⟩ = zc m := by
+  rcases eq_one_or_zc_of_comm D.two_le_m (c := e ⟨D.a, Subgroup.mem_sup_left D.a_mem⟩) (fun g => by
       obtain ⟨y, rfl⟩ := e.surjective g
       rw [← map_mul, ← map_mul]
       exact congrArg e (Subtype.ext (D.a_comm y y.2))) with h | h
@@ -290,10 +227,10 @@ theorem At_iso_apply_a (e : ↥(D.A ⊔ zpowers D.t) ≃* DihedralGroup (2 ^ m))
   · exact h
 
 theorem At_iso_apply_t (e : ↥(D.A ⊔ zpowers D.t) ≃* DihedralGroup (2 ^ m)) :
-    ∃ j, e ⟨D.t, mem_sup_right (mem_zpowers _)⟩ = sr j := by
+    ∃ j, e ⟨D.t, Subgroup.mem_sup_right (mem_zpowers _)⟩ = sr j := by
   obtain ⟨k, hk⟩ : ∃ k, m = k + 1 := ⟨m - 1, by have := D.one_le_m; omega⟩
   have hea := D.At_iso_apply_a e
-  rcases h : e ⟨D.t, mem_sup_right (mem_zpowers _)⟩ with i | j
+  rcases h : e ⟨D.t, Subgroup.mem_sup_right (mem_zpowers _)⟩ with i | j
   · exfalso
     have ht2 : (r i : DihedralGroup (2 ^ m)) * r i = 1 := by
       rw [← h, ← map_mul, ← e.map_one]
@@ -303,10 +240,10 @@ theorem At_iso_apply_t (e : ↥(D.A ⊔ zpowers D.t) ≃* DihedralGroup (2 ^ m))
     subst hk
     rcases eq_zero_or_half hi with h0 | hh
     · apply D.t_ne_one
-      have : e ⟨D.t, mem_sup_right (mem_zpowers _)⟩ = e 1 := by rw [h, h0, r_zero, e.map_one]
+      have : e ⟨D.t, Subgroup.mem_sup_right (mem_zpowers _)⟩ = e 1 := by rw [h, h0, r_zero, e.map_one]
       exact congrArg Subtype.val (e.injective this)
     · apply D.t_not_mem_A
-      have : e ⟨D.t, mem_sup_right (mem_zpowers _)⟩ = e ⟨D.a, mem_sup_left D.a_mem⟩ := by
+      have : e ⟨D.t, Subgroup.mem_sup_right (mem_zpowers _)⟩ = e ⟨D.a, Subgroup.mem_sup_left D.a_mem⟩ := by
         rw [h, hea, hh, zc_succ_eq]
       have := congrArg Subtype.val (e.injective this)
       simp only at this
@@ -318,9 +255,9 @@ theorem eq_one_or_a_of_comm_t {x : G} (hx : x ∈ D.A) (hxt : x * D.t = D.t * x)
     x = 1 ∨ x = D.a := by
   obtain ⟨e⟩ := D.At_iso
   obtain ⟨k, hk⟩ : ∃ k, m = k + 1 := ⟨m - 1, by have := D.one_le_m; omega⟩
-  have htAt : D.t ∈ D.A ⊔ zpowers D.t := mem_sup_right (mem_zpowers _)
-  have hxAt : x ∈ D.A ⊔ zpowers D.t := mem_sup_left hx
-  have haAt : D.a ∈ D.A ⊔ zpowers D.t := mem_sup_left D.a_mem
+  have htAt : D.t ∈ D.A ⊔ zpowers D.t := Subgroup.mem_sup_right (mem_zpowers _)
+  have hxAt : x ∈ D.A ⊔ zpowers D.t := Subgroup.mem_sup_left hx
+  have haAt : D.a ∈ D.A ⊔ zpowers D.t := Subgroup.mem_sup_left D.a_mem
   have hea : e ⟨D.a, haAt⟩ = zc m := D.At_iso_apply_a e
   obtain ⟨j, hj⟩ : ∃ j, e ⟨D.t, htAt⟩ = sr j := D.At_iso_apply_t e
   have hcomm : e ⟨x, hxAt⟩ * sr j = sr j * e ⟨x, hxAt⟩ := by
@@ -386,14 +323,14 @@ theorem conj_s_mem_B₀ {y : G} (hy : y ∈ D.B₁) : D.s * y * D.s⁻¹ ∈ D.B
   exact hx
 
 theorem mem_B₀B₁_iff {g : G} : g ∈ D.B₀ ⊔ D.B₁ ↔ ∃ x ∈ D.B₀, ∃ y ∈ D.B₁, g = x * y :=
-  mem_sup_iff_of_le_normalizer (le_normalizer_of_comm D.B₀_comm_B₁)
+  SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (le_normalizer_of_elementwise_commute D.B₀_comm_B₁)
 
 theorem s_mem_normalizer_B₀B₁ : D.s ∈ normalizer ((D.B₀ ⊔ D.B₁ : Subgroup G) : Set G) := by
   refine mem_normalizer_of_involution D.s_mul_s fun g hg => ?_
   obtain ⟨x, hx, y, hy, rfl⟩ := D.mem_B₀B₁_iff.1 hg
   have e : D.s * (x * y) * D.s⁻¹ = (D.s * x * D.s⁻¹) * (D.s * y * D.s⁻¹) := by group
   rw [e]
-  exact mul_mem (mem_sup_right (D.conj_s_mem_B₁ hx)) (mem_sup_left (D.conj_s_mem_B₀ hy))
+  exact mul_mem (Subgroup.mem_sup_right (D.conj_s_mem_B₁ hx)) (Subgroup.mem_sup_left (D.conj_s_mem_B₀ hy))
 
 theorem conj_s_b₀ : D.s * D.b₀ * D.s⁻¹ = D.b₁ := by
   have hmem := D.conj_s_mem_B₁ D.b₀_mem
@@ -445,7 +382,7 @@ theorem orderOf_s : orderOf D.s = 2 := orderOf_eq_prime D.s_sq D.s_ne_one
 theorem mem_B_iff {g : G} : g ∈ D.B ↔ g ∈ D.B₀ ⊔ D.B₁ ∨ g * D.s ∈ D.B₀ ⊔ D.B₁ := by
   have hle : zpowers D.s ≤ normalizer ((D.B₀ ⊔ D.B₁ : Subgroup G) : Set G) :=
     zpowers_le.2 D.s_mem_normalizer_B₀B₁
-  rw [D.B_eq, mem_sup_iff_of_le_normalizer hle]
+  rw [D.B_eq, SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hle]
   constructor
   · rintro ⟨x, hx, y, hy, rfl⟩
     have hy2 : y = 1 ∨ y = D.s := by
@@ -463,7 +400,7 @@ theorem mem_B_iff {g : G} : g ∈ D.B ↔ g ∈ D.B₀ ⊔ D.B₁ ∨ g * D.s �
       rw [mul_assoc, D.s_mul_s, mul_one]
 
 theorem card_B₀B₁ : Nat.card ↥(D.B₀ ⊔ D.B₁) = 2 ^ (2 * n) := by
-  rw [card_sup_of_le_normalizer (le_normalizer_of_comm D.B₀_comm_B₁) D.B₀_inf_B₁, D.card_B₀,
+  rw [inv_card_sup (le_normalizer_of_elementwise_commute D.B₀_comm_B₁) D.B₀_inf_B₁, D.card_B₀,
     D.card_B₁, ← pow_add, two_mul]
 
 theorem card_B : Nat.card D.B = 2 ^ (2 * n + 1) := by
@@ -479,7 +416,7 @@ theorem card_B : Nat.card D.B = 2 ^ (2 * n + 1) := by
     · rw [show ((2 : ℕ) : ℤ) = 2 from rfl, h0, zpow_zero]
     · rw [show ((2 : ℕ) : ℤ) = 2 from rfl, h1, zpow_one] at hg
       exact absurd hg D.s_not_mem_B₀B₁
-  rw [D.B_eq, card_sup_of_le_normalizer hle hinf, D.card_B₀B₁, Nat.card_zpowers, D.orderOf_s,
+  rw [D.B_eq, inv_card_sup hle hinf, D.card_B₀B₁, Nat.card_zpowers, D.orderOf_s,
     pow_succ]
 
 theorem t_mem_normalizer_A : D.t ∈ normalizer (D.A : Set G) :=
@@ -489,12 +426,12 @@ theorem t_mem_normalizer_B : D.t ∈ normalizer (D.B : Set G) :=
   mem_normalizer_of_involution D.t_mul_t D.conj_t_B
 
 theorem T_le_normalizer_A : T ≤ normalizer (D.A : Set G) :=
-  D.T_eq.le.trans <| sup_le (sup_le le_normalizer (le_normalizer_of_comm D.A_comm_B))
+  D.T_eq.le.trans <| sup_le (sup_le le_normalizer (le_normalizer_of_elementwise_commute D.A_comm_B))
     (zpowers_le.2 D.t_mem_normalizer_A)
 
 theorem T_le_normalizer_B : T ≤ normalizer (D.B : Set G) :=
   D.T_eq.le.trans <| sup_le
-    (sup_le (le_normalizer_of_comm fun x hx y hy => (D.A_comm_B y hy x hx).symm) le_normalizer)
+    (sup_le (le_normalizer_of_elementwise_commute fun x hx y hy => (D.A_comm_B y hy x hx).symm) le_normalizer)
     (zpowers_le.2 D.t_mem_normalizer_B)
 
 theorem T_le_normalizer_T₀ : T ≤ normalizer (D.T₀ : Set G) := by
@@ -508,7 +445,7 @@ theorem T_le_normalizer_T₀ : T ≤ normalizer (D.T₀ : Set G) := by
     obtain ⟨u, hu, v, hv, rfl⟩ := D.mem_T₀_iff.1 hx
     have e : g * (u * v) * g⁻¹ = (g * u * g⁻¹) * (g * v * g⁻¹) := by group
     rw [e]
-    exact mul_mem (mem_sup_left ((hA u).1 hu)) (mem_sup_right ((hB v).1 hv))
+    exact mul_mem (Subgroup.mem_sup_left ((hA u).1 hu)) (Subgroup.mem_sup_right ((hB v).1 hv))
   · intro hx
     obtain ⟨u, hu, v, hv, huv⟩ := D.mem_T₀_iff.1 hx
     have e : x = (g⁻¹ * u * g) * (g⁻¹ * v * g) := by
@@ -523,11 +460,11 @@ theorem T_le_normalizer_T₀ : T ≤ normalizer (D.T₀ : Set G) := by
       rw [show g * (g⁻¹ * v * g) * g⁻¹ = v by group] at this
       exact this hv
     rw [e]
-    exact mul_mem (mem_sup_left hu') (mem_sup_right hv')
+    exact mul_mem (Subgroup.mem_sup_left hu') (Subgroup.mem_sup_right hv')
 
 theorem mem_At_iff {g : G} : g ∈ D.A ⊔ zpowers D.t ↔ g ∈ D.A ∨ g * D.t ∈ D.A := by
   have hle : zpowers D.t ≤ normalizer (D.A : Set G) := zpowers_le.2 D.t_mem_normalizer_A
-  rw [mem_sup_iff_of_le_normalizer hle]
+  rw [SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hle]
   constructor
   · rintro ⟨x, hx, y, hy, rfl⟩
     obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hy
@@ -554,7 +491,7 @@ theorem mem_T_iff {g : G} : g ∈ T ↔ g ∈ D.T₀ ∨ g * D.t ∈ D.T₀ := b
   have hle : zpowers D.t ≤ normalizer (D.T₀ : Set G) :=
     zpowers_le.2 (D.T_le_normalizer_T₀ D.t_mem_T)
   have hT : g ∈ T ↔ g ∈ D.T₀ ⊔ zpowers D.t := ⟨fun h => D.T_eq.le h, fun h => D.T_eq.symm.le h⟩
-  rw [hT, mem_sup_iff_of_le_normalizer hle]
+  rw [hT, SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hle]
   constructor
   · rintro ⟨x, hx, y, hy, rfl⟩
     obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hy
@@ -568,7 +505,7 @@ theorem mem_T_iff {g : G} : g ∈ T ↔ g ∈ D.T₀ ∨ g * D.t ∈ D.T₀ := b
       rw [mul_assoc, D.t_mul_t, mul_one]
 
 theorem card_T₀ : Nat.card D.T₀ = 2 ^ (m + 2 * n + 1) := by
-  rw [FooteCore.T₀, card_sup_of_le_normalizer (le_normalizer_of_comm D.A_comm_B) D.A_inf_B,
+  rw [FooteCore.T₀, inv_card_sup (le_normalizer_of_elementwise_commute D.A_comm_B) D.A_inf_B,
     D.card_A, D.card_B, ← pow_add, add_assoc]
 
 include D in
@@ -587,7 +524,7 @@ theorem card_T : Nat.card T = 2 ^ (m + 2 * n + 2) := by
       exact absurd hg D.t_not_mem_T₀
   have hT : Nat.card T = Nat.card ↥(D.T₀ ⊔ zpowers D.t) :=
     congrArg (fun X : Subgroup G => Nat.card ↥X) D.T_eq
-  rw [hT, card_sup_of_le_normalizer hle hinf, D.card_T₀, Nat.card_zpowers, D.orderOf_t]
+  rw [hT, inv_card_sup hle hinf, D.card_T₀, Nat.card_zpowers, D.orderOf_t]
   ring
 
 include D in
@@ -599,9 +536,9 @@ theorem finite_T : Finite T := Nat.finite_of_card_ne_zero (by rw [D.card_T]; pos
 theorem a_comm_T {x : G} (hx : x ∈ T) : x * D.a = D.a * x := by
   have hle : T ≤ centralizer ({D.a} : Set G) := by
     refine D.T_eq.le.trans (sup_le (sup_le (fun u hu => ?_) (fun u hu => ?_)) (zpowers_le.2 ?_))
-    · exact mem_centralizer_singleton_iff.2 (D.a_comm u (mem_sup_left hu))
+    · exact mem_centralizer_singleton_iff.2 (D.a_comm u (Subgroup.mem_sup_left hu))
     · exact mem_centralizer_singleton_iff.2 (D.A_comm_B D.a D.a_mem u hu).symm
-    · exact mem_centralizer_singleton_iff.2 (D.a_comm D.t (mem_sup_right (mem_zpowers _)))
+    · exact mem_centralizer_singleton_iff.2 (D.a_comm D.t (Subgroup.mem_sup_right (mem_zpowers _)))
   exact mem_centralizer_singleton_iff.1 (hle hx)
 
 theorem b_comm_B {x : G} (hx : x ∈ D.B) : x * D.b = D.b * x := by

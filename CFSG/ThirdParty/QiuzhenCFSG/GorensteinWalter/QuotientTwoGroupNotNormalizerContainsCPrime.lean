@@ -3,6 +3,7 @@ module
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CPrime
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection6.Defs
 import Mathlib.GroupTheory.GroupAction.SubMulAction
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 namespace CFSG
 end CFSG
@@ -131,7 +132,7 @@ public theorem quotientTwoGroup_not_normalizerContainsCPrime
       simpa [hea] using hfixBar
     exact congrArg Subtype.val hfixBar'
   have hφ2 : φ ^ 2 = 1 :=
-    mulAut_sq_eq_one_of_fixed_ne_one φ ht hφfix
+    mulAut_sq_eq_one_of_kleinFour φ ht hφfix
   have hmap : Z.normalizerMonoidHom (xn ^ 2) = 1 := by
     rw [map_pow]
     exact hφ2

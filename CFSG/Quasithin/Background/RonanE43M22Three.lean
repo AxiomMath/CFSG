@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.RonanE43M22Pull
 public import CFSG.Quasithin.Background.RonanE43M22Real
 public import CFSG.Quasithin.Background.RonanE43Lift3
 public import CFSG.Sporadic.Recognition.M22MultiplierCert
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -12,22 +13,6 @@ namespace CFSG.Quasithin.RonanE43
 
 open CFSG.Open CFSG.Quasithin CFSG.Quasithin.E3 CFSG.QuasithinUnique
   CFSG.QuasithinUnique.Vol2Native.A312L.M22Lat
-
-theorem center_map_normal {G : Type*} [Group G] {L : Subgroup G} (hK : L.Normal) :
-    ((Subgroup.center ↥L).map L.subtype).Normal := by
-  refine ⟨fun n hn g => ?_⟩
-  obtain ⟨w, hw, rfl⟩ := Subgroup.mem_map.mp hn
-  have hgL : g * (w : G) * g⁻¹ ∈ L := hK.conj_mem _ w.2 g
-  refine Subgroup.mem_map.mpr ⟨⟨g * (w : G) * g⁻¹, hgL⟩, ?_, rfl⟩
-  rw [Subgroup.mem_center_iff]
-  intro l
-  apply Subtype.ext
-  have hl' : g⁻¹ * (l : G) * g ∈ L := by simpa using hK.conj_mem _ l.2 g⁻¹
-  have hc := congrArg Subtype.val (Subgroup.mem_center_iff.mp hw ⟨g⁻¹ * (l : G) * g, hl'⟩)
-  simp only [Subgroup.coe_mul] at hc ⊢
-  calc (l : G) * (g * (w : G) * g⁻¹) = g * ((g⁻¹ * (l : G) * g) * (w : G)) * g⁻¹ := by group
-    _ = g * ((w : G) * (g⁻¹ * (l : G) * g)) * g⁻¹ := by rw [hc]
-    _ = g * (w : G) * g⁻¹ * (l : G) := by group
 
 theorem coprime_two_card_of_normal_comm {G : Type*} [Group G] [Finite G]
     (hO2 : pCoreOf 2 (⊤ : Subgroup G) = ⊥) {Z : Subgroup G} [Z.Normal]

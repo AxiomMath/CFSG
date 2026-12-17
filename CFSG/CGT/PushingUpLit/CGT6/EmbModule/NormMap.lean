@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.Module
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -11,10 +12,6 @@ open CFSG.Quasithin
 section Norm
 
 variable {V : Type*} [CommGroup V]
-
-theorem pow_odd_eq_self (hV : ∀ v : V, v ^ 2 = 1) (c : V) {k : ℕ} (hk : Odd k) : c ^ k = c := by
-  obtain ⟨m, rfl⟩ := hk
-  rw [pow_succ, pow_mul, hV c, one_pow, one_mul]
 
 @[expose] def normK (K : Subgroup (MulAut V)) [Fintype ↥K] : V →* V where
   toFun v := ∏ k : ↥K, (k : MulAut V) v

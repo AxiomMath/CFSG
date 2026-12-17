@@ -16,31 +16,25 @@ open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Certificates CFSG.Certifi
 
 attribute [local irreducible] titsPairO titsPairStrong titsGens titsStrong titsA titsB
 
-private theorem titsPairO_size' : titsPairO.size = 2 := by simp [titsPairO]
-
-private theorem titsPairO_zero' : titsPairO[0]! = titsA := by simp [titsPairO]
-
-private theorem titsPairO_one' : titsPairO[1]! = titsB := by simp [titsPairO]
-
 abbrev titsPairQ : RawSchreierDatum 1755 :=
   RawSchreierDatum.ofArrays 1755 (by norm_num) titsPairStrong titsPairO.size
-    titsPair_check.2.2.2.2.1 titsPairBase (by decide) titsPairRawWords
+    CertificateChecks.Batch8077.titsPair_check_0.2.2.2.2.1 titsPairBase (by decide) titsPairRawWords
 
 theorem titsPairChainArrays :
     ChainArrays titsPairQ (titsPairStrong.extract 0 titsPairO.size) titsPairStrong
       (titsPairBase.map Fin.val).toArray titsPairRawWords :=
-  chainArrays_ofArrays (chainCheckFacts titsPair_check.2.2.2.2.2.2.1).strong_inv
+  chainArrays_ofArrays (chainCheckFacts CertificateChecks.Batch8077.titsPair_check_0.2.2.2.2.2.2.1).strong_inv
 
 theorem titsPairQ_valid : ValidSchreier titsPairQ :=
   (validSchreier_of_chainOK titsPairChainArrays (by norm_num)
-    titsPair_check.2.2.2.2.2.2.1).1
+    CertificateChecks.Batch8077.titsPair_check_0.2.2.2.2.2.2.1).1
 
 theorem titsPairQ_orbitSize (i : Fin titsPairQ.baseCount) :
     titsPairQ.orbitSize i = [1755, 10, 8, 2, 8, 4, 2].getD i.val 0 := by
   rw [(validSchreier_of_chainOK titsPairChainArrays (by norm_num)
-    titsPair_check.2.2.2.2.2.2.1).2 i, ← titsPair_check.2.2.2.2.2.2.2.1, rawOrbitSizes,
+    CertificateChecks.Batch8077.titsPair_check_0.2.2.2.2.2.2.1).2 i, ← CertificateChecks.Batch8077.titsPair_check_0.2.2.2.2.2.2.2.1, rawOrbitSizes,
     List.getD_eq_getElem?_getD, List.getElem?_map, Array.getElem?_toList]
-  have h := congrArg List.length titsPair_check.2.2.2.2.2.2.2.1
+  have h := congrArg List.length CertificateChecks.Batch8077.titsPair_check_0.2.2.2.2.2.2.2.1
   simp only [rawOrbitSizes, List.length_map, Array.length_toList] at h
   have hi : i.val < (rawLevels 1755 titsPairStrong (titsPairBase.map Fin.val).toArray).size := by
     have hb : i.val < 7 := i.2
@@ -63,7 +57,7 @@ theorem titsPair_baseFaithful :
 theorem titsPairQ_original :
     titsPairQ.originalSubgroup =
       Subgroup.closure {g | ∃ k < titsPairO.size, permOfArr 1755 titsPairO[k]! = g} := by
-  obtain ⟨-, -, -, -, -, hSO, -⟩ := titsPair_check
+  obtain ⟨-, -, -, -, -, hSO, -⟩ := CertificateChecks.Batch8077.titsPair_check_0
   unfold RawSchreierDatum.originalSubgroup
   congr 1
   ext g
@@ -80,27 +74,27 @@ theorem titsPairQ_original' :
   rw [titsPairQ_original]
   congr 1
   ext g
-  rw [Set.mem_ofPred_eq, titsPairO_size', Set.mem_insert_iff, Set.mem_singleton_iff]
+  rw [Set.mem_ofPred_eq, titsPairO_size, Set.mem_insert_iff, Set.mem_singleton_iff]
   constructor
   · rintro ⟨k, hk, rfl⟩
     interval_cases k
-    · exact Or.inl (by rw [titsPairO_zero']; rfl)
-    · exact Or.inr (by rw [titsPairO_one']; rfl)
+    · exact Or.inl (by rw [titsPairO_zero]; rfl)
+    · exact Or.inr (by rw [titsPairO_one]; rfl)
   · rintro (rfl | rfl)
-    · exact ⟨0, by norm_num, by rw [titsPairO_zero']; rfl⟩
-    · exact ⟨1, by norm_num, by rw [titsPairO_one']; rfl⟩
+    · exact ⟨0, by norm_num, by rw [titsPairO_zero]; rfl⟩
+    · exact ⟨1, by norm_num, by rw [titsPairO_one]; rfl⟩
 
 theorem titsPairStrong_zero : titsPairStrong[0]! = titsA := by
-  rw [(titsPair_check.2.2.2.2.2.1) 0 (by rw [titsPairO_size']; norm_num), titsPairO_zero']
+  rw [(CertificateChecks.Batch8077.titsPair_check_0.2.2.2.2.2.1) 0 (by rw [titsPairO_size]; norm_num), titsPairO_zero]
 
 theorem titsPairStrong_one : titsPairStrong[1]! = titsB := by
-  rw [(titsPair_check.2.2.2.2.2.1) 1 (by rw [titsPairO_size']; norm_num), titsPairO_one']
+  rw [(CertificateChecks.Batch8077.titsPair_check_0.2.2.2.2.2.1) 1 (by rw [titsPairO_size]; norm_num), titsPairO_one]
 
 theorem rep_titsPermA : Rep 1755 titsA titsPermA :=
-  (rep_permOfArr titsPair_check.1).1
+  (rep_permOfArr CertificateChecks.Batch8077.titsPair_check_0.1).1
 
 theorem rep_titsPermB : Rep 1755 titsB titsPermB :=
-  (rep_permOfArr titsPair_check.2.1).1
+  (rep_permOfArr CertificateChecks.Batch8077.titsPair_check_0.2.1).1
 
 theorem titsPermA_mem : titsPermA ∈ titsPairQ.originalSubgroup := by
   rw [titsPairQ_original']
@@ -112,8 +106,8 @@ theorem titsPermB_mem : titsPermB ∈ titsPairQ.originalSubgroup := by
 
 theorem card_titsPair_chain :
     Nat.card titsPairQ.originalSubgroup = 17971200 := by
-  obtain ⟨-, -, -, -, hOS, hSO, hchain, horb, -⟩ := titsPair_check
-  have := card_closure_permOfArr_of_rawChainOK (n := 1755) (by norm_num) (O := titsPairO)
+  obtain ⟨-, -, -, -, hOS, hSO, hchain, horb, -⟩ := CertificateChecks.Batch8077.titsPair_check_0
+  have := EvenSmallLie.OmegaEight.NSplit.card_closure_permOfArr (n := 1755) (by norm_num) (O := titsPairO)
     (S := titsPairStrong) (W := titsPairRawWords) (by decide) (chunks := 4) (by norm_num)
     hOS hSO hchain
   rw [horb] at this
@@ -131,13 +125,13 @@ theorem rep_powA_tits {t : Array ℕ} {g : Equiv.Perm (Fin 1755)} (ht : Rep 1755
 
 theorem titsPermAB_pow : (titsPermA * titsPermB) ^ 13 = 1 :=
   eq_of_eqA (rep_powA_tits (rep_compA rep_titsPermA rep_titsPermB) 13) rep_idA
-    titsPair_check.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+    CertificateChecks.Batch8077.titsPair_check_0.2.2.2.2.2.2.2.2.2.2.2.2.2.1
 
 theorem titsPermA_sq : titsPermA ^ 2 = 1 :=
-  eq_of_eqA (rep_powA_tits rep_titsPermA 2) rep_idA titsPair_check.2.2.2.2.2.2.2.2.2.1
+  eq_of_eqA (rep_powA_tits rep_titsPermA 2) rep_idA CertificateChecks.Batch8077.titsPair_check_0.2.2.2.2.2.2.2.2.2.1
 
 theorem titsPermB_cube : titsPermB ^ 3 = 1 :=
-  eq_of_eqA (rep_powA_tits rep_titsPermB 3) rep_idA titsPair_check.2.2.2.2.2.2.2.2.2.2.2.1
+  eq_of_eqA (rep_powA_tits rep_titsPermB 3) rep_idA CertificateChecks.Batch8077.titsPair_check_0.2.2.2.2.2.2.2.2.2.2.2.1
 
 theorem titsPerm_noncomm :
     titsPermA * titsPermB ≠ titsPermB * titsPermA := by
@@ -151,7 +145,7 @@ theorem titsPerm_noncomm :
           ((titsPermA * titsPermB) ^ 6)⁻¹ := by group
       _ = 1 := by rw [titsPermAB_pow, h6]; group
   have e := (eqA_iff (rep_compA rep_titsPermA rep_titsPermB) rep_idA).2 h1
-  rw [titsPair_check.2.2.2.2.2.2.2.2.2.2.2.2.2.2] at e
+  rw [CertificateChecks.Batch8077.titsPair_check_0.2.2.2.2.2.2.2.2.2.2.2.2.2.2] at e
   exact Bool.false_ne_true e
 
 end CFSG.Quasithin

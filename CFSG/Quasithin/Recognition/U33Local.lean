@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Recognition.U33Defs
 public import CFSG.Quasithin.Background.A1aFStar
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -98,15 +99,6 @@ theorem ncard_involutionSet {G : Type*} [Group G] (K : Subgroup G) :
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl }
 
-private theorem ncard_mem_and {G : Type*} [Group G] (K : Subgroup G) (φ : G → Prop) :
-    {s : G | s ∈ K ∧ φ s}.ncard = Nat.card {t : K // φ t} := by
-  rw [← Nat.card_coe_set_eq]
-  exact Nat.card_congr
-    { toFun := fun s => ⟨⟨s.1, s.2.1⟩, s.2.2⟩
-      invFun := fun t => ⟨t.1.1, t.1.2, t.2⟩
-      left_inv := fun _ => rfl
-      right_inv := fun _ => rfl }
-
 section Conjugation
 
 variable {G : Type*} [Group G]
@@ -118,21 +110,6 @@ private theorem conj_sq_eq_one {u : G} (g : G) (h : u * u = 1) :
 
 private theorem conj_ne_one {u : G} (g : G) (h : u ≠ 1) : g * u * g⁻¹ ≠ 1 := fun h' =>
   h (conj_eq_one_iff.mp h')
-
-private theorem exists_conj_mem_sylow [Finite G] (P : Sylow 2 G) {u : G} (hu : orderOf u = 2) :
-    ∃ g : G, g * u * g⁻¹ ∈ (P : Subgroup G) := by
-  have hp : IsPGroup 2 (Subgroup.zpowers u) :=
-    IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hu, pow_one])
-  obtain ⟨T₁, hT₁⟩ := hp.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G T₁ P
-  refine ⟨g, ?_⟩
-  have hu1 : u ∈ (T₁ : Subgroup G) := hT₁ (Subgroup.mem_zpowers u)
-  have h1 : MulAut.conj g • u ∈ MulAut.conj g • (T₁ : Subgroup G) :=
-    Subgroup.smul_mem_pointwise_smul u (MulAut.conj g) _ hu1
-  have h2 : (↑(g • T₁) : Subgroup G) = MulAut.conj g • (T₁ : Subgroup G) := rfl
-  rw [hg] at h2
-  rw [h2]
-  simpa [MulAut.smul_def] using h1
 
 end Conjugation
 
@@ -166,7 +143,7 @@ theorem involutions_conj_of_local {G : Type*} [Group G] [Finite G] {z : G}
     Set.eq_of_subset_of_ncard_le (involutionSet_mono hQP) (by omega)
   set S : Set G := {s | s ∈ Q ∧ (s * s = 1 ∧ s ≠ 1 ∧ s ≠ z)} with hSdef
   have hS6 : S.ncard = 6 := by
-    rw [hSdef, ncard_mem_and Q (fun s => s * s = 1 ∧ s ≠ 1 ∧ s ≠ z)]
+    rw [hSdef, ncard_setOf_mem_and Q (fun s => s * s = 1 ∧ s ≠ 1 ∧ s ≠ z)]
     rw [← Z4StarQ8.natCard_noncentral_of_equiv eQ hzcQ hz2Q hz1Q]
     refine Nat.card_congr (Equiv.subtypeEquivRight fun t => ?_)
     constructor
@@ -419,7 +396,7 @@ theorem u33_local_analysis {G : Type*} [Group G] [Finite G] {z : G} (hz : orderO
   obtain ⟨P, hQP, hP7⟩ := exists_sylow_two_involutions hQ2 T hT
   have hconj : ∀ u : G, u * u = 1 → u ≠ 1 → ∃ g : G, g * u * g⁻¹ ∈ (P : Subgroup G) := by
     intro u hu2 hu1
-    exact exists_conj_mem_sylow P (orderOf_eq_prime (by rw [pow_two]; exact hu2) hu1)
+    exact Monster.GMS.exists_conj_mem_sylow_two P (orderOf_eq_prime (by rw [pow_two]; exact hu2) hu1)
   have hweak' : ∃ g : G, g * z * g⁻¹ ∈ Q ∧ g * z * g⁻¹ ≠ z := by
     unfold IsWeaklyClosedIn at hweak
     push Not at hweak

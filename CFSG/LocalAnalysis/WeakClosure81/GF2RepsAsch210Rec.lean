@@ -13,12 +13,6 @@ open Subgroup
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {B : ι → Type} [∀ i, Group (B i)]
   [∀ i, Finite (B i)]
 
-omit [Fintype ι] [DecidableEq ι] [∀ i, Finite (B i)] in
-private lemma a210rec_prodSub_mono {F G : Finset ι} (h : F ⊆ G) :
-    prodSub B F ≤ prodSub B G := by
-  intro s hs j hj
-  exact hs j fun hjF => hj (h hjF)
-
 omit [DecidableEq ι] [∀ i, Finite (B i)] in
 private lemma a210rec_prodSub_univ :
     prodSub B (Finset.univ : Finset ι) = (⊤ : Subgroup (∀ i, B i)) := by
@@ -111,13 +105,13 @@ theorem rec_commuting_three_elements (hB : SimpleFactors B)
             subst hj
             subst hl
             rfl
-        · have hF' : (F.erase i).Nonempty := Finset.nonempty_iff_ne_empty.mpr hErase
+        · have hF' : (F.erase i).Nonempty := Finset.ne_empty_iff_nonempty.mp hErase
           have hlt : (F.erase i).card < F.card := Finset.card_erase_lt_of_mem hiF
           have hP : prodSub B (F.erase i) ≤
               (R ⊓ (prodSub B (F.erase i)).comap θ).map θ := by
             intro s hs
             have hsF : s ∈ prodSub B F :=
-              a210rec_prodSub_mono (Finset.erase_subset i F) hs
+              a210pi_prodSub_mono (Finset.erase_subset i F) hs
             rw [← hRF] at hsF
             obtain ⟨r, hr, hrθ⟩ := Subgroup.mem_map.mp hsF
             exact Subgroup.mem_map.mpr

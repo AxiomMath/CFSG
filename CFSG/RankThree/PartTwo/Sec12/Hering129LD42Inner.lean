@@ -10,6 +10,10 @@ public import CFSG.RankThree.PartTwo.Sec12.Hering129KSub
 public import CFSG.RankThree.PartTwo.Sec12.Hering129KY5
 public import CFSG.RankThree.PartTwo.Sec12.Hering129KYa
 public import CFSG.RankThree.PartTwo.Sec8.Hering418ROuter
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -94,7 +98,7 @@ theorem eight_of_threeB (Ppar : D4Par 1 X σ) {t : C0 σ} (htB : t ∈ Bsub σ) 
       rw [h0, Subgroup.mem_bot] at this
       exact Subtype.ext (by simpa using congrArg Subtype.val this)
     rw [hx, hx']
-  have htop := Sec11.FieldCentRigid82.eq_top_of_isSubnormal_of_isQuasisimple hQ hsub hP' hne
+  have htop := PartOne.eq_top_of_isSubnormal_perfect_of_quasisimple hQ hsub hP' hne
   have hAP : Asub σ ≤ Pg := by
     intro d hd
     have : (⟨d, hd⟩ : ↥(Asub σ)) ∈ Pg.subgroupOf (Asub σ) := by rw [htop]; trivial
@@ -105,10 +109,10 @@ theorem eight_of_threeB (Ppar : D4Par 1 X σ) {t : C0 σ} (htB : t ∈ Bsub σ) 
       hφ's.comp (MulEquiv.subgroupCongr hPeq.symm).surjective⟩
   have hZ : Subgroup.center ↥(Asub σ) = ⊥ := by
     have h1 := Subgroup.map_center_eq (asubEquiv Ppar)
-    rw [← h1, CFSG.Walter.sl2_center_eq_bot_of_charTwo, Subgroup.map_bot]
+    rw [← h1, ShultStronglyClosedTI.linearCover_sl_center_eq_bot, Subgroup.map_bot]
   have hinj : Function.Injective ψ := by
     rw [← MonoidHom.ker_eq_bot_iff]
-    rcases Sec6.subnormal_le_center_or_eq_top_of_isQuasisimple hQ
+    rcases OddStandard.SmallF3.Omega.subnormal_le_center_or_eq_top_of_isQuasisimple' hQ
       (Subgroup.Normal.isSubnormal (MonoidHom.normal_ker ψ)) with hle | htop'
     · rw [hZ] at hle
       exact le_bot_iff.mp hle
@@ -152,9 +156,9 @@ theorem eight_of_pair_model (Ppar : D4Par 1 X σ) {y : C0 σ} (hy3 : orderOf y =
   obtain ⟨g, hg⟩ := Sec11.KS11Lie6Proof.d4ThreeConj_holds X (2 ^ 1) σ Ppar.card Ppar.frob h3 y
     hy31 hy1
   let cg : C0 σ ≃* C0 σ := MulAut.conj g
-  have hy1o : orderOf (g * y * g⁻¹) = 3 := by rw [orderOf_conj_eq]; exact hy3
+  have hy1o : orderOf (g * y * g⁻¹) = 3 := by rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]; exact hy3
   have hXg : P.map cg.toMonoidHom ≤ Subgroup.centralizer ({g * y * g⁻¹} : Set (C0 σ)) := by
-    rw [centralizer_conj_eq_map]
+    rw [centralizer_conj_eq]
     exact Subgroup.map_mono hPC
   have hperf : Group.IsPerfect (P.map cg.toMonoidHom) := by
     have := hPp
@@ -193,7 +197,7 @@ theorem kF3D42Inner_holds :
   have : Finite Q := Finite.of_equiv _ eK.symm.toEquiv
   have hy3' : orderOf (eK y) = 3 := by rw [MulEquiv.orderOf_eq]; exact hy3
   have hPC' : P.map eK.toMonoidHom ≤ Subgroup.centralizer ({eK y} : Set (C0 σ)) := by
-    rw [centralizer_map_equiv_eq eK y]
+    rw [centralizer_map eK y]
     exact Subgroup.map_mono hPC
   have hPp' : Group.IsPerfect (P.map eK.toMonoidHom) := by
     have := hPp
@@ -311,7 +315,7 @@ theorem false_of_isoD42_inner (hN : Sec11.Item1134E27N) (hST : Sec21.Item1134E27
     exact hnoOuter ⟨hbN, hnot⟩
   obtain ⟨y, hy⟩ := hrange
   have hy3 : y ^ 3 = 1 := by
-    apply Hering129KInner.eq_of_conj_eq_conj hZ
+    apply eq_of_conj_eq_conj hZ
     rw [map_pow, map_one, hy]
     exact hβ3
   have hy1 : y ≠ 1 := by

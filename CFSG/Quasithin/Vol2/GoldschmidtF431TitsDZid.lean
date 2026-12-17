@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431TitsDSpec
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -17,7 +18,7 @@ universe u
 theorem isSylowTwoOf_titsS_H : IsSylowTwoOf titsS titsH := by
   refine ⟨titsS_le_titsH, IsPGroup.of_card (n := 11) (by rw [titsQS_facts.2.2.2]; norm_num), ?_⟩
   have h := Subgroup.card_mul_index (titsS.subgroupOf titsH)
-  rw [card_subgroupOf_eq titsS_le_titsH, titsQS_facts.2.2.2, titsQH_facts.2.2.2] at h
+  rw [natCard_subgroupOf titsS_le_titsH, titsQS_facts.2.2.2, titsQH_facts.2.2.2] at h
   have h5 : (titsS.subgroupOf titsH).index = 5 := by omega
   rw [h5]
   decide

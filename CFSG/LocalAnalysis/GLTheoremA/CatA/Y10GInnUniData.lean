@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GField
 public import CFSG.LieType.SemisimpleCentralizers.HeldCompTrivSU
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -117,17 +118,6 @@ theorem exists_frob_equiv {K : Type} [Field K] [Finite K] {n : ℕ} (hK : Nat.ca
     rw [show (2 : ℕ) ^ n * 2 ^ n = Fintype.card K from by rw [hcard, sq]]
     exact FiniteField.pow_card x
 
-theorem val_scalar_gl' {d : ℕ} {K : Type} [Field K] (c : Kˣ) :
-    ((Matrix.GeneralLinearGroup.scalar (Fin d) c : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) =
-      (c : K) • (1 : Matrix (Fin d) (Fin d) K) := by
-  simp [Matrix.GeneralLinearGroup.scalar, Matrix.smul_one_eq_diagonal]
-
-theorem scalar_comm_gl {d : ℕ} {K : Type} [Field K] (c : Kˣ) (x : GL (Fin d) K) :
-    Matrix.GeneralLinearGroup.scalar (Fin d) c * x = x * Matrix.GeneralLinearGroup.scalar (Fin d) c := by
-  apply Units.ext
-  rw [Units.val_mul, Units.val_mul, val_scalar_gl', Matrix.smul_mul, Matrix.mul_smul, Matrix.one_mul,
-    Matrix.mul_one]
-
 theorem map_smul_pow {d : ℕ} {K : Type} [Field K] (q : ℕ) (c : K) (M : Matrix (Fin d) (Fin d) K) :
     (c • M).map (fun x => x ^ q) = (c ^ q) • M.map (fun x => x ^ q) := by
   ext i j
@@ -145,7 +135,7 @@ theorem exists_heldGU_of_GUSet {K : Type} [Field K] [Finite K] {d n : ℕ} {τ :
     have hτf : (⇑τ) = fun x => x ^ 2 ^ n := funext hτq
     have hval : ((Matrix.GeneralLinearGroup.scalar (Fin d) σ * A₀ : GL (Fin d) K) :
         Matrix (Fin d) (Fin d) K) = (c⁻¹ : K) • (A₀ : Matrix (Fin d) (Fin d) K) := by
-      rw [Units.val_mul, val_scalar_gl', Matrix.smul_mul, Matrix.one_mul]
+      rw [Units.val_mul, T173A.coe_scalar_eq_smul_one, Matrix.smul_mul, Matrix.one_mul]
       rfl
     have hscal : (c⁻¹ : K) ^ 2 ^ n * c⁻¹ * μ = 1 := by
       rw [← hcμ, pow_succ, inv_pow]
@@ -221,3 +211,16 @@ theorem innDiag_unitary_data {S : Type} [Group S] [Finite S] {labK : GLALabel} {
 end CFSG.LocalAnalysis.GLTheoremA.Y10GInnUni
 
 end
+
+namespace CFSG.StandardType
+
+public theorem sgnAut_apply_of_coord_eq_one {n p : ℕ} {k : Fin n}
+    {f : Fin n → Multiplicative (ZMod p)} (hk : f k = 1) :
+    SpCoord.sgnAut k f = f := by
+  funext i
+  by_cases hi : i = k
+  · subst hi
+    rw [SpCoord.sgnAut_apply, Function.update_self, hk, inv_one]
+  · rw [SpCoord.sgnAut_apply, Function.update_of_ne hi]
+
+end CFSG.StandardType

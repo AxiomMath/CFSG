@@ -50,7 +50,7 @@ private theorem s16c11_fr_relIndex_inf_eq_two {G : Type*} [Group G] [Finite G]
   have hfac : Nat.factorization 6 2 = 1 := by
     rw [show 6 = 2 * 3 by norm_num,
       Nat.factorization_mul (by norm_num : 2 ≠ 0) (by norm_num : 3 ≠ 0)]
-    rw [Finsupp.add_apply, Nat.Prime.factorization_self Nat.prime_two,
+    rw [add_apply, Nat.Prime.factorization_self Nat.prime_two,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 3)]
   rw [hfac]
   norm_num

@@ -425,7 +425,7 @@ theorem ThreeNat.exists_fixed_vector_alt_seven
     have hI0D7 : AlternatingNatural H I0 ⊥ 7 := s16t3_sumOfNat_one hI0sum
     have hI0shape : SumOfNatShape H I0 ⊥ 1 :=
       ⟨7, Or.inr (Or.inr (Or.inr (Or.inr
-        ⟨hA7, s16t3_sumOfNat_singleton bot_le hI0D7⟩)))⟩
+        ⟨hA7, s16h_H5_sumOfNat_one bot_le hI0D7⟩)))⟩
     have hI0irr : IsIrrOn H I0 ⊥ := SumOfNatShape.isIrrOn h.quasi hI0shape
     have hI0inv : StableUnder H I0 := hI0irr.2.1
     have hcomm_le : commSub I0 H ≤ I0 := commSub_le_of_invariant hI0inv

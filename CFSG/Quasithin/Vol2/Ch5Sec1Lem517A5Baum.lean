@@ -2,22 +2,14 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem517A5Frame
 public import CFSG.Quasithin.Background.B2FactorizationOffender
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
 namespace CFSG.Quasithin.H13
 
 open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin Equiv
-
-theorem exists_mem_notMem_of_card_lt {H : Type*} [Group H] [Finite H] (R : Subgroup H)
-    (s : Finset H) (hs : s.card < Nat.card R) : ∃ b ∈ R, b ∉ s := by
-  classical
-  by_contra hcon
-  push Not at hcon
-  have hsub : (R : Set H) ⊆ (s : Set H) := fun a ha => hcon a ha
-  have h1 : Nat.card R ≤ Nat.card (s : Set H) := Nat.card_mono s.finite_toSet hsub
-  rw [Nat.card_coe_set_eq, Set.ncard_coe_finset] at h1
-  omega
 
 theorem card_e4Sub : Nat.card ↥e4Sub = 4 := by
   classical
@@ -204,11 +196,6 @@ theorem le_thompsonJ (h : A5BaumHyp F T) : W ≤ thompsonJ T := by
     (by rw [pow_zero, mul_one]; exact heq)
   exact le_sup_right.trans (le_iSup₂_of_le _ hmax le_rfl)
 
-omit [Finite G] in
-theorem T_le_normalizer_thompsonJ (T : Subgroup G) :
-    T ≤ Subgroup.normalizer (thompsonJ T : Set G) :=
-  Subgroup.le_normalizer.trans (normalizer_le_normalizer_thompsonJ T)
-
 theorem rho_thompsonJ_surj (h : A5BaumHyp F T) (ε : Perm (Fin 5)) (hε : InE4 ε) :
     ∃ j : ↥Y, (j : G) ∈ thompsonJ T ∧ F.ρ j = ε := by
   obtain ⟨A, hA, hAW⟩ := h.exists_offender
@@ -272,12 +259,12 @@ theorem rho_baum (h : A5BaumHyp F T) (s : ↥Y) (hs : (s : G) ∈ baum T) : InE4
   rw [← Subgroup.mem_centralizer_iff.mp hs.2 u huE, mul_inv_cancel_right]
 
 theorem le_baum (h : A5BaumHyp F T) : W ≤ baum T :=
-  h.le_thompsonJ.trans (B2F.thompsonJ_le_baum T)
+  h.le_thompsonJ.trans (C5.thompsonJ_le_baum' T)
 
 theorem rho_baum_surj (h : A5BaumHyp F T) (ε : Perm (Fin 5)) (hε : InE4 ε) :
     ∃ s : ↥Y, (s : G) ∈ baum T ∧ F.ρ s = ε := by
   obtain ⟨j, hj, hje⟩ := h.rho_thompsonJ_surj ε hε
-  exact ⟨j, B2F.thompsonJ_le_baum T hj, hje⟩
+  exact ⟨j, C5.thompsonJ_le_baum' T hj, hje⟩
 
 end A5BaumHyp
 

@@ -8,6 +8,7 @@ import CFSG.GH74.GLS.Stage4.Q9.ChatOrders
 import CFSG.GH74.GLS.Stage4.Q9.Tables
 public import CFSG.GH74.GLS.Stage4.Q9.DFactsInputs
 import Mathlib.Data.List.Count
+import CFSG.Certificates.Kernel.Q9LgSound
 
 public section
 
@@ -26,23 +27,6 @@ theorem univ_val_of_list {α : Type} [Fintype α] [DecidableEq α] (L : List α)
   have he : L.dedup = L := (List.dedup_sublist L).eq_of_length hd
   rw [← hall, List.toFinset_val, he]
 
-theorem mem_f9List' (x : F9) : x ∈ DFacts.f9List := by
-  rcases x with ⟨a, b⟩
-  revert a b
-  decide
-
-theorem mem_sl2List' (M : SL2) : M ∈ DFacts.sl2List := by
-  have h := M.det_coe
-  rw [Matrix.det_fin_two] at h
-  simp only [DFacts.sl2List, List.mem_flatMap, List.mem_filterMap]
-  refine ⟨(M : Matrix (Fin 2) (Fin 2) F9) 0 0, mem_f9List' _, (M : Matrix (Fin 2) (Fin 2) F9) 0 1,
-    mem_f9List' _, (M : Matrix (Fin 2) (Fin 2) F9) 1 0, mem_f9List' _,
-    (M : Matrix (Fin 2) (Fin 2) F9) 1 1, mem_f9List' _, ?_⟩
-  split
-  · exact congrArg some (Subtype.ext (Matrix.eta_fin_two _).symm)
-  · rename_i hne
-    exact absurd h hne
-
 @[expose] def lgList : List Lg :=
   DFacts.sl2List.flatMap fun M => [⟨M, 1⟩, ⟨M, Multiplicative.ofAdd 1⟩]
 
@@ -50,7 +34,7 @@ theorem mem_lgList (l : Lg) : l ∈ lgList := by
   rcases l with ⟨M, s⟩
   have hs : ∀ t : Multiplicative (ZMod 2), t = 1 ∨ t = Multiplicative.ofAdd 1 := by decide
   simp only [lgList, List.mem_flatMap, List.mem_cons, List.not_mem_nil, or_false]
-  refine ⟨M, mem_sl2List' M, ?_⟩
+  refine ⟨M, KC.Q9Lg.mem_sl2 M, ?_⟩
   rcases hs s with rfl | rfl
   · exact Or.inl rfl
   · exact Or.inr rfl

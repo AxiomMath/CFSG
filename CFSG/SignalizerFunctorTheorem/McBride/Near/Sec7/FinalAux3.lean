@@ -2,6 +2,7 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec7.FinalAux2
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec7.FinalAuxSylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -47,13 +48,6 @@ structure VData (p : ℕ) (A : Subgroup G) (θ : G → Subgroup G) (E V : Subgro
   gen : ∀ f ∈ A, f ∉ E →
     cenIn V {f} ⊔ (thetaOf θ (E ⊔ Subgroup.zpowers f) ⊓ sThree p A θ) = kOf (θ f)
 
-omit [Finite G] in
-theorem isMulCommutative_of_le {X Y : Subgroup G} (hXY : X ≤ Y) (hY : IsMulCommutative Y) :
-    IsMulCommutative X :=
-  isMulCommutative_iff.mpr fun a b => by
-    have h := hY.is_comm.comm (⟨a, hXY a.2⟩ : Y) ⟨b, hXY b.2⟩
-    simpa [Subtype.ext_iff] using h
-
 theorem Data.le_inf_sup_Ff
     {h : Counterexample p A θ} {E B V : Subgroup G} {r : ℕ}
     (D : Data h E) (hS : Setting p A E B) (hV : VData p A θ E V r) {b : G} (hb : b ∈ B)
@@ -70,7 +64,7 @@ theorem Data.le_inf_sup_Ff
   have hidx' : ¬ r ∣ P.relIndex (kOf (θ b)) := fun hdvd => hidx (by
     rw [← Subgroup.relIndex_mul_relIndex P (kOf (θ b)) (θ b) hPK (kOf_le _)]
     exact Dvd.dvd.mul_right hdvd _)
-  have hPab : IsMulCommutative P := isMulCommutative_of_le inf_le_left hV.comm
+  have hPab : IsMulCommutative P := abelian_of_le inf_le_left hV.comm
   have hmax : ∀ Q : Subgroup G, Q ≤ kOf (θ b) → IsPGroup r Q → P ≤ Q → Q ≤ P :=
     fun Q hQK hQr hPQ =>
       le_of_isPGroup_of_relIndex_coprime hV.prime hPK hPr hidx' hQK hQr hPQ
@@ -287,7 +281,7 @@ theorem Data.iSup_Ws_eq
   set S : Set (Subgroup G) := {X | ∃ b ∈ B, b ∉ E ∧ X = kOf (θ b)} with hSdef
   have hSsub : S ⊆ assoc p A θ := by
     rintro _ ⟨b, hb, hbE, rfl⟩
-    exact kOf_mem_assoc hθ (hS.mem_A hb) (ne_one_of_not_mem hbE)
+    exact kOf_mem_assoc hθ (hS.mem_A hb) (ne_one_of_not_mem_sup hbE)
   have hSle : sSup S ≤ ⨆ i, Ws V Y i := by
     refine sSup_le ?_
     rintro _ ⟨b, hb, hbE, rfl⟩
@@ -300,14 +294,14 @@ theorem Data.iSup_Ws_eq
     obtain ⟨b₀, hb₀, hb₀E⟩ := hS.exists_mem_not_mem h
     obtain ⟨e, heA, he1, rfl⟩ := exists_zpowers_eq_of_mem_signalizerFunctorEk_one hθ.prime hS.hE
     have hb₀A := hS.mem_A hb₀
-    have hb₀1 := ne_one_of_not_mem hb₀E
+    have hb₀1 := ne_one_of_not_mem_sup hb₀E
     have heE : e ∈ Subgroup.zpowers e := Subgroup.mem_zpowers e
     have hb₁B : e * b₀ ∈ B := mul_mem (hS.hEB heE) hb₀
     have hb₁E : e * b₀ ∉ Subgroup.zpowers e := fun hmem' => hb₀E (by
       have := mul_mem (inv_mem heE) hmem'
       simpa using this)
     have hb₁A := hS.mem_A hb₁B
-    have hb₁1 := ne_one_of_not_mem hb₁E
+    have hb₁1 := ne_one_of_not_mem_sup hb₁E
     have hK0 : kOf (θ b₀) ≤ sSup S := le_sSup ⟨b₀, hb₀, hb₀E, rfl⟩
     have hK1 : kOf (θ (e * b₀)) ≤ sSup S := le_sSup ⟨e * b₀, hb₁B, hb₁E, rfl⟩
     have hX : sSup S ≤ θ b₀ := D.le_of_mem b₀ hb₀A hb₀E (sSup S) hmem hK0

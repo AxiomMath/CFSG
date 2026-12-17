@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.BlockFactorContainment
 public import CFSG.LocalAnalysis.ComponentClassification.SubgroupFixedInvolution
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -28,7 +30,7 @@ theorem even {G : Type*} [Group G] [Finite G]
   have hmovedOrder : orderOf movedElement = 2 :=
     (orderOf_injective (MulAut.conj actor).toMonoidHom (MulAut.conj actor).injective element).trans helement.1
   have hmovedNormalizes : movedElement ∈ Subgroup.normalizer (first : Set G) :=
-    (CommutingComponentFamily.normalizer_iff_conjugate_eq first movedElement).mpr
+    (mem_normalizer_iff_map_eq first movedElement).mpr
       (hcontrol element helement actor hactor himage first hfirst)
   obtain ⟨firstInvolution, hfirstInvolution, hfirstOrder, hfirstFixed⟩ :=
     SubgroupFixedInvolution.involution_normalizing first
@@ -40,7 +42,7 @@ theorem even {G : Type*} [Group G] [Finite G]
     have hle := Subgroup.map_mono (f := (MulAut.conj actor).toMonoidHom)
       (UniversalOrbitBlock.involution_centralizer_le component heven huniversal hquasisimple anchor hanchor
         element horder hanchorCentral)
-    rwa [UniversalComponentBlock.singleton_centralizer_map] at hle
+    rwa [map_centralizer_singleton_eq] at hle
   have hfirstNormalizesImage := BlockFactorContainment.reverse_normalizes component hcontrol actor hactor
     second hsecond firstInvolution hfirstFusion (hcentralizerImage hfirstFixed)
   have hfirstMutual : firstInvolution ∈ first ⊓ Subgroup.normalizer (image : Set G) :=
@@ -71,7 +73,7 @@ theorem even {G : Type*} [Group G] [Finite G]
     have himageNormalizer : (MulAut.conj actor) original ∈ normalizer := by rwa [heq']
     have hfixed := hcontrol original horiginalFusion actor hactor himageNormalizer first hfirst
     rw [heq'] at hfixed
-    exact (CommutingComponentFamily.normalizer_iff_conjugate_eq first secondInvolution).mpr hfixed
+    exact (mem_normalizer_iff_map_eq first secondInvolution).mpr hfixed
   have hsecondEven : Even (Nat.card ↥(image ⊓ Subgroup.normalizer (first : Set G))) := by
     apply even_iff_two_dvd.mpr
     have hdivides := (image ⊓ Subgroup.normalizer (first : Set G)).orderOf_dvd_natCard

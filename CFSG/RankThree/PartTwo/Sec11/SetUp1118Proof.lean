@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartTwo.Sec11.SetUp1118ProofChoice
 public import CFSG.RankThree.PartTwo.Sec11.Item1116NoFifteen
 import CFSG.RankThree.PartTwo.Sec11.Item1117ProofChoice
 public import CFSG.RankThree.PartTwo.Sec11.DataExistsR
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -23,11 +25,11 @@ theorem not_mem_closure_of_mem_closure_pair {a c d e : G} (hac : a * c = c * a)
     (ha3 : a ^ 3 = 1) (hacd : a ∉ Subgroup.closure ({c, d} : Set G))
     (he : e ∈ Subgroup.closure ({a, c} : Set G)) (hec : e ∉ Subgroup.zpowers c) :
     e ∉ Subgroup.closure ({c, d} : Set G) := by
-  obtain ⟨m, n, rfl⟩ := Sec12.exists_zpow_mul_zpow_of_mem_closure_pair hac he
+  obtain ⟨m, n, rfl⟩ := exists_zpow_mul_zpow_of_mem_closure_pair hac he
   intro hcd
   by_cases h3 : (3 : ℤ) ∣ m
   · apply hec
-    rw [ActOnA.zpow_eq_one_of_dvd ha3 h3, one_mul]
+    rw [zpow_eq_one_of_three_dvd ha3 h3, one_mul]
     exact Subgroup.zpow_mem_zpowers c n
   · apply hacd
     refine ActOnA.mem_of_zpow_mem ha3 ?_ h3

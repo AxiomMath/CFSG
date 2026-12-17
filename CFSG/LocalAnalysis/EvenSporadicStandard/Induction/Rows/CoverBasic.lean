@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.OuterTransfer
 public import CFSG.Sporadic.NativeFinite
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Setting
+import CFSG.Shared.Blueprint.NativeSporadic_2
 
 public section
 
@@ -15,18 +16,9 @@ theorem OddCover.finite {s : TauCeti.SporadicName} (hs : s ≠ .M) {H : Type} [G
     {M : Subgroup H} (h : OddCover s M) : Finite ↥M := by
   have hZ : Finite ↥(center ↥M) := Nat.finite_of_card_ne_zero h.2.1.pos.ne'
   obtain ⟨e⟩ := h.2.2
-  have : Finite (Carrier s) := CFSG.Sporadic.finite_carrier_of_ne_M s hs
+  have : Finite (Carrier s) := Sporadic.Catalog.finite_carrier_of_ne_M s hs
   have : Finite (↥M ⧸ center ↥M) := Finite.of_equiv _ e.symm.toEquiv
   exact Finite.of_subgroup_quotient (center ↥M)
-
-theorem exists_noncommute_of_center_eq_bot {Y : Type} [Group Y] [Nontrivial Y]
-    (hZ : center Y = ⊥) : ∃ a b : Y, a * b ≠ b * a := by
-  by_contra hcon
-  push Not at hcon
-  obtain ⟨x, hx⟩ := exists_ne (1 : Y)
-  have : x ∈ center Y := Subgroup.mem_center_iff.2 fun g => (hcon x g).symm
-  rw [hZ, Subgroup.mem_bot] at this
-  exact hx this
 
 theorem outTwo_of_card_outer_dvd_two {Y : Type} [Group Y] (h : Nat.card (Outer Y) ∣ 2) :
     OutTwo Y := by

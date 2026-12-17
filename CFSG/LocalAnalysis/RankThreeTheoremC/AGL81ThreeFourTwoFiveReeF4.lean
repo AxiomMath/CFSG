@@ -8,6 +8,9 @@ import CFSG.LocalAnalysis.LargeEvenClassification.WeakCoreInternal
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ThreeFourTwoFiveBase
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ThreeFourTwoTools
 public import CFSG.LieType.Ree.LargeReeModelSchreier
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -35,7 +38,7 @@ private theorem reeF4_simple {d : TauCeti.ValidLieTypeIndex} (hd : d.1 = .reeF4 
   have h25 : 5 ^ 2 ∣ Nat.card A := by
     rw [Nat.card_congr e.toEquiv, CFSG.AGLEmbedding.card_catGroup_reeF4 hd]
     norm_num [CFSG.Open.ordTwistedF4]
-  refine ⟨inferInstance, hs, CFSG.AGLEmbedding.nonabelian_of_simple_of_sq_dvd Nat.prime_five h25,
+  refine ⟨inferInstance, hs, nonabelian_of_simple_of_sq_dvd Nat.prime_five h25,
     ?_⟩
   have hO : Nat.card (Outer A) ∣ 5 := by
     rw [Nat.card_congr (CFSG.ComponentClassification.OuterAutomorphisms.equivalence eΓ).toEquiv]
@@ -152,7 +155,7 @@ private theorem exists_elemAbelian_of_ne_top {Y : Type} [Group Y] [Finite Y] (K 
     exact fun x hx => ⟨hx.2, hfK hx.1⟩
   refine ⟨E'.map f ⊔ zpowers σ,
     (CFSG.SectionRank.isElemAbelian_map hE' f).sup_of_commute
-      (CFSG.Open.isElemAbelian_zpowers (hσ5 ▸ pow_orderOf_eq_one σ)) hcomm, ?_⟩
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (hσ5 ▸ pow_orderOf_eq_one σ)) hcomm, ?_⟩
   rw [CFSG.CGT.T75P.card_sup_of_commute hcomm hinf, Subgroup.card_map_of_injective hf, hcard',
     Nat.card_zpowers, hσ5]
   norm_num
@@ -167,10 +170,10 @@ theorem threeFourTwoNoneAt_reeF4 {d : TauCeti.ValidLieTypeIndex} (hd : d.1 = .re
   obtain ⟨e⟩ := hKX
   obtain ⟨-, hKs, hKnab, -⟩ := reeF4_simple hd e
   have hZK : center K = ⊥ := CFSG.ComponentClassification.Helpers.center_eq_bot K hKnab
-  obtain ⟨T', hT'⟩ := CFSG.QuasithinUnique.exists_sylow_map_eq_inf_of_normal R K
+  obtain ⟨T', hT'⟩ := exists_sylow_inf_normal R K
   set T : Subgroup Y := (R : Subgroup Y) ⊓ K with hTdef
   set C : Subgroup Y := centralizer (K : Set Y) with hCdef
-  have hKC : K ⊓ C = ⊥ := inf_centralizer_self_eq_bot_of_center hZK
+  have hKC : K ⊓ C = ⊥ := inf_centralizer_eq_bot_of_center hZK
   have hTR : T ≤ R := inf_le_left
   have hTK : T ≤ K := inf_le_right
   by_cases hRC : (R : Subgroup Y) ⊓ C = ⊥
@@ -221,11 +224,11 @@ theorem threeFourTwoNoneAt_reeF4 {d : TauCeti.ValidLieTypeIndex} (hd : d.1 = .re
   ·
     exfalso
     obtain ⟨c, hcRC, hc5, -⟩ := exists_orderOf_eq_mem_center_of_le_sylow R.isPGroup
-      inf_le_left (self_le_normalizer_inf_normal (N := C)) hRC
+      inf_le_left (self_le_normalizer_inf_normal (L := C)) hRC
     have hcC : c ∈ C := (Subgroup.mem_inf.mp hcRC).2
     have hcR : c ∈ (R : Subgroup Y) := (Subgroup.mem_inf.mp hcRC).1
     have hcE : CFSG.Open.IsElemAbelian 5 (zpowers c) :=
-      CFSG.Open.isElemAbelian_zpowers (hc5 ▸ pow_orderOf_eq_one c)
+      Quasithin.isElemAbelian_zpowers_of_pow_eq_one (hc5 ▸ pow_orderOf_eq_one c)
     have hcc : Nat.card (zpowers c) = 5 ^ 1 := by rw [Nat.card_zpowers, hc5, pow_one]
     obtain ⟨Z', -, -, hZ'P, hZ'e, hZ'c⟩ := CFSG.HardMathSupport.Malle.LocalAction.exists_omega_one
       (CFSG.HardMathSupport.Malle.LocalAction.sylowShape_five_of_catGroup hd ⟨e⟩) T'
@@ -258,7 +261,7 @@ theorem threeFourTwoNoneAt_reeF4 {d : TauCeti.ValidLieTypeIndex} (hd : d.1 = .re
       sup_le (zpowers_le.mpr (hTR (hZT hx))) (zpowers_le.mpr hcR)
     have h2X : 1 + 1 ≤ CFSG.Open.pRank 5 (zpowers x ⊔ zpowers c) :=
       le_openPRank_sup_of_commute (by norm_num)
-        (CFSG.Open.isElemAbelian_zpowers (hx5 ▸ pow_orderOf_eq_one x)) hcE
+        (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (hx5 ▸ pow_orderOf_eq_one x)) hcE
         (fun a ha => hKc a ((zpowers_le.mpr hxK) ha)) (hKcbot _ (zpowers_le.mpr hxK))
         (by rw [Nat.card_zpowers, hx5, pow_one]) hcc le_rfl
     have hZX :

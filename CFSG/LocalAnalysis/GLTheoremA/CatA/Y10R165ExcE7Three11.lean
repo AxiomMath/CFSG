@@ -210,7 +210,7 @@ theorem exists_adjointGroup_e7T3XTuple (F : E7ThreeFrame K L ℓ f p ε) (hf : 1
   obtain ⟨P, -, hPfin, hPq, hPadj, hPfix, htP⟩ :=
     e7T3XTuple_mem_sigmaFactor F hf hK hp hp3 hε hpf hζ
   exact exists_adjointGroup_of_mem_perfectFixed F hPfin hPadj hPfix
-    (CFSG.Quasithin.F6.InspRest.commutator_eq_self_of_isQuasisimple hPq) htP
+    (RankThreeTheoremC.KFactProofs.K3.perfect_of_quasisimple hPq) htP
 
 end Factor
 

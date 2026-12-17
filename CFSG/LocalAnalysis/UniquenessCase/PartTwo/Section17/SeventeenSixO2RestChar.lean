@@ -34,7 +34,6 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.InnerOvergroup
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Reduction
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Thm4TwinResF
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Thm4TwinResLift
-public import CFSG.ClassicalInvolution.Q3.PhilipHall.QuaternionBridge
 public import CFSG.ClassicalInvolution.Q3.Q3AMDBStmt
 public import CFSG.ClassicalInvolution.Q3.Q3T6BSymEx
 public import CFSG.ClassicalInvolution.Q3.Q3T6DCfg
@@ -44,7 +43,6 @@ public import CFSG.ClassicalInvolution.Q3.Q3T8B10
 public import CFSG.ClassicalInvolution.Q3.Q3T8P26T01
 public import CFSG.ClassicalInvolution.Q3.Q3T8P26T02
 public import CFSG.ClassicalInvolution.Q3.Q3T8P26TH01
-public import CFSG.ClassicalInvolution.Q3.TA3SOLCore
 public import CFSG.ClassicalInvolution.Q3.TA3SOLCoreRank
 public import CFSG.ClassicalInvolution.Q3.TA3SmallModelM12
 public import CFSG.ClassicalInvolution.Q3.TL3S8Gold
@@ -86,7 +84,6 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.CyclicSylowGL
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.HSFiveCaseTwoTools
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.L2MSide
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.ScalarTorus
-public import CFSG.LocalAnalysis.AGLEmbeddingD2.Survivor
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.ThreeStrong
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoOddLieRee
 public import CFSG.LocalAnalysis.GL83PartI.I_22_5.Setup
@@ -118,11 +115,11 @@ public import CFSG.Quasithin.H13.QTESylowStmt
 public import CFSG.Quasithin.SteinbergCCSylowNormalizerBootstrap
 public import CFSG.Quasithin.SteinbergCDOddResidualTools
 public import CFSG.Quasithin.Vol2.Ch12Sec8NonabHatTen
-public import CFSG.RankThree.PartOne.KD4T.Certs
 public import CFSG.RankThree.PartOne.S11d.OutEsix
 public import CFSG.RankThree.PartOne.S8.Statements
 public import CFSG.RankThree.PartTwo.Sec13.KF135FamOddGL2
 public import CFSG.Timmesfeld.Moufang.Three
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs
 
 public section
 
@@ -227,7 +224,7 @@ theorem normal_of_not_mem_sig (D : Data G) (hSg : UC6S846.SigmaStd D)
   obtain ⟨E', hE'le, hE'el, hE'card⟩ :=
     exists_lift_barPreimage L hr hr2 K₁ K₂ E hEsup hEel hEcard
   have hE'L : E' ≤ L :=
-    hE'le.trans (sup_le (uc22p21c_barPreimage_le L K₁) (uc22p21c_barPreimage_le L K₂))
+    hE'le.trans (sup_le (s13_barPreimage_le L K₁) (s13_barPreimage_le L K₂))
   by_contra hnN
   have hnN' : ¬ D.M ≤ Subgroup.normalizer (L : Set G) := by
     intro hle
@@ -277,7 +274,7 @@ theorem not_dvd_card_centOverO2 (D : Data G) (hSg : UC6S846.SigmaStd D)
   have hQel : IsElemAbelian r Q :=
     UC6S846.isElemAbelian_of_disjoint_ker π Q hQdisj (by rwa [hQmap])
   have hQcard : Nat.card Q = r ^ 3 := by
-    rw [← hE3card, ← hQmap, UC6S846.card_map_of_disjoint_ker π Q hQdisj]
+    rw [← hE3card, ← hQmap, RankThree.PartTwo.Sec13.F135Last.lift_card_map_of_disjoint π Q hQdisj]
   let E0 : Subgroup G := Q.map L.subtype
   have hE0L : E0 ≤ L := Subgroup.map_subtype_le _
   have hE0el : IsElemAbelian r E0 := hQel.map _
@@ -299,7 +296,7 @@ theorem not_dvd_card_centOverO2 (D : Data G) (hSg : UC6S846.SigmaStd D)
   obtain ⟨z, hzord⟩ :=
     exists_prime_orderOf_dvd_card' (G := F08.CentOverO2 D.M L) (p := r) (hp := ⟨hr⟩) hdvd
   have hzC : (z : G) ∈ F08.CentOverO2 D.M L := z.2
-  have hzM : (z : G) ∈ D.M := (mem_centOverO2_iff.mp hzC).1
+  have hzM : (z : G) ∈ D.M := (UC410.mem_centOverO2_iff_uc410.mp hzC).1
   have hzordG : orderOf (z : G) = r := (Subgroup.orderOf_coe z).trans hzord
   have hzpow : (z : G) ^ r = 1 := by
     rw [← hzordG]
@@ -311,10 +308,10 @@ theorem not_dvd_card_centOverO2 (D : Data G) (hSg : UC6S846.SigmaStd D)
   have hzNotL : (z : G) ∉ L := by
     intro hzL
     have hcommL : ∀ l ∈ L, (z : G) * l * (z : G)⁻¹ * l⁻¹ ∈ pCoreOf 2 L :=
-      fun l hl => (mem_centOverO2_iff.mp hzC).2 l hl
+      fun l hl => (UC410.mem_centOverO2_iff_uc410.mp hzC).2 l hl
     have hzcenter : (QuotientGroup.mk ⟨(z : G), hzL⟩ : Bar2 L) ∈ Subgroup.center (Bar2 L) :=
       CFSG.SectionRank.Ccomm.mk_mem_center_iff.mpr fun l =>
-        (CFSG.mem_openPCoreOf_iff _).mp (by simpa [commutatorElement_def] using hcommL l l.2)
+        (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff _).mp (by simpa [commutatorElement_def] using hcommL l l.2)
     have hpowbar : (QuotientGroup.mk ⟨(z : G), hzL⟩ : Bar2 L) ^ r = 1 := by
       have hsub : (⟨(z : G), hzL⟩ : ↥L) ^ r = 1 := Subtype.ext hzpow
       change (QuotientGroup.mk' (CFSG.pCore 2 ↥L) ⟨(z : G), hzL⟩) ^ r = 1
@@ -343,7 +340,7 @@ theorem not_dvd_card_centOverO2 (D : Data G) (hSg : UC6S846.SigmaStd D)
   have hZp : IsPGroup r Z :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hzordG, pow_one])
   have hZC : Z ≤ F08.CentOverO2 D.M L := Subgroup.zpowers_le.mpr hzC
-  have hZM : Z ≤ D.M := fun x hx => (mem_centOverO2_iff.mp (hZC hx)).1
+  have hZM : Z ≤ D.M := fun x hx => (UC410.mem_centOverO2_iff_uc410.mp (hZC hx)).1
   have hZX : Z ≤ Subgroup.normalizer (L : Set G) := hZM.trans hMN
   have hZN : Z ≤ Subgroup.normalizer (pCoreOf 2 L : Set G) :=
     hZX.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 L)
@@ -354,7 +351,7 @@ theorem not_dvd_card_centOverO2 (D : Data G) (hSg : UC6S846.SigmaStd D)
     rw [Subgroup.commutator_comm]
     refine Subgroup.commutator_le.mpr ?_
     intro z' hz' e he
-    exact (mem_centOverO2_iff.mp (hZC hz')).2 e (hE0L he)
+    exact (UC410.mem_centOverO2_iff_uc410.mp (hZC hz')).2 e (hE0L he)
   obtain ⟨m, hmO2, hmcent⟩ :=
     @CFSG.GroupTheory.exists_map_conj_le_centralizer_of_commutator_le G _ _ r r
       (Fact.mk hr) (Fact.mk hr) (pCoreOf 2 L) E0 Z
@@ -377,7 +374,7 @@ theorem not_dvd_card_centOverO2 (D : Data G) (hSg : UC6S846.SigmaStd D)
     exact le_bot_iff.mp (by
       calc Z ⊓ E1 ≤ Z ⊓ L := inf_le_inf_left Z hE1L
         _ = ⊥ := hZdisjL)
-  have hZel : IsElemAbelian r Z := isElemAbelian_zpowers hzpow
+  have hZel : IsElemAbelian r Z := Quasithin.isElemAbelian_zpowers_of_pow_eq_one hzpow
   have hsupcomm : ∀ a ∈ Z, ∀ b ∈ E1, a * b = b * a := by
     intro a ha b hb
     have hb' : b ∈ Subgroup.centralizer (Z : Set G) := hE1cent hb
@@ -414,7 +411,7 @@ theorem rSubgroup_le_of_exceptional (D : Data G)
   let ρ : D.M →* MulAut (Bar2 L) :=
     (UC6S846.rhoL L).comp (Subgroup.inclusion hMN)
   have hCM : F08.CentOverO2 D.M L ≤ D.M :=
-    fun x hx => (mem_centOverO2_iff.mp hx).1
+    fun x hx => (UC410.mem_centOverO2_iff_uc410.mp hx).1
   have hCL : F08.CentOverO2 D.M L ≤ Subgroup.normalizer (L : Set G) := hCM.trans hMN
   intro S hSM hSp
   have hSLC : S ≤ L ⊔ F08.CentOverO2 D.M L := by
@@ -480,13 +477,13 @@ theorem exists_conj_gamma_le_of_elemAbelian_sq (D : Data G)
       (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 L)
   have hE_N : E ≤ Subgroup.normalizer (pCoreOf 2 L : Set G) := hEL.trans hL_N
   have hP_N : P ≤ Subgroup.normalizer (pCoreOf 2 L : Set G) :=
-    (hPC.trans (fun x hx => (mem_centOverO2_iff.mp hx).1)).trans hMN |>.trans
+    (hPC.trans (fun x hx => (UC410.mem_centOverO2_iff_uc410.mp hx).1)).trans hMN |>.trans
       (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 L)
   have hcomm : ⁅E, P⁆ ≤ pCoreOf 2 L := by
     rw [Subgroup.commutator_comm]
     refine Subgroup.commutator_le.mpr ?_
     intro x hx y hy
-    exact (mem_centOverO2_iff.mp (hPC hx)).2 y (hEL hy)
+    exact (UC410.mem_centOverO2_iff_uc410.mp (hPC hx)).2 y (hEL hy)
   obtain ⟨n, hnO2, hncent⟩ :=
     @CFSG.GroupTheory.exists_map_conj_le_centralizer_of_commutator_le G _ _ r p
       (Fact.mk hr) (Fact.mk hp) (pCoreOf 2 L) E P
@@ -567,7 +564,7 @@ theorem exists_elemAbelian_sq_le_of_mem_image (L : Subgroup G) {r : ℕ} (hr : r
   have hDel : IsElemAbelian r D :=
     UC6S846.isElemAbelian_of_disjoint_ker π D hdisj (by rw [hDmap]; exact hEel)
   have hDcard : Nat.card D = r ^ 2 := by
-    rw [← hEcard, ← hDmap, UC6S846.card_map_of_disjoint_ker π D hdisj]
+    rw [← hEcard, ← hDmap, RankThree.PartTwo.Sec13.F135Last.lift_card_map_of_disjoint π D hdisj]
   have hxD : (⟨x, hSL hxS⟩ : ↥L) ∈ D := by
     refine ⟨?_, ?_⟩
     · show π ⟨x, hSL hxS⟩ ∈ E
@@ -642,7 +639,7 @@ theorem stronglyPEmbedded_of_exceptional (D : Data G) (hSg : UC6S846.SigmaStd D)
   have hE3Lcard : Nat.card E3L = r ^ 3 := by
     rw [show E3L = Q3.map L.subtype from rfl,
       Subgroup.card_map_of_injective L.subtype_injective,
-      ← hE3card, ← hQ3map, UC6S846.card_map_of_disjoint_ker π Q3 hQ3disj]
+      ← hE3card, ← hQ3map, RankThree.PartTwo.Sec13.F135Last.lift_card_map_of_disjoint π Q3 hQ3disj]
   have hE3Lp : IsPGroup r E3L := hE3Lel.isPGroup
   have hE3Lne : E3L ≠ ⊥ := by
     intro hbot
@@ -880,19 +877,19 @@ theorem stronglyPEmbedded_of_exceptional (D : Data G) (hSg : UC6S846.SigmaStd D)
           exact pow_orderOf_eq_one _
         have hcard : Nat.card (Subgroup.zpowers ((MulAut.conj m) zG)) = r ^ 1 := by
           rw [Nat.card_zpowers, hzord', pow_one]
-        exact CFSG.SectionRank.le_pRank hr.one_lt le_rfl (isElemAbelian_zpowers hpow) hcard
+        exact CFSG.SectionRank.le_pRank hr.one_lt le_rfl (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hpow) hcard
       have hNz' : Subgroup.normalizer
           (Subgroup.zpowers ((MulAut.conj m) zG) : Set G) ≤ D.M :=
-        (CFSG.HardMathSupport.Solomon.Proving.normalizer_le_glbCore
+        (GLTheoremB.MovingAround.Lemma1210.normalizer_le_GLBCore'
           (Subgroup.zpowers_le.mpr hzmE'') hle).trans hgamma
       exact CFSG.LocalAnalysis.RankThreeTheoremC.normalizer_zpowers_le_of_conj (M := D.M)
         (m := m) (x := zG) (hC.memL.1.le hmL) (by simpa [MulAut.conj_apply] using hNz')
     intro g hg
     have hgZS : g ∈ Subgroup.normalizer (ZS : Set G) :=
-      CFSG.DihedralBlueprint.normalizer_le_normalizer_mapped_center S hg
+      normalizer_le_normalizer_mapped_center S hg
     rw [hZS_eq] at hgZS
     exact hNz hgZS
-  have hMne : D.M ≠ ⊤ := UC22.uc22p20a_M_ne_top D
+  have hMne : D.M ≠ ⊤ := UC22.uc22br4_M_ne_top D
   exact @CFSG.RankThree.PartOne.isStronglyPEmbedded_of_normalizer_sylow_le G _ _
     r (Fact.mk hr) D.M S hMne hS hSne hNs hCx
 

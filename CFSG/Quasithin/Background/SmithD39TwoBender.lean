@@ -6,6 +6,10 @@ public import CFSG.Quasithin.Background.SmithD39TwoSQTK
 public import CFSG.Quasithin.Background.A3Structure36AList
 public import CFSG.Quasithin.Background.A3StructureFacts
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34Inputs
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 
 public section
 
@@ -16,23 +20,6 @@ open CFSG.Open CFSG.LieType.BorelTits CFSG.Quasithin
 section Cores
 
 variable {G : Type} [Group G]
-
-theorem le_normalizer_inf_centralizer {M N : Subgroup G}
-    (hNM : M ≤ Subgroup.normalizer (N : Set G)) :
-    M ≤ Subgroup.normalizer ((M ⊓ Subgroup.centralizer (N : Set G) : Subgroup G) : Set G) := by
-  rw [Subgroup.le_normalizer_iff]
-  intro m hm c hc
-  obtain ⟨hcM, hcN⟩ := Subgroup.mem_inf.mp hc
-  refine Subgroup.mem_inf.mpr ⟨M.mul_mem (M.mul_mem hm hcM) (M.inv_mem hm), ?_⟩
-  rw [Subgroup.mem_centralizer_iff]
-  intro n hn
-  have hn' : m⁻¹ * n * m ∈ N := by
-    have h1 := (Subgroup.mem_normalizer_iff.mp (hNM (M.inv_mem hm)) n).mp hn
-    rwa [inv_inv] at h1
-  have h1 := Subgroup.mem_centralizer_iff.mp hcN _ hn'
-  calc n * (m * c * m⁻¹) = m * ((m⁻¹ * n * m) * c) * m⁻¹ := by group
-    _ = m * (c * (m⁻¹ * n * m)) * m⁻¹ := by rw [h1]
-    _ = m * c * m⁻¹ * n := by group
 
 variable [Finite G]
 
@@ -103,16 +90,16 @@ theorem exists_moved_piece {M N E : Subgroup G}
   have hKsub' : K'.IsSubnormal :=
     Subgroup.IsSubnormal.trans le_top hKsub Subgroup.IsSubnormal.top
   have hKsubC : CFSG.Open.IsSubnormal K C := by
-    rw [CFSG.Quasithin.isSubnormal_iff_subgroupOf hKC, hKdef]
+    rw [IsSubnormal.iff_subgroupOf hKC, hKdef]
     show ((K'.map C.subtype).comap C.subtype).IsSubnormal
     rw [Subgroup.comap_map_eq_self_of_injective C.subtype_injective]
     exact hKsub'
   have hCsub : CFSG.Open.IsSubnormal C M :=
     A3.subnormal_of_normal inf_le_left
       ((Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left).mpr
-        (le_normalizer_inf_centralizer hNM))
+        (normalizer_inf_centralizer hNM))
   refine ⟨K, H13.mem_cComp_of_isQuasisimple_of_isSubnormal hKq'
-    (A3.subnormal_trans hKsubC hCsub), hKq', hKC, fun hEK => hK'E ?_⟩
+    (LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' hKsubC hCsub), hKq', hKC, fun hEK => hK'E ?_⟩
   intro a ha
   rw [Subgroup.mem_centralizer_iff]
   intro e he
@@ -123,26 +110,6 @@ theorem exists_moved_piece {M N E : Subgroup G}
 end Bender
 
 section Burnside
-
-theorem conj_pow_odd_eq_inv {X : Type*} [Group X] {g y : X} (hgy : g * y * g⁻¹ = y⁻¹) {b : ℕ}
-    (hb : Odd b) : g ^ b * y * (g ^ b)⁻¹ = y⁻¹ := by
-  have hinv : g * y⁻¹ * g⁻¹ = y := by
-    have h1 : g * y⁻¹ * g⁻¹ = (g * y * g⁻¹)⁻¹ := by group
-    rw [h1, hgy, inv_inv]
-  have hg2 : Commute (g * g) y := by
-    have h1 : (g * g) * y * (g * g)⁻¹ = y := by
-      have h2 : (g * g) * y * (g * g)⁻¹ = g * (g * y * g⁻¹) * g⁻¹ := by group
-      rw [h2, hgy, hinv]
-    show (g * g) * y = y * (g * g)
-    calc (g * g) * y = (g * g) * y * (g * g)⁻¹ * (g * g) := by group
-      _ = y * (g * g) := by rw [h1]
-  obtain ⟨c, rfl⟩ := hb
-  have hc : Commute ((g * g) ^ c) y⁻¹ := (hg2.pow_left c).inv_right
-  have h3 : g ^ (2 * c + 1) * y * (g ^ (2 * c + 1))⁻¹ =
-      (g * g) ^ c * (g * y * g⁻¹) * ((g * g) ^ c)⁻¹ := by
-    rw [pow_succ, pow_mul, pow_two]
-    group
-  rw [h3, hgy, hc.eq, mul_inv_cancel_right]
 
 theorem exists_two_elt_inverting {G : Type*} [Group G] [Finite G] (hK : CFSG.IsQuasisimple G)
     (h3 : 3 ∣ Nat.card (G ⧸ Subgroup.center G)) (hcyc : ∀ P : Sylow 3 G, IsCyclic ↥P) :
@@ -221,11 +188,11 @@ theorem exists_two_elt_inverting {G : Type*} [Group G] [Finite G] (hK : CFSG.IsQ
     · intro h
       exact hne (congrArg Subtype.val h)
   obtain ⟨a, b, hb, hab⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos g).ne'
-  refine ⟨y, g ^ b, orderOf_eq_prime hy3 hy1, ?_, ⟨a, ?_⟩, conj_pow_odd_eq_inv hinv hb⟩
+  refine ⟨y, g ^ b, orderOf_eq_prime hy3 hy1, ?_, ⟨a, ?_⟩, pow_odd_inverts hinv hb⟩
   · intro hyZ
     apply hy1
     refine eq_one_of_eq_inv_of_pow_three hy3 ?_
-    rw [← conj_pow_odd_eq_inv hinv hb, Subgroup.mem_center_iff.mp hyZ (g ^ b),
+    rw [← pow_odd_inverts hinv hb, Subgroup.mem_center_iff.mp hyZ (g ^ b),
       mul_inv_cancel_right]
   · rw [← pow_mul, mul_comm, ← hab, pow_orderOf_eq_one]
 

@@ -23,22 +23,16 @@ public import CFSG.LocalAnalysis.ComponentInitial.SuzukiModelSchreier
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.BenderGroupFactsUnitary
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Open.Catalog
 
 public section
 
 namespace CFSG.ComponentClassification.Asc76X
 
 open Subgroup CFSG.Open
-
-theorem commutator_eq_top_of_center_eq_bot {G : Type*} [Group G] [IsSimpleGroup G]
-    (h : center G = ⊥) : commutator G = ⊤ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator G) with hc | hc
-  · rw [commutator_eq_bot_iff_center_eq_top, h] at hc
-    exact absurd hc bot_ne_top
-  · exact hc
 
 variable {Y : Type} [Group Y] [Finite Y] {Z : Subgroup Y} [Z.Normal]
 
@@ -92,7 +86,7 @@ theorem eq_one_of_le_commutator_of_mulEquiv_sz (hZc : Z ≤ center Y) (hZ2 : Nat
   obtain ⟨Q⟩ : Nonempty (Sylow 2 Y) := inferInstance
   let Qb : Sylow 2 (Y ⧸ center Y) := Q.mapSurjective (QuotientGroup.mk'_surjective (center Y))
   have hBF := CFSG.ProperTwoGeneratedCore.TheoremC.benderBorelFactsHold _
-    (isBenderGroup_of_mulEquiv_sz ha e') Qb
+    (CGT.Timmesfeld75.isBenderGroup_of_mulEquiv_sz ha e') Qb
   rw [Sylow.coe_mapSurjective] at hBF
   have hCF := CFSG.ProperTwoGeneratedCore.Lemma37.benderCoverFacts_sylow_of_mulEquiv
     (e'.trans (MulEquiv.subgroupCongr hmodel.symm))

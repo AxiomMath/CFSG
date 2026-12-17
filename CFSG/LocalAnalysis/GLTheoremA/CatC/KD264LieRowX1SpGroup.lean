@@ -9,30 +9,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.KD264Lie.X1Sp
 
 open CFSG.Open Module
 
-theorem isElemAbelian_map_hom {G H : Type*} [Group G] [Group H] (p : ℕ) (φ : G →* H)
-    {E : Subgroup G} (hE : IsElemAbelian p E) : IsElemAbelian p (E.map φ) := by
-  obtain ⟨hcomm, hexp⟩ := hE
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, ?_⟩
-  · apply Subtype.ext
-    obtain ⟨x, hx, hxa⟩ := Subgroup.mem_map.1 a.2
-    obtain ⟨y, hy, hyb⟩ := Subgroup.mem_map.1 b.2
-    change (a : H) * (b : H) = (b : H) * (a : H)
-    rw [← hxa, ← hyb, ← map_mul, ← map_mul]
-    congr 1
-    have hc : (⟨x, hx⟩ : E) * ⟨y, hy⟩ = ⟨y, hy⟩ * ⟨x, hx⟩ := hcomm.is_comm.comm _ _
-    exact congrArg Subtype.val hc
-  · intro z hz
-    obtain ⟨z', hz', rfl⟩ := Subgroup.mem_map.1 hz
-    rw [← map_pow, hexp z' hz', map_one]
-
-theorem isElemAbelian_mono_of_le {G : Type*} [Group G] {p : ℕ} {E E' : Subgroup G} (h : E' ≤ E)
-    (hE : IsElemAbelian p E) : IsElemAbelian p E' := by
-  obtain ⟨hcomm, hexp⟩ := hE
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => hexp x (h hx)⟩
-  have hc : a.1 * b.1 = b.1 * a.1 :=
-    congrArg Subtype.val (hcomm.is_comm.comm (⟨a.1, h a.2⟩ : E) ⟨b.1, h b.2⟩)
-  exact Subtype.ext hc
-
 theorem pow_inj_of_plane {W : Type} [AddCommGroup W] [Module (ZMod 2) W] {ρ : W ≃ₗ[ZMod 2] W}
     {x : W} (hx : x ≠ 0) (hfix : ρ x = x → x = 0)
     (hcyc : ρ (ρ x) + ρ x + x = 0) (s t : Fin 3)
@@ -92,29 +68,29 @@ variable {W : Type} [AddCommGroup W] [Module (ZMod 2) W] [FiniteDimensional (ZMo
 
 theorem sp_core_G (f : LinearMap.BilinForm (ZMod 2) W) (hfalt : f.IsAlt)
     (hfnd : f.Nondegenerate) (n : ℕ) (hn : 4 ≤ n) (hdim : Module.finrank (ZMod 2) W = 2 * n)
-    (E' : Subgroup ↥(LinearMap.BilinForm.isometryGroup f)) [Fintype E']
+    (E' : Subgroup ↥(LinearMap.isometryGroup f)) [Fintype E']
     (hE' : IsElemAbelian 3 E') (hcard : Fintype.card E' = 3 ^ n) :
-    ∃ F' : Subgroup ↥(LinearMap.BilinForm.isometryGroup f), F' ≤ E' ∧ IsElemAbelian 3 F' ∧
-      2 ≤ CFSG.Open.pRank 3 F' ∧ ∃ L' : Subgroup ↥(LinearMap.BilinForm.isometryGroup f),
+    ∃ F' : Subgroup ↥(LinearMap.isometryGroup f), F' ≤ E' ∧ IsElemAbelian 3 F' ∧
+      2 ≤ CFSG.Open.pRank 3 F' ∧ ∃ L' : Subgroup ↥(LinearMap.isometryGroup f),
         CFSG.Open.IsSubnormal L'
-          (Subgroup.centralizer (F' : Set ↥(LinearMap.BilinForm.isometryGroup f))) ∧
+          (Subgroup.centralizer (F' : Set ↥(LinearMap.isometryGroup f))) ∧
         Nonempty (↥L' ≃* alternatingGroup (Fin 6)) := by
   classical
-  let EΓ : Subgroup (W ≃ₗ[ZMod 2] W) := E'.map (LinearMap.BilinForm.isometryGroup f).subtype
+  let EΓ : Subgroup (W ≃ₗ[ZMod 2] W) := E'.map (LinearMap.isometryGroup f).subtype
   have : Fintype EΓ := Fintype.ofFinite _
   have hEΓ : IsElemAbelian 3 EΓ :=
-    isElemAbelian_map_hom 3 (LinearMap.BilinForm.isometryGroup f).subtype hE'
+    UniquenessCase.PartOne.Section8.k1566l2b_isElemAbelian_map 3 (LinearMap.isometryGroup f).subtype hE'
   have hcardΓ : Fintype.card EΓ = 3 ^ n := by
     rw [← hcard]
     exact (Fintype.card_congr (Subgroup.equivMapOfInjective E'
-      (LinearMap.BilinForm.isometryGroup f).subtype Subtype.val_injective).toEquiv).symm
-  have hGmem : ∀ g ∈ EΓ, g ∈ LinearMap.BilinForm.isometryGroup f := by
+      (LinearMap.isometryGroup f).subtype Subtype.val_injective).toEquiv).symm
+  have hGmem : ∀ g ∈ EΓ, g ∈ LinearMap.isometryGroup f := by
     intro g hg
     obtain ⟨y, -, rfl⟩ := Subgroup.mem_map.1 hg
     exact y.2
   have hEf : ∀ g ∈ EΓ, ∀ x y, f (g x) (g y) = f x y := by
     intro g hg x y
-    exact (LinearMap.BilinForm.mem_isometryGroup_iff.1 (hGmem g hg)) x y
+    exact (LinearMap.mem_isometryGroup_iff.1 (hGmem g hg)) x y
   obtain ⟨X, ρ, hdim2, hind, hsup, hinv, hmem, hcyc, hfix, hpow, hsep⟩ :=
     sp_struct EΓ hEΓ n hdim hcardΓ
   choose e heE hact using hsep
@@ -125,11 +101,11 @@ theorem sp_core_G (f : LinearMap.BilinForm (ZMod 2) W) (hfalt : f.IsAlt)
   have hSub : CFSG.Open.IsSubnormal (D.Lg f hn2) (D.Cg f) :=
     D.isSubnormal_Lg_Cg f hEf hfalt hfnd hEΓ hn2
   have hIso := D.Lg_iso_alt f hEf hfalt hfnd hn2
-  have hCG : D.Cg f ≤ LinearMap.BilinForm.isometryGroup f := inf_le_right
-  have hLG : D.Lg f hn2 ≤ LinearMap.BilinForm.isometryGroup f :=
+  have hCG : D.Cg f ≤ LinearMap.isometryGroup f := inf_le_right
+  have hLG : D.Lg f hn2 ≤ LinearMap.isometryGroup f :=
     le_trans (le_trans (Subgroup.map_le_range _ _) (D.Hg_le_Cg f hEf hfalt hn2)) hCG
-  let F' : Subgroup ↥(LinearMap.BilinForm.isometryGroup f) :=
-    D.fixU.subgroupOf (LinearMap.BilinForm.isometryGroup f)
+  let F' : Subgroup ↥(LinearMap.isometryGroup f) :=
+    D.fixU.subgroupOf (LinearMap.isometryGroup f)
   have hfixE : ∀ g ∈ D.fixU, g ∈ EΓ := fun g hg => hg.1
   have hF'E : F' ≤ E' := by
     intro x hx
@@ -147,8 +123,8 @@ theorem sp_core_G (f : LinearMap.BilinForm (ZMod 2) W) (hfalt : f.IsAlt)
   have hi32 : i3 ≠ i2 := Ne.symm hi23
   have hi2 : 2 ≤ i2.val := by simp [i2]
   have hi3 : 2 ≤ i3.val := by simp [i3]
-  let a : ↥(LinearMap.BilinForm.isometryGroup f) := ⟨e i2, hGmem _ (heE i2)⟩
-  let b : ↥(LinearMap.BilinForm.isometryGroup f) := ⟨e i3, hGmem _ (heE i3)⟩
+  let a : ↥(LinearMap.isometryGroup f) := ⟨e i2, hGmem _ (heE i2)⟩
+  let b : ↥(LinearMap.isometryGroup f) := ⟨e i3, hGmem _ (heE i3)⟩
   have haF : a ∈ F' := Subgroup.mem_subgroupOf.2 (D.e_mem_fixU i2 hi2)
   have hbF : b ∈ F' := Subgroup.mem_subgroupOf.2 (D.e_mem_fixU i3 hi3)
   have ha3 : a ^ 3 = 1 := by
@@ -164,7 +140,7 @@ theorem sp_core_G (f : LinearMap.BilinForm (ZMod 2) W) (hfalt : f.IsAlt)
       congrArg Subtype.val (hEΓ.1.is_comm.comm ⟨e i2, heE i2⟩ ⟨e i3, heE i3⟩)
     apply Subtype.ext
     exact hcomm'
-  have hprod : ∀ s t : Fin 3, ((a ^ (s : ℕ) * b ^ (t : ℕ) : ↥(LinearMap.BilinForm.isometryGroup f)) :
+  have hprod : ∀ s t : Fin 3, ((a ^ (s : ℕ) * b ^ (t : ℕ) : ↥(LinearMap.isometryGroup f)) :
       W ≃ₗ[ZMod 2] W) = e i2 ^ (s : ℕ) * e i3 ^ (t : ℕ) := by
     intro s t
     rw [Subgroup.coe_mul, Subgroup.coe_pow, Subgroup.coe_pow]
@@ -199,16 +175,16 @@ theorem sp_core_G (f : LinearMap.BilinForm (ZMod 2) W) (hfalt : f.IsAlt)
       pow_inj_of_plane hy0 (D.fixfree i3 y hy) (D.cyc i3 y hy) t t' ht⟩
   have hpRank : 2 ≤ CFSG.Open.pRank 3 F' :=
     CFSG.LocalAnalysis.GLTheoremA.KD264Lie.X1Sp.Gen.two_le_pRank_of_pair haF hbF ha3 hb3 hab hinj
-  have hFel : IsElemAbelian 3 F' := isElemAbelian_mono_of_le hF'E hE'
-  have hcent : Subgroup.centralizer (F' : Set ↥(LinearMap.BilinForm.isometryGroup f)) =
-      (D.Cg f).subgroupOf (LinearMap.BilinForm.isometryGroup f) := by
+  have hFel : IsElemAbelian 3 F' := GorensteinLyons.isElemAbelian_of_le_elem hF'E hE'
+  have hcent : Subgroup.centralizer (F' : Set ↥(LinearMap.isometryGroup f)) =
+      (D.Cg f).subgroupOf (LinearMap.isometryGroup f) := by
     ext x
     rw [Subgroup.mem_centralizer_iff, Subgroup.mem_subgroupOf]
     constructor
     · intro hx
       refine Subgroup.mem_inf.2 ⟨Subgroup.mem_centralizer_iff.2 (fun h hh => ?_), x.2⟩
-      have hhG : h ∈ LinearMap.BilinForm.isometryGroup f := hGmem h (hfixE h hh)
-      have hhF : (⟨h, hhG⟩ : ↥(LinearMap.BilinForm.isometryGroup f)) ∈ F' :=
+      have hhG : h ∈ LinearMap.isometryGroup f := hGmem h (hfixE h hh)
+      have hhF : (⟨h, hhG⟩ : ↥(LinearMap.isometryGroup f)) ∈ F' :=
         Subgroup.mem_subgroupOf.2 hh
       exact congrArg Subtype.val (hx _ hhF)
     · intro hx y hy
@@ -216,7 +192,7 @@ theorem sp_core_G (f : LinearMap.BilinForm (ZMod 2) W) (hfalt : f.IsAlt)
       have hyΓ : (y : W ≃ₗ[ZMod 2] W) ∈ D.fixU := Subgroup.mem_subgroupOf.1 hy
       exact (Subgroup.mem_centralizer_iff.1 (Subgroup.mem_inf.1 hx).1) _ hyΓ
   obtain ⟨ι⟩ := hIso
-  refine ⟨F', hF'E, hFel, hpRank, (D.Lg f hn2).subgroupOf (LinearMap.BilinForm.isometryGroup f), ?_, ?_⟩
+  refine ⟨F', hF'E, hFel, hpRank, (D.Lg f hn2).subgroupOf (LinearMap.isometryGroup f), ?_, ?_⟩
   · rw [hcent]
     exact CFSG.LocalAnalysis.GLTheoremA.KD264Lie.X1Sp.Gen.isSubnormal_subgroupOf _ hSub hCG
   · exact ⟨(Subgroup.subgroupOfEquivOfLe hLG).trans ι⟩

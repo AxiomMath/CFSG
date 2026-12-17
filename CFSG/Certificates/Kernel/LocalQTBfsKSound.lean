@@ -4,6 +4,9 @@ public import Certificates.Data.Kernel.LocalQT.Lat
 public import CFSG.Certificates.Kernel.LocalQTPermSound
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListPermEnc
 import all CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListPermEnc
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -11,15 +14,11 @@ namespace CFSG.KC.LQT.L
 
 open Equiv CFSG.QuasithinUnique.Vol2Native.A312L.PermLat
 
-theorem brec_t {α : Sort _} (f t : α) : Bool.rec (motive := fun _ => α) f t true = t := rfl
-
-theorem brec_f {α : Sort _} (f t : α) : Bool.rec (motive := fun _ => α) f t false = f := rfl
-
 def ltR (x y : ℕ) : Prop := hashK x < hashK y ∨ (hashK x = hashK y ∧ x < y)
 
 theorem ltK_iff (x y : ℕ) : ltK x y = true ↔ ltR x y := by
   unfold ltK
-  rw [P.letB_eq, P.letB_eq, P.orB_iff, P.andB_iff, P.blt_iff, P.beq_iff, P.blt_iff]
+  rw [Misc.E6Std.letB_eq', Misc.E6Std.letB_eq', P.orB_iff, P.andB_iff, blt_eq_true, beq_eq_true, blt_eq_true]
   rfl
 
 theorem ltR_asymm {x y : ℕ} (h : ltR x y) : ¬ ltR y x := by
@@ -57,9 +56,6 @@ theorem insT_eq (t : NT) (x : ℕ) : insT t x = insTG ltK t x := by
   delta insT insTG
   rfl
 
-theorem beq_false {x y : ℕ} (h : x ≠ y) : Nat.beq x y = false :=
-  Bool.eq_false_iff.2 fun e => h (P.beq_iff.1 e)
-
 section Gen
 
 variable {lt : ℕ → ℕ → Bool} (hlt : ∀ x y, lt x y = true ↔ ltR x y)
@@ -76,10 +72,10 @@ theorem memTG_iff : ∀ {t : NT}, OrdN t → ∀ x, (memTG lt t x = true ↔ mem
       (Bool.rec (motive := fun _ => Bool) (memTG lt r x) (memTG lt l x) (lt x k)) true
       (Nat.beq x k) = true ↔ _
     by_cases hxk : x = k
-    · rw [P.beq_iff.2 hxk]
+    · rw [beq_eq_true.2 hxk]
       dsimp only
       simp [memN, hxk]
-    · rw [beq_false hxk]
+    · rw [nbeqF hxk]
       dsimp only
       by_cases hl : ltR x k
       · rw [(hlt x k).2 hl]
@@ -112,7 +108,7 @@ theorem mem_insTG (x y : ℕ) : ∀ t : NT, memN (insTG lt t x) y ↔ y = x ∨ 
       (Bool.rec (motive := fun _ => NT) (NT.nd l k (insTG lt r x)) (NT.nd (insTG lt l x) k r) (lt x k))
       (NT.nd l k r) (Nat.beq x k)) y ↔ _
     by_cases hxk : x = k
-    · rw [P.beq_iff.2 hxk]
+    · rw [beq_eq_true.2 hxk]
       dsimp only
       simp only [memN]
       constructor
@@ -120,7 +116,7 @@ theorem mem_insTG (x y : ℕ) : ∀ t : NT, memN (insTG lt t x) y ↔ y = x ∨ 
       · rintro (rfl | h)
         · exact Or.inr (Or.inl hxk)
         · exact h
-    · rw [beq_false hxk]
+    · rw [nbeqF hxk]
       dsimp only
       by_cases hl : ltR x k
       · rw [(hlt x k).2 hl]
@@ -142,10 +138,10 @@ theorem ord_insTG (x : ℕ) : ∀ {t : NT}, OrdN t → OrdN (insTG lt t x)
       (Bool.rec (motive := fun _ => NT) (NT.nd l k (insTG lt r x)) (NT.nd (insTG lt l x) k r) (lt x k))
       (NT.nd l k r) (Nat.beq x k))
     by_cases hxk : x = k
-    · rw [P.beq_iff.2 hxk]
+    · rw [beq_eq_true.2 hxk]
       dsimp only
       exact ⟨ol, orr, bl, br⟩
-    · rw [beq_false hxk]
+    · rw [nbeqF hxk]
       dsimp only
       by_cases hl : ltR x k
       · rw [(hlt x k).2 hl]

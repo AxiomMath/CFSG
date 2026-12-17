@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.F918Z8Kg5a
 public import CFSG.Quasithin.Background.F918Z8Kg5b
 public import CFSG.Quasithin.Background.F918L1
 public import CFSG.Quasithin.Background.F918Z8Kb
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -57,8 +58,8 @@ theorem loc_alt5_false (h : LocCfg Γ Λ S V)
       CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left hnorm hCp
     rw [D31.pCoreOf_eq_bot h.std.hyp] at hle
     exact le_bot_iff.1 hle
-  have hLs : Λ ≤ stabSub V := le_stabSub_of_forall_mem (loc_irr_data h).1
-  have hSs : S ≤ stabSub V := le_stabSub_of_forall_mem (loc_S_inv h)
+  have hLs : Λ ≤ stabSub V := RonanD34.leStab_of_inv (loc_irr_data h).1
+  have hSs : S ≤ stabSub V := RonanD34.leStab_of_inv (loc_S_inv h)
   have hΓs : ∀ g ∈ Γ, g ∈ stabSub V := by
     intro g hg
     obtain ⟨c, hcΓ, hcΛ, x, hx, rfl⟩ := loc_mul_cent h hZ hAut g hg

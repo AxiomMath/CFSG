@@ -3,6 +3,8 @@ module
 public import CFSG.LargeExtraspecial.S8DimA
 public import CFSG.LargeExtraspecial.S8Mod
 public import CFSG.LargeExtraspecial.S8Std
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
 
 public section
 
@@ -20,33 +22,6 @@ universe u
 section Product
 
 variable {X : Type*} [Group X]
-
-theorem card_sup_mul_card_inf_of_normal' (A B : Subgroup X) [A.Normal] :
-    Nat.card (A ⊔ B : Subgroup X) * Nat.card (A ⊓ B : Subgroup X) = Nat.card A * Nat.card B := by
-  have h1 := Subgroup.relIndex_mul_card (H := A) (K := A ⊔ B)
-  rw [Subgroup.relIndex_sup_left, inf_eq_left.mpr le_sup_left] at h1
-  have h2 := Subgroup.relIndex_mul_card (H := A) (K := B)
-  rw [← h1, ← h2]
-  ring
-
-theorem card_sup_mul_card_inf_of_le_normalizer' {A B : Subgroup X}
-    (hB : B ≤ normalizer (A : Set X)) :
-    Nat.card (A ⊔ B : Subgroup X) * Nat.card (A ⊓ B : Subgroup X) = Nat.card A * Nat.card B := by
-  set N := normalizer (A : Set X)
-  have hAN : A ≤ N := le_normalizer
-  have : (A.subgroupOf N).Normal := normal_in_normalizer
-  have h := card_sup_mul_card_inf_of_normal' (A.subgroupOf N) (B.subgroupOf N)
-  have hc : ∀ Y : Subgroup X, Y ≤ N → Nat.card (Y.subgroupOf N) = Nat.card Y := fun Y hY =>
-    Nat.card_congr (subgroupOfEquivOfLe hY).toEquiv
-  have hsup : A.subgroupOf N ⊔ B.subgroupOf N = (A ⊔ B).subgroupOf N := by
-    apply map_injective N.subtype_injective
-    rw [Subgroup.map_sup, subgroupOf_map_subtype, subgroupOf_map_subtype,
-      subgroupOf_map_subtype, inf_eq_left.mpr hAN, inf_eq_left.mpr hB,
-      inf_eq_left.mpr (sup_le hAN hB)]
-  have hinf : A.subgroupOf N ⊓ B.subgroupOf N = (A ⊓ B).subgroupOf N :=
-    Subgroup.ext fun _ => Iff.rfl
-  rw [hsup, hinf, hc _ (sup_le hAN hB), hc _ (inf_le_left.trans hAN), hc A hAN, hc B hB] at h
-  exact h
 
 end Product
 
@@ -222,7 +197,7 @@ theorem Std.card_Nbar (D : Std H C ht ht1 hVQ) :
   obtain ⟨hNAB, hLL⟩ := timmesfeld_6_5_bar H C ht ht1 hVQ D.hgen D.hN0 D.hh D.hb
   set A := S.Lbar g ⊓ Nbar S g t with hA
   set B := S.Lbar ((D.h : G) * g) ⊓ Nbar S g t with hB
-  have htN := self_mem_Nbar H ht
+  have htN := S5.mem_Nbar_self H ht
   have hinf : A ⊓ B = zpowers t := by
     have e : A ⊓ B = (S.Lbar g ⊓ S.Lbar ((D.h : G) * g)) ⊓ Nbar S g t := by
       rw [hA, hB]
@@ -248,7 +223,7 @@ theorem Std.card_Nbar (D : Std H C ht ht1 hVQ) :
       have e : a = (b⁻¹ * (b * a * b⁻¹) * b⁻¹⁻¹ * (b * a * b⁻¹)⁻¹) * (b * a * b⁻¹) := by group
       rw [e]
       exact A.mul_mem (htA hc) ha
-  have hprod := card_sup_mul_card_inf_of_le_normalizer' hnorm
+  have hprod := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hnorm
   rw [← hNAB, hinf, Nat.card_zpowers, hto] at hprod
   have hBA : Nat.card B = Nat.card A := card_Lbar_mul_inf_Nbar H D.hh
   rw [hBA] at hprod

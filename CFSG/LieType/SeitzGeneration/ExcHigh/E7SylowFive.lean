@@ -5,6 +5,8 @@ public import CFSG.LieType.SeitzGeneration.ExcTorusFam
 public import CFSG.HardMathSupport.Lang.AnisoF4.B4Planes
 public import CFSG.Timmesfeld.Orders.ClassicalOmega
 public import CFSG.ClassicalInvolution.Orders.Orthogonal
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -27,17 +29,11 @@ theorem factorization_pow_two_mul_sub_one_five {q : ℕ} (hq : 5 ∣ q + 1) {k :
     have h1 : q ^ 2 - 1 = (q - 1) * (q + 1) := by
       zify [(by omega : 1 ≤ q), Nat.one_le_pow 2 q (by omega)]
       ring
-    rw [h1, Nat.factorization_mul (by omega) (by omega), Finsupp.add_apply,
+    rw [h1, Nat.factorization_mul (by omega) (by omega), add_apply,
       Nat.factorization_eq_zero_of_not_dvd (by omega : ¬ 5 ∣ q - 1), zero_add]
   have h := ordProj_pow_sub_one_of_dvd (by norm_num) (by norm_num) (by omega) (by omega) hord hk
   rw [hsq, ← pow_add] at h
   exact Nat.pow_right_injective (by norm_num) h
-
-private theorem prod_map_pow_two_mul_sub_one_ne_zero {q : ℕ} (hq : 2 ≤ q) {ks : List ℕ}
-    (hks : ∀ k ∈ ks, k ≠ 0) : (ks.map fun k => q ^ (2 * k) - 1).prod ≠ 0 :=
-  List.prod_ne_zero fun h => by
-    obtain ⟨k, hk, hk0⟩ := List.mem_map.1 h
-    exact Nat.sub_ne_zero_of_lt (Nat.one_lt_pow (by have := hks k hk; omega) (by omega)) hk0
 
 private theorem factorization_prod_map_pow_two_mul_sub_one_five {q : ℕ} (hq : 5 ∣ q + 1)
     (ks : List ℕ) (hks : ∀ k ∈ ks, k ≠ 0 ∧ ¬ 5 ∣ k) :
@@ -50,8 +46,8 @@ private theorem factorization_prod_map_pow_two_mul_sub_one_five {q : ℕ} (hq : 
     have hks' : ∀ j ∈ ks, j ≠ 0 ∧ ¬ 5 ∣ j := fun j hj => hks j (List.mem_cons_of_mem _ hj)
     rw [List.map_cons, List.prod_cons,
       Nat.factorization_mul (Nat.sub_ne_zero_of_lt (Nat.one_lt_pow (by omega) (by omega)))
-        (prod_map_pow_two_mul_sub_one_ne_zero (by omega) fun j hj => (hks' j hj).1),
-      Finsupp.add_apply, factorization_pow_two_mul_sub_one_five hq hk0,
+        (prod_pow_two_mul_sub_one_ne_zero (by omega) fun j hj => (hks' j hj).1),
+      add_apply, factorization_pow_two_mul_sub_one_five hq hk0,
       Nat.factorization_eq_zero_of_not_dvd hk5, ih hks', List.length_cons]
     ring
 
@@ -59,15 +55,15 @@ private theorem factorization_pow_mul_prod_mul_five {q : ℕ} (hq : 5 ∣ q + 1)
     (ks : List ℕ) (hks : ∀ k ∈ ks, k ≠ 0 ∧ ¬ 5 ∣ k) :
     (q ^ a * (ks.map fun k => q ^ (2 * k) - 1).prod * (q ^ 10 - 1)).factorization 5 =
       (ks.length + 1) * (q + 1).factorization 5 + 1 := by
-  have hP := prod_map_pow_two_mul_sub_one_ne_zero (q := q) (by omega) fun j hj => (hks j hj).1
+  have hP := prod_pow_two_mul_sub_one_ne_zero (q := q) (by omega) fun j hj => (hks j hj).1
   have ha : q ^ a ≠ 0 := pow_ne_zero _ (by omega)
   have h10 : (q ^ 10 - 1).factorization 5 = (q + 1).factorization 5 + 1 := by
     have h := factorization_pow_two_mul_sub_one_five hq (k := 5) (by norm_num)
     rwa [Nat.Prime.factorization_self Nat.prime_five] at h
   rw [Nat.factorization_mul (mul_ne_zero ha hP)
       (Nat.sub_ne_zero_of_lt (Nat.one_lt_pow (by norm_num) (by omega))),
-    Nat.factorization_mul ha hP, Finsupp.add_apply, Finsupp.add_apply, Nat.factorization_pow,
-    Finsupp.smul_apply, Nat.factorization_eq_zero_of_not_dvd (by omega : ¬ 5 ∣ q), smul_zero,
+    Nat.factorization_mul ha hP, add_apply, add_apply, Nat.factorization_pow,
+    smul_apply, Nat.factorization_eq_zero_of_not_dvd (by omega : ¬ 5 ∣ q), smul_zero,
     zero_add, factorization_prod_map_pow_two_mul_sub_one_five hq ks hks, h10]
   ring
 
@@ -155,7 +151,7 @@ theorem factorization_card_spin_quadPlus_six_five {K : Type} [Field K] [Finite K
   have h0 : Nat.card (StatedProj (StatedOmega (StatedQuadPlus 6 K))) *
       Nat.card (Subgroup.center (spinGroup (Spin.quadPlus 6 K))) ≠ 0 := h1 ▸ Nat.card_pos.ne'
   rw [h1, Nat.factorization_mul (left_ne_zero_of_mul h0) (right_ne_zero_of_mul h0),
-    Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hcen, add_zero,
+    add_apply, Nat.factorization_eq_zero_of_not_dvd hcen, add_zero,
     factorization_card_proj_quadPlus_six_five hpq]
 
 theorem factorization_card_range_SL2_spin_five {K : Type} [Field K] [Finite K] {G : Type*}
@@ -173,8 +169,8 @@ theorem factorization_card_range_SL2_spin_five {K : Type} [Field K] [Finite K] {
       (Nat.card SL(2, K) * Nat.card (spinGroup (Spin.quadPlus 6 K))).factorization 5 := by
     rw [h]
   rw [Nat.factorization_mul (left_ne_zero_of_mul h0) (right_ne_zero_of_mul h0),
-    Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply,
-    Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hψ, zero_add,
+    Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply,
+    add_apply, Nat.factorization_eq_zero_of_not_dvd hψ, zero_add,
     factorization_card_SL2_of_dvd_add_one Nat.prime_five le_rfl hpq,
     factorization_card_spin_quadPlus_six_five hpq] at hv
   omega
@@ -192,12 +188,12 @@ theorem factorization_card_E7_five {K : Type} [Field K] [Finite K] (hpq : 5 ∣ 
   simp only [degreesE, List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one] at h
   rw [hlte 1 one_ne_zero, hlte 3 (by norm_num), hlte 4 (by norm_num), hlte 5 (by norm_num),
     hlte 6 (by norm_num), hlte 7 (by norm_num), hlte 9 (by norm_num),
-    ordProj_eq_one_of_not_dvd' (by norm_num : ¬ 5 ∣ 1),
-    ordProj_eq_one_of_not_dvd' (by norm_num : ¬ 5 ∣ 3),
-    ordProj_eq_one_of_not_dvd' (by norm_num : ¬ 5 ∣ 4),
-    ordProj_eq_one_of_not_dvd' (by norm_num : ¬ 5 ∣ 6),
-    ordProj_eq_one_of_not_dvd' (by norm_num : ¬ 5 ∣ 7),
-    ordProj_eq_one_of_not_dvd' (by norm_num : ¬ 5 ∣ 9),
+    ordProj_eq_one (by norm_num : ¬ 5 ∣ 1),
+    ordProj_eq_one (by norm_num : ¬ 5 ∣ 3),
+    ordProj_eq_one (by norm_num : ¬ 5 ∣ 4),
+    ordProj_eq_one (by norm_num : ¬ 5 ∣ 6),
+    ordProj_eq_one (by norm_num : ¬ 5 ∣ 7),
+    ordProj_eq_one (by norm_num : ¬ 5 ∣ 9),
     Nat.Prime.factorization_self Nat.prime_five] at h
   refine Nat.pow_right_injective (by norm_num : 2 ≤ 5) ?_
   change 5 ^ _ = 5 ^ _

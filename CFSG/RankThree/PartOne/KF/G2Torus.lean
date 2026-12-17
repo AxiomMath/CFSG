@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Chevalley.RootDiagonalWeylTransporter
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogG2EvenCalculus
+import CFSG.Shared.LocalAnalysis.ComponentClassification.UnbalancedCatalogG2EvenCalculus_2
 
 public section
 
@@ -34,10 +35,6 @@ theorem reflect_ir_apply (v : Fin Tag.G2.rank → ℤ) :
   have e2 : Tag.G2.cartan g2ir g2ir = 2 := by decide
   simp [reflect, h0, cartan_g2_sum, e1, e2]
   ring
-
-theorem rootChar_g2 (c : Fin Tag.G2.rank → Kˣ) (v : Fin Tag.G2.rank → ℤ) :
-    rootChar c v = c g2ia ^ v g2ia * c g2ir ^ v g2ir :=
-  Fin.prod_univ_two (fun i => c i ^ v i)
 
 theorem zpow_calc1 {G : Type*} [CommGroup G] (x y : G) (m n : ℤ) :
     x⁻¹ ^ (-m + n) * (y * x) ^ n = x ^ m * y ^ n := by
@@ -80,28 +77,6 @@ theorem weylElt_ir_conj_rootDiagUnit
       exact zpow_calc2 _ _ _ _)
   rw [canonicalRep_simple] at h
   exact h.symm
-
-theorem rootDiagUnit_mem_torusGroup_g2
-    (a : Fin Tag.G2.rank → Kˣ) :
-    rootDiagUnit .G2 a ∈ torusGroup .G2 K := by
-  obtain ⟨B, hB, -⟩ := (G2_F4_root_character_diagonals_inner .G2 (Or.inl rfl) K).1
-  exact ((G2_F4_root_character_diagonals_inner .G2 (Or.inl rfl) K).2 B hB a).2.1
-
-theorem rootDiagUnit_mem_adjointGroup_g2
-    (a : Fin Tag.G2.rank → Kˣ) :
-    rootDiagUnit .G2 a ∈ adjointGroup .G2 K := by
-  obtain ⟨B, hB, -⟩ := (G2_F4_root_character_diagonals_inner .G2 (Or.inl rfl) K).1
-  exact ((G2_F4_root_character_diagonals_inner .G2 (Or.inl rfl) K).2 B hB a).2.2.1
-
-theorem exists_eq_rootDiagUnit_of_mem_torusGroup
-    {τ : Tag} {t : ModGL τ K}
-    (ht : t ∈ torusGroup τ K) : ∃ a : Fin τ.rank → Kˣ, t = rootDiagUnit τ a := by
-  have hrange : torusGroup τ K ≤ (rootDiagUnitHom τ K).range := by
-    rw [torusGroup, Subgroup.closure_le]
-    rintro _ ⟨⟨i, u⟩, rfl⟩
-    exact ⟨_, (torusElt_eq_rootDiagUnit i u).symm⟩
-  obtain ⟨a, ha⟩ := hrange ht
-  exact ⟨a, ha.symm⟩
 
 theorem rootDiagUnit_eq_conj_canonicalRep_of_mem_bruhatCell_of_mem_torus
     {τ : Tag}
@@ -172,7 +147,7 @@ theorem exists_weyl_conj_of_mem_adjointGroup
   obtain ⟨w, hw⟩ := hg'
   exact ⟨w, fun a b h =>
     rootDiagUnit_eq_conj_canonicalRep_of_mem_bruhatCell_of_mem_torus a b
-      (rootDiagUnit_mem_torusGroup_g2 a) (rootDiagUnit_mem_torusGroup_g2 b) hw h⟩
+      (Chevalley.rootDiagUnit_mem_torusGroup_G2 a) (Chevalley.rootDiagUnit_mem_torusGroup_G2 b) hw h⟩
 
 theorem exists_list_canonicalRep_eq
     (w : WeylGroup .G2) :

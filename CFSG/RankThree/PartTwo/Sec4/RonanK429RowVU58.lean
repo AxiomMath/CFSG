@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowVU58Inner
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432RowU58OuterField
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429CfgIso
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -32,22 +34,6 @@ theorem orderOf_ne_ten_SUI (g : SUI) : orderOf g ≠ 10 := by
     (by rw [← mU_pow, ← pow_mul, show 5 * 2 = 10 from rfl, h10, mU_one])
     (by rw [← mU_mul, ← mU_mul, ← pow_add, ← pow_add, add_comm])
   exact h5 (mU_injective (by rw [hU, mU_one]))
-
-theorem centralizer_sq_eq {G : Type*} [Group G] {g : G} (hg : g ^ 3 = 1) :
-    Subgroup.centralizer ({g ^ 2} : Set G) = Subgroup.centralizer ({g} : Set G) := by
-  ext x
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    have hc : Commute x (g ^ 2) := h
-    have e : g = (g ^ 2) ^ 2 := by
-      rw [← pow_mul, show 2 * 2 = 3 + 1 from rfl, pow_succ, hg, one_mul]
-    have h' := hc.pow_right 2
-    rw [← e] at h'
-    exact h'
-  · intro h
-    have hc : Commute x g := h
-    exact hc.pow_right 2
 
 theorem false_of_outer {σ : MulAut SUI} (hσ3 : σ ^ 3 = 1)
     (hout : σ ∉ (MulAut.conj : SUI →* MulAut SUI).range) {Q : Subgroup SUI}
@@ -191,7 +177,7 @@ theorem noCfgS429_SUI : NoCfgS429 SUI := by
       · rw [h]
       · rw [h, centralizer_sq_eq (δ_pow_three _)]
     have hc' := hc.map ψ
-    rw [Res423Two.mulAut_congr_conj] at hc'
+    rw [ggCongr_conj_eq] at hc'
     have hQ' : Q.map ψ.toMonoidHom ≤ Subgroup.centralizer ({bs i} : Set SUI) := by
       rw [← hcent, ← autFix_conj_eq_centralizer]
       exact hc'.le_autFix

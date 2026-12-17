@@ -35,7 +35,7 @@ theorem centralFour_POmegaPlus
   have hv2 : v * v = 1 := by rw [← pow_two, ← hv, pow_orderOf_eq_one]
   have hu1 : u ≠ 1 := by rintro rfl; rw [orderOf_one] at hu; omega
   have hv1 : v ≠ 1 := by rintro rfl; rw [orderOf_one] at hv; omega
-  have hcl := GriessNative.classical_of_lieModel hL (by decide)
+  have hcl := LieModel.statedClassicalModel hL (by decide)
   have hadm := hcl.1
   have hp : p.Prime := hadm.1
   have hq : 3 ≤ p ^ f := by

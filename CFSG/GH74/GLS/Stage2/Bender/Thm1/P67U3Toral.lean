@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67U3Base
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67U3Geo
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67Core
 public import CFSG.GH74.GLS.Stage2.OddAut.Lin3Aut
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -49,21 +50,6 @@ theorem u3_diag_comm {σ : K ≃+* K} {k : Fin 3} {g : Matrix (Fin 3) (Fin 3) K}
       simp [ha]
     · rw [hd a b ha hb]; ring
 
-theorem u3_diag_ne_zero {F x : GL (Fin 3) K} {d : Fin 3 → K}
-    (hxd : (x : Matrix (Fin 3) (Fin 3) K) * (F : Matrix (Fin 3) (Fin 3) K) =
-      (F : Matrix (Fin 3) (Fin 3) K) * diagonal d) : ∀ k, d k ≠ 0 := by
-  have h1 := congrArg Matrix.det hxd
-  rw [Matrix.det_mul, Matrix.det_mul, Matrix.det_diagonal] at h1
-  have hF := GeneralLinearGroup.det_ne_zero F
-  have hx := GeneralLinearGroup.det_ne_zero x
-  have h2 : (x : Matrix (Fin 3) (Fin 3) K).det = ∏ k, d k := by
-    apply mul_right_cancel₀ hF
-    rw [h1, mul_comm]
-  intro k hk
-  apply hx
-  rw [h2]
-  exact Finset.prod_eq_zero (Finset.mem_univ k) hk
-
 theorem u3_exists_plane_fix {r : ℕ} (hr : r.Prime) (V : Subgroup (MulAut (U3T h)))
     (hVc : Nat.card V = r ^ 2) (hVe : ∀ v ∈ V, v ^ r = 1) (F : U3U h)
     (hF : ∀ v ∈ V, ∃ (x : U3U h) (d : Fin 3 → K),
@@ -87,13 +73,13 @@ theorem u3_exists_plane_fix {r : ℕ} (hr : r.Prime) (V : Subgroup (MulAut (U3T 
           diagonal d ∧ d i = ℓ * d j := by
     intro v hv
     obtain ⟨x, d, hvx, hxd⟩ := hF v hv
-    exact ⟨d i / d j, x, d, hvx, hxd, by rw [div_mul_cancel₀ _ (u3_diag_ne_zero hxd j)]⟩
+    exact ⟨d i / d j, x, d, hvx, hxd, by rw [div_mul_cancel₀ _ (diag_ne_zero_of_mul_eq hxd j)]⟩
   have hroot : ∀ v ∈ V, ∀ (ℓ : K) (x : U3U h) (d : Fin 3 → K), v = c x →
       ((x : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) * ((F : GL (Fin 3) K) :
         Matrix (Fin 3) (Fin 3) K) = ((F : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *
           diagonal d → d i = ℓ * d j → ℓ ^ r = 1 := by
     intro v hv ℓ x d hvx hxd hdij
-    have hdn := u3_diag_ne_zero hxd
+    have hdn := diag_ne_zero_of_mul_eq hxd
     have hxr : c (x ^ r) = 1 := by rw [map_pow, ← hvx]; exact hVe v hv
     obtain ⟨z, hz⟩ := (u3_conj_eq_one_iff h (x ^ r)).1 hxr
     have hxr' : ((x : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) ^ r *
@@ -141,8 +127,8 @@ theorem u3_exists_plane_fix {r : ℕ} (hr : r.Prime) (V : Subgroup (MulAut (U3T 
     calc S.card ≤ r := hS
       _ < r ^ 2 := by nlinarith [hr.two_le]
   obtain ⟨v₁, -, v₂, -, hne, hfeq⟩ := Finset.exists_ne_map_eq_of_card_lt_of_maps_to hcard hmaps
-  have hd1 := u3_diag_ne_zero (hxd v₁)
-  have hd2 := u3_diag_ne_zero (hxd v₂)
+  have hd1 := diag_ne_zero_of_mul_eq (hxd v₁)
+  have hd2 := diag_ne_zero_of_mul_eq (hxd v₂)
   refine ⟨(v₁ : MulAut (U3T h))⁻¹ * (v₂ : MulAut (U3T h)),
     V.mul_mem (V.inv_mem v₁.2) v₂.2, ?_, (x v₁)⁻¹ * x v₂, fun k => d v₂ k / d v₁ k, ?_, ?_, ?_⟩
   · intro h1
@@ -231,7 +217,7 @@ theorem u3_psi_fix [Finite K] [Fact p.Prime] [CharP K p] (F : U3U h) {k : Fin 3}
   have hu := (mem_SUid.1 hgS).2
   have hcomm := u3_diag_comm hu hgk hd
   have e := u3_conj_fix_aux (F := (F : GL (Fin 3) K)) (x := (x : GL (Fin 3) K))
-    (g := (g : GL (Fin 3) K)) (u3_diag_ne_zero hxF) hxF hcomm
+    (g := (g : GL (Fin 3) K)) (diag_ne_zero_of_mul_eq hxF) hxF hcomm
   show primeFormConjHom h ((1 : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) x
     ((primeFormConjSU h ((1 : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) F g : _) :
       U3T h) = _

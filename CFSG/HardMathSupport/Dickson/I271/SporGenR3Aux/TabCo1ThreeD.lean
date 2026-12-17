@@ -2,10 +2,13 @@ module
 
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabCo1PowBound
 public import CFSG.Sporadic.Co1Block.Co1Equiv
-public import Certificates.Certificate17590
-public import Certificates.Certificate17591
 public import CFSG.Sporadic.Co1.Module.InvGroupBase
 public import CFSG.Sporadic.Co1.Module.OddBuildBase
+import Certificates.Kernel.Co1B.C17590
+import Certificates.Kernel.Co1B.C17591
+public import Certificates.Data.TabCo1ThreeD
+public meta import Certificates.Data.TabCo1ThreeD
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -21,14 +24,14 @@ section GA
 theorem threeD_bound :
     boundOK (colsOf (powList (c1Rows ()) 3)) 3 base conds cnts span comb = true ∧
       cnts.prod ≤ 544320 := by
-  have h := (Certificates.certificate17591 : threeDCheck () = true)
+  have h := (CertificateChecks.KernelCo1B.Bound17591.c17591 : threeDCheck () = true)
   simpa only [threeDCheck, Bool.and_eq_true, decide_eq_true_eq] using h
 
 theorem card_cent_threeD_le (x : ↥GA) (hx : MRep (c1Rows ()) (x : GL24)) :
     Nat.card ↥(Subgroup.centralizer ({x} : Set ↥GA)) ≤ 544320 := by
   obtain ⟨hb, hp⟩ := threeD_bound
-  have hcard := card_inf_GA_le_of_powBound hx 3 hb
-  rw [card_centralizer_GA_eq_inf]
+  have hcard := TabCo1.card_cent_le_of_powBoundN hx 3 hb
+  rw [card_centralizer_sub]
   exact hcard.trans hp
 
 end GA
@@ -72,7 +75,7 @@ theorem card_centralizer_threeD_le {y : NativeSporadic.Co1} (hy : IsConj c1 y) :
 
 
 theorem ncard_fix_c1 : {v : Fin 24 → ZMod 2 | co1Act c1 v = v}.ncard = 2 ^ 8 := by
-  have h : fixCount [transposeRows 24 (c1Rows ())] = 256 := Certificates.certificate17590
+  have h : fixCount [transposeRows 24 (c1Rows ())] = 256 := CertificateChecks.KernelCo1B.Fix17590.c17590
   have h2 := ncard_fixedSet [c1Rows ()]
   have h3 : {v : Fin 24 → ZMod 2 | co1Act c1 v = v} =
       {v : Fin 24 → ZMod 2 | ∀ M ∈ [c1Rows ()], rowsMatrix 24 M *ᵥ v = v} := by
@@ -84,7 +87,7 @@ theorem ncard_fix_c1 : {v : Fin 24 → ZMod 2 | co1Act c1 v = v}.ncard = 2 ^ 8 :
 theorem ncard_fix_threeD {y : NativeSporadic.Co1} (hy : IsConj c1 y) :
     {v : Fin 24 → ZMod 2 | co1Act y v = v}.ncard = 2 ^ 8 := by
   obtain ⟨u, hu⟩ := isConj_iff.1 hy
-  rw [← hu, ncard_fix_conj]
+  rw [← hu, CFSG.Sporadic.Co1.Module.ncard_fix_conj]
   exact ncard_fix_c1
 
 end Native

@@ -6,6 +6,7 @@ public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.StrongHSHe
 public import CFSG.HardMathSupport.Dickson.I271.SporGenBM
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BFiveA
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BFiveACover
+import CFSG.Shared.Monster.Existence.DLevelRank
 
 public section
 
@@ -36,9 +37,9 @@ theorem shapeRkAt'_hs_five (hOut : SporadicOuterLeTwo) {Q : Type} [Group Q] [Fin
     have hp := IsSimpleGroup.prime_card (α := ↥E)
     rw [hcard] at hp
     norm_num at hp
-  have hZ : Subgroup.center ↥E = ⊥ := center_eq_bot_of_simple_nonab hnab
+  have hZ : Subgroup.center ↥E = ⊥ := center_eq_bot_of_nonabelian hnab
   have h5 : 5 ∣ Nat.card ↥E := by rw [hcard]; norm_num
-  have hcore : GLAPPrimeCore 5 ↥E = ⊥ := glaPPrimeCore_eq_bot_of_simple Nat.prime_five h5
+  have hcore : GLAPPrimeCore 5 ↥E = ⊥ := LocalAnalysis.GLTheoremB.MovingAround.OmegaFacts.pPrimeCore_eq_bot_of_simple Nat.prime_five h5
   have hnd : ∀ n ≤ 14, ¬ Nat.card ↥E ∣ n.factorial := by
     intro n hn
     rw [hcard]
@@ -100,7 +101,7 @@ theorem tabBFive_hconj : ∀ y : NativeSporadic.B, orderOf y = 5 → ∃ c : ℕ
 theorem bFiveShape_of_tab (hOut : SporadicOuterLeTwo)
     (hA : TabBFiveACard) (hB : TabBFiveBNoComp) : BFiveShape := by
   have hfin : Finite NativeSporadic.B :=
-    Nat.finite_of_card_ne_zero (by rw [CFSG.RankThree.OddKernel.card_B_eq]; norm_num)
+    Nat.finite_of_card_ne_zero (by rw [ComponentClassification.CatLeaf.card_nativeB']; norm_num)
   obtain ⟨E, hEC, ⟨eE⟩⟩ := tabBFiveAHS_of_cert
   have h : CentShapeRk' 5 (GoodSpor 5 [.HS]) (RkSpor 5 [.HS]) NativeSporadic.B :=
     centShapeRk'_of_two_classes (fun _ _ _ _ e h => GoodSpor.of_equiv e h)

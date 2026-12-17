@@ -2,6 +2,9 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.I_11_2_Struct
 public import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.Tables112
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -12,18 +15,6 @@ open CFSG.Open CFSG.LocalAnalysis.GLTheoremB
 section Generic
 
 variable {G : Type*} [Group G]
-
-theorem card_sup_of_commute_of_disjoint {F K : Subgroup G}
-    (hc : ∀ f ∈ F, ∀ k ∈ K, f * k = k * f) (hd : Disjoint F K) :
-    Nat.card ↥(F ⊔ K) = Nat.card F * Nat.card K := by
-  have hcomm : ∀ (m : ↥F) (n : ↥K), Commute (F.subtype m) (K.subtype n) :=
-    fun m n => hc m m.2 n n.2
-  have hinj : Function.Injective (MonoidHom.noncommCoprod F.subtype K.subtype hcomm) := by
-    rw [MonoidHom.noncommCoprod_injective]
-    exact ⟨F.subtype_injective, K.subtype_injective, by simpa using hd⟩
-  have hrange := MonoidHom.noncommCoprod_range F.subtype K.subtype hcomm
-  rw [Subgroup.range_subtype, Subgroup.range_subtype] at hrange
-  rw [← hrange, Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv.symm, Nat.card_prod]
 
 end Generic
 
@@ -84,7 +75,7 @@ theorem i112_Bc_eq (hB : IsElemAbelian p B) :
       rw [Subgroup.mem_centralizer_singleton_iff]
       have hbl : Commute b (g * y * g⁻¹) :=
         (Subgroup.mem_centralizer_iff.1 hbC _ hy : (g * y * g⁻¹) * b = b * (g * y * g⁻¹)).symm
-      have hbg : Commute b g := i116pI_comm hB hbB hg
+      have hbg : Commute b g := IsElemAbelian.comm hB hbB hg
       have := (hbg.inv_right.mul_right hbl).mul_right hbg
       rw [show g⁻¹ * (g * y * g⁻¹) * g = y by group] at this
       exact this.eq.symm
@@ -108,7 +99,7 @@ theorem isElemAbelian_top_of {G : Type*} [Group G] {E : Subgroup G} (hE : IsElem
 
 theorem i112_isElemAbelian_H (hB : IsElemAbelian p B) : IsElemAbelian p (i112H B L) := by
   have h := CFSG.SectionRank.isElemAbelian_map
-    (isElemAbelian_top_of (isElemAbelian_of_le hB (i112A_le_B (L := L)))) (i112Act B L)
+    (isElemAbelian_top_of (IsElemAbelian.mono hB (i112A_le_B (L := L)))) (i112Act B L)
   rwa [← MonoidHom.range_eq_map] at h
 
 theorem i112_card_A (hB : IsElemAbelian p B) [Finite X] :
@@ -141,10 +132,10 @@ theorem i112_pRank_formula [Finite X] (hp : p.Prime) (hB : IsElemAbelian p B)
       CFSG.Open.pRank p B = r + a + CFSG.Open.pRank p (i112Bc B L) := by
   obtain ⟨r, hr1, hr⟩ := i112_relIndex_eq_pow hp hB hnL
   have hH := i112_isElemAbelian_H (L := L) hB
-  have hBc : IsElemAbelian p (i112Bc B L) := isElemAbelian_of_le hB i112Bc_le_B
-  obtain ⟨a, ha⟩ := exists_card_eq_of_isElemAbelian hp hH
-  obtain ⟨k, hk⟩ := exists_card_eq_of_isElemAbelian hp hB
-  obtain ⟨c, hc⟩ := exists_card_eq_of_isElemAbelian hp hBc
+  have hBc : IsElemAbelian p (i112Bc B L) := IsElemAbelian.mono hB i112Bc_le_B
+  obtain ⟨a, ha⟩ := isElemAbelian_exists_card_eq_pow hp hH
+  obtain ⟨k, hk⟩ := isElemAbelian_exists_card_eq_pow hp hB
+  obtain ⟨c, hc⟩ := isElemAbelian_exists_card_eq_pow hp hBc
   have hcard : p ^ k = p ^ (r + a + c) := by
     rw [← hk, i112_card_B (L := L), hr, i112_card_A hB, ha, hc, pow_add, pow_add, mul_assoc]
   have hkrac : k = r + a + c := Nat.pow_right_injective hp.two_le hcard
@@ -209,7 +200,7 @@ theorem i112_card_sup_zpowers [Finite X] (hp : p.Prime) (hB : IsElemAbelian p B)
       have heq := Subgroup.eq_of_le_of_card_ge (inf_le_right : F₀ ⊓ Subgroup.zpowers (y : X) ≤ _)
         (by rw [h, hzp])
       exact hyJ (hF₀ ((heq ▸ Subgroup.mem_zpowers (y : X) : (y : X) ∈ F₀ ⊓ _).1))
-  rw [card_sup_of_commute_of_disjoint (fun f hf k hk => ?_) hdisj, hzp, mul_comm]
+  rw [RankThree.PartOne.Torsion37.card_sup_of_commute_disjoint (fun f hf k hk => ?_) hdisj, hzp, mul_comm]
   obtain ⟨z, rfl⟩ := Subgroup.mem_zpowers_iff.1 hk
   exact ((Commute.zpow_right (hc f hf : Commute f (y : X)) z)).eq
 

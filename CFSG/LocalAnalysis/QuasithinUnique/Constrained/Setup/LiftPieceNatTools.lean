@@ -23,7 +23,7 @@ theorem NatResidual.le_LS {R P : Subgroup G} (hres : NatResidual R P) :
     P ≤ oddOrderSubgroup (⊤ : Subgroup G) ⊔ baum R :=
   calc P = oddOrderSubgroup P ⊔ baum R := hres.P_eq
     _ ≤ oddOrderSubgroup (⊤ : Subgroup G) ⊔ baum R :=
-      sup_le_sup_right (oddOrderSubgroup_mono le_top) _
+      sup_le_sup_right (Top.oddOrderSubgroup_mono le_top) _
 
 theorem natQ_normal [Finite G] {R M V : Subgroup G} {n : ℕ} {F : Type} [Field F]
     (hS : EvenSL2Setting (⊤ : Subgroup G) R M V n F) :

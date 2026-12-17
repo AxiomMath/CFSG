@@ -59,7 +59,7 @@ theorem projSp4_comp_longBlock_injective (k : Fin 2) :
 theorem false_of_lieModel_psp {K : Type} [Group K] [Finite K] {p f : ℕ} (hp : p.Prime)
     (hp2 : p ≠ 2) (h : CFSG.Blueprint.LieModel K .PSp 2 p f) (T : Sylow 2 K)
     (hT : IsT (T : Subgroup K)) : False := by
-  obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ := CFSG.LieType.Steinberg.statedClassicalModel_of_lieModel
+  obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ := ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical
     (by decide) h
   have hch : ringChar F ≠ 2 := CFSG.LieType.Steinberg.ringChar_ne_two_of_card_eq_pow hp hp2 hF
   have hc : ∀ A B : SL(2, F), Commute (longBlock F 2 0 A) (longBlock F 2 1 B) := fun A B =>

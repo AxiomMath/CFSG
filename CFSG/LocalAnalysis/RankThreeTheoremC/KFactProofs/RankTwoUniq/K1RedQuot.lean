@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.P64AsmThree
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Reduced
 import CFSG.HardMathSupport.Malle.OvergroupTransport.Transport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -14,31 +16,6 @@ open CFSG.LocalAnalysis.RankFourTheoremC.PEmpty
 section Sylow
 
 variable {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-
-theorem exists_conj_le_sylow (P : Sylow p G) {H S : Subgroup G} (hPH : (P : Subgroup G) ≤ H)
-    (hSH : S ≤ H) (hS : IsPGroup p S) :
-    ∃ h ∈ H, S.map (MulAut.conj h).toMonoidHom ≤ P := by
-  obtain ⟨T, hT⟩ := (hS.comap_subtype (K := H)).exists_le_sylow
-  obtain ⟨h, hh⟩ := MulAction.exists_smul_eq H T (P.subtype hPH)
-  refine ⟨h, h.2, ?_⟩
-  rintro _ ⟨s, hs, rfl⟩
-  have hs' : (⟨s, hSH hs⟩ : H) ∈ (T : Subgroup H) := hT hs
-  have hmem := Subgroup.smul_mem_pointwise_smul (⟨s, hSH hs⟩ : H) (MulAut.conj h) _ hs'
-  rw [← Sylow.coe_subgroup_smul, hh] at hmem
-  exact hmem
-
-omit [Finite G] in
-theorem normalizer_le_of_conj {H S : Subgroup G} {h : G} (hh : h ∈ H)
-    (hN : normalizer ((S.map (MulAut.conj h).toMonoidHom : Subgroup G) : Set G) ≤ H) :
-    normalizer (S : Set G) ≤ H := by
-  rw [← Subgroup.map_equiv_normalizer_eq] at hN
-  intro n hn
-  have h1 : h * n * h⁻¹ ∈ H := by
-    have := hN ⟨n, hn, rfl⟩
-    rwa [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at this
-  have h2 : n = h⁻¹ * (h * n * h⁻¹) * h := by group
-  rw [h2]
-  exact H.mul_mem (H.mul_mem (H.inv_mem hh) h1) hh
 
 end Sylow
 
@@ -65,7 +42,7 @@ theorem normalizer_le_of_le_plane {X Y U : Subgroup A} (hUp : IsPGroup 3 (U.subg
   refine P64Asm.normalizer_le_map_of_gamma Nat.prime_three (primeComplementCore (G := ↥X) 3)
     (P64Asm.XBar.coprime 3 X) hUp (k := 1) ?_ hVb ?_
   · intro S hSU hS1
-    refine P64Asm.normalizer_subgroupOf_le S (hΓU _ ?_ ?_)
+    refine am_normalizer_le S (hΓU _ ?_ ?_)
     · rintro _ ⟨s, hs, rfl⟩
       exact hSU hs
     · rw [CFSG.HardMathSupport.Malle.OvergroupTransport.pRank_map_of_injective 3
@@ -91,7 +68,7 @@ theorem normalizer_le_of_rank_two {X Y Q : Subgroup A} (hQp : IsPGroup 3 (Q.subg
     rw [CFSG.HardMathSupport.Malle.OvergroupTransport.pRank_map_of_injective 3
       (MulAut.conj h).injective]
     exact hrk
-  exact normalizer_le_of_conj hhY
+  exact GroupTheory.normalizer_le_of_map_conj_le hhY
     (P64Asm.XBar.gamma2 Nat.prime_three hQp hΓ2 (hle.trans hQb.le) hrk')
 
 theorem reduced {X Q U Y : Subgroup A} (hrk : Open.pRank 3 X = 2) (hQX : Q ≤ X) (hQp : IsPGroup 3 Q)

@@ -5,6 +5,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.PresentationLocalSigned
 public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.FieldTheory.Finiteness
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Logic.Equiv.Defs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Logic.Equiv.Basic
 
 public noncomputable section
 
@@ -13,9 +17,6 @@ namespace CFSG.ComponentClassification.PresentationLocal
 open Equiv SemidirectProduct
 
 variable {n : ℕ}
-
-theorem add_self_vec (v : Fin n → ZMod 2) : v + v = 0 :=
-  funext fun j => CharTwo.add_self_eq_zero (v j)
 
 theorem eq_sum_smul_basisVec_add {w : Fin n → ZMod 2} (hw : w ∈ evenSubspace n) (r : Fin n) :
     w = ∑ k, w k • (basisVec r + basisVec k) := by
@@ -51,17 +52,6 @@ theorem add_permVec_swap {v : Fin n → ZMod 2} {i j : Fin n} (h : v i ≠ v j) 
   rw [swap_apply_of_ne_of_ne hki hkj, ite_eq_right hki, ite_eq_right hkj, add_zero]
   exact CharTwo.add_self_eq_zero _
 
-theorem exists_perm_apply_eq_apply_eq {i j r t : Fin n} (hij : i ≠ j) (hrt : r ≠ t) :
-    ∃ σ : Perm (Fin n), σ i = r ∧ σ j = t := by
-  have hne : r ≠ swap i r j := by
-    intro h
-    have h' := swap_apply_eq_iff.1 h.symm
-    rw [swap_apply_right] at h'
-    exact hij h'.symm
-  refine ⟨swap (swap i r j) t * swap i r, ?_, ?_⟩
-  · rw [Perm.mul_apply, swap_apply_left, swap_apply_of_ne_of_ne hne hrt]
-  · rw [Perm.mul_apply, swap_apply_left]
-
 theorem eq_evenSubspace_of_basisVec_add_mem {U : Submodule (ZMod 2) (Fin n → ZMod 2)}
     (hU : U ≤ evenSubspace n) (hinv : ∀ (σ : Perm (Fin n)) (v : Fin n → ZMod 2), v ∈ U →
       permVec σ v ∈ U) {i j : Fin n} (hij : i ≠ j) (hmem : basisVec i + basisVec j ∈ U) :
@@ -71,9 +61,9 @@ theorem eq_evenSubspace_of_basisVec_add_mem {U : Submodule (ZMod 2) (Fin n → Z
   rintro _ ⟨k, rfl⟩
   by_cases hk : k = i
   · show basisVec i + basisVec k ∈ U
-    rw [hk, add_self_vec]
+    rw [hk, inv_add_self_fin]
     exact U.zero_mem
-  · obtain ⟨σ, hσi, hσj⟩ := exists_perm_apply_eq_apply_eq hij (Ne.symm hk)
+  · obtain ⟨σ, hσi, hσj⟩ := exists_perm_pair hij (Ne.symm hk)
     have := hinv σ _ hmem
     rwa [permVec_add, permVec_basisVec, permVec_basisVec, hσi, hσj] at this
 
@@ -129,7 +119,7 @@ theorem mul_comm_of_mem_signSubgroup {a b : W n} (ha : a ∈ signSubgroup n)
 theorem mul_self_of_mem_signSubgroup {a : W n} (ha : a ∈ signSubgroup n) : a * a = 1 := by
   refine ext_vec ?_ ?_
   · obtain ⟨x, rfl⟩ := ha
-    rw [vec_mul, right_inl, permVec_one, add_self_vec, vec_one]
+    rw [vec_mul, right_inl, permVec_one, inv_add_self_fin, vec_one]
   · obtain ⟨x, rfl⟩ := ha
     simp
 
@@ -176,7 +166,7 @@ theorem inl_basisVec_add_mem_commutator (hn : 3 ≤ n) (j k : Fin n) :
   refine ext_vec ?_ rfl
   simp only [vec_inl, vec_mk, permVec_add, permVec_basisVec, swap_apply_of_ne_of_ne hij hik,
     swap_apply_left]
-  rw [add_add_add_comm, add_self_vec, zero_add]
+  rw [add_add_add_comm, inv_add_self_fin, zero_add]
 
 theorem signSubgroup_le_commutator (hn : 3 ≤ n) : signSubgroup n ≤ commutator (W n) := by
   rintro _ ⟨x, rfl⟩

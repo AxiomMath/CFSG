@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Recognition.St84.J2Borel
 public import CFSG.Quasithin.Recognition.St84.J2Chart
 public import CFSG.Quasithin.Recognition.St84.AutJ2Model
 public import CFSG.Quasithin.Recognition.St84.AutJ2VertexS
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -36,7 +37,7 @@ theorem AutJ2LocalData.card_bigB [Finite G]
       hF.1.h2.sylow
   have hS2 : Nat.card ↥(S ⊓ L2) = 2 ^ 7 := by
     rw [hF.1.h2.sylow.card_eq]
-    exact CFSG.Quasithin.S1421QA17.twoPart_eq_of_card (n := 7) (m := 15) (by norm_num)
+    exact H13.F431.Un.OL.tfc_twoPart_eq_of_card (n := 7) (m := 15) (by norm_num)
       (by rw [AutJ2LocalData.card_right h2 hD]; norm_num)
   have hinf : (borelOf L2 S) ⊓ S = S ⊓ L2 := by
     have h1 : S ⊓ L2 ≤ borelOf L2 S := le_inf inf_le_right Subgroup.le_normalizer
@@ -48,8 +49,8 @@ theorem AutJ2LocalData.card_bigB [Finite G]
     have h := (CFSG.Quasithin.F1.bigB_le_normalizer_borelOf hR).2
     rw [← bigB_comm L1 L2 S] at h
     exact (le_sup_right : S ≤ bigB L2 L1 S).trans h
-  have hprod := CFSG.Quasithin.EmptyFaithfulMultiple.L1547.card_sup_mul_card_inf
-    (H := S) (K := borelOf L2 S) hSN
+  have hprod := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf
+    (A := S) (B := borelOf L2 S) hSN
   rw [sup_comm S (borelOf L2 S), inf_comm S (borelOf L2 S), hinf, hBJ, hD.card_S, hS2,
     ← hB] at hprod
   refine Nat.eq_of_mul_eq_mul_right (by norm_num : 0 < 128) ?_
@@ -170,7 +171,7 @@ private theorem autJ2_card_S_inf_L1 [Finite G] {L1 L2 S : Subgroup G}
     (hF : F112Hyp L1 L2 S) (h1 : VS3 L1) (hD : AutJ2LocalData L1 L2 S) :
     Nat.card ↥(S ⊓ L1) = 2 ^ 7 := by
   rw [hF.1.h1.sylow.card_eq]
-  exact CFSG.Quasithin.S1421QA17.twoPart_eq_of_card (n := 7) (m := 3) (by norm_num)
+  exact H13.F431.Un.OL.tfc_twoPart_eq_of_card (n := 7) (m := 3) (by norm_num)
     (by rw [autJ2_card_L1 h1 hD]; norm_num)
 
 private theorem autJ2_normalizer_left [Finite G] {L1 L2 S : Subgroup G}
@@ -193,8 +194,8 @@ private theorem autJ2_card_parabolic_left [Finite G]
     rwa [← bigB_comm L1 L2 S] at h
   have hBK : bigB L2 L1 S ≤ Subgroup.normalizer (L1 : Set G) :=
     (le_sup_right : bigB L2 L1 S ≤ L1 ⊔ bigB L2 L1 S).trans hP1norm
-  have hprod := CFSG.Quasithin.EmptyFaithfulMultiple.L1547.card_sup_mul_card_inf
-    (H := bigB L2 L1 S) (K := L1) hBK
+  have hprod := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf
+    (A := bigB L2 L1 S) (B := L1) hBK
   rw [sup_comm (bigB L2 L1 S) L1, inf_comm (bigB L2 L1 S) L1, hL1B,
     CFSG.Quasithin.F112TitsSlice.borelOf_eq_vs3 hF.1.h1 h1,
     autJ2_card_S_inf_L1 hF h1 hD, hcardB, autJ2_card_L1 h1 hD] at hprod
@@ -260,7 +261,7 @@ private theorem autJ2_relIndex_pCoreOf_le_two [Finite G]
   have hP1norm := autJ2_normalizer_left hF h1 h2
   have hSP1 := autJ2_isSylowTwoOf_parabolic_left hF h1 h2 hD
   have hQ1leO : pCoreOf 2 L1 ≤ pCoreOf 2 (L1 ⊔ bigB L2 L1 S) :=
-    CFSG.GH74.QTGen4.DSGen4.FaithfulA5.pCoreOf_le_of_normalizes le_sup_left hP1norm
+    S1549D.pCoreOf_le_pCoreOf_of_normalizes le_sup_left hP1norm
   have hOinf : pCoreOf 2 (L1 ⊔ bigB L2 L1 S) ⊓ L1 = pCoreOf 2 L1 := by
     refine le_antisymm ?_ (le_inf hQ1leO (CFSG.LieType.BorelTits.pCoreOf_le 2 L1))
     exact CFSG.Quasithin.F7.pCoreOf_inf_le (le_sup_left : L1 ≤ L1 ⊔ bigB L2 L1 S)

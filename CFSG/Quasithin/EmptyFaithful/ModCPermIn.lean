@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.ModCGlueIn
 public import CFSG.Quasithin.EmptyFaithful.ModCPerm
 public import CFSG.Quasithin.EmptyFaithful.S14610Q4
+import CFSG.Shared.Quasithin.EmptyFaithful.S1469Inputs
 
 public section
 
@@ -21,7 +22,7 @@ theorem input14610PermTuInS_holds :
       T ⊓ I = tU T u → Nat.card (conjClosure (VZ T M) I₂) ≠ 2 ^ 3 → u ∈ wOf1469 K → False := by
   intro G _ _ T M H u I I₂ K c hsyl hLT hN hV3 hK hA hW hTu _ _
   have hshort : IsShort2 K := ModB.isShort_of_alt hK (Or.inl hA)
-  have hWU := ModB.wOf1469_eq_blockU_of_short hshort
+  have hWU := Gold14610.wOf1469_eq_blockU hshort
   rw [hWU] at hW
   obtain ⟨Φ, hΦ⟩ := ModC.exists_core_equiv_six hshort hA hW
   exact ModC.in_contradiction c hK hsyl hLT hshort Φ hΦ hTu hN hV3

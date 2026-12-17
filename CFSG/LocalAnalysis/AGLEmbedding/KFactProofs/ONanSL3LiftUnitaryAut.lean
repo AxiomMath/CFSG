@@ -36,10 +36,6 @@ theorem norm_eq_one_of_pow_three (h : UnitaryFieldData p f K) (h3 : 3 ∣ p ^ f 
   have h4 : (c ^ (p ^ f + 1)) ^ Nat.gcd 3 (p ^ f - 1) = 1 := pow_gcd_eq_one.2 ⟨h1, h2⟩
   rwa [hcop.gcd_eq_one, pow_one] at h4
 
-theorem scalar_mem_unitaryIsom3 (h : UnitaryFieldData p f K) {c : Kˣ} (hc : h.norm (c : K) = 1) :
-    GeneralLinearGroup.scalar (Fin 3) c ∈ unitaryIsom3 h :=
-  CFSG.RankThree.PartTwo.KFacts.scalar_mem_unitaryIsom3_of_norm hc
-
 theorem norm_det_eq_one (h : UnitaryFieldData p f K) {B : GL (Fin 3) K} (hB : B ∈ unitaryIsom3 h) :
     h.norm (B : Matrix (Fin 3) (Fin 3) K).det = 1 :=
   CFSG.RankThree.PartTwo.KFacts.norm_det_of_mem_unitaryIsom3 hB
@@ -54,13 +50,8 @@ theorem exists_scalar_of_suConj_eq_one (h : UnitaryFieldData p f K) {B : unitary
     | H g => rw [psuConj_mk, hB]; rfl
   exact (eq_one_of_psuConj_mul_psuField_eq_one B 1 h1).2
 
-theorem coe_scalar_eq_smul (c : Kˣ) :
-    ((GeneralLinearGroup.scalar (Fin 3) c : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) =
-      (c : K) • (1 : Matrix (Fin 3) (Fin 3) K) := by
-  rw [GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.smul_one_eq_diagonal]
-
 theorem suConj_scalar (h : UnitaryFieldData p f K) {c : Kˣ} (hc : h.norm (c : K) = 1) :
-    suConj h ⟨GeneralLinearGroup.scalar (Fin 3) c, scalar_mem_unitaryIsom3 h hc⟩ = 1 := by
+    suConj h ⟨GeneralLinearGroup.scalar (Fin 3) c, ClassicalInvolution.Q3.TL4.MF163.U3.scalar_mem_unitaryIsom3 h hc⟩ = 1 := by
   refine MulEquiv.ext fun t => ?_
   apply Subtype.ext
   rw [coe_suConj]
@@ -181,7 +172,7 @@ theorem exists_inner_of_index (h : UnitaryFieldData p f K) (h3 : 3 ∣ p ^ f + 1
     rw [Units.val_inv_eq_inv_val, norm_inv_eq h, hNu, inv_one]
   set sc : GL (Fin 3) K := GeneralLinearGroup.scalar (Fin 3) u⁻¹ with hsc
   have hB'mem : sc * ((g a : unitaryIsom3 h) : GL (Fin 3) K) ∈ unitaryIsom3 h :=
-    mul_mem (scalar_mem_unitaryIsom3 h hNinv) (g a).2
+    mul_mem (ClassicalInvolution.Q3.TL4.MF163.U3.scalar_mem_unitaryIsom3 h hNinv) (g a).2
   have hB'det : GeneralLinearGroup.det (sc * ((g a : unitaryIsom3 h) : GL (Fin 3) K)) = 1 := by
     rw [map_mul, hsc, GeneralLinearGroup.det_scalar, ← hu3]
     simp

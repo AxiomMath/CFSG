@@ -3,6 +3,7 @@ module
 public import CFSG.Milestones.ASVolI.B610.FinA
 public import CFSG.Milestones.ASVolI.B610.BlkF
 public import CFSG.Milestones.ASVolI.B610.FamG
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -18,7 +19,7 @@ theorem burnsideB610_le_twoResidual_sup_of_card_three {H V L : Subgroup G}
     (h3 : Nat.card (autI hV L) = 3) :
     L ≤ twoResidual L ⊔ (H ⊓ Subgroup.centralizer (V : Set G)) := by
   intro l hl
-  obtain ⟨a, ha, b, hb, hab, ⟨k, hk⟩, hbodd⟩ := burnsideB610_exists_two_odd l
+  obtain ⟨a, ha, b, hb, hab, ⟨k, hk⟩, hbodd⟩ := exists_mul_two_odd l
   have hzL : Subgroup.zpowers l ≤ L := Subgroup.zpowers_le.mpr hl
   have haL : a ∈ L := hzL ha
   have hbR : b ∈ twoResidual L := F6.mem_twoResidual_of_odd (hzL hb) hbodd
@@ -70,7 +71,7 @@ theorem burnsideB610_case_one {H T M V L : Subgroup G} (hV : IsElemAbelian 2 V)
           (⁅V, L⁆ ⊓ Subgroup.centralizer (thompsonJ T : Set G)) ⊔
             (omegaOneCenterOf (thompsonJ T) ⊓ Subgroup.centralizer (L : Set G))) := by
   classical
-  have hLH : L ≤ H := TwoBlk.burnsideB610_le_of_isSubnormal hL
+  have hLH : L ≤ H := LocalAnalysis.UniquenessCase.UC22.uc22p22a_le_of_isSubnormal hL
   have hLN : L ≤ Subgroup.normalizer (V : Set G) := hLH.trans hred.2.1
   have h3 : Nat.card (autI hV L) = 3 := TwoBlk.burnsideB610_card_autI_eq_three hV hLN hnat
   obtain ⟨ι, S, X, DX, hFam, i₀, hi₀, hLX, hcomm, hnorm⟩ :=

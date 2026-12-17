@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec14.Item1413Res3ProofTools
 import CFSG.LocalAnalysis.AGLEmbedding.CoprimeSup
 import CFSG.RankThree.PartTwo.Sec14.Item147
 public import CFSG.RankThree.PartTwo.Sec14.Item1413Res2ProofSimple
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -33,16 +34,16 @@ theorem le_of_le_centralizerC (h142 : Concl142S14) {A L : Subgroup G} {c : G}
   have hc'A : c' ∈ A := (zpowers_mem_omegaA_iff.mp hc').1
   have hCN : Subgroup.centralizer ({c'} : Set G) ≤
       Subgroup.normalizer (Subgroup.zpowers c' : Set G) :=
-    centralizer_singleton_le_normalizer_zpowers c'
+    ggCentralizer_le_normalizer_zpowers c'
   have hQ𝓠 : Q ∈ scriptQ A (lB A) :=
     mem_scriptQ_of_le_normalizer h142 hS hc' (hQc.trans hCN) hAQ
-      (not_three_dvd_of_isPGroup_two hQ2)
+      (Sec21.FF84.S4.not_three_dvd_of_isPGroup_two hQ2)
   have hAC : A ≤ Subgroup.centralizer (A : Set G) :=
     Subgroup.le_centralizer_iff_isMulCommutative.mpr hA.1.1
   have hCQA : Q ⊓ Subgroup.centralizer (A : Set G) = ⊥ := by
     have hmem : Q ⊓ Subgroup.centralizer (A : Set G) ∈ scriptQ A (lB A) :=
       mem_scriptQ_of_le hQ𝓠 inf_le_left
-        (le_normalizer_inf hAQ (hAC.trans Subgroup.le_normalizer))
+        (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAQ (hAC.trans Subgroup.le_normalizer))
     exact eq_bot_of_isPGroup_two_of_le (hQ2.to_le inf_le_left)
       (le_pPrimeCoreOf_centralizer hbot hmem inf_le_right) hX
   set N := Subgroup.centralizer ({c'} : Set G) ⊓ Sec4.thetaQuotCentralizer L' with hNdef
@@ -50,8 +51,8 @@ theorem le_of_le_centralizerC (h142 : Concl142S14) {A L : Subgroup G} {c : G}
   have hLN : Subgroup.centralizer ({c'} : Set G) ≤ Subgroup.normalizer (L' : Set G) :=
     centralizer_le_normalizer_of_mem_lA hS hc' hL' h3
   have hCM : Subgroup.centralizer ({c'} : Set G) ≤ Subgroup.normalizer (M : Set G) := by
-    refine le_normalizer_sup hLN ?_
-    exact le_normalizer_inf Subgroup.le_normalizer
+    refine Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hLN ?_
+    exact LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer
       (hLN.trans (Sec6.normalizer_le_normalizer_thetaQuotCentralizer L'))
   have hAcent : A ≤ Subgroup.centralizer ({c'} : Set G) := fun x hx =>
     Subgroup.mem_centralizer_singleton_iff.mpr
@@ -60,11 +61,11 @@ theorem le_of_le_centralizerC (h142 : Concl142S14) {A L : Subgroup G} {c : G}
     rw [hAa]
     refine sup_le ?_ (inf_le_right.trans le_sup_left)
     refine (Subgroup.zpowers_le.mpr ?_).trans le_sup_right
-    exact ⟨Subgroup.mem_centralizer_singleton_iff.mpr rfl, mem_thetaQuotCentralizer_of_mem hL'.1⟩
+    exact ⟨Subgroup.mem_centralizer_singleton_iff.mpr rfl, Sec6.mem_thetaQuotCentralizer_of_mem_thetaComponentsAt hL'.1⟩
   have hQM : Q ≤ M := by
     have hle := le_of_commutator_mem (A := A) (Q := Q) (N := Q ⊓ M) hA.isPGroup inf_le_left
-      (le_normalizer_inf hAQ (hAcent.trans hCM))
-      (not_three_dvd_of_isPGroup_two (hQ2.to_le inf_le_left)) (fun q hq a ha => ?_) hCQA
+      (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAQ (hAcent.trans hCM))
+      (Sec21.FF84.S4.not_three_dvd_of_isPGroup_two (hQ2.to_le inf_le_left)) (fun q hq a ha => ?_) hCQA
     · exact hle.trans inf_le_right
     · refine Subgroup.mem_inf.mpr ⟨?_, ?_⟩
       · have h1 : a * q⁻¹ * a⁻¹ ∈ Q :=

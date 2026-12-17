@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.CommVCommute
 public import CFSG.Quasithin.Background.B1NaturalL2
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -11,33 +12,15 @@ open CFSG.Quasithin Matrix
 
 variable {V : Type*} [CommGroup V]
 
-theorem mem_commV_of_mem {X : Subgroup (MulAut V)} {x : MulAut V} (hx : x ∈ X) (v : V) :
-    x v * v⁻¹ ∈ commV X :=
-  Subgroup.subset_closure ⟨x, hx, v, rfl⟩
-
-theorem commV_invariant_of_mem {X : Subgroup (MulAut V)} {g : MulAut V} (hg : g ∈ X) {u : V}
-    (hu : u ∈ commV X) : g u ∈ commV X :=
-  CFSG.Quasithin.commV_apply_mem_of_mem hg hu
-
-theorem commV_invariant_of_commute {X : Subgroup (MulAut V)} {g : MulAut V}
-    (hg : ∀ x ∈ X, g * x = x * g) {u : V} (hu : u ∈ commV X) : g u ∈ commV X :=
-  CFSG.Quasithin.apply_mem_commV_of_forall_commute hg hu
-
 theorem fixes_commV_of_inter_bot {L L' : Subgroup (MulAut V)} (hinter : commV L ⊓ commV L' = ⊥)
     {a : MulAut V} (ha : a ∈ L') (hcomm : ∀ x ∈ L, a * x = x * a) {u : V} (hu : u ∈ commV L) :
     a u = u := by
-  have h1 : a u * u⁻¹ ∈ commV L := (commV L).mul_mem (commV_invariant_of_commute hcomm hu)
+  have h1 : a u * u⁻¹ ∈ commV L := (commV L).mul_mem (Quasithin.apply_mem_commV_of_forall_commute hcomm hu)
     ((commV L).inv_mem hu)
-  have h2 : a u * u⁻¹ ∈ commV L' := mem_commV_of_mem ha u
+  have h2 : a u * u⁻¹ ∈ commV L' := GN.mem_commV_gen' ha u
   have : a u * u⁻¹ ∈ commV L ⊓ commV L' := ⟨h1, h2⟩
   rw [hinter, Subgroup.mem_bot, mul_inv_eq_one] at this
   exact this
-
-theorem sl2_fixed_of_order_three (M : SpecialLinearGroup (Fin 2) (ZMod 2)) (h3 : M ^ 3 = 1)
-    (h1 : M ≠ 1) (x : Fin 2 → ZMod 2) (hx : (M : Matrix (Fin 2) (Fin 2) (ZMod 2)) *ᵥ x = x) :
-    x = 0 := by
-  revert M h3 h1 x hx
-  decide +revert
 
 theorem eq_one_of_fixed_of_actsAsNaturalL2 {L : Subgroup (MulAut V)} {U : Subgroup V}
     (hnat : ActsAsNaturalL2 L U) {g : MulAut V} (hg : g ∈ L) (hg3 : g ^ 3 = 1) (hg1 : g ≠ 1)
@@ -162,7 +145,7 @@ theorem fixedBy_mul_le {L₁ L₂ : Subgroup (MulAut V)} (h₁ : L₁ ∈ I) (h�
   have hf2 : g₂ f = f := fixes_fixV h₂ hg₂ hf
   have ha₁2 : g₂ a₁ = a₁ := hI.fixes_commV h₁ h₂ hne hg₂ ha₁
   have ha₂1 : g₁ a₂ = a₂ := hI.fixes_commV h₂ h₁ hne.symm hg₁ ha₂
-  have hg₂a₂ : g₂ a₂ ∈ commV L₂ := commV_invariant_of_mem hg₂ ha₂
+  have hg₂a₂ : g₂ a₂ ∈ commV L₂ := Quasithin.commV_apply_mem_of_mem hg₂ ha₂
   have hg₂a₂' : g₁ (g₂ a₂) = g₂ a₂ := hI.fixes_commV h₂ h₁ hne.symm hg₁ hg₂a₂
   have hkey : g₁ a₁ * g₂ a₂ = a₁ * a₂ := by
     have h := (mem_fixedBy.1 hv)
@@ -172,9 +155,9 @@ theorem fixedBy_mul_le {L₁ L₂ : Subgroup (MulAut V)} (h₁ : L₁ ∈ I) (h�
     have : (g₁ a₁ * a₁⁻¹) * (g₂ a₂ * a₂⁻¹) = (g₁ a₁ * g₂ a₂) * (a₁ * a₂)⁻¹ := by
       rw [mul_inv]; ac_rfl
     rw [this, hkey, mul_inv_cancel]
-  have hx₁ : g₁ a₁ * a₁⁻¹ ∈ commV L₁ := mem_commV_of_mem hg₁ a₁
+  have hx₁ : g₁ a₁ * a₁⁻¹ ∈ commV L₁ := GN.mem_commV_gen' hg₁ a₁
   have hx₂ : g₁ a₁ * a₁⁻¹ ∈ commV L₂ := by
-    have hy : g₂ a₂ * a₂⁻¹ ∈ commV L₂ := mem_commV_of_mem hg₂ a₂
+    have hy : g₂ a₂ * a₂⁻¹ ∈ commV L₂ := GN.mem_commV_gen' hg₂ a₂
     have : g₁ a₁ * a₁⁻¹ = (g₂ a₂ * a₂⁻¹)⁻¹ := eq_inv_of_mul_eq_one_left hprod
     rw [this]; exact (commV L₂).inv_mem hy
   have hbot := hI.commV_inf_commV h₁ h₂ hne
@@ -204,7 +187,7 @@ theorem not_conj_of_distinct_factors [Finite V] {L₁ L₂ : Subgroup (MulAut V)
   obtain ⟨u, hu, hu1⟩ := exists_ne_one_of_actsAsNaturalL2 (hI.nat L₂ h₂)
   have hu₁ : u ∈ fixedBy g₁ := hI.fixes_commV h₂ h₁ hne.symm hg₁ hu
   rw [← heq, mem_fixedBy] at hu₁
-  have hg₂u : g₂ u ∈ commV L₂ := commV_invariant_of_mem hg₂ hu
+  have hg₂u : g₂ u ∈ commV L₂ := Quasithin.commV_apply_mem_of_mem hg₂ hu
   have : g₂ u = u := by
     have h := hI.fixes_commV h₂ h₁ hne.symm hg₁ hg₂u
     simpa [MulAut.mul_apply, h] using hu₁

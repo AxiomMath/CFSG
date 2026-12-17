@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeKCInputs
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeDMain
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeW
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeKPump
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -77,15 +78,6 @@ theorem exists_center_pair
       exact h1
     exact congrArg Subtype.val h2
 
-theorem centralizer_ne_top {X : Type} [Group X] (hsimp : IsSimpleGroup X)
-    (hnab : ∃ x y : X, x * y ≠ y * x) {x : X} (hx : x ≠ 1) : centralizer ({x} : Set X) ≠ ⊤ := by
-  intro htop
-  have hcen : center X = ⊥ := center_eq_bot_of_simple hnab
-  have hxc : x ∈ center X := mem_center_iff.mpr fun g =>
-    (mem_centralizer_singleton_iff.mp (htop ▸ mem_top g : g ∈ centralizer ({x} : Set X)))
-  rw [hcen, mem_bot] at hxc
-  exact hx hxc
-
 theorem isComponent_of_end
     (hS : SchreierFor Blueprint.Catalog)
     (hUO : CatalogueU.CatalogAlmostSimpleUnbalancedOutcome) (hheld : KProperRelativeB.HeldInput)
@@ -110,11 +102,11 @@ theorem isComponent_of_end
     rw [orderOf_one] at hu2
     norm_num at hu2
   have hau : a * u = u * a := (mem_centralizer_singleton_iff.mp (hLa hu.1)).symm
-  have hutop : Cu ≠ ⊤ := centralizer_ne_top hsimp hnab hu1
+  have hutop : Cu ≠ ⊤ := asm_centralizer_ne_top hsimp hnab hu1
   have haL : a ∉ L := by
     intro haL
     have : IsSimpleGroup Blueprint.NativeSporadic.He := Sporadic.He.isSimpleGroup_He
-    have hc : center Blueprint.NativeSporadic.He = ⊥ := center_eq_bot_of_simple exists_mul_ne_held
+    have hc : center Blueprint.NativeSporadic.He = ⊥ := center_eq_bot_of_nonabelian exists_mul_ne_held
     have hz : e ⟨a, haL⟩ ∈ center Blueprint.NativeSporadic.He := by
       rw [mem_center_iff]
       intro g
@@ -170,7 +162,7 @@ theorem isComponent_of_end
     exact Quasisimple.normal_le_center_of_ne_top ⟨hKperf', hKs⟩ _ hne
   have hZK : Open.fusionZStar ↥K = center ↥K := GrS5.fusionZStar_eq_center_of_le hKperf' hOK
   have hKt' : IsL34Type (↥K ⧸ Open.fusionZStar ↥K) :=
-    LieType.CurtisTits.lieModel_of_mulEquiv (QuotientGroup.quotientMulEquivOfEq hZK).symm hKt
+    Blueprint.LieModel.of_mulEquiv (QuotientGroup.quotientMulEquivOfEq hZK).symm hKt
   obtain ⟨huZ, z, hzZ, hzz, hz1, hzu, huz⟩ := exists_center_pair e hu
   have hZsub : ∀ y ∈ (center ↥K).map K.subtype, y ∈ (Open.fusionZStar ↥K).map K.subtype := by
     rw [hZK]
@@ -188,11 +180,11 @@ theorem isComponent_of_end
     obtain ⟨t, -, rfl⟩ := hVZ hy
     exact t.2
   have hVL : V ≤ L := hVK.trans (hKL.trans inf_le_left)
-  have huV : u ∈ V := mem_sup_left (mem_zpowers u)
+  have huV : u ∈ V := Subgroup.mem_sup_left (mem_zpowers u)
   obtain ⟨M, hMu, hMp, hKM, hKMp, hle, hswap, heq⟩ :=
     HeK.exists_pump hS hK ha hau hutop hKau hKp
   have hZX : ∀ x : X, x ≠ 1 → centralizer ({x} : Set X) ≠ ⊤ := fun x hx =>
-    centralizer_ne_top hsimp hnab hx
+    asm_centralizer_ne_top hsimp hnab hx
   by_cases hMa : M = conjugate M a
   ·
     have hMa' : conjugate M a = M := hMa.symm

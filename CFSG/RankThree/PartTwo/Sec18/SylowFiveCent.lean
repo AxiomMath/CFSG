@@ -7,6 +7,10 @@ import CFSG.RankThree.PartTwo.KFacts.L34Sections
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagElation
 public import CFSG.RankThree.PartTwo.KFacts.AutKinds
 import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.RankThree.PartTwo.Sec19.Step1914E
 
 public section
 
@@ -29,7 +33,7 @@ private theorem false_of_pow_conj_mul_betaAut {σ : F ≃+* F} (hF : Nat.card F 
   have hββ : betaAut σ * betaAut σ = 1 := betaAut_mul_self hF hσ
   have hcomm : Commute (MulAut.conj e) (betaAut σ) := by
     have h1 : betaAut σ * MulAut.conj e * (betaAut σ)⁻¹ = MulAut.conj e := by
-      rw [KFacts.mul_mulAutConj_mul_inv, betaAut_fixed hF hσ he]
+      rw [Fischer.mul_conj_mul_inv, betaAut_fixed hF hσ he]
     exact (mul_inv_eq_iff_eq_mul.mp h1).symm
   have hodd : ∀ n : ℕ, betaAut σ ^ 3 ^ n = betaAut σ := by
     intro n
@@ -101,7 +105,7 @@ theorem exists_mem_thetaQuotCentralizer_of_commute {L E : Subgroup G} (hLp : ⁅
   have : Group.IsPerfect L := Subgroup.isPerfect_iff.mpr hLp
   have : Group.IsPerfect (L ⧸ CFSG.pCore 2 L) := inferInstance
   have hθeq : aschbacherSolvableCore 3 L = CFSG.pCore 2 L :=
-    Sec19.Step1914TriProof.theta_eq_pCore_two_of_isSimpleGroup
+    Sec19.SimsC198.theta_eq_pCore_two_of_simple
   set θ := aschbacherSolvableCore 3 L
   let ψ : L ⧸ θ ≃* projectiveSL 3 (GaloisField 2 2) :=
     ((QuotientGroup.quotientMulEquivOfEq hθeq).trans eL).trans
@@ -112,7 +116,7 @@ theorem exists_mem_thetaQuotCentralizer_of_commute {L E : Subgroup G} (hLp : ⁅
   have hE'card : Nat.card E' = 9 := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEL).toEquiv, hE9]
   have hEb9 : Nat.card Eb = 9 := by
-    have h1 := Sec19.Step1914TriProof.card_map_mul_card_ker_subgroupOf (QuotientGroup.mk' θ) E'
+    have h1 := card_map_mul_card_ker_subgroupOf (QuotientGroup.mk' θ) E'
     have h2 : (QuotientGroup.mk' θ).ker.subgroupOf E' = ⊥ := by
       rw [Subgroup.eq_bot_iff_forall]
       intro x hx
@@ -129,7 +133,7 @@ theorem exists_mem_thetaQuotCentralizer_of_commute {L E : Subgroup G} (hLp : ⁅
     rintro _ ⟨e', he', rfl⟩
     have he'E : (e' : G) ∈ E := Subgroup.mem_subgroupOf.mp he'
     have h1 : L.normalizerMonoidHom ⟨t, htN⟩ e' = e' :=
-      Subtype.ext (by rw [Sec4.normalizerMonoidHom_apply_coe, htE _ he'E, mul_inv_cancel_right])
+      Subtype.ext (by rw [StandardType.GGRootNorm.coe_normalizerMonoidHom, htE _ he'E, mul_inv_cancel_right])
     rw [hρ, Sec12.thetaBarAct_mk, h1]
   have hρk : ρ ^ 3 ^ k = 1 := by
     have h1 : (⟨t, htN⟩ : Subgroup.normalizer (L : Set G)) ^ 3 ^ k = 1 :=

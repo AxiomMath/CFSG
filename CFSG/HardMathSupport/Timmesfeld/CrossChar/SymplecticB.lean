@@ -20,7 +20,7 @@ theorem crossCharFamAt_B_symplectic : CrossCharFamAt .B regimeBSp := by
   subst hd
   have hrange := (TauCeti.LieTypeIndex.inStandardRange_iff _).1
     ((TauCeti.LieTypeIndex.valid_iff _).1 hv).1
-  have := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField
+  have := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField
     (⟨.B r q, hv⟩ : TauCeti.ValidLieTypeIndex)
   have hK : Nat.card ↥(TauCeti.ValidLieTypeIndex.fixedField
       (⟨.B r q, hv⟩ : TauCeti.ValidLieTypeIndex)) = q.p ^ q.exponent := by

@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.H196Facts
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieOrderBridgeHolds
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -9,26 +12,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.SFEH196Card
 
 open CFSG.Yardstones.Md0ec50421ce4 CFSG.Open CFSG.HardMathSupport.Solomon.Coordinator.I1420
 open Finset
-
-private theorem dvd_div_of_cop {p N g : ℕ} (hg : g ∣ N) (hcop : Nat.Coprime p g) (h : p ∣ N) :
-    p ∣ N / g := by
-  rcases Nat.eq_zero_or_pos g with rfl | hg0
-  · rw [Nat.div_zero]
-    exact dvd_zero p
-  · obtain ⟨c, rfl⟩ := hg
-    rw [Nat.mul_div_cancel_left c hg0]
-    exact hcop.dvd_of_dvd_mul_left h
-
-private theorem cop_pred_succ {p x : ℕ} (hp : p.Prime) (hx : p ∣ x) (hx1 : 1 ≤ x) :
-    Nat.Coprime p (x - 1) ∧ Nat.Coprime p (x + 1) := by
-  refine ⟨?_, ?_⟩
-  · rw [Nat.Prime.coprime_iff_not_dvd hp]
-    intro h
-    have hx' : p ∣ (x - 1) + 1 := by rwa [Nat.sub_add_cancel hx1]
-    exact hp.not_dvd_one ((Nat.dvd_add_right h).mp hx')
-  · rw [Nat.Prime.coprime_iff_not_dvd hp]
-    intro h
-    exact hp.not_dvd_one ((Nat.dvd_add_right hx).mp h)
 
 private theorem tri_ne_zero {n : ℕ} (hn : 1 ≤ n) : n * (n + 1) / 2 ≠ 0 := by
   have h : 1 ≤ n * (n + 1) / 2 := (Nat.le_div_iff_mul_le (by norm_num)).2 (by nlinarith)
@@ -44,7 +27,7 @@ private theorem dvd_orderA {p n q : ℕ} (hp : p.Prime) (hn : 1 ≤ n) (hq : p �
       q ^ (n * (n + 1) / 2) * ∏ i ∈ Icc 2 (n + 1), (q ^ i - 1) :=
     (Nat.gcd_dvd_right _ _).trans (hq1'.trans (hP2.trans (dvd_mul_left _ _)))
   have hcop : Nat.Coprime p (Nat.gcd (n + 1) (q - 1)) :=
-    Nat.Coprime.coprime_dvd_right (Nat.gcd_dvd_right _ _) (cop_pred_succ hp hq hq1).1
+    Nat.Coprime.coprime_dvd_right (Nat.gcd_dvd_right _ _) (coprime_sub_one_and_add_one hp hq hq1).1
   exact dvd_div_of_cop hg hcop (dvd_mul_of_dvd_left (dvd_pow hq (tri_ne_zero hn)) _)
 
 private theorem dvd_orderTwistedA {p n q : ℕ} (hp : p.Prime) (hn : 2 ≤ n) (hq : p ∣ q)
@@ -61,7 +44,7 @@ private theorem dvd_orderTwistedA {p n q : ℕ} (hp : p.Prime) (hn : 2 ≤ n) (h
       q ^ (n * (n + 1) / 2) * ∏ i ∈ Icc 2 (n + 1), (if Even i then q ^ i - 1 else q ^ i + 1) :=
     (Nat.gcd_dvd_right _ _).trans (hP3.trans (dvd_mul_left _ _))
   have hcop : Nat.Coprime p (Nat.gcd (n + 1) (q + 1)) :=
-    Nat.Coprime.coprime_dvd_right (Nat.gcd_dvd_right _ _) (cop_pred_succ hp hq hq1).2
+    Nat.Coprime.coprime_dvd_right (Nat.gcd_dvd_right _ _) (coprime_sub_one_and_add_one hp hq hq1).2
   exact dvd_div_of_cop hg hcop (dvd_mul_of_dvd_left (dvd_pow hq (tri_ne_zero (by omega))) _)
 
 private theorem dvd_orderBC {p n q : ℕ} (hp : p.Prime) (hn : 1 ≤ n) (hq : p ∣ q) (hq1 : 1 ≤ q) :
@@ -75,7 +58,7 @@ private theorem dvd_orderBC {p n q : ℕ} (hp : p.Prime) (hn : 1 ≤ n) (hq : p 
   have hg : Nat.gcd 2 (q - 1) ∣ q ^ (n * n) * ∏ i ∈ Icc 1 n, (q ^ (2 * i) - 1) :=
     (Nat.gcd_dvd_right _ _).trans (hterm.trans (dvd_mul_left _ _))
   have hcop : Nat.Coprime p (Nat.gcd 2 (q - 1)) :=
-    Nat.Coprime.coprime_dvd_right (Nat.gcd_dvd_right _ _) (cop_pred_succ hp hq hq1).1
+    Nat.Coprime.coprime_dvd_right (Nat.gcd_dvd_right _ _) (coprime_sub_one_and_add_one hp hq hq1).1
   have hnn : n * n ≠ 0 := Nat.mul_ne_zero (by omega) (by omega)
   exact dvd_div_of_cop hg hcop (dvd_mul_of_dvd_left (dvd_pow hq hnn) _)
 
@@ -88,7 +71,7 @@ private theorem dvd_orderD {p n q : ℕ} (hp : p.Prime) (hn : 4 ≤ n) (hq : p �
     (Nat.gcd_dvd_right _ _).trans (Dvd.dvd.mul_right (dvd_mul_left _ _) _)
   have hcop : Nat.Coprime p (Nat.gcd 4 (q ^ n - 1)) :=
     Nat.Coprime.coprime_dvd_right (Nat.gcd_dvd_right _ _)
-      (cop_pred_succ hp (dvd_pow hq (by omega)) hqn).1
+      (coprime_sub_one_and_add_one hp (dvd_pow hq (by omega)) hqn).1
   exact dvd_div_of_cop hg hcop (dvd_mul_of_dvd_left (dvd_mul_of_dvd_left
     (dvd_pow hq (Nat.mul_ne_zero (by omega) (by omega))) _) _)
 
@@ -101,7 +84,7 @@ private theorem dvd_orderTwistedD {p n q : ℕ} (hp : p.Prime) (hn : 4 ≤ n) (h
     (Nat.gcd_dvd_right _ _).trans (Dvd.dvd.mul_right (dvd_mul_left _ _) _)
   have hcop : Nat.Coprime p (Nat.gcd 4 (q ^ n + 1)) :=
     Nat.Coprime.coprime_dvd_right (Nat.gcd_dvd_right _ _)
-      (cop_pred_succ hp (dvd_pow hq (by omega)) hqn).2
+      (coprime_sub_one_and_add_one hp (dvd_pow hq (by omega)) hqn).2
   exact dvd_div_of_cop hg hcop (dvd_mul_of_dvd_left (dvd_mul_of_dvd_left
     (dvd_pow hq (Nat.mul_ne_zero (by omega) (by omega))) _) _)
 
@@ -113,7 +96,7 @@ private theorem dvd_orderE6 {p q : ℕ} (hp : p.Prime) (hq : p ∣ q) (hq1 : 1 �
     refine (Nat.gcd_dvd_right _ _).trans ?_
     exact Dvd.dvd.mul_left (by simpa using Nat.sub_dvd_pow_sub_pow q 1 2) _
   have hcop : Nat.Coprime p (Nat.gcd 3 (q - 1)) :=
-    Nat.Coprime.coprime_dvd_right (Nat.gcd_dvd_right _ _) (cop_pred_succ hp hq hq1).1
+    Nat.Coprime.coprime_dvd_right (Nat.gcd_dvd_right _ _) (coprime_sub_one_and_add_one hp hq hq1).1
   refine dvd_div_of_cop hg hcop ?_
   repeat' first | exact dvd_pow hq (by norm_num) | apply Dvd.dvd.mul_right
 
@@ -126,7 +109,7 @@ private theorem dvd_orderTwistedE6 {p q : ℕ} (hp : p.Prime) (hq : p ∣ q) (hq
     have h5 : q + 1 ∣ q ^ 5 + 1 := by simpa using Odd.nat_add_dvd_pow_add_pow q 1 (by decide : Odd 5)
     exact Dvd.dvd.mul_right (Dvd.dvd.mul_left h5 _) _
   have hcop : Nat.Coprime p (Nat.gcd 3 (q + 1)) :=
-    Nat.Coprime.coprime_dvd_right (Nat.gcd_dvd_right _ _) (cop_pred_succ hp hq hq1).2
+    Nat.Coprime.coprime_dvd_right (Nat.gcd_dvd_right _ _) (coprime_sub_one_and_add_one hp hq hq1).2
   refine dvd_div_of_cop hg hcop ?_
   repeat' first | exact dvd_pow hq (by norm_num) | apply Dvd.dvd.mul_right
 
@@ -138,7 +121,7 @@ private theorem dvd_orderE7 {p q : ℕ} (hp : p.Prime) (hq : p ∣ q) (hq1 : 1 �
     refine (Nat.gcd_dvd_right _ _).trans ?_
     exact Dvd.dvd.mul_left (by simpa using Nat.sub_dvd_pow_sub_pow q 1 2) _
   have hcop : Nat.Coprime p (Nat.gcd 2 (q - 1)) :=
-    Nat.Coprime.coprime_dvd_right (Nat.gcd_dvd_right _ _) (cop_pred_succ hp hq hq1).1
+    Nat.Coprime.coprime_dvd_right (Nat.gcd_dvd_right _ _) (coprime_sub_one_and_add_one hp hq hq1).1
   refine dvd_div_of_cop hg hcop ?_
   repeat' first | exact dvd_pow hq (by norm_num) | apply Dvd.dvd.mul_right
 
@@ -212,10 +195,6 @@ private theorem dvd_card_of_char {p : ℕ} {q : TauCeti.PrimePower} (hc : q.p = 
   rw [TauCeti.PrimePower.card_def, ← hc]
   exact dvd_pow_self _ q.exponent_pos.ne'
 
-private theorem one_le_card (q : TauCeti.PrimePower) : 1 ≤ q.card := by
-  rw [TauCeti.PrimePower.card_def]
-  exact Nat.one_le_pow _ _ q.prime_p.pos
-
 private theorem dvd_lieOrderFormula {p : ℕ} (hp : p.Prime) {d : TauCeti.LieTypeIndex}
     (hv : d.Valid) (hc : d.characteristic = p) : p ∣ lieOrderFormula d := by
   have hs : d.InStandardRange := ((TauCeti.LieTypeIndex.valid_iff d).1 hv).1
@@ -223,28 +202,28 @@ private theorem dvd_lieOrderFormula {p : ℕ} (hp : p.Prime) {d : TauCeti.LieTyp
   cases d with
   | A n q =>
     have hc' : q.p = p := by simpa using hc
-    exact dvd_orderA hp hs.1 (dvd_card_of_char hc') (one_le_card q)
+    exact dvd_orderA hp hs.1 (dvd_card_of_char hc') (one_le_primePower_card_excFive q)
   | twistedA n q =>
     have hc' : q.p = p := by simpa using hc
-    exact dvd_orderTwistedA hp hs.1 (dvd_card_of_char hc') (one_le_card q)
+    exact dvd_orderTwistedA hp hs.1 (dvd_card_of_char hc') (one_le_primePower_card_excFive q)
   | B n q =>
     have hc' : q.p = p := by simpa using hc
-    exact dvd_orderBC hp (by have := hs.1; omega) (dvd_card_of_char hc') (one_le_card q)
+    exact dvd_orderBC hp (by have := hs.1; omega) (dvd_card_of_char hc') (one_le_primePower_card_excFive q)
   | C n q =>
     have hc' : q.p = p := by simpa using hc
-    exact dvd_orderBC hp (by have := hs.1; omega) (dvd_card_of_char hc') (one_le_card q)
+    exact dvd_orderBC hp (by have := hs.1; omega) (dvd_card_of_char hc') (one_le_primePower_card_excFive q)
   | D n q =>
     have hc' : q.p = p := by simpa using hc
-    exact dvd_orderD hp hs (dvd_card_of_char hc') (one_le_card q)
+    exact dvd_orderD hp hs (dvd_card_of_char hc') (one_le_primePower_card_excFive q)
   | twistedD n q =>
     have hc' : q.p = p := by simpa using hc
-    exact dvd_orderTwistedD hp hs (dvd_card_of_char hc') (one_le_card q)
+    exact dvd_orderTwistedD hp hs (dvd_card_of_char hc') (one_le_primePower_card_excFive q)
   | E6 q =>
     have hc' : q.p = p := by simpa using hc
-    exact dvd_orderE6 hp (dvd_card_of_char hc') (one_le_card q)
+    exact dvd_orderE6 hp (dvd_card_of_char hc') (one_le_primePower_card_excFive q)
   | E7 q =>
     have hc' : q.p = p := by simpa using hc
-    exact dvd_orderE7 hp (dvd_card_of_char hc') (one_le_card q)
+    exact dvd_orderE7 hp (dvd_card_of_char hc') (one_le_primePower_card_excFive q)
   | E8 q =>
     have hc' : q.p = p := by simpa using hc
     exact dvd_orderE8 (dvd_card_of_char hc')
@@ -256,7 +235,7 @@ private theorem dvd_lieOrderFormula {p : ℕ} (hp : p.Prime) {d : TauCeti.LieTyp
     exact dvd_orderG2 (dvd_card_of_char hc')
   | twistedE6 q =>
     have hc' : q.p = p := by simpa using hc
-    exact dvd_orderTwistedE6 hp (dvd_card_of_char hc') (one_le_card q)
+    exact dvd_orderTwistedE6 hp (dvd_card_of_char hc') (one_le_primePower_card_excFive q)
   | trialityD4 q =>
     have hc' : q.p = p := by simpa using hc
     exact dvd_orderTrialityD4 (dvd_card_of_char hc')

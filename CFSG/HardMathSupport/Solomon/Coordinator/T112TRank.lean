@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.T112TRankCore
 public import Mathlib.GroupTheory.PGroup
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -11,11 +13,6 @@ namespace CFSG.HardMathSupport.Solomon.Coordinator
 open Matrix
 
 variable {F : Type} [Field F]
-
-theorem scalar_inj : Function.Injective (Matrix.GeneralLinearGroup.scalar (Fin 3) (R := F)) := by
-  intro c d h
-  have := congrArg (fun A : GL (Fin 3) F => (A : Matrix (Fin 3) (Fin 3) F) 0 0) h
-  exact Units.ext (by simpa [Matrix.GeneralLinearGroup.coe_scalar] using this)
 
 theorem card_scalars_le_three [Finite F] {A : Subgroup (GL (Fin 3) F)}
     (hp : ∀ x ∈ A, x ^ 3 = 1) : Nat.card ↥(A ⊓ Subgroup.center (GL (Fin 3) F)) ≤ 3 := by
@@ -32,12 +29,12 @@ theorem card_scalars_le_three [Finite F] {A : Subgroup (GL (Fin 3) F)}
       exact ⟨c, hg, rfl⟩
     · rintro ⟨c, hc, rfl⟩
       exact ⟨hc, c, rfl⟩
-  rw [hZc, Subgroup.card_map_of_injective scalar_inj]
+  rw [hZc, Subgroup.card_map_of_injective RankThree.PartTwo.Sec4.scalar_injective_three]
   have hcube : ∀ c ∈ P, c ^ 3 = 1 := by
     intro c hc
     have h := hp _ hc
     rw [← map_pow] at h
-    exact scalar_inj (by rw [h, map_one])
+    exact RankThree.PartTwo.Sec4.scalar_injective_three (by rw [h, map_one])
   have h1 := IsCyclic.card_pow_eq_one_le (α := Fˣ) (n := 3) (by norm_num)
   have h2 : Nat.card P ≤ Fintype.card ↥(Finset.univ.filter (fun a : Fˣ => a ^ 3 = 1)) := by
     rw [Nat.card_eq_fintype_card]

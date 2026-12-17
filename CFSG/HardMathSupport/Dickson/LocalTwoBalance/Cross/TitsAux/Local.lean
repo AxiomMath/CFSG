@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.TitsAux.Thirtee
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.TitsAux.Reduction
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434RemTitsLocal
 public import CFSG.LieType.SeitzGeneration.OuterQuotient
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -83,20 +84,6 @@ theorem mem_range_conj_of_fix_card_twentyfive {P : Subgroup titsD} (hP : Nat.car
   rw [← map_titsConj_titsD]
   exact Subgroup.mem_map_of_mem _ haD
 
-theorem prime_dvd_card_titsD {q : ℕ} (hq : q.Prime) (h : q ∣ 17971200) :
-    q = 2 ∨ q = 3 ∨ q = 5 ∨ q = 13 := by
-  have hN : (17971200 : ℕ) = 2 ^ 11 * 3 ^ 3 * 5 ^ 2 * 13 := by norm_num
-  rw [hN] at h
-  rcases (Nat.Prime.dvd_mul hq).1 h with h1 | h1
-  · rcases (Nat.Prime.dvd_mul hq).1 h1 with h4 | h4
-    · rcases (Nat.Prime.dvd_mul hq).1 h4 with h6 | h6
-      · exact Or.inl ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_two).1 (hq.dvd_of_dvd_pow h6))
-      · exact Or.inr (Or.inl ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_three).1
-          (hq.dvd_of_dvd_pow h6)))
-    · exact Or.inr (Or.inr (Or.inl ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_five).1
-        (hq.dvd_of_dvd_pow h4))))
-  · exact Or.inr (Or.inr (Or.inr ((Nat.prime_dvd_prime_iff_eq hq (by norm_num)).1 h1)))
-
 theorem tits_five_faithful {P : Subgroup titsD} (hP : Nat.card P = 25) (g : MulAut titsD)
     (hg : Nat.Coprime 5 (orderOf g)) (hfix : ∀ x ∈ P, g x = x) : g = 1 := by
   obtain ⟨x, rfl⟩ := mem_range_conj_of_fix_card_twentyfive hP g hfix
@@ -119,7 +106,7 @@ theorem tits_five_faithful {P : Subgroup titsD} (hP : Nat.card P = 25) (g : MulA
     have := orderOf_dvd_natCard x
     rw [card_titsD] at this
     exact hqd.trans this
-  rcases prime_dvd_card_titsD hq hqD with h | h | h | h
+  rcases prime_dvd_tits hq hqD with h | h | h | h
   · rw [h] at hyo
     exact false_of_commute_card_twentyfive hP hyo fun p hp => (hyP p hp).symm
   · rw [h] at hyo

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanAlphaThreeWeakRes
 public import CFSG.RankThree.PerfectCover.HopfFormula
 public import CFSG.LocalAnalysis.ComponentClassification.TBLitInputs
 import CFSG.RankThree.PartTwo.Sec4.Census.Item43Narrow
+import CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.Models
 
 public section
 
@@ -97,7 +98,7 @@ theorem hopf_threeTorsion_le_of_linuni (hGA : GriessMultipliersAllModels)
   cases dd with
   | A r q =>
     obtain ⟨hr, -⟩ := hd
-    refine finite_and_threeTorsion_le hGA (lieModel_typeA r q hv)
+    refine finite_and_threeTorsion_le hGA (HardMathSupport.Timmesfeld.Tables.Multiplier.lieModel_typeA r q hv)
       (Nat.gcd_pos_of_pos_left _ (Nat.succ_pos r)) (by simp [genericOrders])
       (not_three_dvd_exceptional ?_).1 (not_three_dvd_exceptional ?_).2 <;>
     · rintro (⟨-, h2, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩)
@@ -105,7 +106,7 @@ theorem hopf_threeTorsion_le_of_linuni (hGA : GriessMultipliersAllModels)
       all_goals exact absurd h (by decide)
   | twistedA r q =>
     obtain ⟨hr, -⟩ := hd
-    refine finite_and_threeTorsion_le hGA (lieModel_of_statedClassicalModel
+    refine finite_and_threeTorsion_le hGA (Quasithin.B69K.OddCovers.lieModel_of_stated
       (CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA r q hv (MulEquiv.refl _)))
       (Nat.gcd_pos_of_pos_left _ (Nat.succ_pos r)) (by simp [genericOrders])
       (not_three_dvd_exceptional ?_).1 (not_three_dvd_exceptional ?_).2 <;>

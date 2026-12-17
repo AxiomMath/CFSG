@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.C3.Layer1.Th2A7ExcAlphaSetup
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -94,9 +95,9 @@ theorem exists_setup_of_witness {G : Type} [Group G] [Finite G] (hG : C3Hyp G) {
       have h2' : e7 (QuotientGroup.mk (⟨k, hk⟩ : ↥K) : kBar K) = 1 := Subtype.ext h
       have h2 : (QuotientGroup.mk (⟨k, hk⟩ : ↥K) : kBar K) = 1 :=
         e7.injective (h2'.trans (map_one e7).symm)
-      exact Setup91.mem_pPrimeCoreOf_iff.2 ⟨hk, (QuotientGroup.eq_one_iff _).1 h2⟩
+      exact Bg.Iii2.mem_pPrimeCoreOf_iff.2 ⟨hk, (QuotientGroup.eq_one_iff _).1 h2⟩
     · intro h
-      obtain ⟨hk', h2⟩ := Setup91.mem_pPrimeCoreOf_iff.1 h
+      obtain ⟨hk', h2⟩ := Bg.Iii2.mem_pPrimeCoreOf_iff.1 h
       have h3 : (QuotientGroup.mk (⟨k, hk⟩ : ↥K) : kBar K) = 1 := (QuotientGroup.eq_one_iff _).2 h2
       rw [h3, map_one]
       rfl
@@ -147,7 +148,7 @@ theorem exists_setup_of_witness {G : Type} [Group G] [Finite G] (hG : C3Hyp G) {
     rw [hp']
     group
   have hYodd : ∀ y ∈ pPrimeCoreOf 2 K, Odd (orderOf y) := fun y hy =>
-    Odd.of_dvd_nat (TwoThin.card_pPrimeCoreOf_odd K) (Subgroup.orderOf_dvd_natCard _ hy)
+    Odd.of_dvd_nat (Stage2.Signalizer.L52Two.odd_card_O K) (Subgroup.orderOf_dvd_natCard _ hy)
   have hPsiD : PsiData (centralizer ({x} : Set G)) K psi :=
     { K_le := hs.K_le_C
       K_norm := hKN
@@ -210,7 +211,7 @@ theorem exists_setup_of_witness {G : Type} [Group G] [Finite G] (hG : C3Hyp G) {
     intro t ht
     have ht' : t ∈ (T' ⊓ K) ⊔ (T' ⊓ K).map (MulAut.conj a).toMonoidHom := by
       rw [← hTeq]; exact ht
-    obtain ⟨u, hu, u', hu', rfl⟩ := mem_sup_of_commute hcomm ht'
+    obtain ⟨u, hu, u', hu', rfl⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hcomm ht'
     have h1 : u * z = z * u := hzc u hu
     have h2 : z * u' = u' * z := hcomm z hzP u' hu'
     calc z * (u * u') = (z * u) * u' := by group
@@ -223,7 +224,7 @@ theorem exists_setup_of_witness {G : Type} [Group G] [Finite G] (hG : C3Hyp G) {
     (mem_centralizer_singleton_iff.1 (hTC ht)).symm
   have hxsup : x ∈ (T' ⊓ K) ⊔ (T' ⊓ K).map (MulAut.conj a).toMonoidHom := by
     rw [← hTeq]; exact hxT'
-  obtain ⟨u, hu, u', hu', hxuu⟩ := mem_sup_of_commute hcomm hxsup
+  obtain ⟨u, hu, u', hu', hxuu⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hcomm hxsup
   have hPaT0 : (T' ⊓ K).map (MulAut.conj a).toMonoidHom ≤ T' := by
     intro f hf
     have : f ∈ (T' ⊓ K) ⊔ (T' ⊓ K).map (MulAut.conj a).toMonoidHom := Subgroup.mem_sup_right hf
@@ -560,32 +561,6 @@ section BetaE
 
 variable {G : Type} [Group G] {x z a : G} {K T : Subgroup G} {psi : G → Perm (Fin 7)}
 
-theorem mem_or_eq_mul_of_mem_sup_zpowers_sq {T : Subgroup G} {a : G}
-    (haT : ∀ t ∈ T, a * t * a⁻¹ ∈ T) (haT' : ∀ t ∈ T, a⁻¹ * t * a ∈ T) (haa : a * a ∈ T)
-    {j : G} (hj : j ∈ T ⊔ Subgroup.zpowers a) : j ∈ T ∨ ∃ t ∈ T, j = t * a := by
-  let S : Subgroup G :=
-    { carrier := {x | x ∈ T ∨ ∃ t ∈ T, x = t * a}
-      mul_mem' := by
-        rintro _ _ (hx | ⟨t, ht, rfl⟩) (hy | ⟨t', ht', rfl⟩)
-        · exact Or.inl (T.mul_mem hx hy)
-        · exact Or.inr ⟨_ * t', T.mul_mem hx ht', by group⟩
-        · refine Or.inr ⟨t * (a * _ * a⁻¹), T.mul_mem ht (haT _ hy), ?_⟩
-          group
-        · refine Or.inl ?_
-          have : t * a * (t' * a) = t * (a * t' * a⁻¹) * (a * a) := by group
-          rw [this]
-          exact T.mul_mem (T.mul_mem ht (haT t' ht')) haa
-      one_mem' := Or.inl T.one_mem
-      inv_mem' := by
-        rintro _ (hx | ⟨t, ht, rfl⟩)
-        · exact Or.inl (T.inv_mem hx)
-        · refine Or.inr ⟨(a⁻¹ * t⁻¹ * a) * (a * a)⁻¹, T.mul_mem (haT' _ (T.inv_mem ht))
-            (T.inv_mem haa), ?_⟩
-          group }
-  have hle : T ⊔ Subgroup.zpowers a ≤ S :=
-    sup_le (fun g hg => Or.inl hg) ((Subgroup.zpowers_le).2 (Or.inr ⟨1, T.one_mem, by group⟩))
-  exact hle hj
-
 theorem AlphaSetup.eq_one_or_eq_xz_of_central (A : AlphaSetup x K T a z psi)
     (eP : ↥(T ⊓ K) ≃* DihedralGroup 4) {S : Subgroup G} (hSeq : S = T ⊔ zpowers a)
     (haN : a ∈ normalizer (T : Set G)) :
@@ -634,7 +609,7 @@ theorem AlphaSetup.eq_one_or_eq_xz_of_central (A : AlphaSetup x K T a z psi)
     subst hzz'
     have hrsup : r ∈ (T ⊓ K) ⊔ (T ⊓ K).map (MulAut.conj a).toMonoidHom := by
       rw [← A.T_eq]; exact hrT
-    obtain ⟨u, hu, u', hu', hruu⟩ := mem_sup_of_commute A.comm hrsup
+    obtain ⟨u, hu, u', hu', hruu⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp A.comm hrsup
     have hucen : ∀ p ∈ T ⊓ K, p * u = u * p := by
       intro p hp
       have h1 : r * p = p * r := hrc p (hTS hp.1)

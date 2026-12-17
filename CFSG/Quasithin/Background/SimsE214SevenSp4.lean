@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Background.SimsE214SevenSec
 public import CFSG.Quasithin.Background.SmithB42L2Sl2
 public import CFSG.Quasithin.Background.SmithB42Sp4Ident
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -88,7 +91,7 @@ theorem exists_apply_eq_of_irr_lt [Finite F] {f : ℕ} (hF : Nat.card F = 2 ^ f)
     rw [hWQ]
     exact Finite.one_lt_card)
   have : Fact (repOf π).IsIrreducible :=
-    ⟨(CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff (repOf π)).mpr ⟨inferInstance, hirrW⟩⟩
+    ⟨(QuasithinUnique.Setup.SL2Modules.isIrreducible_iff (repOf π)).mpr ⟨inferInstance, hirrW⟩⟩
   have hntπ : ∃ γ, repOf π γ ≠ 1 := by
     by_contra hall
     push Not at hall
@@ -143,8 +146,8 @@ theorem Sec.exists_conj_of_antiSp {I P Z J : Subgroup Γ} (hS : Sec I P Z J)
     apply hyZ
     have h2 : hS.act ⟨i, hi⟩ = 1 := by rw [← hρ, h1, MonoidHom.one_apply]
     exact (Dih.conjSecAut_eq_one_iff ⟨i, hi⟩).1 h2 y hy
-  have h1 : ((⟨b, hb⟩ : P) : ↥P ⧸ Z.subgroupOf P) ≠ 1 := fun h => hbZ ((Sec.mk_eq_one_iff _).1 h)
-  have h2 : ((⟨x, hx⟩ : P) : ↥P ⧸ Z.subgroupOf P) ≠ 1 := fun h => hxZ ((Sec.mk_eq_one_iff _).1 h)
+  have h1 : ((⟨b, hb⟩ : P) : ↥P ⧸ Z.subgroupOf P) ≠ 1 := fun h => hbZ ((StandardType.FrameRoute.FS81.quot_eq_one_iff _).1 h)
+  have h2 : ((⟨x, hx⟩ : P) : ↥P ⧸ Z.subgroupOf P) ≠ 1 := fun h => hxZ ((StandardType.FrameRoute.FS81.quot_eq_one_iff _).1 h)
   obtain ⟨γ, hγ⟩ := exists_apply_eq_of_irr_lt hF hf hS.sq_quot ρ hirr hnt' hcard h1 h2
   obtain ⟨i', hi'⟩ := e.surjective γ
   obtain ⟨i, rfl⟩ := QuotientGroup.mk_surjective i'

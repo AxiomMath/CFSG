@@ -119,7 +119,7 @@ theorem HSL_eq_of_scalar {A : SL2 K} {l : K} (hl : l ^ 2 = 1)
 theorem eq_one_of_rootVec_eq_smul {τ : Tag} {δ : Fin τ.rank → ℤ} (hδ : IsRoot τ δ) {x : K}
     (h : rootVec τ K δ = x • rootVec τ K δ) : x = 1 := by
   have h1 := congrArg (fun v : RootModule τ K => v (Sum.inr ⟨δ, hδ⟩)) h
-  simp only [rootVec_eq_single_of_isRoot hδ, Finsupp.smul_apply, Finsupp.single_eq_same,
+  simp only [Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot hδ, smul_apply, Finsupp.single_eq_same,
     smul_eq_mul, mul_one] at h1
   exact h1.symm
 
@@ -190,7 +190,7 @@ theorem mem_center_of_e7A1Mul_eq_one {A B C : SL2 K} (h : e7A1Mul K (A, B, C) = 
 
 theorem e7A1Mul_HSL_self {u : Kˣ} (hu : u * u = 1) : e7A1Mul K (HSL u, HSL u, HSL u) = 1 := by
   obtain ⟨hα, hβ, hγ⟩ := e7A1_isRoot
-  refine Units.ext (rootModule_end_ext (fun j => ?_) fun δ hδ => ?_)
+  refine Units.ext (Blueprint.Chevalley.end_ext (fun j => ?_) fun δ hδ => ?_)
   · rw [e7A1Mul_apply, Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp,
       rootSL2_HSL_hVec hγ, rootSL2_HSL_hVec hβ, rootSL2_HSL_hVec hα, Units.val_one,
       one_apply_eq_self]
@@ -264,15 +264,15 @@ theorem e7A1BetaGammaMul_injective : Function.Injective (e7A1BetaGammaMul K) := 
 theorem range_e7A1BetaGammaMul : (e7A1BetaGammaMul K).range =
     (rootSubgroup Tag.E7 K e7O8Beta ⊔ rootSubgroup Tag.E7 K (-e7O8Beta)) ⊔
       (rootSubgroup Tag.E7 K e7O8Gamma ⊔ rootSubgroup Tag.E7 K (-e7O8Gamma)) := by
-  rw [e7A1BetaGammaMul, MonoidHom.noncommCoprod_range, range_rootSL2_of_isRoot e7A1_isRoot.2.1,
-    range_rootSL2_of_isRoot e7A1_isRoot.2.2]
+  rw [e7A1BetaGammaMul, MonoidHom.noncommCoprod_range, ComponentClassification.ExcSelector.range_rootSL2_eq e7A1_isRoot.2.1,
+    ComponentClassification.ExcSelector.range_rootSL2_eq e7A1_isRoot.2.2]
 
 theorem range_e7A1Mul : (e7A1Mul K).range =
     (rootSubgroup Tag.E7 K e7O8Alpha ⊔ rootSubgroup Tag.E7 K (-e7O8Alpha)) ⊔
       (rootSubgroup Tag.E7 K e7O8Beta ⊔ rootSubgroup Tag.E7 K (-e7O8Beta)) ⊔
         (rootSubgroup Tag.E7 K e7O8Gamma ⊔ rootSubgroup Tag.E7 K (-e7O8Gamma)) := by
   refine (MonoidHom.noncommCoprod_range _ _ _).trans ?_
-  rw [range_e7A1BetaGammaMul, range_rootSL2_of_isRoot e7A1_isRoot.1]
+  rw [range_e7A1BetaGammaMul, ComponentClassification.ExcSelector.range_rootSL2_eq e7A1_isRoot.1]
   exact (sup_assoc _ _ _).symm
 
 theorem torusGroup_conj_rootSL2 {τ : Tag} {h : ModGL τ K} (hh : h ∈ torusGroup τ K)
@@ -288,7 +288,7 @@ theorem e7A1Word_smul :
     (coxeterSystem Tag.E7).wordProd e7A1Word • e7O8Alpha = e7O8Alpha ∧
       (coxeterSystem Tag.E7).wordProd e7A1Word • e7O8Beta = e7O8Gamma ∧
       (coxeterSystem Tag.E7).wordProd e7A1Word • e7O8Gamma = e7O8Beta := by
-  simp only [wordProd_smul]
+  simp only [HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   decide +kernel
 
 variable (K) in
@@ -476,7 +476,7 @@ theorem E7_three_A1_native_product_scalar_kernel_and_exact_Frobenius_swap :
   · have hr' : IsRoot Tag.E7 r := by
       rcases hr with rfl | rfl | rfl
       exacts [e7A1_isRoot.1, e7A1_isRoot.2.1, e7A1_isRoot.2.2]
-    exact ⟨rootSL2_injective_of_field r, range_rootSL2_of_isRoot hr',
+    exact ⟨rootSL2_injective_of_field r, ComponentClassification.ExcSelector.range_rootSL2_eq hr',
       fun L _ f A => baseChangeGL_rootSL2_of_field f r A,
       fun σ A => entrywise_rootSL2_of_field σ r A, fun h hh => torusGroup_conj_rootSL2 hh hr',
       fun c => (exceptional_Lang_root_rank_one_torus_transport Tag.E7 k hr').2.1 c⟩

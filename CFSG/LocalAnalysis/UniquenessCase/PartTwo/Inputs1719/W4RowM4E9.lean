@@ -2,23 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4RowE9
 import CFSG.GroupTheory.PGroup.ElemAbelianSq
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Row
 
 open CFSG.Quasithin CFSG.HardMathSupport.Meierfrankenfeld.FFToolkit Subgroup
-
-private theorem m4_b_not_mem_zpowers_a {G : Type} [Group G] [Finite G] {a b : G}
-    (ha : a ^ 3 = 1) (ha1 : a ≠ 1) (hba : ∀ j < 3, b ≠ a ^ j) :
-    b ∉ Subgroup.zpowers a := by
-  classical
-  have hao : orderOf a = 3 := orderOf_eq_prime ha ha1
-  intro hbA
-  rw [mem_zpowers_iff_mem_range_orderOf] at hbA
-  simp only [Finset.mem_image, Finset.mem_range] at hbA
-  obtain ⟨j, hj, hbj⟩ := hbA
-  exact hba j (by rw [hao] at hj; exact hj) hbj.symm
 
 private theorem m4_mul_eq_cube_of_rel {i0 i1 i2 i3 c0 c1 c2 c3 K : ℕ}
     (hK : 0 < K) (hrel0 : i0 * c0 = K) (hrel1 : i1 * c1 = K) (hrel2 : i2 * c2 = K)
@@ -53,7 +43,7 @@ theorem index_fixV_cube_eq_prod_of_e9 {W : Type} [CommGroup W] [Finite W]
     exact (Commute.zpow_left (show Commute a b from hab) n).eq
   obtain ⟨hAea, hAsupcard⟩ := CFSG.GroupTheory.isElemAbelian_sup_zpowers_of_commute
     (r := 3) (X := Subgroup.zpowers a) (v := b) hcarda hbo
-    (m4_b_not_mem_zpowers_a ha ha1 hba) hcommXA
+    (b_not_mem_zpowers_a ha ha1 hba) hcommXA
   have hAcard : Nat.card ↥A = 9 := by simpa [A] using hAsupcard
   have hAc : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x := fun x hx y hy =>
     congrArg Subtype.val (hAea.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)

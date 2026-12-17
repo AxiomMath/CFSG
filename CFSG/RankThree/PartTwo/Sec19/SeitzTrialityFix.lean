@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec19.SeitzTrialityModel
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,14 +13,10 @@ section Generic
 
 variable {K : Type*} [Group K]
 
-theorem fixed_conj_iff (c k : K) : MulAut.conj c k = k ↔ k ∈ Subgroup.centralizer {c} := by
-  rw [Subgroup.mem_centralizer_singleton_iff, MulAut.conj_apply, mul_inv_eq_iff_eq_mul]
-  exact eq_comm
-
 theorem centralizer_le_planeClosure {E : Subgroup (MulAut K)} {c : K}
     (he : (MulAut.conj c : MulAut K) ∈ E) (he1 : (MulAut.conj c : MulAut K) ≠ 1) :
     Subgroup.centralizer {c} ≤ planeClosure E := fun k hk =>
-  mem_planeClosure_of_fixed he he1 ((fixed_conj_iff c k).mpr hk)
+  mem_planeClosure_of_fixed he he1 ((conj_apply_eq_iff_mem_centralizer c k).mpr hk)
 
 end Generic
 
@@ -27,24 +24,19 @@ section Core
 
 variable {G : Type*} [Group G]
 
-theorem core_central_conj {H : Type*} [Group H] {z : H} (hz : z ∈ Subgroup.center H) (g : H) :
-    z * g * z⁻¹ = g := by
-  rw [Subgroup.mem_center_iff] at hz
-  rw [← hz g, mul_inv_cancel_right]
-
 theorem core_comm_left {H : Type*} [Group H] (b : H) {k : H} (hk : k ∈ Subgroup.center H)
     (v : H) : b * k * v * (b * k)⁻¹ * v⁻¹ = b * v * b⁻¹ * v⁻¹ := by
   rw [mul_inv_rev]
   calc b * k * v * (k⁻¹ * b⁻¹) * v⁻¹ = b * (k * v * k⁻¹) * b⁻¹ * v⁻¹ := by
         simp only [mul_assoc]
-    _ = b * v * b⁻¹ * v⁻¹ := by rw [core_central_conj hk v]
+    _ = b * v * b⁻¹ * v⁻¹ := by rw [center_conj_eq hk v]
 
 theorem core_comm_right {H : Type*} [Group H] (u : H) {b k : H} (hk : k ∈ Subgroup.center H) :
     u * (b * k) * u⁻¹ * (b * k)⁻¹ = u * b * u⁻¹ * b⁻¹ := by
   rw [mul_inv_rev]
   calc u * (b * k) * u⁻¹ * (k⁻¹ * b⁻¹) = u * b * (k * u⁻¹ * k⁻¹) * b⁻¹ := by
         simp only [mul_assoc]
-    _ = u * b * u⁻¹ * b⁻¹ := by rw [core_central_conj hk u⁻¹]
+    _ = u * b * u⁻¹ * b⁻¹ := by rw [center_conj_eq hk u⁻¹]
 
 theorem core_commutator_le {H : Type*} [Group H] {S : Subgroup H}
     (h : ∀ u : H, ∃ b ∈ S, ∃ k ∈ Subgroup.center H, u = b * k) : commutator H ≤ S := by

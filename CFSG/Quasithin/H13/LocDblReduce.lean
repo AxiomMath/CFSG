@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.LocDblCriterion
 public import CFSG.Quasithin.H13.AssemblyLocal
 public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent.Criteria
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -21,11 +22,11 @@ theorem normalizer_le_of_radQuot {Γ : Type} [Group Γ] [Finite Γ] {T A B : Sub
   have hker : Group.IsSolvable π.ker := by
     rw [hπ, QuotientGroup.ker_mk']
     exact A3.solvableRadical_isSolvable
-  have hAsub : A.IsSubnormal := A3.subnormal_top_iff.mp (subnormal_of_mem_cComp hA)
+  have hAsub : A.IsSubnormal := IsSubnormal.top_iff.mp (subnormal_of_mem_cComp hA)
   obtain ⟨e⟩ := CFSG.SignalizerFunctorTheorem.Nonsolvable.nonempty_quotient_solvableRadical_mulEquiv
     hAsub
   have hAbar : A.map π ∈ cComp (⊤ : Subgroup (Γ ⧸ R)) := by
-    have := map_mem_cComp_of_ker π hker hA
+    have := NQTerm.map_mem_cComp_of_isSolvable_ker π hker hA
     rwa [Subgroup.map_top_of_surjective π hπs] at this
   obtain ⟨hsimple, -⟩ := radQuot_simple hA
   have := hsimple
@@ -33,7 +34,7 @@ theorem normalizer_le_of_radQuot {Γ : Type} [Group Γ] [Finite Γ] {T A B : Sub
   have hAND : SylowNoDouble ↥(A.map π) := SylowNoDouble.of_mulEquiv e hND
   have hTbar : IsSylowTwoOf (T.map π) ⊤ := A312.isSylowTwoOf_top_map π hπs hT
   have hBbar : B.map π ∈ cComp (B.map π ⊔ T.map π) := by
-    have := map_mem_cComp_of_ker π hker hB
+    have := NQTerm.map_mem_cComp_of_isSolvable_ker π hker hB
     rwa [Subgroup.map_sup] at this
   have key := normalizer_le_of_sylowNoDouble hTbar hAbs (subnormal_of_mem_cComp hAbar) hAND
     (Subgroup.map_mono hBA) hBbar
@@ -67,31 +68,6 @@ section Local
 
 variable {G : Type} [Group G]
 
-theorem mem_normalizer_subgroupOf {H K : Subgroup G} {g : G} (hgH : g ∈ H)
-    (hg : g ∈ Subgroup.normalizer (K : Set G)) :
-    (⟨g, hgH⟩ : ↥H) ∈ Subgroup.normalizer ((K.subgroupOf H : Subgroup ↥H) : Set ↥H) := by
-  rw [Subgroup.mem_normalizer_iff] at hg ⊢
-  intro h
-  simp only [Subgroup.mem_subgroupOf, Subgroup.coe_mul, Subgroup.coe_inv]
-  exact hg h
-
-theorem mem_normalizer_of_subgroupOf {H L : Subgroup G} (hLH : L ≤ H) {g : G} (hgH : g ∈ H)
-    (hg : (⟨g, hgH⟩ : ↥H) ∈ Subgroup.normalizer ((L.subgroupOf H : Subgroup ↥H) : Set ↥H)) :
-    g ∈ Subgroup.normalizer (L : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hg ⊢
-  intro x
-  constructor
-  · intro hx
-    have := (hg ⟨x, hLH hx⟩).mp hx
-    simpa only [Subgroup.mem_subgroupOf, Subgroup.coe_mul, Subgroup.coe_inv] using this
-  · intro hx
-    have hxH : x ∈ H := by
-      have h1 : g⁻¹ * (g * x * g⁻¹) * g ∈ H :=
-        H.mul_mem (H.mul_mem (H.inv_mem hgH) (hLH hx)) hgH
-      simpa [mul_assoc] using h1
-    have := (hg ⟨x, hxH⟩).mpr hx
-    simpa only [Subgroup.mem_subgroupOf, Subgroup.coe_mul, Subgroup.coe_inv] using this
-
 theorem local_double_embedding_exclusion_of
     (hfam : SimpleListNoDouble) :
     LocalDoubleEmbeddingExclusion := by
@@ -103,7 +79,7 @@ theorem local_double_embedding_exclusion_of
   have hSH : S ≤ H := le_sup_right
   have hKH : K ≤ H := le_sup_left
   have hLH : L ≤ H := hLK.trans hKH
-  have hT : IsSylowTwoOf (S.subgroupOf H) ⊤ := isSylowTwoOf_subgroupOf_top ⟨hSH, hK.1, hK.2.2.1⟩
+  have hT : IsSylowTwoOf (S.subgroupOf H) ⊤ := isSylowTwoOf_subgroupOf_top'' ⟨hSH, hK.1, hK.2.2.1⟩
   have hA : K.subgroupOf H ∈ cComp (⊤ : Subgroup ↥H) := subgroupOf_mem_cComp hK.2.1
   have hB : L.subgroupOf H ∈ cComp (L.subgroupOf H ⊔ S.subgroupOf H) := by
     have := A312.mem_cComp_subgroupOf (sup_le hLH hSH) hL.2.1
@@ -111,8 +87,8 @@ theorem local_double_embedding_exclusion_of
   have hBA : L.subgroupOf H ≤ K.subgroupOf H := Subgroup.comap_mono hLK
   have hsH : s ∈ H := hSH hs'.1
   have hkey := normalizer_le_of_radQuot hT hA (sylowNoDouble_radQuot hfam hSQTK hA) hBA hB
-    ⟨show (⟨s, hsH⟩ : ↥H) ∈ S.subgroupOf H from hs'.1, mem_normalizer_subgroupOf hsH hs'.2⟩
-  exact conjugate_eq_self_iff.mpr (mem_normalizer_of_subgroupOf hLH hsH hkey)
+    ⟨show (⟨s, hsH⟩ : ↥H) ∈ S.subgroupOf H from hs'.1, mem_normalizer_subgroupOf' hsH hs'.2⟩
+  exact OddStandard.SmallF3.Omega.sec63P_conjugate_eq_iff.mpr (LocalAnalysis.RankThreeUC.S15.two_le_pRank_centralizer_of_pComponent_aux.mem_normalizer_of_subgroupOf hLH hsH hkey)
 
 end Local
 

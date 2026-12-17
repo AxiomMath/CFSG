@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec3.ThreeSpaceTransvections
 public import CFSG.GH74.GLS.Basic
 public import CFSG.GroupTheory.BaerSuzuki
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -13,17 +14,12 @@ open scoped MatrixGroups
 
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 3) V]
 
-theorem zmod3_pow_three_pow (d : ZMod 3) (n : ℕ) : d ^ (3 ^ n) = d := by
-  induction n with
-  | zero => rw [pow_zero, pow_one]
-  | succ n ih => rw [pow_succ, pow_mul, ih]; exact ZMod.pow_card d
-
 theorem range_sub_one_eq_span {r : V ≃ₗ[ZMod 3] V} {v : V} {f : Dual (ZMod 3) V}
     (hr : IsTransvectionWith r v f) :
     LinearMap.range ((r : V →ₗ[ZMod 3] V) - 1) = Submodule.span (ZMod 3) {v} := by
   apply le_antisymm
   · rintro _ ⟨x, rfl⟩
-    rw [LinearMap.sub_apply, LinearEquiv.coe_coe, hr.2.2.2, one_apply_eq_self,
+    rw [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, hr.2.2.2, one_apply_eq_self,
       add_sub_cancel_left]
     exact Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self v)
   · rw [Submodule.span_singleton_le_iff_mem]
@@ -31,7 +27,7 @@ theorem range_sub_one_eq_span {r : V ≃ₗ[ZMod 3] V} {v : V} {f : Dual (ZMod 3
       by_contra! h
       exact hr.2.1 (LinearMap.ext h)
     refine ⟨(f x)⁻¹ • x, ?_⟩
-    rw [LinearMap.sub_apply, LinearEquiv.coe_coe, hr.2.2.2, one_apply_eq_self,
+    rw [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, hr.2.2.2, one_apply_eq_self,
       add_sub_cancel_left, map_smul, smul_eq_mul, inv_mul_cancel₀ hx, one_smul]
 
 theorem pow_three_eq_one_of_isTransvectionWith {r : V ≃ₗ[ZMod 3] V} {v : V}
@@ -118,7 +114,7 @@ theorem exists_conj_mem_of_lt {G' : Type*} [Group G'] [Finite G'] {p : ℕ} [Fac
     have : (⟨q, hq⟩ : Q) ∈ H.subgroupOf Q := htop ▸ Subgroup.mem_top _
     exact this
   obtain ⟨q, hqN, hqH⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
+    exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
   refine ⟨q, q.2, hqH, fun h hh => ?_⟩
   have := (Subgroup.mem_normalizer_iff.mp hqN ⟨h, hHQ.le hh⟩).mp hh
   simpa [Subgroup.mem_subgroupOf] using this
@@ -150,7 +146,7 @@ theorem sub_mem_of_mapsTo_of_pow {P L : Submodule (ZMod 3) V} (hPL : IsCompl P L
       exact P.add_mem (hyP _ ih) (P.smul_mem _ hp₀)
   have h3 := hpow (3 ^ k)
   rw [hy, FunLike.coe_one_eq_id, id] at h3
-  rw [zmod3_pow_three_pow] at h3
+  rw [zmod_three_pow_pow] at h3
   have hmem : (1 - c) • l₀ ∈ P := by rw [sub_smul, one_smul]; exact h3
   have hzero : (1 - c) • l₀ = 0 :=
     Submodule.disjoint_def.mp hPL.disjoint _ hmem
@@ -209,7 +205,7 @@ theorem det_projection_comp_eq_one {P L : Submodule (ZMod 3) V} (hPL : IsCompl P
     rfl
   have hd := congrArg LinearMap.det hφ1
   rw [map_pow, map_one] at hd
-  rw [zmod3_pow_three_pow] at hd
+  rw [zmod_three_pow_pow] at hd
   exact hd
 
 omit [FiniteDimensional (ZMod 3) V] in
@@ -231,7 +227,7 @@ theorem det_restrict_eq_one_of_pow {y : V ≃ₗ[ZMod 3] V} {P : Submodule (ZMod
     rw [hpow, hy]
     rfl
   have hd := congrArg LinearMap.det h1
-  rw [map_pow, map_one, zmod3_pow_three_pow] at hd
+  rw [map_pow, map_one, zmod_three_pow_pow] at hd
   exact hd
 
 theorem exists_transvection_same_center (hV : finrank (ZMod 3) V = 3) {r : V ≃ₗ[ZMod 3] V}

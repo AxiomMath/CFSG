@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.MS93.Burnside.Sp4HQQ
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -25,7 +26,7 @@ theorem burnsideSp4H_commSp_le_of_lam (h : PUHyp M T L) (hU : S34F.IsSp4UEven M 
       (((S33.pre h.le (ZM _ μ)).subgroupOf (L ⊔ pCoreOf 2 M)).map φ)) ≤ 2) :
     MSP.commSp (((S33.pre h.le (burnsideSp4A_zstar h μ)).subgroupOf (L ⊔ pCoreOf 2 M)).map φ) ≤
       MSP.commSp (((S33.pre h.le (ZM _ μ)).subgroupOf (L ⊔ pCoreOf 2 M)).map φ) := by
-  have hKM : L ⊔ pCoreOf 2 M ≤ M := sup_le h.L_le (pCoreOf_le' M)
+  have hKM : L ⊔ pCoreOf 2 M ≤ M := sup_le h.L_le (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M)
   have hμK := pre_zm_le_flat_sp h hU hc hμβ
   obtain ⟨hWK, hWab, hUW, hEW, -⟩ := burnsideSp4H_pre_zstar h hU hb hc hμβ
   obtain ⟨hEab, hE2, hUE, -, -⟩ := S33.pre_zm_props h hc
@@ -68,7 +69,7 @@ theorem burnsideSp4H_exists_comm_zstar_le (h : PUHyp M T L) (hb : 2 < critDist (
       ⁅burnsideSp4A_zstar h μ, ZM _ (baseA _)⁆ ≤ ZM _ μ := by
   have hUE := S34F.isSp4UEven_of_nonfull h hU hF
   obtain ⟨m, F, _, _, φ, hm, hcard, hφs, hφ⟩ := IsSp4UEven.exists_natural_flat h hUE
-  have hcard' : Fintype.card F = 2 ^ (2 * m) := by rw [hcard, S34F.four_pow_eq]
+  have hcard' : Fintype.card F = 2 ^ (2 * m) := by rw [hcard, four_pow]
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : CharP F 2 := charP_of_card_eq_prime_pow hcard'
   have hk : 2 ≤ 2 * m := by omega
@@ -78,7 +79,7 @@ theorem burnsideSp4H_exists_comm_zstar_le (h : PUHyp M T L) (hb : 2 < critDist (
       _ ≤ 2 ^ (2 * m) := Nat.pow_le_pow_right (by norm_num) hk
   obtain ⟨μ, hc, hμβ⟩ := burnsideSp4A_exists_crit h
   refine ⟨μ, hc, burnsideSp4H_comm_zstar_le_of_commSp_le h hUE hb hc hμβ hcard' hk hφs hφ ?_⟩
-  have hKM : L ⊔ pCoreOf 2 M ≤ M := sup_le h.L_le (pCoreOf_le' M)
+  have hKM : L ⊔ pCoreOf 2 M ≤ M := sup_le h.L_le (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M)
   have hμK := pre_zm_le_flat_sp h hUE hc hμβ
   have hφ' : IsSumOfNaturalModulesVia (L ⊔ pCoreOf 2 M) (Uq M T L) (Uq M T L ⊓ Zq M L) φ
       false 1 := by
@@ -106,10 +107,10 @@ theorem burnsideSp4H_g2star : burnsideSp4A_G2star := by
   intro G _ _ M T L h hmin hb hU hF
   obtain ⟨μ, hc, hcomm⟩ := burnsideSp4H_exists_comm_zstar_le h hb hU hF
   have hUE := S34F.isSp4UEven_of_nonfull h hU hF
-  have hUl : Uloc h.le L (baseA _) = imM h.le (Uq M T L) := puTrans_baseA h.le (S4A.Uq_normal h)
+  have hUl : Uloc h.le L (baseA _) = imM h.le (Uq M T L) := puTrans_baseA h.le (S36.Uq_normal h)
   have hDl : Dloc h.le L (baseA _) = imM h.le (Dq M L) := puTrans_baseA h.le (S4A.Dq_normal h)
   have hUD : Uloc h.le L (baseA _) ⊔ Dloc h.le L (baseA _) = imM h.le (Uq M T L ⊔ Dq M L) := by
-    rw [hUl, hDl, ← S33.imM_sup h.le (Uq_le h.L_le) (inf_le_left.trans (pCoreOf_le' M))]
+    rw [hUl, hDl, ← S33.imM_sup h.le (Uq_le h.L_le) (inf_le_left.trans (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M))]
   have hR1 : ZM (puAmalgam h.le) (baseA _) ≤ Uloc h.le L (baseA _) ⊔ Dloc h.le L (baseA _) := by
     rw [puAmalgam.zm_baseA, hUD]
     exact imM_mono h.le (burnsideSp4A_zq_le burnsideSp4A_lemmaC burnsideSp4A_lemmaR h hUE)

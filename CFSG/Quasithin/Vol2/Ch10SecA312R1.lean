@@ -7,6 +7,12 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In23ListedOddR
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In23ListedOddRankMat
 public import CFSG.RankThree.ThinCatalog.SporadicJ1
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import Certificates.Kernel.LocalQT.SR.HSLocal
+import Certificates.Kernel.LocalQT.SR.HeLocal
+import CFSG.Shared.Certificates.Kernel.LocalQT.SR.RuLocal
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_11
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_3
 
 public section
 
@@ -42,16 +48,16 @@ variable {Q : Type} [Group Q]
 theorem smallPrimes_sl4 (f : Q ≃* Matrix.SpecialLinearGroup (Fin 4) (ZMod 2)) :
     SmallPrimes (Nat.card Q) :=
   smallPrimes_of_eq (a := 6) (b := 2) (c := 1) (d := 1) (e := 0) (by
-    rw [Nat.card_congr f.toEquiv, H13.card_sl_four_zmod_two]; norm_num)
+    rw [Nat.card_congr f.toEquiv, card_SL_four_two]; norm_num)
 
 theorem smallPrimes_alt7 (h : IsAlt 7 Q) : SmallPrimes (Nat.card Q) :=
   smallPrimes_of_eq (a := 3) (b := 2) (c := 1) (d := 1) (e := 0) (by
-    rw [H13.card_alt_seven h]; norm_num)
+    rw [S146zX.card_isAlt_seven h]; norm_num)
 
 theorem smallPrimes_hat7 (h : H13.IsHatA7 Q) : SmallPrimes (Nat.card Q) :=
   smallPrimes_of_eq (a := 3) (b := 3) (c := 1) (d := 1) (e := 0) (by
-    rw [Vol2.Ch11.SecA.card_of_isHat (S := alternatingGroup (Fin 7)) h,
-      H13.card_alt_seven (X := alternatingGroup (Fin 7)) ⟨MulEquiv.refl _⟩]; norm_num)
+    rw [Ch1Four.card_of_isHat' (S := alternatingGroup (Fin 7)) h,
+      S146zX.card_isAlt_seven (X := alternatingGroup (Fin 7)) ⟨MulEquiv.refl _⟩]; norm_num)
 
 theorem smallPrimes_sl27e49 (h : H13.IsSL27OverE49 Q) : SmallPrimes (Nat.card Q) := by
   obtain ⟨E, -, hE, -, hEn, ⟨f⟩⟩ := h
@@ -62,7 +68,7 @@ theorem smallPrimes_sl27e49 (h : H13.IsSL27OverE49 Q) : SmallPrimes (Nat.card Q)
 
 theorem smallPrimes_l249 (h : IsPSL 2 7 2 Q) : SmallPrimes (Nat.card Q) :=
   smallPrimes_of_eq (a := 4) (b := 1) (c := 2) (d := 2) (e := 0) (by
-    rw [Ch10.SecC.C10KH.card_L249 h]; norm_num)
+    rw [Stellmacher.CD.L3YC.card_psl_two_forty_nine h]; norm_num)
 
 theorem smallPrimes_u37 (h : IsPSU 3 7 1 Q) : SmallPrimes (Nat.card Q) :=
   smallPrimes_of_eq (a := 7) (b := 1) (c := 0) (d := 3) (e := 1) (by
@@ -133,15 +139,15 @@ theorem two_le_pRank_j4 (f : ↥L ≃* NativeSporadic.Carrier .J4) :
 theorem two_le_pRank_hs (f : ↥L ≃* NativeSporadic.Carrier .HS) :
     2 ≤ CFSG.Open.pRank 3 L := by
   have : Finite NativeSporadic.HS := Finite.of_equiv ↥L f.toEquiv
-  obtain ⟨x, y, -, hx, hy, hxy, hQ, -⟩ := SectionRank.HS_sylow3_square_witness
+  obtain ⟨x, y, -, hx, hy, hxy, hQ, -⟩ := CertificateChecks.KernelLocalQT.hs_sylow3
   exact two_le_pRank_of_pRank (RankThree.ThinCatalog.two_le_pRank_three_of_mulEquiv
     (G := NativeSporadic.HS) f
-    (RankThree.ThinCatalog.two_le_pRank_of_square_witness Nat.prime_three hx hy hxy hQ))
+    (QuasithinUnique.Vol2Native.two_le_pRank_of_square_witness Nat.prime_three hx hy hxy hQ))
 
 theorem two_le_pRank_he (f : ↥L ≃* NativeSporadic.Carrier .He) :
     2 ≤ CFSG.Open.pRank 3 L := by
   have : Finite NativeSporadic.He := Finite.of_equiv ↥L f.toEquiv
-  obtain ⟨x, y, -, hx, -, hz, hzx, hzy, -⟩ := SectionRank.He_sylow3_cubic_witness
+  obtain ⟨x, y, -, hx, -, hz, hzx, hzy, -⟩ := CertificateChecks.KernelLocalQT.he_sylow3
   exact two_le_pRank_of_pRank (RankThree.ThinCatalog.two_le_pRank_three_of_mulEquiv
     (G := NativeSporadic.He) f
     (RankThree.ThinCatalog.two_le_pRank_of_cubic_witness Nat.prime_three hx hz hzx hzy))
@@ -149,7 +155,7 @@ theorem two_le_pRank_he (f : ↥L ≃* NativeSporadic.Carrier .He) :
 theorem two_le_pRank_ru (f : ↥L ≃* NativeSporadic.Carrier .Ru) :
     2 ≤ CFSG.Open.pRank 3 L := by
   have : Finite NativeSporadic.Ru := Finite.of_equiv ↥L f.toEquiv
-  obtain ⟨x, y, -, hx, -, hz, hzx, hzy, -⟩ := SectionRank.Ru_sylow3_cubic_witness
+  obtain ⟨x, y, -, hx, -, hz, hzx, hzy, -⟩ := CertificateChecks.KernelLocalQT.ru_sylow3
   exact two_le_pRank_of_pRank (RankThree.ThinCatalog.two_le_pRank_three_of_mulEquiv
     (G := NativeSporadic.Ru) f
     (RankThree.ThinCatalog.two_le_pRank_of_cubic_witness Nat.prime_three hx hz hzx hzy))

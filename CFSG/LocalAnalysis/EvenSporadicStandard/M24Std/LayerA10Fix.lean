@@ -87,7 +87,7 @@ theorem card_mem_of_normal_centralizer_mk_alt8 {X : Type*} [Group X] [Finite X] 
     Nat.card K ∈ ({1, 2, 20160, 40320} : Finset ℕ) := by
   obtain ⟨e⟩ := hH
   obtain ⟨hs, hnab⟩ := isSimpleGroup_and_not_comm_of_mulEquiv_alt8 e
-  obtain ⟨hHq, hZ⟩ := isQuasisimple_center_eq_bot_of_isSimpleGroup hnab
+  obtain ⟨hHq, hZ⟩ := SeitzReduction.RankOne.isQuasisimple_and_center_eq_bot_of_isSimpleGroup hnab
   obtain ⟨eH⟩ := nonempty_map_fusionOddCore_mulEquiv (disjoint_fusionOddCore hHq hZ)
   have : IsSimpleGroup (H.map (QuotientGroup.mk' (fusionOddCore X))) := eH.isSimpleGroup
   have hcard : Nat.card (H.map (QuotientGroup.mk' (fusionOddCore X))) = 20160 := by

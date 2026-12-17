@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.RouteD.TypeCLayers
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -17,17 +19,11 @@ variable {p f m : ℕ} [Fact p.Prime] {G : Type} [Group G] {Ω : Set (Subgroup G
 
 section LL
 
-theorem perfect_subgroupOf {H : Type*} [Group H] {Y A : Subgroup H} (hA : A ≤ Y)
-    (hAp : A ≤ ⁅A, A⁆) : A.subgroupOf Y ≤ ⁅A.subgroupOf Y, A.subgroupOf Y⁆ := by
-  apply (Subgroup.map_le_map_iff_of_injective Y.subtype_injective).mp
-  rw [Subgroup.map_commutator, Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hA]
-  exact hAp
-
 theorem isPerfect_subgroupOf {H : Type*} [Group H] {Y A : Subgroup H} (hA : A ≤ Y)
     (hAp : A ≤ ⁅A, A⁆) : Group.IsPerfect ↥(A.subgroupOf Y) := by
   rw [Subgroup.isPerfect_iff]
   refine le_antisymm (Subgroup.commutator_le.mpr fun g₁ h₁ g₂ h₂ => ?_)
-    (perfect_subgroupOf hA hAp)
+    (typeU_perfect_subgroupOf hA hAp)
   rw [commutatorElement_def]
   exact (A.subgroupOf Y).mul_mem ((A.subgroupOf Y).mul_mem ((A.subgroupOf Y).mul_mem h₁ h₂)
     ((A.subgroupOf Y).inv_mem h₁)) ((A.subgroupOf Y).inv_mem h₂)
@@ -72,21 +68,6 @@ theorem range_commute_of_ne (D : LieSystemData p f X Φ) {c c' : Fin D.card} (h 
   rintro _ ⟨a, rfl⟩ _ ⟨b, rfl⟩
   exact D.commute c c' h a b
 
-theorem range_inf_le_center (D : LieSystemData p f X Φ) {c c' : Fin D.card} (h : c ≠ c') :
-    (D.hom c).range ⊓ (D.hom c').range ≤ Subgroup.center X := by
-  rintro x ⟨hxi, hxj⟩
-  have key : ∀ k, (D.hom k).range ≤ Subgroup.centralizer ({x} : Set X) := by
-    intro k y hy
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    by_cases hki : k = c
-    · subst hki
-      exact range_commute_of_ne D h y hy x hxj
-    · exact range_commute_of_ne D hki y hy x hxi
-  rw [Subgroup.mem_center_iff]
-  intro g
-  have hg : g ∈ (⨆ k, (D.hom k).range : Subgroup X) := by rw [D.generate]; trivial
-  exact Subgroup.mem_centralizer_singleton_iff.mp ((iSup_le key) hg)
-
 theorem exists_range_of_mem (D : LieSystemData p f X Φ) {L : Subgroup X} (hL : L ∈ Φ) :
     ∃ c, L ≤ (D.hom c).range := by
   obtain ⟨c, R, -, rfl⟩ := D.fundamental L hL
@@ -102,7 +83,7 @@ theorem exists_fundamental_of_le_range (D : LieSystemData p f X Φ) {L : Subgrou
     exact ⟨R, hR, hLR⟩
   · exfalso
     apply hnc
-    have h1 := range_inf_le_center D hcc
+    have h1 := Balance.Bootstrap.range_inf_range_le_center D hcc
     refine le_trans (le_inf ?_ hc) h1
     rw [hLR]
     exact Subgroup.map_le_range _ _
@@ -116,7 +97,7 @@ variable [Finite G]
 theorem exists_local_pair (S : CSetup p f m Ω K z) (Fr : Frame p f m Ω K z) {i j : Fin (m + 1)}
     (hij : i ≠ j) : ∃ (l : Fin (m + 1)) (a b : Fin m), a ≠ b ∧ l.succAbove a = i ∧
       l.succAbove b = j ∧ Nonempty (LocalFrame Fr l) := by
-  obtain ⟨l, hli, hlj⟩ := Models.SymplecticPairs.exists_ne_ne
+  obtain ⟨l, hli, hlj⟩ := CFSG.exists_ne_ne
     (show 3 ≤ m + 1 by have := S.three; omega) i j
   obtain ⟨a, ha⟩ := Fin.exists_succAbove_eq (Ne.symm hli)
   obtain ⟨b, hb⟩ := Fin.exists_succAbove_eq (Ne.symm hlj)
@@ -218,7 +199,7 @@ theorem ker_comp_conj_le_center {F : Type} [Field F] {n : ℕ} {X : Type*} [Grou
     (ν : StatedSp n F →* X) (hν : ν.ker ≤ Subgroup.center (StatedSp n F)) (g : StatedSp n F) :
     (ν.comp (MulAut.conj g).toMonoidHom).ker ≤ Subgroup.center (StatedSp n F) := by
   intro x hx
-  refine Models.SymplecticPairs.mem_center_of_conj_mem_center (g := g) ?_
+  refine mem_center_of_conj (g := g) ?_
   have hx' : ν (g * x * g⁻¹) = 1 := MonoidHom.mem_ker.mp hx
   exact hν (MonoidHom.mem_ker.mpr hx')
 
@@ -540,29 +521,6 @@ theorem layersCommute_of_block [Finite G] (S : CSetup p f m Ω K z) (hP1 : AllLo
     (hNO : NoOtherComponents p f Ω) (Fr : Frame p f m Ω K z) : LayersCommute Fr :=
   fun _ hkl hki hkj hli hlj => commutes_Mf_Mf S hP1 hNO Fr hkl hki hkj hli hlj
 
-theorem exists_fifth_index (hm : 4 ≤ m) (i j k l : Fin (m + 1)) :
-    ∃ q : Fin (m + 1), q ≠ i ∧ q ≠ j ∧ q ≠ k ∧ q ≠ l := by
-  by_contra h
-  push Not at h
-  have hsub : (Finset.univ : Finset (Fin (m + 1))) ⊆ {i, j, k, l} := by
-    intro q _
-    by_cases h1 : q = i
-    · simp [h1]
-    by_cases h2 : q = j
-    · simp [h2]
-    by_cases h3 : q = k
-    · simp [h3]
-    have h4 := h q h1 h2 h3
-    simp [h4]
-  have hcard := Finset.card_le_card hsub
-  have h5 : ({i, j, k, l} : Finset (Fin (m + 1))).card ≤ 4 := by
-    refine (Finset.card_insert_le _ _).trans ?_
-    refine Nat.succ_le_succ ((Finset.card_insert_le _ _).trans ?_)
-    refine Nat.succ_le_succ ((Finset.card_insert_le _ _).trans ?_)
-    simp
-  simp only [Finset.card_univ, Fintype.card_fin] at hcard
-  omega
-
 theorem eq_of_mem_coords {n : ℕ} {x : Fin n ⊕ Fin n} {u v : Fin n} (hu : x ∈ coords u)
     (hv : x ∈ coords v) : u = v := by
   rcases Models.SymplecticPairs.mem_coords.1 hu with rfl | rfl <;>
@@ -580,7 +538,7 @@ theorem coords_union_subset_compl {n : ℕ} {a b c d : Fin n} (hca : c ≠ a) (h
 theorem layersCommute_of_five [Finite G] (S : CSetup p f m Ω K z) (hm : 4 ≤ m)
     (Fr : Frame p f m Ω K z) : LayersCommute Fr := by
   intro i j k l hij hkl hki hkj hli hlj
-  obtain ⟨q, hqi, hqj, hqk, hql⟩ := exists_fifth_index hm i j k l
+  obtain ⟨q, hqi, hqj, hqk, hql⟩ := exists_fin_ne hm i j k l
   obtain ⟨LF⟩ := exists_localFrame S Fr q
   obtain ⟨a, rfl⟩ := Fin.exists_succAbove_eq (Ne.symm hqi)
   obtain ⟨b, rfl⟩ := Fin.exists_succAbove_eq (Ne.symm hqj)

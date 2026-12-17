@@ -12,6 +12,7 @@ import CFSG.LocalAnalysis.RankThreeUC.AGL81S15R1512E
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15RankCases
 import CFSG.Mathlib.Arithmetic.TwoPowModThree
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15Row159
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -112,15 +113,6 @@ theorem card_centerIn_map_conj {Y : Type} [Group Y] (H : Subgroup Y) (z : Y) :
   exact Nat.card_congr (Subgroup.centerCongr
     (H.equivMapOfInjective (MulAut.conj z).toMonoidHom (MulAut.conj z).injective)).toEquiv.symm
 
-theorem isAltSixCoverThree_of_mulEquiv {S S' : Type} [Group S] [Group S'] (e : S ≃* S')
-    (h : IsAltSixCoverThree S') : IsAltSixCoverThree S := by
-  obtain ⟨hq, hc, ⟨eq⟩⟩ := h
-  refine ⟨CFSG.Open.IsQuasisimple.of_mulEquiv e hq, ?_, ?_⟩
-  · rw [← hc]
-    exact Nat.card_congr (Subgroup.centerCongr e).toEquiv
-  · exact ⟨(QuotientGroup.congr (Subgroup.center S) (Subgroup.center S') e
-      (Subgroup.map_center_eq e)).trans eq⟩
-
 omit [Finite X] in
 theorem isAltSixCoverThree_barO2_conj {L : Subgroup X} (h : IsAltSixCoverThree ↥(barO2 L)) (x : X) :
     IsAltSixCoverThree ↥(barO2 (L.map (MulAut.conj x).toMonoidHom)) := by
@@ -182,7 +174,7 @@ theorem map_centerIn_barO2 {T L : Subgroup X} {Ls : Subgroup (X ⧸ gnC T)} (hX 
     (KFactsPair.centerIn (barO2 L)).map (barToStar T (pCore_le_gnC hX)) = KFactsPair.centerIn Ls := by
   obtain ⟨f, hfφ, hf, hker⟩ := barO2_centralExt' hX hLs hL
   have hK : commutator ↥(barO2 L) = ⊤ := hL.1.component.2.2.1
-  have hc := center_comap_eq_of_central_ext hK f hf hker
+  have hc := StandardType.u3main_comap_center_of_surjective hK f hf hker
   have h1 : (Subgroup.center ↥(barO2 L)).map f = Subgroup.center ↥Ls := by
     rw [← hc, Subgroup.map_comap_eq_self_of_surjective hf]
   unfold KFactsPair.centerIn
@@ -248,7 +240,7 @@ theorem three_dvd_card_gnYComponent {T T₁ T₂ : Subgroup X} (hthree : GNThree
 theorem one_le_pRank_three_of_lift {T T₁ T₂ : Subgroup X} (hthree : GNThree T T₁ T₂)
     {Ls : Subgroup (X ⧸ gnC T)} {L : Subgroup X} (hLs : GNYComponent T T₁ T₂ Ls)
     (hL : LiftOf T L Ls) : 1 ≤ CFSG.Open.pRank 3 L := by
-  exact one_le_pRank_of_dvd L Nat.prime_three
+  exact UniquenessCase.PartTwo.s13_one_le_pRank_of_dvd L Nat.prime_three
     (dvd_card_of_liftOf hL (three_dvd_card_gnYComponent hthree hLs))
 
 theorem xlevel_1515_gen (hKSML3 : KSML3) (hKSMAlt : KSMAlt) (hKSMOdd : KSMOdd) (hKSMU4 : KSMU4)
@@ -332,7 +324,7 @@ theorem xlevel_1515_gen (hKSML3 : KSML3) (hKSMAlt : KSMAlt) (hKSMOdd : KSMOdd) (
     obtain ⟨hZ1, hshape1⟩ := rankOneShape_of_datum hKSML3 hX hLs.1 hL hdat hm1'
     rcases hshape1 with ⟨m, d, Q, hodd, hm2, hQp, hQe, hd, e, hrank⟩ | ⟨hL3, -⟩
     · exfalso
-      obtain ⟨p, hp, hp2, hpd⟩ := exists_odd_prime_dvd_two_pow_sub_one_s15 hm2
+      obtain ⟨p, hp, hp2, hpd⟩ := exists_odd_prime_dvd_two_pow_sub_one hm2
       have hcard : Q.card = 2 ^ m := by
         rw [← hQe, ← hQp]; exact (ksm_card_eq rfl).symm
       have hpr : CFSG.Open.pRank p L = 2 := by
@@ -349,7 +341,7 @@ theorem xlevel_1515_gen (hKSML3 : KSML3) (hKSMAlt : KSMAlt) (hKSMOdd : KSMOdd) (
       · push Not at hXp
         have hp3 : p ≠ 3 := by
           rintro rfl
-          have hmod := two_pow_mod_three_of_odd hodd
+          have hmod := GLTheoremA.T123C.two_pow_mod_three hodd
           obtain ⟨k, hk⟩ := hpd
           have h1 : 2 ^ m = 3 * k + 1 := by omega
           rw [h1] at hmod

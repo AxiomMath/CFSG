@@ -27,7 +27,6 @@ public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Fi24Seven
 public import CFSG.HardMathSupport.Timmesfeld.Proving.SporadicOuterLeTwo
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.P1ThreeSporOrders
 public import CFSG.Sporadic.Bridge.Catalogue
-public import CFSG.Open.MonsterY443Finiteness
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma12hb
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma13d
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma13e
@@ -93,6 +92,11 @@ public import CFSG.RankThree.S4Free.SuzukiEight
 public import Certificates.Certificate14953
 public import Certificates.Certificate41501
 public import Certificates.Certificate8166
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Exponent
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -113,7 +117,7 @@ theorem forall_of_lines {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : p.Prime
     (hline : ∀ j, Φ (line j)) : ∀ y ∈ P, orderOf y = p → Φ y := by
   have : Fact p.Prime := ⟨hp⟩
   intro y hyP hyo
-  obtain ⟨g, hgP, hgQ⟩ := Co3T.exists_conj_mem_of_full hQP hQ hyP hyo
+  obtain ⟨g, hgP, hgQ⟩ := RankThree.PartTwo.KFacts.K426.exists_conj_mem_of_card hQP hQ hyP hyo
   set t := g⁻¹ * y * g with htdef
   have hto : orderOf t = p := by
     have := (MulAut.conj g⁻¹ : G ≃* G).orderOf_eq y
@@ -167,7 +171,7 @@ theorem isLocallyOneBalancedAbs_of_autModel {M : Type*} [Group M] [Finite M] {P 
       GLAPPrimeCoreOf p (Subgroup.centralizer ({(y : M)} : Set M) ⊓ R) = ⊥) :
     IsLocallyOneBalancedAbs p S := by
   have hinj : Function.Injective (MulAut.conj : S →* MulAut S) :=
-    conj_injective_of_center_eq_bot hcen
+    conj_injective_of_center_bot hcen
   set κ : MulAut S →* M := h.hom.comp (MulAut.congr θ).toMonoidHom with hκ
   have hκinj : Function.Injective κ := h.hom_injective.comp (MulAut.congr θ).injective
   have hκR : ∀ α, κ α ∈ R := fun α => h.elt_mem _
@@ -255,7 +259,7 @@ theorem cubePairHolds_of_onePair {name : TauCeti.SporadicName} {p : ℕ} (hp : p
     (h : SporadicOnePairHolds name p) : CubePairHolds name p := by
   intro S _ _ hS hnab ⟨e⟩
   have := hS
-  have hcen : Subgroup.center S = ⊥ := center_eq_bot_of_isSimpleGroup hnab
+  have hcen : Subgroup.center S = ⊥ := HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnab
   exact isLocallyOneBalancedAbs_of_parts hp hp2 hcen (hOut S hS hnab name ⟨e.trans (hBr name).some⟩)
     (h.1 S ⟨e⟩) (h.2 S ⟨e⟩)
 
@@ -292,7 +296,7 @@ theorem cubePairHolds_HS_five : CubePairHolds .HS 5 := by
   intro S _ _ hS hnab ⟨e⟩
   have := hS
   let θ : S ≃* hs100P := e.trans hs100Equiv
-  have hcen : Subgroup.center S = ⊥ := center_eq_bot_of_isSimpleGroup hnab
+  have hcen : Subgroup.center S = ⊥ := HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnab
   have hout : Nat.card (Outer S) ≤ 2 :=
     (Nat.card_congr (equivalence θ).toEquiv).le.trans outer_card_hs100P
   exact isLocallyOneBalancedAbs_of_autModel Nat.prime_five (by norm_num) CFSG.RankThree.PartOne.hs_autModel θ hcen hout coreBot_hs100
@@ -301,7 +305,7 @@ theorem cubePairHolds_McL_five : CubePairHolds .McL 5 := by
   intro S _ _ hS hnab ⟨e⟩
   have := hS
   let θ : S ≃* mcl275P := e.trans mcl275Equiv
-  have hcen : Subgroup.center S = ⊥ := center_eq_bot_of_isSimpleGroup hnab
+  have hcen : Subgroup.center S = ⊥ := HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnab
   have hout : Nat.card (Outer S) ≤ 2 :=
     (Nat.card_congr (equivalence θ).toEquiv).le.trans outer_card_mcl275P
   exact isLocallyOneBalancedAbs_of_autModel Nat.prime_five (by norm_num) CFSG.RankThree.PartOne.mcl_autModel θ hcen hout coreBot_mcl275
@@ -333,7 +337,7 @@ theorem cubePairHolds_He_seven (hOut : SporadicOuterLeTwo)
     (hBr : CFSG.HardMathSupport.Timmesfeld.Tables.Census.SporadicBridges) : CubePairHolds .He 7 := by
   intro S _ _ hS hnab ⟨e⟩
   have := hS
-  have hcen : Subgroup.center S = ⊥ := center_eq_bot_of_isSimpleGroup hnab
+  have hcen : Subgroup.center S = ⊥ := HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnab
   have hout : Nat.card (Outer S) ≤ 2 := hOut S hS hnab .He ⟨e.trans (hBr .He).some⟩
   exact isLocallyOneBalancedAbs_of_autModel (by norm_num) (by norm_num) heAutModel (e.trans heEquivP) hcen
     hout coreBot_heP
@@ -358,7 +362,7 @@ theorem cubePairHolds_Ru_five :
   intro S _ _ hS hnab ⟨e⟩
   have := hS
   have θ : S ≃* ruP := e.trans ruEquivP
-  exact isLocallyOneBalancedAbs_of_inner_eq_top Nat.prime_five (by norm_num) (center_eq_bot_of_isSimpleGroup hnab)
+  exact isLocallyOneBalancedAbs_of_inner_eq_top Nat.prime_five (by norm_num) (HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnab)
     (innerAut_eq_top_of_card_outer θ card_outer_ruP)
     (OPrimeCoreTrivialAt.of_mulEquiv θ (oPrimeCoreTrivialAt_of_inf hall))
 
@@ -434,11 +438,11 @@ theorem conj_mem_of_card_le_two_mul {G : Type*} [Group G] [Finite G] {C E : Subg
 theorem oPrimeCoreTrivialAt_J4 : OPrimeCoreTrivialAt 11 ↥J := by
   have : Fact (Nat.Prime 11) := ⟨by norm_num⟩
   intro y hy
-  obtain ⟨h, hh⟩ := exists_conj_mem_of_orderOf Q11 card_Q11 not_dvd_card_J hy
+  obtain ⟨h, hh⟩ := exists_conj_mem_of_orderOf Q11 card_Q11 Quasithin.H13.NQCat.not_dvd_card_J4J_eleven hy
   obtain ⟨u, hu⟩ : ∃ u : ↥J, u = h⁻¹ * y * h := ⟨_, rfl⟩
   rw [← hu] at hh
   have huo : orderOf u = 11 := by
-    have := CFSG.HardMathSupport.Dickson.I271.orderOf_conj_eq_of h⁻¹ y
+    have := Monster.GMS.orderOf_conj_aux h⁻¹ y
     rw [inv_inv] at this
     rw [hu, this, hy]
   have hyu : y = h * u * h⁻¹ := by rw [hu]; group
@@ -482,7 +486,7 @@ theorem oPrimeCoreTrivialAt_carrier_J4 : OPrimeCoreTrivialAt 11 (CFSG.Blueprint.
 theorem cubePairHolds_J4_eleven : CubePairHolds .J4 11 := by
   intro S _ _ hS hnab ⟨e⟩
   have := hS
-  exact isLocallyOneBalancedAbs_of_inner_eq_top (by norm_num) (by norm_num) (center_eq_bot_of_isSimpleGroup hnab)
+  exact isLocallyOneBalancedAbs_of_inner_eq_top (by norm_num) (by norm_num) (HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnab)
     (innerAut_eq_top_of_card_outer e CFSG.AGLEmbedding.card_outer_J4)
     (OPrimeCoreTrivialAt.of_mulEquiv e oPrimeCoreTrivialAt_carrier_J4)
 
@@ -682,7 +686,7 @@ theorem eq_one_of_fixes_centralizer_Pv (σ : MulAut ↥Pv) (hσ2 : σ ^ 2 = 1) {
         exact Subgroup.mem_zpowers s
       exact this.2
   have hA : Nat.card ↥(Subgroup.zpowers s ⊔ Subgroup.zpowers onSevenX0) = 7 ^ 2 := by
-    rw [GL83.CompFam.card_sup_of_commute_of_inf_eq_bot ?_ hdisj, Nat.card_zpowers, Nat.card_zpowers, hs, hxo]
+    rw [Quasithin.H13.S126L26.card_sup_of_comm ?_ hdisj, Nat.card_zpowers, Nat.card_zpowers, hs, hxo]
     · norm_num
     · intro a ha b hb
       obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
@@ -725,7 +729,7 @@ theorem eq_one_of_fixes_centralizer_Pv (σ : MulAut ↥Pv) (hσ2 : σ ^ 2 = 1) {
   have hσF : ∀ f ∈ F, σ f ∈ F := by
     have hle := le_of_isPGroup_of_normal_full (p := 7) (K := Subgroup.centralizer ({onSevenX0} : Set ↥Pv))
       (T := F) (X := F.map σ.toMonoidHom) hFC hFn
-      (by rw [hFcard, hCcard, CFSG.HardMathSupport.Timmesfeld.SporadicBalance.CommutingPair.factorization_pow_mul
+      (by rw [hFcard, hCcard, factorization_pow_mul'
         hp7 3 4 (by norm_num)])
       (by rintro _ ⟨f, hf, rfl⟩; exact hσC f (hFC f hf)) (hFp.map _)
     intro f hf
@@ -745,7 +749,7 @@ theorem noOuterFixesCentralizer_Pv_seven : NoOuterFixesCentralizer 7 ↥Pv := by
   have hFfull : Nat.card ((onSevenF 0).subgroupOf Pv) =
       7 ^ (Nat.card (⊤ : Subgroup ↥Pv)).factorization 7 := by
     rw [hFcard, Subgroup.card_top, factorization_card_Pv_seven]
-  obtain ⟨h, -, hh⟩ := Co3T.exists_conj_mem_of_full (P := (⊤ : Subgroup ↥Pv)) le_top hFfull
+  obtain ⟨h, -, hh⟩ := RankThree.PartTwo.KFacts.K426.exists_conj_mem_of_card (P := (⊤ : Subgroup ↥Pv)) le_top hFfull
     (Subgroup.mem_top s) hs
   set σ' : MulAut ↥Pv := (MulAut.conj h)⁻¹ * σ * MulAut.conj h with hσ'
   have hσ'2 : σ' ^ 2 = 1 := by
@@ -809,13 +813,13 @@ theorem exists_pSubgroup_sq_le_centralizer {G : Type*} [Group G] [Finite G] {p :
     · exact (Subgroup.zpowers_le).2 (Subgroup.mem_centralizer_singleton_iff.2 rfl)
     · exact (Subgroup.zpowers_le).2 (Subgroup.mem_centralizer_singleton_iff.2 hsz.symm)
     · refine IsPGroup.of_card (n := 2) ?_
-      rw [GL83.CompFam.card_sup_of_commute_of_inf_eq_bot ?_ hdisj, Nat.card_zpowers, Nat.card_zpowers, hs, hzo,
+      rw [Quasithin.H13.S126L26.card_sup_of_comm ?_ hdisj, Nat.card_zpowers, Nat.card_zpowers, hs, hzo,
         pow_two]
       intro a ha b hb
       obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
       obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
       exact (Commute.zpow_zpow (show Commute s z from hsz) i j).eq
-    · rw [GL83.CompFam.card_sup_of_commute_of_inf_eq_bot ?_ hdisj, Nat.card_zpowers, Nat.card_zpowers, hs, hzo,
+    · rw [Quasithin.H13.S126L26.card_sup_of_comm ?_ hdisj, Nat.card_zpowers, Nat.card_zpowers, hs, hzo,
         pow_two]
       intro a ha b hb
       obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
@@ -1010,7 +1014,7 @@ theorem noOuterFixesCentralizer_fi24_seven {G : Type*} [Group G] (θ : G ≃* CF
   have hθs : orderOf (θ s) = 7 := by rw [MulEquiv.orderOf_eq, hs]
   have h3 : (Nat.card J).factorization 7 = 3 := by
     rw [CFSG.Sporadic.Fi24.card_J, show (1255205709190661721292800 : ℕ) = 7 ^ 3 * 3659491863529626009600 by norm_num,
-      CFSG.HardMathSupport.Timmesfeld.SporadicBalance.CommutingPair.factorization_pow_mul (by norm_num) 3 _
+      factorization_pow_mul' (by norm_num) 3 _
         (by norm_num)]
   obtain ⟨X, hXC, hXp, hXcard⟩ := exists_pSubgroup_sq_le_centralizer (by norm_num) h3 hθs
   refine fi24_outer_no49 hr2 hrJ hXp (by rw [hXcard]; norm_num) fun x hx => ?_
@@ -1091,10 +1095,10 @@ theorem cubePairHolds_of_row
 
 theorem sporOneBalanceCube_holds :
     Inputs273.SporOneBalanceCube :=
-  sporOneBalanceCube_of_pairs CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
-    (CFSG.AGLEmbedding.card_carrier_eq_sporOrd CFSG.Open.Thm.monster_y443_derived_card)
+  sporOneBalanceCube_of_pairs RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
+    (CFSG.AGLEmbedding.card_carrier_eq_sporOrd CFSG.Milestones.fam_m_finiteness)
     (cubePairHolds_of_row CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds
-      CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group)
+      RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group)
 
 end Assembly
 

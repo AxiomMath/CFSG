@@ -14,13 +14,6 @@ namespace LemmaOneSixSetting
 
 variable {F H : Subgroup (U ≃ₗ[ZMod p] U)} {a : U ≃ₗ[ZMod p] U} {l : ℕ}
 
-private theorem commutatorSpace_mono_aux {A B : Subgroup (U ≃ₗ[ZMod p] U)} (h : A ≤ B) :
-    HardMathSupport.Kantor79.commutatorSpace A ≤ HardMathSupport.Kantor79.commutatorSpace B := by
-  rw [HardMathSupport.Kantor79.commutatorSpace, HardMathSupport.Kantor79.commutatorSpace,
-    Submodule.span_le]
-  rintro w ⟨g, hg, v, rfl⟩
-  exact Submodule.subset_span ⟨g, h hg, v, rfl⟩
-
 private theorem commutatorSpace_eq_iSup_movedSpace_aux [Module.Finite (ZMod p) U]
     (G : Subgroup (U ≃ₗ[ZMod p] U)) :
     HardMathSupport.Kantor79.commutatorSpace G =
@@ -67,24 +60,6 @@ private theorem commutatorSpace_closure_insert_aux [Module.Finite (ZMod p) U]
   rw [iSup_option] at h
   rw [hsome] at h
   simpa using h
-
-private theorem finrank_movedSpace_eq_one_of_isRefl {t : U ≃ₗ[ZMod p] U}
-    (ht : IsRefl p t) :
-    Module.finrank (ZMod p) (HardMathSupport.Kantor79.movedSpace t) = 1 := by
-  rw [HardMathSupport.Kantor79.movedSpace]
-  exact ht.2
-
-private theorem exists_isRefl_of_reflGen_ne_bot {G : Subgroup (U ≃ₗ[ZMod p] U)}
-    (hG : ReflGen p G) (hne : G ≠ ⊥) : ∃ t ∈ G, IsRefl p t := by
-  by_contra h
-  push Not at h
-  apply hne
-  rw [hG]
-  rw [show {t : U ≃ₗ[ZMod p] U | t ∈ G ∧ IsRefl p t} = ∅ from ?_]
-  · exact Subgroup.closure_empty
-  · rw [Set.eq_empty_iff_forall_notMem]
-    intro t ht
-    exact h t ht.1 ht.2
 
 private def kerSectionSubgroup (F : Subgroup (U ≃ₗ[ZMod p] U)) :
     Subgroup (U ≃ₗ[ZMod p] U) where
@@ -133,59 +108,6 @@ private theorem kerSection_eq_kerSectionSubgroup (F : Subgroup (U ≃ₗ[ZMod p]
     exact (Subgroup.closure_le (kerSectionSubgroup F)).mpr (fun x hx => hx)
   · intro x hx
     exact Subgroup.subset_closure hx
-
-private theorem commutator_le_kerSection {H₁ : Subgroup (U ≃ₗ[ZMod p] U)} (hH₁F : H₁ ≤ F) :
-    ⁅H₁, kerSection F⁆ ≤ kerSection F := by
-  rw [kerSection_eq_kerSectionSubgroup F]
-  refine Subgroup.commutator_le.mpr ?_
-  intro g hg t ht
-  have hgt : g * t * g⁻¹ ∈ kerSectionSubgroup F := by
-    refine ⟨F.mul_mem (F.mul_mem (hH₁F hg) ht.1) (F.inv_mem (hH₁F hg)), ?_⟩
-    intro v hv
-    have hgv : g⁻¹ v ∈ HardMathSupport.Kantor79.commutatorSpace F := by
-      have hmap := map_commutatorSpace_of_mem_normalizer (H := F)
-        (Subgroup.le_normalizer (F.inv_mem (hH₁F hg)))
-      have := Submodule.mem_map_of_mem (f := ((g⁻¹ : U ≃ₗ[ZMod p] U) : U →ₗ[ZMod p] U)) hv
-      rwa [hmap] at this
-    have ht' : t (g⁻¹ v) - g⁻¹ v ∈ centralizerSpace F := ht.2 (g⁻¹ v) hgv
-    have hgw : g (t (g⁻¹ v) - g⁻¹ v) ∈ centralizerSpace F := by
-      have hmap := map_centralizerSpace_of_mem_normalizer (H := F)
-        (Subgroup.le_normalizer (hH₁F hg))
-      have := Submodule.mem_map_of_mem (f := (g : U →ₗ[ZMod p] U)) ht'
-      rwa [hmap] at this
-    have heq : (g * t * g⁻¹) v - v = g (t (g⁻¹ v) - g⁻¹ v) := by
-      rw [mul_apply_eq_comp, mul_apply_eq_comp, map_sub,
-        show g (g⁻¹ v) = v from LinearEquiv.apply_symm_apply g v]
-    rw [heq]
-    exact hgw
-  have hprod : (g * t * g⁻¹) * t⁻¹ ∈ kerSectionSubgroup F :=
-    (kerSectionSubgroup F).mul_mem hgt ((kerSectionSubgroup F).inv_mem ht)
-  rw [commutatorElement_def]
-  simpa only [mul_assoc] using hprod
-
-private theorem movedSpace_le_sup_span_of_codim_one {s : U ≃ₗ[ZMod p] U}
-    {V₀ : Submodule (ZMod p) U} {W : Submodule (ZMod p) U} {u : U}
-    (htop : V₀ ⊔ Submodule.span (ZMod p) {u} = ⊤)
-    (hV0 : ∀ v ∈ V₀, s v - v ∈ W) :
-    HardMathSupport.Kantor79.movedSpace s ≤
-      W ⊔ Submodule.span (ZMod p) {s u - u} := by
-  rw [HardMathSupport.Kantor79.movedSpace, LinearMap.range_eq_map, ← htop, Submodule.map_sup,
-    Submodule.map_span]
-  refine sup_le ?_ ?_
-  · rw [Submodule.map_le_iff_le_comap]
-    intro v hv
-    exact Submodule.mem_sup_left (hV0 v hv)
-  · rw [Set.image_singleton]
-    refine Submodule.span_le.mpr ?_
-    rintro x hx
-    rw [Set.mem_singleton_iff] at hx
-    rw [hx]
-    exact Submodule.mem_sup_right (by
-      have hval : ((s : U →ₗ[ZMod p] U) - 1) u = s u - u := by
-        rw [LinearMap.sub_apply, one_apply_eq_self]
-        rfl
-      rw [hval]
-      exact Submodule.subset_span (Set.mem_singleton _))
 
 open scoped commutatorElement in
 private theorem closure_insert_reflGen_conj_mem {H₁ : Subgroup (U ≃ₗ[ZMod p] U)}
@@ -284,7 +206,7 @@ private theorem closure_insert_dim_moved_disjoint {b : U ≃ₗ[ZMod p] U} (hb :
     HardMathSupport.Kantor79.movedSpace b ⊓
       (HardMathSupport.Kantor79.commutatorSpace F ⊔ centralizerSpace F) = ⊥ := by
   have hLfin : Module.finrank (ZMod p) (HardMathSupport.Kantor79.movedSpace b) = 1 :=
-    finrank_movedSpace_eq_one_of_isRefl hb
+    FourRefl.finrank_movedSpace_of_isRefl hb
   have hVbnotle : ¬ HardMathSupport.Kantor79.movedSpace b ≤
       HardMathSupport.Kantor79.commutatorSpace F ⊔ centralizerSpace F := by
     intro hle
@@ -361,14 +283,14 @@ private theorem closure_insert_dim (hS : LemmaOneSixSetting F H a l) (hp : p ≠
     exact fun h hh => Subgroup.subset_closure (Set.mem_insert_iff.mpr (Or.inr hh))
   have hH₁F : H₁ ≤ F := le_trans hH₁ hHF
   have hVH₁F : HardMathSupport.Kantor79.commutatorSpace H₁ ≤
-      HardMathSupport.Kantor79.commutatorSpace F := commutatorSpace_mono_aux hH₁F
+      HardMathSupport.Kantor79.commutatorSpace F := zs4d_commutatorSpace_mono hH₁F
   have hLfin : Module.finrank (ZMod p) (HardMathSupport.Kantor79.movedSpace b) = 1 :=
-    finrank_movedSpace_eq_one_of_isRefl hb
+    FourRefl.finrank_movedSpace_of_isRefl hb
   have hVbinf := closure_insert_dim_moved_disjoint (F := F) hb hbV
   have hVG : HardMathSupport.Kantor79.commutatorSpace (⁅H₁, kerSection F⁆ ⊔ H₁) =
       HardMathSupport.Kantor79.commutatorSpace H₁ ⊔
         (HardMathSupport.Kantor79.commutatorSpace F ⊓ centralizerSpace F) :=
-    (le_of_invariant_of_ne_bot hS hp hH₁ hH₁' hH₁1 hc).1
+    (zsr8C_le_of_invariant_of_ne_bot hS hp hH₁ hH₁' hH₁1 hc).1
   have hVGle : HardMathSupport.Kantor79.commutatorSpace (⁅H₁, kerSection F⁆ ⊔ H₁) ≤
       HardMathSupport.Kantor79.commutatorSpace F ⊔ centralizerSpace F := by
     rw [hVG]
@@ -427,7 +349,7 @@ private theorem closure_insert_moved_sub_mem_sup {G G' : Subgroup (U ≃ₗ[ZMod
     (hle : G ≤ G') {s : U ≃ₗ[ZMod p] U} (hsG : s ∈ G) (u : U) :
     u - s u ∈ HardMathSupport.Kantor79.commutatorSpace G' := by
   have h1 : (s : U ≃ₗ[ZMod p] U) u - u ∈ HardMathSupport.Kantor79.commutatorSpace G' :=
-    commutatorSpace_mono_aux hle (by
+    zs4d_commutatorSpace_mono hle (by
       simpa using (HardMathSupport.Kantor79.movedSpace_le_commutatorSpace hsG ⟨u, by simp⟩))
   have := (HardMathSupport.Kantor79.commutatorSpace G').neg_mem h1
   simpa only [neg_sub] using this
@@ -444,27 +366,11 @@ private theorem closure_insert_VB_inf_V0 {b : U ≃ₗ[ZMod p] U}
   rw [hVB, sup_comm, sup_inf_assoc_of_le (HardMathSupport.Kantor79.movedSpace b) hVGle,
     hVbinf, sup_bot_eq]
 
-private theorem closure_insert_sup_span_eq_top (hS : LemmaOneSixSetting F H a l) (hp : p ≠ 2)
-    [Module.Finite (ZMod p) U] {u : U}
-    (huV0 : u ∉ HardMathSupport.Kantor79.commutatorSpace F ⊔ centralizerSpace F) :
-    (HardMathSupport.Kantor79.commutatorSpace F ⊔ centralizerSpace F) ⊔
-      Submodule.span (ZMod p) {u} = ⊤ := by
-  have hV0fin := finrank_sup_eq hS hp
-  have hleU : Module.finrank (ZMod p) (HardMathSupport.Kantor79.commutatorSpace F) ≤
-      Module.finrank (ZMod p) U :=
-    Submodule.finrank_le (HardMathSupport.Kantor79.commutatorSpace F)
-  have hposU : 1 ≤ Module.finrank (ZMod p) U := by
-    rw [hS.finrank_eq] at hleU
-    omega
-  apply Submodule.eq_top_of_finrank_eq
-  rw [Submodule.finrank_sup_span_singleton huV0, hV0fin]
-  omega
-
 private theorem closure_insert_exists_reflection_not_commute (hS : LemmaOneSixSetting F H a l)
     (hp : p ≠ 2) [Module.Finite (ZMod p) U] {H₁ : Subgroup (U ≃ₗ[ZMod p] U)} (hH₁ : H₁ ≤ H)
     (hH₁' : ReflGen p H₁) (hH₁1 : H₁ ≠ ⊥) :
     ∃ h ∈ H₁, IsRefl p h ∧ ∃ t ∈ kerSection F, ¬ Commute h t := by
-  obtain ⟨h, hhH₁, hhref⟩ := exists_isRefl_of_reflGen_ne_bot hH₁' hH₁1
+  obtain ⟨h, hhH₁, hhref⟩ := exists_isRefl_of_ne_bot hH₁' hH₁1
   obtain ⟨t, htT, htnotcomm⟩ :=
     exists_not_commute_kerSection hS hp (hH₁ hhH₁) (IsRefl.ne_one hhref)
   exact ⟨h, hhH₁, hhref, t, htT, htnotcomm⟩
@@ -476,7 +382,7 @@ private theorem closure_insert_u_sub_notMem (hS : LemmaOneSixSetting F H a l) (h
     {s : U ≃ₗ[ZMod p] U} (hsT : s ∈ kerSection F) (hs1 : s ≠ 1) :
     u - s u ∉ HardMathSupport.Kantor79.commutatorSpace F ⊓ centralizerSpace F := by
   intro hmem
-  have hle := movedSpace_le_sup_span_of_codim_one
+  have hle := zsr8D_movedSpace_le_sup_span_of_codim_one
     (V₀ := HardMathSupport.Kantor79.commutatorSpace F ⊔ centralizerSpace F)
     (W := HardMathSupport.Kantor79.commutatorSpace F ⊓ centralizerSpace F) htop
     (fun v hv => (finrank_movedSpace_of_mem_kerSection hS hp hsT hs1).1 v hv)
@@ -513,7 +419,7 @@ private theorem closure_insert_VG_le_X (hS : LemmaOneSixSetting F H a l) (hp : p
   by_cases hs1 : s = 1
   · rw [hs1]; simp
   · have hsT : s ∈ kerSection F := hSleT hs
-    have hle := movedSpace_le_sup_span_of_codim_one
+    have hle := zsr8D_movedSpace_le_sup_span_of_codim_one
       (V₀ := HardMathSupport.Kantor79.commutatorSpace F ⊔ centralizerSpace F)
       (W := HardMathSupport.Kantor79.commutatorSpace F ⊓ centralizerSpace F) htop
       (fun w hw => (finrank_movedSpace_of_mem_kerSection hS hp hsT hs1).1 w hw)
@@ -547,7 +453,7 @@ private theorem closure_insert_W_le_of_invariant (hS : LemmaOneSixSetting F H a 
       ∀ x ∈ X ⊓ HardMathSupport.Kantor79.commutatorSpace (⁅H₁, kerSection F⁆ ⊔ H₁),
       g x ∈ X ⊓ HardMathSupport.Kantor79.commutatorSpace (⁅H₁, kerSection F⁆ ⊔ H₁) :=
     fun g hg x hx => ⟨hXinv g (hGleB hg) x hx.1, hVGinv g hg x hx.2⟩
-  exact le_trans ((le_of_invariant_of_ne_bot hS hp hH₁ hH₁' hH₁1 hc).2 _ inf_le_right hYne hInv)
+  exact le_trans ((zsr8C_le_of_invariant_of_ne_bot hS hp hH₁ hH₁' hH₁1 hc).2 _ inf_le_right hYne hInv)
     inf_le_left
 
 private theorem closure_insert_irred_sup_basic (hS : LemmaOneSixSetting F H a l) (hp : p ≠ 2)
@@ -567,15 +473,15 @@ private theorem closure_insert_irred_sup_basic (hS : LemmaOneSixSetting F H a l)
     exact fun h hh => Subgroup.subset_closure (Set.mem_insert_iff.mpr (Or.inr hh))
   have hH₁F : H₁ ≤ F := le_trans hH₁ hHF
   have hLfin : Module.finrank (ZMod p) (HardMathSupport.Kantor79.movedSpace b) = 1 :=
-    finrank_movedSpace_eq_one_of_isRefl hb
+    FourRefl.finrank_movedSpace_of_isRefl hb
   have hVG : HardMathSupport.Kantor79.commutatorSpace (⁅H₁, kerSection F⁆ ⊔ H₁) =
       HardMathSupport.Kantor79.commutatorSpace H₁ ⊔
         (HardMathSupport.Kantor79.commutatorSpace F ⊓ centralizerSpace F) :=
-    (le_of_invariant_of_ne_bot hS hp hH₁ hH₁' hH₁1 hc).1
+    (zsr8C_le_of_invariant_of_ne_bot hS hp hH₁ hH₁' hH₁1 hc).1
   have hVGle : HardMathSupport.Kantor79.commutatorSpace (⁅H₁, kerSection F⁆ ⊔ H₁) ≤
       HardMathSupport.Kantor79.commutatorSpace F ⊔ centralizerSpace F := by
     rw [hVG]
-    exact sup_le (le_trans (commutatorSpace_mono_aux hH₁F) le_sup_left)
+    exact sup_le (le_trans (zs4d_commutatorSpace_mono hH₁F) le_sup_left)
       (le_trans inf_le_left le_sup_left)
   exact ⟨hH₁F, hLfin, hVG, hVGle⟩
 
@@ -597,7 +503,7 @@ private theorem closure_insert_irred_B_basic [Module.Finite (ZMod p) U]
       HardMathSupport.Kantor79.commutatorSpace B ⊓
         (HardMathSupport.Kantor79.commutatorSpace F ⊔ centralizerSpace F) =
         HardMathSupport.Kantor79.commutatorSpace (⁅H₁, kerSection F⁆ ⊔ H₁) := by
-  have hSleT : ⁅H₁, kerSection F⁆ ≤ kerSection F := commutator_le_kerSection hH₁F
+  have hSleT : ⁅H₁, kerSection F⁆ ≤ kerSection F := zsr8D_commutator_le_kerSection hH₁F
   have hVB : HardMathSupport.Kantor79.commutatorSpace B =
       HardMathSupport.Kantor79.movedSpace b ⊔
         HardMathSupport.Kantor79.commutatorSpace (⁅H₁, kerSection F⁆ ⊔ H₁) := by
@@ -637,7 +543,7 @@ private theorem closure_insert_irred_not_le_V0 (hS : LemmaOneSixSetting F H a l)
         (HardMathSupport.Kantor79.commutatorSpace F ⊔ centralizerSpace F) := le_inf hXV hle
     rwa [hVBV0] at this
   have hWX : HardMathSupport.Kantor79.commutatorSpace F ⊓ centralizerSpace F ≤ X :=
-    (le_of_invariant_of_ne_bot hS hp hH₁ hH₁' hH₁1 hc).2 X hXVG hXne
+    (zsr8C_le_of_invariant_of_ne_bot hS hp hH₁ hH₁' hH₁1 hc).2 X hXVG hXne
       (fun g hg x hx => hXinv g (hGleB hg) x hx)
   have hbB : b ∈ B := by
     rw [hB]
@@ -666,7 +572,7 @@ private theorem closure_insert_irred_eq_top (hS : LemmaOneSixSetting F H a l) (h
     closure_insert_irred_sup_basic hS hp hH₁ hH₁' hH₁1 hc hb
   obtain ⟨hSleT, hVB, hGleB, _hVBV0⟩ := closure_insert_irred_B_basic hb hH₁F hbV hVGle hB
   obtain ⟨u, huX, huV0⟩ := Set.not_subset.mp hnotle
-  have htop := closure_insert_sup_span_eq_top hS hp huV0
+  have htop := zsr8R8_sup_span_eq_top hS hp huV0
   obtain ⟨h, hhH₁, _hhref, t, htT, htnotcomm⟩ :=
     closure_insert_exists_reflection_not_commute hS hp hH₁ hH₁' hH₁1
   have hcommS : ⁅h, t⁆ ∈ (⁅H₁, kerSection F⁆ : Subgroup _) :=
@@ -733,7 +639,7 @@ private theorem closure_insert_pair (hS : LemmaOneSixSetting F H a l) (hp : p �
     closure_insert_exists_reflection_not_commute hS hp hH₁ hH₁' hH₁1
   have hcommS : ⁅h, t⁆ ∈ (⁅H₁, kerSection F⁆ : Subgroup _) :=
     Subgroup.commutator_mem_commutator hhH₁ htT
-  have hcommT : ⁅h, t⁆ ∈ kerSection F := commutator_le_kerSection hH₁F hcommS
+  have hcommT : ⁅h, t⁆ ∈ kerSection F := zsr8D_commutator_le_kerSection hH₁F hcommS
   refine ⟨h, hH₁B hhH₁, t * h * t⁻¹, ?_, hhref, IsRefl.conj hhref t, ?_⟩
   · have heq : t * h * t⁻¹ = h * ⁅h, t⁆ := by
       rw [commutatorElement_def, inv_eq_of_mul_eq_one_right hhref.1,

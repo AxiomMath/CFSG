@@ -10,6 +10,9 @@ public import CFSG.ClassicalInvolution.OrderForm
 public import CFSG.LocalAnalysis.ComponentClassification.GSLitBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Sporadic.Mathieu.M11
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Adapters.LieModelSmallOrders
+import CFSG.Shared.Adapters.WholeGroupLayer
 
 public section
 
@@ -69,16 +72,16 @@ theorem childL34W_of_casesBal
       rcases hRank G L (GlueL34.rankTwoHyp hS hrank)
         (GlueL34.statedClassicalModel_of_lieModel_psl34 h34) (GlueL34.oddCore_eq_bot hS) with
         hSuz | ⟨-, hHe⟩
-      · exact Or.inr (Or.inl (GlueL34.isSporadic_of_mulEquiv hX.symm hSuz))
-      · exact Or.inr (Or.inr (Or.inl (GlueL34.isSporadic_of_mulEquiv hX.symm hHe)))
+      · exact Or.inr (Or.inl (ComponentClassification.RankTwoStandard.isSporadic_of_mulEquiv hX.symm hSuz))
+      · exact Or.inr (Or.inr (Or.inl (ComponentClassification.RankTwoStandard.isSporadic_of_mulEquiv hX.symm hHe)))
     ·
       rcases Nat.even_or_odd (Nat.card (center L)) with hev | hodd
       · exact Or.inr (Or.inr (Or.inr (hEven G L hS hbal h34 hev S hcyc)))
       · exact (hOdd G L hS h34 hodd S hcyc).elim
     ·
       have hdvd : 20160 ∣ Nat.card G := by
-        have h := GlueL34.card_quotient_center_dvd L
-        rwa [GlueL34.card_eq_of_lieModel_psl34 h34] at h
+        have h := fstd_cq_dvd_card L
+        rwa [LieModel.card_psl_three_four h34] at h
       rcases ComponentClassification.StandardRecognition.quaternion_standard_recognition hCIT
         hS.nonab hstd S hn hSq with hlie | hM11 | hM12
       · exact Or.inl hlie

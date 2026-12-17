@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55E2
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55L2Dick
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55N1
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -101,17 +102,6 @@ theorem pair_central {yh : Γ} (hyh : yh ∈ K) {c : Γ} (hc : c ∈ centralizer
   · exact Subgroup.mem_centralizer_singleton_iff.mpr hgb.symm
 
 
-theorem conj_inj_of_centerless {Y : Type} [Group Y] (hcen : ∀ z : Y, (∀ x, z * x = x * z) → z = 1) :
-    Function.Injective (MulAut.conj : Y →* MulAut Y) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro z hz
-  rw [MonoidHom.mem_ker] at hz
-  rw [Subgroup.mem_bot]
-  refine hcen z (fun x => ?_)
-  have := DFunLike.congr_fun hz x
-  simp only [MulAut.conj_apply, MulAut.one_apply] at this
-  exact mul_inv_eq_iff_eq_mul.mp this
-
 omit [Finite Γ] [Module.Finite (ZMod p) V] in
 theorem exists_iota (hf : Hyp89 p ρ K a) {y : ↥K ⧸ center ↥K}
     (hy : bAutN K a hf.norm = MulAut.conj y)
@@ -124,7 +114,7 @@ theorem exists_iota (hf : Hyp89 p ρ K a) {y : ↥K ⧸ center ↥K}
         ι w = 1 ↔ (w : Γ) ∈ centralizer (K : Set Γ) := by
   classical
   have : Group.IsPerfect ↥K := hf.quasi.1
-  have hinj := conj_inj_of_centerless hcen
+  have hinj := conj_injective_of hcen
   let φ : ↥(Subgroup.closure ({a, k * a * k⁻¹} : Set Γ)) →* MulAut (↥K ⧸ center ↥K) :=
     (YCfg.yAct K).comp (Subgroup.inclusion (pair_le_normalizer hf hk))
   have hφ : ∀ w : ↥(Subgroup.closure ({a, k * a * k⁻¹} : Set Γ)),

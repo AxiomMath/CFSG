@@ -5,6 +5,8 @@ public import CFSG.HardMathSupport.Malle.Coordinator.InvertingInvolution
 public import CFSG.HardMathSupport.Malle.Coordinator.NoOddNormal
 public import CFSG.HardMathSupport.Malle.Proving.LeNormalizerOfIsolated
 import all CFSG.HardMathSupport.Malle.Coordinator.CaseTwoSieve
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -60,7 +62,7 @@ theorem reeF4CaseTwoInvariant_of
     have : (Subgroup.normalizer (P : Set Y)).subgroupOf K = N.subgroupOf K := by
       ext x
       simp [Subgroup.mem_subgroupOf, hN]
-    rw [this, card_subgroupOf_of_le inf_le_left] at h
+    rw [this, natCard_subgroupOf inf_le_left] at h
     exact h
   have hTor' : ∀ p ∈ ({13, 61, 331, 1321} : Finset ℕ), ∀ w ∈ K, orderOf w = p →
       Nat.card (K ⊓ Subgroup.centralizer ({w} : Set Y) : Subgroup Y) ∣
@@ -98,7 +100,7 @@ theorem reeF4CaseTwoInvariant_of
     intro s hsK hs1 hs2
     have h := hInv K d hd e ⟨s, hsK⟩ (fun h => hs1 (congrArg Subtype.val h))
       (Subtype.ext (by simpa using hs2))
-    rwa [card_centralizer_subtype] at h
+    rwa [card_centralizer_subgroup] at h
   have hφKn : ∀ k ∈ K, φ⁻¹ * k * φ ∈ K := fun k hk => by
     simpa using hKn.conj_mem k hk φ⁻¹
   have hφM : φ ∈ Subgroup.normalizer (M : Set Y) := hTM hφT

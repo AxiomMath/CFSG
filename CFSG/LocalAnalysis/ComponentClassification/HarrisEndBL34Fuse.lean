@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndBL34Cent
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndBL34T1
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndBL34X
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndLift
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public noncomputable section
 
@@ -11,23 +12,6 @@ namespace CFSG.ComponentClassification.HarrisLit
 
 open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer CFSG.ABGLocalTools HarrisEnd
 open Standing.Setup42
-
-theorem EndB.card_centralizer_inner {s : Equiv.Perm (Fin 42)}
-    (hs : s ∈ PSL3Four.S) (hs2 : s * s = 1) (hs1 : s ≠ 1) :
-    Nat.card ↥(centralizer {s} ⊓ PSL3Four.S) = 64 := by
-  set x : PSL3Four.R := ⟨s, PSL3Four.S_le_R hs⟩ with hx
-  have hx2 : orderOf x = 2 := by
-    have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    refine orderOf_eq_prime (Subtype.ext ?_) (fun h => hs1 (congrArg Subtype.val h))
-    rw [Subgroup.coe_pow, Subgroup.coe_one, sq]
-    exact hs2
-  rcases (PSL3Four.orderOf_eq_two_iff x).mp hx2 with h | h | h | h
-  · obtain ⟨c, hc, he⟩ := PSL3Four.eq_conj_of_isConj h
-    rw [EndB.card_centralizer_conj_S hc he]
-    exact PSL3Four.card_C₁
-  · exact absurd hs (PSL3Four.not_mem_S_of_isConj h PSL3Four.not_mem_S_r₂)
-  · exact absurd hs (PSL3Four.not_mem_S_of_isConj h PSL3Four.not_mem_S_r₃)
-  · exact absurd hs (PSL3Four.not_mem_S_of_isConj h PSL3Four.not_mem_S_r₄)
 
 theorem EndB.eq_one_or_eq_of_isCyclic {G : Type*} [Group G] [Finite G] [IsCyclic G] {a b : G}
     (hb2 : b ^ 2 = 1) (hb1 : b ≠ 1) (ha2 : a ^ 2 = 1) : a = 1 ∨ a = b := by
@@ -134,7 +118,7 @@ theorem card_centralizer_z (hL : LLayer hs π)
   have hπz1 : π z' ≠ 1 := by
     intro h
     have h1 : z' = 1 := hL.pi_injOn_KBar (a := z') (b := 1) hzKb (one_mem _) (by rw [h, map_one])
-    have h2 := mk_injOn (zpowers_le.mpr hzM) (isPGroup_zpowers_of_sq hz2) (mem_zpowers z)
+    have h2 := mk_injOn (zpowers_le.mpr hzM) (GroupTheory.isPGroup_zpowers_of_sq_eq_one hz2) (mem_zpowers z)
       (one_mem _) (congrArg Subtype.val h1)
     have := hs.setup.z_order
     rw [h2, orderOf_one] at this
@@ -143,7 +127,7 @@ theorem card_centralizer_z (hL : LLayer hs π)
   have hs2 : s * s = 1 := by
     rw [hsdef, ← Subgroup.coe_mul, ← map_mul, hz'2, map_one, Subgroup.coe_one]
   have hs1 : s ≠ 1 := fun h => hπz1 (Subtype.ext h)
-  have h64 := EndB.card_centralizer_inner (π z').2 hs2 hs1
+  have h64 := CatFactsL4U4.card_centralizer_inf_S (π z').2 hs2 hs1
   set Ys : Subgroup ↥PSL3Four.S := (centralizer {s}).comap PSL3Four.S.subtype with hYs
   have hYs64 : Nat.card Ys = 64 := by
     rw [hYs, ← Subgroup.subgroupOf, ← Subgroup.inf_subgroupOf_right,
@@ -281,7 +265,7 @@ theorem exists_card_ge_256 (hL : LLayer hs π)
   obtain ⟨x, hxD, hx2, hxM, h0, h1⟩ := hL.exists_x hZ
   obtain ⟨hA2, hA64⟩ := hL.card_centralizer_z hZ hQc hzM
   have htM := hs.setup.t_mem_centralizer_beta i j
-  have htS : t ∈ S := hs.setup.T_le (mem_sup_left (mem_sup_left (mem_zpowers t)))
+  have htS : t ∈ S := hs.setup.T_le (Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers t)))
   have hxz : x * z = z * x := hs.setup.z_comm (mem_inf.mp hxD).1
   have htz : t * z = z * t := hs.setup.z_comm htS
   have hxt : x * t = t * x := mem_centralizer_singleton_iff.mp
@@ -338,7 +322,7 @@ theorem false_of_conj_inner
   have hτ2 : τb ^ 2 = 1 := EndB.mk_sq hτM hτ2'
   have hτ1 : τb ≠ 1 := by
     intro h
-    have h2 := mk_injOn (zpowers_le.mpr hτM) (isPGroup_zpowers_of_sq hτ2') (mem_zpowers _)
+    have h2 := mk_injOn (zpowers_le.mpr hτM) (GroupTheory.isPGroup_zpowers_of_sq_eq_one hτ2') (mem_zpowers _)
       (one_mem _) (by rw [← hτb, h]; rfl)
     have : g * t * g⁻¹ = 1 → t = 1 := fun h' => by
       calc t = g⁻¹ * (g * t * g⁻¹) * g := by group
@@ -405,7 +389,7 @@ theorem false_of_conj_inner
     have hπz1 : π z' ≠ 1 := by
       intro h
       have h1 : z' = 1 := hL.pi_injOn_KBar (a := z') (b := 1) hzKb (one_mem _) (by rw [h, map_one])
-      have h2 := mk_injOn (zpowers_le.mpr hzM) (isPGroup_zpowers_of_sq hz2) (mem_zpowers z)
+      have h2 := mk_injOn (zpowers_le.mpr hzM) (GroupTheory.isPGroup_zpowers_of_sq_eq_one hz2) (mem_zpowers z)
         (one_mem _) (congrArg Subtype.val h1)
       have := hs.setup.z_order
       rw [h2, orderOf_one] at this

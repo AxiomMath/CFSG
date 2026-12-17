@@ -4,7 +4,8 @@ module
 public import CFSG.Sporadic.Fi22.InvFixBase
 
 public import CFSG.Sporadic.Fi22.Nfp
-public import CFSG.Sporadic.Fi22.InvCert
+public import Certificates.Certificate1007
+public meta import Certificates.Data.CFSGNative.Fi22.Inv
 
 public section
 
@@ -18,7 +19,7 @@ theorem inv_parts : stabChecks orb = true ∧
     (∀ w ∈ fixWords, (∀ k ∈ w.1, k < 3510) ∧
       fixExact (wordTab orb (genTables orb (-2)) w.1) w.2 = true) ∧
     ∀ k < (tabS 0).size, ∀ B ∈ tabS 1, fixLeaf (tabS 0)[k]! B = true := by
-  have h : invChecks orb 3 = true := inv_certificate
+  have h : invChecks orb 3 = true := Certificates.certificate1007
   unfold invChecks attainChecks at h
   simp only [Bool.and_eq_true, Array.all_eq_true', List.all_eq_true, decide_eq_true_eq] at h
   exact ⟨h.1.1, h.1.2, fun k hk => Array.all_eq_true'.1 (parAll_eq_true h.2 k hk)⟩

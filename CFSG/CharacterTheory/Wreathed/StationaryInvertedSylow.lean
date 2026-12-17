@@ -135,7 +135,7 @@ theorem stationary_factorizations_produce_actual_inverted_sylow_and_cyclic_actor
       (involutionCentralizer_le_normalizer_oddCore n S e)
   have hOodd : Odd (Nat.card ((CFSG.oddCore H0).map H0.subtype)) := by
     rw [Subgroup.card_map_of_injective H0.subtype_injective]
-    exact CFSG.Wreathed.weakClosure_oddCore_card H0
+    exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore H0
   have hTO : T ≤ Subgroup.normalizer (((CFSG.oddCore H0).map H0.subtype : Subgroup G) :
       Set G) := hT0.trans (le_normalizer_map_oddCore H0)
   obtain ⟨hscalar, hesc⟩ :=
@@ -171,7 +171,7 @@ theorem stationary_factorizations_produce_actual_inverted_sylow_and_cyclic_actor
         rw [← Subgroup.card_eq_one, hcardW, h]
       · exact h
     exact h1.trans (Subgroup.card_subgroup_dvd_card _)
-  have hellodd : Odd ell := (CFSG.Wreathed.weakClosure_oddCore_card H0).of_dvd_nat hdiv
+  have hellodd : Odd ell := (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore H0).of_dvd_nat hdiv
   have hWO : Wι ell W ≤ (CFSG.oddCore H0).map H0.subtype :=
     Subgroup.map_mono (Subgroup.map_subtype_le _)
   have hWp : IsPGroup ell (Wι ell W) := (W.isPGroup.map _).map _

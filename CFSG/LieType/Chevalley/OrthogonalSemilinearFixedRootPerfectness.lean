@@ -42,24 +42,6 @@ theorem commutatorElement_HSL_vSL (t : Fˣ) (s : F) :
 
 end SL2Commutators
 
-theorem rootTorusSL2_conj_pinnedX_of_isRoot
-    {τ : Tag} {K : Type} [Field K]
-    {β α : Fin τ.rank → ℤ} (hβ : IsRoot τ β) (hα : IsRoot τ α) (c : Kˣ) (z : K) :
-    rootTorusSL2 τ K β c * pinnedX τ K α z * (rootTorusSL2 τ K β c)⁻¹ =
-      pinnedX τ K α (((c ^ (2 * iform β α / iform β β) : Kˣ) : K) * z) := by
-  obtain ⟨-, hdH, -, -, hv, hH, -, -⟩ := exceptional_Lang_root_rank_one_torus_transport τ K hβ
-  obtain ⟨a, ha, -⟩ := hH _ (hdH c)
-  have h1 := (hv c).2 α hα
-  rw [ha] at h1
-  change rootDiag a (rootVec τ K α) = _ at h1
-  rw [rootDiag_rootVec a hα] at h1
-  have hne : rootVec τ K α ≠ 0 := by
-    rw [rootVec_eq_single_of_isRoot hα]
-    exact Finsupp.single_ne_zero.2 one_ne_zero
-  have h2 := smul_left_injective K hne h1
-  rw [ha, rootDiagUnit_conj_pinnedX a hα]
-  congr 2
-
 theorem list_prod_rootTorusSL2_conj_pinnedX
     {τ : Tag} {K : Type} [Field K]
     {α : Fin τ.rank → ℤ} (hα : IsRoot τ α) (l : List ((Fin τ.rank → ℤ) × Kˣ))
@@ -79,7 +61,7 @@ theorem list_prod_rootTorusSL2_conj_pinnedX
           pinnedX τ K α z * ((l.map fun p => rootTorusSL2 τ K p.1 p.2).prod)⁻¹) *
           (rootTorusSL2 τ K p.1 p.2)⁻¹ := by group
     rw [e, ih (fun q hq => hl q (List.mem_cons_of_mem _ hq)),
-      rootTorusSL2_conj_pinnedX_of_isRoot (hl p List.mem_cons_self) hα, Units.val_mul, mul_assoc]
+      HardMathSupport.Foote.Coordinator.TwistedFrame.ScalarTorusAux.torus_conj_pinnedX (hl p List.mem_cons_self) hα, Units.val_mul, mul_assoc]
 
 theorem val_list_prod_range {K : Type*} [Field K] (f : ℕ → Kˣ) (d : ℕ) :
     ((((List.range d).map f).prod : Kˣ) : K) = ∏ j ∈ Finset.range d, (f j : K) := by
@@ -372,7 +354,7 @@ theorem orbitH_conj_orbitY
       s j ^ (2 * iform (D.orbitVec P j) (-β) / iform (D.orbitVec P j) (D.orbitVec P j)) = s j := by
     intro j _
     have h := hadj _ (D.orbitVec_mem hP j)
-    rw [iform_neg_right, iform_comm, h, D.iform_self_eq_two (D.isRoot_orbitVec hP j)]
+    rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd, iform_comm, h, D.iform_self_eq_two (D.isRoot_orbitVec hP j)]
     norm_num
   rw [D.orbitY_of_orbitCard_eq_one h1, D.orbitY_of_orbitCard_eq_one h1, hv, hv, D.orbitH_eq_prod]
   have hlist := list_prod_rootTorusSL2_conj_pinnedX (IsRoot.neg hβr)

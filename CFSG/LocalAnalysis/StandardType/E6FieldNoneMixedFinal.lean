@@ -1,7 +1,8 @@
 module
 
-public import CFSG.LocalAnalysis.StandardType.E6MixedULift
 public import CFSG.LocalAnalysis.StandardType.GGOuterInvAtE6OddLift
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+public import CFSG.LocalAnalysis.StandardType.GGOuterInvAtE6DiagLang
 
 public section
 
@@ -70,7 +71,7 @@ theorem exists_fixed_odd_order_u_of_mem_sup_inn_diag {K : Type} [Field K] [Finit
   let : Fintype K := Fintype.ofFinite K
   have hNormal :
       (MulAut.conj : adjointGroup Tag.E6 K →* MulAut (adjointGroup Tag.E6 K)).range.Normal :=
-    AutSt.normal_range_conj
+    LocalAnalysis.RankThreeTheoremC.Hyp111.normal_range_conj
   obtain ⟨_, hx, _, hd, hxd⟩ :=
     (Subgroup.mem_sup_of_normal_left (hs := hNormal)).mp hβ
   obtain ⟨x, rfl⟩ := hx
@@ -86,7 +87,7 @@ theorem exists_fixed_odd_order_u_of_mem_sup_inn_diag {K : Type} [Field K] [Finit
     have hdcoe : ((AutSt.e6DiagHom K b c : adjointGroup Tag.E6 K) : ModGL Tag.E6 K) =
         rootDiagUnit Tag.E6 b * (c : ModGL Tag.E6 K) * (rootDiagUnit Tag.E6 b)⁻¹ := by
       change (exactNormalAut Tag.E6 K b 1 0 c : ModGL Tag.E6 K) = _
-      rw [coe_exactNormalAut, exactQ_zero, AutSt.units_map_entrywiseHom_one, inv_one, mul_one,
+      rw [coe_exactNormalAut, exactQ_zero, LieType.Chevalley.units_map_entrywiseHom_one_ringEquiv, inv_one, mul_one,
         mul_one]
     calc ((β c : adjointGroup Tag.E6 K) : ModGL Tag.E6 K)
         = (x : ModGL Tag.E6 K) *
@@ -121,15 +122,15 @@ theorem exists_fixed_odd_order_u_of_mem_sup_inn_diag {K : Type} [Field K] [Finit
   have hModGL : Finite (ModGL Tag.E6 K) := finite_modGL (τ := Tag.E6) (K := K)
   have hN : Finite N := @Subtype.finite (ModGL Tag.E6 K) hModGL (fun x => x ∈ N)
   obtain ⟨k, hkodd, hkφ⟩ :=
-    @exists_pow_odd_order_of_odd_order_map N (MulAut (adjointGroup Tag.E6 K))
+    @exists_odd_pow_map_eq N (MulAut (adjointGroup Tag.E6 K))
       inferInstance hN inferInstance φ gN hoddφ
   have hmem : baseChangeGL (algebraMap K (AlgebraicClosure K)) g ∈
       adjointGroup Tag.E6 (AlgebraicClosure K) := by
     dsimp only [g]
     rw [map_mul]
     refine mul_mem (baseChangeGL_mem_adjointGroup (f := algebraMap K (AlgebraicClosure K)) x.2) ?_
-    rw [baseChangeGL_rootDiagUnit]
-    exact torusGroup_le_adjointGroup (rootDiagUnit_mem_torusGroup _)
+    rw [SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
+    exact LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (rootDiagUnit_mem_torusGroup _)
   have hcomp : (iterateFrobenius (AlgebraicClosure K) 2 f).comp
       (algebraMap K (AlgebraicClosure K)) = algebraMap K (AlgebraicClosure K) := by
     refine RingHom.ext fun c => ?_
@@ -148,7 +149,7 @@ theorem exists_fixed_odd_order_u_of_mem_sup_inn_diag {K : Type} [Field K] [Finit
       (baseChangeGL_injective _)]
     rw [hgk]
     exact hkodd
-  · rw [entrywiseFrobGL, CFSG.LieType.Chevalley.units_map_entrywiseHom_eq_baseChangeGL,
+  · rw [entrywiseFrobGL, HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
       CFSG.LieType.Chevalley.baseChangeGL_baseChangeGL, hcomp]
   · intro c
     have hφk : φ (gN ^ k) = β := hkφ.trans hφ
@@ -245,7 +246,7 @@ theorem e6FieldNone_mixed {f : ℕ} (K : Type) [Field K] [Finite K]
       exact iterateFrobenius_def 2 f c
     have hd : LangDescent D 7 ι₀ :=
       langDescent_untw 3 (Or.inl ⟨rfl, rfl⟩) hFrCard D hDΦ Nat.prime_seven (by norm_num)
-        (commutator_adjointGroup_E6_eq_top K)
+        (HardMathSupport.Dickson.Sec6.I923.commutator_adjointGroup_e6 K)
     have huβ' : ∀ c, ι₀ (β c) = u * ι₀ c * u⁻¹ := by
       intro c
       simpa [ι₀, ιK] using huβ c
@@ -278,7 +279,7 @@ theorem e6FieldNone_mixed {f : ℕ} (K : Type) [Field K] [Finite K]
           ↥(adjointGroup Tag.E6 L ⊓ Subgroup.centralizer {rootDiagUnit Tag.E6 a₀}) :=
         isSolvable_centralizer_of_familyKernel_empty_of_odd_inter hoddU a₀ hap hKerEmpty
       exact e6_solvable_of_ambient_centralizer_of_diag β S a₀ ι hsol hinj hrange hιconj L₁ hL₁
-    · obtain ⟨a0, ha0mem⟩ := Set.nonempty_iff_ne_empty.mpr hKerEmpty
+    · obtain ⟨a0, ha0mem⟩ := Set.ne_empty_iff_nonempty.mp hKerEmpty
       have hker : a0 ∈ kernelRoots (rootCharHom a₀) := ⟨ha0mem.1, ha0mem.2 ()⟩
       let i : KernelComponent (rootCharHom a₀) :=
         (⟦⟨a0, hker⟩⟧ : KernelComponent (rootCharHom a₀))

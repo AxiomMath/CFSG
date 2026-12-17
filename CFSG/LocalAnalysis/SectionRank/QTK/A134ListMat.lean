@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.SectionRank.QTK.A134List0
 public import CFSG.Blueprint.NativeSporadic
 import CFSG.LocalAnalysis.SectionRank.QTK.Witness3
 import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A134EvenClassical
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.SectionRank.CentralLift
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -30,7 +34,7 @@ theorem two_le_pRank_three_of_pair {S : Type} [Group S] [Finite S] {x y : S} (hx
     (hy : y ^ 3 = 1) (hxy : Commute x y) (hx1 : x ≠ 1) (hy1 : y ≠ 1) (hyx : y ≠ x)
     (hyx2 : y ≠ x ^ 2) : 2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup S) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  refine CFSG.QuasithinUnique.Vol2Native.EvenWit.two_le_pRank_of_gens hx hy hxy hx1
+  refine two_le_pRank_top_of_commute hx hy hxy hx1
     fun n hn => ?_
   rw [pow_eq_pow_mod n hx] at hn
   rcases (by omega : n % 3 = 0 ∨ n % 3 = 1 ∨ n % 3 = 2) with h | h | h <;> rw [h] at hn
@@ -45,8 +49,8 @@ theorem one_le_localRank_three_of_pow_six {S : Type} [Group S] [Finite S] {g : S
   have hx : (g ^ 2) ^ 3 = 1 := by rw [← pow_mul]; exact h6
   have hne : Subgroup.zpowers (g ^ 3) ≠ ⊥ := fun h =>
     h3 (Subgroup.mem_bot.mp (h ▸ Subgroup.mem_zpowers (g ^ 3)))
-  exact one_le_localRank_of_mem_normalizer (by norm_num) hne (isPGroup_zpowers_of_sq ht)
-    (mem_normalizer_zpowers ((Commute.refl g).pow_pow 2 3)) (orderOf_eq_prime hx h2)
+  exact one_le_localRank_of_mem_normalizer (by norm_num) hne (GroupTheory.isPGroup_zpowers_of_sq_eq_one ht)
+    (zElement_mem_normalizer_zpowers_of_commute ((Commute.refl g).pow_pow 2 3)) (orderOf_eq_prime hx h2)
 
 theorem oddLocalWitness_of_six {G : Type} [Group G] {H : Subgroup G} [Finite H] {g y : G}
     (hg : g ∈ H) (hy : y ∈ H)
@@ -158,3 +162,23 @@ theorem oddLocalWitness_mathieu {s : TauCeti.SporadicName}
   · exact oddLocalWitness_M24
 
 end CFSG.SectionRank.QTK
+
+end
+
+namespace CFSG.SectionRank.QTK.CentreFact.LayerPair
+
+public theorem m23_rels : (abWord m23a m23b [0, 1, 1]) ^ 6 = 1 ∧
+    (abWord m23a m23b [0, 1, 1]) ^ 2 ≠ 1 ∧ (abWord m23a m23b [0, 1, 1]) ^ 3 ≠ 1 ∧
+    m23a * abWord m23a m23b [0, 1, 1] * m23a⁻¹ = (abWord m23a m23b [0, 1, 1])⁻¹ := by
+  decide +kernel
+
+end CFSG.SectionRank.QTK.CentreFact.LayerPair
+
+namespace CFSG.SectionRank.QTK.CentreFact.LayerPair
+
+public theorem m11_rels : (abWord m11a m11b [0, 1, 1]) ^ 6 = 1 ∧
+    (abWord m11a m11b [0, 1, 1]) ^ 2 ≠ 1 ∧ (abWord m11a m11b [0, 1, 1]) ^ 3 ≠ 1 ∧
+    m11a * abWord m11a m11b [0, 1, 1] * m11a⁻¹ = (abWord m11a m11b [0, 1, 1])⁻¹ := by
+  decide +kernel
+
+end CFSG.SectionRank.QTK.CentreFact.LayerPair

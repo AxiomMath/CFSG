@@ -27,16 +27,6 @@ theorem le_pPrimeCoreOf_of_normal_odd {Z W : Subgroup G} (hWZ : W ≤ Z)
   rw [← h2]
   exact Subgroup.map_mono h1
 
-omit [Finite G] in
-theorem pPrimeCoreOf_le_self (C : Subgroup G) : pPrimeCoreOf 2 C ≤ C := by
-  rintro _ ⟨c, -, rfl⟩
-  exact c.2
-
-theorem coprime_card_pPrimeCoreOf (C : Subgroup G) : Nat.Coprime 2 (Nat.card (pPrimeCoreOf 2 C)) := by
-  unfold pPrimeCoreOf
-  rw [Subgroup.card_map_of_injective C.subtype_injective]
-  exact pPrimeCore_coprime_card
-
 theorem isUnbalancingTriple_of_gsUnbalancingTriple {a x : G} {J : Subgroup G}
     (h : GSUnbalancingTriple a x J) : IsUnbalancingTriple a x J := by
   obtain ⟨ha, hx, hax, hJa, hJpc, hJx, hJD⟩ := gsUnbalancingTriple_iff.mp h
@@ -105,7 +95,7 @@ theorem IsUnbalancingTriple.gsUnbalancingTriple {a x : G} {J : Subgroup G}
     apply Subtype.ext
     have hdW : ((d : H) : G) ∈ W := Subgroup.mem_subgroupOf.mp hd
     have hdC : ((d : H) : G) ∈ centralizer ({x} : Set G) :=
-      CFSG.GH74.GLS.TwoThin.pPrimeCoreOf_le (centralizer ({x} : Set G))
+      Stage2.Bender.Thm2.L128.pPrimeCoreOf_le (centralizer ({x} : Set G))
         (Subgroup.mem_inf.mp hdW).1
     exact Subgroup.mem_centralizer_singleton_iff.mp hdC
   have hDn : (D.subgroupOf (centralizer ({xH} : Set H))).Normal := by
@@ -129,7 +119,7 @@ theorem IsUnbalancingTriple.gsUnbalancingTriple {a x : G} {J : Subgroup G}
     simpa only [Subgroup.coe_mul, Subgroup.coe_inv] using Subgroup.mem_inf.mpr ⟨hO, hA⟩
   have hDodd : Odd (Nat.card D) := by
     have hWodd : Odd (Nat.card W) :=
-      Odd.of_dvd_nat (CFSG.GH74.GLS.TwoThin.card_pPrimeCoreOf_odd (centralizer ({x} : Set G)))
+      Odd.of_dvd_nat (Stage2.Signalizer.L52Two.odd_card_O (centralizer ({x} : Set G)))
         (Subgroup.card_dvd_of_le (show W ≤ pPrimeCoreOf 2 (centralizer ({x} : Set G)) from inf_le_left))
     change Odd (Nat.card (W.subgroupOf H))
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe (show W ≤ H from inf_le_right)).toEquiv]
@@ -228,7 +218,7 @@ theorem IsUnbalancingTriple.isLocallyUnbalancing {x y : G} {K : Subgroup G}
     rw [hZmem]
     refine ⟨?_, ?_⟩
     · exact mem_centralizer_singleton_iff.mp hw.2
-    · exact mem_centralizer_singleton_iff.mp (pPrimeCoreOf_le_self _ hw.1)
+    · exact mem_centralizer_singleton_iff.mp (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le _ hw.1)
   have key : ∀ z ∈ Z, ∀ w ∈ W, z * w * z⁻¹ ∈ W := by
     intro z hz w hw
     have hzx : z ∈ centralizer ({x} : Set G) :=
@@ -246,7 +236,7 @@ theorem IsUnbalancingTriple.isLocallyUnbalancing {x y : G} {K : Subgroup G}
     have h1 := key z⁻¹ (inv_mem hz) _ hw
     rwa [show z⁻¹ * (z * w * z⁻¹) * z⁻¹⁻¹ = w by group] at h1
   · exact Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_le inf_le_left)
-      (coprime_card_pPrimeCoreOf _)
+      (EvenCore.coprime_card_pPrimeCoreOf_two _)
 
 omit [Finite G] in
 theorem isBalancedWrt_of_forall {A : Subgroup G}
@@ -256,9 +246,9 @@ theorem isBalancedWrt_of_forall {A : Subgroup G}
   intro x hx hx1 y hy hy1
   apply le_antisymm
   · intro g hg
-    exact ⟨pPrimeCoreOf_le_self _ hg.1, h y hy hy1 x hx hx1 hg⟩
+    exact ⟨Stage2.Bender.Thm2.L128.pPrimeCoreOf_le _ hg.1, h y hy hy1 x hx hx1 hg⟩
   · intro g hg
-    exact ⟨h x hx hx1 y hy hy1 ⟨hg.2, hg.1⟩, pPrimeCoreOf_le_self _ hg.2⟩
+    exact ⟨h x hx hx1 y hy hy1 ⟨hg.2, hg.1⟩, Stage2.Bender.Thm2.L128.pPrimeCoreOf_le _ hg.2⟩
 
 end Balance
 

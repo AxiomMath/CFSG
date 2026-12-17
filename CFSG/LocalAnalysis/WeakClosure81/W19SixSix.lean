@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.WeakClosure81.W19Conf
 public import CFSG.LocalAnalysis.WeakClosure81.W19Four
 public import CFSG.LocalAnalysis.WeakClosure81.W19KSeries
 public import CFSG.Quasithin.Background.E1SolvProduct
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -42,26 +44,10 @@ private theorem le_commModSubgroup_of_le {O : Subgroup G} {x : G} (_hx : x ∈ n
     (hY : ∀ y ∈ Y, x * y * x⁻¹ * y⁻¹ ∈ O) : Y ≤ commModSubgroup O x :=
   fun y hy => ⟨hYO hy, hY y hy⟩
 
-private theorem normalizer_le_of_uniqueMax' {M Y D : Subgroup G} (huniq : UniqueMax M Y)
-    (hD : D ≠ ⊥) (hD2 : IsPGroup 2 D) (hYD : Y ≤ normalizer (D : Set G)) :
-    normalizer (D : Set G) ≤ M := by
-  classical
-  have hloc : IsTwoLocal (normalizer (D : Set G)) := ⟨D, hD, hD2, rfl⟩
-  set S : Set (Subgroup G) := {N | IsTwoLocal N ∧ normalizer (D : Set G) ≤ N} with hS
-  obtain ⟨N, ⟨hN, hDN⟩, hmax⟩ :=
-    Set.exists_max_image S (fun N => Nat.card N) (Set.toFinite S) ⟨_, hloc, le_rfl⟩
-  have hNmax : rankThreeIsMaxTwoLocal N := ⟨hN, fun K hK hNK =>
-    (Subgroup.eq_of_le_of_card_ge hNK (hmax K ⟨hK, hDN.trans hNK⟩)).symm⟩
-  have hmem : N ∈ calMOf Y := ⟨hNmax, hYD.trans hDN⟩
-  have hcal : calMOf Y = {M} := huniq
-  rw [hcal, Set.mem_singleton_iff] at hmem
-  rw [← hmem]
-  exact hDN
-
 theorem le_normalizer_K0193 {D : Data G} {X A K : Subgroup G} (hK : K ≤ X ⊔ D.T) :
     K ≤ normalizer (K0193 D X A K : Set G) := by
   intro k hk
-  apply E1.mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall
   intro y hy
   have hle : K0193 D X A K ≤ (K0193 D X A K).comap (MulAut.conj k).toMonoidHom := by
     refine sup_le (iSup₂_le fun k' hk' z hz => ?_) (fun z hz => ?_)
@@ -113,8 +99,8 @@ theorem inf_K_ne_bot (c : MinCex193 D V₀ V p X) {g : G} {K : Subgroup G}
   have hxN : x ∈ X ⊔ O := by
     have hHle : X ⊔ D.T ≤ (X ⊔ O) ⊔ D.T := sup_le_sup_right le_sup_left _
     have hx' : x ∈ (X ⊔ O) ⊔ D.T := hHle hxH
-    obtain ⟨j, hj⟩ := E1.exists_pow_mem_of_mem_sup D.sylowM.isPGroup hTN hx'
-    exact E1.mem_of_pow_mem_of_coprime (a := 2 ^ j) (b := p)
+    obtain ⟨j, hj⟩ := RankThree.PartTwo.Sec3.Sims321.exists_pow_mem_of_sup D.sylowM.isPGroup hTN hx'
+    exact mem_of_pow_mem_of_pow_mem (a := 2 ^ j) (b := p)
       (Nat.Coprime.pow_left j
         ((Nat.coprime_primes Nat.prime_two c.hyp.prime).2 (Ne.symm c.hyp.odd))) hj
       (by rw [← hxp, pow_orderOf_eq_one]; exact Subgroup.one_mem _)
@@ -173,7 +159,7 @@ theorem isCyclic_inf_normalizer_wClos (c : MinCex193 D V₀ V p X) :
   have hW : E3.wClos V 0 D.T ≠ ⊥ := E3.wClos_ne_bot c.setting.isElemAbelian c.V_le_T
     (by have := c.three_le_rk; omega)
   have hW2 : IsPGroup 2 (E3.wClos V 0 D.T) := D.sylowM.isPGroup.to_le (E3.wClos_le 0 D.T)
-  exact c.fail (Or.inl (normalizer_le_of_uniqueMax' huniq hW hW2 inf_le_right))
+  exact c.fail (Or.inl (normalizer_le_of_uniqueMax huniq hW hW2 inf_le_right))
 
 theorem exists_mul_of_mem_X (c : MinCex193 D V₀ V p X) {x : G} (hx : x ∈ X) :
     ∃ l ∈ X ⊓ (E1.eGen 1 (X ⊔ D.T) D.T (E3.gammaSet V 0 (X ⊔ D.T)) ⊔ D.T),
@@ -271,7 +257,7 @@ theorem inf_normalizer_wClos_le_normalizer_K0 (c : MinCex193 D V₀ V p X)
     have hya : y = a' * (a'⁻¹ * x₁⁻¹ * a' * x₁) := by rw [ha']; group
     rw [hya]
     exact Subgroup.mul_mem _ (hWC ha'W) (hNC hn)
-  apply E1.mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall
   intro y hy
   have hyC := hK0 hy
   have e : x * y * x⁻¹ = (x * y * x⁻¹ * y⁻¹) * y := by group

@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.IndexNormal
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -94,14 +95,6 @@ theorem inv_mul_conj_mem_zpowers (ψ : P →* X) (hcen : ∀ c, ψ c = 1 → ∀
     _ = ((r ^ i)⁻¹ * (s * r * s⁻¹) ^ i) * c⁻¹ * c := by rw [← hcinv]
     _ = (r ^ i)⁻¹ * (s * r * s⁻¹) ^ i := by group
     _ = (r⁻¹ * (s * r * s⁻¹)) ^ i := by rw [hcomm.mul_zpow, inv_zpow]
-
-theorem mem_or_mul_inv_mem_of_index_two {H : Subgroup P} (hH : H.index = 2) {s : P} (hs : s ∉ H)
-    (g : P) : g ∈ H ∨ g * s⁻¹ ∈ H := by
-  by_cases hg : g ∈ H
-  · exact Or.inl hg
-  · right
-    rw [Subgroup.mul_mem_iff_of_index_two hH]
-    exact iff_of_false hg (fun h => hs (by simpa using H.inv_mem h))
 
 theorem commutator_le_zpowers_of_index_two (ψ : P →* X) (hψ : Function.Surjective ψ)
     (hcen : ∀ c, ψ c = 1 → ∀ g, g * c = c * g) {r s : P}

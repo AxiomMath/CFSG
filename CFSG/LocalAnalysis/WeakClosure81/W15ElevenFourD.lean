@@ -23,7 +23,7 @@ theorem commutator_tSub15_le (c : Cfg1511 M V₀ V U S H P Q₀ p)
     (hYM : Y ≤ M) : ⁅tSub15 M V₀ V U P, Y⁆ ≤ iHull15 V₀ U H := by
   have hH := c.cex.hyp
   have hMC : M ≤ normalizer (F11.CTilde M V₀ V : Set G) :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer (cTilde_le_M M V₀ V)).1
+    (Subgroup.normal_subgroupOf_iff_le_normalizer (UniquenessCase.PartTwo.c8_cTilde_le M V₀ V)).1
       (cTilde_subgroupOf_normal hH.h6.elemAbelian hH.h6.normalizer_eq.symm.le
         hH.normalizer₀.symm.le)
   have hXN : X ≤ normalizer (iHull15 V₀ U H : Set G) :=

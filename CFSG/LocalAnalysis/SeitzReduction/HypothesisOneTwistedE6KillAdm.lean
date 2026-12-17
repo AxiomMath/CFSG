@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneTwistedE6KillBasic
+import CFSG.Shared.LieType.Chevalley.PositiveRootCollection
 
 public section
 
@@ -26,15 +27,6 @@ structure TwKillMin (i : Fin TwistTag.E6.tag.rank) (R : Set (Fin TwistTag.E6.tag
   mem : δ ∈ R
   deg_le : ∀ δ' ∈ R, twKillDeg i δ ≤ twKillDeg i δ'
   lev_le : ∀ δ' ∈ R, twKillDeg i δ' = twKillDeg i δ → twKillLev i δ ≤ twKillLev i δ'
-
-theorem twKill_height_perm (v : Fin TwistTag.E6.tag.rank → ℤ) :
-    height (permLattice TwistTag.E6.perm v) = height v :=
-  Equiv.sum_comp TwistTag.E6.perm.symm v
-
-theorem twKill_perm_single (i : Fin TwistTag.E6.tag.rank) :
-    permLattice TwistTag.E6.perm (Pi.single i 1 : Fin TwistTag.E6.tag.rank → ℤ) =
-      Pi.single (TwistTag.E6.perm i) 1 :=
-  permLattice_single _ i
 
 theorem twKill_perm_single_perm (i : Fin TwistTag.E6.tag.rank) :
     permLattice TwistTag.E6.perm (Pi.single (TwistTag.E6.perm i) 1 : Fin TwistTag.E6.tag.rank → ℤ) =
@@ -127,18 +119,6 @@ theorem twKill_mem_of_agree {J : Set (Fin TwistTag.E6.tag.rank)} {i : Fin TwistT
     · rw [e, twKillDeg_single (Or.inr rfl)] at hdv
       omega
 
-theorem twKill_perm_mem_parabolicPosRoots {J : Set (Fin TwistTag.E6.tag.rank)}
-    (hJ : ∀ j ∈ J, TwistTag.E6.perm j ∈ J) {δ : Fin TwistTag.E6.tag.rank → ℤ}
-    (hδ : δ ∈ parabolicPosRoots TwistTag.E6.tag J) :
-    permLattice TwistTag.E6.perm δ ∈ parabolicPosRoots TwistTag.E6.tag J := by
-  obtain ⟨⟨hδr, hδJ⟩, -, hδp⟩ := hδ
-  have hr := hδr.permLattice TwistTag.E6.cartan_perm
-  refine ⟨⟨hr, fun l hl => ?_⟩, hr, by rw [twKill_height_perm]; exact hδp⟩
-  simp only [permLattice, Function.comp_apply, twistedE6_perm_symm_apply]
-  refine hδJ _ fun h => hl ?_
-  have := hJ _ h
-  rwa [twistedE6_perm_perm] at this
-
 theorem twKill_perm_mem_sdiff {J : Set (Fin TwistTag.E6.tag.rank)}
     (hJ : ∀ j ∈ J, TwistTag.E6.perm j ∈ J) {i : Fin TwistTag.E6.tag.rank}
     {δ : Fin TwistTag.E6.tag.rank → ℤ}
@@ -150,16 +130,16 @@ theorem twKill_perm_mem_sdiff {J : Set (Fin TwistTag.E6.tag.rank)}
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at h ⊢
   rcases h with h | h
   · right
-    rw [← permLattice_twistedE6_perm_perm δ, h, twKill_perm_single]
+    rw [← HardMathSupport.Dickson.I271.TabBThreeL1.permLattice_perm_perm δ, h, twKill_perm_single]
   · left
-    rw [← permLattice_twistedE6_perm_perm δ, h, twKill_perm_single_perm]
+    rw [← HardMathSupport.Dickson.I271.TabBThreeL1.permLattice_perm_perm δ, h, twKill_perm_single_perm]
 
 theorem twKillAdm_top {J : Set (Fin TwistTag.E6.tag.rank)} (hJ : ∀ j ∈ J, TwistTag.E6.perm j ∈ J)
     {i : Fin TwistTag.E6.tag.rank} (hi : i ∈ J) :
     TwKillAdm J i (parabolicPosRoots TwistTag.E6.tag J \
       {Pi.single i 1, Pi.single (TwistTag.E6.perm i) 1}) := by
   refine ⟨subset_rfl, fun γ hγ δ hδ a b ha hb hr => ?_, fun δ hδ j hj hr => ?_⟩
-  · refine ⟨classKill_parabolicPosRoots_closed hγ hδ.1 ha hb hr, fun h => ?_⟩
+  · refine ⟨LieType.Chevalley.add_mem_parabolicPosRoots hγ hδ.1 ha hb hr, fun h => ?_⟩
     have hd : twKillDeg i (a • γ + b • δ) = 0 := by
       simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at h
       rcases h with h | h
@@ -181,7 +161,7 @@ theorem TwKillAdm.perm {J : Set (Fin TwistTag.E6.tag.rank)} (hJ : ∀ j ∈ J, T
     (hR : TwKillAdm J i R) : TwKillAdm J i {β | permLattice TwistTag.E6.perm β ∈ R} := by
   refine ⟨fun β hβ => ?_, fun γ hγ δ hδ a b ha hb hr => ?_, fun δ hδ j hj hr => ?_⟩
   · have h := twKill_perm_mem_sdiff hJ (hR.subset hβ)
-    rwa [permLattice_twistedE6_perm_perm] at h
+    rwa [HardMathSupport.Dickson.I271.TabBThreeL1.permLattice_perm_perm] at h
   · show permLattice TwistTag.E6.perm (a • γ + b • δ) ∈ R
     have e : permLattice TwistTag.E6.perm (a • γ + b • δ) =
         a • permLattice TwistTag.E6.perm γ + b • permLattice TwistTag.E6.perm δ := rfl
@@ -204,7 +184,7 @@ theorem TwKillAdm.perm {J : Set (Fin TwistTag.E6.tag.rank)} (hJ : ∀ j ∈ J, T
 theorem twKill_inter_perm_stable {R : Set (Fin TwistTag.E6.tag.rank → ℤ)} :
     ∀ β ∈ R ∩ {β | permLattice TwistTag.E6.perm β ∈ R},
       permLattice TwistTag.E6.perm β ∈ R ∩ {β | permLattice TwistTag.E6.perm β ∈ R} :=
-  fun β hβ => ⟨hβ.2, by show _ ∈ R; rw [permLattice_twistedE6_perm_perm]; exact hβ.1⟩
+  fun β hβ => ⟨hβ.2, by show _ ∈ R; rw [HardMathSupport.Dickson.I271.TabBThreeL1.permLattice_perm_perm]; exact hβ.1⟩
 
 theorem twKill_exists_min {J : Set (Fin TwistTag.E6.tag.rank)} {i : Fin TwistTag.E6.tag.rank}
     {R : Set (Fin TwistTag.E6.tag.rank → ℤ)} (hR : TwKillAdm J i R) (hne : R.Nonempty) :

@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGExcLeviRankD
 public import CFSG.LocalAnalysis.StandardType.GGExcLeviRankE
 public import CFSG.LocalAnalysis.StandardType.GGExcLeviRankProp
 public import CFSG.LocalAnalysis.StandardType.GGExcKGBorelTitsLevi
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatLeafProofE8Levi
 
 public section
 
@@ -54,7 +55,7 @@ theorem card_le_pow_three_subsystemGroup_e8delete2 {K : Type} [Field K] [Finite 
   have hE' : E ≤ subsystemGroup Tag.E8 K (({0} : Set (Fin Tag.E8.rank)) ∪ Set.range e8A6Node) :=
     hE.trans (subsystemGroup_mono hsub)
   rw [subsystemGroup_union] at hE'
-  have hcomm := commute_subsystemGroup_of_cartan_zero (K := K)
+  have hcomm := LocalAnalysis.GLTheoremA.commute_subsystemGroup_of_cartan_zero (K := K)
     (A := ({0} : Set (Fin Tag.E8.rank))) (B := Set.range e8A6Node) (by
       intro a ha b hb
       have ha0 : a = 0 := by simpa using ha
@@ -65,14 +66,14 @@ theorem card_le_pow_three_subsystemGroup_e8delete2 {K : Type} [Field K] [Finite 
       rcases hb' with rfl | rfl | rfl | rfl | rfl | rfl <;> decide)
   have hboundA : ∀ F : Subgroup (subsystemGroup Tag.E8 K ({0} : Set (Fin Tag.E8.rank))),
       IsElemAbelian p F → Nat.card F ≤ p ^ 0 :=
-    bound_subgroup_of_ambient (fun F hF hFel =>
+    LocalAnalysis.GLTheoremA.transfer_bound (fun F hF hFel =>
       card_le_pow_zero_subsystemGroup_e8node hp hp2 h3 0 hF hFel)
   have hboundB : ∀ F : Subgroup (subsystemGroup Tag.E8 K (Set.range e8A6Node)),
       IsElemAbelian p F → Nat.card F ≤ p ^ 2 :=
-    bound_subgroup_of_ambient (fun F hF hFel =>
+    LocalAnalysis.GLTheoremA.transfer_bound (fun F hF hFel =>
       card_le_pow_two_subsystemGroup_e8A6 hp hp2 h3 hF hFel)
   have h := CFSG.LocalAnalysis.GLTheoremA.card_le_pow_add_of_le_sup_of_not_dvd_inf (p := p) hp hcomm
-    (not_dvd_card_inf_subsystemGroup_e8 hp hpq hcomm) hboundA hboundB hE' hEel
+    (LocalAnalysis.GLTheoremA.not_dvd_card_inf_subsystemGroup_e8 hp hpq hcomm) hboundA hboundB hE' hEel
   exact h.trans (Nat.pow_le_pow_right hp.pos (by norm_num))
 
 theorem card_le_pow_three_subsystemGroup_e8delete3 {K : Type} [Field K] [Finite K] [CharP K 2]
@@ -89,7 +90,7 @@ theorem card_le_pow_three_subsystemGroup_e8delete3 {K : Type} [Field K] [Finite 
       (({1} : Set (Fin Tag.E8.rank)) ∪ (({0, 2} : Set (Fin Tag.E8.rank)) ∪ Set.range e8A4Node)) :=
     hE.trans (subsystemGroup_mono hsub)
   rw [subsystemGroup_union] at hE'
-  have hcomm₁ := commute_subsystemGroup_of_cartan_zero (K := K)
+  have hcomm₁ := LocalAnalysis.GLTheoremA.commute_subsystemGroup_of_cartan_zero (K := K)
     (A := ({1} : Set (Fin Tag.E8.rank)))
     (B := (({0, 2} : Set (Fin Tag.E8.rank)) ∪ Set.range e8A4Node)) (by
       intro a ha b hb
@@ -99,7 +100,7 @@ theorem card_le_pow_three_subsystemGroup_e8delete3 {K : Type} [Field K] [Finite 
       · rcases (by simpa using hb : b = 0 ∨ b = 2) with rfl | rfl <;> decide
       · have hb' := (mem_range_e8A4Node b).1 hb
         rcases hb' with rfl | rfl | rfl | rfl <;> decide)
-  have hcomm₂ := commute_subsystemGroup_of_cartan_zero (K := K)
+  have hcomm₂ := LocalAnalysis.GLTheoremA.commute_subsystemGroup_of_cartan_zero (K := K)
     (A := ({0, 2} : Set (Fin Tag.E8.rank))) (B := Set.range e8A4Node) (by
       intro a ha b hb
       have ha' : a = 0 ∨ a = 2 := by simpa using ha
@@ -107,25 +108,25 @@ theorem card_le_pow_three_subsystemGroup_e8delete3 {K : Type} [Field K] [Finite 
       rcases ha' with rfl | rfl <;> rcases hb' with rfl | rfl | rfl | rfl <;> decide)
   have hboundA : ∀ F : Subgroup (subsystemGroup Tag.E8 K ({1} : Set (Fin Tag.E8.rank))),
       IsElemAbelian p F → Nat.card F ≤ p ^ 0 :=
-    bound_subgroup_of_ambient (fun F hF hFel =>
+    LocalAnalysis.GLTheoremA.transfer_bound (fun F hF hFel =>
       card_le_pow_zero_subsystemGroup_e8node hp hp2 h3 1 hF hFel)
   have hboundB : ∀ F : Subgroup (subsystemGroup Tag.E8 K
       (({0, 2} : Set (Fin Tag.E8.rank)) ∪ Set.range e8A4Node)),
       IsElemAbelian p F → Nat.card F ≤ p ^ (1 + 1) :=
-    bound_subgroup_of_ambient (fun E hE hEel => by
+    LocalAnalysis.GLTheoremA.transfer_bound (fun E hE hEel => by
       have hE' : E ≤ subsystemGroup Tag.E8 K ({0, 2} : Set (Fin Tag.E8.rank)) ⊔
           subsystemGroup Tag.E8 K (Set.range e8A4Node) := by
         rw [← subsystemGroup_union]
         exact hE
       exact CFSG.LocalAnalysis.GLTheoremA.card_le_pow_add_of_le_sup_of_not_dvd_inf (p := p) hp hcomm₂
-        (not_dvd_card_inf_subsystemGroup_e8 hp hpq hcomm₂)
-        (bound_subgroup_of_ambient (fun G hG hGel =>
+        (LocalAnalysis.GLTheoremA.not_dvd_card_inf_subsystemGroup_e8 hp hpq hcomm₂)
+        (LocalAnalysis.GLTheoremA.transfer_bound (fun G hG hGel =>
           card_le_pow_one_subsystemGroup_e8A2 (i := 0) (j := 2) hp hp2 h3
             (by decide) (by decide) (by decide) ⟨3, by decide⟩ hG hGel))
-        (bound_subgroup_of_ambient (fun G hG hGel =>
+        (LocalAnalysis.GLTheoremA.transfer_bound (fun G hG hGel =>
           card_le_pow_one_subsystemGroup_e8A4 hp hp2 h3 hG hGel)) hE' hEel)
   have h := CFSG.LocalAnalysis.GLTheoremA.card_le_pow_add_of_le_sup_of_not_dvd_inf (p := p) hp hcomm₁
-    (not_dvd_card_inf_subsystemGroup_e8 hp hpq hcomm₁) hboundA hboundB hE' hEel
+    (LocalAnalysis.GLTheoremA.not_dvd_card_inf_subsystemGroup_e8 hp hpq hcomm₁) hboundA hboundB hE' hEel
   exact h.trans (Nat.pow_le_pow_right hp.pos (by norm_num))
 
 theorem card_le_pow_three_subsystemGroup_e8delete4 {K : Type} [Field K] [Finite K] [CharP K 2]
@@ -141,7 +142,7 @@ theorem card_le_pow_three_subsystemGroup_e8delete4 {K : Type} [Field K] [Finite 
   have hE' : E ≤ subsystemGroup Tag.E8 K (Set.range e8A4Node' ∪ Set.range e8A3Node) :=
     hE.trans (subsystemGroup_mono hsub)
   rw [subsystemGroup_union] at hE'
-  have hcomm := commute_subsystemGroup_of_cartan_zero (K := K)
+  have hcomm := LocalAnalysis.GLTheoremA.commute_subsystemGroup_of_cartan_zero (K := K)
     (A := Set.range e8A4Node') (B := Set.range e8A3Node) (by
       intro a ha b hb
       have ha' := (mem_range_e8A4Node' a).1 ha
@@ -150,14 +151,14 @@ theorem card_le_pow_three_subsystemGroup_e8delete4 {K : Type} [Field K] [Finite 
         rcases hb' with rfl | rfl | rfl <;> decide)
   have hboundA : ∀ F : Subgroup (subsystemGroup Tag.E8 K (Set.range e8A4Node')),
       IsElemAbelian p F → Nat.card F ≤ p ^ 1 :=
-    bound_subgroup_of_ambient (fun F hF hFel =>
+    LocalAnalysis.GLTheoremA.transfer_bound (fun F hF hFel =>
       card_le_pow_one_subsystemGroup_e8A4' hp hp2 h3 hF hFel)
   have hboundB : ∀ F : Subgroup (subsystemGroup Tag.E8 K (Set.range e8A3Node)),
       IsElemAbelian p F → Nat.card F ≤ p ^ 1 :=
-    bound_subgroup_of_ambient (fun F hF hFel =>
+    LocalAnalysis.GLTheoremA.transfer_bound (fun F hF hFel =>
       card_le_pow_one_subsystemGroup_e8A3 hp hp2 h3 hF hFel)
   have h := CFSG.LocalAnalysis.GLTheoremA.card_le_pow_add_of_le_sup_of_not_dvd_inf (p := p) hp hcomm
-    (not_dvd_card_inf_subsystemGroup_e8 hp hpq hcomm) hboundA hboundB hE' hEel
+    (LocalAnalysis.GLTheoremA.not_dvd_card_inf_subsystemGroup_e8 hp hpq hcomm) hboundA hboundB hE' hEel
   exact h.trans (Nat.pow_le_pow_right hp.pos (by norm_num))
 
 theorem card_le_pow_three_subsystemGroup_e8delete5 {K : Type} [Field K] [Finite K] [CharP K 2]
@@ -173,7 +174,7 @@ theorem card_le_pow_three_subsystemGroup_e8delete5 {K : Type} [Field K] [Finite 
   have hE' : E ≤ subsystemGroup Tag.E8 K (Set.range e8D5Node ∪ Set.range e8A2Node) :=
     hE.trans (subsystemGroup_mono hsub)
   rw [subsystemGroup_union] at hE'
-  have hcomm := commute_subsystemGroup_of_cartan_zero (K := K)
+  have hcomm := LocalAnalysis.GLTheoremA.commute_subsystemGroup_of_cartan_zero (K := K)
     (A := Set.range e8D5Node) (B := Set.range e8A2Node) (by
       intro a ha b hb
       have ha' := (mem_range_e8D5Node a).1 ha
@@ -182,18 +183,18 @@ theorem card_le_pow_three_subsystemGroup_e8delete5 {K : Type} [Field K] [Finite 
         rcases hb' with rfl | rfl <;> decide)
   have hboundA : ∀ F : Subgroup (subsystemGroup Tag.E8 K (Set.range e8D5Node)),
       IsElemAbelian p F → Nat.card F ≤ p ^ 2 :=
-    bound_subgroup_of_ambient (fun F hF hFel =>
+    LocalAnalysis.GLTheoremA.transfer_bound (fun F hF hFel =>
       card_le_pow_two_subsystemGroup_e8D5 hp hp2 h3 hF hFel)
   have hboundB : ∀ F : Subgroup (subsystemGroup Tag.E8 K (Set.range e8A2Node)),
       IsElemAbelian p F → Nat.card F ≤ p ^ 1 :=
-    bound_subgroup_of_ambient (fun E hE hEel => by
+    LocalAnalysis.GLTheoremA.transfer_bound (fun E hE hEel => by
       have hE' : E ≤ subsystemGroup Tag.E8 K ({6, 7} : Set (Fin Tag.E8.rank)) := by
         rw [← e8A2Node_range]
         exact hE
       exact card_le_pow_one_subsystemGroup_e8A2 (i := 6) (j := 7) hp hp2 h3
         (by decide) (by decide) (by decide) ⟨5, by decide⟩ hE' hEel)
   have h := CFSG.LocalAnalysis.GLTheoremA.card_le_pow_add_of_le_sup_of_not_dvd_inf (p := p) hp hcomm
-    (not_dvd_card_inf_subsystemGroup_e8 hp hpq hcomm) hboundA hboundB hE' hEel
+    (LocalAnalysis.GLTheoremA.not_dvd_card_inf_subsystemGroup_e8 hp hpq hcomm) hboundA hboundB hE' hEel
   exact h.trans (Nat.pow_le_pow_right hp.pos (by norm_num))
 
 theorem card_le_pow_three_subsystemGroup_e8delete6 {K : Type} [Field K] [Finite K] [CharP K 2]
@@ -209,7 +210,7 @@ theorem card_le_pow_three_subsystemGroup_e8delete6 {K : Type} [Field K] [Finite 
   have hE' : E ≤ subsystemGroup Tag.E8 K (Set.range e8E6Node ∪ ({7} : Set (Fin Tag.E8.rank))) :=
     hE.trans (subsystemGroup_mono hsub)
   rw [subsystemGroup_union] at hE'
-  have hcomm := commute_subsystemGroup_of_cartan_zero (K := K)
+  have hcomm := LocalAnalysis.GLTheoremA.commute_subsystemGroup_of_cartan_zero (K := K)
     (A := Set.range e8E6Node) (B := ({7} : Set (Fin Tag.E8.rank))) (by
       intro a ha b hb
       have ha' := (mem_range_e8E6Node a).1 ha
@@ -218,14 +219,14 @@ theorem card_le_pow_three_subsystemGroup_e8delete6 {K : Type} [Field K] [Finite 
       rcases ha' with rfl | rfl | rfl | rfl | rfl | rfl <;> decide)
   have hboundA : ∀ F : Subgroup (subsystemGroup Tag.E8 K (Set.range e8E6Node)),
       IsElemAbelian p F → Nat.card F ≤ p ^ 3 :=
-    bound_subgroup_of_ambient (fun F hF hFel =>
+    LocalAnalysis.GLTheoremA.transfer_bound (fun F hF hFel =>
       card_le_pow_three_subsystemGroup_e8E6 hp hp2 h3 hF hFel)
   have hboundB : ∀ F : Subgroup (subsystemGroup Tag.E8 K ({7} : Set (Fin Tag.E8.rank))),
       IsElemAbelian p F → Nat.card F ≤ p ^ 0 :=
-    bound_subgroup_of_ambient (fun F hF hFel =>
+    LocalAnalysis.GLTheoremA.transfer_bound (fun F hF hFel =>
       card_le_pow_zero_subsystemGroup_e8node hp hp2 h3 7 hF hFel)
   have h := CFSG.LocalAnalysis.GLTheoremA.card_le_pow_add_of_le_sup_of_not_dvd_inf (p := p) hp hcomm
-    (not_dvd_card_inf_subsystemGroup_e8 hp hpq hcomm) hboundA hboundB hE' hEel
+    (LocalAnalysis.GLTheoremA.not_dvd_card_inf_subsystemGroup_e8 hp hpq hcomm) hboundA hboundB hE' hEel
   exact h.trans (Nat.pow_le_pow_right hp.pos (by norm_num))
 
 theorem card_le_pow_three_subsystemGroup_e8delete7 {K : Type} [Field K] [Finite K] [CharP K 2]
@@ -235,7 +236,7 @@ theorem card_le_pow_three_subsystemGroup_e8delete7 {K : Type} [Field K] [Finite 
     (hEel : IsElemAbelian p E) : Nat.card E ≤ p ^ 3 := by
   have hsub : ({j : Fin Tag.E8.rank | j ≠ 7} : Set _) ⊆ e8LeviE7 := by
     intro j hj
-    exact (mem_range_e8E7Node j).2 hj
+    exact (LocalAnalysis.GLTheoremA.mem_range_e8E7Node j).2 hj
   exact card_le_pow_three_subsystemGroup_e8E7 hp hp2 h3
     (hE.trans (subsystemGroup_mono hsub)) hEel
 

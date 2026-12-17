@@ -5,6 +5,7 @@ public import CFSG.Assembly.LargeEvenDefs
 import CFSG.LocalAnalysis.StandardType.GGLinearTorusCompSUComp
 import CFSG.LocalAnalysis.StandardType.GGLinearFusionSURepairBlock
 import CFSG.LocalAnalysis.StandardType.GGSixSeventeenWitSU
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -206,7 +207,7 @@ private theorem GGSecFiveBPermUniLFrame.mem_of_forall_coord_eq
     have hdisj : Disjoint (LinTorus.diagClass S δ i) (LinTorus.diagClass S δ i₀) := by
       rw [Finset.disjoint_iff_inter_eq_empty]
       by_contra hne
-      have hCI := diagClass_eq_of_inter_nonempty (Finset.nonempty_iff_ne_empty.mpr hne)
+      have hCI := diagClass_eq_of_inter_nonempty (Finset.ne_empty_iff_nonempty.mp hne)
       exact hiI (hCI ▸ hiC)
     exact (GGSecFiveBPermUniLFrame.not_disjoint_diagClass_of_layer
       (ψ := ψ) (S := S) (δ := δ) (J := J) hK hf hker hδ hJ hJL hJI hC2) hdisj
@@ -376,7 +377,7 @@ private theorem GGSecFiveBPermUniLFrame.eq_of_scalar_diag_swap {d : Fin n → K�
       ((d k : K) * (((d (Equiv.swap i j k))⁻¹ : Kˣ) : K)) = c) :
     d i = d j := by
   obtain ⟨c, hc⟩ := hc
-  obtain ⟨k, hki, hkj⟩ := LineU.exists_not_mem_two hn i j
+  obtain ⟨k, hki, hkj⟩ := exists_ne_ne hn i j
   have hc1 : c = 1 := by
     have h := hc k
     rw [Equiv.swap_apply_of_ne_of_ne hki hkj] at h
@@ -425,7 +426,7 @@ private theorem GGSecFiveBPermUniLFrame.four_le_card_diagClass_of_component_two
     @Group.isSolvable_of_isSolvable_injective ↥J
       ↥((TableBUE.blockSU (K := K) (n := 1) (LinTorus.diagClass S δ i)).map ψ) _ _
       (Subgroup.inclusion hiJ) (Subgroup.inclusion_injective hiJ) hsolv
-  exact CFSG.LocalAnalysis.ComponentInitial.not_isSolvable_of_isQuasisimple
+  exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable
     ((CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native ↥J).mp hJq)
     hsolvJ
 

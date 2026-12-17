@@ -10,6 +10,7 @@ public import CFSG.RankThree.PartOne.S12K.OrdRigid
 public import CFSG.Adapters.LieModelOrders
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P20d
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22rj
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.CanonicalLocalObstruction
 
 public section
 
@@ -46,7 +47,7 @@ private theorem uc22s23pc_component
     exact h ⟨x, y, hxy⟩
   have hAq : CFSG.Open.IsQuasisimple A := uc22p22a_isQuasisimple_of_simple hAab'
   have hAperf : Group.IsPerfect A := ⟨hAq.1⟩
-  have hYM : Y ≤ M := uc22p21c_Hinf_le M
+  have hYM : Y ≤ M := uc22s209_hinf_le M
   have hYnorm : (Y.subgroupOf M).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hYM).2 (uc22p22m_le_normalizer_Hinf M)
   have hHY : H ≤ Y := Subgroup.map_subtype_le _
@@ -94,7 +95,7 @@ private theorem uc22s23pc_component
     intro n
     rw [Group.IsPerfect.derivedSeries_eq_top]
     exact Subgroup.mem_top x
-  have hmap := uc22p21c_map_perfectResidual (ψA.comp (Subgroup.inclusion hHY)) hf
+  have hmap := GH74.GLS.Stage2.Bender.Thm2.L102.map_perfectResidual_of_surjective (ψA.comp (Subgroup.inclusion hHY)) hf
   have hK_surj : ∀ a : A, ∃ y : ↥Y, (y : G) ∈ K ∧ ψA y = a := by
     intro a
     have ha : a ∈ (CFSG.perfectResidual ↥H).map (ψA.comp (Subgroup.inclusion hHY)) := by
@@ -103,7 +104,7 @@ private theorem uc22s23pc_component
     obtain ⟨h, hh, hha⟩ := Subgroup.mem_map.1 ha
     refine ⟨Subgroup.inclusion hHY h, ?_, hha⟩
     exact uc22p21c_mem_Hinf.2 ⟨h, hh, rfl⟩
-  have hKH : K ≤ H := uc22p21c_Hinf_le H
+  have hKH : K ≤ H := uc22s209_hinf_le H
   have hKnormH : (K.subgroupOf H).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hKH).2 (uc22p22m_le_normalizer_Hinf H)
   have hKY : CFSG.Open.IsSubnormal K Y :=
@@ -176,13 +177,13 @@ theorem exists_two_calC_of_bar2_hinf_prod {M : Subgroup G} {A B : Type} [Group A
     obtain ⟨a, ha1⟩ := exists_ne (1 : A)
     obtain ⟨y, hyKA, hya⟩ := hAsurj a
     have hyY : (y : G) ∈ Hinf M := hKAleY hyKA
-    have hyM : (y : G) ∈ M := (uc22p21c_Hinf_le M) hyY
+    have hyM : (y : G) ∈ M := (uc22s209_hinf_le M) hyY
     have hmem : uc22p21cPi M ⟨(y : G), hyM⟩ ∈ barImage M KA :=
       uc22p21c_mem_barImage.2 ⟨⟨(y : G), hyM⟩, hyKA, rfl⟩
     rw [hEq] at hmem
     obtain ⟨b, hbKB, hbeq⟩ := uc22p21c_mem_barImage.1 hmem
     have hbY : (b : G) ∈ Hinf M := hKBleY hbKB
-    have hbM : (b : G) ∈ M := (uc22p21c_Hinf_le M) hbY
+    have hbM : (b : G) ∈ M := (uc22s209_hinf_le M) hbY
     have hdiffM : ((b : G)⁻¹ * (y : G)) ∈ pCoreOf 2 M := by
       have h1 : (b : ↥M)⁻¹ * ⟨(y : G), hyM⟩ ∈ CFSG.pCore 2 ↥M :=
         (QuotientGroup.eq).1 hbeq
@@ -197,7 +198,7 @@ theorem exists_two_calC_of_bar2_hinf_prod {M : Subgroup G} {A B : Type} [Group A
     have hNnorm : Hinf M ≤ normalizer ((pCoreOf 2 M ⊓ Hinf M : Subgroup G) : Set G) := by
       intro z hz
       exact Subgroup.inf_normalizer_le_normalizer_inf
-        ⟨hMnorm ((uc22p21c_Hinf_le M) hz), Subgroup.le_normalizer hz⟩
+        ⟨hMnorm ((uc22s209_hinf_le M) hz), Subgroup.le_normalizer hz⟩
     have hle : pCoreOf 2 M ⊓ Hinf M ≤ pCoreOf 2 (Hinf M) :=
       CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_right hNnorm
         ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 M).to_le inf_le_left)
@@ -243,7 +244,7 @@ private theorem uc22s23pc_false_isL2_isU3 {X : Type} [Group X] {a n : ℕ}
   exact CFSG.Timmesfeld.Orders.ordA_ne_ordTwistedA (n := 1) (f := a) (u := 2) (g := n)
     (by norm_num) ha1 (by norm_num) (by omega) (h1.symm.trans h2)
 
-private theorem uc22s23pc_false_isSz_isL2 {X : Type} [Group X] {a n : ℕ}
+public theorem uc22s23pc_false_isSz_isL2 {X : Type} [Group X] {a n : ℕ}
     (hS : IsSz X a) (hL : IsL2 X n) : False :=
   CFSG.LocalAnalysis.EvenBN.GMSK.not_three_dvd_card_of_lieModel_twistedB2 hS
     (CFSG.Open.StatedAPI.three_dvd_card_of_statedClassicalModel_psl_two_two

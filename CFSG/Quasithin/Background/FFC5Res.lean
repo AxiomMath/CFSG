@@ -94,12 +94,9 @@ theorem res_compat (g : ↥G₂) (w : ↥(fixV G₁)) :
     (fixV G₁).subtype (((resEquiv h.stab h.faithful g : ↥(autSub G₂ (fixV G₁))) :
       MulAut ↥(fixV G₁)) w) = (g : MulAut V) ((fixV G₁).subtype w) := rfl
 
-theorem map_top_eq : (⊤ : Subgroup ↥(fixV G₁)).map (fixV G₁).subtype = fixV G₁ :=
-  SplitTransport.map_top_eq
-
 include h in
 theorem fixV_eq : fixV G = fixV G₁ ⊓ fixV G₂ := by
-  rw [← h.sup, fixV_sup]
+  rw [← h.sup, LocalAnalysis.RankThreeUC.fixV_sup_RT]
 
 include h in
 theorem map_fixV_eq :
@@ -109,7 +106,7 @@ theorem map_fixV_eq :
 include h in
 theorem map_commV_eq :
     (commV (autSub G₂ (fixV G₁))).map (fixV G₁).subtype = commV G₂ := by
-  rw [commV_eq_commSub, map_commSub_autSub h.stab, map_top_eq,
+  rw [commV_eq_commSub, map_commSub_autSub h.stab, SplitTransport.map_top_eq,
     commSub_eq_commV h.dec_sup h.triv₁]
 
 include h in

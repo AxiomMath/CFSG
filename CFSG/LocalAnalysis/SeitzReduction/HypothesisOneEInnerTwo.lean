@@ -184,7 +184,7 @@ theorem posUnipotent_le_closure_odd_E_two (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = 
     rw [e]
     exact commutator_mem_commutator (hgen a ha hga) (hgen b hb hgb)
   have hU : u ∈ P := mem_of_mem_posUnipotent_of_forall_pinnedX (fun γ hγ hγp c => by
-    rcases eq_zero_or_eq_one_of_card_eq_two hK c with rfl | rfl
+    rcases ClassicalInvolution.WeakCT.eq_zero_or_one_of_card_two hK c with rfl | rfl
     · convert one_mem P
       rw [OneMemClass.coe_one]
       exact pinnedX_zero τ K γ

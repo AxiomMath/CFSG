@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.L34GL32
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.L34Size
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -22,27 +25,6 @@ theorem eq_one_of_isPGroup_of_odd {H : Type} [Group H] (hH : IsPGroup 2 H) {g : 
     (Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr hg)).symm
   have h1 : orderOf g = 1 := Nat.Coprime.eq_one_of_dvd hcop hd
   exact orderOf_eq_one_iff.mp h1
-
-theorem mem_normalizer_of_forall_commute {U : Subgroup G} {b : G} (h : ∀ v ∈ U, b * v = v * b) :
-    b ∈ normalizer (U : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro u
-  have hc : ∀ v ∈ U, b * v * b⁻¹ = v := fun v hv => by
-    calc b * v * b⁻¹ = (v * b) * b⁻¹ := by rw [← h v hv]
-      _ = v := by group
-  constructor
-  · intro hu
-    rw [hc u hu]
-    exact hu
-  · intro hu
-    have hv := h _ hu
-    have h2 : b⁻¹ * (b * u * b⁻¹) * b = b * u * b⁻¹ := by
-      calc b⁻¹ * (b * u * b⁻¹) * b = b⁻¹ * ((b * u * b⁻¹) * b) := by group
-        _ = b⁻¹ * (b * (b * u * b⁻¹)) := by rw [← hv]
-        _ = b * u * b⁻¹ := by group
-    have e : u = b⁻¹ * (b * u * b⁻¹) * b := by group
-    rw [e, h2]
-    exact hu
 
 theorem conjAut_pow {K : Subgroup G} {b : G} (α : MulAut ↥K)
     (hα : ∀ k : ↥K, ((α k : ↥K) : G) = b⁻¹ * (k : G) * b) (n : ℕ) (k : ↥K) :
@@ -89,7 +71,7 @@ theorem A3A3K.eq_one_of_odd_of_mem_B
     (hbK : b ∈ Subgroup.centralizer (K : Set G)) (hodd : Odd (orderOf b)) : b = 1 := by
   have hUK : blockU L ≤ K := hK.isA4.le.trans hK.L_le_K
   have hbU : b ∈ normalizer (blockU L : Set G) :=
-    mem_normalizer_of_forall_commute fun v hv => (Subgroup.mem_centralizer_iff.mp hbK v (hUK hv)).symm
+    normalizer_of_commute fun v hv => (Subgroup.mem_centralizer_iff.mp hbK v (hUK hv)).symm
   have hbN : b ∈ normalizer ((conjR K s : Subgroup G) : Set G) :=
     hK.normalizer_blockU_le hD h27_1 hI hc hbU
   obtain ⟨β, hβ⟩ := exists_conjAut hbN
@@ -173,7 +155,7 @@ theorem A3A3K.mem_K_of_odd
   have hbrK : b ^ r ∈ K := by rw [hbr]; exact pow_mem k.2 _
   have hbrC : b ^ r ∈ Subgroup.centralizer (K : Set G) := Subgroup.pow_mem _ hbK _
   have hbr1 : b ^ r = 1 :=
-    BenderBranch.eq_one_of_commute_of_simple hK.isSimpleGroup hK.nonabelian hbrK fun y hy =>
+    linodd_eq_one_of_central hK.isSimpleGroup hK.nonabelian hbrK fun y hy =>
       (Subgroup.mem_centralizer_iff.mp hbrC y hy)
   have hbodd : Odd (orderOf b) :=
     Odd.of_dvd_nat (hrdef ▸ hodd : Odd r) (orderOf_dvd_of_pow_eq_one hbr1)

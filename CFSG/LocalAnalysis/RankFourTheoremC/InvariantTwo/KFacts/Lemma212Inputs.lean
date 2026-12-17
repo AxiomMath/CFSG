@@ -29,3 +29,15 @@ open CFSG.Open Subgroup
           (a : ZMod p) = b ∨ (b : ZMod p) = 1
 
 end CFSG.LocalAnalysis.RankFourTheoremC
+
+end
+
+namespace CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.I291
+
+public theorem isLinearOrUnitaryAt_of_mulEquiv {p : ℕ} {A B : Type} [Group A] [Group B] (e : A ≃* B)
+    (h : IsLinearOrUnitaryAt p A) : IsLinearOrUnitaryAt p B := by
+  rcases h with ⟨n, K, _, _, h1, h2, ⟨e'⟩⟩ | ⟨n, q, K, _, _, h0, h1, h2, ⟨e'⟩⟩
+  · exact Or.inl ⟨n, K, inferInstance, inferInstance, h1, h2, ⟨e.symm.trans e'⟩⟩
+  · exact Or.inr ⟨n, q, K, inferInstance, inferInstance, h0, h1, h2, ⟨e.symm.trans e'⟩⟩
+
+end CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.I291

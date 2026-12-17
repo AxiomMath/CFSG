@@ -6,6 +6,10 @@ import CFSG.Quasithin.Vol2.Ch5Sec2LocalLem528STr
 import CFSG.Quasithin.H13.U4ParOuterFacts
 public import CFSG.Quasithin.Recognition.F112WSetup
 public import CFSG.Quasithin.Vol2.Ch3Sec2Lem328Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -75,11 +79,11 @@ theorem inf_centralizer_equiv (e : ↥G' ≃* ↥M) (t : ↥G') :
     M.subtype_injective.comp e.injective
   set C := K' ⊓ Subgroup.centralizer ({t} : Set ↥G') with hC
   have e1 : perfectCore G' ⊓ Subgroup.centralizer ({(t : G)} : Set G) = C.map G'.subtype := by
-    rw [hC, U4Par.map_inf_centralizer_singleton hg, ← hKg]
+    rw [hC, map_inf_centralizer_singleton_of_injective hg, ← hKg]
     rfl
   have e2 : perfectCore M ⊓ Subgroup.centralizer ({((e t : ↥M) : Y)} : Set Y) =
       C.map (M.subtype.comp e.toMonoidHom) := by
-    rw [hC, U4Par.map_inf_centralizer_singleton hf, ← hKf]
+    rw [hC, map_inf_centralizer_singleton_of_injective hf, ← hKf]
     rfl
   exact ⟨(MulEquiv.subgroupCongr e1).trans ((C.equivMapOfInjective _ hg).symm.trans
     ((C.equivMapOfInjective _ hf).trans (MulEquiv.subgroupCongr e2.symm)))⟩
@@ -159,7 +163,7 @@ theorem mem_pCoreOf_of_le_centralizer {G : Type} [Group G] [Finite G] {X : Subgr
     w ∈ pCoreOf 2 X := by
   have hle : Subgroup.zpowers w ≤ X := Subgroup.zpowers_le.mpr hw
   have hp : IsPGroup 2 ↥(Subgroup.zpowers w) :=
-    isPGroup_zpowers_of_pow (k := 1) (by rw [pow_one, pow_two, hw2])
+    GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := 1) (by rw [pow_one, pow_two, hw2])
   have hnorm : ((Subgroup.zpowers w).subgroupOf X).Normal := ⟨fun n hn g => by
     rw [Subgroup.mem_subgroupOf] at hn ⊢
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hn
@@ -250,10 +254,10 @@ theorem stmt5_2_6_U4ext_of (h331 : Stmt3_3_1) (hR : L2RankOneSylowFact)
     (U4Par.exists_embedding (Or.inr ⟨Y₀, inferInstance, ι, hY₀, hι, hidx⟩)).1
   have hψ₀ : Function.Injective (ι.comp e.toMonoidHom) := hι.comp e.injective
   have hidx₀ : (ι.comp e.toMonoidHom).range.index ≤ 2 := by
-    rw [F431.U42.Am.range_comp_mulEquiv, hidx]
+    rw [range_comp_mulEquiv, hidx]
   obtain ⟨ψ, hψ, hrange, hU⟩ := U4V.exists_adapted hK' hψ₀ hidx₀ hpair.1
   have hidx2 : ψ.range.index = 2 := by
-    rw [hrange, F431.U42.Am.range_comp_mulEquiv]
+    rw [hrange, range_comp_mulEquiv]
     exact hidx
   rw [← hrange] at hidx₀ hU
   have hC : Subgroup.centralizer (ψ.range : Set Yh) = ⊥ := by
@@ -288,7 +292,7 @@ theorem stmt5_2_6_U4ext_of (h331 : Stmt3_3_1) (hR : L2RankOneSylowFact)
     exact isSpecialPow_model (isoφ2 Φ) hsp'
   obtain ⟨hM₂, hM₂ψ, -, -⟩ := U4Par.recog_aux hK' hf ψ hψ hidx₀ hpair hU hsp₂
   obtain ⟨i₁, hM₁N, hM₁R⟩ :=
-    U4V.inf_eq_of_adapted hK' ψ hψ hidx₀ (U4V.isYAmalgamPair_swap hpair) hU
+    U4V.inf_eq_of_adapted hK' ψ hψ hidx₀ (F431.yamPair_symm hpair) hU
   have hM₁ : Mh₁ = Subgroup.normalizer (((U4Par.parP2 hK').map ψ : Subgroup Yh) : Set Yh) ∧
       Mh₁ ⊓ ψ.range = (U4Par.parP2 hK').map ψ := by
     fin_cases i₁

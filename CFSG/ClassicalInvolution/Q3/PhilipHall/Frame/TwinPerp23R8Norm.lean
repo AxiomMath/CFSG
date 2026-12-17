@@ -84,7 +84,7 @@ theorem p23_cu_frattini (hT : Thm4RTwinBelow 3 n) {Y : Type} [Group Y] [Finite Y
   set gx : ↥C := ⟨x, hx⟩ with hgx
   have hA := secImg_mem_secFam hJ₁
   have hmap := TwinExitPf10.secAut_map_secFam hΩ hc2 gx hA
-  have h1 := TwinPerpV3.isUniqueInvolution_map_mulEquiv
+  have h1 := Q8P.Asc77.P25R.EndL.isUniqueInvolution_map_equiv
     (TwinExitPf6.secAut (Om R) u hΩ hc2 gx) hzz₁
   have key : ∃ y₀ : ↥H, TwinExitPf6.secAut (Om R) u hΩ hc2 gx tb =
       QuotientGroup.mk y₀ * tb * (QuotientGroup.mk y₀)⁻¹ := by

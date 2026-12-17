@@ -2,6 +2,8 @@ module
 
 public import CFSG.Certificates.Kernel.GilmanCensus.RankSound
 import all Certificates.Data.Census
+import CFSG.Init.Control.Id
+import CFSG.Init.Data.List.Control
 
 public section
 
@@ -59,15 +61,15 @@ theorem detInt_fold (M : Array (Array Int)) :
       unfold dBody dElim
       dsimp only
       split
-      · rw [forIn_yield (fun q i => if (q.isNone && s.2.1[i]![k]! != 0) = true then some i else q)
-          _ (fun i q => by split <;> rfl), foldl_first, idBind]
+      · rw [CFSG.forIn_yield (fun q i => if (q.isNone && s.2.1[i]![k]! != 0) = true then some i else q)
+          _ (fun i q => by split <;> rfl), foldl_first, CFSG.idBind]
         cases List.find? (fun i => s.2.1[i]![k]! != 0) (List.range' (k + 1) (M.size - (k + 1))) with
         | none => rfl
         | some i =>
           dsimp only
-          rw [idBind, List.forIn_pure_yield_eq_foldl]
+          rw [CFSG.idBind, List.forIn_pure_yield_eq_foldl]
           rfl
-      · rw [idBind, List.forIn_pure_yield_eq_foldl]
+      · rw [CFSG.idBind, List.forIn_pure_yield_eq_foldl]
         rfl
 
 @[expose] def dRowL (n k : Nat) (prev : Int) (rowk rowi : List Int) : List Int :=

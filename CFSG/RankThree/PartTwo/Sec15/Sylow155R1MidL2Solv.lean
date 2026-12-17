@@ -5,6 +5,8 @@ public import CFSG.Open.PGLModelDefs
 import CFSG.RankThree.PartTwo.Sec4.ProjSLEquiv
 import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionSquareFieldFullAutomorphism
 import TauCeti.LinearAlgebra.Matrix.Commute
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -12,9 +14,8 @@ namespace CFSG.RankThree.PartTwo.Sec15.Sylow155R1
 
 open scoped MatrixGroups
 open CFSG.ComponentClassification.OuterAutomorphisms (inner)
-open CFSG.ProperTwoGeneratedCore.LocalCriterionSquareField
-  (sl2_center_eq_bot sl2EquivPSL2 mulAutToRingAut inner_eq_ker_mulAutToRingAut
-    ringAut_card_and_cyclic)
+open CFSG.ProperTwoGeneratedCore.LocalCriterionSquareField (sl2EquivPSL2 mulAutToRingAut
+  inner_eq_ker_mulAutToRingAut ringAut_card_and_cyclic)
 
 section Aux
 
@@ -30,7 +31,7 @@ private theorem not_mem_range_scalar_of_orderOf_three [CharP F 2] {y : SL(2, F)}
     simpa [Matrix.scalar_apply, Matrix.det_diagonal, pow_two] using h
   have hmem : y ∈ Subgroup.center SL(2, F) :=
     Matrix.SpecialLinearGroup.mem_center_iff.mpr ⟨c, hdet, hc⟩
-  rw [sl2_center_eq_bot, Subgroup.mem_bot] at hmem
+  rw [ShultStronglyClosedTI.linearCover_sl_center_eq_bot, Subgroup.mem_bot] at hmem
   rw [hmem, orderOf_one] at hy
   exact absurd hy (by decide)
 

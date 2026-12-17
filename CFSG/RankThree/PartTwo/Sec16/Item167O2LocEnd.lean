@@ -54,7 +54,7 @@ theorem false_of_pCore_le_theta {Y₀ J : Subgroup G}
       simpa [W] using (Subgroup.map_comap_le (f := inc) (H := OJ))
     rw [← Subgroup.card_map_of_injective (f := inc) (K := W)
       (Subgroup.inclusion_injective hYJ)]
-    exact Odd.of_dvd_nat (CFSG.ABGLocalTools.odd_card_oddCore (H := ↥J))
+    exact Odd.of_dvd_nat (SP.Local.zstar_odd_card_oddCore (H := ↥J))
       (Subgroup.card_dvd_of_le hmap)
   have hWQ : W ⊓ Q = ⊥ := by
     have hQ2 : IsPGroup 2 Q := by
@@ -205,7 +205,7 @@ theorem pCore_le_theta_of_alt {A N L Y₀ J : Subgroup G} [(Sec14.ker148 A N).No
       hQG2.comap_of_injective (N ⊔ A).subtype (N ⊔ A).subtype_injective
     exact hsub.map (QuotientGroup.mk' (Sec14.ker148 A N))
   have hLQ : L ≤ Subgroup.normalizer (QG : Set G) :=
-    hLY.trans (CFSG.RankThree.GroupTheory.SteinbergBY.le_normalizer_inSubgroup_pCore 2 Y₀)
+    hLY.trans (LocalAnalysis.GorensteinLyons.le_normalizer_inSubgroup_pCore 2 Y₀)
   have hKT : K ≤ Subgroup.normalizer (T : Set ↥X) := by
     have hImgNorm : Sec14.img148 A N L ≤
         Subgroup.normalizer (Sec14.img148 A N QG : Set _) :=

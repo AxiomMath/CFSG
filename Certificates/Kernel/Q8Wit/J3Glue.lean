@@ -8,6 +8,8 @@ public import CFSG.Certificates.Kernel.Q8WitP2Sound
 public import CFSG.Certificates.Kernel.OrbRow.WordChunk
 public import Certificates.Kernel.Q16J3.Glue
 public import Certificates.Kernel.J3Dc.Final
+import CFSG.Mathlib.Data.Array
+import CFSG.Shared.Certificates.Kernel.Census.J3.Text
 
 public section
 
@@ -43,7 +45,7 @@ theorem prepPG {l : ℕ} (hl : l < 8) :
 theorem genS {k : ℕ} (hk : k < J3Q.ng) : InS (J3Q.G k) := by
   obtain ⟨hs, he⟩ := CFSG.KC.E81K.map_get wordsQ
   have hk' : k < j3Wit.syl.qW.size := by rw [hs]; exact hk
-  have hlet := CFSG.KC.E81K.letters_of_toList lettersQ k hk'
+  have hlet := CFSG.letters_of_toList lettersQ k hk'
   refine ⟨allN_spec J3Q.g k hk, ?_⟩
   refine ⟨(j3Wit.syl.qW[k]!.map fun l => tp 6156 (j3CentTbl (l + 1))).prod, ?_, ?_⟩
   · apply Subgroup.list_prod_mem

@@ -18,34 +18,6 @@ open CFSG.Blueprint.Chevalley (Tag TwistTag ModGL adjointGroup)
 
 section InnerL
 
-private lemma w6L_isElemAbelian_comap {G H : Type*} [Group G] [Group H] {p : ℕ} {f : G →* H}
-    (hf : Function.Injective f) {E : Subgroup H} (hE : IsElemAbelian p E) :
-    IsElemAbelian p (E.comap f) := by
-  refine ⟨?_, ?_⟩
-  · rw [isMulCommutative_iff]
-    intro x y
-    apply Subtype.ext
-    show (x : G) * (y : G) = (y : G) * (x : G)
-    apply hf
-    rw [map_mul, map_mul]
-    exact congrArg Subtype.val ((isMulCommutative_iff.mp hE.1) ⟨f x, x.2⟩ ⟨f y, y.2⟩)
-  · intro x hx
-    apply hf
-    rw [map_pow, map_one]
-    exact hE.2 (f x) hx
-
-private lemma w6L_map_subtype_le_normalizer {X : Type*} [Group X] {H : Subgroup X}
-    {E T : Subgroup ↥H} (h : E ≤ Subgroup.normalizer (T : Set ↥H)) :
-    Subgroup.map H.subtype E ≤
-      Subgroup.normalizer ((Subgroup.map H.subtype T : Subgroup X) : Set X) := by
-  rw [Subgroup.le_normalizer_iff]
-  intro x hx y hy
-  obtain ⟨e, he, rfl⟩ := Subgroup.mem_map.mp hx
-  obtain ⟨t, ht, rfl⟩ := Subgroup.mem_map.mp hy
-  refine Subgroup.mem_map.mpr ⟨e * t * e⁻¹, ?_, ?_⟩
-  · exact ((Subgroup.mem_normalizer_iff.mp (h he)) t).mp ht
-  · simp
-
 variable {X : Type} [Group X] [Finite X] {n f p : ℕ} {G₀ B D J L : Subgroup X} {x : X}
 
 theorem TwE6Act.exists_twoLocal_rankFive_of_outer
@@ -316,7 +288,7 @@ theorem TwE6Act.exists_twoLocal_rankFive_of_outer
     intro a b hab
     apply Subtype.ext
     exact hΨinj (congrArg Subtype.val hab)
-  have hE_elem : IsElemAbelian 3 E' := w6L_isElemAbelian_comap hΨinj hEelem
+  have hE_elem : IsElemAbelian 3 E' := LocalAnalysis.UniquenessCase.PartTwo.s16g_isElemAbelian_comap hΨinj hEelem
   have hE'card : 3 ^ 5 ≤ Nat.card E' := by
     have h1 : Nat.card E' = Nat.card E := by
       rw [show E' = E.comap Ψ from rfl, ← Subgroup.card_map_of_injective hΨinj, hE'map]

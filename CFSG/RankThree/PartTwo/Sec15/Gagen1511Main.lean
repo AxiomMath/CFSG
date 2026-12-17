@@ -117,7 +117,7 @@ theorem step1511Point_of (h148 : Item148R) (h131a : Item131a) (h134 : Item134)
     ·
       obtain ⟨φ⟩ := hφ
       refine Or.inl ⟨1, e, he, by simp, ?_⟩
-      exact IsLThreeEpsAt.of_mulEquiv (φ.symm.trans e0)
+      exact Main148.isLThreeEpsAt_congr148 (φ.symm.trans e0)
         (isLThreeEpsAt_of_isoLThreePi hq2 hiso)
     ·
       obtain ⟨φ⟩ := hφ
@@ -126,12 +126,12 @@ theorem step1511Point_of (h148 : Item148R) (h131a : Item131a) (h134 : Item134)
       obtain ⟨hpp, hee⟩ := Sec14.Ronan148A.isoLThreePi_unique he (Nat.mul_pos hf' he')
         hiso hiso'
       subst p'
-      refine Or.inl ⟨e', f', hf', ?_, IsLThreeEpsAt.of_mulEquiv e0 hε⟩
+      refine Or.inl ⟨e', f', hf', ?_, Main148.isLThreeEpsAt_congr148 e0 hε⟩
       rw [hee, Nat.mul_comm]
     ·
       obtain ⟨ψ⟩ := hJ
       exact (KFacts.KS14.ks17J2NotList.1 p e
-        (Proof1515.isoLThreePi_congr ψ hiso)).elim
+        (isoLThreePi_of_mulEquiv' ψ hiso)).elim
   ·
     obtain ⟨c₀, d, L₀, hc₀, hL₀, hJ, hdA, hd1, hd, -, -⟩ := h3
     exact (Proof1511Point.false_of_isThreeCentralIn h134 h48 h.toSec14Std he hiso

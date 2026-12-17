@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.AGLEmbedding.G28Defs
 public import CFSG.LocalAnalysis.AGLEmbedding.SurvivorCenterElt
 public import CFSG.LocalAnalysis.AGLEmbedding.G28SmallAux
 public import CFSG.LocalAnalysis.AGLEmbedding.A9MSideBlocksAux
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_2
 
 public section
 
@@ -103,8 +105,8 @@ theorem D1G28Data.inf_blockCentralizer_eq_bot (h : D1G28Data P M H R z) (hB3 : S
   have hzC : z ∈ blockCentralizer M L := (Subgroup.zpowers_le.mpr hwC.2) hzw
   have hzM : z ∈ M := h3.le_M h.z_mem
   have hzCb := (mem_blockCentralizer_iff ⟨z, hzM⟩).mp hzC
-  have hz3 : IsPGroup 3 (Subgroup.zpowers z) := isPGroup_zpowers_of_pow_prime_pow_eq_one
-    (n := 1) (by rw [pow_one, ← h.z_order]; exact pow_orderOf_eq_one z)
+  have hz3 : IsPGroup 3 (Subgroup.zpowers z) := isPGroup_zpowers_of_pow_eq_one
+    (k := 1) (by rw [pow_one, ← h.z_order]; exact pow_orderOf_eq_one z)
   have hzb1 : QuotientGroup.mk' (CFSG.pCore 2 ↥M) ⟨z, hzM⟩ ≠ 1 := by
     intro h1
     have hzQ := coe_mem_pCoreOf_two_of_mk_eq_one _ h1

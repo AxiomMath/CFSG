@@ -4,6 +4,9 @@ module
 
 public import CFSG.Sporadic.Co1.Module.TwoBData
 public import CFSG.Sporadic.Co1.Module.TwoBSylow
+import Certificates.Kernel.Co1M.C10070
+import Certificates.Kernel.Co1M.Cent10077
+import Certificates.Kernel.Co1M.R10070
 
 public section
 
@@ -16,7 +19,7 @@ theorem exists_sBc :
     ∃ s : NativeSporadic.Co1, matHom s = rowsMatrix 24 rowsSB := by
   obtain ⟨kN, hkN⟩ := exists_gen_family nWord1 nWord2
   have hkN' : ∀ l < nGens.size, matHom (kN l) = rowsMatrix 24 nGens[l]! := hkN
-  obtain ⟨hNs, -⟩ := repOK_facts repOK_B
+  obtain ⟨hNs, -⟩ := repOK_facts CertificateChecks.KernelCo1M.repOK_B70
   obtain ⟨s, hs⟩ := exists_rep nGens kN hkN' wordB (by rw [hNs]; decide) 6
   exact ⟨s, hs⟩
 
@@ -133,7 +136,7 @@ theorem centB_facts :
     (∀ i ∈ yIdx ++ sIdx ++ eIdx ++ [43], validRows (rrB i) = true) ∧
     mulRows 24 (rrB gIdx) (rrB 43) = idRows 24 ∧ orderIs (rrB 40) 3 = true ∧
     orderIs (rrB 42) 5 = true := by
-  have h := centB_ok
+  have h := CertificateChecks.KernelCo1M.c77_centB
   simp only [centB, Bool.and_eq_true, beq_iff_eq, List.all_eq_true] at h
   obtain ⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩ := h
   exact ⟨h1, h2, h3, h4, h5, h6⟩
@@ -154,7 +157,7 @@ theorem regB_fix
 
 theorem fix_sBc_omega :
     co1Act sBc (toVecD 24 code4) = toVecD 24 code4 := by
-  obtain ⟨-, -, -, hfixB, -⟩ := repOK_facts repOK_B
+  obtain ⟨-, -, -, hfixB, -⟩ := repOK_facts CertificateChecks.KernelCo1M.repOK_B70
   rw [co1Act_eq_mulVec, matHom_sBc]
   exact (isFixedN_iff rowsSB (by norm_num [code4])).1 hfixB
 
@@ -165,7 +168,7 @@ theorem matHom_gi :
 
 theorem ncard_fix_sBc :
     {v : Vec24 | co1Act sBc v = v}.ncard = 2 ^ 12 := by
-  obtain ⟨cB1, -⟩ := countsOK_facts counts_B
+  obtain ⟨cB1, -⟩ := countsOK_facts CertificateChecks.KernelCo1M.counts_B70
   have hfix : {v : Vec24 | co1Act sBc v = v} = {v | rowsMatrix 24 rowsSB *ᵥ v = v} := by
     ext v
     simp only [Set.mem_ofPred_eq, co1Act_eq_mulVec, matHom_sBc]
@@ -174,7 +177,7 @@ theorem ncard_fix_sBc :
 
 theorem ncard_fixQ_sBc :
     {v : Vec24 | co1Act sBc v = v ∧ q₀ v = 1}.ncard = 0 := by
-  obtain ⟨-, cB2⟩ := countsOK_facts counts_B
+  obtain ⟨-, cB2⟩ := countsOK_facts CertificateChecks.KernelCo1M.counts_B70
   have hfix : {v : Vec24 | co1Act sBc v = v ∧ q₀ v = 1} =
       {v | rowsMatrix 24 rowsSB *ᵥ v = v ∧ q₀ v = 1} := by
     ext v
@@ -191,7 +194,7 @@ theorem ok77 : TwoBOK W77 := Classical.choose_spec twoB_ok
 theorem rrB_eq {i : ℕ} (hi : i < 44) :
     rrB i = unpackR 24 (getL 0 W77.RB i) := by
   have hi' : i < W77.RB.length := by rw [ok77.rbl]; exact hi
-  rw [rrB, ok77.regs, getL_eq, List.getD_eq_getElem _ _ hi']
+  rw [rrB, ok77.regs, CFSG.Sporadic.Co1.Module.Odd.getL73, List.getD_eq_getElem _ _ hi']
   simp [hi']
 
 theorem pm_regB
@@ -275,7 +278,7 @@ theorem exists_orbit_family :
       exact ⟨regB_mem_cent (by simp [yIdx]), pm_regB (by norm_num)⟩
     · omega
   obtain ⟨t, ht, hd⟩ := tree_family_vec _ ok77.ty code4_lt yg (fun l hl => (hY l hl).1)
-    (fun l hl v => by rw [pm_act (MT := W77.YT.getD l 0) (hY l hl).2 (htrY l hl), getL_eq])
+    (fun l hl v => by rw [pm_act (MT := W77.YT.getD l 0) (hY l hl).2 (htrY l hl), CFSG.Sporadic.Co1.Module.Odd.getL73])
   rw [ok77.tyl] at ht hd
   exact ⟨t, ht, hd⟩
 
@@ -285,7 +288,7 @@ theorem gw77 :
   obtain ⟨h1, -⟩ := andB_true ok77.gw
   change toVecD 24 W77.GW = co1Act (regB 8) (toVecD 24 code4)
   rw [pm_act (MT := W77.YT.getD 0 0) (pm_regB (i := 8) (by norm_num)) (htrY 0 (by norm_num)),
-    ← getL_eq, Nat.eq_of_beq_eq_true h1]
+    ← CFSG.Sporadic.Co1.Module.Odd.getL73, Nat.eq_of_beq_eq_true h1]
 
 end Kernel
 
@@ -372,7 +375,7 @@ theorem exists_S_family :
     exact CFSG.KC.F2W.vmF_lt _ _ _
   obtain ⟨t, ht, hd⟩ := tree_family_vec SB ok77.ts hlt gS (fun l hl => gS_mem hl)
     (fun l hl v => by
-      rw [pm_act (MT := W77.ST.getD l 0) (pm_gS hl) (by rw [getL_eq]; exact htrS l hl), getL_eq])
+      rw [pm_act (MT := W77.ST.getD l 0) (pm_gS hl) (by rw [CFSG.Sporadic.Co1.Module.Odd.getL73]; exact htrS l hl), CFSG.Sporadic.Co1.Module.Odd.getL73])
   rw [ok77.tsl] at ht hd
   exact ⟨t, ht, hd⟩
 
@@ -388,14 +391,14 @@ theorem exists_U_family :
   have hpm : ∀ l < 4, PM (uw l) (getL 0 W77.UM l) := by
     intro l hl
     have e := Nat.eq_of_beq_eq_true ((zip_spec [] ok77.u).2 l (by rw [hSWl]; exact hl))
-    rw [getL_eq, ← e]
+    rw [CFSG.Sporadic.Co1.Module.Odd.getL73, ← e]
     exact pm_wK _ gS 6 (fun l hl => pm_gS hl) _ (hwS l hl)
   have hmem : ∀ l < 4, uw l ∈ SB := fun l hl =>
     SB.list_prod_mem fun x hx => by
       obtain ⟨a, ha, rfl⟩ := List.mem_map.1 hx
       exact gS_mem (hwS l hl a ha)
   have hfix : ∀ l < 4, co1Act (uw l) (toVecD 24 W77.GW) = toVecD 24 W77.GW := fun l hl => by
-    rw [pm_act (MT := W77.UT.getD l 0) (hpm l hl) (by rw [getL_eq]; exact htrU l hl), ← getL_eq,
+    rw [pm_act (MT := W77.UT.getD l 0) (hpm l hl) (by rw [CFSG.Sporadic.Co1.Module.Odd.getL73]; exact htrU l hl), ← CFSG.Sporadic.Co1.Module.Odd.getL73,
       Nat.eq_of_beq_eq_true (allN_true h2 l hl)]
   obtain ⟨u, hu, hdu⟩ := tree_family_mat (SB ⊓ stabOf (toVecD 24 W77.GW)) ok77.tu uw
     (fun l hl => Subgroup.mem_inf.2 ⟨hmem l hl, mem_stabOf.2 (hfix l hl)⟩) hpm
@@ -409,13 +412,13 @@ theorem SB_two_pow :
   obtain ⟨hq1, hq2⟩ := andB_true ok77.q
   refine card_closure_two_pow matHom matHom_injective (rowsMatrix 24 (unpackR 24 W77.Q))
     (rowsMatrix 24 (unpackR 24 W77.QI)) ?_ ?_ _ ?_
-  · rw [rM_mul, Nat.eq_of_beq_eq_true hq2, unpackR_idF, rowsMatrix_idRows]
-  · rw [rM_mul, Nat.eq_of_beq_eq_true hq1, unpackR_idF, rowsMatrix_idRows]
+  · rw [CFSG.Sporadic.Co1.Module.Odd.rM73_mul, Nat.eq_of_beq_eq_true hq2, unpackR_idF, rowsMatrix_idRows]
+  · rw [CFSG.Sporadic.Co1.Module.Odd.rM73_mul, Nat.eq_of_beq_eq_true hq1, unpackR_idF, rowsMatrix_idRows]
   · rintro _ ⟨l, hl, rfl⟩
     have hl' : l < 6 := by
       rw [Set.mem_ofPred_eq, sRows_size] at hl
       exact hl
-    rw [pm_gS hl', rM_mul, rM_mul]
+    rw [pm_gS hl', CFSG.Sporadic.Co1.Module.Odd.rM73_mul, CFSG.Sporadic.Co1.Module.Odd.rM73_mul]
     exact uniTri_of_check (allN_true ok77.uni l hl')
 
 theorem SB_ge :

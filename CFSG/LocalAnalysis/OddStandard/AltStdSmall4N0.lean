@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.OddStandard.AltStdSmall4G1Defs
 public import CFSG.LocalAnalysis.OddStandard.AltStdSmall4Perm
 public import CFSG.LocalAnalysis.OddStandard.AltStdCycTwoJ
 public import CFSG.LocalAnalysis.OddStandard.AltStdSmall4HbarOrder
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.LocalAnalysis.OddStandard.AltStdSmall4Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs_3
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -16,7 +20,7 @@ section Group
 
 variable {G : Type} [Group G]
 
-private theorem mem_conjSub_iff' {g x : G} {X : Subgroup G} :
+public theorem mem_conjSub_iff' {g x : G} {X : Subgroup G} :
     x ∈ conjSub g X ↔ g⁻¹ * x * g ∈ X := by
   constructor
   · rintro ⟨y, hy, rfl⟩
@@ -30,66 +34,7 @@ private theorem mem_conjSub_iff' {g x : G} {X : Subgroup G} :
     rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
     group
 
-private theorem mem_normalizer_of_conj {X : Subgroup G} {g : G}
-    (h1 : ∀ x ∈ X, g * x * g⁻¹ ∈ X) (h2 : ∀ x ∈ X, g⁻¹ * x * g ∈ X) :
-    g ∈ normalizer (X : Set G) := by
-  rw [mem_normalizer_iff]
-  intro x
-  refine ⟨h1 x, fun hx => ?_⟩
-  have := h2 _ hx
-  rwa [show g⁻¹ * (g * x * g⁻¹) * g = x by group] at this
-
-private theorem le_normalizer_of_conj {H X : Subgroup G}
-    (h : ∀ g ∈ H, ∀ x ∈ X, g * x * g⁻¹ ∈ X) : H ≤ normalizer (X : Set G) := fun g hg =>
-  mem_normalizer_of_conj (h g hg) fun x hx => by
-    have := h g⁻¹ (inv_mem hg) x hx
-    rwa [inv_inv] at this
-
-private theorem conj_mem_sup {A B : Subgroup G} {g : G} (hA : ∀ a ∈ A, g * a * g⁻¹ ∈ A ⊔ B)
-    (hB : ∀ b ∈ B, g * b * g⁻¹ ∈ A ⊔ B) {x : G} (hx : x ∈ A ⊔ B) : g * x * g⁻¹ ∈ A ⊔ B := by
-  have h : A ⊔ B ≤ (A ⊔ B).comap (MulAut.conj g).toMonoidHom := by
-    refine sup_le (fun a ha => ?_) (fun b hb => ?_)
-    · rw [mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-      exact hA a ha
-    · rw [mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-      exact hB b hb
-  have := h hx
-  rwa [mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at this
-
-private theorem card_sup_of_inf_eq_bot {A B : Subgroup G} (hB : B ≤ normalizer (A : Set G))
-    (hAB : A ⊓ B = ⊥) : Nat.card (A ⊔ B : Subgroup G) = Nat.card A * Nat.card B := by
-  have hm := Subgroup.coe_mul_of_right_le_normalizer_left A B hB
-  let f : A × B → (A ⊔ B : Subgroup G) := fun p =>
-    ⟨p.1 * p.2, mul_mem (mem_sup_left p.1.2) (mem_sup_right p.2.2)⟩
-  have hf : Function.Bijective f := by
-    constructor
-    · rintro ⟨a, b⟩ ⟨a', b'⟩ h
-      have h1 : (a : G) * b = a' * b' := congrArg Subtype.val h
-      have h2 : (a' : G)⁻¹ * a ∈ A ⊓ B := by
-        refine Subgroup.mem_inf.2 ⟨mul_mem (inv_mem a'.2) a.2, ?_⟩
-        have : (a' : G)⁻¹ * a = b' * (b : G)⁻¹ := by
-          calc (a' : G)⁻¹ * a = (a' : G)⁻¹ * (a * b) * (b : G)⁻¹ := by group
-            _ = (a' : G)⁻¹ * (a' * b') * (b : G)⁻¹ := by rw [h1]
-            _ = b' * (b : G)⁻¹ := by group
-        rw [this]
-        exact mul_mem b'.2 (inv_mem b.2)
-      rw [hAB, mem_bot] at h2
-      have ha : (a : G) = a' := by
-        calc (a : G) = a' * ((a' : G)⁻¹ * a) := by group
-          _ = a' := by rw [h2, mul_one]
-      have hb : (b : G) = b' := by
-        rw [ha] at h1
-        exact mul_left_cancel h1
-      exact Prod.ext (Subtype.ext ha) (Subtype.ext hb)
-    · rintro ⟨x, hx⟩
-      have hx' : x ∈ (A : Set G) * (B : Set G) := by
-        rw [← hm]
-        exact hx
-      obtain ⟨a, ha, b, hb, rfl⟩ := Set.mem_mul.1 hx'
-      exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), rfl⟩
-  rw [← Nat.card_eq_of_bijective f hf, Nat.card_prod]
-
-private theorem conj_mem_oddCoreOf {H : Subgroup G} {g : G} (hg : g ∈ H) {x : G}
+public theorem conj_mem_oddCoreOf {H : Subgroup G} {g : G} (hg : g ∈ H) {x : G}
     (hx : x ∈ AltStdSec.oddCoreOf H) : g * x * g⁻¹ ∈ AltStdSec.oddCoreOf H := by
   obtain ⟨y, hy, rfl⟩ := hx
   exact ⟨⟨g, hg⟩ * y * ⟨g, hg⟩⁻¹,
@@ -110,7 +55,7 @@ private theorem exists_fixed_sylow [Finite G] {K P : Subgroup G} (hP : IsPGroup 
   rw [← Sylow.pointwise_smul_def, h1] at h2
   exact ⟨_, h2, rfl⟩
 
-private theorem exists_conj_eq_of_sylow [Finite G] {T O : Subgroup G}
+public theorem exists_conj_eq_of_sylow [Finite G] {T O : Subgroup G}
     (hTN : T ≤ normalizer (O : Set G)) (hT : IsPGroup 2 T) (hO : Nat.Coprime 2 (Nat.card O))
     (S : Sylow 2 ↥(T ⊔ O)) :
     ∃ o ∈ O, (S : Subgroup ↥(T ⊔ O)).map (T ⊔ O).subtype = conjSub o T := by
@@ -118,7 +63,7 @@ private theorem exists_conj_eq_of_sylow [Finite G] {T O : Subgroup G}
   have hOT : O ⊓ T = ⊥ :=
     (Disjoint.eq_bot (_root_.Subgroup.disjoint_of_coprime_natCard (by rw [ha]; exact (Nat.Coprime.pow_left a hO).symm)))
   have hcard : Nat.card ↥(T ⊔ O) = Nat.card T * Nat.card O := by
-    rw [sup_comm, card_sup_of_inf_eq_bot hTN hOT, mul_comm]
+    rw [sup_comm, ComponentClassification.AschbacherTheorem5.DeltaGlobal.card_sup_of_inf_eq_bot hTN hOT, mul_comm]
   have hTK : T ≤ T ⊔ O := le_sup_left
   have hT' : IsPGroup 2 (T.subgroupOf (T ⊔ O)) := hT.of_equiv (subgroupOfEquivOfLe hTK).symm
   have hidx : ¬ 2 ∣ (T.subgroupOf (T ⊔ O)).index := by
@@ -156,7 +101,7 @@ private theorem exists_conj_eq_of_sylow [Finite G] {T O : Subgroup G}
     have hyK : y ∈ T ⊔ O := by
       have : y = o * (o⁻¹ * y * o) * o⁻¹ := by group
       rw [this]
-      exact mul_mem (mul_mem (mem_sup_right ho) (mem_sup_left hy)) (inv_mem (mem_sup_right ho))
+      exact mul_mem (mul_mem (Subgroup.mem_sup_right ho) (Subgroup.mem_sup_left hy)) (inv_mem (Subgroup.mem_sup_right ho))
     refine ⟨⟨y, hyK⟩, (hmemS _).2 ?_, rfl⟩
     rw [← hot]
     show (o * t)⁻¹ * y * (o * t) ∈ T
@@ -164,7 +109,7 @@ private theorem exists_conj_eq_of_sylow [Finite G] {T O : Subgroup G}
     rw [this]
     exact mul_mem (mul_mem (inv_mem ht) hy) ht
 
-private theorem exists_cent_conj {O T : Subgroup G} {z o : G} (hz : z * z = 1)
+public theorem exists_cent_conj {O T : Subgroup G} {z o : G} (hz : z * z = 1)
     (hzO : ∀ x ∈ O, z * x * z⁻¹ ∈ O) (hO : ∀ x ∈ O, Odd (orderOf x))
     (hzT : z ∈ normalizer (T : Set G)) (ho : o ∈ O)
     (hzT' : z ∈ normalizer (conjSub o T : Set G)) :
@@ -395,15 +340,9 @@ section Config
 variable {G : Type} [Group G] [Finite G] {L Q : Subgroup G} {n : ℕ}
   {θ : L ≃* alternatingGroup (Fin n)} {z : G}
 
-private theorem z_mem_cent (c : Config G L Q n θ z) : z ∈ centralizer (L : Set G) :=
-  c.ot.cyc.le c.ot.cyc.mem
-
-private theorem z_mul_self (c : Config G L Q n θ z) : z * z = 1 := by
-  rw [← sq, ← c.ot.cyc.order, pow_orderOf_eq_one]
-
 private theorem z_not_mem_L (c : Config G L Q n θ z) : z ∉ L := by
   intro hz
-  have h1 := eq_one_of_mem_of_mem_centralizer θ (by have := c.hn8; omega) hz (z_mem_cent c)
+  have h1 := eq_one_of_mem_of_mem_centralizer θ (by have := c.hn8; omega) hz (Fus.Main.z_mem_centralizer_L c)
   have h2 := c.ot.cyc.order
   rw [h1, orderOf_one] at h2
   omega
@@ -416,15 +355,6 @@ private theorem eq_one_or_eq_of_mem_zpowers (c : Config G L Q n θ z) {y : G}
   exact eq_one_or_eq_of_card_eq_two c.ot.cyc c.ot.card hy
 
 omit [Finite G] in
-private theorem mem_normalizer_of_mem_centralizer {X : Subgroup G} (hX : X ≤ L) {g : G}
-    (hg : g ∈ centralizer (L : Set G)) : g ∈ normalizer (X : Set G) := by
-  refine mem_normalizer_of_conj (fun x hx => ?_) (fun x hx => ?_)
-  · rw [← mem_centralizer_iff.1 hg x (hX hx), mul_inv_cancel_right]
-    exact hx
-  · rw [← mem_centralizer_iff.1 (inv_mem hg) x (hX hx), inv_mul_cancel_right]
-    exact hx
-
-omit [Finite G] in
 private theorem mem_E_iff' (hn : 8 ≤ n) {x : G} :
     x ∈ E θ hn ↔ ∃ e ∈ eBar hn, ((θ.symm e : L) : G) = x := by
   constructor
@@ -432,11 +362,6 @@ private theorem mem_E_iff' (hn : 8 ≤ n) {x : G} :
     exact ⟨e, he, rfl⟩
   · rintro ⟨e, he, rfl⟩
     exact ⟨θ.symm e, ⟨e, he, rfl⟩, rfl⟩
-
-omit [Finite G] in
-private theorem E_le_L (hn : 8 ≤ n) : E θ hn ≤ L := by
-  rintro x ⟨l, -, rfl⟩
-  exact l.2
 
 omit [Finite G] in
 private theorem card_E' (hn : 8 ≤ n) : Nat.card (E θ hn) = 8 := by
@@ -447,7 +372,7 @@ private theorem card_E' (hn : 8 ≤ n) : Nat.card (E θ hn) = 8 := by
 private theorem mem_E_of_mem_sup (c : Config G L Q n θ z) {x : G}
     (hx : x ∈ E θ c.hn8 ⊔ zpowers z) (hxL : x ∈ L) : x ∈ E θ c.hn8 := by
   have hm := Subgroup.coe_mul_of_right_le_normalizer_left (E θ c.hn8) (zpowers z)
-    (zpowers_le.2 (mem_normalizer_of_mem_centralizer (E_le_L c.hn8) (z_mem_cent c)))
+    (zpowers_le.2 (mem_normalizer_of_mem_centralizer (E_le_L c.hn8) (Fus.Main.z_mem_centralizer_L c)))
   have hx' : x ∈ (E θ c.hn8 : Set G) * (zpowers z : Set G) := by
     rw [← hm]
     exact hx
@@ -465,7 +390,7 @@ private theorem mem_E_of_mem_sup (c : Config G L Q n θ z) {x : G}
 private theorem conj_mem_E (c : Config G L Q n θ z) {g : G} (hg : g ∈ N0 θ c.hn8 z)
     (hgL : g ∈ normalizer (L : Set G)) {e : G} (he : e ∈ E θ c.hn8) :
     g * e * g⁻¹ ∈ E θ c.hn8 :=
-  mem_E_of_mem_sup c ((mem_normalizer_iff.1 hg e).1 (mem_sup_left he))
+  mem_E_of_mem_sup c ((mem_normalizer_iff.1 hg e).1 (Subgroup.mem_sup_left he))
     ((mem_normalizer_iff.1 hgL e).1 (E_le_L c.hn8 he))
 
 private theorem rho_normalizes_eBar (c : Config G L Q n θ z) {x : G} (hx : x ∈ N0 θ c.hn8 z)
@@ -495,7 +420,7 @@ theorem sec4TwoElemN0_holds : Sec4TwoElemN0 := by
   obtain ⟨l, hl, h | h⟩ := exists_eq_of_two_pow c.ot.std θ c.hn8 c.ot.cyc c.ot.card hx.2
     (N0_inf_centralizer_le_sup c hx) hxk
   · exact ⟨l, hl, Or.inl h⟩
-  · exact ⟨l, hl, Or.inr (h.trans (mem_centralizer_iff.1 (z_mem_cent c) l hl))⟩
+  · exact ⟨l, hl, Or.inr (h.trans (mem_centralizer_iff.1 (Fus.Main.z_mem_centralizer_L c) l hl))⟩
 
 private def Dstd (θ : L ≃* alternatingGroup (Fin n)) (hn : 8 ≤ n) : Subgroup G :=
   ((dBar hn).map θ.symm.toMonoidHom).map L.subtype
@@ -554,7 +479,7 @@ private theorem card_P0 (c : Config G L Q n θ z) : Nat.card (P0 θ c.hn8 z) = 2
     rw [inf_comm]
     exact Dstd_inf_E c.hn8
   have h1 : Nat.card (E θ c.hn8 ⊔ Dstd θ c.hn8 : Subgroup G) = 64 := by
-    rw [card_sup_of_inf_eq_bot hDE hED, card_E' c.hn8, card_Dstd c.hn8]
+    rw [ComponentClassification.AschbacherTheorem5.DeltaGlobal.card_sup_of_inf_eq_bot hDE hED, card_E' c.hn8, card_Dstd c.hn8]
   have h2 : (E θ c.hn8 ⊔ Dstd θ c.hn8) ⊓ zpowers z = ⊥ := by
     rw [eq_bot_iff]
     rintro y ⟨hyX, hyz⟩
@@ -564,9 +489,9 @@ private theorem card_P0 (c : Config G L Q n θ z) : Nat.card (P0 θ c.hn8 z) = 2
     · rw [h] at hyX
       exact absurd (hX hyX) (z_not_mem_L c)
   have h3 : zpowers z ≤ normalizer ((E θ c.hn8 ⊔ Dstd θ c.hn8 : Subgroup G) : Set G) :=
-    zpowers_le.2 (mem_normalizer_of_mem_centralizer hX (z_mem_cent c))
+    zpowers_le.2 (mem_normalizer_of_mem_centralizer hX (Fus.Main.z_mem_centralizer_L c))
   unfold P0
-  rw [card_sup_of_inf_eq_bot h3 h2, h1, Nat.card_zpowers, c.ot.cyc.order]
+  rw [ComponentClassification.AschbacherTheorem5.DeltaGlobal.card_sup_of_inf_eq_bot h3 h2, h1, Nat.card_zpowers, c.ot.cyc.order]
   norm_num
 
 private theorem P0_le (c : Config G L Q n θ z) :
@@ -575,14 +500,14 @@ private theorem P0_le (c : Config G L Q n θ z) :
   have hEN : E θ c.hn8 ≤ N0 θ c.hn8 z :=
     le_sup_left.trans (Subgroup.le_normalizer (H := E θ c.hn8 ⊔ zpowers z))
   have hzN : z ∈ N0 θ c.hn8 z :=
-    Subgroup.le_normalizer (H := E θ c.hn8 ⊔ zpowers z) (mem_sup_right (mem_zpowers z))
+    Subgroup.le_normalizer (H := E θ c.hn8 ⊔ zpowers z) (Subgroup.mem_sup_right (mem_zpowers z))
   have hDN : Dstd θ c.hn8 ≤ N0 θ c.hn8 z := by
     show Dstd θ c.hn8 ≤ normalizer ((E θ c.hn8 ⊔ zpowers z : Subgroup G) : Set G)
-    refine le_normalizer_of_conj fun d hd x hx => conj_mem_sup (fun e he => ?_) (fun y hy => ?_) hx
-    · exact mem_sup_left (conj_mem_E_of_mem_Dstd c.hn8 hd he)
-    · have hyK : y ∈ centralizer (L : Set G) := (zpowers_le.2 (z_mem_cent c)) hy
+    refine le_normalizer_of_conj fun d hd x hx => Quasithin.RonanE111.conj_mem_sup_of (fun e he => ?_) (fun y hy => ?_) hx
+    · exact Subgroup.mem_sup_left (conj_mem_E_of_mem_Dstd c.hn8 hd he)
+    · have hyK : y ∈ centralizer (L : Set G) := (zpowers_le.2 (Fus.Main.z_mem_centralizer_L c)) hy
       rw [mem_centralizer_iff.1 hyK d (Dstd_le_L c.hn8 hd), mul_inv_cancel_right]
-      exact mem_sup_right hy
+      exact Subgroup.mem_sup_right hy
   refine sup_le (sup_le (le_inf hEN ((E_le_L c.hn8).trans hLC))
     (le_inf hDN ((Dstd_le_L c.hn8).trans hLC))) ?_
   rw [zpowers_le]
@@ -607,7 +532,7 @@ private theorem exists_g1Data (c : Config G L Q n θ z) {T : Subgroup G}
     le_normalizer_of_conj fun t ht x hx => hOconj t (hTN ht) x hx
   have hTp : IsPGroup 2 T := IsPGroup.of_card (n := 6) (by rw [h0.card_eq]; norm_num)
   have hKconj : ∀ g ∈ N, ∀ x ∈ T ⊔ O, g * x * g⁻¹ ∈ T ⊔ O := fun g hg x hx =>
-    conj_mem_sup (fun a ha => h0.normal g hg a ha) (fun b hb => mem_sup_right (hOconj g hg b hb))
+    Quasithin.RonanE111.conj_mem_sup_of (fun a ha => h0.normal g hg a ha) (fun b hb => Subgroup.mem_sup_right (hOconj g hg b hb))
       hx
   have hPC := P0_le c
   have hPcard := card_P0 c
@@ -621,7 +546,7 @@ private theorem exists_g1Data (c : Config G L Q n θ z) {T : Subgroup G}
     rw [← hSo] at hx ⊢
     obtain ⟨s, hs, rfl⟩ := hx
     exact hS p hp s hs
-  have hzP : z ∈ P0 θ c.hn8 z := mem_sup_right (mem_zpowers z)
+  have hzP : z ∈ P0 θ c.hn8 z := Subgroup.mem_sup_right (mem_zpowers z)
   have hzN : z ∈ N := (hPC hzP).1
   have hzn : z ∈ normalizer (conjSub o T : Set G) :=
     le_normalizer_of_conj hPn hzP

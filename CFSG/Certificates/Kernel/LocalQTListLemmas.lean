@@ -9,17 +9,6 @@ public section
 
 namespace CFSG.KC.LQT.L
 
-theorem andB_eq (a b : Bool) : CFSG.KC.Ord.andB a b = (a && b) := by
-  cases a <;> rfl
-
-theorem allA_eq_true {α : Type} (l : List α) (f : α → Bool) :
-    allA l f = true ↔ ∀ x ∈ l, f x = true := by
-  induction l with
-  | nil => exact ⟨fun _ _ h => absurd h List.not_mem_nil, fun _ => rfl⟩
-  | cons x l ih =>
-    have e : allA (x :: l) f = CFSG.KC.Ord.andB (f x) (allA l f) := rfl
-    rw [e, andB_eq, Bool.and_eq_true, ih, List.forall_mem_cons]
-
 theorem allA_cons {α : Type} {x : α} {l : List α} {f : α → Bool} (h₁ : f x = true)
     (h₂ : allA l f = true) : allA (x :: l) f = true := by
   have e : allA (x :: l) f = CFSG.KC.Ord.andB (f x) (allA l f) := rfl
@@ -33,12 +22,19 @@ theorem allA_of_getD {α : Type} (l : List α) (f : α → Bool) (x₀ : α)
   have := h i hi
   rwa [List.getD_eq_getElem _ _ hi] at this
 
-theorem forall_lt_12 {p : ℕ → Prop} (h0 : p 0) (h1 : p 1) (h2 : p 2) (h3 : p 3) (h4 : p 4)
-    (h5 : p 5) (h6 : p 6) (h7 : p 7) (h8 : p 8) (h9 : p 9) (h10 : p 10) (h11 : p 11) :
-    ∀ c < 12, p c := by
-  intro c hc
-  interval_cases c <;> assumption
-
 end CFSG.KC.LQT.L
 
 end
+
+namespace CFSG.KC.LQT.PHSnd
+open CFSG.KC.LQT.S
+
+public theorem filtL_eq_filter (l : List ℕ) (f : ℕ → Bool) : filtL l f = l.filter f := by
+  induction l with
+  | nil => rfl
+  | cons x l ih =>
+    change Bool.rec (motive := fun _ => List ℕ) (filtL l f) (x :: filtL l f) (f x) = _
+    rw [List.filter_cons, ih]
+    cases f x <;> rfl
+
+end CFSG.KC.LQT.PHSnd

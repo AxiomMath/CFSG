@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.PushCoreNat
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.PushCorePU0
 public import CFSG.Quasithin.Background.A4Four
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Perm.Sign
+import CFSG.Mathlib.Algebra.Star.Basic
 
 public section
 
@@ -13,17 +17,9 @@ open scoped commutatorElement
 
 section Perm3
 
-theorem perm3_pow_three_of_sign (σ : Equiv.Perm (Fin 3)) (h : Equiv.Perm.sign σ = 1) :
-    σ ^ 3 = 1 := by
-  revert σ; decide
-
 theorem perm3_involution_of_pow_three_ne (σ : Equiv.Perm (Fin 3)) (h : σ ^ 3 ≠ 1) :
     σ * σ = 1 := by
   revert σ h; decide
-
-theorem perm3_conj_ne (t c : Equiv.Perm (Fin 3)) (ht : t * t = 1) (ht1 : t ≠ 1) (hc : c ^ 3 = 1)
-    (hc1 : c ≠ 1) : c * t * c⁻¹ ≠ t := by
-  revert t c ht ht1 hc hc1; decide
 
 theorem perm3_words (t u : Equiv.Perm (Fin 3)) (ht : t * t = 1) (hu : u * u = 1) (ht1 : t ≠ 1)
     (hu1 : u ≠ 1) (htu : t ≠ u) (σ : Equiv.Perm (Fin 3)) :
@@ -40,12 +36,6 @@ theorem perm3_eq_one_of_pow {σ : Equiv.Perm (Fin 3)} (h3 : σ ^ 3 = 1) {k : ℕ
     rw [h] at h2'
     have := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h2'
     omega
-
-theorem perm3_eq_one_or_involution {σ : Equiv.Perm (Fin 3)} {k : ℕ} (h2 : σ ^ 2 ^ k = 1) :
-    σ = 1 ∨ σ * σ = 1 := by
-  by_cases h3 : σ ^ 3 = 1
-  · exact Or.inl (perm3_eq_one_of_pow h3 h2)
-  · exact Or.inr (perm3_involution_of_pow_three_ne σ h3)
 
 def cyc3 : Equiv.Perm (Fin 3) := Equiv.swap 0 1 * Equiv.swap 1 2
 
@@ -127,7 +117,7 @@ theorem pResidualOf_inf_le_core [Finite G] (h : PushHyp X S Z) (e : OTwoQuot X �
   intro x ⟨hxL, hxS⟩
   obtain ⟨hX, hsgn⟩ := sign_toS3_of_mem_pResidualOf e hxL
   obtain ⟨k, hk⟩ := toS3_pow_two_pow_eq_one h e hxS
-  have : toS3 e ⟨x, hX⟩ = 1 := perm3_eq_one_of_pow (perm3_pow_three_of_sign _ hsgn) hk
+  have : toS3 e ⟨x, hX⟩ = 1 := perm3_eq_one_of_pow (perm_three_alternating_cube _ hsgn) hk
   exact (toS3_eq_one_iff e hX).mp this
 
 theorem exists_three_elt [Finite G] (e : OTwoQuot X ≃* Equiv.Perm (Fin 3)) :
@@ -248,7 +238,7 @@ theorem offender_s3_aux (h : PushHyp X S Z) (e : OTwoQuot X ≃* Equiv.Perm (Fin
     rw [Subgroup.relIndex_eq_one] at h3
     exact hAQ (le_sup_right.trans h3)
   have hdvd : Q.relIndex (Q ⊔ A) ∣ 2 := Dvd.intro _ h2
-  have hpos := relIndex_pos Q (Q ⊔ A)
+  have hpos := relIndex_pos_of_finite Q (Q ⊔ A)
   have h22 : Q.relIndex (Q ⊔ A) = 2 := by
     have := Nat.le_of_dvd (by norm_num) hdvd
     omega
@@ -268,7 +258,7 @@ theorem natCounts_offender_ge (h : PushHyp X S Z) :
     ∀ A : Subgroup G, IsMaxElemAbelian S A → ¬ A ≤ pCoreOf 2 X →
       2 ≤ (Z ⊓ Subgroup.centralizer (A : Set G)).relIndex Z := by
   intro A hA hAQ
-  obtain ⟨a, haA, haQ⟩ := IsConcreteLE.not_le_iff_exists.mp hAQ
+  obtain ⟨a, haA, haQ⟩ := not_le_iff_exists_mem_notMem.mp hAQ
   have haX : a ∈ X := h.le_self (hA.1 haA)
   have haC : a ∉ Subgroup.centralizer (Z : Set G) := fun hc => haQ (h.mem_core_of_centralizes haX hc)
   rw [Subgroup.mem_centralizer_iff] at haC
@@ -280,7 +270,7 @@ theorem natCounts_offender_ge (h : PushHyp X S Z) :
     have := h1 hz
     rw [Subgroup.mem_inf, Subgroup.mem_centralizer_iff] at this
     exact hza (this.2 a haA).symm
-  have := relIndex_pos (Z ⊓ Subgroup.centralizer (A : Set G)) Z
+  have := relIndex_pos_of_finite (Z ⊓ Subgroup.centralizer (A : Set G)) Z
   omega
 
 theorem natCounts_generated (h : PushHyp X S Z) (e : OTwoQuot X ≃* Equiv.Perm (Fin 3))
@@ -289,8 +279,8 @@ theorem natCounts_generated (h : PushHyp X S Z) (e : OTwoQuot X ≃* Equiv.Perm 
       pResidualOf 2 X ≤ (thompsonJ S ⊔ cj g (thompsonJ S)) ⊔ pCoreOf 2 X := by
   obtain ⟨d, hdL, hdX, hd1, hd3⟩ := exists_three_elt e
   refine ⟨d, hdL, ?_⟩
-  obtain ⟨a, haJ, haQ⟩ := IsConcreteLE.not_le_iff_exists.mp hJ
-  have haS : a ∈ S := thompsonJ_le_self S haJ
+  obtain ⟨a, haJ, haQ⟩ := not_le_iff_exists_mem_notMem.mp hJ
+  have haS : a ∈ S := Setup.Campbell.thompsonJ_le_self' S haJ
   have haX : a ∈ X := h.le_self haS
   set t := toS3 e ⟨a, haX⟩ with ht
   have ht1 : t ≠ 1 := fun h1 => haQ ((toS3_eq_one_iff e haX).mp h1)
@@ -312,7 +302,7 @@ theorem natCounts_generated (h : PushHyp X S Z) (e : OTwoQuot X ≃* Equiv.Perm 
     rw [huc] at h1
     calc t = c⁻¹ * (c * t * c⁻¹) * c := by group
       _ = 1 := by rw [h1]; group
-  have htu : t ≠ u := fun h' => perm3_conj_ne t c htt ht1 hd3 hd1 (huc ▸ h'.symm)
+  have htu : t ≠ u := fun h' => perm3_conj_ne_self t c htt ht1 hd3 hd1 (huc ▸ h'.symm)
   set I₂ := thompsonJ S ⊔ cj d (thompsonJ S) with hI₂
   set K : Subgroup (Equiv.Perm (Fin 3)) := (I₂.subgroupOf X).map (toS3 e) with hK
   have htK : t ∈ K := ⟨⟨a, haX⟩, Subgroup.mem_subgroupOf.mpr (Subgroup.mem_sup_left haJ), rfl⟩
@@ -384,7 +374,7 @@ theorem natCounts_of_s3 (h : PushHyp X S Z) (e : OTwoQuot X ≃* Equiv.Perm (Fin
   offender_le := natCounts_offender_le h e
   offender_ge := natCounts_offender_ge h
   thompsonJ_le := fun A hA hAQ =>
-    (thompsonJ_le_self S).trans (offender_s3_aux h e hA hAQ).2
+    (Setup.Campbell.thompsonJ_le_self' S).trans (offender_s3_aux h e hA hAQ).2
   residual_inf_le := fun A _ _ s hs =>
     ⟨1, A.one_mem, s, pResidualOf_inf_le_core h e hs, by simp, fun z _ _ => by simp⟩
   generated := natCounts_generated h e hJ

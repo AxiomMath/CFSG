@@ -2,16 +2,13 @@ module
 
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 import CFSG.GroupTheory.Fitting.LayerTopBot
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
 namespace CFSG.StandardType
 
 variable {Y : Type*} [Group Y] [Finite Y]
-
-private theorem solvable_of_mulEquiv {X Z : Type*} [Group X] [Group Z] (e : X ≃* Z)
-    [Group.IsSolvable Z] : Group.IsSolvable X :=
-  Group.isSolvable_of_isSolvable_injective (f := e.toMonoidHom) e.injective
 
 theorem ggSThree_layer_le_centralizer {H A : Subgroup Y}
     (hcomp : ∀ K : Subgroup Y, CFSG.IsComponent K → K ≤ H) (hAH : A ≤ H)
@@ -22,7 +19,7 @@ theorem ggSThree_layer_le_centralizer {H A : Subgroup Y}
   have hKH : K ≤ H := hcomp K hK
   have : Group.IsSolvable A := hAs
   have hsol : Group.IsSolvable (A.subgroupOf H) :=
-    solvable_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hAH)
+    isSolvable_of_mulEquiv' (Subgroup.subgroupOfEquivOfLe hAH)
   have hnorm : (A.subgroupOf H).Normal :=
     (Subgroup.normal_subgroupOf_iff hAH).mpr fun a h ha hh => hAn h hh a ha
   have hcomm := (CFSG.LocalCores.component_solvable_centralizer (G := ↥H) hsol

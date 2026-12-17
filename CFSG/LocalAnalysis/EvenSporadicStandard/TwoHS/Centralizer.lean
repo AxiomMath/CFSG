@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Common.Centralizer
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.HSData
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -22,8 +23,8 @@ theorem _root_.CFSG.EvenSporadicStandard.StdHyp.exists_isHSCover
       IsHSCover (centralizer ({t} : Set G)) (L.subgroupOf (centralizer ({t} : Set G))) := by
   obtain ⟨t, ht2, hZt⟩ := exists_map_center_eq_zpowers hZ
   have htZ : t ∈ (center L).map L.subtype := hZt ▸ mem_zpowers t
-  have htC : t ∈ centralizer (L : Set G) := ((map_center_eq_inf_centralizer L) ▸ htZ).2
-  have htL : t ∈ L := ((map_center_eq_inf_centralizer L) ▸ htZ).1
+  have htC : t ∈ centralizer (L : Set G) := ((center_map_subtype_eq_inf_centralizer L) ▸ htZ).2
+  have htL : t ∈ L := ((center_map_subtype_eq_inf_centralizer L) ▸ htZ).1
   have hHN : centralizer ({t} : Set G) ≤ normalizer (L : Set G) :=
     h.centralizer_le_normalizer htC ht2
   have hLH : L ≤ centralizer ({t} : Set G) := fun l hl =>

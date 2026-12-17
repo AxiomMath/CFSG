@@ -7,6 +7,9 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5S1327za
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5S1327zd
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5S1327zg
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5S1328Blk3
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -37,7 +40,7 @@ theorem false_of_s2a_F4 (h126 : TheoremC126) (h331 : Stmt3_3_1_F4)
     conjClosure_isTwoReducedIn_of_charTwo hsyl (S.charTwo_of_inH hH.1) le_rfl
   have hCU : H ⊓ Subgroup.centralizer (S.UH H : Set G) ≤ pCoreOf 2 H :=
     S.centralizer_UH_le_pCoreOf_all_F4 h331 h1222 h5172 hH hHZ hsolv
-  have hRT : pCoreOf 2 H ≤ T := pCoreOf_two_le_of_isSylowTwoOf hsyl
+  have hRT : pCoreOf 2 H ≤ T := F53Push.pCoreOf_le_of_sylow hsyl
   have hUT : S.UH H ≤ T := fun u hu => hRT (hUO hu).1
   have hU2 : IsPGroup 2 ↥(S.UH H) := fun g => ⟨1, Subtype.ext (by simpa using hU.2 g g.2)⟩
   obtain ⟨htriple, hinf⟩ := S.goldschmidt_triple_F4 h331 h1222 h517 h5172 hH hHZ hsolv D
@@ -54,7 +57,7 @@ theorem false_of_s2a_F4 (h126 : TheoremC126) (h331 : Stmt3_3_1_F4)
   have he1U : S.e1 ∈ blk hU K₁ := mem_blk.2 ⟨D.e1_mem, D.e1_U1⟩
   have hU₁G : blk hU K₁ ≤ S.G1e H := fun u hu =>
     ⟨hTH (hUT (blk_le K₁ hu)), Subgroup.mem_centralizer_singleton_iff.mpr
-      (B2F.isElemAbelian_comm hU (blk_le K₁ hu) D.e2_mem)⟩
+      (LocalAnalysis.RankThreeTheoremC.parity_comm hU (blk_le K₁ hu) D.e2_mem)⟩
   have hcU₁ : ∀ u ∈ blk hU K₁, c₁ * u * c₁⁻¹ ∈ blk hU K₁ := fun u hu =>
     (Subgroup.mem_normalizer_iff.mp (hNU hc₁G) u).mp hu
 
@@ -83,7 +86,7 @@ theorem false_of_s2a_F4 (h126 : TheoremC126) (h331 : Stmt3_3_1_F4)
   have hcardG1' : Nat.card ↥(S.G1e H) = 3 * 2 ^ (b + 1) := by
     rw [hcardG1, hb, pow_succ]
     ring
-  have hQ₁T0 : Q₁ ≤ S.T0e := pCoreOf_two_le_of_isSylowTwoOf hsylG1
+  have hQ₁T0 : Q₁ ≤ S.T0e := F53Push.pCoreOf_le_of_sylow hsylG1
   have hrel : Q₁.relIndex (S.G1e H) = 6 := by
     have := Subgroup.relIndex_mul_card (H := Q₁) (K := S.G1e H)
     rw [inf_eq_left.mpr (pCoreOf_le 2 _), hcardG1] at this
@@ -110,7 +113,7 @@ theorem false_of_s2a_F4 (h126 : TheoremC126) (h331 : Stmt3_3_1_F4)
     Subgroup.mem_centralizer_singleton_iff.mpr
       (Subgroup.mem_centralizer_iff.mp (hUO D.e2_mem).2 r hr)⟩
   have hG1char : CharTwo (S.G1e H) :=
-    charTwo_of_pCoreOf_le (S.charTwo_of_inH hH.1) inf_le_left hRG1
+    S153D.charTwo_of_le (S.charTwo_of_inH hH.1) inf_le_left hRG1
   have hRQ₁ : pCoreOf 2 H ≤ Q₁ :=
     le_pCoreOf_of_le_normalizer 2 hRG1 (fun g hg => le_normalizer_pCoreOf 2 H hg.1)
       (pCoreOf_isPGroup 2 _)
@@ -149,7 +152,7 @@ theorem false_of_s2a_F4 (h126 : TheoremC126) (h331 : Stmt3_3_1_F4)
       rw [hC.c1_eq _ S.isPGroup_T hT0] at this
       exact this.2
     refine ⟨⟨⟨S.V_le_T S.z_mem_V, Subgroup.mem_centralizer_singleton_iff.mpr
-      (B2F.isElemAbelian_comm S.elemAbelian_V S.z_mem_V S.e2_mem_V)⟩, ?_⟩, hzB⟩
+      (LocalAnalysis.RankThreeTheoremC.parity_comm S.elemAbelian_V S.z_mem_V S.e2_mem_V)⟩, ?_⟩, hzB⟩
     refine Subgroup.mem_centralizer_iff.mpr fun t ht => ?_
     exact (Subgroup.mem_centralizer_iff.mp
       (mem_quasithinOmegaOneCenter_iff.mp S.z_mem_omegaOneCenter).2.1) t ht.1
@@ -171,7 +174,7 @@ theorem false_of_s2a_F4 (h126 : TheoremC126) (h331 : Stmt3_3_1_F4)
   have hC₂2 : IsPGroup 2 ↥(C₂ T) := S.isPGroup_T.to_le (h2B.trans (C1GN.baum_le T))
   have hNM : Subgroup.normalizer (C₂ T : Set G) ≤ Subgroup.normalizer (L : Set G) := by
     have hloc : IsTwoLocal (Subgroup.normalizer (C₂ T : Set G)) := ⟨C₂ T, h2ne, hC₂2, rfl⟩
-    obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge hloc
+    obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
     have hM'eq : M' = Subgroup.normalizer (L : Set G) := S.uniqueM.2 M' ⟨hM', hLTN.trans hle⟩
     rw [← hM'eq]
     exact hle
@@ -230,7 +233,7 @@ theorem false_of_s2a_F4 (h126 : TheoremC126) (h331 : Stmt3_3_1_F4)
         obtain ⟨α, hα, -⟩ := h5
         have h60 : 60 ∣ Nat.card ↥Bk := by
           have h1 := Subgroup.card_ker_mul_card_of_surjective hα
-          have h2 : Nat.card ↥(alternatingGroup (Fin 5)) = 60 := card_alt_five
+          have h2 : Nat.card ↥(alternatingGroup (Fin 5)) = 60 := card_alternatingGroup_fin_five
           rw [h2] at h1
           exact ⟨_, by rw [← h1, mul_comm]⟩
         have h5 : 5 ∣ 3 * 2 ^ (b + 1) :=
@@ -247,7 +250,7 @@ theorem false_of_s2a_F4 (h126 : TheoremC126) (h331 : Stmt3_3_1_F4)
       rw [h2] at h1
       exact ⟨_, by rw [← h1, mul_comm]⟩
     have hBeq : Bk = twoResidual (S.G1e H) :=
-      le_antisymm (le_twoResidual_of_isShort2 hBG hBsh)
+      le_antisymm (C126.le_twoResidual_of_short hBG hBsh)
         (twoResidual_le_of_subnormal hcardG1' hBG hblk.2.2 h3dvd)
     have hTN : S.T0e ≤ Subgroup.normalizer (Bk : Set G) := by
       rw [hBeq]
@@ -269,12 +272,12 @@ theorem false_of_s2a_F4 (h126 : TheoremC126) (h331 : Stmt3_3_1_F4)
     have hcommU : ∀ x ∈ blockU Bk, ∀ y ∈ S.T0e ⊓ Subgroup.centralizer (Bk : Set G),
         x * y = y * x := by
       intro x hx y hy
-      have hxB : x ∈ Bk := (C1.blockU_le_blockQ hBsh).trans (C1.blockQ_le Bk) hx
+      have hxB : x ∈ Bk := (Ch4.G2Ru.blockU_le_blockQ hBsh).trans (Setup.Campbell.blockQ_le_self Bk) hx
       exact Subgroup.mem_centralizer_iff.mp hy.2 x hxB
     have hQc : ∀ r ∈ Q₁, r * c₁ * r⁻¹ * c₁⁻¹ ∈ blockU Bk := by
       intro r hr
       rw [hQ₁def, hO] at hr
-      obtain ⟨u, hu, d, hd, rfl⟩ := S1417.exists_mul_of_mem_sup_of_commute hcommU hr
+      obtain ⟨u, hu, d, hd, rfl⟩ := mem_sup_of_comm hcommU hr
       have hdc : d * c₁ = c₁ * d := (Subgroup.mem_centralizer_iff.mp hd.2 c₁ hc₁B).symm
       have e : u * d * c₁ * (u * d)⁻¹ * c₁⁻¹ = u * (c₁ * u⁻¹ * c₁⁻¹) := by
         calc u * d * c₁ * (u * d)⁻¹ * c₁⁻¹ = u * (d * c₁) * d⁻¹ * u⁻¹ * c₁⁻¹ := by group

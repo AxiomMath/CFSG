@@ -21,7 +21,7 @@ private lemma sElt_mem_hypUnitriangular_S04 {m : ℕ} {K : Type} [Field K]
   · rcases ix_cases a with rfl | rfl | rfl | rfl <;>
       simp [sMat_apply]
 
-private lemma mulVec_single_ie1_eq_self_S04 {m : ℕ} {K : Type} [Field K]
+public lemma mulVec_single_ie1_eq_self_S04 {m : ℕ} {K : Type} [Field K]
     {h : UnitaryFieldData 2 m K} {g : hypSU h 2 0} (hg : g ∈ hypUnitriangular h 2 0) :
     ((g : GL (HypIndex 2 0) K) : Matrix (HypIndex 2 0) (HypIndex 2 0) K) *ᵥ
       (Pi.single ie1 1 : HypIndex 2 0 → K) = Pi.single ie1 1 := by

@@ -67,10 +67,6 @@ theorem KLin_mk_comm [Fact (∀ x ∈ Vf s b F f, aeval s f *ᵥ x = 0)]
     induction c using AdjoinRoot.induction_on with
     | ih q => exact KLin_mk_comm A hA q y
 
-theorem Pmat_comm_of_comm {T : (Fin n → L) →ₗ[L] (Fin n → L)} (hTs : ∀ x, T (s *ᵥ x) = s *ᵥ T x)
-    (g : L[X]) (x : Fin n → L) : T (aeval s g *ᵥ x) = aeval s g *ᵥ T x :=
-  comm_aeval_of_comm hTs g x
-
 @[expose] noncomputable def restrV (hTs : ∀ x, T (s *ᵥ x) = s *ᵥ T x) :
     Vf s b F f →ₗ[L] Vf s b F f :=
   T.restrict (fun y hy => by

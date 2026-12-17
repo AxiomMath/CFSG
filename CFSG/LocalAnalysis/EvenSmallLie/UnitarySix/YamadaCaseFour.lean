@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaOmega
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaSocle
 public import CFSG.LocalAnalysis.EvenSmallLie.CatalogOrders
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -12,7 +15,6 @@ attribute [-instance] instCommGroupOfIsSimpleGroupOfIsNilpotent
 namespace CFSG.EvenSmallLie.UnitarySix.Yamada
 
 open Subgroup CFSG.Sporadic.Schreier
-open SolomonWong (mul_comm_of_sq_eq_one)
 open scoped Pointwise
 
 section G
@@ -119,7 +121,7 @@ theorem omegaPerm_eq_one (h : Setting G L D t) (x : normalizer (toddE D t : Set 
     (hx : (x : G) ∈ toddE D t) : omegaPerm D t x = 1 := by
   refine Equiv.ext fun ω => Subtype.ext ?_
   rw [omegaPerm_apply, Equiv.Perm.one_apply,
-    mul_comm_of_sq_eq_one h.toddE_sq hx (omegaSet_subset ω.2), mul_inv_cancel_right]
+    ComponentClassification.FooteLit.commute_of_sq_eq_one h.toddE_sq hx (omegaSet_subset ω.2), mul_inv_cancel_right]
 
 theorem card_range_omegaPerm_dvd (h : Setting G L D t) (hΩ : (omegaSet D t).ncard = 561) :
     Nat.card (omegaPerm D t).range ∣ 2 ^ 7 * 3 ^ 4 * 5 * 7 * 11 * 17 := by
@@ -134,7 +136,7 @@ theorem card_range_omegaPerm_dvd (h : Setting G L D t) (hΩ : (omegaSet D t).nca
     rw [← hc]
     exact Subgroup.card_dvd_of_le hle
   obtain ⟨k, hk⟩ := hker
-  have hXc := card_eq_card_ker_mul_card_range' (omegaPerm D t)
+  have hXc := card_eq_ker_mul_range (omegaPerm D t)
   have h1 : 2 ^ 10 * (k * Nat.card (omegaPerm D t).range) ∣
       2 ^ 10 * (2 ^ 7 * 3 ^ 4 * 5 * 7 * 11 * 17) := by
     rw [show 2 ^ 10 * (k * Nat.card (omegaPerm D t).range) = Nat.card (omegaPerm D t).ker *
@@ -188,7 +190,7 @@ theorem normalizer_toddE_ne_top (h : Setting G L D t) :
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (toddE D t) with hb | ht
   · exact h.t_ne_one ((Subgroup.mem_bot).1 (hb ▸ t_mem_toddE D t))
   · obtain ⟨a, b, hab⟩ := h.std.nonab
-    exact hab (mul_comm_of_sq_eq_one h.toddE_sq (ht ▸ mem_top a) (ht ▸ mem_top b))
+    exact hab (ComponentClassification.FooteLit.commute_of_sq_eq_one h.toddE_sq (ht ▸ mem_top a) (ht ▸ mem_top b))
 
 theorem not_case_iv
     (h : Setting G L D t)

@@ -6,34 +6,21 @@ public import CFSG.Quasithin.Vol2.Ch10SecAShapeCard
 public import CFSG.LieType.SteinbergBREvenSymplecticThreeRank
 import CFSG.Open.StatedZModTwo
 import CFSG.LocalAnalysis.SectionRank.OddCover.DegreeThreeSU
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_4
 
 public section
 
 namespace CFSG.Quasithin
 
 open CFSG.Open CFSG.Assembly.LowTwoRank CFSG.QuasithinUnique
-open CFSG.Quasithin.Vol2.Ch11.SecA (le_center_of_normal_ne_top card_range_dvd quotPCore_subgroupOf_equiv
-  pRank_subgroupOf_eq map_oPrimeResidualOf_top)
+open CFSG.Quasithin.Vol2.Ch11.SecA (quotPCore_subgroupOf_equiv pRank_subgroupOf_eq
+  map_oPrimeResidualOf_top)
 
 section Theta
 
 variable {G : Type} [Group G]
-
-private theorem lred_conj_mem_theta {A : Subgroup G} {g x : G} (hg : g ∈ Subgroup.normalizer (A : Set G))
-    (hx : x ∈ thetaOf A) : g * x * g⁻¹ ∈ thetaOf A := by
-  have : thetaOf A ≤ (thetaOf A).comap (MulAut.conj g).toMonoidHom := by
-    refine (Subgroup.closure_le _).2 fun y hy => ?_
-    show g * y * g⁻¹ ∈ thetaOf A
-    refine Subgroup.subset_closure ⟨(Subgroup.mem_normalizer_iff.1 hg y).1 hy.1, ?_⟩
-    rw [← hy.2]
-    exact orderOf_injective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective y
-  exact this hx
-
-private theorem lred_theta_mono {A B : Subgroup G} (h : A ≤ B) : thetaOf A ≤ thetaOf B :=
-  Subgroup.closure_mono fun _ hx => ⟨h hx.1, hx.2⟩
-
-private theorem lred_theta_le_oPrime (H : Subgroup G) : thetaOf H ≤ oPrimeResidualOf 3 H :=
-  Subgroup.closure_mono fun _ hx => ⟨hx.1, 1, by simpa using hx.2⟩
 
 private theorem lred_rank_quot [Finite G] {L : Subgroup G} (hr : 2 ≤ CFSG.Open.pRank 3 L) :
     2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup (↥L ⧸ CFSG.pCore 2 ↥L)) := by
@@ -125,14 +112,14 @@ private theorem lred_le_thetaOf [Finite G] {L : Subgroup G} (hperf : ⁅L, L⁆ 
   have hWn : W'.Normal := ⟨fun w hw g => by
     rw [hW', Subgroup.mem_subgroupOf] at hw ⊢
     show (g : G) * (w : G) * (g : G)⁻¹ ∈ thetaOf L
-    exact lred_conj_mem_theta (Subgroup.le_normalizer g.2) hw⟩
+    exact H13.A7.conj_mem_theta (Subgroup.le_normalizer g.2) hw⟩
   have hℓ'W : ℓ' ∈ W' := by
     rw [hW', Subgroup.mem_subgroupOf]
     exact Subgroup.subset_closure ⟨ℓ'.2, by rw [Subgroup.orderOf_coe]; exact hord'⟩
   have hWmapn : (W'.map π).Normal := hWn.map π (QuotientGroup.mk'_surjective Q)
   have hWtop : W'.map π = ⊤ := by
     by_contra hne
-    exact hnc ((le_center_of_normal_ne_top hQ hne) (Subgroup.mem_map_of_mem π hℓ'W))
+    exact hnc ((RankThree.PartTwo.Sec14.Proof1413Res2.le_center_of_isQuasisimple' hQ hne) (Subgroup.mem_map_of_mem π hℓ'W))
   have hq2 : IsPGroup 2 (↥L ⧸ W') := by
     intro y
     obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective y
@@ -178,7 +165,7 @@ private theorem lred_thetaOf_eq_of_oPrime [Finite G] {I L : Subgroup G} (hLI : L
     (hr : 2 ≤ CFSG.Open.pRank 3 L) (hZ : Nat.card (Subgroup.center (↥L ⧸ CFSG.pCore 2 ↥L)) < 9)
     (h : L = oPrimeResidualOf 3 I) : thetaOf I = L :=
   le_antisymm ((lred_theta_le_oPrime I).trans (le_of_eq h.symm))
-    ((lred_le_thetaOf hperf hQ hr hZ).trans (lred_theta_mono hLI))
+    ((lred_le_thetaOf hperf hQ hr hZ).trans (S153D.thetaOf_mono hLI))
 
 end Theta
 
@@ -200,10 +187,6 @@ private theorem lred_theta_of_model (hF : A318Facts) (h36 : A36ForSQTK) (h38 : A
     rw [h2, Subgroup.card_bot]
     norm_num
   exact lred_thetaOf_eq_of_oPrime (le_of_mem_cComp hL) (perfect_of_mem_cComp hL) hQ (by omega) hZ hoP
-
-private theorem lred_isPSL_two_of_statedSL {n : ℕ} (hn : 3 ≤ n) {X : Type} [Group X]
-    (e : X ≃* ↥(CFSG.Assembly.LowTwoRank.StatedSL n (ZMod 2))) : IsPSL n 2 1 X :=
-  CFSG.Open.StatedAPI.statedClassicalModel_psl_of_mulEquiv_statedSL_zmod_two hn e
 
 private theorem lred_l3Free_979200 : L3Free1515e 979200 0 :=
   L3Free1515e.of_check (B := 100) (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel)
@@ -250,10 +233,10 @@ private theorem lred_theta_notHat (hF : A318Facts) (h36 : A36ForSQTK) (h38 : A38
       (lred_a318Exclusion_sp4 hF4 e hrk)
   · obtain ⟨e⟩ := hL4
     exact lred_theta_of_model hF h36 h38 hH hL hQ hr (MulEquiv.refl _)
-      (hK.l42 _ (lred_isPSL_two_of_statedSL (by norm_num) e))
+      (hK.l42 _ (R3c2.isPSL_two_of_statedSL (by norm_num) e))
   · obtain ⟨e⟩ := hL5
     exact lred_theta_of_model hF h36 h38 hH hL hQ hr (MulEquiv.refl _)
-      (hK.l52 _ (lred_isPSL_two_of_statedSL (by norm_num) e))
+      (hK.l52 _ (R3c2.isPSL_two_of_statedSL (by norm_num) e))
 
 end Types
 
@@ -269,11 +252,6 @@ private theorem lred_map_thetaOf_top {G : Type} [Group G] (I : Subgroup G) :
     exact ⟨y.2, by rw [Subgroup.coe_subtype, Subgroup.orderOf_coe, hy]⟩
   · rintro ⟨hx, hx3⟩
     exact ⟨⟨x, hx⟩, ⟨trivial, by rw [← Subgroup.orderOf_coe]; exact hx3⟩, rfl⟩
-
-private theorem lred_card_statedSU_three {K : Type} [Field K] [Finite K] {q : ℕ}
-    (hK : Nat.card K = q ^ 2) :
-    Nat.card ↥(CFSG.Assembly.LowTwoRank.StatedSU 3 q K) = q ^ 3 * (q ^ 2 - 1) * (q ^ 3 + 1) :=
-  CFSG.SectionRank.OddCover.card_statedSU_three_of_card_eq_sq hK
 
 private theorem lred_sl3_ne_1080 {q : ℕ} (hq : 2 ≤ q) :
     q ^ 3 * (q ^ 2 - 1) * (q ^ 3 - 1) ≠ 1080 := by
@@ -316,75 +294,6 @@ private theorem lred_su3_ne_1080 {q : ℕ} (hq : 2 ≤ q) :
         _ = 1080 := h
     omega
   interval_cases q <;> omega
-
-private theorem lred_starImage_equiv {H : Type} [Group H] [Finite H] {L : Subgroup H} [L.Normal]
-    (hQ : CFSG.IsQuasisimple (↥L ⧸ CFSG.pCore 2 ↥L))
-    (hZ : IsPGroup 3 ↥(Subgroup.center (↥L ⧸ CFSG.pCore 2 ↥L)))
-    (h3 : 3 ∣ Nat.card (↥L ⧸ CFSG.pCore 2 ↥L)) :
-    Nonempty (↥(starImage 3 L) ≃* (↥L ⧸ CFSG.pCore 2 ↥L)) := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have : (CFSG.pCore 2 ↥L).Normal := CFSG.pCore_normal
-  set φ₀ : ↥L →* (↥L ⧸ CFSG.pCore 2 ↥L) := QuotientGroup.mk' (CFSG.pCore 2 ↥L) with hφ₀
-  set π₃ := QuotientGroup.mk' (CFSG.pPrimeCore 3 H) with hπ₃
-  let ρ : ↥L →* ↥(starImage 3 L) :=
-    (π₃.comp L.subtype).codRestrict (starImage 3 L) (fun x => ⟨x, x.2, rfl⟩)
-  have hρ : Function.Surjective ρ := by
-    rintro ⟨y, x, hx, rfl⟩
-    exact ⟨⟨x, hx⟩, rfl⟩
-  have hker : ∀ x : ↥L, x ∈ ρ.ker → (x : H) ∈ CFSG.pPrimeCore 3 H := by
-    intro x hx
-    have h1 := congrArg Subtype.val (MonoidHom.mem_ker.mp hx)
-    change π₃ (x : H) = 1 at h1
-    rwa [hπ₃, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
-  have hN3 : Nat.Coprime 3 (Nat.card ρ.ker) := by
-    have hle : ρ.ker.map L.subtype ≤ CFSG.pPrimeCore 3 H := by
-      rintro _ ⟨x, hx, rfl⟩
-      exact hker x hx
-    have h1 := Subgroup.card_dvd_of_le hle
-    rw [Subgroup.card_map_of_injective L.subtype_injective] at h1
-    exact Nat.Coprime.coprime_dvd_right h1 CFSG.pPrimeCore_coprime_card
-  have hNX : ρ.ker.map φ₀ = ⊥ := by
-    have hn : (ρ.ker.map φ₀).Normal :=
-      Subgroup.Normal.map inferInstance φ₀ (QuotientGroup.mk'_surjective _)
-    have hdvd : Nat.card (ρ.ker.map φ₀) ∣ Nat.card ρ.ker := by
-      rw [← MonoidHom.domRestrict_range]
-      exact card_range_dvd _
-    have hne : ρ.ker.map φ₀ ≠ ⊤ := by
-      intro htop
-      rw [htop, Subgroup.card_top] at hdvd
-      exact absurd (Nat.Coprime.eq_one_of_dvd (Nat.Coprime.coprime_dvd_right hdvd hN3) h3)
-        (by norm_num)
-    have hle := le_center_of_normal_ne_top hQ hne
-    have hP : IsPGroup 3 ↥(ρ.ker.map φ₀) := hZ.to_le hle
-    obtain ⟨m, hm⟩ := IsPGroup.iff_card.1 hP
-    have hm0 : m = 0 := by
-      by_contra hm0
-      have h3m : 3 ∣ Nat.card (ρ.ker.map φ₀) := by
-        rw [hm]
-        exact dvd_pow_self 3 hm0
-      have := (Nat.Coprime.coprime_dvd_right hdvd hN3)
-      exact absurd (Nat.Coprime.eq_one_of_dvd this h3m) (by norm_num)
-    rw [hm0, pow_zero] at hm
-    exact Subgroup.card_eq_one.mp hm
-  have hle : ρ.ker ≤ φ₀.ker := by
-    intro x hx
-    have : φ₀ x ∈ ρ.ker.map φ₀ := Subgroup.mem_map_of_mem φ₀ hx
-    rw [hNX, Subgroup.mem_bot] at this
-    exact this
-  have hle' : φ₀.ker ≤ ρ.ker := by
-    intro x hx
-    rw [hφ₀, QuotientGroup.ker_mk'] at hx
-    rw [MonoidHom.mem_ker]
-    refine Subtype.ext ?_
-    change π₃ (x : H) = 1
-    rw [hπ₃, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
-    have h1 : (x : H) ∈ (CFSG.pCore 2 ↥L).map L.subtype := ⟨x, hx, rfl⟩
-    exact A318.pCore_two_le_pPrimeCore (p := 3) (by norm_num) (A318.map_pCore_le_pCore L h1)
-  have hkereq : ρ.ker = CFSG.pCore 2 ↥L := by
-    refine le_antisymm (hle.trans ?_) (by rw [← QuotientGroup.ker_mk' (CFSG.pCore 2 ↥L)]; exact hle')
-    rw [hφ₀, QuotientGroup.ker_mk']
-  exact ⟨((QuotientGroup.quotientKerEquivOfSurjective ρ hρ).symm).trans
-    (QuotientGroup.quotientMulEquivOfEq hkereq)⟩
 
 private theorem lred_theta_hat (hF : A318Facts) (h36 : A36ForSQTK) (h38 : A38ForSQTK)
     {G : Type} [Group G] [Finite G] {I L : Subgroup G} (hH : SQTKGroup ↥I) (hL : L ∈ cComp I)
@@ -449,7 +358,7 @@ private theorem lred_theta_hat (hF : A318Facts) (h36 : A36ForSQTK) (h38 : A38For
       have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup
         (Subgroup.center (↥L ⧸ CFSG.pCore 2 ↥L))
       have h2 : Nat.card ((↥L ⧸ CFSG.pCore 2 ↥L) ⧸ Subgroup.center (↥L ⧸ CFSG.pCore 2 ↥L)) = 360 := by
-        rw [Nat.card_congr eA.toEquiv, card_alt_fin1515e 6 (by norm_num)]
+        rw [Nat.card_congr eA.toEquiv, Vol2.Ch10.SecA.card_alt 6 (by norm_num)]
         norm_num [Nat.factorial]
       rw [h1, h2, hZ3]
     have hSc : Nat.card ↥(starImage 3 (L.subgroupOf I)) = 1080 := by
@@ -462,7 +371,7 @@ private theorem lred_theta_hat (hF : A318Facts) (h36 : A36ForSQTK) (h38 : A38For
         rcases Nat.lt_or_ge q 2 with hlt | hge
         · interval_cases q <;> simp at h1
         · exact hge
-      have h2 := lred_card_statedSU_three hK
+      have h2 := SectionRank.OddCover.card_statedSU_three_of_card_eq_sq hK
       rw [← Nat.card_congr e.toEquiv, hSc] at h2
       exact lred_su3_ne_1080 hq2 h2.symm
     ·

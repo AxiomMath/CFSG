@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec21.Item223CensusProofCharThree
 public import CFSG.RankThree.CentralCover.SteinbergBNSL2Elements
 public import CFSG.Sporadic.McL.Simple
 public import CFSG.Sporadic.ON
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -29,19 +31,6 @@ theorem exists_orderOf_eq_two_pow_sub_one {m : ℕ} (hm : 1 ≤ m) :
     CentralCover.sl2Diag_injective
   refine ⟨(projSLTwoEquivSL (GaloisField 2 m)).symm (CentralCover.sl2DiagHom _ t), ?_⟩
   rw [MulEquiv.orderOf_eq, orderOf_injective _ hinj, hord]
-
-theorem coprime_three_two_pow_sub_one {m : ℕ} (hm : Odd m) : Nat.Coprime 3 (2 ^ m - 1) := by
-  obtain ⟨k, rfl⟩ := hm
-  have h4 : 4 ^ k % 3 = 1 := by
-    rw [Nat.pow_mod]
-    norm_num
-  have h1 : 1 ≤ 4 ^ k := Nat.one_le_pow _ _ (by norm_num)
-  have h2 : 2 ^ (2 * k + 1) = 2 * 4 ^ k := by
-    rw [pow_succ, pow_mul]
-    ring
-  rw [h2]
-  refine (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr ?_
-  omega
 
 theorem noL2Inner223_of_orderOf {S : Type} [Group S] [IsSimpleGroup S]
     (hS : NoOrderMersenne223 S) : NoL2Inner223 S := by
@@ -130,14 +119,6 @@ theorem census223Fact_of_quotientCenter_orderOf {Y S : Type} [Group Y] [Group S]
   have h1 : QuotientGroup.mk' (Subgroup.center Y) y = 1 := e.injective (by rw [map_one]; exact hy)
   exact (QuotientGroup.eq_one_iff y).mp h1
 
-theorem isPerfect_of_isSimpleGroup_of_card {S : Type} [Group S] [IsSimpleGroup S]
-    (hnp : ¬ (Nat.card S).Prime) : Group.IsPerfect S := by
-  refine isPerfect_of_isSimpleGroup ?_
-  by_contra hc
-  push Not at hc
-  have : IsMulCommutative S := ⟨⟨hc⟩⟩
-  exact hnp (Group.is_simple_iff_prime_card.mp inferInstance)
-
 end Item223CensusProof
 
 open Item223CensusProof
@@ -170,7 +151,7 @@ theorem census223SporadicRest_of
   have : Group.IsPerfect (NativeSporadic.Carrier .ONan) :=
     isPerfect_of_isSimpleGroup_of_card (by
       rw [show Nat.card (NativeSporadic.Carrier .ONan) = 460815505920 from
-        CFSG.Sporadic.ON.card_ON]
+        CFSG.Sporadic.ON.card_ON_eq]
       norm_num)
   refine ⟨census223Fact_of_orderOf h.1, fun Y _ _ hY => ?_⟩
   rcases hY with hY | hY

@@ -44,7 +44,7 @@ theorem smul01 {v : Fin 24 → ZMod 2} {g : Co1} (hg : g ∈ co1Stab v) {a : Fin
     rintro g h ⟨hg, hgw⟩ ⟨hh, hhw⟩
     refine ⟨mul_mem hg hh, fun w hw => ?_⟩
     have e : co1Act (g * h) w + w = co1Act g (co1Act h w + w) + (co1Act g w + w) := by
-      rw [CoTwoModule.co1Act_mul_apply, map_add, add_assoc, ← add_assoc (co1Act g w) (co1Act g w),
+      rw [EdgeSq.co1Act_mul_apply, map_add, add_assoc, ← add_assoc (co1Act g w) (co1Act g w),
         vec_add_self, zero_add]
     rw [e]
     exact add01 (smul01 hg (hhw w hw)) (hgw w hw)
@@ -68,7 +68,7 @@ theorem kerTriv_normal
   have hw' : bil₀ (co1Act k⁻¹ w) v = 0 := co1Act_perp (inv_mem hk) hw
   have h := smul01 hk (hnw _ hw')
   rw [map_add, CoTwoModule.co1Act_apply_inv] at h
-  rw [CoTwoModule.co1Act_mul_apply, CoTwoModule.co1Act_mul_apply]
+  rw [EdgeSq.co1Act_mul_apply, EdgeSq.co1Act_mul_apply]
   exact h
 
 theorem pow_four_eq_one
@@ -104,7 +104,7 @@ theorem pow_four_eq_one
   have hn2x : ∀ x, co1Act (n * n) x = x + d (d x) := fun x => by
     have h1 := hAx x
     have h2 := hAx (d x)
-    rw [CoTwoModule.co1Act_mul_apply]
+    rw [EdgeSq.co1Act_mul_apply]
     calc co1Act n (co1Act n x) = co1Act n (x + d x) := by rw [← h1]
       _ = co1Act n x + co1Act n (d x) := map_add _ _ _
       _ = (x + d x) + (d x + d (d x)) := by rw [← h1, ← h2]
@@ -112,9 +112,9 @@ theorem pow_four_eq_one
   have hn4 : ∀ x, co1Act (n ^ 4) x = x := fun x => by
     have e : n ^ 4 = (n * n) * (n * n) := by
       rw [show (4 : ℕ) = 2 + 2 from rfl, pow_add, sq]
-    rw [e, CoTwoModule.co1Act_mul_apply, hn2x, hn2x, hdadd x (d (d x)),
+    rw [e, EdgeSq.co1Act_mul_apply, hn2x, hn2x, hdadd x (d (d x)),
       hdadd (d x) (d (d (d x))), hddd (d x), add_zero, add_assoc, vec_add_self, add_zero]
-  exact LeechCoh.co1_eq_one_of_forall_act _ hn4
+  exact S365.eq_one_of_forall_act _ hn4
 
 theorem isPGroup_kerTriv
     (v : Fin 24 → ZMod 2) : IsPGroup 2 (kerTriv v) := fun g => ⟨2, by

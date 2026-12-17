@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Q3.TA3SmallTwinOutU4
 public import CFSG.ClassicalInvolution.ModelFacts.UnitaryAutMain
 public import CFSG.ClassicalInvolution.Q3.TA3SmallTwinDefs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Tactic.Matrix.Swaps
 
 public section
 
@@ -104,7 +106,7 @@ theorem su4_aut_dichotomy (hF : Nat.card F = (p ^ f) ^ 2) (hq4 : p ^ f % 4 = 1)
     have := Nat.one_lt_pow (by omega : f ≠ 0) (Fact.out : p.Prime).one_lt
     omega
   have hq5 : 5 ≤ p ^ f := by omega
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card (by
+  have h2 : (2 : F) ≠ 0 := Models.two_ne_zero_of_odd_natCard (by
     rw [hF]; exact (Nat.odd_iff.2 (by omega : p ^ f % 2 = 1)).pow)
   let e : Phan.Su F p f 4 ≃* ↥(ModelData.uni hF).K4 :=
     MulEquiv.subgroupCongr (SUid_eq_statedSU hF 4)

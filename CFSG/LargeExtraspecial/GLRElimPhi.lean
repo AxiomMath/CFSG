@@ -29,7 +29,7 @@ theorem commute_of_isometry {s : S.O} (hs : s ∈ S.Mbar) (hsX : s ∉ C.Xbar) (
     refine sub_eq_zero.mp (C.eq_zero_of_mem_Bt_of_forall_polar h1 fun c hc => ?_)
     rw [polar_sub_right, sub_eq_zero]
     have hc' := C.apply_At _ (C.Xbar.inv_mem hx) c hc
-    rw [← apply_inv_apply x c, polar_apply_apply x]
+    rw [← S4.apply_inv_apply_O x c, polar_apply_apply x]
     have := hiso ⟨_, hc'⟩ ⟨a, ha⟩
     exact this
   have hss' : ∀ v, (s : S.Qt ≃ₗ[ZMod 2] S.Qt) ((s : S.Qt ≃ₗ[ZMod 2] S.Qt) v) = v := fun v => by

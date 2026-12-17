@@ -16,7 +16,6 @@ public import CFSG.LocalAnalysis.LargeEvenClassification.CyclicCongruenceCut
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerImageCompletion
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerPreimages
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerRestrictionCompletion
-public import CFSG.LocalAnalysis.SignalizerFunctor
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldPrimeOrderFixedSubfield
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.OrderThreeNormalizer
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGammaL2PSLRangeCentralizer
@@ -28,12 +27,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate11
 public import Certificates.Certificate12
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate42
@@ -43,6 +39,19 @@ public import Certificates.Certificate6
 public import Certificates.Certificate7
 public import Certificates.Certificate8
 public import Certificates.Certificate9
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
+public import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+public import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+public import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+public import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+public import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+public import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+public import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
 
 public section
 
@@ -107,7 +116,7 @@ theorem exists_linked_frame (hodd : Odd (Nat.card F)) (fr₂ : OFrame Q) {y : V 
     ∃ fr' : OFrame Q, (∀ x ∈ fr'.span, (y * fr₂.La (-1)) x = -x) ∧
       ¬ ∀ A : SL(2, F), y * fr'.La A = fr'.La A * y := by
   classical
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := nb_two_ne_zero_of_odd_card hodd
   have h4 : (4 : F) ≠ 0 := by
     have : (4 : F) = 2 * 2 := by norm_num
     rw [this]
@@ -294,108 +303,6 @@ theorem eq_mul_right_of_commute_left (T : Matrix (Fin 2) (Fin 2) F →ₗ[F] Mat
   simp only [map_add, map_smul, t11, t12, t21, t22]
   conv_rhs => rw [hdec X]
   simp only [add_mul, smul_mul_assoc]
-
-theorem matrix_eq_one_or_neg_one (h2 : (2 : F) ≠ 0) {C : Matrix (Fin 2) (Fin 2) F}
-    (hdet : C.det = 1) (hsq : C * C = 1) : C = 1 ∨ C = -1 := by
-  have e00 := congrFun (congrFun hsq 0) 0
-  have e01 := congrFun (congrFun hsq 0) 1
-  have e10 := congrFun (congrFun hsq 1) 0
-  have e11 := congrFun (congrFun hsq 1) 1
-  simp [Matrix.mul_apply, Fin.sum_univ_two] at e00 e01 e10 e11
-  rw [Matrix.det_fin_two] at hdet
-  by_cases htr : C 0 0 + C 1 1 = 0
-  · exfalso
-    apply h2
-    linear_combination (-1 : F) * hdet + (-1 : F) * e00 + C 0 0 * htr
-  · have hb : C 0 1 = 0 := by
-      have : C 0 1 * (C 0 0 + C 1 1) = 0 := by linear_combination e01
-      exact (mul_eq_zero.mp this).resolve_right htr
-    have hc : C 1 0 = 0 := by
-      have : C 1 0 * (C 0 0 + C 1 1) = 0 := by linear_combination e10
-      exact (mul_eq_zero.mp this).resolve_right htr
-    rw [hb, hc] at e00 e11 hdet
-    have ha : C 0 0 = C 1 1 := by
-      have h1 : C 0 0 * C 1 1 = 1 := by linear_combination hdet
-      have h3 : C 0 0 * (C 0 0 - C 1 1) = 0 := by linear_combination e00 - h1
-      rcases mul_eq_zero.mp h3 with h | h
-      · rw [h] at h1
-        simp at h1
-      · exact sub_eq_zero.mp h
-    have ha2 : (C 0 0 - 1) * (C 0 0 + 1) = 0 := by linear_combination e00
-    rcases mul_eq_zero.mp ha2 with h | h
-    · left
-      ext i j
-      fin_cases i <;> fin_cases j <;> simp [hb, hc, ← ha, sub_eq_zero.mp h]
-    · right
-      ext i j
-      fin_cases i <;> fin_cases j <;> simp [hb, hc, ← ha, eq_neg_of_add_eq_zero_left h]
-
-theorem sign_on_span (h2 : (2 : F) ≠ 0) (fr : OFrame Q) {y : V ≃ₗ[F] V}
-    (hyO : y ∈ TauCeti.QuadraticMap.orthogonalGroup Q) (hyy : y * y = 1)
-    (hcomm : ∀ A : SL(2, F), y * fr.La A = fr.La A * y) :
-    (∀ x ∈ fr.span, y x = x) ∨ (∀ x ∈ fr.span, y x = -x) := by
-  have hz : ∀ x, y (fr.La (-1) x) = fr.La (-1) (y x) := fun x => by
-    have := congrArg (fun g : V ≃ₗ[F] V => g x) (hcomm (-1))
-    simpa using this
-  have hspan : ∀ x ∈ fr.span, y x ∈ fr.span := by
-    intro x hx
-    rw [Frame.mem_span_iff_inv fr h2]
-    rw [← hz, (Frame.mem_span_iff_inv fr h2).mp hx, map_neg]
-  have hT : ∀ X, y (fr.incl X) = fr.incl (fr.coords (y (fr.incl X))) := fun X =>
-    (Frame.mem_span_iff fr).mp (hspan _ ⟨X, rfl⟩)
-  let T : Matrix (Fin 2) (Fin 2) F →ₗ[F] Matrix (Fin 2) (Fin 2) F :=
-    fr.coords ∘ₗ (y : V →ₗ[F] V) ∘ₗ fr.incl
-  have hTy : ∀ X, y (fr.incl X) = fr.incl (T X) := hT
-  have hinj : ∀ X Y, fr.incl X = fr.incl Y → X = Y := fun X Y h => by
-    have := congrArg fr.coords h
-    rwa [Frame.coords_incl, Frame.coords_incl] at this
-  have hL : ∀ (A : SL(2, F)) X, T ((A : Matrix (Fin 2) (Fin 2) F) * X) =
-      (A : Matrix (Fin 2) (Fin 2) F) * T X := by
-    intro A X
-    apply hinj
-    have h := congrArg (fun g : V ≃ₗ[F] V => g (fr.incl X)) (hcomm A)
-    simp only [mul_apply_eq_comp] at h
-    rw [Frame.La_apply_incl, hTy, hTy, Frame.La_apply_incl] at h
-    exact h
-  have e12 : (!![1, 1; 0, 1] : Matrix (Fin 2) (Fin 2) F) = 1 + !![0, 1; 0, 0] := by
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp
-  have e21 : (!![1, 0; 1, 1] : Matrix (Fin 2) (Fin 2) F) = 1 + !![0, 0; 1, 0] := by
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp
-  have hL₁ : ∀ X, T (!![0, 1; 0, 0] * X) = !![0, 1; 0, 0] * T X := by
-    intro X
-    have h := hL (Matrix.SpecialLinearGroup.transvection (show (0 : Fin 2) ≠ 1 by decide) 1) X
-    rw [Frame.coe_transvection_zero_one, e12, add_mul, add_mul, one_mul, one_mul, map_add] at h
-    exact add_left_cancel h
-  have hL₂ : ∀ X, T (!![0, 0; 1, 0] * X) = !![0, 0; 1, 0] * T X := by
-    intro X
-    have h := hL (Matrix.SpecialLinearGroup.transvection (show (1 : Fin 2) ≠ 0 by decide) 1) X
-    rw [Frame.coe_transvection_one_zero, e21, add_mul, add_mul, one_mul, one_mul, map_add] at h
-    exact add_left_cancel h
-  have hTX := eq_mul_right_of_commute_left T hL₁ hL₂
-  set C := T 1 with hC
-  have hdet : C.det = 1 := by
-    have h1 : Q (y (fr.incl 1)) = Q (fr.incl 1) :=
-      (TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mp hyO) _
-    rw [hTy, Frame.Q_incl, Frame.Q_incl] at h1
-    simpa [hTX 1] using h1
-  have hsq : C * C = 1 := by
-    have h1 : y (y (fr.incl 1)) = fr.incl 1 := by
-      have := congrArg (fun g : V ≃ₗ[F] V => g (fr.incl 1)) hyy
-      simpa using this
-    rw [hTy, hTy] at h1
-    have h2' := hinj _ _ h1
-    rw [hTX (T 1), hTX 1] at h2'
-    simpa using h2'
-  have hy : ∀ X, y (fr.incl X) = fr.incl (X * C) := fun X => by rw [hTy, hTX X]
-  rcases matrix_eq_one_or_neg_one h2 hdet hsq with h | h
-  · left
-    rintro _ ⟨X, rfl⟩
-    rw [hy, h, mul_one]
-  · right
-    rintro _ ⟨X, rfl⟩
-    rw [hy, h, mul_neg, mul_one, map_neg]
 
 end Sign
 

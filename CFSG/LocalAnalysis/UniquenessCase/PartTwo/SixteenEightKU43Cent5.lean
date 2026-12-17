@@ -53,10 +53,10 @@ theorem core_five [IsAlgClosed L] {B : Matrix (Fin 4) (Fin 4) L}
     set W := LinearMap.ker (Matrix.toLin' Q) with hW
     have hinv : ∀ y ∈ W, Matrix.toLin' B y ∈ W := by
       intro y hy
-      rw [LinearMap.mem_ker, Matrix.toLin'_apply] at hy ⊢
-      rw [Matrix.toLin'_apply, mulVec_mulVec, ← hcomm, ← mulVec_mulVec, hy, mulVec_zero]
+      rw [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at hy ⊢
+      rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, mulVec_mulVec, ← hcomm, ← mulVec_mulVec, hy, mulVec_zero]
     have hmem : (B - 1) *ᵥ u ∈ W := by
-      rw [LinearMap.mem_ker, Matrix.toLin'_apply, mulVec_mulVec, hQB, h5, sub_self, zero_mulVec]
+      rw [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply, mulVec_mulVec, hQB, h5, sub_self, zero_mulVec]
     have hne : W ≠ ⊥ := fun h => hu' (by rw [h] at hmem; exact (Submodule.mem_bot L).mp hmem)
     have : Nontrivial W := Submodule.nontrivial_iff_ne_bot.mpr hne
     obtain ⟨μ, hμ⟩ := Module.End.exists_eigenvalue ((Matrix.toLin' B).restrict hinv)
@@ -64,7 +64,7 @@ theorem core_five [IsAlgClosed L] {B : Matrix (Fin 4) (Fin 4) L}
     rw [Module.End.hasEigenvector_iff, Module.End.mem_eigenspace_iff] at hy
     have hBy : B *ᵥ (y : Fin 4 → L) = μ • (y : Fin 4 → L) := by
       have := congrArg Subtype.val hy.1
-      simpa [LinearMap.restrict_apply, Matrix.toLin'_apply] using this
+      simpa [LinearMap.restrict_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using this
     have hy0 : (y : Fin 4 → L) ≠ 0 := fun h => hy.2 (Subtype.ext h)
     refine ⟨μ, y, hy0, hBy, ?_⟩
     rintro rfl
@@ -80,7 +80,7 @@ theorem core_five [IsAlgClosed L] {B : Matrix (Fin 4) (Fin 4) L}
         show (5 : L) = 1 + 1 + 1 + 1 + 1 by norm_num, add_smul, add_smul, add_smul, add_smul,
         one_smul]
     have hy' := y.2
-    rw [LinearMap.mem_ker, Matrix.toLin'_apply, hQy] at hy'
+    rw [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply, hQy] at hy'
     have h5ne : (5 : L) ≠ 0 := by
       intro h
       have h' : ((5 : ℕ) : L) = 0 := by exact_mod_cast h
@@ -121,7 +121,7 @@ theorem core_five [IsAlgClosed L] {B : Matrix (Fin 4) (Fin 4) L}
     exact Fin.ext (by omega)
   have hli : LinearIndependent L vec :=
     Module.End.eigenvectors_linearIndependent' (Matrix.toLin' B) lam hlam vec fun i => by
-      rw [Module.End.hasEigenvector_iff, Module.End.mem_eigenspace_iff, Matrix.toLin'_apply]
+      rw [Module.End.hasEigenvector_iff, Module.End.mem_eigenspace_iff, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
       exact ⟨hvec i, hvec0 i⟩
   have hcard : Fintype.card (Fin 4) = Module.finrank L (Fin 4 → L) := by simp
   set bs := basisOfLinearIndependentOfCardEqFinrank hli hcard with hbs_def
@@ -197,12 +197,13 @@ theorem core_five [IsAlgClosed L] {B : Matrix (Fin 4) (Fin 4) L}
   have hdetc : A.det = ∏ k, cf k := by
     have hmat : LinearMap.toMatrix bs bs (Matrix.toLin' A) = Matrix.diagonal cf := by
       ext i j
-      rw [LinearMap.toMatrix_apply, Matrix.toLin'_apply, hbs, hcf j, ← hbs, map_smul,
-        bs.repr_self, Matrix.diagonal_apply, Finsupp.smul_apply, Finsupp.single_apply]
+      rw [LinearMap.toMatrix_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, hbs, hcf j, ← hbs, map_smul,
+        bs.repr_self, Matrix.diagonal_apply, smul_apply, Finsupp.single_apply]
       by_cases hij : i = j
       · subst hij; simp
-      · simp [hij, Ne.symm hij]
-    rw [← LinearMap.det_toLin' A, ← LinearMap.det_toMatrix bs, hmat, Matrix.det_diagonal]
+      · simp [hij]
+    rw [← Matrix.det_mulVecLin A, ← Matrix.toLin'_apply', ← LinearMap.det_toMatrix bs, hmat,
+      Matrix.det_diagonal]
   have hr0 := hrel 0
   have hr1 := hrel 1
   have hr2 := hrel 2
@@ -242,7 +243,8 @@ theorem core_five [IsAlgClosed L] {B : Matrix (Fin 4) (Fin 4) L}
   have hlin : Matrix.toLin' A = Matrix.toLin' (Matrix.scalar (Fin 4) c) := by
     apply bs.ext
     intro i
-    rw [hbs, Matrix.toLin'_apply, Matrix.toLin'_apply, hcf, hall, scalar_apply]
+    rw [hbs, Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, hcf,
+      hall, scalar_apply]
     funext j
     rw [mulVec_diagonal]
     simp

@@ -9,39 +9,16 @@ public import CFSG.LocalAnalysis.StandardType.GGK1ADvd
 public import CFSG.LocalAnalysis.AGLEmbedding.J3MSideDefs
 public import CFSG.LocalAnalysis.AGLEmbedding.JStarReducedDefs
 public import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockSympHas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
 namespace S2MathAs3_1619Final
 
 open CFSG CFSG.Assembly CFSG.StandardType CFSG.Open S2MathAs3_1615
-open CFSG.LocalAnalysis.RankThreeTheoremC.TenThreeThree.ParabComm.Sp
-  (card_statedSp_one_of_card_two card_statedSp_two_of_card_two isQuasisimple_statedSp_of_not_small
-    subsingleton_statedSp_zero)
-
-private theorem ltrspb2_exists_mul_of_mem_sup_of_commute {G : Type*} [Group G]
-    {A B : Subgroup G} (hcomm : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : G}
-    (hx : x ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  let P : Subgroup G :=
-    { carrier := {x : G | ∃ a ∈ A, ∃ b ∈ B, x = a * b}
-      one_mem' := ⟨1, A.one_mem, 1, B.one_mem, (mul_one 1).symm⟩
-      mul_mem' := by
-        rintro x y ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        refine ⟨a * a', A.mul_mem ha ha', b * b', B.mul_mem hb hb', ?_⟩
-        have hba : b * a' = a' * b := (hcomm a' ha' b hb).symm
-        calc (a * b) * (a' * b') = a * (b * a') * b' := by group
-          _ = a * (a' * b) * b' := by rw [hba]
-          _ = (a * a') * (b * b') := by group
-      inv_mem' := by
-        rintro x ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-        have hba : b⁻¹ * a⁻¹ = a⁻¹ * b⁻¹ :=
-          (hcomm a⁻¹ (A.inv_mem ha) b⁻¹ (B.inv_mem hb)).symm
-        calc (a * b)⁻¹ = b⁻¹ * a⁻¹ := by group
-          _ = a⁻¹ * b⁻¹ := hba }
-  have hAP : A ≤ P := fun a ha => ⟨a, ha, 1, B.one_mem, (mul_one a).symm⟩
-  have hBP : B ≤ P := fun b hb => ⟨1, A.one_mem, b, hb, (one_mul b).symm⟩
-  exact sup_le hAP hBP hx
+open CFSG.LocalAnalysis.RankThreeTheoremC.TenThreeThree.ParabComm.Sp (card_statedSp_one_of_card_two
+  isQuasisimple_statedSp_of_not_small)
 
 theorem spFixedBlock_action {m : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
     {x : ↥(StatedSp m K)} {A₁ A₂ : Subgroup ↥(StatedSp m K)}
@@ -91,15 +68,15 @@ theorem spFixedBlock_action {m : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2
     norm_num at h7
   have h2 : ¬ (s = 2 ∧ Nat.card K = 2) := by
     rintro ⟨rfl, hK2⟩
-    rw [card_statedSp_two_of_card_two
-      (K := K) hK2] at h7
+    rw [Quasithin.S153M.card_statedSp_two_of_two
+      (k := K) hK2] at h7
     norm_num at h7
   have hs : 1 ≤ s := by
     by_contra h
     have hs0 : s = 0 := by omega
     subst hs0
     have : Subsingleton (StatedSp 0 K) :=
-      subsingleton_statedSp_zero
+      LocalAnalysis.WeakClosure81.wc85s0_subsingleton_statedSp_zero
         (K := K)
     have hcard0 : Nat.card (StatedSp 0 K) = 1 := by
       have : Unique ↥(StatedSp 0 K) := ⟨⟨1⟩, fun a => Subsingleton.elim a 1⟩
@@ -120,7 +97,7 @@ theorem spFixedBlock_action {m : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2
   have hqs_sub : CFSG.Open.IsQuasisimple ↥(C.subgroupOf A₁) :=
     CFSG.Open.IsQuasisimple.of_mulEquiv (Subgroup.subgroupOfEquivOfLe hle) hcompA₁.2.2
   have htop : C.subgroupOf A₁ = ⊤ :=
-    CFSG.LocalAnalysis.GLTheoremA.eq_top_of_isComponentOf_of_isQuasisimple hQoA₁
+    HardMathSupport.Solomon.LocalBalance.Lemma27Ns.j_comp_eq_top hQoA₁
       ⟨le_top, hsub_open, hqs_sub⟩
   have hCA : A₁ ≤ C := Subgroup.subgroupOf_eq_top.1 htop
   have hyY : y ∈ A₁ ⊔ A₂ := by
@@ -130,7 +107,7 @@ theorem spFixedBlock_action {m : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2
       subst hz
       exact hxy)
   obtain ⟨a, ha, b, hb, hab⟩ : ∃ a ∈ A₁, ∃ b ∈ A₂, y = a * b :=
-    ltrspb2_exists_mul_of_mem_sup_of_commute hcomm hyY
+    HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hyY
   have haC : a ∈ C := hCA ha
   refine ⟨QuotientGroup.mk' (Subgroup.center ↥C) ⟨a, haC⟩, ?_⟩
   intro c c' hcc'

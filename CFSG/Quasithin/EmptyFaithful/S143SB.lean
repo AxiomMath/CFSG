@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S1422Extra
 public import CFSG.Quasithin.EmptyFaithful.S143RC
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -49,10 +51,6 @@ theorem comm_mul_mem {G : Type*} [Group G] {V : Subgroup G} {A : Subgroup G} {ξ
       (ξ * (η * e * η⁻¹ * e⁻¹) * ξ⁻¹) * (ξ * e * ξ⁻¹ * e⁻¹) := by group
   rw [e1]
   exact V.mul_mem (hξ _ (hηe e he)) (hξe e he)
-
-theorem conj_comm_identity {G : Type*} [Group G] (x δ e : G) :
-    (x * δ * x⁻¹) * e * (x * δ * x⁻¹)⁻¹ * e⁻¹ =
-      x * (δ * (x⁻¹ * e * x) * δ⁻¹ * (x⁻¹ * e * x)⁻¹) * x⁻¹ := by group
 
 end Generic
 
@@ -246,7 +244,7 @@ theorem sq_eq_of_isQ8Sq {P : Type*} [Group P] [Finite P] (h : IsQ8Sq P) (u v : P
   have hgen' : B ⊔ A = ⊤ := by rw [sup_comm]; exact hgen
   have hsq : ∀ y : P, ∀ g : P, (y * y) * g = g * (y * y) := by
     intro y g
-    obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute hAB (hgen ▸ Subgroup.mem_top y)
+    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_le_centralizer' hAB (hgen ▸ Subgroup.mem_top y)
     have hba : b * a = a * b := Subgroup.mem_centralizer_iff.mp (hAB ha) b hb
     have e : (a * b) * (a * b) = (a * a) * (b * b) := by
       calc (a * b) * (a * b) = a * (b * a) * b := by group

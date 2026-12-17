@@ -7,6 +7,8 @@ public import CFSG.Quasithin.Vol2.Ch10SecQ9H57
 public import CFSG.Quasithin.Vol2.Ch10SecQ9H59
 public import CFSG.Quasithin.Vol2.Ch10SecQ9H60
 public import CFSG.Quasithin.Vol2.Ch10SecQ9H62
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Quasithin.Vol2.Ch1ModO2
 
 public section
 
@@ -41,9 +43,9 @@ theorem b0KLie_of
     rw [Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype, hKp]
   have hK'p : ⁅K', K'⁆ = K' := by
     rw [← hrange, MonoidHom.range_eq_map, ← Subgroup.map_commutator, hKtop]
-  have hP' := Rank2.isMaxParabolic2_top_of_map hP
+  have hP' := L3312.isMaxParabolic2_subgroupOf hP
   have hK'P : K' = perfectCore (P.subgroupOf (modO2Image M₁ J)) := by
-    rw [hK', hKP, Rank2.perfectCore_subgroupOf hP.1.1]
+    rw [hK', hKP, L3312.perfectCore_subgroupOf hP.1.1]
   have hK'odd : ¬ 2 ∣ K'.index := by
     rw [hK'P]
     exact Rank2.not_two_dvd_index_perfectCore hK1 hG2 hf2 htype hP'
@@ -161,12 +163,12 @@ theorem b0KLie_of
       simp only [MulEquiv.coe_toMonoidHom]
       rw [hφ, hτ, toModO2_coe, ← map_inv, ← map_mul, ← map_mul]
       rfl
-    exact SL2Inv.le_of_le_sup (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 M₁)
+    exact le_of_le_sup (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 M₁)
       (pCoreOf_le_normalizer_K cfg) hle (by rw [← Subgroup.map_commutator, hKp])
   refine (Subgroup.closure_le _).mpr ?_
   rintro b ⟨hbX, hbo⟩
   have hbB : b ∈ B0 T L := Subgroup.subset_closure ⟨hbX, hbo⟩
-  exact mem_normalizer_of_map_le (hconj b hbB hbo)
+  exact LocalAnalysis.GLTheoremB.MovingAround.Lemma135b.mem_normalizer_of_map_le (hconj b hbB hbo)
     (hconj b⁻¹ (Subgroup.inv_mem _ hbB) (by rwa [orderOf_inv]))
 
 end CFSG.Quasithin.Vol2.Ch10.SecB

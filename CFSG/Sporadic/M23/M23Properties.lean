@@ -14,7 +14,7 @@ noncomputable instance instFintypeH0 : Fintype H0 := Fintype.ofFinite H0
 private lemma orbit_H0_eq : MulAction.orbit H0 (0 : Fin 23) = Set.univ := by
   apply Set.eq_univ_of_forall
   intro x
-  exact ⟨t0 x, t0_maps x⟩
+  exact ⟨t0 x, Certificates.certificate13 x⟩
 
 private lemma orbit_H1_eq : MulAction.orbit H1 (1 : Fin 23) = {x | x ≠ 0} := by
   ext x
@@ -22,7 +22,7 @@ private lemma orbit_H1_eq : MulAction.orbit H1 (1 : Fin 23) = {x | x ≠ 0} := b
   constructor
   · exact orbit_H1_ne_zero
   · intro hx
-    exact ⟨t1 x, t1_maps x hx⟩
+    exact ⟨t1 x, Certificates.certificate15 x hx⟩
 
 private lemma orbit_H2_eq :
     MulAction.orbit H2 (2 : Fin 23) = {x | x ≠ 0 ∧ x ≠ 1} := by
@@ -32,7 +32,7 @@ private lemma orbit_H2_eq :
   · intro hx
     exact ⟨orbit_H2_ne_zero hx, orbit_H2_ne_one hx⟩
   · rintro ⟨hx0, hx1⟩
-    exact ⟨t2 x, t2_maps x hx0 hx1⟩
+    exact ⟨t2 x, Certificates.certificate17 x hx0 hx1⟩
 
 private lemma orbit_H3_eq :
     MulAction.orbit H3 (3 : Fin 23) = {x | x ≠ 0 ∧ x ≠ 1 ∧ x ≠ 2} := by
@@ -42,7 +42,7 @@ private lemma orbit_H3_eq :
   · intro hx
     exact ⟨orbit_H3_ne_zero hx, orbit_H3_ne_one hx, orbit_H3_ne_two hx⟩
   · rintro ⟨hx0, hx1, hx2⟩
-    exact ⟨t3 x, t3_maps x hx0 hx1 hx2⟩
+    exact ⟨t3 x, Certificates.certificate19 x hx0 hx1 hx2⟩
 
 private lemma orbit_H4_eq : MulAction.orbit H4 (4 : Fin 23) = {x | Q x} := by
   ext x
@@ -50,7 +50,7 @@ private lemma orbit_H4_eq : MulAction.orbit H4 (4 : Fin 23) = {x | Q x} := by
   constructor
   · exact orbit_H4_Q
   · intro hx
-    exact ⟨t4 x, t4_maps x hx⟩
+    exact ⟨t4 x, Certificates.certificate22 x hx⟩
 
 private lemma orbit_H5_eq : MulAction.orbit H5 (5 : Fin 23) = {x | R x} := by
   ext x
@@ -58,7 +58,7 @@ private lemma orbit_H5_eq : MulAction.orbit H5 (5 : Fin 23) = {x | R x} := by
   constructor
   · exact orbit_H5_R
   · intro hx
-    exact ⟨t5 x, t5_maps x hx⟩
+    exact ⟨t5 x, Certificates.certificate25 x hx⟩
 
 private lemma card_orbit_H0 : Nat.card (MulAction.orbit H0 (0 : Fin 23)) = 23 := by
   rw [orbit_H0_eq]
@@ -141,7 +141,7 @@ theorem card_M23 : Fintype.card H0 = 10200960 := by
 
 theorem four_pretransitive : MulAction.IsMultiplyPretransitive H0 (Fin 23) 4 :=
   M23.FourTransitivity.four_pretransitive_of_transversals
-    t0 t1 t2 t3 t0_maps t1_maps t2_maps t3_maps
+    t0 t1 t2 t3 Certificates.certificate13 Certificates.certificate15 Certificates.certificate17 Certificates.certificate19
 
 end M23.M23Group
 

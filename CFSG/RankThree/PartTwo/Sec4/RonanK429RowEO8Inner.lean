@@ -232,13 +232,6 @@ noncomputable def projEquiv : projOmegaPlus 4 (GaloisField 2 1) ≃* OM :=
         Item434SmallTwoIII.gf21Equiv)).trans
       ((QuotientGroup.quotientMulEquivOfEq scalars_eq_bot).trans QuotientGroup.quotientBot))
 
-theorem card_projOmegaPlus : Nat.card (projOmegaPlus 4 (GaloisField 2 1)) = 174182400 := by
-  have hm : CFSG.Open.StatedClassicalModel (projOmegaPlus 4 (GaloisField 2 1)) .POmegaPlus 4 2 1 :=
-    ⟨⟨Nat.prime_two, le_rfl, le_refl 4⟩, GaloisField 2 1, inferInstance, inferInstance,
-      GaloisField.card 2 1 one_ne_zero, ⟨Item434SmallTwoIV.statedOmegaPlusEquiv.symm⟩⟩
-  rw [(CFSG.Timmesfeld.card_statedClassicalModel_two hm).2.2.2.1 rfl]
-  decide
-
 theorem card_OM : Nat.card OM = 174182400 := by
   rw [← Nat.card_congr projEquiv.toEquiv, card_projOmegaPlus]
 

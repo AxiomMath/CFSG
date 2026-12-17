@@ -24,7 +24,7 @@ theorem rankLE2_cat_G2 (q : PrimePower) (hv : (LieTypeIndex.G2 q).Valid) (hq : q
     have hpK : ¬ p ∣ Nat.card K := by
       rw [hK]
       exact not_dvd_card_of_ne hp hpq
-    exact RankLE2.of_injective e.toMonoidHom e.injective (rankLE2_adjointGroup_G2 K hp h5 hpK)
+    exact SeitzOuter.rankLE2_of_injective e.toMonoidHom e.injective (rankLE2_adjointGroup_G2 K hp h5 hpK)
 
 theorem splLieInnerCellFam_G2 : SPLLieInnerCellFam IsIdxG2 := by
   intro S _ _ d hd hF ⟨e⟩ p r hp hp2 hr hr1 hr2

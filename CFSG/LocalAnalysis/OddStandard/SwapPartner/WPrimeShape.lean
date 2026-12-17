@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SwapPartner.AutProd
 public import CFSG.LocalAnalysis.OddStandard.SwapPartner.WPrimeShapeTable
 public import CFSG.LocalAnalysis.OddStandard.SwapPartner.AutProdLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -87,7 +88,7 @@ theorem two_mul_le_card_centralizer_of_not_mem_normalizer [Finite X]
       hg₀ hg₀s1 hg₀s2 (u := g.1) (v := g.2) (sign_eq_of_mem_twistedDiag hg)
     simpa using h
   have hcard_S0 : Nat.card S₀ = Nat.card (twistedDiag a) * Nat.card (theta H e).ker :=
-    card_comap_eq_of_le_range (theta H e) (twistedDiag a) htw_le
+    card_comap_eq (theta H e) (twistedDiag a) htw_le
   have hcard_S : Nat.card S = Nat.card S₀ :=
     Subgroup.card_map_of_injective (K := S₀) (f := N.subtype) N.subtype_injective
   have hmem : ∀ z ∈ S, z * x * z⁻¹ * x⁻¹ ∈ Y := by
@@ -157,7 +158,7 @@ theorem altCentCard8_mul_le_card_centralizer_of_mem_normalizer [Finite X]
     have h := alt_prod_alt_le_range H e g.1 hg.1.1 g.2 hg.2.1
     simpa using h
   have hcard_S0 : Nat.card S₀ = Nat.card B * Nat.card (theta H e).ker :=
-    card_comap_eq_of_le_range (theta H e) B hB_le
+    card_comap_eq (theta H e) B hB_le
   have hcard_S : Nat.card S = Nat.card S₀ :=
     Subgroup.card_map_of_injective (K := S₀) (f := N.subtype) N.subtype_injective
   have hcard_B : Nat.card B = altCentCard8 σ₁ * altCentCard8 σ₂ := by

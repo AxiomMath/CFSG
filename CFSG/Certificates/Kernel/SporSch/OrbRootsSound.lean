@@ -2,6 +2,9 @@ module
 
 public import CFSG.Certificates.Kernel.SporSch.OrbLabelsSound
 import CFSG.Certificates.Kernel.Spor.Loops
+import CFSG.Init.GetElem
+import CFSG.Mathlib.Data.Array
+import CFSG.Shared.Init.Data.Array.Lemmas_2
 
 public section
 

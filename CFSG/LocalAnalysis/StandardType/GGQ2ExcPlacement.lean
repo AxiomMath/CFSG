@@ -23,14 +23,6 @@ open CFSG CFSG.Assembly CFSG.StandardType CFSG.Blueprint.Chevalley
 open CFSG.Open (IsElemAbelian)
 open CFSG.StandardType.GGQ2Frame.ExcPlacement
 
-private theorem ker_rootMap_le_cent (m : Fin 6) (c : Finset (ExcRaw.Root m)) :
-    LinearMap.ker (ExcRaw.rootMap m c) ≤ ExcRaw.cent m c := by
-  intro v hv
-  simp only [ExcRaw.cent, Submodule.mem_iInf, LinearMap.mem_ker]
-  intro i hi
-  have h := congrFun (LinearMap.mem_ker.mp hv) i
-  simpa [ExcRaw.rootMap, hi] using h
-
 private theorem eq_of_labelIso_of_exceptional {lab lab' : LargeEvenLabel} (h : GGLabelIso lab lab')
     (hex : ExceptionalLabel lab') : lab = lab' := by
   rcases h with h | ⟨-, ht, -, -⟩ | ⟨-, h⟩ | ⟨-, h⟩ | ⟨-, h⟩ | ⟨-, h⟩ | ⟨-, h⟩ | ⟨h, -⟩

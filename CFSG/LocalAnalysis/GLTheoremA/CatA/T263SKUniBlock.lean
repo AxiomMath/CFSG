@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T263SKUniLift
 import all CFSG.HardMathSupport.Solomon.Coordinator.LieComp.UnitaryInnerExport
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieCompAlgUnitaryBlock
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -64,12 +65,6 @@ theorem scalar_on_of_pow {W : Submodule K V} {B : LinearMap.GeneralLinearGroup K
       subst hp1
       exact ⟨c₁, fun v _ => by simpa using hBp v⟩
     · exact ⟨1, fun v hv => by simpa using hBN v hv⟩
-
-theorem units_eq_one_of_two_pow {E : Type*} [Field E] [CharP E 2] {u : Eˣ} {k : ℕ}
-    (hu : u ^ (2 ^ k) = 1) : u = 1 := by
-  have h1 : ((u : E) - 1) ^ (2 ^ k) = 0 := by
-    rw [sub_pow_char_pow (p := 2), one_pow, ← Units.val_pow_eq_pow_val, hu, Units.val_one, sub_self]
-  exact Units.ext (sub_eq_zero.1 ((pow_eq_zero_iff (pow_ne_zero k two_ne_zero)).1 h1))
 
 variable [FiniteDimensional K V]
 
@@ -207,7 +202,7 @@ theorem fix_of_scalar_conj {B : primeFormUnitary h (idGram K d)} {g zt : ↥(gra
     change ((Matrix.GeneralLinearGroup.toLin ((s : ↥(gramSU h (idGram K d))) : GL (Fin d) K) :
       LinearMap.GeneralLinearGroup K (Fin d → K)) : Module.End K (Fin d → K)) v = _
     rw [hc]
-    exact SD.Lin.glA_scalar_apply c v
+    exact HardMathSupport.Dickson.Sec6.I1431.glA_scalar_apply c v
   refine fix_of_scalar_on_block h2 hb hgc hl hsact ?_ (k := k) ?_
   · rw [map_mul, map_mul, map_inv, KD264Lie.toLinSU_primeFormConjSU h B g]
   · rw [← map_pow, hzt2, map_one]
@@ -287,7 +282,7 @@ theorem bad_block_trivial_uni (hd : 3 ≤ d) {p : ℕ} (hp : p.Prime) (hp2 : p �
       LinearMap.GeneralLinearGroup K (Fin d → K)) : Module.End K (Fin d → K)) v = (c₁ : K) • v := by
     intro v
     rw [hβp]
-    exact SD.Lin.glA_scalar_apply c₁ v
+    exact HardMathSupport.Dickson.Sec6.I1431.glA_scalar_apply c₁ v
   have hβ3p : ((Matrix.GeneralLinearGroup.toLin (B : GL (Fin d) K)) ^ 3) ^ p = 1 := by
     rw [← pow_mul, mul_comm, pow_mul, hβp, ← map_pow, ← map_pow, hc₁3, map_one, map_one]
   have hfix3 : ∀ v ∈ primaryComponent 𝒳 (b : K[X]), (((Matrix.GeneralLinearGroup.toLin (B : GL (Fin d) K)) ^ 3 :
@@ -331,7 +326,7 @@ theorem dvd_card_specialBlock_of_not_dvd (hd : 3 ≤ d) {p : ℕ} (hp : p.Prime)
       LinearMap.GeneralLinearGroup K (Fin d → K)) : Module.End K (Fin d → K)) w = (c₁ : K) • w := by
     intro w
     rw [hβp]
-    exact SD.Lin.glA_scalar_apply c₁ w
+    exact HardMathSupport.Dickson.Sec6.I1431.glA_scalar_apply c₁ w
   obtain ⟨gB, hgB, hgBβ⟩ := exists_component H (pair_dual_closed H a.2) hβU
   have hgBc : gB ∈ gl_centralizer 𝒜 := supportedUnitary_le_gl_centralizer _ hgB
   have hpow : ∀ j : ℕ, ∀ b ∈ primaryFactors 𝒳,
@@ -446,7 +441,7 @@ theorem exists_decomp_uni (H : UnitaryPrimaryData h.bar (idForm h d) 𝒜) (hq :
     have h2 : blockDetHom 𝒜 (a : K[X]) ⟨w, hwc⟩ = blockDetHom 𝒜 (a : K[X]) ⟨toLinSU h d y, hyc'⟩ :=
       congrArg (blockGLDet 𝒳 (a : K[X])) hres
     rw [h2]
-    exact units_eq_one_of_two_pow h1
+    exact unit_eq_one_of_pow_two h1
   have hwS : w ∈ specialBlock (idForm h d) 𝒜 (a : K[X]) := mem_specialBlock.mpr ⟨hwO, hwc, hdet⟩
   obtain ⟨w₁, hw₁⟩ := mem_range_toLinSU (specialBlock_le_sesqSpecialUnitaryGroup_of_good H hq a ha hwS)
   have hw₁F : w₁ ∈ KD264Lie.unitaryPreimageBlock h (x := 𝒜) (a : K[X]) := by

@@ -10,9 +10,6 @@ namespace CFSG.KC.Co2U
 open CFSG.KC.Loop CFSG.KC.Co1F2 CFSG.KC.Co2InvS CFSG.KC.Co2Smith CFSG.KC.F2TriSep CFSG.KC.M1F2
   CFSG.GF2W1112 CFSG.Sporadic.SmallF2.Native
 
-private theorem strictN_eq (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
 theorem nthK_eq (P : List Nat) : ∀ i, nthK P i = P.getD i 0 := by
   induction P with
   | nil => intro i; rfl
@@ -50,7 +47,7 @@ theorem foldl_unpack {G : Array (Array Nat)} {P : List Nat}
   | [], _, acc => rfl
   | q :: L, h, acc => by
     rw [idxOk_cons, Bool.and_eq_true, decide_eq_true_eq] at h
-    have e : evK P (q :: L) acc = evK P L (mulV acc (powK (nthK P q.1) q.2)) := strictN_eq _ _
+    have e : evK P (q :: L) acc = evK P L (mulV acc (powK (nthK P q.1) q.2)) := F2W.strictN_eq _ _
     rw [List.foldl_cons, hG q.1 h.1, powRows_unpack, mulRows_unpack, e]
     exact foldl_unpack hG L h.2 _
 

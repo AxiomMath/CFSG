@@ -82,11 +82,6 @@ theorem eq_of_le_liftFam_of_card_eq {Y : Type} [Group Y] [Finite Y] {Δ : Set (S
     (isSylow2In_of_le_liftFam hΩ hJ (h2 J hJ) hM hJM)
     (isSylow2In_of_le_liftFam hΩ hJ' (h2 J' hJ') hM hJ'M)
 
-theorem isPGroup_of_mem_conjClass {Y : Type} [Group Y] {J : Subgroup Y} (h2 : IsPGroup 2 J)
-    {K : Subgroup Y} (hK : K ∈ CoreAssembly.conjClass J) : IsPGroup 2 K := by
-  obtain ⟨g, rfl⟩ := hK
-  exact isPGroup_conjSub g h2
-
 theorem twinIdent_lieSystem_of_twin {X : Type} [Group X] [Finite X] {n : ℕ} (hBelow : CIT3Below n)
     (hlt : Nat.card X < n) (hO : classicalInvolutionOddCore X = ⊥) {J : Subgroup X} {z : X}
     (hΩ : HypOmegaGen (CoreAssembly.conjClass J)) (h2 : IsPGroup 2 J)
@@ -138,7 +133,7 @@ theorem twinIdent_lieSystem_of_twin {X : Type} [Group X] [Finite X] {n : ℕ} (h
   have hMne : satU (.sl2 3 1) L' u' ≠ satU (.sl2 3 1) L u := by
     intro h
     have hJ'M : J' ≤ satU (.sl2 3 1) L u := h ▸ hL'.le_sat
-    exact hne (eq_of_le_liftFam_of_card_eq hΩ (fun K hK => isPGroup_of_mem_conjClass h2 hK)
+    exact hne (eq_of_le_liftFam_of_card_eq hΩ (fun K hK => TL4.Vtx.isPGroup_of_mem_conjClass h2 hK)
       hJ'Δ hJΔ hMΛ hJ'M hL.le_sat (hcard _ hMΛ))
   obtain ⟨ι, D, i, hone, tag, k, d, ε, hd, hdε, hk⟩ :=
     twinIdent_lieSystem hn hlt hΛ hO hgenΛ htrans

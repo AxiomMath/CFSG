@@ -20,12 +20,6 @@ variable {K : Type} [Field K] [Finite K] [CharP K 2]
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
 
-omit [Finite K] [CharP K 2] in
-theorem chi_eq_prod (α : Rt) (t : Tt K) :
-    chi α t = ∏ i : Fin (Tag.rank .E7), t i ^ MinData.toWeight α i := by
-  rw [Fin.prod_univ_def]
-  rfl
-
 theorem torus_reduce (t : Tt K) :
     ∃ t' : Tt K, t' node1 = 1 ∧ ∀ α : Rt, α node1 = 0 → chi α t' = chi α t := by
   have : Fintype K := Fintype.ofFinite K
@@ -63,7 +57,7 @@ theorem torus_reduce (t : Tt K) :
     have key : ∏ i, ((t node1) ^ (-((h : ℤ) * E7Model.theta i))) ^ MinData.toWeight α i = 1 := by
       simp only [← zpow_mul]
       rw [hzsum Finset.univ (t node1), hsum', zpow_zero]
-    simp only [chi_eq_prod, mul_zpow, Finset.prod_mul_distrib, key, mul_one]
+    simp only [S81Z.chi_eq_prod, mul_zpow, Finset.prod_mul_distrib, key, mul_one]
 
 
 omit [Finite K] [CharP K 2] in

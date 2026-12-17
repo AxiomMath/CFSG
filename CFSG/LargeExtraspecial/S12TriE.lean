@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.S12TriB
 public import CFSG.Fischer.Classification.Orthogonal3.Mu
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -14,24 +15,6 @@ open Subgroup CFSG.Blueprint.Fischer CFSG.Fischer CFSG.Fischer.Classification
 open CFSG.Fischer.Classification.F3
 
 variable {m : ℕ} {f : LinearMap.BilinForm (ZMod 3) (Fin m → ZMod 3)}
-
-theorem nondegOn_perp_three (hf : IsF3Form f) {u v w : Fin m → ZMod 3} (hu : f u u = 1)
-    (hv : f v v = 1) (hw : f w w = 1) (huv : f u v = 0) (huw : f u w = 0) (hvw : f v w = 0) :
-    ∀ y ∈ perpSub f ![u, v, w], y ≠ 0 → ∃ y' ∈ perpSub f ![u, v, w], f y y' ≠ 0 := by
-  have hvu : f v u = 0 := by rw [hf.symm]; exact huv
-  have hwu : f w u = 0 := by rw [hf.symm]; exact huw
-  have hwv : f w v = 0 := by rw [hf.symm]; exact hvw
-  refine nondegOn_of_proj hf (fun y => y - f y u • u - f y v • v - f y w • w)
-    (fun y => mem_perpSub_three.2 ⟨?_, ?_, ?_⟩) fun x hx y => ?_
-  · simp only [LinearMap.BilinForm.sub_left, LinearMap.BilinForm.smul_left, hu, hvu, hwu]
-    ring
-  · simp only [LinearMap.BilinForm.sub_left, LinearMap.BilinForm.smul_left, hv, huv, hwv]
-    ring
-  · simp only [LinearMap.BilinForm.sub_left, LinearMap.BilinForm.smul_left, hw, huw, hvw]
-    ring
-  · obtain ⟨h1, h2, h3⟩ := mem_perpSub_three.1 hx
-    simp only [LinearMap.BilinForm.sub_right, LinearMap.BilinForm.smul_right, h1, h2, h3]
-    ring
 
 theorem exists_isotropic_perp_three (hf : IsF3Form f) (hm : 6 ≤ m) {u v w : Fin m → ZMod 3}
     (hu : f u u = 1) (hv : f v v = 1) (hw : f w w = 1) (huv : f u v = 0) (huw : f u w = 0)
@@ -238,7 +221,7 @@ theorem triGood_case5 {G : Type} [Group G] {D : Set G} (hH : Hyp G D)
   refine TriGood.of_mulEquiv ψ ?_
   rw [← hvd]
   refine triGood_R3 hf hm hS (nonabelian_map ψ hna) hv ?_
-  rw [hvd, apply_mem_commutator_iff]
+  rw [hvd, mem_commutator_congr]
   exact htG
 
 end CFSG.LargeExtraspecial.S12Tri

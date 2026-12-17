@@ -32,7 +32,7 @@ theorem rank_sub_one_eq_finrank_commSpace {d : ℕ} (s : GL (Fin d) K) :
       ((matrixLinearEquiv s : (Fin d → K) →ₗ[K] (Fin d → K)) - 1) := by
     refine LinearMap.ext fun v => ?_
     simp [matrixLinearEquiv_apply]
-  rw [Matrix.rank, h]
+  rw [← Matrix.finrank_range_mulVecLin, h]
 
 theorem pow_two_eq_one_of_isometry {f : ℕ} (hf : 1 ≤ f) (hK : Nat.card K = 2 ^ f) (hn : 4 ≤ n)
     {Q : QuadraticForm K (Fin (2 * n) → K)} (hQ : Q.polarBilin.Nondegenerate)

@@ -14,25 +14,25 @@ public import CFSG.Sporadic.Suz.Setup
 public import CFSG.ClassicalInvolution.SmallCases.Sporadic.QuasiAssembly
 public import CFSG.GH74.Generic.Certificates
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.OpsF3
-public import CFSG.Permutation.AlternatingAutomorphism
 public import CFSG.RankThree.PartTwo.Sec4.Census.CoverCenterThreeRestNative
 public import CFSG.Sporadic.Bridge.LyData
 public import CFSG.Sporadic.Bridge.TableSurj
 public import CFSG.Sporadic.HN.LevelChainSpec
 public import CFSG.Sporadic.Ly.ActionBase
-public import CFSG.Sporadic.Ly.CertificateBase
 public import CFSG.Sporadic.Ly.FaithSpec
 public import CFSG.Sporadic.Ly.Simple
-public import CFSG.Sporadic.LyBase
-public import CFSG.Sporadic.Presentation.Ly
 public import CFSG.Sporadic.Recognition.LyonsAS44Quat
 public import CFSG.Sporadic.Recognition.LyonsLocalEdge
 public import CFSG.Sporadic.Schreier.J4SThree
 public import CFSG.Sporadic.Schreier.LyFixedSet
 public import CFSG.Sporadic.Suz.W64Spec
 public import CFSG.Sporadic.Th.Max3.Quotient
-public import Certificates.Certificate10091Base
-public import Certificates.Certificate3085Base
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
+public import CFSG.Sporadic.Presentation.LyInputs
+import CFSG.Shared.Certificates.Kernel.SporSch.LyMatLemmas
 
 public section
 
@@ -48,13 +48,6 @@ noncomputable def ρL (hseed : LySeed) : J hseed →* Matrix (Fin 111) (Fin 111)
   map_mul' := mat_mul hseed
 
 theorem ρL_injective (hseed : LySeed) : Function.Injective (ρL hseed) := mat_injective hseed
-
-theorem toMat_U (X : ℕ) : CFSG.Sporadic.He.Native.toMat 5 111
-    (CFSG.KS.SporSch.LyM.unpackL 111 12 1332 X) = ordMat 5 111 12 1332 X := by
-  ext i j
-  rw [CFSG.Sporadic.He.Native.toMat_apply, CFSG.KS.SporSch.LyM.unpackL_get i.isLt j.isLt]
-  unfold ordMat
-  rfl
 
 theorem ρL_a (hseed : LySeed) : ρL hseed (CFSG.Sporadic.Ly.a hseed) = ordMat 5 111 12 1332 LyBS.A := by
   change mat hseed (CFSG.Sporadic.Ly.a hseed) = _

@@ -75,20 +75,13 @@ theorem lift_reg {t x y : G} (ht : t ∈ X) (hx : x ∈ X) (hy : y ∈ X)
     (by simpa [map_mul, map_inv] using
       (hmem (⟨y, hy⟩⁻¹ * ⟨t, ht⟩ * ⟨y, hy⟩)).mpr (by simpa using hyt))
   rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
-  exact (F1.mem_pCore_iff_coe _).mp h1
+  exact (A38c8.mem_pCore_iff_coe' _).mp h1
 
 end Lift
 
 section Base
 
 variable {L₁ L₂ S Z : Subgroup G} [Finite G]
-
-theorem smul_γ₁_eq_smul_iff (hs : Setting L₁ L₂ S Z) {g h : ↥(L₁ ⊔ L₂ ⊔ S)}
-    (hg : (g : G) ∈ L₂) (hh : (h : G) ∈ L₂) :
-    g • γ₁ (L₁ ⊔ L₂ ⊔ S) (P₂ L₁ L₂ S) (P₁ L₁ L₂ S) = h • γ₁ (L₁ ⊔ L₂ ⊔ S) (P₂ L₁ L₂ S) (P₁ L₁ L₂ S) ↔
-      (g : G)⁻¹ * h ∈ Subgroup.normalizer ((S ⊓ L₂ : Subgroup G) : Set G) := by
-  rw [smul_eq_smul_iff_mem_stab, stab_γ₁_eq hs]
-  exact mem_P₁_iff hs (L₂.mul_mem (L₂.inv_mem hg) hh)
 
 end Base
 

@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartOne.KE.E6TwFourData
 public import CFSG.RankThree.Classical2.TwistedE6Phi3OddKernels
 public import CFSG.LieType.Chevalley.E6GraphLeviIntersections
 public import CFSG.LieType.SteinbergBRMulEquivCores
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public noncomputable section
 
@@ -44,7 +45,7 @@ theorem exists_adjoint_of_outer_form (σ : K ≃+* K)
   have hgC : (g' : ModGL TwistTag.E6.tag K) ∈ adjointGroup TwistTag.E6.tag K :=
     ((graphFixedRootGroup_le TwistTag.E6 K σ.toRingHom).trans inf_le_left) g'.2
   have hDΩ : baseChangeGL (algebraMap K Ω) D ∈ adjointGroup TwistTag.E6.tag Ω := by
-    rw [← hD, baseChangeGL_rootDiagUnit]
+    rw [← hD, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
     exact (exceptional_Lang_adjoint_diagonal_lift TwistTag.E6.tag Ω _).1
   have ha : baseChangeGL (algebraMap K Ω) ((g' : ModGL TwistTag.E6.tag K) * D) ∈
       adjointGroup TwistTag.E6.tag Ω := by
@@ -102,7 +103,7 @@ theorem twPhi3_core_odd {ℓ f : ℕ} (hℓ : ℓ.Prime) (K : Type) [Field K] [F
     exceptional_fixed_center_trivial TwistTag.E6 K σ
   have hinj : Function.Injective
       (MulAut.conj : twistedE6RootGroup K σ →* MulAut (twistedE6RootGroup K σ)) :=
-    KE.conj_injective_of_center_eq_bot hC
+    conj_injective_of_center_bot hC
   let ιg : twistedE6RootGroup K σ →* ModGL Tag.E6 Ω :=
     (MulAut.conj g⁻¹).toMonoidHom.comp (twE6Emb K σ Ω)
   have hιg : Function.Injective ιg := (MulAut.conj g⁻¹).injective.comp twE6Emb_injective

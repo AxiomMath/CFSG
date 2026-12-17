@@ -325,3 +325,25 @@ theorem exists_equiv_of_halves_core [Finite U] (hsq : ∀ u : U, u + u = 0)
 end Main
 
 end CFSG.Quasithin.G1
+
+end
+
+namespace CFSG.Quasithin.G1.G13Fam
+open Matrix
+open CFSG.Quasithin.SL2Model
+open scoped MatrixGroups
+variable {F : Type*} [Field F] [CharP F 2] {n : ℕ}
+
+omit [CharP F 2] in
+public theorem embSL_e12 {i j : Fin n} (hij : i ≠ j) (c : F) :
+    embSL hij (e12 c) = Matrix.SpecialLinearGroup.transvection hij c := by
+  apply Subtype.ext
+  rw [embSL_coe, Matrix.SpecialLinearGroup.transvection_coe]
+  have h := emb_transvection hij 0 1 zero_ne_one c
+  have he : (e12 c : Matrix (Fin 2) (Fin 2) F) = Matrix.transvection 0 1 c := by
+    ext a b
+    fin_cases a <;> fin_cases b <;> simp [Matrix.transvection]
+  rw [he, h]
+  simp [Matrix.transvection]
+
+end CFSG.Quasithin.G1.G13Fam

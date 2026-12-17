@@ -6,6 +6,7 @@ public import CFSG.HardMathSupport.Foote.Coordinator.AnisoCube.NegRadical
 public import CFSG.HardMathSupport.Foote.Coordinator.AnisoCube.PlaneLines
 public import CFSG.HardMathSupport.Foote.Coordinator.AnisoCube.PlaneRadical
 public import CFSG.HardMathSupport.Foote.Coordinator.AnisoCube.Radicals
+import CFSG.Shared.LieType.Simplicity.Exceptional
 
 public section
 
@@ -94,10 +95,10 @@ theorem e6ThreeRadicalAdj_of_d4Lines (h : E6ThreeD4Lines) (K : Type) [Field K] [
     exact isPGroup_radicalIn_E6 K
   · exact (isPGroup_negRadical K _).of_equiv (Subgroup.subgroupOfEquivOfLe hNQ).symm
   · intro u _
-    have : IsSimpleGroup (adjointGroup Tag.E6 K) := isSimpleGroup_adjointGroup_of_isQuasisimple
+    have : IsSimpleGroup (adjointGroup Tag.E6 K) := SignalizerFunctorTheorem.NonLocalExc.isSimpleGroup_adjointGroup_of_quasisimple
       (CFSG.LieType.Simplicity.isQuasisimple_adjointGroup_e6 K)
     have hAB := adjointGroup_le_parabolicRadical_sup_negRadical K (r := r) e6PlaneLeviSet_ne_univ u.2
-    rw [parabolicRadicalIn, ← Subgroup.subgroupOf_sup (CFSG.LieType.Chevalley.parabolicRadical_le_adjointGroup _) hNQ]
+    rw [parabolicRadicalIn, ← Subgroup.subgroupOf_sup (Solomon.Coordinator.YS08.LieQ.parabolicRadical_le_adjointGroup' _) hNQ]
     exact Subgroup.mem_subgroupOf.2 hAB
   · exact plane_le_normalizer_radicalIn_E6 K ψ hψ' g
   · intro x hx

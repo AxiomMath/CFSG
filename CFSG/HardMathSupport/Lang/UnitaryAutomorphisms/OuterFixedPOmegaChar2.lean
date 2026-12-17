@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.S11d.OrthSubfieldDickson
 public import CFSG.Timmesfeld.Orders.ClassicalOmega
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafInputs
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafBasic
+import CFSG.Mathlib.Data.Finset.Slice
 
 public section
 
@@ -16,15 +17,6 @@ namespace CFSG.HardMathSupport.Lang.UnitaryAutomorphisms
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2] (k : Subfield K) (n : ℕ)
 
-private theorem cast_prod_sub_one' (q a b s : ℕ) (hq : 1 ≤ q) :
-    ((∏ i ∈ Finset.Icc a b, (q ^ (s * i) - 1) : ℕ) : ℤ) =
-      ∏ i ∈ Finset.Icc a b, ((q : ℤ) ^ (s * i) - 1) := by
-  push_cast
-  refine Finset.prod_congr rfl fun i _ => ?_
-  rw [Nat.cast_sub (Nat.one_le_pow _ _ hq)]
-  push_cast
-  rfl
-
 theorem card_model_plus_eq (hn : 4 ≤ n) :
     Nat.card (matrixProjectiveDerived (coordinateQuadPlus n k)) =
       lieOrderNumerator .POmegaPlus n (Nat.card k) := by
@@ -33,7 +25,7 @@ theorem card_model_plus_eq (hn : 4 ≤ n) :
   rw [← Nat.card_congr (coordinatePlusWitnessEquiv k (MulEquiv.refl
     (StatedProj (StatedOmega (StatedQuadPlus n k))))).toEquiv]
   have h3 := card_statedProj_statedOmega_quadPlus (K := k) (n := n) hn
-  have h4 := cast_prod_sub_one' (Nat.card k) 1 (n - 1) 2 hq
+  have h4 := cast_prod_sub_one (Nat.card k) 1 (n - 1) 2 hq
   have h5 : ((Nat.card k ^ n - 1 : ℕ) : ℤ) = (Nat.card k : ℤ) ^ n - 1 := by
     rw [Nat.cast_sub (Nat.one_le_pow _ _ hq)]
     push_cast
@@ -51,7 +43,7 @@ theorem card_model_minus_eq (hn : 4 ≤ n) {b c : k} (hirr : ∀ s : k, s ^ 2 + 
   rw [← Nat.card_congr (coordinateMinusWitnessEquiv k (by omega) b c (MulEquiv.refl
     (StatedProj (StatedOmega (StatedQuadMinus n k b c))))).toEquiv]
   have h3 := card_statedProj_statedOmega_quadMinus (K := k) (n := n) hn hirr
-  have h4 := cast_prod_sub_one' (Nat.card k) 1 (n - 1) 2 hq
+  have h4 := cast_prod_sub_one (Nat.card k) 1 (n - 1) 2 hq
   apply Nat.cast_injective (R := ℤ)
   rw [h3]
   simp only [lieOrderNumerator]

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerPDivBasic
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerFactsSL
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -35,7 +36,7 @@ theorem dvd_card_of_isComponentOf_sl [Finite G] [Finite F] [CharP F 2]
   have hSrange : ∀ b : {b : Fin r // GoodBlock D d b}, (blockSL D d b.1).map θ ≤ ι.range := by
     intro b
     have hperf : ⁅blockSL D d b.1, blockSL D d b.1⁆ = blockSL D d b.1 :=
-      CFSG.RankThree.PartOne.KCUnitary.commutator_eq_of_isPerfect
+      RankThree.PartTwo.Sec6.commutator_self_eq_of_isPerfect
         (isPerfect_blockSL b.1 b.2.1 b.2.2)
     rw [← hperf, Subgroup.map_commutator]
     refine (Subgroup.commutator_mono le_top le_top).trans ?_
@@ -81,7 +82,7 @@ theorem dvd_card_of_isComponentOf_sl [Finite G] [Finite F] [CharP F 2]
     rw [hcardS]
     exact hpF.trans ((sq_sub_one_dvd_of_algebra (F := F) (D := D b.1)).trans
       (sq_sub_one_dvd_card_SL b.2.1))
-  exact dvd_card_map_of_perfect ψ hker (ggCommutator_eq_of_isQuasisimple (hSq b)) hp hdvd
+  exact dvd_card_map_of_perfect ψ hker (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self (hSq b)) hp hdvd
 
 end LayerPDiv
 

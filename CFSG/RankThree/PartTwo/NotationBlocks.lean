@@ -6,6 +6,9 @@ import CFSG.GroupTheory.Fitting.CharacteristicP
 import CFSG.GroupTheory.LocalCores.Components
 import CFSG.LocalAnalysis.RankThreeEvenClassification.CoreTransport
 import CFSG.LocalAnalysis.SectionRank.GroupRankTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.SectionRank.GroupRankTransport
 
 public section
 
@@ -25,9 +28,6 @@ theorem blockU_le_self (L : Subgroup G) : blockU L ≤ L := by
     exact q'.2
   rw [commutatorElement_def]
   exact L.mul_mem (L.mul_mem (L.mul_mem hqL hl) (L.inv_mem hqL)) (L.inv_mem hl)
-
-theorem blockZ_le_blockU (L : Subgroup G) : blockZ L ≤ blockU L :=
-  inf_le_left
 
 theorem blockZ_subgroupOf_le_center (L : Subgroup G) :
     (blockZ L).subgroupOf (blockU L) ≤ Subgroup.center (blockU L) := by
@@ -156,29 +156,6 @@ section Transport
 
 variable {G' : Type*} [Group G'] (φ : G ≃* G')
 
-omit [Group G] in
-theorem ker_comp_symm {A B T : Type*} [Group A] [Group B] [Group T] (ε : A ≃* B) (g : A →* T) :
-    (g.comp ε.symm.toMonoidHom).ker = g.ker.map ε.toMonoidHom := by
-  ext y
-  constructor
-  · intro hy
-    exact ⟨ε.symm y, hy, ε.apply_symm_apply y⟩
-  · rintro ⟨x, hx, rfl⟩
-    change g (ε.symm (ε x)) = 1
-    rw [ε.symm_apply_apply]
-    exact hx
-
-omit [Group G] in
-theorem isCharacteristicP_congr_mulEquiv {A B : Type*} [Group A] [Group B] {p : ℕ}
-    (ε : A ≃* B) (h : IsCharacteristicP p A) : IsCharacteristicP p B := by
-  change Subgroup.centralizer (CFSG.pCore p B : Set B) ≤ CFSG.pCore p B
-  rw [← CFSG.pCore_map_iso p ε, ← CFSG.RankThreeEvenClassification.Helpers.centralizer_map_equiv]
-  exact Subgroup.map_mono h
-
-omit [Group G] in
-theorem pRank_congr_mulEquiv {A B : Type*} [Group A] [Group B] [Finite A] [Finite B] {p : ℕ}
-    (_hp : 1 < p) (ε : A ≃* B) : CFSG.pRank p A = CFSG.pRank p B := CFSG.pRank_congr_of_mulEquiv ε p
-
 theorem map_subgroupOf_of_coe {X : Subgroup G} {X' : Subgroup G'} (f : X ≃* X')
     (hf : ∀ x : X, (f x : G') = φ x) (L : Subgroup G) :
     (L.subgroupOf X).map f.toMonoidHom = (L.map φ.toMonoidHom).subgroupOf X' := by
@@ -207,7 +184,7 @@ theorem blockU_map (L : Subgroup G) :
 theorem blockZ_map (L : Subgroup G) :
     (blockZ L).map φ.toMonoidHom = blockZ (L.map φ.toMonoidHom) := by
   rw [blockZ, blockZ, Subgroup.map_inf _ _ φ.toMonoidHom φ.injective, blockU_map,
-    CFSG.RankThreeEvenClassification.Helpers.centralizer_map_equiv]
+    map_centralizer_of_equiv]
 
 theorem exists_blockU_mulEquiv (L : Subgroup G) :
     ∃ f : blockU L ≃* blockU (L.map φ.toMonoidHom), ∀ u : blockU L, (f u : G') = φ u :=
@@ -236,7 +213,7 @@ theorem IsShort.map [Finite G] [Finite G'] {L : Subgroup G} (h : IsShort L) :
       (isCharacteristicP_congr_mulEquiv e
         ((isCharacteristicP_iff_generalizedFitting_eq_pCore L 2).mpr h.generalizedFitting_eq))
   · rw [← blockU_map, ← blockQ_map,
-      ← CFSG.RankThreeEvenClassification.Helpers.centralizer_map_equiv,
+      ← map_centralizer_of_equiv,
       ← Subgroup.map_inf _ _ φ.toMonoidHom φ.injective]
     exact Subgroup.map_mono h.blockU_le_center
   · have e' := QuotientGroup.congr _ _ e (CFSG.pCore_map_iso 2 e)
@@ -343,7 +320,7 @@ theorem IsA6Z3Type.map [Finite G] [Finite G'] {L : Subgroup G} (h : IsA6Z3Type L
   · rw [ker_comp_symm, ← CFSG.pCore_map_iso 2 e,
       Subgroup.card_map_of_injective (f := e.toMonoidHom) e.injective,
       Subgroup.card_map_of_injective (f := e.toMonoidHom) e.injective, hcard]
-  · rw [← pRank_congr_mulEquiv Nat.prime_two.one_lt u, hr]
+  · rw [← ComponentClassification.UnbalancedLayer.pRank_eq_of_mulEquiv Nat.prime_two.one_lt u, hr]
 
 theorem IsA7FourType.map [Finite G] [Finite G'] {L : Subgroup G} (h : IsA7FourType L) :
     IsA7FourType (L.map φ.toMonoidHom) := by
@@ -352,7 +329,7 @@ theorem IsA7FourType.map [Finite G] [Finite G'] {L : Subgroup G} (h : IsA7FourTy
   set e := L.equivMapOfInjective φ.toMonoidHom φ.injective
   refine ⟨⟨α.comp e.symm.toMonoidHom, hαs.comp e.symm.surjective, ?_⟩, ?_⟩
   · rw [ker_comp_symm, hαk, CFSG.pCore_map_iso]
-  · rw [← pRank_congr_mulEquiv Nat.prime_two.one_lt u, hr]
+  · rw [← ComponentClassification.UnbalancedLayer.pRank_eq_of_mulEquiv Nat.prime_two.one_lt u, hr]
 
 theorem IsTypeScriptL.map [Finite G] [Finite G'] {L : Subgroup G} (h : IsTypeScriptL L) :
     IsTypeScriptL (L.map φ.toMonoidHom) := by
@@ -371,3 +348,76 @@ theorem IsScriptLBlock.map [Finite G] [Finite G'] {X L : Subgroup G} (h : IsScri
 end Transport
 
 end CFSG.RankThree.PartTwo
+
+end
+
+namespace CFSG.CGT.Foote82.CaseII
+open CFSG.RankThree.PartTwo
+open CFSG.PGLModel
+
+public theorem _root_.CFSG.CGT.Foote82.OmegaSix.omegaMinusTwo_le_orthogonalMinus : omegaMinusTwo 2 ≤ orthogonalMinus 2 (ZMod 2) 1 1 :=
+  Subgroup.commutator_le_self _
+
+end CFSG.CGT.Foote82.CaseII
+
+namespace CFSG.CGT.Foote82.CaseII
+open CFSG.RankThree.PartTwo
+open CFSG.PGLModel
+
+public theorem conj_mem_omega {o w : GL (Fin 2 ⊕ Fin 2 ⊕ Fin 2) (ZMod 2)}
+    (ho : o ∈ orthogonalMinus 2 (ZMod 2) 1 1) (hw : w ∈ omegaMinusTwo 2) :
+    o * w * o⁻¹ ∈ omegaMinusTwo 2 := by
+  have hmap := Subgroup.map_subtype_commutator (orthogonalMinus 2 (ZMod 2) 1 1)
+  have hw2 : w ∈ (commutator ↥(orthogonalMinus 2 (ZMod 2) 1 1)).map
+      (orthogonalMinus 2 (ZMod 2) 1 1).subtype := hmap ▸ hw
+  obtain ⟨w', hw', hw'w⟩ := hw2
+  have hn : (commutator ↥(orthogonalMinus 2 (ZMod 2) 1 1)).Normal := inferInstance
+  have hc := hn.conj_mem w' hw' ⟨o, ho⟩
+  have : o * w * o⁻¹ =
+      (orthogonalMinus 2 (ZMod 2) 1 1).subtype (⟨o, ho⟩ * w' * ⟨o, ho⟩⁻¹) := by
+    rw [map_mul, map_mul, map_inv, ← hw'w]
+    rfl
+  rw [this]
+  have h2 := Subgroup.mem_map_of_mem (orthogonalMinus 2 (ZMod 2) 1 1).subtype hc
+  rw [hmap] at h2
+  exact h2
+
+end CFSG.CGT.Foote82.CaseII
+
+namespace CFSG.CGT.Foote82.BranchAAux
+open CFSG.QuasithinUnique
+open CFSG.RankThree.PartTwo
+
+public theorem evenWeightPerm_one {n : ℕ} (x : evenWeight n) : evenWeightPerm 1 x = x := by
+  apply Subtype.ext
+  funext i
+  rfl
+
+end CFSG.CGT.Foote82.BranchAAux
+
+namespace CFSG.AGLEmbeddingD2.McLaughlin.FiveThreeAlt
+open CFSG.QuasithinUnique
+open CFSG.RankThree.PartTwo
+open scoped commutatorElement
+
+public theorem _root_.CFSG.LocalAnalysis.UniquenessCase.PartTwo.s16e_twoAR_altHeart_add_self {n : ℕ} (a : altHeart n) : a + a = 0 := by
+  obtain ⟨x, rfl⟩ := QuotientAddGroup.mk_surjective a
+  have hx : x + x = 0 := Subtype.ext (funext fun i => by
+    have : ∀ t : ZMod 2, t + t = 0 := by decide
+    exact this _)
+  rw [← QuotientAddGroup.mk_add, hx]
+  rfl
+
+end CFSG.AGLEmbeddingD2.McLaughlin.FiveThreeAlt
+
+namespace CFSG.HardMathSupport.RichardWeiss.Proving
+open CFSG.RankThree.PartTwo
+open CFSG.QuasithinUnique
+variable {n : ℕ}
+
+public theorem altHeart_add_comm (a b : altHeart n) : a + b = b + a := by
+  obtain ⟨x, rfl⟩ := QuotientAddGroup.mk_surjective a
+  obtain ⟨y, rfl⟩ := QuotientAddGroup.mk_surjective b
+  rw [← QuotientAddGroup.mk_add, ← QuotientAddGroup.mk_add, add_comm]
+
+end CFSG.HardMathSupport.RichardWeiss.Proving

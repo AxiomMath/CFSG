@@ -6,6 +6,10 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15223P1Norm
 public import CFSG.Quasithin.EmptyFaithful.S152U18
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15223Ord3
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15223Y1Canon
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -44,10 +48,10 @@ theorem p1_of {T Mc M H : Subgroup G} {B₀ : Subgroup (MulAut (V154 T Mc M))} {
   have hQN : Mc ≤ Subgroup.normalizer (pCoreOf 2 Kc : Set G) :=
     hKn.trans (normalizer_le_normalizer_pCoreOf 2 Kc)
   have hQT : pCoreOf 2 Kc ≤ T := by
-    have hSylT : IsSylowTwoOf T (Kc ⊔ T) := isSylowTwoOf_of_le151 hs.qtfe.sylow le_sup_right
+    have hSylT : IsSylowTwoOf T (Kc ⊔ T) := isSylowTwoOf_of_isSylowTwo hs.qtfe.sylow le_sup_right
     refine (le_pCoreOf_of_le_normalizer 2 ((pCoreOf_le 2 Kc).trans le_sup_left)
       (sup_le (le_normalizer_pCoreOf 2 Kc) (hTMc.trans hQN)) hQ2).trans ?_
-    exact B6.pCoreOf_two_le_of_isSylowTwoOf hSylT
+    exact pCoreOf_le_of_isSylowTwoOf hSylT
   have hXQ : X ≤ Subgroup.normalizer (pCoreOf 2 Kc : Set G) :=
     hXKc.trans (le_normalizer_pCoreOf 2 Kc)
   have hSyl : IsSylowTwoOf (sOf152 T Mc M B₀) I := isSylowTwoOf_S152 hs hH hB₀ hI hD hOm
@@ -55,10 +59,10 @@ theorem p1_of {T Mc M H : Subgroup G} {B₀ : Subgroup (MulAut (V154 T Mc M))} {
     le_normalizer_of_sylow_index_two hSyl S_le_T152 hD.h17.2.2 hQT hQ2 (hTMc.trans hQN) hXQ hXI
       hIX hX
   have hAB : ⁅X, pCoreOf 2 Kc⁆ ≤ Subgroup.centralizer (z2Of X : Set G) := by
-    have h1 : ⁅X, pCoreOf 2 Kc⁆ ≤ X ⊓ pCoreOf 2 Kc := commutator_le_inf_of_normalizes hXQ hQX
+    have h1 : ⁅X, pCoreOf 2 Kc⁆ ≤ X ⊓ pCoreOf 2 Kc := commutator_le_inf_of_le_normalizer hXQ hQX
     have h2 : X ⊓ pCoreOf 2 Kc ≤ pCoreOf 2 X :=
       le_pCoreOf_of_le_normalizer 2 inf_le_left
-        (le_normalizer_inf_of_both Subgroup.le_normalizer hXQ) hQ2.to_inf_right
+        (le_normalizer_inf_of Subgroup.le_normalizer hXQ) hQ2.to_inf_right
     exact (h1.trans h2).trans (pCoreOf_le_centralizer_z2Of X)
   have hMcM : InM T Mc := (hD.m_eq Mc).mpr (Or.inr rfl)
   have hcharMc : CharTwo Mc := by
@@ -85,7 +89,7 @@ theorem p1_of {T Mc M H : Subgroup G} {B₀ : Subgroup (MulAut (V154 T Mc M))} {
     have h1 : b ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
     rw [h1]
     exact Subgroup.one_mem _
-  obtain ⟨x, hxX, hxc⟩ := IsConcreteLE.not_le_iff_exists.mp hnfix
+  obtain ⟨x, hxX, hxc⟩ := not_le_iff_exists_mem_notMem.mp hnfix
   obtain ⟨z, hz, hzx⟩ : ∃ z ∈ z2Of X ⊓ Subgroup.centralizer (pCoreOf 2 Kc : Set G),
       z * x ≠ x * z := by
     by_contra hall

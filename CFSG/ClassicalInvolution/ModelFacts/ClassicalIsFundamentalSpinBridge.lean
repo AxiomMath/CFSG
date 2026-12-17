@@ -76,13 +76,6 @@ theorem La_range_eq_map_conj {K : Type} [Field K] {V : Type} [AddCommGroup V] [M
   · rintro ⟨_, ⟨A, rfl⟩, rfl⟩
     exact ⟨A, h A⟩
 
-theorem map_conj_map {K Γ : Type} [Group K] [Group Γ] (θ : K →* Γ) (x : K) (R : Subgroup K) :
-    (R.map (MulAut.conj x).toMonoidHom).map θ = (R.map θ).map (MulAut.conj (θ x)).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  refine MonoidHom.ext fun y => ?_
-  simp [MulAut.conj_apply]
-
 theorem exists_conj_longSL2_of_isClassicalMember [Finite (spinGroup Q)]
     (hodd : Odd (Nat.card (GaloisField p f))) (h4 : 4 ≤ Nat.card (GaloisField p f))
     (hQ : (polarBilin Q).Nondegenerate)
@@ -130,11 +123,25 @@ theorem exists_conj_longSL2_of_isClassicalMember [Finite (spinGroup Q)]
     have hR₀ : ⁅(F₀.longSL2 hij s t).range, (F₀.longSL2 hij s t).range⁆ =
         (F₀.longSL2 hij s t).range :=
       Subgroup.isPerfect_iff.mp (Group.IsPerfect.range _)
-    refine ⟨x, eq_of_map_eq_of_isPerfect (spinAction Q) hker
+    refine ⟨x, StandardType.TableCRes.tcPerfect_eq_of_map_eq (spinAction Q) hker
       (Subgroup.isPerfect_iff.mp h.perfect) ?_ ?_⟩
     · rw [← Subgroup.map_commutator, hR₀]
-    · rw [hfr, map_conj_map, map_longSL2_range, La_range_eq_map_conj hx]
+    · rw [hfr, k330c_map_conj_map, map_longSL2_range, La_range_eq_map_conj hx]
 
 end Core
 
 end CFSG.ClassicalInvolution.ModelFacts
+
+end
+
+namespace CFSG.ComponentClassification.HarrisLit.T1
+open CFSG
+open CFSG.LieType.Universal.Spin
+open CFSG.ClassicalInvolution.Models.OrthogonalPairs
+open scoped MatrixGroups commutatorElement
+variable {K : Type} [Field K] {V : Type} [AddCommGroup V] [Module K V] {Q : QuadraticForm K V} {m : ℕ} (F : HypFrame Q m) {i : Fin m} {j : Fin m} (hij : i ≠ j)
+
+public theorem _root_.CFSG.LieType.SeitzGeneration.ExcHigh.toFrame_not' (s t : Bool) : F.toFrame hij s (!t) = (F.toFrame hij s t).swap := by
+  cases t <;> rfl
+
+end CFSG.ComponentClassification.HarrisLit.T1

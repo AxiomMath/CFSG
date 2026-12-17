@@ -14,6 +14,7 @@ public import CFSG.RankThree.PartOne.KP.BExclusion
 public import CFSG.RankThree.PartOne.KP.Fi22Section
 public import CFSG.RankThree.PartOne.KP.MSectionMonster
 public import CFSG.RankThree.PartOne.KS.FischerSections
+import CFSG.Shared.Open.GriessAllModelsStatement
 
 public section
 
@@ -69,7 +70,7 @@ theorem sec6EightSection_of_griess
     exact hab (e.injective (by rw [map_mul, map_mul]; exact mul_comm _ _))
   · exact absurd hpZ (Mult.alternating_center_small_primes hm e hp hp3)
   · obtain ⟨t, n, ℓ, f, hmod⟩ := hcl
-    have hdvd := card_center_dvd_of_model hGA hK hmod
+    have hdvd := Quasithin.RonanF918.card_center_dvd_table_of_model hGA hK hmod
     rcases prime_dvd_table hp hp3 (hpZ.trans hdvd) with ⟨rfl, hpn, hpq⟩ | ⟨rfl, hpn, hpq⟩
     · exact (sec68_psl_section he φ.rangeRestrict φ.rangeRestrict_surjective hp hp3 hloc hmod
         hpn hpq).elim

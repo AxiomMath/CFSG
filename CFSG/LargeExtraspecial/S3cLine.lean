@@ -2,6 +2,8 @@ module
 
 public import CFSG.LargeExtraspecial.S3cDFour
 public import CFSG.LargeExtraspecial.S3cIota
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -18,7 +20,7 @@ universe u
 theorem eq_zero_of_add_add {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] {u₁ u₂ e : V}
     (h : u₁ + e + (u₂ + e) = u₁ + u₂ + e) : e = 0 := by
   have e5 : u₁ + e + (u₂ + e) = u₁ + u₂ + (e + e) := by abel
-  rw [e5, vec_add_self, add_zero] at h
+  rw [e5, f2_add_self, add_zero] at h
   simpa using h.symm
 
 namespace Setting
@@ -63,7 +65,7 @@ theorem exists_cl_eq_add_cl (hTI : WeaklyClosedTITransitive.{u}) (hn : 3 ≤ S.w
           ((Submodule.Quotient.mk_eq_zero _).mp h0)
         have hc' : c • S.cl (g * S.z * g⁻¹) = S.cl ((h * g) * S.z * (h * g)⁻¹) :=
           congrArg Subtype.val hc
-        rcases zmod2_eq_zero_or_eq_one c with rfl | rfl
+        rcases A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl
         · rw [zero_smul] at hc'
           exact S.cl_conj_z_ne_zero hbQ (S.conj_mul_ne_z hh hne) hc'.symm
         · rw [one_smul] at hc'
@@ -75,7 +77,7 @@ theorem exists_cl_eq_add_cl (hTI : WeaklyClosedTITransitive.{u}) (hn : 3 ≤ S.w
       obtain ⟨s, hs, hse⟩ := S.mem_LbarLin_iff.mp (C.sOf_mem φ)
       refine ⟨s, hs, ?_⟩
       have h1 := C.sOf_apply φ ⟨_, hbW⟩
-      rw [zmod2_eq_one_of_ne_zero hφ, one_smul] at h1
+      rw [zmod_two_eq_one hφ, one_smul] at h1
       rw [hse]
       exact h1
     · exact ⟨t, ht.1,

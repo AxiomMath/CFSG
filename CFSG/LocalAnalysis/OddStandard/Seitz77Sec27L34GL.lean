@@ -36,16 +36,13 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
 namespace CFSG.OddStandard.Seitz77
 
 open Matrix Subgroup
-
-theorem card_GL_four_two : Nat.card (GL (Fin 4) (ZMod 2)) = 20160 := by
-  rw [Matrix.card_GL_field 4, ZMod.card, Fin.prod_univ_four]
-  norm_num
 
 namespace HelperE
 

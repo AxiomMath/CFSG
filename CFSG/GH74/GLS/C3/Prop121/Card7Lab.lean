@@ -14,16 +14,6 @@ open Subgroup Equiv Perm CFSG.GH74.GLS.C3.Layer2 CFSG.GH74.GLS.C3.Layer2.Model
 
 universe u
 
-theorem card_option_eq {α : Type u} [Finite α] : Nat.card (Option α) = Nat.card α + 1 := by
-  have : Nat.card PUnit.{u + 1} = 1 := Nat.card_unique
-  rw [Nat.card_congr (Equiv.optionEquivSumPUnit α), Nat.card_sum, this]
-
-theorem nm7_conj (k f : F7) : nm7 ((k * f * k⁻¹ : F7) : Amb 7) = nm7 (f : Amb 7) := by
-  unfold nm7
-  simp only [Subgroup.coe_mul, Subgroup.coe_inv, Prod.fst_mul, Prod.snd_mul, Prod.fst_inv,
-    Prod.snd_inv]
-  rw [numMoved_conj, numMoved_conj]
-
 theorem ccard_self_eq {M : Type*} [Group M] (f : M) :
     ccard M f f = Nat.card ↥(centralizer ({f} : Set M)) := by
   unfold ccard
@@ -46,7 +36,7 @@ theorem lab_ge (hF : FFacts) (x : G) (hx : orderOf x = 2)
   have hinv : IsInv (ι c) := by
     rw [isInv_iff_orderOf, MulEquiv.orderOf_eq]; exact hc2
   have hcardx : Nat.card ↥(centralizer ({x} : Set G)) = 4 * Nat.factorial 7 := by
-    rw [Nat.card_congr ι.toEquiv, card_Fgrp]
+    rw [Nat.card_congr ι.toEquiv, CFSG.GH74.GLS.C3.Layer2.Model.card_Fgrp_eq]
   rcases hF.nm4_forced (ι c) hinv h4 with h21 | hnd
   ·
     have hinvz : IsInv (ι z) := by
@@ -102,14 +92,14 @@ theorem lab_abstract (hF : FFacts) (x : G) (hx : orderOf x = 2)
     have : IsConj (c : G) (c' : G) := isConj_iff.2 ⟨(d : G), by simp [hc']⟩
     exact this.symm.trans hcx
   have hnm' : nm7 ((ι c' : F7) : Amb 7) = 8 := by
-    rw [hc', map_mul, map_mul, map_inv, nm7_conj]; exact h8
+    rw [hc', map_mul, map_mul, map_inv, FF.nm7_conj]; exact h8
   have hmemT : ∀ q : ↥(centralizer ({x} : Set G)), q ∈ QT → (q : G) ∈ S := fun q hq =>
     hTS (hQT ▸ ⟨q, hq, rfl⟩)
   set P : Subgroup F7 := (QT : Subgroup ↥(centralizer ({x} : Set G))).map ι.toMonoidHom with hP
   have hQTcard : Nat.card QT = 64 := by
     have h1 := Sylow.card_eq_multiplicity QT
     have h2 : Nat.card ↥(centralizer ({x} : Set G)) = 20160 := by
-      rw [Nat.card_congr ι.toEquiv, card_Fgrp]; norm_num [Nat.factorial]
+      rw [Nat.card_congr ι.toEquiv, CFSG.GH74.GLS.C3.Layer2.Model.card_Fgrp_eq]; norm_num [Nat.factorial]
     rw [h2] at h1
     have h3 : (20160 : ℕ).factorization 2 = 6 := by decide +kernel
     rw [h3] at h1
@@ -167,7 +157,7 @@ theorem lab_abstract (hF : FFacts) (x : G) (hx : orderOf x = 2)
       have h3 : (f.1 : F7) = (f'.1 : F7) := ι.symm.injective h2
       rw [Subtype.ext (Subtype.ext h3)]
   have hle := Nat.card_le_card_of_injective φ hinj
-  rw [hcount, card_option_eq, h14] at hle
+  rw [hcount, Finite.card_option, h14] at hle
   omega
 
 end Abstract

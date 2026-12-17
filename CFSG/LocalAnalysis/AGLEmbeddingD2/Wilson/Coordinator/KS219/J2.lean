@@ -5,6 +5,11 @@ public import CFSG.RankThree.PartTwo.Sec4.Sporadic.J2Local3
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Coordinator.KS219.Tools
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Coordinator.ThetaCentralQuot
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Proving.LayerCentralizer
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -15,29 +20,6 @@ open scoped commutatorElement
 
 instance isSimpleGroup_alt6 : IsSimpleGroup (alternatingGroup (Fin 6)) :=
   alternatingGroup.isSimpleGroup (by rw [Nat.card_eq_fintype_card, Fintype.card_fin]; norm_num)
-
-theorem exists_mul_ne_alt6 : ∃ a b : alternatingGroup (Fin 6), a * b ≠ b * a := by
-  refine ⟨⟨Equiv.swap 0 1 * Equiv.swap 2 3, by rw [Equiv.Perm.mem_alternatingGroup]; decide⟩,
-    ⟨Equiv.swap 1 2 * Equiv.swap 3 4, by rw [Equiv.Perm.mem_alternatingGroup]; decide⟩,
-    fun h => ?_⟩
-  have := congrArg (fun σ : alternatingGroup (Fin 6) => (σ : Equiv.Perm (Fin 6)) 0) h
-  revert this
-  decide
-
-theorem commutator_alt6 :
-    ⁅alternatingGroup (Fin 6), alternatingGroup (Fin 6)⁆ = alternatingGroup (Fin 6) := by
-  have htop : _root_.commutator (alternatingGroup (Fin 6)) = ⊤ := by
-    rcases (commutator_normal (⊤ : Subgroup (alternatingGroup (Fin 6))) ⊤).eq_bot_or_eq_top with
-      h | h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := exists_mul_ne_alt6
-      have hc : ⁅a, b⁆ ∈ ⁅(⊤ : Subgroup (alternatingGroup (Fin 6))), ⊤⁆ :=
-        commutator_mem_commutator (mem_top a) (mem_top b)
-      rw [h, mem_bot, commutatorElement_eq_one_iff_mul_comm] at hc
-      exact hab hc
-    · exact h
-  have := congrArg (Subgroup.map (alternatingGroup (Fin 6)).subtype) htop
-  rwa [_root_.commutator, map_commutator, ← MonoidHom.range_eq_map, range_subtype] at this
 
 theorem x_mem_C : xJ ∈ centralizer ({zJ} : Set GJ) := by
   rw [mem_centralizer_singleton_iff, z_eq]
@@ -64,7 +46,7 @@ theorem center_C_eq : center (centralizer ({zJ} : Set GJ)) = act6.ker := by
       apply Subtype.ext
       change (σ : Equiv.Perm (Fin 6)) * act6 c = act6 c * σ
       rw [← hd, ← map_mul, ← map_mul, mem_center_iff.mp hc d]
-    rw [center_eq_bot_of_isSimpleGroup exists_mul_ne_alt6, mem_bot] at hcen
+    rw [GorensteinWalter.Helpers.center_eq_bot_of_noncommutative LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian, mem_bot] at hcen
     exact congrArg Subtype.val hcen
   · rw [ker_act6]
     intro c hc
@@ -99,7 +81,7 @@ theorem commutator_C : _root_.commutator (centralizer ({zJ} : Set GJ)) = ⊤ := 
     rw [this]
     exact zpow_mem hz n
   have hmap : (_root_.commutator C).map act6 = alternatingGroup (Fin 6) := by
-    rw [_root_.commutator, map_commutator, ← MonoidHom.range_eq_map, range_act6, commutator_alt6]
+    rw [_root_.commutator, map_commutator, ← MonoidHom.range_eq_map, range_act6, EvenSporadicStandard.M24Std.DRes.alt6_commutator_sub]
   rw [eq_top_iff]
   intro c _
   have hc : act6 c ∈ (_root_.commutator C).map act6 := by
@@ -119,7 +101,7 @@ noncomputable def quotCenterEquiv :
 
 theorem isQuasisimple_C : CFSG.IsQuasisimple (centralizer ({zJ} : Set GJ)) := by
   refine ⟨⟨commutator_C⟩, quotCenterEquiv.isSimpleGroup, ?_⟩
-  obtain ⟨a, b, hab⟩ := exists_mul_ne_alt6
+  obtain ⟨a, b, hab⟩ := LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian
   refine ⟨quotCenterEquiv.symm a, quotCenterEquiv.symm b, fun h => hab ?_⟩
   have := congrArg quotCenterEquiv h
   simpa using this
@@ -182,7 +164,7 @@ theorem ks219J2 : CFSG.RankThree.PartTwo.Sec21.KS219J2 := by
     rw [hxw, h, map_one, mul_one, mul_inv_cancel]
   have hmapC : (centralizer ({e'.symm (zJ ^ n)} : Set X)).map e'.toMonoidHom =
       centralizer ({zJ} : Set GJ) := by
-    rw [Proving.centralizer_map_mulEquiv_wilson, MulEquiv.apply_symm_apply,
+    rw [map_centralizer_singleton_eq, MulEquiv.apply_symm_apply,
       centralizer_zpow_eq hzn]
   let φ : centralizer ({x} : Set X) ≃* centralizer ({zJ} : Set GJ) :=
     (MulEquiv.subgroupCongr (congrArg (fun y : X => centralizer ({y} : Set X)) hxw)).trans
@@ -191,6 +173,6 @@ theorem ks219J2 : CFSG.RankThree.PartTwo.Sec21.KS219J2 := by
   have hq : CFSG.IsQuasisimple (centralizer ({x} : Set X)) :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv φ.symm isQuasisimple_C
   rw [Proving.inSubgroup_layer_eq_self hq]
-  exact ⟨mem_centralizer_singleton_iff.mpr rfl, isTripleCover_of_mulEquiv φ isTripleCover_C⟩
+  exact ⟨mem_centralizer_singleton_iff.mpr rfl, RankThree.PartTwo.Sec13.Ronan138S.isTripleCover_of_mulEquiv φ isTripleCover_C⟩
 
 end CFSG.AGLEmbeddingD2.Wilson.Coordinator.KS219

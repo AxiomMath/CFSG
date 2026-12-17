@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Background.Sp4InfMainOne
 public import CFSG.Quasithin.Background.FFC11B
 public import CFSG.Quasithin.Background.GoldschmidtB69DeepSwap
 public import CFSG.Quasithin.Background.GoldschmidtB69DeepNat
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -98,7 +100,7 @@ theorem exists_twist_data_a6
   have hcenter : Subgroup.center ↥(alternatingGroup (Fin 6)) = ⊥ :=
     alternatingGroup.center_eq_bot (by simp)
   have hev : Even (Nat.card ↥(alternatingGroup (Fin 6))) := by
-    rw [Sp4Inf.card_alt_six']
+    rw [ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
     exact ⟨180, by norm_num⟩
   obtain ⟨t, ht, ht', thb, hthb, hnot⟩ :=
     exists_twist_element hmp hL Sp4Inf.swapGeo_alt6 hev hcenter π₀ hπ₀

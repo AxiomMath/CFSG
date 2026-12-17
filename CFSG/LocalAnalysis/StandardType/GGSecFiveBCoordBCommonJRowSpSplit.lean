@@ -89,8 +89,8 @@ theorem ggSecFiveBNativeRow_spSplit {K : Type} [Field K] [Finite K] {f p r : ℕ
   have : CharP K 2 :=
     CFSG.ABGLocalTools.SL2Facts.charP_of_card_eq_prime_pow Nat.prime_two hK
   have hpq' : p ∣ Nat.card K - 1 := by rw [hK]; exact hpq
-  have hpK : (p : K) ≠ 0 := TableBSymp.natCast_ne_zero_of_charTwo hp hp2
-  obtain ⟨ζ, hζo⟩ := ReflSp.exists_orderOf_eq (K := K) hp hpq'
+  have hpK : (p : K) ≠ 0 := natCast_ne_zero_of_odd hp hp2
+  obtain ⟨ζ, hζo⟩ := RankThree.Chevalley.exists_units_orderOf_eq_of_dvd_card_sub_one (K := K) hp hpq'
   have hζ : ζ ^ p = 1 := by rw [← hζo]; exact pow_orderOf_eq_one ζ
   have : NeZero p := ⟨hp.ne_zero⟩
   have : NeZero r := ⟨by omega⟩

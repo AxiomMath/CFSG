@@ -105,7 +105,7 @@ theorem modelToG_rootSpan_orthRoots_le_neighbourCore (N : E7Neighbour)
     (hperf : ⁅rootSpan .E7 K (orthRoots N.root), rootSpan .E7 K (orthRoots N.root)⁆ =
       rootSpan .E7 K (orthRoots N.root)) :
     modelToG e (rootSpan .E7 K (orthRoots N.root)) ≤ neighbourCore e N := by
-  have hC := EPilot.rootSpan_le_adjointGroup' (K := K) (orthRoots N.root)
+  have hC := HardMathSupport.Timmesfeld.LangTorus.outer_rootSpan_le_adjoint (L := K) (orthRoots N.root)
   refine modelToG_le_neighbourCore e (rootSpan_orthRoots_le_centralizer_torus N) ?_
   rw [← modelToG_commutator e hC hC, hperf]
 
@@ -146,7 +146,7 @@ theorem commutator_levi_eq_E7 (hq : 4 ≤ Nat.card K) (N : E7Neighbour) :
   apply map_injective (adjointGroup .E7 K).subtype_injective
   have hm : (N.levi K).map (adjointGroup .E7 K).subtype = rootSpan .E7 K (orthRoots N.root) := by
     rw [E7Neighbour.levi, subgroupOf_map_subtype,
-      inf_of_le_left (EPilot.rootSpan_le_adjointGroup' _)]
+      inf_of_le_left (HardMathSupport.Timmesfeld.LangTorus.outer_rootSpan_le_adjoint _)]
   rw [Subgroup.map_commutator, hm, commutator_rootSpan_orthRoots_eq_E7 hq]
 
 theorem commutator_perpLevi_eq_E7 (hq : 4 ≤ Nat.card K) :

@@ -16,6 +16,8 @@ import CFSG.GH74.GLS.Stage2.Signalizer.Odd87SubSec31TwoAux
 import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieCompIdxAll
 import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416SporOrder504
 import CFSG.HardMathSupport.Solomon.Coordinator.LieOrderBridgeHolds
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -24,31 +26,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8
 open CFSG.Blueprint (LieModel classicalTags)
 
 open CFSG.Blueprint.Chevalley
-
-private theorem k329inyg2_map_centralizer {A B : Type*} [Group A] [Group B] (e : A ≃* B) (z : A) :
-    (Subgroup.centralizer ({z} : Set A)).map (e : A →* B) =
-      Subgroup.centralizer ({e z} : Set B) := by
-  apply le_antisymm
-  · rw [Subgroup.map_le_iff_le_comap]
-    intro x hx
-    rw [Subgroup.mem_comap]
-    rw [Subgroup.mem_centralizer_singleton_iff] at hx ⊢
-    calc e x * e z = e (x * z) := (map_mul e x z).symm
-      _ = e (z * x) := by rw [hx]
-      _ = e z * e x := map_mul e z x
-  · intro x hx
-    rw [Subgroup.mem_centralizer_singleton_iff] at hx
-    refine Subgroup.mem_map.mpr ⟨e.symm x, ?_, by simp⟩
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    apply e.injective
-    simp only [map_mul, MulEquiv.apply_symm_apply]
-    exact hx
-
-private theorem k329inyg2_isPerfect_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    (hX : Group.IsPerfect X) : Group.IsPerfect Y := by
-  rw [Group.isPerfect_def] at hX ⊢
-  rw [_root_.commutator_def] at hX ⊢
-  rw [← Subgroup.map_top_of_surjective (e : X →* Y) e.surjective, ← Subgroup.map_commutator, hX]
 
 private theorem k329inyg2_absorb {G : Type*} [Group G] {C Q Y : Subgroup G}
     (hQC : Q ≤ C) (hYQ : Y ≤ Q) (hYne : Y ≠ ⊥) (hQ : CFSG.Open.IsQuasisimple ↥Q)
@@ -61,7 +38,7 @@ private theorem k329inyg2_absorb {G : Type*} [Group G] {C Q Y : Subgroup G}
   have htop : CFSG.Open.IsSubnormal (Y.subgroupOf Q) ⊤ :=
     CFSG.Open.IsSubnormal.of_mathlib hmath
   have hperf' : Group.IsPerfect ↥(Y.subgroupOf Q) :=
-    k329inyg2_isPerfect_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hYQ).symm hYperf
+    isPerfect_of_equiv (Subgroup.subgroupOfEquivOfLe hYQ).symm hYperf
   rcases @CFSG.ComponentClassification.Quasisimple.perfect_subnormal_eq_bot_or_eq_top
       ↥Q _ hQ (Y.subgroupOf Q) htop hperf' with hbot | htop'
   · exfalso
@@ -214,7 +191,7 @@ private theorem k329inyg2_main
     rw [hKcard]
     omega
   have hK3 : ringChar K ≠ 3 :=
-    letI : CharP K r := CFSG.GH74.GLS.IVK.Proofs2.Ivk41R.charP_of_natCard_eq_pow hrp hKcard
+    letI : CharP K r := Theorem82.ModelUnpack.charP_of_card_eq_pow hrp hKcard
     (by rw [ringChar.eq K r]; exact hr)
   have hZ : Subgroup.center ↥(adjointGroup .G2 K) = ⊥ :=
     CFSG.LieType.Chevalley.center_adjointGroup_eq_bot (K := K)
@@ -223,7 +200,7 @@ private theorem k329inyg2_main
   let C : Subgroup S := Subgroup.centralizer ({z} : Set S)
   have hmapC : C.map (φ : S →* ↥(adjointGroup .G2 K)) =
       Subgroup.centralizer ({φ z} : Set ↥(adjointGroup .G2 K)) :=
-    k329inyg2_map_centralizer φ z
+    inv_map_centralizer φ z
   have hY₀ : CFSG.Open.IsComponentOf (Y.map (φ : S →* ↥(adjointGroup .G2 K)))
       (Subgroup.centralizer ({φ z} : Set ↥(adjointGroup .G2 K))) := by
     rw [← hmapC]
@@ -246,7 +223,7 @@ private theorem k329inyg2_main
   have hCw : (Subgroup.centralizer ({φ z} : Set ↥(adjointGroup .G2 K))).map
       (α : ↥(adjointGroup .G2 K) →* ↥(adjointGroup .G2 K)) =
       Subgroup.centralizer ({w} : Set ↥(adjointGroup .G2 K)) := by
-    rw [k329inyg2_map_centralizer α (φ z)]
+    rw [inv_map_centralizer α (φ z)]
     simp only [w, α, MulAut.conj_apply]
   have hYw : CFSG.Open.IsComponentOf Yw
       (Subgroup.centralizer ({w} : Set ↥(adjointGroup .G2 K))) := by
@@ -296,7 +273,7 @@ private theorem k329inyd4e_absorption {S : Type} [Group S] {Q C Y : Subgroup S}
     rwa [inf_eq_left.mpr hYQ] at h
   have hsm : (Y.subgroupOf Q).IsSubnormal :=
     (CFSG.Open.IsSubnormal.iff_subgroupOf hYQ).1 hsub
-  exact CFSG.RankThree.PartTwo.Sec4.Res429.eq_of_le_of_isSubnormal_of_isQuasisimple
+  exact RankThree.PartTwo.Sec14.Main148.eq_of_le_of_isSubnormal_of_isQuasisimple
     hYQ hQ hYp hY1 hsm
 
 theorem k329in_excY_trialityD4_even
@@ -624,7 +601,7 @@ theorem k329in_excY_twistedF4
     a K hKcard (φ z) hzφ
   have hCmap : C.map φ.toMonoidHom = Subgroup.centralizer ({φ z} : Set Γ) := by
     rw [hCdef]
-    exact CFSG.RankThree.PartTwo.Sec8.Item8KFacts2Proof.map_centralizer_singleton φ z
+    exact map_centralizer_singleton_eq φ z
   let e₁ : C ≃* Subgroup.centralizer ({φ z} : Set Γ) :=
     (Subgroup.equivMapOfInjective C φ.toMonoidHom φ.injective).trans
       (MulEquiv.subgroupCongr hCmap)
@@ -696,7 +673,7 @@ theorem k329exc_zdatum_component (S : Type) [Group S] (z : S) (hz : K329ZDatum S
     have hp := (@Group.is_simple_iff_prime_card ↥Y _ hcomm).mp hYs
     rw [hcard] at hp
     exact (by norm_num : ¬ (504 : ℕ).Prime) hp
-  refine ⟨hz3, Y, ⟨hYM.trans hMC, ?_, CFSG.Holt.PointHull.isQuasisimple_of_isSimpleGroup hnc⟩, hY⟩
+  refine ⟨hz3, Y, ⟨hYM.trans hMC, ?_, HardMathSupport.Solomon.Coordinator.b3Lie_isQuasisimple_of_simple hnc⟩, hY⟩
   exact .step hYM hYn (.step hMC hMn (.refl _))
 
 theorem k329exc_suzuki_not_three_dvd (S : Type) [Group S]

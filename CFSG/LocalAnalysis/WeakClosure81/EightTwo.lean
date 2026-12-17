@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.WeakClosure81.EightOne
 public import CFSG.LocalAnalysis.WeakClosure81.SevenOne
 public import CFSG.RankThree.GF2n.Tim77TI
 public import CFSG.CGT.Timmesfeld75.L2Real
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Open.LocalVocabulary_4
 
 public section
 
@@ -50,7 +53,7 @@ theorem le_normalizer_conj_iff {V : Subgroup G} (hV : IsElemAbelian 2 V)
   constructor
   · exact le_normalizer_conj_of_le_normalizer hV hTI
   · intro h
-    have hVg : IsElemAbelian 2 (conjSubgroup V g) := isElemAbelian_conjSubgroup' hV g
+    have hVg : IsElemAbelian 2 (conjSubgroup V g) := Quasithin.conjSubgroup_isElemAbelian hV g
     have hTIg : CFSG.CGT.Timmesfeld75.IsTI (conjSubgroup V g) := isTI_conj hTI g
     have h' : conjSubgroup (conjSubgroup V g) g⁻¹ ≤
         Subgroup.normalizer (conjSubgroup V g : Set G) := by
@@ -69,7 +72,7 @@ theorem commute_of_isPGroup_sup {V W W' : Subgroup G} (hV : IsElemAbelian 2 V)
   subst ha
   subst hb
   set g : G := a⁻¹ * b with hgdef
-  have hW2 : IsElemAbelian 2 (conjSubgroup V a) := isElemAbelian_conjSubgroup' hV a
+  have hW2 : IsElemAbelian 2 (conjSubgroup V a) := Quasithin.conjSubgroup_isElemAbelian hV a
   have hTIW : CFSG.CGT.Timmesfeld75.IsTI (conjSubgroup V a) := isTI_conj hTI a
   have hconj : conjSubgroup (conjSubgroup V a) g = conjSubgroup V b := by
     rw [hgdef, conjSubgroup_conjSubgroup]
@@ -108,11 +111,11 @@ theorem commute_of_isPGroup_sup {V W W' : Subgroup G} (hV : IsElemAbelian 2 V)
     have hLproper : conjSubgroup V a ⊓ Subgroup.normalizer (conjSubgroup V b : Set G) <
         conjSubgroup V a :=
       lt_of_le_of_ne inf_le_left fun h => hWle ((le_of_eq h.symm).trans inf_le_right)
-    obtain ⟨v, hvA, hvL⟩ := _root_.IsConcreteLE.exists_of_lt hLproper
+    obtain ⟨v, hvA, hvL⟩ := _root_.exists_mem_notMem_of_lt hLproper
     have hLbproper : conjSubgroup V b ⊓ Subgroup.normalizer (conjSubgroup V a : Set G) <
         conjSubgroup V b :=
       lt_of_le_of_ne inf_le_left fun h => hW'le ((le_of_eq h.symm).trans inf_le_right)
-    obtain ⟨x, hxB', hxLb⟩ := _root_.IsConcreteLE.exists_of_lt hLbproper
+    obtain ⟨x, hxB', hxLb⟩ := _root_.exists_mem_notMem_of_lt hLbproper
     have hg : conjSubgroup (conjSubgroup V a) g ≠ conjSubgroup V a := by
       intro heq
       apply hWle
@@ -221,14 +224,6 @@ theorem eight_two {V H T U : Subgroup G} (hV : IsElemAbelian 2 V)
           _ = conjSubgroup (conjSubgroup V h) y⁻¹ := by rw [← hyeq]
           _ = conjSubgroup V (h * y⁻¹) := by rw [conjSubgroup_conjSubgroup]⟩ hUH'
 
-omit [Finite G] in
-theorem eq_one_of_odd_orderOf_of_mem_isPGroup {Q : Subgroup G} (hQ : IsPGroup 2 Q) {x : G}
-    (hx : x ∈ Q) (hodd : Odd (orderOf x)) : x = 1 := by
-  obtain ⟨k, hk⟩ := CFSG.CGT.Timmesfeld75.exists_orderOf_eq_two_pow_of_mem hQ hx
-  have hk' : orderOf x ∣ 2 ^ k := by rw [hk]
-  have h1 : orderOf x = 1 := ((Nat.coprime_two_right.2 hodd).pow_right k).eq_one_of_dvd hk'
-  exact orderOf_eq_one_iff.mp h1
-
 theorem commute_of_le_normalizer_of_le_normalizer {V W W' : Subgroup G}
     (hV : IsElemAbelian 2 V) (hTI : CFSG.CGT.Timmesfeld75.IsTI V)
     (hW : ∃ a : G, W = conjSubgroup V a) (hW' : ∃ b : G, W' = conjSubgroup V b)
@@ -255,7 +250,7 @@ theorem commute_of_le_normalizer_of_le_normalizer {V W W' : Subgroup G}
     have h1 : u * v * u⁻¹ * v⁻¹ = 1 := Subgroup.mem_bot.mp hmem
     have h1' : (u * v) * (v * u)⁻¹ = 1 := by simpa [mul_inv_rev, mul_assoc] using h1
     exact mul_inv_eq_one.mp h1'
-  · exact CFSG.CGT.Timmesfeld75.elemAbelian_mul_comm (isElemAbelian_conjSubgroup' hV a) hu
+  · exact CFSG.CGT.Timmesfeld75.elemAbelian_mul_comm (Quasithin.conjSubgroup_isElemAbelian hV a) hu
       (he ▸ hv)
 
 omit [Finite G] in
@@ -355,7 +350,7 @@ theorem eight_four_one {V H T : Subgroup G} (hV : IsElemAbelian 2 V)
     have huW : (u : G) ∈ W := hUW huU
     have huN : ∀ h ∈ H, (u : G) ∈ Subgroup.normalizer (conjSubgroup V h : Set G) :=
       mem_normalizer_conj_of_mem_centralizer hV hTI hVne hH hT huCE
-    have hW2 : IsElemAbelian 2 W := isElemAbelian_conjSubgroup' hV g
+    have hW2 : IsElemAbelian 2 W := Quasithin.conjSubgroup_isElemAbelian hV g
     have hTIW : CFSG.CGT.Timmesfeld75.IsTI W := isTI_conj hTI g
     have hper : ∀ h ∈ H, U ≤ Subgroup.normalizer (conjSubgroup V h : Set G) ∧
         U ≤ Subgroup.centralizer (conjSubgroup Z h : Set G) := by
@@ -418,7 +413,7 @@ theorem eight_four_one {V H T : Subgroup G} (hV : IsElemAbelian 2 V)
             have hproper : conjSubgroup V h ⊓ Subgroup.normalizer (W : Set G) <
                 conjSubgroup V h :=
               lt_of_le_of_ne inf_le_left fun hh' => hnotle ((le_of_eq hh'.symm).trans inf_le_right)
-            obtain ⟨x', hx'1, hx'2⟩ := _root_.IsConcreteLE.exists_of_lt hproper
+            obtain ⟨x', hx'1, hx'2⟩ := _root_.exists_mem_notMem_of_lt hproper
             have hx'B : x' ∉ bSub W g' := by simpa [bSub, hconj'] using hx'2
             have hodd : Odd (orderOf (x * x')) :=
               odd_orderOf_mul hW2 hTIW hUnVne hxW hxU' (hconj' ▸ hx'1) hx'B
@@ -431,8 +426,8 @@ theorem eight_four_one {V H T : Subgroup G} (hV : IsElemAbelian 2 V)
               hU2.to_sup_of_normal_right' (CFSG.LieType.BorelTits.pCoreOf_isPGroup (r := 2) H)
                 (hUH.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf (r := 2) H))
             have hxx' : x * x' = 1 :=
-              eq_one_of_odd_orderOf_of_mem_isPGroup h2grp hmem hodd
-            have hx2sq : x * x = 1 := CFSG.CGT.Timmesfeld75.elemAbelian_mul_self hW2 hxW
+              eq_one_of_odd_of_mem h2grp hmem hodd
+            have hx2sq : x * x = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hW2 hxW
             have hxeq : x = x' := by
               have h : x' = x := by
                 have h' := eq_inv_of_mul_eq_one_right hxx'

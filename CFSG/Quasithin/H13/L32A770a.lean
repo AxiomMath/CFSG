@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.H13.L32A769f
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -38,7 +40,7 @@ theorem comm_mul_comm (h : Hyp147 G T L V) (hMod : StmtL32NModule) {s : G} (hs :
     {u₁ u₂ : G} (hu₁ : u₁ ∈ fsuU T V) (hu₂ : u₂ ∈ fsuU T V) :
     u₁ * s * u₁⁻¹ * s⁻¹ * (u₂ * s * u₂⁻¹ * s⁻¹) = u₁ * u₂ * s * (u₁ * u₂)⁻¹ * s⁻¹ := by
   have hcomm : ∀ {a b : G}, a ∈ fsuU T V → b ∈ fsuU T V → a * b = b * a :=
-    fun ha hb => F7.isElemAbelian_comm (isElemAbelian_fsuU_of h hMod) ha hb
+    fun ha hb => StandardType.a8nr_comm_of_mem (isElemAbelian_fsuU_of h hMod) ha hb
   have hN := hz_le_normalizer_U h hMod hs
   have ha : s * u₁⁻¹ * s⁻¹ ∈ fsuU T V :=
     (Subgroup.mem_normalizer_iff.mp hN _).mp (inv_mem hu₁)
@@ -91,7 +93,7 @@ theorem exists_comm_mem_u0 (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h63 : T
     have h2 : (⟨k, hk⟩ : ↥(kz T V)) ∈ π.ker := h1
     rw [hπk, Subgroup.mem_subgroupOf] at h2
     have hkQ : k ∈ pCoreOf 2 (hz T V) :=
-      A4.pCoreOf_le_of_subnormal 2 (A4.subnormal_of_normal (oTwoUpper_le _)
+      A4.pCoreOf_le_of_subnormal 2 (A3.subnormal_of_normal (oTwoUpper_le _)
         ((Subgroup.normal_subgroupOf_iff_le_normalizer (oTwoUpper_le _)).mpr
           (le_normalizer_oTwoUpper _))) h2
     exact hsQ (mul_mem hkQ hq)
@@ -167,7 +169,7 @@ theorem exists_mem_not_mem (h : Hyp147 G T L V) (hMod : StmtL32NModule)
       ∀ w ∈ conjSub ((k : G) * g) (fsuU T V),
         w ∈ pCoreOf 2 (hz T V) ∨ s⁻¹ * w ∈ pCoreOf 2 (hz T V) := by
   have hWN := N.uα_le_normalizer h hF
-  rw [A4.relIndex_sup_eq_of_le_normalizer' hWN] at h2
+  rw [relIndex_sup_of_le_normalizer_ctl hWN] at h2
   rw [uα_eq (g := g) (k := k) h hMod] at h2
   obtain ⟨s, hsW, hsQ⟩ : ∃ s ∈ conjSub ((k : G) * g) (fsuU T V), s ∉ pCoreOf 2 (hz T V) := by
     by_contra hc
@@ -192,15 +194,15 @@ theorem relIndex_DH (h : Hyp147 G T L V) (hF : HypF98 T V L (fsuV1 T V) V (hz T 
     (F8.DH V (fsuV1 T V) (hz T V) (g : G)).relIndex (conjClosure V (hz T V)) = 2 := by
   have hWN := N.uα_le_normalizer h hF
   have hγ : (F8.Dγ V (fsuV1 T V) (hz T V) (g : G)).relIndex (F8.Uγ V (hz T V) (g : G)) = 2 := by
-    rw [A4.relIndex_sup_eq_of_le_normalizer' hWN, ← Subgroup.inf_relIndex_left] at h2
-    rw [hF.Dγ_eq_inf_pCoreOf N.setup, ← relIndex_conjSub (k : G), conjSub_inf,
-      conjSub_eq_self_iff.mpr (le_normalizer_pCoreOf 2 _ N.mem)]
+    rw [relIndex_sup_of_le_normalizer_ctl hWN, ← Subgroup.inf_relIndex_left] at h2
+    rw [hF.Dγ_eq_inf_pCoreOf N.setup, ← S152Fin.relIndex_conjSub (k : G), conjSub_inf,
+      ASVolI.burnsideF437_conjSub_eq_iff.mpr (le_normalizer_pCoreOf 2 _ N.mem)]
     exact h2
   have hm1 : mIdx (F8.Uγ V (hz T V) (g : G)) (F8.Dγ V (fsuV1 T V) (hz T V) (g : G)) = 1 := by
     unfold mIdx
     rw [hγ, Nat.padicValNat_def]
     simp
-  have hUp : IsPGroup 2 ↥(conjClosure V (hz T V)) := isPGroup_of_isElemAbelian hF.F911_3
+  have hUp : IsPGroup 2 ↥(conjClosure V (hz T V)) := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hF.F911_3
   have hpos := mIdx_pos_of_lt_of_isPGroup hUp (hF.lemma_14_5_17 N.setup)
   have hle := N.le
   rw [HypF98.relIndex_eq_two_pow_mIdx hUp, show mIdx (conjClosure V (hz T V))
@@ -215,12 +217,12 @@ theorem relIndex_D (h : Hyp147 G T L V) (hMod : StmtL32NModule)
       (conjSub ((k : G) * g) (fsuU T V))).relIndex (fsuU T V) = 2 := by
   have hUeq := fsuU_eq_conjClosure_hz hMod h
   have hUk : conjSub (k : G) (conjClosure V (hz T V)) = conjClosure V (hz T V) :=
-    conjSub_eq_self_iff.mpr (le_normalizer_conjClosure V _ N.mem)
+    ASVolI.burnsideF437_conjSub_eq_iff.mpr (le_normalizer_conjClosure V _ N.mem)
   have e : centralizerMod (conjSub ((k : G) * g) (fsuV1 T V)) (fsuU T V)
       (conjSub ((k : G) * g) (fsuU T V)) =
       conjSub (k : G) (F8.DH V (fsuV1 T V) (hz T V) (g : G)) := by
     rw [F8.DH, conjSub_centralizerMod, F8.A₁, F8.Uγ, ← conjSub_mul, ← conjSub_mul, hUk, hUeq]
-  rw [e, hUeq, ← hUk, relIndex_conjSub]
+  rw [e, hUeq, ← hUk, S152Fin.relIndex_conjSub]
   exact N.relIndex_DH h hF h2
 
 theorem not_mem_hz (hF : HypF98 T V L (fsuV1 T V) V (hz T V)) : (k : G) * g ∉ hz T V := by
@@ -309,7 +311,7 @@ theorem mem_sup_iff (h : Hyp147 G T L V) (hMod : StmtL32NModule)
     rw [fsuU_eq_conjClosure_hz hMod h]
     exact hF.conjClosure_Vp_le_pCoreOf.trans (pCoreOf_le 2 _)
   have hcomm : ∀ {a b : G}, a ∈ fsuU T V → b ∈ fsuU T V → a * b = b * a :=
-    fun ha hb => F7.isElemAbelian_comm (isElemAbelian_fsuU_of h hMod) ha hb
+    fun ha hb => StandardType.a8nr_comm_of_mem (isElemAbelian_fsuU_of h hMod) ha hb
   have hN := hz_le_normalizer_U h hMod hsH
   have hφU : ∀ {u : G}, u ∈ fsuU T V → u * s * u⁻¹ * s⁻¹ ∈ fsuU T V := fun {u} hu => by
     rw [show u * s * u⁻¹ * s⁻¹ = u * (s * u⁻¹ * s⁻¹) by group]

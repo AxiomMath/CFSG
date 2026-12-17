@@ -129,7 +129,7 @@ theorem exists_reflection {A : Subgroup G} (hA : A ∈ partTwoF G) {B : Subgroup
     set E : Subgroup (C ⧸ N) := At ⊔ Subgroup.zpowers y with hEdef
     have hE : CFSG.Assembly.IsElemAbelian 3 E := by
       rw [hEdef]
-      exact isElemAbelian_sup_zpowers hAtelem hy3 hcommA
+      exact LocalAnalysis.GLTheoremA.rk2_isElemAbelian_sup_zpowers hAtelem hy3 hcommA
     obtain ⟨S, hA'S, hSmap, hS_elem, hScard⟩ :=
       Sylow155T51.exists_elemAbelian_lift_le N hN3 hA'3 hE (by
         rw [hEdef, ← hAtdef]

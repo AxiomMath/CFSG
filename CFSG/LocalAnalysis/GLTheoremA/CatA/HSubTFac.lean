@@ -13,13 +13,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.HSubT
 open CFSG.Open
 open CFSG.LieType.SemisimpleCentralizers Held
 
-theorem isComponentOf_top_subgroupOf {G : Type} [Group G] {L X : Subgroup G}
-    (h : IsComponentOf L X) : IsComponentOf (L.subgroupOf X) ⊤ := by
-  refine ⟨le_top, ?_, ?_⟩
-  · exact CFSG.Open.IsSubnormal.of_mathlib (h.2.1.subgroupOf)
-  · have hiso : ↥(L.subgroupOf X) ≃* ↥L := Subgroup.subgroupOfEquivOfLe h.1
-    exact (CFSG.Open.IsQuasisimple.congr hiso).mpr h.2.2
-
 theorem conj_fix_of_commute {G : Type} [Group G] {A B : Subgroup G}
     (hcomm : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {c : G} (hc : c ∈ B) {h : G} (hh : h ∈ A) :
     c * h * c⁻¹ = h := by
@@ -62,7 +55,7 @@ theorem comp_le_or_le {G : Type} [Group G] [Finite G] {A B : Subgroup G}
     (hL : CFSG.Open.IsComponentOf L (A ⊔ B)) : L ≤ A ∨ L ≤ B := by
   have := normal_subgroupOf_sup_left hcomm
   have := normal_subgroupOf_sup_right hcomm
-  have hL' := isComponentOf_top_subgroupOf hL
+  have hL' := RankThree.GF2n.Tim77.cor2Beta_b4_isComponentOf_top hL
   rcases CFSG.ComponentClassification.LocalComponents.normal_contains_or_commutes
       (L.subgroupOf (A ⊔ B)) (A.subgroupOf (A ⊔ B)) hL' with hA | hA
   · left
@@ -101,7 +94,7 @@ theorem comp_le_or_le {G : Type} [Group G] [Finite G] {A B : Subgroup G}
         intro a b
         exact Subtype.ext (Subtype.ext (hLcomm _ (Subgroup.mem_subgroupOf.mp a.2) _
           (Subgroup.mem_subgroupOf.mp b.2)))
-      exact (Held.not_isQuasisimple_of_comm hcomm_sub) hL'.2.2
+      exact (Quasithin.Background.Harris.CaseClassificationAndDescent.TwoComp.TensorAux.not_isQuasisimple_of_comm hcomm_sub) hL'.2.2
 
 end CFSG.LocalAnalysis.GLTheoremA.HSubT
 

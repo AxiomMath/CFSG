@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Background.SzG11NCGalois
 public import CFSG.Quasithin.Background.SzG11NCSchur
 public import CFSG.Quasithin.Background.P5FixedLinear
+import CFSG.Mathlib.Algebra.Module.Torsion.Field
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -29,8 +32,8 @@ theorem not_three_of_field [Finite V] (E : Type) [Field E] [Finite E] [Module E 
   have hchar : CharP E 2 := by
     refine CharTwo.of_one_ne_zero_of_two_eq_zero one_ne_zero ?_
     obtain ⟨v, hv⟩ := exists_ne (0 : V)
-    apply smul_left_inj_of_ne_zero hv
-    rw [two_smul, zmod_two_add_self, zero_smul]
+    apply coeff_eq_of_smul_eq hv
+    rw [two_smul, add_self_V, zero_smul]
   choose! σ hσ using hsl
   have hσσ : ∀ x ∈ X, ∀ e, σ x (σ x e) = e := by
     intro x hx e
@@ -40,7 +43,7 @@ theorem not_three_of_field [Finite V] (E : Type) [Field E] [Finite E] [Module E 
     have h5 : x (x (e • v)) = σ x (σ x e) • v := by
       rw [hσ x hx, hσ x hx, hxx]
     have h6 : x (x (e • v)) = e • v := hxx _
-    exact smul_left_inj_of_ne_zero hv (h5.symm.trans h6)
+    exact coeff_eq_of_smul_eq hv (h5.symm.trans h6)
   obtain ⟨κ₀, hκ0, hκ1, hκfix⟩ := exists_common_fix hE {τ | ∃ x ∈ X, τ = σ x}
     (by rintro τ ⟨x, hx, rfl⟩ e; exact hσσ x hx e)
   have hfixκ : ∀ x ∈ X, σ x κ₀ = κ₀ := fun x hx => hκfix _ ⟨x, hx, rfl⟩
@@ -64,20 +67,20 @@ theorem not_three_of_field [Finite V] (E : Type) [Field E] [Finite E] [Module E 
     rcases e2 with e2 | e2
     · exact hu'0 e2
     have : κ₀ • u = (1 : E) • u := by rw [one_smul, e2, e1]
-    exact hκ1 (smul_left_inj_of_ne_zero hu0 this)
+    exact hκ1 (coeff_eq_of_smul_eq hu0 this)
   · by_cases hlin : ∀ e, σ a e = e
     ·
       have hRsmul : ∀ (e : E), v₁ ∈ LinearMap.range (a.toLinearMap - LinearMap.id) →
           e • v₁ ∈ LinearMap.range (a.toLinearMap - LinearMap.id) := by
         rintro e ⟨w, hw⟩
         refine ⟨e • w, ?_⟩
-        simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply] at hw ⊢
+        simp only [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply] at hw ⊢
         rw [hσ a haX, hlin e, ← smul_sub, hw]
       let f : E → LinearMap.range (a.toLinearMap - LinearMap.id) :=
         fun e => ⟨e • v₁, hRsmul e hv⟩
       have hf : Function.Injective f := by
         intro e e' h
-        exact smul_left_inj_of_ne_zero hv₁ (congrArg Subtype.val h)
+        exact coeff_eq_of_smul_eq hv₁ (congrArg Subtype.val h)
       have hcard : Nat.card E ≤ Nat.card (LinearMap.range (a.toLinearMap - LinearMap.id)) :=
         Nat.card_le_card_of_injective f hf
       have hRcard : Nat.card (LinearMap.range (a.toLinearMap - LinearMap.id)) =
@@ -104,16 +107,16 @@ theorem not_three_of_field [Finite V] (E : Type) [Field E] [Finite E] [Module E 
         apply le_antisymm
         · rintro _ ⟨w, rfl⟩
           rw [LinearMap.mem_ker]
-          simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply]
+          simp only [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply]
           have : a (a w - w) - (a w - w) = (w + w) - (a w + a w) := by
             rw [map_sub, haa]; abel
-          rw [this, zmod_two_add_self, zmod_two_add_self, sub_zero]
+          rw [this, add_self_V, add_self_V, sub_zero]
         · intro v hv'
           rw [LinearMap.mem_ker] at hv'
           have hav : a v = v := by
             simpa [sub_eq_zero] using hv'
           refine ⟨θ • v, ?_⟩
-          simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply]
+          simp only [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply]
           rw [hσ a haX, hav, ← sub_smul]
           have : σ a θ - θ = 1 := by
             have h2 : (2 : E) = 0 := CharTwo.two_eq_zero

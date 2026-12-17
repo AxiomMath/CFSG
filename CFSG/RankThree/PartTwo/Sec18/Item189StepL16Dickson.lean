@@ -4,6 +4,8 @@ public import Mathlib.FieldTheory.Finite.GaloisField
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Projective
 import CFSG.Quasithin.Background.F6CatDickson
 import CFSG.Walter.PSL2Facts.Even
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -29,25 +31,17 @@ theorem false_of_isSimpleGroup_orderOf_fifteen189 {J : Type*} [Group J] [IsSimpl
     rw [htop, Subgroup.card_top, hJ] at hK
     omega
 
-theorem card_psl2_four189 : Nat.card PSL(2, GaloisField 2 2) = 60 := by
-  rw [CFSG.Walter.psl2_even_card (by norm_num)]
-  norm_num
-
 theorem card_pgl2_four189 : Nat.card PGL(2, GaloisField 2 2) = 60 := by
   rw [CFSG.GorensteinWalter.pgl2_card_formula, GaloisField.card 2 2 (by norm_num)]
   norm_num
 
-theorem isSimpleGroup_psl2_four189 : IsSimpleGroup PSL(2, GaloisField 2 2) :=
-  Matrix.ProjectiveSpecialLinearGroup.rank_two_simple
-    (by rw [GaloisField.card 2 2 (by norm_num)]; norm_num)
-
 theorem isSimpleGroup_pgl2_four189 : IsSimpleGroup PGL(2, GaloisField 2 2) := by
   have : Finite PGL(2, GaloisField 2 2) :=
     Nat.finite_of_card_ne_zero (by rw [card_pgl2_four189]; norm_num)
-  have := isSimpleGroup_psl2_four189
+  have := isSimpleGroup_psl_two_galoisField_two
   exact (MulEquiv.ofBijective _
     (Matrix.ProjectiveSpecialLinearGroup.toPGL_injective.bijective_of_nat_card_le
-      (card_pgl2_four189.trans card_psl2_four189.symm).le)).symm.isSimpleGroup
+      (card_pgl2_four189.trans QuasithinUnique.K1.Alt.card_psl_two_four.symm).le)).symm.isSimpleGroup
 
 theorem eq_top_of_psl2_sixteen189
     (H : Subgroup PSL(2, GaloisField 2 4)) {x y w : PSL(2, GaloisField 2 4)}
@@ -118,10 +112,10 @@ theorem eq_top_of_psl2_sixteen189
     have hm4 : m ≤ 4 := Nat.le_of_dvd (by norm_num) hm
     interval_cases m
     · norm_num at hm
-    · rw [hc, CFSG.Walter.psl2_even_card (by norm_num)] at h5
+    · rw [hc, EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow (by norm_num)] at h5
       norm_num at h5
-    · have := isSimpleGroup_psl2_four189
-      exact (h60 ⟨e⟩ card_psl2_four189).elim
+    · have := isSimpleGroup_psl_two_galoisField_two
+      exact (h60 ⟨e⟩ QuasithinUnique.K1.Alt.card_psl_two_four).elim
     · norm_num at hm
     · exact Subgroup.eq_top_of_card_eq H hc
   · have hc := Nat.card_congr e.toEquiv

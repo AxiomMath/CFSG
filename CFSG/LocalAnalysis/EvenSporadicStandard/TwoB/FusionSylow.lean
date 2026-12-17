@@ -153,7 +153,7 @@ theorem exists_sylow_centZ (d : Level55 G t z) (h54 : IsTwoConstrained (centZ z)
     have hSL : Nat.card S = 2 ^ (Nat.card (centralizer ({t} : Set G))).factorization 2 := by
       rw [hL2]; exact hScard
     have hXS := eq_of_le_of_card_two_pow le_sup_left hXL hX hSL
-    have hy : y ∈ S ⊔ zpowers y := mem_sup_right (mem_zpowers y)
+    have hy : y ∈ S ⊔ zpowers y := Subgroup.mem_sup_right (mem_zpowers y)
     rwa [hXS] at hy
   have hTeq : (T : Subgroup G) = S := le_antisymm hTS hST
   have hZT : ∀ x : G, x ∈ pair z t ↔

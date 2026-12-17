@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S153Q4Bd
+import CFSG.Init.Data.Fin.Basic
 
 public section
 
@@ -167,7 +168,7 @@ theorem Ctx.key [Finite W] (C : Ctx W Ah z lab) {X : Subgroup (MulAut W)} (hAX :
       exact hg1 x hx
     have heq : cen (P (a + 1)) = cen (P a) :=
       Subgroup.eq_of_le_of_card_ge hsub (by rw [(hPpt a).1.1, (hPpt (a + 1)).1.1])
-    exact hPdist (a + 1) a (fin3_add_one_ne a) heq
+    exact hPdist (a + 1) a (fin3_add1_ne a) heq
 
 end Key
 

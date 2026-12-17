@@ -9,6 +9,10 @@ public import CFSG.LocalAnalysis.QuasithinUnique.K1.SporadicHS
 import all CFSG.LocalAnalysis.QuasithinUnique.K1.SporadicHS
 public import CFSG.Blueprint.NativeSporadic
 import all CFSG.Blueprint.NativeSporadic
+import CFSG.Init.Data.List.Basic
+import CFSG.Mathlib.Data.Array
+import Certificates.Kernel.LocalQT.Base.C4140
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 set_option maxRecDepth 100000
 
@@ -51,30 +55,21 @@ theorem slp1 : hsSLP[1]! = hsTb := by
   rw [slp_get hsProg _ 1 (by simp)]
   rfl
 
-theorem sTabs_eq : hsSTabs = [hsSLP[172]!, hsSLP[185]!, hsSLP[200]!] := rfl
-
 theorem sTabs_len : hsSTabs.length = 3 := rfl
 
 section Group
 
-theorem hs_facts : Facts hsData 3 := CFSG.Sporadic.HS.hsFacts
-
 theorem hs_ta : (tab hsData.n (a hsData)).toArray = hsTa := by
   have : tab hsData.n (a hsData) = hsTa.toList := by
-    rw [tab_eq_of_rep (n := hsData.n) _ (a hsData) (rep_a hs_facts.toBaseFacts)]
+    rw [tab_eq_of_rep (n := hsData.n) _ (a hsData) (rep_a CFSG.Sporadic.HS.hsFacts.toBaseFacts)]
     simp [hsTa]
   rw [this, Array.toArray_toList]
 
 theorem hs_tb : (tab hsData.n (b hsData)).toArray = hsTb := by
   have : tab hsData.n (b hsData) = hsTb.toList := by
-    rw [tab_eq_of_rep (n := hsData.n) _ (b hsData) (rep_b hs_facts.toBaseFacts)]
+    rw [tab_eq_of_rep (n := hsData.n) _ (b hsData) (rep_b CFSG.Sporadic.HS.hsFacts.toBaseFacts)]
     simp [hsTb]
   rw [this, Array.toArray_toList]
-
-theorem hs_card : Nat.card (J hsData) = 2 ^ 9 * 86625 := by
-  have hcard0 : Nat.card (J hsData) = 44352000 :=
-    (Nat.card_congr (seedEquiv hs_facts.toBaseFacts).toEquiv).symm.trans CFSG.Sporadic.HS.card_HS
-  rw [hcard0]; norm_num
 
 theorem hs_cert' :
     BaseCertS hsData.n hsB
@@ -83,15 +78,15 @@ theorem hs_cert' :
   rw [hs_ta, hs_tb]
   have : slpTabsA hsTa hsTb hsProg = hsSLP := by simp [hsSLP]
   rw [this]
-  exact hs_cert
+  exact KD.LQT.C4140.cert
 
 @[expose] noncomputable def hsSgK : List (J hsData) :=
   hsQp.map fun p => (slpElts (a hsData) (b hsData) hsProg).getD p.1 1
 
 theorem hs_sGens :
     genTabs hsData.n hsSgK = hsSTabs ∧ Nat.card (Subgroup.closure {x | x ∈ hsSgK}) = 2 ^ 9 := by
-  have := sGens_of_baseCertS (n := hsData.n) hsB (base_lt hs_facts) (base_property hs_facts)
-    (a hsData) (b hsData) hsProg hs_valid hsQp 164 202 206 204 208 hsEnum.1 hsEnum.2.1 hsEnum.2.2
+  have := sGens_of_baseCertS (n := hsData.n) hsB (base_lt CFSG.Sporadic.HS.hsFacts) (base_property CFSG.Sporadic.HS.hsFacts)
+    (a hsData) (b hsData) hsProg KD.LQT.C4140.valid hsQp 164 202 206 204 208 hsEnum.1 hsEnum.2.1 hsEnum.2.2
     9 hs_cert'
   refine ⟨?_, this.2⟩
   rw [hsSgK, this.1, hs_ta, hs_tb]
@@ -111,7 +106,7 @@ theorem elts_get : ∀ (l : List (ℕ × ℕ)) (arr : Array (J hsData)) (i : ℕ
   | p :: l, arr, i, hi => by
     rw [List.foldl_cons, elts_get l _ i (by simp [eltStep]; omega)]
     unfold eltStep
-    exact getD_push_lt arr _ 1 hi
+    exact getD_push_of_lt arr _ 1 hi
 
 theorem E0 : E 0 = a hsData := by
   unfold E slpElts
@@ -130,7 +125,7 @@ theorem tab_node {j : ℕ}
     (by
       intro i hi
       have hi' : i < 2 := by simpa using hi
-      interval_cases i <;> simp) (by simpa using hs_valid)
+      interval_cases i <;> simp) (by simpa using KD.LQT.C4140.valid)
   have hs : j < (hsProg.foldl slpStepA
       #[(tab hsData.n (a hsData)).toArray, (tab hsData.n (b hsData)).toArray]).size := by
     rw [slp_size]
@@ -181,9 +176,9 @@ theorem eq_inv_of_maps {x y : J hsData} {f g : ℕ → ℕ}
     (hx : Good hsData.n (tab hsData.n x).toArray f) (hy : Good hsData.n (tab hsData.n y).toArray g)
     (hfg : ∀ p < hsData.n, f (g p) = p) : x = y⁻¹ := by
   apply eq_inv_of_mul_eq_one_left
-  apply base_property hs_facts
+  apply base_property CFSG.Sporadic.HS.hsFacts
   intro b hb
-  have hb' := base_lt hs_facts b hb
+  have hb' := base_lt CFSG.Sporadic.HS.hsFacts b hb
   rw [act_mul _ _ hb', (act_of_good hy hb').1, (act_of_good hx (act_of_good hy hb').2).1]
   exact hfg b hb'
 
@@ -196,7 +191,7 @@ theorem hinvL : ∀ i < 3, ∀ p < hsData.n, L (Nat.add 5 i) (L (Nat.add 2 i) p)
   intro i hi p hp
   have h0 := h.2.1
   unfold CFSG.KD.HSDc.invOK at h0
-  exact beq_iff_eq.1 (all_range (all_range h0 i hi) p hp)
+  exact beq_iff_eq.1 (CFSG.all_range (CFSG.all_range h0 i hi) p hp)
 
 include h in
 theorem hS :
@@ -231,7 +226,7 @@ theorem hsep :
   intro g hg
   change ∀ p ∈ CFSG.KD.HSDc.J.sep, _ at hg
   rw [h.2.2.2.1] at hg
-  exact base_property hs_facts g hg
+  exact base_property CFSG.Sporadic.HS.hsFacts g hg
 
 theorem mw_get (j : ℕ) : hsLatK.mw[j]! = CFSG.KD.HSDc.J.mw.getD j [] := by
   change CFSG.KD.HSDc.J.mw.toArray[j]! = _
@@ -257,7 +252,7 @@ theorem dc_facts :
     (closure_ab hsData) sl rfl (hL h) (hS h)
     (by change Nat.card (Subgroup.closure {x | x ∈ sl.take 3}) = 2 ^ 9
         rw [htake]; exact hs_sGens.2)
-    (by change Nat.card (J hsData) = 86625 * 2 ^ 9; rw [hs_card, mul_comm]) (hsep h)
+    (by change Nat.card (J hsData) = 86625 * 2 ^ 9; rw [HS.hs_card, mul_comm]) (hsep h)
     (by decide) h.1
   change (∀ g : J hsData, lab hsData.n ptLab hsDelta g = hsDelta ↔
       g ∈ Subgroup.closure {x | x ∈ sl.take 3}) ∧

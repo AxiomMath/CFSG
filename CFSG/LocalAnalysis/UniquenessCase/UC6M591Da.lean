@@ -159,7 +159,7 @@ theorem UCK.k634_of_k461 (h : UCK.K461) : UCK.K634 := by
     rw [hfix] at hwfix
     exact hwfix
   have hX₀Z : X₀ ≤ center X :=
-    (CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hQ X₀).resolve_right hX₀top
+    (LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hQ X₀).resolve_right hX₀top
   have hX₀3 : ¬ 3 ∣ Nat.card X₀ := fun h3 => hZ3 (h3.trans (Subgroup.card_dvd_of_le hX₀Z))
   set ρbar := QuotientGroup.lift X₀ ρW le_rfl with hρbar
   set π := QuotientGroup.mk' X₀ with hπ
@@ -185,7 +185,7 @@ theorem UCK.k634_of_k461 (h : UCK.K461) : UCK.K634 := by
     · exact h1
   have hncl : normalClosure (Dbar : Set (X ⧸ X₀)) = ⊤ := by
     have hD : normalClosure (D : Set X) = ⊤ := by
-      refine (CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hQ _).resolve_left ?_
+      refine (LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hQ _).resolve_left ?_
       intro hle
       exact hZ3 (hD3 ▸ Subgroup.card_dvd_of_le ((subset_normalClosure).trans hle))
     rw [hDbar, coe_map, ← map_normalClosure _ π hπs, hD, map_top_of_surjective π hπs]

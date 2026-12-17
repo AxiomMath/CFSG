@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.GoldschmidtF431Un5OutLieVB
 public import CFSG.Quasithin.Vol2.GoldschmidtF431UnOutLieIso
 public import CFSG.Quasithin.Vol2.GoldschmidtF431SpAbs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public noncomputable section
 
@@ -93,16 +94,12 @@ theorem un5v_isPGroup_Vh : IsPGroup 2 ↥(Vh hK) := fun g =>
 
 theorem un5v_centerOf_eq_zOf (S : Subgroup (MulAut (hypPSU hK 2 1))) : centerOf S = zOf S := by
   ext x
-  rw [mem_centerOf_iff, mem_zOf_iff]
-
-theorem un5v_four_le (hf : 2 ≤ f) : 4 ≤ 2 ^ f :=
-  calc 4 = 2 ^ 2 := by norm_num
-    _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
+  rw [A1c.mem_centerOf_iff, mem_zOf_iff]
 
 theorem un5v_pCore_Q_le (hf : 2 ≤ f) : pCoreOf 2 (un5vQ hK) ≤ Sh hK := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have := finite_mulAut_hyp hK
-  refine core_Sh (u5_center_eq_bot hK) (un5v_four_le hf)
+  refine core_Sh (u5_center_eq_bot hK) (four_le_two_pow hf)
     (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _) ?_
   intro ρ hρP hρS
   obtain ⟨g, rfl⟩ := hρP
@@ -123,7 +120,7 @@ theorem un5v_center_pCore_Q (hf : 2 ≤ f) : centerOf (pCoreOf 2 (un5vQ hK)) = V
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _ (un5v_innM_lev_mem_Q hK A hA)) with h | h
   · rw [h]
     ext x
-    rw [mem_centerOf_iff]
+    rw [A1c.mem_centerOf_iff]
     exact ⟨fun hx => hx.1, fun hx => ⟨hx, fun s hs => Vh_comm hs hx⟩⟩
   · rw [h, un5v_centerOf_eq_zOf, zOf_Sh (u5_center_eq_bot hK)]
 

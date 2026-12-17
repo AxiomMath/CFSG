@@ -70,7 +70,7 @@ theorem four_point_odd_core_centralization_and_sixty_three_involutions
     hgauss y₀ hy₀2 hy₀Φ z hzC hzodd hπz ideal basis principal hprincipal Complex.I Complex.I_sq
   have hconst : ∀ r ∈ R.map N.subtype, ρ.character (x * r) = ρ.character x := by
     rintro _ ⟨r, hr, rfl⟩
-    have h := hxr γ hγB r (FourPointOrderEight.odd_orderOf_of_mem_centralizerOddCore 2 S e hr)
+    have h := hxr γ hγB r (PrimewiseLayerFieldElimination.odd_orderOf_of_mem_oddCore 2 S e hr)
     simp only [show r ∈ centralizerOddCore 2 S e from hr, ↓reduceIte, mul_one] at h
     have h' : ρ.character (x * r) =
         ρ.character (x * z) + (ρ.character x - ρ.character (x * z)) := h

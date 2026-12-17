@@ -144,11 +144,6 @@ theorem cls_c : ((List.range 729).all fun i => !markL[i]! ||
   simp only [treeReach_eq tree_get, tree_get, markL_get, labL_get, conj_get]
   decide +kernel
 
-theorem allBelowN_eq (n : Nat) (p : Nat → Bool) : allBelowN n p = (List.range n).all p := by
-  apply Bool.eq_iff_iff.2
-  rw [CFSG.ONSchreier.allBelowN_iff, List.all_eq_true]
-  simp [List.mem_range]
-
 theorem wit_data : ∀ c < 48, FAData.wRep[c]! < 729 ∧ labL[FAData.wRep[c]!]! = c ∧
     (FAData.wRoot[c]!.all fun l => l == 1 || l == 2) = true ∧ plettersOK 17 FAData.wHWord[c]! = true ∧
     1 ≤ FAData.wCycles[c]! ∧ FAData.wCycles[c]! ≤ 4 := by

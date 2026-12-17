@@ -15,54 +15,9 @@ public section
 
 namespace CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P
 
-theorem gomiOdd_eight_dvd_sq_sub_one {q : ℕ} (hq : Odd q) : 8 ∣ q ^ 2 - 1 := by
-  obtain ⟨k, rfl⟩ := hq
-  have h : (2 * k + 1) ^ 2 - 1 = 4 * (k * (k + 1)) := by
-    apply Nat.sub_eq_of_eq_add
-    ring
-  rw [h]
-  obtain ⟨m, hm⟩ := (Nat.even_mul_succ_self k).two_dvd
-  exact ⟨m, by rw [hm]; ring⟩
-
-theorem gomiOdd_sixteen_dvd_pow_four_sub_one {q : ℕ} (hq : Odd q) : 16 ∣ q ^ 4 - 1 := by
-  obtain ⟨c, hc⟩ := gomiOdd_eight_dvd_sq_sub_one hq
-  have hq2 : 1 ≤ q ^ 2 := Nat.one_le_pow _ _ (hq.pos)
-  have h1 : q ^ 2 = 8 * c + 1 := by omega
-  have h2 : q ^ 4 - 1 = (q ^ 2 - 1) * (q ^ 2 + 1) := by
-    apply Nat.sub_eq_of_eq_add
-    have : q ^ 4 = (q ^ 2) ^ 2 := by ring
-    rw [this]
-    have h3 : (q ^ 2 - 1) * (q ^ 2 + 1) + 1 = (q ^ 2) ^ 2 := by
-      zify [hq2]
-      ring
-    omega
-  rw [h2, hc, h1]
-  exact ⟨c * (4 * c + 1), by ring⟩
-
-theorem gomiOdd_sub_one_dvd_pow_sub_one (q j : ℕ) : q - 1 ∣ q ^ j - 1 := by
-  simpa using Nat.sub_dvd_pow_sub_pow q 1 j
-
-theorem gomiOdd_sq_sub_one_dvd_pow_two_mul (q j : ℕ) : q ^ 2 - 1 ∣ q ^ (2 * j) - 1 := by
-  have := Nat.sub_dvd_pow_sub_pow (q ^ 2) 1 j
-  simpa [← pow_mul] using this
-
 theorem gomiOdd_pow_four_sub_one_dvd_pow_four_mul (q j : ℕ) : q ^ 4 - 1 ∣ q ^ (4 * j) - 1 := by
   have := Nat.sub_dvd_pow_sub_pow (q ^ 4) 1 j
   simpa [← pow_mul] using this
-
-theorem gomiOdd_add_one_dvd_pow_add_one (q : ℕ) {j : ℕ} (hj : Odd j) : q + 1 ∣ q ^ j + 1 := by
-  simpa using Odd.nat_add_dvd_pow_add_pow q 1 hj
-
-theorem gomiOdd_two_dvd_pow_sub_one {q : ℕ} (hq : Odd q) (j : ℕ) : 2 ∣ q ^ j - 1 := by
-  have h1 : 2 ∣ q - 1 := by
-    obtain ⟨k, rfl⟩ := hq
-    exact ⟨k, by omega⟩
-  exact h1.trans (gomiOdd_sub_one_dvd_pow_sub_one q j)
-
-theorem gomiOdd_two_dvd_pow_add_one {q : ℕ} (hq : Odd q) (j : ℕ) : 2 ∣ q ^ j + 1 := by
-  have := (hq.pow (n := j))
-  obtain ⟨k, hk⟩ := this
-  exact ⟨k + 1, by omega⟩
 
 theorem gomiOdd_pow_dvd_div_of_dvd_two_pow {X g k e : ℕ} (hg : g ∣ 2 ^ e)
     (hX : 2 ^ (k + e) ∣ X) : 2 ^ k ∣ X / g := by

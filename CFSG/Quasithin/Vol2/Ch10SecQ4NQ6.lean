@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecQ4NQ6a
 public import CFSG.Quasithin.Background.G64ProofBasic
 public import CFSG.Quasithin.Vol2.Ch10SecQ4NQ5
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -26,7 +28,7 @@ theorem hypC23Cat' (hK : LocalSQTK G) (h331 : Stmt3_3_1) (h37 : Vol2Native.A37Fo
   have hL0H : fsuL0 T L ≤ H := le_sup_left.trans hL0T1
   have hL0TN : fsuL0 T L ⊔ T ≤ Subgroup.normalizer (R : Set G) :=
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _
-  have hNR := SecB.normalizer_le_fsuM_of_L0T h331 hyp hRp hR1 hL0TN
+  have hNR := SecB.C11AmS.normalizer_le_fsuM h331 hyp hRp hR1 hL0TN
   refine ⟨hK H hH2, ⟨hRT1.trans hT1H, hR1, ?_⟩, inf_le_right, ?_, ?_⟩
   ·
     refine le_antisymm (CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
@@ -53,10 +55,10 @@ theorem hypC23Cat' (hK : LocalSQTK G) (h331 : Stmt3_3_1) (h37 : Vol2Native.A37Fo
   ·
     refine iSup₂_le fun C hCR => iSup₂_le fun hC1 hCc => ?_
     have hCN : Subgroup.normalizer (R : Set G) ≤ Subgroup.normalizer (C : Set G) := by
-      have h := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
-        (H := R) (C.subgroupOf R)
+      have h := Holt.General.NoRelevant.normalizer_le_normalizer_map
+        (M := R) (C.subgroupOf R)
       rwa [Subgroup.map_subgroupOf_eq_of_le hCR] at h
-    exact le_inf (inf_le_right.trans (SecB.normalizer_le_fsuM_of_L0T h331 hyp (hRp.to_le hCR) hC1
+    exact le_inf (inf_le_right.trans (SecB.C11AmS.normalizer_le_fsuM h331 hyp (hRp.to_le hCR) hC1
       (hL0TN.trans hCN))) inf_le_left
   ·
     have hT : IsSylowTwoOf T (fsuM T L) :=
@@ -86,7 +88,7 @@ theorem mem_fsuM_of_coprime_three' (hK : LocalSQTK G) (h331 : Stmt3_3_1)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hOH := oddCoreOf_eq_bot' h37 h38 h331 hyp hL0T1 hH2
   obtain ⟨r, Lb, hLb, hprod⟩ := c2_6_two'' (hypC23' hK h331 h37 h38 hyp hL0T1 hH2 hS)
-    (charTwo_oTwoFIn' hOH)
+    (SecB.charTwo_oTwoFIn hOH)
   obtain ⟨m, hm, y, hy, hwy⟩ := hprod w hw
   have hO2M : pCoreOf 2 H ≤ fsuM T L :=
     (CFSG.Quasithin.pCoreOf_le_of_isSylowTwoOf hS).trans (inf_le_left.trans (SecA.le_fsuM T L))
@@ -111,7 +113,7 @@ theorem mem_fsuM_of_coprime_three' (hK : LocalSQTK G) (h331 : Stmt3_3_1)
     refine ⟨⟨y i, hYH hyi⟩, ?_, rfl⟩
     show QuotientGroup.mk' (CFSG.pCore 2 ↥H) (⟨y i, hYH hyi⟩ : ↥H) ∈
       (P3 : Subgroup ↥N).map N.subtype
-    have h3 := mk_pow_three_eq_one' (hLb i).1 (hLb i).2 (hy i)
+    have h3 := SecB.mk_pow_three_eq_one (hLb i).1 (hLb i).2 (hy i)
     set e : ↥N := ⟨_, hNmem _ hyi⟩ with he
     have he3 : e ^ 3 = 1 := Subtype.ext (by rw [Subgroup.coe_pow]; exact h3)
     have hep : IsPGroup 3 (Subgroup.zpowers e) := by
@@ -143,7 +145,7 @@ theorem mem_fsuM_of_coprime_three' (hK : LocalSQTK G) (h331 : Stmt3_3_1)
     rw [orderOf_inv, hj, hwN, Subgroup.orderOf_mk]
     exact Nat.Coprime.pow_right j hcop
   have hc : Commute wN z⁻¹ := Group.IsNilpotent.commute_of_orderOf_coprime hcop'
-  obtain ⟨k, hk⟩ := exists_pow_eq_of_commute_coprime' hc hcop'
+  obtain ⟨k, hk⟩ := exists_pow_eq_of_commute_coprime hc hcop'
   have hmw : mN = wN * z⁻¹ := by rw [hrel]; group
   rw [← hmw] at hk
   have hk' : QuotientGroup.mk' (CFSG.pCore 2 ↥H) ((⟨m, hYH hm.2⟩ : ↥H) ^ k) =

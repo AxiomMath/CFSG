@@ -10,14 +10,6 @@ namespace CFSG.ComponentClassification.RankTwoAlt
 
 open Equiv Equiv.Perm Subgroup CFSG.ABGLocalTools CFSG.Quasithin.SteinbergCB
 
-theorem exists_perm_of_mulAut {Q : Type*} [Group Q] (θ : Q ≃* alternatingGroup (Fin 5))
-    (ξ : MulAut Q) : ∃ ζ : Perm (Fin 5), ∀ q : Q,
-      (θ (ξ q) : Perm (Fin 5)) = ζ * θ q * ζ⁻¹ := by
-  obtain ⟨ζ, hζ⟩ := conjPerm_surjective (n := 5) (Or.inl rfl) (MulAut.congr θ ξ)
-  refine ⟨ζ, fun q => ?_⟩
-  rw [← conjPerm_apply, hζ, MulAut.congr_apply]
-  simp
-
 namespace Seven
 
 variable {G : Type} [Group G] {A B : Subgroup G}
@@ -95,8 +87,8 @@ theorem star_quot
         cb * rb from rfl, h, mul_inv_cancel]))
   have hxN := xa_mem_normalizer hco
   have hyN := y0_mem_normalizer hco
-  obtain ⟨ζ, hζ⟩ := exists_perm_of_mulAut θ (quotAut ⟨xa ψA, hxN⟩)
-  obtain ⟨ζ', hζ'⟩ := exists_perm_of_mulAut θ (quotAut ⟨y0 ψB, hyN⟩)
+  obtain ⟨ζ, hζ⟩ := ProperTwoGeneratedCore.Lemma37.exists_perm_of_mulEquiv θ (quotAut ⟨xa ψA, hxN⟩)
+  obtain ⟨ζ', hζ'⟩ := ProperTwoGeneratedCore.Lemma37.exists_perm_of_mulEquiv θ (quotAut ⟨y0 ψB, hyN⟩)
   have tζ : ∀ q, ζ * φ q * ζ⁻¹ = φ (quotAut ⟨xa ψA, hxN⟩ q) := fun q => (hζ q).symm
   have tζ' : ∀ q, ζ' * φ q * ζ'⁻¹ = φ (quotAut ⟨y0 ψB, hyN⟩ q) := fun q => (hζ' q).symm
   have ξu : quotAut ⟨xa ψA, hxN⟩ ub = ub⁻¹ := quotAut_bar hxN hu (inv_mem hu) xa_conj_u

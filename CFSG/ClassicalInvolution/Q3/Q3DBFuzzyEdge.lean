@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3DBExactConn
 public import CFSG.ClassicalInvolution.Q3.Q3DBFuzzy
 public import CFSG.ClassicalInvolution.Q3.Q3NFClosure
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -209,7 +210,7 @@ theorem centralizer_inf_oddCoreIn_le_of_mem_omegaNbr (hnab : ∃ x y : G, x * y 
     rw [Nat.card_zpowers, ha.orderOf_eq_two]
     norm_num
   have hnc : ¬ ({a} : Set G) ⊆ Subgroup.center G :=
-    Q3W.not_subset_center_of_ne_one hnab ha.ne_one
+    not_subset_center_of_ne_one hnab ha.ne_one
   have hNtq := mem_tqMembers3_of_mem_omegaNbr hK hint hN ha
   have h1 := oddCoreIn_exactCore3_le_exactLayer hΩ hc2 hBelow hnc hNtq hu
   have h2 := oddCoreIn_exactLayer3_le hΩ hc2 ⟨N, hNtq⟩

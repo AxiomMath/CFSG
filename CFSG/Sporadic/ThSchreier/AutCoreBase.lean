@@ -13,7 +13,10 @@ public import Certificates.Data.CFSGNative.Th.Certificate
 public import CFSG.Sporadic.Th.Max3.DataBase
 public import CFSG.Sporadic.ThSchreier.RigidityInputs
 public meta import CFSG.Sporadic.ThSchreier.Enc8
-public import CFSG.Permutation.AlternatingAutomorphism
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
 
 @[expose] public section
 
@@ -23,12 +26,6 @@ open CFSG.Sporadic.Th CFSG.Sporadic.Th.Max3 CFSG.Sporadic.ThSchreier CFSG.Certif
 open scoped commutatorElement
 
 namespace Data
-
-theorem matrix_ext {A B : Matrix (Fin 8) (Fin 8) (ZMod 2)}
-    (h : ∀ v, A.mulVec v = B.mulVec v) : A = B :=
-  Matrix.toLin'.injective (LinearMap.ext fun v => by
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply]
-    exact h v)
 
 open Matrix in
 theorem bil_cInv (ℓ : Fin 8 → ZMod 2) (j : Fin 8) :

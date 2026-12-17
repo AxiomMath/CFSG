@@ -22,8 +22,8 @@ theorem zl_aut_eq_one {Bs K : Subgroup G} {y : G} (hyBs : y ∈ Bs) (hy1 : y ≠
     (hBs : CFSG.Open.IsElemAbelian 3 Bs) (hnt : GGNoTransvection 3 Bs)
     (hKy : K ≤ Subgroup.centralizer ({y} : Set G)) {θ : MulAut ↥Bs} (hθ : θ ∈ ggAutomizer K Bs)
     (hθb : ∀ b : ↥Bs, ((b⁻¹ * θ b : ↥Bs) : G) ∈ Subgroup.zpowers y) : θ = 1 := by
-  have hθy := ggAutomizer_fix_of_centralizes hyBs hKy θ hθ
-  rcases ggAut_eq_one_or_isTransvection hyBs hy1 hBs hθy hθb with h | htv
+  have hθy := ggResII_automizer_fix hyBs hKy θ hθ
+  rcases E6QTwo.aut_eq_one_or_isTransvection hyBs hy1 hBs hθy hθb with h | htv
   · exact h
   · exfalso
     obtain ⟨g, -, hgN, hθg⟩ := mem_ggAutomizer_iff.mp hθ

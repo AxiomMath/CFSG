@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GHarrisSig5
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -187,7 +188,7 @@ theorem n_mem_normalizer_V_B (hC : GorensteinHaradaThmCInput) (hOM : pPrimeCore 
       _ = n⁻¹ * (D.t * v) * n := by rw [hvt]
       _ = n⁻¹ * D.t * n * (n⁻¹ * v * n⁻¹⁻¹) := by group
   have hW2 : IsPGroup 2 W := (D.S.isPGroup.to_le D.V_le_S).map _
-  have hSM : IsSylowOf 2 (D.S : Subgroup G) D.M := (isSylowOf_top D.S).of_le D.S_le_M le_top
+  have hSM : IsSylowOf 2 (D.S : Subgroup G) D.M := (CGT.Higman76.isSylowOf_coe_sylow D.S).of_le D.S_le_M le_top
   obtain ⟨m, hmM, hm⟩ := exists_conj_le_of_isSylowOf hSM hWM hW2
   set k := m * n⁻¹ with hk
   have hkV : ∀ v ∈ D.V, k * v * k⁻¹ ∈ D.V := by
@@ -237,7 +238,7 @@ theorem normalizer_V_eq_top_B (hC : GorensteinHaradaThmCInput)
     (D.centralizer_a3a4_le_M_B hC hidx hxa hB hOG).trans hMH
   have hV : ∀ {u : G}, u ∈ D.V → u ≠ 1 → centralizer ({u} : Set G) ≤ H := fun hu hu1 => by
     obtain ⟨k, hk, rfl⟩ := D.exists_normalizer_V_conj h10 h20 hu hu1
-    exact centralizer_le_of_conj hk hMH
+    exact burnsideF4r_cent_conj_le hk hMH
   refine D.eq_top_of_centralizer_le hSH fun u hu hu2 hu1 =>
     D.centralizer_le_of_reps hSH ?_ hu hu2 hu1
   intro i
@@ -250,17 +251,17 @@ theorem normalizer_V_eq_top_B (hC : GorensteinHaradaThmCInput)
   · exact hV D.t_mem_V D.t_ne_one
   · exact hV D.a1l_mem_V fun h => absurd (D.toG_eq_one_iff.mp h) (by decide)
   · exact hK
-  · have h := centralizer_le_of_conj (hMH hg₁M) hK
+  · have h := burnsideF4r_cent_conj_le (hMH hg₁M) hK
     rwa [← hg₁, show g₁ * (g₁⁻¹ * D.a1a4 * g₁) * g₁⁻¹ = D.a1a4 by group] at h
   · exact hN
-  · have h := centralizer_le_of_conj (hMH hgyM) hN
+  · have h := burnsideF4r_cent_conj_le (hMH hgyM) hN
     rwa [← hgy, show gy * (gy⁻¹ * D.y * gy) * gy⁻¹ = D.y by group] at h
-  · have h := centralizer_le_of_conj hnH hK
+  · have h := burnsideF4r_cent_conj_le hnH hK
     rwa [← hna, show n * (n⁻¹ * D.a * n) * n⁻¹ = D.a by group] at h
   · rcases hedge with hedge | hedge
     · have hk : s₂ * n⁻¹ * s₁⁻¹ ∈ H :=
         mul_mem (mul_mem (hSH hs₂) (inv_mem hnH)) (inv_mem (hSH hs₁))
-      have h := centralizer_le_of_conj hk hN
+      have h := burnsideF4r_cent_conj_le hk hN
       have e : s₂ * n⁻¹ * s₁⁻¹ * D.x * (s₂ * n⁻¹ * s₁⁻¹)⁻¹ = D.al := by
         calc s₂ * n⁻¹ * s₁⁻¹ * D.x * (s₂ * n⁻¹ * s₁⁻¹)⁻¹ =
             s₂ * (n⁻¹ * (s₁⁻¹ * D.x * s₁) * n) * s₂⁻¹ := by group
@@ -268,7 +269,7 @@ theorem normalizer_V_eq_top_B (hC : GorensteinHaradaThmCInput)
       rwa [e] at h
     · have hk : s₁ * n * s₂⁻¹ ∈ H :=
         mul_mem (mul_mem (hSH hs₁) hnH) (inv_mem (hSH hs₂))
-      have h := centralizer_le_of_conj hk hN
+      have h := burnsideF4r_cent_conj_le hk hN
       have e : s₁ * n * s₂⁻¹ * D.x * (s₁ * n * s₂⁻¹)⁻¹ = D.al := by
         calc s₁ * n * s₂⁻¹ * D.x * (s₁ * n * s₂⁻¹)⁻¹ =
             s₁ * n * (s₂⁻¹ * D.x * s₂) * n⁻¹ * s₁⁻¹ := by group

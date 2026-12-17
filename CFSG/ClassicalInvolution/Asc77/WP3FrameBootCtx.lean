@@ -2,6 +2,7 @@ module
 
 import CFSG.ClassicalInvolution.Asc77.AscE187Img
 public import CFSG.ClassicalInvolution.Asc77.WP3FrameData
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -96,7 +97,7 @@ theorem isUniqueInvolution_modOdd {N : Subgroup G} {w : G} (hN : N ∈ tqMembers
       (oddQuotMk z ⟨w, C.involution_mem_centralizer hN hw⟩) := by
   have hwE := C.involution_mem_exactCore hN hw
   have hwC := C.involution_mem_centralizer hN hw
-  have hcw := isCentralInvolution_of_isClassicalMember hw
+  have hcw := IsClassicalMember.isCentralInvolution hw
   set Cz : Subgroup G := Subgroup.centralizer ({z} : Set G) with hCz
   set E' : Subgroup ↥Cz := (exactCore z N).subgroupOf Cz with hE'
   have hU : IsUniqueInvolution E' ⟨w, hwC⟩ := by
@@ -197,14 +198,14 @@ theorem isComponentOf_range (j : Fin C.D.card) : IsComponentOf (C.psi j).range �
     · refine ⟨fun n hn g => ?_⟩
       rw [Subgroup.mem_subgroupOf] at hn ⊢
       simpa using C.conj_psi_range j g.2 _ hn
-    · exact isSubnormal_of_normal_subgroupOf le_top Subgroup.normal_subgroupOf
+    · exact Quasithin.A3.subnormal_of_normal le_top Subgroup.normal_subgroupOf
   · have hK : CFSG.Open.IsQuasisimple
         (modelUniv (C.D.tag j) (C.D.rank j) p (C.D.exp j) Fact.out).K :=
       (CFSG.ClassicalInvolution.ModelFacts.modelClauseZero _ _ _ _ _ (C.D.isFundTag j)
         (C.D.admissible j)).1
     have hq : CFSG.Open.IsQuasisimple ↥((⊤ : Subgroup (compModel C.D j).K).map (C.psi j)) :=
       isQuasisimple_map_of_ker_le_center _ (C.psi_ker j)
-        (Components.quasisimple_of_equiv Subgroup.topEquiv hK)
+        (Open.IsQuasisimple.of_mulEquiv Subgroup.topEquiv hK)
     rwa [Subgroup.map_top] at hq
 
 theorem isComponent_range (j : Fin C.D.card) : CFSG.IsComponent (C.psi j).range :=

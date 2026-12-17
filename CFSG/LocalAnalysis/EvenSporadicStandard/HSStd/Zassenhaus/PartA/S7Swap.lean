@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S7Xhat
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S7Core
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -21,7 +25,7 @@ theorem normal_prod_cases {S : Type} [Group S] [IsSimpleGroup S]
   have : (K.comap (MonoidHom.inr S S)).Normal := Subgroup.Normal.comap hKn _
   have hA : K.comap (MonoidHom.inl S S) = ⊥ → ∀ a b : S, (a, b) ∈ K → a = 1 := by
     intro h a b hab
-    apply eq_one_of_forall_commute hS
+    apply struct_center_trivial hS
     intro s
     have h1 := hKn.conj_mem _ hab (s, 1)
     have h2 := K.mul_mem h1 (K.inv_mem hab)
@@ -37,7 +41,7 @@ theorem normal_prod_cases {S : Type} [Group S] [IsSimpleGroup S]
     exact h6.symm
   have hB : K.comap (MonoidHom.inr S S) = ⊥ → ∀ a b : S, (a, b) ∈ K → b = 1 := by
     intro h a b hab
-    apply eq_one_of_forall_commute hS
+    apply struct_center_trivial hS
     intro s
     have h1 := hKn.conj_mem _ hab (1, s)
     have h2 := K.mul_mem h1 (K.inv_mem hab)
@@ -100,18 +104,13 @@ section Key
 
 variable {X : Type} [Group X] [Finite X]
 
-theorem card_alt6 : Nat.card A6 = 360 := by
-  have := isSimple_alt6
-  rw [← card_innA6]
-  exact Nat.card_congr (MonoidHom.ofInjective (conj_injective_of_simple alt6_nonabelian)).toEquiv
-
 theorem swap_key {tt : X}
     (e : ↥(centralizer ({tt} : Set X)) ≃* Multiplicative (ZMod 2) × MulAut A6)
     (N : Subgroup X) [N.Normal] (hNdef : N = normalClosureOf (centralizerDerived tt))
     (φ : ↥N ≃* A6 × A6) (M : Subgroup X) [M.Normal] (hMN : M ≤ N)
     (hM : ∀ g ∈ N, ⁅tt, g⁆ ∈ M)
     (hK : (M.subgroupOf N).map φ.toMonoidHom = (⊤ : Subgroup A6).prod ⊥) : False := by
-  have := isSimple_alt6
+  have := isSimpleGroup_alt6
   have hMφ : ∀ (m : X) (hm : m ∈ M), (φ ⟨m, hMN hm⟩).2 = 1 := by
     intro m hm
     have : φ ⟨m, hMN hm⟩ ∈ (M.subgroupOf N).map φ.toMonoidHom := ⟨_, hm, rfl⟩
@@ -160,7 +159,7 @@ theorem swap_key {tt : X}
       rw [Subgroup.mem_prod]
       refine ⟨?_, Subgroup.mem_top _⟩
       rw [Subgroup.mem_bot]
-      apply eq_one_of_forall_commute alt6_nonabelian
+      apply struct_center_trivial LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian
       intro s
       obtain ⟨m, hm, hms⟩ := hMφ' s
       have h1 : (⟨m, hMN hm⟩ : ↥N) * ⟨x, hxN⟩ = ⟨x, hxN⟩ * ⟨m, hMN hm⟩ :=
@@ -210,11 +209,11 @@ theorem swap_key {tt : X}
       Subgroup.card_map_of_injective φ.injective
     have h3 : Nat.card P₂ = 360 := by
       rw [hP₂, Subgroup.card_map_of_injective (fun a b h => (Prod.mk.inj h).2), Subgroup.card_top,
-        card_alt6]
+        CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
     rw [h1, ← h2, hmap, h3]
   have hcardL : Nat.card (centralizerDerived tt) = 360 := by
     obtain ⟨f⟩ := lhat_equiv e
-    rw [Nat.card_congr f.toEquiv, card_alt6]
+    rw [Nat.card_congr f.toEquiv, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   have hM₂eq : M₂ = centralizerDerived tt :=
     Subgroup.eq_of_le_of_card_ge hM₂L (le_of_eq (by rw [hcardM₂, hcardL]))
   have hLn : (centralizerDerived tt).Normal := by rw [← hM₂eq]; exact hM₂n
@@ -223,7 +222,7 @@ theorem swap_key {tt : X}
     unfold normalClosureOf
     exact Subgroup.normalClosure_eq_self _
   have hM1 : ∀ m ∈ M, m = 1 := fun m hm => hMM₂ m hm (by rw [← hNM₂]; exact hMN hm)
-  obtain ⟨a, b, hab⟩ := alt6_nonabelian
+  obtain ⟨a, b, hab⟩ := LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian
   have hne : a ≠ 1 ∨ b ≠ 1 := by
     by_contra h
     push Not at h

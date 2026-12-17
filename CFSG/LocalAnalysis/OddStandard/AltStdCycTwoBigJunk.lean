@@ -17,7 +17,7 @@ theorem comm_mem_oddJunk_of_even (hS : StandardSetting G L) (θ : L ≃* alterna
     t * m * t⁻¹ * m⁻¹ ∈ oddPart (centralizer (L : Set G) ⊓ centralizer ({x} : Set G)) := by
   obtain ⟨l, hl, k, hk, rfl⟩ := exists_mul_of_sign_eq_one hS θ hn d hm hmN hme
   obtain ⟨hYle, hYn, -, -, hYmul⟩ :=
-    oddPart_spec (cyc_le_inf_cent d) d.pgroup (cyc_odd_relIndex_inf d) d.cyclic
+    oddPart_spec (cycJ_le_inf d) d.pgroup (cycJ_odd_relIndex d) d.cyclic
   obtain ⟨y, hy, q, hq, rfl⟩ := hYmul k hk
   have htl : t * l = l * t := (mem_centralizer_iff.1 (d.le ht) l hl).symm
   have hPc : IsCyclic P := d.cyclic
@@ -26,7 +26,7 @@ theorem comm_mem_oddJunk_of_even (hS : StandardSetting G L) (θ : L ≃* alterna
   have hqt : q * t⁻¹ = t⁻¹ * q := htq.symm.inv_right.eq
   have hc : t * y * t⁻¹ * y⁻¹ ∈
       oddPart (centralizer (L : Set G) ⊓ centralizer ({x} : Set G)) :=
-    mul_mem (hYn t (cyc_le_inf_cent d ht) y hy) (inv_mem hy)
+    mul_mem (hYn t (cycJ_le_inf d ht) y hy) (inv_mem hy)
   have hcK : t * y * t⁻¹ * y⁻¹ ∈ centralizer (L : Set G) := (Subgroup.mem_inf.1 (hYle hc)).1
   have hlc : l * (t * y * t⁻¹ * y⁻¹) = (t * y * t⁻¹ * y⁻¹) * l :=
     mem_centralizer_iff.1 hcK l hl

@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB81Orb
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81E6
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -11,25 +15,6 @@ open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
   CFSG.ComponentClassification.UnbalancedCorr
 
 namespace E6
-
-theorem mul_mul_self_of_comm {G : Type*} [Group G] {x y w : G} (hx : x * x = 1) (hy : y * y = 1)
-    (hw : w * w = 1) (hxy : x * y = y * x) (hxw : x * w = w * x) (hyw : y * w = w * y) :
-    x * y * w * (x * y * w) = 1 := by
-  calc x * y * w * (x * y * w) = x * y * (w * x) * y * w := by group
-    _ = x * y * (x * w) * y * w := by rw [← hxw]
-    _ = x * (y * x) * w * y * w := by group
-    _ = x * (x * y) * w * y * w := by rw [← hxy]
-    _ = x * x * y * (w * y) * w := by group
-    _ = x * x * y * (y * w) * w := by rw [← hyw]
-    _ = (x * x) * (y * y) * (w * w) := by group
-    _ = 1 := by rw [hx, hy, hw]; group
-
-theorem mul_mul_self_of_comm₂ {G : Type*} [Group G] {x y : G} (hx : x * x = 1)
-    (hy : y * y = 1) (hxy : x * y = y * x) : x * y * (x * y) = 1 := by
-  calc x * y * (x * y) = x * (y * x) * y := by group
-    _ = x * (x * y) * y := by rw [← hxy]
-    _ = (x * x) * (y * y) := by group
-    _ = 1 := by rw [hx, hy, one_mul]
 
 end E6
 
@@ -70,7 +55,7 @@ theorem exists_e6Conf (hCF1 : CFSec8Simple) (hCF2 : CFSec8InnerCentralizer)
     exact mem_map_of_mem _ d.z_D
   have hz2 : d.z * d.z = 1 := by rw [← pow_two, ← d.z_ord, pow_orderOf_eq_one]
   have hD2 : IsPGroup 2 (h.D.subgroupOf h.M3) :=
-    ((Six.isPGroup_S h.toHyp52).to_le inf_le_left : IsPGroup 2 h.D).comap_subtype
+    ((Hyp52.isPGroup_S_aux h.toHyp52).to_le inf_le_left : IsPGroup 2 h.D).comap_subtype
   let c : Cat8.QConf (h.K ⧸ pPrimeCore 2 h.K) (p ^ f) := {
     a := L.rhoA
     Q := Q1.map L.rho
@@ -82,7 +67,7 @@ theorem exists_e6Conf (hCF1 : CFSec8Simple) (hCF2 : CFSec8InnerCentralizer)
     g_inn := L.rho_mem_inn_of_mem_K d.g_K
     g_norm := le_normalizer_map L.rho (mem_map_of_mem _ hgN)
     g_not_mem := fun hg => d.g_Q (Eight.mem_of_map_mem hker hT₂ le_sup_left
-      (mem_sup_right (mem_zpowers gM)) hg)
+      (Subgroup.mem_sup_right (mem_zpowers gM)) hg)
     g_sq := by rw [← map_mul]; exact mem_map_of_mem _ hgsq
     tau_inn := by
       rw [← L.rho_aM, ← map_inv, ← map_mul, ← map_mul, ← map_mul]
@@ -109,7 +94,7 @@ theorem exists_e6Conf (hCF1 : CFSec8Simple) (hCF2 : CFSec8InnerCentralizer)
     rw [← L.rho_aM, ← map_inv, ← map_mul, ← map_mul, ← map_mul]
     rfl
   · show Nat.card ↥(Q1.map L.rho ⊓ Cat8.L0 (h.K ⧸ pPrimeCore 2 h.K) L.rhoA) = _
-    rw [← hmapD, Eight.card_map_of_isPGroup hker hD2, Six.card_subgroupOf_eq,
+    rw [← hmapD, Eight.card_map_of_isPGroup hker hD2, natCard_subgroupOf_eq_inf,
       inf_eq_left.mpr fun e he => L.D_le_M3 he]
 
 theorem e6_inv_cases (hCF1 : CFSec8Simple) (hCF2 : CFSec8InnerCentralizer)
@@ -130,7 +115,7 @@ theorem e6_inv_cases (hCF1 : CFSec8Simple) (hCF2 : CFSec8InnerCentralizer)
   have hρw2 : H₁.kloc.rho wM * H₁.kloc.rho wM = 1 := by rw [← map_mul, hwM2, map_one]
   have hρw1 : H₁.kloc.rho wM ≠ 1 := by
     intro h1
-    have h2 := Eight.injOn_of_isPGroup hker (isPGroup_zpowers_of_mul_self hwM2)
+    have h2 := Eight.injOn_of_isPGroup hker (isPGroup_two_zpowers_of_mul_self hwM2)
       (mem_zpowers wM) (one_mem _) (h1.trans (map_one _).symm)
     exact hw1 (congrArg Subtype.val h2)
   obtain ⟨n, hn, hcase⟩ := hCls _ p f hp hp2 hf hK c (H₁.kloc.rho wM) hρw hρw2 hρw1
@@ -154,20 +139,20 @@ theorem e6_inv_cases (hCF1 : CFSec8Simple) (hCF2 : CFSec8InnerCentralizer)
       ∃ m ∈ h.M3, m⁻¹ * w * m = r := by
     intro r hr hr2 hrr
     have hrM2 : (⟨r, hr⟩ : ↥h.M3) * ⟨r, hr⟩ = 1 := Subtype.ext hr2
-    obtain ⟨c', -, hc'⟩ := Eight.exists_conj_eq_of_map hker (isPGroup_zpowers_of_mul_self hwM2)
-      (isPGroup_zpowers_of_mul_self hrM2) mM hrr
+    obtain ⟨c', -, hc'⟩ := Eight.exists_conj_eq_of_map hker (isPGroup_two_zpowers_of_mul_self hwM2)
+      (isPGroup_two_zpowers_of_mul_self hrM2) mM hrr
     exact ⟨c', c'.2, (congrArg Subtype.val hc').symm⟩
   rcases hcase with h1 | h1 | h1 | h1
   · obtain ⟨m, hm, hmw⟩ := lift h.a haM haa (by rw [h1, hca])
     exact ⟨m, hm, Or.inl hmw⟩
   · obtain ⟨m, hm, hmw⟩ := lift d.z hzM hz2 (by rw [h1, hcz])
     exact ⟨m, hm, Or.inr (Or.inl hmw)⟩
-  · have hr2 := E6.mul_mul_self_of_comm haa hz2 htt haz hat hzt
+  · have hr2 := prod_mul_self haa hz2 htt haz hat hzt
     obtain ⟨m, hm, hmw⟩ := lift (h.a * d.z * d.tau) (mul_mem (mul_mem haM hzM) htM) hr2 (by
       rw [h1, hca, hcz, hct, ← H₁.kloc.rho_aM, ← map_mul, ← map_mul]
       rfl)
     exact ⟨m, hm, Or.inr (Or.inr (Or.inl hmw))⟩
-  · have hr2 := E6.mul_mul_self_of_comm₂ hz2 htt hzt
+  · have hr2 := mul_mul_self_eq_one hz2 htt hzt
     obtain ⟨m, hm, hmw⟩ := lift (d.z * d.tau) (mul_mem hzM htM) hr2 (by
       rw [h1, hcz, hct, ← map_mul]
       rfl)

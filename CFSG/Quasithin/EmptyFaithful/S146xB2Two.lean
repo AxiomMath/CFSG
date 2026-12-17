@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S146xB2Dih
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -12,11 +13,6 @@ section Conj
 
 variable {X : Type} [Group X]
 
-theorem mem_map_conj_toMonoidHom_iff {K : Subgroup X} {t y : X} :
-    y ∈ K.map (MulAut.conj t).toMonoidHom ↔ t⁻¹ * y * t ∈ K := by
-  rw [Subgroup.mem_map_equiv]
-  simp [MulAut.conj_symm_apply]
-
 theorem mem_centralizer_map_conj_toMonoidHom_iff {K₁ K₂ : Subgroup X} {t : X}
     (hK₂ : K₂ = K₁.map (MulAut.conj t).toMonoidHom) {y : X} :
     y ∈ Subgroup.centralizer (K₂ : Set X) ↔ t⁻¹ * y * t ∈ Subgroup.centralizer (K₁ : Set X) := by
@@ -24,7 +20,7 @@ theorem mem_centralizer_map_conj_toMonoidHom_iff {K₁ K₂ : Subgroup X} {t : X
   · intro h
     refine Subgroup.mem_centralizer_iff.mpr fun k hk => ?_
     have hk2 : t * k * t⁻¹ ∈ K₂ := by
-      rw [hK₂, mem_map_conj_toMonoidHom_iff]
+      rw [hK₂, mem_conj_map]
       simpa [mul_assoc] using hk
     have := Subgroup.mem_centralizer_iff.mp h _ hk2
     calc k * (t⁻¹ * y * t) = t⁻¹ * ((t * k * t⁻¹) * y) * t := by group
@@ -34,7 +30,7 @@ theorem mem_centralizer_map_conj_toMonoidHom_iff {K₁ K₂ : Subgroup X} {t : X
     refine Subgroup.mem_centralizer_iff.mpr fun k hk => ?_
     have hk1 : t⁻¹ * k * t ∈ K₁ := by
       have hk' : k ∈ K₂ := hk
-      rw [hK₂, mem_map_conj_toMonoidHom_iff] at hk'
+      rw [hK₂, mem_conj_map] at hk'
       exact hk'
     have := Subgroup.mem_centralizer_iff.mp h _ hk1
     calc k * y = t * ((t⁻¹ * k * t) * (t⁻¹ * y * t)) * t⁻¹ := by group
@@ -78,7 +74,7 @@ theorem card_le_eight_of_two_psl2_factors {X : Type} [Group X] [Finite X] {K₁ 
   have hT₀J₂ : T₀ ≤ Subgroup.normalizer (K₂ : Set X) := hT₀N
   have hmap_T₀ : T₀.map (MulAut.conj t).toMonoidHom = T₀ := by
     ext y
-    rw [mem_map_conj_toMonoidHom_iff]
+    rw [mem_conj_map]
     constructor
     · intro hy
       have := hnorm t ht _ hy
@@ -99,7 +95,7 @@ theorem card_le_eight_of_two_psl2_factors {X : Type} [Group X] [Finite X] {K₁ 
     have hmap : (T₀ ⊓ Subgroup.centralizer (K₁ : Set X)).map (MulAut.conj t).toMonoidHom =
         T₀ ⊓ Subgroup.centralizer (K₂ : Set X) := by
       ext y
-      rw [mem_map_conj_toMonoidHom_iff]
+      rw [mem_conj_map]
       constructor
       · rintro ⟨hy1, hy2⟩
         exact ⟨(hyT₀ y).mp hy1, (mem_centralizer_map_conj_toMonoidHom_iff hK₂).mpr hy2⟩

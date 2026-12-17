@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ProofsEightCaseTwo
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ProofsEightTheta
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ProofsThirtySevenPrelim
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Adapters.LieModelOrders_2
 
 public section
 
@@ -100,7 +102,7 @@ private theorem normal_and_barImage_of_caseA {D : Data G} {Ch : Choice2011 G}
     · exact false_of_three_dvd_card_of_ne h54 h8107 h1930 c hK hK' hne hthinK
         (thin8_of_isJ1_bar2 hJ1) h3K' hb hbZ hAK hAcard hAM hAC
   have h3bar : 3 ∣ Nat.card (Bar2 K ⧸ Subgroup.center (Bar2 K)) := by
-    rw [uc22p21k_card_quot_center hc]
+    rw [card_quotient_center_of_eq_bot hc]
     exact three_dvd_card_of_isL2 hL2
   have hbar := barImage_eq_opp_three_layer hK hother h3bar
   exact ⟨normal_of_barImage_eq_opp_layer hK hbar, hbar⟩

@@ -7,6 +7,11 @@ public import CFSG.LieType.SteinbergBRAltFiveGL3TwoRank
 public import CFSG.LocalAnalysis.ComponentInitial.LinearTwoOuterOrder
 public import CFSG.Quasithin.H13.NQBlockOriginalSupplements
 public import CFSG.Quasithin.SteinbergCDSmallDegreeNormalizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
+import CFSG.Shared.LinearAlgebra.LinearGroups.UnitaryThreeOverNineInvolutionsAction
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyLinearBinary_2
 
 public section
 
@@ -24,7 +29,7 @@ theorem factorization_two_eq {k i n : ℕ} (h : 2 ^ k * i = n) (hi : ¬ 2 ∣ i)
     n.factorization 2 = k := by
   subst h
   rw [Nat.factorization_mul (pow_ne_zero _ two_ne_zero) (by rintro rfl; exact hi (dvd_zero 2)),
-    Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
+    add_apply, Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd hi, add_zero]
 
 theorem card_sylow_two_eq {S : Type*} [Group S] [Finite S] {k i : ℕ}
@@ -100,26 +105,6 @@ theorem core_image_facts {K A S : Type*} [Group K] [Finite K] [Group A] [Group S
     exact Group.isSolvable_of_isSolvable_injective hf
   have hker := le_pCore_of_isSolvable_of_normal hnab (θ.comp ι).ker
   exact ⟨hker, card_range_eq_of_ker_le_pCore _ hker⟩
-
-omit [Finite G] in
-theorem range_inclusion_eq {K A : Subgroup G} (hKA : K ≤ A) :
-    (inclusion hKA).range = K.subgroupOf A := by
-  ext x
-  constructor
-  · rintro ⟨y, rfl⟩
-    exact y.2
-  · intro hx
-    exact ⟨⟨x, hx⟩, rfl⟩
-
-omit [Finite G] in
-theorem subgroupOf_le_normalizer_subgroupOf {Y Z L : Subgroup G}
-    (hYZ : Y ≤ normalizer (Z : Set G)) :
-    Y.subgroupOf L ≤ normalizer ((Z.subgroupOf L : Subgroup L) : Set L) := by
-  intro x hx
-  rw [mem_normalizer_iff]
-  intro a
-  rw [mem_subgroupOf, mem_subgroupOf]
-  simpa using mem_normalizer_iff.mp (hYZ (mem_subgroupOf.mp hx)) (a : G)
 
 theorem exists_sylow_two_le_normalizer {T K A H : Subgroup G} (hT : quasithinIsSylowTwo T)
     (hTH : T ≤ H) (hAH : A ≤ H) (hAn : (A.subgroupOf H).Normal)
@@ -224,7 +209,7 @@ theorem false_of_surjective_SU33 {T L M : Subgroup G}
       group
   have h2F : (2 : F) ≠ 0 := by
     have := Fintype.ofFinite F
-    have h9 : ((Fintype.card F : ℕ) : F) = 0 := FiniteField.cast_card_eq_zero F
+    have h9 : ((Fintype.card F : ℕ) : F) = 0 := Nat.cast_card_eq_zero F
     rw [← Nat.card_eq_fintype_card, hF] at h9
     have h3 : (3 : F) = 0 := by
       have h32 : (3 : F) ^ 2 = 0 := by
@@ -410,7 +395,7 @@ theorem eq_original_K_of_surjective {T L M : Subgroup G}
   have hHA : H ≤ normalizer (A : Set G) := (normal_subgroupOf_iff_le_normalizer hAH).mp hAn
   have hQA2 : IsPGroup 2 ((CFSG.pCore 2 A).map A.subtype) := CFSG.pCore_isPGroup.map _
   have hNQ : normalizer (A : Set G) ≤ normalizer (((CFSG.pCore 2 A).map A.subtype : Subgroup G) :
-      Set G) := LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _
+      Set G) := Holt.General.NoRelevant.normalizer_le_normalizer_map _
   have hTH : T ≤ H := le_sup_right.trans hKTH
   have hQT : (CFSG.pCore 2 A).map A.subtype ≤ T := by
     let T' : Sylow 2 G := h.sylow.1.toSylow h.sylow.2
@@ -493,12 +478,6 @@ theorem nonempty_equiv_statedSU_of_lieModel {Q : Type} [Group Q]
       (statedScalars_subgroupOf_statedSU_eq_bot hF9)).trans QuotientGroup.quotientBot)⟩⟩
   all_goals exact absurd h0 (by norm_num)
 
-theorem ker_mulEquiv_comp_mk {A X : Type*} [Group A] [Group X] (N : Subgroup A) [N.Normal]
-    (e : A ⧸ N ≃* X) : (e.toMonoidHom.comp (QuotientGroup.mk' N)).ker = N := by
-  ext x
-  rw [MonoidHom.mem_ker, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulEquiv.map_eq_one_iff,
-    QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
-
 theorem original_K_containing_perfect_normal_overgroups_have_five_model_rigidity
     {T L M : Subgroup G} (h : QTNQ T L M) {H A : Subgroup G}
     (hKTH : nqOriginalK T L ⊔ T ≤ H) (hAH : A ≤ H) (hAn : (A.subgroupOf H).Normal)
@@ -579,7 +558,7 @@ theorem original_K_containing_perfect_normal_overgroups_have_five_model_rigidity
     · obtain ⟨e⟩ := CFSG.LieType.SteinbergBR.AltFiveGL3.nonempty_equiv_GL32 hL
       refine eq_original_K_of_surjective h hKTH hAH hAn hAp hKA _ (ker_mulEquiv_comp_mk _ e) ?_
       intro s hs hs5 hsd
-      rw [CFSG.LieType.SteinbergBR.AutGL32.card_GL32] at hsd ⊢
+      rw [LocalAnalysis.RankThreeTheoremC.L32Insp.card_GL] at hsd ⊢
       rw [show (168 : ℕ) = 2 ^ 3 * 3 ^ 1 * 7 by norm_num] at hsd
       rw [prime_eq_of_dvd_two_three hs hs5 (by norm_num) hsd]
       norm_num

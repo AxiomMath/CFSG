@@ -13,13 +13,6 @@ open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem mem_normalizer_inf_centralizer_wc16 {A L : Subgroup G} {x : G}
-    (hA : x ∈ normalizer (A : Set G)) (hL : x ∈ normalizer (L : Set G)) :
-    x ∈ normalizer ((A ⊓ centralizer (L : Set G) : Subgroup G) : Set G) := by
-  rw [← conjSubgroup_eq_iff_mem_normalizer] at hA hL ⊢
-  rw [E3.conjSubgroup_inf, E3.conjSubgroup_centralizer, hA, hL]
-
 namespace Cex16
 
 variable {M V₀ V U S : Subgroup G}
@@ -28,7 +21,7 @@ omit [Finite G] in
 theorem V_le_centralizer (h : Cex16 M V₀ V U S) : V ≤ centralizer (U : Set G) := fun v hv => by
   rw [Subgroup.mem_centralizer_iff]
   intro u hu
-  exact (B2F.isElemAbelian_comm h.hyp.h6.elemAbelian hv (h.le hu)).symm
+  exact (RankThreeTheoremC.parity_comm h.hyp.h6.elemAbelian hv (h.le hu)).symm
 
 omit [Finite G] in
 theorem U_le_conj (h : Cex16 M V₀ V U S) {g : G} (hg : g ∈ centralizer (U : Set G)) :
@@ -45,7 +38,7 @@ theorem conj_le_centralizer (h : Cex16 M V₀ V U S) {g : G} (hg : g ∈ central
     conjSubgroup V g ≤ centralizer (U : Set G) := fun x hx => by
   rw [Subgroup.mem_centralizer_iff]
   intro u hu
-  exact B2F.isElemAbelian_comm (E3.isElemAbelian_conjSubgroup h.hyp.h6.elemAbelian g)
+  exact RankThreeTheoremC.parity_comm (E3.isElemAbelian_conjSubgroup h.hyp.h6.elemAbelian g)
     (h.U_le_conj hg hu) hx
 
 theorem mem_of_conj_le_S (h15 : W16Fifteen G) (hS : Std15 G) (h : Cex16 M V₀ V U S) {g : G}
@@ -54,7 +47,7 @@ theorem mem_of_conj_le_S (h15 : W16Fifteen G) (hS : Std15 G) (h : Cex16 M V₀ V
     E3.le_wClos ⟨hle, g, le_rfl, E3.mQuot_self _⟩
   rw [h15 hS h] at h2
   have h3 : conjSubgroup V g = V :=
-    Subgroup.eq_of_le_of_card_ge h2 (by rw [E3.card_conjSubgroup])
+    Subgroup.eq_of_le_of_card_ge h2 (by rw [S153E.card_conjSubgroup153])
   have h4 : g ∈ normalizer (V : Set G) := conjSubgroup_eq_iff_mem_normalizer.1 h3
   rwa [h.hyp.h6.normalizer_eq] at h4
 
@@ -140,7 +133,7 @@ theorem inf_centralizer_eq (h1 : W16One G) (h5 : W16Five G) (h15 : W16Fifteen G)
         exact (Subgroup.mem_centralizer_iff.1 hg u hu).symm
       have hcomm : (g * x * g⁻¹) * (g * u * g⁻¹) = (g * u * g⁻¹) * (g * x * g⁻¹) := by
         rw [he]
-        exact B2F.isElemAbelian_comm hH.h6.elemAbelian (hH.h6.le hw) (h.le hu)
+        exact RankThreeTheoremC.parity_comm hH.h6.elemAbelian (hH.h6.le hw) (h.le hu)
       calc x * u = g⁻¹ * ((g * x * g⁻¹) * (g * u * g⁻¹)) * g := by group
         _ = g⁻¹ * ((g * u * g⁻¹) * (g * x * g⁻¹)) * g := by rw [hcomm]
         _ = u * x := by group
@@ -159,7 +152,7 @@ theorem inf_centralizer_eq (h1 : W16One G) (h5 : W16Five G) (h15 : W16Fifteen G)
         rwa [← hH.normalizer₀, E3.conjSubgroup_normalizer] at this
       have hvx : v * x * v⁻¹ ∈ conjSubgroup V₀ g := (Subgroup.mem_normalizer_iff.1 hvN x).1 hx
       have hcomm : x * v * x⁻¹ * v⁻¹ ∈ V₀ :=
-        (FourteenTwo.mem_cTilde_iff_comm.1 (hC hx)).2.2 v hvV
+        (UniquenessCase.PartTwo.c23ne_mem_cTilde_iff.1 (hC hx)).2.2 v hvV
       have hc1 : v * x * v⁻¹ * x⁻¹ ∈ conjSubgroup V₀ g :=
         (conjSubgroup V₀ g).mul_mem hvx ((conjSubgroup V₀ g).inv_mem hx)
       have hc2 : v * x * v⁻¹ * x⁻¹ ∈ V₀ := by
@@ -179,7 +172,7 @@ theorem inf_centralizer_conj_eq (h15 : W16Fifteen G) (hS : Std15 G) (h : Cex16 M
   have hUC : U ≤ C := fun u hu => Subgroup.mem_inf.2 ⟨h.le hu, by
     rw [Subgroup.mem_centralizer_iff]
     intro k hk
-    exact B2F.isElemAbelian_comm (E3.isElemAbelian_conjSubgroup hH.h6.elemAbelian g) hk
+    exact RankThreeTheoremC.parity_comm (E3.isElemAbelian_conjSubgroup hH.h6.elemAbelian g) hk
       (h.U_le_conj hg hu)⟩
   have hnot : ¬ centralizer (C : Set G) ≤ M := fun hle =>
     h.not_conj_le_M h15 hS hg hgM fun y hy => hle (by
@@ -213,7 +206,7 @@ theorem inf_centralizer_sup_conj_eq (h15 : W16Fifteen G) (hS : Std15 G)
         intro k hk
         rw [Set.mem_singleton_iff] at hk
         rw [hk]
-        exact B2F.isElemAbelian_comm h.hyp.h6.elemAbelian hv.1 hx
+        exact RankThreeTheoremC.parity_comm h.hyp.h6.elemAbelian hv.1 hx
       · rw [Subgroup.mem_centralizer_iff]
         intro k hk
         rw [Set.mem_singleton_iff] at hk
@@ -228,7 +221,7 @@ theorem mem_centralizer_of_mem_normalizer (h : Cex16 M V₀ V U S) {x : G}
     x ∈ centralizer (U : Set G) := by
   rw [Subgroup.mem_centralizer_iff]
   intro u hu
-  have h1 : x * u * x⁻¹ * u⁻¹ ∈ V₀ := (FourteenTwo.mem_cTilde_iff_comm.1 hx).2.2 u (h.le hu)
+  have h1 : x * u * x⁻¹ * u⁻¹ ∈ V₀ := (UniquenessCase.PartTwo.c23ne_mem_cTilde_iff.1 hx).2.2 u (h.le hu)
   have h2 : x * u * x⁻¹ * u⁻¹ ∈ U :=
     U.mul_mem ((Subgroup.mem_normalizer_iff.1 hxU u).1 hu) (U.inv_mem hu)
   have h3 : x * u * x⁻¹ * u⁻¹ ∈ U ⊓ V₀ := ⟨h2, h1⟩

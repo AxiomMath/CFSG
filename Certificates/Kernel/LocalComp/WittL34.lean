@@ -51,9 +51,6 @@ theorem repP_eq : (List.finRange 12).map (fun i => pevalW genP genIP I (word (re
   rw [finRange12]
   exact (eqL_iff _ _).1 (by quickRfl)
 
-theorem tab_getD (g : M22) (x : Fin 22) : (tab g).getD x.val 0 = (g : Perm (Fin 22)) x := by
-  simp [tab, Array.getD_eq_getD_getElem?]
-
 @[expose] def bPerms : List (Perm (Fin 22)) := bWords.map fun s => ((evalW gen (word s) : M22) : Perm (Fin 22))
 @[expose] def cbPerms : List (Perm (Fin 22)) := cbWords.map fun s => ((evalW gen (word s) : M22) : Perm (Fin 22))
 @[expose] def repPerms : List (Perm (Fin 22)) := (List.finRange 12).map fun i => ((rep i : M22) : Perm (Fin 22))
@@ -80,13 +77,13 @@ theorem bTabs_iff (τ : Perm (Fin 22)) :
     (∃ T ∈ bTabs, ∀ x : Fin 22, τ x = T.getD x.val 0) ↔ memN bPk (pkw 5 τ) = true := by
   rw [← bPk_map, memN_pkw, bTabs, bPerms, exists_mem_map', List.mem_map]
   refine exists_congr fun s => and_congr_right fun _ => ?_
-  simp only [tab_getD]
+  simp only [CFSG.Quasithin.L34Amalgam.tab_getD]
   exact ⟨fun h => (Equiv.ext h).symm, fun h x => by rw [h]⟩
 
 theorem conj_tab (g r : M22) (σ : Perm (Fin 22)) :
     (∀ x : Fin 22, (tab g).getD (σ x).val 0 = (tab r).getD ((tab g).getD x.val 0).val 0) ↔
       (g : Perm (Fin 22)) * σ = (r : Perm (Fin 22)) * (g : Perm (Fin 22)) := by
-  simp only [tab_getD]
+  simp only [CFSG.Quasithin.L34Amalgam.tab_getD]
   exact ⟨fun h => Equiv.ext h, fun h x => by simpa using congrArg (fun f : Perm (Fin 22) => f x) h⟩
 
 theorem bConj_iff (σ : Perm (Fin 22)) :

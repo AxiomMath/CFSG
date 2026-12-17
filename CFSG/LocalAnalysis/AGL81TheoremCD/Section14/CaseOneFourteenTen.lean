@@ -12,6 +12,8 @@ import CFSG.Quasithin.SteinbergCGPlanePairTransport
 import CFSG.RankThree.PartOne.S9.Sylow.GlobalLemmas
 import CFSG.GroupTheory.WielandtProductAux
 import CFSG.GroupTheory.Commutator.SubgroupOf
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
 
 public section
 
@@ -110,7 +112,7 @@ private theorem three_pow_five_dvd_mulAut_threeStarImg (c : CaseOneCtx G M H E Q
   have : (threeStarImg M L).Normal := hLbar_normal
   let φ : threeStar M →* MulAut ↥(threeStarImg M L) := MulAut.conjNormal
   have hker_eq : φ.ker = Subgroup.centralizer (threeStarImg M L : Set (threeStar M)) :=
-    CFSG.ProperTwoGeneratedCore.normal_conjugation_kernel_eq_centralizer (threeStarImg M L)
+    ker_conjNormal (threeStarImg M L)
   have hφker : φ.ker = ⊥ := by
     rw [hker_eq, h8.centralizer_img]
   let ψ : ↥(threeStarImg M Q) →* MulAut ↥(threeStarImg M L) :=
@@ -137,7 +139,7 @@ private theorem three_pow_five_not_dvd_mulAut_alternating {m : ℕ} (hm5 : 5 ≤
       CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.card_mulAut_alternatingGroup_six_dvd_two_mul
     have hle := hdvd.trans hdiv
     norm_num at hle
-  · rw [CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.card_mulAut_alternatingGroup_eq_factorial
+  · rw [OddStandard.AltStdSec.SwapPartner.card_mulAut_alternatingGroup
       m hm5 h6] at hdvd
     interval_cases m <;> norm_num [Nat.factorial] at hdvd
 
@@ -203,7 +205,7 @@ theorem not_isClassicalTwoOrG2 (c : CaseOneCtx G M H E Q J R T)
       (↥(threeStarImg M L) ⧸ Subgroup.center ↥(threeStarImg M L)) := by
     have e1 : (↥(threeStarImg M L) ⧸ Subgroup.center ↥(threeStarImg M L)) ≃* threeStar L :=
       ((QuotientGroup.quotientMulEquivOfEq hcenterL).trans QuotientGroup.quotientBot).trans eL
-    exact CFSG.HardMathSupport.Cooperstein.Proving.isClassicalTwoOrG2_of_mulEquiv e1.symm hcl
+    exact AGLEmbedding.isClassicalTwoOrG2_of_iso e1.symm hcl
   have hR : CFSG.LocalAnalysis.RankThreeUC.S15.IsThreeOnePlusFour ↥(threeStarImg M Q) :=
     c.isThreeOnePlusFour_threeStarImg h142 hQD
   have h3Lbar : 3 ≤ CFSG.Open.pRank 3 (threeStarImg M L) :=
@@ -223,7 +225,7 @@ theorem isKGroup_lHatQuot (c : CaseOneCtx G M H E Q J R T) {L : Subgroup G}
   have hTM : T ≤ M := c.T_sylow.le.trans inf_le_right
   have hXM : L ⊔ T ≤ M := sup_le hLM hTM
   have : IsSimpleGroup G := c.choice.cstar.simple
-  have hMtop : M ≠ ⊤ := CFSG.RankThreeCoreUniqueness.Helpers.twoLocal_ne_top
+  have hMtop : M ≠ ⊤ := RankThreeEvenClassification.Helpers.twoLocal_ne_top
     c.choice.cstar.nonab M c.choice.maxLocal.1
   have hXtop : L ⊔ T ≠ ⊤ := by
     intro h
@@ -299,14 +301,14 @@ private theorem lHat_commutator {M L T : Subgroup G} (h9 : FourteenNineData M L 
   have hthompX : ⁅(CFSG.Quasithin.thompsonJ T).subgroupOf X, L.subgroupOf X⁆ =
       L.subgroupOf X := by
     have hA : CFSG.Quasithin.thompsonJ T ≤ X :=
-      (CFSG.Quasithin.C1GN.thompsonJ_le T).trans le_sup_right
-    rw [CFSG.GroupTheory.commutator_subgroupOf_eq hA le_sup_left, h9.thompson]
+      (QuasithinUnique.Setup.Campbell.thompsonJ_le_self' T).trans le_sup_right
+    rw [qd46_commutator_subgroupOf hA le_sup_left, h9.thompson]
   have hJX : CFSG.Quasithin.thompsonJ (T.subgroupOf X) =
       (CFSG.Quasithin.thompsonJ T).subgroupOf X := by
     apply Subgroup.map_injective X.subtype_injective
     rw [CFSG.Quasithin.SteinbergCG.thompsonJ_subgroupOf_map le_sup_right]
     rw [Subgroup.map_subgroupOf_eq_of_le
-      ((CFSG.Quasithin.C1GN.thompsonJ_le T).trans le_sup_right)]
+      ((QuasithinUnique.Setup.Campbell.thompsonJ_le_self' T).trans le_sup_right)]
   have hmap : ⁅(CFSG.Quasithin.thompsonJ (T.subgroupOf X)).map
         (QuotientGroup.mk' (gnC (T.subgroupOf X))),
       (L.subgroupOf X).map (QuotientGroup.mk' (gnC (T.subgroupOf X)))⁆ =
@@ -612,7 +614,7 @@ theorem lHat_component (c : CaseOneCtx G M H E Q J R T) {L : Subgroup G}
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer le_top]
     rw [Subgroup.normalizer_eq_top_iff.mpr hLhat_normal]
   have hsub : CFSG.Open.IsSubnormal (gnImg (T.subgroupOf (L ⊔ T)) (L.subgroupOf X)) ⊤ :=
-    CFSG.ClassicalInvolution.isSubnormal_of_normal_subgroupOf le_top hLhat_top
+    A3.subnormal_of_normal le_top hLhat_top
   refine ⟨⟨le_top, hsub, hqOpen⟩, hLcomm, ?_⟩
   exact ⟨(QuotientGroup.quotientMulEquivOfEq hcenter).trans
     (QuotientGroup.quotientKerEquivOfSurjective ψ hψsurj)⟩

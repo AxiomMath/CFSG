@@ -7,6 +7,8 @@ import CFSG.LocalAnalysis.GLTheoremA.CatA.H81A3UniAut
 import CFSG.GH74.Uniqueness.SU.SU7Gen3
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267BadExcHRTypes
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarE6ThreeDiag
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -23,7 +25,7 @@ variable {Ω : Type} [Group Ω] {S : Subgroup Ω}
 
 theorem card_inf_comap_eq {M : Type*} [Group M] (Γ : Ω →* M) {B : Subgroup Ω} {U : Subgroup M}
     (hU : U ≤ B.map Γ) : Nat.card ↥(B ⊓ U.comap Γ) = Nat.card U * Nat.card ↥(B ⊓ Γ.ker) := by
-  have h := CFSG.GH74.Uniqueness.SU.SU7.Gen.card_map_mul_card_inf_ker Γ (B ⊓ U.comap Γ)
+  have h := EvenSporadicStandard.M24Std.CResH4.natCard_map_mul_natCard_inf_ker Γ (B ⊓ U.comap Γ)
   have h1 : (B ⊓ U.comap Γ).map Γ = U := by
     refine le_antisymm ?_ fun u hu => ?_
     · rintro _ ⟨x, hx, rfl⟩
@@ -212,7 +214,7 @@ theorem actData_of_diagAct {Ω : Type} [Group Ω] {B : Subgroup Ω} [Finite K]
     · intro h
       exact he₁ne (congrArg Multiplicative.toAdd h)
   have hW₂c : Nat.card W₂ = 9 := by
-    rw [hW₂, card_range_of_injective' hP₂inj, card_multiplicative_prod]
+    rw [hW₂, card_range_eq_of_injective hP₂inj, card_multiplicative_prod]
     norm_num
   set U₁ := W₁.map (diag3 ζ hζ) with hU₁
   set U₂ := W₂.map (diag3 ζ hζ) with hU₂
@@ -259,7 +261,7 @@ theorem actData_of_diagAct {Ω : Type} [Group Ω] {B : Subgroup Ω} [Finite K]
     exact h
   set J : Subgroup ↥(adjointGroup .E6 K) := (rootSpan .E6 K (perpRoots .E6)).subgroupOf (adjointGroup .E6 K) with hJ
   have hJq : CFSG.Open.IsQuasisimple ↥J :=
-    CFSG.LocalAnalysis.GLTheoremA.KD264Gen.Co15.isQuasisimple_of_equiv
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv
       (Subgroup.subgroupOfEquivOfLe (rootSpan_le_adjointGroup K _)).symm
       (isQuasisimple_perpLevi_E6 hK2)
   have hi₁ : (3 : Fin Tag.E6.rank) ≠ j₀ := by decide
@@ -338,7 +340,7 @@ theorem actData_of_diagAct {Ω : Type} [Group Ω] {B : Subgroup Ω} [Finite K]
     have hcoord : ∀ i, i ≠ j₀ → Multiplicative.toAdd z i = 0 := by
       intro i hi
       have h' := hroot i hi 1
-      rw [map_one, mul_one, rootChar_single] at h'
+      rw [map_one, mul_one, RankThree.PartOne.KE.CTTorus.rootChar_single] at h'
       have h'' : ζ ^ (Multiplicative.toAdd z i).val = 1 := Units.ext h'
       have hdvd := orderOf_dvd_of_pow_eq_one h''
       rw [hζo] at hdvd
@@ -367,7 +369,7 @@ theorem actData_of_diagAct {Ω : Type} [Group Ω] {B : Subgroup Ω} [Finite K]
   have hJE : Nat.card D = 3 ^ 2 → GLAPLayer 3 (J ⊓ ModelGen.actFix α E) ≠ ⊥ := by
     intro _
     have hJ₂q' : CFSG.Open.IsQuasisimple ↥J₂ :=
-      CFSG.LocalAnalysis.GLTheoremA.KD264Gen.Co15.isQuasisimple_of_equiv
+      RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv
         (Subgroup.subgroupOfEquivOfLe (rootSpan_le_adjointGroup K _)).symm hJ₂q
     have hpJ₂ : 3 ∣ Nat.card ↥J₂ := by
       rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe (rootSpan_le_adjointGroup K _)).toEquiv]
@@ -408,7 +410,7 @@ theorem actData_of_diagAct {Ω : Type} [Group Ω] {B : Subgroup Ω} [Finite K]
     rw [hbot, le_bot_iff] at hle
     exact CFSG.LocalAnalysis.GLTheoremA.glaPComponent_ne_bot' hJ₂c hle
   have htmem : rootDiagUnit .E6 (Pi.mulSingle j₀ (-1 : Kˣ)) ∈ adjointGroup .E6 K :=
-    CFSG.LieType.AlgebraicGroups.torusGroup_le_adjointGroup
+    RankFourTheoremC.crossExc_torusGroup_le_adjointGroup
       (rootDiagUnit_mulSingle_mem_torusGroup (sum_highRoot_mul_cartan (Or.inl rfl)) _)
   set t : ↥(adjointGroup .E6 K) := ⟨_, htmem⟩ with ht
   have ht1 : t ≠ 1 := by
@@ -422,7 +424,7 @@ theorem actData_of_diagAct {Ω : Type} [Group Ω] {B : Subgroup Ω} [Finite K]
   have ht2 : t ^ 2 = 1 := by
     apply Subtype.ext
     change rootDiagUnit .E6 (Pi.mulSingle j₀ (-1 : Kˣ)) ^ 2 = 1
-    rw [rootDiagUnit_pow_hr, ← rootDiagUnit_one (τ := .E6) (K := K)]
+    rw [LieType.Chevalley.rootDiagUnit_pow, ← rootDiagUnit_one (τ := .E6) (K := K)]
     congr 1
     rw [← Pi.mulSingle_pow, neg_one_sq, Pi.mulSingle_one]
   have htJ : J ≤ Subgroup.centralizer ({t} : Set ↥(adjointGroup .E6 K)) := by
@@ -494,7 +496,7 @@ theorem rootCharKernel_inter_yHyp {ζ : Kˣ} (hζo : orderOf ζ = 3) (hζ : ζ ^
   ext γ
   constructor
   · rintro ⟨⟨hγ, h1⟩, ⟨-, h2⟩⟩
-    rw [rootChar_mulSingle] at h1
+    rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.rootChar_mulSingle_inv] at h1
     have hγ1 : γ 1 = 0 :=
       eq_zero_of_zpow_eq_one hζ1 hζ2 (abs_coeff_highNode_le_two (Or.inl rfl) hγ) h1
     rw [rootChar_zetaHom_yHyp, ← orderOf_dvd_iff_zpow_eq_one, hζo] at h2
@@ -511,7 +513,7 @@ theorem rootCharKernel_inter_yHyp {ζ : Kˣ} (hζo : orderOf ζ = 3) (hζ : ζ ^
     have g1 : γ 1 = 0 := h0 1 (by simp)
     have g2 : γ 2 = 0 := h0 2 (by simp)
     refine ⟨⟨hγ, ?_⟩, ⟨hγ, ?_⟩⟩
-    · rw [rootChar_mulSingle]
+    · rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.rootChar_mulSingle_inv]
       change ζ ^ γ 1 = 1
       rw [g1, zpow_zero]
     · rw [rootChar_zetaHom_yHyp, g0, g2]

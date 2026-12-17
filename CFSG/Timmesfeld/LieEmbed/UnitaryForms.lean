@@ -371,3 +371,17 @@ theorem IsUTransGroup.uForm_eq_zero_of_center (hσ : ∀ c, σ (σ c) = c) {c₀
       rw [hvw, smul_smul, inv_mul_cancel₀ (mul_ne_zero (inv_ne_zero hα) hβ), one_smul]
 
 end CFSG.Timmesfeld.LieEmbed
+
+end
+
+namespace CFSG.StandardType.ClassicalPosition
+open CFSG.LieType.Universal
+open CFSG.StandardType
+open CFSG.LieType.Universal.Unitary
+
+public theorem gPSUr_vecMul_single_rev {F : Type} [Field F] {n : ℕ} (a : Fin n) :
+    Matrix.vecMul (Pi.single (Fin.rev a) (1 : F)) (Unitary.antidiag n) = Pi.single a 1 := by
+  funext i
+  simp only [CFSG.Timmesfeld.LieEmbed.vecMul_antidiag, Pi.single_apply, Fin.rev_inj]
+
+end CFSG.StandardType.ClassicalPosition

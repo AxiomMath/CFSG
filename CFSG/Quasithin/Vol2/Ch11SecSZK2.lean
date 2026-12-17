@@ -2,27 +2,14 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecSZK1
 public import CFSG.Quasithin.Vol2.Ch11SecSFacts4
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_16
 
 public section
 
 namespace CFSG.Quasithin.Vol2.Ch11.SecS
 
 open CFSG.Open CFSG.Blueprint CFSG.Quasithin.H13 SecA
-
-theorem eq_of_prime_dvd_315 {p : ℕ} (hp : p.Prime) (h : p ∣ 315) : p = 3 ∨ p = 5 ∨ p = 7 := by
-  have h' : p ∣ 3 * (3 * (5 * 7)) := by norm_num; exact h
-  rcases (Nat.Prime.dvd_mul hp).mp h' with h3 | h'
-  · exact Or.inl ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).mp h3)
-  rcases (Nat.Prime.dvd_mul hp).mp h' with h3 | h'
-  · exact Or.inl ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).mp h3)
-  rcases (Nat.Prime.dvd_mul hp).mp h' with h5 | h7
-  · exact Or.inr (Or.inl ((Nat.prime_dvd_prime_iff_eq hp (by norm_num)).mp h5))
-  · exact Or.inr (Or.inr ((Nat.prime_dvd_prime_iff_eq hp (by norm_num)).mp h7))
-
-theorem isPSL_of_mulEquiv {X Y : Type} [Group X] [Group Y] {n p f : ℕ} (e : X ≃* Y)
-    (h : IsPSL n p f Y) : IsPSL n p f X := by
-  obtain ⟨hadm, K, _, _, hK, ⟨e'⟩⟩ := h
-  exact ⟨hadm, K, inferInstance, inferInstance, hK, ⟨e.trans e'⟩⟩
 
 variable {Q : Type} [Group Q] [Finite Q] {B L : Subgroup Q}
 
@@ -42,7 +29,7 @@ omit [Finite Q] in
 theorem L34Data.false_of_prime_dvd_card (hD : L34Data B) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hpB : p ∣ Nat.card ↥B) (hsmall : p = 3 ∨ p = 5 ∨ p = 7 → False) : False := by
   by_cases h315 : p ∣ 315
-  · exact hsmall (eq_of_prime_dvd_315 hp h315)
+  · exact hsmall (prime_dvd_315 hp h315)
   · exact hD.not_prime_dvd hp hp2 h315 hpB
 
 theorem L34Data.false_of_ext_lt (hD : L34Data B) {PV PY : ∀ (V : Type) [Group V], Prop}
@@ -76,7 +63,7 @@ theorem L34Data.false_of_ext_L42 (hD : L34Data B) (hNot : FactL34NotL42)
       rw [← h1, ← h2]
     exact (Nat.eq_of_mul_eq_mul_left (by norm_num) h4).symm.le)
   have e : ModO2 B ≃* ↥B ⧸ V := QuotientGroup.quotientMulEquivOfEq hVeq.symm
-  exact hNot _ hD.psl (isPSL_of_mulEquiv e hY)
+  exact hNot _ hD.psl (H.ZTrans.isPSL_of_mulEquiv' e hY)
 
 omit [Finite Q] in
 theorem L34Data.false_C2_C11
@@ -90,14 +77,14 @@ theorem L34Data.false_C2_C11
   · obtain ⟨hm1, hcard⟩ := card_of_isPSL_two_two hm
     exact absurd (hD.odd_eq' (odd_oSL2 hm1) hcard)
       (oSL2_ne (k := 6) (by decide) (by decide))
-  · exact not_three_dvd_card_of_isSz hf (by rw [h3]; norm_num)
+  · exact A6.SzCase.not_three_dvd_of_isSz hf (by rw [h3]; norm_num)
   · rw [card_L32 hB] at h3
     norm_num at h3
   · exact hNot _ hD.psl hB
-  · exact hD.false_of_lt (by rw [card_alt5 hB]; norm_num)
+  · exact hD.false_of_lt (by rw [Ch4.L4314Row.card_alt5 hB]; norm_num)
   · exact hD.false_of_lt (by rw [card_L32 hB]; norm_num)
-  · exact hD.false_of_lt (by rw [card_alt6 hB]; norm_num)
-  · exact hD.false_of_lt (by rw [card_hat6 hB]; norm_num)
+  · exact hD.false_of_lt (by rw [Ch4.L4314Row.card_alt6 hB]; norm_num)
+  · exact hD.false_of_lt (by rw [Ch4.L4314Row.card_hat6 hB]; norm_num)
   · have h2 := two_mul_card_of_isPSL_two hp (by omega) hB
     have hpB : p ∣ Nat.card ↥B := by
       have h1 : p ∣ 2 * Nat.card ↥B := h2 ▸ dvd_mul_right p _
@@ -105,14 +92,14 @@ theorem L34Data.false_C2_C11
     refine hD.false_of_prime_dvd_card hp (by omega) hpB fun hp' => ?_
     have hle := hD.le_card
     rcases hp' with rfl | rfl | rfl <;> omega
-  · exact hD.false_of_lt (by rw [card_alt5 hB]; norm_num)
+  · exact hD.false_of_lt (by rw [Ch4.L4314Row.card_alt5 hB]; norm_num)
   · have h2 := card_of_isSL2 hp hB
     have hpB : p ∣ Nat.card ↥B := h2 ▸ dvd_mul_right p _
     refine hD.false_of_prime_dvd_card hp (by omega) hpB fun hp' => ?_
     have hle := hD.le_card
     rcases hp' with rfl | rfl | rfl <;> omega
-  · exact hD.false_of_lt (by rw [card_alt6 hB]; norm_num)
-  · exact hD.false_of_lt (by rw [card_hat6 hB]; norm_num)
+  · exact hD.false_of_lt (by rw [Ch4.L4314Row.card_alt6 hB]; norm_num)
+  · exact hD.false_of_lt (by rw [Ch4.L4314Row.card_hat6 hB]; norm_num)
   · have : NeZero p := ⟨hp.ne_zero⟩
     have hcard : Nat.card ↥V = p ^ 2 := by
       rw [Nat.card_congr e.toEquiv]
@@ -125,6 +112,6 @@ theorem L34Data.false_C2_C11
     rw [hbot, Subgroup.card_bot] at hcard
     have : 1 < p ^ 2 := Nat.one_lt_pow (by norm_num) hp.one_lt
     omega
-  · exact hD.false_of_lt (by rw [card_alt6 hB]; norm_num)
+  · exact hD.false_of_lt (by rw [Ch4.L4314Row.card_alt6 hB]; norm_num)
 
 end CFSG.Quasithin.Vol2.Ch11.SecS

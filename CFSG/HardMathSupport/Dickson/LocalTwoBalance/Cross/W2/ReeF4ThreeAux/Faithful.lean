@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.ReeF4ThreeAux.SU3
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.ReeF4ThreeAux.Centralizer
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcFieldReeF4Core
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -13,26 +15,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CF
   CFSG.HardMathSupport.Solomon.LocalBalance
 
 section Arith
-
-theorem odd_ree_cofactor (b : ℕ) :
-    Odd ((2 ^ (2 * b + 1) - 1) ^ 2 * (2 ^ (2 * b + 1) + 1) ^ 2 *
-      ((2 ^ (2 * b + 1)) ^ 2 + 1) ^ 2 * ((2 ^ (2 * b + 1)) ^ 2 - 2 ^ (2 * b + 1) + 1) *
-      ((2 ^ (2 * b + 1)) ^ 4 - (2 ^ (2 * b + 1)) ^ 2 + 1)) := by
-  have hQe : Even (2 ^ (2 * b + 1)) := (Nat.even_pow.2 ⟨even_two, by omega⟩)
-  have hQ2 : 2 ≤ 2 ^ (2 * b + 1) := by
-    calc 2 = 2 ^ 1 := by norm_num
-      _ ≤ 2 ^ (2 * b + 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
-  generalize 2 ^ (2 * b + 1) = Q at hQe hQ2 ⊢
-  have hQ2e : Even (Q ^ 2) := Nat.even_pow.2 ⟨hQe, by norm_num⟩
-  have hQ4e : Even (Q ^ 4) := Nat.even_pow.2 ⟨hQe, by norm_num⟩
-  have h1 : Q ≤ Q ^ 2 := by nlinarith
-  have h2 : Q ^ 2 ≤ Q ^ 4 := by nlinarith
-  refine Odd.mul (Odd.mul (Odd.mul (Odd.mul ?_ ?_) ?_) ?_) ?_
-  · exact Odd.pow (Nat.Even.sub_odd (by omega) hQe odd_one)
-  · exact Odd.pow hQe.add_one
-  · exact Odd.pow hQ2e.add_one
-  · exact ((Nat.even_sub h1).2 (iff_of_true hQ2e hQe)).add_one
-  · exact ((Nat.even_sub h2).2 (iff_of_true hQ4e hQ2e)).add_one
 
 theorem le_of_two_pow_dvd_card_reeGamma
     {b : ℕ} {k : Type} [Field k] [Finite k]
@@ -45,7 +27,7 @@ theorem le_of_two_pow_dvd_card_reeGamma
       (((2 ^ (2 * b + 1)) ^ 2 + 1) ^ 2 * (((2 ^ (2 * b + 1)) ^ 2 - 2 ^ (2 * b + 1) + 1) *
         ((2 ^ (2 * b + 1)) ^ 4 - (2 ^ (2 * b + 1)) ^ 2 + 1))))) := by
     refine Nat.Coprime.pow_left _ (Nat.coprime_two_left.2 ?_)
-    simpa only [mul_assoc] using odd_ree_cofactor b
+    simpa only [mul_assoc] using odd_cofactor b
   have h2 : 2 ^ n ∣ ((2 ^ (2 * b + 1)) ^ 12) := hcop.dvd_of_dvd_mul_right h
   rw [← pow_mul] at h2
   exact (Nat.pow_dvd_pow_iff_le_right (by norm_num)).1 h2 |>.trans (by omega)
@@ -100,7 +82,7 @@ theorem false_of_outer_prime_fix (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 
   have hβr : β ^ r = 1 := by
     obtain ⟨z, hz⟩ : ∃ z, (MulAut.conj u * F4.reeGammaFieldAut K a β) ^ r =
         MulAut.conj z * F4.reeGammaFieldAut K a β ^ r :=
-      ⟨_, CFSG.RankThree.PartOne.KE.conj_mul_pow_aut u (F4.reeGammaFieldAut K a β) r⟩
+      ⟨_, conj_mul_pow_aut u (F4.reeGammaFieldAut K a β) r⟩
     have h' : MulAut.conj 1 * F4.reeGammaFieldAut K a 1 =
         MulAut.conj z * F4.reeGammaFieldAut K a (β ^ r) := by
       rw [map_one, hone, one_mul, hpow, ← hz, hhr]

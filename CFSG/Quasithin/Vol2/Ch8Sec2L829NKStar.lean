@@ -27,7 +27,7 @@ theorem nk_star_step (hmod : StmtFSUModule) (hD4 : StmtD4L3M22) (hS3 : Step828Th
         (a * b * a⁻¹ * b⁻¹) ^ 5 = 1 := by
   obtain ⟨hVT, -, -, -⟩ := asf_V_basic hmod hyp
   have hT : QuasithinUnique.IsSylowTwoOf T H :=
-    isSylowTwoOf_of_quasithinIsSylowTwo hyp.fsu.sylow hH.1.1
+    isSylowTwoOf_of_isSylowTwo hyp.fsu.sylow hH.1.1
   have hTH : T ≤ H := hT.1
   obtain ⟨hKG, W₀, W₁, W, hWa, hWm, hWf, SW, hcfg, hKne⟩ :=
     nk_prelude hmod hD4 hS3 h825 h828 hyp h731 h821 hrow hH hh hC hrow' hKc

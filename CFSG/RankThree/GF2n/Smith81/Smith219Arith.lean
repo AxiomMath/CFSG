@@ -3,6 +3,9 @@ module
 public import CFSG.Open.Defs
 public import CFSG.Open.StatedDefs
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P51eZsig
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -118,9 +121,6 @@ variable {ℓ q e : ℕ}
 private theorem not_dvd_div_of_not_dvd {a b : ℕ} (h : ¬ ℓ ∣ a) (hb : b ∣ a) : ¬ ℓ ∣ a / b :=
   fun h' => h (h'.trans (Nat.div_dvd_of_dvd hb))
 
-private theorem odd_dvd_of_dvd_two_mul {k : ℕ} (he : Odd e) (h : e ∣ 2 * k) : e ∣ k :=
-  (Nat.coprime_two_right.mpr he).dvd_of_dvd_mul_left h
-
 theorem ne_two_of_even (h : IsPrimDiv ℓ q e) (hq : 2 ≤ q) (hqe : Even q) (he : 0 < e) :
     ℓ ≠ 2 := by
   rintro rfl
@@ -156,18 +156,12 @@ theorem dvd_ordA (h : IsPrimDiv ℓ q e) (hq : 0 < q) (he : 2 ≤ e) {n : ℕ}
   rw [← Nat.mul_div_cancel' (hg.trans hqP)] at hP
   exact ((Nat.Prime.dvd_mul h.1).mp hP).resolve_left hgl
 
-private theorem add_one_dvd_sq_sub_one (q : ℕ) : q + 1 ∣ q ^ 2 - 1 := by
-  have := pow_two_mul_sub_one q 1
-  simp only [mul_one, pow_one] at this
-  rw [this]
-  exact dvd_mul_left _ _
-
 theorem not_dvd_ordTwistedE6_five (h : IsPrimDiv ℓ q 5) (hq : 2 ≤ q) (hqe : Even q) :
     ¬ ℓ ∣ ordTwistedE6 q := by
   have hq0 : 0 < q := by omega
   unfold ordTwistedE6
   refine not_dvd_div_of_not_dvd ?_ ((Nat.gcd_dvd_right _ _).trans
-    ((add_one_dvd_sq_sub_one q).trans (dvd_mul_left _ _)))
+    ((PartTwo.Sec13.K135GL12.gl12kE_add_one_dvd q).trans (dvd_mul_left _ _)))
   simp only [h.1.dvd_mul, not_or]
   repeat' constructor
   all_goals first

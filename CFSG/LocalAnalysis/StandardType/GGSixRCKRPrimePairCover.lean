@@ -60,7 +60,7 @@ theorem rckCov_rationalComponent_eq_range_of_hom_T
     obtain ⟨hu0', huZ'⟩ := P.mem_Y.1 hu'
     rw [hP0] at hu0 hu0'
     exact hθY u u' hu0 hu0' huZ huZ'
-  have hΓM : S.Γ ≤ S.D.model := commutator_le_self' _
+  have hΓM : S.Γ ≤ S.D.model := Subgroup.commutator_le_self _
   have hrsA : rationalSpan S.ρ S.Γ (rootCharHom a) i ≤ P.Afix := by
     intro x hx
     obtain ⟨hx1, hx2⟩ := Subgroup.mem_inf.1 hx
@@ -241,7 +241,7 @@ theorem rckInnerCoverExplicit
   have : CharP GGL r := hchar
   have hσ' : ∀ c, σ c = c ^ (r ^ (e * s)) := fun c => by rw [hσ, hq, ← pow_mul]
   obtain ⟨hfinK, hKcard⟩ :=
-    CFSG.HardMathSupport.Solomon.Coordinator.LieComp.finite_card_fixSubfield
+    HardMathSupport.Timmesfeld.LangTorus.outer_fixSubfield_card
       (L := GGL) (r := r) (n := e * s) (Nat.mul_pos he hs0) σ hσ'
   have hsL : ∃ u : GGLˣ, u ^ 2 ≠ 1 := by
     obtain ⟨c, hc⟩ := Infinite.exists_notMem_finset ({0, 1, -1} : Finset GGL)
@@ -259,7 +259,7 @@ theorem rckInnerCoverExplicit
         have h := orbit_commutator_mem_CQT S hT i hs hmin σ hsL hg hg' hgZ hgZ'
         rwa [CQ_eq_map] at h)
   have hzA : z ∈ adjointGroup τ GGL :=
-    (sup_le (CFSG.LieType.AlgebraicGroups.torusGroup_le_adjointGroup)
+    (sup_le (LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup)
       (CFSG.LieType.Chevalley.rootSpan_le_adjointGroup GGL
         (kernelRoots (rootCharHom a)))) hzZ
   refine ⟨σ, hσ, hfinK, ?_, f, hf1, hker, hf2, ?_⟩

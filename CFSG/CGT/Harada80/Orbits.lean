@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.Harada80.RhoLin
 public import CFSG.HardMathSupport.Timmesfeld.OrthogonalGeneration.Iwasawa
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -68,7 +69,7 @@ private theorem arith_nonsingular (m : ℕ) :
 private theorem card_singular_eq_zero_set (m : ℕ) :
     Nat.card {v : Vec m // quadQ m v = 0} = 1 + (2 ^ (m + 1) + 1) * (2 ^ m - 1) := by
   have hirr : ∀ s : ZMod 2, s ^ 2 + 1 * s + 1 ≠ 0 :=
-    CFSG.RankThree.PartTwo.Sec19.SimsTheoremC.irreducible_one_one
+    omHirrZ
   have h := (CFSG.Timmesfeld.ClassicalOrders.card_quadMinus (K := ZMod 2)
     (b := (1 : ZMod 2)) (c := (1 : ZMod 2)) m hirr).1
   rw [Nat.card_zmod] at h
@@ -112,7 +113,7 @@ theorem card_nonsingular_quadQ (m : ℕ) :
       rw [h] at h0
       exact zero_ne_one h0.symm
     · intro h
-      rcases CFSG.RankThree.Literature.FSmith.zmod2_eq_zero_or_eq_one (quadQ m v) with h0 | h1
+      rcases zmod2_cases (quadQ m v) with h0 | h1
       · exact absurd h0 h
       · exact h1
   have hN : Nat.card {v : Vec m // quadQ m v = 1} = sᶜ.ncard := by

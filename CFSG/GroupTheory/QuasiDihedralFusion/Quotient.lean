@@ -27,16 +27,6 @@ theorem rightConjugate_mul' (P : Subgroup A) (a b : A) :
     inv_inv]
   group
 
-theorem map_rightConjugate (φ : A →* B) (P : Subgroup A) (g : A) :
-    (rightConjugate P g).map φ = rightConjugate (P.map φ) (φ g) := by
-  change (P.map (MulAut.conj g⁻¹).toMonoidHom).map φ =
-    (P.map φ).map (MulAut.conj (φ g)⁻¹).toMonoidHom
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext x
-  simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  simp only [map_mul, map_inv]
-
 theorem rightConjugate_eq_of_le_centerOf {R Z : Subgroup A} (hZ : Z ≤ centerOf R) {b : A}
     (hb : b ∈ R) : rightConjugate Z b = Z := by
   have hcomm : ∀ z ∈ Z, b⁻¹ * z * b = z := by
@@ -53,13 +43,6 @@ theorem rightConjugate_eq_of_le_centerOf {R Z : Subgroup A} (hZ : Z ≤ centerOf
     refine ⟨z, hz, ?_⟩
     change b⁻¹ * z * b⁻¹⁻¹ = z
     rw [inv_inv, hcomm z hz]
-
-theorem map_symm_eq_of_map_eq (e : A ≃* B) {P : Subgroup A} {P' : Subgroup B}
-    (h : P.map e.toMonoidHom = P') : P'.map e.symm.toMonoidHom = P := by
-  rw [← h, Subgroup.map_map]
-  have hid : e.symm.toMonoidHom.comp e.toMonoidHom = MonoidHom.id A :=
-    MonoidHom.ext fun x => by simp
-  rw [hid, Subgroup.map_id]
 
 theorem IsMaximalQuaternionIn.of_equiv {R Y : Subgroup A} {R' Y' : Subgroup B} (e : R ≃* R')
     (hY' : Y' ≤ R') (hYY : (Y.subgroupOf R).map e.toMonoidHom = Y'.subgroupOf R')
@@ -152,11 +135,11 @@ theorem weaklyClosed_center_map (hφ : Function.Surjective φ) (hker : Odd (Nat.
   refine ⟨hZ.trans inf_le_left, fun g' hg' => ?_⟩
   obtain ⟨g, rfl⟩ := hφ g'
   have hle : rightConjugate Z₀ g ≤ (R : Subgroup A) ⊔ φ.ker := by
-    rw [← Subgroup.comap_map_eq, ← Subgroup.map_le_iff_le_comap, map_rightConjugate, hZ₀map]
+    rw [← Subgroup.comap_map_eq, ← Subgroup.map_le_iff_le_comap, ProperTwoGeneratedCore.odd_quotient_rightConjugate_map, hZ₀map]
     exact hg'
   have hX2 : IsPGroup 2 (rightConjugate Z₀ g) :=
     (hR.to_le (hZ₀C.trans inf_le_left)).map (MulAut.conj g⁻¹).toMonoidHom
-  obtain ⟨c, hc, hcX⟩ := exists_conj_le_sylow _ R le_sup_left _ hle hX2
+  obtain ⟨c, hc, hcX⟩ := Asc75.exists_conj_le_sylow _ R le_sup_left _ hle hX2
   have hcX' : rightConjugate Z₀ (g * c⁻¹) ≤ (R : Subgroup A) := by
     have hconj : rightConjugate Z₀ (g * c⁻¹) =
         (rightConjugate Z₀ g).map (MulAut.conj c).toMonoidHom := by
@@ -170,7 +153,7 @@ theorem weaklyClosed_center_map (hφ : Function.Surjective φ) (hker : Odd (Nat.
     rw [← Subgroup.comap_map_eq] at hc
     exact hc
   have h1 : rightConjugate Z (φ (g * c⁻¹)) = Z := by
-    rw [← hZ₀map, ← map_rightConjugate, hfix]
+    rw [← hZ₀map, ← ProperTwoGeneratedCore.odd_quotient_rightConjugate_map, hfix]
   calc rightConjugate Z (φ g) = rightConjugate Z (φ (g * c⁻¹) * φ c) := by
         rw [map_mul, map_inv, inv_mul_cancel_right]
     _ = rightConjugate (rightConjugate Z (φ (g * c⁻¹))) (φ c) := rightConjugate_mul' _ _ _
@@ -186,8 +169,8 @@ theorem weaklyClosed_center_comap (hker : Odd (Nat.card φ.ker)) (R : Sylow 2 A)
   have hZ₀R : Z₀ ≤ (R : Subgroup A) := hZ₀.trans inf_le_left
   refine ⟨hZ₀R, fun g hg => ?_⟩
   have hZ := h (Z₀.map φ) ((Subgroup.map_mono hZ₀).trans (map_centerOf_le φ _))
-  have hfix := hZ.2 (φ g) (by rw [← map_rightConjugate]; exact Subgroup.map_mono hg)
-  rw [← map_rightConjugate] at hfix
+  have hfix := hZ.2 (φ g) (by rw [← ProperTwoGeneratedCore.odd_quotient_rightConjugate_map]; exact Subgroup.map_mono hg)
+  rw [← ProperTwoGeneratedCore.odd_quotient_rightConjugate_map] at hfix
   exact eq_of_le_of_map_eq φ hker hR hg hZ₀R hfix
 
 end Kernel
@@ -313,7 +296,7 @@ variable {H : Type u} [Group H] [Finite H]
 
 theorem odd_card_ker_mk'_oddCore : Odd (Nat.card (QuotientGroup.mk' (CFSG.oddCore H)).ker) := by
   rw [QuotientGroup.ker_mk']
-  exact CFSG.Semidihedral.Local.odd_card_oddCore H
+  exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore H
 
 theorem isQDGroup_quotient_oddCore_iff :
     IsQDGroup (H ⧸ CFSG.oddCore H) ↔ IsQDGroup H :=

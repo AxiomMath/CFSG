@@ -44,7 +44,6 @@ public import CFSG.RankThree.PartOne.KC.OrthogonalD4WitnessEven
 public import CFSG.RankThree.PartOne.KC.OrthogonalD4WitnessOdd
 public import CFSG.RankThree.PartOne.KC.UnitaryHigherCrossPrimeTorus
 public import CFSG.RankThree.PartOne.KC.UnitaryPlaneEndpoints
-public import CFSG.RankThree.PartOne.KD4T.Certs
 public import CFSG.RankThree.PartOne.KE.StabGeneral
 public import CFSG.RankThree.PartOne.N143.Weyl613Defs
 public import CFSG.RankThree.PartOne.N143X.KF64WSimple
@@ -53,10 +52,8 @@ public import CFSG.RankThree.PartOne.S11d.OutLinear
 public import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 public import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
-public import Certificates.Certificate1
-public import Certificates.Certificate2
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -145,28 +142,6 @@ theorem TwFace.card_le_three_of_forall_rootDiagUnit {F : Type} [Field F] (σ : F
       (apply_four_eq_map_apply_two σ (hφb x)) (apply_four_eq_map_apply_two σ (hφb y)) h2
     exact Subtype.ext (by rw [(hb x).1, (hb y).1, hbxy])
   exact (Nat.card_le_card_of_injective f hf).trans (card_rootsOfUnity F 3)
-
-private theorem one_le_of_card_sq {F : Type} [Field F] [Finite F] {n : ℕ}
-    (hF : Nat.card F = (2 ^ n) ^ 2) : 1 ≤ n := by
-  rcases Nat.eq_zero_or_pos n with h0 | h0
-  · subst h0
-    have h1 : Nat.card F = 1 := by simpa using hF
-    exact absurd h1 (Finite.one_lt_card (α := F)).ne'
-  · exact h0
-
-private theorem four_le_card_of_card_sq {F : Type} [Field F] [Finite F] {n : ℕ}
-    (hF : Nat.card F = (2 ^ n) ^ 2) : 4 ≤ Nat.card F := by
-  have hn := one_le_of_card_sq hF
-  have h : 2 ≤ 2 ^ n := by
-    calc 2 = 2 ^ 1 := by norm_num
-      _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
-  have h2 : 2 * 2 ≤ 2 ^ n * 2 ^ n := Nat.mul_le_mul h h
-  rw [hF, pow_two]
-  simpa using h2
-
-private theorem two_pow_mod_three {n : ℕ} (h3 : 3 ∣ 2 ^ n + 1) : 2 ^ n % 3 = 2 := by
-  have h := Nat.mod_eq_zero_of_dvd h3
-  omega
 
 private theorem orbitUnion_A1A2_13_05 :
     TwistTag.E6.orbitUnion twE6MaxA1A2 =
@@ -295,7 +270,7 @@ private theorem card_le_three_mul_card_inf_centralizer_sl3_A1A2 {F : Type} [Fiel
       f.ι (CFSG.Timmesfeld.tv 1 2 c) = xUnit TwistTag.E6.tag F 3 c ∧
       f.ι (CFSG.Timmesfeld.tv 2 1 c) = yUnit TwistTag.E6.tag F 3 c) :
     Nat.card E ≤ 3 * Nat.card ↥(E ⊓ Subgroup.centralizer (f.ι.range : Set (Γ₂ F))) := by
-  have hq : 2 ^ n % 3 = 2 := two_pow_mod_three h3
+  have hq : 2 ^ n % 3 = 2 := mod_three_of_dvd_two_pow_add_one h3
   have hφι : ∀ g : Matrix.SpecialLinearGroup (Fin 3) F,
       twistHom TwistTag.E6 F σ.toRingHom (f.ι g) = f.ι (slFieldAut (Fin 3) F σ g) :=
     fun g => TwFace.twistHom_comp_eq_slFieldAut (F := F) σ
@@ -384,14 +359,14 @@ theorem card_le_pow_three_of_le_levi_sup_diag_A1A2 {F : Type} [Field F] [Finite 
     (hE : E ≤ graphFixedParabolicLevi TwistTag.E6 F σ.toRingHom twE6MaxA1A2 ⊔
       twistedE6DiagGL F σ)
     (hEel : IsElemAbelian 3 E) : Nat.card E ≤ 3 ^ 3 := by
-  have hn : 1 ≤ n := one_le_of_card_sq hF
+  have hn : 1 ≤ n := StandardType.ClassicalPosition.fePSU_f_pos hF
   have : CharP F 2 := CFSG.SeitzReduction.TwistedE6Pilot.charP_two_of_card hn hF
   have hrc : ringChar F ≠ 3 := by
     have hrc2 : ringChar F = 2 :=
       CharP.ringChar_of_prime_eq_zero Nat.prime_two (CharP.cast_eq_zero F 2)
     rw [hrc2]
     norm_num
-  have h4 : 4 ≤ Nat.card F := four_le_card_of_card_sq hF
+  have h4 : 4 ≤ Nat.card F := AGLEmbeddingD2.SquareUnitary.four_le_card hF
   obtain ⟨f, hf⟩ := TwFace.exists_leviFactor_sl3 (F := F)
     (i := (1 : Fin TwistTag.E6.tag.rank)) (j := (3 : Fin TwistTag.E6.tag.rank))
     (by decide) (by decide) (by decide)

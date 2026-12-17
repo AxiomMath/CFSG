@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureProperPairHullRegularComplement
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailurePairStabilizerInvolution
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public noncomputable section
 
@@ -16,17 +17,12 @@ open scoped MatrixGroups
 theorem card_psl2_of_card_two_pow {k : Type*} [Field k] [Finite k] {e : ℕ}
     (hk : Nat.card k = 2 ^ e) :
     Nat.card (PSL2MatrixGroup k) = Nat.card k * (Nat.card k ^ 2 - 1) := by
-  let : CharP k 2 := LinearModel.charP_two_of_card hk
+  let : CharP k 2 := RankThree.GF2n.Stroth80.charP_two_of_card_eq_two_pow hk
   have hneg : (-1 : k) = 1 := by
     rw [neg_eq_iff_add_eq_zero, one_add_one_eq_two]
     exact CharP.cast_eq_zero k 2
   have hcard := External.huppert614_card_psl_mul_center (K := k)
   rwa [External.huppert614_card_center_of_neg_one_eq_one hneg, mul_one] at hcard
-
-theorem three_dvd_two_pow_mul (e : ℕ) : 3 ∣ 2 ^ e * ((2 ^ e) ^ 2 - 1) := by
-  refine Dvd.dvd.mul_left ?_ _
-  have h := Nat.pow_sub_one_dvd_pow_sub_one (x := 2) (dvd_mul_right 2 e)
-  rwa [← pow_mul, mul_comm e 2]
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -43,7 +39,7 @@ theorem le_normalizer_closure_pointClass_inter (z : G) (Y : Subgroup G) :
       apply Subgroup.subset_closure
       change g * s * g⁻¹ ∈ involutionPointClass z ∩ (Y : Set G)
       refine ⟨?_, Y.mul_mem (Y.mul_mem hg hsY) (Y.inv_mem hg)⟩
-      simpa only [inv_inv] using PairInvolutionFixedField.conj_mem_pointClass hsD g⁻¹
+      simpa only [inv_inv] using ComponentClassification.AschbacherStrongEmbedding.class_conj_mem hsD g⁻¹
     exact fun x hx => hle hx
   intro g hg
   rw [Subgroup.mem_normalizer_iff]
@@ -142,7 +138,7 @@ theorem minimalLocalFailure_linear_hull_proper_overgroups_normalize_of_conclusio
       rw [Nat.card_congr eL.toEquiv, card_sz, hKcard] at hdvd
       have hqa' : q = 2 ^ (2 * a + 1) := hqa
       rw [hqa'] at hdvd
-      exact three_not_dvd_suzuki_order a ((three_dvd_two_pow_mul _).trans hdvd)
+      exact not_three_dvd_suzuki_order a ((three_dvd_card_mul _).trans hdvd)
     ·
       exfalso
       have hset : {ω : rightCosetSpace H |

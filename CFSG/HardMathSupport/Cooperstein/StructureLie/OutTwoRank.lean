@@ -11,6 +11,13 @@ import CFSG.RankThree.PartOne.N143.Inspect613Even
 import CFSG.LocalAnalysis.QuasithinUnique.SQTK.UnitaryTauCeti
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointPlusFamilyOrbitModel
 import CFSG.LargeExtraspecial.DW2AOutInput
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.Perm.DomMulAct
+import CFSG.Shared.Adapters.LinearCatalogStated
 
 public section
 
@@ -244,22 +251,6 @@ theorem TwoRankAt.of_pNice {R : Type*} [Group R] (I : Subgroup R) [I.Normal] (D 
 
 
 
-theorem mul_comm_of_card_le_four {C : Type*} [Group C] [Finite C] (h : Nat.card C ≤ 4) :
-    ∀ x y : C, x * y = y * x := by
-  have hpos : 0 < Nat.card C := Nat.card_pos
-  have : IsMulCommutative C := by
-    interval_cases hc : Nat.card C
-    · have : Subsingleton C := (Nat.card_eq_one_iff_unique.mp hc).1
-      exact ⟨⟨fun a b => Subsingleton.elim _ _⟩⟩
-    · have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-      have : IsCyclic C := isCyclic_of_prime_card hc
-      infer_instance
-    · have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-      have : IsCyclic C := isCyclic_of_prime_card hc
-      infer_instance
-    · exact IsPGroup.isMulCommutative_of_card_eq_prime_sq (p := 2) (by simpa using hc)
-  exact fun x y => this.is_comm.comm x y
-
 theorem TwoRankAt.of_index_le_four {R : Type*} [Group R] [Finite R] (I : Subgroup R) [I.Normal]
     (h : I.index ≤ 4) : TwoRankAt I ⊤ := by
   have hc : Nat.card (R ⧸ I) ≤ 4 := by rw [← Subgroup.index_eq_card]; exact h
@@ -271,17 +262,6 @@ theorem TwoRankAt.of_index_le_four {R : Type*} [Group R] [Finite R] (I : Subgrou
     exact (Nat.card_le_card_of_injective (fun s : S => (s : R ⧸ I)) Subtype.val_injective).trans hc
 
 
-
-theorem map_conj_eq {R : Type*} [Group R] (I : Subgroup R) [I.Normal] (x : R) :
-    I.map (MulAut.conj x).toMonoidHom = I := by
-  ext y
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    simpa [MulAut.conj_apply] using Subgroup.Normal.conj_mem z hz x
-  · intro hy
-    refine ⟨x⁻¹ * y * x, ?_, ?_⟩
-    · simpa using Subgroup.Normal.conj_mem y hy x⁻¹
-    · simp [MulAut.conj_apply, mul_assoc]
 
 theorem TwoRankAt.of_odd_index {R : Type*} [Group R] [Finite R] {I H : Subgroup R} [I.Normal]
     (h : TwoRankAt I H) (hodd : Odd H.index) : TwoRankAt I ⊤ := by
@@ -311,20 +291,10 @@ theorem TwoRankAt.of_odd_index {R : Type*} [Group R] [Finite R] {I H : Subgroup 
         simpa [mul_assoc] using h3
       · simp [MulAut.conj_apply, mul_assoc]
     have h' := h.map (MulAut.conj x)
-    rw [map_conj_eq] at h'
+    rw [QuasiDihedralFusion.map_conj_eq_of_normal] at h'
     exact h' P hPx hP
 
 
-
-theorem card_map_mk'_eq_relIndex' {G : Type*} [Group G] (N K : Subgroup G) [N.Normal] :
-    Nat.card (K.map (QuotientGroup.mk' N)) = N.relIndex K := by
-  have h1 : ((QuotientGroup.mk' N).comp K.subtype).range = K.map (QuotientGroup.mk' N) := by
-    rw [MonoidHom.range_comp, Subgroup.range_subtype]
-  have h2 : ((QuotientGroup.mk' N).comp K.subtype).ker = N.subgroupOf K := by
-    ext x
-    simp [QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf]
-  rw [← h1, ← Subgroup.index_ker, h2]
-  rfl
 
 theorem exists_two_cosets {R : Type*} [Group R] [Finite R] (I D : Subgroup R)
     (h : I.relIndex D ≤ 2) : ∃ c ∈ D, ∀ d ∈ D, d ∈ I ∨ d * c ∈ I := by
@@ -393,7 +363,7 @@ theorem TwoRankAt.of_tower_central {R : Type*} [Group R] [Finite R] (I D H : Sub
   set Z : Subgroup (R ⧸ I) := D.map π with hZ
   have hZcard : Nat.card Z ≤ 2 := by
     rw [hZ]
-    exact (card_map_mk'_eq_relIndex' I D).le.trans hrel
+    exact (card_map_mk'_eq_relIndex I D).le.trans hrel
   have hz2 : ∀ z ∈ Z, z ^ 2 = 1 := by
     intro z hz
     have h1 : (⟨z, hz⟩ : Z) ^ Nat.card Z = 1 := pow_card_eq_one'
@@ -474,17 +444,6 @@ open CFSG.RankThree.PartOne.OutStructure
 
 variable {K : Type} [Field K] [Finite K] {n : ℕ}
 
-theorem not_two_dvd_gcd_of_charTwo [CharP K 2] (n : ℕ) : ¬ 2 ∣ Nat.gcd n (Nat.card K - 1) := by
-  intro h
-  have h2 : 2 ∣ Nat.card K - 1 := h.trans (Nat.gcd_dvd_right _ _)
-  have := Fintype.ofFinite K
-  obtain ⟨f, hp, hf⟩ := FiniteField.card K 2
-  have hK : Nat.card K = 2 ^ (f : ℕ) := by rw [← Nat.card_eq_fintype_card] at hf; exact hf
-  have hf1 : 1 ≤ (f : ℕ) := f.pos
-  have h2K : 2 ∣ Nat.card K := by rw [hK]; exact dvd_pow_self 2 (by omega)
-  have hK1 : 1 ≤ Nat.card K := Nat.card_pos
-  omega
-
 
 theorem outTwoRank_projectiveSL [CharP K 2] (hn : 3 ≤ n) : OutTwoRank (projectiveSL n K) := by
   obtain ⟨hgenTop, hgen⟩ := automorphism_generation (K := K) hn
@@ -542,7 +501,7 @@ theorem outTwoRank_projectiveSL [CharP K 2] (hn : 3 ≤ n) : OutTwoRank (project
   refine outTwoRank_iff.mpr (TwoRankAt.of_tower_index_two _ (linearAutGroup n K)
     (semilinearAutGroup n K) hID hDnorm hEnorm hcomm ?_ hcyc hidx')
   intro δ hδ k hk
-  exact linear_D2 Nat.prime_two hn (not_two_dvd_gcd_of_charTwo n) δ hδ k hk
+  exact linear_D2 Nat.prime_two hn (not_two_dvd_card_sub_one n) δ hδ k hk
 
 end Linear
 
@@ -593,53 +552,6 @@ theorem outTwoRank_PSL_ge_three {X : Type} [Group X] {n m : ℕ} (hn : 3 ≤ n)
 end Models
 
 
-
-theorem ncard_orbit_odd {A X : Type*} [Group A] [MulAction A X] {F y z : X}
-    (hsub : ∀ a : A, a • F = F ∨ a • F = y ∨ a • F = z) {κ : A} (hκF : κ • F = F)
-    (hκy : κ • y = z) (hκz : κ • z = y) (hyz : y ≠ z) :
-    Odd (MulAction.orbit A F).ncard := by
-  have hFy : F ≠ y := by
-    intro h
-    apply hyz
-    rw [← hκy, ← h, hκF, h]
-  have hFz : F ≠ z := by
-    intro h
-    apply hyz
-    rw [← hκz, ← h, hκF, h]
-  by_cases hy : ∃ a : A, a • F = y
-  · obtain ⟨a, ha⟩ := hy
-    have hz : (κ * a) • F = z := by rw [mul_smul, ha, hκy]
-    have : MulAction.orbit A F = {F, y, z} := by
-      ext x
-      constructor
-      · rintro ⟨b, rfl⟩
-        rcases hsub b with h | h | h <;> simp [h]
-      · intro hx
-        rcases hx with rfl | rfl | rfl
-        · exact MulAction.mem_orbit_self _
-        · exact ⟨a, ha⟩
-        · exact ⟨κ * a, hz⟩
-    rw [this, Set.ncard_eq_three.mpr ⟨F, y, z, hFy, hFz, hyz, rfl⟩]
-    exact ⟨1, rfl⟩
-  · push Not at hy
-    have hz : ∀ a : A, a • F ≠ z := by
-      intro a ha
-      apply hy (κ * a)
-      rw [mul_smul, ha, hκz]
-    have : MulAction.orbit A F = {F} := by
-      ext x
-      constructor
-      · rintro ⟨b, rfl⟩
-        rcases hsub b with h | h | h
-        · simp [h]
-        · exact absurd h (hy b)
-        · exact absurd h (hz b)
-      · intro hx
-        rw [Set.mem_singleton_iff] at hx
-        rw [hx]
-        exact MulAction.mem_orbit_self _
-    rw [this, Set.ncard_singleton]
-    exact ⟨0, rfl⟩
 
 section Orthogonal
 
@@ -875,7 +787,7 @@ private theorem outTwoRank_of_small {Y : Type} [Group Y] (d : ValidLieTypeIndex)
   rcases hd with ⟨q, hq, hd1⟩ | ⟨q, hq, hd1⟩
   · simp only at hd1
     subst hd1
-    have h := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+    have h := Coordinator.statedClassicalModel_PSL_of_lieA hv e
     have hq' : q.p ^ q.exponent = 7 := by rw [← PrimePower.card_def]; exact hq
     obtain ⟨hp7, he1⟩ := (Nat.Prime.pow_eq_iff (by norm_num : Nat.Prime 7)).mp hq'
     rw [hp7, he1] at h

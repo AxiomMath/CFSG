@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.SzG11NCTwo
 public import CFSG.Quasithin.Background.P5Om4Rank
 public import CFSG.Quasithin.Background.G10Clifford
 public import CFSG.Quasithin.Background.SzG11NCG2
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -84,7 +85,7 @@ theorem noConfigSp4_of_two (h : NoConfigSp4Two) : NoConfigSp4 := by
     · exact h V B Γ v₁ W X X₀ L hs hp hnat hex
     · push Not at hex
       obtain ⟨sc, hsc⟩ := exists_scalars_of_natural hnat
-      exact false_of_two_conf (GaloisField 2 2) four_le_card_galoisField_two hs hp
+      exact false_of_two_conf (GaloisField 2 2) four_le_card_gf hs hp
         (eight_le_finrank_of_natural_two (by simp) hnat) sc hsc hex
 
 theorem noConfigOm4Minus_of_two (h : NoConfigOm4MinusTwo) : NoConfigOm4Minus := by
@@ -97,7 +98,7 @@ theorem noConfigOm4Minus_of_two (h : NoConfigOm4MinusTwo) : NoConfigOm4Minus := 
     · exact h V B Γ v₁ W X X₀ L hs hp b c hbc hnat hex
     · push Not at hex
       obtain ⟨sc, hsc⟩ := exists_scalars_of_natural hnat
-      exact false_of_two_conf (GaloisField 2 2) four_le_card_galoisField_two hs hp
+      exact false_of_two_conf (GaloisField 2 2) four_le_card_gf hs hp
         (eight_le_finrank_of_natural_two (by simp) hnat) sc hsc hex
 
 theorem noConfigG2_of_two (h : NoConfigG2Two) : NoConfigG2 := by
@@ -110,9 +111,9 @@ theorem noConfigG2_of_two (h : NoConfigG2Two) : NoConfigG2 := by
     · exact h V B Γ v₁ W X X₀ L hs hp hnat hex
     · push Not at hex
       obtain ⟨sc, hsc⟩ := exists_scalars_of_g2 (GaloisField 2 2) commutator_quasithinG2_le hnat
-      exact false_of_two_conf (GaloisField 2 2) four_le_card_galoisField_two hs hp
+      exact false_of_two_conf (GaloisField 2 2) four_le_card_gf hs hp
         (le_trans (by norm_num)
-          (twelve_le_finrank_of_g2 (GaloisField 2 2) four_le_card_galoisField_two
+          (twelve_le_finrank_of_g2 (GaloisField 2 2) four_le_card_gf
             hnat))
         sc hsc hex
 

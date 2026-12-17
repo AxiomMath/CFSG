@@ -327,12 +327,6 @@ theorem rhoUnit_mem_Glin (H : PrimaryHyp τ s m F a b)
     rhoUnit H W ∈ Glin τ s :=
   ⟨rhoU_comm_s H W, rhoU_hfm H W hS hP⟩
 
-theorem fullW_hS' (H : PrimaryHyp τ s m F a b) (w : (f : Activ H) → ↥(Bl H f.1)) :
-    ∀ (f : ↥(Fset s b F)), piI H f = f → ∀ (x y : Vf s b F f.1),
-      hfm τ ((fullW H w f).1 x : Fin n → L) ((fullW H w f).1 y : Fin n → L) =
-        hfm τ (x : Fin n → L) (y : Fin n → L) :=
-  fun f hf x y => fullW_hS H w f hf x y
-
 theorem fullW_hP' (H : PrimaryHyp τ s m F a b) (w : (f : Activ H) → ↥(Bl H f.1)) :
     ∀ (g f : ↥(Fset s b F)) (hf : piI H g = f), IsRep H g →
       fullW H w f = natUnit H g f (hpair_of H hf) (fullW H w g) :=
@@ -340,7 +334,7 @@ theorem fullW_hP' (H : PrimaryHyp τ s m F a b) (w : (f : Activ H) → ↥(Bl H 
 
 @[expose] noncomputable def rhoG (H : PrimaryHyp τ s m F a b)
     (w : (f : Activ H) → ↥(Bl H f.1)) : ↥(Glin τ s) :=
-  ⟨rhoUnit H (fullW H w), rhoUnit_mem_Glin H (fullW H w) (fullW_hS' H w) (fullW_hP' H w)⟩
+  ⟨rhoUnit H (fullW H w), rhoUnit_mem_Glin H (fullW H w) (fullW_hS H w) (fullW_hP' H w)⟩
 
 end Blocks
 

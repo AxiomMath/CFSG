@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11L118S6
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11S118D2
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -38,7 +39,7 @@ theorem asc82Lemma118_of (hp : Asc82Pre11) (r : Asc82Res11a) (h116 : Asc82Lemma1
     · rw [e]; exact htD
     · rw [e]; exact Subgroup.mul_mem _ htD hzD
   ·
-    obtain ⟨d, hd, q, hq, hsdq⟩ := exists_mul_of_mem_sup_of_commute hDQ hs
+    obtain ⟨d, hd, q, hq, hsdq⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hDQ hs
     have hdq : d * q = q * d := hDQ d hd q hq
     have ht2' : (h⁻¹ * t * h) * (h⁻¹ * t * h) = 1 := by
       obtain ⟨ht2, -, -, -, -⟩ := sec11_invols h10
@@ -56,12 +57,12 @@ theorem asc82Lemma118_of (hp : Asc82Pre11) (r : Asc82Res11a) (h116 : Asc82Lemma1
     have hddz : d * d ∈ zpowers z :=
       sec10KS_Q_center hP5 hC5 hpsp h10 (d * d) hddQ
         (fun y hy => hDQ (d * d) (Subgroup.mul_mem _ hd hd) y hy)
-    rcases sec11_eq_one_or_of_mem_zpowers hz2 hddz with hdd | hdd
+    rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self hz2 hddz with hdd | hdd
     ·
       have hqq : q * q = 1 := by rw [hdd, one_mul] at hdd_qq; exact hdd_qq
       by_cases hqz : q ∈ zpowers z
       · have hqD : q ∈ secD K1 K2 R := by
-          rcases sec11_eq_one_or_of_mem_zpowers hz2 hqz with e | e
+          rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self hz2 hqz with e | e
           · rw [e]; exact Subgroup.one_mem _
           · rw [e]; exact hzD
         rw [hsdq]

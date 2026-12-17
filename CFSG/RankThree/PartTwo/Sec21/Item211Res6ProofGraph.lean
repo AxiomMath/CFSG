@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.Item211Res6ProofGraphConj
 public import CFSG.RankThree.PartTwo.Sec21.Item211Res6ProofOrthFrame
 public import CFSG.RankThree.PartTwo.Sec21.Item211Res6ProofTriv
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismGeneration
 
 public section
 
@@ -18,18 +19,6 @@ section Graph
 
 variable {K : Type} [Field K]
 
-theorem exists_graph_form [Finite K] {x : MulAut (projectiveSL 3 K)}
-    (hx : x ∉ semilinearAutGroup 3 K) :
-    ∃ (A : GL (Fin 3) K) (σ : K ≃+* K), x = conjAut 3 K A * fieldAut 3 K σ * dualAut 3 K := by
-  obtain ⟨σ, A, ε, hε, rfl⟩ := ProjectivePlane.exists_standard_form K 3 (le_refl 3) x
-  rcases (by omega : ε = 0 ∨ ε = 1) with rfl | rfl
-  · exfalso
-    apply hx
-    rw [pow_zero, mul_one]
-    exact mul_mem (linearAutGroup_le_semilinearAutGroup (conjAut_mem_linearAutGroup _))
-      (fieldAut_mem_semilinearAutGroup _)
-  · exact ⟨A, σ, by rw [pow_one]⟩
-
 theorem conjAut_mul_fieldAut_mem (A : GL (Fin 3) K) (σ : K ≃+* K) :
     conjAut 3 K A * fieldAut 3 K σ ∈ semilinearAutGroup 3 K :=
   mul_mem (linearAutGroup_le_semilinearAutGroup (conjAut_mem_linearAutGroup _))
@@ -38,35 +27,13 @@ theorem conjAut_mul_fieldAut_mem (A : GL (Fin 3) K) (σ : K ≃+* K) :
 theorem mul_inv_mem_semilinear [Finite K] {t t' : MulAut (projectiveSL 3 K)}
     (ht : t ∉ semilinearAutGroup 3 K) (ht' : t' ∉ semilinearAutGroup 3 K) :
     t * t'⁻¹ ∈ semilinearAutGroup 3 K := by
-  obtain ⟨A, σ, rfl⟩ := exists_graph_form ht
-  obtain ⟨B, τ, rfl⟩ := exists_graph_form ht'
+  obtain ⟨A, σ, rfl⟩ := Quasithin.SteinbergBS.exists_formula_of_not_mem_semilinear ht
+  obtain ⟨B, τ, rfl⟩ := Quasithin.SteinbergBS.exists_formula_of_not_mem_semilinear ht'
   have e : conjAut 3 K A * fieldAut 3 K σ * dualAut 3 K *
       (conjAut 3 K B * fieldAut 3 K τ * dualAut 3 K)⁻¹ =
       (conjAut 3 K A * fieldAut 3 K σ) * (conjAut 3 K B * fieldAut 3 K τ)⁻¹ := by group
   rw [e]
   exact mul_mem (conjAut_mul_fieldAut_mem A σ) (inv_mem (conjAut_mul_fieldAut_mem B τ))
-
-theorem conj_mem_semilinear [Finite K] (x : MulAut (projectiveSL 3 K))
-    {s : MulAut (projectiveSL 3 K)} (hs : s ∈ semilinearAutGroup 3 K) :
-    x * s * x⁻¹ ∈ semilinearAutGroup 3 K := by
-  by_cases hx : x ∈ semilinearAutGroup 3 K
-  · exact mul_mem (mul_mem hx hs) (inv_mem hx)
-  obtain ⟨A, σ, rfl⟩ := exists_graph_form hx
-  obtain ⟨B, τ, rfl⟩ := mem_semilinearAutGroup_iff.mp hs
-  have hδ : dualAut 3 K * (conjAut 3 K B * fieldAut 3 K τ) * (dualAut 3 K)⁻¹ =
-      conjAut 3 K (Matrix.GeneralLinearGroup.inverseTranspose B) * fieldAut 3 K τ := by
-    rw [← mul_assoc, dualAut_mul_conjAut]
-    simp only [mul_assoc]
-    rw [← mul_assoc (dualAut 3 K) (fieldAut 3 K τ), dualAut_mul_fieldAut]
-    group
-  have e : conjAut 3 K A * fieldAut 3 K σ * dualAut 3 K * (conjAut 3 K B * fieldAut 3 K τ) *
-      (conjAut 3 K A * fieldAut 3 K σ * dualAut 3 K)⁻¹ =
-      (conjAut 3 K A * fieldAut 3 K σ) *
-        (dualAut 3 K * (conjAut 3 K B * fieldAut 3 K τ) * (dualAut 3 K)⁻¹) *
-          (conjAut 3 K A * fieldAut 3 K σ)⁻¹ := by group
-  rw [e, hδ]
-  exact mul_mem (mul_mem (conjAut_mul_fieldAut_mem A σ) (conjAut_mul_fieldAut_mem _ τ))
-    (inv_mem (conjAut_mul_fieldAut_mem A σ))
 
 theorem map_tauOne (σ : K ≃+* K) :
     ((tauOne : SL(3, K)) : Matrix (Fin 3) (Fin 3) K).map σ = (tauOne : SL(3, K)) :=
@@ -185,7 +152,7 @@ theorem exists_conj_fieldAut_dualAut [Finite K] {p : ℕ} [Fact p.Prime] [CharP 
   have ht's : t' ∉ S := fun h' => ht₀s (by
     have := conj_mem_semilinear a h'
     rwa [ht', show a * (a⁻¹ * t₀ * a) * a⁻¹ = t₀ by group] at this)
-  obtain ⟨A', σ', ht'eq⟩ := exists_graph_form ht's
+  obtain ⟨A', σ', ht'eq⟩ := Quasithin.SteinbergBS.exists_formula_of_not_mem_semilinear ht's
   have hfρ : fieldAut 3 K ρ = a⁻¹ * s * a := by rw [hsH]; group
   have hcomm' : conjAut 3 K A' * fieldAut 3 K σ' * dualAut 3 K * fieldAut 3 K ρ =
       fieldAut 3 K ρ * (conjAut 3 K A' * fieldAut 3 K σ' * dualAut 3 K) := by

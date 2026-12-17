@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Vol2.KGFactG2RuAbs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -62,7 +65,7 @@ theorem kgg2_of_model (hM : G2RuModel P T W V x ns a) (hrange : ψ.range = P)
     apply hM.x_not
     have h1 := map_mem_normalizer_img (ψ := ψ) (k := k) (normalizer_blockU hkN)
     rw [hk] at h1
-    rw [← hgU, mem_normalizer_map_conj]
+    rw [← hgU, Vol2.Ch11.SecA.mem_normalizer_map_conj]
     exact h1
   rcases sup_blockZ_eq hB.1 hWU hBW with hcase | hcase
   · refine kgg2_of_le_zK hBK hS hW (fun w hw => ?_) hkB
@@ -73,7 +76,7 @@ theorem kgg2_of_model (hM : G2RuModel P T W V x ns a) (hrange : ψ.range = P)
   have hWZ : W₀ ⊓ blockZ B = ⊥ := by
     have hN : blockZ B ≤ Subgroup.normalizer (W₀ : Set G) := fun z hz =>
       hBW (blockU_le B (blockZ_le_blockU B hz))
-    have h1 := card_sup_mul_card_inf_le_normalizer hN
+    have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hN
     rw [hcase, card_blockU hB, hW] at h1
     have hZ : 0 < Nat.card (blockZ B) := Nat.card_pos
     have h2 : Nat.card ↥(W₀ ⊓ blockZ B) = 1 := by
@@ -99,12 +102,12 @@ theorem kgg2_of_model (hM : G2RuModel P T W V x ns a) (hrange : ψ.range = P)
   set Vb := V.map (MulAut.conj g⁻¹).toMonoidHom with hVb
   have hmemVb : ∀ {y : Q}, y ∈ Vb ↔ g * y * g⁻¹ ∈ V := by
     intro y
-    rw [hVb, mem_map_conj, inv_inv]
+    rw [hVb, mem_conj_map, inv_inv]
   have hVbU : Vb ≤ img ψ W₀ := by
     intro y hy
     rw [himgW]
     have h1 : g * y * g⁻¹ ∈ W := hM.V_le (hmemVb.1 hy)
-    rw [← hgU, mem_map_conj] at h1
+    rw [← hgU, mem_conj_map] at h1
     simpa [mul_assoc] using h1
   set V₃ : Subgroup G := W₀ ⊓ (Vb.comap ψ).map K.subtype with hV₃
   have hmemV₃ : ∀ {v : G}, v ∈ V₃ ↔ v ∈ W₀ ∧ ∃ hv : v ∈ K, ψ ⟨v, hv⟩ ∈ Vb := by
@@ -133,7 +136,7 @@ theorem kgg2_of_model (hM : G2RuModel P T W V x ns a) (hrange : ψ.range = P)
     have hV₃Z : V₃ ⊓ zK K = ⊥ := eq_bot_iff.2 fun v hv => by
       rw [← hW0Z]
       exact ⟨hV₃W hv.1, hv.2⟩
-    rw [← card_img_of_inf hker hV₃K hV₃Z, himgV, hVb, card_map_conj, hM.card_V]
+    rw [← card_img_of_inf hker hV₃K hV₃Z, himgV, hVb, card_map_mulAutConj, hM.card_V]
   have hnormV : ∀ k' : ↥K, (k' : G) ∈ Subgroup.normalizer (W₀ : Set G) →
       ψ k' ∈ Subgroup.normalizer (Vb : Set Q) →
         (k' : G) ∈ Subgroup.normalizer (V₃ : Set G) := by
@@ -152,9 +155,9 @@ theorem kgg2_of_model (hM : G2RuModel P T W V x ns a) (hrange : ψ.range = P)
     intro s hs
     have hsK : s ∈ K := hBK (hS.1 hs)
     refine hnormV ⟨s, hsK⟩ (hBW (hS.1 hs)) ?_
-    rw [hVb, mem_normalizer_map_conj, inv_inv]
+    rw [hVb, Vol2.Ch11.SecA.mem_normalizer_map_conj, inv_inv]
     refine hM.T_V _ (hgS ⟨ψ ⟨s, hsK⟩, mem_img_of_mem ψ hs hsK, rfl⟩) ?_
-    rw [← hgU, mem_normalizer_map_conj]
+    rw [← hgU, Vol2.Ch11.SecA.mem_normalizer_map_conj]
     simpa [mul_assoc] using map_mem_normalizer_img (ψ := ψ) (k := ⟨s, hsK⟩)
       (le_normalizer_blockU B (hS.1 hs))
   have hkc : ∀ v (hv : v ∈ V₃), ψ k * ψ ⟨v, hV₃K hv⟩ = ψ ⟨v, hV₃K hv⟩ * ψ k := by
@@ -184,7 +187,7 @@ theorem kgg2_of_model (hM : G2RuModel P T W V x ns a) (hrange : ψ.range = P)
     obtain ⟨hνB, hνW⟩ := hlift n ⟨hnP, hnW⟩ ν hν
     have hνV : (ν : G) ∈ Subgroup.normalizer (V₃ : Set G) := by
       refine hnormV ν hνW ?_
-      rw [hν, hVb, mem_normalizer_map_conj, inv_inv]
+      rw [hν, hVb, Vol2.Ch11.SecA.mem_normalizer_map_conj, inv_inv]
       simpa [mul_assoc] using hnV
     have hv' : (ν : G)⁻¹ * v * ν ∈ V₃ := by
       have := (Subgroup.mem_normalizer_iff.1 ((Subgroup.normalizer _).inv_mem hνV) v).1 hv
@@ -209,7 +212,7 @@ theorem kgg2_of_model (hM : G2RuModel P T W V x ns a) (hrange : ψ.range = P)
         obtain ⟨-, huK, hψ⟩ := hmemV₃.1 hu
         exact hψ
       have hνVb : ψ ν ∈ Subgroup.normalizer (Vb : Set Q) := by
-        rw [hν, hVb, mem_normalizer_map_conj, inv_inv]
+        rw [hν, hVb, Vol2.Ch11.SecA.mem_normalizer_map_conj, inv_inv]
         simpa [mul_assoc] using hnV
       have hkVb : ∀ y ∈ Vb, ψ k * y = y * ψ k := by
         intro y hy
@@ -295,7 +298,7 @@ theorem kgg2_of_model (hM : G2RuModel P T W V x ns a) (hrange : ψ.range = P)
       have h1 := hM.n_gen (hmemVb.1 hy)
       have h2 : y ∈ (Subgroup.closure {u | ∃ v ∈ V, ∃ n ∈ ns, u = v * (n⁻¹ * v * n)}).map
           (MulAut.conj g⁻¹).toMonoidHom := by
-        rw [mem_map_conj, inv_inv]
+        rw [mem_conj_map, inv_inv]
         exact h1
       rw [MonoidHom.map_closure] at h2
       refine (Subgroup.closure_mono ?_) h2
@@ -313,7 +316,7 @@ theorem kgg2_of_model (hM : G2RuModel P T W V x ns a) (hrange : ψ.range = P)
     have hνW := (hlift n ⟨hnP, (hM.n_mem n hn).2.1⟩ ν hν).2
     have hνV : (ν : G) ∈ Subgroup.normalizer (V₃ : Set G) := by
       refine hnormV ν hνW ?_
-      rw [hν, hVb, mem_normalizer_map_conj, inv_inv]
+      rw [hν, hVb, Vol2.Ch11.SecA.mem_normalizer_map_conj, inv_inv]
       simpa [mul_assoc] using (hM.n_mem n hn).2.2.1
     have hv' : (ν : G)⁻¹ * v * ν ∈ V₃ := by
       have := (Subgroup.mem_normalizer_iff.1 ((Subgroup.normalizer _).inv_mem hνV) v).1 hv

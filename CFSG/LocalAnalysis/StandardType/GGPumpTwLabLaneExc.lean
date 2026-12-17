@@ -42,28 +42,6 @@ private local instance (priority := high) l04fHL5_decEqDatum : DecidableEq GGKac
           else isFalse (by intro h; injection h with _ _ h3'; exact h3 h3')
         else isFalse (by intro h; injection h with _ h2' _; exact h2 h2')
       else isFalse (by intro h; injection h with h1' _ _; exact h1 h1')
-private theorem l04fHL5_three_dvd (n : ℕ) : 3 ∣ 2 ^ n - 1 ∨ 3 ∣ 2 ^ n + 1 := by
-  induction n with
-  | zero => left; norm_num
-  | succ n ih =>
-    rcases ih with h | h
-    · right
-      obtain ⟨k, hk⟩ := h
-      have h1 : 1 ≤ 2 ^ n := Nat.one_le_two_pow
-      refine ⟨2 * k + 1, ?_⟩
-      rw [pow_succ]; omega
-    · left
-      obtain ⟨k, hk⟩ := h
-      have h1 : 1 ≤ 2 ^ n := Nat.one_le_two_pow
-      refine ⟨2 * k - 1, ?_⟩
-      rw [pow_succ]; omega
-private theorem l04fHL5_not_both {n : ℕ} (h1 : 3 ∣ 2 ^ n - 1) (h2 : 3 ∣ 2 ^ n + 1) : False := by
-  have h2' : 3 ∣ 2 := by
-    have hsub : 3 ∣ (2 ^ n + 1) - (2 ^ n - 1) := Nat.dvd_sub h2 h1
-    have heq : (2 ^ n + 1) - (2 ^ n - 1) = 2 := by
-      have := Nat.one_le_two_pow (n := n); omega
-    rwa [heq] at hsub
-  norm_num at h2'
 private theorem l04fHL5_shape_eq {n : ℕ} {o : GGKacOrbit} {tag : LargeEvenLieTag} {rank k : ℕ}
     (h : ggKacShapeLabel n o.lab = (tag, rank, k)) (htag : tag ≠ .C) :
     o.lab.tag = tag ∧ o.lab.rank = rank ∧ o.lab.n / n = k := by
@@ -83,30 +61,6 @@ private theorem l04fHL5_shape_of_twA {n : ℕ} {o : GGKacOrbit} (htag : o.lab.ta
 private theorem l04fHL5_shape_of_twD {n : ℕ} {o : GGKacOrbit} (htag : o.lab.tag = .twD)
     (hrank : o.lab.rank = 4) : ggKacShapeLabel n o.lab = (.twD, 4, o.lab.n / n) := by
   simp only [ggKacShapeLabel]; rw [htag, hrank]
-private theorem l04fHL5_shape_transfer {T : GGKacType} {tw : Bool} {n n₀ : ℕ}
-    (hshape : (↑((ggKacTable T tw 3 n).map (GGKacDatum.shape n)) :
-        Multiset (Multiset (LargeEvenLieTag × ℕ × ℕ) × ℕ × ℕ)) =
-      ↑((ggKacTable T tw 3 n₀).map (GGKacDatum.shape n₀)))
-    {D : GGKacDatum} (hD : D ∈ ggKacTable T tw 3 n) {o : GGKacOrbit} (ho : o ∈ D.orbits) :
-    ∃ D' ∈ ggKacTable T tw 3 n₀, ∃ o' ∈ D'.orbits,
-      ggKacShapeLabel n o.lab = ggKacShapeLabel n₀ o'.lab := by
-  have hmem : GGKacDatum.shape n D ∈
-      (↑((ggKacTable T tw 3 n).map (GGKacDatum.shape n)) :
-        Multiset (Multiset (LargeEvenLieTag × ℕ × ℕ) × ℕ × ℕ)) :=
-    Multiset.mem_coe.mpr (List.mem_map.mpr ⟨D, hD, rfl⟩)
-  rw [hshape] at hmem
-  obtain ⟨D', hD'mem, hD'eq⟩ := List.mem_map.mp (Multiset.mem_coe.mp hmem)
-  have hshapeOrb : ggKacShapeLabel n o.lab ∈
-      (↑(D.orbits.map (fun o => ggKacShapeLabel n o.lab)) : Multiset (LargeEvenLieTag × ℕ × ℕ)) :=
-    Multiset.mem_coe.mpr (List.mem_map.mpr ⟨o, ho, rfl⟩)
-  have hfst : (↑(D.orbits.map (fun o => ggKacShapeLabel n o.lab)) :
-        Multiset (LargeEvenLieTag × ℕ × ℕ)) =
-      ↑(D'.orbits.map (fun o => ggKacShapeLabel n₀ o.lab)) := by
-    have h := congrArg Prod.fst hD'eq
-    simpa [GGKacDatum.shape] using h.symm
-  rw [hfst] at hshapeOrb
-  obtain ⟨o', ho', heqo⟩ := List.mem_map.mp (Multiset.mem_coe.mp hshapeOrb)
-  exact ⟨D', hD'mem, o', ho', heqo.symm⟩
 private theorem l04fHL5_div_eq {n m n₀ : ℕ} (hn₀ : 0 < n₀) (hdvd : n ∣ m)
     (heq : m / n = n₀ / n₀) : m = n := by
   rw [Nat.div_self hn₀] at heq
@@ -122,7 +76,7 @@ private theorem l04fHL5_key {n n₀ : ℕ} (hn₀ : 0 < n₀) {T : GGKacType} {t
     (hfin : ∀ D' ∈ ggKacTable T tw 3 n₀, ∀ o' ∈ D'.orbits,
       (o'.lab.tag = tag ∧ o'.lab.rank = rank → o'.lab.n = n₀))
     (h1 : ggKacShapeLabel n o.lab = (tag, rank, o.lab.n / n)) : o.lab.n = n := by
-  obtain ⟨D', hD'mem, o', ho', heqo⟩ := l04fHL5_shape_transfer hshape hD ho
+  obtain ⟨D', hD'mem, o', ho', heqo⟩ := ggKacTable_shape_transfer hshape hD ho
   have h' : ggKacShapeLabel n₀ o'.lab = (tag, rank, o.lab.n / n) := heqo ▸ h1
   obtain ⟨h1', h2', h3'⟩ := l04fHL5_shape_eq h' htagC
   have hk := hfin D' hD'mem o' ho' ⟨h1', h2'⟩
@@ -137,7 +91,7 @@ private theorem l04fHL5_key_false {n n₀ : ℕ} {T : GGKacType} {tw : Bool}
     (hfin : ∀ D' ∈ ggKacTable T tw 3 n₀, ∀ o' ∈ D'.orbits,
       (o'.lab.tag = tag ∧ o'.lab.rank = rank → False))
     (h1 : ggKacShapeLabel n o.lab = (tag, rank, o.lab.n / n)) : False := by
-  obtain ⟨D', hD'mem, o', ho', heqo⟩ := l04fHL5_shape_transfer hshape hD ho
+  obtain ⟨D', hD'mem, o', ho', heqo⟩ := ggKacTable_shape_transfer hshape hD ho
   have h' : ggKacShapeLabel n₀ o'.lab = (tag, rank, o.lab.n / n) := heqo ▸ h1
   obtain ⟨h1', h2', -⟩ := l04fHL5_shape_eq h' htagC
   exact hfin D' hD'mem o' ho' ⟨h1', h2'⟩
@@ -293,7 +247,7 @@ theorem ggPumpTwLab_laneExc
     GGPumpTwLabAt lab := by
   have hn : 1 ≤ lab.n := hlab.1
   have hpair : GGKacExcPair lab 3 :=
-    ⟨by norm_num, by norm_num, l04fHL5_three_dvd lab.n, hF⟩
+    ⟨by norm_num, by norm_num, ltqS1_three_dvd lab.n, hF⟩
   intro Q hQ
   refine largeEvenRawDatum_mono ?_ (hB2 3 lab hlab hpair Q hQ)
   rintro R _ I F ⟨hQ, hP0⟩
@@ -308,7 +262,7 @@ theorem ggPumpTwLab_laneExc
     have hgt : ggKacTypeOfLabel lab = some (.E6, false) := by simp only [ggKacTypeOfLabel, hE6]
     rw [hgt] at hTtw
     obtain ⟨rfl, rfl⟩ := Option.some.inj hTtw
-    rcases l04fHL5_three_dvd lab.n with h3 | h3
+    rcases ltqS1_three_dvd lab.n with h3 | h3
     · have hsh := ggKacTable_shape .E6 false (p := 3) (n := lab.n) (n' := 2)
         (by norm_num) hn (by norm_num) (Or.inl ⟨h3, by norm_num⟩)
       rcases hrg with hA | htwA | htwD
@@ -334,7 +288,7 @@ theorem ggPumpTwLab_laneExc
     have hgt : ggKacTypeOfLabel lab = some (.E6, true) := by simp only [ggKacTypeOfLabel, hTwE6]
     rw [hgt] at hTtw
     obtain ⟨rfl, rfl⟩ := Option.some.inj hTtw
-    rcases l04fHL5_three_dvd lab.n with h3 | h3
+    rcases ltqS1_three_dvd lab.n with h3 | h3
     · have hsh := ggKacTable_shape .E6 true (p := 3) (n := lab.n) (n' := 2)
         (by norm_num) hn (by norm_num) (Or.inl ⟨h3, by norm_num⟩)
       rcases hrg with hA | htwA | htwD
@@ -360,7 +314,7 @@ theorem ggPumpTwLab_laneExc
     have hgt : ggKacTypeOfLabel lab = some (.E7, false) := by simp only [ggKacTypeOfLabel, hE7]
     rw [hgt] at hTtw
     obtain ⟨rfl, rfl⟩ := Option.some.inj hTtw
-    rcases l04fHL5_three_dvd lab.n with h3 | h3
+    rcases ltqS1_three_dvd lab.n with h3 | h3
     · have hsh := ggKacTable_shape .E7 false (p := 3) (n := lab.n) (n' := 2)
         (by norm_num) hn (by norm_num) (Or.inl ⟨h3, by norm_num⟩)
       rcases hrg with hA | htwA | htwD
@@ -386,7 +340,7 @@ theorem ggPumpTwLab_laneExc
     have hgt : ggKacTypeOfLabel lab = some (.E8, false) := by simp only [ggKacTypeOfLabel, hE8]
     rw [hgt] at hTtw
     obtain ⟨rfl, rfl⟩ := Option.some.inj hTtw
-    rcases l04fHL5_three_dvd lab.n with h3 | h3
+    rcases ltqS1_three_dvd lab.n with h3 | h3
     · have hsh := ggKacTable_shape .E8 false (p := 3) (n := lab.n) (n' := 2)
         (by norm_num) hn (by norm_num) (Or.inl ⟨h3, by norm_num⟩)
       rcases hrg with hA | htwA | htwD
@@ -410,7 +364,7 @@ theorem ggPumpTwLab_laneExc
     have hgt : ggKacTypeOfLabel lab = some (.F4, false) := by simp only [ggKacTypeOfLabel, hF4]
     rw [hgt] at hTtw
     obtain ⟨rfl, rfl⟩ := Option.some.inj hTtw
-    rcases l04fHL5_three_dvd lab.n with h3 | h3
+    rcases ltqS1_three_dvd lab.n with h3 | h3
     · have hsh := ggKacTable_shape .F4 false (p := 3) (n := lab.n) (n' := 2)
         (by norm_num) hn (by norm_num) (Or.inl ⟨h3, by norm_num⟩)
       rcases hrg with hA | htwA | htwD

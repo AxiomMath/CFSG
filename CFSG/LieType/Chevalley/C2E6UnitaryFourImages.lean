@@ -4,6 +4,8 @@ public import CFSG.LieType.Chevalley.C2E6UnitaryFourLines
 public import CFSG.LieType.Chevalley.C2E6MinusSixPoints
 import all CFSG.Fischer.F4
 public import Mathlib.Tactic.Polynomial.Basic
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
 
 public noncomputable section
 
@@ -76,7 +78,7 @@ theorem fixed_span_singleton {w v : W}
     (hvw : v ∈ K ∙ w) : (K ∙ w).restrictScalars (ZMod 2) ⊓ W₀ = (ZMod 2) ∙ v := by
   ext x
   simp only [Submodule.mem_inf, Submodule.restrictScalars_mem, mem_W₀,
-    mem_span_singleton_zmod_two]
+    mem_span_singleton_iff]
   constructor
   · rintro ⟨hx, hTx⟩
     obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp hx
@@ -92,7 +94,7 @@ theorem fixed_span_pair {w₁ w₂ : W} (h₁ : T w₁ = w₁) (h₂ : T w₂ = 
     (Submodule.span K {w₁, w₂}).restrictScalars (ZMod 2) ⊓ W₀ =
       Submodule.span (ZMod 2) {w₁, w₂} := by
   ext x
-  simp only [Submodule.mem_inf, Submodule.restrictScalars_mem, mem_W₀, mem_span_pair_zmod_two]
+  simp only [Submodule.mem_inf, Submodule.restrictScalars_mem, mem_W₀, mem_span_pair_iff]
   constructor
   · rintro ⟨hx, hTx⟩
     obtain ⟨c₁, c₂, rfl⟩ := Submodule.mem_span_pair.mp hx
@@ -226,10 +228,6 @@ theorem mem_perp_uLine {k : Fin 45} {v : V} : v ∈ perp (uLine k) ↔ herm (uVe
   toFun v := herm v u
   map_add' v v' := herm_add_left v v' u
   map_smul' c v := herm_smul_left c v u
-
-theorem bar_eq_zero_iff {a : K} : bar a = 0 ↔ a = 0 := by
-  revert a
-  decide
 
 theorem perp_uLine_eq_ker (k : Fin 45) : perp (uLine k) = LinearMap.ker (hermL (uVec k)) := by
   ext v

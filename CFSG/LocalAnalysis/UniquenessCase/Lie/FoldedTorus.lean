@@ -3,6 +3,7 @@ module
 public import CFSG.Timmesfeld.Orders.ExceptionalTwistedTorus
 public import CFSG.LocalAnalysis.UniquenessCase.Lie.ExcShared
 public import CFSG.LocalAnalysis.UniquenessCase.Lie.ExcE6
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public noncomputable section
 
@@ -156,11 +157,11 @@ theorem e6_foldedTorus_kernel {K : Type} [Field K] {p : ℕ}
   have h' := torusCoordHom_apply_rootVec_single (R := K)
     (fun i => s (TwistTag.E6.orbitIndex i)) (TwistTag.E6.orbitMin b)
   rw [h, OneMemClass.coe_one, Units.val_one, one_apply_eq_self,
-    rootVec_eq_single_of_isRoot (isRoot_single TwistTag.E6.tag (TwistTag.E6.orbitMin b))] at h'
+    Chevalley.rootVec_eq_basisVec_of_isRoot (isRoot_single TwistTag.E6.tag (TwistTag.E6.orbitMin b))] at h'
   have h'' := congrArg (fun v : RootModule TwistTag.E6.tag K =>
     v (Sum.inr ⟨Pi.single (TwistTag.E6.orbitMin b) 1,
       isRoot_single TwistTag.E6.tag (TwistTag.E6.orbitMin b)⟩)) h'
-  simp only [Finsupp.smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one] at h''
+  simp only [smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one] at h''
   have h3 : (1 : Kˣ) = ∏ i, s (TwistTag.E6.orbitIndex i) ^
       Tag.E6.cartan i (TwistTag.E6.orbitMin b) := Units.ext h''
   rw [h3]

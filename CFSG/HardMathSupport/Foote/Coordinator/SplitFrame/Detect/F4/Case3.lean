@@ -18,18 +18,6 @@ open CFSG.LieType.Steinberg.Adjoint Heis CFSG.HardMathSupport.Foote.Coordinator.
 set_option linter.unusedSectionVars false
 
 
-theorem commPairs_eq_single {α β : Fin Tag.F4.rank → ℤ}
-    (h : ∀ p ∈ commCandidates, p.1 • α + p.2 • β ∈ rootFinset .F4 ↔ p = (1, 1)) :
-    commPairs .F4 α β = [(1, 1)] := by
-  classical
-  have hc : ∀ p ∈ commCandidates, decide (IsRoot Tag.F4 (p.1 • α + p.2 • β)) =
-      decide (p = (1, 1)) := fun p hp => by
-    rw [decide_eq_decide, ← mem_rootFinset (τ := Tag.F4)]
-    exact h p hp
-  unfold commPairs
-  rw [List.filter_congr hc]
-  decide
-
 theorem commPairs_eq_nil {α β : Fin Tag.F4.rank → ℤ}
     (h : ∀ p ∈ commCandidates, p.1 • α + p.2 • β ∉ rootFinset .F4) : commPairs .F4 α β = [] :=
   List.eq_nil_iff_forall_not_mem.2 fun p hp => by
@@ -91,7 +79,7 @@ theorem class_two_conjSub {l : ModGL Tag.F4 K} (hl : l ∈ Pθ Tag.F4 K)
   obtain ⟨t, ht⟩ := mem_rootSubgroup.1 (mem_conjSub_iff.1 hd)
   obtain ⟨C, -, hF⟩ := exists_pinnedX_commFormula_F4_exact isRoot_theta hβ hne1 hne2
   have h1 := hF K s t
-  rw [commPairs_eq_single hP] at h1
+  rw [TwistedFrame.IrredF4Aux.Aux5.commPairs_eq_single_of_unique hP] at h1
   simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one, one_nsmul,
     pow_one] at h1
   rw [← pinnedX_neg Tag.F4 K theta s, ← pinnedX_neg Tag.F4 K β t] at h1
@@ -125,7 +113,7 @@ theorem case_three {H : Subgroup (ModGL Tag.F4 K)} (hH : H ≤ adjointGroup Tag.
     (hnot : ¬ conjSub g (Uθ Tag.F4 K) ≤ XS K) [Finite K] : MPart K H := by
   classical
   have hUH : Uθ Tag.F4 K ≤ H := (Uθ_le_X1 K).trans ((X1_le_XS K).trans hX)
-  have hBH : conjSub g (Uθ Tag.F4 K) ≤ H := conjSub_le_of_mem_of_le hg hUH
+  have hBH : conjSub g (Uθ Tag.F4 K) ≤ H := TwistedFrame.EqTopAux.conjSub_le_of_mem_of_le' hg hUH
   obtain ⟨⟨hθβ, hθβ0⟩, hnr, hne1, hne2, hne3, hne4, hP, hcomm⟩ :=
     case3_data β (mem_rootFinset.2 hβ) hdeg hlong
   have hθβroot : IsRoot Tag.F4 (theta + β) := mem_rootFinset.1 hθβ
@@ -137,7 +125,7 @@ theorem case_three {H : Subgroup (ModGL Tag.F4 K)} (hH : H ≤ adjointGroup Tag.
   rcases case3_dichotomy K hl hβ hlong hdeg with ⟨c, hc, hcM⟩ | hD
   ·
     have hcond : conjSub (q * l) (rootSubgroup Tag.F4 K (theta + β)) ≤ H := by
-      refine conjSub_add_le K isRoot_theta hβ hne1 (commPairs_eq_single hP)
+      refine conjSub_add_le K isRoot_theta hβ hne1 (TwistedFrame.IrredF4Aux.Aux5.commPairs_eq_single_of_unique hP)
         (fun h => hnr (mem_rootFinset.2 h)) ?_ ?_
       · have e : conjSub (q * l) (rootSubgroup Tag.F4 K theta) = Uθ Tag.F4 K :=
           conjSub_eq_of_mem_normalizer (Pθ_le_normalizer_Uθ Tag.F4 K hp)
@@ -174,14 +162,14 @@ theorem case_three {H : Subgroup (ModGL Tag.F4 K)} (hH : H ≤ adjointGroup Tag.
       rw [hBq, hDν, ← conjSub_mul, inv_mul_cancel_left]
     have hB'H : conjSub w (rootSubgroup Tag.F4 K ν) ≤ H := by
       rw [hB'eq]
-      exact conjSub_le_of_mem_of_le (inv_mem hsH) hBH
+      exact TwistedFrame.EqTopAux.conjSub_le_of_mem_of_le' (inv_mem hsH) hBH
     have hB'not : ¬ conjSub w (rootSubgroup Tag.F4 K ν) ≤ XS K := by
       intro hle
       apply hnot
       have e : conjSub g (Uθ Tag.F4 K) = conjSub s (conjSub w (rootSubgroup Tag.F4 K ν)) := by
         rw [hBq, hDν, conjSub_mul]
       rw [e]
-      exact conjSub_le_of_mem_of_le (X1_le_XS K hsX1) hle
+      exact TwistedFrame.EqTopAux.conjSub_le_of_mem_of_le' (X1_le_XS K hsX1) hle
     have hνfacts : -ν ∈ S1set ∧ -ν ∈ sRoots1 ∧ -ν ∈ Deg1 Tag.F4 := by
       rcases hν with rfl | rfl
       · rw [neg_neg]
@@ -216,7 +204,7 @@ theorem case_three {H : Subgroup (ModGL Tag.F4 K)} (hH : H ≤ adjointGroup Tag.
       rw [conjSub_mul, conjSub_mul, hn'neg, neg_neg]
     refine case_two K hX hw'P ?_ ?_
     · rw [hconj]
-      exact conjSub_le_of_mem_of_le (inv_mem hn'H) hB'H
+      exact TwistedFrame.EqTopAux.conjSub_le_of_mem_of_le' (inv_mem hn'H) hB'H
     · intro hle
       apply hB'not
       rw [hconj] at hle
@@ -224,6 +212,6 @@ theorem case_three {H : Subgroup (ModGL Tag.F4 K)} (hH : H ≤ adjointGroup Tag.
           conjSub n' (conjSub n'⁻¹ (conjSub w (rootSubgroup Tag.F4 K ν))) :=
         (conjSub_conjSub_inv n' _).symm
       rw [e]
-      exact conjSub_le_of_mem_of_le hn'XS hle
+      exact TwistedFrame.EqTopAux.conjSub_le_of_mem_of_le' hn'XS hle
 
 end CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.DetectF4

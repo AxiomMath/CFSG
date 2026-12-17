@@ -4,10 +4,13 @@ public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BFiveAPcCover
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BFiveAClasses
 public import CFSG.RankThree.OddKernel.SporadicKernelRestrictionB
 public import Certificates.Certificate13624
-public import Certificates.Certificate13625
-public import Certificates.Certificate13626
-public import Certificates.Certificate13627
 public import CFSG.Monster.Existence.BabyW2Classes
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import Certificates.Kernel.BabyMonster.FiveA.CoverB
+public import CFSG.Certificates.Kernel.BabyMonster.PcFive.Struct
+public import CFSG.Monster.B.Pinned.Primes.FiveWords
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Monster.Existence.DLevelRank
 
 public section
 
@@ -24,7 +27,7 @@ theorem twoBCent_conj {s : B} (h : TwoBCent s) (c : B) : TwoBCent (c * s * c⁻�
   refine ⟨c * t * c⁻¹, ⟨?_, ?_⟩, ?_⟩
   · rw [← MulAut.conj_apply, MulEquiv.orderOf_eq]
     exact ht.1
-  · exact (CFSG.Monster.Existence.natCard_centralizer_eq_of_isConj
+  · exact (natCard_centralizer_eq_of_isConj
       (isConj_iff.2 ⟨c, rfl⟩)).symm.trans ht.2
   · rw [Subgroup.mem_centralizer_singleton_iff] at hts ⊢
     calc c * t * c⁻¹ * (c * s * c⁻¹) = c * (t * s) * c⁻¹ := by group
@@ -58,9 +61,9 @@ theorem twoBCent_targets : ∀ i ∈ CFSG.KC.BM.PcFive.targets,
     simp only [CFSG.KC.BM.PcFive.targets, List.mem_cons, List.not_mem_nil, or_false] at hi ⊢
     omega
   rcases hi' with h | h
-  · obtain ⟨W, hsq, hne, hrk, hcm⟩ := Certificates.certificate13626 i h
+  · obtain ⟨W, hsq, hne, hrk, hcm⟩ := CertificateChecks.KernelBM.FiveA.wits13626 i h
     exact twoBCent_of_inv hsq hne hrk hcm
-  · obtain ⟨W, hsq, hne, hrk, hcm⟩ := Certificates.certificate13627 i h
+  · obtain ⟨W, hsq, hne, hrk, hcm⟩ := CertificateChecks.KernelBM.FiveA.wits13627 i h
     exact twoBCent_of_inv hsq hne hrk hcm
 
 end TwoB
@@ -69,11 +72,11 @@ section Cover
 
 theorem bFiveTwoBCover_holds : BFiveTwoBCover := by
   obtain ⟨hC, hφ⟩ := Certificates.certificate13624
-  obtain ⟨R, F⟩ := Certificates.certificate13625
+  obtain ⟨R, F⟩ := CertificateChecks.KernelBM.FiveA.fact13625_B
   have hfin : Finite B :=
-    Nat.finite_of_card_ne_zero (by rw [CFSG.RankThree.OddKernel.card_B_eq]; norm_num)
+    Nat.finite_of_card_ne_zero (by rw [ComponentClassification.CatLeaf.card_nativeB']; norm_num)
   have hcard : Nat.card B = 5 ^ 6 * 265906014798491276235365154816 := by
-    rw [CFSG.RankThree.OddKernel.card_B_eq]
+    rw [ComponentClassification.CatLeaf.card_nativeB']
     norm_num
   have hm : ¬ 5 ∣ 265906014798491276235365154816 := by norm_num
   exact CFSG.KC.BM.PcFive.forall_of_census R.pcHyp hφ R.z1 hC hcard hm TwoBCent

@@ -21,14 +21,8 @@ section Components
 
 theorem isQuasisimple_longRootSp2 [Finite F] (h4 : 4 ≤ Nat.card F) (a : Fin 2) :
     CFSG.Open.IsQuasisimple (longRootSp2 F 2 a) :=
-  Components.quasisimple_of_equiv (MonoidHom.ofInjective (longBlock_injective a)).symm
+  Open.IsQuasisimple.of_mulEquiv (MonoidHom.ofInjective (longBlock_injective a)).symm
     (CFSG.ClassicalInvolution.Balance.StrongBalance.Linear.isQuasisimple_SL_of_two_le le_rfl h4)
-
-theorem fixedGroup_conj_eq {G : Type*} [Group G] (x : G) :
-    fixedGroup (MulAut.conj x) = Subgroup.centralizer ({x} : Set G) := by
-  ext y
-  rw [mem_fixedGroup, Subgroup.mem_centralizer_singleton_iff, MulAut.conj_apply,
-    mul_inv_eq_iff_eq_mul, commute_iff_eq, eq_comm]
 
 theorem longInv_one_eq : longInv F 2 1 = negOne * longInv F 2 0 := by
   refine mat_injective ?_
@@ -69,10 +63,10 @@ theorem isComponentOf_longRootSp2 [Finite F] (h2 : (2 : F) ≠ 0) (h4 : 4 ≤ Na
   have hnormal := IsLongRootSp2.normal_subgroupOf_centralizer h2 (isLongRootSp2_standard a)
   have hle := (isClassicalSL2_longRootSp2 h2 a).le_centralizer
   obtain rfl | rfl : a = 0 ∨ a = 1 := by fin_cases a <;> simp
-  · exact ⟨hle, CFSG.ClassicalInvolution.isSubnormal_of_normal_subgroupOf hle hnormal,
+  · exact ⟨hle, Quasithin.A3.subnormal_of_normal hle hnormal,
       isQuasisimple_longRootSp2 h4 0⟩
   · rw [centralizer_longInv_one] at hnormal hle
-    exact ⟨hle, CFSG.ClassicalInvolution.isSubnormal_of_normal_subgroupOf hle hnormal,
+    exact ⟨hle, Quasithin.A3.subnormal_of_normal hle hnormal,
       isQuasisimple_longRootSp2 h4 1⟩
 
 end Components
@@ -126,13 +120,6 @@ theorem conjSp_eq_of_mul_eq (A : gsp 2 F) {y z : StatedSp 2 F}
   rw [mat_conjSp, h, mul_assoc, simMat_mul, mul_one]
 
 theorem formJ_eq_gram : formJ 2 F = gram F 2 := rfl
-
-theorem fieldSp_eq_self {σ : F ≃+* F} (hσ : ∀ c, σ c = c) (y : StatedSp 2 F) :
-    fieldSp 2 F σ y = y := by
-  refine mat_injective ?_
-  rw [mat_apply, coe_fieldSp, ← mat_apply]
-  ext r t
-  simp [hσ]
 
 end Matrices
 

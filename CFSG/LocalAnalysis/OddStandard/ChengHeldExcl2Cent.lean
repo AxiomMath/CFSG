@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.ChengHeldExcl2Basic
 public import CFSG.LocalAnalysis.OddStandard.ChengHeldSec1Final
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -59,7 +60,7 @@ theorem mem_mul_center_of_comm_pi {a : G} (ha : a ∈ A)
     · rw [pow_two, ← QuotientGroup.mk_mul, hp2, QuotientGroup.mk_one]
     · intro h1
       exact K.pi_not_mem_center ((QuotientGroup.eq_one_iff p).mp h1)
-  have hcc := CFSG.Sporadic.HN.Local.card_conj_mul_card_centralizer
+  have hcc := card_isConj_mul_card_centralizer
     (QuotientGroup.mk p : ↥A ⧸ center ↥A)
   rw [hcard _ hord, K.h.card_quotient] at hcc
   have hCp : IsPGroup 2 (centralizer {(QuotientGroup.mk p : ↥A ⧸ center ↥A)}) :=
@@ -119,7 +120,7 @@ theorem mem_X_of_mem_center {z : G} (hz : z ∈ A ⊓ centralizer (A : Set G)) {
   have hp : IsPGroup 2 (zpowers z) := by
     obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 (orderOf_dvd_of_pow_eq_one hzk)
     exact IsPGroup.of_card (n := j) (by rw [Nat.card_zpowers, hj])
-  obtain ⟨P, hP, hzP⟩ := exists_isSylowOf_of_le hp (zpowers_le.2 hz)
+  obtain ⟨P, hP, hzP⟩ := ONanRec.exists_isSylowOf_of_le' hp (zpowers_le.2 hz)
   obtain ⟨c, hcZ, hc⟩ := hsyl.exists_mem_conj hP
   have h1 := (hc z).1 (hzP (mem_zpowers z))
   have hcz : c⁻¹ * z * c = z := by

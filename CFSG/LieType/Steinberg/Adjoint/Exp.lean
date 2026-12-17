@@ -2,6 +2,7 @@ module
 
 public import Mathlib.RingTheory.Nilpotent.Exp
 public import Mathlib.Algebra.Algebra.Bilinear
+import Mathlib.Algebra.Ring.GeomSum
 
 public noncomputable section
 
@@ -124,3 +125,14 @@ theorem commutator_exp' {a b z u : A} (ha : IsNilpotent a) (hb : IsNilpotent b)
           mul_assoc, exp_mul_exp_neg_self hb, mul_one]
 
 end CFSG.LieType.Steinberg.Adjoint
+
+end
+
+namespace CFSG.Quasithin.Vol2.Ch10.SecC.C10KH
+
+public theorem _root_.CFSG.LocalAnalysis.UniquenessCase.PartTwo.s16h_three_dvd_two_pow_sq_sub_one {n : ℕ} : 3 ∣ (2 ^ n) ^ 2 - 1 := by
+  have h : (2 ^ n) ^ 2 = 4 ^ n := by rw [← pow_mul, mul_comm, pow_mul]; norm_num
+  rw [h]
+  simpa using Nat.sub_one_dvd_pow_sub_one 4 n
+
+end CFSG.Quasithin.Vol2.Ch10.SecC.C10KH

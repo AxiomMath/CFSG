@@ -4,6 +4,7 @@ public import Certificates.Kernel.D4QK.Bind
 public import Certificates.Kernel.S63K.I21111
 public import CFSG.Certificates.Kernel.SporSch.Co1BfsSegSound
 public import CFSG.Certificates.Kernel.D4QK.TabSound
+import CFSG.Certificates.Kernel.SporSch.PairJ3FaithSound
 
 public section
 
@@ -30,7 +31,7 @@ theorem eltsP :
     Nat.beq (GZ 0) ZE = true := by
   have h := elts
   unfold eltsK at h
-  simp only [bAnd_eq', Bool.and_eq_true] at h
+  simp only [CFSG.KC.C690.gcBA, Bool.and_eq_true] at h
   exact h
 
 theorem hone : oneK = idP := by rw [Nat.eq_of_beq_eq_true eltsP.2.2.2.2.2.1, idM_eq]
@@ -58,7 +59,7 @@ theorem hs0i : s0iA = unpackR 24 S0I := by rw [s0iA, hs0, mulWK_eq]; rfl
 theorem zpowP : (∀ i < 7, eqM (ZP i) (powK ZE i) = true) ∧ eqM (powK ZE 7) oneK = true := by
   have h := zpow
   unfold zpowK at h
-  rw [bAnd_eq', Bool.and_eq_true, allN_iff'] at h
+  rw [CFSG.KC.C690.gcBA, Bool.and_eq_true, CFSG.KS.SporSch.M24.MatL.allN_iff] at h
   exact h
 
 theorem zP : ∀ i < 7, unpackR 24 (ZP i) = unpackR 24 (powK ZE i) :=
@@ -69,24 +70,21 @@ theorem z7 : unpackR 24 (powK ZE 7) = unpackR 24 oneK := eqM_iff.1 zpowP.2
 theorem phi_eq (U V : Nat) : phiArr (unpackR 24 U) (unpackR 24 V) =
     Array.ofFn (n := 14) fun j => unpackR 24 (phK ZP U V j.val) := phiArr_eq hone hz zP z7 U V
 
-theorem ofFn14_get (G : Nat → Nat) {l : Nat} (hl : l < 14) :
-    (Array.ofFn (n := 14) fun j => unpackR 24 (G j.val))[l]! = unpackR 24 (G l) := ofFn_get G hl
-
 theorem hq : ∀ l < 14, qGensA[l]! = unpackR 24 (GQ l) := fun l hl => by
-  rw [qGensA, hy1, hy2, phi_eq, ofFn14_get _ hl]
-  exact (eqM_iff.1 (allN_iff'.1 gq l hl)).symm
+  rw [qGensA, hy1, hy2, phi_eq, CFSG.KC.D4QK.ofFn_get _ hl]
+  exact (eqM_iff.1 (CFSG.KS.SporSch.M24.MatL.allN_iff.1 gq l hl)).symm
 
 theorem hqA : qGensA = Array.ofFn (n := 14) fun l => unpackR 24 (GQ l.val) := by
   rw [qGensA, hy1, hy2, phi_eq]
   refine congrArg (fun f => Array.ofFn (n := 14) f) (funext fun l => ?_)
-  exact (eqM_iff.1 (allN_iff'.1 gq l.val l.isLt)).symm
+  exact (eqM_iff.1 (CFSG.KS.SporSch.M24.MatL.allN_iff.1 gq l.val l.isLt)).symm
 
 theorem hqi : ∀ l < 14, mulR qGensA[l]! qGensInvA[l]! = oneR := fun l hl => by
-  rw [hq l hl, qGensInvA, hy1i, hy2, phi_eq, ofFn14_get _ hl, mulWK_eq, oneR_eqK hone]
-  exact eqM_iff.1 (allN_iff'.1 gqi l hl)
+  rw [hq l hl, qGensInvA, hy1i, hy2, phi_eq, CFSG.KC.D4QK.ofFn_get _ hl, mulWK_eq, oneR_eqK hone]
+  exact eqM_iff.1 (CFSG.KS.SporSch.M24.MatL.allN_iff.1 gqi l hl)
 
 theorem hqiv : ∀ l < 14, ∃ GI, qGensInvA[l]! = unpackR 24 GI := fun l hl =>
-  ⟨_, by rw [qGensInvA, hy1i, hy2, phi_eq, ofFn14_get _ hl]⟩
+  ⟨_, by rw [qGensInvA, hy1i, hy2, phi_eq, CFSG.KC.D4QK.ofFn_get _ hl]⟩
 
 theorem hs : ∀ l < 14, sGensA[l]! = unpackR 24 (GS l) := fun l hl => by
   have e1 : cmA y1A y1iA = unpackR 24 C1 := by
@@ -95,8 +93,8 @@ theorem hs : ∀ l < 14, sGensA[l]! = unpackR 24 (GS l) := fun l hl => by
   have e2 : cmA y2A y2A = unpackR 24 C2 := by
     rw [cmA, hy2, hs0, hs0i, mulWK_eq, mulWK_eq, mulWK_eq]
     rfl
-  rw [sGensA, e1, e2, phi_eq, ofFn14_get _ hl]
-  exact (eqM_iff.1 (allN_iff'.1 gs l hl)).symm
+  rw [sGensA, e1, e2, phi_eq, CFSG.KC.D4QK.ofFn_get _ hl]
+  exact (eqM_iff.1 (CFSG.KS.SporSch.M24.MatL.allN_iff.1 gs l hl)).symm
 
 theorem hsiv : ∀ l < 14, sGensInvA[l]! = unpackR 24 (phK ZP C1I C2I l) := fun l hl => by
   have e1 : cmiA y1A y1iA = unpackR 24 C1I := by
@@ -105,18 +103,18 @@ theorem hsiv : ∀ l < 14, sGensInvA[l]! = unpackR 24 (phK ZP C1I C2I l) := fun 
   have e2 : cmiA y2A y2A = unpackR 24 C2I := by
     rw [cmiA, hy2, hs0, hs0i, mulWK_eq, mulWK_eq, mulWK_eq]
     rfl
-  rw [sGensInvA, e1, e2, phi_eq, ofFn14_get _ hl]
+  rw [sGensInvA, e1, e2, phi_eq, CFSG.KC.D4QK.ofFn_get _ hl]
 
 theorem hsi : ∀ l < 14, mulR sGensA[l]! sGensInvA[l]! = oneR := fun l hl => by
   rw [hs l hl, hsiv l hl, mulWK_eq, oneR_eqK hone]
-  exact eqM_iff.1 (allN_iff'.1 gsi l hl)
+  exact eqM_iff.1 (CFSG.KS.SporSch.M24.MatL.allN_iff.1 gsi l hl)
 
 theorem invsP : eqM (mulWK ZE (ZP 6)) oneK = true ∧ eqM (mulWK R0 R0) oneK = true ∧
     eqM (mulWK S0 S0I) oneK = true ∧ eqM (mulWK Y1 Y1I) oneK = true ∧
     eqM (mulWK Y2 Y2) oneK = true := by
   have h := invs
   unfold invsK at h
-  simp only [bAnd_eq', Bool.and_eq_true] at h
+  simp only [CFSG.KC.C690.gcBA, Bool.and_eq_true] at h
   exact h
 
 theorem hz6 : zPowA[6]! = unpackR 24 (ZP 6) := by

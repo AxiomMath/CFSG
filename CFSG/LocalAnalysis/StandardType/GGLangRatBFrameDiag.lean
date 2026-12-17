@@ -41,7 +41,6 @@ public import CFSG.RankThree.PartOne.KC.OrthogonalD4WitnessEven
 public import CFSG.RankThree.PartOne.KC.OrthogonalD4WitnessOdd
 public import CFSG.RankThree.PartOne.KC.UnitaryHigherCrossPrimeTorus
 public import CFSG.RankThree.PartOne.KC.UnitaryPlaneEndpoints
-public import CFSG.RankThree.PartOne.KD4T.Certs
 public import CFSG.RankThree.PartOne.KE.SLnShape
 public import CFSG.RankThree.PartOne.KE.StabGeneral
 public import CFSG.RankThree.PartOne.N143.Weyl613Defs
@@ -51,10 +50,7 @@ public import CFSG.RankThree.PartOne.S11d.OutLinear
 public import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 public import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.InnExcSuNHom
 import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwNotAll24CentreHom
 import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwNotAll24ConnGenFrame
@@ -101,17 +97,6 @@ private lemma langRatBD_transvection_congr {n : ℕ} {K : Type} [Field K] {i i' 
   subst hj
   exact Subtype.ext rfl
 
-private lemma langRatBD_diagUnitOne_fix_HSL {Ω : Type} [Field Ω] (s ζ : Ωˣ) :
-    CFSG.RankThree.Classical.conjSL (CFSG.RankThree.Classical.diagUnitOne s) (HSL ζ) =
-      HSL ζ := by
-  refine Subtype.ext ?_
-  rw [CFSG.RankThree.Classical.coe_conjSL, CFSG.RankThree.Classical.coe_diagUnitOne,
-    CFSG.RankThree.Classical.coe_diagUnitOne_inv, CFSG.LieType.Chevalley.coe_HSL]
-  have hs : (s : Ω) * (s : Ω)⁻¹ = 1 := mul_inv_cancel₀ s.ne_zero
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
-  linear_combination (ζ : Ω) * hs
-
 theorem langRatB_frame_diag
     {τ : Tag} (hτ : SimplyLacedTag τ) {L : Type} [Field L] [IsAlgClosed L] {ν : ℕ}
     {ψ : SL(ν, L) →* ModGL τ L} {σ : Fin ν → Fin ν → Fin τ.rank → ℤ} (hψ : IsSLFrame ψ σ)
@@ -150,7 +135,7 @@ theorem langRatB_frame_diag
   have hHSL : φ (HSL u) = rootSL2 τ L (σ x y) (HSL u) := by
     have h1 := DFunLike.congr_fun hs (HSL u)
     simp only [MonoidHom.comp_apply] at h1
-    rw [langRatBD_diagUnitOne_fix_HSL] at h1
+    rw [SCFourCover.diagUnitOne_fix_HSL] at h1
     exact h1
   have hXeq : X = slEmbed e he (HSL u) := by
     apply Subtype.ext

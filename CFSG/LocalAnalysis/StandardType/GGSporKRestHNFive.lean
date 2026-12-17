@@ -1,8 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSporKRestClosure
-public import Certificates.Certificate1023016
 public import CFSG.Sporadic.Bridge.HNSurj
+import Certificates.Kernel.HN1023016.Facts
 
 public section
 
@@ -13,6 +13,6 @@ theorem sporKRest_cover_HN_5 :
   obtain ⟨e⟩ := CFSG.Sporadic.Bridge.HN.nonempty_mulEquiv
   exact @SporKRestCover.of_mulEquiv Blueprint.NativeSporadic.HN
     (TauCeti.CFSGIndex.sporadic .HN).Group inferInstance inferInstance e 5
-    Certificates.certificate1023016
+    CertificateChecks.KernelHN1023016.sporKRest_cover_HN_5_native
 
 end CFSG.StandardType.SporadicShape

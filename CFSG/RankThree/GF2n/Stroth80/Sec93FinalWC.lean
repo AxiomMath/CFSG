@@ -56,7 +56,7 @@ theorem sec93f_conj_eq_of_wc (hc : Ctx M Q Z B) {t : G} {Z0 : Subgroup G} (hZ0M 
     (Subgroup.mem_normalizer_iff.mp (hc.hyp.Q_normal.2 hm) y).mp hy
   have hZn : ∀ m ∈ M, ∀ y ∈ Z, m * y * m⁻¹ ∈ Z := fun m hm y hy =>
     (Subgroup.mem_normalizer_iff.mp (hc.hyp.Z_normal.2 hm) y).mp hy
-  have hZV : Z ≤ V := sec39_Z_le_Vt
+  have hZV : Z ≤ V := aux_Z_le_Vt
   have hwQ : g * u * g⁻¹ ∉ Q := by
     intro h
     apply huQ
@@ -71,7 +71,7 @@ theorem sec93f_conj_eq_of_wc (hc : Ctx M Q Z B) {t : G} {Z0 : Subgroup G} (hZ0M 
       rfl
     calc conjSubgroup g V = conjSubgroup g (⁅Q, Subgroup.zpowers u⁆ ⊔ Z) := by rw [h1]
       _ = ⁅Q, Subgroup.zpowers (g * u * g⁻¹)⁆ ⊔ Z := by
-          rw [conjSubgroup_sup', conjSubgroup_commutator, hc.conj_Q_eq hg, hc.conj_Z_eq hg, hz]
+          rw [Tim77.conjSubgroup_sup_t77, conjSubgroup_commutator, hc.conj_Q_eq hg, hc.conj_Z_eq hg, hz]
       _ = V := h2
   have hVconj : ∀ v ∈ V, g⁻¹ * v * g ∈ V := fun v hv => by
     have : v ∈ conjSubgroup g V := by rw [hVg]; exact hv
@@ -123,7 +123,7 @@ theorem sec93f_conj_eq_of_wc (hc : Ctx M Q Z B) {t : G} {Z0 : Subgroup G} (hZ0M 
     have hz0 : g⁻¹ * x * g ∈ Z0 := mem_conjSubgroup.mp hx
     have h2 := hall _ hz0
     simpa [mul_assoc] using h2
-  exact Subgroup.eq_of_le_of_card_ge hle (by rw [card_conjSubgroup])
+  exact Subgroup.eq_of_le_of_card_ge hle (by rw [natCard_conjSubgroup])
 
 end Main
 

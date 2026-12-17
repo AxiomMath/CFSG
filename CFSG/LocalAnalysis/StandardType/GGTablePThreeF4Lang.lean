@@ -5,7 +5,6 @@ import CFSG.LocalAnalysis.StandardType.GGTablePThreeF4KernelB
 import CFSG.LocalAnalysis.StandardType.GGTablePThreeF4A2A2
 import CFSG.HardMathSupport.Dickson.Bal207.FamF42Class
 import CFSG.HardMathSupport.Solomon.Coordinator.I271HoldsBase
-import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Certs
 import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.SRTReeF4
 import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.D4Graph.Transfer
 import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcAssemblyFG
@@ -18,7 +17,6 @@ import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyU3Top
 import CFSG.Quasithin.Background.A3Structure314Defs
 import CFSG.Quasithin.Background.C1PackS15212C
 import CFSG.Quasithin.Background.C1PackS1531Top
-import CFSG.Quasithin.Background.E3
 import CFSG.Quasithin.Background.E3Nprime
 import CFSG.Quasithin.Background.E3Uniq
 import CFSG.Quasithin.Background.F918H5
@@ -79,13 +77,13 @@ theorem langF4_comp_cases
       rootDiagUnit_one]
   rcases CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KSF4Std.classify_kernel2 k hk3 hk0 with
     hB | hA2
-  · exact Or.inr (langF4_comp_kernelB S hT hap hω3 hω1 hak hB i)
+  · exact Or.inr (langF4_comp_kernelB_aux S hT hap hω3 hω1 hak hB i)
   · by_cases hq2 : S.D.q = 2
     · exfalso
-      exact CFSG.HardMathSupport.Solomon.LocalBalance.Lemma27Ns.I1433.not_isSolvable_of_isQuasisimple'
+      exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable
         hqs (CFSG.HardMathSupport.Dickson.Bal207.FamF42.isSolvable_rationalComponent_of_a2a2
           S hT hap hω3 hω1 hk3 hk0 hak hA2 hq2 i)
-    · refine Or.inl (langF4_a2a2_two_comp S hT hap h1 hω3 hω1 hak hA2 ?_ i)
+    · refine Or.inl (langF4_a2a2_two_comp_aux S hT hap h1 hω3 hω1 hak hA2 ?_ i)
       have h2dvd : 2 ∣ S.D.q := (CharP.cast_eq_zero_iff L 2 S.D.q).1 S.hqpow.2
       obtain ⟨r, e, hr, hre⟩ := (isPrimePow_iff_pow_succ S.D.q).1 S.hqpow.1
       have h2r : 2 ∣ r := Nat.Prime.dvd_of_dvd_pow Nat.prime_two (hre ▸ h2dvd)

@@ -249,3 +249,19 @@ open CFSG.KGroups.Sp6 CFSG.Quasithin.G2U
       else !hs.contains (mulC (mulC x (vOf (qbits x))) (invC cG1))) == 0
 
 end CFSG.AGLEmbedding.KFactProofs.Sp62Local
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.TenNineOneThree
+open CFSG.AGLEmbedding.KFactProofs.Sp62Local
+
+public theorem genB_cSg : genB cSg = true := by decide
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.TenNineOneThree
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.TenThirteen.TwelveSigma
+open CFSG.AGLEmbedding.KFactProofs.Sp62Local
+
+public theorem genB_cIo : genB cIo = true := by decide
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.TenThirteen.TwelveSigma

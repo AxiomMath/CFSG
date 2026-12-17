@@ -5,6 +5,8 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Type
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type
 
 public section
 
@@ -34,18 +36,18 @@ theorem eq_one_of_comm_alt (τ : P7) (h : ∀ g : alternatingGroup (Fin 7), τ *
     simp
   have hci : c i = a := by
     simp [c, swap_apply_of_ne_of_ne (Ne.symm hai) (Ne.symm hbi)]
-  have hsupp : i ∈ c.support := by
-    rw [mem_support, hci]
+  have hsupp : i ∈ c.supportFinset := by
+    rw [mem_supportFinset_iff, hci]
     exact hai
-  have hmem : τ i ∈ (τ * c * τ⁻¹).support := by
-    rw [support_conj]
+  have hmem : τ i ∈ (τ * c * τ⁻¹).supportFinset := by
+    rw [supportFinset_conj]
     exact Finset.mem_map_of_mem _ hsupp
   rw [hconj] at hmem
-  have hsub : c.support ≤ ({i, a} : Finset (Fin 7)) ⊔ {a, b} := by
-    refine (support_mul_le _ _).trans ?_
+  have hsub : c.supportFinset ≤ ({i, a} : Finset (Fin 7)) ⊔ {a, b} := by
+    refine (supportFinset_mul_subset _ _).trans ?_
     refine sup_le_sup ?_ ?_
-    · rw [support_swap (Ne.symm hai)]
-    · rw [support_swap hab]
+    · rw [supportFinset_swap (Ne.symm hai)]
+    · rw [supportFinset_swap hab]
   have := hsub hmem
   rw [Finset.mem_union] at this
   simp only [Finset.mem_insert, Finset.mem_singleton] at this
@@ -62,9 +64,6 @@ theorem eq_one_of_comm_alt (τ : P7) (h : ∀ g : alternatingGroup (Fin 7), τ *
 @[expose] def b1 : P7 := swap 0 1 * swap 2 4
 @[expose] def a2 : P7 := c[0, 2, 1, 3] * swap 4 5
 @[expose] def b2 : P7 := swap 0 1 * swap 4 5
-
-theorem ct_swap {i j : Fin 7} (h : i ≠ j) : (swap i j).cycleType = {2} := by
-  rw [(isCycle_swap h).cycleType, card_support_swap h]
 
 theorem ct1 : s1.cycleType = {2} := ct_swap (by decide)
 
@@ -95,9 +94,9 @@ theorem cycleType_of_invol (σ : P7) (h2 : σ * σ = 1) (h1 : σ ≠ 1) :
     exact (Nat.dvd_prime Nat.prime_two).1 hdvd |>.resolve_left (by omega)
   have hrep : σ.cycleType = Multiset.replicate (Multiset.card σ.cycleType) 2 :=
     Multiset.eq_replicate_card.2 hall
-  have hsum : σ.cycleType.sum = σ.support.card := sum_cycleType σ
-  have hsupp : σ.support.card ≤ 7 := by
-    have := Finset.card_le_univ σ.support
+  have hsum : σ.cycleType.sum = σ.supportFinset.card := sum_cycleType σ
+  have hsupp : σ.supportFinset.card ≤ 7 := by
+    have := Finset.card_le_univ σ.supportFinset
     simpa using this
   set k := Multiset.card σ.cycleType with hk
   have hsum' : σ.cycleType.sum = 2 * k := by

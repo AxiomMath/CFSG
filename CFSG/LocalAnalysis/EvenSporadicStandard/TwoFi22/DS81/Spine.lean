@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.Main
 public import CFSG.RankThree.PartOne.KP.SporadicRankFi22
 public import CFSG.LieType.SteinbergBROddSylowCore
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Common.Centralizer
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Monster.B.Fischer.Fi22Model
 
 public section
 
@@ -26,7 +28,7 @@ theorem index_inner_eq_two
   obtain ⟨e⟩ := hQ
   have hc : Nat.card (Outer (L ⧸ center L)) = 2 := by
     rw [CFSG.LieType.SteinbergBR.OddSylow.card_outer_congr e]
-    exact CFSG.RankThree.PartOne.card_outer_fi22_carrier
+    exact ComponentClassification.CatalogueOuterTwoPart.card_outer_fi22
   exact hc
 
 theorem relIndex_sup_centralizer_le_two
@@ -93,7 +95,7 @@ theorem exists_surjective_automizer
     rw [index_inner_eq_two hQ] at hrel
     have hne1 : I.relIndex θ.range ≠ 1 := fun h1 =>
       hgI (Subgroup.relIndex_eq_one.1 h1 hgR)
-    have hne0 : I.relIndex θ.range ≠ 0 := relIndex_ne_zero_of_finite _ _
+    have hne0 : I.relIndex θ.range ≠ 0 := relIndex_ne_zero_of_finite' _ _
     have hidx : θ.range.index = 1 := by
       have h0 : θ.range.index ≠ 0 := Subgroup.index_ne_zero_of_finite
       have h2 : 2 * θ.range.index ≤ 2 :=

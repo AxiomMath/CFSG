@@ -184,17 +184,8 @@ theorem dvd_card_range_of_ker {G H : Type*} [Group G] [Finite G] [Group H] (f : 
     exact hq2 ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_two).1 h1)
   · exact hr
 
-theorem card_le_of_isElemAbelian_of_isCyclic {G : Type*} [Group G] [Finite G] {q : ℕ}
-    (hq : q.Prime) {E : Subgroup G} (hE : CFSG.Open.IsElemAbelian q E) (hc : IsCyclic E) :
-    Nat.card E ≤ q := by
-  obtain ⟨g, hg⟩ := hc.exists_generator
-  have h1 : Nat.card E = orderOf g := (orderOf_eq_card_of_forall_mem_zpowers hg).symm
-  have h2 : orderOf g ∣ q := orderOf_dvd_of_pow_eq_one (Subtype.ext (by simpa using hE.2 _ g.2))
-  rw [h1]
-  exact Nat.le_of_dvd hq.pos h2
-
 theorem false_of_cyclic (h : KF135Hyp S p P x u V) (hP : P ≤ inner S)
     (hc : ∀ E : Subgroup S, CFSG.Open.IsElemAbelian p E → IsCyclic E) : False :=
-  false_of_rankLE1 h hP fun E hE => card_le_of_isElemAbelian_of_isCyclic h.prime hE (hc E hE)
+  false_of_rankLE1 h hP fun E hE => StandardType.ggL45NtVacSz_card_le_of_isElemAbelian_of_isCyclic h.prime hE (hc E hE)
 
 end CFSG.RankThree.PartTwo.Sec13.KF135Proof.FamOdd

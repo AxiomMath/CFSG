@@ -138,7 +138,7 @@ theorem le_normalizer_thompsonJ (h4 : Lemma14_7_4_two_three)
   have hJQ : thompsonJ T ≤ pCoreOf 2 (hY T L V₂ Y) := by
     rw [C.pCoreOf_hY_eq h4 hQ]
     exact le_inf (B6.thompsonJ_le T) (C.thompsonJ_le_centralizer h4 hQ hsolv)
-  have he := B6.thompsonJ_eq_of_le hJQ (pCoreOf_le_of_le C.hyp le_sup_right)
+  have he := GammaExtra.thompsonJ_eq_of_le hJQ (pCoreOf_le_of_le C.hyp le_sup_right)
   rw [← he]
   intro x hx
   exact CFSG.Quasithin.normalizer_le_normalizer_thompsonJ _ (le_normalizer_pCoreOf 2 _ hx)

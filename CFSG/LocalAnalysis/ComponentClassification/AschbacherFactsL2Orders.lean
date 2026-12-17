@@ -2,6 +2,8 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2Triple
 public import CFSG.Assembly.LowTwoRankDefs
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -81,20 +83,10 @@ theorem psl2_orderOf_le (F : Type) [Field F] [Finite F] (x : PSL2 F) :
   rw [← orderOf_injective _ Matrix.ProjectiveSpecialLinearGroup.toPGL_injective x]
   exact pgl2_orderOf_le F _
 
-theorem alternating_four_pow : ∀ y : alternatingGroup (Fin 4), y ^ 2 = 1 ∨ y ^ 3 = 1 := by
-  decide
-
-theorem perm_four_pow : ∀ y : Equiv.Perm (Fin 4), y ^ 3 = 1 ∨ y ^ 4 = 1 := by
-  decide
-
-theorem alternating_five_pow :
-    ∀ y : alternatingGroup (Fin 5), y ^ 2 = 1 ∨ y ^ 3 = 1 ∨ y ^ 5 = 1 := by
-  decide +kernel
-
 theorem orderOf_dvd_of_equiv_alternating_four {M : Type*} [Group M]
     (e : M ≃* alternatingGroup (Fin 4)) (x : M) : orderOf x ∣ 2 ∨ orderOf x ∣ 3 := by
   rw [← MulEquiv.orderOf_eq e x]
-  rcases alternating_four_pow (e x) with h | h
+  rcases alt4_pow (e x) with h | h
   · exact Or.inl (orderOf_dvd_of_pow_eq_one h)
   · exact Or.inr (orderOf_dvd_of_pow_eq_one h)
 
@@ -109,7 +101,7 @@ theorem orderOf_dvd_of_equiv_alternating_five {M : Type*} [Group M]
     (e : M ≃* alternatingGroup (Fin 5)) (x : M) :
     orderOf x ∣ 2 ∨ orderOf x ∣ 3 ∨ orderOf x ∣ 5 := by
   rw [← MulEquiv.orderOf_eq e x]
-  rcases alternating_five_pow (e x) with h | h | h
+  rcases alt_five_orders (e x) with h | h | h
   · exact Or.inl (orderOf_dvd_of_pow_eq_one h)
   · exact Or.inr (Or.inl (orderOf_dvd_of_pow_eq_one h))
   · exact Or.inr (Or.inr (orderOf_dvd_of_pow_eq_one h))

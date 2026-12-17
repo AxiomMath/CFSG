@@ -32,11 +32,6 @@ theorem le_two_of_two_pow_dvd {q m : ℕ} (hq : q % 8 = 3 ∨ q % 8 = 5)
     exact (Nat.mul_div_cancel' this).symm
   omega
 
-theorem card_statedProj_statedSL_two_of_odd {F : Type} [Field F] [Finite F]
-    (hF : Odd (Nat.card F)) :
-    Nat.card (StatedProj (StatedSL 2 F)) = Nat.card F * (Nat.card F ^ 2 - 1) / 2 :=
-  CFSG.Open.StatedAPI.card_statedProj_statedSL_two_of_odd hF
-
 theorem isMulCommutative_of_card_le_four {T : Type} [Group T] [Finite T] (hT : IsPGroup 2 T)
     (h : Nat.card T ≤ 4) : IsMulCommutative T := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -63,7 +58,7 @@ theorem isMulCommutative_of_isPGroup_psl2 {K : Type} [Group K] {F : Type} [Field
     rw [Nat.odd_iff]
     omega
   have hcard : Nat.card K = Nat.card F * (Nat.card F ^ 2 - 1) / 2 := by
-    rw [Nat.card_congr e.toEquiv, card_statedProj_statedSL_two_of_odd hodd]
+    rw [Nat.card_congr e.toEquiv, Open.StatedAPI.card_statedProj_statedSL_two_of_odd hodd]
   obtain ⟨m, hm⟩ := (IsPGroup.iff_card).1 hT
   have hdvd : Nat.card T ∣ Nat.card K := Subgroup.card_subgroup_dvd_card T
   rw [hm, hcard] at hdvd

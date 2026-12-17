@@ -31,7 +31,7 @@ theorem exists_conj_ss_c₁ (hS : Setting310 A R g T V₀) (hD : IIbData A R T V
     rw [← hfc, ← hfa, ← hfz, ← map_commutatorElement, commutatorElement_def, IIbSyl.comm_c1_a]
   have hz1 : z₀ ≠ 1 := hD.outer.z_ne
   have hV_comm : ∀ y ∈ R ⊔ T, ⁅y, a⁆ = 1 := fun y hy => by
-    rw [commutatorElement_def, hS.comm hy (mem_sup_left haR)]
+    rw [commutatorElement_def, hS.comm hy (Subgroup.mem_sup_left haR)]
     group
   set c₂ := b * c₁ * b⁻¹ with hc₂
   have hc₂P : c₂ ∈ P := (mem_normalizer_iff.mp hbP c₁).mp hc₁P
@@ -48,7 +48,7 @@ theorem exists_conj_ss_c₁ (hS : Setting310 A R g T V₀) (hD : IIbData A R T V
     have h1 : c₁ * c₁ = 1 := by rw [← hfc, ← map_mul, IIbSyl.c1_facts.2.1, map_one]
     calc c₂ * c₂ = b * (c₁ * c₁) * b⁻¹ := by rw [hc₂]; group
       _ = 1 := by rw [h1]; group
-  obtain ⟨m₂, hm₂⟩ : c₂ ∈ f.range := hfrange ▸ mem_sup_left hc₂P
+  obtain ⟨m₂, hm₂⟩ : c₂ ∈ f.range := hfrange ▸ Subgroup.mem_sup_left hc₂P
   have hm₂P : m₂ ∈ IIbSyl.P := by
     have h1 : f m₂ ∈ IIbSyl.P.map f := by rw [hfP, hm₂]; exact hc₂P
     obtain ⟨m', hm', he⟩ := h1
@@ -134,7 +134,7 @@ theorem isConj_z₀_c₁ (hGold : Asc76X.GoldschmidtTheoremA)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   by_contra hnc
   obtain ⟨f, -, -, hfS0, -, -, -, -, -, hfa, -, -⟩ := hD.emb
-  obtain ⟨S, hS₁⟩ := Asc76X.exists_sylow_eq_of_isSylowOf_top hD.sylow
+  obtain ⟨S, hS₁⟩ := LocalAnalysis.RankThreeUC.Section5.NotIsPrimePowTwoPowSubOne.exists_sylow_coe hD.sylow
   have hzV₀ : z₀ ∈ V₀ := hD.outer.z_mem
   have hz1 : z₀ ≠ 1 := hD.outer.z_ne
   have hWS : V₀ ≤ (S : Subgroup G) := hS₁ ▸ hD.S₁_le_of_V₀ hS
@@ -156,7 +156,7 @@ theorem isConj_z₀_c₁ (hGold : Asc76X.GoldschmidtTheoremA)
     exact mem_map_of_mem f (MonoidHom.mem_ker.mpr IIbSyl.chi_eq_one.2.2.1)
   have haR : a ∈ R := hD.outer.r_mem
   have ha := (hS.goldschmidt_X hGold S hWS hWab hWcl hW1).2 a (hS₁ ▸ haX.1) haX.2
-    (by rw [sq]; exact hS.mul_self (mem_sup_left haR))
+    (by rw [sq]; exact hS.mul_self (Subgroup.mem_sup_left haR))
   have h1 : a ∈ R ⊓ V₀ := mem_inf.mpr ⟨haR, ha⟩
   rw [hS.inf_R_V₀, mem_bot] at h1
   exact hD.outer.r_ne h1

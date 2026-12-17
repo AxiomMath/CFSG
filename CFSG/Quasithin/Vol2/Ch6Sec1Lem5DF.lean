@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch6Sec1Lem5DA
 public import CFSG.Quasithin.Vol2.Ch6Sec1GreenBook
 public import CFSG.LinearAlgebra.OddSolvableUnitary.CommutatorForm
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem516Cases
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -148,8 +150,8 @@ theorem commutator_le_pCoreOf_ch615 (c : Cx615B G T M L V H n) : ⁅V, L⁆ ≤ 
     rw [Subgroup.commutator_comm]
     exact Subgroup.le_normalizer_iff_commutator_le_left.mp hVL
   exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hWL
-    (Subgroup.normalizer_commutator_ge_right V L) (B2F.isPGroup_of_isElemAbelian
-      (B2F.isElemAbelian_mono hWV hVel))
+    (Subgroup.normalizer_commutator_ge_right V L) (G92.isPGroup_two_of_elem
+      (Fan86.Sigma3.elem_mono hWV hVel))
 
 theorem card_commutator_ge_ch615 (c : Cx615B G T M L V H n) :
     2 ^ (2 * n) ≤ Nat.card (⁅V, L⁆ : Subgroup G) := by
@@ -165,10 +167,10 @@ theorem not_isQ8D8_ch615 (c : Cx615B G T M L V H n) : ¬ IsQ8D8 ↥(pCoreOf 2 L)
   have h := c.hyp
   set W := ⁅V, L⁆ with hW
   have hWO := c.commutator_le_pCoreOf_ch615
-  have hWel : IsElemAbelian 2 W := B2F.isElemAbelian_mono
+  have hWel : IsElemAbelian 2 W := Fan86.Sigma3.elem_mono
     (Subgroup.le_normalizer_iff_commutator_le_left.mp (le_sup_left.trans c.V_facts.2.1))
     c.V_facts.1
-  have hW2 : IsPGroup 2 W := B2F.isPGroup_of_isElemAbelian hWel
+  have hW2 : IsPGroup 2 W := G92.isPGroup_two_of_elem hWel
   obtain ⟨k, hk⟩ := hW2.exists_card_eq
   have hcard := c.card_commutator_ge_ch615
   have h16 : 2 ^ 4 ∣ Nat.card W := by
@@ -198,14 +200,14 @@ theorem not_isSpecialPow_ch615 (c : Cx615B G T M L V H n) (hn : 3 ≤ n) :
   intro hQ
   set W := ⁅V, L⁆ with hW
   have hWO := c.commutator_le_pCoreOf_ch615
-  have hWel : IsElemAbelian 2 W := B2F.isElemAbelian_mono
+  have hWel : IsElemAbelian 2 W := Fan86.Sigma3.elem_mono
     (Subgroup.le_normalizer_iff_commutator_le_left.mp (le_sup_left.trans c.V_facts.2.1))
     c.V_facts.1
   set A : Subgroup ↥(pCoreOf 2 L) := W.subgroupOf (pCoreOf 2 L) with hA
   have hcomm : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a := by
     intro a ha b hb
     rw [hA, Subgroup.mem_subgroupOf] at ha hb
-    exact Subtype.ext (B2F.isElemAbelian_comm hWel ha hb)
+    exact Subtype.ext (LocalAnalysis.RankThreeTheoremC.parity_comm hWel ha hb)
   have h1 := card_le_of_isSpecialPow_ch615 hQ hcomm
   rw [hA, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hWO).toEquiv] at h1
   have h2 := c.card_commutator_ge_ch615
@@ -219,10 +221,10 @@ theorem not_isQ8D8_of_commutator_le_ch615 (c : Cx615B G T M L V H n) {P : Subgro
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have h := c.hyp
   set W := ⁅V, L⁆ with hW
-  have hWel : IsElemAbelian 2 W := B2F.isElemAbelian_mono
+  have hWel : IsElemAbelian 2 W := Fan86.Sigma3.elem_mono
     (Subgroup.le_normalizer_iff_commutator_le_left.mp (le_sup_left.trans c.V_facts.2.1))
     c.V_facts.1
-  have hW2 : IsPGroup 2 W := B2F.isPGroup_of_isElemAbelian hWel
+  have hW2 : IsPGroup 2 W := G92.isPGroup_two_of_elem hWel
   obtain ⟨k, hk⟩ := hW2.exists_card_eq
   have hcard := c.card_commutator_ge_ch615
   have h16 : 2 ^ 4 ∣ Nat.card W := by
@@ -251,14 +253,14 @@ theorem not_isSpecialPow_of_commutator_le_ch615 (c : Cx615B G T M L V H n) (hn :
     {P : Subgroup G} (hWP : ⁅V, L⁆ ≤ P) : ¬ IsSpecialPow 2 2 4 ↥P := by
   intro hQ
   set W := ⁅V, L⁆ with hW
-  have hWel : IsElemAbelian 2 W := B2F.isElemAbelian_mono
+  have hWel : IsElemAbelian 2 W := Fan86.Sigma3.elem_mono
     (Subgroup.le_normalizer_iff_commutator_le_left.mp (le_sup_left.trans c.V_facts.2.1))
     c.V_facts.1
   set A : Subgroup ↥P := W.subgroupOf P with hA
   have hcomm : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a := by
     intro a ha b hb
     rw [hA, Subgroup.mem_subgroupOf] at ha hb
-    exact Subtype.ext (B2F.isElemAbelian_comm hWel ha hb)
+    exact Subtype.ext (LocalAnalysis.RankThreeTheoremC.parity_comm hWel ha hb)
   have h1 := card_le_of_isSpecialPow_ch615 hQ hcomm
   rw [hA, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hWP).toEquiv] at h1
   have h2 := c.card_commutator_ge_ch615
@@ -353,7 +355,7 @@ theorem false_of_isAltType_ch615 (c : Cx615B G T M L V H n) (hn : n = 2) (hA : I
   have hconj : ((autHom hLN ℓ : ↥(autOn L N)) : MulAut ↥N) v = ⟨_, hvmem⟩ :=
     Subtype.ext (autHom_apply_coe hLN ℓ v)
   rw [hconj, hYfix] at hint
-  have hsq := sl2_mul_self_eq_one_ch6 (ψ (autHom hLN ℓ)).2 hYv hint.symm
+  have hsq := sl2_mul_self_of_fix (ψ (autHom hLN ℓ)).2 hYv hint.symm
   have hψ2 : autHom hLN (ℓ * ℓ) = 1 :=
     ψ.injective (by rw [map_mul, map_mul, map_one]; exact Subtype.ext hsq)
   have hℓ2 := mem_centralizer_of_autHom_eq_one hLN hψ2
@@ -393,7 +395,7 @@ theorem false_of_isAltType_ch615 (c : Cx615B G T M L V H n) (hn : n = 2) (hA : I
 theorem isL2Quot_ch615 (c : Cx615B G T M L V H n) : IsL2Quot n (oTwoQuot ↥L) := by
   obtain ⟨e'⟩ := isL2Quot_of_lieModel (by have := c.hyp.two_le; omega) c.hyp.lie
   exact ⟨(QuotientGroup.quotientMulEquivOfEq
-    (CFSG.Quasithin.BlueprintB2.pCore_eq_open_pCore 2 ↥L)).symm.trans e'⟩
+    (GH74.QTGen4.Recog.G23.open_pCore_eq 2 ↥L)).symm.trans e'⟩
 
 theorem card_oTwoQuot_ch615 (c : Cx615B G T M L V H n) :
     Nat.card (oTwoQuot ↥L) = 2 ^ n * (4 ^ n - 1) :=

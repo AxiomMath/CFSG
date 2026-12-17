@@ -7,6 +7,13 @@ import CFSG.Certificates.Kernel.HeSylKSound
 import CFSG.Certificates.Kernel.HexaStabKGlue
 import CFSG.Certificates.Kernel.BfsPinBaseSound
 import CFSG.Certificates.Kernel.BfsPinSetSound
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Certificates.Kernel.Spor.RawOrbHead
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Prelude
+import CFSG.Shared.Init.Data.List.Lemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_16
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_21
 
 public section
 
@@ -208,16 +215,13 @@ structure PairPin (m : Nat) (GB GA : Nat → Nat) (wa : Nat) (G : Nat → Nat) (
 open CFSG.KC.HeAutK (powN_PP pw_PP)
 open CFSG.KLie.CT (anyN sumN andB orB notB)
 
-theorem andB_true {a b : Bool} : CFSG.KLie.CT.andB a b = true ↔ a = true ∧ b = true := by
-  rw [andB_eq, Bool.and_eq_true]
-
 theorem all_pts {n w N : Nat} {T : Nat → Nat} {Q : Array Nat → Bool} {P : Nat → Bool}
     (hT : ∀ i < N, PP n w (T i)) (hQ : ∀ m, PP n w m → Q (unpack n w m) = P m)
     (h : allN N (fun k => strictB (T k) P) = true) :
     ((List.range N).map fun i => unpack n w (T i)).all Q = true := by
   rw [allN_eq'] at h
-  refine (all_map_congr (q := fun k => strictB (T k) P) fun i hi => ?_).trans h
-  rw [strictB_eq']
+  refine (all_mapL (q := fun k => strictB (T k) P) fun i hi => ?_).trans h
+  rw [CFSG.KS.PF.strictB_eqP]
   exact hQ _ (hT i (List.mem_range.1 hi))
 
 theorem all_gens {n w g : Nat} {G : Nat → Nat} {Q : Array Nat → Bool} {P : Nat → Bool}
@@ -225,7 +229,7 @@ theorem all_gens {n w g : Nat} {G : Nat → Nat} {Q : Array Nat → Bool} {P : N
     (h : allN g (fun k => P (G k)) = true) :
     ((List.range g).map fun k => unpack n w (G k)).all Q = true := by
   rw [allN_eq'] at h
-  refine (all_map_congr (q := fun k => P (G k)) fun i hi => ?_).trans h
+  refine (all_mapL (q := fun k => P (G k)) fun i hi => ?_).trans h
   exact hQ _ (hG i (List.mem_range.1 hi))
 
 section V0
@@ -251,8 +255,8 @@ include hV hPV
 
 theorem inV0AG_eq {m : Nat} (hm : PP 64 7 m) : inV0AG V (unpack 64 7 m) = inV0 PV m := by
   unfold inV0AG inV0
-  rw [strictB_eq', anyN_eq]
-  refine any_congr_mem fun i hi => ?_
+  rw [CFSG.KS.PF.strictB_eqP, anyN_eq]
+  refine KTabPack.any_congr_mem fun i hi => ?_
   have hi' := List.mem_range.1 hi
   rw [v0AG_eq hV hi', eqA_PP hm (hPV i hi')]
 
@@ -265,13 +269,13 @@ theorem normV0AG_eq {m : Nat} (hm : PP 64 7 m) : normV0AG V (unpack 64 7 m) = no
 
 theorem sixTrivAG_eq {m : Nat} (hm : PP 64 7 m) : sixTrivAG V (unpack 64 7 m) = sixTriv PV m := by
   unfold sixTrivAG sixTriv
-  rw [andB_eq, allN_eq', allN_eq']
+  rw [CertificateChecks.KernelCo1B.andB_eq_and, allN_eq', allN_eq']
   have e1 : ([1, 2, 3].all fun u => (unpack 64 7 m)[16 * u]! / 16 == u) =
       (List.range 3).all fun u =>
         Nat.beq (Nat.div (pg 7 (mask 7) m (Nat.mul 16 (Nat.succ u))) 16) (Nat.succ u) := by
     have e : List.range 3 = [0, 1, 2] := rfl
     rw [e]
-    simp only [List.all_cons, List.all_nil, Bool.and_true, unpack_getElem!, beq_nat]
+    simp only [List.all_cons, List.all_nil, Bool.and_true, WordF.getElem!_unpack, beq_nat]
     rfl
   have e2 : ((List.range 4).all fun j =>
       eqA 64 (conjA 64 (unpack 64 7 m) (v0AG V j)) (v0AG V j)) =
@@ -287,7 +291,7 @@ theorem fix16A_eq (m : Nat) : fix16A (unpack 64 7 m) = fix16 m := by
   rw [allN_eq']
   refine all_congr_mem fun v hv => ?_
   have hv' : v < 64 := by have := List.mem_range.1 hv; omega
-  rw [unpack_getElem!, ite_eq_left hv', beq_nat]
+  rw [WordF.getElem!_unpack, ite_eq_left hv', beq_nat]
 
 end V0
 
@@ -332,7 +336,7 @@ theorem v0CheckG_of {V : List (Array ℕ)} {om mu muPi : Array ℕ} {mG nG : Lis
   have gH := gens_eq pH.size pH.bind
   have v0 := fun {i : Nat} (hi : i < 4) => v0AG_eq hV' hi
   unfold v0K at hv0
-  simp only [andB_eq, Bool.and_eq_true] at hv0
+  simp only [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true] at hv0
   obtain ⟨k1, k2, k3, k4, k5, k6, k7, k8, k9, k10, k11, k12, k13, k14, k15, k16, k17, k18, k19,
     k20⟩ := hv0
   subst hom hmu
@@ -348,7 +352,7 @@ theorem v0CheckG_of {V : List (Array ℕ)} {om mu muPi : Array ℕ} {mG nG : Lis
   · rw [allN_eq'] at k2
     refine (all_congr_mem fun i hi => ?_).trans k2
     have hi' := List.mem_range.1 hi
-    rw [v0 hi', eqA_id_PP (hPV i hi'), orB_eq, notB_eq, beq_nat]
+    rw [v0 hi', eqA_id_PP (hPV i hi'), HeAutK.oB_eq, O8.PA.ctNotB_eq, beq_nat]
   · rw [allN_eq'] at k3
     refine (all_congr_mem fun i hi => ?_).trans k3
     have hi' := List.mem_range.1 hi
@@ -364,13 +368,13 @@ theorem v0CheckG_of {V : List (Array ℕ)} {om mu muPi : Array ℕ} {mG nG : Lis
     have h := allN_spec k4 i hi'
     rw [v0 hi', validA_unpack (hV.2 i hi').2, inLN_eq (hPV i hi') sM, fix16A_eq, Bool.true_and]
     exact h
-  · exact all_pts sM (fun m hm => by rw [fix16A_eq, inV0AG_eq hV' hPV hm, orB_eq, notB_eq]) k5
+  · exact all_pts sM (fun m hm => by rw [fix16A_eq, inV0AG_eq hV' hPV hm, HeAutK.oB_eq, O8.PA.ctNotB_eq]) k5
   · rw [inLN_eq po sM]
     exact k6
   · rw [allN_eq'] at k7
     refine (all_congr_mem fun v hv => ?_).trans k7
-    rw [unpack_getElem!, ite_eq_left (List.mem_range.1 hv)]
-    simp only [bne, beq_nat, orB_eq, notB_eq]
+    rw [WordF.getElem!_unpack, ite_eq_left (List.mem_range.1 hv)]
+    simp only [bne, beq_nat, HeAutK.oB_eq, O8.PA.ctNotB_eq]
   · rw [powN_PP po 3, eqA_id_PP (pw_PP po 3)]
     exact k8
   · rw [allN_eq'] at k9
@@ -395,16 +399,16 @@ theorem v0CheckG_of {V : List (Array ℕ)} {om mu muPi : Array ℕ} {mG nG : Lis
     exact h.2
   · refine all_pts sK (fun m hm => ?_) k14
     rw [anyN_eq]
-    refine any_congr_mem fun i hi => ?_
+    refine KTabPack.any_congr_mem fun i hi => ?_
     have hi' := List.mem_range.1 hi
     rw [v0 hi', mulN_PP (hPV i hi') hm, inLN_eq ((hPV i hi').mul hm) sW]
     rfl
   · exact all_gens sK (fun m hm => by rw [powN_PP hm 9, inV0AG_eq hV' hPV (pw_PP hm 9)]) k15
   · exact all_pts sM (fun m hm => by
       rw [normV0AG_eq hV' hPV hm, powN_PP hm 9, inV0AG_eq hV' hPV (pw_PP hm 9), inLN_eq hm sK,
-        orB_eq, notB_eq]) k16
+        HeAutK.oB_eq, O8.PA.ctNotB_eq]) k16
   · unfold normCount at k17
-    rw [sumN_count] at k17
+    rw [O8.OrthPf.sumN_ind] at k17
     rw [List.filter_map, List.length_map, beq_iff_eq, ← Nat.eq_of_beq_eq_true k17]
     exact congrArg List.length (List.filter_congr fun j hj => by
       rw [Function.comp_apply, normV0AG_eq hV' hPV (sM j (List.mem_range.1 hj))])
@@ -415,11 +419,11 @@ theorem v0CheckG_of {V : List (Array ℕ)} {om mu muPi : Array ℕ} {mG nG : Lis
         (List.range 16).all fun v => Nat.blt (pg 7 (mask 7) m v) 16 := by
       refine all_congr_mem fun v hv => ?_
       have hv' : v < 64 := by have := List.mem_range.1 hv; omega
-      rw [unpack_getElem!, ite_eq_left hv', blt_eq_decide]
-    rw [normV0AG_eq hV' hPV hm, orB_eq, notB_eq, allN_eq', e]
+      rw [WordF.getElem!_unpack, ite_eq_left hv', blt_eq_decide]
+    rw [normV0AG_eq hV' hPV hm, HeAutK.oB_eq, O8.PA.ctNotB_eq, allN_eq', e]
   · exact all_pts sM (fun m hm => by
-      rw [normV0AG_eq hV' hPV hm, sixTrivAG_eq hV' hPV hm, inV0AG_eq hV' hPV hm, orB_eq,
-        notB_eq]) k20
+      rw [normV0AG_eq hV' hPV hm, sixTrivAG_eq hV' hPV hm, inV0AG_eq hV' hPV hm, HeAutK.oB_eq,
+        O8.PA.ctNotB_eq]) k20
 
 theorem canonK_pmk {n w : Nat} {f : Nat → Nat} (hn : n < 16777216) (hw : n + 1 < 2 ^ w)
     (hf : ∀ x < n, f x < n) : canonK n w (mask w) (n * w) (pmk n w f) = true := by
@@ -430,7 +434,7 @@ theorem canonK_pmk {n w : Nat} {f : Nat → Nat} (hn : n < 16777216) (hw : n + 1
   · change n + 1 < 1 <<< w
     rw [Nat.shiftLeft_eq, Nat.one_mul]
     exact hw
-  · exact PF.shr_zero_of_fld (PF.w_pos hw) (CFSG.KC.HexaStabK.fld_pmk hn hf') fun i hi => by
+  · exact PF.shr_zero_of_fld (PF.w_pos hw) (KLC.E8.fld_pmk hn hf') fun i hi => by
       have : ¬ i < n := by omega
       simp [this]
   · rw [CFSG.KC.HexaStabK.pg_pmk hn hf' hi]
@@ -440,12 +444,9 @@ theorem inLN_canon {n w N x : Nat} {T : Nat → Nat} (hx : canonK n w (mask w) (
     (hT : ∀ i < N, PP n w (T i)) :
     inLN n ((List.range N).map fun i => unpack n w (T i)) (unpack n w x) = HexaK.inL N T x := by
   unfold inLN HexaK.inL
-  rw [strictB_eq', anyN_eq, List.any_map]
-  refine any_congr_mem fun j hj => ?_
+  rw [CFSG.KS.PF.strictB_eqP, anyN_eq, List.any_map]
+  refine KTabPack.any_congr_mem fun j hj => ?_
   rw [Function.comp_apply, eqA_unpack hx (hT j (List.mem_range.1 hj)).1]
-
-theorem unpack_get {n w P x : Nat} (hx : x < n) : (unpack n w P)[x]! = pg w (mask w) P x := by
-  rw [unpack_getElem!, ite_eq_left hx]
 
 theorem muPiK_lt {MP : Nat → Nat} (hMP : ∀ i < 4, MP i < 4) {m : Nat} (hm : m < 4) :
     ∀ k, muPiK MP k m < 4
@@ -501,7 +502,7 @@ theorem tau_eq (po : PP 64 7 Om) (pm : PP 64 7 Mu) (hmp : ∀ i < 4, muPi[i]! = 
     (hMP : ∀ i < 4, MP i < 4) {i : Nat} (hi : i < 256) (a b : Nat) :
     smTauG (unpack 64 7 Om) (unpack 64 7 Mu) muPi a b i = tauK Om Mu MP a b i := by
   unfold smTauG
-  rw [omuAG_eq po pm, unpack_get (Nat.mod_lt i (by decide)),
+  rw [omuAG_eq po pm, SporSch.unpack_getT (Nat.mod_lt i (by decide)),
     muPi_eq hmp hMP (by omega : i / 64 < 4) (b % 3)]
   rfl
 
@@ -516,7 +517,7 @@ theorem tau_lt (po : PP 64 7 Om) (pm : PP 64 7 Mu) (hMP : ∀ i < 4, MP i < 4) {
 theorem star_eq (hV : V = (List.range 4).map fun i => unpack 64 7 (PV i)) {i : Nat} (hi : i < 256)
     (j : Nat) : smStarG V i j = starK PV i j := by
   unfold smStarG starK
-  rw [v0AG_eq hV (by omega : i / 64 < 4), unpack_get (Nat.mod_lt j (by decide))]
+  rw [v0AG_eq hV (by omega : i / 64 < 4), SporSch.unpack_getT (Nat.mod_lt j (by decide))]
   rfl
 
 theorem starK_lt (hPV : ∀ i < 4, PP 64 7 (PV i)) {i j : Nat} (hi : i < 256) (hj : j < 256) :
@@ -533,7 +534,7 @@ theorem comp_eq (po : PP 64 7 Om) (pm : PP 64 7 Mu) (hmp : ∀ i < 4, muPi[i]! =
     (hMP : ∀ i < 4, MP i < 4) {y : Nat} (hy : y < 256) (s1 s2 d : ℕ × ℕ) (code : ℕ) :
     smCompG (unpack 64 7 Om) (unpack 64 7 Mu) muPi s1 s2 d y code = compK Om Mu MP s1 s2 d y code := by
   unfold smCompG compK
-  rw [nIf_ite, tau_eq po pm hmp hMP hy]
+  rw [nIf_eq, tau_eq po pm hmp hMP hy]
   by_cases h : code = 0
   · subst h
     rfl
@@ -546,7 +547,7 @@ theorem comp_eq (po : PP 64 7 Om) (pm : PP 64 7 Mu) (hmp : ∀ i < 4, muPi[i]! =
 theorem comp_lt (po : PP 64 7 Om) (pm : PP 64 7 Mu) (hMP : ∀ i < 4, MP i < 4) {y : Nat}
     (hy : y < 256) (s1 s2 d : ℕ × ℕ) (code : ℕ) : compK Om Mu MP s1 s2 d y code < 256 := by
   unfold compK
-  rw [nIf_ite]
+  rw [nIf_eq]
   split
   · decide
   · exact tau_lt po pm hMP hy _ _
@@ -567,8 +568,8 @@ theorem candAt_eq {NFP : Nat} (s1 s2 : ℕ × ℕ) {y0 y1 y2 y3 i : Nat} (hi : i
   have d01 := starK_lt hPV c0 c1
   have d012 := starK_lt hPV d01 c2
   unfold smCandAtG
-  rw [unpack_get (by omega : 4 * i < 1024), unpack_get (by omega : 4 * i + 1 < 1024),
-    unpack_get (by omega : 4 * i + 2 < 1024), unpack_get (by omega : 4 * i + 3 < 1024),
+  rw [SporSch.unpack_getT (by omega : 4 * i < 1024), SporSch.unpack_getT (by omega : 4 * i + 1 < 1024),
+    SporSch.unpack_getT (by omega : 4 * i + 2 < 1024), SporSch.unpack_getT (by omega : 4 * i + 3 < 1024),
     comp_eq po pm hmp hMP hy0, comp_eq po pm hmp hMP hy1, comp_eq po pm hmp hMP hy2,
     comp_eq po pm hmp hMP hy3, star_eq hV c0, star_eq hV d01, star_eq hV d012]
   exact ⟨rfl, starK_lt hPV d012 c3⟩
@@ -595,7 +596,7 @@ theorem fixK_eq (s1 s2 k : ℕ × ℕ) :
   unfold fixK smFixG
   rw [strictL_eq, fixRec]
   refine List.filter_congr fun i hi => ?_
-  rw [tau_eq po pm hmp hMP (List.mem_range.1 hi), andB_eq, notB_eq]
+  rw [tau_eq po pm hmp hMP (List.mem_range.1 hi), CertificateChecks.KernelCo1B.andB_eq_and, O8.PA.ctNotB_eq]
   simp only [bne, beq_nat]
   rfl
 
@@ -616,7 +617,7 @@ theorem homA_eq {F : Nat} (hF : canonK 256 9 (mask 9) (256 * 9) F = true) :
   rw [allN_eq']
   refine all_congr_mem fun j hj => ?_
   have hj' := List.mem_range.1 hj
-  rw [unpack_get hi', unpack_get hj', star_eq hV hi', unpack_get (starK_lt hPV hi' hj'),
+  rw [SporSch.unpack_getT hi', SporSch.unpack_getT hj', star_eq hV hi', SporSch.unpack_getT (starK_lt hPV hi' hj'),
     star_eq hV (hlt i hi'), beq_nat]
 
 end SM
@@ -626,7 +627,7 @@ theorem presTA_eq (F : Nat) : presTA (unpack 256 9 F) = presT F := by
   rw [allN_eq']
   refine all_congr_mem fun i hi => ?_
   have hi' : i < 256 := by have := List.mem_range.1 hi; omega
-  rw [unpack_get hi', blt_eq_decide]
+  rw [SporSch.unpack_getT hi', blt_eq_decide]
 
 theorem pin_of_eq {n w : Nat} {gs : List (Array Nat)} {g N : Nat} {G T E S : Nat → Nat}
     (hgs : gs = (List.range g).map fun k => unpack n w (G k))
@@ -687,7 +688,7 @@ theorem pairA_eq {m wa a b : Nat} (hm : m < 256) (ha : PP 256 9 a) (hb : PP m wa
     unfold pairK
     congr 1
     funext x
-    rw [nIf_ite, blt_eq_decide]
+    rw [nIf_eq, blt_eq_decide]
     simp only [decide_eq_true_eq]
     rfl
   rw [e, CFSG.KC.HexaStabK.unpack_pmk (by omega) hf]
@@ -731,7 +732,7 @@ theorem mp_lt {PV : Nat → Nat} {Om Mu : Nat} {MP : Nat → Nat} {NM NK NW gH :
     {TM TK TW GH : Nat → Nat} (h : v0K PV Om Mu MP NM TM NK TK NW TW gH GH = true) :
     ∀ i < 4, MP i < 4 := by
   unfold v0K at h
-  simp only [andB_eq, Bool.and_eq_true] at h
+  simp only [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true] at h
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, k13, -⟩ := h
   intro i hi
   have h1 := allN_spec k13 i hi
@@ -820,10 +821,10 @@ theorem step44K_sound {V : List (Array ℕ)} {om mu muPi NF : Array ℕ}
   have bPQ := pin_pair (by norm_num) (by omega) hcAa bLQ pAa pPQ
   have c256 := PP.id hsz2
   unfold tauChk at htau
-  simp only [andB_eq, Bool.and_eq_true] at htau
+  simp only [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true] at htau
   obtain ⟨t1, t2, t3, t4, t5, t6, t7⟩ := htau
   unfold smK at hsm
-  simp only [andB_eq, Bool.and_eq_true] at hsm
+  simp only [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true] at hsm
   obtain ⟨m1, m2, m3, m4, m5, m6, m7⟩ := hsm
   have tq := fun {i : Nat} (hi : i < 256) (a b : Nat) => tau_eq (muPi := muPi) po pm hmp' hMP hi a b
   unfold smCheckG
@@ -836,17 +837,17 @@ theorem step44K_sound {V : List (Array ℕ)} {om mu muPi NF : Array ℕ}
     chk pX hNX, ?_⟩
   ·
     refine (all_congr_mem fun c _ => all_congr_mem fun c' _ => ?_).trans t1
-    rw [strictB_eq', strictB_eq', strictB_eq', allN_eq']
+    rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, allN_eq']
     refine all_congr_mem fun i hi => ?_
     have hi' := List.mem_range.1 hi
     rw [tq hi', tq (tau_lt po pm hMP hi' _ _), tq hi', beq_nat]
     rfl
   ·
     refine (all_congr_mem fun c _ => ?_).trans t2
-    rw [orB_eq, strictB_eq', anyN_eq, prod_beq_zero]
+    rw [HeAutK.oB_eq, CFSG.KS.PF.strictB_eqP, anyN_eq, prod_beq_zero]
     refine congrArg (fun x => (Nat.beq c.1 0 && Nat.beq c.2 0) || x)
-      (any_congr_mem fun i hi => ?_)
-    rw [tq (List.mem_range.1 hi), notB_eq]
+      (KTabPack.any_congr_mem fun i hi => ?_)
+    rw [tq (List.mem_range.1 hi), O8.PA.ctNotB_eq]
     simp only [bne, beq_nat]
     rfl
   · rw [tq (by norm_num), beq_nat]
@@ -880,12 +881,12 @@ theorem step44K_sound {V : List (Array ℕ)} {om mu muPi NF : Array ℕ}
     have l1 := lt_of_mem_fixK po pm hmp' hMP hy1
     have l2 := lt_of_mem_fixK po pm hmp' hMP hy2
     have l3 := lt_of_mem_fixK po pm hmp' hMP hy3
-    rw [strictB_eq', cand_eq hV' hPV po pm hmp' hMP _ _ l0 l1 l2 l3,
+    rw [CFSG.KS.PF.strictB_eqP, cand_eq hV' hPV po pm hmp' hMP _ _ l0 l1 l2 l3,
       homA_eq hV' hPV (canonK_candK hV' hPV po pm hmp' hMP _ _ l0 l1 l2 l3),
-      inLN_canon (canonK_candK hV' hPV po pm hmp' hMP _ _ l0 l1 l2 l3) sN, orB_eq, notB_eq]
+      inLN_canon (canonK_candK hV' hPV po pm hmp' hMP _ _ l0 l1 l2 l3) sN, HeAutK.oB_eq, O8.PA.ctNotB_eq]
   · rw [gens_eq pE.size pE.bind]
     exact all_gens qE (fun f hf => inLN_eq hf sN) m2
-  · exact all_pts sN (fun f hf => by rw [presTA_eq, inLN_eq hf sE, orB_eq, notB_eq]) m3
+  · exact all_pts sN (fun f hf => by rw [presTA_eq, inLN_eq hf sE, HeAutK.oB_eq, O8.PA.ctNotB_eq]) m3
   · rw [gP]
     exact all_gens qP (fun f hf => inLN_eq hf sN) m4
   · rw [gQ]

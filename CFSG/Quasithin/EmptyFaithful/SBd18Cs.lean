@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.SBd18Cl
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -46,7 +47,7 @@ theorem exists_mul_conj_eq {V : Subgroup G} {f : G} (hV : Nat.card ↥V = 4)
   refine ⟨a, haV, ?_⟩
   by_contra hne
   have hne' : u ≠ y := fun h => hne (by rw [← h, hu])
-  have hall := SBd16.mem_klein_four hV hsq huV hy hu1 hy1 hne'
+  have hall := mem_klein_four hV hsq huV hy hu1 hy1 hne'
   apply hma
   rcases hall a haV with h | h | h | h
   · rw [h]; simp
@@ -152,7 +153,7 @@ theorem RestHyp.exists_conj_of_coset (r : RestHyp T Mc M V₁ V₂ Yp I L t) (h1
     rw [hV₁]
     have : y₀ ∈ ρ.ker := hρy₀
     rw [hker] at this
-    exact SBd9.mem_centerOf_iff.mpr this
+    exact C35Pf.mem_centerOf_iff.mpr this
   obtain ⟨l, hl⟩ : ∃ l : G, l = (l₀ : G) := ⟨_, rfl⟩
   have hlL : l ∈ L := hl ▸ l₀.2
   obtain ⟨y, hydef⟩ : ∃ y : G, y = (y' : G) := ⟨_, rfl⟩

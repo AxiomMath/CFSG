@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22KHi2r
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22v
 import CFSG.Quasithin.Vol2.Ch11L2Q5cMult
 import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8YCfgAct
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.PerfectResiduals
 
 public section
 
@@ -18,34 +21,6 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G]
 
 namespace P22k8
-
-omit [Finite G] in
-theorem mem_normalizer_subgroupOf {M A : Subgroup G} {g : G} (hgM : g ∈ M) (hg : g ∈ normalizer (A : Set G)) :
-    (⟨g, hgM⟩ : ↥M) ∈ normalizer ((A.subgroupOf M : Subgroup ↥M) : Set ↥M) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
-  exact Subgroup.mem_normalizer_iff.1 hg h
-
-omit [Finite G] in
-theorem mem_normalizer_map_subtype {M : Subgroup G} {P : Subgroup ↥M} {g : ↥M}
-    (hg : g ∈ normalizer (P : Set ↥M)) : (g : G) ∈ normalizer ((P.map M.subtype : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact ⟨g * y * g⁻¹, (Subgroup.mem_normalizer_iff.1 hg y).1 hy, rfl⟩
-  · rintro ⟨y, hy, hyx⟩
-    have hy' : g⁻¹ * y * g ∈ P := by
-      refine (Subgroup.mem_normalizer_iff.1 hg (g⁻¹ * y * g)).2 ?_
-      have e : g * (g⁻¹ * y * g) * g⁻¹ = y := by group
-      rw [e]
-      exact hy
-    refine ⟨g⁻¹ * y * g, hy', ?_⟩
-    have hyx' : (y : G) = (g : G) * x * (g : G)⁻¹ := hyx
-    simp only [Subgroup.coe_subtype, Subgroup.coe_mul, Subgroup.coe_inv]
-    rw [hyx']
-    group
 
 noncomputable abbrev radX (D : Data G) (Y : Subgroup (MBar D.M D.U)) : Subgroup ↥D.M :=
   (rad118 D ⊓ preMbar D Y).subgroupOf D.M
@@ -149,11 +124,11 @@ theorem mem_normalizer_kLift (D : Data G) {Y : Subgroup (MBar D.M D.U)} {g : G} 
     (hgY : (QuotientGroup.mk ⟨g, hg⟩ : MBar D.M D.U) ∈ normalizer (Y : Set (MBar D.M D.U))) :
     g ∈ normalizer (kLift D Y : Set G) := by
   have h1 : g ∈ normalizer ((rad118 D ⊓ preMbar D Y : Subgroup G) : Set G) :=
-    mem_normalizer_inf (M_le_normalizer_rad118 D hg) (mem_normalizer_preMbar D hg hgY)
-  have h2 := mem_normalizer_subgroupOf hg h1
+    WeakClosure81.seven_twelve_root_mem_normalizer_inf (M_le_normalizer_rad118 D hg) (mem_normalizer_preMbar D hg hgY)
+  have h2 := mem_normalizer_subgroupOf' hg h1
   have h3 : (⟨g, hg⟩ : ↥D.M) ∈ normalizer ((kLiftM D Y : Subgroup ↥D.M) : Set ↥D.M) :=
     CFSG.SignalizerFunctorTheorem.Nonsolvable.normalizer_le_normalizer_perfectResidual_map (radX D Y) h2
-  exact mem_normalizer_map_subtype h3
+  exact Quasithin.H13.Ch4.E443.coe_mem_normalizer_map h3
 
 theorem isSubnormal_nb (D : Data G) {m : ℕ} {Nb : Fin m → Subgroup (MBar D.M D.U)} (hNb : NbarSplit D Nb)
     (i : Fin m) : (Nb i).IsSubnormal := by
@@ -221,7 +196,7 @@ theorem ker_le_of_rad118 (D : Data G) {Y : Subgroup (MBar D.M D.U)} {n : ℕ} (h
       rw [hπK]
       exact (uc22br_gt_mk_eq_one_iff hV ⟨k, hKM k.2⟩).2 hkc
   have hKQ : K ≤ normalizer ((pCoreOf 2 D.M ⊓ K : Subgroup G) : Set G) := fun k hk =>
-    mem_normalizer_inf (hMQ (hKM hk)) (Subgroup.le_normalizer hk)
+    WeakClosure81.seven_twelve_root_mem_normalizer_inf (hMQ (hKM hk)) (Subgroup.le_normalizer hk)
   have hQC : pCoreOf 2 D.M ⊓ K ≤ centralizer (D.U : Set G) := by
     set Qb : Subgroup ↥Y := (mbarImage D.M D.U (pCoreOf 2 D.M ⊓ K)).subgroupOf Y with hQbdef
     have hQle : mbarImage D.M D.U (pCoreOf 2 D.M ⊓ K) ≤ Y := by

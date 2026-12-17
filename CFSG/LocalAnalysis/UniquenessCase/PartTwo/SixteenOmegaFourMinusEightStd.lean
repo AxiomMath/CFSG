@@ -105,6 +105,7 @@ public import CFSG.RankThree.PartTwo.Sec14.Item14Res2ProofLBal
 public import CFSG.RankThree.PartTwo.Sec14.Item14Res2ProofLBalComp
 public import CFSG.RankThree.PartTwo.Sec14.Item14Res7ProofDescFix
 public import Certificates.Certificate7095
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22P22d
 
 public section
 
@@ -130,7 +131,7 @@ theorem s168e3_case163_3_of_omegaMinus_four_eight_of_s_eq_two_of_std
     Case163_3 D V₀ V hV L := by
   classical
   have hZ : commSub ⊤ (lBar V₀ V hV L) ⊓ fixV (lBar V₀ V hV L) = ⊥ :=
-    s16jp_row_O4 (s15_Infra_vtil_sq_eq_one V₀ V hV) (by norm_num) hrow
+    s16jp_row_O4 (s15_LP_vtil_sq_eq_one V₀ V hV) (by norm_num) hrow
   have hNatBottom : NatOmegaMinus (lBar V₀ V hV L) (wTil V₀ V hV L) ⊥ 4 3 := by
     have h := hrow.2
     rw [hZ] at h
@@ -173,7 +174,7 @@ theorem s168e3_case163_3_of_omegaMinus_four_eight_of_s_eq_two_of_std
     s16h_exists_cover D c.std.h127 c.std.h119 c.setting.hyp151.hyp125 hcomp
   have hBar2K : IsL2 (Bar2 K) 6 := by
     have hL2H : IsL2 ↥(lBar V₀ V hV L) 6 := by
-      have h := S18.isL2_of_isOmegaMinus_four (by norm_num : 1 ≤ 3) hrow.1
+      have h := KOB.isL2_of_isOmegaMinus_four (by norm_num : 1 ≤ 3) hrow.1
       simpa using h
     exact s168e3_isL2_bar2_of_isL2_barSub c.setting.hyp151.hyp125 hK
       (n := 6) (by norm_num) (by rwa [hbar])

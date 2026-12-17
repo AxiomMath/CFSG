@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma1115
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma53
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -15,10 +17,6 @@ open scoped commutatorElement
 section General
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem barX_le_barX {p : ℕ} {X S T : Subgroup G} (h : S ≤ T) : barX p X S ≤ barX p X T :=
-  Subgroup.map_mono fun _ hx => Subgroup.mem_subgroupOf.2 (h (Subgroup.mem_subgroupOf.1 hx))
 
 theorem exists_glaPComponent_cover {p : ℕ} (hp : p.Prime) {X Y K : Subgroup G} (hYX : Y ≤ X)
     (hK : GLAPComponent p X K) (hcov : barX p X K ≤ barX p X Y) :
@@ -46,9 +44,9 @@ theorem exists_glaPComponent_cover {p : ℕ} (hp : p.Prime) {X Y K : Subgroup G}
       rw [hφ, MonoidHom.comp_apply, e]
       exact hx
   have hQsn : IsSubnormal Q Y := by
-    have h1 := isSubnormal_comap' φ hK.2.2.1.2.1
+    have h1 := IsSubnormal.comap φ hK.2.2.1.2.1
     rw [Subgroup.comap_top] at h1
-    have h2 := isSubnormal_map' Y.subtype h1
+    have h2 := IsSubnormal.map Y.subtype h1
     rwa [Subgroup.map_top, Subgroup.range_subtype] at h2
   have hbarQ : barX p X Q = barX p X K := by
     apply le_antisymm
@@ -91,14 +89,14 @@ theorem exists_glaPComponent_cover {p : ℕ} (hp : p.Prime) {X Y K : Subgroup G}
       have e : y = x := Subtype.ext hyx
       rw [← e]
       exact hy
-    · exact barX_le_barX (le_preimBarX p hK.1)
+    · exact Lemma129.barX_mono129 (le_preimBarX p hK.1)
   have eT : barOf p T ≃* ↥(barX p X K) :=
     (quotEquivBarX hp hTX hTsn).trans (MulEquiv.subgroupCongr hbarT)
   have hqQ : CFSG.Open.IsQuasisimple (barOf p Q) :=
-    CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv (eQT.trans eT).symm
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv (eQT.trans eT).symm
       hK.2.2.1.2.2
   have hqYQ : CFSG.Open.IsQuasisimple ↥(barX p Y Q) :=
-    CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv
       (quotEquivBarX hp hQY hQsn) hqQ
   have hcompQ : IsComponentOf (barX p Y Q) ⊤ := by
     refine ⟨le_top, ?_, hqYQ⟩
@@ -117,9 +115,9 @@ theorem exists_glaPComponent_cover {p : ℕ} (hp : p.Prime) {X Y K : Subgroup G}
     · intro J hJ hJsn heq
       exact hmin J ⟨hJ.le.trans hK'Q, hJsn, heq.trans hK'bar⟩ hJ
   refine ⟨K', hK'comp, ?_⟩
-  have hle : barX p X K' ≤ barX p X K := hbarQ ▸ barX_le_barX hK'Q
+  have hle : barX p X K' ≤ barX p X K := hbarQ ▸ Lemma129.barX_mono129 hK'Q
   have hsn : IsSubnormal (barX p X K') (barX p X K) := by
-    have := isSubnormal_barX (C := X) p (isSubnormal_of_le_of_le hK'sn hK'Q hQY)
+    have := isSubnormal_barX (C := X) p (Quasithin.A3.subnormal_of_le_of_le hK'sn hK'Q hQY)
     rwa [hbarQ] at this
   have hperf : ⁅barX p X K', barX p X K'⁆ = barX p X K' := by
     rw [← barX_commutator p hK'X hK'X, glaPComponent_perfect hK'comp]
@@ -141,19 +139,8 @@ theorem exists_glaPComponent_cover {p : ℕ} (hp : p.Prime) {X Y K : Subgroup G}
     have e : k' = k := Subtype.ext hkk
     rw [Subgroup.mem_bot, ← e]
     exact (QuotientGroup.eq_one_iff _).2 hk'
-  exact CFSG.HardMathSupport.Solomon.LocalBalance.Lemma53Ns.eq_of_perfect_subnormal_of_quasisimple
+  exact HardMathSupport.Solomon.Coordinator.gfr1_eq_of_subnormal
     hK.2.2.1.2.2 hle hsn hperf hne
-
-omit [Finite G] in
-theorem le_glaPPrimeCoreOf_of_le_normalizer {p : ℕ} {X N : Subgroup G} (hNX : N ≤ X)
-    (hXN : X ≤ Subgroup.normalizer (N : Set G)) (hc : Nat.Coprime p (Nat.card N)) :
-    N ≤ GLAPPrimeCoreOf p X := by
-  have hn : (N.subgroupOf X).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hNX).2 hXN
-  have hcop : Nat.Coprime p (Nat.card (N.subgroupOf X)) := by
-    rwa [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hNX).toEquiv]
-  have hle : N.subgroupOf X ≤ GLAPPrimeCore p ↥X := le_sSup ⟨hn, hcop⟩
-  calc N = (N.subgroupOf X).map X.subtype := (Subgroup.map_subgroupOf_eq_of_le hNX).symm
-    _ ≤ GLAPPrimeCoreOf p X := Subgroup.map_mono hle
 
 omit [Finite G] in
 theorem le_of_isPGroup_le_sup {p : ℕ} {N O P : Subgroup G}
@@ -187,18 +174,6 @@ theorem le_of_isPGroup_le_sup {p : ℕ} {N O P : Subgroup G}
     mem_zpowers_pow_iff.2 hcop
   exact (Subgroup.zpowers_le.2 hyN) hmem
 
-omit [Finite G] in
-theorem ne_bot_of_isQuasisimple {K : Subgroup G} (hK : CFSG.Open.IsQuasisimple ↥K) : K ≠ ⊥ := by
-  intro hbot
-  have : IsSimpleGroup (↥K ⧸ Subgroup.center ↥K) := hK.2
-  obtain ⟨x, y, hxy⟩ := exists_pair_ne (↥K ⧸ Subgroup.center ↥K)
-  apply hxy
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective x
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective y
-  have hx : x = 1 := Subtype.ext (by simpa [hbot] using x.2)
-  have hy : y = 1 := Subtype.ext (by simpa [hbot] using y.2)
-  rw [hx, hy]
-
 theorem commutator_eq_bot_of_normalizes_coprime {Γ : Type} [Group Γ] [Finite Γ]
     {K U : Subgroup Γ} (hK : IsComponentOf K ⊤) (hcore : GLAPPrimeCore 3 Γ = ⊥)
     (hU : Nat.Coprime 3 (Nat.card U)) (hKU : K ≤ Subgroup.normalizer (U : Set Γ)) :
@@ -224,7 +199,7 @@ theorem commutator_eq_bot_of_normalizes_coprime {Γ : Type} [Group Γ] [Finite �
       show (GLAPPrimeCore 3 ↥K).map K.subtype = K
       rw [h2, Subgroup.map_top, Subgroup.range_subtype]
     rw [h3] at h1
-    exact ne_bot_of_isQuasisimple hK.2.2 (le_bot_iff.1 h1)
+    exact QuasithinUnique.L246C127.AltBig.quasisimple_ne_bot hK.2.2 (le_bot_iff.1 h1)
   · have hmap := congrArg (Subgroup.map (U ⊔ K).subtype) hcomm
     simpa only [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hKH,
       Subgroup.map_subgroupOf_eq_of_le hUH, Subgroup.map_bot] using hmap
@@ -258,33 +233,6 @@ theorem le_of_perfect_le_sup {Γ : Type*} [Group Γ] {Jb Pb Qb : Subgroup Γ}
   rw [e]
   exact (Subgroup.mem_normalizer_iff.1 (hQP hb) _).1 hac
 
-theorem twoLocal_ne_top {m p : ℕ} (hS : GLStanding G m p) {H : Subgroup G} (hH : IsTwoLocal H) :
-    H ≠ ⊤ := by
-  intro htop
-  obtain ⟨P, hP1, hP2, hHP⟩ := hH
-  have hPn : P.Normal := Subgroup.normalizer_eq_top_iff.1 (hHP ▸ htop)
-  have := hS.simple
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal P with hb | ht
-  · exact hP1 hb
-  · have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    have hG2 : IsPGroup 2 G := by
-      rw [ht] at hP2
-      exact hP2.of_equiv Subgroup.topEquiv
-    have : Nontrivial G := by
-      obtain ⟨a, b, hab⟩ := hS.nonabelian
-      exact ⟨⟨a * b, b * a, hab⟩⟩
-    have := hG2.center_nontrivial
-    have hZ : Subgroup.center G = ⊤ := by
-      rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center G) with hz | hz
-      · exfalso
-        obtain ⟨⟨z, hz'⟩, hz1⟩ := exists_ne (1 : Subgroup.center G)
-        apply hz1
-        exact Subtype.ext (by rw [hz] at hz'; simpa using hz')
-      · exact hz
-    obtain ⟨a, b, hab⟩ := hS.nonabelian
-    have ha : a ∈ Subgroup.center G := hZ ▸ Subgroup.mem_top a
-    exact hab ((Subgroup.mem_center_iff.1 ha b).symm)
-
 theorem exists_glaPComponent_le_sup {p : ℕ} (hp : p.Prime) {X Y K : Subgroup G} (hYX : Y ≤ X)
     (hK : GLAPComponent p X K) (hcov : barX p X K ≤ barX p X Y) :
     ∃ K' : Subgroup G, GLAPComponent p Y K' ∧ barX p X K' = barX p X K ∧
@@ -312,7 +260,7 @@ theorem glaPPrimeCoreOf_le_M (h1114 : Lemma1114Statement) (h : Cex117 G m 3 B M 
   (le_core_of_lemma1114 h1114 h
     (CFSG.HardMathSupport.Solomon.LocalBalance.Lemma512Ns.card_gLAPPrimeCoreOf_coprime 3 X)
     (fun _ hx => CFSG.HardMathSupport.Solomon.LocalBalance.Lemma512Ns.mem_normalizer_gLAPPrimeCoreOf
-      3 (hAX hx))).trans (CFSG.HardMathSupport.Solomon.LocalBalance.Lemma512Ns.gLAPPrimeCoreOf_le 3 M)
+      3 (hAX hx))).trans (ComponentInitial.ProjectivePlane.GLAPPrimeCoreOf_le 3 M)
 
 theorem normalizer_A0_le (h : Cex117 G m 3 B M E A a K) :
     Subgroup.normalizer ((E ⊓ A : Subgroup G) : Set G) ≤ M := by
@@ -353,12 +301,6 @@ end Context
 section TNorm
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem glaPComponent_conj_of_mem {p : ℕ} {X L : Subgroup G} (hL : GLAPComponent p X L) {g : G}
-    (hg : g ∈ X) : GLAPComponent p X (GLBConj g L) := by
-  have := CFSG.LocalAnalysis.GLTheoremB.glaPComponent_gLBConj hL g
-  rwa [gLBConj_eq_of_mem_normalizer (Subgroup.le_normalizer hg)] at this
 
 omit [Finite G] in
 theorem gLBConj_sSup_le {g : G} {𝒮 : Set (Subgroup G)} {N : Subgroup G}
@@ -403,7 +345,7 @@ theorem input1115TNorm_of_inputs
   set K0 : Subgroup G := GLAPLayer 3 (H ⊓ Cg a) with hK0
   set J : Subgroup G := Lemma1115.jLayer a H with hJ
   have hLH : L ≤ H := sSup_le fun _ hL' => hL'.1
-  have hHtop : H ≠ ⊤ := twoLocal_ne_top hsec.standing hH.1
+  have hHtop : H ≠ ⊤ := isTwoLocal_ne_top hsec.standing hH.1
   have hKH : CFSG.Open.IsKGroup ↥H := isKGroup_of_isKProper hsec.standing.kProper hHtop
   have hK0L : K0 ≤ L :=
     layer_cg_le_layer hS hKH haH (hAp.to_le (Subgroup.zpowers_le.2 ha))
@@ -437,7 +379,7 @@ theorem input1115TNorm_of_inputs
     · refine CFSG.HardMathSupport.Solomon.LocalBalance.Lemma512Ns.le_normalizer_gLAPLayer 3 ?_
       intro x hx
       exact Subgroup.le_normalizer ⟨hx.2,
-        CFSG.HardMathSupport.Solomon.LocalBalance.Lemma512Ns.gLAPPrimeCoreOf_le 3 (Cg a) hx.1⟩
+        ComponentInitial.ProjectivePlane.GLAPPrimeCoreOf_le 3 (Cg a) hx.1⟩
     · intro x hx
       obtain ⟨k', hk', hkk⟩ := hKK' x (hA0K hx)
       have hk'H : k' ∈ H := (hK'.1.trans inf_le_left) hk'
@@ -464,7 +406,7 @@ theorem input1115TNorm_of_inputs
     · refine ⟨hcomm, ?_⟩
       have h1 : barX 3 L Lj ≤ Subgroup.centralizer (barX 3 L (E ⊓ A) : Set _) :=
         (Subgroup.commutator_eq_bot_iff_le_centralizer.1 hcomm).trans
-          (Subgroup.centralizer_le (barX_le_barX hA0J))
+          (Subgroup.centralizer_le (Lemma129.barX_mono129 hA0J))
       have h2 := h1.trans
         (CFSG.HardMathSupport.Solomon.Coordinator.i183_centralizer_barX_le Nat.prime_three hA0L hA0p)
       intro x hx
@@ -478,7 +420,7 @@ theorem input1115TNorm_of_inputs
     have hLjH : Lj ≤ H := hLj.1
     have hLjY : Lj ≤ Subgroup.normalizer (Y : Set G) := by
       intro x hx
-      have hxO := CFSG.HardMathSupport.Solomon.LocalBalance.Lemma512Ns.le_normalizer_gLAPPrimeCoreOf
+      have hxO := le_normalizer_glaPPrimeCoreOf
         3 M (hLjM hx)
       have hxH := Subgroup.le_normalizer (hLjH hx)
       rw [Subgroup.mem_normalizer_iff] at hxO hxH ⊢
@@ -491,7 +433,7 @@ theorem input1115TNorm_of_inputs
     set X' : Subgroup G := Lj ⊔ Y with hX'
     have hX'H : X' ≤ H := sup_le hLjH inf_le_right
     have hYO : Y ≤ GLAPPrimeCoreOf 3 X' :=
-      le_glaPPrimeCoreOf_of_le_normalizer le_sup_right (sup_le hLjY Subgroup.le_normalizer)
+      GLTheoremA.P55.le_glaPPrimeCoreOf_of_normalized le_sup_right (sup_le hLjY Subgroup.le_normalizer)
         (Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_le inf_le_left)
           (CFSG.HardMathSupport.Solomon.LocalBalance.Lemma512Ns.card_gLAPPrimeCoreOf_coprime 3 M))
     have htY : t ∈ Y := ⟨hTM ht, hTH ht⟩
@@ -528,11 +470,11 @@ theorem input1115TNorm_of_inputs
     refine le_of_perfect_le_sup (Qb := barX 3 L Q) ?_ ?_ ?_ ?_ ?_
     · rw [← barX_commutator 3 hJL hJL, jLayer_perfect H]
     · rw [← CFSG.HardMathSupport.Solomon.Coordinator.i183_barX_sup hPL hQL]
-      exact barX_le_barX (hJL.trans hLPQ)
-    · rw [CFSG.HardMathSupport.Solomon.Coordinator.i183_barX_le_iff hQL]
+      exact Lemma129.barX_mono129 (hJL.trans hLPQ)
+    · rw [Prop95Parts.barX_le_iff hQL]
       refine sSup_le fun Lj hLj => ?_
       have hLjL : Lj ≤ L := le_sSup hLj.1
-      rw [← CFSG.HardMathSupport.Solomon.Coordinator.i183_barX_le_iff hLjL]
+      rw [← Prop95Parts.barX_le_iff hLjL]
       exact Subgroup.commutator_eq_bot_iff_le_centralizer.1 (hS6 Lj hLj.1 hLj.2).1
     · exact barX_le_normalizer (hQL.trans hLNP)
     · exact barX_le_normalizer (hJL.trans hLNP)
@@ -546,7 +488,7 @@ theorem input1115TNorm_of_inputs
         (le_iSup₂ (f := fun (g : G) (_ : g ∈ L) => GLBConj g K0) g hgL)
     refine CFSG.HardMathSupport.Solomon.Coordinator.i183_le_of_le_sup Nat.prime_three hc
       (CFSG.HardMathSupport.Solomon.LocalBalance.Lemma512Ns.card_gLAPPrimeCoreOf_coprime 3 L)
-      ((CFSG.HardMathSupport.Solomon.LocalBalance.Lemma512Ns.gLAPPrimeCoreOf_le 3 L).trans hLNP) ?_
+      ((ComponentInitial.ProjectivePlane.GLAPPrimeCoreOf_le 3 L).trans hLNP) ?_
     intro x hx
     obtain ⟨y, hy, hyx⟩ := exists_of_barX_le hJbar (hle hx) (hJL (hle hx))
     have e : x = y * (y⁻¹ * x) := by group
@@ -565,17 +507,6 @@ end TNorm
 section Transfer
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem mem_normalizer_inf {x : G} {S₁ S₂ : Subgroup G} (h₁ : x ∈ Subgroup.normalizer (S₁ : Set G))
-    (h₂ : x ∈ Subgroup.normalizer (S₂ : Set G)) : x ∈ Subgroup.normalizer ((S₁ ⊓ S₂ : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at h₁ h₂ ⊢
-  intro z
-  constructor
-  · rintro ⟨hz1, hz2⟩
-    exact ⟨(h₁ z).1 hz1, (h₂ z).1 hz2⟩
-  · rintro ⟨hz1, hz2⟩
-    exact ⟨(h₁ z).2 hz1, (h₂ z).2 hz2⟩
 
 omit [Finite G] in
 theorem mk_mem_barX {p : ℕ} {X S : Subgroup G} {x : G} (hxX : x ∈ X) (hxS : x ∈ S) :
@@ -628,9 +559,9 @@ theorem cover_transfer {m : ℕ} {B M E A : Subgroup G} {a : G} {K : Subgroup G}
   set U : Subgroup G := O ⊓ Cg a with hU
   have haX0 : a ∈ X0 := ⟨haT, haH⟩
   have haCa : a ∈ Cg a := Subgroup.mem_centralizer_singleton_iff.2 rfl
-  have hOH : O ≤ H := CFSG.HardMathSupport.Solomon.LocalBalance.Lemma512Ns.gLAPPrimeCoreOf_le 3 H
+  have hOH : O ≤ H := ComponentInitial.ProjectivePlane.GLAPPrimeCoreOf_le 3 H
   have hHO : H ≤ Subgroup.normalizer (O : Set G) :=
-    CFSG.HardMathSupport.Solomon.LocalBalance.Lemma512Ns.le_normalizer_gLAPPrimeCoreOf 3 H
+    le_normalizer_glaPPrimeCoreOf 3 H
   have hOc : Nat.Coprime 3 (Nat.card O) :=
     CFSG.HardMathSupport.Solomon.LocalBalance.Lemma512Ns.card_gLAPPrimeCoreOf_coprime 3 H
   obtain ⟨K', hK', hbar, hKK'⟩ := exists_cover_K h hH
@@ -647,7 +578,7 @@ theorem cover_transfer {m : ℕ} {B M E A : Subgroup G} {a : G} {K : Subgroup G}
       have := Subgroup.mem_centralizer_singleton_iff.1 hkCa
       rw [← this]; group
     have haN : a ∈ Subgroup.normalizer ((X0 ⊓ O : Subgroup G) : Set G) :=
-      mem_normalizer_inf (Subgroup.le_normalizer haX0) (hHO haH)
+      mem_normalizer_inf_of (Subgroup.le_normalizer haX0) (hHO haH)
     have hcop : Nat.Coprime 3 (Nat.card (X0 ⊓ O : Subgroup G)) :=
       Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_le inf_le_right) hOc
     have hg : y⁻¹ * (a * y * a⁻¹) ∈ X0 ⊓ O := by
@@ -677,7 +608,7 @@ theorem cover_transfer {m : ℕ} {B M E A : Subgroup G} {a : G} {K : Subgroup G}
     · exact (Cg a).mul_mem ((Cg a).inv_mem hcy) hkCa
   set W' : Subgroup G := X0 ⊓ Cg a with hW'
   have hW'U : W' ≤ Subgroup.normalizer (U : Set G) := fun w hw =>
-    mem_normalizer_inf (hHO hw.1.2) (Subgroup.le_normalizer hw.2)
+    mem_normalizer_inf_of (hHO hw.1.2) (Subgroup.le_normalizer hw.2)
   have hK'NU : K' ≤ Subgroup.normalizer (U : Set G) := by
     intro k hk
     obtain ⟨c, hc, hcu⟩ := hdec k hk
@@ -687,7 +618,7 @@ theorem cover_transfer {m : ℕ} {B M E A : Subgroup G} {a : G} {K : Subgroup G}
   have hUCa : U ≤ Cg a := inf_le_right
   have hW'Ca : W' ≤ Cg a := inf_le_right
   have hOaCa : Oa ≤ Cg a :=
-    CFSG.HardMathSupport.Solomon.LocalBalance.Lemma512Ns.gLAPPrimeCoreOf_le 3 (Cg a)
+    ComponentInitial.ProjectivePlane.GLAPPrimeCoreOf_le 3 (Cg a)
   have hKbarN : barX 3 (Cg a) K ≤ Subgroup.normalizer (barX 3 (Cg a) U : Set _) := by
     rw [← hbar]
     exact barX_le_normalizer hK'NU
@@ -745,11 +676,11 @@ theorem cover_transfer {m : ℕ} {B M E A : Subgroup G} {a : G} {K : Subgroup G}
     exact CFSG.HardMathSupport.Solomon.Coordinator.i183_mem_sup_of_mk_mem hsW
   have hKW : K ≤ W' ⊔ Oa := le_of_pElements Nat.prime_three h.hK hkey
   have hW'N : W' ≤ N := inf_le_left.trans inf_le_left
-  calc barX 3 (Cg a) K ≤ barX 3 (Cg a) (W' ⊔ Oa) := barX_le_barX hKW
+  calc barX 3 (Cg a) K ≤ barX 3 (Cg a) (W' ⊔ Oa) := Lemma129.barX_mono129 hKW
     _ = barX 3 (Cg a) W' := by
       rw [CFSG.HardMathSupport.Solomon.Coordinator.i183_barX_sup hW'Ca hOaCa,
         (CFSG.HardMathSupport.Solomon.Coordinator.i183_barX_eq_bot_iff hOaCa).2 le_rfl, sup_bot_eq]
-    _ ≤ barX 3 (Cg a) N := barX_le_barX hW'N
+    _ ≤ barX 3 (Cg a) N := Lemma129.barX_mono129 hW'N
 
 theorem input1115TransferInv_holds :
     ∀ {G : Type} [Group G] [Finite G] {m : ℕ} {B M E A : Subgroup G} {a : G} {K : Subgroup G}
@@ -785,7 +716,7 @@ theorem glbCore_barX_le {p : ℕ} (hp : p.Prime) {C B : Subgroup G} (k : ℕ) (h
   obtain ⟨E, hEB, hEQ, hEr⟩ := exists_le_barX_eq hp hB hBC hQB
   have hEp : IsPGroup p ↥E := hB.to_le hEB
   rw [← hEQ]
-  refine (normalizer_barX_le hp hEp (hEB.trans hBC)).trans (barX_le_barX ?_)
+  refine (normalizer_barX_le hp hEp (hEB.trans hBC)).trans (Lemma129.barX_mono129 ?_)
   exact le_sSup ⟨E, hEB, by rw [hEr]; exact hQk, rfl⟩
 
 end Gamma
@@ -812,7 +743,7 @@ theorem lemma1115_ii_of_pushUp
   have hTN : T ≤ Subgroup.normalizer (Lemma1115.jLayer a H : Set G) :=
     input1115TNorm_of_inputs hS h1112 h1114 h H hH T hT hTM
   obtain ⟨T0, hT0ne, hchar, hcov⟩ := hPU h H hH T hT hTN
-  have hT0p : IsPGroup 2 ↥T0 := Lemma1114.isPGroup_of_le' hT2 hchar.1
+  have hT0p : IsPGroup 2 ↥T0 := isPGroup_of_le' hT2 hchar.1
   have hAT0 : A ≤ Subgroup.normalizer (T0 : Set G) := fun x hx =>
     Lemma1115.mem_normalizer_of_isCharIn hchar (hT.2.2.1 hx)
   exact ⟨T0, hT0ne, hchar, ⟨⟨T0, hT0ne, hT0p, rfl⟩, hAT0,

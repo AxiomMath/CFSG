@@ -14,6 +14,8 @@ public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
 public import CFSG.Yardstones.Md0ec50421ce4.Definitions
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -30,18 +32,9 @@ variable {F : Type} [Field F] [Finite F]
 
 
 omit [Finite F] in
-private theorem card_units_eq_three (hF : Nat.card F = 4) : Nat.card Fˣ = 3 := by
-  rw [Nat.card_units, hF]
-
-omit [Finite F] in
-theorem units_pow_three (hF : Nat.card F = 4) (u : Fˣ) : u ^ 3 = 1 := by
-  have h : u ^ Nat.card Fˣ = 1 := pow_card_eq_one'
-  rwa [card_units_eq_three hF] at h
-
-omit [Finite F] in
 private theorem units_eq_one_of_pow_four (hF : Nat.card F = 4) {u : Fˣ} (hu : u ^ 4 = 1) :
     u = 1 := by
-  have h3 := units_pow_three hF u
+  have h3 := unit_pow_three hF u
   have h4 : u ^ 4 = u := by
     rw [show (4 : ℕ) = 3 + 1 by norm_num, pow_succ, h3, one_mul]
   rw [← h4]
@@ -49,7 +42,7 @@ private theorem units_eq_one_of_pow_four (hF : Nat.card F = 4) {u : Fˣ} (hu : u
 
 theorem exists_units_order_three (hF : Nat.card F = 4) :
     ∃ ω : Fˣ, orderOf ω = 3 := by
-  have h3 : Nat.card Fˣ = 3 := card_units_eq_three hF
+  have h3 : Nat.card Fˣ = 3 := card_units_four hF
   have hdvd : 3 ∣ Nat.card Fˣ := by rw [h3]
   exact exists_prime_orderOf_dvd_card' 3 hdvd
 
@@ -105,7 +98,7 @@ theorem prod_phiUnits (hF : Nat.card F = 4) (a u v w : Fˣ) :
   simp only [phiUnits_zero, phiUnits_one, phiUnits_two, phiUnits_three, phiUnits_four,
     phiUnits_five]
   have ha : a * a ^ 2 = 1 := by
-    rw [mul_comm, ← pow_succ, show (2 + 1 : ℕ) = 3 by norm_num, units_pow_three hF]
+    rw [mul_comm, ← pow_succ, show (2 + 1 : ℕ) = 3 by norm_num, unit_pow_three hF]
   calc a * a ^ 2 * u * v * w * (u * v * w)⁻¹
       = (a * a ^ 2) * ((u * v * w) * (u * v * w)⁻¹) := by ac_rfl
     _ = 1 := by rw [ha, mul_inv_cancel, mul_one]
@@ -259,7 +252,7 @@ theorem psi_injective (hF : Nat.card F = 4) : Function.Injective (psi hF) := by
 theorem card_Bs (hF : Nat.card F = 4) : Nat.card (Bs hF) = 81 := by
   have : Finite (Fˣ × Fˣ × Fˣ × Fˣ) := inferInstance
   rw [Bs, MonoidHom.range_eq_map, Subgroup.card_map_of_injective (psi_injective hF),
-    Subgroup.card_top, Nat.card_prod, Nat.card_prod, Nat.card_prod, card_units_eq_three hF]
+    Subgroup.card_top, Nat.card_prod, Nat.card_prod, Nat.card_prod, card_units_four hF]
 
 theorem isElemAbelian_Bs (hF : Nat.card F = 4) : CFSG.Open.IsElemAbelian 3 (Bs hF) := by
   constructor
@@ -278,7 +271,7 @@ theorem isElemAbelian_Bs (hF : Nat.card F = 4) : CFSG.Open.IsElemAbelian 3 (Bs h
     have hp : ((a, u, v, w) : Fˣ × Fˣ × Fˣ × Fˣ) ^ 3 = 1 := by
       rw [show ((a, u, v, w) : Fˣ × Fˣ × Fˣ × Fˣ) = (a, (u, (v, w))) from rfl]
       rw [Prod.pow_def, Prod.pow_def, Prod.pow_def]
-      simp [units_pow_three hF]
+      simp [unit_pow_three hF]
     rw [hp, map_one]
 
 theorem mem_Bs (hF : Nat.card F = 4) (p : Fˣ × Fˣ × Fˣ × Fˣ) : psi hF p ∈ Bs hF :=
@@ -300,17 +293,6 @@ theorem xw_ne_one (hF : Nat.card F = 4) {ω : Fˣ} (hω : orderOf ω = 3) :
 
 
 omit [Finite F] in
-theorem omega_pow_three {ω : Fˣ} (hω : orderOf ω = 3) : ω ^ 3 = 1 := by
-  rw [← hω]
-  exact pow_orderOf_eq_one ω
-
-omit [Finite F] in
-theorem omega_ne_one {ω : Fˣ} (hω : orderOf ω = 3) : ω ≠ 1 := by
-  intro h
-  rw [h, orderOf_one] at hω
-  omega
-
-omit [Finite F] in
 theorem omega_sq_ne_one {ω : Fˣ} (hω : orderOf ω = 3) : ω ^ 2 ≠ 1 := by
   intro h
   have h2 : orderOf ω ∣ 2 := orderOf_dvd_of_pow_eq_one h
@@ -325,12 +307,12 @@ private theorem omega_ne_sq {ω : Fˣ} (hω : orderOf ω = 3) : ω ≠ ω ^ 2 :=
     calc ω = ω ^ 2 * ω⁻¹ := h1.symm
       _ = ω * ω⁻¹ := by rw [← h]
       _ = 1 := mul_inv_cancel ω
-  exact omega_ne_one hω h4
+  exact StandardType.omega_ne_one hω h4
 
 private theorem zpowers_omega_eq_top (hF : Nat.card F = 4) {ω : Fˣ} (hω : orderOf ω = 3) :
     Subgroup.zpowers ω = ⊤ := by
   apply Subgroup.eq_top_of_card_eq
-  rw [Nat.card_zpowers, hω, card_units_eq_three hF]
+  rw [Nat.card_zpowers, hω, card_units_four hF]
 
 theorem exists_zpow_eq_omega (hF : Nat.card F = 4) {ω : Fˣ} (hω : orderOf ω = 3)
     (a : Fˣ) : ∃ k : ℤ, ω ^ k = a := by

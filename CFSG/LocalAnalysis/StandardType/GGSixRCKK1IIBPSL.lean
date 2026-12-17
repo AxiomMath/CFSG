@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixRCKK1IIBPair
 public import CFSG.LocalAnalysis.StandardType.GGSixRCKK1IIBPSLAux
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -113,7 +114,7 @@ theorem rckIIPair_PSL
     rw [SpecialLinear.mem_rootSubgroup, Subgroup.mem_zpowers_iff]
     constructor
     · rintro ⟨c, rfl⟩
-      rcases rckPSL_eq_zero_or_one c with hc | hc
+      rcases gf2_eq_zero_or_one c with hc | hc
       · refine ⟨0, ?_⟩
         rw [hc, Matrix.SpecialLinearGroup.transvection_coeff_zero, zpow_zero]
       · refine ⟨1, ?_⟩
@@ -258,7 +259,7 @@ theorem rckIIPair_PSL
         have h0 := congrFun he0z 0
         rw [he0def, Pi.single_eq_same, Pi.zero_apply] at h0
         exact one_ne_zero h0
-      rcases rckPSL_eq_zero_or_one (n.1 0 0) with h0 | h0
+      rcases gf2_eq_zero_or_one (n.1 0 0) with h0 | h0
       · exact absurd h0 h00
       · rw [hm, h0, one_smul]
     have hn_col : ∀ i, n.1 i 0 = if i = 0 then 1 else 0 := by

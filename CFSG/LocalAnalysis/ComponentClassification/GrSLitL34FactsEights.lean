@@ -8,6 +8,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsElem
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsCoverAut
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsUnitaryFixBase
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -58,7 +61,7 @@ theorem not_mem_zpowers_tg {k j : ℕ} (hk : k < 64) (hj : j < 64)
     (hk0 : k ≠ 0) (hkj : k ≠ j) (hj2 : wordPerm (tg j) * wordPerm (tg j) = 1) :
     wordPerm (tg k) ∉ zpowers (wordPerm (tg j)) :=
   fun hmem => by
-    rcases eq_one_or_eq_of_mem_zpowers hj2 hmem with h1 | h1
+    rcases mem_zpowers_involution hj2 hmem with h1 | h1
     · rw [← wordPerm_tg_zero] at h1
       exact hk0 (tg_injective hk (by norm_num) h1)
     · exact hkj (tg_injective hk hj h1)
@@ -242,7 +245,7 @@ theorem exists_eights [Finite E]
     · intro heq
       have hmem : ilift l (1, 0, 0, 2) ∈ zpowers (ilift l (16, 1, 0, 2)) ⊔
           (zpowers (ilift l (8, 1, 0, 0)) ⊔ zpowers (ilift l (4, 1, 1, 1))) :=
-        heq ▸ mem_sup_left (mem_zpowers _)
+        heq ▸ Subgroup.mem_sup_left (mem_zpowers _)
       have hle : zpowers (ilift l (16, 1, 0, 2)) ⊔ (zpowers (ilift l (8, 1, 0, 0)) ⊔
           zpowers (ilift l (4, 1, 1, 1))) ≤ U2.comap q :=
         sup_le (zpowers_le.2 (hU2 (k := 4) (by norm_num) hq16))
@@ -292,7 +295,7 @@ theorem exists_eights [Finite E]
     · intro heq
       have hmem : ilift l (1, 0, 0, 2) ∈ zpowers (ilift l (8, 1, 0, 0)) ⊔
           (zpowers (ilift l (4, 1, 1, 1)) ⊔ zpowers ζ) :=
-        heq ▸ mem_sup_right (mem_sup_left (mem_zpowers _))
+        heq ▸ Subgroup.mem_sup_right (Subgroup.mem_sup_left (mem_zpowers _))
       have hle : zpowers (ilift l (8, 1, 0, 0)) ⊔ (zpowers (ilift l (4, 1, 1, 1)) ⊔ zpowers ζ) ≤
           (centralizer (T0 : Set (Equiv.Perm (Fin 42)))).comap q :=
         sup_le (zpowers_le.2 hc8) (sup_le (zpowers_le.2 hc4) (zpowers_le.2 (by

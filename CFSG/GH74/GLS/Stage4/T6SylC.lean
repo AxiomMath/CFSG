@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.GLS.Stage4.T6SylP
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -20,23 +23,6 @@ theorem card_K_of_coord {F : Type} [Field F] [Finite F] {φ : SL2 F →* G}
   rw [hrange] at e
   rw [e]
   exact CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two F
-
-omit [Finite G] in
-theorem factorization_q_mul {p m : ℕ} (hp : p.Prime) (hm : 1 ≤ m) :
-    (p ^ m * ((p ^ m) ^ 2 - 1)).factorization p = m := by
-  have hq : 2 ≤ p ^ m := le_trans hp.two_le (Nat.le_self_pow (by omega) p)
-  have h1 : ¬ p ∣ (p ^ m) ^ 2 - 1 := by
-    intro hd
-    have hpm : p ∣ (p ^ m) ^ 2 := dvd_pow (dvd_pow_self p (by omega)) (by norm_num)
-    have h2 : p ∣ (p ^ m) ^ 2 - ((p ^ m) ^ 2 - 1) := Nat.dvd_sub hpm hd
-    rw [Nat.sub_sub_self (Nat.one_le_pow _ _ (by omega))] at h2
-    exact hp.one_lt.ne' (Nat.dvd_one.1 h2)
-  have h2 : (p ^ m) ^ 2 - 1 ≠ 0 := by
-    have : 4 ≤ (p ^ m) ^ 2 := by nlinarith
-    omega
-  rw [Nat.factorization_mul (by positivity) h2, Finsupp.add_apply,
-    Nat.factorization_eq_zero_of_not_dvd h1, hp.factorization_pow]
-  simp
 
 theorem vp_K_le (h : T6Ctx N u p) {m n : ℕ} (hm : N.q₁ = p ^ m) (hn : N.q₂ = p ^ n) :
     (Nat.card ↥(N.K₁ ⊔ N.K₂)).factorization p ≤ m + n := by
@@ -64,7 +50,7 @@ theorem vp_K_le (h : T6Ctx N u p) {m n : ℕ} (hm : N.q₁ = p ^ m) (hn : N.q₂
       rw [hψ]
       exact Subgroup.mul_mem _ (Subgroup.mem_sup_left a.2) (Subgroup.mem_sup_right b.2)
     · intro x hx
-      obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_comm hloc.K_comm x).1 hx
+      obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_comm' hloc.K_comm x).1 hx
       exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), by rw [hψ]⟩
   have hdvd : Nat.card ↥(N.K₁ ⊔ N.K₂) ∣ Nat.card ↥N.K₁ * Nat.card ↥N.K₂ := by
     rw [← hrange]
@@ -81,7 +67,7 @@ theorem vp_K_le (h : T6Ctx N u p) {m n : ℕ} (hm : N.q₁ = p ^ m) (hn : N.q₂
         (Nat.factorization_le_iff_dvd (Nat.card_pos).ne' hne).2 hdvd p
     _ = m + n := by
         rw [Nat.factorization_mul (Nat.card_pos (α := ↥N.K₁)).ne' (Nat.card_pos (α := ↥N.K₂)).ne',
-          Finsupp.add_apply, hK₁, hK₂, factorization_q_mul h.prime hm1, factorization_q_mul h.prime hn1]
+          add_apply, hK₁, hK₂, factorization_q_mul h.prime hm1, factorization_q_mul h.prime hn1]
 
 theorem vp_C₁_le (h : T6Ctx N u p) {m n : ℕ} (hm : N.q₁ = p ^ m) (hn : N.q₂ = p ^ n) :
     (Nat.card ↥(N.K₁ ⊔ N.K₂ ⊔ N.S)).factorization p ≤ m + n := by
@@ -91,7 +77,7 @@ theorem vp_C₁_le (h : T6Ctx N u p) {m n : ℕ} (hm : N.q₁ = p ^ m) (hn : N.q
   have hQ'p : IsPGroup p ↥Q' := Q.isPGroup.map _
   have hQ'K : Q' ≤ N.K₁ ⊔ N.K₂ := by
     rintro x ⟨c, hc, rfl⟩
-    have hodd := t6_odd_of_pGroup h.prime h.p_ne_two hQ'p ⟨c, hc, rfl⟩
+    have hodd := odd_orderOf_of_isPGroup h.prime h.p_ne_two hQ'p ⟨c, hc, rfl⟩
     exact h.oddK _ c.2 hodd
   have hdvd : Nat.card ↥Q' ∣ Nat.card ↥(N.K₁ ⊔ N.K₂) := Subgroup.card_dvd_of_le hQ'K
   have hcard : Nat.card ↥Q' = p ^ (Nat.card ↥(N.K₁ ⊔ N.K₂ ⊔ N.S)).factorization p := by
@@ -144,7 +130,7 @@ theorem card_pSub_C_le (h : T6Ctx N u p) {m n : ℕ} (hm : N.q₁ = p ^ m) (hn :
   refine h1.trans ?_
   have hCcard := card_C h
   have hfac : (Nat.card ↥C).factorization p ≤ m + n + (Nat.card ↥N.F).factorization p := by
-    rw [hC, hCcard, Nat.factorization_mul (Nat.card_pos).ne' (Nat.card_pos).ne', Finsupp.add_apply]
+    rw [hC, hCcard, Nat.factorization_mul (Nat.card_pos).ne' (Nat.card_pos).ne', add_apply]
     exact Nat.add_le_add_right (vp_C₁_le h hm hn) _
   calc p ^ (Nat.card ↥C).factorization p ≤ p ^ (m + n + (Nat.card ↥N.F).factorization p) :=
         Nat.pow_le_pow_right h.prime.pos hfac

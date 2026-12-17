@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartTwo.Sec21.FF84S47Transport
 public import CFSG.RankThree.PartTwo.Sec21.FF84S49AGen
 public import CFSG.RankThree.PartTwo.Sec21.FF84S4Inputs
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 
 public section
@@ -131,15 +133,6 @@ theorem sq_mem_L (h : FF84Post b L B K b₁ b₂) {z : G} (hz : z ∈ Cen b) (hz
     z ∈ L :=
   mem_of_sq_one_sup (zpowers_comm_L h) (zpowers_cube h) (h.cb ▸ hz) hz2
 
-omit [Finite G] in
-theorem comm_mul_central {a l y : G} (hal : Commute a l) (hay : Commute a y) :
-    ⁅a * l, y⁆ = ⁅l, y⁆ := by
-  rw [commutatorElement_def, commutatorElement_def]
-  have hz : Commute a (l * y * l⁻¹) := (hal.mul_right hay).mul_right hal.inv_right
-  calc a * l * y * (a * l)⁻¹ * y⁻¹ = a * (l * y * l⁻¹) * a⁻¹ * y⁻¹ := by group
-    _ = (l * y * l⁻¹) * a * a⁻¹ * y⁻¹ := by rw [hz.eq]
-    _ = l * y * l⁻¹ * y⁻¹ := by group
-
 theorem cen_comm_le (h : FF84Post b L B K b₁ b₂) : ⁅Cen b, Cen b⁆ ≤ L := by
   rw [Subgroup.commutator_le]
   intro g₁ hg₁ g₂ hg₂
@@ -148,11 +141,11 @@ theorem cen_comm_le (h : FF84Post b L B K b₁ b₂) : ⁅Cen b, Cen b⁆ ≤ L 
   have hg₂' : g₂ ∈ Subgroup.zpowers b ⊔ L := by rw [h.cb]; exact hg₂
   obtain ⟨a, ha, l, hl, rfl⟩ := exists_mul_of_mem_sup_of_comm (zpowers_comm_L h) hg₁'
   obtain ⟨a', ha', l', hl', rfl⟩ := exists_mul_of_mem_sup_of_comm (zpowers_comm_L h) hg₂'
-  rw [comm_mul_central (zpowers_central a l ha (hLC hl)) (zpowers_central a _ ha hg₂)]
+  rw [comm_mul_left (zpowers_central a l ha (hLC hl)) (zpowers_central a _ ha hg₂)]
   have h1 : ⁅l, a' * l'⁆ = (⁅a' * l', l⁆)⁻¹ := by
     have := commutatorElement_inv l (a' * l')
     rw [← this, inv_inv]
-  rw [h1, comm_mul_central (zpowers_central a' l' ha' (hLC hl')) (zpowers_central a' l ha' (hLC hl))]
+  rw [h1, comm_mul_left (zpowers_central a' l' ha' (hLC hl')) (zpowers_central a' l ha' (hLC hl))]
   exact L.inv_mem (by
     rw [commutatorElement_def]
     exact L.mul_mem (L.mul_mem (L.mul_mem hl' hl) (L.inv_mem hl')) (L.inv_mem hl))

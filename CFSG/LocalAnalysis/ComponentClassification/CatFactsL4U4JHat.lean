@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4Inner2
+import CFSG.Adapters.StatedPSLTwo
+import CFSG.Shared.Adapters.StatedPSLTwo
 
 public section
 
@@ -33,33 +35,11 @@ theorem isSimpleGroup_imJB (hKa : conjugate h.K h.a = h.K) {p f : ℕ}
     (hJ : Blueprint.LieModel (OddBar h.J) .PSL 2 p (2 * f))
     (hc : Nat.card (imJB h) ≤ Nat.card (OddBar h.J)) : IsSimpleGroup ↥(imJB h) := by
   obtain ⟨e⟩ := nonempty_imJB_equiv h hKa hc
-  have : IsSimpleGroup (OddBar h.J) := isSimpleGroup_of_lieModel_psl_two hJ
+  have : IsSimpleGroup (OddBar h.J) := Blueprint.LieModel.isSimpleGroup_psl_two hJ
   have : Nontrivial ↥(imJB h) := e.toEquiv.nontrivial
   exact IsSimpleGroup.isSimpleGroup_of_surjective e.symm.toMonoidHom e.symm.surjective
 
 end Hyp
-
-theorem eq_of_sq_eq_one_of_isCyclic {G : Type*} [Group G] [Finite G] [IsCyclic G] {a b : G}
-    (ha : a ^ 2 = 1) (hb : b ^ 2 = 1) (ha1 : a ≠ 1) (hb1 : b ≠ 1) : a = b := by
-  classical
-  let := Fintype.ofFinite G
-  by_contra hab
-  have hle := IsCyclic.card_pow_eq_one_le (α := G) (n := 2) (by norm_num)
-  have hsub : ({1, a, b} : Finset G) ⊆ Finset.univ.filter fun x : G => x ^ 2 = 1 := by
-    intro x hx
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hx
-    rw [Finset.mem_filter]
-    refine ⟨Finset.mem_univ _, ?_⟩
-    rcases hx with rfl | rfl | rfl
-    · exact one_pow 2
-    · exact ha
-    · exact hb
-  have h3 : ({1, a, b} : Finset G).card = 3 := by
-    rw [Finset.card_insert_of_notMem, Finset.card_pair hab]
-    simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-    exact ⟨Ne.symm ha1, Ne.symm hb1⟩
-  have := Finset.card_le_card hsub
-  omega
 
 theorem even_of_two_mul_eq {q n : ℕ} (hq : Odd q) (h : 2 * n = q ^ 2 * (q ^ 4 - 1)) : Even n := by
   obtain ⟨k, rfl⟩ := hq

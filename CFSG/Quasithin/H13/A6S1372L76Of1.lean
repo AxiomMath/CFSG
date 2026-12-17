@@ -50,11 +50,6 @@ theorem ringHom_iterate_eq [CharP F 2] {n : ℕ} (hF : Nat.card F = 2 ^ n) (σ :
   rw [← pow_mul, mul_comm, pow_mul]
   exact key k
 
-theorem ringHom_comm [CharP F 2] (σ τ : F →+* F) (x : F) : σ (τ x) = τ (σ x) := by
-  obtain ⟨k, hk⟩ := exists_frobenius_pow σ
-  obtain ⟨j, hj⟩ := exists_frobenius_pow τ
-  rw [hk, hj, hj, hk, ← pow_mul, ← pow_mul, mul_comm]
-
 theorem ringHom_eq_id_of_iterate [CharP F 2] {n : ℕ} (hF : Nat.card F = 2 ^ n) (σ : F →+* F)
     {N : ℕ} (hN : ∀ x, (⇑σ)^[N] x = x) (hcop : Nat.Coprime N n) (x : F) : σ x = x := by
   have h1 : Function.IsPeriodicPt σ N x := hN x
@@ -143,24 +138,6 @@ theorem exists_conj_unitriangular_stated [CharP F 2]
   exact h1
 
 omit [Finite F] in
-theorem transvection_mem_unitriangular {i j : Fin 3} (hij : i < j) (c : F) :
-    Matrix.SpecialLinearGroup.transvection (ne_of_lt hij) c ∈ unitriangular 3 F := by
-  rw [mem_unitriangular]
-  refine ⟨fun k l hkl => ?_, fun k => ?_⟩
-  · rw [Matrix.SpecialLinearGroup.transvection_coe, Matrix.add_apply,
-      Matrix.one_apply_ne (ne_of_gt hkl), Matrix.single_apply]
-    have : ¬ (i = k ∧ j = l) := fun ⟨h1, h2⟩ => by
-      subst h1 h2
-      exact absurd hij (not_lt.2 (le_of_lt hkl))
-    simp [this]
-  · rw [Matrix.SpecialLinearGroup.transvection_coe, Matrix.add_apply,
-      Matrix.one_apply_eq, Matrix.single_apply]
-    have : ¬ (i = k ∧ j = k) := fun ⟨h1, h2⟩ => by
-      subst h1
-      exact ne_of_lt hij h2.symm
-    simp [this]
-
-omit [Finite F] in
 theorem transvection_mulVec (i j : Fin 3) (c : F) (v : Fin 3 → F) :
     (1 + Matrix.single i j c) *ᵥ v = v + Pi.single i (c * v j) := by
   rw [Matrix.add_mulVec, Matrix.one_mulVec, Matrix.single_mulVec]
@@ -170,8 +147,8 @@ omit [Finite F] in
 theorem unitriangular_fix {v : Fin 3 → F}
     (hv : ∀ u ∈ unitriangular 3 F, (u : Matrix (Fin 3) (Fin 3) F) *ᵥ v = v) :
     v 1 = 0 ∧ v 2 = 0 := by
-  have h1 := hv _ (transvection_mem_unitriangular (show (0 : Fin 3) < 1 by decide) 1)
-  have h2 := hv _ (transvection_mem_unitriangular (show (1 : Fin 3) < 2 by decide) 1)
+  have h1 := hv _ (ASVolI.burnsideC135_transvection_mem_ut (show (0 : Fin 3) < 1 by decide) 1)
+  have h2 := hv _ (ASVolI.burnsideC135_transvection_mem_ut (show (1 : Fin 3) < 2 by decide) 1)
   rw [Matrix.SpecialLinearGroup.transvection_coe, transvection_mulVec] at h1 h2
   have e1 := congrFun h1 0
   have e2 := congrFun h2 1
@@ -196,7 +173,7 @@ theorem unitriangular_comm (hq : 2 < Nat.card F) {w v : Fin 3 → F} (hw : w ≠
   have hT : ∀ (i j : Fin 3) (hij : i < j) (c : F), Pi.single i (c * v j) = (0 : Fin 3 → F) ∨
       Pi.single i (c * v j) = w := by
     intro i j hij c
-    have h := hv _ (transvection_mem_unitriangular hij c)
+    have h := hv _ (ASVolI.burnsideC135_transvection_mem_ut hij c)
     rwa [Matrix.SpecialLinearGroup.transvection_coe, transvection_mulVec, add_sub_cancel_left]
       at h
   refine ⟨?_, ?_⟩

@@ -6,6 +6,8 @@ public import CFSG.Quasithin.H13.VolII16
 public import CFSG.Quasithin.Background.SmithB42Holds
 public import CFSG.Quasithin.Background.C129NativeLight
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeLocalNormal
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final_2
 
 public section
 
@@ -15,7 +17,7 @@ open CFSG.QuasithinUnique
 
 theorem stmt3_2_3_proved
     : Stmt3_2_3 :=
-  stmt3_2_3_of Vol2Native.a37ForSQTKCat_proved C129Native.a38ForSQTKCat_proved
+  stmt3_2_3_of Vol2Native.a37ForSQTKCat_proved A7.a38ForSQTKCat_holds
     Vol2Native.a39ForSQTKCat_proved
 
 theorem stmt3_2_8_proved

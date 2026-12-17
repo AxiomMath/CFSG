@@ -11,6 +11,7 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.CategoryTheory.Category.Init
 public import Mathlib.GroupTheory.IsPerfect
 public import Mathlib.NumberTheory.ArithmeticFunction.Misc
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -57,16 +58,12 @@ theorem Lc_equiv (hK : IsOddPrimePower (Nat.card K)) (hcard : 3 < Nat.card K) (e
   obtain ⟨e1⟩ := commutator_mulEquiv_psl2_of_mulEquiv_pgl2_card_gt_three K hK hcard e
   exact ⟨(Subgroup.equivMapOfInjective (commutator ↥L) L.subtype L.subtype_injective).symm.trans e1⟩
 
-theorem odd_of_isOddPrimePower {q : ℕ} (hK : IsOddPrimePower q) : Odd q := by
-  obtain ⟨p, n, -, hp, -, rfl⟩ := hK
-  exact hp.pow
-
 omit [L.Normal] in
 theorem card_L (hK : IsOddPrimePower (Nat.card K)) (hcard : 3 < Nat.card K) (e : ↥L ≃* PGL2 K) :
     Nat.card L = 2 * Nat.card (Lc L) := by
   obtain ⟨e1⟩ := Lc_equiv hK hcard e
   rw [Nat.card_congr e.toEquiv, Nat.card_congr e1.toEquiv, pgl2_card_formula, psl2_card_formula K hK]
-  obtain ⟨j, hj⟩ := odd_of_isOddPrimePower hK
+  obtain ⟨j, hj⟩ := IVK.odd_of_isOddPrimePower hK
   rw [hj]
   have h1 : (2 * j + 1) ^ 2 - 1 = 2 * (2 * j * (j + 1)) := by
     have : (2 * j + 1) ^ 2 = 2 * (2 * j * (j + 1)) + 1 := by ring
@@ -146,29 +143,6 @@ theorem two_elt_mem_L (hL : Odd L.index) {g : H} {m : ℕ} (hg : g ^ (2 ^ m) = 1
   exact (QuotientGroup.eq_one_iff g).1 this
 
 end LcSec
-
-theorem mod8_of_not_dvd_sixteen {q : ℕ} (hq : Odd q) (h : ¬ 16 ∣ q * (q ^ 2 - 1)) :
-    q % 8 = 3 ∨ q % 8 = 5 := by
-  obtain ⟨j, rfl⟩ := hq
-  by_contra hcon
-  push Not at hcon
-  have h1 : (2 * j + 1) % 8 = 1 ∨ (2 * j + 1) % 8 = 7 := by omega
-  apply h
-  rcases h1 with h1 | h1
-  · obtain ⟨k, hk⟩ : ∃ k, 2 * j + 1 = 8 * k + 1 := ⟨(2 * j + 1) / 8, by omega⟩
-    rw [hk]
-    have : (8 * k + 1) ^ 2 - 1 = 16 * (4 * k ^ 2 + k) := by
-      have : (8 * k + 1) ^ 2 = 16 * (4 * k ^ 2 + k) + 1 := by ring
-      omega
-    rw [this]
-    exact Dvd.dvd.mul_left (dvd_mul_right _ _) _
-  · obtain ⟨k, hk⟩ : ∃ k, 2 * j + 1 = 8 * k + 7 := ⟨(2 * j + 1) / 8, by omega⟩
-    rw [hk]
-    have : (8 * k + 7) ^ 2 - 1 = 16 * (4 * k ^ 2 + 7 * k + 3) := by
-      have : (8 * k + 7) ^ 2 = 16 * (4 * k ^ 2 + 7 * k + 3) + 1 := by ring
-      omega
-    rw [this]
-    exact Dvd.dvd.mul_left (dvd_mul_right _ _) _
 
 theorem card_eight_mul {n idx m : ℕ} (hidx : Odd idx) (hm : Odd m) (h : n * idx = 8 * m) :
     ∃ m', Odd m' ∧ n = 8 * m' := by

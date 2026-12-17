@@ -16,16 +16,8 @@ section Section12
 
 variable {G : Type*} [Group G] [Finite G] [IsMinCE G]
 
-omit [Finite G] [IsMinCE G] in
-public theorem CFSG.section12_ambient_sylow_le
-    {M : Subgroup G} {p : Nat.Primes} (P : Sylow p.val M) :
-    section10AmbientSylowSubgroup M P ≤ M := by
-  intro x hx
-  rcases Subgroup.mem_map.mp hx with ⟨y, _hy, rfl⟩
-  exact y.property
-
 omit [IsMinCE G] in
-private theorem CFSG.section12_normalizer_inf_sylow_le_right_of_sigma
+public theorem CFSG.section12_normalizer_inf_sylow_le_right_of_sigma
     {M Mstar : Subgroup G} {q : Nat.Primes}
     {S : Sylow q.val (M ⊓ Mstar : Subgroup G)}
     (hMstar : Mstar ∈ section9MaximalSubgroups G)
@@ -40,11 +32,11 @@ private theorem CFSG.section12_normalizer_inf_sylow_le_right_of_sigma
   rcases hSylowStar with ⟨Pstar, hPstar⟩
   intro g hg
   refine theorem_10_1_d (G := G) (M := Mstar) (p := q) hMstar hqσstar Pstar ?_
-  rw [hPstar, section12_conjBy_eq_of_mem_normalizer hg, ← hPstar]
+  rw [hPstar, CFSG.conjBy_eq_of_mem_normalizer_local hg, ← hPstar]
   exact (section12_ambient_sylow_le (M := Mstar) (p := q) Pstar)
 
 omit [IsMinCE G] in
-private theorem CFSG.section12_global_sylow_of_inf_sylow_normalizer_le
+public theorem CFSG.section12_global_sylow_of_inf_sylow_normalizer_le
     {M Mstar : Subgroup G} {q : Nat.Primes}
     {S : Sylow q.val (M ⊓ Mstar : Subgroup G)}
     (hnormM :
@@ -75,14 +67,14 @@ private theorem CFSG.section12_global_sylow_of_inf_sylow_normalizer_le
   simpa [section10AmbientSylowSubgroup, section8SubgroupInAmbient] using hSg
 
 omit [IsMinCE G] in
-private theorem CFSG.section12_Mbeta_eq_Malpha_of_alphaPrimes_eq_betaPrimes
+public theorem CFSG.section12_Mbeta_eq_Malpha_of_alphaPrimes_eq_betaPrimes
     {M : Subgroup G} (hαβ : section10AlphaPrimes M = section10BetaPrimes M) :
     section10Mbeta M = section10Malpha M := by
   simp [section10Mbeta, section10Malpha, section10MbetaSubgroup,
     section10MalphaSubgroup, hαβ]
 
 omit [IsMinCE G] in
-private theorem CFSG.section12_Mbeta_ne_bot_of_inf_sup_mbeta_eq
+public theorem CFSG.section12_Mbeta_ne_bot_of_inf_sup_mbeta_eq
     {M Mstar : Subgroup G}
     (hM : M ∈ section9MaximalSubgroups G)
     (hMstar : Mstar ∈ section9MaximalSubgroups G)
@@ -102,14 +94,7 @@ private theorem CFSG.section12_Mbeta_ne_bot_of_inf_sup_mbeta_eq
   exact hMstar_ne hM_eq_Mstar.symm
 
 omit [Finite G] [IsMinCE G] in
-public theorem CFSG.section12_Msigma_le (M : Subgroup G) :
-    section10Msigma M ≤ M := by
-  intro x hx
-  rcases Subgroup.mem_map.mp hx with ⟨y, _hy, rfl⟩
-  exact y.property
-
-omit [Finite G] [IsMinCE G] in
-private theorem CFSG.section12_Malpha_le (M : Subgroup G) :
+public theorem CFSG.section12_Malpha_le (M : Subgroup G) :
     section10Malpha M ≤ M := by
   intro x hx
   rcases Subgroup.mem_map.mp hx with ⟨y, _hy, rfl⟩
@@ -159,7 +144,7 @@ public theorem CFSG.section12_complementIn_inf_of_complementToMsigma_le_of_inf_b
     simpa using hxbot
 
 omit [Finite G] [IsMinCE G] in
-private theorem CFSG.section12Malpha_subgroupOf_eq {M : Subgroup G} :
+public theorem CFSG.section12Malpha_subgroupOf_eq {M : Subgroup G} :
     (section10Malpha M).subgroupOf M = section10MalphaSubgroup M := by
   change (piCoreIn (section10AlphaPrimes M) M).subgroupOf M =
     piCore (section10AlphaPrimes M) M
@@ -182,50 +167,6 @@ private theorem CFSG.section12_local_sup_malpha_eq_top
       rw [sup_comm, hjoin]
       simp
 
-
-omit [IsMinCE G] in
-public theorem CFSG.section12_prime_dvd_card_of_primeRank_pos
-    {R : Type*} [Group R] [Finite R] {p : Nat.Primes}
-    (hpos : 0 < primeRank p.val R) :
-    p.val ∣ Nat.card R := by
-  classical
-  let T : Set ℕ :=
-    {n : ℕ | ∃ A : Subgroup R, IsPGroup p.val A ∧ IsMulCommutative A ∧
-      n ≤ generatorRank A}
-  have hTbdd : BddAbove T := by
-    refine ⟨Nat.card R, ?_⟩
-    intro n hn
-    rcases hn with ⟨A, _hAp, _hAcomm, hnA⟩
-    exact hnA.trans <|
-      (section8_generatorRank_le_natCard A).trans (Subgroup.card_le_card_group A)
-  have hTnonempty : T.Nonempty :=
-    ⟨0, ⊥, IsPGroup.of_bot (p := p.val) (G := R), inferInstance, Nat.zero_le _⟩
-  have hSup_mem : sSup T ∈ T := Nat.sSup_mem hTnonempty hTbdd
-  rcases hSup_mem with ⟨A, hAp, _hAcomm, hAgen⟩
-  have hAgen_pos : 0 < generatorRank A := by
-    have hSup_pos : 0 < sSup T := by
-      simpa [primeRank, T] using hpos
-    exact lt_of_lt_of_le hSup_pos hAgen
-  have hAnontrivial : Nontrivial A := by
-    rw [← not_subsingleton_iff_nontrivial]
-    intro hsub
-    have : Subsingleton A := hsub
-    have hgen0 : generatorRank A = 0 := by
-      rw [generatorRank_eq_group_rank]
-      have : Group.FG A := inferInstance
-      apply le_antisymm ?_ (Nat.zero_le _)
-      refine Group.rank_le (G := A) (S := ∅) ?_
-      rw [Finset.coe_empty, Subgroup.closure_empty]
-      exact (Subsingleton.elim (⊤ : Subgroup A) ⊥).symm
-    omega
-  have : Fact p.val.Prime := ⟨p.property⟩
-  have hpA : p.val ∣ Nat.card A := by
-    rcases (IsPGroup.nontrivial_iff_card (p := p.val) (G := A) (hG := hAp)).1
-        hAnontrivial with
-      ⟨n, hn_pos, hcard⟩
-    rw [hcard]
-    exact dvd_pow_self p.val hn_pos.ne'
-  exact hpA.trans (Subgroup.card_subgroup_dvd_card A)
 
 omit [IsMinCE G] in
 private theorem CFSG.section12_sylow_inf_derived_eq_bot_of_not_mem_derived
@@ -262,60 +203,6 @@ private theorem CFSG.section12_sylow_inf_derived_eq_bot_of_not_mem_derived
       (A := derivedSubgroup H) (B := CD) hCDp hCDne)
 
 omit [IsMinCE G] in
-public theorem CFSG.section12_prime_not_dvd_index_of_sup_hall
-    {H : Type*} [Group H] [Finite H] {π : Set Nat.Primes}
-    {K U : Subgroup H} [K.Normal] {p : Nat.Primes}
-    (hKHall : IsHallSubgroup π K) (hpπ : p ∉ π)
-    (hKU : K ⊔ U = ⊤) :
-    ¬ p.val ∣ U.index := by
-  intro hpU
-  have hrel_eq :
-      U.relIndex (U ⊔ K) = (U ⊓ K).relIndex K := by
-    have hK_rel :
-        K.relIndex (U ⊔ K) = (U ⊓ K).relIndex U := by
-      calc
-        K.relIndex (U ⊔ K) = K.relIndex U := by
-          simp
-        _ = (U ⊓ K).relIndex U := by
-          symm
-          simpa [inf_comm] using (Subgroup.inf_relIndex_left (H := U) (K := K))
-    have hmul :
-        (U ⊓ K).relIndex U * U.relIndex (U ⊔ K) =
-          (U ⊓ K).relIndex K * (U ⊓ K).relIndex U := by
-      calc
-        (U ⊓ K).relIndex U * U.relIndex (U ⊔ K) =
-            (U ⊓ K).relIndex (U ⊔ K) := by
-          exact
-            Subgroup.relIndex_mul_relIndex (H := U ⊓ K) (K := U) (L := U ⊔ K)
-              inf_le_left le_sup_left
-        _ = (U ⊓ K).relIndex K * K.relIndex (U ⊔ K) := by
-          symm
-          exact
-            Subgroup.relIndex_mul_relIndex (H := U ⊓ K) (K := K) (L := U ⊔ K)
-              inf_le_right le_sup_right
-        _ = (U ⊓ K).relIndex K * (U ⊓ K).relIndex U := by
-          rw [hK_rel]
-    have hrel_pos : 0 < (U ⊓ K).relIndex U := by
-      have hrel_ne_zero : (U ⊓ K).relIndex U ≠ 0 := by
-        dsimp [Subgroup.relIndex]
-        exact Subgroup.index_ne_zero_of_finite (H := (U ⊓ K).subgroupOf U)
-      exact Nat.pos_of_ne_zero hrel_ne_zero
-    have hmul' :
-        (U ⊓ K).relIndex U * U.relIndex (U ⊔ K) =
-          (U ⊓ K).relIndex U * (U ⊓ K).relIndex K := by
-      simpa [Nat.mul_comm, Nat.mul_left_comm, Nat.mul_assoc] using hmul
-    exact Nat.eq_of_mul_eq_mul_left hrel_pos hmul'
-  have hidx_eq : U.relIndex (U ⊔ K) = U.index := by
-    rw [show U ⊔ K = ⊤ by simpa [sup_comm] using hKU]
-    exact Subgroup.relIndex_top_right (H := U)
-  have hrel_dvd_cardK : U.relIndex (U ⊔ K) ∣ Nat.card K := by
-    rw [hrel_eq]
-    exact Subgroup.relIndex_dvd_card (H := U ⊓ K) (K := K)
-  have hidx_dvd_cardK : U.index ∣ Nat.card K := by
-    simpa [hidx_eq] using hrel_dvd_cardK
-  exact hpπ (hKHall.p_in_pi_of_p_dvd_card p (hpU.trans hidx_dvd_cardK))
-
-omit [IsMinCE G] in
 public theorem CFSG.section12_sylow_map_subtype_of_sup_hall
     {H : Type*} [Group H] [Finite H] {π : Set Nat.Primes}
     {K U : Subgroup H} [K.Normal] {p : Nat.Primes}
@@ -329,7 +216,7 @@ public theorem CFSG.section12_sylow_map_subtype_of_sup_hall
     simpa [SG] using
       IsPGroup.map (p := p.val) (H := (S : Subgroup U)) S.isPGroup U.subtype
   have hU_not_index : ¬ p.val ∣ U.index :=
-    section12_prime_not_dvd_index_of_sup_hall hKHall hpπ hKU
+    BenderSuzuki.External.hkt_prime_not_dvd_index_of_sup_hall hKHall hpπ hKU
   have hSG_not_index : ¬ p.val ∣ SG.index := by
     intro hpidx
     have hidx : SG.index = (S : Subgroup U).index * U.index := by
@@ -380,8 +267,8 @@ private theorem CFSG.section12_tau1_transfer_of_malpha_products
   have hrMstar_card : r.val ∣ Nat.card Mstar :=
     section12_prime_dvd_card_of_primeRank_pos (R := Mstar) hrankStar_pos
   have hUstar_not_index : ¬ r.val ∣ Ustar.index :=
-    section12_prime_not_dvd_index_of_sup_hall
-      (H := Mstar) (π := section10AlphaPrimes Mstar)
+    BenderSuzuki.External.hkt_prime_not_dvd_index_of_sup_hall
+      (G := Mstar) (π := section10AlphaPrimes Mstar)
       hHallαStar hrαstar hUstar_top
   have hrUstar_card : r.val ∣ Nat.card Ustar := by
     have hmul : Ustar.index * Nat.card Ustar = Nat.card Mstar :=

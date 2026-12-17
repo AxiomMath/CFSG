@@ -115,34 +115,13 @@ theorem range_spEmbed_le (m : ℕ) :
   rw [MonoidHom.range_eq_map, ← rankOne_sup_eq_top_two (F := F), Subgroup.map_sup]
   exact sup_le_sup (spEmbed_rankOne_zero_le m) (spEmbed_rankOne_one_le m)
 
-theorem not_isPSolvable_perm_six : ¬ CFSG.HallHigman.IsPSolvable 3 (Equiv.Perm (Fin 6)) := by
-  intro hsolv
-  have h5 : 5 ≤ Nat.card (Fin 6) := by simp
-  have hS : IsSimpleGroup (alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup h5
-  have hnc : ¬ IsMulCommutative (alternatingGroup (Fin 6)) := by
-    intro hc
-    have a1 : (Equiv.swap (0 : Fin 6) 1 * Equiv.swap 0 2) ∈ alternatingGroup (Fin 6) := by
-      rw [Equiv.Perm.mem_alternatingGroup]; decide
-    have a2 : (Equiv.swap (0 : Fin 6) 3 * Equiv.swap 0 4) ∈ alternatingGroup (Fin 6) := by
-      rw [Equiv.Perm.mem_alternatingGroup]; decide
-    have := hc.is_comm.comm ⟨_, a1⟩ ⟨_, a2⟩
-    have h : (Equiv.swap (0 : Fin 6) 1 * Equiv.swap 0 2) * (Equiv.swap 0 3 * Equiv.swap 0 4) =
-        (Equiv.swap 0 3 * Equiv.swap 0 4) * (Equiv.swap 0 1 * Equiv.swap 0 2) :=
-      congrArg Subtype.val this
-    exact absurd h (by decide)
-  have h3 : 3 ∣ Nat.card (alternatingGroup (Fin 6)) := by
-    rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-    simp [Nat.factorial]
-  exact false_of_isPSolvable_surj (N := Equiv.Perm (Fin 6)) (H := alternatingGroup (Fin 6)) hsolv
-    (MonoidHom.id _) Function.surjective_id hS hnc h3
-
 theorem not_isPSolvable_statedSp_two [Finite F] (hF : Nat.card F = 2) :
     ¬ CFSG.HallHigman.IsPSolvable 3 (StatedSp 2 F) := by
   have := Fintype.ofFinite F
   obtain ⟨e⟩ := CFSG.RankThree.CASymplecticSubfield.nonempty_statedSp_two_mulEquiv_perm
     (k := F) (by rw [← Nat.card_eq_fintype_card]; exact hF)
   intro h
-  exact not_isPSolvable_perm_six (OrdinaryProofs.QuasisimpleSolvableNormal.isPSolvable_of_mulEquiv e h)
+  exact McLaughlin.TightPairAndPureRank.not_isPSolvable_perm_six (OrdinaryProofs.QuasisimpleSolvableNormal.isPSolvable_of_mulEquiv e h)
 
 theorem not_isPSolvable_lastTwo [Finite F] (hF : Nat.card F = 2) (m : ℕ) :
     ¬ CFSG.HallHigman.IsPSolvable 3

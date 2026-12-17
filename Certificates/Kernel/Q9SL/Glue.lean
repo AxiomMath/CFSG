@@ -66,7 +66,7 @@ theorem c5102_repList : ∀ j : Fin 7, repIdx (repList j) = j := fun j =>
 theorem c5102_spec : ∀ M ∈ allSL2, ∃ c ∈ allSL2, IsRepOf (repList (repIdx M)) (conjSL c M) := by
   intro M _
   obtain ⟨w, hw⟩ := all2_exists _ _ _ ch5102wit (enc M) (enc_mem M)
-  simp only [brec_and, brec_or, Bool.and_eq_true, Bool.or_eq_true, Nat.blt_eq, Nat.beq_eq] at hw
+  simp only [CFSG.KC.HTD42Q.qrec_and, CFSG.ASVolI.H16.SxPack.rec_or, Bool.and_eq_true, Bool.or_eq_true, Nat.blt_eq, Nat.beq_eq] at hw
   obtain ⟨hw7, hw⟩ := hw
   have hwl : w < allSL2.length := by rw [allSL2_length]; exact hw7
   have hLP : ckLP (allSL2.map enc) CFSG.KD.Q9SL.LP = true := by
@@ -90,7 +90,7 @@ theorem c5102_conj : ∀ j : Fin 7, ∀ d ∈ allSL2,
     repIdx (conjSL d (repList j)) = j ∧ repIdx (conjSL d (repList j * minusOne)) = j := by
   intro j d _
   have h := (allL_spec _ _).1 (of_allL ch5102conj d) j.val (j_mem j)
-  simp only [brec_and, Bool.and_eq_true, Nat.beq_eq] at h
+  simp only [CFSG.KC.HTD42Q.qrec_and, Bool.and_eq_true, Nat.beq_eq] at h
   rw [← enc_repList, ← enc_mul_minusOne, ← enc_conjSL, ← enc_conjSL] at h
   exact ⟨repIdx_eq_iff.2 h.1, repIdx_eq_iff.2 h.2⟩
 

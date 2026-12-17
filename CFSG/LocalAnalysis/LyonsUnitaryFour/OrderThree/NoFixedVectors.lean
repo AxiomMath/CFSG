@@ -188,7 +188,7 @@ theorem lyons_order_three_principal_character_without_sylow_fixed_vectors [Finty
   have hirr_vchar : ∀ θ ∈ CFSG.BlocksIrr Sg, θ ∈ CFSG.BlocksVChar Sg :=
     fun θ hθ => AddSubgroup.subset_closure hθ
   have hμ : lam 0 - 1 ∈ CFSG.BlocksVChar Sg :=
-    sub_mem (hirr_vchar _ (hlam 0).1) (hirr_vchar _ (one_mem_blocksIrr Sg))
+    sub_mem (hirr_vchar _ (hlam 0).1) (hirr_vchar _ (DirectProduct.one_mem_blocksIrr Sg))
   have hlinZ : ∀ z : Sg, z ∈ Subgroup.center Sg → lam 0 z = 1 := by
     intro z hz
     obtain ⟨hlin, -⟩ := hshape.character_table
@@ -248,8 +248,8 @@ theorem lyons_order_three_principal_character_without_sylow_fixed_vectors [Finty
     have h := hk principal
     rw [hprincipal] at h
     have h1 : (fun x : Sg => (1 : G → ℂ) x) = 1 := rfl
-    rw [h1, scalarProduct_sub_left', scalarProduct_blocksIrr (hlam 0).1 (one_mem_blocksIrr Sg),
-      scalarProduct_blocksIrr (one_mem_blocksIrr Sg) (one_mem_blocksIrr Sg),
+    rw [h1, scalarProduct_sub_left', scalarProduct_blocksIrr (hlam 0).1 (DirectProduct.one_mem_blocksIrr Sg),
+      scalarProduct_blocksIrr (DirectProduct.one_mem_blocksIrr Sg) (DirectProduct.one_mem_blocksIrr Sg),
       ite_eq_right (hlam 0).2.2, ite_eq_left rfl] at h
     have h2 : ((k principal : ℤ) : ℂ) = ((-1 : ℤ) : ℂ) := by rw [← h]; norm_num
     exact_mod_cast h2

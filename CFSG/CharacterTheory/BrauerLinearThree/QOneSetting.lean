@@ -69,14 +69,6 @@ theorem not_exists_normal_index_two_of_simple {G : Type*} [Group G] [Finite G] [
   · rw [Subgroup.index_top] at hH2
     omega
 
-theorem eq_one_of_mem_center_of_simple {G : Type*} [Group G] [IsSimpleGroup G]
-    (hnonab : ∃ a b : G, a * b ≠ b * a) {z : G} (hz : z ∈ Subgroup.center G) : z = 1 := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center G) with h | h
-  · rwa [h, Subgroup.mem_bot] at hz
-  · obtain ⟨a, b, hab⟩ := hnonab
-    have ha : a ∈ Subgroup.center G := by rw [h]; exact Subgroup.mem_top a
-    exact absurd ((Subgroup.mem_center_iff.mp ha b).symm) hab
-
 variable {G : Type} [Group G] {F : Type} [Field F] [Finite F] {Z : Subgroup (GL (Fin 2) F)}
   [Z.Normal] {J : G} (φ : Subgroup.centralizer ({J} : Set G) ≃* GL (Fin 2) F ⧸ Z)
   (hZ : Z ≤ CFSG.Assembly.LowTwoRank.StatedScalars (Fin 2) F) (hZodd : Odd (Nat.card Z))

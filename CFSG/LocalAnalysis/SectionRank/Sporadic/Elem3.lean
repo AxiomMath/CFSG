@@ -3,6 +3,7 @@ module
 public import CFSG.Open.Defs
 public import CFSG.Blueprint.NativeSporadic
 public import Certificates.Data.CFSGNative.SectionRank.Elem3
+import CFSG.Mathlib.Data.Array
 
 public section
 
@@ -227,12 +228,6 @@ variable [Inhabited M] (S : Submonoid (Matrix (Fin d) (Fin d) (ZMod p)))
 
 def RegsOK (R : Array M) : Prop := ∀ r < R.size, Sp.WF R[r]! ∧ Sp.toMat R[r]! ∈ S
 
-omit Sp in
-theorem getElem!_setIfInBounds_of_lt {R : Array M} {k r : ℕ} (hr : r < R.size) (x : M) :
-    (R.setIfInBounds k x)[r]! = if k = r then x else R[r]! := by
-  rw [getElem!_pos _ r (by simpa using hr), Array.getElem_setIfInBounds,
-    getElem!_pos R r hr]
-
 theorem step_ok {R : Array M} (hR : Sp.RegsOK S R) {op : Op} (hop : op.lt R.size = true) :
     (O.step R op).size = R.size ∧ Sp.RegsOK S (O.step R op) := by
   cases op with
@@ -244,7 +239,7 @@ theorem step_ok {R : Array M} (hR : Sp.RegsOK S R) {op : Op} (hop : op.lt R.size
     refine ⟨hs, fun r hr => ?_⟩
     rw [hs] at hr
     simp only [Ops.step, Array.set!]
-    rw [getElem!_setIfInBounds_of_lt hr]
+    rw [CFSG.getElem!_setIfInBounds_of_lt' hr]
     split
     · obtain ⟨wi, mi⟩ := hR i hi
       obtain ⟨wj, mj⟩ := hR j hj
@@ -258,7 +253,7 @@ theorem step_ok {R : Array M} (hR : Sp.RegsOK S R) {op : Op} (hop : op.lt R.size
     refine ⟨hs, fun r hr => ?_⟩
     rw [hs] at hr
     simp only [Ops.step, Array.set!]
-    rw [getElem!_setIfInBounds_of_lt hr]
+    rw [CFSG.getElem!_setIfInBounds_of_lt' hr]
     split
     · obtain ⟨wi, mi⟩ := hR i hi
       obtain ⟨w, m⟩ := Sp.pow_spec wi e
@@ -339,3 +334,18 @@ theorem exists_of_check [Inhabited M] (D : Data) (h : O.check D = true) :
 end OpsSpec
 
 end CFSG.SectionRank
+
+end
+
+namespace CFSG.RankThree.PartOne.KS.HNFive
+open CFSG.SectionRank
+open CFSG.SectionRank.Native
+open scoped Matrix
+variable {M : Type} {V : Type} {O : Ops M V} {p : ℕ} {d : ℕ} {Sp : OpsSpec O p d} {G : Type*} [Group G] {φ : G →* Matrix (Fin d) (Fin d) (ZMod p)}
+
+public theorem eq_of_toMat (hφ : Function.Injective φ) {g h : G} {X Y : M} (hX : Sp.WF X)
+    (hY : Sp.WF Y) (hg : Sp.toMat X = φ g) (hh : Sp.toMat Y = φ h) (e : O.eq X Y = true) :
+    g = h :=
+  hφ (by rw [← hg, ← hh]; exact Sp.toMat_eq hX hY e)
+
+end CFSG.RankThree.PartOne.KS.HNFive

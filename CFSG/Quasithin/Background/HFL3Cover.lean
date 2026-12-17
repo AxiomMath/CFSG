@@ -3,6 +3,8 @@ module
 public import CFSG.LieType.Steinberg.CentralExt.SLCentrallyClosed
 public import CFSG.Quasithin.Background.B2FactorizationBridge
 public import CFSG.Quasithin.Background.A1bPGroups
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -10,18 +12,6 @@ namespace CFSG.Quasithin.H.L3Cover
 
 open CFSG.Open
 open scoped commutatorElement Pointwise
-
-theorem commutatorElement_center_mul {Q : Type*} [Group Q] {z : Q} (hz : z ∈ Subgroup.center Q)
-    (u b : Q) : ⁅z * u, b⁆ = ⁅u, b⁆ := by
-  have hz' := Subgroup.mem_center_iff.mp hz
-  rw [commutatorElement_def, commutatorElement_def]
-  calc z * u * b * (z * u)⁻¹ * b⁻¹ = z * (u * b * u⁻¹) * z⁻¹ * b⁻¹ := by group
-    _ = u * b * u⁻¹ * z * z⁻¹ * b⁻¹ := by rw [← hz' (u * b * u⁻¹)]
-    _ = u * b * u⁻¹ * b⁻¹ := by group
-
-theorem commutatorElement_mul_center {Q : Type*} [Group Q] {z : Q} (hz : z ∈ Subgroup.center Q)
-    (u b : Q) : ⁅u, z * b⁆ = ⁅u, b⁆ := by
-  rw [← commutatorElement_inv, commutatorElement_center_mul hz, commutatorElement_inv]
 
 theorem pow_mem_of_mem_ker {X Y : Type*} [Group X] [Group Y] (N : Subgroup X) [N.Normal]
     (hX : CFSG.IsQuasisimple (X ⧸ N)) {F : Type} [Field F] [Finite F] (hF : 5 ≤ Nat.card F)
@@ -97,7 +87,7 @@ theorem pow_mem_of_mem_ker {X Y : Type*} [Group X] [Group Y] (N : Subgroup X) [N
       have ea : a = a * (ψ g)⁻¹ * ψ g := by group
       have eb : b = b * (ψ g')⁻¹ * ψ g' := by group
       have : ⁅a, b⁆ = ⁅ψ g, ψ g'⁆ := by
-        rw [ea, eb, commutatorElement_center_mul hg, commutatorElement_mul_center hg']
+        rw [ea, eb, commutatorElement_central_mul_left hg, comm_central_mul_right hg']
       rw [this]
       exact ⟨⁅g, g'⁆, map_commutatorElement ψ g g'⟩
     intro a

@@ -13,6 +13,9 @@ import CFSG.RankThree.PartTwo.KFacts.KS14HJBasic
 import CFSG.Goldschmidt.Steps.G310Basic
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeFactorization
 import CFSG.RankThree.PartTwo.Sec13.Item136Pair
+import CFSG.Models.PGLOrders
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -38,7 +41,7 @@ theorem facts (h : Sec15R G A c L) (hY : Y ∈ scriptY0Star A (lB A))
   have hD := h.toSec13Data
   have := inst5
   set U := ↥(projSU 3 5 1) with hUdef
-  have hUcard : Nat.card U = 126000 := Proof1515.card_projSU_three_five
+  have hUcard : Nat.card U = 126000 := PGLModel.card_projSU_three_five
   have : Finite U := Nat.finite_of_card_ne_zero (by rw [hUcard]; norm_num)
   have : Nontrivial U := Finite.one_lt_card_iff_nontrivial.mp (by rw [hUcard]; norm_num)
   obtain ⟨ψ⟩ := Res163.nonempty_mulEquiv_of_isSimpleGroup hLs φU
@@ -281,7 +284,7 @@ theorem exists_a (h : Sec15R G A c L) (hY : Y ∈ scriptY0Star A (lB A))
       rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
     have hmapC : (Subgroup.centralizer ({c} : Set G)).map
         (MulAut.conj w).toMonoidHom = Subgroup.centralizer ({c} : Set G) := by
-      rw [hCeq, Sec14.map_conj_centralizer, hz]
+      rw [hCeq, burnsideMag568_map_conj_centralizer, hz]
     have hmapinf : Qw ⊓ Subgroup.centralizer ({c} : Set G) =
         (Q ⊓ Subgroup.centralizer ({c} : Set G)).map (MulAut.conj w).toMonoidHom := by
       rw [Subgroup.map_inf _ _ _ (MulAut.conj w).injective, hmapC]
@@ -310,7 +313,7 @@ theorem exists_a (h : Sec15R G A c L) (hY : Y ∈ scriptY0Star A (lB A))
     have hcommA : (⟨b, hB₁A hb⟩ : ↥A) * ⟨b', hB₂A hb'⟩ =
         ⟨b', hB₂A hb'⟩ * ⟨b, hB₁A hb⟩ := hAab.is_comm.comm _ _
     exact (congrArg Subtype.val hcommA).symm
-  have hprod := Sec6.card_sup_mul_card_inf (X := B₁) (N := B₂)
+  have hprod := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf (X := B₁) (N := B₂)
     (hB₁C.trans (Subgroup.centralizer_le_normalizer (B₂ : Set G)))
   have hsup_le : Nat.card (B₁ ⊔ B₂ : Subgroup G) ≤ 27 := by
     rw [← h.toSec13Data.card_eq]
@@ -405,7 +408,7 @@ theorem xA_le_centralizer (h : Sec15R G A c L) (hY : Y ∈ scriptY0Star A (lB A)
     rw [h1, map_one]
   obtain ⟨inst5, ⟨φU⟩⟩ := hC.1
   have := inst5
-  have hUcard : Nat.card ↥(projSU 3 5 1) = 126000 := Proof1515.card_projSU_three_five
+  have hUcard : Nat.card ↥(projSU 3 5 1) = 126000 := PGLModel.card_projSU_three_five
   have : Finite ↥(projSU 3 5 1) := Nat.finite_of_card_ne_zero (by rw [hUcard]; norm_num)
   have : Nontrivial ↥(projSU 3 5 1) :=
     Finite.one_lt_card_iff_nontrivial.mp (by rw [hUcard]; norm_num)
@@ -572,7 +575,7 @@ theorem le_pPrimeCoreOf (h : Sec15R G A c L) (hY : Y ∈ scriptY0Star A (lB A))
   have hA3 : IsPGroup 3 A := fun x =>
     ⟨1, Subtype.ext (by simpa using h.toSec13Data.isElemAbelian.2 x x.2)⟩
   have hAP : A ≤ Subgroup.normalizer (P : Set G) :=
-    CFSG.RankThree.PartTwo.Late.le_normalizer_inf hX.1.2.2
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hX.1.2.2
       (hAC.trans Subgroup.le_normalizer)
   have hP3 : ¬ 3 ∣ Nat.card P := by
     have hX3 : ¬ 3 ∣ Nat.card X :=
@@ -679,7 +682,7 @@ theorem map_conj_pCoreOf_inf_centralizer_c_eq_bot (h : Sec15R G A c L)
     rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
   have hmapC : (Subgroup.centralizer ({c} : Set G)).map
       (MulAut.conj w).toMonoidHom = Subgroup.centralizer ({c} : Set G) := by
-    rw [hCeq, Sec14.map_conj_centralizer, hz]
+    rw [hCeq, burnsideMag568_map_conj_centralizer, hz]
   have hmapinf : Q.map (MulAut.conj w).toMonoidHom ⊓ Subgroup.centralizer ({c} : Set G) =
       (Q ⊓ Subgroup.centralizer ({c} : Set G)).map (MulAut.conj w).toMonoidHom := by
     rw [Subgroup.map_inf _ _ _ (MulAut.conj w).injective, hmapC]
@@ -761,10 +764,10 @@ theorem exists_x (h : Sec15R G A c L) (hY : Y ∈ scriptY0Star A (lB A))
       (coprime_card_pPrimeCoreOf 3 C)
   have hAP1 : A ≤ Subgroup.normalizer (P1 : Set G) := by
     rw [hP1def]
-    exact CFSG.RankThree.PartTwo.Late.le_normalizer_inf hQmem.1.2.2 hACnorm
+    exact LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hQmem.1.2.2 hACnorm
   have hAP2 : A ≤ Subgroup.normalizer (P2 : Set G) := by
     rw [hP2def]
-    exact CFSG.RankThree.PartTwo.Late.le_normalizer_inf hQwmem.1.2.2 hACnorm
+    exact LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hQwmem.1.2.2 hACnorm
   obtain ⟨S1, hS1, hP1S1, hAS1⟩ :=
     CFSG.Goldschmidt.G310.exists_invariant_sylow_containing (r := 3) (q := 2)
       Nat.prime_three Nat.prime_two hA3 hM hAD hP1D hP12 hAP1
@@ -778,7 +781,7 @@ theorem exists_x (h : Sec15R G A c L) (hY : Y ∈ scriptY0Star A (lB A))
     have hCAc : Subgroup.centralizer (A : Set G) ≤ C :=
       Subgroup.centralizer_le (Set.singleton_subset_iff.mpr haA)
     refine Sec14.le_pPrimeCoreOf inf_le_right ?_ ?_
-    · refine CFSG.RankThree.PartTwo.Late.le_normalizer_inf ?_ Subgroup.le_normalizer
+    · refine LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf ?_ Subgroup.le_normalizer
       exact hCAc.trans (by rw [hDdef]; exact le_normalizer_pPrimeCoreOf 3 C)
     · exact Nat.Coprime.of_dvd_right (Subgroup.card_dvd_of_le inf_le_left)
         (coprime_card_pPrimeCoreOf 3 C)

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight105SuzukiRepFour
 public import CFSG.RankThree.PartTwo.Sec20.Item20Res11ProofPGroup
 import CFSG.RankThree.PartOne.S9.MinTwoAction.FixedRankBridge
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -91,7 +92,7 @@ theorem eq_one_of_pRank_le_three {K : Type} [Group K] [Finite K] [Group.IsPerfec
     have h := congrArg (fun f : Module.End (ZMod p) (Additive (D ⧸ frattini D)) =>
       Additive.toMul (f (Additive.ofMul w))) (DFunLike.congr_fun hρW1 k)
     simpa [hρW, RankThree.PartOne.FixedRank36.elemRep_apply] using h
-  apply CFSG.RankThree.PartTwo.Sec20.Res11.eq_one_of_isPGroup_range ρ (p := p)
+  apply eq_one_of_isPGroup_range ρ (p := p)
   refine hker.to_le ?_
   rintro _ ⟨k, rfl⟩
   rw [MonoidHom.mem_ker]

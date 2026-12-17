@@ -174,7 +174,7 @@ theorem aor_l12_exists_N [Finite S] (hS : IsPGroup 2 S) {t u : S} (_h : L12Coord
     have hxR : x ∈ L12R t := by rw [htop]; trivial
     exact Subgroup.mem_centralizer_singleton_iff.mp hxR
   have hnormal := Group.normalizerCondition_of_isNilpotent (G := S) (L12R t) hRlt
-  obtain ⟨-, n, hnN, hnR⟩ := IsConcreteLE.lt_iff_le_and_exists.mp hnormal
+  obtain ⟨-, n, hnN, hnR⟩ := lt_iff_le_and_exists_mem_notMem.mp hnormal
   refine ⟨n, hnN, ?_⟩
   intro hcomm
   exact hnR (Subgroup.mem_centralizer_singleton_iff.mpr hcomm)

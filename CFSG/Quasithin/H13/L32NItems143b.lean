@@ -103,3 +103,17 @@ structure Case14323iv (T L V : Subgroup G) (D : HatModelU (fsuU T V)) : Prop whe
     fsuV1 T V < centerOf (fsuU T V) → centerOf (i128 T L V (fsuV1 T V)) = ⊥
 
 end CFSG.Quasithin.H13
+
+end
+
+namespace CFSG.Quasithin.H13.L14410
+open CFSG.Quasithin
+variable {G : Type} [Group G] [Finite G] {T : Subgroup G} {V : Subgroup G} {V₂ : Subgroup G} {g : G} {D : HatModelU (fsuU T V)}
+
+omit [Finite G] in
+public theorem card_map_hat (e : D.V ≃ₗ[ZMod 2] (Fin 8 → ZMod 2)) :
+    Nat.card ↥((D.hat (l32nE T V V₂ g)).map e.toLinearMap) =
+      Nat.card ↥(D.hat (l32nE T V V₂ g)) :=
+  Nat.card_congr ((Submodule.equivMapOfInjective e.toLinearMap e.injective _).toEquiv.symm)
+
+end CFSG.Quasithin.H13.L14410

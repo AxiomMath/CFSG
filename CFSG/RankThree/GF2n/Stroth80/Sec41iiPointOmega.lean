@@ -60,7 +60,7 @@ private theorem card_le_root_of_singular {ι : Type} [Fintype ι] [DecidableEq �
   have hNL : N ≤ CFSG.ClassicalGroups.Orthogonal.Lom Q u := by
     rw [CFSG.ClassicalGroups.Orthogonal.Lom_eq_pCoreOf_pointStabilizer_of_four_le hQ
       (by rw [hdim]; exact h4) hu hQu]
-    exact CFSG.ClassicalGroups.PCoreSection.le_pCoreOf hNle hNnorm hNp
+    exact ASVolI.ChH.le_pCoreOf_of_isPGroup_normal hNle hNnorm hNp
   have hLom : Nat.card (CFSG.ClassicalGroups.Orthogonal.Lom Q u) =
       Nat.card K ^ (Fintype.card ι - 2) := by
     have h1 : Nat.card (CFSG.ClassicalGroups.Orthogonal.Lom Q u) =

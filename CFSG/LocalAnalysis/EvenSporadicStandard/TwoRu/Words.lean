@@ -3,8 +3,8 @@ module
 public import CFSG.Sporadic.Recognition.RuMultiplier
 public import CFSG.Sporadic.Schreier.RuCentralizer
 public import CFSG.Sporadic.Schreier.RuConj
-public import Certificates.Certificate15025
 public import Certificates.Certificate24361
+public import Certificates.Kernel.CosetJ.RhoRu
 
 public section
 
@@ -51,7 +51,7 @@ theorem rep_ruRho_ruWE (h : ruRhoCheck = true) {w : List (Fin gc × Bool)}
 
 theorem ruFix16240_eq {t : Array ℕ} {g : Equiv.Perm (Fin 16240)} (ht : Rep 16240 t g) :
     ruFix16240 t = (fixSet g).ncard := by
-  rw [ruFix16240, ← Sporadic.RuSchreier.ncard_finSet (pointList_fixedList t),
+  rw [ruFix16240, ← EvenSmallLie.UnitarySix.ncard_finSet (pointList_fixedList t),
     finSet_fixedList ht]
 
 theorem ruFourthOne_spec (h : ruRhoCheck = true) {w : List (Fin gc × Bool)} {n : ℕ}
@@ -79,7 +79,7 @@ theorem ruFourthOne_spec (h : ruRhoCheck = true) {w : List (Fin gc × Bool)} {n 
     exact fx
 
 theorem ruFourth_facts :
-    let ρ := ruRho' Certificates.certificate15025
+    let ρ := ruRho' CertificateChecks.KernelCosetJ.RhoRu.check
     ρ (ruWE ruZWord) ≠ 1 ∧
     (ρ (ruWE ruFourthW1) ^ 8 = 1 ∧ ρ (ruWE ruFourthW1) ^ 4 ≠ 1 ∧
       ρ (ruWE ruFourthW1) ^ 4 ≠ ρ (ruWE ruZWord) ∧
@@ -92,7 +92,7 @@ theorem ruFourth_facts :
   obtain ⟨⟨⟨hz, hn⟩, h1⟩, h2⟩ := hc
   refine ⟨?_, ruFourthOne_spec _ hz h1, ruFourthOne_spec _ hz h2⟩
   intro h
-  have rz := rep_ruRho_ruWE Certificates.certificate15025 hz
+  have rz := rep_ruRho_ruWE CertificateChecks.KernelCosetJ.RhoRu.check hz
   rw [← eqA_iff rz rep_idA] at h
   simp [h] at hn
 

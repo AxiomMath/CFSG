@@ -4,6 +4,8 @@ public import CFSG.GH74.GLS.Stage1.Thm4.P92Basic
 public import CFSG.GH74.GLS.IVK.Lifted.Alt51g
 public import CFSG.GH74.GLS.Stage1.Thm4.L96Sylow
 public import CFSG.GH74.GLS.Stage1.Thm4.Alt51Q1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -32,19 +34,6 @@ section A4n
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem exists_conj_le_sylow {K P E : Subgroup G} (hP : IsSylowOf 2 P K) (hEK : E ≤ K)
-    (hE : IsPGroup 2 ↥E) : ∃ k ∈ K, ∀ x ∈ E, k * x * k⁻¹ ∈ P := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hE' : IsPGroup 2 ↥(E.subgroupOf K) := hE.of_equiv (Subgroup.subgroupOfEquivOfLe hEK).symm
-  obtain ⟨Q, hQ⟩ := hE'.exists_le_sylow
-  have hQK : IsSylowOf 2 ((Q : Subgroup ↥K).map K.subtype) K := ⟨Q, rfl⟩
-  obtain ⟨k, hk, hconj⟩ := hQK.exists_mem_conj hP
-  refine ⟨k, hk, fun x hx => ?_⟩
-  rw [hconj]
-  have : k⁻¹ * (k * x * k⁻¹) * k = x := by group
-  rw [this]
-  exact ⟨⟨x, hEK hx⟩, hQ hx, rfl⟩
-
 theorem mem_of_rank {E : Subgroup G} {r : ℕ} (hrk : pRank 2 G ≤ 4) (hE2 : ∀ a ∈ E, a * a = 1)
     (hcard : Nat.card E = 2 ^ r) (hr : 4 ≤ r) {y : G} (hy : y * y = 1)
     (hyE : ∀ a ∈ E, y * a = a * y) : y ∈ E := by
@@ -53,7 +42,7 @@ theorem mem_of_rank {E : Subgroup G} {r : ℕ} (hrk : pRank 2 G ≤ 4) (hE2 : �
   have hyo : orderOf y = 2 := orderOf_eq_prime (by rw [pow_two]; exact hy) hy1
   have hQ2 : ∀ x ∈ zpowers y, x * x = 1 := by
     intro x hx
-    rcases mem_zpowers_involution hy hx with rfl | rfl
+    rcases OddStandard.SmallF3.Omega.mem_zpowers_two hy hx with rfl | rfl
     · exact one_mul 1
     · exact hy
   have hQcard : Nat.card (zpowers y) = 2 ^ 1 := by
@@ -67,7 +56,7 @@ theorem mem_of_rank {E : Subgroup G} {r : ℕ} (hrk : pRank 2 G ≤ 4) (hE2 : �
   have hdisj : Disjoint E (zpowers y) := by
     rw [disjoint_iff, eq_bot_iff]
     rintro x ⟨hxE, hxQ⟩
-    rcases mem_zpowers_involution hy hxQ with rfl | rfl
+    rcases OddStandard.SmallF3.Omega.mem_zpowers_two hy hxQ with rfl | rfl
     · exact Subgroup.one_mem _
     · exact absurd hxE hyn
   obtain ⟨R, -, -, hR, hRc, -⟩ :=
@@ -95,7 +84,7 @@ theorem a4n {Lh : Type} [Group Lh] {n : ℕ} (hrk : pRank 2 G ≤ 4) (hn8 : 8 �
   have hrange : E₁ ≤ (hatMk K).range := by
     rw [MonoidHom.range_eq_top.mpr (hatMk_surjective K)]; exact le_top
   obtain ⟨E', hE'c, hE'2, hE'card⟩ := L96.exists_elemAbelian_of_odd_kernel (hatMk K)
-    (odd_card_ker_hatMk K) E₁ hrange (comm_of_sq hE₁2) (fun a ha => by rw [sq]; exact hE₁2 a ha)
+    (odd_card_ker_hatMk K) E₁ hrange (abelian_of_sq hE₁2) (fun a ha => by rw [sq]; exact hE₁2 a ha)
   have hE'sq : ∀ a ∈ E', a * a = 1 := fun a ha => by rw [← sq]; exact hE'2 a ha
   let E'' : Subgroup G := E'.map K.subtype
   have hE''K : E'' ≤ K := Subgroup.map_subtype_le _
@@ -104,7 +93,7 @@ theorem a4n {Lh : Type} [Group Lh] {n : ℕ} (hrk : pRank 2 G ≤ 4) (hn8 : 8 �
     exact congrArg Subtype.val (hE'sq a ha)
   have hE''card : Nat.card E'' = Nat.card E' := Subgroup.card_map_of_injective K.subtype_injective
   have hE''p : IsPGroup 2 ↥E'' := isPGroup_two_of_sq hE''2
-  obtain ⟨k, hkK, hk⟩ := exists_conj_le_sylow hP hE''K hE''p
+  obtain ⟨k, hkK, hk⟩ := ComponentClassification.GHarris.exists_conj_le_of_isSylowOf hP hE''K hE''p
   let E₂ : Subgroup G := E''.map (MulAut.conj k).toMonoidHom
   have hE₂P : E₂ ≤ P := by
     rintro _ ⟨a, ha, rfl⟩
@@ -125,7 +114,7 @@ theorem a4n {Lh : Type} [Group Lh] {n : ℕ} (hrk : pRank 2 G ≤ 4) (hn8 : 8 �
   have hyP' : y ∈ P := hE₂P hyE₂
   have hyK : y ∈ K := hP.le hyP'
   have hH : Hyp5B (HatT K) ⊤ n :=
-    ⟨inferInstance, hn8, hn11, isDoubleCoverOfAlt_congr (Subgroup.topEquiv.trans e).symm hL,
+    ⟨inferInstance, hn8, hn11, IVK.Lifted32.Hyp.isDoubleCoverOfAlt_of_equiv (Subgroup.topEquiv.trans e).symm hL,
       fun h _ => Subgroup.mem_top h⟩
   have hSyl : IsSylowOf 2 (hatImg K P) ⊤ := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩

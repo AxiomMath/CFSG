@@ -3,6 +3,7 @@ module
 public import CFSG.Timmesfeld.Bridge.Asc72WreathDefs
 public import CFSG.Timmesfeld.Bridge.Asc72Minimal
 import CFSG.GroupTheory.LocalCores.MinimalNormal
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -211,7 +212,7 @@ theorem exists_swap (hS : Setup G D)
     rw [hb, hS.oddT.inv_eq hu]
     group
   have hcuu' : Commute u (a * u * a⁻¹) := by
-    rw [commute_iff_mul_sq_eq_one huu (hS.oddT.mul_self_eq_one hu'D), huu', pow_two]
+    rw [commute_iff_sq_eq_one huu (hS.oddT.mul_self_eq_one hu'D), huu', pow_two]
     calc b * a⁻¹ * (b * a⁻¹) = b * (a⁻¹ * b) * a⁻¹ := by group
       _ = b * (b * a⁻¹) * a⁻¹ := by rw [hab.inv_left.eq]
       _ = b * b * (a * a)⁻¹ := by group
@@ -286,7 +287,7 @@ theorem exists_swap (hS : Setup G D)
         y * n * y⁻¹ ∈ Subgroup.closure (conjOrbit Y u) ⊓ Y := by
       intro y hy n hn
       rw [Subgroup.mem_inf] at hn ⊢
-      refine ⟨conj_mem_closure ?_ hn.1, Y.mul_mem (Y.mul_mem hy hn.2) (Y.inv_mem hy)⟩
+      refine ⟨conj_mem_closure_of_invariant ?_ hn.1, Y.mul_mem (Y.mul_mem hy hn.2) (Y.inv_mem hy)⟩
       rintro _ ⟨y', hy', rfl⟩
       exact ⟨y * y', Y.mul_mem hy hy', by group⟩
     have hcent : ∀ k, (k = i ∨ k = j) → ∀ s ∈ S k, ∀ n ∈ Subgroup.closure (conjOrbit Y u) ⊓ Y,

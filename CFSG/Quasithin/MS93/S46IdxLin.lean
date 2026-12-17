@@ -14,11 +14,6 @@ open scoped commutatorElement
 
 variable {F : Type} [Field F]
 
-private theorem coe_mul' (A B : SL3 F) :
-    ((A * B : SL3 F) : Matrix (Fin 3) (Fin 3) F) =
-      (A : Matrix (Fin 3) (Fin 3) F) * (B : Matrix (Fin 3) (Fin 3) F) :=
-  rfl
-
 private theorem rootElt20_mul_rootElt10 (s t : F) :
     rootElt 2 0 t * rootElt 1 0 s = rootElt 1 0 s * rootElt 2 0 t :=
   (rootElt_commute (i := 2) (j := 0) (k := 1) (l := 0) (by decide) (by decide) t s).eq
@@ -56,7 +51,7 @@ theorem mem_rH_iff {g : SL3 F} :
 theorem rootElt10_mul_rootElt20_mulVec (s t : F) (x : Fin 3 → F) :
     ((rootElt 1 0 s * rootElt 2 0 t : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ x =
       x + ![0, s * x 0, t * x 0] := by
-  rw [coe_mul', ← Matrix.mulVec_mulVec, rootElt_mulVec (show (2 : Fin 3) ≠ 0 by decide),
+  rw [coe_mul_SL3, ← Matrix.mulVec_mulVec, rootElt_mulVec (show (2 : Fin 3) ≠ 0 by decide),
     rootElt_mulVec (show (1 : Fin 3) ≠ 0 by decide)]
   funext k
   fin_cases k <;> simp
@@ -83,7 +78,7 @@ theorem eq_top_of_normal_of_mem_rH {N : Subgroup (SL3 F)} (hN : N.Normal) {g : S
     rw [← hr, h1, map_one, coe_one_SL3]
   have hq := CFSG.LieType.Universal.SpecialLinear.isQuasisimple 2 F le_rfl
   have hq' : CFSG.Open.IsQuasisimple (SL3 F) := ⟨Group.isPerfect_def.1 hq.1, hq.2.1⟩
-  rcases @CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top _ _ hq' N hN with
+  rcases @LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple _ _ hq' N hN with
     h1 | h1
   · exact absurd (h1 hgN) hgc
   · exact h1

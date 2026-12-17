@@ -24,7 +24,7 @@ theorem eq_or_eq_of_singleOrbit [Finite G] {p : ℕ} (hp : p.Prime) {K U : Subgr
   have hprojC : ∀ J ∈ lcal K, projIn (lcal K) J (K ⊓ Subgroup.centralizer {c}) = J :=
     fun J hJ => Nonsolv.Diag.projIn_inf_centralizer_eq_self hp hKdp hcK hcp hJ (hmove J hJ)
   have hproj : ∀ J ∈ lcal K, projIn (lcal K) J U = J := fun J hJ =>
-    le_antisymm (projIn_le J U) ((hprojC J hJ).symm.le.trans (Nonsolv.Diag.projIn_mono J hC))
+    le_antisymm (projIn_le J U) ((hprojC J hJ).symm.le.trans (Thm210.projIn_mono J hC))
   by_cases hex : ∃ J₀ ∈ lcal K, J₀ ≤ U
   ·
     right

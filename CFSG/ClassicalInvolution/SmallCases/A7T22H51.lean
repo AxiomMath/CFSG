@@ -6,6 +6,9 @@ public import CFSG.ClassicalInvolution.SmallCases.A7T22Main
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7S3Aux
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.ClassicalInvolution.AschTight.Sec6GenAPI
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -34,7 +37,7 @@ omit [Finite G] in
 theorem B_le_centralizer_of_mem (h : Hyp22G Ω K K' K₃ z u₁ u₂ u₃) {c : G}
     (hc : c ∈ Subgroup.closure ({u₁ * u₂, z, u₂ * u₃} : Set G)) :
     Subgroup.closure ({u₁ * u₂, z, u₂ * u₃} : Set G) ≤ Subgroup.centralizer ({c} : Set G) :=
-  fun b hb => Subgroup.mem_centralizer_singleton_iff.mpr (T7A.commutes_closure h.comm_gen b hb c hc)
+  fun b hb => Subgroup.mem_centralizer_singleton_iff.mpr (GH74.GLS.Stage2.Signalizer.Odd87.closure_comm h.comm_gen b hb c hc)
 
 theorem mul_ne_z (h : Hyp22G Ω K K' K₃ z u₁ u₂ u₃) : u₁ * u₂ ≠ z := by
   intro he

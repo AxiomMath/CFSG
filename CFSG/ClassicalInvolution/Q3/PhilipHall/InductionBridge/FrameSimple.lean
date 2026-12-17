@@ -3,6 +3,10 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscP1Transfer
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Proving.SimpleGroupFacts
 public import CFSG.FeitThompson.OddOrderTheorem
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Shared.Mathlib.GroupTheory.IndexNormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -17,8 +21,8 @@ class FrameSimple (G : Type*) [Group G] : Prop where
     N = ⊥
 
 instance FrameSimple.of_isSimpleGroup (G : Type*) [Group G] [IsSimpleGroup G] : FrameSimple G where
-  noIndexTwo hnab H := CFSG.ClassicalInvolution.Q3.PhilipHall.Proving.simple_index_ne_two hnab H
-  center hnab := CFSG.ClassicalInvolution.Q3.PhilipHall.Proving.simple_center_eq_bot hnab
+  noIndexTwo hnab H := index_ne_two_of_isSimpleGroup hnab H
+  center hnab := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab
   oddNormal hnab N hN hodd := by
     have := hN
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal N with h | h

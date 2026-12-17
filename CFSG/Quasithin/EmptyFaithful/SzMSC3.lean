@@ -9,6 +9,7 @@ public import CFSG.Quasithin.EmptyFaithful.S151TCSL3
 public import CFSG.Quasithin.H13.GoldschmidtC137L32Red
 public import CFSG.Quasithin.H13.GoldschmidtC137L32ZGen
 public import CFSG.Quasithin.H13.GoldschmidtC137L32ZPerf
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -100,7 +101,7 @@ theorem exists_sylow_q1_eq_corrM {T Mc M Z₁ Z₂ V₁ V₂ L : Subgroup G}
   have h115 := hc.h18.six z₀ hz₀Z hz₀ne
   have hSMZ : s1516 T Z₁ ≤ mZ1516 Mc Z₁ := le_inf (s1516_le_g1 T Z₁) h115.le
   have hQS : q1_1516 Mc Z₁ ≤ s1516 T Z₁ :=
-    pCoreOf_two_le_of_isSylowTwoOf (isSylowTwoOf_of_le_of_le' hSG₁ hSMZ hMZG₁)
+    F53Push.pCoreOf_le_of_sylow (ya7_isSylowTwoOf_restrict hSG₁ hSMZ hMZG₁)
   have hz₀Q : z₀ ∈ q1_1516 Mc Z₁ :=
     h115.charTwo_inf ⟨hSMZ h115.z_mem, Subgroup.centralizer_le hQS h115.z_central⟩
   set Q := q1_1516 Mc Z₁ with hQdef
@@ -108,7 +109,7 @@ theorem exists_sylow_q1_eq_corrM {T Mc M Z₁ Z₂ V₁ V₂ L : Subgroup G}
   set S' := s1516 T Z₁ ⊓ G₀ with hS'def
   have hG₀N : G₀ ≤ Subgroup.normalizer (L : Set G) := sup_le Subgroup.le_normalizer hRN
   have hSL : IsSylowTwoOf (s1516 T Z₁ ⊓ L) L :=
-    A312.isSylowTwoOf_inf_of_subnormal (subnormal_of_mem_cComp hcomp) hSG₁
+    L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp hcomp) hSG₁
   have hS'L : S' ⊓ L = s1516 T Z₁ ⊓ L := by
     rw [hS'def, inf_assoc, inf_eq_right.mpr (le_sup_left : L ≤ G₀)]
   have hQS' : Q ≤ S' := le_inf hQS le_sup_right
@@ -129,14 +130,14 @@ theorem exists_sylow_q1_eq_corrM {T Mc M Z₁ Z₂ V₁ V₂ L : Subgroup G}
       exact Subgroup.mem_centralizer_iff.1 hx z₀ hz₀S'
   have hPN₀ : G₀ ⊓ Subgroup.centralizer (omegaOneCenterOf S' : Set G) ≤ G₀ ⊓ mZ1516 Mc Z₁ :=
     fun x hx => ⟨hx.1, hG₀G₁ hx.1, h115.centralizer_z_le (hcz₀ x hx.2)⟩
-  have hperf : Group.IsPerfect ↥L := isPerfect_of_commutator_eq_gc (perfect_of_mem_cComp hcomp)
+  have hperf : Group.IsPerfect ↥L := isPerfect_of_comm_eq_self (perfect_of_mem_cComp hcomp)
   have hLN : L ≤ Subgroup.normalizer ((pCoreOf 2 G₀ : Subgroup G) : Set G) :=
     (le_sup_left : L ≤ G₀).trans (le_normalizer_pCoreOf 2 G₀)
   obtain ⟨Mm, F, _, _, α, j, hα, hj, hM, hcomm⟩ := exists_module_of_case_corrM hi hi2 hi4 hLN hperf
   have hcard : Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = 168 :=
     S151TC.card_lStar_of_psl32 hc.hL.quasi hL3
   obtain ⟨K, -, hKL, hKmax, hKz⟩ := exists_pointStab hcard hα hj hM hSL
-  have hNS' : pCoreOf 2 G₀ ≤ S' := pCoreOf_two_le_of_isSylowTwoOf hS'syl
+  have hNS' : pCoreOf 2 G₀ ≤ S' := F53Push.pCoreOf_le_of_sylow hS'syl
   have hchG₀ : CharTwo G₀ := hg.2.2.1.2.1
   have hKC : K ≤ Subgroup.centralizer (omegaOneCenterOf S' : Set G) := by
     intro k hk

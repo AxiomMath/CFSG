@@ -43,7 +43,7 @@ private noncomputable def suBlockCenterQuotEquiv (hK : Nat.card K = 4) {I : Fins
   have hd1 : 1 ≤ d := by omega
   let e := suBlockEquiv hK hId
   let eQ := QuotientGroup.congr _ _ e.symm
-    (CFSG.LieType.Universal.Unitary.map_center_mulEquiv e.symm)
+    (ComponentClassification.OuterAutomorphisms.center_map_equiv e.symm)
   exact eQ.trans ((blockSUQuotientCenterEquiv h' hId).trans (unitaryPSUEquiv h' h1))
 
 theorem nonempty_centerQuot_suBlock (hK : Nat.card K = 4) {I : Finset (Fin d)}

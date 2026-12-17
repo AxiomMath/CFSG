@@ -6,6 +6,7 @@ import CFSG.Adapters.LieModelUnitaryOuter
 import CFSG.GroupTheory.SylowAutConj
 import CFSG.LocalAnalysis.UniquenessCase.UC22S218U4
 import CFSG.GroupTheory.ConjKerCenter
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -111,7 +112,7 @@ theorem conj_injective_of_isU4 {Y : Type} [Group Y] (hY : UC22.IsU4 Y n) :
     · obtain ⟨a, b, hab⟩ := hnab
       exfalso
       exact hab (Subgroup.mem_center_iff.mp (h0 ▸ Subgroup.mem_top a) b).symm
-  rw [← MonoidHom.ker_eq_bot_iff, CFSG.GroupTheory.ker_conj_eq_center]
+  rw [← MonoidHom.ker_eq_bot_iff, ker_conj]
   exact hcenter
 
 end CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8

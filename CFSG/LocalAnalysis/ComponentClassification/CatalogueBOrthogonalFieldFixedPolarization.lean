@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalAssemblyAllDimensions
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalDescentOriginal
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -36,7 +37,7 @@ theorem subfield_card_odd (hodd : Odd (Nat.card K)) (k : Subfield K) :
   let : Fintype k := Fintype.ofFinite k
   have hchar : ringChar k ≠ 2 := by
     rw [Algebra.ringChar_eq k K]
-    exact CatalogueBOddQuadratic.char_ne_two_of_odd_card hodd
+    exact char_ne_two_of_odd_card hodd
   apply Nat.odd_iff.mpr
   simpa only [Nat.card_eq_fintype_card] using FiniteField.odd_card_of_char_ne_two hchar
 

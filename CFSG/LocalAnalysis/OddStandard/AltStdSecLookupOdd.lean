@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecLookupNum
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecStdAlt
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -38,7 +40,7 @@ theorem not_largeAlt_of_oddLieType (hGLS : GLS3OddLieAutComponentsInput)
     (hσ : orderOf σ = 2) {B : Subgroup (fixedSubgroup σ)} (hB : IsComponent B) :
     ¬ IsLargeAlt B := by
   rintro ⟨m, hm, ⟨e⟩⟩
-  have hz : center B = ⊥ := center_eq_bot_of_alt (by omega) e
+  have hz : center B = ⊥ := center_eq_bot_of_mulEquiv_alt (by omega) e
   let q : (B ⧸ center B) ≃* alternatingGroup (Fin m) :=
     ((QuotientGroup.quotientMulEquivOfEq hz).trans QuotientGroup.quotientBot).trans e
   exact not_largeAlt_centralQuotient_of_oddLieType hGLS hO hodd hσ hB ⟨m, hm, ⟨q⟩⟩

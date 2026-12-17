@@ -3,6 +3,7 @@ module
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.Defs
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationEleven
 import Mathlib.Tactic
+import CFSG.Mathlib.GroupTheory.Index
 
 namespace CFSG
 end CFSG
@@ -32,60 +33,6 @@ namespace CFSG.GorensteinWalter
 universe u
 
 /-! ## The conjugate class of `P` -/
-
-/-- The conjugacy class of `P` under the conjugation action has cardinal
-equal to the index of its normalizer (orbit-stabilizer). -/
-private theorem conjugate_family_card
-    {G : Type u} [Group G] [Finite G]
-    (P : Subgroup G) :
-    Nat.card {X : Subgroup G // ∃ g : G,
-      X = P.map (MulAut.conj g).toMonoidHom} =
-      (Subgroup.normalizer (P : Set G)).index := by
-  classical
-  let : MulAction G (Subgroup G) :=
-    { smul := fun g H => H.map (MulAut.conj g).toMonoidHom
-      one_smul := by
-        intro H
-        change H.map (MulAut.conj (1 : G)).toMonoidHom = H
-        apply Subgroup.ext
-        intro x
-        rw [show (MulAut.conj (1 : G)).toMonoidHom = MonoidHom.id G by
-          ext x; simp]
-        simp
-      mul_smul := by
-        intro g h H
-        change H.map (MulAut.conj (g * h)).toMonoidHom =
-          (H.map (MulAut.conj h).toMonoidHom).map (MulAut.conj g).toMonoidHom
-        rw [Subgroup.map_map]
-        congr 1
-        ext x
-        simp [MulAut.conj_apply, mul_assoc] }
-  have horbit :
-      MulAction.orbit G P =
-        {X : Subgroup G | ∃ g : G,
-          X = P.map (MulAut.conj g).toMonoidHom} := by
-    ext X
-    constructor
-    · rintro ⟨g, rfl⟩
-      exact ⟨g, rfl⟩
-    · rintro ⟨g, rfl⟩
-      exact ⟨g, rfl⟩
-  have hstab : MulAction.stabilizer G P =
-      Subgroup.normalizer (P : Set G) := by
-    ext g
-    change g • P = P ↔ g ∈ Subgroup.normalizer (P : Set G)
-    rw [eq_comm, SetLike.ext_iff,
-      ← inv_mem_iff (G := G) (H := Subgroup.normalizer P),
-      Subgroup.mem_normalizer_iff, inv_inv]
-    exact forall_congr' fun h =>
-      iff_congr Iff.rfl
-        ⟨fun ⟨a, b, c⟩ => c ▸ by simpa [mul_assoc] using b,
-          fun hh => ⟨(MulAut.conj g)⁻¹ h, hh,
-            MulAut.apply_inv_self G (MulAut.conj g) h⟩⟩
-  change Nat.card ↥{X : Subgroup G | ∃ g : G,
-    X = P.map (MulAut.conj g).toMonoidHom} = _
-  rw [← horbit, Nat.card_coe_set_eq,
-    ← MulAction.index_stabilizer G P, hstab]
 
 /-! ## The region inequality -/
 
@@ -163,7 +110,7 @@ public theorem secondCase_linearEquation11_region_inequality
   have hConj : Nat.card ConjP = M.index := by
     calc
       Nat.card ConjP = (Subgroup.normalizer (P : Set G)).index := by
-        simpa [ConjP] using conjugate_family_card P
+        simpa [ConjP] using CFSG.conjugate_family_card P
       _ = M.index := by rw [hNP]
   calc
     (p1 - 1) * q * k' * L = ((p1 - 1) * q * k') * L := by ring

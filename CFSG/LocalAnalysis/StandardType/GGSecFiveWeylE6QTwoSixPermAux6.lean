@@ -16,43 +16,6 @@ open scoped Pointwise
 variable {G : Type} [Group G] [Finite G] {K : Type} [Field K] [Finite K]
 variable {Bs L : Subgroup G} {x : G}
 
-private theorem sylow_conj_of_card_eq
-    {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    {X P₁ P₂ : Subgroup G} (hP₁ : P₁ ≤ X) (hP₂ : P₂ ≤ X)
-    (hP₁g : IsPGroup p P₁) (hP₂g : IsPGroup p P₂) (hcard : Nat.card P₁ = Nat.card P₂)
-    (hindex : ¬ p ∣ (P₁.subgroupOf X).index) :
-    ∃ z ∈ X, P₂.map (MulAut.conj z).toMonoidHom = P₁ := by
-  have h₁ : IsPGroup p (P₁.subgroupOf X) := hP₁g.comap_subtype
-  have h₂ : IsPGroup p (P₂.subgroupOf X) := hP₂g.comap_subtype
-  have hc₁ : Nat.card (P₁.subgroupOf X) = Nat.card P₁ :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hP₁).toEquiv
-  have hc₂ : Nat.card (P₂.subgroupOf X) = Nat.card P₂ :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hP₂).toEquiv
-  have hindex₂ : ¬ p ∣ (P₂.subgroupOf X).index := by
-    have e₁ := (P₁.subgroupOf X).card_mul_index
-    have e₂ := (P₂.subgroupOf X).card_mul_index
-    rw [hc₁, hcard] at e₁
-    rw [hc₂] at e₂
-    have hpos : 0 < Nat.card P₂ := Nat.card_pos
-    have : (P₂.subgroupOf X).index = (P₁.subgroupOf X).index :=
-      Nat.eq_of_mul_eq_mul_left hpos (e₂.trans e₁.symm)
-    rwa [this]
-  obtain ⟨z, hz⟩ := MulAction.exists_smul_eq X (h₂.toSylow hindex₂) (h₁.toSylow hindex)
-  refine ⟨z, z.2, ?_⟩
-  have hz' : MulAut.conj z • P₂.subgroupOf X = P₁.subgroupOf X := by
-    have := congrArg (fun S : Sylow p X => (S : Subgroup X)) hz
-    simpa [Sylow.coe_subgroup_smul] using this
-  have hle : P₂.map (MulAut.conj (z : G)).toMonoidHom ≤ P₁ := by
-    rintro _ ⟨g, hg, rfl⟩
-    have hmem : MulAut.conj z • (⟨g, hP₂ hg⟩ : X) ∈ MulAut.conj z • P₂.subgroupOf X :=
-      Subgroup.smul_mem_pointwise_smul _ _ _ (by simpa [Subgroup.mem_subgroupOf] using hg)
-    rw [hz', Subgroup.mem_subgroupOf] at hmem
-    simpa [MulAut.conj_apply] using hmem
-  refine Subgroup.eq_of_le_of_card_ge hle ?_
-  rw [hcard]
-  exact (Nat.card_congr
-    (Subgroup.equivMapOfInjective P₂ _ (MulAut.conj (z : G)).injective).toEquiv).le
-
 @[expose] noncomputable def e6QTwoSixNormAction
     (θ : L ⧸ Subgroup.center L ≃* LargeEvenProj (LargeEvenSUGroup (Fin 6) K (2 ^ 1))) :
     ↥(Subgroup.normalizer (L : Set G)) →*
@@ -75,7 +38,7 @@ private theorem e6QTwoSixNormAction_mk
     e6QTwoSixNormAction θ g (θ (QuotientGroup.mk' (Subgroup.center L) l)) =
       θ (QuotientGroup.mk' (Subgroup.center L)
         (Subgroup.normalizerMonoidHom L g l)) := by
-  rw [e6QTwoSixNormAction_apply, e6QTwoMulAutCongrApply, e6QTwoQuotCenterAutHom_mk]
+  rw [e6QTwoSixNormAction_apply, CFSG.mulAut_congr_apply_apply, e6QTwoQuotCenterAutHom_mk]
 
 omit [Finite G] [Finite K] in
 theorem e6QTwoSixNormAction_of_mem_L
@@ -327,7 +290,7 @@ theorem e6QTwoSix_normalizes_sup
   classical
   let n : ↥L := e6QTwoSixPermPre hK hQ θ τ
   have hLN : L ≤ Subgroup.normalizer ((L ⊓ Subgroup.centralizer (L : Set G)) : Set G) :=
-    e6QTwoSixNormalizesCenter (Bs := L) (hNL := Subgroup.le_normalizer)
+    e6QTwoNNormalizesCenter (Bs := L) (hNL := Subgroup.le_normalizer)
   have hnZ : (n : G) ∈ Subgroup.normalizer
       ((L ⊓ Subgroup.centralizer (L : Set G)) : Set G) := hLN n.2
   have hle : (Bs ⊔ (L ⊓ Subgroup.centralizer (L : Set G))).map
@@ -386,14 +349,14 @@ theorem e6QTwoSix_exists_sylow_conj
         ≤ X.map (MulAut.conj (n : G)).toMonoidHom := Subgroup.map_mono le_sup_left
       _ = X := hXmap
   have hP₁g : IsPGroup 3 Bs :=
-    CFSG.StandardType.Line63.H5.isPGroup_three_of_isElemAbelian hBs
+    HardMathSupport.Solomon.Coordinator.c25_isPGroup_of_elemAbelian hBs
   have hP₂g : IsPGroup 3 (Bs.map (MulAut.conj (n : G)).toMonoidHom) := hP₁g.map _
   have hcard' : Nat.card Bs = Nat.card ↥(Bs.map (MulAut.conj (n : G)).toMonoidHom) :=
     (Subgroup.card_map_of_injective (MulAut.conj (n : G)).injective).symm
   have hindex : ¬ 3 ∣ (Bs.subgroupOf X).index :=
     e6QTwoSixSylowIndex hK θ hperf hBs hx hBL hstar hNL
   obtain ⟨z, hzX, hz⟩ :=
-    sylow_conj_of_card_eq (p := 3) hP₁ hP₂ hP₁g hP₂g hcard' hindex
+    e6QTwoN_sylow_conj_of_card_eq (p := 3) hP₁ hP₂ hP₁g hP₂g hcard' hindex
   exact ⟨z, hzX, hz⟩
 
 end CFSG.StandardType.E6QTwo

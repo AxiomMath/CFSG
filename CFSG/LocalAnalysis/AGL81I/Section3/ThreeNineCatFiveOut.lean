@@ -8,6 +8,7 @@ import CFSG.LieType.Simplicity.Basic
 import CFSG.RankThree.ThinCatalog.OuterThreeFree
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.KFactLinThreeOut
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bLemma55
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearTwoOuterOrder
 
 public section
 namespace CFSG.LocalAnalysis.AGL81I.Section3
@@ -22,16 +23,6 @@ theorem isoLie_suzuki_two_of_suzukiModel {K : Type} [Group K] (h : SuzukiModel K
   obtain ⟨-, a, ha, F, _, _, hf, hF, ⟨e⟩⟩ := h
   obtain rfl : a = 2 := by omega
   exact CFSG.RankThree.PartOne.SEITZ7.isoLie_suzuki_of_blueprint ha (by rw [hF]) e
-
-private theorem not_dvd_of_dvd_two {p n : ℕ} (hp5 : 5 ≤ p) (h : n ∣ 2) : ¬ p ∣ n := by
-  intro hpn
-  have := Nat.le_of_dvd (by norm_num : 0 < 2) (hpn.trans h)
-  omega
-
-private theorem not_dvd_of_dvd_four {p n : ℕ} (hp5 : 5 ≤ p) (h : n ∣ 4) : ¬ p ∣ n := by
-  intro hpn
-  have := Nat.le_of_dvd (by norm_num : 0 < 4) (hpn.trans h)
-  omega
 
 private theorem sporadic_facts {K : Type} [Group K] {p : ℕ}
     (hSporOut : ∀ s : TauCeti.SporadicName, Nat.card (Outer (Carrier s)) ∣ 2)
@@ -55,15 +46,15 @@ theorem pairFive_member_facts
     ⟨rfl, hS | hS | hS | hS⟩ | ⟨rfl, hS⟩
   · obtain ⟨e⟩ := hA
     exact ⟨(CFSG.LieType.Simplicity.fam_alternating_converse K ⟨2 * p, by omega, ⟨e⟩⟩).2.2,
-      Or.inr (not_dvd_of_dvd_two hp5
+      Or.inr (not_dvd_of_dvd_two' hp5
         (outer_card_dvd_two_of_equiv_outside_six (Or.inr (by omega)) e))⟩
   · obtain ⟨e⟩ := hA
     exact ⟨(CFSG.LieType.Simplicity.fam_alternating_converse K ⟨3 * p, by omega, ⟨e⟩⟩).2.2,
-      Or.inr (not_dvd_of_dvd_two hp5
+      Or.inr (not_dvd_of_dvd_two' hp5
         (outer_card_dvd_two_of_equiv_outside_six (Or.inr (by omega)) e))⟩
-  · refine ⟨CFSG.Open.StatedAPI.isSimpleGroup_of_statedClassicalModel hA, Or.inr ?_⟩
+  · refine ⟨OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple hA, Or.inr ?_⟩
     exact not_dvd_of_dvd_four hp5
-      ((CFSG.RankThree.ThinCatalog.outer_card_dvd_of_psl_two hA).trans
+      ((Quasithin.A318P.outer_card_dvd_of_psl_two hA).trans
         (Nat.mul_dvd_mul_left 2 (Nat.gcd_dvd_left 2 _)))
   · exfalso
     obtain ⟨-, -, hcases⟩ := CFSG.SectionRank.classical_model_rank hp2 hA
@@ -77,13 +68,13 @@ theorem pairFive_member_facts
         by rw [Nat.card_zmod, pow_one],
         ⟨e.trans (CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 3
           (ZMod p))⟩⟩
-    refine ⟨CFSG.Open.StatedAPI.isSimpleGroup_of_statedClassicalModel hm, Or.inr ?_⟩
+    refine ⟨OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple hm, Or.inr ?_⟩
     have hbound := (CFSG.RankThree.OuterOrder.higher_linear_unitary_outer_order_determinant_bound
       (Or.inl rfl) (le_refl 3) hp (by norm_num) hm).1
     simp only [CFSG.RankThree.OuterOrder.determinantParameter, mul_one, pow_one] at hbound
     intro hdvd
     exact CFSG.AGLEmbeddingD2.not_dvd_two_mul_gcd_pred hp hp2 (hdvd.trans hbound)
-  · refine ⟨CFSG.Open.StatedAPI.isSimpleGroup_of_statedClassicalModel hA, Or.inr ?_⟩
+  · refine ⟨OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple hA, Or.inr ?_⟩
     have hbound := (CFSG.RankThree.OuterOrder.higher_linear_unitary_outer_order_determinant_bound
       (Or.inr rfl) (le_refl 3) hp (by norm_num) hA).1
     simp only [CFSG.RankThree.OuterOrder.determinantParameter, mul_one, pow_one] at hbound
@@ -122,10 +113,10 @@ theorem pairFive_member_facts_of_mulEquiv {K₁ K₂ : Type} [Group K₁] [Group
     Subgroup.center K₂ = ⊥ ∧ ((p = 5 ∧ SuzukiModel K₂ 2 5) ∨ ¬ p ∣ Nat.card (Outer K₂)) := by
   have : IsSimpleGroup K₁ := h.1
   have : IsSimpleGroup K₂ := e.symm.isSimpleGroup
-  refine ⟨CFSG.ComponentClassification.GSThmB.center_eq_bot_of_isSimpleGroup_of_isQuasisimple hq,
+  refine ⟨Quasithin.SmithD37.center_eq_bot_b hq,
     ?_⟩
   rcases h.2 with ⟨rfl, hSz⟩ | hout
-  · exact Or.inl ⟨rfl, CFSG.SectionRank.suzukiModel_of_mulEquiv e.symm hSz⟩
+  · exact Or.inl ⟨rfl, EvenSporadicStandard.Induction.RuSz.suzukiModel_of_equiv e.symm hSz⟩
   · refine Or.inr fun hd => hout ?_
     have hcard : Nat.card (Outer K₁) = Nat.card (Outer K₂) :=
       Nat.card_congr (CFSG.ComponentClassification.OuterAutomorphisms.equivalence e).toEquiv

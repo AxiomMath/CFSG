@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalGroups.Orthogonal.CharTwo
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -28,7 +29,7 @@ theorem reflect_add_apply (h2 : (2 : K) = 0) {x y : V} (hxy : Q x = Q y)
     rw [QuadraticMap.map_add Q x y, ← hxy]
     linear_combination Q x * h2
   have hpol' : polar Q (x + y) x = polar Q x y := by
-    rw [polar_add_left, polar_self_eq_two_mul, h2, zero_mul, zero_add, polar_comm]
+    rw [polar_add_left, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, h2, zero_mul, zero_add, polar_comm]
   rw [reflect_apply (hQ ▸ hpol), hpol', hQ, div_self hpol, one_smul, sub_add_eq_sub_sub, sub_self,
     zero_sub, neg_eq_self_of_two_eq_zero h2]
 

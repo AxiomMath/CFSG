@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.Chevalley.E6SignedGraphBruhat
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public noncomputable section
 
@@ -16,11 +17,11 @@ theorem nSL_one_mul_uSL (c : Kˣ) :
     nSL (1 : Kˣ) * uSL (c : K) =
       uSL (-((c⁻¹ : Kˣ) : K)) * HSL (-c⁻¹) * vSL ((c⁻¹ : Kˣ) : K) := by
   rw [nSL_one]
-  refine SL2_ext ?_ ?_ ?_ ?_ <;> simp [SL2_mul_apply, coe_uSL, coe_vSL, coe_HSL, coe_WSL]
+  refine SL2_ext ?_ ?_ ?_ ?_ <;> simp [E6GraphRootSL2.entry_mul, coe_uSL, coe_vSL, coe_HSL, coe_WSL]
 
 theorem nSL_one_mul_self : nSL (1 : Kˣ) * nSL 1 = HSL (-1) := by
   rw [nSL_one]
-  refine SL2_ext ?_ ?_ ?_ ?_ <;> simp [SL2_mul_apply, coe_HSL, coe_WSL]
+  refine SL2_ext ?_ ?_ ?_ ?_ <;> simp [E6GraphRootSL2.entry_mul, coe_HSL, coe_WSL]
 
 theorem gen_mem_weylGroup
     (i : Fin 4) : gen i ∈ weylGroup :=
@@ -335,7 +336,7 @@ theorem signedCell_mul_of_neg
     · left
       subst hc
       refine mem_signedCell.2 ⟨b, hb, b', hb', ?_⟩
-      simp only [uSL_zero, map_one, mul_one]
+      simp only [ClassicalInvolution.G2D4Models.uSL_zero_tt, map_one, mul_one]
       group
     · right
       have hrank := simpleLift_mul_uSL (v := v) (a := a) (K := K) i (Units.mk0 c hc)

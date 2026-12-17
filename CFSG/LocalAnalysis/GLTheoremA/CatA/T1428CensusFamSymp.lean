@@ -74,7 +74,7 @@ private theorem censusBodyB_at (d : TauCeti.ValidLieTypeIndex) {n : ℕ} {q : Ta
     rw [hd]
     exact Or.inr hq2
   obtain ⟨r', hr', hne, hcard, ⟨eP⟩⟩ := KD264Lie.exists_mulEquiv_statedProj_of_isSymplecticIdx hS
-  have : Finite ↥d.fixedField := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField d
+  have : Finite ↥d.fixedField := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField d
   have hfs : KD264Lie.fieldSize d.1 = 2 ^ q.exponent := by
     rw [hd]
     show q.card = _
@@ -106,7 +106,7 @@ private theorem censusBodyB_at (d : TauCeti.ValidLieTypeIndex) {n : ℕ} {q : Ta
       exact Group.IsPerfect.not_isMulCommutative _ ⟨⟨fun u v => h u v⟩⟩
     exact CFSG.HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnc
   have ht3 : t ^ 3 = 1 :=
-    CFSG.mulAutConj_injective_of_center_eq_bot hZ (by rw [map_pow, ht, hβ'3, map_one])
+    conj_injective_of_center_bot hZ (by rw [map_pow, ht, hβ'3, map_one])
   obtain ⟨x, hx, hx3⟩ :=
     CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.exists_proj_eq_pow_eq_one_sp
       (r := r') (K := ↥d.fixedField) (by omega) Nat.prime_three (by norm_num) ht3

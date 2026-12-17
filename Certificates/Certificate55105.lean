@@ -25,9 +25,9 @@ theorem prep_cent {k : ℕ} (hk : k < 31) :
     rw [j3CentTbl_eq hk]
   rw [e]
   refine ⟨fun q hq => ?_, fun q hq => ?_⟩
-  · rw [← CFSG.KS.Raw.Orb.unpack_get hq]
+  · rw [← KS.SporSch.unpack_getT hq]
     exact r1 ⟨q, hq⟩
-  · rw [← CFSG.KS.Raw.Orb.unpack_get hq]
+  · rw [← KS.SporSch.unpack_getT hq]
     exact r2 ⟨q, hq⟩
 
 theorem closure_tp_eq (L : List Table) :

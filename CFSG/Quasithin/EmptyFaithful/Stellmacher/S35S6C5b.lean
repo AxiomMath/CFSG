@@ -6,6 +6,8 @@ public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35C56cMB
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Stmt
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35C56cMD
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Std3
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -39,7 +41,7 @@ theorem claim5b_II (hS : Sit H M S) : S35.Claim5b H M := by
   have hδW : Vn δ ≤ Wb β :=
     Std.Vn_le_Wb (Std.dist_eq_two_iff.mpr ⟨l, hl, hlδ', hδ⟩)
   by_contra hBF
-  obtain ⟨b, hbB, hbF⟩ := IsConcreteLE.not_le_iff_exists.mp hBF
+  obtain ⟨b, hbB, hbF⟩ := not_le_iff_exists_mem_notMem.mp hBF
   have hbW : b ∈ Wb β := hδW (hBV hbB)
   have hbX : b ∈ stab β := hQX (hWQ hbW)
   have hbL : ∀ x ∈ oTwoRes (stab β), x * b * x⁻¹ * b⁻¹ ∈ F := by
@@ -62,7 +64,7 @@ theorem claim5b_II (hS : Sit H M S) : S35.Claim5b H M := by
       rw [Std.comm_Vn_Qv hS hvδ] at h1
       have h2 : a * y * a⁻¹ * y⁻¹ = (y * a * y⁻¹ * a⁻¹)⁻¹ := by group
       rw [h2]
-      exact E.inv_mem (hVE (Std.Zv_le_Vn hl (Std.Zv_le_Zv_of_nbr hS hvδ hlδ h1)))
+      exact E.inv_mem (hVE (S34.Zv_le_Vn_nbr hl (Std.Zv_le_Zv_of_nbr hS hvδ hlδ h1)))
     have hae : a * e * a⁻¹ ∈ E :=
       (Subgroup.mem_normalizer_iff.mp (hnE (hQl ha.1)) e).mp he
     have e1 : a * (e * y) * a⁻¹ * (e * y)⁻¹ = (a * e * a⁻¹) * (a * y * a⁻¹ * y⁻¹) * e⁻¹ := by
@@ -70,7 +72,7 @@ theorem claim5b_II (hS : Sit H M S) : S35.Claim5b H M := by
     rw [e1]
     exact E.mul_mem (E.mul_mem hae hcomm) (E.inv_mem he)
   have hAY : Qv l ≤ Subgroup.normalizer ((Qv l ⊓ Qv δ : Subgroup G) : Set G) :=
-    le_normalizer_inf (fun x hx => le_normalizer_pCoreOf 2 (stab l) (pCoreOf_le 2 _ hx))
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (fun x hx => le_normalizer_pCoreOf 2 (stab l) (pCoreOf_le 2 _ hx))
       (fun x hx => le_normalizer_pCoreOf 2 (stab δ) (hQlδ hx))
   have hsyl : IsSylowTwoOf (Qv l ⊔ pCoreOf 2 (stab β)) (stab β) := by
     have e : stab β ⊓ stab l = Qv l ⊔ pCoreOf 2 (stab β) := by
@@ -87,7 +89,7 @@ theorem claim5b_II (hS : Sit H M S) : S35.Claim5b H M := by
       exact Subgroup.mem_sup_right (Subgroup.mem_inf.mpr ⟨hmem, hbL x hx.1⟩))
     (fun x hx t ht hxY htY => by
       have h2 := Std.relIndex_Qv hS hβ hl
-      have := exists_mul_of_relIndex_two h2 ht.2 hx.2 (fun h => htY h.2) (fun h => hxY h.2)
+      have := inv_mul_mem_of_relIndex_two h2 ht.2 hx.2 (fun h => htY h.2) (fun h => hxY h.2)
       exact this.2)
   obtain ⟨f, hf, hfix⟩ := S35.C56.exists_fixed_mod hq hO hEF hbX hbL hbQ
   have hb'W : b * f ∈ Wb β := (Wb β).mul_mem hbW (hFW hf)

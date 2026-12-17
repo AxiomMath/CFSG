@@ -15,13 +15,13 @@ variable {W : Type} [CommGroup W]
 
 theorem IsGomiNoncentralFactor.le_stabSub_left {L : Subgroup (MulAut W)} {I Z : Subgroup W}
     (hIZ : IsGomiNoncentralFactor L I Z) : L ≤ stabSub I :=
-  B1.le_stabSub_of_invariant fun a ha w hw => by
+  Quasithin.le_stabSub_of_forall fun a ha w hw => by
     have h := hIZ.1 ⟨a, ha⟩ w hw
     rwa [Subgroup.smul_def, MulAut.smul_def] at h
 
 theorem IsGomiNoncentralFactor.le_stabSub_right {L : Subgroup (MulAut W)} {I Z : Subgroup W}
     (hIZ : IsGomiNoncentralFactor L I Z) : L ≤ stabSub Z :=
-  B1.le_stabSub_of_invariant fun a ha w hw => by
+  Quasithin.le_stabSub_of_forall fun a ha w hw => by
     have h := hIZ.2.1 ⟨a, ha⟩ w hw
     rwa [Subgroup.smul_def, MulAut.smul_def] at h
 

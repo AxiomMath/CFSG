@@ -9,6 +9,8 @@ public import CFSG.GH74.Uniqueness.SU.SU10Zbar
 public import CFSG.GH74.GLS.TwoThin.Rank
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -25,12 +27,6 @@ theorem rank3_centralizer {S : Sylow 2 G} {M : Subgroup G} {z : G} (h : Hyp21 S 
     exact h.rank.trans (SU1.pRank_mono (by norm_num) le_top)
   have := CFSG.GH74.GLS.TwoThin.rankThreeCentralizers G h.simple h.nonab h3 u hu
   rwa [CFSG.GH74.GLS.TwoThin.pRank_two_subgroup_eq_open] at this
-
-omit [Finite G] in
-theorem orderOf_eq_two_of_isConj {z x : G} (hz : orderOf z = 2) (hx : IsConj z x) :
-    orderOf x = 2 := by
-  obtain ⟨c, rfl⟩ := isConj_iff.mp hx
-  simpa [hz] using (MulAut.conj c).orderOf_eq z
 
 theorem centralizer_ne_top_of_order_two {S : Sylow 2 G} {M : Subgroup G} {z : G}
     (h : Hyp21 S M z) {u : G} (hu : orderOf u = 2) : centralizer ({u} : Set G) ≠ ⊤ := by

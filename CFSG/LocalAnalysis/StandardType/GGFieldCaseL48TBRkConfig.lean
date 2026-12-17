@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseL48TBRkDefs
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -59,7 +60,7 @@ theorem coverP_at_of_tableBRk {p : ℕ} {B Bs : Subgroup G} {x : G}
   have : h = (ℓ : G) * g := by rw [hg]; group
   rw [this]
   exact Subgroup.mul_mem _ (Subgroup.mem_sup_left (Subgroup.mem_sup_right ℓ.2))
-    (_root_.IsConcreteLE.le_iff.mp (sup_le (le_sup_left.trans le_sup_left) le_sup_right) hgFY)
+    (_root_.IsMemLE.le_iff_mem_imp_mem.mp (sup_le (le_sup_left.trans le_sup_left) le_sup_right) hgFY)
 
 theorem torusWeylCent_at_of_tableBRk (hF : GGL48NbrFieldInput) {p : ℕ} {B Bs : Subgroup G}
     {x : G} {L D J X B₂ : Subgroup G} {d y : G} {K U U₁ : Subgroup G}
@@ -99,7 +100,7 @@ theorem torusWeylCent_at_of_tableBRk (hF : GGL48NbrFieldInput) {p : ℕ} {B Bs :
   have hTp : IsPGroup p ↥(Bs ⊓ Subgroup.centralizer (L : Set G)) := fun t =>
     ⟨1, Subtype.ext (by simpa using hBsp _ t.2.1)⟩
   have hCx : Bs ⊓ Subgroup.centralizer (L : Set G) = zpowers x :=
-    le_antisymm (GGL48TW.Cent.le_zpowers_of_isCyclic hp (hcycL _ inf_le_right hTp)
+    le_antisymm (le_zpowers_of_isCyclic hp (hcycL _ inf_le_right hTp)
       (fun t ht => hBsp t ht.1) ⟨hxBs, hxC⟩ hx1) (zpowers_le.mpr ⟨hxBs, hxC⟩)
   have hB₁C : B₁ ⊓ Subgroup.centralizer (L : Set G) = ⊥ := by
     rw [eq_bot_iff]
@@ -164,7 +165,7 @@ theorem homocyclic_of_irredModTableBRk (hF : GGL48NbrFieldInput) {p : ℕ} {B Bs
   have hTp : IsPGroup p ↥(Bs ⊓ Subgroup.centralizer (L : Set G)) := fun t =>
     ⟨1, Subtype.ext (by simpa using hBsp _ t.2.1)⟩
   have hCx : Bs ⊓ Subgroup.centralizer (L : Set G) = zpowers x :=
-    le_antisymm (GGL48TW.Cent.le_zpowers_of_isCyclic hp (hcycL _ inf_le_right hTp)
+    le_antisymm (le_zpowers_of_isCyclic hp (hcycL _ inf_le_right hTp)
       (fun t ht => hBsp t ht.1) ⟨hxBs, hxC⟩ hx1) (zpowers_le.mpr ⟨hxBs, hxC⟩)
   have hirr := hKG G L Bs θ hBsN (tableBPosition_of_setup hS θ hL hBsN h3) hr
   have h1 := ggL48AutomizerFirst_of_nbrField hF hS h46
@@ -263,7 +264,7 @@ theorem automizerMeta_at_of_tableBRk {p : ℕ} {B Bs : Subgroup G} {x : G}
       have : (ℓ : G) * b * (ℓ : G)⁻¹ = (b' : G) * ((b' : G)⁻¹ * ((ℓ : G) * b * (ℓ : G)⁻¹)) := by
         group
       rw [this]
-      exact Subgroup.mul_mem _ (mem_sup_left hb'G) (mem_sup_right hc)
+      exact Subgroup.mul_mem _ (Subgroup.mem_sup_left hb'G) (Subgroup.mem_sup_right hc)
     obtain ⟨o, hoY, hoN⟩ := exists_mem_normalizer_of_conj_mem_sup hS hN hℓH hconj
     have hoN' : o ∈ Subgroup.normalizer (L : Set G) := hN hoY.1
     have hoℓH : o⁻¹ * (ℓ : G) ∈ Subgroup.centralizer ({x} : Set G) :=
@@ -288,7 +289,7 @@ theorem automizerMeta_at_of_tableBRk {p : ℕ} {B Bs : Subgroup G} {x : G}
       exact (hρ ⟨b, hb⟩).eq.symm
     have : a = MulAut.conj ρ * ((MulAut.conj ρ)⁻¹ * a) := by group
     rw [this]
-    exact mul_mem (mem_sup_left ⟨ρ, rfl⟩) (mem_sup_right hcC)
+    exact mul_mem (Subgroup.mem_sup_left ⟨ρ, rfl⟩) (Subgroup.mem_sup_right hcC)
   have hMÊ : ggLAutImage L θ Mc ≤ ggLAutImage L θ Ec := by
     rintro _ ⟨m, hm, rfl⟩; exact ⟨m, hME hm, rfl⟩
   have hÊÂ : ggLAutImage L θ Ec ≤ ggLAutImage L θ A := by
@@ -327,7 +328,7 @@ theorem automizerMeta_at_of_tableBRk {p : ℕ} {B Bs : Subgroup G} {x : G}
       rw [Subgroup.coe_mul, SubgroupClass.coe_zpow]
       exact het.symm
     rw [this, map_mul, map_zpow]
-    exact mul_mem (mem_sup_left ⟨⟨e, heN⟩, he, rfl⟩) (mem_sup_right (zpow_mem (mem_zpowers _) j))
+    exact mul_mem (Subgroup.mem_sup_left ⟨⟨e, heN⟩, he, rfl⟩) (Subgroup.mem_sup_right (zpow_mem (mem_zpowers _) j))
   have key := hKGw G L Bs θ hBsN hpos hr hZ (ggLAutImage L θ A) (ggLAutImage L θ Mc)
     (ggLAutImage L θ Ec) (ggLAut L θ ⟨h, hhN⟩) hX hAN hpel hMÊ hÊÂ hCM' hÂM hÂE hEp'
     ⟨⟨h, hhN⟩, hh, rfl⟩ hcop hÂEh

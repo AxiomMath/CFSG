@@ -113,7 +113,7 @@ theorem image_image {m : ℕ} (hm : m < τ.rootCertificate.roots.length) (i : Fi
     τ.rootCertificate.image (τ.rootCertificate.image m i) i = m := by
   have h1 := rootCertificate_image_lt hm i
   have h2 := rootCertificate_image_lt h1 i
-  refine rootCertificate_root_injOn h2 hm ?_
+  refine Steinberg.Minuscule.MinData.root_injOn h2 hm ?_
   rw [rootCertificate_root_image h1, rootCertificate_root_image hm, reflect_reflect]
 
 theorem colCheck_spec {i : Fin τ.rank} {L L' : List Entry} {s : ℤ} {c : ℕ} (hL : ValidEntries τ L)

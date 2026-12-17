@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11G2Q8OffCore
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_16
 
 public section
 
@@ -80,7 +82,7 @@ theorem fixD_of_mem_F3 (d : Option F) {w : Ix3 → F} (hw : w ∈ stdF F 3) : Fi
 theorem fixD_rootW (d : Option F) : FixD d (rootW d) := fun _ hg => rootD_fix d hg
 
 theorem fixD_smul {d : Option F} {w : Ix3 → F} (hw : FixD d w) (c : F) : FixD d (c • w) :=
-  fun g hg => by rw [g2Act_smul, hw g hg]
+  fun g hg => by rw [JonesParshall.g2Act_smul, hw g hg]
 
 theorem comm_inLine {d : Option F} {w : Ix3 → F} (hw : FixD d w) {γ : ↥(cayleyGroup F)}
     (hγ : γ ∈ A1 F) : InLine d (g2Act γ w - w) := by
@@ -174,7 +176,7 @@ theorem card_A1 [Finite F] : Nat.card ↥(A1 F) = Nat.card F ^ 3 := by
     have h1 := congrArg (fun g : ↥(A1 F) => g2Act (g : ↥(cayleyGroup F)) (q6 0 0 0 1 0 0)) h
     simp only [g2Act_A1] at h1
     obtain ⟨e0, -, -, -, e4, e5⟩ := q6_inj h1
-    have c0 : t 0 = t' 0 := eq_of_mul_self_eq_charTwo (by linear_combination e0)
+    have c0 : t 0 = t' 0 := eq_of_mul_self_eq (by linear_combination e0)
     have c1 : t 1 = t' 1 := by linear_combination e4
     have c2 : t 2 = t' 2 := by linear_combination e5
     funext i

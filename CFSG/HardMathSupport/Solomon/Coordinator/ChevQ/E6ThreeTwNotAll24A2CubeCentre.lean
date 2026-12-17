@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwNotAll24A2CubeCentreFrame
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.InnExcSuNHom
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Export
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -21,22 +22,6 @@ set_option linter.unusedSectionVars false
 namespace CubeCentre
 
 section Norm
-
-theorem iterHom_eq_self_of_fixed {G : Type*} [Group G] {F : G →* G} {y : G} (hy : F y = y)
-    (n : ℕ) : iterHom F n y = y := by
-  induction n with
-  | zero => rfl
-  | succ n ih => rw [iterHom_succ, ih, hy]
-
-theorem norm_eq_pow_of_fixed {G : Type*} [Group G] {F : G →* G} {s : ℕ} [NeZero s]
-    (P : CycFamily F s) (y : P.S 0) (hy : F (y : G) = y) : P.norm y = (y : G) ^ s := by
-  classical
-  unfold CycFamily.norm CycFamily.mu
-  rw [MonoidHom.comp_apply, Subgroup.noncommPiCoprod_apply]
-  refine (Finset.noncommProd_eq_pow_card _ _ _ (y : G) ?_).trans ?_
-  · intro k _
-    simp [CycFamily.coe_diag_apply, iterHom_eq_self_of_fixed hy]
-  · simp [ZMod.card]
 
 theorem exists_cube_root_ne_one {L : Type} [Field L] [IsAlgClosed L] (h3 : ((3 : ℕ) : L) ≠ 0) :
     ∃ ω : Lˣ, ω ^ 3 = 1 ∧ ω ≠ 1 := by
@@ -58,10 +43,6 @@ open scoped commutatorElement
 
 variable {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {p : ℕ} (S : LangSetup τ L p)
   {ta : Fin τ.rank → Lˣ}
-
-theorem step_rootDiagUnit (hT : rootDiagUnit τ ta ∈ S.D.torus) :
-    S.D.step (rootDiagUnit τ ta) = rootDiagUnit τ ta :=
-  (CFSG.RankThree.PartOne.KE.mem_twistedTorusOf.1 hT).2
 
 theorem rootDiagUnit_pow_three_eq_one {a : Fin τ.rank → Lˣ} (ha : ∀ j, a j ^ 3 = 1) :
     rootDiagUnit τ a ^ 3 = 1 := by
@@ -136,7 +117,7 @@ theorem rationalComponent_eq_range_of_hom_norm (hT : rootDiagUnit τ ta ∈ S.D.
     obtain ⟨hu0', huZ'⟩ := P.mem_Y.1 hu'
     rw [hP0] at hu0 hu0'
     exact hθY u u' hu0 hu0' huZ huZ'
-  have hΓM : S.Γ ≤ S.D.model := commutator_le_self' _
+  have hΓM : S.Γ ≤ S.D.model := Subgroup.commutator_le_self _
   have hrsA : rationalSpan S.ρ S.Γ (rootCharHom ta) i ≤ P.Afix := by
     intro x hx
     obtain ⟨hx1, hx2⟩ := Subgroup.mem_inf.1 hx
@@ -159,7 +140,7 @@ theorem rationalComponent_eq_range_of_hom_norm (hT : rootDiagUnit τ ta ∈ S.D.
     rintro _ ⟨x, rfl⟩
     exact outer_norm_mem_rationalComponent S hT i hs hmin hperf θ₀ hfix x
   · intro c hc
-    exact norm_eq_pow_of_fixed P (θ₀ c) hc
+    exact Dickson.Sec6.Up34Exc.norm_eq_pow_of_fixed P (θ₀ c) hc
 
 theorem exists_suN_hom_norm (hT : rootDiagUnit τ ta ∈ S.D.torus)
     (i : KernelComponent (rootCharHom ta)) {ν : ℕ} (hν : 3 ≤ ν)
@@ -272,7 +253,7 @@ theorem exists_suN_hom_norm (hT : rootDiagUnit τ ta ∈ S.D.torus)
       congr 2
       rw [hd a b hab]
       simp only [Units.val_neg, Units.val_mul, Units.val_inv_eq_inv_val,
-        RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom]
+        RingEquiv.toRingHom_eq_coe, RingHom.coe_coe]
       have h0 : (d a : L) ≠ 0 := Units.ne_zero _
       have h0' : (d b : L) ≠ 0 := Units.ne_zero _
       field_simp
@@ -371,7 +352,7 @@ theorem exists_suN_hom_norm (hT : rootDiagUnit τ ta ∈ S.D.torus)
         Commute w y := fun w hw y => (Subgroup.mem_center_iff.1 hw y).symm
     have hfixc : stdUnitary σQ.toRingHom ⁅X, X'⁆ = ⁅X, X'⁆ := by
       rw [map_commutatorElement, hX, hX']
-      exact CycFamily.commutatorElement_central_mul (hcomm c hc X) (hcomm c hc X')
+      exact commutatorElement_central_mul (hcomm c hc X) (hcomm c hc X')
         (hcomm c hc c') (hcomm c' hc' X) (hcomm c' hc' X')
     refine ⟨⟨⁅X, X'⁆, (hCmem _).2 hfixc⟩, ?_⟩
     rw [hθ]
@@ -407,7 +388,7 @@ theorem center_le_fixSubgroup {Q : ℕ} (σQ : L ≃+* L) (hσc : ∀ c, σQ c =
   rw [CFSG.RankThree.Classical2.mem_fixSubgroup, stdUnitaryEquiv_apply]
   refine stdUnitary_scalar_eq_self σQ.toRingHom hrX.symm ?_
   obtain ⟨k, hk⟩ := h3
-  rw [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hσc, ← pow_succ, hk, pow_mul, hr,
+  rw [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, hσc, ← pow_succ, hk, pow_mul, hr,
     one_pow]
 
 theorem card_center_fixSubgroup_three {r f : ℕ} (hr : r.Prime) [CharP L r] (hf : 1 ≤ f)

@@ -40,7 +40,7 @@ theorem S9Cat17Inputs.toS9Cat15Inputs
   i137_3 := h.i137_3
   i141 := h.i141
   i2610 := h.i2610
-  i107 := i107At_of_facts (i107LabelAt_holds hI.nonab) (i107AutAt_of_rk2 hI.inn hI.out)
+  i107 := i107At_of_facts (CFSG.LocalAnalysis.GLTheoremA.i107LabelAt_of_nonab hI.nonab) (i107AutAt_of_rk2 hI.inn hI.out)
     (i107CoverAt_of_residuals hI.low hI.even) (i107CatAt_of_survivor hI.surv) G p
   i1431 := h.i1431
 

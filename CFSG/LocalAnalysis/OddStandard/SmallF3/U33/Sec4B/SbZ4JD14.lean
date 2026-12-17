@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbZ4JD14A
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbZ4JD3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -219,7 +221,7 @@ theorem Mc_inf_E : Mc ⊓ closure ({t, τ, l} : Set H) = ⊥ := by
     exact absurd htl (tl_not_mem_Mh h hMh)
 
 theorem card_Vh : Nat.card ↥(zjVh Mc t τ l) = 2048 := by
-  rw [zjVh, card_sup_of_le_normalizer (E_le_normalizer_Mc h hMh hMc) (Mc_inf_E h hMh hMc),
+  rw [zjVh, ComponentClassification.AschbacherTheorem5.DeltaGlobal.card_sup_of_inf_eq_bot (E_le_normalizer_Mc h hMh hMc) (Mc_inf_E h hMh hMc),
     card_Mc h hMh hMc, card_closure_t_tau_l h hMh hMc]
 
 theorem Vh_isPGroup : IsPGroup 2 ↥(zjVh Mc t τ l) := by

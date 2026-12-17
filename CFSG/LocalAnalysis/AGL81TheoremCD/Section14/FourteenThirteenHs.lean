@@ -40,7 +40,7 @@ theorem twoResidual_sup_of_isPGroup_two {J T : Subgroup G} (hT : IsPGroup 2 T)
     obtain ⟨j, hj, t, ht, rfl⟩ := Set.mem_mul.mp hy'
     obtain ⟨k, hk⟩ := hT ⟨t, ht⟩
     have hk' : t ^ 2 ^ k = 1 := congrArg Subtype.val hk
-    obtain ⟨j', hj', hpow⟩ := CFSG.Quasithin.A4.exists_pow_mul_eq hj (hTJ ht) (2 ^ k)
+    obtain ⟨j', hj', hpow⟩ := GroupTheory.CoprimeActionSupport.exists_pow_eq_mul_pow hj (hTJ ht) (2 ^ k)
     obtain ⟨l, hl⟩ := CFSG.Quasithin.twoResidual_isTwoQuotient J j' hj'
     refine ⟨k + l, ?_⟩
     have hsplit : (j * t) ^ 2 ^ (k + l) = ((j * t) ^ 2 ^ k) ^ 2 ^ l := by

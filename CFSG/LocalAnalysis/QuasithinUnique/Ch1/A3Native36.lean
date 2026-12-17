@@ -8,6 +8,7 @@ public import CFSG.Quasithin.Background.A3StructureFactsProved
 public import CFSG.Quasithin.Background.KnownMultL2
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeBasic
 public import CFSG.Quasithin.Background.A3Structure36AQuasi
+import CFSG.Shared.Milestones.CL_LIT_SQTK_simple_listBase
 
 public section
 
@@ -47,8 +48,8 @@ theorem a36_quasisimple_data
   have hQ : CFSG.IsQuasisimple ↥L :=
     A36A.isQuasisimple_of_fitting_le_center (A36A.isPerfect_of_mem_cComp hL) hs hna hFZ
   have hodd : Odd (Nat.card (Subgroup.center ↥L)) :=
-    A36A.odd_card_center (hG.pCore_two_of_subnormal (subnormal_of_mem_cComp hL))
-  exact ⟨hQ, ⟨hQ, A3.subnormal_top_iff.mp (subnormal_of_mem_cComp hL)⟩, hodd,
+    Quasithin.SteinbergCD.odd_card_center_of_pCore_eq_bot (hG.pCore_two_of_subnormal (subnormal_of_mem_cComp hL))
+  exact ⟨hQ, ⟨hQ, IsSubnormal.top_iff.mp (subnormal_of_mem_cComp hL)⟩, hodd,
     (catalogStepHyp ↥L hQ (hG.subgroup L) hodd).1⟩
 
 theorem a36CoreCat_of_fitting_le_center
@@ -100,7 +101,7 @@ theorem a36StrongCat_of_fitting_le_center
       (QuotientGroup.quotientMulEquivOfEq hZbot).trans QuotientGroup.quotientBot
     have := hQ.2.1
     exact ⟨e.symm.isSimpleGroup,
-      CFSG.QuasithinUnique.Ch1.sqtkSimpleList_of_mulEquiv e.symm hlist⟩
+      Quasithin.F6.sqtkSimpleList_of_mulEquiv e.symm hlist⟩
   · exact Or.inr (Or.inl ⟨hcomp, h3, hT ↥L hQ h3 hlist⟩)
 
 theorem a36CoreCat_of_caseB

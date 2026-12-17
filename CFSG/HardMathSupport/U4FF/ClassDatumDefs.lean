@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.U4FF.ClassUminusA
+import CFSG.Init.Data.Fin.Basic
 
 public section
 
@@ -49,11 +50,6 @@ instance instFiniteFs (K : Type) [Field K] [Finite K] [CharP K 2] (n : ℕ) :
   | 1 => inferInstanceAs (Finite ↥(Fq K n))
 
 namespace Datum
-
-theorem rev0 : Fin.rev (0 : Fin 4) = 3 := rfl
-theorem rev1 : Fin.rev (1 : Fin 4) = 2 := rfl
-theorem rev2 : Fin.rev (2 : Fin 4) = 1 := rfl
-theorem rev3 : Fin.rev (3 : Fin 4) = 0 := rfl
 
 end Datum
 
@@ -173,7 +169,7 @@ theorem tor0Vec_h1 {u : K} (hu : u ≠ 0) :
   intro i
   have hq : ∀ x : K, (x ^ 2 ^ n) ^ 2 ^ n = x := pow_pow_of_card hK
   fin_cases i <;>
-    simp [tor0Vec, Datum.rev1, Datum.rev2, Datum.rev3, hq, inv_pow, hu]
+    simp [tor0Vec, CFSG.fin4_rev1, CFSG.fin4_rev2, CFSG.fin4_rev3, hq, inv_pow, hu]
 
 omit [Finite K] [CharP K 2] in
 theorem tor0Vec_h2 {u : K} (hu : u ≠ 0) : tor0Vec n u 0 * tor0Vec n u 1 * tor0Vec n u 2 *
@@ -186,7 +182,7 @@ theorem tor1Vec_h1 {v : K} (hv : v ≠ 0) (hvq : v ^ 2 ^ n = v) :
     ∀ i, tor1Vec v i ^ 2 ^ n * tor1Vec v (Fin.rev i) = 1 := by
   intro i
   fin_cases i <;>
-    simp [tor1Vec, Datum.rev1, Datum.rev2, Datum.rev3, inv_pow, hvq, hv]
+    simp [tor1Vec, CFSG.fin4_rev1, CFSG.fin4_rev2, CFSG.fin4_rev3, inv_pow, hvq, hv]
 
 omit [Finite K] [CharP K 2] in
 theorem tor1Vec_h2 {v : K} (hv : v ≠ 0) : tor1Vec v 0 * tor1Vec v 1 * tor1Vec v 2 *
@@ -328,8 +324,8 @@ theorem Hd_eq_hTor (hK : Nat.card K = (2 ^ n) ^ 2) {g : G4 K n} (hg : g ∈ Hd K
     ∃ (u : Kˣ) (v : (Fq K n)ˣ), g = hTor0 hK u * hTor1 hK v := by
   obtain ⟨d, hd, hdi⟩ := exists_diag hg
   have hd0 : ∀ i, d i ≠ 0 := fun i => by rw [← hdi]; exact Hd_diag_ne hg i
-  have r0 : d 0 ^ 2 ^ n * d 3 = 1 := by simpa [hdi, Datum.rev0] using Hd_rel hg 0
-  have r1 : d 1 ^ 2 ^ n * d 2 = 1 := by simpa [hdi, Datum.rev1] using Hd_rel hg 1
+  have r0 : d 0 ^ 2 ^ n * d 3 = 1 := by simpa [hdi, CFSG.fin4_rev0] using Hd_rel hg 0
+  have r1 : d 1 ^ 2 ^ n * d 2 = 1 := by simpa [hdi, CFSG.fin4_rev1] using Hd_rel hg 1
   have hdet : d 0 * d 1 * d 2 * d 3 = 1 := by simpa [hdi] using Hd_det hg
   have hv : (d 0 * d 1) ^ 2 ^ n = d 0 * d 1 := by
     rw [mul_pow]

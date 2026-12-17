@@ -14,6 +14,7 @@ public import CFSG.LocalAnalysis.AGL81TheoremCD.Section12.WeakBlockThree
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.GN516.BlockLiftQ
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.GN516.EngineOver
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -32,7 +33,7 @@ theorem isParabolicTwo_top_subgroupOf {X : Type} [Group X] [Finite X] {K J : Sub
   refine ⟨le_top, T.subgroupOf K, isSylowTwoOf_subgroupOf_top_of_isSylowTwoOf hT, ?_⟩
   intro x hx
   refine Subgroup.mem_subgroupOf.mpr (hNT ⟨x.2, ?_⟩)
-  exact coe_mem_normalizer_of_subgroupOf hT.1 (Subgroup.mem_inf.mp hx).2
+  exact GorensteinWalter.normalizer_mem_of_normalizer_subgroupOf hT.1 (Subgroup.mem_inf.mp hx).2
 
 private theorem mem_normalizer_of_map_conj_map_eq {H : Type} [Group H] [Finite H]
     {L P : Subgroup H} (hPL : P ≤ L) {x : H} (hx : x ∈ Subgroup.normalizer (L : Set H))
@@ -514,7 +515,7 @@ theorem two_le_pRank_inf_centralizer_of_isSylowOf_jOne_of_kFacts
   have hLc : IsTwoPrimeComponent M L := hL'.toIsTwoPrimeComponent
   have hK : CFSG.Open.IsKGroup ↥M :=
     CFSG.LocalAnalysis.GLTheoremB.isKGroup_of_isKProper h.cstar.kProper
-      (@CFSG.RankThreeCoreUniqueness.Helpers.twoLocal_ne_top G _ _ hsimple h.cstar.nonab
+      (@RankThreeEvenClassification.Helpers.twoLocal_ne_top G _ _ hsimple h.cstar.nonab
         M h.maxLocal.1)
   have hcat : CFSG.Open.IsCatalogGroup
       (↥(barM M L) ⧸ Subgroup.center ↥(barM M L)) :=

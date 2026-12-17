@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch8Sec1
 public import CFSG.Quasithin.Background.HMathieuFacts23
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Quasithin.Vol2.Ch7Setup
 
 public section
 
@@ -23,7 +25,7 @@ theorem stmt8_1_2_M22M23_of
   have hNM := normalizer_fsuV_le_fsuM h37 h38 h39 hyp.fsu hV hN
   have hover := isOver_autI (T := T) (L := L) (I := I) hV hNM
   refine ⟨fun hrow => ?_, fun hrow => ?_⟩
-  · have hn := Mathieu.cocode22_card (V := IntMod (fsuV T I) hV) hrow
+  · have hn := Mathieu.card_of_cocode22 (V := IntMod (fsuV T I) hV) hrow
     exact le_rParam_of_bound h711 h325 h811 hin hyp h731 (Or.inl hrow) hV hn (j := 4)
       fun U hU hd => Mathieu.cocode22_rk_le_four hover hrow U hU hd
   · have hn := Mathieu.cocode23_card (V := IntMod (fsuV T I) hV) hrow
@@ -49,7 +51,7 @@ theorem stmt8_1_3_M24_of'
   obtain ⟨g, hg⟩ := exists_isWOffenderAt hV hT hwtop
   have hrA := e3_28_two_left hV hT h24 hg
   have hAm := rk_autI_le_pRank hV (g := g)
-  have hAel := isElemAbelian2_autI hV (B2F.isElemAbelian_mono inf_le_left
+  have hAel := isElemAbelian2_autI hV (Fan86.Sigma3.elem_mono inf_le_left
     (isElemAbelian_conjSubgroup hV g)) inf_le_right
   set Ab := autI hV (conjSubgroup (fsuV T I) g ⊓ Subgroup.normalizer (fsuV T I : Set G))
     with hAb
@@ -61,7 +63,7 @@ theorem stmt8_1_3_M24_of'
   have hrA' : r' ≤ w' + rk ↥Ab := by
     rw [← hw', ← hr'] at hrA
     exact_mod_cast hrA
-  have hcardAb := card_eq_two_pow_rk hAel
+  have hcardAb := B1.card_elemAbelian hAel
   have hmin : w' ≤ r' → min (wParam T (fsuV T I)) (rParam (fsuV T I)) = (w' : ℕ∞) := by
     intro h
     rw [← hw', ← hr']

@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.I14_20BigBM
 public import CFSG.HardMathSupport.Solomon.Coordinator.I14_20Alt
 public import CFSG.HardMathSupport.Solomon.Coordinator.I14_20Main
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma43Rest
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -55,7 +56,7 @@ theorem fi22LieAbs_of_split (hSS : Fi22LieSS) (hUn : Fi22LieUnip) (hOut : Fi22Li
   intro S _ _ _ hnab idx hidx α h5 h1
   by_cases hα : ∃ a : S, MulAut.conj a = α
   · obtain ⟨x, rfl⟩ := hα
-    have hZ := center_eq_bot_of_simple hnab
+    have hZ := center_eq_bot_of_nonabelian hnab
     have hx1 : x ≠ 1 := by
       rintro rfl
       exact h1 (map_one _)

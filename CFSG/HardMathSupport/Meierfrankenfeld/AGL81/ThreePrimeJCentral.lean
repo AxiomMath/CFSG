@@ -26,7 +26,6 @@ public import CFSG.LargeExtraspecial.AS35KBridgeMain
 public import CFSG.LargeExtraspecial.BridgeSetting
 public import CFSG.LargeExtraspecial.GLRElimInv
 public import CFSG.LargeExtraspecial.GLRTransfer
-public import CFSG.LargeExtraspecial.OrthoF2
 public import CFSG.LargeExtraspecial.S10Five
 public import CFSG.LargeExtraspecial.S10FourA
 public import CFSG.LargeExtraspecial.S10SixA
@@ -66,11 +65,9 @@ public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.Unitary
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2LocalCGT3
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.NoLeastLocalFailure
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitaryRootAutomorphism
-public import CFSG.Permutation.BurnsideSchur
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -83,7 +80,6 @@ public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.A3Structure37Base
 public import CFSG.Quasithin.Background.A3Structure37Comm
 public import CFSG.Quasithin.Background.A3Structure37Frattini
-public import CFSG.Quasithin.Background.A3Structure37KeyBase
 public import CFSG.Quasithin.Background.A3Structure37Schur
 public import CFSG.Quasithin.Background.A3Structure38Part3
 public import CFSG.Quasithin.Background.B15P4LayerDict
@@ -92,7 +88,6 @@ public import CFSG.Quasithin.Background.B1MoreNineG
 public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B4ModelsIso
 public import CFSG.Quasithin.Background.C2Basic
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -113,9 +108,7 @@ public import CFSG.Sporadic.FischerOddCore.FischerOuterBasic
 public import CFSG.Sporadic.Schreier.RuLocal
 public import CFSG.Sporadic.SchreierLemmas.FrattiniProfile
 public import CFSG.Sporadic.ThSchreier.Max3Action
-public import CFSG.Sporadic.ThSchreier.Max3ActionBase1
 public import CFSG.Sporadic.ThSchreier.Rigidity
-public import Certificates.Certificate10091Base
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
 
 public section
@@ -134,7 +127,7 @@ variable {G : Type} [Group G] [Finite G]
 omit [Finite G] in
 theorem normal_pCoreOf (N : Subgroup G) [hN : N.Normal] (r : ℕ) : (Open.pCoreOf r N).Normal := by
   have := LieType.BorelTits.pCore_characteristic (G := ↥N) r
-  have h := LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic (H := N)
+  have h := Holt.General.NoRelevant.normalizer_le_normalizer_map (M := N)
     (Open.pCore r ↥N)
   rw [Subgroup.normalizer_eq_top_iff.mpr hN] at h
   exact Subgroup.normalizer_eq_top_iff.mp (top_le_iff.mp h)
@@ -189,11 +182,11 @@ theorem commutator_eq_bot_of_normal_of_not_three_dvd
         (oddPrimeCoreExclusion G W ρ hρ hO2 q hq hq5 (pCoreOf q N) B
           (LieType.BorelTits.pCoreOf_isPGroup q N) (normal_pCoreOf N q) hBel hBb)
   have hNsub : IsSubnormal N ⊤ :=
-    CFSG.ClassicalInvolution.isSubnormal_of_normal_subgroupOf le_top Subgroup.normal_subgroupOf
+    A3.subnormal_of_normal le_top Subgroup.normal_subgroupOf
   have hcomp : ∀ K : Subgroup G, IsComponentOf K N → K ≤ Subgroup.centralizer (B : Set G) := by
     intro K hKN
     obtain ⟨hKle, hsub, hqs⟩ := hKN
-    have hKo : IsComponentOf K ⊤ := ⟨le_top, LargeExtraspecial.AS35K.isSubnormal_trans hsub hNsub, hqs⟩
+    have hKo : IsComponentOf K ⊤ := ⟨le_top, IsSubnormal.trans hsub hNsub, hqs⟩
     have hKc : CFSG.IsComponent K := Quasithin.H13.A5.isComponent_of_isComponentOf_top hKo
     have hK3 : ¬ 3 ∣ Nat.card K := fun h => h3 (h.trans (Subgroup.card_dvd_of_le hKle))
     exact Subgroup.commutator_eq_bot_iff_le_centralizer.mp

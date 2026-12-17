@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofOddInnerLif
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneSpSelf
 public import CFSG.LocalAnalysis.ComponentInitial.FixedComponentCorrespondence
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneSpField
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public noncomputable section
 
@@ -26,8 +27,7 @@ open CFSG Subgroup Matrix CFSG.Assembly.LowTwoRank
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag
 open CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher
-open CFSG.ComponentClassification.Burgoyne.Sp (spCent spCentEquiv linA linA_apply linA_mul_self
-  form_similitude)
+open CFSG.ComponentClassification.Burgoyne.Sp (spCent spCentEquiv linA linA_apply linA_mul_self)
 
 theorem cl24_oddLie_similitudeCentralizer {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) (hf : 1 ≤ f)
     {K : Type} [Field K] [Finite K] (hK : Nat.card K = ℓ ^ f) {V : Type} [AddCommGroup V]
@@ -70,7 +70,7 @@ theorem cl24_oddLie_similitudeCentralizer {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ
     have hEodd : Odd (Nat.card (scalarSquareField (A : Module.End K V))) := by
       rw [hcard]
       exact ((hℓ.odd_of_ne_two hℓ2).pow).pow
-    have := finite_of_odd_card hEodd
+    have := card_odd_finite hEodd
     have : Module.Finite (scalarSquareField (A : Module.End K V)) V :=
       CatalogueBOrthogonalScalarSquareField.evaluationModule_finite (A : Module.End K V)
     rcases hε with h1 | h1
@@ -176,7 +176,7 @@ theorem cl24_oddLie_inner_psp {r : ℕ} {K : Type} [Field K] [Finite K] {p f : �
         Module.End K (Fin r ⊕ Fin r → K)) w) =
         (multiplierUnit A : K) * pairedSympForm K r v w := by
     intro v w
-    rw [linA_apply, linA_apply, form_similitude (multiplierUnit_spec A)]
+    rw [linA_apply, linA_apply, SymplecticHigher.pairedSympForm_mulVec_of_formJ (multiplierUnit_spec A)]
   have hQo : Cl24Q p Rel _ := cl24_of_component_equiv
     ((MulEquiv.subgroupCongr (show fixedSubgroup (conjSp r K A) = spCent r K A from rfl)).trans
       (spCentEquiv A))

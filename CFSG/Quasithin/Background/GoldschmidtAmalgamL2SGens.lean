@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL2SHyp
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamNBasic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -116,29 +118,6 @@ theorem Gen.z_comm_a₂ : z * a₂ = a₂ * z := by
     _ = a₂ * z := by rw [hz, g.a₂_eq]
 
 end Facts
-
-theorem closure_comm {s : Set D} (hs : ∀ p ∈ s, ∀ q ∈ s, p * q = q * p) {u w : D}
-    (hu : u ∈ Subgroup.closure s) (hw : w ∈ Subgroup.closure s) : u * w = w * u := by
-  have h1 : ∀ p ∈ s, ∀ w ∈ Subgroup.closure s, p * w = w * p := by
-    intro p hp w hw
-    have hle : Subgroup.closure s ≤ Subgroup.centralizer ({p} : Set D) := by
-      rw [Subgroup.closure_le]
-      intro q hq
-      rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-      intro y hy
-      rw [Set.mem_singleton_iff] at hy
-      subst hy
-      exact hs y hp q hq
-    exact (Subgroup.mem_centralizer_iff.mp (hle hw) p rfl)
-  have hle : Subgroup.closure s ≤ Subgroup.centralizer ({u} : Set D) := by
-    rw [Subgroup.closure_le]
-    intro q hq
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-    intro y hy
-    rw [Set.mem_singleton_iff] at hy
-    subst hy
-    exact (h1 q hq y hu).symm
-  exact (Subgroup.mem_centralizer_iff.mp (hle hw) u rfl)
 
 section Gens
 
@@ -312,10 +291,6 @@ theorem U_le_normalizer (h : Hyp2 A B z V) {N : Subgroup D} (hZN : Subgroup.zpow
   have := key u⁻¹ ((conjClosure V B).inv_mem hu) _ hn
   simpa [mul_assoc] using this
 
-theorem card_zpowers_le_two' {w : D} (hw : w * w = 1) : Nat.card (Subgroup.zpowers w) ≤ 2 := by
-  rw [Nat.card_zpowers]
-  exact Nat.le_of_dvd (by norm_num) (orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact hw))
-
 section Card
 
 variable [Finite D] {x a a₁ a₂ : D} (g : Gen A B z V x a a₁ a₂)
@@ -346,8 +321,8 @@ theorem Gen.card_le_sixteen : Nat.card (conjClosure V B) ≤ 16 := by
     · exact Subgroup.mem_sup_right (Subgroup.mem_sup_left (Subgroup.mem_zpowers _))
     · exact Subgroup.mem_sup_left (Subgroup.mem_zpowers _)
   have c3 := Subgroup.card_le_of_le hle
-  have n1 := card_zpowers_le_two' g.a₁_sq
-  have n2 := card_zpowers_le_two' g.a₂_sq
+  have n1 := card_zpowers_le_two g.a₁_sq
+  have n2 := card_zpowers_le_two g.a₂_sq
   rw [g.hyp.natural.card_eq] at c1
   calc Nat.card (conjClosure V B) ≤ _ := c3
     _ ≤ _ := c2

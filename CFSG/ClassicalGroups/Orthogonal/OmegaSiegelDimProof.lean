@@ -6,6 +6,8 @@ public import CFSG.ClassicalGroups.Orthogonal.OmegaSiegelMinusThreeI
 public import CFSG.ClassicalGroups.Orthogonal.OmegaSiegelMinusThreeII
 import CFSG.Timmesfeld.Orders.ClassicalOmega
 public import CFSG.ClassicalGroups.Orthogonal.OmegaSiegelMain
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -13,11 +15,6 @@ namespace CFSG.ClassicalGroups.Orthogonal.OmegaSiegel
 
 open CFSG.HardMathSupport.Kantor79 CFSG.ClassicalGroups.Orthogonal.SiegelRT1
 open CFSG.RankThree.GF2n.Smith81 QuadraticMap Module
-
-private theorem nd_polarBilin_of_forall {K : Type*} [Field K] {V : Type*} [AddCommGroup V]
-    [Module K V] {Qf : QuadraticForm K V} (hnd : ∀ x : V, (∀ y, polar Qf x y = 0) → x = 0) :
-    (polarBilin Qf).Nondegenerate :=
-  ⟨fun x hx => hnd x fun y => hx y, fun y hy => hnd y fun x => by rw [polar_comm]; exact hy x⟩
 
 private noncomputable def plusIsometryOf {K : Type*} [Field K] {W : Type*} [AddCommGroup W]
     [Module K W] {n : ℕ} {Q₀ : QuadraticForm K W} (b : Module.Basis (Fin n ⊕ Fin n) K W)
@@ -102,7 +99,7 @@ theorem six_le_finrank_of_pow_four_dvd_card {K : Type*} [Field K] [Finite K] [Ch
     (hnd : ∀ x : V, (∀ y, polar Qf x y = 0) → x = 0) {X : Type*} [Group X]
     (ρ : X →* (V ≃ₗ[K] V)) (hρ : Function.Injective ρ) (hρQ : ∀ g v, Qf (ρ g v) = Qf v)
     (hX : Nat.card K ^ 4 ∣ Nat.card X) : 6 ≤ finrank K V := by
-  have hnd' := nd_polarBilin_of_forall hnd
+  have hnd' := nondegenerate_polarBilin hnd
   have hdvd : Nat.card X ∣ Nat.card (TauCeti.QuadraticMap.orthogonalGroup Qf) := by
     have hle : ρ.range ≤ TauCeti.QuadraticMap.orthogonalGroup Qf := by
       rintro _ ⟨g, rfl⟩
@@ -190,7 +187,7 @@ theorem omegaSiegelDimStatement_holds : OmegaSiegelDimStatement := by
   have hnorm := CFSG.ComponentClassification.UnbalancedCatalog.exists_hypPairs_normal m ⊤
     (polarNondegOn_top hndN) (by rw [finrank_top, hdimN])
   obtain ⟨r, hr⟩ := CFSG.ComponentClassification.UnbalancedCatalog.even_finrank_of_charTwo Qf
-    (nd_polarBilin_of_forall hnd)
+    (nondegenerate_polarBilin hnd)
   rcases Nat.lt_or_ge m 4 with hm4 | hm4
   ·
     obtain rfl : m = 3 := by omega

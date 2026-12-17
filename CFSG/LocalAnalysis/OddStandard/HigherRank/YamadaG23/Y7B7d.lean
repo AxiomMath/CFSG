@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y7B7a
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -58,12 +59,12 @@ theorem y7b_E_comm_S (c : Ctx7 G L) (hb : B5Std c) :
   have hVE : cen c.s.fr.B ≤ c.s.fr.E := by
     rw [← y7b_E_inf_F hb.hH]; exact inf_le_left
   have h2 : (cen c.s.fr.B).relIndex c.s.fr.E = 2 :=
-    relIndex_eq_of_card_eq_mul hVE (by norm_num [y7b_card_E hb.hH, y7b_card_V hb.hH])
+    relIndex_eq_of_card hVE (by norm_num [y7b_card_E hb.hH, y4_card_V hb.hH])
   intro f hf x hx
   have hxB : x ∈ normalizer (c.s.fr.B : Set G) := y7b_S_le_normalizer_B hb.hH hx
   have hxV : x ∈ normalizer (cen c.s.fr.B : Set G) := by
     rw [show cen c.s.fr.B = c.s.fr.B ⊓ Subgroup.centralizer (c.s.fr.B : Set G) from rfl]
-    exact mem_normalizer_inf hxB (mem_normalizer_centralizer hxB)
+    exact mem_normalizer_inf_of hxB (mem_normalizer_centralizer hxB)
   have hxE : x ∈ normalizer (c.s.fr.E : Set G) := (Subgroup.mem_inf.mp (y7b_S_le_e4N c hb hx)).2
   by_cases hfV : f ∈ cen c.s.fr.B
   · have hconj : x * f⁻¹ * x⁻¹ ∈ cen c.s.fr.B :=
@@ -137,7 +138,7 @@ theorem y7b_phi_V2 (c : Ctx7 G L) (hb : B5Std c) :
       exact Subtype.ext ((y56_phi_eq_one hb.hH (v : G) hvY).mpr hX0)
   have hcard_ker : Nat.card ↥ψ.ker = 4 := by
     rw [hker, Nat.card_congr (Subgroup.subgroupOfEquivOfLe (y7b_V_le_V2 c hb)).toEquiv,
-      y7b_card_V hb.hH]
+      y4_card_V hb.hH]
   have hcard_range : Nat.card ↥ψ.range = 4 := by
     have h := Subgroup.card_ker_mul_card_range ψ
     rw [hcard_ker, hb.h72.1.2.2.2.1] at h
@@ -145,7 +146,7 @@ theorem y7b_phi_V2 (c : Ctx7 G L) (hb : B5Std c) :
     omega
   have hrange_top : ψ.range = ⊤ := by
     apply Subgroup.eq_of_le_of_card_ge le_top
-    rw [hcard_range, Subgroup.card_top, y7b_card_V hb.hH]
+    rw [hcard_range, Subgroup.card_top, y4_card_V hb.hH]
   intro f hf
   have hf' : (⟨f, hf⟩ : ↥(cen c.s.fr.B)) ∈ ψ.range := by
     rw [hrange_top]; exact Subgroup.mem_top _

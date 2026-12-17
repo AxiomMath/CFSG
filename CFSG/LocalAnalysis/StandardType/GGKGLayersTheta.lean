@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGKGAdjDefs
 public import CFSG.LocalAnalysis.StandardType.GGKGLayerTransport
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -89,10 +90,6 @@ theorem layer_of_famCentralizer {K : Type} [Field K] {L' : Type} [Group L']
     GGLayerOf (ggRFix ψ F) (L.comap Θ) := by
   rw [← ggRFix_map_eq_famCentralizer ψ hψ Θ hΘ hrange F F' hFD hDF] at h
   exact ggLayerOf_comap Θ hΘ h
-
-private theorem kgMap_conj_eq {M N : Type} [Group M] [Group N] (φ : M →* N) (x y : M) :
-    φ (MulAut.conj x y) = MulAut.conj (φ x) (φ y) := by
-  rw [MulAut.conj_apply, MulAut.conj_apply, map_mul, map_mul, map_inv]
 
 
 @[expose] noncomputable def kgThetaHom {K : Type} [Field K] [Finite K] (g : ModGL Tag.E6 K) :

@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Sec13E4Swap
 public import CFSG.Quasithin.Background.GoldschmidtShultThm
+import CFSG.Shared.Open.FusionDefs
 
 public section
 
@@ -35,16 +36,6 @@ private theorem e4_map_conj_bar (K : Subgroup G) (x : G) :
   unfold bar conjSub
   rw [Subgroup.map_map, Subgroup.map_map]
   congr 1
-
-private theorem e4_mem_normalizer_of_conjSub_eq {X : Type} [Group X] {n : X} {E : Subgroup X}
-    (h : conjSub n E = E) : n ∈ Subgroup.normalizer (E : Set X) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  have h1 : ∀ y, y ∈ E ↔ n⁻¹ * y * n ∈ E := fun y => by
-    rw [← mem_conjSub_iff, h]
-  rw [h1 (n * x * n⁻¹)]
-  have : n⁻¹ * (n * x * n⁻¹) * n = x := by group
-  rw [this]
 
 omit [Finite G] in
 private theorem e4_card_map_mk_mul (K N : Subgroup G) [N.Normal] :
@@ -108,16 +99,6 @@ private theorem e4_sq_eq_one_of_mem_inf {L : Subgroup G}
     · exact hdvd
   rw [← pow_two]
   exact orderOf_dvd_iff_pow_eq_one.mp hle
-
-private theorem e4_odd_card_fusionOddCore (H : Type) [Group H] [Finite H] :
-    Odd (Nat.card (fusionOddCore H)) := by
-  have e : fusionOddCore H = CFSG.pPrimeCore 2 H := by
-    unfold fusionOddCore CFSG.pPrimeCore
-    congr 1
-    ext N
-    exact and_congr Iff.rfl Nat.coprime_two_left.symm
-  rw [e]
-  exact Nat.coprime_two_left.mp CFSG.pPrimeCore_coprime_card
 
 namespace E4Hyp
 
@@ -462,7 +443,7 @@ theorem quot_cases
         have h1 := orderOf_dvd_natCard
           (⟨x, hx'⟩ : fusionOddCore ↥(⊤ : Subgroup (G ⧸ pCore 2 G)))
         rw [Subgroup.orderOf_mk] at h1
-        exact Odd.of_dvd_nat (e4_odd_card_fusionOddCore _) h1
+        exact Odd.of_dvd_nat (LocalAnalysis.WeakClosure81.OddCoreLiftSC.odd_card_fusionOddCore _) h1
       have hxc : (x : G ⧸ pCore 2 G) ∈ Subgroup.center (G ⧸ pCore 2 G) := by
         rw [Subgroup.mem_center_iff]
         intro g

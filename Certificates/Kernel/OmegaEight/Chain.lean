@@ -1,7 +1,8 @@
 module
 
-public import CFSG.Certificates.Kernel.O8ChainSound
 public import Certificates.Kernel.OmegaEight.S0Checks
+import CFSG.Certificates.Kernel.O8S0Proved
+public import CFSG.Certificates.Kernel.O8ChainDefs
 
 public section
 
@@ -43,9 +44,9 @@ theorem abelCheck_eq (ε : Eps) : abelCheck ε = abelCheckG (s0List ε) (abelMas
 theorem cert3492 : (s0Check .plus = true) ∧ (s0Check .minus = true)
     ∧ (abelCheck .plus = true) ∧ (abelCheck .minus = true) := by
   rw [s0Check_eq, s0Check_eq, abelCheck_eq, abelCheck_eq]
-  exact ⟨s0_sound bindLP bindUP bindTP kMtP kS0P, s0_sound bindLM bindUM bindTM kMtM kS0M,
-    abel_sound bindLP bindAP (by decide +kernel) kDistP kMtP kAbelP,
-    abel_sound bindLM bindAM (by decide +kernel) kDistM kMtM kAbelM⟩
+  exact ⟨CFSG.KC.O8.s0_sound_proved bindLP bindUP bindTP kMtP kS0P, CFSG.KC.O8.s0_sound_proved bindLM bindUM bindTM kMtM kS0M,
+    CFSG.KC.O8.abel_sound_proved bindLP bindAP (by decide +kernel) kDistP kMtP kAbelP,
+    CFSG.KC.O8.abel_sound_proved bindLM bindAM (by decide +kernel) kDistM kMtM kAbelM⟩
 
 end CertificateChecks.KernelO8
 

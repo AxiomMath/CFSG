@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.FooteLitClassical
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitSchur
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma47Inputs
 public import CFSG.GH74.Generic.GKFLinear
+import CFSG.RankThree.PerfectCover.HopfCentralCoversLift
+import CFSG.Shared.LocalAnalysis.SectionRank.GroupRankTransport
 
 public noncomputable section
 
@@ -63,7 +65,7 @@ theorem psl2_cover_of_griessOdd (hGA : TBLit.GriessMultipliersOdd) {p f : ℕ} (
         (by rw [Finset.card_univ, ← Nat.card_eq_fintype_card]; exact h4le)
       exact ⟨s, hs⟩
     have hS₀ : Group.IsPerfect SL(2, F) := CFSG.LinearGroups.special_linear_dimension_two_perfect h4
-    obtain ⟨α, hαs, -⟩ := exists_lift_of_odd_index hS₀ hK.1 (pLin 2 F) (pLin_surjective 2 F)
+    obtain ⟨α, hαs, -⟩ := RankThree.PerfectCover.exists_lift_of_odd_index hS₀ hK.1 (pLin 2 F) (pLin_surjective 2 F)
       (pLin_ker 2 F).le (centralQuotientMap e) (centralQuotientMap_surjective e)
       (centralQuotientMap_ker e).le (by rw [centralQuotientMap_ker e]; exact h2) _ hmodd (by
         rw [hcardM, pLin_ker, CFSG.OrderReductions.LinearOrders.card_specialLinear_center F 2
@@ -83,7 +85,7 @@ theorem isSLTwoOver_of_psl2Cover (hGA : TBLit.GriessMultipliersOdd) {p f : ℕ} 
     (h2 : IsPGroup 2 ↥(center K)) (hZ : center K ≠ ⊥)
     (hm : Blueprint.LieModel (K ⧸ center K) .PSL 2 p f) : IsSLTwoOver (p ^ f) K := by
   rcases psl2_cover_of_griessOdd hGA hp hp2 hK h2
-      (models_lieModel_of_lieModel_of_ne_zero (by norm_num) hm) with hbot | ⟨F, _, _, hF, ⟨e⟩⟩
+      (Models.LieModel.of_blueprint_of_ne_zero (by norm_num) hm) with hbot | ⟨F, _, _, hF, ⟨e⟩⟩
   · exact absurd hbot hZ
   · let := Fintype.ofFinite F
     exact ⟨F, inferInstance, inferInstance, by rw [Fintype.card_eq_nat_card, hF],

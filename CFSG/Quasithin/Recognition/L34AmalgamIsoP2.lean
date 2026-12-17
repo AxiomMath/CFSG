@@ -1,7 +1,11 @@
 module
 
 public import CFSG.Quasithin.Recognition.L34AmalgamIsoRec
-public import Certificates.Certificate7077
+import CFSG.Mathlib.Algebra.Group.Basic
+import Certificates.Kernel.L34Pk.A7077
+import Certificates.Kernel.LocalComp.WittA7040
+public import CFSG.Quasithin.Recognition.L34AmalgamIsoCertInputs
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_3
 
 public section
 
@@ -31,52 +35,14 @@ theorem mem_barC2 {g : M22} : g ∈ barC2 ↔ ((g : Equiv.Perm (Fin 22)) 0 = 0 �
       (g : Equiv.Perm (Fin 22)) 3 = 3 := by
   rw [barC2, Subgroup.mem_inf, M22Witt.mem_m22PtHexStab_iff, mem_stabilizer_iff, smul_m22_def]
 
-theorem count_barA2 :
-    m22Count (fun σ => ∀ y ∈ m22HexadL, σ y = y) = 16 :=
-  Certificates.certificate7077.1
-
-theorem count_barA2_sq :
-    m22Count (fun σ => (∀ y ∈ m22HexadL, σ y = y) ∧ ¬ ∀ x, σ (σ x) = x) = 0 :=
-  Certificates.certificate7077.2.1
-
-theorem count_barC2 :
-    m22Count (fun σ => (σ 0 = 0 ∧ ∀ p ∈ m22HexadL, σ p ∈ m22HexadL) ∧ σ 3 = 3) = 60 :=
-  Certificates.certificate7077.2.2.1
-
-theorem count_barA2_three :
-    m22Count (fun σ => (∀ y ∈ m22HexadL, σ y = y) ∧ σ 3 = 3 ∧ ¬ ∀ x, σ x = x) = 0 :=
-  Certificates.certificate7077.2.2.2.1
-
-theorem count_barA2_fpf :
-    m22Count (fun σ => (∀ y ∈ m22HexadL, σ y = y) ∧
-      (∀ x, σ ((b2r : Equiv.Perm (Fin 22)) x) = (b2r : Equiv.Perm (Fin 22)) (σ x)) ∧
-        ¬ ∀ x, σ x = x) = 0 :=
-  Certificates.certificate7077.2.2.2.2.1
-
-theorem c2_facts : (((a2r : Equiv.Perm (Fin 22)) 0 = 0 ∧
-    ∀ p ∈ m22HexadL, (a2r : Equiv.Perm (Fin 22)) p ∈ m22HexadL) ∧
-      (a2r : Equiv.Perm (Fin 22)) 3 = 3) ∧
-    (((b2r : Equiv.Perm (Fin 22)) 0 = 0 ∧
-      ∀ p ∈ m22HexadL, (b2r : Equiv.Perm (Fin 22)) p ∈ m22HexadL) ∧
-        (b2r : Equiv.Perm (Fin 22)) 3 = 3) ∧
-    a2r * a2r = 1 ∧ b2r ^ 3 = 1 ∧ (a2r * b2r) ^ 5 = 1 :=
-  Certificates.certificate7077.2.2.2.2.2.1
-
-theorem cWords_nodup : cWords.Nodup ∧ cWords.length = 60 :=
-  Certificates.certificate7077.2.2.2.2.2.2.1
-
-theorem c2Words_nodup :
-    (cWords.map fun s => tab (c2OfWord s)).Nodup :=
-  Certificates.certificate7077.2.2.2.2.2.2.2
-
 theorem card_barA2 :
     Nat.card barA2 = 16 := by
-  rw [← count_barA2, ← card_m22_subtype]
+  rw [← CertificateChecks.KernelL34.count_a, ← card_m22_subtype]
   exact Nat.card_congr (Equiv.subtypeEquivRight fun g => Iff.rfl)
 
 theorem mul_self_of_mem_barA2
     {g : M22} (hg : g ∈ barA2) : g * g = 1 := by
-  have h := not_of_count_eq_zero _ count_barA2_sq g
+  have h := not_of_count_eq_zero _ CertificateChecks.KernelL34.count_sq g
   simp only [not_and, not_not] at h
   have h2 := h hg
   apply Subtype.ext
@@ -100,23 +66,16 @@ theorem conj_mem_barA2 {n : M22} (hn : n ∈ m22PtHexStab) {e : M22} (he : e ∈
     Equiv.Perm.mul_apply, he _ hn']
   exact (n : Equiv.Perm (Fin 22)).apply_symm_apply y
 
-theorem mul_comm_of_mul_self {G : Type*} [Group G] {x y : G} (hx : x * x = 1) (hy : y * y = 1)
-    (hxy : x * y * (x * y) = 1) : x * y = y * x := by
-  have h1 : x⁻¹ = x := inv_eq_of_mul_eq_one_right hx
-  have h2 : y⁻¹ = y := inv_eq_of_mul_eq_one_right hy
-  calc x * y = (x * y)⁻¹ := (inv_eq_of_mul_eq_one_right hxy).symm
-    _ = y * x := by rw [mul_inv_rev, h1, h2]
-
 theorem card_barC2 :
     Nat.card barC2 = 60 := by
-  rw [← count_barC2, ← card_m22_subtype]
+  rw [← CertificateChecks.KernelL34.count_c, ← card_m22_subtype]
   exact Nat.card_congr (Equiv.subtypeEquivRight fun g => mem_barC2)
 
 theorem barC2_le : barC2 ≤ m22PtHexStab := inf_le_left
 
-theorem a2r_mem : a2r ∈ barC2 := mem_barC2.mpr c2_facts.1
+theorem a2r_mem : a2r ∈ barC2 := mem_barC2.mpr CertificateChecks.KernelL34.c2_facts.1
 
-theorem b2r_mem : b2r ∈ barC2 := mem_barC2.mpr c2_facts.2.1
+theorem b2r_mem : b2r ∈ barC2 := mem_barC2.mpr CertificateChecks.KernelL34.c2_facts.2.1
 
 theorem c2OfWord_mem (s : String) : c2OfWord s ∈ Subgroup.closure ({a2r, b2r} : Set M22) := by
   unfold c2OfWord
@@ -151,10 +110,10 @@ theorem closure_c2 :
       (⟨c2OfWord s.1, c2OfWord_mem s.1⟩ : Subgroup.closure ({a2r, b2r} : Set M22))) := by
     intro s t h
     have h' : c2OfWord s.1 = c2OfWord t.1 := congrArg Subtype.val h
-    exact Subtype.ext (List.inj_on_of_nodup_map c2Words_nodup s.2 t.2 (by rw [h']))
+    exact Subtype.ext (List.inj_on_of_nodup_map CertificateChecks.KernelL34.c2_nodup s.2 t.2 (by rw [h']))
   have hcard : Nat.card {s // s ∈ cWords} = 60 := by
     rw [Nat.card_congr (Equiv.subtypeEquivRight fun s => (List.mem_toFinset (l := cWords)).symm),
-      Nat.card_eq_finsetCard, List.toFinset_card_of_nodup cWords_nodup.1, cWords_nodup.2]
+      Nat.card_eq_finsetCard, List.toFinset_card_of_nodup CertificateChecks.KernelLC.Witt.card_barC.1, CertificateChecks.KernelLC.Witt.card_barC.2]
   rw [← hcard]
   exact Nat.card_le_card_of_injective _ hinj
 
@@ -186,7 +145,7 @@ theorem barA2'_inf_barC2' :
   refine (Subgroup.eq_bot_iff_forall _).mpr fun g ⟨hgA, hgC⟩ => ?_
   have hgA' : (g : M22) ∈ barA2 := hgA
   have hgC' : (g : M22) ∈ barC2 := hgC
-  have h := not_of_count_eq_zero _ count_barA2_three (g : M22)
+  have h := not_of_count_eq_zero _ CertificateChecks.KernelL34.count_three (g : M22)
   simp only [not_and, not_not] at h
   exact Subtype.ext (Subtype.ext (Equiv.ext (h hgA' (mem_barC2.mp hgC').2)))
 
@@ -199,13 +158,13 @@ theorem closure_c2' :
     simp [a2', b2']
   rw [this, closure_c2]
 
-theorem a2'_mul : a2' * a2' = 1 := Subtype.ext c2_facts.2.2.1
+theorem a2'_mul : a2' * a2' = 1 := Subtype.ext CertificateChecks.KernelL34.c2_facts.2.2.1
 
 theorem b2'_pow : b2' ^ 3 = 1 := Subtype.ext (by
-  rw [Subgroup.coe_pow]; exact c2_facts.2.2.2.1)
+  rw [Subgroup.coe_pow]; exact CertificateChecks.KernelL34.c2_facts.2.2.2.1)
 
 theorem ab2'_pow : (a2' * b2') ^ 5 = 1 := Subtype.ext (by
-  rw [Subgroup.coe_pow, Subgroup.coe_mul]; exact c2_facts.2.2.2.2)
+  rw [Subgroup.coe_pow, Subgroup.coe_mul]; exact CertificateChecks.KernelL34.c2_facts.2.2.2.2)
 
 theorem fpf_of_count {b : M22}
     (hcount : m22Count (fun σ => (∀ y ∈ m22HexadL, σ y = y) ∧
@@ -222,7 +181,7 @@ theorem fpf_of_count {b : M22}
 
 theorem b2r_fpf {e : M22}
     (he : e ∈ barA2) (hc : b2r * e = e * b2r) : e = 1 :=
-  fpf_of_count count_barA2_fpf he hc
+  fpf_of_count CertificateChecks.KernelL34.count_b2 he hc
 
 theorem b2'_fpf :
     ∀ e ∈ barA2', b2' * e = e * b2' → e = 1 := by
@@ -238,7 +197,7 @@ theorem barA2'_comm :
   intro x hx y hy
   have h2 : ∀ z ∈ barA2', z * z = 1 := fun z hz =>
     Subtype.ext (mul_self_of_mem_barA2 (Subgroup.mem_subgroupOf.mp hz))
-  exact mul_comm_of_mul_self (h2 x hx) (h2 y hy) (h2 _ (barA2'.mul_mem hx hy))
+  exact comm_of_sq_eq_one (h2 x hx) (h2 y hy) (h2 _ (barA2'.mul_mem hx hy))
 
 theorem exists_mulEquiv_P1_P2 :
     ∃ ψ : ↥m22TwoStab ≃* ↥m22PtHexStab,
@@ -266,7 +225,7 @@ theorem exists_mulEquiv_P1_iff
     (ha : a * a = 1) (hb : b ^ 3 = 1) (hab : (a * b) ^ 5 = 1)
     (hfpf : ∀ e ∈ E, b * e = e * b → e = 1) :
     ∃ ψ : ↥m22TwoStab ≃* X, ∀ g : ↥m22TwoStab, ψ g ∈ E ↔ (g : M22) ∈ barA1 := by
-  obtain ⟨ψ, h1, h2, -, -⟩ := exists_mulEquiv_P1 (fun x hx y hy => mul_comm_of_mul_self
+  obtain ⟨ψ, h1, h2, -, -⟩ := exists_mulEquiv_P1 (fun x hx y hy => comm_of_sq_eq_one
     (hE2 x hx) (hE2 y hy) (hE2 _ (E.mul_mem hx hy))) hE2 hEc hCE hCc hX hC ha hb hab hfpf
   refine ⟨ψ, fun g => ⟨fun hg => ?_, fun hg => ?_⟩⟩
   · obtain ⟨x, hx⟩ := h2 (ψ g) hg

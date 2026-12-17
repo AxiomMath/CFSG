@@ -375,3 +375,19 @@ theorem exists_mem_centralizer_smul_eq {N S : Subgroup G} (hN : ¬ p ∣ Nat.car
 end Lemma17
 
 end CFSG.Holt
+
+end
+
+namespace CFSG.Holt.H78.FinConfig
+open MulAction
+open CFSG.Holt
+open scoped Pointwise
+variable {G : Type} [Group G] [Finite G] {Ω : Type} [Fintype Ω] [DecidableEq Ω] [MulAction G Ω] [FaithfulSMul G Ω] {v : G}
+
+omit [Finite G] [Fintype Ω] [DecidableEq Ω] [FaithfulSMul G Ω] in
+public theorem smul_fixSet_eq_of_mem_centralizer {c : G}
+    (hc : c ∈ Subgroup.centralizer ((Subgroup.zpowers v : Subgroup G) : Set G)) :
+    c • fixSet Ω (Subgroup.zpowers v) = fixSet Ω (Subgroup.zpowers v) :=
+  mem_stabilizer_iff.mp (centralizer_le_stabilizer_fixSet _ hc)
+
+end CFSG.Holt.H78.FinConfig

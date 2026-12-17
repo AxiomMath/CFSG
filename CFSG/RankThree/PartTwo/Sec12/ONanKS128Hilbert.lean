@@ -3,14 +3,14 @@ module
 public import CFSG.RankThree.PartTwo.Sec12.ONanKS128Diag
 public import CFSG.RankThree.PartTwo.KFacts.K72SLPiAut
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSL3LiftFieldArith
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec12.KS128Move
 
 open CFSG.RankThree.PartTwo.Sec4 CFSG.RankThree.PartTwo.KFacts
-open CFSG.LocalAnalysis.RankThreeTheoremC.SL3LiftField (isCyclic_ringEquiv
-  exists_pow_eq_of_pow_three_eq_one)
+open CFSG.LocalAnalysis.RankThreeTheoremC.SL3LiftField (isCyclic_ringEquiv)
 
 variable {π : Bool} {p f : ℕ} {K : Type} [Field K]
 

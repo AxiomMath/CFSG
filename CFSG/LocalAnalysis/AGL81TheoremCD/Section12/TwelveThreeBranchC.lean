@@ -23,6 +23,7 @@ import CFSG.LocalAnalysis.RankThreeUC.ModuleRanks
 import CFSG.LocalAnalysis.RankThreeUC.Notation
 import CFSG.LocalAnalysis.RankThreeUC.SourceSetting.AschbacherCommon
 import CFSG.LocalAnalysis.RankThreeUC.WeakModules
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -95,7 +96,7 @@ private theorem xStar_le_pCore (h : TwelveCtx G M p Q H)
     exact Subgroup.map_comap_eq_self_of_surjective (QuotientGroup.mk'_surjective _) _
   have hCp : IsPGroup p ↥(Subgroup.centralizer (kStar p M H : Set (StarGroup p H))) :=
     hXeq ▸ isPGroup_xStar h hbot
-  exact CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup
+  exact Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup
     Subgroup.normal_centralizer hCp
 
 private theorem xSub_le_ker_oneMap (h : TwelveCtx G M p Q H)

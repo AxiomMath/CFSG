@@ -16,7 +16,7 @@ open CFSG.Open
 
 theorem isCyclic_outer_projSp_two (F : Type) [Field F] [Finite F] [CharP F 2] :
     IsCyclic (Outer (projSp 2 F)) :=
-  isCyclic_outer_of_mulEquiv (CFSG.PGLModel.projSpEquivStatedProj 2 F)
+  LocalAnalysis.GLTheoremA.KDRank3SmallF3.isCyclic_outer_of_equiv (CFSG.PGLModel.projSpEquivStatedProj 2 F)
     (CFSG.Quasithin.H13.NQCat.LieThompson.Sp4.isCyclic_outer_projSp (F := F))
 
 theorem outTwoCyclic_projSp_two (F : Type) [Field F] [Finite F] [CharP F 2] :

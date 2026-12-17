@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecQ9H47
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticHigherIntrinsicPoints
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -17,11 +18,6 @@ variable {K : Type} [Field K]
   ∀ L : SpPoint 2 K, ∃ L' : SpPoint 2 K,
     (projStabilizer 2 K L.line).map α.toMonoidHom = projStabilizer 2 K L'.line
 
-theorem map_mul_aut {G : Type*} [Group G] (α β : MulAut G) (H : Subgroup G) :
-    H.map (α * β).toMonoidHom = (H.map β.toMonoidHom).map α.toMonoidHom := by
-  rw [Subgroup.map_map]
-  rfl
-
 theorem presPts_one : PresPts (1 : MulAut (StatedProj (StatedSp 2 K))) := fun L =>
   ⟨L, by
     have : (1 : MulAut (StatedProj (StatedSp 2 K))).toMonoidHom = MonoidHom.id _ := rfl
@@ -31,7 +27,7 @@ theorem presPts_mul {α β : MulAut (StatedProj (StatedSp 2 K))} (hα : PresPts 
     (hβ : PresPts β) : PresPts (α * β) := fun L => by
   obtain ⟨L₁, h₁⟩ := hβ L
   obtain ⟨L₂, h₂⟩ := hα L₁
-  exact ⟨L₂, by rw [map_mul_aut, h₁, h₂]⟩
+  exact ⟨L₂, by rw [map_mulAut_mul, h₁, h₂]⟩
 
 theorem exists_point_of_finrank {W : Submodule K (Fin 2 ⊕ Fin 2 → K)} (h : finrank K W = 1) :
     ∃ L : SpPoint 2 K, L.line = W := ⟨⟨W, h⟩, rfl⟩
@@ -62,11 +58,11 @@ theorem presPts_inv_mul [Finite K] {α β : MulAut (StatedProj (StatedSp 2 K))} 
   obtain ⟨W, h0, hW, hd, heq⟩ := not_presPts hβ L
   obtain ⟨W₀, h0₀, hW₀, hd₀, heq₀⟩ := not_presPts hα L
   have hinv : (projStabilizer 2 K W₀).map (α⁻¹).toMonoidHom = projStabilizer 2 K L.line := by
-    rw [← heq₀, ← map_mul_aut, inv_mul_cancel]
+    rw [← heq₀, ← map_mulAut_mul, inv_mul_cancel]
     exact Subgroup.map_id _
   obtain ⟨W', h0', hW', hd', heq'⟩ := exists_map_projStabilizer_of_finrank α⁻¹ hW₀ hW
     (hd₀.trans hd.symm) (isTotallyIsotropic_line L) L.line_ne_bot hinv
   obtain ⟨L', hL'⟩ := exists_point_of_finrank (W := W') (hd'.trans L.finrank_line)
-  exact ⟨L', by rw [map_mul_aut, heq, heq', hL']⟩
+  exact ⟨L', by rw [map_mulAut_mul, heq, heq', hL']⟩
 
 end CFSG.Quasithin.Vol2.Ch10.SecC.C10P4F

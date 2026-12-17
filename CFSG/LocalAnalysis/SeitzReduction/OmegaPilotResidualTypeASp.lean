@@ -55,16 +55,6 @@ theorem spLevi_apply (A : StatedSp r K) (v : Fin (2 * n) → K) :
     spLevi P b A v = leviLin P (matrixToAut P b A).toLinearMap v :=
   rfl
 
-omit [Finite K] [CharP K 2] in
-theorem statedSp_transpose_mul_J_mul (A : StatedSp r K) :
-    ((A : GL (Fin r ⊕ Fin r) K) : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K)ᵀ *
-      Matrix.fromBlocks 0 1 (-1) 0 * ((A : GL (Fin r ⊕ Fin r) K) :
-        Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K) = Matrix.fromBlocks 0 1 (-1) 0 := by
-  have h1 : (A : GL (Fin r ⊕ Fin r) K) ∈ TauCeti.GLSymplectic (Fin r) K :=
-    CFSG.ClassicalGroups.Symplectic.statedSp_eq_GLSymplectic (n := r) (K := K) ▸ A.2
-  rw [TauCeti.GLSymplectic.mem_iff_mem_symplecticGroup] at h1
-  exact (CFSG.ClassicalGroups.Symplectic.blueprintGram_iff_mem_symplecticGroup _).mpr h1
-
 variable {P b}
 
 omit [Finite K] in
@@ -79,7 +69,7 @@ theorem spLevi_mem_orthogonalGroup
   rw [← wallForm_eq_lowForm, ← wallForm_eq_lowForm]
   exact toLin_isometry_of_mem (wallForm_isAlt _ _ _ fun x => by
     rw [polar_lowNil_left, QuadraticMap.polarBilin_apply_apply]
-    exact polar_lowNil_self P x) hb (statedSp_transpose_mul_J_mul A) u u'
+    exact polar_lowNil_self P x) hb (GH74.Generic.statedSp_gram A) u u'
 
 omit [Finite K] in
 theorem spLevi_commute (A : StatedSp r K) (v : Fin (2 * n) → K) :

@@ -104,7 +104,7 @@ theorem qTwoNbrA_image_isComponentOf {Bs L J : Subgroup G}
   have hJ' : IsComponentOf (J.comap L.subtype) (ggFix (ggGamma L hN ⟨y, hy⟩)) :=
     (isComponentOf_comap_of_injective L.subtype Subtype.val_injective hJ).1
   have hperfect : ⁅J.comap L.subtype, J.comap L.subtype⁆ = J.comap L.subtype :=
-    SCFourCover.commutator_eq_self_of_isComponentOf hJ'
+    ggComponent_perfect hJ'
   exact (SCFourCover.isComponentOf_map_iff hc_surj hc_ker
     (fun l => (hρ _ l).symm) hperfect).1 hJ'
 
@@ -141,7 +141,7 @@ theorem qTwoNbrA_center_quot_of_component {L J N : Subgroup G} (hJL : J ≤ L) {
     have h2 := Subgroup.mem_center_iff.mp h1 (Subgroup.inclusion hJL j')
     have h3 := congrArg Subtype.val h2
     exact Subtype.ext h3
-  have hJ_perfect : ⁅J, J⁆ = J := SCFourCover.commutator_eq_self_of_isComponentOf hJ
+  have hJ_perfect : ⁅J, J⁆ = J := ggComponent_perfect hJ
   have h_iso : Nonempty (↥J ⧸ Subgroup.center ↥J ≃* ↥M ⧸ Subgroup.center ↥M) :=
     CFSG.OddStandard.HigherRank.F3.nonempty_quotient_center_equiv_of_central_cover f hf_surj
       hf_ker (Subgroup.isPerfect_iff.2 hJ_perfect)

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.FFC5T8
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -106,7 +107,7 @@ theorem exists_u_of_c
   have hMlt : M < Y := lt_of_le_of_ne hMY fun heq => by
     rw [heq] at hcardM
     omega
-  obtain ⟨y₀, hy₀Y, hy₀M⟩ := IsConcreteLE.exists_of_lt hMlt
+  obtain ⟨y₀, hy₀Y, hy₀M⟩ := exists_mem_notMem_of_lt hMlt
   have hθs := D.thetaA_surj
   have hθa := D.thetaA_equiv hLWM
   have hker := D.thetaA_ker
@@ -191,7 +192,7 @@ theorem exists_u_of_c
     · refine le_antisymm ?_ (le_inf hCM le_sup_right)
       rintro x ⟨hxM, hxB⟩
       obtain ⟨y, hy, c, hcC, rfl⟩ := Subgroup.mem_sup.1 hxB
-      rcases mem_zpowers_of_sq hy₁sq hy with h1 | h1
+      rcases eq_one_or_eq_of_mem_zpowers_of_sq_eq_one hy₁sq hy with h1 | h1
       · rw [h1, one_mul]
         exact hcC
       · exfalso

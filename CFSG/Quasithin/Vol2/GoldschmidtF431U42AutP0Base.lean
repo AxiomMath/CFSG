@@ -7,6 +7,7 @@ public import CFSG.Assembly.QuasithinDefs
 public import CFSG.Quasithin.Background.Basic
 public import CFSG.Quasithin.Background.F2Equiv
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42Pair5
+import Certificates.Kernel.Sporadic.PSp45.Facts
 
 public section
 
@@ -17,12 +18,6 @@ open CFSG.ComponentClassification.CatFactsSmall.PSp43 (QA45 QP45 f45)
 
 theorem repL_f45 : RepL f45L f45 := by decide +kernel
 
-theorem f45_sq : f45 * f45 = 1 := by
-  refine eq_of_repL (l := comp f45L f45L) (repL_mul repL_f45 repL_f45) ?_
-  have : comp f45L f45L = idL := by decide +kernel
-  rw [this]
-  exact repL_one 45
-
 @[expose] def permL (σ : P45) : PL := (List.finRange 45).map fun i => (σ i : ℕ)
 
 theorem repL_permL (σ : P45) : RepL (permL σ) σ := by
@@ -31,11 +26,6 @@ theorem repL_permL (σ : P45) : RepL (permL σ) σ := by
 
 theorem permL_eq_of_repL {l : PL} {σ : P45} (h : RepL l σ) : permL σ = l :=
   repL_unique (repL_permL σ) h
-
-theorem card_A : Nat.card QA45.originalSubgroup = 51840 := by
-  rw [← CFSG.Certificates.RawSchreierDatum.orderCertificate_eq_card _
-    CFSG.ComponentClassification.CatFactsSmall.PSp43.QA45_ok]
-  exact CFSG.ComponentClassification.CatFactsSmall.PSp43.QA45_valid.2
 
 theorem QA45_closure_eq :
     QA45.originalSubgroup = Subgroup.closure ({x45, y45, f45} : Set P45) := by
@@ -77,8 +67,6 @@ theorem repL_wordAP (w : List ℕ) : RepL (evalAL w) (wordAP w) := by
 
 theorem x45_inv : x45⁻¹ = x45 := inv_eq_of_mul_eq_one_right x45_mul_self
 
-theorem f45_inv : f45⁻¹ = f45 := inv_eq_of_mul_eq_one_right f45_sq
-
 theorem gAP_mem (k : ℕ) : gAP k ∈ QA45.originalSubgroup := by
   unfold gAP
   split_ifs
@@ -100,7 +88,7 @@ theorem gAP_invLetA (k : ℕ) : gAP (invLetA k) = (gAP k)⁻¹ := by
   · simp [invLetA, gAP, h]
   · simp [invLetA, gAP, h]
   · simp only [invLetA, gAP, h]
-    simpa using eq_inv_of_mul_eq_one_left f45_sq
+    simpa using eq_inv_of_mul_eq_one_left RankThree.GF2n.Parrott.f45_mul_self
 
 theorem wordAP_append (a b : List ℕ) : wordAP (a ++ b) = wordAP a * wordAP b := by
   simp [wordAP, List.map_append, List.prod_append]

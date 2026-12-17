@@ -18,15 +18,7 @@ private lemma c2slomqsg_single_add_apply {n m : ℕ} (p q : Fin n) (u v : ZMod m
       (if x = p then u else 0) + (if x = q then v else 0) := by
   rw [Pi.add_apply, Pi.single_apply, Pi.single_apply]
 
-private lemma c2slomqsg_spIsSign_ite {n : ℕ} (p : Fin n) {v : ℤ} (hv : v = 1 ∨ v = -1) :
-    SpIsSign (fun d : Fin n => if d = p then v else 1) := by
-  intro d
-  change (if d = p then v else 1) = 1 ∨ (if d = p then v else 1) = -1
-  by_cases h : d = p
-  · rw [ite_eq_left h]; exact hv
-  · rw [ite_eq_right h]; exact Or.inl rfl
-
-private lemma c2slomqsg_spIsSign_mul {n : ℕ} {s t : Fin n → ℤ} (hs : SpIsSign s)
+public lemma c2slomqsg_spIsSign_mul {n : ℕ} {s t : Fin n → ℤ} (hs : SpIsSign s)
     (ht : SpIsSign t) : SpIsSign (fun c => s c * t c) := by
   simpa using hs.mul ht (Equiv.refl (Fin n))
 

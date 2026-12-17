@@ -102,7 +102,7 @@ theorem s7_phi_eq_one_iff {g : G} (hg : g ∈ Cen a.y) :
 
 theorem s7_K₁_eq_one_of_mem_O {g : G} (hg : g ∈ a.K₁) (hO : g ∈ fusionOddCoreOf (Cen a.y)) :
     g = 1 := by
-  have hm : g ∈ fusionOddCoreOf (Cen a.y) ⊓ (a.K₁ ⊔ conjSub t a.K₁) := ⟨hO, mem_sup_left hg⟩
+  have hm : g ∈ fusionOddCoreOf (Cen a.y) ⊓ (a.K₁ ⊔ conjSub t a.K₁) := ⟨hO, Subgroup.mem_sup_left hg⟩
   rw [a.O_inf] at hm
   exact Subgroup.mem_bot.1 hm
 

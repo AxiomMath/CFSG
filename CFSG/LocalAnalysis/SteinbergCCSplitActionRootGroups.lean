@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SteinbergCCConjugateRootGroupDatum
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -10,10 +11,6 @@ namespace CFSG.LocalAnalysis
 namespace SplitActionRoot
 
 variable {G Ω : Type*} [Group G] [MulAction G Ω]
-
-theorem mem_map_conj {U : Subgroup G} {g u : G} :
-    u ∈ U.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * u * g ∈ U := by
-  rw [Subgroup.mem_map_equiv, MulAut.conj_symm_apply]
 
 theorem map_conj_eq_of_smul_eq {a : Ω} {U : Subgroup G} (hUa : U ≤ rootPointStabilizer G a)
     (hUn : (U.subgroupOf (rootPointStabilizer G a)).Normal) {g h : G} (hgh : g • a = h • a) :
@@ -24,7 +21,7 @@ theorem map_conj_eq_of_smul_eq {a : Ω} {U : Subgroup G} (hUa : U ≤ rootPointS
     Subgroup.mem_subgroupOf.mp
       (hUn.conj_mem ⟨u, hUa hu⟩ (Subgroup.mem_subgroupOf.mpr hu) ⟨s, hs⟩)
   ext u
-  rw [mem_map_conj, mem_map_conj]
+  rw [mem_map_conj_iff', mem_map_conj_iff']
   constructor
   · intro hu
     have h1 := key (h⁻¹ * g) hs _ hu
@@ -61,13 +58,13 @@ theorem split_action_conjugate_root_group_construction {G Ω : Type*} [Group G] 
   have hVa : V a = U := by
     rw [hVx a 1 (one_smul G a)]
     ext u
-    rw [mem_map_conj]
+    rw [mem_map_conj_iff']
     simp
   have hdatum : IsFiniteConjugateRootGroupDatum G Ω V := by
     refine ⟨inferInstance, inferInstance, h3, ?_, ?_, ?_⟩
     · intro x u hu
       obtain ⟨g, hg⟩ := htr a x
-      rw [hVx x g hg, mem_map_conj] at hu
+      rw [hVx x g hg, mem_map_conj_iff'] at hu
       have hfix : (g⁻¹ * u * g) • a = a := hUa hu
       rw [← hg]
       have h1 : u • g • a = g • (g⁻¹ * u * g) • a := by
@@ -81,13 +78,13 @@ theorem split_action_conjugate_root_group_construction {G Ω : Type*} [Group G] 
       have hz' : g⁻¹ • z ≠ a := fun h => hz (by rw [← hg, ← h, smul_inv_smul])
       obtain ⟨v, hv, hvu⟩ := hreg _ _ hy' hz'
       have hVg := hVx x g hg
-      refine ⟨⟨g * v * g⁻¹, by rw [hVg, mem_map_conj]; simp [mul_assoc]⟩, ?_, ?_⟩
+      refine ⟨⟨g * v * g⁻¹, by rw [hVg, mem_map_conj_iff']; simp [mul_assoc]⟩, ?_, ?_⟩
       · show (g * v * g⁻¹) • y = z
         rw [mul_smul, mul_smul, hv, smul_inv_smul]
       · rintro ⟨w, hw⟩ hwy
         change w • y = z at hwy
         have hw' : g⁻¹ * w * g ∈ U := by
-          rw [hVg, mem_map_conj] at hw
+          rw [hVg, mem_map_conj_iff'] at hw
           exact hw
         have h1 := hvu ⟨g⁻¹ * w * g, hw'⟩ (by
           show (g⁻¹ * w * g) • g⁻¹ • y = g⁻¹ • z
@@ -102,7 +99,7 @@ theorem split_action_conjugate_root_group_construction {G Ω : Type*} [Group G] 
       obtain ⟨g, hg⟩ := htr a x
       rw [hVx x g hg, hVx (h • x) (h * g) (by rw [mul_smul, hg])]
       ext u
-      rw [Subgroup.mem_map_equiv, MulAut.conj_symm_apply, mem_map_conj, mem_map_conj,
+      rw [Subgroup.mem_map_equiv, MulAut.conj_symm_apply, mem_map_conj_iff', mem_map_conj_iff',
         show g⁻¹ * (h⁻¹ * u * h) * g = (h * g)⁻¹ * u * (h * g) by group]
   refine ⟨hind, ⟨V, ⟨hdatum, hVa⟩, fun W hW => funext fun x =>
     hformula W hW.1 hW.2 x _ (hVspec x)⟩, hformula, ?_⟩

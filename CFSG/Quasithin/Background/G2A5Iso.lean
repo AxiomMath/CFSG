@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Background.G2A5
 public import CFSG.Quasithin.Background.G2SL2
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -73,35 +76,15 @@ theorem sl2_four_equiv_alt5 (K : Type) [Field K] [Finite K] [CharP K 2] (hK : Na
     Equiv.Perm.eq_alternatingGroup_of_index_eq_two hindex
   exact ⟨(MonoidHom.ofInjective hψ).trans (MulEquiv.subgroupCongr hrange)⟩
 
-theorem exists_conj_eq_of_isPGroup_of_odd_index {G : Type*} [Group G] [Finite G] {P Q : Subgroup G}
-    (hP : IsPGroup 2 P) (hPi : ¬ 2 ∣ P.index) (hQ : IsPGroup 2 Q) (hQi : ¬ 2 ∣ Q.index) :
-    ∃ g : G, P.map (MulAut.conj g).toMonoidHom = Q := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  let SP : Sylow 2 G := hP.toSylow hPi
-  let SQ : Sylow 2 G := hQ.toSylow hQi
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G SP SQ
-  refine ⟨g, ?_⟩
-  have h1 := congrArg (fun X : Sylow 2 G => (X : Subgroup G)) hg
-  simp only [Sylow.coe_subgroup_smul] at h1
-  exact h1
-
 theorem odd_index_of_card_four {X : Type*} [Group X] (H : Subgroup X) (hX : Nat.card X = 60)
     (hH : Nat.card ↥H = 4) : ¬ 2 ∣ H.index := by
   have h := H.card_mul_index
   rw [hH, hX] at h
   omega
 
-theorem card_gf4 : Nat.card (GaloisField 2 2) = 4 := by
-  rw [GaloisField.card 2 2 (by norm_num)]
-  norm_num
-
-theorem card_sl2_gf4 : Nat.card SL(2, GaloisField 2 2) = 60 := by
-  rw [card_SL2, card_gf4]
-  norm_num
-
 theorem exists_mulEquiv_A5_SL2_four :
     ∃ e : A5 ≃* SL(2, GaloisField 2 2), K4.map e.toMonoidHom = Rg (GaloisField 2 2) := by
-  obtain ⟨e₀⟩ := sl2_four_equiv_alt5 (GaloisField 2 2) card_gf4 card_sl2_gf4
+  obtain ⟨e₀⟩ := sl2_four_equiv_alt5 (GaloisField 2 2) card_galoisField_two_two card_sl2_gf4
   have hcardP : Nat.card ↥(K4.map e₀.symm.toMonoidHom) = 4 := by
     rw [Nat.card_congr (K4.equivMapOfInjective e₀.symm.toMonoidHom e₀.symm.injective).toEquiv.symm]
     exact card_K4
@@ -110,9 +93,9 @@ theorem exists_mulEquiv_A5_SL2_four :
     rw [hcardP]
     norm_num
   have hRcard : Nat.card ↥(Rg (GaloisField 2 2)) = 4 := by
-    rw [Rg_card, card_gf4]
+    rw [Rg_card, card_galoisField_two_two]
   have hR2 : IsPGroup 2 ↥(Rg (GaloisField 2 2)) := Rg_isPGroup
-  obtain ⟨g, hg⟩ := exists_conj_eq_of_isPGroup_of_odd_index hP2
+  obtain ⟨g, hg⟩ := exists_conj_of_sylow_two hP2
     (odd_index_of_card_four _ card_sl2_gf4 hcardP) hR2 Rg_index_odd
   refine ⟨e₀.symm.trans (MulAut.conj g), ?_⟩
   rw [Subgroup.map_map] at hg

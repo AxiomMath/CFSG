@@ -95,8 +95,8 @@ theorem OutProps.sup_eq_top (P : OutProps Φ ψ α) : Subgroup.zpowers ψ ⊔ Φ
 theorem OutProps.card_eq [Finite H] (P : OutProps Φ ψ α) :
     Nat.card H = Nat.card X * orderOf ψ := by
   have hnorm := P.range_normal
-  have h1 := CFSG.QuasithinUnique.Lin2.card_sup_mul_card_inf
-    (A := Subgroup.zpowers ψ) (B := Φ.range) Subgroup.le_normalizer_of_normal
+  have h1 := LocalAnalysis.UniquenessCase.PartTwo.s16t3_card_sup_mul_card_inf_of_le_normalizer
+    (H := Subgroup.zpowers ψ) (K := Φ.range) Subgroup.le_normalizer_of_normal
   rw [inf_comm, P.inf_zpowers_eq_bot, Subgroup.card_bot, mul_one, P.sup_eq_top,
     Subgroup.card_top, Nat.card_zpowers] at h1
   rw [h1, mul_comm]
@@ -285,8 +285,8 @@ theorem OutProps.zpowers_psi2_inf (P : OutProps Φ ψ α) (V : Subgroup X) :
 theorem OutProps.card_spT (P : OutProps Φ ψ α) {V : Subgroup X}
     (hV : ∀ (k : ℕ) (x : X), (α ^ k) x ∈ V ↔ x ∈ V) :
     Nat.card (spT Φ ψ V) = Nat.card V * 2 ^ twoExp ψ := by
-  have h := CFSG.QuasithinUnique.Lin2.card_sup_mul_card_inf
-    (A := Subgroup.zpowers (psi2 ψ)) (B := V.map Φ) (P.zpowers_psi2_le_normalizer hV)
+  have h := LocalAnalysis.UniquenessCase.PartTwo.s16t3_card_sup_mul_card_inf_of_le_normalizer
+    (H := Subgroup.zpowers (psi2 ψ)) (K := V.map Φ) (P.zpowers_psi2_le_normalizer hV)
   rw [P.zpowers_psi2_inf V, Subgroup.card_bot, mul_one, Nat.card_zpowers, orderOf_psi2] at h
   unfold spT
   rw [sup_comm, h, mul_comm,
@@ -302,14 +302,14 @@ theorem OutProps.isSylowTwoOf_spT [Finite X] (P : OutProps Φ ψ α) {U : Subgro
   have hp : IsPGroup 2 (spT Φ ψ U) := by
     unfold spT
     rw [sup_comm]
-    exact CFSG.QuasithinUnique.Lin2.isPGroup_sup_of_le_normalizer
+    exact GM22.CaseA3.isPGroup_sup_two
       (P.zpowers_psi2_le_normalizer hU) hpA hpB
   refine isSylowTwoOf_of_card_eq le_top hp ?_
   rw [P.card_spT hU, hUS.card_eq]
   unfold twoPart
   rw [Subgroup.card_top, Subgroup.card_top, P.card_eq,
     Nat.factorization_mul Nat.card_pos.ne' (orderOf_pos ψ).ne']
-  simp only [Finsupp.add_apply, pow_add]
+  simp only [add_apply, pow_add]
   rfl
 
 end TGroup

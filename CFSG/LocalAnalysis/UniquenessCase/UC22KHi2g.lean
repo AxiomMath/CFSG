@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC22KHi2m
 public import CFSG.LocalAnalysis.UniquenessCase.UC22KHi2f
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -140,13 +144,13 @@ theorem gl_le_normalizer_rK3 (D : Data G) {Y : Subgroup (MBar D.M D.U)} {V₀ : 
     {K₃ : Subgroup (MBar D.M D.U)} (kp : KleinPkg D Y V₀ K₃) (hY : Y ≤ mbarImage D.M D.U (proofN D)) :
     (rad118 D ⊓ preMbar D Y) ⊔ T1 D Y ≤ normalizer ((rad118 D ⊓ preMbar D K₃ : Subgroup G) : Set G) := by
   intro x hx
-  obtain ⟨ρ, hρ, t, ht, rfl⟩ := exists_mul_of_mem_sup (fr_T1_le_normalizer_rI D hY) hx
+  obtain ⟨ρ, hρ, t, ht, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer (fr_T1_le_normalizer_rI D hY) hx
   refine mul_mem ?_ ?_
   · obtain ⟨hρM, hρb⟩ := (mem_preMbar D).1 hρ.2
-    refine mem_normalizer_inf (M_le_normalizer_rad118 D hρM) (mem_normalizer_preMbar D hρM ?_)
+    refine WeakClosure81.seven_twelve_root_mem_normalizer_inf (M_le_normalizer_rad118 D hρM) (mem_normalizer_preMbar D hρM ?_)
     exact gl_mem_normalizer_K3 kp (fun y hy => Y.mul_mem (Y.mul_mem hρb hy) (Y.inv_mem hρb))
       (fun y hy => Y.mul_mem (Y.mul_mem (Y.inv_mem hρb) hy) (Y.inv_mem (Y.inv_mem hρb)))
-  · refine mem_normalizer_inf (M_le_normalizer_rad118 D (T1_le_M D Y ht))
+  · refine WeakClosure81.seven_twelve_root_mem_normalizer_inf (M_le_normalizer_rad118 D (T1_le_M D Y ht))
       (mem_normalizer_preMbar D (T1_le_M D Y ht) ?_)
     exact gl_mem_normalizer_K3 kp (fun y hy => T1_conj_mem D hY ht hy)
       (fun y hy => T1_conj_mem D hY (inv_mem ht) hy)
@@ -170,7 +174,7 @@ theorem gl_twoResidual_le_rK3 (D : Data G) {Y : Subgroup (MBar D.M D.U)} {V₀ :
     {P : Subgroup G} (hPR : P ≤ (rad118 D ⊓ preMbar D Y) ⊔ T1 D Y) :
     CFSG.Quasithin.twoResidual P ≤ P ⊓ (rad118 D ⊓ preMbar D K₃) :=
   CFSG.Quasithin.twoResidual_le_of_isTwoQuotient inf_le_left
-    (fun x hx => mem_normalizer_inf' (Subgroup.le_normalizer hx) (gl_le_normalizer_rK3 D kp hY (hPR hx)))
+    (fun x hx => WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hx) (gl_le_normalizer_rK3 D kp hY (hPR hx)))
     (fun y hy => by
       obtain ⟨k, hk⟩ := gl_exists_pow_mem_rK3 D kp hY (hPR hy)
       exact ⟨k, P.pow_mem hy _, hk⟩)

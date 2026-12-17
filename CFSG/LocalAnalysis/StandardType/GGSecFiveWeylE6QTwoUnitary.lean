@@ -55,7 +55,7 @@ theorem GGSecFiveRouteCfg.center_eq_bot_of_twA5_E6
     exact GGWeylOfType.of_reindex ⟨e, hpres.2⟩
   obtain ⟨hperf, K, hfieldK, hfiniteK, θ, hK4, hBsN, hI⟩ :=
     exists_unitaryDatum_of_innerDiagOnLabel_twA5 hlab
-  obtain ⟨ω, hω⟩ := USixTwo.exists_root_omega (K := K) hK4
+  obtain ⟨ω, hω⟩ := LocalAnalysis.GLTheoremA.u42_exists_cube_root (K := K) hK4
   have hBL : Bs ⊓ Subgroup.centralizer (L : Set G) = Subgroup.zpowers x :=
     inf_centralizer_eq_zpowers_of_elemAbelian Nat.prime_three hBs hxB hx1 hLx
       (fun S hSL hSp => hcyc S hSp hSL)
@@ -72,7 +72,7 @@ theorem GGSecFiveRouteCfg.center_eq_bot_of_twA5_E6
   have hconj : ∃ n ∈ Subgroup.normalizer (Bs : Set G), ∃ h : n * x * n⁻¹ ∈ L,
       θ' (QuotientGroup.mk (⟨n * x * n⁻¹, h⟩ : L)) = USixTwo.threeA hω :=
     exists_mem_normalizer_conj_eq_threeA hK4 hω θ' hZ2 hmap hBs hNT hcard hxB hxL hLx hWeyl
-      card_coxeterE6_group
+      OrthF3.ct_od2_card_coxeterE6
   exact E6QTwo.center_eq_bot_of_isPGroup_two hG hK4 hω θ' hperf hZ2 horderx hLx hN hcyc
     hBs hxB hcard hmap hconj
 
@@ -123,7 +123,7 @@ theorem GGSecFiveRouteCfg.center_eq_bot_of_twA5_E6_member
       S ≤ Subgroup.centralizer (X : Set G) → IsCyclic S := by
     intro S hSp hSX
     exact ggSCNoTV_isCyclic (p := 3) (by norm_num) hBs hstar hNT
-      (hBsNX.trans (normalizer_le_normalizer_centralizer X)) hcardBL hSX hSp
+      (hBsNX.trans (normalizer_le_normalizer_CE X)) hcardBL hSX hSp
   have hcomp : CFSG.Assembly.IsComponentOf X (Subgroup.centralizer ({y} : Set G)) :=
     (isComponentOf_of_isNeighborOf hconf.1.2.2.2.2.2.2.2
       (isNeighborOf_of_ggNbr hstdSub hnbr)).1

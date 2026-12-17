@@ -31,7 +31,6 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.MaximalityAmbient.RealThr
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34FiveA7
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4SpA
 public import CFSG.RankThree.PartTwo.Sec11.FieldCentRigid82
-public import CFSG.RankThree.PartTwo.Sec11.Inverter1118Proof
 public import CFSG.RankThree.PartTwo.Sec11.Inverter1118ProofSteps
 public import CFSG.RankThree.PartTwo.Sec11.Item1121Proof
 public import CFSG.RankThree.PartTwo.Sec11.Item119K
@@ -43,8 +42,9 @@ public import CFSG.RankThree.PartTwo.Sec4.Item423ResProof432
 public import CFSG.Timmesfeld.ARS.CaseHConnected
 public import CFSG.Timmesfeld.ARS.CaseHU33
 public import CFSG.Timmesfeld.Moufang.Three
-public import CFSG.Walter.J1Props
 public import Certificates.Certificate5007
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
+import CFSG.Shared.Open.StatedAPI_2
 
 public section
 

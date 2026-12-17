@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FGOutZetaBDefs
 public import CFSG.Sporadic.Recognition.CoverTransfer
 public import CFSG.GroupTheory.PerfectCoverProduct
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -77,7 +78,7 @@ theorem zetaLift_holds : ZetaLift := by
         have hpy : q (lam p') = q y := hp'
         rw [MonoidHom.mem_ker, map_mul, map_inv, hpy]
         exact inv_mul_cancel _
-      rw [hx, hy, CFSG.GroupTheory.PerfectCover.commutatorElement_mul_mul_of_mem_center
+      rw [hx, hy, CFSG.commutatorElement_mul_center
         (hker hcx) (hker hcy)]
       exact Subgroup.commutator_le_of_le (K := lam.range) le_rfl le_rfl
         (Subgroup.commutator_mem_commutator (MonoidHom.mem_range.mpr ⟨p, rfl⟩)

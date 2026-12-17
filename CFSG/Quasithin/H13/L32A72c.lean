@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.H13.L32A72b
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -112,7 +114,7 @@ theorem u0_eq (h68 : Lemma14_7_68) : u0 T V = fsuV1 T V := by
     intro w hw l hl
     rw [Subgroup.mem_subgroupOf] at hl ⊢
     refine Subgroup.mem_inf.mpr ⟨l.2, ?_⟩
-    rw [normalizer_eq_centralizer_of_card_two hV1]
+    rw [CFSG.normalizer_eq_centralizer_of_card_two hV1]
     exact hw hl
   have h7 : ∀ w, Subgroup.centralizer ({w} : Set G) ≤ hz T V →
       7 ≤ ((Subgroup.centralizer ({w} : Set G)).subgroupOf L).index := by
@@ -135,7 +137,7 @@ theorem u0_eq (h68 : Lemma14_7_68) : u0 T V = fsuV1 T V := by
   have hXuz : ∀ l ∈ L, l * (u * z) * l⁻¹ ∈ X := fun l hl => by
     show l * (u * z) * l⁻¹ * u⁻¹ ∈ V
     have h1 := hR l hl _ (le_conjClosure _ _ (Subgroup.mem_sup_right huz))
-    have hcomm : u * z = z * u := F7.isElemAbelian_comm hUe (u0_le_fsuU hu) (v_le_fsuU hzV)
+    have hcomm : u * z = z * u := StandardType.a8nr_comm_of_mem hUe (u0_le_fsuU hu) (L1447.V_le_U hzV)
     rw [show l * (u * z) * l⁻¹ * u⁻¹ = (l * (u * z) * l⁻¹ * (u * z)⁻¹) * (u * z * u⁻¹) by
       group]
     refine mul_mem h1 ?_
@@ -157,7 +159,7 @@ theorem u0_eq (h68 : Lemma14_7_68) : u0 T V = fsuV1 T V := by
     have := h7 (u * z) hCuz
     omega)
   have hlN : l ∈ Subgroup.normalizer (u0 T V : Set G) :=
-    conjSub_eq_self_iff.mp (huniq l (by rw [← hlu]; exact mul_mem_conjSub hu))
+    ASVolI.burnsideF437_conjSub_eq_iff.mp (huniq l (by rw [← hlu]; exact mul_mem_conjSub hu))
   have hlV : l ∈ Subgroup.normalizer (V : Set G) := hLTV (Subgroup.mem_sup_left hl)
   have hlz : l * z * l⁻¹ = z := by
     have h1 : l * z * l⁻¹ ∈ fsuV1 T V := by

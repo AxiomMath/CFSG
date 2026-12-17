@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartOne.K133.MaxItems
 public import CFSG.RankThree.PartOne.N143X.EvenSmall
 public import CFSG.RankThree.PartOne.KF.ClsPSp
 public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.TypeB2Carrier
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -33,7 +34,7 @@ theorem row8U3At_leaf7_four
   exfalso
   obtain ⟨hadm, K, _, _, hK, ⟨e⟩⟩ := hmod
   have hpK : (p : K) ≠ 0 :=
-    N143X.natCast_ne_zero_of_card_two_pow (by simpa using hK) hp (by omega)
+    natCast_ne_zero_of_card_two_pow (by simpa using hK) hp (by omega)
   have hp2 : p % 2 = 1 := hp.eq_two_or_odd.resolve_left (by omega)
   let ce : Q ≃* (Q ⧸ Subgroup.center Q) :=
     QuotientGroup.quotientBot.symm.trans (QuotientGroup.quotientMulEquivOfEq hZ.symm)

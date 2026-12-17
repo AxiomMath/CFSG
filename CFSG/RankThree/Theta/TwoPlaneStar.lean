@@ -5,6 +5,8 @@ public import CFSG.RankThree.GroupTheory.SteinbergBYAlphaMixedCommutator
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ThetaPlaneCondition
 public import CFSG.LocalAnalysis.SectionRank.SQT
 public import CFSG.RankThree.Theta.TwoPlaneAlpha
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -31,7 +33,7 @@ theorem twoAlpha_local_le_of_mem {A : Subgroup X} (hA : CFSG.Assembly.IsElemAbel
       inSubgroup (CFSG.pCore 2) (centralizer ({c} : Set X)) := by
   have : IsElementaryAbelian 3 A := (SectionRank.isElementaryAbelian_iff_isElemAbelian 3 A).2 hA
   set C := centralizer ({c} : Set X)
-  have hEC : E ≤ C := hEA.trans (commutative_plane_le_element_centralizer A hA.1 c (hEA hcE))
+  have hEC : E ≤ C := hEA.trans (abelian_actor_le_element_centralizer A hA.1 c (hEA hcE))
   have hcC : c ∈ C := mem_centralizer_singleton_iff.mpr rfl
   rw [twoAlpha, Subgroup.map_sup]
   refine sup_le ?_ ?_
@@ -54,7 +56,7 @@ theorem twoAlpha_local_le_of_mem {A : Subgroup X} (hA : CFSG.Assembly.IsElemAbel
         exact ((Commute.zpow_left hg.symm k).eq).symm
       rw [hCb]
       exact le_normalizer_iff_commutator_le_left.mp
-        (hEC.trans (SteinbergBY.le_normalizer_inSubgroup_pCore 2 C))
+        (hEC.trans (LocalAnalysis.GorensteinLyons.le_normalizer_inSubgroup_pCore 2 C))
     ·
       have hcard := SteinbergBY.card_zpowers_sup_zpowers Nat.prime_three
         (show Nat.card A = 3 ^ 3 by rw [hAcard]; norm_num) (hEA hcE) hc1 (hEA hbE) hbc
@@ -62,7 +64,7 @@ theorem twoAlpha_local_le_of_mem {A : Subgroup X} (hA : CFSG.Assembly.IsElemAbel
         Subgroup.eq_of_le_of_card_ge (sup_le (zpowers_le.mpr hcE) (zpowers_le.mpr hbE))
           (by rw [hcard, hE]; norm_num)
       have hCb : C ⊓ centralizer ({(b : X)} : Set X) = centralizer (E : Set X) := by
-        rw [← hEeq, centralizer_join_zpowers]
+        rw [← hEeq, centralizer_zpowers_sup_zpowers]
       rw [hCb, (commutator_eq_bot_iff_le_centralizer).mpr
         (SteinbergBY.inSubgroup_pCore_le 2 _)]
       exact bot_le
@@ -86,7 +88,7 @@ theorem twoAlpha_local_le_of_not_mem {A : Subgroup X} (hA : CFSG.Assembly.IsElem
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   set C := centralizer ({c} : Set X)
   set π := QuotientGroup.mk' (centralLine c) with hπ
-  have hAC : A ≤ C := commutative_plane_le_element_centralizer A hA.1 c hc
+  have hAC : A ≤ C := abelian_actor_le_element_centralizer A hA.1 c hc
   have hEC : E ≤ C := hEA.trans hAC
   have hPA : E.subgroupOf C ≤ A.subgroupOf C := fun x hx => hEA hx
   have hPcard : Nat.card (E.subgroupOf C) = 3 ^ 2 := by
@@ -118,7 +120,7 @@ theorem twoAlpha_local_le_of_not_mem {A : Subgroup X} (hA : CFSG.Assembly.IsElem
     plane_map_eq_rank_three_actor_map_of_disjoint_kernel 3 Nat.prime_three π (E.subgroupOf C)
       (A.subgroupOf C) hPA hkerLe hkerCard hPcard hACcard hdisj
   have hle := TwoPlane.twoCoreAlpha_le_pCore_of_map π (QuotientGroup.mk'_surjective _) hcen
-    (elementary_plane_commutative_of_le 3 _ _ (isElemAbelian_subgroupOf 3 A C hA) hPA) hP0 hdisj
+    (elementary_plane_commutative_of_le 3 _ _ (SignalizerFunctor.Helpers.elementary_abelian_subgroupOf 3 A C hA) hPA) hP0 hdisj
     (by rw [hmapEq]; exact hstar)
   exact Subgroup.map_mono hle
 
@@ -150,7 +152,7 @@ theorem commutator_inSubgroup_pCore_inf_le {A : Subgroup X}
       inSubgroup (CFSG.pCore 2) (centralizer ({e} : Set X)) := by
   have : IsElementaryAbelian 3 A := (SectionRank.isElementaryAbelian_iff_isElemAbelian 3 A).2 hA
   set Ce := centralizer ({e} : Set X)
-  have hACe : A ≤ Ce := commutative_plane_le_element_centralizer A hA.1 e he
+  have hACe : A ≤ Ce := abelian_actor_le_element_centralizer A hA.1 e he
   rw [Subgroup.commutator_le]
   intro t ht x hx
   have htC := SteinbergBY.inSubgroup_pCore_le 2 _ ht
@@ -164,19 +166,19 @@ theorem commutator_inSubgroup_pCore_inf_le {A : Subgroup X}
     rw [commutatorElement_eq_one_iff_mul_comm.mpr (mem_centralizer_singleton_iff.mp hxt).symm]
     exact one_mem _
   ·
-    have hxe' : x ∉ zpowers e' := fun h => hxS (mem_sup_left h)
+    have hxe' : x ∉ zpowers e' := fun h => hxS (Subgroup.mem_sup_left h)
     set E := zpowers e' ⊔ zpowers x with hE
     have hEA : E ≤ A := sup_le (zpowers_le.mpr he') (zpowers_le.mpr hx)
     have hEcard : Nat.card E = 9 := by
       rw [SteinbergBY.card_zpowers_sup_zpowers Nat.prime_three
         (show Nat.card A = 3 ^ 3 by rw [hAcard]; norm_num) he' he'1 hx hxe']
       norm_num
-    have he'E : (⟨e', hACe he'⟩ : Ce) ∈ E.subgroupOf Ce := mem_sup_left (mem_zpowers e')
+    have he'E : (⟨e', hACe he'⟩ : Ce) ∈ E.subgroupOf Ce := Subgroup.mem_sup_left (mem_zpowers e')
     have he'1' : (⟨e', hACe he'⟩ : Ce) ≠ 1 := fun h => he'1 (by simpa using congrArg Subtype.val h)
     have hJ := Subgroup.map_mono (f := Ce.subtype) (commutator_le_twoCoreJ he'E he'1')
     rw [Subgroup.map_commutator, SteinbergBY.map_subtype_inSubgroup_pCore_centralizer,
       Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr (hEA.trans hACe)] at hJ
-    have hmem := hJ (commutator_mem_commutator ht (mem_sup_right (mem_zpowers x)))
+    have hmem := hJ (commutator_mem_commutator ht (Subgroup.mem_sup_right (mem_zpowers x)))
     exact hloc E hEA hEcard (Subgroup.map_mono (twoCoreJ_le_twoCoreAlpha _) hmem)
 
 end TwoPlane

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyUSigned
 public import CFSG.LocalAnalysis.StandardType.GGCorFourTwoOrthNsLabels
 public import CFSG.LocalAnalysis.StandardType.GGTableBOrthRestCenter
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -41,12 +42,6 @@ end OrthExc
 
 namespace OrthExc
 
-theorem ne_two_of_dvd_two_pow_sub_one {n p : ℕ} (hn : 1 ≤ n) (hpn : p ∣ 2 ^ n - 1) : p ≠ 2 := by
-  rintro rfl
-  have h1 : 2 ∣ 2 ^ n := dvd_pow_self 2 (by omega)
-  have h2 : 1 ≤ 2 ^ n := Nat.one_le_two_pow
-  omega
-
 theorem recipeOmegaMinus_weylInputsSC (hin : GGOrthSignedTorusInput) {m n p : ℕ} (hp : p.Prime)
     (hn : 1 ≤ n) (hpn : p ∣ 2 ^ n - 1 ∨ (Odd m ∧ p ∣ 2 ^ n + 1)) (hm : 3 ≤ m)
     {Q : LargeEvenRawCont} (h : LargeEvenRecipeOmegaMinus m (2 ^ n) Q) :
@@ -59,8 +54,8 @@ theorem recipeOmegaMinus_weylInputsSC (hin : GGOrthSignedTorusInput) {m n p : �
     exact hpn
   have hp2 : p ≠ 2 := by
     rcases hpn with h1 | ⟨-, h1⟩
-    · exact ne_two_of_dvd_two_pow_sub_one hn h1
-    · exact TableBU.ne_two_of_dvd_two_pow_add_one hn h1
+    · exact uc22p218c_ne_two_of_dvd hn h1
+    · exact ne_two_of_dvd_two_pow_add_one hn h1
   obtain ⟨hZ, hcp⟩ := center_data_omegaMinus (K := K) hp hp2 hm hbc
   have hT := hin.2 K m p b c hm hbc hp hpK
   exact ⟨K, inferInstance, inferInstance, hK, b, c, hbc, hQ,

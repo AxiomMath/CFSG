@@ -49,7 +49,7 @@ theorem center_barM_eq_bot_of_isTwoPrimeComponent {M A : Subgroup G}
     simpa only [isMulCommutative_iff, not_forall] using
       @Group.IsPerfect.not_isMulCommutative ↥(barM M A) _
         hsimple.toNontrivial hperfect
-  exact @CFSG.LocalAnalysis.ComponentInitial.center_eq_bot_of_isSimpleGroup
+  exact @HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot
     ↥(barM M A) _ hsimple hnonab
 
 theorem dvd_card_barM_of_isTwoPrimeComponent {M A : Subgroup G} {d : ℕ}

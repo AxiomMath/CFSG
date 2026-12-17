@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.L32A773h
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -22,7 +23,7 @@ theorem normalizer_eq (h67 : Lemma14_7_67) : Subgroup.normalizer (L : Set G) = L
     rw [← C.pCoreOf_eq_sL]
     exact normalizer_le_normalizer_pCoreOf 2 L
   have hSV : Subgroup.normalizer (sL T L V : Set G) ≤ Subgroup.normalizer (V : Set G) := by
-    refine le_normalizer_of_conj_mem' fun g hg v hv => ?_
+    refine le_normalizer_of_conj fun g hg v hv => ?_
     rw [hVZ] at hv ⊢
     obtain ⟨hvS, hvC⟩ := Subgroup.mem_inf.mp hv
     refine Subgroup.mem_inf.mpr ⟨(Subgroup.mem_normalizer_iff.mp hg v).mp hvS, ?_⟩

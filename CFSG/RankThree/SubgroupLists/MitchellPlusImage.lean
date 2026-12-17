@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.SubgroupLists.SymplecticTwoRotations
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
 
 public section
 
@@ -51,10 +52,6 @@ theorem eq_zero_of_plusBlock_eq_zero (h2 : (2 : K) ≠ 0) {N W : Matrix V₄ V�
     rw [← this, hp, hm', add_zero]
   exact (smul_eq_zero.mp h2N).resolve_left h2
 
-theorem mul_comm_of_anticomm {R : Type*} [Ring R] {T D E : R} (hD : T * D = -(D * T))
-    (hE : T * E = -(E * T)) : T * (D * E) = D * E * T := by
-  rw [← mul_assoc, hD, neg_mul, mul_assoc, hE, mul_neg, neg_neg, ← mul_assoc]
-
 theorem plusImage_mono (h2 : (2 : K) ≠ 0) {G₁ G₂ : Subgroup (GL V₄ K)} (h : G₁ ≤ G₂) :
     plusImage h2 G₁ ≤ plusImage h2 G₂ :=
   Subgroup.map_mono (Subgroup.map_mono fun _ hg => h hg)
@@ -76,11 +73,11 @@ theorem mul_eq_or_eq_neg_of_plusBar_commute (hp2 : p ≠ 2) {G : Subgroup (GL V�
     (hxG : x ∈ G) (hxC : x ∈ stdCent K) (hyG : y ∈ G) (hyC : y ∈ stdCent K)
     {W : Matrix V₄ V₄ K} {q : K} (hq : q ≠ 0) (hWT : W * tStdMat = -(tStdMat * W))
     (hWW : W * W = q • 1) (hxW : W * ⟪x⟫ = ⟪x⟫ * W) (hyW : W * ⟪y⟫ = ⟪y⟫ * W)
-    (hcomm : plusBar (two_ne_zero_of_charP hp2) hxG hxC *
-      plusBar (two_ne_zero_of_charP hp2) hyG hyC = plusBar (two_ne_zero_of_charP hp2) hyG hyC *
-      plusBar (two_ne_zero_of_charP hp2) hxG hxC) :
+    (hcomm : plusBar (PartOne.Census3.two_ne_zero_of_charP hp2) hxG hxC *
+      plusBar (PartOne.Census3.two_ne_zero_of_charP hp2) hyG hyC = plusBar (PartOne.Census3.two_ne_zero_of_charP hp2) hyG hyC *
+      plusBar (PartOne.Census3.two_ne_zero_of_charP hp2) hxG hxC) :
     x * y = y * x ∨ x * y = -(y * x) := by
-  have h2 := two_ne_zero_of_charP (K := K) hp2
+  have h2 := PartOne.Census3.two_ne_zero_of_charP (K := K) hp2
   obtain ⟨c, hc⟩ : ∃ c : GL V₄ K, c = x * y * x⁻¹ * y⁻¹ := ⟨_, rfl⟩
   have hcG : c ∈ G := hc ▸ Subgroup.mul_mem _ (Subgroup.mul_mem _
     (Subgroup.mul_mem _ hxG hyG) (Subgroup.inv_mem _ hxG)) (Subgroup.inv_mem _ hyG)
@@ -129,9 +126,9 @@ omit [Finite K] in
 theorem plusBlock_eq_or_neg_of_plusBar_eq (hp2 : p ≠ 2) {G : Subgroup (GL V₄ K)}
     (_hU0 : ∀ x ∈ G, IsSqZero x → x = 1) (_hneg : (-1 : GL V₄ K) ∈ G) {x y : GL V₄ K}
     (hxG : x ∈ G) (hxC : x ∈ stdCent K) (hyG : y ∈ G) (hyC : y ∈ stdCent K)
-    (h : plusBar (two_ne_zero_of_charP hp2) hxG hxC = plusBar (two_ne_zero_of_charP hp2) hyG hyC) :
+    (h : plusBar (PartOne.Census3.two_ne_zero_of_charP hp2) hxG hxC = plusBar (PartOne.Census3.two_ne_zero_of_charP hp2) hyG hyC) :
     plusBlock ⟪x⟫ = plusBlock ⟪y⟫ ∨ plusBlock ⟪x⟫ = -plusBlock ⟪y⟫ := by
-  have h2 := two_ne_zero_of_charP (K := K) hp2
+  have h2 := PartOne.Census3.two_ne_zero_of_charP (K := K) hp2
   have e : plusBar h2 (G.mul_mem hxG (G.inv_mem hyG)) (mul_mem hxC (inv_mem hyC)) =
       plusBar h2 hxG hxC * (plusBar h2 hyG hyC)⁻¹ := by
     rw [plusBar_inv hp2, plusBar_mul]

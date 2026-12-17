@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.GH72.Sec4Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -28,13 +31,6 @@ theorem mem_of_odd_of_index_eq_two_pow {N : Subgroup X} [N.Normal] {n : ℕ}
     exact (Nat.not_even_iff_odd.2 hx)
       (even_iff_two_dvd.2 ((dvd_pow_self 2 j.succ_ne_zero).trans h1))
 
-theorem exists_odd_orderOf_pow [Finite X] (x : X) : ∃ k : ℕ, Odd (orderOf (x ^ 2 ^ k)) := by
-  obtain ⟨k, m, hm, hxm⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos x).ne'
-  refine ⟨k, ?_⟩
-  rw [orderOf_pow_of_dvd (pow_ne_zero _ two_ne_zero) ⟨m, hxm⟩, hxm,
-    Nat.mul_div_cancel_left _ (pow_pos two_pos k)]
-  exact hm
-
 theorem closure_odd_normal : (closure {x : X | Odd (orderOf x)}).Normal := by
   constructor
   intro n hn g
@@ -46,11 +42,11 @@ theorem closure_odd_normal : (closure {x : X | Odd (orderOf x)}).Normal := by
     simp only [Set.mem_image, Set.mem_ofPred_eq, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
     constructor
     · rintro ⟨y, hy, rfl⟩
-      rwa [orderOf_conj_eq]
+      rwa [Monster.GMS.orderOf_conj_aux]
     · intro hx
       refine ⟨g⁻¹ * x * g, ?_, by group⟩
       have e : g⁻¹ * x * g = g⁻¹ * x * g⁻¹⁻¹ := by rw [inv_inv]
-      rwa [e, orderOf_conj_eq]
+      rwa [e, Monster.GMS.orderOf_conj_aux]
   have h : g * n * g⁻¹ ∈ (closure {x : X | Odd (orderOf x)}).map (MulAut.conj g).toMonoidHom :=
     ⟨n, hn, rfl⟩
   rwa [hmap] at h
@@ -65,7 +61,7 @@ theorem sInf_normal_two_pow_index_eq_closure [Finite X] :
     have h2 : IsPGroup 2 (X ⧸ closure {x : X | Odd (orderOf x)}) := by
       intro q
       obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective q
-      obtain ⟨k, hk⟩ := exists_odd_orderOf_pow x
+      obtain ⟨k, hk⟩ := AGLEmbeddingD2.GN.exists_pow_two_odd x
       exact ⟨k, by rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff]; exact subset_closure hk⟩
     exact IsPGroup.iff_card.1 h2
   · rw [closure_le]
@@ -130,11 +126,11 @@ theorem twoResidualOf_subgroupOf_normal (H : Subgroup G) :
 theorem le_normalizer_twoResidualOf (H : Subgroup G) :
     H ≤ normalizer (twoResidualOf H : Set G) := by
   have := sInf_normal_two_pow_index_normal (X := ↥H)
-  exact CFSG.ABGLocalTools.le_normalizer_map_subtype H _
+  exact le_normalizer_map_subtype' H _
 
 theorem exists_pow_mem_twoResidualOf {H : Subgroup G} {h : G} (hh : h ∈ H) :
     ∃ k : ℕ, h ^ 2 ^ k ∈ twoResidualOf H := by
-  obtain ⟨k, hk⟩ := exists_odd_orderOf_pow h
+  obtain ⟨k, hk⟩ := AGLEmbeddingD2.GN.exists_pow_two_odd h
   exact ⟨k, mem_twoResidualOf_of_odd (pow_mem hh _) hk⟩
 
 theorem exists_relIndex_twoResidualOf (H : Subgroup G) :
@@ -201,7 +197,7 @@ theorem bar_twoResidualOf (H : Subgroup G) :
       rw [pow_mul]
       have h3 := pow_card_eq_one' (x := (⟨_, h1⟩ : CFSG.oddCore H))
       exact congrArg Subtype.val h3
-    exact Odd.of_dvd_nat (Odd.mul hy CFSG.ABGLocalTools.odd_card_oddCore) h2
+    exact Odd.of_dvd_nat (Odd.mul hy GH74.GLS.SP.Local.zstar_odd_card_oddCore) h2
 
 end Residual
 

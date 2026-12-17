@@ -3,6 +3,7 @@ module
 public import CFSG.GroupTheory.LocalCores.Layer.CentralExtension
 public import CFSG.RankThree.PartTwo.Sec14.Ronan1422SK
 public import CFSG.RankThree.PartTwo.Sec4.Statements
+import CFSG.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
 
 public section
 
@@ -36,7 +37,7 @@ theorem aschbacherSolvableCore_eq_ker {X : Type*} [Group X] [Finite X]
       Group.isSolvable_of_surjective (f := (⊤ : Subgroup (alternatingGroup (Fin 6))).subtype)
         (fun x => ⟨⟨x, Subgroup.mem_top x⟩, rfl⟩)
     have : Nontrivial (alternatingGroup (Fin 6)) := hsimple.toNontrivial
-    have := isPerfect_alternatingGroup_six
+    have := CFSG.alternatingGroup_six_isPerfect
     exact Group.IsPerfect.not_isSolvable _ hsolA
 
 variable {G : Type} [Group G] [Finite G]
@@ -60,7 +61,7 @@ theorem isQuasisimple_quot_of {X : Type*} [Group X] [Finite X]
   have hnc : ∃ a b : alternatingGroup (Fin 6), a * b ≠ b * a := by
     by_contra hc
     push Not at hc
-    have hperf := isPerfect_alternatingGroup_six
+    have hperf := CFSG.alternatingGroup_six_isPerfect
     have : Nontrivial (alternatingGroup (Fin 6)) := hsimple.toNontrivial
     have hsol' : Group.IsSolvable (alternatingGroup (Fin 6)) := by
       let _ : CommGroup (alternatingGroup (Fin 6)) := { (inferInstance : Group _) with
@@ -108,14 +109,6 @@ theorem mem_thetaComponentsAt_of_quot {M K R : Subgroup G} {c : G} (hKM : K ≤ 
       exact hR2'.comap_of_injective _ e.injective
     exact isQuasisimple_quot_of _ (hf.comp e.surjective) h2
 
-omit [Finite G] in
-theorem isElemAbelian_subgroupOf {p : ℕ} {A M : Subgroup G} (hA : CFSG.Assembly.IsElemAbelian p A) :
-    CFSG.Assembly.IsElemAbelian p (A.subgroupOf M) := by
-  refine ⟨⟨⟨fun x y => Subtype.ext (Subtype.ext ?_)⟩⟩, fun x hx => Subtype.ext ?_⟩
-  · have := hA.1.is_comm.comm ⟨((x : ↥M) : G), x.2⟩ ⟨((y : ↥M) : G), y.2⟩
-    simpa using congrArg Subtype.val this
-  · simpa using hA.2 _ hx
-
 theorem exists_thetaComponent_of_quot (h48 : Sec4.Item4_8) (h45 : Sec4.Item4_5)
     {M A K : Subgroup G} {c : G} (hM4 : SectionFourHyp ↥M)
     (hAel : CFSG.Assembly.IsElemAbelian 3 A) (hA27 : Nat.card A = 27) (hAM : A ≤ M)
@@ -124,7 +117,7 @@ theorem exists_thetaComponent_of_quot (h48 : Sec4.Item4_8) (h45 : Sec4.Item4_5)
     ∃ J ∈ thetaComponents 3 ↥M, K.subgroupOf M ≤ J ∧
       A.subgroupOf M ≤ Subgroup.normalizer (J : Set ↥M) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hA'el : CFSG.Assembly.IsElemAbelian 3 (A.subgroupOf M) := isElemAbelian_subgroupOf hAel
+  have hA'el : CFSG.Assembly.IsElemAbelian 3 (A.subgroupOf M) := LocalAnalysis.RankThreeTheoremC.thg_isElemAbelian_subgroupOf hAel
   have hA'27 : Nat.card (A.subgroupOf M) = 3 ^ 3 := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAM).toEquiv, hA27]
     norm_num

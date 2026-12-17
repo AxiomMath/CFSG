@@ -2,6 +2,9 @@ module
 
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.LargeExtraspecial.S12Elim
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.Nilpotent
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -12,42 +15,6 @@ namespace CFSG.LargeExtraspecial
 
 open Subgroup Module CFSG.RankThree.OrthogonalInvolutions
 open scoped commutatorElement
-
-theorem s12_isSolvable_of_isPGroup_two {H : Type*} [Group H] [Finite H] (h : IsPGroup 2 H) :
-    Group.IsSolvable H := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have := h.isNilpotent
-  infer_instance
-
-theorem s12_commutator_eq_top_of_simple {H : Type*} [Group H] [IsSimpleGroup H]
-    (hH : ¬ Group.IsSolvable H) : commutator H = ⊤ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator H) with h | h
-  · exfalso
-    apply hH
-    rw [← IsSimpleGroup.comm_iff_isSolvable]
-    intro a b
-    have hab : ⁅a, b⁆ ∈ commutator H :=
-      Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-    rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hab
-    exact hab
-  · exact h
-
-theorem s12_commutatorElement_mul_mul {X : Type*} [Group X] {a b z w : X}
-    (hza : Commute z a) (hzb : Commute z b) (hwa : Commute w a) (hwb : Commute w b)
-    (hzw : Commute z w) : ⁅z * a, w * b⁆ = ⁅a, b⁆ := by
-  have hzc : Commute z (a * b * a⁻¹ * b⁻¹) :=
-    ((hza.mul_right hzb).mul_right hza.inv_right).mul_right hzb.inv_right
-  have hwc : Commute w (a * b * a⁻¹ * b⁻¹) :=
-    ((hwa.mul_right hwb).mul_right hwa.inv_right).mul_right hwb.inv_right
-  rw [commutatorElement_def, commutatorElement_def]
-  calc z * a * (w * b) * (z * a)⁻¹ * (w * b)⁻¹ = z * (a * w) * b * a⁻¹ * z⁻¹ * b⁻¹ * w⁻¹ := by
-        group
-    _ = z * (w * a) * b * a⁻¹ * z⁻¹ * b⁻¹ * w⁻¹ := by rw [← hwa.eq]
-    _ = z * w * (a * b * a⁻¹) * (z⁻¹ * b⁻¹) * w⁻¹ := by group
-    _ = z * w * (a * b * a⁻¹) * (b⁻¹ * z⁻¹) * w⁻¹ := by rw [(hzb.inv_inv).eq]
-    _ = (z * w) * (a * b * a⁻¹ * b⁻¹) * z⁻¹ * w⁻¹ := by group
-    _ = w * (z * (a * b * a⁻¹ * b⁻¹) * z⁻¹) * w⁻¹ := by rw [hzw.eq]; group
-    _ = a * b * a⁻¹ * b⁻¹ := by rw [hzc.eq, mul_inv_cancel_right, hwc.eq, mul_inv_cancel_right]
 
 namespace Setting
 
@@ -163,7 +130,7 @@ theorem false_of_hom_simple {g : G} (haQ : g * S.z * g⁻¹ ∈ S.QG)
         ⁅(ℓ * a * ℓ⁻¹ * a⁻¹) * a, (ℓ * b * ℓ⁻¹ * b⁻¹) * b⁆ := by
       simp only [commutatorElement_def]
       group
-    have hab := s12_commutatorElement_mul_mul (hca a ha.1) (hca b hb.1) (hcb a ha.1)
+    have hab := commutatorElement_mul_left_central (hca a ha.1) (hca b hb.1) (hcb a ha.1)
       (hcb b hb.1) (hca _ hzbK)
     calc ℓ * ⁅a, b⁆ = (ℓ * ⁅a, b⁆ * ℓ⁻¹) * ℓ := by group
       _ = ⁅a, b⁆ * ℓ := by rw [hconj, hab]

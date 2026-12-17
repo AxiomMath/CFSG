@@ -17,7 +17,7 @@ namespace Proof157
 
 theorem factorization_three_mul {a b : ℕ} (ha : a ≠ 0) (hb : b ≠ 0) (h : ¬ 3 ∣ b) :
     (a * b).factorization 3 = a.factorization 3 := by
-  rw [Nat.factorization_mul ha hb, Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd h,
+  rw [Nat.factorization_mul ha hb, add_apply, Nat.factorization_eq_zero_of_not_dvd h,
     add_zero]
 
 variable {G : Type} [Group G] [Finite G]
@@ -43,7 +43,7 @@ theorem not_dvd_relIndex_of_factorization_three_eq {X K : Subgroup G} (hXK : X �
     exact Nat.card_pos.ne' h1.symm
   intro h3
   have hpos := Nat.Prime.factorization_pos_of_dvd Nat.prime_three hr h3
-  rw [← h1, Nat.factorization_mul hr Nat.card_pos.ne', Finsupp.add_apply] at h
+  rw [← h1, Nat.factorization_mul hr Nat.card_pos.ne', add_apply] at h
   omega
 
 omit [Group G] [Finite G] in
@@ -119,7 +119,7 @@ theorem claim157EY_of (h142 : Item142AllS14) : Claim157EY := by
     have hCA : Subgroup.centralizer (A : Set G) ≤ Subgroup.centralizer ({c'} : Set G) :=
       Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hD'.mem_A)
     have hCH : Subgroup.centralizer ({c'} : Set G) ≤ H :=
-      centralizer_singleton_le_normalizer_zpowers c'
+      ggCentralizer_le_normalizer_zpowers c'
     have hCN : Subgroup.centralizer ({c'} : Set G) ≤ Subgroup.normalizer (L' : Set G) :=
       centralizer_le_normalizer_of_three_dvd hS' (three_dvd_card_of_thetaQuot ψ h3M)
     have hR2 : pPrimeCoreOf 3 (Subgroup.centralizer (A : Set G)) ≤

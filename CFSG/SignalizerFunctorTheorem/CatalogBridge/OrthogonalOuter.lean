@@ -3,6 +3,9 @@ module
 public import CFSG.SignalizerFunctorTheorem.CatalogBridge.OuterSeries
 public import CFSG.SignalizerFunctorTheorem.CatalogBridge.FieldOrthogonal
 public import CFSG.RankThree.PartOne.S11b.OuterPrimeTwoFinal
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -18,18 +21,6 @@ open CFSG.RankThree.PartOne (OuterPrimeTwoTrivial OrthogonalOuterPrimeTwoTrivial
 open scoped commutatorElement
 
 namespace CFSG.SignalizerFunctorTheorem.CatalogBridge
-
-theorem eq_or_eq_or_eq_of_card_le_two {X : Type*} [Finite X] (hX : Nat.card X ≤ 2) (a b c : X) :
-    a = b ∨ a = c ∨ b = c := by
-  classical
-  by_contra hcon
-  push Not at hcon
-  obtain ⟨hab, hac, hbc⟩ := hcon
-  have : Fintype X := Fintype.ofFinite X
-  have h3 : ({a, b, c} : Finset X).card = 3 := Finset.card_eq_three.2 ⟨a, b, c, hab, hac, hbc, rfl⟩
-  have h4 : ({a, b, c} : Finset X).card ≤ Fintype.card X := Finset.card_le_univ _
-  rw [← Nat.card_eq_fintype_card] at h4
-  omega
 
 theorem mem_or_mem_or_inv_mul_mem_of_relIndex_le_two {G : Type*} [Group G] [Finite G]
     {O D : Subgroup G} (h : O.relIndex D ≤ 2) :
@@ -51,23 +42,6 @@ theorem mem_or_mem_or_inv_mul_mem_of_relIndex_le_two {G : Type*} [Group G] [Fini
     right
     have := QuotientGroup.eq.1 h'
     simpa [Subgroup.mem_subgroupOf] using this
-
-theorem outerPrimeTwoTrivial_of_mulEquiv {S S' : Type} [Group S] [Group S'] (φ : S ≃* S')
-    (h : OuterPrimeTwoTrivial S') : OuterPrimeTwoTrivial S := by
-  intro r P Q hr hr3 hP hQ hnorm hcomm
-  let Φ : Outer S ≃* Outer S' := CFSG.ComponentClassification.OuterAutomorphisms.equivalence φ
-  have h1 : Q.map Φ.toMonoidHom = ⊥ := by
-    refine h r (P.map Φ.toMonoidHom) (Q.map Φ.toMonoidHom) hr hr3 (hP.map _) (hQ.map _) ?_ ?_
-    · rintro _ ⟨y, hy, rfl⟩
-      rw [Subgroup.mem_normalizer_iff]
-      intro x'
-      obtain ⟨x, rfl⟩ := Φ.surjective x'
-      have hyx := Subgroup.mem_normalizer_iff.1 (hnorm hy) x
-      have e1 : Φ.toMonoidHom y * Φ x * (Φ.toMonoidHom y)⁻¹ = Φ (y * x * y⁻¹) := by simp
-      rw [e1, Subgroup.mem_map_equiv, Subgroup.mem_map_equiv]
-      simpa using hyx
-    · rw [← Subgroup.map_commutator, hcomm]
-  exact (Subgroup.map_eq_bot_iff_of_injective _ Φ.injective).1 h1
 
 theorem outerPrimeTwoTrivial_matrixProjectiveDerived {K : Type} [Field K] [Finite K] {d : ℕ}
     (Q : QuadraticForm K (Fin d → K)) (hQ : Q ≠ 0)
@@ -145,12 +119,12 @@ theorem orthogonalOuterPrimeTwoTrivial : OrthogonalOuterPrimeTwoTrivial := by
   · have h0 := hm
     obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := h0
     obtain ⟨hQ, hab, hidx⟩ := orthOdd_hyps hm K hK e
-    exact outerPrimeTwoTrivial_of_mulEquiv (coordinateOddWitnessEquiv K e)
+    exact RankThree.PartOne.outerPrimeTwoTrivial_of_mulEquiv (coordinateOddWitnessEquiv K e)
       (outerPrimeTwoTrivial_matrixProjectiveDerived _ hQ hab hidx)
   · have h0 := hm
     obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := h0
     obtain ⟨hQ, hab, hidx⟩ := orthPlus_hyps hm K hK e
-    exact outerPrimeTwoTrivial_of_mulEquiv (coordinatePlusWitnessEquiv K e)
+    exact RankThree.PartOne.outerPrimeTwoTrivial_of_mulEquiv (coordinatePlusWitnessEquiv K e)
       (outerPrimeTwoTrivial_matrixProjectiveDerived _ hQ hab hidx)
   · have hn1 : 1 ≤ n := by
       have := hm.1.2.2
@@ -158,7 +132,7 @@ theorem orthogonalOuterPrimeTwoTrivial : OrthogonalOuterPrimeTwoTrivial := by
     have h0 := hm
     obtain ⟨-, K, _, _, hK, b, c, hirr, ⟨e⟩⟩ := h0
     obtain ⟨hQ, hab, hidx⟩ := orthMinus_hyps hm K hK b c hirr hn1 e
-    exact outerPrimeTwoTrivial_of_mulEquiv (coordinateMinusWitnessEquiv K hn1 b c e)
+    exact RankThree.PartOne.outerPrimeTwoTrivial_of_mulEquiv (coordinateMinusWitnessEquiv K hn1 b c e)
       (outerPrimeTwoTrivial_matrixProjectiveDerived _ hQ hab hidx)
 
 end CFSG.SignalizerFunctorTheorem.CatalogBridge

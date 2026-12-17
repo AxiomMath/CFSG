@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseL45KGProper
 public import CFSG.LocalAnalysis.StandardType.GGRecipeFieldOmegaConjLabels
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -79,11 +80,8 @@ theorem exists_offDiag_of_ne : ∀ a b c : ZMod 3, (a, b, c) ≠ (0, 0, 0) →
 
 abbrev M3 : Type := Multiplicative (ZMod 3) × Multiplicative (ZMod 3) × Multiplicative (ZMod 3)
 
-theorem zmod_three_pow (a : Multiplicative (ZMod 3)) : a ^ 3 = 1 := by
-  rw [← ofAdd_toAdd a, ← ofAdd_nsmul, nsmul_eq_mul, ZMod.natCast_self, zero_mul, ofAdd_zero]
-
 theorem m3_pow_three (x : M3) : x ^ 3 = 1 :=
-  Prod.ext (zmod_three_pow _) (Prod.ext (zmod_three_pow _) (zmod_three_pow _))
+  Prod.ext (pow_three_eq_one_of_multiplicative_zmod _) (Prod.ext (pow_three_eq_one_of_multiplicative_zmod _) (pow_three_eq_one_of_multiplicative_zmod _))
 
 theorem card_m3 : Nat.card M3 = 27 := by
   rw [Nat.card_prod, Nat.card_prod, Nat.card_eq_fintype_card, Fintype.card_multiplicative,

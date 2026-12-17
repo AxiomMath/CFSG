@@ -74,7 +74,7 @@ theorem fixPlaneGen_orthOdd
     have hF0 : Nat.card ↥(TauCeti.ValidLieTypeIndex.fixedField d0) = ℓ ^ e :=
       CFSG.RankThree.PartOne.CTP.card_fixedField_B n q0 hv
     have hF0fin : Finite ↥(TauCeti.ValidLieTypeIndex.fixedField d0) :=
-      CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+      TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
     have hM1 : StatedClassicalModel (StatedProj (StatedOmega (StatedQuadOdd n
         ↥(TauCeti.ValidLieTypeIndex.fixedField d0)))) .POmegaOdd n ℓ e :=
       ⟨hadm0, _, inferInstance, inferInstance, hF0, ⟨MulEquiv.refl _⟩⟩
@@ -163,7 +163,7 @@ theorem fixPlaneGen_orthPlus
       simp [d0, q0, TauCeti.ValidLieTypeIndex.characteristic,
         TauCeti.ValidLieTypeIndex.fieldExponent]
     have hF0fin : Finite ↥(TauCeti.ValidLieTypeIndex.fixedField d0) :=
-      CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+      TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
     have hM1 : StatedClassicalModel (StatedProj (StatedOmega (StatedQuadPlus n
         ↥(TauCeti.ValidLieTypeIndex.fixedField d0)))) .POmegaPlus n ℓ e :=
       ⟨hadm0, _, inferInstance, inferInstance, hF0, ⟨MulEquiv.refl _⟩⟩

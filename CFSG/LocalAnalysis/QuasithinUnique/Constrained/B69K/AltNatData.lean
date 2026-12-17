@@ -85,7 +85,7 @@ theorem natural_data_of_gf2 (hGF2 : GF2EightFive) (hS2 : ∀ s : S, s ^ 2 = 1)
     rcases hJ (commV Lt) (natdata_isInv_commV Lt) bot_le le_top with h | h
     · have htriv : ∀ v : S, ∀ x ∈ Lt, x v = v := by
         intro v x hx
-        have hmem := CFSG.HardMathSupport.Cooperstein.Coordinator.apply_mul_inv_mem_commV hx v
+        have hmem := AGLEmbeddingD2.GN.mem_commV_gen' hx v
         rw [h, Subgroup.mem_bot] at hmem
         exact mul_inv_eq_one.mp hmem
       exact (natdata_false_of_trivial Lt hm hiso htriv).elim

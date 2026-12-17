@@ -7,6 +7,8 @@ import all CFSG.HardMathSupport.Solomon.Coordinator.LieComp.OrthInnerExport
 import all CFSG.HardMathSupport.Solomon.Coordinator.LieComp.OrthFieldExport
 import all CFSG.HardMathSupport.Solomon.Coordinator.LieComp.FactorOmega
 import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofOddOrthLow
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -41,7 +43,7 @@ theorem not_isLpType_of_range {G : Type} [Group G] {L : Subgroup G} (hL : CFSG.I
     rw [MulEquiv.map_eq_one_iff]
     exact ⟨fun h => congrArg Subtype.val h, fun h => Subtype.ext h⟩
   have hker : f.ker ≤ Subgroup.center S := by
-    rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups hSq
+    rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hSq
       (MonoidHom.normal_ker ψ).isSubnormal with h | h
     · exfalso
       apply hnt
@@ -204,7 +206,7 @@ private theorem noL33_three (hK3 : ringChar K = 3) (hQ : (QuadraticMap.polarBili
     (hd : Module.finrank K V = 3) (L : Subgroup ↥(orthDerived Q)) (hLn : L.Normal)
     (hL : CFSG.IsQuasisimple ↥L) : ¬ IsLpType 3 3 (↥L ⧸ Subgroup.center ↥L) := by
   have h2 : ringChar K ≠ 2 := by rw [hK3]; norm_num
-  have hodd : Odd (Nat.card K) := CFSG.GroupTheory.WeirSylow.odd_card_of_ringChar_ne_two h2
+  have hodd : Odd (Nat.card K) := odd_natCard_of_ringChar_ne_two h2
   have hK2 : Nat.card K ≠ 2 := fun h => absurd (h ▸ hodd) (by decide)
   have hM : CFSG.IsComponent (L.map (OmegaAux.ιO Q)) := OmegaAux.isComponent_map_ιO Q hL
   by_cases hK3' : Nat.card K = 3
@@ -265,7 +267,7 @@ private theorem noL33_four_nonsplit (hK3 : ringChar K = 3)
     (L : Subgroup ↥(orthDerived Q)) (hLn : L.Normal) (hL : CFSG.IsQuasisimple ↥L) :
     ¬ IsLpType 3 3 (↥L ⧸ Subgroup.center ↥L) := by
   have h2 : ringChar K ≠ 2 := by rw [hK3]; norm_num
-  have hodd : Odd (Nat.card K) := CFSG.GroupTheory.WeirSylow.odd_card_of_ringChar_ne_two h2
+  have hodd : Odd (Nat.card K) := odd_natCard_of_ringChar_ne_two h2
   have h2' := CatalogueBOddQuadratic.two_ne_zero_of_odd_card hodd
   have hM : CFSG.IsComponent (L.map (OmegaAux.ιO Q)) := OmegaAux.isComponent_map_ιO Q hL
   obtain ⟨δ, hns, -, -, e', -, -, hcomm, hq, -⟩ :=
@@ -297,7 +299,7 @@ private theorem noL33_five (hK3 : ringChar K = 3) (hQ : (QuadraticMap.polarBilin
     (hd : Module.finrank K V = 5) (L : Subgroup ↥(orthDerived Q)) (hLn : L.Normal)
     (hL : CFSG.IsQuasisimple ↥L) : ¬ IsLpType 3 3 (↥L ⧸ Subgroup.center ↥L) := by
   have h2 : ringChar K ≠ 2 := by rw [hK3]; norm_num
-  have hodd : Odd (Nat.card K) := CFSG.GroupTheory.WeirSylow.odd_card_of_ringChar_ne_two h2
+  have hodd : Odd (Nat.card K) := odd_natCard_of_ringChar_ne_two h2
   have h2' := CatalogueBOddQuadratic.two_ne_zero_of_odd_card hodd
   have hM : CFSG.IsComponent (L.map (OmegaAux.ιO Q)) := OmegaAux.isComponent_map_ιO Q hL
   obtain ⟨-, -, e', -, -, hcomm, hq, -⟩ := orthogonal_five_derived hodd Q hQ hd
@@ -323,7 +325,7 @@ private theorem noL33_six_nonsplit (hK3 : ringChar K = 3)
     (L : Subgroup ↥(orthDerived Q)) (hLn : L.Normal) (hL : CFSG.IsQuasisimple ↥L) :
     ¬ IsLpType 3 3 (↥L ⧸ Subgroup.center ↥L) := by
   have h2 : ringChar K ≠ 2 := by rw [hK3]; norm_num
-  have hodd : Odd (Nat.card K) := CFSG.GroupTheory.WeirSylow.odd_card_of_ringChar_ne_two h2
+  have hodd : Odd (Nat.card K) := odd_natCard_of_ringChar_ne_two h2
   have h2' := CatalogueBOddQuadratic.two_ne_zero_of_odd_card hodd
   have hM : CFSG.IsComponent (L.map (OmegaAux.ιO Q)) := OmegaAux.isComponent_map_ιO Q hL
   obtain ⟨δ, hfact, -, -, e', -, -, hcomm, hq, -⟩ :=
@@ -376,7 +378,7 @@ private theorem noL33_singular (hK3 : ringChar K = 3)
     (L : Subgroup ↥(orthDerived Q)) (hLn : L.Normal) (hL : CFSG.IsQuasisimple ↥L) :
     ¬ IsLpType 3 3 (↥L ⧸ Subgroup.center ↥L) := by
   have h2 : ringChar K ≠ 2 := by rw [hK3]; norm_num
-  have hodd : Odd (Nat.card K) := CFSG.GroupTheory.WeirSylow.odd_card_of_ringChar_ne_two h2
+  have hodd : Odd (Nat.card K) := odd_natCard_of_ringChar_ne_two h2
   have hqs : CFSG.IsQuasisimple ↥(orthDerived Q) :=
     CFSG.RankThree.PartOne.KCOrthogonal.isQuasisimple_orthDerived hQ hT
   exact not_isLpType_top (OmegaAux.eq_top_of_isQuasisimple hqs hLn hL) (large_noL33 hQ hT hodd)
@@ -420,7 +422,7 @@ private theorem OrthL33.of_surj {H H' : Type} [Group H] [Group H'] (h : OrthL33 
   refine ⟨X, inferInstance, inferInstance, φ.comp f, hX, hφ.comp hf, ?_, hA⟩
   intro x hx
   have h1 : f x ∈ Subgroup.center H := hk hx
-  rw [← comap_center_of_surjective hX f hf hfk]
+  rw [← StandardType.u3main_comap_center_of_surjective hX f hf hfk]
   exact h1
 
 private theorem OrthL33.of_quasisimple {H : Type} [Group H] [Finite H]
@@ -459,7 +461,7 @@ private theorem orthL33_specialBlock_paired {p : ℕ} (hp : p.Prime) (hp2 : p �
     by_contra hlt
     have hpos := hx.primaryMultiplicity_pos hh
     have h1 : primaryMultiplicity x.toLinearMap h = 1 := by omega
-    exact ne_bot_of_isQuasisimple hq (hx.specialBlock_eq_bot_of_finrank_eq_one hh h1)
+    exact RankThreeTheoremC.Generic41Spor.a10t1_sub_quasi_ne_bot hq (hx.specialBlock_eq_bot_of_finrank_eq_one hh h1)
   have h4 : 4 ≤ Fintype.card (AdjoinRoot h) := by
     have := hx.p_lt_card_adjoinRoot hp hh hne1
     have := hp.two_le
@@ -536,7 +538,7 @@ private theorem orthL33_specialBlock_selfDual {p : ℕ} (hp : p.Prime) (hp2 : p 
     by_contra hlt
     have hpos := hx.primaryMultiplicity_pos hh
     have h1 : primaryMultiplicity x.toLinearMap h = 1 := by omega
-    exact ne_bot_of_isQuasisimple hq (hx.specialBlock_eq_bot_of_finrank_eq_one hh h1)
+    exact RankThreeTheoremC.Generic41Spor.a10t1_sub_quasi_ne_bot hq (hx.specialBlock_eq_bot_of_finrank_eq_one hh h1)
   have hfinV : Finite ↥(sesqSpecialUnitaryGroup B) := by
     have : Finite V := Module.finite_of_finite K
     have : Finite (V ≃ₗ[K] V) := Finite.of_injective (fun e : V ≃ₗ[K] V => (e : V → V))
@@ -735,7 +737,7 @@ theorem noL33_conj_omega {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hp3 : p ≠ 3
   have hJ' : CFSG.Open.IsComponentOf (J.map (e : G →* ProjOrthDerived Q))
       (Subgroup.centralizer ({e a} : Set (ProjOrthDerived Q))) := by
     have h1 := CFSG.SignalizerFunctorTheorem.TransportA.isComponentOf_map e hJ
-    rw [← hfix, congr_conj, fixSubgroup_conj_eq_centralizer] at h1
+    rw [← hfix, congr_conj_eq, HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj] at h1
     exact h1
   have hJL := orthL33_component hp hp2 hring hQ hT (by rw [hring]; exact hp3) (e a)
     (by rw [← map_pow, ha, map_one]) _ hJ'
@@ -774,7 +776,7 @@ theorem noL33_omega_outer {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hp3 : p ≠ 
   let : Fintype k := Fintype.ofFinite k
   have hk3 : ringChar k = 3 := (Algebra.ringChar_eq k K).trans hch
   have hodd : Odd (Nat.card k) :=
-    CFSG.GroupTheory.WeirSylow.odd_card_of_ringChar_ne_two (by rw [hk3]; norm_num)
+    odd_natCard_of_ringChar_ne_two (by rw [hk3]; norm_num)
   exact not_isLpType_of_surj hqT.1.commutator_eq_top π hπ hπk
     (not_isLpType_top rfl (large_noL33 S.hnd₀ S.hT₀ hodd)) hL1
 
@@ -825,7 +827,7 @@ theorem noL33_orthogonal {S : Type} [Group S] [Finite S] (hs : IsSimpleGroup S)
   by_cases hin : ∃ a : S, MulAut.conj a = α
   · obtain ⟨a, rfl⟩ := hin
     exact noL33_conj_omega hp13 (by norm_num) (by norm_num) ht hG a
-      (pow_eq_one_of_conj_pow (center_eq_bot_of_simple hna) hα) K hK
+      (pow_eq_one_of_conj_pow_d4cls (center_eq_bot_of_nonabelian hna) hα) K hK
   · exact noL33_omega_outer hp13 (by norm_num) (by norm_num) ht hG α hα
       (fun a h => hin ⟨a, h⟩) K hK
 

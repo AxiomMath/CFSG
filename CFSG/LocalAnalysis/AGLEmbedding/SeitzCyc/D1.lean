@@ -16,6 +16,7 @@ public import CFSG.LieType.SeitzGeneration.OuterCoreProof
 public import CFSG.LieType.SeitzGeneration.OuterSmallCases
 public import CFSG.LieType.SeitzGeneration.OuterOrth
 public import CFSG.LieType.SeitzGeneration.RootPairOrthOmega
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -27,7 +28,7 @@ open CFSG.Open CFSG.AGLEmbeddingD2 CFSG.LieType.SeitzGeneration
 theorem kFactSeitzCyc_of_pairs_cyc (hOP : SubfieldPairOmegaPlusF2)
     (hOM : SubfieldPairOmegaMinusF2) (hXC : SeitzExcOuterCycResiduals) : KFactSeitzCyc :=
   kFactSeitzCyc_of_inputsCyc kFactLieCharRank kFactLieCharOut
-    (not_dvd_card_outer_sporadic CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group)
+    (not_dvd_card_outer_sporadic RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group)
     (seitzOuterCyc_of (seitzOuterLowNarrow_of_pairs' subfieldPairSLLt
       (subfieldPairSpOdd subfieldPairSpF2_holds)
       (subfieldPairSUOdd

@@ -50,7 +50,7 @@ theorem exists_mem_central_mod {P : Type*} [Group P] [Finite P] {p : ℕ} [Fact 
   have hnil : Group.IsNilpotent (P ⧸ A) := (hP.to_quotient A).isNilpotent
   set Bq : Subgroup (P ⧸ A) := B.map (QuotientGroup.mk' A) with hBq
   have : Bq.Normal := Subgroup.Normal.map inferInstance (QuotientGroup.mk' A) (QuotientGroup.mk'_surjective A)
-  obtain ⟨b, hbB, hbA⟩ := IsConcreteLE.exists_of_lt hAB
+  obtain ⟨b, hbB, hbA⟩ := exists_mem_notMem_of_lt hAB
   have hne : Bq ≠ ⊥ := by
     intro h
     apply hbA
@@ -80,33 +80,6 @@ theorem exists_mem_central_mod {P : Type*} [Group P] [Finite P] {p : ℕ} [Fact 
         _ = 1 := by rw [h1]; group
     exact this
 
-theorem mul_pow_three_of_comm {G : Type*} [Group G] {x y c : G} (h : y * x = x * y * c)
-    (hcx : c * x = x * c) (hcy : c * y = y * c) : (x * y) ^ 3 = x ^ 3 * y ^ 3 * c ^ 3 := by
-  have h2 : y * y * x = x * (y * y) * (c * c) := by
-    calc y * y * x = y * (y * x) := by rw [mul_assoc]
-      _ = y * (x * y * c) := by rw [h]
-      _ = (y * x) * y * c := by simp only [mul_assoc]
-      _ = (x * y * c) * y * c := by rw [h]
-      _ = x * y * (c * y) * c := by simp only [mul_assoc]
-      _ = x * y * (y * c) * c := by rw [hcy]
-      _ = x * (y * y) * (c * c) := by simp only [mul_assoc]
-  calc (x * y) ^ 3 = x * y * (x * y) * (x * y) := by simp only [pow_succ, pow_zero, one_mul]
-    _ = x * (y * x) * y * (x * y) := by simp only [mul_assoc]
-    _ = x * (x * y * c) * y * (x * y) := by rw [h]
-    _ = x * x * y * (c * y) * (x * y) := by simp only [mul_assoc]
-    _ = x * x * y * (y * c) * (x * y) := by rw [hcy]
-    _ = x * x * (y * y) * (c * x) * y := by simp only [mul_assoc]
-    _ = x * x * (y * y) * (x * c) * y := by rw [hcx]
-    _ = x * x * (y * y * x) * c * y := by simp only [mul_assoc]
-    _ = x * x * (x * (y * y) * (c * c)) * c * y := by rw [h2]
-    _ = x * x * x * (y * y) * (c * c * c) * y := by simp only [mul_assoc]
-    _ = x ^ 3 * y ^ 3 * c ^ 3 := by
-        have hc3 : c ^ 3 * y = y * c ^ 3 := ((Commute.pow_left (show Commute c y from hcy)) 3).eq
-        have e : x * x * x * (y * y) * (c * c * c) * y = x ^ 3 * y ^ 2 * (c ^ 3 * y) := by
-          simp only [pow_succ, pow_zero, one_mul, mul_assoc]
-        rw [e, hc3]
-        simp only [pow_succ, pow_zero, one_mul, mul_assoc]
-
 
 theorem exists_mem_central_mod_of_normalizes {G : Type*} [Group G] {p : ℕ} [Fact p.Prime]
     {M A B : Subgroup G} [Finite M] (hM : IsPGroup p M) (hBM : B ≤ M)
@@ -119,7 +92,7 @@ theorem exists_mem_central_mod_of_normalizes {G : Type*} [Group G] {p : ℕ} [Fa
   have hnB : (B.subgroupOf M).Normal := ⟨fun a ha g => by
     have := hB g.1 g.2 a.1 ha
     exact this⟩
-  obtain ⟨b, hbB, hbA⟩ := IsConcreteLE.exists_of_lt hAB
+  obtain ⟨b, hbB, hbA⟩ := exists_mem_notMem_of_lt hAB
   have hlt : A.subgroupOf M < B.subgroupOf M := by
     refine lt_of_le_of_ne (fun a ha => ?_) (fun h => ?_)
     · exact (Subgroup.mem_subgroupOf.mpr (hAB.le (Subgroup.mem_subgroupOf.mp ha)))

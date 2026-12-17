@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.F6CatDickson
 public import CFSG.Timmesfeld.Orders.ClassicalLinear
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -22,12 +24,6 @@ theorem nonempty_mulEquiv_psl2_odd {X : Type} [Group X] {p f : ℕ} [Fact p.Prim
     (CFSG.Adapters.RankTwoModelTransports.projectiveSpecialLinearGroupCongr (Fin 2)
       (FiniteField.ringEquivOfCardEq hcardK)))⟩
 
-theorem three_dvd_two_pow_two_mul_sub_one (m : ℕ) : 3 ∣ 2 ^ (2 * m) - 1 := by
-  have h := Nat.sub_dvd_pow_sub_pow 4 1 m
-  rw [one_pow] at h
-  rw [pow_mul]
-  exact h
-
 theorem card_psl2_two_pow {m : ℕ} (hm : m ≠ 0) :
     Nat.card PSL(2, GaloisField 2 m) = 2 ^ m * (2 ^ (2 * m) - 1) := by
   have hK : Nat.card (GaloisField 2 m) = 2 ^ m := GaloisField.card 2 m hm
@@ -40,14 +36,6 @@ theorem card_psl2_two_pow {m : ℕ} (hm : m ≠ 0) :
     have h1 : 1 ≤ 2 ^ m := Nat.one_le_two_pow
     exact Nat.coprime_two_left.mpr (Nat.odd_iff.mpr (by omega))
   rw [hgcd, Nat.div_one, ← pow_mul, mul_comm m 2]
-
-theorem card_alternating_four' : Nat.card (alternatingGroup (Fin 4)) = 12 := by
-  rw [nat_card_alternatingGroup]
-  simp [Nat.card_eq_fintype_card, Nat.factorial]
-
-theorem card_alternating_five' : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [nat_card_alternatingGroup]
-  simp [Nat.card_eq_fintype_card, Nat.factorial]
 
 theorem normal_of_card_two_pow {H : Type*} [Group H] [Finite H] {n t : ℕ} (hodd : Odd t)
     (hH : Nat.card H = t * 2 ^ n) {P S : Subgroup H} (hPn : P.Normal) (hP : Nat.card P = 2 ^ n)
@@ -106,13 +94,13 @@ theorem psl2_borel_core {n : ℕ} (hn : 2 ≤ n) {p : ℕ}
     rw [DihedralGroup.nat_card] at hc
     rw [hc] at h4
     exact (hodd z hz (by omega)).elim
-  · exact absurd (by rw [Nat.card_congr e.toEquiv, card_alternating_four']; norm_num) h3
+  · exact absurd (by rw [Nat.card_congr e.toEquiv, card_alternatingGroup_four]; norm_num) h3
   · exfalso
     have h1' : 1 ≤ 2 ^ (2 * n) := Nat.one_le_two_pow
     have h2' : 2 ∣ 2 ^ (2 * n) := dvd_pow_self 2 (by omega)
     have : 2 ∣ 2 ^ (2 * n) - 1 := (by norm_num : 2 ∣ 16).trans h16
     omega
-  · exact absurd (by rw [Nat.card_congr e.toEquiv, card_alternating_five']; norm_num) h3
+  · exact absurd (by rw [Nat.card_congr e.toEquiv, card_alternatingGroup_fin_five]; norm_num) h3
   · have hHt : Nat.card H = t * 2 ^ m := by
       rw [Subgroup.card_eq_card_quotient_mul_card_subgroup P, hQt, hPc]
     have hpt : p ∣ t := ((Nat.Prime.dvd_mul hp).1 (hHt ▸ hpH)).resolve_right (hpnd m)

@@ -29,7 +29,7 @@ theorem oddCore_eq_range_inr {C P Q : Type*} [Group C] [Group P] [Group Q] [Fini
     Θ.injective.comp (Prod.mk_right_injective 1)
   apply le_antisymm
   · intro k hk
-    have hodd : Odd (orderOf k) := Odd.of_dvd_nat (CFSG.Wreathed.weakClosure_oddCore_card C)
+    have hodd : Odd (orderOf k) := Odd.of_dvd_nat (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore C)
       (Subgroup.orderOf_dvd_natCard _ hk)
     rw [hker, MonoidHom.mem_ker]
     obtain ⟨n, hn⟩ := hP (Θ.symm k).1

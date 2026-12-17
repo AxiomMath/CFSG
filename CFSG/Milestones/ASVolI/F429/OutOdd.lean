@@ -50,10 +50,6 @@ theorem burnsideF429_odd_index_of_outer {E : Type} [Group E] [Finite E] {Gp : Su
     Odd Gp.index :=
   Odd.of_dvd_nat hodd (burnsideF429_index_dvd_card_outer hc)
 
-theorem burnsideF429_card_outer_eq {G H : Type} [Group G] [Group H] (e : G ≃* H) :
-    Nat.card (Outer G) = Nat.card (Outer H) :=
-  Nat.card_congr (equivalence e).toEquiv
-
 theorem burnsideF429_card_outer_of_theta {C K : Type} [Group C] [Field K]
     (Θ : MulAut C →* (K ≃+* K)) (hsurj : Function.Surjective Θ)
     (hker : Θ.ker = (MulAut.conj : C →* MulAut C).range) :
@@ -76,7 +72,7 @@ theorem burnsideF429_card_outer_G2 (hyp : HypF_4_4 .G2 2 f Gp M₁ M₂) (hf : 2
   obtain ⟨K, fK, finK, cK, hK, Ψ, -, -⟩ := burnsideF429b_G2_chart hyp.toHypF_4_4g
   obtain ⟨-, Θ, -, hsurj, hker, -⟩ :=
     CFSG.ComponentClassification.UnbalancedCatalog.even_G2_exact_automorphism_normal_form hf K hK
-  rw [← burnsideF429_card_outer_eq Ψ]
+  rw [← StandardType.ggCard_outer_congr Ψ]
   rw [show Nat.card (Outer (H13.F431.G2.C K)) = Nat.card (K ≃+* K) from
     burnsideF429_card_outer_of_theta Θ hsurj hker]
   obtain ⟨-, -, -, -, hcard, -⟩ :=
@@ -89,7 +85,7 @@ theorem burnsideF429_card_outer_D4tw (hyp : HypF_4_4 .D4tw 2 f Gp M₁ M₂) :
   obtain ⟨K, fK, finK, cK, σ, -, hf, hK, hσ, Ψ, -, -⟩ := burnsideF429b_D4_chart hyp.toHypF_4_4g
   obtain ⟨-, -, ⟨Θ, -, hsurj, hker, -⟩, -, hcardAut, -⟩ :=
     CFSG.LieType.Chevalley.even_triality_exact_automorphism_normal_form hf K hK σ hσ
-  rw [← burnsideF429_card_outer_eq Ψ, burnsideF429_card_outer_of_theta Θ hsurj hker, hcardAut]
+  rw [← StandardType.ggCard_outer_congr Ψ, burnsideF429_card_outer_of_theta Θ hsurj hker, hcardAut]
 
 theorem burnsideF429_card_outer_F4tw (hyp : HypF_4_4 .F4tw 2 f Gp M₁ M₂) (hf : 2 ≤ f) :
     Nat.card (Outer ↥Gp) = f := by
@@ -103,7 +99,7 @@ theorem burnsideF429_card_outer_F4tw (hyp : HypF_4_4 .F4tw 2 f Gp M₁ M₂) (hf
   obtain ⟨-, -, -, -, hcard, -⟩ :=
     CFSG.ComponentClassification.UnbalancedCatalog.large_Ree_full_inner_field_automorphism_normal_form
       a ha K hK
-  rw [← burnsideF429_card_outer_eq Φ, hfa]
+  rw [← StandardType.ggCard_outer_congr Φ, hfa]
   exact hcard
 
 end Kinds

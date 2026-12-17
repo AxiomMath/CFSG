@@ -25,6 +25,7 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.S628Common
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.StrongMain
 public import CFSG.LocalAnalysis.RankFourTheoremC.PPointLemma32
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank62yDefs
+import CFSG.Shared.Blueprint.NativeSporadic_2
 
 public section
 
@@ -161,7 +162,7 @@ theorem SevenRankCentralizerLeOne_proved'
   have hLbar_rank : 2 ≤ CFSG.Open.pRank 7 (⊤ : Subgroup c.Lbar) := by
     obtain ⟨eON⟩ := hSpor
     have : Finite (CFSG.Blueprint.NativeSporadic.Carrier TauCeti.SporadicName.ONan) :=
-      CFSG.Sporadic.finite_carrier_of_ne_M TauCeti.SporadicName.ONan (by decide)
+      Sporadic.Catalog.finite_carrier_of_ne_M TauCeti.SporadicName.ONan (by decide)
     obtain ⟨x, y, -, hx, hy, hne, hzx, hzy, hQ, -, -, -⟩ :=
       CFSG.RankThree.PartOne.MultRes.ON_sylow7_cubic_witness
     have hONrank : 2 ≤ CFSG.Open.pRank 7
@@ -438,7 +439,7 @@ theorem pRank_seven_centralizer_le_one'''
     calc 7 ^ k ≤ 7 ^ 1 := Nat.pow_le_pow_right (by norm_num) hk_le_one
       _ ≤ 7 := by norm_num
   · have hE : CFSG.Open.IsElemAbelian 7 (Subgroup.zpowers y) :=
-      CFSG.Open.isElemAbelian_zpowers (p := 7) (x := y) (by
+      Quasithin.isElemAbelian_zpowers_of_pow_eq_one (p := 7) (x := y) (by
         rw [← hy7]
         exact pow_orderOf_eq_one y)
     have hcard : Nat.card (Subgroup.zpowers y) = 7 ^ 1 := by

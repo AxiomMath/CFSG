@@ -262,3 +262,49 @@ theorem not_gen4_of_secCheck [NeZero p] [Inhabited M] (D : SecData)
 end OpsSpec
 
 end CFSG.SectionRank
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec21.Item21Early2Proof
+open CFSG
+open CFSG.SectionRank
+
+public theorem elemAbelian_of_commuting_involutions {G : Type*} [Group G] {r : ℕ}
+    (u : Fin r → G) (hsq : ∀ i, u i * u i = 1) (hcomm : ∀ i j, u i * u j = u j * u i)
+    (hker : ∀ a : Fin r → Fin 2, a ≠ 0 → (List.ofFn fun i => u i ^ (a i : ℕ)).prod ≠ 1) :
+    ∃ E : Subgroup G, Open.IsElemAbelian 2 E ∧ Nat.card E = 2 ^ r := by
+  obtain ⟨f, hf⟩ := GH74.Filter.exists_injective_of_commuting_involutions u
+    (fun i => by rw [sq]; exact hsq i) (fun i j => hcomm i j) hker
+  refine exists_isElemAbelian_of_injective (p := 2) (A := Fin r → Multiplicative (ZMod 2))
+    (fun a b => mul_comm a b) (fun a => ?_) (GH74.Filter.card_pi_zmod_two r) f hf
+  funext i
+  rw [Pi.pow_apply, Pi.one_apply]
+  apply Multiplicative.toAdd.injective
+  rw [toAdd_pow, toAdd_one]
+  generalize Multiplicative.toAdd (a i) = z
+  revert z
+  decide
+
+end CFSG.RankThree.PartTwo.Sec21.Item21Early2Proof
+
+namespace CFSG.RankThree.PartTwo.Sec21.Item21Early2Proof
+
+public theorem elemAbelian_units_two {R' : Type*} [Monoid R'] (S : Submonoid R') {r : ℕ}
+    (x : Fin r → R') (hxS : ∀ i, x i ∈ S) (hsq : ∀ i, x i * x i = 1)
+    (hcomm : ∀ i j, x i * x j = x j * x i)
+    (hker : ∀ a : Fin r → Fin 2, a ≠ 0 → (List.ofFn fun i => x i ^ (a i : ℕ)).prod ≠ 1) :
+    ∃ E : Subgroup Sˣ, Open.IsElemAbelian 2 E ∧ Nat.card E = 2 ^ r := by
+  have h2 : ∀ i, (⟨x i, hxS i⟩ : S) ^ 2 = 1 := fun i => Subtype.ext (by simpa [sq] using hsq i)
+  let u : Fin r → Sˣ := fun i => Units.ofPowEqOne _ 2 (h2 i) (by norm_num)
+  let f : Sˣ →* R' := S.subtype.comp (Units.coeHom S)
+  have hf : ∀ i (n : ℕ), f (u i ^ n) = x i ^ n := fun i n => by
+    rw [map_pow]
+    rfl
+  refine elemAbelian_of_commuting_involutions u (fun i => ?_)
+    (fun i j => Units.ext (Subtype.ext (hcomm i j))) (fun a ha h => hker a ha ?_)
+  · have := Units.pow_ofPowEqOne (h2 i) (by norm_num : 2 ≠ 0)
+    rwa [sq] at this
+  · have := congrArg f h
+    rwa [map_list_prod, List.map_ofFn, map_one, Function.comp_def, funext fun i => hf i _] at this
+
+end CFSG.RankThree.PartTwo.Sec21.Item21Early2Proof

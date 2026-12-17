@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.KCommT
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -14,18 +15,12 @@ variable {G : Type} [Group G]
 
 abbrev BComm (b : G) (Aa : Subgroup G) (c : G) : Prop := b * c * b⁻¹ * c⁻¹ ∈ Aa
 
-theorem conj_eq_of_mem_centralizer {Aa : Subgroup G} {c x : G} (hc : c ∈ centralizer (Aa : Set G))
-    (hx : x ∈ Aa) : c * x * c⁻¹ = x := by
-  have h : x * c = c * x := mem_centralizer_iff.1 hc x hx
-  rw [← h]
-  group
-
 theorem BComm.mul {b : G} {Aa : Subgroup G} {c c' : G} (hc : c ∈ centralizer (Aa : Set G))
     (h1 : BComm b Aa c) (h2 : BComm b Aa c') : BComm b Aa (c * c') := by
   have e : b * (c * c') * b⁻¹ * (c * c')⁻¹ =
       (b * c * b⁻¹ * c⁻¹) * (c * (b * c' * b⁻¹ * c'⁻¹) * c⁻¹) := by group
   show b * (c * c') * b⁻¹ * (c * c')⁻¹ ∈ Aa
-  rw [e, conj_eq_of_mem_centralizer hc h2]
+  rw [e, conj_self_eq_of_centralizes hc h2]
   exact Aa.mul_mem h1 h2
 
 variable [Finite G] {L R : Subgroup G} {t : G} {S A B Aa : Subgroup G} {z b : G}
@@ -89,7 +84,7 @@ theorem ThCyc.mem_Aa_or_mul_t {y : G} (hy : y ∈ Csub A Aa t) (h1 : theta t y =
   have hyW : y ∈ centralizer ((W5 A t : Subgroup G) : Set G) ⊓ centralizer (Aa : Set G) :=
     ⟨(H.theta_eq_one_iff W hy.1).1 h1, hy.2⟩
   obtain ⟨x, hx, k, rfl⟩ := (H.mem_centralizer_W5_inf_centralizer_Aa_iff W W2).1 hyW
-  rcases zpow_eq_one_or_self H.sq_t k with h | h
+  rcases rankBound_zpow_cases H.sq_t k with h | h
   · left
     rw [h, mul_one]
     exact hx
@@ -140,7 +135,7 @@ theorem ThCyc.bComm_mul_of_not {c c' : G} (hc : c ∈ Csub A Aa t) (hc' : c' ∈
   have hct : c * t * c⁻¹ = theta t c * t := by
     simp only [theta]
     group
-  have hcx' : c * x' * c⁻¹ = x' := conj_eq_of_mem_centralizer hc.2 hx'
+  have hcx' : c * x' * c⁻¹ = x' := conj_self_eq_of_centralizes hc.2 hx'
   have e2 : x * t * (c * (x' * t) * c⁻¹) = x * t * (c * x' * c⁻¹) * (c * t * c⁻¹) := by group
   rw [e2, hcx', hct]
   have htx' : t * x' = x' * t := H.comm_of_mem_L (W.B_le (W2.Aa_le hx'))
@@ -268,7 +263,7 @@ theorem ThCyc.Bp_comm_mem_Aa {r : G} (hr : r ∈ Bp A t) {c : G} (hc : c ∈ Csu
         (c0 * (b * c * b⁻¹ * c⁻¹) * c0⁻¹) * (c0 * c * c0⁻¹ * c⁻¹) := by group
     rw [e]
     refine Aa.mul_mem ?_ (H.comm_mem_Aa W W2 hc0 hc)
-    rw [conj_eq_of_mem_centralizer hc0.2 (H.bcomm_mem_Aa W W2 hc)]
+    rw [conj_self_eq_of_centralizes hc0.2 (H.bcomm_mem_Aa W W2 hc)]
     exact H.bcomm_mem_Aa W W2 hc
 
 end

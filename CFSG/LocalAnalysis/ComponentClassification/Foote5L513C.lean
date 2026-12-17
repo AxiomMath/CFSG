@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L513B
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public noncomputable section
 
@@ -28,7 +29,7 @@ theorem false_of_inner_L513 (hD : Foote5AutData 𝕊 Lin)
     False := by
   classical
   have hsN := mem_normalizer_of_card_eq_two_mul h.ST hT2 hsT
-  have hss : s * s ∈ S := mul_mem_of_card_eq_two_mul h.ST hT2 hsT hsT hsS hsS
+  have hss : s * s ∈ S := mul_mem_of_index_two h.ST hT2 hsT hsT hsS hsS
   have ht2 := h.t_mul_self
   have hz2 := h.z_mul_self
   have hy2 : y * y = 1 := by
@@ -81,16 +82,16 @@ theorem false_of_inner_L513 (hD : Foote5AutData 𝕊 Lin)
   have hsy₁S : s * y₁ * s⁻¹ ∈ S := (mem_normalizer_iff.mp hsN y₁).mp hy₁S
   obtain ⟨q', hq', r', hr', hqr'⟩ := h.exists_mul_of_inner ε hsy₁S hinn
   have hQ's : s⁻¹ * q' * s ∈ conjugate Q s⁻¹ := by
-    rw [mem_conjugate_iff, inv_inv, show s⁻¹ * (s⁻¹ * q' * s) * s = (s * s)⁻¹ * q' * (s * s) by
+    rw [SolAltLit.mem_conjugate_iff_conj, inv_inv, show s⁻¹ * (s⁻¹ * q' * s) * s = (s * s)⁻¹ * q' * (s * s) by
       group]
     have h1 := h.conj_mem_Q (inv_mem hss) hq'
     rwa [inv_inv] at h1
   have hr's : s⁻¹ * r' * s ∈ conjugate (S ⊓ L) s := by
-    rw [mem_conjugate_iff, show s * (s⁻¹ * r' * s) * s⁻¹ = r' by group]
+    rw [SolAltLit.mem_conjugate_iff_conj, show s * (s⁻¹ * r' * s) * s⁻¹ = r' by group]
     exact hr'
   have hRQ' : ∀ ρ ∈ S ⊓ L, ρ ∈ conjugate Q s⁻¹ := fun ρ hρ => by
-    rw [mem_conjugate_iff, inv_inv]
-    exact hRsQ (by rw [mem_conjugate_iff, show s * (s⁻¹ * ρ * s) * s⁻¹ = ρ by group]; exact hρ)
+    rw [SolAltLit.mem_conjugate_iff_conj, inv_inv]
+    exact hRsQ (by rw [SolAltLit.mem_conjugate_iff_conj, show s * (s⁻¹ * ρ * s) * s⁻¹ = ρ by group]; exact hρ)
   obtain ⟨-, hQQ'⟩ := h.conjugate_Q_inv_facts_L513 hsN hsT hz
   have hQ'bot := h.inf_conjugate_Q_inv_L513 hsT hz
   have hy₁eq : y₁ = (s⁻¹ * q' * s) * (s⁻¹ * r' * s) := by
@@ -110,7 +111,7 @@ theorem false_of_inner_L513 (hD : Foote5AutData 𝕊 Lin)
   have hdiag : y₁ ∈ S ⊓ L ⊔ conjugate (S ⊓ L) s := by
     rw [hy₁, ← hkey]
     rw [hQQ' _ hr'Q _ (hRQ' r₁ hr₁)]
-    exact mul_mem (mem_sup_left hr₁) (mem_sup_right hr's)
+    exact mul_mem (Subgroup.mem_sup_left hr₁) (Subgroup.mem_sup_right hr's)
   obtain ⟨c, hc⟩ := isConj_iff.mp hzy₁
   have h1 : c⁻¹⁻¹ * z * c⁻¹ = y₁ := by rw [inv_inv, hc]
   rw [← h1] at hdiag hy₁R hy₁Rs
@@ -126,7 +127,7 @@ theorem false_of_field_L513 (hD : Foote5AutData 𝕊 Lin)
     (hxlin : actG L ε x ∉ Lin) : False := by
   classical
   have hsN := mem_normalizer_of_card_eq_two_mul h.ST hT2 hsT
-  have hss : s * s ∈ S := mul_mem_of_card_eq_two_mul h.ST hT2 hsT hsT hsS hsS
+  have hss : s * s ∈ S := mul_mem_of_index_two h.ST hT2 hsT hsT hsS hsS
   have hx2 : x * x = 1 := by
     obtain ⟨c, rfl⟩ := isConj_iff.mp hzx
     rw [show c * z * c⁻¹ * (c * z * c⁻¹) = c * (z * z) * c⁻¹ by group, h.z_mul_self]
@@ -168,11 +169,11 @@ theorem false_of_field_L513 (hD : Foote5AutData 𝕊 Lin)
   have hyS : s * u' * s⁻¹ ∈ S := (mem_normalizer_iff.mp hsN u').mp hcS
   have hzy : IsConj z (s * u' * s⁻¹) := hzu'.trans (isConj_iff.mpr ⟨s, rfl⟩)
   have hyR : s * u' * s⁻¹ ∉ S ⊓ L := fun h1 => hu'lin (by
-    have h2 : u' ∈ Q := hRsQ (by rw [mem_conjugate_iff]; exact h1)
+    have h2 : u' ∈ Q := hRsQ (by rw [SolAltLit.mem_conjugate_iff_conj]; exact h1)
     rw [(h.actG_eq_one_iff_mem_Q ε hcS).mpr h2]
     exact one_mem _)
   have hyRs : s * u' * s⁻¹ ∉ conjugate (S ⊓ L) s := fun h1 => hu'lin (by
-    rw [mem_conjugate_iff] at h1
+    rw [SolAltLit.mem_conjugate_iff_conj] at h1
     have h2 : u' ∈ S ⊓ L := by
       have h3 := mem_inf.mp h1
       refine mem_inf.mpr ⟨hcS, ?_⟩

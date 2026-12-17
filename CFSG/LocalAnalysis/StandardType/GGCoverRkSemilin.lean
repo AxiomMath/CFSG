@@ -60,7 +60,7 @@ private theorem exists_comp_eq_of_model {K : Type} [Field K] [Finite K] {d n : �
     rw [MonoidHom.mem_ker] at hu ⊢
     have hc : u ∈ Subgroup.center ↥(unitarySU 2 n K d) := by
       obtain ⟨c, hc⟩ := hM.ker u hu
-      exact SmallU.mem_center_of_scalar hc
+      exact ggQTUf_scalar_mem_center hc
     have hcent : InndiagSU.projU n d K u ∈
         Subgroup.center (LargeEvenProj (LargeEvenSUGroup (Fin d) K (2 ^ n))) :=
       Subgroup.map_center_le_center (f := InndiagSU.projU n d K) (InndiagSU.projU_surjective)

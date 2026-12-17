@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Recognition.Stroth.Str83G4S1B7
 public import CFSG.Quasithin.Recognition.Stroth.Str86Q1EqDisp
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -158,7 +160,7 @@ private theorem s1c_relIndex_mul_le {H U W L N A : Subgroup G} (hUH : U ≤ H) (
     calc (centralizerMod W L A).relIndex L = (centralizerMod W N A).relIndex L := by
           rw [← hCL, Subgroup.inf_relIndex_right]
       _ ≤ (centralizerMod W N A).relIndex (centralizerMod L N A) :=
-          Subgroup.relIndex_le_of_le_right hLD (D15Proof.relIndex_ne_zero _ _)
+          Subgroup.relIndex_le_of_le_right hLD (relIndex_ne_zero_of_finite' _ _)
   calc (centralizerMod W L A).relIndex L * (centralizerMod L N A).relIndex N
       ≤ (centralizerMod W N A).relIndex (centralizerMod L N A) *
           (centralizerMod L N A).relIndex N := Nat.mul_le_mul_right _ h1
@@ -242,27 +244,6 @@ private theorem s1c_s_le_normalizer_q1 (L1 L2 S : Subgroup G) :
 private theorem s1c_q2_le_normalizer_q1
     (hfr : Str83G4Frame L1 L2 S a) : Q2 L1 L2 S ≤ Subgroup.normalizer (Q1 L1 L2 S : Set G) :=
   (str83G4_q2_le_s hfr).trans (s1c_s_le_normalizer_q1 L1 L2 S)
-
-private theorem s1c_suzukiU_not_isMulCommutative
-    {K : Type} [Field K] [Finite K] {a : ℕ} (ha : 1 ≤ a)
-    (hK : Nat.card K = 2 ^ (2 * a + 1)) :
-    ¬ IsMulCommutative (suzukiU a K) := by
-  intro hcomm
-  have hbot : commutator ↥(suzukiU a K) = ⊥ :=
-    (commutator_eq_bot_iff (↥(suzukiU a K))).mpr hcomm
-  have hz0 : suzukiSElt a K 0 (1 : K) ∈ suzukiZ0 a K :=
-    (mem_suzukiZ0_iff hK).mpr ⟨1, rfl⟩
-  have hU : suzukiSElt a K 0 (1 : K) ∈ suzukiU a K :=
-    suzukiZ0_le_suzukiU hz0
-  have hmem : (⟨suzukiSElt a K 0 (1 : K), hU⟩ : suzukiU a K) ∈
-      (suzukiZ0 a K).subgroupOf (suzukiU a K) :=
-    Subgroup.mem_subgroupOf.mpr hz0
-  rw [← commutator_suzukiU hK ha, hbot] at hmem
-  have h1 : (⟨suzukiSElt a K 0 (1 : K), hU⟩ : suzukiU a K) = 1 :=
-    Subgroup.mem_bot.mp hmem
-  have hcoe : suzukiSElt a K 0 (1 : K) = suzukiSElt a K 0 (0 : K) := by
-    simpa [suzukiSElt_zero_zero hK] using congrArg Subtype.val h1
-  exact one_ne_zero ((suzukiSElt_inj.mp hcoe).2)
 
 private theorem s1c_szSbar_equiv_quotient
     [(Q1 L1 L2 S).subgroupOf S |>.Normal] (hfr : Str83G4Frame L1 L2 S a) :
@@ -364,7 +345,7 @@ private theorem s1c_false_of_commutator_le
   have hSNQ1 := s1c_s_le_normalizer_q1 L1 L2 S
   have hQ2NQ1 := s1c_q2_le_normalizer_q1 hfr
   have hQ2NR : Q2 L1 L2 S ≤ Subgroup.normalizer (Q1 L1 L2 S ⊓ Q2 L1 L2 S : Set G) :=
-    Subgroup.le_normalizer_inf hQ2NQ1 (Subgroup.le_normalizer (H := Q2 L1 L2 S))
+    section13_le_normalizer_inf hQ2NQ1 (Subgroup.le_normalizer (H := Q2 L1 L2 S))
   have : (Q1 L1 L2 S ⊓ Q2 L1 L2 S).subgroupOf (Q2 L1 L2 S) |>.Normal :=
     Subgroup.normal_subgroupOf_of_le_normalizer hQ2NR
   have : (Q1 L1 L2 S).subgroupOf S |>.Normal :=
@@ -379,49 +360,18 @@ private theorem s1c_false_of_commutator_le
     exact hcomm (Subgroup.commutator_mem_commutator x.2 y.2)
   obtain ⟨eQR⟩ := s1c_Q2R_equiv_SQ1 hfr hQ
   have hScomm : IsMulCommutative (↥S ⧸ (Q1 L1 L2 S).subgroupOf S) :=
-    CFSG.QuasiDihedralFusion.isMulCommutative_of_mulEquiv eQR hQcomm
+    LocalAnalysis.WeakClosure81.fourFive_isMulCommutative_of_mulEquiv eQR hQcomm
   obtain ⟨eS⟩ := s1c_szSbar_equiv_quotient hfr
   have hszcomm : IsMulCommutative (szSbar L1 L2 S) :=
-    CFSG.QuasiDihedralFusion.isMulCommutative_of_mulEquiv eS.symm hScomm
+    LocalAnalysis.WeakClosure81.fourFive_isMulCommutative_of_mulEquiv eS.symm hScomm
   have hK : Nat.card (GaloisField 2 (2 * a + 1)) = 2 ^ (2 * a + 1) :=
     GaloisField.card 2 (2 * a + 1) (by omega)
   obtain ⟨e, he⟩ := str83G4_exists_equiv_sylow hK hfr
   let eSU : szSbar L1 L2 S ≃* suzukiU a (GaloisField 2 (2 * a + 1)) :=
     (e.subgroupMap (szSbar L1 L2 S)).trans (MulEquiv.subgroupCongr he)
   have hUcomm : IsMulCommutative (suzukiU a (GaloisField 2 (2 * a + 1))) :=
-    CFSG.QuasiDihedralFusion.isMulCommutative_of_mulEquiv eSU hszcomm
-  exact s1c_suzukiU_not_isMulCommutative ha hK hUcomm
-
-private theorem s1c_Q1_relIndex_S
-    (hfr : Str83G4Frame L1 L2 S a) :
-    (Q1 L1 L2 S).relIndex S = (2 ^ (2 * a + 1)) ^ 2 := by
-  have hQ1S := str83G4_q1_le_s hfr
-  obtain ⟨hF, hB, ha, ⟨e⟩, -, -⟩ := hfr
-  have hS1 : S = (S ⊓ L1) ⊔ Q1 L1 L2 S :=
-    eq_sup_pCoreOf_of_bender_left hF.1 hB (Or.inl ⟨a, ha, ⟨e⟩⟩)
-  let Q : Subgroup G := Q1 L1 L2 S
-  let P : Subgroup G := P1 L1 L2 S
-  let S1 : Subgroup G := S ⊓ L1
-  change Q.relIndex S = (2 ^ (2 * a + 1)) ^ 2
-  have hS1P : S1 ≤ P := (inf_le_right : S ⊓ L1 ≤ L1).trans le_sup_left
-  have hS1N : S1 ≤ Subgroup.normalizer (Q : Set G) :=
-    hS1P.trans (le_normalizer_pCoreOf 2 P)
-  have hsup : S1 ⊔ Q = S := hS1.symm
-  have hrel : Q.relIndex S = Q.relIndex S1 := by
-    have h := CFSG.QuasithinUnique.C5.relIndex_sup_eq_of_le_normalizer
-      (A := S1) (B := Q) hS1N
-    rwa [hsup] at h
-  rw [hrel]
-  rw [← Subgroup.inf_relIndex_right Q S1]
-  have hinf : Q ⊓ S1 = pCoreOf 2 L1 := by
-    have h1 : Q ⊓ S1 = L1 ⊓ Q := by
-      change Q ⊓ (S ⊓ L1) = L1 ⊓ Q
-      rw [inf_comm Q (S ⊓ L1), inf_assoc,
-        inf_eq_right.mpr (show L1 ⊓ Q ≤ S from inf_le_right.trans hQ1S)]
-    rw [h1]
-    exact str86_inf_p1_q1 (L1 := L1) (L2 := L2) (S := S) hF
-  rw [hinf]
-  exact relIndex_pCoreOf_sylow_sz ha e hF.1.h1.sylow
+    LocalAnalysis.WeakClosure81.fourFive_isMulCommutative_of_mulEquiv eSU hszcomm
+  exact suzukiU_not_isMulCommutative ha hK hUcomm
 
 private theorem s1c_relIndex_Q2
     (hfr : Str83G4Frame L1 L2 S a) (hQ : Q1 L1 L2 S ⊔ Q2 L1 L2 S = S) :
@@ -465,7 +415,7 @@ theorem str83G4_s1_false_of_r0
   have hdisp' : (centralizerMod R₀ (Q2 L1 L2 S) (Subgroup.zpowers t)).relIndex (Q2 L1 L2 S) ≤
       (2 ^ (2 * a + 1)) ^ 2 := by
     rw [← hindex]
-    exact Subgroup.relIndex_le_of_le_left hdisp (D15Proof.relIndex_ne_zero _ _)
+    exact Subgroup.relIndex_le_of_le_left hdisp (relIndex_ne_zero_of_finite' _ _)
   have hD2H : d.D2 ≤ u3H L1 L2 S := by
     rw [hsup2]
     exact (d.hD2hall.1.trans (F1.borelOf_le L2 S)).trans le_sup_left

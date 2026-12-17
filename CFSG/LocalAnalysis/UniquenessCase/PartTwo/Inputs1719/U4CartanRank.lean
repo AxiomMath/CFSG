@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.I294K29Exc
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.LieBorelTorus
 public import CFSG.RankThree.CentralLiftU.UnitaryTorusWeylEven
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87U4SvEngLift
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -319,7 +320,7 @@ theorem k_U4CartanRank_holds : K_U4CartanRank := by
       (U4Proof.u4q n ^ 3 + 1) * (U4Proof.u4q n ^ 4 - 1) := by
     calc Nat.card Y = Nat.card (hypSU h 2 0) := (Nat.card_congr e.toEquiv).symm
       _ = (2 ^ n) ^ 6 * ((2 ^ n) ^ 2 - 1) * ((2 ^ n) ^ 3 + 1) * ((2 ^ n) ^ 4 - 1) :=
-        CFSG.GH74.GLS.Stage2.Signalizer.Odd87.card_hypSU_four h
+        K330Cfg.k330c_card_hypSU_four h
   have hTcard : Nat.card (hypTorus h 2 0) =
       (U4Proof.u4q n - 1) * (U4Proof.u4q n ^ 2 - 1) :=
     U4Proof.card_hypTorus_two h hq2
@@ -375,14 +376,14 @@ theorem k_U4CartanRank_holds : K_U4CartanRank := by
   have hfacY : (Nat.card Y).factorization r = 2 * (U4Proof.u4q n - 1).factorization r := by
     rw [hYcard]
     rw [Nat.factorization_mul (mul_ne_zero (mul_ne_zero hq6n hq2n) hq3n) hq4n,
-      Finsupp.add_apply,
-      Nat.factorization_mul (mul_ne_zero hq6n hq2n) hq3n, Finsupp.add_apply,
-      Nat.factorization_mul hq6n hq2n, Finsupp.add_apply,
-      Nat.factorization_pow, Finsupp.smul_apply, hqzero, hq2fac, hq3fac, hq4fac]
+      add_apply,
+      Nat.factorization_mul (mul_ne_zero hq6n hq2n) hq3n, add_apply,
+      Nat.factorization_mul hq6n hq2n, add_apply,
+      Nat.factorization_pow, smul_apply, hqzero, hq2fac, hq3fac, hq4fac]
     ring
   have hfacT : (Nat.card (hypTorus h 2 0)).factorization r =
       2 * (U4Proof.u4q n - 1).factorization r := by
-    rw [hTcard, Nat.factorization_mul hq1n hq2n, Finsupp.add_apply, hq2fac]
+    rw [hTcard, Nat.factorization_mul hq1n hq2n, add_apply, hq2fac]
     ring
   have hfacT' : (Nat.card (normalizerQuotient S)).factorization r =
       2 * (U4Proof.u4q n - 1).factorization r := by

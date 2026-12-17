@@ -22,7 +22,7 @@ theorem fixV_inf_eq_sup [Finite V] {X A B₁ B₂ : Subgroup (MulAut V)} (hA : I
   have e1 := (CFSG.GroupTheory.card_sup_mul_card_inf_of_commute B₁ B₂
     (fun x hx y hy => hc x (h₁ hx) y (h₂ hy))).1
   have e2 := card_sup_mul_card_inf (fixV B₁) (fixV B₂)
-  rw [← fixV_sup] at e2
+  rw [← RankThree.S4Free.Stell.fixV_sup_eq_inf] at e2
   have hpos : 0 < Nat.card ↥(fixV (B₁ ⊔ B₂)) := Nat.card_pos
   have hpos' : 0 < Nat.card ↥(B₁ ⊔ B₂) * Nat.card ↥(B₁ ⊓ B₂) :=
     Nat.mul_pos Nat.card_pos Nat.card_pos
@@ -47,7 +47,7 @@ theorem fixV_Bv_le [Finite V] {X A : Subgroup (MulAut V)} (hA : IsFFStarOffender
   intro w hw
   obtain ⟨a, ha, u, hu, rfl⟩ := exists_cv_mul_of_mem_fixV_Bv hA v hw
   rw [cv_eq]
-  exact Subgroup.mul_mem_sup (G6.mem_commV_of_mem ha v) hu
+  exact Subgroup.mul_mem_sup (AGLEmbeddingD2.GN.mem_commV_gen' ha v) hu
 
 theorem fixV_inf_Bv_finset_le [Finite V] {X A : Subgroup (MulAut V)} (hA : IsFFStarOffender X A)
     (S : Finset V) : fixV (A ⊓ ⨅ v ∈ S, B1.Bv A v) ≤ commV A ⊔ fixV A := by
@@ -73,7 +73,7 @@ theorem top_le_commV_sup_fixV [Finite V] {X A : Subgroup (MulAut V)} (hA : IsFFS
     have h3 : A2sub A = A ⊓ ⨅ v : V, B1.Bv A v := rfl
     rw [← h]
     simp [h3]
-  rw [h2, B1.fixV_bot] at h1
+  rw [h2, S146zU.UF0.fixV_bot] at h1
   exact h1
 
 section Nilpotent
@@ -91,7 +91,7 @@ theorem map_subtype_commV_autSub {A : Subgroup (MulAut V)} {U : Subgroup V} (hA 
   · refine (Subgroup.closure_le _).2 ?_
     rintro _ ⟨g, hg, w, hw, rfl⟩
     exact ⟨resHom U ⟨g, hA hg⟩ ⟨w, hw⟩ * ⟨w, hw⟩⁻¹,
-      G6.mem_commV_of_mem (mem_autSub.2 ⟨⟨g, hA hg⟩, hg, rfl⟩) _, rfl⟩
+      AGLEmbeddingD2.GN.mem_commV_gen' (mem_autSub.2 ⟨⟨g, hA hg⟩, hg, rfl⟩) _, rfl⟩
 
 theorem commSub_ne_self [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {A : Subgroup (MulAut V)}
     (hA2 : ∀ a ∈ A, a ^ 2 = 1) {W : Subgroup V} (hW : ∀ a ∈ A, ∀ w ∈ W, a w ∈ W)
@@ -146,11 +146,11 @@ theorem A2sub_ne_bot [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {X A : Subgroup (Mul
     intro a ha
     apply MulEquiv.ext
     intro v
-    have : a v * v⁻¹ ∈ commV A := G6.mem_commV_of_mem ha v
+    have : a v * v⁻¹ ∈ commV A := AGLEmbeddingD2.GN.mem_commV_gen' ha v
     rw [hU, Subgroup.mem_bot, mul_inv_eq_one] at this
     exact this
   · refine commSub_ne_self hV hA2 (fun a ha w hw => ?_) hU hcomm
-    refine G6.apply_mem_commV (k := a) (fun x hx => ?_) hw
+    refine commV_apply_mem_of_normalizes (c := a) (fun x hx => ?_) hw
     rw [hc a ha x hx, mul_assoc, mul_inv_cancel, mul_one]
     exact hx
 

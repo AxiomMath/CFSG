@@ -25,7 +25,21 @@ public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerImageComp
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerPreimages
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerRestrictionCompletion
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFourPresentation
-public import CFSG.LocalAnalysis.SignalizerFunctor
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+public import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+public import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+public import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+public import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+public import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+public import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+public import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -35,20 +49,6 @@ open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
   CFSG.ComponentClassification.UnbalancedCorr CFSG.ComponentClassification.UnbalancedGS
 
 variable {G : Type} [Group G]
-
-theorem map_centralizer_subtype (M : Subgroup G) (a : M) :
-    (centralizer ({a} : Set M)).map M.subtype = M ⊓ centralizer ({(a : G)} : Set G) := by
-  ext y
-  simp only [mem_map, mem_inf, mem_centralizer_singleton_iff, subtype_apply]
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    exact ⟨z.2, congrArg Subtype.val hz⟩
-  · rintro ⟨hyM, hy⟩
-    exact ⟨⟨y, hyM⟩, Subtype.ext hy, rfl⟩
-
-theorem map_subgroupOf_subtype {M J : Subgroup G} (hJM : J ≤ M) :
-    (J.subgroupOf M).map M.subtype = J := by
-  rw [subgroupOf_map_subtype, inf_eq_left.mpr hJM]
 
 theorem map_conjugate_subtype (M : Subgroup G) (K : Subgroup M) (g : M) :
     (conjugate K g).map M.subtype = conjugate (K.map M.subtype) (g : G) := by
@@ -70,7 +70,7 @@ theorem isPComponent_centralizer_subgroupOf [Finite G] {M J : Subgroup G} {a : G
     exact Subtype.ext (mem_centralizer_singleton_iff.mp (hJa (mem_subgroupOf.mp hj)))
   refine ⟨hle, ?_⟩
   rw [← CatFactsSp4.isPComponent_map_subgroupOf_iff 2 M.subtype M.subtype_injective hle,
-    map_subgroupOf_subtype hJM, map_centralizer_subtype]
+    map_subgroupOf_subtype hJM, fi24OutR_map_centralizer]
   exact CatalogueBPrimeJoin.pComponent_subgroupOf_of_le (le_inf hJM hJa) inf_le_right hJ
 
 theorem mem_oddIn_centralizer_subgroupOf [Finite G] {M : Subgroup G} {x : G} (hxM : x ∈ M)
@@ -96,7 +96,7 @@ theorem mem_oddIn_centralizer_subgroupOf [Finite G] {M : Subgroup G} {x : G} (hx
     have h1 : Nat.card D ∣ Nat.card (oddIn (centralizer ({x} : Set G))) := by
       rw [← card_map_of_injective M.subtype_injective, subgroupOf_map_subtype]
       exact card_dvd_of_le inf_le_left
-    exact Odd.of_dvd_nat (odd_card_map_pPrimeCore _) h1
+    exact Odd.of_dvd_nat (UnbalancedGS.odd_card_map_pPrimeCore_two _) h1
   exact le_map_pPrimeCore hDH hnorm hodd (mem_subgroupOf.mpr (by simpa using hd))
 
 theorem oddIn_inf_le_normalizer (hSol : SolomonCommutingCoreInput) {X : Type} [Group X]
@@ -125,15 +125,6 @@ theorem oddIn_inf_le_normalizer (hSol : SolomonCommutingCoreInput) {X : Type} [G
     rwa [centralizer_zpowers_eq]
   have h3 := (h2 L hLu' hL').1
   rwa [centralizer_zpowers_eq, centralizer_zpowers_eq] at h3
-
-theorem commutator_le_left_of_le_normalizer {H K : Subgroup G}
-    (hK : K ≤ normalizer (H : Set G)) : ⁅H, K⁆ ≤ H := by
-  rw [commutator_le]
-  intro h hh k hk
-  rw [commutatorElement_def]
-  have h1 : k * h⁻¹ * k⁻¹ ∈ H := (mem_normalizer_iff.mp (hK hk) h⁻¹).mp (inv_mem hh)
-  rw [show h * k * h⁻¹ * k⁻¹ = h * (k * h⁻¹ * k⁻¹) by group]
-  exact mul_mem hh h1
 
 theorem gsUnbalancingTriple_subgroupOf [Finite G] (hSol : SolomonCommutingCoreInput)
     {M J : Subgroup G} {a x : G} (h : GSUnbalancingTriple a x J) (haM : a ∈ M) (hxM : x ∈ M)
@@ -177,13 +168,13 @@ theorem gsUnbalancingTriple_subgroupOf [Finite G] (hSol : SolomonCommutingCoreIn
 theorem isL34Type_subgroupOf {M J : Subgroup G} (hJM : J ≤ M)
     (h : IsL34Type (J ⧸ Open.fusionZStar J)) :
     IsL34Type (J.subgroupOf M ⧸ Open.fusionZStar (J.subgroupOf M)) :=
-  GSThmB.OddQuot.lieModel_of_equiv
+  Blueprint.LieModel.of_mulEquiv
     (Sol78.fusionZStarQuotCongr (subgroupOfEquivOfLe hJM).symm) h
 
 theorem isL34Type_map_subtype {M : Subgroup G} {K : Subgroup M}
     (h : IsL34Type (K ⧸ Open.fusionZStar K)) :
     IsL34Type (K.map M.subtype ⧸ Open.fusionZStar (K.map M.subtype)) :=
-  GSThmB.OddQuot.lieModel_of_equiv
+  Blueprint.LieModel.of_mulEquiv
     (Sol78.fusionZStarQuotCongr (K.equivMapOfInjective M.subtype M.subtype_injective)) h
 
 theorem exists_component_of_unbalancedKGroup [Finite G] (hKG : L34UnbalancedKGroupInput)
@@ -196,7 +187,7 @@ theorem exists_component_of_unbalancedKGroup [Finite G] (hKG : L34UnbalancedKGro
         (Nonempty (K ⧸ pPrimeCore 2 K ≃* Blueprint.NativeSporadic.He) ∧ J ≤ K ⊔ oddIn M) ∨
         (IsL34Type (K ⧸ Open.fusionZStar K) ∧ conjugate K a ≠ K ∧
           J ≤ K ⊔ conjugate K a ⊔ oddIn M)) := by
-  have hM' : SectionRank.IsKGroupCat ↥M := isKGroupCat_of_ne_top hK hM
+  have hM' : SectionRank.IsKGroupCat ↥M := EvenSporadicStandard.HSStd.Zassenhaus.isKGroupCat_of_kProper_aux hK hM
   obtain ⟨K, hKc, hcase⟩ := hKG ↥M hM' ⟨a, haM⟩ ⟨x, hxM⟩ (J.subgroupOf M)
     (gsUnbalancingTriple_subgroupOf hSol h haM hxM hJM hDM) (isL34Type_subgroupOf hJM hL34)
   set K' : Subgroup G := K.map M.subtype with hK'

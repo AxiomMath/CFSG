@@ -104,8 +104,6 @@ theorem exists_smul_three (δ : Delta) : ∃ p : P2, p • (⟨3, by decide⟩ :
   simp only at hd
   omega
 
-theorem B1_comp_swap_not_mem : B 1 ∘ ⇑(Equiv.swap (0 : Fin 24) 1) ∉ C := by decide
-
 theorem eq_one_of_fix_two {x : P2}
     (hfix : ∀ i : Fin 24, 2 < (i : ℕ) → ((x : AutPerm) : Equiv.Perm (Fin 24)) i = i) : x = 1 := by
   set f := ((x : AutPerm) : Equiv.Perm (Fin 24)) with hf
@@ -135,7 +133,7 @@ theorem eq_one_of_fix_two {x : P2}
           (fun e => by rw [e] at hi; simp at hi)]
     have hmem := comp_mem_of_mem_AutPerm (x : AutPerm).2 (B_mem_C 1)
     rw [← hf, hsw] at hmem
-    exact B1_comp_swap_not_mem hmem
+    exact TwoA.swap01_not_mem hmem
 
 theorem P2_normal_isPGroup_eq_bot {X : Subgroup P2} (hn : X.Normal) (h2 : IsPGroup 2 X) :
     X = ⊥ := by
@@ -190,7 +188,7 @@ theorem exists_fixed_ne_one {G : Type*} [Group G] [Finite G] (φ : MulAut G) (h�
         rfl
     rw [key, hφ]
     rfl
-  have hmod := Equiv.Perm.card_compl_support_modEq (p := 2) (n := 2) hσ
+  have hmod := Equiv.Perm.card_compl_supportFinset_modEq (p := 2) (n := 2) hσ
   obtain ⟨k, hk⟩ := h2
   have hk0 : k ≠ 0 := by
     rintro rfl
@@ -201,17 +199,17 @@ theorem exists_fixed_ne_one {G : Type*} [Group G] [Finite G] (φ : MulAut G) (h�
     rw [← Nat.card_eq_fintype_card, hk]
     obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hk0
     rw [pow_succ, Nat.mul_mod_left]
-  have h1 : (1 : H) ∈ σ.supportᶜ := by
-    rw [Finset.mem_compl, Equiv.Perm.mem_support, not_not]
+  have h1 : (1 : H) ∈ σ.supportFinsetᶜ := by
+    rw [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not]
     exact Subtype.ext (map_one φ)
-  have hcard2 : 2 ≤ σ.supportᶜ.card := by
-    have hpos : 0 < σ.supportᶜ.card := Finset.card_pos.2 ⟨1, h1⟩
-    have : σ.supportᶜ.card % 2 = 0 := by
+  have hcard2 : 2 ≤ σ.supportFinsetᶜ.card := by
+    have hpos : 0 < σ.supportFinsetᶜ.card := Finset.card_pos.2 ⟨1, h1⟩
+    have : σ.supportFinsetᶜ.card % 2 = 0 := by
       rw [Nat.ModEq] at hmod
       omega
     omega
   obtain ⟨h, hh, hne1⟩ := Finset.exists_mem_ne hcard2 1
-  rw [Finset.mem_compl, Equiv.Perm.mem_support, not_not] at hh
+  rw [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not] at hh
   exact ⟨h, h.2, fun e => hne1 (Subtype.ext e), congrArg Subtype.val hh⟩
 
 abbrev NQ : Type := Multiplicative (C012 ⧸ ΩIn C012)
@@ -346,12 +344,6 @@ theorem p2Word_append : ∀ w v : List (Fin 6), p2Word (w ++ v) = p2Word v * p2W
   | [], v => by rw [List.nil_append, p2Word, mul_one]
   | k :: w, v => by rw [List.cons_append, p2Word, p2Word_append w v, p2Word, mul_assoc]
 
-theorem arr_checks :
-    p2Arr (wordA ++ wordA ++ wordA ++ wordA) = arrId ∧
-    p2Arr (wordB ++ wordB ++ wordB ++ wordB) = arrId ∧
-    p2Arr (wordB ++ wordA) = p2Arr (wordA ++ wordB) :=
-  Certificates.certificate3043.1
-
 theorem pow_four_eq (g : P2) : g ^ 4 = g * g * g * g := by
   rw [pow_succ, pow_succ, pow_succ, pow_one]
 
@@ -360,7 +352,7 @@ theorem p2A_pow_four : p2A ^ 4 = 1 := by
     rw [p2Word_append, p2Word_append, p2Word_append, pow_four_eq, p2A, mul_assoc, mul_assoc]
   rw [e]
   refine eq_one_of_repPerm ?_
-  rw [← arr_checks.1]
+  rw [← CertificateChecks.Batch3043.arr_checks_0.1]
   exact repPerm_p2Word _
 
 theorem p2B_pow_four : p2B ^ 4 = 1 := by
@@ -368,7 +360,7 @@ theorem p2B_pow_four : p2B ^ 4 = 1 := by
     rw [p2Word_append, p2Word_append, p2Word_append, pow_four_eq, p2B, mul_assoc, mul_assoc]
   rw [e]
   refine eq_one_of_repPerm ?_
-  rw [← arr_checks.2.1]
+  rw [← CertificateChecks.Batch3043.arr_checks_0.2.1]
   exact repPerm_p2Word _
 
 theorem p2A_mul_p2B : p2A * p2B = p2B * p2A := by
@@ -376,7 +368,7 @@ theorem p2A_mul_p2B : p2A * p2B = p2B * p2A := by
   have e2 : p2B * p2A = p2Word (wordA ++ wordB) := by rw [p2Word_append]; rfl
   rw [e1, e2]
   refine eq_of_repPerm (repPerm_p2Word _) ?_
-  rw [arr_checks.2.2]
+  rw [CertificateChecks.Batch3043.arr_checks_0.2.2]
   exact repPerm_p2Word _
 
 theorem fixedChecks : ∀ c : Fin 10 → ZMod 2,

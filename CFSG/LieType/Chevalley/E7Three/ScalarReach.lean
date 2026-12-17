@@ -4,6 +4,7 @@ public import CFSG.LieType.Chevalley.MaxTorusPart
 public import CFSG.LieType.Chevalley.E7Three.ModelKernel
 public import CFSG.LieType.Chevalley.E7Three.ScalarCube
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarNoOffenderExcWeyl
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -145,16 +146,16 @@ theorem exists_conj_scalarWord_mem_of_not_toral [IsAlgClosed L]
   obtain ⟨g₀, hg₀G, hmax⟩ := exists_max_card_inf_torus E
   have := finite_map_conj E g₀
   obtain ⟨c, hcG, hcN, hcS, hcard⟩ := exists_conj_monomial_sylow (ℓ := 2) (p := 3) (by norm_num)
-    halg not_three_dvd_index_modelHomE7 (map_conj_le hEG hg₀G) (map_conj_comm hcomm g₀)
+    halg not_three_dvd_index_modelHomE7 (map_conj_le hEG hg₀G) (mul_comm_of_mem_map_conj_D4 hcomm g₀)
     (map_conj_pow_eq_one hexp g₀)
-  rw [map_conj_map_conj] at hcN hcS hcard
+  rw [ct2_map_map] at hcN hcS hcard
   have hcg₀ : c * g₀ ∈ adjointGroup .E7 L := mul_mem hcG hg₀G
   have := finite_map_conj E (c * g₀)
-  obtain ⟨g, hgG, hlt⟩ := exists_conj_card_torus_lt hζ (map_conj_comm hcomm _)
+  obtain ⟨g, hgG, hlt⟩ := exists_conj_card_torus_lt hζ (mul_comm_of_mem_map_conj_D4 hcomm _)
     (map_conj_pow_eq_one hexp _) hcN hcS
     (fun h => hnt ⟨c * g₀, hcg₀, fun x hx => h ⟨x, hx, rfl⟩⟩)
-    (fun g hg h => hno ⟨g * (c * g₀), mul_mem hg hcg₀, by rwa [map_conj_map_conj] at h⟩)
-  rw [map_conj_map_conj] at hlt
+    (fun g hg h => hno ⟨g * (c * g₀), mul_mem hg hcg₀, by rwa [ct2_map_map] at h⟩)
+  rw [ct2_map_map] at hlt
   have := hmax _ (mul_mem hgG hcg₀)
   omega
 
@@ -169,11 +170,11 @@ theorem exists_conj_cubeE_le_of_not_toral [IsAlgClosed L]
   obtain ⟨g₁, hg₁, hs⟩ := exists_conj_scalarWord_mem_of_not_toral halg hζ hEG hcomm hexp hnt
   have := finite_map_conj E g₁
   obtain ⟨g₂, hg₂, hcube⟩ := Centralizer.exists_conj_cubeE_le_of_scalar_mem hζ
-    (map_conj_le hEG hg₁) (map_conj_comm hcomm g₁) (map_conj_pow_eq_one hexp g₁) hs
+    (map_conj_le hEG hg₁) (mul_comm_of_mem_map_conj_D4 hcomm g₁) (map_conj_pow_eq_one hexp g₁) hs
     (fun ⟨g, hg, h⟩ => hnt ⟨g * g₁, mul_mem hg hg₁, fun x hx => by
       rw [show g * g₁ * x * (g * g₁)⁻¹ = g * (g₁ * x * g₁⁻¹) * g⁻¹ by group]
       exact h _ ⟨x, hx, rfl⟩⟩)
-  rw [map_conj_map_conj] at hcube
+  rw [ct2_map_map] at hcube
   exact ⟨g₂ * g₁, mul_mem hg₂ hg₁, hcube⟩
 
 end Procedure

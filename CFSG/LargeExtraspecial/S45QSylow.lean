@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.S5Defs
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -14,46 +15,6 @@ open Subgroup
 section PGroup
 
 variable {G : Type*} [Group G]
-
-theorem isPGroup_closure_pair {x y : G} (hx : x * x = 1) (hy : y * y = 1) {k : ℕ}
-    (hxy : (x * y) ^ 2 ^ k = 1) : IsPGroup 2 (closure {x, y}) := by
-  have hxi : x⁻¹ = x := inv_eq_of_mul_eq_one_right hx
-  have hyi : y⁻¹ = y := inv_eq_of_mul_eq_one_right hy
-  have hC : IsPGroup 2 (zpowers (x * y)) := by
-    rintro ⟨g, hg⟩
-    obtain ⟨m, rfl⟩ := mem_zpowers_iff.mp hg
-    refine ⟨k, Subtype.ext ?_⟩
-    rw [SubgroupClass.coe_pow, OneMemClass.coe_one, ← zpow_natCast, ← zpow_mul, mul_comm,
-      zpow_mul, zpow_natCast, hxy, one_zpow]
-  have hX : IsPGroup 2 (zpowers x) := by
-    rintro ⟨g, hg⟩
-    obtain ⟨m, rfl⟩ := mem_zpowers_iff.mp hg
-    refine ⟨1, Subtype.ext ?_⟩
-    rw [SubgroupClass.coe_pow, OneMemClass.coe_one, pow_one, ← zpow_natCast, ← zpow_mul,
-      mul_comm, zpow_mul, zpow_natCast, sq, hx, one_zpow]
-  have hconj : ∀ h ∈ zpowers (x * y), x * h * x⁻¹ ∈ zpowers (x * y) := by
-    intro h hh
-    obtain ⟨m, rfl⟩ := mem_zpowers_iff.mp hh
-    have e : x * (x * y) * x⁻¹ = (x * y)⁻¹ := by
-      rw [mul_inv_rev, hxi, hyi, ← mul_assoc, hx, one_mul]
-    rw [← conj_zpow, e]
-    exact zpow_mem (inv_mem (mem_zpowers _)) m
-  have hN : zpowers x ≤ normalizer (zpowers (x * y) : Set G) := by
-    rw [zpowers_le, mem_normalizer_iff]
-    intro h
-    refine ⟨hconj h, fun hh => ?_⟩
-    have := hconj _ hh
-    rwa [hxi, ← mul_assoc, ← mul_assoc, hx, one_mul, mul_assoc, hx, mul_one] at this
-  refine (hX.to_sup_of_normal_right' hC hN).to_le ?_
-  rw [closure_le]
-  intro w hw
-  rcases hw with h | h
-  · rw [h]
-    exact mem_sup_left (mem_zpowers x)
-  · have h' : w = y := h
-    have e : w = x * (x * y) := by rw [← mul_assoc, hx, one_mul, h']
-    rw [e]
-    exact mul_mem (mem_sup_left (mem_zpowers x)) (mem_sup_right (mem_zpowers _))
 
 end PGroup
 
@@ -77,7 +38,7 @@ theorem nonabelianSylowTwo_of_mem [Finite (V ≃ₗ[ZMod 2] V)] {X : Subgroup (V
       rw [h']
       exact hyX
   have hD : IsPGroup 2 ((closure {x, y}).subgroupOf X) :=
-    (isPGroup_closure_pair hx hy hxy).of_equiv (subgroupOfEquivOfLe hDX).symm
+    (isPGroup_closure_pair_involutions hx hy hxy).of_equiv (subgroupOfEquivOfLe hDX).symm
   obtain ⟨T, hDT⟩ := hD.exists_le_sylow
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq X T (hP'.toSylow hidx)
   have key : ∀ w : X, (w : V ≃ₗ[ZMod 2] V) ∈ closure {x, y} →
@@ -109,15 +70,6 @@ theorem nonabelianSylowTwo_of_mem [Finite (V ≃ₗ[ZMod 2] V)] {X : Subgroup (V
 end Sylow
 
 section Index
-
-theorem card_dvd_factorial_index {G : Type*} [Group G] [Finite G] [IsSimpleGroup G]
-    {H : Subgroup G} (hH : H ≠ ⊤) : Nat.card G ∣ H.index.factorial := by
-  have hcore : H.normalCore = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal H.normalCore with h | h
-    · exact h
-    · exact absurd (top_le_iff.mp (h ▸ H.normalCore_le)) hH
-  have h := H.index_normalCore_dvd_factorial_index
-  rwa [hcore, index_bot] at h
 
 end Index
 

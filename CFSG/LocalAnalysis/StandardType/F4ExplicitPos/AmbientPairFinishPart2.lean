@@ -197,10 +197,10 @@ theorem f4_ggRootPosG0_of_arbitrary_root
   have h2β : ¬ IsRoot Tag.F4 (2 • β) := by
     rcases hβmem with rfl | rfl
     · intro h
-      have h1 := eq_one_of_isRoot_nsmul_no117 h
+      have h1 := CFSG.LieType.Steinberg.Adjoint.eq_one_of_isRoot_nsmul h
       norm_num at h1
     · intro h
-      have h1 := eq_one_of_isRoot_nsmul_no117 h
+      have h1 := CFSG.LieType.Steinberg.Adjoint.eq_one_of_isRoot_nsmul h
       norm_num at h1
   obtain ⟨u, hRu, hRmu⟩ :=
     f4_g0_pairLift_adapter (Ω := Ω) n f ψ G0 hG0 hker hcenter β hβ

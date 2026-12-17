@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscIHD4
 public import CFSG.ClassicalInvolution.Asc77.AscIHExact
 public import CFSG.ClassicalInvolution.Asc77.AscIHTwin
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -16,12 +18,6 @@ variable {p f : ℕ} [Fact p.Prime]
 section G2
 
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
-
-private theorem eqOfMapEqOfInjOn {M X : Type*} [Group M] [Group X] (ψ : M →* X) {T : Subgroup M}
-    (hinj : ∀ x ∈ T, ψ x = 1 → x = 1) {x y : M} (hx : x ∈ T) (hy : y ∈ T) (h : ψ x = ψ y) :
-    x = y := by
-  have : x⁻¹ * y = 1 := hinj _ (T.mul_mem (T.inv_mem hx) hy) (by simp [map_mul, map_inv, h])
-  exact inv_mul_eq_one.mp this
 
 theorem false_of_g2_pair_noTwins (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmega p f Ω)
     (hnt : ∀ K ∈ Ω, ∀ K' ∈ twinSet Ω K, K' = K) (D : OmegaLie p f Ω) (i : Fin D.card)
@@ -45,10 +41,10 @@ theorem false_of_g2_pair_noTwins (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOm
   obtain ⟨rR, hrR, hψrR⟩ := hzK.mem
   obtain ⟨rS, hrS, hψrS⟩ := hzJ.mem
   have hrR2 : rR * rR = 1 := by
-    refine eqOfMapEqOfInjOn (D.hom i) hinjR (R.mul_mem hrR hrR) R.one_mem ?_
+    refine eq_of_map_eq_of_injOn (D.hom i) hinjR (R.mul_mem hrR hrR) R.one_mem ?_
     rw [map_mul, hψrR, map_one, hzK.sq]
   have hrS2 : rS * rS = 1 := by
-    refine eqOfMapEqOfInjOn (D.hom i) hinjS (S.mul_mem hrS hrS) S.one_mem ?_
+    refine eq_of_map_eq_of_injOn (D.hom i) hinjS (S.mul_mem hrS hrS) S.one_mem ?_
     rw [map_mul, hψrS, map_one, hzJ.sq]
   have hrR1 : rR ≠ 1 := fun h => hzK.ne_one (by rw [← hψrR, h, map_one])
   have hrS1 : rS ≠ 1 := fun h => hzJ.ne_one (by rw [← hψrS, h, map_one])
@@ -104,10 +100,10 @@ theorem thm4NTBelow_of_citBelow {n : ℕ} (hn : CITBelowU p f n) : Thm4NTBelow p
       rw [hD4'] at h
       exact absurd h.1 (by decide)
     have hcardR : Nat.card R = Nat.card SL(2, GaloisField p f) := by
-      rw [← natCard_map_of_injOn (D.hom i) (D.injOn_fund i hne hR), ← hKR]
+      rw [← card_map_of_ker (D.hom i) (D.injOn_fund i hne hR), ← hKR]
       exact natCard_member hΩ hK
     have hcardS : Nat.card S = Nat.card SL(2, GaloisField p f) := by
-      rw [← natCard_map_of_injOn (D.hom i) (D.injOn_fund i hne hS), ← hJS]
+      rw [← card_map_of_ker (D.hom i) (D.injOn_fund i hne hS), ← hJS]
       exact natCard_member hΩ hJ
     exact d4OrdersDiffer p (D.tag i) (D.rank i) (D.exp i) hD4' (D.admissible i) R hR S hS hconj
       (hcardR.trans hcardS.symm)

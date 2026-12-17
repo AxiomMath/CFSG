@@ -4,6 +4,9 @@ public import CFSG.RankThree.GF2n.Tim78S48PhaseSwap
 public import CFSG.RankThree.GF2n.Tim78S48PhaseWeyl
 import CFSG.GroupTheory.ElemAbelianClosure
 import CFSG.RankThree.GF2n.Tim78Frattini
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -43,10 +46,10 @@ theorem kdata (h48 : Hyp48 M B T g) (hKe : Assembly.IsElemAbelian 2 (kernel48 B 
     H.frattini_eq_B_of_ne H.B_le_T H.T_le_Q H.M_le_normalizer_T H.B_ne_T
   have hWK := H.W_le_kernel h48
   have hXK := H.X_le_normalizer_kernel h48
-  refine ⟨fun a ha b hb => comm_of_isElemAbelian hKe ha hb,
+  refine ⟨fun a ha b hb => ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hKe ha hb,
     fun a ha => CFSG.Open.IsElemAbelian.mul_self_eq_one hKe ha,
     le_inf H.B_le_T ((le_sup_left : B ≤ B ⊔ conjSubgroup g B).trans hWK),
-    le_inf (conjSubgroup_mono_of_le H.B_le_T)
+    le_inf (Stroth80.aux_conj_mono H.B_le_T)
       ((le_sup_right : conjSubgroup g B ≤ B ⊔ conjSubgroup g B).trans hWK), ?_, ?_, ?_,
     fun t ht b hb => H.T_comm_B ht hb, ?_, ?_, ?_⟩
   · intro t ht k hk
@@ -126,7 +129,7 @@ theorem T0_eq (h48 : Hyp48 M B T g) (hP : ¬ conjSubgroup g B ≤ P) (C : Core48
   have hcard : (conjSubgroup g B ⊔ (T ⊓ conjSubgroup g T)).relIndex
       (conjSubgroup g T ⊓ kernel48 B T g) =
       (B ⊔ (T ⊓ conjSubgroup g T)).relIndex (T ⊓ kernel48 B T g) := by
-    rw [← hw1.conj_S, ← H.conj_T0 h48 hw1, relIndex_conjSubgroup]
+    rw [← hw1.conj_S, ← H.conj_T0 h48 hw1, Tim77.relIndex_conjSubgroup_t77]
   have hm : B.relIndex (T ⊓ kernel48 B T g) ≤ Nat.card (GaloisField 2 f) := by
     rw [GaloisField.card 2 f hf0]
     exact H.T0_relIndex_le h48 hP hTK hTgK hf0 D hK₁ hT₀e hrel
@@ -189,8 +192,8 @@ theorem comm_X_kernel (h48 : Hyp48 M B T g)
   have hh' := mem_commSub.mp (hX hh)
   have hAK : T ⊓ conjSubgroup g T ≤ kernel48 B T g := by rw [hKA]; exact le_sup_right
   rw [hKA] at hk
-  obtain ⟨w', hw', a', ha', rfl⟩ := exists_mul_of_mem_sup
-    (le_normalizer_of_comm fun x hx y hy =>
+  obtain ⟨w', hw', a', ha', rfl⟩ := exists_mul_of_sup
+    (shift_le_normalizer_of_comm fun x hx y hy =>
       (Subgroup.mem_centralizer_iff.mp (hAK hx).2 y hy).symm) hk
   have e : ⁅h, w' * a'⁆ = (h * w' * h⁻¹ * w'⁻¹) * w' * ⁅h, a'⁆ * w'⁻¹ := by
     simp only [commutatorElement_def]; group

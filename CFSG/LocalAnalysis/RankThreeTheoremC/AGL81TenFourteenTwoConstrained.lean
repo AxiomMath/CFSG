@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.ConstrainedSLAux2
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.PrimeRecognition
 public import CFSG.LocalAnalysis.EvenBN.Common.Diagonal
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -178,7 +179,7 @@ theorem not_dvd_card_of_layer_eq_bot
   have hJ'Y : J' ≤ Y₀.map ρ := Subgroup.map_mono hJY
   have hSL : StatedSL 2 (ZMod p) ≤ Y₀.map ρ := by
     have : Group.IsPerfect J' :=
-      (CFSG.LocalAnalysis.EvenBN.Common.isPerfect_subgroup_iff_commutator_eq J').mpr hJ'perf
+      (isPerfect_iff_commutator_eq J').mpr hJ'perf
     obtain ⟨-, -, -, -, hdiv, -⟩ := perfect_prime_linear_recognition h.ne_two J' hJ'ne
     by_cases hpJ' : p ∣ Nat.card J'
     · refine le_trans ?_ hJ'Y

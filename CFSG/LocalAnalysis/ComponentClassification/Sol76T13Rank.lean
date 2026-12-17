@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76T13Balanced
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -111,7 +113,7 @@ theorem pRank_le_of_sup_oddCoreIn {Y C : Subgroup G} (hCY : C ≤ Y)
     obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective O' z
     have hy : (y : G) ∈ oddCoreIn Y ⊔ C := by rw [sup_comm, hsup]; exact y.2
     obtain ⟨o, ho, c, hc, he⟩ :=
-      exists_mul_of_mem_sup_normalizer (hCY.trans (le_normalizer_oddCoreIn Y)) hy
+      Quasithin.SBd8.mem_sup_of_le_normalizer (hCY.trans (le_normalizer_oddCoreIn Y)) hy
     obtain ⟨o', ho', rfl⟩ := mem_map.mp ho
     refine ⟨⟨c, hCY hc⟩, by simpa [hC₀, mem_subgroupOf] using hc, ?_⟩
     have hyo : y = o' * ⟨c, hCY hc⟩ := Subtype.ext he
@@ -159,7 +161,7 @@ theorem three_le_pRank_sup_of_isTwoComponentIn {H X Y : Subgroup G} (hX : IsTwoC
       exact mul_mem (mul_mem (mul_mem hxX htX) (inv_mem hxX)) (inv_mem htX)
     exact oddCoreIn_inf_le hX.1 (mem_inf.mpr ⟨h1, h2⟩)
   have key := pRank_succ_le_of_commute (B := C) (M := X ⊔ Y) (inf_le_left.trans le_sup_right)
-    (mem_sup_left htX) ht2 htC htnC
+    (Subgroup.mem_sup_left htX) ht2 htC htnC
   omega
 
 theorem exists_involution_mk_eq {A : Type*} [Group A] [Finite A] (N : Subgroup A) [N.Normal]

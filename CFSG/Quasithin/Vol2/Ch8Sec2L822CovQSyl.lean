@@ -10,10 +10,6 @@ namespace CFSG.Quasithin.H13
 
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
 
-theorem cov_modO2Image_mono {G : Type} [Group G] {Kz A B : Subgroup G} (h : A ≤ B) :
-    modO2Image Kz A ≤ modO2Image Kz B :=
-  Subgroup.map_mono (Subgroup.subgroupOf_mono Kz h)
-
 theorem cov_Q_sylow {G : Type} [Group G] [Finite G] {Gz T Kz : Subgroup G} (hT : IsSylowTwoOf T Gz)
     (hKG : Kz ≤ Gz) (hTK : T ≤ Subgroup.normalizer (Kz : Set G)) :
     IsPGroup 2 (modO2Image Kz (T ⊓ Kz)) ∧ ¬ 2 ∣ (modO2Image Kz (T ⊓ Kz)).index := by

@@ -61,7 +61,7 @@ theorem stab_relIndex_le (F : FanTree Γ G) (R : Arc Γ 8) (h5 : Fan86.valence �
     · have := fix_of_mem_chainGp R.rev.vert 4 hMa hMb 3 g hg (8 - i) (by omega) (by omega)
       rwa [hr, show 8 - (8 - i) = i by omega] at this
   have hP6le : P6 ≤ R.stab G ⊓ K := le_inf hP6fix (hP63.trans hP3K)
-  have hfinK : Finite K := finite_nbrStab F _
+  have hfinK : Finite K := FanTree.finite_nbrStab F _
   have hfin2 : Finite ↥(R.stab G ⊓ K) :=
     Finite.of_injective (Subgroup.inclusion (inf_le_right : _ ≤ K))
       (Subgroup.inclusion_injective _)

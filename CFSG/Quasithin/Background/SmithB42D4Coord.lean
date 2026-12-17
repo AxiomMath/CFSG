@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.SmithB42D4Rel
 public import CFSG.Sporadic.Schreier.J4SSylow
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -22,13 +23,6 @@ macro "ring2" : tactic =>
 section Abstract
 
 variable {G : Type*} [Group G]
-
-theorem swap_of_commute {x y : G} (h : Commute x y) (r : G) : x * (y * r) = y * (x * r) :=
-  h.left_comm r
-
-theorem swap_of_rel {x y z : G} (h : x * y = y * x * z) (r : G) :
-    x * (y * r) = y * (x * (z * r)) := by
-  rw [← mul_assoc, h, mul_assoc, mul_assoc]
 
 theorem conj_eq_of_comm_left {a x W Y : G} (h : ⁅a, x⁆ = W) (hY : W * Y = a) :
     x * a * x⁻¹ = Y := by
@@ -121,11 +115,8 @@ variable {K : Type} [Field K] [CharP K 2]
 
 local notation "Xr" => pinnedX TwistTag.D4.tag K
 
-theorem Xr_mul_self (α : Fin TwistTag.D4.tag.rank → ℤ) (a : K) : Xr α a * Xr α a = 1 := by
-  rw [← pinnedX_add, CharTwo.add_self_eq_zero, pinnedX_zero]
-
 theorem Xr_inv (α : Fin TwistTag.D4.tag.rank → ℤ) (a : K) : (Xr α a)⁻¹ = Xr α a :=
-  inv_eq_of_mul_eq_one_right (Xr_mul_self α a)
+  inv_eq_of_mul_eq_one_right (QuasithinUnique.Lin2.D4Exam.d4_mul_self α a)
 
 end Inv
 
@@ -258,7 +249,7 @@ theorem rel_P_C (e b : K) : Xr d4P e * Xr d4C b = Xr d4C b * Xr d4P e * Xr d4H (
   have h' : Xr d4C b * Xr d4P e = Xr d4H (b * e) * (Xr d4P e * Xr d4C b) := by
     rw [← h]; group
   have h'' : Xr d4P e * Xr d4C b = Xr d4H (b * e) * (Xr d4C b * Xr d4P e) := by
-    rw [h', ← mul_assoc, Xr_mul_self, one_mul]
+    rw [h', ← mul_assoc, QuasithinUnique.Lin2.D4Exam.d4_mul_self, one_mul]
   rw [mul_comm e b, h'', ← mul_assoc, ← hcH.eq, mul_assoc, ← hPH.eq, mul_assoc]
 
 theorem commute_C_ox₃ (a b : K) (σ : K ≃+* K) : Commute (Xr d4C a) (ox₃ σ b) := by
@@ -313,7 +304,7 @@ theorem rel_ox₄_ox₃ (d c : K) : ox₄ σ d * ox₃ σ c = ox₃ σ c * ox₄
   set z := Xr d4H (c * d + σ (c * d) + σ (σ (c * d)))
   have h' : ox₃ σ c * ox₄ σ d = z * (ox₄ σ d * ox₃ σ c) := by rw [← h]; group
   have h'' : ox₄ σ d * ox₃ σ c = z * (ox₃ σ c * ox₄ σ d) := by
-    rw [h', ← mul_assoc, Xr_mul_self, one_mul]
+    rw [h', ← mul_assoc, QuasithinUnique.Lin2.D4Exam.d4_mul_self, one_mul]
   rw [h'', ← mul_assoc, (commute_H_ox₃ _ c σ).eq, mul_assoc, (commute_H_ox₄ _ d σ).eq,
     mul_assoc]
 

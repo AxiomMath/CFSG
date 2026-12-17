@@ -3,6 +3,7 @@ module
 public import CFSG.Certificates.Kernel.Fin76bOm.Restrict
 public import CFSG.Certificates.Kernel.Fin76bOm.TwinSound
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.UCentModel
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -115,7 +116,7 @@ theorem rootFactsFor_of_cent {X C : Subgroup G} {t : G} (hC : C = X ⊓ centrali
     have himg : (rootGroup ↥C ⟨t, htC⟩ ⊓ centralizer ({(⟨β, hβC⟩ : ↥C)} : Set ↥C)).map
         C.subtype = closure (rootSet X t) ⊓ centralizer ({β} : Set G) := by
       rw [Subgroup.map_inf _ _ _ C.subtype_injective, map_rootGroup htC,
-        map_centralizer_subtype hβC, ← inf_assoc, inf_of_le_left (closure_rootSet_le C t), hR]
+        EvenSporadicStandard.M12Std.Rbc.map_centralizer_singleton_subtype hβC, ← inf_assoc, inf_of_le_left (closure_rootSet_le C t), hR]
     refine ⟨β, hCX hβC, congrArg Subtype.val hβt,
       (Subgroup.orderOf_coe (⟨β, hβC⟩ : ↥C)).trans hβ3, ?_, d₁, ?_, d₂, ?_, ?_⟩
     · rw [← himg, Subgroup.card_map_of_injective C.subtype_injective]
@@ -289,7 +290,7 @@ theorem eLabelling_of_enums {n m capW : ℕ} (hn : n < 2 ^ 32)
     apply Subtype.ext
     change (elt (tblMulIdx n El a b) : Equiv.Perm (Fin n)) = (elt a * elt b : ↥X)
     rw [helt _ hc, Subgroup.coe_mul, helt _ ha', helt _ hb']
-    exact ((tblEq_iff_eq (Rep.compT (hEs.rep a ha') (hEs.rep b hb')) (hEs.rep _ hc)).1 hceq).symm
+    exact ((KS.Tbl.tblEq_iff_eq (Rep.compT (hEs.rep a ha') (hEs.rep b hb')) (hEs.rep _ hc)).1 hceq).symm
   · obtain ⟨hpos, h0⟩ := tablePerm_zero_of_enumOK hn hEchk
     apply Subtype.ext
     rw [helt 0 hpos, Subgroup.coe_one]
@@ -301,7 +302,7 @@ theorem eLabelling_of_enums {n m capW : ℕ} (hn : n < 2 ^ 32)
     change (elt (El.findIdx (fun T => tblEq n T tT)) : Equiv.Perm (Fin n)) = tp n tT
     have htIlt' : El.findIdx (fun T => tblEq n T tT) < El.size := htIlt
     rw [helt _ htIlt']
-    exact (tblEq_iff_eq (hEs.rep _ htIlt) (rep_tp hperm)).1 htIeq
+    exact (KS.Tbl.tblEq_iff_eq (hEs.rep _ htIlt) (rep_tp hperm)).1 htIeq
 
 open CFSG.KC.YoshQ
 

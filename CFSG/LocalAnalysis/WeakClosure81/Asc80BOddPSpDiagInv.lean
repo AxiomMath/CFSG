@@ -233,7 +233,7 @@ theorem planeGen_of_involutory_lift {F : Type} [Field F] [Finite F] {r : ℕ} (h
     have hfixE : ∀ e ∈ E, e (proj r F X) = proj r F X := by
       intro e he
       obtain h1 | h1 | h1 | h1 :=
-        SpSeitz.mem_four hE h4 ha hb he ha1 hb1 hab
+        mem_four' hE h4 ha hb he ha1 hb1 hab
       · rw [h1]; rfl
       · rw [h1]; exact hfixA
       · rw [h1]; exact hfixB
@@ -306,16 +306,16 @@ theorem planeGen_of_involutory_lift {F : Type} [Field F] [Finite F] {r : ℕ} (h
         maps_into_left_or_right (P := M) (M := P) (spEnd X) fun m hm => (hpureM m hm).symm
       have hAlin : spEnd a = Matrix.toLin' MA := by
         refine LinearMap.ext fun v => ?_
-        rw [spEnd_apply, Matrix.toLin'_apply, hMAdef]
+        rw [spEnd_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, hMAdef]
       have hXlin : spEnd X = 1 + Matrix.toLin' N := by
         refine LinearMap.ext fun v => ?_
         rw [spEnd_apply, hXcoe]
         calc (1 + N) *ᵥ v = 1 *ᵥ v + N *ᵥ v := by rw [Matrix.add_mulVec]
-          _ = v + (Matrix.toLin' N) v := by rw [Matrix.one_mulVec, Matrix.toLin'_apply]
+          _ = v + (Matrix.toLin' N) v := by rw [Matrix.one_mulVec, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
           _ = (1 + Matrix.toLin' N) v := by rw [LinearMap.add_apply, one_apply_eq_self]
       have hNlin_sq : Matrix.toLin' N * Matrix.toLin' N = 0 := by
         refine LinearMap.ext fun v => ?_
-        rw [mul_apply_eq_comp, Matrix.toLin'_apply, Matrix.toLin'_apply,
+        rw [mul_apply_eq_comp, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply,
           Matrix.mulVec_mulVec, hNN, Matrix.zero_mulVec, LinearMap.zero_apply]
       have hXsurj : Function.Surjective (spEnd X) := fun v =>
         ⟨spEnd X⁻¹ v, spEnd_spEnd_inv X v⟩
@@ -349,8 +349,8 @@ theorem planeGen_of_involutory_lift {F : Type} [Field F] [Finite F] {r : ℕ} (h
             rw [mul_add, add_mul, mul_one, one_mul] at h
             exact add_left_cancel h
           have hMN : MA * N = N * MA := by
-            apply Matrix.toLin'.injective
-            rw [Matrix.toLin'_mul, Matrix.toLin'_mul]
+            apply Matrix.mulVecLin_injective
+            rw [Matrix.mulVecLin_mul, Matrix.mulVecLin_mul]
             simpa [Module.End.mul_eq_comp] using hlin
           exact hAN hMN
         ·

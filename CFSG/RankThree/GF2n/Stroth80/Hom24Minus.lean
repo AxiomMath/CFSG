@@ -15,18 +15,12 @@ section Derived
 
 variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] {Q : QuadraticForm K V}
 
-private theorem exists_perp_polar_one (hQ : (polarBilin Q).Nondegenerate) (P : HypPair Q)
-    {x : V} (hx : x ∈ P.perp) (hx0 : x ≠ 0) : ∃ y ∈ P.perp, polar Q x y = 1 := by
-  obtain ⟨y₀, hy₀, hne⟩ := (HypPair.polarNondegOn_perp hQ P).exists_polar_ne_zero hx hx0
-  exact ⟨(polar Q x y₀)⁻¹ • y₀, P.perp.smul_mem _ hy₀, by
-    rw [polar_smul_right_eq, inv_mul_cancel₀ hne]⟩
-
 private theorem eichler_mem_derived (hQ : (polarBilin Q).Nondegenerate) (P : HypPair Q)
     {u x : V} (hpu : ∀ y ∈ P.perp, polar Q u y = 0) (hx : x ∈ P.perp) (hQx : Q x ≠ 0) :
     eichler Q u x ∈
       ⁅TauCeti.QuadraticMap.orthogonalGroup Q, TauCeti.QuadraticMap.orthogonalGroup Q⁆ := by
   have hx0 : x ≠ 0 := fun h => hQx (by rw [h, QuadraticMap.map_zero])
-  obtain ⟨y₁, hy₁, hxy₁⟩ := exists_perp_polar_one hQ P hx hx0
+  obtain ⟨y₁, hy₁, hxy₁⟩ := exists_perp_polar_eq_one hQ P hx hx0
   obtain ⟨y, hyP, hxy⟩ : ∃ y ∈ P.perp, polar Q x y = -Q x :=
     ⟨(-Q x) • y₁, P.perp.smul_mem _ hy₁, by rw [polar_smul_right_eq, hxy₁, mul_one]⟩
   have hxu : polar Q x u = 0 := by rw [polar_comm]; exact hpu x hx
@@ -112,8 +106,8 @@ theorem eq_smul_of_commute_derivedOrthogonal {K V : Type*} [Field K] [AddCommGro
     fun x hx hQx v => hφ _ (eichler_mem_derived hQ P hpf hx hQx) v
   have hx₁0 : x₁ ≠ 0 := fun h => hQx₁ (by rw [h, QuadraticMap.map_zero])
   have hx₂0 : x₂ ≠ 0 := fun h => hQx₂ (by rw [h, QuadraticMap.map_zero])
-  obtain ⟨y₁, hy₁, hxy₁⟩ := exists_perp_polar_one hQ P hx₁ hx₁0
-  obtain ⟨y₂, hy₂, hxy₂⟩ := exists_perp_polar_one hQ P hx₂ hx₂0
+  obtain ⟨y₁, hy₁, hxy₁⟩ := exists_perp_polar_eq_one hQ P hx₁ hx₁0
+  obtain ⟨y₂, hy₂, hxy₂⟩ := exists_perp_polar_eq_one hQ P hx₂ hx₂0
   have hx₁e : polar Q P.e x₁ = 0 := (HypPair.mem_perp.mp hx₁).1
   have hx₂e : polar Q P.e x₂ = 0 := (HypPair.mem_perp.mp hx₂).1
   have hx₁f : polar Q P.f x₁ = 0 := (HypPair.mem_perp.mp hx₁).2

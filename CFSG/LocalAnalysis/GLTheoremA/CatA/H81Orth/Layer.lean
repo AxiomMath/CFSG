@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.H81Orth.Lift
 public import CFSG.GroupTheory.QuasisimpleCenterDivisibility
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.RingTheory.Ideal.Lattice
 
 public section
 
@@ -276,16 +278,6 @@ theorem dvd_card_fixedComponentImage (hw : OddOrderIsometry Q p w) (hp : p.Prime
   rw [← hord, ← Subgroup.orderOf_mk (projT Q gΩ) hmem]
   exact orderOf_dvd_natCard _
 
-theorem card_sup_dvd_mul_of_commute {G : Type*} [Group G] [Finite G] {A B : Subgroup G}
-    (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) : Nat.card ↥(A ⊔ B) ∣ Nat.card A * Nat.card B := by
-  have hc : ∀ (a : ↥A) (b : ↥B), Commute (A.subtype a) (B.subtype b) :=
-    fun a b => hAB a a.2 b b.2
-  have hr : (MonoidHom.noncommCoprod A.subtype B.subtype hc).range = A ⊔ B := by
-    have := MonoidHom.noncommCoprod_range A.subtype B.subtype hc
-    rwa [Subgroup.range_subtype, Subgroup.range_subtype] at this
-  rw [← hr, ← Nat.card_prod]
-  exact Subgroup.card_range_dvd _
-
 theorem exists_quasisimple_le_fixedComponentImage (hw : OddOrderIsometry Q p w) (hp : p.Prime)
     (hR : othersSpace w.toLinearMap (X - 1) ≠ ⊥) (hodd : Odd (Nat.card K))
     (hK3 : Nat.card K ≠ 3)
@@ -397,7 +389,7 @@ theorem glaPLayer_ne_bot_of_mul [Finite K] (hQ : (QuadraticMap.polarBilin Q).Non
       (fixedComponentImage Q (x : V ≃ₗ[K] V) ⊓ Subgroup.centralizer {projT Q y}) :=
     le_sSup hcomp
   rw [hbot, le_bot_iff] at hle
-  exact CFSG.HardMathSupport.Solomon.LocalBalance.glaPComponent_ne_bot hcomp hle
+  exact GLTheoremB.MovingAround.glaPComponent_ne_bot' hcomp hle
 
 end Low
 

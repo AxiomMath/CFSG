@@ -56,11 +56,6 @@ theorem runX_cons (d n w N : Nat) (F : Nat → Nat) (ch : Char) (L : List Char)
 theorem sB (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
   cases y <;> rfl
 
-theorem beqF {a b : Nat} (h : a ≠ b) : Nat.beq a b = false := by
-  cases hb : Nat.beq a b
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true hb) h
-
 theorem body_spec (d n w : Nat) (F : Nat → Nat) (ch : Char) (j e t v acc : Nat) :
     (∀ ih, body d n w F ch ih j e t v acc = false) ∨
     (∃ e' t' v' a', ∀ ih, body d n w F ch ih j e t v acc = ih j e' t' v' a') ∨
@@ -87,8 +82,8 @@ theorem run_append {d n w b N : Nat} {F : Nat → Nat} (hbN : b ≤ N) :
     have h' : Nat.beq j b = true := h
     exact absurd (Nat.eq_of_beq_eq_true h') (by omega)
   | ch :: L1, L2, j, e, t, v, acc, hj, h => by
-    have hjb : Nat.beq j b = false := beqF (by omega)
-    have hjN : Nat.beq j N = false := beqF (by omega)
+    have hjb : Nat.beq j b = false := SlpM.chk_beq_false (by omega)
+    have hjN : Nat.beq j N = false := SlpM.chk_beq_false (by omega)
     rw [runX_cons, hjb] at h
     change body d n w F ch (runX d n w b F L1) j e t v acc = true at h
     rw [List.cons_append, glue_run_cons, hjN]

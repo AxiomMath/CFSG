@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec10.Sec10XProofThirteen
 public import CFSG.RankThree.PartTwo.Sec10.Sec10XProofSym
 public import CFSG.RankThree.PGroups.CoprimeInvariantSylow
 public import CFSG.GroupTheory.SteinbergBKCoprimeSylowConjugacy
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -64,7 +65,7 @@ theorem exists_transvection (h : Sec10Std G A c L a R) {d : G} (hdL : A ⊓ L = 
   set q : A ⧸ B' := (c' : A ⧸ B') with hq
   have hQcard : Nat.card (A ⧸ B') = 3 := by
     have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup B'
-    rw [card_subgroupOf_of_le hB₀A, hB₀card, h.card_eq] at h1
+    rw [LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hB₀A, hB₀card, h.card_eq] at h1
     omega
   have hq1 : q ≠ 1 := by
     intro hq1
@@ -143,7 +144,7 @@ theorem exists_w (h107 : Item107) (h97 : Sec9.Item97) (h : Sec10Std G A c L a R)
   obtain ⟨τ, hτT, hτa, hτc⟩ := exists_transvection h hdL hd3 hAcl
   obtain ⟨w₀, hw₀N, -, hw₀τ⟩ := Sec4.mem_autIn_iff.mp (h107 G A c L a R h d hdA hdL hτT)
   have hw₀ : ∀ x : A, w₀ * x * w₀⁻¹ = (τ x : G) := fun x => by
-    rw [← hw₀τ, Sec4.normalizerMonoidHom_apply_coe]
+    rw [← hw₀τ, StandardType.GGRootNorm.coe_normalizerMonoidHom]
   have hw₀a : w₀ * a * w₀⁻¹ = a := (hw₀ ⟨a, h.a_mem⟩).trans hτa
   have hw₀c : w₀ * c * w₀⁻¹ = c * d := (hw₀ ⟨c, h.mem_A⟩).trans hτc
   have hw₀d : w₀ * d * w₀⁻¹ = d := (hw₀ ⟨d, hdA⟩).trans (congrArg Subtype.val hτT.1)
@@ -158,10 +159,10 @@ theorem exists_w (h107 : Item107) (h97 : Sec9.Item97) (h : Sec10Std G A c L a R)
   have hw₀Θ : w₀ ∈ Subgroup.normalizer (Θ : Set G) := Sec6.le_normalizer_theta Ca hw₀C
   set ρ : A →* MulAut Θ := Θ.normalizerMonoidHom.comp (Subgroup.inclusion hAN) with hρ
   have hρapp : ∀ (x : A) (y : Θ), ((ρ x y : Θ) : G) = (x : G) * y * (x : G)⁻¹ := fun x y =>
-    Sec4.normalizerMonoidHom_apply_coe (hAN x.2) y
+    StandardType.GGRootNorm.coe_normalizerMonoidHom (hAN x.2) y
   have hΘ3 : ¬ 3 ∣ Nat.card Θ := by
     rw [hΘ, inSubgroup, Subgroup.card_map_of_injective Ca.subtype_injective]
-    exact not_three_dvd_card_theta Ca
+    exact KFacts.not_three_dvd_card_aschbacherSolvableCore Ca
   have hcop : Nat.Coprime (Nat.card A) (Nat.card Θ) := by
     rw [h.card_eq, show (27 : ℕ) = 3 ^ 3 by norm_num]
     exact Nat.Coprime.pow_left 3 ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr hΘ3)
@@ -216,12 +217,12 @@ theorem exists_w (h107 : Item107) (h97 : Sec9.Item97) (h : Sec10Std G A c L a R)
   have hUS : U ≤ S := fun u hu => ⟨⟨u, hUθ hu⟩, hUQ (Subgroup.mem_subgroupOf.mpr hu), rfl⟩
   set ρw : MulAut Θ := Θ.normalizerMonoidHom ⟨w₀, hw₀Θ⟩ with hρw
   have hρwapp : ∀ z : Θ, ((ρw z : Θ) : G) = w₀ * z * w₀⁻¹ := fun z =>
-    Sec4.normalizerMonoidHom_apply_coe hw₀Θ z
+    StandardType.GGRootNorm.coe_normalizerMonoidHom hw₀Θ z
   have hρwinv : ∀ z : Θ, ((ρw⁻¹ z : Θ) : G) = w₀⁻¹ * z * w₀ := fun z => by
     have h1 : ρw⁻¹ = Θ.normalizerMonoidHom ⟨w₀⁻¹, Subgroup.inv_mem _ hw₀Θ⟩ := by
       rw [hρw, ← map_inv]
       rfl
-    rw [h1, Sec4.normalizerMonoidHom_apply_coe, inv_inv]
+    rw [h1, StandardType.GGRootNorm.coe_normalizerMonoidHom, inv_inv]
   set Q' : Sylow 2 Θ := ρw • Q with hQ'
   have hQ'mem : ∀ z : Θ, z ∈ (Q' : Subgroup Θ) ↔ ρw⁻¹ z ∈ (Q : Subgroup Θ) := fun z => by
     rw [hQ', Sylow.pointwise_smul_def, Subgroup.mem_pointwise_smul_iff_inv_smul_mem]

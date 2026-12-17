@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.IVK.Proofs2.Stmt41
 public import CFSG.GH74.GLS.IVK.Proofs2.Std44LinConj
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -120,9 +121,6 @@ theorem ulBlock_blkMat (A : Matrix (Fin 2) (Fin 2) F) (d : F) : ulBlock (blkMat 
 theorem coe_blk (A : GL (Fin 2) F) :
     ((blk A : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) =
       blkMat (A : Matrix (Fin 2) (Fin 2) F) (A : Matrix (Fin 2) (Fin 2) F).det⁻¹ := rfl
-
-theorem det_ne_zero_gl (A : GL (Fin 2) F) : (A : Matrix (Fin 2) (Fin 2) F).det ≠ 0 :=
-  (Matrix.isUnit_iff_isUnit_det _ |>.mp A.isUnit).ne_zero
 
 theorem det_blk (A : GL (Fin 2) F) :
     ((blk A : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F).det = 1 := by
@@ -301,3 +299,29 @@ theorem ivk_4_1a_L3 : IVK_4_1a_L3 := by
   · exact absurd h1 (by norm_num)
 
 end CFSG.GH74.GLS.IVK.Proofs2
+
+end
+
+namespace CFSG.ASVolI
+open Matrix
+open CFSG.GH74.GLS.IVK.Proofs2.Lemma41aL3
+variable {F : Type} [Field F]
+
+public theorem burnsideA315y_blkMat_neg_one :
+    blkMat (-1 : Matrix (Fin 2) (Fin 2) F) 1 = diagonal ![-1, -1, 1] := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [blkMat]
+
+end CFSG.ASVolI
+
+namespace CFSG.ClassicalInvolution.Q3.TL4.MF163
+open Matrix
+open CFSG.GH74.GLS.IVK.Proofs2
+variable {K : Type} [Field K]
+
+public theorem blkMat_transpose (X : Matrix (Fin 2) (Fin 2) K) (d : K) :
+    (Lemma41aL3.blkMat X d)ᵀ = Lemma41aL3.blkMat Xᵀ d := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [Lemma41aL3.blkMat]
+
+end CFSG.ClassicalInvolution.Q3.TL4.MF163

@@ -100,7 +100,7 @@ theorem exists_nbr_not_le_of_not_normal (h : TwoSys A B z V c V₂)
     rw [← hS, ← e1, Subgroup.coe_inv, conjSub_conjSub_inv] at e2
     exact e2.trans hyS
   intro x hx
-  apply mem_normalizer_of_conjSub_eq
+  apply SBc13.mem_normalizer_of_conjSub_eq_self
   have hxα : (⟨x, stab_le α' hx⟩ : ↥(A ⊔ B)) • α' = α' := smul_eq_of_mem_stab hx
   have hxε : (graph (A ⊔ B) A B).Adj α' ((⟨x, stab_le α' hx⟩ : ↥(A ⊔ B)) • ε) := by
     have := (smul_adj (⟨x, stab_le α' hx⟩ : ↥(A ⊔ B))).mpr hα'ε

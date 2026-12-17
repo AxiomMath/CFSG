@@ -27,28 +27,6 @@ variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMo
     Subgroup (OGroup Q) :=
   (U.comap (omegaToProj hQ)).map (omegaGroup hQ).subtype
 
-private lemma card_comap_eq_card_ker_mul_card_of_le_range {G G' : Type*} [Group G] [Group G']
-    (f : G →* G') {H : Subgroup G'} (hH : H ≤ f.range) :
-    Nat.card (H.comap f) = Nat.card f.ker * Nat.card H := by
-  let g : H.comap f →* G' := f.comp (H.comap f).subtype
-  have hrange : g.range = H := by
-    ext y
-    simp only [MonoidHom.mem_range, g, MonoidHom.comp_apply, Subgroup.coe_subtype]
-    constructor
-    · rintro ⟨x, rfl⟩
-      exact x.2
-    · intro hy
-      obtain ⟨k, hk⟩ := hH hy
-      exact ⟨⟨k, by show f k ∈ H; rw [hk]; exact hy⟩, hk⟩
-  have hker : Nat.card g.ker = Nat.card f.ker := by
-    refine Nat.card_congr ⟨fun x => ⟨x.1.1, x.2⟩, fun x => ⟨⟨x.1, ?_⟩, x.2⟩,
-      fun x => rfl, fun x => rfl⟩
-    rw [Subgroup.mem_comap, x.2]
-    exact H.one_mem
-  have h := Subgroup.card_eq_card_quotient_mul_card_subgroup g.ker
-  rw [Nat.card_congr (QuotientGroup.quotientKerEquivRange g).toEquiv, hrange, hker] at h
-  exact h.trans (Nat.mul_comm _ _)
-
 theorem mem_ffStar_iff (hQ : Q.Nondegenerate) {S : Subgroup (OGroup Q)} {w : ↥(omegaProj hQ)} :
     w ∈ ffStar hQ S ↔ ∃ g : ↥(omegaGroup hQ), (g : OGroup Q) ∈ S ∧ omegaToProj hQ g = w := by
   constructor
@@ -129,7 +107,7 @@ theorem ffLift_card (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 3) V = 6
   have he : Nat.card ↥(U.comap (omegaToProj hQ)) = Nat.card ↥(ffLift hQ U) :=
     Nat.card_congr (Subgroup.equivMapOfInjective (U.comap (omegaToProj hQ))
       (omegaGroup hQ).subtype (Subgroup.subtype_injective (omegaGroup hQ))).toEquiv
-  rw [← he, card_comap_eq_card_ker_mul_card_of_le_range (omegaToProj hQ) hle, hker]
+  rw [← he, LocalAnalysis.ComponentInitial.OddQuadraticFive.FullCoset.card_comap_eq (omegaToProj hQ) hle, hker]
 
 @[expose] noncomputable def ffB1 (hQ : Q.Nondegenerate) (fr : NFrame Q (Fin 6) c) :
     Subgroup ↥(omegaProj hQ) :=

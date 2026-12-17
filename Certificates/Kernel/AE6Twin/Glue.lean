@@ -4,6 +4,8 @@ public import Certificates.Kernel.AE6Twin.Checks
 public import CFSG.Certificates.Kernel.AE6TwinKSound
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3A6cSym
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3A6cTransport
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -148,13 +150,10 @@ theorem vec_comm (u w : Fin 6 → ZMod 2) : ofVec u * ofVec w = ofVec w * ofVec 
   Wr.ext (funext fun i => add_comm (u i) (w i)) rfl
 
 theorem ofVec_mul_self (w : Fin 6 → ZMod 2) : ofVec w * ofVec w = 1 :=
-  Wr.ext (funext fun i => zmod_two_add_self (w i)) rfl
-
-theorem ofVec_inv (w : Fin 6 → ZMod 2) : (ofVec w)⁻¹ = ofVec w :=
-  inv_eq_of_mul_eq_one_right (ofVec_mul_self w)
+  Wr.ext (funext fun i => zmod2_add_self (w i)) rfl
 
 theorem eq_ofVec {x : Wr 6} (h : x.perm = 1) : x = ofVec x.vec := by
-  conv_lhs => rw [← AE.ofVec_mul_ofPerm x]
+  conv_lhs => rw [← TL4.Mdl117.ofVec_mul_ofPerm x]
   rw [h, ofPerm_one, mul_one]
 
 theorem vec_conj_vec (u : Fin 6 → ZMod 2) {x : Wr 6} (h : x.perm = 1) : ofVec u * x * ofVec u = x := by
@@ -167,11 +166,11 @@ theorem mem_E32W {w : Wr 6} (hw : w ∈ E32W) : ∃ v : Fin 6 → ZMod 2, ∑ i,
 theorem comW_indep (w v : Fin 6 → ZMod 2) (τ : Equiv.Perm (Fin 6)) :
     ofVec w * (⟨v, τ⟩ : Wr 6) * (ofVec w)⁻¹ * (⟨v, τ⟩ : Wr 6)⁻¹ =
       ofVec w * ofPerm τ * (ofVec w)⁻¹ * (ofPerm τ)⁻¹ := by
-  have hg : (⟨v, τ⟩ : Wr 6) = ofVec v * ofPerm τ := (AE.ofVec_mul_ofPerm _).symm
+  have hg : (⟨v, τ⟩ : Wr 6) = ofVec v * ofPerm τ := (TL4.Mdl117.ofVec_mul_ofPerm _).symm
   have hp : (ofVec w * ofPerm τ * ofVec w * (ofPerm τ)⁻¹).perm = 1 := by
     change 1 * τ * 1 * τ⁻¹ = 1
     group
-  rw [hg, mul_inv_rev, ofVec_inv, ofVec_inv]
+  rw [hg, mul_inv_rev, Sec13.AE8End.Chart.ae8b2_ofVec_inv, Sec13.AE8End.Chart.ae8b2_ofVec_inv]
   calc ofVec w * (ofVec v * ofPerm τ) * ofVec w * ((ofPerm τ)⁻¹ * ofVec v)
       = ofVec v * (ofVec w * ofPerm τ * ofVec w * (ofPerm τ)⁻¹) * ofVec v := by
         rw [← mul_assoc (ofVec w) (ofVec v), vec_comm w v]
@@ -180,11 +179,11 @@ theorem comW_indep (w v : Fin 6 → ZMod 2) (τ : Equiv.Perm (Fin 6)) :
 
 theorem conj_vec (v d : Fin 6 → ZMod 2) (τ : Equiv.Perm (Fin 6)) :
     (⟨v, τ⟩ : Wr 6) * ofVec d * (⟨v, τ⟩ : Wr 6)⁻¹ = ofPerm τ * ofVec d * (ofPerm τ)⁻¹ := by
-  have hg : (⟨v, τ⟩ : Wr 6) = ofVec v * ofPerm τ := (AE.ofVec_mul_ofPerm _).symm
+  have hg : (⟨v, τ⟩ : Wr 6) = ofVec v * ofPerm τ := (TL4.Mdl117.ofVec_mul_ofPerm _).symm
   have hp : (ofPerm τ * ofVec d * (ofPerm τ)⁻¹).perm = 1 := by
     change τ * 1 * τ⁻¹ = 1
     group
-  rw [hg, mul_inv_rev, ofVec_inv]
+  rw [hg, mul_inv_rev, Sec13.AE8End.Chart.ae8b2_ofVec_inv]
   calc ofVec v * ofPerm τ * ofVec d * ((ofPerm τ)⁻¹ * ofVec v)
       = ofVec v * (ofPerm τ * ofVec d * (ofPerm τ)⁻¹) * ofVec v := by group
     _ = ofPerm τ * ofVec d * (ofPerm τ)⁻¹ := vec_conj_vec v hp
@@ -250,17 +249,6 @@ theorem transW_even : ∀ σ ∈ transW, σ ∈ alternatingGroup (Fin 6) := by
   rw [Equiv.Perm.mem_alternatingGroup, Equiv.Perm.sign_mul, Equiv.Perm.sign_swap key.1,
     Equiv.Perm.sign_swap key.2]
   decide
-
-theorem exists_zip {α β : Type*} : ∀ (l1 : List α) (l2 : List β), l1.length = l2.length →
-    ∀ y ∈ l1, ∃ σ, (y, σ) ∈ l1.zip l2
-  | [], _, _, y, hy => absurd hy List.not_mem_nil
-  | _ :: _, [], h, _, _ => absurd h (by simp)
-  | a :: l1, b :: l2, h, y, hy => by
-    rw [List.zip_cons_cons]
-    rcases List.mem_cons.1 hy with rfl | hy
-    · exact ⟨b, List.mem_cons_self⟩
-    · obtain ⟨σ, hσ⟩ := exists_zip l1 l2 (by simpa using h) y hy
-      exact ⟨σ, List.mem_cons_of_mem _ hσ⟩
 
 theorem conj_rep {x : AEQ 6} (hx : InU x) (h1 : x ≠ 1) :
     ∃ s ∈ TL4.aeModel 6, x = s * mkQ 6 (ofVec (indL [(0 : Fin 6), 1])) * s⁻¹ := by

@@ -89,7 +89,7 @@ theorem g_stab (hd : InnerData T L (orbSup T V) g m) {v : W} (hv : v ∈ orbSup 
 
 theorem l_stab (n : D36Norm M Mp T L V t) {l : MulAut W} (hl : l ∈ L) {v : W}
     (hv : v ∈ orbSup T V) : l v ∈ orbSup T V :=
-  (d36t_Mp_le_stab_orbSup n (d36t_L_le_Mp n hl) v).mpr hv
+  (Mp_le_stab_orbSupQ2 n (d36_L_le_Mp n hl) v).mpr hv
 
 theorem minv (n : D36Norm M Mp T L V t) (hd : InnerData T L (orbSup T V) g m) {v : W}
     (hv : v ∈ orbSup T V) : m⁻¹ v = m v := by
@@ -124,16 +124,8 @@ theorem c_normalizes (n : D36Norm M Mp T L V t) (hd : InnerData T L (orbSup T V)
     m⁻¹ * g ∈ Subgroup.normalizer (Mp : Set (MulAut W)) :=
   (Subgroup.normalizer (Mp : Set (MulAut W))).mul_mem
     ((Subgroup.normalizer (Mp : Set (MulAut W))).inv_mem
-      (Subgroup.le_normalizer (d36t_L_le_Mp n hd.mL)))
-    (d36t_T_le_normalizer n hd.gT)
-
-omit [Finite W] in
-theorem conjAutSub_inj {a : MulAut W} {A B : Subgroup (MulAut W)}
-    (h : conjAutSub a A = conjAutSub a B) : A = B := by
-  ext y
-  have := congrArg (fun S : Subgroup (MulAut W) => a * y * a⁻¹ ∈ S) h
-  simp only [mem_conjAutSub_iff, eq_iff_iff] at this
-  simpa [mul_assoc] using this
+      (Subgroup.le_normalizer (d36_L_le_Mp n hd.mL)))
+    (T_le_normalizer_MpQ2 n hd.gT)
 
 theorem g_normalizes_t (hL38 : D3L38) (n : D36Norm M Mp T L V t)
     (hd : InnerData T L (orbSup T V) g m) :
@@ -142,11 +134,11 @@ theorem g_normalizes_t (hL38 : D3L38) (n : D36Norm M Mp T L V t)
   have hgL : conjAutSub g L = L := Subgroup.mem_normalizer_iff_map_conj_eq.mp hd.gN
   rcases d36t_conj_cases hL38 n hgt with h | h
   · exfalso
-    rw [conjAutSub_mul] at h
+    rw [conjAutSub_mul_d36] at h
     have h2 : conjAutSub g (conjAutSub t L) = conjAutSub g L := h.trans hgL.symm
-    have h3 : conjAutSub t L = L := conjAutSub_inj h2
+    have h3 : conjAutSub t L = L := d321a_conjAutSub_inj h2
     exact n.tn (Subgroup.mem_normalizer_iff_map_conj_eq.mpr h3)
-  · rw [conjAutSub_mul] at h
+  · rw [conjAutSub_mul_d36] at h
     exact Subgroup.mem_normalizer_iff_map_conj_eq.mpr h
 
 theorem commt (hL38 : D3L38) (n : D36Norm M Mp T L V t) (hd : InnerData T L (orbSup T V) g m)
@@ -177,20 +169,20 @@ theorem commMp (hL38 : D3L38) (n : D36Norm M Mp T L V t) (hd : InnerData T L (or
     { carrier := {a | a ∈ Mp ∧ ∀ v ∈ V, c (a v) = a (c v)}
       one_mem' := ⟨Mp.one_mem, fun v hv => rfl⟩
       mul_mem' := fun {a b} ha hb => ⟨Mp.mul_mem ha.1 hb.1, fun v hv => by
-        have hbv : b v ∈ V := d36t_inv_V n hb.1 hv
+        have hbv : b v ∈ V := d36_inv_V n hb.1 hv
         show c (a (b v)) = a (b (c v))
         rw [ha.2 (b v) hbv, hb.2 v hv]⟩
       inv_mem' := fun {a} ha => ⟨Mp.inv_mem ha.1, fun v hv => by
-        have hav : a⁻¹ v ∈ V := d36t_inv_V n (Mp.inv_mem ha.1) hv
+        have hav : a⁻¹ v ∈ V := d36_inv_V n (Mp.inv_mem ha.1) hv
         have h1 := ha.2 (a⁻¹ v) hav
         rw [MulAut.apply_inv_self (M := W)] at h1
         show c (a⁻¹ v) = a⁻¹ (c v)
         rw [h1]
         exact (MulAut.inv_apply_self (M := W) a _).symm⟩ }
   have hL : L ≤ Sub := fun l hl =>
-    ⟨d36t_L_le_Mp n hl, fun v hv => hd.comm n hl (n.lt.le hv)⟩
+    ⟨d36_L_le_Mp n hl, fun v hv => hd.comm n hl (n.lt.le hv)⟩
   have hLt : conjAutSub t L ≤ Sub := fun a ha =>
-    ⟨d36t_Lt_le_Mp n ha, fun v hv => hd.commt hL38 n ha hv⟩
+    ⟨d36_Lt_le_Mp n ha, fun v hv => hd.commt hL38 n ha hv⟩
   intro a ha v hv
   rw [n.Mp_eq] at ha
   exact ((sup_le hL hLt : L ⊔ conjAutSub t L ≤ Sub) ha).2 v hv
@@ -207,7 +199,7 @@ theorem gen (hL38 : D3L38) (n : D36Norm M Mp T L V t) (hd : InnerData T L (orbSu
   have hz := hd.core hL38 n v hv
   set z : W := c v * v⁻¹ with hzdef
   have hcv : c v = z * v := by rw [hzdef]; group
-  have hlz : l z = z := (XMod.mem_fixed.mp hz).2 ⟨l, d36t_L_le_Mp n hl⟩
+  have hlz : l z = z := (XMod.mem_fixed.mp hz).2 ⟨l, d36_L_le_Mp n hl⟩
   calc c (l v * v⁻¹) = c (l v) * (c v)⁻¹ := by rw [map_mul, map_inv]
     _ = l (c v) * (c v)⁻¹ := by rw [hd.comm n hl (n.lt.le hv)]
     _ = l (z * v) * (z * v)⁻¹ := by rw [hcv]

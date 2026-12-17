@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5BModel
 public import CFSG.GroupTheory.LocalCores.Layer
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5BAab
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5Conj
+import CFSG.Shared.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5Statements
 
 public section
 
@@ -149,7 +150,7 @@ theorem csl_pow_four (h34a : Asc82Lemma34a) (h36 : Asc82Lemma36) (h37 : Asc82Lem
     calc x * (t * z) = t * (x * z) := by rw [← mul_assoc, hxt, mul_assoc]
       _ = t * z * x := by rw [← hxz, mul_assoc]
   have hxN : x ∈ normalizer ((CFSG.conjugate L h : Subgroup G) : Set G) :=
-    mem_normalizer_of_conjugate_eq (conjugate_eq_self_of_lemma36 h36 hS' x hxC)
+    CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' (conjugate_eq_self_of_lemma36 h36 hS' x hxC)
   obtain ⟨K₁, K₂, hK₁, hK₂, -, hq1, hq2, hcomm, hcard, hcent, -⟩ :=
     hF0 G L z c.toSec5Setting.isOm6Z2 c.pocket
   have hle : ∀ {K}, Sl23PocketIn L z K → twoCoreIn K ≤ L := fun hK =>
@@ -305,7 +306,7 @@ theorem csl_centralizer_A (h34a : Asc82Lemma34a) (h36 : Asc82Lemma36) (h37 : Asc
   have hyt : m * x * m⁻¹ ∈ centralizer ({t} : Set G) :=
     Subgroup.mem_centralizer_singleton_iff.mpr (Subgroup.mem_centralizer_iff.mp hyA t htA).symm
   have hyN : m * x * m⁻¹ ∈ normalizer (L : Set G) :=
-    mem_normalizer_of_conjugate_eq (conjugate_eq_self_of_lemma36 h36 c.toSec3SettingLB _ hyt)
+    CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' (conjugate_eq_self_of_lemma36 h36 c.toSec3SettingLB _ hyt)
   have hyB : m * x * m⁻¹ ∈ centralizer (B : Set G) :=
     Subgroup.centralizer_le (show (B : Set G) ⊆ A from hBA) hyA
   have hyLn : m * x * m⁻¹ ∈ centralizer ((CFSG.conjugate L m⁻¹ : Subgroup G) : Set G) := by

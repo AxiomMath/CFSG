@@ -15,7 +15,7 @@ public import CFSG.CGT.Timmesfeld75.OddCenter
 public import CFSG.CGT.Timmesfeld75.Sec5FiveEng
 public import CFSG.CGT.Timmesfeld75.Sec5Nine
 public import CFSG.CGT.Timmesfeld75.Step57Reduction
-public import CFSG.Sporadic.M23.M23Group
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -77,21 +77,6 @@ private noncomputable instance ggX0MulAction :
     show ggX0Endo (g * h) v = ggX0Endo g (ggX0Endo h v)
     rw [ggX0Endo_mul, mul_apply_eq_comp]
 
-private lemma ggX0_gf2_eq_zero_or_one (x : GaloisField 2 1) : x = 0 ∨ x = 1 := by
-  classical
-  have hF : Nat.card (GaloisField 2 1) = 2 := by
-    simpa using GaloisField.card 2 1 (by norm_num)
-  have : Fintype (GaloisField 2 1) := Fintype.ofFinite _
-  have h2 : Fintype.card (GaloisField 2 1) = 2 := by
-    rw [← Nat.card_eq_fintype_card]; exact hF
-  have hc : ({(0 : GaloisField 2 1), 1} : Finset (GaloisField 2 1)).card = 2 :=
-    Finset.card_pair zero_ne_one
-  have hun : ({(0 : GaloisField 2 1), 1} : Finset (GaloisField 2 1)) = Finset.univ := by
-    apply Finset.eq_univ_of_card; rw [hc, h2]
-  have : x ∈ ({(0 : GaloisField 2 1), 1} : Finset (GaloisField 2 1)) := by
-    rw [hun]; exact Finset.mem_univ x
-  simpa using this
-
 private theorem card_J0_ge :
     20160 ≤ Nat.card (ggHalfM0.J0) := by
   classical
@@ -102,7 +87,7 @@ private theorem card_J0_ge :
     refine (Subgroup.closure_le (ggHalfM0.J0)).2 ?_
     rintro t ⟨g, hg, rfl⟩
     rcases hg with ⟨a, b, hab, c, ha, hb, rfl⟩
-    rcases ggX0_gf2_eq_zero_or_one c with rfl | rfl
+    rcases gf2_eq_zero_or_one c with rfl | rfl
     · rw [SpecialLinearGroup.transvection_coeff_zero, map_one]
       exact Subgroup.one_mem (ggHalfM0.J0)
     · have hslE : slE a b = SpecialLinearGroup.transvection hab 1 := by
@@ -120,7 +105,7 @@ private theorem card_J0_ge :
   have hslOn : 20160 ≤ Nat.card (GGHalf.slOn 6 {i : Fin 6 | 2 ≤ i.val}) := by
     rw [← GGHalf.range_slLower2Hom 3]
     calc 20160 = Nat.card (SpecialLinearGroup (Fin 4) (GaloisField 2 1)) :=
-          CFSG.CGT.T75P.card_SL_four_two.symm
+          card_specialLinearGroup_four_two.symm
       _ ≤ Nat.card (GGHalf.slLower2Hom 3).range :=
           Nat.card_le_card_of_injective
             (fun x : SpecialLinearGroup (Fin 4) (GaloisField 2 1) =>
@@ -376,18 +361,12 @@ private theorem ggX0Bounds_bJr {D : GGHalfX0Data} (h : ggX0Bounds D) :
   obtain ⟨-, -, -, -, -, -, -, -, hb, -, -, -, -, -, -, -⟩ := h
   exact fun k hk => of_decide_eq_true (List.all_eq_true.mp hb k hk)
 
-private theorem ggX0_charTwo (x : GaloisField 2 1) : x + x = 0 := by
-  have h2 : (2 : GaloisField 2 1) = 0 := CharTwo.two_eq_zero
-  calc x + x = (2 : ℕ) • x := (two_nsmul x).symm
-    _ = (2 : GaloisField 2 1) • x := nsmul_eq_mul 2 x
-    _ = 0 := by rw [h2, zero_smul]
-
 private theorem ggE6x_mul_self'
     (δ : GGE6Root) :
     ggE6x δ * ggE6x δ = 1 := by
   change e6Data_valid.xm (GaloisField 2 1) δ 1 * e6Data_valid.xm (GaloisField 2 1) δ 1 = 1
   rw [← e6Data_valid.xm_add]
-  have h : (1 : GaloisField 2 1) + 1 = 0 := ggX0_charTwo 1
+  have h : (1 : GaloisField 2 1) + 1 = 0 := gf2_add_self 1
   rw [h, e6Data_valid.xm_zero]
 
 private theorem ggHalfWord_singleton_70 :
@@ -830,7 +809,7 @@ private theorem ggX0SpanMasks_apply_subset {l A S : List ℕ}
     intro m hm
     rw [ggHalfX0SpanMasks, List.mem_singleton] at hm
     subst hm
-    rw [ggHalfApplyBits_of_zero]
+    rw [ggHalfApplyBits_zero]
     exact h0
   | cons v vs ih =>
     intro m hm

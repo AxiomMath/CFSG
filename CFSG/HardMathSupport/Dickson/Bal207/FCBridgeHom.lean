@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Dickson.Bal207.FCBridge
 import CFSG.RankThree.PartOne.KC.UnitaryRegularUnipotentLift
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -13,18 +14,6 @@ open Matrix CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInit
 section Cover
 
 variable {J P : Type} [Group J] [Group P]
-
-theorem ker_eq_center_of_surjective (φ : J →* P) (hφ : Function.Surjective φ)
-    (hker : φ.ker ≤ Subgroup.center J) (hZ : Subgroup.center P = ⊥) :
-    φ.ker = Subgroup.center J := by
-  refine le_antisymm hker fun z hz => ?_
-  have hc : φ z ∈ Subgroup.center P := by
-    rw [Subgroup.mem_center_iff]
-    intro y
-    obtain ⟨j, rfl⟩ := hφ y
-    rw [← map_mul, ← map_mul, (Subgroup.mem_center_iff.1 hz) j]
-  rw [hZ, Subgroup.mem_bot] at hc
-  exact hc
 
 @[expose] noncomputable def centerQuotientEquivOfHom (φ : J →* P) (hφ : Function.Surjective φ)
     (hker : φ.ker = Subgroup.center J) : (J ⧸ Subgroup.center J) ≃* P :=
@@ -52,7 +41,7 @@ theorem isStronglyLocallyOneBalanced_of_omegaOne_hom [Finite X] {J B : Subgroup 
   have hZ : Subgroup.center (primeFormP h (oneGram K n)) = ⊥ :=
     CFSG.RankThree.PartOne.KCUnitaryRegular.center_primeFormP_eq_bot h (C := 1)
       CFSG.HardMathSupport.Timmesfeld.LinearRank.isPrimeFormGram_one hn hne
-  have hkerZ := ker_eq_center_of_surjective φ hφ hker hZ
+  have hkerZ := exc3_ker_eq_center φ hφ hker hZ
   refine isStronglyLocallyOneBalanced_of_omegaOne hJ h hℓ hf hn hne
     (centerQuotientEquivOfHom φ hφ hkerZ) hD fun A hA => ?_
   obtain ⟨b, hb, hbB, hc⟩ := hBD A hA

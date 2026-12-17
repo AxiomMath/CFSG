@@ -164,7 +164,7 @@ theorem hyp51_z2Frame (h4 : Thm4RBelow 3 n) (h5 : Thm5RBelowF 3 n)
   have htu : t ≠ u := fun h' => hJ.2.1 (eq_core_of_isUniqueInvolution hL hJ.1 (h' ▸ hu))
   have hw1 : w ≠ 1 := fun h' => hwE (h' ▸ Subgroup.one_mem _)
   have hBe : IsElemAbelian 2 (Subgroup.closure ({t, u, w} : Set Y)) :=
-    T8T.isElemAbelian_closure_three ht.sq hu.sq hw2 ctu hwt.symm hwu.symm
+    ConnectedA2.isElemAbelian_closure_triple ht.sq hu.sq hw2 ctu hwt.symm hwu.symm
   have hB8 : Nat.card ↥(Subgroup.closure ({t, u, w} : Set Y)) = 8 :=
     T8T.natCard_closure_three ht.sq hu.sq hw2 ctu hwt.symm hwu.symm ht.ne_one hu.ne_one htu hw1
       hwE

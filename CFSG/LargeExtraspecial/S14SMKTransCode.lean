@@ -15,17 +15,9 @@ namespace CFSG.LargeExtraspecial.S14.SMK
 
 open Subgroup Module CFSG.SmithE CFSG.LargeExtraspecial.SMod20
 
-theorem decode_mod (a : ℕ) : decode (a % 2 ^ 20) = decode a := by
-  funext m
-  rw [decode_apply, decode_apply, Nat.testBit_mod_two_pow]
-  simp [m.2]
-
 theorem mod_eq_of_decode_eq {a b : ℕ} (h : decode a = decode b) : a % 2 ^ 20 = b % 2 ^ 20 :=
   eq_of_decode_eq (Nat.mod_lt _ (by norm_num)) (Nat.mod_lt _ (by norm_num))
-    (by rw [decode_mod, decode_mod, h])
-
-theorem xorSel_cons (b : ℕ) (bs : List ℕ) (m : ℕ) :
-    xorSel (b :: bs) m = (if m % 2 = 1 then b else 0) ^^^ xorSel bs (m / 2) := rfl
+    (by rw [GF2Type.SmithTypeE.L6.decode_mod, GF2Type.SmithTypeE.L6.decode_mod, h])
 
 theorem decode_xorSel_mem {U : Submodule (ZMod 2) V} :
     ∀ (bs : List ℕ), (∀ b ∈ bs, decode b ∈ U) → ∀ m, decode (xorSel bs m) ∈ U
@@ -34,7 +26,7 @@ theorem decode_xorSel_mem {U : Submodule (ZMod 2) V} :
     rw [decode_zero]
     exact U.zero_mem
   | b :: bs, h, m => by
-    rw [xorSel_cons, decode_xor]
+    rw [K.cd_xorSel_cons, decode_xor]
     refine U.add_mem ?_ (decode_xorSel_mem bs (fun x hx => h x (List.mem_cons_of_mem _ hx)) _)
     split
     · exact h b (List.mem_cons_self ..)
@@ -44,13 +36,13 @@ theorem decode_xorSel_mem {U : Submodule (ZMod 2) V} :
 theorem le_finrank_of_indepOK {U : Submodule (ZMod 2) V} {bs : List ℕ}
     (hbs : ∀ b ∈ bs, decode b ∈ U) (h : indepOK bs = true) : bs.length ≤ finrank (ZMod 2) U := by
   classical
-  have hd := Sporadic.Th.allIn_eq_true.1 h
+  have hd := KS.PK.mth_allIn_iff.1 h
   let f : Fin (2 ^ bs.length) → U := fun m => ⟨decode (xorSel bs m.val),
     decode_xorSel_mem bs hbs _⟩
   have hf : Function.Injective f := by
     intro m m' hmm
     have e : decode (xorSel bs m.val) = decode (xorSel bs m'.val) := congrArg Subtype.val hmm
-    have h1 := (Sporadic.Th.allIn_eq_true.1 (hd m.val (Nat.zero_le _) m.2)) m'.val
+    have h1 := (KS.PK.mth_allIn_iff.1 (hd m.val (Nat.zero_le _) m.2)) m'.val
       (Nat.zero_le _) m'.2
     simp only [Bool.or_eq_true, beq_iff_eq, bne_iff_ne, ne_eq] at h1
     rcases h1 with h1 | h1

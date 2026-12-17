@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CharacterTheory.Wreathed.FourPointTwelveCharactersFirst
+import CFSG.Mathlib.Data.Int.Init
 
 public section
 
@@ -119,7 +120,7 @@ theorem Valid.Q_zero_of_P (h : D.Valid) (hE : D.ELabels x y) (hG : D.GammaData �
   have hLe : D.L₁ (D.cj χ) = D.L₁ χ := by rw [h.L₁_cj χ hχ, hL13 χ hχ hP]
   have hce : D.c₂ (D.cj χ) = D.c₂ χ := h.c₂_cj χ hχ
   obtain ⟨hcβ, hcxy⟩ := h.c₂_pattern hE hG
-  have cx := sign_mul (hG.c₂_E _ hE.x_mem hE.Px) (h.P_unit hE.x_mem hE.Px)
+  have cx := sign_mul_sign (hG.c₂_E _ hE.x_mem hE.Px) (h.P_unit hE.x_mem hE.Px)
   have hval : ∀ a ∈ ({D.β₁, x, y} : Finset ι), ∀ b ∈ ({D.β₁, x, y} : Finset ι), a ≠ b →
       D.P a = D.P b → D.L₁ a = D.L₁ b → D.c₂ a = D.c₂ b → False := by
     have hLβ := h.β_L
@@ -237,9 +238,9 @@ theorem Valid.L₂_structure (h : D.Valid) (hE : D.ELabels x y) (hG : D.GammaDat
   have hL₂η' : D.L₂ (D.cj D.η₁) = 0 := by rw [h.L₂_cj _ h.η_mem, hL₂η]
   have e12 := h.L₁L₂
   rw [h.sum_L₁ hE, h.L₂_p, hL₂η] at e12
-  have sβ := sign_mul (h.P_unit h.β_mem h.β_P) (hL₂E _ h.β_mem h.β_P)
-  have sx := sign_mul (h.P_unit hE.x_mem hE.Px) (hL₂E _ hE.x_mem hE.Px)
-  have sy := sign_mul (h.P_unit hE.y_mem hE.Py) (hL₂E _ hE.y_mem hE.Py)
+  have sβ := sign_mul_sign (h.P_unit h.β_mem h.β_P) (hL₂E _ h.β_mem h.β_P)
+  have sx := sign_mul_sign (h.P_unit hE.x_mem hE.Px) (hL₂E _ hE.x_mem hE.Px)
+  have sy := sign_mul_sign (h.P_unit hE.y_mem hE.Py) (hL₂E _ hE.y_mem hE.Py)
   have hk : D.P D.β₁ * D.L₂ D.β₁ = -1 ∧ D.P x * D.L₂ x = 1 ∧ D.P y * D.L₂ y = 1 := by
     rcases sβ with e | e <;> rcases sx with e' | e' <;> rcases sy with e'' | e'' <;> omega
   have hL₂β : D.L₂ D.β₁ = -D.P D.β₁ := by
@@ -257,9 +258,9 @@ theorem Valid.L₂_structure (h : D.Valid) (hE : D.ELabels x y) (hG : D.GammaDat
     rw [← h.L₂L₃]
     exact Finset.sum_congr rfl fun χ _ => mul_comm _ _
   rw [h.sum_L₃ hE, h.L₂_p, hL₂η'] at e23
-  have tβ := sign_mul (h.L₃_E h.β_mem h.β_P) (hL₂E _ h.β_mem h.β_P)
-  have tx := sign_mul (h.L₃_E hE.x_mem hE.Px) (hL₂E _ hE.x_mem hE.Px)
-  have ty := sign_mul (h.L₃_E hE.y_mem hE.Py) (hL₂E _ hE.y_mem hE.Py)
+  have tβ := sign_mul_sign (h.L₃_E h.β_mem h.β_P) (hL₂E _ h.β_mem h.β_P)
+  have tx := sign_mul_sign (h.L₃_E hE.x_mem hE.Px) (hL₂E _ hE.x_mem hE.Px)
+  have ty := sign_mul_sign (h.L₃_E hE.y_mem hE.Py) (hL₂E _ hE.y_mem hE.Py)
   have ht : D.L₃ D.β₁ * D.L₂ D.β₁ = 1 ∧ D.L₃ x * D.L₂ x = 1 ∧ D.L₃ y * D.L₂ y = 1 := by
     rcases tβ with e | e <;> rcases tx with e' | e' <;> rcases ty with e'' | e'' <;> omega
   have hL₃β : D.L₃ D.β₁ = -D.P D.β₁ := by
@@ -274,7 +275,7 @@ theorem Valid.L₂_structure (h : D.Valid) (hE : D.ELabels x y) (hG : D.GammaDat
   have e13 := h.L₁L₃
   rw [h.sum_L₁ hE, h.L₃_p, hL₃β, hL₃x, hL₃y] at e13
   have hP2 : ∀ χ ∈ D.B, D.P χ ≠ 0 → D.P χ * D.P χ = 1 := fun χ hχ hP =>
-    sign_mul_self (h.P_unit hχ hP)
+    mul_self_of_sign (h.P_unit hχ hP)
   have hβ2 := hP2 _ h.β_mem h.β_P
   have hx2 := hP2 _ hE.x_mem hE.Px
   have hy2 := hP2 _ hE.y_mem hE.Py

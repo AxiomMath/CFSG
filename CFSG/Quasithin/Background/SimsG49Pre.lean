@@ -117,16 +117,6 @@ theorem nonabelian_of_mulEquiv {Γ X : Type*} [Group Γ] [Group X] {N : Subgroup
   rw [← map_mul, ← map_mul] at h'
   exact e.symm.injective h'
 
-theorem exists_sl2_ne_comm (K : Type*) [Field K] :
-    ∃ a b : Matrix.SpecialLinearGroup (Fin 2) K, a * b ≠ b * a := by
-  refine ⟨⟨!![1, 1; 0, 1], by simp [Matrix.det_fin_two_of]⟩,
-    ⟨!![1, 0; 1, 1], by simp [Matrix.det_fin_two_of]⟩, fun h => ?_⟩
-  have h00 := congrArg (fun A : Matrix.SpecialLinearGroup (Fin 2) K =>
-    (A : Matrix (Fin 2) (Fin 2) K) 0 0) h
-  change (!![1, 1; 0, 1] * !![1, 0; 1, 1] : Matrix (Fin 2) (Fin 2) K) 0 0 =
-    (!![1, 0; 1, 1] * !![1, 1; 0, 1] : Matrix (Fin 2) (Fin 2) K) 0 0 at h00
-  simp at h00
-
 theorem nonempty_sl2_mulEquiv {R S : Type*} [CommRing R] [CommRing S] (σ : R ≃+* S) :
     Nonempty (Matrix.SpecialLinearGroup (Fin 2) R ≃* Matrix.SpecialLinearGroup (Fin 2) S) :=
   ⟨MonoidHom.toMulEquiv (Matrix.SpecialLinearGroup.map σ.toRingHom)

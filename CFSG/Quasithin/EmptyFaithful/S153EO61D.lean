@@ -5,6 +5,7 @@ public import CFSG.Quasithin.EmptyFaithful.S153EO61C
 public import CFSG.Quasithin.EmptyFaithful.S153E58P
 public import CFSG.Quasithin.EmptyFaithful.S153E58S
 public import CFSG.Quasithin.EmptyFaithful.S153EGen
+import CFSG.Shared.Quasithin.Background.F6CatRecogOut
 
 public section
 
@@ -145,7 +146,7 @@ theorem lemma_61one (cx : Ctx15350 T Mc M V₁ V₂ t) {N₁ N₂ : Subgroup (Mu
   have hH336 : Nat.card ↥(HStar153 T M V₁ Mc) = 336 := by
     obtain ⟨eH⟩ := c.h58.one
     rw [Nat.card_congr eH.toEquiv]
-    exact S153E58.card_mulAut_statedSL_three_two
+    exact S153E59.card_mulAut_statedSL_three_two
   obtain ⟨π, U₁, hZU₁, hU₁U, hdir, hnat, hdual⟩ := c.h58.three t₂ ht₂ hUCT
   set W₁ : Subgroup (UTil T M V₁ Mc) :=
     (tildeOf (quasithinOmegaOneCenter T) U₁).subgroupOf

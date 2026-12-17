@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.CriticalDistanceGeometry.SmallGroups
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -149,7 +150,7 @@ theorem central_extension_S3_normalClosure {Λ : Type*} [Group Λ] [Finite Λ] (
   have hcard : Nat.card Λ = 6 * Nat.card Z := by
     have h := Subgroup.card_eq_card_quotient_mul_card_subgroup ρ.ker
     have hq : Nat.card (Λ ⧸ ρ.ker) = 6 := by
-      rw [Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective ρ hρ).toEquiv, card_perm3]
+      rw [Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective ρ hρ).toEquiv, card_perm_three]
     rw [h, hq, hker]
   have hpos : 0 < Nat.card Z := Nat.card_pos
   have h1 : Nat.card Z = 1 := by omega

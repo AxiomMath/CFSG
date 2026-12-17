@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Walter.J1.Coprime
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -41,8 +43,8 @@ theorem mem_sylow_of_commute_four (Q : Sylow 2 G) {a b : G} (ha : a ∈ Q) (hb :
     (ha1 : a ≠ 1) (hb1 : b ≠ 1) (hab : a ≠ b) {g : G} (hga : g * a = a * g)
     (hgb : g * b = b * g) : g ∈ Q := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have ha2 : orderOf a = 2 := orderOf_eq_two_iff.mpr ⟨h.mul_self_of_mem_sylow' Q ha, ha1⟩
-  have hb2 : orderOf b = 2 := orderOf_eq_two_iff.mpr ⟨h.mul_self_of_mem_sylow' Q hb, hb1⟩
+  have ha2 : orderOf a = 2 := orderOf_two_iff.mpr ⟨h.mul_self_of_mem_sylow' Q ha, ha1⟩
+  have hb2 : orderOf b = 2 := orderOf_two_iff.mpr ⟨h.mul_self_of_mem_sylow' Q hb, hb1⟩
   have hQab := h.abelian_sylow Q
   have hcab : a * b = b * a :=
     congrArg Subtype.val (hQab.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
@@ -163,8 +165,8 @@ theorem card_inf_centralizer_three (Q : Sylow 2 G) {x : G}
     have hxb : x * b = b * x := by
       have : b ∈ K := heq ▸ hbQ
       exact (Subgroup.mem_centralizer_singleton_iff.mp this.2).symm
-    have hxQ := h.mem_sylow_of_commute_four Q haQ hbQ (orderOf_eq_two_iff.mp ha).2
-      (orderOf_eq_two_iff.mp hb).2 hab hxa hxb
+    have hxQ := h.mem_sylow_of_commute_four Q haQ hbQ (orderOf_two_iff.mp ha).2
+      (orderOf_two_iff.mp hb).2 hab hxa hxb
     have h2 : orderOf x ∣ 2 :=
       orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact h.mul_self_of_mem_sylow' Q hxQ)
     rw [hx] at h2
@@ -184,9 +186,9 @@ theorem involutions_normalizer_eq (Q : Sylow 2 G) :
   simp only [Set.mem_ofPred_eq, Set.mem_sdiff, SetLike.mem_coe, Set.mem_singleton_iff]
   constructor
   · rintro ⟨hu, huN⟩
-    exact ⟨mem_sylow_of_orderOf_eq_two Q huN hu, (orderOf_eq_two_iff.mp hu).2⟩
+    exact ⟨mem_sylow_of_orderOf_eq_two Q huN hu, (orderOf_two_iff.mp hu).2⟩
   · rintro ⟨huQ, hu1⟩
-    exact ⟨orderOf_eq_two_iff.mpr ⟨h.mul_self_of_mem_sylow' Q huQ, hu1⟩,
+    exact ⟨orderOf_two_iff.mpr ⟨h.mul_self_of_mem_sylow' Q huQ, hu1⟩,
       Subgroup.le_normalizer huQ⟩
 
 include h in

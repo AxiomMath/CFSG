@@ -25,6 +25,11 @@ public import CFSG.LocalAnalysis.ComponentClassification.Foote5CoreEven
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5CoreL34
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5CoreRes
 public import CFSG.LocalAnalysis.GLTheoremA.S11.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -37,18 +42,6 @@ open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup)
 open scoped commutatorElement
 
 section Generic
-
-private theorem t1428_three_dvd_two_pow_add_one {r : ℕ} (hr : Odd r) : 3 ∣ 2 ^ r + 1 := by
-  obtain ⟨k, rfl⟩ := hr
-  have h4 : 4 ^ k % 3 = 1 := by
-    rw [Nat.pow_mod]
-    norm_num
-  have h2 : 2 ^ (2 * k + 1) = 2 * 4 ^ k := by
-    rw [pow_succ, pow_mul]
-    norm_num
-    ring
-  rw [h2]
-  omega
 
 theorem t1428_exists_D4_of_isD4n {n : ℕ} {i : TauCeti.CFSGIndex} (hi : isD4n n i) :
     ∃ (q : TauCeti.PrimePower) (hv : (TauCeti.LieTypeIndex.D 4 q).Valid), q.p = 2 ∧
@@ -150,44 +143,6 @@ theorem t1428_chevTransfer_gLBConj {G : Type} [Group G] (p : ℕ) {K J : Subgrou
     rw [chevAut_chevQuotHom]
     congr 1
 
-private theorem t1428_mem_normalizer_inf {G : Type} [Group G] {K : Subgroup G} {y b : G}
-    (hbK : b ∈ Subgroup.normalizer (K : Set G)) (hby : Commute b y) :
-    b ∈ Subgroup.normalizer ((K ⊓ Subgroup.centralizer ({y} : Set G) : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  have hK' := (Subgroup.mem_normalizer_iff.1 hbK) h
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · rintro ⟨h1, h2⟩
-    refine ⟨hK'.1 h1, ?_⟩
-    calc b * h * b⁻¹ * y = b * h * (b⁻¹ * y) := by group
-      _ = b * h * (y * b⁻¹) := by rw [(hby.inv_left).eq]
-      _ = b * (h * y) * b⁻¹ := by group
-      _ = b * (y * h) * b⁻¹ := by rw [h2]
-      _ = (b * y) * h * b⁻¹ := by group
-      _ = (y * b) * h * b⁻¹ := by rw [hby.eq]
-      _ = y * (b * h * b⁻¹) := by group
-  · rintro ⟨h1, h2⟩
-    refine ⟨hK'.2 h1, ?_⟩
-    have e : h = b⁻¹ * (b * h * b⁻¹) * b := by group
-    rw [e]
-    calc b⁻¹ * (b * h * b⁻¹) * b * y = b⁻¹ * (b * h * b⁻¹) * (b * y) := by group
-      _ = b⁻¹ * (b * h * b⁻¹) * (y * b) := by rw [hby.eq]
-      _ = b⁻¹ * ((b * h * b⁻¹) * y) * b := by group
-      _ = b⁻¹ * (y * (b * h * b⁻¹)) * b := by rw [h2]
-      _ = (b⁻¹ * y) * (b * h * b⁻¹) * b := by group
-      _ = (y * b⁻¹) * (b * h * b⁻¹) * b := by rw [(hby.inv_left).eq]
-      _ = y * (b⁻¹ * (b * h * b⁻¹) * b) := by group
-
-private theorem t1428_mem_normalizer_inf' {G : Type} [Group G] {A C : Subgroup G} {b : G}
-    (hA : b ∈ Subgroup.normalizer (A : Set G)) (hC : b ∈ Subgroup.normalizer (C : Set G)) :
-    b ∈ Subgroup.normalizer ((A ⊓ C : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, (Subgroup.mem_normalizer_iff.1 hA) h,
-    (Subgroup.mem_normalizer_iff.1 hC) h]
-
 @[expose] def T1428U6Census : Prop :=
   ∀ (d : TauCeti.ValidLieTypeIndex), d.1.characteristic = 2 →
     ∀ η : MulAut (TauCeti.CFSGIndex.lie d).Group,
@@ -206,48 +161,6 @@ private theorem t1428_mem_normalizer_inf' {G : Type} [Group G] {A C : Subgroup G
               catalogIs (↥M ⧸ Subgroup.center ↥M) (S10.isL2n r)) ∨
         catalogIs (TauCeti.CFSGIndex.lie d).Group (isD4n r)
 
-private theorem t1428u6_exists_label_of_marking {X : Type} [Group X] {S : GLALabel → Prop}
-    (h : Y10F.HasLabel X S) : ∃ lab : GLALabel, S lab ∧ Y10F.HasLabel X (· = lab) := by
-  obtain ⟨hX, lab, hlam, hraw⟩ := h
-  obtain ⟨_, _, _, _, -, -, -, hS⟩ := CFSG.StandardType.Canonical.largeEvenRawDatum_exists hraw
-  exact ⟨lab, hS, hX, lab, hlam, CFSG.StandardType.Canonical.largeEvenRawDatum_mono
-    (fun _ _ _ _ ⟨hs, hna, θ, _⟩ => ⟨hs, hna, θ, rfl⟩) hraw⟩
-
-private theorem t1428u6_canonLabel_n_dvd_two_mul (lab : GLALabel) :
-    (canonLabel lab).n ∣ 2 * lab.n := by
-  obtain ⟨t, r, n⟩ := lab
-  cases t
-  case D =>
-    simp only [canonLabel]
-    split_ifs <;> exact dvd_mul_left n 2
-  case twD =>
-    simp only [canonLabel]
-    split_ifs
-    · exact dvd_mul_left n 2
-    · exact dvd_rfl
-    · exact dvd_mul_left n 2
-  case B2der => exact one_dvd _
-  case G2der => exact one_dvd _
-  case twF4der => exact one_dvd _
-  all_goals exact dvd_mul_left n 2
-
-private theorem t1428u6_centerQuot_equiv_pSimple {S : Type} [Group S] [Finite S] {p : ℕ}
-    (hp : p.Prime) {X J : Subgroup S} (hJ : GLAPComponent p X J)
-    (hq : CFSG.Open.IsQuasisimple ↥J) :
-    Nonempty (↥J ⧸ Subgroup.center ↥J ≃* PSimple p J) := by
-  have hQ := isQuasisimple_pQuot_of_glaPComponent hp hJ
-  have hne : GLAPPrimeCore p ↥J ≠ ⊤ := by
-    intro htop
-    have : Nontrivial (PQuot p J) := isQuasisimple_nontrivial hQ
-    have : Subsingleton (↥J ⧸ GLAPPrimeCore p ↥J) := by
-      rw [htop]
-      exact QuotientGroup.subsingleton_quotient_top
-    exact not_subsingleton (PQuot p J) ‹_›
-  have hle : GLAPPrimeCore p ↥J ≤ Subgroup.center ↥J :=
-    le_center_of_normal_of_isQuasisimple hq inferInstance hne
-  exact Y10F.quotEquiv_of_perfect_central (QuotientGroup.mk' (GLAPPrimeCore p ↥J))
-    (QuotientGroup.mk'_surjective _) ⟨hq.1⟩ (by rw [QuotientGroup.ker_mk']; exact hle)
-
 private theorem t1428u6_type_iff {G : Type} [Group G] [Finite G] {K J : Subgroup G} {y : G}
     (hyN : y ∈ Subgroup.normalizer (K : Set G)) (hap : IsPGroup 3 (Subgroup.zpowers y))
     (hJ : GLAPComponent 3 (K ⊓ Subgroup.centralizer ({y} : Set G)) J)
@@ -257,7 +170,7 @@ private theorem t1428u6_type_iff {G : Type} [Group G] [Finite G] {K J : Subgroup
       catalogIs (↥((chevTransfer 3 K J).map (e : PSimple 3 K →* T)) ⧸
         Subgroup.center ↥((chevTransfer 3 K J).map (e : PSimple 3 K →* T))) Q := by
   obtain ⟨e₁⟩ := nonempty_pSimple_equiv_chevTransfer Nat.prime_three hyN hap hJ
-  obtain ⟨e₂⟩ := t1428u6_centerQuot_equiv_pSimple Nat.prime_three
+  obtain ⟨e₂⟩ := I141F.centerQuot_equiv_pSimple Nat.prime_three
     (glaPComponent_chevTransfer Nat.prime_three hyN hap hJ) hJc.2.2
   let e₃ : ↥(chevTransfer 3 K J) ≃* ↥((chevTransfer 3 K J).map (e : PSimple 3 K →* T)) :=
     (chevTransfer 3 K J).equivMapOfInjective (e : PSimple 3 K →* T) e.injective
@@ -394,11 +307,11 @@ theorem t1428_diag
     exact this
   have hBT : Bb ≤ Subgroup.normalizer ((Subgroup.zpowers t : Subgroup H) : Set H) := by
     intro c hc
-    refine D4T.mem_normalizer_of_centralizes fun w hw => ?_
+    refine normalizer_of_commute fun w hw => ?_
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hw
     exact ((Commute.zpow_right (show Commute c t from hBt c hc) n)).eq
   have htΔ : t ∈ Subgroup.normalizer (Δ : Set H) := by
-    refine D4T.mem_normalizer_of_centralizes fun w hw => ?_
+    refine normalizer_of_commute fun w hw => ?_
     obtain ⟨k, rfl⟩ := hw
     rw [hδ]
     have hz := hconj (k : H) k.2
@@ -593,7 +506,7 @@ theorem t1428_noTri
             fun _ => Subgroup.mem_top _⟩) h)
       have hK' : GLAPComponent 3 C (GLBConj t K) :=
         CFSG.HardMathSupport.Solomon.Coordinator.glaPComponent_gLBConj_of_mem hK htC
-      have hKb' : barX 3 C (GLBConj t K) = GLBConj tb Kb := barX_gLBConj_eq 3 htC K
+      have hKb' : barX 3 C (GLBConj t K) = GLBConj tb Kb := HardMathSupport.Timmesfeld.ComponentBalance.i113g_barX_gLBConj_eq 3 htC K
       have hc1 : CFSG.Open.IsComponentOf Kb ⊤ := hK.2.2.1
       have hc2 : CFSG.Open.IsComponentOf (GLBConj tb Kb) ⊤ := hKb' ▸ hK'.2.2.1
       have hne : Kb ≠ GLBConj tb Kb := fun h => htbN (mem_normalizer_iff_gLBConj_eq.2 h.symm)
@@ -609,9 +522,9 @@ theorem t1428_noTri
       have hT₁2 : IsPGroup 2 ↥(T₀ ⊓ Subgroup.normalizer (K : Set Ω)) := hT₀2.to_le inf_le_left
       have hBT₁ : B ≤ Subgroup.normalizer
           ((T₀ ⊓ Subgroup.normalizer (K : Set Ω) : Subgroup Ω) : Set Ω) := fun b' hb' =>
-        t1428_mem_normalizer_inf' (hBT₀ hb') (Subgroup.le_normalizer (hBL hb'))
+        WeakClosure81.seven_twelve_root_mem_normalizer_inf (hBT₀ hb') (Subgroup.le_normalizer (hBL hb'))
       refine D4Y.d4BigCoreAt_holds _ Kb Bb hcatK hnotK hKc hBbel hBbK hout (Or.inr ⟨hP2, ?_⟩)
-      exact ⟨barX 3 C (T₀ ⊓ Subgroup.normalizer (K : Set Ω)), l94t_isPGroup_barX le_top hT₁2,
+      exact ⟨barX 3 C (T₀ ⊓ Subgroup.normalizer (K : Set Ω)), HardMathSupport.Solomon.LocalBalance.Lemma43Rest.b4_isPGroup_barX le_top hT₁2,
         l94t_barX_ne_bot le_top hT₁2 hT₁ hodd, l94t_barX_le_normalizer (p := 3) le_top hBT₁,
         l94t_barX_le_normalizer (p := 3) le_top inf_le_right⟩
   ·
@@ -625,35 +538,6 @@ theorem t1428_noTri
 
 open CFSG.LocalAnalysis.GLTheoremA.Y10F (HasLabel)
 open CFSG.LocalAnalysis.GLTheoremA.Y10GField (InnDiagKind FamOrth)
-
-theorem t1428_innDiagKind_chevAut
-    {G : Type} [Group G] {p : ℕ} {K : Subgroup G} {y : G}
-    (hy : y ∈ Subgroup.normalizer (K : Set G)) (hq : CFSG.Open.IsQuasisimple (PQuot p K))
-    (hInn : S10.InnDiagOn p (Subgroup.zpowers y) K) :
-    ∃ labL : GLALabel, HasLabel (PQuot p K) (· = labL) ∧
-      InnDiagKind (PSimple p K) labL (chevAut p K ⟨y, hy⟩) := by
-  have hcen := Y10F.center_centerQuot_eq_bot hq
-  have : Group.IsPerfect (PQuot p K) := ⟨hq.1⟩
-  have hS : commutator (PSimple p K) = ⊤ :=
-    (Group.IsPerfect.ofSurjective (f := QuotientGroup.mk' (Subgroup.center (PQuot p K)))
-      (QuotientGroup.mk'_surjective _)).commutator_eq_top
-  obtain ⟨hX, labL, hlam, hraw⟩ := hInn.2
-  refine ⟨labL, ⟨hX, labL, hlam, CFSG.StandardType.Canonical.largeEvenRawDatum_mono
-    (fun _ _ _ _ ⟨hs, hna, θ, _⟩ => ⟨hs, hna, θ, rfl⟩) hraw⟩,
-    hS, labL, hlam, CFSG.StandardType.Canonical.largeEvenRawDatum_mono ?_ hraw⟩
-  rintro R _ I F ⟨hs, hna, θ, hall⟩
-  obtain ⟨φ, hφ, hind⟩ := hall y⁻¹ (Subgroup.inv_mem _ (Subgroup.mem_zpowers y))
-  refine ⟨hs, hna, (CanonInn.quotCenterEquivOfBot hcen).trans θ, rfl, φ, hφ, ?_⟩
-  intro s s' hss'
-  subst hss'
-  obtain ⟨q, rfl⟩ := QuotientGroup.mk_surjective s
-  obtain ⟨k, rfl⟩ := QuotientGroup.mk_surjective q
-  rw [MulEquiv.trans_apply, MulEquiv.trans_apply, CanonInn.quotCenterEquivOfBot_mk,
-    CanonInn.quotCenterEquivOfBot_mk]
-  have hc := chevAut_chevQuotHom p K ⟨y, hy⟩ k
-  have hi := hind (QuotientGroup.mk k) (QuotientGroup.mk (K.normalizerMonoidHom ⟨y, hy⟩ k))
-    ⟨k, K.normalizerMonoidHom ⟨y, hy⟩ k, rfl, rfl, by rw [chev_coe_normalizerMonoidHom, inv_inv]⟩
-  exact hi.trans (congrArg θ hc.symm)
 
 theorem t1428_chevAut_mem_inner
     {G : Type} [Group G] [Finite G] {X K : Subgroup G}
@@ -672,7 +556,7 @@ theorem t1428_chevAut_mem_inner
   have hFam : FamOrth labL := Or.inl ⟨htag, by omega⟩
   obtain ⟨hsimple, hna⟩ := chev_pSimple_simple_nonabelian Nat.prime_three hK
   have := hsimple
-  have hcen : Subgroup.center (PSimple 3 K) = ⊥ := chev_center_eq_bot_of_simple_nonabelian hna
+  have hcen : Subgroup.center (PSimple 3 K) = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hna
   obtain ⟨-, a, ha⟩ := Y10GInnOrthMark.innDiagKind_orth_data hcen hFam hin
   exact ⟨a, ha⟩
 
@@ -712,7 +596,7 @@ theorem t1428D4Fact_holds
   have hyN : y ∈ Subgroup.normalizer (K : Set Ω) := hInn.1 (Subgroup.mem_zpowers y)
   have hy3 : y ^ 3 = 1 := hBel.2 y hyB
   have hap : IsPGroup 3 (Subgroup.zpowers y) :=
-    CFSG.LocalAnalysis.GLTheoremA.isPGroup_zpowers_of_pow_eq_one hy3
+    ggIsPGroup_zpowers hy3
   have hηI : chevAut 3 K ⟨y, hyN⟩ ∈
       CFSG.ComponentClassification.OuterAutomorphisms.inner (PSimple 3 K) :=
     t1428_chevAut_mem_inner hK hD4 hyN hInn
@@ -727,7 +611,7 @@ theorem t1428D4Fact_holds
     D4Y.exists_om8_of_isD4pow2 (by omega : 2 ≤ r) (t1428_isD4pow2_of_isD4n hD4)
   have hpq : 3 ∣ Nat.card K₀ + 1 := by
     rw [hK₀]
-    exact t1428_three_dvd_two_pow_add_one hr_odd
+    exact three_dvd_two_pow_add_one hr_odd
   have hJs := glaPComponent_chevTransfer hp3 hyN hap hJ1
   obtain ⟨i, hi, ⟨f⟩⟩ := hD4
   obtain ⟨q, hv, hqp, -, rfl⟩ := t1428_exists_D4_of_isD4n hi
@@ -753,7 +637,7 @@ theorem t1428D4Fact_holds
       chevAut 3 K ⟨y, hyN⟩ * chevAut 3 K ⟨b, hbN⟩ := by
     rw [← map_mul, ← map_mul]
     congr 1
-    exact Subtype.ext (isElemAbelian_commute hBel hb hyB)
+    exact Subtype.ext (RankThreeUC.S15.tiPair_comm hBel hb hyB)
   have key := t1428_d4_map_eq hpq Φ hηI hη3 hβ3 hβc hβη hJc
   by_contra hnot
   have hnot' : GLBConj b⁻¹ J₁ ≠ J₁ := by
@@ -763,8 +647,8 @@ theorem t1428D4Fact_holds
     simpa using Subgroup.inv_mem _ this
   have hbinvC : b⁻¹ ∈ Subgroup.normalizer
       ((K ⊓ Subgroup.centralizer ({y} : Set Ω) : Subgroup Ω) : Set Ω) :=
-    t1428_mem_normalizer_inf (Subgroup.inv_mem _ hbN)
-      (isElemAbelian_commute hBel (Subgroup.inv_mem _ hb) hyB)
+    k_normalizer_inf (Subgroup.inv_mem _ hbN)
+      (RankThreeUC.S15.tiPair_comm hBel (Subgroup.inv_mem _ hb) hyB)
   have hJ1' : GLAPComponent 3 (K ⊓ Subgroup.centralizer ({y} : Set Ω)) (GLBConj b⁻¹ J₁) := by
     have := CFSG.HardMathSupport.Solomon.LocalBalance.glaPComponent_gLBConj b⁻¹ hJ1
     rwa [mem_normalizer_iff_gLBConj_eq.1 hbinvC] at this
@@ -787,12 +671,12 @@ theorem t1428U6Fact_of_census
   have hyN : y ∈ Subgroup.normalizer (K : Set Ω) := hInn.1 (Subgroup.mem_zpowers y)
   have hy3 : y ^ 3 = 1 := hBel.2 y hyB
   have hap : IsPGroup 3 (Subgroup.zpowers y) :=
-    CFSG.LocalAnalysis.GLTheoremA.isPGroup_zpowers_of_pow_eq_one hy3
+    ggIsPGroup_zpowers hy3
   have hq := isQuasisimple_pQuot_of_glaPComponent hp3 hK
   have hcen := Y10F.center_centerQuot_eq_bot hq
   obtain ⟨labL, hXL, hin⟩ := t1428_innDiagKind_chevAut hyN hq hInn
   have hlamL := CanonSubcomp.lambda2_of_hasLabel hXL
-  obtain ⟨lab₀, hp₀, hX₀⟩ := t1428u6_exists_label_of_marking (S := fun lab => 3 ∣ lab.n) hmark
+  obtain ⟨lab₀, hp₀, hX₀⟩ := K1419.exists_label_of_marking_aux (P := fun lab => 3 ∣ lab.n) hmark
   have hdvdL : 3 ∣ (canonLabel labL).n := by
     rw [Y10GInnExcLabel.canonLabel_eq_of_hasLabel CFSG.StandardType.ggLabelRigidInput_holds
       hXL hX₀]
@@ -800,7 +684,7 @@ theorem t1428U6Fact_of_census
   have hn2 : 2 ≤ labL.n := by
     by_contra hlt
     have hn1 : labL.n = 1 := by have := hlamL.1; omega
-    have h2 := t1428u6_canonLabel_n_dvd_two_mul labL
+    have h2 := canonLabel_n_dvd_two_mul labL
     rw [hn1, mul_one] at h2
     have := Nat.le_of_dvd two_pos (hdvdL.trans h2)
     omega
@@ -842,7 +726,7 @@ theorem t1428U6Fact_of_census
     have hfix : fixSubgroup (MulAut.congr e (chevAut 3 K ⟨y, hyN⟩)) =
         (fixSubgroup (chevAut 3 K ⟨y, hyN⟩)).map
           (e : PSimple 3 K →* (TauCeti.CFSGIndex.lie d).Group) :=
-      CFSG.HardMathSupport.Solomon.Coordinator.LieComp.fixSubgroup_congr e _
+      MovingAround.Inputs256k.fixSubgroup_congr_k e _
     have htrc : ∀ {J : Subgroup Ω}, GLAPComponent 3 (K ⊓ Subgroup.centralizer ({y} : Set Ω)) J →
         CFSG.Open.IsComponentOf
           ((chevTransfer 3 K J).map (e : PSimple 3 K →* (TauCeti.CFSGIndex.lie d).Group))

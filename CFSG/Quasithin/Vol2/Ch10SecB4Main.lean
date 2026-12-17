@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecE9He
 public import CFSG.RankThree.PartTwo.KFacts.KP7Suzuki
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.LieType.Ree.SuzukiOrder
 
 public section
 
@@ -17,30 +19,6 @@ theorem card_lbar {L : Subgroup G} (hL : LBarL32 L) :
   obtain ⟨e⟩ := hL
   rw [Nat.card_congr e.toEquiv]
   exact card_Γ
-
-theorem card_sl_two_ne {F : Type} [Field F] [Finite F] {n : ℕ} (hn : 1 < n)
-    (hF : Nat.card F = 2 ^ n) : Nat.card (Matrix.SpecialLinearGroup (Fin 2) F) ≠ 168 := by
-  have : Fintype F := Fintype.ofFinite F
-  have hq : Fintype.card F = 2 ^ n := by rw [← Nat.card_eq_fintype_card, hF]
-  rw [Matrix.card_SL_field, Fin.prod_univ_two, hq]
-  simp only [Fin.val_zero, Fin.val_one, pow_zero, pow_one]
-  have hq4 : 4 ≤ 2 ^ n := by
-    calc 4 = 2 ^ 2 := by norm_num
-      _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
-  have e : ((2 ^ n) ^ 2 - 1) * ((2 ^ n) ^ 2 - 2 ^ n) =
-      ((2 ^ n) ^ 2 - 1) * 2 ^ n * (2 ^ n - 1) := by
-    rw [mul_assoc]; congr 1; rw [Nat.mul_sub_one, sq]
-  rw [e, Nat.mul_div_cancel _ (by omega)]
-  intro h
-  obtain rfl | hn3 : n = 2 ∨ 3 ≤ n := by omega
-  · norm_num at h
-  · have h8 : 8 ≤ 2 ^ n := by
-      calc 8 = 2 ^ 3 := by norm_num
-        _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn3
-    have h64 : 64 ≤ (2 ^ n) ^ 2 := by nlinarith
-    have h63 : 63 ≤ (2 ^ n) ^ 2 - 1 := by omega
-    have := Nat.mul_le_mul h63 h8
-    omega
 
 theorem t1Inner_of
     (h1011 : Stmt10_1_1) (h1027 : Stmt10_2_7) {T L I : Subgroup G}

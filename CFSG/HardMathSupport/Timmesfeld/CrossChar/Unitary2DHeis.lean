@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Timmesfeld.CrossChar.Unitary2DLift
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.Unitary2DCube
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.Unitary2DSchur
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.Unitary2DGood
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -81,10 +82,10 @@ theorem tau_eq_one_of_heis (hn : 3 ≤ n) (hne : ¬(n = 3 ∧ ℓ ^ f = 2)) (hq 
   obtain ⟨dB, hdB⟩ := exists_scalar_of_commute_conj hn hne hgB
   set a : Matrix (Fin n) (Fin n) K := ((A : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) with ha
   set b : Matrix (Fin n) (Fin n) K := ((B : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) with hb
-  rw [scalar_coe_eq_smul_one] at hdA hdB
+  rw [val_scalar_gl] at hdA hdB
   have hABm : a * b = (w : K) • (b * a) := by
     have := congrArg Units.val hAB
-    rw [Units.val_mul, Units.val_mul, Units.val_mul, scalar_coe_eq_smul_one] at this
+    rw [Units.val_mul, Units.val_mul, Units.val_mul, val_scalar_gl] at this
     rw [ha, hb, this, Matrix.mul_smul, Matrix.mul_one]
   have hwτ : idAct' h n hn hne α ((w : K) • (1 : Matrix (Fin n) (Fin n) K)) =
       (τ (w : K)) • (1 : Matrix (Fin n) (Fin n) K) := by
@@ -174,7 +175,7 @@ theorem localDeltaIn_eq_bot_of_heis (hn : 4 ≤ n) (hq : ℓ ^ f = 2)
           (((A : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) *ᵥ v)) := by
     intro v
     have := congrArg Units.val hw
-    rw [Units.val_mul, Units.val_mul, Units.val_mul, scalar_coe_eq_smul_one] at this
+    rw [Units.val_mul, Units.val_mul, Units.val_mul, val_scalar_gl] at this
     rw [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, this, Matrix.mul_smul, Matrix.mul_one,
       Matrix.smul_mulVec]
   have hscal : ∀ ν : K, ∃ c : K, ∀ v : Fin n → K,

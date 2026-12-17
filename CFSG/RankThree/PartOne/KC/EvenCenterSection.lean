@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.Coprime.EvenCenterSectionCover
 public import CFSG.RankThree.GroupTheory.SteinbergBKClassTwoOddRankBound
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.GroupTheory.Fitting.LayerTopBot
 
 public section
 
@@ -198,7 +200,7 @@ theorem even_center_section_global_rank_central_cover {G : Type u} [Group G] [Fi
     obtain ⟨y', hy', hyy⟩ := h2 y.2
     rwa [show y' = y from Subtype.ext hyy] at hy'
   obtain ⟨hKperf, hCn, hCnil, hCsyl, -, -, -, -, -⟩ :=
-    CFSG.SectionRank.minimal_semisimple_cover (layer_eq_top_of_isQuasisimple hM) πK hπKs hmin
+    CFSG.SectionRank.minimal_semisimple_cover (WholeGroup.layer_eq_top_of_isQuasisimple hM) πK hπKs hmin
   set C : Subgroup K := (center M).comap πK with hC
   have hCZ : Function.Surjective ((πK.comp C.subtype).codRestrict (center M)
       (fun x => x.2)) := by
@@ -285,7 +287,7 @@ theorem even_center_section_global_rank_central_cover {G : Type u} [Group G] [Fi
   have : IsSimpleGroup (M ⧸ center M) := hM.2.1
   have hsimple : IsSimpleGroup ((K ⧸ R) ⧸ φ.ker) := iso.isSimpleGroup
   obtain ⟨U, hU, hUcard⟩ := hS
-  obtain ⟨hU', hUcard'⟩ := isElementaryAbelian_map_mulEquiv iso.symm hU
+  obtain ⟨hU', hUcard'⟩ := isElementaryAbelian_map_of_mulEquiv iso.symm hU
   exact global_odd_rank_simple_odd_kernel_centralization m hYperf hYrank φ.ker hkernil hkerodd
     hsimple ⟨_, hU', hUcard'.trans hUcard⟩
 

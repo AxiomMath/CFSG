@@ -4,6 +4,8 @@ public import Certificates.Kernel.J2Cover.K4151C
 public import Certificates.Kernel.J2Cover.K20B
 import CFSG.Certificates.Kernel.Common.Harness
 import CFSG.Certificates.Kernel.J2CoverSound
+import CFSG.Certificates.Kernel.J2CoverSnd.Chain
+import CFSG.Certificates.Kernel.J2CoverSnd.Packed
 
 public section
 
@@ -25,11 +27,11 @@ theorem countSB : countProducts 315 (commAll 315 [tblX, tblY]) (chainTables 315 
   have c1 : CnN 315 9 (FD.S 1) := by quickRfl
   have hX : tblX = φ (FD.S 0) := by unfold tblX; rw [fD_S 0 (by omega)]
   have hY : tblY = φ (FD.S 1) := by unfold tblY; rw [fD_S 1 (by omega)]
-  rw [hX, hY, countProducts_sound sb_binds sb_perm SB.hl
+  rw [hX, hY, Snd.countProducts_sound' sb_binds sb_perm SB.hl
     (f := commAll 315 [φ (FD.S 0), φ (FD.S 1)]) (fk := cmK) fun E cE => by
     unfold commAll cmK
     simp only [List.all_cons, List.all_nil, Bool.and_true]
-    rw [CFSG.KC.J2Cover.commT_unpack cE c0, CFSG.KC.J2Cover.commT_unpack cE c1]
+    rw [Snd.commT_unpack' cE c0, Snd.commT_unpack' cE c1]
     rfl, Nat.eq_of_beq_eq_true cntSBK]
 
 @[expose] noncomputable def wordV : List Nat :=

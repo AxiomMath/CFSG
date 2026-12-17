@@ -13,30 +13,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
 
-omit [Finite G] in
-private lemma y7a_V_ab_n {A C0 V : Subgroup G} {a₁ b₁ a₂ b₂ z t d : G}
-    (h : Y7ACfg A C0 V a₁ b₁ a₂ b₂ z t d) : ∀ v ∈ V, ∀ w ∈ V, v * w = w * v := by
-  have hzd : Commute z d := y7a_d_cent h z (y7a_z_mem_A h)
-  have hpair : ({z, d} : Set G).Pairwise Commute := by
-    intro a ha b hb hab
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ha hb
-    rcases ha with rfl | rfl <;> rcases hb with rfl | rfl
-    · exact absurd rfl hab
-    · exact hzd
-    · exact hzd.symm
-    · exact absurd rfl hab
-  have : IsMulCommutative ↥V := by
-    rw [h.hV]
-    exact Subgroup.isMulCommutative_closure hpair
-  intro v hv w hw
-  exact setLike_mul_comm hv hw
-
-omit [Finite G] in
-private lemma y7a_norm_conj {S : Subgroup G} {x : G} (hx : x ∈ normalizer (S : Set G)) :
-    (∀ y ∈ S, x * y * x⁻¹ ∈ S) ∧ (∀ y ∈ S, x⁻¹ * y * x ∈ S) := by
-  refine ⟨fun y hy => (Subgroup.mem_set_normalizer_iff.mp hx y).mp hy, fun y hy => ?_⟩
-  simpa using (Subgroup.mem_set_normalizer_iff.mp ((normalizer (S : Set G)).inv_mem hx) y).mp hy
-
 theorem y7a_fact73 (c : Ctx7 G L) (hH : F33Hyp c.s c.e) (hF : c.toCtx5.Facts5)
     (h71 : c.Fact71) (h72 : c.Fact72) : c.Fact73 := by
   classical
@@ -49,7 +25,7 @@ theorem y7a_fact73 (c : Ctx7 G L) (hH : F33Hyp c.s c.e) (hF : c.toCtx5.Facts5)
   have htC6 : c.s.t ∈ C6 c.e :=
     y7a_C1_le_C6 c hH hF (Subgroup.mem_sup_right (y7a_t_mem_C0 h))
   have ht2 : c.s.t * c.s.t = 1 := y7a_t_sq h
-  have hVV : ∀ v ∈ V1 c.e, ∀ w ∈ V1 c.e, v * w = w * v := y7a_V_ab_n h
+  have hVV : ∀ v ∈ V1 c.e, ∀ w ∈ V1 c.e, v * w = w * v := y7a_V_ab_cen h
   have hVA : ∀ a ∈ c.s.fr.A, ∀ v ∈ V1 c.e, a * v = v * a :=
     fun a ha v hv => y6_C0_comm h.cfg a ha v (y7a_V_le_C0 h hv)
   have hVcen : ∀ v ∈ V1 c.e, ∀ u ∈ AV1 c.e, v * u = u * v := by
@@ -62,13 +38,13 @@ theorem y7a_fact73 (c : Ctx7 G L) (hH : F33Hyp c.s c.e) (hF : c.toCtx5.Facts5)
       _ = (a * v') * v := by group
   have hconj : ∀ z ∈ normalizer (C6 c.e : Set G), ∀ g ∈ C1 c.e, z * g * z⁻¹ ∈ C1 c.e := by
     intro z hz g hg
-    obtain ⟨hzC, hziC⟩ := y7a_norm_conj hz
+    obtain ⟨hzC, hziC⟩ := normalizer_conj_mem hz
     have hAVz : ∀ w ∈ AV1 c.e, z * w * z⁻¹ ∈ AV1 c.e := fun w hw => by
       rw [← hcomm] at hw ⊢
       exact y7a_comm_conj_mem hzC hw
     have hAVzi : ∀ w ∈ AV1 c.e, z⁻¹ * w * z ∈ AV1 c.e := fun w hw => by
       rw [← hcomm] at hw ⊢
-      have := y7a_comm_conj_mem (C := C6 c.e) (x := z⁻¹)
+      have := y7a_comm_conj_mem (O := C6 c.e) (r := z⁻¹)
         (fun y hy => by simpa using hziC y hy) hw
       simpa using this
     have hV_stab : ∀ z : G, (∀ w ∈ AV1 c.e, z * w * z⁻¹ ∈ AV1 c.e) →

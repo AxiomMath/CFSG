@@ -15,8 +15,8 @@ variable {H : Type*} [Group H]
 theorem factorization_pow_mul_pow {p r a b : ℕ} (hp : p.Prime) (hr : r.Prime) (hrp : r ≠ p) :
     (r ^ b * p ^ a).factorization p = a := by
   rw [Nat.factorization_mul (pow_ne_zero _ hr.ne_zero) (pow_ne_zero _ hp.ne_zero),
-    Finsupp.add_apply, Nat.factorization_pow, Nat.factorization_pow, Finsupp.smul_apply,
-    Finsupp.smul_apply, hp.factorization_self, Nat.factorization_eq_zero_of_not_dvd
+    add_apply, Nat.factorization_pow, Nat.factorization_pow, smul_apply,
+    smul_apply, hp.factorization_self, Nat.factorization_eq_zero_of_not_dvd
       (fun h => hrp ((Nat.prime_dvd_prime_iff_eq hp hr).mp h).symm), smul_eq_mul, smul_eq_mul,
     mul_zero, mul_one, zero_add]
 

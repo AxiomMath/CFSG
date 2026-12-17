@@ -4,6 +4,7 @@ public import CFSG.Monster.B.Recog.GenericGoldschmidtApp
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76XFinalLayer
 import CFSG.Adapters.WholeGroupLayer
 public import CFSG.GroupTheory.Fitting.CharacteristicP
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -13,10 +14,6 @@ attribute [-instance] instCommGroupOfIsSimpleGroupOfIsNilpotent
 namespace CFSG.RankThree.PartOne.SEITZ6
 
 open CFSG.Open CFSG.ComponentClassification CFSG.Monster.B.Recog.GoldschmidtApp
-
-theorem goldschmidtLayer_eq_layer (Y : Type*) [Group Y] :
-    goldschmidtLayer Y = CFSG.layer Y :=
-  CFSG.Adapters.goldschmidtLayer_eq_foundations Y
 
 theorem exists_layer_model (hgold : CFSG.Goldschmidt.TopStatement) {X : Type} [Group X] [Finite X]
     (S : Sylow 2 X) (hSab : IsMulCommutative (S : Subgroup X))
@@ -69,7 +66,7 @@ theorem exists_layer_model (hgold : CFSG.Goldschmidt.TopStatement) {X : Type} [G
     exact (Subgroup.map_eq_bot_iff_of_injective _ hι).1 h3
   rw [hPc, bot_sup_eq] at hpc
   have hL : CFSG.layer (M ⧸ goldschmidtOddCore M) = ⊤ := by
-    rw [← goldschmidtLayer_eq_layer]
+    rw [← Adapters.goldschmidtLayer_eq_foundations]
     exact hpc
   have hZ : Subgroup.center (M ⧸ goldschmidtOddCore M) = ⊥ := by
     refine Asc76X.center_eq_bot_of (fun N hN hodd => ?_) (fun N hN hP => ?_)
@@ -84,7 +81,7 @@ theorem exists_layer_model (hgold : CFSG.Goldschmidt.TopStatement) {X : Type} [G
   have hcen := Asc76X.center_component_eq_bot hL hZ hK
   have e : ↥K ⧸ Subgroup.center ↥K ≃* ↥K :=
     (QuotientGroup.quotientMulEquivOfEq hcen).trans QuotientGroup.quotientBot
-  exact Asc76X.goldschmidtSimpleType_of_mulEquiv e.symm
+  exact AschbacherTheorem5.DeltaGlobal.goldschmidtSimpleType_of_equiv e.symm
     (hGc K ((CFSG.isComponent_iff_open K).1 hK))
 
 open CFSG.LocalCores Asc76X in
@@ -92,11 +89,6 @@ theorem card_eq_prod_components {Y : Type} [Group Y] [Finite Y] (hL : CFSG.layer
     (hZ : Subgroup.center Y = ⊥) [Fintype (ComponentIndex Y)] :
     Nat.card Y = ∏ K : ComponentIndex Y, Nat.card K.1 := by
   rw [← Nat.card_pi, Nat.card_congr (layerEquiv hL hZ).toEquiv.symm]
-
-theorem card_dvd_of_injective_hom {B C : Type*} [Group B] [Group C] [Finite C] (r : B →* C)
-    (hr : Function.Injective r) : Nat.card B ∣ Nat.card C := by
-  rw [Nat.card_congr (MonoidHom.ofInjective hr).toEquiv]
-  exact Subgroup.card_subgroup_dvd_card _
 
 open CFSG.LocalCores Asc76X in
 theorem exists_proj_injective {Y B : Type} [Group Y] [Finite Y] [Group B] [IsSimpleGroup B]

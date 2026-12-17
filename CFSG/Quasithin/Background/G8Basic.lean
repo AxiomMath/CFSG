@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CoprimeAutomorphisms
 public import CFSG.Quasithin.Background.A1cRank
 public import CFSG.LieType.BorelTits.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -24,52 +28,6 @@ structure G81 (X P A : Subgroup G) : Prop where
   ne_bot : X ≠ ⊥
 
 namespace G8
-
-theorem eq_one_of_mem_of_odd {R X : Subgroup G} (hR : IsPGroup 2 R) (hX : Odd (Nat.card X))
-    {x : G} (hxR : x ∈ R) (hxX : x ∈ X) : x = 1 := by
-  obtain ⟨k, hk⟩ := IsPGroup.iff_orderOf.mp hR ⟨x, hxR⟩
-  have h1 : orderOf x = 2 ^ k := by rw [← Subgroup.orderOf_mk x hxR]; exact hk
-  have h2 : orderOf x ∣ Nat.card X := Subgroup.orderOf_dvd_natCard X hxX
-  have hcop : Nat.Coprime (2 ^ k) (Nat.card X) :=
-    Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr hX)
-  have h3 : orderOf x ∣ 1 := by
-    have h4 : orderOf x ∣ 2 ^ k := by rw [h1]
-    have := Nat.dvd_gcd h4 h2
-    rwa [hcop.gcd_eq_one] at this
-  exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp h3)
-
-theorem eq_one_of_pow_two_pow_eq_one {X : Subgroup G} (hX : Odd (Nat.card X)) {x : G}
-    (hx : x ∈ X) {m : ℕ} (h : x ^ 2 ^ m = 1) : x = 1 := by
-  have h1 : orderOf x ∣ 2 ^ m := orderOf_dvd_of_pow_eq_one h
-  have h2 : orderOf x ∣ Nat.card X := Subgroup.orderOf_dvd_natCard X hx
-  have hcop : Nat.Coprime (2 ^ m) (Nat.card X) :=
-    Nat.Coprime.pow_left m (Nat.coprime_two_left.mpr hX)
-  have h3 := Nat.dvd_gcd h1 h2
-  rw [hcop.gcd_eq_one] at h3
-  exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp h3)
-
-theorem mem_normalizer_of_conj_mem {H : Subgroup G} {g : G} (h1 : ∀ x ∈ H, g * x * g⁻¹ ∈ H)
-    (h2 : ∀ x ∈ H, g⁻¹ * x * g ∈ H) : g ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h1 x, fun hx => ?_⟩
-  have := h2 _ hx
-  simpa [mul_assoc] using this
-
-theorem centralizer_sup (U N : Subgroup G) :
-    Subgroup.centralizer ((U ⊔ N : Subgroup G) : Set G) =
-      Subgroup.centralizer (U : Set G) ⊓ Subgroup.centralizer (N : Set G) := by
-  apply le_antisymm
-  · exact le_inf (Subgroup.centralizer_le (by exact_mod_cast le_sup_left))
-      (Subgroup.centralizer_le (by exact_mod_cast le_sup_right))
-  · intro x hx
-    have hU : U ≤ Subgroup.centralizer {x} := fun u hu =>
-      Subgroup.mem_centralizer_singleton_iff.mpr (Subgroup.mem_centralizer_iff.mp hx.1 u hu)
-    have hN : N ≤ Subgroup.centralizer {x} := fun u hu =>
-      Subgroup.mem_centralizer_singleton_iff.mpr (Subgroup.mem_centralizer_iff.mp hx.2 u hu)
-    intro y hy
-    have := sup_le hU hN hy
-    exact Subgroup.mem_centralizer_singleton_iff.mp this
 
 section Finite
 
@@ -155,7 +113,7 @@ theorem g8_3_of {X P U : Subgroup G} (hXn : Group.IsNilpotent X) (hXodd : Odd (N
         have h2 : Commute u n := Subgroup.mem_centralizer_iff.mp hn.2 u hu
         exact (h1.mul_right h2).mul_right h1.inv_right
       intro k hk
-      exact mem_normalizer_of_conj_mem (key k hk) (by
+      exact mem_normalizer_of_both (key k hk) (by
         intro x hx
         have := key k⁻¹ (K.inv_mem hk) x hx
         simpa using this)
@@ -164,7 +122,7 @@ theorem g8_3_of {X P U : Subgroup G} (hXn : Group.IsNilpotent X) (hXodd : Odd (N
       rw [Subgroup.mem_centralizer_iff]
       intro n hn
       have hc : r * n * r⁻¹ * n⁻¹ = 1 := by
-        apply eq_one_of_mem_of_odd (R := R) hR2 hXodd (X := X)
+        apply eq_one_of_mem_of_isPGroup_of_odd (R := R) hR2 hXodd (X := X)
         · have h1 : n * r⁻¹ * n⁻¹ ∈ R := (Subgroup.mem_normalizer_iff.mp (hRnorm (hNK hn)) r⁻¹).mp
             (R.inv_mem hr)
           have := R.mul_mem hr h1
@@ -180,10 +138,10 @@ theorem g8_3_of {X P U : Subgroup G} (hXn : Group.IsNilpotent X) (hXodd : Odd (N
     have hUN : U ⊔ N ≤ X := sup_le hUX inf_le_left
     have hself : X ⊓ Subgroup.centralizer ((U ⊔ N : Subgroup G) : Set G) ≤ U ⊔ N := by
       intro x hx
-      rw [centralizer_sup] at hx
+      rw [centralizer_sup_eq_inf] at hx
       exact le_sup_right (a := U) (b := N) ⟨hx.1, hx.2.1⟩
     have hRC : R ≤ Subgroup.centralizer ((U ⊔ N : Subgroup G) : Set G) := by
-      rw [centralizer_sup]; exact le_inf hRU hRN
+      rw [centralizer_sup_eq_inf]; exact le_inf hRU hRN
     have hRX : R ≤ Subgroup.centralizer (X : Set G) :=
       centralizes_of_self_centralizing hXn hXodd hUN hself hR2 (hRK.trans (hKM.trans hMX)) hRC
     have hRP : R ≤ P := by
@@ -212,7 +170,7 @@ theorem g8_3_of {X P U : Subgroup G} (hXn : Group.IsNilpotent X) (hXodd : Odd (N
           rw [pow_add, mul_comm, pow_mul, hpb, one_pow]
         rw [hcomm.mul_pow, h2, mul_one] at h1
         exact h1
-      have hx1 : x = 1 := eq_one_of_pow_two_pow_eq_one hXodd hx hxm
+      have hx1 : x = 1 := eq_one_of_mem_odd hXodd hx hxm
       rw [hx1, one_mul]; exact hp
     set T := P ⊓ Subgroup.centralizer (X : Set G) with hT
     have hTM : T ≤ M := inf_le_left.trans hPM
@@ -220,7 +178,7 @@ theorem g8_3_of {X P U : Subgroup G} (hXn : Group.IsNilpotent X) (hXodd : Odd (N
       Subgroup.mem_centralizer_iff.mp ht.2 y hy
     have hXT : X ≤ Subgroup.normalizer (T : Set G) := by
       intro x hx
-      refine mem_normalizer_of_conj_mem (fun t ht => ?_) (fun t ht => ?_)
+      refine mem_normalizer_of_both (fun t ht => ?_) (fun t ht => ?_)
       · have h := (hTX t ht x hx).eq
         rw [h]; simpa using ht
       · have h := (hTX t ht x⁻¹ (X.inv_mem hx)).eq
@@ -239,7 +197,7 @@ theorem g8_3_of {X P U : Subgroup G} (hXn : Group.IsNilpotent X) (hXodd : Odd (N
             _ = p' * (t * (p'⁻¹ * y * p')) * p'⁻¹ := by rw [hc]
             _ = (p' * t * p'⁻¹) * y := by group
       intro p' hp'
-      exact mem_normalizer_of_conj_mem (key p' hp') (by
+      exact mem_normalizer_of_both (key p' hp') (by
         intro t ht
         have := key p'⁻¹ (P.inv_mem hp') t ht
         simpa using this)
@@ -258,7 +216,7 @@ theorem g8_3_of {X P U : Subgroup G} (hXn : Group.IsNilpotent X) (hXodd : Odd (N
       rw [Subgroup.mem_centralizer_iff]
       intro x hx
       have hc : x * r * x⁻¹ * r⁻¹ = 1 := by
-        apply eq_one_of_mem_of_odd (R := R₀) hR02 hXodd (X := X)
+        apply eq_one_of_mem_of_isPGroup_of_odd (R := R₀) hR02 hXodd (X := X)
         · have h1 : x * r * x⁻¹ ∈ R₀ := (Subgroup.mem_normalizer_iff.mp (hR0norm (hXM hx)) r).mp hr
           exact R₀.mul_mem h1 (R₀.inv_mem hr)
         · have h1 : r * x⁻¹ * r⁻¹ ∈ X :=
@@ -283,10 +241,10 @@ theorem g8_4_of {X Q Y : Subgroup G} (hXn : Group.IsNilpotent X) (hXodd : Odd (N
   have hUX : N ⊔ Y ≤ X := sup_le inf_le_left hYX
   have hself : X ⊓ Subgroup.centralizer ((N ⊔ Y : Subgroup G) : Set G) ≤ N ⊔ Y := by
     intro x hx
-    rw [centralizer_sup] at hx
+    rw [centralizer_sup_eq_inf] at hx
     exact le_sup_left (a := N) (b := Y) ⟨hx.1, hx.2.2⟩
   have hBc : B ≤ Subgroup.centralizer ((N ⊔ Y : Subgroup G) : Set G) := by
-    rw [centralizer_sup]
+    rw [centralizer_sup_eq_inf]
     exact le_inf inf_le_right (hBQ.trans hQY)
   have := centralizes_of_self_centralizing hXn hXodd hUX hself (hQ.to_le hBQ)
     (hBQ.trans hQX) hBc

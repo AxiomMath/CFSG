@@ -2,6 +2,7 @@ module
 
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -33,11 +34,6 @@ theorem orderOf_negOne25 : orderOf negOne25 = 2 := by
       (g : Matrix (Fin 2) (Fin 2) (ZMod 5)) 0 0) h
     have h2 : (-1 : ZMod 5) = 1 := h1
     exact absurd h2 (by decide)
-
-theorem card_sl25 : Nat.card (SpecialLinearGroup (Fin 2) (ZMod 5)) = 120 := by
-  have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
-  rw [Matrix.card_SL_field]
-  simp [Fin.prod_univ_two, ZMod.card]
 
 theorem isPGroup_center_sl25 :
     IsPGroup 2 (Subgroup.center (SpecialLinearGroup (Fin 2) (ZMod 5))) := by
@@ -72,7 +68,7 @@ theorem le_center_of_normal_sl25 {N : Subgroup (SpecialLinearGroup (Fin 2) (ZMod
     have htop : IsPGroup 2 (⊤ : Subgroup (SpecialLinearGroup (Fin 2) (ZMod 5))) :=
       hsup ▸ IsPGroup.to_sup_of_normal_right h2 isPGroup_center_sl25
     obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp htop
-    rw [Subgroup.card_top, card_sl25] at hn
+    rw [Subgroup.card_top, card_sl2_five] at hn
     have h3 : 3 ∣ 2 ^ n := hn ▸ (by norm_num : 3 ∣ 120)
     exact absurd (Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3) (by norm_num)
 

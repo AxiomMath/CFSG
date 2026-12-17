@@ -4,6 +4,8 @@ public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.LocalAnalysis.StandardType.GGTableBUnitaryDvdTorality
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -11,20 +13,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.T171Sh
 
 open Matrix CFSG.Assembly CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial
 open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher CFSG.StandardType.TableBUD
-
-theorem odd_of_three_dvd_two_pow_add_one {n : ℕ} (hpq : 3 ∣ 2 ^ n + 1) : Odd n := by
-  rcases Nat.even_or_odd n with he | ho
-  · obtain ⟨m, rfl⟩ := he
-    have h1 : ((2 : ZMod 3) ^ (m + m) + 1) = 0 := by
-      have h2 : ((2 ^ (m + m) + 1 : ℕ) : ZMod 3) = 0 :=
-        (ZMod.natCast_eq_zero_iff _ _).mpr hpq
-      push_cast at h2
-      simpa using h2
-    have h3 : (2 : ZMod 3) ^ (m + m) = 1 := by
-      rw [← two_mul, pow_mul, show (2 : ZMod 3) ^ 2 = 1 by decide, one_pow]
-    rw [h3] at h1
-    exact absurd h1 (by decide)
-  · exact ho
 
 theorem five_not_dvd_two_pow_add_one {n : ℕ} (hpq : 3 ∣ 2 ^ n + 1) :
     ¬ 5 ∣ 2 ^ n + 1 := by
@@ -47,13 +35,6 @@ theorem five_not_dvd_two_pow_add_one {n : ℕ} (hpq : 3 ∣ 2 ^ n + 1) :
   rw [h4] at h3
   exact absurd h3 (by decide)
 
-theorem coprime_four_two_pow_add_one {n : ℕ} (hn : 1 ≤ n) : Nat.Coprime 4 (2 ^ n + 1) := by
-  have hodd : Odd (2 ^ n + 1) := by
-    obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : n ≠ 0)
-    exact ⟨2 ^ m, by rw [pow_succ]; ring⟩
-  rw [show 4 = 2 ^ 2 by norm_num, Nat.coprime_pow_left_iff (by norm_num : 0 < 2)]
-  exact Nat.coprime_two_left.mpr hodd
-
 theorem coprime_five_two_pow_add_one {n : ℕ} (hpq : 3 ∣ 2 ^ n + 1) :
     Nat.Coprime 5 (2 ^ n + 1) :=
   (Nat.Prime.coprime_iff_not_dvd (by norm_num : Nat.Prime 5)).mpr
@@ -63,7 +44,7 @@ theorem coprime_four_or_five_two_pow_add_one {n : ℕ} (hn : 1 ≤ n)
     (hpq : 3 ∣ 2 ^ n + 1) {k : ℕ} (hk : k = 4 ∨ k = 5) :
     Nat.Coprime k (2 ^ n + 1) := by
   rcases hk with rfl | rfl
-  · exact coprime_four_two_pow_add_one hn
+  · exact coprime_four_pow_two_add_one hn
   · exact coprime_five_two_pow_add_one hpq
 
 theorem exists_pow_eq_of_coprime {M : Type*} [Group M] {k n : ℕ} (hkn : Nat.Coprime k n)
@@ -118,7 +99,7 @@ theorem herm_scalar_mul {K : Type} [Field K] {n k : ℕ} (h : UnitaryFieldData 2
     {U : Matrix (Fin k) (Fin k) K} :
     ((Matrix.scalar (Fin k) c * U).map h.bar)ᵀ * (Matrix.scalar (Fin k) c * U) =
       (h.bar c * c) • ((U.map h.bar)ᵀ * U) := by
-  rw [scalar_mul_eq_smul]
+  rw [scalar_mul_eq_smul_mat]
   rw [show (c • U).map h.bar = h.bar c • U.map h.bar from by ext i j; simp,
     Matrix.transpose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul]
 
@@ -179,7 +160,7 @@ theorem exists_scalar_mul_mem_unitarySU_of_similitude {K : Type} [Field K] {n : 
       rw [Units.val_mul, Matrix.GeneralLinearGroup.coe_scalar]
     rw [mem_unitarySU_iff (h := h)]
     constructor
-    · rw [hcoe, scalar_mul_eq_smul, Matrix.det_smul, Fintype.card_fin]
+    · rw [hcoe, scalar_mul_eq_smul_mat, Matrix.det_smul, Fintype.card_fin]
       rw [Units.val_inv_eq_inv_val, inv_pow, hz_pow, inv_mul_cancel₀ hd0]
     · set c : K := (((z0 * ζ)⁻¹ : Kˣ) : K) with hc
       rw [hcoe, herm_scalar_mul h, hU, smul_smul]

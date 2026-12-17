@@ -1,7 +1,6 @@
 
 module
 
-public import CFSG.Sporadic.Schreier.J4SNoCompCheckBase
 
 public import CFSG.Sporadic.Schreier.J4SNoCompData
 public meta import CFSG.Sporadic.Schreier.J4SNoCompData
@@ -20,9 +19,6 @@ theorem fix_check : ∀ l < 7,
 
 theorem bil_check : bilB rootBits repVecs[2]! = true ∧ bilB rootBits repVecs[3]! = false :=
   Certificates.certificate2175.2.1
-
-theorem outside_check : outsideOK unMats conjTab = true :=
-  Certificates.certificate2175.2.2.1
 
 theorem td_check : (∀ a ∈ dList, a < 2048) ∧ (∀ a ∈ dList, ∀ b ∈ dList, a ^^^ b ∈ dList) ∧
     (∀ i < 276, ∀ i' < 276, orb14.1[i]! ^^^ 1 = orb14.1[i']! → orb14.1[i]! ∈ dList) ∧

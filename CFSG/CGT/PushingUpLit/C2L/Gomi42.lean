@@ -1,6 +1,9 @@
 module
 
 public import CFSG.CGT.PushingUpLit.C2L.GomiMax
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -18,7 +21,7 @@ theorem mem_omegaOneCenterIn_iff {Q : Subgroup G} {x : G} :
   have hcen : ∀ z : G, z ∈ (Subgroup.center ↥Q).map Q.subtype ↔
       z ∈ Q ∧ ∀ y ∈ Q, y * z = z * y := by
     intro z
-    rw [map_center_subtype, Subgroup.mem_inf, Subgroup.mem_centralizer_iff]
+    rw [map_center, Subgroup.mem_inf, Subgroup.mem_centralizer_iff]
     exact Iff.rfl
   constructor
   · intro hx
@@ -51,9 +54,6 @@ theorem mem_omegaOneCenterIn_iff {Q : Subgroup G} {x : G} :
   · rintro ⟨hxQ, hxc, hx2⟩
     exact Subgroup.subset_closure ⟨(hcen x).2 ⟨hxQ, hxc⟩, by simpa [pow_two] using hx2⟩
 
-theorem omegaOneCenterIn_le (Q : Subgroup G) : omegaOneCenterIn Q ≤ Q :=
-  fun _ h => (mem_omegaOneCenterIn_iff.1 h).1
-
 theorem normalizer_le_normalizer_omegaOneCenterIn (Q : Subgroup G) :
     Subgroup.normalizer (Q : Set G) ≤ Subgroup.normalizer (omegaOneCenterIn Q : Set G) := by
   have key : ∀ g ∈ Subgroup.normalizer (Q : Set G), ∀ x ∈ omegaOneCenterIn Q,
@@ -77,39 +77,6 @@ theorem normalizer_le_normalizer_omegaOneCenterIn (Q : Subgroup G) :
   refine ⟨key g hg x, fun hx => ?_⟩
   have := key g⁻¹ (inv_mem hg) _ hx
   simpa [mul_assoc] using this
-
-theorem omegaOneCenterIn_ne_bot [Finite G] {Q : Subgroup G} (hQ : IsPGroup 2 Q) (hQ1 : Q ≠ ⊥) :
-    omegaOneCenterIn Q ≠ ⊥ := by
-  have : Nontrivial Q := (Subgroup.nontrivial_iff_ne_bot Q).mpr hQ1
-  have hc : Nontrivial (Subgroup.center Q) := hQ.center_nontrivial
-  have hcp : IsPGroup 2 (Subgroup.center Q) := hQ.to_subgroup _
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hcp
-  have hn0 : n ≠ 0 := by
-    rintro rfl
-    rw [pow_zero, Nat.card_eq_one_iff_unique] at hn
-    exact not_subsingleton (Subgroup.center Q) hn.1
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := Subgroup.center Q) 2
-    (by rw [hn]; exact dvd_pow_self 2 hn0)
-  have hx2 : orderOf (x : Q) = 2 := by rw [Subgroup.orderOf_coe, hx]
-  have hxsq : (x : Q) ^ 2 = 1 := by rw [← hx2]; exact pow_orderOf_eq_one _
-  have hmem : ((x : Q) : G) ∈ omegaOneCenterIn Q :=
-    mem_omegaOneCenterIn_iff.2 ⟨(x : Q).2, fun k hk =>
-      congrArg Subtype.val (Subgroup.mem_center_iff.mp x.2 ⟨k, hk⟩), by
-        simpa [pow_two] using congrArg Subtype.val hxsq⟩
-  intro h
-  rw [h, Subgroup.mem_bot] at hmem
-  have hx1 : (x : Q) = 1 := Subtype.ext hmem
-  rw [hx1, orderOf_one] at hx2
-  omega
-
-theorem isPGroup_zpowers_of_mul_self {x : G} (hx : x * x = 1) :
-    IsPGroup 2 (Subgroup.zpowers x) := by
-  rintro ⟨y, hy⟩
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-  refine ⟨1, Subtype.ext ?_⟩
-  have hx2 : x ^ 2 = 1 := by rw [pow_two]; exact hx
-  simp only [pow_one, SubgroupClass.coe_pow, OneMemClass.coe_one]
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hx2, one_zpow]
 
 theorem normalizer_zpowers_eq_centralizer {x : G} (hx : x * x = 1) :
     Subgroup.normalizer ((Subgroup.zpowers x : Subgroup G) : Set G) =
@@ -238,7 +205,7 @@ omit [Finite G] in
 theorem GomiAmbient.classLETwo_of_le (hA : GomiAmbient G) {N A : Subgroup G}
     (hN : CFSG.Assembly.IsTwoLocal N) (hNc : ¬ TwoClosed N) (hAN : A ≤ N) (hA2 : IsPGroup 2 A) :
     ClassLETwo A := by
-  obtain ⟨S, hS, hAS⟩ := exists_isSylowOf_ge hAN hA2
+  obtain ⟨S, hS, hAS⟩ := GH74.GLS.Stage2.Local.P27.exists_isSylowOf_ge_of_le' hAN hA2
   exact CFSG.CGT.PushingUpLit.C2L.classLETwo_of_le (hA.classTwo N hN hNc S hS) hAS
 
 theorem GomiD.isSylowOf_inf_of_lt {P D K : Subgroup G} (hP : IsSylowOf 2 P ⊤) (h : GomiD P D)
@@ -256,7 +223,7 @@ theorem inf_eq (h : Side P P' D) : P ⊓ P' = D := by
   exact h.max.not_lt_inf h.sylow P' h.sylow' h.ne.symm (lt_of_le_not_ge (le_inf h.le h.le') hn)
 
 theorem lt_normalizer (h : Side P P' D) : D < P ⊓ Subgroup.normalizer (D : Set G) :=
-  lt_inf_normalizer_of_lt h.sylow.isPGroup (h.max.lt h.sylow)
+  Tame.lt_inf_normalizer_of_lt h.sylow.isPGroup (h.max.lt h.sylow)
 
 theorem le_inf_normalizer (h : Side P P' D) : D ≤ P ⊓ Subgroup.normalizer (D : Set G) :=
   h.lt_normalizer.le
@@ -314,11 +281,11 @@ theorem eq_inf (h : Hyp42Side P D Q' P') : Q' = P' ⊓ Subgroup.normalizer (D : 
 
 theorem side (h : Hyp42Side P D Q' P') : Side P P' D := by
   have hQ := h.max.isSylowOf_inf_normalizer h.sylow
-  have hDQ := lt_inf_normalizer_of_lt h.sylow.isPGroup (h.max.lt h.sylow)
+  have hDQ := Tame.lt_inf_normalizer_of_lt h.sylow.isPGroup (h.max.lt h.sylow)
   obtain ⟨n, hn, hQ'n⟩ := exists_eq_map_conj_of_isSylowOf hQ h.other.1
   have hDn : D.map (MulAut.conj n).toMonoidHom = D := Subgroup.mem_normalizer_iff_map_conj_eq.1 hn
   have hPn : IsSylowOf 2 (P.map (MulAut.conj n).toMonoidHom) ⊤ :=
-    isSylowOf_top_map_conj h.sylow n
+    LocalAnalysis.RankThreeUC.S15.ystar_normal_aux7 h.sylow n
   have hDPn : GomiD (P.map (MulAut.conj n).toMonoidHom) D := by
     have := h.max.map_conj n
     rwa [hDn] at this

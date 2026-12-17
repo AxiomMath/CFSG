@@ -107,7 +107,7 @@ theorem isSimpleGroup_P3 : IsSimpleGroup (projectiveSL 3 F) := by
 omit [Finite F] in
 theorem isPerfect_P3 : Group.IsPerfect (projectiveSL 3 F) := by
   have : Group.IsPerfect (SpecialLinearGroup (Fin 3) F) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect le_rfl
+    ClassicalModels.specialLinear_isPerfect_of_three_le le_rfl
   exact Group.IsPerfect.ofSurjective (QuotientGroup.mk'_surjective (scalars 3 F))
 
 omit [Finite F] in
@@ -131,17 +131,11 @@ theorem center_P3_eq_bot : center (projectiveSL 3 F) = ⊥ := by
   (MulAut.conj : projectiveSL 3 F →* MulAut (projectiveSL 3 F)).range
 
 omit [Finite F] in
-theorem mulAut_mul_conj_mul_inv (θ : MulAut (projectiveSL 3 F)) (x : projectiveSL 3 F) :
-    θ * MulAut.conj x * θ⁻¹ = MulAut.conj (θ x) := by
-  ext y
-  simp [MulAut.conj_apply]
-
-omit [Finite F] in
 theorem eq_one_of_commute_conj {θ : MulAut (projectiveSL 3 F)}
     (h : ∀ x, θ * MulAut.conj x = MulAut.conj x * θ) : θ = 1 := by
   ext x
   have h1 : MulAut.conj (θ x) = MulAut.conj x := by
-    rw [← mulAut_mul_conj_mul_inv, h x]
+    rw [← LocalAnalysis.UniquenessCase.UC22.L3Lin.mul_conj_mul_inv_Y, h x]
     group
   have h2 : (θ x)⁻¹ * x ∈ center (projectiveSL 3 F) := by
     rw [Subgroup.mem_center_iff]

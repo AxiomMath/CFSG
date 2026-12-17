@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.F918Z8d
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -21,28 +22,11 @@ theorem sxidiv_card_dvd_of_free {G X : Type*} [Group G] [Finite G] [Finite X] [M
   rw [hst]
   exact (Subgroup.index_bot (G := G)).symm ▸ dvd_rfl
 
-theorem sxidiv_dvd_of_pow_sub_one_dvd {n m : ℕ} (h : 2 ^ n - 1 ∣ 2 ^ m - 1) : n ∣ m := by
-  have h1 : Nat.gcd (2 ^ n - 1) (2 ^ m - 1) = 2 ^ n - 1 := Nat.gcd_eq_left h
-  rw [Nat.pow_sub_one_gcd_pow_sub_one] at h1
-  have h2 : 2 ^ Nat.gcd n m = 2 ^ n := by
-    have := Nat.one_le_two_pow (n := Nat.gcd n m)
-    have := Nat.one_le_two_pow (n := n)
-    omega
-  exact Nat.gcd_eq_left_iff_dvd.1 (Nat.pow_right_injective (le_refl 2) h2)
-
 end Arithmetic
 
 section Torus
 
 variable {Y : Type} [CommGroup Y]
-
-theorem sxidiv_pow_mem {t : MulAut Y} {U : Subgroup Y} (hU : ∀ w ∈ U, t w ∈ U) (k : ℕ) {w : Y}
-    (hw : w ∈ U) : (t ^ k) w ∈ U := by
-  induction k with
-  | zero => simpa using hw
-  | succ k ih =>
-    rw [pow_succ']
-    exact hU _ ih
 
 theorem sxidiv_zpowers_mem [Finite Y] {t : MulAut Y} {U : Subgroup Y} (hU : ∀ w ∈ U, t w ∈ U)
     {g : MulAut Y} (hg : g ∈ Subgroup.zpowers t) {w : Y} (hw : w ∈ U) : g w ∈ U := by
@@ -91,7 +75,7 @@ theorem sxidiv_dvd_rk [Finite Y] (hexp : ∀ y : Y, y ^ 2 = 1) {n : ℕ} {t : Mu
     rw [h3, Set.ncard_sdiff_singleton_of_mem U.one_mem, ← Nat.card_coe_set_eq]
     rfl
   rw [h2, card_eq_two_pow hexp U] at h1
-  exact sxidiv_dvd_of_pow_sub_one_dvd h1
+  exact suz_field_two_pow h1
 
 end Torus
 

@@ -5,7 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTBWNormE8Split
 public import CFSG.LocalAnalysis.StandardType.GGTorusE7Split
 public import CFSG.LocalAnalysis.StandardType.GGTwE6WeylTorusTransferCore
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcSplitLLineE7
-public import CFSG.GroupTheory.SelfCentralizingMap
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public noncomputable section
 
@@ -20,7 +20,7 @@ theorem eq_torusPow_of_le_of_selfCent {τ : Tag} {K : Type} [Field K] {p : ℕ}
     {E : Subgroup (adjointGroup τ K)} (hle : E ≤ torusPow τ K p)
     (hsc : ∀ g, (∀ e ∈ E, g * e = e * g) → g ^ p = 1 → g ∈ E) : E = torusPow τ K p :=
   le_antisymm hle fun e he => hsc e (fun _x hx => Subtype.ext
-    (CFSG.LieType.Chevalley.RootTorus.torusGroup_mul_comm he.1 (hle hx).1)) he.2
+    (RankThree.Chevalley.commute_of_mem_torusGroup he.1 (hle hx).1)) he.2
 
 
 theorem exists_conj_eq_torusPow_of_selfCent {K : Type} [Field K] [Finite K] [CharP K 2] {p : ℕ}
@@ -30,7 +30,7 @@ theorem exists_conj_eq_torusPow_of_selfCent {K : Type} [Field K] [Finite K] [Cha
   obtain ⟨g, hg⟩ := ExcElemToral.exists_conj_le_torusPow_of_nonTorsion hp (by omega)
     (fun _ => by omega) (by intro h; cases h) hpq E hE
   refine ⟨g, eq_torusPow_of_le_of_selfCent ?_
-    (CFSG.GroupTheory.selfCentralizing_map_mulEquiv (MulAut.conj g) hsc)⟩
+    (selfCent_map_mulEquiv (MulAut.conj g) hsc)⟩
   rintro _ ⟨x, hx, rfl⟩
   exact hg x hx
 
@@ -50,7 +50,7 @@ theorem ggTorusWNormSC_recipe_E7_split {K : Type} [Field K] [Finite K] [CharP K 
   let E := (A.comap Λ₀).map ε.toMonoidHom
   have hEg : IsElemAbelian p E := TableB.isElemAbelian_map hE _
   have hEgs : ∀ g, (∀ e ∈ E, g * e = e * g) → g ^ p = 1 → g ∈ E :=
-    CFSG.GroupTheory.selfCentralizing_map_mulEquiv ε hEsc
+    selfCent_map_mulEquiv ε hEsc
   obtain ⟨g, hg⟩ := exists_conj_eq_torusPow_of_selfCent hp hp5 hpq hEg hEgs
   obtain ⟨ζ, -, ι, hζo, hι, hιr, hsimple, hnorm⟩ := E7SplitTorus.exists_frame hp hp2 hpq
   let ψ1 : L →* adjointGroup .E7 K := (MulAut.conj g).toMonoidHom.comp (ε.toMonoidHom.comp ψ)

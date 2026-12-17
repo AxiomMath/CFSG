@@ -6,6 +6,8 @@ public import CFSG.Quasithin.Recognition.St84.Gen.R1Bridge
 import CFSG.Quasithin.Vol2.GoldschmidtF431D4qOutKb
 public import CFSG.Quasithin.Vol2.Ch5Sec1Borel
 public import CFSG.Quasithin.Vol2.GoldschmidtF431SpLift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs_3
 
 public section
 
@@ -28,16 +30,16 @@ private theorem map_sylowCenterCore {A B : Type*} [Group A] [Group B]
   refine le_antisymm ?_ ?_
   · refine iSup_le fun P => iSup_le fun hP => ?_
     refine le_iSup₂_of_le (P.map f)
-      ((CFSG.Quasithin.SimsD1.TransGrp.isSylowTwoOf_map_iff f hf P X).2 hP) ?_
-    rw [CFSG.Quasithin.H13.F431.centerOf_map_of_injective f hf P,
-      CFSG.Quasithin.St84.pCoreOf_map_injective f hf X,
+      ((A38c5.isSylowTwoOf_map_iff f hf P X).2 hP) ?_
+    rw [ASVolI.burnsideB46_centerOf_map f hf P,
+      ASVolI.burnsideB46_pCoreOf_map f hf X,
       Subgroup.map_inf (centerOf P) (pCoreOf 2 X) f hf]
   · refine iSup_le fun Q => iSup_le fun hQ => ?_
     obtain ⟨P, hPQ, hP⟩ :=
       CFSG.Quasithin.SimsD1.TransGrp.exists_isSylowTwoOf_of_map f hf X hQ
     refine le_iSup₂_of_le P hP ?_
-    rw [← hPQ, CFSG.Quasithin.H13.F431.centerOf_map_of_injective f hf P,
-      CFSG.Quasithin.St84.pCoreOf_map_injective f hf X,
+    rw [← hPQ, ASVolI.burnsideB46_centerOf_map f hf P,
+      ASVolI.burnsideB46_pCoreOf_map f hf X,
       Subgroup.map_inf (centerOf P) (pCoreOf 2 X) f hf]
 
 private theorem sylowCenterCore_le_pCoreOf {G : Type*} [Group G] (X : Subgroup G) :
@@ -101,24 +103,24 @@ theorem f112_s3L2ZData_of_centralZData_of_hyp111R
       _ = f112OfA L1 L2 S K := hEab
   have hD3S : (Y.S).map E.subtype = f112OfA L1 L2 S (pCoreOf 2 K) := by
     show (pCoreOf 2 (Y.Gi 0 ⊓ Y.Gi 1)).map E.subtype = _
-    rw [← pCoreOf_map_injective E.subtype E.subtype_injective, hD2]
+    rw [← ASVolI.burnsideB46_pCoreOf_map E.subtype E.subtype_injective, hD2]
     exact f112_ofA_pCoreOf L1 L2 S hK_le_P1
   have hD3 : (Y.Z 0).map E.subtype = f112OfA L1 L2 S Z := by
     rw [← hZ.centerOf_S,
-      ← CFSG.Quasithin.H13.F431.centerOf_map_of_injective E.subtype E.subtype_injective, hD3S]
+      ← ASVolI.burnsideB46_centerOf_map E.subtype E.subtype_injective, hD3S]
     rw [show f112OfA L1 L2 S (pCoreOf 2 K) =
       ((pCoreOf 2 K).subgroupOf P1).map (f112Gold L1 L2 S).ofA from rfl,
-      CFSG.Quasithin.H13.F431.centerOf_map_of_injective (f112Gold L1 L2 S).ofA
+      ASVolI.burnsideB46_centerOf_map (f112Gold L1 L2 S).ofA
         (f112Gold L1 L2 S).ofA_injective,
       CFSG.Quasithin.H13.F431.D4q.Out.centerOf_subgroupOf
         (Kb := P1) (X := pCoreOf 2 K) ((CFSG.LieType.BorelTits.pCoreOf_le 2 K).trans hK_le_P1)]
   have hQ0 : (Y.Q 0).map E.subtype = f112OfB L1 L2 S (pCoreOf 2 P2') := by
     show (pCoreOf 2 (Y.Gi 0)).map E.subtype = _
-    rw [← pCoreOf_map_injective E.subtype E.subtype_injective, hD1a]
+    rw [← ASVolI.burnsideB46_pCoreOf_map E.subtype E.subtype_injective, hD1a]
     exact f112_ofB_pCoreOf L1 L2 S hP2'_le_P2
   have hQ1 : (Y.Q 1).map E.subtype = f112OfA L1 L2 S (pCoreOf 2 P1') := by
     show (pCoreOf 2 (Y.Gi 1)).map E.subtype = _
-    rw [← pCoreOf_map_injective E.subtype E.subtype_injective, hD1b]
+    rw [← ASVolI.burnsideB46_pCoreOf_map E.subtype E.subtype_injective, hD1b]
     exact f112_ofA_pCoreOf L1 L2 S hP1'_le_P1
   have hL0 : (Y.L 0).map E.subtype = f112OfB L1 L2 S (oTwoPrime P2') := by
     show (oTwoPrime (Y.Gi 0)).map E.subtype = _
@@ -384,7 +386,7 @@ theorem f112_s3L2ZData_of_centralZData_of_hyp111R
             Set (f112Gold L1 L2 S).Universal) := by
         have hsub : P1'.subgroupOf P1 ≤
             Subgroup.normalizer ((Z.subgroupOf P1 : Subgroup ↥P1) : Set ↥P1) :=
-          CFSG.Quasithin.H13.le_normalizer_subgroupOf (L := P1) (A := P1') (B := Z) hP1'NZ
+          le_normalizer_subgroupOf (H := P1) (A := P1') (B := Z) hP1'NZ
         have hmap := (Subgroup.map_mono hsub).trans
           (Subgroup.le_normalizer_map (f := (f112Gold L1 L2 S).ofA)
             (H := Z.subgroupOf P1))

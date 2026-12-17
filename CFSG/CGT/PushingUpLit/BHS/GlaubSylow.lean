@@ -22,18 +22,6 @@ theorem exists_isSylowOf_ge [Finite Γ] {K Q : Subgroup Γ} (hQ : IsPGroup 2 Q) 
   have := S₀.not_dvd_index
   rwa [← h] at this
 
-theorem le_of_isSylowOf_of_le [Finite Γ] {T N R : Subgroup Γ} (hT : IsSylowOf 2 T N)
-    (hR : IsPGroup 2 R) (hTR : T ≤ R) (hRN : R ≤ N) : R ≤ T := by
-  obtain ⟨k, hk⟩ := hR.index (T.subgroupOf R)
-  have hk' : T.relIndex R = 2 ^ k := hk
-  have h1 := Subgroup.relIndex_mul_relIndex T R N hTR hRN
-  by_contra hRT
-  have hne : T.relIndex R ≠ 1 := fun h => hRT (Subgroup.relIndex_eq_one.mp h)
-  have hk0 : k ≠ 0 := by
-    rintro rfl
-    exact hne (by rw [hk', pow_zero])
-  exact hT.2.2 (h1 ▸ dvd_mul_of_dvd_left (hk' ▸ dvd_pow_self 2 hk0) _)
-
 theorem exists_conj_le_of_isSylowOf [Finite Γ] {K T R : Subgroup Γ} (hT : IsSylowOf 2 T K)
     (hR : IsPGroup 2 R) (hRK : R ≤ K) :
     ∃ k ∈ K, R.map (MulAut.conj k).toMonoidHom ≤ T := by

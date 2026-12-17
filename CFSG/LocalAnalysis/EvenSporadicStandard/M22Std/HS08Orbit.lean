@@ -184,10 +184,10 @@ theorem even_card_of_mul_right (V : Finset G) (y : G) (hy2 : y * y = 1) (hy1 : y
     rw [pow_one, pow_two, Equiv.Perm.mul_apply, Equiv.Perm.one_apply]
     show (((σ (σ x) : V)) : G) = x
     rw [hσx, hσx, mul_assoc, hy2, mul_one]
-  have hmod := Equiv.Perm.card_compl_support_modEq (p := 2) (n := 1) (σ := σ) hσ
-  have hsupp : σ.supportᶜ = ∅ := by
+  have hmod := Equiv.Perm.card_compl_supportFinset_modEq (p := 2) (n := 1) (σ := σ) hσ
+  have hsupp : σ.supportFinsetᶜ = ∅ := by
     ext x
-    simp only [Finset.mem_compl, Equiv.Perm.mem_support, not_not, Finset.notMem_empty,
+    simp only [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not, Finset.notMem_empty,
       iff_false]
     intro h
     have h' : (x : G) * y = x := by rw [← hσx, h]

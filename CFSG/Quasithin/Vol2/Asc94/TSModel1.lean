@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Asc94.L52Hstruct
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -372,7 +373,7 @@ theorem card_Hc : Nat.card Hc = 21504 := by
   have h2 : Qh.index = Nat.card (Matrix.GeneralLinearGroup (Fin 3) (ZMod 2)) := by
     show piHom.ker.index = _
     rw [Subgroup.index_ker, MonoidHom.range_eq_top.2 piHom_surjective, Subgroup.card_top]
-  rw [← h1, card_Qh, h2, card_GL3]
+  rw [← h1, card_Qh, h2, card_gl32]
 
 theorem zt_mem_A1 : zt ∈ A1 := by
   rw [zt_eq_unipS]

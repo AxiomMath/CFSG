@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Final.Thm6.L2012NFY
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.Der75Main
+import CFSG.Shared.GH74.GLS.Stage2.Local.Lemma23
 
 public section
 
@@ -106,7 +107,7 @@ theorem barOf_zpowers (z u : G) (hu : u ∈ Cen z) :
 open CFSG.GH74.GLS.Stage2.Final.Thm6.L208g2 in
 theorem NFCtx.zbar_mem (h : NFCtx G z S ε q L₁ L₂ K₁ K₂) :
     toBar z ⟨z, mem_Cen_self z⟩ ∈ L₁ ⊓ L₂ := by
-  have hz : z ∈ LC z := z_mem_LC_of_pair h.pair h.ctx.orderOf_z
+  have hz : z ∈ LC z := Signalizer.Ivk8.BT.ResD.z_mem_LC h.pair h.ctx.orderOf_z
   have hb : toBar z ⟨z, mem_Cen_self z⟩ ∈ LBar z :=
     ⟨⟨z, mem_Cen_self z⟩, Subgroup.mem_subgroupOf.mpr hz, rfl⟩
   rw [← h.pair.prod.1] at hb

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD1426Common
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD1426Klein7
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD1426Lift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -36,14 +37,6 @@ theorem card_le_nine {H : Subgroup (alternatingGroup (Fin 7))} (hH : ∀ g ∈ H
   rw [hm]
   calc 3 ^ m ≤ 3 ^ 2 := Nat.pow_le_pow_right (by norm_num) hm2
     _ = 9 := by norm_num
-
-theorem card_three_pow {G : Type} [Group G] [Finite G] {H : Subgroup G} (hH : ∀ g ∈ H, g ^ 3 = 1) :
-    ∃ m : ℕ, Nat.card H = 3 ^ m := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hp : IsPGroup 3 H := fun g => ⟨1, by
-    apply Subtype.ext
-    simpa using hH g.1 g.2⟩
-  exact IsPGroup.iff_card.1 hp
 
 theorem alt7_core (K B : Subgroup Y) (hK : K.Normal) (hq : CFSG.Open.IsQuasisimple ↥K)
     (eK : ↥K ⧸ Subgroup.center ↥K ≃* alternatingGroup (Fin 7))
@@ -116,7 +109,7 @@ theorem alt7_core (K B : Subgroup Y) (hK : K.Normal) (hq : CFSG.Open.IsQuasisimp
     have hEB : E ≤ B := hEB0.trans inf_le_left
     have hEcard : Nat.card E = 3 ^ 3 := by
       rw [hEdef, Subgroup.card_map_of_injective B0.subtype_injective, hE0]
-    have hEel : IsElemAbelian 3 E := isElemAbelian_of_le hEB hB
+    have hEel : IsElemAbelian 3 E := MovingAround.l119_isElemAbelian_of_le hEB hB
     have hEC : ∀ e ∈ E, e ∈ Subgroup.centralizer (K : Set Y) := fun e he =>
       (Subgroup.mem_inf.1 (hEB0 he)).2
     have hKE : K ⊓ Subgroup.centralizer (E : Set Y) = K := by
@@ -128,7 +121,7 @@ theorem alt7_core (K B : Subgroup Y) (hK : K.Normal) (hq : CFSG.Open.IsQuasisimp
     have h1 := hH E hEB hEel hEcard
     rw [hKE, hlayer] at h1
     have hKbot : K = ⊥ := h1
-    have hnt := isQuasisimple_nontrivial hq
+    have hnt := ComponentClassification.Quasisimple.nontrivial hq
     exact not_nontrivial_iff_subsingleton.2 (by rw [hKbot]; exact inferInstance) hnt
   have hc81 : 81 ≤ Nat.card B := by norm_num at hcard; exact hcard
   have hB0ge : 9 ≤ Nat.card B0 := by
@@ -145,7 +138,7 @@ theorem alt7_core (K B : Subgroup Y) (hK : K.Normal) (hq : CFSG.Open.IsQuasisimp
     rw [← hmulB, hB0eq, hReq]
     norm_num
   have hA_le : B0 ≤ B := inf_le_left
-  have hA_el : IsElemAbelian 3 B0 := isElemAbelian_of_le hA_le hB
+  have hA_el : IsElemAbelian 3 B0 := MovingAround.l119_isElemAbelian_of_le hA_le hB
   have hA_card : Nat.card B0 = 9 := hB0eq
   have hAC : ∀ a ∈ B0, a ∈ Subgroup.centralizer (K : Set Y) := fun a ha =>
     (Subgroup.mem_inf.1 ha).2
@@ -155,7 +148,7 @@ theorem alt7_core (K B : Subgroup Y) (hK : K.Normal) (hq : CFSG.Open.IsQuasisimp
     rw [Subgroup.mem_centralizer_iff]
     intro a ha
     exact (Subgroup.mem_centralizer_iff.1 (hAC a ha) k hk).symm
-  have hDel : IsElemAbelian 3 ψ.range := isElemAbelian_range hB ψ
+  have hDel : IsElemAbelian 3 ψ.range := H1017.elemAbelian_range hB ψ
   obtain ⟨T0, hT0el, hT0card, hT0norm, hT0cov⟩ := KD1426Klein.klein7 ψ.range hDel hReq
   obtain ⟨TK, hTKcard, hTKbot, hsup⟩ := KD1426Lift.exists_lift hK hq hcore eK T0 hT0card
   set Z : Subgroup ↥K := Subgroup.center ↥K with hZ
@@ -259,7 +252,7 @@ theorem alt7_core (K B : Subgroup Y) (hK : K.Normal) (hq : CFSG.Open.IsQuasisimp
     intro y hy
     obtain ⟨t, _, rfl⟩ := (hTYmem y).1 hy
     exact t.2
-  have hTYel : IsElemAbelian 2 TY := KD264Rank.isElemAbelian_map K.subtype_injective hTKel
+  have hTYel : IsElemAbelian 2 TY := KD264Gen.isElemAbelian_map K.subtype_injective hTKel
   have hTYcard : Nat.card TY = 4 := by
     rw [hTYdef, Subgroup.card_map_of_injective K.subtype_injective, hTKcard]
   have hnormY : ∀ b ∈ B, ∀ y ∈ TY, b * y * b⁻¹ ∈ TY := by

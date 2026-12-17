@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.D2Z8
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -57,7 +58,7 @@ theorem mem_zpowers_of_commute {G : Type*} [Group G] {a u : G} (hao : orderOf a 
       _ = z * a := by group
   have hz' : z = 1 := by
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
-    rcases zpow_involution hu2 j with h | h
+    rcases zpow_sq_eq hu2 j with h | h
     · exact h
     · exfalso
       rw [h] at hza
@@ -121,7 +122,7 @@ theorem dihedral_sub (hV : ∀ v : V, v ^ 2 = 1) (h : D214Hyp X A r) {t u a : Mu
       simpa using this
     have hz1 : z = 1 := by
       obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
-      rcases zpow_involution k.hb2 j with h' | h'
+      rcases zpow_sq_eq k.hb2 j with h' | h'
       · exact h'
       · exfalso
         rw [h'] at hzP

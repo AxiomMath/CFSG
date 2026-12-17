@@ -29,20 +29,15 @@ variable {A : Type} [Group A]
     IsParabolicTwo Y P → P ≠ Y → (∃ x ∈ P, ∃ y ∈ P, x * y * x⁻¹ * y⁻¹ ∉ pCoreOf 2 P) →
     PairComm p Y P ∨ 4 ≤ Open.pRank p Y
 
-theorem pCore_eq_bot_of_pCoreOf {Y : Subgroup A} (h2 : pCoreOf 2 Y = ⊥) :
-    CFSG.pCore 2 ↥Y = ⊥ := by
-  rw [pCoreOf, Subgroup.map_eq_bot_iff_of_injective _ Y.subtype_injective] at h2
-  exact h2
-
 theorem wSup_eq_top {Q : Type} [Group Q] (hQ : Open.IsQuasisimple Q) : wSup Q = ⊤ := by
   refine eq_top_iff.2 (le_iSup₂_of_le (⊤ : Subgroup Q) ?_ le_rfl)
   exact ⟨IsSubnormal.refl _, Or.inl
-    (CFSG.LocalAnalysis.GLTheoremA.isComponentOf_top_of_isQuasisimple hQ)⟩
+    (Goldschmidt.isComponentOf_top_of hQ)⟩
 
 theorem centralizes_of_wCent_self {Y : Subgroup A} (hY : Open.IsQuasisimple ↥Y)
     (h2 : pCoreOf 2 Y = ⊥) {b : A} (hb : WCent Y b) : ∀ y ∈ Y, b * y = y * b := by
   intro y hy
-  have hc := pCore_eq_bot_of_pCoreOf h2
+  have hc := Quasithin.S153G93D.pCore_eq_bot_of_pCoreOf h2
   have hQ : Open.IsQuasisimple (↥Y ⧸ CFSG.pCore 2 ↥Y) :=
     Open.IsQuasisimple.of_mulEquiv
       ((QuotientGroup.quotientMulEquivOfEq hc).trans (QuotientGroup.quotientBot (G := ↥Y))) hY

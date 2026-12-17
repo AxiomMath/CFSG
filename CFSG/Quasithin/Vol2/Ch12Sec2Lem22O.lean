@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem22N
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem22L
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Frattini
 
 public section
 
@@ -152,7 +154,7 @@ theorem le_normalizer_W (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (e : Extra3 T L 
   obtain ⟨⟨-, hTV, -, -⟩, -, -, -, -⟩ := hall V e.hyp.irrPlus
   have hmin := Lem7.minParabolic h331 e.hyp hHs
   have hTH : T ≤ H := hmin.isSylow.1
-  have hQT : Q ≤ T := pCoreOf_two_le_of_isSylowTwoOf hmin.isSylow
+  have hQT : Q ≤ T := F53Push.pCoreOf_le_of_sylow hmin.isSylow
   have hHO : H ≤ Subgroup.normalizer (Q : Set G) :=
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H
   have hWZ : W ≤ Q ⊓ Subgroup.centralizer (Q : Set G) := e.W_le_center
@@ -191,8 +193,8 @@ theorem le_normalizer_W (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (e : Extra3 T L 
     rw [e2]
     exact h1
   have hle : P ⊔ T ≤ Subgroup.normalizer (W : Set G) :=
-    sup_le (fun g hg => Sec121Swap.mem_normalizer_of_conj_mem (hPW g hg))
-      (fun t ht => Sec121Swap.mem_normalizer_of_conj_mem (hTW t ht))
+    sup_le (fun g hg => mem_normalizer_of_forall_conj_mem (hPW g hg))
+      (fun t ht => mem_normalizer_of_forall_conj_mem (hTW t ht))
   exact fun g hg => hle (hHPT ▸ hg)
 
 theorem W_inf_centralizer (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2)
@@ -304,7 +306,7 @@ theorem exists_m (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (e : Extra3 T L V H P U
   have hV2 : ∀ x ∈ V, x ^ 2 = 1 := fun x hx => by simpa using congrArg Subtype.val (hV2' ⟨x, hx⟩)
   have hmin := Lem7.minParabolic h331 e.hyp hHs
   have hTH : T ≤ H := hmin.isSylow.1
-  have hQT : Q ≤ T := pCoreOf_two_le_of_isSylowTwoOf hmin.isSylow
+  have hQT : Q ≤ T := F53Push.pCoreOf_le_of_sylow hmin.isSylow
   have hO2 : IsPGroup 2 ↥Q := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H
   have hHO : H ≤ Subgroup.normalizer (Q : Set G) :=
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H
@@ -314,7 +316,7 @@ theorem exists_m (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (e : Extra3 T L V H P U
     ((Lem21.eq_or_le_of_relIndex_eq_two (inf_le_inf_right V e.UO) inf_le_right
       hidx).resolve_right fun hle => hVO (hle.trans inf_le_left)).symm
   have hidx' : (V ⊓ Q).relIndex V = 2 := by rw [inf_comm, ← hUV]; exact hidx
-  obtain ⟨v, hvV, hvO⟩ := IsConcreteLE.not_le_iff_exists.mp hVO
+  obtain ⟨v, hvV, hvO⟩ := not_le_iff_exists_mem_notMem.mp hVO
   have hv2 := hV2 v hvV
   have hvH : v ∈ H := hTH (hVT hvV)
   have hVL := le_pCoreOf_L e.hyp hVT hV2
@@ -457,7 +459,7 @@ theorem le_normalizer_inf_centralizer (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2)
   have hNP : Subgroup.normalizer (P : Set G) ≤ Subgroup.normalizer
       ((Subgroup.centralizer (Φ : Set G) : Subgroup G) : Set G) :=
     B6.le_normalizer_centralizer fun g hg =>
-      Sec121Swap.mem_normalizer_of_conj_mem fun f hf => conj_mem_frattini hg hf
+      mem_normalizer_of_forall_conj_mem fun f hf => conj_mem_frattini hg hf
   have hQD : ∀ q ∈ Q, ∀ d ∈ Q ⊓ Subgroup.centralizer (Φ : Set G),
       q * d * q⁻¹ ∈ Q ⊓ Subgroup.centralizer (Φ : Set G) := by
     intro q hq d hd
@@ -492,8 +494,8 @@ theorem le_normalizer_inf_centralizer (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2)
     exact hQD _ (Q.inv_mem hq) _ hn
   have hle : P ⊔ T ≤ Subgroup.normalizer
       ((Q ⊓ Subgroup.centralizer (Φ : Set G) : Subgroup G) : Set G) :=
-    sup_le (fun g hg => Sec121Swap.mem_normalizer_of_conj_mem (hPD g hg))
-      (fun t ht => Sec121Swap.mem_normalizer_of_conj_mem (hTD t ht))
+    sup_le (fun g hg => mem_normalizer_of_forall_conj_mem (hPD g hg))
+      (fun t ht => mem_normalizer_of_forall_conj_mem (hTD t ht))
   exact fun g hg => hle (hHPT ▸ hg)
 
 theorem inf_centralizer_le (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2)
@@ -509,7 +511,7 @@ theorem inf_centralizer_le (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2)
   obtain ⟨⟨hVT, hTV, -, -⟩, -, -, -, -⟩ := hall V e.hyp.irrPlus
   have hmin := Lem7.minParabolic h331 e.hyp hHs
   have hTH : T ≤ H := hmin.isSylow.1
-  have hQT : Q ≤ T := pCoreOf_two_le_of_isSylowTwoOf hmin.isSylow
+  have hQT : Q ≤ T := F53Push.pCoreOf_le_of_sylow hmin.isSylow
   have hHO : H ≤ Subgroup.normalizer (Q : Set G) :=
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H
   have hcomm := e.comm_mem_W h331 h1222

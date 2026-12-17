@@ -95,7 +95,7 @@ private theorem piPerm_det {e : ℕ} (b : Module.Basis (Fin e) K L) {r : ℕ}
         Matrix (Fin r × Fin e) (Fin r × Fin e) K) := by
     ext ⟨i, k⟩ ⟨j, l⟩
     rw [LinearMap.toMatrix_apply, piPerm_basis, Module.Basis.repr_self, Finsupp.single_apply]
-    simp
+    simp [eq_comm]
   have hsign : Equiv.Perm.sign (Equiv.prodCongr σ (Equiv.refl (Fin e))) =
       Equiv.Perm.sign σ ^ e := by
     rw [Equiv.prodCongr_refl_right, Equiv.Perm.sign_prodCongrLeft]

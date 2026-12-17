@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven2TwentyNineNormSchur
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven2EighteenCfg9Nat
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -12,37 +13,6 @@ open CFSG.Quasithin CFSG.Open Subgroup
 section CommuteSup
 
 variable {X : Type*} [Group X] {H K : Subgroup X}
-
-theorem s1611e3_exists_mul_of_mem_sup_of_commute
-    (hcomm : ∀ a ∈ H, ∀ b ∈ K, a * b = b * a) {x : X} (hx : x ∈ H ⊔ K) :
-    ∃ a ∈ H, ∃ b ∈ K, a * b = x := by
-  have hH : H ≤ Subgroup.normalizer (K : Set X) := by
-    intro a ha
-    rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-    ext y
-    constructor
-    · rintro ⟨z, hz, rfl⟩
-      have h1 : a * z * a⁻¹ = z := by
-        rw [hcomm a ha z hz]
-        group
-      change a * z * a⁻¹ ∈ K
-      rwa [h1]
-    · intro hy
-      refine ⟨MulAut.conj a⁻¹ y, ?_, ?_⟩
-      · have h1 : a⁻¹ * y * a⁻¹⁻¹ = y := by
-          rw [hcomm a⁻¹ (H.inv_mem ha) y hy]
-          group
-        change a⁻¹ * y * a⁻¹⁻¹ ∈ K
-        rwa [h1]
-      · change a * (a⁻¹ * y * a⁻¹⁻¹) * a⁻¹ = y
-        group
-  have : (K.subgroupOf (H ⊔ K)).Normal :=
-    Subgroup.normal_subgroupOf_sup_of_le_normalizer hH
-  have hx' : (⟨x, hx⟩ : ↥(H ⊔ K)) ∈ H.subgroupOf (H ⊔ K) ⊔ K.subgroupOf (H ⊔ K) := by
-    rw [← Subgroup.subgroupOf_sup le_sup_left le_sup_right, Subgroup.subgroupOf_self]
-    exact Subgroup.mem_top _
-  obtain ⟨a, ha, b, hb, hab⟩ := Subgroup.mem_sup_of_normal_right.mp hx'
-  exact ⟨(a : X), ha, (b : X), hb, congrArg Subtype.val hab⟩
 
 end CommuteSup
 
@@ -121,21 +91,6 @@ theorem s1611e3_seven_eq_one_of_fix_isIrr {L : Subgroup (MulAut W)} {I : Subgrou
   exact rank3_inj hL (fun x hx v hv => hI.1 ⟨x, hx⟩ v hv)
     (s16c167_norm_irr_nontrivial hI hcI) a haL
     (fun v hv => mem_fixV.mp (hle_fix hv) a (Subgroup.mem_zpowers a))
-
-omit [Finite W] in
-theorem s1611e3_eq_of_mul_eq_mul_of_inf_bot {A B : Subgroup W} (h : A ⊓ B = ⊥)
-    {u u' v v' : W} (hu : u ∈ A) (hu' : u' ∈ B) (hv : v ∈ A) (hv' : v' ∈ B)
-    (hmul : u * u' = v * v') : u = v ∧ u' = v' := by
-  have h1 : v⁻¹ * u = v' * u'⁻¹ := by
-    calc v⁻¹ * u = v⁻¹ * (u * u') * u'⁻¹ := by group
-      _ = v⁻¹ * (v * v') * u'⁻¹ := by rw [hmul]
-      _ = v' * u'⁻¹ := by group
-  have hmem : v⁻¹ * u ∈ A ⊓ B :=
-    ⟨A.mul_mem (A.inv_mem hv) hu, by rw [h1]; exact B.mul_mem hv' (B.inv_mem hu')⟩
-  rw [h, Subgroup.mem_bot] at hmem
-  have huv : u = v := (inv_mul_eq_one.mp hmem).symm
-  subst huv
-  exact ⟨rfl, mul_left_cancel hmul⟩
 
 theorem s1611e3_seven_eq_one_of_fix_natSum3 {L : Subgroup (MulAut W)} {J : Subgroup W}
     (hL : IsPSL 3 2 1 ↥L) (hJ : NatSum3 L J)

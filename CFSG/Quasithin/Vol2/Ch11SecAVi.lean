@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecANat2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -31,10 +33,6 @@ theorem mem_stabW_of_map_eq {W : Type*} [Group W] {U : Subgroup W} {τ : MulAut 
     simpa using hu
 
 variable [Finite G] {T L I : Subgroup G} {n : ℕ}
-
-theorem isSylowTwoOf_inf_L (h : Hyp11 G T L I n) : QuasithinUnique.IsSylowTwoOf (T ⊓ L) L :=
-  B6.isSylowTwoOf_inf_normal (isSylowTwoOf_of_quasithinIsSylowTwo h.fsu.sylow le_sup_right)
-    le_sup_left (sup_le Subgroup.le_normalizer h.normal)
 
 theorem isSylowTwoOf_P (h : Hyp11 G T L I n) :
     QuasithinUnique.IsSylowTwoOf (autOn (T ⊓ L) (fsuV T I)) (autOn L (fsuV T I)) :=
@@ -76,31 +74,6 @@ theorem isFlagW_of_isVi (h : Hyp11 G T L I n) {i : ℕ} {U : Subgroup G}
     obtain ⟨x, hx, hxV, rfl⟩ := mem_autOn_iff.mp hg
     exact (conjV_mem_stabW_iff (IsVi.le_fsuV hU) hxV).mpr (IsVi.le_normalizer hU hx.1)
 
-omit [Finite G] in
-theorem mem_normalizer_centralizer {L : Subgroup G} {t : G}
-    (ht : t ∈ Subgroup.normalizer (L : Set G)) :
-    t ∈ Subgroup.normalizer (Subgroup.centralizer (L : Set G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro g
-  simp only [Subgroup.mem_centralizer_iff]
-  constructor
-  · intro hg l hl
-    have hl' : t⁻¹ * l * t ∈ L := by
-      have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ ht) l).mp hl
-      simpa using this
-    have := hg _ hl'
-    calc l * (t * g * t⁻¹) = t * ((t⁻¹ * l * t) * g) * t⁻¹ := by group
-      _ = t * (g * (t⁻¹ * l * t)) * t⁻¹ := by rw [this]
-      _ = t * g * t⁻¹ * l := by group
-  · intro hg l hl
-    have hl' : t * l * t⁻¹ ∈ L := (Subgroup.mem_normalizer_iff.mp ht l).mp hl
-    have := hg _ hl'
-    have e : t * (l * g) * t⁻¹ = t * (g * l) * t⁻¹ := by
-      calc t * (l * g) * t⁻¹ = (t * l * t⁻¹) * (t * g * t⁻¹) := by group
-        _ = (t * g * t⁻¹) * (t * l * t⁻¹) := this
-        _ = t * (g * l) * t⁻¹ := by group
-    simpa using e
-
 theorem isVi_of_isFlagW (h : Hyp11 G T L I n) {i : ℕ} {U : Subgroup ↥(fsuV T I)}
     (hU : IsFlagW (autOn L (fsuV T I)) (autOn (T ⊓ L) (fsuV T I))
       ((Subgroup.centralizer (L : Set G)).subgroupOf (fsuV T I)) (2 ^ n) i U)
@@ -119,7 +92,7 @@ theorem isVi_of_isFlagW (h : Hyp11 G T L I n) {i : ℕ} {U : Subgroup ↥(fsuV T
         stabW ((Subgroup.centralizer (L : Set G)).subgroupOf (fsuV T I)) := by
       intro z
       simp only [Subgroup.mem_subgroupOf, conjV_apply_coe]
-      exact (Subgroup.mem_normalizer_iff.mp (mem_normalizer_centralizer htL) z)
+      exact (Subgroup.mem_normalizer_iff.mp (mem_normalizer_centralizer_of_mem_normalizer htL) z)
     have hτH : ∀ g ∈ autOn L (fsuV T I), conjV (fsuV T I) t (hTV ht) * g *
         (conjV (fsuV T I) t (hTV ht))⁻¹ ∈ autOn L (fsuV T I) := by
       intro g hg

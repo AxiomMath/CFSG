@@ -21,7 +21,7 @@ open CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Fi23Sylow (eq_of_base)
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 theorem vecOK9_lt {u : ℕ} (h : vecOK 9 u = true) : u < 4 ^ 9 := by
-  obtain ⟨h1, -⟩ := band_true h
+  obtain ⟨h1, -⟩ := CFSG.KS.SporSch.Pf.band_t h
   simp only [Nat.blt_eq] at h1
   simpa [Nat.shiftLeft_eq] using h1
 
@@ -29,12 +29,12 @@ theorem eq_of_dg : ∀ {n u v : ℕ}, u < 4 ^ n → v < 4 ^ n → (∀ k < n, dg
   | 0, u, v, hu, hv, _ => by simp at hu hv; omega
   | n + 1, u, v, hu, hv, h => by
     have h0 := h 0 (by omega)
-    rw [dg_eq, dg_eq, pow_zero, Nat.div_one, Nat.div_one] at h0
+    rw [CFSG.KS.Pc3.pc3S_dg, CFSG.KS.Pc3.pc3S_dg, pow_zero, Nat.div_one, Nat.div_one] at h0
     have e : u / 4 = v / 4 := eq_of_dg (n := n) (by rw [pow_succ] at hu; omega)
       (by rw [pow_succ] at hv; omega) fun k hk => by
         have := h (k + 1) (by omega)
-        rwa [dg_eq, dg_eq, pow_succ', ← Nat.div_div_eq_div_mul, ← Nat.div_div_eq_div_mul,
-          ← dg_eq, ← dg_eq] at this
+        rwa [CFSG.KS.Pc3.pc3S_dg, CFSG.KS.Pc3.pc3S_dg, pow_succ', ← Nat.div_div_eq_div_mul, ← Nat.div_div_eq_div_mul,
+          ← CFSG.KS.Pc3.pc3S_dg, ← CFSG.KS.Pc3.pc3S_dg] at this
     omega
 
 @[expose] def Ok9 (w : ℕ) : Prop := w < 4 ^ 9 ∧ ∀ k < 9, dg w k < 3
@@ -88,7 +88,7 @@ theorem dg_bits (w c : ℕ) :
     rw [pow_mul]
     norm_num
   have e2 : (2 : ℕ) ^ (2 * c + 1) = 4 ^ c * 2 := by rw [pow_succ, e1]
-  rw [dg_eq, Nat.testBit_eq_decide_div_mod_eq, Nat.testBit_eq_decide_div_mod_eq, e1, e2,
+  rw [CFSG.KS.Pc3.pc3S_dg, Nat.testBit_eq_decide_div_mod_eq, Nat.testBit_eq_decide_div_mod_eq, e1, e2,
     ← Nat.div_div_eq_div_mul]
   generalize w / 4 ^ c = q
   rcases Nat.mod_two_eq_zero_or_one q with h1 | h1 <;>
@@ -186,7 +186,7 @@ theorem ok5_smul3 {e u : ℕ} (hu : Ok5 u) : Ok5 (smul3 e u) := by
   unfold smul3
   simp only [CFSG.KS.PK.nIf_eq]
   split_ifs
-  · exact ⟨by norm_num, fun c _ => by rw [dg_eq]; simp⟩
+  · exact ⟨by norm_num, fun c _ => by rw [CFSG.KS.Pc3.pc3S_dg]; simp⟩
   · exact hu
   · exact ok5_neg3 hu
 
@@ -223,10 +223,10 @@ theorem npK_conj
     {v b q c n W : ℕ} (h : CFSG.KD.Fi23Q.npK v b q c n W = true) :
     vecOK 9 v = true ∧ (IsConj (nv sE 9 v) (t3 0) ∨ IsConj (nv sE 9 v) (t3 2)) := by
   unfold CFSG.KD.Fi23Q.npK conjW at h
-  obtain ⟨hc, h⟩ := band_true h
-  obtain ⟨hw, h⟩ := band_true h
-  obtain ⟨hv, h⟩ := band_true h
-  obtain ⟨hb, he⟩ := band_true h
+  obtain ⟨hc, h⟩ := CFSG.KS.SporSch.Pf.band_t h
+  obtain ⟨hw, h⟩ := CFSG.KS.SporSch.Pf.band_t h
+  obtain ⟨hv, h⟩ := CFSG.KS.SporSch.Pf.band_t h
+  obtain ⟨hb, he⟩ := CFSG.KS.SporSch.Pf.band_t h
   have he : eqH CFSG.KD.Fi23Q.H (swR 9 CFSG.KD.Fi23Q.SubV v ++ nwR 13 b)
       (nwR 13 b ++ nwR 13 (f32 CFSG.KD.Fi23Q.CR q)) = true := he
   have hE := eqH_rep aE aE_acts
@@ -274,14 +274,14 @@ theorem epsG_zero (x : ℕ → G) : epsG x 0 = 1 := by
   apply List.prod_eq_one
   intro g hg
   obtain ⟨c, -, rfl⟩ := List.mem_map.1 hg
-  rw [dg_eq, Nat.zero_div, Nat.zero_mod, pow_zero]
+  rw [CFSG.KS.Pc3.pc3S_dg, Nat.zero_div, Nat.zero_mod, pow_zero]
 
 theorem tauG_zero (x : ℕ → G) : tauG x 0 = 1 := by
   unfold tauG
   apply List.prod_eq_one
   intro g hg
   obtain ⟨c, -, rfl⟩ := List.mem_map.1 hg
-  rw [dg_eq, Nat.zero_div, Nat.zero_mod, pow_zero]
+  rw [CFSG.KS.Pc3.pc3S_dg, Nat.zero_div, Nat.zero_mod, pow_zero]
 
 theorem epsG_congr (x : ℕ → G) {u v : ℕ} (h : ∀ c < 5, dg u c = dg v c) : epsG x u = epsG x v := by
   unfold epsG
@@ -304,17 +304,15 @@ noncomputable abbrev tau (a : ℕ) : CFSG.Sporadic.Fi23.J := tauG sE a
 @[expose] def Ok4 (a : ℕ) : Prop := a < 4 ^ 4 ∧ ∀ k < 4, dg a k < 3
 
 theorem dg_lowV4 (v : ℕ) {k : ℕ} (hk : k < 4) : dg (lowV v 4) k = dg v k := by
-  rw [lowV_eq, dg_eq, dg_eq]
+  rw [CFSG.KS.Pc3.pc3S_low, CFSG.KS.Pc3.pc3S_dg, CFSG.KS.Pc3.pc3S_dg]
   have e : (4 : ℕ) ^ 4 = 4 ^ k * 4 ^ (4 - k) := by
     rw [← pow_add]
     congr 1
     omega
   rw [e, Nat.mod_mul_right_div_self, Nat.mod_mod_of_dvd _ (dvd_pow_self 4 (by omega))]
 
-theorem shr8_eq (v : ℕ) : Nat.shiftRight v 8 = v / 256 := Nat.shiftRight_eq_div_pow v 8
-
 theorem dg_shr8 (v c : ℕ) : dg (Nat.shiftRight v 8) c = dg v (4 + c) := by
-  rw [dg_eq, dg_eq, shr8_eq, Nat.div_div_eq_div_mul, pow_add]
+  rw [CFSG.KS.Pc3.pc3S_dg, CFSG.KS.Pc3.pc3S_dg, CFSG.shr8_eq, Nat.div_div_eq_div_mul, pow_add]
   norm_num
 
 theorem nvG_split {G : Type*} [Group G] (x : ℕ → G) (v : ℕ) :
@@ -331,12 +329,12 @@ theorem nv_split (v : ℕ) :
     nv sE 9 v = tau (lowV v 4) * eps (Nat.shiftRight v 8) := nvG_split sE v
 
 theorem lowV_te (a w : ℕ) (ha : a < 4 ^ 4) : lowV (a + 256 * w) 4 = a := by
-  rw [lowV_eq]
+  rw [CFSG.KS.Pc3.pc3S_low]
   norm_num at ha ⊢
   omega
 
 theorem shr8_te (a w : ℕ) (ha : a < 4 ^ 4) : Nat.shiftRight (a + 256 * w) 8 = w := by
-  rw [shr8_eq]
+  rw [CFSG.shr8_eq]
   norm_num at ha
   omega
 
@@ -369,11 +367,11 @@ theorem te_of_mem
   obtain ⟨hv, e⟩ := vS_spec hx
   have h9 := ok9_of_vecOK hv
   refine ⟨lowV (vS x) 4, Nat.shiftRight (vS x) 8, ⟨?_, fun k hk => ?_⟩, ⟨?_, fun c hc => ?_⟩, ?_⟩
-  · rw [lowV_eq]
+  · rw [CFSG.KS.Pc3.pc3S_low]
     exact Nat.mod_lt _ (by norm_num)
   · rw [dg_lowV4 _ hk]
     exact h9.2 k (by omega)
-  · rw [shr8_eq]
+  · rw [CFSG.shr8_eq]
     have := h9.1
     norm_num at *
     omega
@@ -428,13 +426,13 @@ theorem eps_congr {u v : ℕ} (h : ∀ c < 5, dg u c = dg v c) :
 theorem eps_inj
     {u v : ℕ} (hu : Ok5 u) (hv : Ok5 v) (h : eps u = eps v) :
     u = v := by
-  have h0 : Ok4 0 := ⟨by norm_num, fun k _ => by rw [dg_eq]; simp⟩
+  have h0 : Ok4 0 := ⟨by norm_num, fun k _ => by rw [CFSG.KS.Pc3.pc3S_dg]; simp⟩
   have e : tau 0 * eps u = tau 0 * eps v := by rw [h]
   exact (te_inj h0 h0 hu hv e).2
 
 theorem tau_zero : tau 0 = 1 := tauG_zero sE
 
-theorem ok5_zero : Ok5 0 := ⟨by norm_num, fun c _ => by rw [dg_eq]; simp⟩
+theorem ok5_zero : Ok5 0 := ⟨by norm_num, fun c _ => by rw [CFSG.KS.Pc3.pc3S_dg]; simp⟩
 
 theorem ok5_unit {c : ℕ} (hc : c < 5) : Ok5 (4 ^ c) :=
   ⟨Nat.pow_lt_pow_right (by norm_num) hc, fun d _ => by rw [dg_unit]; split_ifs <;> omega⟩
@@ -442,21 +440,6 @@ theorem ok5_unit {c : ℕ} (hc : c < 5) : Ok5 (4 ^ c) :=
 section Conj
 
 variable {G : Type*} [Group G]
-
-theorem conj_prod (g : G) (l : List G) : g⁻¹ * l.prod * g = (l.map fun x => g⁻¹ * x * g).prod := by
-  induction l with
-  | nil => simp
-  | cons a t ih =>
-    simp only [List.prod_cons, List.map_cons]
-    rw [← ih]
-    group
-
-theorem conj_pow' (g x : G) (n : ℕ) : g⁻¹ * x ^ n * g = (g⁻¹ * x * g) ^ n := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [pow_succ, pow_succ, ← ih]
-    group
 
 end Conj
 

@@ -52,7 +52,7 @@ theorem graphFixedParabolicLevi_mono
     {t : TwistTag} {K : Type} [Field K] {σ : K →+* K}
     {J J' : Set (Fin t.foldedTag.rank)} (h : J ⊆ J') :
     graphFixedParabolicLevi t K σ J ≤ graphFixedParabolicLevi t K σ J' :=
-  inf_le_inf_right _ (CFSG.RankThree.PartTwo.Census.Carrier.D4Even.parabolicLevi_mono
+  inf_le_inf_right _ (HardMathSupport.Foote.Coordinator.AnisoCube.parabolicLevi_mono
     (τ := t.tag) (K := K) (orbitUnion_mono h))
 
 @[expose] def Rk2TwE6LeviRankInputMaximal :

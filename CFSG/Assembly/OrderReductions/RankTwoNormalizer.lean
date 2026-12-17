@@ -2,6 +2,7 @@ module
 
 public import CFSG.Assembly.OrderReductions.RankTwoContainment
 public import CFSG.Assembly.OrderReductions.PrimeRegular
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -90,7 +91,7 @@ theorem pair_invariant_of_every_prime_regular {group : Type*} [Group group] [Fin
   let common := CFSG.OrderReductions.InvolutiveIntersection.intersection (MulAut.conj involution.val) pair
   have contains : common ≤ pair := inf_le_left
   have full : common.subgroupOf pair = ⊤ := by
-    apply CFSG.OrderReductions.PrimePart.eq_top_of_contains_sylow_for_every_prime
+    apply eq_top_of_forall_prime_sylow_le
     intro prime prime_is_prime
     have : Fact (Nat.Prime prime) := ⟨prime_is_prime⟩
     by_cases divides : prime ∣ Nat.card pair

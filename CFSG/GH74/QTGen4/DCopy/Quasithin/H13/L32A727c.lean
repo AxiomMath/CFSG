@@ -4,6 +4,11 @@ public import CFSG.Quasithin.H13.L32A727c
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A727b
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A728
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32ASk6
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
+import CFSG.Shared.Quasithin.Vol2.Ch1ModO2
 
 public section
 
@@ -36,7 +41,7 @@ theorem false_of_B1a_F4 (S : Setting147 G T L V H) (h1332 : Stmt13_3_2_F4) (h79 
   · exact hKM (pre_le_M_of_le_l1_F4 S h1332 (by rw [← hKY, hYl]))
   · have hLK : modO2Image H (l1 T L V) ≤ K := by
       rw [← hKY]
-      exact modO2Image_mono' ((le_sup_left.trans hz.le).trans (o2z_le _))
+      exact modO2Image_mono ((le_sup_left.trans hz.le).trans (o2z_le _))
     have hle := oTwoUpper_top_le S hKn hHe hLK
     have hge : K ≤ oTwoUpper (⊤ : Subgroup (↥H ⧸ CFSG.pCore 2 ↥H)) := by
       rw [← hKY]
@@ -72,7 +77,7 @@ theorem false_of_B1b_F4 (S : Setting147 G T L V H) (h1222 : Stmt12_2_2_F4) (h133
     have hx' : QuotientGroup.mk' (CFSG.pCore 2 ↥H) ⟨x, hl1H hx⟩ ∈ L1s :=
       ⟨⟨x, hl1H hx⟩, Subgroup.mem_subgroupOf.mpr hx, rfl⟩
     rw [h, Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff,
-      ← mem_pCoreOf_iff] at hx'
+      ← RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523] at hx'
     exact hx'
   have hL3card : Nat.card ↥L1s = 3 := by
     rcases (Nat.dvd_prime Nat.prime_three).mp
@@ -83,7 +88,7 @@ theorem false_of_B1b_F4 (S : Setting147 G T L V H) (h1222 : Stmt12_2_2_F4) (h133
   have hLK : ¬ L1s ≤ K := by
     intro h
     have h2 : l1 T L V ≤ Y :=
-      (A4.oTwoUpper_oTwoUpper (L ⊓ Subgroup.normalizer (fsuV1 T V : Set G))).symm.le.trans
+      (Vol2.Ch10.SecB.oTwoUpper_oTwoUpper' (L ⊓ Subgroup.normalizer (fsuV1 T V : Set G))).symm.le.trans
         (oTwoUpper_mono (le_pre_of_le hl1H h))
     exact l1_not_le_two_F4 S h1222 h1332 h1334 (pCoreOf_isPGroup 2 Y)
       ((le_inf h2 (le_sup_left.trans hLM)).trans hle)
@@ -137,7 +142,7 @@ theorem false_of_B1b_F4 (S : Setting147 G T L V H) (h1222 : Stmt12_2_2_F4) (h133
     exact Subgroup.mem_centralizer_iff.mp hyC l hl
 
   have hTL1 : modO2Image H T ≤ Subgroup.normalizer (L1s : Set (↥H ⧸ CFSG.pCore 2 ↥H)) :=
-    modO2Image_le_normalizer' (Setting147.T_le_N_l1_F4 S h1332)
+    L1293.modO2Image_le_normalizer (Setting147.T_le_N_l1_F4 S h1332)
   have hKN : ∀ x : ↥H ⧸ CFSG.pCore 2 ↥H, x ∈ Subgroup.normalizer (K : Set _) := fun x =>
     Subgroup.mem_normalizer_iff.mpr fun k =>
       ⟨fun hk => hKn.conj_mem k hk x, fun hk => by
@@ -148,9 +153,9 @@ theorem false_of_B1b_F4 (S : Setting147 G T L V H) (h1222 : Stmt12_2_2_F4) (h133
     Subgroup.le_normalizer
   have hLT : L1s ⊔ modO2Image H T ≤ Subgroup.normalizer (P1 : Set (↥H ⧸ CFSG.pCore 2 ↥H)) :=
     sup_le (fun l hl => Subgroup.inf_normalizer_le_normalizer_inf
-      ⟨hKN l, mem_normalizer_centralizer (hL1N hl)⟩)
+      ⟨hKN l, mem_normalizer_centralizer_of_mem (hL1N hl)⟩)
       fun t ht => Subgroup.inf_normalizer_le_normalizer_inf
-        ⟨hKN t, mem_normalizer_centralizer (hTL1 ht)⟩
+        ⟨hKN t, mem_normalizer_centralizer_of_mem (hTL1 ht)⟩
 
   set H1 := pre H P1 ⊔ (l1 T L V ⊔ T) with hH1
   have hH1H : H1 ≤ H := sup_le (pre_le P1) (sup_le hl1H hTH)
@@ -190,10 +195,10 @@ theorem false_of_B1b_F4 (S : Setting147 G T L V H) (h1222 : Stmt12_2_2_F4) (h133
       rw [← e, sup_assoc]
     have hT2 : IsPGroup 2 ↥(modO2Image H T) := isPGroup_modO2Image S.hyp.fsu.sylow.1
     have hTA : modO2Image H T ≤ Subgroup.normalizer ((P1 ⊔ L1s : Subgroup _) : Set _) :=
-      fun t ht => mem_normalizer_sup (hLT (Subgroup.mem_sup_right ht)) (hTL1 ht)
+      fun t ht => mem_normalizer_sup' (hLT (Subgroup.mem_sup_right ht)) (hTL1 ht)
     have hKA : K ≤ P1 ⊔ L1s := by
       intro x hx
-      obtain ⟨k, hk⟩ := exists_pow_mem_of_mem_sup_two hT2 hTA (hTop (Subgroup.mem_top x))
+      obtain ⟨k, hk⟩ := exists_two_pow_mem_of_mem_sup hT2 hTA (hTop (Subgroup.mem_top x))
       obtain ⟨i, hi⟩ := hK ⟨x, hx⟩
       have hi' : x ^ 3 ^ i = 1 := by simpa using congrArg Subtype.val hi
       have hcop : Nat.Coprime (2 ^ k) (orderOf x) := by
@@ -232,7 +237,7 @@ theorem false_of_B1b_F4 (S : Setting147 G T L V H) (h1222 : Stmt12_2_2_F4) (h133
       (hHY.trans (normalizer_le_normalizer_pCoreOf 2 Y)) (pCoreOf_isPGroup 2 Y)
   have hP1b : P1 ≤ ⊥ := by
     rw [← modO2Image_oTwoUpper_pre hP13, ← modO2Image_pCoreOf_eq_bot (H := H)]
-    refine modO2Image_mono' (le_trans ?_ (hle.trans hO2))
+    refine modO2Image_mono (le_trans ?_ (hle.trans hO2))
     exact le_inf (oTwoUpper_mono (pre_mono inf_le_left)) ((oTwoUpper_le _).trans hP1M)
   exact hP1ne (le_bot_iff.mp hP1b)
 

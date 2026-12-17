@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.F134Basic
 public import CFSG.Quasithin.H13.NQCatUnitary
+import CFSG.Mathlib.GroupTheory.Perm.DomMulAct
 
 public section
 
@@ -10,25 +11,6 @@ namespace CFSG.Quasithin.F134.LieU3
 open CFSG.Assembly.LowTwoRank CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial
 open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
 open scoped Pointwise
-
-theorem le_stabilizer_of_not_dvd_card {G Ω : Type*} [Group G] [MulAction G Ω] (α : Ω)
-    {U H : Subgroup G} (hUH : U ≤ H) (hUt : ∀ β γ : Ω, β ≠ α → γ ≠ α → ∃ u ∈ U, u • β = γ)
-    (hH : ¬ Nat.card Ω ∣ Nat.card H) : H ≤ MulAction.stabilizer G α := by
-  intro m hm
-  by_contra hmα
-  rw [MulAction.mem_stabilizer_iff] at hmα
-  have horbit : MulAction.orbit H α = Set.univ := by
-    refine Set.eq_univ_of_forall fun β => ?_
-    by_cases hβ : β = α
-    · rw [hβ]
-      exact MulAction.mem_orbit_self α
-    · obtain ⟨u, hu, huβ⟩ := hUt (m • α) β hmα hβ
-      refine ⟨⟨u * m, H.mul_mem (hUH hu) hm⟩, ?_⟩
-      change (u * m) • α = β
-      rw [mul_smul, huβ]
-  have hidx := MulAction.index_stabilizer H α
-  rw [horbit, Set.ncard_univ] at hidx
-  exact hH (hidx ▸ Subgroup.index_dvd_card _)
 
 variable {p f : ℕ} {K : Type} [Field K]
 

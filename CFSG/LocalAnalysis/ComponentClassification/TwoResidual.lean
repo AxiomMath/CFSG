@@ -70,7 +70,7 @@ theorem normal_contains_of_odd_index {G : Type*} [Group G] [Finite G]
 theorem subnormal_contains_of_odd_index {G : Type*} [Group G] [Finite G]
     (subnormalSubgroup : Subgroup G) (hsubnormal : IsSubnormal subnormalSubgroup ⊤)
     (hodd : Odd subnormalSubgroup.index) : subgroup G ≤ subnormalSubgroup := by
-  have hchain := Components.mathlib_subnormal_of_chain hsubnormal Subgroup.IsSubnormal.top
+  have hchain := IsSubnormal.mathlib hsubnormal Subgroup.IsSubnormal.top
   clear hsubnormal
   induction hchain with
   | top => exact le_top

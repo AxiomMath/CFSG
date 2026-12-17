@@ -2,6 +2,7 @@ module
 
 public import CFSG.LinearAlgebra.SteinbergBQAutomizerPermutation
 public import Mathlib.GroupTheory.IsPerfect
+import Mathlib.RingTheory.TensorProduct.Finite
 
 public noncomputable section
 

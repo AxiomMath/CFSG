@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312M24Mem
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312ExtShapesBase
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListPermExt
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.GroupTheory.Coset.Card
 
 public section
 
@@ -35,7 +39,7 @@ theorem isExt_e2_of_index_two {T B Z : Subgroup G} (hT : IsPGroup 2 T) (hB : B �
   have hA'eq : (perfectCore Z).subgroupOf Z = perfectCore (⊤ : Subgroup ↥Z) :=
     subgroupOf_perfectCore Z
   have hQperf : perfectCore (⊤ : Subgroup Q) = ⊤ :=
-    perfectCore_eq_self_of_perfect (Seven.commutator_eq_top_of_simple hQ)
+    perfectCore_eq_self_of_perfect (commutator_eq_top_of_nonabelian hQ)
   have hmap : ((perfectCore Z).subgroupOf Z).map ρ = ⊤ := by
     rw [hA'eq, map_perfectCore ρ ⊤, Subgroup.map_top, MonoidHom.range_eq_top.mpr hρ, hQperf]
   have hKA : ¬ ρ.ker ≤ (perfectCore Z).subgroupOf Z := by
@@ -102,7 +106,7 @@ theorem isExt_e2_of_index_two {T B Z : Subgroup G} (hT : IsPGroup 2 T) (hB : B �
     rw [MonoidHom.range_eq_top.mpr hρ, Subgroup.card_top, hkerc] at h1
     rw [h1, ← hAeq, hcardA]
     ring
-  have hcommZ : ⁅Z, Z⁆ ≤ perfectCore Z := PermLat.commutator_le_of_card_eq_two_mul hAZ hcardZ
+  have hcommZ : ⁅Z, Z⁆ ≤ perfectCore Z := commutator_le_of_card_two_mul hAZ hcardZ
   let f : ↥(perfectCore Z) →* Q := ρ.comp (Subgroup.inclusion hAZ)
   have hfs : Function.Surjective f := by
     intro q
@@ -125,7 +129,7 @@ theorem isExt_e2_of_index_two {T B Z : Subgroup G} (hT : IsPGroup 2 T) (hB : B �
   have : (V.subgroupOf (perfectCore Z)).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hVA).mpr (hAZ.trans hVn)
   have hE2 : IsE2 k ↥(V.subgroupOf (perfectCore Z)) :=
-    PermLat.isElemAbelianOfRank_of_card
+    LocalAnalysis.UniquenessCase.PartTwo.sixteenC8SpinStabS_isElemAbelianOfRank_of_card
       (fun x y => Subtype.ext (Subtype.ext (hVc x.1.1 x.2 y.1.1 y.2)))
       (fun x => Subtype.ext (Subtype.ext (hVsq x.1.1 x.2))) hVf2
   have hsolv : Group.IsSolvable f.ker := by

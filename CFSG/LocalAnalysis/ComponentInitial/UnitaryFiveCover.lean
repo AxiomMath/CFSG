@@ -93,7 +93,7 @@ theorem exists_levi_lift [Finite E] (hθ : Function.Surjective θ)
     ∃ Y : Subgroup E, (∀ y ∈ Y, θ y = 1 → y = 1) ∧
       ∀ A : SpecialLinearGroup (Fin 2) K, ∃ y ∈ Y,
         θ y = hypProj h 2 1 (lHom h 2 (SpecialLinearGroup.toGL A)) := by
-  have hK := card_eq_four h
+  have hK := UnitarySixFieldTwoAut.natCard_eq_four h
   have := h.finite
   have : Fintype K := Fintype.ofFinite K
   set ι : SpecialLinearGroup (Fin 2) K →* hypPSU h 2 1 :=

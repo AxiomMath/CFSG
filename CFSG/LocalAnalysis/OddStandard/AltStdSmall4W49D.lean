@@ -2,6 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.AltStdSmall4ModIsoAct
 public import CFSG.LargeExtraspecial.S45QLin
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -15,9 +21,6 @@ open CFSG.ProperTwoGeneratedCore.BinaryThreeSpace
 open scoped Pointwise commutatorElement
 
 section GL3
-
-theorem isSimpleGroup_GL3 : IsSimpleGroup (GL (Fin 3) (ZMod 2)) :=
-  CFSG.LargeExtraspecial.S45Q.isSimpleGroup_GL_zmod_two le_rfl
 
 @[expose] def glInv (M : Matrix (Fin 3) (Fin 3) (ZMod 2)) (h : M * M = 1) :
     GL (Fin 3) (ZMod 2) :=
@@ -44,7 +47,7 @@ theorem t01_ne_one : t01 ≠ 1 := fun h => by
 
 theorem commutator_GL3 :
     ⁅(⊤ : Subgroup (GL (Fin 3) (ZMod 2))), (⊤ : Subgroup (GL (Fin 3) (ZMod 2)))⁆ = ⊤ := by
-  have := isSimpleGroup_GL3
+  have := ProperTwoGeneratedCore.CosetNormalizerSinger.isSimpleGroup_GL_three_zmod_two
   rcases this.eq_bot_or_eq_top_of_normal
     ⁅(⊤ : Subgroup (GL (Fin 3) (ZMod 2))), (⊤ : Subgroup (GL (Fin 3) (ZMod 2)))⁆ with h | h
   · exfalso
@@ -60,7 +63,7 @@ theorem commutator_GL3 :
 
 theorem eq_top_of_involutions {S : Subgroup (GL (Fin 3) (ZMod 2))}
     (hS : ∀ A : GL (Fin 3) (ZMod 2), A * A = 1 → A ∈ S) : S = ⊤ := by
-  have hsimple := isSimpleGroup_GL3
+  have hsimple := ProperTwoGeneratedCore.CosetNormalizerSinger.isSimpleGroup_GL_three_zmod_two
   have hle : normalClosure ({t01} : Set (GL (Fin 3) (ZMod 2))) ≤ S := by
     refine closure_le _ |>.2 fun A hA => hS A ?_
     obtain ⟨B, hB, hBA⟩ := Group.mem_conjugatesOfSet_iff.1 hA
@@ -82,7 +85,7 @@ theorem eq_top_of_involutions {S : Subgroup (GL (Fin 3) (ZMod 2))}
 theorem eq_top_of_normal_t01 {S : Subgroup (GL (Fin 3) (ZMod 2))} (hS : S.Normal)
     (h : t01 ∈ S) : S = ⊤ := by
   have := hS
-  rcases isSimpleGroup_GL3.eq_bot_or_eq_top_of_normal S with h' | h'
+  rcases ProperTwoGeneratedCore.CosetNormalizerSinger.isSimpleGroup_GL_three_zmod_two.eq_bot_or_eq_top_of_normal S with h' | h'
   · rw [h', mem_bot] at h
     exact absurd h t01_ne_one
   · exact h'
@@ -92,194 +95,6 @@ end GL3
 section Conj
 
 variable {G : Type} [Group G]
-
-theorem commutator_le_self (H : Subgroup G) : ⁅H, H⁆ ≤ H := by
-  rw [Subgroup.commutator_le]
-  intro g hg h hh
-  rw [commutatorElement_def]
-  exact mul_mem (mul_mem (mul_mem hg hh) (inv_mem hg)) (inv_mem hh)
-
-theorem mem_conjSub_iff {g x : G} {X : Subgroup G} :
-    x ∈ conjSub g X ↔ g⁻¹ * x * g ∈ X := by
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    have : g⁻¹ * ((MulAut.conj g).toMonoidHom y) * g = y := by
-      rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-      group
-    rw [this]
-    exact hy
-  · intro h
-    refine ⟨g⁻¹ * x * g, h, ?_⟩
-    rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    group
-
-theorem card_sup_of_inf_eq_bot {A B : Subgroup G} (hB : B ≤ normalizer (A : Set G))
-    (hAB : A ⊓ B = ⊥) : Nat.card (A ⊔ B : Subgroup G) = Nat.card A * Nat.card B := by
-  have hm := Subgroup.coe_mul_of_right_le_normalizer_left A B hB
-  let f : A × B → (A ⊔ B : Subgroup G) := fun p =>
-    ⟨p.1 * p.2, mul_mem (mem_sup_left p.1.2) (mem_sup_right p.2.2)⟩
-  have hf : Function.Bijective f := by
-    constructor
-    · rintro ⟨a, b⟩ ⟨a', b'⟩ h
-      have h1 : (a : G) * b = a' * b' := congrArg Subtype.val h
-      have h2 : (a' : G)⁻¹ * a ∈ A ⊓ B := by
-        refine Subgroup.mem_inf.2 ⟨mul_mem (inv_mem a'.2) a.2, ?_⟩
-        have : (a' : G)⁻¹ * a = b' * (b : G)⁻¹ := by
-          calc (a' : G)⁻¹ * a = (a' : G)⁻¹ * (a * b) * (b : G)⁻¹ := by group
-            _ = (a' : G)⁻¹ * (a' * b') * (b : G)⁻¹ := by rw [h1]
-            _ = b' * (b : G)⁻¹ := by group
-        rw [this]
-        exact mul_mem b'.2 (inv_mem b.2)
-      rw [hAB, mem_bot] at h2
-      have ha : (a : G) = a' := by
-        calc (a : G) = a' * ((a' : G)⁻¹ * a) := by group
-          _ = a' := by rw [h2, mul_one]
-      have hb : (b : G) = b' := by
-        rw [ha] at h1
-        exact mul_left_cancel h1
-      exact Prod.ext (Subtype.ext ha) (Subtype.ext hb)
-    · rintro ⟨x, hx⟩
-      have hx' : x ∈ (A : Set G) * (B : Set G) := by
-        rw [← hm]
-        exact hx
-      obtain ⟨a, ha, b, hb, rfl⟩ := Set.mem_mul.1 hx'
-      exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), rfl⟩
-  rw [← Nat.card_eq_of_bijective f hf, Nat.card_prod]
-
-private theorem exists_conj_eq_of_sylow [Finite G] {T O : Subgroup G}
-    (hTN : T ≤ normalizer (O : Set G)) (hT : IsPGroup 2 T) (hO : Nat.Coprime 2 (Nat.card O))
-    (S : Sylow 2 ↥(T ⊔ O)) :
-    ∃ o ∈ O, (S : Subgroup ↥(T ⊔ O)).map (T ⊔ O).subtype = conjSub o T := by
-  obtain ⟨a, ha⟩ := hT.exists_card_eq
-  have hOT : O ⊓ T = ⊥ :=
-    (Disjoint.eq_bot (_root_.Subgroup.disjoint_of_coprime_natCard (by rw [ha]; exact (Nat.Coprime.pow_left a hO).symm)))
-  have hcard : Nat.card ↥(T ⊔ O) = Nat.card T * Nat.card O := by
-    rw [sup_comm, card_sup_of_inf_eq_bot hTN hOT, mul_comm]
-  have hTK : T ≤ T ⊔ O := le_sup_left
-  have hT' : IsPGroup 2 (T.subgroupOf (T ⊔ O)) := hT.of_equiv (subgroupOfEquivOfLe hTK).symm
-  have hidx : ¬ 2 ∣ (T.subgroupOf (T ⊔ O)).index := by
-    have h1 := Subgroup.card_mul_index (T.subgroupOf (T ⊔ O))
-    rw [Nat.card_congr (subgroupOfEquivOfLe hTK).toEquiv, hcard] at h1
-    have h2 : (T.subgroupOf (T ⊔ O)).index = Nat.card O :=
-      Nat.eq_of_mul_eq_mul_left Nat.card_pos h1
-    rw [h2]
-    obtain ⟨m, hm⟩ := Nat.coprime_two_left.1 hO
-    omega
-  obtain ⟨k, hk⟩ := MulAction.exists_smul_eq ↥(T ⊔ O) (hT'.toSylow hidx) S
-  have hmemS : ∀ x : ↥(T ⊔ O), x ∈ (S : Subgroup ↥(T ⊔ O)) ↔ (k : G)⁻¹ * x * k ∈ T := by
-    intro x
-    rw [← hk, Sylow.coe_subgroup_smul, IsPGroup.toSylow_coe, mem_pointwise_smul_iff_inv_smul_mem,
-      mem_subgroupOf, MulAut.smul_def, MulAut.conj_inv_apply]
-    rfl
-  have hm := Subgroup.coe_mul_of_right_le_normalizer_left O T hTN
-  have hk' : (k : G) ∈ (O : Set G) * (T : Set G) := by
-    rw [← hm, sup_comm]
-    exact k.2
-  obtain ⟨o, ho, t, ht, hot⟩ := Set.mem_mul.1 hk'
-  refine ⟨o, ho, ?_⟩
-  ext y
-  rw [mem_conjSub_iff]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    have hx' := (hmemS x).1 hx
-    rw [← hot] at hx'
-    have : o⁻¹ * (T ⊔ O).subtype x * o = t * ((o * t)⁻¹ * x * (o * t)) * t⁻¹ := by
-      rw [Subgroup.coe_subtype]
-      group
-    rw [this]
-    exact mul_mem (mul_mem ht hx') (inv_mem ht)
-  · intro hy
-    have hyK : y ∈ T ⊔ O := by
-      have : y = o * (o⁻¹ * y * o) * o⁻¹ := by group
-      rw [this]
-      exact mul_mem (mul_mem (mem_sup_right ho) (mem_sup_left hy)) (inv_mem (mem_sup_right ho))
-    refine ⟨⟨y, hyK⟩, (hmemS _).2 ?_, rfl⟩
-    rw [← hot]
-    show (o * t)⁻¹ * y * (o * t) ∈ T
-    have : (o * t)⁻¹ * y * (o * t) = t⁻¹ * (o⁻¹ * y * o) * t := by group
-    rw [this]
-    exact mul_mem (mul_mem (inv_mem ht) hy) ht
-
-private theorem exists_cent_conj {O T : Subgroup G} {z o : G} (hz : z * z = 1)
-    (hzO : ∀ x ∈ O, z * x * z⁻¹ ∈ O) (hO : ∀ x ∈ O, Odd (orderOf x))
-    (hzT : z ∈ normalizer (T : Set G)) (ho : o ∈ O)
-    (hzT' : z ∈ normalizer (conjSub o T : Set G)) :
-    ∃ c ∈ O, c * z = z * c ∧ conjSub c T = conjSub o T := by
-  have hzi : z⁻¹ = z := inv_eq_of_mul_eq_one_right hz
-  have hz'T : o⁻¹ * z * o ∈ normalizer (T : Set G) := by
-    rw [mem_normalizer_iff]
-    intro t
-    have h1 := (mem_normalizer_iff.1 hzT') (o * t * o⁻¹)
-    rw [mem_conjSub_iff, mem_conjSub_iff] at h1
-    have e1 : o⁻¹ * (o * t * o⁻¹) * o = t := by group
-    have e2 : o⁻¹ * (z * (o * t * o⁻¹) * z⁻¹) * o = o⁻¹ * z * o * t * (o⁻¹ * z * o)⁻¹ := by
-      group
-    rw [e1, e2] at h1
-    exact h1
-  obtain ⟨u, hu⟩ : ∃ u, u = o⁻¹ * z * o * z := ⟨_, rfl⟩
-  have huO : u ∈ O := by
-    have : u = o⁻¹ * (z * o * z⁻¹) := by
-      rw [hu, hzi]
-      group
-    rw [this]
-    exact mul_mem (inv_mem ho) (hzO o ho)
-  have huT : u ∈ normalizer (T : Set G) := by
-    rw [hu]
-    exact mul_mem hz'T hzT
-  have hinv : z * u * z⁻¹ = u⁻¹ := by
-    refine (inv_eq_of_mul_eq_one_right ?_).symm
-    calc u * (z * u * z⁻¹) = o⁻¹ * z * o * (z * z) * o⁻¹ * z * o := by
-          rw [hu]
-          group
-      _ = o⁻¹ * z * o * 1 * o⁻¹ * z * o := by rw [hz]
-      _ = o⁻¹ * (z * z) * o := by group
-      _ = 1 := by
-          rw [hz]
-          group
-  obtain ⟨k, hk⟩ := hO u huO
-  have hu1 : u ^ (2 * k + 1) = 1 := by
-    rw [← hk]
-    exact pow_orderOf_eq_one u
-  obtain ⟨r, hr⟩ : ∃ r, r = u ^ (k + 1) := ⟨_, rfl⟩
-  have hrO : r ∈ O := by
-    rw [hr]
-    exact pow_mem huO _
-  have hrT : r ∈ normalizer (T : Set G) := by
-    rw [hr]
-    exact pow_mem huT _
-  have hzr : z * r * z⁻¹ = r⁻¹ := by
-    rw [hr, ← MulAut.conj_apply, map_pow, MulAut.conj_apply, hinv, inv_pow]
-  have hzr' : z * r⁻¹ = r * z := by
-    have h2 : z * r⁻¹ * z⁻¹ = r := by
-      calc z * r⁻¹ * z⁻¹ = (z * r * z⁻¹)⁻¹ := by group
-        _ = r := by rw [hzr, inv_inv]
-    calc z * r⁻¹ = z * r⁻¹ * z⁻¹ * z := by group
-      _ = r * z := by rw [h2]
-  have hrr : r * r = u := by
-    rw [hr, ← pow_add, show k + 1 + (k + 1) = 2 * k + 1 + 1 by ring, pow_succ u (2 * k + 1),
-      hu1, one_mul]
-  have hrz : r * z * r⁻¹ = o⁻¹ * z * o := by
-    calc r * z * r⁻¹ = r * (z * r⁻¹) := by group
-      _ = r * (r * z) := by rw [hzr']
-      _ = r * r * z := by group
-      _ = u * z := by rw [hrr]
-      _ = o⁻¹ * z * o * (z * z) := by
-          rw [hu]
-          group
-      _ = o⁻¹ * z * o := by rw [hz, mul_one]
-  refine ⟨o * r, mul_mem ho hrO, ?_, ?_⟩
-  · have h3 : o * r * z * (o * r)⁻¹ = z := by
-      calc o * r * z * (o * r)⁻¹ = o * (r * z * r⁻¹) * o⁻¹ := by group
-        _ = z := by
-            rw [hrz]
-            group
-    calc o * r * z = o * r * z * (o * r)⁻¹ * (o * r) := by group
-      _ = z * (o * r) := by rw [h3]
-  · ext y
-    rw [mem_conjSub_iff, mem_conjSub_iff]
-    have e : (o * r)⁻¹ * y * (o * r) = r⁻¹ * (o⁻¹ * y * o) * r := by group
-    rw [e]
-    exact ((mem_normalizer_iff''.1 hrT) (o⁻¹ * y * o)).symm
 
 end Conj
 
@@ -299,7 +114,7 @@ theorem kap_conj_mem_E (A : GL (Fin 3) (ZMod 2)) {x : G} (hx : x ∈ E θ hn) :
   exact N0.eps_mem_E θ hn _
 
 theorem range_kap_le_normalizer : (kap θ hn).range ≤ normalizer (E θ hn : Set G) :=
-  le_normalizer_of_conj' fun g hg x hx => by
+  CFSG.le_normalizer_of_conj fun g hg x hx => by
     obtain ⟨A, rfl⟩ := hg
     exact kap_conj_mem_E θ hn A hx
 
@@ -316,13 +131,13 @@ theorem mem_Dsub_iff (x : G) :
     obtain ⟨v, rfl⟩ := (N0.mem_E_iff θ hn a).1 ha
     exact ⟨v, A, rfl⟩
   · rintro ⟨v, A, rfl⟩
-    exact mul_mem (mem_sup_left (N0.eps_mem_E θ hn v)) (mem_sup_right ⟨A, rfl⟩)
+    exact mul_mem (Subgroup.mem_sup_left (N0.eps_mem_E θ hn v)) (Subgroup.mem_sup_right ⟨A, rfl⟩)
 
 theorem eps_mem_Dsub (v : Fin 8) : N0.eps θ hn v ∈ Dsub θ hn :=
-  mem_sup_left (N0.eps_mem_E θ hn v)
+  Subgroup.mem_sup_left (N0.eps_mem_E θ hn v)
 
 theorem kap_mem_Dsub (A : GL (Fin 3) (ZMod 2)) : kap θ hn A ∈ Dsub θ hn :=
-  mem_sup_right ⟨A, rfl⟩
+  Subgroup.mem_sup_right ⟨A, rfl⟩
 
 theorem E_le_Dsub : E θ hn ≤ Dsub θ hn := le_sup_left
 
@@ -387,10 +202,10 @@ theorem Dsub_le_of_conj {M : Subgroup G} (hM : ∀ d ∈ Dsub θ hn, ∀ m ∈ M
   exact mul_mem (hE v) (hkap A)
 
 theorem commutator_Dsub : ⁅Dsub θ hn, Dsub θ hn⁆ = Dsub θ hn := by
-  refine le_antisymm (commutator_le_self _) ?_
+  refine le_antisymm (sd_commutator_self_le _) ?_
   refine Dsub_le_of_conj θ hn (M := ⁅Dsub θ hn, Dsub θ hn⁆) (fun d hd m hm => ?_) ?_
   ·
-    have h := commutator_mem_commutator hd (commutator_le_self _ hm)
+    have h := commutator_mem_commutator hd (sd_commutator_self_le _ hm)
     rw [commutatorElement_def] at h
     rw [show d * m * d⁻¹ = d * m * d⁻¹ * m⁻¹ * m by group]
     exact mul_mem h hm
@@ -417,7 +232,7 @@ theorem card_Dsub : Nat.card (Dsub θ hn) = 1344 := by
       obtain ⟨v, A, rfl⟩ := (mem_Dsub_iff θ hn x).1 hx
       exact ⟨(v, A), rfl⟩
   rw [← Nat.card_eq_of_bijective f hf, Nat.card_prod, Nat.card_eq_fintype_card (α := Fin 8),
-    Fintype.card_fin, FixedCodim.card_GL3]
+    Fintype.card_fin, card_GL_three_two]
 
 theorem center_Dsub : center (Dsub θ hn) = ⊥ := by
   rw [eq_bot_iff]
@@ -561,10 +376,10 @@ theorem comm_E_of_mem_ocore {o : G} (ho : o ∈ Ocore θ c.hn8 z)
     obtain ⟨y, -, rfl⟩ := ho
     exact y.2
   have heN : e ∈ N0 θ c.hn8 z :=
-    Subgroup.le_normalizer (mem_sup_left he : e ∈ E θ c.hn8 ⊔ zpowers z)
+    Subgroup.le_normalizer (Subgroup.mem_sup_left he : e ∈ E θ c.hn8 ⊔ zpowers z)
   have hoL : o ∈ normalizer (L : Set G) := AltStdCycTwo.cent_le_normalizer c.ot.std c.ot.cyc hoz
   have h1 : o * e * o⁻¹ ∈ E θ c.hn8 :=
-    mem_E_of_mem_sup c ((mem_normalizer_iff.1 hoN e).1 (mem_sup_left he))
+    mem_E_of_mem_sup c ((mem_normalizer_iff.1 hoN e).1 (Subgroup.mem_sup_left he))
       ((mem_normalizer_iff.1 hoL e).1 (E_le_L c.hn8 he))
   have h2 : o * e * o⁻¹ * e⁻¹ ∈ E θ c.hn8 ⊓ Ocore θ c.hn8 z := by
     refine Subgroup.mem_inf.2 ⟨mul_mem h1 (inv_mem he), ?_⟩
@@ -618,7 +433,7 @@ theorem kap_mem_normalizer_of_sq {A : GL (Fin 3) (ZMod 2)} (hA : A * A = 1) :
   have hXcard : Nat.card X = 64 := by
     rw [hX, conjSub, card_map_of_injective (MulAut.conj k).injective, hT64]
   have hWcard : Nat.card ↥(T ⊔ O₀) = 64 * Nat.card O₀ := by
-    rw [sup_comm, card_sup_of_inf_eq_bot hTO (by rw [inf_comm]; exact T_inf_ocore c hH), hT64]
+    rw [sup_comm, ComponentClassification.AschbacherTheorem5.DeltaGlobal.card_sup_of_inf_eq_bot hTO (by rw [inf_comm]; exact T_inf_ocore c hH), hT64]
     ring
   set X' := X.subgroupOf (T ⊔ O₀) with hX'
   have hX'card : Nat.card X' = 64 := by
@@ -638,7 +453,7 @@ theorem kap_mem_normalizer_of_sq {A : GL (Fin 3) (ZMod 2)} (hA : A * A = 1) :
   have hzX : z ∈ normalizer (X : Set G) := by
     rw [mem_normalizer_iff]
     intro x
-    rw [hX, mem_conjSub_iff, mem_conjSub_iff]
+    rw [hX, mem_conjSub_iff', mem_conjSub_iff']
     have e : k⁻¹ * (z * x * z⁻¹) * k = z * (k⁻¹ * x * k) * z⁻¹ := by
       have hkz' : k⁻¹ * z = z * k⁻¹ := by
         calc k⁻¹ * z = k⁻¹ * (z * k) * k⁻¹ := by group
@@ -665,7 +480,7 @@ theorem kap_mem_normalizer_of_sq {A : GL (Fin 3) (ZMod 2)} (hA : A * A = 1) :
     rw [mem_normalizer_iff]
     intro t
     have e2 : c'⁻¹ * k * t * (c'⁻¹ * k)⁻¹ = c'⁻¹ * (k * t * k⁻¹) * c' := by group
-    rw [e2, ← mem_conjSub_iff, ← hXc, hX, mem_conjSub_iff,
+    rw [e2, ← mem_conjSub_iff', ← hXc, hX, mem_conjSub_iff',
       show k⁻¹ * (k * t * k⁻¹) * k = t by group]
   have hk2 : k * k = 1 := by rw [hk, ← map_mul, hA, map_one]
   have hg2 : (c'⁻¹ * k) * (c'⁻¹ * k) = c'⁻¹ * c'⁻¹ := by

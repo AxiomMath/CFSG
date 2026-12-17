@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5BCMultiBase
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5BCMultiQ8
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5BCLift
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5FracFive
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.OddStandard.Solomon75Sec5SwapNorm
 
 public section
 
@@ -17,62 +19,6 @@ section Fixed
 variable {X : Type} [Group X] [Finite X] {n : ℕ} {z : X} {Z : Subgroup X}
   {S : Sylow 2 ↥(normalizer (Z : Set X))}
 
-private theorem bcdLarge_isSec5Inv (h : Sec5Data X n z Z S) {s : X} (hs : IsSec5Inv X Z s)
-    {w : X} (hwZ : w ∈ Z) (hw1 : w ≠ 1) (hws : w * s = s * w) {g : X} {Zs : Subgroup X}
-    (hZsg : Zs = Z.map (MulAut.conj g).toMonoidHom)
-    (hZs : IsSylowTwoIn (zStar (K0 X n (centralizer ({s} : Set X)))) Zs)
-    (hwN : w ∈ normalizer (Zs : Set X)) : IsSec5Inv X Zs w := by
-  have hw2 : w * w = 1 := h.Z_sq_eq_one hwZ
-  have hwC : w ∈ centralizer ({s} : Set X) := Subgroup.mem_centralizer_singleton_iff.2 hws
-  have hnot : w ∉ Zs := by
-    intro hwZs
-    have hzs : w ∈ zStar (K0 X n (centralizer ({s} : Set X))) := hZs.1 hwZs
-    obtain ⟨B, hB, -⟩ := h.exists_comp_centralizer hs
-    have hBK : B ≤ K0 X n (centralizer ({s} : Set X)) := le_sSup hB
-    have hBK' : IsPCompIn 2 (K0 X n (centralizer ({s} : Set X))) B :=
-      ⟨hBK, isPComponent_subgroupOf_mono hBK (K0_le n _) hB.isPCompIn.2⟩
-    have hwK : w ∈ normalizer ((K0 X n (centralizer ({s} : Set X)) : Subgroup X) : Set X) :=
-      mem_normalizer_of_map_conj_eq (map_conj_K0 n (Subgroup.le_normalizer hwC))
-    have hsc : w ∈ centralizerSection B (pPrimeCoreOf 2 B) :=
-      normalizes_isPCompIn_of_comm_mem (D := K0 X n (centralizer ({s} : Set X))) hBK' hwK
-        (fun b hb => hzs.2.2.2 b (hBK hb))
-    exact K0_ne_bot_of_centralizerSection (by rw [sq]; exact hw2) hB hsc
-      (sec5_K0_inf_eq_bot h hs hwZ hw1 hws)
-  refine ⟨hwN, hnot, hw2, g⁻¹, ?_, ?_⟩
-  · rw [hZsg]
-    exact ⟨w, hwZ, by simp [MulAut.conj_apply]⟩
-  · intro h1
-    apply hw1
-    have h2 : g * w * g⁻¹ = 1 := by simpa using h1
-    have h3 : w = g⁻¹ * (g * w * g⁻¹) * g := by group
-    rw [h3, h2]
-    group
-
-omit [Finite X] in
-private theorem bcdLarge_normalizes_E {Zs B : Subgroup X} {w : X}
-    (hwN : w ∈ normalizer (Zs : Set X)) (hwB : w ∈ normalizer (B : Set X)) :
-    w ∈ normalizer (oTwoPrimeOf (B ⊓ centralizer (Zs : Set X)) : Set X) := by
-  have hCZ : w ∈ normalizer ((centralizer (Zs : Set X) : Subgroup X) : Set X) := by
-    rw [Subgroup.mem_normalizer_iff]
-    intro x
-    have key : ∀ y : X, y ∈ normalizer (Zs : Set X) → ∀ x : X, x ∈ centralizer (Zs : Set X) →
-        y * x * y⁻¹ ∈ centralizer (Zs : Set X) := by
-      intro y hy x hx
-      rw [Subgroup.mem_centralizer_iff]
-      intro t ht
-      have ht' : y⁻¹ * t * y ∈ Zs := by
-        have := (Subgroup.mem_normalizer_iff.1 ((normalizer (Zs : Set X)).inv_mem hy) t).1 ht
-        simpa using this
-      have hxc := Subgroup.mem_centralizer_iff.1 hx (y⁻¹ * t * y) ht'
-      calc t * (y * x * y⁻¹) = y * ((y⁻¹ * t * y) * x) * y⁻¹ := by group
-        _ = y * (x * (y⁻¹ * t * y)) * y⁻¹ := by rw [hxc]
-        _ = y * x * y⁻¹ * t := by group
-    refine ⟨fun hx => key w hwN x hx, fun hx => ?_⟩
-    have := key w⁻¹ ((normalizer (Zs : Set X)).inv_mem hwN) _ hx
-    simpa [mul_assoc] using this
-  exact oTwoPrimeOf_normalizes (A := Subgroup.zpowers w) (H := B ⊓ centralizer (Zs : Set X))
-    ((Subgroup.zpowers_le).2 (mem_normalizer_inf hwB hCZ)) (Subgroup.mem_zpowers w)
-
 theorem fixCount_perm_le_four_of_mem_Z (h : Sec5Data X n z Z S) {s : X} (hs : IsSec5Inv X Z s)
     {w : X} (hwZ : w ∈ Z) (hw1 : w ≠ 1) (hws : w * s = s * w) {B : Subgroup X}
     (hB : Sec5Comp X n (centralizer ({s} : Set X)) B) (hwB : w ∈ normalizer (B : Set X))
@@ -80,7 +26,7 @@ theorem fixCount_perm_le_four_of_mem_Z (h : Sec5Data X n z Z S) {s : X} (hs : Is
   have hn : 8 ≤ n := h.maxdeg.1
   have hw2 : w * w = 1 := h.Z_sq_eq_one hwZ
   obtain ⟨g, Zs, S₁, hZsg, hZs, hwQ, hS₁⟩ := exists_mirror_of_Q h hs
-    (Q := Subgroup.zpowers w) (isPGroup_zpowers_of_mul_self hw2)
+    (Q := Subgroup.zpowers w) (isPGroup_two_zpowers_of_mul_self hw2)
     (Subgroup.zpowers_le.2 (Subgroup.mem_centralizer_singleton_iff.2 hws))
   have hwN : w ∈ normalizer (Zs : Set X) := hwQ (Subgroup.mem_zpowers w)
   have hinv : IsSec5Inv X Zs w := bcdLarge_isSec5Inv h hs hwZ hw1 hws hZsg hZs hwN
@@ -164,7 +110,7 @@ private theorem bcdLarge_permData (hn : 8 ≤ n) {B : Subgroup X} (MB : AhatMode
     R := bcdLargeImg hn MB (oddTwoCoreOf D)
     O := bcdLargeImg hn MB (oddCoreOf D)
     y := MB.permX y
-    τ_sq := perm_sq_eq_one hn MB huN hu2
+    τ_sq := AhatModel.perm_mul_self_eq_one hn MB huN hu2
     τ_ne := hτ
     fix_le := hfix
     card_W := hW8

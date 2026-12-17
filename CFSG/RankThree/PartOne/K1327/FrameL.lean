@@ -14,8 +14,6 @@ open CFSG.RankThree.PartOne.KFU CFSG.RankThree.PartOne.KFQ CFSG.RankThree.PartOn
 variable {G : Type} [Group G] [Finite G] {p : ℕ} {A L E : Subgroup G} {f : ℕ}
   {K : Type} [Field K] [Finite K] [CharP K 2]
 
-theorem q8_surjective : Function.Surjective (q8 K) := (KFOUT3.m8Iso (K := K)).surjective
-
 theorem exists_ne_one_mem_Rr {r : ℕ} (hr : r.Prime) (hrq : r ∣ Nat.card K - 1) :
     ∃ a : Kˣ, a ≠ 1 ∧ Tl K a ∈ Rr K r := by
   have hcard : Nat.card (Rr K r) = r := rootsOfUnity_card hr hrq
@@ -49,7 +47,7 @@ theorem conj_normalizes (fr : Row8Frame p A L E f K) {r : ℕ} (hr : r.Prime)
     (∀ k ∈ fr.lft (slB K 0 1), n * k * n⁻¹ ∈ fr.lft (slB K 0 1)) ∧
       (∀ k ∈ fr.lft (slB K 2 3), n * k * n⁻¹ ∈ fr.lft (slB K 2 3)) := by
   obtain ⟨a, ha1, haR⟩ := exists_ne_one_mem_Rr (K := K) hr hrq
-  obtain ⟨m, hm⟩ := q8_surjective (K := K) (fr.ε ⟨n, hn⟩)
+  obtain ⟨m, hm⟩ := K1320.q8_surj (K := K) (fr.ε ⟨n, hn⟩)
   have hmc := model_comm_Tl fr haR hn hm hnR
   obtain ⟨hc1, hc2⟩ := conj_slB ha1 hmc
   have hconj : ∀ (S : Subgroup ↥(M8 K)), (∀ g ∈ S, m * g * m⁻¹ ∈ S) →
@@ -75,7 +73,7 @@ theorem commute_of_centralizes_blocks (fr : Row8Frame p A L E f K) (hZ : Subgrou
     {n : G} (hn : n ∈ L)
     (h1 : ∀ k ∈ fr.lft (slB K 0 1), n * k = k * n)
     (h2 : ∀ k ∈ fr.lft (slB K 2 3), n * k = k * n) : ∀ e ∈ A ⊓ L, n * e = e * n := by
-  obtain ⟨m, hm⟩ := q8_surjective (K := K) (fr.ε ⟨n, hn⟩)
+  obtain ⟨m, hm⟩ := K1320.q8_surj (K := K) (fr.ε ⟨n, hn⟩)
   have hgen : ∀ (S : Subgroup ↥(M8 K)), (∀ k ∈ fr.lft S, n * k = k * n) →
       ∀ s ∈ S, m * s = s * m := by
     intro S hS s hs

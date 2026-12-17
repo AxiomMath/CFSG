@@ -85,11 +85,8 @@ theorem cent23 : m23Cent3Q.check = true ∧ m23Cent3Q.orderCertificate = 180 ∧
 theorem t22 : Nat.beq (sumOrdK 22 5 (mask 5) (ordK M22Q.LR 5) M22B.XL M22B.CL 3 M22B.XL.length)
     12320 = true := by quickRfl
 
-theorem classEq22 : ClassEqK 22 5 M22Q.LR M22Q.TR M22Q.TRI M22Q.BP 5 M22B.XL M22B.CL :=
-  ⟨rfl, M22B.hr, M22B.hd, M22B.hs⟩
-
 theorem x22 : (cosetOrderTables m22Certificate 1 3).length = 12320 :=
-  (classEq_sound (by decide) (by decide) M22OC.chainQ classEq22 (mo := 3)
+  (classEq_sound (by decide) (by decide) M22OC.chainQ CertificateChecks.KernelSporSch.M22OC.classEq (mo := 3)
     (by norm_num) (by norm_num)).2.trans (Nat.eq_of_beq_eq_true t22)
 
 theorem r22a : abOK (m22Rep3Words.getD 0 []) = true := by quickRfl

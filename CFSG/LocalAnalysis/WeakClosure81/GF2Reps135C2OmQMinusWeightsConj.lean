@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2OmQMinusTorus
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2OmQMinusNFNW
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -10,26 +11,6 @@ namespace CFSG.LocalAnalysis.WeakClosure81
 open CFSG.LieType.Universal.Spin CFSG.LieType.Universal.Spin.Twisted CFSG.LieType.RootSystem
 open CFSG.StandardType
 open CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.Thm14_5
-
-private theorem c2slomqmw5_inv_pow_val {k : Type*} [Field k] {M : ℕ} [NeZero M] {u : k}
-    (hu : u ^ M = 1) (_hne : u ≠ 0) (x : ZMod M) : (u⁻¹) ^ x.val = u ^ (-x).val := by
-  have h1 : u ^ ((-x).val + x.val) = 1 := by
-    have h2 : (((-x).val + x.val : ℕ) : ZMod M) = 0 := by
-      rw [Nat.cast_add, ZMod.natCast_zmod_val, ZMod.natCast_zmod_val, neg_add_cancel]
-    obtain ⟨j, hj⟩ := (ZMod.natCast_eq_zero_iff _ _).mp h2
-    rw [hj, pow_mul, hu, one_pow]
-  rw [pow_add] at h1
-  rw [inv_pow]
-  exact (eq_inv_of_mul_eq_one_left h1).symm
-
-private theorem c2slomqmw5_toral_pow_eq_one {n : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
-    {b c : K} (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) {k : Type*} [Field k] (ι : K →+* k)
-    (ι' : ShortField b c →+* k) {g : spinGroup (quadMinus n K b c)} {t : Fin (n - 1) → Kˣ}
-    {z : ShortField b c} (hg : OmqMinusToral n g t z) :
-    (∀ i, ι (t i : K) ^ Nat.card Kˣ = 1) ∧ ι' z ^ (Nat.card K + 1) = 1 := by
-  refine ⟨fun i => ?_, ?_⟩
-  · rw [← map_pow, ← Units.val_pow_eq_pow_val, pow_card_eq_one', Units.val_one, map_one]
-  · rw [← map_pow, omq_shortField_pow_card_succ hirr, hg.2.2.1, map_one, map_one]
 
 private theorem c2slomqmw5_toral_conj {n : ℕ} {K : Type*} [Field K] {b c : K}
     {π : Equiv.Perm (Fin (n - 1))} {s : Fin (n - 1) → ℤ} (hs : SpIsSign s)
@@ -129,7 +110,7 @@ theorem omq_omMinus_wt_conj {n : ℕ} (hn : 4 ≤ n) {K : Type} [Field K] [Finit
   have hconj := c2slomqmw5_toral_conj hs hact ht
   refine ⟨CFSG.Quasithin.SmithCurtis.CurtisDatum.nW_normH
     (D := SmallO8mCurtis.curtisDatum n hn hirr) x hg, ?_⟩
-  obtain ⟨hpt, hpz⟩ := c2slomqmw5_toral_pow_eq_one hirr ι ι' ht
+  obtain ⟨hpt, hpz⟩ := c2slomqmw3_toral_pow_eq_one hirr ι ι' ht
   rw [omq_omMinus_wt_eq_of_toral ι ι' ν hconj,
     omq_omMinus_wt_eq_of_toral ι ι' (omqMinusAct π s ν) ht]
   congr 1

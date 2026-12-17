@@ -24,7 +24,7 @@ theorem false_of_alternating {K : Type} [Group K] (n : ℕ) (hn : 5 ≤ n)
     {E : Subgroup (MulAut K)} (hE : IsElemAbelian p E)
     (hnotInn : ¬ E ≤ (MulAut.conj : K →* MulAut K).range) : False := by
   refine hnotInn (le_range_conj_of_not_dvd_card_outer hp ?_ hE)
-  rw [card_outer_eq_of_mulEquiv e]
+  rw [RankThree.PartOne.card_outer_eq_of_mulEquiv e]
   exact not_dvd_card_outer_alternatingGroup n hn p hp hp2
 
 theorem false_of_sporadic
@@ -36,7 +36,7 @@ theorem false_of_sporadic
     {E : Subgroup (MulAut K)} (hE : IsElemAbelian p E)
     (hnotInn : ¬ E ≤ (MulAut.conj : K →* MulAut K).range) : False := by
   refine hnotInn (le_range_conj_of_not_dvd_card_outer hp ?_ hE)
-  rw [card_outer_eq_of_mulEquiv e]
+  rw [RankThree.PartOne.card_outer_eq_of_mulEquiv e]
   exact hOutS s p hp hp2
 
 theorem false_of_lie_char (hRank : AGLEmbeddingD2.KFactLieCharRank)

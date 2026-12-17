@@ -67,6 +67,6 @@ theorem barSub_mem_compBar_of_ne_bot {D : Data G} {V₀ V : Subgroup G} (h : Hyp
 omit [Finite G] in
 theorem ne_bot_of_mem_compBar {M V₀ V : Subgroup G} {hV : IsElemAbelian 2 V}
     {K : Subgroup (MulAut (Vtil V₀ V hV))} (hK : K ∈ compBar M V₀ V hV) : K ≠ ⊥ :=
-  TwelveTwentyFour.ne_bot_of_isComponentOf hK
+  B15P4.ne_bot_of_isComponentOf hK
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

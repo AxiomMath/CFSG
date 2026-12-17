@@ -247,7 +247,7 @@ theorem ggHL_lines_of_lift_K {G : Type} [Group G] [Finite G]
       rw [hpair i i] at h2
       have hz : (C i i : ZMod p) ≠ 0 := by
         rw [hC.1 i]
-        simpa using zmod_two_ne_zero hH.1.1.2.2.2.2.2.1.2.1
+        simpa using two_ne_zero_of_ne_two hH.1.1.2.2.2.2.2.1.2.1
       rw [smul_eq_mul] at h2
       rcases mul_eq_zero.mp h2 with h | h
       · exact h

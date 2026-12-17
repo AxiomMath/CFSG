@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtElRestBase
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtElRestJ2Out
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.SporadicJ2
+import Certificates.Kernel.LocalQT.Base.C4142
 
 public section
 
@@ -16,9 +17,9 @@ theorem j2_center_data :
     ∃ (Q : Subgroup J) (zJ : J), IsSylowTwoOf Q ⊤ ∧
       ∀ c ∈ Q, (∀ q ∈ Q, c * q = q * c) → c = 1 ∨ c = zJ := by
   have h := center_closure_of_baseCertS (n := 315) (List.range 315)
-    (fun b hb => List.mem_range.mp hb) base_of_faithful (a : J) (b : J) j2Prog j2_valid j2Qp
+    (fun b hb => List.mem_range.mp hb) base_of_faithful (a : J) (b : J) j2Prog KD.LQT.C4142.valid j2Qp
     143 181 185 183 187 j2Enum.1 j2Enum.2.1 j2Enum.2.2 7 4725
-    (by rw [card_J]; norm_num) (by decide) (by rw [j2_tab_a, j2_tab_b]; exact j2_cert)
+    (by rw [card_J]; norm_num) (by decide) (by rw [j2_tab_a, j2_tab_b]; exact KD.LQT.C4142.cert)
   exact ⟨_, _, h.1, h.2⟩
 
 theorem pointwise_j2_P
@@ -72,7 +73,7 @@ theorem pointwise_of_equiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
     ∀ T : Subgroup X, IsSylowTwoOf T ⊤ → ∀ α : MulAut X, (∀ t ∈ T, α t = t) →
       ∃ z ∈ T, (∀ t ∈ T, z * t = t * z) ∧ ∀ g, α g = z * g * z⁻¹ := by
   intro T hT α hα
-  obtain ⟨z', ⟨t₀, ht₀, rfl⟩, hz'c, hz'⟩ := hY (T.map e.toMonoidHom) (isSylowTwoOf_map_equiv e hT)
+  obtain ⟨z', ⟨t₀, ht₀, rfl⟩, hz'c, hz'⟩ := hY (T.map e.toMonoidHom) (AGLEmbeddingD2.Tits.MsideParabolicEscape.ChevGen.isSylowTwoOf_top_map_equiv e hT)
     (MulAut.congr e α) (by
       rintro _ ⟨t, ht, rfl⟩
       simp [MulAut.congr_apply, hα t ht])

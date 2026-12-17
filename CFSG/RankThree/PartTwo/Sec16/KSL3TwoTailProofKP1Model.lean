@@ -21,14 +21,14 @@ theorem mem_radU_two_iff {g : SpecialLinearGroup (Fin 3) F} :
     g ∈ radU F (flagSpace 3 F 2) ↔ g.val 0 0 = 1 ∧ g.val 0 1 = 0 ∧ g.val 1 0 = 0 ∧
       g.val 1 1 = 1 ∧ g.val 2 0 = 0 ∧ g.val 2 1 = 0 ∧ g.val 2 2 = 1 := by
   have he0 : (Pi.single 0 1 : Fin 3 → F) ∈ flagSpace 3 F 2 := by
-    rw [mem_flagSpace_two]; simp
+    rw [ASVolI.burnsideF411_mem_flag2]; simp
   have he1 : (Pi.single 1 1 : Fin 3 → F) ∈ flagSpace 3 F 2 := by
-    rw [mem_flagSpace_two]; simp
+    rw [ASVolI.burnsideF411_mem_flag2]; simp
   constructor
   · intro hu
     have h0 := hu.2 _ he0
     have h1 := hu.2 _ he1
-    have h2 := (mem_flagSpace_two).mp (hu.1 (Pi.single 2 1))
+    have h2 := (ASVolI.burnsideF411_mem_flag2).mp (hu.1 (Pi.single 2 1))
     have h00 := congrFun h0 0
     have h10 := congrFun h0 1
     have h20 := congrFun h0 2
@@ -39,9 +39,9 @@ theorem mem_radU_two_iff {g : SpecialLinearGroup (Fin 3) F} :
     exact ⟨h00, h01, h10, h11, h20, h21, sub_eq_zero.mp h2⟩
   · rintro ⟨h00, h01, h10, h11, h20, h21, h22⟩
     refine ⟨fun v => ?_, fun w hw => ?_⟩
-    · rw [mem_flagSpace_two]
+    · rw [ASVolI.burnsideF411_mem_flag2]
       simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three, h20, h21, h22]
-    · rw [mem_flagSpace_two] at hw
+    · rw [ASVolI.burnsideF411_mem_flag2] at hw
       ext i
       fin_cases i <;>
         simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three, h00, h01, h10, h11, h20, h21, h22,
@@ -387,7 +387,7 @@ theorem perfectResidual_stabilizer_eq [Finite F] (hF4 : 4 ≤ Nat.card F) :
       have := isPerfect_parK hF4
       exact Group.IsPerfect.ofSurjective (f := (proj 3 F).subgroupMap (parK F))
         ((proj 3 F).subgroupMap_surjective (parK F))
-    exact CFSG.RankThree.PartOne.EmbeddingTransport.le_inSubgroup_perfectResidual_of_isPerfect
+    exact PartOne.U4F.le_inSubgroup_perfectResidual_of_perfect
       (Subgroup.map_mono parK_le_stabilizer) hperf
 
 end ProofKS1624KP1

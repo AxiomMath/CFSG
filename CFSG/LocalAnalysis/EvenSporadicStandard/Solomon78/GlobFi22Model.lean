@@ -46,7 +46,7 @@ theorem fi22_centralizer_twoAdic_lt :
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe fi22OuterM_le_P).toEquiv, card_fi22OuterM,
     factorization_card_fi22P_two,
     show (18393661440 : ℕ) = 2 ^ 16 * 280665 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   norm_num

@@ -35,7 +35,7 @@ theorem input15204QuasiRest2_of_rest3_F4
   have hRN : R ≤ Subgroup.normalizer (Lc : Set G) := hRG.trans hNG
   obtain ⟨⟨h11, h12, -⟩, -, -⟩ := hC27 G (g0Of T Mc M K₁) R (M ⊓ g0Of T Mc M K₁) Lc V tail.hyp
     tail.comp (isQuasisimple_quot tail.comp hq)
-    (CFSG.Quasithin.CT.CharTwo.of_normal tail.charTwo hLG tail.normal) tail.not_le hRN rfl
+    (CharTwo.of_normal tail.charTwo hLG tail.normal) tail.not_le hRN rfl
   have hVN : Lc ⊔ R ≤ Subgroup.normalizer (V : Set G) := fun g hg =>
     A4.normalizer_le_normalizer_omegaOneCenterOf (pCoreOf 2 (Lc ⊔ R))
       (le_normalizer_pCoreOf 2 (Lc ⊔ R) hg)
@@ -44,10 +44,10 @@ theorem input15204QuasiRest2_of_rest3_F4
   have hrest' := h G T Mc M H K₁ K₂ π c Lc tail hYL hnot hq
   rcases hrest with ⟨⟨n, α, hn5, -, -, hα, t, htR, htV, hRt, -, σ, hσ, hconj⟩, hMK⟩ | he | hf | hg | hh
   · exact false_of_altBlock hLG (subnormal_of_mem_cComp tail.comp) hRG hRN hVN h11 h12
-      (Y_le_inf c hYL) hYM (card_Y c) hyY hyN hy5 hn5 hα htR htV hRt hσ hconj hMK
+      (Y_le_inf c hYL) hYM (Ctx15204.card_Y_eq c) hyY hyN hy5 hn5 hα htR htV hRt hσ hconj hMK
   · rcases he with ⟨⟨-, α, hα⟩ | hsp, hmax⟩
     · exact false_of_a6Block hLG (subnormal_of_mem_cComp tail.comp) hRG hRN hVN h11 h12
-        (Y_le_inf c hYL) hYM (card_Y c) hyY hyN hy5 hα hmax.1
+        (Y_le_inf c hYL) hYM (Ctx15204.card_Y_eq c) hyY hyN hy5 hα hmax.1
     · exact hrest' (Or.inl ⟨hsp, hmax⟩)
   · exact false_of_g2 (hYL hyY) hyN hy5 hf.2.1
   · exact hrest' (Or.inr (Or.inl hg))

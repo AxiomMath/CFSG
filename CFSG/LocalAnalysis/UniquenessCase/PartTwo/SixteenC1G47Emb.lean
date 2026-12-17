@@ -62,7 +62,7 @@ theorem s16c1_G47_card_L0_le {n : ℕ} {M V₀ V : Subgroup G} {g : G} (h : Hyp6
   have hZ : Nat.card (Z0Of M V₀ g) ≤ 4 :=
     (Subgroup.card_le_of_le inf_le_left).trans hV0
   have hYcard : Nat.card (conjSubgroup V₀ g) = Nat.card V₀ :=
-    CFSG.Quasithin.E3.card_conjSubgroup V₀ g
+    S153E.card_conjSubgroup153 V₀ g
   have hY : Nat.card (YOf M V₀ g) ≤ 4 :=
     (Subgroup.card_le_of_le (inf_le_left : YOf M V₀ g ≤ conjSubgroup V₀ g)).trans
       (by rw [hYcard]; exact hV0)

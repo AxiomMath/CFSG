@@ -130,7 +130,7 @@ theorem exists_lift_actsDiag_of_bstar {p n f : ℕ} (hp : p.Prime) (hp2 : p ≠ 
     φ.comp (InnerDiagA.conjSL P⁻¹)
   have hrange' : φ'.range = M := by
     change (φ.comp (InnerDiagA.conjSL P⁻¹)).range = M
-    rw [LinTorus.range_comp_conjSL, hrange]
+    rw [LinSemisimple.range_comp_conjSL, hrange]
   have hker' : φ'.ker ≤
       Subgroup.center (SpecialLinearGroup (Fin (n + 1)) (GaloisField 2 f)) := by
     change (φ.comp (InnerDiagA.conjSL P⁻¹)).ker ≤

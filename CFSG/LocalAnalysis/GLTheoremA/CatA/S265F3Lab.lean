@@ -14,6 +14,10 @@ public import CFSG.LocalAnalysis.StandardType.GGOneFiveDefs
 public import CFSG.LocalAnalysis.StandardType.MarkingDict
 public import CFSG.Blueprint.Catalog
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S265Cfg
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.LocalAnalysis.GLTheoremA.S10.InputsBeta
 
 public section
 
@@ -42,37 +46,6 @@ private theorem label_eq_of_psu_three {lab : GLALabel} {m : ℕ} (ht : markTag l
   by_cases h3 : r = 3 <;> by_cases h2 : r = 2 <;> cases t <;>
     simp_all [markTag, markRank, markChar, markDeg]
 
-private theorem label_eq_mk {L : GLALabel} {t : CFSG.Assembly.LargeEvenLieTag} {r n : ℕ}
-    (ht : L.tag = t) (hr : L.rank = r) (hn : L.n = n) : L = ⟨t, r, n⟩ := by
-  obtain ⟨t', r', n'⟩ := L
-  subst ht hr hn
-  rfl
-
-private theorem even_of_three_dvd_sub {m : ℕ} (h : 3 ∣ 2 ^ m - 1) : Even m := by
-  rcases Nat.even_or_odd m with he | ⟨k, rfl⟩
-  · exact he
-  · exfalso
-    have h4 : 2 ^ (2 * k) % 3 = 1 := by
-      rw [pow_mul]
-      norm_num [Nat.pow_mod]
-    have h1 : 2 ^ (2 * k + 1) % 3 = 2 := by
-      rw [pow_succ]
-      generalize 2 ^ (2 * k) = X at h4 ⊢
-      omega
-    have h2 : 1 ≤ 2 ^ (2 * k + 1) := Nat.one_le_two_pow
-    generalize 2 ^ (2 * k + 1) = X at h h1 h2
-    omega
-
-private theorem odd_of_three_dvd_add {m : ℕ} (h : 3 ∣ 2 ^ m + 1) : Odd m := by
-  rcases Nat.even_or_odd m with ⟨k, rfl⟩ | ho
-  · exfalso
-    have h1 : 2 ^ (k + k) % 3 = 1 := by
-      rw [← two_mul, pow_mul]
-      norm_num [Nat.pow_mod]
-    generalize 2 ^ (k + k) = X at h h1
-    omega
-  · exact ho
-
 section Certs
 
 
@@ -97,13 +70,13 @@ theorem exists_label_of_fieldOn {X S : Subgroup G} {b : G} (hS : GLAPComponent 3
   obtain ⟨E, hEC, hE, hna, hperf, -, -⟩ := hcore
   obtain ⟨J₀, hJ₀, hIeq, hTE⟩ := FR.ipart_single hp3 hF.1 hb3 hE hEC hperf hI
   subst hTE
-  have hap : IsPGroup 3 (Subgroup.zpowers b) := isPGroup_zpowers_of_pow_eq_one hb3
+  have hap : IsPGroup 3 (Subgroup.zpowers b) := ggIsPGroup_zpowers hb3
   have hEc := glaPComponent_chevTransfer hp3 hF.1 hap hJ₀
   obtain ⟨e₁⟩ := nonempty_pSimple_equiv_chevTransfer hp3 hF.1 hap hJ₀
   obtain ⟨e₂⟩ := FR.nonempty_pSimple_equiv_of_simple hp3 hE hna hEc
   have := hE
   obtain ⟨u, v, huv⟩ := hna
-  have hZE : Subgroup.center ↥(chevTransfer 3 S J₀) = ⊥ := FR.center_eq_bot_of_simple_nonab huv
+  have hZE : Subgroup.center ↥(chevTransfer 3 S J₀) = ⊥ := center_eq_bot_of_ne huv
   have hEtop : commutator ↥(chevTransfer 3 S J₀) = ⊤ := by
     apply Subgroup.map_injective (chevTransfer 3 S J₀).subtype_injective
     rw [map_commutator_eq, ← MonoidHom.range_eq_map, Subgroup.range_subtype, glaPComponent_perfect hEc]
@@ -167,12 +140,12 @@ theorem exists_label_of_fieldOn {X S : Subgroup G} {b : G} (hS : GLAPComponent 3
       obtain ⟨labJ, -, htJ, hrJ, hcJ, hfJ, hn, htag, hrank⟩ :=
         hlab (I91T.lieModel_of_catalogIs_isA2n hcat)
       obtain rfl := label_eq_of_psl_three htJ hrJ hcJ hfJ
-      have hev := even_of_three_dvd_sub h3
+      have hev := even_of_three_dvd h3
       have h2 : 2 ≤ q.exponent := by
         obtain ⟨k, hk⟩ := hev
         have := q.exponent_pos
         omega
-      exact ⟨labK, hkind, q.exponent, Or.inl ⟨hev, h2, label_eq_mk htag hrank hn⟩⟩
+      exact ⟨labK, hkind, q.exponent, Or.inl ⟨hev, h2, Y10F.label_eq_of htag hrank hn⟩⟩
     | twistedA r q =>
       have hi' : r + 1 = 3 ∧ q.p = 2 ∧ 3 ∣ q.card + 1 := hi
       obtain ⟨hr, hq2, h3⟩ := hi'
@@ -182,14 +155,14 @@ theorem exists_label_of_fieldOn {X S : Subgroup G} {b : G} (hS : GLAPComponent 3
       have hcat : catalogIs ↥(chevTransfer 3 S J₀) (S10.isU3n q.exponent) :=
         ⟨.lie ⟨.twistedA 2 q, hv⟩, ⟨hq2, rfl⟩, ⟨(e₂.symm.trans e₁.symm).trans eT⟩⟩
       obtain ⟨labJ, hlabJ, htJ, hrJ, hcJ, hfJ, hn, htag, hrank⟩ :=
-        hlab (I91T.lieModel_of_catalogIs_isU3n hcat)
+        hlab (T158.fixU3_lieModel hcat)
       obtain rfl := label_eq_of_psu_three htJ hrJ hcJ hfJ
-      have hod := odd_of_three_dvd_add h3
+      have hod := odd_of_three_dvd_two_pow_add_one h3
       have h2 : 2 ≤ q.exponent := hlabJ.2.2 rfl
       have h3' : 3 ≤ q.exponent := by
         obtain ⟨k, hk⟩ := hod
         omega
-      exact ⟨labK, hkind, q.exponent, Or.inr ⟨hod, h3', label_eq_mk htag hrank hn⟩⟩
+      exact ⟨labK, hkind, q.exponent, Or.inr ⟨hod, h3', Y10F.label_eq_of htag hrank hn⟩⟩
     | _ => exact False.elim hi
 
 end Certs

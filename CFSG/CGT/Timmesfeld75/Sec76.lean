@@ -4,6 +4,8 @@ public import CFSG.CGT.Timmesfeld75.Sec76Transv
 public import CFSG.CGT.Timmesfeld75.Sec76Stmt
 public import CFSG.CGT.Timmesfeld75.Sec74
 public import CFSG.CGT.Timmesfeld75.Sec7Three
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -76,7 +78,7 @@ theorem Sec6Ctx.false_of_normalizes_conj (h1 : Sec4NoA) (h62 : Sec62) (h63 : Sec
   have hy' : h⁻¹ * y * h ∈ normD T := ⟨classD_conj hy h, mem_normalizer_conjSubgroup_iff.1 hyN⟩
   have ho' : orderOf ((h⁻¹ * x * h) * (h⁻¹ * y * h)) = 2 * k := by
     have e : (h⁻¹ * x * h) * (h⁻¹ * y * h) = h⁻¹ * (x * y) * h := by group
-    rw [e, orderOf_inv_mul_mul_eq]
+    rw [e, orderOf_conj_inv]
     exact ho
   exact hc.false_of_normD_pair h1 h62 h63 hA8 hnat hx' hy' hk hk3 ho'
 
@@ -90,7 +92,7 @@ theorem Sec6Ctx.sec76_mem (h66 : Sec66) (h1 : Sec4NoA) (h62 : Sec62) (h63 : Sec6
   have hTab := hP.wc.1
   have hx2 : x * x = 1 := mul_self_eq_one_of_mem_classD hTab hx
   have hy2 : y * y = 1 := mul_self_eq_one_of_mem_classD hTab hy
-  have ha2 : a * a = 1 := elemAbelian_mul_self hTab ha
+  have ha2 : a * a = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hTab ha
   have hyi : y⁻¹ = y := inv_eq_of_mul_eq_one_right hy2
   have hxi : x⁻¹ = x := inv_eq_of_mul_eq_one_right hx2
   have haD : a ∈ classD T := mem_classD_of_mem ha ha1
@@ -158,7 +160,7 @@ theorem Sec6Ctx.sec76_mem (h66 : Sec66) (h1 : Sec4NoA) (h62 : Sec62) (h63 : Sec6
         have hci : c⁻¹ = c := inv_eq_of_mul_eq_one_right F3
         have h8 : (x * c) ^ 8 = 1 := by
           rw [show (8 : ℕ) = 4 + 4 from rfl, pow_add]
-          exact elemAbelian_mul_self hTab hx4
+          exact Sporadic.Co2Heavy.mul_self_of_isElemAbelian hTab hx4
         have hdvd8 : orderOf (x * c) ∣ 2 ^ 3 := orderOf_dvd_of_pow_eq_one (by simpa using h8)
         obtain ⟨hcases, -⟩ := hc.sec73 h1 h62 h63 h66 hA8 hnat hx hcD
         have hord : orderOf (x * c) ∣ 2 ∨ orderOf (x * c) = 4 := by

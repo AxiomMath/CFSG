@@ -4,6 +4,7 @@ public import Certificates.Data.Kernel.U43.Defs
 public import CFSG.Certificates.Kernel.Misc.PermG2USound
 public import CFSG.Certificates.Kernel.G2Three.Tables
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434U43Code
+import CFSG.Mathlib.Data.Array
 
 public section
 
@@ -123,7 +124,7 @@ theorem build_par {X G : ℕ → ℕ} {K : ℕ} {gens : List (List ℕ)}
     have h' : Bool.rec (motive := fun _ => Bool) false (parK X G K par (i + 1))
         (Nat.ble ps.1 i && Nat.blt ps.2 K && Nat.beq (X (i + 1)) (M4 (X ps.1) (G ps.2))) =
         true := h
-    obtain ⟨h1, h2⟩ := bAnd_g2 h'
+    obtain ⟨h1, h2⟩ := KS.SporSch.Pf.band_t h'
     simp only [Bool.and_eq_true, Nat.ble_eq, Nat.blt_eq, Nat.beq_eq] at h1
     obtain ⟨⟨hp, hsK⟩, hx⟩ := h1
     have hnew : Dat (mul4 (acc.getD ps.1 one4) (gens.getD ps.2 one4)) (X (i + 1)) := by

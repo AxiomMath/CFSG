@@ -38,7 +38,7 @@ theorem false_of_terminal_psl2
   have hinj : Function.Injective f' :=
     (MonoidHom.ker_eq_bot_iff f').mp (eq_bot_iff.mpr (hker.trans hbot.le))
   let e : ↥K ≃* ↥Kb := MulEquiv.ofBijective f' ⟨hinj, hf⟩
-  exact false_of_component_psl2_odd L hgen hL2 hx hKb hp hp2 (lieModel_of_mulEquiv e hL)
+  exact false_of_component_psl2_odd L hgen hL2 hx hKb hp hp2 (LieModel.of_mulEquiv e hL)
 
 theorem false_of_terminal_L34
     (L : Prop27Leaves) (hgen : Gen4 G)

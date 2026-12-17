@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Smith81.LinStmt
 public import CFSG.RankThree.GF2n.Smith81.Lin26Frattini
 public import CFSG.RankThree.GF2n.Stroth80.Sec36
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -35,12 +36,6 @@ private theorem exists_B_eq (e : M₀.E) (he : e ≠ 0) (s : K) : ∃ f : M₀.E
     exact he (M₀.nondeg e hcon)
   refine ⟨(s / M₀.B e f₀) • f₀, ?_⟩
   rw [map_smul, smul_eq_mul, div_mul_cancel₀ _ hf₀]
-
-omit [Finite K] in
-private theorem eq_one_of_sq_eq_one {x : K} (h : x ^ 2 = 1) : x = 1 := by
-  have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  have h3 : (x - 1) ^ 2 = 0 := by linear_combination h + (1 - x) * h2
-  exact sub_eq_zero.mp (pow_eq_zero_iff two_ne_zero |>.mp h3)
 
 private theorem exists_prime_power_ne_one {ν : Kˣ} (hν : ν ≠ 1) :
     ∃ (p : ℕ), p.Prime ∧ ∃ j : ℕ, p ≠ 2 ∧ (ν ^ j) ^ p = 1 ∧ ν ^ j ≠ 1 := by

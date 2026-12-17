@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.KF.F132Row6Types
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -12,12 +13,6 @@ open CFSG CFSG.RankThree.PartOne CFSG.RankThree.PartOne.KFU CFSG.Assembly.LowTwo
 section Row6Qs
 
 variable {G : Type} [Group G] [Finite G] {p f : ℕ} {A : Subgroup G} {c : G} {L E : Subgroup G}
-
-omit [Finite G] in
-theorem isQuasisimple_conjBy_of {K0 : Subgroup G} (hq : IsQuasisimple ↥K0) (w : G) :
-    IsQuasisimple ↥(conjBy w K0) :=
-  CFSG.LocalCores.isQuasisimple_of_mulEquiv
-    (K0.equivMapOfInjective (MulAut.conj w).toMonoidHom (MulAut.conj w).injective) hq
 
 omit [Finite G] in
 theorem not_dvd_card_center_conjBy_of {K0 : Subgroup G} (w : G)
@@ -91,11 +86,11 @@ theorem row6_exc_isQuasisimple (hGA : CFSG.Open.GriessAllModelsStatement)
     rw [hKt, Equivariance.conjBy_inv_conjBy]
   have hq₁ : IsQuasisimple ↥(kZero p E r₀) ∧ ¬ p ∣ Nat.card (Subgroup.center ↥(kZero p E r₀)) := by
     rw [hKr]
-    exact ⟨isQuasisimple_conjBy_of hq₀.1 x⁻¹, not_dvd_card_center_conjBy_of x⁻¹ hq₀.2⟩
+    exact ⟨MB3.isQuasisimple_conjBy hq₀.1 x⁻¹, not_dvd_card_center_conjBy_of x⁻¹ hq₀.2⟩
   intro s hs hsL hexc
   obtain ⟨y, hyL, hyE, hy⟩ := hexcconj s hs hsL hexc
   rw [hy, kZero_conj p r₀ hyE]
-  exact ⟨isQuasisimple_conjBy_of hq₁.1 y, not_dvd_card_center_conjBy_of y hq₁.2⟩
+  exact ⟨MB3.isQuasisimple_conjBy hq₁.1 y, not_dvd_card_center_conjBy_of y hq₁.2⟩
 
 theorem kf132Row6_exc_quasisimple_and_center
     (hGA : CFSG.Open.GriessAllModelsStatement)

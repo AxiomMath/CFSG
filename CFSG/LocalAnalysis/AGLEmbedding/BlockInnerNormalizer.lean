@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.J3MSideDefs
 public import CFSG.LocalAnalysis.AGLEmbedding.WeakBlockStructure
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockInnerNormalizerAux
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 
 public section
 
@@ -24,11 +25,6 @@ theorem coe_mem_of_mk_mem_barM {M X : Subgroup G} (hQX : pCoreOf 2 M ≤ X) (m :
     have : (b : G) ∈ (CFSG.pCore 2 ↥M).map M.subtype := ⟨b, hb, rfl⟩
     assumption
   exact X.mul_mem (Subgroup.mem_subgroupOf.mp ha) (hQX hb')
-
-theorem barM_mono {M X Y : Subgroup G} (hXY : X ≤ Y) : barM M X ≤ barM M Y := by
-  rintro _ ⟨m, hm, rfl⟩
-  exact Subgroup.mem_map_of_mem _
-    (Subgroup.mem_subgroupOf.mpr (hXY (Subgroup.mem_subgroupOf.mp hm)))
 
 end BlockInner
 
@@ -55,14 +51,14 @@ theorem Asc81bHyp.blockInnerNormalizer {G : Type} [Group G] [Finite G]
   have hSbLS : Sb ≤ LS := barM_mono le_sup_right
   have hLsub : IsSubnormal Lb ⊤ := hL.component.2.1
   have hZodd : Nat.Coprime 2 (Nat.card Z) :=
-    coprime_two_card_inf_centralizer (pCore_quotient_pCore_eq_bot' 2) hLsub
+    coprime_two_card_inf_centralizer (Quasithin.SteinbergBS.pCore_quotient_pCore_eq_bot 2) hLsub
   have hZ2 : ∀ z ∈ Z, ∀ k : ℕ, z ^ 2 ^ k = 1 → z = 1 := by
     intro z hz k hzk
     have h1 : orderOf z ∣ Nat.card Z := Z.orderOf_dvd_natCard hz
     have h2 : orderOf z ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hzk
     exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes (hZodd.pow_left k) h2 h1)
   have hZS : Z ≤ Subgroup.centralizer (Sb : Set (↥M ⧸ CFSG.pCore 2 ↥M)) :=
-    (inf_centralizer_le_pPrimeCore (pCore_quotient_pCore_eq_bot' 2) hLsub).trans
+    (inf_centralizer_le_pPrimeCore (Quasithin.SteinbergBS.pCore_quotient_pCore_eq_bot 2) hLsub).trans
       (hA.oddCore_le_centralizer hK hM h84 hD2)
   have hDZ : ∀ d ∈ D, ∃ k : ℕ, d ^ 2 ^ k ∈ Z := by
     rintro d ⟨hdC, hdLS⟩

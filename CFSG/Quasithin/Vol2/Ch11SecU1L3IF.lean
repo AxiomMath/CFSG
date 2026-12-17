@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch11SecU1L3IE
 public import CFSG.Quasithin.EmptyFaithful.E22PL2PglB
 public import CFSG.Goldschmidt.Steps.Sec87d
 public import CFSG.Quasithin.EmptyFaithful.E22PL2
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -12,25 +14,6 @@ namespace CFSG.Quasithin.Vol2.Ch11.SecU1.L3I
 open CFSG.Open CFSG.Quasithin CFSG.Quasithin.E1 CFSG.GorensteinWalter
 open CFSG.ComponentClassification.AschbacherKnownGroup.FactsL2 (pslRange pslRange_normal
   pslRange_index_eq_two)
-
-theorem mem_normalizer_of_subgroupOf {G : Type*} [Group G] {J V : Subgroup G} (hVJ : V ≤ J)
-    {n : ↥J} (hn : n ∈ Subgroup.normalizer ((V.subgroupOf J : Subgroup ↥J) : Set ↥J)) :
-    (n : G) ∈ Subgroup.normalizer (V : Set G) := by
-  have hn' := Subgroup.mem_normalizer_iff.mp hn
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    exact Subgroup.mem_subgroupOf.mp ((hn' ⟨x, hVJ hx⟩).mp (Subgroup.mem_subgroupOf.mpr hx))
-  · intro hx
-    have hxJ : x ∈ J := by
-      have h2 : (n : G)⁻¹ * ((n : G) * x * (n : G)⁻¹) * (n : G) ∈ J :=
-        J.mul_mem (J.mul_mem (J.inv_mem n.2) (hVJ hx)) n.2
-      simpa [mul_assoc] using h2
-    have h3 : (⟨x, hxJ⟩ : ↥J) ∈ V.subgroupOf J := by
-      rw [hn' ⟨x, hxJ⟩]
-      exact Subgroup.mem_subgroupOf.mpr hx
-    exact Subgroup.mem_subgroupOf.mp h3
 
 theorem isSolvable_normalizer_of_kleinFour {G : Type} [Group G] {V : Subgroup G}
     (hV : IsKleinFour ↥V) (hcent : Subgroup.centralizer (V : Set G) = V) :
@@ -53,7 +36,7 @@ theorem isSolvable_normalizer_of_kleinFour {G : Type} [Group G] {V : Subgroup G}
     rw [hcent] at hc
     exact ⟨⟨n, Subgroup.mem_subgroupOf.mpr hc⟩, rfl⟩
   have hab : Group.IsSolvable ↥(V.subgroupOf N) := Group.isSolvable_of_comm fun a b =>
-    Subtype.ext (Subtype.ext (kleinFour_comm hV (Subgroup.mem_subgroupOf.mp a.2)
+    Subtype.ext (Subtype.ext (klein_comm hV (Subgroup.mem_subgroupOf.mp a.2)
       (Subgroup.mem_subgroupOf.mp b.2)))
   have hperm : Group.IsSolvable (Equiv.Perm ↥V) := Equiv.Perm.isSolvable (by rw [hV.card_four])
   exact Group.isSolvable_of_ker_le_range f g hker
@@ -88,7 +71,7 @@ theorem pgl2_centralizer_inner_involution_isCoatom_pm_three
 theorem inEFor_pgl2_pm_three
     (hK : Nat.card K = p) (hp8 : p % 8 = 3 ∨ p % 8 = 5)
     (hp11 : 11 ≤ p) {T : Subgroup (PGL2 K)} (hT : IsSylowIn 2 T ⊤) : InEFor 1 ⊤ T := by
-  have := E22L2.e22pl2pgl_finite K
+  have := LocalAnalysis.EvenBN.Tits.I21L.pglP_finite K
   have hp1 : 1 < p := (Fact.out : p.Prime).one_lt
   have hpodd : Odd p := Nat.odd_iff.mpr (by omega)
   have hK1 : Nat.card K = p ^ 1 := by rw [pow_one]; exact hK
@@ -117,10 +100,10 @@ theorem inEFor_pgl2_pm_three
     have := hS'
     let e1 : ↥(A.subgroupOf J) ≃* ↥(S' : Subgroup (PSL2 K)) :=
       (A.subgroupOf J).equivMapOfInjective eJ.toMonoidHom eJ.injective
-    exact E22L2.e22pl2pgl_isKleinFour_of_mulEquiv e1
+    exact e22pl2pgl_isKleinFour_of_mulEquiv e1
   have hAK : IsKleinFour ↥A := by
     have := hSK
-    exact E22L2.e22pl2pgl_isKleinFour_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hAJ).symm
+    exact e22pl2pgl_isKleinFour_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hAJ).symm
   have hTN : T ≤ Subgroup.normalizer (A : Set (PGL2 K)) := by
     intro t ht
     rw [Subgroup.mem_normalizer_iff]
@@ -139,11 +122,11 @@ theorem inEFor_pgl2_pm_three
     rw [h] at h4
     simp at h4
   obtain ⟨⟨z, hzmem⟩, hz1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp
-    (CFSG.Goldschmidt.Sec8.inf_center_ne_bot' hT.2.1 hAT hTN hA1)
+    (inf_center_ne_bot' hT.2.1 hAT hTN hA1)
   have hzA : z ∈ A := hzmem.1
   have hzc : z ∈ Subgroup.centralizer (T : Set (PGL2 K)) := hzmem.2.2
   have hz1' : z ≠ 1 := fun h => hz1 (Subtype.ext h)
-  have hz2 : orderOf z = 2 := kleinFour_orderOf hAK hzA hz1'
+  have hz2 : orderOf z = 2 := Walter.Bender44.orderOf_eq_two_of_isKleinFour hAK hzA hz1'
   have hzJ : z ∈ J := hzA.2
   have hzJ' : z ∈ commutator (PGL2 K) := hcomm ▸ hzJ
   have hTC : T ≤ Subgroup.centralizer ({z} : Set (PGL2 K)) := fun t ht =>
@@ -156,7 +139,7 @@ theorem inEFor_pgl2_pm_three
   obtain ⟨g, hgN, hgz⟩ := exists_conj_ne_of_kleinFour_sylow hperf S hSK
     (v := ⟨z, hzJ⟩) (Subgroup.mem_subgroupOf.mpr hzA) (fun h => hz1' (congrArg Subtype.val h))
   have hgN' : ((g : ↥J) : PGL2 K) ∈ Subgroup.normalizer (A : Set (PGL2 K)) :=
-    mem_normalizer_of_subgroupOf hAJ hgN
+    GorensteinWalter.normalizer_mem_of_normalizer_subgroupOf hAJ hgN
   have hnle : ¬ Subgroup.normalizer (A : Set (PGL2 K)) ≤
       Subgroup.centralizer ({z} : Set (PGL2 K)) := by
     intro hle
@@ -173,7 +156,7 @@ theorem inEFor_pgl2_pm_three
 theorem nParam_pgl2_pm_three
     (hK : Nat.card K = p) (hp8 : p % 8 = 3 ∨ p % 8 = 5)
     (hp11 : 11 ≤ p) : nParam (⊤ : Subgroup (PGL2 K)) ≤ 1 := by
-  have := E22L2.e22pl2pgl_finite K
+  have := LocalAnalysis.EvenBN.Tits.I21L.pglP_finite K
   obtain ⟨T, hT⟩ := exists_isSylowIn_two (⊤ : Subgroup (PGL2 K))
   have h := (nParam_le_iff (H := (⊤ : Subgroup (PGL2 K))) (n := 1) one_pos).mpr
     ((inE_iff_inEFor hT).mpr (inEFor_pgl2_pm_three hK hp8 hp11 hT))
@@ -193,7 +176,7 @@ theorem nParam_le_one_of_psl2_prime_ge_seven
   rcases E22L2.psl2_prime_transport hp7 hF with ⟨⟨e⟩⟩ | ⟨⟨e⟩⟩
   · rw [E1.Eleven.nParam_top_mulEquiv e]
     exact nParam_psl2_pm_three hK hp8' hp11
-  · have := E22L2.e22pl2pgl_finite (ZMod p)
+  · have := LocalAnalysis.EvenBN.Tits.I21L.pglP_finite (ZMod p)
     rw [E1.Eleven.nParam_top_mulEquiv e]
     exact nParam_pgl2_pm_three hK hp8' hp11
 

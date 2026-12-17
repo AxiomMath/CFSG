@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67G2Small
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67G2P
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87Mult
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -11,14 +12,6 @@ namespace CFSG.GH74.GLS.Stage2.Bender.Thm1
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.LocalAnalysis.ComponentInitial CFSG.RankThree.PartTwo.KFacts
   CFSG.GH74.GLS.Stage2.Signalizer.Odd87 CFSG.GH74.GLS.IVK.Proofs2.Ivk47
-
-theorem five_le_pow_of_ne_three {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f)
-    (h3 : p ^ f ≠ 3) : 5 ≤ p ^ f := by
-  have hodd : Odd (p ^ f) := (hp.odd_of_ne_two hp2).pow
-  have hge : p ≤ p ^ f := Nat.le_self_pow (by omega) p
-  have h2p := hp.two_le
-  obtain ⟨k, hk⟩ := hodd
-  omega
 
 theorem exists_mulEquiv_adjoint_of_lieModel {Y : Type} [Group Y] {p f : ℕ}
     (hM : LieModel Y .G2 0 p f) :

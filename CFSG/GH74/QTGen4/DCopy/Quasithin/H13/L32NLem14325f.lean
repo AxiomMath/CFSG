@@ -45,7 +45,7 @@ theorem not_case_iii_F4 (h1332 : Stmt13_3_2_F4) (h1352 : A6.Stmt13_5_2_F4) (h138
   obtain ⟨X, hXsub, hX1, hXp, hX60⟩ := C.exists_comp_img_F4 h1332 h1352 h1381 h36 h39 hPH hP1 hPp
     (fun X hXsub hX1 hXp hmaps => by
       obtain ⟨y, hy⟩ := exists_prime_orderOf_dvd_card' (G := ↥X) 5
-        (hfive X (le_of_isSubnormal hXsub) hX1 hXp)
+        (hfive X (IsSubnormal.le hXsub) hX1 hXp)
       have hy5 : (y : D.V ≃ₗ[ZMod 2] D.V) ^ (5 ^ 1) = 1 := by
         have := pow_orderOf_eq_one (y : D.V ≃ₗ[ZMod 2] D.V)
         rwa [Subgroup.orderOf_coe, hy, ← pow_one 5] at this
@@ -53,10 +53,10 @@ theorem not_case_iii_F4 (h1332 : Stmt13_3_2_F4) (h1352 : A6.Stmt13_5_2_F4) (h138
         rw [← Subgroup.orderOf_coe, h, orderOf_one] at hy
         omega
       exact C.not_maps_of_five hd hy5 hy1 fun w hw => hmaps _ y.2 w hw)
-  have h5X := hfive X (le_of_isSubnormal hXsub) hX1 hXp
+  have h5X := hfive X (IsSubnormal.le hXsub) hX1 hXp
 
   obtain ⟨y, hy⟩ := exists_prime_orderOf_dvd_card' (G := ↥X) 5 h5X
-  have hyH : (y : D.V ≃ₗ[ZMod 2] D.V) ∈ Hd := le_of_isSubnormal hXsub y.2
+  have hyH : (y : D.V ≃ₗ[ZMod 2] D.V) ∈ Hd := IsSubnormal.le hXsub y.2
   set N := Subgroup.normalClosure ({⟨y, hyH⟩} : Set ↥Hd) with hN
   have hNX : N.map Hd.subtype ≤ X := by
     rw [Subgroup.map_le_iff_le_comap, hN, Subgroup.normalClosure, Subgroup.closure_le]

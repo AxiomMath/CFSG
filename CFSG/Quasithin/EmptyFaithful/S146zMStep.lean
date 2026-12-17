@@ -62,20 +62,6 @@ section Main
 
 variable {Q : Type} [Group Q] [Finite Q]
 
-theorem zm_isSylowTwoOf_inf_of_isSubnormal {T H L : Subgroup Q} (h : IsSubnormal L H) :
-    IsSylowTwoOf T H → IsSylowTwoOf (T ⊓ L) L := by
-  induction h with
-  | refl K =>
-    intro hT
-    rwa [inf_eq_left.mpr hT.1]
-  | @step L M K hLM hN _ ih =>
-    intro hT
-    have h1 := ih hT
-    have hnorm : M ≤ Subgroup.normalizer (L : Set Q) :=
-      (Subgroup.normal_subgroupOf_iff_le_normalizer hLM).mp hN
-    have h2 := B6.isSylowTwoOf_inf_normal h1 hLM hnorm
-    rwa [inf_assoc, inf_eq_right.mpr hLM] at h2
-
 @[expose] def borOf (T L : Subgroup Q) : Subgroup Q :=
   Subgroup.normalizer ((T ⊓ L : Subgroup Q) : Set Q) ⊓ L
 
@@ -84,7 +70,7 @@ theorem borOf_suzuki {T L : Subgroup Q} (hT : IsSylowTwoOf T ⊤)
     Group.IsSolvable ↥(borOf T L) ∧
       ∃ ℓ : ℕ, ℓ.Prime ∧ ℓ ≠ 2 ∧ ℓ ≠ 3 ∧ ℓ ∣ Nat.card ↥(borOf T L) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hSyl := zm_isSylowTwoOf_inf_of_isSubnormal hsub hT
+  have hSyl := L246C127.isSylowTwoOf_inf_of_isSubnormal' hsub hT
   have hpg : IsPGroup 2 ↥((T ⊓ L).subgroupOf L) :=
     hSyl.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hSyl.1).symm
   let S₁ : Sylow 2 ↥L := hpg.toSylow hSyl.2.2

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Certificates.Kernel.B433Alt.StLenKinds
+import CFSG.Shared.Mathlib.NumberTheory.Height.NumberField_2
 
 public section
 
@@ -75,8 +76,8 @@ theorem stL_rel_gap {x : ℕ → G} {u : G} (hx : ∀ c, x c * x c = 1) (hu : u 
   have e : List.range 8 = List.range f ++ [f] ++ List.range' (f + 1) (7 - f) := by
     interval_cases f <;> decide
   have h8 := stL_rel8 h47
-  rw [e, stL_evalWord_append, stL_evalWord_append] at h8
-  rw [stL_evalWord_reverse (stL_E_mul_self hx hu)]
+  rw [e, Certificates.CosetEnumeration.evalWord_append, Certificates.CosetEnumeration.evalWord_append] at h8
+  rw [Monster.GMS.R433Cover.evalWord_reverse_inv (stL_E_mul_self hx hu)]
   have h1 : evalWord (stL_E x u) [f] = stL_E x u f := by simp [evalWord]
   rw [h1] at h8
   exact eq_inv_of_mul_eq_one_left h8
@@ -267,7 +268,7 @@ theorem stL_walk_sem (hy : stL_Hyp LP RD RW PW N H x u) {r J : ℕ} (hr : r < N)
     (ih : ∀ q < r, stL_Sem H x u X RD RW PW q) (h : walkOK LP RD RW PW r (RD r) J = true) :
     stL_Sem H x u X RD RW PW r := by
   unfold walkOK at h
-  rw [stL_sB, stL_sB, stL_sB, stL_sB] at h
+  rw [B4A.ar_sB, B4A.ar_sB, B4A.ar_sB, B4A.ar_sB] at h
   have hx0l : wLen (hWord J) < 2 ^ 16 := stL_wLen_hWord J
   generalize hx0 : hWord J = x0 at h hx0l
   generalize hJ1 : hAfterWord J = J1 at h
@@ -318,12 +319,12 @@ theorem stL_walk_sem (hy : stL_Hyp LP RD RW PW N H x u) {r J : ℕ} (hr : r < N)
   ·
     have hf7 : f ≤ 7 := by omega
     rw [show notB (Nat.beq f 8) = true by
-      rw [stL_notB]; cases hb : Nat.beq f 8
+      rw [B4A.ar_notB]; cases hb : Nat.beq f 8
       · rfl
       · exact absurd (Nat.eq_of_beq_eq_true hb) h8] at hbr
     generalize hWb : walkRun LP RD RW PW r 7 (7 - f) true (wsMk i 0 (wsJ sf), x0) = Wb at hbr
     obtain ⟨sb, xb⟩ := Wb
-    simp only [stL_sB, stL_andB_eq_true, Nat.beq_eq] at hbr
+    simp only [B4A.ar_sB, stL_andB_eq_true, Nat.beq_eq] at hbr
     obtain ⟨hk5, hsb, hodd, -, h1, h2, hpt, hnew⟩ := hbr
     have hbw := stL_walkRun_spec hy (X := X) hr ih (a := 7) (n := 7 - f) (down := true)
       (s := wsMk i 0 (wsJ sf)) (w := x0) (by rw [hWb]; exact hsb) hx0H (by omega)

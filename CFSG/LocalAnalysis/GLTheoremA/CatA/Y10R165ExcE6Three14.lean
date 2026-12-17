@@ -16,7 +16,7 @@ open CFSG.RankThree.PartOne.KE (twistedTorus mem_twistedTorus adjEmb adjEmb_inje
   twistedTorusOf mem_twistedTorusOf twistedFixedPoints mem_twistedFixedPoints subtorusSigma)
 open CFSG.RankThree.PartOne.KE6
 open CFSG.RankThree.Classical2 (torusRootKernel torusRootKernel_rootDiagUnit
-  rootSpan_torusRootKernel_le_centralizer rootChar_neg')
+  rootSpan_torusRootKernel_le_centralizer)
 open CFSG.HardMathSupport.Lang.TwE6Step3
 open CFSG.RankThree.Lattice (e6T3W IsSeparated commute_of_isSeparated)
 open scoped Matrix MatrixGroups Pointwise

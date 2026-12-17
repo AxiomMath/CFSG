@@ -2,27 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81CNineTwelveOneLayerA
 public import CFSG.LocalAnalysis.ComponentInitial.KProperPumpUpStatement
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
 
 public section
 
 namespace CFSG.LocalAnalysis.RankThreeUC.AGL81C
 
 open Subgroup
-
-private lemma mulAut_conj_eq_one_iff_mem_center {G : Type*} [Group G] (j : G) :
-    MulAut.conj j = 1 ↔ j ∈ Subgroup.center G := by
-  constructor
-  · intro h
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have hg : MulAut.conj j g = (1 : MulAut G) g := by rw [h]
-    rw [MulAut.conj_apply, MulAut.one_apply] at hg
-    exact (mul_inv_eq_iff_eq_mul.mp hg).symm
-  · intro h
-    apply MulEquiv.ext
-    intro g
-    rw [MulAut.conj_apply, MulAut.one_apply]
-    exact mul_inv_eq_iff_eq_mul.mpr (Subgroup.mem_center_iff.mp h g).symm
 
 private lemma mem_center_of_pow_mem_center_of_coprime {G : Type*} [Group G] [Finite G]
     {p : ℕ} (hcop : Nat.Coprime p (Nat.card G)) {j : G} {n : ℕ}
@@ -86,13 +72,13 @@ private lemma not_isComponent_pPrimeCore {Y : Type} [Group Y] [Finite Y] {p : �
         _ = α 1 := by rw [hy_pow]
         _ = 1 := map_one α
     have hjcenter_pow : j ^ p ^ n ∈ Subgroup.center ↥J' :=
-      (mulAut_conj_eq_one_iff_mem_center (j ^ p ^ n)).mp hjpow
+      (HardMathSupport.Dickson.ElementCaseBp.conj_eq_one_iff_mem_center (j ^ p ^ n)).mp hjpow
     have hcopJ' : Nat.Coprime p (Nat.card ↥J') :=
       (CFSG.pPrimeCore_coprime_card (p := p) (G := Y)).coprime_dvd_right
         (Subgroup.card_dvd_of_le (Subgroup.map_subtype_le J))
     have hjcenter : j ∈ Subgroup.center ↥J' :=
       mem_center_of_pow_mem_center_of_coprime hcopJ' hjcenter_pow
-    exact hj.trans ((mulAut_conj_eq_one_iff_mem_center j).mpr hjcenter)
+    exact hj.trans ((HardMathSupport.Dickson.ElementCaseBp.conj_eq_one_iff_mem_center j).mpr hjcenter)
   have htop : α.ker = ⊤ := by
     rw [eq_top_iff, ← hgen]
     exact (Subgroup.closure_le α.ker).mpr (fun y hy => hker y hy)

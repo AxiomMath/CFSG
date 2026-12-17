@@ -4,6 +4,10 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R7Str
 public import CFSG.ClassicalInvolution.Q3.Sec13L94Tight
 import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R7TwoWTr
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDimToolY1c
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDiscPf5Hyp
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_5
 
 public section
 
@@ -38,65 +42,6 @@ theorem q8_exists_inv_conj {Y : Type*} [Group Y] {P : Subgroup Y} (φ : ↥P ≃
     simp only [map_mul, map_inv, MulEquiv.apply_symm_apply]
     exact hy0
   exact congrArg Subtype.val this
-
-theorem mem_sup_zpowers_of_comm {H : Subgroup Q} {w : Q} (hw : w * w = 1)
-    (hc : ∀ a ∈ H, a * w = w * a) {a : Q} (ha : a ∈ H ⊔ Subgroup.zpowers w) :
-    a ∈ H ∨ a * w ∈ H := by
-  have hc' : ∀ b : Q, b * w ∈ H → b * w = w * b := by
-    intro b h
-    have e : b * w * w = w * (b * w) := hc _ h
-    calc b * w = b * w * (w * w) := by rw [hw, mul_one]
-      _ = w * (b * w) * w := by rw [← mul_assoc, e]
-      _ = w * b * (w * w) := by group
-      _ = w * b := by rw [hw, mul_one]
-  let K : Subgroup Q :=
-    { carrier := {b | b ∈ H ∨ b * w ∈ H}
-      one_mem' := Or.inl H.one_mem
-      mul_mem' := by
-        rintro a b (ha | ha) (hb | hb)
-        · exact Or.inl (H.mul_mem ha hb)
-        · exact Or.inr (by rw [mul_assoc]; exact H.mul_mem ha hb)
-        · refine Or.inr ?_
-          have e : a * b * w = a * w * b := by rw [mul_assoc, hc b hb, ← mul_assoc]
-          rw [e]
-          exact H.mul_mem ha hb
-        · refine Or.inl ?_
-          have e : a * b = a * w * (b * w) := by
-            rw [hc' b hb]
-            calc a * b = a * (w * w) * b := by rw [hw, mul_one]
-              _ = a * w * (w * b) := by group
-          rw [e]
-          exact H.mul_mem ha hb
-      inv_mem' := by
-        rintro a (ha | ha)
-        · exact Or.inl (H.inv_mem ha)
-        · refine Or.inr ?_
-          have hwi : w⁻¹ = w := inv_eq_of_mul_eq_one_right hw
-          have h1 := hc' a ha
-          have e : a⁻¹ * w = (a * w)⁻¹ := by
-            rw [mul_inv_rev, hwi]
-            calc a⁻¹ * w = a⁻¹ * (w * a) * a⁻¹ := by group
-              _ = a⁻¹ * (a * w) * a⁻¹ := by rw [h1]
-              _ = w * a⁻¹ := by group
-          show a⁻¹ * w ∈ H
-          rw [e]
-          exact H.inv_mem ha }
-  have hle : H ⊔ Subgroup.zpowers w ≤ K :=
-    sup_le (fun b hb => Or.inl hb)
-      (Subgroup.zpowers_le.mpr (Or.inr (by rw [hw]; exact H.one_mem)))
-  exact hle ha
-
-theorem two_mul_card_le [Finite Q] {H K : Subgroup Q} (hHK : H ≤ K) {w : Q} (hw : w ∈ K)
-    (hwH : w ∉ H) : 2 * Nat.card H ≤ Nat.card K := by
-  have hlt : H < K := lt_of_le_of_ne hHK (fun h => hwH (h ▸ hw))
-  obtain ⟨k, hk⟩ := Subgroup.card_dvd_of_le hHK
-  have h1 := Subgroup.card_lt_of_lt hlt
-  have hpos : 0 < Nat.card H := Nat.card_pos
-  rw [hk] at h1 ⊢
-  rcases k with _ | _ | k
-  · simp at h1
-  · simp at h1
-  · nlinarith
 
 @[expose] def cj (π : G →* Q) (X₀ : Q) (c : G) : Q := π c * X₀ * (π c)⁻¹
 
@@ -190,7 +135,7 @@ theorem orbit_cover [Finite G] [Finite Q] (π : G →* Q) {V : Subgroup Q} {X₀
   have hA₃V : A₃ ≤ V := sup_le hA₂V (Subgroup.zpowers_le.mpr hqV)
   have mem1 : ∀ y ∈ A₁, y = 1 ∨ y = T := by
     intro y hy
-    rcases mem_sup_zpowers_of_comm hT2
+    rcases kl_mem_B_or hT2
         (fun b hb => by rw [Subgroup.mem_bot.mp hb, one_mul, mul_one]) hy with h | h
     · exact Or.inl (Subgroup.mem_bot.mp h)
     · right
@@ -198,7 +143,7 @@ theorem orbit_cover [Finite G] [Finite Q] (π : G →* Q) {V : Subgroup Q} {X₀
         _ = T := by rw [Subgroup.mem_bot.mp h, one_mul]
   have mem2 : ∀ y ∈ A₂, y = 1 ∨ y = T ∨ y = X₀ ∨ y = X₀ * T := by
     intro y hy
-    rcases mem_sup_zpowers_of_comm hX₀2 (fun b hb => hcomm b (hA₁V hb) X₀ hX₀V) hy with h | h
+    rcases kl_mem_B_or hX₀2 (fun b hb => hcomm b (hA₁V hb) X₀ hX₀V) hy with h | h
     · rcases mem1 y h with h | h
       · exact Or.inl h
       · exact Or.inr (Or.inl h)
@@ -220,7 +165,7 @@ theorem orbit_cover [Finite G] [Finite Q] (π : G →* Q) {V : Subgroup Q} {X₀
     · exact hqX 1 (by rw [h, cj_one])
     · exact hqX a (by rw [h, hX₀T])
   have mem3 : ∀ y ∈ A₃, y ∈ A₂ ∨ y * q ∈ A₂ := fun y hy =>
-    mem_sup_zpowers_of_comm hq2 (fun b hb => hcomm b (hA₂V hb) q hqV) hy
+    kl_mem_B_or hq2 (fun b hb => hcomm b (hA₂V hb) q hqV) hy
   have hVA₃ : ∀ v ∈ V, v ∈ A₃ := by
     intro v hv
     by_contra hvA
@@ -230,14 +175,14 @@ theorem orbit_cover [Finite G] [Finite Q] (π : G →* Q) {V : Subgroup Q} {X₀
       · exact hXT h
     have h0 : Nat.card (⊥ : Subgroup Q) = 1 := Subgroup.card_bot
     have h1 : 2 * Nat.card (⊥ : Subgroup Q) ≤ Nat.card A₁ :=
-      two_mul_card_le le_sup_left (Subgroup.mem_sup_right (Subgroup.mem_zpowers T))
+      card_ge_two_mul_of_lt le_sup_left (Subgroup.mem_sup_right (Subgroup.mem_zpowers T))
         (fun h => hT1 (Subgroup.mem_bot.mp h))
     have h2 : 2 * Nat.card A₁ ≤ Nat.card A₂ :=
-      two_mul_card_le le_sup_left (Subgroup.mem_sup_right (Subgroup.mem_zpowers X₀)) hX₀A₁
+      card_ge_two_mul_of_lt le_sup_left (Subgroup.mem_sup_right (Subgroup.mem_zpowers X₀)) hX₀A₁
     have h3 : 2 * Nat.card A₂ ≤ Nat.card A₃ :=
-      two_mul_card_le le_sup_left (Subgroup.mem_sup_right (Subgroup.mem_zpowers q)) hqA₂
+      card_ge_two_mul_of_lt le_sup_left (Subgroup.mem_sup_right (Subgroup.mem_zpowers q)) hqA₂
     have h4 : 2 * Nat.card A₃ ≤ Nat.card (A₃ ⊔ Subgroup.zpowers v : Subgroup Q) :=
-      two_mul_card_le le_sup_left (Subgroup.mem_sup_right (Subgroup.mem_zpowers v)) hvA
+      card_ge_two_mul_of_lt le_sup_left (Subgroup.mem_sup_right (Subgroup.mem_zpowers v)) hvA
     have h5 : Nat.card (A₃ ⊔ Subgroup.zpowers v : Subgroup Q) ≤ Nat.card V :=
       Subgroup.card_le_of_le (sup_le hA₃V (Subgroup.zpowers_le.mpr hv))
     omega
@@ -378,7 +323,7 @@ theorem orbit_cover [Finite G] [Finite Q] (π : G →* Q) {V : Subgroup Q} {X₀
     obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one hpow)
     exact IsPGroup.of_card (by rw [Nat.card_zpowers, hi])
   obtain ⟨P', hP'⟩ := hd2.exists_le_sylow
-  obtain ⟨b, hb⟩ := exists_conjSub_eq_of_sylow P P'
+  obtain ⟨b, hb⟩ := AscP1Nine3.exists_conjSub_eq_sylow P P'
   have hdP' : c₀ ^ (2 * j + 1) ∈ (P' : Subgroup G) := hP' (Subgroup.mem_zpowers _)
   rw [← hb, mem_conjSub_iff] at hdP'
   exact Fodd c₀ j hc₀ (Fconj b _ (hP _ hdP'))
@@ -437,7 +382,7 @@ theorem conj_u_cases {Y : Type} [Group Y] [Finite Y] {R : Subgroup Y} {S : Sylow
     have := hz'.conj s
     rwa [hst'] at this
   have hsup : conjSub s (tightCore R ⊔ K') ≤ tightCore R ⊔ K' := by
-    rw [Sec13.L94T.conjSub_sup_eq]
+    rw [Sec7.conjSub_sup_eq]
     exact sup_le hsK hsK'
   set w := s * u * s⁻¹ with hw
   have hwKK : w ∈ tightCore R ⊔ K' := hsup (conj_mem_conjSub hd.hu)
@@ -495,7 +440,7 @@ theorem p23E7Orb_of_e8 (hE8 : P23E7E8 n) : P23E7Orb n := by
     Subgroup.mem_centralizer_singleton_iff.mpr (hWab w hw t hd.hzW)
   obtain ⟨S₂, hS₂, hWS₂⟩ := IsSylow2In.exists_ge hW2 hWt
   obtain ⟨S₁, hSS₁⟩ := hS₂.2.1.exists_le_sylow
-  obtain ⟨a, ha⟩ := exists_conjSub_eq_of_sylow S₀ S₁
+  obtain ⟨a, ha⟩ := AscP1Nine3.exists_conjSub_eq_sylow S₀ S₁
   have e2 : conjSub a⁻¹ W = W := hwc a⁻¹ (by
     rw [conjSub_le_iff, inv_inv, ha]
     exact hWS₂.trans hSS₁)

@@ -68,8 +68,6 @@ public import CFSG.LargeExtraspecial.S6SevenC
 public import CFSG.LargeExtraspecial.S8FusE
 public import CFSG.LargeExtraspecial.S8Lin
 public import CFSG.LieType.Chevalley.OrdinaryRootCentralizerGeneration
-public import CFSG.LieType.Universal.Spin
-public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanMonsterThreeCase
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanMonsterThreeIdent
 public import CFSG.LocalAnalysis.AGLEmbedding.Norton.OrdinaryProofs.MonsterCarrierSimple
 public import CFSG.LocalAnalysis.AGLEmbedding.Norton.OrdinaryProofs.MonsterCaseThreeAssembly
@@ -85,7 +83,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.FooteLitKGTools
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Lemma39
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec4
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB83Outer
-public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitKGFieldClass
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma36Inputs
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma412
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma46d
@@ -143,6 +140,7 @@ public import CFSG.SignalizerFunctorTheorem.CatalogBridge.FixedFieldCard
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Defs
 public import CFSG.Sporadic.Recognition.LyonsFinalDist2
 public import Certificates.Kernel.J4Count.Prim
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -238,7 +236,7 @@ private theorem tenThreeThree_of_inputs
           (hKT _ _ _ hPY hrk (Or.inr (Or.inr ⟨⟨e⟩, tr (hA5 ⟨e⟩)⟩)) _ hbbo hbLbar hbP hW))
       ·
         obtain ⟨e4⟩ := tr (hA6 ⟨e⟩)
-        have hcen := CFSG.ComponentClassification.GSThmB.center_eq_bot_of_mulEquiv_alternating
+        have hcen := center_eq_bot_of_mulEquiv_alt
           (by norm_num : 4 ≤ 6) e
         refine Or.inr (Or.inl ⟨TenThreeThree.isClassicalTwoOrG2_of_altSix
           (((QuotientGroup.quotientMulEquivOfEq hcen).trans QuotientGroup.quotientBot).trans e),

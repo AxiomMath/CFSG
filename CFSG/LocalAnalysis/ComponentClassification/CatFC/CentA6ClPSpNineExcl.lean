@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentA6ClPSpInner
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentA6ClPSpTorus
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentA6ClPSpField
+import CFSG.Mathlib.Algebra.Module.Submodule.Ker
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -62,7 +64,7 @@ theorem inner_classes_nine {K : Type} [Field K] [Finite K] (hK : Nat.card K = 3 
       have hAA' : (A : Module.End K V) * (A : Module.End K V) = (l ^ 2) • 1 := by
         rw [hAA, hl]
       have hc : IsCompl (eigenPlus l (A : Module.End K V)) (eigenMinus l (A : Module.End K V)) :=
-        isCompl_ker_sub_one_ker_add_one h2 (invSMulOp_mul_self hl0 hAA')
+        isCompl_ker_sq_one h2 (invSMulOp_mul_self hl0 hAA')
       have hsum := Submodule.finrank_add_eq_of_isCompl hc
       obtain ⟨a, hda, -⟩ :=
         CatalogueBAlternatingIsometry.exists_isometryEquiv_symplectic _ haltP hndP
@@ -88,7 +90,7 @@ theorem inner_classes_nine {K : Type} [Field K] [Finite K] (hK : Nat.card K = 3 
     have hEodd : Odd (Nat.card (scalarSquareField (A : Module.End K V))) := by
       rw [hcard]
       exact Odd.pow (Odd.pow (by decide))
-    have := finite_of_odd_card hEodd
+    have := card_odd_finite hEodd
     have : Module.Finite (scalarSquareField (A : Module.End K V)) V :=
       CatalogueBOrthogonalScalarSquareField.evaluationModule_finite (A : Module.End K V)
     rcases hε with h1 | h1
@@ -147,8 +149,7 @@ section SpClasses
 
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag
 open CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher
-open CFSG.ComponentClassification.Burgoyne.Sp (spCent spCentEquiv linA linA_apply linA_mul_self
-  form_similitude)
+open CFSG.ComponentClassification.Burgoyne.Sp (spCent spCentEquiv linA linA_apply linA_mul_self)
 open scoped Matrix
 
 theorem inner_classes_sp_nine {K : Type} [Field K] [Finite K] (hK : Nat.card K = 3 ^ 2)
@@ -178,7 +179,7 @@ theorem inner_classes_sp_nine {K : Type} [Field K] [Finite K] (hK : Nat.card K =
         Module.End K (Fin 2 ⊕ Fin 2 → K)) w) =
         (multiplierUnit A : K) * pairedSympForm K 2 v w := by
     intro v w
-    rw [linA_apply, linA_apply, form_similitude (multiplierUnit_spec A)]
+    rw [linA_apply, linA_apply, SymplecticHigher.pairedSympForm_mulVec_of_formJ (multiplierUnit_spec A)]
   have hcl := inner_classes_nine hK finrank_standard pairedSympForm_isAlt
     SymplecticFlag.pairedSympForm_nondegenerate
     (CatalogueBSymplecticB.matrixLinIso_ne_smul_one _ hAns) c.ne_zero (linA_mul_self hAA) hAμ

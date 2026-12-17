@@ -144,7 +144,7 @@ end PCoreThree
 
 theorem stmtP3OfData_of (hLe : StmtLePCoreThree)
     (h84 : Asc81bEightFour) (hD2 : D1NoXBlock) : StmtP3OfData :=
-  have hN := @stmtNormalSupOfLePCore
+  have hN := @D1L2Data.normal_sup_of_le_pCore
   fun h hp3 => hN h h84 hD2 (hLe h hp3)
 
 theorem stmtP3OfData_of_inputs (h84 : Asc81bEightFour) (h85 : Asc81bEightFive)

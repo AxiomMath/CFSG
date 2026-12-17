@@ -4,6 +4,7 @@ public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec3.Invariance
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec3.HypAAuxQuot
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.AChief.Simple
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.SemisimpleCommutator
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -86,24 +87,6 @@ theorem not_isSolvable_of_normal [Finite Γ] {K Z : Subgroup Γ} (hK : IsSemisim
   exact hxy (congrArg Subtype.val ((IsSimpleGroup.comm_iff_isSolvable (G := ↥T)).mpr hTsol
     ⟨x, hx⟩ ⟨y, hy⟩))
 
-theorem normalizer_le_normalizer_centralizer (F : Subgroup Γ) :
-    Subgroup.normalizer (F : Set Γ) ≤
-      Subgroup.normalizer ((Subgroup.centralizer (F : Set Γ) : Subgroup Γ) : Set Γ) := by
-  have key : ∀ {g : Γ}, g ∈ Subgroup.normalizer (F : Set Γ) → ∀ {x : Γ},
-      x ∈ Subgroup.centralizer (F : Set Γ) → g * x * g⁻¹ ∈ Subgroup.centralizer (F : Set Γ) := by
-    intro g hg x hx
-    rw [Subgroup.mem_centralizer_iff]
-    intro f hf
-    have hf' : g⁻¹ * f * g ∈ F := (Subgroup.mem_normalizer_iff''.mp hg f).mp hf
-    have h1 := Subgroup.mem_centralizer_iff.mp hx _ hf'
-    calc f * (g * x * g⁻¹) = g * ((g⁻¹ * f * g) * x) * g⁻¹ := by group
-      _ = g * (x * (g⁻¹ * f * g)) * g⁻¹ := by rw [h1]
-      _ = (g * x * g⁻¹) * f := by group
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  exact ⟨fun hx => key hg hx, fun hx => by simpa [mul_assoc] using key (inv_mem hg) hx⟩
-
 theorem inf_le_of_nonsolvable_minimal_normal [Finite Γ] {p : ℕ} {H A D D₂ N : Subgroup Γ}
     (hp : p.Prime) (hA : IsElemAbelian p A) (hcop : Nat.Coprime p (Nat.card H))
     (hD : D = H ⊓ Subgroup.centralizer (A : Set Γ))
@@ -170,7 +153,7 @@ theorem inf_le_of_nonsolvable_minimal_normal [Finite Γ] {p : ℕ} {H A D D₂ N
         (fun hsol => hZ₁ns (isSolvableSection_bot_iff.mp hsol)) (by simp)
       set Z₂ : Subgroup Γ := Z ⊓ Subgroup.centralizer (Z₁ : Set Γ) with hZ₂
       have hCadm : Admits (N ⊔ D ⊔ A) (Subgroup.centralizer (Z₁ : Set Γ)) :=
-        hZ₁Q.trans (normalizer_le_normalizer_centralizer Z₁)
+        hZ₁Q.trans (normalizer_le_centralizer_normalizer Z₁)
       have hZ₂adm : Admits (N ⊔ D ⊔ A) Z₂ := fun g hg =>
         Subgroup.inf_normalizer_le_normalizer_inf ⟨hZQ hg, hCadm hg⟩
       have hZ₂lt : Z₂ < Z := by
@@ -196,7 +179,7 @@ theorem inf_le_of_nonsolvable_minimal_normal [Finite Γ] {p : ℕ} {H A D D₂ N
           (Subgroup.mem_sup_right (Subgroup.mem_inf.mpr ⟨hcZ, hCZ hc'⟩))
       have hZ₁Z₂ : Z₁ ≤ Subgroup.normalizer (Z₂ : Set Γ) := fun a ha =>
         Subgroup.inf_normalizer_le_normalizer_inf
-          ⟨hZQ ((hZ₁N.trans hNQ) ha), normalizer_le_normalizer_centralizer Z₁
+          ⟨hZQ ((hZ₁N.trans hNQ) ha), normalizer_le_centralizer_normalizer Z₁
             (Subgroup.le_normalizer ha)⟩
       intro x hx
       obtain ⟨a, ha, b, hb, rfl⟩ := HypAAux.exists_mul_of_mem_sup_of_centralizer hp hA

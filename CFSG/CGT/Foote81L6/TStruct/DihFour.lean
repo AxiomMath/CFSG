@@ -3,15 +3,16 @@ module
 public import CFSG.CGT.Foote81L6.Star
 public import TauCeti.GroupTheory.SpecificGroups.Dihedral.Basic
 public import CFSG.CGT.Foote81L6.TStruct.ElemBound
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
 namespace CFSG.CGT.Foote81L6.TStruct
 
 open Subgroup DihedralGroup
-
-theorem zc_eq_r {k : ℕ} (hk : 1 ≤ k) : zc k = r ((2 ^ (k - 1) : ℕ) : ZMod (2 ^ k)) := by
-  rw [← rho_pow hk, r_pow, one_mul]
 
 theorem add_self_eq_zero_iff {k : ℕ} (hk : 1 ≤ k) {j : ZMod (2 ^ k)} :
     j + j = 0 ↔ j = 0 ∨ j = ((2 ^ (k - 1) : ℕ) : ZMod (2 ^ k)) := by
@@ -38,13 +39,8 @@ theorem zpar_half {k : ℕ} (hk : 1 ≤ k) (hk2 : 2 ≤ k) :
 theorem zpar_add_self {k : ℕ} (hk : 1 ≤ k) (c : ZMod (2 ^ k)) : zpar k hk (c + c) = 0 :=
   (zpar_eq_zero_iff hk).2 ⟨c, rfl⟩
 
-theorem sr_ne_one' {n : ℕ} (i : ZMod n) : (sr i : DihedralGroup n) ≠ 1 := by
-  rw [one_def]
-  intro h
-  cases h
-
 theorem sr_ne_zc {k : ℕ} (hk : 1 ≤ k) (i : ZMod (2 ^ k)) : sr i ≠ zc k := by
-  rw [zc_eq_r hk]
+  rw [Bridge.zc_eq hk]
   intro h
   cases h
 
@@ -53,7 +49,7 @@ theorem r_eq_of_mul_self {k : ℕ} (hk : 1 ≤ k) {j : ZMod (2 ^ k)}
   rw [r_mul_r, one_def, r.injEq] at h
   rcases (add_self_eq_zero_iff hk).1 h with rfl | rfl
   · exact Or.inl r_zero
-  · exact Or.inr (zc_eq_r hk).symm
+  · exact Or.inr (Bridge.zc_eq hk).symm
 
 @[expose] def dihFour (k : ℕ) (i : ZMod (2 ^ k)) : Subgroup (DihedralGroup (2 ^ k)) :=
   zpowers (sr i) ⊔ zpowers (zc k)
@@ -67,31 +63,31 @@ theorem mem_dihFour {i : ZMod (2 ^ k)} {x : DihedralGroup (2 ^ k)} :
     x ∈ dihFour k i ↔ x = 1 ∨ x = zc k ∨ x = sr i ∨ x = sr i * zc k := by
   have hcomm : ∀ u ∈ zpowers (sr i), ∀ v ∈ zpowers (zc k), u * v = v * u :=
     fun u _ v hv => by
-      rcases eq_one_or_eq_of_mem_zpowers (zc_mul_self hk) hv with rfl | rfl
+      rcases mem_zpowers_involution (zc_mul_self hk) hv with rfl | rfl
       · rw [mul_one, one_mul]
       · exact zc_comm hk u
   constructor
   · intro hx
-    obtain ⟨u, hu, v, hv, rfl⟩ := (mem_sup_iff_of_le_normalizer (le_normalizer_of_comm hcomm)).1 hx
-    rcases eq_one_or_eq_of_mem_zpowers (sr_mul_self i) hu with rfl | rfl <;>
-      rcases eq_one_or_eq_of_mem_zpowers (zc_mul_self hk) hv with rfl | rfl
+    obtain ⟨u, hu, v, hv, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (le_normalizer_of_elementwise_commute hcomm)).1 hx
+    rcases mem_zpowers_involution (sr_mul_self i) hu with rfl | rfl <;>
+      rcases mem_zpowers_involution (zc_mul_self hk) hv with rfl | rfl
     · exact Or.inl (mul_one 1)
     · exact Or.inr (Or.inl (one_mul _))
     · exact Or.inr (Or.inr (Or.inl (mul_one _)))
     · exact Or.inr (Or.inr (Or.inr rfl))
   · rintro (rfl | rfl | rfl | rfl)
     · exact one_mem _
-    · exact mem_sup_right (mem_zpowers _)
-    · exact mem_sup_left (mem_zpowers _)
-    · exact mul_mem (mem_sup_left (mem_zpowers _)) (mem_sup_right (mem_zpowers _))
+    · exact Subgroup.mem_sup_right (mem_zpowers _)
+    · exact Subgroup.mem_sup_left (mem_zpowers _)
+    · exact mul_mem (Subgroup.mem_sup_left (mem_zpowers _)) (Subgroup.mem_sup_right (mem_zpowers _))
 
-theorem zc_mem_dihFour (i : ZMod (2 ^ k)) : zc k ∈ dihFour k i := mem_sup_right (mem_zpowers _)
+theorem zc_mem_dihFour (i : ZMod (2 ^ k)) : zc k ∈ dihFour k i := Subgroup.mem_sup_right (mem_zpowers _)
 
-theorem sr_mem_dihFour (i : ZMod (2 ^ k)) : sr i ∈ dihFour k i := mem_sup_left (mem_zpowers _)
+theorem sr_mem_dihFour (i : ZMod (2 ^ k)) : sr i ∈ dihFour k i := Subgroup.mem_sup_left (mem_zpowers _)
 
 include hk in
 theorem card_dihFour (i : ZMod (2 ^ k)) : Nat.card (dihFour k i) = 4 :=
-  card_zpowers_sup_zpowers (sr_mul_self i) (zc_mul_self hk) (sr_ne_one' i) (zc_ne_one hk)
+  card_zpowers_sup_zpowers (sr_mul_self i) (zc_mul_self hk) (TauCeti.dihedralSr_ne_one i) (zc_ne_one hk)
     (sr_ne_zc hk i) (zc_comm hk _)
 
 include hk in
@@ -111,7 +107,7 @@ theorem mem_dihFour_of_comm {i : ZMod (2 ^ k)} {x : DihedralGroup (2 ^ k)}
       linear_combination -this
     rcases (add_self_eq_zero_iff hk).1 hj with rfl | rfl
     · exact Or.inl r_zero
-    · exact Or.inr (Or.inl (zc_eq_r hk).symm)
+    · exact Or.inr (Or.inl (Bridge.zc_eq hk).symm)
   | sr j =>
     rw [sr_mul_sr, sr_mul_sr] at hc
     have hj : (j - i) + (j - i) = 0 := by
@@ -122,7 +118,7 @@ theorem mem_dihFour_of_comm {i : ZMod (2 ^ k)} {x : DihedralGroup (2 ^ k)}
       congr 1
       linear_combination h0
     · refine Or.inr (Or.inr (Or.inr ?_))
-      rw [zc_eq_r hk, sr_mul_r]
+      rw [Bridge.zc_eq hk, sr_mul_r]
       congr 1
       linear_combination hh
 
@@ -146,7 +142,7 @@ theorem eq_dihFour {V : Subgroup (DihedralGroup (2 ^ k))} (hV2 : ∀ x ∈ V, x 
     omega
   obtain ⟨i, hi⟩ := hrefl
   refine ⟨i, eq_of_le_of_card_ge (fun x hx => mem_dihFour_of_comm hk
-    (comm_of_mul_self hV2 hx hi)) ?_⟩
+    (comm_of_sq hV2 hx hi)) ?_⟩
   rw [card_dihFour hk, hV4]
 
 include hk in
@@ -157,17 +153,17 @@ theorem dihFour_eq_iff {i j : ZMod (2 ^ k)} :
     have hj : sr j ∈ dihFour k i := h ▸ sr_mem_dihFour j
     rw [mem_dihFour hk] at hj
     rcases hj with h1 | h1 | h1 | h1
-    · exact absurd h1 (sr_ne_one' j)
+    · exact absurd h1 (TauCeti.dihedralSr_ne_one j)
     · exact absurd h1 (sr_ne_zc hk j)
     · exact Or.inl (sr.inj h1)
-    · rw [zc_eq_r hk, sr_mul_r] at h1
+    · rw [Bridge.zc_eq hk, sr_mul_r] at h1
       exact Or.inr (sr.inj h1)
   · rintro (rfl | rfl)
     · rfl
     · have : NeZero (2 ^ k) := ⟨by positivity⟩
       have hle : dihFour k (i + ((2 ^ (k - 1) : ℕ) : ZMod (2 ^ k))) ≤ dihFour k i := by
         refine sup_le (zpowers_le.2 ?_) (zpowers_le.2 (zc_mem_dihFour i))
-        rw [mem_dihFour hk, zc_eq_r hk, sr_mul_r]
+        rw [mem_dihFour hk, Bridge.zc_eq hk, sr_mul_r]
         exact Or.inr (Or.inr (Or.inr rfl))
       exact (eq_of_le_of_card_ge hle (by rw [card_dihFour hk, card_dihFour hk])).symm
 
@@ -245,7 +241,7 @@ theorem centralizer_dihFour (i : ZMod (2 ^ k)) :
   · intro x hx
     rw [mem_centralizer_iff]
     intro y hy
-    exact comm_of_mul_self (mul_self_of_mem_dihFour hk i) hy hx
+    exact comm_of_sq (mul_self_of_mem_dihFour hk i) hy hx
 
 include hk in
 theorem conj_of_mem_normalizer {i : ZMod (2 ^ k)} {x : DihedralGroup (2 ^ k)}
@@ -257,7 +253,7 @@ theorem conj_of_mem_normalizer {i : ZMod (2 ^ k)} {x : DihedralGroup (2 ^ k)}
     rw [mem_dihFour hk] at hmem
     rcases hmem with h | h | h | h
     · exfalso
-      apply sr_ne_one' i
+      apply TauCeti.dihedralSr_ne_one i
       have : sr i = x⁻¹ * (x * sr i * x⁻¹) * x := by group
       rw [this, h]
       group
@@ -325,7 +321,7 @@ theorem sr_quarter_mem_normalizer (i : ZMod (2 ^ k)) :
   refine mem_normalizer_of_involution (sr_mul_self _) fun v hv => ?_
   rw [mem_dihFour hk1] at hv ⊢
   have hs : sr (i + quarter k) * sr i * (sr (i + quarter k))⁻¹ = sr i * zc k := by
-    rw [inv_sr, sr_mul_sr, r_mul_sr, zc_eq_r hk1, sr_mul_r, ← quarter_add_quarter hk, quarter]
+    rw [inv_sr, sr_mul_sr, r_mul_sr, Bridge.zc_eq hk1, sr_mul_r, ← quarter_add_quarter hk, quarter]
     congr 1
     ring
   have hz : sr (i + quarter k) * zc k * (sr (i + quarter k))⁻¹ = zc k := by
@@ -346,10 +342,10 @@ theorem sr_quarter_not_mem (i : ZMod (2 ^ k)) : sr (i + quarter k) ∉ dihFour k
   have hk1 : 1 ≤ k := by omega
   rw [mem_dihFour hk1]
   rintro (h | h | h | h)
-  · exact sr_ne_one' _ h
+  · exact TauCeti.dihedralSr_ne_one _ h
   · exact sr_ne_zc hk1 _ h
   · exact quarter_ne_zero hk (by have := sr.inj h; linear_combination this)
-  · rw [zc_eq_r hk1, sr_mul_r] at h
+  · rw [Bridge.zc_eq hk1, sr_mul_r] at h
     exact quarter_ne_half hk (by have := sr.inj h; linear_combination this)
 
 include hk in

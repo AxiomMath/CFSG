@@ -64,7 +64,7 @@ theorem two_le_pRank_of_pair {M L L' T : Subgroup G} {p : ℕ} (hp : p.Prime) (h
   have hWle : zpowers (uc22p21cPi M x') ⊔ zpowers (uc22p21cPi M y') ≤ barImage M T :=
     sup_le (zpowers_le.2 (uc22p21c_mem_barImage.2 ⟨x', hxT, rfl⟩))
       (zpowers_le.2 (uc22p21c_mem_barImage.2 ⟨y', hyT, rfl⟩))
-  have h2 : 2 ≤ CFSG.Open.pRank p (barImage M T) := UC6S846.le_pRank' hp hWle hWel hWcard
+  have h2 : 2 ≤ CFSG.Open.pRank p (barImage M T) := GLTheoremA.S11.y10xE_le_pRank hp hWle hWel hWcard
   rwa [PartTwo.s13_pRank_barImage hp hp2 hTM] at h2
 
 namespace SliceCore
@@ -95,14 +95,14 @@ theorem false_of_map_conj_ne (h82 : F08.R82 D) (hSg : UC6S846.SigmaStd D) (h614 
     obtain ⟨e⟩ := S.nonempty_bar2_L_opp_equiv
     rwa [← Nat.card_congr e.toEquiv]
   obtain ⟨x, hxX, hx⟩ := exists_orderOf_eq_of_dvd_card_bar2 hpp hpX
-  have hxH : x ∈ H := (opp_le 3 Y).trans S.Y_le_H hxX
+  have hxH : x ∈ H := (F09.opp_le_self 3 Y).trans S.Y_le_H hxX
   have hxM : x ∈ D.M := S.opp_le_M hxX
   have hy : orderOf (h * x * h⁻¹) = p := by
     rw [← hx]
     exact orderOf_injective (MulAut.conj h).toMonoidHom (MulAut.conj h).injective x
   have hc : Subgroup.center (Bar2 L) = ⊥ :=
     haveI := S.facts_L.simple
-    uc22p21k_center_eq_bot hL.2.2
+    GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hL.2.2
   have hrank : 2 ≤ CFSG.Open.pRank p (H ⊓ D.M) :=
     two_le_pRank_of_pair hpp hp2 hL hL'C hLne.symm hc
       inf_le_right (S.opp_le_L hxX) (Subgroup.mem_map.2 ⟨x, S.opp_le_L hxX, rfl⟩)

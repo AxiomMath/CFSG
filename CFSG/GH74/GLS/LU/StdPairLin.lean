@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.Models.LinearPairs.Intrinsic
 public import CFSG.ClassicalInvolution.WeakCT.StandardPair
 public import CFSG.Adapters.SpecialLinearPerfect
 public import CFSG.GH74.GLS.LU.Lift
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -18,7 +20,7 @@ theorem det_eq_neg_one_pow_finrank_eigSpace {n : ℕ} (h2 : (2 : K) ≠ 0)
     {I : Matrix (Fin n) (Fin n) K}
     (hI : I * I = 1) : I.det = (-1) ^ finrank K (eigSpace I (-1)) := by
   have hc := isCompl_eigSpace h2 hI
-  set f := Matrix.toLin' I with hf
+  set f := I.mulVecLin with hf
   let e : (eigSpace I (-1) × eigSpace I 1) ≃ₗ[K] (Fin n → K) :=
     Submodule.prodEquivOfIsCompl _ _ hc
   have key : e.symm.toLinearMap ∘ₗ f ∘ₗ e.toLinearMap =
@@ -29,8 +31,8 @@ theorem det_eq_neg_one_pow_finrank_eigSpace {n : ℕ} (h2 : (2 : K) ≠ 0)
     have ha := mem_eigSpace_neg_one.mp a.2
     have hb := mem_eigSpace_one.mp b.2
     have h3 : f ((a : Fin n → K) + b) = -(a : Fin n → K) + b := by
-      rw [hf, map_add, Matrix.toLin'_apply, Matrix.toLin'_apply, ha, hb]
-    simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_coe,
+      rw [hf, map_add, Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, ha, hb]
+    simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_toLinearMap,
       LinearMap.prodMap_apply, LinearMap.neg_apply, LinearMap.id_apply]
     rw [LinearEquiv.symm_apply_eq]
     have he : ∀ (a' : eigSpace I (-1)) (b' : eigSpace I 1), e (a', b') = (a' : Fin n → K) + b' :=
@@ -39,8 +41,7 @@ theorem det_eq_neg_one_pow_finrank_eigSpace {n : ℕ} (h2 : (2 : K) ≠ 0)
     simp
   have h1 := LinearMap.det_conj f e.symm
   rw [LinearEquiv.symm_symm] at h1
-  rw [← LinearMap.det_toLin' I, ← hf, ← h1, key, LinearMap.det_prodMap, LinearMap.det_id,
-    mul_one]
+  rw [← Matrix.det_mulVecLin I, ← hf, ← h1, key, LinearMap.det_prodMap, LinearMap.det_id, mul_one]
   have : (-LinearMap.id : eigSpace I (-1) →ₗ[K] eigSpace I (-1)) = (-1 : K) • LinearMap.id := by
     ext x; simp
   rw [this, LinearMap.det_smul, LinearMap.det_id, mul_one]
@@ -151,13 +152,6 @@ theorem commutator_mem_longRootGroup (h2 : (2 : K) ≠ 0) {z : SL(3, K)}
   rw [Matrix.mulVec_smul, key]
 
 
-theorem center_pow_three (k : SL(3, K)) (hk : k ∈ Subgroup.center SL(3, K)) : k ^ 3 = 1 := by
-  obtain ⟨r, hr, hrk⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hk
-  have hr3 : r ^ 3 = 1 := by simpa using hr
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_pow, ← hrk, ← map_pow, hr3, map_one]
-  rfl
-
 
 
 theorem isLongRootSL2_of_involution (h2 : (2 : K) ≠ 0) {z : SL(3, K)} (hz : z * z = 1)
@@ -180,7 +174,7 @@ theorem isLongRootSL2_of_involution (h2 : (2 : K) ≠ 0) {z : SL(3, K)} (hz : z 
 
 theorem commutator_eq_self_of_mulEquiv_perfect {H : Type*} [Group H] (U : Subgroup H)
     {G₀ : Type*} [Group G₀] (hG₀ : Group.IsPerfect G₀) (e : G₀ ≃* U) : ⁅U, U⁆ = U := by
-  apply commutator_self_of_isPerfect
+  apply comm_eq_self_of_isPerfect
   refine ⟨?_⟩
   have h1 : ⁅(⊤ : Subgroup G₀), (⊤ : Subgroup G₀)⁆ = ⊤ := hG₀.commutator_eq_top
   have h2 := Subgroup.map_commutator (⊤ : Subgroup G₀) (⊤ : Subgroup G₀) e.toMonoidHom
@@ -220,7 +214,7 @@ theorem eq_map_longRootGroup [Finite K] (hK4 : 4 ≤ Nat.card K) (h2 : (2 : K) �
   have hle := le_map_of_commutator_le α hCL hperf hUC
   set α' : SL(3, K) →* X := α.comp (MulAut.conj P).toMonoidHom with hα'
   have hinj : Function.Injective (α'.comp (blockSL K 3 2 j hj)) :=
-    comp_blockSL_injective (ker_comp_mulEquiv_le_center hker _) hj (by omega)
+    comp_blockSL_injective (ClassicalInvolution.Phan.ker_comp_mulEquiv_le_center hker _) hj (by omega)
   have hrange : (α'.comp (blockSL K 3 2 j hj)).range =
       (longRootGroup (z : Matrix (Fin 3) (Fin 3) K)).map α := by
     rw [hLj, MonoidHom.range_eq_map, Subgroup.map_map, MonoidHom.range_eq_map, Subgroup.map_map]

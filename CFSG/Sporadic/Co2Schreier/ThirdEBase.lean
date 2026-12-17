@@ -13,14 +13,11 @@ public meta import Certificates.Data.CFSGNative.Schreier.Check
 public import CFSG.Sporadic.Co2Schreier.TextCheckInputs
 public meta import CFSG.Sporadic.Co2Schreier.Text
 public import CFSG.Sporadic.Co2Schreier.ThirdCheckInputs
-public meta import CFSG.Sporadic.Co2Schreier.WitCheck
-public meta import CFSG.Sporadic.Co2Schreier.SylowCheckBase
-public meta import CFSG.Sporadic.Co2Schreier.CoreCheckBase
-public meta import CFSG.Sporadic.Co2Cert.FaithfulCheck
 public import CFSG.Sporadic.Co2Cert.CheckInputs
 public import CFSG.Sporadic.Co2Cert.OrderCheckInputs
 public import CFSG.Sporadic.Schreier.RuLocal
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Frattini.Core
+import CFSG.Mathlib.Data.List.Basic
 
 @[expose] public noncomputable section
 
@@ -81,7 +78,7 @@ def locE : Subgroup (Equiv.Perm (Fin 2300)) := Subgroup.closure {g | g ∈ gTupl
 
 theorem gPerm_mem_E {i : ℕ} (hi : i < 15) : gPerm i ∈ locE := by
   rw [← gTuple_getD hi]
-  exact Subgroup.subset_closure (getD_mem (by rw [gTuple_length]; exact hi))
+  exact Subgroup.subset_closure (getD_mem_listT (by rw [gTuple_length]; exact hi))
 
 theorem eRec_origArrs : eRec.origArrs = gA := by
   simp [eRecOf, ChainRecord.origArrs, List.map_map, Function.comp_def]

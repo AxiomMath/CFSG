@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.DiagAssembly
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LieType.Simplicity.Exceptional
 
 public noncomputable section
 
@@ -128,7 +130,7 @@ theorem le_iSup_centralizer_of_normalizes_radicals
   have hCX : C ≤ Q ⊔ Q' := by
     have hN : C ≤ Subgroup.normalizer ((Q ⊔ Q' : Subgroup (ModGL τ k)) : Set (ModGL τ k)) :=
       hgen.trans (sup_le Subgroup.le_normalizer fun m hm =>
-        mem_normalizer_sup_of_mem (hMQ hm) (hMQ' hm))
+        mem_normalizer_sup' (hMQ hm) (hMQ' hm))
     have : ((Q ⊔ Q').subgroupOf C).Normal :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer hXC).2 hN
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal ((Q ⊔ Q').subgroupOf C) with h | h
@@ -373,7 +375,7 @@ theorem e6DiagTorus_le_normalizer_parabolicRadical (K : Type) [Field K]
   obtain ⟨b, hb⟩ := MonoidHom.mem_range.1 ht
   rw [rootDiagUnitHom_eq] at hb
   subst hb
-  exact mem_normalizer_of_map_eq (map_parabolicRadical_conj_rootDiagUnit K b J)
+  exact mem_normalizer_of_map_conj_eq' (map_parabolicRadical_conj_rootDiagUnit K b J)
 
 theorem levi_sup_torus_le_normalizer_parabolicRadical (K : Type) [Field K]
     (J : Set (Fin (E6Tag K).rank)) :
@@ -393,7 +395,7 @@ theorem e6DiagTorus_le_normalizer_opposite (K : Type) [Field K] (w₀ : WeylGrou
   obtain ⟨b, hb⟩ := MonoidHom.mem_range.1 ht
   rw [rootDiagUnitHom_eq] at hb
   subst hb
-  refine mem_normalizer_of_map_eq ?_
+  refine mem_normalizer_of_map_conj_eq' ?_
   have hs : canonicalRep (coxeterSystem (E6Tag K)) K w₀ * rootDiagUnit (E6Tag K) b *
       (canonicalRep (coxeterSystem (E6Tag K)) K w₀)⁻¹ =
       rootDiagUnit (E6Tag K) (weylTuple w₀ b) :=
@@ -458,7 +460,7 @@ theorem e6InndiagParabolic_holds : E6InndiagParabolic := by
   have hinj : Function.Injective (e6InndiagConj K) := e6InndiagConj_injective K hK4
   have := finite_modGL (τ := E6Tag K) (K := K)
   have hSimple : IsSimpleGroup (adjointGroup (E6Tag K) K) :=
-    CFSG.LieType.SeitzGeneration.isSimpleGroup_adjointGroup_of_isQuasisimple
+    SignalizerFunctorTheorem.NonLocalExc.isSimpleGroup_adjointGroup_of_quasisimple
       (CFSG.LieType.Simplicity.isQuasisimple_adjointGroup_e6 K)
   have hEle : E ≤ (e6InndiagConj K).range := by rw [range_e6InndiagConj]; exact hE
   have hmap : (E.comap (e6InndiagConj K)).map (e6InndiagConj K) = E := by
@@ -623,7 +625,7 @@ theorem e6InndiagParabolic_holds : E6InndiagParabolic := by
   have hA0p : IsPGroup 3 (A.map (MulAut.conj g₀⁻¹).toMonoidHom) :=
     IsElementaryAbelian.isPGroup 3 _
   have hindex := not_three_dvd_index_levi_sup K hK3 J₀
-  obtain ⟨y, hyPh, hyA⟩ := exists_conj_le_of_not_dvd_index hA0 hA0p hindex
+  obtain ⟨y, hyPh, hyA⟩ := EvenSmallLie.OmegaEight.Stage2.exists_conj_le_of_not_dvd hA0 hA0p hindex
   obtain ⟨w₀, δ, hδinj, hδ⟩ := exists_longest_simple_perm (E6Tag K)
   set A₁ := (A.map (MulAut.conj g₀⁻¹).toMonoidHom).map (MulAut.conj y).toMonoidHom with hA₁
   have hA₁e : IsElementaryAbelian 3 A₁ := IsElementaryAbelian.map _

@@ -5,6 +5,7 @@ import CFSG.RankThree.PartOne.CTP.SpEven
 import CFSG.ClassicalInvolution.Models.SymplecticPairs.TypeCRecognition
 import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotRecognizePieces
 public import CFSG.ClassicalInvolution.WeakCT.Defs
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -40,7 +41,7 @@ theorem weakCT_symplectic_even_of_chain {n f : ℕ} (hn : 3 ≤ n) {F : Type} [F
   obtain ⟨Ψ', hsurj, hker, -⟩ :=
     CFSG.RankThree.PartOne.CTP.weakCT_symplectic_even hadm hn hF hq
       (fun k => (U k).subgroupOf Ks)
-      (CFSG.ClassicalInvolution.Models.SymplecticPairs.iSup_subgroupOf_eq_top U)
+      (iSup_subgroupOf_self U)
       (fun i j hij a ha b hb =>
         Subtype.ext (hcomm i j hij a.1 (Subgroup.mem_subgroupOf.mp ha) b.1
           (Subgroup.mem_subgroupOf.mp hb)))
@@ -66,13 +67,6 @@ private theorem spSpCharts_range_comp_le {X Y Z : Type} [Group X] [Group Y] [Gro
     (g : Y →* Z) (f : X →* Y) : (g.comp f).range ≤ g.range := by
   rw [MonoidHom.range_comp]
   exact Subgroup.map_le_range g _
-
-private theorem spSpCharts_shortBlock_congr {K : Type} [Field K] {n : ℕ} {i i' j j' : Fin n}
-    (hij : i ≠ j) (hij' : i' ≠ j') (hi : i = i') (hj : j = j') :
-    shortBlock K hij = shortBlock K hij' := by
-  subst hi
-  subst hj
-  exact congrArg (shortBlock K) (Subsingleton.elim hij hij')
 
 private theorem spSpCharts_shift {s : ℕ} {F : Type} [Field F] {G : Type} [Group G]
     (κ₁ κ₂ : StatedSp (s + 2) F →* G)
@@ -223,7 +217,7 @@ private theorem spSpCharts_pair {s : ℕ} (hs : 1 ≤ s) {F : Type} [Field F] {G
     refine ⟨W, ?_⟩
     rw [MonoidHom.map_range, MonoidHom.map_range] at hW
     rw [hU i', hU j',
-      spSpCharts_shortBlock_congr (Fin.castSucc_lt_succ (i := j')).ne
+      spCharts_shortBlock_congr (Fin.castSucc_lt_succ (i := j')).ne
         (Fin.ne_of_val_ne (by simp only [Fin.val_succ]; omega) : i'.succ ≠ j'.succ)
         (Fin.ext (by simp only [Fin.val_castSucc, Fin.val_succ]; omega)) rfl]
     exact hW
@@ -242,7 +236,7 @@ private theorem spSpCharts_pair {s : ℕ} (hs : 1 ≤ s) {F : Type} [Field F] {G
     refine ⟨W, ?_⟩
     rw [MonoidHom.map_range, MonoidHom.map_range] at hW
     rw [hU i', hk', hU₁,
-      spSpCharts_shortBlock_congr (Fin.castSucc_lt_succ (i := Fin.last s)).ne
+      spCharts_shortBlock_congr (Fin.castSucc_lt_succ (i := Fin.last s)).ne
         (Fin.ne_of_val_ne (by simp only [Fin.val_succ, Fin.val_castSucc, Fin.val_last]; omega) :
           k.castSucc.succ ≠ (Fin.last s).succ)
         (Fin.ext (by simp only [Fin.val_castSucc, Fin.val_succ, Fin.val_last]; omega)) rfl]
@@ -302,7 +296,7 @@ private theorem spSpCharts_range_le {s : ℕ} {F : Type} [Field F] {G : Type} [G
   · have hk' : k.val < s + 1 := by omega
     have hsb : shortBlock F (CFSG.LieType.Universal.Symplectic.SpExtras.ne_succ' hk) =
         shortBlock F (Fin.castSucc_lt_succ (i := (⟨k.val, hk'⟩ : Fin (s + 1)))).ne :=
-      spSpCharts_shortBlock_congr _ _ (Fin.ext rfl) (Fin.ext rfl)
+      spCharts_shortBlock_congr _ _ (Fin.ext rfl) (Fin.ext rfl)
     rw [CFSG.SeitzReduction.SymplecticPilot.simpleRootSL2_of_lt hk, hsb, MonoidHom.map_range]
     exact hshort ⟨k.val, hk'⟩
   · have hkl : k = Fin.last (s + 1) := Fin.ext (by have := k.isLt; simp only [Fin.val_last]; omega)
@@ -478,7 +472,7 @@ private theorem spSpCharts_pair_shortBlock {s : ℕ} {F : Type} [Field F] {G : T
       (Fin.castSucc_lt_succ (i := c)).ne h3).exists_linearBlockStandardPair_map κ hker
   rw [MonoidHom.map_range, MonoidHom.map_range] at hW
   refine ⟨W, ?_⟩
-  rw [spSpCharts_shortBlock_congr h1 (Fin.castSucc_lt_succ (i := a)).ne rfl
+  rw [spCharts_shortBlock_congr h1 (Fin.castSucc_lt_succ (i := a)).ne rfl
     (Fin.ext (by simp only [Fin.val_castSucc, Fin.val_succ]; omega))] at hW
   exact hW
 

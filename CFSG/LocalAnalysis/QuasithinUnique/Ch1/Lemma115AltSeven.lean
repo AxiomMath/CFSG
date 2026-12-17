@@ -53,9 +53,9 @@ theorem cycleType_of_fix_one {σ : Perm (Fin 7)} (h2 : σ * σ = 1) (h1 : σ ≠
   rw [hord] at hn
   have hsum := Equiv.Perm.sum_cycleType σ
   rw [hn, Multiset.sum_replicate, smul_eq_mul] at hsum
-  have hsupp : σ.support.card = 6 := by
-    have : σ.support = Finset.univ.filter (fun i : Fin 7 => ¬ σ i = i) := by
-      ext i; simp [Equiv.Perm.mem_support]
+  have hsupp : σ.supportFinset.card = 6 := by
+    have : σ.supportFinset = Finset.univ.filter (fun i : Fin 7 => ¬ σ i = i) := by
+      ext i; simp [Equiv.Perm.mem_supportFinset_iff]
     rw [this]
     have h3 := Finset.card_filter_add_card_filter_not (s := (Finset.univ : Finset (Fin 7)))
       (fun i : Fin 7 => σ i = i)
@@ -140,7 +140,7 @@ theorem invCaseD_of_altSeven {K : Type} [Group K] [Finite K]
   have hcharCent : CharTwo (cent σ₀) := by
     have h1 : CharTwo ((fixedSubgroup β).map e.toMonoidHom) := charTwo_map_mulEquiv e h.charTwo
     have h2 : CharTwo (((fixedSubgroup β).map e.toMonoidHom).map
-        (alternatingGroup (Fin 7)).subtype) := charTwo_map_subtype (charTwo_iff_internal.mp h1)
+        (alternatingGroup (Fin 7)).subtype) := charTwo_map_subtype (Quasithin.F6.charTwo_iff_centralizer_le.mp h1)
     have h3 : ((fixedSubgroup β).map e.toMonoidHom).map (alternatingGroup (Fin 7)).subtype =
         cent σ₀ := by
       ext g

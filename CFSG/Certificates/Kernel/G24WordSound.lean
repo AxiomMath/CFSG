@@ -2,6 +2,8 @@ module
 
 public import Certificates.Data.Kernel.G24Word
 public import CFSG.Certificates.Kernel.G24KeySound
+import CFSG.Init.Prelude
+import CFSG.Init.Core
 
 public section
 
@@ -32,16 +34,10 @@ theorem wordL_mem {G : Type*} [SetLike G Pm] [SubgroupClass G Pm] {H : G} {a b :
     · exact hb
     · exact inv_mem hb
 
-theorem nif_beq (c k t e : ℕ) :
-    Bool.rec (motive := fun _ => ℕ) e t (Nat.beq c k) = if c = k then t else e := by
-  cases h : Nat.beq c k
-  · rw [ite_eq_right fun e => by rw [e, Nat.beq_refl] at h; exact Bool.noConfusion h]
-  · rw [ite_eq_left (Nat.eq_of_beq_eq_true h)]
-
 theorem letC_eq (A AI B BI c : ℕ) : letC A AI B BI c =
     if c = 2 then A else if c = 3 then AI else if c = 4 then B else BI := by
   unfold letC
-  rw [nif_beq, nif_beq, nif_beq]
+  rw [nIf_beq, nIf_beq, nIf_beq]
 
 variable {A AI B BI : ℕ} {a b : Pm}
 
@@ -74,7 +70,7 @@ theorem wF_eq (hL : ∀ c, PtRep (L c) (g c)) :
   | [], _ => rfl
   | c :: w, x => by
     change strictN (wF L w x) (fun q => ap (L c) q) = _
-    rw [strictN_eq, wF_eq hL w x, hL c]
+    rw [KS.QMdlK.strictN_q, wF_eq hL w x, hL c]
     simp
 
 theorem wI_eq (hLI : ∀ c, PtRep (LI c) (g c)⁻¹) :
@@ -82,7 +78,7 @@ theorem wI_eq (hLI : ∀ c, PtRep (LI c) (g c)⁻¹) :
   | [], _ => rfl
   | c :: w, x => by
     change strictN (ap (LI c) x) (wI LI w) = _
-    rw [strictN_eq, hLI c, wI_eq hLI w]
+    rw [KS.QMdlK.strictN_q, hLI c, wI_eq hLI w]
     simp
 
 theorem keyOf_pts {f : ℕ → ℕ} {e : Pm} (h0 : f 0 = e 0) (h1 : f 1 = e 1) (h2 : f 2 = e 2) :
@@ -95,8 +91,8 @@ theorem lettersK_spec : ∀ {w : List ℕ}, lettersK w = true → ∀ c ∈ w, 2
   | c :: w, h => by
     change Bool.rec (motive := fun _ => Bool) false (Bool.rec (motive := fun _ => Bool) false
       (lettersK w) (Nat.ble c 5)) (Nat.ble 2 c) = true at h
-    obtain ⟨h1, h2⟩ := band_iff.1 h
-    obtain ⟨h2, h3⟩ := band_iff.1 h2
+    obtain ⟨h1, h2⟩ := band_true.1 h
+    obtain ⟨h2, h3⟩ := band_true.1 h2
     intro d hd
     rcases List.mem_cons.1 hd with rfl | hd
     · exact ⟨Nat.le_of_ble_eq_true h1, Nat.le_of_ble_eq_true h2⟩
@@ -108,10 +104,10 @@ theorem normJ_spec (hL : ∀ c, PtRep (L c) (g c)) (hLI : ∀ c, PtRep (LI c) (g
     (∀ c ∈ w, 2 ≤ c ∧ c ≤ 5) ∧ ∀ i < J, NI (J * j + i) < n ∧
       KT (NI (J * j + i)) = keyE ((w.map g).prod * γ i * ((w.map g).prod)⁻¹) := by
   unfold normJ at h
-  obtain ⟨hw, h⟩ := band_iff.1 h
+  obtain ⟨hw, h⟩ := band_true.1 h
   refine ⟨lettersK_spec hw, fun i hi => ?_⟩
   simp only [strictB_eq] at h
-  obtain ⟨hk, he⟩ := band_iff.1 (allN_spec h i hi)
+  obtain ⟨hk, he⟩ := band_true.1 (allN_spec h i hi)
   have ei : Nat.add (Nat.mul J j) i = J * j + i := rfl
   rw [ei] at hk he
   refine ⟨Nat.le_of_ble_eq_true hk, ?_⟩

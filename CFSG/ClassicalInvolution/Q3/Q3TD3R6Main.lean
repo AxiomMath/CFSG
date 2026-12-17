@@ -65,7 +65,7 @@ theorem twinYPatternAtL3_plus6 (h3 : OddThreeFreeInput) (hcls : TwinInvolution3)
   obtain ⟨nd, h0, h1⟩ := exists_dnodes_of_pair_plus3 (by norm_num : 5 ≤ 6) c hsingle hβΩ
     hcfg.clsβ hcfg.linear hJΩ hKJ hcfg.comm_J
   have hnodeW : ∀ a : Fin 6, nd.J a ∈ centralizingMembers (conjClass3 K) {w} := fun a =>
-    mem_centralizingMembers_of_commutes (nd.mem a) hcfg.clsJ.mem (commutes_symm (nd.commK a))
+    mem_centralizingMembers_of_commutes (nd.mem a) hcfg.clsJ.mem (Commutes.symm (nd.commK a))
   have hneJ' : ∀ a : Fin 6, nd.J a ≠ J' := by
     intro a h
     obtain ⟨b, hab⟩ : ∃ b : Fin 6, DNodes3.Adj a b := by
@@ -77,8 +77,8 @@ theorem twinYPatternAtL3_plus6 (h3 : OddThreeFreeInput) (hcls : TwinInvolution3)
     rw [← h] at this
     exact nd.not_commutes_of_adj hab this
   have hnodeu : ∀ a : Fin 6, nd.J a ∈ centralizingMembers (conjClass3 K) {e'.u} := fun a =>
-    e'.mem_centralizingMembers_u (nd.mem a) (commutes_symm (nd.commK a))
-      (commutes_symm (hcfg.twinJ.comm_T (nd.J a) (hnodeW a) (hneJ' a)))
+    e'.mem_centralizingMembers_u (nd.mem a) (Commutes.symm (nd.commK a))
+      (Commutes.symm (hcfg.twinJ.comm_T (nd.J a) (hnodeW a) (hneJ' a)))
   obtain ⟨N, hN, hNc, hN4, hN5⟩ := exists_tilted_bridge_d6_3 hΩ hex hP1u' hO3u' hty' nd hnodeu
   have hNΩ : N ∈ conjClass3 K := hN.1
   obtain ⟨Rz, RzM, RN, x, tM, α, g₀, hRz, hRzM, hRN, hxR, hxM, hαθ, hg₀O, hg₀2, hconj, hfixv⟩ :=

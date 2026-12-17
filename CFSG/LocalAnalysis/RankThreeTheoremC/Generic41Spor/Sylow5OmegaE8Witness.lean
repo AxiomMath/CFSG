@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.Sylow5OmegaE8Defs
 public import CFSG.LieType.SeitzGeneration.ExcTorusE8Twenty
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Shared.LocalAnalysis.ComponentInitial.RootDiagonalConjugation
 
 public section
 
@@ -15,18 +17,6 @@ open CFSG.Blueprint CFSG.LieType.Chevalley CFSG.RankThree.PartOne.KE CFSG.RankTh
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley CFSG.LieType.SeitzGeneration
 open CFSG.LieType.AlgebraicGroups (exceptional_all_characteristic_field_Lang_surjectivity)
 open scoped Matrix
-
-private theorem prod_zpow_eq_zpow_sum_e8w {G ι : Type*} [CommGroup G] (ξ : G) (s : Finset ι)
-    (f : ι → ℤ) : ∏ i ∈ s, ξ ^ f i = ξ ^ (∑ i ∈ s, f i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert a s ha ih => rw [Finset.prod_insert ha, Finset.sum_insert ha, ih, zpow_add]
-
-private theorem rootChar_zpow_dotProduct {τ : Tag} {K : Type} [Field K] (ζ : Kˣ)
-    (x v : Fin τ.rank → ℤ) : rootChar (fun i => ζ ^ x i) v = ζ ^ (x ⬝ᵥ v) := by
-  simp only [rootChar, ← zpow_mul, dotProduct]
-  exact prod_zpow_eq_zpow_sum_e8w ζ Finset.univ _
 
 private theorem zpow_eq_zpow_of_five_dvd {G : Type*} [Group G] {ζ : G} (hζ : ζ ^ (5 : ℤ) = 1)
     {m m' : ℤ} (h : (5 : ℤ) ∣ m - m') : ζ ^ m = ζ ^ m' := by
@@ -58,12 +48,6 @@ private theorem canonicalRep_pow_conj_rootDiagUnit
     rw [pow_succ, pow_succ, ← weylTuple_weylTuple, ← ih, ← canonicalRep_conj_rootDiagUnit]
     group
 
-private theorem units_map_entrywise_rootDiagUnit {τ : Tag} {K : Type} [Field K] (σ : K →+* K)
-    (a : Fin τ.rank → Kˣ) :
-    Units.map (entrywiseHom σ) (rootDiagUnit τ a) =
-      rootDiagUnit τ fun i => Units.map σ.toMonoidHom (a i) :=
-  Units.ext (CFSG.LieType.Chevalley.entrywise_rootDiag σ a)
-
 private theorem map_weylTuple_e8w {τ : Tag} {K : Type} [Field K] (σ : K →+* K)
     (w : WeylGroup τ) (b : Fin τ.rank → Kˣ) :
     (fun i => Units.map σ.toMonoidHom (weylTuple w b i)) =
@@ -87,7 +71,7 @@ private theorem pow_sub_one_eq_one_of_fixed
     (hFr : ∀ c, Fr c = c ^ q) (hq : 1 ≤ q) {h : ModGL τ L} (hh : h ∈ torusGroup τ L)
     (hfix : Units.map (entrywiseHom Fr) h = h) : h ^ (q - 1) = 1 := by
   obtain ⟨t, rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hh
-  rw [units_map_entrywise_rootDiagUnit] at hfix
+  rw [RankThree.PartOne.KE.qplus_map_rootDiagUnit] at hfix
   have ht := rootDiagUnit_injective (τ := τ) (K := L) hfix
   have ht' : t ^ (q - 1) = 1 := by
     funext i
@@ -268,11 +252,11 @@ private theorem e8Witness_core (F : Type) [Field F] [Finite F] (r : ℤ)
   have hE0C : E0 ≤ adjointGroup Tag.E8 L := by
     rintro _ ⟨b, -, rfl⟩
     rw [hφ]
-    exact mul_mem (mul_mem hg0C (torusGroup_le_adjointGroup' (rootDiagUnit_mem_torusGroup b)))
+    exact mul_mem (mul_mem hg0C (RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (rootDiagUnit_mem_torusGroup b)))
       (inv_mem hg0C)
   have hE0F : ∀ y ∈ E0, Units.map (entrywiseHom Fr) y = y := by
     rintro _ ⟨b, hb, rfl⟩
-    rw [hφ, map_mul, map_mul, map_inv, hΦg0, units_map_entrywise_rootDiagUnit]
+    rw [hφ, map_mul, map_mul, map_inv, hΦg0, RankThree.PartOne.KE.qplus_map_rootDiagUnit]
     calc g0 * nu ^ 5 * rootDiagUnit Tag.E8 (fun i => Units.map Fr.toMonoidHom (b i)) *
           (g0 * nu ^ 5)⁻¹
         = g0 * (nu ^ 5 * rootDiagUnit Tag.E8 (fun i => Units.map Fr.toMonoidHom (b i)) *

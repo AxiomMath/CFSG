@@ -5,6 +5,7 @@ public import CFSG.Blueprint.LieModelAPI
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotCatEvenOuterPSUPSp
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.KFacts
 public import CFSG.Quasithin.Vol2.Ch3Sec3InspWalterC0
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -146,6 +147,6 @@ theorem suzuki_of_odd (hn : 2 ≤ n) (hL : L.Normal)
   obtain ⟨hSimple, hnotPrime⟩ :=
     isSimpleGroup_inf_centralizer_of_odd hn hL hSp hC hodd haL ha
   exact ⟨hSimple,
-    CFSG.EvenSporadicStandard.Induction.nonabelian_of_isSimpleGroup_of_not_prime hnotPrime⟩
+    exists_noncomm_of_simple_not_prime hnotPrime⟩
 
 end CFSG.LocalAnalysis.WeakClosure81.SwapSp4.Model

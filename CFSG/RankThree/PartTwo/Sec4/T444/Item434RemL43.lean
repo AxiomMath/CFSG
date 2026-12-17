@@ -7,6 +7,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4Mult
 import CFSG.RankThree.PartTwo.Sec4.Item49Small
 public import CFSG.RankThree.PartTwo.Sec4.Item47Bridges
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434CharThree
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Models.Blueprint
+import CFSG.Shared.Models.Transport
 
 public section
 
@@ -55,8 +59,8 @@ theorem center_layer_eq_bot
     Subgroup.center (layer G) = ⊥ := by
   have hmX : CFSG.Models.LieModel (projSL 4 (GaloisField 3 1)) .PSL 4 3 1 :=
     Census.lieModel_projSL ⟨Nat.prime_three, le_rfl, by norm_num, by decide, by decide⟩
-  have hmL := Census.lieModel_of_mulEquiv e₀ hmX
-  have hbL := Census.blueprint_lieModel_of_classical (by decide) hmL
+  have hmL := KFacts.KS21Mult.lieModel_of_mulEquiv e₀ hmX
+  have hbL := Models.LieModel.toBlueprint (by decide) hmL
   have h2 := CFSG.ComponentClassification.CatFactsL4U4.Cover82.multiplierL4U4 (layer G)
     h.isQuasisimple 3 1 Nat.prime_three (by norm_num) le_rfl (Or.inl hbL)
   exact eq_bot_of_isPGroup_two_three h2 h.isPGroup_center_layer
@@ -137,7 +141,7 @@ theorem false_of_projSL_four_three
       rw [hD, Subgroup.card_map_of_injective (f := (MulAut.conj k).toMonoidHom)
         (MulAut.conj k).injective, card_rGrp]
     have hDcard : Nat.card (D.map piL) = 81 := by
-      rw [card_map_of_injOn piL (fun x hx y hy hxy =>
+      rw [card_map_eq_of_injOn' piL (fun x hx y hy hxy =>
         eq_of_proj_eq_of_pow_three (hDcube x hx) (hDcube y hy) hxy), hD0]
     have hDe : CFSG.Assembly.IsElemAbelian 3 D := by
       rw [hD]
@@ -174,7 +178,7 @@ theorem false_of_projSL_four_three
       change MulAut.conj g (piL b) * MulAut.conj g (piL (MulAut.conj k r)) =
         MulAut.conj g (piL (MulAut.conj k r)) * MulAut.conj g (piL b)
       rw [← map_mul (MulAut.conj g), ← map_mul (MulAut.conj g), h2]
-    have hinj := Item434Kit.conj_injective_of_center_eq_bot hcen
+    have hinj := conj_injective_of_center_bot hcen
     obtain ⟨F, hF⟩ : ∃ F : Subgroup (MulAut PSL43),
         F = BX.map (MulAut.conj : PSL43 →* MulAut PSL43) := ⟨_, rfl⟩
     have hFA : F ≤ A.map (Item434Alt.quotConj θ) := by

@@ -66,7 +66,7 @@ theorem transfer_natural (hV : IsElemAbelian 2 V) {E : Subgroup Γ}
     constructor
     · intro h
       have h1 : conjAct V ⟨e, hE e.2⟩ = 1 := congrArg Subtype.val h
-      have hc := (conjAct_eq_one_iff V ⟨e, hE e.2⟩).1 h1
+      have hc := (Quasithin.conjAct_eq_one_iff''' V ⟨e, hE e.2⟩).1 h1
       refine ⟨e.2, Subgroup.mem_centralizer_iff.2 fun w hw => ?_⟩
       exact Subgroup.mem_centralizer_iff.1 hc w (hWV hw)
     · rintro ⟨-, hc⟩
@@ -75,7 +75,7 @@ theorem transfer_natural (hV : IsElemAbelian 2 V) {E : Subgroup Γ}
       refine eq_one_of_trivial_on_commV htop (mem_autOn_iff.2 ⟨⟨e, hE e.2⟩, e.2, rfl⟩)
         fun p hp => ?_
       apply Subtype.ext
-      rw [conjAct_apply']
+      rw [AutOn.coe_conjAct_apply]
       have hpW : ((p : ↥V) : Γ) ∈ W := hmap ▸ ⟨p, hp, rfl⟩
       have := Subgroup.mem_centralizer_iff.1 hc _ hpW
       calc (e : Γ) * p * (e : Γ)⁻¹ = p * (e : Γ) * (e : Γ)⁻¹ := by rw [this]
@@ -99,7 +99,7 @@ theorem transfer_natural (hV : IsElemAbelian 2 V) {E : Subgroup Γ}
     have hpw : ((p : ↥V) : Γ) = (w : Γ) := heWs w
     have hmem : (ι e : MulAut ↥V) p ∈ CV := hstab _ (ι e).2 p p.2
     have hcoe : ((((ι e : MulAut ↥V) p : ↥V)) : Γ) = (e : Γ) * w * (e : Γ)⁻¹ := by
-      rw [hιapp, conjAct_apply', hpw]
+      rw [hιapp, AutOn.coe_conjAct_apply, hpw]
     have h1 : eW.symm ⟨(e : Γ) * w * (e : Γ)⁻¹, hw⟩ = ⟨(ι e : MulAut ↥V) p, hmem⟩ := by
       apply eW.injective
       apply Subtype.ext

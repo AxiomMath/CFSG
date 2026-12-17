@@ -5,30 +5,27 @@ public import CFSG.Sporadic.HNOddCore.InvRow
 public import CFSG.Sporadic.HNOddCore.Alt12
 public import CFSG.Sporadic.HNOddCore.OrbitX
 public import CFSG.Sporadic.HNOddCore.CCheckInputs
-public meta import CFSG.Sporadic.HNSchreier.ThreeCheck
 public import CFSG.Sporadic.HNOddCore.DCheckInputs
 public import CFSG.Sporadic.HNOddCore.NatCheckInputs
 public meta import CFSG.Sporadic.HNOddCore.InvData
 public meta import CFSG.Sporadic.HNSchreier.LocalCheck
 public import CFSG.Sporadic.HNOddCore.SCheckInputs
 public import CFSG.Sporadic.HNOddCore.XCheckInputs
-public meta import CFSG.Sporadic.HNOddCore.CCheck
 public meta import CFSG.Sporadic.HNOddCore.InvArrays
 public meta import Certificates.Data.CFSGNative.ONSchreier.Tools
 public import CFSG.Sporadic.HNSchreier.ChainCheckInputs
 public import CFSG.Sporadic.HNSchreier.LevelInputs
-public meta import CFSG.Sporadic.HNSchreier.OrbitCheck
 public meta import Certificates.Data.CFSGNative.ONSchreier.Vectors
 public import CFSG.Sporadic.HNSchreier.InvolCheckInputs
-public meta import CFSG.Sporadic.HNSchreier.SeedsCheck
 public import CFSG.Sporadic.HNSchreier.LocalCheckInputs
-public meta import CFSG.Sporadic.HNSchreier.PrimCheck
 public meta import CFSG.Sporadic.HNSchreier.LocalData
 public meta import CFSG.Sporadic.HNSchreier.MaskCheck
 public import CFSG.Sporadic.HNSchreier.OrbitCheckInputs
 public import CFSG.Sporadic.HNSchreier.PrimCheckInputs
 public meta import Certificates.Data.CFSGNative.Perm.Chain
 public import CFSG.Sporadic.HNSchreier.VectorData
+import Certificates.Kernel.Sporadic.OddCore.HN2087
+import Certificates.Kernel.Sporadic.OddCore.HN2091
 
 @[expose] public noncomputable section
 
@@ -36,10 +33,6 @@ namespace CFSG.Sporadic.HNOddCore
 
 open CFSG.Sporadic.HNSchreier CFSG.Sporadic.HNSchreier.Native CFSG.ONSchreier
 open CFSG.ONSchreier.Native CFSG.Sporadic.HNOddCore.Native Equiv
-
-theorem thetaHom_injective :
-    Function.Injective thetaHom := fun _ _ h =>
-  thetaJ.injective (Subtype.ext h)
 
 theorem card_closure_eq_nat
     {ι : Type*} (g : ι → JH) (hg : ∀ i, g i ∈ HJ) :
@@ -54,7 +47,7 @@ theorem card_closure_eq_nat
     rw [MonoidHom.map_closure, ← Set.range_comp]
     rfl
   rw [h1, h2, Subgroup.card_map_of_injective HJ.subtype_injective,
-    Subgroup.card_map_of_injective thetaHom_injective]
+    Subgroup.card_map_of_injective HardMathSupport.Timmesfeld.SporadicBalance.thetaHom_inj]
 
 theorem closure_le_HJ {ι : Type*} {g : ι → JH} (hg : ∀ i, g i ∈ HJ) :
     Subgroup.closure (Set.range g) ≤ HJ := by
@@ -68,7 +61,7 @@ theorem card_le_of_thetaJ
   have hinj : Function.Injective fun g : K => (⟨thetaJ ⟨g, hK g.2⟩, hZ g g.2⟩ : Z) := by
     intro a b h
     have := congrArg (fun x : Z => (x : Perm (Fin 12))) h
-    have h' := thetaHom_injective this
+    have h' := HardMathSupport.Timmesfeld.SporadicBalance.thetaHom_inj this
     exact Subtype.ext (Subtype.mk.inj h')
   exact Nat.card_le_card_of_injective _ hinj
 
@@ -91,7 +84,7 @@ theorem natComm_parts :
     (∀ j < InvData.c4Nat.size, commOK (natArr InvData.c4Nat[j]!) (natArr InvData.nat4) = true) ∧
     (∀ j < InvData.c6Nat.size, commOK (natArr InvData.c6Nat[j]!) (natArr InvData.nat6) = true) ∧
     commOK (natArr InvData.nat1) (natArr InvData.nat4) = true := by
-  have h := natComm_cert
+  have h := CertificateChecks.KernelSpor.HN2087.natCommChecks_eq
   unfold natCommChecks at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ := h
@@ -107,7 +100,7 @@ abbrev K1 : Subgroup JH := Subgroup.closure (Set.range fun s : Fin InvData.s1Per
 theorem orbit1_parts : InvData.o1Lists.size = 3 ∧
     InvData.o1Lists.map Array.size = #[1, 945, 210] ∧
     ∀ i < 3, orbitOK InvData.f1Arr.size InvData.s1Perms InvData.o1Lists[i]! = true := by
-  have h := orbits_cert
+  have h := CertificateChecks.KernelSpor.HN2091.orbits
   unfold orbitChecks at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, -⟩, -⟩, -⟩, -⟩, -⟩, -⟩ := h

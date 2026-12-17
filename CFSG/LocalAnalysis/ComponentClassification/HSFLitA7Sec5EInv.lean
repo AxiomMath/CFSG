@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7Sec5ER2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -15,23 +19,9 @@ open Sec7 Sec8 T2M
 variable {X : Type} [Group X] [Finite X] {S : A7Base X} {F : S.Frame} {T₁ : Subgroup X}
 
 omit [Finite X] in
-theorem map_conj_mul (H : Subgroup X) (a b : X) :
-    H.map (MulAut.conj (a * b)).toMonoidHom =
-      (H.map (MulAut.conj b).toMonoidHom).map (MulAut.conj a).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext c
-  simp [MulAut.conj_apply, mul_assoc]
-
-theorem map_conj_of_mem_normalizer {H : Subgroup X} {n : X} (hn : n ∈ normalizer (H : Set X)) :
-    H.map (MulAut.conj n).toMonoidHom = H :=
-  Subgroup.eq_of_le_of_card_ge (by rintro _ ⟨a, ha, rfl⟩; exact conj_mem_of_mem_normalizer hn ha)
-    (by rw [card_map_of_injective (MulAut.conj n).injective])
-
-omit [Finite X] in
 theorem map_conj_involution {H K : Subgroup X} {s : X} (hs : s * s = 1)
     (h : H.map (MulAut.conj s).toMonoidHom = K) : K.map (MulAut.conj s).toMonoidHom = H := by
-  rw [← h, ← map_conj_mul, hs]
+  rw [← h, ← conj_map_mul, hs]
   ext a; simp
 
 namespace Ctx
@@ -39,7 +29,7 @@ namespace Ctx
 variable (C : Ctx S F T₁)
 
 theorem ι_mem_N_E₅ (τ : T2M) : C.ι τ ∈ normalizer (C.E₅ : Set X) := by
-  refine mem_normalizer_of_conj_le' fun a ha => ?_
+  refine mem_normalizer_of_conj_le_finite fun a ha => ?_
   obtain ⟨a', rfl⟩ := C.exists_ι (C.E₅_le_T₂ ha)
   rw [← map_inv, ← map_mul, ← map_mul, C.ι_mem_E₅_iff]
   exact conj_E5 τ a' ((C.ι_mem_E₅_iff a').mp ha)
@@ -54,7 +44,7 @@ variable {C : Ctx S F T₁} (B : R2D C)
 
 @[expose] noncomputable def E₃' : Subgroup X := C.E₃.map (MulAut.conj B.g).toMonoidHom
 
-theorem elemAbelianTwo_A' : ElemAbelianTwo B.A' := Ctx.elemAbelianTwo_map C.elemAbelianTwo_A _
+theorem elemAbelianTwo_A' : ElemAbelianTwo B.A' := ElemAbelianTwo.map_conj C.elemAbelianTwo_A _
 
 theorem card_A' : Nat.card B.A' = 32 := by
   rw [A', card_map_of_injective (MulAut.conj _).injective, C.card_A]
@@ -75,7 +65,7 @@ theorem A'_eq : B.A' = B.E₃' ⊔ zpowers B.w₂₂ := by
   rw [A', Ctx.A, Subgroup.map_sup, MonoidHom.map_zpowers]
   rfl
 
-theorem elemAbelianTwo_E₃' : ElemAbelianTwo B.E₃' := Ctx.elemAbelianTwo_map C.elemAbelianTwo_E₃ _
+theorem elemAbelianTwo_E₃' : ElemAbelianTwo B.E₃' := ElemAbelianTwo.map_conj C.elemAbelianTwo_E₃ _
 
 theorem w₂₂_comm_E₃' : ∀ a ∈ B.E₃', B.w₂₂ * a = a * B.w₂₂ := by
   rintro _ ⟨a, ha, rfl⟩
@@ -151,8 +141,8 @@ theorem ι_mem_zk_iff (a : T2M) :
     (fun b hb => C.ι_mem_of_span span_Zl (fun g hg => ?_) hb) ?_ a
   · simp only [List.mem_cons, List.not_mem_nil, or_false] at hg
     rcases hg with rfl | rfl
-    · rw [C.ι_z]; exact mem_sup_left (mem_zpowers _)
-    · rw [C.ι_k]; exact mem_sup_right (mem_zpowers _)
+    · rw [C.ι_z]; exact Subgroup.mem_sup_left (mem_zpowers _)
+    · rw [C.ι_k]; exact Subgroup.mem_sup_right (mem_zpowers _)
   · rw [card_zk (isK_kF F), card_Zl_filter]
 
 theorem ι_mem_A_of_E3 {a : T2M} (ha : a ∈ E3l) : C.ι a ∈ C.A := C.E₃_le_A (C.mem_E₃ ha)
@@ -180,7 +170,7 @@ theorem card_NX : Nat.card B.NX = 8 := by
   have hcomm : ∀ a ∈ (zpowers S.z ⊔ zpowers F.kF : Subgroup X),
       C.ι B.G.p.ws * a = a * C.ι B.G.p.ws :=
     fun a ha => C.elemAbelianTwo_A.comm _ (ι_mem_A_of_E3 B.ws_ok.1.1) _
-      ((B.NX_le (mem_sup_left ha)).1)
+      ((B.NX_le (Subgroup.mem_sup_left ha)).1)
   rw [NX, card_sup_of_not_mem hV hws2 hnot hcomm, card_zk (isK_kF F)]
 
 theorem card_inf_ge : 8 ≤ Nat.card (C.A ⊓ B.A' : Subgroup X) := by
@@ -203,7 +193,7 @@ theorem not_conjTo_of_mul {a a' : X} (ha : a ∈ C.A) (ha' : a' ∈ B.A')
     ⟨fun x hx y hy => C.elemAbelianTwo_A.comm x hx.1 y hy.1,
       fun x hx => C.elemAbelianTwo_A.sq_eq_one x hx.1⟩
   have hca : ∀ x ∈ V₁, a * x = x * a := fun x hx => C.elemAbelianTwo_A.comm a ha x hx.1
-  have hV₂e : ElemAbelianTwo (V₁ ⊔ zpowers a) := elemAbelianTwo_sup hV₁e (by rwa [pow_two]) hca
+  have hV₂e : ElemAbelianTwo (V₁ ⊔ zpowers a) := HSDihedral.elem_sup_zpowers hV₁e (by rwa [pow_two]) hca
   have hV₂A : V₁ ⊔ zpowers a ≤ C.A := sup_le inf_le_left (zpowers_le.mpr ha)
   have hca' : ∀ x ∈ V₁ ⊔ zpowers a, a' * x = x * a' := by
     intro x hx
@@ -218,14 +208,14 @@ theorem not_conjTo_of_mul {a a' : X} (ha : a ∈ C.A) (ha' : a' ∈ B.A')
         _ = x * a * (a * a') := by rw [hcomm]
         _ = x * a * a * a' := by group
   have hV₃e : ElemAbelianTwo (V₁ ⊔ zpowers a ⊔ zpowers a') :=
-    elemAbelianTwo_sup hV₂e (by rwa [pow_two]) hca'
+    HSDihedral.elem_sup_zpowers hV₂e (by rwa [pow_two]) hca'
   have hcard : 32 ≤ Nat.card (V₁ ⊔ zpowers a ⊔ zpowers a' : Subgroup X) := by
     rw [card_sup_of_not_mem hV₂e (by rwa [pow_two]) (fun h => h1 (hV₂A h)) hca',
       card_sup_of_not_mem hV₁e (by rwa [pow_two]) (fun h => h2 h.2) hca]
     have : 8 ≤ Nat.card V₁ := by rw [hV₁]; exact B.card_inf_ge
     omega
   have hmem : a * a' ∈ (V₁ ⊔ zpowers a ⊔ zpowers a' : Subgroup X) :=
-    mul_mem (mem_sup_left (mem_sup_right (mem_zpowers a))) (mem_sup_right (mem_zpowers a'))
+    mul_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers a))) (Subgroup.mem_sup_right (mem_zpowers a'))
   exact not_conjTo_of_elem hV₃e
     (fun x hx => mem_centralizer_singleton_iff.mpr (hV₃e.comm x hx _ hmem)) hcard
 
@@ -278,10 +268,10 @@ theorem E₆_ne_E₁ : B.E₆ ≠ F.E₁ := by
   exact hne h1
 
 theorem w₂_mem_N_E₆ : C.D.w₂ ∈ normalizer (B.E₆ : Set X) := by
-  refine mem_normalizer_of_conj_le' fun a ha => ?_
+  refine mem_normalizer_of_conj_le_finite fun a ha => ?_
   have haT : a ∈ C.D.T₂ := by
     obtain ⟨b, hb, rfl⟩ := ha
-    exact conj_mem_of_mem_normalizer B.g_mem_N (C.E₅_le_T₂ hb)
+    exact conj_mem_of_normalizer B.g_mem_N (C.E₅_le_T₂ hb)
   obtain ⟨a', rfl⟩ := C.exists_ι haT
   rw [C.w₂_conj, B.ι_mem_E₆_iff]
   exact (SigD.eAct B.G.p B.G.hp).2.2.2.1 a' ((B.ι_mem_E₆_iff a').mp ha)
@@ -296,10 +286,10 @@ theorem sq_ne_one_gR {s : X} (h : B.g⁻¹ * s ∈ C.D.R) : s * s ≠ 1 := by
     have hs : s = B.g * (C.ι τ * C.D.w₂) := by rw [hτ]; group
     have hρ : B.g⁻¹ * s ∈ normalizer (F.E₁ : Set X) := C.D.R_le h
     have h1 : F.E₁.map (MulAut.conj s).toMonoidHom = F.E₂ := by
-      rw [show s = B.g * (B.g⁻¹ * s) by group, map_conj_mul,
-        map_conj_of_mem_normalizer hρ, B.conj_g_E₁]
+      rw [show s = B.g * (B.g⁻¹ * s) by group, conj_map_mul,
+        map_eq_of_mem_normalizer hρ, B.conj_g_E₁]
     have h2 := map_conj_involution hs2 h1
-    rw [hs, map_conj_mul, map_conj_mul, ← Ctx.E₅, map_conj_of_mem_normalizer (C.ι_mem_N_E₅ τ),
+    rw [hs, conj_map_mul, conj_map_mul, ← Ctx.E₅, map_eq_of_mem_normalizer (C.ι_mem_N_E₅ τ),
       ← E₆] at h2
     exact B.E₆_ne_E₁ h2
 
@@ -310,11 +300,11 @@ theorem sq_ne_one_w₂gR {s : X} (h : (C.D.w₂ * B.g)⁻¹ * s ∈ C.D.R) : s *
     have hs : s = C.D.w₂ * (B.g * C.ι τ) := by rw [hτ]; group
     have hρ : (C.D.w₂ * B.g)⁻¹ * s ∈ normalizer (F.E₁ : Set X) := C.D.R_le h
     have h1 : F.E₁.map (MulAut.conj s).toMonoidHom = C.E₅ := by
-      rw [show s = C.D.w₂ * B.g * ((C.D.w₂ * B.g)⁻¹ * s) by group, map_conj_mul,
-        map_conj_of_mem_normalizer hρ, B.conj_w₂g_E₁]
+      rw [show s = C.D.w₂ * B.g * ((C.D.w₂ * B.g)⁻¹ * s) by group, conj_map_mul,
+        map_eq_of_mem_normalizer hρ, B.conj_w₂g_E₁]
     have h2 := map_conj_involution hs2 h1
-    rw [hs, map_conj_mul, map_conj_mul, map_conj_of_mem_normalizer (C.ι_mem_N_E₅ τ), ← E₆,
-      map_conj_of_mem_normalizer B.w₂_mem_N_E₆] at h2
+    rw [hs, conj_map_mul, conj_map_mul, map_eq_of_mem_normalizer (C.ι_mem_N_E₅ τ), ← E₆,
+      map_eq_of_mem_normalizer B.w₂_mem_N_E₆] at h2
     exact B.E₆_ne_E₁ h2
   · obtain ⟨τ, hτ⟩ := C.exists_ι hT
     have hs : s = C.D.w₂ * (B.g * C.ι τ) * C.D.w₂⁻¹ := by

@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.KFacts.AutG2
 public import CFSG.LocalAnalysis.ComponentInitial.SuzukiTwoAAutomorphisms
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Assembly.ComponentTypeDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -16,24 +17,6 @@ open scoped Pointwise
 section Torus
 
 variable {τ : Tag} {K : Type} [Field K]
-
-theorem units_map_entrywiseHom_eq_pow {σ : K →+* K} {m : ℕ} (hσ : ∀ c, σ c = c ^ m)
-    {g : ModGL τ K} (hg : g ∈ diagonalGroup) : Units.map (entrywiseHom σ) g = g ^ m := by
-  refine Units.ext (end_ext_single fun b => ?_)
-  obtain ⟨c, hc⟩ := exists_apply_single_of_mem_diagonalGroup hg b
-  have hpow : ∀ k : ℕ, ((g ^ k : ModGL τ K) : Module.End K (RootModule τ K))
-      (Finsupp.single b 1) = ((c : K) ^ k) • Finsupp.single b 1 := by
-    intro k
-    induction k with
-    | zero => simp
-    | succ k ih =>
-      rw [pow_succ, Units.val_mul, mul_apply_eq_comp, hc, map_smul, ih, smul_smul, pow_succ,
-        mul_comm]
-  rw [hpow, Units.coe_map]
-  change entrywise σ (g : Module.End K (RootModule τ K)) (Finsupp.single b 1) = _
-  rw [entrywise_single, hc, ← hσ]
-  ext l
-  by_cases hbl : b = l <;> simp [hbl]
 
 end Torus
 
@@ -92,7 +75,7 @@ theorem inv_conj_entrywise_mul_pow_mem {σ : K ≃+* K} {m : ℕ} (hσ : ∀ c, 
     rw [← hUσ]
     exact Subgroup.mem_map_of_mem _ hu
   have hσh : Units.map (entrywiseHom σ.toRingHom) h = h ^ m :=
-    units_map_entrywiseHom_eq_pow hσ (torusGroup_le_diagonalGroup hh)
+    LieD4.units_map_entrywiseHom_eq_pow hσ (torusGroup_le_diagonalGroup hh)
   rw [map_mul, hσh]
   set v := Units.map (entrywiseHom σ.toRingHom) u with hv
   have hc : h ^ m * v ∈ borelGroup τ K :=
@@ -150,7 +133,7 @@ theorem exists_pow_of_map_posUnipotent [Finite K] {n : ℕ} (hK : Nat.card K = 2
     · rw [Subgroup.card_map_of_injective (MulEquiv.injective _)]
   have hg : ((posUnipotent .G2 K).subgroupOf (adjointGroup .G2 K)).map
       (MulAut.conj g).toMonoidHom = (posUnipotent .G2 K).subgroupOf (adjointGroup .G2 K) := by
-    rwa [map_mulAut_mul, hφ] at hα
+    rwa [map_mul_toMonoidHom, hφ] at hα
   have hgN : (g : ModGL .G2 K) ∈
       Subgroup.normalizer (posUnipotent .G2 K : Set (ModGL .G2 K)) := by
     rw [Subgroup.mem_normalizer_iff]

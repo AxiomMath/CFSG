@@ -45,7 +45,7 @@ theorem le_iff_starImg_le (h : NineCore G M p Q H E k) {A : Subgroup G} (hAH : A
             · rw [Subgroup.subgroupOf_map_subtype]
               exact inf_le_left
             · change (primeComplementCore (G := ↥H) p).map H.subtype ≤ M
-              rw [← CFSG.LocalAnalysis.RankThreeTheoremC.Hyp111.NineEightFour.relPPrimeCore_eq_map
+              rw [← relPPrimeCore_eq_map_self
                 h.prime H]
               exact h.relPPrimeCore_le
 
@@ -152,7 +152,7 @@ private theorem not_le_of_not_dvd_card (s : Setting1417 G M Q H F q) {J : Subgro
   have hOtop' : CFSG.RankThreeCoreUniqueness.Helpers.primeComplementCore
       (G := ↥H) q = ⊤ := hOtop
   have htop : CFSG.Open.relPPrimeCore q H = H := by
-    rw [CFSG.LocalAnalysis.RankThreeTheoremC.Hyp111.NineEightFour.relPPrimeCore_eq_map
+    rw [AGL81C.relPPrimeCore_eq_map_self
       s.qPrime H, hOtop', Subgroup.map_top, Subgroup.range_subtype]
   exact s.not_le (by rw [← htop]; exact s.nine.relPPrimeCore_le)
 

@@ -28,7 +28,7 @@ theorem kF418OuterOn_trialityD4Six :
   obtain ⟨Kf, _, _, σ, hKf, hσ, ⟨e⟩⟩ :=
     exists_mulEquiv_graphFixedRootGroup_card TwistTag.D4 hp hf htw
   have hZ : Subgroup.center (L ⧸ aschbacherSolvableCore 3 L) = ⊥ :=
-    KFacts.center_eq_bot_of_mulEquiv_fwd e.symm (center_graphFixedRootGroup_eq_bot σ.toRingHom)
+    center_eq_bot_congr e.symm (center_graphFixedRootGroup_eq_bot σ.toRingHom)
   have hOTC : KFacts.OutThreeCyclic (L ⧸ aschbacherSolvableCore 3 L) :=
     (KFacts.outThreeCyclic_triality hf hKf hσ).of_mulEquiv e
   set α := KFacts.inducedAutHom L e ⟨b, c.hbL⟩ with hαdef

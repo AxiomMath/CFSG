@@ -33,7 +33,7 @@ theorem rootListProd_nSL_eq_canonicalRep
   induction l with
   | nil => simp [rootListProd, canonicalRep_one]
   | cons β l ih =>
-    rw [List.map_cons, List.prod_cons, canonicalRep_mul_of_charTwo,
+    rw [List.map_cons, List.prod_cons, StandardType.KG87B.canonicalRep_mul_two,
       ← ih fun γ hγ => hl γ (List.mem_cons_of_mem _ hγ),
       ← rootWeylSL2_one_eq_canonicalRep_of_charTwo (hl β List.mem_cons_self)]
     rfl
@@ -58,13 +58,6 @@ theorem units_map_entrywiseHom_mem_subsystemGroup
   exact hle hy
 
 end Twisted
-
-theorem subsystemGroup_le_adjointGroup'
-    {τ : Tag} {L : Type} [Field L] (J : Set (Fin τ.rank)) :
-    subsystemGroup τ L J ≤ adjointGroup τ L :=
-  (Subgroup.closure_le _).2 (by
-    rintro _ ⟨j, -, c, rfl | rfl⟩
-    exacts [xUnit_mem_adjointGroup j c, yUnit_mem_adjointGroup j c])
 
 theorem map_baseChangeGL_subsystemGroup
     {τ : Tag} {R S : Type} [Field R] [Field S] (f : R →+* S)

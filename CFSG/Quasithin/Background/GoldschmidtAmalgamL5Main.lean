@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Background.GoldschmidtAmalgamL5Side
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL5Model
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL4Main
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamNSetup
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -19,7 +21,7 @@ theorem isCentralProduct_QQ_pow_four {R : Type*} [Group R]
     (h : IsCentralProduct₂ R (QuaternionGroup 2) (QuaternionGroup 2)) (r : R) : r ^ 4 = 1 := by
   obtain ⟨A', B', hsup, hcomm, ⟨eA⟩, ⟨eB⟩, -⟩ := h
   have hr : r ∈ A' ⊔ B' := by rw [hsup]; trivial
-  obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute hcomm r hr
+  obtain ⟨a, ha, b, hb, rfl⟩ := sup_eq_mul_of_comm hcomm r hr
   have hab : Commute a b := hcomm a ha b hb
   have hQ4 : ∀ z : QuaternionGroup 2, z ^ 4 = 1 := by decide
   have ha4 : a ^ 4 = 1 := by
@@ -50,10 +52,10 @@ theorem isGoldCaseM12_of_tuple (h : GoldHyp G₁ G₂) {a b s x ρ : D} (hA : AR
   have hv₂ := h.vertex_right
   have hcardT : Nat.card ↥(G₁ ⊓ G₂) = 64 := by rw [← hTeq]; exact hcard
   have hQ₂card : Nat.card ↥(pCoreOf 2 G₂) = 32 := by
-    have := card_eq_of_relIndex_two h.pCoreOf_right_le h.relIndex_pCoreOf_T_right
+    have := card_of_relIndex_two h.pCoreOf_right_le h.relIndex_pCoreOf_T_right
     omega
   have hQ₁card : Nat.card ↥(pCoreOf 2 G₁) = 32 := by
-    have := card_eq_of_relIndex_two h.pCoreOf_left_le h.relIndex_pCoreOf_T_left
+    have := card_of_relIndex_two h.pCoreOf_left_le h.relIndex_pCoreOf_T_left
     omega
   have hQ₂T : pCoreOf 2 G₂ ≤ φ.range := by rw [hrange]; exact h.pCoreOf_right_le
   have hmapN : ((pCoreOf 2 G₂).comap φ).map φ = pCoreOf 2 G₂ := Subgroup.map_comap_eq_self hQ₂T

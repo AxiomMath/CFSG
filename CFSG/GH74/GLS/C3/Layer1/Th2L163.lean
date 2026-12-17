@@ -59,6 +59,7 @@ public import CFSG.LocalAnalysis.OddStandard.Solomon75Goldschmidt
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec3Frattini
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec3Lemma51
 public import CFSG.RankThree.PartTwo.KFacts.K72OmegaL2
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -101,7 +102,7 @@ theorem preuniq_conjugate {M L : Subgroup G} {m : G} (hm : m ∈ M)
     simp
   have hCMK : cmap m (CMK M (conjugate L m)) = CMK M L := by
     unfold CMK
-    rw [cmap_inf, cmap_centralizerSection, hmapM, hmapL, hmapO]
+    rw [Generic.BProg.B3.S3T2L291.cmap_inf, cmap_centralizerSection, hmapM, hmapL, hmapO]
   have htCMK : m * t * m⁻¹ ∈ CMK M L := by
     have hmem : m * t * m⁻¹ ∈ cmap m (CMK M (conjugate L m)) := by
       exact Subgroup.mem_map_of_mem ((MulAut.conj m).toMonoidHom) ht
@@ -112,7 +113,7 @@ theorem preuniq_conjugate {M L : Subgroup G} {m : G} (hm : m ∈ M)
   have hcent := hpre (m * t * m⁻¹) htCMK ht2'
   have hcentMap : (centralizer ({t} : Set G)).map (MulAut.conj m).toMonoidHom =
       centralizer ({m * t * m⁻¹} : Set G) :=
-    CFSG.GH74.GLS.Stage1.Thm2.Recip.map_centralizer_singleton_conj t m
+    map_centralizer_singleton_conj t m
   intro x hx
   have hx' : m * x * m⁻¹ ∈ centralizer ({m * t * m⁻¹} : Set G) := by
     rw [← hcentMap]
@@ -182,7 +183,7 @@ theorem centralizerSection_le_of_nonnormal {M L : Subgroup G}
     infer_instance
   have hO_odd : Odd (Nat.card ↥O) := by
     rw [hO]
-    exact CFSG.GH74.GLS.Stage2.Bender.Thm1.odd_card_pPrimeCoreOf L
+    exact Stage2.Signalizer.L52Two.odd_card_O L
   have hOsub_odd : Odd (Nat.card ↥(O.subgroupOf L)) := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hO_le_L).toEquiv]
     exact hO_odd
@@ -202,7 +203,7 @@ theorem centralizerSection_le_of_nonnormal {M L : Subgroup G}
     · intro k hk
       have hnorm : k ∈ Subgroup.normalizer (O : Set G) := by
         rw [hO]
-        exact CFSG.GH74.GLS.Stage2.Bender.Thm1.le_normalizer_pPrimeCoreOf L hk
+        exact Generic.BProg.B2.SD.TwoA7Geo.le_normalizer_pPrimeCoreOf' L hk
       have hconj : k * o * k⁻¹ ∈ O :=
         (Subgroup.mem_normalizer_iff.mp hnorm o).mp ho
       simpa [commutatorElement_def, mul_assoc] using O.mul_mem hconj (O.inv_mem ho)
@@ -369,7 +370,7 @@ theorem pPrimeCoreOf_le_centralizerSection {M L : Subgroup G}
   · intro l hl
     have hlM : l ∈ M := hL.1 hl
     have hnorm : l ∈ Subgroup.normalizer (pPrimeCoreOf 2 M : Set G) :=
-      CFSG.GH74.GLS.Stage2.Bender.Thm1.le_normalizer_pPrimeCoreOf M hlM
+      Generic.BProg.B2.SD.TwoA7Geo.le_normalizer_pPrimeCoreOf' M hlM
     have hconj : l * o * l⁻¹ ∈ pPrimeCoreOf 2 M :=
       (Subgroup.mem_normalizer_iff.mp hnorm o).mp ho
     have hcomm : l * o * l⁻¹ * o⁻¹ ∈ pPrimeCoreOf 2 M :=
@@ -526,7 +527,7 @@ theorem normalizer_le_of_nonnormal [IsSimpleGroup G] {M L : Subgroup G}
   have : (pLayer ↥M 2 ⊔ pPrimeCore 2 ↥M).Normal := inferInstance
   have hM_Y : M ≤ normalizer (Y : Set G) := by
     rw [hY]
-    exact CFSG.ABGLocalTools.le_normalizer_map_subtype M
+    exact le_normalizer_map_subtype' M
       (pLayer ↥M 2 ⊔ pPrimeCore 2 ↥M)
   have hYn : ∀ m ∈ M, ∀ y ∈ Y, m * y * m⁻¹ ∈ Y := by
     intro m hm y hy
@@ -537,9 +538,9 @@ theorem normalizer_le_of_nonnormal [IsSimpleGroup G] {M L : Subgroup G}
     CFSG.ComponentClassification.CatalogueBPrimeJoin.pLayer_characteristic
   have hNH_layer : normalizer (H : Set G) ≤
       normalizer ((pLayer ↥H 2).map H.subtype : Set G) :=
-    CFSG.Walter.normalizer_le_normalizer_map_of_characteristic (pLayer ↥H 2)
+    fit3_normalizer_le_of_characteristic (pLayer ↥H 2)
   have hNH_core : normalizer (H : Set G) ≤ normalizer (pPrimeCoreOf 2 H : Set G) :=
-    CFSG.Walter.normalizer_le_normalizer_map_of_characteristic (pPrimeCore 2 ↥H)
+    fit3_normalizer_le_of_characteristic (pPrimeCore 2 ↥H)
   have hNH_Y : normalizer (H : Set G) ≤ normalizer (Y : Set G) := by
     have h := (le_inf hNH_layer hNH_core).trans
       (Subgroup.inf_normalizer_le_normalizer_sup
@@ -555,7 +556,7 @@ theorem normalizer_le_of_nonnormal [IsSimpleGroup G] {M L : Subgroup G}
     intro n hn
     have hnL : n ∈ normalizer (L : Set G) := hn
     have hnO : n ∈ normalizer (pPrimeCoreOf 2 L : Set G) :=
-      CFSG.Walter.normalizer_le_normalizer_map_of_characteristic (pPrimeCore 2 ↥L) hn
+      fit3_normalizer_le_of_characteristic (pPrimeCore 2 ↥L) hn
     have hcmapL : cmap n L = L := Subgroup.mem_normalizer_iff_map_conj_eq.mp hnL
     have hcmapO : cmap n (pPrimeCoreOf 2 L) = pPrimeCoreOf 2 L :=
       Subgroup.mem_normalizer_iff_map_conj_eq.mp hnO

@@ -67,14 +67,6 @@ theorem conj_map_trivial_on {L : Subgroup (GLV V)} {x : GLV V} (hx2 : x * x = 1)
     _ = x (x v) := by rw [h2]
     _ = v := h3
 
-theorem eq_one_of_fixes_isCompl {I J : Submodule (ZMod 2) V} (h : IsCompl I J) {g : GLV V}
-    (hI : ∀ v ∈ I, g v = v) (hJ : ∀ v ∈ J, g v = v) : g = 1 := by
-  ext v
-  have hv : v ∈ I ⊔ J := by rw [h.sup_eq_top]; exact Submodule.mem_top
-  obtain ⟨a, ha, b, hb, rfl⟩ := Submodule.mem_sup.1 hv
-  rw [map_add, hI a ha, hJ b hb]
-  simp
-
 theorem mul_comm_of_isCompl_fixes {I J : Submodule (ZMod 2) V} (h : IsCompl I J) {a b : GLV V}
     (haI : ∀ v ∈ I, a v ∈ I) (hbJ : ∀ v ∈ J, b v ∈ J)
     (haJ : ∀ v ∈ J, a v = v) (hbI : ∀ v ∈ I, b v = v) : a * b = b * a := by

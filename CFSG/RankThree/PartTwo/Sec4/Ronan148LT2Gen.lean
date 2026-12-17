@@ -6,6 +6,8 @@ public import CFSG.RankThree.PartTwo.KFacts.KS21Mult
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148LValid
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148SNoCQ
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowVTools
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -40,13 +42,13 @@ theorem card_theta_ne_1080 {S : Type} [Group S] [Finite S] (hs : IsSimpleGroup S
   · exact Sec13.Item131bProof.card_ne_of_isSLThreePi hSL h1080
   · exact hA6 K hK hcc.isQuasisimple hsn
       ((isTripleCover_iff_isExtOf (isQuasisimple_theta_quot hcc.isQuasisimple)
-        (center_alternatingGroup_eq_bot (by norm_num))).2 hA6')
+        (center_alt_bot (by norm_num))).2 hA6')
   all_goals
     have hcard : Nat.card (K ⧸ aschbacherSolvableCore 3 K) =
         Nat.card N * Nat.card ((K ⧸ aschbacherSolvableCore 3 K) ⧸ N) :=
       (Subgroup.card_eq_card_quotient_mul_card_subgroup N).trans (mul_comm _ _)
     rw [Nat.card_congr eN.toEquiv, Nat.card_congr eQ.toEquiv, hZ3, h1080] at hcard
-  · rw [KFacts.KS14.card_alternatingGroup_fin (by norm_num)] at hcard
+  · rw [card_altGroup (by norm_num)] at hcard
     norm_num [Nat.factorial] at hcard
   · rw [KFacts.KS14.card_nativeM22] at hcard
     norm_num at hcard

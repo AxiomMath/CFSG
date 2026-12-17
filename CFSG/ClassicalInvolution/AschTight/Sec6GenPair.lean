@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.AschTight.Sec6GenAPI
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 

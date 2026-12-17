@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotHR8Kind
 import CFSG.LocalAnalysis.SeitzReduction.CentralizerComponents
+import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma34Basic
 
 public section
 
@@ -27,7 +28,7 @@ theorem swapAlternative_of_neighbourRowOmega (hO : pPrimeCore 2 Y = ⊥) {s : Y}
       ((CFSG.ComponentClassification.AssemblyBPredicates.isComponentOf_iff_open _ _).2 hD)
   obtain ⟨-, Kc, hKc, -, hDKK, -, -, -, hswap⟩ :=
     CFSG.SeitzReduction.exists_isComponent_orbit_of_isComponent_centralizer hO hs2 hDs hDc
-  have hDperf : ⁅D, D⁆ = D := SymplecticPilot.commutator_eq_self_of_isQuasisimple hD.2.2
+  have hDperf : ⁅D, D⁆ = D := AGLEmbedding.commutator_eq_self_of_open_isQuasisimple hD.2.2
   have hD1 : D ≠ ⊥ := CFSG.SeitzReduction.ne_bot_of_isQuasisimple hD.2.2
   have hne : Kc.map (MulAut.conj s).toMonoidHom ≠ Kc := by
     intro hKt

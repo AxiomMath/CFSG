@@ -45,14 +45,11 @@ theorem maskAB_bits : ∀ a < 6, ∀ b < 6, ∀ i < 24,
 theorem maskAB_synd : ∀ a < 6, ∀ b < 6, a ≠ b → syndM (maskAB a b) = 0 := by
   decide +kernel
 
-theorem toAdd_eY_apply (Y : Finset (Fin 24)) (i : Fin 24) :
-    Multiplicative.toAdd (eY Y) i = if i ∈ Y then 1 else 0 := toAdd_eY Y i
-
 theorem eY_colF_union_mem (a b : Fin 6) (hab : a ≠ b) : eY (colF a ∪ colF b) ∈ golayC := by
   have h : eY (colF a ∪ colF b) = Multiplicative.ofAdd (bvec 24 (maskAB a b)) := by
     apply Multiplicative.toAdd.injective
     funext i
-    rw [toAdd_eY_apply, toAdd_ofAdd, bvec_apply]
+    rw [ASVolI.ChH.toAdd_eY, toAdd_ofAdd, bvec_apply]
     have hb := maskAB_bits a a.2 b b.2 i i.2
     have hi : i ∈ colF a ∪ colF b ↔ ((i : ℕ) / 4 = a ∨ (i : ℕ) / 4 = b) := by
       rw [Finset.mem_union, mem_colF, mem_colF]

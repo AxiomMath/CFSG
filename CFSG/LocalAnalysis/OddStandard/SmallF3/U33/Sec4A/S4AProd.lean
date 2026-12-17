@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AC0A
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AGen
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -11,57 +12,32 @@ open Subgroup
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ lam rho tau : G}
 
-private theorem tau_ne_one (h : Ctx t L S x₁ x₂ lam rho tau) : tau ≠ 1 := by
-  intro h1
-  apply h.tau_not_mem
-  rw [h1]
-  exact Subgroup.mem_sup_left (twoCore t).one_mem
-
-private theorem tau_mem_invCent (h : Ctx t L S x₁ x₂ lam rho tau) : tau ∈ invCent t :=
-  h.le_invCent h.tau_mem
-
-private theorem t_mem_S (h : Ctx t L S x₁ x₂ lam rho tau) : t ∈ S := by
+public theorem t_mem_S (h : Ctx t L S x₁ x₂ lam rho tau) : t ∈ S := by
   rw [h.S_eq]
   exact Subgroup.mem_sup_left h.hyp.mem_twoCore
 
-private theorem zpowers_t_le_S (h : Ctx t L S x₁ x₂ lam rho tau) : zpowers t ≤ S :=
+public theorem zpowers_t_le_S (h : Ctx t L S x₁ x₂ lam rho tau) : zpowers t ≤ S :=
   Subgroup.zpowers_le.mpr (t_mem_S h)
 
-private theorem zpowers_t_eq_one_or (h : Hyp G t L) {p : G} (hp : p ∈ zpowers t) :
-    p = 1 ∨ p = t := by
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hp
-  have ht : t * t = 1 := t_mul_self h
-  have ht2 : t ^ (2 : ℤ) = 1 := by rw [zpow_two, ht]
-  rcases Int.even_or_odd' k with ⟨m, hm | hm⟩
-  · left
-    rw [← hk, hm, zpow_mul, ht2, one_zpow]
-  · right
-    rw [← hk, hm, zpow_add, zpow_mul, ht2, one_zpow, one_mul, zpow_one]
-
-private theorem zpowers_t_sq (h : Hyp G t L) {p : G} (hp : p ∈ zpowers t) : p * p = 1 := by
-  rcases zpowers_t_eq_one_or h hp with rfl | rfl
-  · rw [one_mul]
-  · exact t_mul_self h
-
-private theorem t_commute_S (h : Ctx t L S x₁ x₂ lam rho tau) {g : G} (hg : g ∈ S) :
+public theorem t_commute_S (h : Ctx t L S x₁ x₂ lam rho tau) {g : G} (hg : g ∈ S) :
     t * g = g * t :=
   (mem_invCent_iff.mp (h.le_invCent hg)).symm
 
-private theorem zpowers_t_commute_S (h : Ctx t L S x₁ x₂ lam rho tau) {p : G}
+public theorem zpowers_t_commute_S (h : Ctx t L S x₁ x₂ lam rho tau) {p : G}
     (hp : p ∈ zpowers t) {g : G} (hg : g ∈ S) : p * g = g * p := by
   have hc : Commute t g := t_commute_S h hg
   obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hp
   rw [← hk]
   exact hc.zpow_left k
 
-private theorem t_mul_t_mul (h : Ctx t L S x₁ x₂ lam rho tau) (v : G) :
+public theorem t_mul_t_mul (h : Ctx t L S x₁ x₂ lam rho tau) (v : G) :
     t * (t * v) = v := by
-  rw [← mul_assoc, t_mul_self h.hyp, one_mul]
+  rw [← mul_assoc, S4B.p12a_hyp_t_sq h.hyp, one_mul]
 
 theorem m12Rel_of_ctx (h : Ctx t L S x₁ x₂ lam rho tau) (h44 : tau ^ 2 = 1) :
     M12Rel x₁ x₂ lam tau :=
   { toWreathRel := h.wreath
-    ord_tau := orderOf_eq_prime h44 (tau_ne_one h)
+    ord_tau := orderOf_eq_prime h44 (tau_ne_one_of h)
     comm_lam_tau := h.tau_lam.symm
     tau_x₁ := h.tau_x₁
     tau_x₂ := h.tau_x₂ }
@@ -128,7 +104,7 @@ theorem mem_m12Grp_or_mul (h : Ctx t L S x₁ x₂ lam rho tau) (h43 : twoCore t
     rw [ha1]
     simpa using hm
   · right
-    rw [hat, ← mul_assoc, t_mul_self h.hyp, one_mul]
+    rw [hat, ← mul_assoc, S4B.p12a_hyp_t_sq h.hyp, one_mul]
     exact hm
 
 theorem normalIn_inf_m12Grp (h : Ctx t L S x₁ x₂ lam rho tau) {V : Subgroup G}
@@ -231,7 +207,7 @@ theorem eq_sup_inf_of_t_mem (h : Ctx t L S x₁ x₂ lam rho tau) (h43 : twoCore
     have hx' : x ∈ zpowers t ⊓ m12Grp x₁ x₂ lam tau := ⟨hxz, hxVM.2⟩
     rw [(S_eq_prod_of h h43 h44).2] at hx'
     exact Subgroup.mem_bot.mp hx'
-  have hcard := card_sup_of_commute (P := zpowers t) (Q := V ⊓ m12Grp x₁ x₂ lam tau)
+  have hcard := card_sup_of_commute (A := zpowers t) (B := V ⊓ m12Grp x₁ x₂ lam tau)
     hcomm hinf
   nth_rewrite 1 [hVeq]
   rw [hcard, Nat.card_zpowers, h.hyp.ord_t]
@@ -261,7 +237,7 @@ theorem isElemAbelian_sup_zpowers (h : Ctx t L S x₁ x₂ lam rho tau) {V : Sub
     intro a ha b hb
     exact (zpowers_t_commute_S h hb (hVS ha)).symm
   refine ⟨?_, ?_⟩
-  · exact isMulCommutative_sup_of_commute hcomm hV.1 inferInstance
+  · exact isMulCommutative_sup_of_elementwise_commute hcomm hV.1 inferInstance
   · intro x hx
     obtain ⟨v, hv, p, hp, rfl⟩ := (mem_sup_iff_of_commute hcomm).mp hx
     have hp2 : p ^ 2 = 1 := by
@@ -283,7 +259,18 @@ theorem card_sup_zpowers_of_t_not_mem (h : Ctx t L S x₁ x₂ lam rho tau) {V :
     rcases zpowers_t_eq_one_or h.hyp hx.2 with hx1 | hxt
     · rw [hx1]
     · exact absurd (hxt ▸ hx.1) htV
-  have hcard := card_sup_of_commute (P := V) (Q := zpowers t) hcomm hinf
+  have hcard := card_sup_of_commute (A := V) (B := zpowers t) hcomm hinf
   rw [hcard, Nat.card_zpowers, h.hyp.ord_t, Nat.mul_comm]
+
+end CFSG.OddStandard.SmallF3.HarrisU33.S4A
+
+end
+
+namespace CFSG.OddStandard.SmallF3.HarrisU33.S4A
+open Subgroup
+variable {G : Type} [Group G] [Finite G] {t : G} {L : Subgroup G} {S : Subgroup G} {x₁ : G} {x₂ : G} {lam : G} {rho : G} {tau : G}
+
+public lemma t_commute_tau (h : Ctx t L S x₁ x₂ lam rho tau) : Commute t tau :=
+  (mem_invCent_iff.mp (h.le_invCent h.tau_mem)).symm
 
 end CFSG.OddStandard.SmallF3.HarrisU33.S4A

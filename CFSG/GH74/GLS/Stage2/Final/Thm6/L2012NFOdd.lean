@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Final.Thm6.L2012NFTypes
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -59,9 +62,9 @@ theorem centralizes_oddCore_of_F {z u : G} (hu : u ∈ Cen z) (hu2 : u * u = 1)
     calc c * c = a⁻¹ * (a * c * c) := by group
       _ = a⁻¹ * a := by rw [← this]
       _ = 1 := by group
-  have hodd : Odd (orderOf c) := CFSG.GH74.GLS.Stage2.Final.Thm6.L20.odd_orderOf_of_mem_pPrimeCoreOf
-    (F := Cen z) (F20_le_OddCore z hcFm)
-  have hc1 : c = 1 := eq_one_of_sq_odd_nf hcc hodd
+  have hodd : Odd (orderOf c) := LU.Local.odd_orderOf_pPrimeCoreOf
+    (X := Cen z) (F20_le_OddCore z hcFm)
+  have hc1 : c = 1 := eq_one_of_mul_self_of_odd_orderOf hcc hodd
   have : a' = a := by rw [h2, hc1, mul_one]
   calc u * a = (u * a * u⁻¹) * u := by group
     _ = a * u := by rw [← ha', this]
@@ -74,13 +77,9 @@ section NF
 variable {G : Type} [Group G] [Finite G] {z : G} {S : Subgroup G} {ε : Bool} {q : ℕ}
   {L₁ L₂ : Subgroup (CentralizerBar z)} {K₁ K₂ : Subgroup G}
 
-omit [Finite G] in
-theorem barOf_mono {K K' : Subgroup G} (h : K ≤ K') : barOf z K ≤ barOf z K' :=
-  Subgroup.map_mono (fun _ hx => Subgroup.mem_subgroupOf.2 (h (Subgroup.mem_subgroupOf.1 hx)))
-
 theorem NFCtx.LC_decomp (h : NFCtx G z S ε q L₁ L₂ K₁ K₂) {l : G} (hl : l ∈ LC z) :
     ∃ a ∈ OddCore z, ∃ k ∈ Em (Cen z), l = a * k := by
-  have hlC : l ∈ Cen z := LC_le_Cen z hl
+  have hlC : l ∈ Cen z := Stage1.Main.lc_le_cen z hl
   have hb : toBar z ⟨l, hlC⟩ ∈ LBar z := ⟨⟨l, hlC⟩, Subgroup.mem_subgroupOf.mpr hl, rfl⟩
   have hK₁ : K₁ ≤ Em (Cen z) := h.comp.layer ▸ le_sup_left
   have hK₂ : K₂ ≤ Em (Cen z) := h.comp.layer ▸ le_sup_right
@@ -110,9 +109,6 @@ theorem NFCtx.swapper_ne_z (h : NFCtx G z S ε q L₁ L₂ K₁ K₂) {y : G} (h
         exact hc))
   exact h.pair.ne (hfix.symm.trans h1)
 
-
-omit [Finite G] in
-theorem isConj_conj_self (z g : G) : IsConj z (g * z * g⁻¹) := isConj_iff.2 ⟨g, rfl⟩
 
 theorem NFCtx.exists_g (h : NFCtx G z S ε q L₁ L₂ K₁ K₂) {y : G} (hy : y ∈ Cen z) (hyconj : IsConj z y) :
     ∃ g : G, zc z g = y ∧ g * z * g⁻¹ ∈ S := by
@@ -178,7 +174,7 @@ theorem NFCtx.partner_swaps (h : NFCtx G z S ε q L₁ L₂ K₁ K₂) {y : G} (
     rw [e] at this
     apply h.z1
     rw [this]; group
-  have ht₁conj : IsConj z t₁ := isConj_conj_self z g
+  have ht₁conj : IsConj z t₁ := ComponentClassification.Foote47.isConj_conj z g
   have hLC : t₁ ∉ LC z := by
     intro hLC
     have hbar : toBar z ⟨t₁, ht₁C⟩ ∈ L₁ ⊔ L₂ := by
@@ -199,26 +195,19 @@ theorem NFCtx.partner_swaps (h : NFCtx G z S ε q L₁ L₂ K₁ K₂) {y : G} (
   exact hx.x_nonCentral (isCentralInvolution_of_conj' h.ctx.central (hc1.trans hc4.symm))
 
 
-omit [Finite G] in
-theorem mul_self_eq_one_of_conj' {z y : G} (hz2 : z * z = 1) (h : IsConj z y) : y * y = 1 := by
-  obtain ⟨c, hc⟩ := isConj_iff.mp h
-  rw [← hc]
-  calc c * z * c⁻¹ * (c * z * c⁻¹) = c * (z * z) * c⁻¹ := by group
-    _ = 1 := by rw [hz2]; group
-
 theorem NFCtx.inverts_of_S (h11 : Lemma20_11) {k : Kind} {M : Subgroup G} (hF : Fail20 G z k S M)
     (hMC : M = Cen z) (hT : TypeCl z k S) (h : NFCtx G z S ε q L₁ L₂ K₁ K₂) {y : G} (hyS : y ∈ S)
     (hyconj : IsConj z y) (hysw : Swaps z y L₁ L₂) : ∀ f ∈ F20 z, y * f * y⁻¹ = f⁻¹ := by
   have hz2 := h.z2
   have hyC : y ∈ Cen z := h.SC hyS
-  have hy2 : y * y = 1 := mul_self_eq_one_of_conj' hz2 hyconj
+  have hy2 : y * y = 1 := mul_self_eq_one_of_isConj hz2 hyconj
   obtain ⟨g, hzcg, htS⟩ := h.exists_g hyC hyconj
   have hyne : y ≠ z := h.swapper_ne_z hysw
   have hynot : y ∉ zpowers z := by
     intro hmem
     rcases eq_one_or_eq_of_mem_zpowers hz2 hmem with h1 | h1
     · rw [h1] at hyconj
-      have h3 := orderOf_eq_two_of_conj h.ctx.orderOf_z hyconj
+      have h3 := y4aTypes_orderOf h.ctx.orderOf_z hyconj
       rw [orderOf_one] at h3
       omega
     · exact hyne h1
@@ -232,8 +221,8 @@ theorem NFCtx.inverts_of_S (h11 : Lemma20_11) {k : Kind} {M : Subgroup G} (hF : 
   have hfix : ∀ e ∈ F20 z, y * e * y⁻¹ = e → e = 1 := by
     intro e he hye
     have heA : e ∈ OddCore z := F20_le_OddCore z he
-    have hodd : Odd (orderOf e) := CFSG.GH74.GLS.Stage2.Final.Thm6.L20.odd_orderOf_of_mem_pPrimeCoreOf
-      (F := Cen z) heA
+    have hodd : Odd (orderOf e) := LU.Local.odd_orderOf_pPrimeCoreOf
+      (X := Cen z) heA
     have heC : e ∈ Cen (zc z g) := by
       rw [hzcg, Subgroup.mem_centralizer_singleton_iff]
       calc e * y = (y * e * y⁻¹) * y := by rw [hye]
@@ -251,14 +240,14 @@ theorem NFCtx.inverts_of_S (h11 : Lemma20_11) {k : Kind} {M : Subgroup G} (hF : 
     rw [hbot] at this
     exact Subgroup.mem_bot.mp this
   intro f hf
-  exact inverted_of_fixed_point_free hy2 (fun e he => F20_conj_mem z hyC he) hfix f hf
+  exact inverts_of_fixedPointFree hy2 (fun e he => F20_conj_mem z hyC he) hfix f hf
 
 
 theorem NFCtx.swapper_inverts_F (h11 : Lemma20_11) {k : Kind} {M : Subgroup G} (hF : Fail20 G z k S M)
     (hMC : M = Cen z) (hT : TypeCl z k S) (h : NFCtx G z S ε q L₁ L₂ K₁ K₂) {v : G} (hvC : v ∈ Cen z)
     (hv : IsConj z v) (hsw : Swaps z v L₁ L₂) : ∀ f ∈ F20 z, v * f * v⁻¹ = f⁻¹ := by
-  have hv2 := mul_self_eq_one_of_conj' h.z2 hv
-  have hvo : orderOf v = 2 := orderOf_eq_two_of_conj h.ctx.orderOf_z hv
+  have hv2 := mul_self_eq_one_of_isConj h.z2 hv
+  have hvo : orderOf v = 2 := y4aTypes_orderOf h.ctx.orderOf_z hv
   obtain ⟨kk, hkk, hmem⟩ := exists_conj_mem_S h.ctx.sylow hvC hvo
   set y := kk⁻¹ * v * kk with hy
   have hySw : Swaps z y L₁ L₂ := by
@@ -303,7 +292,7 @@ theorem NFCtx.good_centralizes_F (h11 : Lemma20_11) {k : Kind} {M : Subgroup G} 
   have hsinv := h.swapper_inverts_F h11 hF hMC hT (h.SC hsS) hsconj hssw
   have hgS : u * s ∈ S := S.mul_mem huS hsS
   obtain ⟨l, hlLC, hlconj⟩ := hx.coset (u * s) (Subgroup.mem_sup_right hgS)
-  have hlC : l ∈ Cen z := LC_le_Cen z hlLC
+  have hlC : l ∈ Cen z := Stage1.Main.lc_le_cen z hlLC
   have hvC : u * s * l ∈ Cen z := (Cen z).mul_mem ((Cen z).mul_mem huC (h.SC hsS)) hlC
   have hvsw : Swaps z (u * s * l) L₁ L₂ :=
     swaps_mul_LC h.pair (swaps_mul_of_not_swaps h.pair huC hnsw hssw) hlLC
@@ -344,8 +333,8 @@ theorem NFCtx.good_centralizes_F (h11 : Lemma20_11) {k : Kind} {M : Subgroup G} 
     have h1 : a * (a * f * a⁻¹) * a⁻¹ = f := ((huf _ hf').symm).trans (hstepa f hf)
     calc f * (a * a) = (a * (a * f * a⁻¹) * a⁻¹) * (a * a) := by rw [h1]
       _ = (a * a) * f := by group
-  have hodda : Odd (orderOf a) := CFSG.GH74.GLS.Stage2.Final.Thm6.L20.odd_orderOf_of_mem_pPrimeCoreOf
-    (F := Cen z) haA
+  have hodda : Odd (orderOf a) := LU.Local.odd_orderOf_pPrimeCoreOf
+    (X := Cen z) haA
   have haaA : a * a ∈ OddCore z := (OddCore z).mul_mem haA haA
   have haaF : a * a ∈ F20 z := oddCore_centralizer_le_F z haaA ha2
   have haF : a ∈ F20 z := by

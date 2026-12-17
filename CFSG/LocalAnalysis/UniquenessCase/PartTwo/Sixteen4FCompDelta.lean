@@ -48,11 +48,11 @@ theorem s16f_delta_lt_of_nonthin (hK : K_NonthinFixHalfRows) (D : Data G)
       have hz := s16h_delta15_eq_zero_of_inf_fixV D hV rfl hfix
       omega
     · exact delta15_lt_of_fix_half D h.hyp151
-        (hK.1 (Vtil ⊥ V hV) (s15_Infra_vtil_sq_eq_one ⊥ V hV) (lBar ⊥ V hV L)
+        (hK.1 (Vtil ⊥ V hV) (s15_LP_vtil_sq_eq_one ⊥ V hV) (lBar ⊥ V hV L)
           hcomp.2.2 hnt hsum)
         (by omega)
     · exact delta15_lt_of_fix_half D h.hyp151
-        (hK.2 (Vtil ⊥ V hV) (s15_Infra_vtil_sq_eq_one ⊥ V hV) (lBar ⊥ V hV L) _
+        (hK.2 (Vtil ⊥ V hV) (s15_LP_vtil_sq_eq_one ⊥ V hV) (lBar ⊥ V hV L) _
           hcomp.2.2 hnt hirr h135)
         (by omega)
   · exact s16c34_delta_lt_gamma_of_ne_bot D h h0 hγ

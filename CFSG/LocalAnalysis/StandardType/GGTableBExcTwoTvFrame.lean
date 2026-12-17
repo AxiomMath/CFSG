@@ -11,16 +11,6 @@ open CFSG CFSG.Assembly CFSG.Blueprint.Chevalley TableB TableBSymp Matrix
 
 namespace TableBExcTwoTv
 
-theorem ggCenterPrime_of_mulEquiv_tv {p : ℕ} {R R' : Type} [Group R] [Group R'] (e : R ≃* R')
-    (h : GGCenterPrime p R') : GGCenterPrime p R := by
-  intro L' _ _ ψ hψ hker hperf
-  have hker' : (e.toMonoidHom.comp ψ).ker ≤ Subgroup.center L' := by
-    intro l hl
-    have hl' : e (ψ l) = 1 := hl
-    have h1 : ψ l = 1 := (e.map_eq_one_iff).mp hl'
-    exact hker (MonoidHom.mem_ker.mpr h1)
-  exact h L' (e.toMonoidHom.comp ψ) (e.surjective.comp hψ) hker' hperf
-
 theorem ggNoTransvectionSCr_of_frameTorus {n r : ℕ} {R : Type} [Group R] {I : Set (MulAut R)}
     (hI : I ⊆ Set.range (MulAut.conj : R →* MulAut R)) (hZ : Subgroup.center R = ⊥)
     (hcp : GGCenterPrime 3 R) {t : Multiplicative (Fin n → ZMod 3) →* R}

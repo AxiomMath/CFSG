@@ -373,3 +373,98 @@ theorem hypTorus_le_hypBorel (h : UnitaryFieldData p f K) : hypTorus h r ε ≤ 
   exact blockTriangular_diagonal _
 
 end CFSG.ClassicalGroups.UnitaryFlag
+
+end
+
+namespace CFSG.ASVolI
+open Matrix
+open CFSG.ClassicalGroups.UnitaryFlag
+open scoped Pointwise
+variable {K : Type} [Field K]
+
+public theorem burnsideF4h_clu_smul_eq_iff {ι : Type} [Fintype ι] [DecidableEq ι] (g : GL ι K)
+    (W : Submodule K (ι → K)) :
+    g • W = W ↔ ∀ v, (g : Matrix ι ι K) *ᵥ v ∈ W ↔ v ∈ W := by
+  constructor
+  · intro hgW v
+    constructor
+    · intro hgv
+      rw [← hgW] at hgv
+      obtain ⟨b, hb, hbv⟩ := (Submodule.mem_smul_pointwise_iff_exists _ _ W).mp hgv
+      have : b = v := by
+        have h1 : (g : Matrix ι ι K) *ᵥ b = (g : Matrix ι ι K) *ᵥ v := hbv
+        have h2 := congrArg (fun x => ((g⁻¹ : GL ι K) : Matrix ι ι K) *ᵥ x) h1
+        simpa only [mulVec_mulVec, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+          one_mulVec] using h2
+      rw [← this]
+      exact hb
+    · intro hv
+      have : g • v ∈ g • W := Submodule.smul_mem_pointwise_smul v g W hv
+      rw [hgW] at this
+      exact this
+  · intro H
+    refine smul_eq_of_mulVec_mem (fun v hv => (H v).2 hv) (fun v hv => ?_)
+    refine (H _).1 ?_
+    rw [mulVec_mulVec, ← Units.val_mul, mul_inv_cancel, Units.val_one, one_mulVec]
+    exact hv
+
+end CFSG.ASVolI
+
+namespace CFSG.LocalAnalysis.UniquenessCase.UC22
+open CFSG.ClassicalGroups.UnitaryFlag
+open CFSG.LocalAnalysis.ComponentInitial (UnitaryFieldData)
+set_option linter.unusedSectionVars false
+variable {n : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 n K)
+
+public theorem u5_torus_d {a : Fin 2 → Kˣ} {d : Fin 1 → Kˣ} (hp : torusRatio h a d = 1)
+    (k : Fin 1) : (d k : K) = (∏ i, (a i : K) / h.bar (a i))⁻¹ := by
+  rw [torusRatio] at hp
+  have := eq_inv_of_mul_eq_one_right hp
+  rw [Fin.prod_univ_one] at this
+  rw [Fin.fin_one_eq_zero k]
+  exact this
+
+end CFSG.LocalAnalysis.UniquenessCase.UC22
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719
+open CFSG.ClassicalGroups.UnitaryFlag
+open CFSG.LocalAnalysis.ComponentInitial
+open Matrix
+variable {f : ℕ} {L : Type} [Field L]
+
+public theorem card_comm_pow_prod_zpowers {h : UnitaryFieldData 2 f L} {p : ℕ}
+    {t₀ : Lˣ} {y₀ : hypSU h 1 0} (ht₀ : orderOf t₀ = p) (hy₀ : orderOf y₀ = p) :
+    Nat.card ((Subgroup.zpowers t₀).prod (Subgroup.zpowers y₀)) = p ^ 2 ∧
+      (∀ a b : (Subgroup.zpowers t₀).prod (Subgroup.zpowers y₀), a * b = b * a) ∧
+      ∀ a : (Subgroup.zpowers t₀).prod (Subgroup.zpowers y₀), a ^ p = 1 := by
+  have hcard : Nat.card ((Subgroup.zpowers t₀).prod (Subgroup.zpowers y₀)) = p ^ 2 := by
+    rw [Nat.card_congr (Subgroup.prodEquiv (Subgroup.zpowers t₀)
+      (Subgroup.zpowers y₀)).toEquiv, Nat.card_prod, Nat.card_zpowers, Nat.card_zpowers,
+      ht₀, hy₀, pow_two]
+  have hcomm : ∀ a b : (Subgroup.zpowers t₀).prod (Subgroup.zpowers y₀), a * b = b * a := by
+    intro a b
+    apply Subtype.ext
+    apply Prod.ext
+    · change (a : Lˣ × hypSU h 1 0).1 * (b : Lˣ × hypSU h 1 0).1 =
+        (b : Lˣ × hypSU h 1 0).1 * (a : Lˣ × hypSU h 1 0).1
+      obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp (Subgroup.mem_prod.mp a.2).1
+      obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp (Subgroup.mem_prod.mp b.2).1
+      rw [← hm, ← hn, zpow_mul_comm]
+    · change (a : Lˣ × hypSU h 1 0).2 * (b : Lˣ × hypSU h 1 0).2 =
+        (b : Lˣ × hypSU h 1 0).2 * (a : Lˣ × hypSU h 1 0).2
+      obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp (Subgroup.mem_prod.mp a.2).2
+      obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp (Subgroup.mem_prod.mp b.2).2
+      rw [← hm, ← hn, zpow_mul_comm]
+  have hpow : ∀ a : (Subgroup.zpowers t₀).prod (Subgroup.zpowers y₀), a ^ p = 1 := by
+    intro a
+    apply Subtype.ext
+    apply Prod.ext
+    · change (a : Lˣ × hypSU h 1 0).1 ^ p = (1 : Lˣ)
+      rw [← orderOf_dvd_iff_pow_eq_one]
+      exact (orderOf_dvd_of_mem_zpowers (Subgroup.mem_prod.mp a.2).1).trans (by rw [ht₀])
+    · change (a : Lˣ × hypSU h 1 0).2 ^ p = (1 : hypSU h 1 0)
+      rw [← orderOf_dvd_iff_pow_eq_one]
+      exact (orderOf_dvd_of_mem_zpowers (Subgroup.mem_prod.mp a.2).2).trans (by rw [hy₀])
+  exact ⟨hcard, hcomm, hpow⟩
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.W172D3
 public import CFSG.LocalAnalysis.WeakClosure81.W172Lemma229
 public import CFSG.LocalAnalysis.WeakClosure81.W172LiftRank
 public import CFSG.LocalAnalysis.WeakClosure81.W172Two5
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 

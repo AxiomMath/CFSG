@@ -5,6 +5,9 @@ public import CFSG.GH74.GLS.C3.Layer1.Back91
 public import CFSG.GH74.GLS.C3.Layer1.St1PumpClass
 public import CFSG.GH74.GLS.C3.Layer1.St1PumpCalc
 public import CFSG.GH74.GLS.C3.Layer1.St1RigGen
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.Order.Monotone.Basic
 
 public section
 
@@ -15,23 +18,9 @@ open Subgroup CFSG CFSG.ABGLocalTools CFSG.GH74.GLS CFSG.GH74.GLS.TwoThin
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem ordA_one_strictMono : StrictMono (fun k : ℕ => 2 * k * (k + 1) * (2 * k + 1)) := by
-  apply strictMono_nat_of_lt_succ
-  intro n
-  show 2 * n * (n + 1) * (2 * n + 1) < 2 * (n + 1) * (n + 1 + 1) * (2 * (n + 1) + 1)
-  nlinarith [Nat.zero_le n, sq_nonneg n]
-
-theorem ordA_one_inj {q q' : ℕ} (hq : Odd q) (hq' : Odd q') (h : Open.ordA 1 q = Open.ordA 1 q') :
-    q = q' := by
-  obtain ⟨k, rfl⟩ := hq
-  obtain ⟨k', rfl⟩ := hq'
-  rw [PumpClass.ordA_one_odd, PumpClass.ordA_one_odd] at h
-  have := ordA_one_strictMono.injective h
-  omega
-
 theorem ordA_one_ne_2520 {q : ℕ} (hq : Odd q) : Open.ordA 1 q ≠ 2520 := by
   obtain ⟨k, rfl⟩ := hq
-  rw [PumpClass.ordA_one_odd]
+  rw [ClassicalInvolution.Q3.PhilipHall.Thm3Step.S7G23.ordA_one_odd]
   intro h
   have hk : k ≤ 10 := by
     by_contra hk
@@ -47,10 +36,6 @@ theorem card_kBar_of_hasL2Model {K : Subgroup G} {m : ℕ}
   have := GH74.card_of_lieModel_PSL (n := 2) (by norm_num) hL
   rw [hq] at this
   exact this
-
-theorem card_alt7 : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-  decide
 
 omit [Finite G] in
 theorem card_kBar_of_alt7 {K : Subgroup G} (h : Nonempty (kBar K ≃* alternatingGroup (Fin 7))) :
@@ -110,7 +95,7 @@ theorem sup_eq_of_hasL2Model {I J : Subgroup G} (hIJ : I ≤ J) {r : ℕ}
     exact hle
   have hsurj' : Function.Surjective φ := MonoidHom.range_eq_top.mp hrange
   apply le_antisymm
-  · exact sup_le hIJ (Thm1.pPrimeCoreOf_le_self J)
+  · exact sup_le hIJ (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le J)
   · intro k hk
     obtain ⟨c, hc⟩ := hsurj' (QuotientGroup.mk' (pPrimeCore 2 ↥J) ⟨k, hk⟩)
     have h1 : QuotientGroup.mk' (pPrimeCore 2 ↥J) (Subgroup.inclusion hIJ c) =
@@ -129,7 +114,7 @@ theorem isSimple_of_inU2
   obtain ⟨-, h⟩ := hU
   rcases h with h | h | h
   · exact Back.isSimpleGroup_of_hasL2Model h
-  · exact Back.isSimpleGroup_of_alt7 h
+  · exact isSimpleGroup_of_A7 h
   · exact absurd h hno
 
 theorem J_class
@@ -148,10 +133,10 @@ theorem J_class
   have hs : IsSimpleGroup (kBar J) := by
     rcases hshape with h | h
     · exact Back.isSimpleGroup_of_hasL2Model h
-    · exact Back.isSimpleGroup_of_alt7 h
+    · exact isSimpleGroup_of_A7 h
   refine ⟨hU, ?_, hs⟩
   intro hC
-  have hcen : center (kBar J) = ⊥ := center_eq_bot_of_isSimple hs hq
+  have hcen : center (kBar J) = ⊥ := Quasithin.H13.A5.center_eq_bot_of_isSimple_of_isQuasisimple hs hq
   have hno : ¬ IsL34Quotient (kBar J) := fun hl =>
     hL34 G hG.gen4 f J hf2 hJc
       ⟨hl, by rw [hcen]; exact isElementaryAbelian_bot, by rw [hcen, Subgroup.card_bot]; norm_num⟩
@@ -163,7 +148,7 @@ theorem J_class
   have hodd : Odd (p ^ f') := isFM9_odd hfm
   have hcard := GH74.card_of_lieModel_PSL (n := 2) (by norm_num) hL
   rcases hshape with h | h
-  · have heq : p ^ f' = r ^ 2 := ordA_one_inj hodd hrodd.pow (hcard.symm.trans
+  · have heq : p ^ f' = r ^ 2 := ComponentClassification.GSThmB.Catalog7Std.Om8.eq_of_ordA_one_eq_odd hodd hrodd.pow (hcard.symm.trans
       (card_kBar_of_hasL2Model h))
     rw [heq] at hfm
     exact not_isFM9_sq hr5 hfm

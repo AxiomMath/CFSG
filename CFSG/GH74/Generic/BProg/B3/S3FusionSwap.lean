@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.Generic.BProg.B3.S3FusionSD
+import CFSG.Shared.Mathlib.NumberTheory.Height.NumberField_3
 
 public section
 
@@ -86,7 +87,7 @@ theorem exists_split (hS : SData X Kb u SX) {R : Subgroup X} (hRperf : ⁅R, R�
     (hRle : ∀ l ∈ R, ∃ m ∈ Kb, l * m⁻¹ ∈ centralizer (Kb : Set X)) (hRu : ∀ l ∈ R, l * u = u * l) :
     ∀ l ∈ R, ∃ s ∈ SX, ∃ c ∈ centralizer (Kb : Set X), l = s * c := by
   set Cb : Subgroup X := centralizer (Kb : Set X) with hCb
-  have hle : ⁅Cb, Cb⁆ ≤ Cb := commutator_le_self' Cb
+  have hle : ⁅Cb, Cb⁆ ≤ Cb := Subgroup.commutator_le_self Cb
   have hAB : ∀ a ∈ Kb, ∀ b ∈ Cb, a * b = b * a := fun a ha b hb => mem_centralizer_iff.mp hb a ha
   have hu : u ∈ Kb := hS.le_Kb hS.mem
   let W : Subgroup X :=
@@ -131,7 +132,7 @@ theorem exists_split (hS : SData X Kb u SX) {R : Subgroup X} (hRperf : ⁅R, R�
           have := hAB m₂ hm₂ _ hc₂
           calc l₂ = (l₂ * m₂⁻¹) * m₂ := by group
             _ = m₂ * (l₂ * m₂⁻¹) := this.symm
-        rw [e₁, e₂, commutatorElement_mul_mul_of_commute hAB hm₁ hm₂ hc₁ hc₂]
+        rw [e₁, e₂, ClassicalInvolution.Balance.Bootstrap.commutatorElement_mul_mul_of_commute hAB hm₁ hm₂ hc₁ hc₂]
         exact ⟨⁅m₁, m₂⁆, hS.comm_mem m₁ hm₁ m₂ hm₂ (hcu l₁ hl₁ m₁ hm₁ hc₁) (hcu l₂ hl₂ m₂ hm₂ hc₂),
           ⁅l₁ * m₁⁻¹, l₂ * m₂⁻¹⁆, Subgroup.commutator_mem_commutator hc₁ hc₂, rfl⟩
   intro l hl

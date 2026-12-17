@@ -15,7 +15,7 @@ private theorem exists_involution_support_le
     (P : Subgroup (Perm X)) (s t : Perm X) (hsP : s ∈ P) (htP : t ∈ P)
     (hs : s ^ 2 = 1) (ht : t ^ 2 = 1) (hfour : 4 ∣ orderOf (s * t)) :
     ∃ w : Perm X, w ∈ P ∧ orderOf w = 2 ∧
-      w.support.card ≤ 2 * (s.support ∩ t.support).card := by
+      w.supportFinset.card ≤ 2 * (s.supportFinset ∩ t.supportFinset).card := by
   let w := (s * t) ^ (orderOf (s * t) / 2)
   have htwo : 2 ∣ orderOf (s * t) := (show 2 ∣ 4 by decide).trans hfour
   have hw : orderOf w = 2 := orderOf_pow_orderOf_div (ne_of_gt (orderOf_pos (s * t))) htwo
@@ -29,10 +29,10 @@ private theorem exists_involution_support_le
 theorem minimum_support_le_twice_intersection
     {X : Type*} [Fintype X] [DecidableEq X]
     (P : Subgroup (Perm X)) (m : ℕ)
-    (hmin : ∀ g ∈ P, g ≠ 1 → m ≤ (g : Perm X).support.card)
+    (hmin : ∀ g ∈ P, g ≠ 1 → m ≤ (g : Perm X).supportFinset.card)
     (s t : Perm X) (hsP : s ∈ P) (htP : t ∈ P)
     (hs : s ^ 2 = 1) (ht : t ^ 2 = 1) (hfour : 4 ∣ orderOf (s * t)) :
-    m ≤ 2 * (s.support ∩ t.support).card := by
+    m ≤ 2 * (s.supportFinset ∩ t.supportFinset).card := by
   obtain ⟨w, hwP, hwOrder, hwSupport⟩ := exists_involution_support_le P s t hsP htP hs ht hfour
   have hwne : w ≠ 1 := by
     intro h

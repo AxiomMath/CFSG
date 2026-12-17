@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.W19EightQ
 public import CFSG.LocalAnalysis.WeakClosure81.W19KNorm
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -12,18 +13,6 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 open scoped Pointwise commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem commutator_le_right_of_le_normalizer {A E : Subgroup G}
-    (h : A ≤ normalizer (E : Set G)) : ⁅A, E⁆ ≤ E := by
-  refine Subgroup.commutator_le.2 fun a ha e he => ?_
-  rw [commutatorElement_def]
-  exact E.mul_mem ((Subgroup.mem_normalizer_iff.1 (h ha) e).1 he) (E.inv_mem he)
-
-omit [Finite G] in
-theorem isElemAbelian_mul_comm {E : Subgroup G} (hE : IsElemAbelian 2 E) {a b : G}
-    (ha : a ∈ E) (hb : b ∈ E) : a * b = b * a :=
-  congrArg Subtype.val (hE.1.is_comm.comm (⟨a, ha⟩ : E) (⟨b, hb⟩ : E))
 
 namespace Hyp197
 
@@ -104,7 +93,7 @@ theorem false_of_eB_eq (c : MinCex193 D V₀ V p X) (h162 : W3Thm162Gt2 G)
     intro b hb
     refine ⟨h.A_le_H (hBA hb), h.A_le_normalizer_F (hBA hb), fun e he => ?_⟩
     have he' : e ∈ eB E F B := by rw [hBE]; exact he
-    have h1 := ((mem_eB_iff h.F_le fun x hx y hy => isElemAbelian_mul_comm h.isElemAbelian hx hy).1
+    have h1 := ((mem_eB_iff h.F_le fun x hx y hy => ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian h.isElemAbelian hx hy).1
       he').2 b hb
     rw [← commutatorElement_inv]
     exact F.inv_mem h1

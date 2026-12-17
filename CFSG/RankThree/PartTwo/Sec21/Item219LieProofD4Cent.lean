@@ -8,6 +8,11 @@ import CFSG.RankThree.PartTwo.Sec6.Item612Plus
 import CFSG.RankThree.PartTwo.Sec11.KS11Lie4ProofRoots
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Coordinator.KS219.Tools
 import CFSG.RankThree.PartTwo.Sec21.Item219LieProofSL3
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.Algebra.EuclideanDomain.Field
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -22,15 +27,6 @@ namespace Item219LieProof
 
 
 variable {K : Type} [Field K] {σ : K ≃+* K}
-
-theorem trialityTorusHom_injective (hσ3 : σ ^ 3 = 1) :
-    Function.Injective (trialityTorusHom σ) := by
-  obtain ⟨-, ⟨e, he⟩, -⟩ := triality_all_characteristic_faithful_torus_coordinates K σ hσ3
-  intro p p' h
-  apply e.injective
-  apply Subtype.ext
-  rw [he, he]
-  exact h
 
 theorem trialityTorusHom_mem (hσ3 : σ ^ 3 = 1) (p : Kˣ × (trialityFixedField K σ.toRingHom)ˣ) :
     trialityTorusHom σ p ∈ graphFixedRootTorus TwistTag.D4 K σ.toRingHom := by
@@ -54,14 +50,6 @@ theorem rotT_conj_of_cube (hσ3 : σ ^ 3 = 1) {c : (trialityFixedField K σ.toRi
       trialityTorusHom σ (trialityFixedUnit K σ (c * b), b) := by
   rw [rotT_conj hσ3, trialityNorm_fixedUnit, hc, inv_one, one_mul, map_mul]
 
-theorem conj_eq_iff_commute {G : Type*} [Group G] {x y : G} : x * y * x⁻¹ = y ↔ x * y = y * x := by
-  constructor
-  · intro h
-    calc x * y = x * y * x⁻¹ * x := by group
-      _ = y * x := by rw [h]
-  · intro h
-    rw [h, mul_inv_cancel_right]
-
 theorem rotT_pow_three_mem (hσ3 : σ ^ 3 = 1) {ζ : (trialityFixedField K σ.toRingHom)ˣ}
     (hζ : orderOf (trialityFixedUnit K σ ζ) = 3) :
     rotT K ^ 3 ∈ graphFixedRootTorus TwistTag.D4 K σ.toRingHom := by
@@ -76,7 +64,7 @@ theorem rotT_pow_three_mem (hσ3 : σ ^ 3 = 1) {ζ : (trialityFixedField K σ.to
     rw [pow_succ, pow_two]
     group
   refine mem_graphFixedRootTorus_of_commute hζ (pow_mem rotT_mem 3) ?_ ?_
-  · rw [← conj_eq_iff_commute, hcube, ← trialityTorusHom_one_right]
+  · rw [← conj_eq_iff_commute, hcube, ← LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.Thm14_5.trialityTorusHom_fst]
     rw [rotT_conj_of_cube hσ3 hζ3, mul_one, rotT_conj_of_cube hσ3 hζ3, mul_one,
       rotT_conj_of_cube hσ3 hζ3, mul_one]
   · rw [← conj_eq_iff_commute, hcube, ← trialityTorusHom_one_left]
@@ -91,11 +79,11 @@ theorem rotT_not_mem (hσ3 : σ ^ 3 = 1) {ζ : (trialityFixedField K σ.toRingHo
     (hζ : orderOf (trialityFixedUnit K σ ζ) = 3) :
     rotT K ∉ graphFixedRootTorus TwistTag.D4 K σ.toRingHom := by
   intro ht
-  have hc := CFSG.RankThree.PartOne.K133H.graphFixedRootTorus_comm σ.toRingHom ht
+  have hc := LocalAnalysis.GLTheoremA.I2015.td4n_graphFixedRootTorus_comm σ.toRingHom ht
     (trialityTorusHom_mem hσ3 (1, ζ))
   have h := rotT_conj hσ3 1 ζ
   rw [hc, mul_inv_cancel_right, map_one, inv_one, one_mul, one_mul] at h
-  have h2 := congrArg Prod.fst (trialityTorusHom_injective hσ3 h)
+  have h2 := congrArg Prod.fst (LieType.Chevalley.trialityTorusHom_injective_all hσ3 h)
   simp only at h2
   rw [← h2, orderOf_one] at hζ
   exact absurd hζ (by norm_num)
@@ -107,7 +95,7 @@ theorem fixed_of_rotT_conj (hσ3 : σ ^ 3 = 1) {a : Kˣ} {b : (trialityFixedFiel
     Units.map_injective (f := (trialityFixedField K σ.toRingHom).subtype.toMonoidHom)
       Subtype.val_injective
   rw [rotT_conj hσ3] at h
-  have h' := trialityTorusHom_injective hσ3 h
+  have h' := LieType.Chevalley.trialityTorusHom_injective_all hσ3 h
   have h1 := congrArg Prod.fst h'
   have h2 := congrArg Prod.snd h'
   simp only at h1 h2
@@ -148,13 +136,13 @@ theorem exists_sylow_center [Finite K] {n : ℕ} (hn : 0 < n) (hev : Even n)
     have := ringEquiv_cube_apply_eq hK hσ c
     simpa [pow_succ] using this
   set q := 2 ^ n with hqdef
-  have hq3 : q % 3 = 1 := two_pow_mod_three hev
+  have hq3 : q % 3 = 1 := two_pow_mod_three_even hev
   have hq1 : 1 < q := Nat.one_lt_two_pow (by omega)
   set C := graphFixedRootGroup TwistTag.D4 K σ.toRingHom with hC
   set H₁ := graphFixedRootTorus TwistTag.D4 K σ.toRingHom with hH₁
   have hH₁C : H₁ ≤ C := graphFixedRootTorus_le _ _ _
   have hcommH₁ : ∀ x ∈ H₁, ∀ y ∈ H₁, x * y = y * x := fun x hx y hy =>
-    CFSG.RankThree.PartOne.K133H.graphFixedRootTorus_comm σ.toRingHom hx hy
+    LocalAnalysis.GLTheoremA.I2015.td4n_graphFixedRootTorus_comm σ.toRingHom hx hy
   obtain ⟨hCcard, hHcard, -⟩ := triality_both_orientations_exact_finite_order 2 n Nat.prime_two hn K
     hK 1 (Or.inl rfl) σ.toRingHom (fun c => by rw [pow_one]; exact hσ c)
   set H : Subgroup C := H₁.subgroupOf C with hH
@@ -219,7 +207,7 @@ theorem exists_sylow_center [Finite K] {n : ℕ} (hn : 0 < n) (hev : Even n)
     · rintro ⟨j, rfl⟩
       rw [zpow_mul]
       exact zpow_mem (by simpa using ht3H) j
-  have hcard := Sec6.card_sup_mul_card_inf hle
+  have hcard := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hle
   have hinf : zpowers t ⊓ H = zpowers (t ^ 3) := by
     ext x
     rw [mem_inf, mem_zpowers_iff, mem_zpowers_iff]
@@ -271,7 +259,7 @@ theorem exists_sylow_center [Finite K] {n : ℕ} (hn : 0 < n) (hev : Even n)
     rw [Nat.factorization_def _ Nat.prime_three, Nat.factorization_def _ Nat.prime_three,
       hvNm, hvCm]
   set zA : C := ⟨trialityOuterTorus K σ (trialityFixedUnit K σ ζ), hH₁C (by
-    rw [← trialityTorusHom_one_right]
+    rw [← LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.Thm14_5.trialityTorusHom_fst]
     exact trialityTorusHom_mem hσ3 _)⟩ with hzA
   set zB : C := ⟨trialityMiddleTorus K σ ζ, hH₁C (by
     rw [← trialityTorusHom_one_left]
@@ -284,7 +272,7 @@ theorem exists_sylow_center [Finite K] {n : ℕ} (hn : 0 < n) (hev : Even n)
     exact pow_orderOf_eq_one _)
   have hzAH : zA ∈ H := (hmemH _).2 (by
     show trialityOuterTorus K σ (trialityFixedUnit K σ ζ) ∈ H₁
-    rw [← trialityTorusHom_one_right]
+    rw [← LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.Thm14_5.trialityTorusHom_fst]
     exact trialityTorusHom_mem hσ3 _)
   have hzBH : zB ∈ H := (hmemH _).2 (by
     show trialityMiddleTorus K σ ζ ∈ H₁
@@ -293,7 +281,7 @@ theorem exists_sylow_center [Finite K] {n : ℕ} (hn : 0 < n) (hev : Even n)
   have hzA3 : zA ^ 3 = 1 := Subtype.ext (by
     rw [Subgroup.coe_pow, Subgroup.coe_one]
     show trialityOuterTorus K σ (trialityFixedUnit K σ ζ) ^ 3 = 1
-    rw [← trialityTorusHom_one_right, ← map_pow (trialityTorusHom σ), Prod.pow_mk, one_pow,
+    rw [← LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.Thm14_5.trialityTorusHom_fst, ← map_pow (trialityTorusHom σ), Prod.pow_mk, one_pow,
       ← map_pow, hζ3, map_one, ← Prod.one_eq_mk, map_one])
   have hzB3 : zB ^ 3 = 1 := Subtype.ext (by
     rw [Subgroup.coe_pow, Subgroup.coe_one]
@@ -303,8 +291,8 @@ theorem exists_sylow_center [Finite K] {n : ℕ} (hn : 0 < n) (hev : Even n)
   have hzAB : zA * zB = zB * zA := Subtype.ext (hcommH₁ _ ((hmemH _).1 hzAH) _ ((hmemH _).1 hzBH))
   set V : Subgroup C := zpowers zA ⊔ zpowers zB with hV
   have hVp : IsPGroup 3 V := by
-    refine IsPGroup.to_sup_of_normal_right' (isPGroup_zpowers_of_pow_three hzA3)
-      (isPGroup_zpowers_of_pow_three hzB3) (zpowers_le.2 ?_)
+    refine IsPGroup.to_sup_of_normal_right' (LocalAnalysis.GLTheoremA.H301B.Co2Syl.isPGroup_zpowers_three hzA3)
+      (LocalAnalysis.GLTheoremA.H301B.Co2Syl.isPGroup_zpowers_three hzB3) (zpowers_le.2 ?_)
     rw [mem_normalizer_iff]
     intro y
     constructor
@@ -324,7 +312,7 @@ theorem exists_sylow_center [Finite K] {n : ℕ} (hn : 0 < n) (hev : Even n)
       rw [this]
       exact hy
   set N : Subgroup C := H ⊔ zpowers t with hN
-  have hVN : V ≤ N := sup_le (zpowers_le.2 (mem_sup_left hzAH)) (zpowers_le.2 (mem_sup_left hzBH))
+  have hVN : V ≤ N := sup_le (zpowers_le.2 (Subgroup.mem_sup_left hzAH)) (zpowers_le.2 (Subgroup.mem_sup_left hzBH))
   have hVNp : IsPGroup 3 (V.subgroupOf N) := hVp.comap_of_injective N.subtype N.subtype_injective
   obtain ⟨Q, hQ⟩ := hVNp.exists_le_sylow
   set P : Subgroup C := (Q : Subgroup N).map N.subtype with hP
@@ -333,8 +321,8 @@ theorem exists_sylow_center [Finite K] {n : ℕ} (hn : 0 < n) (hev : Even n)
   have hPcard : Nat.card P = 3 ^ (Nat.card N).factorization 3 := by
     rw [hP, card_map_of_injective N.subtype_injective, Sylow.card_eq_multiplicity]
   refine ⟨P, by rw [hPcard, hfac], fun y hyP hyc => ?_⟩
-  have hyA : zA * y = y * zA := hyc zA (hVP (mem_sup_left (mem_zpowers zA)))
-  have hyB : zB * y = y * zB := hyc zB (hVP (mem_sup_right (mem_zpowers zB)))
+  have hyA : zA * y = y * zA := hyc zA (hVP (Subgroup.mem_sup_left (mem_zpowers zA)))
+  have hyB : zB * y = y * zB := hyc zB (hVP (Subgroup.mem_sup_right (mem_zpowers zB)))
   have hyH₁ : (y : ModGL TwistTag.D4.tag K) ∈ H₁ := by
     refine mem_graphFixedRootTorus_of_commute hζ y.2 ?_ ?_
     · have := congrArg Subtype.val hyA
@@ -398,7 +386,7 @@ theorem exists_sylow_center [Finite K] {n : ℕ} (hn : 0 < n) (hev : Even n)
     have h1 : trialityTorusHom σ (a, 1) ^ 3 ^ m = trialityTorusHom σ 1 := by
       rw [hab, hym, map_one]
     rw [← map_pow, Prod.pow_mk, one_pow] at h1
-    exact congrArg Prod.fst (trialityTorusHom_injective hσ3 h1)
+    exact congrArg Prod.fst (LieType.Chevalley.trialityTorusHom_injective_all hσ3 h1)
   have ha3 : a ^ 3 = 1 := pow_three_of_norm_eq_one hσ3 hσ hq3 ham hNa
   have hω3 : trialityFixedUnit K σ ζ ^ 3 = 1 := by
     rw [← hζ]
@@ -411,9 +399,9 @@ theorem exists_sylow_center [Finite K] {n : ℕ} (hn : 0 < n) (hev : Even n)
       (y : ModGL TwistTag.D4.tag K) = trialityOuterTorus K σ (trialityFixedUnit K σ ζ) ^ j' := by
     intro j hj
     refine ⟨j, ?_⟩
-    rw [← hab, hj, ← trialityTorusHom_one_right, ← map_pow (trialityTorusHom σ), Prod.pow_mk,
+    rw [← hab, hj, ← LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.Thm14_5.trialityTorusHom_fst, ← map_pow (trialityTorusHom σ), Prod.pow_mk,
       one_pow]
-  rcases Sec11.KS11Lie4Proof.cube_root_cases hω3 hω1 ha3 with h0 | h1 | h2
+  rcases cube_root_cases hω3 hω1 ha3 with h0 | h1 | h2
   · exact key 0 (by rw [h0, pow_zero])
   · exact key 1 (by rw [h1, pow_one])
   · exact key 2 h2
@@ -426,7 +414,7 @@ theorem trialityOuterTorus_mem_range (hσ3 : σ ^ 3 = 1) (z : Kˣ) :
   have h := trialityTorusHom_eq_orbitH hσ3 z 1
   have h1 : trialityMiddleParam (σ := σ) 1 = 1 :=
     Units.ext (Subtype.ext (by simp only [trialityMiddleParam, map_one]; rfl))
-  rw [h1, orbitH_one', mul_one, trialityTorusHom_one_right] at h
+  rw [h1, orbitH_one', mul_one, LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.Thm14_5.trialityTorusHom_fst] at h
   exact h.symm
 
 theorem ks219D4ThreeCentral_holds : KS219D4ThreeCentral := by
@@ -438,7 +426,7 @@ theorem ks219D4ThreeCentral_holds : KS219D4ThreeCentral := by
     refine RingEquiv.ext fun c => ?_
     have := ringEquiv_cube_apply_eq hK hσ c
     simpa [pow_succ] using this
-  have hq3 : 2 ^ n % 3 = 1 := two_pow_mod_three hev
+  have hq3 : 2 ^ n % 3 = 1 := two_pow_mod_three_even hev
   obtain ⟨ω, hω⟩ : ∃ ω : Kˣ, orderOf ω = 3 := by
     refine exists_prime_orderOf_dvd_card' 3 ?_
     rw [Nat.card_units, hK]
@@ -463,7 +451,7 @@ theorem ks219D4ThreeCentral_holds : KS219D4ThreeCentral := by
   obtain ⟨j, hj⟩ := hPcen _ hgP (fun p hp => mem_centralizer_iff.mp hgC p hp)
   have hwC : trialityOuterTorus K σ (trialityFixedUnit K σ ζ) ∈
       graphFixedRootGroup TwistTag.D4 K σ.toRingHom := by
-    rw [← trialityTorusHom_one_right]
+    rw [← LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.Thm14_5.trialityTorusHom_fst]
     exact graphFixedRootTorus_le _ _ _ (trialityTorusHom_mem hσ3 _)
   set w : graphFixedRootGroup TwistTag.D4 K σ.toRingHom :=
     ⟨trialityOuterTorus K σ (trialityFixedUnit K σ ζ), hwC⟩ with hwdef
@@ -471,7 +459,7 @@ theorem ks219D4ThreeCentral_holds : KS219D4ThreeCentral := by
   have hw3 : w ^ 3 = 1 := Subtype.ext (by
     rw [Subgroup.coe_pow, Subgroup.coe_one]
     show trialityOuterTorus K σ (trialityFixedUnit K σ ζ) ^ 3 = 1
-    rw [← trialityTorusHom_one_right, ← map_pow (trialityTorusHom σ), Prod.pow_mk, one_pow, hζω,
+    rw [← LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.Thm14_5.trialityTorusHom_fst, ← map_pow (trialityTorusHom σ), Prod.pow_mk, one_pow, hζω,
       hω3, ← Prod.one_eq_mk, map_one])
   have hwS : w ∈ Sec11.KS11Lie4Proof.d4ShortSL2 K σ.toRingHom := by
     rw [Sec11.KS11Lie4Proof.d4ShortSL2, Subgroup.mem_comap]

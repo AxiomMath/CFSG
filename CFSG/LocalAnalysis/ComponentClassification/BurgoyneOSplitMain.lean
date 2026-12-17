@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneOGenCases
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneOEvenSliceNF
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneOOddInner
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public noncomputable section
 
@@ -85,7 +86,7 @@ theorem inner_split_propAConclusion (hK : ringChar K ≠ 2) (hd7 : 7 ≤ d)
       exact split_two_oddCoreIn_eq_bot_three_gen h3 hK hw hker' hsurj' hinj' hB hJcard
         ((hNFc (by omega)).blockOK (by omega) fun h => by omega)
     · have hK5 : 5 ≤ Nat.card K := by
-        have hodd := CatalogueBLinearHigherB.odd_card_of_ringChar_ne_two K hK
+        have hodd := Semidihedral.ProjectiveSL2Cover.odd_card_of_odd_characteristic K hK
         have h1 : 2 ≤ Nat.card K := Finite.one_lt_card
         obtain ⟨k, hk⟩ := hodd
         omega

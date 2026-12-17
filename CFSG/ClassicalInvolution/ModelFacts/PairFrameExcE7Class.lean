@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.ModelFacts.PairFrameExcE7Levi
 public import CFSG.ClassicalInvolution.ModelFacts.PairFrameExcE8Class
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -62,7 +63,7 @@ theorem exists_root_of_conj_thetaDiag_E7 (hk : ringChar k ≠ 2) {a : Fin (Tag.r
   congr 1
   rw [ht (Pi.single i 1)]
   simp only [e7SignChar, MonoidHom.coe_mk, OneHom.coe_mk, toAdd_ofAdd]
-  have := iform_smul_smul t thetaE7 (t⁻¹ • (Pi.single i 1 : Fin (Tag.rank .E7) → ℤ))
+  have := CFSG.LieType.Chevalley.iform_smul t thetaE7 (t⁻¹ • (Pi.single i 1 : Fin (Tag.rank .E7) → ℤ))
   rw [smul_inv_smul] at this
   rw [this]
 
@@ -103,7 +104,7 @@ theorem exists_levi_fixed_conj_or_eq_thetaDiag_E7
     have h2 := (rootDiagUnit_conj_rootSL2 (thetaDiag δ (-1 : kˣ)) isRoot_thetaE7
       ((l : k) * 1)).1
     rw [mul_inv_eq_iff_eq_mul.2 h1] at h2
-    have h3 := uSL_injective_of_field (hinj h2)
+    have h3 := LeviE6.uSL_injective_E6 (hinj h2)
     have hl : (l : k) * 1 ≠ 0 := by simp
     have h4 : ((rootChar (thetaDiag δ (-1 : kˣ)) thetaE7 : kˣ) : k) = 1 := by
       have := mul_right_cancel₀ hl (h3.symm.trans (one_mul _).symm)

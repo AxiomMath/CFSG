@@ -14,6 +14,9 @@ public import CFSG.RankThree.PartTwo.Sec4.Item47CasesOdd
 public import CFSG.RankThree.PartTwo.Sec8.Statements
 import CFSG.RankThree.PartTwo.Sec8.Item82OneProofCases
 import CFSG.RankThree.PartTwo.Sec8.Item82OneProofSL34
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.LieType.Ree.SuzukiOrder
 
 public section
 
@@ -64,7 +67,7 @@ theorem false_of_psl2 (hcyc : OutThreeCyclic (L ⧸ aschbacherSolvableCore 3 L))
     · exact Or.inl hp3
     · exact Or.inr (by omega)
   have hE9 := (hP _ p j hp hj hpj).of_mulEquiv ι
-  have hZ := KFacts.center_eq_bot_of_mulEquiv_fwd E.symm
+  have hZ := center_eq_bot_congr E.symm
     (CFSG.GorensteinWalter.psl2_center_eq_bot _)
   exact false_of_noE9 h h81 hAN hcyc hZ hE9
 
@@ -87,12 +90,12 @@ theorem isList82Two_of_projSU (hcyc : OutThreeCyclic (L ⧸ aschbacherSolvableCo
   have hq2 : 2 < 2 ^ m :=
     lt_of_lt_of_le (by norm_num) (Nat.pow_le_pow_right (by norm_num) hm2)
   have hZ : Subgroup.center (L ⧸ aschbacherSolvableCore 3 L) = ⊥ :=
-    KFacts.center_eq_bot_of_mulEquiv_fwd (e₁.trans (projSUEquivUnitaryPSU 2 m hU)).symm
+    center_eq_bot_congr (e₁.trans (projSUEquivUnitaryPSU 2 m hU)).symm
       (center_unitaryPSU_three_eq_bot hU hq2)
   rcases Nat.even_or_odd m with hme | hmo
   ·
     exfalso
-    have hq := Item82OneProof.two_pow_mod_three_of_even hme
+    have hq := two_pow_mod_three_even hme
     set E := e₁.trans (projSUEquivUnitaryPSU 2 m hU)
     rcases inducesKindPSU3_diagonal_or_field (h := hU) L hq2 ha3 hout E with hd | hf
     · exact false_of_inducesKind_diagonal (psu3_inndiag_cube (by omega)) hd ha3
@@ -125,7 +128,7 @@ theorem isList82Two_of_statedSU (hcyc : OutThreeCyclic (L ⧸ aschbacherSolvable
   have hU : UnitaryFieldData 2 m K := ⟨Nat.prime_two, hm, by rw [hK, ← pow_mul, mul_comm]⟩
   rcases Nat.even_or_odd m with hme | hmo
   · obtain ⟨e₂⟩ :=
-      nonempty_statedSU_mulEquiv_projSU hm (Item82OneProof.two_pow_mod_three_of_even hme) hK
+      nonempty_statedSU_mulEquiv_projSU hm (two_pow_mod_three_even hme) hK
     exact isList82Two_of_projSU h h81 hAN hcyc hPGU hm (e₁.trans e₂)
   rcases Nat.lt_or_ge m 3 with hm3 | hm3
   ·
@@ -142,7 +145,7 @@ theorem isList82Two_of_statedSU (hcyc : OutThreeCyclic (L ⧸ aschbacherSolvable
         (by rw [← Nat.card_eq_fintype_card, hcard]; norm_num)
     exact false_of_isSolvable h
       (Group.isSolvable_of_surjective (f := e₁.symm.toMonoidHom) e₁.symm.surjective)
-  have hm3' : 3 ∣ 2 ^ m + 1 := three_dvd_two_pow_add_one_of_odd hmo
+  have hm3' : 3 ∣ 2 ^ m + 1 := three_dvd_two_pow_add_one hmo
   have hL : IsoSUThree (L ⧸ aschbacherSolvableCore 3 L) (2 ^ m) :=
     ⟨K, inferInstance, inferInstance, hK, ⟨e₁⟩⟩
   rcases h.inducesStdKind with hk | hk
@@ -150,7 +153,7 @@ theorem isList82Two_of_statedSU (hcyc : OutThreeCyclic (L ⧸ aschbacherSolvable
     obtain ⟨f₀, rfl, -⟩ := isoSUThree_barCentralizer_of_field hq' ha3 hk'
     exact ⟨f₀, (Nat.odd_mul.mp hmo).2, Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
       ⟨K, inferInstance, inferInstance,
-        Or.inr ⟨hK, Item82OneProof.two_pow_mod_three_of_odd hmo, ⟨e₁⟩⟩⟩))))⟩
+        Or.inr ⟨hK, two_pow_mod_three_odd hmo, ⟨e₁⟩⟩⟩))))⟩
   · exact (not_inducesStdKind_graphField_of_isoSUThree hm3 hm3' hL hk).elim
 
 omit hAN in
@@ -261,7 +264,7 @@ theorem isList82Two_of_alt47
     · have hne : Even n := by
         rcases Nat.even_or_odd n with hne | hno
         · exact hne
-        · have := Item82OneProof.two_pow_mod_three_of_odd hno
+        · have := two_pow_mod_three_odd hno
           omega
       exact (false_of_statedSL h h81 hR1 hne hn hK e₁).elim
     · exact isList82Two_of_statedSU h h81 hAN hcyc hPGU hn hK e₁
@@ -269,7 +272,7 @@ theorem isList82Two_of_alt47
       have hne : Even n := by
         rcases Nat.even_or_odd n with hne | hno
         · exact hne
-        · have := Item82OneProof.two_pow_mod_three_of_odd hno
+        · have := two_pow_mod_three_odd hno
           omega
       obtain ⟨hnf, hng⟩ := hKind G L a n hne hn he₁ ha3 hdiag
       rcases h.inducesStdKind with hk | hk

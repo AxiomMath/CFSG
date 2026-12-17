@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22S2114Borel
 import CFSG.LocalAnalysis.UniquenessCase.UC22P20zbb
 import CFSG.LocalAnalysis.UniquenessCase.UC22P2251h
 import CFSG.LocalAnalysis.UniquenessCase.UC22P2214b
+import CFSG.Shared.Open.Defs_8
 
 public section
 
@@ -58,7 +59,7 @@ theorem uc22s2114_eq_seven_of_dvd_odd {D : Data G} {Ch : Choice2011 G} (c : Ctx2
     (hnm : c.n = 2 ^ e * m) {r : ℕ} (hr : r.Prime) (hrm : r ∣ 2 ^ m - 1) :
     Is3D4 (BarInf L) f ∧ r = 7 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hTL : IsSylowOf 2 (D.T ⊓ L) L := uc22p2214_isSylowOf_inf D.sylowM hL.1
+  have hTL : IsSylowOf 2 (D.T ⊓ L) L := ABGLocalTools.IsSylowOf.inf_of_isSubnormal D.sylowM hL.1
   have h3m : ¬ 3 ∣ 2 ^ m - 1 := fun h =>
     uc22s2114_not_dvd_of_odd (f := 2) hm ⟨1, by norm_num⟩ Nat.prime_three h (by norm_num)
   have hr7 := P2251h.seven_le_of_dvd_two_pow_sub_one hm.pos h3m hr hrm

@@ -43,19 +43,6 @@ theorem s16c1_mem_cTilde_of_calOStar (D : Data G) {V₀ V : Subgroup G} (hV : In
   exact (CFSG.LocalAnalysis.WeakClosure81.mem_cTilde_iff_centralizes hV.2.2.2 hV.2.2.1
     hV₀.2.2.1).2 ⟨hxM, hc⟩
 
-private theorem s16c1_mQuot_uOne_eq_one {V : Subgroup G} (hV : IsElemAbelian 2 V) {z : G}
-    (hcard : Nat.card ↥V = 2 * Nat.card ↥(uOne V z)) :
-    E3.mQuot V (uOne V z) = 1 := by
-  have hV2 : IsPGroup 2 V := fun y => ⟨1, Subtype.ext (by simpa using hV.2 y y.2)⟩
-  have hcard' : Nat.card ↥V = 2 ^ E3.mQuot V (uOne V z) * Nat.card ↥(uOne V z) :=
-    E3.card_eq_two_pow_mul (U := uOne V z) hV2 (inf_le_left : uOne V z ≤ V)
-  have hmul : 2 ^ E3.mQuot V (uOne V z) * Nat.card ↥(uOne V z) =
-      2 * Nat.card ↥(uOne V z) := by
-    rw [← hcard']; exact hcard
-  have h2 : 2 ^ E3.mQuot V (uOne V z) = 2 :=
-    Nat.eq_of_mul_eq_mul_right Nat.card_pos hmul
-  exact Nat.pow_right_injective (a := 2) (by norm_num) (by simpa using h2)
-
 theorem s16c1_inCalO_one {D : Data G} {V₀ V : Subgroup G} (hV : IsElemAbelian 2 V) {z h : G}
     (hQM : pCoreOf 2 (centralizer ({z} : Set G)) ≤ D.M)
     (hh : h ∈ centralizer ({z} : Set G))

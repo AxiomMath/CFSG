@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Foundations.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -10,20 +11,6 @@ open Subgroup
 open scoped Pointwise
 
 variable {G : Type*} [Group G]
-
-theorem eq_bot_of_commutator_self_eq_of_isSolvable {Q : Type*} [Group Q] [Group.IsSolvable Q]
-    {T : Subgroup Q} (hT : ⁅T, T⁆ = T) : T = ⊥ := by
-  obtain ⟨n, hn⟩ := (Group.isSolvable_def Q).mp ‹_›
-  have h : ∀ m, T ≤ Subgroup.derivedSeries Q m := by
-    intro m
-    induction m with
-    | zero => exact le_top
-    | succ m ih =>
-      calc T = ⁅T, T⁆ := hT.symm
-        _ ≤ Subgroup.derivedSeries Q (m + 1) := by
-          rw [Subgroup.derivedSeries_succ]
-          exact commutator_mono ih ih
-  exact eq_bot_iff.mpr (hn ▸ h n)
 
 theorem perfect_le_of_le_mul_pGroup [Finite G] {p : ℕ} (hp : p.Prime) {X R K S : Subgroup G}
     (hR : IsPGroup p R) (hXK : X ≤ K) (hKN : K ≤ normalizer (X : Set G))
@@ -55,7 +42,7 @@ theorem perfect_le_of_le_mul_pGroup [Finite G] {p : ℕ} (hp : p.Prime) {X R K S
     apply map_injective hinj
     rw [map_commutator, hmS, hS]
   have hbot : (S.subgroupOf K).map π = ⊥ :=
-    eq_bot_of_commutator_self_eq_of_isSolvable (by rw [← map_commutator, hS'])
+    eq_bot_of_commutator_eq (by rw [← map_commutator, hS'])
   have hle : S.subgroupOf K ≤ X.subgroupOf K := by
     rw [Subgroup.map_eq_bot_iff, hπ, QuotientGroup.ker_mk'] at hbot
     exact hbot

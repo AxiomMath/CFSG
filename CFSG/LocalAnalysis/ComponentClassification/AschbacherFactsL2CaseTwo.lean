@@ -1,21 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherFactsL2Outer
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
 namespace CFSG.ComponentClassification.AschbacherKnownGroup.FactsL2
 
 open CFSG.GorensteinWalter
-
-theorem eq_one_of_mul_self_of_odd {G : Type*} [Group G] {y : G} (hyy : y * y = 1)
-    (hodd : Odd (orderOf y)) : y = 1 := by
-  have h2 : y ^ 2 = 1 := by rw [pow_two]; exact hyy
-  have h := orderOf_dvd_of_pow_eq_one h2
-  rcases (Nat.dvd_prime Nat.prime_two).mp h with h | h
-  · exact orderOf_eq_one_iff.mp h
-  · rw [h] at hodd
-    exact absurd hodd (by decide)
 
 theorem inverts_of_mem_sup_not_mem {G : Type*} [Group G] {U : Subgroup G} {w x : G}
     (hUc : ∀ a ∈ U, ∀ b ∈ U, a * b = b * a) (hww : w * w = 1)
@@ -150,7 +142,7 @@ theorem case_two_pgl2 {K : Type} [Field K] [Finite K] {p f : ℕ} [Fact p.Prime]
     have hyU : y ∈ U := by
       by_contra hyU
       obtain ⟨hyy, -⟩ := inverts_of_mem_sup_not_mem hUcomm hww hwinv (hC ▸ hyC) hyU
-      exact hy1 (eq_one_of_mul_self_of_odd hyy hyodd)
+      exact hy1 (eq_one_of_odd_orderOf_of_mul_self hyy hyodd)
     obtain ⟨-, htinv⟩ := inverts_of_mem_sup_not_mem hUcomm hww hwinv htC htU
     have h1 := htinv y hyU
     rw [← hyt] at h1
@@ -158,7 +150,7 @@ theorem case_two_pgl2 {K : Type} [Field K] [Finite K] {p f : ℕ} [Fact p.Prime]
       calc y * y = y * (y * t * t⁻¹) := by group
         _ = y * y⁻¹ := by rw [h1]
         _ = 1 := mul_inv_cancel y
-    exact hy1 (eq_one_of_mul_self_of_odd hyy hyodd)
+    exact hy1 (eq_one_of_odd_orderOf_of_mul_self hyy hyodd)
   ·
     apply le_antisymm hHJ
     intro j hj

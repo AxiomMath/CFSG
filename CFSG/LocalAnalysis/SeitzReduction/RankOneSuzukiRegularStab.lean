@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneSuzukiRegularBasic
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneSuzukiPartition
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Blueprint.LieModelAPI
 
 public section
 
@@ -12,7 +14,7 @@ open CFSG.ComponentClassification.OuterAutomorphisms (Outer equivalence)
 
 theorem card_outer_dvd_of_lieModel_twistedB2 {Y : Type} [Group Y]
     {f : ℕ} (h : LieModel Y .twistedB2 0 2 f) : Nat.card (Outer Y) ∣ f := by
-  obtain ⟨-, a, ha, K, _, _, rfl, hK, ⟨e⟩⟩ := suzukiModel_of_lieModel_twistedB2 h
+  obtain ⟨-, a, ha, K, _, _, rfl, hK, ⟨e⟩⟩ := RankThree.GF2n.suzukiModel_of_lieModel h
   rw [Nat.card_congr (equivalence e).toEquiv]
   exact (CFSG.LieType.Suzuki.suzukiGroup_outer_isCyclic_card_dvd ha hK).2
 
@@ -43,7 +45,7 @@ theorem not_mem_of_card_sylow (h : SzStart G L f t T)
   intro htL
   have htT : t ∈ T := by
     rw [hTeq]
-    exact mem_sup_right (mem_zpowers t)
+    exact Subgroup.mem_sup_right (mem_zpowers t)
   have ht1 : t ∈ szT₁ L T ⊓ zpowers t := mem_inf.mpr ⟨mem_inf.mpr ⟨htT, htL⟩, mem_zpowers t⟩
   rw [hdisj, mem_bot] at ht1
   have h2 := h.inv
@@ -74,7 +76,7 @@ theorem card_normalizer_szA_inf_centralizer_dvd_of_card_sylow
     rw [eq_bot_iff]
     intro x hx
     obtain ⟨hx1, hxt⟩ := mem_inf.mp hx
-    rcases mem_zpowers_involution_eq_one_or_eq h.sq_eq_one hxt with rfl | rfl
+    rcases mem_zpowers_of_sq h.sq_eq_one hxt with rfl | rfl
     · exact one_mem _
     · exact absurd (mem_inf.mp hx1).2 (h.not_mem_of_card_sylow hS2)
   rw [card_sup_zpowers_of_disjoint (centralizer_le inf_le_right h.mem) h.inv hdisj,

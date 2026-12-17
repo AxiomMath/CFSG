@@ -68,7 +68,7 @@ theorem exists_natural_pOmegaPlus [Finite X] (hD : RootClass X D) (hA : A2Action
       (∀ v ∈ commSpaceOf ρ ⊤, StatedQuadPlus m (ZMod 2) (π v) = Q v) := by
   have hdim := ((AS35YT.dim_of_pomega hD hA (Or.inl hL)).1 hm).le
   have := (CFSG.ClassicalGroups.Orthogonal.isSimpleGroup_of_statedClassicalModel_POmegaPlus X m 2 1
-    (Ord.statedClassicalModel_of_lieModel (by decide) hL)).2
+    (ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) hL)).2
   exact Natural.exists_natural_plus hA.nondegenerate hA.map_apply hA.injective hD.2.2.2
     hD.commutator_eq_top (by omega) (Ord.card_of_lieModel_POmegaPlus hL).2
     (AS35YT.spOrd_pred_lt_card_of_lieModel_POmega (Or.inl hL)) hdim
@@ -85,7 +85,7 @@ theorem exists_natural_pOmegaMinus_of_finrank_le [Finite X] (hD : RootClass X D)
             (ZMod 2)) *ᵥ π v) ∧
       (∀ v ∈ commSpaceOf ρ ⊤, StatedQuadMinus m (ZMod 2) 1 1 (π v) = Q v) := by
   have := (CFSG.ClassicalGroups.Orthogonal.isSimpleGroup_of_statedClassicalModel_POmegaMinus X m 2
-    1 (Ord.statedClassicalModel_of_lieModel (by decide) hL)).2
+    1 (ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) hL)).2
   exact Natural.exists_natural_minus hA.nondegenerate hA.map_apply hA.injective hD.2.2.2
     hD.commutator_eq_top hm (Ord.card_of_lieModel_POmegaMinus hL).2
     (AS35YT.spOrd_pred_lt_card_of_lieModel_POmega (Or.inr hL)) hdim

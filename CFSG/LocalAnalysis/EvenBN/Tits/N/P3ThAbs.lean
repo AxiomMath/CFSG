@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P3Frob
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P3ThCount
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P3Gen
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -175,7 +177,7 @@ theorem Fx_sup_V₁ (D : ThData V) : D.Fx ⊔ D.V₁ = ⊤ := by
     rw [mem_normalizer_iff]
     intro h
     simp
-  have h := card_sup_mul_card_inf' hnorm
+  have h := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf hnorm
   rw [inf_comm, D.V₁_inf_Fx, Subgroup.card_bot, D.card_Fx, D.card_V₁] at h
   apply Subgroup.eq_top_of_card_eq
   rw [D.hV]
@@ -274,13 +276,13 @@ theorem E_eq_sup (D : ThData V) : D.E = zpowers D.z ⊔ D.C := by
   have hbot : zpowers D.z ⊓ D.C = ⊥ := by
     refine eq_bot_iff.2 fun v hv => ?_
     obtain ⟨hvz, hvC⟩ := hv
-    rcases eq_one_or_of_mem_zpowers D.z_sq hvz with h | h
+    rcases mem_zpowers_involution D.z_sq hvz with h | h
     · rw [h]; exact one_mem _
     · exfalso
       have hz1 : D.z ∈ D.V₁ ⊓ D.Fx := ⟨h ▸ hvC.2, (D.mem_Fx_iff D.z).2 (Or.inr (Or.inl rfl))⟩
       rw [D.V₁_inf_Fx] at hz1
       exact D.hz1 hz1
-  have hcard := card_sup_mul_card_inf' hnorm
+  have hcard := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf hnorm
   rw [hbot, Subgroup.card_bot, D.card_zpowers_z, D.card_C] at hcard
   have hle : zpowers D.z ⊔ D.C ≤ D.E :=
     sup_le (zpowers_le.2 D.hzE) inf_le_left
@@ -342,7 +344,7 @@ theorem IsHK.apply_z₀ {D : ThData V} {δ : V →* V} (h : IsHK D δ) :
   have hx : D.x (δ D.z₀) = δ D.z₀ := by rw [← h.x_eq, hz₀]
   have hmem : δ D.z₀ ∈ D.E ⊓ D.Fx := ⟨h.mem _, hx⟩
   rw [D.E_inf_Fx] at hmem
-  exact eq_one_or_of_mem_zpowers D.z_sq hmem
+  exact mem_zpowers_involution D.z_sq hmem
 
 theorem IsHK.apply_V₁ {D : ThData V} {δ : V →* V} (h : IsHK D δ) {v : V} (hv : v ∈ D.V₁) :
     δ v ∈ D.C := by
@@ -689,7 +691,7 @@ theorem mem_E_sup_iff (D : ThData V) (v : V) :
   rw [Subgroup.mem_sup]
   constructor
   · rintro ⟨e, he, w, hw, rfl⟩
-    rcases eq_one_or_of_mem_zpowers (D.hsq D.z₀) hw with rfl | rfl
+    rcases mem_zpowers_involution (D.hsq D.z₀) hw with rfl | rfl
     · left; simpa using he
     · right; exact ⟨e, he, mul_comm _ _⟩
   · rintro (hv | ⟨e, he, rfl⟩)

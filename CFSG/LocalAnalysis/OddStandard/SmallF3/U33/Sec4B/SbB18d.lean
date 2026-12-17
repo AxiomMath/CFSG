@@ -12,7 +12,7 @@ open Subgroup
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G}
   {x₁ x₂ lam rho tau om : G} {𝒮 : Subgroup G}
 
-private theorem fixSub_conj_le_centralizer {H : Type*} [Group H] (g : H) :
+public theorem fixSub_conj_le_centralizer {H : Type*} [Group H] (g : H) :
     Outside.fixSub (MulAut.conj g) ≤ Subgroup.centralizer ({g} : Set H) := by
   intro x hx
   rw [Outside.mem_fixSub, MulAut.conj_apply] at hx

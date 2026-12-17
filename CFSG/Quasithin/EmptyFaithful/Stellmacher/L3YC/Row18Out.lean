@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.L3YC.Row18Common
 public import CFSG.RankThree.PartOne.SPOR.Outer
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -35,7 +37,7 @@ theorem eq_one_of_central_of_equiv_HS
     z = 1 := by
   have : Finite X := Nat.finite_of_card_ne_zero (by rw [card_of_equiv_HS hX]; norm_num)
   have := isSimpleGroup_of_equiv_HS hX
-  refine eq_one_of_central_of_simple (exists_noncomm_of_simple_not_prime ?_) hz
+  refine struct_center_trivial (RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card ?_) hz
   rw [card_of_equiv_HS hX]
   norm_num
 

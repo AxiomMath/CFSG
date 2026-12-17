@@ -6,6 +6,7 @@ public import CFSG.GH74.KGroups.M11
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3M11Model
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3SylowKleinTools
 import CFSG.Sporadic.Bridge.M11
+import Certificates.Kernel.Misc.KGroups.M11Facts
 
 public section
 
@@ -46,7 +47,7 @@ theorem kFactTenNineWCGammaM11 :
     have hA' := hgen m11gA (Set.mem_insert _ _)
     have hB' := hgen m11gB (Set.mem_insert_of_mem _ rfl)
     have h2 : (M.e k : Equiv.Perm (Fin 11)) = 1 :=
-      Certificates.certificate5125.2.2.2.2.2.2.1 _ hmem hA' hB'
+      CertificateChecks.KernelMisc.M11K.facts.2.2.2.2.2.2.1 _ hmem hA' hB'
     apply M.e.injective
     rw [map_one]
     exact Subtype.ext h2

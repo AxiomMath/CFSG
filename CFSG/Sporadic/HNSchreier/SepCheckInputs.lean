@@ -1,10 +1,10 @@
 module
 
-public import CFSG.Sporadic.HNSchreier.OrbitCheck
-public import CFSG.Sporadic.HNSchreier.SeedsCheck
 public import Std.Data.HashMap
-public meta import CFSG.Sporadic.HNSchreier.OrbitCheck
-public meta import CFSG.Sporadic.HNSchreier.SeedsCheck
+public import CFSG.Sporadic.HNSchreier.OrbitCheckInputs
+public meta import CFSG.Sporadic.HNSchreier.OrbitCheckInputs
+public import CFSG.Sporadic.HNSchreier.SeedsCheckInputs
+public meta import CFSG.Sporadic.HNSchreier.SeedsCheckInputs
 
 public section
 

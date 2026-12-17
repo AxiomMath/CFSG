@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Goldschmidt75.Sec42K
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -21,7 +22,7 @@ theorem eq_top_of_le_commutator_sup {Q : Type*} [Group Q] [Finite Q] {p : ℕ} [
     exact normalizer_eq_top_iff.mp h2
   have hcomm : ⁅(⊤ : Subgroup Q), ⊤⁆ ≤ M := by
     have hnt : Nontrivial (Q ⧸ M) := by
-      obtain ⟨x, -, hx⟩ := IsConcreteLE.exists_of_lt hMc.1.lt_top
+      obtain ⟨x, -, hx⟩ := exists_mem_notMem_of_lt hMc.1.lt_top
       exact ⟨⟨QuotientGroup.mk x, 1, fun e => hx ((QuotientGroup.eq_one_iff x).mp e)⟩⟩
     have hp : IsPGroup p (Q ⧸ M) := hQ.to_quotient M
     obtain ⟨k, hk, hcard⟩ := hp.nontrivial_iff_card.mp hnt
@@ -90,7 +91,7 @@ theorem normalizer_le_sup_centralizer (T : Sylow 2 G) {S : Subgroup G} (hST : S 
     rw [Sylow.coe_mapSurjective, Sylow.coe_subtype] at h1
     exact h1.symm
   have hNN : ⁅N, N⁆.subgroupOf N = ⁅(⊤ : Subgroup N), (⊤ : Subgroup N)⁆ := by
-    rw [G37.subgroupOf_commutator le_rfl le_rfl, subgroupOf_self]
+    rw [commutator_subgroupOf_insp le_rfl le_rfl, subgroupOf_self]
   have hcN : ⁅N, N⁆ ≤ N := commutator_le_self N
   have hle : ⊤ ≤ ⁅(⊤ : Subgroup (N ⧸ C.subgroupOf N)), ⊤⁆ ⊔ (S.subgroupOf N).map q := by
     refine hTtop.symm.le.trans ?_

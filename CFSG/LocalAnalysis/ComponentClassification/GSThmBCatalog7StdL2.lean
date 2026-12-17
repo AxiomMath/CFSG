@@ -7,6 +7,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmBHypG
 public import CFSG.GroupTheory.ConjugatePairSubnormality
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsStab
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7StdRows
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Adapters.QiuzhenLegacy.GorensteinWalter.PGammaL2ProjectiveHilbert90
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.Classification_2
 
 public noncomputable section
 
@@ -18,14 +21,9 @@ open CFSG Subgroup CFSG.GorensteinWalter CFSG.ComponentClassification.AutL2Facts
 open CatalogueSchreierLinearTwo (semilinearAction semilinearAction_inr semilinearEquivAut)
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 
-theorem two_dvd_mul_sq_sub (x : ℕ) : 2 ∣ x * (x ^ 2 - 1) := by
-  rcases Nat.even_or_odd x with h | h
-  · exact Dvd.dvd.mul_right (even_iff_two_dvd.mp h) _
-  · exact Dvd.dvd.mul_left (even_iff_two_dvd.mp (Nat.Odd.sub_odd h.pow odd_one)) _
-
 theorem half_mul_sq_sub_lt {a b : ℕ} (ha : 1 ≤ a) (hab : a < b) :
     a * (a ^ 2 - 1) / 2 < b * (b ^ 2 - 1) / 2 := by
-  apply Nat.div_lt_div_of_lt_of_dvd (two_dvd_mul_sq_sub b)
+  apply Nat.div_lt_div_of_lt_of_dvd (two_dvd_cubeSub b)
   have h1 : a ^ 2 - 1 ≤ b ^ 2 - 1 := Nat.sub_le_sub_right (Nat.pow_le_pow_left hab.le 2) 1
   have h2 : 0 < b ^ 2 - 1 := by
     have : 2 ^ 2 ≤ b ^ 2 := Nat.pow_le_pow_left (by omega) 2
@@ -41,7 +39,7 @@ theorem pComponent_fixed_psl2 (hpp : IsOddPrimePower (Nat.card F))
     (hLc : IsPComponent 2 (L.subgroupOf (fixedSubgroup α))) :
     ∃ s : ℕ, Nat.card F = s ^ 2 ∧ IsSimpleGroup L ∧ Nat.card L = s * (s ^ 2 - 1) / 2 := by
   classical
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_isOddPrimePower hpp
+  have h2 : (2 : F) ≠ 0 := GorensteinWalter.two_ne_zero_of_isOddPrimePower_card hpp
   obtain ⟨g, hgα⟩ := (semilinearEquivAut F).surjective α
   have hgα' : semilinearAction F g = α := hgα
   have hgg : g * g = 1 := (semilinearEquivAut F).injective (by rw [map_mul, hgα, hα2, map_one])
@@ -78,7 +76,7 @@ theorem pComponent_fixed_psl2 (hpp : IsOddPrimePower (Nat.card F))
     rw [mem_bot]
     exact incl_injective F (this.trans (map_one _).symm)
   have hgo : orderOf g = 2 := orderOf_eq_prime (by rw [pow_two]; exact hgg) hg1
-  obtain ⟨C, hC⟩ := exists_conj_inr_of_involution hpp g hgo hr
+  obtain ⟨C, hC⟩ := GorensteinWalter.pGammaL2_involution_conj_inr hpp g hgo hr
   have hσσ' : g.right * g.right = 1 := by
     have := congrArg SemidirectProduct.right hgg
     simpa using this
@@ -152,7 +150,7 @@ theorem pComponent_fixed_psl2 (hpp : IsOddPrimePower (Nat.card F))
     exact (Nat.odd_pow_iff two_ne_zero).mp this
   refine ⟨Nat.card K₀, hcard, hLeq ▸ hsN', ?_⟩
   rw [hLeq, ← Nat.card_congr (e₁.trans e₂).toEquiv,
-    psl2_card_formula K₀ (isOddPrimePower_of_odd_card K₀ hodd)]
+    psl2_card_formula K₀ (GH74.GLS.C3.Layer1.Thm1.isOddPrimePower_of_odd K₀ hodd)]
 
 variable {H : Type} [Group H] [Finite H]
 

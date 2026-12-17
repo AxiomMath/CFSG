@@ -87,7 +87,7 @@ theorem search_step {E : List ℕ} (hE : ElAb E) (hEn : E.Nodup) (hEl : E.length
   have hpure' : ∀ a ∈ plLanes (spanAdd S (plAt C i)), a < 2 ^ 36 :=
     fun a ha => hE.lt a (hSG.sub a ha)
   have hej : plAt C j = e := by rw [plAt_of_lt (hCp _ (lane_mem hj)), hjl]
-  rw [hej, andB_eq, notB_eq, commK_eq, Bool.and_eq_true, Bool.not_eq_true']
+  rw [hej, E6Std.andB_eq', LQT.Cov.Parse.notB_eq', commK_eq, Bool.and_eq_true, Bool.not_eq_true']
   refine ⟨?_, ?_⟩
   · simp only [Check.comm, beq_iff_eq]
     exact hE.comm _ hxE e heE
@@ -107,7 +107,7 @@ theorem levelK_false {E : List ℕ} (hE : ElAb E) (hEn : E.Nodup) (hEl : E.lengt
     have hsz' : plCnt S * 2 < E.length := by simpa using hsz
     obtain ⟨i, hi, hSG, hcnt, hCE'⟩ := search_step hE hEn hEl hS hsz' hCE hCp
     have h0 := hlev i hi
-    simp only [letB_eq, Nat.beq_eq] at h0
+    simp only [E6Std.letB_eq', Nat.beq_eq] at h0
     obtain ⟨e, heE, heS'⟩ := exists_not_mem hEn (by rw [length_plLanes, hcnt]; omega)
     have hmem := hCE' e heE heS'
     have hlen := length_plLanes (plFilterFrom C i fun y =>
@@ -124,7 +124,7 @@ theorem levelK_false {E : List ℕ} (hE : ElAb E) (hEn : E.Nodup) (hEl : E.lengt
       lt_of_le_of_lt (Nat.mul_le_mul_left _ h2) hsz
     obtain ⟨i, hi, hSG, hcnt, hCE'⟩ := search_step hE hEn hEl hS hsz' hCE hCp
     have h1 := hlev i hi
-    simp only [letB_eq] at h1
+    simp only [E6Std.letB_eq'] at h1
     refine ih _ _ hSG ?_ hCE' ?_ h1
     · rw [hcnt]
       calc 2 * plCnt S * 2 ^ (d + 1) = plCnt S * 2 ^ (d + 1 + 1) := by ring
@@ -172,7 +172,7 @@ theorem rank_core {IP : ℕ} {IL E : List ℕ} (hE : ElAb E) (hEn : E.Nodup)
       rw [hIL, List.mem_reverse]
       exact hEIL e heE heS) hpure
   have hrank := hx i hi
-  simp only [rankX, letB_eq] at hrank
+  simp only [rankX, E6Std.letB_eq'] at hrank
   refine levelK_false hE hEn (by omega) 2 _ _ hSG (by rw [hcnt, hc0]; omega) hCE' ?_ hrank
   intro a ha
   obtain ⟨j, hj, -, -, rfl⟩ := mem_plLanes_filterFrom.1 ha
@@ -194,13 +194,13 @@ theorem rankPre_facts {m : ℕ} {Tw : List (List ℕ)} {CS IL : List ℕ} {IP : 
       plLanes IP = IL.reverse ∧
       ∀ a ∈ IL, ∀ b ∈ IL, a ≠ b → Code.mul a b = Code.mul b a → Code.mul a b ∈ IL := by
   unfold sylowK at hs
-  simp only [andB_eq, Bool.and_eq_true, eqLN_iff, codesK_eq] at hs
+  simp only [E6Std.andB_eq', Bool.and_eq_true, eqLN_iff, codesK_eq] at hs
   have hcs : CS = Tw.map wordC := by
     rw [← hs.1]; congr 1; funext w; exact wordCK_eq w
   subst hcs
   unfold rankPre at hp
-  simp only [andB_eq, Bool.and_eq_true, eqLN_iff, Nat.blt_eq, Nat.beq_eq, lenN_eq, allL_eq,
-    List.all_eq_true, impB_eq, notB_eq, commK_eq, memN_eq, mulK_eq, Bool.or_eq_true,
+  simp only [E6Std.andB_eq', Bool.and_eq_true, eqLN_iff, Nat.blt_eq, Nat.beq_eq, lenN_eq, allL_eq,
+    List.all_eq_true, impB_eq, LQT.Cov.Parse.notB_eq', commK_eq, memN_eq, mulK_eq, Bool.or_eq_true,
     Bool.not_eq_true', decide_eq_true_eq] at hp
   obtain ⟨hIL, hlen, hIP, hcl⟩ := hp
   have hIL' : IL = (Tw.map wordC).filter Check.isInv := by rw [← hIL, invsK_eq]

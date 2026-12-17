@@ -6,6 +6,8 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeCompRegular
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeLineSum
 public import CFSG.HardMathSupport.Lang.SeitzPlane.TwE6FrameLayer
 public import CFSG.RankThree.PartOne.KE6.Phi6Excl
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_8
 
 public noncomputable section
 
@@ -14,7 +16,7 @@ namespace CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.LocalAnalysis.ComponentInitial CFSG.ClassicalGroups.UnitaryFlag
   CFSG.RankThree.PartOne.KFU CFSG.RankThree.PartOne.KE6 CFSG.RankThree.Classical2
-  CFSG.HardMathSupport.Lang.SeitzPlane CFSG.RankThree.PartOne.KD4T
+  CFSG.HardMathSupport.Lang.SeitzPlane
   CFSG.HardMathSupport.Timmesfeld.CrossChar
 open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 open CFSG.RankThree.PartOne.KE (diagGL3 conjDiag3 toGL_conjDiag3 conjDiag3_transvection)
@@ -24,7 +26,7 @@ open CFSG.RankThree.PartOne.TCX.E (e6rhoA2₁ e6rhoA2₁_transvection)
 open CFSG.RankThree.E6 (chainRoot chain13)
 
 open CFSG.RankThree.PartTwo.Sec4 (exists_eigenbasis colMat mul_colMat_eq isUnit_colMat
-  linearIndependent_cyclic one_add_tau_add_sq)
+  linearIndependent_cyclic)
 
 open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher (primeFormUnitary)
 
@@ -38,12 +40,6 @@ open scoped Matrix MatrixGroups
 section Matrices
 
 variable {K : Type} [Field K]
-
-theorem twThree_ne_zero {ω : K} (hω3 : ω ^ 3 = 1) (hω1 : ω ≠ 1) : (3 : K) ≠ 0 := by
-  intro h3
-  have hs := one_add_tau_add_sq hω3 hω1
-  have h2 : (ω - 1) ^ 2 = 0 := by linear_combination hs - ω * h3
-  exact hω1 (sub_eq_zero.1 ((pow_eq_zero_iff two_ne_zero).1 h2))
 
 theorem twExists_cube_root_unity {ℓ f : ℕ} (h : UnitaryFieldData ℓ f K) (hℓ3 : ℓ ≠ 3) :
     ∃ ω : K, ω ^ 3 = 1 ∧ ω ≠ 1 := by

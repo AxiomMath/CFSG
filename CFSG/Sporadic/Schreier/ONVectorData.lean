@@ -116,10 +116,6 @@ theorem leadCoord_smul (c : ZMod 3) (hc : c ≠ 0) (z : Vec) :
   rw [hiff]
   cases (List.finRange 154).find? (fun j => z j != 0) <;> simp
 
-theorem zmod3_ne_zero {c : ZMod 3} (hc : c ≠ 0) : c = 1 ∨ c = 2 := by
-  revert c hc
-  decide
-
 theorem normalize_eq_smul (z : Vec) :
     normalize z = (if leadCoord z = 2 then (2 : ZMod 3) else 1) • z := by
   unfold normalize

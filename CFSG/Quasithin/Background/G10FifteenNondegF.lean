@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.G10FifteenNondegE
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -11,10 +12,6 @@ open CFSG.Open CFSG.QuasithinUnique
 namespace G11
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
-
-theorem card_alternatingGroup_five : Nat.card ↥(alternatingGroup (Fin 5)) = 60 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  simp [Nat.factorial]
 
 namespace G108Hyp
 
@@ -147,7 +144,7 @@ theorem split_structure (hq : IsQuotientOfSQTKTauCeti ↥Γ) (hSQT : SectionSQTI
       exact Nat.card_congr (MonoidHom.ofInjective hYinj).toEquiv
     have hKcard : Nat.card ↥(restrictRange (normalClosure Γ L) I hI.1) = 60 := by
       rw [Nat.card_congr φ.toEquiv]
-      exact card_alternatingGroup_five
+      exact card_alternatingGroup_fin_five
     have hPKcard : Nat.card ↥(PK : Subgroup ↥(restrictRange (normalClosure Γ L) I hI.1)) = 4 := by
       rw [Sylow.card_eq_multiplicity PK, hKcard]
       have h4 : (4 : ℕ).factorization 2 = 2 := by

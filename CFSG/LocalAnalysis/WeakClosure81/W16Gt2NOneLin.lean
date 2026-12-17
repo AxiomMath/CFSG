@@ -50,7 +50,7 @@ private theorem le_normalizer_inf_centralizer (c : Cfg1620 M V₀ V U S R H g B)
   rw [← conjSubgroup_eq_iff_mem_normalizer]
   exact conjSubgroup_centralizer_eq_of_mem_normalizer (by
     rw [c.cex.hyp.h6.normalizer_eq]
-    exact cTilde_le_M M V₀ V (Subgroup.mem_inf.1 ha).1)
+    exact UniquenessCase.PartTwo.c8_cTilde_le M V₀ V (Subgroup.mem_inf.1 ha).1)
 
 omit [Finite G] in
 private theorem le_normalizer_inf_cTilde_centralizer (c : Cfg1620 M V₀ V U S R H g B) :
@@ -72,7 +72,7 @@ private theorem sq_mem_centralizer_of_mem_inf_cTilde (c : Cfg1620 M V₀ V U S R
   rw [Subgroup.mem_centralizer_iff]
   intro v hv
   have hφ : a * v * a⁻¹ * v⁻¹ ∈ V₀ :=
-    (FourteenTwo.mem_cTilde_iff_comm.1 haC).2.2 v hv
+    (UniquenessCase.PartTwo.c23ne_mem_cTilde_iff.1 haC).2.2 v hv
   have hac : a * (a * v * a⁻¹ * v⁻¹) * a⁻¹ = a * v * a⁻¹ * v⁻¹ := by
     rw [← (Subgroup.mem_centralizer_iff.1 haV₀) (a * v * a⁻¹ * v⁻¹) hφ]
     group
@@ -162,7 +162,7 @@ theorem exists_mem_cTilde_comm_eq (h1 : W16One G) (hS : Std15 G)
   · intro v hv hvQ
     have hv'I : m * v * m⁻¹ ∈ conjClosure (U ⊔ V₀) H := le_conjClosure (U ⊔ V₀) H hvQ
     have hcomm : y * (m * v * m⁻¹) = (m * v * m⁻¹) * y :=
-      B2F.isElemAbelian_comm hIab hyI hv'I
+      RankThreeTheoremC.parity_comm hIab hyI hv'I
     have h1' : y * (m * v * m⁻¹) * y⁻¹ * (m * v * m⁻¹)⁻¹ = 1 := by rw [hcomm]; group
     rw [key v hv, h1']
     group
@@ -170,7 +170,7 @@ theorem exists_mem_cTilde_comm_eq (h1 : W16One G) (hS : Std15 G)
     have hv'V : m * v * m⁻¹ ∈ V := (Subgroup.mem_normalizer_iff.1 hnormV v).1 hv
     obtain ⟨q, hqQ, hv'eq⟩ := exists_mul_mem_of_relIndex_two hrel hv₀V hv₀Q hv'V hvQ
     have hqI : q ∈ conjClosure (U ⊔ V₀) H := le_conjClosure (U ⊔ V₀) H hqQ
-    have hqy : q * y = y * q := B2F.isElemAbelian_comm hIab hqI hyI
+    have hqy : q * y = y * q := RankThreeTheoremC.parity_comm hIab hqI hyI
     have h1' : y * (m * v * m⁻¹) * y⁻¹ * (m * v * m⁻¹)⁻¹ = m * w * m⁻¹ := by
       rw [hv'eq, conj_mul_conj_eq_of_mem hqy, hyw]
     rw [key v hv, h1']
@@ -192,7 +192,7 @@ theorem exists_mem_conj_eq_of_comm (c : Cfg1620 M V₀ V U S R H g B)
       rw [← hcomm u hu']
       group
     rw [h2]
-    exact B2F.isElemAbelian_comm c.cex.hyp.h6.elemAbelian (c.cex.hyp.h6.le (hΨV₀ u hu')) hu'
+    exact RankThreeTheoremC.parity_comm c.cex.hyp.h6.elemAbelian (c.cex.hyp.h6.le (hΨV₀ u hu')) hu'
   refine ⟨a⁻¹, inv_mem ha, ?_⟩
   ext x
   rw [mem_conjSubgroup_iff, hΨU, inv_inv]
@@ -226,7 +226,7 @@ theorem exists_mul_eq_inf (c : Cfg1620 M V₀ V U S R H g B) {a : G}
   have hAleC : A ≤ F11.CTilde M V₀ V := inf_le_left
   have hA_normal : (A.subgroupOf (F11.CTilde M V₀ V)).Normal := by
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer hAleC]
-    exact (cTilde_le_M M V₀ V).trans (le_normalizer_inf_cTilde c)
+    exact (UniquenessCase.PartTwo.c8_cTilde_le M V₀ V).trans (le_normalizer_inf_cTilde c)
   have hSylowA : IsSylowIn 2 (R ⊓ A) A := c.sylow.inf_normal hAleC hA_normal
   have hN_normal : (N.subgroupOf A).Normal := by
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left]

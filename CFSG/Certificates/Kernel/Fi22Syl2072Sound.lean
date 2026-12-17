@@ -4,6 +4,7 @@ public import Certificates.Data.Kernel.Fi22Syl2072
 public import Mathlib.Algebra.Group.Subgroup.Pointwise
 public import Mathlib.SetTheory.Cardinal.Finite
 import CFSG.Certificates.Kernel.Spor.Loops
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -25,12 +26,6 @@ variable {N : ℕ}
     Equiv.Perm (Fin N) :=
   elt D o g (f16 (D (o + i)) 2) i
 
-theorem s2072_bAnd {a b : Bool} (h : Bool.rec (motive := fun _ => Bool) false b a = true) :
-    a = true ∧ b = true := by
-  cases a
-  · exact absurd h Bool.false_ne_true
-  · exact ⟨rfl, h⟩
-
 theorem s2072_allBlk (b : ℕ) (f : ℕ → Bool) :
     ∀ len, allBlk b f len = true ↔ ∀ l < len, f (b + l) = true := by
   intro len
@@ -40,7 +35,7 @@ theorem s2072_allBlk (b : ℕ) (f : ℕ → Bool) :
     change Bool.rec (motive := fun _ => Bool) false (allBlk b f len) (f (Nat.add b len)) = true ↔ _
     constructor
     · intro h l hl
-      obtain ⟨h1, h2⟩ := s2072_bAnd h
+      obtain ⟨h1, h2⟩ := SporSch.Pf.band_t h
       rcases Nat.lt_succ_iff_lt_or_eq.mp hl with hl | rfl
       · exact (ih.mp h2) l hl
       · exact h1
@@ -68,15 +63,13 @@ theorem s2072_bp_lt : ∀ t < 6, bp t < 7 := by
   · decide +kernel
   · omega
 
-theorem s2072_strictN (y : ℕ) (k : ℕ → ℕ) : strictN y k = k y := by cases y <;> rfl
-
 theorem s2072_iter {F : ℕ → ℕ} {σ : Equiv.Perm (Fin N)} (hF : ∀ y : Fin N, F y = (σ y : ℕ))
     (k : ℕ) (y : ℕ) (hy : y < N) : iter F k y = ((σ ^ k) ⟨y, hy⟩ : ℕ) := by
   induction k with
   | zero => rfl
   | succ k ih =>
     change strictN (iter F k y) F = _
-    rw [s2072_strictN, ih, hF, pow_succ', Equiv.Perm.mul_apply]
+    rw [QMdlK.strictN_q, ih, hF, pow_succ', Equiv.Perm.mul_apply]
 
 theorem s2072_onB_of {F : ℕ → ℕ} {σ : Equiv.Perm (Fin N)} (hF : ∀ y : Fin N, F y = (σ y : ℕ))
     {k : ℕ} (h : all6 (fun t => Nat.beq (iter F k (bp t)) (bp t)) = true) : onB (σ ^ k) 1 := by
@@ -101,10 +94,10 @@ theorem witK_sound {xq hq hiq p o : ℕ} {x h : Equiv.Perm (Fin N)} (hN : 7 ≤ 
     ¬ onB x 1 ∧ onB (x ^ p) 1 ∧ o % 2 = 0 ∧ onB ((x * h * x * h⁻¹) ^ o) 1 ∧
       ¬ onB ((x * h * x * h⁻¹) ^ (o / 2)) 1 := by
   unfold witK at hw
-  obtain ⟨h1, hw⟩ := s2072_bAnd hw
-  obtain ⟨h2, hw⟩ := s2072_bAnd hw
-  obtain ⟨h3, hw⟩ := s2072_bAnd hw
-  obtain ⟨h4, h5⟩ := s2072_bAnd hw
+  obtain ⟨h1, hw⟩ := SporSch.Pf.band_t hw
+  obtain ⟨h2, hw⟩ := SporSch.Pf.band_t hw
+  obtain ⟨h3, hw⟩ := SporSch.Pf.band_t hw
+  obtain ⟨h4, h5⟩ := SporSch.Pf.band_t hw
   have hy : ∀ z : Fin N, (fun z => ap xq (ap hq (ap xq (ap hiq z)))) z =
       ((x * h * x * h⁻¹) z : ℕ) := by
     intro z
@@ -126,10 +119,6 @@ theorem witK_sound {xq hq hiq p o : ℕ} {x h : Equiv.Perm (Fin N)} (hN : 7 ≤ 
       (k := Nat.div o 2) hN hy hon
     rw [hall] at h5
     exact absurd h5 (by decide)
-
-theorem s2072_strictB (y : ℕ) (k : ℕ → Bool) : strictB y k = k y := by cases y <;> rfl
-
-theorem s2072_blt {a b : ℕ} (h : Nat.blt a b = true) : a < b := Nat.le_of_ble_eq_true h
 
 theorem s2072_bim_eq (v t : ℕ) : bim v t = (v >>> (12 * t)) &&& (2 ^ 12 - 1) := rfl
 
@@ -157,16 +146,16 @@ theorem s2072_elem {L D X : ℕ → ℕ} {s0 m o n p nw i : ℕ}
       all6 (fun t => Nat.beq (bim (D (o + i)) t) (bp t)) = false →
       covK L D X s0 o n p nw i (D (o + i)) = true) := by
   unfold elemK at h
-  rw [s2072_strictB] at h
+  rw [C690.gcSB] at h
   have e : Nat.add o i = o + i := rfl
   rw [e] at h
-  obtain ⟨h1, h⟩ := s2072_bAnd h
-  obtain ⟨h2, h⟩ := s2072_bAnd h
-  obtain ⟨h3, h4⟩ := s2072_bAnd h
+  obtain ⟨h1, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h2, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h3, h4⟩ := SporSch.Pf.band_t h
   refine ⟨h1, h2, fun hi => ?_, fun ha hb => ?_⟩
   · have e1 : Nat.blt (Nat.succ i) n = true := Nat.ble_eq_true_of_le hi
     rw [e1] at h3
-    exact s2072_blt h3
+    exact lt_of_blt h3
   · rw [ha, hb] at h4
     exact h4
 
@@ -186,11 +175,11 @@ theorem s2072_tree {L D : ℕ → ℕ} {s0 m o n v : ℕ} (h : treeK L D s0 m o 
       · rfl
       · exact absurd (Nat.eq_of_beq_eq_true hb) h0
     rw [e] at h
-    simp only [s2072_strictB] at h
-    obtain ⟨h1, h⟩ := s2072_bAnd h
-    obtain ⟨h2, h⟩ := s2072_bAnd h
-    obtain ⟨h3, h4⟩ := s2072_bAnd h
-    exact Or.inr ⟨h0, s2072_blt h1, s2072_blt h2, Nat.eq_of_beq_eq_true h3,
+    simp only [C690.gcSB] at h
+    obtain ⟨h1, h⟩ := SporSch.Pf.band_t h
+    obtain ⟨h2, h⟩ := SporSch.Pf.band_t h
+    obtain ⟨h3, h4⟩ := SporSch.Pf.band_t h
+    exact Or.inr ⟨h0, lt_of_blt h1, lt_of_blt h2, Nat.eq_of_beq_eq_true h3,
       fun t ht => Nat.eq_of_beq_eq_true ((s2072_all6 _).mp h4 t ht)⟩
 
 theorem s2072_nxt {L D : ℕ → ℕ} {s0 m o n v : ℕ} (h : nxtK L D s0 m o n v = true) :
@@ -198,20 +187,20 @@ theorem s2072_nxt {L D : ℕ → ℕ} {s0 m o n v : ℕ} (h : nxtK L D s0 m o n 
   intro k hk
   unfold nxtK at h
   have hk' := CFSG.KS.allN_spec h k hk
-  simp only [s2072_strictB] at hk'
-  obtain ⟨hj, hall⟩ := s2072_bAnd hk'
-  exact ⟨_, s2072_blt hj, fun t ht => Nat.eq_of_beq_eq_true ((s2072_all6 _).mp hall t ht)⟩
+  simp only [C690.gcSB] at hk'
+  obtain ⟨hj, hall⟩ := SporSch.Pf.band_t hk'
+  exact ⟨_, lt_of_blt hj, fun t ht => Nat.eq_of_beq_eq_true ((s2072_all6 _).mp hall t ht)⟩
 
 theorem s2072_cov {L D X : ℕ → ℕ} {s0 o n p nw i v : ℕ} (h : covK L D X s0 o n p nw i v = true) :
     ∃ w < nw, ∃ t < n, ∃ j, 0 < j ∧ j < p ∧ ∀ b < 6,
       act L D s0 o i (bim (D (o + t)) b) = act L D s0 o t (iter (ap (X w)) j (bp b)) := by
   unfold covK at h
-  simp only [s2072_strictB] at h
-  obtain ⟨h1, h⟩ := s2072_bAnd h
-  obtain ⟨h2, h⟩ := s2072_bAnd h
-  obtain ⟨h3, h⟩ := s2072_bAnd h
-  obtain ⟨h4, h5⟩ := s2072_bAnd h
-  exact ⟨_, s2072_blt h1, _, s2072_blt h2, _, s2072_blt h3, s2072_blt h4,
+  simp only [C690.gcSB] at h
+  obtain ⟨h1, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h2, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h3, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h4, h5⟩ := SporSch.Pf.band_t h
+  exact ⟨_, lt_of_blt h1, _, lt_of_blt h2, _, lt_of_blt h3, lt_of_blt h4,
     fun b hb => Nat.eq_of_beq_eq_true ((s2072_all6 _).mp h5 b hb)⟩
 
 theorem s2072_walk (L D : ℕ → ℕ) (s0 o f i y : ℕ) :
@@ -219,7 +208,7 @@ theorem s2072_walk (L D : ℕ → ℕ) (s0 o f i y : ℕ) :
       ap (L (s0 + f16 (D (o + i)) 1)) (walk L D s0 o f (f16 (D (o + i)) 0) y) := by
   change strictN (D (Nat.add o i)) (fun v => strictN (walk L D s0 o f (f16 v (nat_lit 0)) y)
     fun z => ap (L (Nat.add s0 (f16 v (nat_lit 1)))) z) = _
-  simp only [s2072_strictN]
+  simp only [QMdlK.strictN_q]
   rfl
 
 theorem s2072_act {L D : ℕ → ℕ} {s0 o i d : ℕ} (h : f16 (D (o + i)) 2 = d) (y : ℕ) :
@@ -245,8 +234,8 @@ theorem recK_sound {L D X : ℕ → ℕ} {s0 m o n p nw r : ℕ} {g x : ℕ → 
       ∃ w < nw, ∃ t < n, ∃ j, 0 < j ∧ j < p ∧
         onB (el D o g i * el D o g t) (el D o g t * x w ^ j)) := by
   unfold recK at hrec
-  obtain ⟨hr, hrec⟩ := s2072_bAnd hrec
-  obtain ⟨hd, hall⟩ := s2072_bAnd hrec
+  obtain ⟨hr, hrec⟩ := SporSch.Pf.band_t hrec
+  obtain ⟨hd, hall⟩ := SporSch.Pf.band_t hrec
   have hE : ∀ i < n, elemK L D X s0 m o n p nw i = true := CFSG.KS.allN_spec hall
   have hbp : ∀ t < 6, bp t < N := fun t ht => lt_of_lt_of_le (s2072_bp_lt t ht) hN
   have hmain : ∀ d, ∀ i < n, f16 (D (o + i)) 2 = d →
@@ -281,7 +270,7 @@ theorem recK_sound {L D X : ℕ → ℕ} {s0 m o n p nw r : ℕ} {g x : ℕ → 
             Equiv.Perm.mul_apply]
         · rw [hb t ht, ihb t ht, hg _ hlab, hel, Equiv.Perm.mul_apply]
   have hF := fun i (hi : i < n) => hmain _ i hi rfl
-  refine ⟨s2072_blt hr, s2072_el (Nat.eq_of_beq_eq_true hd), fun i hi => (hF i hi).1, ?_, ?_, ?_⟩
+  refine ⟨lt_of_blt hr, s2072_el (Nat.eq_of_beq_eq_true hd), fun i hi => (hF i hi).1, ?_, ?_, ?_⟩
   · intro i hi k hk
     obtain ⟨j, hj, he⟩ := s2072_nxt (s2072_elem (hE i hi)).2.1 k hk
     refine ⟨j, hj, fun t ht hb => Fin.ext ?_⟩

@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec16.Item16KFactsProofNoSz
 public import CFSG.RankThree.PartTwo.Sec16.SuzukiSectionProofLin
 public import CFSG.RankThree.PartTwo.Sec16.SuzukiSectionProofSz
 public import CFSG.RankThree.PartTwo.KFacts.KP7Suzuki
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.LieType.Ree.SuzukiOrder
 
 public section
 
@@ -42,12 +44,6 @@ theorem isNilpotent_ker_of_minimal (hφ : Function.Surjective φ)
   (Group.isNilpotent_of_finite_tfae.out 1 4).mpr fun ℓ hℓ P => by
     have := hℓ
     exact (sylow_normal_of_minimal hφ hmin ℓ P).of_map_subtype
-
-omit [Finite G] in
-theorem card_eq_card_ker_mul (hφ : Function.Surjective φ) :
-    Nat.card G = Nat.card φ.ker * Nat.card Q := by
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup φ.ker,
-    Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective φ hφ).toEquiv, mul_comm]
 
 theorem not_dvd_card_ker_of_minimal (hφ : Function.Surjective φ)
     (hmin : ∀ H : Subgroup G, H.map φ = ⊤ → H = ⊤) {ℓ : ℕ} [hℓ : Fact ℓ.Prime]
@@ -130,7 +126,7 @@ omit [Finite K] in
 theorem det_eq_one_of_isPerfect {X : Subgroup (GL (Fin 3) K)} (hXp : Group.IsPerfect X) :
     ∀ x ∈ X, (x : Matrix (Fin 3) (Fin 3) K).det = 1 := by
   intro x hx
-  have h1 := Sec6.BThreeCensus.map_eq_one_of_isPerfect hXp
+  have h1 := LocalAnalysis.UniquenessCase.PartOne.Section8.K328.k328dpso_monoidHom_eq_one_of_isPerfect hXp
     (Matrix.GeneralLinearGroup.det.comp X.subtype) ⟨x, hx⟩
   have h2 := congrArg Units.val h1
   simpa using h2
@@ -225,7 +221,7 @@ theorem false_of_minimal
     intro h
     have hQ5 := five_dvd_card_of_suzukiModel hQ
     have hQ1 : Nat.card Q = 1 := by
-      have h1 := card_eq_card_ker_mul hφ
+      have h1 := ABGLocalTools.card_eq_card_ker_mul_of_surjective hφ
       have h2 : Nat.card X = 1 := by rw [h, Subgroup.card_bot]
       rw [h2] at h1
       exact (Nat.eq_one_of_mul_eq_one_left h1.symm)
@@ -235,7 +231,7 @@ theorem false_of_minimal
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hN3 := not_dvd_card_ker_of_minimal hφ hmin hQ3
   have hX3 : ¬ 3 ∣ Nat.card X := by
-    rw [card_eq_card_ker_mul hφ]
+    rw [ABGLocalTools.card_eq_card_ker_mul_of_surjective hφ]
     intro h
     rcases (Nat.Prime.dvd_mul Nat.prime_three).mp h with h | h
     · exact hN3 h
@@ -267,7 +263,7 @@ theorem false_of_minimal
     exact Group.IsNilpotent.center_ne_bot (G := φ.ker) hZ
   have hφinj : Function.Injective φ := (MonoidHom.ker_eq_bot_iff φ).mp hNbot
   exact false_of_suzukiModel hXp
-    (suzukiModel_of_mulEquiv (MulEquiv.ofBijective φ ⟨hφinj, hφ⟩) hQ)
+    (EvenSporadicStandard.Induction.RuSz.suzukiModel_of_equiv (MulEquiv.ofBijective φ ⟨hφinj, hφ⟩) hQ)
 
 theorem noSzSection_glThree :
     ∀ X : Subgroup (GL (Fin 3) K), NoSzSection X := by

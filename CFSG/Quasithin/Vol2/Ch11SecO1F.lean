@@ -7,6 +7,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecQ9bKGA
 public import CFSG.Quasithin.Vol2.Ch11SecQ9bKGG
 public import CFSG.Quasithin.Vol2.Ch11SecAKC1
 public import CFSG.Quasithin.Vol2.Ch11SecEFacts6
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -103,7 +104,7 @@ theorem exists_conj_of_cartanData [IsMulCommutative ↥(fsuV T I)] (hS : SecD.Na
     have : 1 ≤ 2 ^ n := Nat.one_le_two_pow
     omega
   obtain ⟨d, hdC, hd⟩ := exists_apply_eq_of_faithful hbij.1 hline
-    (fun d hd => (hf.exists_lin ⟨d, autOn_mono hXL (hCX hd)⟩).elim fun γ hγ => ⟨LM.lin γ, hγ⟩)
+    (fun d hd => (hf.exists_lin ⟨d, SmithC27.autOn_mono' hXL (hCX hd)⟩).elim fun γ hγ => ⟨LM.lin γ, hγ⟩)
     hst
     hfaith hcU (z := ⟨z, hV₁V hz⟩) hz (fun h => hz1 (congrArg Subtype.val h))
     (w := ⟨w, hV₁V hw⟩) hw (fun h => hw1 (congrArg Subtype.val h))

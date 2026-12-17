@@ -28,7 +28,7 @@ theorem isOddLieComponent_of_surjective {X : Type} [Group X] {L : Subgroup X} {K
     (ht : t ∈ classicalTags ∨ t ∈ chevalleyExceptionalTags)
     (hmodel : LieModel (K ⧸ Subgroup.center K) t n p f) : IsOddLieComponent L := by
   have hK' : CFSG.IsQuasisimple K := CatalogueBAlternating.quasisimple_iff_native.mpr hK
-  exact ⟨t, n, p, f, hp, hn, ht, CFSG.LieType.CurtisTits.lieModel_of_mulEquiv
+  exact ⟨t, n, p, f, hp, hn, ht, LieModel.of_mulEquiv
     (CFSG.LieType.CurtisTits.centralQuotientEquivOfIsQuasisimple hK' hψ
       (CFSG.LieType.CurtisTits.ker_le_center_of_isQuasisimple hK' hψ1)) hmodel⟩
 

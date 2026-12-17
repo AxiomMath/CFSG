@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55L2Out
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55L2Par
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -85,7 +86,7 @@ theorem l2_inner_of_no_invariant {r p f : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) (h
   obtain ⟨-, hf, -, -, F, _, _, hcard, ⟨e⟩⟩ := AutL2Facts.lieModel_psl2_data h
   have : Fact r.Prime := ⟨hr⟩
   have : Fact p.Prime := ⟨hp⟩
-  have : CharP F r := charP_of_card_eq_pow hr hf hcard
+  have : CharP F r := ASVolI.burnsideTA11_charP_of_card hr hf hcard
   have hgord : orderOf (AutL2Facts.autEquiv e b) = p := by
     rw [MulEquiv.orderOf_eq]
     exact orderOf_eq_prime hbp hb1

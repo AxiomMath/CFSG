@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.AschTight.Sec7L713C
 public import CFSG.ClassicalInvolution.AschTight.Sec7L713A
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -53,7 +54,7 @@ theorem bar_of_mem_DSet (hp : p ≠ 2) (hΩ : HypOmegaMod p f Ω) (h611 : EtaMee
   obtain ⟨-, -, hcard, -⟩ := inf_W_of_mem_DSet hp hΩ h611 hW hR hJ hRJ.1
   have h2 := relIndex_eq_two_of_card (inf_le_left : R ⊓ W ≤ R) hcard
   have hrA : r ∉ R ⊓ W := fun h => hrW (Subgroup.mem_inf.mp h).2
-  have hR2 := isPGroup_of_mem_RSet hR.1
+  have hR2 := isPGroup_of_mem_rSet hR.1
   have hW2 := isPGroup_of_mem_WSet hW
   refine ⟨fun ρ hρ => ?_, fun h => ?_, ?_⟩
   · rcases mem_or_mul_inv_mem_of_relIndex_two h2 hrR hrA hρ with h | h

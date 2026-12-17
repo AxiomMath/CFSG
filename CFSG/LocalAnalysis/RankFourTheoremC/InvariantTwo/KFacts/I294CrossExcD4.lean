@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.I294CrossFamilies
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.I294CrossExcToral
 import CFSG.RankThree.PartOne.KGD.D4Weyl
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -37,7 +38,7 @@ theorem crossSylowAbelianAt_trialityD4 {q : TauCeti.PrimePower}
   obtain ⟨φ⟩ := hb
   have hpK : ¬ p ∣ Nat.card (GaloisField q.p (q.exponent * TwistTag.D4.order)) := by
     rw [hK, TauCeti.PrimePower.card_def, ← pow_mul]
-    exact crossExc_not_dvd_pow_of_ne hp q.prime_p hdp'
+    exact not_dvd_pow hp q.prime_p hdp'
   exact isMulCommutative_sylow_of_mulEquiv (e.trans φ.symm)
     (fun R => isMulCommutative_sylow_derivedCentralQuotient inf_le_left hp
       (CFSG.RankThree.PartOne.KGD.not_dvd_card_weylGroup_D4 hp (by omega)) hpK R) P

@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.Stroth77.Section47Extremal
 public import CFSG.CGT.Stroth77.Section47CoreIC
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -480,7 +481,7 @@ theorem t200_normalizer_conj_c₂ (F : StrothFrame G) (h : F.IsD D dD) (hm : 2 �
     intro ε
     let hE := dD.t200invEAction hrel
     have h1 : e⁻¹ * c₂ * e = c₂ * z := by
-      rw [hc₂z, hc₂, ← Stroth43Sc.conj_pow_eq, hrel.c_conj, inv_pow]
+      rw [hc₂z, hc₂, ← conj_pow_inv, hrel.c_conj, inv_pow]
     have h2 : e⁻¹ * dD.ofTorus (om200 m ε) * e = dD.ofTorus (om200 m ε) := by
       rw [hE.conj_ofTorus, t200inv_φe_om dD hrel hm1]
     calc e⁻¹ * (c₂ * dD.ofTorus (om200 m ε)) * e
@@ -595,7 +596,7 @@ theorem t200_normalizer_conj_c₂ (F : StrothFrame G) (h : F.IsD D dD) (hm : 2 �
         rw [show (![((true).toNat : ℤ), ((false).toNat : ℤ), ((false).toNat : ℤ)] : Fin 3 → ℤ)
           = ![1, 0, 0] by funext i; fin_cases i <;> rfl, ← hzom, hc₂z]
         have := hO_conj _ hc₂O e heNz
-        rwa [hc₂, ← Stroth43Sc.conj_pow_eq, hrel.c_conj, inv_pow] at this
+        rwa [hc₂, ← conj_pow_inv, hrel.c_conj, inv_pow] at this
   have hfinj : Function.Injective f := by
     rintro ⟨b₀, b₁, b₂⟩ ⟨d₀, d₁, d₂⟩ hbd
     simp only [hf, mul_right_inj] at hbd

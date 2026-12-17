@@ -24,7 +24,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesBor
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.Quasithin.Background.A3Structure319
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BPrimeDataBase
 public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.B1More13A
@@ -84,7 +83,7 @@ theorem factU3Cover_holds :
     rcases hm with ⟨-, -, F, hF1, hF2, hF, he⟩ | ⟨h0, -⟩ | ⟨h0, -⟩ | ⟨h0, -⟩
     · exact ⟨F, hF1, hF2, hF, he⟩
     all_goals exact absurd h0 (by norm_num)
-  have : CharP F 2 := CFSG.SectionRank.charP_two_of_card (f := k * 2) (by rw [hF, pow_mul])
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := k * 2) (by rw [hF, pow_mul])
   set Z := Subgroup.center X with hZdef
   set π : X →* Assembly.LowTwoRank.StatedProj (Assembly.LowTwoRank.StatedSU 3 (2 ^ k) F) :=
     e.toMonoidHom.comp (QuotientGroup.mk' Z) with hπ
@@ -158,7 +157,7 @@ theorem factU3Cover_holds :
   obtain ⟨φ, hφ, -, hmap⟩ := Ch1.exists_cover_map_of_odd_splitting hodd e hsplit
   have hD3 : Nat.card ((Assembly.LowTwoRank.StatedScalars (Fin 3) F).subgroupOf
       (Assembly.LowTwoRank.StatedSU 3 (2 ^ k) F)) ∣ 3 :=
-    Ch1.card_scalars_dvd_three (p := 2) (f := k) (Or.inr ⟨hF, rfl⟩)
+    LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3.card_scalars_dvd_three' (p := 2) (f := k) (Or.inr ⟨hF, rfl⟩)
   have hZ3 : Nat.card Z ∣ 3 := by
     rw [hZdef, ← hmap]
     exact (Subgroup.card_map_dvd _ _).trans hD3

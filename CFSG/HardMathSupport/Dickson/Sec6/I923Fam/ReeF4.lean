@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Census.Carrier.ReeF4Local
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofLieOrder
 public import CFSG.HardMathSupport.Dickson.Sec6.I923Aux.LieArith
 public import CFSG.HardMathSupport.Dickson.Sec6.I923Aux.Transport
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -86,7 +87,7 @@ theorem noL2Layer_reeGammaFieldAut_F4 (hO : ComponentClassification.CatLeaf.LieO
     obtain ⟨cc⟩ := nonempty_commutator_mulEquiv eC
     have : Nontrivial titsD := titsD_simple.toNontrivial
     exact noL2Layer_of_fixed_commutator_equiv _ (cc.trans c) titsD_simple
-      (exists_noncomm_of_center_bot titsD_center) fun r hr => not_typeL2_titsD hr
+      (exists_ne_comm_of_center_eq_bot titsD_center) fun r hr => not_typeL2_titsD hr
   · have hb1 : 1 ≤ b := Nat.one_le_iff_ne_zero.2 hb
     have hrel : ReeTitsModel ↥(ReeTag.F4.reeGamma (fixSubfield σ) b) .twistedF4 2 (2 * b + 1) :=
       ⟨⟨Nat.prime_two, by omega, rfl, rfl, ⟨b, rfl⟩, by omega⟩, b, rfl,
@@ -100,7 +101,7 @@ theorem noL2Layer_reeGammaFieldAut_F4 (hO : ComponentClassification.CatLeaf.LieO
     have hX : LieModel ↥(ReeTag.F4.reeGamma (fixSubfield σ) b) .twistedF4 0 2 (2 * b + 1) :=
       Or.inr (Or.inr (Or.inl ⟨rfl, by decide, hrel⟩))
     have : Nontrivial ↥(ReeTag.F4.reeGamma (fixSubfield σ) b) := hsimp.toNontrivial
-    exact noL2Layer_of_fixed_equiv _ eC hsimp (exists_noncomm_of_center_bot hZ) fun r hr =>
+    exact noL2Layer_of_fixed_equiv _ eC hsimp (exists_ne_comm_of_center_eq_bot hZ) fun r hr =>
       not_typeL2_of_lieModel hO hX.admissible hX (by decide) (by decide) hZ hr
 
 theorem noL2Layer_reeGamma_F4 (hO : ComponentClassification.CatLeaf.LieOrderFormulasInput)
@@ -131,7 +132,7 @@ theorem noL2Layer_reeGamma_F4 (hO : ComponentClassification.CatLeaf.LieOrderForm
   obtain ⟨g, hg⟩ := CFSG.RankThree.PartOne.RF4.largeRee_fieldAut_coset_conj a hK Nat.prime_three
     β hβord β' hβ3 ⟨x, hxβ⟩
   obtain ⟨b, hbp, hbcard, hfix⟩ :=
-    largeRee_fixed_data_of_odd hK Nat.prime_three (by norm_num) β hβord
+    SignalizerFunctorTheorem.CatalogBridge.largeRee_fixed_data_odd hK Nat.prime_three (by norm_num) β hβord
   refine noL2Layer_of_conj_pow (r := 1) (j := 1) (δ := (MulAut.conj g)⁻¹) (by simp) ?_
     (noL2Layer_reeGammaFieldAut_F4 hO F β hbcard hfix)
   rw [pow_one, hg]

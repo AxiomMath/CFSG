@@ -4,6 +4,7 @@ public import Certificates.Kernel.Gen2711.ONTW
 public import CFSG.Certificates.Kernel.Spor.OrdSound
 public import CFSG.Certificates.Kernel.CosetLat.MatEnc
 import all CFSG.Certificates.Kernel.Spor.OrdSound
+import CFSG.Shared.Certificates.Kernel.Spor.OrdSound
 
 public section
 
@@ -12,12 +13,6 @@ namespace CFSG.KC.OpsLayK
 open CFSG.KC.LQT CFSG.SectionRank.Native CFSG.RankThree.Asc83Table.Native CFSG.KC.Ord CFSG.KS.Ord
 
 variable (c : Lay)
-
-theorem lay_mul_sound (hc : c.ok = true) {A B : Nat} (hA : Canon c.p c.d c.w A)
-    (hB : Canon c.p c.d c.w B) :
-    Canon c.p c.d c.w (c.mul A B) ∧
-      ordMat c.p c.d c.w c.S (c.mul A B) = ordMat c.p c.d c.w c.S A * ordMat c.p c.d c.w c.S B :=
-  mulR_sound hc hA hB
 
 theorem lay_canon_inj (hc : c.ok = true) {A B : Nat} (hA : Canon c.p c.d c.w A)
     (hB : Canon c.p c.d c.w B) (h : ordMat c.p c.d c.w c.S A = ordMat c.p c.d c.w c.S B) :
@@ -34,22 +29,22 @@ theorem lay_one (hc : c.ok = true) :
 theorem lay_mul_assoc (hc : c.ok = true) {A B C : Nat} (hA : Canon c.p c.d c.w A)
     (hB : Canon c.p c.d c.w B) (hC : Canon c.p c.d c.w C) :
     c.mul (c.mul A B) C = c.mul A (c.mul B C) := by
-  have hAB := lay_mul_sound c hc hA hB
-  have hBC := lay_mul_sound c hc hB hC
-  have h1 := lay_mul_sound c hc hAB.1 hC
-  have h2 := lay_mul_sound c hc hA hBC.1
+  have hAB := SecS.mul_sound c hc hA hB
+  have hBC := SecS.mul_sound c hc hB hC
+  have h1 := SecS.mul_sound c hc hAB.1 hC
+  have h2 := SecS.mul_sound c hc hA hBC.1
   refine lay_canon_inj c hc h1.1 h2.1 ?_
   rw [h1.2, h2.2, hAB.2, hBC.2, mul_assoc]
 
 theorem lay_mul_one (hc : c.ok = true) {A : Nat} (hA : Canon c.p c.d c.w A) :
     c.mul A c.ONE = A := by
-  have h := lay_mul_sound c hc hA (lay_one c hc).1
+  have h := SecS.mul_sound c hc hA (lay_one c hc).1
   refine lay_canon_inj c hc h.1 hA ?_
   rw [h.2, (lay_one c hc).2, mul_one]
 
 theorem lay_one_mul (hc : c.ok = true) {A : Nat} (hA : Canon c.p c.d c.w A) :
     c.mul c.ONE A = A := by
-  have h := lay_mul_sound c hc (lay_one c hc).1 hA
+  have h := SecS.mul_sound c hc (lay_one c hc).1 hA
   refine lay_canon_inj c hc h.1 hA ?_
   rw [h.2, (lay_one c hc).2, one_mul]
 
@@ -59,7 +54,7 @@ theorem lay_one_mul (hc : c.ok = true) {A : Nat} (hA : Canon c.p c.d c.w A) :
 theorem evalWL_canon (hc : c.ok = true) (T : List Nat) :
     ∀ u : Word, LetCanon c T u → Canon c.p c.d c.w (evalWL c T u)
   | [], _ => (lay_one c hc).1
-  | x :: u, h => (lay_mul_sound c hc (h x List.mem_cons_self)
+  | x :: u, h => (SecS.mul_sound c hc (h x List.mem_cons_self)
       (evalWL_canon hc T u fun y hy => h y (List.mem_cons_of_mem _ hy))).1
 
 theorem evalWL_append (hc : c.ok = true) (T : List Nat) :

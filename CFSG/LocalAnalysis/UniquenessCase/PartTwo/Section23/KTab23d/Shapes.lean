@@ -2,18 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC22Defs
 import CFSG.Adapters.ProjectiveSpecialLinear
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.UC22.KTabD
 
 open CFSG.Open
-
-private theorem charP_two_D4 {K : Type} [Field K] [Finite K] {f : ℕ}
-    (hK : Nat.card K = 2 ^ f) (hf : f ≠ 0) : CharP K 2 := by
-  have h : Nat.card K • (1 : K) = 0 := card_nsmul_eq_zero'
-  rw [hK, nsmul_eq_mul, mul_one, Nat.cast_pow, Nat.cast_ofNat] at h
-  exact CharTwo.of_one_ne_zero_of_two_eq_zero one_ne_zero ((pow_eq_zero_iff hf).mp h)
 
 theorem isL2_of_mulEquiv_sl2 {X : Type} [Group X] {K : Type} [Field K] [Finite K] {f : ℕ}
     (hf : 2 ≤ f) (hK : Nat.card K = 2 ^ f) (e : X ≃* Matrix.SpecialLinearGroup (Fin 2) K) :

@@ -10,6 +10,10 @@ import CFSG.LocalAnalysis.SignalizerFunctor.AmbientCommutators
 import CFSG.RankThree.PartTwo.Sec14.Item142ResProofCore
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCoreLinear
 import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -38,17 +42,6 @@ namespace Item148PtRes2
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem le_normalizer_of_conj_mem' {Γ : Type*} [Group Γ] {H M : Subgroup Γ}
-    (h : ∀ g ∈ H, ∀ m ∈ M, g * m * g⁻¹ ∈ M) : H ≤ Subgroup.normalizer (M : Set Γ) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro m
-  refine ⟨h g hg m, fun hm => ?_⟩
-  have h1 := h g⁻¹ (inv_mem hg) _ hm
-  have e : g⁻¹ * (g * m * g⁻¹) * g⁻¹⁻¹ = m := by group
-  rwa [e] at h1
-
 theorem eq_bot_of_l34 {X : Type*} [Group X] (ψ : X ≃* projSL 3 (GaloisField 2 2))
     {E Y : Subgroup X} (hE : Nat.card E = 9) (hY : ¬ 3 ∣ Nat.card Y)
     (hEY : E ≤ Subgroup.normalizer (Y : Set X)) : Y = ⊥ := by
@@ -61,7 +54,7 @@ theorem eq_bot_of_l34 {X : Type*} [Group X] (ψ : X ≃* projSL 3 (GaloisField 2
   have hEY' : E.map ψ'.toMonoidHom ≤
       Subgroup.normalizer ((Y.map ψ'.toMonoidHom : Subgroup _) : Set _) :=
     (Subgroup.map_mono hEY).trans (Subgroup.le_normalizer_map _)
-  have h1 := KFacts.L34.eq_bot_of_le_normalizer KFacts.L34.card_galoisField_two_two hE' hY' hEY'
+  have h1 := KFacts.L34.eq_bot_of_le_normalizer card_galoisField_two_two hE' hY' hEY'
   rw [eq_bot_iff]
   intro y hy
   have h2 : ψ'.toMonoidHom y ∈ Y.map ψ'.toMonoidHom := ⟨y, hy, rfl⟩
@@ -77,11 +70,11 @@ theorem theta_le_pPrimeCoreOf_centralizer {A L : Subgroup G} {c : G} (h : Sec14S
     three_dvd_card_of_types148 (h.chosen136.2 c hD.zpowers_mem_omegaA L hD.mem_lA).1
   have hCcN := centralizer_le_normalizer_of_three_dvd h h3L
   have : (aschbacherSolvableCore 3 ↥L).Characteristic :=
-    Sec4.aschbacherSolvableCore_characteristic _
+    Ronan148B.PS.theta_characteristic _
   obtain ⟨-, -, hθ3, -⟩ :=
     solvable_prime_complement_core_characterization (H := ↥L) Nat.prime_three
   refine le_pPrimeCoreOf ((Subgroup.map_subtype_le _).trans hD.le_centralizer)
-    (hCcN.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _)) ?_
+    (hCcN.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map _)) ?_
   rw [inSubgroup, Subgroup.card_map_of_injective L.subtype_injective]
   exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr hθ3
 
@@ -104,11 +97,11 @@ theorem le_sSup_of_gen {A L : Subgroup G} {c : G} (h : Sec14Std G A c L)
       invariantPiSubgroups (Subgroup.normalizer (Subgroup.zpowers c : Set G)) A (piCompl 3) := by
     rintro X ⟨hX3, hXinv⟩
     refine ⟨(Subgroup.map_subtype_le _).trans
-      (hLc.trans (centralizer_singleton_le_normalizer_zpowers c)), ?_, ?_⟩
+      (hLc.trans (ggCentralizer_le_normalizer_zpowers c)), ?_, ?_⟩
     · rw [isPiSubgroup_piCompl_iff Nat.prime_three,
         Subgroup.card_map_of_injective L.subtype_injective]
-      exact not_three_dvd_card_comap _ hX3 (by rw [QuotientGroup.ker_mk']; exact hθ3)
-    · refine le_normalizer_of_conj_mem' fun a ha m hm => ?_
+      exact not_dvd_card_comap _ hX3 (by rw [QuotientGroup.ker_mk']; exact hθ3)
+    · refine le_normalizer_of_forall_conj fun a ha m hm => ?_
       obtain ⟨l, hl, rfl⟩ := hm
       have haN := hAN ha
       have hl' : a * (l : G) * a⁻¹ ∈ L := (Subgroup.mem_normalizer_iff.mp haN l).mp l.2
@@ -168,7 +161,7 @@ theorem le_sup_of_l34 {A L : Subgroup G} {c : G} (h : Sec14Std G A c L)
     le_sup_right)
   set Z := ⁅V, A⁆ with hZ
   have hZL : Z ≤ L := commutator_le_of_eq_zpowers_sup hAc hcA hAab hLc hVc (hVc.trans hCL)
-  have hZV : Z ≤ V := CFSG.SignalizerFunctor.Helpers.commutator_le_of_normalizing V A hV.2.2
+  have hZV : Z ≤ V := commutator_le_of_normalized V A hV.2.2
   have hZ3 : ¬ 3 ∣ Nat.card Z := fun h3 => hV3 (h3.trans (Subgroup.card_dvd_of_le hZV))
   have hAZ : A ≤ Subgroup.normalizer (Z : Set G) :=
     CFSG.SignalizerFunctor.Helpers.normalized_commutator_normalized A V hV.2.2
@@ -187,7 +180,7 @@ theorem le_sup_of_l34 {A L : Subgroup G} {c : G} (h : Sec14Std G A c L)
     have h1 := h3.trans (Subgroup.card_map_dvd (Z.subgroupOf L) (QuotientGroup.mk' θ))
     rwa [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hZL).toEquiv] at h1
   have hEZ : (A ⊓ L).subgroupOf L ≤ Subgroup.normalizer ((Z.subgroupOf L : Subgroup ↥L) : Set ↥L) :=
-    le_normalizer_of_conj_mem' fun e he z hz => by
+    le_normalizer_of_forall_conj fun e he z hz => by
       rw [Subgroup.mem_subgroupOf] at he hz ⊢
       exact (Subgroup.mem_normalizer_iff.mp (hAZ (Subgroup.mem_inf.mp he).1) z).mp hz
   have hEbZb : Eb ≤ Subgroup.normalizer (Zb : Set (↥L ⧸ θ)) :=
@@ -209,7 +202,7 @@ theorem sup_mem_invariantPiSubgroups {A : Subgroup G} {c : G} (hcA : c ∈ A)
       invariantPiSubgroups (Subgroup.normalizer (Subgroup.zpowers c : Set G)) A (piCompl 3) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   set H := Subgroup.normalizer (Subgroup.zpowers c : Set G) with hH
-  have hCH : Subgroup.centralizer ({c} : Set G) ≤ H := centralizer_singleton_le_normalizer_zpowers c
+  have hCH : Subgroup.centralizer ({c} : Set G) ≤ H := ggCentralizer_le_normalizer_zpowers c
   have hAC : A ≤ Subgroup.centralizer (A : Set G) := fun x hx =>
     Subgroup.mem_centralizer_iff.mpr fun y hy => hAab y hy x hx
   have hCAH : Subgroup.centralizer (A : Set G) ≤ H :=
@@ -227,7 +220,7 @@ theorem sup_mem_invariantPiSubgroups {A : Subgroup G} {c : G} (hcA : c ∈ A)
         (coprime_card_pPrimeCoreOf 3 _) h4
     · exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp
         (coprime_card_pPrimeCoreOf 3 _) h4
-  · exact Proof142Res.le_normalizer_sup_of (hAH.trans (le_normalizer_pPrimeCoreOf 3 H))
+  · exact Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 (hAH.trans (le_normalizer_pPrimeCoreOf 3 H))
       (hAC.trans (le_normalizer_pPrimeCoreOf 3 _))
 
 end Item148PtRes2

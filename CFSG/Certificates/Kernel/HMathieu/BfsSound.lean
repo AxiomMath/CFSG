@@ -194,3 +194,16 @@ theorem bfsClosure_eq {gs : List Nat} (hgs : ∀ g ∈ gs, vpK g = true) (fuel :
 end CFSG.KC.HMathieu
 
 end
+
+namespace CFSG.KS.ASVolI
+open CFSG.KC.HMathieu
+
+public theorem unpk_beq {p q : ℕ} (hp : vpK p = true) (hq : vpK q = true) :
+    (unpk p == unpk q) = (p == q) := by
+  by_cases h : p = q
+  · subst h
+    simp
+  · have : unpk p ≠ unpk q := fun e => h (unpk_inj hp hq e)
+    simp [h, this]
+
+end CFSG.KS.ASVolI

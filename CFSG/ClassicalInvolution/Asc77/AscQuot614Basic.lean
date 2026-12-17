@@ -55,29 +55,17 @@ variable (p f) in
         (∀ R ∈ RSet Ω, Commutes R X) ∧
           HypOmegaMod p f (Set.image (fun K : Subgroup G => K.map (QuotientGroup.mk' X)) Ω)
 
-theorem oddCoreOf_normal_eq_inf [Finite G] (X : Subgroup G) [X.Normal] :
-    oddCoreOf X = X ⊓ classicalInvolutionOddCore G :=
-  CFSG.ComponentClassification.OddCore.normal_intersection G X
-
 theorem oddCoreOf_eq_bot_of_normal [Finite G] (X : Subgroup G) [X.Normal]
     (hO : classicalInvolutionOddCore G = ⊥) : oddCoreOf X = ⊥ := by
-  rw [oddCoreOf_normal_eq_inf, hO, inf_bot_eq]
+  rw [AscThmA.oddCoreOf_eq_inf, hO, inf_bot_eq]
 
 theorem oddCoreOf_eq_bot_of_normal_of_top [Finite G] (X : Subgroup G) [X.Normal]
     (hO : oddCoreOf (⊤ : Subgroup G) = ⊥) : oddCoreOf X = ⊥ := by
   have h : oddCoreOf (⊤ : Subgroup G) = classicalInvolutionOddCore G := by
-    rw [oddCoreOf_normal_eq_inf, top_inf_eq]
+    rw [AscThmA.oddCoreOf_eq_inf, top_inf_eq]
   exact oddCoreOf_eq_bot_of_normal X (h ▸ hO)
 
 namespace AscQuot
-
-theorem four_le_natCard_galoisField (hq : 5 ≤ p ^ f) :
-    4 ≤ Nat.card (GaloisField p f) := by
-  have hf : f ≠ 0 := by
-    rintro rfl
-    simp at hq
-  rw [GaloisField.card p f hf]
-  omega
 
 theorem le_of_forall_isSylow2In [Finite G] (_hp : p ≠ 2) (_hq : 5 ≤ p ^ f)
     (hΩ : HypOmegaMod p f Ω) {J M : Subgroup G} (hJ : J ∈ Ω)
@@ -113,17 +101,6 @@ theorem inf_eq_bot_of_isPGroup_of_odd [Finite G] {J R : Subgroup G} (X : Subgrou
   have := eq_one_of_isPGroup_of_mem_odd hodd (show x ∈ X ⊓ J from ⟨hx.2, hRJ hx.1⟩) hx2
   rw [this]
   exact Subgroup.one_mem _
-
-theorem conjSub_eq_of_normal (X : Subgroup G) [X.Normal] (y : G) : conjSub y X = X := by
-  ext x
-  rw [mem_conjSub_iff]
-  constructor
-  · intro h
-    have := ‹X.Normal›.conj_mem _ h y
-    simpa [mul_assoc] using this
-  · intro h
-    have := ‹X.Normal›.conj_mem _ h y⁻¹
-    simpa [mul_assoc] using this
 
 theorem commutes_of_mem_RSet [Finite G] (hp : p ≠ 2) (hΩ : HypOmegaMod p f Ω) (h67 : L6_7On Ω)
     (X : Subgroup G) [X.Normal] (hO : oddCoreOf X = ⊥) (hXK : ∀ K ∈ Ω, Odd (Nat.card ↥(X ⊓ K)))

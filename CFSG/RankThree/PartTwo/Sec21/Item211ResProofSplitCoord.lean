@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item211ResProofSplitBase
 public import CFSG.RankThree.SubgroupLists.SchurCommutant
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -156,7 +158,7 @@ theorem isIrreducibleOn_M1 (f : Multiplicative (Fin k → ZMod 3) ≃* B) :
       exact ⟨f (Multiplicative.ofAdd v), ⟨Multiplicative.ofAdd v, hv, rfl⟩, rfl⟩
   have hYB : Y ≤ B := Subgroup.map_subtype_le _
   have hYN : N ≤ Subgroup.normalizer (Y : Set G) := by
-    refine le_normalizer_of_forall fun n hn y hy => ?_
+    refine le_normalizer_of_conj fun n hn y hy => ?_
     obtain ⟨v, rfl⟩ := exists_eltB f (hYB hy)
     rw [← eltB_matB f (h.nb hn) v, hmem]
     exact hW _ (h.matB_mem_M1 f hn) v ((hmem v).mp hy)

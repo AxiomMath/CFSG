@@ -187,7 +187,7 @@ theorem mside_torus_two {M X : Subgroup G} (hXM : X ≤ M)
     rw [h0]
     norm_num
   have htX : t ∈ Subgroup.normalizer (X : Set G) := mem_normalizer_of_torus φ hγ0 ht
-  refine ⟨mem_normalizer_barM htM htX, fun k hk Y₀ hY₀ hYk => ?_⟩
+  refine ⟨LocalAnalysis.RankThreeTheoremC.TenThreeThree.mem_normalizer_barM htM htX, fun k hk Y₀ hY₀ hYk => ?_⟩
   have htkM : t ^ k ∈ M := M.pow_mem htM k
   have htkX : t ^ k ∈ Subgroup.normalizer (X : Set G) := Subgroup.pow_mem _ htX k
   have hpow : QuotientGroup.mk' (CFSG.pCore 2 ↥M) ⟨t ^ k, htkM⟩ =

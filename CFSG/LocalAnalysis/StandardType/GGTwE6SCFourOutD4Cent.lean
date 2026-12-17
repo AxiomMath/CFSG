@@ -17,7 +17,6 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwNotAll24Re
 public import CFSG.HardMathSupport.Solomon.Coordinator.I14_20Alt
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3C143AltMain
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Basic
-public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Certs
 public import CFSG.HardMathSupport.Solomon.Coordinator.ONCAutSix
 public import CFSG.HardMathSupport.Solomon.Coordinator.ONNotIso
 public import CFSG.HardMathSupport.Solomon.Coordinator.YS08.Down
@@ -47,7 +46,6 @@ public import CFSG.Quasithin.Background.C1PackS15212C
 public import CFSG.Quasithin.Background.C1PackS1531Top
 public import CFSG.Quasithin.Background.C2PushThree
 public import CFSG.Quasithin.Background.D2Cyclic
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F918H5
@@ -80,7 +78,6 @@ public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3324X
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3329
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3330
 public import CFSG.RankThree.Chevalley.SteinbergCFEvenF4PointwiseInner
-public import Certificates.Certificate10050
 public import Certificates.Certificate8117
 import CFSG.Goldschmidt.Steps.G37Core
 import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.Basic
@@ -92,7 +89,6 @@ import CFSG.HardMathSupport.Solomon.Coordinator.L3NoSLInner
 import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.KacDAll
 import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma28b
 import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma55
-import CFSG.HardMathSupport.Timmesfeld.LangTorus.CentralizerTrivialQ3T
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Block
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Basic245C61
 import CFSG.Quasithin.Background.A3Structure314
@@ -122,8 +118,9 @@ import CFSG.Quasithin.Vol2.Ch11SecAFacts12b
 import CFSG.Quasithin.Vol2.Ch11SecQ9bKGC
 import CFSG.Quasithin.Vol2.Ch9KGFFQR
 import CFSG.Quasithin.Vol2.Ch9KGFFQRCase
-import CFSG.Walter.J1Props
 import Certificates.Kernel.J4Count.Prim
+public import CFSG.RankThree.PartOne.KE.TitsFiveCheckInputs
+import CFSG.Shared.LieType.Chevalley.E7SupportedBruhatTorus
 
 public section
 
@@ -139,7 +136,7 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType
 open CFSG.ComponentClassification.Burgoyne.E2 (regCoweight
   toralCentralizer_eq_torusGroup_of_regular)
 open CFSG.ComponentClassification.CatLeafProof (eq_of_torusRootChar_single
-  torusRootChar_rootDiagUnit rootChar_single')
+  torusRootChar_rootDiagUnit)
 
 
 private theorem d4Cent_eq_six {ρ : ℕ} (hρ : ρ < 8)
@@ -251,7 +248,7 @@ private theorem d4Cent_mem_torusGroup {L : Type} [Field L] [IsAlgClosed L]
     exact torusElt_mem_torusGroup j _
   have hPeq : P = rootDiagUnit Tag.E6 (fun j => ζ ^ regCoweight Γ j) :=
     eq_of_torusRootChar_single hPT hdz fun j => by
-      rw [hPχ j, torusRootChar_rootDiagUnit _ (isRoot_single Tag.E6 j), rootChar_single']
+      rw [hPχ j, torusRootChar_rootDiagUnit _ (isRoot_single Tag.E6 j), RankThree.PartOne.KE.CTTorus.rootChar_single]
   rw [hPeq] at hyP
   rw [← toralCentralizer_eq_torusGroup_of_regular (τ := Tag.E6) (Or.inl rfl) hℓ hℓ7 hζ _ hreg']
   exact Subgroup.mem_inf.2 ⟨hy, Subgroup.mem_centralizer_singleton_iff.2 hyP.eq⟩

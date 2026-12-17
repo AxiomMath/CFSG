@@ -2,6 +2,10 @@ module
 
 public import CFSG.Monster.B.Short.Extraspecial
 public import Mathlib.GroupTheory.SpecificGroups.KleinFour
+public import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -11,10 +15,6 @@ open CFSG Subgroup
 open scoped commutatorElement
 
 variable {P : Type*} [Group P]
-
-theorem commutatorElement_mem_commutator (x y : P) : ⁅x, y⁆ ∈ commutator P := by
-  rw [_root_.commutator_def]
-  exact Subgroup.commutator_mem_commutator (Subgroup.mem_top x) (Subgroup.mem_top y)
 
 theorem mem_zpowers_iff_of_orderOf_eq_two {g x : P} (hg : orderOf g = 2) :
     x ∈ zpowers g ↔ x = 1 ∨ x = g := by
@@ -32,24 +32,13 @@ theorem mem_zpowers_iff_of_orderOf_eq_two {g x : P} (hg : orderOf g = 2) :
     · exact one_mem _
     · exact mem_zpowers g
 
-theorem commutatorElement_mul_right_eq (a b c : P) :
-    ⁅a, b * c⁆ = ⁅a, b⁆ * (b * ⁅a, c⁆ * b⁻¹) := by
-  simp only [commutatorElement_def]; group
-
-theorem commutatorElement_mul_left_eq (a b c : P) :
-    ⁅a * b, c⁆ = (a * ⁅b, c⁆ * a⁻¹) * ⁅a, c⁆ := by
-  simp only [commutatorElement_def]; group
-
-theorem conj_eq_self_of_mem_center {k : P} (hk : k ∈ center P) (b : P) : b * k * b⁻¹ = k := by
-  rw [Subgroup.mem_center_iff.1 hk b, mul_inv_cancel_right]
-
 @[expose] def commHom (hc : commutator P ≤ center P) (x : P) : P →* center P where
   toFun y := ⟨⁅x, y⁆, hc (commutatorElement_mem_commutator x y)⟩
   map_one' := Subtype.ext (commutatorElement_one_right x)
   map_mul' y w := Subtype.ext (by
     simp only [Subgroup.coe_mul]
-    rw [commutatorElement_mul_right_eq,
-      conj_eq_self_of_mem_center (hc (commutatorElement_mem_commutator x w))])
+    rw [commutatorElement_mul_right',
+      conj_central (hc (commutatorElement_mem_commutator x w))])
 
 theorem commHom_apply (hc : commutator P ≤ center P) (x y : P) :
     (commHom hc x y : P) = ⁅x, y⁆ := rfl
@@ -114,7 +103,7 @@ theorem sq_mem_center_of_extraspecial (hP : IsExtraspecialPGroup 2 P)
   intro w
   have hxw := hP.commutator_eq.le (commutatorElement_mem_commutator x w)
   have h1 : ⁅x * x, w⁆ = 1 := by
-    rw [commutatorElement_mul_left_eq, conj_eq_self_of_mem_center hxw,
+    rw [commutatorElement_mul_left_eq_conj_mul, conj_central hxw,
       mul_self_eq_one_of_mem_center hP hz hxw]
   rw [commutatorElement_eq_one_iff_mul_comm, ← pow_two] at h1
   exact h1.symm
@@ -146,10 +135,6 @@ theorem card_invCent_mul_two (hP : IsExtraspecialPGroup 2 P) {x : P} (hx : x ∉
   exact h
 
 variable {r : P}
-
-theorem mul_self_eq_one_of_orderOf (hr : orderOf r = 2) : r * r = 1 := by
-  rw [← pow_two, ← hr]
-  exact pow_orderOf_eq_one r
 
 theorem mem_center_invCent_iff [Finite P] (hP : IsExtraspecialPGroup 2 P) (hz : center P = zpowers z)
     (hr : orderOf r = 2) (hrZ : r ∉ center P) (x : invCent r) :
@@ -191,11 +176,11 @@ theorem mem_center_invCent_iff [Finite P] (hP : IsExtraspecialPGroup 2 P) (hz : 
         intro y
         have hry := hP.commutator_eq.le (commutatorElement_mem_commutator r y)
         have h1 : ⁅(x : P) * r, y⁆ = 1 := by
-          rw [commutatorElement_mul_left_eq, conj_eq_self_of_mem_center hry, hcomm y,
+          rw [commutatorElement_mul_left_eq_conj_mul, conj_central hry, hcomm y,
             mul_self_eq_one_of_mem_center hP hz hry]
         rw [commutatorElement_eq_one_iff_mul_comm] at h1
         exact h1.symm
-      have hrr := mul_self_eq_one_of_orderOf hr
+      have hrr := mul_self_of_orderOf_eq_two hr
       rcases (mem_center_iff_of_extraspecial hP hz).1 hxr with h | h
       · left
         calc (x : P) = (x : P) * r * r := by rw [mul_assoc, hrr, mul_one]
@@ -288,7 +273,7 @@ theorem isKleinFour_center_invCent [Finite P] (hP : IsExtraspecialPGroup 2 P) (h
     intro g hg
     refine orderOf_eq_prime ?_ hg
     have hz2 : z * z = 1 := mul_self_eq_one_of_mem_center hP hz hzc
-    have hrr := mul_self_eq_one_of_orderOf hr
+    have hrr := mul_self_of_orderOf_eq_two hr
     have key : ((g : invCent r) : P) * ((g : invCent r) : P) = 1 := by
       rcases (mem_center_invCent_iff hP hz hr hrZ g.1).1 g.2 with h | h | h | h <;> rw [h]
       · rw [mul_one]

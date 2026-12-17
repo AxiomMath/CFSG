@@ -6,6 +6,10 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.TwelveFourteenB
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22k
 public import CFSG.LocalAnalysis.RankThreeUC.TheoremDSolvableQuotient
 public import CFSG.LocalAnalysis.WeakClosure81.EightFour
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.RankThree.PartOne.S12.PushingUp
 
 public section
 
@@ -34,7 +38,7 @@ theorem inf_omegaOneCenter_ne_bot {X : Subgroup G} (hXel : IsElemAbelian 2 X) (h
     calc t * z = (t * z * t⁻¹) * t := by group
       _ = z * t := by rw [hzT t ht]
   have hzZ : z ∈ D.Z :=
-    CFSG.RankThree.PartOne.Sec15Final.mem_omegaOneCenterIn_iff.mpr
+    CGT.PushingUp.mem_omegaOneCenterIn_iff.mpr
       ⟨hXT hzX, hzT', by simpa [pow_two] using hXel.2 z hzX⟩
   refine Subgroup.ne_bot_iff_exists_ne_one.mpr ⟨⟨z, hzX, hzZ⟩, ?_⟩
   exact fun h => hz1 (congrArg Subtype.val h)
@@ -49,10 +53,10 @@ theorem irrOn_U (c : Ctx23L D Ch)
     have hT : D.T ≤ Subgroup.normalizer (X : Set G) := D.sylowM.le.trans hXM
     have hUel : IsElemAbelian 2 D.U :=
       (uCore_le_and_isElemAbelian D.standing.charTwo D.maxLocal.1 D.sylowM).2
-    have hXel : IsElemAbelian 2 X := B2F.isElemAbelian_mono hXU hUel
+    have hXel : IsElemAbelian 2 X := Fan86.Sigma3.elem_mono hXU hUel
     obtain ⟨z, hz⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp
       (inf_omegaOneCenter_ne_bot hXel (hXU.trans (Data.u_le_T D)) hX hT)
-    have hZleU0 : D.Z ≤ c.U0 := hU0 ▸ uc22p22v_le_conjClosure (c.L0 ⊓ D.M) D.Z
+    have hZleU0 : D.Z ≤ c.U0 := hU0 ▸ InS3.Campbell340.le_conjClosure_self (c.L0 ⊓ D.M) D.Z
     obtain ⟨hzX, hzZ⟩ := Subgroup.mem_inf.mp z.2
     have hXU0ne : X ⊓ c.U0 ≠ ⊥ := by
       refine Subgroup.ne_bot_iff_exists_ne_one.mpr ⟨⟨z, hzX, hZleU0 hzZ⟩, ?_⟩
@@ -85,7 +89,7 @@ theorem U_ne_bot (_c : Ctx23L D Ch) : D.U ≠ ⊥ := fun h =>
 theorem four_le_card_U (c : Ctx23L D Ch)
     (hU0 : c.U0 = conjClosure (c.L0 ⊓ D.M) D.Z) (hlt : c.U0 < D.U) :
     4 ≤ Nat.card D.U := by
-  have hZleU0 : D.Z ≤ c.U0 := hU0 ▸ uc22p22v_le_conjClosure (c.L0 ⊓ D.M) D.Z
+  have hZleU0 : D.Z ≤ c.U0 := hU0 ▸ InS3.Campbell340.le_conjClosure_self (c.L0 ⊓ D.M) D.Z
   have hZne : D.Z ≠ ⊥ :=
     CFSG.RankThree.PartOne.Sec15Final.omegaOneCenterIn_ne_bot D.sylowM.isPGroup
       (ne_bot_of_isSylowOf_two D.maxLocal.1 D.sylowM)
@@ -94,7 +98,7 @@ theorem four_le_card_U (c : Ctx23L D Ch)
   have h2 : Nat.card c.U0 < Nat.card D.U := Subgroup.card_lt_of_lt hlt
   have hUel : IsElemAbelian 2 D.U :=
     (uCore_le_and_isElemAbelian D.standing.charTwo D.maxLocal.1 D.sylowM).2
-  obtain ⟨n, hn⟩ := (uc22p22e_isPGroup_of_elem hUel).exists_card_eq
+  obtain ⟨n, hn⟩ := (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hUel).exists_card_eq
   have hn2 : 2 ≤ n := by
     by_contra h
     have : n ≤ 1 := by omega
@@ -125,7 +129,7 @@ theorem wClos_zero_le_centralizer (c : Ctx23L D Ch) :
   have hUel : IsElemAbelian 2 D.U :=
     (uCore_le_and_isElemAbelian D.standing.charTwo D.maxLocal.1 D.sylowM).2
   have hUg2 : IsPGroup 2 (conjSubgroup D.U g) :=
-    (uc22p22e_isPGroup_of_elem hUel).map _
+    (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hUel).map _
   have hAUg : A = conjSubgroup D.U g := (E3.mQuot_eq_zero_iff hUg2 hAg).mp hmg
   subst hAUg
   have hUleN : D.U ≤ Subgroup.normalizer (conjSubgroup D.U g : Set G) :=
@@ -158,7 +162,7 @@ theorem frattini_decomp (c : Ctx23L D Ch) {m : G} (hm : m ∈ D.M) :
       (CFSG.LocalAnalysis.WeakClosure81.wClos_zero_isWeaklyClosedIn hV)
   have hMnormU : D.M ≤ Subgroup.normalizer (D.U : Set G) := le_normalizer_uCore D.M D.T
   have hMnormC : D.M ≤ Subgroup.normalizer (Subgroup.centralizer (D.U : Set G) : Set G) :=
-    hMnormU.trans (normalizer_le_normalizer_centralizer D.U)
+    hMnormU.trans (normalizer_le_centralizer_normalizer D.U)
   have hKn : D.M ≤
       Subgroup.normalizer ((D.M ⊓ Subgroup.centralizer (D.U : Set G)) : Set G) :=
     (le_inf Subgroup.le_normalizer hMnormC).trans Subgroup.inf_normalizer_le_normalizer_inf
@@ -201,7 +205,7 @@ theorem U_eq_conjClosure_normalizer_wClos (c : Ctx23L D Ch) :
         have hmem : n * z * n⁻¹ ∈ conjClosure Y D.Z :=
           ((Subgroup.mem_normalizer_iff.mp
             (uc22p22v_le_normalizer_conjClosure Y D.Z ⟨hn.1, hn.2⟩)) z).mp
-            (uc22p22v_le_conjClosure Y D.Z hz)
+            (InS3.Campbell340.le_conjClosure_self Y D.Z hz)
         have hmul : (k * n) * z * (k * n)⁻¹ = k * (n * z * n⁻¹) * k⁻¹ := by
           group
         rw [hkn, hmul, hkconj]
@@ -232,7 +236,7 @@ theorem centralizersInM_U (c : Ctx23L D Ch) :
     intro h
     have : z ∈ (⊥ : Subgroup G) := h ▸ Subgroup.mem_zpowers z
     exact hz1 (Subgroup.mem_bot.mp this)
-  obtain ⟨y, hyz, hyord⟩ := exists_mem_orderOf_two_of_isPGroup hZpow2 hZpowne
+  obtain ⟨y, hyz, hyord⟩ := ABGTheoremB.exists_orderOf_eq_two hZpow2 hZpowne
   have hyT : y ∈ D.T := (Subgroup.zpowers_le.mpr hzT) hyz
   have hycent : ∀ t ∈ D.T, y * t = t * y := by
     intro t ht
@@ -242,7 +246,7 @@ theorem centralizersInM_U (c : Ctx23L D Ch) :
     exact hcomm.eq
   have hy2 : y ^ 2 = 1 := by rw [← hyord]; exact pow_orderOf_eq_one y
   have hyZ : y ∈ D.Z :=
-    CFSG.RankThree.PartOne.Sec15Final.mem_omegaOneCenterIn_iff.mpr
+    CGT.PushingUp.mem_omegaOneCenterIn_iff.mpr
       ⟨hyT, fun t ht => (hycent t ht).symm, by simpa [pow_two] using hy2⟩
   have hy1 : y ≠ 1 := by
     intro h

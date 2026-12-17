@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtNoE9Z4P1Eq
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -13,21 +16,6 @@ open scoped commutatorElement
 section Z2
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem eq_of_card_two_subgroup {Y : Subgroup G} (hY : Nat.card Y = 2) {y y' : G} (hy : y ∈ Y)
-    (hy' : y' ∈ Y) (hy1 : y ≠ 1) (hy1' : y' ≠ 1) : y = y' := by
-  have hord : ∀ z (hz : z ∈ Y), z ≠ 1 → orderOf z = 2 := by
-    intro z hz hz1
-    have hdvd : orderOf (⟨z, hz⟩ : ↥Y) ∣ 2 := hY ▸ orderOf_dvd_natCard _
-    rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with e | e
-    · exact absurd (congrArg Subtype.val (orderOf_eq_one_iff.mp e)) hz1
-    · rwa [Subgroup.orderOf_mk] at e
-  have h2 := hord y hy hy1
-  have hz : Nat.card (Subgroup.zpowers y) = 2 := by rw [Nat.card_zpowers, h2]
-  have hle : Subgroup.zpowers y ≤ Y := Subgroup.zpowers_le.mpr hy
-  have hY' : Subgroup.zpowers y = Y := Subgroup.eq_of_le_of_card_ge hle (by rw [hY, hz])
-  rw [← hY'] at hy'
-  exact ((E9Z4Str.eq_one_or_eq_of_mem_zpowers h2 hy').resolve_left hy1').symm
 
 end Z2
 
@@ -53,14 +41,14 @@ theorem comm_conjSub_Z (S : Setting146 G T M) (hH : IsHTM T M H) {k : G}
   · simp [hw1]
   · have hne : a * w * a⁻¹ ≠ 1 := fun e => hw1 (by simpa using e)
     have hcard : Nat.card (conjSub k (quasithinOmegaOneCenter T)) = 2 :=
-      (CosetGeom.card_conjSub _ _).trans S.card_Z
+      (Loc442Q.card_conjSub_eq _ _).trans S.card_Z
     rw [eq_of_card_two_subgroup hcard hconj hw hne hw1]
     group
 
 omit [Finite G] in
 theorem uK_sup_Z_le_conjClosure (T M H : Subgroup G) :
     uK T M H ⊔ quasithinOmegaOneCenter T ≤ conjClosure (VZ T M) H :=
-  sup_le (S145.commutator_le_of_le_normalizer (le_normalizer_conjClosure _ _))
+  sup_le (commutator_le_left_of_le_normalizer (le_normalizer_conjClosure _ _))
     (Z_le_conjClosure_VZ T M H)
 
 theorem exists_decomp_UH
@@ -128,7 +116,7 @@ theorem comm_conjSub_c (hcls : ClassAutShapeStmt) (h35 : Lemma1435) (S : Setting
       ((conjClosure (VZ T M) H).inv_mem hu')⟩
   have hcard : Nat.card ↥(conjSub k (quasithinOmegaOneCenter T) ⊓ conjClosure (VZ T M) H) ≤ 2 := by
     refine (Subgroup.card_le_of_le inf_le_left).trans ?_
-    rw [CosetGeom.card_conjSub, S.card_Z]
+    rw [Loc442Q.card_conjSub_eq, S.card_Z]
   have hρ := rhoH_eq_one_of_comm_le hcls h35 S hred hshape h98 hxH inf_le_right hcard hZk'
   have hZ : (k * c * k⁻¹) * u * (k * c * k⁻¹)⁻¹ * u⁻¹ ∈ quasithinOmegaOneCenter T :=
     (rhoH_clsU_eq_iff h98.toHypF91 ⟨_, hxH⟩ hu).mp (by rw [hρ]; rfl)

@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Uniform.U9G2
 public import CFSG.ClassicalInvolution.Q3.Q3WAM11Comp
+import CFSG.Shared.ClassicalInvolution.Q3.Closing
 
 public section
 
@@ -99,7 +100,7 @@ theorem false_of_pair_m11 {c : CompData} (ψ : c.G →* X) (hker : ψ.ker ≤ Su
   subst hc
   have hinj : Function.Injective ψ := by
     rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-    exact hker.trans (center_m11_eq_bot m11Facts).le
+    exact hker.trans (center_m11_eq_bot MilestoneAssembly.m11Facts).le
   refine Q3W.not_commutes_of_mem_m11Class hR₁ hR₂ ?_
   intro x hx y hy
   exact hinj (by

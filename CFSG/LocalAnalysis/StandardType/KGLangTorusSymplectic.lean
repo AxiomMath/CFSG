@@ -13,6 +13,7 @@ import CFSG.LocalAnalysis.StandardType.GGRecipeFieldSpUSpLabels
 import CFSG.LocalAnalysis.StandardType.GGTableBSymplecticBstar
 import CFSG.LocalAnalysis.StandardType.GGTableBNoncyclic
 import CFSG.LocalAnalysis.StandardType.KGLangTorusSpan
+import CFSG.Mathlib.Data.Matrix.Basic
 
 public section
 
@@ -39,7 +40,7 @@ private theorem kgLangCSpAux_c_injective {m : ℕ} (𝕂 : Type) [Field 𝕂] [C
   have h1 : MulAut.conj (CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.proj m 𝕂 A) =
       MulAut.conj (CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.proj m 𝕂 B) := by
     rw [← kgLangCSpAux_c_apply 𝕂 A, ← kgLangCSpAux_c_apply 𝕂 B, hAB]
-  have h2 := mulAut_conj_injective (TableBSymp.center_spProj_eq_bot (K := 𝕂) (m := m)) h1
+  have h2 := conj_injective_of_center_bot (TableBSymp.center_spProj_eq_bot (K := 𝕂) (m := m)) h1
   exact AutPSp.proj_injective h2
 
 private theorem kgLangCSpAux_c_conjAut {m : ℕ} (𝕂 : Type) [Field 𝕂]
@@ -90,37 +91,6 @@ private theorem kgLangCSpAux_endPow_c {m : ℕ} (𝕂 : Type) [Field 𝕂]
       rw [kgLangCSpAux_conj_c]
       simp only [endPow_apply, Function.iterate_succ_apply']
       rfl
-
-private theorem kgLangCSpAux_odd_card_of_isElemAbelian {p : ℕ} {G : Type*} [Group G] [Finite G]
-    (hp : p.Prime) (hp2 : p ≠ 2) {E : Subgroup G} (hE : IsElemAbelian p E) :
-    Odd (Nat.card E) := by
-  rw [← Nat.not_even_iff_odd]
-  intro heven
-  have h2 : 2 ∣ Nat.card E := even_iff_two_dvd.mp heven
-  obtain ⟨g, hg⟩ := exists_prime_orderOf_dvd_card' 2 h2
-  have hgp : g ^ p = 1 := Subtype.ext (hE.2 (g : G) g.2)
-  have hdivp : orderOf g ∣ p := orderOf_dvd_iff_pow_eq_one.mpr hgp
-  have hdiv2 : orderOf g ∣ 2 := by rw [hg]
-  have hcop : Nat.Coprime 2 p := by
-    have hnotdvd : ¬ p ∣ 2 := by
-      intro h
-      have hple : p ≤ 2 := Nat.le_of_dvd (by norm_num) h
-      have hpge : 2 ≤ p := hp.two_le
-      omega
-    exact (hp.coprime_iff_not_dvd.mpr hnotdvd).symm
-  have h1 : orderOf g = 1 := by
-    have hgcd := Nat.dvd_gcd hdiv2 hdivp
-    rw [Nat.coprime_iff_gcd_eq_one.mp hcop] at hgcd
-    exact Nat.dvd_one.mp hgcd
-  rw [h1] at hg
-  omega
-
-private theorem kgLangCSpAux_map_scalar (m : ℕ) (𝕂 : Type) [Field 𝕂]
-    (σ : 𝕂 ≃+* 𝕂) (r : 𝕂) :
-    (Matrix.scalar (Fin m ⊕ Fin m) r).map σ =
-      Matrix.scalar (Fin m ⊕ Fin m) (σ r) := by
-  ext i j
-  simp only [Matrix.map_apply, Matrix.scalar_apply, Matrix.diagonal_apply, apply_ite σ, map_zero]
 
 private theorem kgLangCSpAux_map_one (m : ℕ) (𝕂 : Type) [Field 𝕂]
     (σ : 𝕂 ≃+* 𝕂) :
@@ -271,15 +241,6 @@ private theorem kgLangCSpAux_tau_map (m : ℕ) (𝕂 : Type) [Field 𝕂] [CharP
     kgLangCSpAux_tau m 𝕂 (a.map σ) = (kgLangCSpAux_tau m 𝕂 a).map σ := by
   simp only [kgLangCSpAux_tau, Matrix.map_mul, Matrix.transpose_map, kgLangCSpAux_Jinv_map m 𝕂 σ,
     kgLangCSpAux_J_map m 𝕂 σ]
-
-private theorem kgLangCSpAux_mapMatrix_iterate (m : ℕ) (𝕂 : Type) [Field 𝕂]
-    (σ : 𝕂 ≃+* 𝕂) (n : ℕ) (a : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) 𝕂) :
-    (⇑(RingHom.mapMatrix σ.toRingHom))^[n] a = a.map (σ ^ n) := by
-  induction n with
-  | zero => simp [Matrix.map_id]
-  | succ n ih =>
-      rw [Function.iterate_succ_apply', ih, RingHom.mapMatrix_apply, Matrix.map_map, pow_succ']
-      rfl
 
 private theorem kgLangCSpAux_coe_inv {m : ℕ} (𝕂 : Type) [Field 𝕂]
     (u : GL (Fin m ⊕ Fin m) 𝕂) :

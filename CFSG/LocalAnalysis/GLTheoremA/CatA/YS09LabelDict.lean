@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.CrossCharCert
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotCatTypeDet
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotCatTypeDet
 public import CFSG.LocalAnalysis.StandardType.Marking
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -13,37 +14,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA
 
 open CFSG.Open CFSG.Assembly CFSG.Yardstones.Md0ec50421ce4 TauCeti
 open CFSG.LocalAnalysis.GLTheoremA.S10 CFSG.LocalAnalysis.GLTheoremA.CatB
-
-private theorem lieIndex_u6two {S : Type} [Group S] (h : catalogIs S S9.isU6two) :
-    ∃ (q : PrimePower) (hv : (LieTypeIndex.twistedA 5 q).Valid), q.card = 2 ∧
-      Nonempty (S ≃* ValidLieTypeIndex.Group ⟨.twistedA 5 q, hv⟩) := by
-  obtain ⟨d, hv, hP, ⟨e⟩⟩ := exists_lieIndex h
-  cases d with
-  | twistedA r q =>
-    rcases r with _ | _ | _ | _ | _ | _ | r
-    · exact hP.elim
-    · exact hP.elim
-    · exact hP.elim
-    · exact hP.elim
-    · exact hP.elim
-    · exact ⟨q, hv, hP, ⟨e⟩⟩
-    · exact hP.elim
-  | _ => exact hP.elim
-
-private theorem lieIndex_sp8two {S : Type} [Group S] (h : catalogIs S S9.isSp8two) :
-    ∃ (q : PrimePower) (hv : (LieTypeIndex.B 4 q).Valid), q.card = 2 ∧
-      Nonempty (S ≃* ValidLieTypeIndex.Group ⟨.B 4 q, hv⟩) := by
-  obtain ⟨d, hv, hP, ⟨e⟩⟩ := exists_lieIndex h
-  cases d with
-  | B r q =>
-    rcases r with _ | _ | _ | _ | _ | r
-    · exact hP.elim
-    · exact hP.elim
-    · exact hP.elim
-    · exact hP.elim
-    · exact ⟨q, hv, hP, ⟨e⟩⟩
-    · exact hP.elim
-  | _ => exact hP.elim
 
 theorem ys09_lieModel {S : Type} [Group S] (h : catalogIs S S10.isYs09Type) :
     ∃ (t : StatedLieTag) (n f : ℕ),
@@ -53,19 +23,19 @@ theorem ys09_lieModel {S : Type} [Group S] (h : catalogIs S S10.isYs09Type) :
   obtain ⟨i, hi, e⟩ := h
   rcases hi with h5 | h6 | h8 | h4
   · obtain ⟨q, hv, hq, ⟨e'⟩⟩ := lieIndex_isU5two ⟨i, h5, e⟩
-    obtain ⟨h1, h2⟩ := primePower_eq_of_card_eq Nat.prime_two (s := 1) (by norm_num)
+    obtain ⟨h1, h2⟩ := primePower_eq_of_card_pow Nat.prime_two (s := 1) (by norm_num)
       (hq.trans (by norm_num))
-    have hm := lieModel_twistedA' 4 q hv e'
+    have hm := lieModel_twistedA_pp 4 q hv e'
     rw [h1, h2] at hm
     exact ⟨.PSU, 5, 1, Or.inl ⟨rfl, rfl, rfl⟩, hm.toBlueprint (by decide)⟩
   · obtain ⟨q, hv, hq, ⟨e'⟩⟩ := lieIndex_u6two ⟨i, h6, e⟩
-    obtain ⟨h1, h2⟩ := primePower_eq_of_card_eq Nat.prime_two (s := 1) (by norm_num)
+    obtain ⟨h1, h2⟩ := primePower_eq_of_card_pow Nat.prime_two (s := 1) (by norm_num)
       (hq.trans (by norm_num))
-    have hm := lieModel_twistedA' 5 q hv e'
+    have hm := lieModel_twistedA_pp 5 q hv e'
     rw [h1, h2] at hm
     exact ⟨.PSU, 6, 1, Or.inr (Or.inl ⟨rfl, rfl, rfl⟩), hm.toBlueprint (by decide)⟩
   · obtain ⟨q, hv, hq, ⟨e'⟩⟩ := lieIndex_sp8two ⟨i, h8, e⟩
-    obtain ⟨h1, h2⟩ := primePower_eq_of_card_eq Nat.prime_two (s := 1) (by norm_num)
+    obtain ⟨h1, h2⟩ := primePower_eq_of_card_pow Nat.prime_two (s := 1) (by norm_num)
       (hq.trans (by norm_num))
     rcases CFSG.Models.lieModel_B 4 q hv e' with hm | hm
     · rw [h1, h2] at hm
@@ -73,7 +43,7 @@ theorem ys09_lieModel {S : Type} [Group S] (h : catalogIs S S10.isYs09Type) :
     · rw [h1, h2] at hm
       exact absurd hm.admissible.2.2.2 (by norm_num)
   · obtain ⟨q, hv, hq, ⟨e'⟩⟩ := lieIndex_isD4two ⟨i, h4, e⟩
-    obtain ⟨h1, h2⟩ := primePower_eq_of_card_eq Nat.prime_two (s := 1) (by norm_num)
+    obtain ⟨h1, h2⟩ := primePower_eq_of_card_pow Nat.prime_two (s := 1) (by norm_num)
       (hq.trans (by norm_num))
     have hm := CFSG.Models.lieModel_D 4 q hv e'
     rw [h1, h2] at hm

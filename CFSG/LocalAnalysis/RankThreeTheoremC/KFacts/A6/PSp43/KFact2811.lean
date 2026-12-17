@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.A6.PSp43.Gen2811
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3KFactsA6
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.A6.PSp43.Transport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -12,13 +15,6 @@ open CFSG.Open CFSG.GH74.Exceptional Subgroup CFSG.LocalAnalysis.RankThreeTheore
 
 namespace PSp43
 
-theorem map_map_conj {G G' : Type*} [Group G] [Group G'] (f : G →* G') (H : Subgroup G) (g : G) :
-    (H.map (MulAut.conj g).toMonoidHom).map f = (H.map f).map (MulAut.conj (f g)).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext y
-  simp [MulAut.conj_apply]
-
 end PSp43
 
 theorem kFact2811_holds : KFact2811 := by
@@ -27,7 +23,7 @@ theorem kFact2811_holds : KFact2811 := by
   have hφ := modelHom_injective e
   set z₀ : L := ⟨z, hzL⟩
   set x₀ : L := ⟨x, hxL⟩
-  have hAL : A ≤ L := hAle.trans ((pCoreOf_le_self 2 _).trans inf_le_left)
+  have hAL : A ≤ L := hAle.trans ((RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 _).trans inf_le_left)
   set A₀ := A.comap L.subtype
   have hA₀ : A₀.map L.subtype = A := map_comap_subtype hAL
   set A' := A₀.map φ
@@ -46,17 +42,17 @@ theorem kFact2811_holds : KFact2811 := by
   rw [hxc] at hxc'
   have hA₀le : A₀ ≤ pCoreOf 2 (centralizer ({z₀} : Set L)) := by
     rw [← Subgroup.map_le_map_iff_of_injective L.subtype_injective, hA₀,
-      ← pCoreOf_map_of_injective' L.subtype_injective, map_subtype_centralizer]
+      ← Quasithin.SimsF5.br_pCoreOf_map L.subtype_injective, map_subtype_centralizer_eq]
     exact hAle
   have hA'le : A' ≤ pCoreOf 2 (P ⊓ centralizer ({φ z₀} : Set (Equiv.Perm (Fin 45)))) := by
-    rw [← map_model_centralizer, pCoreOf_map_of_injective' hφ]
+    rw [← map_model_centralizer, Quasithin.SimsF5.br_pCoreOf_map hφ]
     exact Subgroup.map_mono hA₀le
   have hA'el : IsElemAbelian 2 A' := by
     refine ⟨isMulCommutative_iff.2 fun a b => Subtype.ext ?_, ?_⟩
     · obtain ⟨a, ha⟩ := a
       obtain ⟨b, hb⟩ := b
       exact comm_of_map (fun u hu v hv => L.subtype_injective (by
-        rw [map_mul, map_mul]; exact comm_of_isElemAbelian hA _ hu _ hv)) a ha b hb
+        rw [map_mul, map_mul]; exact RankThree.PartTwo.Late.b8_comm_of_isElemAbelian hA _ hu _ hv)) a ha b hb
     · rintro _ ⟨a, ha, rfl⟩
       rw [← map_pow]
       have : a ^ 2 = 1 := Subtype.ext (by simpa using hA.2 _ ha)
@@ -70,7 +66,7 @@ theorem kFact2811_holds : KFact2811 := by
   have key : ∀ p ∈ P, ∃ ℓ : L, φ ℓ = p := fun p hp => (range_modelHom e ▸ hp : p ∈ φ.range)
   have hconjT : ∀ ℓ : L, (A₀.map (MulAut.conj ℓ).toMonoidHom).map L.subtype =
       A.map (MulAut.conj (ℓ : T)).toMonoidHom := fun ℓ => by
-    rw [PSp43.map_map_conj, hA₀]
+    rw [Timmesfeld.RankOne.map_map_conj, hA₀]
     rfl
   constructor
   · intro hAz
@@ -87,7 +83,7 @@ theorem kFact2811_holds : KFact2811 := by
     obtain ⟨ℓ₁, rfl⟩ := key p₁ hp₁
     obtain ⟨ℓ₂, rfl⟩ := key p₂ hp₂
     refine ⟨ℓ₁, ℓ₁.2, ℓ₂, ℓ₂.2, ?_⟩
-    rw [← PSp43.map_map_conj, ← PSp43.map_map_conj, ← Subgroup.map_sup] at hmem
+    rw [← Timmesfeld.RankOne.map_map_conj, ← Timmesfeld.RankOne.map_map_conj, ← Subgroup.map_sup] at hmem
     have hmem₀ := (Subgroup.mem_map_iff_mem hφ).1 hmem
     have := Subgroup.mem_map_of_mem L.subtype hmem₀
     rwa [Subgroup.map_sup, hconjT, hconjT] at this
@@ -98,7 +94,7 @@ theorem kFact2811_holds : KFact2811 := by
     refine ⟨fun i => ℓ i, fun i => (ℓ i).2, ?_⟩
     have h1 : ∀ i, A'.map (MulAut.conj (p i)).toMonoidHom =
         (A₀.map (MulAut.conj (ℓ i)).toMonoidHom).map φ := fun i => by
-      rw [← hℓ i, PSp43.map_map_conj]
+      rw [← hℓ i, Timmesfeld.RankOne.map_map_conj]
     simp_rw [h1, ← Subgroup.map_iSup] at hmem
     have hmem₀ := (Subgroup.mem_map_iff_mem hφ).1 hmem
     have := Subgroup.mem_map_of_mem L.subtype hmem₀

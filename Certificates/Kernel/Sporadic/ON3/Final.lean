@@ -5,6 +5,9 @@ public import Certificates.Kernel.Sporadic.ON3.U
 public import Certificates.Kernel.Sporadic.ON3.CC
 import Mathlib.Tactic.IntervalCases
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Shared.Certificates.Data.CFSGNative.ONSchreier.Compact
 
 public section
 
@@ -19,18 +22,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.CB CFSG.KS.PW CFSG.ONSchreier CFSG.ONSchreier.
 open CFSG.Sporadic.ON.Native (nPts)
 open CertificateChecks.KernelSpor.ON (TT UU stepF invF PARf LABf Mf small' rec_get parlab parlab2
   st1 st2)
-
-theorem peq_of' {t u : Array Nat} (h : ∀ i < 245520, t[i]! = u[i]!) : peq nPts t u = true := by
-  unfold peq
-  refine allBelowN_iff.2 fun i hi => ?_
-  rw [h i hi, beq_self_eq_true]
-
-theorem peq_false_of' {i : Nat} {t u : Array Nat} (hi : i < 245520) (h : t[i]! ≠ u[i]!) :
-    peq nPts t u = false := by
-  rw [Bool.eq_false_iff]
-  intro hp
-  unfold peq at hp
-  exact h (beq_iff_eq.1 (allBelowN_iff.1 hp i hi))
 
 theorem bB_lt {k : Nat} (hk : k < 3) : bB k < 245520 := (base_facts.2 k hk).2
 
@@ -49,7 +40,7 @@ theorem fix_240 : fixCount nPts zArr = 240 := by
   have e : ∑ i ∈ Finset.range 245520, nIf(Nat.beq (ZT i) i, nat_lit 1, nat_lit 0) =
       ∑ i ∈ Finset.range 245520, fxF i := by
     refine Finset.sum_congr rfl fun i hi => ?_
-    have hb : Nat.blt i 245520 = true := blt_of (Finset.mem_range.1 hi)
+    have hb : Nat.blt i 245520 = true := CFSG.blt_t (Finset.mem_range.1 hi)
     unfold fxF
     rw [hb]
   have ht : ∀ i, 245520 ≤ i → fxF i = 0 := by
@@ -61,7 +52,7 @@ theorem fix_240 : fixCount nPts zArr = 240 := by
     unfold fxF
     rw [hb]
   unfold fixCount
-  rw [hq, ← cntK_eq, cntK_sum, e, sum_range_tail (T := 30720 * 8) ht (by norm_num), sum_slices,
+  rw [hq, ← cntK_eq, cntK_sum, e, sum_range_tail (T := 30720 * 8) ht (by norm_num), CFSG.sum_slices,
     Finset.sum_congr rfl hs]
   simp only [Finset.sum_range_succ, Finset.sum_range_zero]
   rfl
@@ -71,7 +62,7 @@ theorem z_part : peq nPts (pcomp nPts zArr zArr) (pid nPts) = true ∧ peq nPts 
     allBelowN 3 (fun j => peq nPts (pcomp nPts (wordArrs Data.MWords)[j]! zArr)
       (pcomp nPts zArr (wordArrs Data.MWords)[j]!)) = true := by
   refine ⟨peq_of' fun i hi => ?_, peq_false_of' (i := 1) (by norm_num) ?_,
-    memT (fun k hk => (z_get _ (bB_lt hk)).1) (fun k hk => (z_get _ (bB_lt hk)).2) sifts.1, fix_240, ?_, allBelowN_iff.2 fun j hj => ?_⟩
+    memT (fun k hk => (z_get _ (bB_lt hk)).1) (fun k hk => (z_get _ (bB_lt hk)).2) sifts.1, fix_240, ?_, CH.allBelowN_iff'.2 fun j hj => ?_⟩
   · obtain ⟨z1, z2⟩ := z_get i hi
     rw [pcomp_get' hi, z1, (z_get _ z2).1, (tab_facts hi).2.2.2.2.2.2.2.2.2.2.2.2.2.1, pid_get' hi]
   · rw [(z_get 1 (by norm_num)).1, pid_get' (by norm_num)]
@@ -110,7 +101,7 @@ theorem comm_part : commCount (cLevels nPts Data.baseList.toArray
         227759 100817 k = ∑ k ∈ Finset.range 52136, ccX k := by
     unfold ccX
     rw [m2]
-  rw [ec, sum_range_tail (f := ccX) (T := 2048 * 26) ht (by norm_num), sum_slices,
+  rw [ec, sum_range_tail (f := ccX) (T := 2048 * 26) ht (by norm_num), CFSG.sum_slices,
     Finset.sum_congr rfl hs]
   simp only [Finset.sum_range_succ, Finset.sum_range_zero]
   rfl
@@ -131,10 +122,10 @@ theorem qt_part : memIn LStrong Data.LChain.base qArr = true ∧
     peq nPts tArr zArr = false ∧
     allBelowN 2 (fun j => memIn MStrong Data.MChain.base (wordArrs Data.LWords)[j]!) = true := by
   refine ⟨memL (fun k hk => (q_get _ (bB_lt hk)).1) (fun k hk => (q_get _ (bB_lt hk)).2) sifts.2.1, peq_of' fun i hi => ?_,
-    peq_false_of' (i := 1) (by norm_num) ?_, allBelowN_iff.2 fun j hj => peq_of' fun i hi => ?_,
+    peq_false_of' (i := 1) (by norm_num) ?_, CH.allBelowN_iff'.2 fun j hj => peq_of' fun i hi => ?_,
     memM (fun k hk => (t_get _ (bB_lt hk)).1) (fun k hk => (t_get _ (bB_lt hk)).2) (sifts.2.2.2.2 0 (by norm_num)).1,
     peq_of' fun i hi => ?_, peq_false_of' (i := 0) (by norm_num) ?_,
-    allBelowN_iff.2 fun j hj => ?_⟩
+    CH.allBelowN_iff'.2 fun j hj => ?_⟩
   · obtain ⟨q1, q2⟩ := q_get i hi
     obtain ⟨q3, q4⟩ := q_get _ q2
     obtain ⟨q5, q6⟩ := q_get _ q4
@@ -205,7 +196,7 @@ theorem cqc_pt (k : Nat) {j : Nat} (hj : j < 4) {x : Nat} (hx : x < 245520) :
 private theorem count_2_h0 : (allBelowN 4 fun j =>
     peq nPts (pcomp nPts (cqcArr 0) (wordArrs Data.intersectionWords)[j]!)
       (pcomp nPts (wordArrs Data.intersectionWords)[j]! (cqcArr 0))) = true := by
-  refine allBelowN_iff.2 fun j hj => peq_of' fun x hx => ?_
+  refine CH.allBelowN_iff'.2 fun j hj => peq_of' fun x hx => ?_
   obtain ⟨e1, e2⟩ := cqc_pt 0 hj hx
   rw [e1, e2]
   simp only [Function.iterate_zero, id]
@@ -214,7 +205,7 @@ private theorem count_2_h0 : (allBelowN 4 fun j =>
 private theorem count_2_h2 : (allBelowN 4 fun j =>
     peq nPts (pcomp nPts (cqcArr 2) (wordArrs Data.intersectionWords)[j]!)
       (pcomp nPts (wordArrs Data.intersectionWords)[j]! (cqcArr 2))) = true := by
-  refine allBelowN_iff.2 fun j hj => peq_of' fun x hx => ?_
+  refine CH.allBelowN_iff'.2 fun j hj => peq_of' fun x hx => ?_
   obtain ⟨e1, e2⟩ := cqc_pt 2 hj hx
   rw [e1, e2]
   simp only [Function.iterate_succ, Function.iterate_zero, Function.comp_apply, id]
@@ -227,7 +218,7 @@ private theorem count_2_h1 : (allBelowN 4 fun j =>
       (pcomp nPts (wordArrs Data.intersectionWords)[j]! (cqcArr 1))) = false := by
   rw [Bool.eq_false_iff]
   intro h
-  have h' := allBelowN_iff.1 h 1 (by norm_num)
+  have h' := CH.allBelowN_iff'.1 h 1 (by norm_num)
   rw [peq_false_of' (i := 0) (by norm_num)] at h'
   · exact absurd h' (by decide)
   · obtain ⟨e1, e2⟩ := cqc_pt 1 (j := 1) (by norm_num) (x := 0) (by norm_num)
@@ -239,7 +230,7 @@ private theorem count_2_h3 : (allBelowN 4 fun j =>
       (pcomp nPts (wordArrs Data.intersectionWords)[j]! (cqcArr 3))) = false := by
   rw [Bool.eq_false_iff]
   intro h
-  have h' := allBelowN_iff.1 h 1 (by norm_num)
+  have h' := CH.allBelowN_iff'.1 h 1 (by norm_num)
   rw [peq_false_of' (i := 0) (by norm_num)] at h'
   · exact absurd h' (by decide)
   · obtain ⟨e1, e2⟩ := cqc_pt 3 (j := 1) (by norm_num) (x := 0) (by norm_num)
@@ -266,8 +257,8 @@ theorem d0_part : allBelowN 4 (fun j => memIn MStrong Data.MChain.base
     countBelowN 4 (fun k => allBelowN 4 fun j =>
       peq nPts (pcomp nPts (cqcArr k) (wordArrs Data.intersectionWords)[j]!)
         (pcomp nPts (wordArrs Data.intersectionWords)[j]! (cqcArr k))) = 2 := by
-  refine ⟨allBelowN_iff.2 fun j hj => ?_, allBelowN_iff.2 fun j hj => ?_,
-    allBelowN_iff.2 fun j hj => ?_, count_2⟩
+  refine ⟨CH.allBelowN_iff'.2 fun j hj => ?_, CH.allBelowN_iff'.2 fun j hj => ?_,
+    CH.allBelowN_iff'.2 fun j hj => ?_, count_2⟩
   · exact memM (G := DT j) (fun k hk => (d_get hj _ (bB_lt hk)).1) (fun k hk => (d_get hj _ (bB_lt hk)).2)
       (sifts.2.2.2.2 j hj).1
   · exact memM (G := fun x => CIT (DT j (CT x))) (fun k hk => (dConj_get hj (bB_lt hk)).1)
@@ -279,59 +270,6 @@ theorem d0_part : allBelowN 4 (fun j => memIn MStrong Data.MChain.base
     · quickRfl
     · quickRfl
     · quickRfl
-
-theorem facts2211 :
-    (peq nPts (pcomp nPts zArr zArr) (pid nPts) = true ∧ peq nPts zArr (pid nPts) = false ∧
-      memIn TStrong Data.TChain.base zArr = true ∧ fixCount nPts zArr = 240 ∧ zArr[0]! = 0 ∧
-      allBelowN 3 (fun j => peq nPts (pcomp nPts (wordArrs Data.MWords)[j]! zArr)
-        (pcomp nPts zArr (wordArrs Data.MWords)[j]!)) = true)
-    ∧ (commCount (cLevels nPts Data.baseList.toArray
-        (allSteps qonStrongArrs (pinvs nPts qonStrongArrs) Data.baseList.toArray))
-      (allSteps qonStrongArrs (pinvs nPts qonStrongArrs) Data.baseList.toArray) 1 2 zArr
-      #[0, 227759, 100817] = 672)
-    ∧ (pointsOK nPts Data.TPoints rPos = true ∧
-      allBelowN 6 (fun j => restrictOK (wordArrs Data.TWords)[j]! Data.TPoints
-        (rTab (wordArrs Data.TWords)[j]!)) = true ∧
-      restrictOK zArr Data.TPoints Data.T32z = true ∧
-      coversOK 32 ((wordArrs Data.TWords).map rTab) Data.T32Chain.generators = true ∧
-      coversOK 32 Data.T32Chain.generators ((wordArrs Data.TWords).map rTab) = true)
-    ∧ (blocksOK nPts Data.quotientBlocks bPos = true ∧
-      allBelowN 3 (fun j => blockImgOK (wordArrs Data.MWords)[j]! Data.quotientBlocks
-        (bTab (wordArrs Data.MWords)[j]!)) = true ∧
-      allBelowN 2 (fun j => blockImgOK (wordArrs Data.LWords)[j]! Data.quotientBlocks
-        (bTab (wordArrs Data.LWords)[j]!)) = true ∧
-      coversOK 120 ((wordArrs Data.MWords).map bTab) Data.M120Chain.generators = true ∧
-      coversOK 120 Data.M120Chain.generators ((wordArrs Data.MWords).map bTab) = true ∧
-      coversOK 120 ((wordArrs Data.LWords).map bTab) Data.L120Chain.generators = true ∧
-      coversOK 120 Data.L120Chain.generators ((wordArrs Data.LWords).map bTab) = true ∧
-      blockImgOK qArr Data.quotientBlocks (pid 120) = true)
-    ∧ (memIn LStrong Data.LChain.base qArr = true ∧
-      peq nPts (pcomp nPts qArr (pcomp nPts qArr (pcomp nPts qArr qArr))) (pid nPts) = true ∧
-      peq nPts (pcomp nPts qArr qArr) (pid nPts) = false ∧
-      allBelowN 2 (fun j => peq nPts (pcomp nPts (wordArrs Data.LWords)[j]! qArr)
-        (pcomp nPts qArr (wordArrs Data.LWords)[j]!)) = true ∧
-      memIn MStrong Data.MChain.base tArr = true ∧
-      peq nPts tArr (pcomp nPts cArr (pcomp nPts zArr (pinvCand nPts cArr))) = true ∧
-      peq nPts tArr zArr = false ∧
-      allBelowN 2 (fun j => memIn MStrong Data.MChain.base (wordArrs Data.LWords)[j]!) = true)
-    ∧ (allBelowN 4 (fun j => memIn MStrong Data.MChain.base
-        (wordArrs Data.intersectionWords)[j]!) = true ∧
-      allBelowN 4 (fun j => memIn MStrong Data.MChain.base dConj[j]!) = true ∧
-      allBelowN 4 (fun j => blockImgOK dConj[j]! Data.quotientBlocks
-        Data.D120Generators[j]!) = true ∧
-      countBelowN 4 (fun k => allBelowN 4 fun j =>
-        peq nPts (pcomp nPts (cqcArr k) (wordArrs Data.intersectionWords)[j]!)
-          (pcomp nPts (wordArrs Data.intersectionWords)[j]! (cqcArr k))) = 2)
-    ∧ (pisInv 120 Data.quotientConjugator (pinvCand 120 Data.quotientConjugator) = true ∧
-      allBelowN 2 (fun j => memFull 120
-        (cLevels 120 Data.PSL120Chain.base (allSteps Data.PSL120Chain.strongGenerators
-          (pinvs 120 Data.PSL120Chain.strongGenerators) Data.PSL120Chain.base))
-        (allInvSteps Data.PSL120Chain.strongGenerators
-          (pinvs 120 Data.PSL120Chain.strongGenerators) Data.PSL120Chain.base)
-        Data.PSL120Chain.base (pcomp 120 Data.quotientConjugator
-          (pcomp 120 (bTab (wordArrs Data.LWords)[j]!)
-            (pinvCand 120 Data.quotientConjugator)))) = true) :=
-  ⟨z_part, comm_part, r_facts, block_facts, qt_part, d0_part, u_facts⟩
 
 end CertificateChecks.KernelSpor.ON3
 

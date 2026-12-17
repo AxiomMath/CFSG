@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreC2Quat
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -92,7 +93,7 @@ theorem normalizer_le_normalizer_zpowers_of_quatGen [Finite G] [NeZero N]
   have hmem : (⟨g * u * g⁻¹, hguS⟩ : S) ∈ Subgroup.zpowers (⟨u, huS⟩ : S) :=
     heq ▸ Subgroup.mem_zpowers _
   obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hmem
-  exact mem_normalizer_zpowers_of_conj_mem ⟨k, by simpa using congrArg Subtype.val hk⟩
+  exact mem_normalizer_zpowers ⟨k, by simpa using congrArg Subtype.val hk⟩
 
 end PartC
 

@@ -109,21 +109,6 @@ theorem exists_finset_closure_eq_of_map {G' : Type*} [Group G'] (f : G →* G') 
     · rw [Finset.coe_union]
       exact Set.subset_union_right
 
-theorem exists_finset_closure_eq_of_isCyclic (H : Subgroup G) [IsCyclic H] :
-    ∃ s : Finset G, s.card ≤ 1 ∧ closure (s : Set G) = H := by
-  classical
-  obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := H)
-  refine ⟨{(g : G)}, by simp, le_antisymm ?_ ?_⟩
-  · rw [closure_le, Finset.coe_singleton, Set.singleton_subset_iff]
-    exact g.2
-  · intro h hh
-    obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp (hg ⟨h, hh⟩)
-    rw [Finset.coe_singleton]
-    have : (h : G) = (g : G) ^ k := by
-      rw [← Subgroup.coe_zpow, hk]
-    rw [this]
-    exact zpow_mem (subset_closure (Set.mem_singleton _)) k
-
 theorem exists_finset_closure_eq_of_sylow [Finite G] {k : ℕ} (S : Sylow 2 G)
     (h : ∀ U : Subgroup G, U ≤ S → ∃ s : Finset G, s.card ≤ k ∧ closure (s : Set G) = U)
     (P : Subgroup G) (hP : IsPGroup 2 P) :

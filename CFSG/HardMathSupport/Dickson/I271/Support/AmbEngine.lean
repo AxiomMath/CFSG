@@ -5,6 +5,9 @@ public import CFSG.HardMathSupport.Dickson.I271.Support.ChevInner
 public import CFSG.HardMathSupport.Dickson.I271.Support.EngineGen
 public import CFSG.HardMathSupport.Solomon.Coordinator.I271HoldsBase
 public import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.I_11_6_PartIIExists
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -51,7 +54,7 @@ theorem coreFree_of_inner_gen {p : ℕ} {K : Subgroup X} (hO : GLAPPrimeCore p �
     rw [orderOf_injective Φ hΦinj]
     exact hdp
   have hS := hCF _ hx hxord (H.map Φ) hinnS
-  rw [← map_inf_centralizer_of_injective Φ hΦinj,
+  rw [← map_inf_centralizer_singleton Φ hΦinj,
     ← map_glaPPrimeCoreOf_of_injective p Φ hΦinj] at hS
   exact (Subgroup.map_eq_bot_iff_of_injective _ hΦinj).1 hS
 
@@ -119,9 +122,9 @@ theorem not_glaPComponent_of_inner_gen {p : ℕ} (hp : p.Prime) {K : Subgroup X}
   have hJ' := glaPComponent_subgroupOf hp
     (inf_le_left : K ⊓ Subgroup.centralizer ({a} : Set X) ≤ K) hJ
   rw [hfix] at hJ'
-  have hnc := exists_noncomm_of_isQuasisimple hq
+  have hnc := LocalAnalysis.RankThreeUC.S15.K7145Proof.quotient_center_nonabelian hq
   have : IsSimpleGroup (↥K ⧸ Subgroup.center ↥K) := hq.2
-  have hSz : Subgroup.center (↥K ⧸ Subgroup.center ↥K) = ⊥ := center_eq_bot_of_simple hnc
+  have hSz : Subgroup.center (↥K ⧸ Subgroup.center ↥K) = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnc
   have hβp : β ^ p = 1 := by
     rw [hβ, ← map_pow]
     have : π k' ^ p = 1 := by rw [← map_pow]; exact (QuotientGroup.eq_one_iff _).2 hkp
@@ -217,46 +220,6 @@ end Engine
 section Solv
 
 variable {Y : Type} [Group Y]
-
-theorem eq_bot_of_perfect_of_solvable {J S : Subgroup Y} (hS : Group.IsSolvable ↥S) (hJS : J ≤ S)
-    (hperf : ⁅J, J⁆ = J) : J = ⊥ := by
-  by_contra hne
-  have hJ'ne : J.subgroupOf S ≠ ⊥ := by
-    intro h0
-    apply hne
-    rw [← Subgroup.map_subgroupOf_eq_of_le hJS, h0, Subgroup.map_bot]
-  have hlt : ⁅J.subgroupOf S, J.subgroupOf S⁆ < J.subgroupOf S :=
-    Group.IsSolvable.commutator_lt_of_ne_bot hJ'ne
-  have heq : ⁅J.subgroupOf S, J.subgroupOf S⁆ = J.subgroupOf S := by
-    apply Subgroup.map_injective (f := S.subtype) S.subtype_injective
-    rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hJS]
-    exact hperf
-  rw [heq] at hlt
-  exact lt_irrefl _ hlt
-
-theorem coprime_ker_of_mulEquiv {p : ℕ} {S T : Type} [Group S] [Group T] (e : S ≃* T)
-    (X : Subgroup S) : Nat.Coprime p (Nat.card ↥(X ⊓ e.toMonoidHom.ker)) := by
-  have hk : e.toMonoidHom.ker = ⊥ := (MonoidHom.ker_eq_bot_iff e.toMonoidHom).2 e.injective
-  rw [hk, inf_bot_eq, Subgroup.card_bot]
-  exact Nat.coprime_one_right p
-
-theorem fixSubgroup_congr {S T : Type} [Group S] [Group T] (e : S ≃* T) (α : MulAut S) :
-    fixSubgroup (MulAut.congr e α) = (fixSubgroup α).map e.toMonoidHom := by
-  ext y
-  rw [Subgroup.mem_map]
-  constructor
-  · intro hy
-    rw [mem_fixSubgroup] at hy
-    have h2 : e (α (e.symm y)) = y := hy
-    refine ⟨e.symm y, ?_, by simp⟩
-    rw [mem_fixSubgroup]
-    have h3 := congrArg e.symm h2
-    simpa using h3
-  · rintro ⟨x, hx, rfl⟩
-    rw [mem_fixSubgroup] at hx
-    rw [mem_fixSubgroup]
-    show e (α (e.symm (e x))) = e x
-    rw [MulEquiv.symm_apply_apply, hx]
 
 end Solv
 

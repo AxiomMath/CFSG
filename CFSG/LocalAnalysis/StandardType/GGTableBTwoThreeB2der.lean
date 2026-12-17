@@ -44,7 +44,7 @@ theorem card_lt_of_not_dvd {p : ℕ} (hp : p.Prime) {H : Subgroup (GL ι K)} {S 
   have : Finite X := by
     have hpos : 0 < Nat.card (GL ι K) := Nat.card_pos
     exact Nat.finite_of_card_ne_zero (fun h => by rw [h] at hdvd; omega)
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (TableB.isPGroup_of_isElemAbelian hXA)
+  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hXA)
   rw [hk] at hdvd ⊢
   by_contra hlt
   have hk3 : 3 ≤ k := by

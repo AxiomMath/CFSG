@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.SmallCases.NDBE4SCore
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -25,7 +26,7 @@ theorem klein_trichotomy (hodd : Odd (Nat.card F)) (h5 : 5 ≤ Nat.card F)
     (hcent : ∀ x : X, (∀ z ∈ e.range, x * z = z * x) → x = 1) :
     alphaOf (Subgroup.closure ({e ⟨fr.La (-1), fr.La_mem_elementaryGroup (-1)⟩, e ⟨y, hy⟩} :
       Set X)) = ⊥ ∨ y = 1 ∨ y * fr.La (-1) = LinearEquiv.neg F := by
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := nb_two_ne_zero_of_odd_card hodd
   by_cases hR : minusSp y = ⊥
   · exact Or.inr (Or.inl (eq_one_of_minusSp_eq_bot h2 hyy hR))
   by_cases hW : plusSp y ⊓ fr.perp = ⊥
@@ -62,7 +63,7 @@ theorem comm_La_neg_one (fr : Frame Q) {w : (ι → F) ≃ₗ[F] (ι → F)}
   obtain ⟨s, hs, t, ht, rfl⟩ := exists_decomp fr y
   have hwt : w t ∈ fr.perp := map_mem_perp_of_fix fr hwiso hwspan ht
   simp only [mul_apply_eq_comp, map_add, La_neg_one_of_mem_span fr hs,
-    La_neg_one_of_mem_perp fr ht, map_neg, hwspan s hs, La_neg_one_of_mem_perp fr hwt]
+    Balance.Bootstrap.La_neg_one_of_mem_perp fr ht, map_neg, hwspan s hs, Balance.Bootstrap.La_neg_one_of_mem_perp fr hwt]
 
 omit [Fintype ι] [DecidableEq ι] [Finite F] in
 theorem toInducedAutOn_eq {ψ : spinGroup Q →* H} {v : H}
@@ -93,7 +94,7 @@ theorem vertex (hodd : Odd (Nat.card F)) (h5 : 5 ≤ Nat.card F)
         ∀ y : spinGroup Q, toInducedAutOn ψ.range ⟨v, hv⟩ ≠
           toInducedAutOn ψ.range ⟨ψ y, mem_normalizer_range ψ y⟩) := by
   classical
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := nb_two_ne_zero_of_odd_card hodd
   set θ := spinAction Q with hθ
   have hker : θ.ker ≤ Subgroup.center (spinGroup Q) := ker_spinAction_le_center Q
   have hE : ∀ s, θ s ∈ elementaryGroup Q := fun s => hrange ▸ ⟨s, rfl⟩

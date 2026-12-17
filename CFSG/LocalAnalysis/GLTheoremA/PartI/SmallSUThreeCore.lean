@@ -96,7 +96,7 @@ private theorem pPrimeCore_three_statedSU_two_eq_bot_of_gramSU {m : ℕ}
   have hSU : StatedSU m (2 ^ 1) F4 = gramSU hF4 (idGram F4 m) := unitarySU_eq_gramSU hF4 m
   have hg : GLAPPrimeCoreOf 3 (StatedSU m (2 ^ 1) F4) = ⊥ := by
     rw [hSU]
-    exact CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.core_eq_bot_of_noNormalPPrime
+    exact AQ2.core_eq_bot_of_noNormalPPrime
       Nat.prime_three hNN
   exact gLAPPrimeCoreOf_eq_bot_iff_pPrimeCore.mp hg
 

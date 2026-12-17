@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P2bAbs
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.Defs
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -16,23 +18,10 @@ section Abstract
 
 variable {G : Type*} [Group G]
 
-theorem sq_mul_of_comm {y w : G} (h : y * w = w * y) : y * w * (y * w) = y * y * (w * w) :=
-  calc y * w * (y * w) = y * (w * y) * w := by group
-    _ = y * (y * w) * w := by rw [h]
-    _ = y * y * (w * w) := by group
-
-theorem conj_mul_comm {y w : G} (h : y * w = w * y) : y * w * y⁻¹ = w :=
-  calc y * w * y⁻¹ = w * y * y⁻¹ := by rw [h]
-    _ = w := by group
-
 end Abstract
 
 variable {G : Type} [Group G] [Finite G] {d : Data G} {z₀ : G}
 
-
-theorem t_mem_Q2 (hd : d.Hyp) : d.t ∈ d.s56Q2 :=
-  s56_mem_Q2_iff.2 ⟨s56_A_le_M d (mem_sup_right (mem_zpowers _)),
-    fun _e he => hd.L_comm_t (s56_E_le_L d he)⟩
 
 theorem eps_t (hd : d.Hyp) : d.s56Eps d.t = 1 :=
   calc d.s56Eps d.t = d.t * (d.t * d.t * d.t⁻¹) := rfl
@@ -56,15 +45,10 @@ theorem sq_t_mul (hd : d.Hyp) (v : G) : d.t * v * (d.t * v) = d.s56Eps v * (v * 
 
 theorem t_mem_normalizer_V (h49 : d.Thm49Statement) (hd : d.Hyp) :
     d.t ∈ normalizer (d.s56V : Set G) :=
-  hd.s56_M_le_normalizer_V h49 (s56_A_le_M d (mem_sup_right (mem_zpowers _)))
+  hd.s56_M_le_normalizer_V h49 (s56_A_le_M d (Subgroup.mem_sup_right (mem_zpowers _)))
 
 theorem t_not_mem_V (h49 : d.Thm49Statement) (hd : d.Hyp) : d.t ∉ d.s56V := fun hv =>
   hd.t_not_mem (s56_E_le_L d ((hd.s56_V_eps_eq_one_iff h49 hv).1 (eps_t hd)))
-
-theorem z_ne_one (hd : d.Hyp) : d.z ≠ 1 := fun h => by
-  have := hd.s56_orderOf_z
-  rw [h, orderOf_one] at this
-  omega
 
 theorem z_mem_sylT (hd : d.Hyp) : d.z ∈ sylT d := by
   have hzC : d.z ∈ centralizer ({d.t} : Set G) := hd.L_le d.z_mem
@@ -113,7 +97,7 @@ theorem t_mul_y_not_mem_V (h49 : d.Thm49Statement) (hd : d.Hyp) {y : G} (hy5 : I
   apply y_not_mem_A hd hy5
   have e : y = d.t * (d.t * y) := by rw [← mul_assoc, hd.t_mul_self, one_mul]
   rw [e]
-  exact mul_mem (mem_sup_right (mem_zpowers _)) (s56_E_le_A d hE)
+  exact mul_mem (Subgroup.mem_sup_right (mem_zpowers _)) (s56_E_le_A d hE)
 
 theorem Q2_cases_D (h49 : d.Thm49Statement) (hd : d.Hyp) (hQ : d.s56Q2 = d.s56V ⊔ zpowers d.t)
     {q : G} (hq : q ∈ d.s56Q2) : q ∈ d.s56V ∨ ∃ v ∈ d.s56V, q = d.t * v := by
@@ -136,7 +120,7 @@ theorem Q2_cases_top (h49 : d.Thm49Statement) (hd : d.Hyp) {y : G}
     exact Subgroup.centralizer_le_normalizer ((d.s56V ⊔ zpowers d.t : Subgroup G) : Set G) hyc'
   have hy2' : y * y ∈ d.s56V ⊔ zpowers d.t := by
     rw [hy2]
-    exact mem_sup_left (hd.s56_E_le_V h49 hd.s56_z_mem_E)
+    exact Subgroup.mem_sup_left (hd.s56_E_le_V h49 hd.s56_z_mem_E)
   have ht2 : d.t * d.t ∈ d.s56V := by rw [hd.t_mul_self]; exact one_mem _
   rw [hQ] at hq
   rcases mem_sup_zpowers_cases hyn hy2' hq with hc | ⟨h, hh, rfl⟩
@@ -168,7 +152,7 @@ theorem orbit_t_Q2 (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀) :
 
 theorem sq_y_t_mul (hd : d.Hyp) {y v : G} (hy2 : y * y = d.z) (hyw : y * (d.t * v) = d.t * v * y) :
     y * (d.t * v) * (y * (d.t * v)) = d.z * (d.s56Eps v * (v * v)) := by
-  rw [sq_mul_of_comm hyw, hy2, sq_t_mul hd]
+  rw [mul_mul_self_of_commute hyw, hy2, sq_t_mul hd]
 
 theorem inv_cases_D (h49 : d.Thm49Statement) (hd : d.Hyp) (hV : IsElemAbelian 2 d.s56V)
     (hQ : d.s56Q2 = d.s56V ⊔ zpowers d.t) {s : G} (hs : s ∈ d.s56Q2) (hsV : s ∉ d.s56V)
@@ -176,7 +160,7 @@ theorem inv_cases_D (h49 : d.Thm49Statement) (hd : d.Hyp) (hV : IsElemAbelian 2 
   rcases Q2_cases_D h49 hd hQ hs with h | ⟨v, hv, rfl⟩
   · exact absurd h hsV
   · have h1 := sq_t_mul hd v
-    rw [hs2, elemAb_mul_self hV hv, mul_one] at h1
+    rw [hs2, IsElemAbelian.mul_self_eq_one hV hv, mul_one] at h1
     exact ⟨v, (hd.s56_V_eps_eq_one_iff h49 hv).1 h1.symm, rfl⟩
 
 theorem inv_cases_top (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀)
@@ -189,16 +173,16 @@ theorem inv_cases_top (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀)
   · exact absurd h hsV
   · left
     have h1 := sq_t_mul hd v
-    rw [hs2, elemAb_mul_self hV hv, mul_one] at h1
+    rw [hs2, IsElemAbelian.mul_self_eq_one hV hv, mul_one] at h1
     exact ⟨v, (hd.s56_V_eps_eq_one_iff h49 hv).1 h1.symm, rfl⟩
   · exfalso
-    have h1 := sq_mul_of_comm (hyc v (s56_V_le_Q2 d hv))
-    rw [hs2, hy2, elemAb_mul_self hV hv, mul_one] at h1
-    exact z_ne_one hd h1.symm
+    have h1 := mul_mul_self_of_commute (hyc v (s56_V_le_Q2 d hv))
+    rw [hs2, hy2, IsElemAbelian.mul_self_eq_one hV hv, mul_one] at h1
+    exact Hyp.s56_z_ne_one hd h1.symm
   · right
     have htv : d.t * v ∈ d.s56Q2 := mul_mem (t_mem_Q2 hd) (s56_V_le_Q2 d hv)
     have h1 := sq_y_t_mul hd hy2 (hyc _ htv)
-    rw [hs2, elemAb_mul_self hV hv, mul_one] at h1
+    rw [hs2, IsElemAbelian.mul_self_eq_one hV hv, mul_one] at h1
     have hεv : d.s56Eps v = d.z :=
       (eq_inv_of_mul_eq_one_right h1.symm).trans (inv_eq_of_mul_eq_one_right hd.s56_z_sq)
     have hz0Q2 : z₀ ∈ d.s56Q2 := hz.mem_Q2
@@ -246,7 +230,7 @@ theorem t_y_z0_E_inv (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀)
     have hε : d.s56Eps (z₀ * e) = d.z := by
       rw [hd.s56_eps_mul_Q2' hz.mem_Q2 (hd.s56_E_le_Q2 he), hz.eps,
         (hd.s56_V_eps_eq_one_iff h49 heV).2 he, mul_one]
-    have hVe : (z₀ * e) * (z₀ * e) = 1 := elemAb_mul_self hV hvV
+    have hVe : (z₀ * e) * (z₀ * e) = 1 := IsElemAbelian.mul_self_eq_one hV hvV
     rw [hs, sq_y_t_mul hd hy2 (hyc _ htv), hε, hVe, mul_one]
     exact hd.s56_z_sq
 
@@ -255,8 +239,8 @@ theorem conj_tyz0_V (hd : d.Hyp) (hz : d.S56Z0 z₀) {y : G} (hyc : ∀ q ∈ d.
     v * (d.t * y * z₀) * v⁻¹ = d.t * y * z₀ * d.s56Eps v := by
   have hε := hd.s56_V_eps_mem_E hv
   have h1 : v * (d.t * y * z₀) * v⁻¹ = (v * d.t * v⁻¹) * (v * y * v⁻¹) * (v * z₀ * v⁻¹) := by group
-  rw [h1, hd.s56_conj_t v, conj_mul_comm (hyc v (s56_V_le_Q2 d hv)).symm,
-    conj_mul_comm (hz.comm_V hv)]
+  rw [h1, hd.s56_conj_t v, conj_eq_of_comm (hyc v (s56_V_le_Q2 d hv)).symm,
+    conj_eq_of_comm (hz.comm_V hv)]
   have hεy : d.s56Eps v * y = y * d.s56Eps v := (hyc _ (hd.s56_E_le_Q2 hε)).symm
   have hεz : z₀ * d.s56Eps v = d.s56Eps v * z₀ := hz.cen hε
   calc d.t * d.s56Eps v * y * z₀ = d.t * (d.s56Eps v * y) * z₀ := by group
@@ -275,24 +259,24 @@ theorem Q2_conj_z0 (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀) {y 
   have hzQ2 : d.z ∈ d.s56Q2 := hd.s56_E_le_Q2 hd.s56_z_mem_E
   intro q hq
   rcases Q2_cases_top h49 hd hQ hyc hy2 hq with h | ⟨v, hv, rfl⟩ | ⟨v, hv, rfl⟩ | ⟨v, hv, rfl⟩
-  · exact ⟨1, one_mem _, by rw [mul_one]; exact conj_mul_comm (hz.comm_V h)⟩
+  · exact ⟨1, one_mem _, by rw [mul_one]; exact conj_eq_of_comm (hz.comm_V h)⟩
   · refine ⟨d.z, hd.s56_z_mem_E, ?_⟩
     have e : d.t * v * z₀ * (d.t * v)⁻¹ = d.t * (v * z₀ * v⁻¹) * d.t⁻¹ := by group
-    rw [e, conj_mul_comm (hz.comm_V hv), ht', htz, hzz]
+    rw [e, conj_eq_of_comm (hz.comm_V hv), ht', htz, hzz]
   · refine ⟨1, one_mem _, ?_⟩
     have e : y * v * z₀ * (y * v)⁻¹ = y * (v * z₀ * v⁻¹) * y⁻¹ := by group
-    rw [e, conj_mul_comm (hz.comm_V hv), conj_mul_comm hyz, mul_one]
+    rw [e, conj_eq_of_comm (hz.comm_V hv), conj_eq_of_comm hyz, mul_one]
   · refine ⟨d.z, hd.s56_z_mem_E, ?_⟩
     have e : y * (d.t * v) * z₀ * (y * (d.t * v))⁻¹ =
         y * (d.t * (v * z₀ * v⁻¹) * d.t⁻¹) * y⁻¹ := by group
-    rw [e, conj_mul_comm (hz.comm_V hv), ht', htz, hzz]
+    rw [e, conj_eq_of_comm (hz.comm_V hv), ht', htz, hzz]
     have hyzz : y * (z₀ * d.z) = z₀ * d.z * y :=
       calc y * (z₀ * d.z) = (y * z₀) * d.z := by group
         _ = (z₀ * y) * d.z := by rw [hyz]
         _ = z₀ * (y * d.z) := by group
         _ = z₀ * (d.z * y) := by rw [hyc d.z hzQ2]
         _ = z₀ * d.z * y := by group
-    exact conj_mul_comm hyzz
+    exact conj_eq_of_comm hyzz
 
 theorem orbit_tyz0 (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀) {y : G}
     (hQ : d.s56Q2 = d.s56V ⊔ zpowers d.t ⊔ zpowers y) (hyc : ∀ q ∈ d.s56Q2, y * q = q * y)
@@ -317,7 +301,7 @@ theorem orbit_tyz0 (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀) {y 
     refine ⟨d.s56Eps q * e', mul_mem hε he', ?_⟩
     have h1 : q * (d.t * y * z₀) * q⁻¹ = (q * d.t * q⁻¹) * (q * y * q⁻¹) * (q * z₀ * q⁻¹) := by
       group
-    rw [h1, hd.s56_conj_t q, conj_mul_comm (hyc q hq).symm, hqz]
+    rw [h1, hd.s56_conj_t q, conj_eq_of_comm (hyc q hq).symm, hqz]
     have hεy : d.s56Eps q * y = y * d.s56Eps q := (hyc _ (hd.s56_E_le_Q2 hε)).symm
     have hεz : z₀ * d.s56Eps q = d.s56Eps q * z₀ := hz.cen hε
     symm
@@ -361,7 +345,7 @@ theorem card_le_64_D (h49 : d.Thm49Statement) (hd : d.Hyp) (hV : IsElemAbelian 2
   refine card_le_of_inv (V := d.s56V) (Q₂ := d.s56Q2) (Es := d.E)
     (W := {s | ∃ e ∈ d.E, s = d.t * e}) (hc x hx hxV hx2) ?_ ?_ hc hDQ hDx hD hE32
   · rintro w ⟨e, he, rfl⟩ v hv hvw
-    exact mem_E_of_comm h49 hd hv (elemAb_comm hV hv (hd.s56_E_le_V h49 he)) hvw
+    exact mem_E_of_comm h49 hd hv (RankThreeTheoremC.parity_comm hV hv (hd.s56_E_le_V h49 he)) hvw
   · rintro a ⟨e, he, rfl⟩ b ⟨e', he', rfl⟩
     left
     have : d.t * e * (d.t * e') = e * e' :=
@@ -396,7 +380,7 @@ theorem c_sq (hz : d.S56Z0 z₀) (hV : IsElemAbelian 2 d.s56V) {y : G} (hy2 : y 
   calc y * z₀ * (y * z₀) = y * (z₀ * y) * z₀ := by group
     _ = y * (y * z₀) * z₀ := by rw [← hyz]
     _ = (y * y) * (z₀ * z₀) := by group
-    _ = d.z := by rw [hy2, elemAb_mul_self hV hz.mem_V, mul_one]
+    _ = d.z := by rw [hy2, IsElemAbelian.mul_self_eq_one hV hz.mem_V, mul_one]
 
 theorem card_le_64_top (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀)
     (hV : IsElemAbelian 2 d.s56V) {y : G} (hQ : d.s56Q2 = d.s56V ⊔ zpowers d.t ⊔ zpowers y)
@@ -414,10 +398,10 @@ theorem card_le_64_top (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀)
     (W := {s | (∃ e ∈ d.E, s = d.t * e) ∨ ∃ e ∈ d.E, s = d.t * y * z₀ * e})
     (hc x hx hxV hx2) ?_ ?_ hc hDQ hDx hD hE32
   · rintro w (⟨e, he, rfl⟩ | ⟨e, he, rfl⟩) v hv hvw
-    · exact mem_E_of_comm h49 hd hv (elemAb_comm hV hv (hd.s56_E_le_V h49 he)) hvw
+    · exact mem_E_of_comm h49 hd hv (RankThreeTheoremC.parity_comm hV hv (hd.s56_E_le_V h49 he)) hvw
     · have hvy : Commute v y := (hyc v (s56_V_le_Q2 d hv)).symm
       have hvz : Commute v z₀ := hz.comm_V hv
-      have hve : Commute v e := elemAb_comm hV hv (hd.s56_E_le_V h49 he)
+      have hve : Commute v e := RankThreeTheoremC.parity_comm hV hv (hd.s56_E_le_V h49 he)
       refine mem_E_of_comm h49 hd (c := y * z₀ * e) hv ((hvy.mul_right hvz).mul_right hve).eq ?_
       simpa only [mul_assoc] using hvw
   · have tt : ∀ e ∈ d.E, ∀ e' ∈ d.E, d.t * e * (d.t * e') = e * e' := fun e he e' _ =>
@@ -451,18 +435,18 @@ theorem card_le_64_top (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀)
         _ = d.z * d.z * e * e' := by rw [c_sq hz hV hy2 hyz]
         _ = e * e' := by rw [hd.s56_z_sq, one_mul]
     have hEV : ∀ e ∈ d.E, e ∈ d.s56V := fun e he => hd.s56_E_le_V h49 he
-    have hz1 := z_ne_one hd
+    have hz1 := Hyp.s56_z_ne_one hd
     rintro a (⟨e, he, rfl⟩ | ⟨e, he, rfl⟩) b (⟨e', he', rfl⟩ | ⟨e', he', rfl⟩)
     · left
       rw [tt e he e' he']
       exact mul_mem (hEV e he) (hEV e' he')
     · right
-      rw [tc e he e' he', sq_mul_of_comm (c_comm_E hd hz hyc (mul_mem he he')), c_sq hz hV hy2 hyz,
+      rw [tc e he e' he', mul_mul_self_of_commute (c_comm_E hd hz hyc (mul_mem he he')), c_sq hz hV hy2 hyz,
         hd.s56_E_sq (mul_mem he he'), mul_one]
       exact hz1
     · right
       have hw : d.z * (e * e') ∈ d.E := mul_mem hzE (mul_mem he he')
-      rw [ct e he e' he', sq_mul_of_comm (c_comm_E hd hz hyc hw), c_sq hz hV hy2 hyz,
+      rw [ct e he e' he', mul_mul_self_of_commute (c_comm_E hd hz hyc hw), c_sq hz hV hy2 hyz,
         hd.s56_E_sq hw, mul_one]
       exact hz1
     · left
@@ -483,7 +467,7 @@ theorem tyz0e_not_comm (hd : d.Hyp) (hz : d.S56Z0 z₀) {y : G}
       _ = (d.z * (y * z₀)) * e := by rw [t_c_t hd hz hyc]
       _ = d.z * ((y * z₀) * e) := by group
   rw [h1, h2] at h
-  exact z_ne_one hd (mul_eq_right.1 h.symm)
+  exact Hyp.s56_z_ne_one hd (mul_eq_right.1 h.symm)
 
 theorem inv_set_eq (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀)
     (hV : IsElemAbelian 2 d.s56V)
@@ -509,7 +493,7 @@ theorem inv_set_eq (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀)
   · rintro (⟨e, he, rfl⟩ | ⟨y, hy5, hyT, hyz, e, he, rfl⟩)
     · exact t_mul_E_inv h49 hd he
     · exact t_y_z0_E_inv h49 hd hz hV hy5
-        (by rw [htop y hy5]; exact mem_sup_right (mem_zpowers y)) (hyc y hy5 hyT hyz)
+        (by rw [htop y hy5]; exact Subgroup.mem_sup_right (mem_zpowers y)) (hyc y hy5 hyT hyz)
         (y_sq hd hz hy5 hyT hyz ht9) he
 
 theorem inv_comm_t (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀)
@@ -547,9 +531,9 @@ theorem maxElemAbelian2_Q2 (hV : IsElemAbelian 2 d.s56V) (hVcard : Nat.card d.s5
   have hlt : ∀ D : Subgroup G, D ≤ d.s56Q2 → IsElemAbelian 2 D → ¬ D ≤ d.s56V →
       Nat.card D ≤ 64 := by
     intro D hDQ hDe hDV
-    obtain ⟨a, haD, haV⟩ := IsConcreteLE.not_le_iff_exists.1 hDV
-    exact hb a (hDQ haD) haV (elemAb_mul_self hDe haD) D hDQ
-      (fun b hb' => elemAb_comm hDe hb' haD) hDe
+    obtain ⟨a, haD, haV⟩ := not_le_iff_exists_mem_notMem.1 hDV
+    exact hb a (hDQ haD) haV (IsElemAbelian.mul_self_eq_one hDe haD) D hDQ
+      (fun b hb' => RankThreeTheoremC.parity_comm hDe hb' haD) hDe
   ext D
   rw [Set.mem_singleton_iff]
   constructor

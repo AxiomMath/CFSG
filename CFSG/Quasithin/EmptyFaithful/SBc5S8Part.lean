@@ -3,15 +3,15 @@ module
 public import Mathlib.GroupTheory.GroupAction.Jordan
 public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 public import Mathlib.Data.Rat.Floor
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Sign_2
 
 public section
 
 open scoped Pointwise
 
 namespace CFSG.Quasithin.SBc5S8
-
-theorem perm_apply_inv_self (σ : Equiv.Perm (Fin 8)) (i : Fin 8) : σ (σ⁻¹ i) = i :=
-  σ.apply_symm_apply i
 
 @[expose] def PS (σ : Equiv.Perm (Fin 8)) : Prop :=
   (∀ i : Fin 8, (σ i).val < 4 ↔ i.val < 4) ∨ (∀ i : Fin 8, (σ i).val < 4 ↔ ¬ i.val < 4)
@@ -31,10 +31,10 @@ instance : DecidablePred PS := fun σ => by unfold PS; infer_instance
     rintro σ (hσ | hσ)
     · refine Or.inl fun i => ?_
       have := hσ (σ⁻¹ i)
-      rwa [perm_apply_inv_self, iff_comm] at this
+      rwa [perm_apply_inv, iff_comm] at this
     · refine Or.inr fun i => ?_
       have := hσ (σ⁻¹ i)
-      rw [perm_apply_inv_self] at this
+      rw [perm_apply_inv] at this
       rw [this, not_not]
 
 theorem mem_partStab {σ : Equiv.Perm (Fin 8)} : σ ∈ partStab ↔ PS σ := Iff.rfl
@@ -50,18 +50,13 @@ theorem mem_partStab {σ : Equiv.Perm (Fin 8)} : σ ∈ partStab ↔ PS σ := If
 @[expose] def swapQ : Equiv.Perm (Fin 8) :=
   Equiv.swap 0 4 * Equiv.swap 1 5 * Equiv.swap 2 6 * Equiv.swap 3 7
 
-theorem sign_swap_mul_swap {a b c d : Fin 8} (hab : a ≠ b) (hcd : c ≠ d) :
-    Equiv.Perm.sign (Equiv.swap a b * Equiv.swap c d) = 1 := by
-  rw [Equiv.Perm.sign_mul, Equiv.Perm.sign_swap hab, Equiv.Perm.sign_swap hcd]
-  decide
+theorem sign_c1 : Equiv.Perm.sign c1 = 1 := LocalAnalysis.GLTheoremA.CatB.sign_swap_mul_swap (by decide) (by decide)
 
-theorem sign_c1 : Equiv.Perm.sign c1 = 1 := sign_swap_mul_swap (by decide) (by decide)
+theorem sign_c3 : Equiv.Perm.sign c3 = 1 := LocalAnalysis.GLTheoremA.CatB.sign_swap_mul_swap (by decide) (by decide)
 
-theorem sign_c3 : Equiv.Perm.sign c3 = 1 := sign_swap_mul_swap (by decide) (by decide)
+theorem sign_c4 : Equiv.Perm.sign c4 = 1 := LocalAnalysis.GLTheoremA.CatB.sign_swap_mul_swap (by decide) (by decide)
 
-theorem sign_c4 : Equiv.Perm.sign c4 = 1 := sign_swap_mul_swap (by decide) (by decide)
-
-theorem sign_s01 : Equiv.Perm.sign s01 = 1 := sign_swap_mul_swap (by decide) (by decide)
+theorem sign_s01 : Equiv.Perm.sign s01 = 1 := LocalAnalysis.GLTheoremA.CatB.sign_swap_mul_swap (by decide) (by decide)
 
 theorem sign_swapQ : Equiv.Perm.sign swapQ = 1 := by
   unfold swapQ
@@ -73,11 +68,6 @@ theorem sign_swapQ : Equiv.Perm.sign swapQ = 1 := by
 theorem PS_facts : PS c1 ∧ PS c3 ∧ PS c4 ∧ PS s01 ∧ PS swapQ := by decide +kernel
 
 theorem swapQ_lt : ∀ y : Fin 8, (swapQ y).val < 4 ↔ ¬ y.val < 4 := by decide +kernel
-
-theorem forall_fin8 {P : Fin 8 → Prop} (h0 : P 0) (h1 : P 1) (h2 : P 2) (h3 : P 3) (h4 : P 4)
-    (h5 : P 5) (h6 : P 6) (h7 : P 7) : ∀ x, P x := by
-  intro x
-  fin_cases x <;> assumption
 
 theorem block_classification {B : Set (Fin 8)} (h0 : (0 : Fin 8) ∈ B)
     (hc1 : ∀ x, c1 x ∈ B ↔ x ∈ B) (hc3 : ∀ x, c3 x ∈ B ↔ x ∈ B) (hc4 : ∀ x, c4 x ∈ B ↔ x ∈ B)
@@ -103,14 +93,14 @@ theorem block_classification {B : Set (Fin 8)} (h0 : (0 : Fin 8) ∈ B)
     have h6 : (6 : Fin 8) ∈ B := f1.2 h4
     have h5 : (5 : Fin 8) ∈ B := f2.2 h6
     have h7 : (7 : Fin 8) ∈ B := f3.2 h4
-    exact Or.inr (Or.inr (forall_fin8 h0 h1 h2 h3 h4 h5 h6 h7))
+    exact Or.inr (Or.inr (fin8_cases h0 h1 h2 h3 h4 h5 h6 h7))
   · have h6 : (6 : Fin 8) ∉ B := fun h => h4 (f1.1 h)
     have h5 : (5 : Fin 8) ∉ B := fun h => h6 (f2.1 h)
     have h7 : (7 : Fin 8) ∉ B := fun h => h4 (f3.1 h)
     by_cases h1 : (1 : Fin 8) ∈ B
     · have h3 : (3 : Fin 8) ∈ B := e1.2 h1
       have h2 : (2 : Fin 8) ∈ B := e2.2 h3
-      refine Or.inr (Or.inl (forall_fin8 ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_))
+      refine Or.inr (Or.inl (fin8_cases ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_))
       · exact ⟨fun _ => by decide, fun _ => h0⟩
       · exact ⟨fun _ => by decide, fun _ => h1⟩
       · exact ⟨fun _ => by decide, fun _ => h2⟩
@@ -121,7 +111,7 @@ theorem block_classification {B : Set (Fin 8)} (h0 : (0 : Fin 8) ∈ B)
       · exact ⟨fun h => absurd h h7, fun h => absurd h (by decide)⟩
     · have h3 : (3 : Fin 8) ∉ B := fun h => h1 (e1.1 h)
       have h2 : (2 : Fin 8) ∉ B := fun h => h3 (e2.1 h)
-      refine Or.inl (forall_fin8 ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_)
+      refine Or.inl (fin8_cases ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_)
       · exact ⟨fun _ => rfl, fun _ => h0⟩
       · exact ⟨fun h => absurd h h1, fun h => absurd h (by decide)⟩
       · exact ⟨fun h => absurd h h2, fun h => absurd h (by decide)⟩
@@ -202,7 +192,7 @@ theorem partStab_alt_ne : alternatingGroup (Fin 8) ⊓ partStab ≠ alternatingG
   intro h
   have : (Equiv.swap (0 : Fin 8) 1 * Equiv.swap 0 4) ∈ alternatingGroup (Fin 8) ⊓ partStab := by
     rw [h]
-    exact Equiv.Perm.mem_alternatingGroup.2 (sign_swap_mul_swap (by decide) (by decide))
+    exact Equiv.Perm.mem_alternatingGroup.2 (LocalAnalysis.GLTheoremA.CatB.sign_swap_mul_swap (by decide) (by decide))
   exact three_cycle_not_PS this.2
 
 end CFSG.Quasithin.SBc5S8

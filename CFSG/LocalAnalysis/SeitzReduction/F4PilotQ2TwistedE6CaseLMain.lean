@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotQ2TwistedE6CaseL
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotQ2E6AlignGen
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotQ2TwistedE6RowMain
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 

@@ -4,8 +4,9 @@ public import CFSG.Sporadic.Co2Schreier.SylowLemmas
 public import CFSG.Sporadic.Schreier.RuSylowB
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.PGroupBasics
 public import CFSG.Sporadic.Co2Schreier.Chains
-public import CFSG.Sporadic.Co2Schreier.SylowCheck
 public import CFSG.Sporadic.Co2Schreier.CoresBase
+public meta import CFSG.Sporadic.Co2Schreier.ChainCheck
+public import Certificates.Certificate2059
 
 public noncomputable section
 
@@ -36,7 +37,7 @@ structure FratFacts : Prop where
   commZ : ∀ j < 15, commA zArr sArrs[j]! = true
 
 theorem fratFacts : FratFacts := by
-  have h := frat_check
+  have h := CertificateChecks.KernelSporSch.Co2M.frat_check
   simp only [fratCheck, Bool.and_eq_true, beq_iff_eq, allLt_iff, and_assoc] at h
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12⟩ := h
   exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12⟩

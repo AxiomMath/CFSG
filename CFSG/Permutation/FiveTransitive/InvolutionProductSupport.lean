@@ -1,6 +1,10 @@
 module
 
-public import Mathlib.GroupTheory.Perm.Support
+public import Mathlib.GroupTheory.Perm.Support.Basic
+public import Mathlib.GroupTheory.Perm.Support.Disjoint
+public import Mathlib.GroupTheory.Perm.Support.Finset.Basic
+public import Mathlib.GroupTheory.Perm.Support.Finset.Card
+public import Mathlib.GroupTheory.Perm.Support.NoncommProd
 public import Mathlib.Tactic.Bound.Init
 
 public section
@@ -35,11 +39,11 @@ private def neighbor {X : Type*} [DecidableEq X] (s t : Perm X) (x : X) : X :=
 
 private theorem neighbor_mem_inter {X : Type*} [Fintype X] [DecidableEq X]
     (s t : Perm X) (hs : s ^ 2 = 1) (ht : t ^ 2 = 1) (k : ℕ)
-    (x : X) (hx : x ∈ ((s * t) ^ (2 * k)).support)
-    (hout : x ∉ s.support ∩ t.support) : neighbor s t x ∈ s.support ∩ t.support := by
+    (x : X) (hx : x ∈ ((s * t) ^ (2 * k)).supportFinset)
+    (hout : x ∉ s.supportFinset ∩ t.supportFinset) : neighbor s t x ∈ s.supportFinset ∩ t.supportFinset := by
   have hsx : ∀ z, s (s z) = z := fun z => congrArg (fun q : Perm X => q z) hs
   have htx : ∀ z, t (t z) = z := fun z => congrArg (fun q : Perm X => q z) ht
-  have hmove := Perm.mem_support.mp hx
+  have hmove := Perm.mem_supportFinset_iff.mp hx
   by_cases hsf : s x = x
   · have htm : t x ≠ x := by
       intro htf
@@ -51,23 +55,23 @@ private theorem neighbor_mem_inter {X : Type*} [Fintype X] [DecidableEq X]
       apply hmove
       apply even_power_fixed_of_square_fixed
       simp only [pow_two, Perm.mul_apply, hsf', htx, hsf]
-    simpa only [neighbor, ite_eq_left hsf, Finset.mem_inter, Perm.mem_support] using
+    simpa only [neighbor, ite_eq_left hsf, Finset.mem_inter, Perm.mem_supportFinset_iff] using
       And.intro hsm (fun h => htm (t.injective h))
   · have htf : t x = x := by
       by_contra htm
-      exact hout (Finset.mem_inter.mpr ⟨Perm.mem_support.mpr hsf, Perm.mem_support.mpr htm⟩)
+      exact hout (Finset.mem_inter.mpr ⟨Perm.mem_supportFinset_iff.mpr hsf, Perm.mem_supportFinset_iff.mpr htm⟩)
     have htm : t (s x) ≠ s x := by
       intro htf'
       apply hmove
       apply even_power_fixed_of_square_fixed
       simp only [pow_two, Perm.mul_apply, htf, htf', hsx]
-    simpa only [neighbor, ite_eq_right hsf, Finset.mem_inter, Perm.mem_support] using
+    simpa only [neighbor, ite_eq_right hsf, Finset.mem_inter, Perm.mem_supportFinset_iff] using
       And.intro (fun h => hsf (s.injective h)) htm
 
 private theorem neighbor_injective_on_outside {X : Type*} [Fintype X] [DecidableEq X]
     (s t : Perm X) (hs : s ^ 2 = 1) (ht : t ^ 2 = 1) (k : ℕ)
     (hw : ((s * t) ^ (2 * k)) ^ 2 = 1) :
-    Set.InjOn (neighbor s t) (↑(((s * t) ^ (2 * k)).support \ (s.support ∩ t.support)) : Set X) := by
+    Set.InjOn (neighbor s t) (↑(((s * t) ^ (2 * k)).supportFinset \ (s.supportFinset ∩ t.supportFinset)) : Set X) := by
   have hsx : ∀ z, s (s z) = z := fun z => congrArg (fun q : Perm X => q z) hs
   have htx : ∀ z, t (t z) = z := fun z => congrArg (fun q : Perm X => q z) ht
   have hcollision (x y : X) (hxs : s x = x) (hyt : t y = y)
@@ -82,24 +86,24 @@ private theorem neighbor_injective_on_outside {X : Type*} [Fintype X] [Decidable
   · exact t.injective (by simpa only [neighbor, ite_eq_left hxs, ite_eq_left hys] using heq)
   · have hyt : t y = y := by
       by_contra h
-      exact hy'.2 (Finset.mem_inter.mpr ⟨Perm.mem_support.mpr hys, Perm.mem_support.mpr h⟩)
+      exact hy'.2 (Finset.mem_inter.mpr ⟨Perm.mem_supportFinset_iff.mpr hys, Perm.mem_supportFinset_iff.mpr h⟩)
     have heq' : t x = s y := by simpa only [neighbor, ite_eq_left hxs, ite_eq_right hys] using heq
-    exact ((Perm.mem_support.mp hx'.1)
+    exact ((Perm.mem_supportFinset_iff.mp hx'.1)
       (involution_power_fixed_of_cube_fixed _ _ hw x (hcollision x y hxs hyt heq'))).elim
   · have hxt : t x = x := by
       by_contra h
-      exact hx'.2 (Finset.mem_inter.mpr ⟨Perm.mem_support.mpr hxs, Perm.mem_support.mpr h⟩)
+      exact hx'.2 (Finset.mem_inter.mpr ⟨Perm.mem_supportFinset_iff.mpr hxs, Perm.mem_supportFinset_iff.mpr h⟩)
     have heq' : t y = s x := by simpa only [neighbor, ite_eq_right hxs, ite_eq_left hys] using heq.symm
-    exact ((Perm.mem_support.mp hy'.1)
+    exact ((Perm.mem_supportFinset_iff.mp hy'.1)
       (involution_power_fixed_of_cube_fixed _ _ hw y (hcollision y x hys hxt heq'))).elim
   · exact s.injective (by simpa only [neighbor, ite_eq_right hxs, ite_eq_right hys] using heq)
 
 theorem card_support_even_power_le {X : Type*} [Fintype X] [DecidableEq X]
     (s t : Perm X) (hs : s ^ 2 = 1) (ht : t ^ 2 = 1) (k : ℕ)
     (hw : ((s * t) ^ (2 * k)) ^ 2 = 1) :
-    ((s * t) ^ (2 * k)).support.card ≤ 2 * (s.support ∩ t.support).card := by
-  let W := ((s * t) ^ (2 * k)).support
-  let I := s.support ∩ t.support
+    ((s * t) ^ (2 * k)).supportFinset.card ≤ 2 * (s.supportFinset ∩ t.supportFinset).card := by
+  let W := ((s * t) ^ (2 * k)).supportFinset
+  let I := s.supportFinset ∩ t.supportFinset
   have hmap : (W \ I).image (neighbor s t) ⊆ I := by
     rintro z hz
     obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp hz

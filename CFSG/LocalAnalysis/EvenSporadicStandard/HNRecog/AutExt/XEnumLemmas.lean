@@ -87,7 +87,7 @@ theorem memT_of_mem_array {n : ℕ} {E : Array Table} {x : Table} (hx : x ∈ E)
     memT n E x = true := by
   rw [memT, Array.any_eq_true']
   refine ⟨x, hx, ?_⟩
-  rw [tblEq, allIn_eq_true]
+  rw [tblEq, KS.PK.mth_allIn_iff]
   intro i _ _
   exact beq_self_eq_true _
 

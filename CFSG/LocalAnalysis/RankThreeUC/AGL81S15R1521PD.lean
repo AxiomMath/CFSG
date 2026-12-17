@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15R1521Defs
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15R1521PC
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15R1515A
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15RankBase
+import CFSG.RankThree.PartTwo.Source.GammaTwoSubgroups
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -89,32 +91,6 @@ theorem exists_k21dData_aux_isPGroup_comap {G H : Type*} [Group G] [Group H] (ρ
   refine ⟨k + j, Subtype.ext ?_⟩
   simpa [pow_add, pow_mul] using hj
 
-theorem exists_k21dData_aux_pCoreOf_normalizes {G : Type*} [Group G] (H : Subgroup G) :
-    H ≤ Subgroup.normalizer ((CFSG.Open.pCoreOf 2 H : Subgroup G) : Set G) := by
-  have key : ∀ g ∈ H, ∀ x ∈ CFSG.Open.pCoreOf 2 H, g * x * g⁻¹ ∈ CFSG.Open.pCoreOf 2 H := by
-    rintro g hg _ ⟨x, hx, rfl⟩
-    exact ⟨⟨g, hg⟩ * x * ⟨g, hg⟩⁻¹,
-      (CFSG.pCore_normal (p := 2) (G := ↥H)).conj_mem x hx ⟨g, hg⟩, rfl⟩
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨key g hg x, fun h => ?_⟩
-  have := key g⁻¹ (H.inv_mem hg) _ h
-  simpa [mul_assoc] using this
-
-theorem exists_k21dData_aux_isPGroup_pCoreOf {G : Type*} [Group G] (H : Subgroup G) :
-    IsPGroup 2 (CFSG.Open.pCoreOf 2 H) :=
-  (CFSG.pCore_isPGroup (p := 2) (G := ↥H)).map H.subtype
-
-theorem exists_k21dData_aux_le_pCoreOf {G : Type*} [Group G] {H P : Subgroup G} (hPH : P ≤ H)
-    (hn : H ≤ Subgroup.normalizer (P : Set G)) (hp : IsPGroup 2 P) :
-    P ≤ CFSG.Open.pCoreOf 2 H := by
-  have hN : (P.subgroupOf H).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hPH).mpr hn
-  have hP2 : IsPGroup 2 (P.subgroupOf H) := hp.comap_subtype
-  have h1 : P.subgroupOf H ≤ CFSG.pCore 2 H := le_sSup ⟨hN, hP2⟩
-  have h2 := Subgroup.map_mono (f := H.subtype) h1
-  rwa [Subgroup.map_subgroupOf_eq_of_le hPH] at h2
-
 theorem exists_k21dData_aux_max {G H : Type} [Group G] [Group H] (ρ : G →* H)
     {A R N₁ : Subgroup G} (hmax : IsMaxInvariantTwo A R) (hAN : A ≤ N₁) (hRN : R ≤ N₁)
     (hker : ∀ x ∈ N₁, ρ x = 1 → ∃ j : ℕ, x ^ 2 ^ j = 1) {Q : Subgroup H} (hQ : IsPGroup 2 Q)
@@ -183,9 +159,9 @@ theorem exists_k21dData_aux_pushdown {G H : Type} [Group G] [Group H] (ρ : G �
       (N₀.map ρ ⊓ Subgroup.normalizer ((R.map ρ : Subgroup H) : Set H)) :=
     exists_k21dData_aux_le_pCoreOf hR𝒩 inf_le_right hR2
   refine ⟨le_antisymm hle ?_, ?_⟩
-  · have hQ2 := exists_k21dData_aux_isPGroup_pCoreOf
+  · have hQ2 := ASVolI.burnsideI23x_pCoreOf_isPGroup
       (N₀.map ρ ⊓ Subgroup.normalizer ((R.map ρ : Subgroup H) : Set H))
-    have hQnorm := exists_k21dData_aux_pCoreOf_normalizes
+    have hQnorm := EvenBN.TrialityD4.ProductCase.ProductN1SylowAux.le_normalizer_pCoreOf
       (N₀.map ρ ⊓ Subgroup.normalizer ((R.map ρ : Subgroup H) : Set H))
     have hAN₁ : A ≤ N₀ ⊓ Subgroup.normalizer (R : Set G) := le_inf hAN hmax.2.1
     have hRN₁ : R ≤ N₀ ⊓ Subgroup.normalizer (R : Set G) := le_inf hRN Subgroup.le_normalizer
@@ -289,7 +265,7 @@ theorem exists_k21dData {T R A L : Subgroup X} (hA : AConfig T R A)
     rw [h1, MulAut.conjNormal_val]
   · have hTN : T ≤ Subgroup.normalizer (R : Set X) := by
       rw [hA.core]
-      exact le_sup_right.trans (exists_k21dData_aux_pCoreOf_normalizes (A ⊔ T))
+      exact le_sup_right.trans (EvenBN.TrialityD4.ProductCase.ProductN1SylowAux.le_normalizer_pCoreOf (A ⊔ T))
     rintro _ ⟨t, ht, rfl⟩
     exact Subgroup.le_normalizer_map ρ ⟨t, hTN ht, rfl⟩
   · refine le_inf (Subgroup.map_mono hAN) ?_

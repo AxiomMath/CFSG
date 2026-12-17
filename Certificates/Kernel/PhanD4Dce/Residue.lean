@@ -13,15 +13,6 @@ open CFSG.CosetTable CFSG.ClassicalInvolution.Phan.Q3G
 @[expose] noncomputable def phanR : Subgroup PhanD4Group :=
   Subgroup.closure (Set.range fun i : Fin 6 => (PresentedGroup.of (Fin.castLE (by decide) i) : PhanD4Group))
 
-theorem wordVal_of {m : ℕ} {ws : List (List (Fin m × Bool))} (w : List (Fin m × Bool)) :
-    wordVal (fun i => (PresentedGroup.of i : PG m ws)) w =
-      PresentedGroup.mk {r | r ∈ ws.map FreeGroup.mk} (FreeGroup.mk w) := by
-  have hf : FreeGroup.lift (fun i => (PresentedGroup.of i : PG m ws)) =
-      PresentedGroup.mk {r | r ∈ ws.map FreeGroup.mk} :=
-    FreeGroup.ext_hom _ _ fun i => by rw [FreeGroup.lift_apply_of]; rfl
-  rw [← hf, FreeGroup.lift_mk]
-  rfl
-
 theorem wordVal_rel {w : List (Fin 8 × Bool)} (hw : w ∈ phanD4Rels) :
     wordVal (fun i => (PresentedGroup.of i : PhanD4Group)) w = 1 := by
   rw [wordVal_of]
@@ -59,14 +50,14 @@ theorem u_ne_one {s t : Int}
   intro h1
   have hw : (powWord phanA3U1 s ++ powWord phanA3U2 t, 3) ∈ phanA3KernelWords :=
     List.mem_map.mpr ⟨(s, t), mem_phanA3Exps hs ht h, rfl⟩
-  have h3 := three_dvd_orderOf_phanA3 hw
+  have h3 := CertificateChecks.Batch270005.three_dvd hw
   rw [mk_append, mk_powWord, mk_powWord] at h3
   change 3 ∣ orderOf (u1 ^ s * u2 ^ t) at h3
   rw [h1, orderOf_one] at h3
   omega
 
 theorem ker_le : phanP.ker ≤ a3Hom.ker := by
-  have : Finite PhanA3Group := card_phanA3Group_le.1
+  have : Finite PhanA3Group := CertificateChecks.Batch270005.card_le.1
   let f : Fin 3 × Fin 3 → phanP.ker := fun ij =>
     ⟨u1 ^ (ij.1.val : ℤ) * u2 ^ (ij.2.val : ℤ), by
       rw [MonoidHom.mem_ker, map_mul, map_zpow, map_zpow, u1, u2, phanP_mk_u1, phanP_mk_u2,
@@ -108,7 +99,7 @@ theorem range_a3Hom : a3Hom.range = phanR := by
   rfl
 
 theorem card_phanR_le : Nat.card phanR ≤ 13063680 := by
-  have : Finite PhanA3Group := card_phanA3Group_le.1
+  have : Finite PhanA3Group := CertificateChecks.Batch270005.card_le.1
   have h1 : Nat.card a3Hom.range = a3Hom.ker.index :=
     (Nat.card_congr (QuotientGroup.quotientKerEquivRange a3Hom).toEquiv).symm
   have h2 : phanP.ker.index = 13063680 := by

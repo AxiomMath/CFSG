@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2SwapOverlap
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotRecognizeGen
 public import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Symplectic.ChevalleyRelations
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Data.Fintype.Card
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -166,19 +170,6 @@ theorem commute_of_equivStatedSp_mem_spBlock {I J : Finset (Fin n)} (h : Disjoin
   rw [map_mul, map_mul]
   exact (commute_of_mem_spBlock_of_disjoint h hu hv).eq
 
-theorem commutatorElement_mul_mul_of_commute_aux {M : Type*} [Group M] {x x' y y' : M}
-    (h1 : Commute x' y) (h2 : Commute x' y') (h3 : Commute y' x) :
-    ⁅x * x', y * y'⁆ = ⁅x, y⁆ := by
-  have h4 : x' * (y * y') * x'⁻¹ = y * y' := by
-    rw [(h1.mul_right h2).eq, mul_inv_cancel_right]
-  have h5 : y' * x⁻¹ * y'⁻¹ = x⁻¹ := by
-    rw [h3.inv_right.eq, mul_inv_cancel_right]
-  rw [commutatorElement_def, commutatorElement_def]
-  calc x * x' * (y * y') * (x * x')⁻¹ * (y * y')⁻¹
-      = x * (x' * (y * y') * x'⁻¹) * x⁻¹ * y'⁻¹ * y⁻¹ := by group
-    _ = x * y * (y' * x⁻¹ * y'⁻¹) * y⁻¹ := by rw [h4]; group
-    _ = x * y * x⁻¹ * y⁻¹ := by rw [h5]
-
 section Local
 
 variable [CharP K 2]
@@ -291,7 +282,7 @@ theorem mem_of_commutator_spBlock_pair_le {H : Subgroup (StatedSp n K)} {a b j :
       (equivStatedSp_positiveLong_mem_spBlock (pB (Or.inr rfl)) 1)
   have hd : differenceShortRootUnit hab 1 ∈ H' := by
     have h := cm hu hv
-    rw [commutatorElement_mul_mul_of_commute_aux
+    rw [nb_comm_mul_mul
       (cdl (disjoint_singleton_pair haj hab) mLa
         (equivStatedSp_difference_mem_spBlock hbj.symm (mem_pair_left' j b) (mem_pair_right' j b)
           1))
@@ -348,7 +339,7 @@ theorem mem_of_commutator_spBlock_pair_le {H : Subgroup (StatedSp n K)} {a b j :
       at h
   have hs : positiveSumShortRootUnit hab 1 * la ∈ H' := by
     have h := cm hd hlbj
-    have e := commutatorElement_mul_mul_of_commute_aux (x := differenceShortRootUnit hab 1)
+    have e := nb_comm_mul_mul (x := differenceShortRootUnit hab 1)
       (x' := 1) (y := lb) (y' := lj⁻¹) (Commute.one_left _) (Commute.one_left _) (hcj mDab)
     rw [mul_one] at e
     rwa [e, hlb, commutator_diff_posLong_one hab] at h
@@ -356,7 +347,7 @@ theorem mem_of_commutator_spBlock_pair_le {H : Subgroup (StatedSp n K)} {a b j :
     rwa [((cdl (disjoint_singleton_singleton hbj) mLb' mLj).inv_right).eq.symm] at hjb'
   have hdl : differenceShortRootUnit hab 1 * la ∈ H' := by
     have h := cm hs hlbj'
-    rwa [commutatorElement_mul_mul_of_commute_aux (cdl (disjoint_singleton_singleton hab) mLa mLb')
+    rwa [nb_comm_mul_mul (cdl (disjoint_singleton_singleton hab) mLa mLb')
       (cdl (disjoint_singleton_singleton haj) mLa mLj).inv_right (hcj mSab), hlb',
       commutator_posSum_negLong_one hab] at h
   have hla_mem : la ∈ H' := by
@@ -418,30 +409,30 @@ theorem eq_top_of_commutator_spBlock_pair_le [Finite K] (hK : Nat.card K = 2) (h
     intro i k hik
     by_cases hi : i = j
     · subst hi
-      obtain ⟨b, hbk, hbj⟩ := exists_ne_ne_of_three_le hn k i
+      obtain ⟨b, hbk, hbj⟩ := exists_ne_ne hn k i
       exact (mem_of_commutator_spBlock_pair_le (K := K) hbk.symm hik.symm hbj (hH k hik.symm)
         (hH b hbj)).2.2.2.2.2
     · by_cases hk : k = j
       · subst hk
-        obtain ⟨b, hbi, hbj⟩ := exists_ne_ne_of_three_le hn i k
+        obtain ⟨b, hbi, hbj⟩ := exists_ne_ne hn i k
         exact (mem_of_commutator_spBlock_pair_le (K := K) hbi.symm hi hbj (hH i hi)
           (hH b hbj)).2.2.2.2.1
       · exact (mem_of_commutator_spBlock_pair_le (K := K) hik hi hk (hH i hi) (hH k hk)).1
-  obtain ⟨a, ha, -⟩ := exists_ne_ne_of_three_le hn j j
-  obtain ⟨b, hba, hbj⟩ := exists_ne_ne_of_three_le hn a j
+  obtain ⟨a, ha, -⟩ := exists_ne_ne hn j j
+  obtain ⟨b, hba, hbj⟩ := exists_ne_ne hn a j
   have key := mem_of_commutator_spBlock_pair_le (K := K) hba.symm ha hbj (hH a ha) (hH b hbj)
   have htop : H' = ⊤ := by
     refine TauCeti.GLSymplecticFin.eq_top_of_adjacent_of_long H' j (fun {i k} hik c _ => ?_)
       (fun c => ?_) (fun c => ?_)
-    · rcases eq_zero_or_eq_one_of_natCard_two hK c with rfl | rfl
+    · rcases eq_zero_or_eq_one_of_card hK c with rfl | rfl
       · rw [differenceShortRootUnit_zero']
         exact one_mem _
       · exact hd1 hik
-    · rcases eq_zero_or_eq_one_of_natCard_two hK c with rfl | rfl
+    · rcases eq_zero_or_eq_one_of_card hK c with rfl | rfl
       · rw [positiveLongRootTransvectionUnit_zero']
         exact one_mem _
       · exact key.2.2.1
-    · rcases eq_zero_or_eq_one_of_natCard_two hK c with rfl | rfl
+    · rcases eq_zero_or_eq_one_of_card hK c with rfl | rfl
       · rw [negativeLongRootTransvectionUnit_zero']
         exact one_mem _
       · exact key.2.2.2.1
@@ -498,7 +489,7 @@ theorem perfectCore_spBlock_compl_pair_sup_sup_eq_top [Finite K] [CharP K 2] (hK
   ·
     have hc : ∀ {p q : Fin (n + 1)}, p ≠ q → 3 ≤ (({p, q}ᶜ : Finset (Fin (n + 1)))).card := by
       intro p q hpq
-      rw [card_compl_pair_planes hpq]
+      rw [card_compl_pair hpq]
       omega
     rw [perfectCore_spBlock_eq_self hK (hc hab), perfectCore_spBlock_eq_self hK (hc hac),
       perfectCore_spBlock_eq_self hK (hc hbc)]

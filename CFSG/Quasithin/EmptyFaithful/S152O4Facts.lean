@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S152O4Iso
 public import CFSG.Quasithin.EmptyFaithful.S152UOm4
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -31,16 +34,6 @@ theorem exists_eq_zpowers_of_card_two {B : Subgroup Δ} (hB : Nat.card B = 2) :
     rwa [pow_two] at this
   · refine (Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr b.2) ?_).symm
     rw [Nat.card_zpowers, hbo, hB]
-
-theorem eq_one_or_eq_of_mem_zpowers_two {b x : Δ} (hb : b * b = 1) (hx : x ∈ Subgroup.zpowers b) :
-    x = 1 ∨ x = b := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  have hb2 : b ^ 2 = 1 := by rw [pow_two]; exact hb
-  rcases Int.even_or_odd' k with ⟨n, rfl | rfl⟩
-  · left
-    rw [zpow_mul, zpow_ofNat, hb2, one_zpow]
-  · right
-    rw [zpow_add, zpow_mul, zpow_ofNat, hb2, one_zpow, one_mul, zpow_one]
 
 theorem card_sylow_two_eq_four {X Tb : Subgroup Δ} (hTb : IsSylowTwoOf Tb X)
     (hX : Nat.card X = 36) : Nat.card Tb = 4 := by
@@ -197,11 +190,11 @@ theorem oddCoreIn_eq_map [Finite V] {X : Subgroup (MulAut V)} (c : V ≃* Vec) (
   rw [← oTwoUpper_eq_map c hX]
   apply le_antisymm
   · intro x hx
-    have hxX : x ∈ X := oddCoreIn_le X hx
+    have hxX : x ∈ X := E3.oddCoreIn_le X hx
     have hodd : Odd (orderOf x) :=
       (odd_card_oddCoreIn X).of_dvd_nat (Subgroup.orderOf_dvd_natCard (oddCoreIn X) hx)
     exact mem_oTwoUpper_of_odd hxX hodd
-  · exact S152O.le_oddCoreIn_of_normalizes (oTwoUpper_le X) (le_normalizer_oTwoUpper X)
+  · exact SBd14.le_oddCoreIn_of_normalizer (oTwoUpper_le X) (le_normalizer_oTwoUpper X)
       (by rw [card_oTwoUpper_eq c hX]; decide)
 
 theorem rhoV_mem {X : Subgroup (MulAut V)} (c : V ≃* Vec) (hX : (rhoV c).range = X) (γ : Gam) :
@@ -213,9 +206,6 @@ theorem exists_rhoV_eq {X : Subgroup (MulAut V)} (c : V ≃* Vec) (hX : (rhoV c)
     {x : MulAut V} (hx : x ∈ X) : ∃ γ : Gam, rhoV c γ = x := by
   rw [← hX] at hx
   exact hx
-
-theorem rhoV_apply_of (c : V ≃* Vec) (γ : Gam) (u : V) : c (rhoV c γ u) = act γ (c u) :=
-  rhoV_apply c γ u
 
 theorem om4_iso [Finite V] {X : Subgroup (MulAut V)} (hX : IsOmegaFourPlus X) :
     Nonempty (↥X ≃* DihedralGroup 3 × DihedralGroup 3) := by
@@ -414,17 +404,17 @@ theorem om4_Z152 [Finite V] {X Tb B₀ : Subgroup (MulAut V)} (hX : IsOmegaFourP
   have hE : oddCoreIn X = subP.map (rhoV c) := oddCoreIn_eq_map c hc
   have hinv : ∀ γ : Gam, γ ^ 3 = 1 → β₀ * γ * β₀⁻¹ = γ⁻¹ := by
     have hbE : b₀ ∈ Subgroup.normalizer (oddCoreIn X : Set (MulAut V)) :=
-      le_normalizer_oddCoreIn X hb₀X
+      E3.le_normalizer_oddCoreIn X hb₀X
     have hBb : ∀ x ∈ B₀, x = 1 ∨ x = b₀ := fun x hx => by
       rw [hB₀z] at hx
-      exact eq_one_or_eq_of_mem_zpowers_two hb₀2 hx
+      exact mem_zpowers_involution hb₀2 hx
     have hab : ∀ x ∈ oddCoreIn X, ∀ y ∈ oddCoreIn X, x * y = y * x := by
       intro x hx y hy
       rw [hE] at hx hy
       obtain ⟨ε, hε, rfl⟩ := hx
       obtain ⟨ε', hε', rfl⟩ := hy
       rw [← map_mul, ← map_mul, pow_three_comm ε ε' hε hε']
-    have hinvE := S152O.inverts_of_commutator_eq (E := oddCoreIn X) (B := B₀) (b := b₀)
+    have hinvE := inverts_of_commutator_eq (E := oddCoreIn X) (B := B₀) (b := b₀)
       (by rw [pow_two]; exact hb₀2) hbE hBb hab hodd.symm
     intro γ hγ
     have hmem : rhoV c γ ∈ oddCoreIn X := by

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GF2n.Stroth80.ClassicalQuasisimple
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -42,7 +43,7 @@ theorem sec9_sup_eq_of_card {G : Type} [Group G] [Finite G]
       have h1 := hfwd x⁻¹ (B.inv_mem hx) (x * h * x⁻¹) hh
       have h2 : x⁻¹ * (x * h * x⁻¹) * x⁻¹⁻¹ = h := by group
       rwa [h2] at h1
-  have hprod1 := card_sup_mul_card_inf_of_le_normalizer (hnormW X₁ X₂ hX₂ hX₁ hCX₁)
+  have hprod1 := GroupTheory.card_sup_mul_card_inf_of_normalizes (hnormW X₁ X₂ hX₂ hX₁ hCX₁)
   rw [hX₁c, hX₂c] at hprod1
   have hpow1 : q ^ (2 * n - 3) * q ^ 3 = q ^ n * q ^ n := by
     rw [← pow_add, ← pow_add]
@@ -148,13 +149,13 @@ theorem sec9_directSum_of_card {G : Type} [Group G] [Finite G]
       rw [hcen h hhW] at hh
       exact hh
   have hA1card : Nat.card ↥(X₁ ⊔ V) = q ^ (n + 1) := by
-    have h := card_sup_mul_card_inf_of_le_normalizer (hVN X₁ hX₁)
+    have h := GroupTheory.card_sup_mul_card_inf_of_normalizes (hVN X₁ hX₁)
     rw [inf_comm X₁ V, hVX₁, hX₁c, hV] at h
     apply Nat.eq_of_mul_eq_mul_right (hqpos 4)
     rw [h]
     ring
   have hA2card : Nat.card ↥(X₂ ⊔ V) = q ^ (n + 1) := by
-    have h := card_sup_mul_card_inf_of_le_normalizer (hVN X₂ hX₂)
+    have h := GroupTheory.card_sup_mul_card_inf_of_normalizes (hVN X₂ hX₂)
     rw [inf_comm X₂ V, hVX₂, hX₂c, hV] at h
     apply Nat.eq_of_mul_eq_mul_right (hqpos 4)
     rw [h]
@@ -164,7 +165,7 @@ theorem sec9_directSum_of_card {G : Type} [Group G] [Finite G]
   have hA1W : X₁ ⊔ V ≤ W := sup_le hX₁ hVW
   have hA2W : X₂ ⊔ V ≤ W := sup_le hX₂ hVW
   have hCA1 : C ≤ X₁ ⊔ V := hCV.trans le_sup_right
-  have hprod2 := card_sup_mul_card_inf_of_le_normalizer
+  have hprod2 := GroupTheory.card_sup_mul_card_inf_of_normalizes
     (hnormW (X₁ ⊔ V) (X₂ ⊔ V) hA2W hA1W hCA1)
   have hsup12 : (X₁ ⊔ V) ⊔ (X₂ ⊔ V) = W := by
     refine le_antisymm (sup_le hA1W hA2W) ?_

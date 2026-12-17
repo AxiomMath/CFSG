@@ -38,7 +38,7 @@ theorem sylowPQMaximal_of_forall_le {G : Type*} [Group G] [Finite G] {p q : ℕ}
   let H' : Subgroup G := H.map (MulAut.conj g⁻¹).toMonoidHom
   have hSH' : (S : Subgroup G) ≤ H' := by
     dsimp only [H']
-    rw [← hPS, CFSG.GroupActions.mulAut_smul_subgroup_eq_map]
+    rw [← hPS, mulAut_smul_eq_map]
     exact Subgroup.map_mono hPH
   have hcardH' : Nat.card H' = Nat.card H := by
     dsimp only [H']

@@ -16,6 +16,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aPr
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofOEightSwap
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofOKlein
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofOPlusLevi
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -35,28 +36,6 @@ private theorem omegaQ_eq_form (s : ℕ) (δ : Fin 2) :
     omegaQ (K := K) s δ = LargeEvenOmega ⇑(planeQForm K s δ) := by
   unfold omegaQ
   rw [← coe_planeQForm]
-
-private theorem sq_add_add_one_ne_zero (hK : Nat.card K = 2) (x : K) :
-    x ^ 2 + 1 * x + 1 ≠ 0 := by
-  have hunit : Subsingleton Kˣ := by
-    refine (Finite.card_le_one_iff_subsingleton (α := Kˣ)).mp ?_
-    have hlt := natCard_units_lt K
-    omega
-  rcases eq_or_ne x 0 with hx0 | hx0
-  · rw [hx0]
-    norm_num
-  · have hx1 : x = 1 := by
-      have h := congrArg Units.val
-        (@Subsingleton.elim Kˣ hunit (Units.mk0 x hx0) 1)
-      simpa only [Units.val_mk0, Units.val_one] using h
-    rw [hx1]
-    have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
-    have h3 : (3 : K) = 1 := by
-      have h : (3 : K) = (2 : K) + 1 := by norm_num
-      rw [h, h2, zero_add]
-    have hgoal : (1 : K) ^ 2 + 1 * 1 + 1 = 3 := by norm_num
-    rw [hgoal, h3]
-    exact one_ne_zero
 
 omit [Finite K] [CharP K 2] in
 private theorem center_eq_bot_of_center_orthDerived {ι : Type} [Fintype ι] [DecidableEq ι]
@@ -88,8 +67,8 @@ theorem isQuasisimple_omegaQ (hK : Nat.card K = 2) (s : ℕ) (δ : Fin 2)
         rcases hs with ⟨-, h3'⟩ | h
         · exact absurd h3' h3
         · omega
-      have hirr := sq_add_add_one_ne_zero (K := K) hK
-      obtain ⟨e⟩ := nonempty_isometryEquiv_planeQForm_quadMinus (K := K) s δ hod
+      have hirr := omHirr (K := K) hK
+      obtain ⟨e⟩ := isometry_odd (K := K) s δ hod
       have hnp : ¬ CFSG.GroupTheory.WeirSylow.IsPlusType (planeQForm K s δ) := by
         intro hp
         exact CFSG.GroupTheory.WeirSylow.not_isPlusType_quadMinus (n := s + δ.val)
@@ -125,7 +104,7 @@ theorem center_omegaQ_eq_bot (hK : Nat.card K = 2) (s : ℕ) (δ : Fin 2)
     · rcases hs with ⟨hev, h3⟩ | ⟨hod, h2⟩
       ·
         have hn3 : s + δ.val = 3 := by omega
-        obtain ⟨e⟩ := nonempty_isometryEquiv_planeQForm_quadPlus (K := K) s δ hev
+        obtain ⟨e⟩ := isometry_even (K := K) s δ hev
         have e3 : (planeQForm K s δ).IsometryEquiv
             (CFSG.LieType.Universal.Spin.quadPlus 3 K) := hn3 ▸ e
         have hplus : CFSG.GroupTheory.WeirSylow.IsPlusType (planeQForm K s δ) :=
@@ -143,8 +122,8 @@ theorem center_omegaQ_eq_bot (hK : Nat.card K = 2) (s : ℕ) (δ : Fin 2)
         exact center_eq_bot_of_center_orthDerived hZ
       ·
         have hn23 : s + δ.val = 2 ∨ s + δ.val = 3 := by omega
-        obtain ⟨e⟩ := nonempty_isometryEquiv_planeQForm_quadMinus (K := K) s δ hod
-        have hirr := sq_add_add_one_ne_zero (K := K) hK
+        obtain ⟨e⟩ := isometry_odd (K := K) s δ hod
+        have hirr := omHirr (K := K) hK
         have hsmall :=
           CFSG.ComponentClassification.RankTwoClassical.isSimpleGroup_statedOmega_quadMinus_small
             (K := K) (n := s + δ.val) hn23 hirr
@@ -177,7 +156,7 @@ private theorem ggHasLabel_form (hK : Nat.card K = 2) (s : ℕ) (δ : Fin 2)
       have hZ : Subgroup.center ↥(LargeEvenOmega ⇑(planeQForm K s δ)) = ⊥ := by
         rw [← omegaQ_eq_form]
         exact center_omegaQ_eq_bot hK s δ (Or.inl ⟨hev, h3⟩)
-      obtain ⟨e⟩ := nonempty_isometryEquiv_planeQForm_quadPlus (K := K) s δ hev
+      obtain ⟨e⟩ := isometry_even (K := K) s δ hev
       have hLM : LieModel ↥(LargeEvenOmega ⇑(planeQForm K s δ)) .POmegaPlus
           (s + δ.val) 2 1 :=
         CFSG.RankThree.PartOne.lieModel_of_orthDerived_plus (K := K) (R := planeQForm K s δ)
@@ -195,7 +174,7 @@ private theorem ggHasLabel_form (hK : Nat.card K = 2) (s : ℕ) (δ : Fin 2)
       exact recipeOmegaPlus_of_statedClassicalModel hM
     ·
       have hn3 : s + δ.val = 3 := by omega
-      obtain ⟨e⟩ := nonempty_isometryEquiv_planeQForm_quadPlus (K := K) s δ hev
+      obtain ⟨e⟩ := isometry_even (K := K) s δ hev
       have e3 : (planeQForm K s δ).IsometryEquiv
           (CFSG.LieType.Universal.Spin.quadPlus 3 K) := hn3 ▸ e
       have hM := exists_statedClassicalModel_statedOmega_of_isometry_quadPlus_three (K := K)
@@ -209,13 +188,13 @@ private theorem ggHasLabel_form (hK : Nat.card K = 2) (s : ℕ) (δ : Fin 2)
       obtain ⟨j, hj⟩ := hod
       omega
     rw [planeAmbientLabel, ite_eq_right hne]
-    have hirr := sq_add_add_one_ne_zero (K := K) hK
+    have hirr := omHirr (K := K) hK
     by_cases h4 : 4 ≤ s + δ.val
     ·
       have hZ : Subgroup.center ↥(LargeEvenOmega ⇑(planeQForm K s δ)) = ⊥ := by
         rw [← omegaQ_eq_form]
         exact center_omegaQ_eq_bot hK s δ (Or.inr ⟨hod, h2⟩)
-      obtain ⟨e⟩ := nonempty_isometryEquiv_planeQForm_quadMinus (K := K) s δ hod
+      obtain ⟨e⟩ := isometry_odd (K := K) s δ hod
       have hLM : LieModel ↥(LargeEvenOmega ⇑(planeQForm K s δ)) .POmegaMinus
           (s + δ.val) 2 1 :=
         CFSG.RankThree.PartOne.lieModel_of_orthDerived_minus (K := K) (R := planeQForm K s δ)
@@ -241,7 +220,7 @@ private theorem ggHasLabel_form (hK : Nat.card K = 2) (s : ℕ) (δ : Fin 2)
         have hδ : δ = 0 := by ext; simpa using hδv
         subst hδ
         subst hs3
-        obtain ⟨e⟩ := nonempty_isometryEquiv_planeQForm_quadMinus (K := K) 3 0
+        obtain ⟨e⟩ := isometry_odd (K := K) 3 0
           (⟨1, by norm_num⟩ : Odd 3)
         have hM := exists_statedClassicalModel_statedOmega_of_isometry_quadMinus_three (K := K)
           (Φ := planeQForm K 3 0) (κ := Fin (3 - 1) ⊕ Fin (3 - 1) ⊕ Fin 2)
@@ -256,7 +235,7 @@ private theorem ggHasLabel_form (hK : Nat.card K = 2) (s : ℕ) (δ : Fin 2)
         have hδ : δ = 1 := by ext; simpa using hδv
         subst hδ
         subst hs1
-        obtain ⟨e⟩ := nonempty_isometryEquiv_planeQForm_quadMinus (K := K) 1 1
+        obtain ⟨e⟩ := isometry_odd (K := K) 1 1
           (⟨0, by norm_num⟩ : Odd 1)
         have hM := exists_statedClassicalModel_statedOmega_of_isometry_quadMinus_two (K := K)
           (Φ := planeQForm K 1 1) (κ := Fin (2 - 1) ⊕ Fin (2 - 1) ⊕ Fin 2)

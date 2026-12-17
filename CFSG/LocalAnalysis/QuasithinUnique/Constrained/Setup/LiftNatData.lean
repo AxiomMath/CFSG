@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftDelBlockDict
 public import CFSG.Quasithin.Background.F9Comp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -18,18 +19,6 @@ universe v
 section SL2
 
 variable {F : Type*} [Field F]
-
-theorem sl2_eq_u_l_u (m : SL(2, F)) (hs : (m : Matrix (Fin 2) (Fin 2) F) 1 0 ≠ 0) :
-    m = uElt (((m : Matrix (Fin 2) (Fin 2) F) 0 0 - 1) / (m : Matrix (Fin 2) (Fin 2) F) 1 0) *
-      lElt ((m : Matrix (Fin 2) (Fin 2) F) 1 0) *
-      uElt (((m : Matrix (Fin 2) (Fin 2) F) 1 1 - 1) / (m : Matrix (Fin 2) (Fin 2) F) 1 0) := by
-  have hdet := m.2
-  rw [Matrix.det_fin_two] at hdet
-  ext i j
-  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul]
-  fin_cases i <;> fin_cases j <;>
-    simp [uElt, lElt, Matrix.mul_apply, Fin.sum_univ_two] <;> field_simp <;>
-    first | ring1 | linear_combination hdet | linear_combination (-1 : F) * hdet
 
 theorem sl2_conj_uElt_apply10 (y : SL(2, F)) (t : F) :
     ((y * uElt t * y⁻¹ : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) 1 0 =
@@ -174,14 +163,6 @@ theorem mem_normalizer_of_map_equiv {Γ K : Type*} [Group Γ] [Group K] {L U : S
       rw [this]
       exact L.mul_mem (L.mul_mem (L.inv_mem y.2) hgL') y.2
     exact (key ⟨g, hgL⟩).2 hg
-
-theorem mem_normalizer_map_of_mem {A B : Type*} [Group A] [Group B] (e : A ≃* B) {Y : Subgroup A}
-    {a : A} (ha : a ∈ Subgroup.normalizer (Y : Set A)) :
-    e a ∈ Subgroup.normalizer ((Y.map e.toMonoidHom : Subgroup B) : Set B) := by
-  have h : Subgroup.zpowers a ≤ Subgroup.normalizer (Y : Set A) := by
-    rw [Subgroup.zpowers_le]
-    exact ha
-  exact map_le_normalizer_map_of_le e h ⟨a, Subgroup.mem_zpowers a, rfl⟩
 
 end Transport
 
@@ -366,7 +347,7 @@ theorem nat_family_data
     have hS' : (autOn (baum R) V).map ψ =
         (autOn R V).map ψ ⊓ oddGen ((autOn (⊤ : Subgroup G) V).map ψ) :=
       himg.baumann_eq.symm.trans (hD1.trans hmax.D_eq.symm)
-    have h1 := mem_normalizer_map_of_mem (binPsi θ) hφn
+    have h1 := fi_mem_normalizer_map (binPsi θ) hφn
     have h1' : ψ φ ∈ Subgroup.normalizer
         ((((autOn R V).map ψ ⊓ oddGen ((autOn (⊤ : Subgroup G) V).map ψ) :
           Subgroup (W ≃ₗ[ZMod 2] W))) : Set (W ≃ₗ[ZMod 2] W)) := by

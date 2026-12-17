@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3PlanParamsOrthBlock
 public import CFSG.ClassicalInvolution.Q3.Q3PlanParamsCentral
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -41,9 +42,9 @@ theorem commute_map_of_isSubnormal_centralizer_orthogonal (hodd : Odd (Nat.card 
     simp only [map_mul, map_inv]
     rw [hgi]
     group
-  have hNsC := CFSG.ClassicalInvolution.isSubnormal_trans hNs
-    (CFSG.ClassicalInvolution.isSubnormal_of_normal_subgroupOf hCw hnorm)
-  have hmap := CFSG.ClassicalInvolution.ModelFacts.isSubnormal_map θ hNsC
+  have hNsC := Open.IsSubnormal.trans hNs
+    (Quasithin.A3.subnormal_of_normal hCw hnorm)
+  have hmap := Open.IsSubnormal.map θ hNsC
   rw [Subgroup.map_comap_eq] at hmap
   have hsolv' : Group.IsSolvable ↥(N.map θ) :=
     Group.isSolvable_of_surjective (f := θ.subgroupMap N) (MonoidHom.subgroupMap_surjective θ N)

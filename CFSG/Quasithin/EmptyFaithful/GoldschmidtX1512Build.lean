@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtX1512Datum
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtX1512Two
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -44,7 +45,7 @@ theorem exists_X {T H P C A : Subgroup G} (hmp : MinParabolic H T P) (hCH : C �
   have hxC : x ∉ C := fun h => hxP (hCP h)
   have hTH : T ≤ H := hmp.isSylow.1
   have hAH : A ≤ H := hAT.trans hTH
-  have hQT : pCoreOf 2 H ≤ T := B6.pCoreOf_two_le_of_isSylowTwoOf hmp.isSylow
+  have hQT : pCoreOf 2 H ≤ T := pCoreOf_le_of_isSylowTwoOf hmp.isSylow
   obtain ⟨y, A₀, a₁, ha₁A, hD, hyC⟩ :=
     exists_dihData hCH hCn hCsyl hAH hAe hxH hxC hx3 hxA hxinv
   have ha₁H : a₁ ∈ H := hAH ha₁A
@@ -92,7 +93,7 @@ theorem exists_X {T H P C A : Subgroup G} (hmp : MinParabolic H T P) (hCH : C �
       · exact absurd h h0
       · rw [e1]
         have hc : bar H b * bar H a₁ = bar H a₁ * bar H b :=
-          B2F.isElemAbelian_comm hD.elem hz (bar_mem_imBar ha₁H ha₁A)
+          LocalAnalysis.RankThreeTheoremC.parity_comm hD.elem hz (bar_mem_imBar ha₁H ha₁A)
         rw [hc, ← ha1sq]
         exact h
   · intro N hNX hNn a haA haN haO z hz

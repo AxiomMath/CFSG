@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Timmesfeld.RootSubgroupBasic
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -36,9 +39,6 @@ theorem conj_mem_qdCore {g x : G} (hg : g ∈ Subgroup.closure ({a, b} : Set G))
     exact Subgroup.inv_mem _ ihx
 
 namespace QD
-
-private theorem eq_one_of_odd_of_dvd_four {m : ℕ} (hm : Odd m) (h : m ∣ 4) : m = 1 :=
-  Nat.Coprime.eq_one_of_dvd (Nat.Coprime.pow_right 2 (Nat.coprime_two_right.2 hm)) h
 
 private theorem reflection_mem (hN : ∀ g x : G, x ∈ D → g * x * g⁻¹ ∈ D) (ha : a ∈ D)
     (ha2 : a * a = 1) (hb2 : b * b = 1) (hodd : Odd (orderOf (a * b))) (i : ℤ) :
@@ -86,14 +86,14 @@ private theorem commute_of_conj_eq (hD : IsRootInvolutionSet D) (hb : b ∈ D) (
   ·
     rw [← hcz.eq, mul_assoc, hz2, mul_one]
   ·
-    refine (commute_iff_mul_sq_eq_one hc2 (by simp only [mul_assoc, hzz, hcc, hz2])).2 ?_
+    refine (commute_iff_sq_eq_one hc2 (by simp only [mul_assoc, hzz, hcc, hz2])).2 ?_
     rw [hw, ← pow_mul, show 2 * 2 = orderOf (c * z) by rw [hcz], pow_orderOf_eq_one]
   ·
     have hu' : u = b * (z * c * z) * b := by rw [← hv]; simp only [mul_assoc, hbb, hb2, mul_one]
     have hpw : b * c * b * u = b * (c * (z * c * z)) * b⁻¹ := by
       rw [hu', hD.inv_eq hb]; simp only [mul_assoc, hbb]
     have hpodd : Odd (orderOf (b * c * b * u)) := by
-      rw [hpw, orderOf_conj_eq, hw]
+      rw [hpw, Monster.GMS.orderOf_conj_aux, hw]
       exact Odd.of_dvd_nat hcz (orderOf_pow_dvd 2)
     have hcb4 : orderOf (c * b) = 4 := by rw [orderOf_mul_comm_eq]; exact h4
     obtain ⟨hsqD, hcsq, -, hbcb⟩ := sq_mem_of_orderOf_eq_four hD hc hb hcb4
@@ -109,7 +109,7 @@ private theorem commute_of_conj_eq (hD : IsRootInvolutionSet D) (hb : b ∈ D) (
       · omega
       · omega
       · exact absurd h (Nat.not_odd_iff_even.2 (even_two_mul _))
-    rw [hpw, orderOf_conj_eq] at hp1
+    rw [hpw, Monster.GMS.orderOf_conj_aux] at hp1
     rw [eq_inv_of_mul_eq_one_right (orderOf_eq_one_iff.1 hp1)]
     exact (Commute.refl c).inv_right
 
@@ -229,7 +229,7 @@ theorem not_commute_conj_of_odd_special (hD : IsRootInvolutionSet D) (ha : a ∈
   have h5 : Commute b c := by
     have := hac.mul_left h3
     rwa [← mul_assoc, ha2, one_mul] at this
-  have h6 := orderOf_dvd_of_pow_eq_one ((commute_iff_mul_sq_eq_one hb2 hc2).1 h5)
+  have h6 := orderOf_dvd_of_pow_eq_one ((commute_iff_sq_eq_one hb2 hc2).1 h5)
   rw [h4] at h6
   norm_num at h6
 
@@ -264,7 +264,7 @@ theorem mul_conj_mem_of_odd_special (hD : IsRootInvolutionSet D)
   ·
     refine absurd ?_ hne
     have hw2 : (c * (z * c * z)) ^ 2 = 1 :=
-      (commute_iff_mul_sq_eq_one hc2 (by simp only [mul_assoc, hzz, hcc, hz2])).1 hcomm
+      (commute_iff_sq_eq_one hc2 (by simp only [mul_assoc, hzz, hcc, hz2])).1 hcomm
     have hwodd : Odd (orderOf (c * (z * c * z))) := by
       rw [hw]
       exact Odd.of_dvd_nat hcz (orderOf_pow_dvd 2)
@@ -277,7 +277,7 @@ theorem qdCore_commute (hD : IsRootInvolutionSet D)
     (hab : ¬ Commute a b) (hodd : Odd (orderOf (a * b))) (h4 : orderOf (b * c) = 4)
     (hac : Commute a c) : ∀ x ∈ qdCore a b c, ∀ y ∈ qdCore a b c, Commute x y := by
   intro x hx y hy
-  refine commute_of_mem_closure ?_ hx hy
+  refine ComponentClassification.CatLeafProof.commute_of_mem_closure ?_ hx hy
   rintro _ ⟨g, hg, rfl⟩ _ ⟨h, hh, rfl⟩
   exact commute_conj_of_odd_special hD hN ha hb hc hab hodd h4 hac hg hh
 

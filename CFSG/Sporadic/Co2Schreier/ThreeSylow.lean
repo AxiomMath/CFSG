@@ -4,6 +4,7 @@ public import CFSG.Sporadic.Co2Schreier.ThreeBasic
 public import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.HardMathSupport.Lang.E6Descent.SylowNormal
 public import Certificates.Data.ExceptionalSL3
+import Certificates.Kernel.SporSch.Co2M.P0Facts
 
 public noncomputable section
 
@@ -20,7 +21,7 @@ theorem exists_conj_le_locP0
   have hfac : (Nat.card locC).factorization 3 = 4 := by
     rw [card_locC, show (743178240 : ℕ) = 3 ^ 4 * 9175040 by norm_num,
       Nat.factorization_mul (by positivity) (by norm_num),
-      Finsupp.add_apply, Nat.factorization_pow_self Nat.prime_three,
+      add_apply, Nat.factorization_pow_self Nat.prime_three,
       Nat.factorization_eq_zero_of_not_dvd (p := 3) (by norm_num : ¬ 3 ∣ 9175040)]
   have hPcard : Nat.card (locP0.subgroupOf locC) =
       3 ^ (Nat.card locC).factorization 3 := by
@@ -52,7 +53,7 @@ theorem eltE_four_pow_three_ne_one :
     rw [eqA_iff hcomp rep_idA]
     rw [pow_three] at h
     exact h
-  have hfalse := p0Cube_check
+  have hfalse := CertificateChecks.KernelSporSch.Co2M.cube
   rw [htrue] at hfalse
   exact Bool.noConfusion hfalse
 
@@ -153,7 +154,7 @@ theorem eltE_mem_of_le_locP0
     rw [p0MarkedIdx]
     exact (List.nodup_range).filter _
   have hlenM : p0MarkedIdx.length = 27 := by
-    rw [p0Marked_check]
+    rw [CertificateChecks.KernelSporSch.Co2M.marked]
     decide
   have hMcard : p0MarkedIdx.toFinset.card = 27 := by
     rw [List.toFinset_card_of_nodup hnd, hlenM]

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.Uniqueness.Section14Lem46
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -45,10 +47,10 @@ theorem trans_u [Finite X] (hcard : Nat.card S2 = 2 ^ n * Nat.card T)
   intro u₁ hu₁ hu₁1 m hm
   set N₁ := stabCoset Mo u₁
   set θ₁ := stabCosetHom Mo (Mo_comm F) u₁ with hθ₁
-  have hS2N₁ : S2 ≤ N₁ := fun s hs => ⟨S2_le_C0 F hs, hqc s hs u₁ (mem_sup_right hu₁)⟩
+  have hS2N₁ : S2 ≤ N₁ := fun s hs => ⟨S2_le_C0 F hs, hqc s hs u₁ (Subgroup.mem_sup_right hu₁)⟩
   have hTN₁ : T ≤ N₁ := F.T_le_S2.trans hS2N₁
   set S2' := S2.subgroupOf N₁ with hS2'
-  have h1 := card_eq_card_inf_ker_mul θ₁ S2'
+  have h1 := card_eq_card_ker_inf_mul_card_map θ₁ S2'
   have hker : θ₁.ker ⊓ S2' = T.subgroupOf N₁ := by
     ext g
     rw [mem_inf, MonoidHom.mem_ker, hθ₁, stabCosetHom_eq_one_iff, hS2', mem_subgroupOf,
@@ -109,7 +111,7 @@ theorem normal [Finite X] (hqc : ∀ s ∈ S2, ∀ w ∈ Mo ⊔ U, s * w * s⁻�
       · exact F.Mo_sq _ (hW w hw)
     have hT := cent_MoU_le F hcomm
     have hzodd : Odd (Nat.card (zpowers h')) := by rw [Nat.card_zpowers]; exact hodd
-    exact Bender.eq_one_of_isPGroup_two_of_odd F.T_sylow.isPGroup hzodd hT (mem_zpowers h')
+    exact eq_one_of_mem_of_mem_odd F.T_sylow.isPGroup hzodd hT (mem_zpowers h')
   have hStabeq : Stab = S2 := (F.S2_sylow.eq_of_le hS2Stab inf_le_left hStab2)
   have key : ∀ g ∈ normalizer (T : Set X), ∀ s ∈ S2, g * s * g⁻¹ ∈ S2 := by
     intro g hg s hs
@@ -161,7 +163,7 @@ theorem normalizer_T [Finite X] (hcard : Nat.card S2 = 2 ^ n * Nat.card T)
       d ∈ normalizer (U : Set X) ∧ g = s * d := by
   intro g hg
   obtain ⟨u, hu, hu1, -⟩ := exists_u F
-  have hguMoU : g * u * g⁻¹ ∈ Mo ⊔ U := NT_norm_MoU F hg u (mem_sup_right hu)
+  have hguMoU : g * u * g⁻¹ ∈ Mo ⊔ U := NT_norm_MoU F hg u (Subgroup.mem_sup_right hu)
   obtain ⟨m, hm, u₁, hu₁, hmu⟩ := (mem_MoU_iff F).mp hguMoU
   have hu₁1 : u₁ ≠ 1 := by
     intro h1
@@ -170,7 +172,7 @@ theorem normalizer_T [Finite X] (hcard : Nat.card S2 = 2 ^ n * Nat.card T)
       have := (mem_normalizer_iff.mp (NT_norm_Mo F hg) u).mpr (hmu ▸ hm)
       exact this
     have : u ∈ Mo ⊓ U := mem_inf.mpr ⟨huMo, hu⟩
-    rw [Mo_inf_U F, mem_bot] at this
+    rw [Sec148.Mo_inf_U F, mem_bot] at this
     exact hu1 this
   obtain ⟨s, hs, hsu⟩ := trans_u F hcard hqc u₁ hu₁ hu₁1 m⁻¹ (inv_mem hm)
   have hsm : s * m = m * s := ((mem_centralizer_iff.mp (S2_le_C0 F hs)) m hm).symm
@@ -186,7 +188,7 @@ theorem normalizer_T [Finite X] (hcard : Nat.card S2 = 2 ^ n * Nat.card T)
   have hyP : ∀ y ∈ normalizer (T : Set X), y ∈ normalizer (L : Set X) →
       ∀ x ∈ P, y * x * y⁻¹ ∈ P := by
     intro y hyT hyL' x hx
-    exact T_inf_L F _ ((mem_normalizer_iff.mp hyT x).mp (P_le_T F hx))
+    exact T_inf_L F _ ((mem_normalizer_iff.mp hyT x).mp (Sec148.P_le_T F hx))
       ((mem_normalizer_iff.mp hyL' x).mp (F.P_le_L hx))
   have hyPN : s * g ∈ normalizer (P : Set X) := by
     rw [mem_normalizer_iff]
@@ -204,18 +206,18 @@ theorem normalizer_T [Finite X] (hcard : Nat.card S2 = 2 ^ n * Nat.card T)
   have hd'N : k * d ∈ normalizer (T : Set X) := by
     have : k * d = p⁻¹ * (s * g) := by rw [hyd']; group
     rw [this]
-    exact mul_mem (inv_mem (le_normalizer (P_le_T F hp))) hyN
+    exact mul_mem (inv_mem (le_normalizer (Sec148.P_le_T F hp))) hyN
   have hd'U : k * d ∈ normalizer (U : Set X) := by
     have key : ∀ y ∈ normalizer (T : Set X), y ∈ dGrp M t → ∀ x ∈ U, y * x * y⁻¹ ∈ U := by
       intro y hyT hyD x hx
-      exact T_inf_J F _ ((mem_normalizer_iff.mp hyT x).mp (U_le_T F hx))
+      exact T_inf_J F _ ((mem_normalizer_iff.mp hyT x).mp (Sec148.U_le_T F hx))
         (D_norm_J F hyD x (F.U_le_J hx))
     rw [mem_normalizer_iff]
     intro x
     refine ⟨key _ hd'N hd'D x, fun hx => ?_⟩
     have := key _ (inv_mem hd'N) (inv_mem hd'D) _ hx
     simpa [mul_assoc] using this
-  refine ⟨s⁻¹ * p, mul_mem (inv_mem hs) (F.T_le_S2 (P_le_T F hp)), k * d, hd'D, hd'U, ?_⟩
+  refine ⟨s⁻¹ * p, mul_mem (inv_mem hs) (F.T_le_S2 (Sec148.P_le_T F hp)), k * d, hd'D, hd'U, ?_⟩
   calc g = s⁻¹ * (s * g) := by group
     _ = s⁻¹ * (p * (k * d)) := by rw [hyd']
     _ = s⁻¹ * p * (k * d) := by group

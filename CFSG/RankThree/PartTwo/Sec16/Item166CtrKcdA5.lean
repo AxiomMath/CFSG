@@ -10,6 +10,7 @@ public import CFSG.Monster.B.TwoA.Census.PermClasses
 public import CFSG.RankThree.PartTwo.Sec16.Item166KStep
 public import CFSG.RankThree.PartTwo.Sec16.Item166ThetaTripleA6
 public import CFSG.RankThree.PartTwo.Sec6.Item612Plus
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -90,7 +91,7 @@ private lemma commutator_zpowers_le_of_div_mem_centralizer {Q : Subgroup G} {a b
       rw [div_eq_mul_inv, div_eq_mul_inv, hcomm.inv_right.mul_zpow, inv_zpow]
     rw [heq]
     exact Subgroup.zpow_mem (Subgroup.centralizer (Q : Set G)) hab n
-  rw [KStep166.commutatorElement_eq_of_div_mem_centralizer hbNn hdiv hq]
+  rw [commutatorElement_eq_of_div_mem_centralizer hbNn hdiv hq]
   exact Subgroup.commutator_mem_commutator hq (Subgroup.zpow_mem_zpowers b n)
 
 omit [Finite G] in
@@ -246,7 +247,7 @@ private theorem inf_centralizer_le_centralizer_of_cd_of_kcdA5
     rw [hUeqd]
     refine CFSG.SignalizerFunctor.Helpers.coprime_normalized_commutator_idempotent 3
       Nat.prime_three (Subgroup.zpowers d) Q ?_ ?_ ?_
-    · exact Sec6.isPGroup_zpowers_of_pow_three hcd3
+    · exact isPGroup_three_zpowers hcd3
     · exact Subgroup.zpowers_le.mpr hQdN
     · have hdord : orderOf d = 3 := by
         have hdvd : orderOf d ∣ 3 := orderOf_dvd_of_pow_eq_one hcd3
@@ -257,7 +258,7 @@ private theorem inf_centralizer_le_centralizer_of_cd_of_kcdA5
       have hcardd : Nat.card (Subgroup.zpowers d) = 3 := by
         rw [Nat.card_zpowers, hdord]
       have hcop := IsPGroup.coprime_card_of_ne 3 p (Ne.symm hp3) (Subgroup.zpowers d) Q
-        (Sec6.isPGroup_zpowers_of_pow_three hcd3) (hP.to_le inf_le_left)
+        (isPGroup_three_zpowers hcd3) (hP.to_le inf_le_left)
       simpa [hcardd] using hcop
   have hUθ : U ≤ θX := by
     have hUU : U = ⁅⁅Q, Subgroup.zpowers c⁆, Subgroup.zpowers d⁆ := by
@@ -293,7 +294,7 @@ private theorem inf_centralizer_le_centralizer_of_cd_of_kcdA5
       rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
     exact (h ▸ hAc).trans (Subgroup.centralizer_le_normalizer _)
   have hAU : A ≤ Subgroup.normalizer (U : Set G) := by
-    simpa [U] using Sec14.le_normalizer_commutator hAQ hAcN
+    simpa [U] using le_normalizer_commutator_of hAQ hAcN
   have h3p : 3 < p := by
     have hp2' := (Fact.out : Nat.Prime p).two_le
     omega
@@ -310,7 +311,7 @@ private theorem inf_centralizer_le_centralizer_of_cd_of_kcdA5
         intro htop
         have hXC : X ≤ Subgroup.centralizer ({c * d ^ k} : Set G) :=
           Sec14.le_centralizer_of_mem_thetaComponentsAt hX
-        exact Sec14.centralizer_singleton_ne_top hD13.isSimpleGroup hD13.nonabelian
+        exact AGLEmbedding.centralizer_singleton_ne_top hD13.isSimpleGroup hD13.nonabelian
           hb1 (top_le_iff.mp (htop ▸ hXC))
       have hS4 : SectionFourHyp ↥X := hD13.toTheoremFourHyp.sectionFourHyp hXtop
       have hperf : Group.IsPerfect ↥X := Sec6.isPerfect_of_mem_thetaComponentsAt hX

@@ -1,7 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434G28Sylow
-public import Certificates.Certificate9548
+import Certificates.Kernel.G28.Glue9548
+public import Certificates.Data.Item434G28Cent
 
 set_option linter.unusedSectionVars false
 
@@ -64,7 +65,7 @@ theorem rho_symp (g : ↥(adjointGroup .G2 K)) :
 
 theorem pow_nine_of_centralizes_E0 (x : ↥(adjointGroup .G2 K)) (hx : ∀ e ∈ M.E0, x * e = e * x) :
     x ^ 9 = 1 := by
-  have h : centOK e0L centV0 centB centBinv = true := Certificates.certificate9548
+  have h : centOK e0L centV0 centB centBinv = true := Certificates.Kernel.G28.centOK9548
   have hP : ∀ k < 6, M.rho x * decode e0L[k]! = decode e0L[k]! * M.rho x := by
     intro k hk
     rw [← M.rho_e0Elt (by omega : k < 9), ← map_mul, ← map_mul, hx _ M.e0Elt_mem]

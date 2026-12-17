@@ -3,6 +3,8 @@ module
 public import CFSG.Walter.ReeOrder.JT.Section4ID
 public import CFSG.Walter.ReeOrder.JT.Section4IC
 public import CFSG.Walter.ReeOrder.JT.Section7Z
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -16,14 +18,6 @@ variable {G : Type} [Group G] [Finite G]
 section General
 
 variable {X : Type*} [Group X] [Finite X]
-
-omit [Finite X] in
-theorem eq_one_of_mul_self_of_odd {y : X} (hy : y * y = 1) (hodd : Odd (orderOf y)) : y = 1 := by
-  have h2 : orderOf y ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact hy)
-  rcases (Nat.dvd_prime Nat.prime_two).mp h2 with h | h
-  · exact orderOf_eq_one_iff.mp h
-  · rw [h] at hodd
-    exact absurd hodd (by decide)
 
 omit [Finite X] in
 theorem conj_commute {x a μ : X} (hxμ : x * μ = μ * x) (haμ : a * μ = μ * a) :
@@ -68,7 +62,7 @@ theorem conj_mem_normalizer_Q
     rw [Ne, hK'def, Subgroup.map_eq_bot_iff_of_injective _ (MulAut.conj x⁻¹).injective]
     exact hK1
   rw [← s.lemma_4_3 hp hS hK'Q hK'1]
-  refine mem_normalizer_of_conj_mem fun z hz => ?_
+  refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun z hz => ?_
   obtain ⟨k, hk, rfl⟩ := hz
   have hyk : y * k * y⁻¹ ∈ K := (Subgroup.mem_normalizer_iff.mp hy k).mp hk
   refine ⟨y * k * y⁻¹, hyk, ?_⟩
@@ -103,7 +97,7 @@ theorem mem_zpowers_of_commute
     exact Nat.eq_one_of_dvd_coprimes hyQ h2 h1
   rw [hb1, mul_one] at hab
   have hN : Subgroup.zpowers y ≤ Subgroup.normalizer (Subgroup.zpowers μ : Set G) :=
-    (Subgroup.zpowers_le).mpr (mem_normalizer_zpowers_of_commute hyμ)
+    (Subgroup.zpowers_le).mpr (normalizer_zpowers_of_commute hyμ)
   have hP : IsPGroup 3 (Subgroup.zpowers y ⊔ Subgroup.zpowers μ : Subgroup G) := by
     have h3a : IsPGroup 3 (Subgroup.zpowers y) :=
       IsPGroup.of_card (by rw [Nat.card_zpowers, hab])
@@ -175,12 +169,12 @@ theorem commute_μ {y : G} (hy : y ∈ D.M) : y * c.μ = c.μ * y := by
     ((Subgroup.mem_normalizer_iff.mp (D.M_le hy) c.μ).mp (Subgroup.mem_zpowers _))
 
 theorem t₁_mem_normalizer : c.t₁ ∈ Subgroup.normalizer (D.M : Set G) :=
-  D.normal _ (mem_normalizer_zpowers_of_commute c.comm.symm)
+  D.normal _ (normalizer_zpowers_of_commute c.comm.symm)
 
 theorem t₂_mem_normalizer_zpowers :
     D.t₂ ∈ Subgroup.normalizer (Subgroup.zpowers c.μ : Set G) := by
   have ht₂μ : D.t₂ * c.μ * D.t₂⁻¹ = c.μ⁻¹ := D.inv_L c.μ D.μ_mem_L
-  refine mem_normalizer_of_conj_mem fun z hz => ?_
+  refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun z hz => ?_
   obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
   rw [← conj_zpow, ht₂μ, inv_zpow']
   exact Subgroup.zpow_mem _ (Subgroup.mem_zpowers _) _
@@ -241,7 +235,7 @@ theorem eq_one_of_commute {σ : G} (hσ : σ = D.t₂ ∨ σ = c.t₁ * D.t₂) 
   have hyy : y * y = 1 := by
     calc y * y = y * y⁻¹ := by rw [← hinv]
       _ = 1 := mul_inv_cancel y
-  exact eq_one_of_mul_self_of_odd hyy
+  exact eq_one_of_odd_orderOf_of_mul_self hyy
     (Odd.of_dvd_nat D.odd (Subgroup.orderOf_dvd_natCard _ hy))
 
 variable (hp : h.p ≠ 2)
@@ -254,7 +248,7 @@ theorem L_le_M : D.L ≤ D.M := by
     congrArg Subtype.val ((IsCyclic.commGroup (α := D.L)).mul_comm ⟨y, hy⟩ ⟨c.μ, D.μ_mem_L⟩)
   have hyodd : Odd (orderOf y) := Odd.of_dvd_nat (by rw [D.card_L]; exact c.toSetup.odd_m hp)
     (Subgroup.orderOf_dvd_natCard _ hy)
-  exact D.mem y (mem_normalizer_zpowers_of_commute hyμ) hyodd
+  exact D.mem y (normalizer_zpowers_of_commute hyμ) hyodd
 
 variable (hS : SuzukiFourGroupTheorem) (h3Q : ¬ 3 ∣ Nat.card c.Q)
 include hS h3Q
@@ -314,7 +308,7 @@ theorem exists_R
     hPhall.p_in_pi_of_p_dvd_card ⟨r, hr⟩ (by rwa [hRcard] at hrR)
   have hinvR : ∀ v ∈ V, v ∈ Subgroup.normalizer (R : Set G) := by
     intro v hv
-    refine mem_normalizer_of_conj_mem fun y hy => ?_
+    refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun y hy => ?_
     obtain ⟨z, hz, rfl⟩ := hy
     exact ⟨(⟨v, hv⟩ : V) • z, hPinv ⟨v, hv⟩ z hz, rfl⟩
   have ht₁R := hinvR _ ht₁V
@@ -325,7 +319,7 @@ theorem exists_R
     have hyμ : y * c.μ = c.μ * y := Subgroup.mem_centralizer_singleton_iff.mp hy.2
     have hyodd : Odd (orderOf y) := Odd.of_dvd_nat (c.toSetup.odd_card_Q hp)
       (Subgroup.orderOf_dvd_natCard _ hy.1)
-    exact D.mem y (mem_normalizer_zpowers_of_commute hyμ) hyodd
+    exact D.mem y (normalizer_zpowers_of_commute hyμ) hyodd
   have hQtπ : IsPiSubgroup π Qt := fun r hr => hr.trans (Subgroup.card_dvd_of_le inf_le_left)
   have hx₀Qt : x₀ ∈ Qt := ⟨hx₀Q, Subgroup.mem_centralizer_singleton_iff.mpr hx₀μ.symm⟩
   have hQt1 : Qt ≠ ⊥ := fun h0 => hx₀1 (by rw [h0] at hx₀Qt; exact Subgroup.mem_bot.mp hx₀Qt)
@@ -353,7 +347,7 @@ theorem exists_R
     intro y hy
     have hyM : g * y * g⁻¹ ∈ D.M := D.M.mul_mem (D.M.mul_mem hgM (hRM hy)) (D.M.inv_mem hgM)
     have hyN : g * y * g⁻¹ ∈ Subgroup.normalizer (Qt : Set G) := by
-      refine mem_normalizer_of_conj_mem fun u hu => ?_
+      refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun u hu => ?_
       have hcomm : y * (g⁻¹ * u * g) = (g⁻¹ * u * g) * y := hRc y hy _ (hg u hu)
       have : g * y * g⁻¹ * u * (g * y * g⁻¹)⁻¹ = u := by
         calc g * y * g⁻¹ * u * (g * y * g⁻¹)⁻¹ = g * (y * (g⁻¹ * u * g)) * y⁻¹ * g⁻¹ := by

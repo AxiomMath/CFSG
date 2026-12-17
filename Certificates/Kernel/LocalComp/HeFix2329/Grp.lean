@@ -17,6 +17,9 @@ public import CFSG.Sporadic.HeldB.OuterCentCheckInputs
 public meta import CFSG.Sporadic.HeldB.OuterCentAux
 public meta import CFSG.Sporadic.HeldB.OuterArithCheck
 public import CFSG.Certificates.Kernel.HeAutKSound
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Data.Array
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Nat
 
 public noncomputable section
 
@@ -117,13 +120,6 @@ theorem T0_le_R : hfT0 ≤ heAutGroup := by
   · exact heP_le_heAutGroup (T_le_heP (subset_closure ⟨j, hfTTabs_size ▸ h5, rfl⟩))
   · exact hfY_mem
 
-theorem heP_mul_mem_iff' {a b : Equiv.Perm (Fin 8330)} (ha : a ∈ heAutGroup) (hb : b ∈ heAutGroup) :
-    a * b ∈ heP ↔ (a ∈ heP ↔ b ∈ heP) := by
-  have h := Subgroup.mul_mem_iff_of_index_two (H := heP.subgroupOf heAutGroup)
-    heP_relIndex_heAutGroup (a := ⟨a, ha⟩) (b := ⟨b, hb⟩)
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf] at h
-  exact h
-
 theorem outerLetter_mem (s : Fin heOuterLetters.length) : heOuterLetters.get s ∈ heAutGroup := by
   have h3 : s.val < 3 := s.2
   match s with
@@ -157,7 +153,7 @@ theorem evalWord_mem_heP_iff' (w : List (Fin heOuterLetters.length × Bool)) :
         (x * Quiver.SchreierGraph.evalWord (fun h => heOuterLetters.get h) w ∈ heP ↔
           ((s, b) :: w).countP (fun l => l.1.val == 2) % 2 = 0) := by
       intro x hx hxs
-      rw [heP_mul_mem_iff' hx (hR w), hxs]
+      rw [KC.HeLoc.he_mul_mem_iff hx (hR w), hxs]
       refine (iff_congr Iff.rfl ih).trans ?_
       rw [List.countP_cons]
       cases (s.val == 2)
@@ -261,7 +257,7 @@ theorem psi_mul {j : ℕ} (hj : j < 6) (x y : hfT0) (hx : (x : Equiv.Perm (Fin 8
   have hrep : Rep 8330 hfT0Tabs[j]! x := hx ▸ (tabRep_T0 j hj').2
   have hres : Rep 32 hfT0Tabs32[j]! (phi x) := by
     have h := pts.tabRep_restrHom hfT0 T0_pres x hrep
-    rw [hfT0Tabs32, getElem!_map_eq _ _ hj']
+    rw [hfT0Tabs32, CFSG.getElem!_map_of_lt _ _ hj']
     exact h.2
   simp only [psi, List.map_map]
   refine Prod.ext (List.map_congr_left fun i hi => ?_) (List.map_congr_left fun b hb => ?_)
@@ -348,7 +344,7 @@ theorem card_T0 : Nat.card hfT0 = 2048 := by
   omega
 
 theorem phi_injective : Function.Injective phi :=
-  injective_of_card_range phi (by rw [card_range_phi, card_T0])
+  CFSG.injective_of_card_range phi (by rw [card_range_phi, card_T0])
 
 @[expose] def XT (t : Tab) : Prop := ∃ g ∈ hfT0, TabRep t g
 
@@ -373,7 +369,7 @@ theorem mapHyp : CFSG.KS.BfsMap.MapHyp (leftStep 8330 hfT0Tabs) (leftStep 32 hfT
     have h2 := (tabRep_res (gen_mem hj) (tabRep_T0 j hj)).comp (tabRep_res hg ht)
     have hg32 : hfT0Tabs32[j]! = hfRes hfT0Tabs[j]! := by
       rw [hfT0Tabs32]
-      exact getElem!_map_eq _ _ hj
+      exact CFSG.getElem!_map_of_lt _ _ hj
     unfold leftStep
     rw [hg32]
     exact h1.tab_eq h2

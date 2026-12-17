@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.F6Basic
 public import CFSG.Quasithin.Vol2.Ch3Sec1Thm311
 public import CFSG.Quasithin.H13.L32NLem14324q
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -146,11 +148,11 @@ theorem comm_zD_ne (h1332 : Stmt13_3_2) (h1334 : A6.Stmt13_3_4) (h36 : A36ForSQT
     have hsyl : IsSylowTwoOf T (p128 T L V) :=
       isSylowTwoOf_of_isSylowTwo C.hyp.fsu.sylow L128P.le_p128
     have hP := sup_twoResidual_eq hsyl
-    rw [F6.twoResidual_eq_oTwoUpper] at hP
+    rw [twoResidual_eq_oTwoUpper_bridge] at hP
     rw [← hP]
     exact sup_le hTC hO2P
   have hO2HT : pCoreOf 2 (l32nH T V) ≤ T :=
-    B6.pCoreOf_two_le_of_isSylowTwoOf (isSylowTwoOf_of_isSylowTwo C.hyp.fsu.sylow C.T_le)
+    pCoreOf_le_of_isSylowTwoOf (isSylowTwoOf_of_isSylowTwo C.hyp.fsu.sylow C.T_le)
   obtain ⟨_, S⟩ := L14332.exists_setting h1332 h1334 C.h1222 C.hyp C.plane
   have hL3 := S.Lp3
   rw [← lOne_eq_L₁Of] at hL3
@@ -176,7 +178,7 @@ theorem comm_zD_ne (h1332 : Stmt13_3_2) (h1334 : A6.Stmt13_3_4) (h36 : A36ForSQT
     C.L_le.trans (sup_le (sup_le hL1C hTC) hPC)
   have hZDne := C.zD_ne M
   have hZD2 : IsPGroup 2 ↥ZD := C.hyp.fsu.sylow.1.to_le (inf_le_left.trans (hZT.trans inf_le_left))
-  obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge (L := Subgroup.normalizer (ZD : Set G))
+  obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal (L := Subgroup.normalizer (ZD : Set G))
     ⟨ZD, hZDne, hZD2, rfl⟩
   have hLT : L ⊔ T ≤ M' :=
     (sup_le hLC hTC).trans ((Subgroup.centralizer_le_normalizer _).trans hle)
@@ -201,7 +203,7 @@ theorem comm_zD_ne (h1332 : Stmt13_3_2) (h1334 : A6.Stmt13_3_4) (h36 : A36ForSQT
     have h4 : Nat.card V₂ = 4 := C.plane.1.2.1
     rw [he, C.cardV] at h4
     norm_num at h4
-  obtain ⟨c, hcV, hc2⟩ := IsConcreteLE.exists_of_lt hV₂V
+  obtain ⟨c, hcV, hc2⟩ := exists_mem_notMem_of_lt hV₂V
   have hcU := C.V_U hcV
   have haU := C.V_U haV
   have hcard12 : Nat.card V₂ = 2 * Nat.card (fsuV1 T V) := by

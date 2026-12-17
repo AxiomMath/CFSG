@@ -2,7 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Data
 public import CFSG.Sporadic.SmallOddCore.Co3Classes
-public import Certificates.Certificate25000
+import Certificates.Kernel.Co3Square.Glue
+public import CFSG.LocalAnalysis.EvenSporadicStandard.Co3Std.SquareCheck
 
 public section
 
@@ -16,7 +17,7 @@ section Square
 
 theorem co3TGen_zero_sq : co3TGen 0 * co3TGen 0 = co3Z :=
   eq_of_eqA (rep_compA (rep_co3TGen (by norm_num)) (rep_co3TGen (by norm_num))) rep_co3Z
-    Certificates.certificate25000
+    CertificateChecks.KernelCo3Square.co3SquareCheck_true
 
 end Square
 

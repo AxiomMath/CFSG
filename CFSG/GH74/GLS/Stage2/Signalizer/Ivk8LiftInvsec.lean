@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87Kind
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 

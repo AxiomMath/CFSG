@@ -24,7 +24,7 @@ open CFSG Subgroup Equiv
         UnbalancedLayer.coreActionKernel M → IsPGroup 2 Q →
       Nat.card Q = 2 ^ (Nat.card ↥(normalizer (Sol78.signalizerCompletion E E : Set X) ⊓
         UnbalancedLayer.coreActionKernel M)).factorization 2 → t ∈ Q →
-      (∀ (x : X) (hx : x ∈ M), x * x = 1 → (ρ ⟨x, le_normalizer hx⟩).support.card = 4 →
+      (∀ (x : X) (hx : x ∈ M), x * x = 1 → (ρ ⟨x, le_normalizer hx⟩).supportFinset.card = 4 →
         centralizer ({x} : Set X) ≤ normalizer (Sol78.signalizerCompletion E E : Set X)) →
       (∀ T : Subgroup X, T ≤ Q → T ≠ ⊥ →
         normalizer (T : Set X) ≤ normalizer (Sol78.signalizerCompletion E E : Set X)) →
@@ -33,9 +33,9 @@ open CFSG Subgroup Equiv
       g⁻¹ * a * g ∈ normalizer (Q : Set X) →
       ρ ⟨g⁻¹ * a * g, hHN hs⟩ * ρ ⟨g⁻¹ * a * g, hHN hs⟩ = 1 → ρ ⟨g⁻¹ * a * g, hHN hs⟩ ≠ 1 →
     ∀ (x : X) (hx : x ∈ M), x ∈ oddGen (centralizer ({g⁻¹ * a * g} : Set X)) → x * x = 1 →
-      (ρ ⟨x, le_normalizer hx⟩).support.card = 4 →
+      (ρ ⟨x, le_normalizer hx⟩).supportFinset.card = 4 →
     ∀ hx' : g * x * g⁻¹ ∈ normalizer (Sol78.signalizerCompletion E E : Set X),
-      (ρ ⟨g * x * g⁻¹, hHN hx'⟩).support.card = 4 ∧
+      (ρ ⟨g * x * g⁻¹, hHN hx'⟩).supportFinset.card = 4 ∧
         centralizer ({g * x * g⁻¹} : Set X) ≤ normalizer (Sol78.signalizerCompletion E E : Set X)
 
 @[expose] def SignalizerCaseOneStrongClosureElevenInput : Prop :=

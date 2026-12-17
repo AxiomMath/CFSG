@@ -58,7 +58,7 @@ private theorem conjSubgroup_Z_le_V_and_normalizer (D : Data G) (Ch : Choice2011
     (h4 : S23_4 D Ch) (h1930 : H1930 D) (c : Ctx23L D Ch) {v : G} (hvL : v ∈ c.L) :
     CFSG.Quasithin.conjSubgroup D.Z v⁻¹ ≤ c.V ∧
       CFSG.Quasithin.conjSubgroup D.Z v⁻¹ ≤ Subgroup.normalizer (D.Z : Set G) := by
-  have hZV : D.Z ≤ c.V := uc22p22v_le_conjClosure c.N D.Z
+  have hZV : D.Z ≤ c.V := InS3.Campbell340.le_conjClosure_self c.N D.Z
   have hvN : v ∈ Subgroup.normalizer (c.V : Set G) :=
     c.sup_le_normalizer_V D Ch (Subgroup.mem_sup_left hvL)
   have hWV : CFSG.Quasithin.conjSubgroup D.Z v⁻¹ ≤ c.V := by
@@ -99,7 +99,7 @@ private theorem card_sup_Z_conj_eq (D : Data G) (Ch : Choice2011 G) (h4 : S23_4 
     CFSG.GroupTheory.card_eq_pow_pRank_of_isElemAbelian Nat.prime_two
       (c.isElemAbelian_Z h4 h1930)
   have hcardW : Nat.card (CFSG.Quasithin.conjSubgroup D.Z v⁻¹) = Nat.card D.Z :=
-    CFSG.Quasithin.E3.card_conjSubgroup D.Z v⁻¹
+    S153E.card_conjSubgroup153 D.Z v⁻¹
   have hcardV := Ctx23L.card_V_eq D Ch h4 h23 h1930 c
   rw [CFSG.GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer D.Z
     (CFSG.Quasithin.conjSubgroup D.Z v⁻¹) hnormal hdisj, hcardZ, hcardW, hcardZ,
@@ -109,7 +109,7 @@ private theorem sup_Z_conj_eq_V (D : Data G) (Ch : Choice2011 G) (h4 : S23_4 D C
     (h23 : S23_23 D Ch) (h1930 : H1930 D) (c : Ctx23L D Ch)
     {v : G} (hvL : v ∈ c.L) (hvM : v ∉ D.M) :
     D.Z ⊔ CFSG.Quasithin.conjSubgroup D.Z v⁻¹ = c.V := by
-  have hZV : D.Z ≤ c.V := uc22p22v_le_conjClosure c.N D.Z
+  have hZV : D.Z ≤ c.V := InS3.Campbell340.le_conjClosure_self c.N D.Z
   have hWV := (conjSubgroup_Z_le_V_and_normalizer D Ch h4 h1930 c hvL).1
   refine Subgroup.eq_of_le_of_card_ge (sup_le hZV hWV) ?_
   rw [card_sup_Z_conj_eq D Ch h4 h23 h1930 c hvL hvM]

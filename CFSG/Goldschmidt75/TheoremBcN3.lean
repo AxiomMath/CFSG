@@ -1,9 +1,10 @@
 module
 
-public import CFSG.Goldschmidt75.Transfer
 public import CFSG.Goldschmidt75.TheoremBa
 public import CFSG.Goldschmidt75.TheoremBcN1
 public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.Theorem5_1
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -113,7 +114,7 @@ theorem focal_generator_mem (P : Sylow p G) {S S₀ : Subgroup G} (hSP : S ≤ P
     exact conj_mem_rconj ⟨1, (S.subgroupOf K₁).one_mem, q', rfl, one_mul q'⟩
   obtain ⟨s', hs', _, rfl, hseq⟩ := hmem
   have hn : (n' : G) ∈ normalizer (S : Set G) :=
-    mem_normalizer_of_mem_normalizer_subgroupOf hSK₁ hn'
+    GorensteinWalter.normalizer_mem_of_normalizer_subgroupOf hSK₁ hn'
   have hsS : (s' : G) ∈ S := hs'
   have hseqG : (s' : G) * y₀ = (n' : G)⁻¹ * q * n' := by
     have := congrArg Subtype.val hseq

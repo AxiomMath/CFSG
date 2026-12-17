@@ -100,7 +100,7 @@ theorem kgfniSpUMark_not_induced_high {m f : ℕ} {E : Type} [Field E] [Finite E
   obtain ⟨hmul, hinv, hinn, hFnot⟩ := hdata
   let φτ : MulAut R := (MulAut.congr (projEquiv (h := hUF) hd1)).symm
     (primeFormFieldHom hUF (isPrimeFormGram_one (K := E) (n := m)) τ)
-  have hφτ_mem : φτ ∈ F := RawAutSU.symm_primeFormFieldHom_mem (h := hUF) (d := m) hd1 τ
+  have hφτ_mem : φτ ∈ F := RecipeFieldSpU.congr_symm_field_mem (h := hUF) (d := m) hd1 τ
   have hφτ_graph : LargeEvenGraphAut (LargeEvenProjMk (LargeEvenSUGroup (Fin m) E (2 ^ f)))
       (fun s s' : ↥(LargeEvenSUGroup (Fin m) E (2 ^ f)) =>
         ((s' : GL (Fin m) E) : Matrix (Fin m) (Fin m) E) =

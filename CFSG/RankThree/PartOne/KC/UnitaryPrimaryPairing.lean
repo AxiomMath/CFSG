@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.KC.PrimaryDecomposition
 public import CFSG.RankThree.PartOne.KC.UnitaryPrimaryAdjoint
+import CFSG.Mathlib.LinearAlgebra.GeneralLinearGroup.Basic
 
 public section
 
@@ -14,10 +15,6 @@ section Pairing
 variable {K : Type*} [Field K] {σ : K →+* K} {V : Type*} [AddCommGroup V] [Module K V]
   [FiniteDimensional K V] {B : V →ₛₗ[σ] V →ₗ[K] K}
   {x : LinearMap.GeneralLinearGroup K V}
-
-omit [FiniteDimensional K V] in
-theorem injective_unit (u : LinearMap.GeneralLinearGroup K V) :
-    Function.Injective (u : Module.End K V) := ((Module.End.isUnit_iff _).mp u.isUnit).1
 
 theorem coeff_zero_ne_zero_of_mem_primaryFactors
     (hsq : Squarefree (minpoly K (x : Module.End K V))) {a : K[X]}
@@ -295,3 +292,26 @@ theorem adj_primaryProjection {a : K[X]} (ha : a ∈ primaryFactors (x : Module.
 end Pairing
 
 end CFSG.RankThree.PartOne.KCUnitary
+
+end
+
+namespace CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2
+open Polynomial
+open CFSG.RankThree.PartOne.KCPrimary
+open CFSG.RankThree.PartOne
+variable {K : Type} [Field K]
+
+public theorem squarefree_minpoly_toLin_of_pow_scalar {n p : ℕ} (hpK : (p : K) ≠ 0)
+    {a : GL (Fin n) K} {c : Kˣ} (hap : a ^ p = Matrix.GeneralLinearGroup.scalar (Fin n) c) :
+    Squarefree (minpoly K ((Matrix.GeneralLinearGroup.toLin a :
+      LinearMap.GeneralLinearGroup K (Fin n → K)) : Module.End K (Fin n → K))) := by
+  refine squarefree_minpoly_of_aeval_eq_zero (p := X ^ p - C (c : K))
+    (Polynomial.separable_X_pow_sub_C (c : K) hpK c.ne_zero).squarefree ?_
+  have h1 : ((Matrix.GeneralLinearGroup.toLin a : LinearMap.GeneralLinearGroup K (Fin n → K)) :
+      Module.End K (Fin n → K)) = Matrix.toLin' (a : Matrix (Fin n) (Fin n) K) := rfl
+  rw [map_sub, map_pow, aeval_X, aeval_C, h1, Matrix.toLin'_apply', ← Matrix.mulVecLin_pow, ← Units.val_pow_eq_pow_val,
+    hap]
+  ext v i
+  by_cases hi : i = v <;> simp [hi]
+
+end CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2

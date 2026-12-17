@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveSevenBasic
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneSpSelf
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneCatSL2FiveClTwoPart
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneCatSL2FiveListOrth
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public noncomputable section
 
@@ -25,7 +26,7 @@ theorem sixteen_dvd_card_SL_two_seven {k : Type} [Field k] [Finite k] (hk : Nat.
 theorem sixteen_dvd_card_statedSp_seven {r : ℕ} (hr : 1 ≤ r) {k : Type} [Field k] [Finite k]
     (hk : Nat.card k = 7) : 16 ∣ Nat.card (StatedSp r k) :=
   (sixteen_dvd_card_SL_two_seven hk).trans
-    (Subgroup.card_dvd_of_injective _ (RankOne.ClTwoPart.lam_injective (r := r) (k := k) ⟨0, hr⟩))
+    (Subgroup.card_dvd_of_injective _ (Burgoyne.Sp.lam_injective (r := r) (K := k) ⟨0, hr⟩))
 
 theorem sixteen_dvd_card_isometryGroup_seven {k W : Type} [Field k] [Finite k] [AddCommGroup W]
     [Module k W] [FiniteDimensional k W] (hk : Nat.card k = 7) (B : LinearMap.BilinForm k W)
@@ -71,7 +72,7 @@ theorem eq_of_component_statedSp {k : Type} [Field k] [Finite k] {j : ℕ} (hj :
     have hSL := CatalogueBGeneralLinear.specialLinear_quasisimple 2 k le_rfl (Or.inr hk2)
       (Or.inr hk3)
     have hq := LocalCores.isQuasisimple_of_mulEquiv e hSL
-    obtain rfl := OddClassSelector.eq_top_of_isComponent_of_quasisimple hq hM
+    obtain rfl := OddSelector.eq_top_of_isComponent_quasisimple hq hM
     let φ : (⊤ : Subgroup (StatedSp 1 k)) ≃* SpecialLinearGroup (Fin 2) k :=
       Subgroup.topEquiv.trans e.symm
     let E : (⊤ : Subgroup (StatedSp 1 k)) ⧸ center (⊤ : Subgroup (StatedSp 1 k)) ≃*
@@ -94,7 +95,7 @@ theorem eq_of_component_isometryGroup {k W : Type} [Field k] [Finite k] [AddComm
   obtain ⟨m, hdm, -⟩ := CatalogueBAlternatingIsometry.exists_isometryEquiv_symplectic B hB hnd
   obtain ⟨e⟩ := OutcomeLocal.nonempty_altIsometry_mulEquiv_statedSp B hB hnd hdm
   have hM' := LocalCores.isComponent_map_mulEquiv e hM
-  have hM'm := RankOne.FiveList.lieModel_centerQuotient_of_mulEquiv
+  have hM'm := lieModel_quotient_center_congr
     (M.equivMapOfInjective e.toMonoidHom e.injective) hMm
   obtain ⟨h1, h2⟩ := eq_of_component_statedSp hj hk (by omega) hM' hM'm
   exact ⟨h2, by omega⟩
@@ -176,14 +177,14 @@ theorem similitudeCentralizer_component {f : ℕ} (hf : 1 ≤ f) {K : Type} [Fie
       let e' := e.trans
         (MulEquiv.prodCongr (sesqUnitaryIsometryEquiv _) (sesqUnitaryIsometryEquiv _))
       have hL' := LocalCores.isComponent_map_mulEquiv e' hL
-      have hL'm := RankOne.FiveList.lieModel_centerQuotient_of_mulEquiv
+      have hL'm := lieModel_quotient_center_congr
         (L.equivMapOfInjective e'.toMonoidHom e'.injective) hLm
       have hf1 : f = 1 := by
         rcases RankOne.FiveList.exists_component_factor hL' with ⟨M, hMc, ⟨eM⟩⟩ | ⟨M, hMc, ⟨eM⟩⟩
         · exact (eq_of_component_isometryGroup hf hK _ haltP hndP (by omega) hMc
-            (RankOne.FiveList.lieModel_centerQuotient_of_mulEquiv eM hL'm)).1
+            (lieModel_quotient_center_congr eM hL'm)).1
         · exact (eq_of_component_isometryGroup hf hK _ haltM hndM (by omega) hMc
-            (RankOne.FiveList.lieModel_centerQuotient_of_mulEquiv eM hL'm)).1
+            (lieModel_quotient_center_congr eM hL'm)).1
       subst hf1
       exact two_pow_eight_dvd_card_of_equiv_prod (by rw [hK, pow_one]) haltP haltM hndP hndM
         (by omega) (by omega) e
@@ -194,7 +195,7 @@ theorem similitudeCentralizer_component {f : ℕ} (hf : 1 ≤ f) {K : Type} [Fie
         Module.finBasisOfFinrankEq K _ hdP
       let e' := e.trans (Units.mapEquiv (LinearMap.toMatrixAlgEquiv bP).toMulEquiv)
       have hL' := LocalCores.isComponent_map_mulEquiv e' hL
-      have hL'm := RankOne.FiveList.lieModel_centerQuotient_of_mulEquiv
+      have hL'm := lieModel_quotient_center_congr
         (L.equivMapOfInjective e'.toMonoidHom e'.injective) hLm
       exact eq_of_component_GL hf hK (by omega) hL' hL'm
   · push Not at hsq
@@ -203,7 +204,7 @@ theorem similitudeCentralizer_component {f : ℕ} (hf : 1 ≤ f) {K : Type} [Fie
     have hEodd : Odd (Nat.card (scalarSquareField (A : Module.End K V))) := by
       rw [hcard]
       exact (SevenList.odd_seven_pow f).pow
-    have := finite_of_odd_card hEodd
+    have := card_odd_finite hEodd
     have : Module.Finite (scalarSquareField (A : Module.End K V)) V :=
       CatalogueBOrthogonalScalarSquareField.evaluationModule_finite (A : Module.End K V)
     rcases hε with h1 | h1
@@ -215,7 +216,7 @@ theorem similitudeCentralizer_component {f : ℕ} (hf : 1 ≤ f) {K : Type} [Fie
           (fun φ => ∀ v w, BE (φ v) (φ w) = BE v w)
           (CatalogueBAlternatingIsometry.mem_isometryGroup_iff BE) hiff)
       have hL' := LocalCores.isComponent_map_mulEquiv e' hL
-      have hL'm := RankOne.FiveList.lieModel_centerQuotient_of_mulEquiv
+      have hL'm := lieModel_quotient_center_congr
         (L.equivMapOfInjective e'.toMonoidHom e'.injective) hLm
       have h1' := (eq_of_component_isometryGroup (j := 2 * f) (by omega)
         (by rw [hcard, ← pow_mul, mul_comm]) BE hBEalt hBEnd (by omega) hL' hL'm).1
@@ -254,7 +255,7 @@ theorem similitudeCentralizer_component {f : ℕ} (hf : 1 ≤ f) {K : Type} [Fie
           (fun φ => ∀ v w, h (φ v) (φ w) = h v w)
           (CatalogueBUnitaryIsometry.mem_isometryGroup_iff h') hiff)
       have hL' := LocalCores.isComponent_map_mulEquiv e' hL
-      have hL'm := RankOne.FiveList.lieModel_centerQuotient_of_mulEquiv
+      have hL'm := lieModel_quotient_center_congr
         (L.equivMapOfInjective e'.toMonoidHom e'.injective) hLm
       obtain ⟨hd2, hf1⟩ := eq_of_component_unitary hf hcard (by omega) h' hsymm hnd' hsigma hne
         hpow hL' hL'm
@@ -262,8 +263,7 @@ theorem similitudeCentralizer_component {f : ℕ} (hf : 1 ≤ f) {K : Type} [Fie
 
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag
   CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher in
-open CFSG.ComponentClassification.Burgoyne.Sp (spCent spCentEquiv linA linA_apply linA_mul_self
-  form_similitude) in
+open CFSG.ComponentClassification.Burgoyne.Sp (spCent spCentEquiv linA linA_apply linA_mul_self) in
 theorem inner_psp {r : ℕ} {K : Type} [Field K] [Finite K] {f : ℕ} (hK : Nat.card K = 7 ^ f)
     (hadm : StatedLieAdmissible .PSp r 7 f) (A : gsp r K) (hA : orderOf (conjAut r K A) = 2)
     (h : SevenL3Group (fixedSubgroup (conjAut r K A))) : r = 2 ∧ f = 1 := by
@@ -314,15 +314,15 @@ theorem inner_psp {r : ℕ} {K : Type} [Field K] [Finite K] {f : ℕ} (hK : Nat.
     exact hL
   obtain ⟨-, hQ, -, -, -, -, ⟨eQR⟩⟩ := hlift R hR
   have hQ' := (isComponentOf_iff_isComponent_subgroupOf hQ.1).1 hQ
-  have hRm := RankOne.FiveList.lieModel_centerQuotient_of_mulEquiv
+  have hRm := lieModel_quotient_center_congr
     (L.equivMapOfInjective (fixedSubgroup (conjAut r K A)).subtype (subtype_injective _)) hLm
-  have hQm := RankOne.FiveList.lieModel_centerQuotient_of_mulEquiv
+  have hQm := lieModel_quotient_center_congr
     (Subgroup.subgroupOfEquivOfLe hQ.1).symm
-    (LieType.CurtisTits.lieModel_of_mulEquiv eQR.symm hRm)
+    (LieModel.of_mulEquiv eQR.symm hRm)
   let Φ := (MulEquiv.subgroupCongr
     (show fixedSubgroup (conjSp r K A) = spCent r K A from rfl)).trans (spCentEquiv A)
   have hN := LocalCores.isComponent_map_mulEquiv Φ hQ'
-  have hNm := RankOne.FiveList.lieModel_centerQuotient_of_mulEquiv
+  have hNm := lieModel_quotient_center_congr
     (Subgroup.equivMapOfInjective _ Φ.toMonoidHom Φ.injective) hQm
   have hAμ : ∀ v w, pairedSympForm K r (((linA A : LinearMap.GeneralLinearGroup K
       (Fin r ⊕ Fin r → K)) : Module.End K (Fin r ⊕ Fin r → K)) v)
@@ -330,7 +330,7 @@ theorem inner_psp {r : ℕ} {K : Type} [Field K] [Finite K] {f : ℕ} (hK : Nat.
         Module.End K (Fin r ⊕ Fin r → K)) w) =
         (multiplierUnit A : K) * pairedSympForm K r v w := by
     intro v w
-    rw [linA_apply, linA_apply, form_similitude (multiplierUnit_spec A)]
+    rw [linA_apply, linA_apply, LocalAnalysis.ComponentInitial.SymplecticHigher.pairedSympForm_mulVec_of_formJ (multiplierUnit_spec A)]
   rcases similitudeCentralizer_component hf hK hr finrank_standard pairedSympForm_isAlt
       SymplecticFlag.pairedSympForm_nondegenerate
       (CatalogueBSymplecticB.matrixLinIso_ne_smul_one _ hAns) c.ne_zero (linA_mul_self hAA)
@@ -417,7 +417,7 @@ theorem false_of_field_psp {r : ℕ} (hr : 2 ≤ r) {K : Type} [Field K] [Finite
     ((QuotientGroup.congr _ _ eL (Subgroup.map_center_eq eL)).trans eZ).trans
       (QuotientGroup.congr _ _ Θ (Subgroup.map_center_eq Θ))
   have hmod : LieModel (L ⧸ center L) .PSp r 7 (f / 2) :=
-    LieType.CurtisTits.lieModel_of_mulEquiv eTot.symm
+    LieModel.of_mulEquiv eTot.symm
       (Or.inl ⟨by decide, LieType.Universal.Symplectic.statedClassicalModel_center_quotient r _
         hadm hk⟩)
   obtain ⟨h1, -, -⟩ := eq_seven_of_lieModel_PSL_three_two hLm (by norm_num) hadm hmod

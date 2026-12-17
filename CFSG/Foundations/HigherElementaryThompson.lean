@@ -105,3 +105,111 @@ theorem higherElemThompsonOmega_pRank [Finite S] :
   rw [higherElemThompsonOmega, higherElemThompson_pRank, omegaOneCenter_bot]
 
 end CFSG
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec18.Item181ThreeProof
+open CFSG
+open Subgroup
+variable {G : Type*} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem mem_omegaOneCenter_top_iff {S : Type*} [Group S] (z : S) :
+    z ∈ CFSG.omegaOneCenter (⊤ : Subgroup S) ↔ z ∈ Subgroup.center S ∧ z ^ 2 = 1 := by
+  constructor
+  · rintro ⟨⟨w, hw, rfl⟩, hz⟩
+    refine ⟨Subgroup.mem_center_iff.mpr fun y => ?_, hz⟩
+    exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hw ⟨y, Subgroup.mem_top y⟩)
+  · rintro ⟨hz, hz2⟩
+    refine ⟨⟨⟨z, Subgroup.mem_top z⟩, Subgroup.mem_center_iff.mpr fun y => Subtype.ext ?_, rfl⟩,
+      hz2⟩
+    exact Subgroup.mem_center_iff.mp hz y
+
+end CFSG.RankThree.PartTwo.Sec18.Item181ThreeProof
+
+namespace CFSG.Quasithin.SteinbergBK
+open Subgroup
+open CFSG
+variable {S : Type*} [Group S] [Finite S]
+
+public theorem higherElemThompson_characteristic (j : ℕ) : (higherElemThompson S j).Characteristic := by
+  rw [characteristic_iff_map_le]
+  intro ϕ
+  rw [map_le_iff_le_comap]
+  refine sSup_le fun A hA => ?_
+  rw [← map_le_iff_le_comap]
+  refine le_sSup ?_
+  rw [mem_higherElemThompsonFamily_iff] at hA ⊢
+  obtain ⟨hAe, hAc⟩ := hA
+  have := hAe
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  exact ⟨IsElementaryAbelian.map ϕ.toMonoidHom, by rw [card_map_of_injective ϕ.injective, hAc]⟩
+
+end CFSG.Quasithin.SteinbergBK
+
+namespace CFSG.GH74.GLS.C3.Layer1.Back
+open Subgroup
+open CFSG
+variable {G : Type} [Group G]
+
+public theorem card_eq_two_pow_pRank [Finite G] {U : Subgroup G} (h : CFSG.IsElementaryAbelian 2 ↥U) :
+    Nat.card ↥U = 2 ^ pRank 2 ↥U := by
+  have hp : IsPGroup 2 ↥U := CFSG.IsElementaryAbelian.isPGroup 2 ↥U
+  obtain ⟨k, hk⟩ := (IsPGroup.iff_card).1 hp
+  rw [hk, CFSG.pRank_eq_of_card_eq_pow one_lt_two hk]
+
+end CFSG.GH74.GLS.C3.Layer1.Back
+
+namespace CFSG.RankThree.PartTwo.Sec18.Item181ThreeProof
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.PartTwo
+open Subgroup
+variable {G : Type*} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem omegaOneCenter_top_characteristic {S : Type*} [Group S] :
+    (CFSG.omegaOneCenter (⊤ : Subgroup S)).Characteristic := by
+  rw [Subgroup.characteristic_iff_map_le]
+  rintro φ _ ⟨z, hz, rfl⟩
+  rw [SetLike.mem_coe, mem_omegaOneCenter_top_iff] at hz
+  rw [mem_omegaOneCenter_top_iff]
+  refine ⟨Subgroup.mem_center_iff.mpr fun y => ?_, by
+    change φ z ^ 2 = 1
+    rw [← map_pow, hz.2, map_one]⟩
+  obtain ⟨y, rfl⟩ := φ.surjective y
+  change φ y * φ z = φ z * φ y
+  rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hz.1 y]
+
+end CFSG.RankThree.PartTwo.Sec18.Item181ThreeProof
+
+namespace CFSG.Quasithin.SteinbergBK
+open Subgroup
+open CFSG
+variable {S : Type*} [Group S]
+
+public theorem mem_omegaOneCenter_iff (J : Subgroup S) (z : S) :
+    z ∈ omegaOneCenter J ↔ z ∈ J ∧ (∀ y ∈ J, y * z = z * y) ∧ z ^ 2 = 1 := by
+  constructor
+  · rintro ⟨⟨w, hw, rfl⟩, hz⟩
+    exact ⟨w.2, fun y hy => congrArg Subtype.val (mem_center_iff.mp hw ⟨y, hy⟩), hz⟩
+  · rintro ⟨hzJ, hc, hz⟩
+    exact ⟨⟨⟨z, hzJ⟩, mem_center_iff.mpr fun y => Subtype.ext (hc y y.2), rfl⟩, hz⟩
+
+end CFSG.Quasithin.SteinbergBK
+
+namespace CFSG.Quasithin.H13.QRC
+open Subgroup
+open CFSG
+open scoped commutatorElement
+variable {H : Type*} [Group H]
+
+public theorem mem_omegaOneCenter_iff {J : Subgroup H} {z : H} :
+    z ∈ omegaOneCenter J ↔ z ∈ J ∧ (∀ w ∈ J, w * z = z * w) ∧ z ^ 2 = 1 := by
+  constructor
+  · rintro ⟨⟨y, hy, rfl⟩, hz⟩
+    exact ⟨y.2, fun w hw => congrArg Subtype.val (mem_center_iff.1 hy ⟨w, hw⟩), hz⟩
+  · rintro ⟨hz, hc, hz2⟩
+    exact ⟨⟨⟨z, hz⟩, mem_center_iff.2 fun w => Subtype.ext (hc w w.2), rfl⟩, hz2⟩
+
+end CFSG.Quasithin.H13.QRC

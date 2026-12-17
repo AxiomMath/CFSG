@@ -11,6 +11,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSelectedLongExpTwo
 import CFSG.LieType.CurtisTits.TwistedE6
 import CFSG.LieType.Steinberg.TwistedE6.Generation
 import CFSG.ClassicalInvolution.ModelFacts.Families
+import CFSG.Shared.LocalAnalysis.StandardType.GGInterfaceDefs
 
 public section
 
@@ -76,7 +77,7 @@ theorem eq_ggG0_of_isComponentOf_of_twistedE6_central
   have hG0 : CFSG.Assembly.IsQuasisimple (ggG0 p B x L D J) := by
     have hU : CFSG.IsQuasisimple (ggU .twistedE6 0 f).K :=
       CFSG.LieType.CurtisTits.isQuasisimple_twistedE6 2 f hpres.1.1.2.1
-    have h := CFSG.LocalAnalysis.ComponentInitial.isQuasisimple_range_of_ker_le_center
+    have h := GH74.Generic.S1.isQuasisimple_range_of_ker
       hU ψ hpres.2.1.2
     erw [hpres.2.1.1] at h
     exact ⟨h.1.commutator_eq_top, h.2.1⟩
@@ -162,8 +163,8 @@ theorem presentedSelectedSL2At_twistedE6_long
   obtain ⟨model, hmodel⟩ :=
     CFSG.ClassicalInvolution.Phan.PhanE.exists_selectedSL2Model_twistedE6_fixed hf (1 : Fin 6) rfl
   exact SiegelPair.presentedSelectedSL2At_ggRootSub_of_longModel ψ hct hirr hdiv
-    (SiegelPair.isLongestRoot_of_ggLongRoot hirr hdiv hα) model hmodel.1
-    (SiegelPair.isLongestRoot_of_ggLongRoot hirr hdiv hβ) u
+    (RCKRP.rckTw_isLongestRoot_of_longRoot hirr hdiv hα) model hmodel.1
+    (RCKRP.rckTw_isLongestRoot_of_longRoot hirr hdiv hβ) u
 
 theorem ggActualMember_twistedE6_selected
     {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs L D J X : Subgroup G} {x : G}

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC13BCAPairConj
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.OrthModel
 public import CFSG.Open.StatedDefs
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -77,7 +78,7 @@ private theorem s16c13bcA_elliptic_pair {ι K : Type} [Fintype ι] [DecidableEq 
     have h2 : (a + b) ⬝ᵥ (M *ᵥ a) = 1 := by
       rw [add_dotProduct, h.self a, hba, zero_add]
     have h3 : a + a = 0 := by
-      have htwo : (2 : K) • a = 0 := by rw [two_eq_zero_K, zero_smul]
+      have htwo : (2 : K) • a = 0 := by rw [RankThree.GF2n.Smith81.seg_two, zero_smul]
       rwa [two_smul] at htwo
     rw [h1, transvFun, h2, one_smul]
     rw [add_assoc, add_comm b a, ← add_assoc, h3, zero_add]

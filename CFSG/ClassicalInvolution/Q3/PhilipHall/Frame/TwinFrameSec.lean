@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinFrameVertex
 public import CFSG.ClassicalInvolution.Q3.TL4OddFrThird
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 

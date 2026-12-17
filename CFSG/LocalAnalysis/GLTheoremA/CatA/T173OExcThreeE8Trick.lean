@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.S11.Inputs119
 public import CFSG.LocalAnalysis.GLTheoremA.S11.Inputs16
 public import CFSG.LocalAnalysis.GLTheoremA.S11.InputsCE
 public import CFSG.LocalAnalysis.GLTheoremA.S11.InputsElim
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 

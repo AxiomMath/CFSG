@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.Inner
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.Leaf
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -19,16 +21,16 @@ theorem perm_eq_one_of_card_lt {α : Type*} [Finite α] {p : ℕ} (hp : p.Prime)
   classical
   have := Fintype.ofFinite α
   have : Fact p.Prime := ⟨hp⟩
-  have h : σ.supportᶜ.card ≡ Fintype.card α [MOD p] :=
-    Equiv.Perm.card_compl_support_modEq (n := 1) (by simpa using hσ)
+  have h : σ.supportFinsetᶜ.card ≡ Fintype.card α [MOD p] :=
+    Equiv.Perm.card_compl_supportFinset_modEq (n := 1) (by simpa using hσ)
   have hα' : Fintype.card α < p := by rwa [Nat.card_eq_fintype_card] at hα
-  have h1 : σ.supportᶜ.card ≤ Fintype.card α := Finset.card_le_univ _
-  have h2 : σ.supportᶜ.card = Fintype.card α := Nat.ModEq.eq_of_lt_of_lt h (by omega) hα'
-  have h3 : σ.support.card = 0 := by
-    have h4 := Finset.card_compl σ.support
-    have h5 : σ.support.card ≤ Fintype.card α := Finset.card_le_univ _
+  have h1 : σ.supportFinsetᶜ.card ≤ Fintype.card α := Finset.card_le_univ _
+  have h2 : σ.supportFinsetᶜ.card = Fintype.card α := Nat.ModEq.eq_of_lt_of_lt h (by omega) hα'
+  have h3 : σ.supportFinset.card = 0 := by
+    have h4 := Finset.card_compl σ.supportFinset
+    have h5 : σ.supportFinset.card ≤ Fintype.card α := Finset.card_le_univ _
     omega
-  exact Equiv.Perm.support_eq_empty_iff.1 (Finset.card_eq_zero.1 h3)
+  exact Equiv.Perm.supportFinset_eq_empty_iff.1 (Finset.card_eq_zero.1 h3)
 
 end Perm
 
@@ -58,7 +60,7 @@ theorem le_normalizer_of_card_lt {p : ℕ} (hp : p.Prime) {K B J : Subgroup X} {
   classical
   set N : Subgroup X := K ⊓ Subgroup.centralizer ({a} : Set X) with hNdef
   have hBN : ∀ c ∈ B, c ∈ Subgroup.normalizer (N : Set X) := fun c hc =>
-    mem_normalizer_inf (hBK hc) (Subgroup.le_normalizer
+    mem_normalizer_inf_of_mem (hBK hc) (Subgroup.le_normalizer
       (Subgroup.mem_centralizer_singleton_iff.2 (CFSG.Open.IsElemAbelian.comm hBel hc haB)))
   have hconj : ∀ c ∈ B, ∀ I : Subgroup X, GLAPComponent p N I → GLAPComponent p N (GLBConj c I) := by
     intro c hc I hI

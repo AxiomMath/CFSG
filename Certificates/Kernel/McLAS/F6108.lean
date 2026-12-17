@@ -130,7 +130,7 @@ theorem rk_sel_mem {i : Nat} (hi : i < RK.cnt) :
   rw [tabTT (by norm_num), pairSel_eq hA hc]
   have hs := rk_sel i hi
   unfold selK at hs
-  rw [PEnum.strictB_app', (f6108.1 0 (by norm_num)).2.1] at hs
+  rw [CFSG.KC.C690.gcSB, (f6108.1 0 (by norm_num)).2.1] at hs
   cases e : pairSelK (TT.F 0) (RK.T i) with
   | false => rfl
   | true =>
@@ -180,7 +180,7 @@ theorem pairCheck_true : pairCheck = true := by
     · exact cg_ok (j := 2) (by norm_num)
   · rw [hRec_size, hPc]
     rfl
-  · exact all_hRec fun i hi => rk_sel_mem hi
+  · exact KernelSpor.McLTK.all_rec fun i hi => rk_sel_mem hi
 
 end CertificateChecks.KernelMcLAS
 

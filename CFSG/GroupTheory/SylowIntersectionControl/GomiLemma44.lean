@@ -40,44 +40,13 @@ private theorem isSectionOf_trans {X Y Z : Type*} [Group X] [Group Y] [Group Z]
   obtain ⟨k, rfl⟩ := (hf₁.comp hsurj) x
   exact ⟨(K₁.comap f₂).equivMapOfInjective K₂.subtype K₂.subtype_injective k, by simp⟩
 
-private theorem odd_card_center_of_pCore {L : Type} [Group L] [Finite L]
-    (h : CFSG.pCore 2 L = ⊥) : Odd (Nat.card (Subgroup.center L)) := by
-  rw [Nat.odd_iff, ← Nat.two_dvd_ne_zero]
-  intro h2
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card' (G := ↥(Subgroup.center L)) 2 h2
-  set N := Subgroup.zpowers (z : L)
-  have hN2 : IsPGroup 2 ↥N := IsPGroup.of_card (n := 1)
-    (by rw [Nat.card_zpowers, Subgroup.orderOf_coe, hz, pow_one])
-  have hNn : N.Normal := by
-    refine ⟨fun x hx g => ?_⟩
-    have hc : g * (z : L) = (z : L) * g := (Subgroup.mem_center_iff.mp z.2 g)
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-    have : g * (z : L) ^ k * g⁻¹ = (z : L) ^ k := by
-      rw [(Commute.zpow_right (show Commute g (z : L) from hc) k).eq, mul_assoc, mul_inv_cancel,
-        mul_one]
-    rw [this]
-    exact Subgroup.zpow_mem_zpowers _ _
-  have hle : N ≤ CFSG.pCore 2 L := le_sSup ⟨hNn, hN2⟩
-  rw [h] at hle
-  have hz1 : (z : L) = 1 := Subgroup.mem_bot.mp (hle (Subgroup.mem_zpowers _))
-  have : z = 1 := Subtype.ext hz1
-  rw [this, orderOf_one] at hz
-  omega
-
 variable {Y Y' : Type} [Group Y] [Group Y']
 
-private theorem isChevTwo_of_mulEquiv (e : Y ≃* Y') (h : IsChevTwo Y) : IsChevTwo Y' := by
-  rcases h with ⟨d, hd, ⟨f⟩⟩ | ⟨n, hn, ⟨f⟩⟩ | ⟨d, hd, ⟨f⟩⟩
-  · exact Or.inl ⟨d, hd, ⟨e.symm.trans f⟩⟩
-  · exact Or.inr (Or.inl ⟨n, hn, ⟨e.symm.trans f⟩⟩)
-  · exact Or.inr (Or.inr ⟨d, hd, ⟨e.symm.trans f⟩⟩)
-
-private theorem isGomiU3_of_mulEquiv (e : Y ≃* Y') (h : IsGomiU3 Y) : IsGomiU3 Y' := by
+public theorem isGomiU3_of_mulEquiv (e : Y ≃* Y') (h : IsGomiU3 Y) : IsGomiU3 Y' := by
   obtain ⟨d, hd, ⟨f⟩⟩ := h
   exact ⟨d, hd, ⟨e.symm.trans f⟩⟩
 
-private theorem isGomiSz_of_mulEquiv (e : Y ≃* Y') (h : IsGomiSz Y) : IsGomiSz Y' := by
+public theorem isGomiSz_of_mulEquiv (e : Y ≃* Y') (h : IsGomiSz Y) : IsGomiSz Y' := by
   obtain ⟨d, hd, ⟨f⟩⟩ := h
   exact ⟨d, hd, ⟨e.symm.trans f⟩⟩
 
@@ -208,7 +177,7 @@ private theorem exists_type (h34 : GomiFact34) {Ω : Type} [Group Ω] [Finite Ω
     rw [hrange]
     have : Nontrivial ↥K := CFSG.LocalCores.isQuasisimple_nontrivial hKq
     exact top_ne_bot
-  obtain ⟨-, ⟨e₁⟩⟩ := CFSG.QuasithinUnique.Setup.X5.quasisimple_range_centerQuotientEquiv hLq f hne
+  obtain ⟨-, ⟨e₁⟩⟩ := QuasithinUnique.Setup.Family.quasisimple_range_centerQuotientEquiv hLq f hne
   have eK : ↥f.range ≃* ↥K := (MulEquiv.subgroupCongr hrange).trans Subgroup.topEquiv
   exact ⟨↥K, inferInstance, hKtype, ⟨(centerQuotientEquiv eK).symm.trans e₁⟩⟩
 
@@ -223,7 +192,7 @@ theorem gomiLemma44_of_facts
       (Subgroup.subgroupOfEquivOfLe hLY)).mp hLcomp.1
   obtain ⟨K, _, hKtype, ⟨eZ⟩⟩ := exists_type h34 hG hU hYsec hLY hLcomp hLq hO2 hLJ
   rcases hKtype with ⟨hch, hU3, hSz⟩ | ⟨n, hn7, ⟨g⟩⟩
-  · exact Or.inl ⟨⟨hLq, hO2, isChevTwo_of_mulEquiv eZ hch.2.2⟩,
+  · exact Or.inl ⟨⟨hLq, hO2, AGLEmbeddingD2.Tits.GN516.GOrbReduce.isChevTwo_congr eZ hch.2.2⟩,
       fun h => hU3 (isGomiU3_of_mulEquiv eZ.symm h), fun h => hSz (isGomiSz_of_mulEquiv eZ.symm h)⟩
   · refine Or.inr ⟨n, hn7, ?_⟩
     have hZA : Subgroup.center (alternatingGroup (Fin n)) = ⊥ :=

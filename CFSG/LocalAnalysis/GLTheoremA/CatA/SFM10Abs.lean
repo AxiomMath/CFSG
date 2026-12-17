@@ -14,16 +14,9 @@ theorem three_pow_le_natCard_of_card_eq {Q : Type} [Group Q] [Finite Q] {E : Sub
   have h2 : k < 3 ^ k := Nat.lt_pow_self (by norm_num)
   omega
 
-theorem pRank_three_le_natCard {Q : Type} [Group Q] [Finite Q] (H : Subgroup Q) :
-    pRank 3 H ≤ Nat.card Q := by
-  unfold pRank
-  refine csSup_le' ?_
-  rintro k ⟨E, -, -, hk⟩
-  exact three_pow_le_natCard_of_card_eq hk
-
 theorem pRank_three_le_glaTwoLocalRank {Q : Type} [Group Q] [Finite Q] {H : Subgroup Q}
     (hH : IsTwoLocal H) : pRank 3 H ≤ GLATwoLocalRank 3 Q :=
-  le_csSup ⟨Nat.card Q, by rintro k ⟨H', -, rfl⟩; exact pRank_three_le_natCard H'⟩ ⟨H, hH, rfl⟩
+  le_csSup ⟨Nat.card Q, by rintro k ⟨H', -, rfl⟩; exact RankThree.PartTwo.Sec21.FF79.ff79_pRank_le_card H'⟩ ⟨H, hH, rfl⟩
 
 theorem six_le_glaTwoLocalRank_of_central_extension {Q G : Type} [Group Q] [Group G] [Finite Q]
     (ψ : Q →* G) (hψ : Function.Surjective ψ)

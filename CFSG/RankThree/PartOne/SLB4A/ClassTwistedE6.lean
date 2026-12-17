@@ -48,7 +48,7 @@ theorem exists_equiv_graphFixedRootGroup {c : PrimePower → LieTypeIndex}
     exists_mulEquiv_graphFixedRootGroup_card .E6 q.prime_p q.exponent_pos hmodel
   refine ⟨K, inferInstance, inferInstance, σ'.toRingHom, ?_, fun x => ?_, ⟨e⟩⟩
   · rw [hK', PrimePower.card_def]
-  · rw [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hσ', PrimePower.card_def]
+  · rw [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, hσ', PrimePower.card_def]
 
 theorem twoPowFiveOf_typeTwistedE6Odd (hB : ChevalleyBridgesAll) :
     TwoPowFiveOf IsTypeTwistedE6OddIndex := by

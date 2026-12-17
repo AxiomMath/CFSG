@@ -162,7 +162,7 @@ theorem pglF12_sound_of (hK : EnumCert kPGLGens (pglData ()).elems.toList)
     have hmemA : (pglData ()).outers[j]! ∈ (pglData ()).outers := by
       rw [array_getElem!_eq_getElem_of_lt hj]
       exact Array.mem_toList_iff.mp (Array.getElem_mem_toList hj)
-    exact Array.mem_toList_iff.mpr (mem_outers_iff_of_ok hOutOK |>.mp hmemA).1
+    exact Array.mem_toList_iff.mpr (mem_outers_iff_of_pglOutersOK hOutOK |>.mp hmemA).1
   let U0 : V₀ ≃ₗ[ZMod 2] V₀ := hK.elem ((pglData ()).outers[0]!)
   have hU0mem : U0 ∈ KPGL := hK.elem_mem (hout_mem 0 hpos)
   have hconj : ∀ j (hj : j < (pglData ()).outers.size),
@@ -208,7 +208,7 @@ theorem pglF12_sound_of (hK : EnumCert kPGLGens (pglData ()).elems.toList)
       ∃ k ∈ KPGL, k * u * k⁻¹ = U0 := by
     intro u hu hu0 hu2
     have hc_out : hK.code u ∈ (pglData ()).outers := by
-      apply (mem_outers_iff_of_ok hOutOK).mpr
+      apply (mem_outers_iff_of_pglOutersOK hOutOK).mpr
       refine ⟨Array.mem_toList_iff.mp (hK.code_mem hu), ?_, ?_⟩
       · have hu1 : u ≠ 1 := by
           intro h
@@ -274,14 +274,14 @@ theorem pglF9_sound_of (hK : EnumCert kPGLGens (pglData ()).elems.toList)
     rcases hev with heP | heS
     · rw [mem_VPlus_iff] at heP
       obtain ⟨n, hn, rfl⟩ := heP
-      have hn0 : n ≠ 0 := by intro h0; exact he (by rw [h0, vec_zero])
+      have hn0 : n ≠ 0 := by intro h0; exact he (by rw [h0, LocalAnalysis.UniquenessCase.PartTwo.s16c1_vec_zero])
       have hvs : n ∈ vs := by
         rw [List.mem_filter]
         exact ⟨List.mem_append_left _ hn, by simpa [bne_iff_ne] using hn0⟩
       exact key_code n hvs
     · rw [mem_VStar_iff] at heS
       obtain ⟨n, hn, rfl⟩ := heS
-      have hn0 : n ≠ 0 := by intro h0; exact he (by rw [h0, vec_zero])
+      have hn0 : n ≠ 0 := by intro h0; exact he (by rw [h0, LocalAnalysis.UniquenessCase.PartTwo.s16c1_vec_zero])
       have hvs : n ∈ vs := by
         rw [List.mem_filter]
         exact ⟨List.mem_append_right _ hn, by simpa [bne_iff_ne] using hn0⟩
@@ -310,10 +310,6 @@ theorem pglF8Of_facts {D : PGLData} (h : pglF8Of D = true) :
     · exact Or.inl hAB
     · exact Or.inr (Or.inl hA'B')
   · exact Or.inr (Or.inr h64)
-
-theorem Code.act_one_of_lt {m : ℕ} (hm : m < 64) : Code.act Code.one m = m := by
-  apply vec_injective_of_lt (Code.act_lt _ _) hm
-  rw [Code.vec_act, Code.mat_one, Matrix.one_mulVec]
 
 theorem orbit_span_trichotomy {D : PGLData} (_hK0 : EnumCert kPGL0Gens D.elems0.toList)
     (h8 : pglF8Of D = true) {n : ℕ} (hn : n < 64) (hn0 : n ≠ 0) :
@@ -415,7 +411,7 @@ theorem pglF8_sound_of (_hK : EnumCert kPGLGens (pglData ()).elems.toList)
   · right
     obtain ⟨w, hwW, hw0⟩ := (Submodule.ne_bot_iff W).mp hbot
     obtain ⟨n, hn, rfl⟩ := exists_vec w
-    have hn0 : n ≠ 0 := by intro h0; exact hw0 (by rw [h0, vec_zero])
+    have hn0 : n ≠ 0 := by intro h0; exact hw0 (by rw [h0, LocalAnalysis.UniquenessCase.PartTwo.s16c1_vec_zero])
     have htri := orbit_span_trichotomy hK0 h8 hn hn0
     have hle := orbit_span_le_of_invariant hK0 hW (n := n) hwW
     rcases htri with hVP | hVS | hTop
@@ -424,12 +420,12 @@ theorem pglF8_sound_of (_hK : EnumCert kPGLGens (pglData ()).elems.toList)
       · exact Or.inl hEq
       · right; right
         have hnotle : ¬ W ≤ VPlus := fun hle' => hEq (le_antisymm hle' hVPW)
-        rw [_root_.IsConcreteLE.le_iff] at hnotle
+        rw [_root_.IsMemLE.le_iff_mem_imp_mem] at hnotle
         push Not at hnotle
         obtain ⟨v, hvW, hvP⟩ := hnotle
         have hv0 : v ≠ 0 := by intro h0; exact hvP (by rw [h0]; exact Submodule.zero_mem _)
         obtain ⟨m, hm, rfl⟩ := exists_vec v
-        have hm0 : m ≠ 0 := by intro h0; exact hv0 (by rw [h0, vec_zero])
+        have hm0 : m ≠ 0 := by intro h0; exact hv0 (by rw [h0, LocalAnalysis.UniquenessCase.PartTwo.s16c1_vec_zero])
         have htri' := orbit_span_trichotomy hK0 h8 hm hm0
         have hle' := orbit_span_le_of_invariant hK0 hW (n := m) hvW
         have hvm : Code.vec m ∈ spanOfList ((pglData ()).elems0.map fun k => Code.act k m).toList :=
@@ -448,12 +444,12 @@ theorem pglF8_sound_of (_hK : EnumCert kPGLGens (pglData ()).elems.toList)
       · exact Or.inr (Or.inl hEq)
       · right; right
         have hnotle : ¬ W ≤ VStar := fun hle' => hEq (le_antisymm hle' hVSW)
-        rw [_root_.IsConcreteLE.le_iff] at hnotle
+        rw [_root_.IsMemLE.le_iff_mem_imp_mem] at hnotle
         push Not at hnotle
         obtain ⟨v, hvW, hvS⟩ := hnotle
         have hv0 : v ≠ 0 := by intro h0; exact hvS (by rw [h0]; exact Submodule.zero_mem _)
         obtain ⟨m, hm, rfl⟩ := exists_vec v
-        have hm0 : m ≠ 0 := by intro h0; exact hv0 (by rw [h0, vec_zero])
+        have hm0 : m ≠ 0 := by intro h0; exact hv0 (by rw [h0, LocalAnalysis.UniquenessCase.PartTwo.s16c1_vec_zero])
         have htri' := orbit_span_trichotomy hK0 h8 hm hm0
         have hle' := orbit_span_le_of_invariant hK0 hW (n := m) hvW
         have hvm : Code.vec m ∈ spanOfList ((pglData ()).elems0.map fun k => Code.act k m).toList :=
@@ -469,18 +465,6 @@ theorem pglF8_sound_of (_hK : EnumCert kPGLGens (pglData ()).elems.toList)
           exact top_le_iff.mp this
     · have : (⊤ : Submodule (ZMod 2) V₀) ≤ W := hTop ▸ hle
       exact Or.inr (Or.inr (top_le_iff.mp this))
-
-theorem natCard_KPGL_check {D : PGLData} (hK : EnumCert kPGLGens D.elems.toList)
-    (h3 : pglF3Of D = true) : Nat.card KPGL = 336 := by
-  have h := hK.natCard
-  have hsize := (pglF3Of_facts h3).1
-  simpa [KPGL, Array.length_toList, hsize] using h
-
-theorem natCard_KPGL0_check {D : PGLData} (hK0 : EnumCert kPGL0Gens D.elems0.toList)
-    (h3 : pglF3Of D = true) : Nat.card KPGL0 = 168 := by
-  have h := hK0.natCard
-  have hsize := (pglF3Of_facts h3).2
-  simpa [KPGL0, Array.length_toList, hsize] using h
 
 theorem pglF4_sound_of (hK : EnumCert kPGLGens (pglData ()).elems.toList)
     (hK0 : EnumCert kPGL0Gens (pglData ()).elems0.toList) (h : pglFactsCheck () = true) :

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxClaimA9E
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig32H
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -42,9 +44,9 @@ theorem exists_pump_data_seven (hPump : Sol78.AlternatingPumpUpInput)
     rw [h, orderOf_one] at hc
     omega
   have hc2 : c * c = 1 := by rw [← sq, ← hc, pow_orderOf_eq_one]
-  have hCne : centralizer ({c} : Set X) ≠ ⊤ := centralizer_ne_top_of_ne_one hnab hc1
+  have hCne : centralizer ({c} : Set X) ≠ ⊤ := centralizer_ne_top hnab hc1
   have hK : SectionRank.IsKGroupCat ↥(centralizer ({c} : Set X)) :=
-    UnbalancedCorr.isKGroupCat_of_ne_top hKP hCne
+    EvenSporadicStandard.HSStd.Zassenhaus.isKGroupCat_of_kProper_aux hKP hCne
   have hTY : Jc ≤ centralizer ({c} : Set X) ⊓ centralizer ({s} : Set X) := by
     rw [inf_comm]
     exact hJcC
@@ -60,11 +62,11 @@ theorem exists_pump_data_seven (hPump : Sol78.AlternatingPumpUpInput)
     rintro r hr hr9 ⟨eN⟩
     have hT : zpowers c ≠ ⊥ := fun h => hc1 (zpowers_eq_bot.mp h)
     have hCc' : centralizer ((zpowers c : Subgroup X) : Set X) = centralizer ({c} : Set X) :=
-      centralizer_zpowers_eq' c
+      centralizer_zpowers' c
     have hNC' : N ≤ centralizer ((zpowers c : Subgroup X) : Set X) := by rw [hCc']; exact hNY
     have hNpc' : IsPComponent 2 (N.subgroupOf (centralizer ((zpowers c : Subgroup X) :
         Set X))) := by rw [hCc']; exact hNpc
-    have hZ := hN1 X hnab hKP hunb hnU (zpowers c) r N hT (isPGroup_zpowers_of_mul_self hc2) hr
+    have hZ := hN1 X hnab hKP hunb hnU (zpowers c) r N hT (isPGroup_two_zpowers_of_mul_self hc2) hr
       hr9 hNC' hNpc' ⟨eN⟩
     have eN' : ↥N ⧸ pPrimeCore 2 ↥N ≃* alternatingGroup (Fin r) :=
       (QuotientGroup.quotientMulEquivOfEq hZ).symm.trans eN
@@ -83,7 +85,7 @@ theorem exists_pump_data_seven (hPump : Sol78.AlternatingPumpUpInput)
       have hJcN' : Jc ≤ N := by
         have h1 := hJcN
         rwa [hfix, sup_idem] at h1
-      have hNperf : ⁅N, N⁆ = N := UnbalancedCorr.commutator_eq_of_isPComponent hNY hNpc
+      have hNperf : ⁅N, N⁆ = N := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hNY hNpc
       exact Or.inl ⟨7, by decide, le_rfl, hn,
         nonempty_coreQuot_of_le hJcN' hNperf (by norm_num) eJc eN, hfix, hJcNpc⟩
   · rw [hfix, sup_idem] at hJcNpc

@@ -5,6 +5,7 @@ import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2OuterInvolutionFusion
 import CFSG.LocalAnalysis.ComponentInitial.DiagonalSemilinear
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.RankThree.PartTwo.KFacts.AutPSL2
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2InvolutionFusion
 
 public section
 
@@ -54,7 +55,7 @@ theorem exists_pglAction_inv_of_reflection (hF : IsOddPrimePower (Nat.card F))
       by_cases hgJ : g ∈ J
       · have hw₁J := hcl.mpr hgJ
         rw [← hcomm] at hgJ hw₁J
-        obtain ⟨h, -, hh⟩ := pgl2_inner_involutions_conjugate hF h3 hw₁J hw₁ hgJ hg
+        obtain ⟨h, -, hh⟩ := GorensteinWalter.inner_involutions_conjugate_in_derived hF h3 hw₁J hw₁ hgJ hg
         exact ⟨h, hh⟩
       · have hw₁J : w₁ ∉ J := fun h => hgJ (hcl.mp h)
         rw [← hcomm] at hgJ hw₁J
@@ -131,13 +132,6 @@ theorem ringAut_sq_eq_one {p f : ℕ} (hp : p.Prime) (hFc : Nat.card F = p ^ f)
   · rw [hcard, pow_one] at h1
     rw [h1, one_pow]
   · rwa [hcard] at h1
-
-theorem ringAut_eq_one {p : ℕ} (hp : p.Prime) (hFc : Nat.card F = p) (σ : F ≃+* F) : σ = 1 := by
-  obtain ⟨hcard, -⟩ :=
-    CFSG.LocalAnalysis.ComponentInitial.card_ringAut_and_isCyclic hp F (by rw [hFc, pow_one])
-  have : Finite (RingAut F) := Nat.finite_of_card_ne_zero (by rw [hcard]; omega)
-  have h1 : σ ^ Nat.card (RingAut F) = 1 := pow_card_eq_one'
-  rwa [hcard, pow_one] at h1
 
 theorem pow_four_mem_range_conj (hF : IsOddPrimePower (Nat.card F)) {p f : ℕ} (hp : p.Prime)
     (hFc : Nat.card F = p ^ f) (hf : f = 1 ∨ f = 2) (α : MulAut (PSL2 F)) :

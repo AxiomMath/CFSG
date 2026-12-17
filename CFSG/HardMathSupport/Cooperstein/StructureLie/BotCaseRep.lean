@@ -80,7 +80,7 @@ theorem setting_of_transvection {G : Type} [Group G] [Finite G]
   have hnotCent := not_le_centralizer_blockV hA hL hSL
   have hcomm : ∀ v ∈ blockV S L, ∀ w ∈ blockV S L, v * w = w * v := fun v hv w hw =>
     congrArg Subtype.val
-      ((CFSG.AGLEmbedding.isElemAbelian_omegaOneCenterOf (pCoreOf 2 (L ⊔ S))).1.is_comm.comm
+      ((RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian (pCoreOf 2 (L ⊔ S))).1.is_comm.comm
         ⟨v, hv⟩ ⟨w, hw⟩)
   set V := blockV S L with hV
   set M := L ⊔ S with hM

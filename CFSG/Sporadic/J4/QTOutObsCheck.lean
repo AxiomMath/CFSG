@@ -33,9 +33,6 @@ theorem obs_fixed :
 theorem obs_tri_f : triOK fvs fps = true :=
   Certificates.certificate4023.2.2.2.2.2.1
 
-theorem obs_tri_x : triOK ximgs xps = true :=
-  Certificates.certificate4023.2.2.2.2.2.2.1
-
 theorem obs_sizes : fvs.size = 62 ∧ xvs.size = 51 :=
   Certificates.certificate4023.2.2.2.2.2.2.2.1
 

@@ -6,6 +6,9 @@ import CFSG.LocalAnalysis.ComponentInitial.SolvableCoreComponents
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.I294LayerLieQ
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3Transitive
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_4
 
 public section
 
@@ -75,48 +78,6 @@ open CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3
 
 variable {S : Type} [Group S]
 
-private theorem kdc_center_eq_bot (hs : IsSimpleGroup S) (hnab : ∃ a b : S, a * b ≠ b * a) :
-    Subgroup.center S = ⊥ := by
-  have := hs
-  rcases Subgroup.Normal.eq_bot_or_eq_top (Subgroup.center S) with h | h
-  · exact h
-  · obtain ⟨a, b, hab⟩ := hnab
-    have ha : a ∈ Subgroup.center S := by
-      rw [h]
-      exact Subgroup.mem_top a
-    exact absurd (Subgroup.mem_center_iff.1 ha b).symm hab
-
-private theorem kdc_conj_injective (hZ : Subgroup.center S = ⊥) :
-    Function.Injective (MulAut.conj : S →* MulAut S) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro a ha
-  rw [← hZ, Subgroup.mem_center_iff]
-  intro g
-  have h1 : a * g * a⁻¹ = g := by
-    have := congrArg (fun φ : MulAut S => φ g) (MonoidHom.mem_ker.1 ha)
-    simpa [MulAut.conj_apply] using this
-  calc g * a = a * g * a⁻¹ * a := by rw [h1]
-    _ = a * g := by group
-
-private theorem kdc_mul_conj_mul_inv (d : MulAut S) (s : S) :
-    d * MulAut.conj s * d⁻¹ = MulAut.conj (d s) := by
-  ext x
-  simp [MulAut.conj_apply]
-
-private theorem kdc_centralizer_range_conj (hZ : Subgroup.center S = ⊥) :
-    Subgroup.centralizer
-      (((MulAut.conj : S →* MulAut S).range : Subgroup (MulAut S)) : Set (MulAut S)) = ⊥ := by
-  rw [eq_bot_iff]
-  intro φ hφ
-  rw [Subgroup.mem_bot]
-  ext s
-  have h1 : MulAut.conj s * φ = φ * MulAut.conj s :=
-    Subgroup.mem_centralizer_iff.1 hφ _ ⟨s, rfl⟩
-  have h2 : MulAut.conj (φ s) = MulAut.conj s := by
-    rw [← kdc_mul_conj_mul_inv, ← h1, mul_inv_cancel_right]
-  rw [MulAut.one_apply]
-  exact kdc_conj_injective hZ h2
-
 theorem glaPPrimeCoreOf_glaPLayer_normalizer_conj_eq_bot
     (hL : CFSG.HardMathSupport.Solomon.Coordinator.YS08.LieQConstrained 3) [Finite S]
     (hs : IsSimpleGroup S) (hnab : ∃ a b : S, a * b ≠ b * a) {d : TauCeti.ValidLieTypeIndex}
@@ -129,8 +90,8 @@ theorem glaPPrimeCoreOf_glaPLayer_normalizer_conj_eq_bot
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have : Finite (MulAut S) :=
     Finite.of_injective (fun f : MulAut S => (f : S → S)) DFunLike.coe_injective
-  have hZ := kdc_center_eq_bot hs hnab
-  have hinj := kdc_conj_injective hZ
+  have hZ := center_eq_bot_of_simple' hs hnab
+  have hinj := conj_inj_of_center_bot hZ
   have hIn : ((MulAut.conj : S →* MulAut S).range).Normal :=
     CFSG.ComponentClassification.OuterAutomorphisms.inner_normal S
   have := hs
@@ -153,7 +114,7 @@ theorem glaPPrimeCoreOf_glaPLayer_normalizer_conj_eq_bot
   have hQp : IsPGroup 3 ↥(Subgroup.zpowers (MulAut.conj u)) := by
     rw [IsPGroup.iff_card]
     exact ⟨1, by rw [Nat.card_zpowers, orderOf_injective _ hinj u, hu, pow_one]⟩
-  have hc := hL (MulAut S) _ hIn hIs hIab hIc (kdc_centralizer_range_conj hZ) _ hQI hQ1 hQp
+  have hc := hL (MulAut S) _ hIn hIs hIab hIc (RankThreeTheoremC.RankOneCent.centralizer_conj_range_eq_bot hZ) _ hQI hQ1 hQp
   refine ⟨glaPPrimeCoreOf_eq_bot_of_constrained Nat.prime_three hc,
     glaPLayer_eq_bot_of_constrained Nat.prime_three le_rfl ?_ hc⟩
   rw [Subgroup.subgroupOf_self]

@@ -16,6 +16,10 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R7Y
 public import CFSG.ClassicalInvolution.Q3.TL4Conn264D
 public import CFSG.ClassicalInvolution.Solomon73
 public import CFSG.LocalAnalysis.ComponentClassification.GHarrisGL3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDiscPf5Hyp
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -93,7 +97,7 @@ theorem eq_of_map_eq_central {N : Subgroup G} [N.Normal] (hNc : N ≤ Subgroup.c
       have h2 : y = x⁻¹ * y * x := by rw [← h1]; group
       calc x * y = x * (x⁻¹ * y * x) := by rw [← h2]
         _ = y * x := by group
-    have := OddQuot.eq_of_commute_of_mem hN (OddQuot.two_elt hA hx) (OddQuot.two_elt hB hy) hxy hm
+    have := OddQuot.eq_of_commute_of_mem hN (exists_two_pow_eq_one hA hx) (exists_two_pow_eq_one hB hy) hxy hm
     exact this ▸ hy
   exact le_antisymm (key hJ hJ' h.le) (key hJ' hJ h.ge)
 
@@ -227,10 +231,6 @@ theorem nonempty_aeIdent_of_restrict {Ω : Set (Subgroup Y)} {X : Subgroup Y}
     rw [hmap, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
   exact ⟨AEIdent.ofRestrict hgen hLX (AEIdent.ofEq hfam I')⟩
 
-theorem rLayer_le_centralizer' (Ω : Set (Subgroup Y)) (c : Y) :
-    rLayer Ω c ≤ Subgroup.centralizer ({c} : Set Y) :=
-  iSup₂_le fun _ _ => iSup_le fun h => h
-
 theorem E_le_X (R : Subgroup Y) (e b : Y) : rLayer (Om R) e ≤ p23XE R e b := le_sup_left
 
 theorem Eb_le_X (R : Subgroup Y) (e b : Y) :
@@ -241,13 +241,6 @@ end Lift
 section Theta
 
 variable {Y : Type} [Group Y] [Finite Y] {R : Subgroup Y} {e : Y}
-
-theorem coreAt_eq_self' {c : Y} {J : Subgroup Y} (hc : J ≤ Subgroup.centralizer ({c} : Set Y))
-    (h2 : IsPGroup 2 J) : TwinADescent.coreAt c J = J := by
-  refine le_antisymm (TwinADescent.coreAt_le_left c J) ?_
-  unfold TwinADescent.coreAt
-  rw [inf_eq_left.mpr hc]
-  exact le_tightCore_of_isPGroup le_rfl h2
 
 @[expose] noncomputable def hullInc (R : Subgroup Y) (e : Y) : ↥(coreHull (Om R) e) →* Y :=
   (Subgroup.centralizer ({e} : Set Y)).subtype.comp (coreHull (Om R) e).subtype
@@ -392,7 +385,7 @@ theorem eb_of_meet (hc : P23Cfg n Y R S t K' W u e g) (htwo : ∀ J ∈ Om R, Is
   intro J hJ hJE
   have hΩ : HypOmegaGen (Om R) := (CoreData.of_S hc.std.perp.core).hyp
   obtain ⟨J₀, hJ₀, hJ₀E, hJ₀Eb⟩ := hmeet
-  have hCe := rLayer_le_centralizer' (Om R) e
+  have hCe := TwinPerpV3.rLayer_le_centralizer (Om R) e
   obtain ⟨g₀, hg₀, hg₀J⟩ := exists_conj_of_le_Ce_of hc htwo hA6 hJ₀ (hJ₀E.trans hCe)
   have hb : ∀ {M : Subgroup Y}, M ≤ conjSub b (rLayer (Om R) e) →
       conjSub b⁻¹ M ≤ rLayer (Om R) e := by
@@ -612,7 +605,7 @@ theorem thin {Q : Subgroup (SecQuot (p23XE R e b))} (hQn : Q.Normal) (hQ2 : IsPG
   have hKtq : tightCore R ∈ tqMembers3 (Om R) e :=
     mem_tqMembers3_of_le_centralizer mem_K H.K_le_Ce
   have hcore : TwinADescent.coreAt e (tightCore R) = tightCore R :=
-    coreAt_eq_self' H.K_le_Ce (H.two _ mem_K)
+    TwinPerpV3.A6S.coreAt_eq_self_of_le H.K_le_Ce (H.two _ mem_K)
   have hkC : k ∈ Subgroup.centralizer ({e} : Set Y) := H.K_le_Ce hk
   have hkcore : (⟨k, hkC⟩ : ↥(Subgroup.centralizer ({e} : Set Y))) ∈
       (TwinADescent.coreAt e (tightCore R)).subgroupOf (Subgroup.centralizer ({e} : Set Y)) := by
@@ -719,7 +712,7 @@ theorem comm_of_secImage_comm {J J' : Subgroup Y} (hJ' : J' ∈ Om R)
       secImage (p23XE R e b) J := ⟨⟨x, hJX hx⟩, Subgroup.mem_subgroupOf.mpr hx, rfl⟩
   have hmy : QuotientGroup.mk' (classicalInvolutionOddCore ↥(p23XE R e b)) ⟨y, hJ'X hy⟩ ∈
       secImage (p23XE R e b) J' := ⟨⟨y, hJ'X hy⟩, Subgroup.mem_subgroupOf.mpr hy, rfl⟩
-  obtain ⟨a, ha⟩ := OddQuot.two_elt (H.two J' hJ') hy
+  obtain ⟨a, ha⟩ := exists_two_pow_eq_one (H.two J' hJ') hy
   have hya : (⟨y, hJ'X hy⟩ : ↥(p23XE R e b)) ^ 2 ^ a = 1 := Subtype.ext (by simpa using ha)
   exact congrArg Subtype.val (comm_of_mk_comm H.oddCore_le_center
     (CFSG.ComponentClassification.OddCore.odd_card _) hya (hc _ hmx _ hmy))
@@ -729,7 +722,7 @@ theorem eq_K'_of_comm {J : Subgroup Y} (hJ : J ∈ Om R) (hne : J ≠ tightCore 
   have hperp : KPerp (Om R) (tightCore R) = {tightCore R, K'} :=
     H.cfg.std.perp.perp.trans (twinSet_eq_pair H.cfg.std.two H.cfg.std.hK' H.cfg.std.hne)
   have hJN : J ≤ Subgroup.normalizer (tightCore R : Set Y) :=
-    le_normalizer_of_comm fun x hx y hy => (hc y hy x hx).symm
+    q_normalizes_of_comm fun x hx y hy => (hc y hy x hx).symm
   have hJn : J ∈ omegaNbr (Om R) (tightCore R) :=
     (TC.mem_omegaNbr_iff H.hypOmega H.two).mpr ⟨hJ, hne, hJN⟩
   have hJp : J ∈ KPerp (Om R) (tightCore R) := Set.mem_insert_of_mem _ hJn

@@ -42,7 +42,7 @@ theorem exists_par_sylow_three (c : Ctx M B H S K z) (h135 : KFact135Three)
     c.pRank_top_eq_one (rbar K S) c.isPGroup_rbar (c.rbar_ne_bot hR) c.pCoreOf_normalizer_rbar
   refine ⟨pre K Tb ⊔ pCoreOf 2 H, le_inf (sup_le_sup_right (pre_le K Tb) _) ?_,
     c.isPGroup_pre_sup hT2, by rwa [c.index_pre_sup]⟩
-  refine sup_le (fun t ht => ?_) (fun o ho => le_normalizer (c.kRad_eq ▸ mem_sup_right ho))
+  refine sup_le (fun t ht => ?_) (fun o ho => le_normalizer (c.kRad_eq ▸ Subgroup.mem_sup_right ho))
   have htK := pre_le K Tb ht
   have hnorm := hTN ((mem_pre htK).1 ht)
   rw [c.kRad_eq]
@@ -76,7 +76,7 @@ theorem lieCase_three {x : G} (c : Ctx M (zpowers x ⊔ zpowers z) H S K z) (hTI
     exact c.false_of_sylow hTI hGen hCGT hR h
   par_core := c.pCoreOf_kPar
   par_sylow := c.exists_par_sylow_three h135 hR
-  par_mem := zpowers_le.mpr ⟨mem_sup_left c.z_mem_K, c.le_normalizer_kRad c.z_mem_H
+  par_mem := zpowers_le.mpr ⟨Subgroup.mem_sup_left c.z_mem_K, c.le_normalizer_kRad c.z_mem_H
     (c.B_le_normalizer_S c.z_mem_B)⟩
   par_inv := sup_le (fun _ hs => c.le_normalizer_kPar (c.S_le hs) (le_normalizer hs))
     (fun _ hb => c.le_normalizer_kPar (c.B_le hb) (c.B_le_normalizer_S hb))

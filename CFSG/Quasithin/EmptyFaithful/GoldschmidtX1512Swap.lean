@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtX1512WrBase
 public import CFSG.Quasithin.Background.F7Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -13,15 +14,6 @@ open scoped Pointwise
 namespace X1512
 
 variable {G : Type} [Group G]
-
-theorem exists_mul_of_mem_sup_of_forall {E A : Subgroup G}
-    (h : ∀ e ∈ E, ∀ x ∈ A, e * x * e⁻¹ ∈ A) {y : G} (hy : y ∈ E ⊔ A) :
-    ∃ e ∈ E, ∃ x ∈ A, y = e * x := by
-  have h1 : ((E ⊔ A : Subgroup G) : Set G) = (E : Set G) * (A : Set G) :=
-    Subgroup.coe_mul_of_left_le_normalizer_right E A (le_normalizer_of_forall h)
-  have h2 : y ∈ (E : Set G) * (A : Set G) := h1 ▸ hy
-  obtain ⟨e, he, x, hx, rfl⟩ := Set.mem_mul.mp h2
-  exact ⟨e, he, x, hx, rfl⟩
 
 namespace WrStep
 
@@ -45,7 +37,7 @@ theorem mem_K_or_mul_mem {t : G} (ht : t ∈ H) (htK : t ∉ K) :
   · exact Or.inr (P.mul_inv_mem_K hh ht hhK htK)
 
 theorem exists_mul_of_mem_N {y : G} (hy : y ∈ N) : ∃ u₁ ∈ X₁, ∃ u₂ ∈ X₂, y = u₁ * u₂ :=
-  exists_mul_of_mem_sup_of_forall (fun k hk m hm => by
+  exists_mul_of_mem_sup_of_normalizes (fun k hk m hm => by
     rw [P.N_abelian k (P.X₁_le hk) m (P.X₂_le hm), mul_inv_cancel_right]
     exact hm) (by rw [P.sup_eq]; exact hy)
 
@@ -74,7 +66,7 @@ theorem false_of_inf_eq [Finite G] {Y : Subgroup G} (hLY : L ≤ Y) (hYN : Y ≤
     exact hm
   have hZ : ∀ f ∈ F₂, ∀ z ∈ Y ⊔ X₁, f * z * f⁻¹ ∈ Y ⊔ X₁ := by
     intro f hf z hz
-    obtain ⟨y, hy, x, hx, rfl⟩ := exists_mul_of_mem_sup_of_forall hYX₁comm hz
+    obtain ⟨y, hy, x, hx, rfl⟩ := exists_mul_of_mem_sup_of_normalizes hYX₁comm hz
     have e : f * (y * x) * f⁻¹ = (f * y * f⁻¹) * (f * x * f⁻¹) := by group
     rw [e]
     exact Subgroup.mul_mem _ (Subgroup.mem_sup_left (hYK f (P.F₂_le_K hf) y hy))
@@ -106,7 +98,7 @@ theorem false_of_inf_eq [Finite G] {Y : Subgroup G} (hLY : L ≤ Y) (hYN : Y ≤
       exact h3.1
   have htriv : ∀ f ∈ F₂, ∀ x ∈ X₂, f * x * f⁻¹ * x⁻¹ ∈ L := by
     intro f hf x hx
-    obtain ⟨y, hy, x₁, hx₁, rfl⟩ := exists_mul_of_mem_sup_of_forall hYX₁comm (hX₂Z hx)
+    obtain ⟨y, hy, x₁, hx₁, rfl⟩ := exists_mul_of_mem_sup_of_normalizes hYX₁comm (hX₂Z hx)
     have hfH : f ∈ H := P.F₂_le hf
     rw [P.conj_comm_mul hfH (hYN hy) (P.X₁_le hx₁)]
     refine L.mul_mem ?_ (P.F₂_triv f hf x₁ hx₁)

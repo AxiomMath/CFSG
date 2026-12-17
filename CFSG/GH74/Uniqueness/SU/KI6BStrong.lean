@@ -4,6 +4,8 @@ public import CFSG.GH74.Uniqueness.SU.KI6BFacts
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.StrongEmbedding
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.RankOneAlt
 public import CFSG.Walter.TwoRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -51,23 +53,6 @@ theorem gamma_map_le {K : Type} [Group K] [Finite K] (S : Sylow 2 K) (D : Subgro
     exact hx
   exact ⟨x, hN W hWS hW4 hxW, rfl⟩
 
-theorem eq_one_or_eq_of_mem_zpowers_sq {K : Type} [Group K] {z t : K} (hz : z ^ 2 = 1)
-    (ht : t ∈ zpowers z) : t = 1 ∨ t = z := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp ht
-  have hz' : z ^ (2 : ℤ) = 1 := by
-    rw [zpow_two]
-    rw [pow_two] at hz
-    exact hz
-  have hk : k = 2 * (k / 2) + k % 2 := (Int.mul_ediv_add_emod k 2).symm
-  have hpow : z ^ k = z ^ (k % 2) := by
-    conv_lhs => rw [hk]
-    rw [zpow_add, zpow_mul, hz', one_zpow, one_mul]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [hpow, h, zpow_zero]
-  · right
-    rw [hpow, h, zpow_one]
-
 theorem sq_eq_of_orderOf_mk {K : Type} [Group K] {z : K}
     (hz2 : orderOf z = 2) (huniq : ∀ y : K, orderOf y = 2 → y = z)
     (hcen : center K = zpowers z) {t : K}
@@ -84,7 +69,7 @@ theorem sq_eq_of_orderOf_mk {K : Type} [Group K] {z : K}
     rw [h1, orderOf_one] at ht
     omega
   rw [hcen] at hsq hne
-  rcases eq_one_or_eq_of_mem_zpowers_sq hz hsq with h | h
+  rcases eq_one_or_eq_of_mem_zpowers_of_sq hz hsq with h | h
   · exfalso
     apply hne
     have ht1 : t ≠ 1 := fun h1 => hne (h1 ▸ one_mem _)
@@ -105,18 +90,6 @@ theorem orderOf_eq_four_of_sq_eq {K : Type} [Group K] {z t : K} (hz2 : orderOf z
     (by rw [show 2 ^ (1 + 1) = 2 * 2 by norm_num, pow_mul, hts]; exact hz)
   rw [h]
   norm_num
-
-theorem mem_normalizer_zpowers_of_conj {K : Type} [Group K] {s y : K}
-    (h : y * s * y⁻¹ = s ∨ y * s * y⁻¹ = s⁻¹) : y ∈ normalizer (zpowers s : Set K) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  have key : (zpowers s).map (MulAut.conj y).toMonoidHom = zpowers (y * s * y⁻¹) := by
-    rw [MonoidHom.map_zpowers]
-    rfl
-  have key' : (zpowers s).map (MulAut.conj y : K →* K) = zpowers (y * s * y⁻¹) := key
-  rw [key']
-  rcases h with h | h
-  · rw [h]
-  · rw [h, zpowers_inv]
 
 theorem exists_conj_mem_sylow {K : Type} [Group K] [Finite K] (S : Sylow 2 K) (D : Subgroup K)
     (hSD : (S : Subgroup K) ≤ D) {t : K} (htD : t ∈ D) (ht : orderOf t = 4) :
@@ -174,7 +147,7 @@ theorem centralizer_map_le {K : Type} [Group K] [Finite K] {z : K}
           ((x : K ⧸ center K))⁻¹ := by rw [h1]
       _ = 1 := by group
   set c₀ : K := t⁻¹ * x * t * x⁻¹ with hc₀def
-  have hc₀z : c₀ = 1 ∨ c₀ = z := eq_one_or_eq_of_mem_zpowers_sq hz (hcen ▸ hc₀)
+  have hc₀z : c₀ = 1 ∨ c₀ = z := eq_one_or_eq_of_mem_zpowers_of_sq hz (hcen ▸ hc₀)
   set y : K := g⁻¹ * x * g with hy
   have hysy : y * s * y⁻¹ = s * c₀ := by
     have h1 : y * s * y⁻¹ = g⁻¹ * (x * t * x⁻¹) * g := by rw [hy, hs]; group

@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartOne.KS.ONCores
 public import CFSG.RankThree.PartOne.KS.Combine
 public import CFSG.RankThree.SteinbergCBONOuterPrimes
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Sporadic.ON.Simple
 
 public section
 
@@ -148,46 +150,11 @@ theorem almostSimplePlaneOdd_seven_ONan (hin : ONPointwiseSeven) :
     have hdvd := orderOf_dvd_natCard
       (⟨h', hA⟩ : inSubgroup (aschbacherSolvableCore 7) (centralizer ({t} : Set H)))
     rw [Subgroup.orderOf_mk, hord7] at hdvd
-    exact not_dvd_card_inSubgroup_aschbacherSolvableCore hp _ hdvd
+    exact Vanish.not_dvd_card_inSubgroup_aschbacherSolvableCore hp _ hdvd
   have hW : localCoreProduct 7 E t = ⊥ := by
     rw [localCoreProduct, hS, hI, sup_bot_eq]
   rw [hW, Subgroup.card_bot]
   omega
-
-theorem card_ON_eq_card_Pv : Nat.card CFSG.Blueprint.NativeSporadic.ON = 460815505920 := by
-  rw [Nat.card_congr onEquivPv.toEquiv]
-  exact CFSG.ONSchreier.card_Pv
-
-theorem not_sq_dvd_card_ON {p : ℕ} (hp : p.Prime) (hp3 : 3 < p) (hp7 : p ≠ 7) :
-    ¬ p ^ 2 ∣ 460815505920 := by
-  intro h
-  have hcop : Nat.Coprime (p ^ 2) (2 ^ 9 * 3 ^ 4 * 7 ^ 3) := by
-    refine Nat.Coprime.pow_left 2 ?_
-    have h2 : Nat.Coprime p 2 := (Nat.coprime_primes hp Nat.prime_two).mpr (by omega)
-    have h3 : Nat.Coprime p 3 := (Nat.coprime_primes hp Nat.prime_three).mpr (by omega)
-    have h7 : Nat.Coprime p 7 := (Nat.coprime_primes hp (by norm_num)).mpr hp7
-    exact Nat.Coprime.mul_right (Nat.Coprime.mul_right (Nat.Coprime.pow_right 9 h2)
-      (Nat.Coprime.pow_right 4 h3)) (Nat.Coprime.pow_right 3 h7)
-  have h' : p ^ 2 ∣ 32395 := by
-    refine hcop.dvd_of_dvd_mul_left ?_
-    rw [show 2 ^ 9 * 3 ^ 4 * 7 ^ 3 * 32395 = 460815505920 by norm_num]
-    exact h
-  have h1 : p ∣ 5 * 11 * 19 * 31 := (dvd_pow_self p two_ne_zero).trans h'
-  rcases (Nat.Prime.dvd_mul hp).1 h1 with h2 | h2
-  · rcases (Nat.Prime.dvd_mul hp).1 h2 with h3 | h3
-    · rcases (Nat.Prime.dvd_mul hp).1 h3 with h4 | h4
-      · have := (Nat.prime_dvd_prime_iff_eq hp (by norm_num)).1 h4
-        subst this
-        norm_num at h'
-      · have := (Nat.prime_dvd_prime_iff_eq hp (by norm_num)).1 h4
-        subst this
-        norm_num at h'
-    · have := (Nat.prime_dvd_prime_iff_eq hp (by norm_num)).1 h3
-      subst this
-      norm_num at h'
-  · have := (Nat.prime_dvd_prime_iff_eq hp (by norm_num)).1 h2
-    subst this
-    norm_num at h'
 
 theorem sporadicPlaneOdd_ONan (hin : ONPointwiseSeven) : SporadicPlaneOdd (Carrier .ONan) := by
   refine sporadicPlaneOdd_of_almostSimple {7} (fun q hq _ => ?_) ?_
@@ -196,9 +163,9 @@ theorem sporadicPlaneOdd_ONan (hin : ONPointwiseSeven) : SporadicPlaneOdd (Carri
   · intro T _ _ _ hnab hTA p hp hp3 hpS
     obtain ⟨e⟩ := hTA
     have hp7 : p ≠ 7 := fun h => hpS (by simp [h])
-    have hc : center T = ⊥ := center_eq_bot_of_simple hnab
+    have hc : center T = ⊥ := HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnab
     rw [card_mulAut_eq_mul_card_outer hc]
-    have hT : Nat.card T = 460815505920 := (Nat.card_congr e.toEquiv).trans card_ON_eq_card_Pv
+    have hT : Nat.card T = 460815505920 := (Nat.card_congr e.toEquiv).trans Sporadic.ON.card_ON_eq
     have hout : ¬ p ∣ Nat.card (Outer T) := by
       intro hd
       let e' : Outer T ≃* Outer CFSG.Blueprint.NativeSporadic.ON :=

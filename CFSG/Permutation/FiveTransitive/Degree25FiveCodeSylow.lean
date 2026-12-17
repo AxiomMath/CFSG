@@ -19,10 +19,10 @@ private theorem fixingSubgroup_card_support_eq_restriction
     [Fintype (SubMulAction.ofFixingSubgroup P s)]
     (u : fixingSubgroup P s) :
     ((((u : fixingSubgroup P s) : P) :
-        Equiv.Perm X).support.card) =
+        Equiv.Perm X).supportFinset.card) =
       ((MulAction.toPermHom
         (fixingSubgroup P s)
-        (SubMulAction.ofFixingSubgroup P s)) u).support.card := by
+        (SubMulAction.ofFixingSubgroup P s)) u).supportFinset.card := by
   classical
   let H : Subgroup P := fixingSubgroup P s
   let Y := SubMulAction.ofFixingSubgroup P s
@@ -32,15 +32,15 @@ private theorem fixingSubgroup_card_support_eq_restriction
   let val : Y ↪ X :=
     Function.Embedding.subtype _
   have hsupport :
-      Finset.map val r.support = g.support := by
+      Finset.map val r.supportFinset = g.supportFinset := by
     ext x
     constructor
     · intro hx
       rw [Finset.mem_map] at hx
       obtain ⟨y, hy, rfl⟩ := hx
-      apply Equiv.Perm.mem_support.mpr
+      apply Equiv.Perm.mem_supportFinset_iff.mpr
       intro hfix
-      apply Equiv.Perm.mem_support.mp hy
+      apply Equiv.Perm.mem_supportFinset_iff.mp hy
       apply Subtype.ext
       change g y.1 = y.1
       exact hfix
@@ -48,19 +48,19 @@ private theorem fixingSubgroup_card_support_eq_restriction
       have hxNotMem : x ∉ s := by
         intro hxs
         exact
-          Equiv.Perm.mem_support.mp hx
+          Equiv.Perm.mem_supportFinset_iff.mp hx
             ((mem_fixingSubgroup_iff P).mp u.prop x hxs)
       let y : Y := ⟨x, hxNotMem⟩
-      have hy : y ∈ r.support := by
-        apply Equiv.Perm.mem_support.mpr
+      have hy : y ∈ r.supportFinset := by
+        apply Equiv.Perm.mem_supportFinset_iff.mpr
         intro hfix
-        apply Equiv.Perm.mem_support.mp hx
+        apply Equiv.Perm.mem_supportFinset_iff.mp hx
         exact congrArg Subtype.val hfix
       exact Finset.mem_map.mpr ⟨y, hy, rfl⟩
   calc
-    g.support.card =
-        (Finset.map val r.support).card := by rw [hsupport]
-    _ = r.support.card := Finset.card_map val
+    g.supportFinset.card =
+        (Finset.map val r.supportFinset).card := by rw [hsupport]
+    _ = r.supportFinset.card := Finset.card_map val
 
 theorem exists_fourFive_model_of_sylowImage_card_one_hundred_twenty_five
     (X : Type) [Fintype X] [DecidableEq X]
@@ -82,7 +82,7 @@ theorem exists_fourFive_model_of_sylowImage_card_one_hundred_twenty_five
           Nat.card A = 125 ∧
           (∀ a : A,
             ((((eAR a : R) : P) :
-                Equiv.Perm X).support.card) =
+                Equiv.Perm X).supportFinset.card) =
               5 * fiveWeight
                 ((a : A) : Degree20.FourFiveBase)) ∧
           ∀ (a : A) (y : Y),
@@ -164,18 +164,18 @@ theorem exists_fourFive_model_of_sylowImage_card_one_hundred_twenty_five
             H.subtype_injective q
     calc
       ((((eAR a : R) : P) :
-            Equiv.Perm X).support.card) =
-          ((MulAction.toPermHom H Y) (q : H)).support.card := by
+            Equiv.Perm X).supportFinset.card) =
+          ((MulAction.toPermHom H Y) (q : H)).supportFinset.card := by
         change
           ((((eSR q : R) : P) :
-              Equiv.Perm X).support.card) =
-            ((MulAction.toPermHom H Y) (q : H)).support.card
+              Equiv.Perm X).supportFinset.card) =
+            ((MulAction.toPermHom H Y) (q : H)).supportFinset.card
         rw [heSR]
         exact
           fixingSubgroup_card_support_eq_restriction
             X P s (q : H)
       _ = ((eAY a : RY) :
-            Equiv.Perm Y).support.card := by
+            Equiv.Perm Y).supportFinset.card := by
         rw [hrestrict]
         rfl
       _ = 5 * fiveWeight

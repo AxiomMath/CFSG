@@ -24,40 +24,6 @@ variable {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G}
 
 namespace HS9
 
-omit [Finite G] in
-theorem conjSubgroup_Rt_of_conjMod (hc : Ctx M Q Z B) {g s e : G} (hg : g ∈ M) (hsM : s ∈ M)
-    (hq : e * (g * s * g⁻¹)⁻¹ ∈ Q) :
-    conjSubgroup g (Rt M (LB M Q B) s) = Rt M (LB M Q B) e := by
-  have haM : g * s * g⁻¹ ∈ M := M.mul_mem (M.mul_mem hg hsM) (M.inv_mem hg)
-  have hyQ : (g * s * g⁻¹)⁻¹ * (e * (g * s * g⁻¹)⁻¹) * (g * s * g⁻¹) ∈ Q := by
-    have h := (Subgroup.mem_normalizer_iff.mp (hc.hyp.Q_normal.2 (M.inv_mem haM))
-      (e * (g * s * g⁻¹)⁻¹)).mp hq
-    simpa using h
-  have h := Rt_mul_of_mem_Q hc (t := g * s * g⁻¹)
-    (y := (g * s * g⁻¹)⁻¹ * (e * (g * s * g⁻¹)⁻¹) * (g * s * g⁻¹)) hyQ
-  have e' : (g * s * g⁻¹) *
-      ((g * s * g⁻¹)⁻¹ * (e * (g * s * g⁻¹)⁻¹) * (g * s * g⁻¹)) = e := by group
-  rw [e'] at h
-  rw [conjSubgroup_Rt_eq hg s]
-  exact h.symm
-
-omit [Finite G] in
-theorem conjSubgroup_Vt_of_conjMod (hc : Ctx M Q Z B) {g s e : G} (hg : g ∈ M) (hsM : s ∈ M)
-    (hq : e * (g * s * g⁻¹)⁻¹ ∈ Q) :
-    conjSubgroup g (Vt M (LB M Q B) B Z s) = Vt M (LB M Q B) B Z e := by
-  have haM : g * s * g⁻¹ ∈ M := M.mul_mem (M.mul_mem hg hsM) (M.inv_mem hg)
-  have hyQ : (g * s * g⁻¹)⁻¹ * (e * (g * s * g⁻¹)⁻¹) * (g * s * g⁻¹) ∈ Q := by
-    have h := (Subgroup.mem_normalizer_iff.mp (hc.hyp.Q_normal.2 (M.inv_mem haM))
-      (e * (g * s * g⁻¹)⁻¹)).mp hq
-    simpa using h
-  have h := Vt_mul_of_mem_Q hc (t := g * s * g⁻¹)
-    (y := (g * s * g⁻¹)⁻¹ * (e * (g * s * g⁻¹)⁻¹) * (g * s * g⁻¹)) hyQ
-  have e' : (g * s * g⁻¹) *
-      ((g * s * g⁻¹)⁻¹ * (e * (g * s * g⁻¹)⁻¹) * (g * s * g⁻¹)) = e := by group
-  rw [e'] at h
-  rw [conjSubgroup_Vt_eq hg (hc.conj_Z_eq hg) s]
-  exact h.symm
-
 theorem sec9Hyp_of_card_le (h34 : Stroth34Statement) (hc : Ctx M Q Z B) {n : ℕ} {t : G}
     (hs : Sec9Hyp hc n t) {X Y : Subgroup G} (hsplit : Split95 M Q Z B t X Y)
     (h1 : OneConcl hc X Y) {e : G} (heE : e ∈ LB M Q B ⊓ X) (heQ : e ∉ Q)
@@ -72,17 +38,6 @@ theorem sec9Hyp_of_card_le (h34 : Stroth34Statement) (hc : Ctx M Q Z B) {n : ℕ
       exact absurd hcard (not_le.mpr (card_sup_lt_Rt h34 hc hs hsplit))
     · exact h
   exact ⟨⟨hs5.width, hs5.n_gt, hs5.noA2, hs5.gen, heE.1, heQ⟩, hOm, hs.large⟩
-
-theorem Vt_eq_of_centre_mem (h34 : Stroth34Statement) (hc : Ctx M Q Z B) {n : ℕ} {t : G}
-    (hs : Sec9Hyp hc n t) {Z0 : Subgroup G} (hcen : Centre95 hc t Z0) {s : G} (hs0 : s ∈ Z0)
-    (hsQ : s ∉ Q) (hss : Sec9Hyp hc n s) :
-    Vt M (LB M Q B) B Z s = Vt M (LB M Q B) B Z t := by
-  have hs5 := hs.toSec5
-  have h35 := (stroth_3_5 h34 hc hs5.width hs5.n_gt hs5.noA2 hs5.gen).2.1
-  have hV := hc.Vt_eq_Ut_and_Wt_eq_Q1_of_not_le_QB h35 hss.toSec5.mem hss.toSec5.notQ
-    (sec9_notQB h34 hss)
-  rw [hV.1]
-  simpa [Ut] using hcen.2.2 s hs0 hsQ
 
 theorem exists_frame_of_conjMod (h34 : Stroth34Statement) (hS4 : Sec4Statement)
     (hc : Ctx M Q Z B) {n : ℕ} {t : G} (hs : Sec9Hyp hc n t) {X Y : Subgroup G}
@@ -99,10 +54,10 @@ theorem exists_frame_of_conjMod (h34 : Stroth34Statement) (hS4 : Sec4Statement)
   have hQn : M ≤ Subgroup.normalizer (Q : Set G) := hc.hyp.Q_normal.2
   have hRe : Rt M (LB M Q B) e = conjSubgroup g (Rt M (LB M Q B) t) := by
     rw [← hR]
-    exact (conjSubgroup_Rt_of_conjMod hc hg hsM hq).symm
+    exact (conjSubgroup_Rt_of_mem_Q hc hg hsM hq).symm
   have hVe : Vt M (LB M Q B) B Z e = conjSubgroup g (Vt M (LB M Q B) B Z t) := by
     rw [← hV]
-    exact (conjSubgroup_Vt_of_conjMod hc hg hsM hq).symm
+    exact (conjSubgroup_Vt_of_mem_Q hc hg hsM hq).symm
   have hsplit0 := hsplit
   obtain ⟨⟨hQX, hXR, hQY, hYR, hXY, hXYQ, hcomm⟩, hYsl, hW⟩ := hsplit
   have hYn : ∀ ρ ∈ Rt M (LB M Q B) t, conjSubgroup ρ Y = Y :=
@@ -144,7 +99,7 @@ theorem exists_frame_of_conjMod (h34 : Stroth34Statement) (hS4 : Sec4Statement)
     · rw [hRe, ← hYg]
       exact Subgroup.map_mono hYR
     · calc conjSubgroup g X ⊔ Y = conjSubgroup g X ⊔ conjSubgroup g Y := by rw [hYg]
-        _ = conjSubgroup g (X ⊔ Y) := (conjSubgroup_sup' _ _ _).symm
+        _ = conjSubgroup g (X ⊔ Y) := (Tim77.conjSubgroup_sup_t77 _ _ _).symm
         _ = Rt M (LB M Q B) e := by rw [hXY, hRe]
     · calc conjSubgroup g X ⊓ Y = conjSubgroup g X ⊓ conjSubgroup g Y := by rw [hYg]
         _ = conjSubgroup g (X ⊓ Y) := (conjSubgroup_inf _ _ _).symm
@@ -181,7 +136,7 @@ theorem exists_frame_of_conjMod (h34 : Stroth34Statement) (hS4 : Sec4Statement)
       exact h5
   have hse : Sec9Hyp hc n e := by
     refine sec9Hyp_of_card_le h34 hc hs hsplit0 h1 heE heQ ?_
-    rw [hRe, card_conjSubgroup]
+    rw [hRe, natCard_conjSubgroup]
   refine ⟨conjSubgroup g X, hsplit1, hse, ?_⟩
   have h4₁ : Sec4Concl M Q Z B (conjSubgroup g X) Y := hS4 G M Q Z B hc n e hse _ Y hsplit1
   have hcomm1 : ∀ a ∈ conjSubgroup g X, ∀ y ∈ Y, ⁅a, y⁆ ∈ Q := hsplit1.1.2.2.2.2.2.2
@@ -208,10 +163,10 @@ theorem normalizes_CN_of_mem_kappa (hc : Ctx M Q Z B) {X : Subgroup G} {h : G} (
   have hkM : k ∈ M := hLFM (Subgroup.map_mono inf_le_left hk.1)
   have heM : e ∈ M := hc.LB_le_M heE.1
   have hkL : conjSubgroup k (LB M Q B) = LB M Q B :=
-    conj_LB_eq_of_mem_kappaBar hc hh hFB hhard hex hk.1 (conjSubgroup_eq_self_iff.mpr hk.2)
-  have hkE : conjSubgroup k (LB M Q B ⊓ X) = LB M Q B ⊓ X := conjSubgroup_eq_self_iff.mpr hk.2
+    conj_LB_eq_of_mem_kappaBar hc hh hFB hhard hex hk.1 (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hk.2)
+  have hkE : conjSubgroup k (LB M Q B ⊓ X) = LB M Q B ⊓ X := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hk.2
   have heE1 : conjSubgroup e (conjSubgroup h (LB M Q B ⊓ X)) = conjSubgroup h (LB M Q B ⊓ X) :=
-    conjSubgroup_eq_self_iff.mpr heN
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr heN
   have hcomm : ⁅k, e⁆ ∈ Q := by
     have h1 : ⁅k, e⁆ ∈ LB M Q B ⊓ X := by
       have hmem : k * e * k⁻¹ ∈ conjSubgroup k (LB M Q B ⊓ X) :=

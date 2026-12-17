@@ -39,7 +39,7 @@ theorem sporadicPlanesCentralize_J2 :
   · by_cases hp5 : p = 5
     · exact Or.inl (by simp [hp5])
     · refine Or.inr ?_
-      rw [card_j2R, show (1209600 : ℕ) = 2 ^ 8 * 3 ^ 3 * 5 ^ 2 * 7 by norm_num]
+      rw [KD.J2Five.card_j2R, show (1209600 : ℕ) = 2 ^ 8 * 3 ^ 3 * 5 ^ 2 * 7 by norm_num]
       exact not_sq_dvd_mul_of_coprime (B := 2) hp (coprime_two_three_five_pow hp hp3 hp5 8 3 2)
         (by norm_num) (by decide) (by norm_num)
   · rw [Finset.mem_singleton] at hp

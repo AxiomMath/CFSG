@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGInterfaceSix
+import CFSG.FeitThompson.Representations.TypeIMaximalDadeData
 
 public section
 
@@ -116,10 +117,6 @@ theorem exists_injective_ggCentOTwoPrime {G₀ M : Subgroup G} (hN : (G₀.subgr
     (∃ y : G, y ≠ 1 ∧ y * s = s * y ∧ GGControlsStrongFusion M (Subgroup.zpowers y)) ∨
     ¬ ∃ φ : ↥(ggCentOTwoPrime G₀ s) →* ↥(ggCentOTwoPrime G₀ r), Function.Injective φ
 
-theorem orderOf_inv_mul_mul (r g : G) : orderOf (g⁻¹ * r * g) = orderOf r := by
-  have ho := MulEquiv.orderOf_eq (MulAut.conj g⁻¹) r
-  rwa [MulAut.conj_apply, inv_inv] at ho
-
 theorem ggControlsStrongFusion_zpowers_of_alt {G₀ M : Subgroup G} (hle : G₀ ≤ M)
     (hN : (G₀.subgroupOf M).Normal) (hodd : Odd (G₀.relIndex M)) {r : G} (hrG₀ : r ∈ G₀)
     (hr : orderOf r = 2) (hC : Subgroup.centralizer {r} ≤ M)
@@ -127,7 +124,7 @@ theorem ggControlsStrongFusion_zpowers_of_alt {G₀ M : Subgroup G} (hle : G₀ 
     GGControlsStrongFusion M (Subgroup.zpowers r) := by
   have hprime : (orderOf r).Prime := hr ▸ Nat.prime_two
   refine (ggControlsStrongFusion_zpowers_iff hprime).mpr ⟨hle hrG₀, fun g hg => ?_⟩
-  have hord : orderOf (g⁻¹ * r * g) = 2 := (orderOf_inv_mul_mul r g).trans hr
+  have hord : orderOf (g⁻¹ * r * g) = 2 := (FeitThompson.Proofs.orderOf_conj_eq r g).trans hr
   have hsq : (g⁻¹ * r * g) ^ 2 = 1 := by
     rw [← hord]
     exact pow_orderOf_eq_one _
@@ -149,7 +146,7 @@ theorem ggControlsStrongFusion_zpowers_iff_forall_conj {G₀ M : Subgroup G} (hl
   · intro h
     refine (ggControlsStrongFusion_zpowers_iff hprime).mpr ⟨hle hrG₀, fun g hg => ?_⟩
     have hsq : (g⁻¹ * r * g) ^ 2 = 1 := by
-      rw [← (orderOf_inv_mul_mul r g).trans hr]
+      rw [← (FeitThompson.Proofs.orderOf_conj_eq r g).trans hr]
       exact pow_orderOf_eq_one _
     obtain ⟨m, hm, heq⟩ := h g (mem_of_sq_eq_one_of_odd_relIndex hN hodd hg hsq)
     exact mem_of_conj_eq_conj hC hm heq

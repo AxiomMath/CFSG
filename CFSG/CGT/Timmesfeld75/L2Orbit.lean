@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.Timmesfeld75.L2Pair
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -19,8 +20,8 @@ theorem exists_utri_mul_wElt_mul_borel {g : SL(2, F)} (hg : g ∉ borel F) :
   refine ⟨utriElt (g 0 0 / g 1 0), utriElt_mem_utri _,
     utriElt (g 1 1 * g 1 0) * torusElt (Units.mk0 (g 1 0) hc),
     Subgroup.mul_mem _ (utri_le_borel (utriElt_mem_utri _)) (torusElt_mem_borel _), ?_⟩
-  have hd := sl2_det g
-  apply sl2_ext
+  have hd := det_two g
+  apply SL_ext_entries
   all_goals sl2_simp
   all_goals simp only [Units.val_mk0, Units.val_inv_eq_inv_val]
   · field_simp

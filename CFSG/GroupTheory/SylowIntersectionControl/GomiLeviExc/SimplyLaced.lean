@@ -27,24 +27,6 @@ private theorem cartanForm_zsmul_add_zsmul {I : Type} [Fintype I] {A : Matrix I 
     CFSG.StandardType.ggRootKer_cartanPair_smul_right]
   ring
 
-private theorem symmetrized_apply {I : Type} [Fintype I] [DecidableEq I]
-    {A : Matrix I I ℤ} (hA : TauCeti.IsFiniteType A) (i j : I) :
-    CFSG.LieType.RootSystem.symmetrized hA i j =
-      CFSG.LieType.RootSystem.symmetrizer hA i * (A i j : ℚ) := by
-  have h1 : CFSG.LieType.RootSystem.form hA (Pi.single i 1) (Pi.single j 1) =
-      CFSG.LieType.RootSystem.symmetrized hA i j := by
-    rw [CFSG.LieType.RootSystem.form_apply, single_dotProduct, one_mul, Matrix.mulVec]
-    simp
-  have h2 : CFSG.LieType.RootSystem.form hA (Pi.single i 1) (Pi.single j 1) =
-      CFSG.LieType.RootSystem.symmetrizer hA i * (A i j : ℚ) := by
-    rw [CFSG.LieType.RootSystem.form_single_left, Finset.sum_eq_single j]
-    · simp
-    · intro k _ hk
-      simp [Pi.single_eq_of_ne hk]
-    · intro h
-      exact absurd (Finset.mem_univ j) h
-  rw [← h1, h2]
-
 private theorem eq_zero_of_symmetrizer_ne {I : Type} [Fintype I] [DecidableEq I]
     {A : Matrix I I ℤ} (hA : TauCeti.IsFiniteType A) (hsym : A.IsSymm) {i j : I}
     (hij : CFSG.LieType.RootSystem.symmetrizer hA i ≠

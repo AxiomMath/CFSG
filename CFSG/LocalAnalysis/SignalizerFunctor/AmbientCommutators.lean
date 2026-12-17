@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SignalizerFunctor.ProductPrimeParts
 public import CFSG.LocalAnalysis.SignalizerFunctor.SolvablePrimeCore
 public import CFSG.LocalAnalysis.SignalizerFunctor.IteratedActionCommutators
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -58,7 +60,7 @@ theorem normalized_commutator_target_normalizes (actor target : Subgroup GroupTy
     target ≤ Subgroup.normalizer ((⁅target, actor⁆ : Subgroup GroupType) : Set GroupType) := by
   let _normal := normalized_commutator_normal_in_target actor target normalized
   exact (Subgroup.normal_subgroupOf_iff_le_normalizer
-    (commutator_le_of_normalizing target actor normalized)).mp inferInstance
+    (commutator_le_of_normalized target actor normalized)).mp inferInstance
 
 theorem coprime_normalized_commutator_factorization [Finite GroupType]
     (prime : ℕ) (prime_prime : prime.Prime) (actor target : Subgroup GroupType)
@@ -78,7 +80,7 @@ theorem coprime_normalized_commutator_product [Finite GroupType]
     (coprime : Nat.Coprime prime (Nat.card target)) :
     subgroupProduct ⁅target, actor⁆ (target ⊓ Subgroup.centralizer (actor : Set GroupType)) = (target : Set GroupType) := by
   have factorization := coprime_normalized_commutator_factorization prime prime_prime actor target actor_pgroup normalized coprime
-  have first_le := commutator_le_of_normalizing target actor normalized
+  have first_le := commutator_le_of_normalized target actor normalized
   have factor_normalizes : target ⊓ Subgroup.centralizer (actor : Set GroupType) ≤
       Subgroup.normalizer ((⁅target, actor⁆ : Subgroup GroupType) : Set GroupType) :=
     inf_le_left.trans (normalized_commutator_target_normalizes actor target normalized)
@@ -123,3 +125,17 @@ theorem coprime_normalized_commutator_idempotent [Finite GroupType]
   rwa [iterated_eq, internal_eq] at mapped_eq
 
 end CFSG.SignalizerFunctor.Helpers
+
+end
+
+namespace CFSG.Goldschmidt75
+open Subgroup
+variable {G : Type} [Group G] [Finite G]
+
+public theorem _root_.CFSG.ComponentClassification.FooteLit.le_commutator_sup_inf_centralizer {V X : Subgroup G} (hV : IsPGroup 2 V)
+    (hVN : V ≤ normalizer (X : Set G)) (hX : Odd (Nat.card X)) :
+    X ≤ ⁅X, V⁆ ⊔ (X ⊓ centralizer (V : Set G)) :=
+  (CFSG.SignalizerFunctor.Helpers.coprime_normalized_commutator_factorization 2 Nat.prime_two V X
+    hV hVN (Nat.coprime_two_left.mpr hX)).ge
+
+end CFSG.Goldschmidt75

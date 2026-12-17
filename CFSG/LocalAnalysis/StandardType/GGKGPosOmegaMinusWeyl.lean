@@ -54,19 +54,13 @@ public import CFSG.RankThree.PartOne.S12.Sec15Items
 public import CFSG.Sporadic.Bridge.LyData
 public import CFSG.Sporadic.Fi24.Faithful
 public import CFSG.Sporadic.Fi24.SepSpec
-public import CFSG.Sporadic.HN.CertificateBase
 public import CFSG.Sporadic.Ly.ActionBase
-public import CFSG.Sporadic.Ly.CertificateBase
 public import CFSG.Sporadic.Ly.FaithSpec
 public import CFSG.Sporadic.Ly.OrbitSpec
 public import CFSG.Sporadic.Ly.Simple
-public import CFSG.Sporadic.LyBase
-public import CFSG.Sporadic.ON.SimpleBase
-public import CFSG.Sporadic.Presentation.Ly
 public import CFSG.Sporadic.Schreier.LyChain11
-public import Certificates.Certificate1016Base
 public import Certificates.Certificate1021
-public import Certificates.Certificate3085Base
+public import CFSG.Sporadic.Presentation.LyInputs
 
 public section
 
@@ -146,7 +140,7 @@ theorem spinMatrix_minusWeyl_conj_omMinusTorus
         dsimp only [g]
         rw [spinMatrix_mulVec, minusWeyl_of_lt 4 hirr hk]
         have h := (minusFrame 4 b c).spinAction_longWeyl_vec (succ_ne_of_lt 4 hk) true false i s
-        simpa only [minusFrame_vec, longWeylBool_true_false, longWeylSign,
+        simpa only [minusFrame_vec, OddCT.longWeylBool_true_false, longWeylSign,
           CharTwo.neg_eq, ite_self, one_smul] using h
       have hgplane (a : Fin 2 → F) :
           (g : Matrix (Fin 3 ⊕ Fin 3 ⊕ Fin 2) (Fin 3 ⊕ Fin 3 ⊕ Fin 2) F) *ᵥ planeVec 4 a = planeVec 4 a := by
@@ -182,7 +176,7 @@ theorem spinMatrix_minusWeyl_conj_omMinusTorus
           (g : Matrix (Fin 3 ⊕ Fin 3 ⊕ Fin 2) (Fin 3 ⊕ Fin 3 ⊕ Fin 2) F) *ᵥ planeVec 4 a =
             planeVec 4 (planeRefl b c planeOne a) := by
         dsimp only [g]
-        rw [spinMatrix_mulVec, minusWeyl_of_not_lt 4 hirr hk, spinAction_shortWeyl_planeVec']
+        rw [spinMatrix_mulVec, minusWeyl_of_not_lt 4 hirr hk, Twisted.spinAction_shortWeyl_planeVec]
       have hw (i : Fin 3) (s : Bool) :
           (if shortWeylBool k i s then (χ (SpJoin.spReflPerm 3 p k u i) : F)
             else ((χ (SpJoin.spReflPerm 3 p k u i))⁻¹ : F)) =

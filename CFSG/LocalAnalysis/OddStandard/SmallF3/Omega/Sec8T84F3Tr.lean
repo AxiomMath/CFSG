@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84F1Defs
 import CFSG.GroupTheory.ElemAbelianClosure
 import CFSG.LocalAnalysis.ComponentClassification.HSFLitSevenPerm
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -97,27 +100,6 @@ private lemma comap_inf_map_eq (f : A →* B) {P : Subgroup A} {E : Subgroup B}
     obtain ⟨x, hxP, hfx⟩ := Subgroup.mem_map.mp (hE hy)
     exact hfx ▸ Subgroup.mem_map_of_mem f
       (Subgroup.mem_inf.mpr ⟨Subgroup.mem_comap.mpr (hfx.symm ▸ hy), hxP⟩)
-
-private lemma inf_zpowers_eq_bot_of_not_mem [Finite B] {J : Subgroup B} {v : B}
-    (hv2 : v ^ 2 = 1) (hvJ : v ∉ J) : J ⊓ Subgroup.zpowers v = ⊥ := by
-  have hv1 : v ≠ 1 := fun h => hvJ (h ▸ J.one_mem)
-  have horder : orderOf v = 2 := orderOf_eq_prime hv2 hv1
-  rw [Subgroup.eq_bot_iff_card]
-  have hdvd : Nat.card ↥(J ⊓ Subgroup.zpowers v) ∣ 2 := by
-    have h := Subgroup.card_dvd_of_le (H := J ⊓ Subgroup.zpowers v)
-      (K := Subgroup.zpowers v) inf_le_right
-    rwa [Nat.card_zpowers, horder] at h
-  have hne : Nat.card ↥(J ⊓ Subgroup.zpowers v) ≠ 2 := by
-    intro h2
-    have heq : J ⊓ Subgroup.zpowers v = Subgroup.zpowers v := by
-      refine Subgroup.eq_of_le_of_card_ge inf_le_right ?_
-      rw [h2, Nat.card_zpowers, horder]
-    have : v ∈ J ⊓ Subgroup.zpowers v := by
-      rw [heq]; exact Subgroup.mem_zpowers v
-    exact hvJ this.1
-  rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h1 | h2
-  · exact h1
-  · exact absurd h2 hne
 
 theorem sec8t84_pmod_of_hom {A B : Type} [Group A] [Finite A] [Group B] [Finite B] (f : A →* B)
     {V P : Subgroup A} (hVP : V ≤ P) (hinj : P ⊓ f.ker = ⊥) (hV : IsElemAb2 V 4)
@@ -231,13 +213,13 @@ theorem sec8t84_pmod_of_hom {A B : Type} [Group A] [Finite A] [Group B] [Finite 
           (Subgroup.map_mono hVP)).mp hVmap_normal
       · exact (Subgroup.normal_subgroupOf_iff_le_normalizer hF.F_le).mp hF.F_norm
     have hdisj : (V.map f ⊔ Fb) ⊓ Subgroup.zpowers sbar = ⊥ :=
-      inf_zpowers_eq_bot_of_not_mem
+      inf_zpowers_eq_bot_of_notMem
         (by rw [← hsbarOrder]; exact pow_orderOf_eq_one sbar) hsbarNot
     have hle : Subgroup.zpowers sbar ≤
         Subgroup.normalizer ((V.map f ⊔ Fb : Subgroup B) : Set B) :=
       le_trans (Subgroup.zpowers_le.mpr hsbarP)
         ((Subgroup.normal_subgroupOf_iff_le_normalizer hJb_le).mp hJb_normal)
-    have hcard := CFSG.ComponentClassification.HSFLit.card_sup_eq_mul_of_le_normalizer hle hdisj
+    have hcard := inv_card_sup hle hdisj
     have hcard' : Nat.card ↥(Subgroup.zpowers sbar ⊔ (V.map f ⊔ Fb)) =
         Nat.card ↥(V.map f ⊔ Fb) * Nat.card (Subgroup.zpowers sbar) := by
       rw [show Subgroup.zpowers sbar ⊔ (V.map f ⊔ Fb) =

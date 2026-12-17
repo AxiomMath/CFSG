@@ -10,10 +10,6 @@ namespace CFSG.StandardType.TwE6TwA2K
 
 open CFSG.Assembly
 
-private theorem ggFixSub_eq_ggFix {X : Type*} [Group X] (a : MulAut X) :
-    ggFixSub a = ggFix a :=
-  rfl
-
 private theorem subgroupMap_ker_le_center {L' R : Type*} [Group L'] [Group R]
     {ψ : L' →* R} (hker : ψ.ker ≤ Subgroup.center L') (J : Subgroup L') :
     (ψ.subgroupMap J).ker ≤ Subgroup.center ↥J := by
@@ -44,7 +40,7 @@ theorem lift_of_modelRLab {lab : LargeEvenLabel} {P : Prop} {K : Type} [Field K]
   have hφ3 : φ ^ 3 = 1 := by
     ext x
     obtain ⟨l, rfl⟩ := hψ x
-    rw [TypeA.induced_pow ψ hφ 3 l, he3]
+    rw [induced_pow ψ hφ 3 l, he3]
     rfl
   have hcomp : CFSG.Assembly.IsComponentOf (J.map ψ) (ggFixSub φ) := by
     have hJ' : CFSG.Assembly.IsComponentOf J (ggFix e) := by
@@ -58,7 +54,7 @@ theorem lift_of_modelRLab {lab : LargeEvenLabel} {P : Prop} {K : Type} [Field K]
     CFSG.HardMathSupport.Solomon.Coordinator.LieComp.nonempty_centralQuotient_mulEquiv
       hperfJ (ψ.subgroupMap J) (MonoidHom.subgroupMap_surjective ψ J) hkerJ
   have hlab' : GGHasLabel lab (↥(J.map ψ) ⧸ Subgroup.center ↥(J.map ψ)) :=
-    ggHasLabel_of_mulEquiv eQ hlab
+    ggTP_hasLabel_of_mulEquiv eQ hlab
   obtain ⟨hP, hbound⟩ := hR φ hφI hφ3 (J.map ψ) hcomp hlab'
   refine ⟨hP, ?_⟩
   intro A hA heA hAI

@@ -16,22 +16,6 @@ namespace L28Sq
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem isSimpleGroup_of_isCaseTwoGroup_three (hK : IsCaseTwoGroup 3 G) : IsSimpleGroup G := by
-  obtain ⟨⟨i, hi⟩, hd, ⟨e⟩⟩ := hK
-  rcases hd with ⟨-, ⟨p, f, hp, hf⟩, hqp, hqe, hi1⟩ | ⟨h35, -⟩
-  · subst hi1
-    simp only at hqp hqe
-    subst hqp hqe
-    have : Fact (Nat.Prime 2) := ⟨hp⟩
-    have h4 : 4 ≤ Nat.card (GaloisField 2 3) := by
-      rw [GaloisField.card 2 3 (by norm_num)]
-      norm_num
-    have : IsSimpleGroup (Matrix.ProjectiveSpecialLinearGroup (Fin 2) (GaloisField 2 3)) :=
-      Matrix.ProjectiveSpecialLinearGroup.rank_two_simple h4
-    exact (e.trans (CFSG.ClassicalModels.linearCatalogCandidateEquivPSL 1 _ hi)).isSimpleGroup
-  · omega
-
 theorem eq_one_of_comm (hK : IsCaseTwoGroup 3 G) {g : G} (hg : ∀ x : G, g * x = x * g) :
     g = 1 := by
   obtain ⟨ε₀⟩ := nonempty_equiv_G8 hK
@@ -578,7 +562,7 @@ theorem card_sylow_of_card {X : Type} [Group X] [Finite X] (hX : Nat.card X = 3 
     (S : Sylow 3 X) : Nat.card (S : Subgroup X) = 81 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hf : Nat.factorization (Nat.card X) 3 = 4 := by
-    rw [hX, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    rw [hX, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   rw [Sylow.card_eq_multiplicity, hf]
@@ -635,7 +619,7 @@ theorem kFactCaseIThreeShapeProd : KFactCaseIThreeShapeProd := by
     rw [hpc, hT₁9, hT₂9, hS'card])
   have hfac : Nat.factorization (Nat.card G) 3 = 2 := by
     rw [card_eq hG, show (504 : ℕ) = 3 ^ 2 * 56 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   let S₁ : Sylow 3 G := Sylow.ofCard T₁ (by rw [hT₁9, hfac]; norm_num)

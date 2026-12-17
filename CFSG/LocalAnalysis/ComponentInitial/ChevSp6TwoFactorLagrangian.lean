@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentInitial.ChevSp6TwoFactorAction
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBMSp6EvenLinearAmbientNode
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBKSp6LagrangianAlternatingExclusion
 public import CFSG.LocalAnalysis.ComponentInitial.ChevSp6TwoFactorLayer
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public noncomputable section
 
@@ -236,7 +238,7 @@ theorem sp6_two_factor_false [Finite G] (hGs : IsSimpleGroup G)
   have hindex : ¬ 2 ∣ X.index := SteinbergBM.not_two_dvd_index_normalizer hC₂2 hC₂ab huniq
   have hΩright : ∀ y : Sp6Y φ he z, (Ω y).right = χ y := by
     intro y
-    rcases mult_two_cases (χ y) with h | h
+    rcases zmodTwo_cases (χ y) with h | h
     · have hy : y ∈ D := by rw [← hχker]; exact h
       rw [h, show y = ((⟨y, hy⟩ : D) : Sp6Y φ he z) from rfl, hΩD]
       rfl
@@ -257,7 +259,7 @@ theorem sp6_two_factor_false [Finite G] (hGs : IsSimpleGroup G)
   have hξz : ∀ (g : G) (h : g⁻¹ * z * g ∈ X), ξ ⟨_, h⟩ = Multiplicative.ofAdd 1 := by
     intro g hg
     set u : X := ⟨_, hg⟩ with hu
-    rcases mult_two_cases (ξ u) with hξu | hξu
+    rcases zmodTwo_cases (ξ u) with hξu | hξu
     · exfalso
       have hC8 : 256 ≤ Nat.card ↥(C₂ ⊓ centralizer ({(u : G)} : Set G)) := by
         have hu2 : u * u = 1 := Subtype.ext (by

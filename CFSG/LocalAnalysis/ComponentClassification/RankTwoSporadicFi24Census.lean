@@ -17,32 +17,22 @@ public import CFSG.Sporadic.Fi22.Simple
 public import CFSG.Fischer.Polar.Facts
 public import CFSG.Sporadic.Fi23.InvCover
 public import Certificates.Certificate1000
-public import Certificates.Certificate1001
-public import Certificates.Certificate1002
-public import Certificates.Certificate1003
 public import Certificates.Certificate1004
 public import Certificates.Certificate1005
 public import Certificates.Certificate1006
 public import Certificates.Certificate1007
-public import Certificates.Certificate1008
-public import Certificates.Certificate1009
 public import Certificates.Certificate1010
 public import Certificates.Certificate1011
-public import Certificates.Certificate1012
-public import Certificates.Certificate1013
-public import Certificates.Certificate1014
-public import Certificates.Certificate1015
-public import Certificates.Certificate1016
-public import Certificates.Certificate1017
-public import Certificates.Certificate1018
-public import Certificates.Certificate1019
 public import Certificates.Certificate2075
 public import Certificates.Certificate3166
-public import Certificates.Certificate6098
 public import CFSG.Certificates.Kernel.HNLocalSound
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicGenCensus
 public import CFSG.LocalAnalysis.ComponentInitial.BlockNormalizerControl
 public import CFSG.Monster.Code.Weights
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+public import CFSG.Sporadic.HN.LocalK
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -113,8 +103,8 @@ theorem JR_inf_centralizer_tR :
   apply le_antisymm
   · rintro x ⟨hxJ, hxC⟩
     rw [centralizer_tR] at hxC
-    obtain ⟨k, m, hm, rfl⟩ := exists_zpow_mul_of_mem_sup hc hxC
-    rcases eq_one_or_eq_of_mem_zpowers (by rw [sq]; exact tR_mul_tR) (zpow_mem_zpowers tR k)
+    obtain ⟨k, m, hm, rfl⟩ := gfr1_mem_sup hc hxC
+    rcases mem_zpowers_of_sq (by rw [sq]; exact tR_mul_tR) (zpow_mem_zpowers tR k)
       with h | h
     · rw [h, one_mul]
       exact hm
@@ -125,10 +115,6 @@ theorem JR_inf_centralizer_tR :
       rwa [mul_inv_cancel_right] at this
   · exact le_inf MR_le_JR (by rw [centralizer_tR]; exact le_sup_right)
 
-theorem isSimpleGroup_MR :
-    IsSimpleGroup ↥MR :=
-  @MulEquiv.isSimpleGroup _ _ _ _ CFSG.Sporadic.Fi23.isSimpleGroup_Fi23 fi23EquivMR
-
 theorem exists_not_commute_MR :
     ∃ a b : ↥MR, a * b ≠ b * a := by
   by_contra hcon
@@ -136,14 +122,14 @@ theorem exists_not_commute_MR :
   have hcard : Nat.card ↥MR = 4089470473293004800 := by
     rw [Nat.card_congr fi23EquivMR.toEquiv, CFSG.Sporadic.Fi23.card_Fi23]
   have : IsMulCommutative ↥MR := ⟨⟨hcon⟩⟩
-  have hs := isSimpleGroup_MR
+  have hs := CFSG.Sporadic.Fi24.isSimpleGroup_MR
   have hp := Group.is_simple_iff_prime_card.1 hs
   rw [hcard] at hp
   norm_num at hp
 
 theorem perfect_center_MR :
     commutator ↥MR = ⊤ ∧ center ↥MR = ⊥ := by
-  have hs := isSimpleGroup_MR
+  have hs := CFSG.Sporadic.Fi24.isSimpleGroup_MR
   obtain ⟨a, b, hab⟩ := exists_not_commute_MR
   refine ⟨?_, ?_⟩
   · rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator ↥MR) with h | h
@@ -167,18 +153,18 @@ theorem yWitness_tR
     (mem_centralizer_iff.mp (zpowers_tR_le_centralizer_MR (mem_zpowers tR)) m hm).symm
   obtain ⟨b, hbE, hbz⟩ := exists_not_mem_zpowers_of_isElemAbelian hE4
     (by rw [sq]; exact tR_mul_tR)
-  have hbt : b * tR = tR * b := mul_comm_of_isElemAbelian hE hbE ht
+  have hbt : b * tR = tR * b := LocalAnalysis.RankThreeTheoremC.parity_comm hE hbE ht
   obtain ⟨hperf, hcen⟩ := perfect_center_MR
   have : Group.IsPerfect ↥MR := Group.isPerfect_def.mpr hperf
-  have hs := isSimpleGroup_MR
+  have hs := CFSG.Sporadic.Fi24.isSimpleGroup_MR
   have hq : CFSG.Open.IsQuasisimple ↥MR := Quasisimple.simple_of_perfect ↥MR
   have hcd : centDer JR tR = MR := by
-    rw [centDer, JR_inf_centralizer_tR, commutator_self_of_commutator_eq_top hperf]
+    rw [centDer, JR_inf_centralizer_tR, commutator_self_eq_of_commutator_eq_top hperf]
   have hbN : b ∈ normalizer (JR : Set R) := by
     rw [normalizer_eq_top_iff.mpr normal_JR]
     exact mem_top b
   refine yWitness_of_perfect ht tR_ne_one hbE (P := MR)
-    hcd.ge (commutator_self_of_commutator_eq_top hperf) (fourProp_of_quasisimple hq h1)
+    hcd.ge (commutator_self_eq_of_commutator_eq_top hperf) (fourProp_of_quasisimple hq h1)
     (hcd ▸ mem_normalizer_centDer hbN hbt) fun hbc => hbz ?_
   have hbC : b ∈ zpowers tR ⊔ MR := by
     rw [← centralizer_tR]
@@ -211,11 +197,11 @@ theorem yWitness_of_mem_D24
 
 theorem centDer_tJ :
     centDer JR (tR * xb) = LEdge := by
-  have hperf : ⁅LEdge, LEdge⁆ = LEdge := commutator_self_of_commutator_eq_top commutator_LE
+  have hperf : ⁅LEdge, LEdge⁆ = LEdge := commutator_self_eq_of_commutator_eq_top commutator_LE
   have hCE : JR ⊓ centralizer {tR * xb} = CE := inf_comm _ _
   rw [centDer, hCE]
   refine le_antisymm
-    (commutator_le_of_relIndex_two CFSG.Sporadic.FischerOddCore.fi24_index_LE) ?_
+    (J2Cover.External.commutator_le_of_index_two CFSG.Sporadic.FischerOddCore.fi24_index_LE) ?_
   calc LEdge = ⁅LEdge, LEdge⁆ := hperf.symm
     _ ≤ ⁅CE, CE⁆ := commutator_mono inf_le_left inf_le_left
 
@@ -238,7 +224,7 @@ theorem yWitness_tJ
   obtain ⟨b, hbE, hbz⟩ := exists_not_mem_zpowers_of_isElemAbelian hE4
     (by rw [sq]; exact tR_mul_xb_sq)
   have hbt : b * (tR * xb) = (tR * xb) * b :=
-    mul_comm_of_isElemAbelian hE hbE ht
+    LocalAnalysis.RankThreeTheoremC.parity_comm hE hbE ht
   have hbN : b ∈ normalizer (JR : Set R) := by
     rw [normalizer_eq_top_iff.mpr normal_JR]
     exact mem_top b
@@ -251,7 +237,7 @@ theorem yWitness_tJ
       rw [tR_inv] at hx
       exact tR_ne_xb hx.symm
     refine yWitness_of_perfect ht ht1 hbE (P := LEdge)
-      centDer_tJ.ge (commutator_self_of_commutator_eq_top commutator_LE) (fourProp_LE h2)
+      centDer_tJ.ge (commutator_self_eq_of_commutator_eq_top commutator_LE) (fourProp_LE h2)
       (centDer_tJ ▸ mem_normalizer_centDer hbN hbt) hbc
 
 theorem yWitness_zR
@@ -261,13 +247,13 @@ theorem yWitness_zR
     YWitness JR E := by
   have hz2 : zR ^ 2 = 1 := hE.2 zR ht
   obtain ⟨b, hbE, hbz⟩ := exists_not_mem_zpowers_of_isElemAbelian hE4 hz2
-  have hbt : b * zR = zR * b := mul_comm_of_isElemAbelian hE hbE ht
+  have hbt : b * zR = zR * b := LocalAnalysis.RankThreeTheoremC.parity_comm hE hbE ht
   have hbN : b ∈ normalizer (JR : Set R) := by
     rw [normalizer_eq_top_iff.mpr normal_JR]
     exact mem_top b
   have hPC : ∀ p ∈ PB, p * zR = zR * p := by
     intro p hp
-    have h := (Subgroup.mem_inf.mp (centDer_le JR zR hp)).2
+    have h := (Subgroup.mem_inf.mp (RankTwoHypIIClassical.HypIIConfig.centDer_le JR zR hp)).2
     rw [mem_centralizer_singleton_iff] at h
     exact h
   have hfour : FourProp PB :=

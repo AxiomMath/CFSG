@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec2Cases
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL1
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL3
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -28,19 +29,19 @@ theorem false_of_concl328_one_F4
   have hc := commutator_eq_of_hyp1223 hH
   have hO2 := pCoreOf_le_centralizer_of_hyp1223 hH hred
   obtain ⟨hadm, K, _, _, hK, ⟨e⟩⟩ :=
-    LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) hLie
+    ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) hLie
   obtain ⟨-, hn1, -, hne, -⟩ := hadm
   have hn2 : 2 ≤ n := by
     by_contra hlt
     have hn : n = 1 := by omega
     subst hn
     exact hne (by norm_num)
-  have : CharP K 2 := CFSG.SectionRank.charP_two_of_card hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have e' : ↥(autOn L V) ≃* Matrix.SpecialLinearGroup (Fin 2) K :=
     e.trans (QuasithinUnique.Setup.Family.statedProjSL_two_equiv K)
   obtain ⟨eQ⟩ := nonempty_quot_mulEquiv_sl_of_autOn hLV hO2 hH.quasisimple (n := 2) le_rfl e'
   have hLieQ : LieModel (↥L ⧸ CFSG.pCore 2 ↥L) .PSL 2 2 n :=
-    CFSG.LieType.CurtisTits.lieModel_of_mulEquiv (eQ.trans e'.symm).symm hLie
+    LieModel.of_mulEquiv (eQ.trans e'.symm).symm hLie
   rcases h6220 G T (Subgroup.normalizer (L : Set G)) L V n hH.simple hH.nonabelian hH.qtke
       hH.sylow hM hH.normalizes hH.maximal hH.faithful Subgroup.le_normalizer le_rfl hn2 hLieQ
       (le_sup_of_hyp1223 hH) hred (by rw [hc]; exact hH.irrPlus.2.1) with
@@ -61,9 +62,9 @@ theorem modules_of_concl328_two_a_F4
   obtain ⟨n, K, _, _, hK, ⟨e⟩, hnat⟩ := h
   have hLV := le_normalizer_of_hyp1223 hH
   have hO2 := pCoreOf_le_centralizer_of_hyp1223 hH hred
-  have : CharP K 2 := CFSG.SectionRank.charP_two_of_card hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   obtain ⟨eQ⟩ := nonempty_quot_mulEquiv_sl_of_autOn hLV hO2 hH.quasisimple (n := 3) (by norm_num) e
-  have hn1 := one_le_of_card_eq_two_pow hK
+  have hn1 := one_le_of_card_field hK
   rcases Nat.lt_or_ge 1 n with h1 | h1
   · exact absurd ⟨n, h1, Or.inl ⟨K, inferInstance, inferInstance, hK, ⟨eQ⟩⟩⟩
       (h1101 G T L hH.simple hH.nonabelian hH.qtke hH.sylow hH.maximal hH.faithful)
@@ -85,9 +86,9 @@ theorem false_of_concl328_three_F4
   have hO2 := pCoreOf_le_centralizer_of_hyp1223 hH hred
   have hnc := not_le_centralizer_of_hyp1223 hH
   have hqV := isQuasisimple_autOn_of_pCoreOf_le hLV hH.quasisimple hO2 hnc
-  have hn1 := one_le_of_card_eq_two_pow hK
+  have hn1 := one_le_of_card_field hK
   rcases Nat.lt_or_ge 1 n with h1 | h1
-  · have : CharP K 2 := CFSG.SectionRank.charP_two_of_card hK
+  · have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     obtain ⟨-, -, hodd⟩ := SteinbergBM.five_core_quotient_center_odd hH.quasisimple
     set φ := e.toMonoidHom.comp (autOnQuot hLV hO2) with hφ
     have hφs : Function.Surjective φ := e.surjective.comp (autOnQuot_surjective hLV hO2)
@@ -105,7 +106,7 @@ theorem false_of_concl328_three_F4
     subst hn
     rw [pow_one] at hK
     have : Group.IsPerfect ↥(autOn L V) := hqV.1
-    exact not_isPerfect_statedSp_of_card_two hK
+    exact RonanF918.not_isPerfect_statedSp_card_two hK
       (Group.IsPerfect.ofSurjective (f := e.toMonoidHom) e.surjective)
 
 theorem modules_of_concl328_four_F4 (h1101 : Stmt11_0_1_F4) (hG2 : G2ZornQuotientModel)
@@ -118,7 +119,7 @@ theorem modules_of_concl328_four_F4 (h1101 : Stmt11_0_1_F4) (hG2 : G2ZornQuotien
   obtain ⟨n, K, _, _, hK, ⟨e⟩, hnat⟩ := h
   have hLV := le_normalizer_of_hyp1223 hH
   have hO2 := pCoreOf_le_centralizer_of_hyp1223 hH hred
-  have hn1 := one_le_of_card_eq_two_pow hK
+  have hn1 := one_le_of_card_field hK
   obtain ⟨-, -, hodd⟩ := SteinbergBM.five_core_quotient_center_odd hH.quasisimple
   obtain ⟨hU, hG⟩ := hG2 _ hH.quasisimple hodd K n hK hn1 (e.toMonoidHom.comp (autOnQuot hLV hO2))
     (e.surjective.comp (autOnQuot_surjective hLV hO2))

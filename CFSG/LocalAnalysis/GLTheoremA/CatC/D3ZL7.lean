@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.D3ZL6
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.HardMathSupport.Timmesfeld.ComponentBalance.I_11_3_TablesA_2
 
 set_option linter.unusedSectionVars false
 
@@ -56,7 +58,7 @@ theorem rho_mem_normalizer_iff (hK2 : ringChar K ≠ 2) (X : SL2 K) :
     have h5 := congrArg (fun Z : SL2 K => (Z : Matrix (Fin 2) (Fin 2) K) 1 1) h4
     simpa [Matrix.SpecialLinearGroup.coe_mul, coe_uSL, Matrix.mul_apply, Fin.sum_univ_two] using h5
   · intro h
-    refine mem_normalizer_of_forall_conj_mem _ fun u hu => ?_
+    refine mem_normalizer_of_forall_mem _ fun u hu => ?_
     obtain ⟨c, rfl⟩ := mem_Uk.1 hu
     have e : ρ 2 X * xUnit Tag.D4 K 2 c * (ρ 2 X)⁻¹ = ρ 2 (X * uSL c * X⁻¹) := by
       rw [map_mul, map_mul, map_inv, simpleRootSL2_uSL]
@@ -103,7 +105,7 @@ theorem coe_det10 (e₀ e₁ : SL2 K) :
 theorem rootDiagUnit_mem_normalizer_Uk (b : Fin Tag.D4.rank → Kˣ) (k : Fin Tag.D4.rank) :
     rootDiagUnit Tag.D4 b ∈ Subgroup.normalizer (Uk K k : Set (ModGL Tag.D4 K)) := by
   have := finite_modGL (τ := Tag.D4) (K := K)
-  refine mem_normalizer_of_forall_conj_mem (Uk K k) fun u hu => ?_
+  refine mem_normalizer_of_forall_mem (Uk K k) fun u hu => ?_
   obtain ⟨c, rfl⟩ := mem_Uk.1 hu
   rw [(root_diagonal_conjugation Tag.D4 K b).1 k c]
   exact xUnit_mem_Uk k _
@@ -181,7 +183,7 @@ theorem bar_mem_normalizer (hJ : J = {2} ∨ J = ({0, 1, 3} : Set (Fin Tag.D4.ra
       Subgroup.normalizer (Uk K ((d4Rho ^ ε) k) : Set (ModGL Tag.D4 K)) := by
   have := finite_modGL (τ := Tag.D4) (K := K)
   have hS := semiDirect_levi (K := K) J
-  refine mem_normalizer_of_forall_conj_mem _ fun u hu => ?_
+  refine mem_normalizer_of_forall_mem _ fun u hu => ?_
   obtain ⟨x₀, hx₀, rfl⟩ := bar_Uk_surj hJ hg hJρ hφP hφQ hφ3 hk u hu
   have hx₀' : x * x₀ * x⁻¹ ∈ Uk K k := (Subgroup.mem_normalizer_iff.1 hxk x₀).1 hx₀
   have hx₀M : x₀ ∈ parabolicLevi Tag.D4 K J := Lk_le_levi hk (Uk_le_Lk _ hx₀)
@@ -236,7 +238,7 @@ theorem levi_key_two (hK2 : ringChar K ≠ 2) (hg : g ∈ borelGroup Tag.D4 K)
   have hs₁M : s₁ ∈ parabolicLevi Tag.D4 K J := Lk_le_levi h2J hs₁
   have hs₂M : s₂ ∈ parabolicLevi Tag.D4 K J := Lk_le_levi h2J hs₂
   have hn₀ : s₀⁻¹ * hS.proj y * s₀ ∈ Subgroup.normalizer (Uk K 2 : Set (ModGL Tag.D4 K)) := by
-    refine mem_normalizer_of_forall_conj_mem _ fun u hu => ?_
+    refine mem_normalizer_of_forall_mem _ fun u hu => ?_
     obtain ⟨c, rfl⟩ := mem_Uk.1 hu
     obtain ⟨c', hc'⟩ := he c
     rw [hs₀def, hc']

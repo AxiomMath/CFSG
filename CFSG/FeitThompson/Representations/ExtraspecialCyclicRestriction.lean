@@ -7,6 +7,8 @@ import CFSG.FeitThompson.Representations.DirectSumOfSubrepresentations
 import CFSG.FeitThompson.Representations.CommutingOperatorFiniteScalarField
 import CFSG.FeitThompson.Representations.ExtraspecialCentralCharacterUniqueness
 import CFSG.FeitThompson.Foundations.CoprimeActionFittingFaithful
+import CFSG.Mathlib.GroupTheory.SemidirectProduct
+import CFSG.Mathlib.RepresentationTheory.Irreducible
 
 namespace CFSG.FeitThompson
 
@@ -50,14 +52,14 @@ theorem isIrreducible_comp_inl (hP : IsExtraspecial p P) [Finite H] [IsCyclic H]
       ρ (SemidirectProduct.inl (z : P)) w = (zeta z : k) • w) :
     Representation.IsIrreducible (ρ.comp (SemidirectProduct.inl : P →* P ⋊[φ] H)) := by
   classical
-  have hnormal : (SemidirectProduct.inl (φ := φ)).range.Normal := range_inl_normal
+  have hnormal : (SemidirectProduct.inl (φ := φ)).range.Normal := CFSG.instNormalRangeInl
   have hcyc : IsCyclic ((P ⋊[φ] H) ⧸ (SemidirectProduct.inl (φ := φ)).range) :=
     isCyclic_quotient_range_inl φ
   have := hirr
   have hPfin := hP.finite
   have hfd : FiniteDimensional k V :=
     ExtraspecialWeight.finiteDimensional_of_isIrreducible hirr
-  have hnt : Nontrivial V := nontrivial_of_isIrreducible ρ
+  have hnt : Nontrivial V := irreducible_module_nontrivial ρ
   set ρP : Representation k P V := ρ.comp (SemidirectProduct.inl : P →* P ⋊[φ] H) with hρP
   obtain ⟨n, σ, hbij, hσirr⟩ :=
     exists_bijective_coeLinearMap_isIrreducible (natCard_ne_zero_of_isExtraspecial hP hp) ρP

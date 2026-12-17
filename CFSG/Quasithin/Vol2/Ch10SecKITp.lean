@@ -6,6 +6,8 @@ public import CFSG.Quasithin.Vol2.Ch10SecKGA318
 public import CFSG.Quasithin.Vol2.Ch11SecA02Recog
 public import CFSG.Quasithin.Vol2.Ch11SecA11Bar
 public import CFSG.Quasithin.Vol2.Ch11SecA11Ord
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_6
 
 public section
 
@@ -13,11 +15,6 @@ namespace CFSG.Quasithin.Vol2.Ch10.SecB.C10KH
 
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.Quasithin.Vol2.Ch10.SecF
 open CFSG.Quasithin.Vol2.Ch11.SecA (oSL2 BarData)
-
-theorem isPSL_of_equiv {A B : Type} [Group A] [Group B] (e : A ≃* B) {k p f : ℕ}
-    (h : IsPSL k p f B) : IsPSL k p f A := by
-  obtain ⟨hadm, K, hF, hfin, hK, ⟨g⟩⟩ := h
-  exact ⟨hadm, K, hF, hfin, hK, ⟨e.trans g⟩⟩
 
 theorem isSL3_of_equiv {A B : Type} [Group A] [Group B] (e : A ≃* B) {q : ℕ}
     (h : IsSL3 q B) : IsSL3 q A := by
@@ -37,11 +34,11 @@ theorem card_dvd_of_sl3 {Y : Type} [Group Y] [Finite Y]
   have e2 : (2 ^ n) ^ 2 = 2 ^ (2 * n) := by rw [← pow_mul, mul_comm]
   have hI : Finset.Icc 2 3 = {2, 3} := by decide
   rcases hY with hY | ⟨K, _, _, hK, ⟨e⟩⟩
-  · rw [Ch11.SecA.card_of_isPSL (by norm_num) hY, hI, Finset.prod_insert (by decide),
+  · rw [H13.Ch4.L4314Row.card_of_isPSL (by norm_num) hY, hI, Finset.prod_insert (by decide),
       Finset.prod_singleton, show 3 * (3 - 1) / 2 = 3 by norm_num, e1, e2]
     refine Nat.div_dvd_of_dvd ?_
     have h1 : 2 ^ n - 1 ∣ 2 ^ (2 * n) - 1 :=
-      ⟨2 ^ n + 1, Ch11.SecA.two_pow_two_mul_sub_one n⟩
+      ⟨2 ^ n + 1, two_pow_double_sub_one n⟩
     exact ((Nat.gcd_dvd_right _ _).trans h1).trans
       (dvd_mul_of_dvd_right (dvd_mul_right _ _) _)
   · rw [Nat.card_congr (e.trans
@@ -63,15 +60,6 @@ theorem index_odd_of_sl3 {Y : Type} [Group Y] [Finite Y] (hn : 1 ≤ n)
     Nat.Even.sub_odd Nat.one_le_two_pow (Nat.even_pow.mpr ⟨even_two, by omega⟩) odd_one
   intro h3
   exact (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr (h3.trans h2))
-
-omit [Finite G] in
-theorem commutator_eq_top_of_perfect {K : Subgroup G} (h : ⁅K, K⁆ = K) :
-    _root_.commutator ↥K = ⊤ := by
-  have hmap : (_root_.commutator ↥K).map K.subtype = K := by
-    rw [_root_.commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
-      Subgroup.range_subtype, h]
-  apply Subgroup.map_injective K.subtype_injective
-  rw [hmap, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
 
 theorem exists_E9 {E : Subgroup (↥L ⧸ CFSG.pCore 2 ↥L)} (hE : IsElemAbelian 3 E)
     (hEc : Nat.card ↥E = 3 ^ 2) :

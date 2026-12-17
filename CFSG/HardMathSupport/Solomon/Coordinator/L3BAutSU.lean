@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3BAutSL
 public import CFSG.RankThree.PartTwo.KFacts.AutPSU
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -61,7 +63,7 @@ theorem sylowCentreInn_statedSU (h : UnitaryFieldData p f K) (hq : 2 < p ^ f)
   have : Fact p.Prime := ⟨h.prime⟩
   have hcard : Nat.card K = (p ^ f) ^ 2 := by rw [h.card, ← pow_mul, mul_comm]
   have hq3 : (p ^ f) % 3 = 2 := by omega
-  obtain ⟨ω, hω3, hω1⟩ := exists_primitive_cube_root K (by
+  obtain ⟨ω, hω3, hω1⟩ := exists_orderThree_ne_one K (by
     have h1 : (p ^ f) ^ 2 % 3 = 1 := by rw [Nat.pow_mod, hq3]
     have h2 : 0 < (p ^ f) ^ 2 := by positivity
     omega)

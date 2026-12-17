@@ -43,7 +43,7 @@ theorem statedClassicalModel_typeB2 (q : PrimePower) (hv : (LieTypeIndex.B 2 q).
     simpa [ValidLieTypeIndex.fieldOrder] using this
   refine ⟨⟨q.prime_p, q.exponent_pos, le_rfl, ?_⟩,
     ↥(ValidLieTypeIndex.fixedField ⟨.B 2 q, hv⟩), inferInstance,
-    finite_validIndex_fixedField _, ?_, ⟨e.trans (typeB2GroupEquivStatedProj q hv)⟩⟩
+    ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _, ?_, ⟨e.trans (typeB2GroupEquivStatedProj q hv)⟩⟩
   · intro h
     simp only [Prod.mk.injEq] at h
     omega

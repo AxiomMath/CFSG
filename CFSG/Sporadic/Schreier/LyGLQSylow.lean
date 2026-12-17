@@ -1,14 +1,16 @@
 module
 
 public import CFSG.Sporadic.Schreier.LySylow
-public import CFSG.Sporadic.Schreier.LyGLQCertificate
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import Certificates.Kernel.SporSch.Ly.GLQ2334
+public import CFSG.Sporadic.Schreier.LyCheckGLQ
+public meta import CFSG.Sporadic.Schreier.LyCheckGLQ
 
 public noncomputable section
 
 namespace CFSG.Sporadic.LySchreier
 
 open CFSG.Sporadic.Ly CFSG.Sporadic.LySchreier.Native
-open CFSG.Sporadic.Th (allIn_eq_true)
 open Certificates.certificate3085 (lySeed)
 
 @[expose] def gW : Array (List ℕ) := glqWords sTab
@@ -25,7 +27,7 @@ theorem glq_parts : gW.size = 256 ∧ (∀ x < 256, ∀ k ∈ gW[x]!, k < 3) ∧
       tm sTab p.1 p.2 = tm sTab p.2 p.1) ∧
     ∀ y ∈ gA, isInvoT (fmapY sTab gW y) = true →
       ∃ p ∈ gP, (fmapY sTab gW y)[p.1]! = p.1 ∧ (fmapY sTab gW y)[p.2]! = p.2 := by
-  have h := ly_glq_certificate
+  have h := CertificateChecks.KernelSporSch.LyGQF.facts
   unfold glqCertificate glqWithGens glqWithEnum glqWithTable glqWithWords glqChecks at h
   rw [← csArr_def, show sylowGens csArr = syGenArr from rfl,
     show sylowBFS syGenArr 256 = sBFS from rfl,
@@ -36,10 +38,10 @@ theorem glq_parts : gW.size = 256 ∧ (∀ x < 256, ∀ k ∈ gW[x]!, k < 3) ∧
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨hsz, hlt⟩, hev⟩, h1⟩, h3⟩, h5⟩, hA⟩, hI⟩, hP⟩, hF⟩ := h
   refine ⟨hsz, fun x hx k hk => ?_, fun x hx => ?_, h1, h3, h5, hA, hI, fun p hp => ?_,
     fun y hy hinv => ?_⟩
-  · have := (allIn_eq_true.1 hlt) x (Nat.zero_le _) hx
+  · have := (KS.PK.mth_allIn_iff.1 hlt) x (Nat.zero_le _) hx
     rw [List.all_eq_true] at this
     simpa using this k hk
-  · have := (allIn_eq_true.1 hev) x (Nat.zero_le _) hx
+  · have := (KS.PK.mth_allIn_iff.1 hev) x (Nat.zero_le _) hx
     simpa using this
   · have := (List.all_eq_true.1 hP) p hp
     simp only [Bool.and_eq_true, bne_iff_ne, ne_eq, beq_iff_eq] at this
@@ -124,7 +126,7 @@ theorem fmapY_autTriple (β : MulAut (lyS lySeed)) {x : ℕ} (hx : x < 256) :
 
 theorem isHomT_autTriple (β : MulAut (lyS lySeed)) : isHomT sTab (fmapY sTab gW (autTriple β)) = true := by
   unfold isHomT
-  simp only [Bool.and_eq_true, allIn_eq_true, decide_eq_true_eq, bne_iff_ne, ne_eq, beq_iff_eq]
+  simp only [Bool.and_eq_true, KS.PK.mth_allIn_iff, decide_eq_true_eq, bne_iff_ne, ne_eq, beq_iff_eq]
   refine ⟨⟨fun x _ hx => ?_, fun x hx1 hx => ?_⟩, fun a _ ha b _ hb => ?_⟩
   · rw [fmapY_autTriple β hx]
     exact sIdx_lt _
@@ -189,7 +191,7 @@ theorem isHomT_spec {f : Array ℕ} (h : isHomT sTab f = true) :
     (∀ x < 256, f[x]! < 256) ∧ (∀ x, 1 ≤ x → x < 256 → f[x]! ≠ 0) ∧
       ∀ a < 256, ∀ b < 256, f[stm a b]! = stm f[a]! f[b]! := by
   unfold isHomT at h
-  simp only [Bool.and_eq_true, allIn_eq_true, decide_eq_true_eq, bne_iff_ne, ne_eq,
+  simp only [Bool.and_eq_true, KS.PK.mth_allIn_iff, decide_eq_true_eq, bne_iff_ne, ne_eq,
     beq_iff_eq] at h
   obtain ⟨⟨h1, h2⟩, h3⟩ := h
   refine ⟨fun x hx => h1 x (Nat.zero_le _) (by omega), fun x hx1 hx => h2 x hx1 hx,
@@ -290,11 +292,6 @@ theorem autOfT_autTriple (β : MulAut (lyS lySeed)) :
   left_inv β := autOfT_autTriple β
   right_inv y := Subtype.ext (autTriple_autOfT y.2)
 
-theorem card_subtype_mem_list {α : Type*} [DecidableEq α] {l : List α} (hl : l.Nodup) :
-    Nat.card {x // x ∈ l} = l.length := by
-  rw [← List.toFinset_card_of_nodup hl, ← Nat.card_eq_finsetCard]
-  exact Nat.card_congr (Equiv.subtypeEquivRight fun x => List.mem_toFinset.symm)
-
 theorem gA_nodup : gA.Nodup := by
   rw [gA, glqAuts, glqCands]
   apply List.Nodup.filter
@@ -303,12 +300,12 @@ theorem gA_nodup : gA.Nodup := by
   exact List.Nodup.product (hl 0) (List.Nodup.product (hl 1) (hl 2))
 
 theorem card_mulAut_lyS : Nat.card (MulAut (lyS lySeed)) = 512 := by
-  rw [Nat.card_congr autEquiv, card_subtype_mem_list gA_nodup, glq_parts.2.2.2.2.2.2.1]
+  rw [Nat.card_congr autEquiv, natCard_subtype_mem_of_nodup gA_nodup, glq_parts.2.2.2.2.2.2.1]
 
 theorem sq_eq_one_iff_isInvoT (β : MulAut (lyS lySeed)) :
     β ^ 2 = 1 ↔ isInvoT (fmapY sTab gW (autTriple β)) = true := by
   unfold isInvoT
-  rw [allIn_eq_true]
+  rw [KS.PK.mth_allIn_iff]
   constructor
   · intro h x _ hx
     rw [beq_iff_eq, fmapY_autTriple β hx, fmapY_autTriple β (sIdx_lt _), sE_sIdx]
@@ -334,7 +331,7 @@ theorem card_involutory : Nat.card {β : MulAut (lyS lySeed) // β ^ 2 = 1} = 17
         exact (List.mem_filter.1 y.2).2⟩
       left_inv := fun β => Subtype.ext (autOfT_autTriple β.1)
       right_inv := fun y => Subtype.ext (autTriple_autOfT (List.mem_filter.1 y.2).1) }
-  rw [Nat.card_congr e, card_subtype_mem_list (gA_nodup.filter _), glq_parts.2.2.2.2.2.2.2.1]
+  rw [Nat.card_congr e, natCard_subtype_mem_of_nodup (gA_nodup.filter _), glq_parts.2.2.2.2.2.2.2.1]
 
 @[expose] def fourSub {G : Type*} [Group G] (u v : G) (hu : u * u = 1) (hv : v * v = 1)
     (huv : u * v = v * u) : Subgroup G where
@@ -435,7 +432,7 @@ theorem fixed_four_group (β : MulAut (lyS lySeed)) (hβ : β ^ 2 = 1) :
     · calc sE p.1 * sE p.2 * sE p.2 = sE p.2 * sE p.1 * sE p.2 := by rw [huv]
         _ = sE p.2 * (sE p.1 * sE p.2) := by group
   have hea : CFSG.IsElementaryAbelian 2 E := by
-    apply mk_ea
+    apply GH74.GLS.C3.Layer2.L5.isElementaryAbelian_of_comm_sq
     · intro x hx y hy
       rcases (hE y).1 hy with rfl | rfl | rfl | rfl
       · rw [one_mul, mul_one]

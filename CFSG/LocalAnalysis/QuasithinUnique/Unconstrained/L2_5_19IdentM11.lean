@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentOrd
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdGen
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19TabBasic
 public import CFSG.GH74.KGroups.M11
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -28,7 +30,7 @@ theorem IdentSetting.false_of_fixed_solvable
   have hα1 := Tab.quotAct_ne_one (Tab.quotProj e0) hπ hker hs.tN hs.quasi hs.comm
   let ρ : ↥K →* Q := (Tab.quotProj e0).comp (Subgroup.inclusion hKX)
   obtain ⟨hKsimple, a, b, hab⟩ := isKType_simple hs.ktype
-  have hKcenter : Subgroup.center ↥K = ⊥ := center_eq_bot_of_simple_nonab ⟨a, b, hab⟩
+  have hKcenter : Subgroup.center ↥K = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative ⟨a, b, hab⟩
   have hρinj : Function.Injective ρ := by
     rw [injective_iff_map_eq_one]
     intro k hk

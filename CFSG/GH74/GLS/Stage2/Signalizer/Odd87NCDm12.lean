@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87NCDm12Aux
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -14,17 +16,6 @@ open Subgroup CFSG CFSG.ABGLocalTools CFSG.GH74 CFSG.GH74.GLS CFSG.GH74.GLS.Stag
 section Res
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem NCDm12.resEq_of_le_m12 {x : G} {T : Subgroup G}
-    (hT : IsSylowOf 2 T (centralizer ({x} : Set G)))
-    (hle : oPrimeResidualOf 2 (centralizer ({x} : Set G)) ⊔ pPrimeCoreOf 2 (centralizer ({x} : Set G)) ≤
-      pPrimeCoreOf 2 (centralizer ({x} : Set G)) ⊔ Jx x ⊔ T) :
-    oPrimeResidualOf 2 (centralizer ({x} : Set G)) ⊔ pPrimeCoreOf 2 (centralizer ({x} : Set G)) =
-      pPrimeCoreOf 2 (centralizer ({x} : Set G)) ⊔ Jx x ⊔ T := by
-  refine le_antisymm hle (sup_le (sup_le le_sup_right ?_) ?_)
-  · exact le_sup_of_le_left (le_oPrimeResidualOf_of_perfect (P34.Jx_le_centralizer x)
-      (pLayerOf_two_perfect_P27 _))
-  · exact le_sup_of_le_left (le_oPrimeResidualOf_of_isPGroup' hT.le hT.isPGroup)
 
 end Res
 
@@ -82,7 +73,7 @@ theorem fullG_of_m12 {x : G} (hx2 : orderOf x = 2) (hM : M12NonCentral x) : P27.
     have hyle : zpowers y ≤ pPrimeCoreOf 2 (centralizer ({x} : Set G)) ⊔ Jx x ⊔ T :=
       ((Subgroup.zpowers_le).2 hyT).trans le_sup_right
     exact sup_le (sup_le hO hxle) (sup_le hKle hyle)
-  have hres := NCDm12.resEq_of_le_m12 hT hle
+  have hres := res_eq_of_le hT hle
   have hTQ : T ≤ pPrimeCoreOf 2 (centralizer ({x} : Set G)) ⊔ zpowers x ⊔ (K ⊔ zpowers y) := by
     rw [← hRO, hres]
     exact le_sup_right
@@ -92,11 +83,11 @@ theorem fullG_of_m12 {x : G} (hx2 : orderOf x = 2) (hM : M12NonCentral x) : P27.
     have h : x * k * x⁻¹ = k := by rw [hxK k hk]; group
     rwa [h]
   have hxn : x ∈ normalizer ((pPrimeCoreOf 2 (centralizer ({x} : Set G)) ⊔ K : Subgroup G) : Set G) :=
-    P27M12.mem_normalizer_of_involution hx2'
-      (P27M12.conj_mem_sup (fun o ho => TwoThin.pPrimeCoreOf_normalized _ hxC ho) hxK')
+    normalizer_of_stable hx2'
+      (keyRR_fwd (fun o ho => TwoThin.pPrimeCoreOf_normalized _ hxC ho) hxK')
   have hyn : y ∈ normalizer ((pPrimeCoreOf 2 (centralizer ({x} : Set G)) ⊔ K : Subgroup G) : Set G) :=
-    P27M12.mem_normalizer_of_involution hy2
-      (P27M12.conj_mem_sup (fun o ho => TwoThin.pPrimeCoreOf_normalized _ hyC ho) hKy)
+    normalizer_of_stable hy2
+      (keyRR_fwd (fun o ho => TwoThin.pPrimeCoreOf_normalized _ hyC ho) hKy)
   have hT₁n : fourSg x y ≤
       normalizer ((pPrimeCoreOf 2 (centralizer ({x} : Set G)) ⊔ K : Subgroup G) : Set G) :=
     (Subgroup.closure_le _).2 (Set.insert_subset_iff.2 ⟨hxn, Set.singleton_subset_iff.2 hyn⟩)
@@ -117,14 +108,14 @@ theorem fullG_of_m12 {x : G} (hx2 : orderOf x = 2) (hM : M12NonCentral x) : P27.
     have hmNJ : m ∈ pPrimeCoreOf 2 (centralizer ({x} : Set G)) ⊔ Jx x := sup_le_sup_left hKJ _ hm
     have hmJ : m ∈ Jx x :=
       inf_sup_le_of_normalizes (N := pPrimeCoreOf 2 (centralizer ({x} : Set G))) (J := Jx x) (T := T)
-        (C := centralizer ({x} : Set G)) (le_normalizer_pPrimeCoreOf_two _) (P34.Jx_le_centralizer x)
-        (le_normalizer_pLayerOf _) hT.le (TwoThin.card_pPrimeCoreOf_odd _) hT.isPGroup
+        (C := centralizer ({x} : Set G)) (Generic.BProg.B2.SD.TwoA7Geo.le_normalizer_pPrimeCoreOf' _) (Prop28.Jx_le_cen x)
+        (le_normalizer_pLayerOf _) hT.le (L52Two.odd_card_O _) hT.isPGroup
         (Subgroup.mem_inf.2 ⟨hmT, hmNJ⟩)
     exact Subgroup.mul_mem_sup ⟨hmT, hmJ⟩ hu
   have hinf : fourSg x y ⊓ Jx x = ⊥ := by
     have h := fourSg_inf_le_bot (N := pPrimeCoreOf 2 (centralizer ({x} : Set G))) (K := K)
-      (TwoThin.card_pPrimeCoreOf_odd _)
-      (fun k hk => le_normalizer_pPrimeCoreOf_two _ (hKC hk)) hx2' hy2 hxy hxK hKy hyK hxL
+      (L52Two.odd_card_O _)
+      (fun k hk => Generic.BProg.B2.SD.TwoA7Geo.le_normalizer_pPrimeCoreOf' _ (hKC hk)) hx2' hy2 hxy hxK hKy hyK hxL
     rw [eq_bot_iff]
     intro g hg
     obtain ⟨hg1, hg2⟩ := Subgroup.mem_inf.1 hg

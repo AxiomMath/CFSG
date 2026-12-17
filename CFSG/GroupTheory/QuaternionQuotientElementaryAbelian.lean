@@ -4,6 +4,7 @@ public import Mathlib.GroupTheory.SpecificGroups.Quaternion
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ChiefFactors.Core
 import CFSG.GroupTheory.KleinFourAutomorphism
 import TauCeti.GroupTheory.QuotientGroup.MulAut
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -460,11 +461,6 @@ theorem forall_commute_or_mul_self_eq_of_pow_three_eq_one [Finite G] {N : Subgro
     push Not at h
     exact forall_commute_of_pow_three_eq_one hZ2 hσ3 hσZ h
 
-theorem quaternionGroup_two_eq_one_or_eq_a_two_of_mul_self (x : QuaternionGroup 2)
-    (hx : x * x = 1) : x = 1 ∨ x = a 2 := by
-  revert x
-  decide
-
 theorem not_elementaryAbelian_of_card_eq_sixteen_of_quaternion_quotient [Finite G]
     {T N Z : Subgroup G} (π : ↥T →* QuaternionGroup 2) (hker : ∀ g : ↥T, π g = 1 → (g : G) ∈ N)
     (hZ : Nat.card Z ≤ 4) (hN2 : ∀ x ∈ N, x * x = 1 → x ∈ Z)
@@ -491,12 +487,12 @@ theorem not_elementaryAbelian_of_card_eq_sixteen_of_quaternion_quotient [Finite 
       · exact Subtype.ext (ha1.trans ((hiff.mp ha1).symm))
       · have hb1 : ¬ (b : QuaternionGroup 2) = 1 := fun hb => ha1 (hiff.mpr hb)
         have ha2 : (a : QuaternionGroup 2) = QuaternionGroup.a 2 := by
-          rcases quaternionGroup_two_eq_one_or_eq_a_two_of_mul_self (a : QuaternionGroup 2)
+          rcases quat_mul_self (a : QuaternionGroup 2)
             (hφ_sq a) with h | h
           · exact absurd h ha1
           · exact h
         have hb2 : (b : QuaternionGroup 2) = QuaternionGroup.a 2 := by
-          rcases quaternionGroup_two_eq_one_or_eq_a_two_of_mul_self (b : QuaternionGroup 2)
+          rcases quat_mul_self (b : QuaternionGroup 2)
             (hφ_sq b) with h | h
           · exact absurd h hb1
           · exact h

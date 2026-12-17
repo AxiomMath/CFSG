@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S153GFinal
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -18,12 +19,6 @@ open scoped commutatorElement
 section Tools
 
 variable {G : Type} [Group G]
-
-private theorem js0_mem_normalizer_commutator {g : G} {A B : Subgroup G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((⁅A, B⁆ : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hA hB ⊢
-  rw [Subgroup.map_commutator, hA, hB]
 
 private theorem js0_isMaxElemAbelian_of_le {S S₀ A' A₀ : Subgroup G} (hS₀ : S₀ ≤ S)
     (hA' : IsMaxElemAbelian S A') (hA'S₀ : A' ≤ S₀) (hA₀ : IsMaxElemAbelian S₀ A₀) :
@@ -78,7 +73,7 @@ theorem countJS0_of_narrow (hC : CountCentralizer) (hM : CountS0Max) : CountJS0 
   have hIL : I ≤ Subgroup.normalizer (L : Set G) := c.c27.normal
   have hIUI : I ≤ Subgroup.normalizer (UI153 T I : Set G) := le_normalizer_conjClosure _ I
   have hIU : I ≤ Subgroup.normalizer (UL153 T I L : Set G) := fun g hg =>
-    js0_mem_normalizer_commutator (hIUI hg) (hIL hg)
+    cf_mem_normalizer_commutator (hIUI hg) (hIL hg)
   have hIeq : I = L ⊔ Sgp153 T V₁ := c.I_eq
   have hOS : pCoreOf 2 I ≤ Sgp153 T V₁ := S153D.pCoreOf_le_Sgp153' hF
   have hOL : pCoreOf 2 I ≤ L ⊔ pCoreOf 2 (L ⊔ Sgp153 T V₁) := by
@@ -90,7 +85,7 @@ theorem countJS0_of_narrow (hC : CountCentralizer) (hM : CountS0Max) : CountJS0 
   have hIK : I ≤ Subgroup.normalizer
       ((I ⊓ Subgroup.centralizer (UL153 T I L : Set G) : Subgroup G) : Set G) := fun g hg =>
     Subgroup.inf_normalizer_le_normalizer_inf
-      ⟨Subgroup.le_normalizer hg, B2F.le_normalizer_centralizer hIU hg⟩
+      ⟨Subgroup.le_normalizer hg, B6.le_normalizer_centralizer hIU hg⟩
   have hK2 : IsPGroup 2 ↥(I ⊓ Subgroup.centralizer (UL153 T I L : Set G)) := hS2.to_le hKS
   have hKO : I ⊓ Subgroup.centralizer (UL153 T I L : Set G) ≤ pCoreOf 2 I :=
     le_pCoreOf_of_le_normalizer 2 inf_le_left hIK hK2

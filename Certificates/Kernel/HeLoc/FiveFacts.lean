@@ -7,6 +7,10 @@ public import CFSG.Certificates.Kernel.SporSch.PairHeCntSound
 public import CFSG.Certificates.Kernel.Misc.PermClosSound
 public import Certificates.Data.GrSLitL34HeldCenterCheck
 public import CFSG.Sporadic.Schreier.PairHeClassesBase
+import CFSG.Mathlib.Data.Bool.Basic
+import Certificates.Kernel.SporSch.HeT.Out2116
+import Certificates.Kernel.Sporadic.He.Order2112
+import CFSG.Shared.Certificates.Kernel.SporSch.HeT.Out2116
 
 public section
 
@@ -19,14 +23,6 @@ open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Certificates CFSG.Certifi
 open CFSG.Sporadic.HeldB CFSG.Sporadic.Schreier CFSG.RankThree.Native CFSG.RankThree.PartOne
 open CertificateChecks.KernelSpor CertificateChecks.KernelSporSch
 open CFSG.KC.Misc.Clos (allN_iff forall_of_chunks)
-
-theorem unpackGet {p x : Nat} (hx : x < 8330) : (unpack 8330 14 p)[x]! = pg 14 (mask 14) p x := by
-  rw [unpack, getElem!_pos _ x (by simpa using hx), Array.getElem_ofFn]
-
-theorem repF_of_rep {p : Nat} {u : Equiv.Perm (Fin 8330)} (h : Rep 8330 (unpack 8330 14 p) u) :
-    RepF 8330 (pg 14 (mask 14) p) u := fun x hx => by
-  rw [← unpackGet hx]
-  exact h ⟨x, hx⟩
 
 theorem arr_eq (j : Nat) (hj : j < 13) : heFiveArr j = unpack 8330 14 (FH.F j) := by
   have h := CFSG.KC.Misc.HexFlat.hexTable_sound FH.all j hj
@@ -64,7 +60,7 @@ theorem El_rep {Fv : Nat} (hF : nfValidK 5 HeC.LR Fv = true) : RepF 8330 (HeTc.n
 theorem El_mem {Fv : Nat} (hF : nfValidK 5 HeC.LR Fv = true) :
     El Fv ∈ heP := by
   rw [heP_eq_originalSubgroup]
-  exact nfElt_mem heChainArrays (chainCheckFacts heChain_check.1) heChain_valid.1
+  exact nfElt_mem heChainArrays (chainCheckFacts He2112.facts.1) heChain_valid.1
     (nfPtT_sound HeTc.tc hF).1
 
 theorem hF (j : Nat) (hj : j < 3) : nfValidK 5 HeC.LR (F j) = true := allN_spec kNF j hj
@@ -151,7 +147,7 @@ theorem faithful :
 
 theorem tree : TreeOK 3 600 C0.P C0.L := treeOK_of fun i hi h0 => by
   have h := allN_spec kTree i hi
-  rwa [beq_zero_false h0] at h
+  rwa [CFSG.tree_ne h0] at h
 
 theorem edges :
     ∀ i < 600, ∀ k < 3, E i k < 600 ∧

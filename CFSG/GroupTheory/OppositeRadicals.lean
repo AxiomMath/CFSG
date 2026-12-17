@@ -21,18 +21,6 @@ variable {G : Type*} [Group G]
   {V | IsRadicalPGroup p G₀ V ∧ Nat.card V = Nat.card Q ∧
     V ⊓ (G₀ ⊓ Subgroup.normalizer (Q : Set G)) = ⊥}
 
-theorem pCoreOf_map_of_injective {X Y : Type*} [Group X] [Group Y] (p : ℕ) (f : X →* Y)
-    (hf : Function.Injective f) (H : Subgroup X) :
-    CFSG.Open.pCoreOf p (H.map f) = (CFSG.Open.pCoreOf p H).map f := by
-  let e : H ≃* H.map f := H.equivMapOfInjective f hf
-  have hcore : (CFSG.pCore p H).map e.toMonoidHom = CFSG.pCore p (H.map f) :=
-    CFSG.pCore_map_iso p e
-  have hcomp : (H.map f).subtype.comp e.toMonoidHom = f.comp H.subtype := by
-    ext x
-    exact Subgroup.coe_equivMapOfInjective_apply H f hf x
-  unfold CFSG.Open.pCoreOf
-  rw [← hcore, Subgroup.map_map, Subgroup.map_map, hcomp]
-
 namespace IsRadicalPGroup
 
 theorem le {p : ℕ} {G₀ Q : Subgroup G} (h : IsRadicalPGroup p G₀ Q) : Q ≤ G₀ :=
@@ -225,21 +213,11 @@ section SubtypeTransport
 
 variable {X : Type*} [Group X] (C : Subgroup X)
 
-theorem map_subtype_normalizer_eq (S : Subgroup C) :
-    (Subgroup.normalizer (S : Set C)).map C.subtype =
-      C ⊓ Subgroup.normalizer (S.map C.subtype : Set X) := by
-  have hS : (S.map C.subtype).subgroupOf C = S :=
-    Subgroup.comap_map_eq_self_of_injective C.subtype_injective S
-  have h := Subgroup.subgroupOf_normalizer_eq (H := S.map C.subtype) (N := C)
-    (Subgroup.map_subtype_le S)
-  rw [hS] at h
-  rw [← h, Subgroup.subgroupOf_map_subtype, inf_comm]
-
 theorem pCoreOf_map_subtype_normalizer (p : ℕ) (S : Subgroup C) :
     (CFSG.Open.pCoreOf p (Subgroup.normalizer (S : Set C))).map C.subtype =
       CFSG.Open.pCoreOf p (C ⊓ Subgroup.normalizer (S.map C.subtype : Set X)) := by
-  rw [← pCoreOf_map_of_injective p C.subtype C.subtype_injective,
-    map_subtype_normalizer_eq C S]
+  rw [← LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLevi.pCoreOf_map_injective p C.subtype C.subtype_injective,
+    subgroup_normalizer_map C S]
 
 theorem isRadicalPGroup_top_map_subtype_iff (p : ℕ) (S : Subgroup C) :
     IsRadicalPGroup p (⊤ : Subgroup C) S ↔ IsRadicalPGroup p C (S.map C.subtype) := by
@@ -272,7 +250,7 @@ theorem mem_oppositePRadicals_map_subtype_iff (p : ℕ) (S V : Subgroup C) :
     · rw [Subgroup.card_map_of_injective C.subtype_injective,
         Subgroup.card_map_of_injective C.subtype_injective, hcard]
     · have hinf' : V ⊓ Subgroup.normalizer (S : Set C) = ⊥ := by simpa using hinf
-      rw [← map_subtype_normalizer_eq C S,
+      rw [← subgroup_normalizer_map C S,
         ← Subgroup.map_inf_eq V (Subgroup.normalizer (S : Set C)) C.subtype
           C.subtype_injective, hinf', Subgroup.map_bot]
   · rintro ⟨hrad, hcard, hinf⟩
@@ -281,7 +259,7 @@ theorem mem_oppositePRadicals_map_subtype_iff (p : ℕ) (S V : Subgroup C) :
         ← Subgroup.card_map_of_injective (f := C.subtype) (K := S) C.subtype_injective, hcard]
     · have hinf' : V.map C.subtype ⊓ (C ⊓ Subgroup.normalizer (S.map C.subtype : Set X)) =
           ⊥ := hinf
-      rw [← map_subtype_normalizer_eq C S,
+      rw [← subgroup_normalizer_map C S,
         ← Subgroup.map_inf_eq V (Subgroup.normalizer (S : Set C)) C.subtype
           C.subtype_injective,
         Subgroup.map_eq_bot_iff_of_injective (H := V ⊓ Subgroup.normalizer (S : Set C))

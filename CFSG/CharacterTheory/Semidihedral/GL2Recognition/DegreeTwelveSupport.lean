@@ -56,7 +56,7 @@ theorem finrank_invariants_top_eq_zero [Fintype G] [FiniteDimensional ℂ V]
     Module.finrank ℂ (Representation.invariants (ρ.comp (⊤ : Subgroup G).subtype)) = 0 := by
   have h := finrank_invariants_subgroup ρ ⊤
   have horth := (CFSG.irreducible_character_basis G).1 _ hχ _
-    (principal_mem_blocksIrr (G := G))
+    (DirectProduct.one_mem_blocksIrr (G := G))
   rw [ite_eq_right hne] at horth
   have hsum : ∑ x : (⊤ : Subgroup G), ρ.character (x : G) = ∑ g : G, ρ.character g :=
     Fintype.sum_equiv (Subgroup.topEquiv.toEquiv) _ _ fun _ => rfl

@@ -182,3 +182,28 @@ public theorem lemma5_3 {p : ℕ} [Fact p.Prime] [Finite S] (hS : IsPGroup p S)
   simpa using hk
 
 end CFSG.Glauberman
+
+namespace CFSG
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+public theorem basic_maximal_of_card {p : ℕ} (hp : p.Prime) {H P : Subgroup G}
+    (hP : IsPGroup p P) (_hPH : P ≤ H) {m : ℕ} (hm : Nat.card H = Nat.card P * m)
+    (hpm : Nat.Coprime p m) : ∀ Y : Subgroup G, Y ≤ H → IsPGroup p Y → P ≤ Y → Y = P := by
+  intro Y hYH hY hPY
+  have : Fact p.Prime := ⟨hp⟩
+  obtain ⟨a, ha⟩ := hY.exists_card_eq
+  obtain ⟨b, hb⟩ := hP.exists_card_eq
+  have h1 : p ^ a ∣ p ^ b * m := by
+    have := Subgroup.card_dvd_of_le hYH
+    rwa [ha, hm, hb] at this
+  have h2 : p ^ a ∣ p ^ b := Nat.Coprime.dvd_of_dvd_mul_right (Nat.Coprime.pow_left a hpm) h1
+  have h3 : p ^ b ∣ p ^ a := by
+    have := Subgroup.card_dvd_of_le hPY
+    rwa [ha, hb] at this
+  have hab : a = b :=
+    le_antisymm ((Nat.pow_dvd_pow_iff_le_right hp.one_lt).1 h2)
+      ((Nat.pow_dvd_pow_iff_le_right hp.one_lt).1 h3)
+  exact (Subgroup.eq_of_le_of_card_ge hPY (le_of_eq (by rw [ha, hb, hab]))).symm
+
+end CFSG

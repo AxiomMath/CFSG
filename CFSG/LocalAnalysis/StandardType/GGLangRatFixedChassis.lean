@@ -13,6 +13,7 @@ import CFSG.HardMathSupport.Timmesfeld.LangTorus.ComponentsExc
 import CFSG.RankThree.Chevalley.SteinbergBID4CentralKernel
 import CFSG.RankThree.PartOne.KE.E8D4Family
 import CFSG.RankThree.PartOne.KE.ThreeA1Group
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.Basic
 
 public section
 
@@ -60,22 +61,12 @@ theorem langRatFC_toMul_piT_sigma_pow_tmul {τ : Tag} {L : Type} [Field L]
   rw [langRatFC_sigmaT_pow_tmul, langRatFC_toMul_piT_tmul, langRatWRestrict_pow_coe, toMul_zsmul]
   congr 1
 
-private theorem langRatFC_exists_unit_pow_eq {L : Type} [Field L] [IsAlgClosed L] (u : Lˣ)
-    {c : ℕ} (hc : 0 < c) :
-    ∃ v : Lˣ, v ^ c = u := by
-  obtain ⟨z, hz⟩ := IsAlgClosed.exists_pow_nat_eq (u : L) hc
-  have hz0 : z ≠ 0 := by
-    rintro rfl
-    rw [zero_pow hc.ne'] at hz
-    exact (Units.ne_zero _) hz.symm
-  exact ⟨Units.mk0 z hz0, Units.ext (by simpa using hz)⟩
-
 private theorem langRatFC_tsc_divisible {τ : Tag} {L : Type} [Field L] [IsAlgClosed L]
     (Ψ : Set (Fin τ.rank → ℤ)) {c : ℕ} (hc : 0 < c)
     (t : TSc Ψ L) : ∃ z : TSc Ψ L, (c : ℤ) • z = t := by
   induction t using TensorProduct.inductionOn with
   | tmul γ u =>
-    obtain ⟨v, hv⟩ := langRatFC_exists_unit_pow_eq (Additive.toMul u) hc
+    obtain ⟨v, hv⟩ := ClassicalInvolution.ModelFacts.Levi.exists_unit_pow_eq (Additive.toMul u) hc
     refine ⟨γ ⊗ₜ[ℤ] Additive.ofMul v, ?_⟩
     have h : (c : ℤ) • Additive.ofMul v = u := by
       apply Additive.toMul.injective
@@ -307,7 +298,7 @@ theorem langRatFC_exists_unit_root_fixed {L : Type} [Field L] [IsAlgClosed L] [C
     (hqe : q = 2 ^ e) (u : Lˣ) (m n : ℕ) (hu : u ^ (q ^ n) = u) :
     ∃ v : Lˣ, v ^ (q ^ m) = u ∧ v ^ (q ^ n) = v := by
   have hqm : 0 < q ^ m := pow_pos (by rw [hqe]; positivity) m
-  obtain ⟨v, hv⟩ := langRatFC_exists_unit_pow_eq u hqm
+  obtain ⟨v, hv⟩ := ClassicalInvolution.ModelFacts.Levi.exists_unit_pow_eq u hqm
   refine ⟨v, hv, ?_⟩
   have h1 : (v ^ (q ^ n)) ^ (q ^ m) = v ^ (q ^ m) := by
     calc (v ^ (q ^ n)) ^ (q ^ m) = (v ^ (q ^ m)) ^ (q ^ n) := by
@@ -438,17 +429,6 @@ end Assembly
 
 section Final
 
-theorem langRatFC_isRoot_of_mem_rationalRoots
-    {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {p₀ : ℕ} (S : LangSetup τ L p₀)
-    {a : Fin τ.rank → Lˣ} (i : KernelComponent (rootCharHom a)) {γ : Fin τ.rank → ℤ}
-    (hγ : γ ∈ rationalRoots S.ρ (rootCharHom a) i) : IsRoot τ γ := by
-  obtain ⟨k, δ, hδ, rfl⟩ := hγ
-  induction k with
-  | zero => exact hδ.1.1
-  | succ k ih =>
-    rw [Function.iterate_succ_apply']
-    exact (S.frob.isRoot_iff _).2 ih
-
 theorem langRatFC_norm_factor_mem
     {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {p₀ : ℕ} (S : LangSetup τ L p₀)
     {Fr : L →+* L} (hFr : ∀ c, Fr c = c ^ S.D.q) (hΦ : S.D.Φ = Units.map (entrywiseHom Fr))
@@ -478,5 +458,34 @@ theorem langRatFC_norm_factor_mem
   exact this
 
 end Final
+
+end CFSG.StandardType.LangRat
+
+end
+
+namespace CFSG.StandardType.LangRat
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.HardMathSupport.Timmesfeld.LangTorus
+open CFSG.RankThree.Classical2
+open scoped MatrixGroups
+
+public theorem langRatB_mem_core
+    {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {p₀ : ℕ} (S : LangSetup τ L p₀)
+    {Ψ : Set (Fin τ.rank → ℤ)} {s ν : ℕ} (ψ : SL(ν, L) →* ModGL τ L)
+    (hψΨ : ψ.range ≤ rootSpan τ L Ψ) (Φ' : SL(ν, L) ≃* SL(ν, L))
+    (hFsψ : ∀ X, iterHom S.D.step s (ψ X) = ψ (Φ' X))
+    (hperf : Group.IsPerfect ↥(fixSubgroup Φ')) {D : SL(ν, L)} (hD : Φ' D = D) :
+    ψ D ∈ langRatFC_core S Ψ s := by
+  have hmem : ψ D ∈ (fixSubgroup Φ').map ψ := ⟨D, (mem_fixSubgroup Φ').2 hD, rfl⟩
+  refine (le_iSup₂ (f := fun (H : Subgroup (ModGL τ L)) (_ : H ≤ rootSpan τ L Ψ ∧
+    (∀ g ∈ H, iterHom S.D.step s g = g) ∧ Group.IsPerfect ↥H) => H) ((fixSubgroup Φ').map ψ)
+    ⟨?_, ?_, ?_⟩) hmem
+  · rintro _ ⟨X, -, rfl⟩
+    exact hψΨ ⟨X, rfl⟩
+  · rintro _ ⟨X, hX, rfl⟩
+    rw [hFsψ, (mem_fixSubgroup Φ').1 hX]
+  · rw [Subgroup.isPerfect_iff] at hperf ⊢
+    rw [← Subgroup.map_commutator, hperf]
 
 end CFSG.StandardType.LangRat

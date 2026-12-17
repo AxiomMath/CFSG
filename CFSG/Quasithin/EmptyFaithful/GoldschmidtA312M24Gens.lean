@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312ExtShapesExtra
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -13,24 +14,6 @@ open CFSG.Quasithin hiding lemma_1_2_1_one lemma_1_2_1_two lemma_1_2_4_exists le
 section Elementary
 
 variable {Γ : Type} [Group Γ]
-
-theorem comm_of_gens (s : Set Γ) (hc : ∀ g ∈ s, ∀ h ∈ s, g * h = h * g) :
-    ∀ x ∈ Subgroup.closure s, ∀ y ∈ Subgroup.closure s, x * y = y * x := by
-  have h1 : ∀ g ∈ s, ∀ y ∈ Subgroup.closure s, Commute g y := by
-    intro g hg y hy
-    induction hy using Subgroup.closure_induction with
-    | mem h hh => exact hc g hg h hh
-    | one => exact Commute.one_right g
-    | mul a b _ _ ha hb => exact ha.mul_right hb
-    | inv a _ ha => exact ha.inv_right
-  intro x hx y hy
-  have : Commute x y := by
-    induction hx using Subgroup.closure_induction with
-    | mem g hg => exact h1 g hg y hy
-    | one => exact Commute.one_left y
-    | mul a b _ _ ha hb => exact ha.mul_left hb
-    | inv a _ ha => exact ha.inv_left
-  exact this.eq
 
 theorem sq_of_gens (s : Set Γ) (hc : ∀ g ∈ s, ∀ h ∈ s, g * h = h * g)
     (hsq : ∀ g ∈ s, g * g = 1) : ∀ x ∈ Subgroup.closure s, x * x = 1 := by

@@ -49,7 +49,7 @@ theorem rank3II_23_3_of_centralizers [Finite G] {A I : Subgroup G} (P : Sylow 3 
     exact Subgroup.mem_subgroupOf.mp hy
   obtain ⟨i, hiI, hiB⟩ := hfuse B hBP hBe hB1
   set B' := B.map (MulAut.conj i).toMonoidHom
-  have hB'e : IsElemAbelian 3 B' := isElemAbelian_map hBe _
+  have hB'e : IsElemAbelian 3 B' := Quasithin.Vol2.Ch11.O10.isElemAbelian_map_hom hBe _
   have hB'1 : B' ≠ ⊥ := fun hb =>
     hB1 ((Subgroup.map_eq_bot_iff_of_injective B (MulAut.conj i).injective).mp hb)
   obtain ⟨B₀, hB₀B', hB₀⟩ := exists_le_card_three hB'e hB'1
@@ -81,7 +81,7 @@ theorem exists_conj_le_of_fusedIntoJ {I : Subgroup G} (hI : KFacts.KS21.ElemAbel
     intro x hx
     obtain ⟨y, hy, hyx⟩ := hB (Subgroup.mem_subgroupOf.mp hx)
     rwa [show y = x from Subtype.ext hyx] at hy
-  obtain ⟨x, hx⟩ := hI Q (B.subgroupOf I) hBQ (isElemAbelian_subgroupOf hBe I)
+  obtain ⟨x, hx⟩ := hI Q (B.subgroupOf I) hBQ (LocalAnalysis.GLTheoremB.MovingAround.l119_isElemAbelian_subgroupOf hBe I)
   refine ⟨x, x.2, ?_⟩
   rw [map_elemThompson_map_subtype]
   rintro _ ⟨b, hb, rfl⟩

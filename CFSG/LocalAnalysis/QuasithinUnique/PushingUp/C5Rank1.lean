@@ -3,6 +3,12 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.C5Core
 public import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.C5Squares
 public import CFSG.Quasithin.Background.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -63,7 +69,7 @@ theorem sqSub_centralizer_eq_bot [Finite G] {R H M₀ K : Subgroup G} {x : G}
     Subgroup.mem_centralizer_iff.mp ha.2 u (hUK hu)
   have hDR : Q ⊓ centralizer (K : Set G) ≤ R := inf_le_left.trans (h.Q_le_B.trans hBR)
   have hRD : R ≤ normalizer ((Q ⊓ centralizer (K : Set G) : Subgroup G) : Set G) := fun r hr =>
-    mem_normalizer_inf (hRQ hr) (mem_normalizer_centralizer (hRK hr))
+    mem_normalizer_inf_of_mem (hRQ hr) (mem_normalizer_centralizer_of_mem (hRK hr))
   refine eq_bot_of_noCommonNormal hC (sqSub_le_self.trans hDR)
     (sqSub_le_self.trans inf_le_right) (fun r hr => ?_) ?_ hHKR hM₀
   · exact conjSubgroup_eq_iff_mem_normalizer.mp (conjSubgroup_sqSub_of_mem_normalizer (hRD hr))
@@ -77,14 +83,14 @@ theorem inf_conj_centralizer_eq_bot {R H M₀ K : Subgroup G} {x : G}
   set D := Q ⊓ centralizer (K : Set G) with hDdef
   have hDR : D ≤ R := inf_le_left.trans (h.Q_le_B.trans hBR)
   have hRD : R ≤ normalizer (D : Set G) := fun r hr =>
-    mem_normalizer_inf (hRQ hr) (mem_normalizer_centralizer (hRK hr))
+    mem_normalizer_inf_of_mem (hRQ hr) (mem_normalizer_centralizer_of_mem (hRK hr))
   have hRDx : R ≤ normalizer ((conjSubgroup D x : Subgroup G) : Set G) := by
     intro r hr
     rw [← conjSubgroup_normalizer, mem_conjSubgroup_iff]
     exact hRD ((Subgroup.mem_normalizer_iff.mp hxR r).mp hr)
   have hxxD : x * x ∈ normalizer (D : Set G) := hRD hxx
   refine eq_bot_of_noCommonNormal hC (inf_le_left.trans hDR)
-    (inf_le_left.trans inf_le_right) (fun r hr => mem_normalizer_inf (hRD hr) (hRDx hr)) ?_ hHKR
+    (inf_le_left.trans inf_le_right) (fun r hr => mem_normalizer_inf_of_mem (hRD hr) (hRDx hr)) ?_ hHKR
     hM₀
   rw [← conjSubgroup_eq_iff_mem_normalizer, conjSubgroup_inf, conjSubgroup_conjSubgroup,
     conjSubgroup_eq_self hxxD, inf_comm]
@@ -167,10 +173,10 @@ theorem card_D_sup_conj [Finite G] (hq2 : 2 ≤ q) (hx : x ∈ normalizer (B : S
     (hDB : ∀ d ∈ D, ∀ b ∈ B, d * b = b * d) :
     Nat.card ↥(D ⊔ conjSubgroup U x) = Nat.card ↥Q := by
   have hDN : D ≤ normalizer ((conjSubgroup U x : Subgroup G) : Set G) :=
-    le_normalizer_of_commute fun d hd y hy => by
+    shift_le_normalizer_of_comm fun d hd y hy => by
       have := hDB d hd y (h.conj_le_B hx hy)
       exact this
-  have hUN : U ≤ normalizer (D : Set G) := le_normalizer_of_commute hDc
+  have hUN : U ≤ normalizer (D : Set G) := shift_le_normalizer_of_comm hDc
   have e1 := card_sup_mul_card_inf_of_le_normalizer hDN
   have e2 := card_sup_mul_card_inf_of_le_normalizer hUN
   rw [h.D_inf_conj hq2 hx hx1 hx2 hD hDB, card_conjSubgroup] at e1
@@ -187,9 +193,9 @@ theorem mem_B_decomp [Finite G] (hx : x ∈ normalizer (B : Set G))
     ∃ u' ∈ conjSubgroup U x, ∃ u₁ ∈ U, ∃ d ∈ D, a = u' * (u₁ * d) := by
   have hUxN : conjSubgroup U x ≤ normalizer (Q : Set G) := (h.conj_le_B hx).trans h.B_le_normQ
   have ha' : a ∈ conjSubgroup U x ⊔ Q := (h.sup_Q_conj hx hx2).symm ▸ ha
-  obtain ⟨u', hu', q₀, hq₀, rfl⟩ := mem_sup_of_le_normalizer hUxN ha'
+  obtain ⟨u', hu', q₀, hq₀, rfl⟩ := mem_sup_of_normalizer hUxN ha'
   rw [hD] at hq₀
-  obtain ⟨u₁, hu₁, d, hd, rfl⟩ := mem_sup_of_commute hDc hq₀
+  obtain ⟨u₁, hu₁, d, hd, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hDc hq₀
   exact ⟨u', hu', u₁, hu₁, d, hd, rfl⟩
 
 theorem mem_sup_of_sq_eq_one [Finite G] (hU2 : ∀ u ∈ U, u ^ 2 = 1) (hx : x ∈ normalizer (B : Set G))
@@ -233,7 +239,7 @@ theorem mem_sup_of_commute_B [Finite G] (hx : x ∈ normalizer (B : Set G))
   obtain ⟨u', hu', u₁, hu₁, d, hd, rfl⟩ := h.mem_B_decomp hx hx2 hD hDc haB
   have hbQ' := hbQ
   rw [hD] at hbQ'
-  obtain ⟨u₂, hu₂, d₂, hd₂, rfl⟩ := mem_sup_of_commute hDc hbQ'
+  obtain ⟨u₂, hu₂, d₂, hd₂, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hDc hbQ'
   have hu'B : u' ∈ B := h.conj_le_B hx hu'
   have hu₁B : u₁ ∈ B := h.U_le_B hu₁
   have hu₂B : u₂ ∈ B := h.U_le_B hu₂
@@ -269,7 +275,7 @@ theorem elemAb_le [Finite G] (hU2 : ∀ u ∈ U, u ^ 2 = 1) (hx : x ∈ normaliz
   by_cases hAQ : A ≤ Q
   · exact Or.inl hAQ
   right
-  obtain ⟨a, haA, haQ⟩ := IsConcreteLE.not_le_iff_exists.mp hAQ
+  obtain ⟨a, haA, haQ⟩ := not_le_iff_exists_mem_notMem.mp hAQ
   intro b hb
   by_cases hbQ : b ∈ Q
   · exact h.mem_sup_of_commute_B hx hx1 hx2 hD hDc hD2 hDB (hAB haA) haQ hbQ (hA.1 a haA b hb)

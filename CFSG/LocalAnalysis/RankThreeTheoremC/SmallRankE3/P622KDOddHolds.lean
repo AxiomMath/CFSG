@@ -40,7 +40,7 @@ theorem kFactFieldAutOddAt_holds
     have h2 : 2 ^ 1 ≤ 2 ^ Open.pRank 2 Q := Nat.pow_le_pow_right (by norm_num) h1
     omega
   have hrk : 2 ≤ Open.twoRank J :=
-    CFSG.Milestones.lr_nonabelian_simple_two_rank_lower_bound J hnonab
+    Assembly.LowTwoRank.two_le_twoRank J hnonab
       (CFSG.GH74.even_card_of_nonabelian_simple hnonab)
   have hSrk : Open.pRank 2 (S : Subgroup J) = Open.twoRank J :=
     (CFSG.SectionRank.pRank_sylow S).1

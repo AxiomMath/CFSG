@@ -40,33 +40,13 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
 namespace CFSG.HardMathSupport.RichardWeiss.Coordinator
 
 open Equiv Equiv.Perm
-
-theorem exists_derivedSeries_succ_eq (G : Type*) [Group G] [Finite G] :
-    ∃ n : ℕ, Subgroup.derivedSeries G (n + 1) = Subgroup.derivedSeries G n := by
-  by_contra h
-  push Not at h
-  have hlt : ∀ n, Nat.card (Subgroup.derivedSeries G (n + 1)) < Nat.card (Subgroup.derivedSeries G n) := by
-    intro n
-    have hle : Subgroup.derivedSeries G (n + 1) ≤ Subgroup.derivedSeries G n := by
-      rw [Subgroup.derivedSeries_succ]
-      exact Subgroup.commutator_le_left _ _
-    exact Subgroup.card_lt_of_lt (lt_of_le_of_ne hle (h n))
-  have hbound : ∀ n, Nat.card (Subgroup.derivedSeries G n) + n ≤ Nat.card G := by
-    intro n
-    induction n with
-    | zero => simp
-    | succ n ih =>
-      have := hlt n
-      omega
-  have h1 := hbound (Nat.card G + 1)
-  have h2 : 0 < Nat.card (Subgroup.derivedSeries G (Nat.card G + 1)) := Nat.card_pos
-  omega
 
 theorem derivedSeries_perm_eq_alternatingGroup {α : Type*} [Fintype α] [DecidableEq α]
     (h5 : 5 ≤ Fintype.card α) {n : ℕ} (hn : 1 ≤ n) :
@@ -87,7 +67,7 @@ theorem exists_not_isCyclic_isPGroup_alternatingGroup {p k : ℕ} (hp : p.Prime)
   have hp2' := hp.two_le
   set c : Perm (Fin p) := finRotate p with hcdef
   have hc : orderOf c = p := by
-    rw [hcdef, (isCycle_finRotate_of_le hp2').orderOf, support_finRotate_of_le hp2',
+    rw [hcdef, (isCycle_finRotate_of_le hp2').orderOf, supportFinset_finRotate_of_le hp2',
       Finset.card_univ, Fintype.card_fin]
   have hcsign : sign c = 1 := by
     rw [hcdef, sign_finRotate]

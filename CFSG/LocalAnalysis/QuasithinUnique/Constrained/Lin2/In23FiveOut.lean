@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In23FiveDefs
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In23FiveSp
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesBasic
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBSymplecticTwoKernel
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -57,28 +58,11 @@ theorem act_apply (K : Subgroup G) {T' : Subgroup G} (h : T' ≤ Subgroup.normal
     (h : T' ≤ Subgroup.normalizer (K : Set G)) : T' →* Outer ↥K :=
   (QuotientGroup.mk' (inner ↥K)).comp (act K h)
 
-theorem conj_injective_of_center_eq_bot {Q : Type*} [Group Q] (hZ : Subgroup.center Q = ⊥) :
-    Function.Injective (MulAut.conj : Q →* MulAut Q) := by
-  intro g h hgh
-  have : h⁻¹ * g ∈ Subgroup.center Q := by
-    rw [Subgroup.mem_center_iff]
-    intro z
-    have h1 := congrArg (fun φ : MulAut Q => φ z) hgh
-    simp only [MulAut.conj_apply] at h1
-    have h2 : g * z = h * z * h⁻¹ * g := by
-      calc g * z = (g * z * g⁻¹) * g := by group
-        _ = (h * z * h⁻¹) * g := by rw [h1]
-    calc z * (h⁻¹ * g) = h⁻¹ * (h * z * h⁻¹ * g) := by group
-      _ = h⁻¹ * (g * z) := by rw [h2]
-      _ = h⁻¹ * g * z := by group
-  rw [hZ, Subgroup.mem_bot] at this
-  exact (inv_mul_eq_one.mp this).symm
-
 theorem mem_ker_outAct_iff [Finite G] {K T' R₀ : Subgroup G} (hZ : Subgroup.center ↥K = ⊥)
     (h : T' ≤ Subgroup.normalizer (K : Set G)) (hT2 : IsPGroup 2 T') (hR₀K : R₀ ≤ K)
     (hR₀T : R₀ ≤ T') (hsyl : IsSylowTwoOf R₀ K) (t : T') :
     outAct K h t = 1 ↔ (t : G) ∈ R₀ ⊔ (T' ⊓ Subgroup.centralizer (K : Set G)) := by
-  have hinj := conj_injective_of_center_eq_bot hZ
+  have hinj := conj_injective_of_center_bot hZ
   constructor
   · intro ht
     have h1 : act K h t ∈ inner ↥K := (QuotientGroup.eq_one_iff _).mp ht

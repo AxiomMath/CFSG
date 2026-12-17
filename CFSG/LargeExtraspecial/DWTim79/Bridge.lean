@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.BridgeSetting
 public import CFSG.LargeExtraspecial.Timmesfeld.FStar
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -43,29 +44,24 @@ theorem isExtraspecialPGroup_iff_isExtraspecial2 {G : Type} [Group G] [Finite G]
       · exact CFSG.LocalAnalysis.ComponentInitial.ExtraspecialFixed.sq_mem_center
           (le_of_eq hcomm')
           (fun z hz => by
-            have h := CFSG.LocalAnalysis.ComponentInitial.ExtraspecialFixed.pow_two_eq_one_of_card_eq_two
+            have h := sq_eq_one_of_card_two
               hcard' (⟨z, hz⟩ : center ↥Q)
             simpa using congrArg Subtype.val h) y
     · rw [← hcomm']
       intro x hx
       exact Subgroup.subset_closure (Or.inl hx)
 
-theorem timmesfeldIsExtraspecial_iff_isExtraspecialPGroup (P : Type*) [Group P] :
-    timmesfeldIsExtraspecial P ↔ IsExtraspecialPGroup 2 P :=
-  ⟨fun h => ⟨h.1, h.2.1.trans h.2.2.1, h.2.2.1, h.2.2.2⟩,
-    fun h => ⟨h.1, h.2.1.trans h.2.2.1.symm, h.2.2.1, h.2.2.2⟩⟩
-
 theorem isExtraspecialPGroup_map_iff {H G : Type*} [Group H] [Group G] {p : ℕ}
     (K : Subgroup H) (f : H →* G) (hf : Function.Injective f) :
     IsExtraspecialPGroup p ↥(K.map f) ↔ IsExtraspecialPGroup p ↥K :=
-  ⟨fun h => isExtraspecialPGroup_of_mulEquiv
+  ⟨fun h => RankThree.PartOne.FixedRank36.isExtraspecialPGroup_of_equiv
       (Subgroup.equivMapOfInjective K f hf).symm h,
-    fun h => isExtraspecialPGroup_of_mulEquiv (Subgroup.equivMapOfInjective K f hf) h⟩
+    fun h => RankThree.PartOne.FixedRank36.isExtraspecialPGroup_of_equiv (Subgroup.equivMapOfInjective K f hf) h⟩
 
 theorem timmesfeldIsExtraspecial_of_isExtraspecial2_map {H G : Type} [Group H] [Group G]
     [Finite G] (K : Subgroup H) (f : H →* G) (hf : Function.Injective f)
     (h : IsExtraspecial2 (K.map f)) : timmesfeldIsExtraspecial K :=
-  (timmesfeldIsExtraspecial_iff_isExtraspecialPGroup K).mpr <|
+  (Bridge.timmesfeldIsExtraspecial_iff K).mpr <|
     (isExtraspecialPGroup_map_iff K f hf).mp <|
       (isExtraspecialPGroup_iff_isExtraspecial2 (K.map f)).mpr h
 

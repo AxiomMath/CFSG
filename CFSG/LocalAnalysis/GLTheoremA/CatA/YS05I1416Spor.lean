@@ -35,7 +35,7 @@ theorem i1416AltSmall {G : Type} [Group G] [Finite G] {p : ℕ} {X K J : Subgrou
     (hJ : GLAPComponent p (K ⊓ Subgroup.centralizer ({y} : Set G)) J)
     (hn : 5 ≤ n) (e : PSimple p K ≃* alternatingGroup (Fin n)) :
     ∃ m : ℕ, 5 ≤ m ∧ Nonempty (PSimple p J ≃* alternatingGroup (Fin m)) := by
-  have hyp' : IsPGroup p (Subgroup.zpowers y) := isPGroup_zpowers_of_pow_eq_one hyp
+  have hyp' : IsPGroup p (Subgroup.zpowers y) := ggIsPGroup_zpowers hyp
   have hJ' := glaPComponent_chevTransfer hp hyN hyp' hJ
   have hα : chevAut p K ⟨y, hyN⟩ ^ p = 1 := chevAut_pow_eq_one p K hyN hyp
   have hα1 : chevAut p K ⟨y, hyN⟩ ≠ 1 := fun h => hncent ((chevAut_eq_one_iff hp hK hyN).1 h)

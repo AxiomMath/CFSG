@@ -3,6 +3,12 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4AutB
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4EndS3
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4InputsEndS4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.ComponentClassification.PSL3FourExactModel
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -22,22 +28,22 @@ theorem isSylowTwoIn_inf_centralizer {S B : Subgroup G}
     isSylowTwoIn_of_not_dvd hSN P.isPGroup fun h =>
       P.not_dvd_index (h.trans (relIndex_dvd_index_of_le hSN))
   exact isSylowTwoIn_inf_of_normal hSN'
-    (fun c hc => mem_normalizer_of_forall_commute fun y hy =>
+    (fun c hc => normalizer_of_commute fun y hy =>
       (mem_centralizer_iff.mp hc y hy).symm)
-    fun n hn => mem_normalizer_centralizer hn
+    fun n hn => mem_normalizer_centralizer_of_mem_normalizer hn
 
 theorem exists_mul_mem_normalizer {B T : Subgroup G}
     (hT : IsSylowTwoIn T (centralizer (B : Set G))) {m : G} (hm : m ∈ normalizer (B : Set G)) :
     ∃ c ∈ centralizer (B : Set G), m * c ∈ normalizer (T : Set G) := by
   have hT2 : IsPGroup 2 T := isPGroup_of_isSylowTwoIn hT
   have hmC : m⁻¹ ∈ normalizer (centralizer (B : Set G) : Set G) :=
-    mem_normalizer_centralizer (inv_mem hm)
+    mem_normalizer_centralizer_of_mem_normalizer (inv_mem hm)
   have hVC : T.map (MulAut.conj m⁻¹).toMonoidHom ≤ centralizer (B : Set G) := by
     rintro _ ⟨t, ht, rfl⟩
     exact (mem_normalizer_iff.mp hmC t).mp (hT.1 ht)
   obtain ⟨c, hcC, hc⟩ := exists_conj_mem_of_isSylowTwoIn hT hVC (hT2.map _)
   refine ⟨c, hcC, ?_⟩
-  have h1 : (m * c)⁻¹ ∈ normalizer (T : Set G) := mem_normalizer_of_map_le_self (by
+  have h1 : (m * c)⁻¹ ∈ normalizer (T : Set G) := mem_normalizer_of_map_le (by
     rintro _ ⟨t, ht, rfl⟩
     have h2 := hc _ (mem_map_of_mem (MulAut.conj m⁻¹).toMonoidHom ht)
     convert h2 using 1
@@ -66,26 +72,12 @@ theorem exists_mem_normalizer_conj_eq {B T : Subgroup G} (hB : IsElemTwo B)
   calc (n * c)⁻¹ * a * (n * c) = c⁻¹ * (n⁻¹ * a * n) * c := by group
     _ = b := by rw [hnab, hcb]
 
-omit [Finite G] in
-private theorem card_eq_card_map_mul_card_inf_ker' {H : Type*} [Group H] (φ : G →* H)
-    (K : Subgroup G) : Nat.card K = Nat.card (K.map φ) * Nat.card (K ⊓ φ.ker : Subgroup G) := by
-  let ψ : K →* H := φ.comp K.subtype
-  have hrange : ψ.range = K.map φ := by rw [MonoidHom.range_comp, Subgroup.range_subtype]
-  have hker : Nat.card ψ.ker = Nat.card (K ⊓ φ.ker : Subgroup G) := by
-    refine Nat.card_congr
-      { toFun := fun x => ⟨((x : K) : G), x.1.2, x.2⟩
-        invFun := fun y => ⟨⟨y, y.2.1⟩, y.2.2⟩
-        left_inv := fun _ => rfl
-        right_inv := fun _ => rfl }
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup ψ.ker,
-    Nat.card_congr (QuotientGroup.quotientKerEquivRange ψ).toEquiv, hrange, hker]
-
 theorem card_sylow_eq {J P : Subgroup G}
     (hL34 : IsL34Type (J ⧸ Open.fusionZStar J)) (hP : IsSylowTwoIn P J)
     (hZ4 : Nat.card ↥(P ⊓ zStarIn J) = 4) : Nat.card P = 256 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨hPJ, T, hT⟩ := hP
-  obtain ⟨e⟩ := CatFactsSmall.nonempty_equiv_psl34_of_lieModel hL34
+  obtain ⟨e⟩ := EvenSporadicStandard.L34Q8.nonempty_equiv_S_of_lieModel hL34
   have hcardQ : Nat.card (J ⧸ Open.fusionZStar J) = 20160 := by
     rw [Nat.card_congr e.toEquiv, PSL3Four.card_S]
   have hsurj := QuotientGroup.mk'_surjective (Open.fusionZStar ↥J)
@@ -93,7 +85,7 @@ theorem card_sylow_eq {J P : Subgroup G}
     have h := Sylow.card_eq_multiplicity (T.mapSurjective hsurj)
     rw [Sylow.coe_mapSurjective] at h
     rw [h, hcardQ, show (20160 : ℕ) = 2 ^ 6 * 315 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two]
     simp [Nat.factorization_eq_zero_of_not_dvd (show ¬ 2 ∣ 315 by norm_num)]
   have h2 : Nat.card ↥((T : Subgroup J) ⊓ (QuotientGroup.mk' (Open.fusionZStar ↥J)).ker) = 4 := by

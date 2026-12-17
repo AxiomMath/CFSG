@@ -17,33 +17,15 @@ variable {C}
 
 end RootCertificate
 
-theorem g2Certificate_check : g2Certificate.check = true := by
-  exact Certificates.certificate113.1
-
-theorem f4Certificate_check : f4Certificate.check = true := by
-  exact Certificates.certificate113.2.1
-
-theorem d4Certificate_check : d4Certificate.check = true := by
-  exact Certificates.certificate113.2.2.1
-
-theorem e6Certificate_check : e6Certificate.check = true := by
-  exact Certificates.certificate113.2.2.2.1
-
-theorem e7Certificate_check : e7Certificate.check = true := by
-  exact Certificates.certificate113.2.2.2.2.1
-
-theorem e8Certificate_check : e8Certificate.check = true := by
-  exact Certificates.certificate113.2.2.2.2.2.1
-
 namespace Tag
 
 theorem rootCertificate_check : ∀ τ : Tag, τ.rootCertificate.check = true
-  | G2 => g2Certificate_check
-  | F4 => f4Certificate_check
-  | D4 => d4Certificate_check
-  | E6 => e6Certificate_check
-  | E7 => e7Certificate_check
-  | E8 => e8Certificate_check
+  | G2 => CertificateChecks.Batch113.g2Certificate_check
+  | F4 => CertificateChecks.Batch113.f4Certificate_check
+  | D4 => CertificateChecks.Batch113.d4Certificate_check
+  | E6 => CertificateChecks.Batch113.e6Certificate_check
+  | E7 => CertificateChecks.Batch113.e7Certificate_check
+  | E8 => CertificateChecks.Batch113.e8Certificate_check
 
 end Tag
 
@@ -66,57 +48,21 @@ variable {τ : Tag} (C : RootCertificate τ)
 
 end RootCertificate
 
-theorem g2Certificate_checkSigns : g2Certificate.checkSigns = true := by
-  exact Certificates.certificate113.2.2.2.2.2.2.1
-
-theorem f4Certificate_checkSigns : f4Certificate.checkSigns = true := by
-  exact Certificates.certificate113.2.2.2.2.2.2.2.1
-
-theorem d4Certificate_checkSigns : d4Certificate.checkSigns = true := by
-  exact Certificates.certificate113.2.2.2.2.2.2.2.2.1
-
-theorem e6Certificate_checkSigns : e6Certificate.checkSigns = true := by
-  exact Certificates.certificate113.2.2.2.2.2.2.2.2.2.1
-
-theorem e7Certificate_checkSigns : e7Certificate.checkSigns = true := by
-  exact Certificates.certificate113.2.2.2.2.2.2.2.2.2.2.1
-
-theorem e8Certificate_checkSigns : e8Certificate.checkSigns = true := by
-  exact Certificates.certificate113.2.2.2.2.2.2.2.2.2.2.2.1
-
-theorem g2Certificate_checkNodup : g2Certificate.checkNodup = true := by
-  exact Certificates.certificate113.2.2.2.2.2.2.2.2.2.2.2.2.1
-
-theorem f4Certificate_checkNodup : f4Certificate.checkNodup = true := by
-  exact Certificates.certificate113.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-
-theorem d4Certificate_checkNodup : d4Certificate.checkNodup = true := by
-  exact Certificates.certificate113.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-
-theorem e6Certificate_checkNodup : e6Certificate.checkNodup = true := by
-  exact Certificates.certificate113.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-
-theorem e7Certificate_checkNodup : e7Certificate.checkNodup = true := by
-  exact Certificates.certificate113.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-
-theorem e8Certificate_checkNodup : e8Certificate.checkNodup = true := by
-  exact Certificates.certificate113.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
-
 theorem Tag.rootCertificate_checkSigns : ∀ τ : Tag, τ.rootCertificate.checkSigns = true
-  | .G2 => g2Certificate_checkSigns
-  | .F4 => f4Certificate_checkSigns
-  | .D4 => d4Certificate_checkSigns
-  | .E6 => e6Certificate_checkSigns
-  | .E7 => e7Certificate_checkSigns
-  | .E8 => e8Certificate_checkSigns
+  | .G2 => CertificateChecks.Batch113.g2Certificate_checkSigns
+  | .F4 => CertificateChecks.Batch113.f4Certificate_checkSigns
+  | .D4 => CertificateChecks.Batch113.d4Certificate_checkSigns
+  | .E6 => CertificateChecks.Batch113.e6Certificate_checkSigns
+  | .E7 => CertificateChecks.Batch113.e7Certificate_checkSigns
+  | .E8 => CertificateChecks.Batch113.e8Certificate_checkSigns
 
 theorem Tag.rootCertificate_checkNodup : ∀ τ : Tag, τ.rootCertificate.checkNodup = true
-  | .G2 => g2Certificate_checkNodup
-  | .F4 => f4Certificate_checkNodup
-  | .D4 => d4Certificate_checkNodup
-  | .E6 => e6Certificate_checkNodup
-  | .E7 => e7Certificate_checkNodup
-  | .E8 => e8Certificate_checkNodup
+  | .G2 => CertificateChecks.Batch113.g2Certificate_checkNodup
+  | .F4 => CertificateChecks.Batch113.f4Certificate_checkNodup
+  | .D4 => CertificateChecks.Batch113.d4Certificate_checkNodup
+  | .E6 => CertificateChecks.Batch113.e6Certificate_checkNodup
+  | .E7 => CertificateChecks.Batch113.e7Certificate_checkNodup
+  | .E8 => CertificateChecks.Batch113.e8Certificate_checkNodup
 
 namespace Tag
 
@@ -164,3 +110,90 @@ theorem IsRoot.height_ne_zero {τ : Tag} {v : Fin τ.rank → ℤ} (hv : IsRoot 
     simpa using this
 
 end CFSG.Blueprint.Chevalley
+
+end
+
+namespace CFSG.HardMathSupport.Cooperstein.Coordinator.Survivors.Min
+open CFSG.Blueprint.Chevalley
+set_option linter.unusedSectionVars false
+set_option linter.unusedVariables false
+variable {K : Type} [Field K] [Finite K] [CharP K 2]
+
+public theorem finrank_adj78 : Module.finrank K (RootModule TwistTag.E6.tag K) = 78 := by
+  rw [Module.finrank_finsupp_self, ← Nat.card_eq_fintype_card, Nat.card_sum, Nat.card_fin,
+    Nat.card_eq_fintype_card (α := {v : Fin TwistTag.E6.tag.rank → ℤ // IsRoot TwistTag.E6.tag v}), card_isRoot]
+  rfl
+
+end CFSG.HardMathSupport.Cooperstein.Coordinator.Survivors.Min
+
+namespace CFSG.Blueprint.Chevalley
+variable {τ : Tag}
+
+public theorem cert_basis_table :
+    τ.rank ≤ τ.rootCertificate.roots.length ∧
+      (∀ j : Fin τ.rank, τ.rootCertificate.root j = Pi.single j 1) ∧
+      ∀ k < τ.rootCertificate.roots.length, ∀ i : Fin τ.rank,
+        τ.rootCertificate.image k i < τ.rootCertificate.roots.length ∧
+          τ.rootCertificate.root (τ.rootCertificate.image k i) =
+            reflect τ i (τ.rootCertificate.root k) := by
+  have h := τ.rootCertificate_check
+  simp only [RootCertificate.check, RootCertificate.checkBasis, RootCertificate.checkTable,
+    Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, List.mem_finRange, List.mem_range,
+    true_implies] at h
+  exact ⟨h.1.1.1, fun j => RootCertificate.eq_of_ofFn_beq (h.1.1.2 j),
+    fun k hk i => ⟨(h.2 k hk i).1, RootCertificate.eq_of_ofFn_beq (h.2 k hk i).2⟩⟩
+
+end CFSG.Blueprint.Chevalley
+
+namespace CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+open CFSG.Blueprint.Chevalley
+
+public theorem twE6_not_isRoot_of_not_mem {v : Fin Tag.E6.rank → ℤ} (h : v ∉ rootFinset Tag.E6) :
+    ¬IsRoot Tag.E6 v := fun hv => h (mem_rootFinset.2 hv)
+
+end CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+
+namespace CFSG.LieType.Steinberg.Minuscule.MinData
+open CFSG.Blueprint.Chevalley
+variable {τ : Tag}
+
+public theorem root_injOn {k l : ℕ} (hk : k < τ.rootCertificate.roots.length)
+    (hl : l < τ.rootCertificate.roots.length)
+    (h : τ.rootCertificate.root k = τ.rootCertificate.root l) : k = l := by
+  have hn := τ.rootCertificate_checkNodup
+  simp only [RootCertificate.checkNodup, decide_eq_true_eq] at hn
+  exact List.inj_on_of_nodup_map hn (List.mem_range.2 hk) (List.mem_range.2 hl)
+    (congrArg List.ofFn h)
+
+end CFSG.LieType.Steinberg.Minuscule.MinData
+
+namespace CFSG.LieType.Steinberg.Adjoint
+open CFSG.Blueprint.Chevalley
+variable {τ : Tag}
+
+public theorem root_simple (j : Fin τ.rank) : τ.rootCertificate.root j = Pi.single j 1 :=
+  Blueprint.Chevalley.cert_basis_table.2.1 j
+
+end CFSG.LieType.Steinberg.Adjoint
+
+namespace CFSG.LieType.Chevalley.RootWalk
+open CFSG.Blueprint.Chevalley
+variable {τ : Tag}
+
+public theorem rootCertificate_image_lt {k : ℕ} (hk : k < τ.rootCertificate.roots.length)
+    (i : Fin τ.rank) : τ.rootCertificate.image k i < τ.rootCertificate.roots.length :=
+  (Blueprint.Chevalley.cert_basis_table.2.2 k hk i).1
+
+end CFSG.LieType.Chevalley.RootWalk
+
+namespace CFSG.LieType.Chevalley.RootWalk
+open CFSG.Blueprint.Chevalley
+variable {τ : Tag}
+
+public theorem rootCertificate_root_image {k : ℕ} (hk : k < τ.rootCertificate.roots.length)
+    (i : Fin τ.rank) :
+    τ.rootCertificate.root (τ.rootCertificate.image k i) =
+      reflect τ i (τ.rootCertificate.root k) :=
+  (Blueprint.Chevalley.cert_basis_table.2.2 k hk i).2
+
+end CFSG.LieType.Chevalley.RootWalk

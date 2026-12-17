@@ -2,6 +2,10 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer1.BkIv81Core
 public import CFSG.GH74.GLS.C3.Layer1.Back112Lift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -59,7 +63,7 @@ theorem pPrimeCoreOf_le_gammaIn {L M V : Subgroup G} (hLn : ∀ m ∈ M, ∀ l �
   have hEN : E ≤ normalizer (pPrimeCoreOf 2 L : Set G) := fun e he =>
     U1a.mem_normalizer_pPrimeCoreOf hLn (hVM (hEV he))
   have hcop : Nat.Coprime 2 (Nat.card (pPrimeCoreOf 2 L)) :=
-    Nat.coprime_two_left.mpr (TwoThin.card_pPrimeCoreOf_odd L)
+    Nat.coprime_two_left.mpr (Stage2.Signalizer.L52Two.odd_card_O L)
   have hgen := CFSG.SignalizerFunctor.Helpers.elementary_abelian_centralizer_generation 2 1
     Nat.prime_two E (pPrimeCoreOf 2 L) hEel (by simpa using hE4) hEN hcop
   rw [← hgen]
@@ -85,14 +89,14 @@ theorem pPrimeCoreOf_le_gammaIn {L M V : Subgroup G} (hLn : ∀ m ∈ M, ∀ l �
   have hcent : centralizer (S : Set G) ≤ normalizer (S : Set G) :=
     Subgroup.centralizer_le_normalizer (S : Set G)
   intro x hx
-  exact le_gammaIn hSV hS1 ⟨hcent hx.2, TwoThin.pPrimeCoreOf_le L hx.1⟩
+  exact le_gammaIn hSV hS1 ⟨hcent hx.2, Stage2.Bender.Thm2.L128.pPrimeCoreOf_le L hx.1⟩
 
 theorem inf_CMK_eq_bot {L M V : Subgroup G} (hLn : ∀ m ∈ M, ∀ l ∈ L, m * l * m⁻¹ ∈ L)
     (hV2 : IsPGroup 2 ↥V) (hVM : V ≤ M) (hV : 2 ≤ pRank 2 ↥V) (hΓ : gammaIn L V ≠ L) :
     V ⊓ CMK M L = ⊥ := by
   by_contra hne
   have hW2 : IsPGroup 2 ↥(V ⊓ CMK M L) := hV2.to_inf_left
-  obtain ⟨c, hc, hc2⟩ := exists_orderOf_two_of_ne_bot hW2 hne
+  obtain ⟨c, hc, hc2⟩ := ABGTheoremB.exists_orderOf_eq_two hW2 hne
   have hcV : c ∈ V := hc.1
   have hcC : c ∈ CMK M L := hc.2
   have hZ : zpowers c ≤ V := zpowers_le.mpr hcV
@@ -107,7 +111,7 @@ theorem inf_CMK_eq_bot {L M V : Subgroup G} (hLn : ∀ m ∈ M, ∀ l ∈ L, m *
     (fun q hq k hk => hLn q (hVM (hZ hq)) k hk)
     (fun q hq k hk => (U1a.mem_CMK_iff.1 (hZC hq)).2.2.2 k hk) hl
   have hc'N : c' ∈ normalizer ((zpowers c : Subgroup G) : Set G) :=
-    mem_normalizer_of_commute hc'cent
+    normalizer_of_commute hc'cent
   have h1 : c' ∈ gammaIn L V := le_gammaIn hZ hZ1 ⟨hc'N, hc'L⟩
   have h2 : c'⁻¹ * l ∈ pPrimeCoreOf 2 L := by
     have := (pPrimeCoreOf 2 L).inv_mem hc'O

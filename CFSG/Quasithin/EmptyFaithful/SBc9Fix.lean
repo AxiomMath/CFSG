@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.SBc9Heart
 import CFSG.LieType.SteinbergBRSmallAltSylow
 import CFSG.Quasithin.Background.B6Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -11,8 +12,8 @@ namespace CFSG.Quasithin
 namespace SBc9
 
 open CFSG.QuasithinUnique
-open CFSG.LieType.SteinbergBR.SmallAlt
-  (a6P a6P_mul a6P_inv a6P_one a6P_sign a6P_injective finSubgroup card_finSubgroup card_alternating)
+open CFSG.LieType.SteinbergBR.SmallAlt (a6P a6P_mul a6P_inv a6P_one a6P_sign a6P_injective
+  finSubgroup card_finSubgroup)
 
 section Standard
 
@@ -23,9 +24,6 @@ private theorem std_fixed_check :
       (∀ g : Fin 8, ∀ i j : Fin 6, x' ((a6P g)⁻¹ i) - x' i = x' ((a6P g)⁻¹ j) - x' j) →
       (∀ i j, x i = x j) ∨ (∀ i j, x' i = x' j) ∨ (∀ i j, x i - x' i = x j - x' j) := by
   decide +kernel
-
-private theorem sum_eq_zero_of_mem (x : ↥(evenWeight 6)) : ∑ i, (x : Fin 6 → ZMod 2) i = 0 := by
-  simpa [evenWeight] using x.2
 
 private theorem heartAct_mk_eq_iff (σ : Equiv.Perm (Fin 6)) (x : ↥(evenWeight 6)) :
     heartAct σ (QuotientAddGroup.mk x : AltHeart 6) = QuotientAddGroup.mk x ↔
@@ -48,8 +46,8 @@ private theorem std_fixed_le_one {c e : AltHeart 6}
     c = 0 ∨ e = 0 ∨ c = e := by
   obtain ⟨x, rfl⟩ := QuotientAddGroup.mk_surjective c
   obtain ⟨x', rfl⟩ := QuotientAddGroup.mk_surjective e
-  have key := std_fixed_check (x : Fin 6 → ZMod 2) (x' : Fin 6 → ZMod 2) (sum_eq_zero_of_mem x)
-    (sum_eq_zero_of_mem x') (fun g => (heartAct_mk_eq_iff (a6P g) x).mp (hc g))
+  have key := std_fixed_check (x : Fin 6 → ZMod 2) (x' : Fin 6 → ZMod 2) (H13.A6Coc.sum_eq_zero_of_mem x)
+    (H13.A6Coc.sum_eq_zero_of_mem x') (fun g => (heartAct_mk_eq_iff (a6P g) x).mp (hc g))
     (fun g => (heartAct_mk_eq_iff (a6P g) x').mp (he g))
   rcases key with h | h | h
   · exact Or.inl ((mk_eq_zero_iff x).mpr h)
@@ -67,7 +65,7 @@ private theorem card_stdP : Nat.card stdP = 8 :=
     (Equiv.Perm.mem_alternatingGroup).2 (a6P_sign i)
 
 private theorem card_alt6 : Nat.card (alternatingGroup (Fin 6)) = 8 * 45 := by
-  have := card_alternating (m := 6) (by norm_num)
+  have := card_alt_two_mul_factorial (m := 6) (by norm_num)
   rw [show Nat.factorial 6 = 720 by decide] at this
   omega
 

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTPAssembly
 public import CFSG.LocalAnalysis.StandardType.GGTPWeight
 public import CFSG.LocalAnalysis.StandardType.GGTPLift
 public import CFSG.LocalAnalysis.StandardType.GGTPRowData
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -12,19 +13,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-private theorem ggTP_charP_two {K : Type} [Field K] [Finite K] {n : ℕ} (_hn : 1 ≤ n)
-    (hK : Nat.card K = 2 ^ n) : CharP K 2 := by
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨m, hprime, hm⟩ := FiniteField.card K (ringChar K)
-  have hcard : Fintype.card K = 2 ^ n := by rw [← Nat.card_eq_fintype_card]; exact hK
-  rw [hcard] at hm
-  have hdvd : ringChar K ∣ 2 ^ n := by
-    rw [hm]
-    exact dvd_pow_self _ m.pos.ne'
-  have hrc : ringChar K = 2 :=
-    (Nat.prime_dvd_prime_iff_eq hprime Nat.prime_two).mp (Nat.Prime.dvd_of_dvd_pow hprime hdvd)
-  exact hrc ▸ ringChar.charP K
 
 private theorem ggTP_natural_rep {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K]
     (X : Subgroup (GL ι K)) :
@@ -44,7 +32,7 @@ private theorem ggTP_false_linear {G : Type} [Group G] [Finite G] {J K' : Subgro
   obtain ⟨ι, _, _, K, _, _, H, ⟨eK⟩, hι, hchar, hZ⟩ := ggTPRowData hrow h3K hhK
   obtain ⟨X, π, hXH, hπ, hker⟩ := ggTPLift H hZ hJK eK hJ hZJ
   obtain ⟨Kf, _, _, hKf, ⟨eJ⟩⟩ := hhJ
-  have : CharP Kf 2 := ggTP_charP_two hn hKf
+  have : CharP Kf 2 := ASVolI.burnsideB49_charP_two hn hKf
   have h3Kf : 3 ∣ Nat.card Kf - 1 := by rw [hKf]; exact h3
   obtain ⟨ρ, hρ⟩ := ggTP_natural_rep X
   have hπ' : Function.Surjective (eJ.toMonoidHom.comp π) := eJ.surjective.comp hπ
@@ -70,7 +58,7 @@ private theorem ggTP_false_unitary {G : Type} [Group G] [Finite G] {J K' : Subgr
   obtain ⟨X, π, hXH, hπ, hker⟩ := ggTPLift H hZ hJK eK hJ hZJ
   obtain ⟨Kf, _, _, hKf, ⟨eJ⟩⟩ := hhJ
   have : CharP Kf 2 := by
-    refine ggTP_charP_two (n := 2 * n) (by omega) ?_
+    refine ASVolI.burnsideB49_charP_two (n := 2 * n) (by omega) ?_
     rw [hKf, ← pow_mul, Nat.mul_comm]
   obtain ⟨ρ, hρ⟩ := ggTP_natural_rep X
   have hπ' : Function.Surjective (eJ.toMonoidHom.comp π) := eJ.surjective.comp hπ

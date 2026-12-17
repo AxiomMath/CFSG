@@ -8,6 +8,7 @@ public import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.Quasithin.Background.E1Sec7
 public import CFSG.SignalizerFunctorTheorem.Quadratic.Invariance
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -306,7 +307,7 @@ theorem img_pCoreOf (hC : IsPGroup 2 ↥(J ⊓ centralizer (E : Set G))) :
     have hP2 : IsPGroup 2 P := hP'.map J.subtype
     have hPn : J ≤ normalizer (P : Set G) := by
       intro j hj
-      apply E1.mem_normalizer_of_conj_mem
+      apply mem_normalizer_of_forall
       intro y hy
       obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.1 hy
       refine Subgroup.mem_map.2 ⟨⟨j, hj⟩ * x * ⟨j, hj⟩⁻¹, ?_, rfl⟩
@@ -327,3 +328,21 @@ end ModDataE
 end CFSG.LocalAnalysis.WeakClosure81
 
 end
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open CFSG.SignalizerFunctorTheorem.Quadratic
+open CFSG.Quasithin
+open Subgroup
+
+public theorem w183_fourbig_cj_conjSubgroup {W : Type} [AddCommGroup W] [Module (ZMod 2) W]
+    (y : LGL 2 W) (B : Subgroup (LGL 2 W)) : cj y (conjSubgroup B y) = B := by
+  ext x
+  rw [mem_cj, mem_conjSubgroup_iff]
+  constructor
+  · intro h
+    rwa [show y * (y⁻¹ * x * y) * y⁻¹ = x from by group] at h
+  · intro hx
+    rw [show y * (y⁻¹ * x * y) * y⁻¹ = x from by group]
+    exact hx
+
+end CFSG.LocalAnalysis.WeakClosure81

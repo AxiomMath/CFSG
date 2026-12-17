@@ -15,6 +15,9 @@ import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalORigidMinusFac
 import CFSG.LocalAnalysis.SeitzReduction.F4PilotMainGraphOmegaMinusPiecesOrders
 import CFSG.LocalAnalysis.SeitzReduction.F4PilotMainGraphOmegaPlusPiecesOrders
 import CFSG.LieType.SemisimpleCentralizers.HeldSLFacts
+import CFSG.Mathlib.Algebra.CharP.Two
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -36,7 +39,7 @@ private theorem false_of_rankOneOrder_of_lowOrder {m N N' : ℕ} (h : RankOneOrd
     (h' : LowOrder m N') : False := by
   obtain ⟨hN, ⟨r, hr, hm⟩, hp⟩ := h
   obtain ⟨h3, ⟨r', hr', hm'⟩, hb, -⟩ := h'
-  have hNN : N = N' := eq_of_two_pow_mul_odd hr hr' (hm.symm.trans hm')
+  have hNN : N = N' := eq_of_pow_mul_odd hr hr' (hm.symm.trans hm')
   subst hNN
   obtain ⟨p, hp, hpm⟩ := hp (by omega)
   have := hb p (2 * N) hp (by omega) hpm
@@ -95,7 +98,7 @@ private theorem lowOrder_of_profile {m N : ℕ} {Z : ℕ → Prop} (h : Profile 
 
 private theorem le_of_dvd_pow_sub_one {p j f a : ℕ} (hp : IsPrimitivePrimeDivisor p j)
     (hj : 0 < j) (hf : 0 < f) (ha : 0 < a) (h : p ∣ (2 ^ f) ^ a - 1) : j ≤ f * a :=
-  Nat.le_of_dvd (Nat.mul_pos hf ha) ((PrimDiv.dvd_pow_sub_one_iff hp hj f a).mp h)
+  Nat.le_of_dvd (Nat.mul_pos hf ha) ((SeitzReduction.RankOne.LieTwo.ppd_dvd_pow_sub_one_iff hp hj f a).mp h)
 
 private theorem le_of_dvd_pow_add_one {p j f a : ℕ} (hp : IsPrimitivePrimeDivisor p j)
     (hj : 0 < j) (hf : 0 < f) (ha : 0 < a) (h : p ∣ (2 ^ f) ^ a + 1) : j ≤ 2 * (f * a) :=
@@ -106,7 +109,7 @@ private theorem lowOrder_of_isOmegaPlus_four {X : Type} [Group X] {k : ℕ} (hk 
   have h4 : (4 : ℕ) ^ k = (2 ^ k) ^ 2 := by rw [← pow_mul, mul_comm k 2, pow_mul]; norm_num
   rw [Om8Excl.card_isOmegaPlus_four hk h, mul_pow, h4]
   refine lowOrder_of_mul (odd_pow_sub_one (by omega) two_pos).pow (by omega)
-    (dvd_pow (CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.three_dvd_two_pow_sq_sub_one k)
+    (dvd_pow (three_dvd_sq_sub_one k)
       two_ne_zero) fun p j hp hj hpF => ?_
   exact le_of_dvd_pow_sub_one hp hj (by omega) two_pos (hp.prime.dvd_of_dvd_pow hpF)
 
@@ -126,7 +129,7 @@ private theorem lowOrder_of_isSLn_three {X : Type} [Group X] {k : ℕ} (hk : 2 �
   refine lowOrder_of_mul ((odd_pow_sub_one (by omega) two_pos).mul
       (odd_pow_sub_one (by omega) three_pos)) (by omega)
     (dvd_mul_of_dvd_left
-      (CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.three_dvd_two_pow_sq_sub_one k) _)
+      (three_dvd_sq_sub_one k) _)
     fun p j hp hj hpF => ?_
   rcases hp.prime.dvd_mul.mp hpF with h2 | h3
   · exact (le_of_dvd_pow_sub_one hp hj (by omega) two_pos h2).trans (by omega)
@@ -138,7 +141,7 @@ private theorem lowOrder_two_three_four {f F₃ : ℕ} (hf : 1 ≤ f) (hF₃ : O
   refine lowOrder_of_mul (((odd_pow_sub_one (by omega) two_pos).mul hF₃).mul
       (odd_pow_sub_one (by omega) four_pos)) (by omega)
     (dvd_mul_of_dvd_left (dvd_mul_of_dvd_left
-      (CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.three_dvd_two_pow_sq_sub_one f) _) _)
+      (three_dvd_sq_sub_one f) _) _)
     fun p j hp hj hpF => ?_
   rcases hp.prime.dvd_mul.mp hpF with h23 | h4
   · rcases hp.prime.dvd_mul.mp h23 with h2 | h3
@@ -169,7 +172,7 @@ private theorem lowOrder_of_isSUn_four {X : Type} [Group X] {a : ℕ} (ha : 1 �
 private theorem lowOrder_of_isOmegaMinus_six {X : Type} [Group X] {k : ℕ} (hk : 1 ≤ k)
     (h : IsOmegaMinus X 6 k) : LowOrder (Nat.card X) (k * 6) := by
   obtain ⟨-, K, _, _, b, c, hKcard, hirr, ⟨e⟩⟩ := h
-  have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hKcard
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hKcard
   have hv : ∃ v, CFSG.LieType.Universal.Spin.quadMinus 3 K b c v ≠ 0 := by
     let P := CFSG.ClassicalGroups.Orthogonal.minusPair K b c (⟨0, by norm_num⟩ : Fin (3 - 1))
     refine ⟨P.e + P.f, ?_⟩
@@ -192,7 +195,7 @@ private theorem lowOrder_of_isSLn_four {X : Type} [Group X] {k : ℕ} (hk : 1 �
 private theorem lowOrder_of_isOmegaPlus_six {X : Type} [Group X] {k : ℕ} (hk : 2 ≤ k)
     (h : IsOmegaPlus X 6 k) : LowOrder (Nat.card X) (k * 6) := by
   obtain ⟨-, K, _, _, hKcard, ⟨e⟩⟩ := h
-  have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hKcard
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hKcard
   have h4 : 4 ≤ Nat.card K := by
     rw [hKcard]
     calc 4 = 2 ^ 2 := by norm_num
@@ -216,7 +219,7 @@ private theorem lowOrder_of_isSpn_six {X : Type} [Group X] {k : ℕ} (hk : 1 ≤
     CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_statedSp 3, hKcard,
     show (3 : ℕ) ^ 2 = 9 from rfl]
   refine lowOrder_of_mul (odd_prod fun i hi => odd_pow_sub_one (by omega) (by simp at hi; omega))
-    (by omega) ((CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.three_dvd_two_pow_sq_sub_one
+    (by omega) ((three_dvd_sq_sub_one
       k).trans (Finset.dvd_prod_of_mem (fun i => (2 ^ k) ^ (2 * i) - 1)
         (by simp : 1 ∈ Finset.Icc 1 3))) fun p j hp hj hpF => ?_
   obtain ⟨i, hi, hpi⟩ := ((Nat.Prime.prime hp.prime).dvd_finsetProd_iff _).mp hpF
@@ -296,7 +299,7 @@ open CFSG.ComponentClassification.RankTwoClassical.ORigid in
 private theorem isSimpleGroup_of_isOmegaMinus_six {X : Type} [Group X] {k : ℕ}
     (h : IsOmegaMinus X 6 k) : IsSimpleGroup X := by
   obtain ⟨-, K, _, _, b, c, hKcard, hirr, ⟨e⟩⟩ := h
-  have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hKcard
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hKcard
   have hv : ∃ v, CFSG.LieType.Universal.Spin.quadMinus 3 K b c v ≠ 0 := by
     let P := CFSG.ClassicalGroups.Orthogonal.minusPair K b c (⟨0, by norm_num⟩ : Fin (3 - 1))
     refine ⟨P.e + P.f, ?_⟩

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2Step211Ker
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -50,18 +52,18 @@ theorem card_modEq_card_inf_centralizer {B : Subgroup G} {a : G}
     · intro h
       rw [← h]
       group
-  have hfix : (σ.supportᶜ).card = Nat.card (B ⊓ centralizer ({a} : Set G) : Subgroup G) := by
+  have hfix : (σ.supportFinsetᶜ).card = Nat.card (B ⊓ centralizer ({a} : Set G) : Subgroup G) := by
     rw [← Nat.card_eq_finsetCard]
     exact Nat.card_congr
       { toFun := fun b => ⟨b.1, b.1.2, (hσb b.1).mp (by
           have h := b.2
-          rwa [Finset.mem_compl, Equiv.Perm.mem_support, not_not] at h)⟩
+          rwa [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not] at h)⟩
         invFun := fun c => ⟨⟨c, c.2.1⟩, by
-          rw [Finset.mem_compl, Equiv.Perm.mem_support, not_not]
+          rw [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not]
           exact (hσb _).mpr c.2.2⟩
         left_inv := fun b => rfl
         right_inv := fun c => rfl }
-  have h := Equiv.Perm.card_compl_support_modEq hσ
+  have h := Equiv.Perm.card_compl_supportFinset_modEq hσ
   rw [Nat.card_eq_fintype_card, ← hfix]
   exact h.symm
 
@@ -95,19 +97,6 @@ theorem eq_bot_or_eq_of_card_modEq [Finite G] {B V : Subgroup G} (hBV : B ≤ V)
   · rw [hjB] at h5; exact absurd h5 (by decide)
   · right
     exact Subgroup.eq_of_le_of_card_ge hBV (by rw [hV, hjB]; norm_num)
-
-omit [Finite G] in
-theorem commutator_mul_mul_eq {a b e f : G} (heb : e * b = b * e) (hfa : f * a = a * f)
-    (hef : e * f = f * e) : a * e * (b * f) * (a * e)⁻¹ * (b * f)⁻¹ = a * b * a⁻¹ * b⁻¹ := by
-  have hfa' : f * a⁻¹ = a⁻¹ * f := (Commute.inv_right (show Commute f a from hfa)).eq
-  calc a * e * (b * f) * (a * e)⁻¹ * (b * f)⁻¹
-      = a * (e * b) * f * e⁻¹ * a⁻¹ * f⁻¹ * b⁻¹ := by group
-    _ = a * (b * e) * f * e⁻¹ * a⁻¹ * f⁻¹ * b⁻¹ := by rw [heb]
-    _ = a * b * (e * f) * e⁻¹ * a⁻¹ * f⁻¹ * b⁻¹ := by group
-    _ = a * b * (f * e) * e⁻¹ * a⁻¹ * f⁻¹ * b⁻¹ := by rw [hef]
-    _ = a * b * (f * a⁻¹) * f⁻¹ * b⁻¹ := by group
-    _ = a * b * (a⁻¹ * f) * f⁻¹ * b⁻¹ := by rw [hfa']
-    _ = a * b * a⁻¹ * b⁻¹ := by group
 
 section Frame
 
@@ -336,8 +325,8 @@ theorem commutator_sec2P_eq : ⁅sec2P E, sec2P E⁆ = E ⊓ A := by
     rw [commutatorElement_def]
     exact (sq_mem_and_commutator_mem_inf h11 hE16 hF hL hodd hx hxS h4 ha hb).2
   have hK : sec2K E ≤ normalizer ((⁅sec2P E, sec2P E⁆ : Subgroup G) : Set G) := fun k hk => by
-    have hkP := sec2K_le_normalizer_sec2P E hk
-    refine Sec2.mem_normalizer_of_forall_conj_mem fun c hc => ?_
+    have hkP := Sec2.sec2K_le_normalizer E hk
+    refine mem_normalizer_of_forall_conj_mem fun c hc => ?_
     have hle' : ⁅sec2P E, sec2P E⁆ ≤ (⁅sec2P E, sec2P E⁆).comap (MulAut.conj k).toMonoidHom := by
       rw [Subgroup.commutator_le]
       intro a ha b hb

@@ -38,7 +38,7 @@ theorem center_bot_of_hyp28Two (h : Setup28 W K S)
     simp [q]
   have hdvd := card_ker_dvd_multiplier q hqs hker.le
   rw [hker] at hdvd
-  have hodd : Odd (Nat.card Zc) := BlocksChief.centre_odd_aux h
+  have hodd : Odd (Nat.card Zc) := OmegaCentre.centre_odd h
   have hcenter_iso : Nat.card Zc = 1 → Nonempty (↥(bar W K) ≃* ↥(alternatingGroup (Fin n))) := by
     intro h1
     have hZ : Zc = ⊥ := Subgroup.card_eq_one.1 h1

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGL81I.Section3.ThreeNineSporHull
 import CFSG.LocalAnalysis.AGL81TheoremCD.Section12.TwelveThreeYTransportCore
 public import CFSG.LocalAnalysis.AGL81I.Section3.ThreeNineSporOrder
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -101,7 +102,7 @@ theorem centralizer_inf_eq_bot_of_index_two {X : Type} [Group X] [Finite X]
   have hTsubK : T₀ ≤ K := hT.trans hX₁K
   set C : Subgroup X := Subgroup.centralizer (T₀ : Set X) ⊓ K with hCdef
   have hCX₁ : C ≤ X₁ := hC
-  have hZ : Subgroup.center ↥T₀ = ⊥ := center_eq_bot_of_not_prime hp
+  have hZ : Subgroup.center ↥T₀ = ⊥ := ComponentClassification.StandardRecognition.center_eq_bot_of_not_prime hp
   have hCT : C ⊓ T₀ = ⊥ := by
     rw [eq_bot_iff]
     intro x hx
@@ -278,7 +279,7 @@ theorem socle_of_primeComplementCore_eq_bot (h : ThreeNineHyp K E D X₁ p d) (h
     exact hNnormal
   have hCH : C ⊓ oPPrimeHull d X₁ = ⊥ := by
     have hZ : Subgroup.center ↥(oPPrimeHull d X₁) = ⊥ :=
-      SporCent.center_eq_bot_of_not_prime hHcardnp
+      ComponentClassification.StandardRecognition.center_eq_bot_of_not_prime hHcardnp
     rw [eq_bot_iff]
     intro x hx
     have hxcenter : (⟨x, hx.2⟩ : ↥(oPPrimeHull d X₁)) ∈

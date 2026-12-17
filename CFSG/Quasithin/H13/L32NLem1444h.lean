@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.L32NLem1444g
 public import CFSG.Quasithin.H13.L32NLem1444c
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -99,7 +100,7 @@ theorem exists_setup4 (h1332 : Stmt13_3_2) (h1334 : A6.Stmt13_3_4) (h1222 : Stmt
     simpa using haV₂
   have hNL : Subgroup.normalizer (V : Set G) ≤ Subgroup.normalizer (L : Set G) := fun x hx =>
     ((lemma1433Five_of_inputs h1332 h1334 G T L V h.hyp h.fsu).le hx).1
-  exact ⟨D, Q₁, Q₂, S, hVO, hcardL, hcent, S'.TL, pCoreOf_two_le_of_isSylowTwoOf hTS,
+  exact ⟨D, Q₁, Q₂, S, hVO, hcardL, hcent, S'.TL, F53Push.pCoreOf_le_of_sylow hTS,
     ⟨y, hyL, S'.mem_g1 hz hz1 hyz, hy3, hy1⟩, hNL, hTS.1⟩
 
 namespace Setup4
@@ -139,7 +140,7 @@ theorem rho_y_fpf {y : G} (hyL : y ∈ L) (hyH : y ∈ l32nH T V) (hy3 : y ^ 3 =
       D.hat V ⊓ P₂ = ⊥ → (∀ v ∈ P₂, D.ρ yN v ∈ P₂) → ¬ ∀ v ∈ P₁, D.ρ yN v = v := by
     intro P₁ P₂ h12 hS1 hS2 hP₂ hP₁
     apply hy1
-    refine eq_one_of_mem_pCoreOf (H := l32nH T V) ?_ hy3
+    refine A6.A6Id.eq_one_of_pow_three (X := l32nH T V) ?_ hy3
     rw [← S.cHat]
     refine (L14332.rho_eq_one_iff_mem (D := D) hyH yN.2).mp (LinearEquiv.ext fun v => ?_)
     exact eq_of_trivial_on h12 hS1 hS2 (D.ρ yN).toLinearMap hP₂
@@ -190,7 +191,7 @@ theorem U_le_L : fsuU T V ≤ L := by
   intro u hu
   obtain ⟨w, hw⟩ := (Finite.injective_iff_surjective.mp hinj) (D.π u)
   obtain ⟨u', hu', rfl⟩ := D.π_surj w
-  have hyu' : y * u' * y⁻¹ ∈ fsuU T V := L128A.HatU.conj_mem yN.2 hu'
+  have hyu' : y * u' * y⁻¹ ∈ fsuU T V := conj_mem_of_mem_normalizer' yN.2 hu'
   have hc : y * u' * y⁻¹ * u'⁻¹ ∈ fsuU T V := (fsuU T V).mul_mem hyu' ((fsuU T V).inv_mem hu')
   have hπ : D.π (y * u' * y⁻¹ * u'⁻¹) = D.π u := by
     rw [D.π_mul _ hyu' _ ((fsuU T V).inv_mem hu'), L128A.HatU.π_inv D hu', ← D.ρ_π yN u' hu']

@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.U4Tab2
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.U4Tab1
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -10,9 +13,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.CatB
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.HardMathSupport.Solomon.LocalBalance
 
 variable {G : Type} [Group G]
-
-theorem normalizerMonoidHom_val (K : Subgroup G) (γ : ↥(Subgroup.normalizer (K : Set G)))
-    (x : ↥K) : ((K.normalizerMonoidHom γ x : ↥K) : G) = (γ : G) * (x : G) * (γ : G)⁻¹ := rfl
 
 theorem exists_fixed_fibre [Finite G] (K : Subgroup G) (u : G) (hu : u ∈ Subgroup.normalizer (K : Set G))
     (hu3 : u ^ 3 = 1) (q : ↥K ⧸ GLAPPrimeCore 3 ↥K) (hq : barAut 3 K ⟨u, hu⟩ q = q) :
@@ -103,7 +103,7 @@ theorem map_comap_inf_centralizer_eq [Finite G] {K : Subgroup G} {u : G}
     rw [barAut_mk]
     congr 1
     apply Subtype.ext
-    rw [normalizerMonoidHom_val]
+    rw [actN_mk_coe]
     show u * (x : G) * u⁻¹ = (x : G)
     rw [hxc, mul_inv_cancel_right]
   · intro q hq
@@ -141,7 +141,7 @@ theorem u4Hyp_of_component [Finite G] {K : Subgroup G} {u : G}
     exact CFSG.Open.IsQuasisimple.of_mulEquiv (e1.trans e2).symm (isQuasisimple_pQuot_of_glaPComponent Nat.prime_three hJ)
   · obtain ⟨e1⟩ := pQuot_equiv_of_le (G := G) hJK
     obtain ⟨e2⟩ := pQuot_equiv_image (J.comap K.subtype)
-    exact u4_catalogIs_of_equiv (psimple_equiv (e1.trans e2)).some hcat
+    exact I2018.catalogIs_congr' (psimple_equiv (e1.trans e2)).some hcat
 
 end CFSG.LocalAnalysis.GLTheoremA.CatB
 

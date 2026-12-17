@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec8OneAbsTwelveA
 public import CFSG.Quasithin.Vol2.Ch12Sec8OneAbsHatVec
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -21,7 +22,7 @@ theorem comm_mem_centerOf_of_fix {x u : G} (hxN : x ∈ Subgroup.normalizer (U :
     x * u * x⁻¹ * u⁻¹ ∈ centerOf U := by
   have h1 := rho_sub_π D hxN hu
   rw [hfix, sub_self] at h1
-  have hmem : x * u * x⁻¹ * u⁻¹ ∈ U := U.mul_mem (conj_mem hxN hu) (U.inv_mem hu)
+  have hmem : x * u * x⁻¹ * u⁻¹ ∈ U := U.mul_mem (conj_mem_of_mem_normalizer' hxN hu) (U.inv_mem hu)
   exact (π_eq_zero_iff D hmem).mp h1.symm
 
 end HatU
@@ -117,7 +118,7 @@ theorem span_orbit_img (S : Setting V V₁ L T)
         refine Submodule.subset_span ?_
         exact ⟨⟨D.ρ ⟨c, hcN⟩, HatU.rho_mem_img D hcH hcN⟩, rfl⟩
     | one =>
-      rw [HatU.π_one D]
+      rw [HatModelU.π_one D]
       exact Submodule.zero_mem _
     | mul x y hx hy ihx ihy =>
       have hxU : x ∈ uA V V₁ := hx
@@ -128,7 +129,7 @@ theorem span_orbit_img (S : Setting V V₁ L T)
       have hxU : x ∈ uA V V₁ := hx
       have h1 : D.π x⁻¹ = - D.π x := by
         have h2 := D.π_mul x⁻¹ ((uA V V₁).inv_mem hxU) x hxU
-        rw [inv_mul_cancel, HatU.π_one D] at h2
+        rw [inv_mul_cancel, HatModelU.π_one D] at h2
         exact eq_neg_of_add_eq_zero_left h2.symm
       rw [h1]
       exact Submodule.neg_mem _ ih

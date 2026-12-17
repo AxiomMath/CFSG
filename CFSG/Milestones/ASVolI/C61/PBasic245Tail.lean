@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Basic245Tail
 public import CFSG.Milestones.ASVolI.C61.PBasic245Single
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -38,7 +39,7 @@ theorem c61_single_bound (hN : NaturalModuleStructure)
   obtain ⟨-, -, -, -, -, -, -, -, o8', -, -, -⟩ := hmain x₀⁻¹ (inv_mem hx₀) hxinvS
   set Q := baum S ⊓ centralizer (blockU L : Set G) with hQdef
   set D := Q ⊓ centralizer (L : Set G) with hDdef
-  have hUL : blockU L ≤ L := (C1.blockU_le_blockQ hLsh).trans (C1.blockQ_le L)
+  have hUL : blockU L ≤ L := (H13.Ch4.G2Ru.blockU_le_blockQ hLsh).trans (Setup.Campbell.blockQ_le_self L)
   have hUQ : blockU L ≤ Q := by
     rw [o1]
     exact le_sup_left

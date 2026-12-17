@@ -1,24 +1,13 @@
 module
 
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabMFiveNoCompK
-public import Certificates.Certificate17489
-public import Certificates.Certificate17494
-public import Certificates.Certificate17495
-public import Certificates.Certificate17540
-public import Certificates.Certificate17541
-public import Certificates.Certificate17542
-public import Certificates.Certificate17543
-public import Certificates.Certificate17544
-public import Certificates.Certificate17598
-public import Certificates.Certificate17613
-public import Certificates.Certificate17614
-public import Certificates.Certificate17615
-public import Certificates.Certificate17616
-public import Certificates.Certificate17617
-public import Certificates.Certificate17618
-public import Certificates.Certificate17619
-public import Certificates.Certificate17625
-public import Certificates.Certificate17626
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import Certificates.Kernel.KDenseP.MonFive
+import Certificates.Kernel.KDenseP.MonFiveB
+public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.MonsterFiveBWitData
+import CFSG.Shared.Monster.Tri.GmatF1Type
 
 public section
 
@@ -55,7 +44,7 @@ theorem invertedByTwoA_of_conj
   · have h1 := MulEquiv.orderOf_eq (MulAut.conj c) tGmat
     simp only [MulAut.conj_apply] at h1
     rw [← hc, h1, ho]
-  · rw [← hc, natCard_centralizer_conj', ht]
+  · rw [← hc, nat_card_centralizer_conj, ht]
 
 theorem bOK
     (ht : Nat.card ↥(Subgroup.centralizer ({tGmat} : Set Gmat)) = 2 * monsterBabyOrder)
@@ -95,7 +84,7 @@ theorem bBatch {idxs : List ℕ} (h : ∀ p ∈ bEqsOf idxs, wordLin p.1 = wordL
 theorem gw_rhsW_eq_prodAsc
     (v : Array ℕ) :
     gw (rhsW v) = prodAsc fiveGenG v := by
-  rw [← lift_wordF_eq_rhsW (powEqs_of_relEqs relEqs_all) v]
+  rw [← lift_wordF_eq_rhsW (CertificateChecks.KernelKDenseP.MonFive.powEqs_ok CertificateChecks.KernelKDenseP.MonFive.rel_ok) v]
   exact lift_wordF_eq fiveGenG v
 
 set_option maxRecDepth 100000 in
@@ -125,24 +114,24 @@ theorem bBins_ok : ∀ b ∈ bBins, ∀ p ∈ bEqsOf b, wordLin p.1 = wordLin p.
   simp only [bBins, List.mem_cons, List.not_mem_nil, or_false] at hb
   rcases hb with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
     rfl | rfl | rfl | rfl | rfl
-  · exact Certificates.certificate17489
-  · exact Certificates.certificate17494
-  · exact Certificates.certificate17495
-  · exact Certificates.certificate17540
-  · exact Certificates.certificate17541
-  · exact Certificates.certificate17542
-  · exact Certificates.certificate17543
-  · exact Certificates.certificate17544
-  · exact Certificates.certificate17598
-  · exact Certificates.certificate17613
-  · exact Certificates.certificate17614
-  · exact Certificates.certificate17615
-  · exact Certificates.certificate17616
-  · exact Certificates.certificate17617
-  · exact Certificates.certificate17618
-  · exact Certificates.certificate17619
-  · exact Certificates.certificate17625
-  · exact Certificates.certificate17626
+  · exact CertificateChecks.KernelKDenseP.MonFiveB.c17489
+  · exact CertificateChecks.KernelKDenseP.MonFiveB.c17494
+  · exact CertificateChecks.KernelKDenseP.MonFiveB.c17495
+  · exact CertificateChecks.KernelKDenseP.MonFiveB.c17540
+  · exact CertificateChecks.KernelKDenseP.MonFiveB.c17541
+  · exact CertificateChecks.KernelKDenseP.MonFiveB.c17542
+  · exact CertificateChecks.KernelKDenseP.MonFiveB.c17543
+  · exact CertificateChecks.KernelKDenseP.MonFiveB.c17544
+  · exact CertificateChecks.KernelKDenseP.MonFiveB.c17598
+  · exact CertificateChecks.KernelKDenseP.MonFiveB.c17613
+  · exact CertificateChecks.KernelKDenseP.MonFiveB.c17614
+  · exact CertificateChecks.KernelKDenseP.MonFiveB.c17615
+  · exact CertificateChecks.KernelKDenseP.MonFiveB.c17616
+  · exact CertificateChecks.KernelKDenseP.MonFiveB.c17617
+  · exact CertificateChecks.KernelKDenseP.MonFiveB.c17618
+  · exact CertificateChecks.KernelKDenseP.MonFiveB.c17619
+  · exact CertificateChecks.KernelKDenseP.MonFiveB.c17625
+  · exact CertificateChecks.KernelKDenseP.MonFiveB.c17626
 
 end Batches
 

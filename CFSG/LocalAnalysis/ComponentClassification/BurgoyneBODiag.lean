@@ -40,14 +40,6 @@ theorem sum_mul_vecEmbed4 (hd : 4 ≤ d) (f : Fin d → K) (u : Fin 4 → K) :
 
 variable {w : Fin d → K} (hw : ∀ i, w i ≠ 0)
 
-theorem polar_oQ_diag (x y : Fin d → K) :
-    polar (oQ (diagGL hw)) x y = 2 * ∑ i, w i * x i * y i := by
-  simp only [polar, oQ_apply, coe_diagGL, mulVec_diagonal, dotProduct, Pi.add_apply]
-  rw [← Finset.sum_sub_distrib, ← Finset.sum_sub_distrib, Finset.mul_sum]
-  congr 1
-  funext i
-  ring
-
 variable {hw} in
 theorem polar_vecEmbed4 {hd : 4 ≤ d} {α a : K} (hW : OSliceW hd w α a) (x : Fin d → K)
     (u : Fin 4 → K) :

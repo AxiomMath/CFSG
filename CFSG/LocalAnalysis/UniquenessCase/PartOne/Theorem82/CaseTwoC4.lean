@@ -12,6 +12,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.CaseTwoKy
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.CaseTwoPairs
 public import CFSG.LocalAnalysis.UniquenessCase.UCKInputs2
 public import CFSG.Monster.B.Fischer.Fi22Order
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -332,7 +333,7 @@ private theorem isAlt_bar2_K49L
     simp
   have hSimple : IsSimpleGroup
       (CFSG.LocalAnalysis.UniquenessCase.UC22.Bar2 t.K49L) :=
-    CFSG.CGT.PushingUpLit.CGT6.isSimpleGroup_of_quasisimple_of_center_eq_bot
+    isSimpleGroup_of_quasisimple_of_center_eq_bot
       hqs.2.1 hc
   have hSimpleA5 : IsSimpleGroup (alternatingGroup (Fin 5)) :=
     alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge

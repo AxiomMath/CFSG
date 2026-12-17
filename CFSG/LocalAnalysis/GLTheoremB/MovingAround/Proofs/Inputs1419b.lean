@@ -5,6 +5,14 @@ public import CFSG.HardMathSupport.Solomon.LocalBalance.I1433.LinUnitUnitaryBloc
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34OddAux.SsUniAux.Block
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55UDesc
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.SporFacts
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.GroupTheory.Exponent
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
 
 public section
 
@@ -77,30 +85,6 @@ end Arith
 
 section Cover
 
-theorem isSolvable_sl_two_of_card_lt_four {E : Type} [Field E] [Fintype E]
-    (h : Fintype.card E < 4) : Group.IsSolvable (Matrix.SpecialLinearGroup (Fin 2) E) := by
-  have hcard : Nat.card E = 2 ∨ Nat.card E = 3 := by
-    have h2 : 1 < Fintype.card E := Fintype.one_lt_card
-    rw [Nat.card_eq_fintype_card]
-    omega
-  have : Group.IsSolvable (Matrix.GeneralLinearGroup (Fin 2) E) :=
-    CFSG.ComponentClassification.CatalogueBGeneralLinear.generalLinear_two_small_solvable E hcard
-  exact Group.isSolvable_of_isSolvable_injective
-    (f := (Matrix.SpecialLinearGroup.toGL : Matrix.SpecialLinearGroup (Fin 2) E →* _))
-    Matrix.SpecialLinearGroup.toGL_injective
-
-theorem not_isSolvable_of_quasisimple {L : Type*} [Group L] (hL : CFSG.Open.IsQuasisimple L) :
-    ¬ Group.IsSolvable L := by
-  intro hs
-  have : Group.IsPerfect L := ⟨hL.1⟩
-  have : Nontrivial L := by
-    have := hL.2.toNontrivial
-    obtain ⟨a, b, hab⟩ := exists_pair_ne (L ⧸ Subgroup.center L)
-    obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective a
-    obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b
-    exact ⟨a, b, fun h => hab (congrArg _ h)⟩
-  exact Group.IsPerfect.not_isSolvable L hs
-
 theorem card_eq_mul_center_of_cover {X L T : Type*} [Group X] [Finite X] [Group L] [Group T]
     (hX : commutator X = ⊤) (f : X →* L) (hf : Function.Surjective f) (hfk : f.ker ≤ Subgroup.center X)
     (ρ : L →* T) (hρ : Function.Surjective ρ) (hρk : ρ.ker ≤ Subgroup.center L)
@@ -112,7 +96,7 @@ theorem card_eq_mul_center_of_cover {X L T : Type*} [Group X] [Finite X] [Group 
     apply le_antisymm
     · intro x hx
       have h1 : f x ∈ Subgroup.center L := hρk ((MonoidHom.mem_ker).2 hx)
-      rw [← CFSG.HardMathSupport.Solomon.Coordinator.LieComp.comap_center_of_surjective hX f hf hfk]
+      rw [← StandardType.u3main_comap_center_of_surjective hX f hf hfk]
       exact h1
     · intro z hz
       rw [MonoidHom.mem_ker]
@@ -137,8 +121,8 @@ theorem false_of_sl_cover {E : Type} [Field E] [Fintype E] {m : ℕ} (hm : 2 ≤
     push Not at hcon
     obtain rfl : m = 2 := by omega
     have hlt : Fintype.card E < 4 := by rw [← Nat.card_eq_fintype_card]; exact hcon.2
-    have := isSolvable_sl_two_of_card_lt_four hlt
-    exact not_isSolvable_of_quasisimple hL (Group.isSolvable_of_surjective hf)
+    have := HardMathSupport.Solomon.Coordinator.LieComp.isSolvable_sl_two_of_card_lt_four hlt
+    exact ClassicalInvolution.not_isSolvable_of_open_isQuasisimple hL (Group.isSolvable_of_surjective hf)
   have hX := CFSG.SeitzReduction.LinearPilot.isQuasisimple_specialLinearGroup_of_le hm h4
   have hperf : commutator (Matrix.SpecialLinearGroup (Fin m) E) = ⊤ :=
     Group.isPerfect_def.mp hX.1
@@ -161,130 +145,6 @@ end Cover
 
 section Onto
 
-theorem exists_perfect_map_eq_top {H F : Type*} [Group H] [Finite H] [Group F]
-    (π : H →* F) (hπ : Function.Surjective π) (hF : commutator F = ⊤) :
-    ∃ P : Subgroup H, ⁅P, P⁆ = P ∧ P.map π = ⊤ := by
-  classical
-  have hex : ∃ n, ∃ P : Subgroup H, P.map π = ⊤ ∧ Nat.card P = n :=
-    ⟨_, ⊤, by rw [Subgroup.map_top]; exact MonoidHom.range_eq_top_of_surjective π hπ, rfl⟩
-  obtain ⟨P, hP, hPn⟩ := Nat.find_spec hex
-  refine ⟨P, ?_, hP⟩
-  have h1 : (⁅P, P⁆).map π = ⊤ := by
-    rw [Subgroup.map_commutator, hP, ← _root_.commutator_def]
-    exact hF
-  have h2 : Nat.find hex ≤ Nat.card (⁅P, P⁆ : Subgroup H) := Nat.find_min' hex ⟨⁅P, P⁆, h1, rfl⟩
-  have hle : ⁅P, P⁆ ≤ P := by
-    refine Subgroup.commutator_le.2 fun a ha b hb => ?_
-    rw [commutatorElement_def]
-    exact P.mul_mem (P.mul_mem (P.mul_mem ha hb) (P.inv_mem ha)) (P.inv_mem hb)
-  exact Subgroup.eq_of_le_of_card_ge hle (hPn ▸ h2)
-
-theorem mem_sup_of_commute {G : Type*} [Group G] {A Z : Subgroup G}
-    (h : ∀ a ∈ A, ∀ z ∈ Z, a * z = z * a) {x : G} (hx : x ∈ A ⊔ Z) :
-    ∃ a ∈ A, ∃ z ∈ Z, x = a * z := by
-  rw [Subgroup.sup_eq_closure] at hx
-  induction hx using Subgroup.closure_induction with
-  | mem x hx =>
-    rcases hx with hx | hx
-    · exact ⟨x, hx, 1, Z.one_mem, (mul_one x).symm⟩
-    · exact ⟨1, A.one_mem, x, hx, (one_mul x).symm⟩
-  | one => exact ⟨1, A.one_mem, 1, Z.one_mem, (mul_one 1).symm⟩
-  | mul x y _ _ hx hy =>
-    obtain ⟨a, ha, z, hz, rfl⟩ := hx
-    obtain ⟨a', ha', z', hz', rfl⟩ := hy
-    refine ⟨a * a', A.mul_mem ha ha', z * z', Z.mul_mem hz hz', ?_⟩
-    have := h a' ha' z hz
-    calc a * z * (a' * z') = a * (z * a') * z' := by group
-      _ = a * (a' * z) * z' := by rw [this]
-      _ = a * a' * (z * z') := by group
-  | inv x _ hx =>
-    obtain ⟨a, ha, z, hz, rfl⟩ := hx
-    refine ⟨a⁻¹, A.inv_mem ha, z⁻¹, Z.inv_mem hz, ?_⟩
-    have := h a ha z hz
-    calc (a * z)⁻¹ = (z * a)⁻¹ := by rw [this]
-      _ = a⁻¹ * z⁻¹ := by group
-
-theorem exists_component_onto {S : Type} [Group S] [Finite S] {C H : Subgroup S}
-    (hHC : IsSubnormal H C)
-    (hlayer : ∀ P : Subgroup S, P ≤ C → ⁅P, P⁆ = P → P ≤ GLALayer C)
-    {F : Type} [Group F] [IsSimpleGroup F] (hna : ∃ a b : F, a * b ≠ b * a)
-    (ψ : ↥H →* F) (hψ : Function.Surjective ψ) :
-    ∃ (K : Subgroup S) (hKH : K ≤ H), IsComponentOf K C ∧
-      Function.Surjective (ψ.comp (Subgroup.inclusion hKH)) := by
-  have hFperf : commutator F = ⊤ := (b3Lie_isQuasisimple_of_simple hna).1
-  have hZF : Subgroup.center F = ⊥ := b3Lie_center_eq_bot hna
-  obtain ⟨P, hPP, hPψ⟩ := exists_perfect_map_eq_top ψ hψ hFperf
-  by_contra hno'
-  have hno : ∀ (K : Subgroup S) (hKH : K ≤ H), IsComponentOf K C →
-      ¬ Function.Surjective (ψ.comp (Subgroup.inclusion hKH)) :=
-    fun K hKH hK hs => hno' ⟨K, hKH, hK, hs⟩
-  have hHle : H ≤ C := hHC.le
-  have step1 : ∀ (K : Subgroup S) (hKH : K ≤ H), IsComponentOf K C →
-      ∀ k : ↥K, ψ (Subgroup.inclusion hKH k) = 1 := by
-    intro K hKH hK k
-    have hKsub : IsSubnormal K H := by
-      have := hK.2.1.inf_of_le hHle
-      rwa [inf_eq_left.2 hKH] at this
-    have hsn : ((K.subgroupOf H).map ψ).IsSubnormal := (hKsub.subgroupOf).map hψ
-    rcases Subgroup.IsSubnormal.eq_bot_or_top_of_isSimpleGroup inferInstance hsn with h | h
-    · have hmem : ψ (Subgroup.inclusion hKH k) ∈ (K.subgroupOf H).map ψ :=
-        Subgroup.mem_map_of_mem ψ (show Subgroup.inclusion hKH k ∈ K.subgroupOf H from k.2)
-      rw [h] at hmem
-      exact (Subgroup.mem_bot).1 hmem
-    · exfalso
-      refine hno K hKH hK fun f => ?_
-      have hf : f ∈ (K.subgroupOf H).map ψ := h ▸ Subgroup.mem_top f
-      obtain ⟨y, hy, rfl⟩ := hf
-      exact ⟨⟨y.1, hy⟩, rfl⟩
-  set A : Subgroup S := ψ.ker.map H.subtype with hA
-  set Z : Subgroup S := Subgroup.centralizer (H : Set S) with hZ
-  have hAZ : ∀ a ∈ A, ∀ z ∈ Z, a * z = z * a := by
-    rintro _ ⟨a, ha, rfl⟩ z hz
-    exact Subgroup.mem_centralizer_iff.1 hz a a.2
-  have hlay : GLALayer C ≤ A ⊔ Z := by
-    refine sSup_le fun K hK => ?_
-    by_cases hKH : K ≤ H
-    · refine le_sup_of_le_left ?_
-      intro k hk
-      exact ⟨⟨k, hKH hk⟩, (MonoidHom.mem_ker).2 (step1 K hKH hK ⟨k, hk⟩), rfl⟩
-    · refine le_sup_of_le_right ?_
-      rcases b3Lie_comp_le_or_comm hK hHle hHC with h | h
-      · exact absurd h hKH
-      · exact Subgroup.commutator_eq_bot_iff_le_centralizer.1 h
-  have step3 : ∀ p ∈ P, ψ p = 1 := by
-    intro p hp
-    have hP'C : P.map H.subtype ≤ C := (Subgroup.map_subtype_le P).trans hHle
-    have hP'perf : ⁅P.map H.subtype, P.map H.subtype⁆ = P.map H.subtype := by
-      rw [← Subgroup.map_commutator, hPP]
-    have hx : (p : S) ∈ A ⊔ Z := hlay (hlayer _ hP'C hP'perf ⟨p, hp, rfl⟩)
-    obtain ⟨a, ha, z, hz, hpaz⟩ := mem_sup_of_commute hAZ hx
-    obtain ⟨a', ha', rfl⟩ := ha
-    obtain ⟨zH, hzH⟩ : ∃ zH : ↥H, zH = a'⁻¹ * p := ⟨_, rfl⟩
-    have hpa : p = a' * zH := by rw [hzH]; group
-    have hzHz : (zH : S) = z := by
-      have h1 : (p : S) = (a' : S) * (zH : S) := congrArg (fun x : ↥H => (x : S)) hpa
-      exact mul_left_cancel (h1.symm.trans hpaz)
-    have hcen : ψ zH ∈ Subgroup.center F := by
-      rw [Subgroup.mem_center_iff]
-      intro f
-      obtain ⟨y, rfl⟩ := hψ f
-      rw [← map_mul, ← map_mul]
-      congr 1
-      apply Subtype.ext
-      show (y : S) * (zH : S) = (zH : S) * (y : S)
-      rw [hzHz]
-      exact Subgroup.mem_centralizer_iff.1 hz y y.2
-    rw [hZF, Subgroup.mem_bot] at hcen
-    have ha1 : ψ a' = 1 := (MonoidHom.mem_ker).1 ha'
-    rw [hpa, map_mul, ha1, hcen, one_mul]
-  obtain ⟨a, b, hab⟩ := hna
-  apply hab
-  have hone : ∀ f : F, f = 1 := fun f => by
-    have hf : f ∈ P.map ψ := hPψ ▸ Subgroup.mem_top f
-    obtain ⟨p, hp, rfl⟩ := hf
-    exact step3 p hp
-  rw [hone a, hone b]
-
 @[expose] def SLCover (L : Type) [Group L] : Prop :=
   ∃ (E : Type) (_ : Field E) (_ : Fintype E) (m : ℕ), 2 ≤ m ∧
     ∃ f : Matrix.SpecialLinearGroup (Fin m) E →* L, Function.Surjective f ∧
@@ -300,7 +160,7 @@ theorem false_of_layer_sl {S : Type} [Group S] [Finite S] {β : MulAut S} (hlaye
     (QuotientGroup.mk' (Subgroup.center (PQuot 5 A))).comp (QuotientGroup.mk' (GLAPPrimeCore 5 ↥A))
   have hψ : Function.Surjective ψ :=
     (QuotientGroup.mk'_surjective _).comp (QuotientGroup.mk'_surjective _)
-  obtain ⟨L, hLA, hL, hLs⟩ := exists_component_onto hA.2.1 hlayer hna ψ hψ
+  obtain ⟨L, hLA, hL, hLs⟩ := HardMathSupport.Solomon.Coordinator.LieComp.exists_component_onto hA.2.1 hlayer hna ψ hψ
   obtain ⟨E, _, _, m, hm, f, hf, hfk⟩ := htype L hL
   exact false_of_sl_cover hm hL.2.2 f hf hfk hna hcard (ψ.comp (Subgroup.inclusion hLA)) hLs
 
@@ -308,42 +168,22 @@ end Onto
 
 section Transport
 
-theorem fixSubgroup_congr {S G : Type} [Group S] [Group G] (e : S ≃* G) (β : MulAut S) :
-    fixSubgroup (MulAut.congr e β) = (fixSubgroup β).map e.toMonoidHom := by
-  ext x
-  rw [mem_fixSubgroup]
-  refine Iff.trans ?_ (Subgroup.mem_map_equiv (f := e)).symm
-  rw [mem_fixSubgroup]
-  show e (β (e.symm x)) = x ↔ β (e.symm x) = e.symm x
-  exact e.eq_symm_apply.symm
-
 theorem comp_congr {S G : Type} [Group S] [Finite S] [Group G] {p : ℕ} (hp : p.Prime) (e : S ≃* G)
     {β : MulAut S} {A : Subgroup S} (hA : GLAPComponent p (fixSubgroup β) A) :
     GLAPComponent p (fixSubgroup (MulAut.congr e β)) (A.map e.toMonoidHom) ∧
       Nat.card (PSimple p (A.map e.toMonoidHom)) = Nat.card (PSimple p A) := by
   refine ⟨?_, ?_⟩
-  · rw [fixSubgroup_congr]
+  · rw [GLTheoremA.kdc_fixSubgroup_congr]
     exact CFSG.LocalAnalysis.GLTheoremA.glaPComponent_map_mulEquiv hp e hA
   · exact (Nat.card_congr
       (CFSG.HardMathSupport.Dickson.I271.pSimpleEquiv p (A.equivMapOfInjective e.toMonoidHom
         e.injective)).toEquiv).symm
-
-theorem congr_self_eq {P : Type} [Group P] (ϕ x : MulAut P) :
-    MulAut.congr (ϕ : P ≃* P) x = ϕ * x * ϕ⁻¹ := by
-  ext y
-  rfl
 
 end Transport
 
 section Linear
 
 open CFSG.HardMathSupport.Solomon.Coordinator.LieComp
-
-theorem exists_card_eq_pow_ringChar {K : Type} [Field K] [Finite K] :
-    ∃ f : ℕ, 1 ≤ f ∧ (ringChar K).Prime ∧ Nat.card K = ringChar K ^ f := by
-  have := Fintype.ofFinite K
-  obtain ⟨f, hℓ, hK⟩ := FiniteField.card K (ringChar K)
-  exact ⟨f, f.pos, hℓ, by rw [Nat.card_eq_fintype_card, hK]⟩
 
 theorem linear_cases_of_three_le {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {n : ℕ}
     (hn : 3 ≤ n) {K : Type} [Field K] [Finite K]
@@ -382,21 +222,6 @@ theorem linear_cases_of_three_le {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {n : �
       CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.linear_prime_descent_char hℓ hf hn hK hp
         hmem hlin hord
     exact ⟨h, τ, hτ, hβτ⟩
-
-theorem five_ne_zero_of_dvd {F : Type} [Field F] [Finite F] (h5 : 5 ∣ Nat.card F - 1) :
-    (5 : F) ≠ 0 := by
-  intro h0
-  obtain ⟨f, hf, hℓ, hK⟩ := exists_card_eq_pow_ringChar (K := F)
-  have hdvd : ringChar F ∣ 5 := (CharP.cast_eq_zero_iff F (ringChar F) 5).1 (by exact_mod_cast h0)
-  have hℓ5 : ringChar F = 5 := (Nat.prime_dvd_prime_iff_eq hℓ Nat.prime_five).1 hdvd
-  rw [hℓ5] at hK
-  have h1 : 5 ∣ Nat.card F := by rw [hK]; exact dvd_pow_self 5 (by omega)
-  have hpos : 1 ≤ Nat.card F := Nat.card_pos
-  have : 5 ∣ 1 := by
-    have h2 : Nat.card F = Nat.card F - 1 + 1 := by omega
-    rw [h2] at h1
-    exact (Nat.dvd_add_right h5).1 h1
-  omega
 
 theorem false_of_psl_five {F : Type} [Field F] [Finite F] (h5 : 5 ∣ Nat.card F - 1)
     (β : MulAut (LinearFlag.projectiveSL 5 F)) (hβ : β ^ 5 = 1)
@@ -471,33 +296,6 @@ theorem su_order_ne {q m g : ℕ} (hq : 3 ≤ q) (hm : 3 ≤ m) (hg : g ∣ q + 
   rw [hP, hI, Finset.prod_pair (by decide)] at h
   interval_cases q <;> norm_num at h <;> omega
 
-theorem natCard_statedSU_cast {p f : ℕ} {K : Type} [Field K]
-    (h : UnitaryFieldData p f K) {n : ℕ} (hn : 1 ≤ n) :
-    (Nat.card ↥(StatedSU n (p ^ f) K) : ℤ) =
-      ((p ^ f : ℕ) : ℤ) ^ (n * (n - 1) / 2) *
-        ∏ i ∈ Finset.Icc 2 n, (((p ^ f : ℕ) : ℤ) ^ i - (-1) ^ i) := by
-  have hU := (CFSG.LinearGroups.unitary_full_group_order h
-    (gramForm_isSymm h (G := (1 : Matrix (Fin n) (Fin n) K)) (by simp))
-    (gramForm_separatingLeft h (by simp)) (Module.finrank_fin_fun _) hn).2.1
-  rw [show StatedSU n (p ^ f) K = unitarySU p f K n from rfl, unitarySU_eq_gramSU h, card_gramSU,
-    hU]
-
-theorem exists_pow_of_card_sq {K : Type} [Field K] [Fintype K] {q : ℕ}
-    (hK : Fintype.card K = q ^ 2) : ∃ f : ℕ, 1 ≤ f ∧ q = ringChar K ^ f ∧ (ringChar K).Prime := by
-  have := ringChar.charP K
-  obtain ⟨n, hp, hn⟩ := FiniteField.card K (ringChar K)
-  have hq : q ∣ ringChar K ^ (n : ℕ) := by
-    rw [← hn, hK]
-    exact dvd_pow_self q two_ne_zero
-  obtain ⟨f, -, hqf⟩ := (Nat.dvd_prime_pow hp).1 hq
-  refine ⟨f, ?_, hqf, hp⟩
-  by_contra h0
-  have hf0 : f = 0 := by omega
-  rw [hf0, pow_zero] at hqf
-  have h1 : Fintype.card K = 1 := by rw [hK, hqf]; norm_num
-  have := Fintype.one_lt_card (α := K)
-  omega
-
 theorem false_of_su_cover {K : Type} [Field K] [Fintype K] {m q : ℕ} (hm : 3 ≤ m) (hq : 3 ≤ q)
     (hK : Fintype.card K = q ^ 2) {L : Type} [Group L] (hL : CFSG.Open.IsQuasisimple L)
     (f : ↥(StatedSU m q K) →* L) (hf : Function.Surjective f) (hfk : f.ker ≤ Subgroup.center _)
@@ -527,7 +325,7 @@ theorem false_of_su_cover {K : Type} [Field K] [Fintype K] {m q : ℕ} (hm : 3 �
     rw [hZ]
     exact (CFSG.LinearGroups.unitary_scalar_kernel hp hNat (by omega)).2.2
   rw [hT, hZc] at hcard
-  have hform := natCard_statedSU_cast hUF (n := m) (by omega)
+  have hform := UniquenessCase.PartOne.Section8.int_card_statedSU hUF (n := m) (by omega)
   rw [hcard] at hform
   exact su_order_ne (q := ringChar K ^ g) (m := m) (g := Nat.gcd m (ringChar K ^ g + 1)) hq hm
     (Nat.gcd_dvd_right _ _) rfl (by push_cast at hform ⊢; linarith)
@@ -546,7 +344,7 @@ theorem false_of_layer {S : Type} [Group S] [Finite S] {β : MulAut S} (hlayer :
     (QuotientGroup.mk' (Subgroup.center (PQuot 5 A))).comp (QuotientGroup.mk' (GLAPPrimeCore 5 ↥A))
   have hψ : Function.Surjective ψ :=
     (QuotientGroup.mk'_surjective _).comp (QuotientGroup.mk'_surjective _)
-  obtain ⟨L, hLA, hL, hLs⟩ := exists_component_onto hA.2.1 hlayer hna ψ hψ
+  obtain ⟨L, hLA, hL, hLs⟩ := HardMathSupport.Solomon.Coordinator.LieComp.exists_component_onto hA.2.1 hlayer hna ψ hψ
   rcases htype L hL with ⟨E, _, _, m, hm, f, hf, hfk⟩ | ⟨E, _, _, m, q, hm, hq, hE, f, hf, hfk⟩
   · exact false_of_sl_cover hm hL.2.2 f hf hfk hna hcard (ψ.comp (Subgroup.inclusion hLA)) hLs
   · exact false_of_su_cover hm hq hE hL.2.2 f hf hfk hna hcard (ψ.comp (Subgroup.inclusion hLA)) hLs
@@ -719,7 +517,7 @@ theorem false_of_psu_five {f : ℕ} {F : Type} [Field F] (h : UnitaryFieldData 3
     have hσp : orderOf (primeFormFieldFactor h hC hn3 hq' β) = 5 :=
       orderOf_eq_prime (by rw [← map_pow, hβ, map_one]) hσ
     obtain ⟨-, -, -, -, -, M, hM⟩ :=
-      CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.unitary_prime_descent_char h hn3 hq' Nat.prime_five
+      RankThree.UnitaryDescent.unitary_prime_semilinear_field_descent_core h hn3 hq' Nat.prime_five
         (by norm_num) β hord _ rfl hσp
     have hconj : MulAut.congr (((primeFormConjHom h (idGram F 5) M)⁻¹ : MulAut _) : _ ≃* _) β =
         primeFormFieldHom h hC (primeFormFieldFactor h hC hn3 hq' β) := by
@@ -746,22 +544,6 @@ end Unitary
 section Transfer
 
 open CFSG.ComponentClassification.PerfectAutomorphisms (centerQuotientHom onCenterQuotient_apply_mk)
-
-theorem center_transfer {K : Type} [Group K] [Finite K] {p : ℕ} (hp : p.Prime) (x : MulAut K)
-    {J : Subgroup K} (hJ : GLAPComponent p (fixSubgroup x) J) :
-    GLAPComponent p (fixSubgroup (centerQuotientHom K x))
-        (J.map (QuotientGroup.mk' (Subgroup.center K))) ∧
-      Nonempty (PSimple p J ≃* PSimple p (J.map (QuotientGroup.mk' (Subgroup.center K)))) := by
-  have hπs : Function.Surjective (QuotientGroup.mk' (Subgroup.center K)) :=
-    QuotientGroup.mk'_surjective _
-  have hker : (QuotientGroup.mk' (Subgroup.center K)).ker ≤ Subgroup.center K :=
-    (QuotientGroup.ker_mk' _).le
-  have hαβ : ∀ k, QuotientGroup.mk' (Subgroup.center K) (x k) =
-      centerQuotientHom K x (QuotientGroup.mk' (Subgroup.center K) k) :=
-    fun k => (onCenterQuotient_apply_mk x k).symm
-  have hJ' := CFSG.HardMathSupport.Solomon.Coordinator.glaPComponent_map_fixSubgroup _ hker x _ hαβ
-    hπs hp hJ
-  exact ⟨hJ', CFSG.LocalAnalysis.GLTheoremA.nonempty_pSimple_equiv_map hp _ hJ hJ'⟩
 
 theorem exists_pow_of_natCard_sq {K : Type} [Field K] [Finite K] {q : ℕ}
     (hK : Nat.card K = q ^ 2) : ∃ f : ℕ, 1 ≤ f ∧ q = ringChar K ^ f ∧ (ringChar K).Prime := by
@@ -871,7 +653,7 @@ theorem mul_card_pSimple_dvd {T : Type} [Group T] [Finite T] {p : ℕ} (hp : p.P
     exact (Nat.mul_dvd_mul_right hAI p).trans h1
   ·
     have hZp : IsPGroup p ↥(Subgroup.center (PQuot p I)) :=
-      Inputs1419.isPGroup_center hp (glaPPrimeCore_quotient_eq_bot hp)
+      Inputs272b.isPGroup_center hp (glaPPrimeCore_quotient_eq_bot hp)
     have hpZ : p ∣ Nat.card ↥(Subgroup.center (PQuot p I)) := by
       rcases hZp.card_eq_or_dvd with h1 | h1
       · exact absurd (Subgroup.eq_bot_of_card_eq _ h1) hZ
@@ -893,14 +675,14 @@ theorem exists_spor_comp (hOut : SporadicOuterLeTwo) {p : ℕ} (hp : p.Prime) (h
   have : IsSimpleGroup (K ⧸ Subgroup.center K) := hq.2
   have hnab := CFSG.ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian K hq
   have hcen : Subgroup.center (K ⧸ Subgroup.center K) = ⊥ :=
-    CFSG.HardMathSupport.Timmesfeld.Coordinator.center_eq_bot_of_isSimpleGroup hnab
+    HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnab
   have hout := hOut (K ⧸ Subgroup.center K) inferInstance hnab name ⟨f⟩
   have hxp : x ^ p = 1 := by rw [← hx]; exact pow_orderOf_eq_one x
   have hx1 : x ≠ 1 := by
     intro h
     rw [h, orderOf_one] at hx
     exact hp.one_lt.ne' hx.symm
-  obtain ⟨hJ', ⟨eJ⟩⟩ := center_transfer hp x hJ₁
+  obtain ⟨hJ', ⟨eJ⟩⟩ := Inputs1415.center_transfer hp x hJ₁
   have hβp : centerQuotientHom K x ^ p = 1 := by rw [← map_pow, hxp, map_one]
   obtain ⟨s, hs, hsp⟩ := CFSG.HardMathSupport.Solomon.Coordinator.exists_conj_of_pow hp hp2 hcen
     hout (centerQuotientHom K x) hβp
@@ -997,7 +779,7 @@ theorem sporNoU42Down_of_card {name : TauCeti.SporadicName} {M : Type} [Group M]
   rw [hcard] at h1
   have hC : Nat.card (Subgroup.centralizer ({s} : Set T)) =
       Nat.card (Subgroup.centralizer ({e s} : Set M)) := by
-    rw [← CFSG.HardMathSupport.Solomon.Coordinator.map_centralizer_mulEquiv e s,
+    rw [← map_centralizer_singleton_eq e s,
       Subgroup.card_map_of_injective e.injective]
   have h2 := h (e s) (by rw [MulEquiv.orderOf_eq, hs])
   have h3 := Nat.le_of_dvd Nat.card_pos h1
@@ -1012,7 +794,7 @@ theorem card_centralizer_le_of_lines {G : Type*} [Group G] [Finite G] {p : ℕ} 
   have : Fact p.Prime := ⟨hp⟩
   intro y hyP hyo
   obtain ⟨g, hgP, hgQ⟩ :=
-    CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co3T.exists_conj_mem_of_full hQP hQ hyP hyo
+    RankThree.PartTwo.KFacts.K426.exists_conj_mem_of_card hQP hQ hyP hyo
   set t := g⁻¹ * y * g with htdef
   have hto : orderOf t = p := by
     have := (MulAut.conj g⁻¹ : G ≃* G).orderOf_eq y
@@ -1248,7 +1030,7 @@ theorem inputU42Lin5_holds : Inputs1419.InputU42Lin5 := by
   have hJ1' : GLAPComponent 5 (fixSubgroup x) J1 := by
     rw [show fixSubgroup x = Lemma1314.fixSub x from Subgroup.ext fun _ => Iff.rfl]
     exact hJ1
-  obtain ⟨hA, ⟨eA⟩⟩ := center_transfer Nat.prime_five x hJ1'
+  obtain ⟨hA, ⟨eA⟩⟩ := Inputs1415.center_transfer Nat.prime_five x hJ1'
   have hβ5 : centerQuotientHom K x ^ 5 = 1 := by
     rw [← map_pow, ← hxo, pow_orderOf_eq_one, map_one]
   have hcardA : Nat.card (PSimple 5 (J1.map (QuotientGroup.mk' (Subgroup.center K)))) = 25920 := by

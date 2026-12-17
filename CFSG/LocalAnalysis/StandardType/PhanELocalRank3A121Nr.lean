@@ -18,16 +18,6 @@ variable {K : Type} [Field K] [Finite K] (f : ℕ) [CharP K 2]
 
 @[expose] def dirVec (ω : K) : Fin 4 → K := ![0, 1, ω, 0]
 
-omit [Finite K] [CharP K 2] in
-private theorem plh_mem_Vsub_three_iff (v : Fin 4 → K) : v ∈ Vsub 4 3 ↔ v 3 = 0 := by
-  constructor
-  · intro hv
-    exact hv 3 le_rfl
-  · intro hv j hj
-    have hj3 : j = 3 := Fin.ext (by omega)
-    subst hj3
-    exact hv
-
 private theorem plh_sgv_ne_zero {w : Fin 4 → K} (hw : w ≠ 0) : sgv K f 4 w ≠ 0 := by
   intro h
   apply hw
@@ -329,3 +319,21 @@ theorem exists_nrvec_dir_avoid (hK : Nat.card K = (2 ^ f) ^ 2) (hq : 4 ≤ 2 ^ f
 end CFSG.ClassicalInvolution.Phan.PhanE
 
 end
+
+namespace CFSG.ClassicalInvolution.Phan.PhanE
+variable {K : Type} [Field K] [Finite K] [CharP K 2]
+
+omit [Finite K] [CharP K 2] in
+public theorem plh_e_mem_W2 {c₀ y : Fin 4 → K}
+    (hc₀ : c₀ ∈ (Vtail : Submodule K (Fin 4 → K)))
+    (hy : y ∈ (Vtail : Submodule K (Fin 4 → K))) :
+    y 3 • c₀ - c₀ 3 • y ∈ (W2 : Submodule K (Fin 4 → K)) := by
+  rw [mem_W2_iff]
+  constructor
+  · have hc0 : c₀ 0 = 0 := by simpa [Vtail] using hc₀
+    have hy0 : y 0 = 0 := by simpa [Vtail] using hy
+    simp [Pi.sub_apply, Pi.smul_apply, smul_eq_mul, hc0, hy0]
+  · simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
+    ring
+
+end CFSG.ClassicalInvolution.Phan.PhanE

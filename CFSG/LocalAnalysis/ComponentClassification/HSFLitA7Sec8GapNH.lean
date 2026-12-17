@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7Sec8GapD
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7Sec8AP
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -156,39 +157,6 @@ theorem redM_Umat_ne : redM Umat ≠ 1 := by decide
 theorem redM_neg_Umat_ne : redM (-Umat) ≠ 1 := by decide
 
 theorem blk_sq : blk 1 1 1 0 * blk 1 1 1 0 = blk 0 1 1 1 := by decide
-
-theorem exists_conj_le_of_max {X : Type} [Group X] [Finite X] {K P R : Subgroup X} (hPK : P ≤ K)
-    (hRK : R ≤ K) (hP : IsPGroup 2 P) (hR : IsPGroup 2 R)
-    (hmax : ∀ R : Subgroup X, IsPGroup 2 R → P ≤ R → R ≤ K → R = P) :
-    ∃ k ∈ K, ∀ x ∈ R, k⁻¹ * x * k ∈ P := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  let P' : Sylow 2 K :=
-    { toSubgroup := P.subgroupOf K
-      maximal_isPGroup := ⟨hP.comap_subtype, by
-        intro R₁ hR₁ hle
-        have hR' : IsPGroup 2 (R₁.map K.subtype) := hR₁.map _
-        have hPR : P ≤ R₁.map K.subtype := fun x hx => ⟨⟨x, hPK hx⟩, hle hx, rfl⟩
-        have h := hmax _ hR' hPR (map_subtype_le R₁)
-        intro x hx
-        have : (x : X) ∈ R₁.map K.subtype := ⟨x, hx, rfl⟩
-        rw [h] at this
-        exact this⟩ }
-  obtain ⟨Q', hQ'⟩ := (hR.comap_subtype (K := K)).exists_le_sylow
-  obtain ⟨k, hk⟩ := MulAction.exists_smul_eq K P' Q'
-  refine ⟨k, k.2, fun x hx => ?_⟩
-  have h1 : (⟨x, hRK hx⟩ : K) ∈ (Q' : Subgroup K) :=
-    hQ' (show (⟨x, hRK hx⟩ : K) ∈ R.subgroupOf K from hx)
-  rw [← hk, Sylow.coe_subgroup_smul, Subgroup.mem_smul_pointwise_iff_exists] at h1
-  obtain ⟨b, hb, hbx⟩ := h1
-  rw [MulAut.smul_def, MulAut.conj_apply] at hbx
-  have hb' : ((b : K) : X) ∈ P := hb
-  have hkx : (k : X)⁻¹ * x * k = b := by
-    have := congrArg Subtype.val hbx
-    simp only [Subgroup.coe_mul, Subgroup.coe_inv] at this
-    rw [← this]
-    group
-  rw [hkx]
-  exact hb'
 
 end GapNH
 
@@ -356,7 +324,7 @@ theorem mat_mul_pm (hnc : ¬ SubConj F.E₁ F.E₂) {p p' : X} (hp : p ∈ Y.P) 
 
 theorem max_G0 {R : Subgroup X} (hR : IsPGroup 2 R) (hle : Y.P ⊓ A.G0 ≤ R) (hRG : R ≤ A.G0) :
     R = Y.P ⊓ A.G0 := by
-  obtain ⟨g, hg, hgR⟩ := GapNH.exists_conj_le_of_max Y.le_NA (hRG.trans A.G0_le_NA)
+  obtain ⟨g, hg, hgR⟩ := exists_conj_le_of_max Y.le_NA (hRG.trans A.G0_le_NA)
     Y.isPGroup hR Y.maximal
   have hmap : R.map (MulAut.conj g⁻¹).toMonoidHom ≤ Y.P ⊓ A.G0 := by
     rintro _ ⟨x, hx, rfl⟩

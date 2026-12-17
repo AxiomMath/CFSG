@@ -5,6 +5,7 @@ public import Certificates.Kernel.Sporadic.OddCore.MulHGlue
 public import Certificates.Kernel.Sporadic.OddCore.CentGlue
 public import CFSG.Certificates.Kernel.Spor.PackWord
 public import CFSG.Certificates.Kernel.BfsPinAlg
+import CFSG.Shared.Certificates.Kernel.Sporadic.OddCore.J2Cent
 
 public section
 
@@ -30,9 +31,6 @@ theorem fF {k : Nat} (hk : k < 42) :
       Cn (J2CentI k) := by
   have hc := (bAnd_iff _ _).1 (allN_spec k_canon k hk)
   exact ⟨hc.1, allN_spec OddCore.j2_perms k hk, hc.2⟩
-
-theorem tabF {k : Nat} (hk : k < 42) : j2CentTbl k = tabT (unpack 315 9 (J2CentT.F k)) := by
-  rw [← OddCore.j2CentTbl_eq hk, tabT_natArr]
 
 theorem permF {k : Nat} (hk : k < 42) : permOK 315 (j2CentTbl k) = true := by
   rw [tabF hk]

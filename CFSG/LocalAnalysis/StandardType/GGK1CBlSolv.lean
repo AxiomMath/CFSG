@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHigherLinearF
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven10Case2LnIdentA
 public import CFSG.LieType.SemisimpleCentralizers.HeldUCDField
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenDefs2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Even
 
 public section
 
@@ -30,19 +31,6 @@ private theorem ggK1Bv_witness_mulEquiv {G H : Type} [Group G] [Group H] (φ : G
     exact hne (by
       have := congrArg φ hc
       simpa [map_mul] using this)
-
-private theorem ggK1Bv_witness_subgroup {G H : Type} [Group G] [Group H] {A : Subgroup G}
-    (φ : ↥A ≃* H) {p : ℕ} (h : ∃ t a : H, t ^ p = 1 ∧ a * t ≠ t * a) :
-    ∃ t ∈ A, t ^ p = 1 ∧ ∃ a ∈ A, a * t ≠ t * a := by
-  obtain ⟨t, a, ht, hne⟩ := h
-  refine ⟨(φ.symm t : G), (φ.symm t).2, ?_, (φ.symm a : G), (φ.symm a).2, ?_⟩
-  · rw [← Subgroup.coe_pow, ← map_pow φ.symm t p, ht, map_one, Subgroup.coe_one]
-  · intro hc
-    apply hne
-    have hc' : (φ.symm a) * (φ.symm t) = (φ.symm t) * (φ.symm a) :=
-      Subtype.ext (by simpa [Subgroup.coe_mul] using hc)
-    have := congrArg φ hc'
-    simpa [map_mul] using this
 
 private theorem ggK1Bv_perm3_witness :
     ∃ t a : Equiv.Perm (Fin 3), t ^ 3 = 1 ∧ a * t ≠ t * a := by
@@ -66,12 +54,6 @@ private theorem ggK1Bv_sl2_witness {K : Type} [Field K] [Fintype K]
     ((slFieldEquiv (Fin 2) (ggK1Bv_fieldEquiv hK)).trans (s16c1610_slPermEquiv).symm)
     ggK1Bv_perm3_witness
 
-private theorem ggK1Bv_bar_apply_two {E : Type} [Field E]
-    (hE : CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData 2 1 E) (x : E) :
-    hE.bar x = x ^ 2 := by
-  rw [hE.bar_apply]
-  norm_num
-
 private theorem ggK1Bv_omega {E : Type} [Field E]
     (hE : CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData 2 1 E)
     (τ : E ≃+* E) (_hτ : ∀ x, τ (τ x) = x) (hτ2 : ∀ x, τ x = x ^ 2) :
@@ -80,7 +62,7 @@ private theorem ggK1Bv_omega {E : Type} [Field E]
   have hτc : τ c ≠ c := by
     intro h
     apply hc
-    rw [ggK1Bv_bar_apply_two hE c, ← hτ2 c, h]
+    rw [LocalAnalysis.ComponentInitial.UnitaryFourCover.bar_apply_two hE c, ← hτ2 c, h]
   have hc0 : c ≠ 0 := by
     intro h; apply hτc; rw [h]; simp
   have hc1 : c ≠ 1 := by

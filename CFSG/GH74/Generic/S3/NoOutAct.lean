@@ -147,9 +147,9 @@ theorem NbrData.exists_S_B4_at (hnd : NbrData G t p f x y Iw Iv) {w : ↥Iw} (hw
     rfl
   rcases hnd.tag with rfl | rfl
   · exact exists_invDataB4_lin hnd.prime.1 hnd.prime.2.1 hnd.prime.2.2
-      (stated_of_lieModel_PSL hnd.model_w) hw2' hw1
+      (BProg.B2.T4.T4OutCore.stated_PSL hnd.model_w) hw2' hw1
   · obtain ⟨S, hS⟩ := (((libData_uni hnd.prime.1 hnd.prime.2.1 hnd.prime.2.2) _
-      (stated_of_lieModel_PSU hnd.model_w)).1 _ hw2' hw1)
+      (BProg.B2.T4.T4OutCore.stated_PSU hnd.model_w)).1 _ hw2' hw1)
     exact ⟨S, hS.toB4⟩
 
 end Nbr

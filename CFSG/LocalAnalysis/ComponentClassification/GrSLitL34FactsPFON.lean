@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsPFSpor
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxPumpInputs
 public import CFSG.Sporadic.ONOddCore.ONan
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatLeafBasic
 
 public section
 
@@ -11,16 +12,6 @@ namespace CFSG.ComponentClassification.GrSLit.L34PF
 open CFSG Subgroup CFSG.Blueprint CFSG.ComponentClassification.CatLeaf
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 open CFSG.ComponentClassification.OuterAutomorphisms
-
-theorem pRank_two_le_one_of_card_le_two {Y : Type*} [Group Y] [Finite Y]
-    (h : Nat.card Y ≤ 2) : pRank 2 Y ≤ 1 := by
-  apply csSup_le'
-  rintro r ⟨A, -, hA⟩
-  have h1 : Nat.card A ≤ 2 := (Subgroup.card_le_card_group A).trans h
-  rw [hA] at h1
-  by_contra hr
-  have h4 : 2 ^ 2 ≤ 2 ^ r := Nat.pow_le_pow_right (by norm_num) (by omega)
-  omega
 
 theorem pRank_two_le_one_of_isCyclic {Y : Type*} [Group Y] [Finite Y] [IsCyclic Y] :
     pRank 2 Y ≤ 1 := by
@@ -113,7 +104,7 @@ theorem rank_le_one_of_ON_inner {S : Type} [Group S] [Finite S] [IsSimpleGroup S
     rw [← card_of_isL34Type htype]
     exact Subgroup.card_eq_card_quotient_mul_card_subgroup _
   by_cases hsmall : Nat.card ↥(Open.fusionZStar P) ≤ 2
-  · exact pRank_two_le_one_of_card_le_two hsmall
+  · exact FooteLit.pRank_le_one_of_card_le_two hsmall
   ·
     have hdvd : Nat.card P ∣ 80640 := hcardL ▸ Subgroup.card_dvd_of_le hPL
     have hPeq : P = ⁅C, C⁆ := by
@@ -158,7 +149,7 @@ theorem rank_le_one_of_ON (hONO : SolMax.ONOuterComponentsInput) {S : Type} [Gro
   have hσ2 : orderOf σ = 2 := orderOf_eq_prime (by
     rw [sq]; exact MulEquiv.ext fun y => h.1 y) h.ne_one
   have hcore := oddCore_fixedSubgroup_eq_bot_of_mulAut hna
-    (mulAut_oddCore_eq_bot_of_sporadicOddCoreFree Sporadic.ONOddCore.sporadicOddCoreFree_ONan hna
+    (HarrisLit.N36.mulAut_oddCore_eq_bot Sporadic.ONOddCore.sporadicOddCoreFree_ONan hna
       e) hσ2
   obtain ⟨hcomp, ⟨eZ⟩⟩ := h.isComponent_of_oddCore hcore
   rcases exists_conj_or_not_mem_range σ with ⟨t, ht⟩ | hout'

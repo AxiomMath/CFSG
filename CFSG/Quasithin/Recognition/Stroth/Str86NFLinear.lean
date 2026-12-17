@@ -264,7 +264,7 @@ theorem str86NF_linear {L1 L2 S : Subgroup G} {k : ℕ} (hk : 2 ≤ k)
     exact A4.normalizer_le_normalizer_omegaOneCenterOf (Q2 L1 L2 S)
   have hZc : Z ≤ Subgroup.centralizer (P : Set G) := by
     rw [hP, hZ]
-    exact (A4.omegaOneCenterOf_le_centerOf (Q2 L1 L2 S)).trans
+    exact (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le (Q2 L1 L2 S)).trans
       (A4.centerOf_le_centralizer (Q2 L1 L2 S))
   have hP2 : IsPGroup 2 P := by
     rw [hP]
@@ -316,7 +316,7 @@ theorem str86NF_linear {L1 L2 S : Subgroup G} {k : ℕ} (hk : 2 ≤ k)
       have hbase : 1 < 2 ^ k := by
         calc 1 < 2 ^ 2 := by norm_num
           _ ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) hk
-      exact one_lt_pow' hbase (by norm_num)
+      exact one_lt_pow hbase (by norm_num)
     have hZne : Z ≠ ⊥ := by
       intro hbot
       have h1 : Nat.card Z = 1 := by rw [hbot, Subgroup.card_bot]

@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartOne.KFCL.L4Block
 public import CFSG.LocalAnalysis.EvenBN.Common.SL2TorusThree
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySmall
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section19.TorusProd
+import CFSG.LocalAnalysis.UniquenessCase.UC22P22g
 
 public section
 
@@ -43,19 +44,13 @@ private theorem commutator_borel_le_utri : ⁅borel F, borel F⁆ ≤ utri F := 
     exact (borel F).mul_mem ((borel F).mul_mem ((borel F).mul_mem hg hh) ((borel F).inv_mem hg))
       ((borel F).inv_mem hh)
   refine mem_utri_entries.2 ⟨hmem, ?_⟩
-  have hdg := sl2_det g
-  have hdh := sl2_det h
+  have hdg := det_two g
+  have hdh := det_two h
   rw [hg'] at hdg
   rw [hh'] at hdh
   rw [commutatorElement_def, mul_apply_00, mul_apply_00, mul_apply_00, inv_apply_10,
     inv_apply_10, hg', hh', inv_apply_00, inv_apply_00]
   linear_combination (h 0 0 * h 1 1) * hdg + hdh
-
-private theorem utri_comm {a b : SL(2, F)} (ha : a ∈ utri F) (hb : b ∈ utri F) :
-    a * b = b * a := by
-  obtain ⟨s, rfl⟩ := mem_utri_iff.1 ha
-  obtain ⟨t, rfl⟩ := mem_utri_iff.1 hb
-  rw [← utriElt_add, ← utriElt_add, add_comm]
 
 private theorem torus_comm {a b : SL(2, F)} (ha : a ∈ torus F) (hb : b ∈ torus F) :
     a * b = b * a := by
@@ -138,7 +133,7 @@ private theorem torusSL_eq_torus :
   · intro hg
     obtain ⟨h01, h10⟩ := mem_torus_entries.1 hg
     have hdet : g 0 0 * g 1 1 - 0 * 0 = 1 := by
-      have := sl2_det g
+      have := det_two g
       rw [h01, h10] at this
       linear_combination this
     have hgeq : g = CFSG.LocalAnalysis.EvenBN.Common.mkSL (g 0 0) 0 0 (g 1 1) hdet := by
@@ -155,23 +150,12 @@ section L2
 
 open CFSG.LocalAnalysis.UniquenessCase.UC22
 
-theorem exists_sl2_of_isL2 {Y : Type} [Group Y] {n : ℕ} (h : IsL2 Y n) :
-    ∃ (F : Type) (_ : Field F) (_ : Finite F) (_ : CharP F 2), Nat.card F = 2 ^ n ∧
-      Nonempty (Y ≃* SL(2, F)) := by
-  obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := CFSG.Blueprint.LieModel.statedClassicalModel h (by decide)
-  have : Fintype K := Fintype.ofFinite K
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : CharP K 2 :=
-    charP_of_card_eq_prime_pow (f := n) (by rw [← Nat.card_eq_fintype_card, hK])
-  exact ⟨K, inferInstance, inferInstance, inferInstance, hK,
-    ⟨e.trans (CFSG.QuasithinUnique.Setup.Family.statedProjSL_two_equiv K)⟩⟩
-
 theorem perfect_eq_bot_or_top_of_isL2 {Y : Type} [Group Y] {n : ℕ} (hn : 2 ≤ n)
     (hY : IsL2 Y n) {d : Y} (hd1 : d ≠ 1) (hd : d ^ (2 ^ n - 1) = 1) {Q : Subgroup Y}
     (hQ : ⁅Q, Q⁆ = Q)
     (hCQ : Subgroup.centralizer ({d} : Set Y) ≤ Subgroup.normalizer (Q : Set Y)) :
     Q = ⊥ ∨ Q = ⊤ := by
-  obtain ⟨F, _, _, _, hF, ⟨e⟩⟩ := exists_sl2_of_isL2 hY
+  obtain ⟨F, _, _, _, hF, ⟨e⟩⟩ := S19.tcpr_exists_sl2 hY
   have hd' : d ^ (Nat.card F - 1) = 1 := by rw [hF]; exact hd
   obtain ⟨ψ, -, -, -, hC⟩ :=
     CFSG.LocalAnalysis.EvenBN.Common.exists_mulEquiv_map_centralizer_zpowers e hd1 hd'
@@ -291,38 +275,13 @@ variable {P₁ P₂ : Type} [Group P₁] [Group P₂] [Finite P₁] [Finite P₂
 
 theorem isSimpleGroup_of_isL2 {Y : Type} [Group Y] {n : ℕ} (hn : 2 ≤ n) (hY : IsL2 Y n) :
     IsSimpleGroup Y := by
-  obtain ⟨F, _, _, _, hF, ⟨e⟩⟩ := exists_sl2_of_isL2 hY
+  obtain ⟨F, _, _, _, hF, ⟨e⟩⟩ := S19.tcpr_exists_sl2 hY
   have h4 : 4 ≤ Nat.card F := by
     rw [hF]
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
   have := CFSG.RankThree.PartOne.KFCL.L4.sl2_isSimpleGroup h4
   exact e.isSimpleGroup
-
-theorem center_eq_bot_of_isL2 {Y : Type} [Group Y] {n : ℕ} (hY : IsL2 Y n) :
-    Subgroup.center Y = ⊥ := by
-  obtain ⟨F, _, _, _, -, ⟨e⟩⟩ := exists_sl2_of_isL2 hY
-  rw [eq_bot_iff]
-  intro d hd
-  have hd' : e d ∈ Subgroup.center SL(2, F) := by
-    rw [Subgroup.mem_center_iff] at hd ⊢
-    intro g
-    obtain ⟨g', rfl⟩ := e.surjective g
-    rw [← map_mul, ← map_mul, hd g']
-  rw [center_sl2_eq_bot, Subgroup.mem_bot] at hd'
-  rw [Subgroup.mem_bot]
-  exact e.injective (hd'.trans (map_one e).symm)
-
-private theorem pow_eq_one_of_isZModSq {X : Type} [Group X] {T : Subgroup X} {n : ℕ}
-    (hT : IsZModSq T n)
-    {t : X} (ht : t ∈ T) : t ^ (2 ^ n - 1) = 1 := by
-  obtain ⟨e⟩ := hT
-  have hx : ∀ {m : ℕ} (z : Multiplicative (ZMod m × ZMod m)), z ^ m = 1 := fun z => by
-    rw [← toAdd_eq_zero, toAdd_pow]
-    ext <;> simp
-  have h1 : (⟨t, ht⟩ : T) ^ (2 ^ n - 1) = 1 :=
-    e.injective (by rw [map_pow, hx (e ⟨t, ht⟩), map_one])
-  simpa using congrArg Subtype.val h1
 
 theorem perfect_of_l2sq {n : ℕ} (hn : 2 ≤ n)
     (h₁ : IsL2 P₁ n) (h₂ : IsL2 P₂ n) {T : Subgroup (P₁ × P₂)} (hT : IsZModSq T n)
@@ -366,11 +325,11 @@ theorem perfect_of_l2sq {n : ℕ} (hn : 2 ≤ n)
   have hd₁ : a.1 ≠ 1 := fun h => ha1 (Prod.ext h ha2)
   have hd₂ : b.2 ≠ 1 := fun h => hb1 (Prod.ext hb1' h)
   have hpa : a.1 ^ (2 ^ n - 1) = 1 := by
-    have := pow_eq_one_of_isZModSq hT haTS.1
+    have := S19.tcpr_pow_eq_one hT haTS.1
     rw [Prod.ext_iff] at this
     simpa using this.1
   have hpb : b.2 ^ (2 ^ n - 1) = 1 := by
-    have := pow_eq_one_of_isZModSq hT hbTS.1
+    have := S19.tcpr_pow_eq_one hT hbTS.1
     rw [Prod.ext_iff] at this
     simpa using this.2
   have hP₁ : ⁅R.map (MonoidHom.fst P₁ P₂), R.map (MonoidHom.fst P₁ P₂)⁆ =
@@ -441,7 +400,7 @@ theorem perfect_of_l2sq {n : ℕ} (hn : 2 ≤ n)
   · right; right; right
     have := isSimpleGroup_of_isL2 hn h₁
     have hZ : a.1 ∉ Subgroup.center P₁ := by
-      rw [center_eq_bot_of_isL2 h₁, Subgroup.mem_bot]
+      rw [UC22.uc22p22g_center_bot h₁, Subgroup.mem_bot]
       exact hd₁
     have haN : ((a.1, 1) : P₁ × P₂) ∈ Subgroup.normalizer (R : Set (P₁ × P₂)) := by
       have : ((a.1, 1) : P₁ × P₂) = a := Prod.ext rfl ha2.symm
@@ -455,31 +414,6 @@ section Generic
 
 open CFSG.LocalAnalysis.UniquenessCase.UC22
 
-theorem isQuasisimple_of_simple {G : Type*} [Group G] [IsSimpleGroup G]
-    (hZ : Subgroup.center G = ⊥) : CFSG.Open.IsQuasisimple G := by
-  refine ⟨?_, ?_⟩
-  · rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator G) with h | h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := exists_pair_ne G
-      have htop : Subgroup.center G = ⊤ := by
-        rw [eq_top_iff]
-        intro z _
-        rw [Subgroup.mem_center_iff]
-        intro g
-        have hc : ⁅g, z⁆ ∈ commutator G := by
-          rw [commutator_def]
-          exact Subgroup.commutator_mem_commutator (Subgroup.mem_top g) (Subgroup.mem_top z)
-        rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hc
-        exact hc
-      have hab' : a = b := by
-        have ha : a ∈ Subgroup.center G := htop ▸ Subgroup.mem_top a
-        have hb : b ∈ Subgroup.center G := htop ▸ Subgroup.mem_top b
-        rw [hZ, Subgroup.mem_bot] at ha hb
-        rw [ha, hb]
-      exact hab hab'
-    · exact h
-  · exact ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).isSimpleGroup
-
 theorem eq_bot_of_normal_isPGroup_of_simple {G : Type*} [Group G] [IsSimpleGroup G]
     (hG : ¬ IsPGroup 2 G) {P : Subgroup G} (hP : P.Normal) (h2 : IsPGroup 2 P) : P = ⊥ := by
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal P with h | h
@@ -491,7 +425,7 @@ theorem eq_bot_of_normal_isPGroup_of_simple {G : Type*} [Group G] [IsSimpleGroup
 theorem not_isPGroup_two_of_isL2 {Y : Type} [Group Y] {n : ℕ} (hn : 2 ≤ n) (hY : IsL2 Y n) :
     ¬ IsPGroup 2 Y := by
   intro h2
-  obtain ⟨F, _, _, _, hF, ⟨e⟩⟩ := exists_sl2_of_isL2 hY
+  obtain ⟨F, _, _, _, hF, ⟨e⟩⟩ := S19.tcpr_exists_sl2 hY
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hS : IsPGroup 2 SL(2, F) := h2.of_equiv e
   obtain ⟨k, hk⟩ := hS.exists_card_eq

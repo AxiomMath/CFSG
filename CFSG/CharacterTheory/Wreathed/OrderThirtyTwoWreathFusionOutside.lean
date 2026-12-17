@@ -4,6 +4,8 @@ public import CFSG.CharacterTheory.Wreathed.AdaptedBaseFusionSupport
 public import CFSG.CharacterTheory.Wreathed.BrauerWongBaseFusion
 public import CFSG.CharacterTheory.Wreathed.BrauerWongMaximalOrder
 public import CFSG.CharacterTheory.Wreathed.BrauerWongSylowCentralizer
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -15,10 +17,6 @@ open CFSG.Wreathed.WreathCentralSquare
 universe u
 
 variable {G : Type u} [Group G]
-
-theorem orderOf_eq_of_isConj {a b : G} (h : IsConj a b) : orderOf a = orderOf b := by
-  obtain ⟨c, hc⟩ := isConj_iff.mp h
-  rw [← hc, show c * a * c⁻¹ = (MulAut.conj c) a by simp, MulEquiv.orderOf_eq]
 
 variable (S : Sylow 2 G) (e : S ≃* Wreath (2 ^ 2))
 
@@ -96,7 +94,7 @@ theorem isConj_root_iff {y : G} (hy : y ∈ (S : Subgroup G)) :
         wreathModelHom S e (Original.t (2 ^ 2)) ^ k * wreathModelHom S e (Original.z (2 ^ 2)) := by
   constructor
   · intro hc
-    have hord : orderOf y = 2 * 2 ^ 2 := (orderOf_eq_of_isConj hc).symm.trans (orderOf_root S e)
+    have hord : orderOf y = 2 * 2 ^ 2 := (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hc).symm.trans (orderOf_root S e)
     obtain ⟨c, d, hodd, rfl⟩ := exists_element_swap_of_orderOf S e hy hord
     rcases val_odd_cases hodd with h1 | h3
     · refine ⟨c.val, d.val, ?_, ?_⟩
@@ -125,7 +123,7 @@ theorem isConj_root_cube_iff {y : G} (hy : y ∈ (S : Subgroup G)) :
   constructor
   · intro hc
     have hord : orderOf y = 2 * 2 ^ 2 :=
-      (orderOf_eq_of_isConj hc).symm.trans (orderOf_root_cube S e)
+      (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hc).symm.trans (orderOf_root_cube S e)
     obtain ⟨c, d, hodd, rfl⟩ := exists_element_swap_of_orderOf S e hy hord
     rcases val_odd_cases hodd with h1 | h3
     · exfalso
@@ -154,9 +152,9 @@ theorem not_isConj_root_base {u : G} (hu : u ∈ modelBase S e) :
         wreathModelHom S e (Original.z (2 ^ 2))) ^ 3) u := by
   have hlt := orderOf_lt_of_mem_modelBase S e hu
   refine ⟨fun h => ?_, fun h => ?_⟩
-  · rw [← orderOf_eq_of_isConj h, orderOf_root] at hlt
+  · rw [← EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five h, orderOf_root] at hlt
     omega
-  · rw [← orderOf_eq_of_isConj h, orderOf_root_cube] at hlt
+  · rw [← EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five h, orderOf_root_cube] at hlt
     omega
 
 theorem two_element_cases [IsSimpleGroup G] (hnonab : ∃ x y : G, x * y ≠ y * x) (y : G)
@@ -174,7 +172,7 @@ theorem two_element_cases [IsSimpleGroup G] (hnonab : ∃ x y : G, x * y ≠ y *
       IsPGroup.of_card (n := k) (by rw [Nat.card_zpowers, hk])
     obtain ⟨y', hyy'⟩ :=
       CFSG.Semidihedral.InvolutionFusion.exists_ambient_conjugate_mem_sylow S y hyp
-    have hy'o : orderOf (y' : G) = 2 * 2 ^ 2 := (orderOf_eq_of_isConj hyy').symm.trans hord
+    have hy'o : orderOf (y' : G) = 2 * 2 ^ 2 := (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hyy').symm.trans hord
     obtain ⟨h', hh'odd, -, hh'lt, s', -, hs'eq⟩ :=
       exists_isConj_root_pow S e (le_refl 2) (y' : G) y'.2 hy'o
     have hconj : IsConj (y' : G) (wreathModelHom S e (originalRoot (2 ^ 2)) ^ h') :=

@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Vol2.GoldschmidtF431G2ModelRad
 public import CFSG.Quasithin.Vol2.GoldschmidtF431G2Aut
 public import CFSG.Quasithin.Vol2.GoldschmidtF431G2Cls
 public import CFSG.Quasithin.Vol2.GoldschmidtF431G2QOneAct
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -19,10 +20,6 @@ open scoped commutatorElement
 set_option linter.unusedSectionVars false
 
 variable {K : Type} [Field K] [CharP K 2]
-
-theorem U_le_Pmin (i : Fin Tag.G2.rank) : U K ≤ Pmin K i := fun _ hx =>
-  Subgroup.mem_subgroupOf.2 (borelGroup_le_parabolicSubgroup _
-    (Subgroup.mem_sup_right (mem_U_iff.1 hx)))
 
 theorem nrC_mem_Pmin : nrC K ∈ Pmin K ⟨1, by decide⟩ :=
   Subgroup.mem_subgroupOf.2 (weylElt_mem_parabolicSubgroup (Set.mem_singleton _))
@@ -96,7 +93,7 @@ theorem exists_comm_not_mem_Xc [Finite K] (hK : 4 ≤ Nat.card K)
     (hy : IsConj (xu (1 : K)) y) : ∃ s ∈ U K, ⁅s, y⁆ ∉ Xc K := by
   by_contra hcon
   push Not at hcon
-  have hV : y ∈ V K := (Q1_centralizer_mod_Xc_iff (exists_ne_zero_one hK)).1 ⟨hyQ, hcon⟩
+  have hV : y ∈ V K := (Q1_centralizer_mod_Xc_iff (exists_ne_zero_one_of_four_le_card hK)).1 ⟨hyQ, hcon⟩
   have hy1 : y ≠ 1 := fun h => xu_one_ne_one (isConj_one_left.1 (h ▸ hy))
   exact hnc ((isConj_z_of_mem_V hV hy1).trans
     (hy.symm.trans (Cls.isConj_t_xu one_ne_zero).symm))

@@ -4,6 +4,8 @@ public import Mathlib.Tactic.Group
 public import Mathlib.Data.Nat.Totient
 public import Mathlib.Data.Sym.Sym2.Init
 public import Mathlib.Tactic.NormNum.GCD
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -35,25 +37,6 @@ private lemma s763G_alpha_mem {p : ℕ} {Q : Subgroup G} {u : G} (h : PInvol p Q
   have hmem := h.mem_normalizer
   rw [Subgroup.mem_set_normalizer_iff] at hmem
   exact (hmem x).mp hx
-
-private lemma s763G_zpowers_u_eq {u : G} (hu : u * u = 1) {v : G}
-    (hv : v ∈ Subgroup.zpowers u) : v = 1 ∨ v = u := by
-  let K : Subgroup G :=
-    { carrier := {x : G | x = 1 ∨ x = u}
-      one_mem' := Or.inl rfl
-      mul_mem' := by
-        intro a b ha hb
-        rcases ha with rfl | rfl <;> rcases hb with rfl | rfl
-        · exact Or.inl (by simp)
-        · exact Or.inr (by simp)
-        · exact Or.inr (by simp)
-        · exact Or.inl hu
-      inv_mem' := by
-        intro a ha
-        rcases ha with rfl | rfl
-        · exact Or.inl (by simp)
-        · exact Or.inr (inv_eq_of_mul_eq_one_right hu) }
-  exact (Subgroup.zpowers_le (g := u) (H := K)).mpr (Or.inr rfl) hv
 
 private lemma s763G_commutator_mem_Q {p : ℕ} {Q : Subgroup G} {u : G} (h : PInvol p Q u) {z : G}
     (hz : z ∈ Q) : ⁅z, u⁆ ∈ Q := by
@@ -153,7 +136,7 @@ theorem PInvol.mul_inv_mul_mem_commutator {p : ℕ} {Q : Subgroup G} {u : G} (h 
   have hgen : ⁅Q, Subgroup.zpowers u⁆ ≤ T := by
     rw [Subgroup.commutator_le]
     intro z hz v hv
-    rcases s763G_zpowers_u_eq h.sq_eq_one hv with rfl | rfl
+    rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases h.sq_eq_one hv with rfl | rfl
     · rw [commutatorElement_one_right]
       exact T.one_mem
     · refine ⟨s763G_commutator_mem_Q h hz, ?_⟩

@@ -5,14 +5,14 @@ public import CFSG.Sporadic.Bridge.M11
 public import CFSG.Sporadic.Mathieu.M11
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
 namespace CFSG.QuasithinUnique.Vol2Native.L239.Covers
 
 open CFSG.Sporadic.Bridge TauCeti
-open CFSG.Sporadic.Bridge.M11 (generatorCount_eq finite_card_le img img_val alpha relators_eval
-  nonempty_mulEquiv)
+open CFSG.Sporadic.Bridge.M11 (finite_card_le img img_val alpha relators_eval nonempty_mulEquiv)
 
 @[expose] def m11R1 : List Letter :=
   [(1, true), (0, false), (0, false), (0, false), (1, true), (0, false), (1, true), (1, true),
@@ -72,9 +72,9 @@ noncomputable def p11Hom {X : Type*} [Group X] (y : Fin 2 → X) (h1 : wordVal y
 theorem p11Hom_of
     {X : Type*} [Group X] (y : Fin 2 → X) (h1 : wordVal y m11R1 = 1)
     (h2 : wordVal y m11R2 = 1) (i : Fin Sporadic.m11Presentation.generatorCount) :
-    p11Hom y h1 h2 (PresentedGroup.of i) = y (Fin.cast generatorCount_eq i) := by
+    p11Hom y h1 h2 (PresentedGroup.of i) = y (Fin.cast TauCeti.Sporadic.m11Presentation_generatorCount i) := by
   have hi : i.val < 2 := by
-    have := generatorCount_eq
+    have := TauCeti.Sporadic.m11Presentation_generatorCount
     omega
   unfold p11Hom
   rw [PresentedGroup.toGroup.of]
@@ -88,10 +88,10 @@ theorem p11Hom_range
   · rw [MonoidHom.range_eq_map, ← PresentedGroup.closure_range_of, MonoidHom.map_closure]
     apply Subgroup.closure_mono
     rintro _ ⟨_, ⟨i, rfl⟩, rfl⟩
-    exact ⟨Fin.cast generatorCount_eq i, (p11Hom_of y h1 h2 i).symm⟩
+    exact ⟨Fin.cast TauCeti.Sporadic.m11Presentation_generatorCount i, (p11Hom_of y h1 h2 i).symm⟩
   · rw [Subgroup.closure_le]
     rintro _ ⟨i, rfl⟩
-    exact ⟨PresentedGroup.of (Fin.cast generatorCount_eq.symm i), by
+    exact ⟨PresentedGroup.of (Fin.cast TauCeti.Sporadic.m11Presentation_generatorCount.symm i), by
       rw [p11Hom_of]; rfl⟩
 
 theorem card_closure_le
@@ -130,8 +130,8 @@ theorem card_closure_eq
     · exact h
     · exfalso
       apply hy
-      have hk : p11Hom y h1 h2 (PresentedGroup.of (Fin.cast generatorCount_eq.symm 0)) = 1 := by
-        have hmem : PresentedGroup.of (Fin.cast generatorCount_eq.symm (0 : Fin 2)) ∈
+      have hk : p11Hom y h1 h2 (PresentedGroup.of (Fin.cast TauCeti.Sporadic.m11Presentation_generatorCount.symm 0)) = 1 := by
+        have hmem : PresentedGroup.of (Fin.cast TauCeti.Sporadic.m11Presentation_generatorCount.symm (0 : Fin 2)) ∈
             (p11Hom y h1 h2).ker := by
           rw [h]; trivial
         exact hmem
@@ -256,7 +256,7 @@ theorem m11_cover_exp2
   obtain ⟨hfin, hcard⟩ := finite_card_le
   have hE : Nat.card E ≤ 7920 := (Nat.card_le_card_of_surjective _ hsurj).trans hcard
   have hM : Nat.card ↥Blueprint.NativeSporadic.M11 = 7920 := CFSG.Sporadic.Mathieu.card_M11
-  have hprod := card_eq_card_mul_card_ker π hπ
+  have hprod := card_eq_mul_card_ker π hπ
   rw [hM] at hprod
   have hker : Nat.card π.ker = 1 := by
     have hpos : 0 < Nat.card π.ker := Nat.card_pos

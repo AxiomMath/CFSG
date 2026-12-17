@@ -133,7 +133,7 @@ theorem as_B_3_3 : B_3_3 := by
     intro h
     rcases hn with rfl | rfl | rfl | rfl <;> omega
   refine ⟨fun ρ hone hindec => ⟨fun h1 => CFSG.Quasithin.B3.B3_3_1_odd (hodd h1) hV hone hindec,
-      fun h0 => CFSG.Quasithin.B3.B3_3_1_even (heven h0)⟩,
+      fun h0 => CFSG.Quasithin.B3.card_H1_natural_even (heven h0)⟩,
     fun h0 ρ hone hindec hquot => CFSG.Quasithin.B3.B3_3_2_L (heven h0) hV hone hindec hquot,
     fun h0 ρG hone hindec hquot =>
       CFSG.Quasithin.B3.B3_3_2_G ρG (heven h0) hV hone hindec hquot,

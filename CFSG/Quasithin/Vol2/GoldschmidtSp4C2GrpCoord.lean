@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3E213MP6BM
 public import CFSG.Quasithin.Vol2.Ch3E213MP6BE
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -57,11 +58,6 @@ theorem c2_coord_inj_b [Finite k] {I : Subgroup (antiSp k)} (htr : ∀ x ∈ I, 
   · linear_combination h1 - c' * h2
   · exact absurd rfl h1
 
-theorem eq_one_of_sq_eq_one' {x : k} (h : x ^ 2 = 1) : x = 1 := by
-  have h2 : (2 : k) = 0 := CharTwo.two_eq_zero
-  have : (x - 1) ^ 2 = 0 := by linear_combination h + (1 - x) * h2
-  exact sub_eq_zero.mp (pow_eq_zero_iff two_ne_zero |>.mp this)
-
 theorem mem_unipotent_of_comm {b c : k} (hb : b ≠ 0) (hc : c ≠ 0) {x : antiSp k}
     (hx : x * uElt 0 b c 0 = uElt 0 b c 0 * x) : x ∈ antiUnipotent k := by
   have hconj : x * uElt 0 b c 0 * x⁻¹ = uElt 0 b c 0 := by
@@ -74,7 +70,7 @@ theorem mem_unipotent_of_comm {b c : k} (hb : b ≠ 0) (hc : c ≠ 0) {x : antiS
   obtain ⟨r1, r2, -⟩ := upper_relations hup
   set M := glMat (x : GL (Fin 4) k) with hM
   have h00 : M 0 0 = 1 := by
-    refine eq_one_of_sq_eq_one' ?_
+    refine eq_one_of_sq_eq_one ?_
     have : (M 0 0 ^ 2 - 1) * c = 0 := by linear_combination -e2
     exact sub_eq_zero.mp ((mul_eq_zero.mp this).resolve_right hc)
   have h11 : M 1 1 = 1 := by

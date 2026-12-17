@@ -55,22 +55,6 @@ private noncomputable def BarU {G : Type} [Group G] [Finite G] (p : ℕ) [Fact p
     (ι : Additive ↥Bs ≃+ V) : Submodule (ZMod p) V :=
   ggLinCom ((BarA p B Bs x L D J ι : Subgroup (V ≃ₗ[ZMod p] V)) : Set (V ≃ₗ[ZMod p] V))
 
-private lemma bar_ggInducedSubgroup_mono {G : Type} [Group G] {H H' : Subgroup G} (Bs : Subgroup G)
-    (h : H ≤ H') : ggInducedSubgroup H Bs ≤ ggInducedSubgroup H' Bs := by
-  rintro φ ⟨g, hg, hgN, hφ⟩
-  exact ⟨g, h hg, hgN, hφ⟩
-
-private lemma bar_ggAInf_le_induced {G : Type} [Group G] [Finite G] (p : ℕ) (B Bs : Subgroup G)
-    (x : G) (L D J : Subgroup G) :
-    ggAInf p B Bs x L D J ≤ ggInducedSubgroup ⊤ Bs := by
-  simp only [ggAInf]
-  refine sup_le ?_ ?_
-  · rw [ggAutomizer_eq]
-    exact bar_ggInducedSubgroup_mono Bs le_top
-  · refine iSup_le fun y => iSup_le fun K => iSup_le fun _ => ?_
-    rw [ggAutomizer_eq]
-    exact bar_ggInducedSubgroup_mono Bs le_top
-
 private lemma bar_hfix {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime] {B Bs : Subgroup G}
     {x : G} {L D J : Subgroup G} {V : Type} [AddCommGroup V] [Module (ZMod p) V]
     (ι : Additive ↥Bs ≃+ V)
@@ -91,7 +75,7 @@ private lemma bar_hnotr {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
   exact hNT φ (bar_ggAInf_le_induced p B Bs x L D J hφ)
     ((ggIsTransvection_iff_ggLin (p := p) ι φ).mpr h)
 
-private lemma bar_hJr {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime] {Bs : Subgroup G}
+public lemma bar_hJr {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime] {Bs : Subgroup G}
     {J : Subgroup G} {V : Type} [AddCommGroup V] [Module (ZMod p) V] [Finite V]
     (ι : Additive ↥Bs ≃+ V) (hp2 : p ≠ 2)
     (h : ∃ r ∈ ggAutomizer J Bs, ∃ r' ∈ ggAutomizer J Bs, GGIsReflection p r ∧

@@ -31,7 +31,7 @@ theorem s21_17_of_residual (D : Data G) (Ch : Choice2011 G) (he : 3 < CFSG.Open.
     have hpos : 0 < (conjSetOf D.M L).ncard :=
       (Set.ncard_pos (Set.toFinite _)).2 ⟨L, ⟨1, D.M.one_mem, by ext x; simp⟩⟩
     have h1 : (conjSetOf D.M L).ncard ≠ 1 := fun h1 =>
-      hne (uc22s217_conjClosure_eq_of_ncard_eq_one h1)
+      hne (conjClosure_eq_self_of_ncard_eq_one h1)
     omega
   have hpow2' : IsPowTwo 2 := ⟨1, (pow_one 2).symm⟩
   have hL4 : ¬ IsL2 (Bar2 L) 2 := fun hL2 => by
@@ -42,7 +42,7 @@ theorem s21_17_of_residual (D : Data G) (Ch : Choice2011 G) (he : 3 < CFSG.Open.
       ⟨p, hp, hp2, hLp⟩ | hJ1
   · exact absurd (hSp h1930 c L hL n hn hSp4) hN
   · exact absurd hU (hSU n)
-  · have hn2 : 2 ≤ n := PartTwo.s13_two_le_of_isL2 hL2
+  · have hn2 : 2 ≤ n := two_le_of_isL2 hL2
     have hn : 2 < n := by
       rcases (show n = 2 ∨ 2 < n by omega) with rfl | hn
       · exact absurd hL2 hL4

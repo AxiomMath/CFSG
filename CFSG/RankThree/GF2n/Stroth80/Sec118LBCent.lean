@@ -70,11 +70,11 @@ omit [Finite G] in
 theorem Ctx.mem_commXbarPre_sup_Z_conj (hc : Ctx M Q Z B) {m : G} (hm : m ∈ M) {y : G}
     (hy : y ∈ (⁅Q, XbarPre M Q Z B⁆ ⊔ Z : Subgroup G)) :
     m * y * m⁻¹ ∈ (⁅Q, XbarPre M Q Z B⁆ ⊔ Z : Subgroup G) := by
-  have hN := conjSubgroup_eq_self_iff.mpr (hc.M_le_normalizer_commXbarPre hm)
-  have hZ := conjSubgroup_eq_self_iff.mpr (hc.hyp.Z_normal.2 hm)
+  have hN := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hc.M_le_normalizer_commXbarPre hm)
+  have hZ := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hc.hyp.Z_normal.2 hm)
   have hmem : m * y * m⁻¹ ∈ conjSubgroup m (⁅Q, XbarPre M Q Z B⁆ ⊔ Z : Subgroup G) :=
     ⟨y, hy, by show (MulAut.conj m) y = _; rw [MulAut.conj_apply]⟩
-  rwa [conjSubgroup_sup', hN, hZ] at hmem
+  rwa [Tim77.conjSubgroup_sup_t77, hN, hZ] at hmem
 
 theorem Ctx.comm_mem_Z_of_centralizes_commXbarPre (hc : Ctx M Q Z B)
     (ha2 : ∃ a ∈ LB M Q B, IsA2 Q Z a) {l v : G} (hl : l ∈ LB M Q B) (hv : v ∈ Q)

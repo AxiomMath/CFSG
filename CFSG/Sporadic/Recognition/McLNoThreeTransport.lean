@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -11,7 +12,7 @@ open Subgroup
 private theorem factorization_two_card {P : Type*} (hP : Nat.card P = 898128000) :
     (Nat.card P).factorization 2 = 7 := by
   rw [hP, show (898128000 : ℕ) = 2 ^ 7 * 7016625 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
 
@@ -39,16 +40,6 @@ private theorem pow_729_eq_one_of_isPGroup {P : Type*} [Group P] [Finite P]
     _ = (z ^ (3 ^ k)) ^ (3 ^ (6 - k)) := pow_mul _ _ _
     _ = 1 := by rw [h1, one_pow]
 
-private theorem exists_mem_orderOf_three {P : Type*} [Group P] [Finite P] {W : Subgroup P}
-    (hW : IsPGroup 3 ↥W) (hne : W ≠ ⊥) : ∃ y ∈ W, orderOf y = 3 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨k, hk⟩ := hW.exists_card_eq
-  have hk0 : k ≠ 0 := by
-    rintro rfl
-    exact hne (Subgroup.card_eq_one.1 (by simpa using hk))
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' 3 (by rw [hk]; exact dvd_pow_self 3 hk0)
-  exact ⟨x, x.2, by rw [Subgroup.orderOf_coe]; exact hx⟩
-
 private theorem exists_conj_mem_of_card_two_pow {P : Type*} [Group P] [Finite P]
     (hP : Nat.card P = 898128000) {S₀ S : Subgroup P} (hS₀ : Nat.card ↥S₀ = 2 ^ 7)
     (hS : Nat.card ↥S = 2 ^ 7) : ∃ g : P, ∀ a ∈ S₀, g * a * g⁻¹ ∈ S := by
@@ -75,7 +66,7 @@ theorem noThree_of_witness {P : Type*} [Group P] [Finite P] (hP : Nat.card P = 8
     rw [Subgroup.card_map_of_injective φ.injective, hS]
   have hn' : S.map φ.toMonoidHom ≤ normalizer ((W.map φ.toMonoidHom : Subgroup P) : Set P) :=
     (Subgroup.map_mono hn).trans (Subgroup.le_normalizer_map _)
-  obtain ⟨y', hy'W, hy'⟩ := exists_mem_orderOf_three hW' hne
+  obtain ⟨y', hy'W, hy'⟩ := lr_exists_orderOf_three hW' hne
   obtain ⟨g, hg⟩ := exists_conj_mem_of_card_two_pow hP hS₀ hS'
   have hy : orderOf (g⁻¹ * y' * g) = 3 := by
     rw [← hy']

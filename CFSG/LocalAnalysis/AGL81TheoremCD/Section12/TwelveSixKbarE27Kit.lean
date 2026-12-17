@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.AGL81TheoremCD.Section12.TwelveSixSigns
 public import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434CharThreeL2Tools
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -42,9 +44,9 @@ variable {G₀ : Type} [Group G₀]
 
 theorem z_mem_baseB (z : Fin 3 → G₀) (k : Fin 3) : z k ∈ baseB z := by
   fin_cases k
-  · exact mem_sup_left (mem_sup_left (mem_zpowers _))
-  · exact mem_sup_left (mem_sup_right (mem_zpowers _))
-  · exact mem_sup_right (mem_zpowers _)
+  · exact Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers _))
+  · exact Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers _))
+  · exact Subgroup.mem_sup_right (mem_zpowers _)
 
 structure E27Kit (Y₀ : Subgroup G₀) (z : Fin 3 → G₀) (P : G₀ → Prop) : Prop where
   conj : ∀ V : Subgroup G₀, CFSG.Open.IsElemAbelian 3 V → Nat.card V = 27 →
@@ -357,7 +359,7 @@ theorem five_dvd_card_of_kit_aut [Finite G₀] {Y : Type} [Group Y] (Θ : MulAut
       rw [← map_mul, ← map_mul] at h1
       have h2 : w * MulAut.conj y = MulAut.conj y * w := Θ.injective h1
       have h3 : MulAut.conj (w y) = MulAut.conj y := by
-        rw [← CFSG.RankThree.PartTwo.Sec4.Item434CharThree.mul_conj_mul_inv, h2,
+        rw [← Fischer.mul_conj_mul_inv, h2,
           mul_inv_cancel_right]
       exact hinj h3
     have hmem := hNW y hy2 hfix

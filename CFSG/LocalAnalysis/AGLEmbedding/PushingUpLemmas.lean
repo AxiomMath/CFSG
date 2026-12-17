@@ -40,38 +40,6 @@ theorem le_of_isPGroup_of_normalizer_le {S X : Subgroup G}
     (hN : Subgroup.normalizer (S : Set G) ≤ Subgroup.normalizer (X : Set G)) : X ≤ S :=
   le_of_two_radical le_top (by rwa [top_inf_eq]) le_top hX (by rwa [top_inf_eq])
 
-omit [Finite G] in
-theorem map_conj_mul_eq (H : Subgroup G) (a b : G) :
-    H.map (MulAut.conj (a * b)).toMonoidHom =
-      (H.map (MulAut.conj b).toMonoidHom).map (MulAut.conj a).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [mul_assoc]
-
-omit [Finite G] in
-theorem le_normalizer_of_forall_map_conj_le {K W : Subgroup G}
-    (h : ∀ g ∈ K, W.map (MulAut.conj g).toMonoidHom ≤ W) :
-    K ≤ Subgroup.normalizer (W : Set G) := fun g hg =>
-  Subgroup.mem_normalizer_iff.mpr fun x =>
-    ⟨fun hx => h g hg ⟨x, hx, rfl⟩, fun hx => by
-      simpa [mul_assoc] using h g⁻¹ (K.inv_mem hg) ⟨_, hx, rfl⟩⟩
-
-omit [Finite G] in
-theorem map_conj_eq_of_map_conj_eq {K L U : Subgroup G}
-    (hNU : K ⊓ Subgroup.normalizer (L : Set G) ≤ Subgroup.normalizer (U : Set G)) {k k' : G}
-    (hk : k ∈ K) (hk' : k' ∈ K)
-    (hL : L.map (MulAut.conj k).toMonoidHom = L.map (MulAut.conj k').toMonoidHom) :
-    U.map (MulAut.conj k).toMonoidHom = U.map (MulAut.conj k').toMonoidHom := by
-  have hL' : L.map (MulAut.conj (k⁻¹ * k')).toMonoidHom = L := by
-    rw [map_conj_mul_eq, ← hL, ← map_conj_mul_eq, inv_mul_cancel]
-    ext x
-    simp
-  have hU : U.map (MulAut.conj (k⁻¹ * k')).toMonoidHom = U :=
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp
-      (hNU ⟨K.mul_mem (K.inv_mem hk) hk', Subgroup.mem_normalizer_iff_map_conj_eq.mpr hL'⟩)
-  rw [← mul_inv_cancel_left k k', map_conj_mul_eq U k, hU]
-
 theorem le_of_mem_family {S : Subgroup G}
     (hS : S = pCoreOf 2 (Subgroup.normalizer (S : Set G))) {Δ : Set (Subgroup G)}
     (hΔ : ∀ k ∈ Subgroup.normalizer (S : Set G), ∀ X ∈ Δ, X.map (MulAut.conj k).toMonoidHom ∈ Δ)
@@ -97,7 +65,7 @@ theorem le_of_mem_family {S : Subgroup G}
     refine Subgroup.map_le_iff_le_comap.mpr (sSup_le ?_)
     rintro _ ⟨k, hk, rfl⟩
     refine Subgroup.map_le_iff_le_comap.mp (le_sSup ⟨g * k, K.mul_mem hg hk, ?_⟩)
-    rw [map_conj_mul_eq]
+    rw [RankThreeEvenClassification.Helpers.subgroup_map_conj_mul]
   have hUC : U ≤ (sSup C : Subgroup G) := le_sSup ⟨1, K.one_mem, by ext x; simp⟩
   exact hUC.trans (le_of_isPGroup_of_normalizer_le hS hCp hCN)
 

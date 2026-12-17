@@ -5,6 +5,7 @@ public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.ENatToNat
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -184,13 +185,10 @@ theorem aMat_zero : aMat 0 = 1 := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [aMat]
 
-theorem add_self_zmod (a : ZMod 2) : a + a = 0 := by
-  revert a; decide
-
 theorem aMat_mul_self (p : Fin 4 → ZMod 2) : aMat p * aMat p = 1 := by
   have : p + p = 0 := by
     funext i
-    exact add_self_zmod (p i)
+    exact two_add_self (p i)
   rw [aMat_mul, this, aMat_zero]
 
 @[expose] def aGl (p : Fin 4 → ZMod 2) : Gl := ⟨aMat p, aMat p, aMat_mul_self p, aMat_mul_self p⟩

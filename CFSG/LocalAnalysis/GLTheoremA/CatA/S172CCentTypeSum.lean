@@ -40,7 +40,7 @@ theorem IsPlaneSystem.isPlusType_biSup_iff (hF : IsPlaneSystem Q U) (s : Finset 
       have hbot : (⨆ j ∈ (∅ : Finset (Fin m)), U j) = (⊥ : Submodule F V) := by simp
       rw [hbot, sup_bot_eq, Finset.card_empty, Nat.zero_add]
       exact ⟨fun h => absurd h (hF.not_isPlusType a), fun h => absurd h Nat.not_even_one⟩
-    · have hsne : s.Nonempty := Finset.nonempty_iff_ne_empty.2 hs
+    · have hsne : s.Nonempty := Finset.ne_empty_iff_nonempty.1 hs
       have hcard1 : 1 ≤ s.card := by
         have := Finset.card_pos.2 hsne
         omega

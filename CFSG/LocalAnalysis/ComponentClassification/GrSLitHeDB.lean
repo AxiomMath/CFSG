@@ -15,20 +15,6 @@ namespace HeDB
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem not_odd_card {C J : Subgroup G} (hJC : J ≤ C) (hJ : IsPComponent 2 (J.subgroupOf C)) :
-    ¬ Odd (Nat.card J) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  intro hodd
-  obtain ⟨-, -, hq⟩ := (CatalogueBPrimeJoin.pComponent_subgroupOf_iff 2 J C hJC).mp hJ
-  have htop : pPrimeCore 2 ↥J = ⊤ := by
-    refine eq_top_iff.mpr (le_sSup (s := {K : Subgroup ↥J | K.Normal ∧
-      Nat.Coprime 2 (Nat.card K)}) ⟨inferInstance, ?_⟩)
-    rw [card_top]
-    exact Nat.coprime_two_left.mpr hodd
-  have hnt := LocalCores.isQuasisimple_nontrivial hq
-  have : Subsingleton (↥J ⧸ pPrimeCore 2 ↥J) := QuotientGroup.subsingleton_iff.mpr htop
-  exact false_of_nontrivial_of_subsingleton (↥J ⧸ pPrimeCore 2 ↥J)
-
 theorem eq_of_le {C J K : Subgroup G} (hJC : J ≤ C) (hJ : IsPComponent 2 (J.subgroupOf C))
     (hKC : K ≤ C) (hK : IsPComponent 2 (K.subgroupOf C)) (hJK : J ≤ K) : J = K := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -173,7 +159,7 @@ theorem exists_eight_le
       have hZB : Z ≤ Bb := le_sup_left
       have hne : Z.subgroupOf Bb ≠ ⊤ := by
         intro h
-        have hmem : (⟨w, mem_sup_right (mem_zpowers w)⟩ : Bb) ∈ Z.subgroupOf Bb := h ▸ mem_top _
+        have hmem : (⟨w, Subgroup.mem_sup_right (mem_zpowers w)⟩ : Bb) ∈ Z.subgroupOf Bb := h ▸ mem_top _
         exact hwZ hmem
       have hidx : 2 ≤ (Z.subgroupOf Bb).index := by
         have h1 : (Z.subgroupOf Bb).index ≠ 1 := fun h => hne (index_eq_one.mp h)

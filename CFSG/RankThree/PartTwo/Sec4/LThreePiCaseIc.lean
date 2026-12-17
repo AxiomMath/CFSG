@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiCaseIb
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -50,21 +53,6 @@ theorem eq_nine_of_dvd {n : ℕ} (h1 : n ∣ 27) (h2 : 9 ∣ n) (h3 : n ≠ 27) 
 
 variable {G : Type*} [Group G]
 
-theorem eq_or_eq_inv_of_mem_zpowers {c d : G} (hc3 : orderOf c = 3)
-    (hd : d ∈ Subgroup.zpowers c) (hd1 : d ≠ 1) : d = c ∨ d = c⁻¹ := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hd
-  rw [← zpow_mod_orderOf, hc3] at hd1 ⊢
-  have hc : c ^ 3 = 1 := by rw [← hc3]; exact pow_orderOf_eq_one c
-  rcases (show k % ((3 : ℕ) : ℤ) = 0 ∨ k % ((3 : ℕ) : ℤ) = 1 ∨ k % ((3 : ℕ) : ℤ) = 2 by omega)
-    with h | h | h <;> rw [h] at hd1 ⊢
-  · exact absurd (zpow_zero c) hd1
-  · left; exact zpow_one c
-  · right
-    rw [show (2 : ℤ) = ((2 : ℕ) : ℤ) by rfl, zpow_natCast]
-    apply eq_inv_of_mul_eq_one_left
-    rw [← pow_succ]
-    exact hc
-
 theorem commutator_inv_eq {u a c : G} (hcu : c * u = u * c)
     (h : u * a * u⁻¹ * a⁻¹ = c⁻¹) : u⁻¹ * a * u⁻¹⁻¹ * a⁻¹ = c := by
   have h1 : u * a * u⁻¹ = c⁻¹ * a := by rw [← h]; group
@@ -80,11 +68,6 @@ theorem commutator_inv_eq {u a c : G} (hcu : c * u = u * c)
       _ = c * a := by rw [← h2]
   rw [inv_inv, h3]
   group
-
-theorem closure_pair_eq (x y : G) :
-    Subgroup.closure {x, y} = Subgroup.zpowers x ⊔ Subgroup.zpowers y := by
-  rw [Subgroup.zpowers_eq_closure, Subgroup.zpowers_eq_closure, ← Subgroup.closure_union,
-    ← Set.insert_eq]
 
 theorem le_of_card_eq_nine [Finite G] {A B H : Subgroup G} (hA : Nat.card A = 27) (hBA : B ≤ A)
     (hB : Nat.card B = 9) {a : G} (ha : a ∈ A) (haB : a ∉ B) (hBH : B ≤ H) (haH : a ∈ H) :
@@ -441,7 +424,7 @@ theorem alt411_three (hK : PiField π p f K) (hq : ModThree π (p ^ f))
   have hAL' := hgen u rfl huAL
   refine ⟨hA27', isSLThreePiTwo_of hK hq e le_sup_right huAL (Subgroup.mem_sup_left ha) huC
     huL hu3 ha3 hAL' hne hZ hy hy3, a, ha, inducesTypeOnSL_of hK hq e hy hy3, ?_⟩
-  rcases eq_or_eq_inv_of_mem_zpowers hc3 hcomm hne with hpos | hneg
+  rcases eq_or_eq_inv_of_mem_zpowers_of_orderOf_eq_three hc3 hcomm hne with hpos | hneg
   · refine ⟨u, v, huC, huL, v.2, hvC, hu3, hv3o, ?_, hAL', hpos⟩
     rw [hB, ← hbuv, closure_pair_eq]
   · have hcu : c * u = u * c := (Subgroup.mem_centralizer_iff.mp huC) c hcL

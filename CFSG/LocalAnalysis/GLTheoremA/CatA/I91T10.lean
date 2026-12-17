@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.I91T6
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.FRResSmall
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.FRResTwF4
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.FRResAll
+import CFSG.Mathlib.Algebra.Group.Nat.Even
 
 public section
 
@@ -46,7 +47,7 @@ theorem excClass_contra {S : Type} [Group S] [Finite S]
         norm_num
       have h1 : 20160 ≤ M := by rw [c, c2] at hM; omega
       have h2 := hA2 h1
-      have h3 : twoPart (Nat.card S) = 64 := by rw [c, c2]; exact twoPart_20160
+      have h3 : twoPart (Nat.card S) = 64 := by rw [c, c2]; exact CFSG.LocalAnalysis.GLTheoremA.twoPart_20160
       omega
     · have hR16 : 16 ≤ 2 ^ k := by
         calc (16 : ℕ) = 2 ^ 4 := by norm_num
@@ -249,19 +250,6 @@ theorem lieModel_of_catalogIs_isA2n {R : Type} [Group R] {k : ℕ} (hcat : catal
     all_goals try exact hP.elim
     have hm := CFSG.Models.lieModel_A 2 q hv e
     have hm' := hm.toBlueprint (by decide)
-    rw [hP.1, hP.2] at hm'
-    exact hm'
-  | _ => exact hP.elim
-
-theorem lieModel_of_catalogIs_isU3n {R : Type} [Group R] {k : ℕ} (hcat : catalogIs R (isU3n k)) :
-    CFSG.Blueprint.LieModel R .PSU 3 2 k := by
-  obtain ⟨d, hv, hP, ⟨e⟩⟩ := CatB.exists_lieIndex hcat
-  cases d with
-  | twistedA r q =>
-    rcases r with _ | _ | _ | r
-    all_goals try exact hP.elim
-    have hm := lieModel_twistedA' 2 q hv e
-    have hm' := CFSG.Models.LieModel.toBlueprint (by decide) hm
     rw [hP.1, hP.2] at hm'
     exact hm'
   | _ => exact hP.elim

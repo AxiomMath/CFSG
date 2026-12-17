@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxFiveG
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSigSylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -62,7 +65,7 @@ theorem not_le_coreActionKernel_of_swap {M : Subgroup X}
   have hJN := le_normalizer_of_swap (hCH (mem_centralizer_singleton_iff.mpr rfl)) hMH hMpc hne hJM
   obtain ⟨ρ, hρ⟩ := exists_isPermAction (M := M) (by omega) (by omega) θ
   have hperf : ⁅J, J⁆ = J :=
-    UnbalancedCorr.commutator_eq_of_isPComponent S.pair.1.2.1 S.pair.1.2.2.1
+    GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn S.pair.1.2.1 S.pair.1.2.2.1
   have hJq : Nontrivial (↥J ⧸ pPrimeCore 2 ↥J) := by
     have : Nontrivial (alternatingGroup (Fin n)) :=
       alternatingGroup.nontrivial_of_three_le_card (by rw [Nat.card_fin]; omega)
@@ -117,7 +120,7 @@ theorem mem_coreActionKernel_of_swap {M : Subgroup X}
   have hJK := S.not_le_coreActionKernel_of_swap hCH hMH hMpc hne hJM θ
   obtain ⟨ρ, hρ⟩ := exists_isPermAction (M := M) (by omega) (by omega) θ
   have hperf : ⁅J, J⁆ = J :=
-    UnbalancedCorr.commutator_eq_of_isPComponent S.pair.1.2.1 S.pair.1.2.2.1
+    GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn S.pair.1.2.1 S.pair.1.2.2.1
   have hQ : Nat.card (alternatingGroup (Fin n)) ≤ n.factorial / 2 := by
     have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.mpr (by omega)
     rw [nat_card_alternatingGroup, Nat.card_fin]
@@ -139,11 +142,11 @@ theorem mem_coreActionKernel_of_swap {M : Subgroup X}
   have hz1 : ρ ⟨z, hzN⟩ = 1 := by
     apply Equiv.ext
     intro v
-    have h4 : 4 ≤ n - (1 : Perm (Fin n)).support.card := by
-      rw [Perm.support_one, Finset.card_empty]
+    have h4 : 4 ≤ n - (1 : Perm (Fin n)).supportFinset.card := by
+      rw [Perm.supportFinset_one, Finset.card_empty]
       omega
-    have h5 : v ∉ (1 : Perm (Fin n)).support := by
-      rw [Perm.support_one]
+    have h5 : v ∉ (1 : Perm (Fin n)).supportFinset := by
+      rw [Perm.supportFinset_one]
       exact Finset.notMem_empty v
     refine apply_eq_of_commute_fixAlt h4 (fun b _ => ?_) h5
     obtain ⟨y, hy, hyb⟩ := hsurj b b.2
@@ -177,7 +180,7 @@ theorem isSolomonMember_of_swap_of_two_lt (h33 : Sol78.BalanceLemmaInput)
     have key : ∀ q₁ ∈ P, ∀ q₂ ∈ P, q₁ ≠ 1 → q₂ ≠ 1 → q₁ = q₂ := by
       intro q₁ h₁ q₂ h₂ hq₁ hq₂
       have h3 : M.map (MulAut.conj (q₂⁻¹ * q₁)).toMonoidHom = M := by
-        rw [map_conj_mul, hout q₁ h₁ hq₁, ← hout q₂ h₂ hq₂, ← map_conj_mul, inv_mul_cancel]
+        rw [LieType.Chevalley.map_conj_mul, hout q₁ h₁ hq₁, ← hout q₂ h₂ hq₂, ← LieType.Chevalley.map_conj_mul, inv_mul_cancel]
         exact mem_normalizer_iff_map_conj_eq.mp (one_mem _)
       have h1 : q₂⁻¹ * q₁ ∈ P ⊓ normalizer (M : Set X) :=
         mem_inf.mpr ⟨mul_mem (inv_mem h₂) h₁, mem_normalizer_iff_map_conj_eq.mpr h3⟩
@@ -193,7 +196,7 @@ theorem isSolomonMember_of_swap_of_two_lt (h33 : Sol78.BalanceLemmaInput)
     have h3 := Nat.card_le_card_of_injective _ hinj
     rw [Nat.card_eq_fintype_card (α := Bool), Fintype.card_bool] at h3
     omega
-  obtain ⟨z, hz, hz2⟩ := exists_mem_orderOf_eq_two_of_ne_bot (hP2.to_le inf_le_left) hP0
+  obtain ⟨z, hz, hz2⟩ := exists_orderOf_eq_two_of_isPGroup (hP2.to_le inf_le_left) hP0
   obtain ⟨hzP, hzN⟩ := mem_inf.mp hz
   obtain ⟨hzt, hzKJ⟩ := mem_inf.mp (hPC hzP)
   have hzM := S.mem_coreActionKernel_of_swap hCH hMH hMpc hne hJM θ hzN hzKJ

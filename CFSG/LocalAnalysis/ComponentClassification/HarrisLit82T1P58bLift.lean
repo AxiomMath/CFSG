@@ -12,26 +12,7 @@ open CFSG Subgroup Assembly.LowTwoRank
 
 namespace P58b
 
-theorem isSLTwoOver_of_equiv {q : ℕ} {A B : Type} [Group A] [Group B] (e : A ≃* B)
-    (h : IsSLTwoOver q A) : IsSLTwoOver q B := by
-  obtain ⟨F, i₁, i₂, hF, ⟨eF⟩⟩ := h
-  exact ⟨F, i₁, i₂, hF, ⟨e.symm.trans eF⟩⟩
-
 variable {K : Type} [Group K] [Finite K]
-
-theorem orderOf_mk_eq_two {z : K} (hz : orderOf z = 2) :
-    orderOf (QuotientGroup.mk' (pPrimeCore 2 K) z) = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  apply orderOf_eq_prime
-  · have hz2 : z ^ 2 = 1 := hz ▸ pow_orderOf_eq_one z
-    rw [← map_pow, hz2, map_one]
-  · intro h1
-    rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
-    have h2 : orderOf z ∣ Nat.card ↥(pPrimeCore 2 K) := by
-      rw [← Subgroup.orderOf_mk z h1]
-      exact orderOf_dvd_natCard _
-    rw [hz] at h2
-    exact (Nat.prime_two.coprime_iff_not_dvd.mp pPrimeCore_coprime_card) h2
 
 theorem nonempty_coreQuot_map (L : Subgroup K) :
     Nonempty (↥L ⧸ pPrimeCore 2 ↥L ≃*
@@ -96,7 +77,7 @@ theorem harris82Lemma58b_of_cover (h : Harris82Lemma58bCover) : Harris82Lemma58b
   have hChevX : IsSimpleChevalleyOver p
       ((K ⧸ pPrimeCore 2 K) ⧸ center (K ⧸ pPrimeCore 2 K)) := by
     obtain ⟨τ, n, f, hm⟩ := hChev
-    exact ⟨τ, n, f, LieType.CurtisTits.lieModel_of_mulEquiv
+    exact ⟨τ, n, f, Blueprint.LieModel.of_mulEquiv
       (Sol78.coreQuotientCenterEquiv K).symm hm⟩
   have hz2 : z₂ * z₂ = 1 := by rw [← pow_two, ← hz₂, pow_orderOf_eq_one]
   obtain ⟨e₁⟩ := nonempty_coreQuot_map L₁
@@ -108,12 +89,12 @@ theorem harris82Lemma58b_of_cover (h : Harris82Lemma58bCover) : Harris82Lemma58b
     rw [← map_mul, ← map_mul, mem_center_iff.mp hz₁Z y]
   have hcfg : Lemma58bConfig (K ⧸ pPrimeCore 2 K) p k (QuotientGroup.mk' _ z₁)
       (QuotientGroup.mk' _ z₂) (L₁.map (QuotientGroup.mk' (pPrimeCore 2 K))) :=
-    ⟨orderOf_mk_eq_two hz₁, hcZ, orderOf_mk_eq_two hz₂, hz₂Z, isTwoComponentIn_map_mk hz2 hL₁,
-      mem_map_of_mem _ hz₁L₁, hk, isSLTwoOver_of_equiv e₁ hSL⟩
+    ⟨OddStandard.HigherRank.F3.Ident.orderOf_mk_pPrimeCore_two hz₁, hcZ, OddStandard.HigherRank.F3.Ident.orderOf_mk_pPrimeCore_two hz₂, hz₂Z, isTwoComponentIn_map_mk hz2 hL₁,
+      mem_map_of_mem _ hz₁L₁, hk, OddStandard.SmallF3.HypA2.isSLTwoOver_of_iso e₁ hSL⟩
   obtain ⟨hA, hB⟩ := h _ hX (pPrimeCore_quotient_pPrimeCore_eq_bot 2) p hp hp2 hChevX k _ _ _ _
     hcfg (isTwoComponentIn_map_mk hz2 hL₂) (mem_map_of_mem _ hz₂L₂)
-  refine ⟨fun hτ => hA ?_, fun hSL₂ => hB (isSLTwoOver_of_equiv e₂ hSL₂)⟩
+  refine ⟨fun hτ => hA ?_, fun hSL₂ => hB (OddStandard.SmallF3.HypA2.isSLTwoOver_of_iso e₂ hSL₂)⟩
   obtain ⟨τ, n, hm⟩ := hτ
-  exact ⟨τ, n, LieType.CurtisTits.lieModel_of_mulEquiv (Sol78.fusionZStarQuotOfCore e₂) hm⟩
+  exact ⟨τ, n, Blueprint.LieModel.of_mulEquiv (Sol78.fusionZStarQuotOfCore e₂) hm⟩
 
 end CFSG.ComponentClassification.HarrisLit.T1

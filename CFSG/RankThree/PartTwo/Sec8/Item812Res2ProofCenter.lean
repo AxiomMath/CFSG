@@ -3,6 +3,10 @@ module
 public import CFSG.RankThree.PartTwo.Sec8.Item812Proof810
 public import CFSG.RankThree.PartTwo.Sec8.Item812Res2ProofXNormal
 import CFSG.RankThree.Classical2.TwoLocalRankCoprimeQuotient
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.Defs
 
 public section
 
@@ -22,41 +26,7 @@ section KFact
 
 variable {M : Type*} [Group M]
 
-theorem zpow_apply_eq_self {τ : MulAut M} {y : M} (h : τ y = y) (k : ℤ) : (τ ^ k) y = y := by
-  have hmem : τ ∈ MulAction.stabilizer (MulAut M) y := h
-  exact Subgroup.zpow_mem _ hmem k
-
-theorem mulAutConj_injective (hM : Subgroup.center M = ⊥) :
-    Function.Injective (MulAut.conj : M →* MulAut M) := by
-  rw [injective_iff_map_eq_one]
-  intro x hx
-  have hmem : x ∈ Subgroup.center M := by
-    rw [Subgroup.mem_center_iff]
-    intro y
-    have h := congrArg (fun τ : MulAut M => τ y) hx
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h
-    calc y * x = x * y * x⁻¹ * x := by rw [h]
-      _ = x * y := by group
-  rw [hM, Subgroup.mem_bot] at hmem
-  exact hmem
-
 variable {F : Type} [Field F] [CharP F 2]
-
-theorem center_statedProj_eq_bot : Subgroup.center (StatedProj (StatedSp 2 F)) = ⊥ := by
-  set e : StatedSp 2 F ≃* StatedProj (StatedSp 2 F) :=
-    MulEquiv.ofBijective (proj 2 F) ⟨KFacts.proj_injective_of_charTwo, proj_surjective⟩
-  rw [eq_bot_iff]
-  intro y hy
-  have hy' : e.symm y ∈ Subgroup.center (StatedSp 2 F) := by
-    rw [Subgroup.mem_center_iff] at hy ⊢
-    intro g
-    apply e.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact hy (e g)
-  rw [KFacts.center_statedSp_eq_bot, Subgroup.mem_bot] at hy'
-  rw [Subgroup.mem_bot]
-  have := congrArg e hy'
-  rwa [MulEquiv.apply_symm_apply, map_one] at this
 
 theorem exists_involution_commute_of_pow_three [Finite F] {x : StatedSp 2 F} (hx : x ^ 3 = 1) :
     ∃ j : StatedSp 2 F, j ^ 2 = 1 ∧ j ≠ 1 ∧ x * j = j * x := by
@@ -135,8 +105,8 @@ theorem exists_fixed_involution_of_card_le_nine [Finite F] {m : ℕ} (hm : 1 ≤
   classical
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   set P := StatedProj (StatedSp 2 F) with hP
-  have hZ : Subgroup.center P = ⊥ := center_statedProj_eq_bot
-  have hconjinj := mulAutConj_injective hZ
+  have hZ : Subgroup.center P = ⊥ := Sec6.BThreeCensus.center_statedProj_sp4_eq_bot
+  have hconjinj := conj_injective_of_center_bot hZ
   have hα3 : α ^ 3 = 1 := h3 α hα
   obtain ⟨hcoset, hkercard⟩ := outer_image_eq_zpowers hm hF Ab h3 hα hout
   set I := CFSG.ComponentClassification.OuterAutomorphisms.inner P with hI
@@ -176,7 +146,7 @@ theorem exists_fixed_involution_of_card_le_nine [Finite F] {m : ℕ} (hm : 1 ≤
   set f : MulAut P := fieldAut 2 F σ with hf
   set B' : P := γ⁻¹ B with hB'
   have hcB' : γ⁻¹ * ι₀ * γ = MulAut.conj B' := by
-    have h := KFacts.mul_mulAutConj_mul_inv γ⁻¹ B
+    have h := Fischer.mul_conj_mul_inv γ⁻¹ B
     rwa [inv_inv, hB] at h
   have hcomm₀ : ι₀ * α = α * ι₀ := hcomm ι₀ hι₀A α hα
   have hfB : f B' = B' := by
@@ -190,7 +160,7 @@ theorem exists_fixed_involution_of_card_le_nine [Finite F] {m : ℕ} (hm : 1 ≤
     have h2 : f * MulAut.conj B' * f⁻¹ = MulAut.conj B' := by
       rw [← h1]
       group
-    rw [KFacts.mul_mulAutConj_mul_inv] at h2
+    rw [Fischer.mul_conj_mul_inv] at h2
     exact hconjinj h2
   have hB'3 : B' ^ 3 = 1 := by
     apply hconjinj
@@ -251,7 +221,7 @@ theorem four_le_localRank_of_fixed_involution {G : Type} [Group G] [Finite G] {A
     intro a ha d hd
     obtain ⟨x, hx, rfl⟩ := hd
     have hτx : ((compAction X ⟨a, hAN ha⟩ x : X) : G) = a * x * a⁻¹ :=
-      normalizerMonoidHom_apply_coe (hAN ha) x
+      StandardType.GGRootNorm.coe_normalizerMonoidHom (hAN ha) x
     refine ⟨compAction X ⟨a, hAN ha⟩ x, ?_, hτx⟩
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp
       (show QuotientGroup.mk' (aschbacherSolvableCore 3 X) x ∈ Subgroup.zpowers j from hx)
@@ -284,7 +254,7 @@ theorem inf_thetaQuotCentralizer_le_zpowers_of_projSp {G : Type} [Group G] [Fini
     A ⊓ thetaQuotCentralizer X ≤ Subgroup.zpowers b := by
   classical
   by_contra hne
-  obtain ⟨w, ⟨hwA, hwC⟩, hwb⟩ := IsConcreteLE.not_le_iff_exists.mp hne
+  obtain ⟨w, ⟨hwA, hwC⟩, hwb⟩ := not_le_iff_exists_mem_notMem.mp hne
   have hAN := le_normalizer_of_projSp h3' hAab hbA hb1 hXb hX
   set F := GaloisField 2 3 with hFdef
   set e : X ⧸ aschbacherSolvableCore 3 X ≃* StatedProj (StatedSp 2 F) :=

@@ -319,7 +319,7 @@ theorem x_not_cent {J : Subgroup Y} (hJ : J ∈ ae6Vc Ω[R] t) :
     have := Subgroup.mem_centralizer_singleton_iff.mp ((Subgroup.centralizer ({t} : Set Y)).inv_mem hhC)
     rw [this, mul_inv_cancel_right]
   have hJ' : conjSub h⁻¹ J ∈ ae6Vc Ω[R] t := by
-    refine ⟨conjInvariant_conjClass (tightCore R) h⁻¹ J hJ.1, ?_⟩
+    refine ⟨Asc77.conjInvariant_conjClass (tightCore R) h⁻¹ J hJ.1, ?_⟩
     have := hJ.2.conj h⁻¹
     rwa [hht] at this
   refine tau_not_cent Z hJ' ?_

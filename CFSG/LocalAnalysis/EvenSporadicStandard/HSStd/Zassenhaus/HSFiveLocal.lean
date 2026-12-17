@@ -4,7 +4,10 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.S5CntSpec
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.HSInvolutions
 public import CFSG.LocalAnalysis.QuasithinUnique.CatalogBridgeLinear
 public import CFSG.RankThree.PartOne.KS.OrbitCert
-public import Certificates.Certificate117031
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import Certificates.Kernel.Misc.Perm.HS100.FiveGlue
+public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.HSFiveData
 
 public section
 
@@ -18,17 +21,6 @@ open Subgroup
       Nonempty (↥A ≃* alternatingGroup (Fin 5)) ∧ u ∈ A ∧
       P ⊓ centralizer ({f} : Set M) = zpowers f ⊔ A ∧
       Nat.card ↥(A ⊓ centralizer ({u} : Set M)) = 4
-
-theorem map_centralizer_single {K M : Type*} [Group K] [Group M] (φ : K →* M)
-    (hφ : Function.Injective φ) (y : K) :
-    (centralizer ({y} : Set K)).map φ = φ.range ⊓ centralizer ({φ y} : Set M) := by
-  ext z
-  simp only [mem_map, mem_inf, MonoidHom.mem_range, mem_centralizer_singleton_iff]
-  constructor
-  · rintro ⟨a, ha, rfl⟩
-    exact ⟨⟨a, rfl⟩, ha.map φ⟩
-  · rintro ⟨⟨a, rfl⟩, h⟩
-    exact ⟨a, h.of_map hφ, rfl⟩
 
 theorem fiveLocal_top_iff {K M : Type*} [Group K] [Group M] (φ : K →* M)
     (hφ : Function.Injective φ) (x y : K) :
@@ -81,16 +73,6 @@ theorem FiveLocal.map_equiv {K K' : Type*} [Group K] [Group K'] (e : K ≃* K') 
   have := (fiveLocal_top_iff e.toMonoidHom e.injective x y).1 h
   rwa [MonoidHom.range_eq_top.2 e.surjective] at this
 
-theorem card_centralizer_subtype_five {M : Type*} [Group M] (P : Subgroup M) (x : ↥P) :
-    Nat.card ↥(centralizer ({x} : Set ↥P)) =
-      Nat.card ↥(P ⊓ centralizer ({(x : M)} : Set M)) := by
-  have h := map_centralizer_single P.subtype P.subtype_injective x
-  rw [Subgroup.range_subtype] at h
-  have h' : (centralizer ({x} : Set ↥P)).map P.subtype =
-      P ⊓ centralizer ({(x : M)} : Set M) := h
-  rw [← h']
-  exact (Subgroup.card_map_of_injective P.subtype_injective).symm
-
 theorem exists_conj_le_sylow_prime {p : ℕ} [Fact p.Prime] {W : Type*} [Group W] [Finite W]
     {F T : Subgroup W} (hF : IsPGroup p F) (hT : IsPGroup p T) (hTi : ¬ p ∣ T.index) :
     ∃ g : W, ∀ y ∈ F, g⁻¹ * y * g ∈ T := by
@@ -141,11 +123,6 @@ namespace HSFive
 open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Monster.B.Fischer
   CFSG.Certificates.Native CFSG.RankThree.Native CFSG.EvenSporadicStandard.HSStd
 
-theorem keys_lt : ∀ p ∈ keys, p < 100 := by
-  intro p hp
-  simp only [keys, List.mem_cons, List.not_mem_nil, or_false] at hp
-  omega
-
 theorem rep_pw {x : Array ℕ} {X : Equiv.Perm (Fin 100)} (h : Rep 100 x X) :
     ∀ k, Rep 100 (pw x k) (X ^ k)
   | 0 => by
@@ -180,14 +157,9 @@ noncomputable abbrev F0 : Equiv.Perm (Fin 100) := permOfArr 100 f0
 section Perm
 
 
-theorem hsFive_check : hsFiveOK = true := Certificates.certificate117031
-
-theorem inP_iff {a : Array ℕ} (hv : validA 100 a = true) :
-    s5InP a = true ↔ permOfArr 100 a ∈ hs100P := s5InP_iff hv
-
 theorem u0_spec : U0 ∈ hs100P ∧ orderOf U0 = 2 ∧
     Nat.card ↥(hs100P ⊓ centralizer ({U0} : Set (Equiv.Perm (Fin 100)))) = 2880 := by
-  have h := hsFive_check
+  have h := CertificateChecks.KernelMisc.HS100.Five.hsFiveOK_true
   simp only [hsFiveOK, centralizerOK, fiveCentralizerOK, sylowThreeOK, Bool.and_eq_true,
     beq_iff_eq, Bool.not_eq_true', and_assoc] at h
   obtain ⟨hvP, hvu, hPu, hu2, hune, horb, hosz, -⟩ := h
@@ -200,10 +172,10 @@ theorem u0_spec : U0 ∈ hs100P ∧ orderOf U0 = 2 ∧
     rw [this] at hune
     exact absurd hune (by simp)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine ⟨(inP_iff hvu).1 hPu, orderOf_eq_prime hU2 hU1, ?_⟩
+  refine ⟨(CFSG.EvenSporadicStandard.HSStd.s5InP_iff hvu).1 hPu, orderOf_eq_prime hU2 hU1, ?_⟩
   have hgs : ∀ k < pGens.size, validA 100 pGens[k]! = true := fun k hk => allLt_spec hvP hk
   obtain ⟨-, hcard⟩ := CFSG.RankThree.PartOne.card_closure_eq_card_mul_card_centralizer
-    (n := 100) (gs := pGens) (ps := keys) keys_lt hgs horb
+    (n := 100) (gs := pGens) (ps := keys) CertificateChecks.KernelMisc.HS100.Five.keysOK hgs horb
   rw [closure_pGens, card_hs100P, hosz] at hcard
   have hcard' : 44352000 = 15400 *
       Nat.card ↥(hs100P ⊓ centralizer ({U0} : Set (Equiv.Perm (Fin 100)))) := hcard
@@ -211,7 +183,7 @@ theorem u0_spec : U0 ∈ hs100P ∧ orderOf U0 = 2 ∧
 
 theorem cu_eq : Subgroup.closure (permsA 100 cuGens) =
     hs100P ⊓ centralizer ({U0} : Set (Equiv.Perm (Fin 100))) := by
-  have h := hsFive_check
+  have h := CertificateChecks.KernelMisc.HS100.Five.hsFiveOK_true
   simp only [hsFiveOK, centralizerOK, fiveCentralizerOK, sylowThreeOK, Bool.and_eq_true,
     beq_iff_eq, Bool.not_eq_true', and_assoc] at h
   obtain ⟨hvP, hvu, hPu, hu2, hune, horb, hosz, henum, hsz, hgen, -⟩ := h
@@ -223,15 +195,15 @@ theorem cu_eq : Subgroup.closure (permsA 100 cuGens) =
     have hv := enumOK_gens_valid henum hk
     have hg := allLt_spec hgen hk
     rw [Bool.and_eq_true] at hg
-    refine Subgroup.mem_inf.2 ⟨(inP_iff hv).1 hg.2, mem_centralizer_singleton_iff.2 ?_⟩
+    refine Subgroup.mem_inf.2 ⟨(CFSG.EvenSporadicStandard.HSStd.s5InP_iff hv).1 hg.2, mem_centralizer_singleton_iff.2 ?_⟩
     exact (commA_iff (rep_of_validA hv) hrU).1 hg.1
-  · rw [hcardU, (enumOK_spec keys_lt henum).2.1, hsz]
+  · rw [hcardU, (enumOK_spec CertificateChecks.KernelMisc.HS100.Five.keysOK henum).2.1, hsz]
 
 theorem f0_spec : F0 ∈ hs100P ⊓ centralizer ({U0} : Set (Equiv.Perm (Fin 100))) ∧
     orderOf F0 = 5 ∧
     ∀ X ∈ hs100P ⊓ centralizer ({U0} : Set (Equiv.Perm (Fin 100))), orderOf X = 5 →
       ∃ Y ∈ hs100P ⊓ centralizer ({U0} : Set (Equiv.Perm (Fin 100))), Y * X * Y⁻¹ = F0 := by
-  have h := hsFive_check
+  have h := CertificateChecks.KernelMisc.HS100.Five.hsFiveOK_true
   simp only [hsFiveOK, centralizerOK, fiveCentralizerOK, sylowThreeOK, Bool.and_eq_true,
     beq_iff_eq, Bool.not_eq_true', and_assoc] at h
   obtain ⟨hvP, hvu, hPu, hu2, hune, horb, hosz, henum, hsz, hgen, hvf, hPf, hf5, hfne, hcomm,
@@ -244,11 +216,11 @@ theorem f0_spec : F0 ∈ hs100P ⊓ centralizer ({U0} : Set (Equiv.Perm (Fin 100
     rw [this] at hfne
     exact absurd hfne (by simp)
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
-  refine ⟨Subgroup.mem_inf.2 ⟨(inP_iff hvf).1 hPf, mem_centralizer_singleton_iff.2 ?_⟩,
+  refine ⟨Subgroup.mem_inf.2 ⟨(CFSG.EvenSporadicStandard.HSStd.s5InP_iff hvf).1 hPf, mem_centralizer_singleton_iff.2 ?_⟩,
     orderOf_eq_prime hF5 hF1, fun X hX hX5 => ?_⟩
   · exact (commA_iff hrF hrU).1 hcomm
   rw [← cu_eq] at hX
-  obtain ⟨hmem, -, hval⟩ := enumOK_spec keys_lt henum
+  obtain ⟨hmem, -, hval⟩ := enumOK_spec CertificateChecks.KernelMisc.HS100.Five.keysOK henum
   obtain ⟨i, hi, rfl⟩ := (hmem X).1 hX
   have hrx := rep_of_validA (hval i hi)
   have hxmem : cuCert.pts[i]! ∈ cuCert.pts.toList := by
@@ -277,13 +249,13 @@ theorem f0_spec : F0 ∈ hs100P ⊓ centralizer ({U0} : Set (Equiv.Perm (Fin 100
     have hYX := (eqA_iff (rep_compA hry hrx) (rep_compA hrF hry)).1 hyx
     refine ⟨permOfArr 100 y, ?_, ?_⟩
     · rw [← cu_eq]
-      exact enumOK_mem_of_mem keys_lt henum hry hy
+      exact enumOK_mem_of_mem CertificateChecks.KernelMisc.HS100.Five.keysOK henum hry hy
     · rw [mul_inv_eq_iff_eq_mul]
       exact hYX
 
 theorem cf_eq : Subgroup.closure (permsA 100 cfGens) =
     hs100P ⊓ centralizer ({F0} : Set (Equiv.Perm (Fin 100))) := by
-  have h := hsFive_check
+  have h := CertificateChecks.KernelMisc.HS100.Five.hsFiveOK_true
   simp only [hsFiveOK, centralizerOK, fiveCentralizerOK, sylowThreeOK, Bool.and_eq_true,
     beq_iff_eq, Bool.not_eq_true', and_assoc] at h
   obtain ⟨hvP, hvu, hPu, hu2, hune, horb, hosz, henum, hsz, hgen, hvf, hPf, hf5, hfne, hcomm,
@@ -295,17 +267,17 @@ theorem cf_eq : Subgroup.closure (permsA 100 cfGens) =
       (fun k => siftA 100 (rawLevels 100 hs100StrongArrs hs100BaseArr) hs100BaseArr 0
         cfGens[k]!) = true :=
     allLt_iff.2 fun k hk => (Bool.and_eq_true_iff.1 (allLt_iff.1 hcfgen k hk)).2
-  have := centralizer_eq_of_ptailOK hs100ChainArrays hs100_chain_check.1 hrF hrels keys_lt hcf
+  have := centralizer_eq_of_ptailOK hs100ChainArrays hs100_chain_check.1 hrF hrels CertificateChecks.KernelMisc.HS100.Five.keysOK hcf
     hcomm' hsift htail
   rw [this, ← hs100P_eq_original, inf_comm]
 
 theorem cf_card : Nat.card ↥(hs100P ⊓ centralizer ({F0} : Set (Equiv.Perm (Fin 100)))) = 300 := by
-  have h := hsFive_check
+  have h := CertificateChecks.KernelMisc.HS100.Five.hsFiveOK_true
   simp only [hsFiveOK, centralizerOK, fiveCentralizerOK, sylowThreeOK, Bool.and_eq_true,
     beq_iff_eq, Bool.not_eq_true', and_assoc] at h
   obtain ⟨hvP, hvu, hPu, hu2, hune, horb, hosz, henum, hsz, hgen, hvf, hPf, hf5, hfne, hcomm,
     hconj, hrels, hcf, hcfsz, -⟩ := h
-  rw [← cf_eq, (enumOK_spec keys_lt hcf).2.1, hcfsz]
+  rw [← cf_eq, (enumOK_spec CertificateChecks.KernelMisc.HS100.Five.keysOK hcf).2.1, hcfsz]
 
 theorem a_spec : ∃ A : Subgroup (Equiv.Perm (Fin 100)),
     A ≤ hs100P ⊓ centralizer ({F0} : Set (Equiv.Perm (Fin 100))) ∧
@@ -313,7 +285,7 @@ theorem a_spec : ∃ A : Subgroup (Equiv.Perm (Fin 100)),
     hs100P ⊓ centralizer ({F0} : Set (Equiv.Perm (Fin 100))) = zpowers F0 ⊔ A ∧
     Nat.card ↥(A ⊓ centralizer ({U0} : Set (Equiv.Perm (Fin 100)))) = 4 := by
   classical
-  have h := hsFive_check
+  have h := CertificateChecks.KernelMisc.HS100.Five.hsFiveOK_true
   simp only [hsFiveOK, centralizerOK, fiveCentralizerOK, sylowThreeOK, Bool.and_eq_true,
     beq_iff_eq, Bool.not_eq_true', and_assoc] at h
   obtain ⟨hvP, hvu, hPu, hu2, hune, horb, hosz, henum, hsz, hgen, hvf, hPf, hf5, hfne, hcomm,
@@ -321,8 +293,8 @@ theorem a_spec : ∃ A : Subgroup (Equiv.Perm (Fin 100)),
     -⟩ := h
   have hrU : Rep 100 u0 U0 := rep_of_validA hvu
   have hrF : Rep 100 f0 F0 := rep_of_validA hvf
-  have hF1 : F0 ∈ hs100P := (inP_iff hvf).1 hPf
-  obtain ⟨hmemA, hcardA, hvalA⟩ := enumOK_spec keys_lt ha
+  have hF1 : F0 ∈ hs100P := (CFSG.EvenSporadicStandard.HSStd.s5InP_iff hvf).1 hPf
+  obtain ⟨hmemA, hcardA, hvalA⟩ := enumOK_spec CertificateChecks.KernelMisc.HS100.Five.keysOK ha
   have hAle : Subgroup.closure (permsA 100 aGens) ≤
       hs100P ⊓ centralizer ({F0} : Set (Equiv.Perm (Fin 100))) := by
     rw [Subgroup.closure_le]
@@ -330,16 +302,16 @@ theorem a_spec : ∃ A : Subgroup (Equiv.Perm (Fin 100)),
     have hv := enumOK_gens_valid ha hk
     have hg := allLt_spec hagen hk
     rw [Bool.and_eq_true] at hg
-    exact Subgroup.mem_inf.2 ⟨(inP_iff hv).1 hg.2,
+    exact Subgroup.mem_inf.2 ⟨(CFSG.EvenSporadicStandard.HSStd.s5InP_iff hv).1 hg.2,
       mem_centralizer_singleton_iff.2 ((commA_iff (rep_of_validA hv) hrF).1 hg.1)⟩
   refine ⟨Subgroup.closure (permsA 100 aGens), hAle, ?_, ?_, ?_, ?_, ?_⟩
-  · exact isSimpleGroup_of_conjSimpleOK keys_lt ha (by omega) hsimple
+  · exact isSimpleGroup_of_conjSimpleOK CertificateChecks.KernelMisc.HS100.Five.keysOK ha (by omega) hsimple
   · rw [hcardA, haz]
-  · exact enumOK_mem_of_any keys_lt ha hrU huA
+  · exact enumOK_mem_of_any CertificateChecks.KernelMisc.HS100.Five.keysOK ha hrU huA
   · apply le_antisymm
     · intro g hg
       rw [← cf_eq] at hg
-      obtain ⟨hmemC, -, hvalC⟩ := enumOK_spec keys_lt hcf
+      obtain ⟨hmemC, -, hvalC⟩ := enumOK_spec CertificateChecks.KernelMisc.HS100.Five.keysOK hcf
       obtain ⟨k, hk, rfl⟩ := (hmemC g).1 hg
       have hrk := rep_of_validA (hvalC k hk)
       have hkmem : cfCert.pts[k]! ∈ cfCert.pts.toList := by
@@ -357,7 +329,7 @@ theorem a_spec : ∃ A : Subgroup (Equiv.Perm (Fin 100)),
       have hx := (eqA_iff hrk (rep_compA (rep_pw hrF e) hra)).1 hxe
       rw [hx]
       exact Subgroup.mul_mem_sup ((Subgroup.zpowers F0).pow_mem (Subgroup.mem_zpowers F0) e)
-        (enumOK_mem_of_mem keys_lt ha hra ha')
+        (enumOK_mem_of_mem CertificateChecks.KernelMisc.HS100.Five.keysOK ha hra ha')
     · exact sup_le (Subgroup.zpowers_le.2 (Subgroup.mem_inf.2 ⟨hF1,
         mem_centralizer_singleton_iff.2 rfl⟩)) hAle
   · have hcs := card_subtype_enum (Subgroup.closure (permsA 100 aGens))
@@ -387,13 +359,13 @@ theorem fiveLocal_perm : FiveLocal hs100P U0 F0 := by
 
 theorem three_spec : ∃ T : Subgroup (Equiv.Perm (Fin 100)), T ≤ hs100P ∧ Nat.card T = 9 ∧
     ∃ t ∈ T, orderOf t = 3 ∧ ∀ s ∈ T, s ≠ 1 → ∃ c ∈ hs100P, c * t * c⁻¹ = s := by
-  have h := hsFive_check
+  have h := CertificateChecks.KernelMisc.HS100.Five.hsFiveOK_true
   simp only [hsFiveOK, centralizerOK, fiveCentralizerOK, sylowThreeOK, Bool.and_eq_true,
     beq_iff_eq, Bool.not_eq_true', and_assoc] at h
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -,
     hS, hSz, hSgen, hva, hpow, hne, hmem, hall⟩ := h
   have hra : Rep 100 a3 (permOfArr 100 a3) := rep_of_validA hva
-  obtain ⟨hmemS, hcardS, hvalS⟩ := enumOK_spec keys_lt hS
+  obtain ⟨hmemS, hcardS, hvalS⟩ := enumOK_spec CertificateChecks.KernelMisc.HS100.Five.keysOK hS
   have hA3 : (permOfArr 100 a3) ^ 3 = 1 := (eqA_iff (rep_pw hra 3) rep_idA).1 hpow
   have hA1 : permOfArr 100 a3 ≠ 1 := fun h1 => by
     have := (eqA_iff hra rep_idA).2 h1
@@ -401,10 +373,10 @@ theorem three_spec : ∃ T : Subgroup (Equiv.Perm (Fin 100)), T ≤ hs100P ∧ N
     exact absurd hne (by simp)
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   refine ⟨Subgroup.closure (permsA 100 sGens), ?_, hcardS.trans hSz, permOfArr 100 a3,
-    enumOK_mem_of_any keys_lt hS hra hmem, orderOf_eq_prime hA3 hA1, ?_⟩
+    enumOK_mem_of_any CertificateChecks.KernelMisc.HS100.Five.keysOK hS hra hmem, orderOf_eq_prime hA3 hA1, ?_⟩
   · rw [Subgroup.closure_le]
     rintro _ ⟨k, hk, rfl⟩
-    exact (inP_iff (enumOK_gens_valid hS hk)).1 (allLt_spec hSgen hk)
+    exact (CFSG.EvenSporadicStandard.HSStd.s5InP_iff (enumOK_gens_valid hS hk)).1 (allLt_spec hSgen hk)
   · intro s hs hs1
     obtain ⟨i, hi, rfl⟩ := (hmemS s).1 hs
     have hrs := rep_of_validA (hvalS i hi)
@@ -416,7 +388,7 @@ theorem three_spec : ∃ T : Subgroup (Equiv.Perm (Fin 100)), T ≤ hs100P ∧ N
     rcases hc with hc | ⟨c, hcm, ⟨hvc, hPc⟩, hce⟩
     · exact absurd ((eqA_iff hrs rep_idA).1 hc) hs1
     · have hx := (eqA_iff (rep_conjA hvc hra) hrs).1 hce
-      exact ⟨permOfArr 100 c, (inP_iff hvc).1 hPc, hx⟩
+      exact ⟨permOfArr 100 c, (CFSG.EvenSporadicStandard.HSStd.s5InP_iff hvc).1 hPc, hx⟩
 
 end Perm
 
@@ -441,7 +413,7 @@ theorem fiveLocal_model (u' f' : ↥hs100P) (hu2 : orderOf u' = 2)
     rw [← Subgroup.orderOf_coe]
     exact hU2
   have hU0'card : Nat.card ↥(centralizer ({U0'} : Set ↥hs100P)) = 2880 := by
-    rw [card_centralizer_subtype_five]
+    rw [card_centralizer_subgroup]
     exact hUcard
   obtain ⟨c, hc⟩ := isConj_iff.1 (isConj_of_card_centralizer_eq_hs hY U0' u' hU0'2 hu2
     (hU0'card.trans hcu.symm))
@@ -518,7 +490,7 @@ theorem hs_five_local {G : Type} [Group G] {L : Subgroup G}
     rw [← Subgroup.orderOf_coe]
     exact hf5
   have hcu₁ : Nat.card ↥(centralizer ({u₁} : Set ↥L)) = 2880 := by
-    rw [card_centralizer_subtype_five]
+    rw [card_centralizer_subgroup]
     exact hcu
   have hf₁c : f₁ ∈ centralizer ({u₁} : Set ↥L) :=
     mem_centralizer_singleton_iff.2 (Subtype.ext (mem_centralizer_singleton_iff.1

@@ -12,6 +12,8 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3U3Lemma42
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3U3Proved
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3U3Q
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3PlaneCount
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -57,7 +59,7 @@ theorem linesNotWeaklyClosed_of_secondPointAbel {P : Subgroup G} {u : G} (huP : 
   have hKu : ∀ w ∈ zpowers u, w ∈ K₀ → w = 1 := by
     intro w hw hwK
     by_contra hw1
-    have hzw := p34_zpowers_eq_of_mem huo hw hw1
+    have hzw := zpowers_eq_of_mem huo hw hw1
     exact huK₀ (zpowers_le.mpr hwK (hzw ▸ mem_zpowers u))
   rintro y hyQ hy1 hy3 hne - hwc
   have hyE : y ∈ K₀ ⊔ zpowers u := hΩ y hyQ hy3
@@ -66,7 +68,7 @@ theorem linesNotWeaklyClosed_of_secondPointAbel {P : Subgroup G} {u : G} (huP : 
   have hk1 : k ≠ 1 := by
     rintro rfl
     have hv1 : v ≠ 1 := by simpa using hy1
-    exact hne (by simpa using p34_zpowers_eq_of_mem huo hv hv1)
+    exact hne (by simpa using zpowers_eq_of_mem huo hv hv1)
   have hk3 : k ^ 3 = 1 := hK₀el.2 k hk
   obtain ⟨n, hnC, hnN, hnk⟩ := hmove k hk hk1
   have hnz : n * u = u * n := mem_centralizer_singleton_iff.mp hnC
@@ -186,7 +188,7 @@ theorem secondPointAbel_of_m11 (hS : Setting G) (hU0 : FullCoreLocal G) (hD1 : T
     ⟨huP, mem_centralizer_singleton_iff.mpr rfl⟩
   have hEel : IsElemAbelian 3 (K₀ ⊔ zpowers u) :=
     CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_sup_of_commuting 3 hK₀el
-      (CFSG.AGLEmbedding.isElemAbelian_zpowers hu3) hKz
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hu3) hKz
   have hEcard : Nat.card ↥(K₀ ⊔ zpowers u) = 3 ^ 3 := by
     rw [CFSG.RankThree.PartOne.Planes.card_sup_zpowers Nat.prime_three K₀ hu3 huK₀ hK₀comm, hK₀c]
     norm_num
@@ -194,7 +196,7 @@ theorem secondPointAbel_of_m11 (hS : Setting G) (hU0 : FullCoreLocal G) (hD1 : T
     sup_le hK₀Q (zpowers_le.mpr huQ)
   have hQc : ∀ a ∈ (P : Subgroup G) ⊓ centralizer ({u} : Set G),
       ∀ b ∈ (P : Subgroup G) ⊓ centralizer ({u} : Set G), a * b = b * a := fun a ha b hb =>
-    p34_comm_of_isMulCommutative hPab ha.1 hb.1
+    szb_comm_of_isMulComm hPab ha.1 hb.1
   refine ⟨K₀, hK₀Q.trans inf_le_left, hK₀el, hK₀c, huK₀, hK₀comm,
     fun y hy hy3 => mem_elem27_of_pow_three hQc hrank hEQ hEel hEcard hy hy3,
     fun k hk hk1 => ?_⟩
@@ -254,7 +256,7 @@ theorem linesNotWeaklyClosed_of_abelian (hS : Setting G) (hU0 : FullCoreLocal G)
     (hPab : IsMulCommutative (P : Subgroup G)) {u : G} (hugen : IsGenericPoint 3 P M u) :
     LinesNotWeaklyClosed 3 u ((P : Subgroup G) ⊓ centralizer ({u} : Set G)) := by
   have hPc : ∀ a ∈ (P : Subgroup G), ∀ b ∈ (P : Subgroup G), a * b = b * a := fun a ha b hb =>
-    p34_comm_of_isMulCommutative hPab ha hb
+    szb_comm_of_isMulComm hPab ha hb
   obtain ⟨huP, ⟨-, hu1, hu3, -, -⟩, -, hrank⟩ := id hugen
   have hPC : (P : Subgroup G) ≤ centralizer ({u} : Set G) := fun g hg =>
     mem_centralizer_singleton_iff.mpr (hPc g hg u huP)

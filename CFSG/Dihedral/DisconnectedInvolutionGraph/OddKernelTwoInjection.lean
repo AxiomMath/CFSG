@@ -51,20 +51,4 @@ theorem two_pgroup_odd_kernel_injective (hpgroup : IsPGroup 2 G)
   have hdiv := (hpgroup.dvd_orderOf hne).trans (hom.ker.orderOf_dvd_natCard hmem)
   exact hodd.not_two_dvd_nat hdiv
 
-theorem odd_kernel_two_subgroup_injective (hom : G →* K)
-    (hodd : Odd (Nat.card hom.ker)) (subgroup : Subgroup G)
-    (hpgroup : IsPGroup 2 subgroup) : Function.Injective (hom.comp subgroup.subtype) := by
-  let restricted := hom.comp subgroup.subtype
-  apply restricted.ker_eq_bot_iff.mp
-  apply restricted.ker.eq_bot_iff_forall.mpr
-  intro element hmem
-  by_contra hne
-  have hambientNe : (element : G) ≠ 1 := by
-    intro heq
-    exact hne (Subtype.ext heq)
-  have hdiv : 2 ∣ orderOf (element : G) := by
-    rw [Subgroup.orderOf_coe]
-    exact hpgroup.dvd_orderOf hne
-  exact hodd.not_two_dvd_nat (hdiv.trans (hom.ker.orderOf_dvd_natCard hmem))
-
 end CFSG.DisconnectedInvolutionGraph.Helpers

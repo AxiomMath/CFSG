@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.EvenPumpA8Defs
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.PumpEvenTyped
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.PumpL4Order
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxPumpLeaf
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -11,11 +12,6 @@ namespace CFSG.ComponentClassification.EvenPump
 
 open CFSG Subgroup CFSG.Blueprint CFSG.Assembly.LowTwoRank CFSG.ComponentClassification.CatLeaf
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
-
-private theorem card_of_alt8 {X : Type} [Group X] (e : X ≃* alternatingGroup (Fin 8)) :
-    Nat.card X = 20160 := by
-  rw [SolMax.card_of_mulEquiv_alt (by norm_num) e]
-  decide
 
 private theorem a8PumpOutcome_of_alternating {S : Type} [Group S] [Finite S] {n : ℕ}
     (hn : 5 ≤ n) (θ : S ≃* alternatingGroup (Fin n)) {σ : MulAut S} {P : Subgroup S}
@@ -37,12 +33,12 @@ private theorem false_of_oddLie_alt8
     fixedTwoComponentsQuasisimple_of_oddLieType hna hodd σ hσσ hσ1 L h.2.2.1
   obtain ⟨hcomp, ⟨eZ⟩⟩ := h.fusionZStar_equiv_of_quasisimple hq
   have hcard : Nat.card (L ⧸ center L) = 20160 := by
-    rw [← Nat.card_congr eZ.toEquiv, card_of_alt8 eP]
+    rw [← Nat.card_congr eZ.toEquiv, card_of_equiv_alt8 eP]
   obtain ⟨τ, n, p, f, hp, hp2, hadm, hm⟩ := hodd
   rcases hGLS S τ n p f hp hp2 hadm hm σ hσ2 L hcomp with ⟨τ', n', f', hadm', hm'⟩ |
       ⟨-, -, -, h8⟩
   · exact lieModel_odd_card_ne_L34 hO hp2 hadm' hm' hcard
-  · have h504 := card_of_lieModel_psl_two_eight hO h8
+  · have h504 := GSThmB.X10Rec.card_psl_two_eight hO h8
     have hle : Nat.card (L ⧸ center L) ≤ 504 := by
       rw [← h504]
       exact Nat.le_of_dvd Nat.card_pos (Subgroup.card_quotient_dvd_card _)
@@ -59,7 +55,7 @@ private theorem evenLie_alt8
   have hσ1 := h.ne_one
   have hσ2 : orderOf σ = 2 := orderOf_eq_prime (by
     rw [sq]; exact MulEquiv.ext fun y => h.1 y) hσ1
-  have hPcard := card_of_alt8 eP
+  have hPcard := card_of_equiv_alt8 eP
   rcases exists_conj_or_not_mem_range σ with ⟨t, ht⟩ | hout
   ·
     obtain ⟨ht2, hPt, hPc, -⟩ := h.inner hna ht
@@ -73,7 +69,7 @@ private theorem evenLie_alt8
     · exact .inr (.inr (.inl ⟨n, by omega, hθ⟩))
     · exfalso
       obtain ⟨-, h64, -⟩ :=
-        PSL3Four.excludes_alternating_models_stated.{0} S (statedClassicalModel_of_lieModel_psl hL)
+        PSL3Four.excludes_alternating_models_stated.{0} S (GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSL hL)
       have h1 : Nat.card (P ⧸ Open.fusionZStar P) ∣ Nat.card (centralizer ({t} : Set S)) :=
         (Subgroup.card_quotient_dvd_card _).trans (Subgroup.card_dvd_of_le hPt)
       rw [h64 t ht2, hPcard] at h1
@@ -90,7 +86,7 @@ private theorem evenLie_alt8
       subst h3
       exact .inl hm
     · exfalso
-      have h1 := card_of_alt8 (eA.symm.trans (eL.trans eP))
+      have h1 := card_of_equiv_alt8 (eA.symm.trans (eL.trans eP))
       have h2 := SolMax.card_of_mulEquiv_alt (by norm_num)
         (MulEquiv.refl (alternatingGroup (Fin 6)))
       rw [h1] at h2

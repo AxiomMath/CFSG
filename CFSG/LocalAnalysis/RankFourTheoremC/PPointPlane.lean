@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.PreuniquenessRankFour.RankTwo
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CoprimeRankTwo
 import CFSG.RankThree.PartOne.S9.Planes.Basic
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -75,12 +76,6 @@ theorem le_of_forall_inf_centralizer_le_plane {p : ℕ} (hp : p.Prime) {B R O : 
     hv (by simpa using hinj (h1.trans (map_one φ).symm))
   exact (inf_le_inf_left R (centralizer_le (Set.singleton_subset_iff.mpr hmem))).trans
     (h _ (hrange ⟨_, rfl⟩) hne)
-
-omit [Finite G] in
-theorem card_zpowers_of_isElemAbelian {p : ℕ} (hp : p.Prime) {D : Subgroup G}
-    (hD : IsElemAbelian p D) {y : G} (hyD : y ∈ D) (hy1 : y ≠ 1) : Nat.card (zpowers y) = p := by
-  have : Fact p.Prime := ⟨hp⟩
-  rw [Nat.card_zpowers, orderOf_eq_prime (hD.2 y hyD) hy1]
 
 theorem exists_two_bad_lines {p : ℕ} (hp : p.Prime) {D T : Subgroup G} (hD : IsElemAbelian p D)
     (hDcard : Nat.card D = p ^ 2) (hDT : D ≤ normalizer (T : Set G))
@@ -169,10 +164,52 @@ theorem exists_conj_le_of_isSylowOf {p : ℕ} [Fact p.Prime] {C Q E : Subgroup G
   rintro _ ⟨e, he, rfl⟩
   have heS : (⟨e, hEC he⟩ : C) ∈ S := hS he
   have hmem : (MulAut.conj c) ⟨e, hEC he⟩ ∈ ((c • S : Sylow p C) : Subgroup C) := by
-    rw [sylow_conjugate_eq_map]
+    rw [sylow_smul_subgroup_eq]
     exact Subgroup.mem_map_of_mem _ heS
   rw [hc] at hmem
   rw [← hT]
   exact ⟨_, hmem, rfl⟩
 
 end CFSG.LocalAnalysis.RankFourTheoremC
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3
+open CFSG.LocalAnalysis.RankFourTheoremC
+variable {G : Type} [Group G] [Finite G] {p : ℕ} {x : G}
+
+omit [Finite G] in
+public theorem u3f_exists_conj_to_sylow {p : ℕ} [Fact p.Prime] [Finite G] {Q E L₀ : Subgroup G}
+    {x : G} (hQ : CFSG.ABGLocalTools.IsSylowOf p Q (Subgroup.centralizer ({x} : Set G)))
+    (hE : IsPGroup p E) (hEL : E ≤ Subgroup.centralizer (L₀ : Set G)) {g : G}
+    (hg : L₀ = (Subgroup.zpowers x).map (MulAut.conj g).toMonoidHom) :
+    ∃ k : G, E.map (MulAut.conj k).toMonoidHom ≤ Q ∧
+      L₀.map (MulAut.conj k).toMonoidHom = Subgroup.zpowers x := by
+  have hgx : g * x * g⁻¹ ∈ L₀ := hg ▸ ⟨x, Subgroup.mem_zpowers x, rfl⟩
+  have hE₁C : E.map (MulAut.conj g⁻¹).toMonoidHom ≤ Subgroup.centralizer ({x} : Set G) := by
+    rintro _ ⟨e, he, rfl⟩
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    have hcomm : e * (g * x * g⁻¹) = (g * x * g⁻¹) * e :=
+      (Subgroup.mem_centralizer_iff.mp (hEL he) _ hgx).symm
+    change g⁻¹ * e * g⁻¹⁻¹ * x = x * (g⁻¹ * e * g⁻¹⁻¹)
+    calc g⁻¹ * e * g⁻¹⁻¹ * x = g⁻¹ * (e * (g * x * g⁻¹)) * g := by group
+      _ = g⁻¹ * ((g * x * g⁻¹) * e) * g := by rw [hcomm]
+      _ = x * (g⁻¹ * e * g⁻¹⁻¹) := by group
+  obtain ⟨c, hcC, hcE⟩ := exists_conj_le_of_isSylowOf hQ hE₁C (hE.map _)
+  refine ⟨c * g⁻¹, ?_, ?_⟩
+  · have : (MulAut.conj (c * g⁻¹)).toMonoidHom =
+        (MulAut.conj c).toMonoidHom.comp (MulAut.conj g⁻¹).toMonoidHom :=
+      MonoidHom.ext fun _ => by simp [mul_assoc]
+    rw [this, ← Subgroup.map_map]
+    exact hcE
+  · have hcomp : (MulAut.conj (c * g⁻¹)).toMonoidHom.comp (MulAut.conj g).toMonoidHom =
+        (MulAut.conj c).toMonoidHom :=
+      MonoidHom.ext fun _ => by simp [mul_assoc]
+    rw [hg, Subgroup.map_map, hcomp, MonoidHom.map_zpowers]
+    have hcx : c * x * c⁻¹ = x := by
+      rw [mul_inv_eq_iff_eq_mul]
+      exact Subgroup.mem_centralizer_singleton_iff.mp hcC
+    change Subgroup.zpowers (c * x * c⁻¹) = Subgroup.zpowers x
+    rw [hcx]
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3

@@ -129,3 +129,74 @@ end OrthTorus
 end CFSG.StandardType
 
 end
+
+namespace CFSG.StandardType.OrthTorus
+open CFSG
+open CFSG.RankThree.Classical2 (orthDerived)
+variable {p : ℕ} {G : Type} [Group G] {Bs : Subgroup G} {X : Subgroup G}
+
+public theorem OrthFrameCore.eq_one_of_center_eq_bot (Φ : OrthFrameCore p Bs X) (hZX : Subgroup.center ↥X = ⊥)
+    {z : ↥(orthDerived Φ.Q)} (hz : ∀ y, z * y = y * z) : z = 1 := by
+  have hmem : ∀ v : ↥(orthDerived Φ.Q), Φ.ψ v ∈ X := fun v => by
+    have h : Φ.ψ v ∈ Φ.ψ.range := MonoidHom.mem_range.mpr ⟨v, rfl⟩
+    rwa [Φ.hrange] at h
+  have hc : (⟨Φ.ψ z, hmem z⟩ : ↥X) ∈ Subgroup.center ↥X := by
+    rw [Subgroup.mem_center_iff]
+    rintro ⟨g, hg⟩
+    have hg' : g ∈ Φ.ψ.range := by rw [Φ.hrange]; exact hg
+    obtain ⟨y, rfl⟩ := hg'
+    apply Subtype.ext
+    show Φ.ψ y * Φ.ψ z = Φ.ψ z * Φ.ψ y
+    rw [← map_mul, ← map_mul, hz y]
+  rw [hZX, Subgroup.mem_bot] at hc
+  apply Φ.hinj
+  rw [map_one]
+  exact congrArg Subtype.val hc
+
+end CFSG.StandardType.OrthTorus
+
+namespace CFSG.StandardType.QTwo
+open CFSG.RankThree.Classical2 (orthDerived)
+
+public theorem _root_.CFSG.StandardType.OrthTorus.OrthFrameCore.beta_conj {p : ℕ} {G : Type} [Group G] {Bs L : Subgroup G}
+    (Φ : OrthTorus.OrthFrameCore p Bs L)
+    (hZ : ∀ z : ↥(orthDerived Φ.Q), (∀ y, z * y = y * z) → z = 1)
+    {w : ↥(orthDerived Φ.Q)} {b b' : ↥Bs}
+    (h : Φ.ψ w * (b : G) * (Φ.ψ w)⁻¹ = (b' : G)) : w * Φ.β b * w⁻¹ = Φ.β b' := by
+  have hc : ∀ y, ((Φ.β b')⁻¹ * (w * Φ.β b * w⁻¹)) * y =
+      y * ((Φ.β b')⁻¹ * (w * Φ.β b * w⁻¹)) := by
+    intro y
+    have h1 : Φ.ψ (w * Φ.β b * w⁻¹ * y * (w * Φ.β b * w⁻¹)⁻¹) =
+        Φ.ψ (Φ.β b' * y * (Φ.β b')⁻¹) := by
+      calc Φ.ψ (w * Φ.β b * w⁻¹ * y * (w * Φ.β b * w⁻¹)⁻¹)
+          = Φ.ψ w * Φ.ψ (Φ.β b * (w⁻¹ * y * w) * (Φ.β b)⁻¹) * (Φ.ψ w)⁻¹ := by
+            simp only [map_mul, map_inv]
+            group
+        _ = Φ.ψ w * ((b : G) * Φ.ψ (w⁻¹ * y * w) * (b : G)⁻¹) * (Φ.ψ w)⁻¹ := by
+            rw [Φ.hcompat]
+        _ = (Φ.ψ w * (b : G) * (Φ.ψ w)⁻¹) * Φ.ψ y *
+              (Φ.ψ w * (b : G) * (Φ.ψ w)⁻¹)⁻¹ := by
+            simp only [map_mul, map_inv]
+            group
+        _ = (b' : G) * Φ.ψ y * (b' : G)⁻¹ := by rw [h]
+        _ = Φ.ψ (Φ.β b' * y * (Φ.β b')⁻¹) := (Φ.hcompat b' y).symm
+    have h2 := Φ.hinj h1
+    calc ((Φ.β b')⁻¹ * (w * Φ.β b * w⁻¹)) * y
+        = (Φ.β b')⁻¹ * (w * Φ.β b * w⁻¹ * y * (w * Φ.β b * w⁻¹)⁻¹) *
+            (w * Φ.β b * w⁻¹) := by group
+      _ = (Φ.β b')⁻¹ * (Φ.β b' * y * (Φ.β b')⁻¹) * (w * Φ.β b * w⁻¹) := by rw [h2]
+      _ = y * ((Φ.β b')⁻¹ * (w * Φ.β b * w⁻¹)) := by group
+  exact (inv_mul_eq_one.mp (hZ _ hc)).symm
+
+end CFSG.StandardType.QTwo
+
+namespace CFSG.StandardType.OrthTorus
+
+public theorem OrthFrameCore.p_eq_three {G : Type} [Group G] {p : ℕ} [Fact p.Prime]
+    {Bs X : Subgroup G} (Φ : OrthFrameCore p Bs X) (hF : Nat.card Φ.F = 2) : p = 3 := by
+  have h : p ∣ 3 := by
+    have := Φ.hpq
+    rwa [hF] at this
+  exact (Nat.prime_dvd_prime_iff_eq (Fact.out) Nat.prime_three).mp h
+
+end CFSG.StandardType.OrthTorus

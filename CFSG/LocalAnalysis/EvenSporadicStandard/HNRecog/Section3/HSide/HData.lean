@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Fusion
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Fusion1.NotConj
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.HSide.Dict
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.HSide.Map
+import CFSG.Shared.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Classes
 
 public section
 
@@ -36,7 +37,7 @@ theorem exists_hSideData (hI : TwoHSInterface) {b z : G} (hbF : IsF5Type b z)
   obtain ⟨z₀, b₀, u₀, hF, hz₀, hbz₀, -⟩ := hF1.rep_z
   obtain ⟨⟨hb, hbb, -, -⟩, ⟨hu, hbu, -⟩⟩ := hF2.reps_bu z₀ b₀ u₀ hF hz₀
   have hL : HLab b z z₀ b₀ u₀ :=
-    ⟨hF, not_isConj_of_isF5Type hI hbF, hz₀, hbz₀, hb, hbb, hu, hbu⟩
+    ⟨hF, not_isConj_of_isF5Type' hI hbF, hz₀, hbz₀, hb, hbb, hu, hbu⟩
   exact ⟨E, z₀, b₀, u₀, hE, hL, a8Dict_of_pictures hPic hL⟩
 
 end CFSG.EvenSporadicStandard.HNRecog.Section3

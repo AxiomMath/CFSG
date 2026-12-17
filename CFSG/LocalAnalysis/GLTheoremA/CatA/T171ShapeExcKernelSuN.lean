@@ -47,7 +47,7 @@ theorem suN_not_small_of_isQuasisimple {τ : Tag} {L : Type} [Field L] [IsAlgClo
     interval_cases ν <;> norm_num at hc
     rfl
   obtain ⟨π, hπ⟩ :=
-    CFSG.HardMathSupport.Dickson.Sec6.ssexc_suN_perm S hT i hkind hν hψ hκ hnorm hΨ
+    HardMathSupport.Dickson.Sec6.Up34Exc.two_suN_perm S hT i hkind hν hψ hκ hnorm hΨ
   obtain ⟨-, h216⟩ :=
     CFSG.HardMathSupport.Timmesfeld.CrossChar.rationalComponent_of_unitary_frame_T
       S hT i hν hψ hΨ π hπ
@@ -93,7 +93,7 @@ theorem centerQuotientHom_mem_innAutDerived_unitaryKind_of_elementOrder
   obtain ⟨ν, ψ, σf, κ, hν, hψ, hκ, hnorm, hΨ⟩ :=
     exists_frame_of_typeA_tag_T_of_prime g2LongA2Frame_proved S hp hpL hTp i h2 hn
   obtain ⟨π, hπ⟩ :=
-    CFSG.HardMathSupport.Dickson.Sec6.ssexc_suN_perm S hT i hkind hν hψ hκ hnorm hΨ
+    HardMathSupport.Dickson.Sec6.Up34Exc.two_suN_perm S hT i hkind hν hψ hκ hnorm hΨ
   have h32 : (ν, S.D.q ^ componentOrbitLength S.ρ (componentRoots (rootCharHom a) i)) ≠
       (3, 2) := by
     rintro h

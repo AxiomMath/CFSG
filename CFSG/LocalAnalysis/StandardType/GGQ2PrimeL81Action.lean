@@ -4,30 +4,25 @@ public import CFSG.LocalAnalysis.StandardType.GGOneFiveDefs
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
 public import CFSG.RankThree.PartOne.F106.U6Three
 public import CFSG.CharacterTheory.Semidihedral.DihedralQuaternion
-public import CFSG.LieType.Steinberg.Classical.SpinFrame
 public import CFSG.LieType.Steinberg.Families
-public import CFSG.LieType.Universal.Spin.Generation
-public import CFSG.LieType.Universal.Spin.OddCT
-public import CFSG.LieType.Universal.Spin.PlusCT
-public import CFSG.LieType.Universal.Spin.Structure
-public import CFSG.LieType.Universal.SpinOmega
-public import CFSG.LieType.Universal.Unitary
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalFamilyLemmasFive
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalFamilyLemmasSix
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalReflectionSplitting
 public import CFSG.LocalAnalysis.SectionRank.ClassicalOdd
 public import CFSG.LocalAnalysis.SectionRank.EvenCover.LinearStep
 public import CFSG.LocalAnalysis.SectionRank.SporadicCover
-public import CFSG.Sporadic.M23.M23Group
 public import CFSG.Sporadic.Th.F2Spec
 public import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
+public import CFSG.LieType.Universal.Spin.Structure.Entries
+public import CFSG.LieType.Universal.Spin.Structure.Levels
+public import CFSG.LieType.Universal.Spin.Structure.Spinor
 
 public section
 
 namespace CFSG.GGQ2Prime
 
 open Subgroup CFSG.Open CFSG.StandardType
-open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner centerQuotient_conj)
+open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner)
 open CFSG.ComponentClassification.PerfectAutomorphisms (centerQuotientHom
   centerQuotientHom_injective)
 
@@ -82,7 +77,7 @@ theorem exists_outerAction_ne_one {G : Type} [Group G]
     refine ⟨QuotientGroup.mk' _ u, ?_⟩
     change MulAut.conj (QuotientGroup.mk' (center L) u) =
       centerQuotientHom L (normalizerMonoidHom L (inclusion hN b))
-    rw [← hu, centerQuotient_conj]
+    rw [← hu, ComponentClassification.PerfectAutomorphisms.centerQuotientHom_conj]
   have hkerC : ∀ b : Bs, ρ b = 1 → (b : G) ∈ centralizer (L : Set G) := fun b hb => by
     have h := centerQuotientHom_injective L (hb.trans (map_one _).symm)
     rw [mem_centralizer_iff]

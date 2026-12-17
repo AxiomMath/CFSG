@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartOne.KE.A5Interface
 public import CFSG.LieType.Chevalley.OddE7AllInvolutionComponents
 public import CFSG.RankThree.PartOne.KE.SigmaFactorTransport
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public noncomputable section
 
@@ -22,27 +24,11 @@ theorem isAlgebraic_zmod_of_card {ℓ f : ℕ} [Fact ℓ.Prime] {k L : Type} [Fi
   have hkc : CharP k ℓ := ⟨fun x => by
     rw [← (algebraMap k L).injective.eq_iff, map_natCast, map_zero]
     exact CharP.cast_eq_zero_iff L ℓ x⟩
-  exact CFSG.LieType.AlgebraicGroups.isAlgebraic_zmod_of_isAlgClosure ℓ k L
+  exact KD4L.isAlgebraic_zmod_of_isAlgClosure' ℓ k L
 
 end Algebraic
 
 section Commutator
-
-theorem conj_mem_commutator_of_normalizes {G : Type*} [Group G] {Γ : Subgroup G} {y : G}
-    (hy : ∀ γ ∈ Γ, y * γ * y⁻¹ ∈ Γ) {u : G} (hu : u ∈ ⁅Γ, Γ⁆) : y * u * y⁻¹ ∈ ⁅Γ, Γ⁆ := by
-  have hmap : Γ.map (MulAut.conj y).toMonoidHom ≤ Γ := by
-    rintro _ ⟨γ, hγ, rfl⟩
-    simpa [MulAut.conj_apply] using hy γ hγ
-  have h1 : (⁅Γ, Γ⁆).map (MulAut.conj y).toMonoidHom ≤ ⁅Γ, Γ⁆ := by
-    rw [Subgroup.map_commutator]
-    exact Subgroup.commutator_mono hmap hmap
-  have := h1 ⟨u, hu, rfl⟩
-  simpa [MulAut.conj_apply] using this
-
-theorem commutator_le_self_subgroup {G : Type*} [Group G] (Γ : Subgroup G) : ⁅Γ, Γ⁆ ≤ Γ := by
-  refine Subgroup.commutator_le.2 fun g₁ hg₁ g₂ hg₂ => ?_
-  rw [commutatorElement_def]
-  exact mul_mem (mul_mem (mul_mem hg₁ hg₂) (inv_mem hg₁)) (inv_mem hg₂)
 
 end Commutator
 
@@ -109,11 +95,11 @@ theorem e7_a5_factor (hA5 : A5Layer Tag.E7) [IsAlgClosed L] {ℓ f : ℕ}
       (Subgroup.normalizer
         (rootSpan Tag.E7 L (parabolicRoots Tag.E7 (a5Nodes Tag.E7)) : Set (ModGL Tag.E7 L))) := by
     refine ⟨fun _ => hfin, fun _ => hq,
-      fun _ => (commutator_le_self_subgroup Γ').trans inf_le_left,
-      fun _ => (commutator_le_self_subgroup Γ').trans inf_le_right,
-      fun _ => ((commutator_le_self_subgroup Γ').trans inf_le_left).trans
+      fun _ => (Subgroup.commutator_le_self Γ').trans inf_le_left,
+      fun _ => (Subgroup.commutator_le_self Γ').trans inf_le_right,
+      fun _ => ((Subgroup.commutator_le_self Γ').trans inf_le_left).trans
         (rootSpan_le_adjointGroup L _),
-      fun _ y hy hyR u hu => conj_mem_commutator_of_normalizes (hnormΓ y hy hyR) hu,
+      fun _ y hy hyR u hu => commutator_conj_mem (hnormΓ y hy hyR) hu,
       fun y hy hc => hcent y hy fun u hu => hc () u hu⟩
   have htr := SigmaFactor.transport Fr hFrbij v n hroots hstd
   set c₀ : ModGL Tag.E7 L →* ModGL Tag.E7 L := (MulAut.conj V).toMonoidHom with hc₀
@@ -143,7 +129,7 @@ theorem e7_a5_factor (hA5 : A5Layer Tag.E7) [IsAlgClosed L] {ℓ f : ℕ}
   refine ⟨P'.map c₀, ⟨htr.finite, htr.quasi, htr.le_root, htr.le_fix, htr.le_adj,
     fun _ y hy hyR u hu => ?_, htr.thetaFree⟩, ?_⟩
   · rw [hPeq, hΓeq] at hu ⊢
-    refine conj_mem_commutator_of_normalizes (fun γ hγ => ?_) hu
+    refine commutator_conj_mem (fun γ hγ => ?_) hu
     exact Subgroup.mem_inf.2 ⟨(Subgroup.mem_normalizer_iff.1 hy γ).1 hγ.1,
       mul_mem (mul_mem hyR hγ.2) (inv_mem hyR)⟩
   · obtain ⟨h₀, hh₀⟩ := hsl (e7Index 3) rfl k hk

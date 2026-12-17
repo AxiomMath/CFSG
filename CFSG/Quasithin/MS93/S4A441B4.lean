@@ -5,6 +5,9 @@ public import CFSG.Quasithin.MS93.S4A431D
 public import CFSG.Quasithin.MS93.S46I466aQIII
 public import CFSG.Quasithin.MS93.S4AFMain
 public import CFSG.Quasithin.MS93.S46Ker
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Shared.Quasithin.MS93.SkHyp
 
 public section
 
@@ -111,7 +114,7 @@ theorem exists_secD_of_forall_le_qv (hC : CentHyp (puAmalgam h.le))
   have hZμW : ZM (puAmalgam h.le) μ ≤ W := by
     rw [hW]; exact le_conjCl _ _
   have hWV : W ≤ Vv (puAmalgam h.le) α := by
-    rw [hW]; exact conjCl_le_of_le_normalizer hZμV (stab_le_normalizer_vv h α)
+    rw [hW]; exact L441.conjCl_le_of_le_normalizer' hZμV (stab_le_normalizer_vv h α)
   have hVQ : Vv (puAmalgam h.le) α ≤ Qv (puAmalgam h.le) α := vv_le_qv h (by omega) hα
   have hWs : W ≤ stab (puAmalgam h.le) α := hWV.trans (hVQ.trans (qv_le_stab _ α))
   have hVab : ⁅Vv (puAmalgam h.le) α, Vv (puAmalgam h.le) α⁆ = ⊥ := vv_comm_eq_bot h hb hα
@@ -142,12 +145,12 @@ theorem exists_secD_of_forall_le_qv (hC : CentHyp (puAmalgam h.le))
   obtain ⟨Zk, hZk⟩ : ∃ Zk, Zk = W ⊓ (ZM (puAmalgam h.le) α ⊔ Dloc h.le L α) := ⟨_, rfl⟩
   have hZkW : Zk ≤ W := hZk ▸ inf_le_left
   have hZkn : stab (puAmalgam h.le) α ≤ Subgroup.normalizer (Zk : Set 𝔘) :=
-    hZk ▸ le_normalizer_inf hWn hZDn
+    hZk ▸ le_normalizer_inf' hWn hZDn
   obtain ⟨X, _, π, ρ₀, hπs, hπk, hρ₀⟩ := exists_quotient_conj (K := stab (puAmalgam h.le) α)
     hWn hZkW hZkn (fun v hv w hw => by
       rw [(commutatorElement_eq_one_iff_mul_comm).mpr (hWab v hv w hw)]
       exact Zk.one_mem)
-  have : Finite ↥(stab (puAmalgam h.le) α) := finite_stab h hα
+  have : Finite ↥(stab (puAmalgam h.le) α) := S310.finite_stab_of_isMVtx h hα
   have : Finite ↥W := Finite.of_injective _ (Subgroup.inclusion_injective hWs)
   have : Finite X := Finite.of_surjective π hπs
   have hπk' : ∀ v : ↥W, π v = 1 ↔ (v : 𝔘) ∈ Uloc h.le L α ⊔ Dloc h.le L α := by
@@ -223,7 +226,7 @@ theorem exists_secD_of_forall_le_qv (hC : CentHyp (puAmalgam h.le))
   have hmemK₀ : ∀ k : ↥(stab (puAmalgam h.le) α), toSL3 ψ k ∈ (ptStab : Subgroup (SL3 F)) →
       (k : 𝔘) ∈ K₀ := fun k hk => hK₀ ▸ ⟨k, hk, rfl⟩
   have hK₀W : conjCl K₀ (ZM (puAmalgam h.le) μ) ≤ W :=
-    conjCl_le_of_le_normalizer hZμW (hK₀s.trans hWn)
+    L441.conjCl_le_of_le_normalizer' hZμW (hK₀s.trans hWn)
   obtain ⟨W₀, hW₀d⟩ : ∃ W₀ : Subgroup X,
       W₀ = ((conjCl K₀ (ZM (puAmalgam h.le) μ)).subgroupOf W).map π := ⟨_, rfl⟩
   have hW₀ : ∀ g ∈ (ptStab : Subgroup (SL3 F)), ∀ w ∈ W₀, ρ g w ∈ W₀ := by
@@ -344,7 +347,7 @@ theorem exists_secD_of_forall_le_qv (hC : CentHyp (puAmalgam h.le))
         obtain ⟨y, hyU, hy⟩ := hkey z' hz' w (Subgroup.mem_subgroupOf.mp hw)
         rw [hρ, hy]
         exact ⟨y, Subgroup.mem_subgroupOf.mpr (hY ▸ ⟨hyU, y.2⟩), rfl⟩
-      have h1 := B1More.card_map_mul_card_inf_ker (Y.subgroupOf W) π
+      have h1 := S143.card_map_mul_card_inf_ker_of_hom (Y.subgroupOf W) π
       have h2 : Nat.card ↥(Y.subgroupOf W) ≤ Fintype.card F ^ 2 := by
         rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hYW).toEquiv, ← hsq]
         have : Finite ↥(Usup (puAmalgam h.le) α' (geo (puAmalgam h.le) α' α 1)) :=
@@ -458,7 +461,7 @@ theorem exists_secD_of_forall_le_qv (hC : CentHyp (puAmalgam h.le))
   obtain ⟨C, hCd⟩ : ∃ C : Subgroup 𝔘, C = pre π (fixV ρ.range) := ⟨_, rfl⟩
   have hCW : C ≤ W := hCd ▸ pre_le _
   have hCn : stab (puAmalgam h.le) α ≤ Subgroup.normalizer (C : Set 𝔘) := by
-    refine le_normalizer_of_map_conj_le fun k hk => ?_
+    refine AGLEmbedding.le_normalizer_of_forall_map_conj_le fun k hk => ?_
     rintro _ ⟨c, hc0, rfl⟩
     rw [hCd] at hc0 ⊢
     obtain ⟨hcW, hcF⟩ := mem_pre.mp hc0

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltFiveIIbExclE
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltFiveIIbOdd
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
 
 public section
 
@@ -71,9 +72,9 @@ theorem false_of_eps_one_isVprime_of_conj
   obtain ⟨hV'X, hinv⟩ := h.goldschmidt_X hGold S (hSS ▸ hV'.le) hV'.elem.1 hcl hV'1
   have hRX : ∀ r ∈ R, r ∈ rankTwoX A → r = 1 := by
     intro r hr hrX
-    have hr2 : r ^ 2 = 1 := by rw [sq]; exact h.mul_self (mem_sup_left hr)
-    have hrV' := hinv r (hSS ▸ hVP (mem_sup_left hr)) hrX hr2
-    have hr0 : r ∈ V₀ := hV'.inf ▸ mem_inf.mpr ⟨mem_sup_left hr, hrV'⟩
+    have hr2 : r ^ 2 = 1 := by rw [sq]; exact h.mul_self (Subgroup.mem_sup_left hr)
+    have hrV' := hinv r (hSS ▸ hVP (Subgroup.mem_sup_left hr)) hrX hr2
+    have hr0 : r ∈ V₀ := hV'.inf ▸ mem_inf.mpr ⟨Subgroup.mem_sup_left hr, hrV'⟩
     have h2 : r ∈ R ⊓ V₀ := mem_inf.mpr ⟨hr, hr0⟩
     rwa [h.inf_R_V₀, mem_bot] at h2
   have hPN : P ≤ normalizer (V' : Set G) := fun p hp =>
@@ -87,7 +88,7 @@ theorem false_of_eps_one_isVprime_of_conj
       obtain ⟨hpP, hpX⟩ := mem_inf.mp hp
       have hpVV' : p ∈ V' ⊔ (R ⊔ T) := by rw [sup_comm, hV'.sup]; exact hpP
       obtain ⟨v', hv', v, hv, rfl⟩ :=
-        exists_mul_of_mem_sup_of_le_normalizer (hVP.trans hPN) hpVV'
+        ABGTheoremB.exists_mul_of_mem_sup (hVP.trans hPN) hpVV'
       have hvX : v ∈ rankTwoX A := by
         have := mul_mem (inv_mem (hV'X hv')) hpX
         rwa [inv_mul_cancel_left] at this
@@ -100,7 +101,7 @@ theorem false_of_eps_one_isVprime_of_conj
     rwa [heq] at h1
   have hdec : ∀ y : G, ∃ x ∈ rankTwoX A, ∃ s ∈ R, y = x * s := fun y => by
     have hy : y ∈ rankTwoX A ⊔ R := by rw [h.sup_top]; exact mem_top y
-    exact AS76b.exists_mul_of_mem_sup_of_le_normalizer
+    exact ABGTheoremB.exists_mul_of_mem_sup
       (by rw [normalizer_eq_top_iff.mpr hXn]; exact le_top) hy
   have hconjX : ∀ a ∈ V', a ≠ 1 → ∃ x ∈ rankTwoX A, x * w * x⁻¹ = a := by
     intro a ha ha1
@@ -140,7 +141,7 @@ theorem false_of_eps_one_isVprime_of_conj
     have hCX : C ≤ rankTwoX A := inf_le_left
     have hV'Cs : IsSylowOf 2 V' C := hV'syl.of_le hV'C hCX
     have hUs : IsSylowOf 2 (rightConjugate V' u⁻¹) C := by
-      have h1 := AschbacherTheorem3.isSylowOf_rightConjugate hV'syl u⁻¹
+      have h1 := RankTwoSporadic.J2End.isSylowOf_conj hV'syl u⁻¹
       rw [(rightConjugate_eq_self_iff (rankTwoX A) u⁻¹).mpr
         (by rw [normalizer_eq_top_iff.mpr hXn]; exact mem_top _)] at h1
       exact h1.of_le hUC hCX
@@ -160,29 +161,29 @@ theorem false_of_eps_one_isVprime_of_conj
         _ = b := by group
   refine false_of_transitive_odd (Y := rankTwoX A ⊓ normalizer (V' : Set G)) (B := R)
     hV'.elem hV'.card hV₀V' h.card_V₀ inf_le_right ?_ htrans
-    (fun r hr => hPN (hVP (mem_sup_left hr))) ?_ h.cardR
-    (fun r hr => h.mul_self (mem_sup_left hr)) ?_ ?_ ?_
+    (fun r hr => hPN (hVP (Subgroup.mem_sup_left hr))) ?_ h.cardR
+    (fun r hr => h.mul_self (Subgroup.mem_sup_left hr)) ?_ ?_ ?_
   · intro n hn hn2
     obtain ⟨hnX, hnN⟩ := mem_inf.mp hn
     have hp : IsPGroup 2 (V' ⊔ zpowers n : Subgroup G) :=
       hV'syl.isPGroup.to_sup_of_normal_left' hn2 (zpowers_le.mpr hnN)
     have heq := hV'syl.eq_of_le le_sup_left (sup_le hV'X (zpowers_le.mpr hnX)) hp
-    exact heq ▸ mem_sup_right (mem_zpowers n)
+    exact heq ▸ Subgroup.mem_sup_right (mem_zpowers n)
   · intro r hr n hn
     obtain ⟨hnX, hnN⟩ := mem_inf.mp hn
-    have hrN := hPN (hVP (mem_sup_left hr))
+    have hrN := hPN (hVP (Subgroup.mem_sup_left hr))
     exact mem_inf.mpr ⟨hXn.conj_mem n hnX r, mul_mem (mul_mem hrN hnN) (inv_mem hrN)⟩
   · intro r hr hr1 v hv hrv
     by_contra hv0
     have hvV : v ∉ R ⊔ T := fun he => hv0 (hV'.inf ▸ mem_inf.mpr ⟨he, hv⟩)
-    have hr0 := h.P_fixed hP hPC (hV'.le hv) hvV (mem_sup_left hr) (by
+    have hr0 := h.P_fixed hP hPC (hV'.le hv) hvV (Subgroup.mem_sup_left hr) (by
       calc v * r * v⁻¹ = (r * v * r⁻¹) * r * v⁻¹ := by rw [hrv]
         _ = r := by group)
     have h2 : r ∈ R ⊓ V₀ := mem_inf.mpr ⟨hr, hr0⟩
     rw [h.inf_R_V₀, mem_bot] at h2
     exact hr1 h2
   · intro r hr v hv
-    have hrP : r ∈ P := hVP (mem_sup_left hr)
+    have hrP : r ∈ P := hVP (Subgroup.mem_sup_left hr)
     have hvP : v ∈ P := hV'.le hv
     have h1 := h.commP_mem hP hPC hrP hvP
     have h2 : v⁻¹ * (r * v * r⁻¹) = ⁅r, v⁆ := by
@@ -193,7 +194,7 @@ theorem false_of_eps_one_isVprime_of_conj
     rw [h2]
     exact h1
   · intro r hr v hv
-    rw [h.comm (mem_sup_left hr) (h.V₀_le hv)]
+    rw [h.comm (Subgroup.mem_sup_left hr) (h.V₀_le hv)]
     group
 
 end PStructure

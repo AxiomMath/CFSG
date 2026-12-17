@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.PhanELocalAdm
+import CFSG.Mathlib.LinearAlgebra.Dimension.StrongRankCondition
 
 public section
 
@@ -9,26 +10,6 @@ namespace CFSG.ClassicalInvolution.Phan.PhanE
 open CFSG.Monster.B.Geometry Module
 
 variable {K : Type} [Field K]
-
-private lemma plh_planes_ne_facts {S T : Submodule K (Fin 4 → K)}
-    (hS : finrank K S = 3) (hT : finrank K T = 3) (hne : S ≠ T) :
-    S ⊔ T = ⊤ ∧ finrank K ↥(S ⊓ T) = 2 := by
-  have hsum := Submodule.finrank_sup_add_finrank_inf_eq S T
-  have hle_inf : finrank K ↥(S ⊓ T) ≤ 3 := by
-    have h := Submodule.finrank_mono (inf_le_left : S ⊓ T ≤ S)
-    rwa [hS] at h
-  have htop : S ⊔ T = ⊤ := by
-    by_contra h
-    have hlt : finrank K ↥(S ⊔ T) < 4 := by
-      have h := Submodule.finrank_lt (K := K) (V := Fin 4 → K) h
-      rwa [Module.finrank_fin_fun] at h
-    have hfin : finrank K ↥(S ⊓ T) = 3 := by omega
-    have heq : S ⊓ T = S := Submodule.eq_of_le_of_finrank_eq inf_le_left (by rw [hfin, hS])
-    have hle : S ≤ T := by rw [← heq]; exact inf_le_right
-    exact hne (Submodule.eq_of_le_of_finrank_eq hle (by rw [hS, hT]))
-  refine ⟨htop, ?_⟩
-  rw [htop, finrank_top, Module.finrank_fin_fun, hS, hT] at hsum
-  omega
 
 private lemma plh_lines_ne_facts {p n n' : Submodule K (Fin 4 → K)}
     (hp : finrank K p = 1) (hn : finrank K n = 2) (hn' : finrank K n' = 2)

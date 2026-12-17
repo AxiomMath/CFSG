@@ -39,12 +39,9 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureSylowA
 public import CFSG.Monster.GMS.Fi23Gen
 public import CFSG.Monster.GMS.Fi23GenIso
 public import CFSG.Monster.GMS.Fi23GenSix
-public import CFSG.Monster.GMS.LeechCoh
 public import CFSG.Monster.GMS.LeechCohGroup
 public import CFSG.Monster.GMS.S365Center
-public import CFSG.Monster.GMS.S37
 public import CFSG.Monster.GMS.S4Assembly
-public import CFSG.Monster.GMS.S4CohB
 public import CFSG.Monster.GMS.S5Inputs
 public import CFSG.RankThree.Chevalley.SteinbergBID4CentralKernel
 public import CFSG.RankThree.PartOne.KE.E7FiveBlock
@@ -53,11 +50,7 @@ public import CFSG.RankThree.PartOne.S12.Sec137
 public import CFSG.RankThree.PartOne.S12.Sec15FA
 public import CFSG.RankThree.PartOne.S12.Sec15Items
 public import CFSG.Sporadic.Co1.Module.Co2Stab
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Sporadic.Schreier.J1QT
 public import CFSG.Sporadic.Schreier.M24
@@ -74,10 +67,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
 public import Certificates.Certificate10
 public import Certificates.Certificate100
-public import Certificates.Certificate10050
 public import Certificates.Certificate101
 public import Certificates.Certificate102
 public import Certificates.Certificate103
@@ -93,13 +84,6 @@ public import Certificates.Certificate13659
 public import Certificates.Certificate13660
 public import Certificates.Certificate16005
 public import Certificates.Certificate16041
-public import Certificates.Certificate2098
-public import Certificates.Certificate2103
-public import Certificates.Certificate2108
-public import Certificates.Certificate2109
-public import Certificates.Certificate2139
-public import Certificates.Certificate2140
-public import Certificates.Certificate2274
 public import Certificates.Certificate2323
 public import Certificates.Certificate3
 public import Certificates.Certificate3044
@@ -141,6 +125,21 @@ public import Certificates.Certificate96
 public import Certificates.Certificate97
 public import Certificates.Certificate98
 public import Certificates.Certificate99
+public import CFSG.RankThree.PartOne.KE.TitsFiveCheckInputs
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
+public import CFSG.Sporadic.Schreier.Co1LiftCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LocalOrbitInputs
+public import CFSG.Sporadic.SmallOddCore.HSWordBoundInputs
+public meta import Certificates.Certificate2097
+public import Certificates.Kernel.SporSch.HN.Pt2108
+public meta import Certificates.Kernel.SporSch.HN.Pt2108
+public import CFSG.LocalAnalysis.ComponentClassification.AschbacherShapeExclusionTools
+public import CFSG.Monster.GMS.S46A12
+public import CFSG.Monster.GMS.S4FamilyTwoB
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 
 public section
 
@@ -265,7 +264,7 @@ theorem exists_langSetup_F4_conj {K : Type} [Field K] [Finite K] (hpK : ¬ 3 ∣
       congr 1
       rw [← hf]
       exact FiniteField.pow_card c
-    rw [entrywiseFrobGL, CFSG.LieType.Chevalley.units_map_entrywiseHom_eq_baseChangeGL,
+    rw [entrywiseFrobGL, HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
       CFSG.LieType.Chevalley.baseChangeGL_baseChangeGL, hcomp]
   have hℓp : ℓ ≠ 3 := by
     intro h
@@ -276,14 +275,14 @@ theorem exists_langSetup_F4_conj {K : Type} [Field K] [Finite K] (hpK : ¬ 3 ∣
     (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).2 (hqK ▸ hpK)
   set h : ModGL Tag.F4 K := (x : ModGL Tag.F4 K) with hh
   set u : ModGL Tag.F4 L := baseChangeGL ι₁ h with hu
-  have hhL : u ∈ adjointGroup Tag.F4 L := baseChangeGL_mem_adjointGroup_of_mem' ι₁ x.2
+  have hhL : u ∈ adjointGroup Tag.F4 L := Quasithin.R3c18.baseChangeGL_mem_adj ι₁ x.2
   have hup : u ^ 3 = 1 := by
     rw [hu, ← map_pow, hh, ← Subgroup.coe_pow, hp1]
     exact map_one _
   have hu1 : u ≠ 1 := fun h' => hh1 (Subtype.ext
     (baseChangeGL_injective ι₁ (by rw [OneMemClass.coe_one, map_one]; exact h')))
   have hconj := exists_conj_torusGroup_of_pow_eq_one Nat.prime_three hmon hℓp
-    (isAlgebraic_zmod_algebraicClosure_of_finite K ℓ) hhL hup
+    (OddE6AllInvolution.isAlgebraic_zmod_algebraicClosure K ℓ) hhL hup
   obtain ⟨D, hΦ, hDq, hmem⟩ := exists_langDatum_of_toral_untw (f : ℕ) hf1 hpq hup (hFix h) hconj
   set ι₀ : ↥(adjointGroup Tag.F4 K) →* ModGL Tag.F4 L :=
     (baseChangeGL ι₁).comp (adjointGroup Tag.F4 K).subtype with hι₀
@@ -304,7 +303,7 @@ theorem exists_langSetup_F4_conj {K : Type} [Field K] [Finite K] (hpK : ¬ 3 ∣
     exists_langSetup_of_toral_datum_of_prime_conj hℓ hf1 D hDq Nat.prime_five hℓp₀.symm
       (Or.inl le_rfl) hd.finite_model ι₀ hι₀inj hd.Γ_eq (MulAut.conj x) hβ' hmem hup hu1
   exact ⟨S, a, ι, S.D.g0, hDq.trans hqK.symm, hT, hap, h1, hinj, hrange, hda, hconjι,
-    langSetup_hTame_of_prime S Nat.prime_three
+    HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_tame_of_prime S Nat.prime_three
       (natCast_ne_zero_algebraicClosure Nat.prime_three hpK) (fun h => absurd h (by decide))
       hT hap h1⟩
 

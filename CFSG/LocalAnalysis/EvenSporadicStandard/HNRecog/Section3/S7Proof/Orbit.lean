@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.S7Proof.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -10,23 +12,13 @@ open CFSG.EvenSporadicStandard.HNRecog
 
 variable {G : Type} [Group G]
 
-private theorem s7o_mul_conj_eq {a c k : G} (hk : k ∈ Gx a) :
-    a * (k * c * k⁻¹) = k * (a * c) * k⁻¹ := by
-  have hak : a * k = k * a := mem_Gx.mp hk
-  calc a * (k * c * k⁻¹) = (a * k) * c * k⁻¹ := by group
-    _ = (k * a) * c * k⁻¹ := by rw [hak]
-    _ = k * (a * c) * k⁻¹ := by group
-
-private theorem s7o_orderOf_conj (k x : G) : orderOf (k * x * k⁻¹) = orderOf x := by
-  simpa [MulAut.conj_apply] using (MulEquiv.orderOf_eq (MulAut.conj k) x)
-
 private theorem s7o_conj_mem_orb3A {a c k : G} (hk : k ∈ Gx a) (hcA : IsConj a c)
     (hco : orderOf (a * c) = 3) (hne : (orb2A a a ∩ orb2A a c).Nonempty) :
     k * c * k⁻¹ ∈ orb3A a a := by
   obtain ⟨t, ht⟩ := hne
   simp only [orb3A, Set.mem_ofPred_eq]
   exact ⟨IsConj.trans hcA (isConj_iff.mpr ⟨k, rfl⟩),
-    by rw [s7o_mul_conj_eq hk, s7o_orderOf_conj, hco],
+    by rw [mul_conj_eq hk, ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, hco],
     ⟨k * t * k⁻¹, perp_conj_mem_orb2A hk ht.1, s7_conj_orb2A k ht.2⟩⟩
 
 theorem s7_orbit {a z : G} (H : S7Hyps a z) : IsConjOrbit (Gx a) (orb3A a a) := by

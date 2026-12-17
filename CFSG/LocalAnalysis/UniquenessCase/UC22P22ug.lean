@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22ul
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22ue
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -18,11 +19,11 @@ theorem uc22p22u_sylow_barPreimage {M : Subgroup G} {r : ℕ} (hr : r.Prime) (hr
     barImage M P = D ∧ P ⊓ pCoreOf 2 M = ⊥ := by
   have : Fact r.Prime := ⟨hr⟩
   set Y : Subgroup G := barPreimage M D with hY
-  have hYM : Y ≤ M := uc22p21c_barPreimage_le M D
+  have hYM : Y ≤ M := PartTwo.s13_barPreimage_le M D
   obtain ⟨S, hSP⟩ := hP
   have hPsyl : CFSG.ABGLocalTools.IsSylowOf r P Y := ⟨S, hSP⟩
   refine ⟨?_, disjoint_iff.1 (IsPGroup.disjoint_of_ne r 2 hr2 P (pCoreOf 2 M) hPsyl.isPGroup
-      (uc22p21c_isPGroup_pCoreOf M))⟩
+      (Quasithin.H13.I1277.pcore_isPGroup M))⟩
   apply le_antisymm
   · intro q hq
     obtain ⟨m, hm, rfl⟩ := uc22p21c_mem_barImage.1 hq
@@ -53,7 +54,7 @@ theorem uc22p22u_sylow_O2p {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {M P : Subgr
   have : Fact p.Prime := ⟨hp⟩
   have hP' : CFSG.ABGLocalTools.IsSylowOf p P (barPreimage M (CFSG.pCore p (Bar2 M))) := hP
   obtain ⟨h1, h2⟩ := uc22p22u_sylow_barPreimage hp hp2 (CFSG.pCore_isPGroup (p := p)) hP'
-  exact ⟨hP'.le.trans (uc22p21c_barPreimage_le M _), h1, h2⟩
+  exact ⟨hP'.le.trans (PartTwo.s13_barPreimage_le M _), h1, h2⟩
 
 omit [Finite G] in
 theorem uc22p22u_mem_commutator_iff {M : Subgroup G} (m : ↥M) :
@@ -170,10 +171,10 @@ theorem uc22p22u_r1110_part1 (D : Data G) (h118 : R118W D) {V : Subgroup G} (hV 
   have hVc := uc22p22u_cTilde_bot D.M V
   have hO : pCoreOf 2 D.M ≤ F11.CTilde D.M ⊥ V := by
     rw [hVc]
-    exact le_inf (uc22p21c_pCoreOf_le D.M) (uc22p22u_pCore_le_cent hW)
+    exact le_inf (uc22p20b_pCoreOf_le D.M) (uc22p22u_pCore_le_cent hW)
   have hn : D.M ≤ normalizer ((F11.CTilde D.M ⊥ V : Subgroup G) : Set G) := by
     rw [hVc]
-    exact uc22p22u_normalizes_cent hW.1.1.2.2.1
+    exact normalizer_inf_centralizer hW.1.1.2.2.1
   have hNn : (barImage D.M (F11.CTilde D.M ⊥ V)).Normal := uc22p22u_barImage_normal hn
   obtain ⟨φ, hφs, hφk, hφπ⟩ := uc22p22u_exists_phi (M := D.M) (X := F11.CTilde D.M ⊥ V) hO
   have hbar := uc22p22u_barImage_inf_commutator hp hp2 hP
@@ -223,7 +224,7 @@ theorem uc22p22u_r1110_part2 (D : Data G) (h116 : R116W D) {V : Subgroup G} (hV 
   have hVc := uc22p22u_cTilde_bot D.M V
   have hn : D.M ≤ normalizer ((F11.CTilde D.M ⊥ V : Subgroup G) : Set G) := by
     rw [hVc]
-    exact uc22p22u_normalizes_cent hW.1.1.2.2.1
+    exact normalizer_inf_centralizer hW.1.1.2.2.1
   have hNn : (barImage D.M (F11.CTilde D.M ⊥ V)).Normal := uc22p22u_barImage_normal hn
   obtain ⟨hcyc, hcomm⟩ := h116 V hV
   set X₀ : Subgroup G := F11.CTilde D.M ⊥ V with hX₀

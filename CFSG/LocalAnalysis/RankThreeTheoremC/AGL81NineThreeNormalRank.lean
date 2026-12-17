@@ -21,7 +21,7 @@ theorem exists_isSylowIn_of_isAGLQ {p : ℕ} {P : Sylow p G} {M H₁ R₁ : Subg
   have : Fact p.Prime := ⟨he.prime⟩
   obtain ⟨R, hR, hBR⟩ := CFSG.Quasithin.exists_isSylowIn_ge p (le_inf hBN hB.1) hB.2.1
   have hRM : R ≤ M := hR.le.trans inf_le_right
-  have hNR := normalizer_le_of_isAGLQ_escape he (isAGLQ_of_le hB hBR hRM hR.isPGroup)
+  have hNR := normalizer_le_of_isAGLQ_of_escape he (isAGLQ_of_le hB hBR hRM hR.isPGroup)
   exact ⟨R, hBR, hRM, isSylowIn_of_isSylowIn_inf hR hNR, hNR⟩
 
 theorem exists_sylow_d1X0_of_escape {p : ℕ} {P : Sylow p G} {M H₁ R₁ : Subgroup G}

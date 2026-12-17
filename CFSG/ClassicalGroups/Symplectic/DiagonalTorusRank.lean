@@ -43,7 +43,7 @@ noncomputable def diagGenSp (t : Fˣ) (hm : 3 ≤ m) (i : Fin 3) :
 theorem coe_diagGenSp (t : Fˣ) (hm : 3 ≤ m) (i : Fin 3) :
     ((diagGenSp (m := m) (F := F) t hm i : TauCeti.GLSymplecticFin m F) :
         GL (Fin (m + m)) F) =
-      TauCeti.diagGL (TauCeti.GLSymplecticFin.diagonalCoordinates
+      Matrix.GeneralLinearGroup.diagonal (TauCeti.GLSymplecticFin.diagonalCoordinates
         (diagUnitSp (m := m) (F := F) t hm i)) := by
   rw [diagGenSp]
   exact TauCeti.GLSymplecticFin.coe_diagonal _
@@ -94,7 +94,7 @@ theorem spAct_apply (A : TauCeti.GLSymplecticFin m F) (v : Fin (m + m) → F) :
 theorem spAct_diagonal_single (d : Fin m → Fˣ) (j : Fin (m + m)) (x : F) :
     spAct (m := m) (F := F) (TauCeti.GLSymplecticFin.diagonal d) (Pi.single j x) =
       Pi.single j (TauCeti.GLSymplecticFin.diagonalCoordinates d j * x) := by
-  rw [spAct_apply, TauCeti.GLSymplecticFin.coe_diagonal, TauCeti.diagGL_coe,
+  rw [spAct_apply, TauCeti.GLSymplecticFin.coe_diagonal, Matrix.GeneralLinearGroup.coe_diagonal_apply,
     Matrix.diagonal_mulVec_single]
 
 theorem spAct_diagGenSp_zpow_single_self (t : Fˣ) (hm : 3 ≤ m) (i : Fin 3) (a : ℤ) :

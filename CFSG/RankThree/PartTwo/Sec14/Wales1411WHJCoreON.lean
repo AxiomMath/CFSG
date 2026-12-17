@@ -9,6 +9,7 @@ import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.ComponentPrimary.L3SevenCo
 import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.Theorem5_1
 import CFSG.LargeExtraspecial.S8DimB
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.ComponentPrimary.L3SevenGroups
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -81,7 +82,7 @@ theorem center_map_eq (hset : HJCoreSetting Ybar Abar Xbar Rbar abar) [Xbar.Norm
         obtain ⟨g', rfl⟩ := (MulAut.conjNormal e).surjective g
         rw [← map_mul, ← map_mul, hy g']
       · simp [MulAut.conjNormal_apply, MulAut.conj_apply]
-    have h := HJA6A6.fixed_of_card_three hZh3 hσ3 hσZ hz
+    have h := KFacts.KF430ONProof.cube_aut_fixed hZh3 hσ3 hσZ hz
     rw [MulAut.conj_apply] at h
     calc e * z = e * z * e⁻¹ * e := by group
       _ = z * e := by rw [h]
@@ -159,7 +160,7 @@ theorem exists_gens (hset : HJCoreSetting Ybar Abar Xbar Rbar abar) :
         have heq : B ⊓ Subgroup.zpowers h = Subgroup.zpowers h :=
           Subgroup.eq_of_le_of_card_ge inf_le_right (by rw [h1, hh3])
         exact hhB (Subgroup.mem_inf.mp (heq.symm ▸ Subgroup.mem_zpowers h)).1
-    have hc := CFSG.LargeExtraspecial.S8.card_sup_mul_card_inf_of_le_normalizer' hN
+    have hc := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hN
     rw [hinf, Subgroup.card_bot, mul_one, hh3] at hc
     rw [hc, mul_comm]
   have ha3 : Nat.card (Subgroup.zpowers abar) = 3 := by
@@ -169,7 +170,7 @@ theorem exists_gens (hset : HJCoreSetting Ybar Abar Xbar Rbar abar) :
     have := Subgroup.card_le_of_le hle
     rw [hset.card_A, ha3] at this
     norm_num at this
-  obtain ⟨e₁, he₁A, he₁⟩ := IsConcreteLE.not_le_iff_exists.mp hnle1
+  obtain ⟨e₁, he₁A, he₁⟩ := not_le_iff_exists_mem_notMem.mp hnle1
   have he₁1 : e₁ ≠ 1 := fun h => he₁ (h ▸ one_mem _)
   have hB₁A : Subgroup.zpowers abar ⊔ Subgroup.zpowers e₁ ≤ Abar :=
     sup_le (Subgroup.zpowers_le.mpr hset.mem_A) (Subgroup.zpowers_le.mpr he₁A)
@@ -179,7 +180,7 @@ theorem exists_gens (hset : HJCoreSetting Ybar Abar Xbar Rbar abar) :
     have := Subgroup.card_le_of_le hle
     rw [hset.card_A, hB₁9] at this
     norm_num at this
-  obtain ⟨e₂, he₂A, he₂⟩ := IsConcreteLE.not_le_iff_exists.mp hnle2
+  obtain ⟨e₂, he₂A, he₂⟩ := not_le_iff_exists_mem_notMem.mp hnle2
   have he₂1 : e₂ ≠ 1 := fun h => he₂ (h ▸ one_mem _)
   refine ⟨e₁, he₁A, e₂, he₂A,
     (Subgroup.eq_of_le_of_card_ge (sup_le hB₁A (Subgroup.zpowers_le.mpr he₂A)) ?_).symm⟩

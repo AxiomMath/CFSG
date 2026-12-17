@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.D4RC.SylowSplit
 public import CFSG.RankThree.PartOne.D4RC.Center
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -22,39 +24,6 @@ local notation "𝒞[" K ", " σ "]" => graphFixedRootGroup TwistTag.D4 K (RingE
 section Group
 
 variable {G : Type*} [Group G]
-
-theorem rct_exists_mul_of_mem_sup {H N : Subgroup G} (hHN : H ≤ Subgroup.normalizer (N : Set G))
-    {z : G} (hz : z ∈ H ⊔ N) : ∃ h ∈ H, ∃ n ∈ N, z = h * n := by
-  have hconj : ∀ h ∈ H, ∀ n ∈ N, h⁻¹ * n * h ∈ N := fun h hh n hn => by
-    have := (Subgroup.mem_normalizer_iff.1 (hHN (H.inv_mem hh)) n).1 hn
-    simpa using this
-  let P : Subgroup G :=
-    { carrier := {z | ∃ h ∈ H, ∃ n ∈ N, z = h * n}
-      mul_mem' := by
-        rintro _ _ ⟨h, hh, n, hn, rfl⟩ ⟨h', hh', n', hn', rfl⟩
-        refine ⟨h * h', H.mul_mem hh hh', h'⁻¹ * n * h' * n', N.mul_mem (hconj h' hh' n hn) hn', ?_⟩
-        group
-      one_mem' := ⟨1, H.one_mem, 1, N.one_mem, by group⟩
-      inv_mem' := by
-        rintro _ ⟨h, hh, n, hn, rfl⟩
-        refine ⟨h⁻¹, H.inv_mem hh, h * n⁻¹ * h⁻¹, ?_, by group⟩
-        have := hconj h⁻¹ (H.inv_mem hh) n⁻¹ (N.inv_mem hn)
-        simpa using this }
-  have hle : H ⊔ N ≤ P := sup_le (fun h hh => ⟨h, hh, 1, N.one_mem, by group⟩)
-    (fun n hn => ⟨1, H.one_mem, n, hn, by group⟩)
-  exact hle hz
-
-theorem rct_pow_mul_mem {N : Subgroup G} {h : G} (hh : h ∈ Subgroup.normalizer (N : Set G))
-    {n : G} (hn : n ∈ N) (k : ℕ) : ∃ n' ∈ N, (h * n) ^ k = h ^ k * n' := by
-  induction k with
-  | zero => exact ⟨1, N.one_mem, by group⟩
-  | succ k ih =>
-    obtain ⟨n', hn', he⟩ := ih
-    refine ⟨h⁻¹ * n' * h * n, N.mul_mem ?_ hn, ?_⟩
-    · have := (Subgroup.mem_normalizer_iff.1 (Subgroup.inv_mem _ hh) n').1 hn'
-      simpa using this
-    · rw [pow_succ, he]
-      group
 
 end Group
 
@@ -175,31 +144,6 @@ end Frame
 
 section Quasisimple
 
-theorem rct_normal_dichotomy {Q : Type*} [Group Q] (h : CFSG.IsQuasisimple Q)
-    (M : Subgroup Q) [M.Normal] : M ≤ Subgroup.center Q ∨ M = ⊤ := by
-  obtain ⟨hperf, hsimple, -⟩ := h
-  rcases hsimple.eq_bot_or_eq_top_of_normal (M.map (QuotientGroup.mk' (Subgroup.center Q))) with
-    h0 | h1
-  · left
-    intro x hx
-    have : QuotientGroup.mk' (Subgroup.center Q) x ∈ (⊥ : Subgroup (Q ⧸ Subgroup.center Q)) :=
-      h0 ▸ ⟨x, hx, rfl⟩
-    exact (QuotientGroup.eq_one_iff x).mp (Subgroup.mem_bot.mp this)
-  · right
-    have hMZ : M ⊔ Subgroup.center Q = ⊤ := by
-      have := Subgroup.comap_map_eq (QuotientGroup.mk' (Subgroup.center Q)) M
-      rw [h1, Subgroup.comap_top, QuotientGroup.ker_mk'] at this
-      exact this.symm
-    have hle : commutator Q ≤ M := by
-      have e : commutator Q = ⁅M ⊔ Subgroup.center Q, M ⊔ Subgroup.center Q⁆ := by
-        rw [hMZ]; rfl
-      rw [e]
-      rw [Subgroup.commutator_sup_right, Subgroup.commutator_center_left, sup_bot_eq,
-        Subgroup.commutator_sup_left, Subgroup.commutator_center_right, sup_bot_eq]
-      exact Subgroup.commutator_le_left M M
-    rw [hperf.commutator_eq_top] at hle
-    exact top_le_iff.mp hle
-
 end Quasisimple
 
 section Special
@@ -223,7 +167,7 @@ theorem rct_mem_rclPx_of_two (F : RclFrame ℓ f K σ ε p L) {x : 𝒞[K, σ]} 
   set m' : Subgroup.centralizer ({x} : Set 𝒞[K, σ]) := ⟨m, hm⟩ with hm'
   have hS : ∀ α ∈ d4Sigma i, IsRoot TwistTag.D4.tag α := fun α hα => isRoot_of_mem_d4Sigma hα
   have hnorm := CFSG.RankThree.PartOne.KE.torusGroup_le_normalizer_rootSpan (L := L) hS
-  obtain ⟨t, ht, u, hu, htu⟩ := rct_exists_mul_of_mem_sup hnorm (hTL m')
+  obtain ⟨t, ht, u, hu, htu⟩ := mem_sup_of_normalizer hnorm (hTL m')
   obtain ⟨u', hu', hpow⟩ := rct_pow_mul_mem (hnorm ht) hu (2 ^ k)
   have h1 : (rclPsi sp m') ^ (2 ^ k) = 1 := by
     rw [← map_pow]
@@ -292,7 +236,7 @@ theorem rct_two_eq_bot (F : RclFrame ℓ f K σ ε p L) {x : 𝒞[K, σ]} {i : F
     rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv]
     exact (Subgroup.mem_normalizer_iff.1 (hMn g.2) n).1 hn⟩
   have hM''n : (M'.map e.toMonoidHom).Normal := Subgroup.Normal.map hM'n _ e.surjective
-  rcases rct_normal_dichotomy hq (M'.map e.toMonoidHom) with hZ | hT
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hq (M'.map e.toMonoidHom) with hZ | hT
   · rw [eq_bot_iff]
     intro z hz
     have hzP := hMP hz

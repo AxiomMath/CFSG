@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Generic.SL2Anticommute
 public import CFSG.ClassicalInvolution.SL2Facts
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -83,10 +84,6 @@ theorem nonempty_witness (hD : DiagData φ E) : Nonempty (Witness φ E) := by
     exact (mul_inv_eq_iff_eq_mul.mp this).symm
 
 end DiagData
-
-theorem sl2_sq_eq_one (h2 : (2 : F) ≠ 0) {u : SL(2, F)} (hu : u * u = 1) : u = 1 ∨ u = -1 :=
-  CFSG.Semidihedral.OddFieldSL2.eq_one_or_minusIdentity_of_inv_eq_self F h2 u
-    (inv_eq_of_mul_eq_one_right hu)
 
 namespace Witness
 
@@ -175,7 +172,7 @@ theorem mem_normSub_iff (hD : DiagData φ E) (h2 : (2 : F) ≠ 0) (s : SL(2, F))
       apply hD.inj
       rw [map_mul, map_one]
       exact hD.sq _ hu
-    rcases sl2_sq_eq_one h2 huu with h | h
+    rcases sl2_eq_one_or_neg_one_of_mul_self h2 huu with h | h
     · left
       exact (mul_inv_eq_one.mp h).symm
     · right

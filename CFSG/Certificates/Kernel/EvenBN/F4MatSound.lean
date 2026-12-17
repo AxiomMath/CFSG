@@ -43,12 +43,6 @@ theorem f4_code (x : F4) : f4 (code x) = x := by
 
 theorem code_lt (x : F4) : code x < 4 := x.code.isLt
 
-theorem f4_ext {a b : F4} (h : a.code.val = b.code.val) : a = b := by
-  obtain ⟨a⟩ := a
-  obtain ⟨b⟩ := b
-  congr 1
-  exact Fin.ext h
-
 theorem decM_enc (M : Matrix (Fin 5) (Fin 5) F4) : decM (enc M) = M := by
   ext i j
   change f4 (ent (enc M) (5 * i.val + j.val)) = M i j
@@ -70,15 +64,15 @@ theorem xor_ok' : ∀ a < 4, ∀ b < 4,
     (f4 (Nat.xor a b)).code.val = (F4.add (f4 a) (f4 b)).code.val ∧ Nat.xor a b < 4 := by decide
 
 theorem mt_ok {x y : Nat} (hx : x < 4) (hy : y < 4) : f4 (ent MT (4 * x + y)) = f4 x * f4 y :=
-  f4_ext (mt_ok' x hx y hy)
+  Quasithin.H.L34Z.f4_eq_of_code (mt_ok' x hx y hy)
 
 theorem bt_ok {x : Nat} (hx : x < 4) : f4 (ent BT x) = bar (f4 x) := by
   rw [bar_apply, pow_two]
-  exact f4_ext (bt_ok' x hx)
+  exact Quasithin.H.L34Z.f4_eq_of_code (bt_ok' x hx)
 
 theorem xor_ok {a b : Nat} (ha : a < 4) (hb : b < 4) :
     f4 (Nat.xor a b) = f4 a + f4 b ∧ Nat.xor a b < 4 :=
-  ⟨f4_ext (xor_ok' a ha b hb).1, (xor_ok' a ha b hb).2⟩
+  ⟨Quasithin.H.L34Z.f4_eq_of_code (xor_ok' a ha b hb).1, (xor_ok' a ha b hb).2⟩
 
 theorem mt_eq (A B i j k : Nat) :
     f4 (mt A B i j k) = f4 (ent A (5 * i + k)) * f4 (ent B (5 * k + j)) :=
@@ -100,18 +94,12 @@ theorem dotK_eq (A B i j : Nat) : f4 (dotK A B i j) =
 
 theorem dotK_lt (A B i j : Nat) : dotK A B i j < 4 := (dotK_eq A B i j).2
 
-theorem strictN_app (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
-theorem strictB_app (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
 theorem decM_mulK (A B : Nat) : decM (mulK A B) = decM A * decM B := by
   ext i j
   have hi := i.isLt
   have hj := j.isLt
   change f4 (ent (mulK A B) (5 * i.val + j.val)) = _
-  simp only [mulK, strictN_app]
+  simp only [mulK, KS.QMdlK.strictN_q]
   refine (congrArg f4 (ent_encF (f := fun t => dotK A B (Nat.div t 5) (Nat.mod t 5))
     (fun t => dotK_lt _ _ _ _) 25 0 _ (by omega))).trans ?_
   have h1 : Nat.div (0 + (5 * i.val + j.val)) 5 = i.val := by
@@ -136,7 +124,7 @@ theorem decM_invK (A : Nat) : decM (invK A) = invMat (decM A) := by
   have hj := j.isLt
   change f4 (ent (invK A) (5 * i.val + j.val)) =
     bar (f4 (ent A (5 * (Fin.rev j).val + (Fin.rev i).val)))
-  simp only [invK, strictN_app]
+  simp only [invK, KS.QMdlK.strictN_q]
   refine (congrArg f4 (ent_encF (f := fun t => ent BT (ent A (Nat.add (Nat.mul 5
     (Nat.sub 4 (Nat.mod t 5))) (Nat.sub 4 (Nat.div t 5))))) (fun t => ent_lt _ _) 25 0 _
     (by omega))).trans ?_
@@ -153,10 +141,10 @@ theorem chkL_spec {N : Nat} : ∀ {L : List (Nat × Nat)}, chkL N L = true → �
   | [], _, _, hp => absurd hp List.not_mem_nil
   | (k, v) :: L, h, p, hp => by
     unfold chkL at h
-    rw [strictB_app] at h
+    rw [C690.gcSB] at h
     have h' : Bool.rec (motive := fun _ => Bool) false (chkL N L) (Nat.beq (ent N k) v) = true := by
       unfold chkL
-      rw [strictB_app]
+      rw [C690.gcSB]
       exact h
     cases e : Nat.beq (ent N k) v
     · rw [e] at h'

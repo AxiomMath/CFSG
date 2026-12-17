@@ -2,6 +2,7 @@ module
 
 public import CFSG.Open.LocalVocabulary
 import CFSG.GroupTheory.CenterlessInnerCentralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -20,7 +21,7 @@ theorem i167COrth_innerImage_mem (e : S ≃* T) {Bb : Subgroup (MulAut S)} {a₀
 
 theorem i167COrth_descent_elem (e : S ≃* T) {p : ℕ} (hZ : Subgroup.center S = ⊥)
     {Bb : Subgroup (MulAut S)} (hBb : IsElemAbelian p Bb) : IsElemAbelian p (COrthInnerImage e Bb) := by
-  have hinj := CFSG.mulAutConj_injective_of_center_eq_bot hZ
+  have hinj := conj_injective_of_center_bot hZ
   have : IsMulCommutative Bb := hBb.1
   constructor
   · rw [isMulCommutative_iff]
@@ -95,7 +96,7 @@ theorem i167COrth_descent_cent (e : S ≃* T) (hZ : Subgroup.center S = ⊥) {Bb
   obtain ⟨i, hi⟩ := hβ
   refine ⟨i, ?_⟩
   have h_eq : a₀ ^ i = s := by
-    apply CFSG.mulAutConj_injective_of_center_eq_bot hZ
+    apply conj_injective_of_center_bot hZ
     rw [map_zpow]
     exact hi
   rw [← h_eq, map_zpow]

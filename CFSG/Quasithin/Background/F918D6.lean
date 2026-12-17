@@ -34,12 +34,6 @@ private theorem stab_trans : ∀ q : L3.Vec, q ≠ 0 → q ≠ e₁ →
 
 private theorem ctr_one : ctr 1 = 0 := by decide +kernel
 
-private theorem vec_add_self : ∀ z : L3.Vec, z + z = 0 := by decide
-
-private theorem act_inj (g : L3.Γ) : Function.Injective (L3.act g) := fun x y h => by
-  have := congrArg (L3.act g⁻¹) h
-  rwa [L3.act_inv_act, L3.act_inv_act] at this
-
 private theorem two_trans {p q : L3.Vec} (hp : p ≠ 0) (hq : q ≠ 0) (hpq : p ≠ q) :
     ∃ g : L3.Γ, L3.act g e₁ = p ∧ L3.act g e₂ = q := by
   obtain ⟨h, hh⟩ := L3.act_trans e₁ p (by decide) hp
@@ -66,7 +60,7 @@ private theorem cim_conj (g a : L3.Γ) : L3.cim (g * a * g⁻¹) = (L3.cim a).im
 
 private theorem ctr_conj (g a : L3.Γ) : ctr (g * a * g⁻¹) = L3.act g (ctr a) := by
   unfold ctr
-  rw [cim_conj, Finset.sum_image fun x _ y _ h => act_inj g h]
+  rw [cim_conj, Finset.sum_image fun x _ y _ h => Vol2.Ch10.SecC.C10P4F.act_injective g h]
   unfold L3.act
   exact (Matrix.mulVec_sum _ _ _).symm
 
@@ -160,52 +154,6 @@ private theorem invol_map (θ : L3.Γ ≃* L3.Γ) {a : L3.Γ} (ha : L3.IsInvol a
     L3.IsInvol (θ a) :=
   ⟨by rw [← map_mul, ha.1, map_one], fun h => ha.2 (θ.injective (by rw [h, map_one]))⟩
 
-private theorem eq_of_basis {f g : L3.Vec → L3.Vec} (hf : ∀ a b, f (a + b) = f a + f b)
-    (hg : ∀ a b, g (a + b) = g a + g b) (h : ∀ j : Fin 3, f (Pi.single j 1) = g (Pi.single j 1))
-    (v : L3.Vec) : f v = g v := by
-  have hf0 : f 0 = 0 := by
-    have := hf 0 0
-    rw [add_zero] at this
-    exact (add_eq_left.mp this.symm)
-  have hg0 : g 0 = 0 := by
-    have := hg 0 0
-    rw [add_zero] at this
-    exact (add_eq_left.mp this.symm)
-  have hs : ∀ j : Fin 3, ∀ a : ZMod 2, f (Pi.single j a) = g (Pi.single j a) := by
-    intro j a
-    have ha : a = 0 ∨ a = 1 := by revert a; decide
-    rcases ha with rfl | rfl
-    · rw [Pi.single_zero, hf0, hg0]
-    · exact h j
-  have hv : v = (Pi.single (0 : Fin 3) (v 0) : L3.Vec) + (Pi.single (1 : Fin 3) (v 1) : L3.Vec) +
-      (Pi.single (2 : Fin 3) (v 2) : L3.Vec) := by
-    funext i
-    fin_cases i <;> simp
-  rw [hv, hf, hf, hg, hg, hs, hs, hs]
-
-private theorem exists_act_eq {f : L3.Vec → L3.Vec} (hf : ∀ a b, f (a + b) = f a + f b)
-    (hinj : Function.Injective f) : ∃ δ : L3.Γ, ∀ v, L3.act δ v = f v := by
-  have hf0 : f 0 = 0 := by
-    have := hf 0 0
-    rw [add_zero] at this
-    exact (add_eq_left.mp this.symm)
-  set M : Matrix (Fin 3) (Fin 3) (ZMod 2) := Matrix.of fun i j => f (Pi.single j 1) i with hM
-  have hMv : ∀ v, M.mulVec v = f v := by
-    refine eq_of_basis (fun a b => Matrix.mulVec_add M a b) hf fun j => ?_
-    funext i
-    simp [hM, Matrix.mulVec, dotProduct, Pi.single_apply]
-  have hdet : M.det = 1 := by
-    have hne : M.det ≠ 0 := by
-      intro h0
-      obtain ⟨v, hv0, hv⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr h0
-      apply hv0
-      apply hinj
-      rw [← hMv, hv, hf0]
-    generalize M.det = d at hne ⊢
-    revert d
-    decide
-  exact ⟨⟨M, hdet⟩, fun v => hMv v⟩
-
 theorem outer_swaps_same_center (θ : L3.Γ ≃* L3.Γ)
     (hθ : ¬ ∃ g : L3.Γ, ∀ x : L3.Γ, θ x = g * x * g⁻¹)
     {t t' : L3.Γ} (ht : L3.IsInvol t) (ht' : L3.IsInvol t') (hne : t ≠ t')
@@ -266,7 +214,7 @@ theorem outer_swaps_same_center (θ : L3.Γ ≃* L3.Γ)
     by_cases hy : y = 0
     · rw [hy, add_zero, hf0, add_zero]
     by_cases hxy : x = y
-    · rw [hxy, vec_add_self, hf0, vec_add_self]
+    · rw [hxy, Vol2.Ch10.SecC.vec_add_self', hf0, Vol2.Ch10.SecC.vec_add_self']
     obtain ⟨g, hg1, hg2⟩ := two_trans hx hy hxy
     obtain ⟨ha0, hb0, hab0, hcomm0, hca0, hcb0, hcab0⟩ := a₀_b₀
     have ha := invol_conj g ha0
@@ -292,7 +240,7 @@ theorem outer_swaps_same_center (θ : L3.Γ ≃* L3.Γ)
       _ = ctr (θ (g * a₀ * g⁻¹)) + ctr (θ (g * b₀ * g⁻¹)) :=
         ctr_comm_mul (invol_map θ ha) (invol_map θ hb) hcθ hne'
       _ = f x + f y := by rw [← hfa _ ha, ← hfa _ hb, hca, hcb]
-  obtain ⟨δ, hδ⟩ := exists_act_eq hadd hinj
+  obtain ⟨δ, hδ⟩ := Vol2.Ch10.SecD.L3.exists_act_eq hadd hinj
   have hequiv : ∀ γ w, f (L3.act γ w) = L3.act (θ γ) (f w) := by
     intro γ w
     by_cases hw : w = 0

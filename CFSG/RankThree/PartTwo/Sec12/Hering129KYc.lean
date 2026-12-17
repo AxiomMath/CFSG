@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec12.Hering129KY5
 public import CFSG.RankThree.PartTwo.Sec13.Item136PGL
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowLiePGL
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -10,11 +12,6 @@ namespace CFSG.RankThree.PartTwo.Sec12
 
 open CFSG CFSG.RankThree CFSG.RankThree.PartTwo
 open CFSG.Assembly.RankThreeEven (projImage)
-
-theorem ks129_commutator_congr {A B : Type} [Group A] [Group B] (e : A ≃* B) :
-    Nonempty (_root_.commutator A ≃* _root_.commutator B) := by
-  refine ⟨(MulEquiv.subgroupMap e (_root_.commutator A)).trans (MulEquiv.subgroupCongr ?_)⟩
-  rw [commutator_def A, commutator_def B, Subgroup.map_commutator, Subgroup.map_equiv_top]
 
 theorem ks129PGL3Shape_holds : KS129PGL3Shape := by
   intro Y' X' _ _ _ hns hX hY
@@ -29,7 +26,7 @@ theorem ks129PGL3Shape_holds : KS129PGL3Shape := by
       Subgroup.map_mono (Sec4.slPi_le_glPi hπ)
     have hS : IsSimpleGroup ↥(projImage (Sec4.slPi π 3 (p ^ f) K)) :=
       CFSG.RankThree.PartTwo.Sec4.RonanK429Lie.isSimpleGroup_projImage_slPi hF (Or.inr h2)
-    obtain ⟨eC⟩ := ks129_commutator_congr eX
+    obtain ⟨eC⟩ := mulEquiv_commutator eX
     have eYP : Y' ≃* ↥(projImage (Sec4.slPi π 3 (p ^ f) K)) :=
       eY.trans (eC.trans ((MulEquiv.subgroupCongr
         (Sec13.commutator_projImage_glPi hF h2)).trans (Subgroup.subgroupOfEquivOfLe hSP)))
@@ -38,7 +35,7 @@ theorem ks129PGL3Shape_holds : KS129PGL3Shape := by
       by_contra hcon
       push Not at hcon
       exact hns (Group.isSolvable_of_comm hcon)
-    refine ⟨?_, Hering129HLift.center_eq_bot_of_simple inferInstance hnc⟩
+    refine ⟨?_, center_eq_bot_of_simple' inferInstance hnc⟩
     obtain ⟨p', e', hfact, he', hiso⟩ := Sec13.isLThreePi_projImage_slPi hF hq
     refine ⟨p', e', hfact, he', ?_⟩
     unfold Sec4.IsoLThreePi at hiso ⊢

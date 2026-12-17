@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKFactParabolicLeviSkeleton
 public import CFSG.GroupTheory.PGroup.RankTwoCommute
 public import CFSG.GroupTheory.PCore.RelPPrimeCoreMap
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -37,12 +39,6 @@ end Rank
 
 section Basic
 
-theorem normal_of_conj' {A : Type*} [Group A] {N X : Subgroup A}
-    (h : ∀ x ∈ X, ∀ n ∈ N, x * n * x⁻¹ ∈ N) : (N.subgroupOf X).Normal :=
-  ⟨fun n hn g => by
-    rw [mem_subgroupOf] at hn ⊢
-    simpa using h g g.2 n hn⟩
-
 theorem conj_mem_of_normal' {A : Type*} [Group A] {N X : Subgroup A}
     (h : (N.subgroupOf X).Normal) {x n : A} (hx : x ∈ X) (hn : n ∈ N) (hnX : n ∈ X) :
     x * n * x⁻¹ ∈ N := by
@@ -55,7 +51,7 @@ theorem _root_.CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.S622IsSimpleSection.ma
     S622IsSimpleSection (L.map f) (D.map f) := by
   obtain ⟨hDL, hn, hne, hsimp, hnab⟩ := h
   refine ⟨Subgroup.map_mono hDL, ?_, ?_, ?_, ?_⟩
-  · refine normal_of_conj' fun x hx n hn' => ?_
+  · refine normal_subgroupOf_of_forall_conj fun x hx n hn' => ?_
     obtain ⟨x', hx', rfl⟩ := hx
     obtain ⟨n', hn'', rfl⟩ := hn'
     exact ⟨x' * n' * x'⁻¹, conj_mem_of_normal' hn hx' hn'' (hDL hn''), by simp⟩
@@ -69,7 +65,7 @@ theorem _root_.CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.S622IsSimpleSection.ma
       obtain ⟨l, hl, hlx⟩ := hNL (show f x ∈ N from hx)
       exact (hf hlx) ▸ hl
     have hNn' : ((N.comap f).subgroupOf L).Normal := by
-      refine normal_of_conj' fun x hx n hn' => ?_
+      refine normal_subgroupOf_of_forall_conj fun x hx n hn' => ?_
       have h1 : f x ∈ L.map f := ⟨x, hx, rfl⟩
       have h2 : f n ∈ N := hn'
       have h3 : f n ∈ L.map f := ⟨n, hNL' hn', rfl⟩
@@ -229,13 +225,6 @@ theorem bender_of_mulEquiv (e : S ≃* S') (h : fusionIsBenderGroup S') : fusion
   · exact Or.inr (Or.inl ⟨f, hf, ⟨e.trans m⟩⟩)
   · exact Or.inr (Or.inr ⟨a, ha, ⟨e.trans m⟩⟩)
 
-omit [Finite S] [Finite S'] in
-theorem map_symm_map (e : S ≃* S') (X : Subgroup S) :
-    (X.map e.toMonoidHom).map e.symm.toMonoidHom = X := by
-  rw [Subgroup.map_map]
-  have : e.symm.toMonoidHom.comp e.toMonoidHom = MonoidHom.id S := by ext x; simp
-  rw [this, Subgroup.map_id]
-
 theorem isSylowOf_map (e : S ≃* S') {p : ℕ} [Fact p.Prime] {U K : Subgroup S}
     (h : CFSG.ABGLocalTools.IsSylowOf p U K) :
     CFSG.ABGLocalTools.IsSylowOf p (U.map e.toMonoidHom) (K.map e.toMonoidHom) := by
@@ -287,7 +276,7 @@ theorem LeviAt.of_map (e : S ≃* S') {K₀ : Subgroup S} {p : ℕ}
     intro htop
     apply hne
     have := congrArg (Subgroup.map e.symm.toMonoidHom) htop
-    rwa [map_symm_map, Subgroup.map_top_of_surjective _ e.symm.surjective] at this
+    rwa [map_symm_map_equiv, Subgroup.map_top_of_surjective _ e.symm.surjective] at this
   have hrank' : CFSG.Open.pRank p (⊤ : Subgroup S') ≤ 1 := by
     rwa [← CFSG.SectionRank.pRank_top_eq_of_mulEquiv hp.one_lt e]
   have hsyl' : ∀ U' : Subgroup S', CFSG.ABGLocalTools.IsSylowOf 2 U' (K₀.map e.toMonoidHom) →
@@ -295,13 +284,13 @@ theorem LeviAt.of_map (e : S ≃* S') {K₀ : Subgroup S} {p : ℕ}
     intro U' hU' hcore
     refine hsyl (U'.map e.symm.toMonoidHom) ?_ ?_
     · have := isSylowOf_map e.symm hU'
-      rwa [show (K₀.map e.toMonoidHom).map e.symm.toMonoidHom = K₀ from map_symm_map e K₀] at this
+      rwa [show (K₀.map e.toMonoidHom).map e.symm.toMonoidHom = K₀ from map_symm_map_equiv e K₀] at this
     · calc U'.map e.symm.toMonoidHom
           ≤ (rankThreePrimeCore p (K₀.map e.toMonoidHom)).map e.symm.toMonoidHom :=
             Subgroup.map_mono hcore
         _ = rankThreePrimeCore p ((K₀.map e.toMonoidHom).map e.symm.toMonoidHom) :=
             (relPPrimeCore_map_mulEquiv e.symm _ p).symm
-        _ = rankThreePrimeCore p K₀ := by rw [map_symm_map]
+        _ = rankThreePrimeCore p K₀ := by rw [map_symm_map_equiv]
   have hB' : ¬ fusionIsBenderGroup S' := fun hb => hB (bender_of_mulEquiv e hb)
   obtain ⟨f, Y', W', hf, hf2, hfp, hfr, hYK₀, hYW, hfYW, hpYW, hpW⟩ :=
     h hB' hp h5 hrank' hpar' hne' hsyl'
@@ -310,7 +299,7 @@ theorem LeviAt.of_map (e : S ≃* S') {K₀ : Subgroup S} {p : ℕ}
   · rwa [← CFSG.SectionRank.pRank_top_eq_of_mulEquiv hf.one_lt e] at hfr
   · calc Y'.map e.symm.toMonoidHom ≤ (K₀.map e.toMonoidHom).map e.symm.toMonoidHom :=
           Subgroup.map_mono hYK₀
-      _ = K₀ := map_symm_map e K₀
+      _ = K₀ := map_symm_map_equiv e K₀
   · rwa [Subgroup.relIndex_map_map_of_injective _ _ e.symm.injective]
   · rwa [Subgroup.relIndex_map_map_of_injective _ _ e.symm.injective]
   · rwa [Subgroup.card_map_of_injective e.symm.injective]
@@ -321,12 +310,6 @@ theorem LeviSubAt.of_mulEquiv (e : S ≃* S') (h : LeviSubAt S') : LeviSubAt S :
 theorem LeviAt.of_conj (g : S) {K₀ : Subgroup S} {p : ℕ}
     (h : LeviAt (K₀.map (MulAut.conj g).toMonoidHom) p) : LeviAt K₀ p :=
   LeviAt.of_map (MulAut.conj g) h
-
-omit [Finite S] in
-theorem normalizer_map_conj' (x : S) (H : Subgroup S) :
-    normalizer ((H.map (MulAut.conj x).toMonoidHom : Subgroup S) : Set S) =
-      (normalizer (H : Set S)).map (MulAut.conj x).toMonoidHom :=
-  (Subgroup.map_equiv_normalizer_eq H (MulAut.conj x)).symm
 
 theorem leviSubAt_of_standard_sylow (T₀ : Sylow 2 S)
     (h : ∀ (K₀ : Subgroup S) (p : ℕ), normalizer ((T₀ : Subgroup S) : Set S) ≤ K₀ →
@@ -347,7 +330,7 @@ theorem leviSubAt_of_standard_sylow (T₀ : Sylow 2 S)
         K₀.map (MulAut.conj g⁻¹).toMonoidHom := by
       intro x hx
       have hx' : g * x * g⁻¹ ∈ normalizer (U : Set S) := by
-        rw [hUg, normalizer_map_conj']
+        rw [hUg, burnsideJ410_normalizer_conj]
         exact ⟨x, hx, by simp [MulAut.conj_apply]⟩
       refine ⟨g * x * g⁻¹, hUN ⟨hx', mem_top _⟩, ?_⟩
       show g⁻¹ * (g * x * g⁻¹) * g⁻¹⁻¹ = x

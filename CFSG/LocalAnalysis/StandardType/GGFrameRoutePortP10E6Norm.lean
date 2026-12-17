@@ -95,7 +95,7 @@ theorem p10iPerm_apply (u : (ZMod 3)ˣ) (w : WeylGroup TwistTag.E6.tag)
 theorem p10i_card_perm_domain :
     Nat.card ((ZMod 3)ˣ × WeylGroup TwistTag.E6.tag) = 103680 := by
   have hW : Nat.card (WeylGroup TwistTag.E6.tag) = 51840 :=
-    CFSG.RankThree.E6.card_weylGroup_E6
+    HardMathSupport.Timmesfeld.Tables.T1b.card_weylGroup_E6
   have hU : Nat.card (ZMod 3)ˣ = 2 := by
     rw [Nat.card_eq_fintype_card]
     decide

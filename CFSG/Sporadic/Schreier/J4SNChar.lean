@@ -4,6 +4,9 @@ public import CFSG.Sporadic.Schreier.J4SNCharCheck
 public import CFSG.Sporadic.Schreier.J4SInvolution
 public import CFSG.Sporadic.Schreier.J4SOuter
 public import CFSG.Sporadic.Schreier.J4SOddLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Data.Array
+import Certificates.Kernel.J4Count.KFacts
 
 public noncomputable section
 
@@ -20,7 +23,7 @@ theorem exists_nfElt
 
 theorem app11_elem_lt
     {e : ℕ} (he : e < 1024) (v : ℕ) : app11 elementColumns[e]! v < 2 ^ 11 :=
-  vecMulN_lt (fun j hj => by rw [← getElem!_eq_getD']; exact (elem_all e he).2.1 j hj) v
+  vecMulN_lt (fun j hj => by rw [← KS.SporSch.J4B.get!_eq]; exact (elem_all e he).2.1 j hj) v
 
 theorem nf_conj_η
     (n : ℕ) {e : ℕ} (he : e < 1024) (v : ℕ) :
@@ -30,7 +33,7 @@ theorem nf_conj_η
     group
   have hx : n ^^^ app11 elementColumns[e]! v ^^^ n = app11 elementColumns[e]! v := by
     rw [Nat.xor_comm n, Nat.xor_assoc, Nat.xor_self, Nat.xor_zero]
-  rw [h1, uElt_acts he, η_inv', ← η_xor, ← η_xor, hx]
+  rw [h1, uElt_acts he, KC.J4FixC.η_inv_self, ← η_xor, ← η_xor, hx]
 
 theorem kgen_inv_conj_nf
     {i : ℕ} (hi : i < 4) (n : ℕ) {e : ℕ} (he : e < 1024) :
@@ -124,7 +127,7 @@ theorem quadAt_of_mem
       hAn _ (N_le_S0 (η_mem_N v)) _ (A.inv_mem ha')
     have h3 := A.mul_mem ha' h2
     rw [show nfElt n' e' * (η v * (nfElt n' e')⁻¹ * (η v)⁻¹) =
-      nfElt n' e' * η v * (nfElt n' e')⁻¹ * (η v)⁻¹ by group, nf_conj_η n' he' v, η_inv',
+      nfElt n' e' * η v * (nfElt n' e')⁻¹ * (η v)⁻¹ by group, nf_conj_η n' he' v, KC.J4FixC.η_inv_self,
       ← η_xor] at h3
     exact h3
   have hc : nfElt n e * η (app11 elementColumns[e']! v ^^^ v) * (nfElt n e)⁻¹ =
@@ -196,7 +199,7 @@ theorem eq_N_of_abelian_normal
   have hker : Nat.card (conjOn hAN').ker ≤ 128 := by
     rw [← fixCount_special hspec,
       ← card_centralizer_N_of_actsBy (uElt_acts he0) fun j hj => by
-        rw [← getElem!_eq_getD']; exact (elem_all e0 he0).2.1 j hj]
+        rw [← KS.SporSch.J4B.get!_eq]; exact (elem_all e0 he0).2.1 j hj]
     refine Nat.card_le_card_of_injective (fun k => (⟨(k : A), ?_⟩ :
       (Subgroup.centralizer {uElt e0} ⊓ N : Subgroup J))) fun k k' h => ?_
     · have hk := MonoidHom.mem_ker.1 k.2
@@ -240,7 +243,7 @@ theorem eq_N_of_abelian_normal
         calc uElt e * m * (uElt e)⁻¹ = (η n)⁻¹ * (η n * (uElt e * m * (uElt e)⁻¹)) := by group
           _ = (η n)⁻¹ * ((uElt e * m * (uElt e)⁻¹) * η n) := by rw [h1]
           _ = η n * uElt e * m * (η n * uElt e)⁻¹ := by
-            rw [show (η n * uElt e)⁻¹ = (uElt e)⁻¹ * η n by rw [mul_inv_rev, η_inv'], η_inv']
+            rw [show (η n * uElt e)⁻¹ = (uElt e)⁻¹ * η n by rw [mul_inv_rev, KC.J4FixC.η_inv_self], KC.J4FixC.η_inv_self]
             group
     have hc : Nat.card (conjOn hAN').range = ((conjOn hAN').range : Set (MulAut N)).ncard :=
       Nat.card_coe_set_eq _
@@ -252,7 +255,7 @@ theorem eq_N_of_abelian_normal
     have h2 := Set.ncard_insert_le (448 : ℕ) ({502} : Set ℕ)
     rw [Set.ncard_singleton] at h2
     omega
-  have h := card_ker_mul_card_range (conjOn hAN')
+  have h := Semidihedral.AllPrime.SL2Sections.card_ker_mul_card_range (conjOn hAN')
   rw [hcard] at h
   have : Nat.card (conjOn hAN').ker * Nat.card (conjOn hAN').range ≤ 128 * 4 :=
     Nat.mul_le_mul hker hrange
@@ -321,7 +324,7 @@ theorem uElt_comm_η
         η (app11 elementColumns[e]! (app11 elementColumns[e']! v ^^^ v)) ∧
       uElt e' * η v * (uElt e')⁻¹ * (η v)⁻¹ = η (app11 elementColumns[e']! v ^^^ v) := by
   have h1 : uElt e' * η v * (uElt e')⁻¹ * (η v)⁻¹ = η (app11 elementColumns[e']! v ^^^ v) := by
-    rw [uElt_acts he', η_inv', ← η_xor]
+    rw [uElt_acts he', KC.J4FixC.η_inv_self, ← η_xor]
   exact ⟨by rw [h1, uElt_acts he], h1⟩
 
 theorem quad_iff
@@ -340,20 +343,6 @@ theorem quad_iff
   · intro h
     rw [xor_eq_zero_iff.1 h]
 
-theorem conj_inv_mem_of_finite {G : Type*} [Group G] {B : Subgroup G} [Finite B] {g : G}
-    (h : ∀ b ∈ B, g * b * g⁻¹ ∈ B) : ∀ b ∈ B, g⁻¹ * b * g ∈ B := by
-  intro b hb
-  have hinj : Function.Injective fun x : B => (⟨g * x * g⁻¹, h x x.2⟩ : B) := by
-    intro x y hxy
-    have h1 := Subtype.ext_iff.1 hxy
-    dsimp only at h1
-    exact Subtype.ext (by simpa using h1)
-  obtain ⟨x, hx⟩ := (Finite.injective_iff_surjective.1 hinj) ⟨b, hb⟩
-  have h1 := Subtype.ext_iff.1 hx
-  dsimp only at h1
-  rw [← h1]
-  simp [mul_assoc]
-
 @[expose] def B2 :
     Subgroup J where
   carrier := {g | ∃ c ∈ [0, 118, 448, 502], g = uElt c}
@@ -362,7 +351,7 @@ theorem conj_inv_mem_of_finite {G : Type*} [Group G] {B : Subgroup G} [Finite B]
     rintro _ _ ⟨c, hc, rfl⟩ ⟨c', hc', rfl⟩
     obtain ⟨d, hd, hdc⟩ := uSpecial_check.2.2.2.2.2.2.2.2.2.2.2.2.2.1 c hc c' hc'
     have hlt : ∀ x ∈ [0, 118, 448, 502], x < 1024 := by decide
-    refine ⟨d, hd, eq_of_actsBy (K.mul_mem (U_le_K (uElt_mem_U c)) (U_le_K (uElt_mem_U c')))
+    refine ⟨d, hd, CertificateChecks.KernelJ4Count.eq_of_actsBy' (K.mul_mem (U_le_K (uElt_mem_U c)) (U_le_K (uElt_mem_U c')))
       (U_le_K (uElt_mem_U d)) ?_ (uElt_acts (hlt d hd))⟩
     rw [← hdc]
     exact actsBy_mul (uElt_acts (hlt c hc)) (uElt_acts (hlt c' hc'))
@@ -374,7 +363,7 @@ theorem conj_inv_mem_of_finite {G : Type*} [Group G] {B : Subgroup G} [Finite B]
     · have hlt : ∀ x ∈ [118, 448, 502], x < 1024 := by decide
       have h1 := actsBy_mul (uElt_acts (hlt c hc1)) (uElt_acts (hlt c hc1))
       rw [uSpecial_check.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 c hc1, elem_zero] at h1
-      exact inv_eq_of_mul_eq_one_right (eq_of_actsBy
+      exact inv_eq_of_mul_eq_one_right (CertificateChecks.KernelJ4Count.eq_of_actsBy'
         (K.mul_mem (U_le_K (uElt_mem_U c)) (U_le_K (uElt_mem_U c))) K.one_mem h1 actsBy_one)
 
 @[expose] def B1 :
@@ -386,7 +375,7 @@ theorem conj_inv_mem_of_finite {G : Type*} [Group G] {B : Subgroup G} [Finite B]
       have h1 := actsBy_mul (uElt_acts (by norm_num : 118 < 1024))
         (uElt_acts (by norm_num : 118 < 1024))
       rw [uSpecial_check.2.2.2.2.2.1] at h1
-      exact eq_of_actsBy (K.mul_mem (U_le_K (uElt_mem_U _)) (U_le_K (uElt_mem_U _))) K.one_mem
+      exact CertificateChecks.KernelJ4Count.eq_of_actsBy' (K.mul_mem (U_le_K (uElt_mem_U _)) (U_le_K (uElt_mem_U _))) K.one_mem
         h1 actsBy_one
     rintro _ _ (rfl | rfl) (rfl | rfl)
     · exact Or.inl (one_mul 1)
@@ -400,7 +389,7 @@ theorem conj_inv_mem_of_finite {G : Type*} [Group G] {B : Subgroup G} [Finite B]
       have h1 := actsBy_mul (uElt_acts (by norm_num : 118 < 1024))
         (uElt_acts (by norm_num : 118 < 1024))
       rw [uSpecial_check.2.2.2.2.2.1] at h1
-      exact eq_of_actsBy (K.mul_mem (U_le_K (uElt_mem_U _)) (U_le_K (uElt_mem_U _))) K.one_mem
+      exact CertificateChecks.KernelJ4Count.eq_of_actsBy' (K.mul_mem (U_le_K (uElt_mem_U _)) (U_le_K (uElt_mem_U _))) K.one_mem
         h1 actsBy_one
 
 theorem mem_B2_iff
@@ -415,7 +404,7 @@ theorem uElt_mul_special
     uElt c * uElt c' = uElt d := by
   have h1 := actsBy_mul (uElt_acts hc) (uElt_acts hc')
   rw [h] at h1
-  exact eq_of_actsBy (K.mul_mem (U_le_K (uElt_mem_U _)) (U_le_K (uElt_mem_U _)))
+  exact CertificateChecks.KernelJ4Count.eq_of_actsBy' (K.mul_mem (U_le_K (uElt_mem_U _)) (U_le_K (uElt_mem_U _)))
     (U_le_K (uElt_mem_U _)) h1 (uElt_acts hd)
 
 theorem quad_normal_eq
@@ -525,7 +514,7 @@ theorem conj_mem_of_closure {B : Subgroup J} [Finite B]
     intro b hb
     rw [show g * h * b * (g * h)⁻¹ = g * (h * b * h⁻¹) * g⁻¹ by group]
     exact ihg _ (ihh b hb)
-  | inv g _ ih => exact conj_inv_mem_of_finite ih
+  | inv g _ ih => exact conj_inv_mem_of_conj_mem ih
 
 theorem conj_mem_B2
     {u : J} (hu : u ∈ U) : ∀ b ∈ B2, u * b * u⁻¹ ∈ B2 := by
@@ -630,7 +619,7 @@ theorem card_centralizer_two_N
 
 theorem elem_bound
     {e : ℕ} (he : e < 1024) : ∀ j < 11, (elementColumns[e]!)[j]?.getD 0 < 2 ^ 11 :=
-  fun j hj => by rw [← getElem!_eq_getD']; exact (elem_all e he).2.1 j hj
+  fun j hj => by rw [← KS.SporSch.J4B.get!_eq]; exact (elem_all e he).2.1 j hj
 
 theorem centralizer_B1 :
     Subgroup.centralizer (B1 : Set J) = Subgroup.centralizer {uElt 118} := by

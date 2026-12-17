@@ -378,7 +378,7 @@ theorem hasBQSmall_twistedE6
       have hcart4 : (CFSG.Blueprint.Chevalley.Tag.cartan .F4 u4 v4 : ℤ) ≠ 0 := by
         change (CFSG.Blueprint.Chevalley.Tag.cartan .F4 u v : ℤ) ≠ 0
         exact hcart
-      rcases twE6_edge_of_adj u4 v4 hne4 hcart4 with ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ |
+      rcases Fam.f4_edge_of_adj u4 v4 hne4 hcart4 with ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ |
         ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩
       · have hu : u = nf 0 := Fin.ext (by simpa [u4, nf] using congrArg Fin.val h1)
         have hv : v = nf 1 := Fin.ext (by simpa [v4, nf] using congrArg Fin.val h2)

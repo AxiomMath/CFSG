@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.A4
 public import CFSG.Adapters.ProjectiveSpecialLinear
+public import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+public import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -25,18 +27,13 @@ variable {U : Subgroup G} (hU : ∀ x ∈ U, ∀ y ∈ U, x * y = y * x)
 include hU
 
 omit hU in
-theorem conj_mem {g u : G} (hg : g ∈ Subgroup.normalizer (U : Set G)) (hu : u ∈ U) :
-    g * u * g⁻¹ ∈ U :=
-  (Subgroup.mem_normalizer_iff.1 hg u).1 hu
-
-omit hU in
 theorem cmap_mem {g u : G} (hg : g ∈ Subgroup.normalizer (U : Set G)) (hu : u ∈ U) :
     cmap g u ∈ U :=
-  Subgroup.mul_mem _ (conj_mem hg hu) (Subgroup.inv_mem _ hu)
+  Subgroup.mul_mem _ (uq_conj_mem hg hu) (Subgroup.inv_mem _ hu)
 
 theorem cmap_mul {g x y : G} (hg : g ∈ Subgroup.normalizer (U : Set G)) (hx : x ∈ U)
     (hy : y ∈ U) : cmap g (x * y) = cmap g x * cmap g y := by
-  have hgy := conj_mem hg hy
+  have hgy := uq_conj_mem hg hy
   have hc : (g * y * g⁻¹) * x⁻¹ = x⁻¹ * (g * y * g⁻¹) := hU _ hgy _ (Subgroup.inv_mem _ hx)
   have hxy : x * y = y * x := hU x hx y hy
   calc cmap g (x * y) = g * (x * y) * g⁻¹ * (y * x)⁻¹ := by rw [cmap, ← hxy]
@@ -52,7 +49,7 @@ theorem cmap_mul_left (g h u : G) : cmap (g * h) u = cmap g (h * u * h⁻¹) * c
 theorem cmap_inv {g u : G} (hg : g ∈ Subgroup.normalizer (U : Set G)) (hu : u ∈ U) :
     cmap g⁻¹ u = cmap g (g⁻¹ * u⁻¹ * g) := by
   have h1 : g⁻¹ * u * g ∈ U := by
-    have := conj_mem (Subgroup.inv_mem _ hg) hu
+    have := uq_conj_mem (Subgroup.inv_mem _ hg) hu
     rwa [inv_inv] at this
   have hc : (g⁻¹ * u * g) * u⁻¹ = u⁻¹ * (g⁻¹ * u * g) := hU _ h1 _ (Subgroup.inv_mem _ hu)
   calc cmap g⁻¹ u = (g⁻¹ * u * g) * u⁻¹ := by simp only [cmap, inv_inv]
@@ -65,7 +62,7 @@ theorem imC_mul_le {g h : G} (hh : h ∈ Subgroup.normalizer (U : Set G)) :
   refine (Subgroup.closure_le _).2 ?_
   rintro _ ⟨u, hu, rfl⟩
   rw [SetLike.mem_coe, cmap_mul_left]
-  exact Subgroup.mul_mem _ (Subgroup.mem_sup_left (cmap_mem_imC (conj_mem hh hu)))
+  exact Subgroup.mul_mem _ (Subgroup.mem_sup_left (cmap_mem_imC (uq_conj_mem hh hu)))
     (Subgroup.mem_sup_right (cmap_mem_imC hu))
 
 theorem imC_inv_le {g : G} (hg : g ∈ Subgroup.normalizer (U : Set G)) :
@@ -74,7 +71,7 @@ theorem imC_inv_le {g : G} (hg : g ∈ Subgroup.normalizer (U : Set G)) :
   rintro _ ⟨u, hu, rfl⟩
   rw [SetLike.mem_coe, cmap_inv hU hg hu]
   have h1 : g⁻¹ * u⁻¹ * g ∈ U := by
-    have := conj_mem (Subgroup.inv_mem _ hg) (Subgroup.inv_mem _ hu)
+    have := uq_conj_mem (Subgroup.inv_mem _ hg) (Subgroup.inv_mem _ hu)
     rwa [inv_inv] at this
   exact cmap_mem_imC h1
 
@@ -179,7 +176,7 @@ omit hU in
 include ha hb hβa hβb in
 theorem toAdd_conj_evalW (w : List Bool) (u : ↥U) :
     Multiplicative.toAdd (β ⟨evalW a b w * u * (evalW a b w)⁻¹,
-      conj_mem (evalW_mem_normalizer ha hb w) u.2⟩) =
+      uq_conj_mem (evalW_mem_normalizer ha hb w) u.2⟩) =
       actV ρa ρb w (Multiplicative.toAdd (β u)) := by
   induction w generalizing u with
   | nil =>
@@ -191,18 +188,18 @@ theorem toAdd_conj_evalW (w : List Bool) (u : ↥U) :
     have hhN := evalW_mem_normalizer ha hb w
     have h1 := ih u
     cases s
-    · have h2 := hβa ⟨evalW a b w * u * (evalW a b w)⁻¹, conj_mem hhN u.2⟩
+    · have h2 := hβa ⟨evalW a b w * u * (evalW a b w)⁻¹, uq_conj_mem hhN u.2⟩
         ⟨evalW a b (false :: w) * u * (evalW a b (false :: w))⁻¹,
-          conj_mem (evalW_mem_normalizer ha hb (false :: w)) u.2⟩
+          uq_conj_mem (evalW_mem_normalizer ha hb (false :: w)) u.2⟩
         (by
           show a * evalW a b w * u * (a * evalW a b w)⁻¹ =
             a * (evalW a b w * u * (evalW a b w)⁻¹) * a⁻¹
           group)
       rw [h2, h1]
       rfl
-    · have h2 := hβb ⟨evalW a b w * u * (evalW a b w)⁻¹, conj_mem hhN u.2⟩
+    · have h2 := hβb ⟨evalW a b w * u * (evalW a b w)⁻¹, uq_conj_mem hhN u.2⟩
         ⟨evalW a b (true :: w) * u * (evalW a b (true :: w))⁻¹,
-          conj_mem (evalW_mem_normalizer ha hb (true :: w)) u.2⟩
+          uq_conj_mem (evalW_mem_normalizer ha hb (true :: w)) u.2⟩
         (by
           show b * evalW a b w * u * (b * evalW a b w)⁻¹ =
             b * (evalW a b w * u * (evalW a b w)⁻¹) * b⁻¹
@@ -246,7 +243,7 @@ theorem cmap_evalW (w : List Bool) (u x y : ↥U)
     group
   | cons s w ih =>
     have hhN := evalW_mem_normalizer ha hb w
-    set u' : ↥U := ⟨evalW a b w * u * (evalW a b w)⁻¹, conj_mem hhN u.2⟩ with hu'
+    set u' : ↥U := ⟨evalW a b w * u * (evalW a b w)⁻¹, uq_conj_mem hhN u.2⟩ with hu'
     have hβu' : Multiplicative.toAdd (β u') = actV ρa ρb w (Multiplicative.toAdd (β u)) :=
       toAdd_conj_evalW ha hb β hβa hβb w u
     cases s

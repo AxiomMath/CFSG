@@ -22,23 +22,6 @@ theorem relativeWeakClosure_bot (G S : Subgroup X) :
   refine iSup_le fun c => iSup_le fun _ => ?_
   rw [conjugateSubgroup, Subgroup.map_bot]
 
-omit [Finite X] in
-theorem card_centralizer_subtype {S : Subgroup X} {t : X} (ht : t ∈ S) :
-    Nat.card (Subgroup.centralizer ({⟨t, ht⟩} : Set S)) =
-      Nat.card (S ⊓ Subgroup.centralizer {t} : Subgroup X) := by
-  have hmap : (Subgroup.centralizer ({⟨t, ht⟩} : Set S)).map S.subtype =
-      S ⊓ Subgroup.centralizer {t} := by
-    ext x
-    constructor
-    · rintro ⟨y, hy, rfl⟩
-      have hy' : y * ⟨t, ht⟩ = ⟨t, ht⟩ * y := Subgroup.mem_centralizer_singleton_iff.mp hy
-      exact Subgroup.mem_inf.mpr
-        ⟨y.2, Subgroup.mem_centralizer_singleton_iff.mpr (congrArg Subtype.val hy')⟩
-    · rintro ⟨hxS, hxC⟩
-      have hxC' : x * t = t * x := Subgroup.mem_centralizer_singleton_iff.mp hxC
-      exact ⟨⟨x, hxS⟩, Subgroup.mem_centralizer_singleton_iff.mpr (Subtype.ext hxC'), rfl⟩
-  rw [← hmap, Subgroup.card_map_of_injective S.subtype_injective]
-
 theorem lemma_4_7 {G T S Q H : Subgroup X} (h : SylowFrame G T S) (h43 : Hyp43 G T Q H)
     (hsize : T.relIndex (S ⊓ H) ≤ Nat.card T) : Lemma47Conclusion G T S := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩

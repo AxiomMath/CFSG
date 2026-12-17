@@ -294,3 +294,27 @@ theorem exists_swap :
 end Orbits
 
 end CFSG.HardMathSupport.Seitz.TrialityOdd.Inner
+
+end
+
+namespace CFSG.HardMathSupport.Seitz.TrialityOdd.Inner
+open CFSG.GH74.GLS.SP
+open CFSG.GH74.BNPair
+set_option linter.unusedSectionVars false
+variable {K : Type} [Field K] {σ : K ≃+* K} (hσ : ∀ c, σ.toRingHom (σ.toRingHom (σ.toRingHom c)) = c)
+
+omit hσ in
+public theorem actsPos_rot {X : Type*} [Group X] {H : Subgroup X} {r₁ r₂ : X} {U : Subgroup X}
+    {root : ℤ → Subgroup X} (R : RGD2 6 H r₁ r₂ U root) :
+    ActsPos 6 root (r₂ * r₁) (fun q => q - 2) ∧ ActsPos 6 root (r₂ * r₁)⁻¹ (fun q => q + 2) := by
+  have a₁ : ActsPos 6 root r₁ (fun q => 6 - q) := by simpa using R.actsPos_r₁
+  have a₁' : ActsPos 6 root r₁⁻¹ (fun q => 6 - q) := by
+    simpa using R.actsPos_inv_of_sq R.sq₁ R.actsPos_r₁
+  have a₂ : ActsPos 6 root r₂ (fun q => 4 - q) := by simpa using R.actsPos_r₂
+  have a₂' : ActsPos 6 root r₂⁻¹ (fun q => 4 - q) := by
+    simpa using R.actsPos_inv_of_sq R.sq₂ R.actsPos_r₂
+  refine ⟨ActsPos.of_eq (ActsPos.mul a₂ a₁) fun q => by ring, ?_⟩
+  rw [mul_inv_rev]
+  exact ActsPos.of_eq (ActsPos.mul a₁' a₂') fun q => by ring
+
+end CFSG.HardMathSupport.Seitz.TrialityOdd.Inner

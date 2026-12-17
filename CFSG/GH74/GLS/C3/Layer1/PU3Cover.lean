@@ -4,6 +4,12 @@ public import CFSG.GH74.GLS.C3.Layer1.PU3Basic
 public import CFSG.GH74.GLS.C3.Layer1.PU3Pack
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.L128Cop
 public import CFSG.GH74.GLS.C3.Layer1.Th2PU3Q
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -17,18 +23,6 @@ variable {G : Type} [Group G] [Finite G]
 
 
 omit [Finite G] in
-theorem isPerfect_of_simple_nonab {H : Type*} [Group H] [IsSimpleGroup H]
-    (hn : ∃ a b : H, a * b ≠ b * a) : Group.IsPerfect H := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator H) with h | h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hn
-    apply hab
-    have : ⁅a, b⁆ ∈ commutator H := Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-    rw [h, Subgroup.mem_bot] at this
-    exact commutatorElement_eq_one_iff_mul_comm.1 this
-  · exact ⟨h⟩
-
-omit [Finite G] in
 theorem subgroupOf_sup_eq_comap {M L : Subgroup G} (hLM : L ≤ M) :
     (L ⊔ pPrimeCoreOf 2 M).subgroupOf M = (imgM M L).comap (barMk ↥M) := by
   ext x
@@ -37,11 +31,11 @@ theorem subgroupOf_sup_eq_comap {M L : Subgroup G} (hLM : L ≤ M) :
   rw [Subgroup.mem_subgroupOf, Subgroup.mem_comap, mem_imgM_iff]
   constructor
   · intro hx
-    obtain ⟨l, hl, o, ho, hlo⟩ := (Th2.HY.mem_sup_iff_mul_of_le_normalizer hLN).1 hx
+    obtain ⟨l, hl, o, ho, hlo⟩ := (OddStandard.HigherRank.YamadaG23.mem_sup_exists_mul_of_le_normalizer_aux hLN).1 hx
     refine ⟨⟨l, hLM hl⟩, hl, ?_⟩
-    have h1 : barMk ↥M ⟨o, TwoThin.pPrimeCoreOf_le M ho⟩ = 1 :=
+    have h1 : barMk ↥M ⟨o, Stage2.Bender.Thm2.L128.pPrimeCoreOf_le M ho⟩ = 1 :=
       (barMk_eq_one_iff_mem_pPrimeCoreOf _).2 ho
-    have h2 : x = ⟨l, hLM hl⟩ * ⟨o, TwoThin.pPrimeCoreOf_le M ho⟩ := Subtype.ext hlo
+    have h2 : x = ⟨l, hLM hl⟩ * ⟨o, Stage2.Bender.Thm2.L128.pPrimeCoreOf_le M ho⟩ := Subtype.ext hlo
     rw [h2, map_mul, h1, mul_one]
   · rintro ⟨m, hm, hmx⟩
     have h1 : barMk ↥M (m⁻¹ * x) = 1 := by rw [map_mul, map_inv, hmx, inv_mul_cancel]
@@ -65,7 +59,7 @@ theorem exists_cover_core {M L : Subgroup G} (h : Good M L) {N X : Subgroup G} (
   set O := pPrimeCoreOf 2 M with hO
   set A := L ⊔ O with hA
   set J := A ⊓ N with hJ
-  have hOM : O ≤ M := TwoThin.pPrimeCoreOf_le M
+  have hOM : O ≤ M := Stage2.Bender.Thm2.L128.pPrimeCoreOf_le M
   have hAM : A ≤ M := sup_le h.comp.1 hOM
   have hJMN : J ≤ M ⊓ N := le_inf (inf_le_left.trans hAM) inf_le_right
   let X₀ : Subgroup G := CFSG.RankThreeCoreUniqueness.Helpers.perfectResidualOf J
@@ -90,7 +84,7 @@ theorem exists_cover_core {M L : Subgroup G} (h : Good M L) {N X : Subgroup G} (
       constructor
       · rintro ⟨hA', -⟩; exact hA'
       · intro hA'; exact ⟨hA', x.2.2⟩
-    exact Th2.PU3Q.isSubnormal_subgroupOf_trans' hX₀J hJMN hnormal.isSubnormal hJsub
+    exact isSubnormal_subgroupOf_trans' hX₀J hJMN hnormal.isSubnormal hJsub
   ·
     have hLO : L ⊔ O = A := rfl
     have hJM : J ≤ M := hJMN.trans inf_le_left
@@ -118,7 +112,7 @@ theorem exists_cover_core {M L : Subgroup G} (h : Good M L) {N X : Subgroup G} (
     have : IsSimpleGroup ↥(imgM M L) := h.imgM_simple
     have hperf : Group.IsPerfect ↥(imgM M L) := by
       obtain ⟨a, ha, b, hb, hab⟩ := h.imgM_nonab
-      exact isPerfect_of_simple_nonab ⟨⟨a, ha⟩, ⟨b, hb⟩, fun hc => hab (congrArg Subtype.val hc)⟩
+      exact Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup ⟨⟨a, ha⟩, ⟨b, hb⟩, fun hc => hab (congrArg Subtype.val hc)⟩
     have htop := CFSG.RankThreeCoreUniqueness.Helpers.finite_perfectResidual_surjects_to_perfect_image ψ hψ
     intro a ha
     have haM : a ∈ M := h.comp.1 ha
@@ -146,7 +140,7 @@ theorem covers_iff_imgM_eq {M X L : Subgroup G} (hXL : X ≤ L) (hLM : L ≤ M) 
     obtain ⟨m, hmL, rfl⟩ := mem_imgM_iff.1 hw
     obtain ⟨x, hx, o, ho, hmxo⟩ := hcov m hmL
     have hxM : x ∈ M := hLM (hXL hx)
-    have hoM : o ∈ M := TwoThin.pPrimeCoreOf_le M ho
+    have hoM : o ∈ M := Stage2.Bender.Thm2.L128.pPrimeCoreOf_le M ho
     refine mem_imgM_iff.2 ⟨⟨x, hxM⟩, hx, ?_⟩
     have h1 : barMk ↥M ⟨o, hoM⟩ = 1 := (barMk_eq_one_iff_mem_pPrimeCoreOf _).2 ho
     have h2 : m = ⟨x, hxM⟩ * ⟨o, hoM⟩ := Subtype.ext hmxo
@@ -182,22 +176,6 @@ theorem exists_four_group_of_sylow {L P : Subgroup G} (hP : IsSylowOf 2 P L)
   refine ⟨cj g E', hg, isElementaryAbelian_cj g hE', ?_⟩
   rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
   exact hcard
-
-omit [Finite G] in
-theorem isSubnormal_restrict {S H K : Subgroup G} (h : (S.subgroupOf H).IsSubnormal) (hKH : K ≤ H) :
-    (S.subgroupOf K).IsSubnormal := by
-  have := h.comap (Subgroup.inclusion hKH)
-  convert this using 1
-  ext x
-  simp [Subgroup.mem_subgroupOf, Subgroup.mem_comap, Subgroup.inclusion]
-
-omit [Finite G] in
-theorem centralizer_singleton_le_normalizer_zpowers (e : G) :
-    centralizer ({e} : Set G) ≤ normalizer ((zpowers e : Subgroup G) : Set G) := by
-  intro c hc
-  apply Subgroup.centralizer_le_normalizer ((zpowers e : Subgroup G) : Set G)
-  rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-  exact hc
 
 theorem eq_of_alpha {M N L B X₀ : Subgroup G} (hL : Good M L) (hB : Good N B)
     (hX₀L : X₀ ≤ L) (hX₀N : X₀ ≤ N) (hperf : ⁅X₀, X₀⁆ = X₀)
@@ -241,7 +219,7 @@ theorem eq_of_alpha {M N L B X₀ : Subgroup G} (hL : Good M L) (hB : Good N B)
     have hzB : zpowers e ≤ B := Subgroup.zpowers_le.2 (hEB he)
     have h1 := hL.normalizer_le _ hzL hzp hz1
     have h2 := hB.normalizer_le _ hzB hzp hz1
-    have hc := centralizer_singleton_le_normalizer_zpowers e
+    have hc := ggCentralizer_le_normalizer_zpowers e
     exact le_inf (hc.trans h1) (hc.trans h2)
   have hodd : ∀ K : Subgroup G, Odd (Nat.card ↥K) → ¬ 2 ∣ Nat.card ↥K := by
     intro K hK hd
@@ -250,13 +228,13 @@ theorem eq_of_alpha {M N L B X₀ : Subgroup G} (hL : Good M L) (hB : Good N B)
     omega
   have hLgen : pPrimeCoreOf 2 L ≤ N := by
     refine CFSG.Asc75.le_of_forall_inf_centralizer_le' hE hEcard
-      (hodd _ (TwoThin.card_pPrimeCoreOf_odd L)) (fun e he => ?_) ?_
+      (hodd _ (Stage2.Signalizer.L52Two.odd_card_O L)) (fun e he => ?_) ?_
     · exact TwoThin.mem_normalizer_pPrimeCoreOf (Subgroup.le_normalizer (hEL he))
     · intro b hb hb1
       exact inf_le_right.trans ((hEcent b hb hb1).trans inf_le_right)
   have hBgen : pPrimeCoreOf 2 B ≤ M := by
     refine CFSG.Asc75.le_of_forall_inf_centralizer_le' hE hEcard
-      (hodd _ (TwoThin.card_pPrimeCoreOf_odd B)) (fun e he => ?_) ?_
+      (hodd _ (Stage2.Signalizer.L52Two.odd_card_O B)) (fun e he => ?_) ?_
     · exact TwoThin.mem_normalizer_pPrimeCoreOf (Subgroup.le_normalizer (hEB he))
     · intro b hb hb1
       exact inf_le_right.trans ((hEcent b hb hb1).trans inf_le_left)
@@ -299,10 +277,10 @@ theorem eq_of_alpha {M N L B X₀ : Subgroup G} (hL : Good M L) (hB : Good N B)
   have hSL : ((L ⊓ B).subgroupOf L).IsSubnormal := isSubnormal_restrict hSsub hLMN
   have hSB : ((L ⊓ B).subgroupOf B).IsSubnormal := isSubnormal_restrict hSsub hBMN
   have hSM : IsSubnormalIn (L ⊓ B) M :=
-    ⟨inf_le_left.trans hLM, Th2.PU3Q.isSubnormal_subgroupOf_trans' inf_le_left hLM hSL
+    ⟨inf_le_left.trans hLM, isSubnormal_subgroupOf_trans' inf_le_left hLM hSL
       (isSubnormalIn_of_comp hL.comp).2⟩
   have hSN : IsSubnormalIn (L ⊓ B) N :=
-    ⟨inf_le_right.trans hBN, Th2.PU3Q.isSubnormal_subgroupOf_trans' inf_le_right hBN hSB
+    ⟨inf_le_right.trans hBN, isSubnormal_subgroupOf_trans' inf_le_right hBN hSB
       (isSubnormalIn_of_comp hB.comp).2⟩
   have hX₀S : X₀ ≤ L ⊓ B := le_inf hX₀L hX₀B
   have himgM : imgM M (L ⊓ B) = imgM M L :=
@@ -313,27 +291,6 @@ theorem eq_of_alpha {M N L B X₀ : Subgroup G} (hL : Good M L) (hB : Good N B)
   have h2 : L ⊓ B = B := eq_of_imgM_eq hB.comp inf_le_right hSN himgN
   rw [← h1, h2]
 
-theorem exists_central_involution {P : Subgroup G} (hP : IsPGroup 2 ↥P) (hP1 : P ≠ ⊥) :
-    ∃ u ∈ P, orderOf u = 2 ∧ ∀ p ∈ P, u * p = p * u := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hnt : Nontrivial ↥P := by
-    rw [Subgroup.nontrivial_iff_ne_bot]; exact hP1
-  have hC : IsPGroup 2 ↥(Subgroup.center ↥P) := hP.to_subgroup _
-  have hCnt : Nontrivial ↥(Subgroup.center ↥P) := hP.center_nontrivial
-  have h2 : 2 ∣ Nat.card ↥(Subgroup.center ↥P) := by
-    rcases hC.card_eq_or_dvd with h1 | h2
-    · exfalso
-      have := (Subgroup.card_eq_one (H := Subgroup.center ↥P)).1 h1
-      rw [Subgroup.eq_bot_iff_forall] at this
-      obtain ⟨x, hx⟩ := exists_ne (1 : ↥(Subgroup.center ↥P))
-      exact hx (Subtype.ext (this x x.2))
-    · exact h2
-  obtain ⟨c, hc⟩ := exists_prime_orderOf_dvd_card' (G := ↥(Subgroup.center ↥P)) 2 h2
-  refine ⟨((c : ↥P) : G), (c : ↥P).2, ?_, fun p hp => ?_⟩
-  · rw [Subgroup.orderOf_coe, Subgroup.orderOf_coe, hc]
-  · have := Subgroup.mem_center_iff.1 c.2 ⟨p, hp⟩
-    exact congrArg Subtype.val this.symm
-
 theorem imgM_comm_of_ne {N B₁ B₂ : Subgroup G} (h₁ : IsPCompIn 2 N B₁) (h₂ : IsPCompIn 2 N B₂)
     (hne : B₁ ≠ B₂) : ∀ a ∈ imgM N B₁, ∀ b ∈ imgM N B₂, a * b = b * a := by
   intro a ha b hb
@@ -341,7 +298,7 @@ theorem imgM_comm_of_ne {N B₁ B₂ : Subgroup G} (h₁ : IsPCompIn 2 N B₁) (
   obtain ⟨m₂, hm₂, rfl⟩ := mem_imgM_iff.1 hb
   have hle := Stage1.Thm2.Recip.le_cSec_of_ne h₁ h₂ hne
   have h1 : ⁅(m₂ : G), (m₁ : G)⁆ ∈ pPrimeCoreOf 2 B₂ := (hle hm₁).2.2 m₂ hm₂
-  have h1' : ⁅(m₂ : G), (m₁ : G)⁆ ∈ pPrimeCoreOf 2 N := pPrimeCoreOf_le_of_comp h₂ h1
+  have h1' : ⁅(m₂ : G), (m₁ : G)⁆ ∈ pPrimeCoreOf 2 N := Bal.pPrimeCoreOf_le_of_pCompIn h₂ h1
   have h2 : barMk ↥N ⁅m₂, m₁⁆ = 1 := by
     rw [barMk_eq_one_iff_mem_pPrimeCoreOf]
     have : ((⁅m₂, m₁⁆ : ↥N) : G) = ⁅(m₂ : G), (m₁ : G)⁆ := by simp [commutatorElement_def]
@@ -373,7 +330,7 @@ theorem false_of_diag {M N L B₁ B₂ X₀ : Subgroup G} (hL : Good M L) (hB₁
       (Nat.Prime.dvd_iff_one_le_factorization Nat.prime_two hpos.ne').1 hL.two_dvd_card
     have h2lt : 1 < 2 ^ (Nat.card ↥L).factorization 2 := Nat.one_lt_two_pow (by omega)
     omega
-  obtain ⟨u, huP, hu2, huc⟩ := exists_central_involution hPX.isPGroup hP1
+  obtain ⟨u, huP, hu2, huc⟩ := exists_central_involution_of_isPGroup hPX.isPGroup hP1
   have huX₀ : u ∈ X₀ := hPX.le huP
   have huN : u ∈ N := hX₀N huX₀
   have huL : u ∈ L := hX₀L huX₀
@@ -389,7 +346,7 @@ theorem false_of_diag {M N L B₁ B₂ X₀ : Subgroup G} (hL : Good M L) (hB₁
       IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hu2]; simp)
     have hz1 : zpowers u ≠ ⊥ := fun h => hu1 (Subgroup.zpowers_eq_bot.1 h)
     have hzL : zpowers u ≤ L := Subgroup.zpowers_le.2 huL
-    exact (centralizer_singleton_le_normalizer_zpowers u).trans
+    exact (ggCentralizer_le_normalizer_zpowers u).trans
       (hL.normalizer_le _ hzL hzp hz1)
   have hPhat : IsSylowOf 2 (imgM N P) (imgM N X₀) := isSylowOf_imgM_of_le hX₀N hPX
   set z : Mb N := barMk ↥N ⟨u, huN⟩ with hz
@@ -448,7 +405,7 @@ omit [Finite G] in
 theorem imgM_le_sup_of_le {N B₁ B₂ X : Subgroup G} (hB₁ : B₁ ≤ N) (hB₂ : B₂ ≤ N)
     (hX : X ≤ B₁ ⊔ B₂ ⊔ pPrimeCoreOf 2 N) : imgM N X ≤ imgM N B₁ ⊔ imgM N B₂ := by
   have h1 : imgM N X ≤ imgM N (B₁ ⊔ B₂ ⊔ pPrimeCoreOf 2 N) := imgM_mono hX
-  have hOB : pPrimeCoreOf 2 N ≤ N := TwoThin.pPrimeCoreOf_le N
+  have hOB : pPrimeCoreOf 2 N ≤ N := Stage2.Bender.Thm2.L128.pPrimeCoreOf_le N
   rw [imgM_sup (sup_le hB₁ hB₂) hOB, imgM_sup hB₁ hB₂, imgM_pPrimeCoreOf, sup_bot_eq] at h1
   exact h1
 
@@ -495,7 +452,7 @@ theorem covering {M L₁ L₂ : Subgroup G} (h : Cfg M L₁ L₂) {g : G} {X : S
     obtain ⟨s, hsM, hsL⟩ := h.swap
     have h1 := h.good₂.card_imgM_cj g⁻¹
     have h2 := h.good₁.card_imgM_cj s
-    have hcjM : cj s M = M := C3.Layer1.Thm1.map_conj_eq_self_of_mem hsM
+    have hcjM : cj s M = M := ggRCS_map_conj_eq_of_mem hsM
     rw [hcjM, hsL] at h2
     rw [h1, h2]
   rcases Pack.perfect_trichotomy hA hB hcomm f (hfr ▸ hYle) (Subgroup.isPerfect_iff.mpr hperf).commutator_eq_top

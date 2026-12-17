@@ -2,6 +2,8 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec4.KAPIDeg
 public import CFSG.SignalizerFunctorTheorem.Inheritance.Sections
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.PerfectResiduals
 
 public section
 
@@ -96,31 +98,6 @@ theorem HypC.of_isSectionOf {H K : Type*} [Group H] [Finite H] [Group K] (hC : H
       (QuotientGroup.mk'_surjective _)).trans (IsSectionOf.of_subgroup K')
   exact hypB_of_isSectionOf hC (hsec.trans hK) hs hnc
 
-theorem conj_injective_of_isSimpleGroup {J : Type*} [Group J] [IsSimpleGroup J]
-    (hnc : ∃ a b : J, a * b ≠ b * a) : Function.Injective (MulAut.conj : J →* MulAut J) := by
-  rw [← MonoidHom.ker_eq_bot_iff]
-  have hker : (MulAut.conj : J →* MulAut J).ker = Subgroup.center J := by
-    ext g
-    rw [MonoidHom.mem_ker, Subgroup.mem_center_iff]
-    constructor
-    · intro h y
-      have := congrArg (fun φ : MulAut J => φ y) h
-      simp only [MulAut.conj_apply, MulAut.one_apply] at this
-      calc y * g = g * y * g⁻¹ * g := by rw [this]
-        _ = g * y := by group
-    · intro h
-      ext y
-      simp only [MulAut.conj_apply, MulAut.one_apply]
-      rw [← h y]
-      group
-  rw [hker]
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center J) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnc
-    have : a ∈ Subgroup.center J := h ▸ Subgroup.mem_top a
-    exact hab ((Subgroup.mem_center_iff.mp this b).symm)
-
 theorem deg_quotient_ker_le {J A : Type*} [Group J] [Finite J] [Group A] [Finite A] (hJ : HypB J)
     (hA : oStar A = ⊤) (ρ : A →* MulAut J) :
     deg (A ⧸ ρ.ker) ≤ deg J ∧
@@ -150,7 +127,7 @@ theorem deg_quotient_ker_le {J A : Type*} [Group J] [Finite J] [Group A] [Finite
     exact hX P hPk hPperf h
   have key2 : P ≤ (MulAut.conj : J →* MulAut J).range → deg B ≤ deg J := fun hle => by
     rw [← hdegP]
-    have hconj := conj_injective_of_isSimpleGroup hnc
+    have hconj := conj_injective_of_simple hnc
     let ψ : ↥P →* J :=
       ((MonoidHom.ofInjective hconj).symm.toMonoidHom).comp (Subgroup.inclusion hle)
     have hψ : Function.Injective ψ :=

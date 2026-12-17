@@ -5,6 +5,8 @@ import CFSG.LocalAnalysis.ShultStronglyClosedTI.OddKernelNormalizerTransferLift
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22uh
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section7.Config
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section7.Layer
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -68,7 +70,7 @@ theorem centralizer_le_of_not_isCyclic (k : Sec7Core4 G) {A : Subgroup G} (hAM :
   obtain ⟨E, hER, hEel, hEcard⟩ :=
     CFSG.LocalAnalysis.UniquenessCase.UC22.uc22p22u_exists_elemAbelian_sq k.prime k.odd
       (hA.to_le inf_le_left) hnc
-  have hCN := CFSG.RankThree.PartOne.StrongP.centralizer_singleton_le_normalizer_zpowers t
+  have hCN := ggSix_centralizer_le_normalizer_zpowers t
   have hrank : 2 ≤ CFSG.Open.pRank k.p (normalizer ((zpowers t : Subgroup G) : Set G) ⊓ k.M) :=
     CFSG.SectionRank.le_pRank k.prime.one_lt
       (le_inf (hER.trans (inf_le_right.trans hCN)) (hER.trans (inf_le_left.trans hAM))) hEel

@@ -3,6 +3,7 @@ module
 public import CFSG.Certificates.Kernel.McLDceStep
 import CFSG.Certificates.Kernel.Co1DceLemmas
 import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -104,7 +105,7 @@ theorem walkGo_spec (FB HB GB TB : ℕ → ℕ) (LT TL NL nT i Ri ft fd Wd n : �
       cases hc : Th.orB (Nat.beq (n - (k + 1)) ft) (Nat.blt (McL.Dce.bits J 1 20) i)
       · exact Or.inl rfl
       · dsimp only
-        rw [strictN_eq]
+        rw [F2W.strictN_eq]
         apply ext _ _ _ _ (ih _ _ _)
         refine Or.inr ⟨hN, _, _, _, rfl, rfl, ?_⟩
         cases ho : Nat.beq (n - (k + 1)) ft
@@ -142,7 +143,7 @@ theorem walkOK_spec {FB HB GB TB WD : ℕ → ℕ} {LT TL NL ND nH nT nW i Jf R 
 theorem lor_dec {a b a' b' : ℕ} (ha : a < 2 ^ 640) (ha' : a' < 2 ^ 640)
     (h : Nat.lor a (Nat.shiftLeft b 640) = Nat.lor a' (Nat.shiftLeft b' 640)) :
     a = a' ∧ b = b' := by
-  rw [Co1D.lor_shl ha, Co1D.lor_shl ha'] at h
+  rw [lor_shl ha, lor_shl ha'] at h
   have h1 : a = a' := by
     have := congrArg (· % 2 ^ 640) h
     simp only [Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt ha, Nat.mod_eq_of_lt ha'] at this
@@ -152,7 +153,7 @@ theorem lor_dec {a b a' b' : ℕ} (ha : a < 2 ^ 640) (ha' : a' < 2 ^ 640)
 
 theorem lor_ge {a b : ℕ} (ha : a < 2 ^ 640) (hb : 0 < b) :
     2 ^ 640 ≤ Nat.lor a (Nat.shiftLeft b 640) := by
-  rw [Co1D.lor_shl ha]
+  rw [lor_shl ha]
   exact Nat.le_trans (Nat.le_mul_of_pos_left _ hb) (Nat.le_add_left _ _)
 
 theorem WStep_lt {FB HB GB TB : ℕ → ℕ} {LT TL NL nT i Ri ft fd Wd q S A S' A' : ℕ}
@@ -243,7 +244,7 @@ theorem walk_mean (hTL : TL = 3) (hNL : NL = 4) (hlet : McL.Dce.lettersOK LT LI 
     | zero =>
       intro _
       rw [Nat.sub_zero, hSn, sPi_mkSt hD0']
-      exact inM_ne_zero hX
+      exact InM_ne_zero hX
     | succ d ih =>
       intro hd h0
       have hq : n - (d + 1) + 1 = n - d := by omega

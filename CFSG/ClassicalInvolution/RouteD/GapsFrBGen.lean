@@ -97,7 +97,7 @@ theorem spin_chain_recognition_gen (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) (hQ : Q.No
       · exact absurd h.symm (hdist a b hab (by omega) _ _ (hi a (by omega)) (hi b (by omega)))
   have hcM : ∀ a ≤ s, Commutes ((R a).map (spinAction Q))
       (RM.map (spinAction Q)) := fun a ha =>
-    (cq.commutes_iff (hRf a ha)).mpr (commutes_symm (hM a ha))
+    (cq.commutes_iff (hRf a ha)).mpr (Generic.Commutes.symm (hM a ha))
   have hMne : ∀ a ≤ s, iM ≠ i a := by
     intro a ha
     by_cases has : a < s
@@ -111,7 +111,7 @@ theorem spin_chain_recognition_gen (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) (hQ : Q.No
       · exact (ModelInvComm.of_adj (hadjV a has)).symm'
       · exact modelInvComm_of_commutes hodd hD hiM (hcM (a + 1) (by omega))
       · intro hiff
-        exact (hadjV a has).2.1 (commutes_symm (hiff.mpr (hcM (a + 1) (by omega))))
+        exact (hadjV a has).2.1 (Generic.Commutes.symm (hiff.mpr (hcM (a + 1) (by omega))))
     · have has' : a = s := by omega
       subst has'
       have hD := hi (a - 1) (by omega)
@@ -127,7 +127,7 @@ theorem spin_chain_recognition_gen (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) (hQ : Q.No
         apply hadj'.2.1
         have := hcM a ha
         rw [← e] at this
-        exact commutes_symm this
+        exact Generic.Commutes.symm this
       · exact ModelInvComm.of_adj hadj'
       · exact modelInvComm_of_commutes hodd hD hiM (hcM (a - 1) (by omega))
       · intro hiff
@@ -151,12 +151,12 @@ theorem spin_chain_recognition_gen (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) (hQ : Q.No
   have hperf := rootSL2_map_conj_perfect_gen (p := p) (f := f) (m := s + 4) (by omega)
     F₀ (x := x)
   refine ⟨x, fun a ha => ?_, ?_, t, ?_⟩
-  · exact CFSG.ClassicalInvolution.ModelFacts.eq_of_map_eq_of_isPerfect _ cq.ker_le
+  · exact StandardType.TableCRes.tcPerfect_eq_of_map_eq _ cq.ker_le
       (cq.perf _ (hRf a ha)) (hperf a (a + 1) (by omega) (by omega) (by omega) true false)
       (hxL a (by omega))
-  · exact CFSG.ClassicalInvolution.ModelFacts.eq_of_map_eq_of_isPerfect _ cq.ker_le
+  · exact StandardType.TableCRes.tcPerfect_eq_of_map_eq _ cq.ker_le
       (cq.perf _ hRtwf) (hperf s (s + 1) (by omega) (by omega) (by omega) true true) hxtw
-  · exact CFSG.ClassicalInvolution.ModelFacts.eq_of_map_eq_of_isPerfect _ cq.ker_le
+  · exact StandardType.TableCRes.tcPerfect_eq_of_map_eq _ cq.ker_le
       (cq.perf _ hRMf) (hperf (s + 2) (s + 3) (by omega) (by omega) (by omega) true t) hxM
 
 
@@ -239,7 +239,7 @@ theorem chain_distinct_twin_gen (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f)
         apply (hadjV u (by omega)).2.1
         have := hcA
         rw [← e] at this
-        exact commutes_symm this
+        exact Generic.Commutes.symm this
       · exact ModelInvComm.of_adj (hadjV u (by omega))
       · exact modelInvComm_of_commutes hodd (hi u (by omega)) hitw hcD
       · intro hiff
@@ -343,10 +343,10 @@ theorem exists_spin_pair_gen (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) (hQ : Q.Nondegen
   have hperf := rootSL2_map_conj_perfect_gen (p := p) (f := f) (m := m) (by omega)
     F₀ (x := x)
   refine ⟨x, ?_, ?_⟩
-  · exact CFSG.ClassicalInvolution.ModelFacts.eq_of_map_eq_of_isPerfect _ cq.ker_le
+  · exact StandardType.TableCRes.tcPerfect_eq_of_map_eq _ cq.ker_le
       (cq.perf _ hR₀) (hperf 0 1 (by omega) (by omega) (by omega) true false)
       (by rw [← hL0]; exact hnode 0 (by omega))
-  · exact CFSG.ClassicalInvolution.ModelFacts.eq_of_map_eq_of_isPerfect _ cq.ker_le
+  · exact StandardType.TableCRes.tcPerfect_eq_of_map_eq _ cq.ker_le
       (cq.perf _ hR₁) (hperf 1 2 (by omega) (by omega) (by omega) true false)
       (by rw [← hL1]; exact hnode 1 (by omega))
 

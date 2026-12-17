@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.FF81Am6A2Cert
 public import CFSG.RankThree.PartTwo.Sec21.FF81Am6Lv
 public import CFSG.RankThree.PartTwo.Sec21.FF81S59Sp6
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 @[expose] public section
 
@@ -17,24 +19,6 @@ open CFSG.RankThree.PartTwo.Sec21.FF79
 section Conj
 
 variable {H : Type*} [Group H]
-
-theorem map_conj_map (g₁ g₂ : H) (A : Subgroup H) :
-    (A.map (MulAut.conj g₁).toMonoidHom).map (MulAut.conj g₂).toMonoidHom =
-      A.map (MulAut.conj (g₂ * g₁)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
-
-theorem map_conj_of_mem {X : Subgroup H} {g : H} (hg : g ∈ X) :
-    X.map (MulAut.conj g).toMonoidHom = X := by
-  ext x
-  simp only [Subgroup.mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact X.mul_mem (X.mul_mem hg hy) (X.inv_mem hg)
-  · intro hx
-    exact ⟨g⁻¹ * x * g, X.mul_mem (X.mul_mem (X.inv_mem hg) hx) hg, by group⟩
 
 theorem centralizer_map_conj (g : H) (S : Subgroup H) :
     Subgroup.centralizer ((S.map (MulAut.conj g).toMonoidHom : Subgroup H) : Set H) =
@@ -89,17 +73,10 @@ theorem all_pair {a b : List ℕ × List ℕ} (ha : pairCheck a = true) (hb : pa
     [a, b].all pairCheck = true := by
   simp [ha, hb]
 
-theorem centralizer_pair' {G : Type*} [Group G] (a b : G) :
-    Subgroup.centralizer ({a, b} : Set G) =
-      Subgroup.centralizer {a} ⊓ Subgroup.centralizer {b} := by
-  ext x
-  simp only [Subgroup.mem_centralizer_iff, Subgroup.mem_inf, Set.mem_insert_iff,
-    Set.mem_singleton_iff, forall_eq_or_imp, forall_eq]
-
 theorem card_cen_closure_pair (a b : H6) :
     Nat.card ↥(Subgroup.centralizer ((Subgroup.closure ({a, b} : Set H6) : Subgroup H6) : Set H6))
       = Nat.card ↥(Subgroup.centralizer {a} ⊓ Subgroup.centralizer {b}) := by
-  rw [Subgroup.centralizer_closure, centralizer_pair']
+  rw [Subgroup.centralizer_closure, centralizer_pair]
 
 section Bad
 
@@ -144,7 +121,7 @@ theorem bad_sub {i : Fin 3} {c ci s g gi : List ℕ} (h : badOne i c ci s g gi =
       exact hv
     have e2 : (MulAut.conj Gg).toMonoidHom Sg = Gg * Sg * Gg⁻¹ := by
       rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    rw [e1, e2, card_cen_closure_pair, ← lsAElt_four, ← centSub_eq]
+    rw [e1, e2, card_cen_closure_pair, ← Sp6Levi.aElt_four, ← centSub_eq]
     have hc4 := card_inf_eq_count (centGens 4) (pairs_spec.2.2.2 4) (centOrder 4)
       (cent_spec 4).2.1 (Subgroup.centralizer {Gg * Sg * Gg⁻¹})
       (fun y => commutes6 y (cj g s gi)) (fun x y hx _ => by
@@ -234,7 +211,7 @@ theorem good_sub : ∃ S : Subgroup H6, S ≤ Xs 2 ∧ Nat.card S = 6 ∧
       mat6_conj_of_code mat6_hH mS mat6_hH_inv
     have hmem : cj a2H a2S2 a2HI ∈ closureT ((([(a2V, a2V2), (lsSig, lsSig)] :
         List (List ℕ × List ℕ))).map Prod.fst) := by
-      obtain ⟨k, hk, hck⟩ := found_spec hfk
+      obtain ⟨k, hk, hck⟩ := CFSG.RankThree.PartTwo.Census.Carrier.G2Three.found_spec hfk
       rw [← hck]
       show _ ∈ closureT a2K4Gens
       rw [Array.getD_eq_getD_getElem?, Array.getElem?_eq_getElem hk, Option.getD_some]
@@ -376,9 +353,9 @@ theorem classify_L32 {Y S : Subgroup H6} (e : Nonempty (↥Y ≃* G3)) (hS : S �
   · obtain ⟨S₂, hS₂X, hS₂6, hS₂K⟩ := good_sub
     obtain ⟨g₂, hg₂, hg₂S⟩ := exists_conj_of_card_six' ej hS₁Y₁ hS₂X h6 hS₂6
     refine ⟨hH * (g₂ * g₀), ?_, ?_⟩
-    · rw [← map_conj_map (g₂ * g₀) hH, ← map_conj_map g₀ g₂, ← hY₁, hY₁j, map_conj_of_mem hg₂]
+    · rw [← map_conj_map_conj_mulAut (g₂ * g₀) hH, ← map_conj_map_conj_mulAut g₀ g₂, ← hY₁, hY₁j, map_conj_self_of_mem hg₂]
       rfl
-    · rw [← map_conj_map (g₂ * g₀) hH, ← map_conj_map g₀ g₂, hg₂S, hS₂K]
+    · rw [← map_conj_map_conj_mulAut (g₂ * g₀) hH, ← map_conj_map_conj_mulAut g₀ g₂, hg₂S, hS₂K]
 
 end Classify
 

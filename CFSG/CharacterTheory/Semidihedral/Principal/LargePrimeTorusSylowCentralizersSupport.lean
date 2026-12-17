@@ -6,6 +6,8 @@ public import CFSG.CharacterTheory.Semidihedral.Principal.RealOddPrincipalBlock
 public import CFSG.LinearAlgebra.LinearGroups.SmallFieldModels
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2FixedPointBound
 public import CFSG.CharacterTheory.Semidihedral.Principal.FieldFactorOneTorusNormalizer
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -106,32 +108,6 @@ theorem extendedCentralizer_inv {G : Type*} [Group G] (x : G) :
   have h : g⁻¹ * x⁻¹ * g = (g⁻¹ * x * g)⁻¹ := by group
   rw [h, inv_inj, inv_inv, inv_eq_iff_eq_inv]
 
-open CFSG.LyonsUnitaryFour in
-theorem extendedCentralizer_le_normalizer_zpowers {G : Type*} [Group G] (x : G) :
-    extendedCentralizer x ≤ Subgroup.normalizer (Subgroup.zpowers x : Set G) := by
-  intro g hg
-  have hy : Subgroup.zpowers (g⁻¹ * x * g) = Subgroup.zpowers x := by
-    rcases (mem_extendedCentralizer x g).mp hg with h | h
-    · rw [h]
-    · rw [h, Subgroup.zpowers_inv]
-  have hconj : ∀ k : ℤ, (g⁻¹ * x * g) ^ k = g⁻¹ * x ^ k * g := by
-    intro k
-    have h := conj_zpow (i := k) (a := g⁻¹) (b := x)
-    rwa [inv_inv] at h
-  rw [Subgroup.mem_normalizer_iff'']
-  intro h
-  constructor
-  · intro hh
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hh
-    rw [← hy]
-    exact Subgroup.mem_zpowers_iff.mpr ⟨k, hconj k⟩
-  · intro hh
-    rw [← hy] at hh
-    obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hh
-    rw [hconj k] at hk
-    refine Subgroup.mem_zpowers_iff.mpr ⟨k, ?_⟩
-    simpa using hk
-
 theorem map_eq_one_of_coprime {X Y : Type*} [Group X] [Group Y] [Finite Y] (f : X →* Y)
     {ℓ v : ℕ} (hℓ : ℓ.Prime) (hY : Nat.card Y = ℓ ^ v) {j : X} (hj : Nat.Coprime ℓ (orderOf j)) :
     f j = 1 := by
@@ -144,15 +120,6 @@ theorem map_eq_one_of_coprime {X Y : Type*} [Group X] [Group Y] [Finite Y] (f : 
   · exfalso
     have hdvd : ℓ ∣ orderOf j := (dvd_pow_self ℓ (Nat.succ_ne_zero k)).trans (hk ▸ h1)
     exact hℓ.one_lt.ne' (Nat.Coprime.eq_one_of_dvd hj hdvd)
-
-theorem nonempty_equiv_alternating_five_of_model {X : Type} [Group X]
-    (h : CFSG.Assembly.LowTwoRank.StatedClassicalModel X .PSL 2 5 1) :
-    Nonempty (X ≃* alternatingGroup (Fin 5)) := by
-  obtain ⟨-, F, hF, hFfin, hcard, ⟨iso⟩⟩ := h
-  obtain ⟨⟨e5⟩, -⟩ := CFSG.LinearGroups.five_field_linear_two_alternating_five_model F
-    (by rw [hcard]; norm_num)
-  exact ⟨iso.trans
-    ((CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 2 F).symm.trans e5)⟩
 
 theorem card_eq_of_not_dvd_card_normalizer {G : Type*} [Group G] [Finite G] {ℓ v : ℕ}
     [hℓ : Fact ℓ.Prime] (P : Subgroup G) (hP : Nat.card P = ℓ ^ v)
@@ -657,7 +624,7 @@ theorem local_column_sum {G : Type} [Group G] [Fintype G] (W : Subgroup G) [IsCy
       inducedFunction (K.subgroupOf H) (fun k => μ ((k : H) : G)) := by
     refine inducedFunction_congr hcent _ _ fun x h₁ h₂ => ?_
     have hxK : (x : G) ∈ P ⊔ J := hPJ ▸ (Subgroup.mem_subgroupOf.mp h₂)
-    obtain ⟨p, hp, j, hj, hpj⟩ := exists_mul_eq_of_mem_sup_of_le_centralizer hPcJ hxK
+    obtain ⟨p, hp, j, hj, hpj⟩ := GroupTheory.exists_mul_of_mem_sup_of_le_centralizer hPcJ hxK
     set pC : Subgroup.centralizer (W' : Set H) := ⟨⟨p, hPH hp⟩, hmemC _ (hPK hp)⟩ with hpC
     set jC : Subgroup.centralizer (W' : Set H) := ⟨⟨j, hKH' (hJK hj)⟩, hmemC _ (hJK hj)⟩
       with hjC
@@ -699,11 +666,6 @@ namespace LargePrimeTorus
 
 open CFSG.TwoRankLowerBound.Helpers CFSG.Semidihedral.ActualSimpleLayerLocalPackage CFSG.Open
   CFSG.LyonsUnitaryFour
-
-theorem map_pPrimeCore_congr {G : Type*} [Group G] {A B : Subgroup G} (h : A = B) :
-    (CFSG.pPrimeCore 2 A).map A.subtype = (CFSG.pPrimeCore 2 B).map B.subtype := by
-  subst h
-  rfl
 
 theorem torus_sylow_centralizer_ne
     {G : Type} [Group G] [Fintype G] [Group.IsPerfect G]
@@ -800,7 +762,7 @@ theorem torus_sylow_centralizer_ne
         rfl
       rw [ha]
       exact fun h => h24 (h.trans (by norm_num))
-    · rw [CyclicAlternatingFive.nat_card_alternating]
+    · rw [card_alternatingGroup_fin_five]
       exact fun h => h120 rfl (h.trans (by norm_num))
   set v := (Nat.card W).factorization ℓ with hvdef
   have hv1 : 1 ≤ v := (hℓ.dvd_iff_one_le_factorization Nat.card_pos.ne').mp hℓW
@@ -1046,7 +1008,7 @@ theorem torus_sylow_centralizer_ne
   have hdec : ∀ k : Subgroup.centralizer (PS : Set G), ∃ j ∈ J, (k : G) = (π k : G) * j := by
     intro k
     have hk : (k : G) ∈ (PS : Subgroup G) ⊔ J := by rw [hsupJ]; exact k.2
-    obtain ⟨x, hx, j, hj, hxj⟩ := exists_mul_eq_of_mem_sup_of_le_centralizer hPSJ hk
+    obtain ⟨x, hx, j, hj, hxj⟩ := GroupTheory.exists_mul_of_mem_sup_of_le_centralizer hPSJ hk
     have hxK : x ∈ Subgroup.centralizer (PS : Set G) := by
       rw [← hsupJ]; exact Subgroup.mem_sup_left hx
     have hjK : j ∈ Subgroup.centralizer (PS : Set G) := by

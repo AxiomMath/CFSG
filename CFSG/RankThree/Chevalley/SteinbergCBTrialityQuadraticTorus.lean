@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.Chevalley.SteinbergCBTrialityQuadraticDescent
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public noncomputable section
 
@@ -24,13 +27,6 @@ theorem units_map_entrywiseHom_of_mem_torusGroup
     {x : ModGL τ L} (hx : x ∈ torusGroup τ L) : Units.map (entrywiseHom F) x = x ^ n := by
   obtain ⟨l, rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hx
   rw [entrywise_frob_rootDiagUnit F hF, rootDiagUnit_pow]
-
-theorem commute_of_mem_torusGroup
-    {x y : ModGL τ L} (hx : x ∈ torusGroup τ L)
-    (hy : y ∈ torusGroup τ L) : x * y = y * x := by
-  obtain ⟨l, rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hx
-  obtain ⟨l', rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hy
-  rw [← rootDiagUnit_mul, ← rootDiagUnit_mul, mul_comm]
 
 end Torus
 
@@ -88,23 +84,15 @@ theorem pow_three_add_one_dvd {q : ℕ} (hq : 1 ≤ q) : q ^ 3 + 1 ∣ q ^ 6 - 1
     push_cast [Nat.cast_sub (Nat.one_le_pow 6 q hq)]
     ring)
 
-theorem add_one_dvd_sq_sub_one {q : ℕ} (hq : 1 ≤ q) : q + 1 ∣ q ^ 2 - 1 :=
-  dvd_of_int_eq_mul ((q : ℤ) - 1) (by
-    push_cast [Nat.cast_sub (Nat.one_le_pow 2 q hq)]
-    ring)
-
 theorem sq_sub_one_dvd_pow_six {q : ℕ} (hq : 1 ≤ q) : q ^ 2 - 1 ∣ q ^ 6 - 1 := by
   refine Int.natCast_dvd_natCast.1 ⟨(q : ℤ) ^ 4 + (q : ℤ) ^ 2 + 1, ?_⟩
   push_cast [Nat.cast_sub (Nat.one_le_pow 6 q hq), Nat.cast_sub (Nat.one_le_pow 2 q hq)]
   ring
 
-theorem natCard_multiplicative_zmod (n : ℕ) : Nat.card (Multiplicative (ZMod n)) = n := by
-  rw [Nat.card_congr Multiplicative.toAdd, Nat.card_zmod]
-
 theorem nonempty_rootsOfUnity_mulEquiv {F : Type} [Field F] [Finite F] {n : ℕ} [NeZero n]
     (hn : n ∣ Nat.card F - 1) : Nonempty (rootsOfUnity n F ≃* Multiplicative (ZMod n)) :=
   ⟨mulEquivOfCyclicCardEq (by
-    rw [card_rootsOfUnity_of_dvd_card_sub_one hn, natCard_multiplicative_zmod])⟩
+    rw [card_rootsOfUnity_of_dvd_card_sub_one hn, card_multiplicative_zmod])⟩
 
 theorem mem_torus_inf_trialityConjImage_iff
     {L : Type} [Field L] {C₂ H₂ Γ : Subgroup
@@ -287,7 +275,7 @@ theorem triality_qplus_quadratic_realization_and_toral_Sylow
   have : NeZero (q ^ 3 + 1) := ⟨by omega⟩
   have : NeZero (q + 1) := ⟨by omega⟩
   have hd1 : q ^ 3 + 1 ∣ Nat.card K₂ - 1 := by rw [hK₂d]; exact pow_three_add_one_dvd hq1
-  have hd2 : q + 1 ∣ Nat.card k₂ - 1 := by rw [hk₂d]; exact add_one_dvd_sq_sub_one hq1
+  have hd2 : q + 1 ∣ Nat.card k₂ - 1 := by rw [hk₂d]; exact succ_dvd_sq_sub_one hq1
   obtain ⟨e₁⟩ := nonempty_rootsOfUnity_mulEquiv hd1
   obtain ⟨e₂⟩ := nonempty_rootsOfUnity_mulEquiv hd2
   have hTcard : Nat.card (H₂ ⊓ trialityConjImage K σ g : Subgroup (ModGL TwistTag.D4.tag K₂)) =
@@ -324,10 +312,10 @@ theorem triality_qplus_quadratic_realization_and_toral_Sylow
     simpa only [one_pow] using (by decide : Odd 3).nat_add_dvd_pow_add_pow q 1)
   have hpK₂ : p ∣ Nat.card K₂ - 1 := by
     rw [hK₂d]
-    exact hpq.trans ((add_one_dvd_sq_sub_one hq1).trans (sq_sub_one_dvd_pow_six hq1))
+    exact hpq.trans ((succ_dvd_sq_sub_one hq1).trans (sq_sub_one_dvd_pow_six hq1))
   have hpk₂ : p ∣ Nat.card k₂ - 1 := by
     rw [hk₂d]
-    exact hpq.trans (add_one_dvd_sq_sub_one hq1)
+    exact hpq.trans (succ_dvd_sq_sub_one hq1)
   set φV := ψ.comp ((rootsOfUnity p K₂).subtype.prodMap (rootsOfUnity p k₂).subtype) with hφV
   have hφVinj : Function.Injective φV := hψinj.comp (hprodinj _ _)
   have hV : ∀ h, h ∈ φV.range ↔ h ∈ H₂ ∧ h ^ p = 1 := by

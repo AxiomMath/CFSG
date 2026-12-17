@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKD309ModelLU
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKD309ModelLin
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKD309ModelPhi
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.I291SCY
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -209,7 +210,7 @@ end KD309M
 theorem kd309OrderModel_of_shape (hS : ShapeStmt) : KD309OrderModel := by
   intro Y _ _ P x z hpl L hL hLu h29 hP6
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
-  have hLn : L.Normal := I291.normal_of_unique hL hLu
+  have hLn : L.Normal := RankThreeTheoremC.Generic41Spor.nf5_normal_of_unique hL hLu
   have hperf : Group.IsPerfect ↥L := ⟨hL.2.2.1⟩
   obtain ⟨hCp, hzero, ⟨pkg⟩⟩ := pkg_of_plane63 hS hpl hL hLu h29
   obtain ⟨hxP, -, -, -, -, -⟩ := I291P65.plane_facts hpl.prime hpl.plane
@@ -240,7 +241,7 @@ theorem kd309OrderModel_of_shape (hS : ShapeStmt) : KD309OrderModel := by
 theorem kd309MonoModel_of_shape (hS : ShapeStmt) : KD309MonoModel := by
   intro Y _ _ P x z hpl L hL hLu h29 hPcard
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
-  have hLn : L.Normal := I291.normal_of_unique hL hLu
+  have hLn : L.Normal := RankThreeTheoremC.Generic41Spor.nf5_normal_of_unique hL hLu
   have hperf : Group.IsPerfect ↥L := ⟨hL.2.2.1⟩
   obtain ⟨hCp, hzero, ⟨pkg⟩⟩ := pkg_of_plane63 hS hpl hL hLu h29
   obtain ⟨Pb, hPbcard⟩ := exists_sylow_quot P

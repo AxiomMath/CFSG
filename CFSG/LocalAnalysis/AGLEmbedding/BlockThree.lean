@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockThreeAux
 public import CFSG.LocalAnalysis.AGLEmbedding.WeakBlockStructure
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -24,10 +25,10 @@ theorem blockHasThree_of_nineThreeTwo (hK2 : KFactParabolicThree) (hLM : L ≤ M
   have hN : ∀ z : ↥Lb,
       q z ∈ Subgroup.normalizer (((T.subgroupOf Lb).map q : Subgroup _) : Set _) →
         (z : ↥M ⧸ CFSG.pCore 2 ↥M) ∈ Subgroup.normalizer (T : Set _) := fun z hz =>
-    coe_mem_normalizer_of_subgroupOf hT.1 (mem_normalizer_of_mk_center_mem_normalizer hT₁ hz)
+    GorensteinWalter.normalizer_mem_of_normalizer_subgroupOf hT.1 (mem_normalizer_of_mk_center_mem_normalizer hT₁ hz)
   refine blockHasThree_of_three_dvd_card_map_center hLM (hK2 _ hcl ((T.subgroupOf Lb).map q)
     ((Jb.subgroupOf Lb).map q)
-    (isSylowTwoOf_map_top_of_surjective hT₁ (QuotientGroup.mk'_surjective _)) ?_ ?_)
+    (H13.Ch4.L3M.isSylowTwoOf_map_top hT₁ (QuotientGroup.mk'_surjective _)) ?_ ?_)
   · intro y hy
     obtain ⟨z, rfl⟩ := QuotientGroup.mk'_surjective _ y
     exact Subgroup.mem_map_of_mem q (Subgroup.mem_subgroupOf.mpr (hNT ⟨z.2, hN z hy⟩))

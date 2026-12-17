@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.FixedCommutingProduct
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -60,7 +61,7 @@ theorem centerQuotAut_injective {K : Type} [Group K] (hK : commutator K = ⊤) :
       rw [map_commutatorElement, hx, hy]
       rw [CFSG.ComponentClassification.CentralExtensions.commutator_mul_center_left
             x (x⁻¹ * ζ x) (y * (y⁻¹ * ζ y)) (hmem x),
-          CFSG.ComponentClassification.CentralExtensions.commutator_mul_center_right
+          commutatorElement_mul_of_mem_center
             x y (y⁻¹ * ζ y) (hmem y)]
     have hle : commutator K ≤ fixedSubgroup ζ := by
       rw [_root_.commutator_def]

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSmallLie.SympSix.Child3SelK3ClassicalSylow
 public import CFSG.LocalAnalysis.EvenSmallLie.CatalogOrdersLie
 public import CFSG.Adapters.RankTwoModelTransports
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -18,11 +20,6 @@ theorem diag_eq_of_mem_statedScalars {M : GL ι K} (hM : M ∈ StatedScalars ι 
     (M : Matrix ι ι K) i i = (M : Matrix ι ι K) j j := by
   obtain ⟨c, rfl⟩ := hM
   simp [Matrix.scalar_apply]
-
-theorem offDiag_eq_zero_of_mem_statedScalars {M : GL ι K} (hM : M ∈ StatedScalars ι K)
-    {i j : ι} (hij : i ≠ j) : (M : Matrix ι ι K) i j = 0 := by
-  obtain ⟨c, rfl⟩ := hM
-  simp [Matrix.scalar_apply, hij]
 
 theorem glCongr_statedSp {L : Type} [Field L] (e : K ≃+* L) (n : ℕ) :
     (StatedSp n K).map (glCongr (ι := Fin n ⊕ Fin n) e).toMonoidHom = StatedSp n L :=
@@ -214,7 +211,7 @@ theorem four_dvd_card_centralizer_of_PSp_two_seven {T : Type} [Group T]
   set φ := FiniteField.ringEquivOfCardEq hcard
   set e : T ≃* PSp47 := eT.trans
     (statedProjCongr (glCongr φ) (glCongr_statedSp φ 2) (glCongr_statedScalars φ))
-  rw [← card_centralizer_mulEquiv e x]
+  rw [← OddTranspositions.PartThree.card_centralizer_mulEquiv e x]
   exact four_dvd_card_centralizer_PSp47 (e x) (by rw [MulEquiv.orderOf_eq]; exact hx)
 
 end Concrete

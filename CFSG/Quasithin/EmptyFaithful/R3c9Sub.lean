@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.R3c9Four
 public import CFSG.Quasithin.EmptyFaithful.R3c9Alt4
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -97,6 +98,6 @@ theorem fpf_of_orderOf_threePow {G : Type} [Group G] {V : Subgroup G} (hV4 : Nat
     simpa using congrArg Subtype.val h
   have hfix' : ψ ⟨v, hv⟩ = ⟨v, hv⟩ := Subtype.ext (by rw [hψ]; exact hfix)
   obtain ⟨i, hi⟩ := hιfix ψ ⟨v, hv⟩ hvne hfix'
-  exact perm3_no_fixed (ι ψ) hιψ1 hιψ3 i hi
+  exact fpf_aux (ι ψ) hιψ1 hιψ3 i hi
 
 end CFSG.Quasithin.R3c9

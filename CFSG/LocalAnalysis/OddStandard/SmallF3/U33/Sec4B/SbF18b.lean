@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbF18a
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 

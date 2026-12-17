@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.GLTheoremB.I2810.A5BlockInd
 import CFSG.LocalAnalysis.GLTheoremB.I2810.A5BlockPure
 import CFSG.LocalAnalysis.GLTheoremB.I2810.BlocksChief
 import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.PushCoreBasic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -87,7 +88,7 @@ theorem a5_I_hom_aux (h : Setup28 W K S) (hR : Red28 W K S) (d : A5Data W K S e 
     have hx : (x : X) ∈ kerAct W K S ⊔ Ik := by
       rw [sup_comm, ← heq]
       exact x.2
-    obtain ⟨w, hw, k, hk, hxe⟩ := CFSG.Quasithin.F53Push.mem_sup_of_le_normalizer hIkN hx
+    obtain ⟨w, hw, k, hk, hxe⟩ := ABGTheoremB.exists_mul_of_mem_sup hIkN hx
     exact ⟨(w, ⟨k, hk⟩), hw, hxe⟩
   let ρ₀ : ↥Ik →* ↥K := Subgroup.inclusion d.Ik_le
   let Λ : ↥Ik →* ↥(alternatingGroup (Fin 5)) :=
@@ -176,7 +177,7 @@ theorem a5_I_sylow_aux (h : Setup28 W K S) (hR : Red28 W K S) (d : A5Data W K S 
     have : (kerAct W K S).subgroupOf (Ik ⊔ S) = φ.ker := by
       ext x
       rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf, hker]
-    rw [this, Subgroup.index_ker, MonoidHom.range_eq_top.2 hφ, Subgroup.card_top, A5Pure.card_alt5]
+    rw [this, Subgroup.index_ker, MonoidHom.range_eq_top.2 hφ, Subgroup.card_top, card_alternatingGroup_fin_five]
   have h2 : (kerAct W K S).relIndex S = 4 := d.sv.idx
   have h3 := Subgroup.relIndex_mul_relIndex (kerAct W K S) S (Ik ⊔ S) hR.w1_S le_sup_right
   rw [h1, h2] at h3
@@ -201,7 +202,7 @@ theorem a5_I_dec_zker_aux (h : Setup28 W K S) (hR : Red28 W K S) (d : A5Data W K
     have hi' : i ∈ kerAct W K S ⊔ Ik := by
       rw [sup_comm, ← heq]
       exact hi
-    exact CFSG.Quasithin.F53Push.mem_sup_of_le_normalizer hIkN hi'
+    exact ABGTheoremB.exists_mul_of_mem_sup hIkN hi'
   refine ⟨fun i hi => ?_, fun i hi => ?_⟩
   · obtain ⟨n, hn, k, hk, rfl⟩ := hdec i hi
     refine ⟨k, d.Ik_le hk, Subgroup.mem_sup_left hk, ?_⟩

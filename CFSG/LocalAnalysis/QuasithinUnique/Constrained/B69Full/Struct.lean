@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AltBig.Inputs
 public import CFSG.Quasithin.Background.FFC10C
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.AltBig.Inputs
 
 public section
 
@@ -26,22 +27,15 @@ theorem asB69ComponentK_iff : AsB69ComponentK ↔
         ∀ W : Subgroup V, W ∈ IrrPlus L (⊤ : Subgroup V) → CompShape T M A L W :=
   Iff.rfl
 
-theorem shapeCtxK_of_component (hComp : AsB69ComponentK) (hV : ∀ v : V, v ^ 2 = 1)
-    {X T M : Subgroup (MulAut V)} (hK : CFSG.SectionRank.IsKGroupCat ↥X)
-    (h : MinParabolic X T M) (hO2 : pCoreOf 2 X = ⊥) (hFF : IsFFModule X)
-    (hns : ¬ Group.IsSolvable ↥X) : ShapeCtx X T M :=
-  fun A L hA hL hLA W hW =>
-    asB69ComponentK_iff.1 hComp V hV X T M A L ⟨hK, h, hO2, hFF, hns, hA, hL, hLA⟩ W hW
-
 theorem asB69GenByMinK_of (hP4 : AsB15Part4) (hComp : AsB69ComponentK) : AsB69GenByMinK := by
   intro V _ _ hV X T M hK h hO2 hFF hns
-  have hctx : ShapeCtx X T M := shapeCtxK_of_component hComp hV hK h hO2 hFF hns
+  have hctx : ShapeCtx X T M := QuasithinUnique.L246C127.C127Block.shapeCtxK_of_component hComp hV hK h hO2 hFF hns
   have hact := exists_active hV hP4 h hO2 hFF hns
   have hst : IsStableFF X {A | IsFFStarMin X A} := B1_7 hV hFF
   set N : Subgroup (MulAut V) := ffJP {A | IsFFStarMin X A} X with hNdef
   have hNX : N ≤ X := iSup₂_le fun A _ => iSup_le fun hAX => hAX
   have hNn : X ≤ Subgroup.normalizer (N : Set (MulAut V)) := fun g hg =>
-    B6.mem_normalizer_of_forall_mem (fun x hx => B1Red.ffJP_conj_mem hst hg hx)
+    r5e_mem_normalizer_of_conj (fun x hx => B1Red.ffJP_conj_mem hst hg hx)
       (fun x hx => by simpa using B1Red.ffJP_conj_mem hst (X.inv_mem hg) hx)
   have hPN : ∀ A : Subgroup (MulAut V), IsFFStarMin X A → A ≤ N := fun A hA =>
     B19.le_ffJP hA hA.1.1
@@ -65,12 +59,12 @@ theorem asB69GenByMinK_of (hP4 : AsB15Part4) (hComp : AsB69ComponentK) : AsB69Ge
       exact hA₀.1.2.1 (le_bot_iff.1 this)
     · exact hK
   set R : Subgroup (MulAut V) := X ⊓ centSub (vSigma X) with hRdef
-  have hXst : X ≤ stabSub (vSigma X) := B1.le_stabSub_of_invariant (vSigma_invariant X)
+  have hXst : X ≤ stabSub (vSigma X) := le_stabSub_of_forall (vSigma_invariant X)
   have hRn : X ≤ Subgroup.normalizer (R : Set (MulAut V)) := fun g hg =>
-    B6.mem_normalizer_of_forall_mem
-      (fun x hx => ⟨X.mul_mem (X.mul_mem hg hx.1) (X.inv_mem hg), conj_mem_centSub (hXst hg) hx.2⟩)
+    r5e_mem_normalizer_of_conj
+      (fun x hx => ⟨X.mul_mem (X.mul_mem hg hx.1) (X.inv_mem hg), B15P4.conj_mem_centSub (hXst hg) hx.2⟩)
       (fun x hx => ⟨X.mul_mem (X.mul_mem (X.inv_mem hg) hx.1) hg, by
-        simpa using conj_mem_centSub (hXst (X.inv_mem hg)) hx.2⟩)
+        simpa using B15P4.conj_mem_centSub (hXst (X.inv_mem hg)) hx.2⟩)
   have hRN : R ≤ N := by
     refine le_trans ?_ hres
     rcases h.le_kerIn_or_twoResidual_le inf_le_left hRn with hJ | hK
@@ -123,7 +117,7 @@ theorem blkCtxK_of_inputs (hP4 : AsB15Part4) (hComp : AsB69ComponentK) (hG2 : As
     (hV : ∀ v : V, v ^ 2 = 1) {X T M : Subgroup (MulAut V)}
     (hK : CFSG.SectionRank.IsKGroupCat ↥X) (h : MinParabolic X T M) (hO2 : pCoreOf 2 X = ⊥)
     (hFF : IsFFModule X) (hns : ¬ Group.IsSolvable ↥X) : BlkCtx X T M := by
-  have hctx : ShapeCtx X T M := shapeCtxK_of_component hComp hV hK h hO2 hFF hns
+  have hctx : ShapeCtx X T M := QuasithinUnique.L246C127.C127Block.shapeCtxK_of_component hComp hV hK h hO2 hFF hns
   have hact := exists_active hV hP4 h hO2 hFF hns
   have hffJ : ffJ X ≤ ⨆ (L : Subgroup (MulAut V)) (_ : CFSG.Open.IsComponentOf L X), blk X L := by
     refine (hG2 V hV X T M hK h hO2 hFF hns).trans ?_

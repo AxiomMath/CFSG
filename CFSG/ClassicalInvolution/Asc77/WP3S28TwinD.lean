@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Asc77.WP3S28TwinB
 public import CFSG.ClassicalInvolution.RouteD.ExoticTwinProofPSL
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalSpin
 public import CFSG.ClassicalInvolution.ModelFacts.FundamentalSL2Main
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -26,7 +27,7 @@ theorem mem_center_of_map_commutes {X Y : Type*} [Group X] [Group Y] (π : X →
     apply hker
     rw [MonoidHom.mem_ker, map_commutatorElement]
     exact commutatorElement_eq_one_iff_mul_comm.mpr (hu ℓ)
-  have key := commutes_of_commutators_mem_center hperf h
+  have key := GH74.Generic.S1.kl5_commute_of_perfect_of_commutator_mem_center hperf h
   rw [Subgroup.mem_center_iff]
   intro g
   exact (key g trivial).symm
@@ -53,14 +54,6 @@ theorem fund_central_involution {X : Type*} [Group X] {F : Type*} [Field F] [Fin
   · have h1 : (⟨t, ht⟩ : R) = e.symm (-1) :=
       (orderOf_eq_two_iff_of_equiv_sl2 hodd e _).mp (by rwa [Subgroup.orderOf_mk])
     exact congrArg Subtype.val (h1.trans hsymm.symm)
-
-theorem mem_center_of_equiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) {x : X}
-    (h : e x ∈ Subgroup.center Y) : x ∈ Subgroup.center X := by
-  rw [Subgroup.mem_center_iff] at h ⊢
-  intro g
-  apply e.injective
-  rw [map_mul, map_mul]
-  exact h (e g)
 
 end Generic
 

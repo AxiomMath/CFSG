@@ -1,8 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSporKRestClosure
-public import Certificates.Certificate1023017
 public import CFSG.Sporadic.Bridge.LySurj
+import Certificates.Kernel.LyThree.Facts
 
 public section
 
@@ -13,6 +13,6 @@ theorem sporKRest_cover_Ly_3 :
   obtain ⟨e⟩ := CFSG.Sporadic.Bridge.Ly.nonempty_mulEquiv
   exact @SporKRestCover.of_mulEquiv Blueprint.NativeSporadic.Ly
     (TauCeti.CFSGIndex.sporadic .Ly).Group inferInstance inferInstance e 3
-    Certificates.certificate1023017
+    CertificateChecks.KernelLyThree.cover_native
 
 end CFSG.StandardType.SporadicShape

@@ -71,46 +71,6 @@ private theorem sp4p_antiSp_perfect {F : Type} [Field F] [Finite F] [CharP F 2]
   exact Group.IsPerfect.ofSurjective (f := (antiSpEquiv F).symm.toMonoidHom)
     (antiSpEquiv F).symm.surjective
 
-private theorem sp4p_e0_ne_zero {F : Type} [Field F] :
-    ((Pi.single (0 : Fin 4) (1 : F) : Fin 4 → F)) ≠ 0 := by
-  intro h
-  exact one_ne_zero (α := F) (by simpa using congrFun h (0 : Fin 4))
-
-private theorem sp4p_antiSp_exists_mulVec_eq {F : Type} [Field F] [CharP F 2]
-    {u v : Fin 4 → F} (hu : u ≠ 0) (hv : v ≠ 0) :
-    ∃ g : antiSp F, (glMat (g : GL (Fin 4) F)) *ᵥ u = v := by
-  obtain ⟨g, hg, hgu⟩ := (CFSG.ClassicalGroups.Alternating.alternating_transvection_vector_transitivity
-    (minorForm_isAlt (K := F)) minorForm_nondegenerate).2 u v hu hv
-  have hmem : (GeneralLinearGroup.toLin (n := Fin 4) (R := F)).symm g ∈ antiSp F := by
-    rw [antiSp_eq_closure]
-    have hmem' := Subgroup.mem_map_of_mem
-      (GeneralLinearGroup.toLin (n := Fin 4) (R := F)).symm.toMonoidHom hg
-    rw [MonoidHom.map_closure] at hmem'
-    have hset : {g' : GL (Fin 4) F | ∃ (a : Fin 4 → F) (c : F), g' =
-        GeneralLinearGroup.toLin.symm (CFSG.ClassicalGroups.Alternating.symplecticTransvection
-          (minorForm F) minorForm_isAlt a c)} =
-        ⇑(GeneralLinearGroup.toLin (n := Fin 4) (R := F)).symm.toMonoidHom ''
-          {g | ∃ (a : Fin 4 → F) (c : F), g =
-            CFSG.ClassicalGroups.Alternating.symplecticTransvection (minorForm F)
-              minorForm_isAlt a c} := by
-      ext y
-      constructor
-      · rintro ⟨a, c, rfl⟩
-        exact ⟨_, ⟨a, c, rfl⟩, rfl⟩
-      · rintro ⟨_, ⟨a, c, rfl⟩, rfl⟩
-        exact ⟨a, c, rfl⟩
-    rw [hset]
-    exact hmem'
-  refine ⟨⟨_, hmem⟩, ?_⟩
-  have h1 : (GeneralLinearGroup.toLin (n := Fin 4) (R := F))
-      ((GeneralLinearGroup.toLin (n := Fin 4) (R := F)).symm g) = g :=
-    MulEquiv.apply_symm_apply _ _
-  have h2 := congrArg (fun x : LinearMap.GeneralLinearGroup F (Fin 4 → F) =>
-    (x : (Fin 4 → F) →ₗ[F] (Fin 4 → F)) u) h1
-  simp only [GeneralLinearGroup.coe_toLin, mulVecLin_apply] at h2
-  rw [← hgu]
-  exact h2
-
 theorem sp4_perfect_stab_zero {F : Type} [Field F] [Finite F] [CharP F 2] (h4 : 4 ≤ Nat.card F) :
     ⁅stabL (antiSp F).subtype (0 : Fin 4 → F), stabL (antiSp F).subtype (0 : Fin 4 → F)⁆ =
       stabL (antiSp F).subtype (0 : Fin 4 → F) := by
@@ -126,7 +86,7 @@ theorem sp4_perfStab {F : Type} [Field F] [Finite F] [CharP F 2] (h4 : 4 ≤ Nat
   by_cases hu : u = 0
   · rw [hu]
     exact sp4_perfect_stab_zero h4
-  · obtain ⟨g, hg⟩ := sp4p_antiSp_exists_mulVec_eq hu (sp4p_e0_ne_zero (F := F))
+  · obtain ⟨g, hg⟩ := QuasithinUnique.Setup.X7b.antiSp_exists_mulVec_eq hu (plh_e0_ne_zero (K := F))
     have hg' : ((antiSp F).subtype g : Matrix (Fin 4) (Fin 4) F) *ᵥ u =
         Pi.single (0 : Fin 4) (1 : F) := hg
     rw [sp4p_stabL_eq_map_conj (F := F) (r := 4) (antiSp F).subtype hg']

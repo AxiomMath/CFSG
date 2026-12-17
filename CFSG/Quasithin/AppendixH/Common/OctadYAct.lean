@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.AppendixH.Common.OctadAltHom
 public import CFSG.Quasithin.AppendixH.Common.OctadAltFix
+import CFSG.Mathlib.Algebra.GroupWithZero.Action.Pointwise.Finset
 
 public section
 
@@ -10,11 +11,6 @@ open scoped Pointwise
 namespace CFSG.ASVolI.AppH
 
 open CFSG.ASVolI.ChH CFSG.Monster.Code
-
-private theorem smul_finset_eq_map_perm {α : Type*} [DecidableEq α]
-    (g : Equiv.Perm α) (s : Finset α) : g • s = s.map g.toEmbedding := by
-  rw [Finset.smul_finset_def, Finset.map_eq_image]
-  rfl
 
 private def restrictPermHom {K α : Type*} [Group K] [DecidableEq α] {p : α → Prop}
     [DecidablePred p] (act : K →* Equiv.Perm α)

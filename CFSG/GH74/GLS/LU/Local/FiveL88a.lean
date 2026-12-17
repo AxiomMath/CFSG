@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.LU.Local.FiveL87
 public import CFSG.GH74.GLS.LU.Local.FiveL85b
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -32,7 +33,7 @@ theorem Cfg8.w₁_N (c : Cfg8 G p f z S K₁ K₂ t u H w₁ X₁ Y v) :
     have hww : w₁ * w₁ = z := by rw [← pow_two]; exact c.b66.w₁_sq
     rw [hww]
     apply cjL_eq_of_mem_normalizer
-    apply CFSG.Walter.J1.mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     intro y hy
     have hyY : y ∈ Y := c.X4_le_Y hy
     rw [c.z_inv_Y y hyY]

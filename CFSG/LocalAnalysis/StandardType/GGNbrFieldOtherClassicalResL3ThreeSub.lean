@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBTypeACover
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherOuterQuotients
 public import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Diagonal.Normalizer
 public import CFSG.LinearAlgebra.LinearGroups.Perfect
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -20,14 +21,14 @@ variable {K : Type} [Field K]
 theorem exists_diagGL_of_offDiag {A x : GL (Fin 3) K}
     (h : ∀ i j, i ≠ j → ((A : Matrix (Fin 3) (Fin 3) K) * (x : Matrix (Fin 3) (Fin 3) K) *
       ((A⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K)) i j = 0) :
-    ∃ δ : Fin 3 → Kˣ, A * x * A⁻¹ = diagGL δ := by
+    ∃ δ : Fin 3 → Kˣ, A * x * A⁻¹ = Matrix.GeneralLinearGroup.diagonal δ := by
   have hd : conjMatrix A x = diagonal fun i => conjMatrix A x i i :=
     eq_diagonal_of_offDiag_eq_zero h
   have h0 : ∀ i, conjMatrix A x i i ≠ 0 := fun i =>
     diag_ne_zero_of_eq_diagonal (D := A * x * A⁻¹) (δ := fun i => conjMatrix A x i i)
       (by rw [Units.val_mul, Units.val_mul]; exact hd) i
   refine ⟨fun i => Units.mk0 _ (h0 i), Units.ext ?_⟩
-  rw [diagGL_coe, Units.val_mul, Units.val_mul]
+  rw [Matrix.GeneralLinearGroup.coe_diagonal_apply, Units.val_mul, Units.val_mul]
   simp only [Units.val_mk0]
   exact hd
 
@@ -51,23 +52,23 @@ theorem toGL_weylSL [CharP K 2] (A₀ : GL (Fin 3) K) (σ : Equiv.Perm (Fin 3)) 
     SpecialLinearGroup.toGL (weylSL A₀ σ) = weylGL A₀ σ :=
   Units.ext rfl
 
-theorem conj_weylGL_mul {A₀ B : GL (Fin 3) K} {δ : Fin 3 → Kˣ} (hB : A₀ * B * A₀⁻¹ = diagGL δ)
+theorem conj_weylGL_mul {A₀ B : GL (Fin 3) K} {δ : Fin 3 → Kˣ} (hB : A₀ * B * A₀⁻¹ = Matrix.GeneralLinearGroup.diagonal δ)
     (σ : Equiv.Perm (Fin 3)) (k : ℤ) :
     A₀ * (weylGL A₀ σ * B * (weylGL A₀ σ)⁻¹ * (B ^ k)⁻¹) * A₀⁻¹ =
-      diagGL fun i => δ (σ⁻¹ i) * (δ i ^ k)⁻¹ := by
-  have hBk : A₀ * B ^ k * A₀⁻¹ = diagGL δ ^ k := by rw [← hB, conj_zpow]
+      Matrix.GeneralLinearGroup.diagonal fun i => δ (σ⁻¹ i) * (δ i ^ k)⁻¹ := by
+  have hBk : A₀ * B ^ k * A₀⁻¹ = Matrix.GeneralLinearGroup.diagonal δ ^ k := by rw [← hB, conj_zpow]
   calc A₀ * (weylGL A₀ σ * B * (weylGL A₀ σ)⁻¹ * (B ^ k)⁻¹) * A₀⁻¹
       = (permutationGL σ * (A₀ * B * A₀⁻¹) * (permutationGL σ)⁻¹) * (A₀ * B ^ k * A₀⁻¹)⁻¹ := by
         rw [weylGL]
         group
-    _ = diagGL (fun i => δ (σ⁻¹ i)) * (diagGL δ ^ k)⁻¹ := by
+    _ = Matrix.GeneralLinearGroup.diagonal (fun i => δ (σ⁻¹ i)) * (Matrix.GeneralLinearGroup.diagonal δ ^ k)⁻¹ := by
         rw [hB, hBk, permutationGL_mul_diagGL_mul_inv]
-    _ = diagGL fun i => δ (σ⁻¹ i) * (δ i ^ k)⁻¹ := by
+    _ = Matrix.GeneralLinearGroup.diagonal fun i => δ (σ⁻¹ i) * (δ i ^ k)⁻¹ := by
         rw [← map_zpow, ← map_inv, ← map_mul]
         rfl
 
 theorem exists_perm_conjAut_ne [Finite K] {A₀ B : GL (Fin 3) K} {δ : Fin 3 → Kˣ}
-    (hB : A₀ * B * A₀⁻¹ = diagGL δ) (hinj : ¬ Function.Injective δ) (hconst : ∃ i j, δ i ≠ δ j) :
+    (hB : A₀ * B * A₀⁻¹ = Matrix.GeneralLinearGroup.diagonal δ) (hinj : ¬ Function.Injective δ) (hconst : ∃ i j, δ i ≠ δ j) :
     ∃ σ : Equiv.Perm (Fin 3), ∀ k : ℤ,
       conjAut 3 K (weylGL A₀ σ * B * (weylGL A₀ σ)⁻¹) ≠ conjAut 3 K (B ^ k) := by
   obtain ⟨i₀, hi₀⟩ := exists_simple_entry hinj hconst
@@ -87,14 +88,14 @@ theorem exists_perm_conjAut_ne [Finite K] {A₀ B : GL (Fin 3) K} {δ : Fin 3 �
     rw [map_mul, map_inv, hk, mul_inv_cancel]
   obtain ⟨c, hc⟩ := TypeA.exists_scalar_of_conjAut_eq_one h1
   have h2 := conj_weylGL_mul hB (Equiv.swap i₀ x) k
-  have h3 : ((diagGL fun i => δ ((Equiv.swap i₀ x)⁻¹ i) * (δ i ^ k)⁻¹ : GL (Fin 3) K) :
+  have h3 : ((Matrix.GeneralLinearGroup.diagonal fun i => δ ((Equiv.swap i₀ x)⁻¹ i) * (δ i ^ k)⁻¹ : GL (Fin 3) K) :
       Matrix (Fin 3) (Fin 3) K) = scalar (Fin 3) c := by
     rw [← h2, Units.val_mul, Units.val_mul, hc,
       ← (scalar_commute c (fun _ => Commute.all _ _) _).eq, Matrix.mul_assoc, Units.mul_inv,
       Matrix.mul_one]
   have hx' := congrFun (congrFun h3 x) x
   have hy' := congrFun (congrFun h3 y) y
-  rw [diagGL_coe, diagonal_apply_eq, scalar_apply, diagonal_apply_eq] at hx' hy'
+  rw [Matrix.GeneralLinearGroup.coe_diagonal_apply, diagonal_apply_eq, scalar_apply, diagonal_apply_eq] at hx' hy'
   rw [Equiv.swap_inv, Equiv.swap_apply_right] at hx'
   rw [Equiv.swap_inv, Equiv.swap_apply_of_ne_of_ne hy hxy'.symm] at hy'
   apply hi₀ x hx
@@ -135,7 +136,7 @@ theorem ggTorusNoLineTwoKX_projectiveSL_of_lift [Finite K] [CharP K 2] (h3 : 3 �
     rw [hB a]
     exact ⟨a, rfl⟩
   have hperfSL : commutator (SpecialLinearGroup (Fin 3) K) = ⊤ :=
-    (CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect le_rfl).commutator_eq_top
+    (ClassicalModels.specialLinear_isPerfect_of_three_le le_rfl).commutator_eq_top
   have hS3 : ∀ (a : A) (g : SpecialLinearGroup (Fin 3) K),
       (a : MulAut L') (φ g) = φ (CatalogueBHigherLinearAction.slConjugation 3 K (B a) g) := by
     intro a
@@ -158,10 +159,10 @@ theorem ggTorusNoLineTwoKX_projectiveSL_of_lift [Finite K] [CharP K 2] (h3 : 3 �
     have hcube : ∀ (a : A) (i j : Fin 3), δ a i ^ 3 = δ a j ^ 3 := by
       intro a i j
       obtain ⟨u, hu⟩ := hGp.pow_scalar (B a) (hBG a)
-      have h1 : diagGL (δ a ^ 3) = diagGL (fun _ : Fin 3 => u) := by
+      have h1 : Matrix.GeneralLinearGroup.diagonal (δ a ^ 3) = Matrix.GeneralLinearGroup.diagonal (fun _ : Fin 3 => u) := by
         rw [map_pow, ← hδ a, conj_pow, hu, ← scalar_mul_comm u A₀, mul_inv_cancel_right,
           diagGL_const]
-      have h2 := diagGL_injective h1
+      have h2 := Matrix.GeneralLinearGroup.diagonal_injective h1
       exact (congrFun h2 i).trans (congrFun h2 j).symm
     refine ⟨{n | ∃ σ : Equiv.Perm (Fin 3), n = φ (weylSL A₀ σ)}, ?_, ?_⟩
     ·
@@ -171,7 +172,7 @@ theorem ggTorusNoLineTwoKX_projectiveSL_of_lift [Finite K] [CharP K 2] (h3 : 3 �
       have hn : φ (weylSL A₀ σ) * (a (φ (weylSL A₀ σ)))⁻¹ = φ E := by
         rw [show a = ((⟨a, ha⟩ : A) : MulAut L') from rfl, hS3 ⟨a, ha⟩, hE, map_mul, map_inv]
       have hEgl : A₀ * SpecialLinearGroup.toGL E * A₀⁻¹ =
-          diagGL fun i => δ ⟨a, ha⟩ (σ⁻¹ i) * (δ ⟨a, ha⟩ i ^ (1 : ℤ))⁻¹ := by
+          Matrix.GeneralLinearGroup.diagonal fun i => δ ⟨a, ha⟩ (σ⁻¹ i) * (δ ⟨a, ha⟩ i ^ (1 : ℤ))⁻¹ := by
         rw [← conj_weylGL_mul (hδ ⟨a, ha⟩) σ 1, hE, map_mul, map_inv,
           CatalogueBHigherLinearAction.toGL_slConjugation, toGL_weylSL, zpow_one]
         group
@@ -210,7 +211,7 @@ theorem ggTorusNoLineTwoKX_projectiveSL_of_lift [Finite K] [CharP K 2] (h3 : 3 �
         refine isReg_of_conjMatrix_eq_diagonal (A := A₀)
           (r := fun i => ((δ ⟨a₀, ha₀⟩ i : Kˣ) : K)) ?_ fun i j hij => hδinj (Units.ext hij)
         have h1 := congrArg (fun g : GL (Fin 3) K => (g : Matrix (Fin 3) (Fin 3) K)) (hδ ⟨a₀, ha₀⟩)
-        simp only [Units.val_mul, diagGL_coe] at h1
+        simp only [Units.val_mul, Matrix.GeneralLinearGroup.coe_diagonal_apply] at h1
         exact h1
       · right
         have hconst : ∃ i j, δ ⟨a₀, ha₀⟩ i ≠ δ ⟨a₀, ha₀⟩ j := by

@@ -8,6 +8,7 @@ public import CFSG.Quasithin.Background.HParabQW
 public import CFSG.Quasithin.Background.B6Sections
 public import CFSG.Quasithin.Background.HMathieuO2Data
 public import CFSG.Quasithin.Background.HModelTransp
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -32,12 +33,6 @@ theorem sq_eq_one_of_equiv {V : Type*} [CommGroup V] {n : ℕ} (e : V ≃* Wn n)
 theorem card_of_equiv {V : Type*} [CommGroup V] {n : ℕ} (e : V ≃* Wn n) : Nat.card V = 2 ^ n :=
   (Nat.card_congr e.toEquiv).trans (natCard_Wn n)
 
-theorem card_eq_of_isElemAbelian2 {V : Type*} [CommGroup V] [Finite V] {X : Subgroup (MulAut V)}
-    (hXe : IsElemAbelian2 X) : Nat.card ↥X = 2 ^ rk ↥X := by
-  have : Finite (MulAut V) := finite_mulAut_z (V := V)
-  exact card_eq_two_pow_of_isPGroup
-    (isPGroup_two_of_sq_eq_one fun x => Subtype.ext (hXe.2 x x.2))
-
 theorem luRow_L34 {V : Type} [CommGroup V] [Finite V]
     {H X : Subgroup (MulAut V)} (hXN : X ≤ Subgroup.normalizer (H : Set (MulAut V)))
     (hXe : IsElemAbelian2 X) (h : BinaryNineTensor H ⊤ ⊥ 1) (hX : rk ↥X = 4)
@@ -48,7 +43,7 @@ theorem luRow_L34 {V : Type} [CommGroup V] [Finite V]
         ⊤ ⊥ 5) ∧ Nat.card V = 2 ^ 9 := by
   obtain ⟨e₀, he₀⟩ := exists_equiv_w9 h
   have hV : ∀ v : V, v ^ 2 = 1 := sq_eq_one_of_equiv e₀
-  have hXc : Nat.card ↥X = 2 ^ 4 := hX ▸ card_eq_of_isElemAbelian2 hXe
+  have hXc : Nat.card ↥X = 2 ^ 4 := hX ▸ B1.card_elemAbelian hXe
   have hfXc : Nat.card ↥(fixV X) = 2 ^ 4 := hfX ▸ card_eq_two_pow hV (fixV X)
   have hX'N := map_le_normalizer_congrHom e₀ hXN
   rw [he₀] at hX'N
@@ -82,7 +77,7 @@ theorem luRow_M22
   obtain ⟨e₀, -⟩ := code22_std h
   have hV : ∀ v : V, v ^ 2 = 1 := sq_eq_one_of_equiv e₀
   have hVc : Nat.card V = 2 ^ 10 := card_of_equiv e₀
-  have hXc : Nat.card ↥X = 2 ^ 5 := hX ▸ card_eq_of_isElemAbelian2 hXe
+  have hXc : Nat.card ↥X = 2 ^ 5 := hX ▸ B1.card_elemAbelian hXe
   have hrk : rk V = 10 := by
     unfold rk
     rw [hVc, Nat.padicValNat_def, Nat.multiplicity_prime_pow]

@@ -4,6 +4,11 @@ public import CFSG.GH74.GLS.Stage1.Thm3.Sec7.LeafBal
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2PerfectSubnormal
 public import CFSG.GroupTheory.ABGLocalTools.SL2FieldAut
 public import CFSG.CharacterTheory.Semidihedral.ProjectiveSL2Cover
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -29,10 +34,10 @@ theorem exists_fixed_of_involutive_odd {α : Type} [Finite α] (hα : Odd (Nat.c
     ext x
     show f (f x) = x
     exact hf x
-  have hdvd := Equiv.Perm.two_dvd_card_support hσ2
-  have hsupp : σ.support = Finset.univ := by
+  have hdvd := Equiv.Perm.two_dvd_card_supportFinset hσ2
+  have hsupp : σ.supportFinset = Finset.univ := by
     ext x
-    simp only [Equiv.Perm.mem_support, Finset.mem_univ, iff_true]
+    simp only [Equiv.Perm.mem_supportFinset_iff, Finset.mem_univ, iff_true]
     exact hcon x
   rw [hsupp, Finset.card_univ] at hdvd
   rw [Nat.card_eq_fintype_card] at hα
@@ -132,7 +137,7 @@ theorem center_hat {K : Subgroup G} {F : Type} [Field F]
   have hne : hatMk K ⟨t, ht⟩ ≠ 1 := by
     intro h
     have hmem : t ∈ pPrimeCoreOf 2 K := (hatMk_eq_one_iff K ⟨t, ht⟩).1 h
-    have hodd := TwoThin.card_pPrimeCoreOf_odd K
+    have hodd := Stage2.Signalizer.L52Two.odd_card_O K
     have hord : orderOf t = 2 := orderOf_eq_prime (by simpa [pow_two] using ht2) ht1
     have := Subgroup.orderOf_dvd_natCard (pPrimeCoreOf 2 K) hmem
     rw [hord] at this
@@ -158,22 +163,12 @@ theorem center_hat {K : Subgroup G} {F : Type} [Field F]
   · left; exact e.injective (h.trans (map_one e).symm)
   · right; exact e.injective (h.trans het.symm)
 
-omit [Finite G] in
-theorem mem_center_of_conj_eq_one' {Q : Type} [Group Q] {c : Q} (h : MulAut.conj c = 1) :
-    c ∈ Subgroup.center Q := by
-  rw [Subgroup.mem_center_iff]
-  intro x
-  have := congrArg (fun ρ : MulAut Q => ρ x) h
-  simp only [MulAut.conj_apply, MulAut.one_apply] at this
-  calc x * c = (c * x * c⁻¹) * c := by rw [this]
-    _ = c * x := by group
-
 theorem split_center {K : Subgroup G} {F : Type} [Field F]
     (e : Hat K ≃* Matrix.SpecialLinearGroup (Fin 2) F) {t : G} (ht : t ∈ K) (ht2 : t * t = 1)
     (ht1 : t ≠ 1) (htc : ∀ x ∈ K, t * x = x * t) {a : G} (ha : a ∈ K)
     (hc : MulAut.conj (hatMk K ⟨a, ha⟩) = 1) :
     ∃ ε ∈ zpowers t, ∃ o ∈ pPrimeCoreOf 2 K, a = ε * o := by
-  rcases center_hat e ht ht2 ht1 htc _ (mem_center_of_conj_eq_one' hc) with hh | hh
+  rcases center_hat e ht ht2 ht1 htc _ (ii4_mem_center_of_conj_eq_one hc) with hh | hh
   · exact ⟨1, one_mem _, a, (hatMk_eq_one_iff K ⟨a, ha⟩).1 hh, by simp⟩
   · refine ⟨t, mem_zpowers t, t⁻¹ * a, ?_, by group⟩
     exact hatMk_mul_inv_eq_one ht ha hh.symm
@@ -219,7 +214,7 @@ theorem K_le_N₂ : A₁ ⊔ A₂ ≤ normalizer (A₂ : Set G) := sup_le h.A₁
 
 omit [Finite G] in
 theorem decomp {k : G} (hk : k ∈ A₁ ⊔ A₂) : ∃ a₁ ∈ A₁, ∃ a₂ ∈ A₂, k = a₁ * a₂ :=
-  A.mem_sup_of_le_normalizer h.A₁_le_N₂ hk
+  mem_sup_of_normalizer h.A₁_le_N₂ hk
 
 omit [Finite G] in
 theorem swap₁ {x : G} (hx : x ∈ A₁) : z * x * z⁻¹ ∈ A₂ := by
@@ -293,8 +288,8 @@ theorem ker_form {F₁ F₂ : Type} [Field F₁] [Field F₂] (e₁ : Hat A₁ �
     rw [← h.phi₁_prod ha₁ ha₂]; exact (phi_eq_one_iff A₁ _).2 hy1
   have h2 : MulAut.conj (hatMk A₂ ⟨a₂, ha₂⟩) = 1 := by
     rw [← h.phi₂_prod ha₁ ha₂]; exact (phi_eq_one_iff A₂ _).2 hy2
-  have htc₁ : ∀ x ∈ A₁, t * x = x * t := fun x hx => h.tcomm x (mem_sup_left hx)
-  have htc₂ : ∀ x ∈ A₂, t * x = x * t := fun x hx => h.tcomm x (mem_sup_right hx)
+  have htc₁ : ∀ x ∈ A₁, t * x = x * t := fun x hx => h.tcomm x (Subgroup.mem_sup_left hx)
+  have htc₂ : ∀ x ∈ A₂, t * x = x * t := fun x hx => h.tcomm x (Subgroup.mem_sup_right hx)
   obtain ⟨ε₁, hε₁, o₁, ho₁, rfl⟩ := split_center e₁ h.tA₁ h.t_sq h.t_ne htc₁ ha₁ h1
   obtain ⟨ε₂, hε₂, o₂, ho₂, rfl⟩ := split_center e₂ h.tA₂ h.t_sq h.t_ne htc₂ ha₂ h2
   refine ⟨ε₁ * ε₂, mul_mem hε₁ hε₂, o₁ * o₂, mul_mem (h.Ohat₁ ho₁) (h.Ohat₂ ho₂), ?_⟩
@@ -314,7 +309,7 @@ theorem comm_le_of_central {c : G} {N L : Subgroup G} (hcN : ∀ n ∈ N, c * n 
     (hnorm : c ∈ normalizer (N : Set G)) (hLM : L ≤ zpowers c ⊔ N) : ⁅L, L⁆ ≤ N := by
   have hnorm' : zpowers c ≤ normalizer (N : Set G) := zpowers_le.2 hnorm
   have hsplit : ∀ a ∈ L, ∃ u ∈ zpowers c, ∃ n ∈ N, a = u * n := fun a ha =>
-    A.mem_sup_of_le_normalizer hnorm' (hLM ha)
+    mem_sup_of_normalizer hnorm' (hLM ha)
   have hcen : ∀ u ∈ zpowers c, ∀ x ∈ zpowers c ⊔ N, u * x = x * u := by
     intro u hu x hx
     have hle : zpowers c ⊔ N ≤ centralizer ({u} : Set G) := by
@@ -335,18 +330,12 @@ theorem comm_le_of_central {c : G} {N L : Subgroup G} (hcN : ∀ n ∈ N, c * n 
   obtain ⟨u, hu, n, hn, rfl⟩ := hsplit a ha
   obtain ⟨v, hv, m, hm, rfl⟩ := hsplit b hb
   have hvm : v * m ∈ zpowers c ⊔ N := mul_mem_sup hv hm
-  rw [comm_mul_left_central (hcen u hu n (mem_sup_right hn)) (hcen u hu _ hvm),
-    comm_mul_right_central (hcen v hv n (mem_sup_right hn)) (hcen v hv m (mem_sup_right hm))]
+  rw [comm_mul_left_central (hcen u hu n (Subgroup.mem_sup_right hn)) (hcen u hu _ hvm),
+    b15_S4C_commutator_mul_right (hcen v hv n (Subgroup.mem_sup_right hn)) (hcen v hv m (Subgroup.mem_sup_right hm))]
   have : ⁅n, m⁆ = n * m * n⁻¹ * m⁻¹ := rfl
   show ⁅n, m⁆ ∈ N
   rw [this]
   exact N.mul_mem (N.mul_mem (N.mul_mem hn hm) (N.inv_mem hn)) (N.inv_mem hm)
-
-omit [Finite G] in
-theorem subgroupOf_perfect {I Y : Subgroup G} (hIY : I ≤ Y) (h : ⁅I, I⁆ = I) :
-    ⁅I.subgroupOf Y, I.subgroupOf Y⁆ = I.subgroupOf Y := by
-  apply Subgroup.map_injective Y.subtype_injective
-  rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hIY, h]
 
 namespace Diag31
 
@@ -404,7 +393,7 @@ theorem t_normalizes_O : t ∈ normalizer (O : Set G) := by
   · intro hx; rw [hcomm x hx]; exact hx
   · intro hx
     have hxK : t * x * t⁻¹ ∈ A₁ ⊔ A₂ := h.OK hx
-    have htK : t ∈ A₁ ⊔ A₂ := mem_sup_left h.tA₁
+    have htK : t ∈ A₁ ⊔ A₂ := Subgroup.mem_sup_left h.tA₁
     have hx' : x ∈ A₁ ⊔ A₂ := by
       have : x = t⁻¹ * (t * x * t⁻¹) * t := by group
       rw [this]
@@ -484,15 +473,12 @@ section Inst
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem pLayerOf_le_self (X : Subgroup G) : pLayerOf 2 X ≤ X := sSup_le fun _ hL => hL.1
-
 theorem ivk_3_1b_diag (hII : II4_4_4_center) (h327 : IG_3_27) (h41 : Prop4_1) : IVK_3_1b_diag := by
   intro G _ _ z S K₁ K₂ h q hq hq5 hK₁ hK₂ t₁ ht₁C ht₁o hconj hswap g hg k hk
   have hM := m4_of_std hII h
   have hz2 := h.orderOf_z
-  have hzsq : z * z = 1 := mul_self_eq_one_of_orderOf_eq_two hz2
-  have ht₁sq : t₁ * t₁ = 1 := mul_self_eq_one_of_orderOf_eq_two ht₁o
+  have hzsq : z * z = 1 := mul_self_of_orderOf_eq_two hz2
+  have ht₁sq : t₁ * t₁ = 1 := mul_self_of_orderOf_eq_two ht₁o
   have hzi : z⁻¹ = z := inv_eq_of_mul_eq_one_right hzsq
   have hint₁ : IsIntrinsic t₁ (conjugate K₁ g) := by
     have := isIntrinsic_cj hg (intrinsic_of_comp hM h (Or.inl rfl))
@@ -502,7 +488,7 @@ theorem ivk_3_1b_diag (hII : II4_4_4_center) (h327 : IG_3_27) (h41 : Prop4_1) : 
     rwa [cj_eq_conjugate] at this
   have hA₁ := hint₁.1
   have hA₂ := hint₂.1
-  have hAne : conjugate K₁ g ≠ conjugate K₂ g := fun he => h.ne (conjugate_inj he)
+  have hAne : conjugate K₁ g ≠ conjugate K₂ g := fun he => h.ne (ASVolI.burnsideI25b_conjugate_inj he)
   have hcs₁ : conjugate K₁ g ≤ cSec (conjugate K₂ g) := le_cSec_of_ne hA₁ hA₂ hAne
   have hcs₂ : conjugate K₂ g ≤ cSec (conjugate K₁ g) := le_cSec_of_ne hA₂ hA₁ hAne.symm
   obtain ⟨hQ, -, hc⟩ := h41 G z S K₁ K₂ h
@@ -524,12 +510,12 @@ theorem ivk_3_1b_diag (hII : II4_4_4_center) (h327 : IG_3_27) (h41 : Prop4_1) : 
     rw [hcz₁, hcz₂, sup_comm]
   have hK'N₁ : conjugate K₁ g ⊔ conjugate K₂ g ≤ normalizer (conjugate K₁ g : Set G) :=
     sup_le le_normalizer (fun x hx => (hcs₂ hx).1)
-  have hoddO := TwoThin.card_pPrimeCoreOf_odd (conjugate K₁ g ⊔ conjugate K₂ g)
+  have hoddO := Stage2.Signalizer.L52Two.odd_card_O (conjugate K₁ g ⊔ conjugate K₂ g)
   have hD : Diag31 z t₁ (conjugate K₁ g) (conjugate K₂ g)
       (pPrimeCoreOf 2 (conjugate K₁ g ⊔ conjugate K₂ g)) :=
     { z_sq := hzsq
       t_sq := ht₁sq
-      t_ne := ne_one_of_orderOf_eq_two ht₁o
+      t_ne := fendel_ne_one ht₁o
       tA₁ := hint₁.2.2
       tA₂ := hint₂.2.2
       tcomm := fun x hx =>
@@ -539,7 +525,7 @@ theorem ivk_3_1b_diag (hII : II4_4_4_center) (h327 : IG_3_27) (h41 : Prop4_1) : 
       cs₁ := hcs₁
       cs₂ := hcs₂
       Oodd := hoddO
-      OK := TwoThin.pPrimeCoreOf_le _
+      OK := Stage2.Bender.Thm2.L128.pPrimeCoreOf_le _
       Oz := by
         intro o ho
         have h1 := pPrimeCoreOf_cmap z (conjugate K₁ g ⊔ conjugate K₂ g)
@@ -552,10 +538,10 @@ theorem ivk_3_1b_diag (hII : II4_4_4_center) (h327 : IG_3_27) (h41 : Prop4_1) : 
         exact h2
       Ocs₁ := by
         intro o ho
-        have hoK : o ∈ conjugate K₁ g ⊔ conjugate K₂ g := TwoThin.pPrimeCoreOf_le _ ho
+        have hoK : o ∈ conjugate K₁ g ⊔ conjugate K₂ g := Stage2.Bender.Thm2.L128.pPrimeCoreOf_le _ ho
         have hoN : o ∈ normalizer (conjugate K₁ g : Set G) := hK'N₁ hoK
         refine ⟨hoN, TwoThin.mem_normalizer_pPrimeCoreOf hoN, fun k hk => ?_⟩
-        have hkK : k ∈ conjugate K₁ g ⊔ conjugate K₂ g := mem_sup_left hk
+        have hkK : k ∈ conjugate K₁ g ⊔ conjugate K₂ g := Subgroup.mem_sup_left hk
         have h1 : ⁅k, o⁆ ∈ pPrimeCoreOf 2 (conjugate K₁ g ⊔ conjugate K₂ g) := by
           have : ⁅k, o⁆ = (k * o * k⁻¹) * o⁻¹ := rfl
           rw [this]
@@ -568,7 +554,7 @@ theorem ivk_3_1b_diag (hII : II4_4_4_center) (h327 : IG_3_27) (h41 : Prop4_1) : 
             pPrimeCoreOf 2 (conjugate K₁ g) :=
           le_pPrimeCoreOf' inf_le_left
             (fun x hx n hn => ⟨(conjugate K₁ g).mul_mem ((conjugate K₁ g).mul_mem hx hn.1)
-              ((conjugate K₁ g).inv_mem hx), TwoThin.pPrimeCoreOf_normalized _ (mem_sup_left hx) hn.2⟩)
+              ((conjugate K₁ g).inv_mem hx), TwoThin.pPrimeCoreOf_normalized _ (Subgroup.mem_sup_left hx) hn.2⟩)
             (Odd.of_dvd_nat hoddO (Subgroup.card_dvd_of_le inf_le_right))
         exact hNle ⟨h2, h1⟩
       Ohat₁ := by
@@ -595,7 +581,7 @@ theorem ivk_3_1b_diag (hII : II4_4_4_center) (h327 : IG_3_27) (h41 : Prop4_1) : 
     intro hzn
     have h1 : conjugate (conjugate K₁ g) z = conjugate K₁ g := by
       rw [← cj_eq_conjugate]; exact M.cj_eq_iff_normalizer.2 hzn
-    exact h.ne (conjugate_inj (h1.symm.trans hzint.1))
+    exact h.ne (ASVolI.burnsideI25b_conjugate_inj (h1.symm.trans hzint.1))
   obtain ⟨hI, -⟩ := h327 G h.simple t₁ z ht₁o hz2 hcomm (conjugate K₁ g) hint₁ hzn
   obtain ⟨hIY', hI2⟩ := TwoThin.isPCompIn_two_iff.1 hI
   have hIperf : ⁅IDiag z (conjugate K₁ g), IDiag z (conjugate K₁ g)⁆ = IDiag z (conjugate K₁ g) :=
@@ -604,7 +590,7 @@ theorem ivk_3_1b_diag (hII : II4_4_4_center) (h327 : IG_3_27) (h41 : Prop4_1) : 
   have hIY : IDiag z (conjugate K₁ g) ≤ Diag31.Yz z (conjugate K₁ g) (conjugate K₂ g) := by
     unfold IDiag
     rw [hzint.1]
-    exact (pLayerOf_le_self _).trans (le_of_eq (inf_comm _ _))
+    exact (Stage2.Final.Thm6.L2011.pLayerOf_le_H _).trans (le_of_eq (inf_comm _ _))
   have hYY' : Diag31.Yz z (conjugate K₁ g) (conjugate K₂ g) ≤
       centralizer ({t₁} : Set G) ⊓ centralizer ({z} : Set G) := fun x hx =>
     ⟨Subgroup.mem_centralizer_singleton_iff.2 (hD.tcomm x hx.1).symm, hx.2⟩

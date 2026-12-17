@@ -11,15 +11,6 @@ namespace CFSG.Quasithin.Stroth
 open CFSG.Open CFSG.Quasithin CFSG.Quasithin.H Matrix
 open scoped Matrix
 
-private theorem one_le_k_of_natCard_eq_sq {K : Type} [Field K] [Finite K] {k : ℕ}
-    (hK : Nat.card K = (2 ^ k) ^ 2) : 1 ≤ k := by
-  rcases Nat.eq_zero_or_pos k with rfl | hk
-  · exfalso
-    have h2 : 1 < Nat.card K := Finite.one_lt_card (α := K)
-    simp only [pow_zero, one_pow] at hK
-    omega
-  · exact hk
-
 private theorem exists_units_orderOf_eq_bar_inv {K : Type} [Field K] [Finite K] [CharP K 2]
     {k n : ℕ} (hK : Nat.card K = (2 ^ k) ^ 2) (hnq : n ∣ 2 ^ k + 1) :
     ∃ μ : Kˣ, orderOf μ = n ∧
@@ -187,7 +178,7 @@ theorem exists_su3Anti_torus_and_block {K : Type} [Field K] [Finite K] [CharP K 
         ((w ^ d : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *ᵥ v = v → v = 0) ∧
       y ∈ su3Anti K k ∧ y ^ 3 = 1 ∧ Commute y w ∧
       y ∉ Subgroup.normalizer (CFSG.Quasithin.H.SU3.ujSub k K : Set (GL (Fin 3) K)) := by
-  have hk : 1 ≤ k := one_le_k_of_natCard_eq_sq hK
+  have hk : 1 ≤ k := StandardType.ClassicalPosition.fePSU_f_pos hK
   obtain ⟨μ, hμ, hbar⟩ := exists_units_orderOf_eq_bar_inv hK hnq
   let w : GL (Fin 3) K := CFSG.Quasithin.H.SU3.torJ k μ
   have hwL : w ∈ su3Anti K k := by

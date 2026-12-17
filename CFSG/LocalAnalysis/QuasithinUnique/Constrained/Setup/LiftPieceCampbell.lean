@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.WreathGate6
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -9,11 +11,6 @@ namespace CFSG.QuasithinUnique.Setup.Lift.Piece
 open Subgroup CFSG.Open CFSG.Quasithin CFSG.Quasithin.BlueprintB2 CFSG.QuasithinUnique
   CFSG.QuasithinUnique.Setup CFSG.QuasithinUnique.Setup.Wreath CFSG.QuasithinUnique.Setup.Campbell
 open scoped commutatorElement
-
-theorem slPerm_apply_mulVec' {k : Type*} [Field k] (A : Matrix.SpecialLinearGroup (Fin 2) k)
-    (w : Fin 2 → k) : slPerm k A w = (A : Matrix (Fin 2) (Fin 2) k).mulVec w := by
-  rw [slPerm_apply, Matrix.SpecialLinearGroup.smul_def]
-  rfl
 
 theorem natQuotSetting_of_module {G : Type} [Group G] {k : Type} [Field k]
     {S P M W : Subgroup G} (hSyl : IsSylowTwoOf S P) (hnn : ¬ (S.subgroupOf P).Normal)
@@ -38,12 +35,12 @@ theorem natQuotSetting_of_module {G : Type} [Group G] {k : Type} [Field k]
   let φ : ↥(W.subgroupOf P) →* Multiplicative (Fin 2 → k) := ψ.comp e.toMonoidHom
   refine ⟨ρ', φ, ?_⟩
   refine
-    { sylow := Layer.isSylowTwoOf_subgroupOf_top' hSyl
+    { sylow := Quasithin.isSylowTwoOf_subgroupOf_top'' hSyl
       nonnormal := fun hn => hnn hn
       le_M := fun x hx => Subgroup.mem_subgroupOf.mpr (hSM (Subgroup.mem_subgroupOf.mp hx))
       M_lt := ?_
       M_max := ?_
-      reduced := isTwoReducedIn_top_of hred
+      reduced := C58.isTwoReducedIn_top_subgroupOf hred
       sl_le := ?_
       two_quot := ?_
       φ_surj := hψ.comp e.surjective
@@ -58,7 +55,7 @@ theorem natQuotSetting_of_module {G : Type} [Group G] {k : Type} [Field k]
       have := Subgroup.map_mono (f := P.subtype) hRY
       rwa [Subgroup.map_subgroupOf_eq_of_le hSP] at this
     have hYP : Y.map P.subtype < P := by
-      refine lt_of_le_of_ne (map_subtype_le_self Y) fun heq => ?_
+      refine lt_of_le_of_ne (Subgroup.map_subtype_le Y) fun heq => ?_
       apply (lt_top_iff_ne_top.mp hY)
       refine top_unique fun x _ => ?_
       have hx : (x : G) ∈ Y.map P.subtype := by rw [heq]; exact x.2
@@ -74,7 +71,7 @@ theorem natQuotSetting_of_module {G : Type} [Group G] {k : Type} [Field k]
     exact ⟨0, by rw [pow_zero, pow_one]; exact (slGammaEquiv k (ϱ p)).2⟩
   · intro p v v' hv'
     have h1 := hψϱ p (e v) (e v') (by exact congrArg Subtype.val hv')
-    rw [hρ'apply, slPerm_apply_mulVec']
+    rw [hρ'apply, F6.PushS3.slPerm_apply_mulVec']
     exact h1
   · ext v
     have hL : (oddOrderSubgroup (⊤ : Subgroup ↥P)) = (oddOrderSubgroup P).subgroupOf P := by
@@ -85,10 +82,10 @@ theorem natQuotSetting_of_module {G : Type} [Group G] {k : Type} [Field k]
     · intro hv
       have h1 : e v ∈ ψ.ker := hv
       rw [hψker, Subgroup.mem_subgroupOf] at h1
-      exact (mem_centralizer_subgroupOf_iff (oddOrderSubgroup_le P) (v : ↥P)).mpr h1
+      exact (mem_centralizer_subgroupOf_iff_coe_mem (oddOrderSubgroup_le P) (v : ↥P)).mpr h1
     · intro hv
       show e v ∈ ψ.ker
       rw [hψker, Subgroup.mem_subgroupOf]
-      exact (mem_centralizer_subgroupOf_iff (oddOrderSubgroup_le P) (v : ↥P)).mp hv
+      exact (mem_centralizer_subgroupOf_iff_coe_mem (oddOrderSubgroup_le P) (v : ↥P)).mp hv
 
 end CFSG.QuasithinUnique.Setup.Lift.Piece

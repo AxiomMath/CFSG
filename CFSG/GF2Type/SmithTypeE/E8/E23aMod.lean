@@ -5,6 +5,8 @@ public import CFSG.GF2Type.SmithTypeE.E8.LeadFilt
 public import CFSG.SignalizerFunctorTheorem.NonLocalExc.Unipotent
 public import CFSG.LocalAnalysis.SeitzReduction.E7PilotQ2Neighbour
 public import CFSG.GF2Type.SmithTypeE.E8.PairNF
+import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesFour
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false
@@ -161,15 +163,13 @@ theorem single_mem_weightVec (a : Fin e7Data.d) : Finsupp.single a (1 : ZMod 2) 
   obtain ⟨hlt, g, hg⟩ := reach_single 30 a.1 (h a.1 a.2)
   exact ⟨g, hg⟩
 
-theorem zmod_two_cases : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
-
 theorem rootSubgroup_le_centralizer_of_commute (β : Fin (Tag.rank .E7) → ℤ)
     (g : ModGL .E7 (ZMod 2)) (h : pinnedX .E7 (ZMod 2) β 1 * g = g * pinnedX .E7 (ZMod 2) β 1) :
     rootSubgroup .E7 (ZMod 2) β ≤ Subgroup.centralizer ({g} : Set (ModGL .E7 (ZMod 2))) := by
   refine (Subgroup.closure_le _).2 ?_
   rintro _ ⟨c, rfl⟩
   rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
-  rcases zmod_two_cases c with rfl | rfl
+  rcases zmod2_cases c with rfl | rfl
   · rw [pinnedX_zero]
     exact Commute.one_left g
   · exact h
@@ -230,7 +230,7 @@ theorem perpLevi_le_of_forall_mem (I : Subgroup ↥(adjointGroup .E7 (ZMod 2)))
   have hsp : rootSpan .E7 (ZMod 2) (perpRoots .E7) ≤ I.map (adjointGroup .E7 (ZMod 2)).subtype := by
     refine iSup₂_le fun γ hγ => (Subgroup.closure_le _).2 ?_
     rintro _ ⟨c, rfl⟩
-    rcases zmod_two_cases c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · rw [pinnedX_zero]
       exact one_mem _
     · exact ⟨_, h γ hγ, rfl⟩
@@ -306,18 +306,18 @@ theorem rep_mem_V0 {d : ↥(adjointGroup .E7 (ZMod 2))} (hd : d ∈ perpLevi .E7
   rw [mem_V0_iff] at hv ⊢
   obtain ⟨hv1, hv2⟩ := hv
   refine ⟨?_, ?_⟩
-  · rw [← rep_mul_apply, ← h1, rep_mul_apply, hv1]
-  · rw [← rep_mul_apply, ← h2, rep_mul_apply, hv2]
+  · rw [← F.rep_mul_apply, ← h1, F.rep_mul_apply, hv1]
+  · rw [← F.rep_mul_apply, ← h2, F.rep_mul_apply, hv2]
 
 @[expose] def fixV0 : Subgroup ↥(perpLevi .E7 (ZMod 2)) where
   carrier := {d | ∀ v ∈ V0, e7Rep56 (ZMod 2) (d : ↥(adjointGroup .E7 (ZMod 2))) v = v}
   one_mem' := fun v _ => by
     show e7Rep56 (ZMod 2) (1 : ↥(adjointGroup .E7 (ZMod 2))) v = v
-    exact rep_one_apply v
+    exact F.rep_one_apply v
   mul_mem' := fun {a b} ha hb v hv => by
     show e7Rep56 (ZMod 2) ((a : ↥(adjointGroup .E7 (ZMod 2))) * (b : ↥(adjointGroup .E7 (ZMod 2)))) v
       = v
-    rw [rep_mul_apply, hb v hv, ha v hv]
+    rw [F.rep_mul_apply, hb v hv, ha v hv]
   inv_mem' := fun {a} ha v hv => by
     have hw : e7Rep56 (ZMod 2) ((a⁻¹ : ↥(perpLevi .E7 (ZMod 2))) : ↥(adjointGroup .E7 (ZMod 2))) v
         ∈ V0 := rep_mem_V0 (a⁻¹).2 hv
@@ -325,7 +325,7 @@ theorem rep_mem_V0 {d : ↥(adjointGroup .E7 (ZMod 2))} (hd : d ∈ perpLevi .E7
     show e7Rep56 (ZMod 2) ((a : ↥(adjointGroup .E7 (ZMod 2)))⁻¹) v = v
     have h2 : e7Rep56 (ZMod 2) (a : ↥(adjointGroup .E7 (ZMod 2))) (e7Rep56 (ZMod 2)
         ((a : ↥(adjointGroup .E7 (ZMod 2)))⁻¹) v) = v := by
-      rw [← rep_mul_apply, mul_inv_cancel, rep_one_apply]
+      rw [← F.rep_mul_apply, mul_inv_cancel, F.rep_one_apply]
     exact h1.symm.trans h2
 
 theorem fixV0_normal : fixV0.Normal := ⟨fun n hn g v hv => by
@@ -334,11 +334,11 @@ theorem fixV0_normal : fixV0.Normal := ⟨fun n hn g v hv => by
   have h1 := hn _ hw
   show e7Rep56 (ZMod 2) ((g : ↥(adjointGroup .E7 (ZMod 2))) * (n : ↥(adjointGroup .E7 (ZMod 2))) *
     (g : ↥(adjointGroup .E7 (ZMod 2)))⁻¹) v = v
-  rw [rep_mul_apply, rep_mul_apply]
+  rw [F.rep_mul_apply, F.rep_mul_apply]
   have h1' : e7Rep56 (ZMod 2) (n : ↥(adjointGroup .E7 (ZMod 2))) (e7Rep56 (ZMod 2)
       ((g : ↥(adjointGroup .E7 (ZMod 2)))⁻¹) v) = e7Rep56 (ZMod 2)
       ((g : ↥(adjointGroup .E7 (ZMod 2)))⁻¹) v := h1
-  rw [h1', ← rep_mul_apply, mul_inv_cancel, rep_one_apply]⟩
+  rw [h1', ← F.rep_mul_apply, mul_inv_cancel, F.rep_one_apply]⟩
 
 abbrev e7n2 : Fin (Tag.rank .E7) := ⟨1, by decide⟩
 
@@ -380,11 +380,6 @@ theorem nWC_mul_pinnedElt_mul_inv (w : WeylGroup .E7) {β : Fin (Tag.rank .E7) �
   rw [hε1, one_mul] at h1
   exact h1
 
-theorem isRootInvol_pinnedElt {γ : Fin (Tag.rank .E7) → ℤ} (hγ : IsRoot .E7 γ) :
-    IsRootInvol (pinnedElt .E7 γ (1 : ZMod 2)) := by
-  obtain ⟨w, rfl⟩ := exists_smul_highRoot_eq (τ := .E7) (Or.inr (Or.inl rfl)) hγ
-  exact isConj_iff.2 ⟨nWC .E7 (ZMod 2) w, nWC_mul_xtheta_mul_inv w⟩
-
 theorem orderOf_ne_three_of_pos {β γ : Fin (Tag.rank .E7) → ℤ} (hβ : IsRoot .E7 β)
     (hβp : 0 < height β) (hγ : IsRoot .E7 γ) (hγp : 0 < height γ) :
     orderOf (pinnedElt .E7 β (1 : ZMod 2) * pinnedElt .E7 γ (1 : ZMod 2)) ≠ 3 := by
@@ -418,7 +413,7 @@ theorem exists_conj_opposite {r r' : ↥(adjointGroup .E7 (ZMod 2))} (hr : IsRoo
       (IsRoot.smul hβ v) hv2 ?_
     have e : pinnedElt .E7 (v • highRoot .E7) (1 : ZMod 2) * pinnedElt .E7 (v • β) (1 : ZMod 2) =
         MulAut.conj (nWC .E7 (ZMod 2) v * g₀⁻¹) (r * r') := by
-      rw [MulAut.conj_apply, hrg, hr'g, ← nWC_mul_xtheta_mul_inv v,
+      rw [MulAut.conj_apply, hrg, hr'g, ← F.nWC_mul_xtheta_mul_inv v,
         ← nWC_mul_pinnedElt_mul_inv v hβ]
       group
     rw [e, MulEquiv.orderOf_eq]

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67Core
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -13,37 +15,6 @@ section Iso
 
 variable {Y Y' : Type} [Group Y] [Group Y']
 
-theorem fixSub_congr (e : Y ≃* Y') (v : MulAut Y) :
-    (fixSub v).map e.toMonoidHom = fixSub (MulAut.congr e v) := by
-  ext y'
-  obtain ⟨y, rfl⟩ := e.surjective y'
-  constructor
-  · rintro ⟨c, hc, hce⟩
-    have hc' : v c = c := hc
-    have : e c = e y := hce
-    rw [mem_fixSub]
-    rw [← e.injective this] at *
-    simp [MulAut.congr_apply, hc']
-  · intro h
-    rw [mem_fixSub] at h
-    refine ⟨y, ?_, rfl⟩
-    show v y = y
-    have := congrArg e.symm h
-    simpa [MulAut.congr_apply] using this
-
-
-theorem mem_normalizer_map_equiv {G G' : Type} [Group G] [Group G'] (f : G ≃* G') {S : Subgroup G}
-    {g : G} (h : g ∈ normalizer (S : Set G)) :
-    f g ∈ normalizer ((S.map f.toMonoidHom : Subgroup G') : Set G') := by
-  rw [Subgroup.mem_normalizer_iff] at h ⊢
-  intro x'
-  obtain ⟨x, rfl⟩ := f.surjective x'
-  have e1 : f g * f x * (f g)⁻¹ = f (g * x * g⁻¹) := by simp
-  rw [e1]
-  have m1 : ∀ w : G, f w ∈ S.map f.toMonoidHom ↔ w ∈ S := fun w =>
-    Subgroup.mem_map_equiv (f := f) (K := S) (x := f w) |>.trans (by simp)
-  rw [m1, m1]
-  exact h x
 
 theorem N3Full.map_mulEquiv (e : Y ≃* Y') {V Z : Subgroup (MulAut Y)} (h : N3Full Y V Z) :
     N3Full Y' (V.map (MulAut.congr e).toMonoidHom) (Z.map (MulAut.congr e).toMonoidHom) := by
@@ -57,7 +28,7 @@ theorem N3Full.map_mulEquiv (e : Y ≃* Y') {V Z : Subgroup (MulAut Y)} (h : N3F
     ext y; simp [MulAut.conj_apply, MulAut.congr_apply]
   show MulAut.conj (e c) ∈ _
   rw [hconj]
-  exact mem_normalizer_map_equiv (MulAut.congr e) h1
+  exact s9g2_normalizer_map (MulAut.congr e) h1
 
 theorem N3Deriv.map_mulEquiv (e : Y ≃* Y') {V Z : Subgroup (MulAut Y)} (h : N3Deriv Y V Z) :
     N3Deriv Y' (V.map (MulAut.congr e).toMonoidHom) (Z.map (MulAut.congr e).toMonoidHom) := by
@@ -71,7 +42,7 @@ theorem N3Deriv.map_mulEquiv (e : Y ≃* Y') {V Z : Subgroup (MulAut Y)} (h : N3
     ext y; simp [MulAut.conj_apply, MulAut.congr_apply]
   show MulAut.conj (e c) ∈ _
   rw [hconj]
-  exact mem_normalizer_map_equiv (MulAut.congr e) h1
+  exact s9g2_normalizer_map (MulAut.congr e) h1
 
 theorem CF67CoreFull.of_mulEquiv [Finite Y] [Finite Y'] (e : Y ≃* Y') (h : CF67CoreFull Y') :
     CF67CoreFull Y := by
@@ -102,9 +73,6 @@ section Step
 
 variable {Y : Type} [Group Y]
 
-theorem mulAut_conj_conj (φ : MulAut Y) (a : Y) : φ * MulAut.conj a * φ⁻¹ = MulAut.conj (φ a) := by
-  ext y; simp [MulAut.conj_apply]
-
 theorem rstep_fix [Finite Y] {r : ℕ} {V Z : Subgroup (MulAut Y)}
     (hcen : Subgroup.center Y = ⊥) (h2 : N2Cfg Y r V Z) (h3 : N3Full Y V Z) {v : MulAut Y}
     (hv : v ∈ V) (hne : v ≠ 1) {Q : Subgroup Y} (hQle : Q ≤ fixSub v) (hQr : IsPGroup r ↥Q)
@@ -119,7 +87,7 @@ theorem rstep_fix [Finite Y] {r : ℕ} {V Z : Subgroup (MulAut Y)}
     Subgroup.mul_mem _ h1 (Subgroup.inv_mem _ hz)
   have h5 : MulAut.conj c * z * (MulAut.conj c)⁻¹ * z⁻¹ = MulAut.conj (c * z c⁻¹) := by
     have : z * (MulAut.conj c)⁻¹ * z⁻¹ = MulAut.conj (z c⁻¹) := by
-      have := mulAut_conj_conj z c⁻¹
+      have := mul_conj_mul_inv z c⁻¹
       simpa [map_inv] using this
     calc MulAut.conj c * z * (MulAut.conj c)⁻¹ * z⁻¹
         = MulAut.conj c * (z * (MulAut.conj c)⁻¹ * z⁻¹) := by group

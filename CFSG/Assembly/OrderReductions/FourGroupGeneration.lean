@@ -18,6 +18,7 @@ public import CFSG.Assembly.OrderReductions.InvariantSylow
 public import CFSG.Assembly.OrderReductions.FixedPointLifting
 public import CFSG.Assembly.OrderReductions.InvariantQuotient
 public import CFSG.Assembly.OrderReductions.PrimePart
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -281,7 +282,7 @@ theorem exists_common_invariant_sylow {group : Type*} [Group group] [Finite grou
       change Commute first_power.val second_power.val
       rw [← first_eq, ← second_eq]
       exact automorphisms_commute.zpow_zpow first_exponent second_exponent)
-  obtain ⟨sylow, invariant⟩ := CFSG.OrderReductions.InvariantSylow.exists_invariant_sylow_of_coprime
+  obtain ⟨sylow, invariant⟩ := exists_invariant
     2 prime prime_actor odd_group.not_two_dvd_nat action
   refine ⟨sylow, ?_, ?_⟩
   · have fixes := invariant (⟨first, Subgroup.mem_zpowers first⟩, 1)
@@ -300,7 +301,7 @@ theorem odd_fixedGeneration {group : Type*} [Group group] [Finite group]
     (commutes : ∀ element : group, first (second element) = second (first element)) :
     FixedGeneration first second := by
   intro subgroup first_fixed second_fixed product_fixed
-  apply CFSG.OrderReductions.PrimePart.eq_top_of_contains_sylow_for_every_prime
+  apply eq_top_of_forall_prime_sylow_le
   intro prime prime_is_prime
   have : Fact (Nat.Prime prime) := ⟨prime_is_prime⟩
   obtain ⟨sylow, first_invariant, second_invariant⟩ := exists_common_invariant_sylow

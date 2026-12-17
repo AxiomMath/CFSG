@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesNatural
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -38,10 +40,6 @@ section Field
 variable {F : Type*} [Field F] [Fintype F] [CharP F 2]
 variable {W : Type*} [AddCommGroup W] [Module (ZMod 2) W] [Finite W]
 
-theorem zmod_two_cases (c : ZMod 2) : c = 0 ∨ c = 1 := by
-  revert c
-  decide
-
 theorem card_endRing_le_of_finrank_eq_two {n : ℕ} (hn : 1 ≤ n) (hF : Fintype.card F = 2 ^ n)
     (ρ : Representation (ZMod 2) SL(2, F) W) [Fact ρ.IsIrreducible] (hnt : ∃ g, ρ g ≠ 1)
     {d : ℕ} (hD : Nat.card (EndRing ρ) = 2 ^ d) (hdim : Module.finrank (EndRing ρ) W = 2)
@@ -63,7 +61,7 @@ theorem card_endRing_le_of_finrank_eq_two {n : ℕ} (hn : 1 ≤ n) (hF : Fintype
         simp only [map_zero, Pi.zero_apply]
         exact R.zero_mem
       smul_mem' := fun c {x} hx a => by
-        rcases zmod_two_cases c with rfl | rfl
+        rcases zmod2_cases c with rfl | rfl
         · simp only [zero_smul, map_zero, Pi.zero_apply]
           exact R.zero_mem
         · simpa using hx a }

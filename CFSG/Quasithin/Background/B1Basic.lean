@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.D2Params
 public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
+import Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 public section
 
@@ -42,24 +43,13 @@ theorem IsFFStarMin.isFFStarOffender {X A : Subgroup (MulAut V)} (h : IsFFStarMi
 
 namespace B1
 
-theorem fixV_bot : fixV (⊥ : Subgroup (MulAut V)) = ⊤ := by
-  ext v
-  simp only [mem_fixV, Subgroup.mem_top, iff_true]
-  intro x hx
-  rw [Subgroup.mem_bot] at hx
-  rw [hx]
-  rfl
-
-theorem fixV_le_fixV {A B : Subgroup (MulAut V)} (h : B ≤ A) : fixV A ≤ fixV B :=
-  fun _ hv x hx => hv x (h hx)
-
 theorem card_fixV_pos [Finite V] (A : Subgroup (MulAut V)) : 0 < Nat.card (fixV A) :=
   Nat.card_pos
 
 theorem card_bot_mul_card_fixV [Finite V] :
     Nat.card (⊥ : Subgroup (MulAut V)) * Nat.card (fixV (⊥ : Subgroup (MulAut V))) =
       Nat.card V := by
-  rw [fixV_bot, Subgroup.card_bot, one_mul, Subgroup.card_top]
+  rw [S146zU.UF0.fixV_bot, Subgroup.card_bot, one_mul, Subgroup.card_top]
 
 theorem card_eq_index_mul [Finite V] (A : Subgroup (MulAut V)) :
     Nat.card V = (fixV A).index * Nat.card (fixV A) :=
@@ -289,7 +279,7 @@ theorem Bv_ne_bot [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {X A : Subgroup (MulAut
   have hc : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a := hA.2.2.1.1
   have hcard1 : Nat.card (Bv A v) = 1 := by rw [hbot, Subgroup.card_bot]
   have hcard2 : Nat.card (fixV (Bv A v)) = Nat.card V := by
-    rw [hbot, fixV_bot, Subgroup.card_top]
+    rw [hbot, S146zU.UF0.fixV_bot, Subgroup.card_top]
   have hrel : (Bv A v).relIndex A = Nat.card A := by
     have := relIndex_mul_card_Bv A v
     rwa [hcard1, mul_one] at this
@@ -585,3 +575,260 @@ theorem B1_7 [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {X : Subgroup (MulAut V)}
     exact hCA'
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.B15P4
+variable {V : Type*} [CommGroup V]
+
+public theorem cv_eq (v : V) (a : MulAut V) : B1.cv v a = a v * v⁻¹ := by
+  unfold B1.cv
+  rfl
+
+end CFSG.Quasithin.B15P4
+
+namespace CFSG.Quasithin.B15P4
+open scoped commutatorElement
+variable {V : Type*} [CommGroup V]
+
+public theorem _root_.CFSG.Quasithin.B3.conjAut_eq_map_conj (a : MulAut V) (K : Subgroup (MulAut V)) :
+    B1.conjAut a K = K.map (MulAut.conj a).toMonoidHom := by
+  ext x
+  rw [B1.mem_conjAut, Subgroup.mem_map_equiv]
+  simp
+
+end CFSG.Quasithin.B15P4
+
+namespace CFSG.Quasithin.C124.YL
+
+public theorem mem_normalizer_of_conjAut {W : Type*} [CommGroup W] {x : MulAut W}
+    {K : Subgroup (MulAut W)} (h : B1.conjAut x K = K) :
+    x ∈ Subgroup.normalizer (K : Set (MulAut W)) := by
+  refine Subgroup.mem_normalizer_iff.2 fun k => ?_
+  have h1 : x * k * x⁻¹ ∈ B1.conjAut x K ↔ k ∈ K := by
+    rw [B1.mem_conjAut]
+    simp [mul_assoc]
+  rw [h] at h1
+  exact h1.symm
+
+end CFSG.Quasithin.C124.YL
+
+namespace CFSG.Quasithin.B42L2
+variable {V : Type} [CommGroup V] [Finite V]
+
+public theorem _root_.CFSG.ASVolI.burnsideB49x_offender_card {G A : Subgroup (MulAut V)} (hA : IsFFStarOffender G A) :
+    Nat.card V ≤ Nat.card A * Nat.card (fixV A) := by
+  have h := hA.2.2.2 ⊥ bot_le
+  rwa [B1.card_bot_mul_card_fixV] at h
+
+end CFSG.Quasithin.B42L2
+
+namespace CFSG.Quasithin.B3
+
+public theorem ffJP_le {W : Type*} [CommGroup W] (P : Set (Subgroup (MulAut W))) (Y : Subgroup (MulAut W)) :
+    ffJP P Y ≤ Y :=
+  iSup_le fun _ => iSup_le fun _ => iSup_le fun h => h
+
+end CFSG.Quasithin.B3
+
+namespace CFSG.AGLEmbeddingD2.Tits.S3AmalgamBound
+open CFSG.Quasithin
+variable {W : Type*} [CommGroup W]
+
+public theorem map_commV_conjAut (g : MulAut W) (L : Subgroup (MulAut W)) :
+    (commV L).map g.toMonoidHom = commV (B1.conjAut g L) := by
+  unfold commV
+  rw [MonoidHom.map_closure]
+  congr 1
+  ext w
+  constructor
+  · rintro ⟨_, ⟨x, hx, v, rfl⟩, rfl⟩
+    refine ⟨g * x * g⁻¹, ?_, g v, ?_⟩
+    · rw [B1.mem_conjAut]; simpa [mul_assoc] using hx
+    · simp [mul_assoc]
+  · rintro ⟨y, hy, v, rfl⟩
+    rw [B1.mem_conjAut] at hy
+    refine ⟨_, ⟨g⁻¹ * y * g, hy, g⁻¹ v, rfl⟩, ?_⟩
+    simp [mul_assoc]
+
+end CFSG.AGLEmbeddingD2.Tits.S3AmalgamBound
+
+namespace CFSG.GroupTheory
+open CFSG.Quasithin
+variable {W : Type} [CommGroup W]
+
+public theorem _root_.CFSG.Quasithin.d321d_le_stabSub_fixV {N R : Subgroup (MulAut W)}
+    (hR : R ≤ Subgroup.normalizer (N : Set (MulAut W))) : R ≤ stabSub (fixV N) := by
+  intro r hr
+  have hN : N.map (MulAut.conj r).toMonoidHom = N :=
+    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hR hr)
+  have hH : (fixV N).map r.toMonoidHom = fixV N := by
+    rw [← CFSG.Quasithin.fixV_map_conj_eq N r, hN]
+  intro u
+  constructor
+  · intro hu
+    have hu' : r u ∈ (fixV N).map r.toMonoidHom := by rwa [hH]
+    have := (Subgroup.mem_map_equiv).mp hu'
+    simpa using this
+  · intro hu
+    have : r u ∈ (fixV N).map r.toMonoidHom := Subgroup.mem_map_of_mem r.toMonoidHom hu
+    rwa [hH] at this
+
+end CFSG.GroupTheory
+
+namespace CFSG.Quasithin.H13.A6.A6Tv
+open CFSG.Quasithin
+variable {V : Type*} [CommGroup V]
+
+public theorem conjAut_eq_iff {x : MulAut V} {B : Subgroup (MulAut V)} :
+    B1.conjAut x B = B ↔ x ∈ Subgroup.normalizer (B : Set (MulAut V)) := by
+  rw [Subgroup.mem_normalizer_iff]
+  constructor
+  · intro hx h
+    constructor
+    · intro hh
+      rw [← hx, B1.mem_conjAut]
+      simpa [mul_assoc] using hh
+    · intro hh
+      rw [← hx, B1.mem_conjAut] at hh
+      simpa [mul_assoc] using hh
+  · intro hx
+    ext y
+    rw [B1.mem_conjAut, hx (x⁻¹ * y * x)]
+    simp [mul_assoc]
+
+end CFSG.Quasithin.H13.A6.A6Tv
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC
+open CFSG.Quasithin
+variable {Ω : Type*} [CommGroup Ω]
+
+public theorem _root_.CFSG.Quasithin.H13.U3.GC137.conjAut_one_gc (K : Subgroup (MulAut Ω)) : B1.conjAut 1 K = K := by
+  ext x
+  simp [B1.mem_conjAut]
+
+end CFSG.LocalAnalysis.RankThreeTheoremC
+
+namespace CFSG.Quasithin.B513N
+variable {W : Type} [CommGroup W] [Finite W]
+
+public theorem _root_.CFSG.QuasithinUnique.B42A57.index_fixV_le {G A : Subgroup (MulAut W)} (hA : IsFFStarOffender G A) :
+    (fixV A).index ≤ Nat.card A := by
+  have h := hA.2.2.2 ⊥ bot_le
+  rw [B1.card_bot_mul_card_fixV, B1.card_eq_index_mul A] at h
+  exact Nat.le_of_mul_le_mul_right h Nat.card_pos
+
+end CFSG.Quasithin.B513N
+
+namespace CFSG.Quasithin.B69
+open scoped commutatorElement
+variable {V : Type} [CommGroup V] [Finite V]
+
+omit [Finite V] in
+public theorem _root_.CFSG.ASVolI.burnsideKF_conjAut_eq (g : MulAut V) (A : Subgroup (MulAut V)) :
+    B1.conjAut g A = A.map (MulAut.conj g).toMonoidHom := by
+  ext x
+  rw [B1.mem_conjAut, Subgroup.mem_map_equiv]
+  simp [MulAut.conj_symm_apply]
+
+end CFSG.Quasithin.B69
+
+namespace CFSG.Quasithin.B69
+open scoped commutatorElement
+variable {V : Type} [CommGroup V] [Finite V]
+
+omit [Finite V] in
+public theorem isFFStarMin_mono {X X' A : Subgroup (MulAut V)} (h : IsFFStarMin X A) (hAX' : A ≤ X')
+    (hXX' : X' ≤ X) : IsFFStarMin X' A := by
+  refine ⟨⟨hAX', h.1.2.1, h.1.2.2.1, h.1.2.2.2⟩, fun B hB hBA => ?_⟩
+  refine h.2 B ⟨hB.1.trans hXX', hB.2.1, hB.2.2.1, hB.2.2.2⟩ ?_
+  obtain ⟨⟨hB1, hB2, hB3⟩, ⟨hA1, hA2, hA3⟩, hle, heq⟩ := hBA
+  exact ⟨⟨hB1.trans hXX', hB2, hB3⟩, ⟨hA1.trans hXX', hA2, hA3⟩, hle, heq⟩
+
+end CFSG.Quasithin.B69
+
+namespace CFSG.LocalAnalysis.RankThreeUC.BlockData
+open CFSG.Quasithin
+variable {W : Type*} [CommGroup W] [Finite W]
+
+omit [Finite W] in
+public theorem conjAut_cube {g : MulAut W} (hg3 : g ^ 3 = 1) (L : Subgroup (MulAut W)) :
+    B1.conjAut g (B1.conjAut g (B1.conjAut g L)) = L := by
+  have h : g * g * g = 1 := by rw [← pow_three']; exact hg3
+  ext x
+  simp only [B1.mem_conjAut]
+  have e : g⁻¹ * (g⁻¹ * (g⁻¹ * x * g) * g) * g = (g * g * g)⁻¹ * x * (g * g * g) := by group
+  rw [e, h, inv_one, one_mul, mul_one]
+
+end CFSG.LocalAnalysis.RankThreeUC.BlockData
+
+namespace CFSG.Quasithin.H13.A6.A6Tv
+open CFSG.Quasithin
+variable {V : Type*} [CommGroup V]
+
+public theorem conjAut_inj {g : MulAut V} {A B : Subgroup (MulAut V)}
+    (h : B1.conjAut g A = B1.conjAut g B) : A = B := by
+  rw [← B1.conjAut_inv_conjAut g A, h, B1.conjAut_inv_conjAut]
+
+end CFSG.Quasithin.H13.A6.A6Tv
+
+namespace CFSG.Quasithin.EmptyFaithfulMultiple.L15412
+open CFSG.Quasithin
+variable {W : Type*} [CommGroup W]
+
+public theorem _root_.CFSG.Quasithin.H13.A6.A6Tv.conjAut_mul' (a b : MulAut W) (L : Subgroup (MulAut W)) :
+    B1.conjAut (a * b) L = B1.conjAut a (B1.conjAut b L) := by
+  rw [B3.conjAut_eq_map_conj, B3.conjAut_eq_map_conj, B3.conjAut_eq_map_conj, Subgroup.map_map]
+  congr 1
+
+end CFSG.Quasithin.EmptyFaithfulMultiple.L15412
+
+namespace CFSG.Quasithin.GE23
+variable {V : Type} [CommGroup V] [Finite V] {X : Subgroup (MulAut V)}
+
+omit [Finite V] in
+public theorem card_le_of_offender {X A : Subgroup (MulAut V)} (h : IsFFStarOffender X A) :
+    Nat.card V ≤ Nat.card A * Nat.card (fixV A) := by
+  have := h.card_le (bot_le : ⊥ ≤ A)
+  simpa [S146zU.UF0.fixV_bot, Subgroup.card_bot] using this
+
+end CFSG.Quasithin.GE23
+
+namespace CFSG.Quasithin.EmptyFaithfulMultiple.L15412
+open CFSG.Quasithin
+variable {W : Type*} [CommGroup W]
+
+public theorem conjAut_injective (g : MulAut W) : Function.Injective (B1.conjAut g) := by
+  intro A B h
+  rw [B3.conjAut_eq_map_conj, B3.conjAut_eq_map_conj] at h
+  exact Subgroup.map_injective (MulAut.conj g).injective h
+
+end CFSG.Quasithin.EmptyFaithfulMultiple.L15412
+
+namespace CFSG.Quasithin.EmptyFaithfulMultiple.FFL
+open CFSG.Quasithin
+variable {V : Type} [CommGroup V]
+
+public theorem le_normalizer_ffJ (X : Subgroup (MulAut V)) :
+    X ≤ Subgroup.normalizer (ffJ X : Set (MulAut V)) := by
+  have key : ∀ g ∈ X, ∀ j ∈ ffJ X, g * j * g⁻¹ ∈ ffJ X := by
+    intro g hg j hj
+    have hle : (ffJ X).map (MulAut.conj g).toMonoidHom ≤ ffJ X := by
+      unfold ffJ
+      rw [Subgroup.map_iSup]
+      refine iSup_le fun A => ?_
+      rw [Subgroup.map_iSup]
+      refine iSup_le fun hA => ?_
+      rintro _ ⟨a, ha, rfl⟩
+      refine B19.le_ffJ (B1.isFFStarOffender_conjAut hA hg) (B1.mem_conjAut.mpr ?_)
+      simpa [MulAut.conj_apply, mul_assoc] using ha
+    have := hle ⟨j, hj, rfl⟩
+    simpa [MulAut.conj_apply] using this
+  intro g hg
+  rw [Subgroup.mem_normalizer_iff]
+  intro j
+  refine ⟨key g hg j, fun h => ?_⟩
+  have := key g⁻¹ (X.inv_mem hg) _ h
+  simpa [mul_assoc] using this
+
+end CFSG.Quasithin.EmptyFaithfulMultiple.FFL

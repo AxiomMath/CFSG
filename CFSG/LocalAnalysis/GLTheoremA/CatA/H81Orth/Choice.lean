@@ -68,7 +68,7 @@ omit [Finite K] [FiniteDimensional K V] in
 theorem oddOrderIsometry_of_mem (hQ : (polarBilin Q).Nondegenerate) (hpK : (p : K) ≠ 0)
     {Pt : Subgroup ↥(orthDerived Q)} (hPt : IsElemAbelian p Pt) {a : ↥(orthDerived Q)}
     (ha : a ∈ Pt) : OddOrderIsometry Q p (a : V ≃ₗ[K] V) where
-  mem := orthDerived_le_orthogonalGroup' Q a.2
+  mem := StandardType.OmMv.orthDerived_le_O Q a.2
   pow_eq_one := by
     have := hPt.2 a ha
     exact congrArg Subtype.val this

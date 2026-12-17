@@ -102,3 +102,16 @@ theorem f112_pair_cases (L1 L2 : Subgroup G) :
   · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨h1, h2⟩))))
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.F112Crit
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem card_oTwoQuot_of_vS3 {L : Subgroup G} (h : VS3 L) : Nat.card (oTwoQuot ↥L) = 6 := by
+  obtain ⟨e⟩ := h
+  rw [Nat.card_congr e.toEquiv, Nat.card_perm]
+  simp [Nat.factorial]
+
+end CFSG.Quasithin.F112Crit

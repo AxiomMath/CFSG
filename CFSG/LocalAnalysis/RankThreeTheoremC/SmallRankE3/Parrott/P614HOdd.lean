@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614HRad
 import CFSG.Goldschmidt.Steps.G310Basic
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank627Lines
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -13,29 +16,6 @@ open CFSG.LocalAnalysis.RankThreeTheoremC CFSG.LocalAnalysis.RankThreeTheoremC.S
 open CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData (pElementSubgroup pElementSubgroup_le)
 
 variable {G : Type} [Group G] [Finite G] {P : Sylow 3 G} {M H S K : Subgroup G} {x z : G}
-
-theorem exists_conj_le_of_maximal {p : ℕ} [Fact p.Prime] {Y S T₀ : Subgroup G} (hSY : S ≤ Y)
-    (hS : IsPGroup p S)
-    (hmax : ∀ Q : Subgroup G, Q ≤ Y → IsPGroup p Q → S ≤ Q → Q = S) (hT₀Y : T₀ ≤ Y)
-    (hT₀ : IsPGroup p T₀) : ∃ g ∈ Y, ∀ t ∈ T₀, g⁻¹ * t * g ∈ S := by
-  let S' : Sylow p Y :=
-    { toSubgroup := S.subgroupOf Y
-      maximal_isPGroup := ⟨hS.comap_subtype, fun {Q} hQ hSQ => by
-        have hle : S ≤ Q.map Y.subtype := fun s hs => ⟨⟨s, hSY hs⟩, hSQ hs, rfl⟩
-        have h := hmax (Q.map Y.subtype) (map_subtype_le Q) (hQ.map _) hle
-        rw [← h]
-        exact (comap_map_eq_self_of_injective Y.subtype_injective Q).symm.le⟩ }
-  obtain ⟨P', hP'⟩ := (hT₀.comap_subtype (K := Y)).exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq Y S' P'
-  refine ⟨g, g.2, fun t ht => ?_⟩
-  have hmem : (⟨t, hT₀Y ht⟩ : Y) ∈ ((g • S' : Sylow p Y) : Subgroup Y) := by
-    rw [hg]
-    exact hP' ht
-  rw [Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem] at hmem
-  have h2 : (g⁻¹ * ⟨t, hT₀Y ht⟩ * g : Y) ∈ (S' : Subgroup Y) := by
-    simpa [MulAut.smul_def, MulAut.conj_apply] using hmem
-  have h3 : ((g⁻¹ * ⟨t, hT₀Y ht⟩ * g : Y) : G) ∈ S := h2
-  simpa using h3
 
 omit [Finite G] in
 theorem mem_normalizer_inf_kPar {g : G}
@@ -64,26 +44,26 @@ theorem mem_normalizer_pElementSubgroup {g : G}
     exact orderOf_injective (MulAut.conj c).toMonoidHom (MulAut.conj c).injective y
   have h1 := mem_normalizer_inf_kPar hg
   have h2 := mem_normalizer_inf_kPar (inv_mem hg)
-  exact mem_normalizer_closure (key g h1) (by simpa using key g⁻¹ h2)
+  exact mem_normalizer_closure_of (key g h1) (by simpa using key g⁻¹ h2)
 
 theorem le_pElementSubgroup_sup (hyp : Hyp P M x z H S) (h618 : Stage618 M H K z)
     {T₀ : Subgroup G} (hT₀ : T₀ ≤ kPar H S K) (hT₀2 : IsPGroup 2 T₀) :
     T₀ ≤ pElementSubgroup 2 (K ⊓ kPar H S K) ⊔ pCoreOf 2 H := by
   intro t ht
   have hO := pCoreOf_le_kPar (K := K) hyp
-  obtain ⟨k, hk, o, ho, rfl⟩ := exists_mul_of_mem_sup h618 (kPar_le_sup (hT₀ ht))
+  obtain ⟨k, hk, o, ho, rfl⟩ := exists_mul_of_mem_sup h618 (P614G.Ctx.kPar_le_KO (hT₀ ht))
   have hkP : k ∈ kPar H S K := by
     have h := mul_mem (hT₀ ht) (inv_mem (hO ho))
     rwa [mul_inv_cancel_right] at h
   obtain ⟨n, hn⟩ := hT₀2 ⟨k * o, ht⟩
   have htn : (k * o) ^ 2 ^ n = 1 := by simpa using congrArg Subtype.val hn
   have htN : k * o ∈ normalizer (pCoreOf 2 H : Set G) :=
-    sup_le_normalizer_pCoreOf h618 (kPar_le_sup (hT₀ ht))
-  obtain ⟨o', ho', h1⟩ := exists_mul_pow_eq htN (inv_mem ho) (2 ^ n)
+    sup_le_normalizer_pCoreOf h618 (P614G.Ctx.kPar_le_KO (hT₀ ht))
+  obtain ⟨o', ho', h1⟩ := pow_mul_mem_of_mem_normalizer htN (inv_mem ho) (2 ^ n)
   rw [mul_inv_cancel_right, htn, one_mul] at h1
-  obtain ⟨j, hj⟩ := exists_orderOf_eq_two_pow (isPGroup_pCoreOf 2 H) (h1 ▸ ho')
+  obtain ⟨j, hj⟩ := exists_orderOf_eq_two_pow (RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 H) (h1 ▸ ho')
   have hkX : k ∈ pElementSubgroup 2 (K ⊓ kPar H S K) := subset_closure ⟨⟨hk, hkP⟩, j, hj⟩
-  exact mul_mem (mem_sup_left hkX) (mem_sup_right ho)
+  exact mul_mem (Subgroup.mem_sup_left hkX) (Subgroup.mem_sup_right ho)
 
 theorem not_dvd_card_pElementSubgroup (hyp : Hyp P M x z H S) (h618 : Stage618 M H K z)
     (h3 : ¬ 3 ∣ Nat.card
@@ -137,14 +117,14 @@ theorem three_dvd_card_pElementSubgroup (hyp : Hyp P M x z H S) (h618 : Stage618
   have hBS : zpowers x ⊔ zpowers z ≤ normalizer (S : Set G) := hyp.optimal.maxInv.1.2.2
   have hBH : zpowers x ⊔ zpowers z ≤ H := hyp.optimal.ext.pair.le
   have hHN : H ≤ normalizer (K : Set G) ⊓ normalizer (pCoreOf 2 H : Set G) :=
-    le_inf h618.comp.normal (le_normalizer_pCoreOf 2 H)
+    le_inf h618.comp.normal (LieType.BorelTits.le_normalizer_pCoreOf 2 H)
   have hSX : S ≤ normalizer (X : Set G) := fun s hs =>
     mem_normalizer_pElementSubgroup ⟨hHN (hSH hs), le_normalizer hs⟩
   have hBX : zpowers x ⊔ zpowers z ≤ normalizer (X : Set G) := fun b hb =>
     mem_normalizer_pElementSubgroup ⟨hHN (hBH hb), hBS hb⟩
   have hY : ¬ 3 ∣ Nat.card (X ⊔ S : Subgroup G) := by
     intro h
-    have h1 := h.trans (card_sup_dvd_of_le_normalizer hSX)
+    have h1 := h.trans (card_sup_dvd_mul hSX)
     rcases (Nat.Prime.dvd_mul Nat.prime_three).1 h1 with h' | h'
     · exact hX h'
     · exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp
@@ -176,7 +156,7 @@ theorem three_dvd_card_pElementSubgroup (hyp : Hyp P M x z H S) (h618 : Stage618
     refine ⟨?_, ?_⟩
     · have h := hg t ht
       simpa using h
-    · have h := (mem_normalizer_iff.mp hgN t).mp (kPar_le_sup (hT₀ ht))
+    · have h := (mem_normalizer_iff.mp hgN t).mp (P614G.Ctx.kPar_le_KO (hT₀ ht))
       simpa using h
   have hdvd : Nat.card T₀ ∣ Nat.card (kRad H S K) := by
     rw [← card_map_of_injective (f := (MulAut.conj g⁻¹).toMonoidHom) (MulAut.conj g⁻¹).injective
@@ -184,8 +164,8 @@ theorem three_dvd_card_pElementSubgroup (hyp : Hyp P M x z H S) (h618 : Stage618
     exact card_dvd_of_le hconj
   have hc1 := relIndex_mul_card T₀ (K ⊔ pCoreOf 2 H)
   have hc2 := relIndex_mul_card (kRad H S K) (K ⊔ pCoreOf 2 H)
-  rw [inf_eq_left.mpr (hT₀.trans kPar_le_sup)] at hc1
-  rw [inf_eq_left.mpr kRad_le_sup] at hc2
+  rw [inf_eq_left.mpr (hT₀.trans P614G.Ctx.kPar_le_KO)] at hc1
+  rw [inf_eq_left.mpr P614G.Ctx.kRad_le_KO] at hc2
   obtain ⟨m, hm⟩ := hdvd
   have hpos : 0 < Nat.card T₀ := Nat.card_pos
   have hkey : (kRad H S K).relIndex (K ⊔ pCoreOf 2 H) * m = T₀.relIndex (K ⊔ pCoreOf 2 H) := by

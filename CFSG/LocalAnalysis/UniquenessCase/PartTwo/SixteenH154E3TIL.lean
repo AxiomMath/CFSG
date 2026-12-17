@@ -45,7 +45,7 @@ theorem s16h_e3_normalizer_lift (D : Data G) {V : Subgroup G} (hV : IsElemAbelia
     (D.T.subgroupOf (stabTil ⊥ V)).map (actTil ⊥ V hV)
   let B : Subgroup (MulAut (Vtil ⊥ V hV)) := Tbar ⊓ centSub Zt
   have hTbar : CFSG.ABGLocalTools.IsSylowOf 2 Tbar (Mbar D.M ⊥ V hV) :=
-    s16c7_isSylowOf_map hT' (actTil ⊥ V hV)
+    RankThreeUC.S15.kSecLift_isSylowOf_map hT' (actTil ⊥ V hV)
   obtain ⟨E, hEMbar, hE7, hEnc, hEnorm⟩ : ∃ E : Subgroup (MulAut (Vtil ⊥ V hV)),
       E ≤ Mbar D.M ⊥ V hV ∧ IsPGroup p E ∧ ¬ IsCyclic ↥E ∧
       E ≤ Subgroup.normalizer ((Tbar ⊓ centSub Zt : Subgroup _) : Set _) :=

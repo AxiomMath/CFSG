@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.C1PackS15207
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.EmptyFaithful.S152Stmts
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -19,7 +20,7 @@ theorem stageLemma15207_of_15203_F4 (h3 : StageLemma15203_F4) : StageLemma15207_
   have hunique : IsUniqueM (yOf152 T Mc M ⊔ T) M := by
     refine ⟨⟨hY₁.unique.1.1, sup_le hYM hTM⟩, fun M' hM' => ?_⟩
     exact hY₁.unique.2 M' ⟨hM'.1, hle.trans hM'.2⟩
-  have hSyl : IsSylowTwoOf T M := isSylowTwoOf_of_le151 hs.qtfe.sylow hTM
+  have hSyl : IsSylowTwoOf T M := isSylowTwoOf_of_isSylowTwo hs.qtfe.sylow hTM
   have hPT : pCoreOf 2 M ≤ T := pCoreOf_le_of_isSylowTwoOf hSyl
   have hP2 : IsPGroup 2 (pCoreOf 2 M) := pCoreOf_isPGroup 2 M
   have hPM : M ≤ Subgroup.normalizer (pCoreOf 2 M : Set G) := le_normalizer_pCoreOf 2 M
@@ -50,7 +51,7 @@ theorem stageLemma15207_of_15203_F4 (h3 : StageLemma15203_F4) : StageLemma15207_
       C1Pack153.pCoreOf_ne_bot_of_normal hCT le_sup_left hXn hX1 hXO.symm
     have hloc : IsTwoLocal (Subgroup.normalizer (pCoreOf 2 X : Set G)) :=
       ⟨pCoreOf 2 X, hne, pCoreOf_isPGroup 2 X, rfl⟩
-    obtain ⟨M', hM'max, hM'le⟩ := exists_maxTwoLocal_ge hloc
+    obtain ⟨M', hM'max, hM'le⟩ := H13.NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
     have hNle : Subgroup.normalizer (X : Set G) ≤ M' :=
       (normalizer_le_normalizer_pCoreOf (r := 2) X).trans hM'le
     have hM'eq : M' = M :=

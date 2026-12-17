@@ -6,7 +6,6 @@ public import CFSG.LocalAnalysis.StandardType.GGTablePThreeLow2Z
 public import CFSG.LocalAnalysis.StandardType.GGTablePThreeE6TwoCompLabCat
 import CFSG.LocalAnalysis.StandardType.KGCoverLift
 import CFSG.LocalAnalysis.StandardType.GGTCJDivLin
-public import Certificates.Certificate707002
 public import CFSG.LocalAnalysis.StandardType.GGTablePThreeE6TwoLeafComponent
 
 public section
@@ -32,7 +31,7 @@ theorem e6TwoLeaf_center_of_tableZ
   have hXc : commutator X = ⊤ := hmark.1
   obtain ⟨-, labD, hlabD, hrawD⟩ := hmark
   have htagD : labD.tag = .twE6 :=
-    e6TwoLeaf_rawDatum_elim_const'
+    GGDichotomy.rawDatum_elim_const
       (largeEvenRawDatum_mono (fun R _ I F h => h.2.2.elim fun _ hh => hh.1) hrawD)
   have hn1D : labD.n = 1 := by
     obtain ⟨-, lab1, hlab1, hraw1⟩ := hn
@@ -41,7 +40,7 @@ theorem e6TwoLeaf_center_of_tableZ
     have hHas : GGHasLabel labD (X ⧸ Subgroup.center X) :=
       largeEvenRawDatum_mono (fun R _ I F h => ⟨h.2.2.choose⟩) hrawD
     have hn1' : lab1.n < 2 :=
-      e6TwoLeaf_rawDatum_elim_const'
+      GGDichotomy.rawDatum_elim_const
         (largeEvenRawDatum_mono (fun R _ I F h => h.2.2.elim fun _ hh => hh) hraw1)
     have hle1 : 1 ≤ lab1.n := hlab1.1
     have heq1 : lab1.n = 1 := by omega
@@ -130,7 +129,7 @@ theorem e6TwoLeaf_center_of_tableZ
     QuotientGroup.liftEquiv (Subgroup.center ↥Jt) hg hgker
   obtain ⟨-, labc, hlabc, hrawc⟩ := hJmark
   have hpropc : labc.tag = .twA ∧ labc.rank = 2 ∧ labc.n = 3 :=
-    e6TwoLeaf_rawDatum_elim_const'
+    GGDichotomy.rawDatum_elim_const
       (largeEvenRawDatum_mono (fun R _ I F h => h.2.2.elim fun _ hh => hh) hrawc)
   have hmJt : LargeEvenMarking ↥Jt
       (fun lab _ _ _ _ _ => lab.tag = .twA ∧ lab.rank = 2 ∧ lab.n = 3 * labD.n) := by
@@ -335,28 +334,6 @@ theorem e6TwoLeaf_marking_E6_deg {X : Type} [Group X] {A : Subgroup (MulAut X)}
   refine largeEvenMarking_mono (fun lab R _ I F θ h hE6 => ?_) hD.2.2.2
   rw [h.1] at hE6
   exact absurd hE6 (by decide)
-
-theorem e6TwoLeaf_marking_tag
-    {X : Type} [Group X] (hX : commutator X = ⊤)
-    {A : Subgroup (MulAut X)} {δ : MulAut X} {J : Subgroup X}
-    (hD : DatumOn (fun t => t = .twE6) X A δ J) :
-    GGMarkingAll (K := X) (fun lab _ _ _ _ _ => LargeEvenSplit 3 lab → lab.tag = .twE6) := by
-  obtain ⟨-, lab0, hlab0, hraw0⟩ := hD.2.2.2
-  have htag0 : lab0.tag = .twE6 :=
-    e6TwoLeaf_rawDatum_elim_const'
-      (largeEvenRawDatum_mono (fun R _ I F h => h.2.2.elim fun _ hh => hh.1) hraw0)
-  have hHas0 : GGHasLabel lab0 (X ⧸ Subgroup.center X) :=
-    largeEvenRawDatum_mono (fun R _ I F h => ⟨h.2.2.choose⟩) hraw0
-  have hrigid : GGLabelRigidInput := ggLabelRigidInput_holds
-  intro P hP
-  obtain ⟨-, lab, hlab, hraw⟩ := hP
-  have hHas : GGHasLabel lab (X ⧸ Subgroup.center X) :=
-    largeEvenRawDatum_mono (fun R _ I F h => ⟨h.2.2.choose⟩) hraw
-  have hEq : lab0 = lab :=
-    eq_of_ggLabelIso_of_e6Tag (hrigid lab0 lab _ hlab0 hlab hHas0 hHas) (Or.inr htag0)
-  refine ⟨hX, lab, hlab, largeEvenRawDatum_mono ?_ hraw⟩
-  rintro R _ I F ⟨hs, hna, θ, hPθ⟩
-  exact ⟨hs, hna, θ, hPθ, fun _ => by rw [← hEq]; exact htag0⟩
 
 end CFSG.StandardType.TablePThreeKG
 

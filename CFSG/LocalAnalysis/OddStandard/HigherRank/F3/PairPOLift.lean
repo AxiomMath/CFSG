@@ -23,7 +23,7 @@ theorem HasPOmegaMember.lift (hC2 : POmegaPlusCentreExpTwo) {L Q : Type} [Group 
   obtain ⟨eZ⟩ := nonempty_quotient_center_equiv_of_central_cover ρ hρs hρk inferInstance
   obtain ⟨n, hn, hm⟩ := hJ.block.shape
   have hmJ : CFSG.Blueprint.LieModel (↥J ⧸ center ↥J) .POmegaPlus n 3 1 :=
-    ComponentClassification.GSThmB.OddQuot.lieModel_of_equiv eZ.symm hm
+    Blueprint.LieModel.of_mulEquiv eZ.symm hm
   have hsq : ∀ x ∈ center ↥J, x * x = 1 := hC2 ↥J hqs n hn hmJ
   have hZp : IsPGroup 2 ↥(center ↥J) := fun g => ⟨1, by
     rw [pow_one, pow_two]

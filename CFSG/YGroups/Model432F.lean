@@ -81,14 +81,6 @@ theorem rho432F_evalWord (w : List ℕ) :
   | nil => simp
   | cons c w ih => rw [evalWord_cons, map_mul, ih, hgen, evalWord_cons]
 
-private theorem evalWord_replicate_flatten_eq {G : Type*} [Group G] (g : ℕ → G) (w : List ℕ)
-    (n : ℕ) : evalWord g (List.replicate n w).flatten = (evalWord g w) ^ n := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [List.replicate_succ, List.flatten_cons, pow_succ', ← ih]
-    simp [evalWord, List.map_append, List.prod_append]
-
 @[expose] noncomputable def F432 : YGroup 4 3 2 :=
   (yGen 4 3 2 0 * yGen 4 3 2 5 * yGen 4 3 2 6 * yGen 4 3 2 7 * yGen 4 3 2 8 * yGen 4 3 2 9 *
     yGen 4 3 2 1) ^ 9
@@ -98,11 +90,11 @@ private theorem evalWord_replicate_flatten_eq {G : Type*} [Group G] (g : ℕ →
     yGen 4 3 2 8) ^ 9
 
 theorem F432_eq_evalWord : F432 = evalWord (yGen 4 3 2) F432Word := by
-  rw [F432Word, evalWord_replicate_flatten_eq, F432]
+  rw [F432Word, Y443.evalWord_replicate_flatten, F432]
   simp only [evalWord_cons, evalWord_nil, mul_one, mul_assoc]
 
 theorem F432Alt_eq_evalWord : F432Alt = evalWord (yGen 4 3 2) F432AltWord := by
-  rw [F432AltWord, evalWord_replicate_flatten_eq, F432Alt]
+  rw [F432AltWord, Y443.evalWord_replicate_flatten, F432Alt]
   simp only [evalWord_cons, evalWord_nil, mul_one, mul_assoc]
 
 theorem F432_mem_ker : F432 ∈ rho432F.ker := by

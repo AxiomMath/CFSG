@@ -108,7 +108,7 @@ theorem even_triality_coordinate_fields_fixed_four_group
   have hβρ : permLattice TwistTag.D4.perm β = β := by
     rw [hβdef, permLattice_single, perm_d4CentralIndex]
   refine ⟨FourGroup.isElementaryAbelian_kleinFourOf,
-    FourGroup.card_kleinFourOf (pinnedX_one_ne_one θ) (pinnedX_one_ne_one β)
+    FourGroup.card_kleinFourOf (HardMathSupport.Solomon.Coordinator.ChevQ.Star2313InAux.pinnedX_one_ne_one θ) (HardMathSupport.Solomon.Coordinator.ChevQ.Star2313InAux.pinnedX_one_ne_one β)
       (pinnedX_one_ne_pinnedX_one hθ hβ hθβ),
     FourGroup.kleinFourOf_le
       (pinnedX_one_mem_graphFixedRootGroup h2 σ hθ.1 hθ.2 permLattice_d4TrialityHighestRoot)

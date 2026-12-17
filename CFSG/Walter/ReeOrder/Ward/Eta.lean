@@ -111,8 +111,8 @@ theorem mult_of_res_eq {χ χ' : G → ℂ} (ε₀ : Subgroup.zpowers S.J → �
     simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul, res_apply]
     linear_combination hres h
   have hψ := S.ψ_mem hε₁ hθ
-  rw [← blocksInnerProduct_sub_left, hfun, blocksInnerProduct_smul_left,
-    blocksInnerProduct_sub_left, blocksInnerProduct_irr hψ₁ hψ, blocksInnerProduct_irr hψ₂ hψ]
+  rw [← Semidihedral.Principal.GL2OddKernel.ip_sub_left, hfun, Semidihedral.Principal.blocksInnerProduct_left_smul,
+    Semidihedral.Principal.GL2OddKernel.ip_sub_left, blocksInnerProduct_irr hψ₁ hψ, blocksInnerProduct_irr hψ₂ hψ]
 
 theorem exists_etaData (S : WardSetup G L q e) : Nonempty S.EtaData := by
   set H := Subgroup.centralizer ({S.J} : Set G) with hH

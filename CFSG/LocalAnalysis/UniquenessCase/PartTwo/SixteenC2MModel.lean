@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC2MMembers
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC2MPair
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -11,14 +12,6 @@ open CFSG.Quasithin CFSG.Open Subgroup
 
 private theorem s16c2m_perm_zero : ∀ a : Fin 3, ∃ lam : Equiv.Perm (Fin 3), lam 0 = a := by
   decide
-
-private theorem s16c2m_fin3_cases {P : Fin 3 → Prop} (h0 : P 0) (h1 : P 1) (h2 : P 2) :
-    ∀ n, P n := by
-  intro n
-  fin_cases n
-  · exact h0
-  · exact h1
-  · exact h2
 
 private theorem s16c2m_fix_of_endUnits {W : Type} [CommGroup W] {L : Subgroup (MulAut W)}
     {J : Subgroup W} (hE : Z391.EndUnitsTrivial L J) {τ : MulAut W}
@@ -151,13 +144,13 @@ private theorem s16c2m_model_core {W : Type} [CommGroup W] (hW : ∀ w : W, w ^ 
     ext x
     rfl
   have hzmap : ∀ n, (G3 0).map (z n).toMonoidHom = G3 n := by
-    refine s16c2m_fin3_cases ?_ ?_ ?_
+    refine forall_fin_three ?_ ?_ ?_
     · rw [hz0, hid, Subgroup.map_id]
     · rw [hz1, hζmap 0, hr0]
     · have h : (ζ' * ζ').toMonoidHom = ζ'.toMonoidHom.comp ζ'.toMonoidHom := rfl
       rw [hz2, h, ← Subgroup.map_map, hζmap 0, hr0, hζmap 1, hr1]
   have hzcomm : ∀ n, ∀ l ∈ L, z n * l = l * z n := by
-    refine s16c2m_fin3_cases ?_ ?_ ?_
+    refine forall_fin_three ?_ ?_ ?_
     · intro l _
       rw [hz0, one_mul, mul_one]
     · intro l hl
@@ -256,7 +249,7 @@ private theorem s16c2m_model_core {W : Type} [CommGroup W] (hW : ∀ w : W, w ^ 
   have hψz : ∀ (p : Fin 3) (u : ↥J) (j : Fin 3),
       (ψ (z p (u : W))).1 j = if j = p then 1 else u := by
     intro p u j
-    refine s16c2m_fin3_cases
+    refine forall_fin_three
       (P := fun p => (ψ (z p (u : W))).1 j = if j = p then 1 else u) ?_ ?_ ?_ p
     · have e : z 0 (u : W) = (u : W) * ζ' ((1 : ↥J) : W) := by
         rw [hz0' u]

@@ -169,11 +169,11 @@ theorem fuse_stdC (hP : TL4.TightBelowRPlus 3 n) (h : PerpHypS n Y R S t) {K' : 
   have hm₁ : L₁ ∈ liftFam (TwinDisc.secFam (Om R) c) := by
     have := satU_mem_liftFam (secImg_mem_secFam hKtq) (⟨hπtK, hJ₁L, hL₁⟩ :
       IsLiftOf (secImg (Om R) c (tightCore R)) L₁ (π tH))
-    rwa [TwinExitPf6.satU_eq_of_oddCore_eq_bot hO] at this
+    rwa [Q3DB.satU_three_eq_of_oddCentralizerFree hO] at this
   have hm₂ : L₂ ∈ liftFam (TwinDisc.secFam (Om R) c) := by
     have := satU_mem_liftFam (secImg_mem_secFam hK'tq) (⟨hπtK', hJ₂L, hL₂⟩ :
       IsLiftOf (secImg (Om R) c K') L₂ (π tH))
-    rwa [TwinExitPf6.satU_eq_of_oddCore_eq_bot hO'] at this
+    rwa [Q3DB.satU_three_eq_of_oddCentralizerFree hO'] at this
   have hhy := hypOmegaModU_liftFam hS.hyp.conjInvariant (Δ := TwinDisc.secFam (Om R) c)
   have hmulH : ∀ {u₁ u₂ u₃ : ↥(coreHull (Om R) c)},
       (((u₁ : ↥(Subgroup.centralizer ({c} : Set Y)))) : Y) *
@@ -194,8 +194,8 @@ theorem fuse_stdC (hP : TL4.TightBelowRPlus 3 n) (h : PerpHypS n Y R S t) {K' : 
     rw [← hcomm a ha b hb]; group
   have hcm' : ∀ a ∈ L₂, ∀ b ∈ L₁, b * a * b⁻¹ = a := fun a ha b hb => by
     rw [hcomm b hb a ha]; group
-  have hLC₁ : L₁ ≤ Subgroup.centralizer ({π tH} : Set _) := TwinEdge.isSubnormal_le' hL₁.subnormal
-  have hLC₂ : L₂ ≤ Subgroup.centralizer ({π tH} : Set _) := TwinEdge.isSubnormal_le' hL₂.subnormal
+  have hLC₁ : L₁ ≤ Subgroup.centralizer ({π tH} : Set _) := IsSubnormal.le hL₁.subnormal
+  have hLC₂ : L₂ ≤ Subgroup.centralizer ({π tH} : Set _) := IsSubnormal.le hL₂.subnormal
   have hcb : k * ℓ ∈ Subgroup.centralizer ({π tH} : Set _) :=
     Subgroup.mul_mem _ (hLC₁ hkL) (hLC₂ hℓL)
   have h1 : (k * ℓ) * π aH * (k * ℓ)⁻¹ = π xH := by

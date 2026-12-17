@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch4Sec3L436Sp4Defs
 public import CFSG.Quasithin.Vol2.Ch4Sec3L436
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -139,18 +142,18 @@ theorem setting436Sp4_of (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQTK
     (sk.base.hyp.sylow.1.to_le inf_le_left).to_le (hVZ.trans (A4.omegaOneCenterOf_le _))
   have hLV : L ≤ Subgroup.normalizer (V : Set G) := by
     intro l hl
-    apply mem_normalizer_of_map_conj_le
-    rw [hV, v432, Subgroup.map_commutator, map_conj_eq_of_mem_normalizer
+    apply mem_normalizer_of_map_le
+    rw [hV, v432, Subgroup.map_commutator, map_conj_eq_self
       (normalizer_le_normalizer_omegaOneCenterOf Rp
         ((le_sup_left.trans (sk.base.hyp421.sup_le_normalizer_Rp sk.base.hyp.normal)) hl)),
-      map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer hl)]
+      map_conj_eq_self (Subgroup.le_normalizer hl)]
   have hVL : V ≤ L := sk.base.hyp421.V_le_L sk.base.hyp.normal
   have hO2L : pCoreOf 2 L ≤ Rp :=
     le_inf (sk.base.hyp421.pCoreOf_L_le_T sk.base.hyp.normal)
       (pCoreOf_le_centralizerSection sk.base.hyp.L_le)
   have hVO : V ≤ pCoreOf 2 L ⊓ Subgroup.centralizer (pCoreOf 2 L : Set G) := by
     refine le_inf (le_pCoreOf_of_le_normalizer 2 hVL hLV hV2) ?_
-    exact (hVZ.trans ((A4.omegaOneCenterOf_le_centerOf _).trans
+    exact (hVZ.trans ((RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _).trans
       (A4.centerOf_le_centralizer _))).trans (Subgroup.centralizer_le hO2L)
   have hVab : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := fun a ha b hb =>
     ((Subgroup.mem_centralizer_iff.mp (hVO ha).2) b (hVO hb).1).symm
@@ -217,11 +220,11 @@ theorem T_le_normalizer_L : T ≤ Subgroup.normalizer (L : Set G) := fun _ hx =>
 
 theorem T_le_normalizer_V : T ≤ Subgroup.normalizer (v432 T M L : Set G) := by
   intro x hx
-  apply mem_normalizer_of_map_conj_le
-  rw [v432, Subgroup.map_commutator, map_conj_eq_of_mem_normalizer
+  apply mem_normalizer_of_map_le
+  rw [v432, Subgroup.map_commutator, map_conj_eq_self
     (normalizer_le_normalizer_omegaOneCenterOf _
       ((le_sup_right.trans (s.sk.base.hyp421.sup_le_normalizer_Rp s.sk.base.hyp.normal)) hx)),
-    map_conj_eq_of_mem_normalizer (s.T_le_normalizer_L hx)]
+    map_conj_eq_self (s.T_le_normalizer_L hx)]
 
 theorem T_inf_L : T ⊓ L = T ⊓ H ⊓ K := by
   have hLK : L ≤ K := s.sk.L_le_K
@@ -242,11 +245,11 @@ theorem T_le_normalizer_Z :
   have hxL : x ∈ Subgroup.normalizer ((perfectCore (H ⊓ M ⊓ K) : Subgroup G) : Set G) := by
     rw [← s.L_eq]
     exact s.T_le_normalizer_L hx
-  apply mem_normalizer_of_map_conj_le
+  apply mem_normalizer_of_map_le
   rw [sp4Z, Subgroup.map_commutator,
-    map_conj_eq_of_mem_normalizer (mem_normalizer_inf (s.T_le_normalizer_V hx)
-      (A4.mem_normalizer_centralizer hxS)),
-    map_conj_eq_of_mem_normalizer (mem_normalizer_inf hxL
+    map_conj_eq_self (mem_normalizer_inf (s.T_le_normalizer_V hx)
+      (RankThree.GF2n.mem_normalizer_centralizer hxS)),
+    map_conj_eq_self (mem_normalizer_inf hxL
       (Subgroup.le_normalizer hxS))]
 
 theorem false_of_le_normalizer_K (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQTK)
@@ -274,7 +277,7 @@ theorem false_of_le_normalizer_K (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A3
       rw [h1, mul_inv_cancel_right]
       exact hr
     · exact mem_normalizer_inf (Subgroup.le_normalizer hx)
-        (A4.mem_normalizer_centralizer (hTK hx))
+        (RankThree.GF2n.mem_normalizer_centralizer (hTK hx))
   have hU := (sk.base.hyp421.isUniqueM_sup h37 h38 h39).1
   have hNM : Subgroup.normalizer (R₀ : Set G) ≤ M := isUniqueM_normalizer_le hU hR₀1 hR₀2 hX
   have hKC : K ≤ Subgroup.centralizer (R₀ : Set G) :=
@@ -289,9 +292,9 @@ theorem false_of_le_normalizer_K₂ (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 :
     have h := s.concl.sup_eq
     rw [← s.L_eq] at h
     exact h.symm
-  apply mem_normalizer_of_map_conj_le
-  rw [hK, Subgroup.map_sup, map_conj_eq_of_mem_normalizer (s.T_le_normalizer_L hx),
-    map_conj_eq_of_mem_normalizer (hT hx)]
+  apply mem_normalizer_of_map_le
+  rw [hK, Subgroup.map_sup, map_conj_eq_self (s.T_le_normalizer_L hx),
+    map_conj_eq_self (hT hx)]
 
 end Setting436Sp4
 

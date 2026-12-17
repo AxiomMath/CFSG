@@ -98,7 +98,7 @@ theorem exists_b : ∃ b₀ b : G, b₀ ∈ normalizer (V₀ : Set G) ∧ orderO
     calc p * b₀ * w * (p * b₀)⁻¹ = p * (b₀ * w * b₀⁻¹) * p⁻¹ := by group
       _ = b₀ * w * b₀⁻¹ := by rw [hpw]; group
   refine ⟨b₀, p * b₀, hb₀N, hb₀3, hb₀tr, hpb, mul_mem hpV hb₀V, hbw, fun y hy r hr => ?_⟩
-  have hw₁ := hpmod' r (mem_sup_left hr)
+  have hw₁ := hpmod' r (Subgroup.mem_sup_left hr)
   set w₁ := r⁻¹ * (p⁻¹ * r * p⁻¹⁻¹) with hw₁def
   have hw₂ : b₀⁻¹ * w₁ * b₀ ∈ V₀ := by
     have := (mem_normalizer_iff.mp (inv_mem hb₀N) w₁).mp hw₁
@@ -115,7 +115,7 @@ theorem exists_b : ∃ b₀ b : G, b₀ ∈ normalizer (V₀ : Set G) ∧ orderO
               _ = b₀⁻¹ * (b₀ * r) := by rw [hb₀r]
               _ = r := by group]
   have hVP : R ⊔ T ≤ P := hPC ▸ inf_le_left
-  have hrP : r ∈ P := hVP (mem_sup_left hr)
+  have hrP : r ∈ P := hVP (Subgroup.mem_sup_left hr)
   have hw₂P : b₀⁻¹ * w₁ * b₀ ∈ P := hVP (h.V₀_le hw₂)
   have hyw : ⁅y, b₀⁻¹ * w₁ * b₀⁆ = 1 := by
     rw [commutatorElement_def, P_comm_V₀ hP hw₂ hy]
@@ -136,23 +136,23 @@ theorem inv_mul_b_conj_not_mem {b₀ b : G} (hb₀N : b₀ ∈ normalizer (V₀ 
     (hbc : ∀ y ∈ P, ∀ r ∈ R, ⁅b * y * b⁻¹, r⁆ = b₀ * ⁅y, r⁆ * b₀⁻¹)
     {c : G} (hc : c ∈ P) (hcV : c ∉ R ⊔ T) : c⁻¹ * (b * c * b⁻¹) ∉ R ⊔ T := by
   intro hv
-  have hR2 : ∀ x ∈ R, x * x = 1 := fun x hx => h.mul_self (mem_sup_left hx)
+  have hR2 : ∀ x ∈ R, x * x = 1 := fun x hx => h.mul_self (Subgroup.mem_sup_left hx)
   have hVP : R ⊔ T ≤ P := hPC ▸ inf_le_left
   obtain ⟨r, hr, hr1, -⟩ := exists_ne_one_ne h.cardR hR2 (one_mem R)
-  have hrP : r ∈ P := hVP (mem_sup_left hr)
+  have hrP : r ∈ P := hVP (Subgroup.mem_sup_left hr)
   have hbcP : b * c * b⁻¹ ∈ P := (mem_normalizer_iff.mp hbP c).mp hc
   have hvP : c⁻¹ * (b * c * b⁻¹) ∈ P := mul_mem (inv_mem hc) hbcP
   have h1 : ⁅b * c * b⁻¹, r⁆ = ⁅c, r⁆ := by
     have e : b * c * b⁻¹ = c * (c⁻¹ * (b * c * b⁻¹)) := by group
     rw [e, h.commP_mul_left hP hPC hc hvP hrP]
     have hvr : ⁅c⁻¹ * (b * c * b⁻¹), r⁆ = 1 := by
-      rw [commutatorElement_def, h.comm hv (mem_sup_left hr)]
+      rw [commutatorElement_def, h.comm hv (Subgroup.mem_sup_left hr)]
       group
     rw [hvr, mul_one]
   rw [hbc c hc r hr] at h1
   have hcr := h.commP_mem hP hPC hc hrP
   have hcr1 : ⁅c, r⁆ ≠ 1 := fun he => hr1 (by
-    have := h.mem_V₀_of_commP_eq_one hP hPC hc hcV (mem_sup_left hr) he
+    have := h.mem_V₀_of_commP_eq_one hP hPC hc hcV (Subgroup.mem_sup_left hr) he
     have h2 : r ∈ R ⊓ V₀ := mem_inf.mpr ⟨hr, this⟩
     rwa [h.inf_R_V₀, mem_bot] at h2)
   exact (h.b₀_cycle hb₀N hb₀3 hb₀tr hcr hcr1).1 h1
@@ -160,17 +160,17 @@ theorem inv_mul_b_conj_not_mem {b₀ b : G} (hb₀N : b₀ ∈ normalizer (V₀ 
 theorem mem_cosets {c₁ c₂ : G} (hc₁ : c₁ ∈ P) (hc₁V : c₁ ∉ R ⊔ T) (hc₂ : c₂ ∈ P)
     (hc₂V : c₂ ∉ R ⊔ T) (hc₁₂ : c₁⁻¹ * c₂ ∉ R ⊔ T) {x : G} (hx : x ∈ P) :
     x ∈ R ⊔ T ∨ c₁⁻¹ * x ∈ R ⊔ T ∨ c₂⁻¹ * x ∈ R ⊔ T ∨ (c₁ * c₂)⁻¹ * x ∈ R ⊔ T := by
-  have hR2 : ∀ y ∈ R, y * y = 1 := fun y hy => h.mul_self (mem_sup_left hy)
+  have hR2 : ∀ y ∈ R, y * y = 1 := fun y hy => h.mul_self (Subgroup.mem_sup_left hy)
   have hV₀2 : ∀ y ∈ V₀, y * y = 1 := fun y hy => h.mul_self (h.V₀_le hy)
   have hVP : R ⊔ T ≤ P := hPC ▸ inf_le_left
   obtain ⟨r, hr, hr1, -⟩ := exists_ne_one_ne h.cardR hR2 (one_mem R)
-  have hrP : r ∈ P := hVP (mem_sup_left hr)
+  have hrP : r ∈ P := hVP (Subgroup.mem_sup_left hr)
   have hrV₀ : r ∉ V₀ := fun h0 => hr1 (by
     have h2 : r ∈ R ⊓ V₀ := mem_inf.mpr ⟨hr, h0⟩
     rwa [h.inf_R_V₀, mem_bot] at h2)
   have hker : ∀ y ∈ P, ⁅y, r⁆ = 1 → y ∈ R ⊔ T := fun y hy he => by
     by_contra hyV
-    exact hrV₀ (h.mem_V₀_of_commP_eq_one hP hPC hy hyV (mem_sup_left hr) he)
+    exact hrV₀ (h.mem_V₀_of_commP_eq_one hP hPC hy hyV (Subgroup.mem_sup_left hr) he)
   have hinv : ∀ y ∈ P, ⁅y⁻¹, r⁆ = ⁅y, r⁆ := by
     intro y hy
     have h1 := h.commP_mul_left hP hPC (inv_mem hy) hy hrP

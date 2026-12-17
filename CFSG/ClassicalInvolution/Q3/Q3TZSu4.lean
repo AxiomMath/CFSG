@@ -99,13 +99,6 @@ theorem PairData3.map_equiv (ε : K ≃* S) {𝓕 : Set (Subgroup K)} {R R' : Su
     have := congrArg ε (Subgroup.mem_center_iff.mp h.same k)
     simpa only [map_mul, map_inv] using this
 
-theorem mem_center_symm (ε : K ≃* S) {n : S} (hn : n ∈ Subgroup.center S) :
-    ε.symm n ∈ Subgroup.center K := by
-  rw [Subgroup.mem_center_iff] at hn ⊢
-  intro k
-  apply ε.injective
-  simpa using hn (ε k)
-
 end Transport
 
 section LongRoot
@@ -135,10 +128,6 @@ open CFSG.GroupTheory.WeirSylow (IsPlusType)
 variable {F V : Type} [Field F] [AddCommGroup V] [Module F V] [FiniteDimensional F V]
   {Q : QuadraticForm F V}
 
-omit [FiniteDimensional F V] in
-theorem f₂_mem_wPlane3 (fr : OFrame Q) : fr.f₂ ∈ wPlane fr :=
-  ⟨!![0, 0; 1, 0], by simp [Frame.incl_apply]⟩
-
 theorem aniso_perp_of_not_isPlusType (hP : ¬ IsPlusType Q) (hdim : Module.finrank F V = 6)
     (fr : OFrame Q) : ∀ x ∈ fr.perp, Q x = 0 → x = 0 := by
   intro x hx hQx
@@ -146,7 +135,7 @@ theorem aniso_perp_of_not_isPlusType (hP : ¬ IsPlusType Q) (hdim : Module.finra
   have he₁ := e₁_mem_wPlane fr
   have he₂ := e₂_mem_wPlane fr
   have hf₁ := f₁_mem_wPlane fr
-  have hf₂ := f₂_mem_wPlane3 fr
+  have hf₂ := TWS8.f₂_mem_wPlane' fr
   have hxf₁ : polar Q x fr.f₁ = 0 := polar_perp_wPlane hx hf₁
   have hxf₂ : polar Q x fr.f₂ = 0 := polar_perp_wPlane hx hf₂
   have hxe₁ : polar Q x fr.e₁ = 0 := polar_perp_wPlane hx he₁
@@ -262,10 +251,10 @@ theorem pairCtx3_su4
       CFSG.ClassicalInvolution.ModelFacts.map_longSL2_range
         (minusFrame 3 (minusCoeffs 3 1).1 (minusCoeffs 3 1).2).toHypFrame fin_zero_ne_one true
         false⟩
-  refine ⟨odd_gf3, hQnd, WeakCT.range_spinAction_quadMinus_three hirr,
+  refine ⟨Quasithin.Ch3E213M.OLB.odd_card_gf3, hQnd, WeakCT.range_spinAction_quadMinus_three hirr,
     Q3TY.isPerfect_spinMinus6_three hirr, centerScalar_of_frame hQnd fr₀, by omega,
     fun F₁ F₂ h => by
-      have := CFSG.ClassicalInvolution.Asc77.finrank_eq_eight_of_proj odd_gf3 F₁ F₂ h
+      have := CFSG.ClassicalInvolution.Asc77.finrank_eq_eight_of_proj Quasithin.Ch3E213M.OLB.odd_card_gf3 F₁ F₂ h
       omega, ?_, ?_, ?_, ?_⟩
   · intro n hn
     have hc : n ∈ Subgroup.center (spinGroup minusForm6) := ker_spinAction_le_center minusForm6 hn
@@ -279,7 +268,7 @@ theorem pairCtx3_su4
     have key : (conjSub w longBlock3).map (spinAction minusForm6) =
         fr₀.La.range.map (MulAut.conj (spinAction minusForm6 w)).toMonoidHom := by
       show (longBlock3.map (MulAut.conj w).toMonoidHom).map (spinAction minusForm6) = _
-      rw [CFSG.ClassicalInvolution.ModelFacts.map_conj_map, hfr₀]
+      rw [k330c_map_conj_map, hfr₀]
     rw [key]
     exact ⟨_, IsFundamental.conj hg (IsFundamental.of_frame fr₀)⟩
   · rintro _ ⟨R₀, hR₀, rfl⟩
@@ -307,7 +296,7 @@ theorem twinPairMax3_psu4 : TwinPairMax3 .PSU 4 := by
     have := CFSG.ClassicalInvolution.ModelFacts.finrank_perp_add_four fr
     omega
   · intro fr H hH hHE hh
-    exact elementaryGroup_le_of_not_maps_aniso odd_gf3 hQnd hP hdim fr hH hHE hh
+    exact elementaryGroup_le_of_not_maps_aniso Quasithin.Ch3E213M.OLB.odd_card_gf3 hQnd hP hdim fr hH hHE hh
 
 theorem twinYNoCentral3_psu4 : Q3TIY.TwinYNoCentral3On fun t n => t = .PSU ∧ n = 4 :=
   twinYNoCentral3_of_twinPairMax3 fun _ _ _ hl => by

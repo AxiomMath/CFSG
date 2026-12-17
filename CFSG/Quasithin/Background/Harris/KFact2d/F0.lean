@@ -27,19 +27,6 @@ theorem card_zOf_eq {X : Type} [Group X] {K S : Subgroup X} (hSK : S ≤ K) :
       exact Subtype.ext (hxc h.1 hh)
   rw [← hmap, Subgroup.card_subtype]
 
-theorem exists_sylow_of_isSylowTwoOf {X : Type} [Group X] {K S : Subgroup X}
-    (h : IsSylowTwoOf S K) : ∃ P : Sylow 2 ↥K, (P : Subgroup ↥K) = S.subgroupOf K := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact ⟨IsPGroup.toSylow (h.2.1.comap_subtype) h.2.2, rfl⟩
-
-theorem isSylowTwoOf_top {X : Type} [Group X] {K S : Subgroup X}
-    (h : IsSylowTwoOf S K) : IsSylowTwoOf (S.subgroupOf K) ⊤ := by
-  refine ⟨le_top, h.2.1.comap_subtype, ?_⟩
-  have : ((S.subgroupOf K).subgroupOf ⊤).index = (S.subgroupOf K).index := by
-    rw [← Subgroup.relIndex, Subgroup.relIndex_top_right]
-  rw [this]
-  exact h.2.2
-
 theorem center_eq_bot_of_isPSL_three_three {K : Type} [Group K] (h : IsPSL 3 3 1 K) :
     Subgroup.center K = ⊥ := by
   have hp : (3 : ℕ).Prime := Nat.prime_three
@@ -65,7 +52,7 @@ theorem f0_holds :
     ∀ (X : Type) [Group X] [Finite X] (K S : Subgroup X) (p : ℕ), p.Prime → p ≠ 2 →
       IsL3U3 p ↥K → IsSylowTwoOf S K → Nat.card ↥(E2P.zOf S) = 2 := by
   intro X _ _ K S p hp hp2 hK hS
-  obtain ⟨P, hP⟩ := exists_sylow_of_isSylowTwoOf hS
+  obtain ⟨P, hP⟩ := exists_sylow_of_isSylowTwoOf'' hS
   rw [card_zOf_eq hS.1]
   by_cases hp3 : p = 3
   · subst hp3
@@ -73,8 +60,8 @@ theorem f0_holds :
       rcases hK with ⟨h4, _⟩ | ⟨_, h⟩
       · omega
       · exact h
-    have hS' := isSylowTwoOf_top hS
-    obtain ⟨Q, hQ⟩ := exists_sylow_of_isSylowTwoOf hS'
+    have hS' := isSylowTwoOf_top_subgroupOf' hS
+    obtain ⟨Q, hQ⟩ := exists_sylow_of_isSylowTwoOf'' hS'
     have hLtop : IsPSL 3 3 1 ↥(⊤ : Subgroup ↥K) := IsPSL.of_mulEquiv Subgroup.topEquiv.symm hL
     have hcen : Subgroup.centralizer ((⊤ : Subgroup ↥K) : Set ↥K) = ⊥ := by
       rw [Subgroup.coe_top, Subgroup.centralizer_univ]

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AM13C
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AY11F
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4ADefs
 
 public section
 
@@ -57,7 +59,7 @@ theorem q14_card_W (h : L41GPh5 t L S x₁ x₂ lam rho) : Nat.card (ctxW t x₁
 theorem q14_normalizer_V_le_M (h : L41GPh10 t L S x₁ x₂ lam rho) :
     normalizer ((l41V S t x₁ x₂ : Subgroup G) : Set G) ≤ l41M t x₁ x₂ rho := by
   intro n hn
-  refine mem_normalizer_of_conj_mem fun f hf => ?_
+  refine HigherRank.YamadaG23.y4_mem_normalizer_of_conj_mem fun f hf => ?_
   exact m11_autInv_F h ((l41V S t x₁ x₂).normalizerMonoidHom ⟨n, hn⟩)
     ⟨f, m11_F_le_V h.toL41GPh8 hf⟩ hf
 
@@ -68,7 +70,7 @@ theorem q14_card_M (h : L41GPh10 t L S x₁ x₂ lam rho) :
   · exact h3072
   exfalso
   obtain ⟨Sy, hVS⟩ := exists_sylow_gt h.normalizerFacts.V_pGroup h.normalizerFacts.V_not_sylow
-  obtain ⟨n, hnSy, hnN, hnV⟩ := exists_mem_normalizer_not_mem Sy.isPGroup hVS
+  obtain ⟨n, hnSy, hnN, hnV⟩ := exists_mem_normalizer_not_mem_of_lt_isPGroup_two Sy.isPGroup hVS
   have hnM : n ∈ l41M t x₁ x₂ rho := q14_normalizer_V_le_M h hnN
   have hUSy : l41V S t x₁ x₂ ⊔ zpowers n ≤ (Sy : Subgroup G) :=
     sup_le hVS.le (Subgroup.zpowers_le.mpr hnSy)
@@ -105,7 +107,7 @@ theorem q14_card_cent_M_t (h : L41GPh10 t L S x₁ x₂ lam rho) :
       obtain ⟨hgM, hgc⟩ := Subgroup.mem_inf.mp hg
       exact Subgroup.mem_inf.mpr ⟨h1 (Subgroup.mem_inf.mpr ⟨hgc, hgM⟩), hgc⟩
     · exact inf_le_inf_right _ (m13_N_le_M h.toL41GPh8)
-  have h2 := m13_card_conjIn_mul (l41N t x₁ x₂) t
+  have h2 := L34Z.card_eq_ncard_conjIn_mul (l41N t x₁ x₂) t
   rw [h.normalizerFacts.orbit_t] at h2
   have h4 : (t • (fourGrp x₁ x₂ : Set G)).ncard = 4 := by
     rw [Set.ncard_smul_set, ← Nat.card_coe_set_eq]

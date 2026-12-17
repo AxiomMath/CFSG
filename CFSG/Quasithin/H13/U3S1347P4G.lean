@@ -20,7 +20,7 @@ theorem s134_exists_c2_three (S : A6.Setting134 G T L V) {H₁ H₂ : Subgroup G
   obtain ⟨hA, h3, -, hP⟩ := c2perm_props
   obtain ⟨y, hyL, ⟨m, hm, hym⟩, hy, hρ⟩ := exists_lift_odd S hA h3
   have hyL2 : y ∈ l2Of S := by
-    refine mem_oTwoRes_of_odd (mem_inf.2 ⟨hyL, ?_⟩) hm hym
+    refine A6.mem_oTwoRes_of_odd (mem_inf.2 ⟨hyL, ?_⟩) hm hym
     rw [s134_normalizer_V2_iff S hy, hρ]
     exact hP
   have hyH : y ∈ H₂ := by rw [← hK₂L] at hyL2; exact oTwoRes_le _ hyL2

@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixA6RedCoreShapeAlt
 public import CFSG.LocalAnalysis.StandardType.GGSixA6RedShapeSUCore
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerFactsOmegaFree
 public import CFSG.LocalAnalysis.StandardType.GGSixA6RedSpDefs
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -63,10 +64,10 @@ private theorem mem_unitaryOf_gramAdj_iff_bilin {K : Type} [Field K] {W : Type} 
 theorem ggA6_sp_freeShape_abs {F : Type} [Field F] {V : Type} [AddCommGroup V] [Module F V]
     [Finite F] [CharP F 2] [FiniteDimensional F V] (B : BilinForm F V) (hB : B.IsAlt)
     (hnd : B.Nondegenerate)
-    (A : Subgroup (V ≃ₗ[F] V)) (hAB : A ≤ LinearMap.BilinForm.isometryGroup B) (hodd : Odd (Nat.card A))
+    (A : Subgroup (V ≃ₗ[F] V)) (hAB : A ≤ LinearMap.isometryGroup B) (hodd : Odd (Nat.card A))
     (hnil : Group.IsNilpotent ↥A) (hfree : ∀ v : V, (∀ a ∈ A, a v = v) → v = 0)
     {J : Subgroup (V ≃ₗ[F] V)}
-    (hJ : IsComponentOf J (LinearMap.BilinForm.isometryGroup B ⊓
+    (hJ : IsComponentOf J (LinearMap.isometryGroup B ⊓
       Subgroup.centralizer (A : Set (V ≃ₗ[F] V)))) : GGA6CharTwoLie ↥J := by
   classical
   have := finite_linearEquiv (K := F) (V := V)
@@ -87,11 +88,11 @@ theorem ggA6_sp_freeShape_abs {F : Type} [Field F] {V : Type} [AddCommGroup V] [
   set A' := A.map (matEquiv b).toMonoidHom with hA'
   have hA'U : A' ≤ unitaryOf hadj := by
     rintro _ ⟨a, ha, rfl⟩
-    exact (hU a).mpr (LinearMap.BilinForm.mem_isometryGroup_iff.mp (hAB ha))
+    exact (hU a).mpr (LinearMap.mem_isometryGroup_iff.mp (hAB ha))
   have hcard : (Nat.card A' : F) ≠ 0 := by
     rw [hA', Nat.card_congr (A.equivMapOfInjective (matEquiv b).toMonoidHom
       (matEquiv b).injective).toEquiv.symm]
-    exact natCast_card_ne_zero_of_odd hodd
+    exact cast_ne_zero_of_odd hodd
   obtain ⟨Y₀, hY₀⟩ := exists_add_gramAdj_eq_one hMd hMt hd
   obtain ⟨Y, hYc, hY⟩ := exists_avg_add_eq_one hadj (gramAdj_smul M) hA'U hcard hY₀
   have hAn' : Group.IsNilpotent ↥A' :=
@@ -138,14 +139,14 @@ theorem ggA6_sp_freeShape_abs {F : Type} [Field F] {V : Type} [AddCommGroup V] [
       show (matEquiv b) a * (matEquiv b) g = (matEquiv b) g * (matEquiv b) a
       rw [← map_mul, ← map_mul, h a ha]
   have hC : (adjCent A' hadj).comap (matEquiv b).toMonoidHom =
-      LinearMap.BilinForm.isometryGroup B ⊓ Subgroup.centralizer (A : Set (V ≃ₗ[F] V)) := by
+      LinearMap.isometryGroup B ⊓ Subgroup.centralizer (A : Set (V ≃ₗ[F] V)) := by
     ext g
     rw [Subgroup.mem_comap, adjCent, Subgroup.mem_inf, Subgroup.mem_inf, hcent g]
     constructor
     · rintro ⟨hgc, hgu⟩
-      exact ⟨LinearMap.BilinForm.mem_isometryGroup_iff.mpr ((hU g).mp hgu), hgc⟩
+      exact ⟨LinearMap.mem_isometryGroup_iff.mpr ((hU g).mp hgu), hgc⟩
     · rintro ⟨hgu, hgc⟩
-      exact ⟨hgc, (hU g).mpr (LinearMap.BilinForm.mem_isometryGroup_iff.mp hgu)⟩
+      exact ⟨hgc, (hU g).mpr (LinearMap.mem_isometryGroup_iff.mp hgu)⟩
   have hrange : adjCent A' hadj ≤ (matEquiv b).toMonoidHom.range :=
     fun g _ => ⟨(matEquiv b).symm g, (matEquiv b).apply_symm_apply g⟩
   have hcomap : IsCoreFamily ((adjCent A' hadj).comap (matEquiv b).toMonoidHom)

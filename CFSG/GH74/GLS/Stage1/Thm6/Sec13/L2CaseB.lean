@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec13.L2CaseA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -18,7 +21,7 @@ theorem two_group_cent_two {R : Type} [Group R] [Finite R] (hR : IsPGroup 2 R) {
     Nat.card R ≤ 2 := by
   classical
   have hnt : Nontrivial R := ⟨⟨z, 1, hz1⟩⟩
-  obtain ⟨c, hcZ, hc1, hcc⟩ := exists_central_involution hR hnt
+  obtain ⟨c, hcZ, hc1, hcc⟩ := exists_central_involution' hR hnt
   have hcz : c = z := by
     by_contra hne
     have hmem : ∀ a ∈ ({1, z, c} : Finset R), a ∈ centralizer ({z} : Set R) := by
@@ -77,7 +80,7 @@ theorem ambient_small [Finite G] (hN : NormIn N M) (h2 : IsPGroup 2 ↥M) {z : G
 theorem exists_invol_mod [Finite G] {S M : Subgroup G} (hS : IsPGroup 2 ↥S) (hlt : M < S) :
     ∃ b ∈ S, b ∉ M ∧ (∀ m, m ∈ M ↔ b * m * b⁻¹ ∈ M) ∧ b * b ∈ M := by
   have hfact : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨n, hnS, hnM, hnN⟩ := exists_mem_normalizer_not_mem hS hlt
+  obtain ⟨n, hnS, hnM, hnN⟩ := LargeExtraspecial.exists_mem_normalizer_not_mem_of_lt hS hlt
   let U : Subgroup G := S ⊓ normalizer (M : Set G)
   have hMU : M ≤ U := fun m hm => ⟨hlt.le hm, (Subgroup.le_normalizer hm)⟩
   have hnU : n ∈ U := ⟨hnS, hnN⟩
@@ -369,7 +372,7 @@ theorem false_of_gamma [Finite G] (h10 : IG_10_31) (hlt1 : S0 S (Hzero H f) < S)
     rw [e2]
     exact (Hzero H f).mul_mem hu ((Hzero H f).inv_mem hv)
   have hKz : ∃ k ∈ Hw, x * k * x⁻¹ * k⁻¹ ∉ Hzero H f := by
-    obtain ⟨k, hk, hkH⟩ := IsConcreteLE.not_le_iff_exists.1 hHwHs
+    obtain ⟨k, hk, hkH⟩ := not_le_iff_exists_mem_notMem.1 hHwHs
     refine ⟨k, hk, fun h => hkH ?_⟩
     rw [← c.cenMod_S0_eq h10]
     exact ⟨hwS0 hk, h⟩
@@ -377,7 +380,7 @@ theorem false_of_gamma [Finite G] (h10 : IG_10_31) (hlt1 : S0 S (Hzero H f) < S)
   obtain ⟨hxHw, hHwcard, hdich, hcen2⟩ := ambient_klein hn0 c.S0_two c.x_mem_S0 hxx
     hP.x_notin_H0 (c.cenMod_card_le h10) hwS0 hwP hwn hKsq hKc hKz
   have hxN : x ∈ normalizer (Hw : Set G) :=
-    mem_normalizer_of_involution hP.x_sq (hwn x c.x_mem_S0)
+    normalizes_of_sq_one hP.x_sq (hwn x c.x_mem_S0)
   have hfree0 : FreeSec2 x ⊥ (Hzero H f) := c.isFree_x.freeSec c.c2
   have hfree1 : FreeSec2 x (Hzero H f) Hw := by
     refine ⟨hwP, ?_, hKsq, fun g hg => hP.H0_norm_H x hP.x_mem_H g hg,

@@ -1,20 +1,11 @@
 module
 
 public import Mathlib.NumberTheory.Multiplicity
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
 namespace CFSG.Walter
-
-theorem add_two_le_two_pow {b : ℕ} (hb : 2 ≤ b) : b + 2 ≤ 2 ^ b := by
-  induction b, hb using Nat.le_induction with
-  | base => norm_num
-  | succ n hn ih => rw [pow_succ]; omega
-
-theorem two_mul_add_two_le_two_pow {b : ℕ} (hb : 3 ≤ b) : 2 * b + 2 ≤ 2 ^ b := by
-  induction b, hb using Nat.le_induction with
-  | base => norm_num
-  | succ n hn ih => rw [pow_succ]; omega
 
 theorem eq_one_and_eq_two_of_two_pow_mul {a b : ℕ} (ha : 1 ≤ a) (hb : 2 ≤ b)
     (h : 2 ^ a * 2 ^ b = (2 ^ a) ^ (2 ^ b - 1)) : a = 1 ∧ b = 2 := by

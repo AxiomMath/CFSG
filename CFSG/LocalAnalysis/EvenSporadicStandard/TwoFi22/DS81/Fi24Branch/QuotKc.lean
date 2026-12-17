@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.Fi24Branch.LayerBasic
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.Fi24Branch.QuotCores
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.Fi24Branch.Lemma210
+import CFSG.Shared.GroupTheory.Fitting.CharacteristicP_2
 
 public section
 
@@ -36,7 +37,7 @@ theorem component_eq (hC : CCore c) (h : UniqueComp c R L1) {K' : Subgroup c.Qt}
       Subgroup.commutator_eq_bot_iff_le_centralizer.mp hcomm
     have hbot : centralizer (L1 : Set c.Qt) = ⊥ := by
       rw [← h.layer]
-      exact centralizer_layer_eq_bot (pPrimeCore_Qt_eq_bot hC) (pCore_Qt_eq_bot hC)
+      exact SeitzReduction.RankOne.centralizer_layer_eq_bot_of_pCore_eq_bot (pPrimeCore_Qt_eq_bot hC) (pCore_Qt_eq_bot hC)
     rw [hbot] at hK'le
     have : Nontrivial ↥K' := CFSG.LocalCores.isQuasisimple_nontrivial hK'.1
     exact (Subgroup.nontrivial_iff_ne_bot K').mp inferInstance (le_bot_iff.mp hK'le)

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixRadicalLabels
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixCongruenceOrbits
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymmetricThreeFullCosetMiddleSubgroup
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -51,17 +52,12 @@ theorem mem_tauSet_tauHom_iff (P : M₃ → Prop) (B : 𝕍) :
   · intro hP
     exact ⟨Multiplicative.ofAdd B, hP, rfl⟩
 
-theorem zmod_two_cases (ε : ZMod 2) : ε = 0 ∨ ε = 1 := by
-  fin_cases ε
-  · exact Or.inl rfl
-  · exact Or.inr rfl
-
 include hinf in
 theorem radHom_mem_smul_tauSet (P : M₃ → Prop) (x : 𝕍 × ZMod 2) :
     radHom φ he hzC hz (Multiplicative.ofAdd x) ∈ z • tauSet φ e P ↔ x.2 = 1 ∧ P (x.1 : M₃) := by
   obtain ⟨B, ε⟩ := x
   rw [Set.mem_smul_set_iff_inv_smul_mem, smul_eq_mul, radHom_apply]
-  rcases zmod_two_cases ε with rfl | rfl
+  rcases zmod2_cases ε with rfl | rfl
   · rw [zPow_zero, mul_one]
     simp only [zero_ne_one, false_and, iff_false]
     intro h
@@ -79,7 +75,7 @@ theorem radHom_mem_tauSet (P : M₃ → Prop) (x : 𝕍 × ZMod 2) :
     radHom φ he hzC hz (Multiplicative.ofAdd x) ∈ tauSet φ e P ↔ x.2 = 0 ∧ P (x.1 : M₃) := by
   obtain ⟨B, ε⟩ := x
   rw [radHom_apply]
-  rcases zmod_two_cases ε with rfl | rfl
+  rcases zmod2_cases ε with rfl | rfl
   · rw [zPow_zero, mul_one]
     simp only [true_and]
     exact mem_tauSet_tauHom_iff φ he P B
@@ -106,8 +102,8 @@ theorem smul_tauSet_subset_radSub (P : M₃ → Prop) :
     z • tauSet φ e P ⊆ (radSub φ z e : Set G) := by
   rintro _ ⟨a, ha, rfl⟩
   obtain ⟨B, -, rfl⟩ := (mem_tauSet_iff φ he).1 ha
-  exact mul_mem (mem_sup_right (mem_zpowers z))
-    (mem_sup_left ((mem_pullSub_iff φ he).2 ⟨B, rfl⟩))
+  exact mul_mem (Subgroup.mem_sup_right (mem_zpowers z))
+    (Subgroup.mem_sup_left ((mem_pullSub_iff φ he).2 ⟨B, rfl⟩))
 
 end Labels
 
@@ -154,7 +150,7 @@ theorem det_eq_one_iff (B : 𝕍) : (B : M₃).det = 1 ↔ (B : M₃).rank = 3 :
 
 theorem det_eq_zero_iff (B : 𝕍) : (B : M₃).det = 0 ↔ (B : M₃).rank ≠ 3 := by
   rw [Ne, ← det_eq_one_iff]
-  rcases zmod_two_cases (B : M₃).det with h | h <;> simp [h]
+  rcases zmod2_cases (B : M₃).det with h | h <;> simp [h]
 
 theorem alt_ne_zero_iff (B : 𝕍) : (B ≠ 0 ∧ ∀ i, (B : M₃) i i = 0) ↔
     ((B : M₃).rank = 2 ∧ ∀ i, (B : M₃) i i = 0) := by

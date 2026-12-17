@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGOppositeRadicalSpUSUStd
 public import CFSG.LocalAnalysis.StandardType.GGOppositeRadicalSpUOpp
+import CFSG.Shared.LieType.Universal.Unitary.Basic
 
 public section
 
@@ -56,7 +57,7 @@ theorem exists_isCompl_of_inf_eq_bot' [FiniteDimensional K V]
       rw [ht, smul_zero, add_zero]
     have htK : t ∈ flagKernel ρ F' :=
       mem_flagKernel_of_apply ρ hF' hjN hxF (zero_mem _) hxF' hxF' ht'
-    obtain ⟨w, hw⟩ := exists_β_eq_one (F := F) hx0
+    obtain ⟨w, hw⟩ := QuasithinUnique.B113Lie.Sp.exists_β_eq_one (F := F) hx0
     have ht1 : t ≠ 1 := ne_one_of_apply ρ ht' (v := w)
       (by rw [hw, one_smul, smul_zero, add_zero]; exact hx0)
     have htA : x ∈ A (N - k) → ∀ i, ∀ v ∈ A i, ρ t v ∈ A i := by
@@ -176,7 +177,7 @@ variable (F) in
 theorem suJsl_inv {n : ℕ} : (suJsl F n)⁻¹ = suJsl F n :=
   inv_eq_of_mul_eq_one_right (Subtype.ext (by
     rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_one]
-    exact antidiag_mul_antidiag n))
+    exact RCKRP.antidiag_mul_self_aux n))
 
 @[expose] def adjSU {n : ℕ} (g : Matrix.SpecialLinearGroup (Fin n) F) :
     Matrix.SpecialLinearGroup (Fin n) F :=
@@ -212,7 +213,7 @@ theorem conjTr_adjSU_mul {n : ℕ} (g : Matrix.SpecialLinearGroup (Fin n) F) :
   rw [hcoe, conjTr, Matrix.map_mul, Matrix.map_mul, hJσ, ← transpose_map, hσσ,
     transpose_mul, transpose_mul, transpose_transpose, hJt]
   simp only [Matrix.mul_assoc]
-  rw [← Matrix.mul_assoc (antidiag n) (antidiag n), antidiag_mul_antidiag, Matrix.one_mul, hinv,
+  rw [← Matrix.mul_assoc (antidiag n) (antidiag n), RCKRP.antidiag_mul_self_aux, Matrix.one_mul, hinv,
     Matrix.mul_one]
 
 include hσ in

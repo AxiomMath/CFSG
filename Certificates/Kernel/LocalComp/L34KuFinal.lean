@@ -20,7 +20,7 @@ theorem kuAct_true : kuActOK = true := by
   exact scanSl_spec (L := 1344) (K := 180) (by decide) (by decide) fun s hs => by
     have h1 := kuAll s hs
     unfold ku at h1
-    rwa [strictB_app, strictB_app] at h1
+    rwa [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h1
 
 end CertificateChecks.KernelLC.L34Scan
 

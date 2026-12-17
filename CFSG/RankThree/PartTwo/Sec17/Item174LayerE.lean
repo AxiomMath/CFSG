@@ -10,6 +10,8 @@ import CFSG.LocalAnalysis.ComponentClassification.Sol76LayerFix
 import CFSG.Walter.Bender1970.S4.ComponentTools
 import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S8Bridge
 import CFSG.GH74.GLS.C3.Layer1.Th2CaseI
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConj
 
 public section
 
@@ -170,7 +172,7 @@ theorem componentLayerOf_eq_bot {A : Subgroup G} {c : G} {L Y₀ : Subgroup G}
     have hWM : W ≤ Subgroup.normalizer (Y₀ : Set G) :=
       (CFSG.LieType.BorelTits.pCoreOf_le 2 _).trans (Subgroup.centralizer_le_normalizer _)
     have htop : Ŷ ⊔ W ≠ ⊤ := fun ht =>
-      normalizer_y0_ne_top h (top_le_iff.mp (ht ▸ sup_le hŶM hWM))
+      HeadProof.M_ne_top h (top_le_iff.mp (ht ▸ sup_le hŶM hWM))
     have hAW : A ≤ Subgroup.normalizer (W : Set G) :=
       Subgroup.le_normalizer.trans (h.normalizer_le.trans (normalizer_le_normalizer_w Y₀))
     have hZW : Z ≤ Subgroup.normalizer (W : Set G) := hZŶ.trans hŶW
@@ -179,7 +181,7 @@ theorem componentLayerOf_eq_bot {A : Subgroup G} {c : G} {L Y₀ : Subgroup G}
           pPrimeCoreOf 3 (normalClosureIn (Subgroup.centralizer ((A ⊓ L : Subgroup G) : Set G)) c)
       · have hWZW : ⁅W, Z⁆ ≤ W := Subgroup.le_normalizer_iff_commutator_le_left.mp hZW
         exact mem_scriptQ_of_commutator_le h hE hcL hWZW
-          (le_normalizer_commutator hAW hAZ) ((Subgroup.commutator_mono hWZW le_rfl).trans hW)
+          (le_normalizer_commutator_of hAW hAZ) ((Subgroup.commutator_mono hWZW le_rfl).trans hW)
       · exact commutator_mem_scriptQ h hE hcL hZA hAZ (hKP hΩ hL hW Z hZA hZZ)
     have hWZB : ⁅W, Z⁆ ≤ B :=
       le_pCoreOf_two_of_mem_scriptQ hŶ hW2 hŶW htop hWZQ

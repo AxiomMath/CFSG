@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.PushingUpLit.K1R.OddConfig
 public import CFSG.LocalAnalysis.SteinbergSFOddUnitaryFixedRootSelector
+import CFSG.LieType.Steinberg.CentralExt.Model
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LocalComponents
 
 public noncomputable section
 
@@ -51,7 +53,7 @@ theorem exists_fixed_root_lift_weak {U : Type*} [Group U] [Finite U] (Z : Subgro
       apply hι
       rw [hιβ]
       exact hz
-  have hX₁ := SymmetricLocal.isComponentOf_map_of_injective ι hι hX
+  have hX₁ := StandardType.E6ThreeModel.isComponentOf_map_of_injective ι hι hX
   rw [hmap] at hX₁
   have hX₂ : CFSG.Assembly.IsComponentOf (X.map ι) (fixedSubgroup β') :=
     OddClassSelector.isComponentOf_of_normal_le hX₁ inf_le_right (by
@@ -157,7 +159,7 @@ theorem hyperbolic_inner_false (h : UnitaryFieldData p f E) (hp : p ≠ 2) (hr :
       _ = g := by rw [← h1, mul_inv_cancel_right]
   obtain ⟨Y, hY, ⟨Ak, _, hAZ, ⟨eQ⟩⟩⟩ := exists_fixed_root_lift_weak _ hZc _ hφZ hφφ β ι hι
     he (by rw [hιr]; exact (projSpecial_normal h _).subgroupOf _) hcfg
-  rw [CatalogueBUnitaryB.fixedSubgroup_conj] at hY
+  rw [AschbacherComponentInvolution.fixed_conjugation_eq_centralizer] at hY
   exact inner_case_false h hp (by rw [hdim]; omega) (hypForm_isSymm h)
     (hypForm_separatingLeft h) hT hY Ak hAZ hn2 hK eQ
 
@@ -207,6 +209,6 @@ theorem innerKernelSelector_oddUnitary :
   intro D _ _ _ ⟨d, p, f, hp, hM⟩ n hn K _ _ hK α hα hin S hSα hSn hSK hnf
   exact OddUnitaryInner.odd_unitary_inner_false K hn hK α hα hin
     (noFourConfig_of_data hn hK hSα hSn hSK hnf) d p f hp
-    (statedClassicalModel_of_lieModel (by decide) hM)
+    (ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) hM)
 
 end CFSG.CGT.PushingUpLit.K1R

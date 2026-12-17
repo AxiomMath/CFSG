@@ -58,19 +58,19 @@ private theorem closureCheck_E8_7_lo_14 : closureCheck .E8 ⟨7, by decide⟩ 0 
 private theorem closureCheck_E8_7_hi_15 : closureCheck .E8 ⟨7, by decide⟩ 120 240 = true := by
   decide +kernel
 
-private theorem negCheck_E8_16 : negCheck .E8 = true := by
+public theorem negCheck_E8_16 : negCheck .E8 = true := by
   decide +kernel
 
-private theorem tableCheck_E8_17 : tableCheck .E8 = true := by
+public theorem tableCheck_E8_17 : tableCheck .E8 = true := by
   decide +kernel
 
-private theorem sizeCheck_E8_0_18 : sizeCheck .E8 0 = true := by
+public theorem sizeCheck_E8_0_18 : sizeCheck .E8 0 = true := by
   decide +kernel
 
-private theorem sizeCheck_E8_1_19 : sizeCheck .E8 1 = true := by
+public theorem sizeCheck_E8_1_19 : sizeCheck .E8 1 = true := by
   decide +kernel
 
-private theorem sizeCheck_E8_2_20 : sizeCheck .E8 2 = true := by
+public theorem sizeCheck_E8_2_20 : sizeCheck .E8 2 = true := by
   decide +kernel
 
 end CertificateChecks.Batch3951

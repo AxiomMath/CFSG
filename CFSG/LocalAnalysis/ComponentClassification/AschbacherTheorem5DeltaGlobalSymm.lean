@@ -34,11 +34,6 @@ theorem isElemAbelian_rightConjugate {E : Subgroup G} (hE : IsElemAbelian 2 E) (
   group
 
 omit [Finite G] in
-theorem rightConjugate_rightConjugate_inv (K : Subgroup G) (g : G) :
-    rightConjugate (rightConjugate K g) g⁻¹ = K := by
-  rw [rightConjugate_mul, mul_inv_cancel, rightConjugate_one]
-
-omit [Finite G] in
 theorem rightConjugate_inv_eq_iff (K : Subgroup G) (g : G) :
     rightConjugate K g⁻¹ = K ↔ rightConjugate K g = K := by
   rw [rightConjugate_eq_self_iff, rightConjugate_eq_self_iff]
@@ -77,10 +72,10 @@ theorem fourGroup_le_normalizer_conj (hloc : SectionSixLocalResults)
     (E := rightConjugate E g⁻¹) (AschbacherTheorem3.rightConjugate_le_rightConjugate hEA g⁻¹)
     (by
       have := AschbacherTheorem3.rightConjugate_le_rightConjugate hEH g⁻¹
-      rwa [rightConjugate_rightConjugate_inv] at this)
+      rwa [Asc76.L26.rightConjugate_inv] at this)
     (isElemAbelian_rightConjugate hE g⁻¹) (by rw [rightConjugate_card, hE4]) j
   have h2 := AschbacherTheorem3.rightConjugate_le_rightConjugate h1 g
-  rwa [AschbacherTheorem3.rightConjugate_normalizer, rightConjugate_mul, inv_mul_cancel,
+  rwa [AS81.rightConjugate_normalizer, rightConjugate_mul, inv_mul_cancel,
     rightConjugate_one] at h2
 
 theorem inv_mem_deltaConjugates (hloc : SectionSixLocalResults) (hC : Counterexample G D r Abar)
@@ -91,8 +86,8 @@ theorem inv_mem_deltaConjugates (hloc : SectionSixLocalResults) (hC : Counterexa
   obtain ⟨-, -, hne, -⟩ := id hΔ
   have i : Fin r := ⟨0, by have := two_le hC; omega⟩
   obtain ⟨-, h2, -⟩ := hloc.lemma_6_7 hC hΔ i
-  obtain ⟨E, hEle, hE4, hE⟩ := AschbacherTheorem3.exists_four_le
-    (T := aschbacherThm5Preimage D (Abar i) ⊓ rightConjugate (Subgroup.normalizer (D : Set G)) g)
+  obtain ⟨E, hEle, hE4, hE⟩ := Asc76.L26.exists_four_le
+    (R := aschbacherThm5Preimage D (Abar i) ⊓ rightConjugate (Subgroup.normalizer (D : Set G)) g)
     (by omega)
   refine ⟨g⁻¹, rfl, fun h => hne ((rightConjugate_inv_eq_iff _ g).mp h), rightConjugate E g⁻¹,
     ?_⟩
@@ -100,7 +95,7 @@ theorem inv_mem_deltaConjugates (hloc : SectionSixLocalResults) (hC : Counterexa
     (AschbacherTheorem3.rightConjugate_le_rightConjugate (hEle.trans inf_le_left) g⁻¹) ?_
     (isElemAbelian_rightConjugate hE g⁻¹) (by rw [rightConjugate_card, hE4])
   have := AschbacherTheorem3.rightConjugate_le_rightConjugate (hEle.trans inf_le_right) g⁻¹
-  rwa [rightConjugate_rightConjugate_inv] at this
+  rwa [Asc76.L26.rightConjugate_inv] at this
 
 
 theorem even_card_of_two_le {P : Subgroup G} (hP : IsPGroup 2 P) (h2 : 2 ≤ Nat.card P) :
@@ -134,7 +129,7 @@ theorem involution_mem_normalizer (hloc : SectionSixLocalResults)
   have hxP' : x ∈ P := hxP (Subgroup.mem_zpowers x)
   obtain ⟨h2, -, -⟩ := hloc.lemma_6_7 hC hΔ i
   have h2' : 2 ≤ CFSG.Open.pRank 2 K := h2
-  obtain ⟨F, hFK, hF4, -⟩ := AschbacherTheorem3.exists_four_le (T := K) (by omega)
+  obtain ⟨F, hFK, hF4, -⟩ := Asc76.L26.exists_four_le (R := K) (by omega)
   have hF2 : IsPGroup 2 F := IsPGroup.of_card (n := 2) (by rw [hF4]; norm_num)
   have hP4 : 4 ≤ Nat.card P := hF4 ▸ AschbacherTheorem3.card_le_of_isSylowOf hP hF2 hFK
   have hPH : P ≤ H := hP.le.trans inf_le_right
@@ -181,7 +176,7 @@ theorem involution_mem_normalizer_conj (hloc : SectionSixLocalResults)
     rw [conj_pow, hx2]
     group
   have h := involution_mem_normalizer hloc hC hr hΔ' (j := j) hyL hyH hy2
-  rw [← AschbacherTheorem3.rightConjugate_normalizer, mem_rightConjugate_iff]
+  rw [← AS81.rightConjugate_normalizer, mem_rightConjugate_iff]
   exact h
 
 end DeltaGlobal

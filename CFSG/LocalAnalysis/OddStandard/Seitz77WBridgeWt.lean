@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.Seitz77WBridgeAct
 public import CFSG.LocalAnalysis.OddStandard.Seitz77WBridgeSylow
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
 
 public section
 
@@ -24,10 +25,6 @@ theorem mem_preimageX {G : Type} [Group G] {X O : Subgroup G} [(O.subgroupOf X).
     exact ⟨y.2, hy⟩
   · rintro ⟨hx, h⟩
     exact ⟨⟨x, hx⟩, h, rfl⟩
-
-theorem mk_eq_one_iff_mem {G : Type} [Group G] {X O : Subgroup G} [(O.subgroupOf X).Normal]
-    {x : G} (hx : x ∈ X) : (QuotientGroup.mk ⟨x, hx⟩ : Q25 X O) = 1 ↔ x ∈ O :=
-  QuotientGroup.eq_one_iff (N := O.subgroupOf X) _
 
 theorem mk_eq_mk_iff {G : Type} [Group G] {X O : Subgroup G} [(O.subgroupOf X).Normal]
     {x y : G} (hx : x ∈ X) (hy : y ∈ X) :
@@ -118,7 +115,7 @@ theorem wtSpec_of_wbar (Wb : Subgroup (Q25 X O))
       X.mul_mem (X.mul_mem (X.mul_mem hxX hyX) (X.inv_mem hxX)) (X.inv_mem hyX)
     refine (mk_eq_one_iff_mem hxy).mp ?_
     rw [mk_commutator hxX hyX hxy, commutatorElement_eq_one_iff_mul_comm]
-    exact L34.comm_of_isElemAbelian helem hxW hyW
+    exact LocalAnalysis.RankThreeTheoremC.parity_comm helem hxW hyW
   ·
     intro x hx
     obtain ⟨hxX, hxW⟩ := mem_preimageX.mp hx

@@ -8,6 +8,7 @@ import CFSG.Certificates.Kernel.L34KSnd.Tab
 import CFSG.Certificates.Kernel.Spor.PackFld
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
 import CFSG.Certificates.Kernel.Spor.BfsReplay
+import CFSG.Shared.Certificates.Kernel.Spor.RawSiftK
 
 public section
 
@@ -16,9 +17,6 @@ namespace CFSG.KC.L34Pre
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Prim CFSG.KS.Raw CFSG.KC.BfsPin CFSG.KC.L34K
 open CFSG.PSL3Four.Native
 open CFSG.KLie.CT (notB)
-
-theorem strictB_val (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
 
 theorem PinE.pp {n w : Nat} {gs : Array Tab} {cap ng N L K ew : Nat}
     {G T E C S SI : Nat → Nat} (P : PinE n w gs cap ng N L K ew G T E C S SI) :
@@ -43,14 +41,14 @@ theorem PinE.pp {n w : Nat} {gs : Array Tab} {cap ng N L K ew : Nat}
     obtain ⟨-, hx⟩ := hx
     rcases hx with h | ⟨⟨hp, hl⟩, he⟩
     · subst h
-      rw [CFSG.KC.L34KSnd.pts_get hi, CFSG.KC.L34KSnd.idTab_unpack' hsz] at h0
+      rw [CFSG.KC.L34KSnd.pts_get hi, PEnum.idTab_unpack hsz] at h0
       rw [CFSG.KC.L34KSnd.unpack_inj' (hcan 0 hi) (CFSG.KC.L34KSnd.canon_pidn hsz) h0]
       exact PP.id hsz
     · rw [P.size] at hl
       have hpN : (enumBFS n gs cap).par[i]! < N := by omega
       rw [CFSG.KC.L34KSnd.pts_get hi, CFSG.KC.L34KSnd.pts_get hpN] at he
       unfold leftStep at he
-      rw [P.bind _ hl, CFSG.KC.L34KSnd.comp_unpack' (hcG _ hl) (hcan _ hpN)] at he
+      rw [P.bind _ hl, KD.LQT.HO.comp_unp (hcG _ hl) (hcan _ hpN)] at he
       have hPP := (hG _ hl).mul (ih _ hp hpN)
       rw [CFSG.KC.L34KSnd.unpack_inj' (hcan i hi) hPP.1 he]
       exact hPP
@@ -78,14 +76,14 @@ theorem PinEB.pp {n w m : Nat} {gs : Array Tab} {cap ng N L K ew : Nat}
     obtain ⟨-, hx⟩ := hx
     rcases hx with h | ⟨⟨hp, hl⟩, he⟩
     · subst h
-      rw [CFSG.KC.L34KSnd.pts_get hi, CFSG.KC.L34KSnd.idTab_unpack' hsz] at h0
+      rw [CFSG.KC.L34KSnd.pts_get hi, PEnum.idTab_unpack hsz] at h0
       rw [CFSG.KC.L34KSnd.unpack_inj' (hcan 0 hi) (CFSG.KC.L34KSnd.canon_pidn hsz) h0]
       exact PP.id hsz
     · rw [P.size] at hl
       have hpN : (enumBFS n gs cap).par[i]! < N := by omega
       rw [CFSG.KC.L34KSnd.pts_get hi, CFSG.KC.L34KSnd.pts_get hpN] at he
       unfold leftStep at he
-      rw [P.bind _ hl, CFSG.KC.L34KSnd.comp_unpack' (hcG _ hl) (hcan _ hpN)] at he
+      rw [P.bind _ hl, KD.LQT.HO.comp_unp (hcG _ hl) (hcan _ hpN)] at he
       have hPP := (hG _ hl).mul (ih _ hp hpN)
       rw [CFSG.KC.L34KSnd.unpack_inj' (hcan i hi) hPP.1 he]
       exact hPP
@@ -147,7 +145,7 @@ theorem mvFix_false {n w nf : Nat} {F : Nat → Nat} {t a : Nat} (ht : PP n w t)
       exact hσe i hi'
     rw [hq', hconj i hi' _ (ht.2.1 a ha), hl a ha, hfix i hi', Nat.beq_refl]
   unfold mvFix
-  rw [strictB_val, hall]
+  rw [CFSG.KS.PF.strictB_eqP, hall]
   rfl
 
 end CFSG.KC.L34Pre

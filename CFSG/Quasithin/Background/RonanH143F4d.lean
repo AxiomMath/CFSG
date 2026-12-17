@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.RonanH143QL
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -95,31 +96,6 @@ theorem card_Asgn :
 theorem asg_F1_surj : ∀ t : Fin 16, ∃ s : Fin 16, xorF (tab F1 s) s = t := by
   decide +kernel
 
-theorem asg_alt5_comm :
-    ⁅alternatingGroup (Fin 5), alternatingGroup (Fin 5)⁆ = alternatingGroup (Fin 5) := by
-  have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
-  have hK : ⁅(⊤ : Subgroup ↥(alternatingGroup (Fin 5))),
-      (⊤ : Subgroup ↥(alternatingGroup (Fin 5)))⁆ = ⊤ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
-        ⁅(⊤ : Subgroup ↥(alternatingGroup (Fin 5))),
-          (⊤ : Subgroup ↥(alternatingGroup (Fin 5)))⁆ with h | h
-    · exfalso
-      have ha : Equiv.swap (0 : Fin 5) 1 * Equiv.swap 1 2 ∈ alternatingGroup (Fin 5) :=
-        Equiv.Perm.mem_alternatingGroup.2 (by decide)
-      have hb : Equiv.swap (0 : Fin 5) 1 * Equiv.swap 3 4 ∈ alternatingGroup (Fin 5) :=
-        Equiv.Perm.mem_alternatingGroup.2 (by decide)
-      have hc := Subgroup.commutator_mem_commutator
-        (Subgroup.mem_top (⟨_, ha⟩ : ↥(alternatingGroup (Fin 5))))
-        (Subgroup.mem_top (⟨_, hb⟩ : ↥(alternatingGroup (Fin 5))))
-      rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hc
-      have hne : (Equiv.swap (0 : Fin 5) 1 * Equiv.swap 1 2) * (Equiv.swap 0 1 * Equiv.swap 3 4) ≠
-          (Equiv.swap (0 : Fin 5) 1 * Equiv.swap 3 4) * (Equiv.swap 0 1 * Equiv.swap 1 2) := by
-        decide +kernel
-      exact hne (congrArg Subtype.val hc)
-    · exact h
-  have h := congrArg (Subgroup.map (alternatingGroup (Fin 5)).subtype) hK
-  rwa [Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype] at h
-
 theorem asg_map_ker_eq_alt5 : sgnQ.ker.map (piQ mog22) = alternatingGroup (Fin 5) := by
   ext σ
   constructor
@@ -161,7 +137,7 @@ theorem asg_NQ_le_comm :
 theorem asg_comm_ker :
     ⁅sgnQ.ker, sgnQ.ker⁆ = sgnQ.ker := by
   have hC5 : (⁅sgnQ.ker, sgnQ.ker⁆).map (piQ mog22) = alternatingGroup (Fin 5) := by
-    rw [Subgroup.map_commutator, asg_map_ker_eq_alt5, asg_alt5_comm]
+    rw [Subgroup.map_commutator, asg_map_ker_eq_alt5, alt5_perfect]
   refine le_antisymm (A3.commutator_self_le _) ?_
   intro x hx
   have hφx : piQ mog22 x ∈ alternatingGroup (Fin 5) :=

@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1TwoCommonN
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1TwoCommonLift
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1TwoCommonInv
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1Red
+import CFSG.Shared.LocalAnalysis.UniquenessCase.PartTwo.SixteenDefs
 
 public section
 
@@ -28,7 +29,7 @@ theorem s16e_two_card_mbar (D : Data G) (hx : DataExt D) (h61 : UC6.R6_1 D) (h12
   obtain ⟨J₀, J₁, hJ₀, hJ₁, F⟩ := s16e_two_cfg2 D hx h61 h127 h1214 hV hset hL hs hF
   have h1 := s16e_two_card_dvd_six_mul_aut F (hF.natFacts.endUnits J₀ hJ₀)
     (hF.natFacts.endUnits J₁ hJ₁)
-  obtain ⟨e⟩ := s16e_two_lStar_equiv D h1217 hset.hyp151 hV
+  obtain ⟨e⟩ := Sixteen21.nonempty_lStar_equiv_lBar D h1217 hset.hyp151 hV
   have h2 : Nat.card (MulAut ↥(lStar D.M V₀ V hV L)) = Nat.card (MulAut ↥(lBar V₀ V hV L)) :=
     Nat.card_congr (MulAut.congr e).toEquiv
   rw [h2] at h1
@@ -148,24 +149,12 @@ theorem s16e_two_transfer_eq (D : Data G) (hx : DataExt D) (h61 : UC6.R6_1 D) (h
     (s16e_two_lStar_le D hset.hyp151 hV) hρL
   exact ⟨s16e_two_isSym_transport ρ (inf_le_left : kBar D.M V₀ V hV L ≤ Mbar D.M V₀ V hV)
       (inf_le_left : s16e_two_cent _ _ ≤ _) hK hsym,
-    s16e_two_direct_transport_eq ρ (inf_le_left : kBar D.M V₀ V hV L ≤ Mbar D.M V₀ V hV)
+    s16e_twoA_direct_of_maps ρ (inf_le_left : kBar D.M V₀ V hV L ≤ Mbar D.M V₀ V hV)
       (s16e_two_lBar_le D hset.hyp151 hV) hK hρL hdir⟩
 
 end Transfer
 
 section Routes
-
-private theorem s16e_two_inner_transport {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (hB : ∀ φ : MulAut B, ∃ b : B, ∀ x : B, φ x = b * x * b⁻¹) :
-    ∀ φ : MulAut A, ∃ a : A, ∀ x : A, φ x = a * x * a⁻¹ := by
-  intro φ
-  obtain ⟨b, hb⟩ := hB (e.symm.trans (φ.trans e))
-  refine ⟨e.symm b, fun x => ?_⟩
-  apply e.injective
-  have h := hb (e x)
-  simp only [MulEquiv.trans_apply, MulEquiv.symm_apply_apply] at h
-  rw [map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply]
-  exact h
 
 theorem s16e_two_route_inner (D : Data G) (hx : DataExt D) (h61 : UC6.R6_1 D) (h127 : R127 D)
     (h1214 : F12.R1214 D) (h638 : UC6.R6_38 D) {V₀ V L : Subgroup G} (hV : IsElemAbelian 2 V)
@@ -181,8 +170,8 @@ theorem s16e_two_route_inner (D : Data G) (hx : DataExt D) (h61 : UC6.R6_1 D) (h
   have hE₀ := hF.natFacts.endUnits J₀ hJ₀
   have hE₁ := hF.natFacts.endUnits J₁ hJ₁
   have hHX := s16e_two_lStar_le D hset.hyp151 hV
-  obtain ⟨e⟩ := s16e_two_lStar_equiv D h1217 hset.hyp151 hV
-  have hinn' := s16e_two_inner_of_aut F (s16e_two_inner_transport e hinn)
+  obtain ⟨e⟩ := Sixteen21.nonempty_lStar_equiv_lBar D h1217 hset.hyp151 hV
+  have hinn' := s16e_two_inner_of_aut F (exists_inner_of_mulEquiv e hinn)
   have hsupH := s16e_two_sup_H_of_inner hHX hinn'
   have hsup : s16e_two_cent (Mbar D.M (v1Sub D.M V₀ V hV L) V hV) (lStar D.M V₀ V hV L) ⊔
       s16e_two_fixIrr (Mbar D.M (v1Sub D.M V₀ V hV L) V hV) (lStar D.M V₀ V hV L) =
@@ -209,7 +198,7 @@ theorem s16e_two_route_autFrom (D : Data G) (hx : DataExt D) (h4 : 3 < CFSG.Open
   have hE₀ := hF.natFacts.endUnits J₀ hJ₀
   have hE₁ := hF.natFacts.endUnits J₁ hJ₁
   have hHX := s16e_two_lStar_le D hset.hyp151 hV
-  obtain ⟨e⟩ := s16e_two_lStar_equiv D h1217 hset.hyp151 hV
+  obtain ⟨e⟩ := Sixteen21.nonempty_lStar_equiv_lBar D h1217 hset.hyp151 hV
   have hcube' : ¬ 3 ^ 3 ∣ Nat.card (MulAut ↥(lStar D.M V₀ V hV L)) := by
     rwa [Nat.card_congr (MulAut.congr e).toEquiv]
   have hK3 : 3 ∣ Nat.card ↥(s16e_two_cent (Mbar D.M (v1Sub D.M V₀ V hV L) V hV)
@@ -246,7 +235,7 @@ theorem s16e_two_route_outer (D : Data G) (hx : DataExt D) (h61 : UC6.R6_1 D) (h
   have hE₀ := hF.natFacts.endUnits J₀ hJ₀
   have hE₁ := hF.natFacts.endUnits J₁ hJ₁
   have hHX := s16e_two_lStar_le D hset.hyp151 hV
-  obtain ⟨e⟩ := s16e_two_lStar_equiv D h1217 hset.hyp151 hV
+  obtain ⟨e⟩ := Sixteen21.nonempty_lStar_equiv_lBar D h1217 hset.hyp151 hV
   have hAut' : Nat.card (MulAut ↥(lStar D.M V₀ V hV L)) ≤ 2 * Nat.card ↥(lStar D.M V₀ V hV L) := by
     rw [Nat.card_congr (MulAut.congr e).toEquiv, Nat.card_congr e.toEquiv]
     exact hAut
@@ -285,7 +274,7 @@ theorem s16e_two_route_outer_six (D : Data G) (hx : DataExt D) (h4 : 3 < CFSG.Op
   have hE₀ := hF.natFacts.endUnits J₀ hJ₀
   have hE₁ := hF.natFacts.endUnits J₁ hJ₁
   have hHX := s16e_two_lStar_le D hset.hyp151 hV
-  obtain ⟨e⟩ := s16e_two_lStar_equiv D h1217 hset.hyp151 hV
+  obtain ⟨e⟩ := Sixteen21.nonempty_lStar_equiv_lBar D h1217 hset.hyp151 hV
   have hcube' : ¬ 3 ^ 3 ∣ Nat.card (MulAut ↥(lStar D.M V₀ V hV L)) := by
     rwa [Nat.card_congr (MulAut.congr e).toEquiv]
   have hK3 : 3 ∣ Nat.card ↥(s16e_two_cent (Mbar D.M (v1Sub D.M V₀ V hV L) V hV)

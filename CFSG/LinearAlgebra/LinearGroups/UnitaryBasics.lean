@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentInitial.FieldUnitaryTrace
 public import CFSG.LocalAnalysis.ComponentInitial.FieldUnitaryHermitian
 public import Mathlib.LinearAlgebra.Transvection.Basic
 public import Mathlib.LinearAlgebra.SesquilinearForm.Orthogonal
+import CFSG.Mathlib.LinearAlgebra.GeneralLinearGroup.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.GeneralLinearGroup.Basic
 
 public section
 
@@ -115,10 +117,6 @@ theorem det_hermTransvection (B : V →ₛₗ[σ] V →ₗ[K] K) {a : V} (ha : B
   rw [← Units.val_inj, LinearEquiv.coe_det, Units.val_one] at this
   exact this
 
-theorem generalLinearGroup_apply_inv_apply (g : LinearMap.GeneralLinearGroup K V) (x : V) :
-    (g : V →ₗ[K] V) (((g⁻¹ : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V) x) = x := by
-  rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel, Units.val_one, one_apply_eq_self]
-
 theorem conj_hermTransvection {B : V →ₛₗ[σ] V →ₗ[K] K} {g : LinearMap.GeneralLinearGroup K V}
     (hg : g ∈ sesqUnitaryGroup B) (a : V) (c : K) :
     (g : V →ₗ[K] V) ∘ₗ hermTransvection B a c ∘ₗ
@@ -127,9 +125,9 @@ theorem conj_hermTransvection {B : V →ₛₗ[σ] V →ₗ[K] K} {g : LinearMap
   ext x
   have hiso := (mem_sesqUnitaryGroup.mp hg) a (((g⁻¹ : LinearMap.GeneralLinearGroup K V) :
     V →ₗ[K] V) x)
-  rw [generalLinearGroup_apply_inv_apply] at hiso
+  rw [coe_apply_inv_apply] at hiso
   simp only [LinearMap.comp_apply, hermTransvection_apply, map_add, map_smul,
-    generalLinearGroup_apply_inv_apply, hiso]
+    coe_apply_inv_apply, hiso]
 
 theorem hermTransvectionGL_mul (B : V →ₛₗ[σ] V →ₗ[K] K) {a : V} (ha : B a a = 0) (c d : K) :
     hermTransvectionGL B ha c * hermTransvectionGL B ha d = hermTransvectionGL B ha (c + d) := by

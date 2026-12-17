@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InSinger
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InTorus
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -230,7 +232,7 @@ theorem singer_involution {Z D : Subgroup G} {e : ℕ} (he1 : 1 ≤ e)
   have hDρΓ : Dρ ≤ Γ := le_sup_left
   have hΓnorm : Γ ≤ Subgroup.normalizer (Dρ : Set _) := by
     refine sup_le ?_ ?_
-    · exact le_normalizer_of_commute hDρcomm
+    · exact le_normalizer_of_elementwise_commute hDρcomm
     · rw [Subgroup.zpowers_le]; exact hτhN
   let X : Subgroup Γ := Dρ.subgroupOf Γ
   have hXn : X.Normal := by
@@ -303,7 +305,7 @@ theorem singer_involution {Z D : Subgroup G} {e : ℕ} (he1 : 1 ≤ e)
       have h1 : (c : k₀) * (c : k₀) = 1 := by
         rw [hσ1] at hcσ
         simpa using hcσ
-      exact Units.ext (eq_one_of_sq_eq_one hk₀2 (by rw [sq]; exact h1))
+      exact Units.ext (l154_sq_eq_one_char_two hk₀2 (by rw [sq]; exact h1))
     have hι1 : ι γ₀ = 1 :=
       SemidirectProduct.ext (by rw [SemidirectProduct.one_left]; exact hc1)
         (by rw [SemidirectProduct.one_right]; exact hσ1)

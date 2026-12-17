@@ -5,6 +5,9 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Timmesfeld.ARS.Sec3PlaneGroup
 public import CFSG.Timmesfeld.ARS.Sec8Regular
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -13,22 +16,6 @@ namespace CFSG.Timmesfeld.ARS
 open scoped commutatorElement
 
 variable {G : Type*} [Group G] {R : Set (Subgroup G)}
-
-theorem commutatorElement_mul_left_of_mem_center {H : Type*} [Group H] {a b z : H}
-    (hz : z ∈ Subgroup.center H) : ⁅a * z, b⁆ = ⁅a, b⁆ := by
-  have h := Subgroup.mem_center_iff.1 hz b
-  rw [commutatorElement_def, commutatorElement_def, mul_inv_rev]
-  calc a * z * b * (z⁻¹ * a⁻¹) * b⁻¹ = a * (z * b) * z⁻¹ * a⁻¹ * b⁻¹ := by group
-    _ = a * (b * z) * z⁻¹ * a⁻¹ * b⁻¹ := by rw [h]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
-
-theorem commutatorElement_mul_right_of_mem_center {H : Type*} [Group H] {a b z : H}
-    (hz : z ∈ Subgroup.center H) : ⁅a, b * z⁆ = ⁅a, b⁆ := by
-  have h := Subgroup.mem_center_iff.1 hz a⁻¹
-  rw [commutatorElement_def, commutatorElement_def, mul_inv_rev]
-  calc a * (b * z) * a⁻¹ * (z⁻¹ * b⁻¹) = a * b * (z * a⁻¹) * z⁻¹ * b⁻¹ := by group
-    _ = a * b * (a⁻¹ * z) * z⁻¹ * b⁻¹ := by rw [h]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
 
 theorem center_quotient_center_eq_bot {H : Type*} [Group H]
     (hH : ⁅(⊤ : Subgroup H), (⊤ : Subgroup H)⁆ = ⊤) :
@@ -65,7 +52,7 @@ theorem eq_top_of_forall_mul_center {H : Type*} [Group H]
   intro v _ w _
   obtain ⟨k, hk, z, hz, rfl⟩ := hK v
   obtain ⟨k', hk', z', hz', rfl⟩ := hK w
-  rw [commutatorElement_mul_left_of_mem_center hz, commutatorElement_mul_right_of_mem_center hz',
+  rw [StandardType.TwoLocalAt.commutatorElement_mul_center_left hz, StandardType.TwoLocalAt.commutatorElement_mul_center_right hz',
     commutatorElement_def]
   exact K.mul_mem (K.mul_mem (K.mul_mem hk hk') (K.inv_mem hk)) (K.inv_mem hk')
 
@@ -111,7 +98,7 @@ theorem quotMap_ne_bot (hR : IsRootClass R) {X Y : Subgroup G} (hX : X ∈ R) (h
 
 theorem quotMap_commutator {X Y : Subgroup G} (hX : X ≤ V) (hY : Y ≤ V) :
     quotMap V ⁅X, Y⁆ = ⁅quotMap V X, quotMap V Y⁆ := by
-  rw [quotMap, ← Restrict.commutator_subgroupOf hX hY, Subgroup.map_commutator]
+  rw [quotMap, ← rcs_commutator_subgroupOf hX hY, Subgroup.map_commutator]
   rfl
 
 theorem quotMap_conjSub (X : Subgroup G) {g : G} (hg : g ∈ V) :
@@ -155,11 +142,6 @@ theorem special_quotMap {Δ : Set (Subgroup G)} (hΔV : ∀ X ∈ Δ, X ≤ V) {
     Special (quotClass V Δ) (quotMap V X) (quotMap V Y) := by
   rw [Special, ← quotMap_commutator (hΔV X hX) (hΔV Y hY)]
   exact ⟨⟨_, hW, rfl⟩, commuting_quotMap h.2.1, commuting_quotMap h.2.2⟩
-
-theorem pow_eq_self_of_mul_self_of_odd {H : Type*} [Monoid H] {n : H} (hn : n * n = 1) {k : ℕ}
-    (hk : Odd k) : n ^ k = n := by
-  obtain ⟨m, rfl⟩ := hk
-  rw [pow_succ, pow_mul, sq, hn, one_pow, one_mul]
 
 theorem injOn_quotMap [Finite G] (hR : IsRootClass R) (hiso : NoIsolated R)
     {Δ : Set (Subgroup G)} (hΔR : Δ ⊆ R) (hΔV : ∀ X ∈ Δ, X ≤ V)
@@ -227,11 +209,11 @@ theorem injOn_quotMap [Finite G] (hR : IsRootClass R) (hiso : NoIsolated R)
   set o₂ := orderOf ((y : G) * z) with ho₂def
   have h2 : (x * z) ^ o₂ = n := by
     have h3 : ((y : G) * z) ^ o₂ = 1 := pow_orderOf_eq_one _
-    rw [hyz, hcomm.mul_pow, pow_eq_self_of_mul_self_of_odd hnn ho₂] at h3
+    rw [hyz, hcomm.mul_pow, cbtPow_odd hnn ho₂] at h3
     calc (x * z) ^ o₂ = (x * z) ^ o₂ * n * n := by rw [mul_assoc, hnn, mul_one]
       _ = n := by rw [h3, one_mul]
   apply hn1
-  rw [← pow_eq_self_of_mul_self_of_odd hnn ho₁, ← h2, ← pow_mul, mul_comm, pow_mul,
+  rw [← cbtPow_odd hnn ho₁, ← h2, ← pow_mul, mul_comm, pow_mul,
     pow_orderOf_eq_one, one_pow]
 
 theorem commuting_of_commuting_quotMap [Finite G] (hR : IsRootClass R)
@@ -454,17 +436,12 @@ theorem commutator_eq_of_special {Δ : Set (Subgroup G)} {E₀ : Subgroup G}
         obtain ⟨g₁, hg₁, rfl⟩ := hΔtrans X hX
         obtain ⟨g₂, hg₂, hW₂⟩ := hΔtrans _ hW
         have hE₀ : E₀ = conjSub ⁅X₁, Y₁⁆ g₂⁻¹ := by
-          rw [← hW₂, Plane.conjSub_conjSub_inv]
+          rw [← hW₂, RankThree.PartOne.SEITZ3.conjSub_conjSub_inv']
         have hnorm : conjSub ⁅V, V⁆ (g₁ * g₂⁻¹) = ⁅V, V⁆ := by
           rw [conjSub, Subgroup.map_commutator, ← conjSub,
             conjSub_of_mem (V.mul_mem hg₁ (V.inv_mem hg₂))]
         rw [hE₀, ← conjSub_mul, ← hnorm]
         exact Subgroup.map_mono (Subgroup.commutator_mono (hΔV X₁ hX₁) (hΔV Y₁ hY₁))
-
-theorem commutator_top_eq_top (hV : ⁅V, V⁆ = V) :
-    ⁅(⊤ : Subgroup ↥V), (⊤ : Subgroup ↥V)⁆ = ⊤ := by
-  apply Subgroup.map_injective V.subtype_injective
-  rw [Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype, hV]
 
 theorem center_eq_bot {Δ : Set (Subgroup G)} {E₀ : Subgroup G}
     (hΔV : ∀ X ∈ Δ, X ≤ V) (hΔtrans : ∀ X ∈ Δ, ∃ g ∈ V, conjSub E₀ g = X)
@@ -472,7 +449,7 @@ theorem center_eq_bot {Δ : Set (Subgroup G)} {E₀ : Subgroup G}
     (hnd : ∃ X ∈ Δ, ∃ Y ∈ Δ, Special R X Y) :
     Subgroup.center (↥V ⧸ Subgroup.center ↥V) = ⊥ :=
   center_quotient_center_eq_bot
-    (commutator_top_eq_top (commutator_eq_of_special hΔV hΔtrans hΔcl hgen hnd))
+    (top_perfect (commutator_eq_of_special hΔV hΔtrans hΔcl hgen hnd))
 
 theorem card_lt [Finite G] (hV : V ≠ ⊤) : Nat.card (↥V ⧸ Subgroup.center ↥V) < Nat.card G := by
   have h1 : Nat.card (↥V ⧸ Subgroup.center ↥V) ≤ Nat.card ↥V :=
@@ -496,7 +473,7 @@ theorem iSup_eq_of_iSup_quotMap_eq_top {ι : Type*} (hV : ⁅V, V⁆ = V) {A B :
     simp only [Subgroup.map_sup]
     exact h
   have htop : H.subgroupOf V = ⊤ := by
-    refine eq_top_of_forall_mul_center (commutator_top_eq_top hV) fun v => ?_
+    refine eq_top_of_forall_mul_center (top_perfect hV) fun v => ?_
     obtain ⟨k, hk, hkv⟩ := Subgroup.mem_map.1 (hKmap ▸ Subgroup.mem_top
       (QuotientGroup.mk' (Subgroup.center ↥V) v))
     exact ⟨k, hKH hk, k⁻¹ * v, QuotientGroup.eq.1 hkv, by rw [mul_inv_cancel_left]⟩

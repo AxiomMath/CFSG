@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267Trans
 public import CFSG.LocalAnalysis.GL83PartI.I_27_9_3.Component
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Open.GLADefs
 
 public section
 
@@ -35,7 +37,7 @@ private theorem glaPPrimeCore_eq_bot_of_isQuasisimple (hp : p.Prime) {S : Subgro
     (hS : CFSG.Open.IsQuasisimple ↥S) (hpS : p ∣ Nat.card ↥S)
     (hZ : IsPGroup p ↥(Subgroup.center ↥S)) : GLAPPrimeCore p ↥S = ⊥ := by
   have : Fact p.Prime := ⟨hp⟩
-  have hcop := GL83.PiGen.coprime_card_glaPPrimeCore hp ↥S
+  have hcop := LocalAnalysis.ComponentInitial.ProjectivePlane.coprime_card_GLAPPrimeCore hp ↥S
   have hne : GLAPPrimeCore p ↥S ≠ ⊤ := by
     intro h
     rw [h, Subgroup.card_top] at hcop
@@ -79,13 +81,6 @@ theorem glaPLayer_eq_sup_of_isSimple (hp : p.Prime) {H S₁ S₂ : Subgroup G}
 end Layer
 
 section Product
-
-private theorem center_eq_bot_of_isSimple {M : Type} [Group M] (hM : IsSimpleGroup M)
-    (hn : ∃ a b : M, a * b ≠ b * a) : Subgroup.center M = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center M) with h | h
-  · exact h
-  · obtain ⟨a, b, hab⟩ := hn
-    exact absurd (Subgroup.mem_center_iff.1 (h ▸ Subgroup.mem_top b) a) hab
 
 private theorem eq_one_of_mk_one_mem {M N : Type} [Group M] [Group N] [Finite M] [Finite N]
     {p : ℕ} (hM : IsSimpleGroup M) (hpM : p ∣ Nat.card M) (O : Subgroup (M × N)) [O.Normal]
@@ -148,8 +143,8 @@ private theorem eq_bot_of_normal_prod {M N : Type} [Group M] [Group N] [Finite M
     have h' := eq_one_of_one_mk_mem hN hpN O hO h
     rw [mul_inv_eq_one, mul_inv_eq_iff_eq_mul] at h'
     exact h'.symm
-  rw [center_eq_bot_of_isSimple hM hnM, Subgroup.mem_bot] at ha
-  rw [center_eq_bot_of_isSimple hN hnN, Subgroup.mem_bot] at hb
+  rw [center_eq_bot_of_simple' hM hnM, Subgroup.mem_bot] at ha
+  rw [center_eq_bot_of_simple' hN hnN, Subgroup.mem_bot] at hb
   rw [ha, hb]
   exact Subgroup.one_mem _
 
@@ -169,7 +164,7 @@ theorem nonempty_pQuot_sup_equiv_prod (hp : p.Prime) {S₁ S₂ : Subgroup G}
   let e : ↥S₁ × ↥S₂ ≃* ↥(S₁ ⊔ S₂) :=
     (MonoidHom.ofInjective hinj).trans (MulEquiv.subgroupCongr hr)
   set O := GLAPPrimeCore p ↥(S₁ ⊔ S₂) with hO
-  have hcop : Nat.Coprime p (Nat.card O) := GL83.PiGen.coprime_card_glaPPrimeCore hp _
+  have hcop : Nat.Coprime p (Nat.card O) := LocalAnalysis.ComponentInitial.ProjectivePlane.coprime_card_GLAPPrimeCore hp _
   have hn : (O.map e.symm.toMonoidHom).Normal :=
     Subgroup.Normal.map inferInstance _ e.symm.surjective
   have hcop' : ¬ p ∣ Nat.card (O.map e.symm.toMonoidHom) := by

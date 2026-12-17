@@ -22,7 +22,7 @@ theorem fieldAutData_orthogonal_index (hpair : SubfieldPairOmega) {d : TauCeti.V
     let e := CFSG.RankThree.PartTwo.Census.Carrier.SpinB.typeBGroupEquivStatedProj_odd r q hv hq
       hr3
     have : Finite ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.B r q, hv⟩) :=
-      CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+      TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
     have hcardK : Nat.card ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.B r q, hv⟩) =
         q.p ^ q.exponent := by
       rw [card_fixedField_eq]
@@ -34,7 +34,7 @@ theorem fieldAutData_orthogonal_index (hpair : SubfieldPairOmega) {d : TauCeti.V
     have hr4 : 4 ≤ r := hrange
     let e := CFSG.RankThree.PartTwo.Census.Carrier.SpinD.typeDGroupEquivStatedProj_of_valid r q hv
     have : Finite ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.D r q, hv⟩) :=
-      CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+      TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
     have hcardK : Nat.card ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.D r q, hv⟩) =
         q.p ^ q.exponent := by
       rw [card_fixedField_eq]
@@ -48,7 +48,7 @@ theorem fieldAutData_orthogonal_index (hpair : SubfieldPairOmega) {d : TauCeti.V
       CFSG.RankThree.PartTwo.Census.Carrier.SpinD.exists_typeTwistedDGroupEquivStatedProj_of_valid
         r q hv
     have : Finite ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.twistedD r q, hv⟩) :=
-      CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+      TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
     have hcardK : Nat.card ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.twistedD r q, hv⟩) =
         q.p ^ q.exponent := by
       rw [card_fixedField_eq]
@@ -62,7 +62,7 @@ theorem kFactSeitzOuterCubeRankTwoAtPrime_orthogonal
     (hpair : SubfieldPairOmega) (hNJ : OrthFixedLeDerivedAll)
     {d : TauCeti.ValidLieTypeIndex} (hd : IsOrthogonalIndex d.1) {p : ℕ} [Fact p.Prime] :
     KFactSeitzOuterCubeRankTwoAtPrime d p :=
-  kFactSeitzOuterCubeRankTwoAtPrime_of_fieldAutData_odd fun hp2 hpd _ hno => by
+  AGLEmbedding.kFactSeitzOuterCubeRankTwoAtPrime_of_fieldAutData fun hp2 hpd _ hno => by
     have hp : p.Prime := Fact.out
     by_cases hp3 : 3 < p
     · exact ⟨fieldAutData_orthogonal_index hpair hd hp hp3 hpd,

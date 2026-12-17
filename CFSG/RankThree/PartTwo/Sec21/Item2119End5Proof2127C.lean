@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item2119End5Proof2127
 import CFSG.RankThree.PartTwo.KFacts.L34Sections
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -27,30 +29,6 @@ namespace Item2119End5Proof
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem exists_isSylowOf_ge {p : ℕ} [Fact p.Prime] {P K : Subgroup G} (hPK : P ≤ K)
-    (hP : IsPGroup p P) : ∃ S : Subgroup G, IsSylowOf p S K ∧ P ≤ S := by
-  have hP' : IsPGroup p (P.subgroupOf K) := hP.comap_subtype
-  obtain ⟨Q, hQ⟩ := hP'.exists_le_sylow
-  refine ⟨(Q : Subgroup K).map K.subtype, ⟨Q, rfl⟩, ?_⟩
-  intro x hx
-  exact ⟨⟨x, hPK hx⟩, hQ (Subgroup.mem_subgroupOf.mpr hx), rfl⟩
-
-theorem exists_conj_of_isSylowOf {p : ℕ} [Fact p.Prime] {P P' K : Subgroup G}
-    (hP : IsSylowOf p P K) (hP' : IsSylowOf p P' K) :
-    ∃ x ∈ K, P' = P.map (MulAut.conj x).toMonoidHom := by
-  obtain ⟨Q, rfl⟩ := hP
-  obtain ⟨Q', rfl⟩ := hP'
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq K Q Q'
-  refine ⟨g, g.2, ?_⟩
-  rw [← hg, Sylow.coe_subgroup_smul, Subgroup.pointwise_smul_def]
-  ext y
-  constructor
-  · rintro ⟨_, ⟨z, hz, rfl⟩, rfl⟩
-    exact ⟨_, ⟨z, hz, rfl⟩, rfl⟩
-  · rintro ⟨_, ⟨z, hz, rfl⟩, rfl⟩
-    exact ⟨_, ⟨z, hz, rfl⟩, rfl⟩
-
 theorem exists_normalized_isSylowOf {p : ℕ} [Fact p.Prime] {H : Subgroup G} {x : G}
     (hxH : x ∈ Subgroup.normalizer (H : Set G)) {n : ℕ} (hxn : x ^ p ^ n = 1) :
     ∃ S : Subgroup G, IsSylowOf p S H ∧ x ∈ Subgroup.normalizer (S : Set G) := by
@@ -61,7 +39,7 @@ theorem exists_normalized_isSylowOf {p : ℕ} [Fact p.Prime] {H : Subgroup G} {x
     refine ⟨n, Subtype.ext ?_⟩
     simp only [SubmonoidClass.coe_pow, OneMemClass.coe_one]
     rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hxn, one_zpow]
-  obtain ⟨S', hS', hzS'⟩ := exists_isSylowOf_ge (le_sup_right : Subgroup.zpowers x ≤ _) hz
+  obtain ⟨S', hS', hzS'⟩ := GH74.Uniqueness.stage2_exists_isSylowOf_ge (le_sup_right : Subgroup.zpowers x ≤ _) hz
   refine ⟨S' ⊓ H, hS'.inf_of_le_normalizer le_sup_left hKN, ?_⟩
   have hxS' : x ∈ S' := hzS' (Subgroup.mem_zpowers x)
   exact Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer hxS', hxH⟩
@@ -106,10 +84,6 @@ theorem card_autThetaQuot_le {L Q : Subgroup G} (eL : lBar L ≃* projSL 3 (Galo
   calc 3 ^ m ≤ 3 ^ 3 := Nat.pow_le_pow_right (by norm_num) hm3
     _ = 27 := by norm_num
 
-omit [Finite G] in
-theorem conj_pow' (g x : G) (m : ℕ) : g * x ^ m * g⁻¹ = (g * x * g⁻¹) ^ m := by
-  rw [← MulAut.conj_apply, map_pow, MulAut.conj_apply]
-
 end Item2119End5Proof
 
 open Item2119End5Proof
@@ -139,7 +113,7 @@ theorem item2127At_of (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6) (hRank : Item212
     Sec6.le_centralizer_of_mem_thetaComponentsAt hLc
   have hcL : c ∉ L := (Item21Late2Proof.frame_of h45 h66 hcfg).1
   have hcd : c ∉ Subgroup.zpowers d := fun h => hcL ((Subgroup.zpowers_le.mpr hdL) h)
-  have hdc : d ∉ Subgroup.zpowers c := Item2119End4Proof.not_mem_zpowers_symm hc3 hd1 hcd
+  have hdc : d ∉ Subgroup.zpowers c := not_mem_zpowers_symm hc3 hd1 hcd
   obtain ⟨hFe, -, hFAL, -, -⟩ := hF
   obtain ⟨eL⟩ := hP.l34
   set P₀ := A ⊔ F with hP₀
@@ -166,8 +140,8 @@ theorem item2127At_of (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6) (hRank : Item212
     have h3L' : 3 ∣ Nat.card (L.map (MulAut.conj g).toMonoidHom) := by
       rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
       exact hL3
-    exact mem_normalizer_of_map_conj_eq (hP.unique _ hL' h3L')
-  obtain ⟨T, hT, hP₀T⟩ := exists_isSylowOf_ge hP₀C hP₀3
+    exact mem_normalizer_of_map_conj_eq_self (hP.unique _ hL' h3L')
+  obtain ⟨T, hT, hP₀T⟩ := GH74.Uniqueness.stage2_exists_isSylowOf_ge hP₀C hP₀3
   have hTC : T ≤ Subgroup.centralizer ({c} : Set G) := hT.le
   have hT3 : IsPGroup 3 T := hT.isPGroup
   have hTN : T ≤ Subgroup.normalizer (L : Set G) := hTC.trans hCN
@@ -231,7 +205,7 @@ theorem item2127At_of (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6) (hRank : Item212
     exact ⟨Subgroup.mem_centralizer_singleton_iff.mpr e3.eq,
       Subgroup.mem_centralizer_singleton_iff.mpr e2.eq⟩
   obtain ⟨P₁, hP₁, hxP₁⟩ := exists_normalized_isSylowOf hxH (n := 1) (by simpa using hx3)
-  obtain ⟨h, hhH, hTeq⟩ := exists_conj_of_isSylowOf hP₁ hTsyl
+  obtain ⟨h, hhH, hTeq⟩ := ComponentClassification.GMS78.IsSylowOf.exists_map_conj hP₁ hTsyl
   have hhc : h * c * h⁻¹ = c := by
     rw [Subgroup.mem_centralizer_singleton_iff.mp hhH.1, mul_inv_cancel_right]
   have hhd : h * d * h⁻¹ = d := by
@@ -250,7 +224,7 @@ theorem item2127At_of (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6) (hRank : Item212
           rw [show h⁻¹ * c * h = c by
             calc h⁻¹ * c * h = h⁻¹ * (h * c * h⁻¹) * h := by rw [hhc]
               _ = c := by group, hxck]
-      _ = (h * c * h⁻¹) * (h * d * h⁻¹) ^ k := by rw [← conj_pow']; group
+      _ = (h * c * h⁻¹) * (h * d * h⁻¹) ^ k := by rw [← conj_pow_eq_nat]; group
       _ = c * d ^ k := by rw [hhc, hhd]
   have hcube : ∀ y ∈ T, y ^ 3 ∈ Sec4.thetaQuotCentralizer L := by
     intro y hy
@@ -267,7 +241,7 @@ theorem item2127At_of (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6) (hRank : Item212
       (Sec6.conj_mem_thetaQuotCentralizer hr (Subgroup.mul_mem _ hpN hpN))) hr
   have hP₀eq : P₀ = T := by
     by_contra hne
-    obtain ⟨y, hyT, hyP⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne hP₀T hne)
+    obtain ⟨y, hyT, hyP⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne hP₀T hne)
     obtain ⟨p, hp, hr⟩ := hdecomp y hyT
     set r := p⁻¹ * y with hrdef
     have hrT : r ∈ T := T.mul_mem (T.inv_mem (hP₀T hp)) hyT
@@ -313,10 +287,10 @@ theorem item2127At_of (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6) (hRank : Item212
     have hx'zT : x' * z * x'⁻¹ ∈ T := (Subgroup.mem_normalizer_iff.mp hx'T z).mp hzT
     have hw3 : x' * z ^ 3 * x'⁻¹ ∈ Subgroup.zpowers c := by
       apply hR
-      · rw [conj_pow']
+      · rw [conj_pow_eq_nat]
         exact ⟨⟨Subgroup.pow_mem _ (hTC hx'zT) 3, Subgroup.pow_mem _ (hTd hx'zT) 3⟩,
           hcube _ hx'zT⟩
-      · rw [conj_pow', ← pow_mul, show 3 * 3 = 9 by norm_num, ← conj_pow',
+      · rw [conj_pow_eq_nat, ← pow_mul, show 3 * 3 = 9 by norm_num, ← conj_pow_eq_nat,
           show (9 : ℕ) = 3 * 3 by norm_num, pow_mul, hz9, mul_one, mul_inv_cancel]
     have hx'cmem : x' * c * x'⁻¹ ∈ Subgroup.zpowers c := by
       obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp hcz

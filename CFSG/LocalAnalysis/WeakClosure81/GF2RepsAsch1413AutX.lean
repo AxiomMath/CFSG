@@ -117,7 +117,7 @@ private theorem a1413AutX_autInner [Finite K] (h2 : (2 : K) ≠ 0)
   let b' : GL (Fin 2) K := sc2 c⁻¹ * b
   have hb' : (b' : Matrix (Fin 2) (Fin 2) K).det = 1 := by
     show ((sc2 c⁻¹ * b : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K).det = 1
-    rw [Units.val_mul, Matrix.det_mul, CFSG.GH74.Ivk413.det_sc2, hdetb, Units.val_inv_eq_inv_val]
+    rw [Units.val_mul, Matrix.det_mul, ModelBlock.det_sc2, hdetb, Units.val_inv_eq_inv_val]
     have : (c : K) ≠ 0 := c.ne_zero
     field_simp
   let B' : GL (Fin 4) K := diagGL 1 b'
@@ -165,7 +165,7 @@ private theorem a1413AutX_autInner [Finite K] (h2 : (2 : K) ≠ 0)
 theorem psp4_aut_fix_E1 {K : Type} [Field K] [Finite K] (hodd : Odd (Nat.card K))
     (h5 : 5 ≤ Nat.card K) (α : MulAut (StatedProj (StatedSp 2 K)))
     (h1 : ∀ x ∈ E1 K, α x = x) : ∃ y ∈ E2 K, α = MulAut.conj y := by
-  have h2 : (2 : K) ≠ 0 := CFSG.ComponentClassification.CatFactsSp4.two_ne_zero_of_odd_card hodd
+  have h2 : (2 : K) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   let β : MulAut (PG (ModelData.sp K)) := MulAut.congr (spEquiv K) α
   have hβ : ∀ g ∈ K1 (ModelData.sp K), β g = g := by
     rintro g ⟨a, rfl⟩
@@ -195,7 +195,7 @@ theorem psp4_aut_fix_E1E2 {K : Type} [Field K] [Finite K] (hodd : Odd (Nat.card 
     (h5 : 5 ≤ Nat.card K) (α : MulAut (StatedProj (StatedSp 2 K)))
     (h1 : ∀ x ∈ E1 K, α x = x) (h2 : ∀ x ∈ E2 K, α x = x) :
     α = 1 ∨ α = MulAut.conj (u1 K) := by
-  have h2' : (2 : K) ≠ 0 := CFSG.ComponentClassification.CatFactsSp4.two_ne_zero_of_odd_card hodd
+  have h2' : (2 : K) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   obtain ⟨y, hy, hα⟩ := psp4_aut_fix_E1 hodd h5 α h1
   have hyc : ∀ z ∈ E2 K, y * z = z * y := by
     intro z hz

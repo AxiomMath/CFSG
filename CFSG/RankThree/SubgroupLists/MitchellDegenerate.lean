@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.SubgroupLists.SymplecticPlusBlock
 public import CFSG.RankThree.SubgroupLists.SymplecticSkewAxes
 public import CFSG.RankThree.SubgroupLists.CliffordGeometry
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
+import CFSG.Mathlib.LinearAlgebra.Matrix.Kronecker
 
 public section
 
@@ -13,12 +15,6 @@ open Matrix CFSG.Assembly.LowTwoRank Module
 local notation "V₄" => Fin 2 ⊕ Fin 2
 
 variable {K : Type} [Field K]
-
-theorem fin_two_mul_self (M : Matrix (Fin 2) (Fin 2) K) :
-    M * M = M.trace • M - M.det • (1 : Matrix (Fin 2) (Fin 2) K) := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.trace_fin_two, Matrix.det_fin_two] <;> ring
 
 theorem sub_one_sq_commutator_of_common_eigvec {P P' Pi Pi' : Matrix (Fin 2) (Fin 2) K}
     (hP : Pi * P = 1) (hP' : Pi' * P' = 1) {v : Fin 2 → K} (hv : v ≠ 0) {α α' : K}

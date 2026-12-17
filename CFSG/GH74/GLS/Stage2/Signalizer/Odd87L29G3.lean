@@ -4,6 +4,9 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87L29First
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87L29PairCore
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87L29Bar
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87L29G3Aut
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -27,14 +30,14 @@ theorem g3_components (hsh : G2Shape z S r₁ 3 L₁ L₂) :
   have hL₁le : L₁ ≤ LBar z := hsup ▸ le_sup_left
   have hN₁ : (L₁.subgroupOf (LBar z)).Normal := by
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer hL₁le, ← hsup]
-    exact sup_le_normalizer_aux hcomm
+    exact sup_le_normalizer_of_commute hcomm
   have hc₁ : IsComponent L₁ := isComponent_of_normal_LBar hL₁le hN₁ hq₁
   refine ⟨hc₁, fun K hK => ?_⟩
   rcases hcomps K hK with h | h
   · exact h
   · exfalso
     subst h
-    exact LocalAnalysis.ComponentInitial.not_isSolvable_of_isQuasisimple hK.1
+    exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hK.1
       (Stage1.Main.isSolvable_of_hasSL2Model_three hs₂)
 
 omit [Finite G] in
@@ -63,7 +66,7 @@ theorem g3_mem_L₂_iff (hsh : G2Shape z S r₁ 3 L₁ L₂) (w : CentralizerBar
     exact ⟨hsup ▸ (le_sup_right : L₂ ≤ L₁ ⊔ L₂) hw, fun a ha => (hcomm a ha w hw).symm⟩
   · rintro ⟨hwL, hwc⟩
     rw [← hsup] at hwL
-    obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_of_mem_sup_of_commute_aux hcomm hwL
+    obtain ⟨a, ha, b, hb, hab⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hwL
     have hac : ∀ x ∈ L₁, x * a = a * x := by
       intro x hx
       have h1 := hwc x hx
@@ -168,7 +171,7 @@ theorem l29G2Three_proved : L29G2Three := by
         rw [this, Subgroup.card_bot] at h4
         omega
       have hxo : orderOf x = 2 :=
-        orderOf_eq_prime (by rw [pow_two]; exact four_sq_eq_one hU hxU) hx1
+        orderOf_eq_prime (by rw [pow_two]; exact Stage1.Thm3.Sec6.P49T.sq_of_four hU hxU) hx1
       exact hno x hxU (hg.one_class z x hz2 hxo)
     · intro u huS hu hu2 hu1
       exact twoNilp_centralizer_bar_g2_three ctx hsh huS hu hu2 hu1

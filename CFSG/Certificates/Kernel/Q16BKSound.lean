@@ -49,7 +49,7 @@ theorem prodK_facts (hsz : szOK n w = true) {gs : Array (Array ℕ)} :
   | c :: L, hL => by
     obtain ⟨h1, h2, h3⟩ := prodK_facts hsz L fun d hd => hL d (List.mem_cons_of_mem c hd)
     obtain ⟨hc1, hc2⟩ := hL c List.mem_cons_self
-    refine ⟨permB_pcomp hsz hc1 h1, mem_mul hsz hc1 h1 hc2 h2, ?_⟩
+    refine ⟨Wit3.permB_mul hsz hc1 h1, mem_mul hsz hc1 h1 hc2 h2, ?_⟩
     change permOfArr n (unpack n w (pcomp n w (mask w) c (prodK n w L))) = _
     rw [permOfArr_pcomp hsz hc1 h1, h3, List.map_cons, List.prod_cons]
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Arcs
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Setting
+import CFSG.Mathlib.Algebra.Group.Action.Defs
 
 public section
 
@@ -12,13 +13,6 @@ namespace P518
 open SimpleGraph
 
 variable {V G : Type*} [Group G] [MulAction G V] {Γ : SimpleGraph V}
-
-theorem eZpow_fix {x : G} {v : V} (hxv : x • v = v) (n : ℤ) : (x ^ n) • v = v := by
-  have hxiv : x⁻¹ • v = v := by rw [inv_smul_eq_iff]; exact hxv.symm
-  induction n using Int.induction_on with
-  | zero => simp
-  | succ i ih => rw [zpow_add_one, mul_smul, hxv, ih]
-  | pred i ih => rw [zpow_sub_one, mul_smul, hxiv, ih]
 
 theorem eFive_not_fix (F : FanTree Γ G) {x : G} {o p : V} (hord : orderOf x = 5)
     (hxo : x ∈ MulAction.stabilizer G o) (hop : Γ.Adj o p) (hxp : x • p = p) : False := by

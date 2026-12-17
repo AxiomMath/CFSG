@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GF2n.Stroth80.Conclusion
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,11 +13,6 @@ open scoped commutatorElement
 private theorem eq_of_mulVec_eq {ι K : Type} [Fintype ι] [Semiring K] {M N : Matrix ι ι K}
     (h : ∀ w : ι → K, M *ᵥ w = N *ᵥ w) : M = N :=
   Matrix.mulVec_injective (funext h)
-
-private theorem commutatorElement_eq_mul_inv_conj {G : Type} [Group G] (g s : G) :
-    ⁅g, s⁆ = g * (s * g * s⁻¹)⁻¹ := by
-  rw [commutatorElement_def]
-  group
 
 private theorem one_sub_mulVec_mem_range {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
     (A : Matrix ι ι K) (B : ℤ → Matrix ι ι K) (h0 : B 0 = 1)
@@ -235,7 +231,9 @@ theorem card_comm_zpowers_sup_of_sectionAct {G : Type} [Group G] {ι : Type} [Fi
   rw [← hHs, hcard]
   congr 1
   rw [hRdef]
-  exact Module.natCard_eq_pow_finrank
+  rw [← Matrix.finrank_range_mulVecLin]
+  exact Module.natCard_eq_pow_finrank (K := K)
+    (V := LinearMap.range (Matrix.mulVecLin (act (φ x) - 1)))
 
 theorem rank_inv_transpose_sub_one {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K]
     (A : GL ι K) :

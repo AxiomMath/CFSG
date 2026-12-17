@@ -56,7 +56,7 @@ theorem u0_ne_one : C.u0 ≠ 1 := by
   have h1 : C.iV g1w = C.iV 0 := by
     rw [C.iV_zero]
     exact Subtype.ext h
-  exact g1_ne_zero (congrArg Subtype.val (C.iV_inj X.hTC h1))
+  exact CertificateChecks.Batch17037.g1_ne_zero'_19 (congrArg Subtype.val (C.iV_inj X.hTC h1))
 
 theorem mem_cent_iff (h : ↥H) :
     (h : G) ∈ centralizerElem C.u0 ↔ vact (C.D.π h) g1w = g1w := by

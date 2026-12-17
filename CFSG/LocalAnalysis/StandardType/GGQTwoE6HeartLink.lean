@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGQTwoE6HeartDefs
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
@@ -10,9 +11,6 @@ namespace CFSG.StandardType.E6Heart
 
 @[expose] def yOf (t : ℕ) : H :=
   Submodule.Quotient.mk (ofList (Certificates.E6Heart.repL t))
-
-private theorem ggE6d_C_symm (i j : Fin 6) : C i j = C j i := by
-  fin_cases i <;> fin_cases j <;> decide
 
 private theorem ggE6d_cEntry_eq (i j : Fin 6) :
     Certificates.E6Heart.cEntry i j = C i j := by
@@ -39,21 +37,10 @@ private theorem ggE6d_m3_cast (z : ℤ) :
   rw [← Int.cast_natCast, Int.toNat_of_nonneg (Int.emod_nonneg z (by norm_num : (3:ℤ) ≠ 0))]
   exact ZMod.intCast_mod z 3
 
-private theorem ggE6d_toVec_map (y : List ℕ) (n : ℕ) :
-    (y.map (fun u : ℕ => (u : ℤ))).getD n 0 = ((y.getD n 0 : ℕ) : ℤ) := by
-  induction y generalizing n with
-  | nil => simp [List.getD]
-  | cons a as ih =>
-    cases n with
-    | zero => simp [List.getD]
-    | succ n =>
-      rw [List.getD_cons_succ, List.getD_eq_getElem?_getD, List.getElem?_map]
-      exact Option.getD_map (α := ℕ) (β := ℤ) (fun u : ℕ => (u : ℤ)) 0 (as[n]?)
-
 private theorem ggE6d_toVec_map_cast (y : List ℕ) (i : Fin 6) :
     ((toVec (y.map (fun u : ℕ => (u : ℤ))) i : ℤ) : ZMod 3) = ofList y i := by
   simp only [toVec, ofList]
-  rw [ggE6d_toVec_map, Int.cast_natCast]
+  rw [getD_map_cast, Int.cast_natCast]
 
 private theorem ggE6d_ipair_cast (u v : Fin 6 → ℤ) :
     ((ipair u v : ℤ) : ZMod 3) =
@@ -63,9 +50,6 @@ private theorem ggE6d_ipair_cast (u v : Fin 6 → ℤ) :
   apply Finset.sum_congr rfl; intro i _
   apply Finset.sum_congr rfl; intro j _
   ring
-
-theorem C_symm (i j : Fin 6) : C i j = C j i :=
-  ggE6d_C_symm i j
 
 theorem ipair_comm (a b : Fin 6 → ℤ) : ipair a b = ipair b a := by
   unfold ipair

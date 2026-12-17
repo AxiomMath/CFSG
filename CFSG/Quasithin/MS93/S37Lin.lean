@@ -86,7 +86,7 @@ theorem crit_inv (hQS : pCoreOf 2 M ≤ S) (hST : S ≤ T) (θ : MulAut ↥S)
   rw [C.le_Qt_iff hQS hST]
   intro h
   apply hcrit
-  have h1 := tImage_mono' θ h
+  have h1 := S36.tImage_mono θ h
   rwa [tImage_tImage_inv' θ (C.Uq_le_S hQS)] at h1
 
 theorem rhoIm_ne_bot (hQS : pCoreOf 2 M ≤ S) (hST : S ≤ T) (θ : MulAut ↥S)

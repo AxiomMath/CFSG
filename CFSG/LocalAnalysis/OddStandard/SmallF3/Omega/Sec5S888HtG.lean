@@ -14,12 +14,6 @@ open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
 
-private theorem heart_comm_of_mem_centerIn {K : Subgroup G} {a : G} (h : a ∈ centerIn K) :
-    ∀ k ∈ K, a * k = k * a := by
-  rw [centerIn, Subgroup.mem_map] at h
-  obtain ⟨x, hx, rfl⟩ := h
-  exact fun k hk => (congrArg Subtype.val (Subgroup.mem_center_iff.mp hx ⟨k, hk⟩)).symm
-
 private theorem heart_mem_conjClassIn {M : Subgroup G} {t m y : G} (hm : m ∈ M)
     (hy : y ∈ conjClassIn M t) : m * y * m⁻¹ ∈ conjClassIn M t := by
   obtain ⟨n, hn, rfl⟩ := hy
@@ -38,7 +32,7 @@ theorem heart_t_not_mem_sup (h37 : Asc82Lemma37) (fact : Asc82Fact512H)
   obtain ⟨g, hgL, hg⟩ := fact.inv_class G L hΩ t hC.involution c.centre z c.pocket t htTwo
     hC.involution (c.t_ne_z h37)
   have htc : t ∈ centerIn L := c.centre ▸ Subgroup.mem_zpowers t
-  have hgt : t * g = g * t := heart_comm_of_mem_centerIn htc g hgL
+  have hgt : t * g = g * t := sec5b_comm_of_mem_centerIn htc g hgL
   have h1 : t = t * (g * z * g⁻¹) :=
     calc t = g * (t * z) * g⁻¹ := hg
       _ = (g * t) * z * g⁻¹ := by group
@@ -70,7 +64,7 @@ theorem heart_A₂_class (h36 : Asc82Lemma36) (h37 : Asc82Lemma37) (h52b : Asc82
   have hhz : h * z = z * h := Subgroup.mem_centralizer_singleton_iff.mp c.h_z
   have hyK : h * x * h⁻¹ ∈ K₁ ⊔ K₂ := by
     rw [← sec5b_conjugate_sup] at hxK
-    exact sec5b_mem_conjugate_iff.mp hxK
+    exact ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hxK
   have hyA : h * x * h⁻¹ ∈ A := (Subgroup.mem_normalizer_iff.mp c.h_mem x).mp hxA
   have hy1 : h * x * h⁻¹ ≠ 1 := by
     intro hy
@@ -99,7 +93,7 @@ theorem heart_card_A₂ (c : Sec5HCtx G t L S z r B A K₁ K₂ h)
     · have := (Subgroup.mem_normalizer_iff.mp (inv_mem c.h_mem) (y : G)).mp y.2.1
       simpa using this
     · rw [← sec5b_conjugate_sup]
-      refine sec5b_mem_conjugate_iff.mpr ?_
+      refine ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mpr ?_
       rw [show h * (h⁻¹ * (y : G) * h) * h⁻¹ = (y : G) by group]
       exact y.2.2
   let f : ↥(A ⊓ (K₁ ⊔ K₂)) → ↥(A ⊓ (CFSG.conjugate K₁ h ⊔ CFSG.conjugate K₂ h)) :=

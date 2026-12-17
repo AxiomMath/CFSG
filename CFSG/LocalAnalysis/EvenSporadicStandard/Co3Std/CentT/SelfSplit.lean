@@ -144,7 +144,7 @@ theorem exists_sylow_split {X : Type} [Group X] [Finite X] {a b : X} {E Y : Subg
   have hTE'_pgroup : IsPGroup 2 TE' := IsPGroup.map TE.isPGroup E.subtype
   have hTY_pgroup : IsPGroup 2 TY := IsPGroup.map Q.isPGroup Y.subtype
   have hfact : Nat.factorization (Nat.card ↥E) 2 = 10 := by
-    rw [hEm, Nat.factorization_mul (by positivity) hm_ne, Finsupp.add_apply,
+    rw [hEm, Nat.factorization_mul (by positivity) hm_ne, add_apply,
       Nat.factorization_pow_self Nat.prime_two, Nat.factorization_eq_zero_of_not_dvd h2m,
       add_zero]
   have hcardTE : Nat.card TE = 2 ^ 10 := by

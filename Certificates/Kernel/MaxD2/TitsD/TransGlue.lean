@@ -5,6 +5,7 @@ public import Certificates.Kernel.MaxD2.TitsD.Trans
 public import Certificates.Kernel.MaxD2.TitsD.Inv0
 public import Certificates.Kernel.MaxD2.TitsD.Inv1
 public import CFSG.Certificates.Kernel.MaxD2.Trans
+import CFSG.Init.Prelude
 
 public section
 
@@ -38,7 +39,7 @@ theorem titsD_trans : checkTrans titsDData = true := by
   have h := (PK.allN_iff.1 k_cj) r hr
   by_cases e : Nat.beq (RE.T r) (pidn 1755 11) = true
   · exact Or.inl (Nat.eq_of_beq_eq_true e)
-  · obtain ⟨h1, h2⟩ := band_e (bif_f (Bool.eq_false_iff.2 e) h)
+  · obtain ⟨h1, h2⟩ := band_e (CFSG.bif_f (Bool.eq_false_iff.2 e) h)
     exact Or.inr ⟨Nat.blt_eq.mp h1, Nat.eq_of_beq_eq_true h2⟩
 
 theorem titsD_nonComm : checkNonComm titsDData = true := by

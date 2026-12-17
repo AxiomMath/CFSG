@@ -10,14 +10,6 @@ namespace CFSG.GH74.E2
 
 open Subgroup
 
-theorem two_le_pRank_of_comm_involutions {H : Type} [Group H] [Finite H] {x y : H}
-    (hx : orderOf x = 2) (hy : orderOf y = 2) (hcomm : x * y = y * x) (hne : x ≠ y) :
-    2 ≤ CFSG.pRank 2 H := by
-  obtain ⟨V, -, hV, hVcard⟩ :=
-    CFSG.LocalAnalysis.ComponentInitial.AlternatingFourGroup.exists_elementary_four_of_commute
-      hx hy hcomm hne
-  exact CFSG.LieType.SteinbergBR.le_pRank_of_card one_lt_two V hV (by rw [hVcard]; norm_num)
-
 theorem unique_involution_of_pRank {G : Type} [Group G] [Finite G] {t : G} (ht : orderOf t = 2)
     {K : Subgroup G} (hKC : K ≤ Cen t)
     (hrk : CFSG.pRank 2 ↥(Subgroup.centralizer (K : Set G)) = 1) :
@@ -32,7 +24,7 @@ theorem unique_involution_of_pRank {G : Type} [Group G] [Finite G] {t : G} (ht :
   have huD : u ∈ Subgroup.centralizer (K : Set G) :=
     Subgroup.mem_centralizer_iff.2 fun k hk => (hcomm k hk).symm
   have h := two_le_pRank_of_comm_involutions
-    (H := ↥(Subgroup.centralizer (K : Set G))) (x := ⟨t, htD⟩) (y := ⟨u, huD⟩)
+    (X := ↥(Subgroup.centralizer (K : Set G))) (x := ⟨t, htD⟩) (y := ⟨u, huD⟩)
     (by rw [Subgroup.orderOf_mk]; exact ht)
     (by rw [Subgroup.orderOf_mk]; exact orderOf_eq_prime hu2 hu1)
     (Subtype.ext (mem_Cen.1 hu)) (fun h => hut (congrArg Subtype.val h).symm)

@@ -45,7 +45,7 @@ theorem properHull_normalizer_orbit_class_flip
     have he := congrArg (fun a => (e a).val) heq
     rw [e.apply_symm_apply, hbase] at he
     exact he
-  obtain ⟨s, hs⟩ := original_pair_flip_exists hlocal betaY hbetaY
+  obtain ⟨s, hs⟩ := ShultStronglyClosedTI.localPointHull_pair_flip_nonempty hlocal betaY hbetaY
   obtain ⟨y, hy⟩ := hs.1
   have hfirst : rightCosetTranslate (H.subgroupOf Y)
       (rightCosetMk (H.subgroupOf Y) 1) s = betaY := hs.2

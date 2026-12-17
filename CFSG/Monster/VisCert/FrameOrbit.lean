@@ -1,10 +1,11 @@
 module
 
-public import CFSG.Monster.VisCert.FrameCert
 public import CFSG.Monster.VisCert.FrameGens
 public import CFSG.Monster.VisCert.FrameSpec
 public import CFSG.Monster.VisCert.Fusion
 public import CFSG.Monster.CodeAut.BridgeData
+public import Certificates.Certificate3019
+import CFSG.Shared.Monster.CodeAut.BridgeData
 
 public noncomputable section
 
@@ -15,10 +16,6 @@ namespace CFSG.Monster.VisCert
 
 open CFSG.Monster CFSG.Monster.Code CFSG.Monster.SpinLattice CFSG.Monster.ScalarKernel
   CFSG.Monster.Visible
-
-theorem pA_eq_bridgePA : pA = bridgePA := Equiv.ext (by decide +kernel)
-
-theorem pB_eq_bridgePB : pB = bridgePB := Equiv.ext (by decide +kernel)
 
 theorem native_actGo_eq (rows : Array ℕ) (v : ℕ) :
     ∀ n acc, Native.actGo rows v n acc = actGo rows v n acc
@@ -81,7 +78,7 @@ theorem frameRep_eq_dec_reps (t : Fin 6) : frameRep t = dec (reps.getD t 0) := b
 
 theorem natOrbit_reps_lt (t : Fin 6) {v : ℕ}
     (hv : v ∈ natOrbit gens (reps.getD t 0)) : v < 2 ^ 24 :=
-  (frameOrbits t t.2).1 hv
+  (Certificates.certificate3019 t t.2).1 hv
 
 theorem natOrbit_reps_finite (t : Fin 6) :
     (natOrbit gens (reps.getD t 0)).Finite :=
@@ -114,7 +111,7 @@ theorem orbit_Nvis_eq (t : Fin 6) :
 theorem ncard_orbit_Nvis (t : Fin 6) :
     (MulAction.orbit Nvis (frameRep t)).ncard = fusionOrbitSizes[(t : ℕ)]! := by
   rw [orbit_Nvis_eq, Set.InjOn.ncard_image (fun a ha b hb h =>
-    dec_injective (natOrbit_reps_lt t ha) (natOrbit_reps_lt t hb) h), (frameOrbits t t.2).2.1,
+    dec_injective (natOrbit_reps_lt t ha) (natOrbit_reps_lt t hb) h), (Certificates.certificate3019 t t.2).2.1,
     sizes_getD]
 
 theorem disjoint_orbit_Nvis {t t' : Fin 6} (h : t ≠ t') :
@@ -122,7 +119,7 @@ theorem disjoint_orbit_Nvis {t t' : Fin 6} (h : t ≠ t') :
   rw [orbit_Nvis_eq, orbit_Nvis_eq, Set.disjoint_left]
   rintro _ ⟨a, ha, rfl⟩ ⟨b, hb, hab⟩
   obtain rfl := dec_injective (natOrbit_reps_lt t' hb) (natOrbit_reps_lt t ha) hab
-  exact Set.disjoint_left.1 ((frameOrbits t t.2).2.2 t' t'.2 (fun e => h (Fin.ext e))) ha hb
+  exact Set.disjoint_left.1 ((Certificates.certificate3019 t t.2).2.2 t' t'.2 (fun e => h (Fin.ext e))) ha hb
 
 end NOrbits
 
@@ -200,7 +197,7 @@ theorem visible_frame_orbit_certificate :
     frameDelta = ⋃ t : Fin 6, MulAction.orbit Nvis (frameRep t) ∧
     (∀ t t' : Fin 6, t ≠ t' →
       Disjoint (MulAction.orbit Nvis (frameRep t)) (MulAction.orbit Nvis (frameRep t'))) :=
-  ⟨pA_eq_bridgePA, pB_eq_bridgePB, ncard_frameDelta, twoΩCls_mem_frameDelta, orbit_Kvis_twoΩCls,
+  ⟨VisQuot.pA_eq, VisQuot.pB_eq, ncard_frameDelta, twoΩCls_mem_frameDelta, orbit_Kvis_twoΩCls,
     fun _ hx _ hy => exists_Kvis_smul_eq hx hy, kGen_smul_ellCls, dec_seed.symm, rfl, rfl,
     fun t => ⟨frameRep_mem_frameDelta t, ncard_orbit_Nvis t⟩, frameDelta_eq_iUnion,
     fun _ _ h => disjoint_orbit_Nvis h⟩

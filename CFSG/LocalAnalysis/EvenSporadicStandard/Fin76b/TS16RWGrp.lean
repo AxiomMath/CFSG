@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS16RL1
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -21,21 +24,12 @@ theorem t_not_mem_N (hN : ∀ n ∈ N, Odd (orderOf n)) (ht2 : t * t = 1) (ht1 :
   rw [hord] at h2
   exact absurd h2 (by decide)
 
-theorem eq_one_of_sq_eq_one {n : M} (hn : Odd (orderOf n)) (h2 : n * n = 1) : n = 1 := by
-  have hd : orderOf n ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact h2)
-  have h1 : orderOf n = 1 := by
-    rcases (Nat.dvd_prime Nat.prime_two).1 hd with h | h
-    · exact h
-    · rw [h] at hn
-      exact absurd hn (by decide)
-  exact orderOf_eq_one_iff.1 h1
-
 theorem ker_decomp (ht2 : t * t = 1) (ht1 : t ≠ 1) {k : M} (hk : k ∈ N ⊔ zpowers t) :
     ∃ n ∈ N, k = n ∨ k = n * t := by
   have h := hk
   rw [← SetLike.mem_coe, Subgroup.normal_mul] at h
   obtain ⟨n, hn, s, hs, rfl⟩ := h
-  rcases mem_zpowers_involution ht2 ht1 hs with rfl | rfl
+  rcases HNRecog.Simple2S5.zpowers_eq_one_or_self ht2 ht1 hs with rfl | rfl
   · exact ⟨n, hn, Or.inl (mul_one n)⟩
   · exact ⟨n, hn, Or.inr rfl⟩
 
@@ -52,9 +46,9 @@ theorem invol_ker_eq_t (hN : ∀ n ∈ N, Odd (orderOf n)) (ht2 : t * t = 1) (ht
     (h1 : η ≠ 1) : η = t := by
   obtain ⟨n, hn, h | h⟩ := ker_decomp ht2 ht1 hη
   · rw [h] at h2 h1
-    exact absurd (eq_one_of_sq_eq_one (hN n hn) h2) h1
+    exact absurd (eq_one_of_odd_of_mul_self (hN n hn) h2) h1
   · rw [h, sq_mul_t ht2 htc] at h2
-    rw [h, eq_one_of_sq_eq_one (hN n hn) h2, one_mul]
+    rw [h, eq_one_of_odd_of_mul_self (hN n hn) h2, one_mul]
 
 theorem twist_contra (hN : ∀ n ∈ N, Odd (orderOf n)) (ht2 : t * t = 1) (ht1 : t ≠ 1)
     (htc : ∀ m : M, m * t = t * m) {z b0 : M} (hz2 : z * z = 1) (hzb : z * b0 * z⁻¹ = b0)
@@ -118,30 +112,5 @@ theorem invol_coset_z_conj (ht2 : t * t = 1) (ht1 : t ≠ 1) (htc : ∀ m : M, m
       _ = (h * w⁻¹) * z * (h * w⁻¹)⁻¹ := by group
 
 end Grp
-
-theorem card_centralizer_conj {G : Type*} [Group G] (c r : G) :
-    Nat.card (Subgroup.centralizer ({c * r * c⁻¹} : Set G)) =
-      Nat.card (Subgroup.centralizer ({r} : Set G)) := by
-  refine Nat.card_congr
-    { toFun := fun x => ⟨c⁻¹ * x * c, ?_⟩
-      invFun := fun x => ⟨c * x * c⁻¹, ?_⟩
-      left_inv := fun x => ?_
-      right_inv := fun x => ?_ }
-  · have hx := x.2
-    rw [Subgroup.mem_centralizer_singleton_iff] at hx ⊢
-    calc (c⁻¹ * x * c) * r = c⁻¹ * (x * (c * r * c⁻¹)) * c := by group
-      _ = c⁻¹ * ((c * r * c⁻¹) * x) * c := by rw [hx]
-      _ = r * (c⁻¹ * x * c) := by group
-  · have hx := x.2
-    rw [Subgroup.mem_centralizer_singleton_iff] at hx ⊢
-    calc (c * x * c⁻¹) * (c * r * c⁻¹) = c * (x * r) * c⁻¹ := by group
-      _ = c * (r * x) * c⁻¹ := by rw [hx]
-      _ = (c * r * c⁻¹) * (c * x * c⁻¹) := by group
-  · apply Subtype.ext
-    simp only
-    group
-  · apply Subtype.ext
-    simp only
-    group
 
 end CFSG.EvenSporadicStandard.Fin76b.W16

@@ -2,6 +2,9 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec5.T516.NS
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.SolQuot.Components
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -27,8 +30,8 @@ theorem orbitClosure_map_conj_le {A J : Subgroup Γ} {g : Γ}
   refine orbitClosure_le fun a ha => ?_
   have ha' : g⁻¹ * a * g ∈ A := by
     simpa using (Subgroup.mem_normalizer_iff.mp (inv_mem hg) a).mp ha
-  rw [L514.map_conj_map_conj, show a * g = g * (g⁻¹ * a * g) by group,
-    ← L514.map_conj_map_conj J (g⁻¹ * a * g) g]
+  rw [Subgroup.map_conj_map_conj, show a * g = g * (g⁻¹ * a * g) by group,
+    ← Subgroup.map_conj_map_conj J (g⁻¹ * a * g) g]
   exact Subgroup.map_mono (map_conj_le_orbitClosure J ha')
 
 theorem smear_map_conj_le {A J : Subgroup Γ} {g : Γ} (hg : g ∈ Subgroup.normalizer (A : Set Γ)) :
@@ -48,20 +51,20 @@ theorem smear_map_conj_le {A J : Subgroup Γ} {g : Γ} (hg : g ∈ Subgroup.norm
 theorem isSolvable_smear_map_conj {A J : Subgroup Γ} {g : Γ}
     (hg : g ∈ Subgroup.normalizer (A : Set Γ)) (h : Group.IsSolvable ↥(smear J A)) :
     Group.IsSolvable ↥(smear (J.map (MulAut.conj g).toMonoidHom) A) :=
-  isSolvable_of_le (smear_map_conj_le hg) (isSolvable_map_mulEquiv (MulAut.conj g) h)
+  Near.Thm211.isSolvable_of_le (smear_map_conj_le hg) (isSolvable_map_mulEquiv (MulAut.conj g) h)
 
 theorem map_conj_mem_lcalA {G A J : Subgroup Γ} {g : Γ}
     (hgG : g ∈ Subgroup.normalizer (G : Set Γ)) (hgA : g ∈ Subgroup.normalizer (A : Set Γ))
     (hJ : J ∈ lcalA G A) : J.map (MulAut.conj g).toMonoidHom ∈ lcalA G A := by
   refine ⟨map_conj_mem_lcal hJ.1 hgG, fun hs => hJ.2 ?_⟩
   have := isSolvable_smear_map_conj (inv_mem hgA) hs
-  rwa [L514.map_conj_map_conj_inv] at this
+  rwa [conj_conj_inv] at this
 
 theorem mem_normalizer_kUp {G A : Subgroup Γ} (hsol : sol G = ⊥) {g : Γ}
     (hgG : g ∈ Subgroup.normalizer (G : Set Γ)) (hgA : g ∈ Subgroup.normalizer (A : Set Γ)) :
     g ∈ Subgroup.normalizer (kUp G A : Set Γ) := by
   rw [kUp_eq_sSup_lcalA hsol]
-  exact L514.mem_normalizer_sSup (fun J hJ => map_conj_mem_lcalA hgG hgA hJ)
+  exact mem_normalizer_sSup_of_map_mem_gn (fun J hJ => map_conj_mem_lcalA hgG hgA hJ)
     (fun J hJ => map_conj_mem_lcalA (inv_mem hgG) (inv_mem hgA) hJ)
 
 theorem mul_comm_of_mem_kDown {G A : Subgroup Γ} (hsol : sol G = ⊥) {g k : Γ}
@@ -105,7 +108,7 @@ theorem kDown_inf_kUp_eq_bot {G A : Subgroup Γ} (hsol : sol G = ⊥) :
   have hK := isDirectProduct_lcal_kOf hsol
   have hsub : lcalA G A ⊆ lcal G := lcalA_subset G A
   have hcomm : ∀ u ∈ sSup (lcalA G A), ∀ v ∈ sSup (lcal G \ lcalA G A), Commute u v :=
-    L514.commute_of_forall_commute_sSup fun J₁ hJ₁ J₂ hJ₂ u hu v hv =>
+    commute_of_forall_commute_sSup fun J₁ hJ₁ J₂ hJ₂ u hu v hv =>
       hK.commute J₁ (hsub hJ₁) J₂ hJ₂.1 (fun h => hJ₂.2 (h ▸ hJ₁)) u hu v hv
   have hsup : kOf G = sSup (lcalA G A) ⊔ sSup (lcal G \ lcalA G A) := by
     rw [← hK.sSup_eq, ← sSup_union, Set.union_sdiff_cancel hsub]

@@ -2,6 +2,11 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch1EightFourInit
 public import CFSG.LieType.Simplicity.Classical
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_16
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_19
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_8
 
 public section
 
@@ -10,14 +15,6 @@ namespace CFSG.Quasithin
 open CFSG.Blueprint CFSG.Quasithin.Ch1Four
 
 namespace QA28
-
-theorem two_pow_ne_three (t : ℕ) : 2 ^ t ≠ 3 := by
-  rcases t with _ | t
-  · norm_num
-  · intro h
-    have h2 : 2 ∣ 2 ^ (t + 1) := dvd_pow_self 2 (Nat.succ_ne_zero t)
-    rw [h] at h2
-    omega
 
 theorem false_of_prime_mul {p : ℕ} (hp : p.Prime) (h : p * (p ^ 2 - 1) = 504) : False := by
   have hp10 : p < 11 := by
@@ -38,14 +35,6 @@ theorem false_of_mul_sq {p : ℕ} (h : p * (p ^ 2 - 1) = 1008) : False := by
     norm_num at h1
     omega
   interval_cases p <;> omega
-
-theorem card_isElemAbelianOfRank_two {p : ℕ} (hp : p.Prime) {V : Type} [Group V]
-    (h : IsElemAbelianOfRank p 2 V) : Nat.card V = p ^ 2 := by
-  obtain ⟨e⟩ := h
-  have : NeZero p := ⟨hp.ne_zero⟩
-  rw [Nat.card_congr e.toEquiv]
-  change Nat.card (Fin 2 → ZMod p) = p ^ 2
-  rw [Nat.card_fun, Nat.card_zmod, Nat.card_fin]
 
 section Basic
 
@@ -75,7 +64,7 @@ theorem false_of_isExt [Finite Q] (hB : Nat.card ↥B = 504) {PV PY : ∀ (V : T
 theorem false_C3 (h28 : IsPSL 2 2 3 (ModO2 B)) (h : A312C3 B L) :
     False := by
   obtain ⟨f, hf, -⟩ := h
-  exact not_three_dvd_card_of_isSz' hf (by rw [card_modO2 h28]; norm_num)
+  exact H13.A6.SzCase.not_three_dvd_of_isSz hf (by rw [card_modO2 h28]; norm_num)
 
 theorem false_C4 (h28 : IsPSL 2 2 3 (ModO2 B)) (h : A312C4 B L) : False := by
   have h1 := card_of_isPSL_three_two h.1
@@ -89,37 +78,37 @@ theorem false_C5 (h28 : IsPSL 2 2 3 (ModO2 B)) (h : A312C5 B L) : False := by
 
 theorem false_C6 (hB : Nat.card ↥B = 504) (h : A312C6 B L) : False := by
   obtain ⟨hB' | hB', -⟩ := h
-  · have := card_alt5 hB'
+  · have := H13.L32A.C.card_of_isAlt_five hB'
     omega
   · have := card_of_isPSL_three_two hB'
     omega
 
 theorem false_C7 (hB : Nat.card ↥B = 504) (h : A312C7 B L) : False := by
   rcases h with ⟨hB', -⟩ | ⟨hB', -⟩
-  · have := card_alt6 hB'
+  · have := SBc11.card_of_isAlt_six hB'
     omega
-  · have := card_hat6 hB'
+  · have := H13.card_hat_six hB'
     omega
 
 theorem false_C8 (hB : Nat.card ↥B = 504) (h : A312C8 B L) : False := by
   rcases h with ⟨p, hp, hp3, hB', -⟩ | ⟨hB', -⟩
   · have h2 := card_of_isPSL_two_odd hp (by omega) hB'
     exact false_of_mul_sq (p := p) (by omega)
-  · have := card_alt5 hB'
+  · have := H13.L32A.C.card_of_isAlt_five hB'
     omega
 
 theorem false_C9 (hB : Nat.card ↥B = 504) (h : A312C9 B L) : False := by
   rcases h with ⟨s, p, hp, hp3, hB', -⟩ | ⟨hB', -⟩ | ⟨hB', -⟩
   · have h2 := card_of_isSL2' hp hB'
     exact false_of_prime_mul hp (by omega)
-  · have := card_alt6 hB'
+  · have := SBc11.card_of_isAlt_six hB'
     omega
-  · have := card_hat6 hB'
+  · have := H13.card_hat_six hB'
     omega
 
 theorem false_C10 (hB : Nat.card ↥B = 504) (h : A312C10 B L) : False := by
   obtain ⟨p, hp, hp3, ⟨V, hV, hVe, hY⟩, -⟩ := h
-  have h1 := card_isElemAbelianOfRank_two hp hVe
+  have h1 := QA25.card_isElemAbelianOfRank_two hp hVe
   have h2 := card_of_isSL2' hp hY
   have h3 := Subgroup.card_eq_card_quotient_mul_card_subgroup V
   rw [h2, h1, hB] at h3
@@ -132,38 +121,38 @@ theorem false_C10 (hB : Nat.card ↥B = 504) (h : A312C10 B L) : False := by
   omega
 
 theorem false_C11 (hB : Nat.card ↥B = 504) (h : A312C11 B L) : False := by
-  have := card_alt6 h.1
+  have := SBc11.card_of_isAlt_six h.1
   omega
 
 theorem false_C12 [Finite Q] (hB : Nat.card ↥B = 504) (h : A312C12 B L) : False := by
   rcases h with ⟨hB' | hB', -⟩ | ⟨hB' | hB', -⟩
   · exact false_of_isExt hB hB' (fun V _ h => isPGroup_of_isE2 h)
-      (fun Y _ h => card_alt5 h) (fun t => by omega)
+      (fun Y _ h => H13.L32A.C.card_of_isAlt_five h) (fun t => by omega)
   · exact false_of_isExt hB hB' (fun V _ h => isPGroup_of_isE2 h)
-      (fun Y _ h => card_alt6 h) (fun t => by omega)
+      (fun Y _ h => SBc11.card_of_isAlt_six h) (fun t => by omega)
   · exact false_of_isExt hB hB' (fun V _ h => isPGroup_of_isE2 h)
-      (fun Y _ h => card_alt5 h) (fun t => by omega)
+      (fun Y _ h => H13.L32A.C.card_of_isAlt_five h) (fun t => by omega)
   · exact false_of_isExt hB hB' (fun V _ h => isPGroup_of_isE2 h)
-      (fun Y _ h => card_hat6 h) (fun t => by omega)
+      (fun Y _ h => H13.card_hat_six h) (fun t => by omega)
 
 theorem false_C13 [Finite Q] (hB : Nat.card ↥B = 504)
     (h : A312C13 B L) : False := by
   obtain ⟨hB', -⟩ := h
   rcases hB' with hB' | hB' | hB' | hB' | hB' | hB' | hB'
-  · have := card_of_isSporadic_M22' hB'
+  · have := Vol2.Ch10.A312C.card_m22 hB'
     omega
   · have := card_of_isPSL_three_four hB'
     omega
   · exact false_of_isExt hB hB' (fun V _ h => isPGroup_of_isE2 h)
-      (fun Y _ h => card_alt7 h) (fun t => by omega)
+      (fun Y _ h => S146zX.card_isAlt_seven h) (fun t => by omega)
   · exact false_of_isExt hB hB' (fun V _ h => isPGroup_of_isE2 h)
       (fun Y _ h => card_of_isPSL_three_two h) (fun t => by have := two_pow_ne_three t; omega)
   · exact false_of_isExt hB hB' (fun V _ h => isPGroup_of_isE2 h)
       (fun Y _ h => card_of_isPSL_three_two h) (fun t => by have := two_pow_ne_three t; omega)
   · exact false_of_isExt hB hB' (fun V _ h => isPGroup_of_isE2 h)
-      (fun Y _ h => card_alt6 h) (fun t => by omega)
+      (fun Y _ h => SBc11.card_of_isAlt_six h) (fun t => by omega)
   · exact false_of_isExt hB hB' (fun V _ h => isPGroup_of_isE2 h)
-      (fun Y _ h => card_alt5 h) (fun t => by omega)
+      (fun Y _ h => H13.L32A.C.card_of_isAlt_five h) (fun t => by omega)
 
 theorem false_C14 [Finite Q] (hB : Nat.card ↥B = 504) (h : A312C14 B L) : False := by
   obtain ⟨hB' | hB' | hB' | hB', -⟩ := h
@@ -174,27 +163,27 @@ theorem false_C14 [Finite Q] (hB : Nat.card ↥B = 504) (h : A312C14 B L) : Fals
   · exact false_of_isExt hB hB' (fun V _ h => isPGroup_of_isExtraspecial2 h)
       (fun Y _ h => card_of_isPSL_three_two h) (fun t => by have := two_pow_ne_three t; omega)
   · exact false_of_isExt hB hB' (fun V _ h => isPGroup_of_isE2 h)
-      (fun Y _ h => card_hat6 h) (fun t => by omega)
+      (fun Y _ h => H13.card_hat_six h) (fun t => by omega)
 
 theorem false_C15 (hB : Nat.card ↥B = 504) (h : A312C15 B L) : False := by
-  have := card_alt5 h.1
+  have := H13.L32A.C.card_of_isAlt_five h.1
   omega
 
 theorem false_C16 [Finite Q] (hB : Nat.card ↥B = 504) (h : A312C16 B L) : False :=
   false_of_isExt hB h.1 (fun V _ h => isPGroup_of_isExtraspecial2 h)
-    (fun Y _ h => card_alt5 h) (fun t => by omega)
+    (fun Y _ h => H13.L32A.C.card_of_isAlt_five h) (fun t => by omega)
 
 theorem false_C17 [Finite Q]
     (h28 : IsPSL 2 2 3 (ModO2 B)) (hB : Nat.card ↥B = 504) (h : A312C17 B L) : False := by
   have h3 := card_modO2 h28
   obtain ⟨-, hB' | hB' | hB' | hB' | hB' | hB'⟩ := h
   · exact false_of_isExt hB hB' (fun V _ h => isPGroup_of_isExtraspecial2 h)
-      (fun Y _ h => card_hatM22 h) (fun t => by omega)
+      (fun Y _ h => H13.card_hat_M22 h) (fun t => by omega)
   · exact false_of_isExt hB hB' (fun V _ h => isPGroup_of_isE2 h)
-      (fun Y _ h => card_of_isSporadic_M24' h) (fun t => by omega)
-  · have := card_alt5 hB'
+      (fun Y _ h => Vol2.Ch10.A312C.card_m24 h) (fun t => by omega)
+  · have := H13.L32A.C.card_of_isAlt_five hB'
     omega
-  · have := card_hat6 hB'
+  · have := H13.card_hat_six hB'
     omega
   · have := card_of_isPSL_four_two hB'
     omega
@@ -204,8 +193,8 @@ theorem false_C17 [Finite Q]
 theorem false_C18 [Finite Q] (hB : Nat.card ↥B = 504) (h : A312C18 B L) : False := by
   obtain ⟨hB' | hB', -⟩ := h
   · exact false_of_isExt hB hB' (fun V _ h => isPGroup_of_isZ4StarExtra2 h)
-      (fun Y _ h => card_alt5 h) (fun t => by omega)
-  · exact false_of_isExt hB hB' (fun V _ h => isPGroup_of_isZ4Cubed h)
+      (fun Y _ h => H13.L32A.C.card_of_isAlt_five h) (fun t => by omega)
+  · exact false_of_isExt hB hB' (fun V _ h => C48Spor.isPGroup_of_isZ4Cubed h)
       (fun Y _ h => card_of_isPSL_three_two h) (fun t => by have := two_pow_ne_three t; omega)
 
 theorem false_C19 [Finite Q] (hB : Nat.card ↥B = 504) (h : A312C19 B L) : False := by
@@ -213,12 +202,12 @@ theorem false_C19 [Finite Q] (hB : Nat.card ↥B = 504) (h : A312C19 B L) : Fals
   · exact false_of_isExt hB hB' (fun V _ h => isPGroup_of_isExtraspecial2 h)
       (fun Y _ h => card_of_isPSL_three_two h) (fun t => by have := two_pow_ne_three t; omega)
   · exact false_of_isExt hB hB' (fun V _ h => isPGroup_of_isE2 h)
-      (fun Y _ h => card_hat6 h) (fun t => by omega)
+      (fun Y _ h => H13.card_hat_six h) (fun t => by omega)
 
 theorem false_C20 (h28 : IsPSL 2 2 3 (ModO2 B)) (h : A312C20 B L) : False := by
   have h3 := card_modO2 h28
   obtain ⟨hB | hB, -⟩ := h
-  · have := card_alt5 hB
+  · have := H13.L32A.C.card_of_isAlt_five hB
     omega
   · have := card_of_isPSL_three_two hB
     omega
@@ -295,7 +284,7 @@ theorem nonquasi_l28 [Finite Q] (h28 : IsPSL 2 2 3 (ModO2 B)) (hB : Nat.card ↥
     have h3 : Nat.card OL = Nat.card (CFSG.oddCore ↥L) :=
       Subgroup.card_map_of_injective L.subtype_injective
     rw [h1]
-    exact (h3 ▸ A312.odd_card_oddCore ↥L).of_dvd_nat h2
+    exact (h3 ▸ ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore ↥L).of_dvd_nat h2
   have hVbot : V = ⊥ := eq_bot_of_odd h28 inferInstance hVodd
   have : (OL.subgroupOf (B ⊔ OL)).Normal := Subgroup.normal_subgroupOf_sup_of_le_normalizer hBO
   have hφ : Nat.card (↥B ⧸ V) = (OL.subgroupOf (B ⊔ OL)).index :=

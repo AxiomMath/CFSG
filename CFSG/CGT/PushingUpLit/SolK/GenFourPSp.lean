@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Exceptional.UnitaryFourTwo
 public import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -171,7 +172,7 @@ theorem Lift.pm_of_eq {x : PSp43} {A B : SpMat3} (hA : Lift x A) (hB : Lift x B)
   have h1 : (h : GL (Fin 2 ⊕ Fin 2) (ZMod 3)) * Matrix.GeneralLinearGroup.scalar (Fin 2 ⊕ Fin 2) c =
       (g : GL (Fin 2 ⊕ Fin 2) (ZMod 3)) := by
     rw [hc', mul_inv_cancel_left]
-  rcases units_zmod_three c with rfl | rfl
+  rcases units_three c with rfl | rfl
   · left
     rw [map_one, mul_one] at h1
     rw [← hg, ← hh]
@@ -326,9 +327,5 @@ theorem card_vSub : Nat.card ↥vSub = 64 := by
       exact ⟨k, Subtype.ext hk.symm⟩⟩
   rw [← Nat.card_congr e]
   simp
-
-theorem card_PSp43' : Nat.card PSp43 = 25920 := by
-  rw [Nat.card_congr psp43EquivU2.toEquiv]
-  exact card_U2_four
 
 end CFSG.CGT.PushingUpLit.SolK

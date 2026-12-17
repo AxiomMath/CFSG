@@ -114,7 +114,7 @@ theorem exists_symplectic_planeFrame
   have hZ : Subgroup.center R = ⊥ :=
     CFSG.LieType.SeitzGeneration.center_statedProj_statedSp_eq_bot (by omega)
   have hconj : Function.Injective (MulAut.conj : R →* MulAut R) :=
-    CFSG.mulAutConj_injective_of_center_eq_bot hZ
+    conj_injective_of_center_bot hZ
   have hBs : CFSG.Assembly.IsElemAbelian 3 Bs := hS.1.1.2.1.2.1
   have hbeta := QTwoCav.beta_image_of_index (p := 3) (e := lab.rank) hBs hmark.1 θ hN hidx
   have hinner : ∀ z ∈ (ggBeta L θ hN).range, ∃ g : R, z = MulAut.conj g :=

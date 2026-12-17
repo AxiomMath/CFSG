@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T266UMult
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T266UDerive
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 public section
 
@@ -33,7 +35,7 @@ theorem g2_ne_U6_all {n m : ℕ} (hn : 1 ≤ n) (hm : 1 ≤ m) :
     orderG2 (2 ^ n) ≠ orderTwistedA 5 (2 ^ m) := by
   intro hh
   have hO₁ : Odd (((2 ^ n) ^ 6 - 1) * ((2 ^ n) ^ 2 - 1)) :=
-    (odd_pow_two_pow_sub_one hn (by norm_num)).mul (odd_pow_two_pow_sub_one hn (by norm_num))
+    (odd_pow_sub_one_two_pow hn (by norm_num)).mul (odd_pow_sub_one_two_pow hn (by norm_num))
   have e₁ : orderG2 (2 ^ n) = 2 ^ (n * 6) * (((2 ^ n) ^ 6 - 1) * ((2 ^ n) ^ 2 - 1)) := by
     simp only [orderG2]
     rw [pow_mul 2 n 6, mul_assoc]
@@ -41,7 +43,7 @@ theorem g2_ne_U6_all {n m : ℕ} (hn : 1 ≤ n) (hm : 1 ≤ m) :
   rw [← hh, e₁] at hg
   have hg' : 2 ^ (n * 6) * (((2 ^ n) ^ 6 - 1) * ((2 ^ n) ^ 2 - 1) * Nat.gcd (5 + 1) (2 ^ m + 1)) =
       2 ^ (m * (5 * (5 + 1) / 2)) * twP 5 (2 ^ m) := by rw [← mul_assoc, hg]
-  obtain ⟨h6, hO⟩ := two_pow_mul_odd_inj (hO₁.mul (odd_gcd_twisted hm)) (odd_twP hm) hg'
+  obtain ⟨h6, hO⟩ := two_pow_mul_odd_eq (hO₁.mul (odd_gcd_twisted hm)) (odd_twP hm) hg'
   norm_num at h6
   obtain ⟨k, hk⟩ : ∃ k, m = 2 * k := ⟨m / 2, by omega⟩
   have h3 : ¬ 3 ∣ 2 ^ m + 1 := by
@@ -82,7 +84,7 @@ theorem t266G2NotU6_of_bridge (hb : CatDistinct.OrderBridge)
     (hfin : ∀ idx : TauCeti.ValidLieTypeIndex, Finite idx.Group) : T266G2NotU6 := by
   intro S _ n m h1 h2
   obtain ⟨q, hv, hq2, hqn, ⟨e⟩⟩ := CFSG.LocalAnalysis.GLTheoremA.CatB.MultA1.lieIndex_isG2n h1
-  obtain ⟨q', hv', hq2', hqn', ⟨e'⟩⟩ := lieIndex_isU6n h2
+  obtain ⟨q', hv', hq2', hqn', ⟨e'⟩⟩ := CatB.I1015.lieIndex_isU6n h2
   have : Finite S := Finite.of_equiv _ e.symm.toEquiv
   have hn : 1 ≤ n := by have := q.exponent_pos; omega
   have hm : 1 ≤ m := by have := q'.exponent_pos; omega

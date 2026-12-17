@@ -12,7 +12,7 @@ open CFSG.Open CFSG.Blueprint CFSG.Quasithin.H13 SecA
 variable {G : Type} [Group G] [Finite G] {T L I : Subgroup G} {n : ℕ}
 
 theorem tL_eq_sup (h : Hyp11 G T L I n) : TL T L = pCoreOf 2 (L ⊔ T) ⊔ (T ⊓ L) := by
-  have hOT : pCoreOf 2 (L ⊔ T) ≤ T := pCoreOf_two_le_of_isSylowTwoOf
+  have hOT : pCoreOf 2 (L ⊔ T) ≤ T := F53Push.pCoreOf_le_of_sylow
     (isSylowTwoOf_of_quasithinIsSylowTwo h.fsu.sylow le_sup_right)
   have hON : pCoreOf 2 (L ⊔ T) ≤ Subgroup.normalizer (L : Set G) :=
     (CFSG.LieType.BorelTits.pCoreOf_le 2 (L ⊔ T)).trans (sup_le Subgroup.le_normalizer h.normal)
@@ -34,7 +34,7 @@ theorem conj_mem_inf_of_mem_normalizer (h1102 : Stmt11_0_2) (h : Hyp11 G T L I n
   have hc : t⁻¹ * (y * s * y⁻¹) ∈ L ⊓ Subgroup.centralizer (fsuV T I : Set G) :=
     ⟨L.mul_mem (L.inv_mem ht.2) hw, inv_mul_mem_centralizer hte.symm⟩
   rw [centralizer_eq_pCoreOf h1102 h] at hc
-  have hOT : pCoreOf 2 L ≤ T ⊓ L := pCoreOf_two_le_of_isSylowTwoOf (isSylowTwoOf_inf_L h)
+  have hOT : pCoreOf 2 L ≤ T ⊓ L := F53Push.pCoreOf_le_of_sylow (isSylowTwoOf_inf_L h)
   have := (T ⊓ L).mul_mem ht (hOT hc)
   rwa [mul_inv_cancel_left] at this
 
@@ -43,7 +43,7 @@ theorem autOn_borel (h1102 : Stmt11_0_2) (h : Hyp11 G T L I n) :
       autOn L (fsuV T I) ⊓
         Subgroup.normalizer (autOn (T ⊓ L) (fsuV T I) : Set (MulAut ↥(fsuV T I))) := by
   apply le_antisymm
-  · exact le_inf (autOn_mono inf_le_left) (autOn_le_normalizer fun x hx =>
+  · exact le_inf (SmithC27.autOn_mono' inf_le_left) (L1296.autOn_le_normalizer fun x hx =>
       mem_normalizer_inf_of_mem hx.1 hx.2)
   · rintro g ⟨hgL, hgN⟩
     obtain ⟨y, hyL, hyV, rfl⟩ := mem_autOn_iff.mp hgL
@@ -74,7 +74,7 @@ theorem isHall_autOn_cartan (h1102 : Stmt11_0_2) (h : Hyp11 G T L I n) {X : Subg
   have hB : L ⊓ Subgroup.normalizer (TL T L : Set G) ≤ Subgroup.normalizer (fsuV T I : Set G) :=
     inf_le_left.trans (L_le_normalizer_fsuV h)
   rw [← autOn_borel h1102 h]
-  refine ⟨autOn_mono hX.1, ?_, ?_⟩
+  refine ⟨SmithC27.autOn_mono' hX.1, ?_, ?_⟩
   · rw [card_autOn_eq (hX.1.trans hB) (cartan_inf_centralizer h1102 h hX) le_rfl]
     exact hX.2.1
   · obtain ⟨k, hk⟩ := hX.2.2

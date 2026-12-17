@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.EvenBN.U5.Sec3TwelveBar
 public import CFSG.LocalAnalysis.EvenBN.U5.Sec3TwelvePD
 public import CFSG.LocalAnalysis.EvenBN.Common.SL2TorusNine
 public import CFSG.LocalAnalysis.EvenBN.U5.CaseBSharedParts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.LocalAnalysis.EvenBN.U5.CaseBBasic
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
 
 public noncomputable section
 
@@ -19,14 +23,6 @@ namespace Data
 
 variable {G : Type} [Group G] [Finite G] {f : ℕ} {K : Type} [Field K]
   {h : UnitaryFieldData 2 f K} {d : Data G h}
-
-theorem sec312_exists_S (hp : d.CaseHyp) :
-    ∃ S : Subgroup G, IsSylowOf 2 S d.L₂ ∧ d.P ≤ S := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hPL := hp.hyp.P_le_L₂ hp.gms
-  have hP2 : IsPGroup 2 (d.P.subgroupOf d.L₂) := d.isPGroup_P.comap_subtype
-  obtain ⟨Q, hQ⟩ := hP2.exists_le_sylow
-  exact ⟨(Q : Subgroup d.L₂).map d.L₂.subtype, ⟨Q, rfl⟩, fun x hx => ⟨⟨x, hPL hx⟩, hQ hx, rfl⟩⟩
 
 theorem sec312_centerIn_D (hp : d.CaseHyp) (k : d.Know10) :
     CFSG.centerIn d.D = d.F := by
@@ -121,7 +117,7 @@ theorem sec312_Q_card : Nat.card ((d.E ⊓ d.D) ⊔ d.F : Subgroup G) = (2 ^ f) 
   have hFS := sec312_F_le_S hp k hS hP
   have hN : (S ⊓ centralizer (d.I₅ : Set G)) ≤ normalizer (d.F : Set G) :=
     inf_le_left.trans ((sec312_S_le_L₁ k hS hP).trans (sec312_L₁_le_N_F hp k))
-  have hprod := Common.card_sup_mul_card_inf_eq (A := d.F)
+  have hprod := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := d.F)
     (B := S ⊓ centralizer (d.I₅ : Set G)) hN
   have hinf : d.F ⊓ (S ⊓ centralizer (d.I₅ : Set G)) = d.F ⊓ centralizer (d.I₅ : Set G) := by
     ext x
@@ -160,7 +156,7 @@ theorem sec312_M₁_le_N_F : d.M₁ ≤ normalizer (d.F : Set G) :=
 
 theorem sec312_bar_sq : ∀ v ∈ bar d.F d.D, v * v = 1 := by
   intro v hv
-  obtain ⟨z, hz, rfl⟩ := Sec312.mem_bar_iff_exists.1 hv
+  obtain ⟨z, hz, rfl⟩ := TrialityD4.ProductCase.ProductN2Aux.mem_bar_iff_exists.1 hv
   rw [← map_mul, proj_eq_one_iff]
   exact sec312_sq_mem_F hp k z hz
 
@@ -231,10 +227,10 @@ theorem sec312_fixed {S : Subgroup G} (hS : IsSylowOf 2 S d.L₂) (hP : d.P ≤ 
       centralizer ((bar d.F (S ⊓ d.M₁) : Subgroup (Bar d.F)) : Set (Bar d.F)) := by
     refine le_inf (bar_mono hQD) ?_
     intro v hv
-    obtain ⟨z, hz, rfl⟩ := Sec312.mem_bar_iff_exists.1 hv
+    obtain ⟨z, hz, rfl⟩ := TrialityD4.ProductCase.ProductN2Aux.mem_bar_iff_exists.1 hv
     rw [mem_centralizer_iff]
     intro r hr
-    obtain ⟨w, hw, rfl⟩ := Sec312.mem_bar_iff_exists.1 hr
+    obtain ⟨w, hw, rfl⟩ := TrialityD4.ProductCase.ProductN2Aux.mem_bar_iff_exists.1 hr
     have h1 := sec312_Q_comm k hS hP z hz w hw.1
     have e : proj d.F (w⁻¹ * (z * w * z⁻¹)) = 1 := proj_eq_one_iff.2 h1
     rw [map_mul, map_inv, map_mul, map_mul, map_inv] at e
@@ -256,7 +252,7 @@ theorem sec312_card_eq (hκ : Fintype.card κ = (2 ^ f) ^ 2) : Nat.card κ = 2 ^
   rw [Nat.card_eq_fintype_card, hκ, ← pow_mul, mul_comm]
 
 theorem sec312_charP (hκ : Fintype.card κ = (2 ^ f) ^ 2) : CharP κ 2 :=
-  U4.charP_two_of_card (sec312_card_eq hκ)
+  RankThree.GF2n.Stroth80.charP_two_of_card_eq_two_pow (sec312_card_eq hκ)
 
 omit [Field κ] in
 theorem sec312_four_le (hp : d.CaseHyp) (hκ : Fintype.card κ = (2 ^ f) ^ 2) :
@@ -359,15 +355,15 @@ theorem sec312_inf_F_of_le_M₁ (hp : d.CaseHyp) (k : d.Know10) {H : Subgroup G}
 theorem sec312_t_mem_N_S (hp : d.CaseHyp) (k : d.Know10) {S : Subgroup G}
     (hS : IsSylowOf 2 S d.L₂) (hP : d.P ≤ S) : d.t ∈ normalizer (S : Set G) := by
   rw [sec312_S_eq k hS hP]
-  exact Common.mem_normalizer_sup (hp.hyp.t_mem_normalizer_E_caseB hp.gms)
+  exact BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes (hp.hyp.t_mem_normalizer_E_caseB hp.gms)
     hp.hyp.t_mem_normalizer_D
 
 theorem sec312_map_conj_R (hp : d.CaseHyp) (k : d.Know10) {S : Subgroup G}
     (hS : IsSylowOf 2 S d.L₂) (hP : d.P ≤ S) :
     (S ⊓ d.M₁).map (MulAut.conj d.t).toMonoidHom = S ⊓ d.M₁ := by
   rw [Subgroup.map_inf _ _ _ (MulAut.conj d.t).injective,
-    map_conj_eq_of_mem_normalizer (sec312_t_mem_N_S hp k hS hP),
-    map_conj_eq_of_mem_normalizer hp.hyp.t_mem_normalizer_M₁]
+    map_conj_eq_of_mem_normalizer' (sec312_t_mem_N_S hp k hS hP),
+    map_conj_eq_of_mem_normalizer' hp.hyp.t_mem_normalizer_M₁]
 
 theorem sec312_setting (hp : d.CaseHyp) (k : d.Know11) {S : Subgroup G}
     (hS : IsSylowOf 2 S d.L₂) (hP : d.P ≤ S) (hκ : Fintype.card κ = (2 ^ f) ^ 2)
@@ -388,7 +384,7 @@ theorem sec312_setting (hp : d.CaseHyp) (k : d.Know11) {S : Subgroup G}
   have hYN : Common.prodFactorTwo ψ ≤ normalizer (d.F : Set G) := hYM.trans hMN
   have hsw := sec312_swap hp k hκ ψ
   have hVt : (bar d.F d.D).map (MulAut.conj (proj d.F ⟨d.t, ht⟩)).toMonoidHom = bar d.F d.D := by
-    rw [← Sec312.bar_map_conj ht, map_conj_eq_of_mem_normalizer hp.hyp.t_mem_normalizer_D]
+    rw [← Sec312.bar_map_conj ht, map_conj_eq_of_mem_normalizer' hp.hyp.t_mem_normalizer_D]
   have hX' : (bar d.F (Common.prodFactorOne ψ)).map
       (MulAut.conj (proj d.F ⟨d.t, ht⟩)).toMonoidHom = bar d.F (Common.prodFactorTwo ψ) := by
     rw [← Sec312.bar_map_conj ht, hsw.1]
@@ -406,8 +402,8 @@ theorem sec312_setting (hp : d.CaseHyp) (k : d.Know11) {S : Subgroup G}
   · exact bar_le_normalizer_bar hFD (hXM.trans ((sec312_M₁_le_L₁ k10).trans hL))
   · exact bar_le_normalizer_bar hFD (hYM.trans ((sec312_M₁_le_L₁ k10).trans hL))
   · intro x hx y hy
-    obtain ⟨z₁, hz₁, rfl⟩ := Sec312.mem_bar_iff_exists.1 hx
-    obtain ⟨z₂, hz₂, rfl⟩ := Sec312.mem_bar_iff_exists.1 hy
+    obtain ⟨z₁, hz₁, rfl⟩ := TrialityD4.ProductCase.ProductN2Aux.mem_bar_iff_exists.1 hx
+    obtain ⟨z₂, hz₂, rfl⟩ := TrialityD4.ProductCase.ProductN2Aux.mem_bar_iff_exists.1 hy
     rw [← map_mul, ← map_mul]
     congr 1
     apply Subtype.ext
@@ -421,10 +417,10 @@ theorem sec312_setting (hp : d.CaseHyp) (k : d.Know11) {S : Subgroup G}
   · intro hX
     have hY'' : bar d.F (Common.prodFactorTwo ψ) ≤
         centralizer ((bar d.F d.D : Subgroup (Bar d.F)) : Set (Bar d.F)) := by
-      have := Sec312.map_conj_le_centralizer (proj d.F ⟨d.t, ht⟩) hX
+      have := Quasithin.MS93.S59R.map_conj_le_centralizer (proj d.F ⟨d.t, ht⟩) hX
       rwa [hX', hVt] at this
     apply sec312_nt hp k10
-    rw [← Common.prodFactorOne_sup_prodFactorTwo ψ, Sec312.bar_sup hXN hYN]
+    rw [← Common.prodFactorOne_sup_prodFactorTwo ψ, TrialityD4.ProductCase.ProductN2Aux.bar_sup hXN hYN]
     exact sup_le hX hY''
   · have h1 := sec312_fixed hp k10 hS hP
     have h2 : bar d.F (S ⊓ d.M₁ ⊓ Common.prodFactorOne ψ) ⊔
@@ -442,8 +438,8 @@ theorem sec312_bar_D_inf_M₁ (hp : d.CaseHyp) (k : d.Know10) :
     bar d.F d.D ⊓ bar d.F d.M₁ = ⊥ := by
   rw [eq_bot_iff]
   intro y hy
-  obtain ⟨z₁, hz₁, rfl⟩ := Sec312.mem_bar_iff_exists.1 hy.1
-  obtain ⟨z₂, hz₂, hz⟩ := Sec312.mem_bar_iff_exists.1 hy.2
+  obtain ⟨z₁, hz₁, rfl⟩ := TrialityD4.ProductCase.ProductN2Aux.mem_bar_iff_exists.1 hy.1
+  obtain ⟨z₂, hz₂, hz⟩ := TrialityD4.ProductCase.ProductN2Aux.mem_bar_iff_exists.1 hy.2
   have h1 := proj_eq_proj_iff.1 hz
   have h3 : ((z₂ : G)⁻¹ * z₁)⁻¹ ∈ d.D := inv_mem (sec312_F_le_D hp k h1)
   have hz₂D : (z₂ : G) ∈ d.D := by

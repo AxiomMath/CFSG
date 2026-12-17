@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.GLTheoremA.CatA.HSubTGroup
 import CFSG.FeitThompson.OddOrderTheorem
 public import CFSG.LocalAnalysis.ComponentClassification.Quasisimple
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Basic
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -69,9 +70,6 @@ private theorem w4s_eq_one_of_mem_centralizer
     rw [MulAut.one_apply]
     exact mem_fixV_zpowers_iff_apply.mp (h ▸ Subgroup.mem_top w)
 
-private theorem w4s_inv_eq (hW : ∀ w : W, w ^ 2 = 1) (w : W) : w⁻¹ = w :=
-  inv_eq_of_mul_eq_one_right (by rw [← pow_two]; exact hW w)
-
 private theorem w4s_eq_one_of_sq (hW : ∀ w : W, w ^ 2 = 1)
     (hirr : IsIrrOn (L ⊔ L.map (MulAut.conj t).toMonoidHom) ⊤ ⊥) {c : MulAut W}
     (hc : c ∈ Subgroup.centralizer
@@ -86,7 +84,7 @@ private theorem w4s_eq_one_of_sq (hW : ∀ w : W, w ^ 2 = 1)
       rw [mem_fixV_zpowers_iff_apply, map_mul, hcc, mul_comm]
     rw [hbot, Subgroup.mem_bot] at h1
     have h2 : w ∈ fixV (Subgroup.zpowers c) := by
-      rw [mem_fixV_zpowers_iff_apply, eq_inv_of_mul_eq_one_left h1, w4s_inv_eq hW]
+      rw [mem_fixV_zpowers_iff_apply, eq_inv_of_mul_eq_one_left h1, inv_eq_self_of_exp hW]
     rw [hbot, Subgroup.mem_bot] at h2
     exact h2
   exact hirr.1.ne ((Subgroup.eq_bot_iff_forall ⊤).mpr fun w _ => hall w).symm
@@ -115,7 +113,7 @@ private theorem w4s_le_of_normalized (hLq : CFSG.Open.IsQuasisimple ↥L)
     (hNZ : ∃ n ∈ N, ∃ x ∈ L, n * x ≠ x * n) : L ≤ N := by
   have hnorm : (N.subgroupOf L).Normal :=
     ⟨fun n hn y => Subgroup.mem_subgroupOf.mpr (hNn y y.2 n (Subgroup.mem_subgroupOf.mp hn))⟩
-  rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hLq
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hLq
       (N.subgroupOf L) with h | h
   · exfalso
     obtain ⟨n, hn, x, hx, hne⟩ := hNZ
@@ -239,7 +237,7 @@ private theorem w4s_sq_eq_one (hW : ∀ w : W, w ^ 2 = 1) {r z : MulAut W} (hz2 
   have hx : z (r w * w) = r w * w := by
     have h3 : r (z w) = z w * w * (r w)⁻¹ := eq_mul_inv_of_mul_eq E1
     have hzw : z w * z w = 1 := by rw [← pow_two]; exact hW _
-    rw [map_mul, ← MulAut.mul_apply, ← hrz, MulAut.mul_apply, h3, w4s_inv_eq hW]
+    rw [map_mul, ← MulAut.mul_apply, ← hrz, MulAut.mul_apply, h3, inv_eq_self_of_exp hW]
     calc z w * w * r w * z w = z w * z w * (r w * w) := by ac_rfl
       _ = r w * w := by rw [hzw, one_mul]
   have E2 := hrU _ hx

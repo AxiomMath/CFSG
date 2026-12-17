@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch4Sec3C135W
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -50,15 +52,6 @@ theorem mem_centralizer_of_trivOn {U X : Subgroup G}
         ((y * z * y⁻¹ * z⁻¹) * x * (y * z * y⁻¹ * z⁻¹)⁻¹) * (y * z * y⁻¹ * z⁻¹) := by rw [h2]
     _ = (y * z * y⁻¹ * z⁻¹) * x := by group
 
-theorem le_normalizer_of_conj_mem {X K : Subgroup G} (h : ∀ g ∈ K, ∀ x ∈ X, g * x * g⁻¹ ∈ X) :
-    K ≤ Subgroup.normalizer (X : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h g hg x, fun hx => ?_⟩
-  have := h g⁻¹ (K.inv_mem hg) _ hx
-  simpa [mul_assoc] using this
-
 namespace Hyp135
 
 variable {G₀ L : Subgroup G} {α : ↥L →* ↥(StatedSL 3 F)} {H : Hyp135 G₀ L α}
@@ -74,11 +67,8 @@ abbrev V : Subgroup G := pCoreOf 2 G₀ ⊓ Subgroup.centralizer (C.W : Set G)
 theorem centerOf_le_centralizer : centerOf (c134Q G₀ L) ≤
     Subgroup.centralizer (c134Q G₀ L : Set G) := fun _ hu => hu.2
 
-theorem mul_comm_U' {u v : G} (hu : u ∈ centerOf (c134Q G₀ L))
-    (hv : v ∈ centerOf (c134Q G₀ L)) : u * v = v * u := mul_comm_U hu hv
-
 theorem le_normalizer_W : L ≤ Subgroup.normalizer (C.W : Set G) := by
-  refine le_normalizer_of_conj_mem fun a ha x hx => ?_
+  refine W_le_normalizer_of fun a ha x hx => ?_
   have hxQ := C.Wμ_le _ hx
   have h1 := C.e_cnj_one ⟨a, ha⟩ ⟨x, hxQ⟩
   rw [(C.mem_W_iff ⟨x, hxQ⟩).mp hx, mulVec_zero] at h1
@@ -95,7 +85,7 @@ theorem e_cnj_of_mem_W [Finite G] {t : G} (ht : t ∈ pCoreOf 2 G₀) {w : ↥(c
   · exact (hs w).2
 
 theorem pCoreOf_le_normalizer_W [Finite G] : pCoreOf 2 G₀ ≤ Subgroup.normalizer (C.W : Set G) := by
-  refine le_normalizer_of_conj_mem fun t ht x hx => ?_
+  refine W_le_normalizer_of fun t ht x hx => ?_
   have hxQ := C.Wμ_le _ hx
   have h1 := C.e_cnj_of_mem_W ht (w := ⟨x, hxQ⟩) hx
   have h2 : C.e (cnj (H.pCoreOf_le_normalizer_Q ht) ⟨x, hxQ⟩) 1 = 0 := by
@@ -307,7 +297,7 @@ theorem exists_mul_mem_V [Finite G] [CharP F 2] {t : G} (ht : t ∈ pCoreOf 2 G�
     intro w
     have h1 := C.e_cnj_of_mem_W ht₁ (w := C.wQ w) w.2
     have h2 := (C.e_eq_iff (C.wQ w) (cnj (H.pCoreOf_le_normalizer_Q ht₁) (C.wQ w))).mp h1.symm
-    have h3 := conj_mem_centerOf (H.le_normalizer_Q (pCoreOf_le 2 G₀
+    have h3 := F112R.St84.u4q_conj_mem_centerOf (H.le_normalizer_Q (pCoreOf_le 2 G₀
       (H.c134Q_le_pCoreOf (C.W_le_Q w.2)))) h2
     convert h3 using 1
     simp only [Subgroup.coe_mul, Subgroup.coe_inv, coe_cnj, wQ]

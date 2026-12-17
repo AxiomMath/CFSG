@@ -4,6 +4,8 @@ public import CFSG.FeitThompson.Representations.CentralPrimeOrientedProjection
 import CFSG.FeitThompson.Representations.JoinedLayersStrictBoundRemainingChars
 import CFSG.FeitThompson.Representations.CentralPrimeCoherentCentralLinearSupport
 public import CFSG.FeitThompson.Representations.CentralLayerDegreeSquareDivisor
+import CFSG.Shared.FeitThompson.Representations.ClassFunctionInnerProductNorms
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
 
 public section
 
@@ -119,7 +121,7 @@ theorem centralDetectFam_nonempty [Fintype ↥L] [Finite G]
     refine Finite.one_lt_card_iff_nontrivial.1 ?_
     rw [hcard]; exact h.prime.one_lt
   have hsolv : Group.IsSolvable ↥((Z.subgroupOf L).subgroupOf (P.subgroupOf L)) :=
-    isSolvable_of_isMulCommutative
+    Group.instIsSolvableOfIsMulCommutative
   obtain ⟨lam, hlamIrr, hlam1, hlamne⟩ :=
     exists_mem_Irr_apply_one_eq_one_and_ne_one ↥((Z.subgroupOf L).subgroupOf (P.subgroupOf L))
   set I := centralIrrFinset ((Z.subgroupOf L).subgroupOf (P.subgroupOf L)) lam with hI
@@ -201,7 +203,7 @@ theorem exists_centralIrrFinset_of_mem_centralDetectFam [Fintype ↥L] [Finite G
     rw [hI, sum_sq_apply_one_centralIrrFinset hZc hlamIrr (map_one lam), hidx]
   have htrans := AbelianInertiaBlock.indClassFun_indClassFun (P.subgroupOf L) hZlPl lam'
   rw [hcomp, indClassFun_eq_sum_centralIrrFinset hZc hlamIrr,
-    AbelianInertiaBlock.indClassFun_sum] at htrans
+    NormalInducedSupportBasis.indClassFun_sum] at htrans
   rw [Finset.sum_congr rfl fun θ (_ : θ ∈ I) => indClassFun_smul (P.subgroupOf L) (θ 1) θ]
     at htrans
   refine ⟨I, θ₀, fun θ => (n θ : ℤ), lam', hθ₀mem, hθ₀χ,

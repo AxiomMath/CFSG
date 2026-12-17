@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.GoldschmidtF431Datum
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42Am
 public import CFSG.Quasithin.Recognition.CertTwoLocal
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -13,11 +14,6 @@ open CFSG.Quasithin CFSG.Quasithin.H13.F431.U42.Am
 section Aut
 
 variable {D D' : Type} [Group D] [Group D']
-
-theorem congr_conj (e : D ≃* D') (x : D) :
-    MulAut.congr e (MulAut.conj x) = MulAut.conj (e x) := by
-  ext y
-  simp [MulAut.conj_apply]
 
 theorem autStab_map (e : D ≃* D') (P : Subgroup D) :
     autStab (P.map e.toMonoidHom) = (autStab P).map (MulAut.congr e).toMonoidHom := by
@@ -50,7 +46,7 @@ variable {D D' : Type} [Group D] [Group D'] {G : Type} [Group G] {M1 M2 : Subgro
     rw [hM]
     refine ⟨MulAut.conj (e.symm d), E.inn_le ⟨e.symm d, rfl⟩, ?_⟩
     show MulAut.congr e (MulAut.conj (e.symm d)) = MulAut.conj d
-    rw [congr_conj, MulEquiv.apply_symm_apply]
+    rw [congr_conj', MulEquiv.apply_symm_apply]
   yam := IsYAmalgamPair.map e E.yam
   diag := by
     intro φ hφ hst

@@ -5,6 +5,10 @@ public import CFSG.RankThree.PartOne.S11d.FourSeedTheta
 public import CFSG.RankThree.PartOne.S11d.FiveClaimAux
 import CFSG.RankThree.GroupTheory.SteinbergBYHyperplaneResidual
 import CFSG.RankThree.PartOne.S10.SelectedPrimeNormalizeThetaComponents
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -154,9 +158,9 @@ theorem four_seed_false (hS : SchreierFor InCatalog) (h112 : InSec11Two)
   set E := inSubgroup perfectResidual (L ⊓ centralizer ({f} : Set G)) with hE
   have hEp : Group.IsPerfect ↥E := EmbeddingFixedResidual.isPerfect_inSubgroup_perfectResidual _
   have hEcomm : ⁅E, E⁆ = E := Subgroup.isPerfect_iff.mp hEp
-  have hEne : E ≠ ⊥ := Sec125.ne_bot_of_isQuasisimple hEq
-  have hEL : E ≤ L := (inSubgroup_perfectResidual_le _).trans inf_le_left
-  have hEf : E ≤ centralizer ({f} : Set G) := (inSubgroup_perfectResidual_le _).trans inf_le_right
+  have hEne : E ≠ ⊥ := Quasithin.S152V.ne_bot_of_quasisimple hEq
+  have hEL : E ≤ L := (FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left
+  have hEf : E ≤ centralizer ({f} : Set G) := (FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_right
   have hEc : E ≤ centralizer ({c} : Set G) := hEL.trans sit.L_le_centralizer
   have hEcz : E ≤ centralizer ((zpowers c : Subgroup G) : Set G) := by
     intro e he'
@@ -175,11 +179,11 @@ theorem four_seed_false (hS : SchreierFor InCatalog) (h112 : InSec11Two)
   have hAE : A ≤ normalizer (E : Set G) := fun x hx =>
     SteinbergBY.normalizer_le_normalizer_inSubgroup_perfectResidual
       (L ⊓ centralizer ({f} : Set G))
-      (FourSeed.mem_normalizer_inf' (hAL hx) (Subgroup.le_normalizer (hAf hx)))
+      (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hAL hx) (Subgroup.le_normalizer (hAf hx)))
   have hgenE := sit.fixedRes_le_closure hCent hFix hfA hfa
   have hBA : zpowers c ⊔ zpowers f ≤ A := sup_le (zpowers_le.mpr hcA) (zpowers_le.mpr hfA)
   have hBel : IsElementaryAbelian p (zpowers c ⊔ zpowers f : Subgroup G) :=
-    SteinbergBM.isElementaryAbelian_of_le sit.A_elem hBA
+    IsElementaryAbelian.of_le sit.A_elem hBA
   have hBcard := sit.sq_le_card_sup hij hi
   have hBE : zpowers c ⊔ zpowers f ≤ centralizer (E : Set G) := by
     refine sup_le (zpowers_le.mpr ?_) (zpowers_le.mpr ?_)
@@ -265,10 +269,10 @@ theorem four_seed_false (hS : SchreierFor InCatalog) (h112 : InSec11Two)
     rw [commutatorElement_def]
     exact mul_mem (mul_mem (mul_mem (hSb hr) (hcb hz)) (inv_mem (hSb hr))) (inv_mem (hcb hz))
   have hRbA : A ≤ normalizer (Rb : Set G) := fun x hx =>
-    FourSeed.mem_normalizer_commutator (hAS hx)
+    mem_normalizer_commutator' (hAS hx)
       (Subgroup.centralizer_le_normalizer _ (hAcz hx))
   have hRbE : E ≤ normalizer (Rb : Set G) := fun x hx =>
-    FourSeed.mem_normalizer_commutator (hES hx)
+    mem_normalizer_commutator' (hES hx)
       (Subgroup.centralizer_le_normalizer _ (hEcz hx))
   have hRbc : ⁅Rb, zpowers c⁆ = Rb :=
     FourSeed.commutator_zpowers_self hp hp2 hcord hS2 hcS
@@ -297,7 +301,7 @@ theorem four_seed_false (hS : SchreierFor InCatalog) (h112 : InSec11Two)
     have hURb : ⁅Rb, E⁆ ≤ Rb := Subgroup.le_normalizer_iff_commutator_le_left.mp hRbE
     have hU2 : IsPGroup 2 (⁅Rb, E⁆ : Subgroup G) := hRb2.to_le hURb
     have hUA : A ≤ normalizer ((⁅Rb, E⁆ : Subgroup G) : Set G) := fun x hx =>
-      FourSeed.mem_normalizer_commutator (hRbA hx) (hAE hx)
+      mem_normalizer_commutator' (hRbA hx) (hAE hx)
     have hUA0 := FourSeed.commutator_centralized_of_le_theta sit.setup hbA hb1 hKb hU hU2 hUA
     have hUc : ⁅⁅Rb, E⁆, zpowers c⁆ = ⊥ :=
       le_bot_iff.mp (hUA0 ▸ Subgroup.commutator_mono le_rfl (zpowers_le.mpr hcA))

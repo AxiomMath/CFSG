@@ -2,6 +2,8 @@ module
 
 public import Certificates.Data.Kernel.DcTup
 public import CFSG.Quasithin.H13.LocDblDcos
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Prelude
 
 public section
 
@@ -121,17 +123,11 @@ theorem walk_eq (fin : ℕ → ℕ → List ℕ → ℕ → ℕ) {Ls : List (Lis
         exact List.map_congr_left fun y hy => (act_mul e g (hys y hy)).symm
       rw [act_mul _ _ hya, act_mul _ _ hyb, hm2]
 
-theorem beq_eq_decide (a b : ℕ) : Nat.beq a b = decide (a = b) :=
-  Bool.eq_iff_iff.mpr (by rw [Nat.beq_eq, decide_eq_true_iff])
-
-theorem blt_eq_decide (a b : ℕ) : Nat.blt a b = decide (a < b) :=
-  Bool.eq_iff_iff.mpr (by rw [Nat.blt_eq, decide_eq_true_iff])
-
 theorem ordF_eq (N C Q2 RW ya yb : ℕ) (ys : List ℕ) (acc : ℕ) :
     ordF N C Q2 RW ya yb ys acc =
       if idx N C Q2 ya yb = acc ∧ pk ys = row RW acc then acc + 1 else 16384 := by
   unfold ordF
-  rw [beq_eq_decide, beq_eq_decide, ← Bool.decide_and]
+  rw [cen_beq, cen_beq, ← Bool.decide_and]
   by_cases h : idx N C Q2 ya yb = acc ∧ pk ys = row RW acc
   · rw [decide_eq_true h, ite_eq_left h]
   · rw [decide_eq_false h, ite_eq_right h]
@@ -140,7 +136,7 @@ theorem hitN_eq_ite (N C Q2 RW za zb : ℕ) (zs : List ℕ) :
     hitN N C Q2 RW za zb zs =
       if idx N C Q2 za zb < N ∧ pk zs = row RW (idx N C Q2 za zb) then 1 else 0 := by
   simp only [hitN, forceN_eq]
-  rw [blt_eq_decide, beq_eq_decide]
+  rw [blt_eq_decide, cen_beq]
   by_cases h1 : idx N C Q2 za zb < N
   · rw [decide_eq_true h1]
     by_cases h2 : pk zs = row RW (idx N C Q2 za zb)
@@ -195,7 +191,7 @@ theorem hitN_eq [DecidableEq Γ] {N C Q2 RW q1 q2 : ℕ} {B : List ℕ} {Ls : Li
       exact lt_of_lt_of_le (act_lt s (hB b hb)) hn
     have heq := pk_inj (by simp) (hlt14 _) (hlt14 _) (hpk.trans hrow.symm)
     apply hg
-    rw [CFSG.Quasithin.H13.LocDbl.Dc.eq_of_base hB hbase fun b hb => List.map_inj_left.mp heq b hb]
+    rw [QuasithinUnique.Ch1.SporLat.eq_of_act_eq_base hB hbase fun b hb => List.map_inj_left.mp heq b hb]
     exact List.getElem_mem hk'
 
 private theorem foldl_add_ite {α : Type*} (p : α → Bool) :

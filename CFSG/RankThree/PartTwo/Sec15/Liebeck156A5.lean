@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec15.Liebeck156J2
 import CFSG.RankThree.PartTwo.Sec15.Liebeck156Frat
 import CFSG.RankThree.PartTwo.Sec14.Item147
 import CFSG.RankThree.PartTwo.Sec15.Item152ConfBProofWE
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -15,27 +16,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
   CFSG.GH74.GLS
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem normalizer_le_normalizer_pCoreOf' (J : Subgroup G) :
-    Subgroup.normalizer (J : Set G) ≤ Subgroup.normalizer (CFSG.Open.pCoreOf 2 J : Set G) := by
-  have hmap : ∀ g ∈ Subgroup.normalizer (J : Set G), ∀ x ∈ CFSG.Open.pCoreOf 2 J,
-      g * x * g⁻¹ ∈ CFSG.Open.pCoreOf 2 J := by
-    intro g hg x hx
-    obtain ⟨y, hy, rfl⟩ := hx
-    let φ : J ≃* J := (MulAut.conj g).subgroupMap J |>.trans
-      (MulEquiv.subgroupCongr (Subgroup.mem_normalizer_iff_map_conj_eq.mp hg))
-    have hfix := (inferInstance : (pCore 2 ↥J).Characteristic).fixed φ
-    have hy' : φ y ∈ pCore 2 ↥J := by
-      have : y ∈ (pCore 2 ↥J).comap φ.toMonoidHom := by rw [hfix]; exact hy
-      exact Subgroup.mem_comap.mp this
-    exact ⟨φ y, hy', rfl⟩
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => hmap g hg x hx, fun hx => ?_⟩
-  have := hmap g⁻¹ (Subgroup.inv_mem _ hg) _ hx
-  simpa [mul_assoc] using this
 
 theorem pCoreOf_le_pCoreOf_of_item153Main {A : Subgroup G} {LB : Subgroup G → Subgroup G}
     (h153 : Item153Main A LB) {Y M : Subgroup G} (hY : Y ∈ scriptY0Star A LB)
@@ -58,11 +38,11 @@ theorem pCoreOf_le_pCoreOf_of_item153Main {A : Subgroup G} {LB : Subgroup G → 
   have hO : CFSG.Open.pCoreOf 2 Y ≤ CFSG.Open.pCoreOf 2 X :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
       ((CFSG.LieType.BorelTits.pCoreOf_le 2 Y).trans hYX)
-      (hXN.trans (normalizer_le_normalizer_pCoreOf' Y))
+      (hXN.trans (Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf Y))
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup (r := 2) Y)
   exact hO.trans (CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
     ((CFSG.LieType.BorelTits.pCoreOf_le 2 X).trans Subgroup.le_normalizer)
-    (normalizer_le_normalizer_pCoreOf' X)
+    (Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf X)
     (CFSG.LieType.BorelTits.pCoreOf_isPGroup (r := 2) X))
 
 theorem commutator_mem_pCoreOf_of_data156 {A : Subgroup G} {LB : Subgroup G → Subgroup G}
@@ -79,7 +59,7 @@ theorem commutator_mem_pCoreOf_of_data156 {A : Subgroup G} {LB : Subgroup G → 
   have hXO : CFSG.Open.pCoreOf 2 X₁ ≤ O := Proof155w.pCoreOf_le_pCoreOf_of_eq_sup D.le_x hYX
   have hYO : Y ≤ Subgroup.normalizer (O : Set G) := CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 Y
   have heO : e ∈ Subgroup.normalizer (O : Set G) :=
-    normalizer_le_normalizer_pCoreOf' Y (hAY heA)
+    Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf Y (hAY heA)
   have hXN : X₁ ≤ Subgroup.normalizer (O : Set G) := D.le_x.trans hYO
   have hy' : y ∈ ((X₁ ⊔ O : Subgroup G) : Set G) := hYX ▸ hy
   rw [Subgroup.coe_mul_of_left_le_normalizer_right X₁ O hXN] at hy'
@@ -195,8 +175,8 @@ theorem pCoreOf_le_centralizer_of_data156
       (isPerfect_of_mem_scriptY4 hY.1.1) (hA.1.2 c₀ hc₀A) (hA.1.2 d D.mem_d)
       (congrArg Subtype.val (hA.1.1.is_comm.comm ⟨c₀, hc₀A⟩ ⟨d, D.mem_d⟩))
       (card_closure_eq_nine_of_data156 h₀ D)
-      (normalizer_le_normalizer_pCoreOf' Y (hAY hc₀A))
-      (normalizer_le_normalizer_pCoreOf' Y (hAY D.mem_d)) (hAY hc₀A) (hAY D.mem_d)
+      (Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf Y (hAY hc₀A))
+      (Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf Y (hAY D.mem_d)) (hAY hc₀A) (hAY D.mem_d)
       (commutator_mem_pCoreOf_of_data156 D hAY hYX) ?_
     intro e he hed
     obtain ⟨K, hK1, hK2, hK3, hK4, -⟩ := hpt e he hed

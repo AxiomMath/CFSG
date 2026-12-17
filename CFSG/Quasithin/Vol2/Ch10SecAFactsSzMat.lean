@@ -46,20 +46,4 @@ theorem coprime_two_pow_add_one (a : ℕ) : Nat.Coprime (2 ^ a + 1) (2 ^ (2 * a 
   rw [h, Nat.coprime_mul_right_add_right]
   exact Nat.coprime_one_right _
 
-theorem eq_one_of_zpow_eq_one [Finite K] (hK : Nat.card K = 2 ^ (2 * a + 1)) {l : Kˣ}
-    (h : l ^ (-1 - (2 ^ a : ℤ)) = 1) : l = 1 := by
-  have h1 : l ^ (2 ^ a + 1) = 1 := by
-    have h2 : l ^ (-1 - (2 ^ a : ℤ)) = (l ^ (2 ^ a + 1))⁻¹ := by
-      rw [← zpow_natCast, ← zpow_neg]
-      congr 1
-      push_cast
-      ring
-    rw [h2, inv_eq_one] at h
-    exact h
-  have h3 : l ^ (2 ^ (2 * a + 1) - 1) = 1 := by
-    rw [← hK, ← Nat.card_units]
-    exact pow_card_eq_one'
-  have h4 := pow_gcd_eq_one.mpr ⟨h1, h3⟩
-  rwa [(coprime_two_pow_add_one a).gcd_eq_one, pow_one] at h4
-
 end CFSG.Quasithin.Vol2.Ch10.SecA

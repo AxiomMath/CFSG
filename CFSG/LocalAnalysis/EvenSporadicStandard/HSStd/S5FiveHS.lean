@@ -2,7 +2,10 @@ module
 
 public import CFSG.RankThree.Native.HSMcLFiveCentralizers
 public import CFSG.Permutation.SymmetricCoxeter
-public import Certificates.Certificate26965
+import Certificates.Kernel.HS100.Five
+import Certificates.Kernel.HS100.S5CFacts
+import Certificates.Kernel.HSMcLFive.HSFacts
+public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.S5FiveData
 
 public section
 
@@ -76,10 +79,10 @@ theorem s5c_spec :
     Nonempty (↥(centralizer ({hs100FiveLine 2} : Set (Equiv.Perm (Fin 100))) ⊓ hs100R) ≃*
       Multiplicative (ZMod 5) × Equiv.Perm (Fin 5)) := by
   classical
-  have h : s5cOK = true := Certificates.certificate26965
+  have h : s5cOK = true := CertificateChecks.KernelHS100.s5cOK_eq
   simp only [s5cOK, Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨henum, hsize⟩, hlist⟩, hcox⟩ := h
-  have hps := hs100FiveKeys_lt
+  have hps := CertificateChecks.KernelHSMcLFive.hpk
   obtain ⟨hmem, hcard, hval⟩ := enumOK_spec hps henum
   obtain ⟨hC2eq, hC2card⟩ := hs100FiveC2_spec
   set x₂ : Equiv.Perm (Fin 100) := hs100FiveLine 2 with hx₂
@@ -92,7 +95,7 @@ theorem s5c_spec :
     exact this
   have hrx : ∀ i < 4, Rep 100 s5cS[i]! (xs i) := fun i hi => rep_of_validA (hxsv i hi).1
   have hxC : ∀ i < 4, xs i ∈ hs100FiveC2 := fun i hi =>
-    enumOK_mem_of_any hps hs100FiveC2_enum (rep_of_validA (hxsv i hi).1) (hxsv i hi).2
+    enumOK_mem_of_any hps CertificateChecks.KernelHS100.c2_enumOK (rep_of_validA (hxsv i hi).1) (hxsv i hi).2
   have hline : x₂ ∈ hs100FiveQ := linesOK_mem hps hs100Five_lines_ok 2
   have hxR : x₂ ∈ hs100R := hs100P_le_R (hs100FiveQ_le_P hline)
   have hx₂C : x₂ ∈ hs100FiveC2 := by

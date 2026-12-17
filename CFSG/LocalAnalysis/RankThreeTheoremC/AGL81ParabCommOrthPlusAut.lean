@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ParabCommOrthPlusDefs
 public import CFSG.ClassicalInvolution.Q3.TL4E3S3OM1C2B
 public import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockOrthPlusCover
 public import CFSG.RankThree.PartOne.KFR4.Row4
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -117,15 +118,6 @@ theorem isSemilinear_of_five_le [Finite K] [CharP K 2] (hr : 5 ≤ r)
   exact orthogonal_aut_semilinear_of_seven_le (quadPlus r K)
     (nondegenerate_polarBilin_quadPlus r K) (by omega) (fun h => absurd h (by omega)) _
 
-theorem isPGroup_zpowers_of_pow_eq_one {G : Type*} [Group G] {p k : ℕ} {β : G}
-    (h : β ^ p ^ k = 1) : IsPGroup p (Subgroup.zpowers β) := by
-  intro g
-  obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp g.2
-  refine ⟨k, Subtype.ext ?_⟩
-  rw [Subgroup.coe_pow, ← hm, ← _root_.zpow_natCast, ← _root_.zpow_mul, mul_comm,
-    _root_.zpow_mul, _root_.zpow_natCast, h, _root_.one_zpow]
-  rfl
-
 theorem exists_orthogonalGates_four (K : Type) [Field K] [Finite K] [CharP K 2] :
     ∃ f : ℕ, OrthogonalGates (coordinateQuadPlus 4 K) f := by
   classical
@@ -147,7 +139,7 @@ theorem inducedBySemilinear_of_pow_eq_one_four (K : Type) [Field K] [Finite K] [
   set β' : MulAut (matrixProjectiveDerived (coordinateQuadPlus 4 K)) :=
     MulAut.congr (coordBridge (coordinateQuadPlus 4 K) hd).symm β with hβ'def
   have hβ' : β' ^ p ^ k = 1 := by rw [hβ'def, ← map_pow, hβ, map_one]
-  have hK0 := hg.2.2.2.2.2.2.1 p hp hp3 _ (isPGroup_zpowers_of_pow_eq_one hβ')
+  have hK0 := hg.2.2.2.2.2.2.1 p hp hp3 _ (isPGroup_zpowers_of_pow_pow_eq_one hβ')
   have h1 : β' ∈ projectivePointFamilyAut (coordinateQuadPlus 4 K) :=
     hg.2.2.2.2.1 (hK0 (Subgroup.mem_zpowers β'))
   have h2 : β' ∈ matrixProjectiveImage (coordinateQuadPlus 4 K) := by

@@ -8,6 +8,7 @@ import CFSG.Quasithin.Background.C118WeakPair
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.NormalizerLeNormalizerCentralizer
 public import CFSG.Quasithin.Background.B2Thompson
 public import CFSG.Quasithin.Background.B6Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -15,8 +16,6 @@ namespace CFSG.GroupTheory
 
 open Subgroup CFSG.ABGLocalTools CFSG.Quasithin
 open scoped Pointwise
-
-private instance fact_prime_two : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
 
 namespace PSubgroupSelection
 
@@ -76,7 +75,7 @@ private theorem inf_normalizer_omegaOneCenterOf_le {M G₀ T S : Subgroup G}
   have hTC : T ≤ M ⊓ Subgroup.centralizer (omegaOneCenterOf T : Set G) := by
     refine le_inf hT.le ?_
     exact Subgroup.le_centralizer_iff.mpr
-      ((C1GN.omegaOneCenterOf_le_centerOf T).trans hcent)
+      ((RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le T).trans hcent)
   let C : Subgroup G := M ⊓ Subgroup.centralizer (omegaOneCenterOf T : Set G)
   let K : Subgroup G := M ⊓ Subgroup.normalizer (omegaOneCenterOf T : Set G)
   have hCK : C ≤ K := by
@@ -87,7 +86,7 @@ private theorem inf_normalizer_omegaOneCenterOf_le {M G₀ T S : Subgroup G}
     refine (le_inf ?_ ?_).trans Subgroup.inf_normalizer_le_normalizer_inf
     · exact (inf_le_left : K ≤ M).trans Subgroup.le_normalizer
     · exact (inf_le_right : K ≤ Subgroup.normalizer (omegaOneCenterOf T : Set G)).trans
-        (CFSG.GorensteinWalter.normalizer_le_normalizer_centralizer_subgroup _)
+        (normalizer_le_centralizer_normalizer _)
   have hTCsyl : IsSylowOf 2 T C := hT.of_le hTC inf_le_left
   have hTCsyl2 : CFSG.QuasithinUnique.IsSylowTwoOf T C := by
     obtain ⟨hle, hpg, hidx⟩ := (isSylowOf_iff (p := 2) (P := T) (K := C)).mp hTCsyl

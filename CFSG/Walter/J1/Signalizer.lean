@@ -2,6 +2,8 @@ module
 
 public import CFSG.Walter.J1.Normalizer
 public import Mathlib.Topology.Sheaves.Presheaf
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -45,8 +47,8 @@ theorem eq_one_of_commute_four {a b y : G} (ha : orderOf a = 2) (hb : orderOf b 
   have hbC : b ∈ Subgroup.centralizer ({h'.t} : Set G) := by
     rw [Subgroup.mem_centralizer_singleton_iff, hg]
     exact hc.symm
-  obtain ⟨hb2, hb1⟩ := (orderOf_eq_two_iff).mp hb
-  obtain ⟨ha2, ha1⟩ := (orderOf_eq_two_iff).mp ha
+  obtain ⟨hb2, hb1⟩ := (orderOf_two_iff).mp hb
+  obtain ⟨ha2, ha1⟩ := (orderOf_two_iff).mp ha
   obtain ⟨f, hfF, hf2, hf1, hfy⟩ : ∃ f ∈ h'.F, f ^ 2 = 1 ∧ f ≠ 1 ∧ f * y = y * f := by
     rcases h'.mem_centralizer_t.mp hbC with hbF | hbF
     · exact ⟨b, hbF, by rw [pow_two]; exact hb2, hb1, hyb.symm⟩
@@ -84,9 +86,9 @@ theorem exists_four_of_sylow (S : Sylow 2 G) :
   · rw [Sylow.coe_subgroup_smul]
     exact Subgroup.smul_mem_pointwise_smul _ (MulAut.conj g) _ hb.1
   · rw [← MulAut.conj_apply, MulEquiv.orderOf_eq]
-    exact (orderOf_eq_two_iff).mpr ⟨hsq a ha.1, ha1⟩
+    exact (orderOf_two_iff).mpr ⟨hsq a ha.1, ha1⟩
   · rw [← MulAut.conj_apply, MulEquiv.orderOf_eq]
-    exact (orderOf_eq_two_iff).mpr ⟨hsq b hb.1, hb1⟩
+    exact (orderOf_two_iff).mpr ⟨hsq b hb.1, hb1⟩
   · intro h1
     apply hab
     simpa using h1
@@ -101,8 +103,8 @@ theorem eq_bot_of_sylow_le_normalizer (S : Sylow 2 G) {K : Subgroup G}
     K = ⊥ := by
   obtain ⟨a, haS, b, hbS, ha, hb, hab, hc⟩ := h.exists_four_of_sylow S
   have hSab := h.abelian_sylow S
-  obtain ⟨ha2, ha1⟩ := (orderOf_eq_two_iff).mp ha
-  obtain ⟨hb2, hb1⟩ := (orderOf_eq_two_iff).mp hb
+  obtain ⟨ha2, ha1⟩ := (orderOf_two_iff).mp ha
+  obtain ⟨hb2, hb1⟩ := (orderOf_two_iff).mp hb
   have hC : ∀ x ∈ (S : Subgroup G), orderOf x = 2 →
       K ⊓ Subgroup.centralizer ({x} : Set G) = ⊥ := by
     intro x hxS hx
@@ -118,7 +120,7 @@ theorem eq_bot_of_sylow_le_normalizer (S : Sylow 2 G) {K : Subgroup G}
       rw [pow_two]; exact h'.mul_self_of_mem_sylow S htS hy
     have hnorm : ∀ y ∈ (S : Subgroup G), y ∈ Subgroup.normalizer (L : Set G) := by
       intro y hy
-      refine mem_normalizer_of_conj_mem fun z hz => Subgroup.mem_inf.mpr ⟨?_, ?_⟩
+      refine mem_normalizer_of_forall fun z hz => Subgroup.mem_inf.mpr ⟨?_, ?_⟩
       · exact (Subgroup.mem_normalizer_iff.mp (hSK hy) z).mp hz.1
       · rw [Subgroup.mem_centralizer_singleton_iff]
         have hzx : z * x = x * z := Subgroup.mem_centralizer_singleton_iff.mp hz.2
@@ -140,7 +142,7 @@ theorem eq_bot_of_sylow_le_normalizer (S : Sylow 2 G) {K : Subgroup G}
       hu1 hv1 huv huvc (hnorm u hu.1) (hnorm v hv.1)
   have habS : a * b ∈ (S : Subgroup G) := (S : Subgroup G).mul_mem haS hbS
   have hab' : orderOf (a * b) = 2 := by
-    refine (orderOf_eq_two_iff).mpr ⟨?_, ?_⟩
+    refine (orderOf_two_iff).mpr ⟨?_, ?_⟩
     · calc a * b * (a * b) = a * (b * a) * b := by group
         _ = a * (a * b) * b := by rw [hc]
         _ = 1 := by rw [← mul_assoc, ha2, one_mul, hb2]

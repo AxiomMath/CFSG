@@ -65,7 +65,7 @@ theorem inf_L2_le_twistFree (hRO : RankOneListedFacts.{0})
     S ⊓ L2 ≤ twistFree K1 S := by
   classical
   by_contra hnot
-  obtain ⟨r, hrSL, hrS0⟩ := IsConcreteLE.not_le_iff_exists.mp hnot
+  obtain ⟨r, hrSL, hrS0⟩ := not_le_iff_exists_mem_notMem.mp hnot
   have hS1 : S ≤ Subgroup.normalizer (K1 : Set G) := h.hyp.h1.normalizes
   have hSyl1 : IsSylowTwoOf (S ⊓ K1) K1 := h.hyp.h1.sylow
   have hS : IsPGroup 2 S := h.hyp.h1.pgroup

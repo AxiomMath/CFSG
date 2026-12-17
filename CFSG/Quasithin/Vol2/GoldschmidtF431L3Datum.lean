@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431L3Base
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Quasithin.Background.F7Basic_2
 
 public section
 
@@ -32,8 +34,8 @@ theorem Frame.conj {S Q₁ Q₂ : Subgroup G} (F : Frame S Q₁ Q₂) (g : G) :
   refine ⟨conjSub_mono g F.Q₁_le, conjSub_mono g F.Q₂_le, F7.isElemAbelian_conjSub F.Q₁_ea,
     F7.isElemAbelian_conjSub F.Q₂_ea, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · rw [← conjSub_inf, F.inter, centerOf_conjSub]
-  · rw [card_conjSub, card_conjSub, F.card_eq]
-  · rw [card_conjSub]; exact F.four_le
+  · rw [GH74.QTGen4.DSGen4.dsa6_card_conjSub, GH74.QTGen4.DSGen4.dsa6_card_conjSub, F.card_eq]
+  · rw [GH74.QTGen4.DSGen4.dsa6_card_conjSub]; exact F.four_le
   · intro h
     apply F.Q_ne
     have := congrArg (conjSub g⁻¹) h
@@ -47,23 +49,23 @@ theorem Frame.conj {S Q₁ Q₂ : Subgroup G} (F : Frame S Q₁ Q₂) (g : G) :
   · intro x hx hx2 hx1
     rw [mem_conjSub] at hx
     rw [mem_conjSub, mem_conjSub]
-    exact F.inv _ hx (by rw [conj_sq, hx2]; group) (conj_ne_one' hx1)
+    exact F.inv _ hx (by rw [CFSG.conj_sq, hx2]; group) (inv_conj_ne_one hx1)
   · intro x hx hxZ y hy hxy
     rw [mem_conjSub] at hx ⊢
     rw [centerOf_conjSub, hc] at hxZ
     rw [mem_conjSub] at hy
-    exact F.cent₁ _ hx hxZ _ hy (conj_commute hxy.symm).symm
+    exact F.cent₁ _ hx hxZ _ hy (inv_conj_comm hxy.symm).symm
   · intro x hx hxZ y hy hxy
     rw [mem_conjSub] at hx ⊢
     rw [centerOf_conjSub, hc] at hxZ
     rw [mem_conjSub] at hy
-    exact F.cent₂ _ hx hxZ _ hy (conj_commute hxy.symm).symm
+    exact F.cent₂ _ hx hxZ _ hy (inv_conj_comm hxy.symm).symm
   · intro A hA hAe hcard
     have hA' : conjSub g⁻¹ A ≤ S := (le_conjSub_iff g).mp hA
     have hAe' := F7.isElemAbelian_conjSub (g := g⁻¹) hAe
     have hcard' : Nat.card Q₁ ≤ Nat.card (conjSub g⁻¹ A) := by
-      rw [card_conjSub]
-      rwa [card_conjSub] at hcard
+      rw [GH74.QTGen4.DSGen4.dsa6_card_conjSub]
+      rwa [GH74.QTGen4.DSGen4.dsa6_card_conjSub] at hcard
     rcases F.maxea _ hA' hAe' hcard' with h | h
     · left
       rw [← h, conjSub_inv_conjSub]

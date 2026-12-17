@@ -38,6 +38,8 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -47,17 +49,10 @@ open Matrix QuadraticMap
 
 variable {K : Type} [Field K]
 
-private theorem two_ne_zero_of_ringChar_ne_two [Finite K] (hK : ringChar K ≠ 2) :
-    (2 : K) ≠ 0 := by
-  intro h
-  exact hK (by
-    have : CharP K 2 := CFSG.GroupTheory.WeirSylow.charP_two_of_two_eq_zero h
-    exact ringChar.eq K 2)
-
 private theorem polarBilin_toQuadraticForm'_one_nondegenerate [Finite K]
     (hK : ringChar K ≠ 2) :
     (polarBilin (Matrix.toQuadraticForm' (1 : Matrix (Fin 3) (Fin 3) K))).Nondegenerate := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_ringChar_ne_two hK
+  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_ringChar hK
   constructor
   · intro x hx
     funext i
@@ -92,11 +87,6 @@ private theorem natCard_orthogonalGroup_toQuadraticForm'_one [Finite K]
   rw [← hcast] at hcard
   exact_mod_cast hcard
 
-private theorem dotProduct_mulVec_of_transpose_mul' {A : Matrix (Fin 3) (Fin 3) K}
-    (hA : Aᵀ * A = 1) (x y : Fin 3 → K) : (A *ᵥ x) ⬝ᵥ (A *ᵥ y) = x ⬝ᵥ y := by
-  rw [Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, Matrix.mulVec_mulVec, hA,
-    Matrix.one_mulVec]
-
 theorem exists_orthogonal_orderOf_eq [Finite K] (hK : ringChar K ≠ 2) {ℓ : ℕ} (hℓ : ℓ.Prime)
     (hdvd : ℓ ∣ Nat.card K * (Nat.card K ^ 2 - 1)) :
     ∃ A : Matrix.GeneralLinearGroup (Fin 3) K,
@@ -116,7 +106,7 @@ theorem exists_orthogonal_orderOf_eq [Finite K] (hK : ringChar K ≠ 2) {ℓ : �
   obtain ⟨g, hg⟩ := exists_prime_orderOf_dvd_card'
     (G := TauCeti.QuadraticMap.orthogonalGroup Q) ℓ hdvdG
   refine ⟨QuadraticMap.orthogonalToGeneralLinear Q g, ?_, ?_⟩
-  · have h2 : (2 : K) ≠ 0 := two_ne_zero_of_ringChar_ne_two hK
+  · have h2 : (2 : K) ≠ 0 := two_ne_zero_of_ringChar hK
     have hreg : IsSMulRegular K (2 : K) := by
       rw [isSMulRegular_iff_right_eq_zero_of_smul]
       intro m hm
@@ -180,7 +170,7 @@ private theorem exists_isotropic_fixed_of_sub_nilpotent
   have hAx : M *ᵥ x = x := by
     rw [hMN, Matrix.add_mulVec, hNx, Matrix.one_mulVec, zero_add]
   have hiso : x ⬝ᵥ x = 0 := by
-    have hdot := dotProduct_mulVec_of_transpose_mul' hMorth x y
+    have hdot := dotProduct_mulVec_of_transpose_mul hMorth x y
     rw [hAx] at hdot
     have hxdiff : M *ᵥ y - y = x := by rw [hMy, add_sub_cancel_right]
     rw [show x ⬝ᵥ x = x ⬝ᵥ (M *ᵥ y - y) by rw [hxdiff], dotProduct_sub, hdot, sub_self]

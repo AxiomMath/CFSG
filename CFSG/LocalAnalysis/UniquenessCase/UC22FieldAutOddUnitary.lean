@@ -48,7 +48,7 @@ theorem fieldAutOdd_primeForm_subfield {p f n r : ℕ} {K : Type} [Field K]
     exact hout (pElement_mem_inner_of_not_dvd_gcd h hn hne hr hcop hD hθr)
   have hσ : orderOf σ = r := orderOf_eq_prime hσr hσ1
   obtain ⟨hrf, -, -, -, -, M, hM⟩ :=
-    CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.unitary_prime_descent_char h hn hne hr hr2
+    RankThree.UnitaryDescent.unitary_prime_semilinear_field_descent_core h hn hne hr hr2
       θ hθ σ rfl hσ
   let δ := primeFormConjHom h (idGram K n) M
   have hδ : θ = δ * primeFormFieldHom h hC σ * δ⁻¹ := by

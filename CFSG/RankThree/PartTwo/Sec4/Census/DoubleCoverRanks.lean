@@ -27,7 +27,6 @@ public import CFSG.LieType.Chevalley.EvenRootCommutatorF4
 public import CFSG.LieType.Multipliers.U42Bridge
 public import CFSG.LieType.Multipliers.U62Action
 public import CFSG.LieType.Multipliers.U62Bridge
-public import CFSG.LieType.Multipliers.U62Kernel
 public import CFSG.LocalAnalysis.ComponentClassification.BlockTwoProductAction
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHermitianIsometry
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
@@ -40,7 +39,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.TwoActionFixedInvolutio
 public import CFSG.LocalAnalysis.ComponentClassification.TwoActionInvariantSylow
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSBFixedLayer
 public import CFSG.LocalAnalysis.ComponentInitial.SuzukiModelSchreier
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeModel
 public import CFSG.LocalAnalysis.EvenSmallLie.Sp6JCondition
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.CentralInvolutionStructure
@@ -63,21 +61,10 @@ public import Certificates.Certificate10006
 public import Certificates.Certificate10007
 public import Certificates.Certificate10008
 public import Certificates.Certificate10009
-public import Certificates.Certificate10010
-public import Certificates.Certificate10016
 public import Certificates.Certificate10018
-public import Certificates.Certificate10091Base
-public import Certificates.Certificate12041
 public import Certificates.Certificate12042
-public import Certificates.Certificate12043
-public import Certificates.Certificate12044
-public import Certificates.Certificate12045
-public import Certificates.Certificate12046
 public import Certificates.Certificate16015
 public import Certificates.Certificate16040
-public import Certificates.Certificate2154
-public import Certificates.Certificate2157
-public import Certificates.Certificate2267
 public import Certificates.Certificate2326
 public import Certificates.Certificate3006
 public import Certificates.Certificate3007
@@ -89,6 +76,15 @@ public import Certificates.Certificate3083
 public import Certificates.Certificate8033
 public import Certificates.Certificate8171
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
+public import CFSG.LieType.Multipliers.F42Data
+public import CFSG.LieType.Multipliers.G24Data
+public import CFSG.Sporadic.Schreier.Co3FirstCheckInputs
+public import CFSG.Sporadic.Schreier.Co3OrbitZCheckInputs
+public import Certificates.Certificate10017
+public import Certificates.Certificate2264
+public meta import Certificates.Certificate2264
+public meta import Certificates.Data.CFSGNative.SectionRank.TitsChain
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Type
 
 public section
 
@@ -195,23 +191,6 @@ theorem noRankThreeDoubleCover_alternating {n : ℕ} (hn : 8 ≤ n) :
 section AltSmall
 
 open CFSG.LocalAnalysis.ComponentInitial
-
-theorem cycleType_eq_of_sq_eq_one {n : ℕ} (hn : n ≤ 7) {σ : Perm (Fin n)} (h2 : σ ^ 2 = 1)
-    (h1 : σ ≠ 1) (hs : Perm.sign σ = 1) : σ.cycleType = {2, 2} := by
-  have ho : orderOf σ = 2 := orderOf_eq_prime h2 h1
-  obtain ⟨k, hk⟩ := Perm.cycleType_prime_order (ho ▸ Nat.prime_two)
-  rw [ho] at hk
-  have hsum : σ.cycleType.sum ≤ n := by
-    rw [Perm.sum_cycleType]
-    exact (Finset.card_le_univ _).trans (by simp)
-  rw [hk, Multiset.sum_replicate, smul_eq_mul] at hsum
-  have hsign := Perm.sign_of_cycleType σ
-  rw [hs, hk, Multiset.sum_replicate, Multiset.card_replicate, smul_eq_mul] at hsign
-  have hk2 : k ≤ 2 := by omega
-  interval_cases k
-  · exact absurd hsign (by decide)
-  · rw [hk]; rfl
-  · exact absurd hsign (by decide)
 
 theorem isConj_of_sq_eq_one {n : ℕ} (hn6 : 6 ≤ n) (hn7 : n ≤ 7)
     {σ τ : alternatingGroup (Fin n)} (hσ2 : σ ^ 2 = 1) (hσ1 : σ ≠ 1) (hτ2 : τ ^ 2 = 1)

@@ -40,7 +40,7 @@ theorem pow_finrank_modEq {X : Matrix n n K} {p : ℕ} [hp : Fact p.Prime] (hXp 
   have hmod := Equiv.Perm.card_fixedPoints_modEq (p := p) (n := 1) hfp
   have hmem : ∀ v : n → K, v ∈ LinearMap.ker (Matrix.toLin' (X - 1)) ↔ X *ᵥ v = v := by
     intro v
-    rw [LinearMap.mem_ker, Matrix.toLin'_apply, Matrix.sub_mulVec, Matrix.one_mulVec, sub_eq_zero]
+    rw [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.sub_mulVec, Matrix.one_mulVec, sub_eq_zero]
   let e : Function.fixedPoints f ≃ ↥(U ⊓ LinearMap.ker (Matrix.toLin' (X - 1))) :=
     { toFun := fun v => ⟨((v : U) : n → K), Submodule.mem_inf.mpr ⟨(v : U).2,
         (hmem _).mpr (congrArg Subtype.val v.2)⟩⟩
@@ -73,7 +73,7 @@ theorem eq_one_of_pow_seven_of_commute {K : Type} [Field K] [Finite K] (hK : Nat
   have memK : ∀ (M : Matrix (Fin 3) (Fin 3) K) (v : Fin 3 → K),
       v ∈ LinearMap.ker (Matrix.toLin' (M - 1)) ↔ M *ᵥ v = v := by
     intro M v
-    rw [LinearMap.mem_ker, Matrix.toLin'_apply, Matrix.sub_mulVec, Matrix.one_mulVec, sub_eq_zero]
+    rw [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.sub_mulVec, Matrix.one_mulVec, sub_eq_zero]
   have hle : ∀ U : Submodule K (Fin 3 → K), finrank K U ≤ 3 := fun U =>
     (Submodule.finrank_le U).trans hV.le
   set W := LinearMap.ker (Matrix.toLin' (G - 1)) with hW

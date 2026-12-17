@@ -47,22 +47,9 @@ private theorem eUp_not_mem_center (F : Type) [Field F] :
   · have e := congrArg (fun M : Matrix (Fin 2) (Fin 2) F => M 0 1) h1
     simp [eUp, sl2Of] at e
 
-private theorem sq_of_mem_center (F : Type) [Field F] {s : SL(2, F)}
-    (hs : s ∈ Subgroup.center (SL(2, F))) : s ^ 2 = 1 := by
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_pow, Matrix.SpecialLinearGroup.coe_one]
-  rcases CFSG.LieType.SteinbergBR.mem_center_SL2_iff.mp hs with h1 | h1 <;> simp [h1]
-
 private theorem neg_one_mem_center (F : Type) [Field F] :
     (-1 : SL(2, F)) ∈ Subgroup.center (SL(2, F)) :=
   CFSG.LieType.SteinbergBR.mem_center_SL2_iff.mpr (Or.inr (by simp))
-
-private theorem neg_one_ne_one_SL (F : Type) [Field F] (hp2 : ringChar F ≠ 2) :
-    (-1 : SL(2, F)) ≠ 1 := by
-  intro h
-  apply Ring.neg_one_ne_one_of_char_ne_two hp2
-  have h00 := congrArg (fun M : SL(2, F) => (M : Matrix (Fin 2) (Fin 2) F) 0 0) h
-  simpa using h00
 
 private theorem quot_nonabelian (F : Type) [Field F] (hp2 : ringChar F ≠ 2) :
     ∃ a b : SL(2, F) ⧸ Subgroup.center (SL(2, F)), a * b ≠ b * a := by
@@ -115,7 +102,7 @@ private theorem map_center_isPGroup (F : Type) [Field F] {A : Type} [Group A]
   intro g
   obtain ⟨s, hs, hsg⟩ := Subgroup.mem_map.mp g.2
   refine ⟨1, Subtype.ext ?_⟩
-  rw [Subgroup.coe_pow, pow_one, Subgroup.coe_one, ← hsg, ← map_pow, sq_of_mem_center F hs,
+  rw [Subgroup.coe_pow, pow_one, Subgroup.coe_one, ← hsg, ← map_pow, GLTheoremA.KD264Lie.sq_eq_one_of_mem_center_SL2 F hs,
     map_one]
 
 private theorem range_le_centralizer (F : Type) [Field F] {A : Type} [Group A]
@@ -135,7 +122,7 @@ private theorem not_mem_map_center (F : Type) [Field F] {A : Type} [Group A]
   intro hzN
   obtain ⟨s, hs, hsz⟩ := Subgroup.mem_map.mp hzN
   have hz2 : z ^ 2 = 1 := by
-    rw [← hsz, ← map_pow, sq_of_mem_center F hs, map_one]
+    rw [← hsz, ← map_pow, GLTheoremA.KD264Lie.sq_eq_one_of_mem_center_SL2 F hs, map_one]
   have hdvd := orderOf_dvd_of_pow_eq_one hz2
   rw [hz3] at hdvd
   omega

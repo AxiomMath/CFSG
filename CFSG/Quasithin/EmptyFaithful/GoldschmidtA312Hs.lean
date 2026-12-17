@@ -11,7 +11,6 @@ import all CFSG.Blueprint.NativeSporadic
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
 public import CFSG.Certificates.Kernel.LocalCompTits.Span
-public import CFSG.ClassicalGroups
 public import CFSG.LocalAnalysis.ComponentInitial.PGroupRankOneClassification
 public import CFSG.LocalAnalysis.ComponentInitial.SmallLinearIsomorphisms
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsSporSimpleTop
@@ -21,7 +20,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesBor
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -38,7 +36,6 @@ public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B4ModelsIso
 public import CFSG.Quasithin.Background.C2Basic
 public import CFSG.Quasithin.Background.C2Inputs
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -48,8 +45,9 @@ public import CFSG.Quasithin.Background.E3Cent
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4LocCheck
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.ClassicalGroups.Symplectic.Perfect
 
 public section
 
@@ -96,7 +94,7 @@ theorem hs_case_one
     (hB : B ∈ lFamily (hsCtx hsLat_of_cert).S)
     (hY : B ⊔ (hsCtx hsLat_of_cert).S = (hsCtx hsLat_of_cert).Y 1) :
     IsExt ↥B (fun V _ => IsZ4StarExtra2 V) (fun Z _ => IsAlt 5 Z) := by
-  have hle : (hsCtx hsLat_of_cert).Y 4 ≤ (hsCtx hsLat_of_cert).Y 1 := (hs_Y_le_iff (by norm_num) (by norm_num)).mpr (by decide)
+  have hle : (hsCtx hsLat_of_cert).Y 4 ≤ (hsCtx hsLat_of_cert).Y 1 := (CFSG.QuasithinUnique.Ch1.SporLat.HS.hs_incl (by norm_num) (by norm_num)).mpr (by decide)
   have hc : Nat.card ((hsCtx hsLat_of_cert).Y 1) = 2 ^ 9 * 3 * 5 := by
     rw [hs_member_card hsLat_of_cert 1 (by norm_num)]
     rfl
@@ -111,7 +109,7 @@ theorem hs_case_two
     (hB : B ∈ lFamily (hsCtx hsLat_of_cert).S)
     (hY : B ⊔ (hsCtx hsLat_of_cert).S = (hsCtx hsLat_of_cert).Y 2) :
     IsExt ↥B (fun V _ => IsZ4Cubed V) (fun Z _ => IsPSL 3 2 1 Z) := by
-  have hle : (hsCtx hsLat_of_cert).Y 3 ≤ (hsCtx hsLat_of_cert).Y 2 := (hs_Y_le_iff (by norm_num) (by norm_num)).mpr (by decide)
+  have hle : (hsCtx hsLat_of_cert).Y 3 ≤ (hsCtx hsLat_of_cert).Y 2 := (CFSG.QuasithinUnique.Ch1.SporLat.HS.hs_incl (by norm_num) (by norm_num)).mpr (by decide)
   have hc : Nat.card ((hsCtx hsLat_of_cert).Y 2) = 2 ^ 9 * 3 * 7 := by
     rw [hs_member_card hsLat_of_cert 2 (by norm_num)]
     rfl
@@ -129,9 +127,9 @@ theorem a312For_hs
   have hj5 : j < 5 := by simpa using hj
   have hc := hs_member_card hsLat_of_cert j hj5
   have hHS : IsSporadic .HS ↥(⊤ : Subgroup (J hsData)) :=
-    ⟨Subgroup.topEquiv.trans (seedEquiv hs_facts.toBaseFacts).symm⟩
+    ⟨Subgroup.topEquiv.trans (seedEquiv CFSG.Sporadic.HS.hsFacts.toBaseFacts).symm⟩
   have hsolv : ∀ {a b : ℕ}, Nat.card ((hsCtx hsLat_of_cert).Y j) = 2 ^ a * 3 ^ b → False := fun h =>
-    CFSG.Quasithin.A312S.not_isSolvable_sup hB
+    A312Ru.not_isSolvable_join hB
       (hY ▸ CFSG.Quasithin.A312S.isSolvable_of_card_pq Nat.prime_two Nat.prime_three
         (by norm_num) h)
   interval_cases j
@@ -149,7 +147,7 @@ theorem famHs_holds :
     FamHs := by
   intro X _ _ hq hX
   obtain ⟨e⟩ := hX
-  have e' : X ≃* J hsData := e.trans (seedEquiv hs_facts.toBaseFacts)
+  have e' : X ≃* J hsData := e.trans (seedEquiv CFSG.Sporadic.HS.hsFacts.toBaseFacts)
   have hq' : CFSG.IsQuasisimple (J hsData) := CFSG.LocalCores.isQuasisimple_of_mulEquiv e' hq
   exact @A312For.of_mulEquiv X (J hsData) _ _ _ _ e' (a312For_hs hq')
 

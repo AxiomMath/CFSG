@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.LiteratureLocalSmallRee
 public import CFSG.Walter.JRFacts
 public import CFSG.LocalAnalysis.QuasithinUnique.ComponentSplitting
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -53,7 +54,7 @@ theorem noDatumRee : NoDatumRee := by
     intro c hc
     rw [← hsup] at hc
     obtain ⟨x, hx, l, hl, rfl⟩ :=
-      (CFSG.QuasithinUnique.ComponentSplitting.mem_sup_iff_of_commute hcomm).mp hc
+      (mem_sup_iff_of_comm hcomm).mp hc
     exact ⟨x, hx, l, hl, rfl⟩
   have hCL : ∀ c ∈ C, ∀ l ∈ L, c * l * c⁻¹ ∈ L := by
     intro c hc l hl

@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Dickson.DefCharOuter.Export.ExcTriClassB
 public import CFSG.HardMathSupport.Dickson.DefCharOuter.Export.ExcInterface
 public import CFSG.HardMathSupport.Dickson.DefCharOuter.Export.ExceptionalBase
+import CFSG.Shared.Adapters.TauCetiExceptional.TwistedD4Push
 
 public section
 
@@ -15,31 +16,19 @@ open CFSG.Open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.GH74.GLS.Stage2.Bender.Thm1 CFSG.HardMathSupport.Dickson.Sec6.I923
   CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4Aux
 
-theorem exc_fixSubgroup_inv {S : Type*} [Group S] (β : MulAut S) :
-    fixSubgroup β⁻¹ = fixSubgroup β := by
-  ext x
-  show β⁻¹ x = x ↔ β x = x
-  constructor
-  · intro h
-    calc β x = β (β⁻¹ x) := by rw [h]
-      _ = x := MulAut.apply_inv_self _ β x
-  · intro h
-    calc β⁻¹ x = β⁻¹ (β x) := by rw [h]
-      _ = x := MulAut.inv_apply_self _ β x
-
 theorem OuterCentData.of_inv {p : ℕ} {S : Type} [Group S] {β : MulAut S}
     (h : OuterCentData p β⁻¹) : OuterCentData p β where
-  unique I J hI hJ := h.unique I J (by rwa [exc_fixSubgroup_inv]) (by rwa [exc_fixSubgroup_inv])
-  chev I hI := h.chev I (by rwa [exc_fixSubgroup_inv])
+  unique I J hI hJ := h.unique I J (by rwa [Parrott.BGLOffEps.U38.fixSubgroup_inv]) (by rwa [Parrott.BGLOffEps.U38.fixSubgroup_inv])
+  chev I hI := h.chev I (by rwa [Parrott.BGLOffEps.U38.fixSubgroup_inv])
   core hexc := by
     have := h.core hexc
-    rwa [exc_fixSubgroup_inv] at this
+    rwa [Parrott.BGLOffEps.U38.fixSubgroup_inv] at this
   cent hexc w hw hwβ hfixw :=
     h.cent hexc w hw (((Commute.inv_right (show Commute w β from hwβ)).eq))
-      (by rwa [exc_fixSubgroup_inv])
-  noHatSix hp3 I hI := h.noHatSix hp3 I (by rwa [exc_fixSubgroup_inv])
+      (by rwa [Parrott.BGLOffEps.U38.fixSubgroup_inv])
+  noHatSix hp3 I hI := h.noHatSix hp3 I (by rwa [Parrott.BGLOffEps.U38.fixSubgroup_inv])
   l227 hp3 I hI hL β' hβ3 hββ' hmap :=
-    h.l227 hp3 I (by rwa [exc_fixSubgroup_inv]) hL β' hβ3
+    h.l227 hp3 I (by rwa [Parrott.BGLOffEps.U38.fixSubgroup_inv]) hL β' hβ3
       (((Commute.inv_right (show Commute β' β from hββ')).eq)) hmap
 
 section Reduction
@@ -153,14 +142,14 @@ theorem exc_reduction_unipotent_gen
       (MulAut.conj u * fieldActor (t := TwistTag.D4) σ σ) ^ 3 = 1 ∧
       (P (MulAut.conj u * fieldActor (t := TwistTag.D4) σ σ) → P β) := by
   classical
-  have := finite_graphFixedRootGroup_D4 σ
+  have := Bal207.Fam3D42.finite_graphFixedRootGroup σ
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨g, hform, hg3⟩ := exc_form_of_order_three hf hK σ hσ β hβ3 hout
   obtain ⟨w₀, hw₀⟩ := Finite.exists_max (coxeterSystem TwistTag.D4.tag).length
   obtain ⟨Sy, hPU⟩ := (exceptional_fixed_Sylow_opposition TwistTag.D4 K 3 σ w₀ hw₀).1
   have hZ : Function.Injective (MulAut.conj : (graphFixedRootGroup TwistTag.D4 K σ.toRingHom) →*
       MulAut (graphFixedRootGroup TwistTag.D4 K σ.toRingHom)) :=
-    conj_injective_of_center_eq_bot (center_graphFixedRootGroup_eq_bot σ.surjective)
+    conj_injective_of_center_bot (center_graphFixedRootGroup_eq_bot σ.surjective)
   have hσ3 : σ ^ 3 = 1 := by
     ext c
     exact ringEquiv_cube_apply_eq hK hσ c
@@ -238,7 +227,7 @@ theorem three_of_classes_gen
     (hout : β ∉ CFSG.ComponentClassification.OuterAutomorphisms.inner
       (graphFixedRootGroup TwistTag.D4 K σ.toRingHom)) : P β := by
   classical
-  have := finite_graphFixedRootGroup_D4 σ
+  have := Bal207.Fam3D42.finite_graphFixedRootGroup σ
   obtain ⟨u, hu, hu3, hred⟩ := exc_reduction_unipotent_gen hf hK σ hσ P hconj hinv β hβ3 hout
   refine hred ?_
   obtain ⟨w, s, r, r', hs, hr, hr', hw⟩ := exists_twistedConj_longForm hf hK σ hσ hu hu3
@@ -260,60 +249,13 @@ theorem outerCentData_three_of_classes
     (hout : β ∉ CFSG.ComponentClassification.OuterAutomorphisms.inner
       (graphFixedRootGroup TwistTag.D4 K σ.toRingHom)) : OuterCentData 3 β := by
   classical
-  have := finite_graphFixedRootGroup_D4 σ
+  have := Bal207.Fam3D42.finite_graphFixedRootGroup σ
   exact three_of_classes_gen hf hK σ hσ (fun γ => OuterCentData 3 γ)
     (fun ε γ h => OuterCentData.of_conj_aut Nat.prime_three ε h)
     (fun γ h => OuterCentData.of_inv h) hA
     (fun hc hc0 => outerCentData_three_classB hf hK σ hσ hc hc0) β hβ3 hout
 
 end Reduction
-
-theorem exc_charP_three_of_card (K : Type) [Field K] [Finite K] {f : ℕ}
-    (hK : Nat.card K = (3 ^ f) ^ 3) : CharP K 3 := by
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨s, hs, m, hsp, hm⟩ := FiniteField.card' K
-  rw [← Nat.card_eq_fintype_card, hK] at hm
-  have h1 : s ∣ (3 ^ f) ^ 3 := by
-    rw [hm]
-    exact dvd_pow_self s m.ne_zero
-  have h2 : s = 3 :=
-    (Nat.prime_dvd_prime_iff_eq hsp Nat.prime_three).1
-      (hsp.dvd_of_dvd_pow (hsp.dvd_of_dvd_pow h1))
-  rw [h2] at hs
-  exact hs
-
-theorem exc_exists_graphFixed_of_tauCeti (q : TauCeti.PrimePower)
-    (hv : (TauCeti.LieTypeIndex.trialityD4 q).Valid) {S : Type} [Group S]
-    (e : S ≃* TauCeti.ValidLieTypeIndex.Group ⟨.trialityD4 q, hv⟩) (hq3 : q.p = 3) :
-    ∃ (f : ℕ) (_ : 1 ≤ f) (K : Type) (_ : Field K) (_ : Finite K) (σ : K ≃+* K),
-      Nat.card K = (3 ^ f) ^ 3 ∧ (∀ c, σ c = c ^ (3 ^ f)) ∧
-        Nonempty (S ≃* graphFixedRootGroup TwistTag.D4 K σ.toRingHom) := by
-  obtain ⟨f, hfq⟩ : ∃ f, q.exponent = f := ⟨_, rfl⟩
-  have hf : 1 ≤ f := by
-    rw [← hfq]
-    exact q.exponent_pos
-  have hqcard : q.card = 3 ^ f := by
-    rw [TauCeti.PrimePower.card_def, hq3, hfq]
-  have hp2 : q.p ≠ 2 := by
-    rw [hq3]
-    norm_num
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hK₀ : Nat.card (GaloisField 3 (3 * f)) = (3 ^ f) ^ 3 := by
-    rw [GaloisField.card 3 (3 * f) (by omega), ← pow_mul, mul_comm]
-  have hσ₀ : ∀ c : GaloisField 3 (3 * f),
-      iterateFrobenius (GaloisField 3 (3 * f)) 3 f c = c ^ 3 ^ f := fun c => by
-    rw [iterateFrobenius_def]
-  obtain ⟨b⟩ := CFSG.TauCetiBridge.Twisted.twistedBridge_trialityD4 q hv hp2
-    (GaloisField 3 (3 * f)) (by rw [hK₀, hqcard]; rfl)
-    (iterateFrobenius (GaloisField 3 (3 * f)) 3 f)
-    (fun c => by rw [hqcard]; exact hσ₀ c)
-  have hmodel : TwistedChevalleyModel S TwistTag.D4 (3 ^ f) := by
-    unfold TwistedChevalleyModel
-    exact ⟨GaloisField 3 (3 * f), inferInstance, inferInstance, hK₀,
-      iterateFrobenius (GaloisField 3 (3 * f)) 3 f, hσ₀, ⟨e.trans b.symm⟩⟩
-  obtain ⟨K, _, _, σ, hK, hσ, ⟨e₁⟩⟩ :=
-    exists_mulEquiv_graphFixedRootGroup_card TwistTag.D4 Nat.prime_three hf hmodel
-  exact ⟨f, hf, K, inferInstance, inferInstance, σ, hK, hσ, ⟨e₁⟩⟩
 
 theorem outerCentData_trialityD4_three_of
     (hA : ∀ (f : ℕ), 1 ≤ f → ∀ (K : Type) [Field K] [Finite K] [CharP K 3],
@@ -330,7 +272,7 @@ theorem outerCentData_trialityD4_three_of
   cases d with
   | trialityD4 q =>
     have hq3 : q.p = 3 := by simpa using hpc.symm
-    obtain ⟨f, hf, K, _, _, σ, hK, hσ, ⟨e₁⟩⟩ := exc_exists_graphFixed_of_tauCeti q hv e hq3
+    obtain ⟨f, hf, K, _, _, σ, hK, hσ, ⟨e₁⟩⟩ := TrialityChar3.exists_graphFixed_of_tauCeti q hv e hq3
     have : CharP K 3 := exc_charP_three_of_card K hK
     have : Finite (graphFixedRootGroup TwistTag.D4 K σ.toRingHom) :=
       Finite.of_equiv S e₁.toEquiv

@@ -5,6 +5,7 @@ public import CFSG.Milestones.ASVolI.A3Aut.SBG2
 public import CFSG.Milestones.ASVolI.A2OddAut
 public import CFSG.Milestones.ASVolI.A3Aut.Fam
 public import CFSG.Milestones.ASVolI.A3Aut.Util
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -56,7 +57,7 @@ theorem burnsideAut_a315_G2 {G : Type} [Group G] {L T B : Subgroup G}
   have hLie : CFSG.Quasithin.A315.IsLieChar2 n ↥L :=
     Or.inr (Or.inr (Or.inr (Or.inr (Or.inl hL))))
   obtain ⟨-, K, _, _, hK, ⟨e₀⟩⟩ := id hL
-  have : CharP K 2 := burnsideA26_charP_two hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Finite (ModGL Tag.G2 K) := finite_modGL
   have hK4 : 4 ≤ Nat.card K := by
@@ -74,7 +75,7 @@ theorem burnsideAut_a315_G2 {G : Type} [Group G] {L T B : Subgroup G}
     rw [MulEquiv.apply_symm_apply]
     rfl
   have hUsyl := burnsideAut_isSylowTwoOf_posUnipotent (τ := Tag.G2) (K := K)
-  obtain ⟨e, he⟩ := burnsideAut_exists_equiv_sylow (e₀.trans κ)
+  obtain ⟨e, he⟩ := Quasithin.Stellmacher.L3YC.exists_iso_sylow_eq (e₀.trans κ)
     (burnsideAut_isSylowTwoOf_subgroupOf h.sylow) hUsyl
   have hMZ := burnsideAut_c5_center_eq_bot h e
   have hcard := card_ringAut_and_isCyclic Nat.prime_two K hK
@@ -87,7 +88,7 @@ theorem burnsideAut_a315_G2 {G : Type} [Group G] {L T B : Subgroup G}
   · exact burnsideAut_map_inn_le_innDiag e
   · rintro _ ⟨σ, rfl⟩ _ ⟨τ, rfl⟩
     rw [← map_mul, ← map_mul, ringAut_mul_comm K σ τ]
-  · have := burnsideAut_inn_normal' (adjointGroup Tag.G2 K)
+  · have := normal_range_conj (adjointGroup Tag.G2 K)
     rw [Subgroup.normalizer_eq_top]
     exact le_top
   · rw [eq_bot_iff]
@@ -95,7 +96,7 @@ theorem burnsideAut_a315_G2 {G : Type} [Group G] {L T B : Subgroup G}
     rw [hNF.2 σ hI, map_one]
     exact Subgroup.one_mem _
   · rintro _ ⟨σ, rfl⟩
-    exact burnsideAut_mem_normalizer_map_conj' (burnsideAut_c5G2_map_fieldAut_U σ)
+    exact burnsideAut_mem_normalizer_map_conj (burnsideAut_c5G2_map_fieldAut_U σ)
   · intro b _
     obtain ⟨g, σ, hgσ⟩ := hNF.1 (MulAut.congr e (MulAut.conjNormal b))
     rw [hgσ]

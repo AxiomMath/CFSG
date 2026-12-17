@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.A1cRank
 public import CFSG.Quasithin.Background.B5NonInputs
 public import CFSG.Quasithin.Background.G11BridgeSQTK
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -57,7 +58,7 @@ theorem three_le_pRank_three_of_gens {X : Subgroup Ω} {x y c : Ω} (hx : x ∈ 
       exact hxy.zpow_left n) hyx
   obtain ⟨hE3, hc3'⟩ := exists_elemAbelian_sup_zpowers hE2 hordc
     (fun e he => commute_of_mem_sup_zpowers (z := c) hxc.symm hyc.symm he) hcxy
-  refine le_pRank Nat.prime_three (E := Subgroup.zpowers x ⊔ Subgroup.zpowers y ⊔ Subgroup.zpowers c)
+  refine HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.le_pRank Nat.prime_three (E := Subgroup.zpowers x ⊔ Subgroup.zpowers y ⊔ Subgroup.zpowers c)
     ?_ hE3 (k := 3) ?_
   · exact sup_le (sup_le ((Subgroup.zpowers_le).2 hx) ((Subgroup.zpowers_le).2 hy))
       ((Subgroup.zpowers_le).2 hc)

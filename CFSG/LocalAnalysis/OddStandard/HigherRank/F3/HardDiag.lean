@@ -30,7 +30,7 @@ theorem isQuasisimple_range_swapDiag {X : Type} [Group X] {K : Subgroup X} {t : 
   have hker : (swapDiag K t hc).rangeRestrict.ker ≤ center ↥K := by
     rw [MonoidHom.ker_rangeRestrict]
     exact ker_swapDiag_le_center hc
-  exact isQuasisimple_of_central_ker hK (swapDiag K t hc).rangeRestrict
+  exact LocalCores.isQuasisimple_of_surjective hK (swapDiag K t hc).rangeRestrict
     (swapDiag K t hc).rangeRestrict_surjective hker
 
 theorem nonempty_quotCenter_equiv_swapDiag {X : Type} [Group X] {K : Subgroup X} {t : X}
@@ -41,7 +41,7 @@ theorem nonempty_quotCenter_equiv_swapDiag {X : Type} [Group X] {K : Subgroup X}
   have hker : (swapDiag K t hc).rangeRestrict.ker ≤ center ↥K := by
     rw [MonoidHom.ker_rangeRestrict]
     exact ker_swapDiag_le_center hc
-  exact nonempty_quotCenter_equiv_of_central_ker hK (swapDiag K t hc).rangeRestrict
+  exact LocalAnalysis.ComponentInitial.center_quotient_equiv_of_surjective hK (swapDiag K t hc).rangeRestrict
     (swapDiag K t hc).rangeRestrict_surjective hker
 
 theorem exists_center_swapDiag {X : Type} [Group X] {K : Subgroup X} {t : X}

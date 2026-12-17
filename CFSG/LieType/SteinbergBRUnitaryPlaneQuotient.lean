@@ -124,11 +124,11 @@ theorem odd_unitary_plane_full_projective_linear_quotient (r f : ℕ) [Fact r.Pr
         rw [hB, hL, hL, (hyperbolic_isometry_iff_matrix σ M).2 hiso, ← hB,
           LinearEquiv.apply_symm_apply, LinearEquiv.apply_symm_apply]
       have hcoord : coordMat B gV = M := by
-        rw [coordMat, ← LinearMap.toMatrix'_toLin' M]
+        rw [coordMat, ← Matrix.toMatrix'_mulVecLin M]
         congr 1
         refine LinearMap.ext fun x => ?_
         change B.symm (B (L (B.symm (B x)))) = _
-        rw [LinearEquiv.symm_apply_apply, LinearEquiv.symm_apply_apply, hL, Matrix.toLin'_apply]
+        rw [LinearEquiv.symm_apply_apply, LinearEquiv.symm_apply_apply, hL, Matrix.mulVecLin_apply]
       refine ⟨⟨gV, hgV⟩, thetaHom_apply_of_isRep ht hB h90 ⟨Units.mk0 c hc0, ?_⟩⟩
       change conjCoord B t gV = _
       rw [conjCoord_eq, hcoord, Units.val_mk0]

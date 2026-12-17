@@ -3,16 +3,14 @@ module
 public import CFSG.Assembly.OddCoreElimination.CentralizerContainmentKernel
 public import CFSG.ClassicalInvolution.LBalance.Main
 public import CFSG.ClassicalInvolution.LocalComponent.Layer
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
 namespace CFSG.Quasithin.SBd17
 
 open scoped commutatorElement
-
-theorem le_pCore_two {X : Type*} [Group X] {M : Subgroup X} [M.Normal] (hM : IsPGroup 2 M) :
-    M ≤ CFSG.pCore 2 X :=
-  le_sSup ⟨inferInstance, hM⟩
 
 theorem exists_zpowers_eq_of_card_two {H : Type*} [Group H] [Finite H] (N : Subgroup H)
     (hN2 : Nat.card ↥N = 2) : ∃ z : H, z ∈ N ∧ orderOf z = 2 ∧ Subgroup.zpowers z = N := by
@@ -35,7 +33,7 @@ theorem centralizer_pCore_central_quotient_le {H : Type*} [Group H] [Finite H] (
   have hQπ : (CFSG.pCore 2 H).map (QuotientGroup.mk' N) ≤ CFSG.pCore 2 (H ⧸ N) := by
     have : ((CFSG.pCore 2 H).map (QuotientGroup.mk' N)).Normal :=
       Subgroup.Normal.map CFSG.pCore_normal _ (QuotientGroup.mk'_surjective N)
-    exact le_pCore_two (CFSG.pCore_isPGroup.map _)
+    exact J4Fam.le_pCore_two (CFSG.pCore_isPGroup.map _)
   intro x hx
   obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective x
   have hy : y ∈ CFSG.pCore 2 H := by
@@ -52,7 +50,7 @@ theorem oddCore_eq_bot_of_centralizer_pCore_le {X : Type*} [Group X] [Finite X]
   have hOodd : Odd (Nat.card (CFSG.Open.componentClassificationOddCore X)) :=
     CFSG.ComponentClassification.OddCore.odd_card X
   have hdisj : ∀ x ∈ CFSG.Open.componentClassificationOddCore X, x ∈ CFSG.pCore 2 X → x = 1 :=
-    fun x hxO hxP => CFSG.Assembly.Dichotomy.CentralizerContainment.eq_one_of_mem_of_odd_orderOf
+    fun x hxO hxP => eq_one_of_odd_of_mem
       CFSG.pCore_isPGroup hxP (Odd.of_dvd_nat hOodd (Subgroup.orderOf_dvd_natCard _ hxO))
   refine eq_bot_iff.mpr fun o ho => ?_
   refine Subgroup.mem_bot.mpr (hdisj o ho (h ?_))
@@ -75,7 +73,7 @@ theorem layer_eq_bot_of_centralizer_pCore_le {X : Type*} [Group X] [Finite X]
   have : Group.IsNilpotent (CFSG.pCore 2 X) := CFSG.pCore_isPGroup.isNilpotent
   have hcomm : ⁅CFSG.ComponentClassification.Layer.subgroup X, CFSG.pCore 2 X⁆ = ⊥ :=
     CFSG.ComponentClassification.Layer.commutes_with_solvable_subnormal _
-      (CFSG.ComponentClassification.Components.chain_of_mathlib_subnormal
+      (Open.IsSubnormal.of_mathlib
         (CFSG.pCore_normal (p := 2) (G := X)).isSubnormal)
   have hle : CFSG.ComponentClassification.Layer.subgroup X ≤ CFSG.pCore 2 X :=
     (Subgroup.commutator_eq_bot_iff_le_centralizer.mp hcomm).trans h
@@ -114,7 +112,7 @@ theorem inf_oddCore_eq_bot_of_quasisimple {Γ : Type*} [Group Γ] [Finite Γ] {K
     (hK2 : 2 ∣ Nat.card ↥K) : K ⊓ CFSG.Open.componentClassificationOddCore Γ = ⊥ := by
   have hOodd : Odd (Nat.card (CFSG.Open.componentClassificationOddCore Γ)) :=
     CFSG.ComponentClassification.OddCore.odd_card Γ
-  rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hq
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hq
       ((K ⊓ CFSG.Open.componentClassificationOddCore Γ).subgroupOf K) with hcen | htop
   · refine eq_bot_iff.mpr fun x hx => ?_
     obtain ⟨hxK, hxO⟩ := hx
@@ -122,7 +120,7 @@ theorem inf_oddCore_eq_bot_of_quasisimple {Γ : Type*} [Group Γ] [Finite Γ] {K
     have hodd : Odd (orderOf (⟨x, hxK⟩ : ↥K)) := by
       rw [Subgroup.orderOf_mk]
       exact Odd.of_dvd_nat hOodd (Subgroup.orderOf_dvd_natCard _ hxO)
-    have h1 := CFSG.Assembly.Dichotomy.CentralizerContainment.eq_one_of_mem_of_odd_orderOf hZ hxc
+    have h1 := eq_one_of_odd_of_mem hZ hxc
       hodd
     exact Subgroup.mem_bot.mpr (congrArg Subtype.val h1)
   · exfalso
@@ -150,7 +148,7 @@ theorem isTwoComponent_of_normal_quasisimple {Γ : Type} [Group Γ] [Finite Γ] 
     rw [hKO] at h
     exact (Subgroup.map_eq_bot_iff_of_injective _ K.subtype_injective).mp h
   refine ⟨hsub, (CFSG.ComponentClassification.Components.quotient_component_iff K hsub).mpr ?_, ?_⟩
-  · exact CFSG.ComponentClassification.Components.quasisimple_of_equiv
+  · exact Open.IsQuasisimple.of_mulEquiv
       ((QuotientGroup.quotientMulEquivOfEq hOK).trans QuotientGroup.quotientBot) hqo
   · intro smaller hle _ hmap
     refine le_antisymm hle fun x hx => ?_

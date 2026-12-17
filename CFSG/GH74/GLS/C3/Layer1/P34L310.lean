@@ -2,6 +2,11 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer1.P34Proj
 public import CFSG.GH74.GLS.C3.Layer1.P34Aux
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_4
 
 public section
 
@@ -118,13 +123,13 @@ theorem lemma310_core (c : Cfg34 X T P Q x z f h) (hD : DihedralShapeFacts) (hM 
     rcases hinv g hgP v hv hv2 with h1 | ⟨r, hr, hvr⟩
     · exact h1
     · rw [hh, mul_one] at hvr
-      exact h39 v (hconjz g v hv hv2 hv1) (hPeT g hgP v hv) (mem_sup_left (hvr ▸ hr))
+      exact h39 v (hconjz g v hv hv2 hv1) (hPeT g hgP v hv) (Subgroup.mem_sup_left (hvr ▸ hr))
   ·
     set W : Subgroup X := P ⊔ zpowers h with hW
     set M₂ : Subgroup X := Q ⊔ W with hM₂
     have hWT : W ≤ T := sup_le c.P_le (zpowers_le.2 c.h_mem)
-    have hhR' : h ∉ P ⊔ Q := fun hm => hhR (mem_sup_left hm)
-    have hhP : h ∉ P := fun hm => hhR' (mem_sup_left hm)
+    have hhR' : h ∉ P ⊔ Q := fun hm => hhR (Subgroup.mem_sup_left hm)
+    have hhP : h ∉ P := fun hm => hhR' (Subgroup.mem_sup_left hm)
     have hTP : T ≤ normalizer (P : Set X) := fun t ht => by
       rw [Subgroup.mem_normalizer_iff]
       intro a
@@ -142,7 +147,7 @@ theorem lemma310_core (c : Cfg34 X T P Q x z f h) (hD : DihedralShapeFacts) (hM 
       rintro y ⟨hyP, hyh⟩
       obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hyh
       rw [Subgroup.mem_bot]
-      rcases zpow_involution_cases c.h_sq k with hk | hk
+      rcases zpow_eq_one_or_eq c.h_sq k with hk | hk
       · exact hk
       · exfalso; rw [hk] at hyP; exact hhP hyP
     have hWcard : Nat.card ↥W = Nat.card ↥P * 2 := by
@@ -161,7 +166,7 @@ theorem lemma310_core (c : Cfg34 X T P Q x z f h) (hD : DihedralShapeFacts) (hM 
       obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hhk
       have hy' : p * h ^ k = y := hy
       rw [Subgroup.mem_bot]
-      rcases zpow_involution_cases c.h_sq k with hk1 | hk1
+      rcases zpow_eq_one_or_eq c.h_sq k with hk1 | hk1
       · rw [hk1, mul_one] at hy'
         have : y ∈ P ⊓ Q := ⟨hy' ▸ hp, hyQ⟩
         rw [c.PQ_inf, Subgroup.mem_bot] at this
@@ -169,7 +174,7 @@ theorem lemma310_core (c : Cfg34 X T P Q x z f h) (hD : DihedralShapeFacts) (hM 
       · exfalso
         rw [hk1] at hy'
         apply hhR'
-        have := (P ⊔ Q).mul_mem ((P ⊔ Q).inv_mem (mem_sup_left hp)) (mem_sup_right hyQ)
+        have := (P ⊔ Q).mul_mem ((P ⊔ Q).inv_mem (Subgroup.mem_sup_left hp)) (Subgroup.mem_sup_right hyQ)
         rw [← hy'] at this
         simpa using this
     have hQW : ∀ w ∈ W, ∀ q ∈ Q, w * q * w⁻¹ ∈ Q := fun w hw q hq => c.Q_norm w (hWT hw) q hq
@@ -179,7 +184,7 @@ theorem lemma310_core (c : Cfg34 X T P Q x z f h) (hD : DihedralShapeFacts) (hM 
     have hQM : Q ≤ M₂ := le_sup_left
     have hPM : P ≤ M₂ := hPW.trans hWM
     have hRM : P ⊔ Q ≤ M₂ := sup_le hPM hQM
-    have hhW : h ∈ W := mem_sup_right (mem_zpowers h)
+    have hhW : h ∈ W := Subgroup.mem_sup_right (mem_zpowers h)
     have hW16 : 16 ≤ Nat.card ↥W := by rw [hWcard]; omega
     have hPeM : ∀ e ∈ normalizer (D : Set X), conjSubgroup P e ≤ M₂ := by
       intro e he
@@ -193,7 +198,7 @@ theorem lemma310_core (c : Cfg34 X T P Q x z f h) (hD : DihedralShapeFacts) (hM 
       by_contra hne
       have hpe2 : IsPGroup 2 ↥(conjSubgroup P e) :=
         c.T_pgroup.to_le (show conjSubgroup P e ≤ T from fun b hb => hPeT e he b hb)
-      obtain ⟨n, hn, hn1, hncent⟩ := exists_central_of_normal (W := conjSubgroup P e) hpe2
+      obtain ⟨n, hn, hn1, hncent⟩ := exists_mem_center_of_normal (W := conjSubgroup P e) hpe2
         (N := conjSubgroup P e ⊓ Q) inf_le_left
         (fun w hw n hn => ⟨(conjSubgroup P e).mul_mem ((conjSubgroup P e).mul_mem hw hn.1)
           ((conjSubgroup P e).inv_mem hw), c.Q_norm w (hPeT e he w hw) n hn.2⟩) hne
@@ -224,9 +229,9 @@ theorem lemma310_core (c : Cfg34 X T P Q x z f h) (hD : DihedralShapeFacts) (hM 
       obtain ⟨b, -, rfl⟩ := mem_Aof.1 hy
       exact hπW b
     have hA1card : Nat.card ↥(Aof π (conjSubgroup P g)) = Nat.card ↥P :=
-      (card_Aof_of_inj π hP1M (hπinj g hgP)).trans (card_conjSubgroup P g)
+      (card_Aof_of_inj π hP1M (hπinj g hgP)).trans (H13.Sec1217.card_conj1217 P g)
     have hA2card : Nat.card ↥(Aof π (conjSubgroup P (g * g))) = Nat.card ↥P :=
-      (card_Aof_of_inj π hP2M (hπinj (g * g) hggN)).trans (card_conjSubgroup P (g * g))
+      (card_Aof_of_inj π hP2M (hπinj (g * g) hggN)).trans (H13.Sec1217.card_conj1217 P (g * g))
     have hA1dih : IsDihedralGE8 (Aof π (conjSubgroup P g)) :=
       isDihedralGE8_Aof π hP1M (hπinj g hgP) (isDihedralGE8_conj c.P_dihedral g)
     have hA2dih : IsDihedralGE8 (Aof π (conjSubgroup P (g * g))) :=
@@ -254,12 +259,12 @@ theorem lemma310_core (c : Cfg34 X T P Q x z f h) (hD : DihedralShapeFacts) (hM 
       have hvR : v ∈ P ⊔ Q := by
         have e1 : v = (π ⟨v, hvM⟩) * ((π ⟨v, hvM⟩)⁻¹ * v) := by group
         rw [e1]
-        exact (P ⊔ Q).mul_mem (mem_sup_left hπv) (mem_sup_right hdec)
-      exact h39 v (hconjz e v hv hv2 hv1) (hPeT e he v hv) (mem_sup_left hvR)
+        exact (P ⊔ Q).mul_mem (Subgroup.mem_sup_left hπv) (Subgroup.mem_sup_right hdec)
+      exact h39 v (hconjz e v hv hv2 hv1) (hPeT e he v hv) (Subgroup.mem_sup_left hvR)
     have hP2 : ¬ conjSubgroup P (g * g) ≤ P := by
       intro hle
       have hN : g * g ∈ normalizer (P : Set X) :=
-        mem_normalizer_of_conj_le (fun a ha => hle (hPconjD (g * g) hggN a ha))
+        uc611_fus_mem_normalizer_of_conj_le (fun a ha => hle (hPconjD (g * g) hggN a ha))
       obtain ⟨j, hj⟩ := hgodd
       have hg1 : g ^ (2 * j + 1) = 1 := by rw [← hj]; exact pow_orderOf_eq_one g
       have hgeq : g = (g * g) ^ (j + 1) := by
@@ -320,7 +325,7 @@ theorem lemma310_core (c : Cfg34 X T P Q x z f h) (hD : DihedralShapeFacts) (hM 
       have h1 := card_mul_inf P (conjSubgroup P g)
       have h2 : Nat.card ↥((P : Set X) * (conjSubgroup P g : Set X)) =
           Nat.card ↥(P ⊔ conjSubgroup P g) := by rw [← hcoeS₀]; rfl
-      rw [h2, card_conjSubgroup P g] at h1
+      rw [h2, H13.Sec1217.card_conj1217 P g] at h1
       have hp : 0 < Nat.card ↥P := Nat.card_pos
       have h3 : Nat.card ↥P ≤ 2 * Nat.card ↥(P ⊓ conjSubgroup P g) := by omega
       have h4 : Nat.card ↥(P ⊔ conjSubgroup P g) * Nat.card ↥P ≤ (2 * Nat.card ↥P) * Nat.card ↥P := by
@@ -373,11 +378,11 @@ theorem lemma310_core (c : Cfg34 X T P Q x z f h) (hD : DihedralShapeFacts) (hM 
       (le_antisymm (card_Aof_le π hS₀M) (hS₀eq.le.trans (Subgroup.card_le_of_le hWS₀)))
     have hS1eq : conjSubgroup (P ⊔ conjSubgroup P g) g =
         conjSubgroup P g ⊔ conjSubgroup P (g * g) := by
-      rw [conjSubgroup_sup, conjSubgroup_conjSubgroup]
+      rw [LocalAnalysis.WeakClosure81.nineThree_conj_sup, conjSubgroup_conjSubgroup]
     have hP2D : conjSubgroup P (g * g) ≤ D := fun b hb => hPeD (g * g) hggN b hb
     have hP2N1 : conjSubgroup P (g * g) ≤ normalizer (conjSubgroup P g : Set X) := by
       intro d hd
-      refine mem_normalizer_of_conj_le (fun b hb => ?_)
+      refine uc611_fus_mem_normalizer_of_conj_le (fun b hb => ?_)
       have := hPeN g hgP d⁻¹ (D.inv_mem (hP2D hd)) b hb
       simpa using this
     have hcoeS1 : ((conjSubgroup P g ⊔ conjSubgroup P (g * g) : Subgroup X) : Set X) =
@@ -400,7 +405,7 @@ theorem lemma310_core (c : Cfg34 X T P Q x z f h) (hD : DihedralShapeFacts) (hM 
       rw [hA12]
       exact mem_Aof.2 ⟨⟨b₂, hb₂M⟩, hb₂, rfl⟩
     have hS1card : Nat.card ↥(conjSubgroup P g ⊔ conjSubgroup P (g * g)) = Nat.card ↥W := by
-      rw [← hS1eq, card_conjSubgroup, hS₀eq]
+      rw [← hS1eq, H13.Sec1217.card_conj1217, hS₀eq]
     have hnotinj : ¬ (∀ y y' : ↥M₂, (y : X) ∈ conjSubgroup P g ⊔ conjSubgroup P (g * g) →
         (y' : X) ∈ conjSubgroup P g ⊔ conjSubgroup P (g * g) → π y = π y' → y = y') := by
       intro hinj
@@ -457,7 +462,7 @@ theorem lemma310_core (c : Cfg34 X T P Q x z f h) (hD : DihedralShapeFacts) (hM 
       have := htN
       rw [h1, Subgroup.mem_bot] at this
       exact htne this
-    obtain ⟨c', hc'N, hc'1, hc'cent⟩ := exists_central_of_normal (W := P ⊔ conjSubgroup P g) hS₀p
+    obtain ⟨c', hc'N, hc'1, hc'cent⟩ := exists_mem_center_of_normal (W := P ⊔ conjSubgroup P g) hS₀p
       (N := N₀) inf_le_left hN₀norm hN₀ne
     obtain ⟨hc'S, hc'Q⟩ := (hmemN₀ c').1 hc'N
     have hc'M : c' ∈ M₂ := hS₀M hc'S

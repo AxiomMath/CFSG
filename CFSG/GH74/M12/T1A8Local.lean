@@ -1,6 +1,10 @@
 module
 
 public import CFSG.GH74.M12.T1Syl
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -268,7 +272,7 @@ theorem a8_local [Finite G] (hyp : Asc03Hyp G z)
   have hv₀2 : v₀ * v₀ = 1 := by
     have := pow_orderOf_eq_one v₀; rwa [hv₀o, pow_two] at this
   have hv₀inv : v₀⁻¹ = v₀ := inv_eq_of_mul_eq_one_right hv₀2
-  have hzQg : z ∈ Qg := (mem_map_conj_iff _ g z).2 hzQg'
+  have hzQg : z ∈ Qg := (ffTorus_mem_map_conj_iff _ g z).2 hzQg'
   have hzE : z ∈ E := ⟨hE.mem, hzQg⟩
   have hsE : s ∈ E := ⟨hsQ, hEg.mem⟩
   have hEQ : E ≤ ascQ z := inf_le_left
@@ -371,7 +375,7 @@ theorem a8_local [Finite G] (hyp : Asc03Hyp G z)
   refine ⟨hEH, v₀, hv₀H, hv₀Q, hv₀o, ?_⟩
   have hCE : ¬ C ≤ E := fun hle =>
     hEC (Subgroup.eq_of_le_of_card_ge hle (by rw [hE8', hC8])).symm
-  obtain ⟨t, htC, htE⟩ := IsConcreteLE.not_le_iff_exists.1 hCE
+  obtain ⟨t, htC, htE⟩ := not_le_iff_exists_mem_notMem.1 hCE
   have htQ := hCQ htC
   have ht2 : t * t = 1 := (hCe t htC t htC).1
   have ht1 : t ≠ 1 := fun h => htE (h ▸ E.one_mem)
@@ -416,7 +420,7 @@ theorem a8_local [Finite G] (hyp : Asc03Hyp G z)
       omega
   have hFE : ∀ x ∈ lineOf z t y, x ∈ E → x = 1 ∨ x = z := by
     intro x hxF hxE
-    have := eq_one_or_eq_of_card_two hFE2 (a := ⟨z, hzF, hzE⟩)
+    have := two_elems_of_card_two hFE2 (a := ⟨z, hzF, hzE⟩)
       (by intro h; exact hE.ne_one (congrArg Subtype.val h)) ⟨x, hxF, hxE⟩
     rcases this with h | h
     · left; exact congrArg Subtype.val h

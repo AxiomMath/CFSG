@@ -70,7 +70,7 @@ theorem rankOneAt_of_isRankOneSylow {L T : Subgroup G} (hT : IsSylowTwoOf T L)
   have hker : π.ker ≤ T' := by
     rw [hπ, QuotientGroup.ker_mk']
     intro x hx
-    have h1 : (x : G) ∈ pCoreOf 2 L := (mem_pCore_iff_coe x).mp hx
+    have h1 : (x : G) ∈ pCoreOf 2 L := (A38c8.mem_pCore_iff_coe' x).mp hx
     exact isSylowTwoOf_pCoreOf_le hT h1
   set Tb : Subgroup (oTwoQuot ↥L) := T'.map π with hTb
   have hTb2 : IsPGroup 2 Tb := (hT.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hT.1).symm).map π

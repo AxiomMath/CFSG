@@ -6,6 +6,14 @@ public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.NormNum.Pow
 public import Mathlib.Tactic.Positivity.Finset
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.GroupWithZero.Nat
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
+import Mathlib.GroupTheory.Perm.Support.Finset.Basic
 
 public section
 
@@ -24,14 +32,6 @@ theorem notB_iff {a : Bool} : notB a = true ↔ ¬ a = true := by
 
 theorem impB_iff {a b : Bool} : impB a b = true ↔ (a = true → b = true) := by
   cases a <;> cases b <;> simp [impB]
-
-theorem beq_iff {a b : ℕ} : Nat.beq a b = true ↔ a = b :=
-  ⟨Nat.eq_of_beq_eq_true, fun h => h ▸ Nat.beq_refl a⟩
-
-theorem blt_iff {a b : ℕ} : Nat.blt a b = true ↔ a < b := by rw [Nat.blt_eq]
-
-theorem letB_eq (y : ℕ) (k : ℕ → Bool) : letB y k = k y := by
-  cases y <;> rfl
 
 theorem allN_iff (m : ℕ) (f : ℕ → Bool) : allN m f = true ↔ ∀ i < m, f i = true := by
   induction m with
@@ -83,7 +83,7 @@ theorem anyN_fin (m : ℕ) (f : ℕ → Bool) : anyN m f = true ↔ ∃ i : Fin 
   exact ⟨fun ⟨i, hi, h⟩ => ⟨⟨i, hi⟩, h⟩, fun ⟨i, h⟩ => ⟨i, i.isLt, h⟩⟩
 
 theorem beq_fin {m : ℕ} (a b : Fin m) : Nat.beq a b = true ↔ a = b := by
-  rw [beq_iff, Fin.val_inj]
+  rw [beq_eq_true, Fin.val_inj]
 
 def E (f : ℕ → ℕ) (m : ℕ) : ℕ := ∑ i ∈ range m, f i * 32 ^ i
 
@@ -140,15 +140,6 @@ theorem shl_eq (v k : ℕ) : Nat.shiftLeft v (Nat.mul 5 k) = v * 32 ^ k := by
   rw [Nat.shiftLeft_eq, pow_mul]
   rfl
 
-theorem rec_sum (g : ℕ → ℕ) (n : ℕ) :
-    Nat.rec (motive := fun _ => ℕ) 0 (fun i acc => Nat.add acc (g i)) n = ∑ i ∈ range n, g i := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-    change Nat.add (Nat.rec (motive := fun _ => ℕ) 0 (fun i acc => Nat.add acc (g i)) n) (g n) = _
-    rw [ih, sum_range_succ]
-    rfl
-
 theorem ofFn_eq (n : ℕ) (g : ℕ → ℕ) : ofFn n g = E g n := by
   rw [ofFn, E, ← rec_sum]
   congr 1
@@ -196,7 +187,7 @@ theorem code_eq_iff (hn : n ≤ 32) {σ τ : Perm (Fin n)} : code σ = code τ �
 
 theorem beq_code (hn : n ≤ 32) (σ τ : Perm (Fin n)) :
     Nat.beq (code σ) (code τ) = true ↔ σ = τ := by
-  rw [beq_iff, code_eq_iff hn]
+  rw [beq_eq_true, code_eq_iff hn]
 
 theorem code_of_vals (σ : Perm (Fin n)) {g : ℕ → ℕ} (h : ∀ i < n, g i = vals σ i) :
     E g n = code σ := by
@@ -229,10 +220,10 @@ theorem code_swap (a b : Fin n) : swap n a b = code (Equiv.swap a b) := by
     · rfl
     · exact absurd (Nat.eq_of_beq_eq_true e) h
   by_cases h1 : (⟨i, hi⟩ : Fin n) = a
-  · rw [ite_eq_left h1, beq_iff.2 (congrArg Fin.val h1)]
+  · rw [ite_eq_left h1, beq_eq_true.2 (congrArg Fin.val h1)]
   · rw [ite_eq_right h1, bf fun e => h1 (Fin.ext e)]
     by_cases h2 : (⟨i, hi⟩ : Fin n) = b
-    · rw [ite_eq_left h2, beq_iff.2 (congrArg Fin.val h2)]
+    · rw [ite_eq_left h2, beq_eq_true.2 (congrArg Fin.val h2)]
     · rw [ite_eq_right h2, bf fun e => h2 (Fin.ext e)]
 
 theorem code_inv (hn : n ≤ 32) (σ : Perm (Fin n)) : inv n (code σ) = code σ⁻¹ := by
@@ -320,36 +311,7 @@ theorem even_code (hn : n ≤ 32) (σ : Perm (Fin n)) :
     even n (code σ) = true ↔ Perm.sign σ = 1 := by
   rw [← signAux_eq_sign, Perm.signAux, prod_ite, prod_const, prod_const_one, mul_one, ← invs_code hn]
   change Nat.beq (invs n (code σ) % 2) 0 = true ↔ _
-  rw [beq_iff, ← Nat.even_iff, neg_one_pow_eq_one_iff_even (by decide)]
-
-theorem bit_eq (mask v : ℕ) :
-    Nat.blt 0 (Nat.land mask (Nat.shiftLeft 1 v)) = mask.testBit v := by
-  change Nat.blt 0 (mask &&& 1 <<< v) = _
-  have e : mask &&& 1 <<< v = if mask.testBit v then 2 ^ v else 0 := by
-    rw [Nat.one_shiftLeft]
-    apply Nat.eq_of_testBit_eq
-    intro i
-    rw [Nat.testBit_and, Nat.testBit_two_pow]
-    split_ifs with h
-    · rw [Nat.testBit_two_pow]
-      by_cases hi : v = i
-      · subst hi; simp [h]
-      · simp [hi]
-    · simp only [Nat.zero_testBit]
-      by_cases hi : v = i
-      · subst hi; simp [h]
-      · simp [hi]
-  rw [e]
-  split_ifs with h
-  · rw [h]
-    exact Nat.blt_eq.mpr (Nat.two_pow_pos v)
-  · rw [Bool.not_eq_true] at h
-    rw [h]
-    rfl
-
-theorem lor_eq (mask v : ℕ) : Nat.lor mask (Nat.shiftLeft 1 v) = mask ||| 2 ^ v := by
-  change mask ||| 1 <<< v = _
-  rw [Nat.one_shiftLeft]
+  rw [beq_eq_true, ← Nat.even_iff, neg_one_pow_eq_one_iff_even (by decide)]
 
 def ext : ℕ → ℕ → List ℕ → ℕ
   | acc, _, [] => acc
@@ -389,7 +351,7 @@ theorem dfs_and (f : ℕ → Bool) : ∀ d pos mask acc,
         letB (Nat.lor mask (Nat.shiftLeft 1 v)) fun m => dfs n andB true f d (Nat.succ pos) m a)
       true (Nat.blt 0 (Nat.land mask (Nat.shiftLeft 1 v)))) = true ↔ _
     rw [allN_iff]
-    simp only [letB_eq, bit_eq, lor_eq, shl_eq]
+    simp only [Misc.E6Std.letB_eq', CoPair.blt_land_shiftLeft, cctOr_eq, shl_eq]
     constructor
     · intro h l hl hadm
       obtain ⟨v, l', rfl⟩ := List.exists_cons_of_length_eq_add_one hl
@@ -423,7 +385,7 @@ theorem dfs_or (f : ℕ → Bool) : ∀ d pos mask acc,
         letB (Nat.lor mask (Nat.shiftLeft 1 v)) fun m => dfs n orB false f d (Nat.succ pos) m a)
       false (Nat.blt 0 (Nat.land mask (Nat.shiftLeft 1 v)))) = true ↔ _
     rw [anyN_iff]
-    simp only [letB_eq, bit_eq, lor_eq, shl_eq]
+    simp only [Misc.E6Std.letB_eq', CoPair.blt_land_shiftLeft, cctOr_eq, shl_eq]
     constructor
     · rintro ⟨v, hv, h⟩
       cases hb : mask.testBit v
@@ -529,7 +491,7 @@ theorem dfsC_and (s si : ℕ) (f : ℕ → Bool) : ∀ d pos mask acc,
         (cOK s si acc pos v))
       true (Nat.blt 0 (Nat.land mask (Nat.shiftLeft 1 v)))) = true ↔ _
     rw [allN_iff]
-    simp only [letB_eq, bit_eq, lor_eq, shl_eq]
+    simp only [Misc.E6Std.letB_eq', CoPair.blt_land_shiftLeft, cctOr_eq, shl_eq]
     constructor
     · intro h l hl hadm hok
       obtain ⟨v, l', rfl⟩ := List.exists_cons_of_length_eq_add_one hl
@@ -570,7 +532,7 @@ theorem dfsC_or (s si : ℕ) (f : ℕ → Bool) : ∀ d pos mask acc,
         (cOK s si acc pos v))
       false (Nat.blt 0 (Nat.land mask (Nat.shiftLeft 1 v)))) = true ↔ _
     rw [anyN_iff]
-    simp only [letB_eq, bit_eq, lor_eq, shl_eq]
+    simp only [Misc.E6Std.letB_eq', CoPair.blt_land_shiftLeft, cctOr_eq, shl_eq]
     constructor
     · rintro ⟨v, hv, h⟩
       cases hb : mask.testBit v
@@ -629,8 +591,8 @@ theorem cOK_iff (hn : n ≤ 32) (σ g : Perm (Fin n)) (k : Fin n) :
       (σ k < k → g (σ k) = σ (g k)) ∧ (σ⁻¹ k < k → g k = σ (g (σ⁻¹ k))) := by
   have hk : (k : ℕ) ≤ n := k.isLt.le
   unfold cOK
-  rw [andB_iff, impB_iff, impB_iff, blt_iff, blt_iff, img_code hn σ k, img_code hn σ⁻¹ k,
-    beq_iff, beq_iff, img_code hn σ (g k)]
+  rw [andB_iff, impB_iff, impB_iff, blt_eq_true, blt_eq_true, img_code hn σ k, img_code hn σ⁻¹ k,
+    beq_eq_true, beq_eq_true, img_code hn σ (g k)]
   constructor
   · rintro ⟨h1, h2⟩
     refine ⟨fun h => ?_, fun h => ?_⟩
@@ -652,10 +614,10 @@ theorem comm_of_cond (σ g : Perm (Fin n)) (h1 : ∀ k, σ k < k → g (σ k) = 
     · exact h1 q h
     · have := h2 (σ q) (by simpa using h)
       simpa using this
-  have hsupp : σ.support.image g = σ.support := by
+  have hsupp : σ.supportFinset.image g = σ.supportFinset := by
     refine eq_of_subset_of_card_le (fun x hx => ?_) (card_image_of_injective _ g.injective).ge
     obtain ⟨r, hr, rfl⟩ := mem_image.1 hx
-    rw [Perm.mem_support] at hr ⊢
+    rw [Perm.mem_supportFinset_iff] at hr ⊢
     rw [← hm r hr]
     exact fun e => hr (g.injective e)
   ext q
@@ -663,11 +625,12 @@ theorem comm_of_cond (σ g : Perm (Fin n)) (h1 : ∀ k, σ k < k → g (σ k) = 
   by_cases hq : σ q = q
   · rw [hq]
     by_contra hne
-    have : g q ∈ σ.support := Perm.mem_support.2 fun e => hne (congrArg Fin.val e.symm)
+    have : g q ∈ σ.supportFinset :=
+      Perm.mem_supportFinset_iff.2 fun e => hne (congrArg Fin.val e.symm)
     rw [← hsupp] at this
     obtain ⟨r, hr, e⟩ := mem_image.1 this
     rw [g.injective e] at hr
-    exact Perm.mem_support.1 hr hq
+    exact Perm.mem_supportFinset_iff.1 hr hq
   · rw [hm q hq]
 
 theorem cond_of_comm {σ g : Perm (Fin n)} (h : g * σ = σ * g) (k : Fin n) :
@@ -701,7 +664,7 @@ theorem okL_comm (hn : n ≤ 32) (σ g : Perm (Fin n)) :
 
 theorem allC_iff (hn : n ≤ 32) (σ : Perm (Fin n)) (f : ℕ → Bool) :
     allC n (code σ) f = true ↔ ∀ g : Perm (Fin n), g * σ = σ * g → f (code g) = true := by
-  rw [allC, letB_eq, code_inv hn, dfsC_and]
+  rw [allC, Misc.E6Std.letB_eq', code_inv hn, dfsC_and]
   constructor
   · intro h g hg
     rw [← ext_imgs g]
@@ -713,7 +676,7 @@ theorem allC_iff (hn : n ≤ 32) (σ : Perm (Fin n)) (f : ℕ → Bool) :
 
 theorem anyC_iff (hn : n ≤ 32) (σ : Perm (Fin n)) (f : ℕ → Bool) :
     anyC n (code σ) f = true ↔ ∃ g : Perm (Fin n), g * σ = σ * g ∧ f (code g) = true := by
-  rw [anyC, letB_eq, code_inv hn, dfsC_or]
+  rw [anyC, Misc.E6Std.letB_eq', code_inv hn, dfsC_or]
   constructor
   · rintro ⟨l, hl, hadm, hok, hf⟩
     obtain ⟨g, rfl⟩ := exists_imgs hl hadm
@@ -736,27 +699,11 @@ theorem mem_map_code (hn : n ≤ 32) (L : List (Perm (Fin n))) (g : Perm (Fin n)
     code g ∈ L.map code ↔ g ∈ L := by
   simp [code_eq_iff hn]
 
-theorem testBit_fold (f : ℕ → ℕ) (v : ℕ) : ∀ m, (Nat.rec (motive := fun _ => ℕ) 0
-    (fun i acc => Nat.lor acc (Nat.shiftLeft 1 (f i))) m).testBit v = true ↔ ∃ i < m, f i = v := by
-  intro m
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    change (Nat.lor (Nat.rec (motive := fun _ => ℕ) 0
-      (fun i acc => Nat.lor acc (Nat.shiftLeft 1 (f i))) m) (Nat.shiftLeft 1 (f m))).testBit v = _ ↔ _
-    rw [lor_eq, Nat.testBit_or, Bool.or_eq_true, ih, Nat.testBit_two_pow, decide_eq_true_iff]
-    constructor
-    · rintro (⟨i, hi, h⟩ | h)
-      exacts [⟨i, by omega, h⟩, ⟨m, by omega, h⟩]
-    · rintro ⟨i, hi, h⟩
-      rcases Nat.lt_succ_iff_lt_or_eq.1 hi with hi | rfl
-      exacts [Or.inl ⟨i, hi, h⟩, Or.inr h]
-
 theorem exists_of_permK {s : ℕ} (h : permK n s = true) : ∃ σ : Perm (Fin n), code σ = s := by
   unfold permK at h
-  rw [andB_iff, andB_iff, beq_iff, beq_iff, allN_iff] at h
+  rw [andB_iff, andB_iff, beq_eq_true, beq_eq_true, allN_iff] at h
   obtain ⟨hs, hlt, hm⟩ := h
-  have hlt' : ∀ i < n, img s i < n := fun i hi => blt_iff.1 (hlt i hi)
+  have hlt' : ∀ i < n, img s i < n := fun i hi => blt_eq_true.1 (hlt i hi)
   let g : Fin n → Fin n := fun i => ⟨img s i, hlt' i i.isLt⟩
   have hsurj : Function.Surjective g := by
     intro v
@@ -764,7 +711,7 @@ theorem exists_of_permK {s : ℕ} (h : permK n s = true) : ∃ σ : Perm (Fin n)
       change (1 <<< n - 1 : ℕ).testBit v = true
       rw [Nat.one_shiftLeft, Nat.testBit_two_pow_sub_one, decide_eq_true_iff]
       exact v.isLt
-    rw [← hm, testBit_fold] at hb
+    rw [← hm, mem_orRec] at hb
     obtain ⟨i, hi, e⟩ := hb
     exact ⟨⟨i, hi⟩, Fin.ext e⟩
   have hbij : Function.Bijective g := ⟨Finite.injective_iff_surjective.2 hsurj, hsurj⟩
@@ -790,17 +737,6 @@ def cntD (n : ℕ) (f : ℕ → Bool) (d : ℕ) : ℕ → ℕ → ℕ → ℕ :=
             0 (Nat.blt 0 (Nat.land mask (Nat.shiftLeft 1 v))))
           rest) n) d
 
-theorem rec_add (g : ℕ → ℕ) (m : ℕ) :
-    Nat.rec (motive := fun _ => ℕ) 0 (fun v rest => Nat.add (g v) rest) m =
-      ((List.range m).map g).sum := by
-  induction m with
-  | zero => rfl
-  | succ m ih =>
-    change Nat.add (g m) (Nat.rec (motive := fun _ => ℕ) 0 (fun v rest => Nat.add (g v) rest) m) = _
-    rw [ih, List.range_succ, List.map_append, List.sum_append]
-    simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero]
-    exact Nat.add_comm _ _
-
 theorem cntD_eq (f : ℕ → Bool) : ∀ d pos mask acc,
     cntD n f d pos mask acc = (cl n d pos mask acc).countP f := by
   intro d
@@ -820,7 +756,7 @@ theorem cntD_eq (f : ℕ → Bool) : ∀ d pos mask acc,
     rw [rec_add, cl, List.countP_flatMap]
     congr 1
     refine List.map_congr_left fun v _ => ?_
-    simp only [bit_eq, lor_eq, shl_eq, Function.comp_apply]
+    simp only [CoPair.blt_land_shiftLeft, cctOr_eq, shl_eq, Function.comp_apply]
     cases hb : mask.testBit v
     · exact ih _ _ _
     · rfl
@@ -908,3 +844,83 @@ theorem cntP_eq (hn : n ≤ 32) (f : ℕ → Bool) :
 end CFSG.KC.LQT.P
 
 end
+
+namespace CFSG.KC.HS119
+open CFSG.KC.LQT.P
+
+public theorem _root_.CFSG.KC.LQT.M.GrpP.img_lt32 (s i : ℕ) : img s i < 32 := by
+  rw [img_eq]
+  exact Nat.mod_lt _ (by norm_num)
+
+end CFSG.KC.HS119
+
+namespace CFSG.KC.Misc.U33B
+
+public theorem hn28 : 28 ≤ 32 := by norm_num
+
+end CFSG.KC.Misc.U33B
+
+namespace CFSG.KC.LQT.BC.Pf
+open Equiv
+variable {n : Nat}
+
+public theorem _root_.CFSG.KC.LQT.CM.img_code_fix (hn : n ≤ 32) (σ : Perm (Fin n)) {i : Nat} (hi : i < n) :
+    P.img (P.code σ) i = (σ ⟨i, hi⟩ : Nat) :=
+  (P.img_code' hn σ hi).trans (P.vals_fin σ ⟨i, hi⟩)
+
+end CFSG.KC.LQT.BC.Pf
+
+namespace CFSG.KC.LQT.CM
+variable {n : ℕ}
+
+public theorem ofFn_congr {f g : ℕ → ℕ} (h : ∀ i < n, f i = g i) : P.ofFn n f = P.ofFn n g := by
+  rw [P.ofFn_eq, P.ofFn_eq]
+  exact P.E_congr h
+
+end CFSG.KC.LQT.CM
+
+namespace CertificateChecks.KernelMisc.U33K
+open CFSG.KC.LQT.P
+set_option maxRecDepth 400000
+
+public theorem uaBeqOfFn {n : Nat} {f g : Nat → Nat} (hf : ∀ i < n, f i < 32) (hg : ∀ i < n, g i < 32) :
+    Nat.beq (ofFn n f) (ofFn n g) = allN n fun i => Nat.beq (f i) (g i) := by
+  refine Bool.eq_iff_iff.2 ?_
+  rw [CFSG.beq_eq_true, allN_iff, ofFn_eq, ofFn_eq]
+  constructor
+  · intro h i hi
+    rw [CFSG.beq_eq_true, ← E_digit hf hi, ← E_digit hg hi, h]
+  · exact fun h => E_congr fun i hi => CFSG.beq_eq_true.1 (h i hi)
+
+end CertificateChecks.KernelMisc.U33K
+
+namespace CFSG.KC.LQT.Syl.Pf24
+variable {n : ℕ}
+
+public theorem img_mulS {s t i : ℕ} (hi : i < n) :
+    P.img (P.mul n s t) i = P.img s (P.img t i) := by
+  unfold P.mul
+  rw [P.img_eq, P.ofFn_eq, P.E_digit (fun _ _ => M.GrpP.img_lt32 _ _) hi]
+
+end CFSG.KC.LQT.Syl.Pf24
+
+namespace CFSG.KC.LQT.CM
+open Equiv
+variable {n : ℕ}
+
+public theorem img_code_lt (hn : n ≤ 32) (σ : Perm (Fin n)) {i : ℕ} (hi : i < n) :
+    P.img (P.code σ) i < n := by
+  have e : P.img (P.code σ) i = ((σ ⟨i, hi⟩ : Fin n) : ℕ) := P.img_code hn σ ⟨i, hi⟩
+  rw [e]
+  exact (σ _).isLt
+
+end CFSG.KC.LQT.CM
+
+namespace CFSG.KC.LQT.BC.Pf
+variable {n : Nat}
+
+public theorem img_ofFn {g : Nat → Nat} (hg : ∀ j < n, g j < 32) {i : Nat} (hi : i < n) :
+    P.img (P.ofFn n g) i = g i := by
+  rw [P.img_eq, P.ofFn_eq, P.E_digit hg hi]
+
+end CFSG.KC.LQT.BC.Pf

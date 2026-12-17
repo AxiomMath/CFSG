@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item2119EndProofTools
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -33,17 +36,6 @@ theorem conj_mul_pow (g x y : G) (j : ℕ) :
   simp
 
 omit [Finite G] in
-theorem conj_pow_eq_of_conj_eq {v x : G} (h : v * x * v⁻¹ = x) (m : ℕ) :
-    v ^ m * x * (v ^ m)⁻¹ = x := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    calc v ^ (m + 1) * x * (v ^ (m + 1))⁻¹ = v ^ m * (v * x * v⁻¹) * (v ^ m)⁻¹ := by
-          rw [pow_succ]
-          group
-      _ = x := by rw [h, ih]
-
-omit [Finite G] in
 theorem conj_pow_eq_mul_pow {v x d : G} (hvd : v * d * v⁻¹ = d) {k : ℕ}
     (hvx : v * x * v⁻¹ = x * d ^ k) (m : ℕ) : v ^ m * x * (v ^ m)⁻¹ = x * d ^ (k * m) := by
   induction m with
@@ -68,7 +60,7 @@ theorem exists_pow_conj_eq {v x d : G} (hd3 : d ^ 3 = 1) (hvd : v * d * v⁻¹ =
   rcases hk' with rfl | rfl
   · exact ⟨β, by rw [conj_pow_eq_mul_pow hvd hvx, one_mul]⟩
   · refine ⟨(2 * β) % 3, ?_⟩
-    rw [conj_pow_eq_mul_pow hvd hvx, Item21LateProof.pow_eq_pow_mod_three hd3 (2 * ((2 * β) % 3)),
+    rw [conj_pow_eq_mul_pow hvd hvx, pow_mod_three hd3 (2 * ((2 * β) % 3)),
       show 2 * ((2 * β) % 3) % 3 = β by omega]
 
 theorem exists_basis_repr {A : Subgroup G} (hcomm : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x)
@@ -165,7 +157,7 @@ theorem mem_trivOnQuot_of_inverts {A : Subgroup G} (hcomm : ∀ x ∈ A, ∀ y �
   have hγ3 := h3 γ hγA
   set B := Subgroup.zpowers δ ⊔ Subgroup.zpowers γ with hB
   have hB9 : Nat.card B = 9 :=
-    Item21LateProof.card_zpowers_sup_zpowers (hcomm δ hδA γ hγA) hδ3 hγ3 hδ1 hγδ
+    HardMathSupport.Solomon.Coordinator.l3b_card_sup_zpowers (hcomm δ hδA γ hγA) hδ3 hγ3 hδ1 hγδ
   have hBA : B ≤ A := sup_le (Subgroup.zpowers_le.mpr hδA) (Subgroup.zpowers_le.mpr hγA)
   have hwB : ∀ y ∈ B, w * y * w⁻¹ = y := by
     intro y hy
@@ -175,7 +167,7 @@ theorem mem_trivOnQuot_of_inverts {A : Subgroup G} (hcomm : ∀ x ∈ A, ∀ y �
   obtain ⟨x, hxA, hx⟩ := hwmove
   have hxB : x ∉ B := fun h => hx (hwB x h)
   have hδk : ∀ k : ℕ, δ ^ k ∈ A := fun k => Subgroup.pow_mem _ hδA k
-  obtain ⟨k, hk, hkx⟩ := Item21LateProof.exists_pow_lt_three_of_mem_zpowers hδ3 (hwA x hxA)
+  obtain ⟨k, hk, hkx⟩ := exists_pow_lt_three_of_mem_zpowers hδ3 (hwA x hxA)
   have hk0 : k ≠ 0 := by
     rintro rfl
     apply hx
@@ -185,7 +177,7 @@ theorem mem_trivOnQuot_of_inverts {A : Subgroup G} (hcomm : ∀ x ∈ A, ∀ y �
     have hk' : k = 1 ∨ k = 2 := by omega
     rcases hk' with rfl | rfl
     · rwa [pow_one]
-    · rw [Item21LateProof.sq_eq_inv_of_pow_three hδ3]
+    · rw [pow_two_eq_inv hδ3]
       exact inv_ne_one.mpr hδ1
   have hwx : w * x * w⁻¹ = x * δ ^ k := by
     rw [← hkx]
@@ -271,14 +263,14 @@ theorem mem_trivOnQuot_of_inverts {A : Subgroup G} (hcomm : ∀ x ∈ A, ∀ y �
   intro y hy
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hy
   rcases hy with rfl | rfl | rfl
-  · rw [Subgroup.coe_mul, Subgroup.coe_inv, Sec4.normalizerMonoidHom_apply_coe]
+  · rw [Subgroup.coe_mul, Subgroup.coe_inv, StandardType.GGRootNorm.coe_normalizerMonoidHom]
     exact hxδ
-  · rw [Subgroup.coe_mul, Subgroup.coe_inv, Sec4.normalizerMonoidHom_apply_coe]
+  · rw [Subgroup.coe_mul, Subgroup.coe_inv, StandardType.GGRootNorm.coe_normalizerMonoidHom]
     show δ⁻¹ * (t * δ * t⁻¹) ∈ Subgroup.zpowers δ
     rw [htδ]
     exact Subgroup.mul_mem _ (Subgroup.inv_mem _ (Subgroup.mem_zpowers δ))
       (Subgroup.inv_mem _ (Subgroup.mem_zpowers δ))
-  · rw [Subgroup.coe_mul, Subgroup.coe_inv, Sec4.normalizerMonoidHom_apply_coe]
+  · rw [Subgroup.coe_mul, Subgroup.coe_inv, StandardType.GGRootNorm.coe_normalizerMonoidHom]
     show γ⁻¹ * (t * γ * t⁻¹) ∈ Subgroup.zpowers δ
     rw [htγ, inv_mul_cancel]
     exact Subgroup.one_mem _
@@ -301,7 +293,7 @@ theorem le_trivOnQuot_of_perm3 {A : Subgroup G} (hcomm : ∀ x ∈ A, ∀ y ∈ 
     have e1 : W⁻¹ = A.normalizerMonoidHom ⟨w⁻¹, Subgroup.inv_mem _ hwN⟩ := by
       rw [hW, ← map_inv]
       rfl
-    rw [e1, Sec4.normalizerMonoidHom_apply_coe, inv_inv]
+    rw [e1, StandardType.GGRootNorm.coe_normalizerMonoidHom, inv_inv]
   have hWZ : W ∈ trivOnQuot A (Subgroup.zpowers δ) := fun y => by
     rw [Subgroup.coe_mul, Subgroup.coe_inv, hWapp]
     exact hwA y y.2
@@ -417,8 +409,8 @@ theorem exists_eq_mul_of_mem_trivOnQuot {A : Subgroup G}
       A.normalizerMonoidHom ⟨w ^ m₁, Subgroup.pow_mem _ hwN m₁⟩ := by
   have hd3 : d ^ 3 = 1 := h3 d hdA
   have hclos := closure_basis_eq_top hcomm h3 h27 haA hdA hcA hB9 haB
-  obtain ⟨β, hβ, hβe⟩ := Item21LateProof.exists_pow_lt_three_of_mem_zpowers hd3 (hφ ⟨a, haA⟩)
-  obtain ⟨α, hα, hαe⟩ := Item21LateProof.exists_pow_lt_three_of_mem_zpowers hd3 (hφ ⟨c, hcA⟩)
+  obtain ⟨β, hβ, hβe⟩ := exists_pow_lt_three_of_mem_zpowers hd3 (hφ ⟨a, haA⟩)
+  obtain ⟨α, hα, hαe⟩ := exists_pow_lt_three_of_mem_zpowers hd3 (hφ ⟨c, hcA⟩)
   have hφa : ((φ ⟨a, haA⟩ : A) : G) = a * d ^ β := by
     rw [← hβe, Subgroup.coe_mul, Subgroup.coe_inv]
     group
@@ -439,11 +431,11 @@ theorem exists_eq_mul_of_mem_trivOnQuot {A : Subgroup G}
   apply Subtype.ext
   simp only [MulEquiv.coe_toMonoidHom, MulAut.mul_apply]
   rcases hy with rfl | rfl | rfl
-  · rw [hφa, Sec4.normalizerMonoidHom_apply_coe, Sec4.normalizerMonoidHom_apply_coe, hm₁,
+  · rw [hφa, StandardType.GGRootNorm.coe_normalizerMonoidHom, StandardType.GGRootNorm.coe_normalizerMonoidHom, hm₁,
       conj_mul_pow, hw'm_a, hw'm_d]
-  · rw [hφd, Sec4.normalizerMonoidHom_apply_coe, Sec4.normalizerMonoidHom_apply_coe, hwm_d,
+  · rw [hφd, StandardType.GGRootNorm.coe_normalizerMonoidHom, StandardType.GGRootNorm.coe_normalizerMonoidHom, hwm_d,
       hw'm_d]
-  · rw [hφc, Sec4.normalizerMonoidHom_apply_coe, Sec4.normalizerMonoidHom_apply_coe, hwm_c, hm₂]
+  · rw [hφc, StandardType.GGRootNorm.coe_normalizerMonoidHom, StandardType.GGRootNorm.coe_normalizerMonoidHom, hwm_c, hm₂]
 
 theorem trivOnQuot_le {A : Subgroup G} (hcomm : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x)
     (h3 : ∀ x ∈ A, x ^ 3 = 1) (h27 : Nat.card A = 27) {c d a : G} (hcA : c ∈ A) (hdA : d ∈ A)
@@ -474,7 +466,7 @@ theorem trivOnQuot_le {A : Subgroup G} (hcomm : ∀ x ∈ A, ∀ y ∈ A, x * y 
     norm_num at h1
   have hdc9 : Nat.card A = 3 * Nat.card (Subgroup.zpowers d ⊔ Subgroup.zpowers c : Subgroup G) := by
     rw [h27, hB9]
-  obtain ⟨k₁, hk₁, hk₁e⟩ := Item21LateProof.exists_pow_lt_three_of_mem_zpowers hd3 (hwA a haA)
+  obtain ⟨k₁, hk₁, hk₁e⟩ := exists_pow_lt_three_of_mem_zpowers hd3 (hwA a haA)
   have hwa : w * a * w⁻¹ = a * d ^ k₁ := by
     rw [← hk₁e]
     group
@@ -483,7 +475,7 @@ theorem trivOnQuot_le {A : Subgroup G} (hcomm : ∀ x ∈ A, ∀ y ∈ A, x * y 
     rw [pow_zero, mul_one] at hwa
     obtain ⟨y, hyA, hy⟩ := hwmove
     exact hy (conj_eq_of_fix_basis hcomm h3 h27 hcA hdA haA hB9 haB hwa hwd hwc y hyA)
-  obtain ⟨k₂, hk₂, hk₂e⟩ := Item21LateProof.exists_pow_lt_three_of_mem_zpowers hd3 (hw'A c hcA)
+  obtain ⟨k₂, hk₂, hk₂e⟩ := exists_pow_lt_three_of_mem_zpowers hd3 (hw'A c hcA)
   have hw'c : w' * c * w'⁻¹ = c * d ^ k₂ := by
     rw [← hk₂e]
     group
@@ -510,7 +502,7 @@ theorem trivOnQuot_le {A : Subgroup G} (hcomm : ∀ x ∈ A, ∀ y ∈ A, x * y 
     rw [heq]
     exact mul_mem hσS hρS
   intro φ hφ
-  obtain ⟨r, hr, hre⟩ := Item21LateProof.exists_pow_lt_three_of_mem_zpowers hd3 (hφ ⟨d, hdA⟩)
+  obtain ⟨r, hr, hre⟩ := exists_pow_lt_three_of_mem_zpowers hd3 (hφ ⟨d, hdA⟩)
   have hφd : ((φ ⟨d, hdA⟩ : A) : G) = d * d ^ r := by
     rw [← hre, Subgroup.coe_mul, Subgroup.coe_inv]
     group
@@ -523,7 +515,7 @@ theorem trivOnQuot_le {A : Subgroup G} (hcomm : ∀ x ∈ A, ∀ y ∈ A, x * y 
       refine hfix (φ * T) (mul_mem hφ htZ) (Subtype.ext ?_)
       rw [MulAut.mul_apply]
       have e1 : T ⟨d, hdA⟩ = (⟨d, hdA⟩ : A)⁻¹ := Subtype.ext (by
-        rw [hT, Sec4.normalizerMonoidHom_apply_coe]
+        rw [hT, StandardType.GGRootNorm.coe_normalizerMonoidHom]
         exact htd)
       rw [e1, map_inv, Subgroup.coe_inv, hφd, pow_one,
         show (d * d)⁻¹ = d * (d ^ 3)⁻¹ by group, hd3, inv_one, mul_one]
@@ -625,7 +617,7 @@ theorem item2124_of
   have haB : a ∉ Subgroup.zpowers d ⊔ Subgroup.zpowers c := by
     rw [sup_comm]
     exact haCD
-  have hB9 := Item21LateProof.card_zpowers_sup_zpowers (hcomm d hdA c hcA) hd3 (h3 c hcA) hd1 hcd
+  have hB9 := HardMathSupport.Solomon.Coordinator.l3b_card_sup_zpowers (hcomm d hdA c hcA) hd3 (h3 c hcA) hd1 hcd
   obtain ⟨eS⟩ := hcfg.star
   obtain ⟨eSX⟩ := hS3'
   have hwS : A.normalizerMonoidHom ⟨w, hwN⟩ ∈ starOf A L :=

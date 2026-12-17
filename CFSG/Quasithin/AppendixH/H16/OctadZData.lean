@@ -29,9 +29,11 @@ theorem vz0_nodup : (combos vz0Basis).Nodup := by decide
 
 theorem z8_nodup : (combos z8Basis).Nodup := by decide +kernel
 
+set_option maxRecDepth 100000 in
 theorem fix_koOne_iff : ∀ m < 2 ^ 11, (actC11 (koArr 1) m = m ↔ m ∈ combos wz0Basis) := by
   decide +kernel
 
+set_option maxRecDepth 100000 in
 theorem oct5_inf_wz0 :
     ∀ m < 2 ^ 11, ((m ∈ combos oct5Basis ∧ m ∈ combos wz0Basis) ↔ m ∈ combos vz0Basis) := by
   decide +kernel

@@ -70,7 +70,7 @@ theorem noE27_reeF4 {X : Type} [Group X] {m : ℕ} (hv : (TauCeti.LieTypeIndex.r
 
 theorem noE27_tits {X : Type} [Group X] (hv : TauCeti.LieTypeIndex.tits.Valid)
     (e : X ≃* (TauCeti.CFSGIndex.lie ⟨.tits, hv⟩).Group) : NoE27 X := by
-  exact noE27_of_mulEquiv e fun D hD =>
+  exact Sec4.RonanK429.NoE27.of_mulEquiv e fun D hD =>
     CFSG.HardMathSupport.Timmesfeld.CrossChar.no_elemAbelian27_cat_tits hv hD.1 hD.2
 
 end RankExc
@@ -84,11 +84,11 @@ theorem innerCase_seven (hU42 : NormIrred (projSU 4 2 1)) (hU48 : NormIrred (pro
   have hq := hd.quotient hX
   rcases hP with ⟨n, hn, ⟨⟨φ⟩⟩ | ⟨⟨φ⟩⟩ | ⟨⟨φ⟩⟩ | ⟨⟨φ⟩⟩ | ⟨⟨φ⟩⟩⟩ | ⟨q, hq2, hG⟩ | ⟨q, hv, hq2, ⟨φ⟩⟩ |
     ⟨m, hv, ⟨φ⟩⟩ | ⟨m, hv, ⟨φ⟩⟩ | ⟨hv, ⟨φ⟩⟩
-  · exact noInnerData_of_noE27 (noE27_of_mulEquiv φ (noE27_projSL_two_of_ne_three (by omega)))
+  · exact noInnerData_of_noE27 (Sec4.RonanK429.NoE27.of_mulEquiv φ (noE27_projSL_two_of_ne_three (by omega)))
       _ _ _ hq
-  · exact noInnerData_of_noE27 (noE27_of_mulEquiv φ (noE27_projSL_three_two hn)) _ _ _ hq
-  · exact noInnerData_of_noE27 (noE27_of_mulEquiv φ (noE27_projSU_three_two hn)) _ _ _ hq
-  · exact noInnerData_of_noE27 (noE27_of_mulEquiv φ noE27_projSp_two_two) _ _ _ hq
+  · exact noInnerData_of_noE27 (Sec4.RonanK429.NoE27.of_mulEquiv φ (noE27_projSL_three_two hn)) _ _ _ hq
+  · exact noInnerData_of_noE27 (Sec4.RonanK429.NoE27.of_mulEquiv φ (noE27_projSU_three_two hn)) _ _ _ hq
+  · exact noInnerData_of_noE27 (Sec4.RonanK429.NoE27.of_mulEquiv φ noE27_projSp_two_two) _ _ _ hq
   · by_cases h1 : n = 1
     · subst h1; exact (NormIrred.of_mulEquiv φ hU42).noInnerData _ _ _ hq
     · by_cases h3 : n = 3
@@ -110,7 +110,7 @@ theorem innerCase_eight (hL6 : NormIrred (projSL 6 (GaloisField 2 1)))
   have hq := hd.quotient hX
   rcases hP with ⟨⟨φ⟩⟩ | ⟨⟨φ⟩⟩ | ⟨⟨φ⟩⟩ | ⟨⟨φ⟩⟩ | ⟨⟨φ⟩⟩ | ⟨⟨φ⟩⟩ | ⟨⟨φ⟩⟩ | ⟨⟨φ⟩⟩ | ⟨b, c', hbc, ⟨φ⟩⟩ | ⟨⟨φ⟩⟩ | ⟨⟨φ⟩⟩ |
     ⟨⟨φ⟩⟩ | ⟨⟨φ⟩⟩ | ⟨⟨φ⟩⟩
-  · exact noInnerData_of_noE27 (noE27_of_mulEquiv φ Sec4.RonanK429.noE27_projSL_five_two)
+  · exact noInnerData_of_noE27 (Sec4.RonanK429.NoE27.of_mulEquiv φ Sec4.RonanK429.noE27_projSL_five_two)
       _ _ _ hq
   · exact Sec19.SimsC198.false_of_rankHyp_PSU5_two hX le_rfl φ
   · exact (NormIrred.of_mulEquiv φ hL6).noInnerData _ _ _ hq

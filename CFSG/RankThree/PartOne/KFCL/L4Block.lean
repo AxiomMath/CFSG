@@ -84,15 +84,4 @@ theorem isSimpleGroup_pairBlock [CharP K 2] (h4 : 4 ≤ Nat.card K) {s : Finset 
     (hs : s.card = 2) : IsSimpleGroup ↥(pairBlock K s) :=
   isSimpleGroup_range_extHom1 (fun k => k ∈ s) h4 (by rw [Fintype.card_subtype]; simpa using hs)
 
-theorem eq_bot_or_eq_of_normal_subgroupOf {Γ : Type*} [Group Γ] (B : Subgroup Γ) [IsSimpleGroup ↥B]
-    (N : Subgroup Γ) (hN : N ≤ B) (hnorm : (N.subgroupOf B).Normal) : N = ⊥ ∨ N = B := by
-  have : (N.subgroupOf B).Normal := hnorm
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (N.subgroupOf B) with h | h
-  · left
-    have := congrArg (Subgroup.map B.subtype) h
-    rwa [Subgroup.map_subgroupOf_eq_of_le hN, Subgroup.map_bot] at this
-  · right
-    have := congrArg (Subgroup.map B.subtype) h
-    rwa [Subgroup.map_subgroupOf_eq_of_le hN, ← MonoidHom.range_eq_map, Subgroup.range_subtype] at this
-
 end CFSG.RankThree.PartOne.KFCL.L4

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticSixCoverModel
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixCoverCore
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticCoverFourCore
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.ClassicalGroups.Symplectic.Model
 
 public noncomputable section
 
@@ -40,7 +42,7 @@ theorem isPerfect_derivedComap (R : Subgroup X) [Group.IsPerfect R] :
     Group.IsPerfect ↥(⁅R.comap θ, R.comap θ⁆ : Subgroup E) :=
   Subgroup.isPerfect_iff.mpr (le_antisymm (Subgroup.commutator_le_self _)
     ((Subgroup.commutator_mono (comap_le_derivedComap_sup hθ R)
-      (comap_le_derivedComap_sup hθ R)).trans (BinarySymplecticSix.commutator_sup_le hC)))
+      (comap_le_derivedComap_sup hθ R)).trans (commutator_sup_le_of_le_center hC)))
 
 include hθ in
 theorem exists_derivedComap_cover {Y : Type*} [Group Y] (ι : Y →* X) (hι : Function.Injective ι)
@@ -105,33 +107,33 @@ theorem leviSL_injective : Function.Injective (leviSL (K := K)) :=
   BinarySymplecticSix.leviSp_injective.comp SpecialLinearGroup.toGL_injective
 
 instance : Group.IsPerfect (leviSL (K := K)).range :=
-  have := CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (K := K) (n := 3)
+  have := ClassicalModels.specialLinear_isPerfect_of_three_le (K := K) (n := 3)
     le_rfl
   Group.IsPerfect.range _
 
 @[expose] def diagConj (t : Fin 3 → Kˣ) (A : SpecialLinearGroup (Fin 3) K) :
     SpecialLinearGroup (Fin 3) K :=
-  ⟨(TauCeti.diagGL t : Matrix (Fin 3) (Fin 3) K) * A *
-      ((TauCeti.diagGL t)⁻¹ : GL (Fin 3) K), by
+  ⟨(Matrix.GeneralLinearGroup.diagonal t : Matrix (Fin 3) (Fin 3) K) * A *
+      ((Matrix.GeneralLinearGroup.diagonal t)⁻¹ : GL (Fin 3) K), by
     rw [det_mul, det_mul, A.2, mul_one, ← det_mul, ← Units.val_mul, mul_inv_cancel,
       Units.val_one, det_one]⟩
 
 theorem torusHom_mul_leviSL_mul_inv (t : Fin 3 → Kˣ) (A : SpecialLinearGroup (Fin 3) K) :
     torusHom t * leviSL A * (torusHom t)⁻¹ = leviSL (diagConj t A) := by
-  change leviSp (TauCeti.diagGL t) * leviSp (SpecialLinearGroup.toGL A) *
-    (leviSp (TauCeti.diagGL t))⁻¹ = leviSp (SpecialLinearGroup.toGL (diagConj t A))
+  change leviSp (Matrix.GeneralLinearGroup.diagonal t) * leviSp (SpecialLinearGroup.toGL A) *
+    (leviSp (Matrix.GeneralLinearGroup.diagonal t))⁻¹ = leviSp (SpecialLinearGroup.toGL (diagConj t A))
   rw [← map_inv, ← map_mul, ← map_mul]
   congr 1
   exact Units.ext rfl
 
 theorem torusHom_const_commute_leviSL (s : Kˣ) (A : SpecialLinearGroup (Fin 3) K) :
     torusHom (fun _ => s) * leviSL A = leviSL A * torusHom (fun _ => s) := by
-  change leviSp (TauCeti.diagGL fun _ => s) * leviSp (SpecialLinearGroup.toGL A) =
-    leviSp (SpecialLinearGroup.toGL A) * leviSp (TauCeti.diagGL fun _ => s)
+  change leviSp (Matrix.GeneralLinearGroup.diagonal fun _ => s) * leviSp (SpecialLinearGroup.toGL A) =
+    leviSp (SpecialLinearGroup.toGL A) * leviSp (Matrix.GeneralLinearGroup.diagonal fun _ => s)
   rw [← map_mul, ← map_mul]
   congr 1
   refine Units.ext ?_
-  rw [Units.val_mul, Units.val_mul, TauCeti.diagGL_coe]
+  rw [Units.val_mul, Units.val_mul, Matrix.GeneralLinearGroup.coe_diagonal_apply]
   change diagonal (fun _ => (s : K)) * (A : Matrix (Fin 3) (Fin 3) K) =
     (A : Matrix (Fin 3) (Fin 3) K) * diagonal (fun _ => (s : K))
   ext i j

@@ -33,7 +33,7 @@ theorem case_spec_norm
   rw [Array.all_eq_true'] at hgens hyg
   simp only [Bool.and_eq_true] at hyg
   have hy0 : Rep 820 d.y0 (tp 820 d.y0) := rep_tp hy0p
-  have hyeq : y = tp 820 d.y0 := CFSG.Sporadic.Schreier.rep_unique hy hy0
+  have hyeq : y = tp 820 d.y0 := TwoFi22.DS81.RouteP.Model.rep_unique hy hy0
   subst hyeq
   have hgG : ∀ x ∈ d.gensG, tp 820 x ∈ G := fun x hx =>
     mem_G_of_memCos hG (classRecOK_gens hcly x hx) (hgens x hx)

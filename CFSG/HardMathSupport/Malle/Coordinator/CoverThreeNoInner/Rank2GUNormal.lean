@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Malle.Coordinator.CoverThreeNoInner.Rank2GUEigen
+import CFSG.Mathlib.Data.Matrix.Basic
 
 public section
 
@@ -18,14 +19,6 @@ theorem sigma_omega (hσ : IsUnitaryInvolution σ) {ω : K} (hω : IsPrimitiveRo
   have := hF3 (ω * σ ω) hν (by
     rw [mul_pow, ← map_pow, h3, map_one, mul_one])
   rw [mul_comm, this]
-
-theorem herm_eq_zero_of_eigen {y : Matrix (Fin n) (Fin n) K} (hy : conjTr σ y * y = 1)
-    {u u' : Fin n → K} {l l' : K} (hu : y *ᵥ u = l • u) (hu' : y *ᵥ u' = l' • u')
-    (hne : σ l * l' ≠ 1) : herm σ u u' = 0 := by
-  have h1 := herm_mulVec_isometry hy u u'
-  rw [hu, hu', herm_smul_left, herm_smul_right, ← mul_assoc] at h1
-  by_contra h
-  exact hne (mul_right_cancel₀ h (h1.trans (one_mul _).symm))
 
 theorem mul_of_cols (T : Matrix (Fin n) (Fin n) K) (s : Fin n → Fin n → K) (D : Fin n → K)
     (h : ∀ j, T *ᵥ s j = D j • s j) :
@@ -45,10 +38,6 @@ theorem conjTr_mul_of_orthonormal (s : Fin n → Fin n → K)
   simp only [conjTr, Matrix.mul_apply, Matrix.transpose_apply, Matrix.map_apply, Matrix.of_apply,
     this]
   rw [Matrix.one_apply]
-
-theorem scalar_mulVec' (a : K) (x : Fin n → K) : (Matrix.scalar (Fin n) a) *ᵥ x = a • x := by
-  ext i
-  simp [Matrix.mulVec, dotProduct, Matrix.scalar_apply, Matrix.diagonal_apply]
 
 theorem mulVec_injective_of_isometry {A : Matrix (Fin n) (Fin n) K} (hA : conjTr σ A * A = 1)
     {x : Fin n → K} (hx : A *ᵥ x = 0) : x = 0 := by
@@ -83,10 +72,10 @@ theorem exists_unitary_normal_form (hσ : IsUnitaryInvolution σ)
     rw [hu2, hyw', e1, mulVec_smul, smul_smul, pow_two]
   have hw0 : u1 ≠ 0 := fun h => hv (mulVec_injective_of_isometry hw h)
   have hw1 : u2 ≠ 0 := fun h => hw0 (mulVec_injective_of_isometry hw h)
-  have o01 : herm σ u0 u1 = 0 := herm_eq_zero_of_eigen (l := (1 : K)) (l' := ω) hy e0 e1 (by rw [map_one, one_mul]; exact hω1)
+  have o01 : herm σ u0 u1 = 0 := ClassicalInvolution.Balance.StrongBalance.Unitary.herm_eq_zero_of_eigen_mat (a := (1 : K)) (b := ω) hy e0 e1 (by rw [map_one, one_mul]; exact hω1)
   have o02 : herm σ u0 u2 = 0 :=
-    herm_eq_zero_of_eigen (l := (1 : K)) (l' := ω ^ 2) hy e0 e2 (by rw [map_one, one_mul]; exact hω2)
-  have o12 : herm σ u1 u2 = 0 := herm_eq_zero_of_eigen (l := ω) (l' := ω ^ 2) hy e1 e2 (by
+    ClassicalInvolution.Balance.StrongBalance.Unitary.herm_eq_zero_of_eigen_mat (a := (1 : K)) (b := ω ^ 2) hy e0 e2 (by rw [map_one, one_mul]; exact hω2)
+  have o12 : herm σ u1 u2 = 0 := ClassicalInvolution.Balance.StrongBalance.Unitary.herm_eq_zero_of_eigen_mat (a := ω) (b := ω ^ 2) hy e1 e2 (by
     rw [pow_two, ← mul_assoc, hσω, one_mul]; exact hω1)
   have o10 := herm_eq_zero_comm σ hσ.invol o01
   have o20 := herm_eq_zero_comm σ hσ.invol o02

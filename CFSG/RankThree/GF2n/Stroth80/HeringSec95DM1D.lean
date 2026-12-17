@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Stroth80.HeringSec95DM1C
 public import CFSG.RankThree.GF2n.Stroth80.HeringSec95DGeo
 public import CFSG.RankThree.GF2n.Stroth80.HeringSec95DLin
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -78,8 +79,8 @@ theorem conj_LB_eq_of_line {g₁ g₂ : G} (hg₁ : g₁ ∈ Rt M (LB M Q B) t)
   have hC₂ : Ctx M Q Z (conjSubgroup g₂ B) := hc.conj_of_mem hg₂M
   obtain ⟨b₁, hb₁B, hb₁Q, hb₁⟩ : b ∈ M₀.img B := (hB b).mpr ⟨1, (one_smul K b).symm⟩
   obtain ⟨b₂, hb₂B, hb₂Q, hb₂⟩ : κ • b ∈ M₀.img B := (hB (κ • b)).mpr ⟨κ, rfl⟩
-  have ha : g₁ * b₁ * g₁⁻¹ ∈ conjSubgroup g₁ B := conj_mem95 g₁ hb₁B
-  have ha' : g₂ * b₂ * g₂⁻¹ ∈ conjSubgroup g₂ B := conj_mem95 g₂ hb₂B
+  have ha : g₁ * b₁ * g₁⁻¹ ∈ conjSubgroup g₁ B := Tim78.mul_mul_inv_mem_conjSubgroup g₁ hb₁B
+  have ha' : g₂ * b₂ * g₂⁻¹ ∈ conjSubgroup g₂ B := Tim78.mul_mul_inv_mem_conjSubgroup g₂ hb₂B
   have hpi : M₀.π (g₁ * b₁ * g₁⁻¹) = M₀.π (g₂ * b₂ * g₂⁻¹) := by
     rw [S.pi_conj hg₁H hb₁Q, S.pi_conj hg₂H hb₂Q, hb₁, hb₂, h, map_smul]
   have hne : M₀.π (g₁ * b₁ * g₁⁻¹) ≠ 0 := by
@@ -118,7 +119,7 @@ theorem theta_pure_of_conj [CharP K 2] (h34 : Stroth34Statement) {n : ℕ} (hs :
     have hlR : l ∈ Rt M (LB M Q B) t := hLR hlL
     have hl'L : r * l * r⁻¹ ∈ LB M Q (conjSubgroup r B) := by
       rw [hc.LB_conj hrM]
-      exact conj_mem95 r hlL
+      exact Tim78.mul_mul_inv_mem_conjSubgroup r hlL
     have hl'R : r * l * r⁻¹ ∈ Rt M (LB M Q B) t :=
       (Rt M (LB M Q B) t).mul_mem ((Rt M (LB M Q B) t).mul_mem hrR hlR)
         ((Rt M (LB M Q B) t).inv_mem hrR)
@@ -195,7 +196,7 @@ theorem exists_pure_in_N1 [CharP K 2] (hq4 : 4 ≤ Nat.card K) (h34 : Stroth34St
   have hmemN1 : ∀ μ : Kˣ, g μ * x₀ * (g μ)⁻¹ ∈ N1 hc t := by
     intro μ
     refine Subgroup.mem_inf.mpr ⟨?_, hc.CN_conj_mem S.ht (hgR μ) hx₀N⟩
-    have := conj_mem95 (g μ) hx₀L
+    have := Tim78.mul_mul_inv_mem_conjSubgroup (g μ) hx₀L
     rwa [hnorm μ] at this
   have hθμ : ∀ (μ : Kˣ) (y : M1.Wd K Y₁ Y₂), S.theta (g μ * x₀ * (g μ)⁻¹) y =
       S.theta x₀ (M1.actW 1 (M1.tMat (((μ⁻¹ : Kˣ) : K))) y) * M1.tMat (μ : K) := by

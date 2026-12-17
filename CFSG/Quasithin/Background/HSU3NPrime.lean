@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.HSU3Borel
 public import CFSG.Quasithin.Background.HSL3PairNPrime
 public import CFSG.Quasithin.Background.HTriU3
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -55,7 +56,7 @@ theorem mem_natImage_of_two_pow (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2)
     simp only [Matrix.one_apply_eq, Matrix.smul_apply, smul_eq_mul, mul_one] at h2
     exact SL3Pair.eq_one_of_pow_two_pow h2.symm
   have hdet : (A : Matrix (Fin 3) (Fin 3) K).det = 1 := by
-    refine SL3Pair.eq_one_of_pow_two_pow (j := j) ?_
+    refine SL3Pair.eq_one_of_pow_two_pow (k := j) ?_
     rw [← Matrix.det_pow, ← Units.val_pow_eq_pow_val, hA, Units.val_one, Matrix.det_one]
   have hmem : A ∈ StatedSU 3 (2 ^ n) K := by
     refine mem_statedSU hdet ?_
@@ -253,7 +254,7 @@ theorem le_of_permutes (hn : 2 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2)
   have hmn : m ∣ 2 * n := by
     obtain ⟨-, -, -, -, hcard, -⟩ :=
       finite_field_automorphism_fixed_field_cardinality Nat.prime_two (by omega)
-        (card_eq_two_pow hK)
+        (card_eq_two_pow_of_card hK)
     rw [← hcard]
     exact orderOf_dvd_natCard σ
   have hm0 : 0 < m := orderOf_pos σ
@@ -269,7 +270,7 @@ theorem le_of_permutes (hn : 2 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2)
     rw [pow_mul]
     exact h1
   have hdvd : 2 ^ c - 1 ∣ m * (2 ^ (2 * n) - 1) := by
-    rw [← hyo, ← card_eq_two_pow hK]
+    rw [← hyo, ← card_eq_two_pow_of_card hK]
     exact orderOf_dvd_of_pow_eq_one hypow
   exact SL3Pair.le_of_dvd_mul_pow_sub_one (by omega) hm0 (Nat.le_of_dvd (by omega) hmn) hdvd
 

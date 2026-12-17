@@ -19,14 +19,6 @@ private theorem comm_of_mem_elemAb {E : Subgroup G} [IsElementaryAbelian 3 E] {x
     IsMulCommutative.is_comm.comm _ _
   exact congrArg Subtype.val h
 
-private theorem not_three_dvd_of_isPGroup_two {X : Subgroup G} (hX : IsPGroup 2 X) :
-    ¬ 3 ∣ Nat.card X := by
-  obtain ⟨k, hk⟩ := hX.exists_card_eq
-  rw [hk]
-  intro h
-  have h3 : (3 : ℕ) ∣ 2 := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h
-  omega
-
 theorem B_gen_centralizers {E X : Subgroup G} [IsElementaryAbelian 3 E] (hE : 9 ≤ Nat.card E)
     (hX : IsPGroup 2 X) (hEX : E ≤ Nor X) :
     X ≤ ⨆ a ∈ E, ⨆ (_ : a ≠ 1), X ⊓ Cen a := by

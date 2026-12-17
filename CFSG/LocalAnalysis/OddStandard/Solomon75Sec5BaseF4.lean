@@ -68,8 +68,8 @@ theorem Sec5Comp.map_conj {n : ℕ} {N A : Subgroup X} (hA : Sec5Comp X n N A) {
   refine ⟨⟨_, h1⟩, ?_⟩
   let ψ : ↥A ≃* ↥(A.map (MulAut.conj c).toMonoidHom) :=
     Subgroup.equivMapOfInjective A _ (MulAut.conj c).injective
-  obtain ⟨f⟩ := nonempty_quotPPrimeCore_equiv ψ
-  exact isDoubleCoverOfAlt_congr' f hcov
+  obtain ⟨f⟩ := Stage2.Local.Prop28.quot_pPrimeCore_congr ψ
+  exact TwoThin.isDoubleCoverOfAlt_of_mulEquiv f hcov
 
 theorem exists_sylow_inf_component {N A : Subgroup X} (hA : IsPCompIn 2 N A) (S : Sylow 2 ↥N) :
     ∃ P : Sylow 2 ↥A, (P : Subgroup ↥A).map A.subtype =
@@ -97,7 +97,7 @@ theorem inf_oddCoreOf_le {N A : Subgroup X} (hAN : A ≤ N) : A ⊓ oddCoreOf N 
     Odd.of_dvd_nat (odd_card_oddCoreOf N) (Subgroup.card_dvd_of_le inf_le_right)
   refine le_oddCoreOf_of_normalized inf_le_left ?_ hodd
   intro a ha
-  exact mem_normalizer_inf (Subgroup.le_normalizer ha) (le_normalizer_oddCoreOf N (hAN ha))
+  exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer ha) (le_normalizer_oddCoreOf N (hAN ha))
 
 theorem not_sylow_le_center {K : Type} [Group K] [Finite K] {n : ℕ} (hn : 8 ≤ n)
     (hK : IsDoubleCoverOfAlt K n) (P : Sylow 2 K) : ¬ (P : Subgroup K) ≤ center K := by
@@ -171,7 +171,7 @@ theorem Sec5Comp.comm_of_centralizes_sylow {n : ℕ} (hn : 8 ≤ n) {N A : Subgr
       rw [map_mul, map_mul] at this
       exact this
     exact not_sylow_le_center hn hdc Pb hcen
-  have hcA : c ∈ normalizer (A : Set X) := mem_normalizer_of_map_conj_eq hnormA
+  have hcA : c ∈ normalizer (A : Set X) := Stage2.Signalizer.Odd87.mem_normalizer_of_map_conj_eq hnormA
   let σ : Perm (Fin n) := M₀.perm c hcA
   have hσ2 : σ * σ = 1 := by
     have h1 := M₀.perm_mul hn hcA hcA
@@ -187,11 +187,11 @@ theorem Sec5Comp.comm_of_centralizes_sylow {n : ℕ} (hn : 8 ≤ n) {N A : Subgr
     have hrep := Equiv.Perm.cycleType_of_pow_prime_eq_one hpow
     have hsum := Equiv.Perm.sum_cycleType σ
     rw [hrep, Multiset.sum_replicate, smul_eq_mul] at hsum
-    have hk : σ.support.card = 2 * σ.cycleType.card := by omega
+    have hk : σ.supportFinset.card = 2 * σ.cycleType.card := by omega
     have hk1 : 1 ≤ σ.cycleType.card := by
       by_contra hcon
-      have h0 : σ.support.card = 0 := by omega
-      exact hσ1 (Equiv.Perm.card_support_eq_zero.1 h0)
+      have h0 : σ.supportFinset.card = 0 := by omega
+      exact hσ1 (Equiv.Perm.card_supportFinset_eq_zero.1 h0)
     have hfix : (Pb : Subgroup M₀.K) ≤ AhatData.fixSub (M₀.autOf c hcA) := by
       intro p hp
       obtain ⟨y, hy, rfl⟩ := hPb p hp

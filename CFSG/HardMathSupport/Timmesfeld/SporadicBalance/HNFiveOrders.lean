@@ -5,6 +5,10 @@ public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.HNEleven
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.HNNineteen
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.HNThreeB
 public import CFSG.RankThree.PartOne.S11c.HNSevenFix
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -16,35 +20,6 @@ open CFSG.Sporadic.HNSchreier CFSG.Sporadic.HNSchreier.Native
 section Abstract
 
 variable {G : Type*} [Group G]
-
-theorem card_inf_centralizer_conj_both (c a b : G) :
-    Nat.card (centralizer ({c * a * c⁻¹} : Set G) ⊓ centralizer ({c * b * c⁻¹} : Set G) :
-      Subgroup G) =
-    Nat.card (centralizer ({a} : Set G) ⊓ centralizer ({b} : Set G) : Subgroup G) := by
-  have e : (centralizer ({a} : Set G) ⊓ centralizer ({b} : Set G)).map
-      (MulAut.conj c).toMonoidHom =
-      centralizer ({c * a * c⁻¹} : Set G) ⊓ centralizer ({c * b * c⁻¹} : Set G) := by
-    ext d
-    simp only [mem_map, mem_inf, mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom,
-      MulAut.conj_apply]
-    constructor
-    · rintro ⟨e, ⟨hea, heb⟩, rfl⟩
-      refine ⟨?_, ?_⟩
-      · calc c * e * c⁻¹ * (c * a * c⁻¹) = c * (e * a) * c⁻¹ := by group
-          _ = c * (a * e) * c⁻¹ := by rw [hea]
-          _ = c * a * c⁻¹ * (c * e * c⁻¹) := by group
-      · calc c * e * c⁻¹ * (c * b * c⁻¹) = c * (e * b) * c⁻¹ := by group
-          _ = c * (b * e) * c⁻¹ := by rw [heb]
-          _ = c * b * c⁻¹ * (c * e * c⁻¹) := by group
-    · rintro ⟨hda, hdb⟩
-      refine ⟨c⁻¹ * d * c, ⟨?_, ?_⟩, by group⟩
-      · calc c⁻¹ * d * c * a = c⁻¹ * (d * (c * a * c⁻¹)) * c := by group
-          _ = c⁻¹ * ((c * a * c⁻¹) * d) * c := by rw [hda]
-          _ = a * (c⁻¹ * d * c) := by group
-      · calc c⁻¹ * d * c * b = c⁻¹ * (d * (c * b * c⁻¹)) * c := by group
-          _ = c⁻¹ * ((c * b * c⁻¹) * d) * c := by rw [hdb]
-          _ = b * (c⁻¹ * d * c) := by group
-  rw [← e, Subgroup.card_map_of_injective (MulAut.conj c).injective]
 
 theorem exists_three_of_nine_dvd [Finite G] {x : G}
     (h9 : 9 ∣ Nat.card (centralizer ({x} : Set G))) :
@@ -123,8 +98,8 @@ end Abstract
 
 theorem sev5_isCycle : sev5.IsCycle := List.isCycle_formPerm (by decide) (by decide)
 
-theorem sev5_support_card : sev5.support.card = 7 := by
-  rw [sev5, List.support_formPerm_of_nodup _ (by decide) (by decide)]
+theorem sev5_support_card : sev5.supportFinset.card = 7 := by
+  rw [sev5, List.supportFinset_formPerm_of_nodup _ (by decide) (by decide)]
   decide
 
 theorem sev5_mem : sev5 ∈ alternatingGroup (Fin 12) := by
@@ -138,8 +113,8 @@ theorem fiveNat_comm_sev5 : fiveNat * sev5 = sev5 * fiveNat := by decide
 theorem piC_mem : piC ∈ alternatingGroup (Fin 12) := by
   have h8 : (List.formPerm [(0 : Fin 12), 3, 6, 1, 4, 7, 2, 5]).IsCycle :=
     List.isCycle_formPerm (by decide) (by decide)
-  have hs : (List.formPerm [(0 : Fin 12), 3, 6, 1, 4, 7, 2, 5]).support.card = 8 := by
-    rw [List.support_formPerm_of_nodup _ (by decide) (by decide)]
+  have hs : (List.formPerm [(0 : Fin 12), 3, 6, 1, 4, 7, 2, 5]).supportFinset.card = 8 := by
+    rw [List.supportFinset_formPerm_of_nodup _ (by decide) (by decide)]
     decide
   rw [Equiv.Perm.mem_alternatingGroup, piC, Equiv.Perm.sign_mul, h8.sign, hs,
     Equiv.Perm.sign_swap (by decide)]
@@ -148,10 +123,6 @@ theorem piC_mem : piC ∈ alternatingGroup (Fin 12) := by
 theorem piC_conj_comm :
     tri 0 1 2 * (piC * fiveNat * piC⁻¹) = piC * fiveNat * piC⁻¹ * tri 0 1 2 := by
   decide
-
-theorem orderOf_fJ :
-    orderOf fJ = 5 :=
-  (CFSG.Sporadic.HNOddCore.ctuc_hn_five_centralizer_perfect_factor).2.2.2.1
 
 theorem fiveNat_mem :
     fiveNat ∈ alternatingGroup (Fin 12) := by
@@ -201,7 +172,7 @@ theorem isConj_fJ_of_mem_CJ_s1
     ∃ k : ℕ, IsConj x (fJ ^ k) := by
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   obtain ⟨k, hk⟩ := isConj_pow_of_mem (CJ (sJ 0)) (by rw [card_CJ_s1]; norm_num) hx fJ3_mem hxo
-    (by rw [orderOf_conj_eq, orderOf_fJ])
+    (by rw [Monster.GMS.orderOf_conj_aux, CFSG.Sporadic.HNOddCore.orderOf_fJ])
   exact ⟨k, hk.trans (isConj_conj_pow _ fJ k)⟩
 
 theorem not_seven_dvd_card_centralizer
@@ -210,7 +181,7 @@ theorem not_seven_dvd_card_centralizer
     ¬ 7 ∣ Nat.card (centralizer ({x} : Set JH)) := by
   intro h7
   have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
-  obtain ⟨g, a, hga⟩ := CFSG.RankThree.PartOne.HNRed.exists_conj_pow_of_commute_seven_JH orderOf_fJ
+  obtain ⟨g, a, hga⟩ := CFSG.RankThree.PartOne.HNRed.exists_conj_pow_of_commute_seven_JH CFSG.Sporadic.HNOddCore.orderOf_fJ
     hx ⟨sevenF, orderOf_sevenF, fJ_comm_sevenF⟩ (exists_commute_of_dvd h7)
   exact hnot a (isConj_iff.2 ⟨g⁻¹, by rw [hga]; group⟩)
 
@@ -229,14 +200,14 @@ theorem not_nine_dvd_card_centralizer
       _ = c⁻¹ * (x * s) * c := by rw [hsx]
       _ = c⁻¹ * x * c * (c⁻¹ * s * c) := by group
   have hxo : ∀ c : JH, orderOf (c⁻¹ * x * c) = 5 := fun c => by
-    rw [show c⁻¹ * x * c = c⁻¹ * x * c⁻¹⁻¹ by group, orderOf_conj_eq, hx]
+    rw [show c⁻¹ * x * c = c⁻¹ * x * c⁻¹⁻¹ by group, Monster.GMS.orderOf_conj_aux, hx]
   rcases (order_three_classes s).1 hs with h | h
   · obtain ⟨c, hc⟩ := isConj_iff.1 h
     obtain ⟨k, hk⟩ := isConj_fJ_of_mem_CJ_s1 (hconj hc) (hxo c)
     exact hnot k ((isConj_iff.2 ⟨c⁻¹, by rw [inv_inv]⟩).trans hk)
   · obtain ⟨c, hc⟩ := isConj_iff.1 h
     apply not_nine_dvd_card_inf_centralizer (hconj hc) (hxo c)
-    have e := card_inf_centralizer_conj_both c (sJ 2) (c⁻¹ * x * c)
+    have e := Monster.GMS.card_centralizer_inf_conj c (sJ 2) (c⁻¹ * x * c)
     rw [hc, show c * (c⁻¹ * x * c) * c⁻¹ = x by group] at e
     rw [← e]
     exact hs9

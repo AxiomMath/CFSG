@@ -4,6 +4,7 @@ public import Mathlib.GroupTheory.PGroup
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import TauCeti.Algebra.CharP.LinearMaps
 import TauCeti.RepresentationTheory.Unipotent.PowerOrder
+import CFSG.Mathlib.LinearAlgebra.DFinsupp
 
 public section
 
@@ -44,14 +45,6 @@ private def fixGrp (ρ : Γ →* (E ≃ₗ[K] E)) (U : Submodule K E) : Subgroup
     calc ρ g⁻¹ u = ρ g⁻¹ (ρ g u) := by rw [hg u hu]
       _ = ρ (g⁻¹ * g) u := by rw [map_mul]; rfl
       _ = u := by rw [inv_mul_cancel, map_one]; rfl
-
-private theorem apply_inv_apply (ρ : Γ →* (E ≃ₗ[K] E)) (g : Γ) (e : E) : ρ g (ρ g⁻¹ e) = e := by
-  calc ρ g (ρ g⁻¹ e) = ρ (g * g⁻¹) e := by rw [map_mul]; rfl
-    _ = e := by rw [mul_inv_cancel, map_one]; rfl
-
-private theorem inv_apply_apply (ρ : Γ →* (E ≃ₗ[K] E)) (g : Γ) (e : E) : ρ g⁻¹ (ρ g e) = e := by
-  calc ρ g⁻¹ (ρ g e) = ρ (g⁻¹ * g) e := by rw [map_mul]; rfl
-    _ = e := by rw [inv_mul_cancel, map_one]; rfl
 
 private theorem finrank_fixSub_eq_one [CharP K 2] (ρ : Γ →* (E ≃ₗ[K] E)) {U : Submodule K E}
     (hU : Module.finrank K U = 2) {R : Subgroup Γ} (hRU : ∀ r ∈ R, ∀ u ∈ U, ρ r u ∈ U)
@@ -195,14 +188,14 @@ private theorem forall_mem_fixSub [CharP K 2] (ρ : Γ →* (E ≃ₗ[K] E)) {U 
         abel
       have e2 : ρ g⁻¹ u = u - (ρ g u - u) := by
         calc ρ g⁻¹ u = ρ g⁻¹ (ρ g (u - (ρ g u - u))) := by rw [e1]
-          _ = u - (ρ g u - u) := inv_apply_apply ρ g _
+          _ = u - (ρ g u - u) := phi_inv_apply_phi ρ g _
       have e3 : ρ g⁻¹ u - u = -(ρ g u - u) := by
         rw [e2]
         abel
       rw [e3]
       exact neg_mem hNu
     · calc ρ g⁻¹ f = ρ g⁻¹ (ρ g f) := by rw [hg.2 f hf]
-        _ = f := inv_apply_apply ρ g f
+        _ = f := phi_inv_apply_phi ρ g f
 
 theorem fix_or_commutator_fix_of_finrank_eq_two [CharP K 2] (ρ : Γ →* (E ≃ₗ[K] E))
     {U : Submodule K E} (hU : Module.finrank K U = 2) {S : Set Γ}
@@ -234,7 +227,7 @@ theorem fix_or_commutator_fix_of_finrank_eq_two [CharP K 2] (ρ : Γ →* (E ≃
     show ρ (g * h * g⁻¹ * h⁻¹) u = u
     rw [map_mul, map_mul, map_mul]
     simp only [mul_apply_eq_comp]
-    rw [hcomm g hg h hh _ hv, apply_inv_apply, apply_inv_apply]
+    rw [hcomm g hg h hh _ hv, phi_apply_inv_apply, phi_apply_inv_apply]
   exact fun c hc u hu => hle hc u hu
 
 end CFSG.LinearAlgebra

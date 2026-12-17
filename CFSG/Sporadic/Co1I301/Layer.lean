@@ -252,7 +252,7 @@ theorem prodMap_surjective : Function.Surjective prodMap := by
   obtain ⟨e⟩ := nonempty_SX_equiv
   have hS : Nat.card ↥SX = 25920 := by
     rw [Nat.card_congr e.toEquiv]
-    exact CFSG.HardMathSupport.Dickson.I271.card_QP45_eq
+    exact OddStandard.SmallF3.Omega.card_QP45
   have : Finite (↥XC ⧸ NX) := Nat.finite_of_card_ne_zero (by
     have := Subgroup.card_eq_card_quotient_mul_card_subgroup NX
     intro h0

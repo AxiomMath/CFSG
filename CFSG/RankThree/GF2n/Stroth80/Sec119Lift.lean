@@ -1,19 +1,13 @@
 module
 
 public import CFSG.RankThree.OddKernel.OddLift
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
 namespace CFSG.RankThree.GF2n.Stroth80
 
 variable {X : Type} [Group X] [Finite X]
-
-omit [Finite X] in
-private theorem eq_one_of_pow_two_pow_eq_one_of_odd {N : Subgroup X} (hN : Odd (Nat.card N))
-    {z : X} (hz : z ∈ N) {k : ℕ} (h : z ^ 2 ^ k = 1) : z = 1 :=
-  orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes
-    (Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr hN)) (orderOf_dvd_of_pow_eq_one h)
-    (Subgroup.orderOf_dvd_natCard N hz))
 
 omit [Finite X] in
 theorem commute_of_mk_commute_of_odd_center (hZ : Odd (Nat.card (Subgroup.center X))) {g t : X}
@@ -40,7 +34,7 @@ theorem commute_of_mk_commute_of_odd_center (hZ : Odd (Nat.card (Subgroup.center
         _ = 1 := by rw [← sq, ht, mul_one, mul_inv_cancel]
     rw [e, ht, mul_one] at e2
     exact e2
-  have h3 : c = 1 := eq_one_of_pow_two_pow_eq_one_of_odd hZ hc (k := 1) (by simpa using h2)
+  have h3 : c = 1 := eq_one_of_mem_odd_of_pow hZ hc (n := 1) (by simpa using h2)
   calc g * t = c * (t * g) := by rw [hcdef]; group
     _ = t * g := by rw [h3, one_mul]
 
@@ -89,7 +83,7 @@ private theorem exists_isPGroup_map_eq_of_odd_center (hZ : Odd (Nat.card (Subgro
       rw [pow_add, pow_mul, hbj, one_pow]
     rw [hg1, hb1, one_mul] at e
     exact e.symm
-  have h1 : b⁻¹ * g = 1 := eq_one_of_pow_two_pow_eq_one_of_odd hZ hz hpow
+  have h1 : b⁻¹ * g = 1 := eq_one_of_mem_odd_of_pow hZ hz hpow
   rw [inv_mul_eq_one] at h1
   exact h1 ▸ hbA
 

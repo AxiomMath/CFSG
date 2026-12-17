@@ -21,16 +21,16 @@ theorem n4_exists_fixed_of_pow_eq_one_aux {α : Type} [Finite α] {p : ℕ} [hp 
     ∃ x, σ x = x := by
   classical
   have := Fintype.ofFinite α
-  have hmod := Equiv.Perm.card_compl_support_modEq (p := p) (n := 1) (σ := σ)
+  have hmod := Equiv.Perm.card_compl_supportFinset_modEq (p := p) (n := 1) (σ := σ)
     (by rw [pow_one]; exact hσ)
   rw [Nat.card_eq_fintype_card] at hcop
-  have hne : σ.supportᶜ.card ≠ 0 := by
+  have hne : σ.supportFinsetᶜ.card ≠ 0 := by
     intro h0
     rw [h0] at hmod
     have hdvd : p ∣ Fintype.card α := Nat.modEq_zero_iff_dvd.mp hmod.symm
     exact (Nat.Prime.coprime_iff_not_dvd hp.out).mp hcop hdvd
   obtain ⟨x, hx⟩ := Finset.card_pos.mp (Nat.pos_of_ne_zero hne)
-  rw [Finset.mem_compl, Equiv.Perm.mem_support, not_not] at hx
+  rw [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not] at hx
   exact ⟨x, hx⟩
 
 theorem n4_exists_mul_centralizer {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {D H : Subgroup G}

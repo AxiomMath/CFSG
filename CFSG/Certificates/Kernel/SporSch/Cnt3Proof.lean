@@ -24,6 +24,10 @@ public import Mathlib.Tactic.NormNum.Ordinal
 public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Init.Data.List.OfFn
+import CFSG.Mathlib.Algebra.GroupWithZero.Nat
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
 
 public section
 
@@ -88,9 +92,6 @@ theorem condsOK_ag {x y y' : List (Array Nat)} (hx : WAg n x x) (hy : WAg n y y'
 @[expose] def RangeL (n w : Nat) (Ws : List Nat) : Prop :=
   ∀ W ∈ Ws, ∀ q < n, pg w (mask w) W q < n
 
-theorem bAnd_and (a b : Bool) : Bool.rec (motive := fun _ => Bool) false b a = (a && b) := by
-  cases a <;> rfl
-
 theorem rangeL_of_canonL {w : Nat} : ∀ {Ws : List Nat}, canonL n w Ws = true → RangeL n w Ws
   | [], _, W, hW => by simp at hW
   | V :: Ws, h, W, hW => by
@@ -110,11 +111,11 @@ theorem evRK_eq {w : Nat} : ∀ {Ws : List Nat}, RangeL n w Ws →
     have ih := evRK_eq (Ws := Ws) (fun V hV => hW V (List.mem_cons_of_mem _ hV)) _ h1
     change strictN (pg w (mask w) W p) (evRK w Ws) = _ ∧
       strictN (pg w (mask w) W p) (evRK w Ws) < n
-    rw [strictN_val]
+    rw [QMdlK.strictN_q]
     refine ⟨?_, ih.2⟩
     rw [ih.1, List.map_cons]
     change _ = evR (Ws.map (Raw.unpack n w)) ((Raw.unpack n w W)[p]!)
-    rw [Raw.Orb.unpack_get hp]
+    rw [unpack_getT hp]
 
 theorem rangeL_ag {w : Nat} {Ws : List Nat} (hW : RangeL n w Ws) :
     WAg n (Ws.map (Raw.unpack n w)) (Ws.map (Raw.unpack n w)) := fun p hp =>
@@ -126,7 +127,7 @@ theorem evPowK_eq {w : Nat} {Ws : List Nat} (hW : RangeL n w Ws) :
   | e + 1, p, hp => by
     have ih := evPowK_eq hW e p hp
     change strictN (evPowK w Ws e p) (evRK w Ws) = _ ∧ strictN (evPowK w Ws e p) (evRK w Ws) < n
-    rw [strictN_val, evPow, ← ih.1]
+    rw [QMdlK.strictN_q, evPow, ← ih.1]
     exact evRK_eq hW _ ih.2
 
 theorem fixBK_eq {w : Nat} {Ws : List Nat} (hW : RangeL n w Ws) (e : Nat) :
@@ -135,7 +136,7 @@ theorem fixBK_eq {w : Nat} {Ws : List Nat} (hW : RangeL n w Ws) (e : Nat) :
   | [], _ => rfl
   | b :: bs, h => by
     change bAnd(Nat.beq (evPowK w Ws e b) b, fixBK w bs Ws e) = _
-    rw [bAnd_and, fixBK_eq hW e (fun c hc => h c (List.mem_cons_of_mem b hc)),
+    rw [KC.C690.gcBA, fixBK_eq hW e (fun c hc => h c (List.mem_cons_of_mem b hc)),
       (evPowK_eq hW e b (h b List.mem_cons_self)).1]
     simp only [PairNative.fixB, List.all_cons]
     congr 1
@@ -143,13 +144,10 @@ theorem fixBK_eq {w : Nat} {Ws : List Nat} (hW : RangeL n w Ws) (e : Nat) :
 theorem blt_false_iff {a b : Nat} : Nat.blt a b = false ↔ ¬a < b := by
   rw [Bool.eq_false_iff, Ne, Nat.blt_eq]
 
-theorem beq_false_iff {a b : Nat} : Nat.beq a b = false ↔ ¬a = b := by
-  rw [Bool.eq_false_iff, Ne, Nat.beq_eq]
-
 theorem ordB0_eq {w m : Nat} {bs Ws : List Nat} (hW : RangeL n w Ws) (hbs : ∀ b ∈ bs, b < n) :
     ordB0 w bs Ws m = PairNative.ordB bs (Ws.map (Raw.unpack n w)) m := by
   unfold ordB0 PairNative.ordB
-  rw [bAnd_and, fixBK_eq hW m hbs]
+  rw [KC.C690.gcBA, fixBK_eq hW m hbs]
   congr 1
   have key : ∀ d, (bIf(bAnd(Nat.blt (nat_lit 1) d, Nat.beq (Nat.mod m d) (nat_lit 0)),
       bIf(fixBK w bs Ws (Nat.div m d), false, true), true) = true) ↔
@@ -162,7 +160,7 @@ theorem ordB0_eq {w m : Nat} {bs Ws : List Nat} (hW : RangeL n w Ws) (hbs : ∀ 
       (Bool.rec (motive := fun _ => Bool) false (Nat.beq (m % d) 0) (Nat.blt 1 d)) = true) ↔ _
     cases h1 : Nat.blt 1 d <;> cases h2 : Nat.beq (m % d) 0 <;>
       cases h3 : PairNative.fixB bs (Ws.map (Raw.unpack n w)) (m / d) <;>
-      simp only [blt_false_iff, beq_false_iff, Nat.blt_eq, Nat.beq_eq] at h1 h2 <;>
+      simp only [blt_false_iff, nbeq_false, Nat.blt_eq, Nat.beq_eq] at h1 h2 <;>
       simp [h1, h2]
   rw [Bool.eq_iff_iff, Raw.Orb.allN_iff, List.all_eq_true]
   simp only [key, CFSG.Sporadic.Schreier.Native.divParts, List.mem_map, List.mem_filter,
@@ -213,19 +211,8 @@ theorem condsK_eq {w : Nat} {bs XP YP : List Nat} (hX : RangeL n w XP) (hY : Ran
   | [] => rfl
   | (pat, o) :: conds => by
     change bAnd(ordB0 w bs (cnt3.patWK XP YP pat) o, cnt3.condsK w bs XP YP conds) = _
-    rw [bAnd_and, condsK_eq hX hY hbs conds, ordB0_eq (patWK_range hX hY pat) hbs, patWK_map]
+    rw [KC.C690.gcBA, condsK_eq hX hY hbs conds, ordB0_eq (patWK_range hX hY pat) hbs, patWK_map]
     simp only [PairNative.condsOK, List.all_cons]
-
-theorem sum_flatMap_map {α β : Type} (l : List α) (F : α → List β) (g : β → Nat) :
-    ((l.flatMap F).map g).sum = (l.map fun a => ((F a).map g).sum).sum := by
-  induction l with
-  | nil => rfl
-  | cons a l ih =>
-    rw [List.flatMap_cons, List.map_append, List.sum_append, ih, List.map_cons, List.sum_cons]
-
-theorem ofFn_range {α : Type} (m : Nat) (f : Nat → α) :
-    List.ofFn (n := m) (fun k : Fin m => f k.val) = (List.range m).map f := by
-  apply List.ext_getElem <;> simp
 
 theorem levelArr_toList (L : Array Level) (i : Nat) :
     (levelArr L i).toList = (List.range L[i]!.pts.size).map fun k => L[i]!.tr[k]! := by
@@ -277,7 +264,7 @@ theorem cnt3_eq (n w : Nat) (LR TR : Nat → Nat) (bs : List Nat) (m : Nat) (XP 
     cnt3 n w LR TR bs m XP conds k0 = ∑ k1 ∈ Finset.range (rcnt (LR 1)),
       ∑ k2 ∈ Finset.range (rcnt (LR 2)), vv n w LR TR bs m XP conds k0 k1 k2 := by
   unfold cnt3
-  simp only [strictN_val]
+  simp only [QMdlK.strictN_q]
   refine (Tab.foldUp_add (fun k1 => ∑ k2 ∈ Finset.range (rcnt (LR 2)),
     vv n w LR TR bs m XP conds k0 k1 k2) (fun k1 _ s => ?_) 0).trans (Nat.zero_add _)
   exact Tab.foldUp_add (fun k2 => vv n w LR TR bs m XP conds k0 k1 k2)
@@ -349,8 +336,8 @@ theorem word_ag {k0 k1 k2 : Nat} (h0 : k0 < rcnt (LR 0)) (h1 : k1 < rcnt (LR 1))
       (compA n (rawLevels n S base)[2]!.tr[k2]! (idA n)))[p]!]! < n
   have hq1 := q2.2
   have hq0 := q1.2
-  rw [compA_get hpn, compA_get hpn, idA_get hpn, q2.1, q1.1, compA_get hq0, idA_get hq0, q0.1,
-    Raw.Orb.unpack_get hpn, Raw.Orb.unpack_get hq1, Raw.Orb.unpack_get hq0]
+  rw [CertificateChecks.KernelSpor.OddCore.compA_get hpn, CertificateChecks.KernelSpor.OddCore.compA_get hpn, idA_get hpn, q2.1, q1.1, CertificateChecks.KernelSpor.OddCore.compA_get hq0, idA_get hq0, q0.1,
+    unpack_getT hpn, unpack_getT hq1, unpack_getT hq0]
   exact ⟨rfl, q0.2⟩
 
 end Chain

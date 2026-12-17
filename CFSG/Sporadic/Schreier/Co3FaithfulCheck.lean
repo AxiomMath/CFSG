@@ -7,7 +7,7 @@ public meta import CFSG.Sporadic.Schreier.Co3Cert
 public meta import CFSG.Sporadic.Schreier.Co3FaithfulData
 public meta import Certificates.Data.CFSGNative.Co3.Data
 public import CFSG.Sporadic.Schreier.Co3FaithfulCheckInputs
-public import Certificates.Certificate2153
+import Certificates.Kernel.SporSch.Co3.Faith2153
 
 public section
 
@@ -25,11 +25,11 @@ theorem co3Faithful_check :
       pullOK CFSG.Sporadic.Co3.Native.co3Data.rowsB (co3FormWord r)
         (co3FormWord (co3ChainArrs[1]!)[r]!) = true) ∧
     mulRows 22 co3SpanCoeffs co3DiffRows = idRows 22 :=
-  Certificates.certificate2153.1
+  CertificateChecks.KernelSporSch.Co3Faith.facts.1
 
 theorem co3Seed_check :
     powRows 22 CFSG.Sporadic.Co3.Native.co3Data.rowsA 3 = idRows 22 ∧
     powRows 22 CFSG.Sporadic.Co3.Native.co3Data.rowsB 4 = idRows 22 :=
-  Certificates.certificate2153.2
+  CertificateChecks.KernelSporSch.Co3Faith.facts.2
 
 end CFSG.Sporadic.Schreier.Co3

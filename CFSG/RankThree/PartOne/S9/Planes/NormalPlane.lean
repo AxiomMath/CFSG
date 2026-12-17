@@ -6,6 +6,7 @@ import CFSG.GroupTheory.SteinbergBKOddNoncyclicRankTwo
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -20,7 +21,7 @@ theorem exists_normal_plane {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {Q : Type*}
       Nat.card V = p ^ 2 ∧ V.Normal ∧ ∀ v ∈ V, ∀ g : Q, ⁅v, g⁆ ∈ U := by
   have hpF : Fact p.Prime := ⟨hp⟩
   let S : Set (Subgroup Q) := {B | B.Normal ∧ IsElementaryAbelian p B}
-  have hbot : (⊥ : Subgroup Q) ∈ S := ⟨inferInstance, (isElementaryAbelian_iff p _).2
+  have hbot : (⊥ : Subgroup Q) ∈ S := ⟨inferInstance, (PartTwo.Sec21.FF79.isElementaryAbelian_iff p _).2
     ⟨fun x hx y hy => by rw [mem_bot.1 hx, mem_bot.1 hy], fun x hx => by
       rw [mem_bot.1 hx, one_pow]⟩⟩
   obtain ⟨E, hEmax⟩ := S.toFinite.exists_maximal ⟨⊥, hbot⟩
@@ -51,7 +52,7 @@ theorem exists_normal_plane {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {Q : Type*}
       htors x (mem_centralizer_iff.2 fun h hh => (mem_center_iff.1 (hEc hh) x).symm) hx
     obtain ⟨B, hBe, hBc⟩ := CFSG.GroupTheory.SteinbergBK.odd_noncyclic_pgroup_rank_two
       (p := p) (hp.odd_of_ne_two hp2) hQ hnc
-    have hBE : B ≤ E := fun x hx => hall x (((isElementaryAbelian_iff p B).1 hBe).2 x hx)
+    have hBE : B ≤ E := fun x hx => hall x (((PartTwo.Sec21.FF79.isElementaryAbelian_iff p B).1 hBe).2 x hx)
     have := Subgroup.card_le_of_le hBE
     omega
   have hE0 : E ≠ ⊥ := by
@@ -76,18 +77,18 @@ theorem exists_normal_plane {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {Q : Type*}
     omega
   obtain ⟨b, hbE, hbU, -, B, hBn, hUB, hBE, hbB, hform, hcomm⟩ :=
     CFSG.SectionRank.Ccomm.exists_central_extension hQ hUlt
-  have hbp : b ^ p = 1 := ((isElementaryAbelian_iff p E).1 hEe).2 b hbE
+  have hbp : b ^ p = 1 := ((PartTwo.Sec21.FF79.isElementaryAbelian_iff p E).1 hEe).2 b hbE
   have hBeq : B = zpowers (y : Q) ⊔ zpowers b := by
     apply le_antisymm
     · intro x hx
       obtain ⟨k, a, ha, rfl⟩ := hform x hx
-      exact mul_mem (mem_sup_right ((zpowers b).zpow_mem (mem_zpowers b) k)) (mem_sup_left ha)
+      exact mul_mem (Subgroup.mem_sup_right ((zpowers b).zpow_mem (mem_zpowers b) k)) (Subgroup.mem_sup_left ha)
     · exact sup_le hUB.le (zpowers_le.2 hbB)
   have hBcard : Nat.card B = p ^ 2 := by
     rw [hBeq, card_sup_zpowers hp _ hbp hbU
       (fun e he => (mem_center_iff.1 (hUle he) b).symm), hUcard]
     ring
-  exact ⟨zpowers (y : Q), B, hUB.le, hUcard, hUle, isElementaryAbelian_of_le hBE hEe, hBcard,
+  exact ⟨zpowers (y : Q), B, hUB.le, hUcard, hUle, Quasithin.BlueprintB2.isElementaryAbelian_of_le hBE hEe, hBcard,
     hBn, hcomm⟩
 
 end CFSG.RankThree.PartOne.Planes

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.RonanH164Gen
 public import CFSG.Quasithin.Background.RonanH164Vocab
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -11,8 +12,6 @@ namespace CFSG.Quasithin.RonanH163
 
 open CFSG.Open CFSG.Quasithin CFSG.Monster.Code CFSG.Quasithin.RonanH143 CFSG.Quasithin.H.Mathieu
   CFSG.Quasithin.H.ModChk CFSG.Quasithin.H.Mathieu.H16Pf
-
-theorem ftcw_c5_lt : ∀ a ∈ c5, a < 2 ^ 10 := by decide +kernel
 
 theorem ftcw_basis_mem : ∀ a ∈ c5, a ∈ combos c5 := by decide +kernel
 
@@ -32,22 +31,14 @@ theorem ftcw_pattern : ∀ e0 : Fin 2, ∀ e1 : Fin 2, ∀ e2 : Fin 2, ∀ e3 : 
       actC10 (koArr t) 10 = 10 ^^^ (e2 : ℕ) ∧ actC10 (koArr t) 6 = 6 ^^^ (e3 : ℕ) := by
   decide +kernel
 
-theorem ftcw_koPerm_zero : koPerm 0 = 1 := by
-  have h : ∀ i : Fin 24, koPerm 0 i = i := by decide +kernel
-  exact Equiv.ext fun i => h i
-
 theorem ftcw_koElt_zero : koElt 0 = 1 := by
   apply Subtype.ext
-  exact ftcw_koPerm_zero
-
-theorem ftcw_xor4 (A B x y : ℕ) : (A ^^^ B) ^^^ (x ^^^ y) = (A ^^^ x) ^^^ (B ^^^ y) := by
-  rw [Nat.xor_assoc A B (x ^^^ y), ← Nat.xor_assoc B x y, Nat.xor_comm B x,
-    Nat.xor_assoc x B y, ← Nat.xor_assoc A x (B ^^^ y)]
+  exact CFSG.Quasithin.H.Mathieu.H16Pf.koPerm_zero
 
 theorem ftcw_xorLin_sub (a : Array ℕ) (x y : ℕ) :
     actC10 a (x ^^^ y) ^^^ (x ^^^ y) = (actC10 a x ^^^ x) ^^^ (actC10 a y ^^^ y) := by
   rw [xorLin_actC10 a x y]
-  exact ftcw_xor4 _ _ _ _
+  exact xor_xor_xor _ _ _ _
 
 theorem ftcw_F1_all (a : Array ℕ) (ha : ∀ x ∈ c5, actC10 a x ^^^ x ∈ combos c1) :
     ∀ m ∈ combos c5, actC10 a m ^^^ m ∈ combos c1 := by
@@ -59,9 +50,6 @@ theorem ftcw_F1_all (a : Array ℕ) (ha : ∀ x ∈ c5, actC10 a x ^^^ x ∈ com
     show actC10 a (x ^^^ y) ^^^ (x ^^^ y) ∈ combos c1
     rw [ftcw_xorLin_sub a x y]
     exact xor_mem_combos c1 hx hy
-
-theorem ftcw_inv_self (m : ℕ) : (toW 10 m)⁻¹ = toW 10 m :=
-  inv_eq_of_mul_eq_one_right ((toW_xor 10 m m).symm.trans (by rw [Nat.xor_self]; exact toW_zero 10))
 
 theorem ftcw_mem_X {g : MulAut W10} (hg : g ∈ rImg R fixO) : ∃ t : Fin 16, g = R (koElt t) := by
   obtain ⟨k, hk, rfl⟩ :=
@@ -80,7 +68,7 @@ theorem ftcw_clause1 : ∀ g : MulAut W10, g ∈ rImg R fixO → ∀ x : W10, x 
   have hF : toW 10 (actC10 (koArr t) m ^^^ m) ∈ maskSub 10 c1 :=
     toW_mem_maskSub (n := 10) (l := c1) (ftcw_F1_all (koArr t) (ftcw_F1 t) m hm)
   have e2 : R (koElt t) (toW 10 m) * (toW 10 m)⁻¹ = toW 10 (actC10 (koArr t) m ^^^ m) := by
-    rw [R_ko, ftcw_inv_self]
+    rw [R_ko, RonanH154.ftc_inv_self]
     exact (toW_xor 10 (actC10 (koArr t) m) m).symm
   exact (congrArg (fun y : W10 => y ∈ maskSub 10 c1) e2).mpr hF
 
@@ -92,7 +80,7 @@ theorem ftcw_clause3 : ∀ g : MulAut W10, g ∈ rImg R fixO →
     intro m hm
     have h : R (koElt t) (toW 10 m) = toW 10 m :=
       hfix (toW 10 m) (toW_mem_maskSub (n := 10) (l := c5) hm)
-    exact toW_inj (actC10_lt _ m) (combos_lt (n := 10) ftcw_c5_lt m hm)
+    exact toW_inj (actC10_lt _ m) (combos_lt (n := 10) CFSG.Quasithin.RonanH163.mask_lt_c5 m hm)
       ((R_ko t m).symm.trans h)
   have ht : t = 0 := ftcw_faithful t hm
   subst ht

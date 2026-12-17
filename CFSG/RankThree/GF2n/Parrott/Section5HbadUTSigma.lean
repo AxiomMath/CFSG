@@ -17,6 +17,9 @@ public import CFSG.Quasithin.Vol2.Ch11StatementsInputsAS3
 public import CFSG.Quasithin.Vol2.E2TenEight
 public import CFSG.RankThree.GF2n.Parrott.ZFusionControl
 public import CFSG.RankThree.Holt.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Certificates.Data.ParrottSpin
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -36,16 +39,6 @@ set_option quotPrecheck false in
 local notation "tA" => (⟨t, t_mem_A⟩ : A45)
 set_option quotPrecheck false in
 local notation "uA" => (⟨u, u_mem_A⟩ : A45)
-
-private theorem zmod2_eq_one_of_ne_zero {x : ZMod 2} (hx : x ≠ 0) : x = 1 := by
-  have h : x = 0 ∨ x = 1 := by revert x; decide
-  rcases h with h | h
-  · exact absurd h hx
-  · exact h
-
-private theorem V_add_self (v : V) : v + v = 0 := by
-  funext i
-  exact CharTwo.add_self_eq_zero (v i)
 
 private theorem hbad_fix_of_factors (U S : Mat8) (hSU : S * U = U * S)
     (m : V)
@@ -70,7 +63,7 @@ private theorem hbad_fix_of_factors (U S : Mat8) (hSU : S * U = U * S)
     rw [e2, e1]
     exact hsum
   have hYY : (m + S *ᵥ m + S *ᵥ (S *ᵥ m)) + (m + S *ᵥ m + S *ᵥ (S *ᵥ m)) = 0 :=
-    V_add_self _
+    v_add_self _
   have hstep : U *ᵥ (m + S *ᵥ m + S *ᵥ (S *ᵥ m)) =
       (U *ᵥ (m + S *ᵥ m + S *ᵥ (S *ᵥ m)) + (m + S *ᵥ m + S *ᵥ (S *ᵥ m))) +
         (m + S *ᵥ m + S *ᵥ (S *ᵥ m)) := by
@@ -108,7 +101,7 @@ private theorem hbad_mul_conj_eq (h : Tim79a.ParrottHyp z) (P : GL8)
     have hcomm : a * c = c * a := (commute_iff_hbadCoord (z := z) D h P hP ha hc).mpr hb
     rw [hcomm]; group
   · rw [ite_eq_right hb]
-    have hb1 : b (hbadCoord h P a) (hbadCoord h P c) = 1 := zmod2_eq_one_of_ne_zero hb
+    have hb1 : b (hbadCoord h P a) (hbadCoord h P c) = 1 := zmod_two_eq_one hb
     have h2 : a * c * a⁻¹ = z * c := by
       have h3 := congrArg (fun t => t * c)
         (commutator_eq_z_of_hbadCoord (z := z) D h P hP ha hc hb1)
@@ -359,7 +352,7 @@ theorem conj_mul_inv_mul_of_utA (h : Tim79a.ParrottHyp z) (P : GL8)
     have hmw : m + w = U *ᵥ m := by
       calc m + w = m + (U *ᵥ m + m) := rfl
         _ = (m + m) + U *ᵥ m := by simp only [add_comm, add_left_comm]
-        _ = 0 + U *ᵥ m := by rw [V_add_self]
+        _ = 0 + U *ᵥ m := by rw [v_add_self]
         _ = U *ᵥ m := zero_add _
     rw [b, hmw, hqU, hqw, add_zero]
     exact CharTwo.add_self_eq_zero (q m)
@@ -387,7 +380,7 @@ theorem conj_mul_inv_mul_of_utA (h : Tim79a.ParrottHyp z) (P : GL8)
   have hcx21 : hbadCoord h P (x2 * x1) = w := by
     rw [hbadCoord_mul (z := z) h P hx2J hx1J, hcx2, hcx1]
     calc S *ᵥ (S *ᵥ w) + S *ᵥ w
-        = S *ᵥ (S *ᵥ w) + S *ᵥ w + w + w := by rw [add_assoc, V_add_self, add_zero]
+        = S *ᵥ (S *ᵥ w) + S *ᵥ w + w + w := by rw [add_assoc, v_add_self, add_zero]
       _ = w := by rw [hsum, zero_add]
   have hbf : b (hbadCoord h P k₁) (hbadCoord h P x2) = b m (S *ᵥ w) := by
     rw [hc₁, hcx2, spinB_invariant hbadS m (S *ᵥ w)]

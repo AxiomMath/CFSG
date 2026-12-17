@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.BlockFactorInvolutions
 public import CFSG.LocalAnalysis.ComponentClassification.OrbitBlockConjugation
 public import CFSG.LocalAnalysis.ComponentClassification.MappedCenter
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -27,7 +28,7 @@ theorem centralizes {G : Type*} [Group G] [Finite G]
     exact Subgroup.commutator_eq_bot_iff_le_centralizer.mp
       (UniversalOrbitBlock.block_commutes component heven huniversal factor (hsubset hfactor) unused hunused
         (by intro heq; subst factor; exact hnot hfactor))
-  · exact (MappedCenter.centralizes (UniversalOrbitBlock.generated component)).trans
+  · exact (center_map_le_centralizer (UniversalOrbitBlock.generated component)).trans
       (Subgroup.centralizer_le (CommutingComponentFamily.factor_le _ unused hunused))
 
 theorem odd {G : Type*} [Group G] [Finite G]

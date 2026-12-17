@@ -111,7 +111,7 @@ theorem false_of_pump_diagonal (hI : Phase1Inputs) (hA7 : TwoA7RankOne) {G : Typ
     (diagonalTransfer_typU hI.griess hI.schur q₀) ↥T ↥M h.hT.2.2 hMq2 h.hTypU
       ⟨eZ0.symm⟩ P hPP hSLquot c0 hordc0 hc0P hPcent hc0Z
   have hSL' : HarrisLit.IsSLTwoOver q₀ ↥(P.map M.subtype) :=
-    isSLTwoOver_of_mulEquiv
+    isSLTwoOver_of_iso
       (Subgroup.equivMapOfInjective P M.subtype M.subtype_injective) hPSL
   have hc_ord : orderOf ((c0 : ↥M) : G) = 2 := by
     rw [Subgroup.orderOf_coe]

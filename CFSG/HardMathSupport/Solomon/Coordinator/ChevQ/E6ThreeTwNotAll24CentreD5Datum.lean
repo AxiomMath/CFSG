@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwNotAll24CentreD5Recog
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.CompsPTwoDMainG
+import CFSG.Shared.RankThree.Lattice.SteinbergBIGenOrbitMaps
 
 public section
 
@@ -125,9 +126,9 @@ theorem strongModel_of_datum_core_gen {τ : Tag}
         D.orbitY (thetaOrbit D.θ (b j)) c = rootSL2 τ L (b j) (vSL (c : L)) := by
     intro j hj c
     refine ⟨?_, ?_⟩
-    · rw [GenFixedRootDatum.orbitX, orbitMap_single D (hcard1 j hj), hroot1 j hj, map_uSL']
+    · rw [GenFixedRootDatum.orbitX, Timmesfeld.LangTorus.orbitMap_of_orbitCard_one D (hcard1 j hj), hroot1 j hj, map_uSL']
       rfl
-    · rw [GenFixedRootDatum.orbitY, orbitMap_single D (hcard1 j hj), hroot1 j hj, map_vSL']
+    · rw [GenFixedRootDatum.orbitY, Timmesfeld.LangTorus.orbitMap_of_orbitCard_one D (hcard1 j hj), hroot1 j hj, map_vSL']
       rfl
   have hXeqf : ∀ c : ↥(D.orbitField (thetaOrbit D.θ (b a0))),
       D.orbitX (thetaOrbit D.θ (b a0)) c =
@@ -461,7 +462,7 @@ theorem strongModel_of_dClassTwistedG (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 
     have h := hCart (ε.symm j) (ε.symm k)
     rw [Equiv.apply_symm_apply, Equiv.apply_symm_apply] at h
     rw [← h]
-    exact (CompsPTwoDBase.corootPair_eq_iform (hbroot j)
+    exact (StandardType.LangRat.langRatCI_corootPair_eq_iform (hbroot j)
       (hsl _ (simpleRoots_subset (ε.symm j).2)) _).symm
   have hrange : Set.range (fun j : Fin m => (ε.symm j : Fin τ.rank → ℤ)) =
       ((simpleRoots (componentRoots (rootCharHom a) i) : Finset (Fin τ.rank → ℤ)) :

@@ -144,10 +144,6 @@ theorem k0Kac_facts
   · exact facts_E8
   · exact facts_F4
 
-theorem k0Kac_marks_length (T : GGKacType) :
-    (k0DiagOf T).marks.length = (absTag T).rank + 1 := by
-  cases T <;> rfl
-
 theorem k0Kac_θ
     (T : GGKacType) (j : Fin (absTag T).rank) :
     (k0Kac T).θ j = ((k0DiagOf T).marks.getD (j.val + 1) 0 : ℤ) := by
@@ -161,17 +157,6 @@ private theorem extRoot_idxNode_succ {τ : Tag} (K : KacData τ) (j : Fin τ.ran
     K.extRoot (idxNode (j.val + 1)) = Pi.single j 1 := by
   simp [idxNode, KacData.extRoot]
 
-private theorem sum_theta_smul_single {τ : Tag} (θ : Fin τ.rank → ℤ) :
-    (∑ j : Fin τ.rank, θ j • (Pi.single j 1 : Fin τ.rank → ℤ)) = θ := by
-  funext k
-  rw [Finset.sum_apply]
-  rw [Finset.sum_eq_single k]
-  · simp
-  · intro b _ hb
-    simp [hb]
-  · intro h
-    exact absurd (Finset.mem_univ k) h
-
 private theorem sum_marks_smul_extRoot {τ : Tag} (K : KacData τ) (m : ℕ → ℤ)
     (hm0 : m 0 = 1) (hmj : ∀ j : Fin τ.rank, m (j.val + 1) = K.θ j) :
     (∑ i : Fin (τ.rank + 1), m i.val • K.extRoot (idxNode i.val)) = 0 := by
@@ -179,7 +164,7 @@ private theorem sum_marks_smul_extRoot {τ : Tag} (K : KacData τ) (m : ℕ → 
   have hk : ∀ j : Fin τ.rank, K.extRoot (idxNode (j.val + 1)) = Pi.single j 1 :=
     fun j => extRoot_idxNode_succ K j
   simp only [Fin.val_zero, hm0, Fin.val_succ, hmj, extRoot_idxNode_zero]
-  rw [one_smul, Finset.sum_congr rfl (fun j _ => by rw [hk j]), sum_theta_smul_single]
+  rw [one_smul, Finset.sum_congr rfl (fun j _ => by rw [hk j]), pnx_sum_single]
   exact neg_add_cancel K.θ
 
 private theorem sigma_injective {τ : Tag} (K : KacData τ) {v : WeylGroup τ} {σ : ℕ → ℕ}

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Thm13_10.Ba
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Thm13_10.SwapLemmas
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps128Main
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Thm14_5.O4PlusUnique
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -41,7 +42,7 @@ theorem exists_o4Plus_of_swapping {W : Type} [CommGroup W] [Finite W]
   let H : Subgroup (MulAut W) := ⨆ X ∈ conjSet L Y, X
   have hH : H = ⨆ X ∈ conjSet L Y, X := rfl
   have hHK : H = L ⊔ K := by
-    rw [hH, iSup_conjSet_eq_biSup_conj]
+    rw [hH, Thm14_5.iSup_conjSet_eq]
     exact iSup_conj_eq_of_swap hcL hcK haL haK hne rfl hXn hsw
   rcases w4Lem12_8_holds W hW Y hO2 hB L hcL H hH with
     h1 | ⟨hsum, -⟩ | ⟨R, e, hRY, hsumR, hLR, hnatR, hme, hde⟩
@@ -55,8 +56,8 @@ theorem exists_o4Plus_of_swapping {W : Type} [CommGroup W] [Finite W]
     obtain ⟨-, -, -, hn, -, -⟩ := h_facts hcL hH
     have hYle : Y ≤ stabSub C := by
       rw [hC]
-      exact le_stabSub_fixV hn
-    have hLmem : L ∈ conjSet L Y := ⟨1, Y.one_mem, (Asc81c.Pf.map_conj_one L).symm⟩
+      exact H13.NQRigid.le_stabSub_fixV hn
+    have hLmem : L ∈ conjSet L Y := ⟨1, Y.one_mem, (map_conj_one_mulAut L).symm⟩
     have hKmem : K ∈ conjSet L Y := by
       obtain ⟨g, hg, hgK⟩ := hsw
       exact ⟨g, hg, hgK⟩
@@ -71,7 +72,7 @@ theorem exists_o4Plus_of_swapping {W : Type} [CommGroup W] [Finite W]
       refine commSub_le_of_invariant ?_
       intro k hk w hw
       rw [← commV_eq_commSub] at hw ⊢
-      exact B69.commV_invariant_of_commute (fun l hl => (hcommKL l hl k hk).symm) w hw
+      exact SmithB57.commV_inv_of_comm (fun l hl => (hcommKL l hl k hk).symm) w hw
     have hDK : commSub (commSub (⊤ : Subgroup W) L) K ≤ commV K := by
       rw [commV_eq_commSub]
       exact commSub_mono le_top le_rfl
@@ -92,7 +93,7 @@ theorem exists_o4Plus_of_swapping {W : Type} [CommGroup W] [Finite W]
       have h := (Subgroup.map_eq_bot_iff _).mp hmap
       rwa [QuotientGroup.ker_mk'] at h
     have hCfix : C ≤ fixV K := by
-      rw [hC, hHK, Asc81c.Pf.fixV_sup]
+      rw [hC, hHK, RankThree.S4Free.Stell.fixV_sup_eq_inf]
       exact inf_le_right
     have hJstab : StableUnder K (commSub (⊤ : Subgroup W) L) := by
       refine stableUnder_commSub ?_ (fun x _ u _ => Subgroup.mem_top u)
@@ -109,7 +110,7 @@ theorem exists_o4Plus_of_swapping {W : Type} [CommGroup W] [Finite W]
     refine ⟨R, hRY, hsumR, hLR, ?_, ?_⟩
     · rwa [he2] at hnatR
     ·
-      have hRmem : R ∈ conjSet R Y := ⟨1, Y.one_mem, (Asc81c.Pf.map_conj_one R).symm⟩
+      have hRmem : R ∈ conjSet R Y := ⟨1, Y.one_mem, (map_conj_one_mulAut R).symm⟩
       refine Set.eq_singleton_iff_unique_mem.mpr ⟨hRmem, ?_⟩
       intro X hX
       obtain ⟨y, hy, rfl⟩ := hX

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.A6S13821L32HatKN
 public import CFSG.Quasithin.H13.A6S13821L32HatBound
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -40,7 +42,7 @@ theorem centralizer_inf_K_le {H K : Subgroup G} (hK : K ∈ cComp H)
       _ = π kn * π u := by rw [h3, inv_one, one_mul]
   have hkn1 : π kn = 1 := by
     have : π kn ∈ (⊥ : Subgroup SL3.S) := by
-      rw [← L32HatSL3.center_S_eq_bot]
+      rw [← CFSG.Quasithin.H13.L32A.C.sl3_center_eq_bot]
       exact hcen
     exact Subgroup.mem_bot.mp this
   exact (hker kn).mp hkn1
@@ -77,7 +79,7 @@ theorem R_le_K_mul_Q {S : Setting4 G T L V}
   have hKH : K ≤ H := le_of_mem_cComp hK
   have hL1H : S.L1 ⊔ T ≤ H := hH.1.1
   have hTH : T ≤ H := le_sup_right.trans hL1H
-  have hTsylH : IsSylowTwoOf T H := isSylowTwoOf_of_quasithinIsSylowTwo S.h13.sylow hTH
+  have hTsylH : IsSylowTwoOf T H := isSylowTwoOf_of_isSylowTwo S.h13.sylow hTH
   have hP' : IsPSL 3 2 1 (L32A.cStar K) := IsPSL.of_mulEquiv (L32A.C.cStarEquiv K).symm hP
   have hdec := H_le_K_mul_N h139 h37 h38 h1334 hS hhat hH hK hKn hP hHK
   have hcentral := centralizer_inf_K_le hK hKn hP' hTsylH
@@ -207,7 +209,7 @@ theorem image_is_parabolic {H K M T : Subgroup G} (hK : K ∈ cComp H)
     have hMN : M ≤ Subgroup.normalizer ((pCoreOf 2 K : Subgroup G) : Set G) :=
       hMK.trans (Subgroup.le_normalizer.trans (normalizer_le_normalizer_pCoreOf 2 K))
     have hsup : Group.IsSolvable ↥(pCoreOf 2 K ⊔ M) :=
-      CFSG.Quasithin.C126.isSolvable_sup_of_le_normalizer' hMN hNs hsolv
+      RankThree.PartTwo.Sec6.isSolvable_sup_of_le_normalizer hMN hNs hsolv
     have hKsolv : Group.IsSolvable ↥K := by
       have hKs' : K ≤ pCoreOf 2 K ⊔ M := by
         rw [sup_comm]
@@ -270,7 +272,7 @@ theorem relIndex_le_four {S : Setting4 G T L V}
   have hKH : K ≤ H := le_of_mem_cComp hK
   have hL1H : S.L1 ⊔ T ≤ H := hH.1.1
   have hTH : T ≤ H := le_sup_right.trans hL1H
-  have hTsylH : IsSylowTwoOf T H := isSylowTwoOf_of_quasithinIsSylowTwo S.h13.sylow hTH
+  have hTsylH : IsSylowTwoOf T H := isSylowTwoOf_of_isSylowTwo S.h13.sylow hTH
   have hP' : IsPSL 3 2 1 (L32A.cStar K) := IsPSL.of_mulEquiv (L32A.C.cStarEquiv K).symm hP
   obtain ⟨π, hπ, hker, hD⟩ := exists_pi_sl3 hK hKn hTsylH hP'
   have hL0K : l0 L ≤ K := S.l0_le_of_hat h139 h37 h38 hhat hH hK hKn hP
@@ -365,7 +367,7 @@ theorem relIndex_le_four {S : Setting4 G T L V}
   set A : Subgroup G := (S.L1 ⊔ T) ⊔ Q with hAdef
   have hAsolv : Group.IsSolvable ↥A := by
     have hTN : S.L1 ⊔ T ≤ Subgroup.normalizer (Q : Set G) := hL1H.trans hHNQ
-    have := CFSG.Quasithin.C126.isSolvable_sup_of_le_normalizer' hTN hQsolv hLsolv
+    have := RankThree.PartTwo.Sec6.isSolvable_sup_of_le_normalizer hTN hQsolv hLsolv
     rw [hAdef, sup_comm]
     exact this
   have hA_L1 : ∀ m ∈ S.L1, m ∈ A := fun m hm => Subgroup.mem_sup_left (Subgroup.mem_sup_left hm)

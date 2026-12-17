@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.AschTight.S1916WrAut
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -38,7 +39,7 @@ theorem WrData.eq_of_comm {P B : Subgroup G} {a c b : G} (h : WrData P a c b B) 
     rw [← h3, mul_assoc, mul_inv_cancel, mul_one]
   have hcardinf : Nat.card ↥(B ⊓ H) ≤ orderOf a :=
     (Subgroup.card_le_of_le hinf).trans (by rw [Nat.card_zpowers, h.ord_ac])
-  have h1 := card_sup_mul_card_inf (A := B) (C := H) (hHP.trans hBN)
+  have h1 := card_sup_mul_card_inf_ch62 (A := B) (C := H) (hHP.trans hBN)
   have h2 : Nat.card ↥(B ⊔ H) ≤ Nat.card P := Subgroup.card_le_of_le (sup_le h.BP hHP)
   rw [h.card_B] at h1 hcard
   rw [h.card_P] at h2

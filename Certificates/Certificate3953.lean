@@ -10,10 +10,10 @@ namespace CertificateChecks.Batch3953
 
 open CFSG.GH74.Filter.Lie
 
-private theorem witnessF4five_check_0 : witnessF4five.check = true := by
+public theorem witnessF4five_check_0 : witnessF4five.check = true := by
   decide +kernel
 
-private theorem witnessE6five_check_1 : witnessE6five.check = true := by
+public theorem witnessE6five_check_1 : witnessE6five.check = true := by
   decide +kernel
 
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley in
@@ -61,12 +61,12 @@ theorem pairFree_eq (τ : Tag) (α β : Fin τ.rank → ℤ) : pairFree τ α β
     simp only [pfBody, pfBodyL, decide_vec_eq]
   rw [h1, all_range_getD, h2, pairFreeL]
 
-private theorem witnessE7five_check_2 : witnessE7five.check = true := by
+public theorem witnessE7five_check_2 : witnessE7five.check = true := by
   unfold SepWitness.check
   simp only [pairFree_eq]
   decide +kernel
 
-private theorem witnessE8five_check_3 : witnessE8five.check = true := by
+public theorem witnessE8five_check_3 : witnessE8five.check = true := by
   unfold SepWitness.check
   simp only [pairFree_eq]
   decide +kernel

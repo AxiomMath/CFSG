@@ -14,11 +14,11 @@ open Equiv
 private theorem cycle_type
     {X : Type*} [Fintype X] [DecidableEq X] (hX : Fintype.card X = 6)
     (g : Perm X) (hg : g ^ 2 = 1) (hsign : g.sign = 1) (hne : g ≠ 1) :
-    g.cycleType = {2, 2} ∧ g.support.card = 4 := by
+    g.cycleType = {2, 2} ∧ g.supportFinset.card = 4 := by
   have hfix := EvenSixInvolution.fixed_card_eq_two_of_ne_one hX g hg hsign hne
-  have hle : g.support.card ≤ 6 := by simpa only [hX] using Finset.card_le_univ g.support
+  have hle : g.supportFinset.card ≤ 6 := by simpa only [hX] using Finset.card_le_univ g.supportFinset
   rw [Nat.card_eq_fintype_card, Perm.card_fixedPoints, g.sum_cycleType, hX] at hfix
-  have hs : g.support.card = 4 := by omega
+  have hs : g.supportFinset.card = 4 := by omega
   have hc := Perm.cycleType_of_pow_prime_eq_one hg
   have hh := congrArg Multiset.sum hc
   rw [g.sum_cycleType, hs, Multiset.sum_replicate, nsmul_eq_mul] at hh
@@ -38,7 +38,7 @@ theorem exists_even_conjugator
   let a' : alternatingGroup X := ⟨a, Perm.mem_alternatingGroup.mpr haeven⟩
   let b' : alternatingGroup X := ⟨b, Perm.mem_alternatingGroup.mpr hbeven⟩
   have hc : IsConj a' b' := alternatingGroup.isConj_of
-    (Perm.isConj_of_cycleType_eq (hat.trans hbt.symm)) (by change a.support.card + 2 ≤ _; omega)
+    (Perm.isConj_of_cycleType_eq (hat.trans hbt.symm)) (by change a.supportFinset.card + 2 ≤ _; omega)
   obtain ⟨c, hc⟩ := isConj_iff.mp hc
   exact ⟨c.val, Perm.mem_alternatingGroup.mp c.property, congrArg Subtype.val hc⟩
 

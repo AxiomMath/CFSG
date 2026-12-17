@@ -3,6 +3,7 @@ module
 public import CFSG.CharacterTheory.Wreathed.OriginalAllPrimeSec11Model
 public import CFSG.LocalAnalysis.ABGTheoremB.TotallyInverted.FinalInputsSection
 public import CFSG.CharacterTheory.Wreathed.OriginalAllPrimeTIFactsModel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -39,7 +40,7 @@ theorem map_le_and_card (hφ : TIFacts.IsModelMap σ φ M y) (hJ : σ.IsLayerCom
     (Q.subgroupOf σ.N).map φ ≤ M ∧ Nat.card ((Q.subgroupOf σ.N).map φ) = Nat.card Q := by
   refine ⟨?_, hφ.card_map hJ hQJ⟩
   rw [← hφ.map_J hJ]
-  exact Subgroup.map_mono (TIFacts.subgroupOf_mono_of_le hQJ σ.N)
+  exact Subgroup.map_mono (subgroupOf_mono_of_le hQJ σ.N)
 
 theorem isCyclic_of_le_centralizer_of_model [Finite G] (hφ : TIFacts.IsModelMap σ φ M y)
     (hJ : σ.IsLayerComplement J) {q : ℕ}

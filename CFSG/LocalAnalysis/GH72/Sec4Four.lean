@@ -4,6 +4,11 @@ public import CFSG.LocalAnalysis.GH72.Sec4FourFactor
 import CFSG.LocalAnalysis.GH72.G3aOdd
 import CFSG.LocalAnalysis.GH72.Sec2
 public import CFSG.LocalAnalysis.GH72.Sec4Induction
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.GroupTheory.PCore.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -11,9 +16,7 @@ namespace CFSG.GH72
 
 open Subgroup CFSG.ABGLocalTools
 open CFSG.GorensteinWalter (twoResidualOf)
-open CFSG.CGT.Foote81L6 (mem_sup_iff_of_le_normalizer le_normalizer_of_comm
-  card_sup_of_le_normalizer)
-open CFSG.CGT.Foote81L6.TStruct (IsFourIn isElemAbelian_two_iff)
+open CFSG.CGT.Foote81L6.TStruct (IsFourIn)
 
 section Assembly
 
@@ -51,7 +54,7 @@ theorem mem_normalizer_of_odd_of_le_sup {T₁ T₂ A : Subgroup Y} (hT₁₂ : T
     · have := hV₁
       have := hV₂
       have hcard : Nat.card (T₁ ⊔ T₂ : Subgroup Y) = 16 := by
-        rw [card_sup_of_le_normalizer (le_normalizer_of_comm fun x hx y hy =>
+        rw [inv_card_sup (le_normalizer_of_elementwise_commute fun x hx y hy =>
             mem_centralizer_iff.1 (hTc hy) x hx) hT₁₂, IsKleinFour.card_four (G := ↥T₁),
           IsKleinFour.card_four (G := ↥T₂)]
       have heq : A = T₁ ⊔ T₂ := eq_of_le_of_card_ge hAT (by rw [hcard, hA.2])
@@ -98,7 +101,7 @@ theorem exists_normal_factors_of
   have hTL₂' : (T₁ ⊔ T₂) ⊓ L₂ = T₂ :=
     hL₂syl.eq_of_le (le_inf le_sup_right hTL₂) inf_le_right (hTp.to_le inf_le_left)
   have hJ12 : J ≤ normalizer ((L₁ ⊓ L₂ : Subgroup Y) : Set Y) := fun g hg =>
-    mem_normalizer_inf_of_mem (hJL₁ hg) (hJL₂ hg)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hJL₁ hg) (hJL₂ hg)
   have hsyl12 := hT.inf_of_le_normalizer (inf_le_left.trans hL₁J) hJ12
   have hbot12 : (T₁ ⊔ T₂) ⊓ (L₁ ⊓ L₂) = ⊥ := by
     rw [eq_bot_iff]
@@ -118,7 +121,7 @@ theorem exists_normal_factors_of
     eq_bot_of_odd_of_le_normalizer hO hKJ hJ12 (odd_card_of_isSylowOf_bot hsyl12)
   have hcomm : L₂ ≤ centralizer (L₁ : Set Y) :=
     le_centralizer_of_le_normalizer_of_inf_eq_bot hL₂J hL₁J hJL₂ hJL₁ (by rwa [inf_comm])
-  have hJL : J ≤ normalizer ((L₁ ⊔ L₂ : Subgroup Y) : Set Y) := le_normalizer_sup hJL₁ hJL₂
+  have hJL : J ≤ normalizer ((L₁ ⊔ L₂ : Subgroup Y) : Set Y) := Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hJL₁ hJL₂
   have hTL : T₁ ⊔ T₂ ≤ L₁ ⊔ L₂ := sup_le_sup hTL₁ hTL₂
   have hFr := le_sup_inf_normalizer_of_isSylowOf (sup_le hL₁J hL₂J) hJL
     (hT.of_le hTL (sup_le hL₁J hL₂J))
@@ -141,7 +144,7 @@ theorem exists_normal_factors_of
     intro x hx
     have hx' : g * x * g⁻¹ ∈ J := mul_mem (mul_mem hgJ hx) (inv_mem hgJ)
     obtain ⟨l, hl, m, hm, hlm⟩ :=
-      (mem_sup_iff_of_le_normalizer (inf_le_left.trans hJL)).1 (hJA' hx')
+      (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (inf_le_left.trans hJL)).1 (hJA' hx')
     have hl' : g⁻¹ * l * g ∈ L₁ ⊔ L₂ := by
       have h := (mem_normalizer_iff.1 (hJL (inv_mem hgJ)) l).1 hl
       rwa [inv_inv] at h
@@ -153,7 +156,7 @@ theorem exists_normal_factors_of
         _ = g⁻¹ * (l * m) * g := by rw [hlm]
         _ = g⁻¹ * l * g * (g⁻¹ * m * g) := by group
     rw [e]
-    exact mul_mem (mem_sup_left hl') (mem_sup_right hm')
+    exact mul_mem (Subgroup.mem_sup_left hl') (Subgroup.mem_sup_right hm')
   exact ⟨L₁, L₂, hTL₁, hTL₂, hL₁J, hL₂J, hJL₁, hJL₂, hinf, hcomm, hJA, hL₁t, hL₂t, hL₁syl,
     hL₂syl⟩
 
@@ -223,7 +226,7 @@ theorem O_le_twoResidualOf (H : Subgroup G) : O H ≤ twoResidualOf H := by
   rw [Subgroup.orderOf_mk] at h
   show Odd (orderOf (x : G))
   rw [Subgroup.orderOf_coe]
-  exact Odd.of_dvd_nat odd_card_oddCore h
+  exact Odd.of_dvd_nat GH74.GLS.SP.Local.zstar_odd_card_oddCore h
 
 end Bar
 
@@ -284,7 +287,7 @@ theorem prop_4_4_of
     hd.isDih₂.of_le inf_le_left hV₂ (le_inf hV₂.1 (hV₂T.trans (inf_le_right.trans hLJ)))
   have hKJ : twoResidualOf (⊤ : Subgroup (Bar H)) ≤ bar H J := by
     rw [← bar_twoResidualOf]
-    exact bar_mono hLJ
+    exact G4b.bar_mono hLJ
   have hTbar : IsSylowOf 2 (bar H (𝔖.S₁ ⊓ J) ⊔ bar H (𝔖.S₂ ⊓ J)) (bar H J) := by
     rw [← bar_sup h₁H h₂H]
     exact isSylowOf_bar hJ₂ hsylJ
@@ -324,29 +327,29 @@ theorem prop_4_4_of
       IsSylowOf 2 (bar H (P ⊓ J) ⊓ F) F := by
     intro P hP F hF
     have heq : bar H (P ⊓ J) ⊓ F = bar H (((𝔖.S₁ ⊓ J) ⊔ (𝔖.S₂ ⊓ J)) ⊓ twoResidualOf H ⊓ P) :=
-      hF.eq_of_le (le_inf (bar_mono (le_inf inf_le_right
+      hF.eq_of_le (le_inf (G4b.bar_mono (le_inf inf_le_right
         (inf_le_left.trans (inf_le_right.trans hLJ)))) hF.le) inf_le_right
-        (isPGroup_bar (hP.to_le inf_le_left)).to_inf_left
+        (G4b.isPGroup_bar (hP.to_le inf_le_left)).to_inf_left
     rw [heq]
     exact hF
   have hS₁p : IsPGroup 2 𝔖.S₁ := 𝔖.S.isPGroup.to_le hd.le_left
   have hS₂p : IsPGroup 2 𝔖.S₂ := 𝔖.S.isPGroup.to_le hd.le_right
   obtain ⟨L₁, L₂, hTL₁, hTL₂, hL₁J, hL₂J, hJL₁, hJL₂, hinf, hcomm, hJA, hL₁t, hL₂t, hL₁syl,
-    hL₂syl⟩ := exists_normal_factors_of (oddCore_quotient_oddCore_eq_bot H) hKJ hTbar hinfb hcommb
+    hL₂syl⟩ := exists_normal_factors_of (ClassicalInvolution.QuaternionStructure.oddCore_quotient_oddCore_eq_bot H) hKJ hTbar hinfb hcommb
       (hdih₁.bar h₁H) (hdih₂.bar h₂H) hfus hF₁K hF₂K hn₁ hn₂ hi ho hA₁ hA₂
       (hW _ hS₁p _ hs₁) (hW _ hS₂p _ hs₂)
       (fun x hx hx2 => eq_one_of_mem_inf_centralizer hiso hx hx2)
-      (bar_mono hAJ) (hA.bar hAH)
+      (G4b.bar_mono hAJ) (hA.bar hAH)
   have hOJ : O H ≤ J := (O_le_twoResidualOf H).trans hLJ
   have hsyl' : ∀ (P : Subgroup G) (L : Subgroup (Bar H)), IsPGroup 2 P → bar H (P ⊓ J) ≤ L →
       IsSylowOf 2 (bar H (P ⊓ J)) L → IsSylowOf 2 (bar H P ⊓ L) L := by
     intro P L hP hPL hsyl
     have heq : bar H P ⊓ L = bar H (P ⊓ J) :=
-      hsyl.eq_of_le (le_inf (bar_mono inf_le_left) hPL) inf_le_right (isPGroup_bar hP).to_inf_left
+      hsyl.eq_of_le (le_inf (G4b.bar_mono inf_le_left) hPL) inf_le_right (G4b.isPGroup_bar hP).to_inf_left
     rw [heq]
     exact hsyl
   refine ⟨L₁, L₂, hL₁J, hL₂J, hinf, hcomm,
-    (normal_subgroupOf_iff_le_normalizer (sup_le hL₁J hL₂J)).2 (le_normalizer_sup hJL₁ hJL₂),
+    (normal_subgroupOf_iff_le_normalizer (sup_le hL₁J hL₂J)).2 (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hJL₁ hJL₂),
     le_antisymm hJA (sup_le (sup_le hL₁J hL₂J) inf_le_left), hL₁t, hL₂t,
     hsyl' _ _ hS₁p hTL₁ hL₁syl, hsyl' _ _ hS₂p hTL₂ hL₂syl,
     (bar_inf_le_bar_inf hOJ).trans hTL₁, (bar_inf_le_bar_inf hOJ).trans hTL₂,

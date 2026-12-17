@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.LocalRank.SolvablePrimeComplementCore
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -55,32 +56,6 @@ theorem aschbacherSolvableCore_map_mulEquiv {H K : Type*} [Group H] [Group K] [F
     intro x hx
     exact Subgroup.mem_map.mpr ⟨ψ.symm x, hle (Subgroup.mem_map_of_mem ψ.symm.toMonoidHom hx),
       by simp⟩
-
-theorem map_centralizer_singleton_eq {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) (b : X) :
-    (Subgroup.centralizer ({b} : Set X)).map e.toMonoidHom =
-      Subgroup.centralizer ({e b} : Set Y) := by
-  ext y
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    rw [Subgroup.mem_centralizer_iff] at hx
-    rw [Subgroup.mem_centralizer_iff]
-    intro h hh
-    rw [Set.mem_singleton_iff] at hh
-    subst hh
-    have hxb := hx b (Set.mem_singleton b)
-    simpa [map_mul] using congrArg e hxb
-  · intro hy
-    rw [Subgroup.mem_centralizer_iff] at hy
-    obtain ⟨x, rfl⟩ := e.surjective y
-    refine ⟨x, ?_, rfl⟩
-    rw [Subgroup.mem_centralizer_iff]
-    intro h hh
-    rw [Set.mem_singleton_iff] at hh
-    subst hh
-    apply e.injective
-    have hyb := hy (e h) (Set.mem_singleton _)
-    simpa [map_mul] using hyb
 
 theorem aschbacherSolvableCore_three_centralizer_iff {X Y : Type*} [Group X] [Group Y] [Finite X]
     (e : X ≃* Y) (b : X) :

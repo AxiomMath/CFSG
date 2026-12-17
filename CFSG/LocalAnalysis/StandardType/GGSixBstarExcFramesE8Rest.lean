@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixBstarExcFramesE8RestTorus
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarExcFramesTags
 public import CFSG.LocalAnalysis.StandardType.GGPsiDiagInnerAdj
 public import CFSG.LieType.Chevalley.EvenE7E8AutomorphismNormalForm
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -68,7 +69,7 @@ theorem ggSixBstarExcFrameOn_E8Rest_of_innerDiag
   have h2 : ¬ p ∣ Nat.card (GaloisField 2 f) + 1 := by rw [hK]; exact hq2
   have hAel : IsElemAbelian p (Bs.comap ψ) := isElemAbelian_comap_frame ψ hinj hBs
   have hAc : p ^ 4 ≤ Nat.card (Bs.comap ψ) := by
-    rw [card_comap_of_le_range ψ hinj hBsR]
+    rw [ktw_card_comap ψ hinj hBsR]
     exact h4
   have hdata : ∀ (K₀ : Type) [Field K₀] [Finite K₀],
       ((Nat.card K₀ : ℕ) : ZMod p) = ((Nat.card (GaloisField 2 f) : ℕ) : ZMod p) →

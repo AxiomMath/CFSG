@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoPropTwelveZ
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -23,7 +27,7 @@ theorem exists_mem_normalizer_N_not_mem (h : Hyp fr) :
   obtain ⟨R, hNR⟩ := h.isPGroup_N.exists_le_sylow
   have hNR' : fr.N = (R : Subgroup G) := by
     by_contra hne
-    have hlt := lt_inf_normalizer_of_lt R.isPGroup (lt_of_le_of_ne hNR hne)
+    have hlt := GroupTheory.FT63ChII.lt_inf_normalizer_of_lt R.isPGroup (lt_of_le_of_ne hNR hne)
     have hle : (R : Subgroup G) ⊓ normalizer (fr.N : Set G) ≤ normalizer (fr.P₁ : Set G) :=
       fun x hx => hcon x (Subgroup.mem_inf.mp hx).2
     have hcard := card_le_of_isSylowOf h.p11.isSylowOf_N (R.isPGroup.to_le inf_le_left) hle
@@ -66,7 +70,7 @@ theorem mem_orbit_s₁ (h : Hyp fr) {x : G} (hx : x ∈ fr.ZN) (hxS : x ∉ fr.S
   by_cases hxP : x ∈ fr.P₁
   · have hx1 : x ≠ 1 := fun h1 => hxS (h1 ▸ one_mem _)
     rw [fr.P₁_eq] at hxP
-    rcases eq_one_or_eq_or_eq_inv_of_mem_zpowers fr.orderOf_s₁ hxP with h1 | h1 | h1
+    rcases mem_zpowers_three fr.orderOf_s₁ hxP with h1 | h1 | h1
     · exact absurd h1 hx1
     · exact ⟨1, one_mem _, by rw [h1]; group⟩
     · exact ⟨fr.t, h.L_le_normalizer_N h.t_mem_L, by rw [h1, h.t_conj_s₁]⟩
@@ -76,7 +80,7 @@ theorem mem_orbit_s₁ (h : Hyp fr) {x : G} (hx : x ∈ fr.ZN) (hxS : x ∉ fr.S
     have hyP : g₀ * fr.s₁ * g₀⁻¹ ∉ fr.P₁ := by
       intro hyP
       apply hg₀P
-      refine CFSG.Walter.J1.mem_normalizer_of_conj_mem fun w hw => ?_
+      refine mem_normalizer_of_forall fun w hw => ?_
       rw [fr.P₁_eq] at hw hyP ⊢
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw
       rw [← conj_zpow]
@@ -113,7 +117,7 @@ theorem card_L₁ (_h : Hyp fr) : Nat.card fr.L₁ = 8 := by
 theorem card_N_sup_L (h : Hyp fr) : Nat.card (fr.N ⊔ fr.L : Subgroup G) = 3 ^ 7 * 16 := by
   have hb : fr.L ⊓ fr.N = ⊥ := disjoint_iff.mp (Subgroup.disjoint_of_coprime_natCard (by
     rw [fr.card_L, h.p11.card_N]; norm_num))
-  rw [sup_comm, card_sup_of_inf_eq_bot h.L_le_normalizer_N hb, fr.card_L, h.p11.card_N]
+  rw [sup_comm, card_sup_mul h.L_le_normalizer_N hb, fr.card_L, h.p11.card_N]
   ring
 
 theorem card_normalizer_N_inf_centralizer_s₁ (h : Hyp fr) :
@@ -123,7 +127,7 @@ theorem card_normalizer_N_inf_centralizer_s₁ (h : Hyp fr) :
   have hb : fr.L₁ ⊓ fr.N = ⊥ := disjoint_iff.mp (Subgroup.disjoint_of_coprime_natCard (by
     rw [h.card_L₁, h.p11.card_N]; norm_num))
   have hc1 : Nat.card (fr.L₁ ⊔ fr.N : Subgroup G) = 3 ^ 7 * 8 := by
-    rw [card_sup_of_inf_eq_bot h.L₁_le_normalizer_N hb, h.card_L₁, h.p11.card_N]
+    rw [card_sup_mul h.L₁_le_normalizer_N hb, h.card_L₁, h.p11.card_N]
     ring
   have hle1 : fr.L₁ ⊔ fr.N ≤ A :=
     sup_le (le_inf h.L₁_le_normalizer_N h.L₁_le_centralizer_s₁)

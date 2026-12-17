@@ -36,8 +36,6 @@ theorem aCodes_ok : ∀ k : Fin 7, (decode aCodes[k.val]!)ᵀ * jbM * decode aCo
 theorem codeP_tzc : codeP tzc = powS6 (wordS6 tUW) 3 := by
   rw [tzc, tU, codeP_powCode6 (valid_wordCode _), codeP_wordCode6]
 
-theorem valid_tzc : Valid tzc := valid_powCode (valid_wordCode _) 3
-
 theorem mul3 {X Y Z : Array ℕ} (hX : Valid X) (hY : Valid Y) (hZ : Valid Z) {C : Array ℕ}
     (hC : Valid C) (h : mulS6 (mulS6 (codeP X) (codeP Y)) (codeP Z) = codeP C) :
     decode X * decode Y * decode Z = decode C := by

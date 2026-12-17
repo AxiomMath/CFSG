@@ -14,11 +14,6 @@ section ModComm
 
 variable {G : Type} [Group G]
 
-theorem modComm_le_V (V : Subgroup G) (A : Subgroup (MulAut V)) : modComm V A ≤ V := by
-  refine (Subgroup.closure_le _).2 ?_
-  rintro g ⟨a, -, v, rfl⟩
-  exact V.mul_mem (a v).2 (V.inv_mem v.2)
-
 theorem modComm_eq_commutator {B V : Subgroup G} {Fs : Subgroup (MulAut V)}
     (hB : B ≤ Subgroup.normalizer (V : Set G)) (himg : autOn B V = Fs) :
     modComm V Fs = ⁅B, V⁆ := by
@@ -30,9 +25,6 @@ end ModComm
 section ElemAbelian
 
 variable {G : Type} [Group G]
-
-theorem isElemAbelian_of_le {E V : Subgroup G} (hE : E ≤ V) (hV : IsElemAbelian 2 V) :
-    IsElemAbelian 2 E := CFSG.Open.IsElemAbelian.mono hV hE
 
 theorem le_omegaOneCenterOf_of_le {V Q : Subgroup G} (hVQ : V ≤ Q)
     (hQC : Q ≤ Subgroup.centralizer (V : Set G)) (hV2 : ∀ v ∈ V, v ^ 2 = 1) :
@@ -46,31 +38,6 @@ end ElemAbelian
 section Closure
 
 variable {G : Type} [Group G]
-
-theorem self_le_conjJoin (R B : Subgroup G) : B ≤ conjJoin R B := fun y hy =>
-  Subgroup.mem_iSup_of_mem (⟨1, R.one_mem⟩ : R) ⟨y, hy, by simp⟩
-
-theorem le_normalizer_conjJoin_self (R B : Subgroup G) :
-    R ≤ Subgroup.normalizer (conjJoin R B : Set G) := by
-  have key : ∀ s ∈ R, ∀ y ∈ conjJoin R B, s * y * s⁻¹ ∈ conjJoin R B := by
-    intro s hs y hy
-    refine Subgroup.iSup_induction (fun s' : R => B.map (MulAut.conj (s' : G)).toMonoidHom)
-      (C := fun y => s * y * s⁻¹ ∈ conjJoin R B) hy ?_ ?_ ?_
-    · rintro ⟨s', hs'⟩ y ⟨x, hx, rfl⟩
-      have e : s * ((MulAut.conj s').toMonoidHom x) * s⁻¹ =
-          (MulAut.conj (s * s')).toMonoidHom x := by
-        simp [MulAut.conj_apply, mul_assoc]
-      rw [e]
-      exact Subgroup.mem_iSup_of_mem (⟨s * s', R.mul_mem hs hs'⟩ : R) ⟨x, hx, rfl⟩
-    · simp
-    · intro a b ha hb
-      have e : s * (a * b) * s⁻¹ = (s * a * s⁻¹) * (s * b * s⁻¹) := by group
-      rw [e]
-      exact Subgroup.mul_mem _ ha hb
-  intro s hs
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  exact ⟨fun h => key s hs y h, fun h => by simpa [mul_assoc] using key s⁻¹ (R.inv_mem hs) _ h⟩
 
 theorem commutator_le_of_le_conjJoin {Q N B R L : Subgroup G} [hQ : Q.Normal] [hN : N.Normal]
     (hB : ⁅Q, B⁆ ≤ N) (hL : L ≤ conjJoin R B) : ⁅Q, L⁆ ≤ N := by

@@ -4,6 +4,7 @@ module
 public import Certificates.Kernel.SporSch.Th.Orb2315K
 public import Certificates.Kernel.SporSch.Th.Plane2320Base
 public import CFSG.Certificates.Kernel.SporSch.ThOrbSound
+import CFSG.Certificates.Kernel.SporSch.ThTextProved
 
 @[expose] public section
 
@@ -61,7 +62,7 @@ theorem bind_of {R : Nat → Nat} {cs : List Char} {N : Nat}
     (h : Nat.beq (thBindK false R cs) (2 * N) = true) :
     ∀ t < N, (natsOf (String.ofList cs)).getD t 0 = R t := by
   have hb := Nat.eq_of_beq_eq_true h
-  obtain ⟨hl0, hv0⟩ := thBind_sound (hex := false) (R := R) (cs := cs) (by rw [hb]; omega)
+  obtain ⟨hl0, hv0⟩ := SporSch.thBind_sound_proved (hex := false) (R := R) (cs := cs) (by rw [hb]; omega)
   have hl : (natsOf (String.ofList cs)).length = thBindK false R cs / 2 := hl0
   have hv : ∀ t < (natsOf (String.ofList cs)).length, (natsOf (String.ofList cs)).getD t 0 = R t :=
     hv0

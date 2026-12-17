@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.Item423Res2ProofHelpers
 public import CFSG.RankThree.Asc83Table.M22
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -24,15 +26,15 @@ theorem census423_of_m11
     {X : Type} [Group X] [Finite X]
     (hZ : Subgroup.center X = ⊥) (e : X ≃* NativeSporadic.Carrier .M11) : Census423 X := by
   refine census423_of_alphaVanishes fun D hD hD9 => ?_
-  refine alphaVanishes_of_noSignalizer_mulEquiv hZ e (comm_of_isElemAbelian hD.prop)
+  refine alphaVanishes_of_noSignalizer_mulEquiv hZ e (HardMathSupport.Timmesfeld.ComponentBalance.mt113_comm_B hD.prop)
     (ne_bot_of_card_nine hD9) fun Q hQ hN => ?_
   have hD' : CFSG.Assembly.IsElemAbelian 3 ((D.map e.toMonoidHom).map
       (MulAut.conj : NativeSporadic.Carrier .M11 →* MulAut (NativeSporadic.Carrier .M11))) :=
-    isElemAbelian_map' _ (isElemAbelian_map' _ hD.prop)
+    LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hD.prop)
   have hinj : Function.Injective (MulAut.conj : NativeSporadic.Carrier .M11 →*
       MulAut (NativeSporadic.Carrier .M11)) := by
     have : IsSimpleGroup NativeSporadic.M11 := CFSG.Sporadic.Mathieu.fam_m11_simplicity.2.2
-    exact Item434Kit.conj_injective_of_center_eq_bot (Item434Spor.center_eq_bot_of_simple
+    exact conj_injective_of_center_bot (EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card
       (Y := NativeSporadic.M11) (by rw [CFSG.Sporadic.Mathieu.card_M11]; norm_num))
   have hD'9 : Nat.card ((D.map e.toMonoidHom).map (MulAut.conj : NativeSporadic.Carrier .M11 →*
       MulAut (NativeSporadic.Carrier .M11))) = 9 := by

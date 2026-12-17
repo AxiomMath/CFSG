@@ -5,6 +5,7 @@ public import CFSG.Adapters.Involutions
 public import CFSG.HardMathSupport.Foote.E27.LieTwo.SylowNormal
 public import CFSG.CGT.Foote81L6.Normalizer.Hyp
 public import CFSG.GroupTheory.PCore.PrimeSetCore
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -73,7 +74,7 @@ theorem exists_conj_mem_normalClosure (h : TvHyp ρ D d₀ d₁)
   set π : X →* X ⧸ O := QuotientGroup.mk' O with hπ
   have hπs : Function.Surjective π := QuotientGroup.mk'_surjective O
   have hle : CFSG.oddCore X₀ ≤ (π.comp X₀.subtype).ker := by
-    rw [oddCore_eq_pPrimeCore_two]
+    rw [ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two]
     intro k hk
     rw [MonoidHom.mem_ker, MonoidHom.comp_apply, Subgroup.coe_subtype, hπ,
       QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
@@ -214,7 +215,7 @@ theorem exists_conj_mem_normalClosure (h : TvHyp ρ D d₀ d₁)
         _ = π d₁ * y ^ 2 ^ k := by rw [h1])
     obtain ⟨j, hj⟩ := hC2 ⟨_, hyC⟩
     have hj' : (y ^ 2 ^ k) ^ 2 ^ j = 1 := by simpa using congrArg Subtype.val hj
-    exact eq_one_of_pow_two_pow_of_odd hj' hodd
+    exact eq_one_of_two_pow_of_odd hj' hodd
   exact hnc ⟨O, pPrimeCore_normal, pPrimeCore_coprime_card, hX2⟩
 
 end TvHyp

@@ -8,21 +8,6 @@ namespace CFSG.RankThree.PartTwo.Sec4.HeringOF
 
 open CFSG.Open
 
-theorem isElemAbelian_closure {M : Type*} [Group M] {S : Set M}
-    (hS : S.Pairwise Commute) (h3 : ∀ s ∈ S, s ^ 3 = 1) :
-    IsElemAbelian 3 (Subgroup.closure S) := by
-  have hcomm := Subgroup.isMulCommutative_closure hS
-  refine ⟨hcomm, fun z hz => ?_⟩
-  induction hz using Subgroup.closure_induction with
-  | mem s hs => exact h3 s hs
-  | one => exact one_pow 3
-  | mul x y hx hy hx3 hy3 =>
-    have hc : Commute x y := congrArg Subtype.val
-      (hcomm.is_comm.comm (⟨x, hx⟩ : Subgroup.closure S) ⟨y, hy⟩)
-    rw [hc.mul_pow, hx3, hy3, one_mul]
-  | inv x hx hx3 =>
-    rw [inv_pow, hx3, inv_one]
-
 theorem exists_elemAbelian_of_commute {K : Type*} [Group K] [Finite K] {x y : K}
     (hx3 : x ^ 3 = 1) (hx1 : x ≠ 1) (hy3 : y ^ 3 = 1) (hxy : x * y = y * x)
     (hy : y ∉ Subgroup.zpowers x) :
@@ -34,7 +19,7 @@ theorem exists_elemAbelian_of_commute {K : Type*} [Group K] [Finite K] {x y : K}
     · exact hxy
     · exact hxy.symm
     · exact absurd rfl hab
-  have hE := isElemAbelian_closure hpair (by
+  have hE := AGLEmbedding.isElemAbelian_three_closure_of_pairwise hpair (by
     intro s hs
     rcases hs with rfl | rfl
     · exact hx3
@@ -92,7 +77,7 @@ theorem exists_elemAbelian_gt_nine {K M : Type*} [Group K] [Group M] [Finite M]
       exact (hcomm k).symm
     · rw [Set.mem_singleton_iff] at ha hb
       exact absurd (ha.trans hb.symm) hab
-  have hF := isElemAbelian_closure hpair (by
+  have hF := AGLEmbedding.isElemAbelian_three_closure_of_pairwise hpair (by
     rintro s (hs | hs)
     · exact hE'.2 s hs
     · rw [Set.mem_singleton_iff] at hs

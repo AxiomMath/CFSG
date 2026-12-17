@@ -33,9 +33,9 @@ theorem Sec3.exists_fixed_conj_swap [Finite G] (hS : Sec3 T T₁) (hI : Sec3Iso 
   obtain ⟨g, hg, hfix⟩ := exists_fixed_conj_of_involution (U := T) le_sup_left hpair hyy hyX hyM
   refine ⟨g, hg, ?_⟩
   have hwc : IsWC (conjSubgroup g T) := hS.cfg.wc.conj g
-  have hM2 : IsPGroup 2 (cfgM T T₁) := isPGroup_two_of_isElemAbelian hS.cfg.isElemAbelian_cfgM
+  have hM2 : IsPGroup 2 (cfgM T T₁) := Quasithin.G92.isPGroup_two_of_elem hS.cfg.isElemAbelian_cfgM
   have hS2 : IsPGroup 2 (conjSubgroup g T) :=
-    isPGroup_two_of_isElemAbelian (isElemAbelian_conjSubgroup hS.cfg.wc.1 g)
+    Quasithin.G92.isPGroup_two_of_elem (isElemAbelian_conjSubgroup hS.cfg.wc.1 g)
   have hXN : T ⊔ T₁ ≤ Subgroup.normalizer (cfgM T T₁ : Set G) := hS.cfg.le_normalizer_cfgM
   have hSX : conjSubgroup g T ≤ T ⊔ T₁ := conjSubgroup_le_of_le_of_mem le_sup_left hg
   have hP : IsPGroup 2 ↥(conjSubgroup g T ⊔ cfgM T T₁) :=
@@ -103,10 +103,10 @@ theorem Sec6Ctx.card_normIn_le_sq_aux (h62 : Sec62) (h63 : Sec63) (hc : Sec6Ctx 
   have hA : A = conjSubgroup g (normIn T T') := by
     rw [← hS3.cfg.inf_cfgM, conjSubgroup_inf_eq_inf, hgM]
   have hAcard : Nat.card ↥A = Nat.card ↥(normIn T T') := by
-    rw [hA, card_conjSubgroup]
+    rw [hA, RankThree.GF2n.Stroth80.natCard_conjSubgroup]
   have hyA : conjSubgroup y A = A := by
     rw [hAdef, conjSubgroup_inf_eq_inf, hfix, hyM]
-  have hAab : IsElemAbelian 2 A := isElemAbelian_of_le hSab inf_le_left
+  have hAab : IsElemAbelian 2 A := Quasithin.S153D.isElemAbelian_mono_152 hSab inf_le_left
   have hyAN : y ∈ Subgroup.normalizer (A : Set G) := mem_normalizer_iff_conjSubgroup_eq.2 hyA
   have hySN : y ∈ Subgroup.normalizer (S : Set G) := mem_normalizer_iff_conjSubgroup_eq.2 hfix
   have h23 := card_commSub_mul_card_centralizer hAab hy2 hyAN

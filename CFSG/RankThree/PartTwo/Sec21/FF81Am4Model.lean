@@ -10,6 +10,7 @@ import CFSG.RankThree.PartTwo.Sec21.FF81Sec42S6
 import CFSG.GroupTheory.CoprimeActionSupport.NormalSubgroupSylowJoin
 public import CFSG.ClassicalInvolution.WeakCT.Sides
 public import CFSG.ClassicalInvolution.WeakCT.SpPair
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 @[expose] public section
 
@@ -159,14 +160,6 @@ theorem initEmb_mem_Svec (x : K3) : initEmb x ∈ Svec := by
   rw [← range_initEmb]
   exact ⟨x, rfl⟩
 
-theorem Svec_le_Pvec : Svec ≤ Pvec := by
-  intro x hx
-  have h := complSp_le_centralizer_longRootSp2 (K := ZMod 2) (n := 4) 3 hx
-  have hmem : tvec ∈ longRootSp2 (ZMod 2) 4 3 :=
-    ⟨sl2Upper 1, longBlock_sl2Upper 3 1⟩
-  have := Subgroup.mem_centralizer_iff.mp h tvec hmem
-  exact Subgroup.mem_centralizer_singleton_iff.mpr this.symm
-
 theorem initEmb_mem_Pvec (x : K3) : initEmb x ∈ Pvec := Svec_le_Pvec (initEmb_mem_Svec x)
 
 section Compose
@@ -295,12 +288,10 @@ theorem nsElt_mem_complSp {n : ℕ} {j k : Fin n} (h : j ≠ k) :
     nsElt (K := ZMod 2) (n := n) j ∈ complSp (ZMod 2) k :=
   longBlock_mem_complSp h _
 
-theorem card_ZMod_two : Nat.card (ZMod 2) = 2 := by simp
-
 theorem mem_complSp_of_two_pow {n : ℕ} (k : Fin n) {x : StatedSp n (ZMod 2)}
     (hx : x * nsElt k = nsElt k * x) {m : ℕ} (hm : x ^ (2 ^ m) = 1) :
     x ∈ complSp (ZMod 2) k := by
-  obtain ⟨a, ha, y, hy, rfl⟩ := exists_eq_mul_of_commute_nsElt card_ZMod_two hx
+  obtain ⟨a, ha, y, hy, rfl⟩ := exists_eq_mul_of_commute_nsElt Sporadic.Co1Patterson.TwistNative.card_zmod_two hx
   have hya : y * a = a * y := by
     have := Subgroup.mem_centralizer_iff.mp (complSp_le_centralizer_nsTorusSp k hy) a ha
     exact this.symm
@@ -352,14 +343,9 @@ theorem nonempty_sp4_mulEquiv_perm : Nonempty (StatedSp 2 (ZMod 2) ≃* Equiv.Pe
   CFSG.RankThree.CASymplecticSubfield.nonempty_statedSp_two_mulEquiv_perm (k := ZMod 2)
     (ZMod.card 2)
 
-theorem card_sp4 : Nat.card (StatedSp 2 (ZMod 2)) = 720 := by
-  obtain ⟨e⟩ := nonempty_sp4_mulEquiv_perm
-  rw [Nat.card_congr e.toEquiv]
-  exact S6Aut.card_perm_six
-
 theorem card_complSp (k : Fin 3) : Nat.card (complSp (ZMod 2) k) = 720 := by
   rw [← Nat.card_congr (complSpEquiv (K := ZMod 2) (m := 2) k).toEquiv]
-  exact card_sp4
+  exact LocalAnalysis.GLTheoremA.CatB.U4Sp8.card_sp_two
 
 theorem card_nsTorus_pair :
     Nat.card ↥(nsTorusSp (ZMod 2) (0 : Fin 2) ⊔ nsTorusSp (ZMod 2) (1 : Fin 2)) = 9 := by

@@ -263,7 +263,7 @@ theorem kLevel_statedSU_le_two (a : ℕ) (ha : a = 4 ∨ a = 5) :
       CFSG.LocalAnalysis.GLTheoremA.CatB.catalogIs_u4two_of_statedProj (K := F4)
         (by simpa using hF4card) equivM4.symm
     exact kLevel_le_two_of_chev (Or.inr (catalog_ambiguous_of_u4two hcat))
-  · exact kLevel_le_two_of_k2 (catalogIs_k2_of_statedSU5 (MulEquiv.refl _))
+  · exact lieRowL3_kLevel_le_two (catalogIs_k2_of_statedSU5 (MulEquiv.refl _))
 
 theorem nonempty_pSimple_equiv_of_simple {G : Type} [Group G] [Finite G] {X K : Subgroup G}
     [IsSimpleGroup K] (hK : GLAPComponent 3 X K) : Nonempty (PSimple 3 K ≃* K) := by

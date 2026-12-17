@@ -97,3 +97,12 @@ open CFSG.KC.Ord CFSG.KC.LQT.P CFSG.KC.LQT.S CFSG.KC.LQT.W CFSG.KC.LQT.T2
 end CFSG.KC.LQT.Syl
 
 end
+
+namespace CFSG.KC.LQT.Cov.Eqns
+
+public theorem lenK_eq {α : Type} (l : List α) : CFSG.KC.LQT.Syl.lenK l = l.length := by
+  induction l with
+  | nil => rfl
+  | cons x l ih => exact congrArg Nat.succ ih
+
+end CFSG.KC.LQT.Cov.Eqns

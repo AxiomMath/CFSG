@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.JonesParshallSL2
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public noncomputable section
 
@@ -125,16 +126,11 @@ theorem frobPow_mul (X Y : Matrix (Fin 2) (Fin 2) F) :
     frobPow a (X * Y) = frobPow a X * frobPow a Y := by
   simp only [frobPow_eq_map, map_mul]
 
-omit [CharP F 2] in
-theorem frobPow_transpose (X : Matrix (Fin 2) (Fin 2) F) : frobPow a Xᵀ = (frobPow a X)ᵀ := by
-  ext i j
-  simp [frobPow]
-
 include hσ in
 theorem twist_mem {X : Matrix (Fin 2) (Fin 2) F} (hX : X ∈ hermA a F)
     (g : Matrix (Fin 2) (Fin 2) F) : g * X * (frobPow a g)ᵀ ∈ hermA a F := by
   rw [mem_hermA] at hX ⊢
-  rw [frobPow_mul, frobPow_mul, frobPow_transpose, frobPow_frobPow a hσ, transpose_mul,
+  rw [frobPow_mul, frobPow_mul, H13.Herm.frobPow_transpose, frobPow_frobPow a hσ, transpose_mul,
     transpose_mul, transpose_transpose, hX, Matrix.mul_assoc]
 
 @[expose] def hermAct : SL2 F →* AddMonoid.End ↥(hermA a F) where
@@ -167,13 +163,6 @@ theorem hermAct_coe (g : SL2 F) (X : ↥(hermA a F)) :
     ((hermAct a hσ g X : ↥(hermA a F)) : Matrix (Fin 2) (Fin 2) F) =
       (g : Matrix (Fin 2) (Fin 2) F) * X * (frobPow a (g : Matrix (Fin 2) (Fin 2) F))ᵀ :=
   rfl
-
-omit [CharP F 2] in
-theorem triple_apply (A X B : Matrix (Fin 2) (Fin 2) F) (i j : Fin 2) :
-    (A * X * Bᵀ) i j = A i 0 * X 0 0 * B j 0 + A i 0 * X 0 1 * B j 1 +
-      A i 1 * X 1 0 * B j 0 + A i 1 * X 1 1 * B j 1 := by
-  simp only [Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_two]
-  ring
 
 theorem frobPow_uMat (t : F) :
     frobPow a ((uMat t : SL2 F) : Matrix (Fin 2) (Fin 2) F) = !![1, sig a t; 0, 1] := by

@@ -7,6 +7,11 @@ public import CFSG.RankThree.PartOne.K1214.Basic
 public import CFSG.LieType.SteinbergBRUnitaryThreePerfect
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerCP1
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtFamJ4M3Ker
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -20,7 +25,7 @@ theorem card_sup_two {G : Type*} [Group G] [Finite G] {H P : Subgroup G}
     (hH : Nat.card H = 2 ^ a * u) (hu : Odd u) (hG : ¬ 2 ^ (n + 1) ∣ Nat.card G) :
     Nat.card ↥(H ⊔ P) = 2 ^ n * u := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hPH
+  have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hPH
   have hIP : IsPGroup 2 ↥(H ⊓ P) :=
     (IsPGroup.of_card hP).to_le inf_le_right
   obtain ⟨t, ht⟩ := hIP.exists_card_eq
@@ -52,7 +57,7 @@ theorem card_sup_two {G : Type*} [Group G] [Finite G] {H P : Subgroup G}
     exact ⟨2 ^ e * u, by ring⟩
 
 theorem not_dvd_card_J : ¬ 2 ^ 22 ∣ Nat.card J := by
-  rw [card_J j4Facts]
+  rw [J4Facts.cardJ j4Facts]
   norm_num
 
 theorem card_C0 :
@@ -94,24 +99,6 @@ theorem le_of_perfect {G : Type*} [Group G] [Finite G] {R P K : Subgroup G}
   rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
   exact Subgroup.mem_subgroupOf.mp h1
 
-theorem conj_mem_centralizer {G : Type*} [Group G] {V : Subgroup G} {m c : G}
-    (hm : m ∈ Subgroup.normalizer (V : Set G)) (hc : c ∈ Subgroup.centralizer (V : Set G)) :
-    m * c * m⁻¹ ∈ Subgroup.centralizer (V : Set G) := by
-  rw [Subgroup.mem_centralizer_iff] at hc ⊢
-  intro v hv
-  have hv' : m⁻¹ * v * m ∈ V := by
-    have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hm) v).mp hv
-    simpa using this
-  have h := hc _ hv'
-  calc v * (m * c * m⁻¹) = m * ((m⁻¹ * v * m) * c) * m⁻¹ := by group
-    _ = m * (c * (m⁻¹ * v * m)) * m⁻¹ := by rw [h]
-    _ = m * c * m⁻¹ * v := by group
-
-theorem normalizer_le_normalizer_centralizer {G : Type*} [Group G] [Finite G] (V : Subgroup G) :
-    Subgroup.normalizer (V : Set G) ≤
-      Subgroup.normalizer (Subgroup.centralizer (V : Set G) : Set G) := fun _ hm =>
-  CFSG.Quasithin.H13.NQCat.T513.mem_normalizer_of_conj_mem fun _ hc => conj_mem_centralizer hm hc
-
 theorem overgroup_local (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat)
     {Y : Subgroup J} (hP : P0 ≤ Y) (hY : Y ≠ ⊤) :
     Y ≤ Hj ∨ Y ≤ Subgroup.centralizer ({J4Loc.z0} : Set J) ∨
@@ -126,12 +113,12 @@ theorem sup_le_M3 (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat)
   have hF := j4Facts
   have hne : Y ≠ ⊤ := by
     intro h
-    rw [h, Subgroup.card_top, card_J hF] at hY
+    rw [h, Subgroup.card_top, J4Facts.cardJ hF] at hY
     norm_num at hY
   have hHj : ¬ Y ≤ Hj := by
     intro hYH
     rcases card_of_le_Hj hM24Lat hP hYH with h | ⟨j, hj, hc⟩
-    · rw [h, card_Hj hF] at hY
+    · rw [h, J4Facts.cardHj hF] at hY
       norm_num at hY
     · rw [hY] at hc
       have h15 : memIdx[j]! = 15 :=
@@ -177,14 +164,14 @@ theorem le_centralizer_V0
     have : Fintype K := Fintype.ofFinite K
     exact CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow Nat.prime_two
       Nat.prime_three (by norm_num) (by rw [← Nat.card_eq_fintype_card, ← hk])
-  have hbot : K = ⊥ := CFSG.LieType.SteinbergBR.eq_bot_of_perfect_of_isSolvable hKp
+  have hbot : K = ⊥ := eq_bot_of_perfect_of_isSolvable hKp
   intro r hr
   have h1 : (⟨r, hRM hr⟩ : ↥(Subgroup.normalizer (V0 : Set J))) ∈ V0.normalizerMonoidHom.ker := by
     have : V0.normalizerMonoidHom ⟨r, hRM hr⟩ ∈ K :=
       ⟨⟨r, hRM hr⟩, Subgroup.mem_subgroupOf.mpr hr, rfl⟩
     rw [hbot, Subgroup.mem_bot] at this
     exact this
-  rw [MonoidHom.mem_ker, CFSG.Quasithin.J4Rad.normalizerMonoidHom_eq_one_iff'] at h1
+  rw [MonoidHom.mem_ker, normalizerMonoidHom_eq_one_iff_mem_centralizer] at h1
   exact h1
 
 theorem le_normalizer_of_M3
@@ -195,19 +182,19 @@ theorem le_normalizer_of_M3
     Subgroup.normalizer (V0 : Set J) ≤ Subgroup.normalizer (R : Set J) := by
   have hF := j4Facts
   have hPC : P0 ≤ Subgroup.normalizer (Subgroup.centralizer (V0 : Set J) : Set J) :=
-    hPM.trans (normalizer_le_normalizer_centralizer V0)
+    hPM.trans (normalizer_le_normalizer_centralizer' V0)
   have hC0P : Nat.card ↥(Subgroup.centralizer (V0 : Set J) ⊔ P0) = 2 ^ 21 * 15 :=
     card_sup_two hPC (card_P0 hF.mat hF) card_C0 (by decide) not_dvd_card_J
   have heq : R ⊔ P0 = Subgroup.centralizer (V0 : Set J) ⊔ P0 :=
     Subgroup.eq_of_le_of_card_ge (sup_le_sup_right hRC P0) (by rw [hC0P, hRP])
   have hP2 : IsPGroup 2 P0 := IsPGroup.of_card (card_P0 hF.mat hF)
   intro m hm
-  refine CFSG.Quasithin.H13.NQCat.T513.mem_normalizer_of_conj_mem fun x hx => ?_
+  refine mem_normalizer_of_forall fun x hx => ?_
   have hK : R.map (MulAut.conj m).toMonoidHom ≤ R := by
     refine le_of_perfect hPR hP2 ?_ ?_
     · rintro _ ⟨r, hr, rfl⟩
       rw [heq]
-      exact Subgroup.mem_sup_left (conj_mem_centralizer hm (hRC hr))
+      exact Subgroup.mem_sup_left (conj_mem_centralizer_of_mem_normalizer hm (hRC hr))
     · rw [← Subgroup.map_commutator, hRp]
   exact hK ⟨x, hx, rfl⟩
 
@@ -217,15 +204,15 @@ theorem CV_le_of_mem
   have hF := j4Facts
   have hPN : P0 ≤ Subgroup.normalizer (CV : Set J) := by
     intro p hp
-    refine CFSG.Quasithin.H13.NQCat.T513.mem_normalizer_of_conj_mem fun x hx => ?_
+    refine mem_normalizer_of_forall fun x hx => ?_
     have hpNV := P0_le_NV hp
     refine Subgroup.mem_inf.mpr ⟨Hj.mul_mem (Hj.mul_mem hpNV.1 hx.1) (Hj.inv_mem hpNV.1), ?_⟩
-    exact conj_mem_centralizer hpNV.2 hx.2
+    exact conj_mem_centralizer_of_mem_normalizer hpNV.2 hx.2
   have hCVc : Nat.card CV = 2 ^ 18 * 3 := by
     rw [card_CV hF]
     norm_num
   have h1 := card_sup_two hPN (card_P0 hF.mat hF) hCVc (by decide) not_dvd_card_J
-  have h2 := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hPN
+  have h2 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hPN
   rw [h1, hCVc, card_P0 hF.mat hF] at h2
   have h3 : Nat.card ↥(CV ⊓ P0) = 2 ^ 18 := by
     have h4 : 2 ^ 21 * 3 * Nat.card ↥(CV ⊓ P0) = 2 ^ 21 * 3 * 2 ^ 18 := by rw [h2]; ring
@@ -262,7 +249,7 @@ theorem sup_le_M3_of_three (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24La
       exact (le_NV_of_card_nine hM24Lat hPZ hZH hZ9 hCV).trans inf_le_right
     · exfalso
       rcases card_of_le_Hj hM24Lat hPZ hZH with h | ⟨j, hj, hc⟩
-      · rw [h, card_Hj hF] at hZ
+      · rw [h, J4Facts.cardHj hF] at hZ
         norm_num at hZ
       · rw [hZ] at hc
         have h27 : memIdx[j]! = 27 :=
@@ -295,7 +282,7 @@ theorem core (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat)
   obtain ⟨m, hm⟩ := hE3.exists_card_eq
   have hm23 : m = 2 ∨ m = 3 := by
     have hdvd : 3 ^ m ∣ Nat.card J := hm ▸ Subgroup.card_subgroup_dvd_card E
-    rw [card_J hF] at hdvd
+    rw [J4Facts.cardJ hF] at hdvd
     have hm3 : m ≤ 3 := by
       by_contra hm4
       have : 3 ^ 4 ∣ 86775571046077562880 := (pow_dvd_pow 3 (by omega)).trans hdvd

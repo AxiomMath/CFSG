@@ -8,6 +8,9 @@ import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoThreeA6Sylow
 import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoToralCenterSmall
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoHexRest
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoReeFacts
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -58,8 +61,8 @@ theorem D1CaseTwoDataAt.false_of_center_small (hAut : KFactCycAut) (hS : KFactSe
       refine Subgroup.mem_centralizer_iff.mpr fun x hx => ?_
       obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
       exact ((hwKc _ hzR).zpow_left n).eq
-    have hbot := zpowers_inf_eq_bot_of_not_mem' Nat.prime_three hwKo hwKz
-    rw [card_sup_of_le_centralizer hle hbot, Nat.card_zpowers, Nat.card_zpowers, hwKo, hzo]
+    have hbot := zpowers_inf_eq_bot_of_notMem Nat.prime_three hwKo hwKz
+    rw [card_sup_of_commute hle hbot, Nat.card_zpowers, Nat.card_zpowers, hwKo, hzo]
     norm_num
   obtain ⟨r, hrE, hrn⟩ : ∃ r ∈ E, r ∉ Subgroup.zpowers wK ⊔ Subgroup.zpowers (z : G) := by
     by_contra hcon

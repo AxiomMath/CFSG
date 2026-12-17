@@ -5,6 +5,7 @@ import CFSG.GroupTheory.PCoreOfCentralQuotient
 import CFSG.GroupTheory.SylowIntersectionControl.GomiChevCentralQuotient
 import CFSG.GroupTheory.OppositeRadicals
 import CFSG.LieType.BorelTits.CentralQuotient
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -12,18 +13,6 @@ namespace CFSG.GroupTheory
 
 open CFSG.Open CFSG.Quasithin CFSG.ABGLocalTools Subgroup
 open CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData (IsChevTwo)
-
-private theorem map_subtype_centralizer_eq_inf {G : Type} [Group G] (H : Subgroup G)
-    (A : Subgroup H) : (centralizer (A : Set H)).map H.subtype =
-      H ⊓ centralizer ((A.map H.subtype : Subgroup G) : Set G) := by
-  apply le_antisymm
-  · rintro _ ⟨x, hx, rfl⟩
-    refine ⟨x.2, mem_centralizer_iff.mpr ?_⟩
-    rintro _ ⟨a, ha, rfl⟩
-    exact congrArg Subtype.val (mem_centralizer_iff.mp hx a ha)
-  · rintro x ⟨hxH, hx⟩
-    refine ⟨⟨x, hxH⟩, mem_centralizer_iff.mpr fun a ha => ?_, rfl⟩
-    exact Subtype.ext (mem_centralizer_iff.mp hx a ⟨a, ha, rfl⟩)
 
 private theorem twoResidual_map_le_map {G G' : Type} [Group G] [Group G'] [Finite G]
     (f : G →* G') (H : Subgroup G) : twoResidual (H.map f) ≤ (twoResidual H).map f :=
@@ -52,12 +41,12 @@ theorem gomiChevRadical_of_top
   have hPt : P.subgroupOf L ≠ ⊤ := fun h' => hPL.not_ge (subgroupOf_eq_top.1 h')
   obtain ⟨h1, h2⟩ := h L hL Q (P.subgroupOf L) hN hPt
   have hO : pCoreOf 2 P = (pCoreOf 2 (P.subgroupOf L)).map L.subtype := by
-    rw [← pCoreOf_map_of_injective 2 L.subtype L.subtype_injective (P.subgroupOf L),
+    rw [← LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLevi.pCoreOf_map_injective 2 L.subtype L.subtype_injective (P.subgroupOf L),
       subgroupOf_map_subtype, inf_of_le_left hPL.le]
   refine ⟨?_, ?_⟩
   · rw [hO, Ne, map_eq_bot_iff_of_injective _ L.subtype_injective]
     exact h1
-  · rw [hO, ← map_subtype_centralizer_eq_inf, ← CFSG.center_map_subtype_eq_inf_centralizer]
+  · rw [hO, ← LocalAnalysis.RankThreeUC.S15.transfer_centralizer_aux1, ← CFSG.center_map_subtype_eq_inf_centralizer]
     exact (twoResidual_map_le_map _ _).trans (map_mono h2)
 
 theorem gomiChevRadicalTop_of_quotient_center {X : Type} [Group X] [Finite X]

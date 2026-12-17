@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.GoldschmidtF431D4qOutSkel
 public import CFSG.Quasithin.Vol2.GoldschmidtF431D4qOutFixSylMain
 public import CFSG.Quasithin.Vol2.GoldschmidtF431D4qOutFixTf
 public import CFSG.Quasithin.Vol2.GoldschmidtF431D4qOutFixWc
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -138,11 +140,11 @@ theorem tf_lt (hg : (fieldActor σ δ : MulAut (Cm σ)) ∈ Kb) (Q Z : Subgroup 
   have h2 : (Tsub σ S2).subgroupOf Kb ⊓ Subgroup.centralizer ({i} : Set Kb) =
       (Tsub σ S2 ⊓ Subgroup.centralizer ({(MulAut.conj w : MulAut (Cm σ))} :
         Set (MulAut (Cm σ)))).subgroupOf Kb := by
-    have := subgroupOf_centralizer_singleton (Kb := Kb) hcw
+    have := subgroupOf_centralizer_singleton (X := Kb) hcw
     rw [hi'] at this
     rw [← this]
     rfl
-  rw [h1, h2, card_subgroupOf hX1, card_subgroupOf hX2]
+  rw [h1, h2, LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hX1, LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hX2]
   exact card_Tg_lt σ δ hf hfe hK hσ hδ (mem_Tsub_iff σ S2) Q Z hQU hZQ hcomm hZc hQZ hw
 
 include hf hfe hK hσ hδ hinn hS2 in

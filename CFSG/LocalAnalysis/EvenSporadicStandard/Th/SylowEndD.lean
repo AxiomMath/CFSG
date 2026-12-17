@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.SylowEndP
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -38,7 +40,7 @@ theorem ThCyc.D_theta_eq_one_iff {d : G} (hd : d ∈ D) : theta t d = 1 ↔ d �
       have : t ^ k = x⁻¹ * d := by rw [hk]; group
       rw [this]
       exact D.mul_mem (D.inv_mem (hD.Aa_le hx)) hd
-    rcases zpow_eq_one_or_self H.sq_t k with h | h
+    rcases rankBound_zpow_cases H.sq_t k with h | h
     · rw [hk, h, mul_one]
       exact hx
     · exfalso
@@ -60,7 +62,7 @@ theorem ThCyc.D_exists_theta_eq {a : G} (ha : a ∈ A) : ∃ d ∈ D, theta t d 
   obtain ⟨c, hc, hca⟩ := H.exists_theta_eq_of_mem_inf_centralizer_Aa W W2 ha
   have hc' : c ∈ D ⊔ zpowers t := hD.sup_eq ▸ hc
   have hz : zpowers t ≤ normalizer (D : Set G) :=
-    zpowers_le.2 (le_normalizer_of_conj_mem hD.norm (H.t_mem_normalizer W W2 hD))
+    zpowers_le.2 (le_normalizer_of_conj hD.norm (H.t_mem_normalizer W W2 hD))
   rw [← SetLike.mem_coe, Subgroup.coe_mul_of_right_le_normalizer_left D (zpowers t) hz] at hc'
   obtain ⟨d, hd, r, hr, rfl⟩ := hc'
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hr

@@ -5,6 +5,9 @@ import CFSG.Goldschmidt.Steps.Sec82PGroup
 import CFSG.Goldschmidt.Steps.Sec82Tools
 import CFSG.GH74.Uniqueness.SU.SU1Basic
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -57,29 +60,6 @@ end Rank
 
 section Local
 
-theorem conj_injective_of_center_eq_bot {K : Type*} [Group K] (h : center K = ⊥) :
-    Function.Injective (MulAut.conj : K →* MulAut K) := by
-  intro g h' hgh
-  have h1 : (MulAut.conj : K →* MulAut K) (g⁻¹ * h') = 1 := by
-    rw [map_mul, map_inv, hgh, inv_mul_cancel]
-  have : g⁻¹ * h' ∈ center K := by
-    rw [Subgroup.mem_center_iff]
-    intro z
-    have h2 := DFunLike.congr_fun h1 z
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h2
-    exact (mul_inv_eq_iff_eq_mul.mp h2).symm
-  rw [h, Subgroup.mem_bot] at this
-  exact inv_mul_eq_one.mp this
-
-theorem center_eq_bot_of_simple {K : Type*} [Group K] (hsimple : IsSimpleGroup K)
-    (hnonab : ∃ a b : K, a * b ≠ b * a) : center K = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center K) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnonab
-    have : a ∈ center K := by rw [h]; exact Subgroup.mem_top a
-    exact hab (Subgroup.mem_center_iff.mp this b).symm
-
 theorem local_split (hsplit : KFactSylowSplit) (h7131 : GL83.I_7_13_1) {p : ℕ} (hp : p.Prime)
     (hp2 : p ≠ 2) {K : Type} [Group K] [Finite K] (hsimple : IsSimpleGroup K)
     (hnonab : ∃ a b : K, a * b ≠ b * a) (hcat : IsCatalogGroup K)
@@ -89,7 +69,7 @@ theorem local_split (hsplit : KFactSylowSplit) (h7131 : GL83.I_7_13_1) {p : ℕ}
     ∃ R : Subgroup (MulAut K), IsCyclic R ∧ R ⊓ inner K = ⊥ ∧
       ∀ q : Q, ∃ a ∈ T, ∃ r ∈ R, ψ q = MulAut.conj a * r := by
   have : Fact p.Prime := ⟨hp⟩
-  have hcent : center K = ⊥ := center_eq_bot_of_simple hsimple hnonab
+  have hcent : center K = ⊥ := sd_center_eq_bot_of_simple hsimple hnonab
   have hψrange : IsPGroup p ψ.range := hQ.of_surjective ψ.rangeRestrict ψ.rangeRestrict_surjective
   obtain ⟨S, hψS⟩ := IsPGroup.exists_le_sylow hψrange
   obtain ⟨R, hRS, hRinner, hsup⟩ := hsplit p hp hp2 K hsimple hnonab hcat hrank S
@@ -98,7 +78,7 @@ theorem local_split (hsplit : KFactSylowSplit) (h7131 : GL83.I_7_13_1) {p : ℕ}
     intro i hi
     have hIp : IsPGroup p ((S : Subgroup (MulAut K)) ⊓ inner K : Subgroup (MulAut K)) :=
       hSp.to_le inf_le_left
-    have hinj := conj_injective_of_center_eq_bot hcent
+    have hinj := conj_injective_of_center_bot hcent
     have hI'p : IsPGroup p (((S : Subgroup (MulAut K)) ⊓ inner K).comap
         (MulAut.conj : K →* MulAut K)) := hIp.comap_of_injective _ hinj
     have hle : (T : Subgroup K) ≤ ((S : Subgroup (MulAut K)) ⊓ inner K).comap
@@ -132,7 +112,7 @@ theorem local_split (hsplit : KFactSylowSplit) (h7131 : GL83.I_7_13_1) {p : ℕ}
       rw [hRinner, Subgroup.mem_bot] at h2
       exact Subgroup.mem_bot.mpr (Subtype.ext h2)
     have hVe : IsElemAbelian p V :=
-      (CFSG.GH74.Uniqueness.SU.SU1.isElemAbelian_iff).2 ⟨hVcomm, hVexp⟩
+      (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff).2 ⟨hVcomm, hVexp⟩
     have hV'e : IsElemAbelian p ((V.subgroupOf R).map φ) := (hVe.subgroupOf R).map φ
     have hV'card : Nat.card ((V.subgroupOf R).map φ) = p ^ 2 := by
       rw [Subgroup.card_map_of_injective hφinj, Nat.card_congr (subgroupOfEquivOfLe hVR).toEquiv,
@@ -147,7 +127,7 @@ theorem local_split (hsplit : KFactSylowSplit) (h7131 : GL83.I_7_13_1) {p : ℕ}
   have hRN : R ≤ normalizer (((S : Subgroup (MulAut K)) ⊓ inner K : Subgroup (MulAut K)) :
       Set (MulAut K)) := by
     intro r hr
-    refine CFSG.Goldschmidt.Sec82.mem_normalizer_of_conj_mem fun v hv => ?_
+    refine mem_normalizer_of_forall fun v hv => ?_
     have hrS : r ∈ (S : Subgroup (MulAut K)) := hRS hr
     exact ⟨(S : Subgroup (MulAut K)).mul_mem
       ((S : Subgroup (MulAut K)).mul_mem hrS hv.1) ((S : Subgroup (MulAut K)).inv_mem hrS),

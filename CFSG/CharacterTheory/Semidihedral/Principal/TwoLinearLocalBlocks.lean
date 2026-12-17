@@ -4,6 +4,8 @@ public import CFSG.CharacterTheory.Semidihedral.Principal.DefectKleinFourSection
 public import CFSG.CharacterTheory.Semidihedral.Principal.LinearTwistComplementBlocks
 public import CFSG.CharacterTheory.Blocks.NormTwo
 public import CFSG.LocalAnalysis.LyonsUnitaryFour.Blocks.ProductCharacterFormula
+import CFSG.Mathlib.Data.Fin.VecNotation
+import CFSG.Shared.Mathlib.Data.ZMod.Defs_2
 
 public section
 
@@ -19,33 +21,6 @@ open CFSG.TwoRankLowerBound.Helpers
 namespace TwoLinearLocal
 
 variable {C : Type*} [Group C]
-
-theorem mem_closure_pair {t s : C} (hts : t * s = s * t) (ht2 : t * t = 1) (hs2 : s * s = 1)
-    {v : C} (hv : v ∈ Subgroup.closure ({t, s} : Set C)) :
-    v = 1 ∨ v = t ∨ v = s ∨ v = t * s := by
-  induction hv using Subgroup.closure_induction with
-  | mem x hx =>
-    rcases hx with rfl | rfl
-    · exact Or.inr (Or.inl rfl)
-    · exact Or.inr (Or.inr (Or.inl rfl))
-  | one => exact Or.inl rfl
-  | mul a b _ _ ha hb =>
-    have h1 : t * (t * s) = s := by rw [← mul_assoc, ht2, one_mul]
-    have h2 : s * (t * s) = t := by rw [← mul_assoc, ← hts, mul_assoc, hs2, mul_one]
-    have h3 : t * s * t = s := by rw [mul_assoc, ← hts, ← mul_assoc, ht2, one_mul]
-    have h4 : t * s * s = t := by rw [mul_assoc, hs2, mul_one]
-    have h5 : t * s * (t * s) = 1 := by rw [mul_assoc, h2, ht2]
-    rcases ha with rfl | rfl | rfl | rfl <;> rcases hb with rfl | rfl | rfl | rfl <;>
-      simp only [one_mul, mul_one, ht2, hs2, h1, h2, h3, h4, h5, ← hts, true_or, or_true]
-  | inv a _ ha =>
-    have hinv : ∀ z : C, z * z = 1 → z⁻¹ = z := fun z hz => inv_eq_of_mul_eq_one_left hz
-    have h5 : t * s * (t * s) = 1 := by
-      rw [mul_assoc, ← mul_assoc s, ← hts, mul_assoc, hs2, mul_one, ht2]
-    rcases ha with rfl | rfl | rfl | rfl
-    · exact Or.inl inv_one
-    · exact Or.inr (Or.inl (hinv _ ht2))
-    · exact Or.inr (Or.inr (Or.inl (hinv _ hs2)))
-    · exact Or.inr (Or.inr (Or.inr (hinv _ h5)))
 
 theorem oddSectionMatrix_column_ne_zero {G : Type*} [Group G] [Fintype G]
     (basis : FiniteIrreducibleCharacterBasis G) (ideal : Ideal ComplexAlgebraicIntegers)
@@ -330,11 +305,6 @@ theorem pairing_add_smul_left {H : Type*} [Group H] [Fintype H] (a b : ℂ) (F�
     ring
   rw [h]
   ring
-
-theorem vec_four_injective {α : Type*} {a b c d : α} (h01 : a ≠ b) (h02 : a ≠ c) (h03 : a ≠ d)
-    (h12 : b ≠ c) (h13 : b ≠ d) (h23 : c ≠ d) : Function.Injective ![a, b, c, d] := by
-  intro i j hij
-  fin_cases i <;> fin_cases j <;> simp_all [eq_comm]
 
 theorem image_vec_four {α : Type*} [DecidableEq α] (a b c d : α) :
     Finset.univ.image ![a, b, c, d] = {a, b, c, d} := by
@@ -1712,7 +1682,7 @@ theorem central_involution_two_linear_local_blocks_four_characters_and_section_l
     · rw [Submodule.span_le, Set.singleton_subset_iff]
       exact Submodule.mem_inf.mpr ⟨hωB, hωsupp⟩
   have hinj : Function.Injective ![θ₀, θ₁, θ₂, θ₃] :=
-    vec_four_injective hθ01 hθ02 hθ03 hθ12 hθ13 hθ23
+    vec_injective hθ01 hθ02 hθ03 hθ12 hθ13 hθ23
   have himg : B = Finset.univ.image ![θ₀, θ₁, θ₂, θ₃] := by
     rw [hBeq, image_vec_four]
   refine ⟨![θ₀, θ₁, θ₂, θ₃], Module.finrank ℂ (basis.representation θ₀).vector, hinj, himg,

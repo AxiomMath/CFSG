@@ -61,8 +61,8 @@ omit [Finite G] in
 private theorem subgroupOf_inf_I9_normal {Y H : Subgroup G} (hYH : Y ≤ H) :
     ((L9 Y H ⊓ I9 H).subgroupOf (L9 Y H)).Normal := by
   rw [Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left]
-  exact Subgroup.le_normalizer_inf Subgroup.le_normalizer
-    ((L9_le_of_le hYH).trans (le_normalizer_I9 H))
+  exact section13_le_normalizer_inf Subgroup.le_normalizer
+    ((PartOne.Section9.L9_le_of_le hYH).trans (le_normalizer_I9 H))
 
 private theorem eq_sup_I9_of_sup_eq_top {D : Data G} {Y H D₃ S : Subgroup G}
     (hY : Hyp97 D Y H D₃ S) {L B N : Subgroup G}
@@ -70,7 +70,7 @@ private theorem eq_sup_I9_of_sup_eq_top {D : Data G} {Y H D₃ S : Subgroup G}
     (h : B.subgroupOf L ⊔ N.subgroupOf L = ⊤) :
     H = (H ⊓ D.M) ⊔ I9 H := by
   have hYH : Y ≤ H := hY.1.2.1.1
-  have hLH : L9 Y H ≤ H := L9_le_of_le hYH
+  have hLH : L9 Y H ≤ H := PartOne.Section9.L9_le_of_le hYH
   have hBle : B ≤ H ⊓ D.M := by
     rw [hB]
     exact le_inf (inf_le_left.trans hLH) inf_le_right
@@ -160,7 +160,7 @@ private theorem not_eq_sup_I9_of_lie {D : Data G} {Y H D₃ S : Subgroup G}
   have hXM : X ≤ D.M := (opp_le_self 3 Y).trans hY.1.1.1
   have hXHM : X ≤ H ⊓ D.M := le_inf hXH hXM
   have hXL : X ≤ L := opp_le_L9 Y H
-  have hLI : L ≤ H := L9_le_of_le hY.1.2.1.1
+  have hLI : L ≤ H := PartOne.Section9.L9_le_of_le hY.1.2.1.1
   have hIH : I ≤ H := Subgroup.map_subtype_le _
   have hHI : H ≤ normalizer (I : Set G) := le_normalizer_I9 H
   have hHMX : H ⊓ D.M ≤ normalizer (X : Set G) :=
@@ -264,7 +264,7 @@ private theorem not_eq_sup_I9_of_lie {D : Data G} {Y H D₃ S : Subgroup G}
     · exact (sup_eq_left.2 (CFSG.LieType.BorelTits.pCoreOf_le 2 X)).symm
     · exact Subgroup.mem_subgroupOf.1 hx
   have hs : IsSimpleGroup (Lbar9 Y H) :=
-    CFSG.Open.StatedAPI.isSimpleGroup_of_statedClassicalModel
+    OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple
       (CFSG.Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hLie)
   have hcardLb : Nat.card (Lbar9 Y H) = 372000 :=
     CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_three_five

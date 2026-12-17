@@ -132,7 +132,7 @@ theorem f431_clause2_of_inputs (hF45 : F45TwoF4) (hF48 : F48TwoF4) (hLoc : TwoF4
     rw [Mb1_eq, Subgroup.card_map_of_injective thetaM.injective, card_twoF4M1]
     decide
   have hr2 : 3 ∣ Nat.card (Subgroup.centralizer ({thetaM tM} : Set twoF4Setting.ι.G0)) := by
-    rw [map_centralizer_singleton thetaM tM, Subgroup.card_map_of_injective thetaM.injective]
+    rw [StandardType.RootCentExc.centralizer_map_mulEquiv thetaM tM, Subgroup.card_map_of_injective thetaM.injective]
     exact three_dvd_card_cent_t
   have hnc := F431LieI.not_conj_of_card twoF4_F431LieI_G0
     (fComp twoF4Setting.hι (clauseβ e) hβ _ hε) hb hr1 hr2

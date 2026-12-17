@@ -85,7 +85,7 @@ theorem eq_of_le_centerOf_F4 (h1332 : Stmt13_3_2_F4) (h1334 : A6.Stmt13_3_4_F4) 
     (fsuU_le_commutator_F4 h1332 h1334 h1222 C hii hQ hK).trans
       (Subgroup.commutator_le.mpr hcomm)
 
-  have hcard := L32NSet14.card_sup_mul_card_inf (X := A) (N := B)
+  have hcard := L32A.TJ1.card_sup_mul_card_inf (X := A) (N := B)
     (hAZ.trans inf_le_left |>.trans (le_normalizer_of_V1_le C hB hBU))
   rw [hABU, hAB, card_fsuU h4 hd, C.card_V1, hAZeq, h4] at hcard
   have hle := Subgroup.card_le_of_le hUB
@@ -112,7 +112,7 @@ theorem isIndecOnSection_F4 (h1332 : Stmt13_3_2_F4) (h1334 : A6.Stmt13_3_4_F4) (
   exfalso
   have hA32 := card_ge_of_sup_eq C h4 hd hA hAU (sup_centerOf_eq hAU hAt)
   have hB32 := card_ge_of_sup_eq C h4 hd hB hBU (sup_centerOf_eq hBU hBt)
-  have hcard := L32NSet14.card_sup_mul_card_inf (X := A) (N := B)
+  have hcard := L32A.TJ1.card_sup_mul_card_inf (X := A) (N := B)
     (hAU.trans (le_normalizer_of_V1_le C hB hBU))
   rw [hABU, hAB, card_fsuU h4 hd, C.card_V1] at hcard
   nlinarith

@@ -30,7 +30,7 @@ theorem ratio_of_zsTwo [Finite F] {M : ModelData F} (hG : GoodModel M) (hZ : ZsT
     (Nat.card ↥(Cg M) / Nat.card ↥(K1 M ⊔ K2 M)).factorization 2 = 2 := by
   have hpos : 0 < Nat.card ↥(K1 M ⊔ K2 M) := Nat.card_pos
   rw [card_Cg_eq hG hZ hm, Nat.mul_div_cancel _ hpos,
-    Nat.factorization_mul (by norm_num) (by omega), Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by omega), add_apply,
     factorization_two_of_mod_four hm4]
   simp [Nat.Prime.factorization_self Nat.prime_two]
 

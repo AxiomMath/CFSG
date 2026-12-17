@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sigma3S4Sub
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sigma3Off9
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -22,7 +23,7 @@ theorem Hyp3.card_Q (h : Hyp3 H S x) : Nat.card (oQ H) = 4 * Nat.card (q0Sub H x
     intro q hq
     obtain ⟨n, hn, q₀, hq₀, rfl⟩ := h.decomp hq
     exact Subgroup.mul_mem_sup hn hq₀
-  have h1 := card_sup_of_inf_eq_bot (nQ H x) (q0Sub H x) hdisj
+  have h1 := cfg_card_sup (nQ H x) (q0Sub H x) hdisj
   rw [hsup, h.offender.1] at h1
   exact h1
 
@@ -59,7 +60,7 @@ theorem Hyp3.exists_perm4 (h : Hyp3 H S x) {t : H} (htS : t ∈ S) (htQ : t ∉ 
   have htop : permSub H t ⊔ q0Sub H x = ⊤ := by
     have : (q0Sub H x).Normal := h.q0_normal
     apply Subgroup.eq_top_of_card_eq
-    rw [card_sup_of_inf_eq_bot _ _ hbot, h.card_permSub htQ ht2, h.card_eq]
+    rw [cfg_card_sup _ _ hbot, h.card_permSub htQ ht2, h.card_eq]
   exact ⟨permSub H t, hk.nonempty_perm_four, hcomm, hbot, htop⟩
 
 end CFSG.Quasithin.Fan86.Sigma3

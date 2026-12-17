@@ -43,15 +43,6 @@ theorem centralizer_subgroupOf_normal (f : MulAut X) :
     rw [Subgroup.mem_subgroupOf] at hn ⊢
     simpa using conj_mem_centralizer g.2 hn⟩
 
-theorem le_fittingSubgroupOf_of_normal_subgroupOf {G : Type*} [Group G] {H N : Subgroup G}
-    (hNH : N ≤ H) (hN : (N.subgroupOf H).Normal) (hnil : Group.IsNilpotent N) :
-    N ≤ CFSG.fittingSubgroupOf H := by
-  have : Group.IsNilpotent (N.subgroupOf H) :=
-    Group.nilpotent_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hNH).symm
-  have hle : N.subgroupOf H ≤ CFSG.fittingSubgroup H := le_sSup ⟨hN, this⟩
-  have hmap := Subgroup.map_mono (f := H.subtype) hle
-  simpa [CFSG.fittingSubgroupOf, Subgroup.subgroupOf_map_subtype, inf_eq_left.2 hNH] using hmap
-
 theorem apply_mem_centralizer {f g : MulAut X} (hg : ∀ k ∈ fixedFitting f, g k = k) {z : X}
     (hz : z ∈ Subgroup.centralizer (fixedFitting f : Set X)) :
     g z ∈ Subgroup.centralizer (fixedFitting f : Set X) := by
@@ -206,7 +197,7 @@ theorem Frame.centralizer_le_fitting [Finite X] {f : MulAut X} (h : Frame p ℓ 
 theorem Frame.fitting_le_centralizer [Finite X] {f : MulAut X} (h : Frame p ℓ f) :
     CFSG.fittingSubgroupOf (fixedNormalizer f) ≤
       Subgroup.centralizer (fixedFitting f : Set X) :=
-  h.le_centralizer_of_nilpotent (CFSG.fittingSubgroupOf_isNilpotent _)
+  h.le_centralizer_of_nilpotent (OddStandard.HigherRank.YamadaG23.litFit_nilpotent _)
     (CFSG.fittingSubgroupOf_le _) (h.fixedFitting_le_centralizer.trans h.centralizer_le_fitting)
 
 theorem Frame.fittingSubgroupOf_eq_centralizer [Finite X] {f : MulAut X} (h : Frame p ℓ f) :

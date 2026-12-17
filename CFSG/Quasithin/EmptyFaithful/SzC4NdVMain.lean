@@ -89,7 +89,7 @@ theorem vmain2 [Finite V] (hV2 : ∀ v : V, v ^ 2 = 1) {Λ B W Y₁ Y₂ : Subgr
     exact huY fun y hy => (hP₂X (hY₂P hy)).2
   · exfalso
     obtain ⟨π, hπ⟩ := h5
-    exact false_of_sl5 hΛ π hπ.1
+    exact LRed4.no_epi_sl5 hΛ π hπ.1
   · obtain ⟨hn45, hnd'⟩ := hnd
     rcases hn45 with rfl | rfl
     · have hnd4 : SumNatDual Λ (commV Λ) 4 := ⟨Or.inl rfl, hnd'⟩
@@ -108,7 +108,7 @@ theorem vmain2 [Finite V] (hV2 : ∀ v : V, v ^ 2 = 1) {Λ B W Y₁ Y₂ : Subgr
         refine ⟨ψ, q, hBP₁, hP₁L, ?_, hinv P₁ hBP₁ hP₁L, ?_, ?_, hψs, hψk, hqU, hq1, hqP, hqc⟩
         · intro h
           rw [h, D.cutsOf_L] at hP₁c
-          exact absurd hP₁c (Set.empty_ne_singleton 1)
+          exact absurd hP₁c (Set.singleton_nonempty 1).ne_empty.symm
         · intro X hBX' hXL hXne hYX hP₁X
           rcases hall X hBX' hXL hXne with h | h | h
           · have hY₁ : Y₁ ≤ P₁ := le_sup_left.trans (hYX.trans h)
@@ -134,7 +134,7 @@ theorem vmain2 [Finite V] (hV2 : ∀ v : V, v ^ 2 = 1) {Λ B W Y₁ Y₂ : Subgr
         refine ⟨ψ, q, hBP₃, hP₃L, ?_, hinv P₃ hBP₃ hP₃L, ?_, ?_, hψs, hψk, hqU, hq1, hqP, hqc⟩
         · intro h
           rw [h, D.cutsOf_L] at hP₃c
-          exact absurd hP₃c (Set.empty_ne_singleton 3)
+          exact absurd hP₃c (Set.singleton_nonempty 3).ne_empty.symm
         · intro X hBX' hXL hXne hYX hP₃X
           rcases hall X hBX' hXL hXne with h | h | h
           · have hY₁ : Y₁ ≤ P₁ := le_sup_left.trans (hYX.trans h)
@@ -157,7 +157,7 @@ theorem vmain2 [Finite V] (hV2 : ∀ v : V, v ^ 2 = 1) {Λ B W Y₁ Y₂ : Subgr
           · exact Or.inl h1
     · exfalso
       obtain ⟨π, U₁, U₂, -, hr₁, -⟩ := hnd'
-      exact false_of_sl5 hΛ π hr₁.1
+      exact LRed4.no_epi_sl5 hΛ π hr₁.1
   · rcases hn with rfl | rfl
     · obtain ⟨D, hcuts, hfix⟩ := iso_package hV2 hne hF.sylow hk1 hnat
       have hsplit := isIntDirect_iso hΛ hk1 hp2 hnat hfix
@@ -174,7 +174,7 @@ theorem vmain2 [Finite V] (hV2 : ∀ v : V, v ^ 2 = 1) {Λ B W Y₁ Y₂ : Subgr
       · exact Or.inr (Or.inl fun y hy => (hP₁X (h2 hy)).2)
     · exfalso
       obtain ⟨I, π, -, -, -, hreal⟩ := hnat
-      exact false_of_sl5 hΛ π (hreal ⟨0, hk1⟩).1
+      exact LRed4.no_epi_sl5 hΛ π (hreal ⟨0, hk1⟩).1
 
 end VMain2
 

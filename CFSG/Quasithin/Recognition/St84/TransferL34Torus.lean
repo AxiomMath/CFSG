@@ -1442,7 +1442,7 @@ private theorem false_of_fourLines (c : L34Setup H) (f : FourLines c) : False :=
     omega
   have hnotle : ¬ φ.ker ≤ c.S.subgroupOf c.K :=
     fun hle => hker_ne (le_antisymm hle hSker)
-  obtain ⟨y, hyker, hyS⟩ := IsConcreteLE.not_le_iff_exists.mp hnotle
+  obtain ⟨y, hyker, hyS⟩ := not_le_iff_exists_mem_notMem.mp hnotle
   have hyK : (y : H) ∈ c.K := y.2
   have hyNotS : (y : H) ∉ c.S := fun h => hyS (Subgroup.mem_subgroupOf.mpr h)
   have hyTriv : φ y = 1 := MonoidHom.mem_ker.mp hyker

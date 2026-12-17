@@ -4,6 +4,8 @@ public import CFSG.Walter.Statement
 public import CFSG.Walter.PSL2Facts.Even
 public import CFSG.Walter.J1Props.Elt
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Cardinality
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -90,44 +92,6 @@ theorem gw_ree_not_dvd_sixteen (m : ℕ) : ¬ 16 ∣ CFSG.Open.ordRee (3 ^ (2 * 
   · have hq1 : (q - 1) % 16 = 10 := by omega
     simp [Nat.mul_mod, Nat.pow_mod, Nat.add_mod, h3, hq1] at h1
 
-theorem gw_even_case_f_sixteen (f idx : ℕ) (hf : 2 ≤ f) (hidx : idx % 2 = 1)
-    (h : 2 ^ f * ((2 ^ f) ^ 2 - 1) = 16 * idx) : f = 4 := by
-  by_cases hf5 : 5 ≤ f
-  · exfalso
-    have h32 : 2 ^ 5 ∣ 2 ^ f := Nat.pow_dvd_pow 2 hf5
-    have : 32 ∣ 16 * idx := by
-      rw [← h]
-      exact Dvd.dvd.mul_right (by simpa using h32) _
-    omega
-  · have hf4 : f ≤ 4 := by omega
-    interval_cases f
-    · norm_num at h
-      omega
-    · norm_num at h
-      omega
-    · rfl
-
-theorem gw_odd_psl_not_dvd_eight (q : ℕ) (h : q % 8 = 3 ∨ q % 8 = 5) :
-    ¬ 8 ∣ q * (q ^ 2 - 1) / 2 := by
-  intro hd
-  have hq1 : 1 ≤ q := by omega
-  have h16 : q ^ 2 % 16 = 9 := by
-    have : q % 16 = 3 ∨ q % 16 = 5 ∨ q % 16 = 11 ∨ q % 16 = 13 := by omega
-    rcases this with h | h | h | h <;> simp [pow_two, Nat.mul_mod, h]
-  obtain ⟨k, hk⟩ : ∃ k, q ^ 2 - 1 = 16 * k + 8 := ⟨q ^ 2 / 16 - 0, by omega⟩
-  have hq2 : Odd q := by rw [Nat.odd_iff]; omega
-  have hmul : q * (q ^ 2 - 1) / 2 = 4 * (q * (2 * k + 1)) := by
-    rw [hk]
-    have : q * (16 * k + 8) = 2 * (4 * (q * (2 * k + 1))) := by ring
-    rw [this]; simp
-  rw [hmul] at hd
-  have h2 : 2 ∣ q * (2 * k + 1) := by
-    have : 4 * 2 ∣ 4 * (q * (2 * k + 1)) := by simpa using hd
-    exact Nat.dvd_of_mul_dvd_mul_left (by norm_num) this
-  have hodd : Odd (q * (2 * k + 1)) := hq2.mul (by simp)
-  have := (Nat.odd_iff.mp hodd)
-  omega
-
 theorem nonempty_psl2_sixteen
     (hW : CFSG.Walter.WalterOrderForm)
     {G : Type} [Group G] [Finite G] [IsSimpleGroup G] (hn : ∃ a b : G, a * b ≠ b * a)
@@ -143,8 +107,8 @@ theorem nonempty_psl2_sixteen
   ·
     have hG : Nat.card G = 2 ^ f * ((2 ^ f) ^ 2 - 1) := by
       rw [Nat.card_congr e.toEquiv]
-      exact CFSG.Walter.psl2_even_card (by omega)
-    have hf4 := gw_even_case_f_sixteen f _ hf hidx (hG.symm.trans hcard)
+      exact EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow (by omega)
+    have hf4 := even_case_f_sixteen f _ hf hidx (hG.symm.trans hcard)
     subst hf4
     exact ⟨e⟩
   ·
@@ -156,7 +120,7 @@ theorem nonempty_psl2_sixteen
       rw [Nat.card_congr e.toEquiv, CFSG.GorensteinWalter.psl2_card_formula _ hodd, hcardK]
     have h8 : 8 ∣ Nat.card G := ⟨2 * (S : Subgroup G).index, by rw [hcard]; ring⟩
     rw [hG] at h8
-    exact gw_odd_psl_not_dvd_eight (p ^ f) hmod h8
+    exact odd_psl_not_dvd_eight (p ^ f) hmod h8
   ·
     exfalso
     have h16 : 16 ∣ Nat.card G := ⟨(S : Subgroup G).index, hcard⟩

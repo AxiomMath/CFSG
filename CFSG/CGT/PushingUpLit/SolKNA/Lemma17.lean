@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.GF2n.Basic
 public import CFSG.Timmesfeld.ARS.NaturalModule
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -12,7 +13,6 @@ set_option linter.unusedSectionVars false
 open CFSG.Timmesfeld CFSG.Timmesfeld.RankOne CFSG.Timmesfeld.ARS.NaturalModule Matrix
 open scoped MatrixGroups
 open CFSG.CGT.Timmesfeld75 (conjSubgroup mem_conjSubgroup)
-open CFSG.RankThree.GF2n (card_conjSubgroup conjSubgroup_eq_self_iff)
 
 theorem commute_of_sq_mul' {G : Type*} [Group G] {a b : G} (h : (a * b) ^ 2 = a ^ 2 * b ^ 2) :
     a * b = b * a := by
@@ -39,7 +39,7 @@ theorem sup_inf_centralizer_le {X : Type*} [Group X] {R : Subgroup X} {s : Finse
     intro c hc
     rw [Finset.sup_insert, id] at hc
     obtain ⟨hcs, hcZ⟩ := Subgroup.mem_inf.mp hc
-    obtain ⟨w, hw, c', hc', rfl⟩ := CFSG.RankThree.GF2n.exists_mul_of_mem_sup
+    obtain ⟨w, hw, c', hc', rfl⟩ := exists_mul_of_sup
       (by rw [Subgroup.normalizer_eq_top]; exact le_top) hcs
     have key : ∀ r ∈ R, r * w = w * r ∧ r * c' = c' * r := by
       intro r hr
@@ -188,8 +188,8 @@ theorem mem_normalizer_R {c : Fˣ} {x : X} (hx : ψ x = diagElt c) :
     have h1 := D.conj_mem_L hx (mem_conjSubgroup.mp hy)
     rwa [show x * (x⁻¹ * y * x) * x⁻¹ = y by group] at h1
   have heq : conjSubgroup x (R ⊓ N) = R ⊓ N :=
-    Subgroup.eq_of_le_of_card_ge hle (by rw [card_conjSubgroup])
-  exact D.norm x (conjSubgroup_eq_self_iff.mp heq)
+    Subgroup.eq_of_le_of_card_ge hle (by rw [RankThree.GF2n.Stroth80.natCard_conjSubgroup])
+  exact D.norm x (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp heq)
 
 theorem sq_formula {a₁ : X} (ha₁ : a₁ ∈ R) (ha₁ψ : ψ a₁ = upperElt F 1) {a : X} (ha : a ∈ R)
     {s : F} (hs : ψ a = upperElt F s) {c : Fˣ} (hc : (c : F) ^ 2 = s) {x : X}

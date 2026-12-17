@@ -4,6 +4,7 @@ public import CFSG.LieType.SeitzGeneration.ExcHighThree.KillsRootGroup
 public import CFSG.LieType.SeitzGeneration.ExcHighThree.Killed
 public import CFSG.HardMathSupport.Malle.SeitzCube.LandingE6
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.DiagRootCheck
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -328,7 +329,7 @@ theorem langGL_diag_exponent {K : Type} [Field K] [Finite K] {A : Subgroup (ModG
     rw [← hte]
     simp [MulAut.conj_apply, mul_assoc]
   have htor : t ∈ torusGroup Tag.E6 (AlgebraicClosure K) := (Subgroup.mem_inf.1 ht).1
-  obtain ⟨a, ha⟩ := exists_rootDiagUnit_of_mem_torusGroup htor
+  obtain ⟨a, ha⟩ := StandardType.ggKGEc_exists_rootDiagUnit_of_mem_torusGroup htor
   have hx' : (D.c * x * D.c⁻¹ : ModGL Tag.E6 K) ^ 3 = 1 := by
     rw [conj_pow, hx3]
     group
@@ -347,7 +348,7 @@ theorem langGL_diag_exponent {K : Type} [Field K] [Finite K] {A : Subgroup (ModG
   have h3 : rootDiagUnit Tag.E6 (a ^ 3) = rootDiagUnit Tag.E6 1 := by
     rw [e1, ha, e2, ← hdiag]
     exact hcube
-  have h4 : a ^ 3 = 1 := CFSG.HardMathSupport.Timmesfeld.CrossChar.rootDiagUnit_injective h3
+  have h4 : a ^ 3 = 1 := HardMathSupport.C14W1.rootDiagUnit_injective' h3
   have ha3 : ∀ i, a i ^ 3 = 1 := fun i => by simpa using congrFun h4 i
   have hpow : ∀ b : (AlgebraicClosure K)ˣ, b ^ 3 = 1 → ∃ k : ℕ, b = ω ^ k := by
     intro b hb

@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.WeakClosure81.EightSixBorelData
 import CFSG.LocalAnalysis.WeakClosure81.EightTailPThreeSymNorm
 import CFSG.LocalAnalysis.WeakClosure81.EightFiveGapBase
 import CFSG.CGT.Timmesfeld75.Sec4CaseIIIRel
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -49,7 +50,7 @@ private theorem w16l_false_of_borel {X : Type} [Group X] [Finite X] {B P : Subgr
         _ = p⁻¹ * 1 * p := by rw [h1]
         _ = 1 := by group
     have h_eq : p * s * p⁻¹ = s :=
-      CFSG.CGT.Timmesfeld75.eq_of_card_two_subgroup hB2 hconj hsB hconj_ne hsne
+      eq_of_card_two hB2 hconj hsB hconj_ne hsne
     calc p * s = p * s * p⁻¹ * p := by group
       _ = s * p := by rw [h_eq]
   let P_syl : Sylow 2 X := hP2.toSylow hPsyl
@@ -66,7 +67,7 @@ private theorem w16l_false_of_borel {X : Type} [Group X] [Finite X] {B P : Subgr
   obtain ⟨dbar, hdbar, hdbar_ne⟩ := (hs s hsB hsne).borel P' hcentral'
   have hodd : Odd (Nat.card π.ker) := by
     rw [show π.ker = Z from QuotientGroup.ker_mk' Z]
-    exact odd_card_center_of_pCore_eq_bot hcore
+    exact GroupTheory.odd_card_center_of_pCore hcore
   have hmap := map_normalizer_eq_of_odd_ker π (QuotientGroup.mk'_surjective Z) hodd hP2
   have hdbar' : dbar ∈ (Subgroup.normalizer (P : Set X)).map π := by
     rw [hmap, ← hP'_coe]
@@ -81,7 +82,7 @@ private theorem w16l_false_of_borel {X : Type} [Group X] [Finite X] {B P : Subgr
       _ = d⁻¹ * 1 * d := by rw [h1]
       _ = 1 := by group
   have h_eq : d * s * d⁻¹ = s :=
-    CFSG.CGT.Timmesfeld75.eq_of_card_two_subgroup hB2 hconj hsB hconj_ne hsne
+    eq_of_card_two hB2 hconj hsB hconj_ne hsne
   have hkey : QuotientGroup.mk' Z (d * s * d⁻¹) =
       QuotientGroup.mk' Z d * QuotientGroup.mk s * (QuotientGroup.mk' Z d)⁻¹ := by
     rw [map_mul, map_mul, map_inv]

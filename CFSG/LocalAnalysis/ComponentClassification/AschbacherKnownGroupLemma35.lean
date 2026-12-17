@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.AschbacherComponentActi
 public import CFSG.LocalAnalysis.ComponentInitial.CyclicIndexTwoRank
 public import CFSG.LocalAnalysis.SectionRank.DerivedQuotient
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -14,12 +15,6 @@ open CFSG.Open Subgroup
 open scoped commutatorElement
 
 namespace Lemma35
-
-theorem isSmallDihedralSimple_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
-    (h : IsSmallDihedralSimple X) : IsSmallDihedralSimple Y := by
-  rcases h with ⟨⟨e'⟩⟩ | ⟨p, f, hpf, hadm, K, hK1, hK2, hcard, ⟨e'⟩⟩
-  · exact Or.inl ⟨e.symm.trans e'⟩
-  · exact Or.inr ⟨p, f, hpf, hadm, K, hK1, hK2, hcard, ⟨e.symm.trans e'⟩⟩
 
 theorem pRank_le_two_of_dihedral {X : Type*} [Group X] [Finite X] (h : HasDihedralSylowTwo X) :
     Open.pRank 2 (⊤ : Subgroup X) ≤ 2 := by
@@ -46,9 +41,6 @@ theorem pRank_le_two_of_dihedral {X : Type*} [Group X] [Finite X] (h : HasDihedr
 
 variable {G : Type*} [Group G]
 
-theorem isElemAbelian_of_le {E W : Subgroup G} (hE : Open.IsElemAbelian 2 E) (hWE : W ≤ E) :
-    Open.IsElemAbelian 2 W := CFSG.Open.IsElemAbelian.mono hE hWE
-
 theorem exists_fourGroup_of_mem [Finite G] {E : Subgroup G} (hE : Open.IsElemAbelian 2 E)
     (hE8 : Nat.card E = 2 ^ 3) {e : G} (he : e ∈ E) :
     ∃ W : Subgroup G, W ≤ E ∧ IsFourGroup W ∧ e ∈ W := by
@@ -70,7 +62,7 @@ theorem exists_fourGroup_of_mem [Finite G] {E : Subgroup G} (hE : Open.IsElemAbe
       obtain ⟨K, hK, hle⟩ := Sylow.exists_subgroup_card_pow_succ
         (by rw [hE8]; norm_num : 2 ^ (1 + 1) ∣ Nat.card E) hord
       exact ⟨K, hK, hle (mem_zpowers _)⟩
-  refine ⟨K.map E.subtype, map_subtype_le K, ⟨isElemAbelian_of_le hE (map_subtype_le K), ?_⟩,
+  refine ⟨K.map E.subtype, map_subtype_le K, ⟨LocalAnalysis.EvenBN.Tits.N.P2b.elemAb_mono hE (map_subtype_le K), ?_⟩,
     ⟨⟨e, he⟩, heK, rfl⟩⟩
   rw [Subgroup.card_map_of_injective E.subtype_injective, hK4]
   norm_num
@@ -132,10 +124,6 @@ noncomputable def imageEquiv {H : Type*} [Group H] (L : Subgroup H) [L.Normal] :
   exact (MulEquiv.subgroupCongr hgrange.symm).trans
     ((QuotientGroup.quotientKerEquivRange g).symm.trans (QuotientGroup.quotientMulEquivOfEq hgker))
 
-theorem isElemAbelian_map {H X : Type*} [Group H] [Group X] {E : Subgroup H}
-    (hE : Open.IsElemAbelian 2 E) (f : H →* X) : Open.IsElemAbelian 2 (E.map f) :=
-  CFSG.SectionRank.isElemAbelian_map hE _
-
 theorem core (hK : AschbacherKnownGroupFacts) {H : Type} [Group H] [Finite H]
     (L : Subgroup H) [L.Normal] (hLq : Open.IsQuasisimple L)
     (hD : HasDihedralSylowTwo (L ⧸ center L)) (hZ : (Nat.card (center L)).factorization 2 ≤ 1) :
@@ -163,7 +151,7 @@ theorem core (hK : AschbacherKnownGroupFacts) {H : Type} [Group H] [Finite H]
     exact pRank_le_two_of_dihedral hD
   refine ⟨h12, fun hsmall X k hk hX => ?_, fun V hV => ?_⟩
   · exact hK.small_aut_quaternion (H ⧸ C) N hNn hNC
-      (isSmallDihedralSimple_of_mulEquiv (imageEquiv L).symm hsmall) X k hk hX
+      (FooteLit.isSmallDihedralSimple_of_equiv (imageEquiv L).symm hsmall) X k hk hX
   · obtain ⟨E, hEV, hE, hE8⟩ := SectionRank.exists_isElemAbelian_card_of_le_pRank (p := 2) hV
     by_contra hcon
     push Not at hcon
@@ -189,7 +177,7 @@ theorem core (hK : AschbacherKnownGroupFacts) {H : Type} [Group H] [Finite H]
         rw [MonoidHom.range_comp, range_subtype]
       have hmapcard : Nat.card (E.map (QuotientGroup.mk' C)) = 2 ^ 3 := by
         rw [← hrange, ← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv, hE8]
-      have := SectionRank.le_pRank (by norm_num) hmapN (isElemAbelian_map hE _) hmapcard
+      have := SectionRank.le_pRank (by norm_num) hmapN (RankTwoSporadic.isElemAbelian_map hE _) hmapcard
       omega
     obtain ⟨W, hWE, hW, haW⟩ := exists_fourGroup_of_mem hE hE8 haE
     apply hcon W (hWE.trans hEV) hW

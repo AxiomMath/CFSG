@@ -31,7 +31,7 @@ theorem fix9_gen {w : W9} (h1 : slRep rho9 (uSL (f4c 1) 0 0) w = w)
     · exact (rho18GL_apply _ _).trans (Prod.ext h2 (map_one _))
     · exact (rho18GL_apply _ _).trans (Prod.ext h3 (map_one _))
     · exact (rho18GL_apply _ _).trans (Prod.ext h4 (map_one _))
-  have h18 : ((w, 1) : W18) ∈ fixV P18 := mem_fixV_closure hg
+  have h18 : ((w, 1) : W18) ∈ fixV P18 := CGT.PushingUpLit.BHS.ModId.mem_fixV_closure_of_forall hg
   have hne : toW 9 1 ≠ (1 : W9) := fun h =>
     absurd (toW_inj (n := 9) (by norm_num) (by norm_num) (h.trans (toW_zero 9).symm))
       (by norm_num)

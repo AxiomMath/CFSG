@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T1428CensusFamRed
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.CtxHolds
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.K1419ExcRankInn
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.LieOrderBridgeHolds_2
 
 public section
 
@@ -114,14 +115,6 @@ private theorem exists_elemAbelian_ge_27_of_commuting {X : Type} [Group X] [Fini
     exact congrArg Subtype.val (hAc a' b')
   exact ⟨Ω, hΩel, by rw [hΩcard, hker]; exact hquot⟩
 
-private theorem mk_eq_one_of_commute_three {X : Type*} [Group X] {J : Subgroup X} {z : X}
-    (hz : z ∈ J) (hc : ∀ y ∈ J, z * y = y * z) :
-    ((⟨z, hz⟩ : ↥J) : ↥J ⧸ Subgroup.center ↥J) = 1 := by
-  rw [QuotientGroup.eq_one_iff, Subgroup.mem_center_iff]
-  intro y
-  apply Subtype.ext
-  exact (hc y y.2).symm
-
 private theorem exists_elemAbelian_ge_27_of_components {X : Type} [Group X] [Finite X]
     {C J₁ J₂ J₃ : Subgroup X} (h1 : IsComponentOf J₁ C) (h2 : IsComponentOf J₂ C)
     (h3 : IsComponentOf J₃ C) (h12 : J₁ ≠ J₂) (h13 : J₁ ≠ J₃) (h23 : J₂ ≠ J₃)
@@ -140,7 +133,7 @@ private theorem exists_elemAbelian_ge_27_of_components {X : Type} [Group X] [Fin
   have hdiv : ∀ {J : Subgroup X} {x : ↥J}, orderOf (x : ↥J ⧸ Subgroup.center ↥J) = 3 →
       ∀ e : ℤ, (∀ y ∈ J, (x : X) ^ e * y = y * (x : X) ^ e) → (3 : ℤ) ∣ e := by
     intro J x hx e hc
-    have hz := mk_eq_one_of_commute_three (J := J) (z := (x : X) ^ e) (zpow_mem x.2 e) hc
+    have hz := mk_eq_one_of_commute (J := J) (z := (x : X) ^ e) (zpow_mem x.2 e) hc
     have hz' : ((x ^ e : ↥J) : ↥J ⧸ Subgroup.center ↥J) = 1 := by
       rw [← hz]
       congr 1

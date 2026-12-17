@@ -19,6 +19,10 @@ public import CFSG.RankThree.PartTwo.Sec4.LThreePiItem411
 public import CFSG.RankThree.PartTwo.Sec4.StatementsGraphField
 public import CFSG.RankThree.PartTwo.Sec6.Statements
 public import Certificates.Certificate43
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -32,11 +36,6 @@ open scoped commutatorElement
 section Lift
 
 variable {Γ : Type*} [Group Γ] [Finite Γ]
-
-private theorem mem_normalizer_of_map_le' {X : Subgroup Γ} {g : Γ}
-    (h : X.map (MulAut.conj g).toMonoidHom ≤ X) : g ∈ Subgroup.normalizer (X : Set Γ) := by
-  refine Subgroup.mem_normalizer_iff_map_conj_eq.mpr (Subgroup.eq_of_le_of_card_ge h ?_)
-  rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
 
 theorem exists_mem_inf_normalizer_inverting {N : Subgroup Γ} [N.Normal] (hN : ¬ 3 ∣ Nat.card N)
     {K₀ E₀ P₀ : Subgroup Γ} (hEK : E₀ ≤ Subgroup.normalizer (K₀ : Set Γ)) (hEP : E₀ ≤ P₀)
@@ -84,7 +83,7 @@ theorem exists_mem_inf_normalizer_inverting {N : Subgroup Γ} [N.Normal] (hN : �
     rw [h2]
     exact h3'
   have hk₀X : k₀ ∈ Subgroup.normalizer (X : Set Γ) := by
-    apply mem_normalizer_of_map_le'
+    apply mem_normalizer_of_map_conj_le
     rintro _ ⟨x, hx, rfl⟩
     obtain ⟨hxPN, hxW⟩ := Subgroup.mem_inf.mp hx
     refine Subgroup.mem_inf.mpr ⟨?_, ?_⟩
@@ -295,11 +294,6 @@ noncomputable def mapEquivOfInjOn {Γ M : Type*} [Group Γ] [Group M] (f : Γ �
     (fun a b hab => Subtype.ext (h a a.2 b b.2 hab))).trans
     (MulEquiv.subgroupCongr (by rw [MonoidHom.range_comp, Subgroup.range_subtype]))
 
-theorem card_map_eq_of_injOn' {Γ M : Type*} [Group Γ] [Group M] (f : Γ →* M)
-    {X : Subgroup Γ} (h : ∀ x ∈ X, ∀ y ∈ X, f x = f y → x = y) :
-    Nat.card (X.map f) = Nat.card X :=
-  (Nat.card_congr (mapEquivOfInjOn f h).toEquiv).symm
-
 variable {Γ : Type*} [Group Γ] [Finite Γ]
 
 theorem factorization_card_map_mk {N : Subgroup Γ} [N.Normal] (hN : ¬ 3 ∣ Nat.card N)
@@ -325,7 +319,7 @@ theorem factorization_card_map_mk {N : Subgroup Γ} [N.Normal] (hN : ¬ 3 ∣ Na
   have h4 : ¬ 3 ∣ Nat.card ψ.ker := fun h => hN (h.trans h3)
   have hpos1 : Nat.card ψ.ker ≠ 0 := Nat.card_pos.ne'
   have hpos2 : Nat.card (W ⧸ ψ.ker) ≠ 0 := Nat.card_pos.ne'
-  rw [h1, Nat.factorization_mul hpos2 hpos1, Finsupp.add_apply,
+  rw [h1, Nat.factorization_mul hpos2 hpos1, add_apply,
     Nat.factorization_eq_zero_of_not_dvd h4, add_zero, h2]
 
 theorem exists_mem_inf_normalizer_inverting_of_prod {N : Subgroup Γ} [N.Normal]
@@ -368,7 +362,7 @@ theorem exists_mem_inf_normalizer_inverting_of_prod {N : Subgroup Γ} [N.Normal]
       rw [Nat.card_congr φ.toEquiv, Nat.card_prod,
         Nat.card_congr (Multiplicative.toAdd (α := ZMod 3)), Nat.card_zmod]
     have h0 : Nat.card Y₀ ≠ 0 := Nat.card_pos.ne'
-    rw [hc, Nat.factorization_mul (by norm_num) h0, Finsupp.add_apply,
+    rw [hc, Nat.factorization_mul (by norm_num) h0, add_apply,
       Nat.Prime.factorization_self Nat.prime_three] at hY₁3
     omega
   have hPY : P₀.map π ≤ Y₁ := Subgroup.map_mono hPW
@@ -434,22 +428,6 @@ end Glue
 section Transfer
 
 variable {G : Type} [Group G]
-
-theorem coe_mem_normalizer_of_subgroupOf {H P : Subgroup G} (hPH : P ≤ H) {k : H}
-    (hk : k ∈ Subgroup.normalizer ((P.subgroupOf H : Subgroup H) : Set H)) :
-    (k : G) ∈ Subgroup.normalizer (P : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro g
-  constructor
-  · intro hg
-    have h1 := (Subgroup.mem_normalizer_iff.mp hk ⟨g, hPH hg⟩).mp hg
-    exact h1
-  · intro hg
-    have hgH : g ∈ H := by
-      have : g = (k : G)⁻¹ * ((k : G) * g * (k : G)⁻¹) * (k : G) := by group
-      rw [this]
-      exact H.mul_mem (H.mul_mem (H.inv_mem k.2) (hPH hg)) k.2
-    exact (Subgroup.mem_normalizer_iff.mp hk ⟨g, hgH⟩).mpr hg
 
 theorem mem_commutator_image {H P : Subgroup G} (hPH : P ≤ H) {z : G} (hz : z ∈ ⁅P, P⁆) :
     ∃ w : H, w ∈ ⁅P.subgroupOf H, P.subgroupOf H⁆ ∧ (w : G) = z := by
@@ -581,7 +559,7 @@ theorem main_aux {E K P : Subgroup G} {e : G} (hD : Sec13Data G E e K)
   obtain ⟨k, hk, hkN, hkinv⟩ := exists_mem_inf_normalizer_inverting_of_prod hN hEK hEP' hPW'
     hP3' hP81' hW81' hY φ (map_lBar_eq_commutator hD φ)
     (fun hY₀ S hS => exists_inverting_subtype hKf hq hq2 hY₀ S hS)
-  refine ⟨(k : G), ⟨Subgroup.mem_subgroupOf.mp hk, coe_mem_normalizer_of_subgroupOf hPH hkN⟩, ?_⟩
+  refine ⟨(k : G), ⟨Subgroup.mem_subgroupOf.mp hk, OddStandard.Solomon75.ec_mem_normalizer_of_subgroupOf hPH hkN⟩, ?_⟩
   intro z hz
   obtain ⟨w, hw, hwz⟩ := mem_commutator_image hPH hz
   have := congrArg Subtype.val (hkinv w hw)

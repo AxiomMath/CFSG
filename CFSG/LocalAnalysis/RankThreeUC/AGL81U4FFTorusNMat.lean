@@ -2,6 +2,7 @@ module
 
 public import CFSG.Open.StatedDefs
 public import Mathlib
+import CFSG.Mathlib.LinearAlgebra.Matrix.Permutation
 
 public section
 
@@ -171,19 +172,6 @@ theorem exists_mem_torusT_head {q : ℕ} {ω : F} (hω : ω ^ (q + 1) = 1) (hω0
   rw [Pi.mul_apply, Pi.mulSingle_eq_same,
     Pi.mulSingle_eq_of_ne (show (0 : Fin 4) ≠ 1 by decide), mul_one, hω']
 
-private lemma permMatrix_apply' (ρ : Equiv.Perm (Fin 4)) (i k : Fin 4) :
-    ρ.permMatrix F i k = if ρ i = k then (1 : F) else 0 := by
-  simp [Equiv.Perm.permMatrix, PEquiv.toMatrix_apply]
-
-private lemma permMatrix_mul_diagonal (ρ : Equiv.Perm (Fin 4)) (d : Fin 4 → F) :
-    ρ.permMatrix F * Matrix.diagonal d = Matrix.diagonal (fun i => d (ρ i)) * ρ.permMatrix F := by
-  ext i j
-  rw [Matrix.mul_diagonal, Matrix.diagonal_mul, permMatrix_apply']
-  split_ifs with h
-  · subst h
-    simp
-  · simp
-
 private lemma permMatrix_mul_transpose_eq_one (ρ : Equiv.Perm (Fin 4)) :
     ρ.permMatrix F * (ρ.permMatrix F)ᵀ = 1 := by
   rw [Matrix.transpose_permMatrix, ← Matrix.permMatrix_mul, inv_mul_cancel, Matrix.permMatrix_one]
@@ -195,7 +183,7 @@ private lemma permMatrix_transpose_mul_eq_one (ρ : Equiv.Perm (Fin 4)) :
 private lemma permMatrix_map_pow (ρ : Equiv.Perm (Fin 4)) {q : ℕ} (hq : 1 ≤ q) :
     (ρ.permMatrix F).map (fun x : F => x ^ q) = ρ.permMatrix F := by
   ext i k
-  rw [Matrix.map_apply, permMatrix_apply']
+  rw [Matrix.map_apply, l4_permMatrix_apply]
   split_ifs
   · exact one_pow q
   · exact zero_pow (by omega)
@@ -242,6 +230,6 @@ theorem exists_permSU {q : ℕ} (hq : 1 ≤ q) (h2 : (2 : F) = 0) :
     apply Subtype.ext
     apply Units.ext
     simp only [Subgroup.coe_mul, Units.val_mul, torusDiagSU_coe, hP]
-    exact permMatrix_mul_diagonal _ _
+    exact RankThree.PartTwo.Sec4.RonanK432.L4Diag.permMatrix_mul_diagonal _ _
 
 end CFSG.LocalAnalysis.RankThreeUC

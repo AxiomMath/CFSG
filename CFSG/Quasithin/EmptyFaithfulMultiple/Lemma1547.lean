@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma1547Two
 public import CFSG.Quasithin.EmptyFaithfulMultiple.TheoremE
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -45,7 +46,7 @@ theorem stmt1547_of (hGN : InputGNC128Solv) (h1391 : Input1391)
     set C : Subgroup G := M ⊓ Subgroup.centralizer (V : Set G) with hCdef
     have hMC : M ≤ Subgroup.normalizer (C : Set G) := fun m hm =>
       Subgroup.inf_normalizer_le_normalizer_inf
-        ⟨Subgroup.le_normalizer hm, normalizer_le_normalizer_centralizer V (hMV hm)⟩
+        ⟨Subgroup.le_normalizer hm, normalizer_le_centralizer_normalizer V (hMV hm)⟩
     have hfac_of_le : M ≤ (M ⊓ Subgroup.normalizer (C₂ : Set G)) ⊔ C →
         ∀ m ∈ M, ∃ n ∈ M ⊓ Subgroup.normalizer (C₂ : Set G), ∃ c ∈ C, m = n * c := by
       intro hle m hm
@@ -117,7 +118,7 @@ theorem stmt1547_of (hGN : InputGNC128Solv) (h1391 : Input1391)
   have hC₂2 : IsPGroup 2 C₂ :=
     S.isPGroup.to_le (hC₂S.trans inf_le_left)
   obtain ⟨Mf, hMf, hNMf⟩ :=
-    exists_maxTwoLocal_ge (H := Subgroup.normalizer (C₂ : Set G)) ⟨C₂, hC₂ne, hC₂2, rfl⟩
+    H13.U3.exists_maxTwoLocal_le (H := Subgroup.normalizer (C₂ : Set G)) ⟨C₂, hC₂ne, hC₂2, rfl⟩
   have hMfT : InM (S : Subgroup G) Mf := ⟨hMf, hTC₂.trans hNMf⟩
   have hle : ∀ M : Subgroup G, InM (S : Subgroup G) M → ∀ M' : Subgroup G,
       Subgroup.normalizer (C₂ : Set G) ≤ M' → OrdLE (S : Subgroup G) M M' := by

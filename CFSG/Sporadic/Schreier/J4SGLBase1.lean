@@ -9,6 +9,8 @@ public import CFSG.Sporadic.Schreier.J4SCols
 public import CFSG.Sporadic.Schreier.J4SOrbits
 public meta import CFSG.Sporadic.Schreier.J4SOrbits
 public import CFSG.Sporadic.J4.Local
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.Array
 
 @[expose] public noncomputable section
 
@@ -46,7 +48,7 @@ def linOf
   toFun := addOf g
   map_add' := (addOf g).map_add
   map_smul' c a := by
-    rcases zmod_two_cases c with rfl | rfl
+    rcases CFSG.zmod2_cases c with rfl | rfl
     · rw [zero_smul, RingHom.id_apply, zero_smul, map_zero]
     · rw [one_smul, RingHom.id_apply, one_smul]
 
@@ -108,7 +110,7 @@ theorem ρGLN_eq_colsMatrix
   have h1 : (ρGLN g : Matrix (Fin 11) (Fin 11) (ZMod 2)) *ᵥ Pi.single j 1 =
       toVecD 11 (C[j.val]?.getD 0) := by
     apply etaV_injective
-    rw [etaV_ρGLN, ← hu, hg, etaV_toVecD, getElem!_eq_getD']
+    rw [etaV_ρGLN, ← hu, hg, etaV_toVecD, KS.SporSch.J4B.get!_eq]
   have h2 := congrFun h1 i
   rw [Matrix.mulVec_single_one] at h2
   rw [colsMatrix_apply, ← h2]

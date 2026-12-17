@@ -78,11 +78,9 @@ public import CFSG.Sporadic.Schreier.M11
 public import CFSG.Sporadic.Schreier.M22
 public import CFSG.Sporadic.Schreier.TitsOther
 public import CFSG.StronglyEmbedded.ParityCriterion
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Transvection.Statement
-public import CFSG.Walter.J1
 public import CFSG.Walter.JRFacts
-public import CFSG.Walter.PSL2Facts
+public import CFSG.Walter.PSL2Facts.FieldAut
 
 public section
 

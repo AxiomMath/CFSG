@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBri
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitSylowTools
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -18,10 +21,6 @@ theorem d8_cases : ∀ x : DihedralGroup 4, x * x = 1 ∨ x = r 1 ∨ x = r 3 :=
 
 theorem d8_inv_cases :
     ∀ x : DihedralGroup 4, x * x = 1 → x = 1 ∨ x = r 2 ∨ x * r 1 * x⁻¹ = r 3 := by decide
-
-theorem d8_exists_mul :
-    ∀ x : DihedralGroup 4, ∃ a b : DihedralGroup 4, a * a = 1 ∧ b * b = 1 ∧ x = a * b := by
-  decide
 
 theorem d8_four : ∀ a b : DihedralGroup 4, a * a = 1 → b * b = 1 → a ≠ 1 → b ≠ 1 → a ≠ b →
     (a * b) * (a * b) = 1 → r 2 = a ∨ r 2 = b ∨ r 2 = a * b := by decide
@@ -126,7 +125,7 @@ theorem inv_cases {x : G} (hx : x ∈ D) (hx2 : x * x = 1) :
 include e in
 theorem exists_mul {x : G} (hx : x ∈ D) :
     ∃ a ∈ D, ∃ b ∈ D, a * a = 1 ∧ b * b = 1 ∧ x = a * b := by
-  obtain ⟨a, b, ha, hb, hab⟩ := d8_exists_mul (e ⟨x, hx⟩)
+  obtain ⟨a, b, ha, hb, hab⟩ := dih4_prod (e ⟨x, hx⟩)
   refine ⟨e.symm a, (e.symm a).2, e.symm b, (e.symm b).2, ?_, ?_, ?_⟩
   · rw [← coe_mul, ← map_mul, ha, map_one]
     rfl
@@ -212,7 +211,7 @@ theorem le_normalizer_of_sic [Finite G] {S : Subgroup G} (hS : IsPGroup 2 S) (hD
   by_contra hle
   set H := S ⊓ normalizer (D : Set G) with hH
   have hlt : H < S := lt_of_le_of_ne inf_le_left fun h => hle (h ▸ inf_le_right)
-  obtain ⟨y, hyS, hyH, hyN⟩ := FooteLit.exists_mem_normalizer_of_lt hS hlt
+  obtain ⟨y, hyS, hyH, hyN⟩ := RankThree.PartTwo.Late.exists_mem_normalizer_not_mem_of_lt hS hlt
   apply hyH
   refine mem_inf.mpr ⟨hyS, ?_⟩
   have hHN : H ≤ normalizer (D : Set G) := inf_le_right

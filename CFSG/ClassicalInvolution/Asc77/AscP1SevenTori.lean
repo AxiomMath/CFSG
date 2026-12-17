@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscP1SevenBurnside
 public import CFSG.ClassicalInvolution.Asc77.AscP1SevenBasic
 public import CFSG.ClassicalInvolution.Asc77.AscT3Sym
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.ClassicalInvolution.Asc77.AscL62Pair
 
 public section
 
@@ -23,7 +25,7 @@ theorem inf_centralizer_le_normalizer' (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : 
     (hVK : V ≤ Subgroup.normalizer (K : Set G)) (hVj : V ≤ Subgroup.centralizer ({j} : Set G)) :
     K ⊓ Subgroup.centralizer ({j} : Set G) ≤ Subgroup.normalizer (J : Set G) := by
   set H := K ⊓ Subgroup.centralizer ({j} : Set G) with hH
-  obtain ⟨N₀, hN₀H, hN₀odd, hdec, hoddmem⟩ := exists_odd_complement_of_isCyclic hU hUc
+  obtain ⟨N₀, hN₀H, hN₀odd, hdec, hoddmem⟩ := Disconnected.AschTight.Sec6Gen.exists_odd_complement hU hUc
   have hconjj : ∀ h ∈ H, IsUniqueInvolution (conjSub h J) j := by
     intro h hh
     have h1 := hj.conj h

@@ -3,6 +3,9 @@ module
 public import CFSG.GroupTheory.PermSylowTwo.Sym
 import CFSG.GroupTheory.PermutingProducts
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.S3AmalgamBound.Permutable
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Pointwise.Stabilizer
 
 public section
 
@@ -28,7 +31,7 @@ theorem eq_bot_of_permutes_sylow_two_of_odd_of_not_three_dvd (α : Type) [Finite
   have hcard := CFSG.AGLEmbeddingD2.Tits.S3AmalgamBound.card_sup_of_permutable hperm hBS
   have h3 : ¬ 3 ∣ Nat.card (B ⊔ S : Subgroup (Perm α)) := by
     rw [hcard]
-    exact Nat.prime_three.not_dvd_mul hB3 (not_three_dvd_card_of_isPGroup_two hS.2.1)
+    exact Nat.prime_three.not_dvd_mul hB3 (not_three_dvd_of_isPGroup_two hS.2.1)
   have hY2 := isPGroup_two_of_sylow_le α hS le_sup_right (Or.inl h3)
   obtain ⟨j, hj⟩ := hY2.exists_card_eq
   have hd : Disjoint B (B ⊔ S) := Subgroup.disjoint_of_coprime_natCard (by

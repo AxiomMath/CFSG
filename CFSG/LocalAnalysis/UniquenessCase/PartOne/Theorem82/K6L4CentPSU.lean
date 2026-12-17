@@ -6,6 +6,8 @@ public import CFSG.GH74.GLS.Stage2.Final.ModelOrd
 public import CFSG.ClassicalInvolution.Phan.Torus
 public import CFSG.LocalAnalysis.SectionRank.SubgroupRank
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKD291DefCharSmall
+import CFSG.Mathlib.CategoryTheory.Preadditive.Mat
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
 
 public section
 
@@ -26,7 +28,7 @@ private lemma stdDiagHom_coe (ζ : CubeRoot K) (v : Multiplicative (Fin 4 → ZM
         ∑ j, Multiplicative.toAdd v j)) : K)) := rfl
 
 omit [Finite K] in
-private lemma cent1_w_ne (ζ : CubeRoot K) : (ζ.ω : K) ≠ ((ζ.ω)⁻¹ : K) := by
+public lemma cent1_w_ne (ζ : CubeRoot K) : (ζ.ω : K) ≠ ((ζ.ω)⁻¹ : K) := by
   intro h
   have h3 : (ζ.ω : K) ^ 3 = 1 := by
     have := congrArg (fun u : Kˣ => (u : K)) ζ.pow_three
@@ -235,7 +237,7 @@ private lemma cent1_factorization {r : ℕ} (hr : r.Prime) (h5 : 5 ≤ r) :
       have h : 1 < r ^ 2 := by nlinarith [h5]
       omega
   rw [Nat.factorization_mul (pow_ne_zero 2 hr.ne_zero) hXne]
-  rw [Finsupp.add_apply, Nat.factorization_pow_self hr,
+  rw [add_apply, Nat.factorization_pow_self hr,
     Nat.factorization_eq_zero_of_not_dvd hX]
 
 theorem cent1_card_su {r : ℕ} (hr : r.Prime) (h5 : 5 ≤ r) (hK : Nat.card K = r ^ 2)
@@ -307,31 +309,10 @@ private lemma cent2_diag_d2 (ζ : CubeRoot K) :
     simp [cent2_t, CubeRoot.pow, hω2, h1v]
 
 omit [Finite K] in
-private lemma cent2_w_ne (ζ : CubeRoot K) : (ζ.ω : K) ≠ ((ζ.ω)⁻¹ : K) := by
-  intro h
-  have h3 : (ζ.ω : K) ^ 3 = 1 := by
-    have := congrArg (fun u : Kˣ => (u : K)) ζ.pow_three
-    simpa using this
-  have hω2 : (ζ.ω : K) ^ 2 = (ζ.ω : K)⁻¹ := by
-    apply eq_inv_of_mul_eq_one_right
-    calc (ζ.ω : K) * (ζ.ω : K) ^ 2 = (ζ.ω : K) ^ 3 := by ring
-      _ = 1 := h3
-  have h2 : (ζ.ω : K) ^ 2 = 1 := by
-    rw [pow_two]
-    nth_rewrite 2 [h]
-    exact mul_inv_cancel₀ (Units.ne_zero ζ.ω)
-  have hone : (ζ.ω : K) = 1 := by
-    have h1 : (ζ.ω : K) = (ζ.ω : K) ^ 2 := by
-      calc (ζ.ω : K) = (ζ.ω : K)⁻¹ := h
-        _ = (ζ.ω : K) ^ 2 := hω2.symm
-    exact h1.trans h2
-  exact ζ.ne_one (Units.ext hone)
-
-omit [Finite K] in
 private lemma cent2_block_extract (ζ : CubeRoot K) {g : Matrix (Fin 4) (Fin 4) K}
     (hg : Commute (Matrix.diagonal (cent2_t ζ)) g) :
     g = blk4 (Matrix.diagonal ![g 0 0, g 1 1]) !![g 2 2, g 2 3; g 3 2, g 3 3] := by
-  have hω := cent2_w_ne ζ
+  have hω := cent1_w_ne ζ
   have hω1 : (ζ.ω : K) ≠ 1 := fun h => ζ.ne_one (Units.ext h)
   have hω1' : ((ζ.ω : K)⁻¹) ≠ 1 := by
     intro h
@@ -678,7 +659,7 @@ private lemma cent2_factorization {r : ℕ} (hr : r.Prime) (h5 : 5 ≤ r) :
     omega
   rw [hrewrite]
   rw [Nat.factorization_mul hr.ne_zero (mul_ne_zero (by positivity) h2ne)]
-  rw [Finsupp.add_apply, hr.factorization_self, Nat.factorization_eq_zero_of_not_dvd hX]
+  rw [add_apply, hr.factorization_self, Nat.factorization_eq_zero_of_not_dvd hX]
 
 theorem cent2_card_su {r : ℕ} (hr : r.Prime) (h5 : 5 ≤ r) (hK : Nat.card K = r ^ 2)
     (ζ : CubeRoot K) :
@@ -945,7 +926,7 @@ private theorem tstblk3_inj' {F : Type} [Zero F] {A A' : Matrix (Fin 3) (Fin 3) 
 
 
 omit [Finite K] in
-private theorem tstd3_eq (ζ : CubeRoot K) :
+public theorem tstd3_eq (ζ : CubeRoot K) :
     ((d₃ ζ : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K) =
       Matrix.diagonal ![(ζ.ω : K), (ζ.ω : K), (ζ.ω : K), (1 : K)] := by
   have hsum : (∑ j : Fin 4, (![1, 1, 1, 0] j : ZMod 3)) = 0 := by decide
@@ -957,18 +938,6 @@ private theorem tstd3_eq (ζ : CubeRoot K) :
   simp only [d₃, stdDiagHom, diagUnit, Matrix.diagonal_apply]
   fin_cases i <;> fin_cases j <;>
     simp [CubeRoot.pow, hsum, h1, h0]
-
-private theorem tstpattern {F : Type} [Field F] {g : Matrix (Fin 4) (Fin 4) F} {ω : F} (hω : ω ≠ 1)
-    (h : g * Matrix.diagonal ![ω, ω, ω, 1] = Matrix.diagonal ![ω, ω, ω, 1] * g) :
-    g 0 3 = 0 ∧ g 1 3 = 0 ∧ g 2 3 = 0 ∧ g 3 0 = 0 ∧ g 3 1 = 0 ∧ g 3 2 = 0 := by
-  have hc : Commute (Matrix.diagonal ![ω, ω, ω, 1]) g := h.symm
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
-  · exact TauCeti.apply_eq_zero_of_commute_diagonal hc (by simpa using hω)
-  · exact TauCeti.apply_eq_zero_of_commute_diagonal hc (by simpa using hω)
-  · exact TauCeti.apply_eq_zero_of_commute_diagonal hc (by simpa using hω)
-  · exact TauCeti.apply_eq_zero_of_commute_diagonal hc (by simpa using hω.symm)
-  · exact TauCeti.apply_eq_zero_of_commute_diagonal hc (by simpa using hω.symm)
-  · exact TauCeti.apply_eq_zero_of_commute_diagonal hc (by simpa using hω.symm)
 
 
 
@@ -985,7 +954,7 @@ private theorem tsblock_of_comm {ω : K} (hω : ω ≠ 1) {g : GL (Fin 4) K}
     (h : (g : Matrix (Fin 4) (Fin 4) K) * Matrix.diagonal ![ω, ω, ω, 1] =
       Matrix.diagonal ![ω, ω, ω, 1] * (g : Matrix (Fin 4) (Fin 4) K)) :
     (g : Matrix (Fin 4) (Fin 4) K) = tstblk3 (tstopLeft g) (tsbotRight g) := by
-  obtain ⟨h03, h13, h23, h30, h31, h32⟩ := tstpattern hω h
+  obtain ⟨h03, h13, h23, h30, h31, h32⟩ := pattern_of_commute hω h
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [tstblk3, tstopLeft, tsbotRight, h03, h13, h23, h30, h31, h32]
@@ -998,17 +967,6 @@ private theorem tsH_eq {r : ℕ} [Fact r.Prime] [CharP K r] (hK : Nat.card K = r
     StatedSU 4 r K = SUid (unitaryInvolution K r 1) 4 := by
   rw [SUid_eq_statedSU (p := r) (f := 1) (by simpa using hK) 4]
   simp
-
-omit [Finite K] in
-private theorem tsd3_mat (ζ : CubeRoot K) : ((d₃ ζ : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K) =
-    Matrix.diagonal ![(ζ.ω : K), (ζ.ω : K), (ζ.ω : K), (1 : K)] := tstd3_eq ζ
-
-omit [Finite K] in
-private theorem tsω_ne_one (ζ : CubeRoot K) : (ζ.ω : K) ≠ 1 := by
-  intro h
-  apply ζ.ne_one
-  apply Units.ext
-  exact h
 
 
 
@@ -1092,7 +1050,7 @@ private noncomputable def tsproj {d : StatedSU 4 r K} (hd : (d : GL (Fin 4) K) =
           (((g : StatedSU 4 r K) : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K) := by
       have := congrArg (fun x : StatedSU 4 r K =>
         ((x : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K)) hcomm
-      simpa only [Subgroup.coe_mul, Units.val_mul, hd, tsd3_mat] using this
+      simpa only [Subgroup.coe_mul, Units.val_mul, hd, tstd3_eq] using this
     obtain ⟨-, hunit, -, hdet⟩ :=
       tscentralizer_facts hK ζ hgmem hcomm'
     exact ⟨Matrix.nonsingInvUnit (tstopLeft ((g : StatedSU 4 r K) : GL (Fin 4) K))
@@ -1131,7 +1089,7 @@ private theorem tsproj_injective {d : StatedSU 4 r K} (hd : (d : GL (Fin 4) K) =
       Subgroup.mem_centralizer_singleton_iff.mp
         (g.2 : (g : StatedSU 4 r K) ∈ Subgroup.centralizer ({d} : Set (StatedSU 4 r K)))
     have := congrArg (fun x : StatedSU 4 r K => ((x : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K)) hc
-    simpa only [Subgroup.coe_mul, Units.val_mul, hd, tsd3_mat] using this
+    simpa only [Subgroup.coe_mul, Units.val_mul, hd, tstd3_eq] using this
   have hhcomm : (((h : StatedSU 4 r K) : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K) *
       Matrix.diagonal ![(ζ.ω : K), (ζ.ω : K), (ζ.ω : K), (1 : K)] =
       Matrix.diagonal ![(ζ.ω : K), (ζ.ω : K), (ζ.ω : K), (1 : K)] *
@@ -1140,7 +1098,7 @@ private theorem tsproj_injective {d : StatedSU 4 r K} (hd : (d : GL (Fin 4) K) =
       Subgroup.mem_centralizer_singleton_iff.mp
         (h.2 : (h : StatedSU 4 r K) ∈ Subgroup.centralizer ({d} : Set (StatedSU 4 r K)))
     have := congrArg (fun x : StatedSU 4 r K => ((x : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K)) hc
-    simpa only [Subgroup.coe_mul, Units.val_mul, hd, tsd3_mat] using this
+    simpa only [Subgroup.coe_mul, Units.val_mul, hd, tstd3_eq] using this
   obtain ⟨hgb, -, -, hgdet⟩ := tscentralizer_facts hK ζ
     ((g : StatedSU 4 r K).2) hgcomm
   obtain ⟨hhb, -, -, hhdet⟩ := tscentralizer_facts hK ζ
@@ -1233,7 +1191,7 @@ private theorem tsproj_surjective {d : StatedSU 4 r K} (hd : (d : GL (Fin 4) K) 
   · rw [Subgroup.mem_centralizer_singleton_iff]
     apply Subtype.ext
     apply Units.ext
-    rw [Subgroup.coe_mul, Subgroup.coe_mul, Units.val_mul, Units.val_mul, hd, tsd3_mat]
+    rw [Subgroup.coe_mul, Subgroup.coe_mul, Units.val_mul, Units.val_mul, hd, tstd3_eq]
     exact hcommM
   · apply Subtype.ext
     apply Units.ext
@@ -1325,7 +1283,7 @@ private theorem tsfact (hK : Nat.card K = r ^ 2) :
     (by
       have h2 : 0 < r ^ 2 - 1 := Nat.sub_pos_of_lt (by nlinarith [hr])
       positivity)]
-  rw [Finsupp.add_apply, Nat.factorization_pow_self Fact.out,
+  rw [add_apply, Nat.factorization_pow_self Fact.out,
     Nat.factorization_eq_zero_of_not_dvd hrP, add_zero]
 
 end Cent3Fact
@@ -1364,7 +1322,7 @@ private theorem tscomm_of_mem (_hK : Nat.card K = r ^ 2) (ζ : CubeRoot K)
       (g.2 : (g : StatedSU 4 r K) ∈ Subgroup.centralizer ({d} : Set (StatedSU 4 r K)))
   have := congrArg (fun x : StatedSU 4 r K =>
     ((x : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K)) hc
-  simpa only [Subgroup.coe_mul, Units.val_mul, hd, tsd3_mat] using this
+  simpa only [Subgroup.coe_mul, Units.val_mul, hd, tstd3_eq] using this
 
 omit [Finite K] in
 private theorem tstopLeft_mul_blk {g h : GL (Fin 4) K}
@@ -1647,10 +1605,10 @@ private lemma cent4_factorization {r : ℕ} (hr : r.Prime) (h3 : r % 3 = 2) :
     rw [hsub]; ring
   rw [hX, Nat.factorization_mul (pow_ne_zero 3 (by positivity))
     (mul_ne_zero hr.ne_zero (by omega : r - 1 ≠ 0))]
-  rw [Finsupp.add_apply]
+  rw [add_apply]
   have hzero : (r * (r - 1)).factorization 3 = 0 := by
     rw [Nat.factorization_mul hr.ne_zero (by omega : r - 1 ≠ 0)]
-    rw [Finsupp.add_apply]
+    rw [add_apply]
     have hnr : ¬ 3 ∣ r := by
       intro h
       have := Nat.dvd_iff_mod_eq_zero.mp h

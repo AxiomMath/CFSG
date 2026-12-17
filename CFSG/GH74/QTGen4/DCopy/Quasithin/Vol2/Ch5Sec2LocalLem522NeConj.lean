@@ -4,6 +4,7 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec2LocalLem522NeSteps
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5StatementsB
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec2LocalLem522NeConjS331
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec2LocalLem522NeIndex
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -72,7 +73,7 @@ theorem stmt5_2_2_ne_conj_of_F4 (h510 : Stmt5_1_10_F4)
   have hST₀ : S ≤ T₀ := le_inf hST hyp.S_le
   have hT₀1 : T₀ ≠ ⊥ := by
     intro h0
-    apply pCoreOf_ne_bot_of_isTwoLocal h.maxTwoLocal.1
+    apply NQCore.pCoreOf_ne_bot_of_isTwoLocal h.maxTwoLocal.1
     exact le_bot_iff.mp (h0 ▸ hOMS.trans hST₀)
   have hTKN : T ≤ Subgroup.normalizer (K : Set G) :=
     hyp.hStar.1.1.trans (le_normalizer_oTwoUpper H)
@@ -133,7 +134,7 @@ theorem stmt5_2_2_ne_conj_of_F4 (h510 : Stmt5_1_10_F4)
       · intro hx
         exact ⟨y⁻¹ * x * y, hx, by simp [MulAut.conj_apply, mul_assoc]⟩
     have hyK : y ∈ Subgroup.normalizer (K : Set G) := (sup_le hTKN hT₁K) hyY
-    have hKy : K.map (MulAut.conj y).toMonoidHom = K := map_conj_eq_of_mem_normalizer_ch6 hyK
+    have hKy : K.map (MulAut.conj y).toMonoidHom = K := map_conj_eq_self hyK
 
     have hTKy : (T ⊓ K).map (MulAut.conj y).toMonoidHom = T₁ ⊓ K := by
       rw [Subgroup.map_inf_eq _ _ _ (MulAut.conj y).injective, hT₁eq, hKy]

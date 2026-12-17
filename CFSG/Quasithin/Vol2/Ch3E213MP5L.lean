@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch3E213MP5I
 public import CFSG.Quasithin.Vol2.Ch3E213MP5J
 public import CFSG.Quasithin.Vol2.Ch3E213MSL2Pair
 public import CFSG.Quasithin.Vol2.Ch3E213MShare
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -11,14 +13,6 @@ namespace CFSG.Quasithin.Ch3E213M
 
 open CFSG.Open CFSG.QuasithinUnique B6 CFSG.GorensteinWalter
 open CFSG.QuasithinUnique.Setup (oddResidualPreimage)
-
-theorem P5.isSylowTwoOf_top_sylow {W : Type} [Group W] [Finite W] (S : Sylow 2 W) :
-    IsSylowTwoOf (S : Subgroup W) ⊤ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine ⟨le_top, S.isPGroup, ?_⟩
-  rw [show ((S : Subgroup W).subgroupOf ⊤).index = (S : Subgroup W).index from
-    Subgroup.relIndex_top_right _]
-  exact S.not_dvd_index
 
 theorem P5.isPSL_of_mulEquiv {X X' : Type} [Group X] [Group X'] {d p m : ℕ} (e : X ≃* X')
     (h : IsPSL d p m X') : IsPSL d p m X := by
@@ -76,7 +70,7 @@ theorem pair_of_l3
   have := hKn
   have hπs : Function.Surjective π := QuotientGroup.mk'_surjective D
   have hSsyl : IsSylowTwoOf Sb ⊤ := by
-    have h := P5.isSylowTwoOf_top_sylow (T'.mapSurjective hπs)
+    have h := H13.L32A.C.SkPf.isSylowTwoOf_sylow (T'.mapSurjective hπs)
     rwa [Sylow.coe_mapSurjective] at h
   have hdiag : ∀ P : Subgroup (↥H ⧸ D), IsMaxParabolic2 Kb P →
       Kb ⊓ Subgroup.normalizer ((Sb ⊓ Kb : Subgroup (↥H ⧸ D)) : Set (↥H ⧸ D)) ≤ P →
@@ -86,19 +80,19 @@ theorem pair_of_l3
     · rw [← hKe]
       exact P5.isMaxParabolic2_map_equiv e hP
     · rw [← hKe, hTKs, ← hSe, ← hKe, ← Subgroup.map_inf _ _ _ e.injective,
-        ← P5.map_inf_normalizer]
+        ← spUCited_map_inf_normalizer]
       exact Subgroup.map_mono hle
     · rw [← hSe]
-      exact P5.map_le_normalizer e hSP
+      exact GH74.GLS.Stage2.Signalizer.Ivk8.BT.FinGlue.map_le_normalizer e hSP
   have hBorel : ∃ S₀ : Subgroup (↥H ⧸ D), IsSylowTwoOf S₀ Kb ∧
       Bb ⊓ Kb = Kb ⊓ Subgroup.normalizer (S₀ : Set (↥H ⧸ D)) := by
     obtain ⟨S₀, hS₀, hS₀eq⟩ := hB
     refine ⟨S₀.map e.symm.toMonoidHom, ?_, ?_⟩
     · have h := P5.isSylowTwoOf_map_equiv e.symm hS₀
-      rwa [← hKe, P5.map_symm_map] at h
+      rwa [← hKe, map_symm_map_mulEquiv] at h
     · have h := congrArg (Subgroup.map e.symm.toMonoidHom) hS₀eq
-      rw [hMKs, ← hBe, ← hKe, ← Subgroup.map_inf _ _ _ e.injective, P5.map_symm_map,
-        P5.map_inf_normalizer, P5.map_symm_map] at h
+      rw [hMKs, ← hBe, ← hKe, ← Subgroup.map_inf _ _ _ e.injective, map_symm_map_mulEquiv,
+        spUCited_map_inf_normalizer, map_symm_map_mulEquiv] at h
       exact h
   have hES : Eb ≤ Sb := Subgroup.map_mono hVT'
   have hSE : Sb ≤ Subgroup.normalizer (Eb : Set (↥H ⧸ D)) :=

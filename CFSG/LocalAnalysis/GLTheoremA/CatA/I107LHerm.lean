@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I107LFrob
 public import CFSG.Assembly.GL83LieDefs
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -301,9 +304,6 @@ theorem hermHom_fix (σ : K →+* K) {d k : ℕ} (h2 : (2 : K) = 0) (hkd : 2 * k
   rw [Matrix.add_mulVec, Matrix.one_mulVec, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
     hookU_transpose_mulVec_one h2 hkd, Matrix.mulVec_zero, Matrix.mulVec_zero, add_zero]
 
-theorem add_self_eq_zero_of_two (h2 : (2 : K) = 0) (a : K) : a + a = 0 := by
-  rw [← two_mul, h2, zero_mul]
-
 theorem two_mul_choose_two_add (k : ℕ) : 2 * k.choose 2 + k = k ^ 2 := by
   rw [Nat.choose_two_right]
   have hev : 2 * (k * (k - 1) / 2) = k * (k - 1) :=
@@ -346,7 +346,7 @@ end Count
 theorem pRank_herm_ge {d k n : ℕ} (hn : 1 ≤ n) (hk : 1 ≤ k) (hkd : 2 * k ≤ d) {K : Type} [Field K]
     [Finite K] (hK : Nat.card K = (2 ^ n) ^ 2) :
     n * k ^ 2 ≤ CFSG.Open.pRank 2 (⊤ : Subgroup (LargeEvenProj (LargeEvenSUGroup (Fin d) K (2 ^ n)))) := by
-  have : CharP K 2 := charP_two_of_card_sq hK
+  have : CharP K 2 := StandardType.TwE6FieldCore.charP_two_of_card_sq hK
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
   let σ : K →+* K := iterateFrobenius K 2 n
   have hσ : ∀ x : K, σ x = x ^ 2 ^ n := fun x => rfl
@@ -359,8 +359,8 @@ theorem pRank_herm_ge {d k n : ℕ} (hn : 1 ≤ n) (hk : 1 ≤ k) (hkd : 2 * k �
     apply Multiplicative.toAdd.injective
     rw [toAdd_pow, toAdd_one, two_nsmul]
     refine Prod.ext (Subtype.ext (funext fun i => ?_)) (funext fun s => ?_)
-    · exact add_self_eq_zero_of_two h2 _
-    · exact add_self_eq_zero_of_two h2 _
+    · exact add_self_eq h2 _
+    · exact add_self_eq h2 _
   have hA : Nat.card (Multiplicative (HermPar σ k)) = 2 ^ (n * k ^ 2) := by
     rw [Nat.card_congr Multiplicative.toAdd]
     exact card_hermPar σ hσ hK hF k

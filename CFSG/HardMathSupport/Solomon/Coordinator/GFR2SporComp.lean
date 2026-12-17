@@ -48,7 +48,7 @@ private theorem exists_conj_projOf (hOut : SporadicOuterLeTwo) {name : TauCeti.S
   have hnab : ∃ a b : Y ⧸ Subgroup.center Y, a * b ≠ b * a :=
     CFSG.ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian Y hq
   have hs := hq.2
-  have hcen : Subgroup.center (Y ⧸ Subgroup.center Y) = ⊥ := center_eq_bot_of_isSimpleGroup hnab
+  have hcen : Subgroup.center (Y ⧸ Subgroup.center Y) = ⊥ := b3Lie_center_eq_bot hnab
   have hout : Nat.card (Outer (Y ⧸ Subgroup.center Y)) ≤ 2 := hOut _ hs hnab name ⟨e⟩
   have hβ3 : (autCenterQuot Y x) ^ 3 = 1 := by rw [← map_pow, hx3, map_one]
   obtain ⟨s, hsβ, hs3⟩ := exists_conj_of_pow Nat.prime_three (by norm_num) hcen hout
@@ -69,29 +69,6 @@ private theorem exists_conj_projOf (hOut : SporadicOuterLeTwo) {name : TauCeti.S
   show e (QuotientGroup.mk (x y)) = e s * e (QuotientGroup.mk y) * (e s)⁻¹
   rw [← h1, map_mul, map_mul, map_inv]
 
-private theorem fixSubgroup_conj_eq {Q : Type*} [Group Q] (t : Q) :
-    fixSubgroup (MulAut.conj t) = Subgroup.centralizer ({t} : Set Q) := by
-  ext y
-  rw [mem_fixSubgroup, Subgroup.mem_centralizer_singleton_iff, MulAut.conj_apply]
-  constructor
-  · intro h
-    calc y * t = (t * y * t⁻¹) * t := by rw [h]
-      _ = t * y := by group
-  · intro h
-    rw [← h]; group
-
-private theorem isComponentOf_of_glaPComponent {G : Type*} [Group G] {p : ℕ} {X L : Subgroup G}
-    (hX : GLAPPrimeCoreOf p X = ⊥) (hL : GLAPComponent p X L) : IsComponentOf L X := by
-  have hcore : GLAPPrimeCore p ↥X = ⊥ :=
-    (Subgroup.map_eq_bot_iff_of_injective _ X.subtype_injective).1 hX
-  refine ⟨hL.1, hL.2.1, ?_⟩
-  have hq := hL.2.2.1.2.2
-  have hinj : Function.Injective (QuotientGroup.mk' (GLAPPrimeCore p ↥X)) := by
-    rw [← MonoidHom.ker_eq_bot_iff, QuotientGroup.ker_mk', hcore]
-  exact CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv
-    ((Subgroup.equivMapOfInjective (L.subgroupOf X) _ hinj).symm.trans
-      (Subgroup.subgroupOfEquivOfLe hL.1)) hq
-
 private theorem image_isComponentOf (hSpM : SporadicMultipliers) (hOut : SporadicOuterLeTwo)
     {name : TauCeti.SporadicName}
     (hO : OPrimeCoreTrivialAt 3 (TauCeti.CFSGIndex.sporadic name).Group)
@@ -111,10 +88,10 @@ private theorem image_isComponentOf (hSpM : SporadicMultipliers) (hOut : Sporadi
   have hI : GLAPComponent 3 (fixSubgroup (MulAut.conj t)) (J₁.map (projOf e)) :=
     glaPComponent_map_fixSubgroup (projOf e) hker x (MulAut.conj t) hαβ (projOf_surjective e)
       Nat.prime_three hJ₁
-  rw [fixSubgroup_conj_eq] at hI
+  rw [StandardType.ggTBJ_fixSubgroup_conj] at hI
   have hOt := hO t ht
   have hIc : IsComponentOf (J₁.map (projOf e)) (Subgroup.centralizer ({t} : Set _)) :=
-    isComponentOf_of_glaPComponent hOt hI
+    Dickson.I271.isComponentOf_of_glaPComponent_of_core hOt hI
   refine ⟨hIc, ?_⟩
   set N : Subgroup Y := GLAPPrimeCoreOf 3 J₁ with hNdef
   have hNJ : N ≤ J₁ := Subgroup.map_subtype_le _
@@ -143,44 +120,6 @@ private theorem image_isComponentOf (hSpM : SporadicMultipliers) (hOut : Sporadi
   have hN1 : Nat.card N = 1 := Nat.Coprime.eq_one_of_dvd h2.symm h1
   have hNbot : N = ⊥ := Subgroup.eq_bot_of_card_eq _ hN1
   exact (Subgroup.map_eq_bot_iff_of_injective _ J₁.subtype_injective).1 hNbot
-
-private theorem commutator_eq_top_of_mulEquiv {X X' : Type*} [Group X] [Group X'] (f : X ≃* X')
-    (h : commutator X = ⊤) : commutator X' = ⊤ := by
-  rw [commutator_def] at h ⊢
-  have h1 := Subgroup.map_commutator (⊤ : Subgroup X) ⊤ f.toMonoidHom
-  rw [h, Subgroup.map_top_of_surjective _ f.surjective] at h1
-  exact h1.symm
-
-private theorem map_center_mulEquiv {X X' : Type*} [Group X] [Group X'] (f : X ≃* X') :
-    (Subgroup.center X).map f.toMonoidHom = Subgroup.center X' := by
-  ext y
-  simp only [Subgroup.mem_map, Subgroup.mem_center_iff]
-  constructor
-  · rintro ⟨x, hx, rfl⟩ g
-    obtain ⟨g', rfl⟩ := f.surjective g
-    show f g' * f x = f x * f g'
-    rw [← map_mul, ← map_mul, hx g']
-  · intro h
-    refine ⟨f.symm y, fun g => ?_, by simp⟩
-    apply f.injective
-    simp [h (f g)]
-
-private theorem hat_of_mulEquiv {X X' Q : Type*} [Group X] [Group X'] [Group Q] (f : X ≃* X')
-    (h : commutator X = ⊤ ∧ Nat.card (Subgroup.center X) = 3 ∧
-      Nonempty ((X ⧸ Subgroup.center X) ≃* Q)) :
-    commutator X' = ⊤ ∧ Nat.card (Subgroup.center X') = 3 ∧
-      Nonempty ((X' ⧸ Subgroup.center X') ≃* Q) := by
-  obtain ⟨hc, hz, ⟨g⟩⟩ := h
-  refine ⟨commutator_eq_top_of_mulEquiv f hc, ?_,
-    ⟨(QuotientGroup.congr (Subgroup.center X) (Subgroup.center X') f
-      (map_center_mulEquiv f)).symm.trans g⟩⟩
-  rw [← map_center_mulEquiv f, Subgroup.card_map_of_injective f.injective, hz]
-
-private theorem isHatSix_of_mulEquiv {X X' : Type*} [Group X] [Group X'] (f : X ≃* X')
-    (h : IsHatSix X) : IsHatSix X' := hat_of_mulEquiv f h
-
-private theorem isHatON_of_mulEquiv {X X' : Type*} [Group X] [Group X'] (f : X ≃* X')
-    (h : IsHatON X) : IsHatON X' := hat_of_mulEquiv f h
 
 private noncomputable def restrictProj {Y S : Type*} [Group Y] [Group S] (π : Y →* S)
     (J : Subgroup Y) : ↥J →* ↥(J.map π) :=
@@ -462,7 +401,7 @@ private theorem centralizer_ne_top {Y S : Type*} [Group Y] [Group S]
   have := hq.2
   have hnab : ∃ a b : Y ⧸ Subgroup.center Y, a * b ≠ b * a :=
     CFSG.ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian Y hq
-  have hcen : Subgroup.center (Y ⧸ Subgroup.center Y) = ⊥ := center_eq_bot_of_isSimpleGroup hnab
+  have hcen : Subgroup.center (Y ⧸ Subgroup.center Y) = ⊥ := b3Lie_center_eq_bot hnab
   have hmem : e.symm t ∈ Subgroup.center (Y ⧸ Subgroup.center Y) := by
     rw [Subgroup.mem_center_iff]
     intro g
@@ -493,7 +432,7 @@ private theorem inf_center_eq_bot_of_reflections (hSpM : SporadicMultipliers)
   by_contra hne
   obtain ⟨t, ht, hIc, hN⟩ := image_isComponentOf hSpM hOut hO hq hcore e hxo hJ₁
   obtain ⟨ψ⟩ := nonempty_mulEquiv_barOf hN
-  have hSix' : IsHatSix ↥J₁ := isHatSix_of_mulEquiv ψ.symm hSix
+  have hSix' : IsHatSix ↥J₁ := gfr1_isHatSix_of_equiv ψ.symm hSix
   have hZJ : Subgroup.center Y ≤ J₁ := center_le_of_inf_ne_bot hZ hne
   have hm : 3 ∣ sporadicMultiplierOrder name := by
     have := card_center_dvd_mult hSpM hq name e
@@ -526,7 +465,7 @@ theorem sporNoPumpup_of_components_cover (hSpM : SporadicMultipliers)
   have hZ3 : Nat.card (Subgroup.center Y) ∣ 3 := card_center_le_three hSpM hq hcore e
   rcases hty with hON | hSix
   ·
-    have hON' : IsHatON ↥J₁ := isHatON_of_mulEquiv ψ.symm hON
+    have hON' : IsHatON ↥J₁ := LocalBalance.isHatON_of_mulEquiv ψ.symm hON
     have hJcard : Nat.card ↥J₁ = 3 * orderON := by
       have h1 := (UniquenessMaximal.isSimple_card_of_isHatON hOG hON').2
       rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center ↥J₁), h1, hON'.2.1,
@@ -564,12 +503,12 @@ theorem sporNoPumpup_of_components_cover (hSpM : SporadicMultipliers)
       have hbot : Subgroup.center Y = ⊥ := Subgroup.eq_bot_of_card_eq _ hz1
       obtain ⟨ρ⟩ := nonempty_mulEquiv_map_of_inf_eq_bot e (J := J₁)
         (by rw [hbot]; exact inf_bot_eq _)
-      exact hA t ht _ hIc (Or.inr ⟨hname, isHatON_of_mulEquiv ρ hON'⟩)
+      exact hA t ht _ hIc (Or.inr ⟨hname, LocalBalance.isHatON_of_mulEquiv ρ hON'⟩)
   ·
-    have hSix' : IsHatSix ↥J₁ := isHatSix_of_mulEquiv ψ.symm hSix
+    have hSix' : IsHatSix ↥J₁ := gfr1_isHatSix_of_equiv ψ.symm hSix
     by_cases hJZ : J₁ ⊓ Subgroup.center Y = ⊥
     · obtain ⟨ρ⟩ := nonempty_mulEquiv_map_of_inf_eq_bot e hJZ
-      exact hA t ht _ hIc (Or.inl (isHatSix_of_mulEquiv ρ hSix'))
+      exact hA t ht _ hIc (Or.inl (gfr1_isHatSix_of_equiv ρ hSix'))
     · exact hJZ (hB Y hq hcore (card_center_eq_three hZ3 hJZ) ⟨e⟩ x hxo J₁ hJ₁ hSix)
 
 theorem sporNoPumpup_of_components (hSpM : SporadicMultipliers)

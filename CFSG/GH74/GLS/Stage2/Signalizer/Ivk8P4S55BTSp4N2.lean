@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTSp4N
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -17,7 +18,7 @@ theorem mem_normalizer_preGL {A : GL (Fin 2 ⊕ Fin 2) F}
     (h : ∀ s : StatedSp 2 F, proj 2 F s ∈ W → ∃ t : StatedSp 2 F, proj 2 F t ∈ W ∧
       (t : GL (Fin 2 ⊕ Fin 2) F) = A * s * A⁻¹) :
     A ∈ normalizer ((preGL W : Subgroup (GL (Fin 2 ⊕ Fin 2) F)) : Set _) := by
-  refine mem_normalizer_of_conj_le fun x hx => ?_
+  refine mem_normalizer_of_forall fun x hx => ?_
   obtain ⟨s, hs, rfl⟩ := hx
   obtain ⟨t, ht, hte⟩ := h s hs
   exact ⟨t, ht, hte⟩

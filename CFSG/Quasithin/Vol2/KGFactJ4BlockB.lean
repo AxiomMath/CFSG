@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.KGFactJ4GenL52
 public import CFSG.Quasithin.Vol2.KGFactJ4BlockA
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4L4Cases
 public import CFSG.Quasithin.Vol2.Ch4Sec4G443J4GB
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -13,7 +14,7 @@ open CFSG.Sporadic.J4 CFSG.Sporadic.J4.QT CFSG.Quasithin.KGC31 CFSG.Quasithin.KG
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.LieType.BorelTits
 
 theorem finite_J : Finite J :=
-  Nat.finite_of_card_ne_zero (by rw [card_J j4Facts]; norm_num)
+  Nat.finite_of_card_ne_zero (by rw [J4Facts.cardJ j4Facts]; norm_num)
 
 attribute [local instance] finite_J
 
@@ -49,7 +50,7 @@ theorem le_Hj_of_two_local
   · exact absurd h h2
 
 theorem twentythree_dvd_card_Hj : 23 ∣ Nat.card Hj := by
-  rw [card_Hj j4Facts]; norm_num
+  rw [J4Facts.cardHj j4Facts]; norm_num
 
 theorem exists_conj_eq_Hj
     {B N : Subgroup J}
@@ -71,7 +72,7 @@ theorem exists_conj_eq_Hj
     simpa using hg s hs
   have hSP' : S.map (MulAut.conj g⁻¹).toMonoidHom = P0 :=
     Subgroup.eq_of_le_of_card_ge hSP (by
-      rw [card_P0 hF.mat hF, G443J4.L52.card_map_conj, hSc])
+      rw [card_P0 hF.mat hF, card_map_conj, hSc])
   have hPY : P0 ≤ Y := hSP' ▸ Subgroup.map_mono hSB
   have hNY : ∀ y ∈ Y, ∀ x ∈ N.map (MulAut.conj g⁻¹).toMonoidHom,
       y * x * y⁻¹ ∈ N.map (MulAut.conj g⁻¹).toMonoidHom := by
@@ -87,9 +88,9 @@ theorem exists_conj_eq_Hj
         Subgroup.mem_map_of_mem _ hn
       rw [h, Subgroup.mem_bot] at this
       exact (map_eq_one_iff _ (MulAut.conj g⁻¹).injective).mp this))
-    hNY (by rw [hY, G443J4.L52.card_map_conj, hcard]; norm_num)
+    hNY (by rw [hY, card_map_conj, hcard]; norm_num)
   exact ⟨g⁻¹, Subgroup.eq_of_le_of_card_ge hYH (by
-    rw [G443J4.L52.card_map_conj, hcard, card_Hj hF])⟩
+    rw [card_map_conj, hcard, J4Facts.cardHj hF])⟩
 
 theorem Hj_le_normalizer_Eg :
     Hj ≤ Subgroup.normalizer (Eg uJ 11 : Set J) := fun h hh =>
@@ -183,7 +184,7 @@ theorem exists_orderOf_three_Hj :
     ∃ x ∈ Hj, orderOf x = 3 ∧ 4 ≤ Nat.card ↥(Eg uJ 11 ⊓ Subgroup.centralizer ({x} : Set J)) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨P', hP'⟩ := Sylow.exists_subgroup_card_pow_prime (G := ↥Hj) 3
-    (show 3 ^ 3 ∣ Nat.card ↥Hj by rw [card_Hj j4Facts]; norm_num)
+    (show 3 ^ 3 ∣ Nat.card ↥Hj by rw [J4Facts.cardHj j4Facts]; norm_num)
   have hPc : Nat.card ↥(P'.map Hj.subtype) = 3 ^ 3 := by
     rw [Subgroup.card_map_of_injective Hj.subtype_injective, hP']
   have hPH : P'.map Hj.subtype ≤ Hj := Subgroup.map_subtype_le P'
@@ -191,24 +192,6 @@ theorem exists_orderOf_three_Hj :
     (hPH.trans Hj_le_normalizer_Eg) (c := 2) (by norm_num [card_Eg_uJ j4Facts.mat])
     (by norm_num) (by rw [hPc, card_Eg_uJ j4Facts.mat]; norm_num)
   exact ⟨x, hPH hxP, hx3, h4⟩
-
-theorem M4_le_normalizer_F4 :
-    CFSG.Quasithin.KGJ4.M4 ≤ Subgroup.normalizer (F4 j4Facts.mat chkF_true : Set J) := by
-  have hn := normal_F4 j4Facts.mat chkF_true
-  intro m hm
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have h := hn.conj_mem ⟨x, F4_le_M4 j4Facts.mat chkF_true hx⟩
-      (by rw [Subgroup.mem_subgroupOf]; exact hx) ⟨m, hm⟩
-    rw [Subgroup.mem_subgroupOf] at h
-    simpa using h
-  · intro hx
-    have h := hn.conj_mem ⟨m * x * m⁻¹, F4_le_M4 j4Facts.mat chkF_true hx⟩
-      (by rw [Subgroup.mem_subgroupOf]; exact hx) ⟨m⁻¹, CFSG.Quasithin.KGJ4.M4.inv_mem hm⟩
-    rw [Subgroup.mem_subgroupOf] at h
-    simpa [mul_assoc] using h
 
 theorem exists_orderOf_three_M4 :
     ∃ x ∈ CFSG.Quasithin.KGJ4.M4, orderOf x = 3 ∧
@@ -222,7 +205,7 @@ theorem exists_orderOf_three_M4 :
   have hPM : P'.map CFSG.Quasithin.KGJ4.M4.subtype ≤ CFSG.Quasithin.KGJ4.M4 :=
     Subgroup.map_subtype_le P'
   obtain ⟨x, hxP, hx3, h4⟩ := exists_orderOf_three_four_le_card (IsPGroup.of_card hPc)
-    (hPM.trans M4_le_normalizer_F4) (c := 1) (by norm_num [card_F4 j4Facts.mat chkF_true])
+    (hPM.trans ASVolI.burnsideJ4NP_M4_le_normalizer) (c := 1) (by norm_num [card_F4 j4Facts.mat chkF_true])
     (by norm_num) (by rw [hPc, card_F4 j4Facts.mat chkF_true]; norm_num)
   exact ⟨x, hPM hxP, hx3, h4⟩
 

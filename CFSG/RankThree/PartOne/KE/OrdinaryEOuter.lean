@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LieType.Chevalley.OrdinaryEOuterOrder
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -41,24 +43,6 @@ theorem le_center_of_normal_of_card_dvd_two {G : Type*} [Group G] (D : Subgroup 
     rw [mul_inv_eq_iff_eq_mul] at e3
     exact e3
 
-theorem commutator_le_ker_of_comm {G A : Type*} [Group G] [Group A] (Φ : G →* A)
-    (hcomm : ∀ a b : A, a * b = b * a) : commutator G ≤ Φ.ker := by
-  rw [commutator_def, Subgroup.commutator_le]
-  intro g₁ _ g₂ _
-  rw [MonoidHom.mem_ker, map_commutatorElement]
-  exact Commute.commutator_eq (hcomm _ _)
-
-theorem card_commutator_subgroup_dvd {G : Type*} [Group G] (H : Subgroup G) :
-    Nat.card (commutator H) ∣ Nat.card (commutator G) := by
-  have h1 : (commutator H).map H.subtype ≤ commutator G := by
-    rw [commutator_def, commutator_def, Subgroup.map_commutator]
-    have : (⊤ : Subgroup H).map H.subtype = H := by
-      rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
-    rw [this]
-    exact Subgroup.commutator_mono le_top le_top
-  have h2 := Subgroup.card_dvd_of_le h1
-  rwa [Subgroup.card_map_of_injective H.subtype_injective] at h2
-
 theorem mul_comm_of_ker_le_center {G A : Type*} [Group G] [Group A] [IsCyclic A] (e : ℕ)
     (he : e = 1) (Φ : G →* A × Multiplicative (ZMod e)) (hD : Φ.ker ≤ Subgroup.center G)
     (x y : G) : x * y = y * x := by
@@ -90,7 +74,7 @@ theorem ordinary_E_outer_derived_subgroup_odd (τ : Tag)
     refine Prod.ext ?_ ?_
     · exact mul_comm' a.1 b.1
     · exact mul_comm a.2 b.2
-  have hcl : commutator (Outer (adjointGroup τ K)) ≤ Φ.ker := commutator_le_ker_of_comm Φ hcomm
+  have hcl : commutator (Outer (adjointGroup τ K)) ≤ Φ.ker := excres_commutator_le_ker Φ hcomm
   have hdvd' : Nat.card (commutator (Outer (adjointGroup τ K))) ∣ τ.cartan.det.natAbs :=
     (Subgroup.card_dvd_of_le hcl).trans hdvd
   have h6 : τ = .E6 → Nat.card (commutator (Outer (adjointGroup τ K))) ∣ 3 := by
@@ -124,6 +108,6 @@ theorem ordinary_E_outer_derived_subgroup_odd (τ : Tag)
       rw [hc, Subgroup.card_bot]
       omega
   refine ⟨hodd, h6, habel, fun H h2 => hodd ?_⟩
-  exact h2.trans (card_commutator_subgroup_dvd H)
+  exact h2.trans (natCard_commutator_dvd H)
 
 end CFSG.RankThree.PartOne.KE

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicCensus
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -22,7 +23,7 @@ theorem yWitness_of_root {X E : Subgroup ↥H} {r b w : ↥H} (hr : r ∈ E) (hr
 
 theorem yWitness_of_map_conj {X E : Subgroup ↥H} (hX : X.Normal) (g : ↥H)
     (h : YWitness X (E.map (MulAut.conj g).toMonoidHom)) : YWitness X E := by
-  rwa [← map_conj_eq_of_normal hX g,
+  rwa [← map_conj_of_normal hX g,
     yWitness_map_iff (MulAut.conj g).toMonoidHom (MulAut.conj g).injective] at h
 
 theorem yWitness_of_root_conj {X E : Subgroup ↥H} (hX : X.Normal) {r b g w : ↥H} (hr : r ∈ E)
@@ -57,9 +58,5 @@ theorem eq_one_or_eq_of_mem_zpowers {r x : ↥H} (hr : orderOf r = 2) (hx : x �
 theorem orderOf_eq_four {M : Type*} [Monoid M] {x : M} (h2 : x ^ 2 ≠ 1) (h4 : x ^ 4 = 1) :
     orderOf x = 4 :=
   orderOf_eq_prime_pow (p := 2) (n := 1) (by simpa using h2) (by simpa using h4)
-
-theorem coe_commutatorElement {K : Subgroup ↥H} (g h : ↥K) :
-    ((⁅g, h⁆ : ↥K) : ↥H) = ⁅(g : ↥H), (h : ↥H)⁆ := by
-  simp [commutatorElement_def]
 
 end CFSG.ComponentClassification.RankTwoSporadic.HN

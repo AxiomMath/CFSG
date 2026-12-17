@@ -76,3 +76,34 @@ theorem tau_add (ζ : Multiplicative (ZMod 3) →* SpecialLinearGroup (Fin 2) K)
 end CFSG.StandardType.GGQ2Frame.LinBlocks
 
 end
+
+namespace CFSG.StandardType.GGQ2Frame.LinBlocks
+open CFSG
+open CFSG.StandardType
+open Matrix
+variable {K : Type} [Field K]
+
+public theorem planeIdem_apply_mat (t : ℕ) (ε : Fin 2) (S : Finset (Fin t)) :
+    (planeIdem t ε S false : Matrix (LinIdx t ε) (LinIdx t ε) K) =
+      Matrix.fromBlocks (SpBlocks.planeIdem t S) 0 0 0 := by
+  ext x y
+  rcases x with (i | i) | k <;> rcases y with (j | j) | l <;>
+    simp [planeIdem, SpBlocks.planeIdem, Matrix.fromBlocks, Matrix.diagonal_apply]
+
+end CFSG.StandardType.GGQ2Frame.LinBlocks
+
+namespace CFSG.StandardType.GGQ2Frame.LinBlocks
+open CFSG
+open CFSG.StandardType
+open Matrix
+variable {K : Type} [Field K]
+
+public theorem one_sub_planeIdem_apply_mat (t : ℕ) (ε : Fin 2) (S : Finset (Fin t)) :
+    (1 - planeIdem t ε S false : Matrix (LinIdx t ε) (LinIdx t ε) K) =
+      Matrix.fromBlocks (1 - SpBlocks.planeIdem t S) 0 0 1 := by
+  ext x y
+  rcases x with (i | i) | k <;> rcases y with (j | j) | l <;>
+    simp [planeIdem, SpBlocks.planeIdem, Matrix.fromBlocks, Matrix.diagonal_apply,
+      Matrix.one_apply]
+
+end CFSG.StandardType.GGQ2Frame.LinBlocks

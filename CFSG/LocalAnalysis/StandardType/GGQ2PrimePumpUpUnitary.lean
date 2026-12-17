@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.StandardType.GGQ2PrimePumpUpUnitaryLin
 import CFSG.Adapters.LieModelUnitaryOuter
 import CFSG.LocalAnalysis.GLTheoremA.CatB.HU42SE27CU6Nine
 import CFSG.HardMathSupport.Curtis.UnitaryLevi.NormalizerConj
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -198,8 +199,8 @@ theorem pumpUpUnitarySmallInput_holds : PumpUpUnitarySmallInput := by
     obtain ⟨-, hc | ⟨h0, -⟩⟩ := h.Wk_model
     · exact hc
     · omega
-  have : IsSimpleGroup W := CFSG.Open.StatedAPI.isSimpleGroup_of_statedClassicalModel hWcl
-  have : IsSimpleGroup Wk := CFSG.Open.StatedAPI.isSimpleGroup_of_statedClassicalModel hWkcl
+  have : IsSimpleGroup W := OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple hWcl
+  have : IsSimpleGroup Wk := OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple hWkcl
   have hWc : Nat.card W = 13685760 :=
     CFSG.Open.StatedAPI.card_of_statedClassicalModel_psu_five_two hWcl
   have hWkc : Nat.card Wk = 25920 :=
@@ -211,7 +212,7 @@ theorem pumpUpUnitarySmallInput_holds : PumpUpUnitarySmallInput := by
   have hone : ∀ {Y : Type} [Group Y] [Finite Y] [IsSimpleGroup Y], ¬ (Nat.card Y).Prime →
       ∀ a : Y, (∀ b, a * b = b * a) → a = 1 := fun hY a ha => by
     have ha' : a ∈ center _ := mem_center_iff.2 fun b => (ha b).symm
-    rwa [CFSG.EvenSporadicStandard.HypOne.center_eq_bot_of_isSimpleGroup hY, mem_bot] at ha'
+    rwa [ComponentClassification.StandardRecognition.center_eq_bot_of_not_prime hY, mem_bot] at ha'
   have hinjS : ∀ (S : Subgroup K) [IsSimpleGroup S], ¬ (Nat.card S).Prime →
       Function.Injective (π.comp S.subtype) := fun S _ hS => by
     rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]

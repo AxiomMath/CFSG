@@ -137,11 +137,11 @@ theorem centralizer_le_of_mem_starImg (h : NineSetting G M p Q H E 2) {x : StarG
   let S : Subgroup G := Subgroup.zpowers (u : G)
   have hSE : S ≤ E := Subgroup.zpowers_le.mpr huE
   have hSH : S ≤ H := hSE.trans (h.stdE.2.1.trans h.Q_le_H)
-  have hSp : IsPGroup p S := (CFSG.Open.isElemAbelian_zpowers hup).isPGroup
+  have hSp : IsPGroup p S := (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hup).isPGroup
   have hcardS : Nat.card S = p ^ 1 := by
     rw [Nat.card_zpowers, horder, pow_one]
   have h1rank : 1 ≤ CFSG.Open.pRank p S :=
-    CFSG.SectionRank.le_pRank h.prime.one_lt le_rfl (CFSG.Open.isElemAbelian_zpowers hup) hcardS
+    CFSG.SectionRank.le_pRank h.prime.one_lt le_rfl (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hup) hcardS
   have hN : normalizer (S : Set G) ≤ M := by
     have hle : normalizer (S : Set G) ≤ rankThreeGamma 1 p E := by
       rw [show rankThreeGamma 1 p E = GLBCore p 1 E from rfl]

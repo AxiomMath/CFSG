@@ -72,9 +72,9 @@ theorem range_dihLift (n : ℕ) [NeZero n] (a b : G) (ha : a ^ n = 1) (hb : b * 
   apply le_antisymm
   · rintro _ ⟨i | i, rfl⟩
     · rw [dihLift_r]
-      exact mem_sup_left (pow_mem (mem_zpowers a) _)
+      exact Subgroup.mem_sup_left (pow_mem (mem_zpowers a) _)
     · rw [dihLift_sr]
-      exact mul_mem (mem_sup_right (mem_zpowers b)) (mem_sup_left (pow_mem (mem_zpowers a) _))
+      exact mul_mem (Subgroup.mem_sup_right (mem_zpowers b)) (Subgroup.mem_sup_left (pow_mem (mem_zpowers a) _))
   · refine sup_le ?_ ?_ <;> rw [zpowers_le]
     · refine ⟨DihedralGroup.r 1, ?_⟩
       rw [dihLift_r]
@@ -122,7 +122,7 @@ theorem mem_dihedral_iff (n : ℕ) [NeZero n] {r s : G} (hrn : r ^ n = 1) (hs : 
     · exact ⟨i.val, Or.inl rfl⟩
     · exact ⟨i.val, Or.inr rfl⟩
   · rintro ⟨i, rfl | rfl⟩
-    · exact mem_sup_left (pow_mem (mem_zpowers r) i)
-    · exact mul_mem (mem_sup_right (mem_zpowers s)) (mem_sup_left (pow_mem (mem_zpowers r) i))
+    · exact Subgroup.mem_sup_left (pow_mem (mem_zpowers r) i)
+    · exact mul_mem (Subgroup.mem_sup_right (mem_zpowers s)) (Subgroup.mem_sup_left (pow_mem (mem_zpowers r) i))
 
 end CFSG.GH74.GLS.Stage2.Local.P27.Psp4

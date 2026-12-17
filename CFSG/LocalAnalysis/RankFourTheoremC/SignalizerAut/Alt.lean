@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.SignalizerAut.Basic
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSmallFamNoTwoAlt
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -33,7 +35,7 @@ theorem center_eq_bot_altTwoP {p : ℕ} (h : 5 ≤ 2 * p) :
       Nonempty (K ≃* (TauCeti.CFSGIndex.alternating (2 * p) h).Group) → center K = ⊥ := by
   rintro K _ _ ⟨e⟩
   have e' : K ≃* alternatingGroup (Fin (2 * p)) := e
-  exact center_eq_bot_of_mulEquiv e'
+  exact GorensteinWalter.center_eq_bot_of_mulEquiv e'
     (alternatingGroup.center_eq_bot (by rw [Nat.card_eq_fintype_card, Fintype.card_fin]; omega))
 
 theorem signalizerAutAt_altTwoP {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h : 5 ≤ 2 * p) :

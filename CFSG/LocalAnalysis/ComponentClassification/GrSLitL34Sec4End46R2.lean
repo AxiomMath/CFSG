@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4End46R
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Rank
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Data.Finset.Sum
 
 public section
 
@@ -10,90 +12,6 @@ namespace CFSG.ComponentClassification.GrSLit.GrS4
 open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
 
 variable {G : Type} [Group G]
-
-theorem card_filter_pow_two_pow_le' {B : Type*} [Group B] [Fintype B] [DecidableEq B]
-    (hcomm : ∀ a b : B, a * b = b * a)
-    (h1 : (Finset.univ.filter fun x : B => x ^ 2 = 1).card ≤ 2) (j : ℕ) :
-    (Finset.univ.filter fun x : B => x ^ 2 ^ j = 1).card ≤ 2 ^ j := by
-  induction j with
-  | zero =>
-    rw [pow_zero]
-    refine le_of_eq ?_
-    rw [Finset.card_eq_one]
-    exact ⟨1, by ext x; simp⟩
-  | succ j ih =>
-    set T := Finset.univ.filter fun x : B => x ^ 2 ^ (j + 1) = 1
-    have himg : T.image (fun x => x ^ 2) ⊆ Finset.univ.filter fun x : B => x ^ 2 ^ j = 1 := by
-      intro y hy
-      obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp hy
-      simp only [T, Finset.mem_filter, Finset.mem_univ, true_and] at hx ⊢
-      rw [← pow_mul, ← pow_succ']
-      exact hx
-    have hfib : ∀ y ∈ T.image (fun x => x ^ 2), (T.filter fun x => x ^ 2 = y).card ≤ 2 := by
-      intro y hy
-      obtain ⟨x₀, -, rfl⟩ := Finset.mem_image.mp hy
-      refine le_trans ?_ h1
-      refine Finset.card_le_card_of_injOn (fun x => x * x₀⁻¹) ?_ ?_
-      · intro x hx
-        simp only [Finset.coe_filter, Set.mem_ofPred_eq, Finset.mem_univ, true_and] at hx ⊢
-        rw [Commute.mul_pow (hcomm x x₀⁻¹), hx.2, inv_pow, mul_inv_cancel]
-      · intro x _ y _ hxy
-        simpa using hxy
-    calc T.card ≤ 2 * (T.image fun x => x ^ 2).card := Finset.card_le_mul_card_image T 2 hfib
-      _ ≤ 2 * 2 ^ j := Nat.mul_le_mul_left 2 ((Finset.card_le_card himg).trans ih)
-      _ = 2 ^ (j + 1) := by rw [pow_succ, mul_comm]
-
-theorem isCyclic_of_card_sq_eq_one_le' {B : Type*} [Group B] [Finite B] (hB : IsPGroup 2 B)
-    (hcomm : ∀ a b : B, a * b = b * a) (h1 : Nat.card {x : B // x ^ 2 = 1} ≤ 2) :
-    IsCyclic B := by
-  classical
-  have : Fintype B := Fintype.ofFinite B
-  rw [Nat.card_eq_fintype_card, Fintype.card_subtype] at h1
-  refine isCyclic_of_card_pow_eq_one_le fun n hn => ?_
-  have hsub : (Finset.univ.filter fun x : B => x ^ n = 1) ⊆
-      Finset.univ.filter fun x : B => x ^ 2 ^ n.factorization 2 = 1 := by
-    intro x hx
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hx ⊢
-    obtain ⟨k, hk⟩ := hB x
-    have hord : orderOf x ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk
-    obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hord
-    have hn' : 2 ^ i ∣ n := hi ▸ orderOf_dvd_of_pow_eq_one hx
-    have hle : i ≤ n.factorization 2 :=
-      (Nat.prime_two.pow_dvd_iff_le_factorization hn.ne').mp hn'
-    rw [← orderOf_dvd_iff_pow_eq_one, hi]
-    exact Nat.pow_dvd_pow 2 hle
-  calc (Finset.univ.filter fun x : B => x ^ n = 1).card
-      ≤ (Finset.univ.filter fun x : B => x ^ 2 ^ n.factorization 2 = 1).card :=
-        Finset.card_le_card hsub
-    _ ≤ 2 ^ n.factorization 2 := card_filter_pow_two_pow_le' hcomm h1 _
-    _ ≤ n := Nat.le_of_dvd hn (Nat.ordProj_dvd n 2)
-
-theorem exists_two_involutions_of_not_isCyclic [Finite G] {Z : Subgroup G} (hZ : IsPGroup 2 Z)
-    (hcomm : ∀ x ∈ Z, ∀ y ∈ Z, x * y = y * x) (hnc : ¬ IsCyclic Z) :
-    ∃ a₁ ∈ Z, ∃ a₂ ∈ Z, a₁ * a₁ = 1 ∧ a₂ * a₂ = 1 ∧ a₁ ≠ 1 ∧ a₂ ≠ 1 ∧ a₁ ≠ a₂ := by
-  classical
-  by_contra hno
-  push Not at hno
-  apply hnc
-  refine isCyclic_of_card_sq_eq_one_le' hZ (fun x y => Subtype.ext (hcomm _ x.2 _ y.2)) ?_
-  calc Nat.card {x : Z // x ^ 2 = 1} ≤ Nat.card Bool := by
-        refine Nat.card_le_card_of_injective (fun x => decide ((x : Z) = 1)) ?_
-        intro x y hxy
-        by_cases hx : (x : Z) = 1
-        · have hy : (y : Z) = 1 := by
-            by_contra hy
-            simp [hx, hy] at hxy
-          exact Subtype.ext (hx.trans hy.symm)
-        · have hy : (y : Z) ≠ 1 := by
-            intro hy
-            simp [hx, hy] at hxy
-          have hx2 := x.2
-          have hy2 := y.2
-          rw [pow_two] at hx2 hy2
-          exact Subtype.ext (Subtype.ext (hno x (x : Z).2 y (y : Z).2 (congrArg Subtype.val hx2)
-            (congrArg Subtype.val hy2) (fun h => hx (Subtype.ext h))
-            (fun h => hy (Subtype.ext h))))
-    _ = 2 := by simp
 
 theorem exists_eight_of_sq_mem [Finite G] (hSqC : L34SquareCenterFact) {J S : Subgroup G}
     (hJ : ⁅J, J⁆ = J) (hL : IsL34Type (J ⧸ Open.fusionZStar J)) (hS2 : IsPGroup 2 S)
@@ -145,7 +63,7 @@ theorem exists_eight_of_sq_mem [Finite G] (hSqC : L34SquareCenterFact) {J S : Su
   have hE₂le : zpowers a₁ ⊔ zpowers a₂ ≤ S ⊓ zStarIn J :=
     sup_le (zpowers_le.mpr ha₁) (zpowers_le.mpr ha₂)
   obtain ⟨hE₂, hc₂⟩ := isElemTwo_sup_zpowers hE₁ ha₂₂ (fun h => by
-    rcases eq_one_or_eq_of_mem_zpowers ha₁₁ h with h1 | h1
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self ha₁₁ h with h1 | h1
     · exact ha₂1 h1
     · exact ha₁₂ h1.symm) (fun e he => hZab e (zpowers_le.mpr ha₁ he) a₂ ha₂)
   obtain ⟨hE₃, hc₃⟩ := isElemTwo_sup_zpowers hE₂ hyy (fun h => hyZ (hE₂le h))

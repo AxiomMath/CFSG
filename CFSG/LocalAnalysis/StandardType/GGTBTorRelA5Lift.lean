@@ -3,17 +3,13 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTableBTypeACover
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyRestDefs
 public import CFSG.GroupTheory.ConjKerCenter
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 @[expose] public section
 
 namespace CFSG.StandardType.RelA5
 
 open CFSG CFSG.Assembly
-
-theorem conj_eq_one_iff_mem_center {G : Type*} [Group G] {z : G} :
-    MulAut.conj z = 1 ↔ z ∈ Subgroup.center G := by
-  rw [← CFSG.GroupTheory.ker_conj_eq_center]
-  exact (MonoidHom.mem_ker (f := (MulAut.conj : G →* MulAut G))).symm
 
 theorem exists_eq_conj_of_induced {L' R : Type} [Group L'] [Group R] {ψ : L' →* R}
     (hψ : Function.Surjective ψ) (hker : ψ.ker ≤ Subgroup.center L')

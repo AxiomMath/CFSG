@@ -5,6 +5,18 @@ public import Certificates.Data.Kernel.O8.Orth
 public import Mathlib.Algebra.Order.Ring.Star
 public import Mathlib.Data.LawfulXor.Basic
 public import Mathlib.Data.Nat.Bitwise
+import CFSG.Init.Data.List.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Init.Data.Bool
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Algebra.CharP.Two
+import CFSG.Mathlib.Algebra.GroupWithZero.Nat
+import CFSG.Mathlib.Data.List.Basic
+import Batteries.Data.Nat.Bitwise.Lemmas
+import CFSG.Init.Prelude
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_21
 
 public section
 
@@ -14,49 +26,13 @@ open CFSG.KLie.CT CFSG.KC.Loop CFSG.KC.F4M CFSG.KC.O8
   CFSG.EvenSmallLie.UnitarySix.YamadaPar CFSG.EvenSmallLie.OmegaEight
   CFSG.EvenSmallLie.OmegaEight.Stage1 CFSG.EvenSmallLie.OmegaEight.Chain
 
-theorem strictN_eq (y : Nat) (k : Nat → Nat) : strictN y k = k y := by cases y <;> rfl
-
-theorem nIf_eq (c : Bool) (t e : Nat) :
-    Bool.rec (motive := fun _ => Nat) e t c = if c = true then t else e := by cases c <;> rfl
-
-theorem andB_eq (a b : Bool) : andB a b = (a && b) := by cases a <;> rfl
-
-theorem notB_eq (a : Bool) : notB a = !a := by cases a <;> rfl
-
 theorem pw2_eq (x : Nat) : pw2 x = 2 ^ x := by
   change 1 <<< x = 2 ^ x
   rw [Nat.one_shiftLeft]
 
-theorem maskN_eq (w : Nat) : maskN w = 2 ^ w - 1 := by
-  change pw2 w - 1 = _
-  rw [pw2_eq]
-
-theorem fget_eq (X i w : Nat) : fget X i w = X >>> (i * w) % 2 ^ w := by
-  change (X >>> (i * w)) &&& maskN w = _
-  rw [maskN_eq, Nat.and_two_pow_sub_one_eq_mod]
-
-theorem testBit_fget (X i w j : Nat) :
-    (fget X i w).testBit j = (decide (j < w) && X.testBit (i * w + j)) := by
-  rw [fget_eq, Nat.testBit_mod_two_pow, Nat.testBit_shiftRight]
-
 theorem fget_lt (X i w : Nat) : fget X i w < 2 ^ w := by
-  rw [fget_eq]
+  rw [U6.Snd.fget_eq]
   exact Nat.mod_lt _ (Nat.two_pow_pos w)
-
-theorem bitN_eq (x i : Nat) : bitN x i = (x.testBit i).toNat := by
-  change (x >>> i) &&& 1 = _
-  have e : x.testBit i = (x >>> i).testBit 0 := by rw [Nat.testBit_shiftRight, Nat.add_zero]
-  rw [Nat.and_one_is_mod, e, Nat.testBit_zero]
-  rcases Nat.mod_two_eq_zero_or_one (x >>> i) with h | h <;> rw [h] <;> rfl
-
-theorem beq_bitN (x i : Nat) : Nat.beq (bitN x i) 1 = x.testBit i := by
-  rw [bitN_eq]
-  cases x.testBit i <;> rfl
-
-theorem xor_toNat (a b : Bool) : Nat.xor a.toNat b.toNat = (a ^^ b).toNat := by
-  cases a <;> cases b <;> rfl
-
-theorem beq_toNat_one (a : Bool) : Nat.beq a.toNat 1 = a := by cases a <;> rfl
 
 theorem testBit_orN_iff (f : ℕ → ℕ) (p : ℕ) : ∀ n,
     (orN n f).testBit p = true ↔ ∃ i < n, (f i).testBit p = true
@@ -80,17 +56,8 @@ theorem allN_eq (n : Nat) (f : Nat → Bool) : allN n f = (List.range n).all f :
   | zero => rfl
   | succ n ih =>
     change andB (f n) (allN n f) = _
-    rw [andB_eq, ih, List.range_succ, List.all_append, Bool.and_comm]
+    rw [CertificateChecks.KernelCo1B.andB_eq_and, ih, List.range_succ, List.all_append, Bool.and_comm]
     simp
-
-theorem sumN_ind (n : Nat) (p : Nat → Bool) :
-    sumN n (fun z => nIf(p z, nat_lit 1, nat_lit 0)) = ((List.range n).filter p).length := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-    change nIf(p n, nat_lit 1, nat_lit 0) + sumN n _ = _
-    rw [ih, List.range_succ, List.filter_append, List.length_append, nIf_eq]
-    cases h : p n <;> simp [h, Nat.add_comm]
 
 inductive InSp (S : ℕ → Prop) : ℕ → Prop
   | zero : InSp S 0
@@ -124,9 +91,6 @@ theorem InSp.empty {x : ℕ} (hx : InSp (fun _ => False) x) : x = 0 := by
   | zero => rfl
   | add hs _ _ => exact hs.elim
 
-theorem xor_xor_cancel (a b : ℕ) : a ^^^ b ^^^ b = a := by
-  rw [Nat.xor_assoc, Nat.xor_self, Nat.xor_zero]
-
 theorem InSp.insert_iff {S : ℕ → Prop} {v x : ℕ} :
     InSp (fun a => S a ∨ a = v) x ↔ InSp S x ∨ InSp S (x ^^^ v) := by
   constructor
@@ -143,7 +107,7 @@ theorem InSp.insert_iff {S : ℕ → Prop} {v x : ℕ} :
       · subst hs
         rcases ih with ih | ih
         · right
-          rwa [Nat.xor_comm a b, xor_xor_cancel]
+          rwa [Nat.xor_comm a b, Nat.xor_xor_cancel_right]
         · left
           rwa [Nat.xor_comm]
   · rintro (h | h)
@@ -152,7 +116,7 @@ theorem InSp.insert_iff {S : ℕ → Prop} {v x : ℕ} :
         InSp.mono (fun a ha => InSp.of_mem (Or.inl ha)) h
       have h2 : InSp (fun a => S a ∨ a = v) v := InSp.of_mem (Or.inr rfl)
       have := h1.xor h2
-      rwa [xor_xor_cancel] at this
+      rwa [Nat.xor_xor_cancel_right] at this
 
 theorem InSp.insert_of_mem {S : ℕ → Prop} {v x : ℕ} (hv : InSp S v) :
     InSp (fun a => S a ∨ a = v) x ↔ InSp S x := by
@@ -161,7 +125,7 @@ theorem InSp.insert_of_mem {S : ℕ → Prop} {v x : ℕ} (hv : InSp S v) :
   · rintro (h | h)
     · exact h
     · have := h.xor hv
-      rwa [xor_xor_cancel] at this
+      rwa [Nat.xor_xor_cancel_right] at this
   · exact Or.inl
 
 theorem InSp.insert_swap {S : ℕ → Prop} {r v x : ℕ} (h : InSp S (r ^^^ v)) :
@@ -217,14 +181,14 @@ theorem card_spanF_insert {S : ℕ → Prop} {v : ℕ} (hS : ∀ a, S a → a < 
     constructor
     · rintro ⟨hx, h | h⟩
       · exact Or.inl ⟨hx, h⟩
-      · refine Or.inr ⟨x ^^^ v, ?_, xor_xor_cancel x v⟩
+      · refine Or.inr ⟨x ^^^ v, ?_, Nat.xor_xor_cancel_right x v⟩
         rw [mem_spanF]
         exact ⟨InSp.lt hS' h, h⟩
     · rintro (⟨hx, h⟩ | ⟨y, hy, rfl⟩)
       · exact ⟨hx, Or.inl h⟩
       · rw [mem_spanF] at hy
         refine ⟨Nat.xor_lt_two_pow (n := 6) hy.1 hv', Or.inr ?_⟩
-        rw [xor_xor_cancel]
+        rw [Nat.xor_xor_cancel_right]
         exact hy.2
   have hd : Disjoint (spanF S) ((spanF S).image (· ^^^ v)) := by
     rw [Finset.disjoint_left]
@@ -238,7 +202,7 @@ theorem card_spanF_insert {S : ℕ → Prop} {v : ℕ} (hS : ∀ a, S a → a < 
   have hi : Function.Injective (· ^^^ v : ℕ → ℕ) := by
     intro a b h
     have := congrArg (· ^^^ v) h
-    simpa [xor_xor_cancel] using this
+    simpa [Nat.xor_xor_cancel_right] using this
   rw [e, Finset.card_union_of_disjoint hd, Finset.card_image_of_injective _ hi, Nat.two_mul]
 
 theorem rankParAux_spec : ∀ (vs sp : List ℕ) (S : ℕ → Prop) (b : Bool),
@@ -279,11 +243,11 @@ theorem rankParAux_spec : ∀ (vs sp : List ℕ) (S : ℕ → Prop) (b : Bool),
           · rintro (h | ⟨y, hy, rfl⟩)
             · exact Or.inl h
             · right
-              rw [xor_xor_cancel]
+              rw [Nat.xor_xor_cancel_right]
               exact (hsp y).1 hy
           · rintro (h | h)
             · exact Or.inl h
-            · exact Or.inr ⟨x ^^^ v, (hsp _).2 h, xor_xor_cancel x v⟩)
+            · exact Or.inr ⟨x ^^^ v, (hsp _).2 h, Nat.xor_xor_cancel_right x v⟩)
       refine ⟨c + 1, ?_, ?_⟩
       · rw [rankParAux, ite_eq_right hc, h1]
         cases b <;> rcases Nat.mod_two_eq_zero_or_one c with h | h <;>
@@ -340,9 +304,9 @@ theorem redF_succ (P v n : ℕ) : redF P v (n + 1) =
     else redF P v n := by
   change strictN (redF P v n) (fun u => (fun t => nIf(Nat.beq (bitN u t) (nat_lit 1),
     Nat.xor u (fget P t (nat_lit 6)), u)) (Nat.sub (nat_lit 5) n)) = _
-  rw [strictN_eq]
+  rw [KS.Ord.strictN_eqO]
   beta_reduce
-  rw [nIf_eq, beq_bitN]
+  rw [CFSG.nIf_eq, beq_bitN]
   rfl
 
 theorem dRec_succ (C j P : ℕ) : dRec C (j + 1) P =
@@ -352,7 +316,7 @@ theorem dRec_succ (C j P : ℕ) : dRec C (j + 1) P =
   change nIf(Nat.beq (redF P (Nat.xor (colAt C j) (pw2 j)) 6) (nat_lit 0), dRec C j P,
     Nat.add (nat_lit 1) (dRec C j (Nat.lor P (Nat.shiftLeft (redF P (Nat.xor (colAt C j) (pw2 j)) 6)
       (Nat.mul (nat_lit 6) (lead6 (redF P (Nat.xor (colAt C j) (pw2 j)) 6))))))) = _
-  rw [nIf_eq, pw2_eq]
+  rw [CFSG.nIf_eq, pw2_eq]
   change (if Nat.beq (redF P (colAt C j ^^^ 2 ^ j) 6) 0 = true then dRec C j P
     else 1 + dRec C j (P ||| redF P (colAt C j ^^^ 2 ^ j) 6 <<< (6 * lead6
       (redF P (colAt C j ^^^ 2 ^ j) 6)))) = _
@@ -458,7 +422,7 @@ theorem fget_lor_shl {P r l : ℕ} (hl0 : fget P l 6 = 0) (hr : r < 64) (t : ℕ
     fget (P ||| r <<< (6 * l)) t 6 = if t = l then r else fget P t 6 := by
   apply Nat.eq_of_testBit_eq
   intro i
-  rw [testBit_fget, Nat.testBit_or, Nat.testBit_shiftLeft]
+  rw [GMS.S17.testBit_fget, Nat.testBit_or, Nat.testBit_shiftLeft]
   have hr' : r < 2 ^ 6 := hr
   by_cases ht : t = l
   · subst ht
@@ -471,14 +435,14 @@ theorem fget_lor_shl {P r l : ℕ} (hl0 : fget P l 6 = 0) (hr : r < 64) (t : ℕ
         exact hi
     by_cases hi : i < 6
     · have hz := congrArg (fun x => x.testBit i) hl0
-      simp only [testBit_fget, Nat.zero_testBit, hi, decide_true, Bool.true_and] at hz
+      simp only [GMS.S17.testBit_fget, Nat.zero_testBit, hi, decide_true, Bool.true_and] at hz
       rw [hz]
       have e : t * 6 + i - 6 * t = i := by omega
       simp [hi, e, show t * 6 + i ≥ 6 * t by omega]
     · rw [Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le hr' (Nat.pow_le_pow_right (by omega)
         (by omega : 6 ≤ i)))]
       simp [hi]
-  · rw [ite_eq_right ht, testBit_fget]
+  · rw [ite_eq_right ht, GMS.S17.testBit_fget]
     by_cases hi : i < 6
     · rcases Nat.lt_or_gt_of_ne ht with htl | htl
       · have : ¬ (t * 6 + i ≥ 6 * l) := by omega
@@ -540,7 +504,7 @@ theorem dRec_spec (C : ℕ) : ∀ n ≤ 6, ∀ (P : ℕ) (S : ℕ → Prop), Piv
         apply h0
         have h1 : InSp (PivSet P 6) v := (hsp v).2 hin
         have h2 := hr2.xor h1
-        rw [xor_xor_cancel] at h2
+        rw [Nat.xor_xor_cancel_right] at h2
         exact piv_zero hP 6 le_rfl r h2 fun t ht hne => hr3 t (by omega) ht hne
       obtain ⟨hl6, hlb, hllt⟩ := lead6_spec r hr1 h0
       set l := lead6 r with hldef
@@ -589,7 +553,7 @@ theorem dRec_spec (C : ℕ) : ∀ n ≤ 6, ∀ (P : ℕ) (S : ℕ → Prop), Piv
 theorem pivOK_zero : PivOK 0 := by
   intro t _
   left
-  rw [fget_eq, Nat.zero_shiftRight, Nat.zero_mod]
+  rw [U6.Snd.fget_eq, Nat.zero_shiftRight, Nat.zero_mod]
 
 theorem dickK_eq_dickC {X : ℕ} {L : List ℕ} (hL : ∀ j < 6, L.getD j 0 = colAt X j) :
     dickK X = if dickC L = true then 1 else 0 := by
@@ -604,7 +568,7 @@ theorem dickK_eq_dickC {X : ℕ} {L : List ℕ} (hL : ∀ j < 6, L.getD j 0 = co
         apply InSp.empty
         apply InSp.mono _ h
         rintro a ⟨t, _, rfl⟩
-        rw [fget_eq, Nat.zero_shiftRight, Nat.zero_mod]
+        rw [U6.Snd.fget_eq, Nat.zero_shiftRight, Nat.zero_mod]
         exact InSp.zero
       rw [this]
       exact InSp.zero
@@ -631,14 +595,6 @@ theorem dickK_eq_dickC {X : ℕ} {L : List ℕ} (hL : ∀ j < 6, L.getD j 0 = co
   | [] => 0
   | c :: cs => c ||| packL cs <<< 6
 
-theorem getD_lt {cs : List ℕ} (h : ∀ x ∈ cs, x < 64) (j : ℕ) : cs.getD j 0 < 64 := by
-  induction cs generalizing j with
-  | nil => simp
-  | cons a cs ih =>
-    cases j with
-    | zero => simpa using h a (by simp)
-    | succ j => simpa using ih (fun x hx => h x (by simp [hx])) j
-
 theorem testBit_packL : ∀ (cs : List ℕ), (∀ x ∈ cs, x < 64) → ∀ p,
     (packL cs).testBit p = (cs.getD (p / 6) 0).testBit (p % 6)
   | [], _, p => by simp [packL]
@@ -661,12 +617,12 @@ theorem colAt_packL {cs : List ℕ} (h : ∀ x ∈ cs, x < 64) (j : ℕ) : colAt
   apply Nat.eq_of_testBit_eq
   intro i
   change (fget (packL cs) j 6).testBit i = _
-  rw [testBit_fget, testBit_packL cs h]
+  rw [GMS.S17.testBit_fget, testBit_packL cs h]
   by_cases hi : i < 6
   · have e1 : (j * 6 + i) / 6 = j := by omega
     have e2 : (j * 6 + i) % 6 = i := by omega
     simp [hi, e1, e2]
-  · have hlt : cs.getD j 0 < 2 ^ 6 := getD_lt h j
+  · have hlt : cs.getD j 0 < 2 ^ 6 := getD_lt64 h j
     rw [Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le hlt (Nat.pow_le_pow_right (by omega)
       (by omega : 6 ≤ i)))]
     simp [hi]
@@ -696,14 +652,7 @@ theorem testBit_toNat_shl (b : Bool) (c p : ℕ) :
     rw [Nat.one_shiftLeft, Nat.testBit_two_pow]
     simp
 
-theorem testBit_toNat (b : Bool) (k : ℕ) : b.toNat.testBit k = (b && decide (k = 0)) := by
-  cases b
-  · simp
-  · cases k with
-    | zero => rfl
-    | succ k => simp [Nat.testBit_succ]
-
-theorem qK_eq (e x : ℕ) : qK e x = (e.testBit x).toNat := bitN_eq e x
+theorem qK_eq (e x : ℕ) : qK e x = (e.testBit x).toNat := AS81.bitN_toNat e x
 
 theorem bfK_eq (e x y : ℕ) :
     bfK e x y = (e.testBit (x ^^^ y) ^^ e.testBit x ^^ e.testBit y).toNat := by
@@ -726,13 +675,13 @@ theorem testBit_qMask (e p : ℕ) : (qMask e).testBit p = (decide (p < 64) && e.
 
 theorem testBit_bfTab (e x c : ℕ) (hx : x < 64) (hc : c < 64) :
     (fget (bfTab e) x 64).testBit c = (e.testBit (x ^^^ c) ^^ e.testBit x ^^ e.testBit c) := by
-  rw [testBit_fget, Bool.eq_iff_iff]
+  rw [GMS.S17.testBit_fget, Bool.eq_iff_iff]
   simp only [hc, decide_true, Bool.true_and]
   unfold bfTab
   rw [testBit_orN_iff]
   change (∃ i < 64, ((orN 64 fun c => bfK e i c <<< c) <<< (64 * i)).testBit (x * 64 + c) = true) ↔ _
   simp only [Nat.testBit_shiftLeft, Bool.and_eq_true, decide_eq_true_eq, testBit_orN_iff,
-    bfK_eq, testBit_toNat]
+    bfK_eq, testBit_toNat2]
   constructor
   · rintro ⟨i, hi, hle, j, hj, hle2, h, hz⟩
     rw [show i = x by omega, show j = c by omega] at h
@@ -751,13 +700,7 @@ theorem testBit_bfTab (e x c : ℕ) (hx : x < 64) (hc : c < 64) :
 theorem candK_eq (e BT QM C k : Nat) : candK e BT QM C k = candR e BT QM C k k := rfl
 
 theorem testBit_mask64 (p : ℕ) : (maskN 64).testBit p = decide (p < 64) := by
-  rw [maskN_eq, Nat.testBit_two_pow_sub_one]
-
-theorem testBit_land (a b i : ℕ) : (Nat.land a b).testBit i = (a.testBit i && b.testBit i) :=
-  Nat.testBit_and a b i
-
-theorem testBit_nxor (a b i : ℕ) : (Nat.xor a b).testBit i = (a.testBit i ^^ b.testBit i) :=
-  Nat.testBit_xor a b i
+  rw [U6.CountPf.maskN_eq, Nat.testBit_two_pow_sub_one]
 
 theorem candR_spec {q : ℕ → Bool} {Q : ℕ} (hq : QBind q Q) {cs : List ℕ} (hk : cs.length < 6)
     (hcs : ∀ x ∈ cs, x < 64) : ∀ n ≤ cs.length,
@@ -778,11 +721,11 @@ theorem candR_spec {q : ℕ → Bool} {Q : ℕ} (hq : QBind q Q) {cs : List ℕ}
     change nIf(Nat.beq (qK Q (pw2 cs.length)) (nat_lit 1), qMask Q,
       Nat.xor (qMask Q) (maskN (nat_lit 64))) < _ ∧ ∀ c < 64, (nIf(Nat.beq (qK Q (pw2 cs.length))
         (nat_lit 1), qMask Q, Nat.xor (qMask Q) (maskN (nat_lit 64)))).testBit c = _
-    rw [nIf_eq, qK_eq, beq_toNat_one, pw2_eq, ← hq _ hk2]
+    rw [CFSG.nIf_eq, qK_eq, beq_toNat_one, pw2_eq, ← hq _ hk2]
     refine ⟨?_, fun c hc => ?_⟩
     · split
       · exact hQM
-      · exact Nat.xor_lt_two_pow hQM (by rw [maskN_eq]; omega)
+      · exact Nat.xor_lt_two_pow hQM (by rw [U6.CountPf.maskN_eq]; omega)
     · split
       · rename_i h
         rw [testBit_qMask, ← hq c hc, h]
@@ -795,7 +738,7 @@ theorem candR_spec {q : ℕ → Bool} {Q : ℕ} (hq : QBind q Q) {cs : List ℕ}
         cases q c <;> simp [hc]
   | n + 1, hn => by
     obtain ⟨h1, h2⟩ := candR_spec hq hk hcs n (by omega)
-    have hx : cs.getD n 0 < 64 := getD_lt hcs n
+    have hx : cs.getD n 0 < 64 := getD_lt64 hcs n
     have hn2 : 2 ^ n < 64 := by
       have := Nat.pow_lt_pow_right (a := 2) (by omega) (show n < 6 by omega)
       simpa using this
@@ -814,10 +757,10 @@ theorem candR_spec {q : ℕ → Bool} {Q : ℕ} (hq : QBind q Q) {cs : List ℕ}
               (nat_lit 1), fget (bfTab Q) (colAt (packL cs) n) (nat_lit 64),
                 Nat.xor (fget (bfTab Q) (colAt (packL cs) n) (nat_lit 64))
                   (maskN (nat_lit 64)))))).testBit c = _
-    rw [strictN_eq]
-    rw [nIf_eq, pw2_eq, pw2_eq, hb, beq_toNat_one, colAt_packL hcs]
+    rw [KS.Ord.strictN_eqO]
+    rw [CFSG.nIf_eq, pw2_eq, pw2_eq, hb, beq_toNat_one, colAt_packL hcs]
     refine ⟨Nat.lt_of_le_of_lt Nat.and_le_left h1, fun c hc => ?_⟩
-    rw [testBit_land, h2 c hc, List.range_succ, List.all_append]
+    rw [tb_land, h2 c hc, List.range_succ, List.all_append]
     have hbt : (fget (bfTab Q) (cs.getD n 0) 64).testBit c = bfG q (cs.getD n 0) c := by
       rw [testBit_bfTab Q _ c hx hc, bfG, hq _ (by
         have := Nat.xor_lt_two_pow (n := 6) (x := cs.getD n 0) (y := c) hx hc
@@ -833,47 +776,6 @@ theorem candR_spec {q : ℕ → Bool} {Q : ℕ} (hq : QBind q Q) {cs : List ℕ}
       rw [h]
       generalize bfG q (cs.getD n 0) c = b
       cases b <;> simp [hc]
-
-theorem lowBit_spec : ∀ w : Nat, w ≠ 0 → ∃ k, w &&& (w ^^^ (w - 1)) = 2 ^ k ∧
-    w.testBit k = true ∧ ∀ i < k, w.testBit i = false
-  | w, hw => by
-    rcases Nat.mod_two_eq_zero_or_one w with he | ho
-    · have hw2 : w / 2 ≠ 0 := by omega
-      obtain ⟨k, hk1, hk2, hk3⟩ := lowBit_spec (w / 2) hw2
-      refine ⟨k + 1, ?_, by rw [Nat.testBit_succ]; exact hk2, fun i hi => ?_⟩
-      · apply Nat.eq_of_testBit_eq
-        intro j
-        cases j with
-        | zero =>
-          rw [Nat.testBit_and, Nat.testBit_two_pow, Nat.testBit_zero w]
-          simp [he]
-        | succ j =>
-          have e1 : (w - 1) / 2 = w / 2 - 1 := by omega
-          have h2 := congrArg (fun t => t.testBit j) hk1
-          simp only [Nat.testBit_and, Nat.testBit_xor, Nat.testBit_two_pow] at h2
-          rw [Nat.testBit_and, Nat.testBit_xor, Nat.testBit_two_pow, Nat.testBit_succ w,
-            Nat.testBit_succ (w - 1), e1, h2]
-          simp
-      · cases i with
-        | zero => simp [Nat.testBit_zero, he]
-        | succ i =>
-          rw [Nat.testBit_succ]
-          exact hk3 i (by omega)
-    · refine ⟨0, ?_, by simp [Nat.testBit_zero, ho], fun i hi => absurd hi (Nat.not_lt_zero i)⟩
-      apply Nat.eq_of_testBit_eq
-      intro j
-      cases j with
-      | zero =>
-        rw [Nat.testBit_and, Nat.testBit_xor, Nat.testBit_two_pow, Nat.testBit_zero w,
-          Nat.testBit_zero (w - 1)]
-        have : (w - 1) % 2 = 0 := by omega
-        simp [ho, this]
-      | succ j =>
-        rw [Nat.testBit_and, Nat.testBit_xor, Nat.testBit_two_pow, Nat.testBit_succ w,
-          Nat.testBit_succ (w - 1)]
-        have : (w - 1) / 2 = w / 2 := by omega
-        rw [this]
-        simp
 
 theorem pop64_pow : ∀ k < 64, CFSG.KC.Local.pop64 (2 ^ k - 1) = k := by decide
 
@@ -927,7 +829,7 @@ theorem wSumF_spec (g : Nat → Nat) : ∀ n w s, w < 2 ^ 64 → (∀ i < 64 - n
         rw [h1, hb]
         change strictN (s + g (0 + CFSG.KC.Local.pop64 ((w &&& (w ^^^ (w - 1))) - 1)))
           (fun s2 => wSumF g n (w ^^^ (w &&& (w ^^^ (w - 1)))) s2) = _
-        rw [strictN_eq, hl, pop64_pow k0 hk064, Nat.zero_add]
+        rw [KS.Ord.strictN_eqO, hl, pop64_pow k0 hk064, Nat.zero_add]
       have ih := wSumF_spec g n (w ^^^ 2 ^ k0) (s + g k0)
         (Nat.xor_lt_two_pow hw (Nat.pow_lt_pow_right (by omega) hk064)) (by
           intro i hi
@@ -954,21 +856,6 @@ theorem wordFold_sum (g : Nat → Nat) (w s : Nat) (hw : w < 2 ^ 64) :
     CFSG.KC.Local.wordFold (fun c s => Nat.add s (g c)) (nat_lit 0) w s =
       s + ∑ c ∈ Finset.range 64, if w.testBit c = true then g c else 0 :=
   wSumF_spec g 64 w s hw (fun i hi => absurd hi (by omega))
-
-theorem sum_flatMap_map {α β : Type} (l : List α) (g : α → List β) (f : β → ℕ) :
-    ((l.flatMap g).map f).sum = (l.map fun a => ((g a).map f).sum).sum := by
-  induction l with
-  | nil => rfl
-  | cons a l ih => simp [List.flatMap_cons, List.sum_append, ih]
-
-theorem sum_filter_range (m : ℕ) (p : ℕ → Bool) (h : ℕ → ℕ) :
-    (((List.range m).filter p).map h).sum = ∑ c ∈ Finset.range m, if p c = true then h c else 0 := by
-  induction m with
-  | zero => rfl
-  | succ m ih =>
-    rw [List.range_succ, List.filter_append, List.map_append, List.sum_append, ih,
-      Finset.sum_range_succ]
-    cases hp : p m <;> simp [hp]
 
 theorem walkK_spec {q : ℕ → Bool} {Q : ℕ} (hq : QBind q Q) (f : ℕ → ℕ) : ∀ n ≤ 5,
     ∀ cs : List ℕ, cs.length + n = 6 → (∀ x ∈ cs, x < 64) →
@@ -1004,7 +891,7 @@ theorem walkFrom_eq {q : ℕ → Bool} {Q : ℕ} (hq : QBind q Q) (f : ℕ → �
   change strictN (bfTab Q) (fun BT => strictN (qMask Q) fun QM =>
     nIf(Nat.beq (bitN (candK Q BT QM (nat_lit 0) (nat_lit 0)) c) (nat_lit 1),
       walkK Q BT QM f (nat_lit 5) c, nat_lit 0)) = _
-  rw [strictN_eq, strictN_eq, nIf_eq, beq_bitN]
+  rw [KS.Ord.strictN_eqO, KS.Ord.strictN_eqO, CFSG.nIf_eq, beq_bitN]
   have hp : packL ([] : List ℕ) = 0 := rfl
   obtain ⟨-, hbits⟩ := candR_spec hq (cs := []) (by simp) (by simp) 0 le_rfl
   have hb := hbits c hc
@@ -1052,7 +939,7 @@ theorem colsActK_eq {X : ℕ} {C : List ℕ} (hC : ∀ d < 6, colAt X d = C.getD
     | zero => rfl
     | succ n ih =>
       change Nat.xor (nIf(Nat.beq (bitN z n) (nat_lit 1), colAt X n, nat_lit 0)) (xorN n _) = _
-      rw [ih (by omega), colsActAux, nIf_eq, beq_bitN, hC n (by omega)]
+      rw [ih (by omega), colsActAux, CFSG.nIf_eq, beq_bitN, hC n (by omega)]
       exact Nat.xor_comm _ _
   exact this 6 le_rfl
 
@@ -1067,19 +954,12 @@ theorem fixK_eq {X : ℕ} {C : List ℕ} (hC : ∀ d < 6, colAt X d = C.getD d 0
 
 theorem packL_id : packL [1, 2, 4, 8, 16, 32] = 34630287489 := by decide
 
-theorem all_congr_mem {l : List ℕ} {f g : ℕ → Bool} (h : ∀ x ∈ l, f x = g x) :
-    l.all f = l.all g := by
-  induction l with
-  | nil => rfl
-  | cons a l ih =>
-    rw [List.all_cons, List.all_cons, h a (by simp), ih (fun x hx => h x (by simp [hx]))]
-
 theorem involK_eq {C : List ℕ} (hl : C.length = 6) (hc : ∀ x ∈ C, x < 64) :
     involK (packL C) = isInvol C := by
   have hC : ∀ d < 6, colAt (packL C) d = C.getD d 0 := fun d _ => colAt_packL hc d
   change andB (allN 6 fun j => Nat.beq (colsActK (packL C) (colAt (packL C) j)) (pw2 j))
     (notB (Nat.beq (packL C) 34630287489)) = _
-  rw [andB_eq, notB_eq, allN_eq, isInvol]
+  rw [CertificateChecks.KernelCo1B.andB_eq_and, PA.ctNotB_eq, allN_eq, isInvol]
   congr 1
   · apply all_congr_mem
     intro j hj
@@ -1110,7 +990,7 @@ theorem leaf_ok {C : List ℕ} (hl : C.length = 6) (hc : ∀ x ∈ C, x < 64)
   change nIf(Nat.beq (dickK (packL C)) (nat_lit 1), nat_lit 0,
     nIf(involK (packL C), nIf(Nat.beq (fixK (packL C)) (nat_lit 16), nat_lit 0, nat_lit 1),
       nat_lit 0)) = 0 at h
-  rw [hd, involK_eq hl hc, fixK_eq hC, nIf_eq, nIf_eq, nIf_eq] at h
+  rw [hd, involK_eq hl hc, fixK_eq hC, CFSG.nIf_eq, CFSG.nIf_eq, CFSG.nIf_eq] at h
   cases hdc : dickC C
   · cases hi : isInvol C
     · simp

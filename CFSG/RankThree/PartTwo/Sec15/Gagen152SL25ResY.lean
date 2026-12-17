@@ -18,6 +18,10 @@ import CFSG.RankThree.PartTwo.Sec17.Item171StepsProofTools
 import CFSG.RankThree.PartTwo.Sec15.Item15Res4ProofHJD
 import CFSG.RankThree.PartTwo.Sec15.Item152GenProofTheta
 public import CFSG.RankThree.PartTwo.Sec14.Item145BotNo135
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.RankThree.PartTwo.KFacts.KS14HJBasic
 
 public section
 
@@ -53,14 +57,14 @@ theorem exists_confY
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hSb := hRb.toSec14Std
   have hDb := hRb.toSec13Data
-  have hLbtop : Lb ≠ ⊤ := fun htop => Sec6.centralizer_ne_top_of_ne_one hRb.toTheoremFourHyp
+  have hLbtop : Lb ≠ ⊤ := fun htop => Sec17.Proof1711.centralizer_ne_top hRb.toTheoremFourHyp
     hDb.ne_one (top_le_iff.mp (htop ▸ hDb.le_centralizer))
   have hLb4 : Lb ∈ scriptY4 A (lB A) := by
     have hperf := Sec6.isPerfect_of_mem_thetaComponentsAt hDb.mem_thetaComponentsAt
     obtain ⟨eθ⟩ := hJ
     have : IsSimpleGroup CFSG.Blueprint.NativeSporadic.J2 := CFSG.Sporadic.J2.isSimpleGroup_J2
     have hsimp : IsSimpleGroup (↥Lb ⧸ aschbacherSolvableCore 3 ↥Lb) := eθ.isSimpleGroup
-    have h3L : 3 ∣ Nat.card Lb := three_dvd_card_of_thetaQuot_j2 ⟨eθ⟩
+    have h3L : 3 ∣ Nat.card Lb := Sec16.three_dvd_card_of_j2 ⟨eθ⟩
     obtain ⟨eJ⟩ := Sec12.gap128OTwoHJ ↥Lb (hRb.toTheoremFourHyp.sectionFourHyp hLbtop) hperf ⟨eθ⟩
     have hq : CFSG.IsQuasisimple (↥Lb ⧸ CFSG.pCore 2 ↥Lb) :=
       isQuasisimple_of_mulEquiv_nativeJ2 CFSG.Sporadic.J2.isSimpleGroup_J2
@@ -77,7 +81,7 @@ theorem exists_confY
       Lb = (Lb ⊓ Y₀) ⊔ CFSG.Open.pCoreOf 2 Lb := by
     rcases hlist G A b Lb hRb ⟨eθ⟩ Y₀ hY₀ hLbY₀ with h5 | h36 | hON | hfac
     · obtain ⟨e5⟩ := h5
-      rw [Nat.card_congr e5.toEquiv, card_alternatingGroup_five] at hdvd
+      rw [Nat.card_congr e5.toEquiv, card_alternatingGroup_fin_five] at hdvd
       norm_num at hdvd
     · rw [card_of_isTripleCover h36, card_alternatingGroup_six] at hdvd
       norm_num at hdvd
@@ -100,7 +104,7 @@ theorem ConfY.quot_pCore_two_equiv
   have hD := h.sec13Data
   have hR := h.sec15R
   have hLc := hD.le_centralizer
-  have hLtop : L ≠ ⊤ := fun htop => Sec6.centralizer_ne_top_of_ne_one hR.toTheoremFourHyp
+  have hLtop : L ≠ ⊤ := fun htop => Sec17.Proof1711.centralizer_ne_top hR.toTheoremFourHyp
     hD.ne_one (top_le_iff.mp (htop ▸ hLc))
   obtain ⟨eJ⟩ := Sec12.gap128OTwoHJ ↥L (hR.toTheoremFourHyp.sectionFourHyp hLtop)
       (Sec6.isPerfect_of_mem_thetaComponentsAt hD.mem_thetaComponentsAt) h.j2
@@ -145,7 +149,7 @@ theorem ConfY.map_zHJ {Y : Subgroup G} (h : ConfY A c L Y) {d : G} (hdA : d ∈ 
     rintro q -
     obtain ⟨l, rfl⟩ := QuotientGroup.mk'_surjective θ q
     have hl : (l : G) ∈ (L ⊓ Y) ⊔ CFSG.Open.pCoreOf 2 L := by rw [← h.eq_L]; exact l.2
-    obtain ⟨m, hm, o, ho, hmo⟩ := exists_mul_of_mem_sup
+    obtain ⟨m, hm, o, ho, hmo⟩ := mem_sup_decomp
       (inf_le_left.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 L)) hl
     refine ⟨⟨m, hm.1⟩, Subgroup.mem_subgroupOf.mpr hm, ?_⟩
     rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq]
@@ -157,7 +161,7 @@ theorem ConfY.map_zHJ {Y : Subgroup G} (h : ConfY A c L Y) {d : G} (hdA : d ∈ 
     rw [he]
     exact ht
   have hdW : d ∈ Subgroup.normalizer ((L ⊓ Y : Subgroup G) : Set G) :=
-    mem_normalizer_inf (Subgroup.le_normalizer hdL) (h.A_le_normalizer hdA)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hdL) (h.A_le_normalizer hdA)
   have hZ₀ : (((L ⊓ Y) ⊓ Subgroup.centralizer ({d} : Set G)).subgroupOf L).map π = C := by
     rw [map_inf_centralizer_eq_inf inf_le_left hdW hdL hd3, hcov, top_inf_eq]
   obtain ⟨hdL', S, hdS, hSd⟩ := exists_sylow_of_isZCentral hdZ
@@ -279,12 +283,12 @@ theorem ConfY.delta_le_n155
     le_delta_of_map_eq_centralizer hS h.j2 hdA hd1 hdL' ⟨S, hdS, hSd⟩ hZL hAZ hmap
   set Y' := Z ⊔ R with hY'def
   have hY'C : Y' ≤ Subgroup.centralizer ({d} : Set G) := sup_le hZd hRd
-  have hAY' : A ≤ Subgroup.normalizer (Y' : Set G) := le_normalizer_sup hAZ hAR
+  have hAY' : A ≤ Subgroup.normalizer (Y' : Set G) := Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hAZ hAR
   have hY'R : Y' ≤ Subgroup.normalizer (R : Set G) := sup_le hZR Subgroup.le_normalizer
   have hRO' : R ≤ CFSG.Open.pCoreOf 2 Y' :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 le_sup_right hY'R hR2
   have hY'top : Y' ≠ ⊤ := fun htop =>
-    Sec6.centralizer_ne_top_of_ne_one h.sec15R.toTheoremFourHyp hd1 (top_le_iff.mp (htop ▸ hY'C))
+    Sec17.Proof1711.centralizer_ne_top h.sec15R.toTheoremFourHyp hd1 (top_le_iff.mp (htop ▸ hY'C))
   have hY'Δ : Y' ≤ delta A (lB A) Y' :=
     sup_le (hZΔ.trans (delta_mono le_sup_left)) (le_delta hRQ le_sup_right)
   have hY'3 : Y' ∈ scriptY3 A (lB A) :=
@@ -296,14 +300,14 @@ theorem ConfY.delta_le_n155
   have hX'Y' : X' ≤ Y' := oPrimeResidualOf_le_self 3 Y'
   have hX'le : X' ≤ Z ⊔ (X' ⊓ R) := Proof155w.le_sup_inf_of_le hZR hZX' hX'Y'
   have hX'R : X' ≤ Subgroup.normalizer ((X' ⊓ R : Subgroup G) : Set G) :=
-    Late.le_normalizer_inf Subgroup.le_normalizer (hX'Y'.trans hY'R)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer (hX'Y'.trans hY'R)
   obtain ⟨e₁⟩ := Proof155R2.isoQuot_of_le_sup hZX' hX'le (hZX'.trans hX'R) hX'R
     (hR2.to_le inf_le_right)
   set e := e₁.symm.trans eZ with he
   have hX'Δ : X' ≤ delta A (lB A) X' :=
     hX'le.trans (sup_le (hZΔ.trans (delta_mono hZX'))
       (le_delta (mem_scriptQ_of_le hRQ inf_le_right
-        (Late.le_normalizer_inf (le_normalizer_oPrimeResidualOf hAY') hAR)) inf_le_left))
+        (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (le_normalizer_oPrimeResidualOf hAY') hAR)) inf_le_left))
   have hX'4 : X' ∈ scriptY4 A (lB A) :=
     ⟨⟨fun htop => hY'top (top_le_iff.mp (htop ▸ hX'Y')), le_normalizer_oPrimeResidualOf hAY'⟩,
       (Proof156Res4.oRes3_idem' Y').symm, le_antisymm hX'Δ (delta_le X'),
@@ -321,7 +325,7 @@ theorem ConfY.delta_le_n155
     refine Or.inl (Or.inl ⟨fun ⟨n, _, hiso⟩ =>
       not_isoLThreePi_of_card_small (Or.inr hX'1080) 2 n hiso, ⟨fun e5 => ?_⟩⟩)
     have h60 := Nat.card_congr e5.toEquiv
-    rw [hX'1080, card_alternatingGroup_five] at h60
+    rw [hX'1080, card_alternatingGroup_fin_five] at h60
     norm_num at h60
   have hX'b : Big152 X' := by
     unfold Big152

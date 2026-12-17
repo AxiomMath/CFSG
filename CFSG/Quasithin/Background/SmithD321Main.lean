@@ -61,6 +61,7 @@ public import CFSG.Sporadic.Schreier.TitsOther
 public import CFSG.Sporadic.Schreier.TitsOuter
 public import CFSG.StronglyEmbedded.ParityCriterion
 public import CFSG.Timmesfeld.Orders.Exceptional
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_3
 
 public section
 
@@ -96,15 +97,10 @@ theorem three_dvd_of_autSub {X : Subgroup (MulAut W)} {U : Subgroup W} (hX : X �
   rw [← card_autSub_mul hX]
   exact h.mul_right _
 
-theorem isSz_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) {n : ℕ}
-    (h : IsSz n Y) : IsSz n X := by
-  obtain ⟨hp, a, ha, K, hK, hKf, hn, hcard, ⟨f⟩⟩ := h
-  exact ⟨hp, a, ha, K, hK, hKf, hn, hcard, ⟨e.trans f⟩⟩
-
 omit [Finite W] in
 theorem isSz_conjAutSub {L : Subgroup (MulAut W)} (t : MulAut W) {n : ℕ} (h : IsSz n ↥L) :
     IsSz n ↥(conjAutSub t L) :=
-  isSz_of_mulEquiv
+  E2.isSz_of_mulEquiv'
     (Subgroup.equivMapOfInjective L (MulAut.conj t).toMonoidHom (MulAut.conj t).injective).symm h
 
 namespace D321Base
@@ -119,7 +115,7 @@ theorem card_Lt : Nat.card ↥(conjAutSub t L) = Nat.card ↥L :=
     (MulAut.conj t).injective).toEquiv).symm
 
 theorem L_le_stabSub_V : L ≤ stabSub V := fun l hl =>
-  mem_stabSub_of_inv (hB.Mp_inv_V l (hB.L_le_Mp hl))
+  LocalAnalysis.RankThreeUC.mem_stabSub_of_inv (hB.Mp_inv_V l (hB.L_le_Mp hl))
     (hB.Mp_inv_V l⁻¹ (hB.L_le_Mp (L.inv_mem hl)))
 
 theorem L_le_stabSub_orbSup : L ≤ stabSub (orbSup T V) := fun _ hl =>
@@ -129,7 +125,7 @@ theorem L_le_stabSub_orbSup : L ≤ stabSub (orbSup T V) := fun _ hl =>
 theorem three_dvd_of_d37 (h37 : D37) (hVT : V = orbSup T V) : 3 ∣ Nat.card ↥L := by
   refine three_dvd_of_autSub hB.L_le_stabSub_V ?_
   rcases h37 W M Mp T L V hB.hD hVT t hB.htT hB.htn hB.hMp with ⟨n, hn, -⟩ | ⟨hn, -⟩
-  · exact H13.three_dvd_card_of_isPSL_two_two hn
+  · exact Vol2.Ch11.SecA.C10KH.three_dvd_card_of_isPSL hn
   · exact H13.three_dvd_card_of_isPSL_three_two hn
 
 theorem three_dvd_of_caseIIb (hc : D36cConcl Mp T L V t) (hne : commSub (orbSup T V) L ≠ V) :
@@ -148,7 +144,7 @@ theorem isSz_of_not_three_dvd (hA23 : A23SQTKListFact) (hSzF : H13.SimpleThreePr
     · exfalso
       refine not_isSolvable_of_mem_cComp hB.hD.hyp.comp (Group.isSolvable_of_comm fun c d => ?_)
       exact Subgroup.mem_center_iff.mp (h0 ▸ Subgroup.mem_top d) c
-  refine ⟨n, isSz_of_mulEquiv ?_ hn⟩
+  refine ⟨n, E2.isSz_of_mulEquiv' ?_ hn⟩
   exact (QuotientGroup.quotientBot.symm).trans (QuotientGroup.quotientMulEquivOfEq hZ.symm)
 
 end D321Base

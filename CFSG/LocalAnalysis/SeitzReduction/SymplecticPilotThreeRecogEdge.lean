@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotThreeRecogModel
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotCores
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14ModelPiece
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR8RootTorus
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -33,21 +35,6 @@ theorem map_perfectCore_centralizer_le (ρ : E →* P) (Y : Subgroup E) :
     rw [← map_mul, ← map_mul, mem_centralizer_iff.1 (perfectCore_le _ hx) y hy]
   · rw [← Subgroup.map_commutator, perfectCore_perfect]
 
-theorem le_centralizer_of_commutator_le_center_of_perfect_three {H : Type*} [Group H]
-    {C J : Subgroup H} (hC : ⁅C, C⁆ = C) (hCJ : ⁅C, J⁆ ≤ center H) :
-    C ≤ centralizer (J : Set H) := by
-  have hZC : ⁅center H, C⁆ = ⊥ := by
-    rw [commutator_eq_bot_iff_le_centralizer]
-    intro z hz
-    rw [mem_centralizer_iff]
-    intro c _
-    exact mem_center_iff.1 hz c
-  have h1 : ⁅⁅C, J⁆, C⁆ = ⊥ := eq_bot_iff.2 ((commutator_mono hCJ le_rfl).trans hZC.le)
-  have h2 : ⁅⁅J, C⁆, C⁆ = ⊥ := by rw [commutator_comm J C]; exact h1
-  have h3 := commutator_commutator_eq_bot_of_rotate h1 h2
-  rw [hC] at h3
-  exact commutator_eq_bot_iff_le_centralizer.1 h3
-
 omit [Finite P] in
 theorem le_map_perfectCore_centralizer (ρ : E →* P) (hρ : Function.Surjective ρ)
     (hker : ρ.ker ≤ center E) (Y : Subgroup E) {Q : Subgroup P} (hQ : ⁅Q, Q⁆ = Q)
@@ -67,7 +54,7 @@ theorem le_map_perfectCore_centralizer (ρ : E →* P) (hρ : Function.Surjectiv
     have hxQ : ρ x ∈ Q := hQ₁map ▸ Subgroup.mem_map_of_mem ρ hx
     exact (mem_centralizer_iff.1 (hQY hxQ) (ρ y) ⟨y, hy, rfl⟩).symm
   have hQ₁Y : Q₁ ≤ centralizer (Y : Set E) :=
-    le_centralizer_of_commutator_le_center_of_perfect_three hQ₁perf hcomm
+    le_centralizer_of_commutator_le_center_of_perfect hQ₁perf hcomm
   rw [← hQ₁map]
   exact Subgroup.map_mono (le_perfectCore_of_perfect hQ₁Y hQ₁perf)
 
@@ -341,7 +328,7 @@ theorem sq_dvd_natCard_edgeCoreSp_of_twisted {f : ℕ} (hKc : Nat.card K = 2 ^ f
     (centralizerPerfectCore (modelToG e (rootTorusSp K k))) with hYdef
   set Q := blockSpecialLinear (K := F) (twBlockSL a) ⊔
     blockSpecialLinear (K := F) (twBlockSL a)ᶜ with hQ
-  have hQperf : ⁅Q, Q⁆ = Q := commutator_sup_eq_self_of_perfect
+  have hQperf : ⁅Q, Q⁆ = Q := commutator_sup_eq_of_perfect
     (LinearPilot.commutator_blockSpecialLinear_eq_of_two_le (F := F) (card_twBlockSL a).ge hF4)
     (LinearPilot.commutator_blockSpecialLinear_eq_of_two_le (F := F) (card_compl_twBlockSL a).ge
       hF4)

@@ -233,3 +233,83 @@ section Items
 end Items
 
 end CFSG.Quasithin.MS93
+
+end
+
+namespace CFSG.Quasithin.MS93.S5B
+universe u v
+open CFSG.Quasithin
+open CFSG.Quasithin.Fan86.Univ
+open CFSG.Open hiding StatedSL StatedSp StatedSU StatedOmega StatedQuadMinus StatedQuadPlus StatedQuadOdd StatedScalars StatedClassicalModel StatedLieAdmissible
+open scoped commutatorElement Matrix Pointwise
+
+public theorem conj_eq_of_mem_stabCenter {A B : Type u} {C : Type v} [Group A] [Group C] [Group B]
+    {X : GoldAmalgam A C B} {δ : Vtx X} {g z : X.Universal} (hg : g ∈ stab X δ)
+    (hz : z ∈ stabCenter X δ) : g * z * g⁻¹ = z := by
+  obtain ⟨y, hy, rfl⟩ := hz
+  have e3 : g * (y : X.Universal) = y * g :=
+    congrArg Subtype.val (Subgroup.mem_center_iff.1 hy ⟨g, hg⟩)
+  show g * (y : X.Universal) * g⁻¹ = y
+  rw [e3, mul_inv_cancel_right]
+
+end CFSG.Quasithin.MS93.S5B
+
+namespace CFSG.Quasithin.MS93.S5
+open CFSG.Quasithin
+open CFSG.Quasithin.Fan86.Univ
+open CFSG.Open hiding StatedSL StatedSp StatedSU StatedOmega StatedQuadMinus StatedQuadPlus StatedQuadOdd StatedScalars StatedClassicalModel StatedLieAdmissible
+open scoped commutatorElement
+variable {G : Type} [Group G] {M : Subgroup G} {T : Subgroup G} (hTM : T ≤ M)
+
+public theorem stabCenter_baseA :
+    stabCenter (puAmalgam hTM) (baseA _) = imM hTM (M ⊓ Subgroup.centralizer (M : Set G)) := by
+  have hst := puAmalgam.stab_baseA hTM
+  ext x
+  constructor
+  · rintro ⟨y, hy, rfl⟩
+    have hyA : (y : (puAmalgam hTM).Universal) ∈ imM hTM M := hst ▸ y.2
+    obtain ⟨m, -, hm⟩ := hyA
+    refine ⟨m, ⟨m.2, Subgroup.mem_centralizer_iff.2 fun n hn => ?_⟩, hm⟩
+    have hn' : (puAmalgam hTM).ofA ⟨n, hn⟩ ∈ stab (puAmalgam hTM) (baseA _) := by
+      rw [hst]
+      exact ⟨⟨n, hn⟩, by simp, rfl⟩
+    have hc := Subgroup.mem_center_iff.1 hy ⟨_, hn'⟩
+    have hc' : (puAmalgam hTM).ofA ⟨n, hn⟩ * (puAmalgam hTM).ofA m =
+        (puAmalgam hTM).ofA m * (puAmalgam hTM).ofA ⟨n, hn⟩ := by
+      rw [hm]
+      exact congrArg Subtype.val hc
+    rw [← map_mul, ← map_mul] at hc'
+    exact congrArg Subtype.val ((puAmalgam hTM).ofA_injective hc')
+  · rintro ⟨m, ⟨-, hmC⟩, rfl⟩
+    have hmA : (puAmalgam hTM).ofA m ∈ stab (puAmalgam hTM) (baseA _) := by
+      rw [hst]
+      exact ⟨m, by simp, rfl⟩
+    refine ⟨⟨_, hmA⟩, Subgroup.mem_center_iff.2 fun y => ?_, rfl⟩
+    have hyA : (y : (puAmalgam hTM).Universal) ∈ imM hTM M := hst ▸ y.2
+    obtain ⟨n, -, hn⟩ := hyA
+    apply Subtype.ext
+    show (y : (puAmalgam hTM).Universal) * (puAmalgam hTM).ofA m =
+      (puAmalgam hTM).ofA m * (y : (puAmalgam hTM).Universal)
+    rw [← hn, ← map_mul, ← map_mul]
+    congr 1
+    apply Subtype.ext
+    exact (Subgroup.mem_centralizer_iff.1 hmC n n.2)
+
+end CFSG.Quasithin.MS93.S5
+
+namespace CFSG.Quasithin.MS93.S510
+open CFSG.Quasithin
+open CFSG.Quasithin.Fan86.Univ
+open CFSG.Open hiding StatedSL StatedSp StatedSU StatedOmega StatedQuadMinus StatedQuadPlus StatedQuadOdd StatedScalars StatedClassicalModel StatedLieAdmissible
+universe u v
+variable {A : Type u} {B : Type u} {C : Type v} [Group A] [Group C] [Group B] {X : GoldAmalgam A C B}
+
+public theorem mem_stabCenter_iff {δ : Vtx X} {z : X.Universal} :
+    z ∈ stabCenter X δ ↔ z ∈ stab X δ ∧ ∀ y ∈ stab X δ, y * z = z * y := by
+  constructor
+  · rintro ⟨w, hw, rfl⟩
+    exact ⟨w.2, fun y hy => congrArg Subtype.val (Subgroup.mem_center_iff.1 hw ⟨y, hy⟩)⟩
+  · rintro ⟨hz, hc⟩
+    exact ⟨⟨z, hz⟩, Subgroup.mem_center_iff.2 fun y => Subtype.ext (hc y y.2), rfl⟩
+
+end CFSG.Quasithin.MS93.S510

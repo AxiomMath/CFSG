@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3FourEightGoldschmidt
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3FourEightDiagonal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Adapters.WholeGroupLayer
 
 public section
 
@@ -73,12 +77,12 @@ theorem isQuasisimple_G (c : ElemCtx G T S Q H g y) (hin : Theorem48Inputs) :
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨L, hLG, hLN, hZL, ho1, ho2, ho3⟩ := c.goldschmidt_L hin
   have hEchar : (goldschmidtLayer L).Characteristic := by
-    rw [goldschmidtLayer_eq_layer]
+    rw [Adapters.goldschmidtLayer_eq_foundations]
     exact CFSG.LocalCores.layer_characteristic
   set E := (goldschmidtLayer L).map L.subtype with hEdef
   have hEL : E ≤ L := Subgroup.map_subtype_le _
   have hEN : G ⊔ T ≤ Subgroup.normalizer (E : Set X) := fun x hx =>
-    mem_normalizer_map_of_characteristic (goldschmidtLayer L) (hLN hx)
+    mem_normalizer_map_subtype_of_characteristic (goldschmidtLayer L) (hLN hx)
   have hE : goldschmidtLayer L ≠ ⊥ := by
     intro hE
     rw [hE, sup_bot_eq] at ho1
@@ -91,7 +95,7 @@ theorem isQuasisimple_G (c : ElemCtx G T S Q H g y) (hin : Theorem48Inputs) :
     exact c.false_of_normal_Z (heq ▸ (le_sup_left.trans hLN))
   have hEperf : ⁅E, E⁆ = E := by
     have h1 := congrArg (Subgroup.map L.subtype) (CFSG.LocalCores.layer_perfect (G := L))
-    rwa [Subgroup.map_commutator, ← goldschmidtLayer_eq_layer] at h1
+    rwa [Subgroup.map_commutator, ← Adapters.goldschmidtLayer_eq_foundations] at h1
   have hEsol : ∀ D ≤ E, E ≤ Subgroup.normalizer (D : Set X) → IsPGroup 2 D → ⁅D, E⁆ = ⊥ := by
     intro D hDE hED hD2
     have hDL : D ≤ L := hDE.trans hEL
@@ -116,7 +120,7 @@ theorem isQuasisimple_G (c : ElemCtx G T S Q H g y) (hin : Theorem48Inputs) :
       rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
       simpa using h1
     have h := (CFSG.LocalCores.component_solvable_centralizer hsol hsub).2
-    rw [← goldschmidtLayer_eq_layer] at h
+    rw [← Adapters.goldschmidtLayer_eq_foundations] at h
     have h1 := congrArg (Subgroup.map L.subtype) h
     rw [Subgroup.map_commutator, Subgroup.map_bot, Subgroup.subgroupOf_map_subtype,
       inf_eq_left.mpr hDL] at h1
@@ -127,13 +131,13 @@ theorem isQuasisimple_G (c : ElemCtx G T S Q H g y) (hin : Theorem48Inputs) :
     have hLeq : L = G := le_antisymm hLG (hEG ▸ hEL)
     have hlayer : goldschmidtLayer L = ⊤ := by
       apply Subgroup.map_injective L.subtype_injective
-      rw [← hEdef, hEG, map_subtype_top, hLeq]
+      rw [← hEdef, hEG, map_top_subtype, hLeq]
     obtain ⟨K₀, hK₀⟩ : ∃ K₀ : Subgroup L, IsComponentOf K₀ ⊤ := by
       by_contra h
       simp only [not_exists] at h
       exact hE (sSup_eq_bot.mpr fun K hK => absurd hK (h K))
     have hK₀n : K₀.Normal := CFSG.LocalCores.component_normal_of_layer_eq_top
-      (by rw [← goldschmidtLayer_eq_layer]; exact hlayer) ((CFSG.isComponent_iff_open K₀).mpr hK₀)
+      (by rw [← Adapters.goldschmidtLayer_eq_foundations]; exact hlayer) ((CFSG.isComponent_iff_open K₀).mpr hK₀)
     set K := K₀.map L.subtype with hKdef
     have hKG : K ≤ G := (Subgroup.map_subtype_le _).trans hLG
     have hGK : G ≤ Subgroup.normalizer (K : Set X) := by
@@ -142,20 +146,20 @@ theorem isQuasisimple_G (c : ElemCtx G T S Q H g y) (hin : Theorem48Inputs) :
       have key : ∀ l ∈ L, ∀ k ∈ K, l * k * l⁻¹ ∈ K := by
         rintro l hl _ ⟨k, hk, rfl⟩
         exact ⟨⟨l, hl⟩ * k * ⟨l, hl⟩⁻¹, hK₀n.conj_mem k hk _, by simp⟩
-      exact mem_normalizer_of_conj_le (key x hxL)
+      exact keyRR_mem_normalizer_of (key x hxL)
         (by simpa using key x⁻¹ (L.inv_mem hxL))
     have hq : CFSG.Open.IsQuasisimple K :=
-      isQuasisimple_of_equiv (K₀.equivMapOfInjective _ L.subtype_injective) hK₀.2.2
+      RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv (K₀.equivMapOfInjective _ L.subtype_injective) hK₀.2.2
     by_cases hT : T ≤ Subgroup.normalizer (K : Set X)
     · have hKeq : K = G := by
         by_contra hne
-        exact ne_bot_of_isQuasisimple hq (c.eq_bot_of_perfect hKG (sup_le hGK hT) hne
-          (commutator_eq_self_of_isQuasisimple hq)
+        exact QuasithinUnique.L246C127.AltBig.quasisimple_ne_bot hq (c.eq_bot_of_perfect hKG (sup_le hGK hT) hne
+          (QuasithinUnique.L246C127.MAbs.comm_eq_self hq)
           (fun D hDK hKD hD => commutator_eq_bot_of_isQuasisimple hq hDK hKD hD))
       set e : K₀ ≃* G := (K₀.equivMapOfInjective _ L.subtype_injective).trans
         (MulEquiv.subgroupCongr hKeq) with hedef
-      refine ⟨isQuasisimple_of_equiv e hK₀.2.2, ?_⟩
-      exact goldschmidtSimpleType_of_mulEquiv
+      refine ⟨RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e hK₀.2.2, ?_⟩
+      exact AschbacherTheorem5.DeltaGlobal.goldschmidtSimpleType_of_equiv
         (QuotientGroup.congr (Subgroup.center G) (Subgroup.center K₀) e.symm
           (Subgroup.map_center_eq e.symm)) (ho3 K₀ hK₀)
     · exfalso

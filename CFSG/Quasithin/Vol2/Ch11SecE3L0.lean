@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.E1TwoAbs
 public import CFSG.Quasithin.Background.B3Basic
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.Quasithin.Background.B2FactorizationBridge
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -16,35 +17,6 @@ open scoped commutatorElement
 section AlmostSimple
 
 variable {Q : Type} [Group Q] [Finite Q] {L : Subgroup Q}
-
-theorem center_eq_bot_of_simple {X : Type*} [Group X] [IsSimpleGroup X]
-    (hnab : ∃ a b : X, a * b ≠ b * a) : Subgroup.center X = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center X) with h | h
-  · exact h
-  · obtain ⟨a, b, hab⟩ := hnab
-    exact absurd ((Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b) a)) hab
-
-theorem commutator_eq_top_of_simple {X : Type*} [Group X] [IsSimpleGroup X]
-    (hnab : ∃ a b : X, a * b ≠ b * a) : commutator X = ⊤ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator X) with h | h
-  · obtain ⟨a, b, hab⟩ := hnab
-    refine absurd ?_ hab
-    have hc : ⁅a, b⁆ ∈ commutator X := Subgroup.commutator_mem_commutator (Subgroup.mem_top a)
-      (Subgroup.mem_top b)
-    rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hc
-    exact hc
-  · exact h
-
-theorem isQuasisimple_of_simple {X : Type*} [Group X] [IsSimpleGroup X]
-    (hnab : ∃ a b : X, a * b ≠ b * a) : CFSG.IsQuasisimple X := by
-  have hZ := center_eq_bot_of_simple hnab
-  let e : X ⧸ Subgroup.center X ≃* X :=
-    (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
-  have : Nontrivial (X ⧸ Subgroup.center X) := e.toEquiv.nontrivial
-  refine ⟨⟨commutator_eq_top_of_simple hnab⟩, IsSimpleGroup.isSimpleGroup_of_surjective
-    e.symm.toMonoidHom e.symm.surjective, ?_⟩
-  obtain ⟨a, b, hab⟩ := hnab
-  exact ⟨e.symm a, e.symm b, fun h => hab (e.symm.injective (by rw [map_mul, map_mul, h]))⟩
 
 structure AlmostSimple (L : Subgroup Q) : Prop where
   normal : L.Normal
@@ -61,7 +33,7 @@ include h
 omit [Finite Q] in
 theorem isPerfect : Group.IsPerfect ↥L := by
   have := h.simple
-  exact ⟨commutator_eq_top_of_simple h.nonabelian⟩
+  exact ⟨CFSG.commutator_eq_top_of_simple h.nonabelian⟩
 
 omit [Finite Q] in
 theorem not_isSolvable : ¬ Group.IsSolvable ↥L := by
@@ -95,7 +67,7 @@ theorem solvableRadical_eq_bot : CFSG.solvableRadical Q = ⊥ := by
 omit [Finite Q] in
 theorem isComponent : CFSG.IsComponent L := by
   have := h.simple
-  exact ⟨isQuasisimple_of_simple h.nonabelian, h.normal.isSubnormal⟩
+  exact ⟨LocalAnalysis.RankThreeTheoremC.zja_isQuasisimple_of_simple h.nonabelian, h.normal.isSubnormal⟩
 
 theorem layer_eq : CFSG.layer Q = L := by
   refine le_antisymm (sSup_le fun C hC => ?_) (le_sSup h.isComponent)
@@ -182,7 +154,7 @@ theorem eTwo {S B : Subgroup Q} (hB : B ≠ ⊥) : E1.ETwo Q S B := by
     rw [← he]
     exact CFSG.LocalCores.isComponent_map_mulEquiv e h.isComponent
   have hlayer : CFSG.layer (Q ⧸ CFSG.solvableRadical Q) = L.map π := by
-    rw [← E1.layer_map_mulEquiv e, h.layer_eq, he]
+    rw [← Semidihedral.PerfectLayerNormalization.isomorphism_maps_actual_layer e, h.layer_eq, he]
   have hLn' : (L.map π).Normal := Subgroup.Normal.map h.normal π (QuotientGroup.mk'_surjective _)
   have hconj : ∀ t, conjSub t (L.map π) = L.map π := fun t =>
     B6.conjSub_eq_self ((Subgroup.normalizer_eq_top (h := hLn')).ge (Subgroup.mem_top t))
@@ -221,7 +193,7 @@ theorem almostSimple_generalizedFitting (hs : IsSimpleGroup ↥(CFSG.generalized
     have hxF := CFSG.centralizer_generalizedFitting_le G hx
     have hz : (⟨x, hxF⟩ : ↥(CFSG.generalizedFitting G)) ∈ Subgroup.center _ :=
       Subgroup.mem_center_iff.mpr fun y => Subtype.ext (Subgroup.mem_centralizer_iff.mp hx y y.2)
-    rw [center_eq_bot_of_simple hnab, Subgroup.mem_bot] at hz
+    rw [HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnab, Subgroup.mem_bot] at hz
     exact Subgroup.mem_bot.mpr (congrArg Subtype.val hz)
   · have hx : x ∈ CFSG.generalizedFitting G ⊔ T := hFT ▸ Subgroup.mem_top x
     obtain ⟨y, hy, z, hz, rfl⟩ := Subgroup.mem_sup_of_normal_left.mp hx
@@ -262,7 +234,7 @@ theorem nParam_le_of_card_le (hs : IsSimpleGroup ↥(CFSG.generalizedFitting G))
       rw [← Subgroup.relIndex_top_right]
       exact hT'.2.2
     obtain ⟨g, hg⟩ := B3.exists_conj_le_sylow (hT'.2.1.toSylow hT'2) A
-      (B2F.isPGroup_of_isElemAbelian (hΩ.isElemAbelian A hAΩ))
+      (G92.isPGroup_two_of_elem (hΩ.isElemAbelian A hAΩ))
     have hA'Ω : conjSub g A ∈ Ω := hΩ.conj A hAΩ g (Subgroup.mem_top g)
     have hA'1 : conjSub g A ≠ ⊥ := by
       rw [Ne, conjSub, Subgroup.map_eq_bot_iff_of_injective _ (MulEquiv.injective _)]

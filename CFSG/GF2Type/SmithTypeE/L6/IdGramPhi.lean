@@ -87,7 +87,7 @@ theorem IsModelPhi.isometry (hφ : IsModelPhi S ψ φ) (hw : S.width = 10) {g : 
       S.q.polarBilin := by
     refine LinearMap.ext_on_range (span_xcl I ψ hw haQ hne) fun i => ?_
     refine LinearMap.ext_on_range (span_xcl I ψ hw haQ hne) fun j => ?_
-    simp only [LinearMap.compl₁₂_apply, LinearEquiv.coe_coe, polarBilin_apply_apply]
+    simp only [LinearMap.compl₁₂_apply, LinearEquiv.coe_toLinearMap, polarBilin_apply_apply]
     rw [hφ i, hφ j, fModel_wtV i.2 j.2, gram_eq_opp I ψ hw haQ hne i.2 j.2]
   have := congrArg (fun B : LinearMap.BilinForm (ZMod 2) S.Qt => B u v) key
   simpa using this
@@ -104,7 +104,7 @@ theorem IsModelPhi.Phi_eq_rhoMod (hφ : IsModelPhi S ψ φ) (hw : S.width = 10) 
     (h0 : rhoM S m ∈ Mbar0 S) : Phi S φ m = rhoMod (ψ ⟨rhoM S m, h0⟩) := by
   apply LinearEquiv.toLinearMap_injective
   refine ext_wtV fun i => ?_
-  rw [LinearEquiv.coe_coe, LinearEquiv.coe_coe, hφ.Phi_wtV I hw haQ hne m i, rhoMod_wtV]
+  rw [LinearEquiv.coe_toLinearMap, LinearEquiv.coe_toLinearMap, hφ.Phi_wtV I hw haQ hne m i, rhoMod_wtV]
   exact congrArg (fun j : Fin 1395 => wtV j.val) (planeHom_of_mem ψ ⟨rhoM S m, h0⟩ i)
 
 omit

@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Balance.LayerGenerationPairSpinPlus
 public import CFSG.ClassicalInvolution.ModelFacts.CF3B
 public import CFSG.ClassicalInvolution.Asc77.AscR10E5
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -107,7 +108,7 @@ theorem commutingGeneration_plus3 [Finite K] (hodd : Odd (Nat.card K)) (hn3 : 3 
       ((plusFrame n K hn3).toFrame (rootIdxD_ne n (by omega) k) true (rootSignD n k)).La.range.map
         (MulAut.conj θx).toMonoidHom := by
     show ((rankOne (plusDatum n K hn3).rootGroup k).map (MulAut.conj x).toMonoidHom).map _ = _
-    rw [map_conj_map, map_rankOne_plus hn3 k]
+    rw [k330c_map_conj_map, map_rankOne_plus hn3 k]
   have hcen : ∀ c : spinGroup (quadPlus n K),
       (∀ A : SL(2, K), spinAction (quadPlus n K) c *
         (θx * ((plusFrame n K hn3).toFrame (rootIdxD_ne n (by omega) k) true (rootSignD n k)).La A *
@@ -169,7 +170,7 @@ theorem commutingFundamentalGeneration3_pOmegaPlus (h3 : p ^ e = 3) {n : ℕ}
     gen3_of_mem_longestFundamental3 (t := .POmegaPlus) h3 trivial hadm (by decide) (by decide)
       (fundamentalSubgroups_subset_longest (by decide) (by decide) _ hR)
   have hk3 : ∀ x ∈ (spinAction (quadPlus n (GaloisField p e))).ker, x ^ 3 = 1 → x = 1 :=
-    fun x hx hx3 => eq_one_of_sq_eq_one_of_pow_three (OrthAut.plus_hker2 n x hx) hx3
+    fun x hx hx3 => eq_one_of_sq_cube (OrthAut.plus_hker2 n x hx) hx3
   have hlong : ∀ k : Fin (Generic.modelUniv .POmegaPlus n p e Fact.out).D.rank,
       Generic.IsLongestRoot (Generic.modelUniv .POmegaPlus n p e Fact.out).D (Pi.single k 1) :=
     fun k => isLongestRoot_single .POmegaPlus n p e Fact.out trivial hadm k trivial

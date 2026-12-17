@@ -119,7 +119,7 @@ private theorem s168e3_false_of_sl_four_four_natural_aux
     · norm_num at hp2N
   have hfix3 : S168e3Fix (Mbar D.M V₀ V hV) 3 := by
     intro x hx1
-    have hW : ∀ w : Vtil V₀ V hV, w ^ 2 = 1 := s15_Infra_vtil_sq_eq_one V₀ V hV
+    have hW : ∀ w : Vtil V₀ V hV, w ^ 2 = 1 := s15_LP_vtil_sq_eq_one V₀ V hV
     have hZ : ∀ h ∈ lBar V₀ V hV L, ∀ z ∈ fixV (lBar V₀ V hV L), h z = z :=
       fun h hh z hz => (mem_fixV.1 hz) h hh
     have hne : ∃ a : Multiplicative (Fin 4 → K), a ≠ 1 := by
@@ -138,7 +138,7 @@ private theorem s168e3_false_of_sl_four_four_natural_aux
   have hfix5 : ∀ x : Vtil V₀ V hV, x ≠ 1 →
       ∃ b ∈ Mbar D.M V₀ V hV, orderOf b = 5 ∧ b x = x := by
     intro x hx1
-    have hW : ∀ w : Vtil V₀ V hV, w ^ 2 = 1 := s15_Infra_vtil_sq_eq_one V₀ V hV
+    have hW : ∀ w : Vtil V₀ V hV, w ^ 2 = 1 := s15_LP_vtil_sq_eq_one V₀ V hV
     have hZ : ∀ h ∈ lBar V₀ V hV L, ∀ z ∈ fixV (lBar V₀ V hV L), h z = z :=
       fun h hh z hz => (mem_fixV.1 hz) h hh
     have hne : ∃ a : Multiplicative (Fin 4 → K), a ≠ 1 := by

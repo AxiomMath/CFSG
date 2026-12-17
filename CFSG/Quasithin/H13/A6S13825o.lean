@@ -22,7 +22,7 @@ theorem isElemAbelian_UH {S : Setting4 G T L V} (hS : S.Hyp138) {H : Subgroup G}
     hUV (HypF91.conjSub_le_conjClosure hk hx)
   have hcomm := hS.hab
   refine HypF91.isElemAbelian_conjClosure_of_forall
-    (F7.isElemAbelian_mono S.elemAbelian_V S.V3_le_V) fun k hk z hz => ?_
+    (RankThree.PartTwo.Sec5.isElemAbelian_of_le S.elemAbelian_V S.V3_le_V) fun k hk z hz => ?_
   rw [Subgroup.mem_centralizer_iff]
   intro y hy
   have h1 : y ∈ conjClosure V S.G1 := hle hk hy

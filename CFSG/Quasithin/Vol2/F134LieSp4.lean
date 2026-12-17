@@ -19,10 +19,6 @@ public import CFSG.LocalAnalysis.LargeEvenClassification.MacWilliamsReduction
 public import CFSG.LocalAnalysis.LargeEvenClassification.SmallCfourFullObstruction
 public import CFSG.LocalAnalysis.LargeEvenClassification.SmallCfourProperSubgroups
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Reduce
-public import CFSG.Walter.J1
-public import CFSG.Walter.J1Props
-public import CFSG.Walter.J1Recog
-public import CFSG.Walter.PSL2Facts
 public import CFSG.Walter.W67.Statements
 public import Certificates.Certificate100
 public import Certificates.Certificate101
@@ -38,6 +34,9 @@ public import Certificates.Certificate96
 public import Certificates.Certificate97
 public import Certificates.Certificate98
 public import Certificates.Certificate99
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.LocalAnalysis.ComponentInitial.SymplecticFlagOrder
 
 public section
 
@@ -51,7 +50,7 @@ theorem ringEquiv_eq_frobAut_pow {F : Type} [Field F] [Finite F] [CharP F 2] (σ
     ∃ i : ℕ, σ = frobAut F ^ i := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   let _ : Algebra (ZMod 2) F := ZMod.algebra F 2
-  let σ' : F ≃ₐ[ZMod 2] F := AlgEquiv.ofRingEquiv (f := σ) (fun x => by
+  let σ' : F ≃ₐ[ZMod 2] F := AlgEquiv.ofCommutes (e := σ) (fun x => by
     have : (σ.toRingHom).comp (algebraMap (ZMod 2) F) = algebraMap (ZMod 2) F :=
       RingHom.ext_zmod _ _
     exact congrArg (fun f : ZMod 2 →+* F => f x) this)
@@ -90,19 +89,13 @@ theorem exists_forall_eq_conj_mul_pow {L : Type*} [Group L] {F : Type} [Field F]
   ext y
   simp [MulAut.congr_apply]
 
-theorem range_conj_normal (L : Type*) [Group L] :
-    (MulAut.conj : L →* MulAut L).range.Normal :=
-  ⟨by
-    rintro _ ⟨y, rfl⟩ α
-    exact ⟨α y, (CFSG.RankThree.PartTwo.KFacts.mul_mulAutConj_mul_inv α y).symm⟩⟩
-
 open CFSG.Quasithin.EmptyFaithfulMultiple in
 theorem autCyclic_of_forall {A : Type} [Group A] [Finite A] {L S P : Subgroup A} [L.Normal]
     {τ : MulAut L} (hτ : ∀ α : MulAut L, ∃ (x : L) (m : ℕ), α = MulAut.conj x * τ ^ m)
     (hinn : ∀ s ∈ S ⊓ Subgroup.normalizer (P : Set A), ∀ x : L,
       MulAut.conjNormal s = MulAut.conj x → ∀ y ∈ P, s * y * s⁻¹ = y) :
     AutCyclic S P := by
-  have := range_conj_normal L
+  have := normal_range_conj L
   set I := (MulAut.conj : L →* MulAut L).range with hI
   have hcyc : IsCyclic (MulAut L ⧸ I) := by
     refine ⟨⟨QuotientGroup.mk τ, fun q => ?_⟩⟩
@@ -183,7 +176,7 @@ theorem conj_eq_of_conjNormal_eq_conj {A : Type*} [Group A] [Finite A] {L U P : 
       rw [← SubgroupClass.coe_pow, hxa, OneMemClass.coe_one]
     obtain ⟨b, -, hb⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one hxa')
     exact IsPGroup.of_card (n := b) (by rw [Nat.card_zpowers, hb])
-  have hsup := CFSG.Quasithin.P134.le_of_isSylowTwoOf hU le_sup_right
+  have hsup := H13.NQCore.le_of_sylowTwo hU le_sup_right
     (sup_le (Subgroup.zpowers_le.mpr x.2) hU.1)
     (hx2.to_sup_of_normal_right' hU.2.1 (Subgroup.zpowers_le.mpr hxU))
   have hxU' : (x : A) ∈ U := hsup (Subgroup.mem_sup_left (Subgroup.mem_zpowers _))
@@ -279,7 +272,7 @@ theorem facts134E9_psp4Even : ∀ n : ℕ, ∀ (A : Type) [Group A] [Finite A] (
   have hU := E9Config.isSylowTwoOf_inf h
   obtain ⟨hPU, h3⟩ := normalizes_of_mulEquiv hK4 (e.trans (Lin2.Five.projEquiv K).symm) hU
     h.le h.card h.exp (E9Config.mul_inf h)
-  refine ⟨even_of_three_dvd_two_pow_sub_one (by rwa [hK] at h3), ?_⟩
+  refine ⟨even_of_three_dvd (by rwa [hK] at h3), ?_⟩
   have hP3 : IsPGroup 3 P := IsPGroup.of_card (n := 2) (by rw [h.card]; norm_num)
   obtain ⟨τ, hτ⟩ := exists_forall_eq_conj_mul_pow e
   refine autCyclic_of_forall hτ fun s hs x hsx y hy => ?_

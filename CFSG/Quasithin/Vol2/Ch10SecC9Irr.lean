@@ -31,33 +31,6 @@ theorem d5_span' (m m' : G6.PermMod 5) (hm : m ∈ G6.coreMod 5) (hm' : m' ∈ G
     ZMod.natCast_zmod_val, G6.permAct_apply]
   exact this
 
-theorem allOnes_sq : G6.allOnes 5 ^ 2 = 1 := by decide
-
-theorem allOnes_not_mem : G6.allOnes 5 ∉ G6.coreMod 5 := by
-  rw [G6.mem_coreMod]; decide
-
-theorem allOnes_ne : G6.allOnes 5 ≠ 1 := by decide
-
-theorem allOnes_zpow {x : G6.PermMod 5} (hx : x ∈ Subgroup.zpowers (G6.allOnes 5)) :
-    x = 1 ∨ x = G6.allOnes 5 := by
-  classical
-  have ho : orderOf (G6.allOnes 5) = 2 := orderOf_eq_prime allOnes_sq allOnes_ne
-  rw [mem_zpowers_iff_mem_range_orderOf, ho] at hx
-  obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp hx
-  rw [Finset.mem_range] at hi
-  interval_cases i
-  · left; exact pow_zero _
-  · right; exact pow_one _
-
-theorem altDn5_ker_eq : (FFModel.altDn 5).ker = ⊥ := by
-  show Subgroup.zpowers (G6.allOnes 5) ⊓ G6.coreMod 5 = ⊥
-  rw [eq_bot_iff]
-  rintro x ⟨hx1, hx2⟩
-  rw [Subgroup.mem_bot]
-  rcases allOnes_zpow hx1 with h | h
-  · exact h
-  · exact absurd (h ▸ hx2) allOnes_not_mem
-
 theorem rot_even : finRotate 5 ∈ alternatingGroup (Fin 5) := by
   rw [Equiv.Perm.mem_alternatingGroup]; decide
 
@@ -71,7 +44,7 @@ theorem isIrrSec_of_altNat5 {V : Type} [CommGroup V] {H : Subgroup (MulAut V)}
     (h : AlternatingNatural H ⊤ ⊥ 5) : XMod.IsIrrSec ↥H (⊥ : Subgroup V) ⊤ := by
   obtain ⟨π, hπ, -, -, -, -, hsec, -, β, hβs, hβk, hβe⟩ := h
   have hker : (FFModel.altDn 5).ker.subgroupOf (FFModel.altDn 5).sec = ⊥ := by
-    rw [altDn5_ker_eq, Subgroup.bot_subgroupOf]
+    rw [H13.altDn5_ker_828, Subgroup.bot_subgroupOf]
   have hmk : ∀ m : ↥(FFModel.altDn 5).sec,
       (QuotientGroup.mk m : ↥(FFModel.altDn 5).sec ⧸
         (FFModel.altDn 5).ker.subgroupOf (FFModel.altDn 5).sec) = 1 → m = 1 := by
@@ -137,15 +110,11 @@ variable {G : Type} [Group G]
 @[expose] def IrrG (L W : Subgroup G) : Prop :=
   W ≠ ⊥ ∧ ∀ X : Subgroup G, X ≤ W → L ≤ Subgroup.normalizer (X : Set G) → X = ⊥ ∨ X = W
 
-theorem coe_conjAct_apply (V : Subgroup G) (g : Subgroup.normalizer (V : Set G))
-    (x : V) : ((conjAct V g x : V) : G) = g * x * (g : G)⁻¹ :=
-  CFSG.Quasithin.AutOn.coe_conjAct_apply V g x
-
 open scoped IsMulCommutative in
 theorem irrG_of_isIrrSec {L W : Subgroup G} [IsMulCommutative ↥W]
     (h : XMod.IsIrrSec ↥(autOn L W) (⊥ : Subgroup ↥W) ⊤) : IrrG L W := by
   refine ⟨fun hW => ?_, fun X hXW hXL => ?_⟩
-  · obtain ⟨w, -, hw⟩ := IsConcreteLE.exists_of_lt h.1
+  · obtain ⟨w, -, hw⟩ := exists_mem_notMem_of_lt h.1
     apply hw
     rw [Subgroup.mem_bot]
     exact Subtype.ext (Subgroup.mem_bot.mp ((le_of_eq hW) w.2))
@@ -154,7 +123,7 @@ theorem irrG_of_isIrrSec {L W : Subgroup G} [IsMulCommutative ↥W]
       obtain ⟨n, hn, rfl⟩ := Subgroup.mem_map.mp ha
       rw [Subgroup.mem_subgroupOf] at hvX ⊢
       show ((conjAct W n ⟨v, hv⟩ : ↥W) : G) ∈ X
-      rw [coe_conjAct_apply]
+      rw [M22F.conjAct_apply_m22f]
       exact (Subgroup.mem_normalizer_iff.mp (hXL (Subgroup.mem_subgroupOf.mp hn)) v).mp hvX
     rcases h.2 _ hinv bot_le le_top with h' | h'
     · left

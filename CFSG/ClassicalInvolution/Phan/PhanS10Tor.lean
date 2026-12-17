@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Phan.PhanS10Inv
 public import CFSG.ClassicalInvolution.Phan.PhanS10Facts
+import CFSG.Mathlib.Algebra.Algebra.Field
 
 public section
 
@@ -19,13 +20,6 @@ open scoped MatrixGroups
 section Basic
 
 variable {F K : Type} [Field F] [Field K] [Algebra F K] (D : KDat F K)
-
-theorem two_ne_zero_of (h2 : (2 : F) ≠ 0) : (2 : K) ≠ 0 := by
-  intro h
-  apply h2
-  apply (algebraMap F K).injective
-  rw [map_ofNat, map_zero]
-  exact h
 
 theorem eq_of_add_mul_theta {a b a' b' : F} (h2 : (2 : F) ≠ 0)
     (h : algebraMap F K a + algebraMap F K b * D.θ = algebraMap F K a' + algebraMap F K b' * D.θ) :

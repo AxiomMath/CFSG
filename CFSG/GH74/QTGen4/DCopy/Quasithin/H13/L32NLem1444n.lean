@@ -2,6 +2,11 @@ module
 
 public import CFSG.Quasithin.H13.L32NLem1444n
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NLem1444l
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -47,10 +52,10 @@ theorem a_mem_V_F4 : M.a ∈ V := S.plane.1.1 M.ha
 
 theorem e_comm_F4 : ∀ i j, Commute (M.e i) (M.e j) := by
   have hza : Commute M.z M.a := S.comm_V (S.z_mem_V_F4 M) (S.a_mem_V_F4 M)
-  have htzz : Commute M.tz M.z := comm_of_conj (M.tz_V₂ _ (S.plane.2 M.hz))
-  have htza : Commute M.tz M.a := comm_of_conj (M.tz_V₂ _ M.ha)
-  have htaz : Commute M.ta M.z := comm_of_conj (M.ta_V₂ _ (S.plane.2 M.hz))
-  have htaa : Commute M.ta M.a := comm_of_conj (M.ta_V₂ _ M.ha)
+  have htzz : Commute M.tz M.z := commute_of_sg (M.tz_V₂ _ (S.plane.2 M.hz))
+  have htza : Commute M.tz M.a := commute_of_sg (M.tz_V₂ _ M.ha)
+  have htaz : Commute M.ta M.z := commute_of_sg (M.ta_V₂ _ (S.plane.2 M.hz))
+  have htaa : Commute M.ta M.a := commute_of_sg (M.ta_V₂ _ M.ha)
   have htt : Commute M.tz M.ta := M.tz_ta
   intro i j
   fin_cases i <;> fin_cases j
@@ -190,8 +195,8 @@ theorem ta_swap_F4 : (∀ q ∈ Q₁, M.ta * q * M.ta⁻¹ ∈ Q₂) ∧ (∀ q 
     exact (Subgroup.mem_normalizer_iff.mp
       (L14332.l32nH_le_normalizer_fsuU T V (S.Wg_le_H hxW)) q).mp hq
   rcases S.cfg.map_conj_cases hxU with ⟨h1, h2'⟩ | ⟨h1, h2'⟩
-  · exact absurd (Q8SqE9.mem_normalizer_of_map_eq h2')
-      (hxN (Q8SqE9.mem_normalizer_of_map_eq h1))
+  · exact absurd (linodd_mem_normalizer_of_map_eq h2')
+      (hxN (linodd_mem_normalizer_of_map_eq h1))
   have hx12 : ∀ q ∈ Q₁, x * q * x⁻¹ ∈ Q₂ := fun q hq => by
     rw [← h1]
     exact ⟨q, hq, by simp⟩
@@ -234,7 +239,7 @@ theorem conj_mem_P_F4 {c : G} (hcK : c ∈ oTwoUpper (l32nH T V))
   set ρc := D.ρ ⟨c, cN hcK⟩ with hρc
   set F := LinearMap.ker (ρσ.toLinearMap - LinearMap.id) with hFdef
   have hmemF : ∀ w, w ∈ F ↔ ρσ w = w := fun w => by
-    rw [hFdef, LinearMap.mem_ker, LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply,
+    rw [hFdef, LinearMap.mem_ker, LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply,
       sub_eq_zero]
 
   have hPF : D.hat P ≤ F := fun w hw => by
@@ -249,7 +254,7 @@ theorem conj_mem_P_F4 {c : G} (hcK : c ∈ oTwoUpper (l32nH T V))
     have h1 : ρσ w ∈ D.hat Q₂ := by
       obtain ⟨q, hq, hqU, rfl⟩ := (L128A.HatU.mem_hat D).mp hwQ
       rw [hρσ, D.ρ_π _ q hqU]
-      exact L128A.HatU.π_mem_hat D (h12 q hq) (L128A.HatU.conj_mem hσN hqU)
+      exact L128A.HatU.π_mem_hat D (h12 q hq) (conj_mem_of_mem_normalizer' hσN hqU)
     rw [(hmemF w).mp hwF] at h1
     have : w ∈ D.hat Q₁ ⊓ D.hat Q₂ := ⟨hwQ, h1⟩
     rwa [S.hat_Q_inf] at this
@@ -271,7 +276,7 @@ theorem conj_mem_P_F4 {c : G} (hcK : c ∈ oTwoUpper (l32nH T V))
     rw [this, hw]
 
   have hpU := S.P_le_U_F4 M hp
-  have hcpU : c * p * c⁻¹ ∈ fsuU T V := L128A.HatU.conj_mem (cN hcK) hpU
+  have hcpU : c * p * c⁻¹ ∈ fsuU T V := conj_mem_of_mem_normalizer' (cN hcK) hpU
   have h1 : D.π (c * p * c⁻¹) ∈ D.hat P := by
     rw [hPeq, ← D.ρ_π ⟨c, cN hcK⟩ p hpU]
     exact hcF _ (hPF (L128A.HatU.π_mem_hat D hp hpU))
@@ -445,8 +450,8 @@ theorem false_of_split_F4 {X : Subgroup G} (hXL : X ≤ L) (hXV : X ⊓ V = ⊥)
       (by rw [he12, cp_add hc h2, hxe, hye]; group) (by rw [Pi.add_apply, h1]; rfl)
       (by rw [Pi.add_apply, h2']; rfl) (by rw [Pi.add_apply, hx3, hy3, add_zero])
 
-  have hcb := S.actsAs_of_mem_U_F4 M (L128A.HatU.conj_mem (cN hcK) (V_le_U M.hb))
-  have hcu := S.actsAs_of_mem_U_F4 M (L128A.HatU.conj_mem (cN hcK) M.huU)
+  have hcb := S.actsAs_of_mem_U_F4 M (conj_mem_of_mem_normalizer' (cN hcK) (V_le_U M.hb))
+  have hcu := S.actsAs_of_mem_U_F4 M (conj_mem_of_mem_normalizer' (cN hcK) M.huU)
 
   have hr : ActsAs M.e M.r mR := actsAs_R hc h2 M.r_z M.r_a M.r_tz M.r_ta
   have hu : ActsAs M.e M.u mU := actsAs_U hc h2 M.u_z M.u_a M.u_tz M.u_ta

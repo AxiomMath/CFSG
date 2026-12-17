@@ -157,10 +157,6 @@ theorem exists_pth_power_word [Finite K] (hp : p.Prime) (_hpK : p ∣ Nat.card K
     ring
   rw [hαi, hβj, ← pow_mul, ← pow_mul, ← pow_mul, ← pow_add, key]
 
-theorem pow_mul_pow_pow_of_comm {G : Type*} [Group G] {e₁ e₂ : G} (hc : Commute e₁ e₂)
-    (a b m : ℕ) : (e₁ ^ a * e₂ ^ b) ^ m = e₁ ^ (a * m) * e₂ ^ (b * m) := by
-  rw [(hc.pow_pow a b).mul_pow, ← pow_mul, ← pow_mul]
-
 theorem mem_zpowers_iff_exists_pow_p {G : Type*} [Group G] {p : ℕ} (hp : 0 < p) {e x : G}
     (he : e ^ p = 1) : x ∈ Subgroup.zpowers e ↔ ∃ m : ℕ, e ^ m = x := by
   have hfin : IsOfFinOrder e := isOfFinOrder_iff_pow_eq_one.2 ⟨p, hp, he⟩

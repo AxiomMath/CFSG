@@ -5,6 +5,8 @@ public import CFSG.RankThree.Chevalley.SteinbergBIRootSL2Tools
 public import CFSG.LieType.Ree.LargeReeA1Pair
 public import CFSG.LieType.Chevalley.LangStronglyOrthogonalCommute
 public import CFSG.Walter.Defs
+import CFSG.Init.Data.Fin.Basic
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
 
 public section
 
@@ -18,29 +20,20 @@ section SL2
 
 variable {K : Type} [Field K]
 
-theorem neg_one_eq_one_of_two (h2 : (2 : K) = 0) : (-1 : K) = 1 := by
-  rw [neg_eq_iff_add_eq_zero, one_add_one_eq_two, h2]
-
-theorem coe_S0 (h2 : (2 : K) = 0) :
-    ((uSL 1 * vSL 1 : SL2 K) : Matrix (Fin 2) (Fin 2) K) = !![0, 1; 1, 1] := by
-  rw [Matrix.SpecialLinearGroup.coe_mul, coe_uSL, coe_vSL]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two, one_add_one_eq_two, h2]
-
 theorem coe_S0_sq (h2 : (2 : K) = 0) :
     (((uSL 1 * vSL 1) ^ 2 : SL2 K) : Matrix (Fin 2) (Fin 2) K) = !![1, 1; 1, 0] := by
-  rw [pow_two, Matrix.SpecialLinearGroup.coe_mul, coe_S0 h2]
+  rw [pow_two, Matrix.SpecialLinearGroup.coe_mul, TableBExc.E6Three.coe_uvSL h2]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two, one_add_one_eq_two, h2]
 
 theorem S0_pow_three (h2 : (2 : K) = 0) : (uSL 1 * vSL 1 : SL2 K) ^ 3 = 1 := by
   ext i j
-  rw [pow_succ, Matrix.SpecialLinearGroup.coe_mul, coe_S0_sq h2, coe_S0 h2]
+  rw [pow_succ, Matrix.SpecialLinearGroup.coe_mul, coe_S0_sq h2, TableBExc.E6Three.coe_uvSL h2]
   fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two, one_add_one_eq_two, h2]
 
 theorem W_S0_W (h2 : (2 : K) = 0) :
     (WSL : SL2 K) * (uSL 1 * vSL 1) * WSL⁻¹ = (uSL 1 * vSL 1)⁻¹ := by
-  have hS := coe_S0 h2
+  have hS := TableBExc.E6Three.coe_uvSL h2
   obtain ⟨S, hSdef⟩ : ∃ S : SL2 K, S = uSL 1 * vSL 1 := ⟨_, rfl⟩
   rw [← hSdef] at hS ⊢
   rw [mul_inv_eq_iff_eq_mul, eq_inv_mul_iff_mul_eq]
@@ -55,7 +48,7 @@ theorem S0_pow_mul_uSL_ne (h2 : (2 : K) = 0) {k : ℕ} (hk : k < 3) (hk0 : k ≠
   have h' := congrArg (fun g : SL2 K => (g : Matrix (Fin 2) (Fin 2) K) 0 0) h
   simp only [Matrix.SpecialLinearGroup.coe_mul] at h'
   obtain rfl | rfl : k = 1 ∨ k = 2 := by omega
-  · rw [pow_one, coe_S0 h2, coe_uSL] at h'
+  · rw [pow_one, TableBExc.E6Three.coe_uvSL h2, coe_uSL] at h'
     simp [Matrix.mul_apply, Fin.sum_univ_two] at h'
   · rw [coe_S0_sq h2, coe_uSL] at h'
     simp [Matrix.mul_apply, Fin.sum_univ_two, one_add_one_eq_two, h2] at h'
@@ -177,7 +170,7 @@ theorem commute_orthGen {i j : Fin 4} (hij : i ≠ j) {x y : ModGL .F4 K} (hx : 
 
 theorem range_rootSL2_orthRoot (i : Fin 4) :
     (rootSL2 .F4 K (orthRoot i)).range = Subgroup.closure (orthGen K i) := by
-  rw [CFSG.RankThree.Chevalley.range_rootSL2_of_isRoot (isRoot_orthRoot i), rootSubgroup,
+  rw [ComponentClassification.ExcSelector.range_rootSL2_eq (isRoot_orthRoot i), rootSubgroup,
     rootSubgroup, ← Subgroup.closure_union]
 
 theorem commute_rootSL2 {i j : Fin 4} (hij : i ≠ j) (A B : SL2 K) :
@@ -224,12 +217,6 @@ section Reflections
 
 theorem castSucc_ne_castSucc {i j : Fin 3} (h : i ≠ j) : i.castSucc ≠ j.castSucc := fun e =>
   h (Fin.castSucc_injective _ e)
-
-theorem castSucc_ne_three (i : Fin 3) : i.castSucc ≠ (3 : Fin 4) := by
-  have h := Fin.castSucc_lt_last i
-  intro e
-  rw [e] at h
-  exact absurd h (lt_irrefl _)
 
 @[expose] def reflHom (i : Fin 3) :
     (Fin 3 → Multiplicative (ZMod 3)) →* (Fin 3 → Multiplicative (ZMod 3)) where

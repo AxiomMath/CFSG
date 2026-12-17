@@ -2,6 +2,8 @@ module
 
 public import CFSG.LargeExtraspecial.S3bTenB
 public import CFSG.LargeExtraspecial.S12I4MGeom
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -13,20 +15,6 @@ namespace CFSG.LargeExtraspecial.S12I4M
 open Subgroup Module QuadraticMap CFSG.RankThree.OrthogonalInvolutions
   CFSG.LargeExtraspecial.OrthoF2
 open CFSG.LargeExtraspecial (Setting IsTypeA)
-
-theorem finrank_sup_span_singleton {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
-    [FiniteDimensional (ZMod 2) V] {U : Submodule (ZMod 2) V} {x : V} (hx : x ∉ U) :
-    finrank (ZMod 2) (U ⊔ (ZMod 2 ∙ x) : Submodule (ZMod 2) V) = finrank (ZMod 2) U + 1 := by
-  have hx0 : x ≠ 0 := fun h => hx (h ▸ U.zero_mem)
-  have hinf : U ⊓ (ZMod 2 ∙ x) = ⊥ := by
-    rw [eq_bot_iff]
-    intro y ⟨hyU, hyx⟩
-    rcases mem_span_singleton_iff.mp hyx with h | h
-    · exact h
-    · exact absurd (h ▸ hyU) hx
-  have e := Submodule.finrank_sup_add_finrank_inf_eq U (ZMod 2 ∙ x)
-  rw [hinf, finrank_bot, finrank_span_singleton hx0] at e
-  omega
 
 variable {G : Type} [Group G] [Finite G] {S : Setting G} {g : G}
 
@@ -110,11 +98,11 @@ theorem le_clSub_and_four_le (haQ : g * S.z * g⁻¹ ∈ S.QG) (hne : g * S.z * 
     have := finrank_span_singleton_le ã
     rw [e, hℓ2] at this
     omega
-  obtain ⟨b, hbℓ, hb⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨b, hbℓ, hb⟩ := exists_mem_notMem_of_lt hlt
   have hb0 : b ≠ 0 := fun e => hb (e ▸ Submodule.zero_mem _)
   have hba : b ≠ ã := fun e => hb (by rw [e]; exact Submodule.mem_span_singleton_self ã)
   have hspan : Submodule.span (ZMod 2) {ã, b} = ℓ :=
-    span_pair_eq hℓ2 hat hbℓ hã0 hb0 (Ne.symm hba)
+    s12_span_pair_eq hℓ2 hat hbℓ hã0 hb0 (Ne.symm hba)
   obtain ⟨a₄, ha₄, a₅, ha₅, hae⟩ := Submodule.mem_sup.mp (hle hat)
   obtain ⟨c₄, hc₄, c₅, hc₅, hce⟩ := Submodule.mem_sup.mp (hle hbℓ)
   have hnot4 : ∀ x ∈ ℓ, x ∈ ℓ₄ → x = 0 := fun x hx hx4 => by
@@ -128,14 +116,14 @@ theorem le_clSub_and_four_le (haQ : g * S.z * g⁻¹ ∈ S.QG) (hne : g * S.z * 
   have hc₄0 : c₄ ≠ 0 := fun e => hb0 (hnot5 b hbℓ (by rw [← hce, e, zero_add]; exact hc₅))
   have hc₅0 : c₅ ≠ 0 := fun e => hb0 (hnot4 b hbℓ (by rw [← hce, e, add_zero]; exact hc₄))
   have hab0 : ã + b ≠ 0 := fun e => hba (by
-    calc b = ã + b + ã := by rw [add_comm ã b, add_assoc, vec_add_self, add_zero]
+    calc b = ã + b + ã := by rw [add_comm ã b, add_assoc, f2_add_self, add_zero]
       _ = ã := by rw [e, zero_add])
   have hac₄ : a₄ ≠ c₄ := fun e => hab0 (hnot5 _ (ℓ.add_mem hat hbℓ) (by
-    rw [← hae, ← hce, e, show c₄ + a₅ + (c₄ + c₅) = (c₄ + c₄) + (a₅ + c₅) by abel, vec_add_self,
+    rw [← hae, ← hce, e, show c₄ + a₅ + (c₄ + c₅) = (c₄ + c₄) + (a₅ + c₅) by abel, f2_add_self,
       zero_add]
     exact ℓ₅.add_mem ha₅ hc₅))
   have hac₅ : a₅ ≠ c₅ := fun e => hab0 (hnot4 _ (ℓ.add_mem hat hbℓ) (by
-    rw [← hae, ← hce, e, show a₄ + c₅ + (c₄ + c₅) = (a₄ + c₄) + (c₅ + c₅) by abel, vec_add_self,
+    rw [← hae, ← hce, e, show a₄ + c₅ + (c₄ + c₅) = (a₄ + c₄) + (c₅ + c₅) by abel, f2_add_self,
       add_zero]
     exact ℓ₄.add_mem ha₄ hc₄))
   obtain ⟨v₁, hv₁, hv₁e⟩ := exists_sub_eq_add hq h4 h5 hd45 ho45 ha₄ hc₄ ha₅ hc₅ ha₄0 hc₄0
@@ -168,7 +156,7 @@ theorem le_clSub_and_four_le (haQ : g * S.z * g⁻¹ ∈ S.QG) (hne : g * S.z * 
     · exact hãE
     · exact hbE
   have ha₄ℓ : a₄ ∉ ℓ := fun e => ha₄0 (hnot4 a₄ e ha₄)
-  have hU3 := finrank_sup_span_singleton ha₄ℓ
+  have hU3 := ComponentClassification.OutcomeLocal.finrank_sup_span_of_notMem ha₄ℓ
   have hU3le : ℓ ⊔ (ZMod 2 ∙ a₄) ≤ ℓ₄ ⊔ ℓ₅ :=
     sup_le hle ((Submodule.span_singleton_le_iff_mem _ _).mpr (Submodule.mem_sup_left ha₄))
   have hconj : ∀ x ∈ ℓ₄, (h : S.Qt ≃ₗ[ZMod 2] S.Qt) x ∈
@@ -193,7 +181,7 @@ theorem le_clSub_and_four_le (haQ : g * S.z * g⁻¹ ∈ S.QG) (hne : g * S.z * 
       ⟨hconj a₄ ha₄, horth _ (hU3le hmem)⟩
     rw [hopp, Submodule.mem_bot, LinearEquiv.map_eq_zero_iff] at hbot
     exact ha₄0 hbot
-  have hU4 := finrank_sup_span_singleton hha₄
+  have hU4 := ComponentClassification.OutcomeLocal.finrank_sup_span_of_notMem hha₄
   have hU4le : ℓ ⊔ (ZMod 2 ∙ a₄) ⊔ (ZMod 2 ∙ (h : S.Qt ≃ₗ[ZMod 2] S.Qt) a₄) ≤ Et :=
     sup_le (sup_le hℓE ((Submodule.span_singleton_le_iff_mem _ _).mpr ha₄E))
       ((Submodule.span_singleton_le_iff_mem _ _).mpr hha₄E)

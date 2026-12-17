@@ -2,6 +2,9 @@
 module
 
 public import Certificates.Kernel.Sporadic.ONC.Lines
+import CFSG.Mathlib.Data.Array
+import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
@@ -93,7 +96,7 @@ theorem sub_tree {i : ℕ} (hi : i < 5) :
   rw [lv1_eq]
   refine tbfsK_sound (L := LLK) (LV := lvAt LJ BJ 8 1) (TI := TTI (3 + i))
     ⟨by simp, fun t ht => ⟨?_, ?_, fun x hx => ?_⟩⟩ (sub_head hi) (sub_pts hi)
-  · rw [getElem!_eq_getD, List.toList_toArray]
+  · rw [CFSG.get!_nat, List.toList_toArray]
     rfl
   · rw [LL_size]
     exact (mem_lvK.1 (lvAt_mem ht)).1
@@ -111,12 +114,6 @@ theorem subTT_get {i : ℕ} (hi : i < 5) : subTT[i]! =
   rw [← getElem!_pos subRoots i (by simpa [subRoots] using hi)]
   exact (sub_tree hi).1
 
-theorem rec_pts_ap {n cnt : ℕ} {PTS POS PAR LAB : ℕ → ℕ} {k : ℕ} (hk : k < cnt) :
-    ap (tbfsRec n cnt PTS POS PAR LAB).pts k = r32 PTS k := CFSG.KS.TBfs.ap_ofFn hk
-
-theorem rec_pos_ap {n cnt : ℕ} {PTS POS PAR LAB : ℕ → ℕ} {z : ℕ} (hz : z < n) :
-    ap (tbfsRec n cnt PTS POS PAR LAB).pos z = r32 POS z := CFSG.KS.TBfs.ap_ofFn hz
-
 theorem rec_size {n cnt : ℕ} {PTS POS PAR LAB : ℕ → ℕ} :
     (tbfsRec n cnt PTS POS PAR LAB).pts.size = cnt := by
   unfold tbfsRec
@@ -124,7 +121,7 @@ theorem rec_size {n cnt : ℕ} {PTS POS PAR LAB : ℕ → ℕ} :
 
 theorem lb_pt {p : ℕ} (hp : p < 122760) : r32 LB p < 5 ∧ inTK (3 + r32 LB p) p = true := by
   have h := slice_all (N := 122760) (S := 123) (by norm_num) (fun s hs => lbAll s hs) p hp
-  rw [strictB_eq', bAnd_iff'] at h
+  rw [PackFld.strictB_eqP, CFSG.KS.bAnd_iff] at h
   refine ⟨Nat.blt_eq.mp h.1, ?_⟩
   have := h.2
   rwa [show Nat.add 3 (r32 LB p) = 3 + r32 LB p from rfl] at this
@@ -173,7 +170,7 @@ theorem set_loop_const {D : ℕ → ℕ} {v : ℕ} : ∀ (m : ℕ) (a : Array �
     simp only [Nat.zero_add]
     generalize (List.range' 0 m).foldl (fun a k => a.set! (D k) v) a = q at hs hv
     refine ⟨by rw [Array.set!_eq_setIfInBounds, Array.size_setIfInBounds, hs], fun p hp => ?_⟩
-    rw [getElem!_set!' _ _ _ _ (by rw [hs]; exact hp), hv p hp]
+    rw [CFSG.Sporadic.FischerOddCore.SearchSpec.get!_set!_eq _ _ _ _ (by rw [hs]; exact hp), hv p hp]
     by_cases e : D m = p
     · rw [ite_eq_left e, ite_eq_left ⟨m, by omega, e⟩]
     · rw [ite_eq_right e]
@@ -203,7 +200,7 @@ theorem mem_tree_iff {J p : ℕ} (hJ : J < 5) (hp : p < 122760) :
     have hin := (lb_pt hp).2
     rw [h] at hin
     unfold inTK at hin
-    rw [strictB_eq', bAnd_iff'] at hin
+    rw [PackFld.strictB_eqP, CFSG.KS.bAnd_iff] at hin
     exact ⟨_, Nat.blt_eq.mp hin.1, Nat.eq_of_beq_eq_true hin.2⟩
 
 theorem labs_loop : ∀ J ≤ 5,
@@ -250,7 +247,7 @@ theorem inTreeB_eq {i p : ℕ} (hi : i < 5) (hp : p < 122760) :
     inTreeB subTT[i]! p = inTK (3 + i) p := by
   rw [subTT_get hi]
   unfold inTreeB inTK
-  rw [rec_pos_ap hp, rec_size, strictB_eq']
+  rw [rec_pos_ap hp, rec_size, PackFld.strictB_eqP]
   by_cases h : r32 (TPOS (3 + i)) p < TCNT (3 + i)
   · rw [rec_pts_ap h, decide_eq_true h, Bool.true_and]
     have hb : Nat.blt (r32 (TPOS (3 + i)) p) (TCNT (3 + i)) = true := Nat.blt_eq.mpr h

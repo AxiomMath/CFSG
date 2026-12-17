@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerSpectrum
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerPrimeValues
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -10,12 +12,6 @@ open CFSG.Open
 namespace CFSG.RankThreeEvenClassification.Helpers
 
 universe u
-
-theorem abelian_actor_le_element_centralizer {G : Type u} [Group G]
-    (actor : Subgroup G) (hcomm : IsMulCommutative actor) (element : G) (hmem : element ∈ actor) :
-    actor ≤ Subgroup.centralizer ({element} : Set G) :=
-  (Subgroup.le_centralizer_iff_isMulCommutative.mpr hcomm).trans
-    (centralizer_actor_le_element_centralizer actor element hmem)
 
 theorem primeSetSignalizer_fixed_candidate {G : Type u} [Group G] [Finite G]
     (prime : ℕ) (hprime : prime.Prime) (primes : Set ℕ)
@@ -30,11 +26,11 @@ theorem primeSetSignalizer_fixed_candidate {G : Type u} [Group G] [Finite G]
     primeSetSignalizer_candidate prime hprime primes actor signalizer hpgroup hsignalizer first hfirst hfirstNe
   refine ⟨(inf_le_inf hfirstCandidate.1 le_rfl).trans
     (hsignalizer.balance first hfirst hfirstNe second hsecond hsecondNe), ?_, ?_, ?_⟩
-  · exact normalizes_inf_of_normalizes_both actor _ _ hfirstCandidate.2.1
+  · exact SignalizerFunctor.Helpers.normalizer_inf_of_le actor _ _ hfirstCandidate.2.1
       ((abelian_actor_le_element_centralizer actor hcomm second hsecond).trans Subgroup.le_normalizer)
   · exact PrimeSetOrder.of_dvd primes _ _ hfirstCandidate.2.2.1
       (Subgroup.card_dvd_of_le inf_le_left)
-  · exact normalizes_inf_of_normalizes_both (signalizerCommonFixed actor signalizer) _ _
+  · exact SignalizerFunctor.Helpers.normalizer_inf_of_le (signalizerCommonFixed actor signalizer) _ _
       hfirstCandidate.2.2.2
       (((signalizerCommonFixed_le_centralizer prime actor actor signalizer hsignalizer le_rfl).trans
         (centralizer_actor_le_element_centralizer actor second hsecond)).trans Subgroup.le_normalizer)
@@ -89,10 +85,10 @@ theorem SignalizerCompatible.primeSetSignalizer_of_fixed_normalized {G : Type u}
   intro element hmem hne
   apply le_primeSetSignalizer_of_candidate
   refine ⟨hcompatible.fixed_le element hmem hne, ?_, ?_, ?_⟩
-  · exact normalizes_inf_of_normalizes_both actor _ _ hcompatible.normalized
+  · exact SignalizerFunctor.Helpers.normalizer_inf_of_le actor _ _ hcompatible.normalized
       ((abelian_actor_le_element_centralizer actor hcomm element hmem).trans Subgroup.le_normalizer)
   · exact PrimeSetOrder.of_dvd primes _ _ horder (Subgroup.card_dvd_of_le inf_le_left)
-  · exact normalizes_inf_of_normalizes_both (signalizerCommonFixed actor signalizer) _ _ hnormalized
+  · exact SignalizerFunctor.Helpers.normalizer_inf_of_le (signalizerCommonFixed actor signalizer) _ _ hnormalized
       (((signalizerCommonFixed_le_centralizer prime actor actor signalizer hsignalizer le_rfl).trans
         (centralizer_actor_le_element_centralizer actor element hmem)).trans Subgroup.le_normalizer)
 

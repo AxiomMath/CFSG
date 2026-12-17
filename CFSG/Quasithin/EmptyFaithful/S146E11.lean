@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S146E9
 public import CFSG.Quasithin.EmptyFaithful.S146G2
 public import CFSG.Quasithin.EmptyFaithful.S146E1
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -53,7 +55,7 @@ theorem FCtx.relIndex_tZero (S : Setting146 G T M) (c : FCtx T M K U₁ U₂ s u
     have hPX : P ≤ X := sup_le (pCoreOf_le 2 X) hT₀X
     have hPp : IsPGroup 2 P := by
       intro x
-      obtain ⟨k, hk⟩ := exists_pow_mem_of_mem_sup_two hT₀p
+      obtain ⟨k, hk⟩ := exists_two_pow_mem_of_mem_sup hT₀p
         (fun t ht => le_normalizer_pCoreOf 2 X (hT₀X ht)) x.2
       obtain ⟨m, hm⟩ := (pCoreOf_isPGroup 2 X) ⟨_, hk⟩
       refine ⟨k + m, ?_⟩
@@ -66,7 +68,7 @@ theorem FCtx.relIndex_tZero (S : Setting146 G T M) (c : FCtx T M K U₁ U₂ s u
       intro h
       apply hQT
       exact le_sup_left.trans (Subgroup.subgroupOf_eq_top.mp h)
-    obtain ⟨n, hn, hnT⟩ := IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
+    obtain ⟨n, hn, hnT⟩ := exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
     have hT₀P : T₀ ≤ P := le_sup_right
     have hfwd : ∀ (m : ↥P), m ∈ Subgroup.normalizer ((T₀.subgroupOf P : Subgroup ↥P) : Set ↥P) →
         ∀ t ∈ T₀, (m : G) * t * (m : G)⁻¹ ∈ T₀ := by
@@ -88,10 +90,10 @@ theorem FCtx.relIndex_tZero (S : Setting146 G T M) (c : FCtx T M K U₁ U₂ s u
   set Q : Subgroup ↥X := CFSG.Open.pCore 2 ↥X with hQ
   set T₀' : Subgroup ↥X := T₀.subgroupOf X with hT₀'
   have hQT' : Q ≤ T₀' := fun x hx => Subgroup.mem_subgroupOf.mpr
-    (hQT (mem_pCoreOf_of_mem_pCore (by exact hx)))
+    (hQT (H13.Ch4.CentK.mem_pCoreOf_of_mem_pCore_lemma27 (by exact hx)))
   have hQidx : Q.index = 6 := by
     have h1 : Nat.card (↥X ⧸ Q) = Nat.card (Equiv.Perm (Fin 3)) := Nat.card_congr e.toEquiv
-    rw [CFSG.Quasithin.gold_card_perm_fin_three] at h1
+    rw [card_perm_three] at h1
     exact h1
   have hmul := Subgroup.relIndex_mul_index hQT'
   rw [hQidx] at hmul
@@ -123,7 +125,7 @@ theorem FCtx.relIndex_tZero (S : Setting146 G T M) (c : FCtx T M K U₁ U₂ s u
       have h4 := hQT' h3
       exact Subgroup.mem_subgroupOf.mp h4
     have hXN : X ≤ Subgroup.normalizer (T₀ : Set G) := by
-      refine le_normalizer_of_forall_conjSub_le fun g hg y hy => ?_
+      refine F53.Stellmacher.S43.Odd.Three.le_normalizer_of_conjSub_le fun g hg y hy => ?_
       have h5 := hfwd g hg _ (mem_conjSub.mp hy)
       have e5 : g * (g⁻¹ * y * g) * g⁻¹ = y := by group
       rwa [e5] at h5

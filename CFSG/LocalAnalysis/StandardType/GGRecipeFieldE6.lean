@@ -186,7 +186,7 @@ theorem commNF_adjointGroup_E6 (K : Type) [Field K] [Finite K] :
     rw [map_mul, map_mul, map_mul, map_inv, map_inv]
     have hc : Θ α * Θ β = Θ β * Θ α := by
       refine Prod.ext ?_ ?_
-      · exact ringEquiv_mul_comm_of_finite (Θ α).1 (Θ β).1
+      · exact ComponentClassification.UnbalancedCatalog.ringAut_commute (Θ α).1 (Θ β).1
       · exact mul_comm (Θ α).2 (Θ β).2
     rw [hc]
     group
@@ -367,7 +367,7 @@ theorem commNF_twistedE6 {n : ℕ} (hn : 1 ≤ n) (K : Type) [Field K] [Finite K
   obtain ⟨g, u, δ, hγ⟩ := hnf (α * β * α⁻¹ * β⁻¹)
   have hδ : δ = 1 := by
     rw [← hΘ _ g u δ hγ, map_mul, map_mul, map_mul, map_inv, map_inv,
-      ringEquiv_mul_comm_of_finite (Θ α) (Θ β)]
+      ComponentClassification.UnbalancedCatalog.ringAut_commute (Θ α) (Θ β)]
     group
   subst hδ
   set c := compatDiag TwistTag.E6 σ.toRingHom u with hc

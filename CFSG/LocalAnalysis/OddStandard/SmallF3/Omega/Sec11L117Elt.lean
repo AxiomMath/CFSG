@@ -12,37 +12,6 @@ open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
 
-private theorem sec11_twoCoreIn_map (φ : G ≃* G) (H H' : Subgroup G)
-    (h : H.map φ.toMonoidHom = H') :
-    twoCoreIn H' = (twoCoreIn H).map φ.toMonoidHom := by
-  have key := CFSG.pCore_map_iso 2 ((MulEquiv.subgroupMap φ H).trans (MulEquiv.subgroupCongr h))
-  unfold twoCoreIn CFSG.inSubgroup
-  rw [← key, Subgroup.map_map, Subgroup.map_map]
-  congr 1
-
-private theorem sec11_twoCoreIn_conj {K K' : Subgroup G} {a : G}
-    (hK : CFSG.conjugate K a = K') {x : G} (hx : x ∈ twoCoreIn K) :
-    a⁻¹ * x * a ∈ twoCoreIn K' := by
-  have h : K.map (MulAut.conj a⁻¹).toMonoidHom = K' := hK
-  rw [sec11_twoCoreIn_map (MulAut.conj a⁻¹) K K' h]
-  refine Subgroup.mem_map.mpr ⟨x, hx, ?_⟩
-  simp
-
-private theorem sec11_conjugate_swap {K K' : Subgroup G} {a : G} (haa : a * a = 1)
-    (h : CFSG.conjugate K a = K') : CFSG.conjugate K' a = K := by
-  rw [← h]
-  unfold CFSG.conjugate
-  rw [Subgroup.map_map]
-  have hainv : a⁻¹ = a := inv_eq_of_mul_eq_one_right haa
-  have hid : (MulAut.conj a⁻¹).toMonoidHom.comp (MulAut.conj a⁻¹).toMonoidHom =
-      MonoidHom.id G := by
-    ext x
-    simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, hainv,
-      MonoidHom.id_apply]
-    calc a * (a * x * a) * a = (a * a) * x * (a * a) := by group
-      _ = x := by rw [haa]; group
-  rw [hid, Subgroup.map_id]
-
 theorem sec11_a_T [Finite G] (hp : Asc82Pre11) {t : G} {L S : Subgroup G} {z : G}
     {K1 K2 T R : Subgroup G} {a x : G} (hax : Sec11Ax G t L S z K1 K2 T R a x) :
     a ∈ T ∧ a * a = 1 := by

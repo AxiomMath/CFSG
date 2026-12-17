@@ -36,7 +36,7 @@ theorem not_four_rotation
   intro he
   have hd := order_dvd H X h e (finRotate 4) he
   have horder : orderOf (finRotate 4) = 4 := by
-    rw [isCycle_finRotate.orderOf, support_finRotate, Finset.card_univ, Fintype.card_fin]
+    rw [isCycle_finRotate.orderOf, supportFinset_finRotate, Finset.card_univ, Fintype.card_fin]
   rw [horder] at hd
   exact ElementarySylowOrders.four_not_dvd_orderOf H S hS h hd
 

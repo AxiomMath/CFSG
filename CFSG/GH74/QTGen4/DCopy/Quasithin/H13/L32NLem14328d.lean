@@ -82,12 +82,12 @@ theorem zI_pairs_F4 (h1222 : Stmt12_2_2_F4) :
   have h2 : centerOf (i128 T L V (fsuV1 T V)) =
       zv V (g⁻¹ * z * g) ⊓ zv V (z * (g⁻¹ * z * g)) := by
     have := congrArg (fun X => CFSG.conjugate X k⁻¹) h1
-    rw [Ctx.conj_zI ((p128 T L V).inv_mem hkP), conjugate_inf, conjugate_zv hkN', conjugate_zv hkN',
+    rw [Ctx.conj_zI ((p128 T L V).inv_mem hkP), OddStandard.SmallF3.Omega.sec5b517_conjugate_inf, conjugate_zv hkN', conjugate_zv hkN',
       inv_inv, hkz, hka] at this
     exact this
   have h3 : centerOf (i128 T L V (fsuV1 T V)) = zv V (z * (g⁻¹ * z * g)) ⊓ zv V z := by
     have := congrArg (fun X => CFSG.conjugate X k⁻¹) h2
-    rw [Ctx.conj_zI ((p128 T L V).inv_mem hkP), conjugate_inf, conjugate_zv hkN', conjugate_zv hkN',
+    rw [Ctx.conj_zI ((p128 T L V).inv_mem hkP), OddStandard.SmallF3.Omega.sec5b517_conjugate_inf, conjugate_zv hkN', conjugate_zv hkN',
       inv_inv, hka, hkzz] at this
     exact this
   exact ⟨h1, h2, h3⟩
@@ -134,8 +134,8 @@ theorem zv_inf_le_F4 (h1222 : Stmt12_2_2_F4) {x u w : G} (hx : x ∈ Subgroup.no
       _ = x * u * x⁻¹ * (x * w * x⁻¹) * (x * w * x⁻¹) := by group
       _ = x * w * x⁻¹ := by rw [h, one_mul]
   have key := (C.zI_pair_F4 h1222 hu hw hu1' hw1' huw').le.trans (C.zI_le_F4 h1222 huwV₂ huw1)
-  have hc := conjugate_mono key x
-  rw [conjugate_inf, conjugate_zv hx, conjugate_zv hx, conjugate_zv hx] at hc
+  have hc := GH74.GLS.C3.Layer1.Back.conjugate_le_conjugate' key x
+  rw [OddStandard.SmallF3.Omega.sec5b517_conjugate_inf, conjugate_zv hx, conjugate_zv hx, conjugate_zv hx] at hc
   convert hc using 2 <;> group
 
 end Ctx_F4

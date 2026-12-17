@@ -20,25 +20,25 @@ theorem Setting.inCatalog_of_not_le
   rcases Setting.smithList_of_not_le hS S hH1 hC ha1 ha hnot with ⟨-, h⟩ | ⟨-, h⟩
   · rcases h with h | h | h | h | h | h | h | h | h | h
     · exact CFSG.ClassicalModels.statedClassicalModel_PSL_inCatalog_all G 6 2 1
-        (statedClassicalModel_of_lieModel (by decide) h)
+        (ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h)
     · exact CFSG.ClassicalModels.statedClassicalModel_PSU_inCatalog G 6 2 1
-        (statedClassicalModel_of_lieModel (by decide) h)
-    · exact pOmegaPlusBridge G 4 2 1 le_rfl (statedClassicalModel_of_lieModel (by decide) h)
-    · exact pOmegaMinusBridge G 4 2 1 le_rfl (statedClassicalModel_of_lieModel (by decide) h)
+        (ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h)
+    · exact pOmegaPlusBridge G 4 2 1 le_rfl (ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h)
+    · exact pOmegaMinusBridge G 4 2 1 le_rfl (ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h)
     · exact chevalleyEvenBridge_trialityD4 G 1
-        (chevalleyExceptionalModel_of_lieModel (by decide) h)
-    · exact pOmegaPlusBridge G 4 3 1 le_rfl (statedClassicalModel_of_lieModel (by decide) h)
+        (ComponentClassification.ExcSelector.chevalleyExceptionalModel_of_lieModel_tag (by decide) h)
+    · exact pOmegaPlusBridge G 4 3 1 le_rfl (ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h)
     · exact sporadicBridge_Co2 G h
     · exact sporadicBridge_Co1 G h
     · exact sporadicBridge_Th G h
     · exact sporadicBridge_HN G h
   · rcases h with h | h | h | h | h | h
     · exact CFSG.ClassicalModels.statedClassicalModel_PSL_inCatalog_all G 8 2 1
-        (statedClassicalModel_of_lieModel (by decide) h)
+        (ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h)
     · exact CFSG.ClassicalModels.statedClassicalModel_PSU_inCatalog G 8 2 1
-        (statedClassicalModel_of_lieModel (by decide) h)
-    · exact pOmegaPlusBridge G 5 2 1 (by norm_num) (statedClassicalModel_of_lieModel (by decide) h)
-    · exact pOmegaMinusBridge G 5 2 1 (by norm_num) (statedClassicalModel_of_lieModel (by decide) h)
+        (ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h)
+    · exact pOmegaPlusBridge G 5 2 1 (by norm_num) (ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h)
+    · exact pOmegaMinusBridge G 5 2 1 (by norm_num) (ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h)
     · exact sporadicBridge_J4 G h
     · exact sporadicBridge_Fi24Prime G h
 

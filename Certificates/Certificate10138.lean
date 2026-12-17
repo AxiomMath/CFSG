@@ -32,7 +32,7 @@ private theorem qf_sub : QF.originalSubgroup = CFSG.Blueprint.NativeSporadic.M23
   ext g
   simp [m23S]
 
-private theorem mem_m23 (w : List ℤ) : evalCodes m23S w ∈ CFSG.Blueprint.NativeSporadic.M23 := by
+public theorem mem_m23 (w : List ℤ) : evalCodes m23S w ∈ CFSG.Blueprint.NativeSporadic.M23 := by
   rw [← qf_sub]
   refine evalCodes_mem _ (fun g hg => ?_) w
   rw [QF, certificate_originalSubgroup]

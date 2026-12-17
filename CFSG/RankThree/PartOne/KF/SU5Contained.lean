@@ -19,7 +19,7 @@ theorem inSU5Contained_of_inputs (hSchreier : SchreierFor InCatalog) (hTwoAction
     InSU5Contained := by
   intro G _ _ p A c L E h hZ
   have hqs : CFSG.IsQuasisimple L :=
-    h106 hSchreier hTwoAction G p A h.setup L (Sec12Two.L_mem_zeroStar h)
+    h106 hSchreier hTwoAction G p A h.setup L (Sec12Three.L_mem_zeroStar h)
   have hns := Sec12TwoAssembly.not_isSimpleGroup_quotient_theta h.prime hqs hZ
   rcases h108 G p A h.setup c h.c_mem h.c_ne_one L ⟨h.L_mem.1.1, h.L_mem.2⟩ with
     hs | ⟨hp5, hcen, hcard, hmodel, hcont⟩
@@ -45,7 +45,7 @@ theorem inSU5Contained_of_inputs (hSchreier : SchreierFor InCatalog) (hTwoAction
       rintro y ⟨k, rfl⟩
       exact (hca.zpow_left k).eq
   by_contra hEL
-  obtain ⟨e, heE, heL⟩ := IsConcreteLE.not_le_iff_exists.mp hEL
+  obtain ⟨e, heE, heL⟩ := not_le_iff_exists_mem_notMem.mp hEL
   have hcE : c ∈ E := h.A_le_E h.c_mem
   have hEN : E ≤ Subgroup.normalizer (L : Set G) :=
     h.E_normalizes_thetaComponentsAt h81 hcE h.L_mem.2

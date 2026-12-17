@@ -1,6 +1,11 @@
 module
 
 public import CFSG.GH74.GLS.C3.Layer1.St1Iv251
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -14,37 +19,11 @@ section Elementary
 
 variable {X : Type} [Group X]
 
-theorem ne_one_of_orderOf_two {g : X} (hg : orderOf g = 2) : g ≠ 1 := by
-  rintro rfl
-  simp at hg
-
-theorem mem_map_conj_iff {K : Subgroup X} (g y : X) :
-    y ∈ K.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * y * g ∈ K := by
-  constructor
-  · rintro ⟨k, hk, rfl⟩
-    have e : g⁻¹ * (g * k * g⁻¹) * g = k := by group
-    simpa [MulAut.conj_apply, e] using hk
-  · intro h
-    refine ⟨g⁻¹ * y * g, h, ?_⟩
-    simp only [MulAut.conj_apply, MulEquiv.coe_toMonoidHom]
-    group
-
-theorem mul_comm_of_commutator_eq_bot {A B : Subgroup X} (h : ⁅A, B⁆ = ⊥) {a b : X}
-    (ha : a ∈ A) (hb : b ∈ B) : a * b = b * a :=
-  (Subgroup.mem_centralizer_iff.mp
-    (Subgroup.commutator_eq_bot_iff_le_centralizer.mp h ha) b hb).symm
-
-theorem mul_comm_of_isComponent_of_ne [Finite X] {A B : Subgroup X} (hA : CFSG.IsComponent A)
-    (hB : CFSG.IsComponent B) (hne : A ≠ B) {a b : X} (ha : a ∈ A) (hb : b ∈ B) :
-    a * b = b * a :=
-  mul_comm_of_commutator_eq_bot
-    ((LocalCores.distinct_components_commute hA hB).resolve_left hne) ha hb
-
 theorem false_of_central_involution_conj {K : Subgroup X}
     (hZ : ∀ z ∈ Subgroup.center ↥K, orderOf (z : X) ≠ 2) (s v : X)
     (hv : v ∈ K.map (MulAut.conj s).toMonoidHom) (hv2 : orderOf v = 2)
     (hc : ∀ y ∈ K.map (MulAut.conj s).toMonoidHom, v * y = y * v) : False := by
-  have hw : s⁻¹ * v * s ∈ K := (mem_map_conj_iff s v).mp hv
+  have hw : s⁻¹ * v * s ∈ K := (exists_sylow_le_normalizer_aux_mem s v).mp hv
   refine hZ ⟨s⁻¹ * v * s, hw⟩ ?_ ?_
   · rw [Subgroup.mem_center_iff]
     intro k
@@ -140,11 +119,11 @@ theorem commutes_of_mem_normalizer {P K : Subgroup X} {x : X} (hP : IsPGroup 2 �
   have hR0 : (P ⊓ normalizer (K : Set X)) ⊓ centralizer (K : Set X) ≠ ⊥ := by
     intro h
     rw [h, Subgroup.mem_bot] at hxR
-    exact ne_one_of_orderOf_two hx2 hxR
+    exact OddStandard.Solomon75.sca_ne_one hx2 hxR
   have hNR : P ⊓ normalizer (K : Set X) ≤
       normalizer (((P ⊓ normalizer (K : Set X)) ⊓ centralizer (K : Set X) : Subgroup X) : Set X) :=
-    fun n hn => TwoThin.mem_normalizer_inf (Subgroup.le_normalizer hn)
-      (Iv251.mem_normalizer_centralizer hn.2)
+    fun n hn => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hn)
+      (mem_normalizer_centralizer_of_mem_normalizer hn.2)
   obtain ⟨z, hzR, hz2, hzc⟩ :=
     Iv251.exists_central_involution (hP.to_inf_left) inf_le_left hNR hR0
   have hzx : z = x :=
@@ -168,7 +147,7 @@ theorem false_of_normalizes {K' : Subgroup X} {x : X} (hx2 : orderOf x = 2)
   have hR0 : R ≠ ⊥ := by
     intro h
     rw [h, Subgroup.mem_bot] at haR
-    exact ne_one_of_orderOf_two ha2 haR
+    exact OddStandard.Solomon75.sca_ne_one ha2 haR
   obtain ⟨z, hzR, hz2, hzc⟩ := Iv251.exists_central_involution hT le_sup_left
     (sup_le Subgroup.le_normalizer hVR) hR0
   have hzx : z = x :=
@@ -200,7 +179,7 @@ theorem central_of_subnormal_component
   have hK'c : CFSG.IsComponent K' := LocalCores.isComponent_map_mulEquiv (MulAut.conj s) hK
   have hKne : K ≠ K' := fun h => hsK (mem_normalizer_iff_map_conj_eq.mpr h.symm)
   have hcomm : ∀ a ∈ K, ∀ b ∈ K', a * b = b * a :=
-    fun a ha b hb => CompAux.mul_comm_of_isComponent_of_ne hK hK'c hKne ha hb
+    fun a ha b hb => LocalAnalysis.GLTheoremA.commute_of_comp_ne hK hK'c hKne ha hb
   by_cases hxK' : x ∈ normalizer (K' : Set X)
   · refine CompAux.false_of_normalizes hx2 hxK' ?_ fun u hu hu2 hux =>
       hh u hu2 (fun k hk => (hcomm k hk u hu).symm) hux
@@ -210,7 +189,7 @@ theorem central_of_subnormal_component
     have hK''c : CFSG.IsComponent K'' := LocalCores.isComponent_map_mulEquiv (MulAut.conj x) hK'c
     have hK'ne : K' ≠ K'' := fun h => hxK' (mem_normalizer_iff_map_conj_eq.mpr h.symm)
     have hcomm' : ∀ a ∈ K', ∀ b ∈ K'', a * b = b * a :=
-      fun a ha b hb => CompAux.mul_comm_of_isComponent_of_ne hK'c hK''c hK'ne ha hb
+      fun a ha b hb => LocalAnalysis.GLTheoremA.commute_of_comp_ne hK'c hK''c hK'ne ha hb
     have hK''mem : ∀ y ∈ K', x * y * x⁻¹ ∈ K'' := fun y hy => ⟨y, hy, rfl⟩
     obtain ⟨a₀, ha₀K, -, -, ha₀2, -⟩ := U1a.exists_commuting_involutions hrk
     have hv₀K' : s * a₀ * s⁻¹ ∈ K' := ⟨a₀, ha₀K, rfl⟩

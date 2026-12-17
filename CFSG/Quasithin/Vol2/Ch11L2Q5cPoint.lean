@@ -368,7 +368,7 @@ theorem isCoatom_lineStab : IsCoatom ((lineStab F).subgroupOf (StatedSL 3 F)) :=
   · have : (⟨wSL F, wSL_mem_statedSL⟩ : ↥(StatedSL 3 F)) ∈ (lineStab F).subgroupOf (StatedSL 3 F) :=
       by rw [h]; trivial
     exact wSL_notMem_lineStab (Subgroup.mem_subgroupOf.mp this)
-  · obtain ⟨q, hqQ, hq⟩ := IsConcreteLE.exists_of_lt hQ
+  · obtain ⟨q, hqQ, hq⟩ := exists_mem_notMem_of_lt hQ
     have hle := statedSL_le_of_lineStab_lt (H := Q.map (StatedSL 3 F).subtype)
       (Subgroup.map_subtype_le Q)
       (fun g hg => ⟨⟨g, hg.1⟩, hQ.le (Subgroup.mem_subgroupOf.mpr hg.2), rfl⟩)

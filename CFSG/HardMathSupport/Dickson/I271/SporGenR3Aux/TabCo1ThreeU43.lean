@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabSuzU43
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Shared.ClassicalGroups.Unitary.Simple
 
 public section
 
@@ -61,7 +63,7 @@ theorem u43_central_ext_gen {T : Type} [Group T] [Finite T] (Z : Subgroup T) (a 
   obtain ⟨ψ, hψ⟩ := exists_hom_of_isPresentation isPresentation_X₀ ![π a, π b] hrelG
   have hψx : ψ xElt = π a := by simpa [CFSG.Sporadic.Bridge.TwoGen.img2] using hψ 0
   have hψy : ψ yElt = π b := by simpa [CFSG.Sporadic.Bridge.TwoGen.img2] using hψ 1
-  have := isSimpleGroup_X₀'
+  have := ComponentClassification.CatFC.psu_isSimpleGroup_X₀
   have hsurj : Function.Surjective ψ := by
     rw [← MonoidHom.range_eq_top, eq_top_iff, ← hgenG, Subgroup.closure_le]
     rintro _ (rfl | rfl)
@@ -78,7 +80,7 @@ theorem u43_central_ext_gen {T : Type} [Group T] [Finite T] (Z : Subgroup T) (a 
       have h2 : a ∈ Z := (QuotientGroup.eq_one_iff a).1 h1
       exact hnc (Subgroup.mem_center_iff.1 (hZ h2) b).symm
   have eG : (T ⧸ Z) ≃* X₀ := (MulEquiv.ofBijective ψ ⟨hinj, hsurj⟩).symm
-  have hsimpleG : IsSimpleGroup (T ⧸ Z) := eG.isSimpleGroup_congr.2 isSimpleGroup_X₀'
+  have hsimpleG : IsSimpleGroup (T ⧸ Z) := eG.isSimpleGroup_congr.2 ComponentClassification.CatFC.psu_isSimpleGroup_X₀
   have hGcard : Nat.card (T ⧸ Z) = 3265920 := by
     rw [Nat.card_congr eG.toEquiv]
     exact card_X₀
@@ -129,6 +131,6 @@ theorem u43_central_ext_gen {T : Type} [Group T] [Finite T] (Z : Subgroup T) (a 
     rw [this]
     exact (commutator T).mul_mem hk (hZK hkz)
   have eT : (T ⧸ Subgroup.center T) ≃* X₀ := (QuotientGroup.quotientMulEquivOfEq hcenT).trans eG
-  exact ⟨⟨hperf, eT.isSimpleGroup_congr.2 isSimpleGroup_X₀'⟩, hcenT, ⟨eT⟩⟩
+  exact ⟨⟨hperf, eT.isSimpleGroup_congr.2 ComponentClassification.CatFC.psu_isSimpleGroup_X₀⟩, hcenT, ⟨eT⟩⟩
 
 end CFSG.HardMathSupport.Dickson.I271

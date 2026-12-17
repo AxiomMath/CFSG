@@ -2,41 +2,11 @@ module
 
 public import CFSG.Certificates.Kernel.O8EnumDefs
 import CFSG.Certificates.Kernel.O8MulProved
+import CFSG.Init.Prelude
 
 namespace CFSG.KC.O8
 
 open CFSG.KLie.CT CFSG.KC.Loop CFSG.EvenSmallLie.OmegaEight.Stage2
-
-theorem andB_eq_and' (a b : Bool) : andB a b = (a && b) := by cases a <;> rfl
-
-theorem orB_eq_or' (a b : Bool) : orB a b = (a || b) := by cases a <;> rfl
-
-theorem notB_eq_not' (a : Bool) : notB a = !a := by cases a <;> rfl
-
-theorem strictN_eq_k (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
-theorem beq_one_nIf (c : Bool) : Nat.beq 1 (Bool.rec (motive := fun _ => Nat) 0 1 c) = c := by
-  cases c <;> rfl
-
-theorem allN_iff' {n : Nat} {f : Nat → Bool} : allN n f = true ↔ ∀ i < n, f i = true := by
-  induction n with
-  | zero =>
-    constructor
-    · intro _ i hi
-      omega
-    · intro _
-      rfl
-  | succ n ih =>
-    have e : allN (n + 1) f = andB (f n) (allN n f) := rfl
-    rw [e, andB_eq_and', Bool.and_eq_true, ih]
-    constructor
-    · rintro ⟨h1, h2⟩ i hi
-      rcases Nat.lt_succ_iff_lt_or_eq.1 hi with hi | rfl
-      · exact h2 i hi
-      · exact h1
-    · intro h
-      exact ⟨h n (by omega), fun i hi => h i (by omega)⟩
 
 theorem maskN144 : maskN 144 = 2 ^ 144 - 1 := by decide
 
@@ -55,11 +25,11 @@ theorem entry_facts {G : Nat → Nat} {ng m nb : Nat} {D : Nat → Nat} (hm : m 
     (i + 1 < m → enKey D i < enKey D (i + 1)) := by
   have hbk := hb (i / 256) (by omega)
   unfold enumBlockOK at hbk
-  have h1 := allN_iff'.1 hbk (i % 256) (Nat.mod_lt _ (by norm_num))
+  have h1 := FixBoundK.Pair.fbkP_allN.1 hbk (i % 256) (Nat.mod_lt _ (by norm_num))
   have e : 256 * (i / 256) + i % 256 = i := Nat.div_add_mod i 256
   simp only [Nat.add_eq, Nat.mul_eq, e] at h1
-  simp only [strictN_eq_k, beq_one_nIf, andB_eq_and', orB_eq_or', notB_eq_not', Bool.and_eq_true,
-    Bool.or_eq_true, Nat.blt_eq, Nat.beq_eq, Bool.not_eq_eq_eq_not, Bool.not_true, allN_iff',
+  simp only [KS.Ord.strictN_eqO, beq_one_nIf, CertificateChecks.KernelCo1B.andB_eq_and, HeAutK.oB_eq, PA.ctNotB_eq, Bool.and_eq_true,
+    Bool.or_eq_true, Nat.blt_eq, Nat.beq_eq, Bool.not_eq_eq_eq_not, Bool.not_true, FixBoundK.Pair.fbkP_allN,
     Nat.succ_eq_add_one] at h1
   rcases h1 with h1 | h1
   · have h2 : Nat.blt i m = true := Nat.blt_eq.mpr hi
@@ -101,7 +71,7 @@ public theorem enum_sound_proved {G GI D : Nat → Nat} {ng m z nb : Nat} (hm : 
     (hb : ∀ b < nb, enumBlockOK G ng m D b = true) :
     enumOK (genPairsK G GI ng) (decE D m) = true := by
   unfold enumHeadOK at hh
-  simp only [andB_eq_and', Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq, allN_iff'] at hh
+  simp only [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq, FixBoundK.Pair.fbkP_allN] at hh
   obtain ⟨hinv, hz, hzk⟩ := hh
   have hsz := decE_keys_size D m
   have hsorted : sortedK (decE D m).keys = true := by

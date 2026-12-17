@@ -12,6 +12,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.OddLinearTwoAliases
 public import CFSG.Sporadic.Schreier.J1Outer
 public import CFSG.Sporadic.Schreier.J1OddCore
 public import CFSG.Milestones.CT_catalog_nonabelian_type_partition
+import CFSG.Shared.GroupTheory.Fitting.CharacteristicP_2
 
 public section
 

@@ -5,6 +5,8 @@ public import CFSG.GH74.GLS.IVK.L2.Transport
 public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.Theorem5_1
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2DihedralSylow
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2DihedralSylow
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_11
 
 public section
 
@@ -19,7 +21,7 @@ variable (F : Type) [Field F] [Finite F]
 
 noncomputable def ringAutEquivAlgEquiv (p : ℕ) [Algebra (ZMod p) F] :
     (F ≃+* F) ≃* (F ≃ₐ[ZMod p] F) where
-  toFun σ := AlgEquiv.ofRingEquiv (f := σ) (by
+  toFun σ := AlgEquiv.ofCommutes (e := σ) (by
     intro x
     have h : (σ.toRingHom.comp (algebraMap (ZMod p) F) : ZMod p →+* F) =
         algebraMap (ZMod p) F := RingHom.ext_zmod _ _
@@ -28,12 +30,6 @@ noncomputable def ringAutEquivAlgEquiv (p : ℕ) [Algebra (ZMod p) F] :
   left_inv σ := by ext x; rfl
   right_inv σ := by ext x; rfl
   map_mul' σ τ := by ext x; rfl
-
-theorem ringAut_isCyclic : IsCyclic (F ≃+* F) := by
-  obtain ⟨p, hp⟩ := CharP.exists F
-  have : Fact p.Prime := ⟨CharP.char_is_prime F p⟩
-  let : Algebra (ZMod p) F := ZMod.algebra F p
-  exact (ringAutEquivAlgEquiv F p).isCyclic.mpr inferInstance
 
 theorem card_ringAut (p n : ℕ) (hp : p.Prime) (hcard : Nat.card F = p ^ n) :
     Nat.card (F ≃+* F) = n := by
@@ -56,7 +52,7 @@ theorem ivk_1_2b : IVK_1_2b := by
 
 theorem isCyclic_fieldAutSub {F : Type} [Field F] [Finite F] {K : Type} [Group K]
     (e : K ≃* L2 F) : IsCyclic ↥(fieldAutSub e) :=
-  ((MonoidHom.ofInjective (fieldAutHom_injective e)).symm).isCyclic.mpr (ringAut_isCyclic F)
+  ((MonoidHom.ofInjective (fieldAutHom_injective e)).symm).isCyclic.mpr (isCyclic_ringEquiv F)
 
 theorem ivk_1_2a_struct : IVK_1_2a_struct := by
   intro F _ _ hF K _ _ e N
@@ -92,7 +88,7 @@ theorem ivk_1_2e : IVK_1_2e := by
   have hinj := fieldAutHom_injective e
   have equ : ↥(fieldAutSub e) ≃* (F ≃+* F) := (MonoidHom.ofInjective hinj).symm
   refine ⟨?_, ⟨equ⟩, ?_⟩
-  · exact equ.isCyclic.mpr (ringAut_isCyclic F)
+  · exact equ.isCyclic.mpr (isCyclic_ringEquiv F)
   · intro p n hp hcard
     rw [Nat.card_congr equ.toEquiv]
     exact card_ringAut F p n hp hcard

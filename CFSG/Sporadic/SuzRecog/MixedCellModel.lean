@@ -4,6 +4,8 @@ public import CFSG.Sporadic.SuzRecog.MixedCellCert
 public import CFSG.Sporadic.SuzRecog.RootTwistCentre
 public import CFSG.Sporadic.SuzRecog.C1ModelT0
 public import CFSG.Sporadic.SuzRecog.LevelTwoCover
+import Certificates.Kernel.Sporadic.OddCore.SuzMcF
+import CFSG.Shared.Sporadic.SuzRecog.ModelGroupsChecks
 
 public section
 
@@ -64,14 +66,14 @@ theorem perms_parts :
     permOK h1Arr = true ∧ permOK h2Arr = true ∧ permOK aArr = true ∧ permOK bArr = true ∧
       permOK p1A = true ∧ permOK sA = true ∧ permOK (cA 0) = true ∧ permOK (cpA 0) = true ∧
       permOK (cA 2) = true ∧ permOK (cpA 2) = true := by
-  have h := perms_check
+  have h := CertificateChecks.KernelSpor.SuzMcF.perms
   simp only [mcPermsOK, Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩, h10⟩ := h
   exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10⟩
 
 theorem members_parts :
     inM h1Arr = true ∧ inM h2Arr = true ∧ inM aArr = true ∧ inM bArr = true := by
-  have h := members_check
+  have h := CertificateChecks.KernelSpor.SuzMcF.members
   simp only [mcMembersOK, Bool.and_eq_true] at h
   obtain ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ := h
   exact ⟨h1, h2, h3, h4⟩
@@ -80,7 +82,7 @@ theorem comm_parts :
     commA h1Arr t1A = true ∧ commA h1Arr rhoArr = true ∧ commA h2Arr t1A = true ∧
       commA h2Arr rhoArr = true ∧ commA aArr rhoArr = true ∧ normR0 aArr = true ∧
       commA bArr rhoArr = true ∧ normR0 bArr = true := by
-  have h := comm_check
+  have h := CertificateChecks.KernelSpor.SuzMcF.comm
   simp only [mcCommOK, Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩ := h
   exact ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩
@@ -119,32 +121,32 @@ theorem rep_w : Rep 1782 wA wP :=
 
 theorem rep_e (j : Fin 2) :
     Rep 1782 (eA (2 * j.val)) ((cP j)⁻¹ * sP * cP' j) := by
-  have h := rep_compA (ModelGroups.rep_invCand (rep_c j)) (rep_compA rep_s (rep_c' j))
+  have h := rep_compA (KS.Raw.rep_invCand (rep_c j)) (rep_compA rep_s (rep_c' j))
   rwa [← mul_assoc] at h
 
 theorem rep_conjInv {g a : Array ℕ} {G A : Equiv.Perm (Fin 1782)} (hg : Rep 1782 g G)
     (ha : Rep 1782 a A) : Rep 1782 (conjInvA g a) (G⁻¹ * A * G) := by
   rw [mul_assoc]
-  exact rep_compA (ModelGroups.rep_invCand hg) (rep_compA ha hg)
+  exact rep_compA (KS.Raw.rep_invCand hg) (rep_compA ha hg)
 
 theorem rep_letter
     {i : ℕ} (hi : i < 8) : Rep 1782 mcGens[i]! (letter i) := by
   interval_cases i
   · simpa [mcGens, letter] using rep_h1
   · simpa [mcGens, letter] using rep_h2
-  · simpa [mcGens, letter] using ModelGroups.rep_rho1
+  · simpa [mcGens, letter] using CFSG.Sporadic.SuzRecog.Q3A.rep_rho
   · simpa [mcGens, letter] using rep_ja
   · simpa [mcGens, letter] using rep_jb
   · simpa [mcGens, letter] using rep_s
   · simpa [mcGens, letter] using ModelGroups.rep_tau0
-  · simpa [mcGens, letter] using ModelGroups.rep_w0
+  · simpa [mcGens, letter] using LevelTwo.rep_w0
 
 theorem rep_code
     {c : ℕ} (hc : c < 16) : Rep 1782 (mcCodeA c) (genM c) := by
   unfold mcCodeA genM
   split
   · exact rep_letter (by omega)
-  · exact ModelGroups.rep_invCand (rep_letter (by omega))
+  · exact KS.Raw.rep_invCand (rep_letter (by omega))
 
 theorem rep_word :
     ∀ {w : List ℕ}, (∀ c ∈ w, c < 16) → Rep 1782 (mcWordA w) (evalWord genM w)
@@ -155,30 +157,30 @@ theorem rep_word :
 
 theorem h1_mem :
     h1 ∈ invE 1 ⊓ Model.Crho1 :=
-  mem_inf.2 ⟨ModelGroups.mem_invE_one_iff.2
+  mem_inf.2 ⟨CFSG.Sporadic.SuzRecog.C1Model.mem_invE_iff.2
       ⟨(ModelGroups.commA_iff rep_h1 ModelGroups.rep_t1).1 comm_parts.1,
         (inM_iff rep_h1).1 members_parts.1⟩,
-    ModelGroups.mem_Crho1_iff.2 ⟨(ModelGroups.commA_iff rep_h1 ModelGroups.rep_rho1).1
+    ModelGroups.mem_Crho1_iff.2 ⟨(ModelGroups.commA_iff rep_h1 CFSG.Sporadic.SuzRecog.Q3A.rep_rho).1
       comm_parts.2.1, (inM_iff rep_h1).1 members_parts.1⟩⟩
 
 theorem h2_mem :
     h2 ∈ invE 1 ⊓ Model.Crho1 :=
-  mem_inf.2 ⟨ModelGroups.mem_invE_one_iff.2
+  mem_inf.2 ⟨CFSG.Sporadic.SuzRecog.C1Model.mem_invE_iff.2
       ⟨(ModelGroups.commA_iff rep_h2 ModelGroups.rep_t1).1 comm_parts.2.2.1,
         (inM_iff rep_h2).1 members_parts.2.1⟩,
-    ModelGroups.mem_Crho1_iff.2 ⟨(ModelGroups.commA_iff rep_h2 ModelGroups.rep_rho1).1
+    ModelGroups.mem_Crho1_iff.2 ⟨(ModelGroups.commA_iff rep_h2 CFSG.Sporadic.SuzRecog.Q3A.rep_rho).1
       comm_parts.2.2.2.1, (inM_iff rep_h2).1 members_parts.2.1⟩⟩
 
 theorem ja_mem :
     ja ∈ Model.Crho1 ⊓ Model.NR0 :=
-  mem_inf.2 ⟨ModelGroups.mem_Crho1_iff.2 ⟨(ModelGroups.commA_iff rep_ja ModelGroups.rep_rho1).1
+  mem_inf.2 ⟨ModelGroups.mem_Crho1_iff.2 ⟨(ModelGroups.commA_iff rep_ja CFSG.Sporadic.SuzRecog.Q3A.rep_rho).1
       comm_parts.2.2.2.2.1, (inM_iff rep_ja).1 members_parts.2.2.1⟩,
     ModelGroups.mem_NR0.2 ⟨(inM_iff rep_ja).1 members_parts.2.2.1,
       ModelGroups.mem_normalizer_R0_of_normR0 rep_ja comm_parts.2.2.2.2.2.1⟩⟩
 
 theorem jb_mem :
     jb ∈ Model.Crho1 ⊓ Model.NR0 :=
-  mem_inf.2 ⟨ModelGroups.mem_Crho1_iff.2 ⟨(ModelGroups.commA_iff rep_jb ModelGroups.rep_rho1).1
+  mem_inf.2 ⟨ModelGroups.mem_Crho1_iff.2 ⟨(ModelGroups.commA_iff rep_jb CFSG.Sporadic.SuzRecog.Q3A.rep_rho).1
       comm_parts.2.2.2.2.2.2.1, (inM_iff rep_jb).1 members_parts.2.2.2⟩,
     ModelGroups.mem_NR0.2 ⟨(inM_iff rep_jb).1 members_parts.2.2.2,
       ModelGroups.mem_normalizer_R0_of_normR0 rep_jb comm_parts.2.2.2.2.2.2.2⟩⟩
@@ -220,7 +222,7 @@ theorem letters_parts :
         ∀ c ∈ eW k, 4 ≤ c ∧ c < 10) ∧ ∀ w ∈ deltaW k, ∀ c ∈ w, c < 4) ∧
           (deltaW k).length = 16) ∧ ∀ w ∈ boundW k, ∀ c ∈ w, c < 6 ∨ 12 ≤ c ∧ c < 16)) ∧
       (∀ c ∈ kGenAW, c < 4) ∧ (∀ c ∈ kGenBW, c < 4) ∧ ∀ c ∈ xW, c < 4 := by
-  have h := letters_check
+  have h := CertificateChecks.KernelSpor.SuzMcF.letters
   simp only [mcLettersOK, codesLt, codesPsi, codesBound, Bool.and_eq_true, List.all_eq_true,
     decide_eq_true_eq] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩ := h
@@ -280,7 +282,7 @@ theorem rels_parts :
       (∀ p ∈ edge, commA (mcWordA p.1) p1A = true ∧
         eqA 1782 (mcWordA p.2) (conjA sA (mcWordA p.1)) = true) ∧
       eqA 1782 (mcWordA sq) (compA 1782 sA sA) = true := by
-  have h := rels_check
+  have h := CertificateChecks.KernelSpor.SuzMcF.rels
   simp only [mcRelsOK, Bool.and_eq_true, List.all_eq_true] at h
   obtain ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ := h
   exact ⟨h1, h2, h3, h4⟩
@@ -292,7 +294,7 @@ theorem cells_parts :
       eqA 1782 (mcWordA kGenAW) RootTwistData.kGenAArr = true ∧
       eqA 1782 (mcWordA kGenBW) RootTwistData.kGenBArr = true ∧
       eqA 1782 (conjA sA t1A) p1A = true ∧ eqA 1782 (conjA sA p1A) t1A = true := by
-  have h := cells_check
+  have h := CertificateChecks.KernelSpor.SuzMcF.cells
   simp only [mcCellsOK, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq] at h
   obtain ⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩ := h
   exact ⟨h1, h2, h3, h4, h5⟩
@@ -373,8 +375,8 @@ theorem sP_conj_p1 :
 theorem bound_check_j (j : Fin 2) :
     mcBoundOK (2 * j.val) = true := by
   fin_cases j
-  · exact bound0_check
-  · exact bound2_check
+  · exact CertificateChecks.KernelSpor.SuzMcF.bound0
+  · exact CertificateChecks.KernelSpor.SuzMcF.bound2
 
 theorem bound_parts (j : Fin 2) :
     (boundW (2 * j.val)).getD 0 [] = [4] ∧
@@ -461,7 +463,7 @@ theorem remark_parts :
             (if t.2.2 = 0 then idA 1782 else wA) = true ∧
           commA (conjA (cA kn.1) (mcWordA xW)) p1A = true) ∧
           commA (conjInvA sA (conjA (cA kn.1) (mcWordA xW))) t1A = true := by
-  have h := remark_check
+  have h := CertificateChecks.KernelSpor.SuzMcF.remark
   simp only [mcRemarkOK, Bool.and_eq_true, List.all_eq_true] at h
   obtain ⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩ := h
   exact ⟨h1, h2, h3, h4, h5, h6⟩

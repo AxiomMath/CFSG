@@ -21,14 +21,6 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
 variable {X : Type} [CommGroup X] [Finite X]
 
-private theorem s16nt_pRank_nt_top {L : Subgroup (MulAut X)}
-    (hnt : ∃ q : ℕ, q.Prime ∧ q ≠ 2 ∧ 2 ≤ CFSG.Open.pRank q L) :
-    ∃ q : ℕ, q.Prime ∧ q ≠ 2 ∧ 2 ≤ CFSG.Open.pRank q (⊤ : Subgroup ↥L) := by
-  obtain ⟨q, hqp, hq2, hqr⟩ := hnt
-  exact ⟨q, hqp, hq2, by
-    rw [← CFSG.SectionRank.pRank_eq_pRank_top_subgroup L]
-    exact hqr⟩
-
 theorem s16nt_sum_omPlus (hX2 : ∀ x : X, x ^ 2 = 1) {L : Subgroup (MulAut X)}
     (hqs : CFSG.Open.IsQuasisimple ↥L)
     (hnt : ∃ q : ℕ, q.Prime ∧ q ≠ 2 ∧ 2 ≤ CFSG.Open.pRank q L) {n k : ℕ}
@@ -52,7 +44,7 @@ theorem s16nt_sum_omPlus (hX2 : ∀ x : X, x ^ 2 = 1) {L : Subgroup (MulAut X)}
   let := hKfin
   refine ⟨FFModel.nat (StatedOmega (StatedQuadPlus (n / 2) K)),
     s16nt_cover_omPlus (a := 1) hr hKcard, hreal, ?_⟩
-  rw [s16nt_card_natMod (StatedOmega (StatedQuadPlus (n / 2) K)), hKcard]
+  rw [H13.card_mod_nat (StatedOmega (StatedQuadPlus (n / 2) K)), hKcard]
   simp only [Fintype.card_sum, Fintype.card_fin, pow_one]
   congr 1
   rw [← Nat.mul_two (n / 2)]
@@ -81,7 +73,7 @@ theorem s16nt_sum_omMinus (hX2 : ∀ x : X, x ^ 2 = 1) {L : Subgroup (MulAut X)}
   let := hKfin
   refine ⟨FFModel.nat (StatedOmega (StatedQuadMinus (n / 2) K b c)),
     s16nt_cover_omMinus (a := 1) hr hKcard hirr, hreal, ?_⟩
-  rw [s16nt_card_natMod (StatedOmega (StatedQuadMinus (n / 2) K b c)), hKcard]
+  rw [H13.card_mod_nat (StatedOmega (StatedQuadMinus (n / 2) K b c)), hKcard]
   simp only [Fintype.card_sum, Fintype.card_fin, pow_one]
   congr 1
   have h2 : n / 2 + n / 2 = n := by
@@ -108,7 +100,7 @@ theorem s16nt_irr_omPlus (hX2 : ∀ x : X, x ^ 2 = 1) {L : Subgroup (MulAut X)}
     s16nt_cover_omPlus (K := K) hr3 hKcard
   have hmod : Nat.card (FFModel.nat (StatedOmega (StatedQuadPlus (n / 2) K))).Mod
       = 2 ^ (m * n) := by
-    rw [s16nt_card_natMod, hKcard]
+    rw [H13.card_mod_nat, hKcard]
     simp only [Fintype.card_sum, Fintype.card_fin]
     have hdiv : n / 2 + n / 2 = n := by
       rw [← Nat.two_mul, Nat.two_mul_div_two_of_even hshape.1]
@@ -139,7 +131,7 @@ theorem s16nt_irr_omMinus (hX2 : ∀ x : X, x ^ 2 = 1) {L : Subgroup (MulAut X)}
     s16nt_cover_omMinus (K := K) hr3 hKcard hirrK
   have hmod : Nat.card (FFModel.nat (StatedOmega (StatedQuadMinus (n / 2) K b c))).Mod
       = 2 ^ (m * n) := by
-    rw [s16nt_card_natMod, hKcard]
+    rw [H13.card_mod_nat, hKcard]
     simp only [Fintype.card_sum, Fintype.card_fin]
     have hdiv : n / 2 - 1 + (n / 2 - 1 + 2) = n := by
       have h2r : 2 * (n / 2) = n := Nat.two_mul_div_two_of_even hshape.1
@@ -169,7 +161,7 @@ theorem s16nt_irr_su (hX2 : ∀ x : X, x ^ 2 = 1) {L : Subgroup (MulAut X)}
   have hD : S16BoundCover (FFModel.nat (StatedSU n (2 ^ 1) K)) n :=
     s16nt_cover_su (K := K) hn4 hK4
   have hmod : Nat.card (FFModel.nat (StatedSU n (2 ^ 1) K)).Mod = 2 ^ (2 * n) := by
-    rw [s16nt_card_natMod, hKcard, Fintype.card_fin]
+    rw [H13.card_mod_nat, hKcard, Fintype.card_fin]
     rw [show (2 : ℕ) ^ 1 = 2 by norm_num, ← pow_mul]
   have hcd : 2 * n ≤ 2 * n := le_refl _
   exact s16nt_goal_of_model hD hcd hmod hX2 hirr.1 inf_le_right hreal

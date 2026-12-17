@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL2SMain
 public import CFSG.Quasithin.Background.F6GoldschmidtList
 public import CFSG.Dihedral.DisconnectedInvolutionGraph.QuaternionCoordinateHom
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -77,7 +78,7 @@ theorem Hyp2.exists_cyclic_kerK (hT : Nat.card ↥(A ⊓ B) = 32) :
   have hKK' := h.kerK_comm_conjSub hyA hyT
   have hint : kerK B V ⊓ conjSub y (kerK B V) = ⊥ := h.K_inf_conj_eq_bot hyA hyT
   have hcardK' : Nat.card ↥(conjSub y (kerK B V)) = 4 := by
-    rw [card_conjSub]; exact h.card_kerK
+    rw [Loc442Q.card_conjSub_eq]; exact h.card_kerK
   have hQA16 : Nat.card ↥(pCoreOf 2 A) = 16 := by
     have := h.card_T_QA
     omega
@@ -115,11 +116,6 @@ theorem Hyp2.exists_cyclic_kerK (hT : Nat.card ↥(A ⊓ B) = 32) :
   omega
 
 
-omit h in
-theorem card_multiplicative_zmod_four : Nat.card (Multiplicative (ZMod 4)) = 4 := by
-  rw [Nat.card_congr (Multiplicative.toAdd (α := ZMod 4))]
-  exact Nat.card_zmod 4
-
 theorem Hyp2.pCoreOf_left_mulEquiv (hT : Nat.card ↥(A ⊓ B) = 32) :
     Nonempty (↥(pCoreOf 2 A) ≃* Multiplicative (ZMod 4 × ZMod 4)) := by
   obtain ⟨w, hwK, hww, hKw⟩ := h.exists_cyclic_kerK hT
@@ -129,7 +125,7 @@ theorem Hyp2.pCoreOf_left_mulEquiv (hT : Nat.card ↥(A ⊓ B) = 32) :
   have hK'Q : conjSub y (kerK B V) ≤ pCoreOf 2 A := h.conjSub_K_le_QA hyA
   have hKK' := h.kerK_comm_conjSub hyA hyT
   have hcardK' : Nat.card ↥(conjSub y (kerK B V)) = 4 := by
-    rw [card_conjSub]; exact h.card_kerK
+    rw [Loc442Q.card_conjSub_eq]; exact h.card_kerK
   have hQA16 : Nat.card ↥(pCoreOf 2 A) = 16 := by
     have := h.card_T_QA
     omega

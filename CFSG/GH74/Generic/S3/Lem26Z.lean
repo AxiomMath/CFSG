@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Generic.S3.Lem26
 public import CFSG.GH74.Generic.S45.LTransfer
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -37,7 +38,7 @@ theorem b_S3_Z_P_of_sylow (hsyl : B_L3_sylow) : B_S3_Z_P := by
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
     have hcomm : Commute z r := (hzc r hr.1).symm
     exact (hcomm.zpow_left k).eq
-  obtain ⟨z', hz'R, hz'c⟩ := hksplit (Subgroup.zpowers z) hAN (isPGroup_zpowers_of_involution hzz)
+  obtain ⟨z', hz'R, hz'c⟩ := hksplit (Subgroup.zpowers z) hAN (isPGroup_zpowers_of_mul_self hzz)
     hAcent z (Subgroup.mem_zpowers z)
   have hz'P : z' ∈ P := hz'R.1.1
   have hz'I : z' ∈ Iw := hz'R.1.2

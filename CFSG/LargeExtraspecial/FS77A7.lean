@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.FS77Core
 public import CFSG.LargeExtraspecial.FS77Orth
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -48,7 +49,7 @@ theorem q_emb6 (v : V6) : q (emb6 e v) = q6 v := by
   simp only [QuadraticMap.map_add (⇑q), QuadraticMap.map_smul, QuadraticMap.polar_add_left,
     QuadraticMap.polar_smul_left, QuadraticMap.polar_smul_right, hq, hB, smul_eq_mul]
   simp [orthQv6, orthBm6, q6]
-  linear_combination Core.zmod2_mul_self (v 4) + Core.zmod2_mul_self (v 5)
+  linear_combination zmod2_mul_self (v 4) + zmod2_mul_self (v 5)
 
 end Sextuple
 

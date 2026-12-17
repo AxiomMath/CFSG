@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotCTGraphE6
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -69,8 +70,8 @@ theorem sigmaHat_mem_rankOne {i : Fin (Tag.rank .F4)} {x : fixedGroup k θ}
     sigmaHat θ x ∈ CFSG.LieType.CurtisTits.rankOne (twistedRootGroup k θ) i := by
   have hle : CFSG.LieType.CurtisTits.rankOne (twistedRootGroup k θ) i ≤
       (CFSG.LieType.CurtisTits.rankOne (twistedRootGroup k θ) i).comap (sigmaHat θ) :=
-    sup_le (fun y hy => mem_sup_left (sigmaHat_mem_twistedRootGroup θ hy))
-      (fun y hy => mem_sup_right (sigmaHat_mem_twistedRootGroup θ hy))
+    sup_le (fun y hy => Subgroup.mem_sup_left (sigmaHat_mem_twistedRootGroup θ hy))
+      (fun y hy => Subgroup.mem_sup_right (sigmaHat_mem_twistedRootGroup θ hy))
   exact hle hx
 
 end Sigma
@@ -111,11 +112,6 @@ section Isogeny
 
 
 variable {k : Type} [Field k] [Finite k] {f : ℕ}
-
-theorem involutive_of_natCard_eq (hK : Nat.card k = (2 ^ f) ^ 2) {θ : k →+* k}
-    (hσ : ∀ c, θ c = c ^ (2 ^ f)) (c : k) : θ (θ c) = c := by
-  have : Fintype k := Fintype.ofFinite k
-  rw [hσ, hσ, ← pow_mul, ← sq, ← hK, Nat.card_eq_fintype_card, FiniteField.pow_card]
 
 omit
   [Field k] [Finite k] in
@@ -238,7 +234,7 @@ theorem fieldActor_self_not_mem_range_conj {f : ℕ} (hf : 1 ≤ f) {k : Type} [
   have h2 : Θ (MulAut.conj c) = 1 := by
     have hmem : MulAut.conj c ∈ Θ.ker := by
       rw [hker]
-      exact mem_sup_left
+      exact Subgroup.mem_sup_left
         (show MulAut.conj c ∈
             (MulAut.conj : graphFixedRootGroup TwistTag.E6 k σ'.toRingHom →* _).range
           from ⟨c, rfl⟩)

@@ -12,13 +12,6 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
 variable {G : Type} [Group G]
 
-theorem mem_fixV_zpowers {W : Type*} [CommGroup W] (t : MulAut W) (q : W) :
-    q ∈ fixV (Subgroup.zpowers t) ↔ t q = q := by
-  have key : ∀ X : Subgroup (MulAut W), q ∈ fixV X ↔ X ≤ MulAction.stabilizer (MulAut W) q := by
-    intro X
-    simp only [mem_fixV, _root_.IsConcreteLE.le_iff, MulAction.mem_stabilizer_iff, MulAut.smul_def]
-  rw [key, Subgroup.zpowers_le, MulAction.mem_stabilizer_iff, MulAut.smul_def]
-
 theorem two_pow_mul_le_iff {b c n : ℕ} (hb : ∃ e, b = 2 ^ e) (hc : 0 < c) :
     2 ^ (n + 1) * c ≤ c * b ↔ n < padicValNat 2 b := by
   obtain ⟨e, rfl⟩ := hb
@@ -56,12 +49,12 @@ theorem centMod_eq_image (V₀ V : Subgroup G) (hV : IsElemAbelian 2 V) (g : sta
   · rintro ⟨hv, hc⟩
     refine ⟨IntMod.mk hV ⟨v, hv⟩, ?_, rfl⟩
     show mkTil V₀ V hV _ ∈ fixV _
-    rw [mem_fixV_zpowers, actTil_mk, mkTil_eq_iff, actStab_apply_val]
+    rw [ASVolI.ChH.mem_fixV_zpowers, actTil_mk, mkTil_eq_iff, actStab_apply_val]
     exact hc
   · rintro ⟨x, hx, rfl⟩
     refine ⟨x.val_mem, ?_⟩
     have hx' : mkTil V₀ V hV x ∈ fixV (Subgroup.zpowers (actTil V₀ V hV g)) := hx
-    rw [mem_fixV_zpowers, actTil_mk, mkTil_eq_iff, actStab_apply_val] at hx'
+    rw [ASVolI.ChH.mem_fixV_zpowers, actTil_mk, mkTil_eq_iff, actStab_apply_val] at hx'
     exact hx'
 
 theorem centMod_card_iff (V₀ V : Subgroup G) (hV : IsElemAbelian 2 V) (g : stabTil V₀ V) (n : ℕ) :
@@ -230,7 +223,7 @@ theorem Hyp125.isElemAbelian {D : Data G} {V₀ V : Subgroup G} (h : Hyp125 D V�
   h.pairFacts.elemAbelian
 
 theorem Hyp125.inCalV {D : Data G} {V₀ V : Subgroup G} (h : Hyp125 D V₀ V) : InCalV D.M V :=
-  hyp123_inCalV h.1
+  inCalV_of_hyp123 h.1
 
 theorem Hyp125.normalizer_eq {D : Data G} {V₀ V : Subgroup G} (h : Hyp125 D V₀ V) :
     normalizer (V : Set G) = D.M :=
@@ -241,5 +234,111 @@ theorem Hyp125.mBarGT_iff_lt_mBar {D : Data G} {V₀ V : Subgroup G} (h : Hyp125
   h.pairFacts.mBarGT_iff_lt_mBar n
 
 end Hyp125Facts
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.Quasithin
+open CFSG.Open
+open Subgroup
+open CFSG.LocalAnalysis.UniquenessCase.UC22
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+public theorem s15_13A_le_T {D : Data G} {V₀ V : Subgroup G} (h : Hyp125 D V₀ V) : V ≤ D.T := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have hS : CFSG.Quasithin.IsSylowIn 2 D.T D.M :=
+    CFSG.ABGLocalTools.isSylowOf_iff.1 D.sylowM
+  have hN : (V.subgroupOf D.M).Normal :=
+    (Subgroup.normal_subgroupOf_iff_le_normalizer h.pairFacts.le_M).mpr
+      h.pairFacts.le_normalizer
+  exact hS.le_of_normal h.pairFacts.le_M hN h.isElemAbelian.isPGroup
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.Quasithin
+open CFSG.Open
+open Subgroup
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem s16c167_fixV_actTil {V : Subgroup G} (hV : IsElemAbelian 2 V) {m : G}
+    (hm : m ∈ stabTil (⊥ : Subgroup G) V) :
+    fixV (Subgroup.zpowers (actTil ⊥ V hV ⟨m, hm⟩)) =
+      imgTil ⊥ V hV (V ⊓ centralizer ({m} : Set G)) := by
+  ext q
+  obtain ⟨x, rfl⟩ := mkTil_surjective ⊥ V hV q
+  rw [ASVolI.ChH.mem_fixV_zpowers, actTil_mk, mem_imgTil]
+  constructor
+  · intro h
+    rw [mkTil_eq_iff, actStab_apply_val, Subgroup.mem_bot] at h
+    refine ⟨x, ⟨x.val_mem, ?_⟩, rfl⟩
+    have h2 : m * x.val * m⁻¹ = x.val := mul_inv_eq_one.1 h
+    have h4 : m * x.val = x.val * m := mul_inv_eq_iff_eq_mul.1 h2
+    show ∀ h' ∈ ({m} : Set G), h' * x.val = x.val * h'
+    intro h' hh
+    rw [Set.mem_singleton_iff] at hh
+    subst hh
+    exact h4
+  · rintro ⟨y, hy, hyx⟩
+    have hyx' : y = x := s16c167_mkTil_bot_injective hV hyx
+    rw [hyx'] at hy
+    have hyC : x.val ∈ centralizer ({m} : Set G) := (Subgroup.mem_inf.1 hy).2
+    rw [mkTil_eq_iff, actStab_apply_val, Subgroup.mem_bot]
+    have h4 : m * x.val = x.val * m := (Subgroup.mem_centralizer_iff.1 hyC) m (by simp)
+    have h5 : m * x.val * m⁻¹ = x.val := mul_inv_eq_iff_eq_mul.2 h4
+    rw [h5, mul_inv_cancel]
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+public lemma s16e_two_isIrrOn_map {W : Type} [CommGroup W] {A : Subgroup (MulAut W)}
+    {n : MulAut W} (hn : ∀ a ∈ A, n * a * n⁻¹ ∈ A) (hni : ∀ a ∈ A, n⁻¹ * a * n ∈ A)
+    {J : Subgroup W} (hJ : IsIrrOn A J ⊥) : IsIrrOn A (J.map n.toMonoidHom) ⊥ := by
+  have hcomp : (n⁻¹).toMonoidHom.comp n.toMonoidHom = MonoidHom.id W := by ext w; simp
+  have hcomp' : n.toMonoidHom.comp (n⁻¹).toMonoidHom = MonoidHom.id W := by ext w; simp
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · rw [bot_lt_iff_ne_bot]
+    intro h0
+    have h1 : J = ⊥ := by
+      have h2 := congrArg (Subgroup.map (n⁻¹).toMonoidHom) h0
+      rw [Subgroup.map_map, hcomp, Subgroup.map_id, Subgroup.map_bot] at h2
+      exact h2
+    exact hJ.1.ne' h1
+  · intro a ha u hu
+    obtain ⟨j, hj, rfl⟩ := Subgroup.mem_map.1 hu
+    have hb : n⁻¹ * a * n ∈ A := hni a ha
+    exact Subgroup.mem_map.2
+      ⟨(n⁻¹ * a * n) j, hJ.2.1 _ hb j hj, by simp [MulAut.mul_apply]⟩
+  · intro a _ u hu
+    rw [Subgroup.mem_bot] at hu ⊢
+    rw [hu, map_one]
+  · intro K hK _ hKle
+    set K' : Subgroup W := K.map (n⁻¹).toMonoidHom with hK'
+    have hK'le : K' ≤ J := by
+      have h := Subgroup.map_mono (f := (n⁻¹).toMonoidHom) hKle
+      rw [Subgroup.map_map, hcomp, Subgroup.map_id] at h
+      rw [hK']
+      exact h
+    have hK'stab : StableUnder A K' := by
+      intro a ha u hu
+      obtain ⟨k, hk, rfl⟩ := Subgroup.mem_map.1 hu
+      have hb : n * a * n⁻¹ ∈ A := hn a ha
+      exact Subgroup.mem_map.2
+        ⟨(n * a * n⁻¹) k, hK _ hb k hk, by simp [MulAut.mul_apply]⟩
+    rcases hJ.2.2.2 K' hK'stab bot_le hK'le with h0 | hjeq
+    · left
+      have h1 := congrArg (Subgroup.map n.toMonoidHom) h0
+      rw [hK', Subgroup.map_map, hcomp', Subgroup.map_id, Subgroup.map_bot] at h1
+      exact h1
+    · right
+      have h1 := congrArg (Subgroup.map n.toMonoidHom) hjeq
+      rw [hK', Subgroup.map_map, hcomp', Subgroup.map_id] at h1
+      exact h1
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

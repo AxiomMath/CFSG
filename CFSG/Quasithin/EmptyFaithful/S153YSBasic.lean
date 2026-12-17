@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesConfining
 public import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.C5Counting
 public import CFSG.Quasithin.Background.C1GNBlocks
 public import CFSG.Quasithin.Background.TwoReduced
+import CFSG.Shared.FeitThompson.OddOrderTheorem_9
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -27,55 +29,6 @@ structure S3Hyp [Finite G] (I T T₀ : Subgroup G) : Prop where
     I ⊓ Subgroup.normalizer (C : Set G) ≤ T₀
   relV : (pCoreOf 2 I).relIndex T₀ = 2
 
-theorem normalizer_le_normalizer_centerOf' (X : Subgroup G) :
-    Subgroup.normalizer (X : Set G) ≤ Subgroup.normalizer (centerOf X : Set G) := by
-  have key : ∀ g ∈ Subgroup.normalizer (X : Set G), ∀ z ∈ centerOf X, g * z * g⁻¹ ∈ centerOf X := by
-    intro g hg z hz
-    refine ⟨(Subgroup.mem_normalizer_iff.1 hg z).1 hz.1, Subgroup.mem_centralizer_iff.2 fun y hy => ?_⟩
-    have hy' : g⁻¹ * y * g ∈ X := by
-      have := (Subgroup.mem_normalizer_iff.1 (inv_mem hg) y).1 hy
-      simpa using this
-    have hc : (g⁻¹ * y * g) * z = z * (g⁻¹ * y * g) := Subgroup.mem_centralizer_iff.1 hz.2 _ hy'
-    calc y * (g * z * g⁻¹) = g * ((g⁻¹ * y * g) * z) * g⁻¹ := by group
-      _ = g * (z * (g⁻¹ * y * g)) * g⁻¹ := by rw [hc]
-      _ = (g * z * g⁻¹) * y := by group
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro z
-  exact ⟨key g hg z, fun hz => by simpa [mul_assoc] using key g⁻¹ (inv_mem hg) _ hz⟩
-
-theorem centerOf_ne_bot_of_pGroup [Finite G] {P : Subgroup G} (hP : IsPGroup 2 P) (hP1 : P ≠ ⊥) :
-    centerOf P ≠ ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Nontrivial ↥P := (Subgroup.nontrivial_iff_ne_bot P).mpr hP1
-  have := hP.center_nontrivial
-  obtain ⟨z, hz⟩ := exists_ne (1 : ↥(Subgroup.center ↥P))
-  intro h
-  apply hz
-  have hzc : ((z : ↥P) : G) ∈ centerOf P := by
-    refine ⟨(z : ↥P).2, Subgroup.mem_centralizer_iff.2 fun y hy => ?_⟩
-    have := Subgroup.mem_center_iff.1 z.2 ⟨y, hy⟩
-    exact congrArg Subtype.val this
-  rw [h] at hzc
-  have : ((z : ↥P) : G) = 1 := Subgroup.mem_bot.1 hzc
-  apply Subtype.ext
-  apply Subtype.ext
-  simpa using this
-
-
-theorem isSolvable_of_isCyclic_sylow_two' {K : Type*} [Group K] [Finite K] (P : Sylow 2 K)
-    (hP : IsCyclic P) : Group.IsSolvable K := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨-, -, -, ⟨hnormal, hodd, hindex, -⟩, -⟩ := CFSG.cyclic_sylow_normal_odd_complement P hP
-  have hs1 : Group.IsSolvable (CFSG.pPrimeCore 2 K) := CFSG.FeitThompson.isSolvable_of_odd_natCard _ hodd
-  have : (CFSG.pPrimeCore 2 K).Normal := hnormal
-  have hs2 : Group.IsSolvable (K ⧸ CFSG.pPrimeCore 2 K) := by
-    obtain ⟨n, hn⟩ := P.isPGroup.exists_card_eq
-    have hq : IsPGroup 2 (K ⧸ CFSG.pPrimeCore 2 K) :=
-      IsPGroup.of_card (n := n) (by rw [← Subgroup.index_eq_card, hindex, hn])
-    have := hq.isNilpotent
-    infer_instance
-  exact Group.isSolvable_of_subgroup_quotient (CFSG.pPrimeCore 2 K)
 
 namespace S3Hyp
 
@@ -97,8 +50,8 @@ theorem normalizer_T₀_le : I ⊓ Subgroup.normalizer (T₀ : Set G) ≤ T₀ :
   have hc : centerOf T₀ ≠ ⊥ := centerOf_ne_bot_of_pGroup h.sylow.isPGroup h.T₀_ne_bot
   have hle : centerOf T₀ ≤ T₀ := inf_le_left
   have hTN : T ≤ Subgroup.normalizer (centerOf T₀ : Set G) :=
-    h.T_le_normalizer.trans (normalizer_le_normalizer_centerOf' T₀)
-  exact (inf_le_inf_left I (normalizer_le_normalizer_centerOf' T₀)).trans (h.star _ hle hc hTN)
+    h.T_le_normalizer.trans (H13.normalizer_le_normalizer_centerOf_self T₀)
+  exact (inf_le_inf_left I (H13.normalizer_le_normalizer_centerOf_self T₀)).trans (h.star _ hle hc hTN)
 
 
 theorem isSolvable : Group.IsSolvable ↥I := by
@@ -154,7 +107,7 @@ theorem isSolvable : Group.IsSolvable ↥I := by
   have hcyc : IsCyclic ↥P := by
     have hc : Nat.card ↥P = 2 := hP₀card
     exact isCyclic_of_prime_card (p := 2) hc
-  have hQs : Group.IsSolvable (↥I ⧸ V.subgroupOf I) := isSolvable_of_isCyclic_sylow_two' P hcyc
+  have hQs : Group.IsSolvable (↥I ⧸ V.subgroupOf I) := ComponentClassification.Asc75T4.RankOne.isSolvable_of_isCyclic_sylow P hcyc
   exact Group.isSolvable_of_subgroup_quotient (V.subgroupOf I)
 
 end S3Hyp

@@ -80,8 +80,8 @@ theorem nu_card_H_le (I : In81) (hst : d.Stage7 v) {p f : ℕ} (hp : p.Prime) (h
   have hUS : padicValNat 2 (Nat.card (h.U81 v)) ≤ padicValNat 2 (Nat.card h.S) + 1 := by
     have hle : Nat.card (h.U81 v) ≤ 2 * Nat.card h.S := by
       let g : h.S × Bool → h.U81 v := fun x => cond x.2
-        ⟨(x.1 : H) * v, mul_mem (mem_sup_left x.1.2) (mem_sup_right (mem_zpowers v))⟩
-        ⟨(x.1 : H), mem_sup_left x.1.2⟩
+        ⟨(x.1 : H) * v, mul_mem (Subgroup.mem_sup_left x.1.2) (Subgroup.mem_sup_right (mem_zpowers v))⟩
+        ⟨(x.1 : H), Subgroup.mem_sup_left x.1.2⟩
       have hg : Function.Surjective g := by
         rintro ⟨u, hu⟩
         rcases mem_U_cases hst.isV hu with hS | ⟨s, hs, rfl⟩
@@ -147,7 +147,7 @@ theorem nu_card_H_le (I : In81) (hst : d.Stage7 v) {p f : ℕ} (hp : p.Prime) (h
       multiplicity 2 (Nat.card (↥h.J ⧸ pPrimeCore 2 ↥h.J)) := by
     rw [card_eq_card_quotient_mul_card_subgroup (pPrimeCore 2 ↥h.J),
       Nat.multiplicity_mul (p := 2) Nat.card_pos.ne' Nat.card_pos.ne',
-      multiplicity_eq_zero_of_not_dvd (Nat.not_even_iff_odd.mpr OddQuot.odd_card_pPrimeCore ∘
+      multiplicity_eq_zero_of_not_dvd (Nat.not_even_iff_odd.mpr Burgoyne.C.odd_card_pPrimeCore ∘
         even_iff_two_dvd.mpr), add_zero]
   have hD : multiplicity 2 (Nat.card h.D) ≤ multiplicity 2 (Nat.card h.J) := by
     simpa only [Nat.padicValNat_def] using X10CV.nu_le_of_le 2 inf_le_right (X := h.D) (Y := h.J)

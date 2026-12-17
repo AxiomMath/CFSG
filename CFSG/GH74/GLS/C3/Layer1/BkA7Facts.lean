@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.C3.Layer1.BkS4A7
 public import CFSG.GH74.GLS.C3.Layer1.BackAction
 public import CFSG.LieType.SteinbergBRSmallAltSylow
 public import CFSG.GH74.GLS.C3.Layer1.BkS4Prelim
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -37,7 +38,7 @@ theorem exists_conj_model {X : Subgroup (alternatingGroup (Fin 7))} (hX : Nat.ca
   have hsyl : ∀ Y : Subgroup (alternatingGroup (Fin 7)), Nat.card ↥Y = 8 →
       Nat.card ↥Y = 2 ^ (Nat.card (alternatingGroup (Fin 7))).factorization 2 := by
     intro Y hY
-    rw [hY, hA, factorization_twentyFiveTwenty]
+    rw [hY, hA, factorization_two_2520]
     norm_num
   let SY : Sylow 2 (alternatingGroup (Fin 7)) :=
     Sylow.ofCard (finSubgroup a7P a7P_mul a7P_inv a7P_one) (hsyl _ hcardY)
@@ -186,7 +187,7 @@ theorem inf_embeds_alt7 {G : Type} [Group G] [Finite G] {T K : Subgroup G} (hT2 
     have h2 : Subgroup.inclusion (inf_le_right : T ⊓ K ≤ K) p ∈ pPrimeCore 2 ↥K :=
       (QuotientGroup.eq_one_iff _).1 h1
     have h3 : ((p : G)) ∈ T ⊓ pPrimeCoreOf 2 K :=
-      ⟨p.2.1, Setup91.mem_pPrimeCoreOf_iff.2 ⟨p.2.2, h2⟩⟩
+      ⟨p.2.1, Bg.Iii2.mem_pPrimeCoreOf_iff.2 ⟨p.2.2, h2⟩⟩
     rw [Setup91.inf_pPrimeCoreOf_eq_bot K hT2, Subgroup.mem_bot] at h3
     exact Subgroup.mem_bot.2 (Subtype.ext h3)
   · have hinj : Function.Injective (e7.toMonoidHom.comp ((QuotientGroup.mk' (pPrimeCore 2 ↥K)).comp
@@ -200,7 +201,7 @@ theorem inf_embeds_alt7 {G : Type} [Group G] [Finite G] {T K : Subgroup G} (hT2 
       have h2 : Subgroup.inclusion (inf_le_right : T ⊓ K ≤ K) p ∈ pPrimeCore 2 ↥K :=
         (QuotientGroup.eq_one_iff _).1 h1
       have h3 : ((p : G)) ∈ T ⊓ pPrimeCoreOf 2 K :=
-        ⟨p.2.1, Setup91.mem_pPrimeCoreOf_iff.2 ⟨p.2.2, h2⟩⟩
+        ⟨p.2.1, Bg.Iii2.mem_pPrimeCoreOf_iff.2 ⟨p.2.2, h2⟩⟩
       rw [Setup91.inf_pPrimeCoreOf_eq_bot K hT2, Subgroup.mem_bot] at h3
       exact Subgroup.mem_bot.2 (Subtype.ext h3)
     have hPcard : Nat.card ↥(T ⊓ K) = 8 := by

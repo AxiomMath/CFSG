@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.StandardType.GGKGroupFusionFlatBasic
 public import CFSG.LocalAnalysis.StandardType.GGKGroupFusionAltDefining
 public import CFSG.LocalAnalysis.StandardType.GGKGroupFusionAltFamily
 public import CFSG.LocalAnalysis.StandardType.GGKGroupFusionSeitz
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -97,7 +100,7 @@ theorem ggKGroupFusionAtFlat_alternating_of (hNM : GGAltNotMarkedInput) :
       by_contra h
       push Not at h
       exact h5 ⟨⟨fun a b => e5.symm.injective (by rw [map_mul, map_mul]; exact h _ _)⟩⟩
-    have hZ := ggCenter_eq_bot_of_simple hnabC
+    have hZ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnabC
     exact ⟨((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).trans e5⟩
   ·
     exfalso
@@ -110,7 +113,7 @@ theorem ggKGroupFusionAtFlat_alternating_of (hNM : GGAltNotMarkedInput) :
       rw [Subgroup.inf_subgroupOf_left]
       exact hKn.subgroupOf H
     have hLcH : IsComponentOf L H :=
-      ⟨hLH, ggIsSubnormal_trans hLc.2.1 (ggIsSubnormal_of_normal inf_le_left hnorm), hLc.2.2⟩
+      ⟨hLH, IsSubnormal.trans hLc.2.1 (ggIsSubnormal_of_normal inf_le_left hnorm), hLc.2.2⟩
     have hL1 := ggIsComponentOf_subgroupOf hLcH (le_refl H)
     rw [Subgroup.subgroupOf_self] at hL1
     set π := QuotientGroup.mk' (CFSG.pCore 2 ↥H) with hπ

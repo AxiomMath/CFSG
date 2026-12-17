@@ -330,12 +330,12 @@ theorem census_of_censusOKW2 {ps : List ℕ} {allowPW allowInX allowU : Bool}
         simp only [Bool.or_eq_true] at h2
         rw [SetLike.mem_coe]
         rcases h2 with h2 | h2
-        · exact mem_sup_left (hmemN i hi hbk h2)
+        · exact Subgroup.mem_sup_left (hmemN i hi hbk h2)
         · have hm := hmemN i hi (rep_compA hr hbk) h2
           rw [show permOfArr n nodes[nodes[i]!.children[p]!]!.basis[k]! =
               (permOfArr n cS.pts[p]!)⁻¹ * (permOfArr n cS.pts[p]! *
                 permOfArr n nodes[nodes[i]!.children[p]!]!.basis[k]!) by group]
-          exact mul_mem (mem_sup_right (inv_mem (mem_zpowers _))) (mem_sup_left hm)
+          exact mul_mem (Subgroup.mem_sup_right (inv_mem (mem_zpowers _))) (Subgroup.mem_sup_left hm)
       · rw [nodeSub, closure_le]
         rintro _ ⟨k, hk, rfl⟩
         exact hmemN _ hj (rep_of_validA (hbasis i hi k hk)) (allLt_spec hib hk)

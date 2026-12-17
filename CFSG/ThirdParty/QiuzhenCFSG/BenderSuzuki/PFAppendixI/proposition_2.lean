@@ -4,6 +4,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixI.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection2.EndFieldRep
 public import Mathlib.RingTheory.SimpleModule.Rank
 public import Mathlib.GroupTheory.SpecificGroups.Cyclic.Basic
+import CFSG.Mathlib.Algebra.Star.SelfAdjoint
 
 namespace CFSG
 end CFSG
@@ -506,46 +507,6 @@ public theorem peterfalvi_appendixI_proposition_2_b_semilinear
   apply q0_add.injective
   rw [hcoord_left, hcoord_rhs]
 
-private theorem appendixI_prop2_b_semilinear_unique
-    {G F U : Type*} [Group G] [Field F] [Group U]
-    (Q0 : Subgroup G) (q0_add : Q0 ≃* Multiplicative F)
-    (u_add : U →* (Q0 ≃* Q0)) (s : Q0) (hs : (s : G) ≠ 1)
-    (u : U) (σ τ : F ≃+* F)
-    (hσ : ∀ lambda : F, ∀ x : Q0,
-      u_add u (q0_add.symm
-        (Multiplicative.ofAdd (lambda * Multiplicative.toAdd (q0_add x)))) =
-      q0_add.symm
-        (Multiplicative.ofAdd (σ lambda * Multiplicative.toAdd (q0_add (u_add u x)))))
-    (hτ : ∀ lambda : F, ∀ x : Q0,
-      u_add u (q0_add.symm
-        (Multiplicative.ofAdd (lambda * Multiplicative.toAdd (q0_add x)))) =
-      q0_add.symm
-        (Multiplicative.ofAdd (τ lambda * Multiplicative.toAdd (q0_add (u_add u x))))) :
-    σ = τ := by
-  ext lambda
-  have hs_ne_q0 : s ≠ 1 := by
-    intro hsone
-    exact hs (congrArg Subtype.val hsone)
-  have hus_ne_q0 : u_add u s ≠ 1 := by
-    intro husone
-    apply hs_ne_q0
-    apply (u_add u).injective
-    simpa using husone
-  have hus_ne_zero : Multiplicative.toAdd (q0_add (u_add u s)) ≠ 0 := by
-    intro huszero
-    have husone : u_add u s = 1 := by
-      apply q0_add.injective
-      simpa using toAdd_eq_zero.mp huszero
-    exact hus_ne_q0 husone
-  have hcoordQ0 := (hσ lambda s).symm.trans (hτ lambda s)
-  have hcoordMul := congrArg q0_add hcoordQ0
-  have hcoord := congrArg Multiplicative.toAdd hcoordMul
-  have hprod :
-      σ lambda * Multiplicative.toAdd (q0_add (u_add u s)) =
-        τ lambda * Multiplicative.toAdd (q0_add (u_add u s)) := by
-    simpa using hcoord
-  exact mul_right_cancel₀ hus_ne_zero hprod
-
 public theorem peterfalvi_appendixI_proposition_2_b_per_element
     {G F U : Type*} [Group G] [Field F] [Finite F] [Group U]
     (Q0 : Subgroup G) (q0_add : Q0 ≃* Multiplicative F)
@@ -625,12 +586,12 @@ public theorem peterfalvi_appendixI_proposition_2_b_semilinear_hom
           (σ u lambda * Multiplicative.toAdd (q0_add (u_add u x)))) :=
     Classical.choose_spec (hsemilinear u)
   have hσ_one : σ 1 = 1 := by
-    apply appendixI_prop2_b_semilinear_unique Q0 q0_add u_add s hs 1
+    apply claim3_appendixI_semilinear_unique Q0 q0_add u_add s hs 1
     · exact hσ 1
     · intro lambda x
       simp
   have hσ_mul (u v : U) : σ (u * v) = σ u * σ v := by
-    apply appendixI_prop2_b_semilinear_unique Q0 q0_add u_add s hs (u * v)
+    apply claim3_appendixI_semilinear_unique Q0 q0_add u_add s hs (u * v)
     · exact hσ (u * v)
     · intro lambda x
       calc
@@ -709,12 +670,12 @@ public theorem peterfalvi_appendixI_proposition_2_b_stabilizer_range_isomorphism
         (Multiplicative.ofAdd (σ u lambda * Multiplicative.toAdd (q0_add (u_add u x)))) :=
     Classical.choose_spec (hsemilinear u)
   have hσ_one : σ 1 = 1 := by
-    apply appendixI_prop2_b_semilinear_unique Q0 q0_add u_add s hs 1
+    apply claim3_appendixI_semilinear_unique Q0 q0_add u_add s hs 1
     · exact hσ 1
     · intro lambda x
       simp
   have hσ_mul (u v : U) : σ (u * v) = σ u * σ v := by
-    apply appendixI_prop2_b_semilinear_unique Q0 q0_add u_add s hs (u * v)
+    apply claim3_appendixI_semilinear_unique Q0 q0_add u_add s hs (u * v)
     · exact hσ (u * v)
     · intro lambda x
       calc

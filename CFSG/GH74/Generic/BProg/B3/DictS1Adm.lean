@@ -113,7 +113,7 @@ theorem isAdmPair_of_splitAt_three {F' : Type} [Field F'] [Finite F'] {x y : G} 
   have hSx : centralizer ({xbar x} : Set (CentralizerBar x)) ⊓ imgBar x K = imgBar x K :=
     inf_eq_right.2 fun g _ => Subgroup.mem_centralizer_singleton_iff.2 (xbar_comm x g)
   have hSpc : IsPCompIn 2 (imgBar x K) (imgBar x K) := by
-    have hO := pPrimeCore_eq_bot_of_quasisimple hSq hSZ
+    have hO := OddStandard.GlueAlt.pPrimeCore_eq_bot_of_card_center_two hSq hSZ
     refine ⟨le_rfl, ?_⟩
     rw [Subgroup.subgroupOf_self]
     exact isPComponent_of_pPrimeCore_eq_bot hO inferInstance

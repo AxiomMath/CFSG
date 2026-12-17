@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch6Hyperplane
 public import CFSG.Quasithin.Background.E6Thirteen
 public import CFSG.Quasithin.Vol2.Ch6Offender
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -132,12 +134,6 @@ theorem rkIdx_eq_of_card {W : Type*} [Group W] [Finite W] {k m : ℕ}
 
 variable {G : Type} [Group G] [Finite G] {T M L V : Subgroup G} {n : ℕ}
 
-omit [Finite G] in
-theorem card_mul_relIndex_of_le {U V : Subgroup G} (hUV : U ≤ V) :
-    Nat.card U * U.relIndex V = Nat.card V := by
-  have h := Subgroup.card_mul_index (U.subgroupOf V)
-  rwa [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hUV).toEquiv] at h
-
 namespace Hyp611Nat
 
 theorem exists_hyperplane_normalized (h : Hyp611Nat G T M L V n) :
@@ -203,7 +199,7 @@ theorem exists_hyperplane_normalized (h : Hyp611Nat G T M L V n) :
         Multiplicative.toAdd (D.E ⟨t * x * t⁻¹, hx'⟩) := by
     intro hx hx'
     have e : conjAct V ⟨t, htN⟩ ⟨x, hx⟩ = ⟨t * x * t⁻¹, hx'⟩ :=
-      Subtype.ext (by rw [conjAct_apply_coe])
+      Subtype.ext (by rw [Ch4.G2Ru.conjAct_apply_coe])
     change D.conj ⟨t, htN⟩ _ = _
     rw [D.conj_apply, e]
   constructor
@@ -232,7 +228,7 @@ theorem exists_conj_hyperplane (h : Hyp611Nat G T M L V n) {U U₀ : Subgroup G}
         Multiplicative.toAdd (D.E ⟨(l : G) * x * (l : G)⁻¹, hx'⟩) := by
     intro x hx hx'
     have e : conjAct V ⟨l, hlN⟩ ⟨x, hx⟩ = ⟨(l : G) * x * (l : G)⁻¹, hx'⟩ :=
-      Subtype.ext (by rw [conjAct_apply_coe])
+      Subtype.ext (by rw [Ch4.G2Ru.conjAct_apply_coe])
     rw [← hl, ← D.conj_eq_rho, D.conj_apply, e]
   ext x
   rw [mem_conjSubgroup_iff]
@@ -250,10 +246,6 @@ theorem exists_conj_hyperplane (h : Hyp611Nat G T M L V n) {U U₀ : Subgroup G}
     rw [key x hxV hx', D.toAdd_mem_addSub]
     exact hx
 
-omit [Finite G] in
-theorem twoPrimeResidual_le_self (X : Subgroup G) : twoPrimeResidual X ≤ X :=
-  iInf₂_le X ⟨le_rfl, Subgroup.le_normalizer, by simp⟩
-
 theorem two_le_rParam (h311 : Theorem311Stmt) (h432 : Stmt4_3_2) (h : Hyp611Nat G T M L V n) :
     (2 : ℕ∞) ≤ rParam V := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -261,7 +253,7 @@ theorem two_le_rParam (h311 : Theorem311Stmt) (h432 : Stmt4_3_2) (h : Hyp611Nat 
   obtain ⟨U₀, hU₀V, hU₀, hTU₀⟩ := h.exists_hyperplane_normalized
   have hVcard : Nat.card V = 2 ^ n * 2 ^ n := h.natural.card_eq
   have hU₀card : Nat.card U₀ * 2 = 2 ^ n * 2 ^ n := by
-    have := card_mul_relIndex_of_le hU₀V
+    have := card_mul_relIndex' hU₀V
     rw [hU₀, hVcard] at this
     exact this
   have h4 : 4 ≤ 2 ^ n :=
@@ -285,7 +277,7 @@ theorem two_le_rParam (h311 : Theorem311Stmt) (h432 : Stmt4_3_2) (h : Hyp611Nat 
     have := (Subgroup.card_le_of_le hsub).trans hle
     nlinarith
   have hres : twoPrimeResidual (M ⊓ Subgroup.centralizer (U₀ : Set G)) ≤
-      M ⊓ Subgroup.centralizer (V : Set G) := (twoPrimeResidual_le_self _).trans hCM
+      M ⊓ Subgroup.centralizer (V : Set G) := (E6.E68Proof.twoPrimeResidual_le_self _).trans hCM
   have hCU₀M := E6.e6_13 h311 hE hU₀V hU₀1 hres hTU₀
   have hCU₀N : Subgroup.centralizer (U₀ : Set G) ≤ Subgroup.normalizer (V : Set G) :=
     fun c hc => (h.normalizer_le hU₀1 hU₀V ⟨hCU₀M hc, Subgroup.centralizer_le_normalizer _ hc⟩).2
@@ -390,7 +382,7 @@ theorem mParam_autI (h : Hyp611Nat G T M L V n) (hV : IsElemAbelian 2 V) {X : Su
   obtain ⟨v, hv, hle⟩ := h.exists_line
   have hAv : h.data.rho ℓ ∈ sl2Stab v := hle (Subgroup.mem_map.mpr ⟨ℓ, hℓ, rfl⟩)
   have hA2 : h.data.rho ℓ ^ 2 = 1 := by
-    obtain ⟨B, hB⟩ := exists_sl2_mulVec_single v hv
+    obtain ⟨B, hB⟩ := irrH_exists_sl2 v hv
     obtain ⟨b, hb⟩ := (mem_sl2Stab_iff hB _).mp hAv
     rw [hb]
     have hX2 : sl2X b * sl2X b = (1 : Matrix.SpecialLinearGroup (Fin 2) h.data.K) := by
@@ -460,7 +452,7 @@ theorem mQuot_conj_eq (h : Hyp611Nat G T M L V n) (hs : ∀ hV : IsElemAbelian 2
   set P := conjSubgroup V g with hP
   have hPe : IsElemAbelian 2 P := E3.isElemAbelian_conjSubgroup hV g
   have hPcard : Nat.card P = 2 ^ (n + n) := by
-    rw [hP, E3.card_conjSubgroup, pow_add]
+    rw [hP, S153E.card_conjSubgroup153, pow_add]
     exact h.natural.card_eq
   have hrel : (P ⊓ Subgroup.centralizer (V : Set G)).relIndex P ∣ 2 ^ (n + n) := by
     rw [← hPcard]
@@ -476,13 +468,13 @@ theorem mQuot_conj_eq (h : Hyp611Nat G T M L V n) (hs : ∀ hV : IsElemAbelian 2
       E6.isSylowIn_of_le ⟨le_top, h.sylow.1, by rw [Subgroup.relIndex_top_right]; exact h.sylow.2⟩
         h.toHyp611.T_le_normalizer le_top
     obtain ⟨y, hyN, hyT⟩ := exists_conj_le_of_isSylowTwoOf hTsyl hgN
-      (B2F.isPGroup_of_isElemAbelian hPe)
+      (G92.isPGroup_two_of_elem hPe)
     set A := cjSub y P with hA
     have hAe : IsElemAbelian 2 A := by
       refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, fun a ha => ?_⟩
       · have ha := mem_cjSub.mp a.2
         have hb := mem_cjSub.mp b.2
-        have hab := B2F.isElemAbelian_comm hPe ha hb
+        have hab := LocalAnalysis.RankThreeTheoremC.parity_comm hPe ha hb
         calc (a : G) * b = y * ((y⁻¹ * a * y) * (y⁻¹ * b * y)) * y⁻¹ := by group
           _ = y * ((y⁻¹ * b * y) * (y⁻¹ * a * y)) * y⁻¹ := by rw [hab]
           _ = b * a := by group
@@ -509,7 +501,7 @@ theorem mQuot_conj_eq (h : Hyp611Nat G T M L V n) (hs : ∀ hV : IsElemAbelian 2
         simp only at h1
         have h2 := congrArg (fun z => y * z * y⁻¹) h1
         simpa [mul_assoc] using h2
-    have h1 := card_mul_relIndex_of_le (inf_le_left : P ⊓ Subgroup.centralizer (V : Set G) ≤ P)
+    have h1 := card_mul_relIndex' (inf_le_left : P ⊓ Subgroup.centralizer (V : Set G) ≤ P)
     rw [hj] at h1
     have hpos : 0 < Nat.card ↥(P ⊓ Subgroup.centralizer (V : Set G)) := Nat.card_pos
     have h2 : Nat.card ↥(P ⊓ Subgroup.centralizer (V : Set G)) * 2 ^ j ≤

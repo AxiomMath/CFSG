@@ -1,7 +1,9 @@
 module
 
-public import Certificates.Certificate55112
 public import CFSG.ClassicalInvolution.SmallCases.Sporadic.M12
+import Certificates.Kernel.SmallSpor.M12QGlue
+import Certificates.Kernel.SporSch.Mathieu.M12Facts
+public import Certificates.Data.ExitTwoM12
 
 public section
 
@@ -32,12 +34,6 @@ theorem qL_length (b : Bool) : (qL b).length = 8 := by
 theorem qL_one (b : Bool) : (1 : Equiv.Perm (Fin 12)) ∈ qL b := by
   cases b <;> simp [qL, quatL0, quatL1, q8List]
 
-theorem gens_mem : ∀ g ∈ [m12gA, m12gB], g ∈ NativeSporadic.M12 := by
-  intro g hg
-  rcases List.mem_pair.1 hg with rfl | rfl
-  · exact m12a.2
-  · exact m12b.2
-
 theorem rep1_mem : m12Rep1 ∈ NativeSporadic.M12 := by
   rw [← m12Certificate_originalSubgroup]
   exact m12_rep_data1.1
@@ -59,21 +55,21 @@ theorem mem_enum1_iff
     g ∈ enumerationTab m12CentQ1 ↔ g ∈ NativeSporadic.M12 ∧ g * m12Rep1 = m12Rep1 * g := by
   have h : centralizerIn m12Certificate.originalSubgroup m12Rep1 = m12CentQ1.originalSubgroup :=
     m12_cover_and_centralizers.2 (m12Rep1, m12CentQ1.originalSubgroup) (by simp)
-  rw [mem_enumerationTab_iff m12CentQ1 m12_oddcore_cent1.1, ← h, mem_centralizerIn,
+  rw [mem_enumerationTab_iff m12CentQ1 CertificateChecks.KernelSporSch.M12OC.cent1.1, ← h, mem_centralizerIn,
     m12Certificate_originalSubgroup]
 
 section Checks
 
 theorem qL_mul {b : Bool} {x y : Equiv.Perm (Fin 12)} (hx : x ∈ qL b) (hy : y ∈ qL b) :
     x * y ∈ qL b := by
-  have h := Certificates.certificate55112.2.1
+  have h := CertificateChecks.KernelSmallSpor.M12Q.check55112.2.1
   simp only [chkClosed, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq] at h
   cases b
   · exact h.1.1.1 x hx y hy
   · exact h.1.1.2 x hx y hy
 
 theorem qL_inv {b : Bool} {x : Equiv.Perm (Fin 12)} (hx : x ∈ qL b) : x⁻¹ ∈ qL b := by
-  have h := Certificates.certificate55112.2.1
+  have h := CertificateChecks.KernelSmallSpor.M12Q.check55112.2.1
   simp only [chkClosed, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq] at h
   cases b
   · exact h.1.2 x hx
@@ -90,7 +86,7 @@ theorem q8L_mem {b : Bool} {i j x : Equiv.Perm (Fin 12)} (hi : i ∈ qL b) (hj :
 
 theorem qL_meet {x : Equiv.Perm (Fin 12)} (h0 : x ∈ qL false) (h1 : x ∈ qL true) :
     x = 1 ∨ x = m12Rep1 := by
-  have h := Certificates.certificate55112.2.2.2.2.2.2
+  have h := CertificateChecks.KernelSmallSpor.M12Q.check55112.2.2.2.2.2.2
   simp only [chkMeet, Bool.and_eq_true, List.all_eq_true, Bool.or_eq_true, Bool.not_eq_true',
     decide_eq_false_iff_not, decide_eq_true_eq] at h
   rcases h.1.1 x h0 with (h2 | h2) | h2
@@ -99,13 +95,13 @@ theorem qL_meet {x : Equiv.Perm (Fin 12)} (h0 : x ∈ qL false) (h1 : x ∈ qL t
   · exact Or.inr h2
 
 theorem beta_lists : (∀ x ∈ betaL0 (), x ∈ quatL1 ()) ∧ ∀ x ∈ betaL1 (), x ∈ quatL0 () := by
-  have h := Certificates.certificate55112.2.2.2.2.1
+  have h := CertificateChecks.KernelSmallSpor.M12Q.check55112.2.2.2.2.1
   simp only [chkBeta, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq] at h
   exact h
 
 theorem qL_memC {b : Bool} {x : Equiv.Perm (Fin 12)} (hx : x ∈ qL b) :
     x ∈ NativeSporadic.M12 ∧ x * m12Rep1 = m12Rep1 * x := by
-  have h := Certificates.certificate55112.1
+  have h := CertificateChecks.KernelSmallSpor.M12Q.check55112.1
   simp only [chkMemC, List.all_eq_true, decide_eq_true_eq] at h
   refine mem_enum1_iff.1 (h x (List.mem_append.2 ?_))
   cases b
@@ -114,7 +110,7 @@ theorem qL_memC {b : Bool} {x : Equiv.Perm (Fin 12)} (hx : x ∈ qL b) :
 
 theorem qL_conj {b : Bool} {g x : Equiv.Perm (Fin 12)} (hg : g ∈ NativeSporadic.M12)
     (hgc : g * m12Rep1 = m12Rep1 * g) (hx : x ∈ qL b) : g * x * g⁻¹ ∈ qL b := by
-  have h := Certificates.certificate55112.2.2.2.1
+  have h := CertificateChecks.KernelSmallSpor.M12Q.check55112.2.2.2.1
   simp only [chkNorm, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq] at h
   have h1 := h g (mem_enum1_iff.2 ⟨hg, hgc⟩)
   cases b
@@ -127,7 +123,7 @@ theorem roots_spec {x : Equiv.Perm (Fin 12)} (hx : x ∈ NativeSporadic.M12)
         (x ∈ qL false ∧ y ∈ qL false) ∨ (x ∈ qL true ∧ y ∈ qL true) := by
   have hR : ∀ y ∈ NativeSporadic.M12, y * y = m12Rep1 → y ∈ m12SqRoots1 := fun y hy hy2 =>
     List.mem_filter.2 ⟨mem_enum1_iff.2 ⟨hy, by rw [← hy2, mul_assoc]⟩, by simpa using hy2⟩
-  have h := Certificates.certificate55112.2.2.1
+  have h := CertificateChecks.KernelSmallSpor.M12Q.check55112.2.2.1
   simp only [chkRoots, Bool.and_eq_true, List.all_eq_true, Bool.or_eq_true,
     decide_eq_true_eq] at h
   obtain ⟨h1, h2⟩ := h x (hR x hx hx2)
@@ -156,10 +152,10 @@ theorem wit_spec : ∃ g ∈ NativeSporadic.M12, ∃ x ∈ qL true, ∃ y ∈ qL
     g * x * g⁻¹ ≠ 1 ∧ g * x * g⁻¹ * (g * x * g⁻¹) ≠ 1 ∧
       (∀ a ∈ qL false, g * x * g⁻¹ * a * (g * x * g⁻¹)⁻¹ ∈ qL false) ∧
         ¬ ∀ a ∈ qL false, g * y * g⁻¹ * a * (g * y * g⁻¹)⁻¹ ∈ qL false := by
-  have h := Certificates.certificate55112.2.2.2.2.2.1
+  have h := CertificateChecks.KernelSmallSpor.M12Q.check55112.2.2.2.2.2.1
   simp only [chkWit, Bool.and_eq_true, Bool.not_eq_true', decide_eq_false_iff_not] at h
   obtain ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ := h
-  refine ⟨_, evalCodes_mem _ gens_mem wG, (quatL1 ()).getD 7 1, ?_, (quatL1 ()).getD 6 1, ?_,
+  refine ⟨_, evalCodes_mem _ ComponentClassification.M12Cover.m12_gens_mem' wG, (quatL1 ()).getD 7 1, ?_, (quatL1 ()).getD 6 1, ?_,
     h1, h2, fun a ha => of_decide_eq_true (List.all_eq_true.1 h3 a ha), fun h5 => ?_⟩
   · simp [qL, quatL1, q8List]
   · simp [qL, quatL1, q8List]

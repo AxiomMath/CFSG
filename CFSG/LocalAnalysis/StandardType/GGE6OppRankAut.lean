@@ -61,20 +61,6 @@ private theorem card_map_comp_mk'_eq {H G : Type} [Group H] [Finite H] [Group G]
   calc Nat.card (B.map ψ) = Nat.card g.range := by rw [hrange]
     _ = Nat.card B := (Nat.card_congr (MonoidHom.ofInjective hg).toEquiv).symm
 
-private theorem two_pow_mod_three_of_dvd_add_one {f : ℕ} (h : 3 ∣ 2 ^ f + 1) :
-    2 ^ f % 3 = 2 := by
-  have h1 : (2 ^ f + 1) % 3 = 0 := Nat.mod_eq_zero_of_dvd h
-  rw [Nat.add_mod] at h1
-  have h2 : 2 ^ f % 3 < 3 := Nat.mod_lt _ (by norm_num)
-  omega
-
-private theorem two_pow_mod_three_of_dvd_sub_one {f : ℕ} (h : 3 ∣ 2 ^ f - 1) :
-    2 ^ f % 3 = 1 := by
-  have h1 : (2 ^ f - 1) % 3 = 0 := Nat.mod_eq_zero_of_dvd h
-  have h2 : 1 ≤ 2 ^ f := Nat.one_le_two_pow
-  have h3 : 2 ^ f % 3 < 3 := Nat.mod_lt _ (by norm_num)
-  omega
-
 theorem card_le_pow_four_of_e6Opp
     {H : Type} [Group H] [Finite H]
     [Group.IsPerfect H] {f : ℕ} (hf : 1 ≤ f)
@@ -86,7 +72,7 @@ theorem card_le_pow_four_of_e6Opp
   have hBZ : B ⊓ Subgroup.center H = ⊥ := inf_center_eq_bot_of_not_three_dvd hZ hB
   rcases hH with ⟨hE6, h3⟩ | ⟨htwE6, h3⟩
   · obtain ⟨K, hF, hfin, hK, ⟨e⟩⟩ := hE6
-    have hK3 : Nat.card K % 3 = 2 := by rw [hK]; exact two_pow_mod_three_of_dvd_add_one h3
+    have hK3 : Nat.card K % 3 = 2 := by rw [hK]; exact mod_three_of_dvd_two_pow_add_one h3
     have e' : (H ⧸ Subgroup.center H) ≃* adjointGroup .E6 K :=
       e.trans (TableBExc.recipeEquiv .E6 K)
     let ψ : H →* adjointGroup .E6 K :=
@@ -96,7 +82,7 @@ theorem card_le_pow_four_of_e6Opp
   · obtain ⟨K, hF, hfin, hK, ⟨e⟩⟩ := htwE6
     obtain ⟨K', hF', hfin', σ', hK', hσ', eZ, -⟩ :=
       TablePThreeKG.tableZ_recipe_catalogue (n := f) hf K hK
-    have hq3 : 2 ^ f % 3 = 1 := two_pow_mod_three_of_dvd_sub_one h3
+    have hq3 : 2 ^ f % 3 = 1 := mod_three_eq_one_of_dvd_sub_one h3
     have e' : (H ⧸ Subgroup.center H) ≃* ↥(twistedE6RootGroup K' σ') := e.trans eZ
     let ψ : H →* ↥(twistedE6RootGroup K' σ') :=
       e'.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center H))

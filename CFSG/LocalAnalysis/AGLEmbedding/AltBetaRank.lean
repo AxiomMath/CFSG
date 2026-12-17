@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SectionRank.PRank
 import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -9,23 +10,11 @@ namespace CFSG.AGLEmbedding
 
 open CFSG.Open Equiv Equiv.Perm Finset MulAction
 
-theorem mul_le_pow_self {p : ℕ} (hp : 2 ≤ p) (k : ℕ) : p * k ≤ p ^ k := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rcases Nat.eq_zero_or_pos k with rfl | hk
-    · simp
-    · have h1 : p ≤ p ^ k := by
-        calc p = p ^ 1 := (pow_one p).symm
-          _ ≤ p ^ k := Nat.pow_le_pow_right (by omega) hk
-      rw [pow_succ, mul_add, mul_one]
-      nlinarith
-
 theorem pow_mul_pow_div_le {p k N : ℕ} (hp : 2 ≤ p) (hk : p ^ k ≤ N) :
     p ^ k * p ^ ((N - p ^ k) / p) ≤ p ^ (N / p) := by
   rw [← pow_add]
   apply Nat.pow_le_pow_right (by omega)
-  have h1 := mul_le_pow_self hp k
+  have h1 := mul_le_pow_of_two_le hp k
   have h2 : (N - p ^ k + k * p) / p = (N - p ^ k) / p + k := Nat.add_mul_div_right _ _ (by omega)
   have h3 : (N - p ^ k + k * p) / p ≤ N / p := Nat.div_le_div_right (by rw [mul_comm k p]; omega)
   omega

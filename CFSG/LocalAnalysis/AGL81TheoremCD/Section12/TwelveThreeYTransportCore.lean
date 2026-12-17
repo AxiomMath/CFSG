@@ -5,7 +5,6 @@ import CFSG.LocalAnalysis.RankThreeUC.AGL81CNineTenFiveA
 import CFSG.LocalAnalysis.RankThreeUC.AGL81CSixThreeOneBasic
 import CFSG.LocalAnalysis.AGL81I.Section3.ThreeNineMemberDefL3QuotResidual
 public import Certificates.Kernel.ThCent.Leaves
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.Stage2.Local.Statements
 import CFSG.LocalAnalysis.AGL81TheoremCD.Section12.ThreeTenConstrained
 import CFSG.LocalAnalysis.AGL81TheoremCD.Section12.ThreeTenDvdP1
@@ -31,7 +30,6 @@ import CFSG.Quasithin.Vol2.Ch11SecA11Exists
 import CFSG.Quasithin.Vol2.Ch11SecAFacts03
 import CFSG.Quasithin.Vol2.Ch11SecAFacts04
 import CFSG.Quasithin.Vol2.Ch11SecBFacts22
-import CFSG.Quasithin.Vol2.Ch11SecD552
 import CFSG.Quasithin.Vol2.Ch11SecD556C
 import CFSG.Quasithin.Vol2.Ch11SecD556O
 import CFSG.Quasithin.Vol2.Ch11SecDFacts5

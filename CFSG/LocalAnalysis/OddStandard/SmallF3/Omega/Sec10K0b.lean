@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10Aux
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10K0Aux
 public import CFSG.ClassicalInvolution.Balance.Basic
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -24,7 +25,7 @@ theorem sec10K0_decomp [Finite G] {L : Subgroup G} {z x : G}
     mem_of_odd_orderOf_of_relIndex_le_two hle hout hxN hodd
   have hcomm : ∀ l ∈ L, ∀ c ∈ centralizer (L : Set G), l * c = c * l :=
     fun l hl c hc => Subgroup.mem_centralizer_iff.mp hc l hl
-  obtain ⟨l, hl, c, hc, hxc⟩ := exists_mul_of_mem_sup_of_commute hcomm hx
+  obtain ⟨l, hl, c, hc, hxc⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hcomm hx
   have hcl : Commute l c := hcomm l hl c hc
   have hcz : z * c = c * z := Subgroup.mem_centralizer_iff.mp hc z hz
   have hlz : l * z = z * l := by

@@ -59,8 +59,8 @@ theorem toJ0_presLetter {z : ℤ} (hz : z.natAbs ≤ 7) :
     toJ0 (presLetter z) = imgG0 z := by
   unfold presLetter imgG0 toJ0
   split_ifs with h
-  · exact presHom_presGen _ _ _ (by rw [generatorCount_eq]; omega)
-  · rw [map_inv, presHom_presGen _ _ _ (by rw [generatorCount_eq]; omega)]
+  · exact presHom_presGen _ _ _ (by rw [TauCeti.Sporadic.onanPresentation_generatorCount]; omega)
+  · rw [map_inv, presHom_presGen _ _ _ (by rw [TauCeti.Sporadic.onanPresentation_generatorCount]; omega)]
 
 theorem wordG_imgG0_mem {w : List ℤ} (hw : ∀ z ∈ w, z.natAbs ≤ 7) :
     wordG imgG0 w ∈ toJ0.range := by

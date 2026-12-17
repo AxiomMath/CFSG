@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuIndec
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuStarD
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuTrans
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuTwoBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -85,14 +86,14 @@ theorem jFacts
       ∀ x ∈ X, h * x * h⁻¹ * x⁻¹ ∈ zpowers f := by
     intro h
     rw [hM.mem_J_iff_of_mem_centralizer hNC hidx hNA hRp hSN hRS hfA hf1 hfS hX hJ h]
-    simp only [mem_zpowers_of_mul_self hf2]
+    simp only [mem_zpowers_iff_of_sq hf2]
   have hZX : zpowers f ≤ X := zpowers_le.mpr (hAX hfA)
   have hcardZ : Nat.card (zpowers f) = 2 := by
     rw [Nat.card_zpowers]
     exact orderOf_eq_prime (by rw [pow_two]; exact hf2) hf1
   have hHZ : ∀ h ∈ centralizer ({f} : Set G), ∀ z ∈ zpowers f, h * z * h⁻¹ = z := by
     intro h hh z hz
-    rcases (mem_zpowers_of_mul_self hf2).mp hz with h1 | h1
+    rcases (mem_zpowers_iff_of_sq hf2).mp hz with h1 | h1
     · rw [h1]
       group
     · rw [h1, mem_centralizer_singleton_iff.mp hh]
@@ -100,8 +101,8 @@ theorem jFacts
   have hHX : ∀ h ∈ centralizer ({f} : Set G), ∀ x ∈ X, h * x * h⁻¹ ∈ X :=
     fun h hh x hx => (mem_normalizer_iff.mp (hXH hh) x).mp hx
   have hne : ∀ x, x ∉ zpowers f → x ≠ 1 ∧ x ≠ f := fun x hx =>
-    ⟨fun h => hx ((mem_zpowers_of_mul_self hf2).mpr (Or.inl h)),
-      fun h => hx ((mem_zpowers_of_mul_self hf2).mpr (Or.inr h))⟩
+    ⟨fun h => hx ((mem_zpowers_iff_of_sq hf2).mpr (Or.inl h)),
+      fun h => hx ((mem_zpowers_iff_of_sq hf2).mpr (Or.inr h))⟩
   have htr : ∀ x ∈ X, x ∉ zpowers f → ∀ x' ∈ X, x' ∉ zpowers f →
       ∃ h ∈ centralizer ({f} : Set G), h * x * h⁻¹ * x'⁻¹ ∈ zpowers f := by
     intro x hx hxZ x' hx' hx'Z

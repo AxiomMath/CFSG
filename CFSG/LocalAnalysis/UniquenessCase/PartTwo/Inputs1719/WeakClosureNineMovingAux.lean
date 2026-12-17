@@ -25,7 +25,7 @@ theorem commute_of_conjSubgroup_le_normalizer {V : Subgroup G} (hV : IsElemAbeli
     rw [inf_eq_left.mpr hg]
     intro h
     apply hV1
-    have hc := E3.card_conjSubgroup V g
+    have hc := S153E.card_conjSubgroup153 V g
     rw [h, Subgroup.card_bot] at hc
     exact Subgroup.eq_bot_of_card_eq V hc.symm
   rcases two_conj_eq_or_comm hV hTI ⟨g, rfl⟩ ⟨1, (conjSubgroup_one V).symm⟩ hA with

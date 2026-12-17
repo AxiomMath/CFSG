@@ -31,13 +31,13 @@ variable {E : Type*} [AddCommGroup E] {Γ : Type*} [Group Γ]
 theorem act_symm_apply (ρ : Γ →* Multiplicative (AddAut E)) (g : Γ) (e : E) :
     (ρ g).toAdd.symm e = (ρ g⁻¹).toAdd e := by
   apply (ρ g).toAdd.injective
-  rw [AddEquiv.apply_symm_apply, ← act_mul_apply, mul_inv_cancel, map_one]
+  rw [AddEquiv.apply_symm_apply, ← toAdd_mul_apply, mul_inv_cancel, map_one]
   rfl
 
 theorem act_commutator_apply (ρ : Γ →* Multiplicative (AddAut E)) (a b : Γ) (e : E) :
     (ρ ⁅a, b⁆).toAdd e =
       (ρ a).toAdd ((ρ b).toAdd ((ρ a).toAdd.symm ((ρ b).toAdd.symm e))) := by
-  rw [commutatorElement_def, act_mul_apply, act_mul_apply, act_mul_apply, act_symm_apply,
+  rw [commutatorElement_def, toAdd_mul_apply, toAdd_mul_apply, toAdd_mul_apply, act_symm_apply,
     act_symm_apply]
 
 end Action

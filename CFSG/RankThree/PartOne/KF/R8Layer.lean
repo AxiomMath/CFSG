@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.KF.R8Levi
 public import CFSG.RankThree.PartOne.KF.LayerTransfer
 public import CFSG.RankThree.PartOne.KF.FratRows
 public import CFSG.RankThree.PartOne.KF.LayerFrame
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -117,8 +118,8 @@ theorem kf1212LayerRow8 : KF1212LayerRow 8 := by
     have := congrArg Prod.snd h2
     simp only at this
     omega
-  · obtain ⟨e₃⟩ := exists_centerQuotient_mulEquiv (MulEquiv.subgroupCongr hKM)
-    obtain ⟨e₄⟩ := exists_centerQuotient_mulEquiv
+  · obtain ⟨e₃⟩ := nonempty_center_quot_mulEquiv (MulEquiv.subgroupCongr hKM)
+    obtain ⟨e₄⟩ := nonempty_center_quot_mulEquiv
       (MonoidHom.ofInjective (blk8M_injective (K := K))).symm
     exact ⟨eqv.trans (e₃.trans (e₄.trans
       (projectiveSpecialLinearGroupEquivStatedProj 2 (Qext K))))⟩

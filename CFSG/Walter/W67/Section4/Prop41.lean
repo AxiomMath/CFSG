@@ -10,6 +10,7 @@ import CFSG.Walter.W67.Section4.Prop41E
 import CFSG.Walter.W67.Section4.Cor44
 import CFSG.Walter.W67.Section4.Lemma42B
 import CFSG.Walter.W67.Lemma21
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -93,6 +94,6 @@ theorem prop_4_1 :
   have h1 : 1 ≡ s.q [MOD r] := (Nat.modEq_iff_dvd' hq1).mpr h
   have h2 : 1 ≡ 5 [MOD r] := h1.trans hqr
   have h3' := (Nat.modEq_iff_dvd' (by norm_num : 1 ≤ 5)).mp h2
-  exact not_dvd_four hrp hr2 h3'
+  exact SectionRank.QTK.not_dvd_four_of_odd_prime hrp hr2 h3'
 
 end CFSG.Walter.W67

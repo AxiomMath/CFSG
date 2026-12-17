@@ -7,6 +7,8 @@ public import CFSG.LargeExtraspecial.S10ModelC
 public import CFSG.LargeExtraspecial.S10ModelD
 public import CFSG.LargeExtraspecial.S4CEToolTwo
 public import CFSG.LargeExtraspecial.S4Lin
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.FieldTheory.PrimeField
 
 public section
 
@@ -38,7 +40,7 @@ theorem ker_eq_bot_of_omegaPair_plus_four {K : Type*} [Group K] [Finite K]
     (h4 : finrank (ZMod 2) V = 4) (hP : S10.PlusType4 Q) (ha0 : a ≠ 0) (hQa : Q a = 0)
     (h : CEHyp π E a (omegaGroup Q hQ) (pointRadical Q a)) : π.ker = ⊥ := by
   have : Finite V := Module.finite_of_finite (ZMod 2)
-  have : Finite (V ≃ₗ[ZMod 2] V) := finite_linearEquiv_of_finite
+  have : Finite (V ≃ₗ[ZMod 2] V) := finite_linEquiv
   obtain ⟨φ, hφ, hφa⟩ := S10.exists_isometry_M2_base h4 hQ hP ha0 hQa
   set ψ := S10.psi φ with hψdef
   have hψinj : Function.Injective ψ := S10.psi_injective

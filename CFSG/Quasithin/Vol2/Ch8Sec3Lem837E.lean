@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch8Sec3Lem837D
 public import CFSG.Quasithin.Vol2.Ch10SecB4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -25,7 +28,7 @@ theorem le_normalizer_ch83X {T L : Subgroup G} {z : G}
     T ≤ Subgroup.normalizer (ch83X T L z : Set G) := fun t ht => by
   have h1 : t ∈ Subgroup.normalizer
       ((fsuL0 T L ⊓ Subgroup.centralizer ({z} : Set G) : Subgroup G) : Set G) :=
-    E1.mem_normalizer_inf (le_normalizer_conjClosure L T ht) (Subgroup.le_normalizer (hTz ht))
+    mem_normalizer_inf_of_mem (le_normalizer_conjClosure L T ht) (Subgroup.le_normalizer (hTz ht))
   rw [Subgroup.mem_normalizer_iff_map_conj_eq] at h1 ⊢
   rw [ch83X, E1.map_twoResidual, h1]
 
@@ -60,14 +63,14 @@ theorem xi_data
   have hT2 : IsPGroup 2 T := hyp.fsu.sylow.1
   set X := ch83X T L z with hXdef
   have hO2 : oTwoUpper (X ⊔ T) = X := by
-    rw [← F6.twoResidual_eq_oTwoUpper]
+    rw [← twoResidual_eq_oTwoUpper_bridge]
     apply le_antisymm
     · exact twoResidual_le_of_isTwoQuotient le_sup_left (sup_le Subgroup.le_normalizer hTX)
         (B6.isTwoQuotient_of_sup_eq hT2 (sup_le Subgroup.le_normalizer hTX) (sup_comm T _))
     · calc X = twoResidual X :=
             (twoResidual_twoResidual (fsuL0 T L ⊓ Subgroup.centralizer ({z} : Set G))).symm
-        _ ≤ twoResidual (X ⊔ T) := F6.twoResidual_mono le_sup_left
-  have hsyl : IsSylowTwoOf T (X ⊔ T) := isSylowTwoOf_of_le hyp.fsu.sylow le_sup_right
+        _ ≤ twoResidual (X ⊔ T) := E1.twoResidual_mono le_sup_left
+  have hsyl : IsSylowTwoOf T (X ⊔ T) := isSylowTwoOf_of_isSylowTwo hyp.fsu.sylow le_sup_right
   have hTop : pCoreOf 2 (X ⊔ T) ≠ ⊥ := by
     intro h
     have hzO := zpowers_le_pCoreOf hz2 (Subgroup.mem_sup_right hzT) (sup_le hXGz hTz)
@@ -84,18 +87,6 @@ theorem xi_data
   have hXi' : IsXi T (oTwoUpper (X ⊔ T)) := by rw [hO2]; exact hXi
   have hP' : IsSylowIn 3 P (oTwoUpper (X ⊔ T)) := by rw [hO2]; exact hP
   exact ⟨φ, hO2, hXi, hrel, P, hP, hPc, Der6D.not_autCyclic hyp.fsu.sylow hsyl φ hXi' hP' hPc⟩
-
-omit [Finite G] in
-theorem commutator_sup_eq {K K' : Subgroup G} (hK : ⁅K, K⁆ = K) (hK' : ⁅K', K'⁆ = K') :
-    ⁅K ⊔ K', K ⊔ K'⁆ = K ⊔ K' := by
-  refine le_antisymm ((Subgroup.commutator_le).mpr fun a ha b hb => ?_) (sup_le ?_ ?_)
-  · rw [commutatorElement_def]
-    exact (K ⊔ K').mul_mem ((K ⊔ K').mul_mem ((K ⊔ K').mul_mem ha hb) ((K ⊔ K').inv_mem ha))
-      ((K ⊔ K').inv_mem hb)
-  · calc K = ⁅K, K⁆ := hK.symm
-      _ ≤ ⁅K ⊔ K', K ⊔ K'⁆ := Subgroup.commutator_mono le_sup_left le_sup_left
-  · calc K' = ⁅K', K'⁆ := hK'.symm
-      _ ≤ ⁅K ⊔ K', K ⊔ K'⁆ := Subgroup.commutator_mono le_sup_right le_sup_right
 
 theorem isSolvable_of_oTwoQuot_equiv {H : Subgroup G} (φ : OTwoQuot H ≃* S152N.W3) :
     Group.IsSolvable ↥H := by
@@ -158,7 +149,7 @@ theorem false_of_l2_four_of_not_hstar
     exact hz1 (Subgroup.zpowers_eq_bot.mp (le_bot_iff.mp hzO))
   have hSQ : IsSQTKIn H₀ :=
     sqtkGroup_of_pCoreOf_ne_bot hyp.fsu.qtke hyp.fsu.simple hyp.fsu.nonabelian hPH₀
-  have hTH₀ : IsSylowTwoOf T H₀ := isSylowTwoOf_of_le hyp.fsu.sylow le_sup_right
+  have hTH₀ : IsSylowTwoOf T H₀ := isSylowTwoOf_of_isSylowTwo hyp.fsu.sylow le_sup_right
   have hKH₀ : K ≤ H₀ := by
     rw [hH₀def, hKz]
     exact le_sup_left.trans le_sup_left
@@ -181,7 +172,7 @@ theorem false_of_l2_four_of_not_hstar
       (hyp.fsu.sylow.1.to_le inf_le_left)
   set B₀ := Kz ⊓ Subgroup.normalizer ((T ⊓ Kz : Subgroup G) : Set G) with hB₀def
   set S := ch83S T L z with hSdef
-  have hST : S ≤ T := pCoreOf_le_of_isSylowIn (isSylowTwoOf_of_le hyp.fsu.sylow le_sup_right)
+  have hST : S ≤ T := pCoreOf_le_of_isSylowIn (isSylowTwoOf_of_isSylowTwo hyp.fsu.sylow le_sup_right)
   have hTN : T ≤ Subgroup.normalizer ((T ⊓ Kz : Subgroup G) : Set G) := fun s hs =>
     Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer hs, hTK₀ hs⟩
   have hTB₀ : T ≤ Subgroup.normalizer (B₀ : Set G) := fun s hs =>
@@ -201,7 +192,7 @@ theorem false_of_l2_four_of_not_hstar
       Subgroup.mem_normalizer_iff_map_conj_eq.mp (hTB₀ hs),
       Subgroup.mem_normalizer_iff_map_conj_eq.mp (hTS hs)]
   have hS₁ : IsSylowTwoOf S H₁ := by
-    have hT' : IsSylowTwoOf T (H₁ ⊔ T) := isSylowTwoOf_of_le hyp.fsu.sylow le_sup_right
+    have hT' : IsSylowTwoOf T (H₁ ⊔ T) := isSylowTwoOf_of_isSylowTwo hyp.fsu.sylow le_sup_right
     have hinf := B6.isSylowTwoOf_inf_normal hT' le_sup_left (sup_le Subgroup.le_normalizer hTH₁)
     have heq : T ⊓ H₁ = S := by
       refine le_antisymm (fun x hx => ?_) (le_inf hST le_sup_right)
@@ -251,7 +242,7 @@ theorem false_of_l2_four_of_not_hstar
       unfold conjByElt
       rw [← Subgroup.map_commutator, perfect_of_mem_cComp hKc]
     rw [hKz]
-    exact commutator_sup_eq (perfect_of_mem_cComp hKc) hK'
+    exact perfect_sup (perfect_of_mem_cComp hKc) hK'
   have hKzC := le_centralizer_of_perfect h326 hyp hV hrow hz1 hzV (le_sup_left.trans hH₀M) hKzGz
     hperf
   exact not_ch83X_le_centralizer h37 h38 h326 hyp hrow hrel (hXKz.trans hKzC)

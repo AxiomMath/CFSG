@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.Balance.QNineLift
 public import CFSG.ClassicalInvolution.RouteD.TypeULift
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.TypeCFrame
 public import CFSG.ClassicalInvolution.WeakCT.StandardPair
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -53,7 +55,7 @@ theorem nonempty_equiv_sl2_of_linearBlockStandardPair {F : Type} [Field F] [Fini
     CFSG.ClassicalModels.specialLinear_isPerfect_of_three_le (by norm_num)
   have hX₀ : NoCover.{0} Odd SL(3, F) := noCover_odd_sl3 hF h5
   obtain ⟨θ, c, -, hker, hcases⟩ := h
-  have hker' := WeakCT.ker_comp_mulEquiv_le_center hker (MulAut.conj c⁻¹)
+  have hker' := Phan.ker_comp_mulEquiv_le_center hker (MulAut.conj c⁻¹)
   rcases hcases with ⟨h1, -⟩ | ⟨-, h2⟩
   · refine nonempty_equiv_of_block hX₀ hOc hOodd (blockSL F 3 2 0 (by omega))
       (θ.comp (MulAut.conj c⁻¹).toMonoidHom) hker'
@@ -108,7 +110,7 @@ theorem nonempty_equiv_sl2_of_unitaryBlockStandardPair (hp2 : p ≠ 2)
   have : Group.IsPerfect (Su K₀ p f 3) := isPerfect_su_gen hK₀ hq (by norm_num)
   have hX₀ : NoCover.{0} Odd (Su K₀ p f 3) := oddCoverSU3 hp2 hK₀ hq
   obtain ⟨θ, c, -, hker, hcases⟩ := h
-  have hker' := WeakCT.ker_comp_mulEquiv_le_center hker (MulAut.conj c⁻¹)
+  have hker' := Phan.ker_comp_mulEquiv_le_center hker (MulAut.conj c⁻¹)
   obtain ⟨e⟩ := nonempty_su_two_equiv_sl2 hK₀ hq
   suffices Nonempty (K ≃* Su K₀ p f 2) from this.map fun e' => e'.trans e
   rcases hcases with ⟨h1, -⟩ | ⟨-, h2⟩
@@ -116,12 +118,12 @@ theorem nonempty_equiv_sl2_of_unitaryBlockStandardPair (hp2 : p ≠ 2)
       (θ.comp (MulAut.conj c⁻¹).toMonoidHom) hker'
       (comp_embSUid_injective hK₀ hker' 2) hK ?_
     show K.map _ = (B12 K₀ p f).map _
-    rw [WeakCT.map_comp_mulEquiv, h1]
+    rw [map_comp_mulEquiv, h1]
   · refine nonempty_equiv_of_block hX₀ hOc hOodd (embSUid (unitaryInvolution K₀ p f) 0)
       (θ.comp (MulAut.conj c⁻¹).toMonoidHom) hker'
       (comp_embSUid_injective hK₀ hker' 0) hK ?_
     show K.map _ = (B23 K₀ p f).map _
-    rw [WeakCT.map_comp_mulEquiv, h2]
+    rw [map_comp_mulEquiv, h2]
 
 end Unitary
 
@@ -141,8 +143,8 @@ theorem symplecticLongBlockImage_of_standardPair {F : Type} [Field F] {X : Type}
     {W U V : Subgroup X} (h : SymplecticBlockStandardPair F W U V) :
     SymplecticLongBlockImage F U := by
   obtain ⟨θ, c, -, hker, -, -, hU, -⟩ := h
-  refine ⟨θ.comp (MulAut.conj c⁻¹).toMonoidHom, WeakCT.ker_comp_mulEquiv_le_center hker _, ?_⟩
-  rw [WeakCT.map_comp_mulEquiv]
+  refine ⟨θ.comp (MulAut.conj c⁻¹).toMonoidHom, Phan.ker_comp_mulEquiv_le_center hker _, ?_⟩
+  rw [map_comp_mulEquiv]
   exact hU
 
 theorem comp_longBlock_injective {F : Type} [Field F] {X : Type} [Group X]
@@ -192,7 +194,7 @@ theorem ker_comp_le_center_of_perfect {S : Type} [Group S] [Group.IsPerfect S] (
     (ψ.comp θ).ker ≤ Subgroup.center S := by
   intro x hx
   have hx' : θ x ∈ Subgroup.center K := hψ hx
-  refine mem_center_of_comm_mem_center fun s => hθ ?_
+  refine CFSG.mem_center_of_forall_commutator_mem_center fun s => hθ ?_
   rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
   exact (Subgroup.mem_center_iff.mp hx' (θ s)).symm
 

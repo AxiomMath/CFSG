@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch8Sec2L829LNc
 public import CFSG.Quasithin.Vol2.Ch8Sec2L829LN3
 public import CFSG.Quasithin.Background.Ordering
 public import CFSG.LieType.BorelTits.Basic
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -13,17 +14,6 @@ open CFSG.Open CFSG.Quasithin
 open scoped commutatorElement
 
 private abbrev toWf_LNf {W : Type} (a : Multiplicative W) : W := Additive.ofMul a
-
-private lemma comm_of_comm_one_LNf {M : Type} [Group M] {a b : M}
-    (h : a * b * a⁻¹ * b⁻¹ = 1) : a * b = b * a := by
-  calc a * b = a * b * a⁻¹ * b⁻¹ * (b * a) := by group
-    _ = b * a := by rw [h, one_mul]
-
-private lemma conj_comm_gen_LNf {M : Type} [Group M] (a b c : M) (hc : b * c = c * b) :
-    a * b * a⁻¹ * (a * c * a⁻¹) = a * c * a⁻¹ * (a * b * a⁻¹) := by
-  calc a * b * a⁻¹ * (a * c * a⁻¹) = a * (b * c) * a⁻¹ := by group
-    _ = a * (c * b) * a⁻¹ := by rw [hc]
-    _ = a * c * a⁻¹ * (a * b * a⁻¹) := by group
 
 private lemma rho_comm_VLu_LNf {G : Type} [Group G] {Λ W₀ W₁ Lu V : Subgroup G} {W : Type}
     [AddCommGroup W] [Module (ZMod 2) W] (SW : SectionModule Λ W₀ W₁ W) (hLuΛ : Lu ≤ Λ)
@@ -40,7 +30,7 @@ private lemma rho_comm_VLu_LNf {G : Type} [Group G] {Λ W₀ W₁ Lu V : Subgrou
         (⟨v * (z : G) * v⁻¹ * (z : G)⁻¹, hcΛ⟩ : ↥Λ) := Subtype.ext rfl
     rw [e]
     exact SW.ρ_eq_one _ (fun x => hQ _ hc x x.2)
-  apply comm_of_comm_one_LNf
+  apply OddStandard.Harada75.caseIa_comm_of_eq_one
   simpa only [map_mul, map_inv] using h1
 
 private lemma img_conj_mem_LNf {G : Type} [Group G] {Λ W₀ W₁ : Subgroup G} {W : Type}
@@ -75,7 +65,7 @@ private lemma comm_closure_LNf {G : Type} [Group G] {Λ W₀ W₁ Lu H V : Subgr
         (⟨h, hhΛ⟩ : ↥Λ) * (⟨v, hvΛ⟩ : ↥Λ) * (⟨h, hhΛ⟩ : ↥Λ)⁻¹ := Subtype.ext rfl
     rw [e1]
     simp only [map_mul, map_inv]
-    exact conj_comm_gen_LNf _ _ _ (rho_comm_VLu_LNf SW hLuΛ hVLu hQ hv hvΛ Z hZLu)
+    exact dec_conj_commute _ _ _ (rho_comm_VLu_LNf SW hLuΛ hVLu hQ hv hvΛ Z hZLu)
   | one =>
     refine ⟨Λ.one_mem, fun z _ => ?_⟩
     show SW.ρ 1 * SW.ρ z = SW.ρ z * SW.ρ 1

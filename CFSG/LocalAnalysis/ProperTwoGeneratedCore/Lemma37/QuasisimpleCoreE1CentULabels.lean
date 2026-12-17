@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreE1CentUPhiU
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Type
 
 public section
 
@@ -9,7 +10,7 @@ namespace CFSG.ProperTwoGeneratedCore.Lemma37.QuasisimpleCore
 open CFSG.Open Equiv CFSG.Sporadic.Th.Max3
 
 theorem cycleType_permNine {σ : Perm (Fin 4)} {τ : Perm (Fin 5)} (hσ : σ * σ = 1)
-    (hτ : τ * τ = 1) {k : ℕ} (hk : σ.support.card + τ.support.card = 2 * k) :
+    (hτ : τ * τ = 1) {k : ℕ} (hk : σ.supportFinset.card + τ.supportFinset.card = 2 * k) :
     (permNine (σ, τ)).cycleType = Multiset.replicate k 2 := by
   have h1 : permNine (σ, τ) * permNine (σ, τ) = 1 := by
     rw [← map_mul, Prod.mk_mul_mk, hσ, hτ, Prod.mk_one_one, map_one]
@@ -116,7 +117,7 @@ theorem cycleType_phiU_of_not_genuine {s : Subgroup.centralizer {(u : J ⧸ Subg
         · exact d.rho5_of_mem_centralizer d.quasiCentral_mem_centralizer
       obtain ⟨hk1, hke⟩ := d.ne_of_mul_self_eq hsq
       obtain ⟨h4, h4'⟩ := d.rho4_fpf_of_mem_centralizer hk hk1 hke
-      rw [h5, perm4_card_support_of_fpf _ h4 h4', Perm.support_one, Finset.card_empty]
+      rw [h5, perm4_card_support_of_fpf _ h4 h4', Perm.supportFinset_one, Finset.card_empty]
     ·
       rw [hll] at hsq
       have hkk : k * k = 1 := by
@@ -129,7 +130,7 @@ theorem cycleType_phiU_of_not_genuine {s : Subgroup.centralizer {(u : J ⧸ Subg
         · exact map_one _
         · exact d.rho4_of_mem d.quasiCentral_mem
       obtain ⟨h5, h5', h5''⟩ := d.rho5_of_mem_of_mul_self hl hll
-      rw [h4, perm5_card_support_of_even _ h5'' h5 h5', Perm.support_one, Finset.card_empty]
+      rw [h4, perm5_card_support_of_even _ h5'' h5 h5', Perm.supportFinset_one, Finset.card_empty]
   ·
     have h5 : Perm.sign (d.rho5 w) = -1 :=
       (Int.units_eq_one_or _).resolve_left fun h => hLK (d.mem_sup_iff_sign.mpr h)

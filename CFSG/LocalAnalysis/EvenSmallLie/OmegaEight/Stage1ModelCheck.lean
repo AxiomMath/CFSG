@@ -1,33 +1,25 @@
 module
 
-public import Certificates.Certificate3372
+import Certificates.Kernel.OmegaEight.ModelCert
+public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Stage1ModelWit
 
 public section
 
 namespace CFSG.EvenSmallLie.OmegaEight.Stage1.Model
 
 
-theorem chainCheck_plus : chainCheck .plus = true := Certificates.certificate3372.1
-
-theorem chainCheck_minus : chainCheck .minus = true := Certificates.certificate3372.2.1
-
-theorem basicCheck_plus : basicCheck .plus = true := Certificates.certificate3372.2.2.1
-
-theorem basicCheck_minus : basicCheck .minus = true :=
-  Certificates.certificate3372.2.2.2.1
-
 theorem exists_oSet (ε : Eps) :
     ∃ T, oSetCheckW ε T = true ∧ (ε = .plus → r3CheckW T = true) := by
   cases ε
-  · obtain ⟨T, h1, h2⟩ := Certificates.certificate3372.2.2.2.2.1
+  · obtain ⟨T, h1, h2⟩ := CertificateChecks.KernelO8.cert3372.2.2.2.2.1
     exact ⟨T, h1, fun _ => h2⟩
-  · obtain ⟨T, h1⟩ := Certificates.certificate3372.2.2.2.2.2.1
+  · obtain ⟨T, h1⟩ := CertificateChecks.KernelO8.cert3372.2.2.2.2.2.1
     exact ⟨T, h1, fun h => by cases h⟩
 
 theorem exists_s5 (ε : Eps) : ∃ S D, s5CheckW ε S D = true := by
   cases ε
-  · exact Certificates.certificate3372.2.2.2.2.2.2.1
-  · exact Certificates.certificate3372.2.2.2.2.2.2.2
+  · exact CertificateChecks.KernelO8.cert3372.2.2.2.2.2.2.1
+  · exact CertificateChecks.KernelO8.cert3372.2.2.2.2.2.2.2
 
 noncomputable def oOrbitW (ε : Eps) : Array (Array ℕ) := Classical.choose (exists_oSet ε)
 
@@ -45,10 +37,10 @@ theorem modelChecks (ε : Eps) : chainCheck ε = true ∧ basicCheck ε = true �
   refine ⟨?_, ?_, (Classical.choose_spec (exists_oSet ε)).1,
     Classical.choose_spec (Classical.choose_spec (exists_s5 ε))⟩
   · cases ε
-    · exact chainCheck_plus
-    · exact chainCheck_minus
+    · exact CertificateChecks.KernelO8.chainP
+    · exact CertificateChecks.KernelO8.chainM
   · cases ε
-    · exact basicCheck_plus
-    · exact basicCheck_minus
+    · exact CertificateChecks.KernelO8.basicP
+    · exact CertificateChecks.KernelO8.basicM
 
 end CFSG.EvenSmallLie.OmegaEight.Stage1.Model

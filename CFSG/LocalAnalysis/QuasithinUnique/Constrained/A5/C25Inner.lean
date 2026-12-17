@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115SporadicMathieu
 public import CFSG.Quasithin.Background.A3StructureDefs
 public import CFSG.RankThree.SubgroupLists.QuasisimpleRankTwo
 public import CFSG.RankThree.CentralLiftU.UnitaryThreeEven
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -106,7 +107,7 @@ theorem false_of_elemAbelian_linUni {X K : Type} [Group X] [Field K] [Finite K] 
       (Nat.card K = (p ^ f) ^ 2 ∧ H = StatedSU 3 (p ^ f) K))
     (hodd : Odd (Nat.card K)) (φ : X ≃* ↥H) {E : Subgroup X} (hE : IsElemAbelian 2 E)
     (h16 : 16 ≤ Nat.card E) : False := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd_card' hodd
   let ψ : X →* GL (Fin 3) K := H.subtype.comp φ.toMonoidHom
   have hψ : Function.Injective ψ := H.subtype_injective.comp φ.injective
   have hle := card_le_four_of_sq_eq_one_sl3 h2 (E.map ψ)
@@ -154,7 +155,7 @@ theorem sylowInvolInner_of_case2
           have hZ' := (isQuasisimple_statedSU_of_card hcard (le_refl 3) hne).2
           let iso : X ⧸ Subgroup.center X ≃* StatedProj (StatedSU 3 (2 ^ e) K) :=
             (QuotientGroup.congr (Subgroup.center X) (Subgroup.center ↥(StatedSU 3 (2 ^ e) K)) φ
-              (map_center_mulEquiv φ)).trans (QuotientGroup.quotientMulEquivOfEq hZ')
+              (ComponentClassification.OuterAutomorphisms.center_map_equiv φ)).trans (QuotientGroup.quotientMulEquivOfEq hZ')
           have hmodel' : StatedClassicalModel (X ⧸ Subgroup.center X) .PSU 3 2 e :=
             ⟨hadm, K, hF, hFin, hcard, ⟨iso⟩⟩
           exact SylowCentralizingInvolInner.of_autInner (evenUnitaryAutInner _ e he2 hmodel')
@@ -168,7 +169,7 @@ theorem sylowInvolInner_of_case2
         let iso : X ⧸ Subgroup.center X ≃* StatedProj (StatedSL 3 K) :=
           (QuotientGroup.congr (Subgroup.center X)
             (Subgroup.center (Matrix.SpecialLinearGroup (Fin 3) K)) e'
-            (map_center_mulEquiv e')).trans (projectiveSpecialLinearGroupEquivStatedProj 3 K)
+            (ComponentClassification.OuterAutomorphisms.center_map_equiv e')).trans (projectiveSpecialLinearGroupEquivStatedProj 3 K)
         have hmodel' : StatedClassicalModel (X ⧸ Subgroup.center X) .PSL 3 2 e :=
           ⟨hadm, K, hF, hFin, hcard, ⟨iso⟩⟩
         exact SylowCentralizingInvolInner.of_autInner
@@ -213,7 +214,7 @@ theorem sylowInvolInner_of_case2
     refine autInner_of_equiv_of_outer_card e (m := 443520) (S := ({320, 1344} : Set ℕ)) ?_ ?_ ?_
       β hβ ⟨P, hfix⟩
     · rw [Nat.card_congr e.toEquiv]
-      exact m22_card
+      exact CFSG.Sporadic.Mathieu.card_M22
     · intro c hc k i hk hki
       have hc' : c = 320 ∨ c = 1344 := by simpa using hc
       have hk8 : 2 ^ k ≤ 1344 := by

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.ToralCensusLinearCyc
 public import CFSG.LocalAnalysis.AGLEmbedding.ToralCensusLinearEigen
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -166,12 +167,6 @@ theorem unitFixedVec_mem_flagSpace {I : Set ℕ} {x : SpecialLinearGroup (Fin n)
   rw [← Matrix.SpecialLinearGroup.coe_pow]
   exact (mem_stabilizer.mp hxi) ▸ ⟨_, single_mem_flagSpace_of_lt hj, rfl⟩
 
-theorem natCast_ne_zero_of_odd_charTwo [CharP K 2] {p : ℕ} (hp : Odd p) : (p : K) ≠ 0 := by
-  obtain ⟨k, rfl⟩ := hp
-  rw [Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, CharTwo.two_eq_zero, zero_mul, zero_add,
-    Nat.cast_one]
-  exact one_ne_zero
-
 theorem false_of_unitBlocks [CharP K 2] {I : Set ℕ} {p : ℕ} (hp : Odd p)
     {x : SpecialLinearGroup (Fin n) K} (hxI : x ∈ flagStabilizer n K I) (hxp : x ^ p = 1)
     (hfix : Subgroup.centralizer ({x} : Set (SpecialLinearGroup (Fin n) K)) ≤
@@ -180,7 +175,7 @@ theorem false_of_unitBlocks [CharP K 2] {I : Set ℕ} {p : ℕ} (hp : Odd p)
     (hkk' : k < k') (hxk : cutBlock (x : Matrix (Fin n) (Fin n) K) k (k + 1) hk.2.1 = 1)
     (hxk' : cutBlock (x : Matrix (Fin n) (Fin n) K) k' (k' + 1) hk'.2.1 = 1) : False := by
   have hk'I : k' ∈ I := hk'.2.2.1.resolve_left (by omega)
-  have hpK := natCast_ne_zero_of_odd_charTwo (K := K) hp
+  have hpK := cast_ne_zero_of_odd (K := K) hp
   have hkn : k < n := by have := hk.2.1; omega
   have hk'n : k' < n := by have := hk'.2.1; omega
   set X := (x : Matrix (Fin n) (Fin n) K) with hX

@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Seitz.G2Noninner.SubfieldPair.WeylOdd
 public import CFSG.RankThree.PartOne.SEITZ6.G2BigCell
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
 
 public section
 
@@ -32,8 +33,8 @@ theorem exists_sl2_hom_7_10_sign :
   obtain ⟨b₂, hb₂, hf₂⟩ := weylElement_conj_xp_sign (K := K) e0 (p := 6) (q := 10)
     (by norm_num) reflect_6
   set W : adjointGroup .G2 K := weylElement .G2 K e0 * weylElement .G2 K e1 with hW
-  refine ⟨(MulAut.conj W).toMonoidHom.comp φ, a₂ * a₁, b₂ * b₁, sign_mul_sign ha₂ ha₁,
-    sign_mul_sign hb₂ hb₁, fun c => ?_, fun c => ?_⟩
+  refine ⟨(MulAut.conj W).toMonoidHom.comp φ, a₂ * a₁, b₂ * b₁, pm_mul ha₂ ha₁,
+    pm_mul hb₂ hb₁, fun c => ?_, fun c => ?_⟩
   · rw [MonoidHom.comp_apply, hu', MulEquiv.coe_toMonoidHom, MulAut.conj_apply, hW,
       show weylElement .G2 K e0 * weylElement .G2 K e1 * xp 0 c *
         (weylElement .G2 K e0 * weylElement .G2 K e1)⁻¹ =
@@ -84,7 +85,7 @@ theorem bigCell_gen (g : adjointGroup .G2 K)
     fun c => ?_⟩
   · rw [hlam, coordAt_rootVec_self (isRoot_rt (by norm_num))]
     have hεa2 : εa * εa = 1 := by rcases hεa with rfl | rfl <;> simp
-    rcases sign_mul_sign (sign_mul_sign (sign_mul_sign he₁ he₂) hεb) hεa with h | h
+    rcases pm_mul (pm_mul (pm_mul he₁ he₂) hεb) hεa with h | h
     · left
       linear_combination (↑χ₁⁻¹ * ↑χ₂ * εa) * h - (↑χ₁⁻¹ * ↑χ₂ * (e₁ * e₂ * εb)) * hεa2
     · right

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.JonesParshallCurtisZeroHecke
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -53,7 +54,7 @@ theorem exists_form
     ∃ f : Module.Dual (ZMod 2) V, (∀ z ∈ augL ρ, f z = 0) ∧ f y = 1 := by
   have hyn : y ∉ augL ρ := fun h => hy0 (fixU_inf_augL hρ hy h)
   obtain ⟨f, hf, hmap⟩ := Submodule.exists_dual_map_eq_bot_of_notMem hyn inferInstance
-  refine ⟨f, fun z hz => ?_, zmod2_eq_one hf⟩
+  refine ⟨f, fun z hz => ?_, zmod_two_eq_one hf⟩
   have h := Submodule.mem_map_of_mem (f := f) hz
   rw [hmap] at h
   exact (Submodule.mem_bot _).mp h

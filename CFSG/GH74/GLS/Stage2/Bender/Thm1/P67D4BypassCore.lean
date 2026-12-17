@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67CoreTools
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -116,7 +118,7 @@ theorem false_of_inner_quasisimple_core {r : ℕ} {V Z : Subgroup (MulAut Y)}
     False := by
   obtain ⟨-, -, hVe, -, hZab, hZodd, hZcop, hZbot, hcomm⟩ := h2
   have hinj : Function.Injective (MulAut.conj : Y →* MulAut Y) :=
-    mulAut_conj_injective_of_center_bot hcen
+    conj_injective_of_center_bot hcen
   have hι1 : (MulAut.conj z : MulAut Y) ≠ 1 := fun h => hz1 (hinj (by rw [map_one]; exact h))
   have hzr : z ^ r = 1 := by
     apply hinj
@@ -143,7 +145,7 @@ theorem false_of_inner_quasisimple_core {r : ℕ} {V Z : Subgroup (MulAut Y)}
     intro c hc
     have h1 := hcomm e heV _ ((hN₀mem c).1 hc).1
     apply hinj
-    rw [← mulAut_conj_conj e c, h1]
+    rw [← mul_conj_mul_inv e c, h1]
     group
   have hN₀bot : N₀ = ⊥ := by
     rw [eq_bot_iff]
@@ -179,7 +181,7 @@ theorem false_of_inner_quasisimple_core {r : ℕ} {V Z : Subgroup (MulAut Y)}
       Subgroup.mul_mem _ h1 (Subgroup.inv_mem _ hζ)
     have h5 : MulAut.conj c * ζ * (MulAut.conj c)⁻¹ * ζ⁻¹ = MulAut.conj (c * ζ c⁻¹) := by
       have : ζ * (MulAut.conj c)⁻¹ * ζ⁻¹ = MulAut.conj (ζ c⁻¹) := by
-        have := mulAut_conj_conj ζ c⁻¹
+        have := mul_conj_mul_inv ζ c⁻¹
         simpa [map_inv] using this
       calc MulAut.conj c * ζ * (MulAut.conj c)⁻¹ * ζ⁻¹
           = MulAut.conj c * (ζ * (MulAut.conj c)⁻¹ * ζ⁻¹) := by group

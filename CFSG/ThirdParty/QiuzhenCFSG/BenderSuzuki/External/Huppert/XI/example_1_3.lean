@@ -12,6 +12,7 @@ import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
 import Mathlib.Data.Fintype.CardEmbedding
 import Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Projective
 
 namespace CFSG
 end CFSG
@@ -33,61 +34,6 @@ open scoped LinearAlgebra.Projectivization
 open scoped commutatorElement
 
 universe u
-
-public theorem huppertXI13_card_pgl2
-    {K : Type u} [Field K] [Finite K] :
-    Nat.card (Matrix.ProjGenLinGroup (Fin 2) K) =
-      Nat.card K * (Nat.card K ^ 2 - 1) := by
-  classical
-  let : Fintype K := Fintype.ofFinite K
-  let GL2 := GL (Fin 2) K
-  let PGL2 := Matrix.ProjGenLinGroup (Fin 2) K
-  let centerGL := Subgroup.center GL2
-  have hscalar_inj : Function.Injective
-      (Matrix.GeneralLinearGroup.scalar (Fin 2) : Kˣ → GL2) := by
-    intro x y hxy
-    apply Units.ext
-    have h := congrArg (fun A : GL2 =>
-      ((A : Matrix (Fin 2) (Fin 2) K) 0 0)) hxy
-    simpa [Matrix.GeneralLinearGroup.scalar] using h
-  have hcenter : Nat.card centerGL = Nat.card K - 1 := by
-    dsimp [centerGL, GL2]
-    rw [Matrix.GeneralLinearGroup.center_eq_range_scalar]
-    calc
-      Nat.card (Matrix.GeneralLinearGroup.scalar (Fin 2)).range = Nat.card Kˣ :=
-        (Nat.card_congr (Equiv.ofInjective
-          (Matrix.GeneralLinearGroup.scalar (Fin 2)) hscalar_inj)).symm
-      _ = Nat.card K - 1 := by
-        simpa [Nat.card_eq_fintype_card] using (Fintype.card_units (α := K))
-  have hGL : Nat.card GL2 =
-      (Nat.card K ^ 2 - 1) * (Nat.card K ^ 2 - Nat.card K) := by
-    simpa [GL2, Fin.prod_univ_two] using (Matrix.card_GL_field (𝔽 := K) 2)
-  let mkPGL : GL2 →* PGL2 := Matrix.ProjGenLinGroup.mk
-  have hrange : mkPGL.range = ⊤ :=
-    MonoidHom.range_eq_top.mpr Matrix.ProjGenLinGroup.mk_surjective
-  have hindex : centerGL.index = Nat.card PGL2 := by
-    calc
-      centerGL.index = mkPGL.ker.index := by rw [Matrix.ProjGenLinGroup.ker_mk]
-      _ = Nat.card mkPGL.range := Subgroup.index_ker mkPGL
-      _ = Nat.card PGL2 := by rw [hrange]; simp
-  have hmul := centerGL.index_mul_card
-  rw [hindex, hcenter, hGL] at hmul
-  have hdiff : Nat.card K ^ 2 - Nat.card K =
-      Nat.card K * (Nat.card K - 1) := by
-    rw [pow_two]
-    calc
-      Nat.card K * Nat.card K - Nat.card K =
-          Nat.card K * Nat.card K - Nat.card K * 1 := by simp
-      _ = Nat.card K * (Nat.card K - 1) :=
-        (Nat.mul_sub_left_distrib _ _ _).symm
-  rw [hdiff] at hmul
-  apply Nat.eq_of_mul_eq_mul_left
-    (Nat.sub_pos_iff_lt.mpr (Finite.one_lt_card (α := K)))
-  calc
-    (Nat.card K - 1) * Nat.card PGL2 =
-        Nat.card PGL2 * (Nat.card K - 1) := by ac_rfl
-    _ = (Nat.card K ^ 2 - 1) * (Nat.card K * (Nat.card K - 1)) := hmul
-    _ = (Nat.card K - 1) * (Nat.card K * (Nat.card K ^ 2 - 1)) := by ring
 
 private theorem huppertXI13_alternating_fin_three_regular :
     ∀ a b : Fin 3, ∃! g : alternatingGroup (Fin 3),
@@ -146,16 +92,16 @@ private theorem huppertXI13_kleinFourPerm_regular :
     · apply Subtype.ext
       simpa using hkg.symm
     · have hsupport_card :
-          (k : Equiv.Perm (Fin 4)).support.card = 4 := by
+          (k : Equiv.Perm (Fin 4)).supportFinset.card = 4 := by
         rw [← Equiv.Perm.sum_cycleType, hkcycle]
         norm_num
-      have hsupport : (k : Equiv.Perm (Fin 4)).support = Finset.univ := by
+      have hsupport : (k : Equiv.Perm (Fin 4)).supportFinset = Finset.univ := by
         apply Finset.eq_of_subset_of_card_le (Finset.subset_univ _)
         simp [hsupport_card]
-      have ha_support : a ∈ (k : Equiv.Perm (Fin 4)).support := by
+      have ha_support : a ∈ (k : Equiv.Perm (Fin 4)).supportFinset := by
         rw [hsupport]
         exact Finset.mem_univ a
-      rw [Equiv.Perm.mem_support] at ha_support
+      rw [Equiv.Perm.mem_supportFinset_iff] at ha_support
       have hkg_a := congrArg (fun p : Equiv.Perm (Fin 4) => p a) hkg
       exact (ha_support (hkg_a.trans hga)).elim
   intro a b
@@ -1023,3 +969,95 @@ public theorem huppert_blackburn_XI_example_1_3_a
 
 end External
 end CFSG.BenderSuzuki
+
+namespace CFSG.QuasithinUnique.Setup.Family
+
+public theorem exists_natCast_of_card_prime {K : Type} [Field K] [Finite K] {p : ℕ} [Fact p.Prime]
+    [CharP K p] (hK : Nat.card K = p) (k : K) : ∃ n : ℕ, (n : K) = k := by
+  let f : ZMod p →+* K := ZMod.castHom (dvd_refl p) K
+  have hbij : Function.Bijective f :=
+    f.injective.bijective_of_nat_card_le (by rw [hK, Nat.card_zmod])
+  obtain ⟨m, rfl⟩ := hbij.2 k
+  refine ⟨m.val, ?_⟩
+  rw [← map_natCast f m.val, ZMod.natCast_zmod_val]
+
+end CFSG.QuasithinUnique.Setup.Family
+
+namespace CFSG.HardMathSupport.Timmesfeld.Torality
+
+public theorem natCast_ne_zero_of_ringChar_ne {L : Type} [Field L] {p : ℕ} (hp : p.Prime)
+    (h : ringChar L ≠ p) : (p : L) ≠ 0 := by
+  intro h0
+  have h1 : ringChar L ∣ p := (CharP.cast_eq_zero_iff L (ringChar L) p).1 h0
+  rcases CharP.char_is_prime_or_zero L (ringChar L) with hq | hq
+  · exact h ((Nat.prime_dvd_prime_iff_eq hq hp).1 h1)
+  · rw [hq] at h1
+    exact absurd (Nat.eq_zero_of_zero_dvd h1) hp.ne_zero
+
+end CFSG.HardMathSupport.Timmesfeld.Torality
+
+namespace CFSG
+
+public theorem subsingleton_ringEquiv_of_card_eq_prime {K : Type*} [Field K] [Finite K] {p : ℕ}
+    [Fact p.Prime] (hK : Nat.card K = p) : Subsingleton (K ≃+* K) := by
+  have hord : addOrderOf (1 : K) = p := by
+    have hdvd : addOrderOf (1 : K) ∣ p := hK ▸ addOrderOf_dvd_natCard (1 : K)
+    rcases (Nat.dvd_prime Fact.out).mp hdvd with h | h
+    · simp at h
+    · exact h
+  have htop : AddSubgroup.zmultiples (1 : K) = ⊤ := by
+    apply AddSubgroup.eq_top_of_card_eq
+    rw [Nat.card_zmultiples, hord, hK]
+  refine ⟨fun σ τ => ?_⟩
+  ext x
+  have hx : x ∈ AddSubgroup.zmultiples (1 : K) := htop ▸ AddSubgroup.mem_top x
+  obtain ⟨n, rfl⟩ := AddSubgroup.mem_zmultiples_iff.mp hx
+  simp
+
+end CFSG
+
+namespace CFSG.RankThree.PartOne.KF4
+open scoped Matrix
+variable {Ω : Type} [Field Ω] [CharP Ω 2]
+
+public theorem qp_frobenius_bijective [IsAlgClosed Ω] (f : ℕ) :
+    Function.Bijective (iterateFrobenius Ω 2 f) :=
+  ⟨RingHom.injective _, fun y => by
+    obtain ⟨x, hx⟩ := IsAlgClosed.exists_pow_nat_eq y (show 0 < 2 ^ f from pow_pos two_pos f)
+    exact ⟨x, by rw [iterateFrobenius_def]; exact hx⟩⟩
+
+end CFSG.RankThree.PartOne.KF4
+
+namespace CFSG.GH74.GLS.Stage2.Signalizer.L53
+
+public theorem even_card_sl2 {F : Type} [Field F] [Finite F] (hodd : Odd (Nat.card F)) :
+    2 ∣ Nat.card (Matrix.SpecialLinearGroup (Fin 2) F) := by
+  have : Fintype F := Fintype.ofFinite F
+  have h2 : (2 : F) ≠ 0 := by
+    apply Ring.two_ne_zero
+    intro hchar
+    have h1 := FiniteField.even_card_iff_char_two.mp hchar
+    rw [← Nat.card_eq_fintype_card] at h1
+    have h2 : Even (Nat.card F) := Nat.even_iff.mpr h1
+    exact (Nat.not_even_iff_odd.mpr hodd) h2
+  let n : Matrix.SpecialLinearGroup (Fin 2) F := ⟨!![-1, 0; 0, -1], by simp [Matrix.det_fin_two]⟩
+  have hn2 : n ^ 2 = 1 := by
+    rw [pow_two]
+    apply Subtype.ext
+    show ((n * n : Matrix.SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) = 1
+    rw [Matrix.SpecialLinearGroup.coe_mul]
+    show (!![-1, 0; 0, -1] : Matrix (Fin 2) (Fin 2) F) * !![-1, 0; 0, -1] = 1
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
+  have hn1 : n ≠ 1 := by
+    intro h
+    have := congrArg (fun A : Matrix.SpecialLinearGroup (Fin 2) F => (A : Matrix (Fin 2) (Fin 2) F) 0 0) h
+    simp [n] at this
+    apply h2
+    have h3 : (-1 : F) + 1 = 1 + 1 := by rw [this]
+    simpa [one_add_one_eq_two] using h3.symm
+  have hord : orderOf n = 2 := orderOf_eq_prime hn2 hn1
+  calc 2 = orderOf n := hord.symm
+    _ ∣ Nat.card (Matrix.SpecialLinearGroup (Fin 2) F) := orderOf_dvd_natCard n
+
+end CFSG.GH74.GLS.Stage2.Signalizer.L53

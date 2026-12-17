@@ -66,12 +66,12 @@ theorem card_cent_of {X Y DP : Nat} {pl : List Nat}
 theorem gk (k : Nat) (hk : k < 7) : CFSG.KC.Misc.ArrEnum.permB 276 9 (xpK k) = true ∧
     CFSG.KC.Misc.ArrEnum.permB 276 9 (ypK k) = true := by
   have h := Orb.allN_iff.1 ch431008g k hk
-  rwa [bA_eq, Bool.and_eq_true] at h
+  rwa [Orb.bAnd_eq, Bool.and_eq_true] at h
 
 theorem sk (k : Nat) (hk : k < 7) : siftR 276 9 Co3C.LR Co3C.TRI Co3C.BP 7 (xpK k) = true ∧
     siftR 276 9 Co3C.LR Co3C.TRI Co3C.BP 7 (ypK k) = true := by
   have h := Orb.allN_iff.1 ch431008sd k hk
-  rwa [bA_eq, Bool.and_eq_true] at h
+  rwa [Orb.bAnd_eq, Bool.and_eq_true] at h
 
 noncomputable abbrev Cent (k : Nat) : Subgroup (Equiv.Perm (Fin 276)) :=
   co3P ⊓ Subgroup.centralizer ({ppK (xpK k), ppK (ypK k)} : Set (Equiv.Perm (Fin 276)))
@@ -79,7 +79,7 @@ noncomputable abbrev Cent (k : Nat) : Subgroup (Equiv.Perm (Fin 276)) :=
 theorem ts_eq : SD.ts0 = [SD.xp0, SD.yp0] ∧ SD.ts2 = [SD.xp2, SD.yp2] ∧
     SD.ts5 = [SD.xp5, SD.yp5] := by
   have h := ch431008ts
-  rw [bA_eq, bA_eq, Bool.and_eq_true, Bool.and_eq_true, beq_iff_eq, beq_iff_eq, beq_iff_eq] at h
+  rw [Orb.bAnd_eq, Orb.bAnd_eq, Bool.and_eq_true, Bool.and_eq_true, beq_iff_eq, beq_iff_eq, beq_iff_eq] at h
   exact h
 
 theorem card_cent_k (k : Nat) (hk : k < 7) {DP : Nat} {pl : List Nat}
@@ -153,7 +153,7 @@ theorem normal_sylow_of_card {H : Subgroup Γ} {e m : ℕ} (hc : Nat.card H = 3 
   refine ⟨P, ?_⟩
   have h3 : ¬ 3 ∣ m := by omega
   have hfac : (Nat.card H).factorization 3 = e := by
-    rw [hc, Nat.factorization_mul (by positivity) (by omega), Finsupp.add_apply,
+    rw [hc, Nat.factorization_mul (by positivity) (by omega), add_apply,
       Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd h3, add_zero]
   have hPc : Nat.card (P : Subgroup H) = 3 ^ e := by rw [P.card_eq_multiplicity, hfac]
@@ -172,7 +172,7 @@ theorem normal_of_normalizer {H : Subgroup Γ} [Finite H] (hc : Nat.card H = 972
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hfac : (Nat.card H).factorization 3 = 5 := by
     rw [hc, show (972 : ℕ) = 3 ^ 5 * 4 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
   have hidx := Sylow.card_eq_index_normalizer (Sylow.ofCard V (by rw [hV, hfac]; norm_num))

@@ -30,8 +30,8 @@ theorem rank_two_false {Hs Ls Ts Ys Ms S : Subgroup Ω}
       ∃ E : Subgroup Ω, E ≤ Subgroup.normalizer (S : Set Ω) ⊓ Ls ∧ IsPGroup 3 E ∧
         (∀ x ∈ E, x ^ 3 = 1) ∧ Nat.card E = 9) : False := by
   obtain ⟨y, hyY, hy3⟩ := hex
-  have hSs : Group.IsSolvable ↥S := F1.isSolvable_of_isPGroup_two hS.2.1
-  have hRs : Group.IsSolvable ↥(Ys ⊔ S) := F1.isSolvable_sup_of_le_normalizer hYs hSs hSY
+  have hSs : Group.IsSolvable ↥S := H13.S126T2.isSolvable_of_isPGroup hS.2.1
+  have hRs : Group.IsSolvable ↥(Ys ⊔ S) := AGLEmbeddingD2.Tits.GN516.Indep.isSolvable_sup_of_le_normalizer hYs hSs hSY
   have hRB : Ys ⊔ S ≤ Subgroup.normalizer (S : Set Ω) :=
     ha _ le_sup_right (sup_le hYL hS.1) hRs
   have hYB : Ys ≤ Subgroup.normalizer (S : Set Ω) ⊓ Ls := le_inf (le_sup_left.trans hRB) hYL

@@ -12,15 +12,6 @@ open CFSG.KGroups.U43 CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Quasithi
 
 variable {n : ℕ}
 
-theorem isInvA_of_rep {t r : Array ℕ} {g : Equiv.Perm (Fin n)} (ht : Rep n t g)
-    (hr : Rep n r g⁻¹) : isInvA n t r = true := by
-  rw [isInvA, allLt_iff]
-  intro i hi
-  rw [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, ht.apply hi]
-  refine ⟨(g ⟨i, hi⟩).2, ?_⟩
-  rw [hr.apply (g ⟨i, hi⟩).2]
-  simp
-
 theorem invArrs_size (G : Array (Array ℕ)) : (invArrs n G).size = G.size := Array.size_map ..
 
 theorem invArrs_get {G : Array (Array ℕ)} {i : ℕ} (hi : i < G.size) :
@@ -38,7 +29,7 @@ theorem invsOK_invArrs {G : Array (Array ℕ)} (h : ∀ i < G.size, ∃ g, Rep n
   rw [invsOK, Bool.and_eq_true, beq_iff_eq, invArrs_size, allLt_iff]
   refine ⟨rfl, fun i hi => ?_⟩
   obtain ⟨g, hg⟩ := h i hi
-  exact isInvA_of_rep hg (rep_invArrs hi hg)
+  exact CFSG.KS.Raw.isInvA_of_rep hg (rep_invArrs hi hg)
 
 @[expose] def ArrRep (n : ℕ) (G Gi : Array (Array ℕ)) (g : ℕ → Equiv.Perm (Fin n)) (i : ℕ) :
     Prop :=

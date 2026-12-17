@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.FF84S4PreCoord
 public import CFSG.RankThree.PartTwo.Sec21.FF84S4PreSylow
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -130,7 +131,7 @@ theorem S41_B_sylow (h : FF84Sec4 b L B K b₁ b₂) : IsSylowOf 3 B (Cen (b * b
   have hgC := three_elt_centralizes h hgD hgN hk
   have hgb : g ∈ Cen b := Subgroup.mem_centralizer_singleton_iff.2 (hgC b (mem_b h)).symm
   have hQp : IsPGroup 3 ↥(B ⊔ Subgroup.zpowers g) :=
-    IsPGroup.to_sup_of_normal_left' (isPGroup_B h) (isPGroup_zpowers hk)
+    IsPGroup.to_sup_of_normal_left' (isPGroup_B h) (LocalAnalysis.RankThreeTheoremC.RankOneCent.OutFacts.isPGroup_zpowers hk)
       (Subgroup.zpowers_le.2 hgN)
   have hQle : B ⊔ Subgroup.zpowers g ≤ Cen b :=
     sup_le (fun y hy => Subgroup.mem_centralizer_singleton_iff.2

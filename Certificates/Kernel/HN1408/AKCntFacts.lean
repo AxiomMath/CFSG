@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.HN1408.AKCntChk
 public import Certificates.Kernel.HN1408.AKFacts
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -87,9 +88,9 @@ theorem grid (hP : Nat.card ↥P1408 = 177408000) :
   have hS : ∀ m < 5775, f16 (MSZ m) 0 < 525 ∧ f16 (MSZ m) 1 < 11 := by
     intro m hm
     have h1 := allN_spec hs m hm
-    simp only [strictB_app] at h1
-    obtain ⟨a, h1⟩ := mkA h1
-    obtain ⟨b, -⟩ := mkA h1
+    simp only [CFSG.KS.Raw.strictB_eq] at h1
+    obtain ⟨a, h1⟩ := SporSch.Pf.band_t h1
+    obtain ⟨b, -⟩ := SporSch.Pf.band_t h1
     exact ⟨Nat.blt_eq.mp a, Nat.blt_eq.mp b⟩
   obtain ⟨e, he⟩ : ∃ e : Nat → Equiv.Perm (Fin 1408), ∀ m,
       e m = cz r (f16 (MSZ m) 0, f16 (MSZ m) 1) := ⟨_, fun _ => rfl⟩
@@ -100,9 +101,9 @@ theorem grid (hP : Nat.card ↥P1408 = 177408000) :
   have hsucc : ∀ m, m + 1 < 5775 → keyP (e m) < keyP (e (m + 1)) := by
     intro m hm
     have h1 := allN_spec hs m (by omega)
-    simp only [strictB_app] at h1
-    obtain ⟨-, h1⟩ := mkA h1
-    obtain ⟨-, h1⟩ := mkA h1
+    simp only [CFSG.KS.Raw.strictB_eq] at h1
+    obtain ⟨-, h1⟩ := SporSch.Pf.band_t h1
+    obtain ⟨-, h1⟩ := SporSch.Pf.band_t h1
     have e1 : Nat.blt (m + 1) 5775 = true := Nat.blt_eq.mpr hm
     rw [e1] at h1
     rw [← hkey m (by omega), ← hkey (m + 1) hm]
@@ -159,14 +160,6 @@ theorem grid (hP : Nat.card ↥P1408 = 177408000) :
     rw [h1, hG, Finset.card_product, Finset.card_range, Finset.card_range]
   exact ⟨Finset.card_image_iff.mp hcard, heq⟩
 
-theorem foldr_add_range (c : Nat → Nat) :
-    ∀ n s : Nat, (List.range n).foldr (fun k s => s + c k) s = s + ∑ k ∈ Finset.range n, c k
-  | 0, s => by simp
-  | n + 1, s => by
-    rw [List.range_succ, List.foldr_append, List.foldr_cons, List.foldr_nil, foldr_add_range c n,
-      Finset.sum_range_succ]
-    ring
-
 theorem foldr_nIf (q : Nat → Bool) : ∀ n s : Nat,
     (List.range n).foldr (fun i s => nIf(q i, Nat.succ s, s)) s =
       s + ∑ i ∈ Finset.range n, if q i = true then 1 else 0
@@ -194,7 +187,7 @@ theorem cntZ_eq (X : Nat) : cntZ X = ∑ k ∈ Finset.range 11, ∑ i ∈ Finset
       fun k s => s + ∑ i ∈ Finset.range 525,
         if commF (MRZ i) (pc (MYP (11 - k)) (pc X (MYP k))) = true then 1 else 0 := by
     funext k s
-    rw [CFSG.KS.Raw.Orb.strictN_eq, cntR_eq]
+    rw [QMdlK.strictN_q, cntR_eq]
   refine (congrArg (fun f => (List.range 11).foldr f 0) e).trans ?_
   exact (foldr_add_range (fun k => ∑ i ∈ Finset.range 525,
     if commF (MRZ i) (pc (MYP (11 - k)) (pc X (MYP k))) = true then 1 else 0) 11 0).trans
@@ -263,7 +256,7 @@ theorem ncz_conj {g x : Equiv.Perm (Fin 1408)} (hg : g ∈ P1408) : ncz (g * x *
   rw [e, Set.ncard_image_of_injective _ (fun a b hab => by simpa using hab)]
 
 theorem vals_of {B Z : Nat} (h : bAnd(Nat.beq B 315, Nat.beq Z 75) = true) : B = 315 ∧ Z = 75 := by
-  obtain ⟨hb, hz⟩ := mkA h
+  obtain ⟨hb, hz⟩ := SporSch.Pf.band_t h
   exact ⟨Nat.eq_of_beq_eq_true hb, Nat.eq_of_beq_eq_true hz⟩
 
 theorem cnt_vals : cntZ (WK wordB) = 315 ∧ cntZ (WK wordZ₁) = 75 := by

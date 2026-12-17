@@ -23,49 +23,6 @@ open CFSG CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 variable {n : ℕ} {Y : Type} [Group Y] [Finite Y] {R : Subgroup Y} {S : Sylow 2 R} {t : Y}
   {K' W : Subgroup Y} {u e g : Y} {Z V : Subgroup Y}
 
-theorem p23_twin_pair_of_sylow' (hc : P23Cfg n Y R S t K' W u e g) (hL1 : SecCoresTwoGroup (Om R) V)
-    {P₀ P₀' : Subgroup Y} (hP₀ : IsSylow2In P₀ (tightCore R)) (hP₀' : IsSylow2In P₀' K')
-    (hP₀C : P₀ ≤ Subgroup.centralizer (V : Set Y))
-    (hP₀'C : P₀' ≤ Subgroup.centralizer (V : Set Y)) :
-    secImage (rLayerSub (Om R) V) P₀ ∈ p23SecFamV R V ∧
-      secImage (rLayerSub (Om R) V) P₀' ∈ p23SecFamV R V ∧
-      secImage (rLayerSub (Om R) V) P₀' ≠ secImage (rLayerSub (Om R) V) P₀ ∧
-      (∃ zb : SecQuot (rLayerSub (Om R) V),
-        IsUniqueInvolution (secImage (rLayerSub (Om R) V) P₀) zb ∧
-          IsUniqueInvolution (secImage (rLayerSub (Om R) V) P₀') zb) ∧
-      (∀ J ∈ p23SecFamV R V, J ≠ secImage (rLayerSub (Om R) V) P₀ →
-        J ≤ Subgroup.normalizer ((secImage (rLayerSub (Om R) V) P₀ :
-          Subgroup (SecQuot (rLayerSub (Om R) V))) : Set (SecQuot (rLayerSub (Om R) V))) →
-          J = secImage (rLayerSub (Om R) V) P₀') ∧
-      (∀ J ∈ p23SecFamV R V, J ≠ secImage (rLayerSub (Om R) V) P₀' →
-        J ≤ Subgroup.normalizer ((secImage (rLayerSub (Om R) V) P₀' :
-          Subgroup (SecQuot (rLayerSub (Om R) V))) : Set (SecQuot (rLayerSub (Om R) V))) →
-          J = secImage (rLayerSub (Om R) V) P₀) := by
-  have hC := CoreData.of_S hc.std.perp.core
-  have hΩ : HypOmegaGen (Om R) := hC.hyp
-  have hK₀ : tightCore R ∈ Om R := CoreAssembly.mem_conjClass_self _
-  have hK'Ω : K' ∈ Om R := hc.std.hK'.1
-  have hz : IsUniqueInvolution (tightCore R) t := Inner.isUniqueInvolution_core hC.datum
-  have hz' : IsUniqueInvolution K' t := isUniqueInvolution_of_mem_twinSet hz hc.std.hK'
-  have hP₀X : P₀ ≤ rLayerSub (Om R) V :=
-    le_rLayerSub_of_mem (mem_RSet_of_isSylow2In hK₀ hP₀) hP₀C
-  have hP₀'X : P₀' ≤ rLayerSub (Om R) V :=
-    le_rLayerSub_of_mem (mem_RSet_of_isSylow2In hK'Ω hP₀') hP₀'C
-  have htX : t ∈ rLayerSub (Om R) V := hP₀X (mem_sylow_of_isUniqueInvolution hΩ hK₀ hP₀ hz)
-  have hperp : KPerp (Om R) (tightCore R) = {tightCore R, K'} :=
-    hc.std.perp.perp.trans (twinSet_eq_pair hc.std.two hc.std.hK' hc.std.hne)
-  have hperp' : KPerp (Om R) K' = {K', tightCore R} := by
-    rw [A7T22.kPerp_eq_of_twin hΩ hK₀ hc.std.hK', hperp, Set.pair_comm]
-  refine ⟨⟨P₀, mem_RSet_of_isSylow2In hK₀ hP₀, hP₀C, rfl⟩,
-    ⟨P₀', mem_RSet_of_isSylow2In hK'Ω hP₀', hP₀'C, rfl⟩, ?_,
-    ⟨QuotientGroup.mk' (classicalInvolutionOddCore ↥(rLayerSub (Om R) V)) ⟨t, htX⟩,
-      isUniqueInvolution_secImage hΩ hK₀ hP₀ hP₀X hz htX,
-      isUniqueInvolution_secImage hΩ hK'Ω hP₀' hP₀'X hz' htX⟩,
-    perp_lift hΩ hL1 hK₀ hK'Ω hP₀ hP₀' hP₀C hP₀'C hperp,
-    perp_lift hΩ hL1 hK'Ω hK₀ hP₀' hP₀ hP₀'C hP₀C hperp'⟩
-  exact secImage_ne_of_twin hΩ hK₀ hK'Ω hP₀ hP₀' hP₀X hP₀'X hz hz' hc.std.hne
-    (fun c hodd hcC => (hc.conjSub_eq_of_odd hcC hodd).1)
-
 
 theorem lemLNoLong_of_coreTwo (hT : Thm4RTwinBelow 3 n) (hL1 : LemLCoreTwo n) : LemLNoLong n := by
   intro hcit hP Y _ _ R S t K' W u e g Z V f₁ f₂ ctx K hK τ hτ hlong
@@ -90,7 +47,7 @@ theorem lemLNoLong_of_coreTwo (hT : Thm4RTwinBelow 3 n) (hL1 : LemLCoreTwo n) : 
   have hP₀'f : P₀' ≤ Subgroup.centralizer ({f₁} : Set Y) :=
     hP₀'C'.trans (Subgroup.centralizer_le hfle)
   obtain ⟨hKb, hKb', hne', ⟨zb, hzb, hzb'⟩, hperp, hperp'⟩ :=
-    p23_twin_pair_of_sylow' hc hL hP₀ hP₀' hP₀C hP₀'C
+    L7.p23_twin_pair_of_sylow hc hL hP₀ hP₀' hP₀C hP₀'C
   have hlt := card_secQuot_lt hc ctx.v1
   have hY1 : ModS3O ↥(rLayer (Om R) e) := modS3O_rLayer hc ctx.ecase
   obtain ⟨hfX, ha⟩ := p23_type237 hc hZd hVZ hY1 ctx.hf₁ ctx.h₁

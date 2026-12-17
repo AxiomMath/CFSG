@@ -15,12 +15,12 @@ section Perm
 variable {n : ℕ}
 
 theorem support_card_of_involution (hn : n ≤ 11) {σ : Perm (Fin n)} (h2 : σ * σ = 1) (h1 : σ ≠ 1)
-    (hs : sign σ = 1) : σ.support.card = 4 ∨ σ.support.card = 8 := by
+    (hs : sign σ = 1) : σ.supportFinset.card = 4 ∨ σ.supportFinset.card = 8 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have ho : orderOf σ = 2 := orderOf_eq_prime (by rw [pow_two]; exact h2) h1
   obtain ⟨m, hm⟩ := cycleType_prime_order (σ := σ) (by rw [ho]; exact Nat.prime_two)
   rw [ho] at hm
-  have hsum : σ.support.card = 2 * (m + 1) := by
+  have hsum : σ.supportFinset.card = 2 * (m + 1) := by
     rw [← sum_cycleType, hm]
     simp only [Multiset.sum_replicate, smul_eq_mul]
     ring
@@ -31,13 +31,13 @@ theorem support_card_of_involution (hn : n ≤ 11) {σ : Perm (Fin n)} (h2 : σ 
         = 1 := hsign.symm
     simp only [Multiset.sum_replicate, Multiset.card_replicate, smul_eq_mul] at this
     exact (neg_one_pow_eq_one_iff_even (R := ℤˣ) (by decide)).1 (by simpa [mul_comm] using this)
-  have hle : σ.support.card ≤ n := by
-    simpa using Finset.card_le_univ σ.support
+  have hle : σ.supportFinset.card ≤ n := by
+    simpa using Finset.card_le_univ σ.supportFinset
   obtain ⟨k, hk⟩ := hev
   omega
 
 theorem exists_even_conj {σ τ : Perm (Fin n)} (hσ : σ * σ = 1) (hτ : τ * τ = 1) (h1 : σ ≠ 1)
-    (h2 : τ ≠ 1) (hc : σ.support.card = τ.support.card) :
+    (h2 : τ ≠ 1) (hc : σ.supportFinset.card = τ.supportFinset.card) :
     ∃ g : Perm (Fin n), sign g = 1 ∧ g * σ * g⁻¹ = τ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hσo : orderOf σ = 2 := orderOf_eq_prime (by rw [pow_two]; exact hσ) h1
@@ -149,13 +149,8 @@ theorem g2_conj (h12 : a₁ ≠ a₂) (h1b1 : a₁ ≠ b₁) (h1b2 : a₁ ≠ b�
   have e4 : (swap b₁ b₂ * swap a₁ b₁) b₂ = b₁ := by simp [Perm.mul_apply, swap_apply_def, *]
   rw [e1, e2, e3, e4, swap_comm b₂ a₁, swap_comm a₂ b₁]
 
-theorem sign_swap_mul_swap {a b c d : Fin n} (hab : a ≠ b) (hcd : c ≠ d) :
-    sign (swap a b * swap c d) = 1 := by
-  rw [Perm.sign_mul, Perm.sign_swap hab, Perm.sign_swap hcd]
-  decide
-
 theorem eq_swap_mul_swap {σ : Perm (Fin n)} (h12 : a₁ ≠ a₂) (h1b1 : a₁ ≠ b₁) (h1b2 : a₁ ≠ b₂)
-    (h2b1 : a₂ ≠ b₁) (h2b2 : a₂ ≠ b₂) (hbb : b₁ ≠ b₂) (hσ : σ.support.card = 4)
+    (h2b1 : a₂ ≠ b₁) (h2b2 : a₂ ≠ b₂) (hbb : b₁ ≠ b₂) (hσ : σ.supportFinset.card = 4)
     (e1 : σ a₁ = b₁) (e2 : σ a₂ = b₂) (e3 : σ b₁ = a₁) (e4 : σ b₂ = a₂) :
     σ = swap a₁ b₁ * swap a₂ b₂ := by
   have := h12.symm
@@ -164,10 +159,10 @@ theorem eq_swap_mul_swap {σ : Perm (Fin n)} (h12 : a₁ ≠ a₂) (h1b1 : a₁ 
   have := h2b1.symm
   have := h2b2.symm
   have := hbb.symm
-  have hsub : ({a₁, b₁, a₂, b₂} : Finset (Fin n)) ⊆ σ.support := by
+  have hsub : ({a₁, b₁, a₂, b₂} : Finset (Fin n)) ⊆ σ.supportFinset := by
     intro x hx
     simp only [Finset.mem_insert, Finset.mem_singleton] at hx
-    rw [Perm.mem_support]
+    rw [Perm.mem_supportFinset_iff]
     rcases hx with rfl | rfl | rfl | rfl
     · rw [e1]; exact h1b1.symm
     · rw [e3]; exact h1b1
@@ -175,7 +170,7 @@ theorem eq_swap_mul_swap {σ : Perm (Fin n)} (h12 : a₁ ≠ a₂) (h1b1 : a₁ 
     · rw [e4]; exact h2b2
   have hcard : ({a₁, b₁, a₂, b₂} : Finset (Fin n)).card = 4 := by
     simp [Finset.card_insert_of_notMem, *]
-  have heq : ({a₁, b₁, a₂, b₂} : Finset (Fin n)) = σ.support :=
+  have heq : ({a₁, b₁, a₂, b₂} : Finset (Fin n)) = σ.supportFinset :=
     Finset.eq_of_subset_of_card_le hsub (by omega)
   ext x
   by_cases hx1 : x = a₁
@@ -190,10 +185,10 @@ theorem eq_swap_mul_swap {σ : Perm (Fin n)} (h12 : a₁ ≠ a₂) (h1b1 : a₁ 
   by_cases hx4 : x = b₂
   · subst hx4
     simp [Perm.mul_apply, swap_apply_def, *]
-  have hxs : x ∉ σ.support := by
+  have hxs : x ∉ σ.supportFinset := by
     rw [← heq]
     simp [hx1, hx2, hx3, hx4]
-  rw [Perm.notMem_support] at hxs
+  rw [Perm.notMem_supportFinset_iff] at hxs
   simp [Perm.mul_apply, swap_apply_def, *]
 
 end Four
@@ -297,7 +292,7 @@ theorem IsoI.sign_eq_one {σ : Perm (Fin n)} (h : IsoI σ) : sign σ = 1 := by
   have ho : orderOf σ = 2 := orderOf_eq_prime (by rw [pow_two]; exact h.1) h.ne_one
   obtain ⟨m, hm⟩ := cycleType_prime_order (σ := σ) (by rw [ho]; exact Nat.prime_two)
   rw [ho] at hm
-  have hsum : σ.support.card = 2 * (m + 1) := by
+  have hsum : σ.supportFinset.card = 2 * (m + 1) := by
     rw [← sum_cycleType, hm]
     simp only [Multiset.sum_replicate, smul_eq_mul]
     ring
@@ -311,7 +306,7 @@ theorem DblI.sign_eq_one {σ : Perm (Fin n)} (h : DblI σ) : sign σ = 1 := by
   have ho : orderOf σ = 2 := orderOf_eq_prime (by rw [pow_two]; exact h.1) h.ne_one
   obtain ⟨m, hm⟩ := cycleType_prime_order (σ := σ) (by rw [ho]; exact Nat.prime_two)
   rw [ho] at hm
-  have hsum : σ.support.card = 2 * (m + 1) := by
+  have hsum : σ.supportFinset.card = 2 * (m + 1) := by
     rw [← sum_cycleType, hm]
     simp only [Multiset.sum_replicate, smul_eq_mul]
     ring
@@ -334,7 +329,7 @@ theorem dblI_sq_ne_one (C : CoverSetup n K) (hn : 8 ≤ n) {x : K} (h : DblI (C.
     exists_swap_pairs (C.π x).2 hσ2 hσ1
   have hσeq : C.ρ x = swap a₁ b₁ * swap a₂ b₂ :=
     eq_swap_mul_swap h12 h1b1 h1b2 h2b1 h2b2 hbb hσc e1 e2 e3 e4
-  obtain ⟨y, hy⟩ := C.exists_ρ_eq (sign_swap_mul_swap h12 hbb)
+  obtain ⟨y, hy⟩ := C.exists_ρ_eq (AltStdSmall4.sign_swap_mul_swap h12 hbb)
   have hne : ⁅x, y⁆ ≠ 1 :=
     commutator_ne_one_of_doubleCover hn C.hX C.surj C.ker h12 h1b1 h1b2 h2b1 h2b2 hbb e1 e2 e3 e4 hy
   have hcomm : C.ρ x * C.ρ y = C.ρ y * C.ρ x := by
@@ -350,11 +345,11 @@ theorem dblI_sq_ne_one (C : CoverSetup n K) (hn : 8 ≤ n) {x : K} (h : DblI (C.
   have hu : C.ρ x * C.ρ x = 1 := hσ2
   have hyy : y * y = x * x := by
     refine C.sq_conj (g := (swap b₁ a₂ * swap a₁ b₁)) hu
-      (sign_swap_mul_swap h2b1.symm h1b1) ?_
+      (AltStdSmall4.sign_swap_mul_swap h2b1.symm h1b1) ?_
     rw [hy, hσeq, g1_conj h12 h1b1 h1b2 h2b1 h2b2 hbb]
   have hxy : (x * y) * (x * y) = x * x := by
     refine C.sq_conj (g := (swap b₁ b₂ * swap a₁ b₁)) hu
-      (sign_swap_mul_swap hbb h1b1) ?_
+      (AltStdSmall4.sign_swap_mul_swap hbb h1b1) ?_
     rw [map_mul, hy, hσeq, swap_mul_eq h12 h1b1 h1b2 h2b1 h2b2 hbb,
       g2_conj h12 h1b1 h1b2 h2b1 h2b2 hbb]
   have hxx : x * x ∈ center K := C.sq_mem_center hu

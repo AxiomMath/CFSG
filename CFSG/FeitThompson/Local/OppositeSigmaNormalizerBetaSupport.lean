@@ -14,6 +14,7 @@ import CFSG.FeitThompson.Local.BetaPrimesSigmaCompatibility
 public import CFSG.FeitThompson.Representations.AlgebraicIntegersRing
 public import CFSG.FeitThompson.Representations.NormalInducedSupportBasis
 public import CFSG.FeitThompson.Representations.SchurLemmaIntertwiningMaps
+import CFSG.Shared.FeitThompson.Statements.SignalizerTypeStatements_2
 
 namespace CFSG.FeitThompson.Proofs
 

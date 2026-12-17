@@ -3,6 +3,7 @@ module
 public import CFSG.SignalizerFunctorTheorem.McBride.Functor.Basic
 public import CFSG.SignalizerFunctorTheorem.Basic
 public import CFSG.LocalAnalysis.SignalizerFunctor.CompatibleSubgroups
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -31,7 +32,7 @@ theorem IsFunctor.isSignalizerFunctor_thetaOf [Finite G] (hp : p.Prime) (hA : Is
     fun S hS S' hS' => ?_⟩
   obtain ⟨a, ha, ha1, rfl⟩ := (mem_signalizerFunctorEk_one_iff hp hA).mp hS
   obtain ⟨b, hb, hb1, rfl⟩ := (mem_signalizerFunctorEk_one_iff hp hA).mp hS'
-  rw [hθ.thetaOf_zpowers ha ha1, hθ.thetaOf_zpowers hb hb1, centralizer_zpowers_eq_singleton]
+  rw [hθ.thetaOf_zpowers ha ha1, hθ.thetaOf_zpowers hb hb1, centralizer_zpowers_om]
   exact hθ.balance a ha ha1 b hb hb1
 
 theorem signalizerCompatible_thetaOf_iff (hp : p.Prime) (hA : IsElemAbelian p A)
@@ -42,9 +43,9 @@ theorem signalizerCompatible_thetaOf_iff (hp : p.Prime) (hA : IsElemAbelian p A)
   unfold signalizerCompatible
   refine and_congr_right fun _ => ⟨fun h a ha ha1 => ?_, fun h S hS => ?_⟩
   · have := h _ (zpowers_mem_signalizerFunctorEk_one hp hA ha ha1)
-    rwa [centralizer_zpowers_eq_singleton, hθ.thetaOf_zpowers ha ha1] at this
+    rwa [centralizer_zpowers_om, hθ.thetaOf_zpowers ha ha1] at this
   · obtain ⟨a, ha, ha1, rfl⟩ := (mem_signalizerFunctorEk_one_iff hp hA).mp hS
-    rw [hθ.thetaOf_zpowers ha ha1, centralizer_zpowers_eq_singleton]
+    rw [hθ.thetaOf_zpowers ha ha1, centralizer_zpowers_om]
     exact h a ha ha1
 
 theorem mem_signalizers_iff_signalizerCompatible (hp : p.Prime) (hA : IsElemAbelian p A)

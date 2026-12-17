@@ -71,22 +71,6 @@ theorem fixV_eq_bot_iff (S : Subgroup (MulAut V)) :
       exact Additive.toMul.injective (congrArg Additive.toMul this)
     exact (Additive.toMul.injective hv).trans rfl
 
-theorem two_pow_mod_three_even (d : ℕ) (h : 2 ^ d % 3 = 1) : Even d := by
-  rcases Nat.even_or_odd d with he | ho
-  · exact he
-  · exfalso
-    obtain ⟨k, rfl⟩ := ho
-    have h4 : 4 ^ k % 3 = 1 := by
-      rw [Nat.pow_mod]
-      norm_num
-    have : 2 ^ (2 * k + 1) = 2 * 4 ^ k := by
-      rw [pow_succ, pow_mul]
-      norm_num
-      ring
-    rw [this] at h
-    generalize 4 ^ k = t at h h4
-    omega
-
 def Cen (g : MulAut V) : Subgroup V where
   carrier := {v | g v = v}
   mul_mem' := fun {u w} (hu : g u = u) (hw : g w = w) => show g (u * w) = u * w from by

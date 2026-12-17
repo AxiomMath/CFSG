@@ -89,7 +89,7 @@ theorem k37b_quot {K E S : Subgroup X} (h : K37Setting X K E S) (h3 : 3 ∣ Nat.
     glaPPrimeCore_quotient_eq_bot Nat.prime_three, ?_, isSCp_map_quotient _ hRc hB, hall _, ?_, ?_⟩
   · exact CFSG.AGLEmbedding.catalogSimpleSections_iff_isKGroup.1 (h.catalog.quotient _)
   · exact glaPComponent_of_normal Nat.prime_three hq (hcardK ▸ h3) le_top (hKn.subgroupOf ⊤)
-  · have h1 := k37b_inf_centralizer_eq_bot h
+  · have h1 := K37Setting.inf_centralizer_eq_bot h
     have h4 := k37b_card_le_autOrderIn (hall _) (A := E) (fun e => π e.1)
       (fun e => Subgroup.mem_map_of_mem π (hEB e.2)) (fun a b hab => by
         have hab' : π ((a : X)⁻¹ * b) ∈

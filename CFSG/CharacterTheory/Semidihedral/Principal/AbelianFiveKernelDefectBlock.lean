@@ -4,6 +4,8 @@ public import CFSG.CharacterTheory.Semidihedral.Principal.AbelianFiveKernelDefec
 public import CFSG.CharacterTheory.Semidihedral.Principal.UnitClassScalarDefect
 public import CFSG.CharacterTheory.Semidihedral.Principal.LinearTwistBlocks
 public import CFSG.CharacterTheory.Semidihedral.Principal.DefectDegreeDivisibility
+import CFSG.Shared.CharacterTheory.Blocks.CharacterCriterion
+import CFSG.Shared.CharacterTheory.TwoRankLowerBound.NormalComplementBlock
 
 public section
 
@@ -486,11 +488,11 @@ theorem abelian_five_kernel_alternating_five_unique_defect_block_shared {K : Typ
     ext ψ
     constructor
     · rintro ⟨lam, hlam, hψ⟩
-      obtain ⟨l, rfl⟩ := CFSG.BlockBasics.exists_label_of_mem_irr basisW hlam
+      obtain ⟨l, rfl⟩ := Walter.WardLocal.mem_range_basis basisW hlam
       exact ⟨l, hψ⟩
     · rintro ⟨l, hψ⟩
-      exact ⟨_, CFSG.BlockBasics.basis_character_mem_irr basisW l, hψ⟩
-  have hirr := CFSG.BlockBasics.basis_character_mem_irr basisK label
+      exact ⟨_, GL2Columns.label_mem_blocksIrr basisW l, hψ⟩
+  have hirr := GL2Columns.label_mem_blocksIrr basisK label
   have hbBlock : BlocksIsBlock m K b := ⟨_, hirr, hb⟩
   have hbDef : ∀ ψ ∈ b, CFSG.BrauerThirdMainTheorem.Helpers.blockDefect 5 m ψ W := by
     rw [hb]
@@ -501,8 +503,8 @@ theorem abelian_five_kernel_alternating_five_unique_defect_block_shared {K : Typ
     fun c hc hcDef => ?_⟩
   · have hth' : (basisJ.representation th).character = θ := hth
     rw [← hth']
-    exact CFSG.BlockBasics.basis_character_mem_irr basisJ th
-  · obtain ⟨l, rfl⟩ := CFSG.BlockBasics.exists_label_of_mem_irr basisJ hψ
+    exact GL2Columns.label_mem_blocksIrr basisJ th
+  · obtain ⟨l, rfl⟩ := Walter.WardLocal.mem_range_basis basisJ hψ
     apply huniq l
     obtain ⟨n, hn⟩ := hdvd
     rw [FiniteComplexRepresentation.character, Representation.char_one] at hn
@@ -517,7 +519,7 @@ theorem abelian_five_kernel_alternating_five_unique_defect_block_shared {K : Typ
     exact hdeg _ hmem
   · obtain ⟨χ, hχ, rfl⟩ := hc
     have hχmem := CFSG.BrauerThirdMainTheorem.Helpers.mem_blockOf_self m hχ
-    obtain ⟨l, rfl⟩ := CFSG.BlockBasics.exists_label_of_mem_irr basisK hχ
+    obtain ⟨l, rfl⟩ := Walter.WardLocal.mem_range_basis basisK hχ
     have hl := hunique l ((CFSG.BlockBasics.coefficientBlockDefect_iff basisK m 5 l W).mpr
       (hcDef _ hχmem))
     have hlb : (basisK.representation l).character ∈ b := by

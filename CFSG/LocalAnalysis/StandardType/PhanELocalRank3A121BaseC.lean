@@ -36,19 +36,6 @@ private theorem plh_finrank_W2 : finrank K (W2 : Submodule K (Fin 4 → K)) = 2 
   exact h
 
 omit [Finite K] [CharP K 2] in
-private theorem plh_W2_of_gen {c₀ y₀ : Fin 4 → K}
-    (hc₀ : c₀ ∈ (Vtail : Submodule K (Fin 4 → K)))
-    (hy₀ : y₀ ∈ (Vtail : Submodule K (Fin 4 → K))) :
-    y₀ 3 • c₀ - c₀ 3 • y₀ ∈ (W2 : Submodule K (Fin 4 → K)) := by
-  rw [mem_W2_iff]
-  constructor
-  · have hc0 : c₀ 0 = 0 := by simpa [Vtail] using hc₀
-    have hy0 : y₀ 0 = 0 := by simpa [Vtail] using hy₀
-    simp [Pi.sub_apply, Pi.smul_apply, smul_eq_mul, hc0, hy0]
-  · simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
-    ring
-
-omit [Finite K] [CharP K 2] in
 private theorem plh_inf_eq_bot_of_not_le {p T : Submodule K (Fin 4 → K)}
     (hp : finrank K p = 1) (hnot : ¬ p ≤ T) : p ⊓ T = ⊥ := by
   by_contra h
@@ -186,12 +173,12 @@ theorem a121_cone (hK : Nat.card K = (2 ^ f) ^ 2) (hq : 4 ≤ 2 ^ f) :
   have hB0 : B0.card ≤ 1 := by simp [B0]
   have hBy : By.card ≤ 2 ^ f + 1 := by
     have h := card_not_nrvec_le f hK hδW2 hδn
-      (w := y₀ 3 • x₀ - x₀ 3 • y₀) (plh_W2_of_gen hx₀V hy₀V) (α := y₀ 3) hy₀3
+      (w := y₀ 3 • x₀ - x₀ 3 • y₀) (plh_e_mem_W2 hx₀V hy₀V) (α := y₀ 3) hy₀3
     rw [Nat.card_eq_fintype_card, Fintype.card_subtype] at h
     exact h
   have hBz : Bz.card ≤ 2 ^ f + 1 := by
     have h := card_not_nrvec_le f hK hδW2 hδn
-      (w := z₀ 3 • x₀ - x₀ 3 • z₀) (plh_W2_of_gen hx₀V hz₀V) (α := z₀ 3) hz₀3
+      (w := z₀ 3 • x₀ - x₀ 3 • z₀) (plh_e_mem_W2 hx₀V hz₀V) (α := z₀ 3) hz₀3
     rw [Nat.card_eq_fintype_card, Fintype.card_subtype] at h
     exact h
   have hBl : Bl.card ≤ 1 := by

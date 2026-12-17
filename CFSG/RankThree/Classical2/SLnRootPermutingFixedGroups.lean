@@ -6,6 +6,11 @@ public import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
 public import CFSG.LieType.Universal.Unitary.Model
 public import CFSG.ClassicalGroups.Unitary.Simple
 public import CFSG.LinearAlgebra.LinearGroups.UnitaryScalarKernel
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.RingTheory.RootsOfUnity.Basic
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -29,27 +34,6 @@ section General
 theorem mem_fixSubgroup {G : Type*} [Group G] (Φ : G ≃* G) {x : G} :
     x ∈ fixSubgroup Φ ↔ Φ x = x :=
   Iff.rfl
-
-theorem natCard_rootsOfUnity_eq_gcd {K : Type*} [Field K] [Finite K] (n : ℕ) :
-    Nat.card (rootsOfUnity n K) = Nat.gcd (Nat.card K - 1) n := by
-  have : rootsOfUnity n K = (powMonoidHom n : Kˣ →* Kˣ).ker := by
-    ext x
-    rw [mem_rootsOfUnity, MonoidHom.mem_ker, powMonoidHom_apply]
-  rw [this, IsCyclic.card_powMonoidHom_ker, Nat.card_units]
-
-theorem natCard_center_eq_of_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H) :
-    Nat.card (Subgroup.center G) = Nat.card (Subgroup.center H) := by
-  rw [← CFSG.LieType.Universal.Unitary.map_center_mulEquiv e,
-    Subgroup.card_map_of_injective e.injective]
-
-theorem symm_mem_center_of_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H) {x : H}
-    (hx : x ∈ Subgroup.center H) : e.symm x ∈ Subgroup.center G := by
-  rw [← CFSG.LieType.Universal.Unitary.map_center_mulEquiv e.symm]
-  exact ⟨x, hx, rfl⟩
-
-theorem isSimpleGroup_of_center_eq_bot {G : Type*} [Group G]
-    [IsSimpleGroup (G ⧸ Subgroup.center G)] (h : Subgroup.center G = ⊥) : IsSimpleGroup G :=
-  ((QuotientGroup.quotientMulEquivOfEq h).trans QuotientGroup.quotientBot).symm.isSimpleGroup
 
 variable {n : ℕ}
 
@@ -79,7 +63,7 @@ theorem scalar_map {R S : Type*} [CommRing R] [CommRing S] (ψ : R →+* S) (c :
 
 theorem isQuasisimple_specialLinearGroup {K : Type*} [Field K] (hn : 3 ≤ n) :
     CFSG.IsQuasisimple SL(n, K) := by
-  have hperf := CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (K := K) hn
+  have hperf := ClassicalModels.specialLinear_isPerfect_of_three_le (K := K) hn
   obtain ⟨-, hsimple, -⟩ :=
     CFSG.LinearGroups.linear_projective_simple (K := K) (n := n) (by omega) (Or.inl hn)
   refine ⟨hperf, hsimple, ?_⟩
@@ -283,7 +267,7 @@ theorem sln_root_permuting_frobenius_fixed_split (hℓ : ℓ.Prime) (hf : 1 ≤ 
       exact ⟨Y, Subtype.ext hY.symm⟩⟩
   have he : ∀ Y, ((e Y : fixSubgroup Φ) : SL(n, Ω)) = Hs⁻¹ * ι Y * Hs⁻¹⁻¹ := fun Y => rfl
   have hQ : CFSG.IsQuasisimple (fixSubgroup Φ) :=
-    CFSG.LieType.Universal.Unitary.isQuasisimple_of_mulEquiv e
+    LocalCores.isQuasisimple_of_mulEquiv e
       (isQuasisimple_specialLinearGroup hn)
   refine ⟨⟨A, hA'⟩, ⟨Hs⁻¹, hfix⟩, Finite.of_equiv _ e.toEquiv, hQ,
     fun x => ⟨fun hx => ?_, fun ⟨c, hc⟩ => mem_center_of_coe_eq_scalar x hc⟩, ?_⟩
@@ -297,7 +281,7 @@ theorem sln_root_permuting_frobenius_fixed_split (hℓ : ℓ.Prime) (hf : 1 ≤ 
       Matrix (Fin n) (Fin n) Ω) = _
     rw [Matrix.SpecialLinearGroup.map_apply_coe, ← hr, scalar_map]
   ·
-    rw [← natCard_center_eq_of_mulEquiv e, Nat.card_congr
+    rw [← card_center_congr e, Nat.card_congr
         (Matrix.SpecialLinearGroup.center_equiv_rootsOfUnity' (⟨0, by omega⟩ : Fin n)).toEquiv,
       Fintype.card_fin, natCard_rootsOfUnity_eq_gcd, hk, Nat.gcd_comm]
 
@@ -306,11 +290,6 @@ end Split
 section Unitary
 
 variable {Ω : Type} [Field Ω] {n : ℕ}
-
-theorem statedSU_le_ker_det (n q : ℕ) (K : Type) [Field K] :
-    StatedSU n q K ≤ (GeneralLinearGroup.det : GL (Fin n) K →* Kˣ).ker :=
-  (CFSG.Open.StatedAPI.statedSU_le_statedSL n q K).trans
-    (CFSG.Open.StatedAPI.statedSL_eq_ker_det n K).le
 
 @[expose] noncomputable def statedSUToSL (F : Subfield Ω) (n q : ℕ) :
     StatedSU n q F →* SL(n, Ω) :=
@@ -480,7 +459,7 @@ theorem sln_root_permuting_frobenius_fixed_unitary {k : Type} [Field k] [Algebra
     obtain ⟨hQ, hZ⟩ := CFSG.LieType.Universal.Unitary.isQuasisimple_statedSU
       (CFSG.ClassicalGroups.Unitary.isPerfect_statedSU hFcard hn hnq)
       (CFSG.ClassicalGroups.Unitary.isSimpleGroup_statedProj_statedSU F ℓ f hFcard n hn hnq)
-    refine ⟨CFSG.LieType.Universal.Unitary.isQuasisimple_of_mulEquiv e hQ,
+    refine ⟨LocalCores.isQuasisimple_of_mulEquiv e hQ,
       fun x => ⟨fun hx => ?_, fun ⟨c, hc⟩ => mem_center_of_coe_eq_scalar x hc⟩, ?_⟩
     · have h1 := symm_mem_center_of_mulEquiv e hx
       rw [hZ, Subgroup.mem_subgroupOf] at h1
@@ -490,7 +469,7 @@ theorem sln_root_permuting_frobenius_fixed_unitary {k : Type} [Field k] [Algebra
       refine coe_conj_eq_scalar _ _ ?_
       rw [coe_statedSUToSL, ← hc, GeneralLinearGroup.coe_scalar, scalar_map]
       rfl
-    · rw [← natCard_center_eq_of_mulEquiv e, hZ]
+    · rw [← card_center_congr e, hZ]
       exact (CFSG.LinearGroups.unitary_scalar_kernel hℓ hFcard (by omega)).2.2
   refine ⟨⟨A, hA'⟩, ⟨Hs, hfix⟩, Finite.of_equiv _ e.toEquiv, hmain, fun h42 => ?_⟩
   have hnq : (n, ℓ ^ f) ≠ (3, 2) := by
@@ -508,5 +487,60 @@ theorem sln_root_permuting_frobenius_fixed_unitary {k : Type} [Field k] [Algebra
   exact ⟨a', b', fun h => hab (by rw [← map_mul, ← map_mul, h])⟩
 
 end Unitary
+
+end CFSG.RankThree.Classical2
+
+end
+
+namespace CFSG.HardMathSupport.Seitz.TrialityOdd.Inner
+open Matrix
+open CFSG.RankThree.Classical2 (conjSLn coe_conjSLn fixSubgroup)
+open scoped MatrixGroups
+set_option linter.unusedSectionVars false
+variable {K : Type} [Field K] {n : ℕ}
+
+public theorem conjSLn_injective (M : GL (Fin n) K) : Function.Injective (conjSLn M) := by
+  intro A B h
+  have := congrArg (conjSLn M⁻¹) h
+  refine Subtype.ext ?_
+  have e := congrArg (fun X : SL(n, K) => (X : Matrix (Fin n) (Fin n) K)) this
+  simp only [coe_conjSLn] at e
+  have h1 : (↑M⁻¹ : Matrix (Fin n) (Fin n) K) * (M : Matrix (Fin n) (Fin n) K) = 1 := M.inv_mul
+  have key : ∀ X : Matrix (Fin n) (Fin n) K,
+      (↑M⁻¹ : Matrix (Fin n) (Fin n) K) * ((M : Matrix (Fin n) (Fin n) K) * X *
+        (↑M⁻¹ : Matrix (Fin n) (Fin n) K)) * (↑(M⁻¹)⁻¹ : Matrix (Fin n) (Fin n) K) = X := by
+    intro X
+    have : ((M⁻¹)⁻¹ : GL (Fin n) K) = M := inv_inv M
+    rw [this]
+    calc (↑M⁻¹ : Matrix (Fin n) (Fin n) K) * ((M : Matrix (Fin n) (Fin n) K) * X *
+          (↑M⁻¹ : Matrix (Fin n) (Fin n) K)) * (M : Matrix (Fin n) (Fin n) K)
+        = ((↑M⁻¹ : Matrix (Fin n) (Fin n) K) * M) * X * ((↑M⁻¹ : Matrix (Fin n) (Fin n) K) * M) := by
+          simp only [Matrix.mul_assoc]
+      _ = X := by rw [h1, Matrix.one_mul, Matrix.mul_one]
+  rw [key, key] at e
+  exact e
+
+end CFSG.HardMathSupport.Seitz.TrialityOdd.Inner
+
+namespace CFSG.RankThree.Classical2
+open scoped MatrixGroups
+variable {K : Type} [Field K] {n : ℕ}
+
+public theorem conjSLn_one (A : SL(n, K)) : conjSLn (1 : GL (Fin n) K) A = A := by
+  apply Subtype.ext
+  rw [coe_conjSLn]
+  simp
+
+end CFSG.RankThree.Classical2
+
+namespace CFSG.RankThree.Classical2
+open scoped MatrixGroups
+variable {K : Type} [Field K] {n : ℕ}
+
+public theorem conjSLn_mul (M N : GL (Fin n) K) (A : SL(n, K)) :
+    conjSLn (M * N) A = conjSLn M (conjSLn N A) := by
+  apply Subtype.ext
+  rw [coe_conjSLn, coe_conjSLn, coe_conjSLn]
+  simp only [mul_inv_rev, Units.val_mul, Matrix.mul_assoc]
 
 end CFSG.RankThree.Classical2

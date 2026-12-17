@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614IL32P
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614Defs
 import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614IIndex
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank618Point
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -27,12 +29,6 @@ theorem L32Data.exists_core_not_comm (h : L32Data M B H S K z b f) :
   exact h.z_not_mem (h.charTwo H h.twoLocal ⟨h.z_mem_H,
     mem_centralizer_iff.2 fun o ho => hcon o ho⟩)
 
-theorem coprime_three_of_isPGroup_two {Q : Subgroup G} (hQ : IsPGroup 2 Q) :
-    Nat.Coprime 3 (Nat.card Q) := by
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.1 hQ
-  rw [hn]
-  exact Nat.Coprime.pow_right n (by norm_num)
-
 theorem L32Data.stage620iii_of_block (h : L32Data M B H S K z b f) {A₀ B₀ : Subgroup G}
     (_hAB : A₀ ≤ B₀) (hBW : B₀ ≤ omegaCenter (K ⊓ pCoreOf 2 H))
     (hXB : K ⊔ pCoreOf 2 H ≤ normalizer (B₀ : Set G)) (hKA : K ≤ centralizer (A₀ : Set G))
@@ -45,13 +41,13 @@ theorem L32Data.stage620iii_of_block (h : L32Data M B H S K z b f) {A₀ B₀ : 
   have hzK := h.z_mem_K
   have hBO : B₀ ≤ O := hBW.trans ((omegaCenter_le _).trans inf_le_right)
   have hB₀2 : IsPGroup 2 B₀ := h.isPGroup_core.to_le hBO
-  have hzB₀ : z ∈ normalizer (B₀ : Set G) := hXB (mem_sup_left hzK)
+  have hzB₀ : z ∈ normalizer (B₀ : Set G) := hXB (Subgroup.mem_sup_left hzK)
   have hAc : A₀ ≤ centralizer ({z} : Set G) := fun a ha =>
     mem_centralizer_singleton_iff.2 ((mem_centralizer_iff.1 (hKA hzK)) a ha)
   have hne : ∃ u ∈ B₀, u * z ≠ z * u := by
     by_contra hcon
     push Not at hcon
-    refine h.z_not_mem (hker z (mem_sup_left hzK) fun u hu => ?_)
+    refine h.z_not_mem (hker z (Subgroup.mem_sup_left hzK) fun u hu => ?_)
     have e : z * u * z⁻¹ * u⁻¹ = 1 := by
       rw [← hcon u hu]
       group
@@ -96,8 +92,8 @@ theorem L32Data.stage620iii_of_block (h : L32Data M B H S K z b f) {A₀ B₀ : 
   have hcore : (centralizer ({z} : Set G)).relIndex O = 4 := by
     unfold Nat.ModEq at hmod
     omega
-  refine ⟨by rw [centralizer_zpowers_eq]; exact hcore, ?_⟩
-  rw [centralizer_zpowers_eq]
+  refine ⟨by rw [centralizer_zpowers']; exact hcore, ?_⟩
+  rw [centralizer_zpowers']
   calc (centralizer ({z} : Set G)).relIndex S
       ≤ (centralizer ({z} : Set G)).relIndex O * O.relIndex S :=
         relIndex_centralizer_le_mul z h.core_le

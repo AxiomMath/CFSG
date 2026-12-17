@@ -2,25 +2,13 @@ module
 
 public import CFSG.RankThree.PartOne.KF1514B.Sylow
 public import CFSG.LieType.Chevalley.OppositeBorel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
 namespace CFSG.LieType.SeitzGeneration
 
 open CFSG.LieType.Chevalley
-
-theorem mem_map_conjInv_iff {G : Type*} [Group G] {Q : Subgroup G} {g w : G} :
-    w ∈ Q.map (MulAut.conj g⁻¹).toMonoidHom ↔ g * w * g⁻¹ ∈ Q := by
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    show g * (g⁻¹ * z * g⁻¹⁻¹) * g⁻¹ ∈ Q
-    have : g * (g⁻¹ * z * g⁻¹⁻¹) * g⁻¹ = z := by group
-    rw [this]
-    exact hz
-  · intro h
-    refine ⟨g * w * g⁻¹, h, ?_⟩
-    show g⁻¹ * (g * w * g⁻¹) * g⁻¹⁻¹ = w
-    group
 
 theorem exists_normalized_of_inner {C H : Type*} [Group C] [Group H] [Finite H] (φ : C ≃* H)
     {p r : ℕ} [Fact p.Prime] {P Q : Subgroup H} (hP : ¬ p ∣ P.index)
@@ -46,8 +34,8 @@ theorem exists_normalized_of_inner {C H : Type*} [Group C] [Group H] [Finite H] 
     have hn : g * y * g⁻¹ ∈ Subgroup.normalizer (Q : Set H) := hPQ (hg ⟨y, hy, rfl⟩)
     rw [Subgroup.mem_normalizer_iff]
     intro w
-    have h1 : w ∈ (Q' : Set H) ↔ g * w * g⁻¹ ∈ Q := mem_map_conjInv_iff
-    have h2 : y * w * y⁻¹ ∈ (Q' : Set H) ↔ g * (y * w * y⁻¹) * g⁻¹ ∈ Q := mem_map_conjInv_iff
+    have h1 : w ∈ (Q' : Set H) ↔ g * w * g⁻¹ ∈ Q := mem_conjMap
+    have h2 : y * w * y⁻¹ ∈ (Q' : Set H) ↔ g * (y * w * y⁻¹) * g⁻¹ ∈ Q := mem_conjMap
     have h3 := Subgroup.mem_normalizer_iff.1 hn (g * w * g⁻¹)
     have h4 : g * y * g⁻¹ * (g * w * g⁻¹) * (g * y * g⁻¹)⁻¹ = g * (y * w * y⁻¹) * g⁻¹ := by
       group
@@ -62,7 +50,7 @@ theorem exists_normalized_of_inner {C H : Type*} [Group C] [Group H] [Finite H] 
     have hmem : ∀ z : C, z ∈ Q'.map φ.symm.toMonoidHom ↔ φ z ∈ Q' := fun z => by
       rw [Subgroup.mem_map_equiv]
       simp
-    exact map_conj_eq_of_mem_normalizer (Subgroup.mem_normalizer_iff.2 fun z => by
+    exact LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Subgroup.mem_normalizer_iff.2 fun z => by
       rw [hmem, hmem, map_mul, map_mul, map_inv]
       exact Subgroup.mem_normalizer_iff.1 hxn (φ z))
 

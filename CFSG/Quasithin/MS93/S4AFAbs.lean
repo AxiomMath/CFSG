@@ -123,7 +123,7 @@ theorem commOn_ne_of_isPGroup (hX2 : ∀ x : X, x ^ 2 = 1) {Q₀ : Subgroup (Mul
     obtain ⟨⟨n, hn⟩, hn1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hN1
     have h1 : (⟨n, hn⟩ : ↥N) ∈ commV (⊥ : Subgroup (MulAut ↥N)) := by rw [htop]; trivial
     have h2 : commV (⊥ : Subgroup (MulAut ↥N)) ≤ ⊥ := by
-      rw [G6.commV_le_iff]
+      rw [FixVLat.commV_le_iff]
       intro x hx v
       rw [Subgroup.mem_bot] at hx
       rw [hx, MulAut.one_apply, mul_inv_cancel]
@@ -145,7 +145,7 @@ theorem commOn_ne_of_isPGroup (hX2 : ∀ x : X, x ^ 2 = 1) {Q₀ : Subgroup (Mul
     rw [G6.commOn, Subgroup.closure_le]
     rintro _ ⟨a, ha, u, hu, rfl⟩
     refine ⟨ρN ⟨a, ha⟩ ⟨u, hu⟩ * (⟨u, hu⟩ : ↥N)⁻¹,
-      G6.mem_commV_of_mem (X := ρN.range) (x := ρN ⟨a, ha⟩)
+      AGLEmbeddingD2.GN.mem_commV_gen' (X := ρN.range) (g := ρN ⟨a, ha⟩)
         (MonoidHom.mem_range.mpr ⟨⟨a, ha⟩, rfl⟩) ⟨u, hu⟩, ?_⟩
     rfl
   obtain ⟨v', hv', he⟩ := hle hv
@@ -191,7 +191,7 @@ variable {F : Type} [Field F] [Finite F] {n : ℕ} {H : Type} [Group H]
 omit [Finite F] [Finite X] in
 theorem commV_map_inv {Q : Subgroup H} [Q.Normal] (ρ : H →* MulAut X) (h : H) {x : X}
     (hx : x ∈ commV (Q.map ρ)) : ρ h x ∈ commV (Q.map ρ) := by
-  refine G6.apply_mem_commV (fun y hy => ?_) hx
+  refine commV_apply_mem_of_normalizes (fun y hy => ?_) hx
   obtain ⟨q, hq, rfl⟩ := hy
   exact ⟨h * q * h⁻¹, (inferInstance : Q.Normal).conj_mem q hq h, by
     rw [map_mul, map_mul, map_inv]⟩
@@ -227,7 +227,7 @@ theorem secRho_nt_of_not_le {Q : Subgroup H} [Q.Normal] (ρ : H →* MulAut X) {
   by_contra hcon
   push Not at hcon
   apply hN
-  rw [G6.commV_le_iff]
+  rw [FixVLat.commV_le_iff]
   rintro _ ⟨l, -, rfl⟩ v
   have h1 := hcon l (QuotientGroup.mk ⟨v, Subgroup.mem_top v⟩)
   rw [secRho_mk, mk_eq_mk_iff, Subgroup.mem_subgroupOf] at h1
@@ -264,17 +264,17 @@ theorem fix_commV_ker (h14 : MS14AS) (hSQ : SQTKQuot) (hsq : SQTKGroup (SL3 F))
     rw [hQ] at hq
     rw [MonoidHom.mem_ker, secRho_eq_one_iff]
     refine ⟨range_le_stabSub ρ htop ⟨q, rfl⟩, fun w _ => ?_⟩
-    exact G6.mem_commV_of_mem (Subgroup.mem_map.mpr ⟨q, hq, rfl⟩) w
+    exact AGLEmbeddingD2.GN.mem_commV_gen' (Subgroup.mem_map.mpr ⟨q, hq, rfl⟩) w
   have hnt₀ : ∃ h y, σ₀ h y ≠ y := by
     by_contra hcon
     push Not at hcon
     apply hN
-    rw [G6.commV_le_iff]
+    rw [FixVLat.commV_le_iff]
     rintro _ ⟨l, -, rfl⟩ v
     have h1 := hcon l (QuotientGroup.mk ⟨v, Subgroup.mem_top v⟩)
     rw [hσ₀, secRho_mk, mk_eq_mk_iff, Subgroup.mem_subgroupOf] at h1
     simpa using h1
-  have hlow₀ := le_card_commV h14 hSQ hsq hF (sec_sq hX2) (liftRho ψ hψ σ₀ hker₀)
+  have hlow₀ := le_card_commV h14 hSQ hsq hF (Vol2.Ch10.SecB.B48.sq_eq_one hX2) (liftRho ψ hψ σ₀ hker₀)
     (liftRho_nt hψ hker₀ hnt₀) hB hB2 hBc (by
       rw [map_liftRho]
       exact (card_commV_sec_le ρ htop hKinv le_top A).trans (hcomm.trans hqA))
@@ -323,7 +323,7 @@ theorem fix_commV_ker (h14 : MS14AS) (hSQ : SQTKQuot) (hsq : SQTKGroup (SL3 F))
         refine ⟨range_le_stabSub ρ hNinv ⟨q, rfl⟩, fun w hw => ?_⟩
         exact Subgroup.subset_closure ⟨ρ q, ⟨q, hq, rfl⟩, w, hw, rfl⟩
       have hnt₁ : ∃ h y, σ₁ h y ≠ y := sec_nt ρ hNinv hN₁inv hx hlx
-      have hlow₁ := le_card_commV h14 hSQ hsq hF (sec_sq hX2) (liftRho ψ hψ σ₁ hker₁)
+      have hlow₁ := le_card_commV h14 hSQ hsq hF (Vol2.Ch10.SecB.B48.sq_eq_one hX2) (liftRho ψ hψ σ₁ hker₁)
         (liftRho_nt hψ hker₁ hnt₁) hB hB2 hBc (by
           rw [map_liftRho]
           exact (card_commV_sec_le ρ hNinv hN₁inv hN₁N A).trans (hcomm.trans hqA))
@@ -377,7 +377,7 @@ theorem natSplit_core (ψ : H →* SL3 F) (hψ : Function.Surjective ψ) {Q : Su
               Multiplicative.ofAdd ((τ h : Matrix (Fin 3) (Fin 3) F') *ᵥ
                 Multiplicative.toAdd (β p)) := by
   set K := commV (Q.map ρ) with hKdef
-  have hKP : K ≤ commV ρ.range := G6.commV_mono (Subgroup.map_le_range ρ Q)
+  have hKP : K ≤ commV ρ.range := H13.Mat.commV_mono_mat (Subgroup.map_le_range ρ Q)
   set σ₀ := secRho ρ htop hKinv with hσ₀
   set ρ₀ := liftRho ψ hψ σ₀ hker₀ with hρ₀
   obtain ⟨hPC, hPC', F', iF', fF', hFF', τ₀, θ, hτ₀s, hτ₀e⟩ := hdec
@@ -385,8 +385,8 @@ theorem natSplit_core (ψ : H →* SL3 F) (hψ : Function.Surjective ψ) {Q : Su
   have hsecP : secPre ⊤ K (commV ρ₀.range) = commV ρ.range := by
     apply le_antisymm
     · rw [hP₀, hσ₀, range_secRho]
-      exact secPre_commV_le hKP fun a ha w _ => G6.mem_commV_of_mem ha w
-    · rw [G6.commV_le_iff]
+      exact secPre_commV_le hKP fun a ha w _ => AGLEmbeddingD2.GN.mem_commV_gen' ha w
+    · rw [FixVLat.commV_le_iff]
       rintro _ ⟨h, rfl⟩ v
       refine (mem_secPre (W := ⊤) (U := K)).mpr ⟨Subgroup.mem_top _, ?_⟩
       rw [hP₀]
@@ -394,7 +394,7 @@ theorem natSplit_core (ψ : H →* SL3 F) (hψ : Function.Surjective ψ) {Q : Su
           σ₀ h (QuotientGroup.mk ⟨v, Subgroup.mem_top v⟩) *
             (QuotientGroup.mk ⟨v, Subgroup.mem_top v⟩)⁻¹ := rfl
       rw [e]
-      exact G6.mem_commV_of_mem (MonoidHom.mem_range.mpr ⟨h, rfl⟩) _
+      exact AGLEmbeddingD2.GN.mem_commV_gen' (MonoidHom.mem_range.mpr ⟨h, rfl⟩) _
   set C := secPre ⊤ K (fixV ρ₀.range) with hCdef
   refine ⟨C, le_secPre le_top _, ?_, ?_, ?_, F', iF', fF', hFF', τ₀.comp ψ, ?_⟩
   · intro h c hc
@@ -485,13 +485,13 @@ theorem natSplit_quot (h14 : MS14AS) (hSQ : SQTKQuot) (hsq : SQTKGroup (SL3 F))
     rw [hbot, Subgroup.card_bot] at hqA
     omega
   have hker₀ := ker_le_ker_secRho hQ ρ htop hKinv fun q hq w _ =>
-    G6.mem_commV_of_mem (Subgroup.mem_map.mpr ⟨q, hq, rfl⟩) w
+    AGLEmbeddingD2.GN.mem_commV_gen' (Subgroup.mem_map.mpr ⟨q, hq, rfl⟩) w
   have hnt₀ : ∃ h y, secRho ρ htop hKinv h y ≠ y :=
     secRho_nt_of_not_le (L := ⊤) ρ (by rw [← MonoidHom.range_eq_map]; exact hnt)
   have hcomm' : Nat.card (commV (B.map (liftRho ψ hψ _ hker₀))) ≤ Nat.card F := by
     rw [map_liftRho]
     exact (card_commV_sec_le ρ htop hKinv le_top A).trans hcomm
-  exact natSplit_core ψ hψ ρ htop hKinv hker₀ (dualOff_decomp h14 hSQ hsq hF (sec_sq hX2) _
+  exact natSplit_core ψ hψ ρ htop hKinv hker₀ (dualOff_decomp h14 hSQ hsq hF (Vol2.Ch10.SecB.B48.sq_eq_one hX2) _
     (liftRho_nt hψ hker₀ hnt₀) hB hB2 hBc hqA hcomm')
 
 end Split

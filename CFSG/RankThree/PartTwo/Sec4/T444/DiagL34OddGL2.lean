@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.T444.DiagL34OddCore
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2DihedralSylow
 public import Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.Classification_2
 
 public section
 
@@ -10,54 +13,11 @@ namespace CFSG.RankThree.PartTwo.Sec4.L34Odd
 
 open CFSG.GorensteinWalter
 
-theorem two_ne_zero_of_isOddPrimePower {K : Type*} [Field K] [Finite K]
-    (hK : IsOddPrimePower (Nat.card K)) : (2 : K) ≠ 0 := by
-  obtain ⟨p, n, hp, hpo, hn, hcard⟩ := hK
-  have : Fintype K := Fintype.ofFinite K
-  have hodd : Odd (Fintype.card K) := by
-    rw [← Nat.card_eq_fintype_card, hcard]
-    exact hpo.pow
-  have hchar : ringChar K ≠ 2 := fun h => by
-    have h1 := (FiniteField.even_card_iff_char_two).1 h
-    have h2 := Nat.odd_iff.1 hodd
-    omega
-  exact Ring.two_ne_zero hchar
-
 theorem odd_card_of_isOddPrimePower {K : Type*} (hK : IsOddPrimePower (Nat.card K)) :
     Odd (Nat.card K) := by
   obtain ⟨p, n, hp, hpo, hn, hcard⟩ := hK
   rw [hcard]
   exact hpo.pow
-
-theorem fin_two_sq_eq_one_of_det {k : Type*} [Field k] {M : Matrix (Fin 2) (Fin 2) k}
-    (h2 : (2 : k) ≠ 0) (hM : M * M = 1) (hdet : M.det = 1) : M = 1 ∨ M = -1 := by
-  obtain ⟨a, b, c, d, rfl⟩ : ∃ a b c d, M = !![a, b; c, d] :=
-    ⟨M 0 0, M 0 1, M 1 0, M 1 1, Matrix.eta_fin_two M⟩
-  rw [Matrix.det_fin_two_of] at hdet
-  rw [Matrix.mul_fin_two, Matrix.one_fin_two] at hM
-  have e00 := congrFun (congrFun hM 0) 0
-  have e01 := congrFun (congrFun hM 0) 1
-  have e10 := congrFun (congrFun hM 1) 0
-  have e11 := congrFun (congrFun hM 1) 1
-  simp only [Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.empty_val', Matrix.cons_val_fin_one] at e00 e01 e10 e11
-  have hs : a + d ≠ 0 := fun hs => h2 (by linear_combination -e00 - hdet + a * hs)
-  have hb : b = 0 :=
-    (mul_eq_zero.1 (show b * (a + d) = 0 by linear_combination e01)).resolve_right hs
-  have hc : c = 0 :=
-    (mul_eq_zero.1 (show c * (a + d) = 0 by linear_combination e10)).resolve_right hs
-  subst hb hc
-  have ha0 : a ≠ 0 := fun ha => by rw [ha] at e00; simp at e00
-  have hd : d = a := sub_eq_zero.1 ((mul_eq_zero.1 (show a * (d - a) = 0 by
-    linear_combination hdet - e00)).resolve_left ha0)
-  subst hd
-  rcases mul_eq_zero.1 (show (d - 1) * (d + 1) = 0 by linear_combination e00) with ha | ha
-  · left
-    rw [sub_eq_zero.1 ha, Matrix.one_fin_two]
-  · right
-    rw [eq_neg_of_add_eq_zero_left ha, Matrix.one_fin_two]
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp
 
 theorem card_le_four_of_exp_two_gl2 {K : Type*} [Field K] (h2 : (2 : K) ≠ 0)
     (F : Subgroup (GL (Fin 2) K)) (hF : ∀ x ∈ F, x ^ 2 = 1) : Nat.card F ≤ 4 := by
@@ -145,13 +105,6 @@ theorem commute_of_center_mul_zpow {G : Type*} [Group G] (c : G) {x y z w : G} {
     _ = w * (c ^ n * z) * c ^ m := by rw [h2]
     _ = w * c ^ n * (z * c ^ m) := by simp only [mul_assoc]
 
-theorem index_zpowers_r_one (n : ℕ) [NeZero n] :
-    (Subgroup.zpowers (DihedralGroup.r (1 : ZMod n))).index = 2 := by
-  have h1 := Subgroup.card_mul_index (Subgroup.zpowers (DihedralGroup.r (1 : ZMod n)))
-  rw [Nat.card_zpowers, DihedralGroup.orderOf_r_one, DihedralGroup.nat_card] at h1
-  have hn : 0 < n := Nat.pos_of_ne_zero (NeZero.ne n)
-  exact Nat.eq_of_mul_eq_mul_left hn (by rw [h1, mul_comm])
-
 theorem exists_zpowers_comap_index_le_two {K : Type*} [Field K] [Finite K]
     (hK : IsOddPrimePower (Nat.card K)) {T : Type*} [Group T] (f : T →* PGL2 K)
     (hf : IsPGroup 2 f.range) : ∃ c : PGL2 K, ((Subgroup.zpowers c).comap f).index ≤ 2 := by
@@ -167,7 +120,7 @@ theorem exists_zpowers_comap_index_le_two {K : Type*} [Field K] [Finite K]
         DihedralGroup.r (1 : ZMod (2 ^ m)) := by
       simp [hc₀]
     rw [hmap]
-    exact index_zpowers_r_one _
+    exact LocalAnalysis.EvenBN.Tits.N.S16A.Grp.index_zpowers_r_one _
   have h2 : (Subgroup.zpowers (c₀ : PGL2 K)).subgroupOf (P : Subgroup (PGL2 K)) =
       Subgroup.zpowers c₀ := by
     have : Subgroup.zpowers (c₀ : PGL2 K) = (Subgroup.zpowers c₀).map (P : Subgroup (PGL2 K)).subtype := by
@@ -185,7 +138,7 @@ theorem exists_zpowers_comap_index_le_two {K : Type*} [Field K] [Finite K]
 theorem gl2Type_of_isPGroup {K : Type*} [Field K] [Finite K]
     (hK : IsOddPrimePower (Nat.card K)) (S : Subgroup (GL (Fin 2) K)) (hS : IsPGroup 2 S) :
     GL2Type S := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_isOddPrimePower hK
+  have h2 : (2 : K) ≠ 0 := GorensteinWalter.two_ne_zero_of_isOddPrimePower_card hK
   let f : S →* PGL2 K := Matrix.ProjGenLinGroup.mk.comp S.subtype
   have hfr : IsPGroup 2 f.range := hS.of_surjective f.rangeRestrict f.rangeRestrict_surjective
   obtain ⟨cbar, hcbar⟩ := exists_zpowers_comap_index_le_two hK f hfr

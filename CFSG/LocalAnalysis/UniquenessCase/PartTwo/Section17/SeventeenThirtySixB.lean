@@ -170,7 +170,7 @@ theorem seventeen_thirtysix_b
     intro h2
     subst h2
     norm_num at hmod6)
-  have hk1 : D.k = 1 := s15_Thirteen_k_eq_one_of_three_mem D hSg h1219 h3sig
+  have hk1 : D.k = 1 := s16c13beta_main_k_eq_one D hSg h1219 h3sig
   have hn2 : 2 ≤ n := s13_two_le_of_isU3 c.shape.2
   have hn3 : n ≠ 3 := by
     intro h3

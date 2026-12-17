@@ -112,7 +112,7 @@ theorem unitary_partner_pattern (hK : Nat.card K = (p ^ f) ^ 2) (hp2 : p ≠ 2) 
     · simp at hq
     · exact hf
   have h : UnitaryFieldData p f K := ⟨Fact.out, hf, by rw [hK, ← pow_mul, mul_comm]⟩
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP_ne_two hp2
+  have h2 : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP hp2
   have := isPerfect_suTwo_of_card hK hq
   obtain ⟨α, g, φ, hlift, hmat, hiso, hφ, hsq⟩ :=
     unitaryAutClassification_ambient hK hp2 hq (by omega : 3 ≤ m + 1) θ hker σ hσ hstab

@@ -108,7 +108,7 @@ theorem phiMap_equivariant (σ : S6 →* (W ≃ₗ[ZMod 2] W)) {v : W} (hv : ∀
       ((σ (gen b) : W ≃ₗ[ZMod 2] W) : W →ₗ[ZMod 2] W).comp (phiMap σ v) := by
     apply linearMap_ext_basis
     intro i
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
     rw [piCols_single, phiMap_single, phiMap_single]
     have hr := coset_rel i.val i.isLt b
     have h1 := hv _ hr
@@ -212,7 +212,7 @@ theorem exists_block_iso (σ : S6 →* (W ≃ₗ[ZMod 2] W)) (hS : IsLSimple σ 
   have hφeq : ∀ b u, ((phiMap σ v).comp (lin 45 eB)) (lin 45 (colsOf b) u) =
       ((σ (gen b) : W ≃ₗ[ZMod 2] W) : W →ₗ[ZMod 2] W) (((phiMap σ v).comp (lin 45 eB)) u) := by
     intro b u
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
     rw [lin_eB_cols, phiMap_equivariant σ hv]
   have hinv : ∀ i ≤ 12, ∀ b, ∀ w ∈ Fl 45 (eNs.getD i 0), lin 45 (colsOf b) w ∈ Fl 45 (eNs.getD i 0) := by
     intro i hi b w hw

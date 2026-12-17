@@ -13,7 +13,8 @@ open CFSG CFSG.Assembly Module
     GGQTwoSetting p B Bs x L D J → p = 3 → GGQTwoI1 Bs D J → x ∉ L → ∀ [Fact p.Prime],
     ∀ {y : G} {K : Subgroup G}, GGNbr p B x D J y K →
     ∀ (M : GGQTwoAmbModel p Bs x y L (L ⊔ K)) (e : Fin 5 ≃ M.ι),
-      (∀ i j, M.cartan (e i) (e j) = CartanMatrix.D 5 i j) → M.a = e 0 → M.b ≠ e 2 →
+      (∀ i j, M.cartan (e i) (e j) = (CartanMatrix.D 5).submatrix Fin.rev Fin.rev i j) →
+      M.a = e 0 → M.b ≠ e 2 →
       Submodule.span (ZMod p)
         (insert M.xV (Set.range fun i : {k // k ≠ M.a} => M.coroot i)) = ⊤ →
       M.toLin.Basis → lup10d_LabelData p Bs x L J M
@@ -28,7 +29,7 @@ open CFSG CFSG.Assembly Module
       ¬ Nonempty (GGQTwoModel 3 Bs x y D L J K)) →
     ∀ {y : G} {K : Subgroup G}, GGNbr 3 B x D J y K →
     ∀ (M : GGQTwoAmbModel 3 Bs x y L (L ⊔ K)) (e : Fin 5 ≃ M.ι),
-      (∀ i j, M.cartan (e i) (e j) = CartanMatrix.D 5 i j) → M.a = e 0 →
+      (∀ i j, M.cartan (e i) (e j) = (CartanMatrix.D 5).submatrix Fin.rev Fin.rev i j) → M.a = e 0 →
       Submodule.span (ZMod 3)
         (insert M.xV (Set.range fun i : {k // k ≠ M.a} => M.coroot i)) = ⊤ →
       M.toLin.Basis → lup10d_LabelData 3 Bs x L J M → lup10d_SCData Bs J →

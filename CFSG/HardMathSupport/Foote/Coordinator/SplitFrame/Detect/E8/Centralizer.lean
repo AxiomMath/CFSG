@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Detect.E8.WeylFi
 public import CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Detect.E8.Transport
 public import CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Detect.Heis.LeviCompare
 public import CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Detect.Heis.RootSpanInter
+import CFSG.Shared.LieType.Chevalley.PositiveRootCollection
 
 public noncomputable section
 
@@ -25,8 +26,6 @@ theorem parabolicLevi_J2_le (K : Type) [Field K] :
   · rw [← pinnedX_neg_single]
     exact pinnedX_mem_rootSpan (S := S2set) (single_mem_S2set j hj).2 c
 
-theorem isRoot_theta : IsRoot Tag.E8 theta := mem_rootFinset.1 theta_mem
-
 theorem mem_parabolicPosRoots_E8 {β : Fin Tag.E8.rank → ℤ} :
     β ∈ parabolicPosRoots Tag.E8 (Heis.Jθ Tag.E8) ↔
       IsRoot Tag.E8 β ∧ β 7 = 0 ∧ 0 < height β := by
@@ -41,24 +40,24 @@ theorem mem_parabolicPosRoots_E8 {β : Fin Tag.E8.rank → ℤ} :
     exact h0
 
 theorem w5_smul_theta : w5 • theta = Pi.single 5 1 := by
-  rw [w5, wordProd_smul_foldr, (leviWord_theta).1]
+  rw [w5, Timmesfeld.CrossChar.wordProd_smul_E8, (leviWord_theta).1]
 
 theorem w6_smul_theta : w6 • theta = Pi.single 6 1 := by
-  rw [w6, wordProd_smul_foldr, (leviWord_theta).2.1]
+  rw [w6, Timmesfeld.CrossChar.wordProd_smul_E8, (leviWord_theta).2.1]
 
 theorem w7_smul_theta : w7 • theta = Pi.single 7 1 := by
-  rw [w7, wordProd_smul_foldr, (leviWord_theta).2.2]
+  rw [w7, Timmesfeld.CrossChar.wordProd_smul_E8, (leviWord_theta).2.2]
 
 theorem w_min : (∀ β ∈ parabolicPosRoots Tag.E8 (Heis.Jθ Tag.E8), 0 < height (w5 • β)) ∧
     (∀ β ∈ parabolicPosRoots Tag.E8 (Heis.Jθ Tag.E8), 0 < height (w6 • β)) ∧
     (∀ β ∈ parabolicPosRoots Tag.E8 (Heis.Jθ Tag.E8), 0 < height (w7 • β)) := by
   refine ⟨fun β hβ => ?_, fun β hβ => ?_, fun β hβ => ?_⟩ <;>
     obtain ⟨hr, h0, hp⟩ := mem_parabolicPosRoots_E8.1 hβ
-  · rw [w5, wordProd_smul_foldr]
+  · rw [w5, Timmesfeld.CrossChar.wordProd_smul_E8]
     exact (leviWord_min β (mem_rootFinset.2 hr) h0 hp).1
-  · rw [w6, wordProd_smul_foldr]
+  · rw [w6, Timmesfeld.CrossChar.wordProd_smul_E8]
     exact (leviWord_min β (mem_rootFinset.2 hr) h0 hp).2.1
-  · rw [w7, wordProd_smul_foldr]
+  · rw [w7, Timmesfeld.CrossChar.wordProd_smul_E8]
     exact (leviWord_min β (mem_rootFinset.2 hr) h0 hp).2.2
 
 theorem mem_perp_inter {β : Fin Tag.E8.rank → ℤ}
@@ -98,7 +97,7 @@ theorem centralizer_X1_le (K : Type) [Field K] {g : ModGL Tag.E8 K}
       (j.val = 5 ∨ j.val = 6 ∨ j.val = 7) →
       g ∈ conjSub (canonicalRep (coxeterSystem Tag.E8) K w₀) (Heis.Lθ Tag.E8 K) := by
     intro w₀ j hj hjs
-    obtain ⟨hS1, hS1'⟩ := single_mem_S1set' j hjs
+    obtain ⟨hS1, hS1'⟩ := single_mem_S1set j hjs
     have hmapθ : conjSub (canonicalRep (coxeterSystem Tag.E8) K w₀) (Heis.Uθ Tag.E8 K) =
         rootSubgroup Tag.E8 K (Pi.single j 1) := by
       have := CFSG.RankThree.PartOne.KE.map_conj_rootSubgroup (L := K) w₀ isRoot_theta

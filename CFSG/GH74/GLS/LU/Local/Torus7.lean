@@ -3,6 +3,11 @@ module
 public import CFSG.GH74.GLS.LU.Local.SL2AutComm
 public import CFSG.GH74.GLS.LU.Local.Torus3
 public import CFSG.GH74.GLS.LU.Local.Torus5
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -22,21 +27,6 @@ theorem actAut_of_mem {F : Type} [Field F] {K : Subgroup G} (e : SL(2, F) ≃* �
   apply Subtype.ext
   rw [coe_actAut]
   simp [MulAut.conj_apply]
-
-theorem slConjugation_fix_comm {F : Type} [Field F] (G' : GL (Fin 2) F) (k : SL(2, F))
-    (h : slConjugation F G' k = k) :
-    (G' : Matrix (Fin 2) (Fin 2) F) * (k : Matrix (Fin 2) (Fin 2) F) =
-      (k : Matrix (Fin 2) (Fin 2) F) * (G' : Matrix (Fin 2) (Fin 2) F) := by
-  have h' := congrArg (fun N : SL(2, F) => (N : Matrix (Fin 2) (Fin 2) F)) h
-  simp only [slConjugation_coe] at h'
-  have hinv : ((G'⁻¹ : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) *
-      (G' : Matrix (Fin 2) (Fin 2) F) = 1 := Units.inv_mul G'
-  calc (G' : Matrix (Fin 2) (Fin 2) F) * (k : Matrix (Fin 2) (Fin 2) F)
-      = ((G' : Matrix (Fin 2) (Fin 2) F) * (k : Matrix (Fin 2) (Fin 2) F) *
-          ((G'⁻¹ : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F)) * (G' : Matrix (Fin 2) (Fin 2) F) := by
-        rw [Matrix.mul_assoc ((G' : Matrix (Fin 2) (Fin 2) F) * (k : Matrix (Fin 2) (Fin 2) F)), hinv,
-          Matrix.mul_one]
-    _ = (k : Matrix (Fin 2) (Fin 2) F) * (G' : Matrix (Fin 2) (Fin 2) F) := by rw [h']
 
 variable [Finite G] {z : G} {S : Sylow 2 G} {K₁ K₂ : Subgroup G} {t u : G} {p f : ℕ} {ε : ℤ}
 
@@ -171,8 +161,8 @@ theorem hD1_CY (X : LUCtx G p f z S K₁ K₂ t u ε) {r : ℕ} (hr : GoodR p f 
   obtain ⟨a, ha, k, hk, hxak, hkord⟩ := hx.dec
   have hdk : (d : G) * k = k * (d : G) := by
     have ha' : (d : G) * a * (d : G)⁻¹ ∈ A0 z :=
-      (mem_normalizer_iff.mp (mem_normalizer_pPrimeCoreOf hdC) a).mp ha
-    have hk' : (d : G) * k * (d : G)⁻¹ ∈ K₂ := conj_mem_of_mem_normalizer hdn₂ hk
+      (mem_normalizer_iff.mp (Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem hdC) a).mp ha
+    have hk' : (d : G) * k * (d : G)⁻¹ ∈ K₂ := conj_mem_of_normalizer hdn₂ hk
     have hprod : ((d : G) * a * (d : G)⁻¹) * ((d : G) * k * (d : G)⁻¹) = a * k := by
       have h1 : ((d : G) * a * (d : G)⁻¹) * ((d : G) * k * (d : G)⁻¹) =
           (d : G) * (a * k) * (d : G)⁻¹ := by group
@@ -190,7 +180,7 @@ theorem hD1_CY (X : LUCtx G p f z S K₁ K₂ t u ε) {r : ℕ} (hr : GoodR p f 
     have hmz : m ∈ zpowers z := mem_zpowers_of_centralizes₂ hc hmK hmc
     have hmodd : Odd (orderOf m) := odd_orderOf_pPrimeCoreOf hmA
     have hm1 : m = 1 := by
-      rcases eq_one_or_eq_of_mem_zpowers hz2 hmz with h | h
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hz2 hmz with h | h
       · exact h
       · exfalso
         rw [h, hs.z_inv] at hmodd
@@ -220,7 +210,7 @@ theorem hD1_CY (X : LUCtx G p f z S K₁ K₂ t u ε) {r : ℕ} (hr : GoodR p f 
     exact ((((c1.mul_right c2).mul_right c1.inv_right).mul_right c2.inv_right).eq).symm
   have hεK₁ : ∀ k ∈ K₁, ε₂ * k = k * ε₂ := by
     intro k hk
-    have hk₁ : u⁻¹ * k * u ∈ K₁ := conj_inv_mem_of_mem_normalizer hs.u_norm hk
+    have hk₁ : u⁻¹ * k * u ∈ K₁ := inv_conj_mem_of_mem_normalizer hs.u_norm hk
     have h1 := hdK₁ k hk
     have h2 := hdK₁ _ hk₁
     have h2' : (d : G)⁻¹ * (u⁻¹ * k * u) = (u⁻¹ * k * u) * (d : G)⁻¹ := by
@@ -234,7 +224,7 @@ theorem hD1_CY (X : LUCtx G p f z S K₁ K₂ t u ε) {r : ℕ} (hr : GoodR p f 
       _ = k * ε₂ := by rw [hε₂]; group
   have hεCCK : ε₂ ∈ CCK z K₁ K₂ := by
     refine mem_CCK.mpr ⟨mem_centralizer_singleton_iff.mpr hεz, fun k hk => ?_⟩
-    obtain ⟨a₁, ha₁, b₁, hb₁, rfl⟩ := mem_sup_of_commute hc.comm hk
+    obtain ⟨a₁, ha₁, b₁, hb₁, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc.comm hk
     have e₁ := hεK₁ a₁ ha₁
     have e₂ := hcomm₂' b₁ hb₁
     calc ε₂ * (a₁ * b₁) = (ε₂ * a₁) * b₁ := by group

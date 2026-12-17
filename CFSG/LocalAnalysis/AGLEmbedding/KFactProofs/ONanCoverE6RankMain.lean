@@ -18,7 +18,7 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.RankThree.Chevalley CFSG.LieTy
 theorem three_ne_zero_of_card {F : Type} [Field F] {p e : ℕ} (hp : p.Prime) (he : 1 ≤ e)
     (hF : Nat.card F = p ^ e) (hp3 : p ≠ 3) : (3 : F) ≠ 0 := by
   intro h
-  have hchar : ringChar F = p := ringChar_eq_of_card hp he hF
+  have hchar : ringChar F = p := ComponentClassification.CatLeafProof.ringChar_eq_of_card hp he hF
   have h3 : ringChar F ∣ 3 := (ringChar.spec F 3).1 (by exact_mod_cast h)
   rw [hchar] at h3
   exact hp3 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).1 h3)

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.SmithB42D4Coord
 public import CFSG.Sporadic.Schreier.J4SSylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -48,15 +49,6 @@ theorem card_mul_card_orth_le {F V : Type*} [Field F] [Finite F] [AddCommGroup V
         Module.natCard_eq_pow_finrank (K := F) (V := V), ← pow_add, hfin]
       congr 1
       omega
-
-theorem card_eq_range_mul_ker {G H : Type*} [Group G] [Finite G] [Group H] (φ : G →* H) :
-    Nat.card G = Nat.card φ.range * Nat.card φ.ker := by
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup φ.ker,
-    Nat.card_congr (QuotientGroup.quotientKerEquivRange φ).toEquiv]
-
-theorem card_toAddSubgroup' {A : Type*} [AddCommGroup A] (T : Subgroup (Multiplicative A)) :
-    Nat.card (Subgroup.toAddSubgroup' T) = Nat.card T :=
-  Nat.card_congr (Equiv.subtypeEquiv Multiplicative.ofAdd (fun _ => Iff.rfl))
 
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 open CFSG.QuasithinUnique.Vol2Native.L239.Lie.D4
@@ -330,8 +322,8 @@ theorem card_le_of_le_Q0 {E : Subgroup (ModGL TwistTag.D4.tag K)} (hEQ : E ≤ Q
   have : Finite (ModGL TwistTag.D4.tag K) := finite_modGL
   set ψ := (bcHom σ hσ3).comp (Subgroup.inclusion hEQ) with hψ
   set T₁ := Subgroup.toAddSubgroup' ψ.range with hT₁
-  have hcard := card_eq_range_mul_ker ψ
-  rw [← card_toAddSubgroup'] at hcard
+  have hcard := LocalAnalysis.GLTheoremA.CatB.card_eq_range_mul_ker ψ
+  rw [← card_toAdd] at hcard
   have hker : ∀ x : ψ.ker, (qCoord σ hσ3 ⟨x, hEQ x.1.2⟩).1 = 0 ∧
       (qCoord σ hσ3 ⟨x, hEQ x.1.2⟩).2.1 = 0 := by
     intro x
@@ -400,8 +392,8 @@ theorem card_le_of_elemAbelian_U (hK : Nat.card K = Nat.card (trialityFixedField
   set q := Nat.card (trialityFixedField K τ₀) with hq
   set φ := (aHom σ hσ3).comp (Subgroup.inclusion hEU) with hφ
   set S := Subgroup.toAddSubgroup' φ.range with hSdef
-  have hcard := card_eq_range_mul_ker φ
-  rw [← card_toAddSubgroup'] at hcard
+  have hcard := LocalAnalysis.GLTheoremA.CatB.card_eq_range_mul_ker φ
+  rw [← card_toAdd] at hcard
   have hφx : ∀ x : E, Multiplicative.toAdd (φ x) = aCoord σ hσ3 ⟨x, hEU x.2⟩ := fun x => rfl
   have hkerQ : ∀ x : E, x ∈ φ.ker ↔ (x : ModGL TwistTag.D4.tag K) ∈ Q0 σ := by
     intro x

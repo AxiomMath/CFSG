@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.LocalQT.M24L
 public import CFSG.Certificates.Kernel.LocalQTM24Snd.Base
 public import CFSG.Certificates.Kernel.LocalQTPermSound
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -17,16 +18,6 @@ variable {n : ℕ}
 
 private theorem aux_isetg_shl (x : ℕ) : Nat.shiftLeft x 5 = x * 32 :=
   Nat.shiftLeft_eq x 5
-
-private theorem aux_isetg_shr (e : ℕ) : Nat.shiftRight e 5 = e / 32 :=
-  Nat.shiftRight_eq_div_pow e 5
-
-private theorem aux_isetg_land31 (x : ℕ) : Nat.land x 31 = x % 32 :=
-  Nat.and_two_pow_sub_one_eq_mod x 5
-
-private theorem aux_isetg_land3 (h : ℕ) : Nat.land h 3 < 4 := by
-  have h4 : Nat.land h 3 = h % 4 := Nat.and_two_pow_sub_one_eq_mod h 2
-  omega
 
 private theorem aux_isetg_entry (x j : ℕ) (hj : j < 32) :
     Nat.land (Nat.add (Nat.shiftLeft x 5) j) 31 = j ∧

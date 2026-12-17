@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.L52TwoLift
 public import CFSG.GH74.GLS.Stage2.Signalizer.L52TwoDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -13,12 +15,6 @@ open scoped commutatorElement
 section Helpers
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem odd_card_O (H : Subgroup G) : Odd (Nat.card ↥(pPrimeCoreOf 2 H)) := by
-  have h1 : Nat.card ↥(pPrimeCoreOf 2 H) = Nat.card ↥(pPrimeCore 2 ↥H) :=
-    Subgroup.card_map_of_injective H.subtype_injective
-  rw [h1]
-  exact odd_card_pPrimeCore
 
 theorem inf_O_eq_bot {H T : Subgroup G} (hT : IsPGroup 2 ↥T) : T ⊓ pPrimeCoreOf 2 H = ⊥ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -33,10 +29,6 @@ omit [Finite G] in
 theorem mk_mem_barIn {H X : Subgroup G} {x : ↥H} (hx : (x : G) ∈ X) :
     QuotientGroup.mk' (pPrimeCore 2 ↥H) x ∈ barIn H X :=
   ⟨x, hx, rfl⟩
-
-omit [Finite G] in
-theorem barIn_mono {H X Y : Subgroup G} (h : X ≤ Y) : barIn H X ≤ barIn H Y :=
-  Subgroup.map_mono (Subgroup.comap_mono h)
 
 theorem eq_of_mk_eq {H T : Subgroup G} (hT : IsPGroup 2 ↥T) {x y : ↥H} (hx : (x : G) ∈ T)
     (hy : (y : G) ∈ T)
@@ -89,30 +81,12 @@ theorem sq_of_barIn_le {H T X : Subgroup G} (hTH : T ≤ H) (hT2 : IsPGroup 2 �
   exact congrArg Subtype.val (eq_of_mk_eq hT2 (T.mul_mem ha ha) T.one_mem h)
 
 omit [Finite G] in
-theorem commutator_mem_O_of_mk_comm {H : Subgroup G} {x y : ↥H}
-    (h : QuotientGroup.mk' (pPrimeCore 2 ↥H) x * QuotientGroup.mk' (pPrimeCore 2 ↥H) y =
-      QuotientGroup.mk' (pPrimeCore 2 ↥H) y * QuotientGroup.mk' (pPrimeCore 2 ↥H) x) :
-    ⁅(x : G), (y : G)⁆ ∈ pPrimeCoreOf 2 H := by
-  have hk : ⁅x, y⁆ ∈ pPrimeCore 2 ↥H := by
-    rw [← QuotientGroup.ker_mk' (pPrimeCore 2 ↥H), MonoidHom.mem_ker, map_commutatorElement,
-      commutatorElement_eq_one_iff_mul_comm]
-    exact h
-  exact ⟨_, hk, rfl⟩
-
-omit [Finite G] in
 theorem barIn_comm {H X : Subgroup G} (hXc : ∀ a ∈ X, ∀ b ∈ X, a * b = b * a) :
     ∀ x ∈ barIn H X, ∀ y ∈ barIn H X, x * y = y * x := by
   rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
   rw [← map_mul, ← map_mul]
   congr 1
   exact Subtype.ext (hXc _ ha _ hb)
-
-omit [Finite G] in
-theorem isElementaryAbelian_two_of {T : Subgroup G} (hc : ∀ a ∈ T, ∀ b ∈ T, a * b = b * a)
-    (hs : ∀ a ∈ T, a * a = 1) : IsElementaryAbelian 2 ↥T :=
-  { toIsMulCommutative := ⟨⟨fun a b => Subtype.ext (hc a a.2 b b.2)⟩⟩
-    exponent_dvd_p := Monoid.exponent_dvd_iff_forall_pow_eq_one.2 fun a =>
-      Subtype.ext (by simpa [pow_two] using hs a a.2) }
 
 omit [Finite G] in
 theorem comm_of_isElementaryAbelian {T : Subgroup G} [IsElementaryAbelian 2 ↥T] :
@@ -127,39 +101,6 @@ theorem sq_of_isElementaryAbelian {T : Subgroup G} [IsElementaryAbelian 2 ↥T] 
   intro a ha
   have := elemPow_eq_one_of_isElementaryAbelian (p := 2) (A := T) a ha
   simpa [pow_two] using this
-
-omit [Finite G] in
-theorem card_sup_eq_mul_of_commute {A B : Subgroup G} (hcomm : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a)
-    (hinf : A ⊓ B = ⊥) : Nat.card ↥(A ⊔ B) = Nat.card ↥A * Nat.card ↥B := by
-  let f : A × B →* G := (A.subtype).noncommCoprod B.subtype (fun p q => hcomm _ p.2 _ q.2)
-  have happ : ∀ (p : A) (q : B), f (p, q) = (p : G) * q := fun _ _ => rfl
-  have hinj : Function.Injective f := by
-    rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-    rintro ⟨p, q⟩ hpq
-    rw [MonoidHom.mem_ker, happ] at hpq
-    have hmem : (p : G) ∈ A ⊓ B := by
-      refine ⟨p.2, ?_⟩
-      have : (p : G) = ((q : G))⁻¹ := eq_inv_of_mul_eq_one_left hpq
-      rw [this]
-      exact B.inv_mem q.2
-    rw [hinf, mem_bot] at hmem
-    have hp : p = 1 := Subtype.ext hmem
-    rw [hmem, one_mul] at hpq
-    have hq : q = 1 := Subtype.ext hpq
-    rw [hp, hq]
-    exact one_mem _
-  have hrange : f.range = A ⊔ B := by
-    apply le_antisymm
-    · rintro _ ⟨⟨p, q⟩, rfl⟩
-      rw [happ]
-      exact mul_mem (mem_sup_left p.2) (mem_sup_right q.2)
-    · refine sup_le ?_ ?_
-      · intro p hp
-        exact ⟨(⟨p, hp⟩, 1), by rw [happ]; simp⟩
-      · intro q hq
-        exact ⟨(1, ⟨q, hq⟩), by rw [happ]; simp⟩
-  rw [← hrange, ← Nat.card_prod]
-  exact (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm
 
 end Helpers
 
@@ -180,7 +121,7 @@ theorem false_of_E8 (hrank : NoE32 G) {H U I₁ E : Subgroup G} (hI : GoodI1 H U
   have hQ₁comm : ∀ a ∈ Q₁, ∀ b ∈ Q₁, a * b = b * a := comm_of_isElementaryAbelian
   have hQ₁sq : ∀ a ∈ Q₁, a * a = 1 := sq_of_isElementaryAbelian
   have hB2 : IsPGroup 2 ↥(barIn H Q₁) := (hQ₁2.comap_subtype (K := H)).map _
-  have hBI : barIn H Q₁ ≤ barIn H I₁ := barIn_mono hQ₁I
+  have hBI : barIn H Q₁ ≤ barIn H I₁ := Final.Thm6.barIn_mono hQ₁I
   have hQC : barIn H Q₁ ≤ centralizer ((barIn H E : Subgroup (HBar H)) : Set (HBar H)) :=
     fun b hb => Subgroup.mem_centralizer_iff.2 fun x hx =>
       (Subgroup.mem_centralizer_iff.1 (hEI hx) b (hBI hb)).symm
@@ -226,12 +167,12 @@ theorem false_of_E8 (hrank : NoE32 G) {H U I₁ E : Subgroup G} (hI : GoodI1 H U
         QuotientGroup.mk' (pPrimeCore 2 ↥H) (1 : ↥H) := by
       rw [← hix, hi1']
     exact congrArg Subtype.val (eq_of_mk_eq hQ'2 (x := ⟨x, hxH⟩) (y := 1) hxQ Q'.one_mem hmk)
-  have hEel : IsElementaryAbelian 2 ↥E := isElementaryAbelian_two_of hEcomm hEsq
-  have hQel : IsElementaryAbelian 2 ↥Q' := isElementaryAbelian_two_of hQ'comm hQ'sq
+  have hEel : IsElementaryAbelian 2 ↥E := Odd87.isElementaryAbelian_two_of_forall hEcomm hEsq
+  have hQel : IsElementaryAbelian 2 ↥Q' := Odd87.isElementaryAbelian_two_of_forall hQ'comm hQ'sq
   have hFel : IsElementaryAbelian 2 ↥(E ⊔ Q') := IsElementaryAbelian.sup_of_le_centralizer hQ'C
   have hF := hrank (E ⊔ Q') comm_of_isElementaryAbelian sq_of_isElementaryAbelian
   have hcard : Nat.card ↥(E ⊔ Q') = 32 := by
-    rw [card_sup_eq_mul_of_commute ?_ hinf, hEcard, hQ'card]
+    rw [card_sup_eq_mul ?_ hinf, hEcard, hQ'card]
     intro e he q hq
     exact Subgroup.mem_centralizer_iff.1 (hQ'C hq) e he
   omega
@@ -267,7 +208,7 @@ theorem centralizer_W_le (hrank : NoE32 G) {H U I₁ : Subgroup G} (hU2 : IsPGro
   have hEH : U ⊔ zpowers d ≤ H := hEQ.trans hQH
   have hEI : barIn H (U ⊔ zpowers d) ≤
       centralizer ((barIn H I₁ : Subgroup (HBar H)) : Set (HBar H)) :=
-    (barIn_mono hEQ).trans (hQbar.le.trans (inf_le_left.trans hWI))
+    (Final.Thm6.barIn_mono hEQ).trans (hQbar.le.trans (inf_le_left.trans hWI))
   have hdel : IsElementaryAbelian 2 ↥(zpowers d) :=
     IsElementaryAbelian.zpowers_of_pow_eq_one (by rw [pow_two]; exact hdsq)
   have hEel : IsElementaryAbelian 2 ↥(U ⊔ zpowers d) :=
@@ -284,7 +225,7 @@ theorem centralizer_W_le (hrank : NoE32 G) {H U I₁ : Subgroup G} (hU2 : IsPGro
       · rw [Nat.cast_ofNat, h, zpow_zero]
       · rw [Nat.cast_ofNat, h, zpow_one] at hxU
         exact absurd hxU hdU
-    rw [card_sup_eq_mul_of_commute hcomm hinf, hUcard, Nat.card_zpowers, hd2]
+    rw [card_sup_eq_mul hcomm hinf, hUcard, Nat.card_zpowers, hd2]
   exact false_of_E8 hrank hI hEH comm_of_isElementaryAbelian sq_of_isElementaryAbelian hEcard hEI
 
 end Main

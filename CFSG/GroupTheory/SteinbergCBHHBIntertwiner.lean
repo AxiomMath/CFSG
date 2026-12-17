@@ -86,10 +86,6 @@ theorem exists_intertwiner [IsAlgClosed K] [FiniteDimensional K W] [Nontrivial W
         simp only [LinearMap.comp_apply, LinearMap.mulLeft_apply]
         exact hmul₁ φ h
     exact congrArg (fun F => F ψ) this
-  have hone : L 1 = 1 := by
-    have := hLρ 1
-    simp only [map_one, Units.val_one] at this
-    exact this
   have hsurj : Function.Surjective L := by
     rw [← LinearMap.range_eq_top, eq_top_iff, ← hspan, Submodule.span_le]
     rintro _ ⟨g, rfl⟩
@@ -97,7 +93,7 @@ theorem exists_intertwiner [IsAlgClosed K] [FiniteDimensional K W] [Nontrivial W
     rw [hLρ, MulEquiv.apply_symm_apply]
   have hinj : Function.Injective L := LinearMap.injective_iff_surjective.2 hsurj
   let Lalg : Module.End K W ≃ₐ[K] Module.End K W :=
-    AlgEquiv.ofLinearEquiv (LinearEquiv.ofBijective L ⟨hinj, hsurj⟩) hone hmul
+    AlgEquiv.ofLinearEquiv (LinearEquiv.ofBijective L ⟨hinj, hsurj⟩) hmul
   obtain ⟨T, hT⟩ := Lalg.eq_linearEquivConjAlgEquiv
   set A₀ := unitOfEquiv T with hA₀
   have hA₀ρ : ∀ g, A₀ * ρ g * A₀⁻¹ = ρ (θ g) := by

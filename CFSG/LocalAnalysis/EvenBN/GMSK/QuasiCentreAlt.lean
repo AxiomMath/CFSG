@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.EvenBN.GMSK.QuasiCentreDatum
 public import CFSG.LocalAnalysis.EvenBN.GMSK.CatAltBender
 import CFSG.Quasithin.SteinbergCBAlternatingAut
 import CFSG.LocalAnalysis.ComponentInitial.AlternatingLocalComponents
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -21,7 +25,7 @@ theorem qc_center_eq_bot_of_alt {m : ℕ} (hm : 5 ≤ m) (hm6 : m ≠ 6) {D : Ty
   have hmemC : ∀ d, d ∈ α.toMonoidHom.eqLocus (MonoidHom.id D) ↔ α d = d := fun d => Iff.rfl
   let β : MulAut (alternatingGroup (Fin m)) := η.symm.trans (α.trans η)
   have hβ : ∀ g, β g = η (α (η.symm g)) := fun g => rfl
-  obtain ⟨σ, hσ⟩ := CFSG.Milestones.alternating_automorphism_permutation hm' β
+  obtain ⟨σ, hσ⟩ := AlternatingAutomorphism.exists_perm_conj_of_degree_eq_five_or_seven_le hm' β
   have hσ' : ∀ g : alternatingGroup (Fin m), (η (α (η.symm g)) : Perm (Fin m)) = σ * g * σ⁻¹ :=
     fun g => hσ g
   have hinj := Quasithin.SteinbergCB.conjPerm_injective (n := m) (by omega)
@@ -66,7 +70,7 @@ theorem qc_center_eq_bot_of_alt {m : ℕ} (hm : 5 ≤ m) (hm6 : m ≠ 6) {D : Ty
     constructor
     · intro hd
       rw [hd] at h
-      exact AltBender.mul_comm_of_conj_eq h.symm
+      exact commute_of_conj_eq h.symm
     · intro hd
       apply η.injective
       apply Subtype.ext
@@ -114,7 +118,7 @@ theorem qc_center_eq_bot_of_alt {m : ℕ} (hm : 5 ≤ m) (hm6 : m ≠ 6) {D : Ty
       (CFSG.Assembly.IsSubnormal.step inf_le_right hMN (CFSG.Assembly.IsSubnormal.refl _)),
       hS'q⟩
   obtain ⟨hF5, hS'eq⟩ := ordinary_permutation_local_component_fixed_support (T := ⊤) le_top
-    Nat.prime_two le_top (isPGroup_zpowers_of_orderOf_eq_two hσ2) hcomp
+    Nat.prime_two le_top (isPGroup_zpowers_of_orderOf_two hσ2) hcomp
   classical
   let eSA : S ≃* alternatingGroup (MulAction.fixedPoints (zpowers σ) (Fin m)) :=
     ((S.equivMapOfInjective ι hι).trans (MulEquiv.subgroupCongr hS'eq)).trans
@@ -123,7 +127,7 @@ theorem qc_center_eq_bot_of_alt {m : ℕ} (hm : 5 ≤ m) (hm6 : m ≠ 6) {D : Ty
   have hcentA : Subgroup.center
       (alternatingGroup (MulAction.fixedPoints (zpowers σ) (Fin m))) = ⊥ :=
     alternatingGroup.center_eq_bot (le_trans (by norm_num) hF5)
-  exact center_eq_bot_of_mulEquiv_aux eSA.symm hcentA
+  exact center_eq_bot_congr eSA.symm hcentA
 
 theorem qFixedRootSelector_alternating :
     QFixedRootSelector fun D _ => ∃ m : ℕ, 5 ≤ m ∧ Nonempty (D ≃* alternatingGroup (Fin m)) := by

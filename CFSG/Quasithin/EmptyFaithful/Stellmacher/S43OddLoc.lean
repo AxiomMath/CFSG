@@ -23,7 +23,7 @@ theorem le_Zv_of_normalized (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : S
     {ρ δ : Geo H M} (hρ : vtype ρ = false) (hδ : δ ∈ nbrs ρ) {K : Subgroup G} (hK : K ≤ Vn δ)
     (hN : stab ρ ≤ Subgroup.normalizer ((K ⊔ Zv ρ : Subgroup G) : Set G)) : K ≤ Zv ρ := by
   have hs' : Sit43 ρ := hs.of_vtype_false hρ
-  have hZV : Zv ρ ≤ Vn δ := Sit43.Zv_le_Vn hδ
+  have hZV : Zv ρ ≤ Vn δ := F53B3.O2.Zv_mu_le_Vn hδ
   have := hs'.S13 hA h26 hδ hN le_sup_right (sup_le hK hZV)
   exact le_sup_left.trans this.le
 

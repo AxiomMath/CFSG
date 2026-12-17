@@ -1,35 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKxDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
 namespace CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLevi
 
 open Subgroup
-
-theorem normalizer_map_subtype_mem {A : Type} [Group A] {K : Subgroup A} (Q : Subgroup K)
-    {x : K} (hx : x ∈ normalizer (Q : Set K)) :
-    (x : A) ∈ normalizer ((Q.map K.subtype : Subgroup A) : Set A) := by
-  have hQ := Subgroup.mem_normalizer_iff.mp hx
-  have e1 : ∀ y : K, (y : A) ∈ Q.map K.subtype ↔ y ∈ Q := fun y =>
-    Subgroup.mem_map_iff_mem K.subtype_injective
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  by_cases hh : h ∈ K
-  · obtain ⟨h', rfl⟩ : ∃ h' : K, (h' : A) = h := ⟨⟨h, hh⟩, rfl⟩
-    have key : (x : A) * (h' : A) * (x : A)⁻¹ = ((x * h' * x⁻¹ : K) : A) := by simp
-    rw [key]
-    exact (e1 h').trans ((hQ h').trans (e1 _).symm)
-  · have h1 : h ∉ Q.map K.subtype := fun hm => hh (Subgroup.map_subtype_le Q hm)
-    have h2 : (x : A) * h * (x : A)⁻¹ ∉ Q.map K.subtype := by
-      intro hm
-      apply hh
-      have hm' : (x : A) * h * (x : A)⁻¹ ∈ K := Subgroup.map_subtype_le Q hm
-      have heq : h = (x : A)⁻¹ * ((x : A) * h * (x : A)⁻¹) * (x : A) := by group
-      rw [heq]
-      exact K.mul_mem (K.mul_mem (K.inv_mem x.2) hm') x.2
-    exact iff_of_false h1 h2
 
 theorem exists_mulEquiv_map_eq {A : Type} [Group A] [Finite A] {K : Subgroup A} {G : Type}
     [Group G] (e : ↥K ≃* G) (U₀ : Sylow 2 G) (Q : Sylow 2 ↥K) :

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GroupTheory.SymmetricWidth
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -8,12 +9,6 @@ namespace CFSG.Fischer.Classification
 
 open CFSG.OddTranspositions
 open CFSG.GroupTheory
-
-theorem isSolvable_perm_three : Group.IsSolvable (Equiv.Perm (Fin 3)) := by
-  have : Group.IsSolvable ↥(alternatingGroup (Fin 3)) :=
-    Group.isSolvable_of_comm (by decide)
-  exact Group.isSolvable_of_ker_le_range (alternatingGroup (Fin 3)).subtype Equiv.Perm.sign
-    (by rw [Subgroup.range_subtype]; exact le_rfl)
 
 theorem widthLe_image_mulEquiv {G H : Type*} [Group G] [Group H] (φ : G ≃* H) {D : Set G}
     {n : ℕ} (h : WidthLe D n) : WidthLe (φ '' D) n := by

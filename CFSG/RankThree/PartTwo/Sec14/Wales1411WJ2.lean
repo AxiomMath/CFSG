@@ -2,7 +2,12 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec14.Wales1411WDefs
 public import CFSG.RankThree.PartTwo.Sec4.Sporadic.J2Sig5
-public import Certificates.Certificate724101
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.GroupTheory.PGroup
+import Certificates.Kernel.Misc.Perm.J2Wales
+public import CFSG.RankThree.PartTwo.Sec14.Wales1411WJ2Inputs
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -14,15 +19,6 @@ open CFSG.RankThree.PartTwo.Sec4.Sporadic.J2 CFSG.ComponentClassification.J2Cove
   CFSG.Certificates CFSG.Certificates.Native CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native
   CFSG.RankThree.Native CFSG.RankThree.Asc83Table CFSG.Monster.B.Mathieu Subgroup
 open scoped commutatorElement
-
-theorem et2YWV_holds : et2YWV = true :=
-  Certificates.certificate724101.1
-
-theorem et2YVV_holds : et2YVV = true :=
-  Certificates.certificate724101.2.1
-
-theorem et2ChkN_holds : et2ChkN = true :=
-  Certificates.certificate724101.2.2
 
 theorem et2Word_nil (gs : Array (Array ℕ)) : et2Word gs [] = idA 315 := by
   rw [et2Word, List.foldr_nil]
@@ -80,7 +76,7 @@ theorem le_normalizer_iSup' {ι : Sort*} {E : Subgroup GJ} {f : ι → Subgroup 
     (h : ∀ i, E ≤ normalizer ((f i : Subgroup GJ) : Set GJ)) :
     E ≤ normalizer (((⨆ i, f i : Subgroup GJ)) : Set GJ) := by
   intro e he
-  refine mem_normalizer_of_conj_mem fun v hv => ?_
+  refine mem_normalizer_of_forall fun v hv => ?_
   have hle : (⨆ i, f i).map (MulAut.conj e).toMonoidHom ≤ ⨆ i, f i := by
     rw [Subgroup.map_iSup]
     refine iSup_mono fun i => ?_
@@ -112,7 +108,7 @@ theorem zJ_inv_eq :
 theorem y_mem_normalizer_E0 :
     yJ ∈ normalizer ((E0 : Subgroup GJ) : Set GJ) := by
   show yJ ∈ normalizer ((closure {⁅xJ, yJ⁆, xJ} : Subgroup GJ) : Set GJ)
-  refine mem_normalizer_of_conj_gens ?_
+  refine mem_normalizer_closure ?_
   rintro s (rfl | rfl)
   · rw [← z_eq, y_conj_z, z_eq]
     exact subset_closure (Set.mem_insert _ _)
@@ -145,7 +141,7 @@ theorem conj_mem_VkJ
     calc g * v * g⁻¹ * (g * aJ k * g⁻¹) = g * (v * aJ k) * g⁻¹ := by group
       _ = g * (aJ k * v) * g⁻¹ := by rw [hc]
       _ = g * aJ k * g⁻¹ * (g * v * g⁻¹) := by group
-  · obtain ⟨m, hm⟩ := two_of_mem (isPGroup_Vk k) hv
+  · obtain ⟨m, hm⟩ := exists_pow_two_pow_eq_one (isPGroup_Vk k) hv
     exact ⟨m, by rw [conj_pow, hm, mul_one, mul_inv_cancel]⟩
 
 theorem map_conj_VkJ
@@ -164,14 +160,14 @@ theorem E0_le_normalizer_VkJ
     (k : Fin 3) :
     E0 ≤ normalizer ((VkJ k : Subgroup GJ) : Set GJ) := by
   intro e he
-  refine mem_normalizer_of_conj_mem fun v hv => conj_mem_VkJ ?_ hv
+  refine mem_normalizer_of_forall fun v hv => conj_mem_VkJ ?_ hv
   rw [E0_comm he (aJ_mem_E0 k), mul_inv_cancel_right]
 
 theorem E0_le_normalizer_WJ
     (i : Fin 3) :
     E0 ≤ normalizer ((WJ i : Subgroup GJ) : Set GJ) := by
   intro e he
-  refine mem_normalizer_of_conj_mem fun w hw => ?_
+  refine mem_normalizer_of_forall fun w hw => ?_
   obtain ⟨a, c, ha, hc, rfl⟩ :=
     (ex27Basis x_cube y_cube z_comm_x z_comm_y z_ne_one 0).exists_pow_mul_pow he
   have hf : compA 315 (powArr 315 zArr a) (powArr 315 xArr c) ∈ aElts := by
@@ -223,13 +219,13 @@ theorem SJ_zero_eq :
   have h4 : idx < 4 := hidx
   interval_cases idx
   · rw [gElt_eq_vkE (j := 0) gensS0.1]
-    exact mem_sup_left (vkE_mem 0 1)
+    exact Subgroup.mem_sup_left (vkE_mem 0 1)
   · rw [gElt_eq_vkE (j := 0) gensS0.2.1]
-    exact mem_sup_left (vkE_mem 0 2)
+    exact Subgroup.mem_sup_left (vkE_mem 0 2)
   · rw [gElt_eq_vkE (j := 1) gensS0.2.2.1]
-    exact mem_sup_right (vkE_mem 1 1)
+    exact Subgroup.mem_sup_right (vkE_mem 1 1)
   · rw [gElt_eq_vkE (j := 1) gensS0.2.2.2]
-    exact mem_sup_right (vkE_mem 1 2)
+    exact Subgroup.mem_sup_right (vkE_mem 1 2)
 
 theorem SJ_one_eq :
     SJ 1 = VkJ 0 ⊔ VkJ 2 := by
@@ -239,13 +235,13 @@ theorem SJ_one_eq :
   have h4 : idx < 4 := hidx
   interval_cases idx
   · rw [gElt_eq_vkE (j := 0) gensS1.1]
-    exact mem_sup_left (vkE_mem 0 1)
+    exact Subgroup.mem_sup_left (vkE_mem 0 1)
   · rw [gElt_eq_vkE (j := 0) gensS1.2.1]
-    exact mem_sup_left (vkE_mem 0 2)
+    exact Subgroup.mem_sup_left (vkE_mem 0 2)
   · rw [gElt_eq_vkE (j := 2) gensS1.2.2.1]
-    exact mem_sup_right (vkE_mem 2 1)
+    exact Subgroup.mem_sup_right (vkE_mem 2 1)
   · rw [gElt_eq_vkE (j := 2) gensS1.2.2.2]
-    exact mem_sup_right (vkE_mem 2 2)
+    exact Subgroup.mem_sup_right (vkE_mem 2 2)
 
 theorem SJ_two_eq :
     SJ 2 = VkJ 1 ⊔ VkJ 2 := by
@@ -255,13 +251,13 @@ theorem SJ_two_eq :
   have h4 : idx < 4 := hidx
   interval_cases idx
   · rw [gElt_eq_vkE (j := 1) gensS2.1]
-    exact mem_sup_left (vkE_mem 1 1)
+    exact Subgroup.mem_sup_left (vkE_mem 1 1)
   · rw [gElt_eq_vkE (j := 1) gensS2.2.1]
-    exact mem_sup_left (vkE_mem 1 2)
+    exact Subgroup.mem_sup_left (vkE_mem 1 2)
   · rw [gElt_eq_vkE (j := 2) gensS2.2.2.1]
-    exact mem_sup_right (vkE_mem 2 1)
+    exact Subgroup.mem_sup_right (vkE_mem 2 1)
   · rw [gElt_eq_vkE (j := 2) gensS2.2.2.2]
-    exact mem_sup_right (vkE_mem 2 2)
+    exact Subgroup.mem_sup_right (vkE_mem 2 2)
 
 theorem SJ_le_of
     {H : Subgroup GJ} (hV : ∀ k, VkJ k ≤ H) (k : Fin 3) : SJ k ≤ H := by
@@ -293,7 +289,7 @@ theorem map_conj_y_SJ
 theorem y_mem_of_W_V
     {i : Fin 3}
     {H : Subgroup GJ} (hW : WJ i ≤ H) (hV : VkJ (i + 2) ≤ H) : yJ ∈ H := by
-  have h := List.all_eq_true.1 et2YWV_holds i.1 (by fin_cases i <;> decide)
+  have h := List.all_eq_true.1 CertificateChecks.KernelMisc.J2Fam.yWV_K i.1 (by fin_cases i <;> decide)
   simp only [Bool.and_eq_true] at h
   have e : (i + 2 : Fin 3).1 = (i.1 + 2) % 3 := by
     fin_cases i <;> rfl
@@ -316,7 +312,7 @@ theorem y_mem_of_W_V
 theorem y_mem_of_VVV
     {H : Subgroup GJ}
     (hV : ∀ k, VkJ k ≤ H) : yJ ∈ H := by
-  have h := et2YVV_holds
+  have h := CertificateChecks.KernelMisc.J2Fam.yVV_K
   simp only [et2YVV, Bool.and_eq_true] at h
   have hgen : ∀ t ∈ et2GensVV, ∃ g ∈ H, Rep 315 t g.1 := by
     intro t ht
@@ -434,15 +430,12 @@ theorem VkJ_le_SJ_neg
   · exact absurd rfl hk
   · exact V2_le_S1
 
-theorem fin_three_add_one_add_two : ∀ k : Fin 3, k + 1 + 2 = k := by
-  decide
-
 theorem invTwo_WJ_sup_vSup
     {H : Subgroup GJ}
     (hB : ∀ i, WJ i ≤ H → ¬ VkJ (i + 2) ≤ H) {a : Fin 3} (ha : WJ a ≤ H) :
     InvTwo E0 H (WJ a ⊔ vSup H) := by
   refine ⟨sup_le ha (vSup_le H),
-    le_normalizer_sup_of_le (E0_le_normalizer_WJ a) (E0_le_normalizer_vSup H),
+    CFSG.le_normalizer_sup (E0_le_normalizer_WJ a) (E0_le_normalizer_vSup H),
     (isPGroup_S (-a)).to_le (sup_le (WJ_le_SJ_neg a) (vSup_le_of fun k hk => ?_))⟩
   exact VkJ_le_SJ_neg a k fun e => hB a ha (e ▸ hk)
 
@@ -452,7 +445,7 @@ theorem invTwo_vSup
   refine ⟨vSup_le H, E0_le_normalizer_vSup H,
     (isPGroup_S (-(k0 + 1))).to_le (vSup_le_of fun k hk => ?_)⟩
   refine VkJ_le_SJ_neg (k0 + 1) k fun e => hk0 ?_
-  rw [← fin_three_add_one_add_two k0, ← e]
+  rw [← TauCeti.add_one_add_two_fin_three k0, ← e]
   exact hk
 
 theorem shape_caseB
@@ -495,7 +488,7 @@ theorem exists_swap_W
       ∀ k : Fin 3, k ≠ a + 2 → k ≠ b + 2 → (VkJ k).map (MulAut.conj n).toMonoidHom = VkJ k := by
   obtain ⟨c, hc⟩ : ∃ c : Fin 3, c.1 = (8 - a.1 - b.1) % 3 :=
     ⟨⟨_, Nat.mod_lt _ (by norm_num)⟩, rfl⟩
-  have h := List.all_eq_true.1 et2ChkN_holds _ (mem_et2NPairs a b hab)
+  have h := List.all_eq_true.1 CertificateChecks.KernelMisc.J2Fam.chkN_K _ (mem_et2NPairs a b hab)
   simp only [et2NOK, et2NFacts, Bool.and_eq_true, and_assoc] at h
   rw [← hc] at h
   obtain ⟨hw, hv, hz, hx, hW0, hW1, hW0', hW1', hV1, hV2, hV1', hV2'⟩ := h

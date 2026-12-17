@@ -39,6 +39,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Type
 
 public section
 
@@ -46,19 +47,9 @@ namespace CFSG.Sporadic.HN.Local
 
 open Equiv Equiv.Perm
 
-theorem involution_cycleType {α : Type*} [Fintype α] [DecidableEq α] {σ : Perm α}
-    (h : σ ^ 2 = 1) : σ.cycleType = Multiset.replicate (Multiset.card σ.cycleType) 2 := by
-  rw [Multiset.eq_replicate]
-  refine ⟨rfl, fun n hn => ?_⟩
-  have h2 : 2 ≤ n := Equiv.Perm.two_le_of_mem_cycleType hn
-  have h3 : n ∣ orderOf σ := Equiv.Perm.dvd_of_mem_cycleType hn
-  have h4 : orderOf σ ∣ 2 := orderOf_dvd_of_pow_eq_one h
-  have := Nat.le_of_dvd two_pos (h3.trans h4)
-  omega
-
 theorem sign_involution {α : Type*} [Fintype α] [DecidableEq α] {σ : Perm α} (h : σ ^ 2 = 1) :
     sign σ = (-1) ^ Multiset.card σ.cycleType := by
-  rw [Equiv.Perm.sign_of_cycleType, involution_cycleType h]
+  rw [Equiv.Perm.sign_of_cycleType, cycleType_eq_replicate_two_of_sq_eq_one h]
   simp only [Multiset.sum_replicate, Multiset.card_replicate, smul_eq_mul]
   rw [show Multiset.card σ.cycleType * 2 + Multiset.card σ.cycleType =
     2 * Multiset.card σ.cycleType + Multiset.card σ.cycleType by ring, pow_add, pow_mul]
@@ -74,10 +65,10 @@ theorem involution_alt_type {σ : Perm (Fin 12)} (h : σ ^ 2 = 1) (hne : σ ≠ 
     rw [Multiset.card_pos]
     exact fun h0 => hne (Equiv.Perm.cycleType_eq_zero.1 h0)
   have hle : 2 * Multiset.card σ.cycleType ≤ 12 := by
-    have h1 := involution_cycleType h
-    have h2 : σ.cycleType.sum = σ.support.card := Equiv.Perm.sum_cycleType σ
-    have h3 : σ.support.card ≤ 12 := by
-      simpa using Finset.card_le_univ σ.support
+    have h1 := cycleType_eq_replicate_two_of_sq_eq_one h
+    have h2 : σ.cycleType.sum = σ.supportFinset.card := Equiv.Perm.sum_cycleType σ
+    have h3 : σ.supportFinset.card ≤ 12 := by
+      simpa using Finset.card_le_univ σ.supportFinset
     rw [h1] at h2
     simp only [Multiset.sum_replicate, smul_eq_mul] at h2
     omega
@@ -89,7 +80,7 @@ theorem involution_alt_type {σ : Perm (Fin 12)} (h : σ ^ 2 = 1) (hne : σ ≠ 
   obtain ⟨m, hm⟩ := heven
   have hk : Multiset.card σ.cycleType = 2 ∨ Multiset.card σ.cycleType = 4 ∨
       Multiset.card σ.cycleType = 6 := by omega
-  rw [involution_cycleType h]
+  rw [cycleType_eq_replicate_two_of_sq_eq_one h]
   rcases hk with hk | hk | hk
   · left; rw [hk]
   · right; left; rw [hk]

@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscSix63
 public import CFSG.ClassicalInvolution.Asc77.AscT3CIIOmegaStep
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 

@@ -17,6 +17,13 @@ import CFSG.Goldschmidt.Steps.G310Basic
 import CFSG.GroupTheory.ElemAbelianClosure
 import CFSG.RankThree.PartTwo.Sec4.Item424ProofInner
 public import CFSG.GroupTheory.LocalCores.Components
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.LocalAnalysis.ComponentClassification.FooteLitInitial
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.RankThree.PartOne.S9.Planes.Basic
 
 public section
 
@@ -29,17 +36,10 @@ open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem isSimpleGroup_of_isQuasisimple_of_center_eq_bot {K : Type*} [Group K]
-    (hK : CFSG.IsQuasisimple K) (hZ : Subgroup.center K = ⊥) : IsSimpleGroup K := by
-  obtain ⟨-, hs, -⟩ := hK
-  let e : K ⧸ Subgroup.center K ≃* K :=
-    (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
-  exact e.symm.isSimpleGroup
-
 theorem eq_bot_of_isSolvable_of_normal {K : Type*} [Group K] (hK : CFSG.IsQuasisimple K)
     (hZ : Subgroup.center K = ⊥) {N : Subgroup K} (hN : N.Normal) (hs : Group.IsSolvable N) :
     N = ⊥ := by
-  have := isSimpleGroup_of_isQuasisimple_of_center_eq_bot hK hZ
+  have := Quasithin.S153G93D.isSimpleGroup_of_quasisimple_center hK hZ
   rcases hN.eq_bot_or_eq_top with h | h
   · exact h
   · exfalso
@@ -56,7 +56,7 @@ theorem le_of_mem_of_mem {P₀ H : Subgroup G} (hP₀e : CFSG.Assembly.IsElemAbe
     (hP₀9 : Nat.card P₀ = 9) {c x : G} (hc : orderOf c = 3) (hcP : c ∈ P₀) (hxP : x ∈ P₀)
     (hxc : x ∉ Subgroup.zpowers c) (hcH : c ∈ H) (hxH : x ∈ H) : P₀ ≤ H := by
   have hcx : c * x = x * c := congrArg Subtype.val (hP₀e.1.is_comm.comm ⟨c, hcP⟩ ⟨x, hxP⟩)
-  have h9 := card_sup_zpowers_eq_nine hc (hP₀e.2 x hxP) hxc hcx
+  have h9 := LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.InnerFusion.card_sup_zpowers_eq_nine hc (hP₀e.2 x hxP) hxc hcx
   have hle : Subgroup.zpowers c ⊔ Subgroup.zpowers x ≤ P₀ ⊓ H :=
     sup_le (Subgroup.zpowers_le.mpr ⟨hcP, hcH⟩) (Subgroup.zpowers_le.mpr ⟨hxP, hxH⟩)
   have heq : P₀ ⊓ H = P₀ := Subgroup.eq_of_le_of_card_ge inf_le_left (by
@@ -213,7 +213,7 @@ theorem exists_hessian_projImage {K : Type} [Field K] {π : Bool} {p f : ℕ}
   · have h' : ProjGenLinGroup.mk (Sec4.diagTau hτ) = 1 := by rw [← hjc, h1]; rfl
     refine mk_ne_one_of_diag_ne (i := 0) (k := 2) ?_ h'
     simpa [Sec4.coe_diagTau] using hτ1
-  · rw [Subgroup.coe_pow, hdc, ← map_pow, KFacts.cycThree_pow_three, map_one]
+  · rw [Subgroup.coe_pow, hdc, ← map_pow, RonanItem137PGL.cycThree_cube, map_one]
     rfl
   · rw [Subgroup.coe_mul, Subgroup.coe_mul, hjc, hdc, ← map_mul, ← map_mul,
       mk_diagTau_mul_cycThree hτ hτ0]
@@ -282,20 +282,6 @@ theorem exists_e9_in {L J : Subgroup G} (hJL : J ≤ L)
     rw [Subgroup.coe_zpow]
     exact hi
 
-omit [Finite G] in
-theorem mem_normalizer_sup {H K : Subgroup G} {g : G}
-    (hH : g ∈ Subgroup.normalizer (H : Set G)) (hK : g ∈ Subgroup.normalizer (K : Set G)) :
-    g ∈ Subgroup.normalizer ((H ⊔ K : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hH hK ⊢
-  rw [Subgroup.map_sup, hH, hK]
-
-omit [Finite G] in
-theorem mem_normalizer_commutator {H K : Subgroup G} {g : G}
-    (hH : g ∈ Subgroup.normalizer (H : Set G)) (hK : g ∈ Subgroup.normalizer (K : Set G)) :
-    g ∈ Subgroup.normalizer ((⁅H, K⁆ : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hH hK ⊢
-  rw [Subgroup.map_commutator, hH, hK]
-
 theorem step13PZeroLx_of (h48 : Sec4.Item4_8) : Step13PZeroLx := by
   intro G _ _ A c L P₀ n hU S₀ hS₀ hS₀2 hS₀J₀ hS₀θ x hxP hxc hS
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -345,10 +331,10 @@ theorem step13PZeroLx_of (h48 : Sec4.Item4_8) : Step13PZeroLx := by
   have hcov : L ≤ J ⊔ θL := by
     have := Sec6.le_residual_inf_centralizer_sup_theta hLp hP₀3 hU.le
     rwa [hJeq] at this
-  have hJL : J ≤ L := (Sec6.inSubgroup_perfectResidual_le _).trans inf_le_left
+  have hJL : J ≤ L := (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left
   have hJP : J ≤ Subgroup.centralizer (P₀ : Set G) := by
     rw [← hJeq]
-    exact (Sec6.inSubgroup_perfectResidual_le _).trans inf_le_right
+    exact (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_right
   have hS₀J : S₀ ≤ J := hJeq ▸ hS₀J₀
   have hP₀L : ∀ q ∈ P₀, q ∈ L → q = 1 := fun q hq hqL =>
     eq_one_of_mem_inSubgroup_theta (k := 1)
@@ -359,13 +345,13 @@ theorem step13PZeroLx_of (h48 : Sec4.Item4_8) : Step13PZeroLx := by
   set R₀ : Subgroup G := Subgroup.zpowers r₁ ⊔ Subgroup.zpowers r₂ with hR₀
   have hR₀J : R₀ ≤ J := sup_le (Subgroup.zpowers_le.mpr hr₁J) (Subgroup.zpowers_le.mpr hr₂J)
   have hR₀e : CFSG.Assembly.IsElemAbelian 3 R₀ := by
-    refine CFSG.Open.IsElemAbelian.sup_of_commute (CFSG.Open.isElemAbelian_zpowers hr₁3)
-      (CFSG.Open.isElemAbelian_zpowers hr₂3) ?_
+    refine CFSG.Open.IsElemAbelian.sup_of_commute (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hr₁3)
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hr₂3) ?_
     intro a ha b hb
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
     exact (Commute.zpow_zpow (show Commute r₁ r₂ from hr₁₂) i j).eq
-  have hR₀9 : Nat.card R₀ = 9 := card_sup_zpowers_eq_nine hr₁o hr₂3 hr₂r₁ hr₁₂
+  have hR₀9 : Nat.card R₀ = 9 := LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.InnerFusion.card_sup_zpowers_eq_nine hr₁o hr₂3 hr₂r₁ hr₁₂
   have hR₀P : ∀ q ∈ P₀, ∀ r ∈ R₀, q * r = r * q := fun q hq r hr =>
     (Subgroup.mem_centralizer_iff.mp (hJP (hR₀J hr)) q hq)
   set A₀ : Subgroup G := P₀ ⊔ R₀ with hA₀
@@ -380,7 +366,7 @@ theorem step13PZeroLx_of (h48 : Sec4.Item4_8) : Step13PZeroLx := by
     refine Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun q hq => ?_)
     exact hR₀P q hq r hr
   have hA₀81 : Nat.card A₀ = 81 := by
-    have := Sec6.card_sup_mul_card_inf hRN
+    have := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hRN
     rw [hinfPR, Subgroup.card_bot, mul_one, hR₀9, hP₀9, sup_comm] at this
     rw [hA₀]
     omega
@@ -389,19 +375,19 @@ theorem step13PZeroLx_of (h48 : Sec4.Item4_8) : Step13PZeroLx := by
     rw [Subgroup.mem_centralizer_singleton_iff]
     exact congrArg Subtype.val (hA₀e.1.is_comm.comm ⟨a, ha⟩ ⟨x, Subgroup.mem_sup_left hxP⟩)
   have hcA₀ : c ∈ A₀ := Subgroup.mem_sup_left hcP
-  have hD3 : IsPGroup 3 (Subgroup.zpowers x) := Sec6.isPGroup_zpowers_of_pow_three hx3
+  have hD3 : IsPGroup 3 (Subgroup.zpowers x) := isPGroup_three_zpowers hx3
   have hDC : Subgroup.zpowers x ≤ Sec4.thetaQuotCentralizer L :=
     Subgroup.zpowers_le.mpr (hU.le hxP)
   have hY := Sec6.residual_inf_centralizer_mem_thetaComponentsIn hL hD3 hDC
-  rw [Sec6.centralizer_zpowers_eq] at hY
+  rw [centralizer_zpowers'] at hY
   have hM : SectionFourHyp (Subgroup.centralizer ({x} : Set G)) :=
-    h.toTheoremFourHyp.sectionFourHyp (Sec6.centralizer_ne_top_of_ne_one h.toTheoremFourHyp hx1)
+    h.toTheoremFourHyp.sectionFourHyp (Sec17.Proof1711.centralizer_ne_top h.toTheoremFourHyp hx1)
   obtain ⟨Lx, hLx, hJLx⟩ := Sec6.exists_le_mem_thetaComponentsIn h48 hM hA₀x hA₀e
     ⟨4, by norm_num, by rw [hA₀81]; norm_num⟩ hcA₀ hc1 hY
-  have hJp : Group.IsPerfect J := Sec6.isPerfect_inSubgroup_perfectResidual _
+  have hJp : Group.IsPerfect J := PartOne.EmbeddingFixedResidual.isPerfect_inSubgroup_perfectResidual _
   have hJ1 : J ≠ ⊥ := by
     have := Sec6.residual_inf_centralizer_ne_bot hLp hLq hD3 hDC
-    rwa [Sec6.centralizer_zpowers_eq] at this
+    rwa [centralizer_zpowers'] at this
   have hcN : c ∈ Subgroup.normalizer (Lx : Set G) := by
     have hcx' : c * x * c⁻¹ ∈ Subgroup.zpowers x := by
       rw [hcx, mul_inv_cancel_right]
@@ -412,7 +398,7 @@ theorem step13PZeroLx_of (h48 : Sec4.Item4_8) : Step13PZeroLx := by
       refine ⟨j, hJLx hj, ?_⟩
       change c * j * c⁻¹ = j
       rw [← Subgroup.mem_centralizer_singleton_iff.mp (hLc (hJL hj)), mul_inv_cancel_right]
-    exact Sec13.map_conj_eq_iff_mem_normalizer.mp
+    exact dcm_map_conj_eq_iff.mp
       (Sec6.eq_of_mem_thetaComponentsIn_of_le hLxc hLx hJp hJ1 hJc hJLx)
   refine ⟨Lx, hLx, hJLx, hcN, fun hcC => ?_⟩
   set M := Subgroup.normalizer (S₀ : Set G) with hMdef
@@ -431,7 +417,7 @@ theorem step13PZeroLx_of (h48 : Sec4.Item4_8) : Step13PZeroLx := by
     have hLxg := Sec11.map_conj_mem_thetaComponentsAt hx3 hLx hgx
     by_contra hgN
     have hne : Lx.map (MulAut.conj g).toMonoidHom ≠ Lx := fun heq =>
-      hgN (Sec13.map_conj_eq_iff_mem_normalizer.mp heq)
+      hgN (dcm_map_conj_eq_iff.mp heq)
     have hle := Sec14.BalTools.le_thetaQuotCentralizer_of_ne_in hLxg hLx hne
     apply hS₀θ
     refine le_theta_of_le_thetaQuotCentralizer hLq hZ hJL hcov hJLx hS₀J ?_
@@ -505,7 +491,7 @@ theorem step13PZeroLx_of (h48 : Sec4.Item4_8) : Step13PZeroLx := by
     omega
   have hW3 : ¬ 3 ∣ Nat.card W₀ := by
     intro h3
-    have hmul := Sec6.card_sup_mul_card_inf hSθN
+    have hmul := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hSθN
     have h3' : 3 ∣ Nat.card S * Nat.card θLx := by
       rw [← hmul]
       exact Dvd.dvd.mul_right h3 _
@@ -547,14 +533,14 @@ theorem step13PZeroLx_of (h48 : Sec4.Item4_8) : Step13PZeroLx := by
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hh
       have hqc : q * c = c * q := congrArg Subtype.val (hP₀e.1.is_comm.comm ⟨q, hq⟩ ⟨c, hcP⟩)
       exact (Commute.zpow_left (show Commute c q from hqc.symm) k).eq
-    have hqS : q ∈ Subgroup.normalizer (S : Set G) := mem_normalizer_commutator hqX₁ hqZ
+    have hqS : q ∈ Subgroup.normalizer (S : Set G) := mem_normalizer_commutator_of_mem hqX₁ hqZ
     have hqθ : q ∈ Subgroup.normalizer (θLx : Set G) :=
       Sec6.normalizer_le_normalizer_theta Lx (hP₀Lx hq)
-    exact mem_normalizer_sup hqS hqθ
+    exact mem_normalizer_sup_of_mem hqS hqθ
   have hR₀W : R₀ ≤ Subgroup.normalizer (W₀ : Set G) := by
     intro r hr
     have hrLx : r ∈ Lx := hJLx (hR₀J hr)
-    refine mem_normalizer_of_conj_mem_of_pow_three (hR₀e.2 r hr) fun w hw => ?_
+    refine mem_normalizer_of_pow_three (hR₀e.2 r hr) fun w hw => ?_
     have hle : W₀ ≤ W₀.comap (MulAut.conj r).toMonoidHom := by
       refine sup_le (fun t ht => ?_) (fun t ht => ?_)
       · change r * t * r⁻¹ ∈ W₀
@@ -599,7 +585,7 @@ theorem step13PZeroLx_of (h48 : Sec4.Item4_8) : Step13PZeroLx := by
   have hr₁N : Subgroup.zpowers r₁ ≤ Subgroup.normalizer (P₀ : Set G) :=
     (Subgroup.zpowers_le.mpr (Subgroup.mem_sup_left (Subgroup.mem_zpowers r₁))).trans hRN
   have hB27 : Nat.card B = 27 := by
-    have := Sec6.card_sup_mul_card_inf hr₁N
+    have := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hr₁N
     rw [hinfB, Subgroup.card_bot, mul_one, Nat.card_zpowers, hr₁o, hP₀9, sup_comm] at this
     rw [hBdef]
     omega

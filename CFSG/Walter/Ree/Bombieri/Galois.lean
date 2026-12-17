@@ -54,7 +54,7 @@ theorem exists_eq_frob_pow [CharP K 3] {k : ℕ} (hK : Fintype.card K = 3 ^ k) (
     intro x
     exact congrArg (fun g : ZMod 3 →+* K => g x)
       (RingHom.ext_zmod ((σ : K →+* K).comp (algebraMap (ZMod 3) K)) (algebraMap (ZMod 3) K))
-  let σ' : K ≃ₐ[ZMod 3] K := AlgEquiv.ofRingEquiv (f := σ) hcomm
+  let σ' : K ≃ₐ[ZMod 3] K := AlgEquiv.ofCommutes (e := σ) hcomm
   obtain ⟨n, hn⟩ := (FiniteField.bijective_frobeniusAlgEquivOfAlgebraic_pow (ZMod 3) K).2 σ'
   refine ⟨n, hfin ▸ n.2, fun x => ?_⟩
   have h1 := congrArg (fun τ : K ≃ₐ[ZMod 3] K => τ x) hn

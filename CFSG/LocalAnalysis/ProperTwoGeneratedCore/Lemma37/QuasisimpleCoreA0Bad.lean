@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreR
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreS14Normal
 public import CFSG.Timmesfeld.Bridge.StrongEmbedding
 public import CFSG.Dihedral.DisconnectedInvolutionGraph.SylowNormalizerControl
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -21,7 +22,7 @@ theorem BadLift.false_of_rank_two
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨T, -, -, -, L, -, -, -, hP⟩ := hu.exists_partC_of_ne_top h hz IH hne
   have hT2 : CFSG.Open.pRank 2 (partCSylow T) = 2 := by
-    rw [sylow_image_two_rank_eq]
+    rw [ComponentClassification.InvolutionGeneratedSubgroup.sylow_rank_eq]
     exact hrank
   have hcyc := hP.isCyclic_right_of_pRank_le_two hT2.le
   obtain ⟨S, hS⟩ := CFSG.DisconnectedInvolutionGraph.Helpers.sylow_inheritance_of_normalizer_le
@@ -82,7 +83,7 @@ theorem Setting.mem_of_conj_mem_of_centralizer_le (h : Setting J Q B) (hz : Four
     simpa using this
   have hD : IsPGroup 2 (Subgroup.zpowers (g * w * g⁻¹)) :=
     isPGroup_zpowers_of_orderOf_eq_four (h.orderOf_eq_four hww)
-  obtain ⟨b, hbB, hb⟩ := exists_conj_mem_sylow_of_le Q h.sylow_le
+  obtain ⟨b, hbB, hb⟩ := exists_conj_le_of_le Q h.sylow_le
     (Subgroup.zpowers_le.mpr hg) hD
   have hS := hb _ (Subgroup.mem_zpowers _)
   have hkw : (b * g) * w * (b * g)⁻¹ ∈ (Q : Subgroup J) := by

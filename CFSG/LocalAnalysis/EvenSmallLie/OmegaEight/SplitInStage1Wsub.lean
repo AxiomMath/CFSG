@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.SplitInStage1Mu
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -100,7 +101,7 @@ theorem dW_mem_Wsub [Finite G] (j : Fin 6) : hS.dW hZ j ∈ hS.Wsub hZ :=
 
 theorem Wsub_comm [Finite G] {x y : G} (hx : x ∈ hS.Wsub hZ) (hy : y ∈ hS.Wsub hZ) :
     x * y = y * x := by
-  have h := closure_le_centralizer_of_comm (k := (Q : Set G) ∪ Set.range (hS.dW hZ)) (by
+  have h := closure_le_centralizer_closure_of_forall_comm (s := (Q : Set G) ∪ Set.range (hS.dW hZ)) (by
     rintro _ (hx | ⟨i, rfl⟩) _ (hy | ⟨j, rfl⟩)
     · exact hS.rad.Q_comm hx hy
     · exact (D_comm_Q (hS.dW_mem hZ j) hx).symm
@@ -157,7 +158,7 @@ theorem card_Wsub [Finite G] : Nat.card (hS.Wsub hZ) = 4096 := by
     refine Nat.card_le_card_of_injective (fun q => ⟨⟨q.1, hS.Q_le_Wsub hZ q.2⟩,
       MonoidHom.mem_ker.2 ?_⟩) fun q q' h => ?_
     · change Multiplicative.ofAdd (tauD t ψ q.1) = 1
-      rw [(hS.tauD_eq_zero_iff hZ (hS.Q_le_D q.2)).2 (mem_sup_left q.2)]
+      rw [(hS.tauD_eq_zero_iff hZ (hS.Q_le_D q.2)).2 (Subgroup.mem_sup_left q.2)]
       rfl
     · simp only [Subtype.mk.injEq] at h
       exact Subtype.ext h

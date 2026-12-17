@@ -61,7 +61,7 @@ private theorem commutator_and_rank_borel_of_is3D4 (D : Data G) (hK : K_3D4Carta
       exact Subgroup.mem_subgroupOf.mp h1
     rw [pCoreOf_eq_inf_of_mem_calC hL] at hxL
     rw [Subgroup.mem_subgroupOf]
-    exact ⟨CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.pCoreOf_le_of_isSylowTwoOf hQsyl hxL.1,
+    exact ⟨UC22.uc22r3e5c_pCoreOf_le_of_sylow hQsyl hxL.1,
       hxL.2⟩
   let B : Subgroup G := Subgroup.normalizer (S : Set G) ⊓ L
   have hSB : S ≤ B := le_inf Subgroup.le_normalizer inf_le_right
@@ -174,8 +174,8 @@ private theorem commutator_and_rank_borel_of_is3D4 (D : Data G) (hK : K_3D4Carta
         simpa [MulAut.conj_apply, map_mul, map_inv] using h1
       · rw [Subgroup.card_map_of_injective (MulAut.conj l).injective]
     let b : ↥B := ⟨(l : G), Subgroup.mem_inf.mpr ⟨
-      CFSG.RankThree.PartTwo.Sec10.Sec10XProof.mem_normalizer_of_mem_normalizer_subgroupOf
-        (K := S) (H := L) inf_le_right hlN, l.2⟩⟩
+      ggMem_normalizer_of_mem_normalizer_subgroupOf
+        (U := S) (H := L) inf_le_right hlN, l.2⟩⟩
     refine ⟨b, ?_⟩
     have htoN : toN b = n := by
       apply Subtype.ext

@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.ModelFacts.Orth15InnerL4Red
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15InnerL4Split
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15InnerL4NS
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15InnerL4Std
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -63,7 +64,7 @@ theorem twin_neg (h2 : (2 : F) ≠ 0) {g : SL(4, F)} {x x' : SL(4, F)}
       rw [hx'x, hr1, one_smul]
     apply x0_not_mem_R0' h2
     have : x ∈ R' := hxx'' ▸ hx'R'
-    rw [hR'g, mem_map_conj_iff, hxg] at this
+    rw [hR'g, CGT.Foote81L6.TStruct.mem_map_conj, hxg] at this
     have e : g⁻¹ * (g * x0 F * g⁻¹) * g = x0 F := by group
     rwa [e] at this
   · apply Subtype.ext
@@ -105,7 +106,7 @@ theorem alphaOf_twin_psl4 [Finite F] [Group.IsPerfect SL(4, F)] (h2 : (2 : F) �
       hker (by rw [MonoidHom.mem_ker, map_mul, hsu', hu2])
     have e : (g * w * g⁻¹) * (g * w * g⁻¹) = g * (w * w) * g⁻¹ := by group
     rw [e] at h1
-    exact mem_center_of_conj_mem_center h1
+    exact mem_center_of_conj h1
   have hzc : ∀ y : SL(4, F), y * zneg F = zneg F * y := fun y =>
     Subgroup.mem_center_iff.mp zneg_mem_center y
   rcases classify_w h2 hw hww with rfl | rfl | rfl | rfl | ⟨h, hh, rfl⟩

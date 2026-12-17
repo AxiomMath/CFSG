@@ -30,10 +30,10 @@ open CFSG.Monster.B.E6.FixedE6 CFSG.Monster.B.E6.FixedE6Root CFSG.Monster.B.E6.S
   CFSG.LieType.Chevalley.C2E6Std CFSG.LieType.Chevalley.C2E6Std.FieldExtension
 open scoped Matrix IsMulCommutative
 
-private theorem seedLabels_nodup_0 : Cert.seedLabels.Nodup := by
+public theorem seedLabels_nodup_0 : Cert.seedLabels.Nodup := by
   decide +kernel
 
-private theorem seedLabels_lt_1 : ∀ n ∈ Cert.seedLabels, n < 3510 := by
+public theorem seedLabels_lt_1 : ∀ n ∈ Cert.seedLabels, n < 3510 := by
   decide +kernel
 
 end CertificateChecks.Batch16003

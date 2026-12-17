@@ -15,7 +15,7 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
     Matrix (Fin n) (Fin n) (ZMod 3) :=
   Matrix.of fun i k => (if i = k then 1 else 0) - if i = j then ((C j k : ℤ) : ZMod 3) else 0
 
-private lemma ggQ2wis_mul_refl_apply {n : ℕ} (C : Matrix (Fin n) (Fin n) ℤ) (j : Fin n)
+public lemma ggQ2wis_mul_refl_apply {n : ℕ} (C : Matrix (Fin n) (Fin n) ℤ) (j : Fin n)
     (P : Matrix (Fin n) (Fin n) (ZMod 3)) (i b : Fin n) :
     (P * ggQ2wisRefl C j) i b = P i b - P i j * ((C j b : ℤ) : ZMod 3) := by
   simp only [Matrix.mul_apply, ggQ2wisRefl, Matrix.of_apply, mul_sub, Finset.sum_sub_distrib,
@@ -57,8 +57,8 @@ theorem ggQ2wis_inner_of_check {n : ℕ} (C : Matrix (Fin n) (Fin n) ℤ)
     intro j
     rw [← hR j]
     ext i k
-    simp only [φ, LinearMap.toMatrix_apply, LinearEquiv.coe_coe, hB, hs, map_sub, map_smul, hBr,
-      hα, ggQ2wisRefl, Matrix.of_apply, Finsupp.coe_sub, Finsupp.coe_smul, Pi.sub_apply,
+    simp only [φ, LinearMap.toMatrix_apply, LinearEquiv.coe_toLinearMap, hB, hs, map_sub, map_smul, hBr,
+      hα, ggQ2wisRefl, Matrix.of_apply, FunLike.coe_sub, FunLike.coe_smul, Pi.sub_apply,
       Pi.smul_apply, Finsupp.single_apply, smul_eq_mul]
     rcases eq_or_ne i k with rfl | hik <;> rcases eq_or_ne i j with rfl | hij <;>
       simp [*, Ne.symm]

@@ -18,10 +18,6 @@ section General
 
 variable {G : Type*} [Group G]
 
-theorem conjugate_sup_eq_sup_conjugate (A B : Subgroup G) (h : G) :
-    CFSG.conjugate (A ⊔ B) h = CFSG.conjugate A h ⊔ CFSG.conjugate B h :=
-  Subgroup.map_sup _ _ _
-
 theorem conjugate_le_centralizer_conjugate_of_le {A B : Subgroup G}
     (hAB : B ≤ centralizer (A : Set G)) (h : G) :
     CFSG.conjugate B h ≤ centralizer (CFSG.conjugate A h : Set G) := by
@@ -29,7 +25,7 @@ theorem conjugate_le_centralizer_conjugate_of_le {A B : Subgroup G}
   rw [mem_centralizer_iff]
   intro x hx
   have hx' : x ∈ CFSG.conjugate A h := hx
-  rw [mem_conjugate_iff_of_mul] at hx' hy
+  rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv] at hx' hy
   have hc := (mem_centralizer_iff.1 (hAB hy)) _ hx'
   calc x * y = h⁻¹ * ((h * x * h⁻¹) * (h * y * h⁻¹)) * h := by group
     _ = h⁻¹ * ((h * y * h⁻¹) * (h * x * h⁻¹)) * h := by rw [hc]

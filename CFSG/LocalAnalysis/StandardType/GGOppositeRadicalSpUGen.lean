@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.StandardType.GGOppositeRadicalSpUStd
 public import CFSG.ClassicalGroups.Symplectic.Model
 public import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Symplectic.TorusGeneration
 public import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Symplectic.SumRootGeneration
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
+import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Symplectic.ChevalleyRelations
 
 public section
 
@@ -122,11 +125,6 @@ theorem coe_finEquiv_negativeSum {i j : Fin n} (hij : i ≠ j) (c : K) :
   rw [coe_finEquiv, coe_negativeSumShortRootUnit, map_mul,
     reindexGL_transvectionUnit (Sum.inr i) (Sum.inl j) Sum.inr_ne_inl c,
     reindexGL_transvectionUnit (Sum.inr j) (Sum.inl i) Sum.inr_ne_inl c]
-
-theorem commutatorElement_mem {G : Type*} [Group G] {H : Subgroup G} {a b : G} (ha : a ∈ H)
-    (hb : b ∈ H) : ⁅a, b⁆ ∈ H := by
-  rw [commutatorElement_def]
-  exact mul_mem (mul_mem (mul_mem ha hb) (inv_mem ha)) (inv_mem hb)
 
 theorem sup_spU_comp_swap [Finite K] {M : ℕ} {ℓ : Fin n ⊕ Fin n → ℕ} (hℓ : IsSpLevel M ℓ)
     (hne : ∃ c a, ℓ c < ℓ a) : spU n K ℓ ⊔ spU n K (ℓ ∘ Sum.swap) = ⊤ := by

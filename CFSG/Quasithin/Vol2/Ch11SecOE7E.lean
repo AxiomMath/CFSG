@@ -42,13 +42,6 @@ theorem coe_smul_sylow {X : Type*} [Group X] {p : ℕ} (g : X) (S : Sylow p X) :
   rw [Sylow.coe_subgroup_smul, Subgroup.mem_smul_pointwise_iff_exists]
   rfl
 
-theorem conjSub_sup' {X : Type*} [Group X] (g : X) (A B : Subgroup X) :
-    A1b.conjSub g (A ⊔ B) = A1b.conjSub g A ⊔ A1b.conjSub g B :=
-  Subgroup.map_sup A B _
-
-theorem conjSub_top' {X : Type*} [Group X] (g : X) : A1b.conjSub g (⊤ : Subgroup X) = ⊤ :=
-  Subgroup.map_top_of_surjective _ (MulAut.conj g).surjective
-
 section Transport
 
 variable {G : Type} [Group G] [Finite G]
@@ -143,9 +136,9 @@ theorem le_nParam_of_psu3 {L T : Subgroup G} (h : AlmostSimple L) (hT : quasithi
     rw [← hg]
     exact Subgroup.map_mono (A1b.conjSub_mono g (rootZ_le_rootU J hJ))
   have hA : IsElemAbelian 2 A :=
-    isElemAbelian_map' ψ (isElemAbelian_map' _ (isElemAbelian_rootZ J hJ))
+    SignalizerFunctorTheorem.Quadratic.lift_elem_map ψ (SignalizerFunctorTheorem.Quadratic.lift_elem_map _ (isElemAbelian_rootZ J hJ))
   have hAcard : Nat.card A = 2 ^ f := by
-    rw [hAdef, Subgroup.card_map_of_injective hψi, SecE3.card_conjSub, card_rootZ J hJ hfixed]
+    rw [hAdef, Subgroup.card_map_of_injective hψi, CGT.PushingUpLit.BHS7.OMS.card_conjSub_eq, card_rootZ J hJ hfixed]
   have hA1 : A ≠ ⊥ := by
     intro h0
     have h1 : Nat.card A = 1 := by rw [h0, Subgroup.card_bot]
@@ -167,7 +160,7 @@ theorem le_nParam_of_psu3 {L T : Subgroup G} (h : AlmostSimple L) (hT : quasithi
     have hxU : A1b.conjSub x A ≤ U := le_inf hx hxL
     have hle : A1b.conjSub x A ≤ A := by
       intro z hz
-      have hz2 : z ^ 2 = 1 := (isElemAbelian_map' _ hA).2 z hz
+      have hz2 : z ^ 2 = 1 := (SignalizerFunctorTheorem.Quadratic.lift_elem_map _ hA).2 z hz
       have hzU : z ∈ U := hxU hz
       rw [← hg] at hzU
       obtain ⟨w, hw, rfl⟩ := hzU
@@ -181,7 +174,7 @@ theorem le_nParam_of_psu3 {L T : Subgroup G} (h : AlmostSimple L) (hT : quasithi
       rw [SetLike.mem_coe, A1b.mem_conjSub_iff]
       exact mem_rootZ_of_sq_eq_one J hJ hw' hw2
     refine Subgroup.eq_of_le_of_card_ge hle ?_
-    rw [SecE3.card_conjSub]
+    rw [CGT.PushingUpLit.BHS7.OMS.card_conjSub_eq]
   have hNA : Subgroup.normalizer (U : Set G) ≤ Subgroup.normalizer (A : Set G) := by
     intro x hx
     rw [← A1b.conjSub_eq_iff_mem_normalizer]
@@ -189,7 +182,7 @@ theorem le_nParam_of_psu3 {L T : Subgroup G} (h : AlmostSimple L) (hT : quasithi
     rw [A1b.conjSub_eq_iff_mem_normalizer.mpr hx]
     exact inf_le_left
   exact le_nParam_of_almostSimple h ⟨le_top, hT.1, by rw [Subgroup.relIndex_top_right]; exact hT.2⟩
-    hLT inf_le_left hAU inf_le_right hA hA1 hAcard hf hUA huniq SecE3.le_normalizer_inf hNA
+    hLT inf_le_left hAU inf_le_right hA hA1 hAcard hf hUA huniq LocalAnalysis.RankThreeTheoremC.TenThirteen.self_le_normalizer_inf_normal hNA
     fun l hl hne => le_sup_conjSub_of_psu3 J hJ hf hcard hfixed hT e hl hne
 
 theorem two_le_of_isPSU {X : Type} [Group X] {n : ℕ} (h : IsPSU 3 2 n X) : 2 ≤ n := by

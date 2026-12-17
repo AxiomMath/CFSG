@@ -15,31 +15,6 @@ universe v
 
 variable {k : Type*} [Field k] {V : Type v} [AddCommGroup V] [Module k V]
 
-theorem isSubnormal_subgroupOf_subgroupOf_iff' {X : Type*} [Group X] {B L K : Subgroup X}
-    (hLK : L ≤ K) :
-    ((B.subgroupOf K).subgroupOf (L.subgroupOf K)).IsSubnormal ↔
-      (B.subgroupOf L).IsSubnormal := by
-  let e : L.subgroupOf K ≃* L := Subgroup.subgroupOfEquivOfLe hLK
-  constructor
-  · intro h
-    have h' := h.comap e.symm.toMonoidHom
-    convert h' using 1
-    ext z
-    simp only [Subgroup.mem_subgroupOf, Subgroup.mem_comap, MulEquiv.coe_toMonoidHom]
-    rfl
-  · intro h
-    have h' := h.comap e.toMonoidHom
-    convert h' using 1
-    ext z
-    simp only [Subgroup.mem_subgroupOf, Subgroup.mem_comap, MulEquiv.coe_toMonoidHom]
-    rfl
-
-theorem isSubnormal_trans {X : Type*} [Group X] {B L K : Subgroup X} (hBL : B ≤ L) (hLK : L ≤ K)
-    (hB : (B.subgroupOf L).IsSubnormal) (hL : (L.subgroupOf K).IsSubnormal) :
-    (B.subgroupOf K).IsSubnormal :=
-  Subgroup.IsSubnormal.trans (fun _ hz => hBL hz)
-    ((isSubnormal_subgroupOf_subgroupOf_iff' (B := B) hLK).mpr hB) hL
-
 @[expose] def conjAction (Fn A : Subgroup (V ≃ₗ[k] V))
     (hA : A ≤ Subgroup.normalizer (Fn : Set (V ≃ₗ[k] V))) : ↥A →* MulAut ↥Fn :=
   Fn.normalizerMonoidHom.comp (Subgroup.inclusion hA)

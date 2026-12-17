@@ -16,7 +16,7 @@ theorem fieldAutData_G2_three
     (hpair : SubfieldPairG2EvenThree) {f : ℕ} (hf : 2 ≤ f) {K : Type} [Field K] [Finite K]
     (hK : Nat.card K = 2 ^ f) : FieldAutData (adjointGroup .G2 K) 3 := by
   classical
-  have : CharP K 2 := charP_two_of_card hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   refine fieldAutData_of_standard (MulAut.conj : adjointGroup .G2 K →* MulAut _).range
     {g | ∃ σ : K ≃+* K, orderOf σ = 3 ∧ g = entrywiseAdjointAut .G2 σ} ?_ ?_ ?_ ?_ ?_

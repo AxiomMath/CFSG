@@ -38,6 +38,7 @@ import CFSG.Quasithin.Vol2.Ch11StatementsInputs
 import CFSG.Quasithin.Vol2.Ch12Sec2Statements
 import Certificates.Kernel.J4Count.Cent11Base
 import Certificates.Kernel.J4Count.Fix11
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySmall
 
 public section
 
@@ -354,7 +355,7 @@ theorem s16nt_row_a6 [Finite W] (hW2 : ∀ w : W, w ^ 2 = 1) {L : Subgroup (MulA
   have hcov : S16BoundCover (FFModel.nat Γ₀) 0 :=
     w183_cover_nat_tripleA6Six hKcard Γ₀ hdet hhat hcen
   have hmod : Nat.card (FFModel.nat Γ₀).Mod = 2 ^ 6 := by
-    rw [s16nt_card_natMod, hKcard]
+    rw [H13.card_mod_nat, hKcard]
     norm_num
   exact s16nt_goal_of_model hcov (by norm_num) hmod hW2 hUc hZ hreal
 

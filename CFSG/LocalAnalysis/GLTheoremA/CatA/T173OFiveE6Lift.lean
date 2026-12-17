@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.EvenBN.Common.SL2FourCenter
 public import CFSG.LocalAnalysis.EvenBN.Common.SL2CentralTwoSplit
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcE6ThreeHat
 public import CFSG.Timmesfeld.Orders.ExceptionalTwisted
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -303,7 +304,7 @@ private theorem odd_card_center_rootPreimage (i : Fin Tag.E6.rank)
       intro u
       obtain ⟨y, rfl⟩ := rootPreimageMap_surjective M i u
       rw [← map_mul, ← map_mul, hx y]
-    rw [CFSG.LocalAnalysis.EvenBN.Common.center_sl2_eq_bot_of_charP_two,
+    rw [center_SL2_eq_bot',
       Subgroup.mem_bot] at hc
     have hx1 : (x.1 : ↥S) ∈ Subgroup.center ↥S := by
       rw [← M.ker_π, MonoidHom.mem_ker]

@@ -4,6 +4,7 @@ public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec5.T515cd
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec5.T516.KGroup
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec5.T516.KUp
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec5.T516.PartA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -14,11 +15,6 @@ universe u
 namespace CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.T516
 
 open AChief SolQuot
-
-theorem card_lt_of_ne {Γ : Type u} [Group Γ] [Finite Γ] {T G : Subgroup Γ} (hle : T ≤ G)
-    (hne : T ≠ G) : Nat.card T < Nat.card G :=
-  lt_of_le_of_ne (Subgroup.card_le_of_le hle) fun heq =>
-    hne (Subgroup.eq_of_le_of_card_ge hle heq.ge)
 
 theorem normalizer_nsOf_of_kOf_eq_self (n : ℕ) :
     ∀ {Γ : Type u} [Group Γ] [Finite Γ] {p : ℕ} {A G X : Subgroup Γ}, Nat.card G = n →
@@ -48,7 +44,7 @@ theorem normalizer_nsOf_of_kOf_eq_self (n : ℕ) :
       have hTDA : IsDAInvariant A G (kDown G A) := isDAInvariant_kDown h hsol
       have hTle : kDown G A ≤ G := kDown_le G A
       have hns : nsOf p A G ≤ kDown G A := iSup₂_le fun Y hY =>
-        theorem_5_15_a h (isDAInvariant_of_mem_nsSet hY) hY.2.2.2.2.2
+        T515ab.le_kDown_of_isSolvable_inf_centralizer h (isDAInvariant_of_mem_nsSet hY) hY.2.2.2.2.2
       have hTne : kDown G A ≠ G := fun heq => hM (mcalA_eq_empty_of_kDown_eq_self heq)
       have hTset : KSetting p A (kDown G A) :=
         ⟨h.prime, h.elemAbelian, hTDA.2.2,

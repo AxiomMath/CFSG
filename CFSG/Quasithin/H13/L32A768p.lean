@@ -6,6 +6,12 @@ public import CFSG.Quasithin.H13.L32A767u
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246C123Setup
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246C127Main
 public import CFSG.Quasithin.H13.U3L134
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Quasithin.Background.C2Defs
 
 public section
 
@@ -53,13 +59,6 @@ theorem case34_data {X : Type} [Group X] [Finite X] (h : A36Case3 X ∨ A36Case4
       exact Nat.Coprime.mul_right
         (Nat.coprime_comm.mp ((Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mpr h2))
         (Nat.coprime_comm.mp ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr h3))
-
-theorem exists_sl2_ne_one {p : ℕ} [Fact p.Prime] :
-    ∃ y : Matrix.SpecialLinearGroup (Fin 2) (ZMod p), y ≠ 1 := by
-  refine ⟨⟨!![1, 1; 0, 1], by simp [Matrix.det_fin_two]⟩, fun h => ?_⟩
-  have := congrArg (fun A : Matrix.SpecialLinearGroup (Fin 2) (ZMod p) =>
-    (A : Matrix (Fin 2) (Fin 2) (ZMod p)) 0 1) h
-  simp at this
 
 theorem fitting_ne_bot_of_sl2 {X : Type*} [Group X] [Finite X] {p : ℕ} [Fact p.Prime]
     (ψ : X →* Matrix.SpecialLinearGroup (Fin 2) (ZMod p)) (hψ : Function.Surjective ψ)
@@ -113,19 +112,6 @@ theorem not_isQuasisimple_of_sl2 {I X : Type*} [Group I] [Group X] [Finite X] {p
   rw [← hx₀, ← MonoidHom.mem_ker, hψk, htop]
   trivial
 
-theorem exists_odd_order_preimage {A B : Type*} [Group A] [Finite A] [Group B] (f : A →* B)
-    (a : A) (hodd : Odd (orderOf (f a))) : ∃ b : A, Odd (orderOf b) ∧ f b = f a := by
-  obtain ⟨k, r, hr, hk⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos a).ne'
-  have h2k : (2 ^ k : ℕ) ≠ 0 := by positivity
-  have hord : orderOf (a ^ 2 ^ k) = r := by
-    rw [orderOf_pow' _ h2k, hk, Nat.gcd_mul_right_left, Nat.mul_div_cancel_left _ (by positivity)]
-  have hcop : Nat.Coprime (2 ^ k) (orderOf (f a)) :=
-    Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr hodd)
-  obtain ⟨j, hj⟩ := A4.mem_zpowers_pow_of_coprime hcop
-  refine ⟨(a ^ 2 ^ k) ^ j, ?_, by rw [map_zpow, map_pow]; exact hj⟩
-  refine (hord ▸ hr).of_dvd_nat (orderOf_dvd_of_pow_eq_one ?_)
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, pow_orderOf_eq_one, one_zpow]
-
 theorem isSolvable_of_le_normalizer {G : Type*} [Group G] {A B : Subgroup G} (hAB : A ≤ B)
     [Group.IsSolvable ↥A] [(A.subgroupOf B).Normal] [Group.IsSolvable (↥B ⧸ A.subgroupOf B)] :
     Group.IsSolvable ↥B := by
@@ -142,15 +128,6 @@ section Pre
 
 variable {G : Type} [Group G]
 
-theorem mem_pre2 {H : Subgroup G} {P : Subgroup (↥H ⧸ CFSG.pCore 2 ↥H)} {x : G} :
-    x ∈ preimageModTwoCore H P ↔
-      ∃ hx : x ∈ H, (QuotientGroup.mk (⟨x, hx⟩ : ↥H) : ↥H ⧸ CFSG.pCore 2 ↥H) ∈ P := by
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact ⟨y.2, hy⟩
-  · rintro ⟨hx, h⟩
-    exact ⟨⟨x, hx⟩, h, rfl⟩
-
 theorem pre2_le (H : Subgroup G) (P : Subgroup (↥H ⧸ CFSG.pCore 2 ↥H)) :
     preimageModTwoCore H P ≤ H := by
   rintro _ ⟨y, -, rfl⟩
@@ -160,9 +137,9 @@ theorem pCoreOf_le_pre2 (H : Subgroup G) (P : Subgroup (↥H ⧸ CFSG.pCore 2 �
     pCoreOf 2 H ≤ preimageModTwoCore H P := by
   intro x hx
   have hxH : x ∈ H := pCoreOf_le 2 H hx
-  refine mem_pre2.mpr ⟨hxH, ?_⟩
+  refine He16.mem_preimageModTwoCore.mpr ⟨hxH, ?_⟩
   have h1 : (QuotientGroup.mk (⟨x, hxH⟩ : ↥H) : ↥H ⧸ CFSG.pCore 2 ↥H) = 1 :=
-    (QuotientGroup.eq_one_iff _).mpr (C2Six.mem_pCore_two_iff.mpr hx)
+    (QuotientGroup.eq_one_iff _).mpr (KGFFZ.mem_pCore_iff'.mpr hx)
   rw [h1]
   exact P.one_mem
 
@@ -173,18 +150,18 @@ theorem le_normalizer_pre2 (H : Subgroup G) {P : Subgroup (↥H ⧸ CFSG.pCore 2
   intro x
   constructor
   · intro hx
-    obtain ⟨hxH, hxP⟩ := mem_pre2.mp hx
+    obtain ⟨hxH, hxP⟩ := He16.mem_preimageModTwoCore.mp hx
     have h' : g * x * g⁻¹ ∈ H := H.mul_mem (H.mul_mem hg hxH) (H.inv_mem hg)
-    refine mem_pre2.mpr ⟨h', ?_⟩
+    refine He16.mem_preimageModTwoCore.mpr ⟨h', ?_⟩
     have e : (⟨g * x * g⁻¹, h'⟩ : ↥H) = ⟨g, hg⟩ * ⟨x, hxH⟩ * (⟨g, hg⟩ : ↥H)⁻¹ := rfl
     rw [e, QuotientGroup.mk_mul, QuotientGroup.mk_mul, QuotientGroup.mk_inv]
     exact hP.conj_mem _ hxP _
   · intro hx
-    obtain ⟨hxH, hxP⟩ := mem_pre2.mp hx
+    obtain ⟨hxH, hxP⟩ := He16.mem_preimageModTwoCore.mp hx
     have hxH' : x ∈ H := by
       have := H.mul_mem (H.mul_mem (H.inv_mem hg) hxH) hg
       simpa [mul_assoc] using this
-    refine mem_pre2.mpr ⟨hxH', ?_⟩
+    refine He16.mem_preimageModTwoCore.mpr ⟨hxH', ?_⟩
     have e : (⟨x, hxH'⟩ : ↥H) = (⟨g, hg⟩ : ↥H)⁻¹ * ⟨g * x * g⁻¹, hxH⟩ * (⟨g, hg⟩ : ↥H)⁻¹⁻¹ :=
       Subtype.ext (by simp [mul_assoc])
     rw [e, QuotientGroup.mk_mul, QuotientGroup.mk_mul, QuotientGroup.mk_inv]
@@ -195,37 +172,6 @@ end Pre
 section Main
 
 variable {G : Type} [Group G]
-
-omit [Group G] in
-theorem eq_one_of_pow_two_pow_of_odd {M : Type*} [Monoid M] {x : M} {k : ℕ} (h2 : x ^ 2 ^ k = 1)
-    (hodd : Odd (orderOf x)) : x = 1 := by
-  have hcop : Nat.Coprime (2 ^ k) (orderOf x) :=
-    Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr hodd)
-  have h1 : orderOf x ∣ 1 := by
-    have := Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one h2) (dvd_refl (orderOf x))
-    rwa [Nat.Coprime.gcd_eq_one hcop] at this
-  exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp h1)
-
-omit [Group G] in
-theorem eq_one_of_pow_two_pow_of_pow_three' {M : Type*} [Monoid M] {x : M} {k : ℕ}
-    (h2 : x ^ 2 ^ k = 1) (h3 : x ^ 3 = 1) : x = 1 :=
-  eq_one_of_pow_two_pow_of_odd h2 ((by decide : Odd 3).of_dvd_nat (orderOf_dvd_of_pow_eq_one h3))
-
-theorem mem_normalizer_of_mem_centralizer {S : Subgroup G} {c : G}
-    (hc : c ∈ Subgroup.centralizer (S : Set G)) : c ∈ Subgroup.normalizer (S : Set G) := by
-  have key : ∀ d ∈ Subgroup.centralizer (S : Set G), ∀ y ∈ S, d * y * d⁻¹ = y :=
-    fun d hd y hy => by rw [← Subgroup.mem_centralizer_iff.mp hd y hy, mul_inv_cancel_right]
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [key c hc x hx]
-    exact hx
-  · intro hx
-    have := key c⁻¹ (inv_mem hc) _ hx
-    rw [show c⁻¹ * (c * x * c⁻¹) * c⁻¹⁻¹ = x by group] at this
-    rw [this]
-    exact hx
 
 variable [Finite G] {T L V : Subgroup G}
 
@@ -281,7 +227,7 @@ theorem lemma14_7_68_case34_of
   have hGN : Gu ≤ Subgroup.normalizer (Y₀ : Set G) := le_normalizer_pre2 Gu hF'n
   let g : ↥Y₀ →* ↥F' := ((QuotientGroup.mk' (CFSG.pCore 2 ↥Gu)).comp
     (Subgroup.inclusion hY₀G)).codRestrict F' (fun y => by
-      obtain ⟨hy, hyF⟩ := mem_pre2.mp y.2
+      obtain ⟨hy, hyF⟩ := He16.mem_preimageModTwoCore.mp y.2
       exact hyF)
   have hg1 : ∀ y : ↥Y₀, g y = 1 ↔ (y : G) ∈ pCoreOf 2 Gu := by
     intro y
@@ -289,11 +235,11 @@ theorem lemma14_7_68_case34_of
         ↥Gu ⧸ CFSG.pCore 2 ↥Gu) = 1 :=
       ⟨fun h => congrArg Subtype.val h, fun h => Subtype.ext h⟩
     rw [e]
-    exact (QuotientGroup.eq_one_iff _).trans C2Six.mem_pCore_two_iff
+    exact (QuotientGroup.eq_one_iff _).trans KGFFZ.mem_pCore_iff'
   have hgs : Function.Surjective g := by
     rintro ⟨f, hf⟩
     obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective (CFSG.pCore 2 ↥Gu) f
-    exact ⟨⟨x, mem_pre2.mpr ⟨x.2, hf⟩⟩, rfl⟩
+    exact ⟨⟨x, He16.mem_preimageModTwoCore.mpr ⟨x.2, hf⟩⟩, rfl⟩
   have hY₀3 : ∀ y ∈ Y₀, y ^ 3 = 1 → y = 1 := by
     intro y hy hy3
     have h1 : g ⟨y, hy⟩ = 1 := by
@@ -318,7 +264,7 @@ theorem lemma14_7_68_case34_of
     (Subgroup.normal_subgroupOf_iff_le_normalizer hY₀X).mpr hX₁N
   have hidx : Y₀.relIndex X₁ = Y₀.relIndex R := by
     rw [hX₁, sup_comm]
-    exact A4.relIndex_sup_eq_of_le_normalizer' hRN
+    exact relIndex_sup_of_le_normalizer_ctl hRN
   have hq2 : IsPGroup 2 (↥X₁ ⧸ Y₀.subgroupOf X₁) := by
     obtain ⟨n, hn⟩ := (IsPGroup.iff_card).1 hRp
     have hdvd : Y₀.relIndex R ∣ 2 ^ n := hn ▸ Subgroup.relIndex_dvd_card Y₀ R
@@ -399,7 +345,7 @@ theorem lemma14_7_68_case34_of
         (Setup.characteristic_thompsonJ R) ⟨hX₁G hn.1, hn.2⟩)
       have hc' := hcg (L246.C123.le_cgsIn_of_char hZR (quasithinOmegaOneCenter_ne_bot hRp hR1)
         (L246C127.characteristic_omegaOneCenter R)
-        ⟨hX₁G hc.1, mem_normalizer_of_mem_centralizer hc.2⟩)
+        ⟨hX₁G hc.1, sec32d_mem_normalizer_of_centralizer hc.2⟩)
       exact mul_mem hn'.1 hc'.1
     · exfalso
       set E := conjClosure (quasithinOmegaOneCenter R) X₁ with hE
@@ -408,7 +354,7 @@ theorem lemma14_7_68_case34_of
       have hIX : ∀ L' ∈ I', L' ≤ autI hU X₁ := fun L' hL' =>
         (le_iSup₂_of_le L' hL' le_rfl).trans (hJI.symm.le.trans (autI_mono hU hJX))
       obtain ⟨L₀, hL₀⟩ : I'.Nonempty := by
-        rw [Finset.nonempty_iff_ne_empty]
+        rw [← Finset.ne_empty_iff_nonempty]
         intro hI0
         apply hJ
         have h1 : autI hU (thompsonJ X₁) = ⊥ := by
@@ -444,12 +390,12 @@ theorem lemma14_7_68_case34_of
     exact Nat.odd_iff.mpr (Nat.two_dvd_ne_zero.mp fun h2 =>
       absurd (Nat.Coprime.coprime_dvd_left h2 this) (by norm_num))
   rw [← hσi] at hodd
-  obtain ⟨b, hbodd, hb⟩ := exists_odd_order_preimage σ ⟨i, hi⟩ hodd
+  obtain ⟨b, hbodd, hb⟩ := exists_odd_map_eq σ ⟨i, hi⟩ hodd
   rw [hσi] at hb
   set l : G := (b : G) with hl
   have hlI : l ∈ I := b.2
   have hlodd : Odd (orderOf l) := by rw [hl, Subgroup.orderOf_coe]; exact hbodd
-  have hlY : l ∈ Y₀ := mem_pre2.mpr ⟨hIG hlI, by
+  have hlY : l ∈ Y₀ := He16.mem_preimageModTwoCore.mpr ⟨hIG hlI, by
     have : σ b = f₁ := hb
     rw [← this] at hf₁F
     exact hf₁F⟩
@@ -469,7 +415,7 @@ theorem lemma14_7_68_case34_of
     intro k
     show eK (QuotientGroup.mk k) = 1 ↔ _
     rw [MulEquiv.map_eq_one_iff]
-    exact (QuotientGroup.eq_one_iff _).trans C2Six.mem_pCore_two_iff
+    exact (QuotientGroup.eq_one_iff _).trans KGFFZ.mem_pCore_iff'
   set N := Y₀.subgroupOf (kz T V) with hN
   have hNn : N.Normal := Subgroup.normal_subgroupOf_of_le_normalizer (hKG.trans hGN)
   have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
@@ -480,7 +426,7 @@ theorem lemma14_7_68_case34_of
     rw [hb', Subgroup.mem_bot, hπK1] at h1
     obtain ⟨k, hk⟩ := pCoreOf_isPGroup 2 (kz T V) ⟨l, h1⟩
     have h2 : l ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-    exact hl1 (eq_one_of_pow_two_pow_of_odd h2 hlodd)
+    exact hl1 (Wreathed.ReducedInvolution.eq_one_of_pow_two_pow h2 hlodd)
   ·
     obtain ⟨a, -, ha2, -, ha1, -⟩ := alt5_two_involutions
     have ha : a ∈ N.map πK := ht ▸ Subgroup.mem_top a
@@ -497,7 +443,7 @@ theorem lemma14_7_68_case34_of
       have := (hg1 _).mp hgm
       simpa using this
     have hnmK : ((n ^ m : ↥(kz T V)) : G) ∈ pCoreOf 2 (kz T V) :=
-      inf_pCoreOf_le_of_le hKG ⟨(n ^ m).2, by simpa using hnm⟩
+      U3.inf_pCoreOf_le_pCoreOf_of_le hKG ⟨(n ^ m).2, by simpa using hnm⟩
     have hπ1 : πK n ^ m = 1 := by
       rw [← map_pow]
       exact (hπK1 _).mpr hnmK

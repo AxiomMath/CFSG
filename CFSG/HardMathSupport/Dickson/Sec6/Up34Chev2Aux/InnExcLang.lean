@@ -100,30 +100,6 @@ theorem perfect_le_iSup_rationalComponent {p : ℕ} (hp : p.Prime)
   obtain ⟨_, i, rfl⟩ := O
   exact le_iSup₂_of_le i hO le_rfl
 
-theorem isComponentOf_rationalComponent (hT : rootDiagUnit τ a ∈ S.D.torus)
-    (i : KernelComponent (rootCharHom a))
-    (hq : CFSG.IsQuasisimple (rationalComponent S.ρ S.Γ (rootCharHom a) i)) :
-    IsComponentOf (rationalComponent S.ρ S.Γ (rootCharHom a) i)
-      (S.Γ ⊓ Subgroup.centralizer {rootDiagUnit τ a}) := by
-  obtain ⟨hle, hsub⟩ := langSubnormal_of_mem_torus S hT i
-  obtain ⟨hperfO, hsimpO, -⟩ := hq
-  exact ⟨hle, (CFSG.Open.IsSubnormal.iff_subgroupOf hle).2 hsub,
-    ⟨hperfO.commutator_eq_top, hsimpO⟩⟩
-
-theorem commute_of_isComponentOf_ne_fin {G : Type*} [Group G] {A B K : Subgroup G} [Finite ↥K]
-    (hA : IsComponentOf A K) (hB : IsComponentOf B K) (hne : A ≠ B) : ⁅A, B⁆ = ⊥ := by
-  have hA' := (isComponentOf_iff_subgroupOf hA.1).mp hA
-  have hB' := (isComponentOf_iff_subgroupOf hB.1).mp hB
-  have hne' : A.subgroupOf K ≠ B.subgroupOf K := by
-    intro h
-    have h' := Subgroup.subgroupOf_inj.mp h
-    rw [inf_eq_left.mpr hA.1, inf_eq_left.mpr hB.1] at h'
-    exact hne h'
-  have h := CFSG.ComponentClassification.LocalComponents.commute_of_ne _ _ hA' hB' hne'
-  have hmap := congrArg (Subgroup.map K.subtype) h
-  rwa [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hA.1, Subgroup.map_subgroupOf_eq_of_le hB.1,
-    Subgroup.map_bot] at hmap
-
 theorem exists_rationalComponent_eq_of_isComponentOf {p : ℕ} (hp : p.Prime)
     (hT : rootDiagUnit τ a ∈ S.D.torus) (hap : ∀ i, a i ^ p = 1)
     (hTame : ∀ i : KernelComponent (rootCharHom a),
@@ -163,7 +139,7 @@ theorem exists_rationalComponent_eq_of_isComponentOf {p : ℕ} (hp : p.Prime)
         (fun hi y hy => hcomm i hi x hx y hy) (by simp) (fun y z hy hz => ?_)
       rw [← mul_assoc, hy, mul_assoc, hz, mul_assoc]
     · rw [← mul_assoc, hy, mul_assoc, hz, mul_assoc]
-  obtain ⟨u, v, huv⟩ := exists_not_comm_of_quasisimple hKq
+  obtain ⟨u, v, huv⟩ := ChevQ.SeitzBridgeAux.exists_noncomm_quot hKq
   obtain ⟨u, rfl⟩ := QuotientGroup.mk_surjective u
   obtain ⟨v, rfl⟩ := QuotientGroup.mk_surjective v
   refine huv ?_

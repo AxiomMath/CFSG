@@ -26,7 +26,7 @@ theorem rank_sub_one_eq_of_ker {n : ℕ} {A C : Matrix (Fin n) (Fin n) (ZMod 2)}
   have hA := LinearMap.finrank_range_add_finrank_ker (A - 1).mulVecLin
   have hC := LinearMap.finrank_range_add_finrank_ker (C - 1).mulVecLin
   rw [h] at hA
-  unfold Matrix.rank
+  rw [Matrix.finrank_range_mulVecLin] at hA hC
   omega
 
 theorem ker_sub_one_le_pow {n : ℕ} (A : Matrix (Fin n) (Fin n) (ZMod 2)) (m : ℕ) :
@@ -245,66 +245,6 @@ theorem babyOrbit_conj {k : Fin 4} {r s : NativeSporadic.B} (h : BabyOrbit k r s
     refine ⟨by rw [e, ho]; exact h4, ?_⟩
     rw [e, conj_pow]
     exact h2.of_isConj (isConj_iff.2 ⟨g, rfl⟩)
-
-theorem card_inf_centralizer_mul_ncard {G : Type} [Group G] (H : Subgroup G) (s : G) :
-    Nat.card (H ⊓ centralizer ({s} : Set G) : Subgroup G) *
-      ({y | ∃ h ∈ H, h * s * h⁻¹ = y} : Set G).ncard = Nat.card H := by
-  let _ : MulAction H G := MulAction.compHom G
-    ((ConjAct.toConjAct : G ≃* ConjAct G).toMonoidHom.comp H.subtype)
-  have hsmul : ∀ (h : H) (x : G), h • x = (h : G) * x * (h : G)⁻¹ := fun h x => by
-    show ConjAct.toConjAct (h : G) • x = _
-    rw [ConjAct.smul_def]; simp
-  have horb : MulAction.orbit H s = {y | ∃ h ∈ H, h * s * h⁻¹ = y} := by
-    ext y
-    constructor
-    · rintro ⟨h, rfl⟩
-      exact ⟨h, h.2, (hsmul h s).symm⟩
-    · rintro ⟨h, hh, rfl⟩
-      exact ⟨⟨h, hh⟩, hsmul ⟨h, hh⟩ s⟩
-  have hstab : Nat.card (MulAction.stabilizer H s) =
-      Nat.card (H ⊓ centralizer ({s} : Set G) : Subgroup G) := by
-    refine Nat.card_congr ?_
-    refine
-      { toFun := fun h => ⟨(h.1 : G), h.1.2, ?_⟩
-        invFun := fun x => ⟨⟨x.1, x.2.1⟩, ?_⟩
-        left_inv := fun h => rfl
-        right_inv := fun x => rfl }
-    · have := h.2
-      rw [MulAction.mem_stabilizer_iff, hsmul] at this
-      refine mem_centralizer_singleton_iff.2 ?_
-      calc (h.1 : G) * s = (h.1 : G) * s * (h.1 : G)⁻¹ * h.1 := by group
-        _ = s * h.1 := by rw [this]
-    · rw [MulAction.mem_stabilizer_iff, hsmul]
-      have := mem_centralizer_singleton_iff.1 x.2.2
-      show (x.1 : G) * s * (x.1 : G)⁻¹ = s
-      rw [this]; group
-  have h1 := MulAction.index_stabilizer H s
-  have h2 := Subgroup.index_mul_card (H := MulAction.stabilizer H s)
-  rw [h1, horb, hstab] at h2
-  rw [mul_comm]
-  exact h2
-
-theorem card_inf_mul_babyOrbitSize (hT4 : BabyTableIV) {r s : NativeSporadic.B}
-    (hr : BabyInv 0 r) (hs : BabyInv 0 s) {k : Fin 4} (hk : BabyOrbit k r s) :
-    Nat.card (centralizer ({r} : Set NativeSporadic.B) ⊓ centralizer ({s} : Set NativeSporadic.B) :
-      Subgroup NativeSporadic.B) * babyOrbitSize k = babyCentOrder 0 := by
-  obtain ⟨-, hconj, hcard⟩ := hT4 r hr
-  have horb : ({y | ∃ h ∈ centralizer ({r} : Set NativeSporadic.B), h * s * h⁻¹ = y} :
-      Set NativeSporadic.B) = {y | BabyInv 0 y ∧ BabyOrbit k r y} := by
-    ext y
-    constructor
-    · rintro ⟨h, hh, rfl⟩
-      have hhr : h * r * h⁻¹ = r := by
-        rw [(mem_centralizer_singleton_iff.1 hh)]; group
-      refine ⟨hs.of_isConj (isConj_iff.2 ⟨h, rfl⟩), ?_⟩
-      have := babyOrbit_conj hk h
-      rwa [hhr] at this
-    · rintro ⟨hy, hyo⟩
-      exact hconj k s y hs hy hk hyo
-  have hmul := @card_inf_centralizer_mul_ncard NativeSporadic.B Units.instGroup
-    (centralizer ({r} : Set NativeSporadic.B)) s
-  rw [horb, hcard k, hr.2] at hmul
-  exact hmul
 
 theorem exists_conj_pair (hT3 : BabyTableIII) (hT4 : BabyTableIV) {k : Fin 4}
     {α s r s' : NativeSporadic.B} (hα : BabyInv 0 α) (hs : BabyInv 0 s) (hr : BabyInv 0 r)

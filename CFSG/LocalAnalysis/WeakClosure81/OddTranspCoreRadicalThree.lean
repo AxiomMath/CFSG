@@ -17,6 +17,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogEvenSy
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Glue
 public import CFSG.Timmesfeld.Orders.Classical
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -44,7 +46,7 @@ private theorem orderOf_spTransvection_mul_mem_one {k : ℕ} {F : Type} [Field F
     orderOf (spTransvection a c * spTransvection b c) ∈ ({1, 2, 3} : Set ℕ) := by
   let : Fintype F := Fintype.ofFinite F
   let : CharP F 2 :=
-    CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq (f := 1) (by simpa using hF)
+    HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 1) (by simpa using hF)
   have hc1 : c = 1 := by
     rcases EvenCatalog.eq_zero_or_eq_one_of_card_eq_two hF c with h | h
     · exact absurd h hc
@@ -62,7 +64,7 @@ private theorem orderOf_spTransvection_mul_mem_one {k : ℕ} {F : Type} [Field F
       simp only [spUFixGspHomSp_spTransvection]
       exact Tsp_comm spForm_isAlt hzero 1 1
     have h2 : (spTransvection a 1 * spTransvection b 1) ^ 2 = 1 :=
-      CFSG.Fischer.Classification.Unitary.mul_sq_eq_one_of_commute (hsq a) (hsq b) hcomm.eq
+      sq_of_comm (hsq a) (hsq b) hcomm.eq
     have hdvd := orderOf_dvd_of_pow_eq_one h2
     rcases (Nat.dvd_prime Nat.prime_two).1 hdvd with h | h
     · rw [h]; simp
@@ -157,7 +159,7 @@ private theorem orderOf_suTv_mul_mem_of_card_four {F : Type} [Field F] [Finite F
   by_cases hzero : herm (unitaryInvolution F 2 1) a b = 0
   · have hcomm := suTv_mul_comm_of_herm_eq_zero hσ ha hb h1 hzero
     have h2 : (suTv hσ a 1 * suTv hσ b 1) ^ 2 = 1 :=
-      CFSG.Fischer.Classification.Unitary.mul_sq_eq_one_of_commute
+      sq_of_comm
         (suTv_mul_self_one hσ ha h1) (suTv_mul_self_one hσ hb h1) hcomm
     have hdvd := orderOf_dvd_of_pow_eq_one h2
     rcases (Nat.dvd_prime Nat.prime_two).1 hdvd with h | h
@@ -216,7 +218,7 @@ theorem threeTransp_of_isOrthReflection_one (hZ : Subgroup.center Y = ⊥) {m : 
       rw [← hψd, ← hψe]
       exact hcomm.map ψ
     have h2 : (symmetryGL Q x * symmetryGL Q y) ^ 2 = 1 :=
-      CFSG.Fischer.Classification.Unitary.mul_sq_eq_one_of_commute
+      sq_of_comm
         (symmetryGL_mul_self Q x) (symmetryGL_mul_self Q y) hcomm'.eq
     have hdvd := orderOf_dvd_of_pow_eq_one h2
     rcases (Nat.dvd_prime Nat.prime_two).1 hdvd with h | h

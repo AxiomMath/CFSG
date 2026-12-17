@@ -41,7 +41,7 @@ theorem isElementaryAbelian_sup_zpowers {R : Subgroup X} {y : X} (hR : IsElement
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hl
     obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hl'
     exact (Commute.zpow_zpow_self y n m).eq
-  refine Back.isElementaryAbelian_of_forall (fun a ha b hb => ?_) (fun a ha => ?_)
+  refine Stage2.Signalizer.Odd87.isElementaryAbelian_two_of_forall (fun a ha b hb => ?_) (fun a ha => ?_)
   · obtain ⟨r, hr, l, hl, rfl⟩ := hmul a ha
     obtain ⟨r', hr', l', hl', rfl⟩ := hmul b hb
     have h1 : Commute r r' := hRc r hr r' hr'
@@ -99,16 +99,6 @@ section Aut
 
 variable {F : Type} [Field F] [Finite F] {K : Type} [Group K] [Finite K]
 
-theorem odd_card_fieldAutSub_of_isFM9_ne_nine (hF : L2Field F) (hfm : IsFM9 (Nat.card F))
-    (h9 : Nat.card F ≠ 9) (e : K ≃* L2 F) : Odd (Nat.card ↥(fieldAutSub e)) := by
-  obtain ⟨p, n, hp, -, -, hq⟩ := isOddPrimePower_of_L2Field hF
-  rw [(ivk_1_2e F hF K e).2.2 p n hp hq]
-  rcases hfm with h | ⟨hprime, -⟩
-  · exact absurd h h9
-  · rw [hq] at hprime
-    rw [((Nat.Prime.pow_eq_iff hprime).1 rfl).2]
-    exact odd_one
-
 end Aut
 
 section LemmaR
@@ -147,7 +137,7 @@ theorem card_le_four_mul_inf_CxK
     rw [← map_mul]
     have : a * a = 1 := Subtype.ext (hAsq a a.2)
     rw [this, map_one]
-  have hEel : IsElementaryAbelian 2 ↥αA.range := Back.isElementaryAbelian_of_forall hEcomm hEsq
+  have hEel : IsElementaryAbelian 2 ↥αA.range := Stage2.Signalizer.Odd87.isElementaryAbelian_two_of_forall hEcomm hEsq
   have hycomm : ∀ a ∈ αA.range, a * yb = yb * a := by
     rintro _ ⟨a, rfl⟩
     rw [hyb]
@@ -173,7 +163,7 @@ theorem card_le_four_mul_inf_CxK
         _ ≤ 4 := card_le_four_of_elementary_abelian hF hFq' e N hyb2 hybD hnotInn hcp
               (fun a ha => by rw [sq]; exact hsp a ha) (Subgroup.mem_sup_right (mem_zpowers yb))
     · exact card_le_four_of_sq_aut_odd hF e0
-        (odd_card_fieldAutSub_of_isFM9_ne_nine hF hfmF h9 e0) αA.range hEsq
+        (EvenSelP.odd_card_fieldAutSub_of_fm9 hF hfmF h9 e0) αA.range hEsq
   have hker : αA.ker = (A ⊓ CxK x K).subgroupOf A := by
     ext a
     rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf, Subgroup.mem_inf]
@@ -226,7 +216,7 @@ theorem b_lemma625c2_proved :
     have h16 := card_le_four_mul_inf_CxK hlu (q := p ^ f) hfm hL2q E hEN hEel hEw
     rw [hEcard] at h16
     obtain ⟨hEcomm, hEsq⟩ := Back.forall_of_isElementaryAbelian hEel
-    have hel : IsElementaryAbelian 2 ↥(E ⊓ CxK v H) := Back.isElementaryAbelian_of_forall
+    have hel : IsElementaryAbelian 2 ↥(E ⊓ CxK v H) := Stage2.Signalizer.Odd87.isElementaryAbelian_two_of_forall
       (fun a ha b hb => hEcomm a ha.1 b hb.1) (fun a ha => hEsq a ha.1)
     have hpow := Back.card_eq_two_pow_pRank hel
     have hmono := Back.pRank_mono' (inf_le_right : E ⊓ CxK v H ≤ CxK v H)

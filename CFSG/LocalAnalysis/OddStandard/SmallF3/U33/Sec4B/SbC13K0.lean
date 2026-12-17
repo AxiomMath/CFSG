@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbC13M
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbP12h
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbC13KKlein
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbP0b
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -19,7 +20,7 @@ variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ l
 
 private lemma c13K_ttau_sq (hc : Ctx13M t L S x₁ x₂ lam rho tau om) :
     (t * tau) * (t * tau) = 1 := by
-  have ht2 : t * t = 1 := S4A.t_mul_self hc.hyp
+  have ht2 : t * t = 1 := p12a_hyp_t_sq hc.hyp
   have h1 : (om * t * om⁻¹) * (om * t * om⁻¹) = 1 := by
     calc (om * t * om⁻¹) * (om * t * om⁻¹) = om * (t * t) * om⁻¹ := by group
       _ = 1 := by rw [ht2]; group
@@ -114,7 +115,7 @@ theorem c13K_mem_R_cases (hc : Ctx13M t L S x₁ x₂ lam rho tau om) {r : G}
   obtain ⟨q, hq, k, hk, hqk⟩ := (mem_sup_iff_of_normalizes hnorm).mp hr
   have ht2' : t * t = 1 := by simpa [pow_two] using ht2
   have htau2' : tau * tau = 1 := by simpa [pow_two] using htau2
-  obtain hk1 | hkt | hktau | hktt := c13K_mem_closure_pair ht2' htau2' httau hk
+  obtain hk1 | hkt | hktau | hktt := mem_closure_pair_of_comm ht2' htau2' httau hk
   · exact ⟨q, hq, Or.inl (by rw [hqk, hk1, mul_one])⟩
   · refine ⟨t⁻¹ * q * t,
       by simpa using hc.normal_Q.2 t⁻¹ ((ctxM t tau x₁ x₂).inv_mem htM) q hq, ?_⟩

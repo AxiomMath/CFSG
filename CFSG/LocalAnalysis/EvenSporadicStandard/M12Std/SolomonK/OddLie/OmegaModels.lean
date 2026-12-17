@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.SolomonK.OddLie.OmegaFrameGroup
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.SolomonK.OddLie.PosE64
 public import CFSG.LocalAnalysis.ComponentInitial.QuaternionMatrices
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -84,7 +85,7 @@ theorem posE64_POmegaOdd {G : Type} [Group G] {n p f : ℕ} (hp2 : p ≠ 2)
   obtain ⟨⟨hp, hf, hn3, -⟩, K, _, _, hK, ⟨e⟩⟩ := hm
   have : Fact p.Prime := ⟨hp⟩
   have : CharP K p := CFSG.SectionRank.ClassicalOdd.charP_of_card hK
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP p hp2
+  have h2 : (2 : K) ≠ 0 := sl2c_two_ne_zero_of_ne_two p hp2
   obtain ⟨s, t, hst⟩ := (odd_field_two_dimensional_quaternion_matrices
     (by rw [ringChar.eq K p]; exact hp2)).1
   exact PosE64.of_mulEquiv e.symm (posE64_statedProj_statedOmega (coe_quadOdd n K) h2
@@ -95,7 +96,7 @@ theorem posE64_POmegaPlus {G : Type} [Group G] {n p f : ℕ} (hp2 : p ≠ 2)
   obtain ⟨⟨hp, hf, hn4⟩, K, _, _, hK, ⟨e⟩⟩ := hm
   have : Fact p.Prime := ⟨hp⟩
   have : CharP K p := CFSG.SectionRank.ClassicalOdd.charP_of_card hK
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP p hp2
+  have h2 : (2 : K) ≠ 0 := sl2c_two_ne_zero_of_ne_two p hp2
   obtain ⟨s, t, hst⟩ := (odd_field_two_dimensional_quaternion_matrices
     (by rw [ringChar.eq K p]; exact hp2)).1
   exact PosE64.of_mulEquiv e.symm (posE64_statedProj_statedOmega (coe_quadPlus n K) h2
@@ -106,7 +107,7 @@ theorem posE64_POmegaMinus {G : Type} [Group G] {n p f : ℕ} (hp2 : p ≠ 2)
   obtain ⟨⟨hp, hf, hn4⟩, K, _, _, hK, b, c, hirr, ⟨e⟩⟩ := hm
   have : Fact p.Prime := ⟨hp⟩
   have : CharP K p := CFSG.SectionRank.ClassicalOdd.charP_of_card hK
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP p hp2
+  have h2 : (2 : K) ≠ 0 := sl2c_two_ne_zero_of_ne_two p hp2
   obtain ⟨s, t, hst⟩ := (odd_field_two_dimensional_quaternion_matrices
     (by rw [ringChar.eq K p]; exact hp2)).1
   exact PosE64.of_mulEquiv e.symm (posE64_statedProj_statedOmega (coe_quadMinus n K b c) h2

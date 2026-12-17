@@ -10,12 +10,6 @@ namespace CFSG.Quasithin.H13.F431.U42
 
 open CFSG.Quasithin CFSG.Quasithin.RankTwoAmalgam.Completion U42F431
 
-theorem stv_lv_eq_range' {α : RankTwoAmalgam.{0}} {Z : Type} [Group Z] (c : α.Completion Z) :
-    stv c c.lv = (f2 (c := c)).range :=
-  le_antisymm (stv_lv_le_range_f2 c) (by
-    rintro _ ⟨a, rfl⟩
-    exact MulAction.mem_stabilizer_iff.mpr (f2_smul_lv a))
-
 theorem mem_stv_xv_iff (y : Y) :
     toG0 y ∈ stv u42Setting.ι u42Setting.ι.xv ↔ y ∈ P1 := by
   rw [stv_xv_eq_range]
@@ -26,7 +20,7 @@ theorem mem_stv_xv_iff (y : Y) :
 
 theorem mem_stv_lv_iff (y : Y) :
     toG0 y ∈ stv u42Setting.ι u42Setting.ι.lv ↔ y ∈ P2 := by
-  rw [stv_lv_eq_range']
+  rw [ASVolI.burnsideF4n_stv_lv_eq_range]
   show toG0 y ∈ u42Setting.Mb2 ↔ _
   rw [Mb2_eq]
   show eG y ∈ P2.map eG.toMonoidHom ↔ _

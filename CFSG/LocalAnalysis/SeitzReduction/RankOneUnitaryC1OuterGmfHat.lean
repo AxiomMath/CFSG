@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1OuterGmfLocal
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -30,21 +32,21 @@ include hW'T₁ hW'ab hW'inv in
 theorem gmf_E_inv {c : G} (hc : c ∈ W' ⊔ V) : (t * w) * c * (t * w)⁻¹ = c⁻¹ := by
   have hWVN : W' ≤ normalizer (V : Set G) := fun y hy =>
     hW.level.muOne_T₁_le_normalizer hW.step (hW'T₁ hy)
-  obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := ncyc_exists_mul_of_mem_sup hWVN hc
+  obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := gmh_exists_mul_of_mem_sup hWVN hc
   rw [show (t * w) * (a₁ * a₂) * (t * w)⁻¹ =
     ((t * w) * a₁ * (t * w)⁻¹) * ((t * w) * a₂ * (t * w)⁻¹) by group, hW'inv a₁ ha₁,
     hW.tw_inv ha₂, ← mul_inv_rev]
   congr 1
-  exact hW.gmf_E_comm hW'T₁ hW'ab _ (mem_sup_right ha₂) _ (mem_sup_left ha₁)
+  exact hW.gmf_E_comm hW'T₁ hW'ab _ (Subgroup.mem_sup_right ha₂) _ (Subgroup.mem_sup_left ha₁)
 
 include hW'T₁ hW'ab in
 theorem gmf_E_sq {c : G} (hc : c ∈ W' ⊔ V) : c ^ 2 ∈ szA₁ (szT₁ L T) := by
   obtain ⟨-, -, -, hsqT₁, -, -, -⟩ := hW.step.start.facts_of_card_sylow hW.step.card_sylow
   have hWVN : W' ≤ normalizer (V : Set G) := fun y hy =>
     hW.level.muOne_T₁_le_normalizer hW.step (hW'T₁ hy)
-  obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := ncyc_exists_mul_of_mem_sup hWVN hc
+  obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := gmh_exists_mul_of_mem_sup hWVN hc
   rw [(show Commute a₁ a₂ from
-    hW.gmf_E_comm hW'T₁ hW'ab _ (mem_sup_left ha₁) _ (mem_sup_right ha₂)).mul_pow]
+    hW.gmf_E_comm hW'T₁ hW'ab _ (Subgroup.mem_sup_left ha₁) _ (Subgroup.mem_sup_right ha₂)).mul_pow]
   exact mul_mem (hsqT₁ a₁ (hW'T₁ ha₁)) (hW.level.muOne_sq_mem_szA₁_of_mem_V hW.step ha₂)
 
 theorem gmf_E_le_U₁ (hW'T₁ : W' ≤ szT₁ L T) : W' ⊔ V ≤ U₁ :=
@@ -68,7 +70,7 @@ theorem gmf_card_E (hAW' : szA₁ (szT₁ L T) ≤ W') (hW'card : Nat.card W' = 
   have hq0 : 0 < 2 ^ f := pow_pos (by norm_num) f
   have hWVN : W' ≤ normalizer (V : Set G) := fun y hy =>
     hW.level.muOne_T₁_le_normalizer hS (hW'T₁ hy)
-  have h1 := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
     (A := V) (B := W') hWVN
   have hinf : V ⊓ W' = szA₁ (szT₁ L T) := le_antisymm
     (fun z hz => mem_szA₁.mpr ⟨hW'T₁ (mem_inf.mp hz).2,
@@ -114,7 +116,7 @@ theorem gmf_conj_t_mul_w_inv_mem {y : G} (hyS₂ : y ∈ swapS₂ P U T) (hyS : 
     (hyv : y * (t * w) = (t * w) * y) : y * t * y⁻¹ * w⁻¹ ∈ szA₁ (szT₁ L T) := by
   have hL := hW.level
   have hxS : y * t * y⁻¹ ∈ U ⊔ T :=
-    (mem_normalizer_iff.mp (mem_swapS₂.mp hyS₂).2 t).mp (mem_sup_right hW.t_mem)
+    (mem_normalizer_iff.mp (mem_swapS₂.mp hyS₂).2 t).mp (Subgroup.mem_sup_right hW.t_mem)
   have hwt := hW.wt_comm
   have htv : t * (t * w) = (t * w) * t := by rw [mul_assoc t w t, hwt]
   have hyv' : y⁻¹ * (t * w) = (t * w) * y⁻¹ := (Commute.inv_left hyv).eq
@@ -135,7 +137,7 @@ theorem gmf_conj_t_mul_w_inv_mem {y : G} (hyS₂ : y ∈ swapS₂ P U T) (hyS : 
     have hww : w * w = 1 := by rw [← sq, hW.w_sq]
     have hwinv : w⁻¹ = w := inv_eq_of_mul_eq_one_right hww
     rw [hwinv] at h3
-    exact hW.tw_not_mem (mem_sup_left (hL.muOne_mem_T₁_of_mem_T hW.step h3 hW.tw_mem))
+    exact hW.tw_not_mem (Subgroup.mem_sup_left (hL.muOne_mem_T₁_of_mem_T hW.step h3 hW.tw_mem))
   · exact h1
 
 theorem gmf_mem_szA₁_of_mul_conj {y : G} (hyS₂ : y ∈ swapS₂ P U T) (hyS : y ∉ U ⊔ T)
@@ -271,7 +273,7 @@ theorem gmf_comm_F {y : G} (hyS₂ : y ∈ swapS₂ P U T) (hyv : y * (t * w) = 
         have hc : a * x = x * a := hW.F_comm (hW.gmf_szA₁_le_F ha) (hRF hx)
         rw [show a⁻¹ * x * a = x by rw [mul_assoc, ← hc, inv_mul_cancel_left]]
         exact hx
-    have hprod := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer
+    have hprod := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
       (A := R) (B := szA₁ (szT₁ L T)) hA₁N
     rw [hRA₁, Subgroup.card_bot, mul_one, hA₁card] at hprod
     have hKeq : R ⊔ szA₁ (szT₁ L T) = F := by
@@ -288,7 +290,7 @@ theorem gmf_comm_F {y : G} (hyS₂ : y ∈ swapS₂ P U T) (hyv : y * (t * w) = 
     exfalso
     push Not at hyA₁
     obtain ⟨a, haA₁, hya⟩ := hyA₁
-    have haA : a ∈ A := mem_sup_left (hW.gmf_szA₁_le_F haA₁)
+    have haA : a ∈ A := Subgroup.mem_sup_left (hW.gmf_szA₁_le_F haA₁)
     have hMidx : (M.subgroupOf A).index = 2 := by
       have h1 := Subgroup.card_mul_index (M.subgroupOf A)
       rw [Nat.card_congr (subgroupOfEquivOfLe hMA).toEquiv] at h1
@@ -306,7 +308,7 @@ theorem gmf_comm_F {y : G} (hyS₂ : y ∈ swapS₂ P U T) (hyv : y * (t * w) = 
       omega
     have hcomm : ∀ x ∈ F, y * x * y⁻¹ * x⁻¹ ∈ szA₁ (szT₁ L T) := by
       intro x hx
-      have hxA : x ∈ A := mem_sup_left hx
+      have hxA : x ∈ A := Subgroup.mem_sup_left hx
       by_cases hxM : x ∈ M
       · rw [hMy x hxM, mul_inv_cancel_right, mul_inv_cancel]
         exact one_mem _
@@ -352,7 +354,7 @@ theorem gmf_comm_F {y : G} (hyS₂ : y ∈ swapS₂ P U T) (hyv : y * (t * w) = 
             simp only [Subgroup.coe_mul, Subgroup.coe_inv]
             rw [mul_assoc, ← hxc, inv_mul_cancel_left])]
           exact hc
-      have h1 := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer
+      have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
         (A := C) (B := W'.subgroupOf E) hN
       have h2 : Nat.card (C ⊔ W'.subgroupOf E : Subgroup E) ≤ (2 ^ f) ^ 3 := by
         rw [← hW.gmf_card_E hW'T₁ hAW' hW'card]

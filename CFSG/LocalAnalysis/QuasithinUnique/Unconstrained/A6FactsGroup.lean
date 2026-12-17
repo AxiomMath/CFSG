@@ -19,14 +19,6 @@ theorem frattini_eq_bot_of_exponent_two {Y : Type*} [Group Y] [Finite Y] [Fact (
     exact this hx
   · simpa using hsq y
 
-theorem comm_of_exponent_two {Y : Type*} [Group Y] (hsq : ∀ y : Y, y * y = 1) (a b : Y) :
-    a * b = b * a := by
-  have ha : a⁻¹ = a := inv_eq_of_mul_eq_one_right (hsq a)
-  have hb : b⁻¹ = b := inv_eq_of_mul_eq_one_right (hsq b)
-  have hab : (a * b)⁻¹ = a * b := inv_eq_of_mul_eq_one_right (hsq (a * b))
-  rw [mul_inv_rev, ha, hb] at hab
-  exact hab.symm
-
 theorem sq_eq_one_of_frattini_eq_bot {Y : Type*} [Group Y] [Finite Y] [Fact (IsPGroup 2 Y)]
     (hfr : frattini Y = ⊥) (y : Y) : y * y = 1 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩

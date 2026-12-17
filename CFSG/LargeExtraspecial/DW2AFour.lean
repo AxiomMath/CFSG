@@ -4,6 +4,8 @@ public import CFSG.LargeExtraspecial.DWTransConj
 public import CFSG.LargeExtraspecial.DW2ABasic
 public import CFSG.LargeExtraspecial.DWTransFaith
 public import CFSG.LargeExtraspecial.S12Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -145,7 +147,7 @@ theorem isTypeA_two_of_conj {x a : G} (hxQ : x ∈ S.QG) (hx2 : x ^ 2 = 1) (hx1 
         have h1 := hNu (u + y) huy
         have h2 : t u - u = polar S.q (u + y) c • v + c := by
           have e1 : t u - u = (t (u + y) - (u + y)) - (t y - y) := by rw [map_add]; abel
-          rw [e1, h1, ← hcdef, sub_eq_add_zmod2]
+          rw [e1, h1, ← hcdef, e_sub]
         rw [h2]
         exact add_mem (Submodule.smul_mem _ _ (Submodule.subset_span (Set.mem_insert _ _)))
           (Submodule.subset_span (Set.mem_insert_of_mem _ rfl))
@@ -161,7 +163,7 @@ theorem isTypeA_two_of_conj {x a : G} (hxQ : x ∈ S.QG) (hx2 : x ^ 2 = 1) (hx1 
   have hwQ : w ∈ S.QG := S.QG.mul_mem (S.QG.inv_mem hygQ) (S.conj_mem_QG haM hygQ)
   have hcw : c = S.cl w := by
     rw [hcdef, htρ yg hygQ, hw, S.cl_mul (S.QG.inv_mem hygQ) (S.conj_mem_QG haM hygQ),
-      S.cl_inv hygQ, sub_eq_add_zmod2, add_comm]
+      S.cl_inv hygQ, e_sub, add_comm]
   have hqc : S.q c = 0 := by
     rw [hcw, S.q_cl_eq_zero_iff hwQ]
     have hwx : w * x = x * w := by

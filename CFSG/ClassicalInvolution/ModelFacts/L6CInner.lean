@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.ModelFacts.L6CMat
 import Mathlib.LinearAlgebra.Semisimple
 import Mathlib.FieldTheory.Separable
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -58,7 +59,7 @@ theorem exists_eigen_matrix4 (hK : ringChar F ≠ 2) {B : 𝕄₄} (hB : B * B =
     rw [finrank_fin_fun] at hsum
     have hker : LinearMap.ker (toLin' (-B) - 1) = LinearMap.ker (toLin' B + 1) := by
       ext v
-      simp only [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.add_apply, toLin'_apply,
+      simp only [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.add_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply,
         one_apply_eq_self, neg_mulVec]
       rw [← neg_add', neg_eq_zero]
     obtain ⟨P, d, hd, hP⟩ := key (-B) (by rw [neg_mul_neg, hB]) (by rw [hker]; omega)
@@ -249,7 +250,7 @@ theorem exists_inner [Finite F] (hn1 : ¬ IsSquare (-1 : F)) (h2 : (2 : F) ≠ 0
     have hμ0 : μ ≠ 0 := by
       rintro rfl
       exact hc0 (by simpa using hμ)
-    exact exists_inner_sq (MF15.ringChar_ne_two_of_two_ne_zero h2) hμ0 hμ.symm hA
+    exact exists_inner_sq (LocalAnalysis.UniquenessCase.PartOne.Theorem82.SignedFacts.ringChar_ne_two h2) hμ0 hμ.symm hA
   · exact exists_inner_nonsq hn1 h2 hA hsq
 
 end CFSG.ClassicalInvolution.ModelFacts.L6C

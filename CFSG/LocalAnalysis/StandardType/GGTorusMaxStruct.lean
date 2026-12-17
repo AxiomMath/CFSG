@@ -182,7 +182,7 @@ theorem tmStruct_E7
   obtain ⟨π, φ, hπs, hπk, hπi⟩ := tmStruct_concrete (τ := .E7) (d := 6) (K := GaloisField 2 1)
     (Or.inl rfl) TableBExcTwo.frameE7 rfl TableBExcTwoFusion.frameE7_reflections
     TableBExc.Three.cartan_symm_E7
-    (TableBExc.isUnit_det_cartan_of_eq Nat.prime_three CFSG.StandardType.det_cartan_E7
+    (TableBExc.isUnit_det_cartan_of_eq Nat.prime_three CFSG.LieType.Chevalley.det_cartan_E7
       (by norm_num)) hGF (TableBExcTwoTB.centralizer_tE_frameE7 hGF)
   exact tmStruct_transport (eG.trans (MulAut.conj c⁻¹)) hE1 (ExcWeylOuter.torusMulAut Tag.E7 3)
     π φ hπs hπk hπi
@@ -222,7 +222,7 @@ theorem tmStruct_E8
   obtain ⟨π, φ, hπs, hπk, hπi⟩ := tmStruct_concrete (τ := .E8) (d := 7) (K := GaloisField 2 1)
     (Or.inr rfl) TableBExcTwo.frameE8 rfl TableBExcTwoFusion.frameE8_reflections
     TableBExc.Three.cartan_symm_E8
-    (TableBExc.isUnit_det_cartan_of_eq Nat.prime_three CFSG.StandardType.det_cartan_E8
+    (TableBExc.isUnit_det_cartan_of_eq Nat.prime_three CFSG.LieType.Chevalley.det_cartan_E8
       (by norm_num)) hGF (centralizer_tE_frameE8 hGF)
   exact tmStruct_transport (eG.trans (MulAut.conj c⁻¹)) hE1 (ExcWeylOuter.torusMulAut Tag.E8 3)
     π φ hπs hπk hπi

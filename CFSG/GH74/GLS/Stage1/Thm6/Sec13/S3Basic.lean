@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec13.FinalProof
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 

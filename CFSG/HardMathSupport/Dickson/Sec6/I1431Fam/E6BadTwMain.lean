@@ -6,6 +6,7 @@ public import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.E6BadTwWitness
 public import CFSG.HardMathSupport.Dickson.Sec6.I923Fam.E6Aux.Mult
 public import CFSG.LieType.Steinberg.CentralExt.GriessTwistedE6
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBUnitaryBCentralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -94,7 +95,7 @@ theorem rkY_false_twE6 {Y : Type} [Group Y] [Finite Y] (hrk : RkY Y) {p f : ℕ}
   · intro hbot
     exact hU ((Subgroup.map_eq_bot_iff_of_injective U hψinj).1 hbot)
   · rw [hRmap, hmap]
-    exact map_le_normalizer_map ψ hN
+    exact transfer_normalizer ψ hN
 
 theorem y1431_noCfg_twE6Bad : Y1431NoCfgAt FamTwE6Bad := by
   intro Y _ _ Â ξ J q hcfg t n p f hadm ht hF hm q0 hq0 hqq

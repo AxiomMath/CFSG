@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15OuterL4
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -16,13 +17,6 @@ section Aut
 
 variable {F : Type} [Field F]
 
-theorem sq_eq_one_of_card_three [Finite F] (hF : Nat.card F = 3) {a : F} (ha : a ≠ 0) :
-    a * a = 1 := by
-  have : Fintype F := Fintype.ofFinite F
-  have h := FiniteField.pow_card_sub_one_eq_one a ha
-  rw [← Nat.card_eq_fintype_card, hF] at h
-  simpa [pow_two] using h
-
 theorem aut_fix_blocks_sq3 [Finite F] (h2 : (2 : F) ≠ 0) (hF : Nat.card F = 3)
     (α : MulAut (projectiveSL 4 F))
     (hfix : ∀ r ∈ (blockSL F 4 2 0 (by norm_num)).range, α (proj 4 F r) = proj 4 F r)
@@ -37,8 +31,8 @@ theorem aut_fix_blocks_sq3 [Finite F] (h2 : (2 : F) ≠ 0) (hF : Nat.card F = 3)
     subst hσ
     have h1 : fieldAut 4 F (RingEquiv.refl F) = 1 := map_one _
     rw [h1, mul_one]
-    have ha2 := sq_eq_one_of_card_three hF ha
-    have hb2 := sq_eq_one_of_card_three hF hb
+    have ha2 := mul_self_eq_one hF ha
+    have hb2 := mul_self_eq_one hF hb
     have hAA : A * A = 1 := by
       apply Units.ext
       rw [Units.val_mul, hM, Units.val_one]

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.S153MAR
 public import CFSG.Quasithin.EmptyFaithful.S153MSort
 public import CFSG.Quasithin.Background.B5NonB
 public import CFSG.Quasithin.Background.F1Models
+import CFSG.GroupTheory.Fitting.LayerTopBot
 
 public section
 
@@ -30,7 +31,7 @@ theorem ffLayer_abstract
       rintro ⟨y, x, hx, rfl⟩
       exact ⟨⟨x, hx⟩, rfl⟩
     have hlayer : CFSG.layer ↥(⊤ : Subgroup ↥(Kg.map ρ)) = ⊤ :=
-      B5.layer_eq_top_of_quasisimple
+      WholeGroup.layer_eq_top_of_isQuasisimple
         (CFSG.LocalCores.isQuasisimple_of_mulEquiv Subgroup.topEquiv.symm hqL)
     refine hA21 Hg hS Kg ↥(Kg.map ρ) π hπ ⊤ hlayer ?_
     intro x

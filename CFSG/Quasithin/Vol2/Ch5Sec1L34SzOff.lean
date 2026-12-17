@@ -40,23 +40,6 @@ theorem qhatOf_autSub_top_le (hexp : ∀ w : W, w ^ 2 = 1) {X : Subgroup (MulAut
   exact kq_le_iff.mpr ⟨autSub A _, IsA2.autSub hA2 hAst hAU, commSeries_autSub_eq_bot hAst hAk,
     (rAV_autSub_le_of_faithful hexp hAst hAf).trans hAr⟩
 
-omit [Finite W] in
-theorem le_stabSub_orbSup {Y T : Subgroup (MulAut W)} {I : Subgroup W}
-    (hTY : T ≤ Subgroup.normalizer (Y : Set (MulAut W))) (hIY : ∀ y ∈ Y, ∀ w ∈ I, y w ∈ I) :
-    Y ≤ stabSub (orbSup T I) := by
-  refine le_stabSub_of_forall_mem fun y hy w hw => ?_
-  have hsub : orbSup T I ≤ (orbSup T I).comap y.toMonoidHom := by
-    refine orbSup_le fun t ht => ?_
-    rintro _ ⟨i, hi, rfl⟩
-    show y (t i) ∈ orbSup T I
-    have hyt : t⁻¹ * y * t ∈ Y := by
-      have := (Subgroup.mem_normalizer_iff.mp (hTY (T.inv_mem ht)) y).mp hy
-      simpa using this
-    have e : y (t i) = t ((t⁻¹ * y * t) i) := by simp [MulAut.mul_apply]
-    rw [e]
-    exact map_le_orbSup ht ⟨_, hIY _ hyt i hi, rfl⟩
-  exact hsub hw
-
 theorem d3Std_of_irrPlusOn (hexp : ∀ w : W, w ^ 2 = 1) {X T L : Subgroup (MulAut W)}
     {I : Subgroup W} (hXq : IsQuotientOfSQTKTC ↥X) (hT : IsSylowTwoOf T X) (hL : L ∈ cComp X)
     (hLq : CFSG.IsQuasisimple ↥L) (hI : I ∈ IrrPlusOn (conjClosure L T) (orbSup T I) T)
@@ -73,9 +56,9 @@ theorem d3Std_of_irrPlusOn (hexp : ∀ w : W, w ^ 2 = 1) {X T L : Subgroup (MulA
     X.mul_mem (X.mul_mem (hTX ht) (hLX hl)) (X.inv_mem (hTX ht))
   have hTY : T ≤ Subgroup.normalizer (Y : Set (MulAut W)) := le_normalizer_conjClosure L T
   have hIY : ∀ y ∈ Y, ∀ w ∈ I, y w ∈ I := fun y hy w hw => hI.1.2.1 ⟨y, hy⟩ w hw
-  have hYs : Y ≤ stabSub U := le_stabSub_orbSup hTY hIY
+  have hYs : Y ≤ stabSub U := D36.le_stabSub_orbSup_Mp hTY hIY
   have hTs : T ≤ stabSub U :=
-    le_stabSub_of_forall_mem fun t ht w hw => mem_orbSup_of_mem_map ht hw
+    RonanD34.leStab_of_inv fun t ht w hw => mem_orbSup_of_mem_map ht hw
   have hIU : I ≤ U := le_orbSup T I
   set M := Y ⊔ T with hMdef
   have hMs : M ≤ stabSub U := sup_le hYs hTs
@@ -189,7 +172,7 @@ theorem false_of_qhatStar_of_suzuki (h38 : D38Top) (hW : ∀ w : W, w ^ 2 = 1)
   obtain ⟨r', -, -, ⟨⟨hA2, -⟩, -⟩, -⟩ := QhatStar_spec hA
   have hAX : A ≤ X := hA2.1
   have hA2p : IsPGroup 2 ↥A := hA2.2.2.isPGroup
-  obtain ⟨T, hT, hAT⟩ := A4.exists_isSylowTwoOf_ge hAX hA2p
+  obtain ⟨T, hT, hAT⟩ := Loc442Q.exists_sylowTwo_ge hAX hA2p
   have hTX : T ≤ X := hT.1
   have hT2 : IsPGroup 2 ↥T := hT.2.1
   have hLX : L ≤ X := le_of_mem_cComp hL
@@ -219,9 +202,9 @@ theorem false_of_qhatStar_of_suzuki (h38 : D38Top) (hW : ∀ w : W, w ^ 2 = 1)
   have hIU' : I ∈ IrrPlusOn Y U T := by rw [hUdef, orbSup_eq_biSup_smul]; exact hI'
   have hIU : I ≤ U := le_orbSup T I
   have hIY : ∀ y ∈ Y, ∀ w ∈ I, y w ∈ I := fun y hy w hw => hIU'.1.2.1 ⟨y, hy⟩ w hw
-  have hYs : Y ≤ stabSub U := le_stabSub_orbSup hTY hIY
+  have hYs : Y ≤ stabSub U := D36.le_stabSub_orbSup_Mp hTY hIY
   have hTs : T ≤ stabSub U :=
-    le_stabSub_of_forall_mem fun t ht w hw => mem_orbSup_of_mem_map ht hw
+    RonanD34.leStab_of_inv fun t ht w hw => mem_orbSup_of_mem_map ht hw
   have hLs : L ≤ stabSub U := hLY.trans hYs
   have hLnot : ¬ L ≤ centSub U := by
     intro hLU
@@ -275,7 +258,7 @@ theorem false_of_qhatStar_of_suzuki (h38 : D38Top) (hW : ∀ w : W, w ^ 2 = 1)
       exact h1
     have hker := CFSG.LieType.CurtisTits.ker_le_center_of_isQuasisimple hLq hψ1
     have e := CFSG.LieType.CurtisTits.centralQuotientEquivOfIsQuasisimple hLq hψs hker
-    exact ⟨n, suzukiModel_of_mulEquiv e.symm hn⟩
+    exact ⟨n, suzukiModel_congr e.symm hn⟩
   have htop : orbSup (autSub T U) (I.subgroupOf U) = ⊤ :=
     orbSup_autSub_subgroupOf_eq_top hIU hTs le_rfl
   have h2 := h38 _ _ _ _ _ _ hstd htop hSz'

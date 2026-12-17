@@ -17,7 +17,7 @@ section Model
 noncomputable def omegaEquivPerpLeviE7 (F : Type) [Field F] [Finite F] [CharP F 2] :
     ↥(orthDerived (quadPlus 6 F)) ≃* ↥(perpLevi .E7 F) :=
   ((MonoidHom.ofInjective
-      (CFSG.StandardType.RootCentOmega.spinAction_quadPlus_injective (n := 6) (K := F))).trans
+      (CFSG.StandardType.RootCentOmega.spinAction_quadPlus_injective (n := 6) (F := F))).trans
     (MulEquiv.subgroupCongr (range_spinAction_quadPlus_eq_commutator (by norm_num)))).symm.trans
     (CFSG.SeitzReduction.E7Pilot.spinEquivPerpLevi F)
 

@@ -23,7 +23,7 @@ theorem fg_subgroup_two_minus (hR : R.Nondegenerate)
   have hEven : Even (Module.finrank (ZMod 3) W) := by rw [hdim]; exact ⟨1, rfl⟩
   have hsign : quadSign R = (-1 : ℤˣ) ^ (Module.finrank (ZMod 3) W / 2) := by
     rw [hdim, hs, show (2 : ℕ) / 2 = 1 by norm_num, pow_one]
-  obtain ⟨p, hp⟩ := (exists_mul_self_eq_piOrth_iff hR).mpr ⟨hEven, hsign⟩
+  obtain ⟨p, hp⟩ := (aux_exists_mul_self_eq_piOrth_iff hR).mpr ⟨hEven, hsign⟩
   have hdetp : QuadraticMap.orthogonalDet R p = 1 :=
     orthogonalDet_eq_one_of_mul_self_eq_piOrth hEven hp
   have hpi_ne : piOrth R ≠ 1 := piOrth_ne_one (Q := R) hpos

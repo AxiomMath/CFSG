@@ -9,10 +9,6 @@ namespace CFSG.LocalAnalysis.ComponentInitial.EvenResidual
 open Subgroup CFSG.Open CFSG.Blueprint CFSG.Blueprint.Recognition.Exact
   CFSG.Assembly.LowTwoRank
 
-theorem admissible_of_lieModel {X : Type} [Group X] {t : StatedLieTag} {n p f : ℕ}
-    (h : LieModel X t n p f) : StatedLieAdmissible t n p f :=
-  CFSG.Blueprint.LieModel.admissible h
-
 theorem admissible_menu_case_cover (X : Type) [Group X] (hX : ¬ EvenStandardException X)
     (hBN : EvenBNRankTwoType X) :
     (∃ f : ℕ, 3 ≤ f ∧ LieModel X .PSL 3 2 f) ∨
@@ -25,7 +21,7 @@ theorem admissible_menu_case_cover (X : Type) [Group X] (hX : ¬ EvenStandardExc
       (∃ f : ℕ, Odd f ∧ 3 ≤ f ∧ LieModel X .twistedF4 0 2 f) ∨
       LieModel X .Tits 0 2 1 := by
   obtain ⟨t, n, f, hf, htn, hL⟩ := hBN
-  have hadm := admissible_of_lieModel hL
+  have hadm := LieModel.admissible hL
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff, Prod.mk.injEq] at htn
   rcases htn with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ |
     ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩

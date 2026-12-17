@@ -4,6 +4,7 @@ public import CFSG.Yardstones.Mf4cdcdf2e013.Definitions
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.InvolutionLocal
 public import CFSG.RankThree.PartTwo.Census.Criteria
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P51QX7S
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -16,16 +17,6 @@ open CFSG.LieType.Steinberg.Adjoint CFSG.LieType.HighestRoot
 open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 
 
-theorem ringChar_ne_two_of_odd_card_untwisted (K : Type) [Field K] [Finite K]
-    (hodd : Odd (Nat.card K)) : ringChar K ≠ 2 := by
-  let _ : Fintype K := Fintype.ofFinite K
-  intro h2
-  have heven : Fintype.card K % 2 = 0 :=
-    (FiniteField.even_card_iff_char_two (F := K)).mp h2
-  have hodd' : Odd (Fintype.card K) := by
-    simpa [Nat.card_eq_fintype_card] using hodd
-  exact hodd'.not_two_dvd_nat (Nat.dvd_of_mod_eq_zero heven)
-
 theorem isComponentOf_top_map_equiv {H N : Type} [Group H] [Group N] (e : H ≃* N)
     {S : Subgroup H} (hS : IsComponentOf S ⊤) : IsComponentOf (S.map e.toMonoidHom) ⊤ := by
   have htop : (⊤ : Subgroup H).map e.toMonoidHom = ⊤ := by
@@ -36,9 +27,9 @@ theorem isComponentOf_top_map_equiv {H N : Type} [Group H] [Group N] (e : H ≃*
     · intro _
       exact ⟨e.symm x, Subgroup.mem_top _, e.apply_symm_apply x⟩
   refine ⟨le_top, ?_,
-    CFSG.ComponentClassification.Components.quasisimple_of_equiv
+    Open.IsQuasisimple.of_mulEquiv
       (S.equivMapOfInjective e.toMonoidHom e.injective).symm hS.2.2⟩
-  have hrel := CFSG.ComponentClassification.Components.chain_map e.toMonoidHom hS.2.1
+  have hrel := GLTheoremA.I142N.isSubnormal_map e.toMonoidHom hS.2.1
   rwa [htop] at hrel
 
 theorem hasInvolutionComponent_of_open_component {G : Type} [Group G] (t : G) (ht1 : t ≠ 1)
@@ -46,10 +37,10 @@ theorem hasInvolutionComponent_of_open_component {G : Type} [Group G] (t : G) (h
     (hL : IsComponentOf L ⊤) : HasInvolutionComponent G := by
   refine ⟨t, L.map (Subgroup.centralizer ({t} : Set G)).subtype, ht1, ht2, ?_⟩
   refine ⟨Subgroup.map_subtype_le L, ?_,
-    CFSG.ComponentClassification.Components.quasisimple_of_equiv
+    Open.IsQuasisimple.of_mulEquiv
       (L.equivMapOfInjective (Subgroup.centralizer ({t} : Set G)).subtype
         (Subgroup.centralizer ({t} : Set G)).subtype_injective).symm hL.2.2⟩
-  have hrel := CFSG.ComponentClassification.Components.chain_map
+  have hrel := GLTheoremA.I142N.isSubnormal_map
     (Subgroup.centralizer ({t} : Set G)).subtype hL.2.1
   have htopMap : (⊤ : Subgroup ↥(Subgroup.centralizer ({t} : Set G))).map
       (Subgroup.centralizer ({t} : Set G)).subtype = Subgroup.centralizer ({t} : Set G) := by
@@ -184,7 +175,7 @@ theorem not_isCharTwoType_of_untwistedChevalleyModel_odd
     ¬ CFSG.Open.IsCharTwoType H := by
   obtain ⟨K, hKfield, hKfin, hKcard, ⟨e⟩⟩ := h
   intro hchar
-  have hK : ringChar K ≠ 2 := ringChar_ne_two_of_odd_card_untwisted K (by rw [hKcard]; exact hq)
+  have hK : ringChar K ≠ 2 := ringChar_ne_two_of_odd_card K (by rw [hKcard]; exact hq)
   have hQ : CFSG.Open.IsCharTwoType (CFSG.Blueprint.AdjointQuotient τ K) :=
     CFSG.RankThree.PartTwo.Census.isCharTwoType_of_mulEquiv e hchar
   let qiso : CFSG.Blueprint.AdjointQuotient τ K ≃* ↥(adjointGroup τ K) :=

@@ -41,7 +41,7 @@ private theorem wc820pp_le_normalizer_cGrp {H T : Subgroup G} :
     le_normalizer_conjClosure (omegaOneCenterOf T) H
   have h3 : H ≤ Subgroup.normalizer
       ((Subgroup.centralizer (eGrp H T : Set G) : Subgroup G) : Set G) :=
-    CFSG.Quasithin.A1b.le_normalizer_centralizer h2
+    le_normalizer_centralizer_of h2
   have h4 : H ≤ Subgroup.normalizer
       ((H ⊓ Subgroup.centralizer (eGrp H T : Set G) : Subgroup G) : Set G) :=
     (le_inf h1 h3).trans Subgroup.inf_normalizer_le_normalizer_inf

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S218U4Fld
 import CFSG.LocalAnalysis.StandardType.GGRecipeFieldSpUUnitary
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -12,10 +13,6 @@ open CFSG.LocalAnalysis.ComponentInitial (UnitaryFieldData)
 open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
 
 variable {K : Type} [Field K] {n : ℕ} (h : UnitaryFieldData 2 n K)
-
-private theorem uc22s218_u4_ls_eq_one_of_pow_four [CharP K 2] {c : K} (hc : c ^ 4 = 1) : c = 1 := by
-  have h2 : c ^ 2 = 1 := CharTwo.sq_inj.mp (by rw [← pow_mul, one_pow]; exact hc)
-  exact CharTwo.sq_inj.mp (by rw [one_pow]; exact h2)
 
 theorem uc22s218_u4_ls_exists_conj_eq {A : GL (Fin 4) K}
     (hA : A ∈ primeFormUnitary h ((1 : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K)) :
@@ -33,7 +30,7 @@ theorem uc22s218_u4_ls_exists_conj_eq {A : GL (Fin 4) K}
     rintro rfl
     exact hδ0 (by rw [← hc]; norm_num)
   have hcN : h.norm c = 1 := by
-    apply uc22s218_u4_ls_eq_one_of_pow_four
+    apply eq_one_of_pow_four_eq_one
     rw [UnitaryFieldData.norm, mul_pow, ← map_pow, hc]
     exact norm_det_eq_one h 1 hA
   set z : GL (Fin 4) K := Matrix.GeneralLinearGroup.scalar (Fin 4) (Units.mk0 c hc0)⁻¹ with hzdef
@@ -70,7 +67,7 @@ private theorem uc22s218_u4_ls_proj_bijective : Function.Bijective (uc22s218_u4_
   refine ⟨(injective_iff_map_eq_one _).mpr fun s hs => ?_, fun y => ?_⟩
   · obtain ⟨c, -, hc4, hc⟩ := (QuotientGroup.eq_one_iff _).mp hs
     have := h.charP
-    have hc1 : c = 1 := Units.ext (uc22s218_u4_ls_eq_one_of_pow_four (by
+    have hc1 : c = 1 := Units.ext (eq_one_of_pow_four_eq_one (by
       rw [← Units.val_pow_eq_pow_val, hc4, Units.val_one]))
     subst hc1
     exact Subtype.ext (by rw [map_one] at hc; exact hc)

@@ -25,11 +25,6 @@ theorem exists_vec_of_perm_one {x : AEQ n} (hx : TC.Thin.permQ n x = 1) :
   have : a = ofVec a.vec := Wr.ext rfl hp
   exact congrArg (mkQ n) this
 
-theorem V_comm {x y : AEQ n} (hx : TC.Thin.permQ n x = 1) (hy : TC.Thin.permQ n y = 1) : x * y = y * x := by
-  obtain ⟨f, rfl⟩ := exists_vec_of_perm_one hx
-  obtain ⟨g, rfl⟩ := exists_vec_of_perm_one hy
-  rw [← ofVec_add, ← ofVec_add, add_comm]
-
 theorem V_sq {x : AEQ n} (hx : TC.Thin.permQ n x = 1) : x * x = 1 :=
   TC.Thin.mul_self_of_mem_ker_permQ (MonoidHom.mem_ker.mpr hx)
 
@@ -67,7 +62,7 @@ theorem sixteen_le_card_U : 16 ≤ Nat.card {x : AEQ 6 // InU x} := by
     have h1 : mkQ 6 (ofVec v.1) = mkQ 6 (ofVec v'.1) := congrArg Subtype.val hvv
     have hv1 : mkQ 6 (ofVec v.1) * mkQ 6 (ofVec v.1) = 1 := V_sq rfl
     have h2 : mkQ 6 (ofVec (v.1 + v'.1)) = 1 := by
-      rw [ofVec_add, ← h1]
+      rw [Sec13.e16n_ofVec_add, ← h1]
       exact hv1
     have h3 : ofVec (v.1 + v'.1) ∈ piSub 6 := (QuotientGroup.eq_one_iff _).mp h2
     rcases mem_piSub.mp h3 with h4 | h4

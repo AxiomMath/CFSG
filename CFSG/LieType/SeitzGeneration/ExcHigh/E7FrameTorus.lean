@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.SeitzGeneration.ExcHigh.E7Two
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public noncomputable section
 
@@ -30,18 +31,6 @@ theorem frameN_mul_frameM : ∀ j k : Fin Tag.E7.rank,
     ∑ i, frameN j i * frameM i k = if j = k then 2 else 0 := by
   decide +kernel
 
-theorem iform_self_of_isRoot_E7' {β : Fin Tag.E7.rank → ℤ} (hβ : IsRoot .E7 β) :
-    iform β β = 2 := by
-  have h : ∀ σ ∈ rootFinset .E7, iform σ σ = 2 := by decide +kernel
-  exact h β (mem_rootFinset.2 hβ)
-
-theorem zpow_finsetSum_frame {G ι : Type*} [CommGroup G] (a : G) (s : Finset ι) (f : ι → ℤ) :
-    a ^ (∑ i ∈ s, f i) = ∏ i ∈ s, a ^ f i := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert j s hj ih => rw [Finset.sum_insert hj, Finset.prod_insert hj, zpow_add, ih]
-
 section Torus
 
 variable {L : Type} [Field L]
@@ -67,11 +56,11 @@ theorem rootTorusSL2_eq_rootDiagUnit_E7 {β : Fin Tag.E7.rank → ℤ} (hβ : Is
     rw [rootDiag_rootVec _ (isRoot_single Tag.E7 i), hs]
   rw [h2] at h1
   have hne : rootVec Tag.E7 L (Pi.single i 1) ≠ 0 := by
-    rw [rootVec_eq_single_of_isRoot (isRoot_single Tag.E7 i)]
+    rw [Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot (isRoot_single Tag.E7 i)]
     exact Finsupp.single_ne_zero.2 one_ne_zero
   have h3 := smul_left_injective L hne h1
   have h4 : 2 * iform β (Pi.single i 1) / iform β β = iform β (Pi.single i 1) := by
-    rw [iform_self_of_isRoot_E7' hβ]
+    rw [HardMathSupport.Timmesfeld.CrossChar.iform_self_E7 hβ]
     omega
   rw [h4] at h3
   exact Units.ext h3

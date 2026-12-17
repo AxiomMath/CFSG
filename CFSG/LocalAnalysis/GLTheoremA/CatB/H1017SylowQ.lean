@@ -8,30 +8,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.H1017
 
 open CFSG.Open
 
-theorem isElemAbelian_map' {G H : Type*} [Group G] [Group H] (f : G →* H) {p : ℕ}
-    {E : Subgroup G} (hE : IsElemAbelian p E) : IsElemAbelian p (E.map f) := by
-  refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, ?_⟩
-  · obtain ⟨_, x, hx, rfl⟩ := a
-    obtain ⟨_, y, hy, rfl⟩ := b
-    have := congrArg Subtype.val (hE.1.1.comm ⟨x, hx⟩ ⟨y, hy⟩)
-    simp only [Subgroup.coe_mul] at this ⊢
-    rw [← map_mul, ← map_mul, this]
-  · rintro _ ⟨x, hx, rfl⟩
-    rw [← map_pow, hE.2 x hx, map_one]
-
-theorem isElemAbelian_subgroupOf {G : Type*} [Group G] {p : ℕ} {E : Subgroup G}
-    (hE : IsElemAbelian p E) (K : Subgroup G) : IsElemAbelian p (E.subgroupOf K) := by
-  refine ⟨⟨⟨fun a b => Subtype.ext (Subtype.ext ?_)⟩⟩, ?_⟩
-  · have := congrArg Subtype.val
-      (hE.1.1.comm ⟨(a : K), Subgroup.mem_subgroupOf.1 a.2⟩ ⟨(b : K), Subgroup.mem_subgroupOf.1 b.2⟩)
-    exact this
-  · intro x hx
-    exact Subtype.ext (hE.2 _ (Subgroup.mem_subgroupOf.1 hx))
-
-theorem comm_of_isElemAbelian' {G : Type*} [Group G] {p : ℕ} {E : Subgroup G}
-    (hE : IsElemAbelian p E) {a b : G} (ha : a ∈ E) (hb : b ∈ E) : a * b = b * a :=
-  congrArg Subtype.val (hE.1.1.comm ⟨a, ha⟩ ⟨b, hb⟩)
-
 section Sylow
 
 variable {X : Type} [Group X] [Finite X] {V : Type} [Finite V] {n m : ℕ}
@@ -128,7 +104,7 @@ theorem elemAbelian_le_of_conj_action (A P₀ : Subgroup X) (hAP : A ≤ P₀)
       rfl
     rw [← e]
     exact hxQ
-  have hE'e : IsElemAbelian 3 E' := isElemAbelian_map' _ hE
+  have hE'e : IsElemAbelian 3 E' := HardMathSupport.Solomon.Coordinator.i196_isElemAbelian_map _ hE
   have hcardE' : Nat.card E' = Nat.card E :=
     Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective
   have hE'P : E' ≤ P₀ := hE'S.trans (Subgroup.map_subtype_le _)
@@ -140,7 +116,7 @@ theorem elemAbelian_le_of_conj_action (A P₀ : Subgroup X) (hAP : A ≤ P₀)
     obtain ⟨y, hy, hyx⟩ := hE'S hx
     have : y = x := Subtype.ext hyx
     rwa [← this]
-  have hFe : IsElemAbelian 3 F := isElemAbelian_subgroupOf hE'e P₀
+  have hFe : IsElemAbelian 3 F := IsElemAbelian.subgroupOf hE'e P₀
   set ρ : F →* Equiv.Perm V := μ.comp F.subtype with hρ
   have hsplit : Nat.card F = Nat.card ρ.ker * Nat.card (F.map μ) := by
     rw [← Subgroup.card_ker_mul_card_range ρ, hρ, MonoidHom.range_comp, Subgroup.range_subtype]
@@ -158,7 +134,7 @@ theorem elemAbelian_le_of_conj_action (A P₀ : Subgroup X) (hAP : A ≤ P₀)
     · rintro _ ⟨y, hy, rfl⟩
       apply hι
       rw [hμ, hw x]
-      have hc := comm_of_isElemAbelian' hFe hy (x : F).2
+      have hc := IsElemAbelian.comm hFe hy (x : F).2
       have hc' : (y : X) * (((x : F) : P₀) : X) = (((x : F) : P₀) : X) * (y : X) :=
         congrArg Subtype.val hc
       rw [hc', mul_inv_cancel_right]
@@ -172,7 +148,7 @@ theorem elemAbelian_le_of_conj_action (A P₀ : Subgroup X) (hAP : A ≤ P₀)
       have hFA : F ≤ A₀ := hS₀ker ▸ le_inf hFS hFker
       refine ⟨hcardA₀ ▸ Subgroup.card_le_of_le hFA, fun h => ?_⟩
       exact Subgroup.eq_of_le_of_card_ge hFA (by rw [h, hcardA₀])
-    · have hb := hbound (F.map μ) (Subgroup.map_le_range μ F) (isElemAbelian_map' μ hFe) hbot
+    · have hb := hbound (F.map μ) (Subgroup.map_le_range μ F) (HardMathSupport.Solomon.Coordinator.i196_isElemAbelian_map μ hFe) hbot
       have hlt : Nat.card F < 3 ^ n := by
         rw [hsplit]
         calc Nat.card ρ.ker * Nat.card (F.map μ)
@@ -237,7 +213,7 @@ theorem card_mul_fix_lt_of_checks (R : Subgroup (Equiv.Perm V))
     omega
   obtain ⟨⟨x, hxH⟩, hx1'⟩ := (Subgroup.ne_bot_iff_exists_ne_one).1 hne
   have hx1 : x ≠ 1 := fun h => hx1' (Subtype.ext h)
-  have hcomm : ∀ a ∈ H, ∀ b ∈ H, a * b = b * a := fun a ha b hb => comm_of_isElemAbelian' hH ha hb
+  have hcomm : ∀ a ∈ H, ∀ b ∈ H, a * b = b * a := fun a ha b hb => IsElemAbelian.comm hH ha hb
   have hout : ∀ s : Finset (Equiv.Perm V), s.card < Nat.card H → ∃ y ∈ H, y ∉ s := by
     intro s hs
     by_contra hall

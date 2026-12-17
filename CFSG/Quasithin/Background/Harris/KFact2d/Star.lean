@@ -2,6 +2,11 @@ module
 
 public import CFSG.Quasithin.Background.Harris.KFact2d.Defs
 public import CFSG.Quasithin.EmptyFaithful.SzN22Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -13,31 +18,6 @@ section Aux
 
 variable {X : Type} [Group X]
 
-private lemma mem_norm_inf {t : X} {A B : Subgroup X}
-    (hA : t ∈ Subgroup.normalizer (A : Set X)) (hB : t ∈ Subgroup.normalizer (B : Set X)) :
-    t ∈ Subgroup.normalizer ((A ⊓ B : Subgroup X) : Set X) := by
-  rw [Subgroup.mem_normalizer_iff] at hA hB ⊢
-  intro h
-  have h1 := hA h
-  have h2 := hB h
-  simp only [Subgroup.mem_inf] at h1 h2 ⊢
-  tauto
-
-private lemma conj_mem_centralizer {t : X} {A : Subgroup X}
-    (hA : t ∈ Subgroup.normalizer (A : Set X)) {h : X}
-    (hh : h ∈ Subgroup.centralizer (A : Set X)) :
-    t * h * t⁻¹ ∈ Subgroup.centralizer (A : Set X) := by
-  rw [Subgroup.mem_centralizer_iff] at hh ⊢
-  intro g hg
-  have hg' : t⁻¹ * g * t ∈ A := by
-    have := (Subgroup.mem_normalizer_iff.mp hA (t⁻¹ * g * t)).mpr
-    apply this
-    simpa [mul_assoc] using hg
-  have := hh _ hg'
-  calc g * (t * h * t⁻¹) = t * ((t⁻¹ * g * t) * h) * t⁻¹ := by group
-    _ = t * (h * (t⁻¹ * g * t)) * t⁻¹ := by rw [this]
-    _ = t * h * t⁻¹ * g := by group
-
 private lemma mem_norm_centralizer {t : X} {A : Subgroup X}
     (hA : t ∈ Subgroup.normalizer (A : Set X)) :
     t ∈ Subgroup.normalizer ((Subgroup.centralizer (A : Set X) : Subgroup X) : Set X) := by
@@ -47,21 +27,6 @@ private lemma mem_norm_centralizer {t : X} {A : Subgroup X}
   have hA' : t⁻¹ ∈ Subgroup.normalizer (A : Set X) := (Subgroup.normalizer _).inv_mem hA
   have := conj_mem_centralizer hA' hh
   simpa [mul_assoc] using this
-
-private lemma le_normalizer_of_inv {T B : Subgroup X}
-    (h : ∀ t ∈ T, ∀ x ∈ B, t * x * t⁻¹ ∈ B) : T ≤ Subgroup.normalizer (B : Set X) := by
-  intro t ht
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => h t ht x hx, fun hx => ?_⟩
-  have := h t⁻¹ (T.inv_mem ht) _ hx
-  simpa [mul_assoc] using this
-
-private lemma odd_orderOf_conj {t x : X} (hx : Odd (orderOf x)) : Odd (orderOf (t * x * t⁻¹)) := by
-  have : orderOf (t * x * t⁻¹) = orderOf x := by
-    have := orderOf_injective (MulAut.conj t).toMonoidHom (MulAut.conj t).injective x
-    simpa using this
-  rwa [this]
 
 private def oddSub (Z : Subgroup X) (hc : ∀ x ∈ Z, ∀ y ∈ Z, x * y = y * x) : Subgroup X where
   carrier := {x | x ∈ Z ∧ Odd (orderOf x)}
@@ -91,9 +56,9 @@ private lemma atom_minimal {T B B' : Subgroup X} (hinv : ∀ t ∈ T, ∀ x ∈ 
       B'' = B)
     (hB' : T ≤ B') (hlt : B' < T ⊔ B) : B' = T := by
   by_cases hbot : B' ⊓ B = ⊥
-  · have hTN := le_normalizer_of_inv hinv
+  · have hTN := CFSG.le_normalizer_of_conj hinv
     refine le_antisymm (fun x hx => ?_) hB'
-    obtain ⟨a, ha, e, he, rfl⟩ := SzN19.exists_mul_of_normalizes hTN (by rw [sup_comm] at hlt; exact hlt.le hx)
+    obtain ⟨a, ha, e, he, rfl⟩ := ABGTheoremB.exists_mul_of_mem_sup hTN (by rw [sup_comm] at hlt; exact hlt.le hx)
     have haB' : a ∈ B' := by
       have := B'.mul_mem hx (B'.inv_mem (hB' he))
       simpa using this
@@ -115,18 +80,8 @@ end Aux
 
 variable {X : Type} [Group X]
 
-private lemma exists_mul_of_sup_eq_top {K T : Subgroup X} (hK : K.Normal) (hKT : K ⊔ T = ⊤)
-    (m : X) : ∃ k ∈ K, ∃ t ∈ T, m = k * t := by
-  have hTK : T ≤ Subgroup.normalizer (K : Set X) := by
-    rw [@Subgroup.normalizer_eq_top _ _ K hK]; exact le_top
-  exact SzN19.exists_mul_of_normalizes hTK (by rw [hKT]; exact Subgroup.mem_top m)
-
-private lemma exists_nat_eq_one_of_odd_dvd_four {n : ℕ} (hn : Odd n) (hd : n ∣ 4) : n = 1 := by
-  have : n ∣ 2 ^ 2 := by simpa using hd
-  exact Nat.Coprime.eq_one_of_dvd (Nat.Coprime.pow_right 2 hn.coprime_two_right) this
-
 private lemma eq_one_of_pow_four {c : X} (hc : c ^ 4 = 1) (ho : Odd (orderOf c)) : c = 1 := by
-  have := exists_nat_eq_one_of_odd_dvd_four ho (orderOf_dvd_of_pow_eq_one hc)
+  have := eq_one_of_odd_of_dvd_four ho (orderOf_dvd_of_pow_eq_one hc)
   exact orderOf_eq_one_iff.mp this
 
 theorem starStmt_of (h1 : F1Stmt) (h2 : F2Stmt) (h3 : F3Stmt) (h5 : F5Stmt) : StarStmt := by
@@ -151,14 +106,14 @@ theorem starStmt_of (h1 : F1Stmt) (h2 : F2Stmt) (h3 : F3Stmt) (h5 : F5Stmt) : St
   have hSyl : IsSylowTwoOf S K :=
     SzN22.isSylowTwoOf_inf_normalized hA.minPar.isSylow le_top hTK
   have hTS : ∀ t ∈ T, t ∈ Subgroup.normalizer (S : Set X) := fun t ht =>
-    mem_norm_inf (hTT ht) (hTK ht)
+    mem_normalizer_inf_of (hTT ht) (hTK ht)
   have hTz : ∀ t ∈ T, t ∈ Subgroup.normalizer ((E2P.zOf S : Subgroup X) : Set X) := fun t ht =>
-    mem_norm_inf (hTS t ht) (mem_norm_centralizer (hTS t ht))
+    mem_normalizer_inf_of (hTS t ht) (mem_norm_centralizer (hTS t ht))
   have hTC : ∀ t ∈ T, t ∈ Subgroup.normalizer ((cenZ K S : Subgroup X) : Set X) := fun t ht =>
-    mem_norm_inf (hTK ht) (mem_norm_centralizer (hTz t ht))
+    mem_normalizer_inf_of (hTK ht) (mem_norm_centralizer (hTz t ht))
   have hTZc : ∀ t ∈ T, t ∈ Subgroup.normalizer
       ((cenZ K S ⊓ Subgroup.centralizer (cenZ K S : Set X) : Subgroup X) : Set X) := fun t ht =>
-    mem_norm_inf (hTC t ht) (mem_norm_centralizer (hTC t ht))
+    mem_normalizer_inf_of (hTC t ht) (mem_norm_centralizer (hTC t ht))
   have hTM : T ≤ M := hA.minPar.le
   have hCM : cenZ K S = M ⊓ K := hMK.symm
   set Zc : Subgroup X := cenZ K S ⊓ Subgroup.centralizer (cenZ K S : Set X) with hZc
@@ -227,7 +182,7 @@ theorem starStmt_of (h1 : F1Stmt) (h2 : F2Stmt) (h3 : F3Stmt) (h5 : F5Stmt) : St
     hSyl.2.1.of_injective (Subgroup.inclusion hzS) (Subgroup.inclusion_injective hzS)
   have hnorm : M ≤ Subgroup.normalizer ((E2P.zOf S : Subgroup X) : Set X) := by
     intro m hm
-    obtain ⟨k, hk, t, ht, rfl⟩ := exists_mul_of_sup_eq_top hKn hA.sup m
+    obtain ⟨k, hk, t, ht, rfl⟩ := tcpr_decomp hKn hA.sup m
     have hkM : k ∈ M := by
       have := M.mul_mem hm (M.inv_mem (hTM ht))
       simpa using this

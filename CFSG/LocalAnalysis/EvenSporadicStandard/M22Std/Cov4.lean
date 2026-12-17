@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.Cov2
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.M22CoverMain
 public import Certificates.Certificate24820
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -126,7 +127,7 @@ theorem mk_t (h : IsM22Cover L t) : ((t : L) : L ⧸ center L) = 1 :=
   central := h.t_central
   ker := fun x hx => by
     rw [permHom_apply] at hx
-    have h1 : e (x : L ⧸ center L) = 1 := toPerm_injective (hx.trans (map_one toPerm).symm)
+    have h1 : e (x : L ⧸ center L) = 1 := toPerm_inj (hx.trans (map_one toPerm).symm)
     exact h.eq_one_or_eq_t_of_mk_eq_one (by simpa using h1)
 
 theorem centralExt_range (h : IsM22Cover L t) (e : L ⧸ center L ≃* Carrier .M22) :
@@ -147,7 +148,7 @@ theorem cE_free_eq_one [Finite L]
     cE covData.tab xt 189 = 1 := by
   by_contra hne1
   have h0 : cE covData.tab xt 189 = 0 := by
-    rcases zmod_two_cases (cE covData.tab xt 189) with h' | h'
+    rcases zmod2_cases (cE covData.tab xt 189) with h' | h'
     · exact h'
     · exact absurd h' hne1
   exact false_of_double_cover (h.centralExt e) (h.centralExt_range e) (centralExt_mem h e) xt hxt
@@ -210,7 +211,7 @@ theorem orderOf_sig_sq
   have hord : orderOf (covData.tab.el covData.x 79 * covData.tab.el covData.x 79) = 2 :=
     orderOf_eq_prime (by rw [sq]; exact hsq) hne'
   have hinj : Function.Injective (toPerm.comp e.toMonoidHom) :=
-    toPerm_injective.comp e.injective
+    toPerm_inj.comp e.injective
   rw [← orderOf_injective _ hinj, ← hord]
   congr 1
   show permHom e _ = _

@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22P20yd
 import CFSG.LocalAnalysis.UniquenessCase.UC6S846g
 import CFSG.GroupTheory.WielandtProductBasic
 import CFSG.GroupTheory.Commutator.SubgroupOf
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs
 
 public section
 
@@ -105,7 +106,7 @@ private theorem exists_sylowBar_invariant_of_odd (hKD : KDiag) (D : Data G) (h19
     exact (ind_sylowBar_of_mem_normalizer D hL hyL hyT x).1 hx
   have hSle : (Sbar : Subgroup (Bar2 L)) ≤ normalizer (Pbar : Set (Bar2 L)) := by
     rw [hSbarCoe]
-    have h := CFSG.GroupTheory.map_subgroupOf_le_normalizer (M := L) (B := D.T) (X := P) π
+    have h := Quasithin.J4L4.map_le_normalizer_map (H := L) (P := D.T) (B := P) π
       hP.1.2.1
     have hEq : D.T.subgroupOf L = (D.T ⊓ L).subgroupOf L := by
       ext x
@@ -165,8 +166,8 @@ theorem mem_normalizer_hinf_of_kDiag (hKD : KDiag) (D : Data G) (h1930 : H1930 D
     rw [← hpi] at hθmem
     exact (hpre (y * p * y⁻¹) hLmem).1 hθmem
   simpa [Hinf, CFSG.inSubgroup] using
-    CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
-      (H := P) (K := CFSG.perfectResidual P) hyP
+    Holt.General.NoRelevant.normalizer_le_normalizer_map
+      (M := P) (K := CFSG.perfectResidual P) hyP
 
 theorem exists_calLLow_le_calLOf_normalizer (D : Data G) (h1930 : H1930 D) (hR : UC6.R6_40_2 D)
     (h20_4 : S20_4 D) (h20_9 : S20_9 D) :
@@ -176,7 +177,7 @@ theorem exists_calLLow_le_calLOf_normalizer (D : Data G) (h1930 : H1930 D) (hR :
         ∃ L₁ ∈ calLLow D.T D.M, L₁ ≤ L' ∧
           ∃ P : Subgroup G, MinTInvParabolic D.T D.M L' P ∧ L₁ = Hinf P := by
   classical
-  have hMtop : D.M ≠ ⊤ := uc22p20a_M_ne_top D
+  have hMtop : D.M ≠ ⊤ := uc22br4_M_ne_top D
   have hex : ∃ C : Subgroup G, C ≠ ⊥ ∧ C ≤ D.T ∧ (C.subgroupOf D.T).Characteristic ∧
       ¬ Subgroup.normalizer (C : Set G) ≤ D.M := by
     by_contra h
@@ -192,15 +193,15 @@ theorem exists_calLLow_le_calLOf_normalizer (D : Data G) (h1930 : H1930 D) (hR :
     rw [Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hCT]
   have hNC : Subgroup.normalizer (D.T : Set G) ≤ Subgroup.normalizer (C : Set G) := by
     have : (C.subgroupOf D.T).Characteristic := hCchar
-    have h := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
-      (H := D.T) (K := C.subgroupOf D.T)
+    have h := Holt.General.NoRelevant.normalizer_le_normalizer_map
+      (M := D.T) (K := C.subgroupOf D.T)
     simpa [hCeq] using h
   have hH0 : Subgroup.normalizer (C : Set G) ∈ hSet D.T D.M := by
     refine ⟨Subgroup.le_normalizer.trans hNC, hCNM, ?_⟩
     have hloc : IsTwoLocal (Subgroup.normalizer (C : Set G)) :=
       ⟨C, hCne, D.sylowM.isPGroup.to_le hCT, rfl⟩
     exact D.standing.charTwo _ hloc
-  obtain ⟨L', hL'⟩ := uc22p20s_calLOf_nonempty D h20_4 h1930 hH0
+  obtain ⟨L', hL'⟩ := uc22main1_calLOf_nonempty D h20_4 h1930 hH0
   obtain ⟨L₁, hL₁le, hmin⟩ :=
     Finite.exists_le_minimal
       (p := fun K : Subgroup G => K ∈ calL D.T D.M ∧ K ≤ L') (a := L')
@@ -212,20 +213,6 @@ theorem exists_calLLow_le_calLOf_normalizer (D : Data G) (h1930 : H1930 D) (hR :
     exact ((minimal_iff.mp hmin).2 ⟨hKcal, hKle.trans hL₁le⟩ hKle).le
   obtain ⟨P, hP, hPeq⟩ := (h20_9 h1930 L' hL'.1 L₁).1 ⟨hL₁low, hL₁le⟩
   exact ⟨C, hCne, hCT, hNC, L', hL', L₁, hL₁low, hL₁le, P, hP, hPeq⟩
-
-omit [Finite G] in
-private theorem conj_mem_pCoreOf {L : Subgroup G} {b x : G} (hb : b ∈ L)
-    (hx : x ∈ CFSG.Open.pCoreOf 2 L) :
-    b * x * b⁻¹ ∈ CFSG.Open.pCoreOf 2 L := by
-  obtain ⟨x', hx', rfl⟩ := hx
-  exact ⟨⟨b, hb⟩ * x' * ⟨b, hb⟩⁻¹, CFSG.pCore_normal.conj_mem x' hx' ⟨b, hb⟩, rfl⟩
-
-omit [Finite G] in
-private theorem mem_pCore_of_mem_pCoreOf {L : Subgroup G} {x : L}
-    (hx : (x : G) ∈ CFSG.Open.pCoreOf 2 L) : x ∈ CFSG.pCore 2 L := by
-  obtain ⟨y, hy, hyx⟩ := hx
-  rw [Subtype.ext hyx] at hy
-  exact hy
 
 omit [Finite G] in
 private theorem commutator_mem_pCoreOf_of_ind_eq_one {L : Subgroup G} {x : G}
@@ -244,7 +231,7 @@ private theorem commutator_mem_pCoreOf_of_ind_eq_one {L : Subgroup G} {x : G}
   have h6 : b⁻¹ * x * b * x⁻¹ ∈ CFSG.Open.pCoreOf 2 L := by
     convert h5 using 1; group
   have h7 : b * (b⁻¹ * x * b * x⁻¹) * b⁻¹ ∈ CFSG.Open.pCoreOf 2 L :=
-    conj_mem_pCoreOf hb h6
+    Quasithin.H13.kzPCoreOfConj_kz3 hb h6
   have e : b * (b⁻¹ * x * b * x⁻¹) * b⁻¹ = (b * x * b⁻¹ * x⁻¹)⁻¹ := by group
   rw [e] at h7
   simpa using inv_mem h7
@@ -258,10 +245,10 @@ private theorem ind_eq_one_of_commutator_mem_pCoreOf {L : Subgroup G} {x : G}
   obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective q
   rw [uc22p20uInd_mk, MulAut.one_apply]
   apply (QuotientGroup.eq (s := CFSG.pCore 2 ↥L)).2
-  apply mem_pCore_of_mem_pCoreOf
+  apply Quasithin.E2.BorelLift.mem_pCore_of_coe
   have hc : (b : ↥L)⁻¹ * ((b : ↥L) * x * (b : ↥L)⁻¹ * x⁻¹) * (b : ↥L) ∈
       CFSG.Open.pCoreOf 2 L := by
-    simpa using conj_mem_pCoreOf (L.inv_mem b.2) (h (b : G) b.2)
+    simpa using Quasithin.H13.kzPCoreOfConj_kz3 (L.inv_mem b.2) (h (b : G) b.2)
   convert hc using 1; simp [mul_assoc]
 
 omit [Finite G] in
@@ -297,7 +284,7 @@ private theorem exists_commutator_mem_pCoreOf_subgroup {L : Subgroup G} {y : G}
         rintro b₁ b₂ ⟨hb₁, h₁⟩ ⟨hb₂, h₂⟩
         refine ⟨L.mul_mem hb₁ hb₂, ?_⟩
         have h₁' : b₁ * (b₂ * y * b₂⁻¹ * y⁻¹) * b₁⁻¹ ∈ CFSG.Open.pCoreOf 2 L :=
-          conj_mem_pCoreOf hb₁ h₂
+          Quasithin.H13.kzPCoreOfConj_kz3 hb₁ h₂
         have e : (b₁ * b₂) * y * (b₁ * b₂)⁻¹ * y⁻¹ =
             b₁ * (b₂ * y * b₂⁻¹ * y⁻¹) * b₁⁻¹ * (b₁ * y * b₁⁻¹ * y⁻¹) := by
           group
@@ -307,7 +294,7 @@ private theorem exists_commutator_mem_pCoreOf_subgroup {L : Subgroup G} {y : G}
         rintro b ⟨hb, hb'⟩
         refine ⟨L.inv_mem hb, ?_⟩
         have hc : b⁻¹ * (b * y * b⁻¹ * y⁻¹) * b ∈ CFSG.Open.pCoreOf 2 L := by
-          simpa using conj_mem_pCoreOf (L.inv_mem hb) hb'
+          simpa using Quasithin.H13.kzPCoreOfConj_kz3 (L.inv_mem hb) hb'
         have e : b⁻¹ * (b * y * b⁻¹ * y⁻¹) * b = (b⁻¹ * y * b * y⁻¹)⁻¹ := by
           group
         rw [e] at hc

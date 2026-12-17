@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.MS93.S4A43XI
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -42,10 +43,6 @@ theorem vi_le_vi_of_dist {x y : Vtx X} {i j : ℕ} (h : X.treeGraph.dist x y + i
       have ht' : X.treeGraph.dist y t ≤ i := ht
       change X.treeGraph.dist x t ≤ j
       omega) le_rfl
-
-theorem zv_le_vi_of_dist {x t : Vtx X} {i : ℕ} (h : X.treeGraph.dist x t ≤ i) : Zv X t ≤ Vi X x i :=
-  le_iSup₂_of_le (f := fun ρ (_ : ρ ∈ {ρ : Vtx X | X.treeGraph.dist x ρ ≤ i}) => Zv X ρ) t h
-    le_rfl
 
 theorem vi_le_of_forall_zm {x : Vtx X} (hx : IsMVtx X x) {i : ℕ} {S : Subgroup X.Universal}
     (hS : ∀ t, IsMVtx X t → X.treeGraph.dist x t ≤ i → ZM X t ≤ S) : Vi X x i ≤ S := by
@@ -104,7 +101,7 @@ theorem zm_le_zm_smul_sup {x ν : Vtx X}
       Set X.Universal))
     {k : X.Universal} (hk : k ∈ stab X x) : ZM X ν ≤ ZM X (k • ν) ⊔ ZM X x := by
   have heq : (ZM X ν ⊔ ZM X x).map (MulAut.conj k).toMonoidHom = ZM X ν ⊔ ZM X x :=
-    map_conj_eq_of_mem_normalizer (hN hk)
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hN hk)
   have hkx : k • x = x := (mem_stab _).mp hk
   rw [Subgroup.map_sup, ← zm_smul, ← zm_smul, hkx] at heq
   rw [heq]
@@ -157,10 +154,10 @@ theorem stab_le_normalizer_zm_sup {x ν : Vtx 𝔛} (hx : IsMVtx 𝔛 x)
     stab 𝔛 x ≤ Subgroup.normalizer ((ZM 𝔛 ν ⊔ ZM 𝔛 x : Subgroup 𝔘) : Set 𝔘) := by
   rw [stab_eq_ltil_sup_qv h c.full hx]
   refine sup_le ?_ ?_
-  · exact le_normalizer_sup_of_comm_le ((ltil_le_stab h _).trans (stab_le_normalizer_zm _ _))
+  · exact le_normalizer_sup_of_commutator_le ((ltil_le_stab h _).trans (stab_le_normalizer_zm _ _))
       (((Subgroup.commutator_mono hZB le_rfl).trans (commutator_bloc_le h c.hb hx)).trans
         le_sup_right)
-  · exact le_normalizer_sup_of_comm_le ((qv_le_stab _ _).trans (stab_le_normalizer_zm _ _))
+  · exact le_normalizer_sup_of_commutator_le ((qv_le_stab _ _).trans (stab_le_normalizer_zm _ _))
       (((Subgroup.commutator_mono hZV le_rfl).trans (c.commutator_vv_qv_le_zm hx)).trans
         le_sup_right)
 
@@ -258,7 +255,7 @@ theorem false_of_commutator_vi_ltil_le {α β : Vtx 𝔛} (hα : IsMVtx 𝔛 α)
   have hKα : stab 𝔛 α ≤ Subgroup.normalizer (Vi 𝔛 β i : Set 𝔘) := by
     rw [stab_eq_ltil_sup_qv h c.full hα]
     refine sup_le ?_ ?_
-    · have := le_normalizer_sup_of_comm_le (Y := Vi 𝔛 β i) (W := Vi 𝔛 α (i - 1))
+    · have := le_normalizer_sup_of_commutator_le (Y := Vi 𝔛 β i) (W := Vi 𝔛 α (i - 1))
         ((ltil_le_stab h α).trans (stab_le_normalizer_vi' _ α (i - 1)))
         (((Subgroup.commutator_mono hup le_rfl).trans hL).trans le_sup_right)
       rwa [sup_eq_left.mpr hlow] at this
@@ -266,7 +263,7 @@ theorem false_of_commutator_vi_ltil_le {α β : Vtx 𝔛} (hα : IsMVtx 𝔛 α)
   have hbot := ms21_iii _ h.hyp20 hα hαβ hKT hKα hKβ
   apply c.zm_ne_bot hα
   rw [eq_bot_iff, ← hbot, ← zv_of_isMVtx _ hα]
-  exact zv_le_vi_of_dist _ (by rw [dist_eq_one_of_adj _ hαβ.symm]; omega)
+  exact S45.zv_le_vi _ (by rw [dist_eq_one_of_adj _ hαβ.symm]; omega)
 
 theorem mu_facts {α α' : Vtx 𝔛} (hs : Star 𝔛 α α') {g : 𝔘}
     (hg : g ∈ stab 𝔛 (geo 𝔛 α' α 2)) (hg1 : g • geo 𝔛 α' α 1 = geo 𝔛 α' α 3) :
@@ -288,7 +285,7 @@ theorem mu_facts {α α' : Vtx 𝔛} (hs : Star 𝔛 α α') {g : 𝔘}
     rw [tdist_comm, dist_geo _ (by omega)]
   have hγα' : geo 𝔛 α' α 2 ∈ nablaSet h.le L α' :=
     (c.nabla_symm hγM hdγ).mp (c.mem_nablaSet_geo_two' hs.1)
-  refine ⟨hadj, (isMVtx_smul _ g _).mpr hα'M, hU, ?_⟩
+  refine ⟨hadj, (PU.isMVtx_smul _ g _).mpr hα'M, hU, ?_⟩
   have hgγ : g • geo 𝔛 α' α 2 = geo 𝔛 α' α 2 := (mem_stab _).mp hg
   rw [← hgγ]
   exact (mem_nablaSet_smul h g α' _).mpr hγα'
@@ -334,14 +331,14 @@ theorem not_vcirc_le_qv {α α' : Vtx 𝔛} (hs : Star 𝔛 α α') {g : 𝔘}
     have hLs := ltil_le_stab h α'
     have hZn := stab_le_normalizer_zm (puAmalgam h.le) α'
     have hVs : Vv 𝔛 α' ≤ stab 𝔛 α' := (vv_le_qv h c.hb hα'M).trans (qv_le_stab _ α')
-    have h3 := three_subgroups_le (N := ZM 𝔛 α') (H₁ := Ltil h.le L α')
+    have h3 := covtwoc_three_subgroups_le (N := ZM 𝔛 α') (H₁ := Ltil h.le L α')
       (H₂ := Ltil h.le L α') (H₃ := Vv 𝔛 α') (hLs.trans hZn) (hLs.trans hZn) (hVs.trans hZn)
       (by rw [Subgroup.commutator_comm (Ltil h.le L α') (Vv 𝔛 α')]; exact h1) h1
     rw [ltil_perfect h hα'M, Subgroup.commutator_comm] at h3
     exact (mem_bloc_iff h c.hb hα'M).mpr ⟨hv, fun l hl =>
       h3 (Subgroup.commutator_mem_commutator hv hl)⟩
   have hVcn : stab 𝔛 α' ≤ Subgroup.normalizer (Vcirc h.le L α' : Set 𝔘) :=
-    le_normalizer_commutator (stab_le_normalizer_vv h α') (stab_le_normalizer_ltil h α')
+    CFSG.le_normalizer_commutator_of (stab_le_normalizer_vv h α') (stab_le_normalizer_ltil h α')
   have hVcV : Vcirc h.le L α' ≤ Vv 𝔛 α' := Subgroup.le_normalizer_iff_commutator_le_left.mp
     ((ltil_le_stab h α').trans (stab_le_normalizer_vv h α'))
   have hVVB : Vv 𝔛 α' ≤ Vcirc h.le L α' ⊔ Bloc h.le L α' :=
@@ -354,7 +351,7 @@ theorem not_vcirc_le_qv {α α' : Vtx 𝔛} (hs : Star 𝔛 α α') {g : 𝔘}
   have hiγ := (c.concl437_i hsγ hdγ hγα').2
   have hVcγn : stab 𝔛 (geo 𝔛 α' α 2) ≤
       Subgroup.normalizer (Vcirc h.le L (geo 𝔛 α' α 2) : Set 𝔘) :=
-    le_normalizer_commutator (stab_le_normalizer_vv h _) (stab_le_normalizer_ltil h _)
+    CFSG.le_normalizer_commutator_of (stab_le_normalizer_vv h _) (stab_le_normalizer_ltil h _)
   have hα'1 : 𝔄 α' (geo 𝔛 α' α 1) := adj_geo_one _ (by omega)
   have h1γ : 𝔄 (geo 𝔛 α' α 1) (geo 𝔛 α' α 2) := adj_geo _ (i := 1) (by omega)
   have hQγα' : Qv 𝔛 (geo 𝔛 α' α 2) ≤ stab 𝔛 α' :=
@@ -363,12 +360,12 @@ theorem not_vcirc_le_qv {α α' : Vtx 𝔛} (hs : Star 𝔛 α α') {g : 𝔘}
       ((Vcirc h.le L α' ⊔ Vcirc h.le L (geo 𝔛 α' α 2) : Subgroup 𝔘) : Set 𝔘) := by
     rw [stab_eq_ltil_sup_qv h c.full hγM]
     refine sup_le ?_ ?_
-    · exact le_normalizer_sup_of_comm_le ((ltil_le_stab h _).trans hVcγn)
+    · exact le_normalizer_sup_of_commutator_le ((ltil_le_stab h _).trans hVcγn)
         ((Subgroup.commutator_mono hVcV le_rfl).trans (hiγ.trans le_sup_right))
     · exact (le_inf (hQγα'.trans hVcn) ((qv_le_stab _ _).trans hVcγn)).trans
         (Subgroup.inf_normalizer_le_normalizer_sup _ _)
   have hVcμ : Vcirc h.le L α' ≤ Vcirc h.le L (g • α') ⊔ Vcirc h.le L (geo 𝔛 α' α 2) := by
-    have heq := map_conj_eq_of_mem_normalizer (hWn hg)
+    have heq := LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hWn hg)
     have hgγ : g • geo 𝔛 α' α 2 = geo 𝔛 α' α 2 := (mem_stab _).mp hg
     rw [Subgroup.map_sup, ← vcirc_smul h, ← vcirc_smul h, hgγ] at heq
     rw [heq]
@@ -499,7 +496,7 @@ theorem not_mem_nablaSet_mu {α α' : Vtx 𝔛} (hs : Star 𝔛 α α') {g : �
   have hlam : 𝔄 (geo 𝔛 α' α 5) (k • g • α') := by
     have := (adj_smul _ k _ _).mpr hμ3
     rwa [hk3] at this
-  have hlamM : IsMVtx 𝔛 (k • g • α') := (isMVtx_smul _ k _).mpr hμM
+  have hlamM : IsMVtx 𝔛 (k • g • α') := (PU.isMVtx_smul _ k _).mpr hμM
   have hd5 := c.dist_geo_rev hs (i := 5) (by omega)
   have hd4 := c.dist_geo_rev hs (i := 4) (by omega)
   have hVlam : Vv 𝔛 (k • g • α') ≤ Qv 𝔛 α := by
@@ -539,7 +536,7 @@ theorem vi_four_le_centralizer_lambda {α α' : Vtx 𝔛} (hs : Star 𝔛 α α'
   have hlam : 𝔄 (geo 𝔛 α' α 5) (k • g • α') := by
     have := (adj_smul _ k _ _).mpr hμ3
     rwa [hk3] at this
-  have hlamM : IsMVtx 𝔛 (k • g • α') := (isMVtx_smul _ k _).mpr hμM
+  have hlamM : IsMVtx 𝔛 (k • g • α') := (PU.isMVtx_smul _ k _).mpr hμM
   refine ⟨vi_le_of_forall_zm _ hs.1.1 fun t ht hdt =>
     c.commute_zm_of_shift (k := 2) (by omega) (fun x x' hsx => c.critR0_le_stabCenter_four hsx)
       hs hlamM hlam hUlam ht hdt,

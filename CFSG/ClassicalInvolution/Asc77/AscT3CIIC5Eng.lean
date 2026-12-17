@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT3CLateCfg
+import CFSG.ClassicalInvolution.Asc77.AscT3CLateCfgEng
 
 public section
 
@@ -53,7 +54,7 @@ theorem concl20_5_of_7_of (hCz : K ⊔ K' ≤ Subgroup.centralizer ({z} : Set G)
           have hgM : g ∈ Subgroup.normalizer ((K ⊔ K' : Subgroup G) : Set G) :=
             Subgroup.le_normalizer hg
           rw [mem_normalizer_iff_conjSub_eq] at hgL hgM ⊢
-          rw [late_conjSub_inf, hgL, hgM]
+          rw [late_conjSub_infE, hgL, hgM]
         · exact (oddCoreOf_odd_natCard L).of_dvd_nat (Subgroup.card_dvd_of_le inf_le_left)
       exact hQ ⟨h1, h2⟩
     rw [c7] at hu7

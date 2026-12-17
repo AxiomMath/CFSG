@@ -4,11 +4,14 @@ public import CFSG.RankThree.PartTwo.Sec15.Item152ExclSL2Tools
 public import CFSG.RankThree.PartTwo.Sec15.Item1515StepsProofRead
 public import CFSG.RankThree.PartTwo.Sec14.Concl142HJ
 import CFSG.RankThree.PartTwo.Sec8.Item812Res3ProofTools
-import CFSG.RankThree.PartTwo.Sec15.Item15Res3ProofInner
 import CFSG.RankThree.PartTwo.KFacts.K71SU3AutFacts
 import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 import CFSG.RankThree.PartTwo.Sec13.OmegaNonempty
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Fischer.Classification.Recognition.PSU6
+import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.RankThree.PartTwo.KFacts.KP10LinearTwo
 
 public section
 
@@ -170,7 +173,7 @@ theorem not_allPointsHJ_of_isEmpty {A L : Subgroup G} {c : G} (h : Sec14Std G A 
 theorem isEmpty_j2_of_isoLThreePi {L : Type} [Group L] {p e : ℕ} [Fact p.Prime]
     (hL : Sec4.IsoLThreePi L p e) :
     IsEmpty (L ≃* CFSG.Blueprint.NativeSporadic.J2) :=
-  ⟨fun ψ => KFacts.KS14.ks17J2NotList.1 p e (Proof1515.isoLThreePi_congr ψ hL)⟩
+  ⟨fun ψ => KFacts.KS14.ks17J2NotList.1 p e (isoLThreePi_of_mulEquiv' ψ hL)⟩
 
 theorem isEmpty_j2_of_types {L : Type} [Group L]
     (hL : IsLThreePi L ∨ Nonempty (L ≃* alternatingGroup (Fin 7)) ∨
@@ -192,7 +195,7 @@ theorem exists_e9_of_quot {Y : Subgroup G} {E : Subgroup (↥Y ⧸ CFSG.pPrimeCo
   have hEle : E ≤ (⊤ : Subgroup ↥Y).map φ := by
     rw [← MonoidHom.range_eq_map, QuotientGroup.range_mk']
     exact le_top
-  obtain ⟨P, -, hP3, hPE⟩ := Proof15Res3Inner.exists_isPGroup_map_eq_of_le_map φ hE3 hEle
+  obtain ⟨P, -, hP3, hPE⟩ := exists_isPGroup_map_eq_of_le_map φ hE3 hEle
   have hN3 : ¬ 3 ∣ Nat.card N :=
     (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp CFSG.pPrimeCore_coprime_card
   have hinj : Function.Injective (φ.comp P.subtype) := by

@@ -96,7 +96,7 @@ theorem exists_conj_zero (hb : U81BasisR D L K r B b)
       mul_inv_cancel_right]
   have e2 : ∀ hi : b 2 ∈ D.M, s * uc22p21cPi D.M ⟨b 2, hi⟩ * s⁻¹ =
       uc22p21cPi D.M ⟨b 2, hi⟩ ^ (1 : ℤ) := fun hi => by
-    rw [zpow_one, mem_centralizer_iff.1 (hb.bar_C hi) s (mem_sup_left hs), mul_inv_cancel_right]
+    rw [zpow_one, mem_centralizer_iff.1 (hb.bar_C hi) s (Subgroup.mem_sup_left hs), mul_inv_cancel_right]
   refine hb.exists_conj_eq_zpow hr hr2 hBM (m := s) fun i hi => ?_
   fin_cases i
   · exact e0 hi
@@ -121,7 +121,7 @@ theorem exists_conj_one (hb : U81BasisR D L K r B b)
       uc22p21cPi D.M ⟨b 1, hi⟩ ^ (-1 : ℤ) := fun _ => hsx.trans (zpow_neg_one _).symm
   have e2 : ∀ hi : b 2 ∈ D.M, s * uc22p21cPi D.M ⟨b 2, hi⟩ * s⁻¹ =
       uc22p21cPi D.M ⟨b 2, hi⟩ ^ (1 : ℤ) := fun hi => by
-    rw [zpow_one, mem_centralizer_iff.1 (hb.bar_C hi) s (mem_sup_right hs), mul_inv_cancel_right]
+    rw [zpow_one, mem_centralizer_iff.1 (hb.bar_C hi) s (Subgroup.mem_sup_right hs), mul_inv_cancel_right]
   refine hb.exists_conj_eq_zpow hr hr2 hBM (m := s) fun i hi => ?_
   fin_cases i
   · exact e0 hi

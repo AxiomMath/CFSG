@@ -21,12 +21,10 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeThree
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.Equivariance
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesBorel
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3Structure312
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -43,7 +41,6 @@ public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B4ModelsIso
 public import CFSG.Quasithin.Background.C2Basic
 public import CFSG.Quasithin.Background.C2Inputs
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -56,7 +53,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Contragredient
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ProjectiveSemilinear
 public import CFSG.Walter.Defs
-public import Certificates.Certificate8026Base
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public noncomputable section
 
@@ -146,14 +143,9 @@ theorem nf_sq_eq_one {α ρ μ ν β γ : K} (h : nf α ρ μ ν β γ * nf α �
     have h5' := (mul_eq_zero.mp h5).resolve_left hρ
     linear_combination (norm := g2char2) h5'
 
-theorem exists_mul_self_eq [Finite K] (a : K) : ∃ y : K, y * y = a := by
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨y, hy⟩ := FiniteField.isSquare_of_char_two (ringChar.eq K 2) a
-  exact ⟨y, hy.symm⟩
-
 theorem isConj_t_caseB [Finite K] {ρ l m γ : K} (hρ : ρ ≠ 0) :
     IsConj (xv 1) (nf 0 ρ (l * ρ) (ρ * (l * ρ)) (m * ρ + l * ρ ^ 3) γ) := by
-  obtain ⟨y, hy⟩ := exists_mul_self_eq ((γ + l * m * ρ) / ρ)
+  obtain ⟨y, hy⟩ := CFSG.exists_mul_self_eq ((γ + l * m * ρ) / ρ)
   have hy' : y ^ 2 * ρ = γ + l * m * ρ := by
     rw [sq, hy]
     field_simp
@@ -187,7 +179,7 @@ theorem isConj_z_or_t_caseA [Finite K] {α l ν γ : K} (hα : α ≠ 0) :
     rw [← xa_eq_nf] at chain
     exact (isConj_z_xa hα).trans chain.symm
   · right
-    obtain ⟨y, hy⟩ := exists_mul_self_eq (α / (ν + α * l ^ 2))
+    obtain ⟨y, hy⟩ := CFSG.exists_mul_self_eq (α / (ν + α * l ^ 2))
     have hy' : (ν + α * l ^ 2) * y ^ 2 = α := by
       rw [show y ^ 2 = y * y from sq y, hy]
       field_simp
@@ -243,7 +235,7 @@ theorem isConj_z_or_t_caseA0 [Finite K] {μ ν β γ : K} (hμν : μ * ν = 0)
   · have hν : ν = 0 := (mul_eq_zero.mp hμν).resolve_left hμ
     subst hν
     right
-    obtain ⟨lam, hlam⟩ := exists_mul_self_eq (β / μ)
+    obtain ⟨lam, hlam⟩ := CFSG.exists_mul_self_eq (β / μ)
     have hlam' : lam ^ 2 * μ = β := by
       rw [sq, hlam]
       field_simp

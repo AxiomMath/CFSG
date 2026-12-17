@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.QTGen4.DSGen4.Leaf.DSBA5Vertex
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -16,14 +19,6 @@ variable {G : Type} [Group G]
 
 
 
-
-theorem mem_conj_map_iff {X : Subgroup G} {y x : G} :
-    x ∈ X.map (MulAut.conj y).toMonoidHom ↔ y⁻¹ * x * y ∈ X := by
-  constructor
-  · rintro ⟨a, ha, rfl⟩
-    simpa [mul_assoc] using ha
-  · intro h
-    exact ⟨y⁻¹ * x * y, h, by simp [mul_assoc]⟩
 
 theorem coset_mem {S R : Subgroup G} {t : G} (hi : R.relIndex S = 2) (ht : t ∈ S)
     (htR : t ∉ R) : (∀ s ∈ S, s ∈ R ∨ t⁻¹ * s ∈ R) ∧ t * t ∈ R := by
@@ -314,23 +309,6 @@ theorem comm_with_normal_of_gen {T : Set G} {H N : Subgroup G} (hH : Subgroup.cl
 
 
 
-theorem comm_of_isElemAbelian {E : Subgroup G} (hE : IsElemAbelian 2 E) {a b : G}
-    (ha : a ∈ E) (hb : b ∈ E) : a * b = b * a := by
-  have := isMulCommutative_iff.mp hE.1 ⟨a, ha⟩ ⟨b, hb⟩
-  exact congrArg Subtype.val this
-
-theorem isPGroup_of_isElemAbelian {E : Subgroup G} (hE : IsElemAbelian 2 E) :
-    IsPGroup 2 ↥E := by
-  intro g
-  refine ⟨1, ?_⟩
-  apply Subtype.ext
-  simpa using hE.2 g.1 g.2
-
-theorem dsOmega1_le (X : Subgroup G) : CFSG.GH74.QTGen4.DSGen4.dsOmega1 X ≤ X := by
-  unfold CFSG.GH74.QTGen4.DSGen4.dsOmega1
-  rw [Subgroup.closure_le]
-  exact fun _ hx => hx.1
-
 theorem comm_closure {T : Set G} {H : Subgroup G} (hH : Subgroup.closure T = H)
     (hT : ∀ a ∈ T, ∀ b ∈ T, a * b = b * a) : ∀ a ∈ H, ∀ b ∈ H, a * b = b * a := by
   have hT1 : ∀ a ∈ T, ∀ b ∈ H, a * b = b * a := by
@@ -359,8 +337,8 @@ theorem comm_closure {T : Set G} {H : Subgroup G} (hH : Subgroup.closure T = H)
 theorem conj_comm {Z2 : Subgroup G} (hE : IsElemAbelian 2 Z2) (y : G) {a b : G}
     (ha : a ∈ Z2.map (MulAut.conj y).toMonoidHom) (hb : b ∈ Z2.map (MulAut.conj y).toMonoidHom) :
     a * b = b * a := by
-  rw [mem_conj_map_iff] at ha hb
-  have h := comm_of_isElemAbelian hE ha hb
+  rw [mem_conj_map] at ha hb
+  have h := ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hE ha hb
   calc a * b = y * (y⁻¹ * a * y) * (y⁻¹ * b * y) * y⁻¹ := by group
     _ = y * ((y⁻¹ * a * y) * (y⁻¹ * b * y)) * y⁻¹ := by group
     _ = y * ((y⁻¹ * b * y) * (y⁻¹ * a * y)) * y⁻¹ := by rw [h]
@@ -370,7 +348,7 @@ theorem le_dsConjClosure {P Z2 : Subgroup G} (h1 : (1 : G) ∈ P) :
     Z2 ≤ CFSG.GH74.QTGen4.DSGen4.dsConjClosure P Z2 := by
   intro z hz
   have hz1 : z ∈ Z2.map (MulAut.conj (1 : G)).toMonoidHom := by
-    rw [mem_conj_map_iff]; simpa using hz
+    rw [mem_conj_map]; simpa using hz
   unfold CFSG.GH74.QTGen4.DSGen4.dsConjClosure
   exact (le_iSup₂ (f := fun (y : G) (_ : y ∈ P) => Z2.map (MulAut.conj y).toMonoidHom)
     (1 : G) h1) hz1
@@ -379,25 +357,6 @@ theorem dsConjClosure_le {P Z2 K : Subgroup G} (h : ∀ y ∈ P, Z2.map (MulAut.
     CFSG.GH74.QTGen4.DSGen4.dsConjClosure P Z2 ≤ K := by
   unfold CFSG.GH74.QTGen4.DSGen4.dsConjClosure
   exact iSup₂_le fun y hy => h y hy
-
-theorem conj_mem_of_normalizer {H : Subgroup G} {g : G} (hg : g ∈ Subgroup.normalizer (H : Set G))
-    {h : G} (hh : h ∈ H) : g * h * g⁻¹ ∈ H :=
-  (Subgroup.mem_normalizer_iff.mp hg h).mp hh
-
-theorem exists_not_mem_of_not_le {G : Type} [Group G] {A B : Subgroup G} (h : ¬ A ≤ B) :
-    ∃ z ∈ A, z ∉ B := by
-  by_contra hc
-  push Not at hc
-  exact h (fun z hz => hc z hz)
-
-theorem isPGroup_of_le_of {G : Type} [Group G] {p : ℕ} {H K : Subgroup G} (hK : IsPGroup p K)
-    (h : H ≤ K) : IsPGroup p H := by
-  intro g
-  obtain ⟨k, hk⟩ := hK ⟨g, h g.2⟩
-  refine ⟨k, ?_⟩
-  apply Subtype.ext
-  have := congrArg Subtype.val hk
-  simpa using this
 
 
 
@@ -548,7 +507,7 @@ theorem main_V (hDSBJZ2 : DSLeaf LeafDSBJZ2) (hDSBA5Vertex : DSLeaf LeafDSBA5Ver
     core_central hRS hRi' hZ2R hZch hZ2sq hZ2n hZ2S
   have hNP : (L1 ⊔ bigB L2 L1 S) ⊓ Subgroup.normalizer (Z2 : Set G) = bigB L2 L1 S := by
     apply normalizer_inf_eq_bigB h.hyp.symm
-    · exact isPGroup_of_isElemAbelian hZ2el
+    · exact LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hZ2el
     · exact hZ2S.trans le_sup_right
     · intro h0
       exact hZ0' (le_bot_iff.mp (hZZ2'.trans h0.le))
@@ -581,7 +540,7 @@ theorem main_V (hDSBJZ2 : DSLeaf LeafDSBJZ2) (hDSBA5Vertex : DSLeaf LeafDSBA5Ver
       obtain ⟨y, hy, hxy⟩ := Set.mem_iUnion₂.mp hx
       apply Subgroup.subset_closure
       refine Set.mem_iUnion₂.mpr ⟨p * y, P.mul_mem hp hy, ?_⟩
-      simp only [SetLike.mem_coe, mem_conj_map_iff] at hxy ⊢
+      simp only [SetLike.mem_coe, mem_conj_map] at hxy ⊢
       have e : (p * y)⁻¹ * (p * x * p⁻¹) * (p * y) = y⁻¹ * x * y := by group
       rw [e]; exact hxy
     | one => simp
@@ -617,7 +576,7 @@ theorem main_V (hDSBJZ2 : DSLeaf LeafDSBJZ2) (hDSBA5Vertex : DSLeaf LeafDSBA5Ver
       exact conj_mem_of_normalizer (hPZ (hVP hx)) hn
     · intro a ha
       obtain ⟨y, hy, ha⟩ := Set.mem_iUnion₂.mp ha
-      simp only [SetLike.mem_coe, mem_conj_map_iff] at ha
+      simp only [SetLike.mem_coe, mem_conj_map] at ha
       have e : a = y * (y⁻¹ * a * y) * y⁻¹ := by group
       rw [e]
       exact hcoreT q hq y hy _ ha
@@ -638,7 +597,7 @@ theorem main_V (hDSBJZ2 : DSLeaf LeafDSBJZ2) (hDSBA5Vertex : DSLeaf LeafDSBA5Ver
       have := key l⁻¹ (L1.inv_mem hl) _ hz
       rwa [show l⁻¹ * (l * z * l⁻¹) * l⁻¹⁻¹ = z by group] at this
     have hPN : P ≤ Subgroup.normalizer (Z2 : Set G) := sup_le (fun l hl => hL1N l hl) hBN
-    have hbot : Z2 = ⊥ := coreFree h.hyp.hyp (X := Z2) (isPGroup_of_isElemAbelian hZ2el)
+    have hbot : Z2 = ⊥ := coreFree h.hyp.hyp (X := Z2) (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hZ2el)
       (hZ2S.trans le_sup_right) (fun l hl => hL1N l hl) (le_sup_left.trans hP2Z |>.trans le_rfl)
       (fun s hs => hBN s (hSB hs))
     exact hZ0' (le_bot_iff.mp (hZZ2'.trans (le_of_eq hbot)))
@@ -652,11 +611,11 @@ theorem main_V (hDSBJZ2 : DSLeaf LeafDSBJZ2) (hDSBA5Vertex : DSLeaf LeafDSBA5Ver
       intro a ha b hb
       obtain ⟨y, hy, ha⟩ := Set.mem_iUnion₂.mp ha
       obtain ⟨y', hy', hb⟩ := Set.mem_iUnion₂.mp hb
-      simp only [SetLike.mem_coe, mem_conj_map_iff] at ha hb
+      simp only [SetLike.mem_coe, mem_conj_map] at ha hb
       have hw : y⁻¹ * y' ∈ P := P.mul_mem (P.inv_mem hy) hy'
       have hb' : y⁻¹ * b * y ∈ R := by
         have hmem : y⁻¹ * b * y ∈ Z2.map (MulAut.conj (y⁻¹ * y')).toMonoidHom := by
-          rw [mem_conj_map_iff]
+          rw [mem_conj_map]
           have e : (y⁻¹ * y')⁻¹ * (y⁻¹ * b * y) * (y⁻¹ * y') = y'⁻¹ * b * y' := by group
           rw [e]; exact hb
         exact hcon _ hw hmem
@@ -671,7 +630,7 @@ theorem main_V (hDSBJZ2 : DSLeaf LeafDSBJZ2) (hDSBA5Vertex : DSLeaf LeafDSBA5Ver
       induction hv using Subgroup.closure_induction with
       | mem x hx =>
         obtain ⟨y, hy, hx⟩ := Set.mem_iUnion₂.mp hx
-        simp only [SetLike.mem_coe, mem_conj_map_iff] at hx
+        simp only [SetLike.mem_coe, mem_conj_map] at hx
         calc x ^ 2 = y * (y⁻¹ * x * y) ^ 2 * y⁻¹ := by rw [pow_two, pow_two]; group
           _ = 1 := by rw [hZ2sq _ hx]; group
       | one => simp
@@ -734,7 +693,7 @@ theorem main_V (hDSBJZ2 : DSLeaf LeafDSBJZ2) (hDSBA5Vertex : DSLeaf LeafDSBA5Ver
         simpa using this
       have hmemC : (b1 * x * b2) * (b2⁻¹ * z * b2) * (b1 * x * b2)⁻¹ ∈
           Z2.map (MulAut.conj (b1 * x * b2)).toMonoidHom := by
-        rw [mem_conj_map_iff]
+        rw [mem_conj_map]
         have e : (b1 * x * b2)⁻¹ * ((b1 * x * b2) * (b2⁻¹ * z * b2) * (b1 * x * b2)⁻¹) *
             (b1 * x * b2) = b2⁻¹ * z * b2 := by group
         rw [e]; exact hw
@@ -753,7 +712,7 @@ theorem main_V (hDSBJZ2 : DSLeaf LeafDSBJZ2) (hDSBA5Vertex : DSLeaf LeafDSBA5Ver
       simpa using this
     have hq'N : y⁻¹ * q * y ∈ Subgroup.normalizer (Z2 : Set G) :=
       hP2Z (hSP2 (hQS' hq'))
-    rw [mem_conj_map_iff] at hc ⊢
+    rw [mem_conj_map] at hc ⊢
     have := conj_mem_of_normalizer hq'N hc
     have e : y⁻¹ * (q * c * q⁻¹) * y = (y⁻¹ * q * y) * (y⁻¹ * c * y) * (y⁻¹ * q * y)⁻¹ := by
       group
@@ -769,12 +728,12 @@ theorem main_V (hDSBJZ2 : DSLeaf LeafDSBJZ2) (hDSBA5Vertex : DSLeaf LeafDSBA5Ver
     intro y hy a ha c hc
     by_cases hyB : y ∈ B
     · have hcZ2 : c ∈ Z2 := by
-        rw [mem_conj_map_iff] at hc
+        rw [mem_conj_map] at hc
         have := conj_mem_of_normalizer (hBN y hyB) hc
         have e : y * (y⁻¹ * c * y) * y⁻¹ = c := by group
         rw [e] at this
         exact this
-      rw [commutatorElement_eq_one_iff_mul_comm.mpr (comm_of_isElemAbelian hZ2el ha hcZ2)]
+      rw [commutatorElement_eq_one_iff_mul_comm.mpr (ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hZ2el ha hcZ2)]
       exact Z.one_mem
     · have hcQ : c ∈ Q := hCsub y hy hc
       have h1 : ⁅a, c⁆ ∈ Z2 := by
@@ -792,7 +751,7 @@ theorem main_V (hDSBJZ2 : DSLeaf LeafDSBJZ2) (hDSBA5Vertex : DSLeaf LeafDSBA5Ver
       exact hint y hy hyB ⁅a, c⁆ h1 h2
   have hsqC : ∀ y ∈ P, ∀ a ∈ Z2.map (MulAut.conj y).toMonoidHom, a ^ 2 = 1 := by
     intro y hy a ha
-    rw [mem_conj_map_iff] at ha
+    rw [mem_conj_map] at ha
     calc a ^ 2 = y * (y⁻¹ * a * y) ^ 2 * y⁻¹ := by rw [pow_two, pow_two]; group
       _ = 1 := by rw [hZ2sq _ ha]; group
   have hTcomm : ∀ a ∈ (⋃ y ∈ P, ((Z2.map (MulAut.conj y).toMonoidHom : Subgroup G) : Set G)),
@@ -801,10 +760,10 @@ theorem main_V (hDSBJZ2 : DSLeaf LeafDSBJZ2) (hDSBA5Vertex : DSLeaf LeafDSBA5Ver
     intro a ha b hb
     obtain ⟨y, hy, ha⟩ := Set.mem_iUnion₂.mp ha
     obtain ⟨y', hy', hb⟩ := Set.mem_iUnion₂.mp hb
-    simp only [SetLike.mem_coe, mem_conj_map_iff] at ha hb
+    simp only [SetLike.mem_coe, mem_conj_map] at ha hb
     have hw : y⁻¹ * y' ∈ P := P.mul_mem (P.inv_mem hy) hy'
     have hb' : y⁻¹ * b * y ∈ Z2.map (MulAut.conj (y⁻¹ * y')).toMonoidHom := by
-      rw [mem_conj_map_iff]
+      rw [mem_conj_map]
       have e : (y⁻¹ * y')⁻¹ * (y⁻¹ * b * y) * (y⁻¹ * y') = y'⁻¹ * b * y' := by group
       rw [e]; exact hb
     have hp := hpair (y⁻¹ * y') hw (y⁻¹ * a * y) ha (y⁻¹ * b * y) hb'
@@ -814,7 +773,7 @@ theorem main_V (hDSBJZ2 : DSLeaf LeafDSBJZ2) (hDSBA5Vertex : DSLeaf LeafDSBA5Ver
     exact conj_mem_of_normalizer (hPZ hy) hp
   have hZsubC : ∀ y ∈ P, Z ≤ Z2.map (MulAut.conj y).toMonoidHom := by
     intro y hy c hc
-    rw [mem_conj_map_iff]
+    rw [mem_conj_map]
     have := conj_mem_of_normalizer (hPZ (P.inv_mem hy)) hc
     have h2 : y⁻¹ * c * y ∈ Z := by simpa using this
     exact hZZ2' h2
@@ -892,10 +851,10 @@ theorem main_V (hDSBJZ2 : DSLeaf LeafDSBJZ2) (hDSBA5Vertex : DSLeaf LeafDSBA5Ver
         P.mul_mem (P.inv_mem (hrepP i)) (hrepP j)
       have hai' := hai
       have haj' := haj
-      rw [mem_conj_map_iff] at hai' haj'
+      rw [mem_conj_map] at hai' haj'
       have hu : (rep i : G)⁻¹ * a * (rep i : G) ∈ Z2 := hai'
       have huC : (rep i : G)⁻¹ * a * (rep i : G) ∈ Z2.map (MulAut.conj ((rep i : G)⁻¹ * (rep j : G))).toMonoidHom := by
-        rw [mem_conj_map_iff]
+        rw [mem_conj_map]
         have e1 : ((rep i : G)⁻¹ * (rep j : G))⁻¹ * ((rep i : G)⁻¹ * a * (rep i : G)) *
             ((rep i : G)⁻¹ * (rep j : G)) = (rep j : G)⁻¹ * a * (rep j : G) := by group
         rw [e1]; exact haj'
@@ -975,7 +934,7 @@ theorem main_V (hDSBJZ2 : DSLeaf LeafDSBJZ2) (hDSBA5Vertex : DSLeaf LeafDSBA5Ver
     rw [hZ2card', hZ4] at this
     norm_num at this
   have hZcard : Nat.card Z = 2 := by
-    have hZp : IsPGroup 2 Z := isPGroup_of_le_of (isPGroup_of_isElemAbelian hZ2el) hZZ2'
+    have hZp : IsPGroup 2 Z := isPGroup_of_le_of (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hZ2el) hZZ2'
     obtain ⟨n, hn⟩ := (isPGroup_iff_card_dvd_pow).mp hZp
     have hle4 : Nat.card Z ≤ 4 := hJ2d
     have hgt : 1 < Nat.card Z := (Subgroup.one_lt_card_iff_ne_bot Z).mpr hZ0'

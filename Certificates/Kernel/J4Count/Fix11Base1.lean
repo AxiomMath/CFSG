@@ -34,7 +34,7 @@ theorem qz_move : qz • p₁ ≠ p₁ := by
 
 theorem p1_eq : m₁⁻¹ • v = p₁ := by
   have hP := wordP_ok' J4Real.hK J4InvP.pA J4InvP.pB wordP1 (by decide)
-  have e := inv_smul_toRow (rep_wordP (rep_a matFacts) (rep_b matFacts) wordP1) rootBits
+  have e := inv_smul_toRow (rep_wordP (rep_a KernelJ4Q.matFacts) (rep_b KernelJ4Q.matFacts) wordP1) rootBits
   rw [vec_pair J4Real.hK hP] at e
   exact e
 

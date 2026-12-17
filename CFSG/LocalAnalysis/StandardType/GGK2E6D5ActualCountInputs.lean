@@ -27,7 +27,7 @@ theorem d5_actual_count_inputs
       (f ((ggCoxeterMatrixD 5).simple i) : MulAut ↥Bs) = φ i)
     (hx : x ∈ Bs) (hy : y ∈ Bs)
     (hφ : ∀ i, α i (u i) = 2)
-    (hK : ∀ i j, α i (u j) = (CartanMatrix.D 5 i j : ZMod 3))
+    (hK : ∀ i j, α i (u j) = ((CartanMatrix.D 5).submatrix Fin.rev Fin.rev i j : ZMod 3))
     (hx0 : ι (Additive.ofMul (⟨x, hx⟩ : ↥Bs)) ≠ 0)
     (hαx : ∀ i, α i (ι (Additive.ofMul (⟨x, hx⟩ : ↥Bs))) = 0)
     (hcardBs : Nat.card Bs = 3 ^ 6)

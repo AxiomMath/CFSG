@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL2TQY
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -213,7 +214,7 @@ theorem nonempty_yGrp_mulEquiv (g : Gen A B z V x a a₁ a₂) (hT : Nat.card �
   have hint : kerK B V ⊓ conjSub y (kerK B V) = ⊥ := h.K_inf_conj_eq_bot hyA hyT
   have hKK' := h.kerK_comm_conjSub hyA hyT
   have hcardK' : Nat.card ↥(conjSub y (kerK B V)) = 4 := by
-    rw [card_conjSub]; exact h.card_kerK
+    rw [Loc442Q.card_conjSub_eq]; exact h.card_kerK
   have hcycK : IsCyclic ↥(kerK B V) := by rw [kerK_eq_zpowers_c g]; infer_instance
   have hK'eq : conjSub y (kerK B V) = Subgroup.zpowers (y * (a * a₁ * a₂) * y⁻¹) := by
     rw [kerK_eq_zpowers_c g]

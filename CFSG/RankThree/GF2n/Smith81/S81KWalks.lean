@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.GF2n.Smith81.S81KLevi
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -69,7 +71,7 @@ theorem frameProdConjD_map_reflect {j : Fin Tag.E7.rank} (hj : j ≠ highNode .E
   simp only [mul_one] at h'
   rw [h', List.map_map]
   refine congrArg List.prod (List.map_congr_left fun σ hσ => ?_)
-  rw [frameWalk_eq_one_of_mul_self (hη σ (hF σ hσ))]
+  rw [PartTwo.Census.eq_one_of_mul_self_eq_one (hη σ (hF σ hσ))]
   rfl
 
 theorem frameProdConjD_d4 {a b c d θ : Rt} (hp : IsD4Pattern .E7 a b c d)

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Certificates.Kernel.S63K.ConjTreeSound
+import CFSG.Init.Data.List.Control
+import CFSG.Init.Prelude
+import CFSG.Shared.Certificates.Data.Kernel.SporSch.Co1Bfs
 
 public section
 
@@ -13,24 +16,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.Monster.B.Co2
 
 variable {F : ℕ → ℕ → ℕ} {P PAR LAB W : ℕ → ℕ} {ng N : ℕ}
 
-theorem rowF_succ (h k l c : ℕ) :
-    bfsRowK F P PAR LAB W ng h (k + 1) l c =
-      if W (h * ng + l) < c then
-        (if P (W (h * ng + l)) = F (P h) l then bfsRowK F P PAR LAB W ng h k (l + 1) c
-          else 0)
-      else if W (h * ng + l) = c ∧ P c = F (P h) l ∧ PAR c = h ∧ LAB c = l then
-        bfsRowK F P PAR LAB W ng h k (l + 1) (c + 1)
-      else 0 := by
-  change strictN (W (Nat.add (Nat.mul h ng) l)) (fun w =>
-      strictN (F (P h) l) fun y =>
-      nIf(Nat.blt w c, nIf(Nat.beq (P w) y, bfsRowK F P PAR LAB W ng h k (Nat.succ l) c,
-        nat_lit 0),
-        nIf(bAnd(Nat.beq w c, bAnd(Nat.beq (P c) y, bAnd(Nat.beq (PAR c) h, Nat.beq (LAB c) l))),
-          bfsRowK F P PAR LAB W ng h k (Nat.succ l) (Nat.succ c), nat_lit 0))) = _
-  simp only [MatL.strictN_eq, MatL.nIf_eq,
-    MatL.bAnd_eq, Nat.blt_eq, Nat.beq_eq, Bool.and_eq_true]
-  rfl
-
 theorem rowF_mono (h : ℕ) :
     ∀ k l c, bfsRowK F P PAR LAB W ng h k l c ≠ 0 → c ≤ bfsRowK F P PAR LAB W ng h k l c := by
   intro k
@@ -38,7 +23,7 @@ theorem rowF_mono (h : ℕ) :
   | zero => intro l c _; exact Nat.le_refl c
   | succ k ih =>
     intro l c hne
-    rw [rowF_succ] at hne ⊢
+    rw [SporSch.M24.bfsRowK_succ_eq] at hne ⊢
     split at hne
     · rw [ite_eq_left ‹_›]
       split at hne
@@ -49,19 +34,6 @@ theorem rowF_mono (h : ℕ) :
       · rw [ite_eq_left ‹_›]; exact Nat.le_of_succ_le (ih _ _ hne)
       · exact absurd rfl hne
 
-theorem runF_succ (cap fuel h c : ℕ) :
-    bfsRunK F P PAR LAB W ng cap (fuel + 1) h c =
-      if h < c ∧ c < cap then
-        (if bfsRowK F P PAR LAB W ng h ng 0 c = 0 then 0
-         else bfsRunK F P PAR LAB W ng cap fuel (h + 1) (bfsRowK F P PAR LAB W ng h ng 0 c))
-      else c := by
-  change nIf(bAnd(Nat.blt h c, Nat.blt c cap),
-      strictN (bfsRowK F P PAR LAB W ng h ng (nat_lit 0) c) fun c' =>
-        nIf(Nat.beq c' (nat_lit 0), nat_lit 0,
-          bfsRunK F P PAR LAB W ng cap fuel (Nat.succ h) c'), c) = _
-  simp only [MatL.strictN_eq, MatL.nIf_eq,
-    MatL.bAnd_eq, Nat.blt_eq, Nat.beq_eq, Bool.and_eq_true]
-
 theorem runF_mono (cap : ℕ) :
     ∀ fuel h c, bfsRunK F P PAR LAB W ng cap fuel h c ≠ 0 →
       c ≤ bfsRunK F P PAR LAB W ng cap fuel h c := by
@@ -70,7 +42,7 @@ theorem runF_mono (cap : ℕ) :
   | zero => intro h c hne; exact absurd rfl hne
   | succ fuel ih =>
     intro h c hne
-    rw [runF_succ] at hne ⊢
+    rw [SporSch.M24.co1Bfs_bfsRunK_succ] at hne ⊢
     split at hne
     · rw [ite_eq_left ‹_›]
       split at hne
@@ -87,7 +59,7 @@ theorem rowF_clos (h : ℕ) : ∀ k l c, bfsRowK F P PAR LAB W ng h k l c ≠ 0 
   | zero => intro l c _ j h1 h2; omega
   | succ k ih =>
     intro l c hne j h1 h2
-    rw [rowF_succ] at hne ⊢
+    rw [SporSch.M24.bfsRowK_succ_eq] at hne ⊢
     split at hne
     · rename_i hw
       rw [ite_eq_left hw]
@@ -119,7 +91,7 @@ theorem runF_clos (cap : ℕ) : ∀ fuel h c, bfsRunK F P PAR LAB W ng cap fuel 
   | zero => intro h c hne; exact absurd rfl hne
   | succ fuel ih =>
     intro h c hne hcap h' hh' hlt l hl
-    rw [runF_succ] at hne hcap hlt ⊢
+    rw [SporSch.M24.co1Bfs_bfsRunK_succ] at hne hcap hlt ⊢
     split at hne
     · rename_i hc
       rw [ite_eq_left hc] at hcap hlt ⊢
@@ -223,7 +195,7 @@ theorem rowC_replay {gs : Array (Array ℕ)} (hg : ∀ l < ng, gs[l]! = unpackR 
     have hmono := rowF_mono (F := cjStepK G) (P := P) (PAR := PAR) (LAB := LAB) (W := W)
       (ng := ng) h (k + 1) l c hne
     rw [List.range'_succ, List.foldl_cons]
-    rw [rowF_succ] at hne hle hmono ⊢
+    rw [SporSch.M24.bfsRowK_succ_eq] at hne hle hmono ⊢
     unfold stepC
     rw [cj_eq hg _ (by omega)]
     by_cases hw : W (h * ng + l) < c
@@ -270,7 +242,7 @@ theorem runC_replay {gs : Array (Array ℕ)} (hng : gs.size = ng)
     have hmono := runF_mono (F := cjStepK G) (P := P) (PAR := PAR) (LAB := LAB) (W := W)
       (ng := ng) (N + 1) (fuel + 1) h c (by omega)
     rw [runC_unfold, hs.size]
-    rw [runF_succ] at hr hmono
+    rw [SporSch.M24.co1Bfs_bfsRunK_succ] at hr hmono
     by_cases hc : h < c
     · have hc' : h < c ∧ c < N + 1 := ⟨hc, by omega⟩
       rw [ite_eq_left hc'] at hr hmono
@@ -322,7 +294,7 @@ theorem bfsKF_sound {cap R : ℕ} (h : bfsK F P PAR LAB W S ng cap N R = true) :
     0 < N ∧ P 0 = R ∧ PAR 0 = 0 ∧ LAB 0 = 0 ∧ bfsDistK P S N = true ∧
       bfsRunK F P PAR LAB W ng cap (N + 1) 0 1 = N := by
   unfold bfsK at h
-  simp only [MatL.bAnd_eq, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at h
+  simp only [C690.gcBA, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at h
   exact h
 
 theorem classK_of_bfsK {R : ℕ} (h : bfsK (cjStepK G) P PAR LAB W S ng (N + 1) N R = true) :

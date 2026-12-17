@@ -9,6 +9,8 @@ import CFSG.GroupTheory.LocalCores.Layer
 import CFSG.RankThree.GroupTheory.ThetaQuotientTransport
 import CFSG.GroupTheory.PerfectResidualNodes
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -38,7 +40,7 @@ theorem le_localRank_of_le_centralizer {s : ℕ} (hs : s.Prime) {E : Subgroup Y}
     rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure, Subgroup.mem_centralizer_iff]
     rintro _ rfl
     exact (hEu e he).symm
-  have hk := Sec5.le_pRank_of_elemAbelian hs hEN hE hcard
+  have hk := HardMathSupport.Solomon.Proving.le_pRank_of hs hEN hE hcard
   refine hk.trans (le_csSup ⟨Nat.card Y, ?_⟩ ⟨_, hloc, rfl⟩)
   rintro _ ⟨Z, -, rfl⟩
   exact (CFSG.RankThreeEvenClassification.Helpers.pRank_le_card s hs Z).trans
@@ -58,10 +60,6 @@ theorem exists_prime_dvd_card_gt_three {K : Type*} [Group K] [Finite K] [Nontriv
     exact this hdK
   have : Group.IsNilpotent K := h2.isNilpotent
   exact Group.IsPerfect.not_isSolvable K inferInstance
-
-omit [Finite Y] in
-theorem isElemAbelian_zpowers {s : ℕ} {c : Y} (hc : c ^ s = 1) :
-    CFSG.Assembly.IsElemAbelian s (Subgroup.zpowers c) := CFSG.Open.isElemAbelian_zpowers hc
 
 theorem four_le_localRank_of_conj {K : Subgroup Y} (hK : IsComponent K)
     (hZ : K ⊓ Subgroup.centralizer (K : Set Y) = ⊥) (h2 : 2 ∣ Nat.card K) {s : ℕ}
@@ -128,7 +126,7 @@ theorem four_le_localRank_of_conj {K : Subgroup Y} (hK : IsComponent K)
     fun m h0 h1 h2 => sup_le (hE2 m h0 h1) (hzle 2 m (Ne.symm h2))
   have hE4 : E4 ≤ Subgroup.centralizer (Kc 4 : Set Y) :=
     sup_le (hE3 4 (by decide) (by decide) (by decide)) (hzle 3 4 (by decide))
-  obtain ⟨hA2, hc2⟩ := Sec5.isElemAbelian_sup_zpowers (isElemAbelian_zpowers (hcs 0))
+  obtain ⟨hA2, hc2⟩ := Sec5.isElemAbelian_sup_zpowers (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (hcs 0))
     (hnotin E1 1 (hE1 1 (by decide))) (hcs 1) (hcommE E1 1 (hE1 1 (by decide)))
   obtain ⟨hA3, hc3⟩ := Sec5.isElemAbelian_sup_zpowers hA2
     (hnotin E2 2 (hE2 2 (by decide) (by decide))) (hcs 2)
@@ -222,7 +220,7 @@ theorem exists_mem_inv_mul_mem_centralizer {K R : Subgroup Y} [Group.IsPerfect R
   refine ⟨k, k.2, Subgroup.mem_centralizer_iff.mpr fun y hy => ?_⟩
   have h : (k : Y) * y * (k : Y)⁻¹ = r * y * r⁻¹ := by
     have := congrArg (fun σ : MulAut K => ((σ ⟨y, hy⟩ : K) : Y)) hk
-    simpa [hφ, MulAut.conj_apply, normalizerMonoidHom_apply_coe] using this
+    simpa [hφ, MulAut.conj_apply, CFSG.StandardType.GGRootNorm.coe_normalizerMonoidHom] using this
   calc y * ((k : Y)⁻¹ * r) = (k : Y)⁻¹ * ((k : Y) * y * (k : Y)⁻¹) * r := by group
     _ = (k : Y)⁻¹ * (r * y * r⁻¹) * r := by rw [h]
     _ = (k : Y)⁻¹ * r * y := by group
@@ -327,7 +325,7 @@ theorem isSolvable_inf_pPrimeCore_of_minimal (hSz : KFacts.KPSz) (hK : CFSG.IsKG
     (hY0sub.map (QuotientGroup.mk'_surjective θ)) hYbne hYb3
   have hKb3 : ¬ 3 ∣ Nat.card Kb := fun h => hYb3 (h.trans (Subgroup.card_dvd_of_le hKbY))
   have hKbZ : Kb ⊓ Subgroup.centralizer (Kb : Set (G ⧸ θ)) = ⊥ := by
-    rw [CFSG.GroupTheory.inf_centralizer_eq_map_center]
+    rw [inf_centralizer_self_eq]
     have hle := le_aschbacherSolvableCore_of_isSubnormal
       (T := (Subgroup.center Kb).map Kb.subtype)
       (Subgroup.IsSubnormal.trans' (Subgroup.normal_of_characteristic _).isSubnormal hKb.2)
@@ -340,7 +338,7 @@ theorem isSolvable_inf_pPrimeCore_of_minimal (hSz : KFacts.KPSz) (hK : CFSG.IsKG
     rwa [hθX, le_bot_iff] at hle
   have hcenter : Subgroup.center Kb = ⊥ := by
     rw [← Subgroup.map_eq_bot_iff_of_injective _ Kb.subtype_injective,
-      ← CFSG.GroupTheory.inf_centralizer_eq_map_center, hKbZ]
+      ← inf_centralizer_self_eq, hKbZ]
   have hsimp : IsSimpleGroup Kb := by
     have hinj : Function.Injective (QuotientGroup.mk' (Subgroup.center Kb)) := by
       rw [← MonoidHom.ker_eq_bot_iff, QuotientGroup.ker_mk', hcenter]

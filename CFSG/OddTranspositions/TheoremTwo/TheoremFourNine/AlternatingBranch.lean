@@ -4,36 +4,13 @@ public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsFooteRankThre
 public import CFSG.OddTranspositions.TheoremTwo.TheoremFourNine.Helpers
 public import CFSG.OddTranspositions.TheoremTwo.TheoremFourNine.Recognition
 public import CFSG.OddTranspositions.TheoremTwo.TheoremFourNine.Transfer
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Type
 
 public section
 
 namespace CFSG.OddTranspositions.QZ
 
 open Equiv
-
-theorem cycleType_of_odd_involution {π : Perm (Fin 7)} (h2 : π * π = 1)
-    (hs : Perm.sign π = -1) : π.cycleType = {2} ∨ π.cycleType = {2, 2, 2} := by
-  have hall : ∀ n ∈ π.cycleType, n = 2 := by
-    intro n hn
-    have h1 := Perm.dvd_of_mem_cycleType hn
-    have h2' : orderOf π ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two, h2])
-    have h3 := Perm.two_le_of_mem_cycleType hn
-    have := Nat.le_of_dvd (by norm_num) (h1.trans h2')
-    omega
-  obtain ⟨k, hk⟩ : ∃ k, Multiset.card π.cycleType = k := ⟨_, rfl⟩
-  have hrep : π.cycleType = Multiset.replicate k 2 := hk ▸ Multiset.eq_replicate.mpr ⟨rfl, hall⟩
-  have hsum : π.cycleType.sum = 2 * k := by rw [hrep, Multiset.sum_replicate, smul_eq_mul]; ring
-  have hle : 2 * k ≤ 7 := by
-    have := Perm.sum_cycleType_le π
-    rw [hsum] at this; simpa using this
-  have hsign := Perm.sign_of_cycleType π
-  rw [hs, hsum, hk] at hsign
-  have hk3 : k ≤ 3 := by omega
-  interval_cases k
-  · exact absurd hsign (by decide)
-  · left; rw [hrep]; rfl
-  · exact absurd hsign (by decide)
-  · right; rw [hrep]; rfl
 
 theorem card_centralizer_triple {π : Perm (Fin 7)} (h : π.cycleType = {2, 2, 2}) :
     Nat.card (Subgroup.centralizer ({π} : Set (Perm (Fin 7)))) = 48 := by
@@ -46,7 +23,7 @@ theorem card_centralizer_triple {π : Perm (Fin 7)} (h : π.cycleType = {2, 2, 2
 theorem piA_sq : piA * piA = 1 := by decide
 theorem piA_sign : Perm.sign piA = -1 := by
   simp [piA, Perm.sign_mul]
-theorem piA_support : piA.support.card = 6 := by decide
+theorem piA_support : piA.supportFinset.card = 6 := by decide
 theorem piA_cycleType : piA.cycleType = {2, 2, 2} := by
   rcases cycleType_of_odd_involution piA_sq piA_sign with h | h
   · have := Perm.sum_cycleType piA

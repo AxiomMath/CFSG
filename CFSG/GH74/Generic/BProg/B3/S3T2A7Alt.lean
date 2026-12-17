@@ -13,13 +13,13 @@ open CFSG Equiv Equiv.Perm Subgroup CFSG.Assembly.Dichotomy CFSG.ClassicalInvolu
 theorem card_fix_ne_three {n : ℕ} (hn : n % 2 = 0) {f : Perm (Fin n)} (hf : f * f = 1) :
     (Finset.univ.filter fun p => f p = p).card ≠ 3 := by
   classical
-  have h2 : 2 ∣ f.support.card := Equiv.Perm.two_dvd_card_support (by rw [sq]; exact hf)
-  have hsupp : (Finset.univ.filter fun p => f p = p) = f.supportᶜ := by
+  have h2 : 2 ∣ f.supportFinset.card := Equiv.Perm.two_dvd_card_supportFinset (by rw [sq]; exact hf)
+  have hsupp : (Finset.univ.filter fun p => f p = p) = f.supportFinsetᶜ := by
     ext p
-    simp [Equiv.Perm.mem_support]
-  have hc : (Finset.univ.filter fun p => f p = p).card + f.support.card = n := by
+    simp [Equiv.Perm.mem_supportFinset_iff]
+  have hc : (Finset.univ.filter fun p => f p = p).card + f.supportFinset.card = n := by
     rw [hsupp, Finset.card_compl, Fintype.card_fin]
-    have := Finset.card_le_univ f.support
+    have := Finset.card_le_univ f.supportFinset
     rw [Fintype.card_fin] at this
     omega
   omega

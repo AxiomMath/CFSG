@@ -18,21 +18,6 @@ namespace Ctx2311
 
 variable {D : Data G} {Ch : Choice2011 G}
 
-private theorem frame_conj_V_eq {c : Ctx2311 D Ch} (x : Fin 3 → ↥c.L) (i : Fin 3) :
-    conjSubgroup c.V (x i : G) = c.V := by
-  refine conjSubgroup_eq_iff_mem_normalizer.mpr ?_
-  exact Ctx23L.sup_le_normalizer_V D Ch c.toCtx23L (Subgroup.mem_sup_left (x i).2)
-
-private theorem frame_Ki_le_L {c : Ctx2311 D Ch} (x : Fin 3 → ↥c.L) (i : Fin 3) :
-    conjSubgroup c.K (x i) ≤ c.L := by
-  rintro y ⟨k, hk, rfl⟩
-  exact c.L.mul_mem (c.L.mul_mem (c.L.inv_mem (x i).2) (c.K_le_L hk))
-    (c.L.inv_mem (c.L.inv_mem (x i).2))
-
-private theorem frame_E_le_L {c : Ctx2311 D Ch} (F : c.SL3Facts) (x : Fin 3 → ↥c.L)
-    (i : Fin 3) : frameE x i ≤ c.L :=
-  (SL3Facts.frame_E_le_K F x i).trans (frame_Ki_le_L x i)
-
 private def sectionTrivial {G : Type*} [Group G] (A V : Subgroup G) : Subgroup G where
   carrier := {g : G | g ∈ Subgroup.normalizer (V : Set G) ∧
     ∀ x ∈ A, g * x * g⁻¹ * x⁻¹ ∈ V}
@@ -116,7 +101,7 @@ private theorem frameInter_le_pCoreOf {c : Ctx2311 D Ch} (F : c.SL3Facts)
   have hker : (⟨t, htL⟩ : ↥c.L) ∈ CFSG.pCore 2 ↥c.L := by
     rw [← F.hker]
     exact MonoidHom.mem_ker.mpr hφ
-  exact (CFSG.mem_openPCoreOf_iff (p := 2) (H := c.L) ⟨t, htL⟩).mpr hker
+  exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (p := 2) (H := c.L) ⟨t, htL⟩).mpr hker
 
 private theorem frame_inf_pCoreOf_le {c : Ctx2311 D Ch} (x : Fin 3 → ↥c.L) (i : Fin 3) :
     conjSubgroup c.K (x i) ⊓ frameS c ≤ CFSG.Open.pCoreOf 2 (conjSubgroup c.K (x i)) := by
@@ -125,7 +110,7 @@ private theorem frame_inf_pCoreOf_le {c : Ctx2311 D Ch} (x : Fin 3 → ↥c.L) (
       ∀ y ∈ conjSubgroup c.K (x i) ⊓ frameS c,
         g * y * g⁻¹ ∈ conjSubgroup c.K (x i) ⊓ frameS c := by
     rintro g hg y ⟨hyK, hyS⟩
-    have hgL : g ∈ c.L := frame_Ki_le_L x i hg
+    have hgL : g ∈ c.L := frameAux_Ki_le_L x i hg
     have hgy : g * y * g⁻¹ ∈ conjSubgroup c.K (x i) :=
       (conjSubgroup c.K (x i)).mul_mem
         ((conjSubgroup c.K (x i)).mul_mem hg hyK) (Subgroup.inv_mem _ hg)
@@ -148,7 +133,7 @@ private theorem frame_sup_trivial {c : Ctx2311 D Ch} (F : c.SL3Facts)
     ∀ z ∈ frameE x i ⊔ frameE x j, ∀ t ∈ frameE x i ⊓ frameE x j,
       z * t * z⁻¹ * t⁻¹ ∈ c.V := by
   have hZV : ∀ p : Fin 3, conjSubgroup D.Z (x p) ≤ c.V := fun p =>
-    (SL3Facts.frame_Z_le_V x p).trans (le_of_eq (frame_conj_V_eq x p))
+    (SL3Facts.frame_Z_le_V x p).trans (le_of_eq (frameAux_V_eq x p))
   have hsupL : frameE x i ⊔ frameE x j ≤ c.L :=
     sup_le (frame_E_le_L F x i) (frame_E_le_L F x j)
   have hnormV : ∀ z ∈ frameE x i ⊔ frameE x j, z ∈ Subgroup.normalizer (c.V : Set G) :=
@@ -216,7 +201,7 @@ private theorem frame_kappa_pow {c : Ctx2311 D Ch} (F : c.SL3Facts) (x : Fin 3 �
     rw [MonoidHom.mem_ker, map_pow, hφ, hκr]
   rw [F.hker] at hmem
   have hS : ((khat ^ r : ↥c.L) : G) ∈ frameS c :=
-    (CFSG.mem_openPCoreOf_iff (p := 2) (H := c.L) (khat ^ r)).mpr hmem
+    (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (p := 2) (H := c.L) (khat ^ r)).mpr hmem
   refine frame_inf_pCoreOf_le x i ⟨?_, hS⟩
   simpa using (conjSubgroup c.K (x i)).pow_mem hkK r
 
@@ -271,9 +256,9 @@ private theorem frame_kappa_fpf {c : Ctx2311 D Ch} (F : c.SL3Facts) (x : Fin 3 �
     rw [← hNZ]
     exact mem_conjSubgroup_iff.mpr (hMZ (mem_conjSubgroup_iff.mp hM))
   have hZV : conjSubgroup D.Z (x i) ≤ c.V :=
-    (SL3Facts.frame_Z_le_V x i).trans (le_of_eq (frame_conj_V_eq x i))
+    (SL3Facts.frame_Z_le_V x i).trans (le_of_eq (frameAux_V_eq x i))
   have hVE : c.V ≤ frameE x i := by
-    rw [← frame_conj_V_eq x i]
+    rw [← frameAux_V_eq x i]
     exact SL3Facts.frame_V_le_E x i
   have hfree : ∀ t ∈ frameE x i, k * t * k⁻¹ * t⁻¹ ∈ conjSubgroup D.Z (x i) →
       t ∈ conjSubgroup D.Z (x i) := fun t ht h =>
@@ -353,7 +338,7 @@ private theorem frame_pair_fpf {c : Ctx2311 D Ch} (F : c.SL3Facts) (x : Fin 3 �
     have hmem : s ∈ CFSG.pCore 2 ↥c.L := by
       rw [← F.hker]
       exact MonoidHom.mem_ker.mpr hφs
-    exact (CFSG.mem_openPCoreOf_iff (p := 2) (H := c.L) s).mpr hmem
+    exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (p := 2) (H := c.L) s).mpr hmem
   have hd_eq : d = (yhat : G) * (khat : G) * (s : G) := by
     have h1 : (⟨d, hdL⟩ : ↥c.L) = (yhat * khat) * s := by
       simp only [s]
@@ -388,9 +373,9 @@ private theorem frame_fpf_all {c : Ctx2311 D Ch} (F : c.SL3Facts) (x : Fin 3 →
   have hSsup := (F.pCoreOf_eq_sup_inter x hx).1
   have hmemV : c.V ≤ frameE x 0 ⊓ frameE x 1 := by
     refine le_inf ?_ ?_
-    · rw [← frame_conj_V_eq x 0]
+    · rw [← frameAux_V_eq x 0]
       exact SL3Facts.frame_V_le_E x 0
-    · rw [← frame_conj_V_eq x 1]
+    · rw [← frameAux_V_eq x 1]
       exact SL3Facts.frame_V_le_E x 1
   have hVB : c.V ≤ frameS c := by
     change c.V ≤ CFSG.Open.pCoreOf 2 c.L
@@ -574,7 +559,7 @@ private theorem frame_point_stab {c : Ctx2311 D Ch} (F : c.SL3Facts) {d : G} (hd
           ((c.toCtx23L.Ztil F.hV : Subgroup (c.toCtx23L.W F.hV)) : Set (c.toCtx23L.W F.hV))).map
           (MulAut.conj (c.phiL F.hV (x i))⁻¹).toMonoidHom := by
       rw [← hKstar]
-      exact Subgroup.map_mono (uc22p21c_Hinf_le _)
+      exact Subgroup.map_mono (uc22s209_hinf_le _)
     exact hle hl
   exact ⟨fun i => (SL3Facts.frame_comap_stabilizer_le F x i
     (l := ⟨d, hdL⟩) (hPa' i)).2, hNE⟩

@@ -57,3 +57,21 @@ theorem fold_nonzero (F : Nat → Nat → Nat) (h0 : ∀ i, F i 0 = 0)
     refine ⟨fun e => h1 (by rw [e, h0]), Nat.le_trans (hmono a m h1) h2⟩
 
 end CFSG.KS.Fi22LH
+
+end
+
+namespace CFSG.KC.Co2R3.Snd
+open CFSG.KS.Fi22LH
+
+public theorem lstep_done {β : Type} {I Q : β → Prop} {b : β} (h : Q b) :
+    LStep I Q (pure (ForInStep.done b) : Id (ForInStep β)) := h
+
+end CFSG.KC.Co2R3.Snd
+
+namespace CFSG.KC.Co2R3.Snd
+open CFSG.KS.Fi22LH
+
+public theorem lstep_yield {β : Type} {I Q : β → Prop} {b : β} (h : I b) :
+    LStep I Q (pure (ForInStep.yield b) : Id (ForInStep β)) := h
+
+end CFSG.KC.Co2R3.Snd

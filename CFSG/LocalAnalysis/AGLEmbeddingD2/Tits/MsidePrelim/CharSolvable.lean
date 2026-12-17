@@ -95,24 +95,12 @@ theorem D2L34BetaConf.exists_two_element
     ∃ x ∈ H, x ∈ Subgroup.normalizer (T : Set G) ∧ x ∉ M ∧ ∃ k : ℕ, x ^ 2 ^ k = 1 :=
   hc.toConf3.exists_two_element hT
 
-theorem card_eq_of_isSylowTwoOf {S S' M : Subgroup G} (hS : IsSylowTwoOf S M)
-    (hS' : IsSylowTwoOf S' M) : Nat.card S = Nat.card S' := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h1 : IsPGroup 2 (S.subgroupOf M) := hS.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hS.1).symm
-  have h1' : IsPGroup 2 (S'.subgroupOf M) :=
-    hS'.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hS'.1).symm
-  have e1 := Sylow.card_eq_multiplicity (h1.toSylow hS.2.2)
-  have e2 := Sylow.card_eq_multiplicity (h1'.toSylow hS'.2.2)
-  rw [IsPGroup.toSylow_coe] at e1 e2
-  rw [← Nat.card_congr (Subgroup.subgroupOfEquivOfLe hS.1).toEquiv,
-    ← Nat.card_congr (Subgroup.subgroupOfEquivOfLe hS'.1).toEquiv, e1, e2]
-
 theorem not_isSylowTwoOf_of_card_lt {T S N : Subgroup G} (hT : IsPGroup 2 T) (hS : IsPGroup 2 S)
     (hlt : Nat.card T < Nat.card S) (hN : Subgroup.normalizer (T : Set G) ≤ N) :
     ¬ IsSylowTwoOf T N := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨Q, hTQ⟩ := hT.exists_le_sylow
-  have hQS : Nat.card S ≤ Nat.card (Q : Subgroup G) := card_le_card_sylow hS Q
+  have hQS : Nat.card S ≤ Nat.card (Q : Subgroup G) := card_le_card_sylow_of_isPGroup hS Q
   have hne : T ≠ (Q : Subgroup G) := fun h => by rw [h] at hlt; omega
   obtain ⟨y, -, hyN, hyT, k, hk⟩ :=
     CFSG.AGLEmbeddingD2.Tits.OrdinaryProofs.exists_normalizer_not_mem_of_two_group

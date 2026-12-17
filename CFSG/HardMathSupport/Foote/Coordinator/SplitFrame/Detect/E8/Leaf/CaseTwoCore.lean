@@ -110,22 +110,11 @@ section Generic
 
 variable (K : Type) [Field K]
 
-theorem isRoot_theta_E8 : IsRoot Tag.E8 theta := mem_rootFinset.1 theta_mem
-
-theorem commute_theta_pinnedX_deg0 {β : Fin Tag.E8.rank → ℤ} (hβ : IsRoot Tag.E8 β) (h0 : β 7 = 0)
-    (s t : K) : Commute (pinnedX Tag.E8 K theta s) (pinnedX Tag.E8 K β t) := by
-  obtain ⟨hne, hne'⟩ := theta_ne_of_deg β (mem_rootFinset.2 hβ) (Or.inl h0)
-  refine Heis.commute_pinnedX_of_commPairs_nil Tag.E8 K isRoot_theta_E8 hβ hne hne' ?_ s t
-  refine List.eq_nil_iff_forall_not_mem.2 fun p hp => ?_
-  rw [mem_commPairs] at hp
-  exact commCandidates_theta_data β (mem_rootFinset.2 hβ) (Or.inl h0) p hp.1
-    (mem_rootFinset.2 hp.2)
-
 theorem pinnedX_mem_Pθ_deg0 {ρ : Fin Tag.E8.rank → ℤ} (hρ : IsRoot Tag.E8 ρ) (h0 : ρ 7 = 0)
     (c : K) : pinnedX Tag.E8 K ρ c ∈ Pθ Tag.E8 K := by
   refine Heis.centralizer_Uθ_le_Pθ Tag.E8 K (pinnedX_mem_adjointGroup ρ c) fun x hx => ?_
   obtain ⟨a, rfl⟩ := mem_rootSubgroup.1 hx
-  exact (commute_theta_pinnedX_deg0 K hρ h0 a c).eq.symm
+  exact (Case3Aux.c3_commute_theta K hρ h0 a c).eq.symm
 
 theorem levi_conj_mem_Qθ {ρ : Fin Tag.E8.rank → ℤ} (hρ : IsRoot Tag.E8 ρ) (h0 : ρ 7 = 0) (c : K)
     {q : ModGL Tag.E8 K} (hq : q ∈ Qθ Tag.E8 K) :
@@ -164,7 +153,7 @@ theorem transported_coord {γ δ : Fin Tag.E8.rank → ℤ}
     rw [h0, pinnedX_zero] at hs'
     calc X = m⁻¹ * (m * X * m⁻¹) * m := by group
       _ = 1 := by rw [← hs']; group
-  have hδQ : pinnedX Tag.E8 K δ s' ∈ Qθ Tag.E8 K := pinnedX_mem_Qθ_of_mem_Deg1 hδD s'
+  have hδQ : pinnedX Tag.E8 K δ s' ∈ Qθ Tag.E8 K := TwistedFrame.IrredE6Aux.pinnedX_mem_Qθ_of_Deg1 hδD s'
   have hy_eq : ∀ w' : ModGL Tag.E8 K, m * (w' * X * w'⁻¹) * m⁻¹ =
       (m * w' * m⁻¹) * pinnedX Tag.E8 K δ s' * (m * w' * m⁻¹)⁻¹ := by
     intro w'
@@ -187,14 +176,14 @@ theorem transported_coord {γ δ : Fin Tag.E8.rank → ℤ}
         exact List.not_mem_nil (hsupp ν hne)
       have hU : w' ∈ Uθ Tag.E8 K := (hs.eq_zero_iff w' hw').1 h0
       have hu : m * w' * m⁻¹ ∈ rootSubgroup Tag.E8 K γ := by
-        have h' := hconj theta isRoot_theta_E8
+        have h' := hconj theta isRoot_theta
         rw [D.sθ] at h'
         have hmem : m * w' * m⁻¹ ∈ conjSub m (rootSubgroup Tag.E8 K theta) :=
           mem_conjSub_iff.2 (by rw [show m⁻¹ * (m * w' * m⁻¹) * m = w' by group]; exact hU)
         rwa [h'] at hmem
       obtain ⟨z, hz⟩ := mem_rootSubgroup.1 hu
       have huQ : m * w' * m⁻¹ ∈ Qθ Tag.E8 K := by
-        rw [← hz]; exact pinnedX_mem_Qθ_of_mem_Deg1 hγD z
+        rw [← hz]; exact TwistedFrame.IrredE6Aux.pinnedX_mem_Qθ_of_Deg1 hγD z
       obtain ⟨hyQ, hyc⟩ := heisCoord_conj_Q K huQ hδQ
       rw [hy_eq w']
       refine ⟨hyQ, fun ν _ => ?_, ?_⟩
@@ -212,7 +201,7 @@ theorem transported_coord {γ δ : Fin Tag.E8.rank → ℤ}
       obtain ⟨c, hc⟩ : ∃ c : K, c = heisCoord Tag.E8 K w' ν₁ := ⟨_, rfl⟩
       obtain ⟨w₁, hw₁def⟩ : ∃ w₁ : ModGL Tag.E8 K, w₁ = pinnedX Tag.E8 K ν₁ (-c) * w' :=
         ⟨_, rfl⟩
-      have hxQ : pinnedX Tag.E8 K ν₁ (-c) ∈ Qθ Tag.E8 K := pinnedX_mem_Qθ_of_mem_Deg1 hν₁D (-c)
+      have hxQ : pinnedX Tag.E8 K ν₁ (-c) ∈ Qθ Tag.E8 K := TwistedFrame.IrredE6Aux.pinnedX_mem_Qθ_of_Deg1 hν₁D (-c)
       have hw₁ : w₁ ∈ Qθ Tag.E8 K := by rw [hw₁def]; exact mul_mem hxQ hw'
       have hcoord₁ : ∀ ν, heisCoord Tag.E8 K w₁ ν =
           (Pi.single ν₁ (-c) : (Fin Tag.E8.rank → ℤ) → K) ν + heisCoord Tag.E8 K w' ν := by
@@ -262,7 +251,7 @@ theorem transported_coord {γ δ : Fin Tag.E8.rank → ℤ}
       ·
         have hfQ : m * pinnedX Tag.E8 K ν₁ c * m⁻¹ ∈ Qθ Tag.E8 K := by
           rw [← hc₁, hs1]
-          exact pinnedX_mem_Qθ_of_mem_Deg1 hν₁D c₁
+          exact TwistedFrame.IrredE6Aux.pinnedX_mem_Qθ_of_Deg1 hν₁D c₁
         obtain ⟨hyQ, hyc⟩ := heisCoord_conj_Q K hfQ hQ₁
         rw [hy]
         have hne : ν₁ ≠ μ₀ := fun h => by rw [h] at hℓ1; omega

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec8.TB.Order
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -46,8 +47,8 @@ theorem inf_centralizer_eq_apply_of_not_mem
     rwa [h.isFunctor.thetaOf_zpowers ha ha1] at this
   have hle : θ a ≤ sSup (Msig p A θ) ⊓ Subgroup.centralizer (Subgroup.zpowers a : Set G) :=
     le_inf (h.apply_le_sSup_msig ha ha1)
-      (by rw [centralizer_zpowers_eq_singleton]; exact h.isFunctor.le_centralizer a ha ha1)
-  rw [← centralizer_zpowers_eq_singleton]
+      (by rw [centralizer_zpowers_om]; exact h.isFunctor.le_centralizer a ha ha1)
+  rw [← centralizer_zpowers_om]
   exact (Subgroup.eq_of_le_of_card_ge hle
     ((card_inf_centralizer_zpowers h hB hT ha haE ha1).le.trans hθ.ge)).symm
 
@@ -75,7 +76,7 @@ theorem inf_centralizer_eq_apply_of_mem
   refine le_antisymm ?_ (le_inf (h.apply_le_sSup_msig hbA hb1)
     (h.isFunctor.le_centralizer b hbA hb1))
   have hCE : Subgroup.centralizer (E : Set G) = Subgroup.centralizer ({b} : Set G) := by
-    rw [hEb, centralizer_zpowers_eq_singleton]
+    rw [hEb, centralizer_zpowers_om]
   set V : Subgroup G := sSup (Msig p A θ) ⊓ Subgroup.centralizer ({b} : Set G) with hV
   have hVE : V = sSup (Msig p A θ) ⊓ Subgroup.centralizer (E : Set G) := by rw [hV, hCE]
   have hBN : F₁ ⊔ F₂ ≤ Subgroup.normalizer (V : Set G) := by

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5DefsModel
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -9,13 +10,9 @@ namespace CFSG.OddStandard.Solomon75
 open Equiv Equiv.Perm Subgroup CFSG CFSG.GH74.GLS
 
 
-theorem perm_apply_apply_of_mul_self_eq_one {n : ℕ} {σ : Perm (Fin n)} (hσ : σ * σ = 1)
-    (x : Fin n) : σ (σ x) = x := by
-  simpa using Perm.ext_iff.1 hσ x
-
 theorem commute_swap_pair_of_involution {n : ℕ} {σ : Perm (Fin n)} (hσ : σ * σ = 1) (b b' : Fin n) :
     Commute (swap b (σ b)) (swap b' (σ b')) := by
-  have hσσ := perm_apply_apply_of_mul_self_eq_one hσ
+  have hσσ := sigma_sq_apply hσ
   by_cases h1 : b' = b
   · subst h1
     exact Commute.refl _
@@ -46,14 +43,14 @@ theorem conj_swap_pair_of_commute {n : ℕ} {σ g : Perm (Fin n)} (hg : g * σ =
   rw [← h, swap_apply_apply]
 
 theorem support_swap_pair_subset {n : ℕ} (σ : Perm (Fin n)) (b : Fin n) :
-    (swap b (σ b)).support ⊆ {b, σ b} := by
+    (swap b (σ b)).supportFinset ⊆ {b, σ b} := by
   intro x hx
   by_contra h
   simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at h
-  exact (Equiv.Perm.mem_support.1 hx) (swap_apply_of_ne_of_ne h.1 h.2)
+  exact (Equiv.Perm.mem_supportFinset_iff.1 hx) (swap_apply_of_ne_of_ne h.1 h.2)
 
 theorem commute_doublePairSwap_of_hinv {n k : ℕ} {σ : Perm (Fin n)} (hσ : σ * σ = 1)
-    (hk : σ.support.card = 2 * k) (hk6 : 6 ≤ k)
+    (hk : σ.supportFinset.card = 2 * k) (hk6 : 6 ≤ k)
     {R : Subgroup (Perm (Fin n))} (hRc : ∀ r ∈ R, r * σ = σ * r)
     (hRn : ∀ a c : Fin n, σ a ≠ a → σ c ≠ c → c ≠ a → c ≠ σ a → ∀ r ∈ R,
       (swap a (σ a) * swap c (σ c)) * r * (swap a (σ a) * swap c (σ c))⁻¹ ∈ R)
@@ -79,14 +76,14 @@ theorem commute_doublePairSwap_of_hinv {n k : ℕ} {σ : Perm (Fin n)} (hσ : σ
       (commute_swap_pair_of_involution hσ (r c) (r a)).mul_pow]
     simp [sq]
   have hsupp : (swap a (σ a) * swap c (σ c) *
-      (swap (r c) (σ (r c)) * swap (r a) (σ (r a)))).support.card ≤ 8 := by
+      (swap (r c) (σ (r c)) * swap (r a) (σ (r a)))).supportFinset.card ≤ 8 := by
     have hsub : (swap a (σ a) * swap c (σ c) *
-        (swap (r c) (σ (r c)) * swap (r a) (σ (r a)))).support ⊆
+        (swap (r c) (σ (r c)) * swap (r a) (σ (r a)))).supportFinset ⊆
         ({a, σ a} ∪ {c, σ c}) ∪ ({r c, σ (r c)} ∪ {r a, σ (r a)}) := by
-      refine (Equiv.Perm.support_mul_le _ _).trans (Finset.union_subset_union ?_ ?_)
-      · exact (Equiv.Perm.support_mul_le _ _).trans (Finset.union_subset_union
+      refine (Equiv.Perm.supportFinset_mul_subset _ _).trans (Finset.union_subset_union ?_ ?_)
+      · exact (Equiv.Perm.supportFinset_mul_subset _ _).trans (Finset.union_subset_union
           (support_swap_pair_subset σ a) (support_swap_pair_subset σ c))
-      · exact (Equiv.Perm.support_mul_le _ _).trans (Finset.union_subset_union
+      · exact (Equiv.Perm.supportFinset_mul_subset _ _).trans (Finset.union_subset_union
           (support_swap_pair_subset σ _) (support_swap_pair_subset σ _))
     refine (Finset.card_le_card hsub).trans ?_
     have h1 := Finset.card_union_le ({a, σ a} : Finset (Fin n)) {c, σ c}
@@ -99,9 +96,9 @@ theorem commute_doublePairSwap_of_hinv {n k : ℕ} {σ : Perm (Fin n)} (hσ : σ
     have h7 := Finset.card_le_two (a := r a) (b := σ (r a))
     omega
   have hn : 2 * k ≤ n := by
-    have := Finset.card_le_univ σ.support
+    have := Finset.card_le_univ σ.supportFinset
     simpa [hk] using this
-  have hfx := fixCount_add_support (swap a (σ a) * swap c (σ c) *
+  have hfx := KC.Sol5Q.fix_add_supp (swap a (σ a) * swap c (σ c) *
     (swap (r c) (σ (r c)) * swap (r a) (σ (r a))))
   have hE1 : swap a (σ a) * swap c (σ c) *
       (swap (r c) (σ (r c)) * swap (r a) (σ (r a))) = 1 := by
@@ -115,20 +112,20 @@ theorem commute_doublePairSwap_of_hinv {n k : ℕ} {σ : Perm (Fin n)} (hσ : σ
   exact h1.symm
 
 theorem apply_mem_pair_of_hinv {n k : ℕ} {σ : Perm (Fin n)} (hσ : σ * σ = 1)
-    (hk : σ.support.card = 2 * k) (hk6 : 6 ≤ k)
+    (hk : σ.supportFinset.card = 2 * k) (hk6 : 6 ≤ k)
     {R : Subgroup (Perm (Fin n))} (hRc : ∀ r ∈ R, r * σ = σ * r)
     (hRn : ∀ a c : Fin n, σ a ≠ a → σ c ≠ c → c ≠ a → c ≠ σ a → ∀ r ∈ R,
       (swap a (σ a) * swap c (σ c)) * r * (swap a (σ a) * swap c (σ c))⁻¹ ∈ R)
     (hinv : ∀ r ∈ R, r * r = 1 → r ≠ 1 → fixCount r ≤ 3)
     {r : Perm (Fin n)} (hr : r ∈ R) {a : Fin n} (ha : σ a ≠ a) : r a = a ∨ r a = σ a := by
-  have hσσ := perm_apply_apply_of_mul_self_eq_one hσ
+  have hσσ := sigma_sq_apply hσ
   have hrσ : ∀ x, r (σ x) = σ (r x) := fun x => by simpa using Perm.ext_iff.1 (hRc r hr) x
-  obtain ⟨c, hcmem, hcs⟩ : ∃ c, c ∈ σ.support ∧
+  obtain ⟨c, hcmem, hcs⟩ : ∃ c, c ∈ σ.supportFinset ∧
       c ∉ ({a, σ a, r a, σ (r a)} : Finset (Fin n)) := by
     apply Finset.exists_mem_notMem_of_card_lt_card
     have h4 : ({a, σ a, r a, σ (r a)} : Finset (Fin n)).card ≤ 4 := Finset.card_le_four
     omega
-  have hc : σ c ≠ c := Equiv.Perm.mem_support.1 hcmem
+  have hc : σ c ≠ c := Equiv.Perm.mem_supportFinset_iff.1 hcmem
   simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hcs
   obtain ⟨hca, hcσa, hcra, hcσra⟩ := hcs
   have hcomm := commute_doublePairSwap_of_hinv hσ hk hk6 hRc hRn hinv ha hc hca hcσa hr
@@ -145,13 +142,13 @@ theorem apply_mem_pair_of_hinv {n k : ℕ} {σ : Perm (Fin n)} (hσ : σ * σ = 
   exact ha (r.injective (by rw [hrσ, h1]))
 
 theorem eq_sigma_of_involution_of_hinv {n k : ℕ} {σ : Perm (Fin n)} (hσ : σ * σ = 1)
-    (hk : σ.support.card = 2 * k) (hk6 : 6 ≤ k)
+    (hk : σ.supportFinset.card = 2 * k) (hk6 : 6 ≤ k)
     {R : Subgroup (Perm (Fin n))} (hσR : σ ∈ R) (hRc : ∀ r ∈ R, r * σ = σ * r)
     (hRn : ∀ a c : Fin n, σ a ≠ a → σ c ≠ c → c ≠ a → c ≠ σ a → ∀ r ∈ R,
       (swap a (σ a) * swap c (σ c)) * r * (swap a (σ a) * swap c (σ c))⁻¹ ∈ R)
     (hinv : ∀ r ∈ R, r * r = 1 → r ≠ 1 → fixCount r ≤ 3)
     {ρ : Perm (Fin n)} (hρ : ρ ∈ R) (hρ2 : ρ * ρ = 1) (hρ1 : ρ ≠ 1) : ρ = σ := by
-  have hσσ := perm_apply_apply_of_mul_self_eq_one hσ
+  have hσσ := sigma_sq_apply hσ
   have hρσ : ∀ x, ρ (σ x) = σ (ρ x) := fun x => by simpa using Perm.ext_iff.1 (hRc ρ hρ) x
   have hτ : ρ * σ ∈ R := mul_mem hρ hσR
   have hτ2 : (ρ * σ) * (ρ * σ) = 1 := by
@@ -164,10 +161,10 @@ theorem eq_sigma_of_involution_of_hinv {n k : ℕ} {σ : Perm (Fin n)} (hσ : σ
     rw [eq_inv_of_mul_eq_one_left h, inv_eq_of_mul_eq_one_right hσ])
   have h1 := hinv ρ hρ hρ2 hρ1
   have h2 := hinv (ρ * σ) hτ hτ2 hτ1
-  have hcover : σ.support ⊆ (Finset.univ.filter fun i => ρ i = i) ∪
+  have hcover : σ.supportFinset ⊆ (Finset.univ.filter fun i => ρ i = i) ∪
       (Finset.univ.filter fun i => (ρ * σ) i = i) := by
     intro a ha
-    have ha' : σ a ≠ a := Equiv.Perm.mem_support.1 ha
+    have ha' : σ a ≠ a := Equiv.Perm.mem_supportFinset_iff.1 ha
     rcases apply_mem_pair_of_hinv hσ hk hk6 hRc hRn hinv hρ ha' with h | h
     · exact Finset.mem_union_left _ (by simpa using h)
     · refine Finset.mem_union_right _ (Finset.mem_filter.2 ⟨Finset.mem_univ _, ?_⟩)
@@ -179,13 +176,13 @@ theorem eq_sigma_of_involution_of_hinv {n k : ℕ} {σ : Perm (Fin n)} (hσ : σ
   omega
 
 theorem rbar_twoElts_of_ge_six {n k : ℕ} {σ : Perm (Fin n)} (hσ : σ * σ = 1)
-    (hk : σ.support.card = 2 * k) (hk6 : 6 ≤ k)
+    (hk : σ.supportFinset.card = 2 * k) (hk6 : 6 ≤ k)
     {R : Subgroup (Perm (Fin n))} (hσR : σ ∈ R) (hRc : ∀ r ∈ R, r * σ = σ * r)
     (hRn : ∀ a c : Fin n, σ a ≠ a → σ c ≠ c → c ≠ a → c ≠ σ a → ∀ r ∈ R,
       (swap a (σ a) * swap c (σ c)) * r * (swap a (σ a) * swap c (σ c))⁻¹ ∈ R)
     (hinv : ∀ r ∈ R, r * r = 1 → r ≠ 1 → fixCount r ≤ 3) :
     ∀ r ∈ R, (∃ j : ℕ, r ^ (2 ^ j) = 1) → r = 1 ∨ r = σ := by
-  have hσσ := perm_apply_apply_of_mul_self_eq_one hσ
+  have hσσ := sigma_sq_apply hσ
   have key : ∀ j : ℕ, ∀ r ∈ R, r ^ (2 ^ j) = 1 → r = 1 ∨ r = σ := by
     intro j
     induction j with
@@ -201,11 +198,11 @@ theorem rbar_twoElts_of_ge_six {n k : ℕ} {σ : Perm (Fin n)} (hσ : σ * σ = 
         · exact Or.inr (eq_sigma_of_involution_of_hinv hσ hk hk6 hσR hRc hRn hinv hr
             (by rwa [← sq]) hr1)
       · exfalso
-        have hpos : σ.support.Nonempty := by
+        have hpos : σ.supportFinset.Nonempty := by
           rw [← Finset.card_pos]
           omega
         obtain ⟨a, ha⟩ := hpos
-        have ha' : σ a ≠ a := Equiv.Perm.mem_support.1 ha
+        have ha' : σ a ≠ a := Equiv.Perm.mem_supportFinset_iff.1 ha
         have hrσ : ∀ x, r (σ x) = σ (r x) := fun x => by
           simpa using Perm.ext_iff.1 (hRc r hr) x
         have hrr : r (r a) = a := by

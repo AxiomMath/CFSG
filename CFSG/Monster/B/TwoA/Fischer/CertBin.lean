@@ -2,6 +2,8 @@ module
 
 public import CFSG.Monster.B.Dyadic.BinElim
 public import Certificates.Data.CFSGNative.MonsterB.BinaryRank
+import CFSG.Mathlib.Algebra.CharP.Two
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -17,25 +19,6 @@ theorem toVecD_eq_zero_iff {d x : ℕ} (hx : x < 2 ^ d) : toVecD d x = 0 ↔ x =
     exact toVecD_injective hx (Nat.two_pow_pos d) (h.trans (toVecD_zero d).symm)
   · rintro rfl
     exact toVecD_zero d
-
-theorem toVecD_one_shiftLeft (d : ℕ) (i : Fin d) : toVecD d (1 <<< (i : ℕ)) = Pi.single i 1 := by
-  funext j
-  rw [toVecD_apply, Nat.one_shiftLeft, Nat.testBit_two_pow, Pi.single_apply]
-  by_cases h : j = i
-  · subst h
-    simp
-  · have h' : (i : ℕ) ≠ j := fun e => h (Fin.ext e.symm)
-    simp [h, h']
-
-theorem ite_xor_zmod (X C : Bool) :
-    ((if X = true then (1 : ZMod 2) else 0) + if C = true then 1 else 0) =
-      if (X ^^ C) = true then 1 else 0 := by
-  cases X <;> cases C <;> decide
-
-theorem ite_and_zmod (a b : Bool) :
-    ((if a = true then (1 : ZMod 2) else 0) * if b = true then 1 else 0) =
-      if (a && b) = true then 1 else 0 := by
-  cases a <;> cases b <;> decide
 
 @[expose] def dotBit (d a b : ℕ) : Bool :=
   (List.range d).foldl (fun acc j => acc ^^ (a.testBit j && b.testBit j)) false
@@ -72,14 +55,9 @@ theorem pairwise_of_strictSorted : ∀ {l : List ℕ}, strictSorted l = true →
 theorem nodup_of_strictSorted {l : List ℕ} (h : strictSorted l = true) : l.Nodup :=
   (pairwise_of_strictSorted h).nodup
 
-theorem sum_map_range (f : ℕ → ℕ) :
-    ∀ n, ((List.range n).map f).sum = ∑ i ∈ Finset.range n, f i
-  | 0 => rfl
-  | n + 1 => by rw [List.sum_range_succ, Finset.sum_range_succ, sum_map_range f n]
-
 theorem card_filter_tableRank (d : ℕ) (T : Array ℕ) :
     (Finset.univ.filter fun p : Fin d => T[(p : ℕ)]! ≠ 0).card = tableRank d T := by
-  rw [tableRank, sum_map_range, Finset.card_filter,
+  rw [tableRank, list_sum_range, Finset.card_filter,
     Fin.sum_univ_eq_sum_range (fun p => if T[p]! ≠ 0 then 1 else 0) d]
   refine Finset.sum_congr rfl fun p _ => ?_
   by_cases hp : T[p]! = 0 <;> simp [hp]
@@ -190,7 +168,7 @@ theorem rank_eq_finrank_listSpan {m : Type*} [Fintype m] {d : ℕ}
     (A : Matrix m (Fin d) (ZMod 2)) (vs : List ℕ)
     (h : Set.range A.row = {w | ∃ v ∈ vs, toVecD d v = w}) :
     A.rank = Module.finrank (ZMod 2) (listSpan d vs) := by
-  rw [Matrix.rank_eq_finrank_span_row, h]
+  rw [← Matrix.finrank_span_range_row, h]
   rfl
 
 @[expose] def stackSubOne {ι : Type*} {d : ℕ} (M : ι → Matrix (Fin d) (Fin d) (ZMod 2)) :
@@ -249,7 +227,7 @@ theorem range_rowsMatrix {d : ℕ} {X : Array ℕ} (hX : X.size = d) :
 
 theorem rank_transpose_rowsMatrix {d : ℕ} {X : Array ℕ} (hX : X.size = d) :
     ((rowsMatrix d X)ᵀ).rank = Module.finrank (ZMod 2) (listSpan d X.toList) := by
-  rw [Matrix.rank_eq_finrank_span_cols, Matrix.col_transpose, range_rowsMatrix hX]
+  rw [← Matrix.finrank_span_range_col,Matrix.col_transpose, range_rowsMatrix hX]
   rfl
 
 theorem toVecD_of_lt {d k m : ℕ} (hm : m < 2 ^ k) (j : Fin d) (hj : k ≤ (j : ℕ)) :

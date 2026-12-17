@@ -2,6 +2,8 @@ module
 
 public import Mathlib.Tactic.LinearCombination
 public import CFSG.ClassicalInvolution.Q3.AE.E64
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -11,17 +13,6 @@ open CFSG.ClassicalInvolution.Q3.AE CFSG.ClassicalInvolution.Q3.AE.Wr
 
 variable {n : ℕ}
 
-theorem perm_comm_of_mkQ_comm {w k : Wr n} (h : mkQ n w * mkQ n k = mkQ n k * mkQ n w) :
-    w.perm * k.perm = k.perm * w.perm := by
-  rw [← map_mul, ← map_mul, mkQ_eq_iff] at h
-  have h1 : ((w * k)⁻¹ * (k * w)).perm = 1 := by
-    rcases h with h | h
-    · rw [h]; rfl
-    · rw [h]; rfl
-  rw [mul_perm, inv_perm, mul_perm, mul_perm] at h1
-  have h2 : (w.perm * k.perm)⁻¹ * (k.perm * w.perm) = 1 := h1
-  exact inv_mul_eq_one.mp h2
-
 theorem exists_mem_memAt_perm (α : Finset (Fin n)) (h : α.card = 4) (b : Bool) :
     ∀ d ∈ [d₁, d₂, d₃], ∃ k ∈ memAt α h b, k.perm = embedPerm (emb α h) d := by
   intro d hd
@@ -30,8 +21,6 @@ theorem exists_mem_memAt_perm (α : Finset (Fin n)) (h : α.card = 4) (b : Bool)
     exact ⟨embed (emb α h) a, ⟨a, ha, rfl⟩, by rw [embed_perm, hap]⟩
   · obtain ⟨a, ha, hap⟩ := exists_mem_kQ_perm d hd
     exact ⟨embed (emb α h) a, ⟨a, ha, rfl⟩, by rw [embed_perm, hap]⟩
-
-theorem d₁_ne : ∀ i : Fin 4, d₁ i ≠ i := by decide
 
 theorem stab_of_comm (ι : Fin 4 ↪ Fin n) (q : Equiv.Perm (Fin n))
     (hq : q * embedPerm ι d₁ = embedPerm ι d₁ * q) {x : Fin n} (hx : x ∈ Set.range ι) :
@@ -47,7 +36,7 @@ theorem perm_stab_of_comm {α : Finset (Fin n)} {h : α.card = 4} {b : Bool} {w 
     (hc : ∀ k ∈ memAt α h b, mkQ n w * mkQ n k = mkQ n k * mkQ n w) {x : Fin n} (hx : x ∈ α) :
     w.perm x ∈ α := by
   obtain ⟨k, hk, hkp⟩ := exists_mem_memAt_perm α h b d₁ (by simp)
-  have h1 := perm_comm_of_mkQ_comm (hc k hk)
+  have h1 := TwinPerp23.LemL.perm_comm_of_mkQ_comm (hc k hk)
   rw [hkp] at h1
   have := stab_of_comm (emb α h) w.perm h1 (x := x) (by rw [range_emb]; exact hx)
   rw [range_emb] at this
@@ -78,8 +67,6 @@ theorem e64_sep : ∀ x y : Fin 7, x ≠ y → ∃ ℓ ∈ fanoLines, x ∈ ℓ�
 
 theorem e29_sep : ∀ x y : Fin 8, x ≠ y → ∃ β ∈ affinePlanes, x ∈ β ∧ y ∉ β := by decide +kernel
 
-theorem e29_card : ∀ β ∈ affinePlanes, β.card = 4 := by decide +kernel
-
 end Models
 
 section Center
@@ -87,8 +74,6 @@ section Center
 variable {A : Subgroup (Equiv.Perm (Fin n))}
 
 theorem exists_zero_zero : ∀ i : Fin 4, i = 0 ∨ ∃ d ∈ [d₁, d₂, d₃], d 0 = i := by decide
-
-theorem zmod_two_eq_of_add : ∀ a b : ZMod 2, a + b = 0 → a = b := by decide
 
 theorem zmod_two_cases : ∀ a : ZMod 2, a = 0 ∨ a = 1 := by decide
 
@@ -135,11 +120,11 @@ theorem center_eq_bot_of_members {𝒜 : Set (Finset (Fin n))} (hn : 5 ≤ n)
         simp only [Equiv.Perm.inv_def, Equiv.symm_symm, Equiv.symm_apply_apply]
         have e : (Equiv.symm (1 : Equiv.Perm (Fin n))) (k.perm y) = k.perm y := rfl
         rw [e]
-        have := zmod_two_add_self (k.vec (k.perm y))
+        have := zmod2_add_self (k.vec (k.perm y))
         linear_combination this
       have h0 : ((w * k)⁻¹ * (k * w)).vec x₀ = 0 := by
         rw [hvec, (hsupp x₀ hx₀').2]
-        exact zmod_two_add_self _
+        exact zmod2_add_self _
       have h1' : (w * k)⁻¹ * (k * w) = 1 := by
         rcases h1 with h1 | h1
         · exact h1
@@ -213,7 +198,7 @@ theorem center_e64 (hmem : ∀ β ∈ e64Sets, ∀ hβ : β.card = 4, ∀ b, mem
 theorem center_e29 (hmem : ∀ β ∈ e29Sets, ∀ hβ : β.card = 4, ∀ b, memBar β hβ b ≤ e29Sub) :
     Subgroup.center ↥e29Sub = ⊥ :=
   center_eq_bot_of_members (A := agl32) (𝒜 := e29Sets) (by norm_num)
-    (fun x y hxy => e29_sep x y hxy) (fun β hβ => e29_card β hβ)
+    (fun x y hxy => e29_sep x y hxy) (fun β hβ => Sec13.dewh_card_affinePlane β hβ)
     (fun v hv => e29_conn v hv) hmem
 
 theorem center_e64' {H : Subgroup (AEQ 7)} (hH : H = e64Sub)

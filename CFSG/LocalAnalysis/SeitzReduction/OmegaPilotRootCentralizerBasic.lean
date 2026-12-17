@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotNotLongRootBasic
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotAutUBasic
+import Mathlib.Tactic.LinearCombination
 
 public section
 
@@ -202,17 +203,10 @@ theorem conj_mem_rootRadical (h₁₂ : P₁.Orth P₂) {m g : V ≃ₗ[K] V}
       LinearEquiv.apply_inv_apply', map_smul, map_smul, hm1, hm2]
     module
 
-theorem commute_of_apply_eq {g : V ≃ₗ[K] V} (hgO : g ∈ TauCeti.QuadraticMap.orthogonalGroup Q)
-    {u w : V} (hu : g u = u) (hw : g w = w) : g * eichler Q u w = eichler Q u w * g := by
-  have h := eichler_conj hgO u w
-  rw [hu, hw] at h
-  calc g * eichler Q u w = g * eichler Q u w * g⁻¹ * g := by group
-    _ = eichler Q u w * g := by rw [h]
-
 theorem rootRadical_le_centralizer :
     rootRadical Q P₁ P₂ ≤ centralizer {eichler Q P₁.e P₂.e} := by
   rintro g ⟨hgO, hg1, hg2, -⟩
-  exact mem_centralizer_singleton_iff.mpr (commute_of_apply_eq hgO hg1 hg2)
+  exact mem_centralizer_singleton_iff.mpr (eichler_commute_of_apply_eq hgO hg1 hg2)
 
 end Radical
 
@@ -231,8 +225,8 @@ theorem rootLevi_le_centralizer :
 theorem mem_rootLevi_of_fix {g : V ≃ₗ[K] V} (hgO : g ∈ TauCeti.QuadraticMap.orthogonalGroup Q)
     (he₁ : g P₁.e = P₁.e) (hf₁ : g P₁.f = P₁.f) (he₂ : g P₂.e = P₂.e) (hf₂ : g P₂.f = P₂.f) :
     g ∈ rootLevi Q P₁ P₂ :=
-  ⟨⟨hgO, mem_centralizer_singleton_iff.mpr (commute_of_apply_eq hgO he₁ he₂)⟩,
-    mem_centralizer_singleton_iff.mpr (commute_of_apply_eq hgO hf₁ hf₂)⟩
+  ⟨⟨hgO, mem_centralizer_singleton_iff.mpr (eichler_commute_of_apply_eq hgO he₁ he₂)⟩,
+    mem_centralizer_singleton_iff.mpr (eichler_commute_of_apply_eq hgO hf₁ hf₂)⟩
 
 theorem eichler_smul_f_mem_rootLevi (h₁₂ : P₁.Orth P₂) (t : K) :
     eichler Q P₁.e (t • P₂.f) ∈ rootLevi Q P₁ P₂ := by
@@ -513,7 +507,7 @@ theorem mem_sup_of_commute (H : Subgroup (V ≃ₗ[K] V))
   have hg''H : q⁻¹ * (m⁻¹ * g) ∈ H := mul_mem (inv_mem hq.2) (mul_mem (inv_mem hm.2) hgH)
   have e : g = m * (q * (q⁻¹ * (m⁻¹ * g))) := by group
   rw [e]
-  exact mul_mem (mem_sup_right hm) (mul_mem (mem_sup_left hq) (mem_sup_right ⟨hg'', hg''H⟩))
+  exact mul_mem (Subgroup.mem_sup_right hm) (mul_mem (Subgroup.mem_sup_left hq) (Subgroup.mem_sup_right ⟨hg'', hg''H⟩))
 
 end Factor
 

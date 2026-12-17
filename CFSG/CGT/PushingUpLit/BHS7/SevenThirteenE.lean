@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.BHS7.OffenderModule
 public import CFSG.CGT.PushingUpLit.BHS5.FiveSixAsm
 public import CFSG.CGT.PushingUpLit.BHS.FourSymI
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -59,8 +60,8 @@ theorem isMaxElemAbelian_inf_centralizer_sup [Finite Γ] {T A W : Subgroup Γ}
   have hcomm : ∀ x ∈ A₀, ∀ y ∈ W, x * y = y * x := fun x hx y hy =>
     (Subgroup.mem_centralizer_iff.mp hx.2 y hy).symm
   have hel : IsElemAbelian 2 (A₀ ⊔ W) :=
-    isElemAbelian_sup' (isElemAbelian_mono' hA.2.1 hA₀A) hWe hcomm
-  have hcard := card_sup_mul_card_inf' hcomm
+    isElemAbelian_sup' (LocalAnalysis.EvenBN.Tits.N.P2b.elemAb_mono hA.2.1 hA₀A) hWe hcomm
+  have hcard := card_sup_mul_card_inf_of_forall_commute hcomm
   have hrA := Subgroup.relIndex_mul_card A₀ A
   rw [inf_of_le_left hA₀A] at hrA
   have hrW := Subgroup.relIndex_mul_card (W ⊓ Subgroup.centralizer (A : Set Γ)) W
@@ -68,7 +69,7 @@ theorem isMaxElemAbelian_inf_centralizer_sup [Finite Γ] {T A W : Subgroup Γ}
   have hle : A₀ ⊓ W ≤ W ⊓ Subgroup.centralizer (A : Set Γ) := by
     intro x hx
     refine ⟨hx.2, Subgroup.mem_centralizer_iff.mpr fun a ha => ?_⟩
-    exact (isElemAbelian_comm' hA.2.1 hx.1.1 ha).symm
+    exact (LocalAnalysis.RankThreeTheoremC.parity_comm hA.2.1 hx.1.1 ha).symm
   have hpos : 0 < Nat.card ↥(A₀ ⊓ W) := Nat.card_pos
   have h1 : Nat.card ↥A ≤ Nat.card ↥(A₀ ⊔ W) := by
     refine Nat.le_of_mul_le_mul_right ?_ hpos

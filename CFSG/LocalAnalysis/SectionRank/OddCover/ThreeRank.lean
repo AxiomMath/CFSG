@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SectionRank.OddCover.DegreeThree
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -164,12 +165,6 @@ theorem card_le_of_le_torus3_of_comm_cyc [Finite K] {M : Subgroup Kˣ}
     _ ≤ 3 * 3 := Nat.mul_le_mul (card_rootsOfUnity K 3) (card_rootsOfUnity K 3)
     _ = 9 := by norm_num
 
-theorem scalar_commute (c : Kˣ) (g : GL (Fin 3) K) :
-    Commute (Matrix.GeneralLinearGroup.scalar (Fin 3) c) g :=
-  Units.ext (by
-    rw [Units.val_mul, Units.val_mul, GeneralLinearGroup.coe_scalar]
-    exact (Matrix.scalar_commute (c : K) (fun _ => Commute.all _ _) _).eq)
-
 theorem card_le_of_le_torus3_sup_cyc [Finite K] (M : Subgroup Kˣ) {E : Subgroup (GL (Fin 3) K)}
     (hE : E ≤ torus3 M ⊔ Subgroup.zpowers (cycGL : GL (Fin 3) K))
     (hcomm : ∀ x ∈ E, ∀ y ∈ E, ∃ c : Kˣ, ⁅x, y⁆ = Matrix.GeneralLinearGroup.scalar (Fin 3) c)
@@ -177,7 +172,7 @@ theorem card_le_of_le_torus3_sup_cyc [Finite K] (M : Subgroup Kˣ) {E : Subgroup
     Nat.card E ≤ 27 := by
   by_cases hET : E ≤ torus3 M
   · exact card_le_of_le_torus3_of_cube hET hcube
-  obtain ⟨x, hxE, hxT⟩ := IsConcreteLE.not_le_iff_exists.1 hET
+  obtain ⟨x, hxE, hxT⟩ := not_le_iff_exists_mem_notMem.1 hET
   obtain ⟨t, ht, j, hj, rfl⟩ := exists_mem_torus3_mul_cyc M (hE hxE)
   have hj0 : j ≠ 0 := by
     rintro rfl
@@ -289,7 +284,7 @@ theorem three_pRank_statedProj_le_two [Finite K] {H : Subgroup (GL (Fin 3) K)}
     rw [show ⁅((g⁻¹ * x * g⁻¹⁻¹ : H) : GL (Fin 3) K), ((g⁻¹ * y * g⁻¹⁻¹ : H) : GL (Fin 3) K)⁆ =
         (g⁻¹ : GL (Fin 3) K) * ((⁅x, y⁆ : H) : GL (Fin 3) K) * (g : GL (Fin 3) K) by
       simp only [Subgroup.coe_mul, Subgroup.coe_inv, inv_inv, commutatorElement_def]; group,
-      hc, ← (scalar_commute c ((g : GL (Fin 3) K)⁻¹)).eq]
+      hc, ← (commute_scalar_left c ((g : GL (Fin 3) K)⁻¹)).eq]
     group
   have hcubeG : ∀ x ∈ EG, ∃ c : Kˣ, x ^ 3 = Matrix.GeneralLinearGroup.scalar (Fin 3) c := by
     rintro _ ⟨_, ⟨x, hx, rfl⟩, rfl⟩
@@ -299,7 +294,7 @@ theorem three_pRank_statedProj_le_two [Finite K] {H : Subgroup (GL (Fin 3) K)}
     rw [show ((g⁻¹ * x * g⁻¹⁻¹ : H) : GL (Fin 3) K) ^ 3 =
         (g⁻¹ : GL (Fin 3) K) * ((x ^ 3 : H) : GL (Fin 3) K) * (g : GL (Fin 3) K) by
       rw [← Subgroup.coe_pow, conj_pow, inv_inv]; rfl,
-      hc, ← (scalar_commute c ((g : GL (Fin 3) K)⁻¹)).eq]
+      hc, ← (commute_scalar_left c ((g : GL (Fin 3) K)⁻¹)).eq]
     group
   have h27 := card_le_of_le_torus3_sup_cyc M hEGN hcommG hcubeG
   rw [hEGdef, Subgroup.card_map_of_injective H.subtype_injective, hE'def,

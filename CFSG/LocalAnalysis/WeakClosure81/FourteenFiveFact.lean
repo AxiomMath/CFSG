@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.FourteenFiveAxis
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -16,32 +18,6 @@ variable {G : Type} [Group G] [Finite G]
 namespace FourteenFive
 
 variable {n : ℕ} {M V₀ V : Subgroup G} {g : G}
-
-omit [Finite G] in
-private theorem mem_zpowers_eq_one_or_self {v y : G} (h2 : v * v = 1)
-    (hy : y ∈ Subgroup.zpowers v) : y = 1 ∨ y = v := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-  have hv2 : v ^ (2 : ℤ) = 1 := by
-    rw [show (2 : ℤ) = ((2 : ℕ) : ℤ) by norm_num, zpow_natCast, pow_two]
-    exact h2
-  rcases Int.even_or_odd' k with ⟨j, hk | hk⟩
-  · left
-    rw [hk, zpow_mul, hv2, one_zpow]
-  · right
-    rw [hk, zpow_add, zpow_mul, hv2, one_zpow, one_mul, zpow_one]
-
-omit [Finite G] in
-private theorem exists_mul_of_mem_sup_of_isMulCommutative {H K L : Subgroup G}
-    [IsMulCommutative L] (hH : H ≤ L) (hK : K ≤ L) {x : G} (hx : x ∈ H ⊔ K) :
-    ∃ y ∈ H, ∃ z ∈ K, y * z = x := by
-  have hxL : x ∈ L := (sup_le hH hK) hx
-  have hx' : (⟨x, hxL⟩ : ↥L) ∈ H.subgroupOf L ⊔ K.subgroupOf L := by
-    rw [← Subgroup.subgroupOf_sup hH hK]
-    exact Subgroup.mem_subgroupOf.2 hx
-  rw [Subgroup.mem_sup_of_normal_right] at hx'
-  obtain ⟨y, hy, z, hz, hyz⟩ := hx'
-  exact ⟨(y : G), Subgroup.mem_subgroupOf.1 hy, (z : G), Subgroup.mem_subgroupOf.1 hz,
-    by simpa using congrArg Subtype.val hyz⟩
 
 section Certified
 
@@ -71,7 +47,7 @@ theorem exists_mul_mem_normalizer_F (h15 : Hyp15 M V₀ V) (h : Hyp65 n M V₀ V
     rw [Subgroup.eq_bot_iff_forall]
     intro y hy
     obtain ⟨hyD, hyz⟩ := Subgroup.mem_inf.1 hy
-    rcases mem_zpowers_eq_one_or_self hV₂self hyz with h1 | h1
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hV₂self hyz with h1 | h1
     · exact h1
     · exact absurd (h1 ▸ hyD) hv₂D
   have hV₁₂ : Z0Of M V₀ g ⊔ Subgroup.zpowers v₂ = V₀ := by
@@ -119,7 +95,7 @@ theorem exists_mul_mem_normalizer_F (h15 : Hyp15 M V₀ V) (h : Hyp65 n M V₀ V
         FourteenTwo.InducesTransvection V I z a := by
     intro z hz
     obtain ⟨a, haP, haT, haV⟩ := haxis z hz
-    have haM : a ∈ M := cTilde_le_M M V₀ V (Subgroup.mem_inf.1 haP).1
+    have haM : a ∈ M := UniquenessCase.PartTwo.c8_cTilde_le M V₀ V (Subgroup.mem_inf.1 haP).1
     exact ⟨a, ⟨haP, hD haM, haV⟩, haT⟩
   have hprod := FourteenTwo.fourteen_two_product (M := M) (V₀ := V₀)
     (V₁ := Z0Of M V₀ g) (V₂ := Subgroup.zpowers v₂) (V := V)
@@ -199,14 +175,14 @@ theorem exists_mem_normalizer_F_iff (h15 : Hyp15 M V₀ V) (h : Hyp65 n M V₀ V
     ∃ y ∈ F11.CTilde M V₀ V ⊓ normalizer ((NOf M V g ⊔ zpowers v₂ : Subgroup G) : Set G),
       ∀ v ∈ V, (y * v * y⁻¹ * v⁻¹ ∈ Z0Of M V₀ g ↔ x * v * x⁻¹ * v⁻¹ ∈ Z0Of M V₀ g) := by
   obtain ⟨a, haCT, haV, y, hy, hxy⟩ :=
-    exists_mul_mem_normalizer_F h15 h hV₀K hn hD hv₂ hv₂D x (cTilde_le_M M V₀ V hx)
+    exists_mul_mem_normalizer_F h15 h hV₀K hn hD hv₂ hv₂D x (UniquenessCase.PartTwo.c8_cTilde_le M V₀ V hx)
   have hy_eq : y = a⁻¹ * x := by rw [hxy]; group
   have hyCT : y ∈ F11.CTilde M V₀ V := by
     rw [hy_eq]
     exact (F11.CTilde M V₀ V).mul_mem ((F11.CTilde M V₀ V).inv_mem haCT) hx
   refine ⟨y, Subgroup.mem_inf.2 ⟨hyCT, (Subgroup.mem_inf.1 hy).2⟩, ?_⟩
   have haD : a ∈ Subgroup.normalizer (Z0Of M V₀ g : Set G) :=
-    hD (cTilde_le_M M V₀ V haCT)
+    hD (UniquenessCase.PartTwo.c8_cTilde_le M V₀ V haCT)
   have hconjD : ∀ w : G, a⁻¹ * w * a ∈ Z0Of M V₀ g ↔ w ∈ Z0Of M V₀ g := by
     intro w
     have h' := Subgroup.mem_normalizer_iff.1 (Subgroup.inv_mem _ haD) w

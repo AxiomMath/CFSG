@@ -40,7 +40,7 @@ theorem m24_eps_data : ∃ F : Subgroup NativeSporadic.M24,
     rw [hf, h]
     group
   have hfy3 : f ^ 3 = 1 := by rw [hf, conj_pow, hy3]; group
-  have hfs := not_mem_zpowers_of_ne hy3 hf1 hf2 hf3
+  have hfs := Sporadic.Recognition.LyonsSims.notMem_zpowers hy3 hf1 hf2 hf3
   obtain ⟨hE, hE9⟩ := e9_of_commute hy3 hy1 hfy3 hc.symm hfs
   obtain ⟨hn, hns⟩ := move_of_conj hfs rfl hnf
   refine ⟨Subgroup.zpowers m24y ⊔ Subgroup.zpowers f, ?_, hE, hE9,

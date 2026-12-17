@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.KGFactC31FrameCheck
 public import CFSG.Quasithin.Vol2.KGFactC31Hat
 public import CFSG.Quasithin.Vol2.KGFactC31Gen
+import CFSG.Batteries.Data.List.Basic
 
 public section
 
@@ -24,7 +25,7 @@ theorem inSpan_iff (hn : n < 2 ^ 32) {bs : List Table} {gs : List (Equiv.Perm (F
     inSpan n bs T = true ↔ ∃ c, g = eElt gs.get c := by
   have hbs' : List.Forall₂ (Rep n) bs (List.ofFn gs.get) := by rw [List.ofFn_get]; exact hbs
   exact mem_spanTabs_iff hn hbs' (f := tblEq n T) (P := fun u => g = u)
-    fun U u hU => tblEq_iff_eq hT hU
+    fun U u hU => KS.Tbl.tblEq_iff_eq hT hU
 
 theorem mem_closure_of_span {gs : List (Equiv.Perm (Fin n))} (c : Fin gs.length → ZMod 2) :
     eElt gs.get c ∈ Subgroup.closure {g | g ∈ gs} :=
@@ -54,10 +55,10 @@ theorem elabOK_of (hn : n < 2 ^ 32) {bs : List Table} {gs : List (Equiv.Perm (Fi
   rw [Bool.and_eq_true, List.all_eq_true, List.all_eq_true]
   refine ⟨fun b hb => ?_, fun b hb => List.all_eq_true.mpr fun c hc => ?_⟩
   · obtain ⟨g, hg, hbg⟩ := exists_rep_of_mem hbs hb
-    exact (tblEq_iff_eq (Rep.compT hbg hbg) (Rep.idT hn)).mpr (hsq g hg)
+    exact (KS.Tbl.tblEq_iff_eq (Rep.compT hbg hbg) (Rep.idT hn)).mpr (hsq g hg)
   · obtain ⟨g, hg, hbg⟩ := exists_rep_of_mem hbs hb
     obtain ⟨h, hh, hch⟩ := exists_rep_of_mem hbs hc
-    exact (tblEq_iff_eq (Rep.compT hbg hch) (Rep.compT hch hbg)).mpr (hcomm g hg h hh)
+    exact (KS.Tbl.tblEq_iff_eq (Rep.compT hbg hch) (Rep.compT hch hbg)).mpr (hcomm g hg h hh)
 
 theorem closure_frame_eq {m : ℕ} (hm : 0 < m) {xg v : Equiv.Perm (Fin n)} (hxm : xg ^ m = 1)
     (ug : List (Equiv.Perm (Fin n))) :
@@ -147,7 +148,7 @@ theorem blocksOK_spec {bl : List (List ℕ)} (hbl : bl.length = k)
   rw [List.all_eq_true] at h2
   have h3 := h2 p.val hp
   rw [List.contains_iff_mem] at h3
-  rwa [rep_apply hT p] at h3
+  rwa [GH74.GLS.Stage2.Signalizer.Odd87.ap_eq_of_rep hT p] at h3
 
 theorem mem_blockStab_of_blocksOK (hBi : Function.Injective B) {bl : List (List ℕ)}
     (hbl : bl.length = k) (hB : ∀ i : Fin k, ∀ p : Fin n, p ∈ B i ↔ p.val ∈ bl.getD i [])
@@ -173,7 +174,7 @@ theorem fixesBlocks_iff {bl : List (List ℕ)} (hbl : bl.length = k)
     · obtain ⟨p, hp, rfl⟩ := Finset.mem_image.mp hq
       rw [hB, List.getD_eq_getElem _ _ hi] at hp ⊢
       have h2 := List.all_eq_true.mp (h (bl[i.val]'hi) (List.getElem_mem hi)) p.val hp
-      rw [List.contains_iff_mem, rep_apply hT p] at h2
+      rw [List.contains_iff_mem, GH74.GLS.Stage2.Signalizer.Odd87.ap_eq_of_rep hT p] at h2
       exact h2
     · rw [Finset.card_image_of_injective _ g.injective]
   · intro h T' hT'
@@ -189,7 +190,7 @@ theorem fixesBlocks_iff {bl : List (List ℕ)} (hbl : bl.length = k)
       rw [← h ⟨j, hjk⟩]
       exact Finset.mem_image_of_mem g hmem
     rw [hB, List.getD_eq_getElem _ _ hj] at h1
-    rw [List.contains_iff_mem, show p = (⟨p, hpn⟩ : Fin n).val from rfl, rep_apply hT]
+    rw [List.contains_iff_mem, show p = (⟨p, hpn⟩ : Fin n).val from rfl, GH74.GLS.Stage2.Signalizer.Odd87.ap_eq_of_rep hT]
     exact h1
 
 end Blocks

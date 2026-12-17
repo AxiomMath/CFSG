@@ -93,6 +93,9 @@ public import CFSG.RankThree.Lattice.SteinbergBIE6OrderThreeTools
 public import CFSG.RankThree.Lattice.SteinbergBIE6Qplus
 public import CFSG.RankThree.PartOne.KE.E8D4Family
 public import CFSG.RankThree.PartOne.S9.OddCore.RecognitionBasic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -152,7 +155,7 @@ theorem elemAb {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {z : Fin 3 �
 theorem comm_B {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {z : Fin 3 → G}
     {Lc T : Fin 3 → Subgroup G} {χ : Fin 3 → (B →* Multiplicative (ZMod 3))} {X Xk : Subgroup G}
     (h : O1pTriple B Bs z Lc T χ X Xk) {a b : G} (ha : a ∈ B) (hb : b ∈ B) : a * b = b * a :=
-  elemAbelian_comm h.elemAb ha hb
+  LocalAnalysis.RankThreeUC.S15.tiPair_comm h.elemAb ha hb
 
 theorem B_le_cent {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {z : Fin 3 → G}
     {Lc T : Fin 3 → Subgroup G} {χ : Fin 3 → (B →* Multiplicative (ZMod 3))} {X Xk : Subgroup G}
@@ -316,7 +319,7 @@ theorem X_quasi {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {z : Fin 3 �
     {Lc T : Fin 3 → Subgroup G} {χ : Fin 3 → (B →* Multiplicative (ZMod 3))} {X Xk : Subgroup G}
     (h : O1pTriple B Bs z Lc T χ X Xk) : CFSG.Open.IsQuasisimple X := by
   have := h.X_simple
-  exact CFSG.GH74.GLS.PU3.Thm5.isQuasisimple_of_simple h.X_noncomm
+  exact HardMathSupport.Solomon.Coordinator.b3Lie_isQuasisimple_of_simple h.X_noncomm
 
 theorem X_perfect {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {z : Fin 3 → G}
     {Lc T : Fin 3 → Subgroup G} {χ : Fin 3 → (B →* Multiplicative (ZMod 3))} {X Xk : Subgroup G}
@@ -409,7 +412,7 @@ theorem X_normal {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {z : Fin 3 
     have hz : z 1 = (z 0 * (z 1)⁻¹)⁻¹ * z 0 := by group
     rw [cent_symm1 h, hz]
     exact mul_mem (inv_mem ((cent_symm1 h).1 (mem_inf.1 hg).2)) ((cent_symm1 h).1 (mem_inf.1 hg).1)
-  apply mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall
   intro y hy
   set H := Lc 0 ⊓ centralizer ({z 1} : Set G)
   have hH : H.map (MulAut.conj g).toMonoidHom ≤ H := by
@@ -627,7 +630,7 @@ theorem not_small_X {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {z : Fin
   · rw [IOneOrthEnd.card_of_isU42 hU] at h11
     omega
   · obtain ⟨e⟩ := hA
-    rw [Nat.card_congr e.toEquiv, IOneOrthEnd.card_alternatingGroup_six] at h11
+    rw [Nat.card_congr e.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at h11
     omega
 
 theorem stdSub {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {z : Fin 3 → G}

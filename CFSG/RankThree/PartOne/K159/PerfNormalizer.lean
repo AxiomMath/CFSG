@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.K159.InnLayerRows
 public import CFSG.RankThree.PartOne.S12.ModelTransport
+import CFSG.Open.PGLModelStated
 
 public section
 
@@ -18,16 +19,16 @@ variable (K : Type) [Field K]
 
 noncomputable def statedProjSLEquiv (n : ℕ) : StatedProj (StatedSL n K) ≃* projSL n K :=
   statedProjEquivOfGLEquiv (MulEquiv.refl (GL (Fin n) K)) (by simp) (by simp)
-    (projImage_statedSL_eq_projSL n K)
+    (PGLModel.projImage_statedSL n K)
 
 noncomputable def statedProjSpEquiv (n : ℕ) : StatedProj (StatedSp n K) ≃* projSp n K :=
   statedProjEquivOfGLEquiv (MulEquiv.refl (GL (Fin n ⊕ Fin n) K)) (by simp) (by simp)
-    (projImage_statedSp_eq_projSp n K)
+    (PGLModel.projImage_statedSp n K)
 
 noncomputable def statedProjOmegaMinusEquiv (n : ℕ) (b c : K) :
     StatedProj (StatedOmega (StatedQuadMinus n K b c)) ≃* projOmegaMinus (n - 1) K b c :=
   statedProjEquivOfGLEquiv (MulEquiv.refl (GL (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) K)) (by simp)
-    (by simp) (projImage_statedOmegaMinus_eq_projOmegaMinus n K b c)
+    (by simp) (PGLModel.projImage_statedOmegaMinus n K b c)
 
 end Stated
 

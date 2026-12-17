@@ -2,6 +2,8 @@ module
 
 public import CFSG.LieType.SeitzGeneration.RootPairOrthSplit
 public import CFSG.ClassicalGroups.Orthogonal.RootCenters
+import CFSG.Mathlib.Algebra.Ring.Action.Rat
+import CFSG.Mathlib.Data.Finset.Card
 
 public section
 
@@ -82,10 +84,6 @@ theorem rootLine_map (hH : H ≤ TauCeti.QuadraticMap.orthogonalGroup Q) {p : Fi
 @[expose] def CoordEichler (S : SplitCoord Q) : Prop :=
   ∀ u v : Fin d, v ≠ S.star u → eichler Q (Pi.single u 1 : Fin d → K) (Pi.single v 1) ∈ H
 
-theorem single_ne_zero (p : Fin d) : (Pi.single p 1 : Fin d → K) ≠ 0 := fun h => by
-  have := congrFun h p
-  simp at this
-
 theorem single_mem_rootLine (S : SplitCoord Q) (p : Fin d) :
     (Pi.single p 1 : Fin d → K) ∈ rootLine Q H p := by
   refine ⟨polar_self_eq_zero (S.Q_single p), fun t => ?_⟩
@@ -136,7 +134,7 @@ theorem SplitCoord.rootLine_all (hd : 5 < d) (hH : H ≤ TauCeti.QuadraticMap.or
       have := hqR.1
       rw [S.polar_single_single, h] at this
       simp at this
-    obtain ⟨c', hc'⟩ := Fin.exists_notMem ({p, S.star p, q, S.star q} : Finset (Fin d))
+    obtain ⟨c', hc'⟩ := exists_notMem_of_card_lt ({p, S.star p, q, S.star q} : Finset (Fin d))
       (lt_of_le_of_lt Finset.card_le_four (by omega))
     simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hc'
     have hc'R := S.coord_mem_rootLine H hH hb hqp hc'.2.1 hc'.2.2.1 hc'.2.2.2 hqR
@@ -152,7 +150,7 @@ theorem SplitCoord.isRootCenter_coord (hd : 5 < d)
     (hH : H ≤ TauCeti.QuadraticMap.orthogonalGroup Q) (hb : CoordEichler H S) {p q : Fin d}
     (hqp : q ≠ p) (hqR : (Pi.single q 1 : Fin d → K) ∈ rootLine Q H p) :
     IsRootCenter Q H (Pi.single p 1 : Fin d → K) := by
-  refine ⟨single_ne_zero p, S.Q_single p, fun w hw => ?_⟩
+  refine ⟨single_one_ne_zero p, S.Q_single p, fun w hw => ?_⟩
   have hwR : w ∈ rootLine Q H p := by
     have hw0 : w (S.star p) = 0 := (S.polar_single p w).symm.trans hw
     have : w = ∑ c, w c • (Pi.single c 1 : Fin d → K) := by
@@ -199,7 +197,7 @@ theorem SplitCoord.elementaryGroup_le_of_rootLine (hd : 5 < d)
     (hqp : q ≠ p) (hqR : (Pi.single q 1 : Fin d → K) ∈ rootLine Q H p) :
     elementaryGroup Q ≤ H := by
   have he := S.isRootCenter_coord H hd hH hb hqp hqR
-  obtain ⟨j, hj⟩ := Fin.exists_notMem ({p, S.star p} : Finset (Fin d))
+  obtain ⟨j, hj⟩ := exists_notMem_of_card_lt ({p, S.star p} : Finset (Fin d))
     (lt_of_le_of_lt Finset.card_le_two (by omega))
   simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hj
   obtain ⟨h₁, hh₁, e₁⟩ := S.exists_move H hb hj.1 hj.2

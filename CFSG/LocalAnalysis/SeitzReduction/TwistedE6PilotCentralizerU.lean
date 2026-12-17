@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotCentralizerUDescen
 public import CFSG.Timmesfeld.Orders.ExceptionalTwistedUnipotent
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotCentralizerT
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotCentralizerUBasic
+import CFSG.FeitThompson.Local.CriticalRegularComplementFixedPoints
 
 public section
 
@@ -80,8 +81,8 @@ theorem perfectCore_centralizer_stdRepC_one_le [CharP K 2] (_hf : 1 ≤ f)
     exact mul_mem (inv_mem hqC) g.2
   have e : g = ⟨q, hqC⟩ * ⟨l, hlC⟩ := Subtype.ext hgql
   rw [e]
-  exact mul_mem (mem_sup_left (mem_subgroupOf.2 ⟨hq, hqC⟩))
-    (mem_sup_right (mem_subgroupOf.2 ⟨hl, hlC⟩))
+  exact mul_mem (Subgroup.mem_sup_left (mem_subgroupOf.2 ⟨hq, hqC⟩))
+    (Subgroup.mem_sup_right (mem_subgroupOf.2 ⟨hl, hlC⟩))
 
 end Core
 
@@ -109,7 +110,7 @@ theorem isCoreLeviDecomp_stdRepC_one [CharP K 2] (hf : 1 ≤ f) (hk : Nat.card k
     rw [map_commutator, subgroupOf_map_subtype, inf_of_le_left hLC,
       Subgroup.isPerfect_iff.1 (isPerfect_uLevi hf hk hK hσ)]
   have hQ2 : IsPGroup 2 ((uRadical σ).subgroupOf (graphFixedRootGroup TwistTag.E6 K σ)) :=
-    F4Pilot.isPGroup_subgroupOf_of_le hQC
+    FeitThompson.isPGroup_subgroupOf hQC
       (((parabolic_root_radical_Levi_factors .E6 K E6Pilot.nodes16).2.2.2.2.2.2.2.2.2.2.2.2
         2).2.1.to_le inf_le_left)
   have hLN : (uLevi σ).subgroupOf (graphFixedRootGroup TwistTag.E6 K σ) ≤
@@ -160,7 +161,7 @@ theorem isCoreLeviDecomp_stdRepC_one [CharP K 2] (hf : 1 ≤ f) (hk : Nat.card k
 theorem lieModel_uLevi_subgroupOf (hf : 1 ≤ f) (hk : Nat.card k = 2 ^ f)
     (hK : Nat.card K = (2 ^ f) ^ 2) {σ : K →+* K} (hσ : ∀ c, σ c = c ^ 2 ^ f) :
     LieModel ((uLevi σ).subgroupOf (graphFixedRootGroup TwistTag.E6 K σ)) .PSp 3 2 f :=
-  CFSG.LieType.CurtisTits.lieModel_of_mulEquiv
+  LieModel.of_mulEquiv
     (subgroupOfEquivOfLe (inf_le_right : uLevi σ ≤ graphFixedRootGroup TwistTag.E6 K σ)).symm
     (lieModel_uLevi hf hk hK hσ)
 
@@ -211,8 +212,8 @@ theorem thetaRankOneGroup_le_map_relWordUX [CharP K 2] {k : Type} [Field k] (ι 
   have hfix : rootUX ∈ E6Pilot.yFixedRootsAS := ⟨hX, h9, h10⟩
   have hfix' : -rootUX ∈ E6Pilot.yFixedRootsAS := by
     refine ⟨CFSG.LieType.Chevalley.IsRoot.neg hX, ?_, ?_⟩
-    · rw [iform_neg_left, h9, neg_zero]
-    · rw [iform_neg_left, h10, neg_zero]
+    · rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst, h9, neg_zero]
+    · rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst, h10, neg_zero]
   refine sup_le ((closure_le _).2 ?_) ((closure_le _).2 ?_)
   · rintro _ ⟨c, rfl⟩
     exact pinnedX_mem_map_relWeyl relWordUX hX h1

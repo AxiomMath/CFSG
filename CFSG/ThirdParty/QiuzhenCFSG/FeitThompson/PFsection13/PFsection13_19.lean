@@ -85,11 +85,11 @@ private theorem theorem_13_19_H_card_coprime_pq
       _hW2norm, _hDcompT, _hQnotcyc, _hsecondT, _hfitT, _hfitDT,
       hW1leQinf, _hW1cyc', _hW1ne'', _hcentT, _hnormT⟩
   have hp : Nat.Prime p :=
-    section13_prime_q_of_sourceContext
+    theorem_13_6_q_prime_of_source
       Tmax Smax W W2 W1 Q P V U D C Tfam Sfam τT τS
       q p v u d c (section13_hypothesis_13_1_sourceData_swap hsourceOrig)
   have hq : Nat.Prime q :=
-    section13_prime_q_of_sourceContext
+    theorem_13_6_q_prime_of_source
       Smax Tmax W W1 W2 P Q U V C D Sfam Tfam τS τT
       p q u v c d hsourceOrig
   constructor
@@ -366,8 +366,8 @@ private theorem theorem_13_19_Lfam_sub_conj_scalarProduct_self
       (Lfam := Lfam) (R := R) (τS := τS) (τL := τL) (τL1 := τL1)
       (φL := φL) (βL := βL) (βS := βS) (φ := φ) (μ := μ) (e := e)
       h19 hψ
-  rw [Section5.scalarProduct_sub_left, Section5.scalarProduct_sub_right,
-    Section5.scalarProduct_sub_right, horth, horth']
+  rw [Section5.scalarProduct_sub_left_pf53, Section5.scalarProduct_sub_right_pf53,
+    Section5.scalarProduct_sub_right_pf53, horth, horth']
   ring
 
 
@@ -535,7 +535,7 @@ private theorem theorem_13_19_tauL1_Lfam_signed_irreducible
             (βS := βS) (φ := φ) (μ := μ) (p := p) (q := q)
             (u := u) (v := v) (c := c) (d := d) (e := e)
             hsource h19Full hψ
-  exact Section5.signed_irreducible_of_virtual_norm_one_pf59 hvirt hself
+  exact Section3.signed_irreducible_of_virtual_norm_one_pf39 hvirt hself
 
 
 private theorem theorem_13_19_sigma_omega_signed_irreducible
@@ -569,50 +569,8 @@ private theorem theorem_13_19_sigma_omega_signed_irreducible
             rw [hωNat i j hi hj]
       _ = 1 := by
             simpa using hωFin.orthonormal (iFin, jFin) (iFin, jFin)
-  exact Section5.signed_irreducible_of_virtual_norm_one_pf59 hvirtG hself
+  exact Section3.signed_irreducible_of_virtual_norm_one_pf39 hvirtG hself
 
-
-private theorem theorem_13_19_signed_eq_or_neg_of_scalarProduct_ne_zero
-    {χ ψ : Section1.ClassFunction G}
-    (hχ : Section3.IsSignedIrreducibleCharacter χ)
-    (hψ : Section3.IsSignedIrreducibleCharacter ψ)
-    (hχψ : Section1.scalarProduct G χ ψ ≠ 0) :
-    ψ = χ ∨ ψ = -χ := by
-  rcases hχ with ⟨ε, hε, μ, hμ, hχeq⟩
-  rcases hψ with ⟨δ, hδ, ν, hν, hψeq⟩
-  by_cases hμν : μ = ν
-  · subst hμν
-    rcases hε with rfl | rfl <;> rcases hδ with rfl | rfl
-    · left
-      simp [hχeq, hψeq]
-    · right
-      simp [hχeq, hψeq]
-    · right
-      simp [hχeq, hψeq]
-    · left
-      simp [hχeq, hψeq]
-  · have horth : Section1.scalarProduct G μ ν = 0 := by
-      exact Section1.scalarProduct_isBookIrreducible_ne μ ν
-        (Section1.isBookIrreducibleCharacter_of_isIrreducibleCharacterOnGroup hμ)
-        (Section1.isBookIrreducibleCharacter_of_isIrreducibleCharacterOnGroup hν)
-        hμν
-    exfalso
-    apply hχψ
-    rcases hε with rfl | rfl <;> rcases hδ with rfl | rfl
-    · simpa [hχeq, hψeq] using horth
-    · have hzero : Section1.scalarProduct G μ ((-1 : ℂ) • ν) = 0 := by
-        rw [Section1.scalarProduct_smul_right, horth]
-        simp
-      simpa [hχeq, hψeq] using hzero
-    · have hzero : Section1.scalarProduct G ((-1 : ℂ) • μ) ν = 0 := by
-        rw [Section1.scalarProduct_smul_left, horth]
-        simp
-      simpa [hχeq, hψeq] using hzero
-    · have hzero :
-        Section1.scalarProduct G ((-1 : ℂ) • μ) ((-1 : ℂ) • ν) = 0 := by
-        rw [Section1.scalarProduct_smul_left, Section1.scalarProduct_smul_right, horth]
-        simp
-      simpa [hχeq, hψeq] using hzero
 
 
 private theorem theorem_13_19_tauL1_sub_conj_scalarProduct_tauL1_self
@@ -661,7 +619,7 @@ private theorem theorem_13_19_tauL1_sub_conj_scalarProduct_tauL1_self
           hcohL.1 (ψ - Section1.conjugateCharacter ψ) ψ hsubspan hψspan
     _ = Section1.scalarProduct L ψ ψ -
           Section1.scalarProduct L (Section1.conjugateCharacter ψ) ψ := by
-          rw [Section5.scalarProduct_sub_left]
+          rw [Section5.scalarProduct_sub_left_pf53]
     _ = 1 := by
           rw [hψself, hconjOrth]
           norm_num
@@ -805,7 +763,7 @@ private theorem theorem_13_19_finite_orthonormal_virtual_coeff_support_card_le_t
       change i ∈ Finset.univ.filter
         (fun i : ι => Section1.scalarProduct G Y (χ i) ≠ 0) at hi
       exact (Finset.mem_filter.mp hi).2
-    rcases Section3.scalarProduct_isVirtualCharacter_eq_int
+    rcases Section2.scalarProduct_isVirtualCharacter_eq_int
         hYvirt (hχvirt i) with
       ⟨z, hz⟩
     have hz_ne : (z : ℂ) ≠ 0 := by
@@ -837,7 +795,7 @@ private theorem theorem_13_19_finite_orthonormal_virtual_coeff_support_card_le_t
   have hsum_bound :
       ∑ i : ι, Complex.normSq (Section1.scalarProduct G Y (χ i)) ≤ 2 := by
     have hBessel :=
-      theorem_13_18_finite_orthonormal_coeff_normSq_sum_le_cfNormSq χ horth Y
+      Section6.theorem_6_8_finite_orthonormal_coeff_normSq_sum_le_cfNormSq χ horth Y
     rwa [hYnorm] at hBessel
   have hcard_real : (nz.card : ℝ) ≤ 2 :=
     le_trans hcard_le_sum (le_trans hsum_subset hsum_bound)
@@ -960,8 +918,8 @@ private theorem theorem_13_19_tauL1_sub_conj_sigma_omega_count_zero_source
             Section1.scalarProduct G Ψ (σ (ωFin i' j')) -
             Section1.scalarProduct G Ψ (σ (ωFin i j')) -
             Section1.scalarProduct G Ψ (σ (ωFin i' j)) = 0 := by
-      simpa [Section3.omegaRectangle, Section5.scalarProduct_add_right,
-        Section5.scalarProduct_sub_right] using hzero
+      simpa [Section3.omegaRectangle, Section3.sp_add_right,
+        Section5.scalarProduct_sub_right_pf53] using hzero
     dsimp [a]
     linear_combination hzero'
   have haZero : ∀ i j, a i j = 0 :=
@@ -1011,7 +969,7 @@ private theorem theorem_13_19_tauL1_sub_conj_orthogonal_of_supportedOn_PWG
     hPsiSupp hχ hdisj
 
 
-private theorem theorem_13_19_tauL1_sigma_omega_table_source
+public theorem theorem_13_19_tauL1_sigma_omega_table_source
     (_hsource : hypothesis_13_1_sourceData Smax Tmax W W1 W2 P Q U V C D
       Sfam Tfam τS τT p q u v c d)
     (_hnotation : hypothesis_13_1_characterNotationDataFor Smax Tmax W W1 W2 p q
@@ -1142,7 +1100,7 @@ private theorem theorem_13_19_tauL1_sigma_omega_table_source
       Section1.scalarProduct G (τL1 ψ) (σ (ω i j)) ≠ 0 →
         σ (ω i j) = τL1 ψ ∨ σ (ω i j) = -τL1 ψ := by
     intro hnonzero
-    exact theorem_13_19_signed_eq_or_neg_of_scalarProduct_ne_zero
+    exact Section5.signedIrreducible_eq_or_eq_neg_of_scalarProduct_ne_zero_pf59
       hTau1PsiSigned hSigmaOmegaSigned hnonzero
   -- concrete `w_ i j` table entry, now with the checked `PsiV0`/PWG
   -- orthogonality consequence available as `hSubConjOrthPWG`.
@@ -1176,21 +1134,6 @@ private theorem theorem_13_19_tauL1_sigma_omega_table_source
   exact hcoeff_ne hcoeff_zero
 
 
-private theorem theorem_13_19_tauL1_sigma_omega_orthogonality_source
-    (hsource : hypothesis_13_1_sourceData Smax Tmax W W1 W2 P Q U V C D
-      Sfam Tfam τS τT p q u v c d)
-    (hnotation : hypothesis_13_1_characterNotationDataFor Smax Tmax W W1 W2 p q
-      ω η μ ν μsum νsum δ δ' σ)
-    (h19 : theorem_13_19_hypothesis L H Smax P W1 Lfam R τS τL τL1 φL φ
-      (μ 0 1) βL βS e) :
-    ∀ ψ : Section1.ClassFunction L, ψ ∈ Lfam →
-      ∀ i j : ℕ, i < q → j < p →
-        Section1.scalarProduct G (τL1 ψ) (σ (ω i j)) = 0 := by
-  exact theorem_13_19_tauL1_sigma_omega_table_source
-    Smax Tmax W W1 W2 P Q U V C D L H Sfam Tfam Lfam R
-    τS τT τL τL1 φL βL βS φ ω η μ ν μsum νsum δ δ' σ
-    p q u v c d e hsource hnotation h19
-
 
 private theorem theorem_13_19_orthogonality_source
     (hsource : hypothesis_13_1_sourceData Smax Tmax W W1 W2 P Q U V C D
@@ -1209,7 +1152,7 @@ private theorem theorem_13_19_orthogonality_source
       _hμsum, _hνsum, _hμ00, _hν00, _hμdeg, _hνdeg⟩
   have hω :
       Section1.scalarProduct G (τL1 ψ) (σ (ω i j)) = 0 :=
-    theorem_13_19_tauL1_sigma_omega_orthogonality_source
+    theorem_13_19_tauL1_sigma_omega_table_source
       Smax Tmax W W1 W2 P Q U V C D L H Sfam Tfam Lfam R
       τS τT τL τL1 φL βL βS φ ω η μ ν μsum νsum δ δ' σ
       p q u v c d e hsource
@@ -1332,11 +1275,11 @@ private theorem theorem_13_19_betaInput_CFOn_typeIASet
       have hprincipal_zero :
           Section7.principalInducedCharacter L H l = 0 := by
         unfold Section7.principalInducedCharacter
-        exact Section1.inducedClassFunction_eq_zero_of_not_mem_of_normal
+        exact Section1.inducedClassFunction_eq_zero_of_not_mem
           (H.subgroupOf L) (Section1.principalCharacter (H.subgroupOf L)) hlnotHsub
       have hφ_zero : φL l = 0 := by
         rw [hφeq]
-        exact Section1.inducedClassFunction_eq_zero_of_not_mem_of_normal
+        exact Section1.inducedClassFunction_eq_zero_of_not_mem
           (H.subgroupOf L) θφ hlnotHsub
       simp [Section7.theorem_7_8_betaInput, Pi.sub_apply,
         hprincipal_zero, hφ_zero]
@@ -1364,15 +1307,6 @@ private theorem theorem_13_19_betaL_supportedOn_dadeSupport
   rw [hβL_eq, hτeqL betaInput hCFOn]
   exact Section12.supportedOn_dadeTransform_dadeSupport hALG_L betaInput
 
-private theorem theorem_13_19_isClassFunction_of_irreducible
-    {G : Type u} [Group G] [Finite G]
-    {χ : Section1.ClassFunction G}
-    (hχ : Section1.IsIrreducibleCharacterOnGroup χ) :
-    Section1.IsClassFunction χ := by
-  rcases hχ with ⟨n, ρ, _hρ, rfl⟩
-  intro x g
-  simpa [mul_assoc] using Representation.char_conj (ρ := ρ) g x
-
 private theorem theorem_13_19_betaPre_isClassFunction
     (hnotation : hypothesis_13_1_characterNotationDataFor Smax Tmax W W1 W2 p q
       ω η μ ν μsum νsum δ δ' σ)
@@ -1386,7 +1320,7 @@ private theorem theorem_13_19_betaPre_isClassFunction
       _hμsum, _hνsum, _hμ00, _hν00, _hμdeg, _hνdeg⟩
   rcases hωData with ⟨_h31, hqpos, _hppos, _ωFin, _hωFin, _hωNat⟩
   have hμclass : Section1.IsClassFunction (μ 0 k) :=
-    theorem_13_19_isClassFunction_of_irreducible (hμirr 0 k hqpos hk)
+    Section3.isClassFunction_of_irreducibleCharacterOnGroup (hμirr 0 k hqpos hk)
   have hindClass :
       Section1.IsClassFunction
         (Section1.inducedCF ((P ⊔ W1).subgroupOf Smax)
@@ -1395,20 +1329,6 @@ private theorem theorem_13_19_betaPre_isClassFunction
       (Section1.principalCharacter ((P ⊔ W1).subgroupOf Smax))
   intro x g
   simp [hindClass x g, hμclass x g]
-
-private theorem theorem_13_19_MF_le_derived_of_typeP
-    {G : Type u} [Group G] [Finite G]
-    {Smax P U W1 W2 : Subgroup G}
-    (hTypeP : Section8.typePDefinitionData Smax P U W1 W2) :
-    P ≤ ambientDerivedSubgroup Smax := by
-  rcases hTypeP with
-    ⟨_hMF, _hW1cyc, _hW1ne, _hW1hall, _hComp, _hUleD, _hUnil,
-      _hW1normU, _hDerComp, _hPnotCyc, _hSecondLe, hFittingEq, hFittingLeD,
-      _hW2le, _hW2cyc, _hW2ne, _hCentralizer, _hNormHatW⟩
-  intro x hx
-  exact hFittingLeD (by
-    rw [← hFittingEq]
-    exact (le_sup_left : P ≤ P ⊔ subgroupCentralizerIn Smax P) hx)
 
 private theorem theorem_13_19_betaSupport_subset_typePFAZeroSet
     {G : Type u} [Group G] [Finite G]
@@ -1424,7 +1344,7 @@ private theorem theorem_13_19_betaSupport_subset_typePFAZeroSet
     refine ⟨?_, hxP.2⟩
     change x ∈ elementCentralizerIn (ambientDerivedSubgroup Smax) x
     rw [elementCentralizerIn]
-    refine ⟨theorem_13_19_MF_le_derived_of_typeP hTypeP hxP.1, ?_⟩
+    refine ⟨theorem_13_18_MF_le_derived_of_typeP hTypeP hxP.1, ?_⟩
     simp [Subgroup.mem_centralizer_iff]
   · right
     rcases hxV with ⟨w, hw, s, hs, rfl⟩
@@ -1664,7 +1584,7 @@ private theorem theorem_13_19_betaL_eta_eq_eta01_source
       Smax Tmax W W1 W2 P Q U V C D L H Sfam Tfam Lfam R
       τS τT τL τL1 φL βL βS φ ω η μ ν μsum νsum δ δ' σ
       p q u v c d e hsource hnotation h19 j hj0 hj
-  rw [Section5.scalarProduct_sub_right] at hzero
+  rw [Section5.scalarProduct_sub_right_pf53] at hzero
   exact sub_eq_zero.mp hzero
 
 /-- Checked PF `(13.19)(c)` independence wrapper: once the source
@@ -1772,7 +1692,7 @@ private theorem theorem_13_19_pf78_setup
   have hφchar : Section1.IsCharacter φL := by
     rcases (hPunctured φL).mp hφmem with ⟨θ, hθirr, _hθne, rfl⟩
     exact Section1.isCharacter_inducedCF_of_isCharacter (H.subgroupOf L) θ
-      (Section12.isCharacter_of_isIrreducibleCharacterOnGroup hθirr)
+      (Section1.isCharacter_of_isIrreducibleCharacterOnGroup hθirr)
   have hnonempty :
       Section5.integerSpanOnNonempty Lfam Section5.puncturedSet :=
     Section5.integerSpanOnNonempty_of_conjugate_pair
@@ -1898,10 +1818,10 @@ private theorem theorem_13_19_tauL1_conjugate
   have hBA : Section1.scalarProduct G B A = 0 := by
     simpa [Section1.scalarProduct_star_swap] using congrArg star hAB
   have hAA : Section1.scalarProduct G A A = 1 :=
-    Section12.scalarProduct_self_of_isSignedIrreducibleCharacter hAsigned
+    Section5.scalarProduct_self_of_signedIrreducible_pf54 hAsigned
   have hDψA : Section1.scalarProduct G Dψ A = 1 := by
     dsimp [Dψ]
-    rw [Section5.scalarProduct_sub_left, hAA, hBA]
+    rw [Section5.scalarProduct_sub_left_pf53, hAA, hBA]
     simp
   have hdiffOn :
       Section2.CFOn L (Section12.typeIASet L H)
@@ -1949,7 +1869,7 @@ private theorem theorem_13_19_tauL1_conjugate
         simp
   have hconjAsigned :
       Section3.IsSignedIrreducibleCharacter (Section1.conjugateCharacter A) :=
-    Section12.isSignedIrreducibleCharacter_conjugateCharacter hAsigned
+    Section5.isSignedIrreducibleCharacter_conjugateCharacter_pf59 hAsigned
   have hDψconjA :
       Section1.scalarProduct G Dψ (Section1.conjugateCharacter A) = -1 := by
     have hstar :
@@ -1973,7 +1893,7 @@ private theorem theorem_13_19_tauL1_conjugate
     have : (1 : ℂ) = -1 := hDψA.symm.trans hbad
     norm_num at this
   have hconjA_ne_negA : Section1.conjugateCharacter A ≠ -A :=
-    Section12.conjugateCharacter_ne_neg_of_signedIrreducible hAsigned
+    Section5.conjugateCharacter_ne_neg_of_signedIrreducible_pf59 hAsigned
   have hAconjA :
       Section1.scalarProduct G A (Section1.conjugateCharacter A) = 0 :=
     Section12.scalarProduct_signedIrreducible_eq_zero_of_ne_and_ne_neg
@@ -1982,17 +1902,17 @@ private theorem theorem_13_19_tauL1_conjugate
       Section1.scalarProduct G B (Section1.conjugateCharacter A) = 1 := by
     have h := hDψconjA
     dsimp [Dψ] at h
-    rw [Section5.scalarProduct_sub_left, hAconjA] at h
+    rw [Section5.scalarProduct_sub_left_pf53, hAconjA] at h
     simpa using congrArg Neg.neg h
   have hnonzero :
       Section1.scalarProduct G B (Section1.conjugateCharacter A) ≠ 0 := by
     rw [hBconjA]
     norm_num
-  rcases Section12.signedIrreducible_eq_or_eq_neg_of_scalarProduct_ne_zero
+  rcases Section5.signedIrreducible_eq_or_eq_neg_of_scalarProduct_ne_zero_pf59
       hBsigned hconjAsigned hnonzero with hEq | hEq
   · exact hEq
   · have hBB : Section1.scalarProduct G B B = 1 :=
-      Section12.scalarProduct_self_of_isSignedIrreducibleCharacter hBsigned
+      Section5.scalarProduct_self_of_signedIrreducible_pf54 hBsigned
     have hbad : Section1.scalarProduct G B (Section1.conjugateCharacter A) = -1 := by
       rw [hEq, show -B = ((-1 : ℂ) • B) by simp,
         Section1.scalarProduct_smul_right, hBB]
@@ -2029,7 +1949,7 @@ private theorem theorem_13_19_alternative_source
     ⟨_hLmax, hMF, _hTypeI, _he, _hDadeL, hPunctL, hcohL,
       hφmem, hφdeg, hφeq, hβLeq, hβSeq⟩
   have hp : Nat.Prime p :=
-    section13_prime_q_of_sourceContext
+    theorem_13_6_q_prime_of_source
       Tmax Smax W W2 W1 Q P V U D C Tfam Sfam τT τS
       q p v u d c (section13_hypothesis_13_1_sourceData_swap hsourceOrig)
   have hp1 : 1 < p := hp.one_lt
@@ -2228,14 +2148,14 @@ private theorem theorem_13_19_alternative_source
     have hβprincipal :
         Section1.scalarProduct G βL (Section1.principalCharacter G) = 1 := by
       rw [← hβLdef, hremEq, ← hφdef, Section1.scalarProduct_add_left,
-        Section1.scalarProduct_add_left, Section5.scalarProduct_sub_left,
+        Section1.scalarProduct_add_left, Section5.scalarProduct_sub_left_pf53,
         Section1.scalarProduct_smul_left]
-      rw [theorem_13_18_scalarProduct_principalCharacter_self, hφprincipal,
+      rw [Section3.principal_scalarProduct_principal, hφprincipal,
         hweightedOne, hrOne]
       simp
     dsimp [ΓL]
-    rw [Section5.scalarProduct_sub_left, Section5.scalarProduct_sub_left,
-      hβprincipal, theorem_13_18_scalarProduct_principalCharacter_self,
+    rw [Section5.scalarProduct_sub_left_pf53, Section5.scalarProduct_sub_left_pf53,
+      hβprincipal, Section3.principal_scalarProduct_principal,
       hφprincipal]
     ring
   have hparity :=
@@ -2265,10 +2185,10 @@ private theorem theorem_13_19_alternative_source
       ring
     rw [hEq]
     exact Section3.isVirtualCharacter_sub
-      (Section3.isVirtualCharacter_add hΓvirt hprincipalVirt) hηprincipal
-  rcases Section3.scalarProduct_isVirtualCharacter_eq_int hβSvirt hφvirt with
+      (Section2.isVirtualCharacter_add hΓvirt hprincipalVirt) hηprincipal
+  rcases Section2.scalarProduct_isVirtualCharacter_eq_int hβSvirt hφvirt with
     ⟨zS, hzS⟩
-  rcases Section3.scalarProduct_isVirtualCharacter_eq_int hβLvirt hηvirt with
+  rcases Section2.scalarProduct_isVirtualCharacter_eq_int hβLvirt hηvirt with
     ⟨zL, hzL⟩
   have hbSstar : star bSphi = bSphi := by
     dsimp [bSphi]
@@ -2303,14 +2223,14 @@ private theorem theorem_13_19_alternative_source
   have hβLprincipal :
       Section1.scalarProduct G βL (Section1.principalCharacter G) = 1 := by
     dsimp [ΓL] at hΓLone
-    rw [Section5.scalarProduct_sub_left, Section5.scalarProduct_sub_left,
-      theorem_13_18_scalarProduct_principalCharacter_self, hφprincipal] at hΓLone
+    rw [Section5.scalarProduct_sub_left_pf53, Section5.scalarProduct_sub_left_pf53,
+      Section3.principal_scalarProduct_principal, hφprincipal] at hΓLone
     linear_combination hΓLone
   have hβSprincipal :
       Section1.scalarProduct G βS (Section1.principalCharacter G) = 1 := by
     rw [hΓdef, Section1.scalarProduct_add_left,
-      Section5.scalarProduct_sub_left,
-      theorem_13_18_scalarProduct_principalCharacter_self,
+      Section5.scalarProduct_sub_left_pf53,
+      Section3.principal_scalarProduct_principal,
       hηprincipal] at hΓone
     linear_combination hΓone
   have hprincipalβS :
@@ -2365,12 +2285,12 @@ private theorem theorem_13_19_alternative_source
       Section1.scalarProduct G ΓL Γ = bSphi + bLeta - 1 := by
     rw [hΓdef]
     dsimp [ΓL, bLeta]
-    rw [Section5.scalarProduct_sub_left, Section5.scalarProduct_sub_left,
-      Section5.scalarProduct_add_right, Section5.scalarProduct_sub_right,
-      Section5.scalarProduct_add_right, Section5.scalarProduct_sub_right,
-      Section5.scalarProduct_add_right, Section5.scalarProduct_sub_right]
+    rw [Section5.scalarProduct_sub_left_pf53, Section5.scalarProduct_sub_left_pf53,
+      Section3.sp_add_right, Section5.scalarProduct_sub_right_pf53,
+      Section3.sp_add_right, Section5.scalarProduct_sub_right_pf53,
+      Section3.sp_add_right, Section5.scalarProduct_sub_right_pf53]
     rw [hβLβS, hβLprincipal, hprincipalβS,
-      theorem_13_18_scalarProduct_principalCharacter_self, hprincipalη,
+      Section3.principal_scalarProduct_principal, hprincipalη,
       hφβS, hφprincipal, hφη]
     ring
   rcases hparity with ⟨m, hm⟩
@@ -2538,7 +2458,7 @@ private theorem theorem_13_19_alternative_source
           hcohL.2.2 combo (hnspan ψ)
         rw [← hagreeCombo] at hright
         dsimp [combo] at hright
-        rw [map_sub, map_smul, Section5.scalarProduct_sub_right,
+        rw [map_sub, map_smul, Section5.scalarProduct_sub_right_pf53,
           Section1.scalarProduct_smul_right, ← hφdef] at hright
         dsimp [χ, bSphi]
         simpa [mul_comm] using sub_eq_zero.mp hright
@@ -2559,7 +2479,7 @@ private theorem theorem_13_19_alternative_source
             Section1.scalarProduct G Γ (χ ψ) =
               Section1.scalarProduct G βS (χ ψ) := by
           rw [hΓdef, Section1.scalarProduct_add_left,
-            Section5.scalarProduct_sub_left, hprincipalImage ψ.1 ψ.2,
+            Section5.scalarProduct_sub_left_pf53, hprincipalImage ψ.1 ψ.2,
             hη01ψ]
           simp
         have hXY := congrArg (fun θ : Section1.ClassFunction G =>
@@ -2648,7 +2568,7 @@ private theorem theorem_13_19_alternative_source
               Complex.normSq (Section1.scalarProduct G Y (χ ψ)) :=
         Finset.sum_le_sum (fun ψ _hψ => htermLower ψ)
       have hBessel :=
-        theorem_13_18_finite_orthonormal_coeff_normSq_sum_le_cfNormSq χ hχorth Y
+        Section6.theorem_6_8_finite_orthonormal_coeff_normSq_sum_le_cfNormSq χ hχorth Y
       have hFinal :
           ((Nat.card H : ℝ) - 1) / (e : ℝ) ≤
             ((u - 1 : ℕ) : ℝ) / (q : ℝ) := by
@@ -2691,7 +2611,7 @@ private theorem theorem_13_19_alternative_source
         have hjp : j.1 < p := (Finset.mem_Ioo.mp j.2).2
         have hk0 : 0 < k.1 := (Finset.mem_Ioo.mp k.2).1
         have hkp : k.1 < p := (Finset.mem_Ioo.mp k.2).2
-        have horth := theorem_13_18_eta_orthonormal_of_notation
+        have horth := theorem_13_7_eta_orthonormal_of_notation
           Smax Tmax W W1 W2 p q ω η μ ν μsum νsum δ δ' σ
           hnotationOrig 0 j.1 0 k.1 hqpos hjp hqpos hkp
         dsimp [χ]
@@ -2776,7 +2696,7 @@ private theorem theorem_13_19_alternative_source
                 (H.relIndex L) + r) (χ j) at hEq
         rw [hβLdef, ← hφdef] at hEq
         rw [Section1.scalarProduct_add_left, Section1.scalarProduct_add_left] at hEq
-        rw [Section5.scalarProduct_sub_left, Section1.scalarProduct_smul_left,
+        rw [Section5.scalarProduct_sub_left_pf53, Section1.scalarProduct_smul_left,
           hprincipalEta j, hφEta j, hweightedEta j] at hEq
         have hβeq := theorem_13_19_betaL_eta_eq_eta01_source
           Smax Tmax W W1 W2 P Q U V C D L H Sfam Tfam Lfam R
@@ -2808,7 +2728,7 @@ private theorem theorem_13_19_alternative_source
           _ ≤ ∑ j : J, Complex.normSq (Section1.scalarProduct G r (χ j)) :=
             Finset.sum_le_sum (fun j _hj => htermLower j)
       have hBessel :=
-        theorem_13_18_finite_orthonormal_coeff_normSq_sum_le_cfNormSq χ hχorth r
+        Section6.theorem_6_8_finite_orthonormal_coeff_normSq_sum_le_cfNormSq χ hχorth r
       have hcardNorm : (Fintype.card J : ℝ) ≤ Section5.cfNormSq r :=
         le_trans hcardLower hBessel
       have hcardJ : Fintype.card J = p - 1 := by

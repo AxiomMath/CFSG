@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.Generic.S1.UniForm
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -14,16 +16,12 @@ open scoped MatrixGroups
 
 variable {p f : ℕ} {F : Type} [Field F]
 
-theorem rrep_comm_bar (h : UnitaryFieldData p f F) (σ : F ≃+* F) (c : F) :
-    σ (h.bar c) = h.bar (σ c) := by
-  rw [UnitaryFieldData.bar_apply, UnitaryFieldData.bar_apply, map_pow]
-
 theorem rrep_isTr_map (h : UnitaryFieldData p f F) {R : Matrix (Fin 4) HI F} (hR : IsTr h R)
     (σ : F ≃+* F) : IsTr h (R.map σ) := by
   have hRJ : (R.map h.bar)ᵀ * R = hypGram 2 0 F := hR
   have h2 : (R.map h.bar).map σ = (R.map σ).map h.bar := by
     ext i j
-    simp [rrep_comm_bar h σ]
+    simp [UnitaryHigher.map_bar_comm h σ]
   have h3 : (hypGram 2 0 F).map σ = hypGram 2 0 F := hypGram_map (σ : F →+* F)
   show ((R.map σ).map h.bar)ᵀ * R.map σ = hypGram 2 0 F
   rw [← h2, ← Matrix.transpose_map, ← map_mul_σ, hRJ, h3]
@@ -32,7 +30,7 @@ theorem rrep_tInv_map (h : UnitaryFieldData p f F) (R : Matrix (Fin 4) HI F) (σ
     (tInv h R).map σ = tInv h (R.map σ) := by
   have h2 : (R.map h.bar).map σ = (R.map σ).map h.bar := by
     ext i j
-    simp [rrep_comm_bar h σ]
+    simp [UnitaryHigher.map_bar_comm h σ]
   have h3 : (hypGram 2 0 F).map σ = hypGram 2 0 F := hypGram_map (σ : F →+* F)
   rw [tInv_def, tInv_def, map_mul_σ, h3, ← h2, Matrix.transpose_map]
 
@@ -79,7 +77,7 @@ theorem uni_aut_rep (h : UnitaryFieldData p f F) (hp2 : p ≠ 2)
   let e : hypSU h 2 0 ≃* ↥(StatedSU 4 (p ^ f) F) := hypTransport h hR
   have hZhyp : hypScalars h 2 0 = Subgroup.center (hypSU h 2 0) := by
     ext z
-    rw [mem_hypScalars_iff_transport hR z, ← mem_center_iff_of_mulEquiv e z]
+    rw [mem_hypScalars_iff_transport hR z, ← mem_center_iff_equiv e z]
     change e z ∈ unitaryScalars h 4 ↔ e z ∈ _
     rw [hZ]
   let α' : MulAut (hypSU h 2 0) := MulAut.congr e.symm α

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H301BLyFix
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -10,12 +11,6 @@ open Equiv Equiv.Perm MulAction Subgroup
 
 variable {X : Type*} [Fintype X] [DecidableEq X]
 
-omit [Fintype X] [DecidableEq X] in
-private theorem inv_apply' (f : Perm X) (x : X) : f⁻¹ (f x) = x := f.symm_apply_apply x
-
-omit [Fintype X] [DecidableEq X] in
-private theorem apply_inv' (f : Perm X) (x : X) : f (f⁻¹ x) = x := f.apply_symm_apply x
-
 def setStab (S : Set X) : Subgroup (Perm X) where
   carrier := {e | ∀ x, e x ∈ S ↔ x ∈ S}
   one_mem' := fun _ => Iff.rfl
@@ -24,7 +19,7 @@ def setStab (S : Set X) : Subgroup (Perm X) where
     rw [he, hf]
   inv_mem' := fun {e} he x => by
     show e⁻¹ x ∈ S ↔ x ∈ S
-    rw [← he (e⁻¹ x), apply_inv']
+    rw [← he (e⁻¹ x), perm_apply_inv_self]
 
 omit [Fintype X] [DecidableEq X] in
 theorem mem_setStab {S : Set X} {e : Perm X} : e ∈ setStab S ↔ ∀ x, e x ∈ S ↔ x ∈ S := Iff.rfl
@@ -36,31 +31,31 @@ structure Config (E : Subgroup (Perm X)) where
   p_ne_q : p ≠ q
   a_mem : ∀ i, a i ∈ E
   a_cube : ∀ i, a i ^ 3 = 1
-  supp_card : ∀ i, (a i).support.card = 3
-  disj : ∀ i j, i ≠ j → Disjoint (a i).support (a j).support
+  supp_card : ∀ i, (a i).supportFinset.card = 3
+  disj : ∀ i j, i ≠ j → Disjoint (a i).supportFinset (a j).supportFinset
   fix_p : ∀ e ∈ E, e p = p
   fix_q : ∀ e ∈ E, e q = q
-  cover : ∀ x, x ≠ p → x ≠ q → ∃ i, x ∈ (a i).support
+  cover : ∀ x, x ≠ p → x ≠ q → ∃ i, x ∈ (a i).supportFinset
 
 namespace Config
 
 variable {E : Subgroup (Perm X)} (c : Config E)
 
-theorem fix_of_notMem {i : Fin 3} {x : X} (hx : x ∉ (c.a i).support) : c.a i x = x :=
-  notMem_support.1 hx
+theorem fix_of_notMem {i : Fin 3} {x : X} (hx : x ∉ (c.a i).supportFinset) : c.a i x = x :=
+  notMem_supportFinset_iff.1 hx
 
-theorem ne_of_mem {i : Fin 3} {x : X} (hx : x ∈ (c.a i).support) : c.a i x ≠ x :=
-  mem_support.1 hx
+theorem ne_of_mem {i : Fin 3} {x : X} (hx : x ∈ (c.a i).supportFinset) : c.a i x ≠ x :=
+  mem_supportFinset_iff.1 hx
 
-theorem mem_inj {i j : Fin 3} {x : X} (hi : x ∈ (c.a i).support) (hj : x ∈ (c.a j).support) :
+theorem mem_inj {i j : Fin 3} {x : X} (hi : x ∈ (c.a i).supportFinset) (hj : x ∈ (c.a j).supportFinset) :
     i = j := by
   by_contra h
   exact Finset.disjoint_left.1 (c.disj i j h) hi hj
 
-theorem p_notMem (i : Fin 3) : c.p ∉ (c.a i).support := fun h =>
+theorem p_notMem (i : Fin 3) : c.p ∉ (c.a i).supportFinset := fun h =>
   c.ne_of_mem h (c.fix_p _ (c.a_mem i))
 
-theorem q_notMem (i : Fin 3) : c.q ∉ (c.a i).support := fun h =>
+theorem q_notMem (i : Fin 3) : c.q ∉ (c.a i).supportFinset := fun h =>
   c.ne_of_mem h (c.fix_q _ (c.a_mem i))
 
 theorem eq_of_fixed {x : X} (hx : ∀ e ∈ E, e x = x) : x = c.p ∨ x = c.q := by
@@ -69,8 +64,8 @@ theorem eq_of_fixed {x : X} (hx : ∀ e ∈ E, e x = x) : x = c.p ∨ x = c.q :=
   obtain ⟨i, hi⟩ := c.cover x h1 h2
   exact c.ne_of_mem hi (hx _ (c.a_mem i))
 
-theorem support_eq (i : Fin 3) {z : X} (hz : z ∈ (c.a i).support) :
-    (c.a i).support = {z, c.a i z, c.a i (c.a i z)} :=
+theorem support_eq (i : Fin 3) {z : X} (hz : z ∈ (c.a i).supportFinset) :
+    (c.a i).supportFinset = {z, c.a i z, c.a i (c.a i z)} :=
   support_eq_of_three (c.a_cube i) (c.supp_card i) (c.ne_of_mem hz)
 
 end Config
@@ -112,7 +107,7 @@ theorem mem_setStab_orbit {E W : Subgroup (Perm X)} (hEW : E ≤ normalizer W) {
   refine ⟨fun hz => ?_, key e he hey z⟩
   have hinv : e⁻¹ y = y := Equiv.Perm.inv_eq_iff_eq.2 hey.symm
   have := key e⁻¹ (E.inv_mem he) hinv _ hz
-  rwa [inv_apply'] at this
+  rwa [pinv_apply_self] at this
 
 end CFSG.LocalAnalysis.GLTheoremA.H301B.LyA11
 

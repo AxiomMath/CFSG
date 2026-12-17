@@ -65,7 +65,7 @@ theorem LocalShapeC3.nonempty_dictT {G : Type} [Group G] [Finite G] {tY : Stated
       · exact Or.inr (h2.trans h1.symm)
   obtain ⟨ψ, hker, hrange, hfund⟩ := exists_hom_of_comp3 D i₁ hk₁
   have hk0 : D.kind i₀ = CompData.sl23 := hrest i₀ hne
-  have hKz : K ∈ centralizingMembers Ω {z} := ⟨hK, isSubnormal_le hz.subnormal⟩
+  have hKz : K ∈ centralizingMembers Ω {z} := ⟨hK, Open.IsSubnormal.le hz.subnormal⟩
   have hΦ : ConjInvariant (locFamily Ω z) :=
     conjInvariant_oddQuotientFamily (inClass3_local hΩ {z} ⟨K, hKz⟩).conjInvariant
   refine ⟨{
@@ -94,7 +94,7 @@ theorem LocalShapeC3.nonempty_dictT {G : Type} [Group G] [Finite G] {tY : Stated
   · have key : ∀ c : CompData, c = CompData.sl23 → ∀ φ : c.G →* locQuot Ω z,
         Nat.card φ.range ≤ Nat.card SL(2, GaloisField 3 1) := by
       rintro c rfl φ
-      rw [card_sl2_gf3, ← natCard_sl2Three]
+      rw [Q3Z.card_sl2_three, ← natCard_sl2Three]
       exact Nat.card_le_card_of_surjective φ.rangeRestrict φ.rangeRestrict_surjective
     exact key _ hk0 (D.hom i₀)
 

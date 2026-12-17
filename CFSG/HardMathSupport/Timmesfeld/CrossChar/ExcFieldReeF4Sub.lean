@@ -9,16 +9,6 @@ namespace CFSG.HardMathSupport.Timmesfeld.CrossChar
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Ree
   CFSG.LieType.Ree.ReeTag
 
-theorem entrywise_baseChangeGL_fixSubfield
-    {τ' : Tag} {K : Type} [Field K]
-    [Finite K] (τ σ : K ≃+* K) (j : ModGL τ' (fixSubfield σ)) :
-    Units.map (entrywiseHom τ.toRingHom) (baseChangeGL (fixSubfield σ).subtype j) =
-      baseChangeGL (fixSubfield σ).subtype
-        (Units.map (entrywiseHom (fixSubfieldRestrict τ σ).toRingHom) j) := by
-  rw [units_map_entrywiseHom_eq_baseChangeGL, units_map_entrywiseHom_eq_baseChangeGL,
-    baseChangeGL_baseChangeGL, baseChangeGL_baseChangeGL]
-  congr 1
-
 theorem exists_reeGamma_fixSubfield_hom
     {a : ℕ} {K : Type} [Field K] [Finite K] [CharP K ReeTag.F4.prime]
     (hK : Nat.card K = 2 ^ (2 * a + 1)) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (σ : K ≃+* K)
@@ -31,7 +21,7 @@ theorem exists_reeGamma_fixSubfield_hom
         F4.reeGammaFieldAut K a τ (ψ g₀) =
           ψ (F4.reeGammaFieldAut (fixSubfield σ) b (fixSubfieldRestrict τ σ) g₀) := by
   obtain ⟨b, hbp, hk, hfix⟩ :=
-    CFSG.HardMathSupport.Lang.Coordinator.largeRee_fixed_data_of_odd hK hp hp2 σ hσ
+    SignalizerFunctorTheorem.CatalogBridge.largeRee_fixed_data_odd hK hp hp2 σ hσ
   set ι := (fixSubfield σ).subtype with hι
   have hmem : ∀ g₀ : F4.reeGamma (fixSubfield σ) b,
       baseChangeGL ι (g₀ : ModGL F4.tag (fixSubfield σ)) ∈ F4.reeGamma K a := by
@@ -68,6 +58,6 @@ theorem exists_reeGamma_fixSubfield_hom
       exact hg
   · apply Subtype.ext
     rw [coe_reeGammaFieldAut, hψ, hψ, coe_reeGammaFieldAut]
-    exact entrywise_baseChangeGL_fixSubfield τ σ _
+    exact LieType.Chevalley.entrywise_baseChangeGL_fixSubfieldRestrict τ σ _
 
 end CFSG.HardMathSupport.Timmesfeld.CrossChar

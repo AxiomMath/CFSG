@@ -9,6 +9,10 @@ import CFSG.LocalAnalysis.ComponentClassification.FooteMarkedSemisimpleTools
 import CFSG.LocalAnalysis.ComponentClassification.FooteMarkedComponentTools
 import CFSG.LocalAnalysis.ComponentClassification.CTUSol76SigFunctor
 import CFSG.GroupTheory.CoprimeActionSupport.NormalSubgroupSylowJoin
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.FeitThompson.OddOrderTheorem
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -377,7 +381,7 @@ theorem exists_isElementaryAbelian_le_base {T : Type} [Group T] [IsSimpleGroup T
     intro V v hV hv2 hv_notin hVcent hVbase hvbase hVK hvK
     have hvpow : v ^ 2 = 1 := by rw [← hv2]; exact pow_orderOf_eq_one v
     have hVea : IsElementaryAbelian 2 ↥V :=
-      (CFSG.ComponentClassification.Sol76.Sig.isElemAbelian_of_isKleinFour hV).isElementaryAbelian
+      (GH74.GLS.Stage2.Signalizer.Odd87.isElemAbelian_of_isKleinFour hV).isElementaryAbelian
     have hzpea : IsElementaryAbelian 2 ↥(Subgroup.zpowers v) :=
       IsElementaryAbelian.zpowers_of_pow_eq_one (p := 2) (x := v) hvpow
     have hcV : V ≤ Subgroup.centralizer (Subgroup.zpowers v : Set G) := by
@@ -459,7 +463,7 @@ theorem exists_isElementaryAbelian_le_base {T : Type} [Group T] [IsSimpleGroup T
         fun x hx => FooteLit.mem_normalizer_oddCoreIn
           (le_normalizer (fixedShadow_le K₂ V hx))
       have hsup : Odd (Nat.card ↥(fixedShadow K₂ V ⊔ FooteLit.oddCoreIn K₂)) :=
-        FooteLit.odd_card_sup_of_le_normalizer hFnorm hFodd (FooteLit.odd_card_oddCoreIn K₂)
+        odd_card_sup_of_le_normalizer hFnorm hFodd (FooteLit.odd_card_oddCoreIn K₂)
       rw [hcover] at hsup
       exact (Nat.not_even_iff_odd.mpr hsup) hK₂even
     have hFeven : Even (Nat.card ↥(fixedShadow K₂ V)) := Nat.not_odd_iff_even.mp hFodd_contra

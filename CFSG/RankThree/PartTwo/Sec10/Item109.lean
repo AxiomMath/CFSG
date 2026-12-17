@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.Item420
 public import CFSG.RankThree.PartTwo.Sec10.Item10Std
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -28,18 +30,6 @@ theorem le_of_isSimpleGroup_quotient [Finite X] {N K : Subgroup X} [N.Normal] (h
       exact Subgroup.mem_top q
     obtain ⟨k, hk, rfl⟩ := h1
     exact hq ((orderOf_map_dvd _ k).trans (Subgroup.orderOf_dvd_natCard K hk))
-
-theorem oddCore_eq_pPrimeCore_two' (X : Type*) [Group X] :
-    CFSG.oddCore X = CFSG.pPrimeCore 2 X := by
-  unfold CFSG.oddCore CFSG.pPrimeCore
-  congr 1
-  ext K
-  simp only [Set.mem_ofPred_eq, Nat.coprime_two_left]
-
-theorem odd_card_oddCore [Finite X] : Odd (Nat.card (CFSG.oddCore X)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [oddCore_eq_pPrimeCore_two']
-  exact Nat.coprime_two_left.mp (CFSG.pPrimeCore_coprime_card (p := 2) (G := X))
 
 end General
 
@@ -72,7 +62,7 @@ theorem Sec10Std.odd_card_theta (h : Sec10Std G A c L a R) :
       intro n
       simp [Subgroup.mem_bot])
   obtain ⟨T, -, hT1, hT2, hET⟩ := exists_pGroup_le_normalizer (p := 3) (q := 2)
-    (h.isPGroup_R.to_le inf_le_left) (by rw [hYcard]; exact not_three_dvd_card_theta L)
+    (h.isPGroup_R.to_le inf_le_left) (by rw [hYcard]; exact KFacts.not_three_dvd_card_aschbacherSolvableCore L)
     (by rw [hYcard]; exact h2) hEY
   exact hT1 (h.eq_bot_of_inf_le_normalizer hT2 hET)
 
@@ -119,24 +109,24 @@ theorem Sec10Std.pPrimeCore_eq (h : Sec10Std G A c L a R) :
     CFSG.pPrimeCore 3 L = aschbacherSolvableCore 3 L := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have := h.isSimpleGroup_quot
-  have := Sec4.aschbacherSolvableCore_characteristic L
+  have := Sec14.Ronan148B.PS.theta_characteristic L
   obtain ⟨⟨q, hq⟩, -⟩ := h.exists_orderOf_quot
   apply le_antisymm
   · refine le_of_isSimpleGroup_quotient (CFSG.pPrimeCore_normal (p := 3) (G := L)) (q := q) ?_
     rw [hq]
     exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp CFSG.pPrimeCore_coprime_card
   · exact le_sSup ⟨inferInstance,
-      (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr (not_three_dvd_card_theta L)⟩
+      (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr (KFacts.not_three_dvd_card_aschbacherSolvableCore L)⟩
 
 theorem Sec10Std.oddCore_eq (h : Sec10Std G A c L a R) :
     CFSG.oddCore L = aschbacherSolvableCore 3 L := by
   have := h.isSimpleGroup_quot
-  have := Sec4.aschbacherSolvableCore_characteristic L
+  have := Sec14.Ronan148B.PS.theta_characteristic L
   obtain ⟨-, ⟨q, hq⟩⟩ := h.exists_orderOf_quot
   apply le_antisymm
   · refine le_of_isSimpleGroup_quotient (inferInstance : (CFSG.oddCore L).Normal) (q := q) ?_
     rw [hq]
-    exact fun h2 => (Nat.not_even_iff_odd.mpr odd_card_oddCore) (even_iff_two_dvd.mpr h2)
+    exact fun h2 => (Nat.not_even_iff_odd.mpr GH74.GLS.SP.Local.zstar_odd_card_oddCore) (even_iff_two_dvd.mpr h2)
   · exact le_sSup ⟨inferInstance, h.odd_card_theta⟩
 
 theorem Sec10Std.isSimpleGroup_L (h : Sec10Std G A c L a R) : IsSimpleGroup L := by
@@ -149,11 +139,11 @@ theorem Sec10Std.isSimpleGroup_L (h : Sec10Std G A c L a R) : IsSimpleGroup L :=
 
 theorem Sec10Std.theta_eq_bot (h : Sec10Std G A c L a R) : aschbacherSolvableCore 3 L = ⊥ := by
   have := h.isSimpleGroup_L
-  have := Sec4.aschbacherSolvableCore_characteristic L
+  have := Sec14.Ronan148B.PS.theta_characteristic L
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (aschbacherSolvableCore 3 L) with hb | ht
   · exact hb
   · exfalso
-    apply not_three_dvd_card_theta L
+    apply KFacts.not_three_dvd_card_aschbacherSolvableCore L
     rw [ht, Subgroup.card_top]
     exact (by norm_num : (3 : ℕ) ∣ 27).trans h.twentyseven_dvd_card
 
@@ -175,15 +165,15 @@ theorem Sec10Std.normalizer_le_normalizer_L (h45 : Sec4.Item4_5) (h : Sec10Std G
       have h1 := Subgroup.mem_normalizer_iff_map_conj_eq.mp hn
       rw [MonoidHom.map_zpowers] at h1
       exact h1
-    rw [GroupTheory.SteinbergBY.centralizer_singleton_eq_centralizer_zpowers,
-      GroupTheory.SteinbergBY.centralizer_singleton_eq_centralizer_zpowers, hz]
+    rw [centralizer_singleton_eq_centralizer_zpowers,
+      centralizer_singleton_eq_centralizer_zpowers, hz]
   have hLnc : Ln ∈ thetaComponentsAt 3 c := by
     have h1 := map_mem_thetaComponentsAt (MulAut.conj n) h.mem_thetaComponentsAt
     rw [thetaComponentsAt_eq_thetaComponentsIn, hcn] at h1
     exact h1
   have hZ : Subgroup.center (Ln ⧸ aschbacherSolvableCore 3 Ln) = ⊥ := by
     obtain ⟨e⟩ := h.exists_mulEquiv_psl2
-    exact KFacts.center_eq_bot_of_mulEquiv_of_center_eq_bot
+    exact GorensteinWalter.center_eq_bot_of_mulEquiv
       ((Sec13.thetaQuotEquiv (MulAut.conj n) L).symm.trans e)
       (GorensteinWalter.psl2_center_eq_bot _)
   have h3 : 3 ∣ Nat.card Ln := by

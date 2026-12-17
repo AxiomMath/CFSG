@@ -46,7 +46,7 @@ theorem rootInv_sp4 [Finite G] [IsMulCommutative ↥V] [Finite K] [CharP K 2]
   have hm' := hm
   rw [mQuot_inf_centralizer hxV] at hm'
   have hC : ∀ w ∈ fixV (Subgroup.zpowers (SecA.conjV V x hxV)), T' (f w) = f w :=
-    fun w hw => by rw [← hT', mem_fixV_zpowers.mp hw]
+    fun w hw => by rw [← hT', mem_fixV_zpowers_iff_apply.mp hw]
   have hM := card_fun_four hK
   have hlow := two_pow_le_card_fix hV hf hC hM hm'
   obtain ⟨y₀, hy₀⟩ : ∃ y, T' y ≠ y := by
@@ -168,7 +168,7 @@ theorem rootInv_sp4 [Finite G] [IsMulCommutative ↥V] [Finite K] [CharP K 2]
   change mat 2 K γ *ᵥ (mat 2 K g₀ *ᵥ KGNat.vec4 1 0 0 0) = v₀ at hγ
   obtain ⟨l, hl, hlV, hlA⟩ := SecA.mem_autOn_iff.mp (π γ).2
   have hW'V : conjSubgroup (V ⊓ Subgroup.centralizer ({x} : Set G)) l ≤ V :=
-    G2Q8.conjSubgroup_le_of_le inf_le_left hlV
+    LocalAnalysis.WeakClosure81.w183_conjSubgroup_le_of_mem_normalizer inf_le_left hlV
   have hW' : (conjSubgroup (V ⊓ Subgroup.centralizer ({x} : Set G)) l).subgroupOf V =
       hf.pre (KGNat.gmapSp g₀ (KGNat.spHyp K)).toAddSubgroup := by
     ext v

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.SubgroupLists.LinearTwoFamily
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -118,7 +119,7 @@ theorem linear_two_three_K {K : Type} [Field K] [Finite K] (h3 : (3 : K) ≠ 0)
       rw [Subgroup.mem_center_iff]
       intro g
       apply Subtype.ext
-      exact commute_of_coe_eq_scalar hac (g : GL (Fin 3) (K))
+      exact central_of_scalar hac (g : GL (Fin 3) (K))
     rw [hZbot, Subgroup.mem_bot] at hyc
     exact ha1 (by rw [hyc]; rfl)
   ·

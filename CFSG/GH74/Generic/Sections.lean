@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.AssemblyComponents
 public import CFSG.GH74.Conclusion
 public import CFSG.Adapters.ProjectiveSpecialLinear
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Cyclic
 
 public section
 
@@ -27,7 +28,7 @@ theorem ghList_of_quasisimple {G : Type} [Group G] (hs : IsSimpleGroup G)
     {K : Subgroup (CentralizerBar x)} (hq : IsQuasisimple ↥K) :
     GHList (↥K ⧸ center ↥K) := by
   set C : Subgroup G := centralizer ({x} : Set G) with hC
-  have hCtop : C ≠ ⊤ := GLS.centralizer_involution_ne_top hs hn hx
+  have hCtop : C ≠ ⊤ := barC_proper hs hn hx
   let π : ↥C →* CentralizerBar x := QuotientGroup.mk' (pPrimeCore 2 ↥C)
   let Kpre : Subgroup ↥C := K.comap π
   let H : Subgroup G := Kpre.map C.subtype

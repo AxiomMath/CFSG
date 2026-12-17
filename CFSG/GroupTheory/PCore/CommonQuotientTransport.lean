@@ -5,6 +5,7 @@ public import TauCeti.GroupTheory.QuotientGroup.MulAut
 import CFSG.GroupTheory.PCore.PrimeCoreImages
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection1.CentralizerLemmas
 import CFSG.GroupTheory.MulAutCongr
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 namespace CFSG
@@ -185,14 +186,14 @@ theorem common_pPrimeCore_quotient_transport :
     · rintro ⟨b, hb⟩
       refine ⟨e b, ?_⟩
       calc MulAut.conj (e b) = MulAut.congr e (MulAut.conj b) :=
-            (CFSG.mulAut_congr_conj e b).symm
+            (congr_conj_eq e b).symm
         _ = MulAut.congr e αB := by rw [hb]
         _ = αH := hcongr
     · rintro ⟨c, hc⟩
       refine ⟨e.symm c, ?_⟩
       apply (MulAut.congr e).injective
       calc MulAut.congr e (MulAut.conj (e.symm c))
-          = MulAut.conj (e (e.symm c)) := CFSG.mulAut_congr_conj e (e.symm c)
+          = MulAut.conj (e (e.symm c)) := congr_conj_eq e (e.symm c)
         _ = MulAut.conj c := by simp
         _ = αH := hc
         _ = MulAut.congr e αB := hcongr.symm

@@ -25,7 +25,7 @@ theorem comm_eq_bot_of_hyperplanes {P E₁ : Subgroup G} {d : G} (hP : oPrimeRes
     (hB : ∀ b ∈ E₁, b ≠ 1 → ⁅P, pPrimeCoreOf 2 (centralizer ({b} : Set G))⁆ = ⊥) :
     ⁅P, pPrimeCoreOf 2 (centralizer ({d} : Set G))⁆ = ⊥ := by
   set Y : Subgroup G := pPrimeCoreOf 2 (centralizer ({d} : Set G)) with hY
-  have hYodd : Odd (Nat.card ↥Y) := TwoThin.card_pPrimeCoreOf_odd _
+  have hYodd : Odd (Nat.card ↥Y) := Stage2.Signalizer.L52Two.odd_card_O _
   have hNY : ∀ g ∈ centralizer ({d} : Set G), g ∈ normalizer (Y : Set G) := fun g hg =>
     TwoThin.mem_normalizer_pPrimeCoreOf (Subgroup.le_normalizer hg)
   have hW : ∀ b ∈ E₁, b ≠ 1 → ⁅P, Y ⊓ centralizer ({b} : Set G)⁆ = ⊥ := by
@@ -34,7 +34,7 @@ theorem comm_eq_bot_of_hyperplanes {P E₁ : Subgroup G} {d : G} (hP : oPrimeRes
       Subgroup.mem_centralizer_singleton_iff.2
         ((Subgroup.mem_centralizer_iff.1 (hPE₁ hg) b hb).symm)
     have hPW : P ≤ normalizer ((Y ⊓ centralizer ({b} : Set G) : Subgroup G) : Set G) :=
-      fun g hg => TwoThin.mem_normalizer_inf (hNY g (hPd hg)) (Subgroup.le_normalizer (hPb hg))
+      fun g hg => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hNY g (hPd hg)) (Subgroup.le_normalizer (hPb hg))
     have hWodd : Nat.Coprime 2 (Nat.card ↥(Y ⊓ centralizer ({b} : Set G))) :=
       Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_le inf_le_left)
         (Nat.coprime_two_left.2 hYodd)

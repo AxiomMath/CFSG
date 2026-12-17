@@ -158,3 +158,15 @@ open Equiv PermLat
   [[([0,0,1,0,1,1,0,1,1,1,1], [0,1,1,0,0,1,0,1,0,0], [1,1,0,0,1,0,1,1,1,0,1,1,0], [0,0,1,0,1,0,0,1,1,1,1,0,0]), ([0,1,1,0,1,1,0,1,1,1,0,1,0,1,1,1], [0,0,1,0,0,1,0,1,1,0,0], [1,1,1,1,0,1,0,0,1,1,0,1,1], [0,1,1,1,1,0,1,0,0,1,0,0,1])], [([1,0,1,1,0,1,1,0,0,1], [0,1,1,1,0,1,0,0,1,1,1,1,0,1,1], [0,1,0,1,0,1,1,1,0,1,1,0,1], [1,1,0,1,1,1,1,0,1,0,0,1,1,0])]]
 
 end CFSG.QuasithinUnique.Vol2Native.A312L.M22Lat
+
+end
+
+namespace CFSG.Quasithin.H13.L32A.C.M22Hex
+open Equiv
+open CFSG.QuasithinUnique
+open CFSG.QuasithinUnique.Vol2Native.A312L
+open CFSG.QuasithinUnique.Vol2Native.A312L.M22Lat
+
+public theorem len_eq : (cert.tGens :: cert.lat).length = 6 := by simp [cert, lat]
+
+end CFSG.Quasithin.H13.L32A.C.M22Hex

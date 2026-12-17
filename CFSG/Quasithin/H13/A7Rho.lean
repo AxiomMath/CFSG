@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.H13.A7DSub
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -138,14 +141,9 @@ theorem s3_comm_cycle : ∀ τ c : Perm (Fin 3), sign τ = -1 → (∀ k, c k �
 theorem s3_even_no_fix : ∀ τ : Perm (Fin 3), sign τ = 1 → τ ≠ 1 → ∀ k, τ k ≠ k := by
   decide
 
-theorem s3_cube_of_no_fix : ∀ τ : Perm (Fin 3), (∀ k, τ k ≠ k) → τ ^ 3 = 1 := by
-  decide
-
 theorem cyc016_pow_mod (n : ℕ) :
     cyc016 ^ n = cyc016 ^ ((⟨n % 3, Nat.mod_lt _ (by norm_num)⟩ : Fin 3) : ℕ) := by
   conv_lhs => rw [← Nat.mod_add_div n 3, pow_add, pow_mul, cyc016_pow_three, one_pow, mul_one]
-
-theorem cyc016_pow_ne_one : ∀ i : Fin 3, i ≠ 0 → cyc016 ^ (i : ℕ) ≠ 1 := fam27_none_ne_one
 
 theorem cyc016_pow_eq_pow' : ∀ i j : Fin 3, i ≠ 0 → j ≠ 0 →
     (cyc016 ^ (i : ℕ)) ^ 1 = cyc016 ^ (j : ℕ) ∨ (cyc016 ^ (i : ℕ)) ^ 2 = cyc016 ^ (j : ℕ) := by
@@ -353,7 +351,7 @@ theorem A7NatConfig.res3_eq_one_of_mem {T L V K W : Subgroup G}
     have h1 : h.lamN ⟨w₂, hWN hw₂W⟩ = 1 := by
       rw [show (⟨w₂, hWN hw₂W⟩ : normalizer (V : Set G)) = 1 from Subtype.ext hw₂1, map_one]
     rw [hlamw₂] at h1
-    exact cyc016_pow_ne_one j hj h1
+    exact fam27_none_ne_one j hj h1
   ·
     have hsign' : sign (lam3 ⟨w, hwW⟩) = -1 := (Int.units_eq_one_or _).resolve_left hsign
     have hgW : ⁅w, d₀⁆ ∈ W := by
@@ -389,8 +387,8 @@ variable {G : Type} [Group G]
 
 theorem exists_rho2 {W K : Subgroup G} (hWK : W ≤ normalizer (K : Set G))
     (f : W →* Perm (Fin 3)) (hf : ∀ w (hw : w ∈ W), w ∈ K → f ⟨w, hw⟩ = 1) :
-    ∃ ρ₂ : ↥(W ⊔ K) →* Perm (Fin 3), (∀ w (hw : w ∈ W), ρ₂ ⟨w, mem_sup_left hw⟩ = f ⟨w, hw⟩) ∧
-      ∀ k (hk : k ∈ K), ρ₂ ⟨k, mem_sup_right hk⟩ = 1 := by
+    ∃ ρ₂ : ↥(W ⊔ K) →* Perm (Fin 3), (∀ w (hw : w ∈ W), ρ₂ ⟨w, Subgroup.mem_sup_left hw⟩ = f ⟨w, hw⟩) ∧
+      ∀ k (hk : k ∈ K), ρ₂ ⟨k, Subgroup.mem_sup_right hk⟩ = 1 := by
   let := Subgroup.normal_subgroupOf_of_le_normalizer hWK
   let := Subgroup.normal_subgroupOf_sup_of_le_normalizer hWK
   set e := QuotientGroup.quotientInfEquivProdNormalizerQuotient W K hWK with hedef
@@ -398,7 +396,7 @@ theorem exists_rho2 {W K : Subgroup G} (hWK : W ≤ normalizer (K : Set G))
   set fl := QuotientGroup.lift (K.subgroupOf W) f hker with hfldef
   refine ⟨fl.comp (e.symm.toMonoidHom.comp (QuotientGroup.mk' (K.subgroupOf (W ⊔ K)))),
     fun w hw => ?_, fun k hk => ?_⟩
-  · have he : e (QuotientGroup.mk ⟨w, hw⟩) = QuotientGroup.mk ⟨w, mem_sup_left hw⟩ := rfl
+  · have he : e (QuotientGroup.mk ⟨w, hw⟩) = QuotientGroup.mk ⟨w, Subgroup.mem_sup_left hw⟩ := rfl
     simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, QuotientGroup.mk'_apply]
     rw [← he, MulEquiv.symm_apply_apply]
     rfl
@@ -439,7 +437,7 @@ theorem exists_conj_kBar_sylow (T : Sylow 2 G) {K : Subgroup G}
   have hP2 : (P2 : Subgroup (alternatingGroup (Fin 5))) = (S.subgroupOf K).map (kHom eK) := by
     rw [Sylow.coe_mapSurjective, hP1]
   have hP2card : Nat.card P2 = 4 :=
-    nat_card_sylow_two_of_card_sixty SteinbergCB.nat_card_alternating_five P2
+    card_sylow_two_of_card_sixty card_alternatingGroup_fin_five P2
   set Sp : Subgroup (Perm (Fin 5)) := (P2 : Subgroup _).map (alternatingGroup (Fin 5)).subtype
   have hSpA : Sp ≤ alternatingGroup (Fin 5) := map_subtype_le _
   have hSpcard : Nat.card Sp = 4 := by

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_2FinGen
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesExtraComponents
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -102,20 +104,13 @@ end Span
 
 section SylowTwo
 
-theorem isPGroup_subgroupOf {G : Type*} [Group G] {P : Subgroup G} (L : Subgroup G)
-    (hP : IsPGroup 2 P) : IsPGroup 2 (P.subgroupOf L) := by
-  intro g
-  obtain ⟨k, hk⟩ := hP ⟨((g.1 : ↥L) : G), Subgroup.mem_subgroupOf.mp g.2⟩
-  have hk' : ((g.1 : ↥L) : G) ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  exact ⟨k, Subtype.ext (Subtype.ext hk')⟩
-
 theorem le_of_normal_pGroup_of_sylow {X : Type*} [Group X] [Finite X] {P Q E : Subgroup X}
     (hP2 : IsPGroup 2 P) (hodd : ¬ 2 ∣ (P.subgroupOf Q).index) (hEQ : E ≤ Q)
     (hEn : (E.subgroupOf Q).Normal) (hE2 : IsPGroup 2 E) : E ≤ P := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hPQ2 : IsPGroup 2 (P.subgroupOf Q) := isPGroup_subgroupOf Q hP2
+  have hPQ2 : IsPGroup 2 (P.subgroupOf Q) := isPGroup_subgroupOf' Q hP2
   let S : Sylow 2 Q := hPQ2.toSylow hodd
-  have hE2' : IsPGroup 2 (E.subgroupOf Q) := isPGroup_subgroupOf Q hE2
+  have hE2' : IsPGroup 2 (E.subgroupOf Q) := isPGroup_subgroupOf' Q hE2
   have h := hE2'.le_sylow_of_normal S
   intro x hx
   have : (⟨x, hEQ hx⟩ : Q) ∈ E.subgroupOf Q := Subgroup.mem_subgroupOf.mpr hx
@@ -158,25 +153,6 @@ theorem ElemAb.map (e : Γ ≃* Λ) {E : Subgroup Γ} (h : ElemAb E) :
     show e x * e x = 1
     rw [← map_mul, h.2 x hx, map_one]
 
-theorem map_map_symm (e : Γ ≃* Λ) (E : Subgroup Γ) :
-    (E.map e.toMonoidHom).map e.symm.toMonoidHom = E := by
-  rw [Subgroup.map_map]
-  have : e.symm.toMonoidHom.comp e.toMonoidHom = MonoidHom.id Γ := by
-    ext x; simp
-  rw [this, Subgroup.map_id]
-
-theorem map_symm_map (e : Γ ≃* Λ) (E : Subgroup Λ) :
-    (E.map e.symm.toMonoidHom).map e.toMonoidHom = E := by
-  rw [Subgroup.map_map]
-  have : e.toMonoidHom.comp e.symm.toMonoidHom = MonoidHom.id Λ := by
-    ext x; simp
-  rw [this, Subgroup.map_id]
-
-theorem mem_normalizer_map_iff (e : Γ ≃* Λ) (E : Subgroup Γ) (g : Γ) :
-    e g ∈ Subgroup.normalizer ((E.map e.toMonoidHom : Subgroup Λ) : Set Λ) ↔
-      g ∈ Subgroup.normalizer (E : Set Γ) := by
-  rw [← Subgroup.map_equiv_normalizer_eq E e, Subgroup.mem_map_equiv, MulEquiv.symm_apply_apply]
-
 theorem TwoEAt.map (e : Γ ≃* Λ) {P : Subgroup Γ} (h : TwoEAt P) : TwoEAt (P.map e.toMonoidHom) := by
   obtain ⟨Ea, Eb, ga, gb, hEaP, hEbP, hne, hEa, hEb, hca, hcb, hcl, hcena, hcenb,
     ⟨hga1, hga2⟩, ⟨hgb1, hgb2⟩⟩ := h
@@ -207,9 +183,9 @@ theorem TwoEAt.map (e : Γ ≃* Λ) {P : Subgroup Γ} (h : TwoEAt P) : TwoEAt (P
     (Subgroup.card_map_of_injective e.symm.injective).trans hE'c
   rcases hcl _ hE₀P (hE'ab.map e.symm) hE₀c with h | h
   · left
-    rw [← map_symm_map e E', h]
+    rw [← map_symm_map' e E', h]
   · right
-    rw [← map_symm_map e E', h]
+    rw [← map_symm_map' e E', h]
 
 end Transport
 

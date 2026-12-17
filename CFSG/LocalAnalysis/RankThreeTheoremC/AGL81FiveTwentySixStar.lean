@@ -25,7 +25,7 @@ theorem commutator_eq_self_of_isC2 (hL : IsC2 L) : ⁅L, L⁆ = L := by
   have hmap : N.map (QuotientGroup.mk' (CFSG.pCore 2 X)) =
       L.map (QuotientGroup.mk' (CFSG.pCore 2 X)) := by
     have hperf : ⁅barO2 L, barO2 L⁆ = barO2 L :=
-      commutator_eq_self_of_isQuasisimple hL.component.2.2
+      L246C127.MAbs.comm_eq_self hL.component.2.2
     rw [hN]
     calc (⁅L, L⁆).map (QuotientGroup.mk' (CFSG.pCore 2 X))
         = ⁅L.map (QuotientGroup.mk' (CFSG.pCore 2 X)),
@@ -139,7 +139,7 @@ theorem commutator_inf_gnC_le (hX : GNSetting X T) (hL : IsC2 L) (hLC : ¬ L ≤
     exact (QuotientGroup.eq_one_iff (N := CFSG.pCore 2 X) ⁅a, b⁆).mp himg
 
 theorem isSylowTwoOf_inf (hX : GNSetting X T) (hL : IsC2 L) : IsSylowTwoOf (T ⊓ L) L :=
-  CFSG.AGLEmbedding.AscEightSix.isSylowTwoOf_inf_of_isSubnormal_of_isSylowTwoOf hL.1 hX.sylow
+  L246C127.isSylowTwoOf_inf_of_isSubnormal' hL.1 hX.sylow
 
 theorem inf_pCore_le_inf (hX : GNSetting X T) (L : Subgroup X) :
     L ⊓ CFSG.pCore 2 X ≤ T ⊓ L := by

@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Balance.LocalBalance.Moved
 public import CFSG.ClassicalInvolution.Balance.FrameIndex.Pairing
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -147,30 +148,6 @@ theorem oddQuotMk_centralizes_of_mem_zClosure (Fr : ToralFrame F Ω E S) {a : G}
   subst hqe
   exact (Subgroup.mem_centralizer_iff.mp hq y hy).symm
 
-private theorem exists_two_ne_one {F₀ : Subgroup G} (h4 : Nat.card F₀ = 4) :
-    ∃ x ∈ F₀, ∃ y ∈ F₀, x ≠ 1 ∧ y ≠ 1 ∧ x ≠ y := by
-  have hfin : Finite F₀ := Nat.finite_of_card_ne_zero (by omega)
-  have := Fintype.ofFinite F₀
-  have hc : 2 < Fintype.card F₀ := by
-    rw [← Nat.card_eq_fintype_card]
-    omega
-  obtain ⟨a, b, c, hab, hac, hbc⟩ := Fintype.two_lt_card_iff.mp hc
-  by_cases ha1 : a = 1
-  · refine ⟨b, b.2, c, c.2, ?_, ?_, fun h => hbc (Subtype.ext h)⟩
-    · intro h
-      exact hab (ha1.trans (Subtype.ext h).symm)
-    · intro h
-      exact hac (ha1.trans (Subtype.ext h).symm)
-  · by_cases hb1 : b = 1
-    · refine ⟨a, a.2, c, c.2, fun h => ha1 (Subtype.ext h), ?_, fun h => hac (Subtype.ext h)⟩
-      intro h
-      exact hbc (hb1.trans (Subtype.ext h).symm)
-    · by_cases hc1 : c = 1
-      · exact ⟨a, a.2, b, b.2, fun h => ha1 (Subtype.ext h), fun h => hb1 (Subtype.ext h),
-          fun h => hab (Subtype.ext h)⟩
-      · exact ⟨a, a.2, b, b.2, fun h => ha1 (Subtype.ext h), fun h => hb1 (Subtype.ext h),
-          fun h => hab (Subtype.ext h)⟩
-
 theorem exists_mem_ne_one_centralizes_of_omegaFree_or_rankOne [Finite G]
     (Fr : ToralFrame F Ω E S) (hsym : PairingSymmetric E S) (hconn : PairingConnected E S) {a : G}
     (ha : a ∈ E) {F₀ : Subgroup G} (hF₀ : F₀ ≤ E) (h4 : Nat.card F₀ = 4)
@@ -189,7 +166,7 @@ theorem exists_mem_ne_one_centralizes_of_omegaFree_or_rankOne [Finite G]
     have hsq : (⟨f, hfC⟩ : ↥(Subgroup.centralizer ({a} : Set G))) *
         ⟨f, hfC⟩ = 1 := Subtype.ext (Fr.elem f hfE)
     exact hf1 (congrArg Subtype.val (eq_one_of_oddQuotMk_eq_one hsq h))
-  obtain ⟨x, hx, y, hy, hx1, hy1, hxy⟩ := exists_two_ne_one h4
+  obtain ⟨x, hx, y, hy, hx1, hy1, hxy⟩ := exists_two_nonid h4
   have hxy1 : x * y ≠ 1 := by
     intro h
     apply hxy
@@ -205,3 +182,44 @@ theorem exists_mem_ne_one_centralizes_of_omegaFree_or_rankOne [Finite G]
 end Frame
 
 end CFSG.ClassicalInvolution.Balance
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.Q3T7P24
+open CFSG.Open
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Balance
+open scoped commutatorElement
+set_option autoImplicit false
+set_option linter.unusedSectionVars false
+variable {G : Type} [Group G] [Finite G]
+
+public theorem isSolvable_modOdd_of_solvable {M : Subgroup G} {z : G}
+    (hMC : M ≤ Subgroup.centralizer ({z} : Set G)) (hM : Group.IsSolvable ↥M) :
+    Group.IsSolvable ↥(modOdd z M) := by
+  let ψ : ↥M →* OddQuot z := (oddQuotMk z).comp (Subgroup.inclusion hMC)
+  have hrange : ψ.range = modOdd z M := by
+    ext x
+    rw [MonoidHom.mem_range, mem_modOdd_iff]
+    constructor
+    · rintro ⟨m, rfl⟩
+      exact ⟨⟨m, hMC m.2⟩, m.2, rfl⟩
+    · rintro ⟨k, hk, rfl⟩
+      exact ⟨⟨k, hk⟩, rfl⟩
+  have : Group.IsSolvable ↥ψ.range := Group.isSolvable_of_surjective ψ.rangeRestrict_surjective
+  rwa [hrange] at this
+
+end CFSG.ClassicalInvolution.Q3.Q3T7P24
+
+namespace CFSG.ClassicalInvolution.Balance.Bootstrap
+open CFSG.Open
+open CFSG.ClassicalInvolution
+open scoped commutatorElement MatrixGroups
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem modOdd_mono {b : G} {K K' : Subgroup G} (h : K ≤ K') : modOdd b K ≤ modOdd b K' := by
+  rintro _ ⟨x, hx, rfl⟩
+  exact ⟨x, h hx, rfl⟩
+
+end CFSG.ClassicalInvolution.Balance.Bootstrap

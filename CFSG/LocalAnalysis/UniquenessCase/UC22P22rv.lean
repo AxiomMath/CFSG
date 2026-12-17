@@ -252,7 +252,7 @@ theorem uc22p22r_op_model {X : Subgroup H} {n : ℕ} (hn : 2 ≤ n) (hO : NatOme
         ∀ (x : ↥X) (v : Vmod), ψ (ρ (x : H) v) =
           ((jProd (e x) : GL (Fin 2 ⊕ Fin 2) F) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F) *ᵥ ψ v := by
   obtain ⟨F, hF1, hF2, hFcard, -, -, -, φ, ψ, -, hker, hsurj, hψ⟩ := hO
-  have : CharP F 2 := uc22p22d_charP_two (by omega) hFcard
+  have : CharP F 2 := ASVolI.burnsideB49_charP_two (by omega) hFcard
   have h4 : 4 ≤ Nat.card F := by
     rw [hFcard]
     calc 4 = 2 ^ 2 := by norm_num

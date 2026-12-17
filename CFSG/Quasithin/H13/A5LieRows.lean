@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.G64Case1Pre
 public import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
 public import CFSG.RankThree.CentralLiftU.UnitaryThreeEven
 public import CFSG.CharacterTheory.Burnside
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -110,19 +111,13 @@ theorem not_binaryNaturalSU3_zero (H : Subgroup (MulAut V)) : ¬ BinaryNaturalSU
   rintro ⟨K, _, _, hK, -⟩
   exact card_field_ne_one K (by simpa using hK)
 
-theorem false_of_isQuasisimple_isSolvable {X : Type*} [Group X] (hq : CFSG.IsQuasisimple X)
-    (hs : Group.IsSolvable X) : False := by
-  have : Nontrivial X := CFSG.LocalCores.isQuasisimple_nontrivial hq
-  have : Group.IsPerfect X := hq.1
-  exact Group.IsPerfect.not_isSolvable X hs
-
 variable [Finite V]
 
 theorem not_binaryNaturalSL_two_one {L : Subgroup (MulAut V)} (hq : CFSG.IsQuasisimple ↥L) :
     ¬ BinaryNaturalSL L ⊤ ⊥ 2 1 := by
   rintro ⟨K, _, _, hK, π, hπ⟩
   have hinj : Function.Injective π :=
-    G64.RealizesVia.injective_of_faithful' (FFModel.nat_faithful _) hπ
+    FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ
   let e : ↥(StatedSL 2 K) ≃* ↥L := MulEquiv.ofBijective π ⟨hinj, hπ.1⟩
   have h6 : Nat.card ↥L = 6 := by
     rw [← Nat.card_congr e.toEquiv,
@@ -136,7 +131,7 @@ theorem not_binaryNaturalSU3_one {L : Subgroup (MulAut V)} (hq : CFSG.IsQuasisim
     ¬ BinaryNaturalSU3 L ⊤ ⊥ 1 := by
   rintro ⟨K, _, _, hK, π, hπ⟩
   have hinj : Function.Injective π :=
-    G64.RealizesVia.injective_of_faithful' (FFModel.nat_faithful _) hπ
+    FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ
   let e : ↥(StatedSU 3 (2 ^ 1) K) ≃* ↥L := MulEquiv.ofBijective π ⟨hinj, hπ.1⟩
   have hU : CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData 2 1 K :=
     ⟨Nat.prime_two, le_rfl, hK.trans (by norm_num)⟩

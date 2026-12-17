@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalThr
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalTraceZeroProjective
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwoOdd
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2PerfectSubnormal
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public noncomputable section
 
@@ -15,18 +16,9 @@ open Subgroup
 
 universe u v
 
-theorem hom_eq_one_of_perfect {G A : Type*} [Group G] [CommGroup A] [hG : Group.IsPerfect G]
-    (φ : G →* A) (g : G) : φ g = 1 := by
-  have h : (⊤ : Subgroup G) ≤ φ.ker := by
-    rw [← hG.commutator_eq_top]
-    refine Subgroup.commutator_le.mpr fun a _ b _ => ?_
-    rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_def, mul_comm (φ a) (φ b),
-      mul_inv_cancel_right, mul_inv_cancel]
-  exact h (mem_top g)
-
 theorem snd_eq_one_of_perfect {X Y : Type*} [Group X] [CommGroup Y] (P : Subgroup (X × Y))
     [Group.IsPerfect P] {z : X × Y} (hz : z ∈ P) : z.2 = 1 :=
-  hom_eq_one_of_perfect ((MonoidHom.snd X Y).comp P.subtype) ⟨z, hz⟩
+  eq_one_of_perfect ((MonoidHom.snd X Y).comp P.subtype) ⟨z, hz⟩
 
 variable {K : Type u} [Field K] [Finite K] {V : Type v} [AddCommGroup V] [Module K V]
   [FiniteDimensional K V]

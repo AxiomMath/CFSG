@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterFiveGood
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterFiveCensus
 public import CFSG.YGroups.Y443.Tri.Finiteness
 public import CFSG.Monster.Tri.GmatF1Type
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Monster.Tri.GmatF1Type
 
 public section
 
@@ -16,12 +18,6 @@ open CFSG.Open CFSG.Monster CFSG.Monster.Generated CFSG.Monster.Existence
   CFSG.HardMathSupport.Timmesfeld.SporadicBalance
   CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterFive CFSG.AGLEmbedding.Norton.MON5_7
 
-theorem natCard_centralizer_tGmat :
-    Nat.card ↥(Subgroup.centralizer ({tGmat} : Set Gmat)) = 2 * monsterBabyOrder := by
-  rw [Nat.card_congr CFSG.Monster.Tri.centEquivCgen.toEquiv,
-    CFSG.Monster.AxisCount.Baby.natCard_Cgen, CFSG.Monster.AxisCount.natCard_Jstar]
-  norm_num [monsterBabyOrder]
-
 theorem good_of_twoARep (ht : Nat.card ↥(Subgroup.centralizer ({tGmat} : Set Gmat)) =
     2 * monsterBabyOrder) (ho : orderOf tGmat = 2) {h : Gmat} (H : TwoARep h) : Good h := by
   have hord : ∀ a : Gmat, IsConj tGmat a → orderOf a = 2 := fun a ha => by
@@ -32,7 +28,7 @@ theorem good_of_twoARep (ht : Nat.card ↥(Subgroup.centralizer ({tGmat} : Set G
   have hcard : ∀ a : Gmat, IsConj tGmat a →
       Nat.card ↥(Subgroup.centralizer ({a} : Set Gmat)) = 2 * monsterBabyOrder := fun a ha => by
     obtain ⟨c, hc⟩ := isConj_iff.1 ha
-    rw [← hc, natCard_centralizer_conj', ht]
+    rw [← hc, nat_card_centralizer_conj, ht]
   rcases H with ⟨α, hα, hinv⟩ | ⟨a, b, ha, hb, hah, hbh, hab, hne⟩
   · exact Or.inl ⟨α, hord α hα, hcard α hα, hinv⟩
   · exact Or.inr ⟨a, b, Subgroup.mem_centralizer_singleton_iff.2 hah,

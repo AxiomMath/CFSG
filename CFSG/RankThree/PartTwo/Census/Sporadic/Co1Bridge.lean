@@ -8,20 +8,15 @@ public meta import Certificates.Data.CFSGNative.Bridge.SurjD
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
 import all CFSG.Blueprint.NativeSporadic
-public import Certificates.Certificate8154
-public import Certificates.Certificate3024
 public import CFSG.Open.Defs
-public import CFSG.Sporadic.Co1Base
 public import CFSG.Sporadic.Th.F2Spec
+import Certificates.Kernel.Co1Surj.K
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Census
 
 open CFSG.Sporadic.SmallF2 CFSG.Sporadic.Bridge.SurjD.Native TauCeti
-
-theorem co1_bridge_check : co1Check () = true :=
-  Certificates.certificate8154
 
 theorem nonempty_mulEquiv_Co1_of_eq
     (P : GroupPresentation) (hP : P = Sporadic.co1Presentation)
@@ -39,7 +34,7 @@ theorem nonempty_mulEquiv_Co1_of_eq
       simp [co1Spec])
     (show Sporadic.co1Presentation.relatorLetters = co1Spec.rels by
       rw [Sporadic.co1Presentation_relatorLetters]; rfl)
-    co1_bridge_check
+    CertificateChecks.KernelCo1Surj.co1Check_k
   exact ⟨(QuasithinUnique.SQTK.mulEquivOfSurjective φ hφ).trans e.symm⟩
 
 theorem nonempty_mulEquiv_Co1

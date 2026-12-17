@@ -6,6 +6,7 @@ import CFSG.RankThree.PartTwo.Sec13.Item13Theta
 import CFSG.RankThree.PartTwo.Sec13.Item137ProofOrbit
 import CFSG.RankThree.PartTwo.Sec13.Item137Tools
 import CFSG.RankThree.PartTwo.Sec13.Item131Transport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -27,7 +28,7 @@ theorem mem_normalizer_of_mem_lA {E K : Subgroup G} {e : G} (hK : K ∈ lA E e)
   set K' : Subgroup G := K.map (MulAut.conj x).toMonoidHom with hK'def
   set N₀ : Subgroup G := Subgroup.normalizer (Subgroup.zpowers e : Set G) with hN₀def
   have hne : K' ≠ K := fun h =>
-    hxK ((CFSG.RankThree.PartTwo.Sec13.map_conj_eq_iff_mem_normalizer (H := K) (g := x)).mp h)
+    hxK ((dcm_map_conj_eq_iff (J := K) (y := x)).mp h)
   have hKN : K ≤ N₀ := le_normalizer_zpowers_of_mem hK.1
   have hK'N : K' ≤ N₀ := le_normalizer_zpowers_of_mem hK'.1
   have hKs := subgroupOf_normalizer_mem_thetaComponents hK.1

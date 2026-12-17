@@ -64,7 +64,7 @@ theorem suzuki_component_facts (hKH : CFSG.IsKGroup H) (h3 : ¬ 3 ∣ Nat.card H
     have hz2 : ((z : K) : H) ^ 2 ^ 1 = 1 := by
       rw [pow_one, ← hzo]
       exact pow_orderOf_eq_one _
-    have hz1 := Crit167.eq_one_of_mem_fittingSubgroup h2 hzF hz2
+    have hz1 := CGT.PushingUpLit.ThmOne.eq_one_of_mem_fittingSubgroup_of_pow h2 hzF hz2
     have : z = 1 := Subtype.ext (Subtype.ext hz1)
     rw [this, orderOf_one] at hz
     omega
@@ -154,7 +154,7 @@ theorem two167_of (hG : TheoremFourHyp G) (hA : IsPGroup 3 A)
   have hXtop : X ≠ ⊤ := fun h => hY2.1.1 (top_le_iff.mp (h ▸ hXY))
   have hKX : CFSG.IsKGroup ↥X := (hG.sectionFourHyp hXtop).kGroup
   have hKH : CFSG.IsKGroup (↥X ⧸ CFSG.pCore 2 ↥X) :=
-    CFSG.RankThree.PartOne.EmbeddingTransport.isKGroup_quotient hKX _
+    IsKGroup.quotient hKX _
   exact Comp167.generalizedFitting_eq_oResidual h2 h3 hrank (A := ↥A) hA β hgen
     fun K hK => suzuki_component_facts hKH h3 h2 hK
 

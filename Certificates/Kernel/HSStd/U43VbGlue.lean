@@ -33,7 +33,7 @@ open CFSG.KC.U43Case
 open CFSG.Monster.B.Co2.Native CFSG.LieType.Multipliers.U43
 open CertificateChecks.KernelHSStd
 open CertificateChecks.KernelSpor (U43CoverK.inP_tab U43CoverK.gen_of U43CoverK.tP)
-open CertificateChecks.KernelHSStd.U43Z4 (fa slAll peAll classRecOK_of enum_of coverP_spec tabsOf_get)
+open CertificateChecks.KernelHSStd.U43Z4 (fa slAll classRecOK_of enum_of coverP_spec tabsOf_get)
 
 #kc_forall_chunks peC_all (fun s => peCR s = true) 30 CertificateChecks.KernelHSStd.U43Vb.peCR 1
 #kc_forall_chunks hsC_all (fun s => hsCF s = true) 10 CertificateChecks.KernelHSStd.U43Vb.hsCF 1
@@ -46,11 +46,6 @@ open CertificateChecks.KernelHSStd.U43Z4 (fa slAll peAll classRecOK_of enum_of c
 #kc_forall_chunks peK_all (fun s => peK s = true) 60 CertificateChecks.KernelHSStd.U43Vb.peK 1
 #kc_forall_chunks hsK_all (fun s => hsK s = true) 8 CertificateChecks.KernelHSStd.U43Vb.hsK 1
 #kc_forall_chunks cv_all (fun s => cv s = true) 8 CertificateChecks.KernelHSStd.U43Vb.cv 1
-
-theorem sz : szOK 820 10 = true := by
-  have h := kSz
-  simp only [Bool.and_eq_true] at h
-  exact h.1.1.1.1
 
 theorem cg_size : vbCg.size = 5 := by
   have h := kSz
@@ -75,11 +70,11 @@ theorem tkF {k : Nat} (hk : k < 8) : cK (TK k) = true ∧
   exact h
 
 theorem tkiC {k : Nat} (hk : k < 8) : cK (TKI k) = true :=
-  (PP_of_permOK sz (tkF hk).2).inv.1
+  (PP_of_permOK CertificateChecks.KernelHSStd.U43Z4.sz (tkF hk).2).inv.1
 
 theorem ppw_eq {p : Nat} (hp : cK p = true) : ∀ e,
     powA 820 (unpack 820 10 p) e = unpack 820 10 (ppw 820 10 p e) ∧ cK (ppw 820 10 p e) = true
-  | 0 => ⟨idA_eq sz, (PP.id sz).1⟩
+  | 0 => ⟨idA_eq CertificateChecks.KernelHSStd.U43Z4.sz, (PP.id CertificateChecks.KernelHSStd.U43Z4.sz).1⟩
   | e + 1 => by
     obtain ⟨h1, h2⟩ := ppw_eq hp e
     change compA 820 (unpack 820 10 p) (powA 820 (unpack 820 10 p) e) =
@@ -117,7 +112,7 @@ theorem cos_of {i : Nat} (h2 : 2 ≤ i) (h10 : i ≤ 10) :
   have h := allN_spec kCos (i - 2) (by omega)
   rw [show Nat.add (i - 2) 2 = i by change i - 2 + 2 = i; omega] at h
   unfold cosK at h
-  rw [CFSG.KC.BfsPin.strictB_app] at h
+  rw [CFSG.KS.Raw.strictB_eq] at h
   simp only [bAnd_iff, Bool.or_eq_true, Nat.beq_eq] at h
   have hk : VbK i = 0 ∨ VbK i = 2 ∨ VbK i = 5 ∨ VbK i = 7 := by
     rcases h.1 with ((h0 | h0) | h0) | h0 <;> omega
@@ -229,12 +224,12 @@ theorem recCs : mulClosureH 820 dVb.cg closureCap = hRec 820 10 VbC.cnt VbC.T Vb
     simp only [Bool.and_eq_true] at h
     exact Nat.eq_of_beq_eq_true h.1) cg_tabs
   have hb := slAll (L := 96) (K := 30) (by rw [cnt.1]) (fun s hs => peC_all s hs)
-  have pe' := CFSG.KS.PEnumR.penumPtK_of_R sz (fun j hj => (hg.2 j hj).2) hG hd.1 hb
+  have pe' := CFSG.KS.PEnumR.penumPtK_of_R CertificateChecks.KernelHSStd.U43Z4.sz (fun j hj => (hg.2 j hj).2) hG hd.1 hb
   have hs' : ∀ i < VbC.cnt, hsortPtK 820 10 (mask 10) VbC.cnt VbC.T VbC.HS VbC.HSI i = true :=
     fun i hi => by
       rw [← hsortPtKF_eq]
       exact slAll (L := 288) (K := 10) (by rw [cnt.1]) (fun s hs => hsC_all s hs) i hi
-  obtain ⟨e, ht, hdd⟩ := mulH_sound sz hG hg hd.1 pe' hs'
+  obtain ⟨e, ht, hdd⟩ := mulH_sound CertificateChecks.KernelHSStd.U43Z4.sz hG hg hd.1 pe' hs'
   have hT : ∀ i < VbC.cnt, canonK 820 10 (mask 10) (820 * 10) (VbC.T i) = true :=
     fun i hi => penumPt_canon (pe' i hi)
   have hinv : ∀ j < 5, invEqK 820 10 (mask 10) (820 * 10) (VbC.GI j) (GJC j) = true ∧
@@ -264,12 +259,12 @@ theorem recYs : mulClosureH 820 dVb.yg closureCap = hRec 820 10 VbY.cnt VbY.T Vb
     simp only [Bool.and_eq_true] at h
     exact Nat.eq_of_beq_eq_true h.1) yg_tabs
   have hb := slAll (L := 81) (K := 24) (by rw [cnt.2.1]) (fun s hs => peY_all s hs)
-  have pe' := CFSG.KS.PEnumR.penumPtK_of_R sz (fun j hj => (hg.2 j hj).2) hG hd.2.1 hb
+  have pe' := CFSG.KS.PEnumR.penumPtK_of_R CertificateChecks.KernelHSStd.U43Z4.sz (fun j hj => (hg.2 j hj).2) hG hd.2.1 hb
   have hs' : ∀ i < VbY.cnt, hsortPtK 820 10 (mask 10) VbY.cnt VbY.T VbY.HS VbY.HSI i = true :=
     fun i hi => by
       rw [← hsortPtKF_eq]
       exact slAll (L := 243) (K := 8) (by rw [cnt.2.1]) (fun s hs => hsY_all s hs) i hi
-  obtain ⟨e, ht, hdd⟩ := mulH_sound sz hG hg hd.2.1 pe' hs'
+  obtain ⟨e, ht, hdd⟩ := mulH_sound CertificateChecks.KernelHSStd.U43Z4.sz hG hg hd.2.1 pe' hs'
   have hT : ∀ i < VbY.cnt, canonK 820 10 (mask 10) (820 * 10) (VbY.T i) = true :=
     fun i hi => penumPt_canon (pe' i hi)
   have hinv : ∀ j < 2, invEqK 820 10 (mask 10) (820 * 10) (VbY.GI j) (GJY j) = true ∧
@@ -345,7 +340,7 @@ theorem gG_all : dVb.gensG.all (memCos dVb.ks) = true := by
 
 theorem cover_ok : CFSG.EvenSporadicStandard.HSStd.U43.coverOK dVb.cg dVb.y0 closureCap = true := by
   obtain ⟨eC, -, -, -, hTC⟩ := recCs
-  obtain ⟨e, ht, -⟩ := conjH_sound (k := 5) (cap := 50000) sz cg_CY.1 cg_CY.2 tY hd.2.2.2.2
+  obtain ⟨e, ht, -⟩ := conjH_sound (k := 5) (cap := 50000) CertificateChecks.KernelHSStd.U43Z4.sz cg_CY.1 cg_CY.2 tY hd.2.2.2.2
     (fun i hi => penumSl_spec cyPe i (Nat.zero_le _) (by omega) hi)
     (fun i hi => slK_spec cyHs i (Nat.zero_le _) (by omega) hi)
   have hk : closureCap = 50000 := rfl
@@ -355,7 +350,7 @@ theorem cover_ok : CFSG.EvenSporadicStandard.HSStd.U43.coverOK dVb.cg dVb.y0 clo
   have hi' : i < VbC.cnt := by simpa [hRec] using hi
   rw [← getElem!_pos _ i hi, hRec_get hi']
   have hc := hTC i hi'
-  rw [show tabT (unpack 820 10 (VbC.T i)) = tb 820 10 (VbC.T i) from rfl, ordTest3_tb sz hc]
+  rw [show tabT (unpack 820 10 (VbC.T i)) = tb 820 10 (VbC.T i) from rfl, ordTest3_tb CertificateChecks.KernelHSStd.U43Z4.sz hc]
   cases ho : ord3P 820 10 (VbC.T i)
   · rfl
   · obtain ⟨hq, hq2⟩ := coverP_spec ((fa cv_all : ∀ s < 8, cv s = true) (i / 360)
@@ -384,7 +379,7 @@ theorem caseCheck_true : caseCheck dVb (CFSG.KS.PEnumRC.recParArr VbKT.cnt VbKT.
     unfold yEnum
     rw [eY]
     rfl
-  have hsl := solList_tb sz hTY c0 c1 tT tY hE
+  have hsl := solList_tb CertificateChecks.KernelHSStd.U43Z4.sz hTY c0 c1 tT tY hE
   unfold caseCheck
   rw [show dVb.ysz = 1944 from rfl, show dVb.nsol = 12 from rfl, show dVb.sizeG = 13063680 from rfl]
   simp only [Bool.and_eq_true, beq_iff_eq, and_assoc]

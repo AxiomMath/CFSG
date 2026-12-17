@@ -48,6 +48,7 @@ theorem oVec_zero : oVec oe (0 : ι₂ → K) (0 : Fin 2 ⊕ Fin 2 → K) = 0 :=
 
 variable [Fintype ι₂] [DecidableEq ι₂] [Fintype ι] [DecidableEq ι]
 
+omit [DecidableEq ι₂] [DecidableEq ι] in
 theorem oblk_mulVec_eq (Y : Matrix ι₂ ι₂ K) (X : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K)
     (v : ι → K) :
     oblk oe Y X *ᵥ v =
@@ -108,6 +109,7 @@ theorem cTwoX_oVec_inl (u z : ι₂ → K) :
       polarBilin_oVec_inl hQ, smul_oVec, smul_oVec, oVec_add]
     simp only [smul_zero, add_zero]
 
+omit [DecidableEq ι₂] in
 theorem cTwoX_oVec_inr (u z : Fin 2 ⊕ Fin 2 → K) :
     cTwoX Q (oVec oe 0 u) (oVec oe 0 z) = oblk oe 0 (cTwoX (quadPlus 2 K) u z) :=
   Matrix.ext_iff_mulVec.mpr fun v => by

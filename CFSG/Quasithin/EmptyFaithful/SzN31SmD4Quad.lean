@@ -92,7 +92,7 @@ theorem isPlusQuadForm_comp {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
     · intro s hs
       obtain ⟨x, hx, rfl⟩ := Submodule.mem_map.1 hs
       obtain ⟨w, rfl⟩ := hx
-      simp only [LinearEquiv.coe_coe, LinearEquiv.apply_symm_apply]
+      simp only [LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply]
       exact q0_diag w
 
 @[expose] def e1 : M0 := ((1, 0), (0, 0))

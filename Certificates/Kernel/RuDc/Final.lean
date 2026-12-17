@@ -14,6 +14,8 @@ public import Certificates.Kernel.RuDc.G9
 public import Certificates.Kernel.E68Spor4215.Final
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatRuDcInputs
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Init.Data.List.Basic
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.K1.SporadicRuInputs
 
 set_option maxRecDepth 100000
 
@@ -71,7 +73,7 @@ theorem good_letters : ∀ l < 8, Good ruData.n ruSLPL[nodes.getD l 0]! (C.L l) 
   have hj : nodes.getD l 0 < ruProg.length + 2 := by interval_cases l <;> decide
   rw [CFSG.KD.E68S4215.ru_SLPL]
   have hc : J.lc.getD l 0 = CFSG.KD.LQT.C4143.TF (nodes.getD l 0) :=
-    Nat.eq_of_beq_eq_true (all_range codes l hl)
+    Nat.eq_of_beq_eq_true (CFSG.all_range codes l hl)
   have e : C.L l = CFSG.KC.LQT.PW.imgW 12 (CFSG.KD.LQT.C4143.TF (nodes.getD l 0)) := by
     funext p
     change CFSG.KC.LQT.PW.imgW 12 (J.lc.getD l 0) p = _

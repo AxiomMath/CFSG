@@ -180,16 +180,10 @@ theorem threePrimeB3_of_dvd_two [Finite Q] {M : ℕ}
   · rw [Subgroup.eq_bot_of_card_eq R h1, Subgroup.commutator_bot_left]
   · exact commutator_eq_bot_of_card_prime hRY hYp (h2 ▸ Nat.prime_two)
 
-theorem eq_bot_of_isPerfect_of_isSolvable {Y : Subgroup Q} (hYp : Group.IsPerfect Y)
-    (hYs : Group.IsSolvable Y) : Y = ⊥ := by
-  by_contra hY
-  have : Nontrivial Y := (Subgroup.nontrivial_iff_ne_bot Y).mpr hY
-  exact Group.IsPerfect.not_isSolvable Y hYs
-
 theorem threePrimeB3_of_isSolvable
     (h : ∀ Y : Subgroup Q, ¬ 3 ∣ Nat.card Y → Group.IsSolvable Y) : ThreePrimeB3 Q := by
   intro β _ C Y R _ _ _ hYp hY3 hRY _ _ _
-  have hY := eq_bot_of_isPerfect_of_isSolvable hYp (h Y hY3)
+  have hY := Sec11.KS11Lie4Proof.eq_bot_of_isPerfect_of_isSolvable hYp (h Y hY3)
   rw [hY, Subgroup.commutator_bot_right]
 
 theorem commutator_eq_bot_of_isSimpleGroup_or_isSolvable {C Y R : Subgroup Q}
@@ -210,11 +204,11 @@ theorem commutator_eq_bot_of_isSimpleGroup_or_isSolvable {C Y R : Subgroup Q}
         exact h1
       · have hReq : R = Y := le_antisymm hRY ((Subgroup.subgroupOf_eq_top).mp h1)
         subst hReq
-        exact eq_bot_of_isPerfect_of_isSolvable hYp hRs
+        exact Sec11.KS11Lie4Proof.eq_bot_of_isPerfect_of_isSolvable hYp hRs
   · have := hC
     have hYs : Group.IsSolvable Y := Group.isSolvable_of_isSolvable_injective
       (f := Subgroup.inclusion hYC) (Subgroup.inclusion_injective hYC)
-    have hY := eq_bot_of_isPerfect_of_isSolvable hYp hYs
+    have hY := Sec11.KS11Lie4Proof.eq_bot_of_isPerfect_of_isSolvable hYp hYs
     exact le_bot_iff.mp (hY ▸ hRY)
 
 end BThreeCensus

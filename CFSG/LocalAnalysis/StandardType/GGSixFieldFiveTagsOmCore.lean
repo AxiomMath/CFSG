@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerCXNonsplitKGOmSpin
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -133,7 +135,7 @@ theorem exists_fixedCore_orth (hQ : (polarBilin Q).Nondegenerate) (hK : Nat.card
     Odd.of_dvd_nat (by decide) (orderOf_dvd_of_pow_eq_one hg)
   have hA : (Fintype.card (Subgroup.zpowers T) : K) ≠ 0 := by
     rw [← Nat.card_eq_fintype_card, Nat.card_zpowers]
-    exact natCast_card_ne_zero_of_odd (hodd5 hT5)
+    exact cast_ne_zero_of_odd (hodd5 hT5)
   have hAO : Subgroup.zpowers T ≤ TauCeti.QuadraticMap.orthogonalGroup Q :=
     Subgroup.zpowers_le.mpr hTO
   set O₀ := TauCeti.QuadraticMap.orthogonalGroup (Q.restrict (fixSp (Subgroup.zpowers T)))
@@ -165,16 +167,16 @@ theorem exists_fixedCore_orth (hQ : (polarBilin Q).Nondegenerate) (hK : Nat.card
   obtain ⟨hq₀, hodd₀⟩ := LayerPDiv.isQuasisimple_commutator_of_not_split hR₀ h3 hnsp
   have hZ₀ := center_commutator_orth_eq_bot hR₀ h4 hnsp
   have hLN : (⁅O₀, O₀⁆).map (extFix hA) ≤ fixPart hA Q :=
-    Subgroup.map_mono (ggCommutator_self_le O₀)
+    Subgroup.map_mono (Subgroup.commutator_le_self O₀)
   refine ⟨(⁅O₀, O₀⁆).map (extFix hA), ?_, ?_, hLN.trans (fixPart_le hA hAO), ?_, ?_, ?_⟩
-  · calc S = ⁅S, S⁆ := (ggCommutator_eq_of_isQuasisimple hSq).symm
+  · calc S = ⁅S, S⁆ := (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hSq).symm
       _ ≤ ⁅fixPart hA Q, fixPart hA Q⁆ := Subgroup.commutator_mono hSN hSN
       _ = (⁅O₀, O₀⁆).map (extFix hA) := by rw [Subgroup.map_commutator]; rfl
   · exact CFSG.LocalCores.isQuasisimple_of_mulEquiv
       ((⁅O₀, O₀⁆).equivMapOfInjective _ (extFix_injective hA)) hq₀
   · exact ggSubnormal_of_normal (hLN.trans (fixPart_le hA hAO)) fun u hu s hs =>
       conj_mem_map_extFix hA hAO
-        (fun u hu s hs => LayerPDiv.conj_mem_commutator_self O₀ hu hs) hu hs
+        (fun u hu s hs => layer_conj_mem O₀ hu hs) hu hs
   · exact Or.inl ⟨fixSp (Subgroup.zpowers T), inferInstance, inferInstance, inferInstance,
       Q.restrict (fixSp (Subgroup.zpowers T)), hR₀, h4, hnsp,
       ⟨((⁅O₀, O₀⁆).equivMapOfInjective _ (extFix_injective hA)).symm⟩⟩

@@ -3,6 +3,9 @@ module
 public import CFSG.Milestones.ASVolI.F411.aSwCore
 import all CFSG.Milestones.ASVolI.F4
 public import CFSG.Milestones.ASVolI.F4Native
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -10,37 +13,6 @@ namespace CFSG.ASVolI
 
 open CFSG.Open CFSG.Quasithin CFSG.ASVolI.ChF
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Ree
-
-theorem burnsideF411a_mem_normalizer_subgroupOf {G : Type*} [Group G] {H X : Subgroup G}
-    (hX : X ≤ H) (g : ↥H) :
-    g ∈ Subgroup.normalizer ((X.subgroupOf H : Subgroup ↥H) : Set ↥H) ↔
-      (g : G) ∈ Subgroup.normalizer (X : Set G) := by
-  rw [Subgroup.mem_normalizer_iff, Subgroup.mem_normalizer_iff]
-  constructor
-  · intro h x
-    by_cases hx : x ∈ H
-    · have := h ⟨x, hx⟩
-      simpa [Subgroup.mem_subgroupOf] using this
-    · constructor
-      · intro hxX
-        exact absurd (hX hxX) hx
-      · intro hgx
-        exfalso
-        apply hx
-        have h1 : (g : G)⁻¹ * ((g : G) * x * (g : G)⁻¹) * (g : G) ∈ H :=
-          H.mul_mem (H.mul_mem (H.inv_mem g.2) (hX hgx)) g.2
-        simpa [mul_assoc] using h1
-  · intro h x
-    have := h (x : G)
-    simpa [Subgroup.mem_subgroupOf] using this
-
-theorem burnsideF411a_map_map_congr {G H : Type*} [Group G] [Group H] (χ : G ≃* H)
-    (φ : MulAut G) (L : Subgroup G) :
-    (L.map χ.toMonoidHom).map (MulAut.congr χ φ).toMonoidHom =
-      (L.map φ.toMonoidHom).map χ.toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  exact MonoidHom.ext fun x => by simp [MulAut.congr_apply]
 
 section G2
 
@@ -60,7 +32,7 @@ theorem burnsideF411a_g2_positiveBorel_eq :
     rw [← burnsideF4h_g2_map_positiveBorel]
     exact (Subgroup.mem_map_iff_mem (adjointGroup Tag.G2 K).subtype_injective).symm
   rw [h1, ← (borel_self_normalizers Tag.G2 K).1, Subgroup.mem_inf,
-    burnsideF411a_mem_normalizer_subgroupOf posUnipotent_le_adjointGroup]
+    mem_normalizer_subgroupOf_iff_coe_mem posUnipotent_le_adjointGroup]
   exact ⟨fun h => h.2, fun h => ⟨x.2, h⟩⟩
 
 theorem burnsideF411a_g2_rootSubgroup_neg (i : Fin Tag.G2.rank) :
@@ -131,7 +103,7 @@ theorem burnsideF411a_swap_G2_three {f : ℕ} {E : Type} [Group E] {Gp M₁ M₂
   iterate 4 exact absurd hk (by decide)
   let := fK
   have := finK
-  have : CharP K ReeTag.G2.prime := (burnsideF4h_cl_charP card : CharP K 3)
+  have : CharP K ReeTag.G2.prime := (SectionRank.charP_of_natCard_eq_pow card : CharP K 3)
   obtain ⟨hl, -, -⟩ := burnsideF4h_g2_full K 3 f hp hd card
   have hmap := burnsideF4h_isLieParabolics_marking Gp marking hl
   have e1 : ∀ L, G2Native.fullImage K marking L =

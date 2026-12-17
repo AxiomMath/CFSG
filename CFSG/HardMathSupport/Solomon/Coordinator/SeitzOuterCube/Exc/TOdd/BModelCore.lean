@@ -26,10 +26,10 @@ theorem bModel_entrywise_rankOneHom {L : Type} [Field L] (Fr : L →+* L)
     ((Units.map (entrywiseHom Fr)).comp (rankOneHom TwistTag.D4 L i))
     ((rankOneHom TwistTag.D4 L i).comp (Matrix.SpecialLinearGroup.map Fr))
     (fun s => by
-      simp only [MonoidHom.comp_apply, rankOneHom_uSL, CFSG.RankThree.PartOne.KLR.map_uSL,
+      simp only [MonoidHom.comp_apply, rankOneHom_uSL, LieComp.CompsPTwoDDatum.map_uSL',
         units_map_entrywiseHom_xUnit])
     (fun s => by
-      simp only [MonoidHom.comp_apply, rankOneHom_vSL, CFSG.RankThree.PartOne.KLR.map_vSL,
+      simp only [MonoidHom.comp_apply, rankOneHom_vSL, LieComp.CompsPTwoDDatum.map_vSL',
         units_map_entrywiseHom_yUnit])
   exact DFunLike.congr_fun h A
 

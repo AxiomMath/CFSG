@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S152Stmts
 public import CFSG.Quasithin.EmptyFaithful.S152FinRank
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 

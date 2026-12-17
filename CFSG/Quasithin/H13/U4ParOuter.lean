@@ -132,7 +132,7 @@ theorem exists_frob_elt {Ŷ : Type} [Group Ŷ] (ψ : hypSU h 2 0 →* Ŷ) (hψ :
   have hne : ψ.range ≠ ⊤ := fun ht => by
     rw [ht, Subgroup.index_top] at hidx
     exact absurd hidx (by norm_num)
-  obtain ⟨x, -, hx⟩ := IsConcreteLE.exists_of_lt (lt_top_iff_ne_top.mpr hne)
+  obtain ⟨x, -, hx⟩ := exists_mem_notMem_of_lt (lt_top_iff_ne_top.mpr hne)
   let e : hypSU h 2 0 ≃* ψ.range := MonoidHom.ofInjective hψ
   let θ : MulAut (hypSU h 2 0) := (e.trans (MulAut.conjNormal x)).trans e.symm
   have hθ : ∀ g, ψ (θ g) = x * ψ g * x⁻¹ := by

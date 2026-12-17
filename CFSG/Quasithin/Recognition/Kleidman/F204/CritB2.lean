@@ -17,7 +17,7 @@ set_option linter.unusedSectionVars false
 variable {G : Type} [Group G] [Finite G] {L1 L2 S D X : Subgroup G}
 
 theorem zData_omega (F : Frame L1 L2 S D X) : ZData L1 L2 S (quasithinOmegaOneCenter S) where
-  le_S := omegaOneCenter_le_self S
+  le_S := H13.quasithinOmegaOneCenter_le_self S
   central := fun z hz s hs => by
     have hle : quasithinOmegaOneCenter S ≤ S ⊓ Subgroup.centralizer (S : Set G) :=
       (Subgroup.closure_le _).mpr fun _ hx => hx.1
@@ -28,7 +28,7 @@ theorem zData_omega (F : Frame L1 L2 S D X) : ZData L1 L2 S (quasithinOmegaOneCe
   norm := fun b hb z hz => by
     have hbS : b ∈ Subgroup.normalizer (S : Set G) := F.B_le_normalizer_S hb
     have e : conjSub b (quasithinOmegaOneCenter S) = quasithinOmegaOneCenter S := by
-      rw [conjSub_omegaOneCenter, F7.conjSub_eq_of_mem_normalizer hbS]
+      rw [conjSub_omegaOneCenter, SzVB.OddAux.conjSub_eq_of_mem_normalizer' hbS]
     have : b * z * b⁻¹ ∈ conjSub b (quasithinOmegaOneCenter S) := by
       rw [mem_conjSub]; simpa [mul_assoc] using hz
     rwa [e] at this

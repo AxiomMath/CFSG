@@ -2,6 +2,9 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.SevenCensus
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -108,12 +111,12 @@ theorem conj_letterR (i : Bool) (a b : ℕ) :
       x ^ (actR i (a, b)).1 * y ^ (actR i (a, b)).2 := by
   cases i
   · have e1 : h * x * h⁻¹ = x ^ 0 * y ^ 1 := by rw [pow_zero, one_mul, pow_one, hhx]
-    rw [kOf, conj_split, e1, hhy, pw_pow hc, pw_pow hc, pw_mul hc, actR,
+    rw [kOf, conj_split, e1, hhy, pow_mul_pow_pow hc, pow_mul_pow_pow hc, pow_pair_mul hc, actR,
       pw_mod h₁ h₂ (0 * a + 3 * b)]
     congr 3 <;> ring_nf
   · have e2 : k * y * k⁻¹ = x ^ 5 * y ^ 1 := by rw [pow_one, hky]
     have e1 : k * x * k⁻¹ = x ^ 6 * y ^ 1 := by rw [pow_one, hkx]
-    rw [kOf, conj_split, e1, e2, pw_pow hc, pw_pow hc, pw_mul hc, actR,
+    rw [kOf, conj_split, e1, e2, pow_mul_pow_pow hc, pow_mul_pow_pow hc, pow_pair_mul hc, actR,
       pw_mod h₁ h₂ (6 * a + 5 * b)]
     congr 3; ring_nf
 
@@ -183,7 +186,7 @@ theorem census_seven_rot (hG : (Nat.card G).factorization 7 = 2) {x y h k : G}
         simpa [mul_assoc] using this.symm
       rw [this]
       exact Subgroup.zpow_mem_zpowers x n
-  have hA := card_sup_of_le_normalizer hN hd
+  have hA := OddTranspositions.PartThree.Nine.card_sup_eq_mul hN hd
   rw [Nat.card_zpowers, Nat.card_zpowers, ho₁, ho₂] at hA
   set A := Subgroup.zpowers y ⊔ Subgroup.zpowers x with hAdef
   have hAset := Subgroup.coe_mul_of_left_le_normalizer_right _ _ hN

@@ -42,14 +42,6 @@ end Arith
 variable {G : Type*} [Group G] [Fintype G] {R : Finset (G → ℂ)} {f : G → ℂ}
   {a : (G → ℂ) → ℤ}
 
-omit [Group G] in
-theorem cfInner_of_isOrthonormalFamily {ι : Type*} [DecidableEq ι] {η : ι → G → ℂ}
-    (hη : IsOrthonormalFamily η) (i j : ι) :
-    cfInner (η i) (η j) = if i = j then 1 else 0 := by
-  by_cases h : i = j
-  · subst h; simpa using hη.cfInner_self i
-  · simpa [h] using isOrthogonal_iff.1 (hη.isOrthogonal h)
-
 theorem exists_int_cfInner_forall_mem
     (hR : ↑R ⊆ (Submodule.span ℤ (Irr G) : Set (G → ℂ)))
     (hf : f ∈ Submodule.span ℤ (Irr G)) :

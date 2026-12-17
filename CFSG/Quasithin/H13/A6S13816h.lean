@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.CommVCommute
 public import CFSG.Quasithin.H13.A6S13816g
 public import CFSG.Quasithin.Background.G64Linear
 public import CFSG.Quasithin.EmptyFaithful.S1565L17
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_16
 
 public section
 
@@ -14,25 +15,6 @@ open CFSG.Open CFSG.Quasithin
 namespace SzMod
 
 variable {W : Type} [CommGroup W]
-
-theorem map_mem_commV {X : Subgroup (MulAut W)} {σ : MulAut W} (hσ : ∀ x ∈ X, σ * x = x * σ)
-    {u : W} (hu : u ∈ commV X) : σ u ∈ commV X :=
-  CFSG.Quasithin.apply_mem_commV_of_forall_commute hσ hu
-
-theorem map_mem_fixV {X : Subgroup (MulAut W)} {σ : MulAut W} (hσ : ∀ x ∈ X, σ * x = x * σ)
-    {u : W} (hu : u ∈ fixV X) : σ u ∈ fixV X := by
-  intro x hx
-  have e : σ (x u) = x (σ u) := by
-    simpa [MulAut.mul_apply] using congrArg (fun φ : MulAut W => φ u) (hσ x hx)
-  rw [← e, hu x hx]
-
-theorem map_mem_fixV_of_conj {X : Subgroup (MulAut W)} {t : MulAut W}
-    (ht : ∀ x ∈ X, t⁻¹ * x * t ∈ X) {u : W} (hu : u ∈ fixV X) : t u ∈ fixV X := by
-  intro x hx
-  have h1 := hu _ (ht x hx)
-  rw [MulAut.mul_apply, MulAut.mul_apply] at h1
-  calc x (t u) = t (t⁻¹ (x (t u))) := by simp
-    _ = t u := by rw [h1]
 
 theorem false_of_binaryNaturalSz_le {L : Subgroup (MulAut W)} {U Z : Subgroup W} {f : ℕ}
     (h : BinaryNaturalSz L U Z f) (hUZ : U ≤ Z) : False := by
@@ -45,27 +27,6 @@ theorem false_of_binaryNaturalSz_le {L : Subgroup (MulAut W)} {U Z : Subgroup W}
       (⊥ : Subgroup (Multiplicative (Fin 4 → K))) := Subgroup.mem_subgroupOf.mp h2
   have h4 := congrFun (congrArg Multiplicative.toAdd (Subgroup.mem_bot.mp h3)) 0
   simp at h4
-
-theorem realizesVia_injective {D : FFModel} (hD : D.Faithful) {L : Subgroup (MulAut W)}
-    {U Z : Subgroup W} {π : D.Gam →* ↥L} (h : D.RealizesVia L U Z π) :
-    Function.Injective π :=
-  CFSG.Quasithin.FFModel.RealizesVia.injective_of_faithful_on hD h
-
-theorem three_dvd_card_of_natural_sl2 {L : Subgroup (MulAut W)} {U Z : Subgroup W} {n : ℕ}
-    (h : BinaryNaturalSL L U Z 2 n) : 3 ∣ Nat.card ↥L := by
-  obtain ⟨K, _, _, hK, π, hπ⟩ := h
-  have hinj := realizesVia_injective (FFModel.nat_faithful _) hπ
-  have hcard : Nat.card ↥L = Nat.card ↥(CFSG.Assembly.LowTwoRank.StatedSL 2 K) :=
-    (Nat.card_congr (Equiv.ofBijective π ⟨hinj, hπ.1⟩)).symm
-  have := Fintype.ofFinite K
-  rw [hcard, CFSG.Quasithin.Vol2.Ch10.SecA.card_statedSL_two K, ← Nat.card_eq_fintype_card, hK]
-  have h4 : (2 ^ n) ^ 2 % 3 = 1 := by
-    rw [← pow_mul, mul_comm, pow_mul, Nat.pow_mod]
-    norm_num
-  have h5 : 3 ∣ (2 ^ n) ^ 2 - 1 := by
-    have : 1 ≤ (2 ^ n) ^ 2 := Nat.one_le_pow _ _ (by positivity)
-    omega
-  exact h5.mul_left _
 
 theorem false_of_szEnd [Finite W] (hW : ∀ w : W, w ^ 2 = 1) (hSzE : SzEnd)
     {Mp L : Subgroup (MulAut W)} {σ t : MulAut W} (hσ3 : σ ^ 3 = 1)
@@ -86,16 +47,16 @@ theorem false_of_szEnd [Finite W] (hW : ∀ w : W, w ^ 2 = 1) (hSzE : SzEnd)
       _ = t⁻¹ * ((t * h * t⁻¹) * σ) * t := by rw [e]
       _ = h * σ' := by rw [hσ']; group
   have hσF : ∀ u ∈ fixV Mp, σ u ∈ fixV Mp := fun u hu => map_mem_fixV hσMp hu
-  have htF : ∀ u ∈ fixV Mp, t u ∈ fixV Mp := fun u hu => map_mem_fixV_of_conj htMp' hu
+  have htF : ∀ u ∈ fixV Mp, t u ∈ fixV Mp := fun u hu => QuasithinUnique.Setup.X1.Tight.fixV_stable htMp' hu
   have htF' : ∀ u ∈ fixV Mp, t⁻¹ u ∈ fixV Mp := fun u hu =>
-    map_mem_fixV_of_conj (fun m hm => by simpa using htMp m hm) hu
+    QuasithinUnique.Setup.X1.Tight.fixV_stable (fun m hm => by simpa using htMp m hm) hu
   have hσ'F : ∀ u ∈ fixV Mp, σ' u ∈ fixV Mp := fun u hu => by
     rw [hσ', MulAut.mul_apply, MulAut.mul_apply]
     exact htF' _ (hσF _ (htF u hu))
   have h1 := hSzE W L (commV L) (commV L ⊓ fixV Mp) f hSz σ ⟨1, by rw [pow_one]; exact hσ3⟩
-    (fun u hu => map_mem_commV hσL hu) (fun u hu => ⟨map_mem_commV hσL hu.1, hσF u hu.2⟩) hσL
+    (fun u hu => B513N.mem_commV_of_commute hσL hu) (fun u hu => ⟨B513N.mem_commV_of_commute hσL hu.1, hσF u hu.2⟩) hσL
   have h2 := hSzE W L (commV L) (commV L ⊓ fixV Mp) f hSz σ' ⟨1, by rw [pow_one]; exact hσ'3⟩
-    (fun u hu => map_mem_commV hσ'L hu) (fun u hu => ⟨map_mem_commV hσ'L hu.1, hσ'F u hu.2⟩)
+    (fun u hu => B513N.mem_commV_of_commute hσ'L hu) (fun u hu => ⟨B513N.mem_commV_of_commute hσ'L hu.1, hσ'F u hu.2⟩)
     hσ'L
   let Q : Subgroup W :=
     { carrier := {w | σ w * w⁻¹ ∈ fixV Mp}
@@ -132,7 +93,7 @@ theorem false_of_szEnd [Finite W] (hW : ∀ w : W, w ^ 2 = 1) (hSzE : SzEnd)
     intro w
     obtain ⟨g, hg⟩ : ∃ g, g = σ w * w⁻¹ := ⟨_, rfl⟩
     have hn : G64.norm3 σ w = 1 :=
-      hfpf _ (G64.fixV_zpowers_iff.mp (G64.norm3_mem_fixV σ hσ3 w))
+      hfpf _ (mem_fixV_zpowers_iff_apply.mp (G64.norm3_mem_fixV σ hσ3 w))
     rw [G64.norm3_apply] at hn
     have e1 : σ w = g * w := by rw [hg, inv_mul_cancel_right]
     have e2 : σ (σ w) = σ g * (g * w) := by rw [e1, map_mul, e1]
@@ -164,7 +125,7 @@ theorem false_of_modFiveIii [Finite W] (hW : ∀ w : W, w ^ 2 = 1)
     norm_num)
   rcases hcase with ⟨⟨hcomm, hmod⟩, -⟩ | hB | hD2 | hD3
   · rcases hmod with ⟨n', hn'⟩ | h31 | ⟨f, hf⟩ | ⟨a, ha1, ha⟩ | h5
-    · exact h3 (three_dvd_card_of_natural_sl2 hn')
+    · exact h3 (three_dvd_card_of_binaryNaturalSL_two hn')
     · have := card_le_168_of_natural_sl3 h31
       omega
     · rw [← hcomm] at hf

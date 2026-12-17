@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.SBc8Fix
 public import CFSG.Quasithin.EmptyFaithful.SBc8Dual
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -88,27 +90,6 @@ end Irr
 
 section Comm
 
-theorem commutator_mul_central {G : Type} [Group G] {r r' w w' : G} (hwr' : w * r' = r' * w)
-    (hww' : w * w' = w' * w) (hw'r : w' * r = r * w') : ⁅r * w, r' * w'⁆ = ⁅r, r'⁆ := by
-  have e2 : w * w' * w⁻¹ = w' := by
-    calc w * w' * w⁻¹ = (w' * w) * w⁻¹ := by rw [hww']
-      _ = w' := by group
-  have e3 : w' * r⁻¹ = r⁻¹ * w' := by
-    have h1 : r⁻¹ * (w' * r) * r⁻¹ = r⁻¹ * (r * w') * r⁻¹ := by rw [hw'r]
-    have h2 : r⁻¹ * w' = w' * r⁻¹ := by simpa [mul_assoc] using h1
-    exact h2.symm
-  calc ⁅r * w, r' * w'⁆ = r * (w * r') * w' * w⁻¹ * r⁻¹ * w'⁻¹ * r'⁻¹ := by
-        rw [commutatorElement_def]
-        group
-    _ = r * (r' * w) * w' * w⁻¹ * r⁻¹ * w'⁻¹ * r'⁻¹ := by rw [hwr']
-    _ = r * r' * (w * w' * w⁻¹) * r⁻¹ * w'⁻¹ * r'⁻¹ := by group
-    _ = r * r' * w' * r⁻¹ * w'⁻¹ * r'⁻¹ := by rw [e2]
-    _ = r * r' * (w' * r⁻¹) * w'⁻¹ * r'⁻¹ := by group
-    _ = r * r' * (r⁻¹ * w') * w'⁻¹ * r'⁻¹ := by rw [e3]
-    _ = ⁅r, r'⁆ := by
-        rw [commutatorElement_def]
-        group
-
 end Comm
 
 section Main
@@ -169,7 +150,7 @@ theorem blockU_le_Yp_of_case3 (h113 : StageLemma14113) (c : Ctx15331 T Mc M V₁
       rw [Subgroup.mem_centralizer_iff]
       intro y hy
       have hyL : y ∈ L := hYL hy
-      have hyw : (y : G) * w * y⁻¹ ∈ centerOf (c134Q I L) := S153D.conj_mem_centerOf (hLQ' hyL) w.2
+      have hyw : (y : G) * w * y⁻¹ ∈ centerOf (c134Q I L) := F112R.St84.u4q_conj_mem_centerOf (hLQ' hyL) w.2
       have h1 := hβ₁e' ⟨y, hyL⟩ w ⟨y * w * y⁻¹, hyw⟩ rfl 0
       rw [hwu, hu _ ⟨⟨y, hyL⟩, hy, rfl⟩] at h1
       have h2 : β₁ ⟨y * w * y⁻¹, hyw⟩ = β₁ w := by
@@ -290,7 +271,7 @@ theorem blockU_le_Yp_of_case3 (h113 : StageLemma14113) (c : Ctx15331 T Mc M V₁
     have h3 := congrFun (congrFun h2 0) 0
     simp at h3
   have hLX : L ≤ Subgroup.normalizer ((⁅c134Q I L, c134Q I L⁆ : Subgroup G) : Set G) :=
-    fun g hg => SBd5.mem_normalizer_commutator_of (hLQ' hg) (hLQ' hg)
+    fun g hg => mem_normalizer_commutator_of_mem (hLQ' hg) (hLQ' hg)
   have hXeq : ⁅c134Q I L, c134Q I L⁆ = centerOf (c134Q I L) :=
     (irreducible_of_natural hF2 α hmod.1 β₁ hβ₁i hβ₁e' _ hXW hLX).resolve_left hXne
   have hXR : ⁅c134Q I L, c134Q I L⁆ ≤ R₀ := by
@@ -307,7 +288,7 @@ theorem blockU_le_Yp_of_case3 (h113 : StageLemma14113) (c : Ctx15331 T Mc M V₁
     have e1 : q = r * (r⁻¹ * q) := by group
     have e2 : q' = r' * (r'⁻¹ * q') := by group
     have key : ⁅q, q'⁆ = ⁅r, r'⁆ := by
-      have := commutator_mul_central hwr' hww' hw'r
+      have := commutator_mul_commuting hwr' hww' hw'r
       rw [← e1, ← e2] at this
       exact this
     rw [key, commutatorElement_def]

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.F7E1
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -20,9 +21,6 @@ private theorem map_subgroupOf_restrictEquivLoc (e : G ≃* G') (A K : Subgroup 
   rw [Subgroup.mem_map_equiv, Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf,
     Subgroup.mem_map_equiv]
   exact Iff.rfl
-
-private theorem finite_of_le_loc {K H : Subgroup G} [Finite ↥H] (hKH : K ≤ H) : Finite ↥K :=
-  Finite.of_injective (Subgroup.inclusion hKH) (Subgroup.inclusion_injective hKH)
 
 private theorem finite_map_loc (e : G ≃* G') (K : Subgroup G) [Finite ↥K] :
     Finite ↥(K.map e.toMonoidHom) :=
@@ -78,7 +76,7 @@ theorem eGen_conj_image_loc (i : ℕ) (g : G) (H T : Subgroup G) [Finite ↥H]
     have hAT : A ≤ T := by
       have h2 := CFSG.Quasithin.conjSub_mono g⁻¹ hA'T
       rwa [CFSG.Quasithin.conjSub_conjSub_inv, CFSG.Quasithin.conjSub_conjSub_inv] at h2
-    have : Finite ↥K := finite_of_le_loc hKH
+    have : Finite ↥K := finite_of_le' hKH
     have hK : E1.IsE i H T A K := (isE_conj_loc g).mp hK''
     exact CFSG.Quasithin.conjSub_mono g
       (le_iSup₂_of_le A hA (le_iSup_of_le hAT (le_iSup₂_of_le K hK le_rfl)))
@@ -86,7 +84,7 @@ theorem eGen_conj_image_loc (i : ℕ) (g : G) (H T : Subgroup G) [Finite ↥H]
     rw [Subgroup.map_le_iff_le_comap]
     refine iSup₂_le fun A hA => iSup_le fun hAT => iSup₂_le fun K hK => ?_
     have hK0 : E1.IsE i H T A K := hK
-    have : Finite ↥K := finite_of_le_loc hK0.1
+    have : Finite ↥K := finite_of_le' hK0.1
     rw [← Subgroup.map_le_iff_le_comap]
     exact le_iSup₂_of_le (conjSub g A) ⟨A, hA, rfl⟩ (le_iSup_of_le
       (CFSG.Quasithin.conjSub_mono g hAT)
@@ -164,7 +162,7 @@ theorem exists_isE_not_le_of_inEFor_one_loc {X TX M A : Subgroup G} [Finite ↥X
   · have := conjSub_mono x⁻¹ hA₀T
     rwa [conjSub_conjSub_inv] at this
   · have hH₀X : H₀ ≤ X := hH₀.1
-    have : Finite ↥H₀ := finite_of_le_loc hH₀X
+    have : Finite ↥H₀ := finite_of_le' hH₀X
     have h1 : E1.IsE 1 (conjSub x⁻¹ X) (conjSub x⁻¹ TX) (conjSub x⁻¹ (conjSub x A))
         (conjSub x⁻¹ H₀) := (isE_conj_loc x⁻¹).mpr hH₀
     have e1 : conjSub x⁻¹ X = X := F7.conjSub_eq_of_mem (X.inv_mem hx)
@@ -225,7 +223,7 @@ theorem exists_index_two_of_isE_loc {H T A K : Subgroup G} [Finite ↥K] (hAel :
       rw [e]
       exact hPnorm
     have hB2 : IsPGroup 2 (A.subgroupOf K) :=
-      (isPGroup_of_isElemAbelian hAel).of_equiv (Subgroup.subgroupOfEquivOfLe hAK).symm
+      (G92.isPGroup_two_of_elem hAel).of_equiv (Subgroup.subgroupOfEquivOfLe hAK).symm
     rintro x ⟨⟨k, hk, rfl⟩, hxA⟩
     refine hPK ⟨k, ?_, rfl⟩
     have hkB : k ∈ A.subgroupOf K := hxA

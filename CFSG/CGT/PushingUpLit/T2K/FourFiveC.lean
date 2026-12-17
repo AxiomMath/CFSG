@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.PushingUpLit.T2K.FourFiveB
 public import CFSG.CGT.PushingUpLit.T2K.Cohomology
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -77,11 +79,6 @@ theorem card_blockU (h : NatBlock L n) :
 
 end NatBlock
 
-omit [Finite G] in
-theorem conj_mem_centralizer_of_normalizer {x y : G} (hx : x ∈ Subgroup.normalizer (L : Set G))
-    (hy : y ∈ Subgroup.centralizer (L : Set G)) : x * y * x⁻¹ ∈ Subgroup.centralizer (L : Set G) :=
-  (Subgroup.mem_normalizer_iff.1 (mem_normalizer_centralizer hx) y).1 hy
-
 namespace Hyp45
 
 variable (H : Hyp45 L M T A n)
@@ -109,8 +106,8 @@ theorem delta_mem_blockZ {a b l : G} (ha : a ∈ A)
           simp only [commutatorElement_def]; group
   refine Subgroup.mem_inf.2 ⟨H.block.delta_mem H.normal hbU hl, ?_⟩
   rw [hdelta]
-  have h1 := conj_mem_centralizer_of_normalizer (H.A_le_normalizer ha) hc
-  have h2 := conj_mem_centralizer_of_normalizer (H.A_le_normalizer ((A.inv_mem hb.1))) h1
+  have h1 := EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (H.A_le_normalizer ha) hc
+  have h2 := EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (H.A_le_normalizer ((A.inv_mem hb.1))) h1
   simpa using h2
 
 theorem κ_eq_zero_of_mem_range {b : G} (hb : b ∈ A ⊓ Subgroup.centralizer (blockU L : Set G))
@@ -293,7 +290,7 @@ theorem inf_centralizer_L_eq
   rw [hBeq] at hsB
   have hcomm' : ∀ x ∈ A ⊓ Subgroup.centralizer (L : Set G), ∀ y ∈ blockU L, x * y = y * x :=
     fun x hx y hy => (Subgroup.mem_centralizer_iff.1 hx.2 y (blockU_le L hy)).symm
-  obtain ⟨c, hc, v, hv, rfl⟩ := exists_mul_of_mem_sup' hcomm' hsB
+  obtain ⟨c, hc, v, hv, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm' hsB
   have hvC : v ∈ Subgroup.centralizer (L : Set G) := by
     have h1 : v = c⁻¹ * (c * v) := by group
     rw [h1]

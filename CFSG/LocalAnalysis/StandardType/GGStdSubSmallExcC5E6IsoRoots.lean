@@ -14,24 +14,6 @@ section Group
 
 variable {G : Type} [Group G]
 
-theorem comp_le_or_comm [Finite G] {B H N : Subgroup G} (hB : CFSG.Assembly.IsComponentOf B H)
-    (hNH : N ≤ H) (hN : H ≤ Subgroup.normalizer (N : Set G)) : B ≤ N ∨ ⁅B, N⁆ = ⊥ := by
-  have hBH := hB.1
-  have hc := (CFSG.LocalAnalysis.ComponentInitial.isComponentOf_iff_isComponent_subgroupOf hBH).1 hB
-  have hNn : (N.subgroupOf H).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hNH).2 hN
-  rcases CFSG.LocalCores.component_normal_subgroup hc hNn with h | h
-  · left
-    intro x hx
-    have := h (Subgroup.mem_subgroupOf.mpr hx : (⟨x, hBH hx⟩ : H) ∈ B.subgroupOf H)
-    exact Subgroup.mem_subgroupOf.mp this
-  · right
-    have := CFSG.LocalCores.commutator_inf_eq_bot_of_subgroupOf hBH h
-    rwa [inf_eq_left.2 hNH] at this
-
-theorem commute_of_commutator_eq_bot {B N : Subgroup G} (h : ⁅B, N⁆ = ⊥) {s : G} (hs : s ∈ N) :
-    ∀ j ∈ B, s * j = j * s := fun _ hj =>
-  Subgroup.mem_centralizer_iff.mp (Subgroup.commutator_eq_bot_iff_le_centralizer.mp h hj) s hs
-
 theorem comm_of_double_dichotomy [Finite G] {M : Type} [Group M] {θ : G →* M}
     (hθ : Function.Injective θ) {E H : Subgroup G} {R R₀ : Subgroup M}
     (hE : CFSG.Assembly.IsComponentOf E H)
@@ -40,11 +22,11 @@ theorem comm_of_double_dichotomy [Finite G] {M : Type} [Group M] {θ : G →* M}
     (hθw : θ w ∈ R₀) (ht : θ t ∈ Subgroup.centralizer (R₀ : Set M)) :
     (∀ j ∈ E, w * j = j * w) ∨ ∀ j ∈ E, t * j = j * t := by
   have hwQ : w ∈ R.comap θ ⊓ H := Subgroup.mem_inf.2 ⟨Subgroup.mem_comap.2 (h0 hθw), hw⟩
-  rcases comp_le_or_comm hE inf_le_right hH with h | h
+  rcases LocalAnalysis.GLTheoremB.MovingAround.Input183.comp_le_or_comm hE inf_le_right hH with h | h
   · have hN := le_normalizer_inf (inf_le_left.trans
       ((Subgroup.comap_mono hR).trans (Subgroup.le_normalizer_comap θ)) :
         R.comap θ ⊓ H ≤ Subgroup.normalizer ((R₀.comap θ : Subgroup G) : Set G))
-    rcases comp_le_or_comm (hE.of_le_of_le h inf_le_right) inf_le_right hN with h' | h'
+    rcases LocalAnalysis.GLTheoremB.MovingAround.Input183.comp_le_or_comm (hE.of_le_of_le h inf_le_right) inf_le_right hN with h' | h'
     · refine Or.inr fun j hj => hθ ?_
       rw [map_mul, map_mul]
       exact (Subgroup.mem_centralizer_iff.mp ht (θ j) (Subgroup.mem_inf.1 (h' hj)).1).symm
@@ -98,7 +80,7 @@ theorem mem_isoRoots_or_perp {γ : Fin Tag.E6.rank → ℤ}
 theorem mem_rootCharKernel_chiIso {L : Type} [Field L] {l : Lˣ} (hl : orderOf l = 3)
     {γ : Fin Tag.E6.rank → ℤ} : γ ∈ rootCharKernel (chiIso l) ↔
       IsRoot .E6 γ ∧ (iform (bE6 0) γ + iform (bE6 1) γ + iform (bE6 2) γ) % 3 = 0 := by
-  simp only [rootCharKernel, Set.mem_ofPred_eq, chiIso, rootChar_mul_left, rootChar_hChar,
+  simp only [rootCharKernel, Set.mem_ofPred_eq, chiIso, ExcFrames.rootChar_mul_E6, rootChar_hChar,
     ← zpow_add]
   rw [← orderOf_dvd_iff_zpow_eq_one, hl, Nat.cast_ofNat, Int.dvd_iff_emod_eq_zero]
 

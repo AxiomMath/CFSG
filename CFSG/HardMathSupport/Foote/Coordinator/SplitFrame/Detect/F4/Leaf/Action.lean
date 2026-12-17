@@ -393,3 +393,15 @@ theorem exists_action_data (K : Type) [Field K] :
   exact (hle hq).2.2
 
 end CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.DetectF4
+
+end
+
+namespace CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.F4Even
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.HardMathSupport.Foote.Coordinator.SplitFrame
+open CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Heis
+open CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.DetectF4
+set_option linter.unusedSectionVars false
+
+end CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.F4Even

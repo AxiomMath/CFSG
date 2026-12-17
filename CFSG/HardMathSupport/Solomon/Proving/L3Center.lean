@@ -4,6 +4,8 @@ public import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
 public import CFSG.ClassicalGroups.Unitary.Simple
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Defs
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -11,26 +13,11 @@ namespace CFSG.HardMathSupport.Solomon.Proving
 
 open CFSG.HardMathSupport.Solomon.LocalBalance CFSG.Assembly.LowTwoRank Matrix
 
-theorem exists_noncomm_of_perfect {G : Type} [Group G] [Nontrivial G] [Group.IsPerfect G] :
-    ∃ a b : G, a * b ≠ b * a := by
-  by_contra h
-  push Not at h
-  have hc : IsMulCommutative G := ⟨⟨fun a b => h a b⟩⟩
-  exact (Group.IsPerfect.not_isMulCommutative (G := G)) hc
-
-theorem center_eq_bot_of_simple_nonabelian {Y : Type} [Group Y] [IsSimpleGroup Y]
-    (hna : ∃ a b : Y, a * b ≠ b * a) : Subgroup.center Y = ⊥ := by
-  rcases Subgroup.Normal.eq_bot_or_eq_top (Subgroup.center Y) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hna
-    exact hab (Subgroup.mem_center_iff.1 (h ▸ Subgroup.mem_top b) a)
-
 theorem center_eq_bot_of_mulEquiv {Y G : Type} [Group Y] [Group G] [IsSimpleGroup G]
     [Group.IsPerfect G] (e : Y ≃* G) : Subgroup.center Y = ⊥ := by
   have : IsSimpleGroup Y := e.isSimpleGroup
-  refine center_eq_bot_of_simple_nonabelian ?_
-  obtain ⟨a, b, hab⟩ := exists_noncomm_of_perfect (G := G)
+  refine center_eq_bot_of_nonabelian ?_
+  obtain ⟨a, b, hab⟩ := l02qf1_noncomm_of_perfect (R := G)
   exact ⟨e.symm a, e.symm b, fun h => hab (by simpa using congrArg e h)⟩
 
 theorem center_eq_bot_of_sl_three (K : Type) [Field K] [Finite K] (Y : Type) [Group Y]

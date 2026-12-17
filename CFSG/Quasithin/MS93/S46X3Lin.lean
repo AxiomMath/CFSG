@@ -13,11 +13,6 @@ namespace CFSG.Quasithin.MS93.S46.X3
 
 variable {F : Type} [Field F]
 
-private theorem coe_mul' (A B : SL3 F) :
-    ((A * B : SL3 F) : Matrix (Fin 3) (Fin 3) F) =
-      (A : Matrix (Fin 3) (Fin 3) F) * (B : Matrix (Fin 3) (Fin 3) F) :=
-  rfl
-
 theorem rootElt_mulVec_apply_zero_of_mem {B : SL3 F}
     (hB : B ∈ (rootGroup 1 0 ⊔ rootGroup 2 0 : Subgroup (SL3 F))) (v : Fin 3 → F) :
     ((B : Matrix (Fin 3) (Fin 3) F) *ᵥ v) 0 = v 0 := by
@@ -28,11 +23,11 @@ theorem rootElt_mulVec_apply_zero_of_mem {B : SL3 F}
         rw [coe_one_SL3, Matrix.one_mulVec]
       mul_mem' := fun {A B} hA hB v => by
         show (((A * B : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ v) 0 = v 0
-        rw [coe_mul', ← Matrix.mulVec_mulVec, hA, hB]
+        rw [coe_mul_SL3, ← Matrix.mulVec_mulVec, hA, hB]
       inv_mem' := fun {B} hB v => by
         show (((B⁻¹ : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ v) 0 = v 0
         have := hB (((B⁻¹ : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ v)
-        rw [Matrix.mulVec_mulVec, ← coe_mul', mul_inv_cancel, coe_one_SL3,
+        rw [Matrix.mulVec_mulVec, ← coe_mul_SL3, mul_inv_cancel, coe_one_SL3,
           Matrix.one_mulVec] at this
         exact this.symm }
   have hR : (rootGroup 1 0 ⊔ rootGroup 2 0 : Subgroup (SL3 F)) ≤ S := by
@@ -65,10 +60,6 @@ theorem mem_commN_of_apply_zero {x : Fin 3 → F} (hx : x 0 = 0) :
     fin_cases k <;> simp [hx]
   rw [e]
   exact Submodule.add_mem _ h1 h2
-
-private theorem conj_eq_commutator_mul (A s : SL3 F) : A * s * A⁻¹ = ⁅A, s⁆ * s := by
-  rw [commutatorElement_def]
-  group
 
 private theorem map_conj_rootElt12_le (c : F) :
     (rootGroup 1 0 ⊔ rootGroup 2 0 : Subgroup (SL3 F)).map (MulAut.conj (rootElt 1 2 c)).toMonoidHom
@@ -128,7 +119,7 @@ theorem rootElt_mulVec_apply_zero {i j : Fin 3} (hi : i ≠ 0) (c : F) (v : Fin 
 
 theorem rootElt12_mul_rootElt21_mulVec_apply_zero (a b : F) (v : Fin 3 → F) :
     (((rootElt 1 2 a * rootElt 2 1 b : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ v) 0 = v 0 := by
-  rw [coe_mul', ← Matrix.mulVec_mulVec, rootElt_mulVec_apply_zero (by decide),
+  rw [coe_mul_SL3, ← Matrix.mulVec_mulVec, rootElt_mulVec_apply_zero (by decide),
     rootElt_mulVec_apply_zero (by decide)]
 
 theorem rootElt12_mul_rootElt21_pow_three [CharP F 2] {a : F} (ha : a ≠ 0) :
@@ -138,7 +129,7 @@ theorem rootElt12_mul_rootElt21_pow_three [CharP F 2] {a : F} (ha : a ≠ 0) :
   have haa' : a⁻¹ * a = 1 := inv_mul_cancel₀ ha
   have hM : ((rootElt 1 2 a * rootElt 2 1 a⁻¹ : SL3 F) : Matrix (Fin 3) (Fin 3) F) =
       !![1, 0, 0; 0, 0, a; 0, a⁻¹, 1] := by
-    rw [coe_mul', coe_rootElt (show (1 : Fin 3) ≠ 2 by decide),
+    rw [coe_mul_SL3, coe_rootElt (show (1 : Fin 3) ≠ 2 by decide),
       coe_rootElt (show (2 : Fin 3) ≠ 1 by decide)]
     ext i j
     fin_cases i <;> fin_cases j <;>
@@ -149,7 +140,7 @@ theorem rootElt12_mul_rootElt21_pow_three [CharP F 2] {a : F} (ha : a ≠ 0) :
     apply Subtype.ext
     change ((g ^ 3 : SL3 F) : Matrix (Fin 3) (Fin 3) F) =
       ((1 : SL3 F) : Matrix (Fin 3) (Fin 3) F)
-    rw [pow_three, coe_mul', coe_mul', hgM, coe_one_SL3]
+    rw [pow_three, coe_mul_SL3, coe_mul_SL3, hgM, coe_one_SL3]
     ext i j
     fin_cases i <;> fin_cases j <;>
       simp [Matrix.mul_apply, Fin.sum_univ_three, haa, haa', CharTwo.add_self_eq_zero]

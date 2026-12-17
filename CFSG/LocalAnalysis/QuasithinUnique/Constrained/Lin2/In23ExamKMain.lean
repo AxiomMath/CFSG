@@ -16,8 +16,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In23ExamKG2
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In23ExamKTits
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In23ExamKD4
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In23ExamKF4
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 public import Certificates.Certificate13
 public import Certificates.Certificate14
 public import Certificates.Certificate15
@@ -88,61 +86,26 @@ public import Certificates.Certificate116
 public import Certificates.Certificate117
 public import Certificates.Certificate120
 public import Certificates.Certificate123
-public import Certificates.Certificate2263
 public import Certificates.Certificate2264
-public import Certificates.Certificate2267
 public import Certificates.Certificate2268
 public import Certificates.Certificate4017
-public import Certificates.Certificate4024
-public import Certificates.Certificate4025
-public import Certificates.Certificate3017
-public import Certificates.Certificate3029
 public import Certificates.Certificate3084
-public import Certificates.Certificate3086
-public import Certificates.Certificate3119
 public import Certificates.Certificate3120
-public import Certificates.Certificate3139
-public import Certificates.Certificate3167
-public import Certificates.Certificate3168
-public import Certificates.Certificate3172
 public import Certificates.Certificate4047
-public import Certificates.Certificate4060
 public import Certificates.Certificate4065
-public import Certificates.Certificate4072
-public import Certificates.Certificate4073
 public import Certificates.Certificate4075
-public import Certificates.Certificate4076
 public import Certificates.Certificate4077
-public import Certificates.Certificate8010
-public import Certificates.Certificate8011
-public import Certificates.Certificate8012
-public import Certificates.Certificate8013
-public import Certificates.Certificate8014
-public import Certificates.Certificate8015
-public import Certificates.Certificate8016
-public import Certificates.Certificate8017
 public import Certificates.Certificate8018
 public import Certificates.Certificate8019
 public import Certificates.Certificate8020
-public import Certificates.Certificate8021
-public import Certificates.Certificate8022
 public import Certificates.Certificate8024
-public import Certificates.Certificate8025
-public import Certificates.Certificate8026
-public import Certificates.Certificate8027
-public import Certificates.Certificate8028
 public import Certificates.Certificate8029
-public import Certificates.Certificate8030
-public import Certificates.Certificate8031
 public import Certificates.Certificate8032
 public import Certificates.Certificate8033
-public import Certificates.Certificate4131
-public import Certificates.Certificate4132
 public import Certificates.Certificate4140
 public import Certificates.Certificate4141
 public import Certificates.Certificate4142
 public import Certificates.Certificate4143
-public import Certificates.Certificate4155
 public import Certificates.Certificate14952
 public import Certificates.Certificate3951
 public import CFSG.Assembly.OrderReductions.LinearOrders
@@ -151,14 +114,12 @@ public import CFSG.LocalAnalysis.ComponentInitial.SylowPointRecovery
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InA3S23
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BPrimeDataBase
 public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.A3Structure38Part3
 public import CFSG.Quasithin.Background.C2Basic
 public import CFSG.Quasithin.Background.C2Inputs
 public import CFSG.StronglyEmbedded.ParityCriterion
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 
 public section
 
@@ -171,7 +132,7 @@ theorem examExcludes_sporadic_rank
     ExamExcludes (FamSporadic s) := by
   rintro G _ _ K B B' P R m h ⟨e⟩
   obtain ⟨Ab, hAb, hcard⟩ := h.exists_bar_elem_big
-  have hAb' : IsElemAbelian 2 (Ab.map e.toMonoidHom) := isElemAbelian_map' hAb _
+  have hAb' : IsElemAbelian 2 (Ab.map e.toMonoidHom) := LocalAnalysis.UniquenessCase.PartTwo.Small.isElemAbelian_map hAb _
   have hc : Nat.card (Ab.map e.toMonoidHom) = Nat.card Ab :=
     card_map_of_inf_ker_eq_bot Ab _ fun x _ hx => (e.map_eq_one_iff).mp hx
   rcases hs with rfl | rfl

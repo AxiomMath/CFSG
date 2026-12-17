@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.L5U5.ModelsBridge
 public import CFSG.GH74.Generic.OuterRank
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -125,7 +126,7 @@ theorem index_le_two_of_frame_type [Finite C] (hC : Gen4 C) (K : Subgroup C) [K.
     obtain ⟨n', hn'⟩ := hZ _ hinK hcentu
     have hun2 : u ^ (2 ^ (n + n')) = 1 := by
       rw [pow_add, pow_mul, hn']
-    have hP : IsPGroup 2 (Subgroup.zpowers u) := isPGroup_zpowers_of_pow_two_pow_eq_one hun2
+    have hP : IsPGroup 2 (Subgroup.zpowers u) := GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hun2
     have hcomm1 : ∀ a, Commute (φ a) u := by
       intro a
       have h4 := congrArg (fun m : K => (m : C)) (hfix a)

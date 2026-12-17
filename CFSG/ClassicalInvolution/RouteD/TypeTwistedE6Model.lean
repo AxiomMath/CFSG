@@ -64,16 +64,11 @@ theorem iform_hiTE6_single (j : Fin (Tag.rank .F4)) (hj : j.val ≠ 0) :
 theorem iform_hiTE6_self : iform hiTE6 hiTE6 = 4 := by
   decide +kernel
 
-theorem isLongest_of_isRoot_F4_TE6 {γ : Fin (Tag.rank .F4) → ℤ} (hγ : IsRoot .F4 γ)
-    (h4 : iform γ γ = 4) (hA : TauCeti.IsFiniteType (Tag.cartan .F4)) :
-    CFSG.ClassicalInvolution.ModelFacts.IsLongest hA ∅ γ :=
-  CFSG.ClassicalInvolution.RouteD.isLongest_of_isRoot_F4 hγ h4 hA
-
 variable {E : Type*} [Field E] (σ : E →+* E)
 
 theorem isLongestRoot_hiTE6 :
     CFSG.ClassicalInvolution.ModelFacts.IsLongestRoot (twistedDatum E σ) hiTE6 :=
-  isLongest_of_isRoot_F4_TE6 isRoot_hiTE6 iform_hiTE6_self _
+  CFSG.ClassicalInvolution.RouteD.isLongest_of_isRoot_F4 isRoot_hiTE6 iform_hiTE6_self _
 
 end HighestRoot
 
@@ -109,11 +104,6 @@ theorem commute_of_mem_rootGroup_TE6 {γ δ : Fin (Tag.rank .F4) → ℤ} (hγ :
 
 theorem isRoot_neg_hiTE6 : IsRoot .F4 (-hiTE6) := IsRoot.neg isRoot_hiTE6
 
-theorem isRoot_single_F4_TE6 (j : Fin (Tag.rank .F4)) : IsRoot .F4 (Pi.single j 1) := .basis j
-
-theorem isRoot_neg_single_F4_TE6 (j : Fin (Tag.rank .F4)) : IsRoot .F4 (-Pi.single j 1) :=
-  IsRoot.neg (isRoot_single_F4_TE6 j)
-
 theorem commute_hiTE6_single {j : Fin (Tag.rank .F4)} (hj : j.val ≠ 0)
     {γ δ : Fin (Tag.rank .F4) → ℤ} (hγ : γ = hiTE6 ∨ γ = -hiTE6)
     (hδ : δ = Pi.single j 1 ∨ δ = -Pi.single j 1) {x y : fixedGroup E σ}
@@ -133,8 +123,8 @@ theorem commute_hiTE6_single {j : Fin (Tag.rank .F4)} (hj : j.val ≠ 0)
     · exact isRoot_neg_hiTE6
   have hδr : IsRoot .F4 δ := by
     rcases hδ with rfl | rfl
-    · exact isRoot_single_F4_TE6 j
-    · exact isRoot_neg_single_F4_TE6 j
+    · exact CFSG.ClassicalInvolution.RouteD.isRoot_single_F4 j
+    · exact CFSG.ClassicalInvolution.RouteD.isRoot_neg_single_F4 j
   refine commute_of_mem_rootGroup_TE6 σ hγr hδr (fun h => ?_) (fun h => ?_) ?_ ?_ hx hy
   · have := congrFun h ⟨0, by decide⟩
     rcases hγ with rfl | rfl <;> rcases hδ with rfl | rfl <;>
@@ -160,14 +150,6 @@ theorem commute_hiTE6_single {j : Fin (Tag.rank .F4)} (hj : j.val ≠ 0)
       simp
       abel
 
-theorem commutes_sup_of_both_TE6 {G : Type*} [Group G] {A₁ A₂ B : Subgroup G}
-    (h₁ : Commutes A₁ B) (h₂ : Commutes A₂ B) : Commutes (A₁ ⊔ A₂) B := by
-  intro y hy b hb
-  have : A₁ ⊔ A₂ ≤ Subgroup.centralizer (B : Set G) :=
-    sup_le (fun y hy => Subgroup.mem_centralizer_iff.mpr fun b hb => (h₁ y hy b hb).symm)
-      (fun y hy => Subgroup.mem_centralizer_iff.mpr fun b hb => (h₂ y hy b hb).symm)
-  exact (Subgroup.mem_centralizer_iff.mp (this hy) b hb).symm
-
 @[expose] noncomputable def rankOneHiTE6 : Subgroup (fixedGroup E σ) :=
   (twistedDatum E σ).rootGroup hiTE6 ⊔ (twistedDatum E σ).rootGroup (-hiTE6)
 
@@ -181,8 +163,8 @@ theorem commutes_rankOneHiTE6 {j : Fin (Tag.rank .F4)} (hj : j.val ≠ 0) :
   have k12 := key hiTE6 (-Pi.single j 1) (Or.inl rfl) (Or.inr rfl)
   have k21 := key (-hiTE6) (Pi.single j 1) (Or.inr rfl) (Or.inl rfl)
   have k22 := key (-hiTE6) (-Pi.single j 1) (Or.inr rfl) (Or.inr rfl)
-  exact commutes_sup_of_both_TE6 (commutes_sup_of_both_TE6 k11.symm k12.symm).symm
-    (commutes_sup_of_both_TE6 k21.symm k22.symm).symm
+  exact commutes_sup_of_both (commutes_sup_of_both k11.symm k12.symm).symm
+    (commutes_sup_of_both k21.symm k22.symm).symm
 
 theorem rankOneHiTE6_mem_fund :
     rankOneHiTE6 σ ∈ fundamentalSubgroups .twistedE6 (twistedDatum E σ) :=

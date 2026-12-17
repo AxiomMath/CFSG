@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.A10ConfigurationClasses
 import all CFSG.Quasithin.EmptyFaithful.A10ConfigurationModel
 import all CFSG.Quasithin.EmptyFaithful.A10ConfigurationFacts
 import all CFSG.Quasithin.EmptyFaithful.A10ConfigurationClasses
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -227,7 +228,7 @@ theorem centralizer_z0_Wc : ∀ w : Wc, w * z0 = z0 * w → w ∈ Th := by decid
 theorem D2_A2 : ∀ w : Wc, w ∈ A2 → D2 w = true → w = t0 ∨ w = t0' := by decide +kernel
 
 theorem card_Ctau : Nat.card Ctau = 2 := by
-  rw [card_eq_finset_card]
+  rw [natCard_eq_filter]
   decide +kernel
 
 theorem card_Kt : Nat.card Kt = 16 := by

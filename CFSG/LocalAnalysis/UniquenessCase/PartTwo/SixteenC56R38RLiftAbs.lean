@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.GroupTheory.PerfectSubnormalModNormal
 public import CFSG.GH74.GLS.IVK.L2.SylowAux
 public import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -152,7 +155,7 @@ theorem exists_sylow_lift_commuting {M H : Type*} [Group M] [Finite M] [Group H]
     have hfac : (Nat.card ↥LT).factorization q = n := by
       rw [hcardLT, hn]
       rw [Nat.factorization_mul (pow_ne_zero n hq.ne_zero) Nat.card_pos.ne']
-      rw [Finsupp.add_apply, Nat.factorization_pow_self hq,
+      rw [add_apply, Nat.factorization_pow_self hq,
         Nat.factorization_eq_zero_of_not_dvd hLC, add_zero]
     rw [hfac, hn]
   have hconj_in : ∀ t ∈ T, π a * t * (π a)⁻¹ ∈ T := by
@@ -264,29 +267,6 @@ theorem exists_sylow_lift_commuting {M H : Type*} [Group M] [Finite M] [Group H]
       _ = d * a := by rw [h2]
   exact ⟨D, hDLst, hDker, hDmap, hcomm⟩
 
-private lemma exists_ppart_of_lift {M H : Type*} [Group M] [Finite M] [Group H] (f : M →* H)
-    {q : ℕ} (hq : q.Prime) {m : M} {s : ℕ} (hs : f m ^ (q ^ s) = 1) :
-    ∃ g ∈ Subgroup.zpowers m, (∃ e : ℕ, g ^ (q ^ e) = 1) ∧ f g = f m := by
-  have hn : orderOf m ≠ 0 := (orderOf_pos m).ne'
-  obtain ⟨e, b, hpb, hnb⟩ := Nat.exists_eq_pow_mul_and_not_dvd hn q hq.ne_one
-  have hcop : Nat.Coprime b (q ^ s) :=
-    Nat.Coprime.pow_right s ((Nat.Prime.coprime_iff_not_dvd hq).mpr hpb).symm
-  obtain ⟨k, hk1, hk2⟩ := Nat.chineseRemainder hcop 0 1
-  refine ⟨m ^ k, Subgroup.pow_mem _ (Subgroup.mem_zpowers m) k, ⟨e, ?_⟩, ?_⟩
-  · have hb : b ∣ k := (Nat.modEq_zero_iff_dvd.mp hk1)
-    obtain ⟨c, hc⟩ := hb
-    rw [← pow_mul, hc]
-    have : m ^ (b * c * q ^ e) = (m ^ orderOf m) ^ c := by
-      rw [← pow_mul]
-      congr 1
-      rw [hnb]; ring
-    rw [this, pow_orderOf_eq_one, one_pow]
-  · rw [map_pow]
-    have h1 : orderOf (f m) ∣ q ^ s := orderOf_dvd_of_pow_eq_one hs
-    have h2 : k ≡ 1 [MOD orderOf (f m)] := Nat.ModEq.of_dvd h1 hk2
-    have := (pow_eq_pow_iff_modEq (x := f m) (n := k) (m := 1)).mpr h2
-    rw [this, pow_one]
-
 private lemma exists_pow_orderOf_eq_prime_of_pow {G : Type*} [Group G] {q : ℕ} (hq : q.Prime)
     {w : G} {a : ℕ} (hw : w ^ (q ^ a) = 1) (hw1 : w ≠ 1) :
     ∃ k : ℕ, orderOf (w ^ k) = q := by
@@ -311,7 +291,7 @@ theorem exists_isElemAbelian_card_eq_of_lift {M H : Type*} [Group M] [Finite M] 
   have : Fact q.Prime := ⟨hq⟩
   have hπaq : (π a) ^ q = 1 := hE.2 (π a) haE
   have hπaq1 : (π a) ^ (q ^ 1) = 1 := by simpa using hπaq
-  obtain ⟨b, _hbzp, hbq, hbπ⟩ := exists_ppart_of_lift π hq hπaq1
+  obtain ⟨b, _hbzp, hbq, hbπ⟩ := exists_ppart π hq hπaq1
   set T : Subgroup H := E ⊓ Lst.map π with hTdef
   have hTE_mem : ∀ {x : H}, x ∈ T → x ∈ E := by
     intro x hx; rw [hTdef] at hx; exact hx.1
@@ -443,7 +423,7 @@ theorem exists_isElemAbelian_card_eq_of_lift {M H : Type*} [Group M] [Finite M] 
           rw [mul_assoc, hw, ← mul_assoc, inv_mul_cancel, one_mul]
         rw [e, e2]; exact hx
     have hFcard : Nat.card ↥(Subgroup.zpowers a₂ ⊔ D) = q * Nat.card ↥D := by
-      have h := CFSG.GH74.GLS.IVK.card_sup_of_le_normalizer
+      have h := lemma101_natCard_sup_eq_mul
         (Subgroup.zpowers a₂) D hnormal hdisj
       rw [h, Nat.card_zpowers, horda₂]
     have hLnorm : π a ∈ Subgroup.normalizer (Lst.map π : Set H) := by
@@ -513,11 +493,11 @@ theorem exists_isElemAbelian_card_eq_of_lift {M H : Type*} [Group M] [Finite M] 
       · rw [hTdef]
         exact sup_le inf_le_left (Subgroup.zpowers_le.mpr haE)
     have hEcard : Nat.card ↥E = q * Nat.card ↥T := by
-      have h := CFSG.GH74.GLS.IVK.card_sup_of_le_normalizer T (Subgroup.zpowers (π a))
+      have h := lemma101_natCard_sup_eq_mul T (Subgroup.zpowers (π a))
         (Subgroup.zpowers_le.mpr hpaT) hdisjT
       rw [hEeq, h, Nat.card_zpowers, hordπa, Nat.mul_comm]
     have hF1 : IsElemAbelian q (Subgroup.zpowers a₂) :=
-      CFSG.Open.isElemAbelian_zpowers (by rw [← horda₂]; exact pow_orderOf_eq_one a₂)
+      Quasithin.isElemAbelian_zpowers_of_pow_eq_one (by rw [← horda₂]; exact pow_orderOf_eq_one a₂)
     exact ⟨Subgroup.zpowers a₂ ⊔ D,
       CFSG.Open.IsElemAbelian.sup_of_commute hF1 hDel ha₂comm, by rw [hFcard, hDcardT, hEcard]⟩
 
@@ -608,7 +588,7 @@ theorem exists_isElemAbelian_map_eq_of_lift {M H : Type*} [Group M] [Finite M] [
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
     exact (show Commute a d from hDcomm d hd).zpow_left i
   have hFel : IsElemAbelian q F :=
-    CFSG.Open.IsElemAbelian.sup_of_commute (CFSG.Open.isElemAbelian_zpowers ha) hDel haDcomm
+    CFSG.Open.IsElemAbelian.sup_of_commute (Quasithin.isElemAbelian_zpowers_of_pow_eq_one ha) hDel haDcomm
   have haF : a ∈ F := Subgroup.mem_sup_left (Subgroup.mem_zpowers a)
   have hDnorm : D ≤ Subgroup.normalizer (Subgroup.zpowers a : Set M) := by
     intro d hd

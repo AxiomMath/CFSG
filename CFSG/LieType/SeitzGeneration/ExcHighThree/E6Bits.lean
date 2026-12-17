@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LieType.Chevalley.RootConj
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -251,33 +253,6 @@ theorem testBit_slots : ∀ n k : ℕ,
       simp only [Bool.and_eq_true, decide_eq_true_eq]
       omega
 
-theorem mod_eq_of_spread {S : ℕ} (hS : ∀ k, S.testBit k = true → k % 78 = 0) :
-    S % 2 ^ 78 = if S.testBit 0 then 1 else 0 := by
-  apply Nat.eq_of_testBit_eq
-  intro i
-  rw [Nat.testBit_mod_two_pow]
-  rcases Nat.eq_zero_or_pos i with rfl | hi
-  · cases h : S.testBit 0 <;> simp
-  · have h1 : (if S.testBit 0 then 1 else 0 : ℕ).testBit i = false := by
-      split_ifs
-      · exact Nat.testBit_lt_two_pow (by
-          calc (1 : ℕ) < 2 ^ 1 := by norm_num
-            _ ≤ 2 ^ i := Nat.pow_le_pow_right (by norm_num) hi)
-      · simp
-    rw [h1]
-    by_cases h2 : i < 78
-    · have h3 : S.testBit i = false := by
-        by_contra h
-        have := hS i (by simpa using h)
-        omega
-      simp [h3]
-    · simp [h2]
-
-theorem mul_eq_of_spread (a S : ℕ) :
-    a * S = 2 ^ 78 * (a * (S / 2 ^ 78)) + a * (S % 2 ^ 78) := by
-  conv_lhs => rw [← Nat.div_add_mod S (2 ^ 78)]
-  ring
-
 theorem testBit_mul_of_spread {a : ℕ} (ha : a < 2 ^ 78) {p : ℕ} (hp : p < 78) :
     ∀ (c : ℕ) {S : ℕ}, (∀ k, S.testBit k = true → k % 78 = 0) →
       (a * S).testBit (78 * c + p) = (S.testBit (78 * c) && a.testBit p) := by
@@ -496,16 +471,6 @@ theorem bitVec_two_pow
   · intro h
     exact absurd (Finset.mem_range.2 hp) h
 
-theorem intCast_eq_of_charTwo [CharP K 2] (z : ℤ) :
-    (z : K) = if z % 2 = 0 then 0 else 1 := by
-  split_ifs with h
-  · exact (CharP.intCast_eq_zero_iff K 2 z).2 (Int.dvd_of_emod_eq_zero h)
-  · have h1 : z % 2 = 1 := by omega
-    have h2 : z = 2 * (z / 2) + 1 := by omega
-    rw [h2]
-    push_cast
-    rw [CharTwo.two_eq_zero, zero_mul, zero_add]
-
 theorem maskOf_cons (x : ℕ × ℤ) (v : List (ℕ × ℤ)) :
     maskOf (x :: v) = if x.2 % 2 = 0 then maskOf v else maskOf v ^^^ 2 ^ x.1 :=
   rfl
@@ -570,7 +535,7 @@ theorem toEnd_pack_eltBits
   have hval : ∀ k ∈ [1, 2, 3],
       ValidVec Tag.E6 (colOf (entries Tag.E6 (rootPos α) k) c) := fun k hk =>
     (validEntries_of_validB
-      (validB_of_allValid (τ := Tag.E6) e6_allValid (rootPos_lt α) hk)).colOf c
+      (validB_of_allValid (τ := Tag.E6) CertificateChecks.Batch52.e6_allValid (rootPos_lt α) hk)).colOf c
   simp only [List.mem_append] at hx
   rcases hx with (hx | hx) | hx
   · exact hval 1 (by simp) x hx

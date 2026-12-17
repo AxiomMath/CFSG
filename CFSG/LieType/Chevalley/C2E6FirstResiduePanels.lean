@@ -19,7 +19,7 @@ theorem transvection_mulVec (i j : Fin 6) (c : K) (w : Fin 6 → K) :
 theorem matrix_eq_of_mulVec {A B : Matrix (Fin 6) (Fin 6) K} (h : ∀ w, A *ᵥ w = B *ᵥ w) :
     A = B :=
   Matrix.toLin'.injective (LinearMap.ext fun w => by
-    simp only [Matrix.toLin'_apply]
+    simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     exact h w)
 
 theorem transvection_comm {i j k l : Fin 6} (hjk : j ≠ k) (hli : l ≠ i) (c d : K) :

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.UnitaryOvergroup
 import CFSG.GroupTheory.CenterSupNormalizer
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 

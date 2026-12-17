@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneCSpSplit
 public import Certificates.Kernel.ThCent.Leaves
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneSp
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBPrimeJoinInteraction
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatalogueBGeneralLinearSmall
 
 public noncomputable section
 
@@ -107,14 +109,14 @@ theorem psp_skewSplit_false (hK : ringChar K ≠ 2) (hr : 2 ≤ r) {l : K} (hl0 
     by_cases h3 : r = 2 ∧ Nat.card K = 3
     · left
       obtain ⟨rfl, hK3⟩ := h3
-      have hs := isSolvable_SL_two_of_card_three hK3 (F := K)
+      have hs := CatalogueBOrthogonalFourSplitComponents.specialLinearTwo_three_solvable hK3 (K := K)
       exact Group.isSolvable_of_surjective (f := (MonoidHom.ofInjective (leviSL_injective (r := 2)
         (K := K))).toMonoidHom) (MonoidHom.ofInjective _).surjective
     · right
       refine isQuasisimple_leviSL_range hr ?_
       by_contra hcon
       push Not at hcon
-      have hodd := CatalogueBLinearHigherB.odd_card_of_ringChar_ne_two K hK
+      have hodd := Semidihedral.ProjectiveSL2Cover.odd_card_of_odd_characteristic K hK
       have h2' : 2 ≤ Nat.card K := Finite.one_lt_card
       obtain ⟨j, hj⟩ := hodd
       exact h3 ⟨by omega, by omega⟩
@@ -146,7 +148,7 @@ theorem unitary_layer_abstract {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠
   have hEodd : Odd (Nat.card (UnitaryHigher.scalarSquareField (A : Module.End K V))) := by
     rw [hcard]
     exact ((hℓ.odd_of_ne_two hℓ2).pow).pow
-  have := CatalogueBSymplecticB.finite_of_odd_card hEodd
+  have := card_odd_finite hEodd
   have : Module.Finite (UnitaryHigher.scalarSquareField (A : Module.End K V)) V :=
     CatalogueBOrthogonalScalarSquareField.evaluationModule_finite _
   have : Nontrivial V := Module.nontrivial_of_finrank_pos (R := K) (by omega)
@@ -259,7 +261,7 @@ theorem psp_skewNs_false {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) (h
       (((linA Ag : LinearMap.GeneralLinearGroup K (Fin r ⊕ Fin r → K)) :
         Module.End K (Fin r ⊕ Fin r → K)) w) = (-d) * pairedSympForm K r v w := by
     intro v w
-    rw [linA_apply, linA_apply, form_similitude hJ]
+    rw [linA_apply, linA_apply, SymplecticHigher.pairedSympForm_mulVec_of_formJ hJ]
   have hcent : centralizer ({A} : Set (StatedSp r K)) = spCent r K Ag := by
     ext g
     rw [mem_centralizer_singleton_iff, mem_spCent]

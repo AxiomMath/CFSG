@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartOne.SEITZ12.CaseB2
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -21,7 +23,7 @@ theorem B4 [Finite D] (h : phi4B_Ctx D X₂ S₂ Z₂ t q cls) :
     ∃ d ∈ D, ∃ x ∈ conjSub Z₂ t, x ≠ 1 ∧ d * t * d⁻¹ = x := by
   have hc := h.core
   obtain ⟨y, hyD, hyy⟩ := h.sq
-  have hy4 : y ^ 4 = 1 := by rw [phi4B_pow_four, hyy]; exact hc.t_sq
+  have hy4 : y ^ 4 = 1 := by rw [pow_four_eq, hyy]; exact hc.t_sq
   have hy : IsPGroup 2 (Subgroup.zpowers y) :=
     IsPGroup.of_card_dvd_pow (n := 2) (by
       rw [Nat.card_zpowers]
@@ -54,7 +56,7 @@ theorem B4 [Finite D] (h : phi4B_Ctx D X₂ S₂ Z₂ t q cls) :
   · exact ⟨d, hdD, d * t * d⁻¹, h1, hne, rfl⟩
   · refine ⟨t * d, mul_mem h.tD hdD, t * (d * t * d⁻¹) * t, phi4B_tau_mem hc.t_sq h2,
       hc.tau_ne_one hne, ?_⟩
-    rw [mul_inv_rev, phi4B_inv_eq hc.t_sq]
+    rw [mul_inv_rev, inv_eq_of_sq hc.t_sq]
     simp only [mul_assoc]
 
 end phi4B_Ctx

@@ -76,7 +76,7 @@ theorem exists_inverting :
   have hT' : IsSylowTwoOf ((T.subgroupOf (mcOf T)).map ρ)
       (autOn (tildeOf (quasithinOmegaOneCenter T) (mcOf T))
         (tildeOf (quasithinOmegaOneCenter T) (uOfL22 T M))) := by
-    have := isSylowTwoOf_map_range' (sylow_G1_of_hyp h) ρ
+    have := A38c7.isSylowTwoOf_map_hom_range (sylow_G1_of_hyp h) ρ
     rwa [actH_range h] at this
   obtain ⟨r₀, hr₀T, hr₀1, hr₀cen, hr₀inv⟩ := hF.central _ hT'
   have hRT : rOf T M ≤ T := rOf_le_T_of_hyp h

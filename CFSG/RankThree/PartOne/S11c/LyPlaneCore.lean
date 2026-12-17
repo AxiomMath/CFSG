@@ -59,7 +59,7 @@ theorem ly_plane_core
     p = 5 ∧ ∀ e ∈ E, ∀ u ∈ U, e u = u := by
   classical
   have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨hout2, -⟩ := SPOR.outer_order_divides_two' hT
+  obtain ⟨hout2, -⟩ := Sporadic.LySchreier.outer_order_divides_two hT
   have hout : Nat.card (OuterAutomorphisms.Outer T) ≤ 4 :=
     (Nat.le_of_dvd (by norm_num) hout2).trans (by norm_num)
   have hEinner : E ≤ OuterAutomorphisms.inner T := fun α hα =>

@@ -40,12 +40,9 @@ public import CFSG.Mathlib.Arithmetic.TwoPowModThree
 public import CFSG.Monster.GMS.Fi23Gen
 public import CFSG.Monster.GMS.Fi23GenIso
 public import CFSG.Monster.GMS.Fi23GenSix
-public import CFSG.Monster.GMS.LeechCoh
 public import CFSG.Monster.GMS.LeechCohGroup
 public import CFSG.Monster.GMS.S365Center
-public import CFSG.Monster.GMS.S37
 public import CFSG.Monster.GMS.S4Assembly
-public import CFSG.Monster.GMS.S4CohB
 public import CFSG.Monster.GMS.S5Inputs
 public import CFSG.Quasithin.Background.C1PackS1531Top
 public import CFSG.Quasithin.Background.F918H5
@@ -102,7 +99,6 @@ public import CFSG.RankThree.PartOne.Q1327T.Defs
 public import CFSG.RankThree.PartOne.Q1327T.ThetaLift
 public import CFSG.RankThree.PartOne.RF4.FinalSec66
 public import CFSG.RankThree.PartOne.S10.SelectedPrimeFixCoprimeQuotientComponents
-public import CFSG.RankThree.PartTwo.KFacts.KS116Proof
 public import CFSG.RankThree.PartTwo.Sec11.Item1115
 public import CFSG.RankThree.PartTwo.Sec11.Item116H3Main
 public import CFSG.RankThree.PartTwo.Sec11.Item116R1CD
@@ -120,13 +116,6 @@ public import CFSG.Sporadic.SuzOddCore.GraphData
 public import CFSG.Sporadic.SuzOddCore.SmallActionData
 public import Certificates.Certificate16005
 public import Certificates.Certificate16041
-public import Certificates.Certificate2098
-public import Certificates.Certificate2103
-public import Certificates.Certificate2108
-public import Certificates.Certificate2109
-public import Certificates.Certificate2136
-public import Certificates.Certificate2139
-public import Certificates.Certificate2140
 public import Certificates.Certificate2145
 public import Certificates.Certificate2323
 public import Certificates.Certificate3044
@@ -140,6 +129,16 @@ public import Certificates.Certificate3137
 public import Certificates.Certificate3176
 public import Certificates.Certificate3179
 public import Certificates.Certificate9415
+public import CFSG.Sporadic.Schreier.Co1GenCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LiftCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LocalOrbitInputs
+public meta import Certificates.Certificate2097
+public meta import Certificates.Certificate2145
+public import Certificates.Kernel.SporSch.HN.Pt2108
+public meta import Certificates.Kernel.SporSch.HN.Pt2108
+public import CFSG.Monster.GMS.S46A12
+public import CFSG.Monster.GMS.S4FamilyTwoB
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -168,7 +167,7 @@ theorem mem_centOverO2_conj {D : Data G} {L : Subgroup G}
     (hMN : D.M ≤ Subgroup.normalizer (L : Set G)) {m : G} (hm : m ∈ D.M)
     {y : G} (hy : y ∈ F08.CentOverO2 D.M L) :
     m * y * m⁻¹ ∈ F08.CentOverO2 D.M L := by
-  rw [mem_centOverO2_iff] at hy ⊢
+  rw [UC410.mem_centOverO2_iff_uc410] at hy ⊢
   refine ⟨D.M.mul_mem (D.M.mul_mem hm hy.1) (D.M.inv_mem hm), ?_⟩
   intro l hl
   have hml : m⁻¹ * l * m ∈ L := by
@@ -296,7 +295,7 @@ theorem s17_47_caseC_cartan_rank
   have hnEven : Even n := by
     rw [← Nat.not_odd_iff_even]
     intro hnOdd
-    have h2 : 2 ^ n % 3 = 2 := CFSG.two_pow_mod_three_of_odd hnOdd
+    have h2 : 2 ^ n % 3 = 2 := GLTheoremA.T123C.two_pow_mod_three hnOdd
     have hk : 2 ^ n = 3 * (2 ^ n / 3) + 2 := by
       have := Nat.div_add_mod (2 ^ n) 3
       omega
@@ -487,13 +486,13 @@ theorem s17_47_caseC_elements
     have hRp : IsPGroup 3 R := (CFSG.ABGLocalTools.isSylowOf_iff.mp hR).2.1
     have hRrank : CFSG.Open.pRank 3 R = CFSG.Open.pRank 3 (F08.CentOverO2 D.M L) :=
       CFSG.LocalAnalysis.RankThreeTheoremC.RankOneCent.pRank_eq_of_isSylowOf hR
-    have hRM : R ≤ D.M := fun x hx => (mem_centOverO2_iff.mp (hR.le hx)).1
+    have hRM : R ≤ D.M := fun x hx => (UC410.mem_centOverO2_iff_uc410.mp (hR.le hx)).1
     have hMP : D.M ≤ Subgroup.normalizer (pCoreOf 2 L : Set G) :=
       hMN.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf (r := 2) L)
     have hcomm : ⁅R, E⁆ ≤ pCoreOf 2 L := by
       rw [Subgroup.commutator_le]
       intro x hx e he
-      have h1 := (mem_centOverO2_iff.mp (hR.le hx)).2 e (hEL he)
+      have h1 := (UC410.mem_centOverO2_iff_uc410.mp (hR.le hx)).2 e (hEL he)
       simpa [commutatorElement_def] using h1
     have hP2 : IsPGroup 2 (pCoreOf 2 L) :=
       CFSG.LieType.BorelTits.pCoreOf_isPGroup (r := 2) L
@@ -624,7 +623,7 @@ theorem s17_47_cartan_cent_caseC
     have hNnorm : N.Normal :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer hKY).mpr hYN
     have htM : t ∈ D.M := hL.1.le htL
-    have hcM : c ∈ D.M := (mem_centOverO2_iff.mp hcCent).1
+    have hcM : c ∈ D.M := (UC410.mem_centOverO2_iff_uc410.mp hcCent).1
     have htY : t ∈ Y := ⟨htM, htE⟩
     have hcY : c ∈ Y := ⟨hcM, hcE⟩
     let a : ↥Y ⧸ N := QuotientGroup.mk' N ⟨t, htY⟩
@@ -661,7 +660,7 @@ theorem s17_47_cartan_cent_caseC
     have ha_ord : orderOf a = 3 := orderOf_eq_prime ha3 ha_ne
     have hb_ord : orderOf b = 3 := orderOf_eq_prime hb3 hb_ne
     have hcomm_tc : t * c * t⁻¹ * c⁻¹ ∈ P := by
-      have h1 := (mem_centOverO2_iff.mp hcCent).2 t htL
+      have h1 := (UC410.mem_centOverO2_iff_uc410.mp hcCent).2 t htL
       have h2 : t * c * t⁻¹ * c⁻¹ = (c * t * c⁻¹ * t⁻¹)⁻¹ := by group
       rw [h2]
       exact P.inv_mem h1
@@ -700,7 +699,7 @@ theorem s17_47_cartan_cent_caseC
         rw [h1]
         exact L.mul_mem (hPL hmemP) (Subgroup.zpow_mem L htL k)
       have hcCentL : ∀ l ∈ L, c * l * c⁻¹ * l⁻¹ ∈ P :=
-        fun l hl => (mem_centOverO2_iff.mp hcCent).2 l hl
+        fun l hl => (UC410.mem_centOverO2_iff_uc410.mp hcCent).2 l hl
       exact hcP (mem_pCoreOf_of_centralizesBar hcL hcCentL hZbot)
     have hquot2 : 2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup (↥Y ⧸ N)) :=
       CFSG.GroupTheory.two_le_pRank_of_commute (p := 3) (H := ⊤)
@@ -791,7 +790,7 @@ theorem s17_47_cartan_cent_caseB
     have hdvd : CFSG.LocalAnalysis.RankThreeUC.S15.eP (2 ^ n) p ∣ p - 1 := by
       rw [CFSG.LocalAnalysis.RankThreeUC.S15.eP]
       have h2 : ((2 : ZMod p)) ^ n ≠ 0 :=
-        pow_ne_zero n (CFSG.Timmesfeld.Bang.two_ne_zero_zmod hp2)
+        pow_ne_zero n (two_ne_zero_of_ne_two hp2)
       exact ZMod.orderOf_dvd_card_sub_one (by simpa using h2)
     have hpos : 0 < CFSG.LocalAnalysis.RankThreeUC.S15.eP (2 ^ n) p :=
       Nat.pos_of_dvd_of_pos hdvd (by have := hp'.1.two_le; omega)

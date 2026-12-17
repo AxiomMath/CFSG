@@ -52,7 +52,7 @@ theorem eq_top_of_single_le {P : Subgroup F.K} (h : ∀ i : Fin 4, F.X (Pi.singl
     exact hn i
   rw [eq_top_iff, ← F.hct.iSup_eq_top]
   refine iSup₂_le fun γ hγ => ?_
-  obtain ⟨w, i, rfl⟩ := exists_eq_weylAction_single (D := F.D) rfl hγ
+  obtain ⟨w, i, rfl⟩ := StandardType.exists_eq_weylAction (D := F.D) rfl hγ
   exact rootGroup_weylAction_le (actsAs_nrep w) (hnrep w)
     ((RootSystem.ofCartan F.hA ∅).single_mem i) (h i).1
 

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.E2TwoProofBar
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -11,23 +12,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.QuasithinUnique.Vol2Native B6
 namespace E2P
 
 variable {Γ : Type} [Group Γ] [Finite Γ] {H T M : Subgroup Γ}
-
-theorem isPGroup_quotient_of_sup {G : Type*} [Group G] {N T : Subgroup G} [N.Normal]
-    (hT : IsPGroup 2 T) (hNT : N ⊔ T = ⊤) : IsPGroup 2 (G ⧸ N) := by
-  have hT2' : IsPGroup 2 (T.map (QuotientGroup.mk' N)) := hT.map _
-  have heq : T.map (QuotientGroup.mk' N) = ⊤ := by
-    rw [eq_top_iff]
-    rintro q -
-    obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective N q
-    have hy : y ∈ N ⊔ T := by rw [hNT]; trivial
-    rw [Subgroup.mem_sup_of_normal_left] at hy
-    obtain ⟨n, hn, t, ht, rfl⟩ := hy
-    refine ⟨t, ht, ?_⟩
-    rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq]
-    have := (inferInstance : N.Normal).conj_mem _ hn t⁻¹
-    simpa [mul_assoc] using this
-  rw [heq] at hT2'
-  exact hT2'.of_equiv Subgroup.topEquiv
 
 theorem mem_of_odd_orderOf {G : Type*} [Group G] {N : Subgroup G} [N.Normal]
     (hN : IsPGroup 2 (G ⧸ N)) {z : G} (hz : ¬ 2 ∣ orderOf z) : z ∈ N := by

@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.GzClass.F
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.GzClass.FiberLe
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.GzClass.CBridgeB
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Aschbacher.LeCommutator
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -16,23 +17,6 @@ open Section3
 open scoped commutatorElement
 
 variable {G : Type} [Group G] {a z : G}
-
-private lemma sq_eq_one_of_isConj {G : Type*} [Group G] {a c : G} (ha : orderOf a = 2)
-    (hc : IsConj a c) : c ^ 2 = 1 := by
-  have ha2 : a ^ 2 = 1 := by
-    have h := pow_orderOf_eq_one a
-    rwa [ha] at h
-  have h1 : IsConj (a ^ 2) (c ^ 2) := hc.pow 2
-  rw [ha2] at h1
-  exact isConj_one_right.mp h1
-
-private lemma barOf_sq_eq_one {G : Type} [Group G] {z c : G} (hc : c ∈ Gx z)
-    (hc2 : c ^ 2 = 1) : (barOf z (⟨c, hc⟩ : ↥(Gx z))) ^ 2 = 1 := by
-  have hc' : (⟨c, hc⟩ : ↥(Gx z)) ^ 2 = 1 := by
-    apply Subtype.ext
-    simpa using hc2
-  change (QuotientGroup.mk (⟨c, hc⟩ : ↥(Gx z))) ^ 2 = 1
-  rw [← QuotientGroup.mk_pow, hc', QuotientGroup.mk_one]
 
 private theorem map_commutator_mk' (z : G) :
     (_root_.commutator ↥(Gx z)).map (QuotientGroup.mk' (CFSG.pCore 2 ↥(Gx z))) =
@@ -50,7 +34,7 @@ private theorem barOf_not_mem_commutator' (h : F5Std a z) {c : G} (hcz : c ∈ G
     isExtraspecialPlusByA5WrTwoWith_pCore h.typ.cent_z
   have hOrb : GzOrbitFacts a z := h.loc.gzOrbit.self
   obtain ⟨e⟩ := nonempty_mulEquiv_Gbar h.typ
-  have hc2 : c ^ 2 = 1 := sq_eq_one_of_isConj h.typ.orderOf_a hcA
+  have hc2 : c ^ 2 = 1 := sq_eq_one_of_isConj_orderOf_two h.typ.orderOf_a hcA
   have hc'2 : (⟨c, hcz⟩ : ↥(Gx z)) ^ 2 = 1 := by
     apply Subtype.ext
     simpa using hc2
@@ -134,7 +118,7 @@ theorem exists_conj_mem_coset (h : F5Std a z) {c y : G} (hcz : c ∈ Gx z) (hcQ 
     ∃ k ∈ Gx z, ∃ q ∈ Qz z, k * y * k⁻¹ = c * q := by
   classical
   have : Finite G := h.finite
-  have hc2 : c ^ 2 = 1 := sq_eq_one_of_isConj h.typ.orderOf_a hcA
+  have hc2 : c ^ 2 = 1 := sq_eq_one_of_isConj_orderOf_two h.typ.orderOf_a hcA
   have hcbar2 : (barOf z (⟨c, hcz⟩ : ↥(Gx z))) ^ 2 = 1 := barOf_sq_eq_one hcz hc2
   have hcbar_out : barOf z (⟨c, hcz⟩ : ↥(Gx z)) ∉ _root_.commutator (Gbar z) :=
     barOf_not_mem_commutator' h hcz hcQ hcA

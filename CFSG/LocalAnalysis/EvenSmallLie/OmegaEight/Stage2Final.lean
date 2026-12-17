@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Stage2BridgeCheck
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Stage2Plus
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Stage2Minus
+import CFSG.Certificates.Kernel.O8BridgeSound
 
 public section
 
@@ -20,9 +21,6 @@ theorem bridgeCheck_parts {ε : Eps} {cGens tGens : Array (ℕ × ℕ)} {cE tcE 
   simp only [bridgeCheck, Bool.and_eq_true, List.all_eq_true, List.mem_range, beq_iff_eq] at h
   exact ⟨h.1.1.1.1.1, h.1.1.1.1.2, h.1.1.1.2, h.1.1.2, h.1.2, h.2⟩
 
-theorem stage1Gens_size (ε : Eps) : (stage1Gens ε).size = 7 := by
-  simp [stage1Gens]
-
 theorem genK_stage1Gens_zero (ε : Eps) : genK (stage1Gens ε) 0 = (phiK, phiK) := by
   simp [genK, stage1Gens, Array.getD_eq_getD_getElem?]
 
@@ -35,7 +33,7 @@ theorem stage1_le_closure (ε : Eps) (hg : gensOK (stage1Gens ε) = true) :
       Subgroup.closure ({tbarG} ∪ {x | ∃ i : Fin 6, Rep (kronK (genRows ε i)) x}) := by
   rw [grpOf, Subgroup.closure_le]
   rintro _ ⟨j, hj, rfl⟩
-  rw [stage1Gens_size] at hj
+  rw [KC.O8.size_stage1Gens] at hj
   rcases j with _ | i
   · refine Subgroup.subset_closure (Or.inl ?_)
     show glOf (genK (stage1Gens ε) 0).1 (genK (stage1Gens ε) 0).2 = tbarG

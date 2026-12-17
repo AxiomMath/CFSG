@@ -4,6 +4,9 @@ public import CFSG.CGT.Foote82.Setup
 public import CFSG.CGT.Foote82.T66.Perm310
 import CFSG.Quasithin.Background.C58G64DirectLin
 import CFSG.LocalAnalysis.AGLEmbedding.AltBetaGen
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.RingTheory.TotallySplit
 
 public section
 
@@ -31,8 +34,8 @@ private theorem apply_eq_of_mem_commSpace {a : GLV V} (ha : a * a = 1) {w : V}
   have h1 : a (a u) = u := by
     have := congrArg (fun f : GLV V => f u) ha
     simpa using this
-  simp only [LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_coe, map_sub, h1]
-  rw [← neg_sub, CFSG.Quasithin.C58.G64D.datum_neg_eq]
+  simp only [LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_toLinearMap, map_sub, h1]
+  rw [← neg_sub, neg_V]
 
 private theorem eq_of_finrank_eq_one {U : Submodule (ZMod 2) V}
     (hU : Module.finrank (ZMod 2) U = 1) {w w' : V} (hw : w ∈ U) (hw' : w' ∈ U) (h0 : w ≠ 0)
@@ -40,9 +43,9 @@ private theorem eq_of_finrank_eq_one {U : Submodule (ZMod 2) V}
   obtain ⟨v, -, hv⟩ := finrank_eq_one_iff'.1 hU
   obtain ⟨c, hc⟩ := hv ⟨w, hw⟩
   obtain ⟨c', hc'⟩ := hv ⟨w', hw'⟩
-  rcases zmod2_eq_zero_or_one c with rfl | rfl
+  rcases zmod2_cases c with rfl | rfl
   · exact absurd (congrArg Subtype.val hc).symm (by simpa using h0)
-  rcases zmod2_eq_zero_or_one c' with rfl | rfl
+  rcases zmod2_cases c' with rfl | rfl
   · exact absurd (congrArg Subtype.val hc').symm (by simpa using h0')
   exact (congrArg Subtype.val hc).symm.trans (congrArg Subtype.val hc')
 
@@ -108,11 +111,11 @@ private theorem alternatingGroup_le_of_altOn {N : ℕ} (hN : 5 ≤ N) {i j k : F
     ?_ ?_ ?_ ?_ ?_ (x := n) ?_ ?_
   · intro τ hτ hd
     refine h3 τ hτ ?_ ?_
-    · exact Perm.notMem_support.1 (Finset.disjoint_right.1 hd (by simp))
-    · exact Perm.notMem_support.1 (Finset.disjoint_right.1 hd (by simp))
+    · exact Perm.notMem_supportFinset_iff.1 (Finset.disjoint_right.1 hd (by simp))
+    · exact Perm.notMem_supportFinset_iff.1 (Finset.disjoint_right.1 hd (by simp))
   · intro τ hτ hd
-    have hτk : τ k = k := Perm.notMem_support.1 (Finset.disjoint_right.1 hd (by simp))
-    have hτm : τ m = m := Perm.notMem_support.1 (Finset.disjoint_right.1 hd (by simp))
+    have hτk : τ k = k := Perm.notMem_supportFinset_iff.1 (Finset.disjoint_right.1 hd (by simp))
+    have hτm : τ m = m := Perm.notMem_supportFinset_iff.1 (Finset.disjoint_right.1 hd (by simp))
     have h3' : (g⁻¹ * τ * g).IsThreeCycle := by
       have e := Perm.cycleType_conj (σ := τ) (τ := g⁻¹)
       rw [inv_inv] at e
@@ -285,7 +288,7 @@ private theorem finrank_commSpace_swap_eq_one (hN : 7 ≤ N) (φ : ↥G ≃* Equ
     rintro _ ⟨u, rfl⟩
     obtain ⟨y, z, hy, hz, rfl⟩ := hdec u
     have e : ((a : V →ₗ[ZMod 2] V) - LinearMap.id : V →ₗ[ZMod 2] V) (y + z) = a z - z := by
-      simp only [LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_coe, map_add, hA y hy]
+      simp only [LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_toLinearMap, map_add, hA y hy]
       abel
     rw [e]
     exact Submodule.sub_mem _ (hB z hz) hz
@@ -427,7 +430,7 @@ private theorem vec_add_of_ne {φ : ↥G ≃* Equiv.Perm (Fin N)}
       rintro _ ⟨u, rfl⟩
       have e : (((x * y : GLV V) : V →ₗ[ZMod 2] V) - LinearMap.id : V →ₗ[ZMod 2] V) u =
           x (y u - u) + (x u - u) := by
-        simp only [LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_coe,
+        simp only [LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_toLinearMap,
           mul_apply_eq_comp, map_sub]
         abel
       rw [e]
@@ -455,7 +458,7 @@ private theorem vec_add {φ : ↥G ≃* Equiv.Perm (Fin N)}
   by_cases hln : l = n
   · subst hln; rw [vec_self, add_zero]
   by_cases hkn : k = n
-  · subst hkn; rw [vec_self, vec_comm φ l k, CFSG.Quasithin.C58.G64D.datum_add_self]
+  · subst hkn; rw [vec_self, vec_comm φ l k, add_self_V]
   exact vec_add_of_ne h1 h3 hkl hkn hln
 
 private noncomputable def phiMap (φ : ↥G ≃* Equiv.Perm (Fin N)) (i : Fin N) :
@@ -508,14 +511,14 @@ private theorem mem_zmultiples_of_phiMap_eq_zero {φ : ↥G ≃* Equiv.Perm (Fin
     by_contra h
     simp only [not_exists] at h
     apply hxm
-    have : x = 0 := funext fun m => (zmod2_eq_zero_or_one (x m)).resolve_right (h m)
+    have : x = 0 := funext fun m => (zmod2_cases (x m)).resolve_right (h m)
     rw [this]
     exact AddSubgroup.zero_mem _
   obtain ⟨l, hl⟩ : ∃ l, x l = 0 := by
     by_contra h
     simp only [not_exists] at h
     apply hxm
-    have : x = allOnes N := funext fun m => (zmod2_eq_zero_or_one (x m)).resolve_left (h m)
+    have : x = allOnes N := funext fun m => (zmod2_cases (x m)).resolve_left (h m)
     rw [this]
     exact AddSubgroup.mem_zmultiples _
   have hkl : k ≠ l := by
@@ -594,7 +597,7 @@ private theorem exists_phiMap_eq {φ : ↥G ≃* Equiv.Perm (Fin N)} (hirr : IsI
     exact ⟨x + y, by simp [Finset.sum_add_distrib, hx, hy], map_add _ _ _⟩
   | smul c u _ hu =>
     obtain ⟨x, hx, rfl⟩ := hu
-    rcases zmod2_eq_zero_or_one c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · exact ⟨0, by simp, by rw [map_zero, zero_smul]⟩
     · exact ⟨x, hx, by rw [one_smul]⟩
 

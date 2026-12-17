@@ -204,19 +204,10 @@ section SL
 
 variable {k : ℕ}
 
-theorem det_eq_one_of_mul_eq_one {n : ℕ} {M N : Matrix (Fin n) (Fin n) (ZMod 2)}
-    (h : M * N = 1) : M.det = 1 := by
-  have h1 : M.det * N.det = 1 := by rw [← Matrix.det_mul, h, Matrix.det_one]
-  have h2 : M.det ≠ 0 := left_ne_zero_of_mul_eq_one h1
-  revert h2
-  generalize M.det = x
-  revert x
-  decide
-
 @[expose] def embSL (a n : ℕ) (h : a + n ≤ k) :
     SpecialLinearGroup (Fin n) (ZMod 2) →* SpecialLinearGroup (Fin k) (ZMod 2) where
-  toFun M := ⟨embAt a n (M : Matrix (Fin n) (Fin n) (ZMod 2)), det_eq_one_of_mul_eq_one
-    (N := embAt a n ((M⁻¹ : SpecialLinearGroup (Fin n) (ZMod 2)) : Matrix (Fin n) (Fin n) (ZMod 2)))
+  toFun M := ⟨embAt a n (M : Matrix (Fin n) (Fin n) (ZMod 2)), detOne_of_mul_eq_one
+    (M' := embAt a n ((M⁻¹ : SpecialLinearGroup (Fin n) (ZMod 2)) : Matrix (Fin n) (Fin n) (ZMod 2)))
     (by rw [← embAt_mul h, ← Matrix.SpecialLinearGroup.coe_mul, mul_inv_cancel,
       Matrix.SpecialLinearGroup.coe_one, embAt_one])⟩
   map_one' := Subtype.ext (by
@@ -237,8 +228,8 @@ theorem embSL_mem_stabilizer (a n : ℕ) (h : a + n ≤ k) (M : SpecialLinearGro
 @[expose] noncomputable def blkSL2 (H : Subgroup (SpecialLinearGroup (Fin k) (ZMod 2))) (a n : ℕ)
     (h : a + n ≤ k) (hL : BlockLeft H a n) (hR : BlockRight H a n) :
     ↥H →* SpecialLinearGroup (Fin n) (ZMod 2) where
-  toFun g := ⟨blkMon H a n h hL hR g, det_eq_one_of_mul_eq_one
-    (N := blkMon H a n h hL hR g⁻¹) (by rw [← map_mul, mul_inv_cancel, map_one])⟩
+  toFun g := ⟨blkMon H a n h hL hR g, detOne_of_mul_eq_one
+    (M' := blkMon H a n h hL hR g⁻¹) (by rw [← map_mul, mul_inv_cancel, map_one])⟩
   map_one' := Subtype.ext (map_one _)
   map_mul' g g' := Subtype.ext (map_mul _ g g')
 

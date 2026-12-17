@@ -40,9 +40,6 @@ theorem q8Pair_of_mulEquiv (β : QuaternionGroup 2 ≃* QuaternionGroup 2) :
   · rw [e x, e y]
     exact h
 
-theorem q8_pow_four : ∀ x : QuaternionGroup 2, x ^ 4 = 1 := by
-  decide
-
 private theorem q8_sq_aux : ∀ u v : QuaternionGroup 2, Q8Pair u v →
     (∀ x, q8E u v (q8E u v (q8E u v (q8E u v x))) = x) → (∃ x, q8E u v (q8E u v x) ≠ x) →
     ∃ g : QuaternionGroup 2, g * g ≠ 1 ∧ ∀ x, q8E u v (q8E u v x) = g * x * g⁻¹ := by

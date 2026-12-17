@@ -29,7 +29,7 @@ theorem factU_of_factUQ (hQ : QFactU) : FactU := by
   have hkerπ : π.ker = N := by rw [hπ, QuotientGroup.ker_mk']
   have hker : ¬ p ∣ Nat.card π.ker := by rw [hkerπ]; exact hNp
   have hNS : N ≤ S := Subgroup.map_subtype_le _
-  have hBp : IsPGroup p B := isPGroup_of_isElemAbelian cfg.elem
+  have hBp : IsPGroup p B := RankThreeTheoremC.isPGroup_of_openIsElemAbelian cfg.elem
   have hSN : ∀ g : A, g ∈ Subgroup.normalizer (S : Set A) := fun g => by
     rw [Subgroup.normalizer_eq_top_iff.2 hSn]; exact Subgroup.mem_top g
   have hπs : Function.Surjective π := QuotientGroup.mk'_surjective N
@@ -90,7 +90,7 @@ theorem factU_of_factUQ (hQ : QFactU) : FactU := by
   have hgs : ∃ E : Subgroup (A ⧸ N), E ≤ B.map π ∧ IsElemAbelian p E ∧ Nat.card E = p ^ 3 ∧
       GLAPLayer p (S.map π ⊓ Subgroup.centralizer (E : Set (A ⧸ N))) ≠ ⊥ := by
     obtain ⟨E, hEB, hEel, hEcard, hElay⟩ := cfg.gstar
-    have hEp : IsPGroup p E := isPGroup_of_isElemAbelian hEel
+    have hEp : IsPGroup p E := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hEel
     refine ⟨E.map π, Subgroup.map_mono hEB, CFSG.Open.IsElemAbelian.map hEel π, ?_, ?_⟩
     · rw [S267.card_map_of_isPGroup hp π hker hEp, hEcard]
     · have h := (S267.glaPLayer_map_ne_bot_iff hp π hker (S ⊓ Subgroup.centralizer (E : Set A))).2 hElay
@@ -103,7 +103,7 @@ theorem factU_of_factUQ (hQ : QFactU) : FactU := by
       normal := hSn.map π hπs
       quasi := hq0.of_mulEquiv e₃.symm
       core := hSp
-      chev := T156.isChevSimple_congr (T156.psimpleIso e) cfg.chev
+      chev := I141F.isChevSimple_congr' (T156.psimpleIso e) cfg.chev
       gen := by
         rw [← Subgroup.map_sup, ← Subgroup.map_sup, cfg.gen, Subgroup.map_top_of_surjective π hπs]
       elem := CFSG.Open.IsElemAbelian.map cfg.elem π
@@ -135,8 +135,8 @@ theorem factU_of_factUQ (hQ : QFactU) : FactU := by
   · left
     set E : Subgroup A := B ⊓ E₂.comap π with hE
     have hEB : E ≤ B := inf_le_left
-    have hEel : IsElemAbelian p E := isElemAbelian_mono cfg.elem hEB
-    have hEp : IsPGroup p E := isPGroup_of_isElemAbelian hEel
+    have hEel : IsElemAbelian p E := MovingAround.l1110_isElemAbelian_of_le cfg.elem hEB
+    have hEp : IsPGroup p E := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hEel
     have hEmap : E.map π = E₂ := by
       apply le_antisymm
       · rintro _ ⟨y, hy, rfl⟩

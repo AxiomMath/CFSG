@@ -254,8 +254,6 @@ private theorem map_conj_bot_iff (g : Perm (Fin 5)) (X : Subgroup (Perm (Fin 5))
 
 private theorem S5T_le_alt : S5T ≤ alternatingGroup (Fin 5) := inf_le_right
 
-private theorem swap02_mem_S5That : swap (0 : Fin 5) 2 ∈ S5That := Subgroup.subset_closure (by simp)
-
 private theorem sign_swap02 : Perm.sign (swap (0 : Fin 5) 2) ≠ 1 := by
   rw [Perm.sign_swap (by decide)]; decide
 

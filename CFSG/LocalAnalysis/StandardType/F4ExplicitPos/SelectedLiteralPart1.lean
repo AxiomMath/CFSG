@@ -117,18 +117,6 @@ theorem rootSpan_componentRoots_le_centralizer_pair
   · exact Subgroup.mem_centralizer_iff.mp (hA hg) (rootDiagUnit Tag.F4 a) (by simp)
   · exact Subgroup.mem_centralizer_iff.mp (hB hg) (rootDiagUnit Tag.F4 d) (by simp)
 
-theorem joint_componentRoots_image_eq_of_coord
-    {L : Type} [Field L]
-    (D : LangDatum Tag.F4 L) (ρ : Equiv.Perm (Fin Tag.F4.rank → ℤ)) (hρ : FrobRootMap D ρ)
-    (a d : Fin Tag.F4.rank → Lˣ)
-    (ha : rootDiagUnit Tag.F4 a ∈ D.torus) (hd : rootDiagUnit Tag.F4 d ∈ D.torus)
-    {p : ℕ} (hp : Odd p) (hpa : ∀ i, a i ^ p = 1) (hpd : ∀ i, d i ^ p = 1)
-    (i : KernelComponent (jointChar a d)) :
-    (ρ : (Fin Tag.F4.rank → ℤ) → (Fin Tag.F4.rank → ℤ)) ''
-        componentRoots (jointChar a d) i = componentRoots (jointChar a d) i :=
-  CFSG.StandardType.F4ExplicitPos.OddKernelActual.f4_joint_componentRoots_image_eq_of_coord
-    D ρ hρ a d ha hd hp hpa hpd i
-
 theorem langDatumF4_step_injective
     {K L : Type} [Field K] [Finite K] [Field L] [Algebra K L]
     (Fr : L →+* L) (hFr : ∀ c, Fr c = c ^ Nat.card K) (hFr_inj : Function.Injective Fr)

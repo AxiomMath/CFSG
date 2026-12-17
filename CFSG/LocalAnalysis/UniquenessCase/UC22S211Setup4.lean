@@ -7,16 +7,12 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22K331Holds
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section7.SEFive.Holds
 public import CFSG.CGT.PushingUpLit.TwoKHolds
 public import Certificates.Certificate8142
-public import Certificates.Certificate10036
 public import Certificates.Certificate10061
 public import Certificates.Certificate10062
 public import Certificates.Certificate10063
 public import Certificates.Certificate10065
 public import Certificates.Certificate10066
-public import Certificates.Certificate10079
 public import Certificates.Certificate10099
-public import Certificates.Certificate14986
-public import Certificates.Certificate14987
 public import Certificates.Certificate14990
 public import Certificates.Certificate14991
 public import Certificates.Certificate14992
@@ -25,22 +21,15 @@ public import Certificates.Certificate14994
 public import Certificates.Certificate14995
 public import Certificates.Certificate14996
 public import Certificates.Certificate15030
-public import Certificates.Certificate15031
 public import Certificates.Certificate15033
 public import Certificates.Certificate15034
-public import Certificates.Certificate15035
 public import Certificates.Certificate15049
 public import Certificates.Certificate24011
-public import Certificates.Certificate24050
-public import Certificates.Certificate24051
 public import Certificates.Certificate24052
 public import Certificates.Certificate24053
 public import Certificates.Certificate24320
 public import Certificates.Certificate24390
-public import Certificates.Certificate24650
 public import Certificates.Certificate24670
-public import Certificates.Certificate24671
-public import Certificates.Certificate25001
 public import Certificates.Certificate291100
 public import Certificates.Certificate291101
 public import Certificates.Certificate291110
@@ -54,7 +43,6 @@ public import Certificates.Certificate291362
 public import Certificates.Certificate291371
 public import Certificates.Certificate291372
 public import Certificates.Certificate291373
-public import Certificates.Certificate291380
 public import Certificates.Certificate291381
 public import Certificates.Certificate291390
 import CFSG.LocalAnalysis.UniquenessCase.UC6S6
@@ -92,7 +80,6 @@ public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerTwE6
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerTwE8
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerTwF4
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanIdentOffCharGen
-public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanMonsterThreeCase
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanP1ThreeLieOffCharNonNormal
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSeitzCyc
 public import CFSG.LocalAnalysis.AGLEmbedding.OneLieZZK0ShapeFacts
@@ -185,7 +172,6 @@ import CFSG.LocalAnalysis.ComponentClassification.FooteLitKGTools
 import CFSG.LocalAnalysis.ComponentClassification.GMS78Lemma39
 import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec4
 import CFSG.LocalAnalysis.ComponentClassification.GSThmB83Outer
-import CFSG.LocalAnalysis.ComponentClassification.HarrisLitKGFieldClass
 import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma36Inputs
 import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma412
 import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma46d
@@ -209,11 +195,15 @@ import CFSG.Quasithin.EmptyFaithful.S146zYRes
 import CFSG.Quasithin.H13.NQCoreP134Main
 import CFSG.RankThree.PartOne.Mult.Sec68
 import CFSG.RankThree.PartTwo.Census.Classical.EvenUnitary
-import CFSG.Sporadic.Fi24
 import CFSG.Sporadic.Recognition.LyonsFinalDist2
-import CFSG.Sporadic.Suz
-import CFSG.Walter.J1Props
 import CFSG.Walter.W67.W2Lemma26A
+public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.SqReduce
+public import CFSG.Monster.GMS.R433Cover.Y432IdentitiesInputs
+public import CFSG.Monster.GMS.R433Cover.Y432Transport
+public import CFSG.RankThree.PartOne.KS.Co1ScalInputs
+public import CFSG.RankThree.PartOne.KS.LyScalInputs
+public import CFSG.Sporadic.Co2Rank3.CheckInputsT
+public import CFSG.Sporadic.Recognition.Fi22MultiplierInputs
 
 public section
 
@@ -240,7 +230,7 @@ theorem s20_7_s21_1_dataOfSetup4 {G : Type} [Group G] [Finite G]
     PartOne.Section7.SEFive.stronglyEmbeddedFive_holds hS hU S hMS hPart
   have h207 := uc22p20q_s20_7_of hGf listBNonabelian quasisimpleDichotomy_holds _ h201 h206
   have h202 := s20_2_of _ (K318.k318_of_mitchell
-    CFSG.RankThree.SubgroupLists.mitchellPartThree_holds) h201
+    CFSG.RankThree.SubgroupLists.mitchellPartThree_of_noFourPair) h201
   have h203 := s20_3_of _ h201 h202 listBNonabelian
     CFSG.RankThree.PartOne.TCB.schreierFor_inCatalog_holds quasisimpleDichotomy_holds
     (uc22p20h_five _ threeNoncentralFact_holds)

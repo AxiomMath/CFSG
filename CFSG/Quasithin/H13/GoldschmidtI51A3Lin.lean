@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.GoldschmidtI51Sym
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public noncomputable section
 
@@ -220,10 +221,6 @@ theorem glHom_injective : Function.Injective (glHom D b) := by
     apply psi_injective D
     rw [← rhoK_psi, h2]; rfl
   exact D.faith g h3
-
-theorem card_GL_four_two : Nat.card (GL (Fin 4) (ZMod 2)) = 20160 := by
-  rw [Matrix.card_GL_field, ZMod.card, Fin.prod_univ_four]
-  norm_num
 
 include D in
 theorem exists_mulEquiv_GL [Finite Ω] (hΩ : Nat.card Ω = 15) (hG : 20160 ≤ Nat.card G) :

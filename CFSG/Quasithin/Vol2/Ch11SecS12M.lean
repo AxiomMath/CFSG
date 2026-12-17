@@ -26,7 +26,7 @@ theorem modO2Image_L₁_ne_commutator (hN : SecA.NatFacts) (h1102 : Stmt11_0_2)
   have hKY : K ≤ Y := le_sup_left
   have hL₁Y : LOf L V₁ ≤ Y := h.L₁_le_K.trans hKY
   have hSY := h.isSylowTwoOf_inf_sup hN h1102 hc
-  have hOY : pCoreOf 2 Y ≤ T ⊓ K := pCoreOf_two_le_of_isSylowTwoOf hSY
+  have hOY : pCoreOf 2 Y ≤ T ⊓ K := F53Push.pCoreOf_le_of_sylow hSY
   have hQs := isSolvable_pCoreOf_two Y
   have hQ₁ : pCoreOf 2 Y ≤ Subgroup.normalizer (LOf L V₁ : Set G) :=
     hOY.trans (inf_le_left.trans h.T_le_normalizer_L₁)
@@ -36,7 +36,7 @@ theorem modO2Image_L₁_ne_commutator (hN : SecA.NatFacts) (h1102 : Stmt11_0_2)
   intro heq
   apply h.L₁_ne_K
   refine le_antisymm h.L₁_le_K ?_
-  have h1 := le_sup_of_modO2Image_le hKY hL₁Y (heq ▸ hKR)
+  have h1 := H13.le_sup_of_modO2Image_le hKY hL₁Y (heq ▸ hKR)
   calc K = perfectCore K := (perfectCore_eq_self_of_perfect h.perfect).symm
     _ ≤ perfectCore (LOf L V₁ ⊔ pCoreOf 2 Y) := perfectCore_mono h1
     _ = LOf L V₁ := perfectCore_sup_eq h.perfect_L₁ hQs hQ₁

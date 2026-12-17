@@ -179,7 +179,7 @@ theorem not_centralizes_coset_pow (k : ℕ) (hk : ∃ i, (t.perm.symm)^[k] i ≠
   have hdT : d ∈ torusGroup t.tag L := rootDiagUnit_mem_torusGroup _
   have haT : rootDiagUnit t.tag a ∈ torusGroup t.tag L := rootDiagUnit_mem_torusGroup _
   have hc1 : c * d * c⁻¹ = rootDiagUnit t.tag a := by
-    have hcm := (hcent _ (torusGroup_le_adjointGroup' haT)).eq
+    have hcm := (hcent _ (LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup haT)).eq
     have hPk := diagramMap_pow_conj_rootDiagUnit' (L := L) t k a
     calc c * d * c⁻¹ = c * (diagramMap t L ^ k * rootDiagUnit t.tag a * (diagramMap t L ^ k)⁻¹) * c⁻¹ := by rw [hPk]
       _ = (c * diagramMap t L ^ k) * rootDiagUnit t.tag a * (c * diagramMap t L ^ k)⁻¹ := by group

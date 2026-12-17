@@ -229,7 +229,7 @@ theorem ringCommContained_of_checks
     rw [← hpe]
     exact hw
   rw [hw'] at h3 h4
-  obtain ⟨-, hb, -⟩ := rootCertificate_basis_table (τ := τ)
+  obtain ⟨-, hb, -⟩ := Blueprint.Chevalley.cert_basis_table (τ := τ)
   have e1 : (w.map (simple τ)).prod • rootAt τ x.1 hab.1 = simpleRoot τ i := by
     apply Subtype.ext
     rw [coe_smul_root]

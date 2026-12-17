@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.H13.A5Orth
 public import CFSG.Quasithin.EmptyFaithful.S1421F112
 public import CFSG.Quasithin.Background.B2FactorizationBridge
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+public import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -31,8 +34,6 @@ theorem sq_q8 : ∀ x : QuaternionGroup 2,
 
 theorem a2_central : (∀ y : QuaternionGroup 2, QuaternionGroup.a 2 * y = y * QuaternionGroup.a 2) ∧
     QuaternionGroup.a (2 : ZMod (2 * 2)) ≠ 1 := by decide
-
-theorem a2_mul_a2 : QuaternionGroup.a (2 : ZMod (2 * 2)) * QuaternionGroup.a 2 = 1 := by decide
 
 @[expose] def pairVec (v w : Fin 2 → ZMod 2) : V4 := ![v 0, v 1, w 0, w 1]
 
@@ -123,7 +124,7 @@ theorem nonempty_q8Coords {P : Subgroup G} (hP : IsQ8Sq ↥P) : Nonempty (Q8Coor
   have h8 : Nat.card (QuaternionGroup 2) = 8 := by
     rw [Nat.card_eq_fintype_card, QuaternionGroup.card]
   have hcardAB : Nat.card ↥(A ⊓ B) = 2 := by
-    have h := B2F.card_sup_mul_card_inf_of_commute hcomm
+    have h := card_sup_mul_card_inf_of_comm hcomm
     rw [hsup, Subgroup.card_top, hcard, Nat.card_congr eA.toEquiv, Nat.card_congr eB.toEquiv,
       h8] at h
     omega
@@ -176,7 +177,7 @@ theorem nonempty_q8Coords {P : Subgroup G} (hP : IsQ8Sq ↥P) : Nonempty (Q8Coor
       exact congrArg (fun y : ↥B => (y : ↥P)) this
   have hzA2 : zA * zA = 1 := by
     have : (eA.symm (QuaternionGroup.a 2) : ↥A) * eA.symm (QuaternionGroup.a 2) = 1 := by
-      rw [← map_mul, a2_mul_a2, map_one]
+      rw [← map_mul, q8_a2_sq, map_one]
     exact congrArg (fun y : ↥A => (y : ↥P)) this
   have hzA1 : zA ≠ 1 := by
     intro h
@@ -361,12 +362,8 @@ namespace Q8Coords
 
 variable {P : Subgroup G} (C : Q8Coords P)
 
-theorem conj_mem {x : G} (hx : x ∈ Subgroup.normalizer (P : Set G)) (u : ↥P) :
-    x * u * x⁻¹ ∈ P :=
-  (Subgroup.mem_normalizer_iff.mp hx u).mp u.2
-
 @[expose] def conjHom {x : G} (hx : x ∈ Subgroup.normalizer (P : Set G)) : ↥P →* ↥P where
-  toFun u := ⟨x * u * x⁻¹, conj_mem hx u⟩
+  toFun u := ⟨x * u * x⁻¹, mem_normalizer_conj hx u⟩
   map_one' := Subtype.ext (by simp)
   map_mul' u v := Subtype.ext (by simp only [Subgroup.coe_mul]; group)
 

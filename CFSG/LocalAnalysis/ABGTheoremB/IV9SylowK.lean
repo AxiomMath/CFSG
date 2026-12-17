@@ -14,31 +14,6 @@ section Frattini
 
 variable {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
 
-private theorem sylowK_isSylowOf_map_conj {P K : Subgroup G} (hP : IsSylowOf p P K) {g : G}
-    (hg : g ∈ Subgroup.normalizer (K : Set G)) :
-    IsSylowOf p (P.map (MulAut.conj g).toMonoidHom) K := by
-  refine isSylowOf_of_card (fun y hy => ?_) ?_
-  · obtain ⟨z, hz, rfl⟩ := hy
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    exact (Subgroup.mem_normalizer_iff.mp hg z).mp (hP.le hz)
-  · rw [Subgroup.card_map_of_injective (MulAut.conj g).injective, hP.card_eq]
-
-private theorem sylowK_exists_mem_normalizer {P K : Subgroup G} (hP : IsSylowOf p P K) {x : G}
-    (hx : x ∈ Subgroup.normalizer (K : Set G)) :
-    ∃ k ∈ K, k⁻¹ * x ∈ Subgroup.normalizer (P : Set G) := by
-  obtain ⟨k, hk, hconj⟩ := hP.exists_mem_conj (sylowK_isSylowOf_map_conj hP hx)
-  refine ⟨k, hk, ?_⟩
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  have h1 : y ∈ P ↔ x * y * x⁻¹ ∈ P.map (MulAut.conj x).toMonoidHom := by
-    constructor
-    · intro hy
-      exact ⟨y, hy, by simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]⟩
-    · rintro ⟨z, hz, hzy⟩
-      have hzy' : x * z * x⁻¹ = x * y * x⁻¹ := hzy
-      rwa [← mul_left_cancel (mul_right_cancel hzy')]
-  rw [h1, hconj, show k⁻¹ * (x * y * x⁻¹) * k = k⁻¹ * x * y * (k⁻¹ * x)⁻¹ by group]
-
 end Frattini
 
 theorem exists_sylow_two_between_D_and_normalizer_R {G : Type*} [Group G] [Finite G]

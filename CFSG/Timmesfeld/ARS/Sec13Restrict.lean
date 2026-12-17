@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Timmesfeld.ARS.Sec13Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -14,12 +16,6 @@ namespace Sec13Restrict
 
 variable {H : Subgroup G}
 
-theorem sup_subgroupOf {X Y : Subgroup G} (hX : X ≤ H) (hY : Y ≤ H) :
-    (X ⊔ Y).subgroupOf H = X.subgroupOf H ⊔ Y.subgroupOf H := by
-  apply Subgroup.map_injective H.subtype_injective
-  rw [Subgroup.map_sup, Subgroup.map_subgroupOf_eq_of_le (sup_le hX hY),
-    Subgroup.map_subgroupOf_eq_of_le hX, Subgroup.map_subgroupOf_eq_of_le hY]
-
 theorem mem_restrict_iff {X' : Subgroup H} : X' ∈ restrict R H ↔ X'.map H.subtype ∈ R := by
   constructor
   · rintro ⟨B, ⟨hB, hBH⟩, rfl⟩
@@ -31,13 +27,9 @@ theorem subgroupOf_mem_restrict_iff {X : Subgroup G} (hX : X ≤ H) :
     X.subgroupOf H ∈ restrict R H ↔ X ∈ R := by
   rw [mem_restrict_iff, Subgroup.map_subgroupOf_eq_of_le hX]
 
-theorem commuting_subgroupOf_iff' {X Y : Subgroup G} (hX : X ≤ H) (hY : Y ≤ H) :
-    Commuting (X.subgroupOf H) (Y.subgroupOf H) ↔ Commuting X Y := by
-  rw [Restrict.commuting_subgroupOf_iff, inf_of_le_left hX, inf_of_le_left hY]
-
 theorem commuting_iff_map {X' Y' : Subgroup H} :
     Commuting X' Y' ↔ Commuting (X'.map H.subtype) (Y'.map H.subtype) := by
-  rw [← commuting_subgroupOf_iff' (Subgroup.map_subtype_le X') (Subgroup.map_subtype_le Y'),
+  rw [← RankThree.PartOne.D4RC.rcs_commuting_subgroupOf (Subgroup.map_subtype_le X') (Subgroup.map_subtype_le Y'),
     CFSG.subgroupOf_map_subtype_eq, CFSG.subgroupOf_map_subtype_eq]
 
 theorem conjSub_subgroupOf (X : Subgroup G) (b : H) :
@@ -72,14 +64,14 @@ theorem opposite_subgroupOf_iff {X Y : Subgroup G} (hX : X ≤ H) (hY : Y ≤ H)
 
 theorem special_subgroupOf_iff {X Y : Subgroup G} (hX : X ≤ H) (hY : Y ≤ H) :
     Special (restrict R H) (X.subgroupOf H) (Y.subgroupOf H) ↔ Special R X Y := by
-  have hXY : ⁅X, Y⁆ ≤ H := QD.commutator_le_of_le hX hY
-  rw [Special, Special, Restrict.commutator_subgroupOf hX hY, subgroupOf_mem_restrict_iff hXY,
-    commuting_subgroupOf_iff' hXY hX, commuting_subgroupOf_iff' hXY hY]
+  have hXY : ⁅X, Y⁆ ≤ H := commutator_le_of_le1424 hX hY
+  rw [Special, Special, rcs_commutator_subgroupOf hX hY, subgroupOf_mem_restrict_iff hXY,
+    RankThree.PartOne.D4RC.rcs_commuting_subgroupOf hXY hX, RankThree.PartOne.D4RC.rcs_commuting_subgroupOf hXY hY]
 
 theorem lambdaSet_subgroupOf_iff {X Y : Subgroup G} (hX : X ≤ H) (hY : Y ≤ H) :
     Y.subgroupOf H ∈ lambdaSet (restrict R H) (X.subgroupOf H) ↔ Y ∈ lambdaSet R X := by
   simp only [lambdaSet, sigmaSet, Set.mem_ofPred_eq, ne_eq]
-  rw [subgroupOf_mem_restrict_iff hY, subgroupOf_inj_of_le hY hX, commuting_subgroupOf_iff' hX hY,
+  rw [subgroupOf_mem_restrict_iff hY, subgroupOf_inj_of_le hY hX, RankThree.PartOne.D4RC.rcs_commuting_subgroupOf hX hY,
     ← sup_subgroupOf hX hY, coveredBy_subgroupOf_iff (sup_le hX hY)]
 
 theorem map_gen (S : Set (Subgroup H)) :
@@ -230,7 +222,7 @@ theorem eq_of_commuting_of_rootClosure
     have hY' : Y.subgroupOf V ∈ R' := (subgroupOf_mem_restrict_iff hYV).2 hY.1.1
     have hc := congrArg (fun S : Set (Subgroup V) => Y.subgroupOf V ∈ S) hB'.2
     simp only [centralSet, Set.mem_ofPred_eq, eq_iff_iff] at hc
-    rw [← commuting_subgroupOf_iff' hBV hYV, ← commuting_subgroupOf_iff' hXV hYV]
+    rw [← RankThree.PartOne.D4RC.rcs_commuting_subgroupOf hBV hYV, ← RankThree.PartOne.D4RC.rcs_commuting_subgroupOf hXV hYV]
     exact ⟨fun h => (hc.1 ⟨hY', h⟩).2, fun h => (hc.2 ⟨hY', h⟩).2⟩
   obtain ⟨-, -, -, hcent, -⟩ := Q_eq_M_of_rootClosure hR' hS.noIsolated_restrict
     hS.isNondegenerate_restrict hRad ((subgroupOf_mem_restrict_iff hEV).2 hE.1.1)

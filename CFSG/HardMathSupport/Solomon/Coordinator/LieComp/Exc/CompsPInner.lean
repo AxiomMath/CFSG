@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.InnerTw
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Fi22
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 
 public section
 
@@ -80,7 +81,7 @@ theorem lieCompsExport_inner_untwP {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
   obtain ⟨S, a, ι, -, -, hT, hap, h1, hinj, hrange, hconj⟩ :=
     exists_langSetup_of_inner_untw hτ hp hpK (Or.inl hp5) hmon hperf β h hhL hβ hp1 hh1
   exact lieCompsExport_of_langSetupP hres hp S ι hinj hrange β hconj hT hap h1
-    (langSetup_hTame S hT hap h1) hlayer hAC
+    (LieSemisimple.langSetup_tame S hT hap h1) hlayer hAC
 
 theorem lieCompsExport_inner_twE6P {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hres : ExcRationalLieTypesP p) {ℓ f : ℕ} (hℓ : ℓ.Prime)
@@ -104,7 +105,7 @@ theorem lieCompsExport_inner_twE6P {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
       (twistedE6InndiagConj_apply h) (by rw [← Subgroup.coe_pow, hp1]; rfl)
       (fun h' => hh1 (Subtype.ext h'))
   exact lieCompsExport_of_langSetupP hres hp S ι hinj hrange _ hconj hT hap h1
-    (langSetup_hTame_of_prime S hp
+    (LieSemisimple.langSetup_tame_of_prime S hp
       (natCast_ne_zero_algebraicClosure_of_ne hℓ hp hK hpℓ)
       (fun h => absurd h (by decide)) hT hap h1) hlayer hAC
 
@@ -127,7 +128,7 @@ theorem lieCompsExport_inner_triD4P {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     exists_langSetup_of_inner_triD4_of_prime hℓ hf hK σ hσ hp hpℓ hp₀ hp₀ℓ hq₀
       hmon x hxp hx1
   exact lieCompsExport_of_langSetupP hres hp S ι hinj hrange _ hconj hT hap h1
-    (langSetup_hTame_of_prime S hp
+    (LieSemisimple.langSetup_tame_of_prime S hp
       (natCast_ne_zero_algebraicClosure_of_ne hℓ hp hK hpℓ)
       (fun h => absurd h (by decide)) hT hap h1) hlayer hAC
 

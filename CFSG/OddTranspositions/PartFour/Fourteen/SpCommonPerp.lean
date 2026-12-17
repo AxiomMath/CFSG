@@ -6,6 +6,7 @@ import CFSG.ClassicalInvolution.Models.SymplecticPairs.Embed
 import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoOtherSpTools
 import CFSG.RankThree.PartOne.KC.SymplecticFullRankTwo
 public import CFSG.Open.StatedAPI
+import CFSG.Shared.RankThree.PartOne.KC.SymplecticFullCentralizerTransvection
 
 public section
 
@@ -102,19 +103,14 @@ private theorem isSymplecticTransvectionIn_spTransvection {e : Fin k ⊕ Fin k �
     push Not at h
     exact he (spForm_nondegenerate.2 e h)
   refine le_antisymm (hNeq ▸ Matrix.rank_vecMulVec_le _ _) (Nat.pos_of_ne_zero fun h0 => ?_)
-  have h1 : LinearMap.range N.mulVecLin = ⊥ := Submodule.finrank_eq_zero.1 h0
+  have h1 : LinearMap.range N.mulVecLin = ⊥ := Submodule.finrank_eq_zero.1 (by rw [Matrix.finrank_range_mulVecLin]; exact h0)
   have h2 : N *ᵥ y ∈ LinearMap.range N.mulVecLin := ⟨y, rfl⟩
   rw [h1, Submodule.mem_bot, hN] at h2
   exact smul_ne_zero (mul_ne_zero hc hy) he h2
 
-private theorem spForm_eq_form {k : ℕ} (u v : Fin k ⊕ Fin k → F) :
-    spForm k F u v = CFSG.ClassicalInvolution.Models.SymplecticPairs.form u v := by
-  rw [spForm_apply]
-  rfl
-
 private theorem spEnd_ne_zero {k : ℕ} (g : StatedSp k F) {y : Fin k ⊕ Fin k → F} (hy : y ≠ 0) :
     spEnd g y ≠ 0 := fun h0 => hy (by
-  rw [← spEnd_spEnd_inv_apply g⁻¹ y, inv_inv, h0, map_zero])
+  rw [← RankThree.PartOne.CTP.spEnd_spEnd_inv g⁻¹ y, inv_inv, h0, map_zero])
 
 end Transvection
 
@@ -152,7 +148,7 @@ theorem exists_hom_closure_commonCommute [Finite F] [CharP F 2]
   obtain ⟨l, hl⟩ : ∃ l, l = spForm (n + 1 + 1) F p q := ⟨_, rfl⟩
   have hl0 : l ≠ 0 := hl ▸ hpq
   obtain ⟨g, hg1, hg2⟩ := exists_sp_apply_eq (m := n + 1) p (l⁻¹ • q) (by
-    rw [← spForm_eq_form, map_smul, smul_eq_mul, ← hl, inv_mul_cancel₀ hl0])
+    rw [← StandardType.WitSpNs.spForm_eq_form, map_smul, smul_eq_mul, ← hl, inv_mul_cancel₀ hl0])
   have hgp : spEnd g (Pi.single (Sum.inl 0) 1) = p := hg1
   have hgq : spEnd g (Pi.single (Sum.inr 0) 1) = l⁻¹ • q := hg2
   have hq' : ∀ e, spForm (n + 1 + 1) F e q = l * spForm (n + 1 + 1) F e (l⁻¹ • q) := fun e => by
@@ -162,15 +158,15 @@ theorem exists_hom_closure_commonCommute [Finite F] [CharP F 2]
     intro e
     constructor
     · rintro ⟨hep, heq⟩
-      obtain ⟨y, hey⟩ : ∃ y, e = spEnd g y := ⟨spEnd g⁻¹ e, (spEnd_spEnd_inv_apply g e).symm⟩
+      obtain ⟨y, hey⟩ : ∃ y, e = spEnd g y := ⟨spEnd g⁻¹ e, (RankThree.PartOne.CTP.spEnd_spEnd_inv g e).symm⟩
       have hy1 : y (Sum.inr 0) = 0 := by
         have h1 : spForm (n + 1 + 1) F y (Pi.single (Sum.inl 0) 1) = 0 := by
-          rw [← spForm_spEnd_spEnd g y, hgp, ← hey]
+          rw [← RankThree.PartOne.CTP.spEnd_isometry g y, hgp, ← hey]
           exact hep
         rwa [spForm_single_inl_right, neg_eq_zero] at h1
       have hy2 : y (Sum.inl 0) = 0 := by
         have h1 : spForm (n + 1 + 1) F y (Pi.single (Sum.inr 0) 1) = 0 := by
-          rw [← spForm_spEnd_spEnd g y, hgq, ← hey, map_smul, smul_eq_mul, heq, mul_zero]
+          rw [← RankThree.PartOne.CTP.spEnd_isometry g y, hgq, ← hey, map_smul, smul_eq_mul, heq, mul_zero]
         rwa [spForm_single_inr_right] at h1
       refine ⟨fun x => y (Sum.map Fin.succ Fin.succ x), ?_⟩
       rw [hey]
@@ -191,15 +187,15 @@ theorem exists_hom_closure_commonCommute [Finite F] [CharP F 2]
       have h2 : (spIncl (K := F) (Fin.succ : Fin (n + 1) → Fin (n + 1 + 1)) *ᵥ v) (Sum.inr 0) =
           0 := mulVec_spIncl_of_not_mem _ (by simp)
       refine ⟨?_, ?_⟩
-      · rw [← hgp, spForm_spEnd_spEnd, spForm_single_inl_right, h2, neg_zero]
-      · rw [hq', ← hgq, spForm_spEnd_spEnd, spForm_single_inr_right, h1, mul_zero]
+      · rw [← hgp, RankThree.PartOne.CTP.spEnd_isometry, spForm_single_inl_right, h2, neg_zero]
+      · rw [hq', ← hgq, RankThree.PartOne.CTP.spEnd_isometry, spForm_single_inr_right, h1, mul_zero]
   let Θ₀ : StatedSp (n + 1) F →* StatedSp (n + 1 + 1) F :=
     (MulAut.conj g).toMonoidHom.comp (spEmbed (K := F) Fin.succ (Fin.succ_injective (n + 1)))
   have hΘ₀ : ∀ v c, Θ₀ (spTransvection v c) = spTransvection
       (spEnd g (spIncl (K := F) (Fin.succ : Fin (n + 1) → Fin (n + 1 + 1)) *ᵥ v)) c := by
     intro v c
     change g * spEmbed Fin.succ (Fin.succ_injective (n + 1)) (spTransvection v c) * g⁻¹ = _
-    rw [spEmbed_spTransvection, conj_spTransvection]
+    rw [spEmbed_spTransvection, RankThree.PartOne.CTP.spTransvection_conj]
   have hΘinj : Function.Injective Θ₀ :=
     (MulAut.conj g).injective.comp (spEmbed_injective (Fin.succ_injective (n + 1)))
   have he₀ : (Pi.single (Sum.inl 0) 1 : Fin (n + 1) ⊕ Fin (n + 1) → F) ≠ 0 := fun h0 => by
@@ -212,14 +208,14 @@ theorem exists_hom_closure_commonCommute [Finite F] [CharP F 2]
   refine ⟨Θ₀, spTransvection (Pi.single (Sum.inl 0) 1) c₀, hΘinj,
     isSymplecticTransvectionIn_spTransvection he₀ hc₀, ?_, ?_⟩
   · refine le_antisymm ?_ ((Subgroup.closure_le _).mpr fun x hx => ?_)
-    · rw [MonoidHom.range_eq_map, ← closure_spTransvections_eq_top (r := n + 1) (K := F),
+    · rw [MonoidHom.range_eq_map, ← RankThree.PartOne.CTP.closure_spTransvection_eq_top (r := n + 1) (K := F),
         MonoidHom.map_closure]
       refine (Subgroup.closure_le _).mpr ?_
       rintro _ ⟨_, ⟨v, t, rfl⟩, rfl⟩
       rw [SetLike.mem_coe, hΘ₀]
       set y := spEnd g (spIncl (K := F) (Fin.succ : Fin (n + 1) → Fin (n + 1 + 1)) *ᵥ v) with hy
       by_cases hy0 : y = 0
-      · rw [hy0, spTransvection_zero_eq_one]
+      · rw [hy0, RankThree.PartOne.CTP.spTransvection_zero]
         exact Subgroup.one_mem _
       by_cases ht0 : t = 0
       · rw [ht0, borel86_spn_spTransvection_param_zero]
@@ -230,7 +226,7 @@ theorem exists_hom_closure_commonCommute [Finite F] [CharP F 2]
         rw [mul_zero] at hμ
         exact ht0 ((div_eq_zero_iff.mp hμ).resolve_right hc₀)
       have htμ : spTransvection y t = spTransvection (μ • y) c₀ := by
-        rw [spTransvection_smul_eq, ← hμ, div_mul_cancel₀ t hc₀]
+        rw [RankThree.PartOne.CTP.spTransvection_smul, ← hμ, div_mul_cancel₀ t hc₀]
       rw [htμ]
       have hv := (hmem y).mpr ⟨v, rfl⟩
       refine Subgroup.subset_closure ((hS _).mpr ⟨μ • y, smul_ne_zero hμ0 hy0, ?_, ?_, rfl⟩)
@@ -248,10 +244,10 @@ theorem exists_hom_closure_commonCommute [Finite F] [CharP F 2]
         rintro rfl
         apply he
         rw [hv, Matrix.mulVec_zero, map_zero]
-      obtain ⟨h, hh⟩ := exists_spEnd_eq he₀ hv0
-      exact ⟨h, by rw [conj_spTransvection, hh, hΘ₀, ← hv]⟩
+      obtain ⟨h, hh⟩ := LieType.SeitzGeneration.RootPair.exists_spEnd_eq' he₀ hv0
+      exact ⟨h, by rw [RankThree.PartOne.CTP.spTransvection_conj, hh, hΘ₀, ← hv]⟩
     · rintro ⟨h, rfl⟩
-      rw [conj_spTransvection, hΘ₀]
+      rw [RankThree.PartOne.CTP.spTransvection_conj, hΘ₀]
       have hz : spEnd h (Pi.single (Sum.inl 0) 1) ≠ 0 := spEnd_ne_zero h he₀
       exact (hS _).mpr ⟨_, hne _ hz, ((hmem _).mpr ⟨_, rfl⟩).1, ((hmem _).mpr ⟨_, rfl⟩).2, rfl⟩
 

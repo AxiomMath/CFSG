@@ -20,7 +20,9 @@ public import CFSG.Certificates.Kernel.Spor.ONLineSound
 public import CFSG.Certificates.Kernel.Spor.ONDiscSound
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.NormNum
-public import CFSG.Certificates.Kernel.Spor.ONMvSound
+import CFSG.Init.Data.Array.Basic
+import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Shared.Certificates.Kernel.Spor.ONNegSound
 
 public section
 
@@ -62,25 +64,6 @@ theorem pre_pt : ∀ j < 122760, preAt ONL.PI ONL.PRE 245520 j = true :=
   fun j hj => slice_pt (F := preAt ONL.PI ONL.PRE 245520) (SL := 120) (NS := 1023) preAll j
     (by omega)
 
-theorem colsA_eq : colsA.size = 154 ∧ ONV.LA.length = 154 ∧
-    ∀ j < 154, colsA[j]! = wOfK (ONV.LA.getD j 0) := by
-  unfold colsA rowsA
-  exact ON.cols_of ONSeedA.eq ON.colsAK (ON.list_eq ONV.LA ONV.CA (allN_spec ON.listA)) rfl
-
-theorem colsB_eq : colsB.size = 154 ∧ ONV.LB.length = 154 ∧
-    ∀ j < 154, colsB[j]! = wOfK (ONV.LB.getD j 0) := by
-  unfold colsB rowsB
-  exact ON.cols_of ONSeedB.eq ON.colsBK (ON.list_eq ONV.LB ONV.CB (allN_spec ON.listB)) rfl
-
-theorem colsA_canon : ∀ j < 154, canon (ONV.LA.getD j 0) = true :=
-  ON.canon_of ON.colsAK (ON.list_eq ONV.LA ONV.CA (allN_spec ON.listA))
-
-theorem colsB_canon : ∀ j < 154, canon (ONV.LB.getD j 0) = true :=
-  ON.canon_of ON.colsBK (ON.list_eq ONV.LB ONV.CB (allN_spec ON.listB))
-
-theorem root_eq : digitsW CFSG.ONSchreier.Data.rootDigits = wOfK (key ONV.K 0) := by
-  rw [ONRoot.eq, digitsK_sound ON.rootK]
-
 theorem nu_vec {i : Nat} (hi : i < 245520) :
     nuW (wOfK (key ONV.K i)) = wOfK (key ONL.K (tab ONL.PI i)) := by
   obtain ⟨p1, pm, -⟩ := piAt_spec (pi_pt i hi)
@@ -88,7 +71,7 @@ theorem nu_vec {i : Nat} (hi : i < 245520) :
   exact nuW_of_lead1 c l (pmEq_spec pm)
 
 theorem root_line : nuW (digitsW CFSG.ONSchreier.Data.rootDigits) = wOfK (key ONL.K 0) := by
-  rw [root_eq, nu_vec (by norm_num), Nat.eq_of_beq_eq_true pi0]
+  rw [ONVec.hroot, nu_vec (by norm_num), Nat.eq_of_beq_eq_true pi0]
 
 theorem line_eq :
     (lineBFS colsA colsB (digitsW CFSG.ONSchreier.Data.rootDigits) 122760).keys =
@@ -97,14 +80,14 @@ theorem line_eq :
         (Array.ofFn (n := 122760) fun i => tab ONL.A i.val) ∧
       natTab (lineBFS colsA colsB (digitsW CFSG.ONSchreier.Data.rootDigits) 122760).beta =
         (Array.ofFn (n := 122760) fun i => tab ONL.B i.val) :=
-  line_sim (SL := 120) (NS := 1023) colsA_eq colsB_eq colsA_canon colsB_canon root_line
+  line_sim (SL := 120) (NS := 1023) colsA_eq colsB_eq ONVec.hCA ONVec.hCB root_line
     (by norm_num) ln_pt (by norm_num) (Nat.eq_of_beq_eq_true nx0) (Nat.eq_of_beq_eq_true nx1)
     lordAll sort_pt
 
 theorem key_neg {i : Nat} (hi : i < 245520) : key ONV.K (tab ONN.NEG i) = vneg (key ONV.K i) := by
   have e := ON.pt_of ON.negAll (fun _ => rfl) i hi
   unfold negAt at e
-  rw [ON.strictB_eq'] at e
+  rw [PackFld.strictB_eqP] at e
   obtain ⟨-, h2⟩ := (bAnd_iff _ _).1 e
   exact Nat.eq_of_beq_eq_true ((bAnd_iff _ _).1 h2).1
 
@@ -144,10 +127,10 @@ theorem line_cert_ok : lineCert (digitsW CFSG.ONSchreier.Data.rootDigits) 122760
     simp only [Bool.and_eq_true, beq_iff_eq]
     refine ⟨⟨⟨⟨⟨by rw [hU, Array.size_ofFn], size_of_natTab hUa⟩, size_of_natTab hUb⟩, ?_⟩, ?_⟩,
       ?_⟩
-    · apply parAll_of
+    · apply CFSG.KC.VecK.parAll_of
       intro j hj
       obtain ⟨c, l, a1, b1, -, -⟩ := lineAt_spec (ln_pt j hj)
-      obtain ⟨⟨ia, -⟩, ⟨ib, -⟩⟩ := line_img colsA_eq colsB_eq colsA_canon colsB_canon ln_pt hj
+      obtain ⟨⟨ia, -⟩, ⟨ib, -⟩⟩ := line_img colsA_eq colsB_eq ONVec.hCA ONVec.hCB ln_pt hj
       simp [lineCheckAt, hkU j hj, ap_of hUa hj, ap_of hUb hj, hkU _ a1, hkU _ b1, a1, b1,
         canon_sound c, hposU j hj, nuW_of_lead1 c l (Or.inl rfl), wOfK_ne_zero c l, ia, ib]
     · apply allIn0_of
@@ -155,21 +138,21 @@ theorem line_cert_ok : lineCert (digitsW CFSG.ONSchreier.Data.rootDigits) 122760
       obtain ⟨p1, -, pneg, nne, pa, pb⟩ := piAt_spec (pi_pt i hi)
       obtain ⟨n1, n2⟩ := ON.neg_facts hi
       obtain ⟨-, ma, mb, -, -⟩ := hmv i hi
-      simp [ofFnGet hi, ofFnGet ma, ofFnGet mb, hkU _ p1, hkO i hi, hkO _ n1,
-        nu_vec hi, key_neg hi, ← wOfK_vneg (ON.canon_key i hi), ap_of hOa hi, ap_of hOb hi,
+      simp [CFSG.ofFnGet hi, CFSG.ofFnGet ma, CFSG.ofFnGet mb, hkU _ p1, hkO i hi, hkO _ n1,
+        nu_vec hi, key_neg hi, ← wOfK_vneg (ONVec.canon_key i hi), ap_of hOa hi, ap_of hOb hi,
         ap_of hUa p1, ap_of hUb p1, p1, n1, n2, nne, pneg, pa, pb]
     · apply allIn0_of
       intro j hj
       have hlt : ∀ i < nPts, (Array.ofFn (n := 245520) fun i => tab ONL.PI i.val)[i]! < 122760 :=
         fun i hi => by
-          rw [ofFnGet hi]
+          rw [CFSG.ofFnGet hi]
           exact (piAt_spec (pi_pt i hi)).1
       have hsurj : ∀ j < 122760, ∃ i < nPts,
           (Array.ofFn (n := 245520) fun i => tab ONL.PI i.val)[i]! = j := fun j hj => by
         obtain ⟨h1, h2⟩ := preAt_spec (pre_pt j hj)
-        exact ⟨_, h1, by rw [ofFnGet h1, h2]⟩
+        exact ⟨_, h1, by rw [CFSG.ofFnGet h1, h2]⟩
       obtain ⟨h1, h2⟩ := piPre_spec hlt hsurj j hj
-      rw [ofFnGet h1] at h2
+      rw [CFSG.ofFnGet h1] at h2
       simp [h1, h2]
   · rw [hkU 0 (by norm_num), root_line]
   · apply discOK_of_hits

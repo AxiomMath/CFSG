@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.A1cTransferVariants
 public import CFSG.GroupTheory.ABGLocalTools.Basic
 public import CFSG.LocalAnalysis.Mason73.Rank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -36,7 +37,7 @@ theorem not_mem_commutator_of_not_conj_into {ι : L4Model n →* G} (hι : Funct
       obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective x
       rw [← QuotientGroup.mk_mul, QuotientGroup.eq_one_iff, ← pow_two]
       exact hsq g (Subgroup.mem_top g)
-    exact mul_comm_of_mul_self hE (Subgroup.mem_top a) (Subgroup.mem_top b)
+    exact comm_of_sq hE (Subgroup.mem_top a) (Subgroup.mem_top b)
   exact fun hlc => hlN ((Subgroup.Normal.quotient_commutative_iff_commutator_le.1 hcomm) hlc)
 
 end CFSG.LocalAnalysis.Mason73

@@ -6,6 +6,9 @@ import CFSG.Adapters.LieModelUnitaryOuter
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight102U45KeyU4Out
 import CFSG.GroupTheory.CyclicPowRoot
 import CFSG.HardMathSupport.Timmesfeld.LinearRank.GLValuation
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.RingTheory.RootsOfUnity.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -144,11 +147,6 @@ theorem mem_of_le_u4TorusSylow_of_card (h : UnitaryFieldData 2 f K) {p : ℕ} (h
   rw [hEq]
   exact hx'
 
-private lemma mulAut_conj_comp {G : Type*} [Group G] (F : MulAut G) (z : G) :
-    F * MulAut.conj z * F⁻¹ = MulAut.conj (F z) := by
-  ext w
-  simp [MulAut.conj_apply, MulAut.mul_apply]
-
 private def nprod {G : Type*} [Group G] (g : G) (F : MulAut G) : ℕ → G
   | 0 => 1
   | n + 1 => g * F (nprod g F n)
@@ -159,7 +157,7 @@ private lemma conj_mul_pow {G : Type*} [Group G] (g : G) (F : MulAut G) (n : ℕ
   | zero => simp [nprod]
   | succ n ih =>
     have hF : F * MulAut.conj (nprod g F n) = MulAut.conj (F (nprod g F n)) * F := by
-      rw [← mulAut_conj_comp F (nprod g F n), inv_mul_cancel_right]
+      rw [← Fischer.mul_conj_mul_inv F (nprod g F n), inv_mul_cancel_right]
     calc (MulAut.conj g * F) ^ (n + 1)
           = MulAut.conj g * F * (MulAut.conj (nprod g F n) * F ^ n) := by rw [pow_succ', ih]
       _ = MulAut.conj g * (F * MulAut.conj (nprod g F n)) * F ^ n := by simp only [mul_assoc]
@@ -284,7 +282,7 @@ private lemma factorization_two_pow_sub_one (h : UnitaryFieldData 2 f K) {p : �
       rcases (Nat.dvd_prime Nat.prime_two).mp h2d with h' | h'
       · exact hp.ne_one h'
       · exact hp2 h'
-    rw [hsq, Nat.factorization_mul hne1 hne2, Finsupp.add_apply,
+    rw [hsq, Nat.factorization_mul hne1 hne2, add_apply,
       Nat.factorization_eq_zero_of_not_dvd hnot, zero_add]
   have hfacg : (2 ^ g - 1).factorization p = b - 1 := by
     have hL := CFSG.HardMathSupport.Timmesfeld.LinearRank.factorization_pow_sub_one hp hp2
@@ -328,7 +326,7 @@ private lemma factorization_geomN {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {e : 
     · exact (geomN_pos e k).ne'
   have hmul : ((2 ^ e) ^ p - 1).factorization p =
       (geomN e p).factorization p + (2 ^ e - 1).factorization p := by
-    rw [← hgeom, Nat.factorization_mul hNne hlamne, Finsupp.add_apply]
+    rw [← hgeom, Nat.factorization_mul hNne hlamne, add_apply]
   rw [hface, hp.factorization_self] at hL
   rw [hface] at hmul
   omega
@@ -356,7 +354,7 @@ private lemma exists_root_of_unity_pow (h : UnitaryFieldData 2 f K) {p : ℕ} (h
     have hdvd : p ^ b ∣ (2 ^ f) ^ 2 - 1 := by
       rw [hsq]
       exact dvd_mul_of_dvd_right (Nat.ordProj_dvd (2 ^ f + 1) p) _
-    rw [CFSG.Timmesfeld.ClassicalOrders.card_rootsOfUnity_eq_gcd, h.card,
+    rw [natCard_rootsOfUnity_eq_gcd, h.card,
       show 2 * f = f * 2 by ring, pow_mul]
     exact Nat.gcd_eq_right hdvd
   have hzT : z ∈ rootsOfUnity (p ^ b) K := by

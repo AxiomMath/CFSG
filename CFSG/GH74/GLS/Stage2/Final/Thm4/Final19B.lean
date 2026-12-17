@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.Stage2.Final.Thm4.Final19A
 public import CFSG.GroupTheory.Fitting.CoprimeAutomorphisms
 public import CFSG.GH74.GLS.Stage2.Final.Thm4.Elem
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.FeitThompson.OddOrderTheorem
 
 public section
 
@@ -13,28 +15,6 @@ open Subgroup CFSG CFSG.LocalCores CFSG.GH74.GLS CFSG.GH74.GLS.Stage2.Local
 open scoped commutatorElement
 
 section Equiv
-
-theorem pPrimePCore_map_equiv {H H' : Type*} [Group H] [Group H'] (p : ℕ) (e : H ≃* H') :
-    (pPrimePCore p H).map e.toMonoidHom = pPrimePCore p H' := by
-  have hN := CFSG.pPrimeCore_map_iso p e
-  let ē : H ⧸ pPrimeCore p H ≃* H' ⧸ pPrimeCore p H' := QuotientGroup.congr _ _ e hN
-  have hP : (pCore p (H ⧸ pPrimeCore p H)).map ē.toMonoidHom = pCore p (H' ⧸ pPrimeCore p H') :=
-    CFSG.pCore_map_iso p ē
-  ext x
-  rw [Subgroup.mem_map_equiv]
-  unfold pPrimePCore
-  rw [Subgroup.mem_comap, Subgroup.mem_comap, ← hP, Subgroup.mem_map_equiv]
-  have : ē.symm ((QuotientGroup.mk' (pPrimeCore p H')) x) =
-      (QuotientGroup.mk' (pPrimeCore p H)) (e.symm x) := by
-    apply ē.injective
-    rw [MulEquiv.apply_symm_apply]
-    have h1 := QuotientGroup.congr_mk (pPrimeCore p H) (pPrimeCore p H') e hN (e.symm x)
-    have h2 : ē ((e.symm x : H) : H ⧸ pPrimeCore p H) =
-        ((e (e.symm x) : H') : H' ⧸ pPrimeCore p H') := h1
-    show (x : H' ⧸ pPrimeCore p H') = ē ((e.symm x : H) : H ⧸ pPrimeCore p H)
-    rw [h2]
-    simp
-  rw [this]
 
 instance pPrimePCore_characteristic (p : ℕ) (H : Type*) [Group H] : (pPrimePCore p H).Characteristic := by
   rw [Subgroup.characteristic_iff_map_eq]
@@ -76,12 +56,6 @@ theorem coprime_orderOf_of_mem_pPrimeCore {x : X} (hx : x ∈ pPrimeCore 2 X) :
   have h2 : orderOf x = orderOf (⟨x, hx⟩ : ↥(pPrimeCore 2 X)) := (Subgroup.orderOf_mk x hx).symm
   rw [h2]
   exact (Nat.Coprime.coprime_dvd_left h1 (pPrimeCore_coprime_card (p := 2) (G := X)).symm)
-
-theorem eq_one_of_mem_pPrimeCore_of_two_pow {x : X} (hx : x ∈ pPrimeCore 2 X) {a : ℕ}
-    (h : x ^ (2 ^ a) = 1) : x = 1 := by
-  have h1 : orderOf x ∣ 2 ^ a := orderOf_dvd_of_pow_eq_one h
-  exact orderOf_eq_one_iff.1 (Nat.Coprime.eq_one_of_dvd
-    ((coprime_orderOf_of_mem_pPrimeCore hx).pow_right a) h1)
 
 theorem pPrimeCore_le_oResidual : pPrimeCore 2 X ≤ oResidual 2 X := fun _ hx =>
   Subgroup.subset_closure (coprime_orderOf_of_mem_pPrimeCore hx)
@@ -183,7 +157,7 @@ theorem commute_of_two_element_of_centralizes_fitOdd {u : X} {a : ℕ} (ha : u ^
         exact h2.2
       apply Subtype.ext
       change u * (x : X) * u⁻¹ = x
-      exact conj_eq_of_comm (h x ⟨hxF, x.2⟩)
+      exact conj_of_comm (h x ⟨hxF, x.2⟩)
   intro n hn
   have h1 := congrArg (fun ψ : MulAut ↥(pPrimeCore 2 X) => (ψ ⟨n, hn⟩ : X)) hφ
   change u * n * u⁻¹ = n at h1
@@ -301,7 +275,7 @@ theorem internalDirectProduct_of_sylow (S₀ : Sylow 2 X)
   · rw [eq_bot_iff]
     rintro x ⟨hxN, hxT⟩
     obtain ⟨k, hk⟩ := two_pow_of_mem_O2coreRes hxT
-    exact Subgroup.mem_bot.mpr (eq_one_of_mem_pPrimeCore_of_two_pow hxN hk)
+    exact Subgroup.mem_bot.mpr (Generic.BProg.B2.T1KleM.eq_one_of_mem_pPrimeCore hxN hk)
 
 end Basic
 

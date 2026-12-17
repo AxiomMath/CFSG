@@ -24,7 +24,7 @@ theorem GGResHyp.false_of_D5_E6_original_data
     (ι : Additive ↥Bs ≃+ V)
     (φL : Fin 5 → MulAut ↥Bs) (hL : Fin 5 → V)
     (αL : Fin 5 → Dual (ZMod 3) V)
-    (hpairL : ∀ i j, αL i (hL j) = (CartanMatrix.D 5 i j : ZMod 3))
+    (hpairL : ∀ i j, αL i (hL j) = ((CartanMatrix.D 5).submatrix Fin.rev Fin.rev i j : ZMod 3))
     (hlinL : ∀ i w, ggLin (p := 3) ι (φL i) w = w - αL i w • hL i)
     (fL : (ggCoxeterMatrixD 5).Group ≃* ↥(ggAutomizer L Bs))
     (hfL : ∀ i, (fL ((ggCoxeterMatrixD 5).simple i) : MulAut ↥Bs) = φL i)
@@ -98,7 +98,7 @@ theorem GGResHyp.false_of_D5_E6_original_data
         (Nat.card_congr (Subgroup.equivMapOfInjective (ggAutomizer K Bs)
           (ggLin (p := 3) ι) (ggLin_injective (p := 3) ι)).toEquiv).symm
       _ = Nat.card (CoxeterMatrix.E₆).Group := (Nat.card_congr fK.toEquiv).symm
-      _ = 51840 := card_coxeterE6_group
+      _ = 51840 := OrthF3.ct_od2_card_coxeterE6
   have hV : Nat.card V = 3 ^ 6 := by
     calc Nat.card V = Nat.card (Additive ↥Bs) := (Nat.card_congr ι.toEquiv).symm
       _ = Nat.card Bs := Nat.card_congr Additive.toMul

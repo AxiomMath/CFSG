@@ -12,20 +12,6 @@ open FiveAux
 
 private def v0 : V5 := ![0, 0, 0, 0, 2]
 
-private lemma fiveQ_add (x y : V5) :
-    fiveForm 4 true (x + y) (x + y) =
-      fiveForm 4 true x x + 2 * fiveForm 4 true x y + fiveForm 4 true y y := by
-  rw [fiveForm_add_left, fiveForm_add_right, fiveForm_add_right,
-    fiveForm_comm 4 true y x]
-  ring
-
-private lemma fiveQ_sub (x y : V5) :
-    fiveForm 4 true (x - y) (x - y) =
-      fiveForm 4 true x x - 2 * fiveForm 4 true x y + fiveForm 4 true y y := by
-  rw [fiveForm_sub_left, fiveForm_sub_right, fiveForm_sub_right,
-    fiveForm_comm 4 true y x]
-  ring
-
 private lemma fiveForm_v0_v0 : fiveForm 4 true v0 v0 = 1 := by decide
 
 private lemma fiveForm_v0_left (w : V5) :

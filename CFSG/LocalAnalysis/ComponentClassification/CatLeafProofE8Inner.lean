@@ -37,7 +37,7 @@ theorem oddExcInnerDiagInput_E8
   obtain ⟨b, hb, hb1, ⟨Θ⟩⟩ :=
     exists_toralCentralizer_equiv_of_innerDiag (Or.inr (Or.inr (Or.inr rfl))) hKodd hαg hα
   refine oddLieCentralQuotient_of_mulEquiv (L.equivMapOfInjective Θ.toMonoidHom Θ.injective)
-    (toralCentralizer_component_of_orbitCheck hK2 e8SignOrbit_check (fun ρ hρ hne N hN => ?_) hb
+    (toralCentralizer_component_of_orbitCheck hK2 CertificateChecks.Batch3952.e8SignOrbit_check_0 (fun ρ hρ hne N hN => ?_) hb
       (hb1 hα1) (LocalCores.isComponent_map_mulEquiv Θ hL))
   have hlen : e8SignReps.length = 3 := rfl
   rw [hlen] at hρ

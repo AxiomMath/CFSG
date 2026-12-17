@@ -36,10 +36,6 @@ open Equiv Perm Subgroup CFSG.GH74.GLS.C3.Prop121 CFSG.GH74.GLS.C3.Layer2
 
 namespace Fus
 
-theorem chk0_true :
-    chk0 = true :=
-  Certificates.certificate5142
-
 end Fus
 
 open Fus
@@ -53,12 +49,12 @@ theorem engine0
   · subst ha1
     have hb : b = 1 := h.eq_one_of_E_one hb2 hab
     subst hb
-    exact one_mem_R1L
+    exact CertificateChecks.Batch5051.one_mem_R1L_33
   · by_cases hb1 : b = 1
     · subst hb1
       exact absurd (h.eq_one_of_E_one ha2 (h.equiv.symm hab)) ha1
     · let _ := sh0D.grp
-      have hc := chk0_true
+      have hc := CertificateChecks.Batch5142.chk0_true
       simp only [chk0, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true] at hc
       obtain ⟨⟨hok, hsurv⟩, hpost⟩ := hc
       obtain ⟨ld, hld, hblk⟩ := fusion_blocks h sh0D hok

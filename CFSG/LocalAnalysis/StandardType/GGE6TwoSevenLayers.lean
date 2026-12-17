@@ -195,7 +195,7 @@ theorem e6Phi3_perx_type
   have hnC : phi3N L ∈ adjointGroup .E6 L := canonicalRep_mem_adjointGroup _ L _
   have hrootneg : ∀ α ∈ torusRootKernel h, -α ∈ torusRootKernel h := fun α hα => by
     rw [hb, torusRootKernel_rootDiagUnit] at hα ⊢
-    exact ⟨CFSG.LieType.Chevalley.IsRoot.neg hα.1, by rw [CFSG.RankThree.Classical2.rootChar_neg', hα.2, inv_one]⟩
+    exact ⟨CFSG.LieType.Chevalley.IsRoot.neg hα.1, by rw [ClassicalInvolution.ModelFacts.twistedE6_rootChar_neg, hα.2, inv_one]⟩
   have finish : ∀ {ι' : Type} (KL : KernelLayer (phi3N L) (Units.map (entrywiseHom Fr))
       (torusRootKernel h) K ι'), (∀ i, Nonempty (↥(KL.P i) ≃* SL(3, K)) ∨ ∃ e : ℕ,
         (e = 1 ∨ e = 2) ∧ Nonempty (↥(KL.P i) ≃* ↥(d4ThetaFixed L Fr e))) →

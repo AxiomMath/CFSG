@@ -10,22 +10,6 @@ namespace CFSG.Quasithin.H13.L32A.C
 open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.LieType.BorelTits
 open CFSG.Quasithin.Vol2.Ch10.SecF.C10E4
 
-theorem sq_mem_of_mem_sup_zpowers {X : Type*} [Group X] {K : Subgroup X} {τ : X}
-    (hτ : τ ^ 2 = 1) (hτK : τ ∈ Subgroup.normalizer (K : Set X)) {g : X}
-    (hg : g ∈ K ⊔ Subgroup.zpowers τ) : g ^ 2 ∈ K := by
-  have hZ : Subgroup.zpowers τ ≤ Subgroup.normalizer (K : Set X) := Subgroup.zpowers_le.mpr hτK
-  obtain ⟨k, hk, z, hz, rfl⟩ := (F1.mem_sup_iff_exists_mul_of_normalizes hZ).mp hg
-  obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
-  have h2m : τ ^ m * τ ^ m = 1 := by
-    rw [← zpow_add, ← two_mul, zpow_mul, zpow_two, ← pow_two, hτ, one_zpow]
-  have hconj : τ ^ m * k * (τ ^ m)⁻¹ ∈ K :=
-    (Subgroup.mem_normalizer_iff.mp (hZ (Subgroup.zpow_mem_zpowers τ m)) k).mp hk
-  have e : (k * τ ^ m) ^ 2 = k * (τ ^ m * k * (τ ^ m)⁻¹) * (τ ^ m * τ ^ m) := by
-    rw [pow_two]
-    group
-  rw [e, h2m, mul_one]
-  exact mul_mem hk hconj
-
 variable {G : Type} [Group G] [Finite G] {T L V H : Subgroup G}
 
 namespace Ctx38

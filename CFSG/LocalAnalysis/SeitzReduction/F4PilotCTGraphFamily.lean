@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotCTGraphE6
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -132,8 +133,8 @@ theorem commute_scLevi_one_end {j : Fin (Tag.rank .E6)} (hj : j = 0 ∨ j = 5) :
   dsimp only [e6ScLevi]
   rw [CFSG.LieType.CurtisTits.levi_singleton, CFSG.LieType.CurtisTits.levi_singleton,
     CFSG.LieType.CurtisTits.rankOne, CFSG.LieType.CurtisTits.rankOne]
-  refine forall_commute_sup_left (forall_commute_sup_right ?_ ?_)
-    (forall_commute_sup_right ?_ ?_)
+  refine forall_commute_sup_left (commute_sup_right ?_ ?_)
+    (commute_sup_right ?_ ?_)
   · exact fun x hx y hy => commute_scRootGroup_one_end hj (Or.inl rfl) (Or.inl rfl) hx hy
   · exact fun x hx y hy => commute_scRootGroup_one_end hj (Or.inl rfl) (Or.inr rfl) hx hy
   · exact fun x hx y hy => commute_scRootGroup_one_end hj (Or.inr rfl) (Or.inl rfl) hx hy
@@ -378,9 +379,9 @@ theorem iSup_range_graphFamilyE6
         · rw [graphFamilyE6_of_five h1 h0 h5]
           exact range_graphPairLift _ _ _ _ ⟨_, rfl⟩
         · rw [graphFamilyE6_of_d4 h1 h0 h5]
-          exact mem_sup_right ⟨_, rfl⟩
+          exact Subgroup.mem_sup_right ⟨_, rfl⟩
     · rw [graphFamilyE6_of_one_not_mem h1]
-      exact mem_sup_left ⟨_, rfl⟩
+      exact Subgroup.mem_sup_left ⟨_, rfl⟩
   · refine sup_le ?_ ?_
     · refine range_le_of_forall_scLevi_singleton ΦA fun i hi x => ?_
       have hi1 : (1 : Fin (Tag.rank .E6)) ∉ ({i} : Finset (Fin (Tag.rank .E6))) := by

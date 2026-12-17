@@ -16,16 +16,6 @@ open Subgroup CFSG
 
 section Helpers
 
-theorem pPrimeCore_quotient_eq_bot {A : Type} [Group A] [Finite A] :
-    pPrimeCore 2 (A ⧸ pPrimeCore 2 A) = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hk : ¬ 2 ∣ Nat.card (QuotientGroup.mk' (pPrimeCore 2 A)).ker := by
-    rw [QuotientGroup.ker_mk']
-    exact Nat.prime_two.coprime_iff_not_dvd.mp pPrimeCore_coprime_card
-  have h := (prime_complement_kernel_core_preimage (QuotientGroup.mk' (pPrimeCore 2 A))
-    (QuotientGroup.mk'_surjective _) hk).2
-  rw [← h, Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk']
-
 theorem isPGroup_map_mk_pPrimeCore {P : Type} [Group P] [Finite P] {C : Subgroup P}
     (hC : C ≤ center P) : IsPGroup 2 (C.map (QuotientGroup.mk' (pPrimeCore 2 P))) := by
   intro y
@@ -58,7 +48,7 @@ theorem le_center_of_central_two_subgroup {G : Type} [Group G] [Finite G]
   obtain ⟨n, hn⟩ := hZ2.exists_card_eq
   have hfac : (Nat.card K).factorization 2 = n := by
     rw [hcard, hn, Nat.factorization_mul (pow_ne_zero n two_ne_zero) hm0,
-      Finsupp.add_apply, Nat.factorization_pow_self Nat.prime_two,
+      add_apply, Nat.factorization_pow_self Nat.prime_two,
       Nat.factorization_eq_zero_of_not_dvd hnotdvd, add_zero]
   have hcardZ : Nat.card Z = 2 ^ (Nat.card K).factorization 2 := by
     rw [hn, hfac]
@@ -187,7 +177,7 @@ theorem exists_central_reduction {P R Q : Type} [Group P] [Finite P] [Group R] [
       exact Nat.dvd_of_mul_dvd_mul_left Nat.card_pos hdvd
     have hmodd : Odd m :=
       Odd.of_dvd_nat (Nat.odd_iff.mpr (Nat.two_dvd_ne_zero.mp hodd)) hmdvd
-    exact le_center_of_central_two_subgroup pPrimeCore_quotient_eq_bot f₁.normal_ker hZK hZc
+    exact le_center_of_central_two_subgroup GH74.GLS.Stage2.Signalizer.Odd87.SubAbs.pPrimeCore_quotient_eq_bot f₁.normal_ker hZK hZc
       (isPGroup_map_mk_pPrimeCore hcen) hmodd hm
 
 end CFSG.OddStandard.HigherRank.F3.Ident

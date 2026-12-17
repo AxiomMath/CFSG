@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.StandardType.GGCoxeterLabelAut
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveRMModuleDefs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -26,7 +28,7 @@ theorem ggResII_tv_of_coroot (hp2 : p ≠ 2) {r r' : V ≃ₗ[ZMod p] V} {hv : V
   have hv0 : hv ≠ 0 := by
     rintro rfl
     rw [map_zero] at hα
-    exact zmod_two_ne_zero hp2 hα.symm
+    exact two_ne_zero_of_ne_two hp2 hα.symm
   obtain ⟨w₀, hw₀⟩ : ∃ w₀, (β - α) w₀ ≠ 0 := by
     by_contra hc
     push Not at hc
@@ -34,11 +36,11 @@ theorem ggResII_tv_of_coroot (hp2 : p ≠ 2) {r r' : V ≃ₗ[ZMod p] V} {hv : V
   have hmove : ggLinMove (r * r') = Submodule.span (ZMod p) {hv} := by
     apply le_antisymm
     · rintro v ⟨w, rfl⟩
-      rw [LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply, hmul, add_sub_cancel_left]
+      rw [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply, hmul, add_sub_cancel_left]
       exact Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self hv)
     · rw [Submodule.span_le, Set.singleton_subset_iff]
       refine ⟨((β - α) w₀)⁻¹ • w₀, ?_⟩
-      rw [LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply, hmul, add_sub_cancel_left,
+      rw [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply, hmul, add_sub_cancel_left,
         map_smul, map_smul, smul_eq_mul, smul_eq_mul, ← mul_sub]
       change (((β - α) w₀)⁻¹ * (β - α) w₀) • hv = hv
       rw [inv_mul_cancel₀ hw₀, one_smul]
@@ -69,7 +71,7 @@ theorem ggResII_tv_of_neg (hp2 : p ≠ 2) {ι : Type} (g : ι → (V ≃ₗ[ZMod
     simp only [hβv, hwz'] at h1
     have h2 : (2 : ZMod p) * α a z = 0 := by linear_combination h1
     rcases mul_eq_zero.mp h2 with h3 | h3
-    · exact zmod_two_ne_zero hp2 h3
+    · exact two_ne_zero_of_ne_two hp2 h3
     · exact hz h3
   have hga : g a ∈ Subgroup.closure (Set.range g) := Subgroup.subset_closure ⟨a, rfl⟩
   refine ⟨g a * (w * g a * w⁻¹), Subgroup.mul_mem _ hga
@@ -101,10 +103,6 @@ variable {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V] [Module (ZMod p) V
 @[expose] def ggNegVec (h : Fin n → V) (c : List ℤ) : V :=
   ∑ k : Fin n, ((c.getD k 0 : ℤ) : ZMod p) • h k
 
-private theorem ggNeg_getD_ofFn (f : Fin n → ℤ) (k : Fin n) : (List.ofFn f).getD k 0 = f k := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_ofFn]
-  simp
-
 theorem ggNegVec_step (h : Fin n → V) (α : Fin n → Module.Dual (ZMod p) V)
     (r : Fin n → (V ≃ₗ[ZMod p] V)) (C : Matrix (Fin n) (Fin n) ℤ)
     (hr : ∀ i w, r i w = w - α i w • h i) (hC : ∀ i k, α i (h k) = (C i k : ZMod p))
@@ -119,7 +117,7 @@ theorem ggNegVec_step (h : Fin n → V) (α : Fin n → Module.Dual (ZMod p) V)
     rw [map_smul, hC, smul_eq_mul]
   set S : ℤ := (List.ofFn fun l : Fin n => c.getD l 0 * C i l).sum with hS
   rw [hr, hs, ggNegVec, ggNegVec]
-  simp only [ggNegStep, ggNeg_getD_ofFn]
+  simp only [ggNegStep, getD_ofFn_eq]
   have hrhs : ∀ k : Fin n, (((if k = i then c.getD k 0 - S else c.getD k 0 : ℤ)) : ZMod p) • h k =
       ((c.getD k 0 : ℤ) : ZMod p) • h k - (if k = i then ((S : ℤ) : ZMod p) • h i else 0) := by
     intro k
@@ -145,7 +143,7 @@ theorem ggNegVec_word (h : Fin n → V) (α : Fin n → Module.Dual (ZMod p) V)
 
 theorem ggNegVec_unit (h : Fin n → V) (j : Fin n) : ggNegVec (p := p) h (ggNegUnit n j) = h j := by
   classical
-  simp only [ggNegVec, ggNegUnit, ggNeg_getD_ofFn]
+  simp only [ggNegVec, ggNegUnit, getD_ofFn_eq]
   simp
 
 theorem ggNegVec_neg (h : Fin n → V) (c : List ℤ) :
@@ -207,7 +205,7 @@ theorem ggNegOneCheck_C {n : ℕ} (h2 : 2 ≤ n) (h8 : n ≤ 8) :
   interval_cases n <;> decide +kernel
 
 theorem ggNegOneCheck_D {n : ℕ} (h4 : 4 ≤ n) (h8 : n ≤ 8) (he : Even n) :
-    ggNegOneCheck (CartanMatrix.D n) (n - 1) = true := by
+    ggNegOneCheck ((CartanMatrix.D n).submatrix Fin.rev Fin.rev) (n - 1) = true := by
   interval_cases n <;> first | decide +kernel | exact absurd he (by decide)
 
 theorem ggNegOneCheck_E7 : ggNegOneCheck (CartanMatrix.E 7) 9 = true := by decide +kernel

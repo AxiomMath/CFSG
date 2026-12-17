@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotHR8Kind
 public import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotPieces
 public import CFSG.RankThree.Classical.SteinbergBJOrthogonalHighWitt
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -706,7 +707,7 @@ theorem IsHypFrame.commutator_frameLeviProj (h : IsHypFrame Q a b) {p q : Fin m}
     (hT : ∃ T : Submodule K (Fin d → K), Module.finrank K T = 3 ∧ ∀ x ∈ T, Q x = 0) :
     ⁅frameLeviProj Q a b p q, frameLeviProj Q a b p q⁆ = frameLeviProj Q a b p q := by
   rw [frameLeviProj, ← Subgroup.map_commutator,
-    commutator_subgroupOf_eq_of_le_perfect (h.frameLeviSL_le_orthDerived hQ hT p q)
+    commutator_subgroupOf_self (h.frameLeviSL_le_orthDerived hQ hT p q)
       (h.commutator_frameLeviSL hpq hK)]
 
 theorem IsHypFrame.frameLeviProj_le_centralizer (h : IsHypFrame Q a b) {p q : Fin m}

@@ -15,29 +15,6 @@ variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
   {VA : Subgroup (LGL 2 V) → Submodule (ZMod 2) V} {𝒢 : Set (Subgroup (LGL 2 V))}
   {Zs : Submodule (ZMod 2) V} {m i₀ : ℕ} {δ : Subgroup (LGL 2 V) → ℕ}
 
-omit [Finite V] in
-private theorem w183K3NC_isSylowIn_imgOf_range {R L N : Subgroup (LGL 2 V)}
-    (hcore : QuasiCore R L N) {T : Subgroup (LGL 2 V)} (hTR : IsSylowIn 2 T R) :
-    IsSylowIn 2 (imgOf (psiQuot R L hcore.normal) T)
-      (psiQuot R L hcore.normal).range := by
-  let ψ := psiQuot R L hcore.normal
-  have hT2 : IsPGroup 2 T := hTR.isPGroup
-  refine ⟨?_, ?_, ?_⟩
-  · rw [imgOf, ← Subgroup.map_top ψ]
-    exact Subgroup.map_mono le_top
-  · rw [imgOf]
-    exact (hT2.of_equiv (Subgroup.subgroupOfEquivOfLe hTR.le).symm).map ψ
-  · rw [imgOf, ← Subgroup.map_top ψ]
-    rw [Subgroup.relIndex_map_map, top_sup_eq]
-    intro h2
-    have hdvd : ((T.subgroupOf R) ⊔ ψ.ker).relIndex ⊤ ∣ (T.subgroupOf R).relIndex ⊤ := by
-      refine ⟨(T.subgroupOf R).relIndex ((T.subgroupOf R) ⊔ ψ.ker), ?_⟩
-      rw [← Subgroup.relIndex_mul_relIndex (H := T.subgroupOf R)
-        (K := (T.subgroupOf R) ⊔ ψ.ker) (L := ⊤) le_sup_left le_top, mul_comm]
-    have h2' : 2 ∣ (T.subgroupOf R).relIndex ⊤ := h2.trans hdvd
-    rw [Subgroup.relIndex_top_right] at h2'
-    exact hTR.not_dvd_relIndex (by simpa [Subgroup.relIndex] using h2')
-
 private theorem w183K3NC_isSylowIn_imgOf_inf {R L N : Subgroup (LGL 2 V)}
     (hcore : QuasiCore R L N) {T : Subgroup (LGL 2 V)} (hTR : IsSylowIn 2 (T ⊓ R) R)
     {X₀ : Subgroup (MulAut (↥L ⧸ Subgroup.center ↥L))}
@@ -58,7 +35,7 @@ private theorem w183K3NC_isSylowIn_imgOf_inf {R L N : Subgroup (LGL 2 V)}
     · intro hx
       have h := hX₀n r⁻¹ (ψ r * x * (ψ r)⁻¹) hx
       simpa [ψ, map_inv, mul_assoc] using h
-  exact IsSylowIn.inf_normal (w183K3NC_isSylowIn_imgOf_range hcore hTR) hX₀ hnorm
+  exact IsSylowIn.inf_normal (w183k3_isSylowIn_imgOf_range hcore hTR) hX₀ hnorm
 
 theorem w183k3_false_of_dynkin (hc : Br1Base Y Γ VA T 𝒢 Zs m i₀ δ) (hL : Br3OneComp Y T L)
     {X₀ : Subgroup (MulAut (↥L ⧸ Subgroup.center ↥L))}

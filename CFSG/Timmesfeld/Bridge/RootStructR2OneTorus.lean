@@ -3,6 +3,10 @@ module
 public import CFSG.Timmesfeld.Bridge.RootStructR2OneBasic
 public import CFSG.Timmesfeld.Bridge.RootStructWTIModStep
 public import CFSG.Timmesfeld.Bridge.RootStructWTIFrattini
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Data.Fin.VecNotation
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -217,13 +221,13 @@ theorem exists_matrix {s : G}
     refine ⟨σ, fun v => ?_⟩
     have h1 := hfX g v
     rwa [hσ, hg, MulEquiv.apply_symm_apply] at h1
-  have hf01 : ∀ w : K, f ![0, w] = ![f ![0, w] 0, f ![0, w] 1] := fun w => Higman.eq_vec _
+  have hf01 : ∀ w : K, f ![0, w] = ![f ![0, w] 0, f ![0, w] 1] := fun w => vec_eq _
   have hup : ∀ r : K, ∃ σ : K, ∀ w : K, r * w = σ * f ![0, w] 1 := by
     intro r
     obtain ⟨σ, hσ⟩ := hupper r
     refine ⟨σ, fun w => ?_⟩
     have h1 := hσ ![0, w]
-    rw [Higman.upperElt_mulVec, Higman.upperElt_mulVec] at h1
+    rw [ARS.NaturalModule.upperElt_mulVec, ARS.NaturalModule.upperElt_mulVec] at h1
     simp only [Matrix.cons_val_zero, Matrix.cons_val_one, zero_add] at h1
     rw [Higman.vec_eq_add, hfadd, hf0] at h1
     have h2 := congrFun h1 0
@@ -278,16 +282,9 @@ theorem exists_matrix {s : G}
   refine ⟨c, β, hβ0, fun v => ?_⟩
   rw [← hf]
   congr 1
-  rw [Higman.eq_vec v, Higman.vec_eq_add, hfadd, hf0, hf01, hγ, hδ]
+  rw [vec_eq v, Higman.vec_eq_add, hfadd, hf0, hf01, hγ, hδ]
   ext i
   fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-
-omit M in
-theorem eq_one_of_sq_eq_one [CharP K 2] {μ : K} (h : μ ^ 2 = 1) : μ = 1 := by
-  have h1 : (μ + 1) ^ 2 = 0 := by rw [CharTwo.add_sq, h, one_pow, CharTwo.add_self_eq_zero]
-  have h2 : μ + 1 = 0 := pow_eq_zero_iff (by norm_num) |>.1 h1
-  rw [← CharTwo.neg_eq (1 : K)]
-  exact eq_neg_of_add_eq_zero_left h2
 
 theorem eq_one_of_scalar [CharP K 2] {g : G} (hg : g ∈ rootGroup D x ⊔ rootGroup D y) {μ : K}
     (hμ : ∀ v, g * θ₀ v * g⁻¹ = θ₀ (μ • v)) : g = 1 := by
@@ -301,7 +298,7 @@ theorem eq_one_of_scalar [CharP K 2] {g : G} (hg : g ∈ rootGroup D x ⊔ rootG
     rw [← h2]
     exact (φ ⟨g, hg⟩).2
   rw [Matrix.det_smul, Matrix.det_one, mul_one, Fintype.card_fin] at hdet
-  have hμ1 := eq_one_of_sq_eq_one hdet
+  have hμ1 := gmb_eq_one_of_sq_eq_one hdet
   rw [hμ1, one_smul] at h2
   have h3 : φ ⟨g, hg⟩ = 1 := Subtype.ext h2
   have h4 : (⟨g, hg⟩ : ↥(rootGroup D x ⊔ rootGroup D y)) = 1 := by
@@ -410,7 +407,7 @@ theorem exists_scalar [CharP K 2] [PerfectRing K 2] {s : G}
       rw [hsn]
       exact Subgroup.pow_mem _ htX n
     have h2 : IsPGroup 2 (rootGroup D x) :=
-      OddLocal.isPGroup_two_of_mul_self fun _ hg => mul_self_eq_one_of_mem_rootGroup C.root C.hx hg
+      isPGroup_of_mul_self fun _ hg => mul_self_eq_one_of_mem_rootGroup C.root C.hx hg
     obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.1 h2) ⟨_, hsX'⟩
     rw [Subgroup.orderOf_mk] at hk
     have hodd' : Odd (orderOf (s ^ n)) := hodd.of_dvd_nat (orderOf_pow_dvd n)
@@ -443,12 +440,12 @@ theorem exists_scalar_torus [CharP K 2] [PerfectRing K 2] {h₀ : G} (hodd : Odd
     rwa [inv_inv] at this
   have hNTN : ∀ z ∈ NT, ∀ n ∈ lineN D a d, z * n * z⁻¹ ∈ lineN D a d := fun z hz n hn =>
     M.conj_mem_lineN (hNT1 z hz) (hNT2 z hz) hn
-  have hh₀NT : h₀ ∈ NT := RootSubgroup.mem_normalizer_of_map_eq h₀T
+  have hh₀NT : h₀ ∈ NT := mem_normalizer_of_map_conj_eq' h₀T
   have hNNT : ∀ n ∈ lineN D a d, n ∈ NT := fun n hn => by
-    refine RootSubgroup.mem_normalizer_of_map_eq
-      (map_conj_eq_of_forall_commute fun t ht => C.commute_of_mem_lineN hn ht)
+    refine mem_normalizer_of_map_conj_eq'
+      (map_conj_eq_self_of_commute fun t ht => C.commute_of_mem_lineN hn ht)
   have hA : (rootGroup D a).map (MulAut.conj h₀).toMonoidHom = rootGroup D a :=
-    map_conj_eq_of_forall_commute h₀a
+    map_conj_eq_self_of_commute h₀a
   obtain ⟨n, hn, hnX⟩ := rootLinesFrattiniStep G D C.setting a C.ha d C.hd C.had C.hadD C.hdT x
     C.hx C.hax C.haxD C.hxT y C.hy C.hdy C.hdyD C.hyT h₀ hA h₀T
   set g := n * h₀ with hg

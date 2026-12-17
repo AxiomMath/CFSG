@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ElevenElevenRankOneDefs
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGLHyp111WeakCore
 import CFSG.LocalAnalysis.RankThreeTheoremC.GenericFixedPoints
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ElevenElevenOtherCfgOf
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -17,35 +19,6 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G]
 
 namespace RankOne
-
-omit [Finite G] in
-theorem card_sup_of_le_normalizer_of_inf_eq_bot {N T : Subgroup G}
-    (hT : T ≤ Subgroup.normalizer (N : Set G)) (hNT : N ⊓ T = ⊥) :
-    Nat.card ↥(N ⊔ T) = Nat.card N * Nat.card T := by
-  let f : N × T → ↥(N ⊔ T) := fun q =>
-    ⟨q.1 * q.2, Subgroup.mul_mem _ (Subgroup.mem_sup_left q.1.2) (Subgroup.mem_sup_right q.2.2)⟩
-  have hf : Function.Bijective f := by
-    constructor
-    · rintro ⟨n, t⟩ ⟨n', t'⟩ heq
-      have e : (n : G) * t = n' * t' := congrArg Subtype.val heq
-      have h1 : (n' : G)⁻¹ * n = t' * (t : G)⁻¹ := by
-        calc (n' : G)⁻¹ * n = (n' : G)⁻¹ * (n * t) * (t : G)⁻¹ := by group
-          _ = (n' : G)⁻¹ * (n' * t') * (t : G)⁻¹ := by rw [e]
-          _ = t' * (t : G)⁻¹ := by group
-      have hmem : (n' : G)⁻¹ * n ∈ N ⊓ T :=
-        Subgroup.mem_inf.mpr ⟨Subgroup.mul_mem _ (Subgroup.inv_mem _ n'.2) n.2,
-          h1 ▸ Subgroup.mul_mem _ t'.2 (Subgroup.inv_mem _ t.2)⟩
-      rw [hNT, Subgroup.mem_bot, inv_mul_eq_one] at hmem
-      have hn : n = n' := Subtype.ext hmem.symm
-      subst hn
-      have ht : t = t' := Subtype.ext (mul_left_cancel e)
-      rw [ht]
-    · rintro ⟨x, hx⟩
-      have hx' : x ∈ ((N ⊔ T : Subgroup G) : Set G) := hx
-      rw [Subgroup.coe_mul_of_right_le_normalizer_left N T hT] at hx'
-      obtain ⟨n, hn, t, ht, rfl⟩ := hx'
-      exact ⟨(⟨n, hn⟩, ⟨t, ht⟩), rfl⟩
-  rw [← Nat.card_congr (Equiv.ofBijective f hf), Nat.card_prod]
 
 theorem elemAbelian_pair {p : ℕ} (hp : p.Prime) {u v : G} (hu : orderOf u = p)
     (hv : orderOf v = p) (hvu : v ∉ Subgroup.zpowers u) (hc : u * v = v * u) :
@@ -107,7 +80,7 @@ theorem elemAbelian_pair {p : ℕ} (hp : p.Prime) {u v : G} (hu : orderOf u = p)
     have := mem_zpowers_of_isCyclic_of_orderOf_eq (A := Subgroup.zpowers v)
       (Subgroup.mem_zpowers v) hx.2 hv hx1 hxp
     exact hvu ((Subgroup.zpowers_le.mpr hx.1) this)
-  rw [card_sup_of_le_normalizer_of_inf_eq_bot hnorm hinf, Nat.card_zpowers, Nat.card_zpowers, hu,
+  rw [ComponentClassification.AschbacherTheorem5.DeltaGlobal.card_sup_of_inf_eq_bot hnorm hinf, Nat.card_zpowers, Nat.card_zpowers, hu,
     hv, sq]
 
 omit [Finite G] in

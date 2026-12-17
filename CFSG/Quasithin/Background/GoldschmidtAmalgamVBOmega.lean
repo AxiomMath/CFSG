@@ -15,11 +15,6 @@ namespace GoldAmL3
 
 variable {D : Type*} [Group D] {A B : Subgroup D} {z : D} {V : Subgroup D}
 
-theorem mul_self_mem_of_relIndex_two {Q T : Subgroup D} (hidx : Q.relIndex T = 2) {t : D}
-    (ht : t ∈ T) : t * t ∈ Q := by
-  have := Subgroup.mul_self_mem_of_index_two hidx ⟨t, ht⟩
-  rwa [Subgroup.mem_subgroupOf] at this
-
 variable [Finite D]
 
 namespace GoldHyp3

@@ -8,43 +8,21 @@ public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.ENatToNat
 public import Mathlib.Tactic.ReduceModChar
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Init.Prelude
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_19
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_3
 
 public section
 namespace CFSG.KS.LyOm.SB1
 open CFSG.KC.LyOm CFSG.KC.Ord CFSG.KC.LL CFSG.KS.LyOm CFSG.KC.Loop
 
-private theorem strictN_eq' (y : ℕ) (k : ℕ → ℕ) : strictN y k = k y := by cases y <;> rfl
-
-private theorem bAnd_eq (a b : Bool) : Bool.rec (motive := fun _ => Bool) false b a = (a && b) := by
-  cases a <;> rfl
-
-private theorem nIf_eq (c : Bool) (t e : ℕ) :
-    Bool.rec (motive := fun _ => ℕ) e t c = if c = true then t else e := by
-  cases c <;> rfl
-
-private theorem fldW_eq (r o w : ℕ) : fldW r o w = r / 2 ^ o % 2 ^ w := by
-  change (r >>> o) &&& (1 <<< w - 1) = _
-  rw [Nat.one_shiftLeft, Nat.and_two_pow_sub_one_eq_mod, Nat.shiftRight_eq_div_pow]
-
-private theorem letB_eq (v : ℕ) (k : ℕ → Bool) : letB v k = k v := by cases v <;> rfl
-
-private theorem shr6 (i : ℕ) : Nat.shiftRight i 6 = i / 64 := by
-  change i >>> 6 = _
-  rw [Nat.shiftRight_eq_div_pow]
-
-private theorem land63 (i : ℕ) : Nat.land i 63 = i % 64 := by
-  change i &&& 63 = _
-  have : (63 : ℕ) = 2 ^ 6 - 1 := rfl
-  rw [this, Nat.and_two_pow_sub_one_eq_mod]
-
-private theorem beq_iff {a b : ℕ} : Nat.beq a b = true ↔ a = b := by rw [Nat.beq_eq]
-
-private theorem blt_iff {a b : ℕ} : Nat.blt a b = true ↔ a < b := by rw [Nat.blt_eq]
-
-private theorem getRec_eq (blk : ℕ → ℕ) (RB i : ℕ) :
+public theorem getRec_eq (blk : ℕ → ℕ) (RB i : ℕ) :
     getRec blk RB i = blk (i / 64) / 2 ^ ((i % 64) * RB) % 2 ^ RB := by
   unfold getRec
-  rw [strictN_eq', fldW_eq, shr6, land63]
+  rw [Ord.strictN_eqO, SporSch.HNXP.fldW_eq, shiftRight_one_eq_six, KC.FzZ8.land63]
   rfl
 
 private theorem recAnd_iff (g : ℕ → Bool) : ∀ n,
@@ -54,7 +32,7 @@ private theorem recAnd_iff (g : ℕ → Bool) : ∀ n,
   | n + 1 => by
     change Bool.rec (motive := fun _ => Bool) false
       (Nat.rec (motive := fun _ => Bool) true (fun l ih => Bool.rec (motive := fun _ => Bool) false ih (g l)) n) (g n) = true ↔ _
-    rw [bAnd_eq, Bool.and_eq_true, recAnd_iff g n]
+    rw [KC.C690.gcBA, Bool.and_eq_true, recAnd_iff g n]
     constructor
     · rintro ⟨h1, h2⟩ l hl
       rcases Nat.lt_succ_iff_lt_or_eq.1 hl with h | h
@@ -77,22 +55,17 @@ private theorem allBelow_spec {m hi : ℕ} {f : ℕ → Bool} (h : allBelow m hi
     rw [Nat.shiftLeft_eq, show (2 : ℕ) ^ 6 = 64 from rfl]
     omega
   dsimp only at h2
-  rw [e, blt_iff.2 him] at h2
+  rw [e, blt_eq_true.2 him] at h2
   exact h2
 
-private theorem shr6' (x : ℕ) : Nat.shiftRight x 6 = x / 64 := shr6 x
-
-private theorem bEnt_eq (X i j : ℕ) : bEnt X i j = X / 2 ^ (1332 * i + 12 * j) % 2 ^ 12 :=
-  fldW_eq _ _ _
-
 private theorem sEnt_eq (X i j : ℕ) : sEnt X i j = X / 2 ^ (77 * i + 11 * j) % 2 ^ 11 :=
-  fldW_eq _ _ _
+  SporSch.HNXP.fldW_eq _ _ _
 
 theorem trOK_sound {r c X Y : ℕ} (h : trOK r c X Y = true) :
     ∀ i < r, ∀ j < c, ent 12 1332 Y j i = ent 12 1332 X i j := by
   intro i hi j hj
   have hm : r * c ≤ 64 * (Nat.shiftRight (Nat.mul r c) (nat_lit 6) + 1) := by
-    rw [shr6]; change r * c ≤ 64 * (r * c / 64 + 1); omega
+    rw [shiftRight_one_eq_six]; change r * c ≤ 64 * (r * c / 64 + 1); omega
   have key := allBelow_spec h hm (i * c + j) (by
     calc i * c + j < i * c + c := by omega
       _ = (i + 1) * c := by ring
@@ -109,8 +82,8 @@ theorem trOK_sound {r c X Y : ℕ} (h : trOK r c X Y = true) :
         (bEnt Y ((i * c + j) % c) ((i * c + j) / c)) = _
       rw [e1, e2]
     rw [← this]; exact key
-  have := beq_iff.1 key'
-  rw [bEnt_eq, bEnt_eq] at this
+  have := beq_eq_true.1 key'
+  rw [SB2.bEnt_eq, SB2.bEnt_eq] at this
   simp only [ent]
   rw [← this]
 
@@ -118,10 +91,10 @@ set_option exponentiation.threshold 539 in
 theorem relayOK_sound {X Y : ℕ} (h : relayOK X Y = true) :
     Y < 2 ^ 539 ∧ ∀ i j : Fin 7, smM Y i j = ent 12 1332 X i j := by
   unfold relayOK at h
-  rw [bAnd_eq, Bool.and_eq_true] at h
+  rw [KC.C690.gcBA, Bool.and_eq_true] at h
   obtain ⟨h1, h2⟩ := h
   refine ⟨?_, ?_⟩
-  · have := beq_iff.1 h1
+  · have := beq_eq_true.1 h1
     change Y >>> 539 = 0 at this
     rw [Nat.shiftRight_eq_div_pow] at this
     exact (Nat.div_eq_zero_iff_lt (Nat.two_pow_pos _)).1 this
@@ -135,8 +108,8 @@ theorem relayOK_sound {X Y : ℕ} (h : relayOK X Y = true) :
         (sEnt Y ((7 * i.val + j.val) / 7) ((7 * i.val + j.val) % 7)) = true at this
       rw [e1, e2] at this
       exact this
-    have := beq_iff.1 key
-    rw [bEnt_eq, sEnt_eq] at this
+    have := beq_eq_true.1 key
+    rw [SB2.bEnt_eq, sEnt_eq] at this
     simp only [smM, ent]
     rw [← this]
 
@@ -145,17 +118,17 @@ theorem sSort_sound {KX SG : ℕ → ℕ} {n k₀ c : ℕ} (h : sSort KX SG n k�
       getRec KX 539 (getRec SG 20 k) < getRec KX 539 (getRec SG 20 (k + 1)) := by
   intro k hk1 hk2
   have hm : c ≤ 64 * (Nat.shiftRight c (nat_lit 6) + 1) := by
-    rw [shr6]; omega
+    rw [shiftRight_one_eq_six]; omega
   have key := allBelow_spec h hm (k - k₀) (by omega)
   have e : Nat.add k₀ (k - k₀) = k := by change k₀ + (k - k₀) = k; omega
   dsimp only at key
   rw [e] at key
-  simp only [letB_eq, bAnd_eq, Bool.and_eq_true, blt_iff, Nat.succ_eq_add_one] at key
+  simp only [SporSch.HNXP.letB_eq', KC.C690.gcBA, Bool.and_eq_true, blt_eq_true, Nat.succ_eq_add_one] at key
   exact ⟨key.1, key.2.1, key.2.2⟩
 
 private theorem fldW_leaf (KX : ℕ → ℕ) (b r : ℕ) (hr : r < 64) :
     fldW (KX b) (Nat.mul 539 r) 539 = getRec KX 539 (64 * b + r) := by
-  rw [getRec_eq, fldW_eq]
+  rw [getRec_eq, SporSch.HNXP.fldW_eq]
   have e1 : (64 * b + r) / 64 = b := by omega
   have e2 : (64 * b + r) % 64 = r := by omega
   rw [e1, e2, Nat.mul_comm r]
@@ -175,16 +148,16 @@ private theorem sCount_rec (C : SConsts) (KX : ℕ → ℕ) (n b : ℕ) : ∀ t,
       (fun r acc => strictN acc (fun a =>
         nIf(Nat.blt (Nat.add (Nat.shiftLeft b (nat_lit 6)) r) n,
           Nat.add a (sClass C (fldW (KX b) (Nat.mul (nat_lit 539) r) (nat_lit 539))), a))) t) _ = _
-    rw [strictN_eq', ih]
+    rw [Ord.strictN_eqO, ih]
     have hsh : Nat.shiftLeft b 6 = 64 * b := by
       change b <<< 6 = _
       rw [Nat.shiftLeft_eq]; omega
     show (Bool.rec (motive := fun _ => ℕ) _ _ (Nat.blt (Nat.shiftLeft b 6 + t) n)) = _
     rw [nIf_eq, hsh, Finset.range_add_one, Finset.filter_insert, fldW_leaf KX b t (by omega)]
     by_cases hlt : 64 * b + t < n
-    · rw [ite_eq_left (blt_iff.2 hlt), ite_eq_left hlt, Finset.sum_insert (by simp)]
+    · rw [ite_eq_left (blt_eq_true.2 hlt), ite_eq_left hlt, Finset.sum_insert (by simp)]
       exact Nat.add_comm _ _
-    · rw [ite_eq_right (by rw [blt_iff]; exact hlt), ite_eq_right hlt]
+    · rw [ite_eq_right (by rw [blt_eq_true]; exact hlt), ite_eq_right hlt]
 
 theorem sCountLeaf_eq {C : SConsts} {KX : ℕ → ℕ} {n b : ℕ} :
     sCountLeaf C KX n b = ∑ r ∈ (Finset.range 64).filter (fun r => 64 * b + r < n),

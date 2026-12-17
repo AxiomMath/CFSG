@@ -17,6 +17,8 @@ public import CFSG.Sporadic.Schreier.RuDefs
 import CFSG.Sporadic.NativeFinite
 import CFSG.Milestones.FAM_M_finiteness
 import CFSG.Milestones.FAM_M_simplicity
+import CFSG.Shared.Monster.B.Fischer.Fi22Model
+import CFSG.Shared.Sporadic.HNSchreier.FullAut
 
 public section
 
@@ -162,7 +164,7 @@ theorem outClauseFor_sporadic_J3 :
 theorem outClauseFor_sporadic_HS :
     OutClauseFor (NativeSporadic.Carrier .HS) :=
   outClauseFor_of_card_outer_le_four
-    (CFSG.RankThree.PartOne.SPOR.sporadicHS_outer_le_two.trans (by norm_num))
+    (CFSG.RankThree.PartOne.SPOR.card_outer_HS_le_two.trans (by norm_num))
 
 theorem outClauseFor_sporadic_McL :
     OutClauseFor (NativeSporadic.Carrier .McL) :=
@@ -179,7 +181,7 @@ theorem outClauseFor_sporadic_Ru :
   have h : Nat.card (Outer (NativeSporadic.Carrier .Ru)) ≤ 2 := by
     rw [show Nat.card (Outer (NativeSporadic.Carrier .Ru)) =
         Nat.card (Outer Sporadic.RuSchreier.ruP) from
-      CFSG.SignalizerFunctorTheorem.CatalogBridge.card_outer_eq_of_mulEquiv
+      RankThree.PartOne.card_outer_eq_of_mulEquiv
         Sporadic.RuSchreier.ruEquivP,
       Sporadic.RuSchreier.card_outer_ruP]
     norm_num

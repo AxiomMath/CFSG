@@ -5,6 +5,8 @@ public import CFSG.Quasithin.H13.A6Realize
 public import CFSG.Quasithin.Background.C124BlkQuot
 public import CFSG.Quasithin.Background.FFC4Real
 public import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.C1Blocks
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -21,7 +23,7 @@ theorem isAltBlockType_of_isA6Block {L : Subgroup G} (h : H13.IsA6Block L) :
   obtain ⟨hshort, ⟨e⟩, hcomm, π, hπ⟩ := h
   have hLN : L ≤ normalizer (blockU L : Set G) := C1.le_normalizer_blockU L
   have hπi : Function.Injective π :=
-    FFC.injective_of_faithful_sec (FFC.altDn_faithful (by norm_num)) hπ
+    FFModel.RealizesVia.injective_of_faithful_on (FFC.altDn_faithful (by norm_num)) hπ
   set πe : ↥(alternatingGroup (Fin 6)) ≃* ↥(autOn L (blockU L)) :=
     MulEquiv.ofBijective π ⟨hπi, hπ.1⟩
   set φ : ↥L →* ↥(autOn L (blockU L)) := H13.A6.autOnHom hLN
@@ -99,15 +101,12 @@ theorem isAltBlockType_of_isA6Block {L : Subgroup G} (h : H13.IsA6Block L) :
     rw [hβv', C124.altQuotEquiv_mk, C124.altHeartHom_apply]
     rfl
 
-theorem alt6_not_comm : ∃ a b : ↥(alternatingGroup (Fin 6)), a * b ≠ b * a := by
-  decide +kernel
-
 omit [Finite G] in
 theorem isHatA6Block_of {L : Subgroup G} (h : H13.IsHatA6Block L) :
     CFSG.Quasithin.IsHatA6Block L := by
   obtain ⟨hshort, ⟨hperf, hZ3, ⟨e⟩⟩, hU6, hC⟩ := h
   have : IsSimpleGroup (alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)
-  obtain ⟨a, b, hab⟩ := alt6_not_comm
+  obtain ⟨a, b, hab⟩ := LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian
   refine ⟨hshort, ⟨⟨hperf, e.isSimpleGroup, e.symm a, e.symm b, fun hc => hab ?_⟩, hZ3, ⟨e⟩⟩,
     hU6, hC⟩
   simpa using congrArg e hc

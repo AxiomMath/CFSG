@@ -3,6 +3,7 @@ module
 public import CFSG.Certificates.Kernel.E6Syl3Sound
 public import CFSG.Certificates.Kernel.E7PlaneGlue
 public import CFSG.HardMathSupport.Timmesfeld.Tables.T1b.E6Index
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -82,18 +83,12 @@ theorem kind2_conj {y : WeylGroup Tag.E6} {γ₁ γ₂ : Fin Tag.E6.rank → ℤ
     simp only [smul_add, smul_inv_smul, smul_comm g m, smul_comm g n] at e
     simpa only [mul_smul, inv_smul_smul] using e
 
-theorem factorization_E6 : (51840 : ℕ).factorization 3 = 4 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have e3 : (51840 : ℕ) = 3 ^ 4 * 640 := by norm_num
-  rw [Nat.factorization_def _ Nat.prime_three, e3, Nat.multiplicity_mul (by norm_num) (by norm_num),
-    Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd (by norm_num)]
-
 theorem e6Order3Kinds_of_checks {gw W : List (List ℕ)} (hq : qCheckWith gw (qTups gw) = true)
     (hk : kindsCheck (qTups gw) W = true) : E6Order3Kinds := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨hcard, hcov⟩ := exists_subgroup_of_qCheck hq
   have hS : Nat.card (qSub gw) = 3 ^ (Nat.card (WeylGroup Tag.E6)).factorization 3 := by
-    rw [hcard, CFSG.HardMathSupport.Timmesfeld.Tables.T1b.card_weylGroup_E6, factorization_E6]
+    rw [hcard, CFSG.HardMathSupport.Timmesfeld.Tables.T1b.card_weylGroup_E6, factorization_51840]
     norm_num
   intro w hw3 hw1
   obtain ⟨g, hg⟩ :=

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.S6ThreeC
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -69,7 +70,7 @@ variable (S g) in
   zero_mem' := ⟨1, K.one_mem, (nqMk_eq_zero_iff 1).mpr (one_mem _)⟩
   smul_mem' := by
     rintro c _ ⟨n, hn, rfl⟩
-    rcases zmod2_eq_zero_or_eq_one c with rfl | rfl
+    rcases A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl
     · exact ⟨1, K.one_mem, by rw [zero_smul]; exact (nqMk_eq_zero_iff 1).mpr (one_mem _)⟩
     · exact ⟨n, hn, by rw [one_smul]⟩
 

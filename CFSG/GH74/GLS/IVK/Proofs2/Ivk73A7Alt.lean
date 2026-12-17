@@ -189,7 +189,7 @@ theorem alt_a7_perm_of_card {n : ℕ} {N K Q : Subgroup (Perm (Fin n))}
     rw [hbot, Subgroup.card_bot] at hK2520
     omega
   obtain ⟨hKF, hF7, -⟩ := L35.seven_fixed_of_full_a7_quotient hx2 hcomp hK7
-  have hKF' : K = altOn x.supportᶜ := by
+  have hKF' : K = altOn x.supportFinsetᶜ := by
     rw [hKF]
     ext g
     rw [mem_altOn, CFSG.ComponentClassification.GSThmB.Catalog82A10.mem_altOn,
@@ -198,11 +198,11 @@ theorem alt_a7_perm_of_card {n : ℕ} {N K Q : Subgroup (Perm (Fin n))}
     · rintro ⟨hsign, hsupp⟩
       refine ⟨fun y hyF => ?_, hsign⟩
       by_contra hy
-      exact hyF (hsupp (Equiv.Perm.mem_support.mpr hy))
+      exact hyF (hsupp (Equiv.Perm.mem_supportFinset_iff.mpr hy))
     · rintro ⟨hfix, hsign⟩
       refine ⟨hsign, fun y hy => ?_⟩
       by_contra hyF
-      exact (Equiv.Perm.mem_support.mp hy) (hfix y hyF)
+      exact (Equiv.Perm.mem_supportFinset_iff.mp hy) (hfix y hyF)
   exact alt_a7_finish_of_card hNA hKF' hF7 hK1 hQN hQK hQ2 hQ4 hterm
 
 theorem ivk73_a7_alt_of_b {n : ℕ} (N : Type) [Group N] [Finite N]

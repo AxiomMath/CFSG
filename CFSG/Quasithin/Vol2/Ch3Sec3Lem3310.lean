@@ -5,6 +5,10 @@ public import CFSG.Quasithin.Vol2.Ch3Sec3UniqueMax
 public import CFSG.Quasithin.Vol2.Ch5Sec1Facts
 public import CFSG.Quasithin.Vol2.Ch3Sec2Lem328
 public import CFSG.Quasithin.Background.InternalSecB51
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Quasithin.Background.AutOnBasics
 
 public section
 
@@ -36,12 +40,6 @@ theorem stmt3_3_8OneGroup_of (h : Stmt3_3_8One) : Stmt3_3_8OneGroup := by
   exact ⟨t, ht, htn, hMp, hc, hinf, hty⟩
 
 variable {G : Type} [Group G] [Finite G] {T M L D : Subgroup G}
-
-omit [Finite G] in
-theorem autOn_map_conj {V X : Subgroup G} {u : G} (hu : u ∈ Subgroup.normalizer (V : Set G)) :
-    autOn (X.map (MulAut.conj u).toMonoidHom) V =
-      (autOn X V).map (MulAut.conj (conjAct V ⟨u, hu⟩)).toMonoidHom :=
-  CFSG.Quasithin.AutOn.autOn_map_conj hu
 
 namespace Hyp331
 
@@ -78,12 +76,12 @@ theorem autOn_data (h : Hyp331 G T M L D) :
       IsSylowTwoOf (autOn T (vPlus L T)) (autOn (L ⊔ T) (vPlus L T)) := by
   have hHV : L ⊔ T ≤ Subgroup.normalizer (vPlus L T : Set G) := (vPlus_reduced h.toSetup331).2.2.2.1
   have hMH : mPlus L T ≤ L ⊔ T := by
-    rw [← conjClosure_sup_eq]
+    rw [← Vol2.Ch10.CW.conjClosure_sup_eq_sup]
     exact le_sup_left
   have hHM : L ⊔ T ≤ Subgroup.normalizer (mPlus L T : Set G) := sup_le_normalizer_conjClosure L T
   have hn := InternalSec.autOn_normal_of (U := vPlus L T) hHM
   refine ⟨InternalSec.autOn_le_autOn_of_le hMH, fun x hx => ?_, ?_,
-    CFSG.QuasithinUnique.Setup.isSylowTwoOf_autOn h.toSetup331.isSylowTwoOf hHV⟩
+    AutOn.isSylowTwoOf_autOn h.toSetup331.isSylowTwoOf hHV⟩
   · rw [Subgroup.mem_normalizer_iff]
     intro k
     constructor
@@ -92,7 +90,7 @@ theorem autOn_data (h : Hyp331 G T M L D) :
       have := hn x⁻¹ ((autOn (L ⊔ T) (vPlus L T)).inv_mem hx) _ hk
       simpa [mul_assoc] using this
   · refine InternalSec.autOn_two_of (hMH.trans hHV) fun y hy => ?_
-    rw [← conjClosure_sup_eq] at hy
+    rw [← Vol2.Ch10.CW.conjClosure_sup_eq_sup] at hy
     obtain ⟨e, he⟩ := InternalSec.two_of_sup h.sylow.1 (le_normalizer_conjClosure_right L T) y hy
     exact ⟨e, Subgroup.mem_sup_left he⟩
 
@@ -112,7 +110,7 @@ theorem not_lieModel_psl2
   exact h.not_isUniqueMaxOver h38 h39 h311
     (exists_isUniqueMaxOver_of_autOn (vPlus_reduced h.toSetup331).2.2.2.1 le_sup_right
       (pCoreOf_le_of_isSylowTwoOf h.toSetup331.isSylowTwoOf) hC inf_le_left hne
-      (le_inf hS.1 fun s hs => mem_normalizer_inf (Subgroup.le_normalizer hs) (hXK (hS.1 hs)))
+      (le_inf hS.1 fun s hs => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hs) (hXK (hS.1 hs)))
       fun Y hSY hYX hYne => hmax Y hSY hYX hYne)
 
 theorem map_conj_mem
@@ -142,7 +140,7 @@ theorem map_conj_mem
     intro heq
     apply htn
     have h1 : t⁻¹ ∈ Subgroup.normalizer (L : Set G) :=
-      Ch3Sec3.mem_normalizer_of_map_conj_eq heq.symm
+      mem_normalizer_of_map_conj_eq_self heq.symm
     simpa using inv_mem h1
   have hu' := hmem u hu
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hL1 hLt hu'
@@ -188,7 +186,7 @@ theorem isPSL32_of_not_le
   obtain ⟨hKX, hXK, h2, hS⟩ := h.autOn_data
   have hKsup : autOn (mPlus L T) V = K₁ ⊔ K₂ := by
     rw [hMp]
-    exact autOn_sup hLV hLtV
+    exact autOn_sup_eq_sup_autOn hLV hLtV
   have hLt : CFSG.conjugate L t = L.map (MulAut.conj t⁻¹).toMonoidHom := rfl
   have hcomp : ∀ a b : G, (L.map (MulAut.conj b).toMonoidHom).map (MulAut.conj a).toMonoidHom =
       L.map (MulAut.conj (a * b)).toMonoidHom := by
@@ -206,13 +204,13 @@ theorem isPSL32_of_not_le
   have hLne : L.map (MulAut.conj t⁻¹).toMonoidHom ≠ L := by
     intro heq
     apply htn
-    have h1 : t⁻¹ ∈ Subgroup.normalizer (L : Set G) := Ch3Sec3.mem_normalizer_of_map_conj_eq heq
+    have h1 : t⁻¹ ∈ Subgroup.normalizer (L : Set G) := mem_normalizer_of_map_conj_eq_self heq
     simpa using inv_mem h1
   have hperm : ∀ s ∈ autOn T V, (K₁.map (MulAut.conj s).toMonoidHom = K₁ ∧
       K₂.map (MulAut.conj s).toMonoidHom = K₂) ∨
       (K₁.map (MulAut.conj s).toMonoidHom = K₂ ∧ K₂.map (MulAut.conj s).toMonoidHom = K₁) := by
     intro s hs
-    obtain ⟨g, hgT, rfl⟩ := CFSG.QuasithinUnique.Setup.mem_autOn_iff.mp hs
+    obtain ⟨g, hgT, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.mp hs
     have hgH : (g : G) ∈ L ⊔ T := Subgroup.mem_sup_right hgT
     have e₁ : K₁.map (MulAut.conj (conjAct V g)).toMonoidHom =
         autOn (L.map (MulAut.conj (g : G)).toMonoidHom) V := (autOn_map_conj (X := L) g.2).symm
@@ -237,7 +235,7 @@ theorem isPSL32_of_not_le
       rwa [show (g : G)⁻¹ * ((g : G) * t⁻¹) = t⁻¹ by group] at this
   have hswap : ∃ s ∈ autOn T V, K₁.map (MulAut.conj s).toMonoidHom = K₂ :=
     ⟨conjAct V ⟨t⁻¹, inv_mem htV⟩,
-      CFSG.QuasithinUnique.Setup.mem_autOn_iff.mpr ⟨⟨t⁻¹, inv_mem htV⟩, T.inv_mem ht, rfl⟩,
+      CGT.PushingUpLit.BHS.mem_autOn_iff.mpr ⟨⟨t⁻¹, inv_mem htV⟩, T.inv_mem ht, rfl⟩,
       hK₂eq.symm⟩
   obtain ⟨hSP, hne, hmax⟩ := le_normalizer_of_rankOne_prod hKX hXK h2 hS hKsup
     (fun a ha b hb => hcomm a ha b hb) hinf hR₁ hR₂ hperm hswap

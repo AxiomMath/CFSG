@@ -46,21 +46,21 @@ theorem mul_sum_entry {ι : Type*} (M : Module.End L (ι →₀ L)) (F G : ℕ �
     (s u : L) (v : ι →₀ L) (a : ι) :
     (M * ((∑ i ∈ Finset.range 3, s ^ i • F i) * (∑ j ∈ Finset.range 3, u ^ j • G j))) v a =
       ∑ i ∈ Finset.range 3, ∑ j ∈ Finset.range 3, (s ^ i * u ^ j) * (M * (F i * G j)) v a := by
-  rw [sum_smul_mul_sum_smul, Finset.mul_sum, LinearMap.sum_apply, Finsupp.finsetSum_apply]
+  rw [sum_smul_mul_sum_smul, Finset.mul_sum, LinearMap.sum_apply, sum_apply]
   refine Finset.sum_congr rfl fun i _ => ?_
-  rw [Finset.mul_sum, LinearMap.sum_apply, Finsupp.finsetSum_apply]
+  rw [Finset.mul_sum, LinearMap.sum_apply, sum_apply]
   refine Finset.sum_congr rfl fun j _ => ?_
-  rw [mul_smul_comm, LinearMap.smul_apply, Finsupp.smul_apply, smul_eq_mul]
+  rw [mul_smul_comm, LinearMap.smul_apply, smul_apply, smul_eq_mul]
 
 theorem sum_mul_entry {ι : Type*} (M : Module.End L (ι →₀ L)) (F G : ℕ → Module.End L (ι →₀ L))
     (s u : L) (v : ι →₀ L) (a : ι) :
     (((∑ i ∈ Finset.range 3, s ^ i • F i) * (∑ j ∈ Finset.range 3, u ^ j • G j)) * M) v a =
       ∑ i ∈ Finset.range 3, ∑ j ∈ Finset.range 3, (s ^ i * u ^ j) * ((F i * G j) * M) v a := by
-  rw [sum_smul_mul_sum_smul, Finset.sum_mul, LinearMap.sum_apply, Finsupp.finsetSum_apply]
+  rw [sum_smul_mul_sum_smul, Finset.sum_mul, LinearMap.sum_apply, sum_apply]
   refine Finset.sum_congr rfl fun i _ => ?_
-  rw [Finset.sum_mul, LinearMap.sum_apply, Finsupp.finsetSum_apply]
+  rw [Finset.sum_mul, LinearMap.sum_apply, sum_apply]
   refine Finset.sum_congr rfl fun j _ => ?_
-  rw [smul_mul_assoc, LinearMap.smul_apply, Finsupp.smul_apply, smul_eq_mul]
+  rw [smul_mul_assoc, LinearMap.smul_apply, smul_apply, smul_eq_mul]
 
 theorem commute_of_frob_pair {ι : Type*} (F G : ℕ → Module.End L (ι →₀ L))
     {q : ℕ} (hq : 3 ≤ q) (z : Module.End L (ι →₀ L)) (T : Finset L)
@@ -175,7 +175,7 @@ theorem eq_one_of_fix_of_centralizes {K : Type} [Field K] [Finite K] [Algebra K 
       baseChangeGL (algebraMap K L) (Units.map (entrywiseHom σ.toRingHom) g) =
         Units.map (entrywiseHom σ') (baseChangeGL (algebraMap K L) g) := fun g => by
     have h1 : σ'.comp (algebraMap K L) = (algebraMap K L).comp σ.toRingHom := RingHom.ext hσ'ι
-    rw [units_map_entrywiseHom_eq_baseChangeGL_self, units_map_entrywiseHom_eq_baseChangeGL_self,
+    rw [Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
       baseChangeGL_baseChangeGL, baseChangeGL_baseChangeGL, h1]
   obtain ⟨z, hz⟩ : ∃ z : ModGL τ L, z = g0⁻¹ * baseChangeGL (algebraMap K L) y *
       Units.map (entrywiseHom σ') g0 := ⟨_, rfl⟩
@@ -260,37 +260,10 @@ section Diagonal
 
 variable {L : Type} [Field L]
 
-theorem conjSL_diagUnitOne_HSL (s ζ : Lˣ) : conjSL (diagUnitOne s) (HSL ζ) = HSL ζ := by
-  refine Subtype.ext ?_
-  rw [coe_conjSL, coe_diagUnitOne, coe_diagUnitOne_inv, coe_HSL]
-  have hs : (s : L) * (s : L)⁻¹ = 1 := mul_inv_cancel₀ s.ne_zero
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
-  linear_combination (ζ : L) * hs
-
-theorem sl2_map_HSL (Fr : L →+* L) (ζ : Lˣ) :
-    Matrix.SpecialLinearGroup.map Fr (HSL ζ) = HSL (Units.map Fr.toMonoidHom ζ) := by
-  refine Subtype.ext ?_
-  rw [Matrix.SpecialLinearGroup.map_apply_coe, coe_HSL, coe_HSL]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp
-
-theorem HSL_mul_HSL (a b : Lˣ) : HSL a * HSL b = HSL (a * b) := by
-  refine Subtype.ext ?_
-  rw [Matrix.SpecialLinearGroup.coe_mul, coe_HSL, coe_HSL, coe_HSL]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two, mul_comm]
-
-theorem HSL_one_eq : HSL (1 : Lˣ) = 1 := by
-  refine Subtype.ext ?_
-  rw [coe_HSL, Matrix.SpecialLinearGroup.coe_one]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp
-
 @[expose] noncomputable def hslHom : Lˣ →* SL2 L where
   toFun := HSL
-  map_one' := HSL_one_eq
-  map_mul' a b := (HSL_mul_HSL a b).symm
+  map_one' := LieType.Chevalley.HSL_one
+  map_mul' a b := (RankThree.PartOne.HSL_mul_HSL' a b).symm
 
 theorem hslHom_apply (ζ : Lˣ) : hslHom ζ = HSL ζ :=
   rfl
@@ -309,13 +282,6 @@ section PairGroup
 
 variable {τ : Tag} {L : Type} [Field L]
 
-
-theorem glMap_diagUnitOne' (Fr : L →+* L) (c : Lˣ) :
-    (Matrix.GeneralLinearGroup.map Fr : GL (Fin 2) L →* GL (Fin 2) L) (diagUnitOne c) =
-      diagUnitOne (Units.map Fr.toMonoidHom c) := by
-  apply Units.ext
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [Matrix.GeneralLinearGroup.map, coe_diagUnitOne]
 
 
 @[expose] noncomputable def pairElt (Fr : L →+* L) (β β' : Fin τ.rank → ℤ) (s : Lˣ)
@@ -342,7 +308,7 @@ theorem pairElt_fixed (Fr : L →+* L) (m : ModGL τ L) {β β' : Fin τ.rank �
       (m * rootSL2 τ L β (Matrix.SpecialLinearGroup.map Fr A) * m⁻¹) *
         (m * rootSL2 τ L β' (Matrix.SpecialLinearGroup.map Fr (conjSL (diagUnitOne s₁)
           (Matrix.SpecialLinearGroup.map Fr A))) * m⁻¹) := by group
-  rw [e, h₁, h₂, CFSG.RankThree.QuadraticSL2.map_conjSL, glMap_diagUnitOne', hFr2,
+  rw [e, h₁, h₂, CFSG.RankThree.QuadraticSL2.map_conjSL, RankThree.PartOne.KGD.glMap_diagUnitOne, hFr2,
     ← conjSL_mul, diagUnitOne_mul, hA]
   exact (hcomm _ _).symm.eq
 
@@ -440,7 +406,7 @@ theorem commute_rootRankOneGroup_of_pair [IsAlgClosed L] (hdeg : entryDegreeBoun
     intro c hc
     obtain ⟨c', -, rfl⟩ := Finset.mem_image.1 hc
     have h := hz (uSL c')
-    rwa [pairElt, sl2_map_uSL, hρ, hsecond, hρ', sl2_map_uSL, simpleRootSL2_uSL,
+    rwa [pairElt, E6GraphLevi.map_uSL, hρ, hsecond, hρ', E6GraphLevi.map_uSL, simpleRootSL2_uSL,
       simpleRootSL2_uSL, hFr] at h
   have hvy : ∀ t : L, Commute z (g * yUnit τ L j t * g⁻¹) := by
     refine commute_of_frob_pair_units hq (fun t => g * yUnit τ L j t * g⁻¹)
@@ -499,7 +465,7 @@ theorem exists_pairSL2_fixed [IsAlgClosed L] {K₂ : Type} [Field K₂] [Finite 
   · refine pairElt_fixed Fr m hcomm h₁ h₂ ?_
     rw [← hP]
     exact (hfix _).2 ⟨_, ⟨B, rfl⟩, rfl⟩
-  · rw [← hfix, hP, sl2_map_HSL, conjSL_diagUnitOne_HSL,
+  · rw [← hfix, hP, sl2_map_HSL, StandardType.SCFourCover.diagUnitOne_fix_HSL,
       units_map_eq_self_of_pow Nat.card_pos hFF hζ]
 
 theorem orderOf_pairElt_HSL {β β' : Fin τ.rank → ℤ} (hβ : IsRoot τ β) (hβ' : IsRoot τ β')
@@ -518,7 +484,7 @@ theorem orderOf_pairElt_HSL {β β' : Fin τ.rank → ℤ} (hβ : IsRoot τ β) 
   · have hv := congrArg (fun g : ModGL τ L =>
       (g : Module.End L (RootModule τ L)) (rootVec τ L β)) h1
     simp only [Units.val_one, one_apply_eq_self] at hv
-    rw [pairElt, Units.val_mul, mul_apply_eq_comp, sl2_map_HSL, conjSL_diagUnitOne_HSL,
+    rw [pairElt, Units.val_mul, mul_apply_eq_comp, sl2_map_HSL, StandardType.SCFourCover.diagUnitOne_fix_HSL,
       rootSL2_HSL_rootVec hβ' hβ, h0, mul_zero, Int.zero_ediv, zpow_zero, Units.val_one,
       one_smul, rootSL2_HSL_rootVec hβ hβ,
       Int.mul_ediv_cancel _ (iform_self_pos hβ.ne_zero).ne'] at hv
@@ -664,7 +630,7 @@ theorem subset_bigComponentSet_of_perfect (S : LangSetup τ L p) {D₁ : Subgrou
     rw [← hYp]
     exact Subgroup.commutator_mono (le_inf hXspan hYΓ) (le_inf hXspan hYΓ)
   have hRΓ : rationalComponent S.ρ S.Γ (rootCharHom a) i₀ ≤ S.Γ :=
-    (commutator_self_le_self _).trans inf_le_right
+    (Subgroup.commutator_le_self _).trans inf_le_right
   have : Finite (rationalComponent S.ρ S.Γ (rootCharHom a) i₀) :=
     Finite.of_injective (Subgroup.inclusion hRΓ) (Subgroup.inclusion_injective hRΓ)
   have hbig : ¬ Nat.Coprime p (Nat.card (rationalComponent S.ρ S.Γ (rootCharHom a) i₀)) := by

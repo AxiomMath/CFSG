@@ -37,21 +37,13 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec21.Hering233i
 
 variable {G : Type*} [Group G]
-
-private lemma conj_mem_of_mem_closure {S : Set G} {K : Subgroup G} {c : G}
-    (hS : ∀ s ∈ S, c * s * c⁻¹ ∈ K) {x : G} (hx : x ∈ Subgroup.closure S) :
-    c * x * c⁻¹ ∈ K := by
-  have h : Subgroup.closure S ≤ K.comap (MulEquiv.toMonoidHom (MulAut.conj c)) := by
-    rw [Subgroup.closure_le]
-    intro s hs
-    simpa [Subgroup.mem_comap, MulAut.conj_apply] using hS s hs
-  simpa [Subgroup.mem_comap, MulAut.conj_apply] using h hx
 
 theorem mem_normalizer_of_normalClosure {Y N : Subgroup G} (hNY : N ≤ Y)
     (hN : (N.subgroupOf Y).Normal) [IsSimpleGroup N] {b : G} (hbN : b ∈ N) (hb1 : b ≠ 1)

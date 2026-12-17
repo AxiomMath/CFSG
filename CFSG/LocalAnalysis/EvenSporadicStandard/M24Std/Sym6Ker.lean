@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.Sym6Act
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.QuadDataOmega
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.TransDataS24
 public import Certificates.Certificate24865
+import CFSG.Mathlib.Data.Nat.Init
+import Certificates.Kernel.M24QdQ.Check
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
 
 public section
 
@@ -15,13 +18,13 @@ open CFSG.Sporadic.Schreier CFSG.QuasithinUnique.Setup.X1 CFSG.Blueprint
 theorem tetSig_conj {g x : S24} (hx : x ∈ m24E1l)
     (hg : ∀ p : Fin 24, tetIdx ((g : Equiv.Perm (Fin 24)) p) = tetIdx p) :
     tetSig (g * x * g⁻¹) = tetSig x := by
-  obtain ⟨-, -, hall, -⟩ := Certificates.certificate24864
+  obtain ⟨-, -, hall, -⟩ := CertificateChecks.Batch24864.sym6PinData_0
   have key : ∀ i : Fin 6, (((g * x * g⁻¹ : S24) : Equiv.Perm (Fin 24)) (tetRep i) = tetRep i ↔
       (x : Equiv.Perm (Fin 24)) (tetRep i) = tetRep i) := by
     intro i
     have h1 : tetIdx (((g : Equiv.Perm (Fin 24)))⁻¹ (tetRep i)) = i := by
       have h2 := hg (((g : Equiv.Perm (Fin 24)))⁻¹ (tetRep i))
-      rw [perm_apply_inv, tetIdx_tetRep] at h2
+      rw [KC.LQT.PH.pAI24, tetIdx_tetRep] at h2
       exact h2.symm
     have h3 := hall x hx (((g : Equiv.Perm (Fin 24)))⁻¹ (tetRep i))
     rw [h1] at h3
@@ -39,7 +42,7 @@ theorem norm_of_mem_sxK0 {g : S24}
   have hω' : ∀ p : Fin 24, tetIdx (((qdOmega⁻¹ : S24) : Equiv.Perm (Fin 24)) p) = tetIdx p := by
     intro p
     have h := tetIdx_qdOmega (((qdOmega⁻¹ : S24) : Equiv.Perm (Fin 24)) p)
-    rw [Subgroup.coe_inv, perm_apply_inv] at h
+    rw [Subgroup.coe_inv, KC.LQT.PH.pAI24] at h
     rw [Subgroup.coe_inv]
     exact h.symm
   simp only [sxK0, List.mem_append, List.mem_map] at hg
@@ -53,15 +56,15 @@ theorem norm_of_mem_sxK0 {g : S24}
 theorem length_sxK0 : sxK0.length = 192 := by
   simp only [sxK0, List.length_append, List.length_map, m24_e1_check.1]
 
-theorem nodup_sxK0 : sxK0.Nodup := Certificates.certificate24864.2.2.2.2.2.2.2.2.2.1
+theorem nodup_sxK0 : sxK0.Nodup := CertificateChecks.Batch24864.sym6PinData_0.2.2.2.2.2.2.2.2.2.1
 
 theorem mem_sxK0_of_fix
     {g : S24} (hg : QdNorm g)
     (hfix : ∀ p : Fin 24, tetIdx ((g : Equiv.Perm (Fin 24)) p) = tetIdx p) : g ∈ sxK0 := by
-  obtain ⟨hQlist, hQmem, hQhom, hQinj, hQfx⟩ := Certificates.certificate24849
+  obtain ⟨hQlist, hQmem, hQhom, hQinj, hQfx⟩ := CertificateChecks.KernelM24QdQ.qdQData
   obtain ⟨-, -, -, hψ, -⟩ := Certificates.certificate24848
-  obtain ⟨-, -, -, -, hsig, -⟩ := Certificates.certificate24864
-  have henum := Certificates.certificate24865
+  obtain ⟨-, -, -, -, hsig, -⟩ := CertificateChecks.Batch24864.sym6PinData_0
+  have henum := CertificateChecks.Batch24865.sigEnum_0
   have hQ' : ∀ k < 64, ∀ j < 64, qdQ k = qdQ j → k = j := fun k hk j hj h =>
     hQinj k (List.mem_range.2 hk) j (List.mem_range.2 hj) h
   have hex : ∀ k, ∃ j, k < 64 → j < 64 ∧ g * qdQ k * g⁻¹ = qdQ j := by
@@ -75,8 +78,8 @@ theorem mem_sxK0_of_fix
     intro k hk j hj
     obtain ⟨hk1, hk2⟩ := hφ k hk
     obtain ⟨hj1, hj2⟩ := hφ j hj
-    obtain ⟨hkj1, hkj2⟩ := hφ (k ^^^ j) (qd_xor_lt_64 hk hj)
-    refine hQ' _ hkj1 _ (qd_xor_lt_64 hk1 hj1) ?_
+    obtain ⟨hkj1, hkj2⟩ := hφ (k ^^^ j) (Certificates.Kernel.RouteCK.xor_lt64 hk hj)
+    refine hQ' _ hkj1 _ (Certificates.Kernel.RouteCK.xor_lt64 hk1 hj1) ?_
     calc qdQ (φ (k ^^^ j)) = g * qdQ (k ^^^ j) * g⁻¹ := hkj2.symm
       _ = g * (qdQ k * qdQ j) * g⁻¹ := by
         rw [hQhom k (List.mem_range.2 hk) j (List.mem_range.2 hj)]

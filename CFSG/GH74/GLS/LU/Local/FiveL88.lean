@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.LU.Local.FiveL88g
 public import CFSG.GH74.GLS.LU.Local.FiveE31
 public import CFSG.GH74.GLS.LU.Local.FiveGasch
 public import CFSG.GH74.GLS.LU.Local.FiveL88f
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 

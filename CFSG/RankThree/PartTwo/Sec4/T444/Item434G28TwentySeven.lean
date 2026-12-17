@@ -106,7 +106,7 @@ theorem false_of_g28_twentySeven {G : Type} [Group G] [Finite G] {A M Q : Subgro
     fun E _ _ _ π hπ hC hodd => CFSG.SectionRank.g2_even_perfect_odd_cover_trivial hS π hπ hC hodd
   obtain ⟨-, K, _, _, hK, ⟨e₁⟩⟩ := hS
   have hK8 : Nat.card K = 8 := by rw [hK]; norm_num
-  have : CharP K 2 := CFSG.Quasithin.B42G2Id.charP_two_of_card hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   obtain ⟨M'⟩ := Item434G28.exists_model (K := K) hK8
   have hZK := CFSG.LieType.Chevalley.center_adjointGroup_eq_bot (τ := .G2) (K := K)
   let eC : AdjointQuotient .G2 K ≃* adjointGroup .G2 K :=

@@ -3,6 +3,7 @@ module
 public import CFSG.GroupTheory.GL52.SylowTools
 public import CFSG.GroupTheory.GL52.Simple
 public import Mathlib.Tactic.NormNum.Prime
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public noncomputable section
 
@@ -158,7 +159,7 @@ theorem syl5_phi_mem_normalizer :
   have h := syl5_phi_pow_mul.1
   simp only [pow_one] at h
   have e : phi5 * eps5 * phi5⁻¹ = eps5 ^ 2 := by rw [h, mul_inv_cancel_right]
-  exact mem_normalizer_zpowers_of_conj_mem (e ▸ Subgroup.pow_mem _ (Subgroup.mem_zpowers eps5) 2)
+  exact mem_normalizer_zpowers_of_mem (e ▸ Subgroup.pow_mem _ (Subgroup.mem_zpowers eps5) 2)
 
 theorem syl5_cover {g : G52} (hg : g ∈ Subgroup.normalizer (Subgroup.zpowers eps5 : Set G52)) :
     ∃ j < 4, (phi5 ^ j)⁻¹ * g ∈ Subgroup.zpowers gamma5 := by
@@ -203,7 +204,7 @@ theorem syl5_card_normalizer :
     Nat.card (Subgroup.normalizer (Subgroup.zpowers eps5 : Set G52)) = 60 := by
   have hCN : Subgroup.zpowers gamma5 ≤ Subgroup.normalizer (Subgroup.zpowers eps5 : Set G52) := by
     rw [Subgroup.zpowers_le]
-    refine mem_normalizer_zpowers_of_conj_mem ?_
+    refine mem_normalizer_zpowers_of_mem ?_
     have hc : gamma5 ∈ Subgroup.centralizer {eps5} := by
       rw [syl5_centralizer_eq]
       exact Subgroup.mem_zpowers gamma5
@@ -222,10 +223,10 @@ theorem syl5_structure (F : Sylow 5 G52) :
     Nat.card (Subgroup.normalizer (F : Set G52)) = 60 := by
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   obtain ⟨Q, hQ⟩ := exists_sylow_eq_of_card syl5_card_zpowers syl5_card_sylow
-  obtain ⟨c, hc⟩ := exists_eq_map_conj_sylow Q F
+  obtain ⟨c, hc⟩ := sylow_eq_map_conj Q F
   rw [hQ] at hc
   have hF : ((F : Set G52)) = ((F : Subgroup G52) : Set G52) := rfl
-  rw [hF, hc, normalizer_map_conj, centralizer_map_conj, syl5_centralizer_zpowers]
+  rw [hF, hc, AGLEmbeddingD2.normalizer_map_conj, centralizer_map_conj, syl5_centralizer_zpowers]
   have hinj : Function.Injective (MulAut.conj c).toMonoidHom := (MulAut.conj c).injective
   refine ⟨?_, ?_, ?_⟩
   · exact isCyclic_of_surjective (Subgroup.equivMapOfInjective _ _ hinj).toMonoidHom

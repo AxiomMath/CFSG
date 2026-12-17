@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.SteinbergSFSingleCommFieldFusionBridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -111,9 +114,9 @@ theorem sixFF_ff8_factor4 (hS : SCSetting L K n φ t i) (hH : SixHConclusion φ 
       _ = (w φ i)⁻¹ * ((w φ i * u * (w φ i)⁻¹) * (w φ i * y * (w φ i)⁻¹)) * w φ i := by rw [hc]
       _ = u * y := by group
   have hY₂NY₁ : Y₂ ≤ normalizer (Y₁ : Set G) := fun y hy =>
-    ffTorus_mem_normalizer_of_commute (fun u hu => hYY y hy u hu)
+    normalizer_of_commute (fun u hu => hYY y hy u hu)
   have hY₂NC₁ : Y₂ ≤ normalizer ((Mc φ t i ⊔ Y₁ : Subgroup G) : Set G) :=
-    ffTorus_le_normalizer_sup hY₂NM hY₂NY₁
+    Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hY₂NM hY₂NY₁
   have hC₁Y₂ : (Mc φ t i ⊔ Y₁) ⊓ Y₂ = Y₁ := by
     apply le_antisymm
     · intro z hz
@@ -132,13 +135,13 @@ theorem sixFF_ff8_factor4 (hS : SCSetting L K n φ t i) (hH : SixHConclusion φ 
     · exact le_inf le_sup_right hY₁Y₂
   have hμ'M : ∀ l, μ' l ∈ normalizer (Mc φ t i : Set G) := fun l => hH.normal_M.2.2 (hμ'J l)
   have hμ'Y₁ : ∀ l, μ' l ∈ normalizer (Y₁ : Set G) := fun l =>
-    ffTorus_normalizer_map_conj (ffLayer_U_normalizer φ i.swap hμ l) (w φ i)⁻¹
+    conj_mem_normalizer_map (ffLayer_U_normalizer φ i.swap hμ l) (w φ i)⁻¹
   have hμ'Y₂ : ∀ l, μ' l ∈ normalizer (Y₂ : Set G) := fun l =>
-    ffTorus_normalizer_map_conj (X := Wk φ t i.swap)
+    conj_mem_normalizer_map (X := Wk φ t i.swap)
       (ffTorus_normalizer_of_conj (hμJ l)
         (fun g hg x hx => FullCenterTorus.conj_torus_mem_W hFC i.swap hg hx)) (w φ i)⁻¹
   have hμ'C₁ : ∀ l, μ' l ∈ normalizer ((Mc φ t i ⊔ Y₁ : Subgroup G) : Set G) := fun l =>
-    ffTorus_le_normalizer_sup (zpowers_le.mpr (hμ'M l)) (zpowers_le.mpr (hμ'Y₁ l))
+    Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 (zpowers_le.mpr (hμ'M l)) (zpowers_le.mpr (hμ'Y₁ l))
       (mem_zpowers _)
   obtain ⟨cY₁, hcY₁⟩ : ∃ c : G → K, ScalarLayer μ' Y₁ ⊥ c := ⟨_, h₁'⟩
   obtain ⟨cY₂, hcY₂⟩ : ∃ c : G → K, ScalarLayer μ' Y₂ Y₁ c := ⟨_, hW'⟩
@@ -158,7 +161,7 @@ theorem sixFF_ff8_factor4 (hS : SCSetting L K n φ t i) (hH : SixHConclusion φ 
       (sup_le le_sup_left (hY₁Y₂.trans (hY₂M.trans le_sup_right))) (hY₂M.trans le_sup_right)
       (fun x hx => ?_) (fun y hy m hm => ?_) hμ'C₁ hμ'Y₂ ?_
     · obtain ⟨m, hm, y, hy, rfl⟩ := hMhatDec x hx
-      exact ⟨m, mem_sup_left hm, y, hy, rfl⟩
+      exact ⟨m, Subgroup.mem_sup_left hm, y, hy, rfl⟩
     · exact (mem_normalizer_iff.mp (hY₂NC₁ hy) m).mp hm
     · rw [hC₁Y₂]
       exact hcY₂

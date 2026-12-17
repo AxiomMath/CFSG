@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Final.ModelIVKGen
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -114,12 +115,6 @@ theorem det_unit_cases {g : GL (Fin 2) F}
 theorem dd_mul (g h : GL (Fin 2) F) : dd (g * h) = dd g * dd h := by
   rw [dd, dd, dd, map_mul, dgen_mul, one_mul]
 
-theorem dgen_one_one : (dgen (1 : Fˣ) 1 : GL (Fin 2) F) = 1 := by
-  apply Units.ext
-  rw [coe_dgen]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp
-
 theorem dgen_one_neg_one : (dgen (1 : Fˣ) (-1) : GL (Fin 2) F) = dRefl F := by
   apply Units.ext
   rw [coe_dgen, coe_dRefl]
@@ -206,7 +201,7 @@ theorem Theta_mem_zpowers_iff (M : ModelData F) (hd : dRefl F ∈ M.U2) (g : ↥
     Theta M hd g ∈ zpowers (yP M) ↔ (g : GL (Fin 2) F) = 1 ∨ (g : GL (Fin 2) F) = -1 := by
   constructor
   · intro h
-    rcases mem_zpowers_of_sq_one (yP_sq M) h with h1 | h1
+    rcases mem_zpowers_involution (yP_sq M) h with h1 | h1
     · left
       have := Theta_injective M hd (h1.trans (map_one _).symm)
       rw [this]; rfl

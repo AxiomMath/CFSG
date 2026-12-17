@@ -45,12 +45,6 @@ theorem f2_eq_zero_or_one (x : ZMod 2) : f2 K x = 0 ∨ f2 K x = 1 := by
   · right
     exact map_one _
 
-theorem det_eq_one_zmod_two {ι : Type} [Fintype ι] [DecidableEq ι] (g : GL ι (ZMod 2)) :
-    (g : Matrix ι ι (ZMod 2)).det = 1 := by
-  have h : ∀ u : (ZMod 2)ˣ, u = 1 := by decide
-  have := congrArg Units.val (h (Matrix.GeneralLinearGroup.det g))
-  simpa using this
-
 end Field
 
 theorem witness_projSp {K : Type} [Field K] [CharP K 2] [Finite K] {n : ℕ} (hn : 3 ≤ n) :
@@ -152,7 +146,7 @@ variable {F : Type} [Field F] [CharP F 2] [Finite F]
       coe_extGL, det_extMat]
     show (RingHom.mapMatrix (f2 F) ((g : GL (Fin 3 ⊕ Fin 3) (ZMod 2)) :
       Matrix (Fin 3 ⊕ Fin 3) (Fin 3 ⊕ Fin 3) (ZMod 2))).det = 1
-    rw [← RingHom.map_det, det_eq_one_zmod_two, map_one]
+    rw [← RingHom.map_det, det_GL, map_one]
 
 omit [Finite F] in
 theorem spSL_injective (m : ℕ) : Function.Injective (spSL (F := F) m) := by
@@ -305,7 +299,7 @@ theorem witness_projSU {f : ℕ} (hf : 1 ≤ f) (hL : Nat.card L = (2 ^ f) ^ 2) 
   have hq2 : 2 ≤ 2 ^ f := Nat.le_self_pow (by omega) 2
   obtain ⟨ν', hν'⟩ :=
     CFSG.LocalAnalysis.RankThreeTheoremC.WeakClosureThree.exists_orderOf_eq_of_dvd_card_sub_one
-      (F := L) (d := 2 ^ f + 1) (by
+      (K := L) (d := 2 ^ f + 1) (by
         rw [hL, show (2 ^ f) ^ 2 - 1 = (2 ^ f) ^ 2 - 1 ^ 2 by norm_num, Nat.pow_two_sub_pow_two]
         exact dvd_mul_right _ _)
   set ν : L := (ν' : L)
@@ -345,7 +339,7 @@ theorem witness_projSU {f : ℕ} (hf : 1 ≤ f) (hL : Nat.card L = (2 ^ f) ^ 2) 
         Matrix.det_one, one_mul]
       show (RingHom.mapMatrix (f2 L) ((g : GL (Fin 3 ⊕ Fin 3) (ZMod 2)) :
         Matrix (Fin 3 ⊕ Fin 3) (Fin 3 ⊕ Fin 3) (ZMod 2))).det = 1
-      rw [← RingHom.map_det, det_eq_one_zmod_two, map_one]
+      rw [← RingHom.map_det, det_GL, map_one]
     · have hmap : ∀ M : Matrix (Fin (6 + m)) (Fin (6 + m)) L, M.map (· ^ 2 ^ f) = M.map φ :=
         fun M => by ext; simp [hφ]
       rw [hmap, hcoe, extMat_map, extMat_transpose, ← extMat_mul,

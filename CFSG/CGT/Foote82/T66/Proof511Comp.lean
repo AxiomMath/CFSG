@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81X10RecCh
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentZ2A7
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit415K2
 public import CFSG.GH74.E2.ComponentsShape
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -22,7 +24,7 @@ theorem simple_nonab_of_mulEquiv {M S : Type*} [Group M] [Group S] [IsSimpleGrou
   have hnab' : ∃ a b : M, a * b ≠ b * a := by
     obtain ⟨a, b, hab⟩ := hnab
     exact ⟨e.symm a, e.symm b, fun h => hab (e.symm.injective (by rw [map_mul, map_mul, h]))⟩
-  exact ⟨inferInstance, hnab', center_eq_bot_of_simple hnab'⟩
+  exact ⟨inferInstance, hnab', GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab'⟩
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -57,7 +59,7 @@ theorem psl4_card (h6 : Nonempty (↥L ≃* alternatingGroup (Fin 6))) {p f : �
   classical
   have : (generalizedFitting H).Normal := LocalCores.generalized_fitting_characteristic.2
   obtain ⟨⟨-, he, -⟩, k, _, _, hk, ⟨φ₀⟩⟩ :=
-    CFSG.GH74.statedClassicalModel_of_lieModel (by norm_num) hL
+    LieModel.statedClassicalModel_of_ne_zero (by norm_num) hL
   let φ : ↥(generalizedFitting H) ≃* LinearFlag.projectiveSL 4 k :=
     φ₀.trans ((projectiveSpecialLinearGroupEquivStatedProj 4 k).symm.trans
       (LinearCover.projectiveSpecialLinearEquivProjectiveSL 4 k))
@@ -84,7 +86,7 @@ theorem psu4_card (h6 : Nonempty (↥L ≃* alternatingGroup (Fin 6))) {p f : �
   have : (generalizedFitting H).Normal := LocalCores.generalized_fitting_characteristic.2
   have := r.simple
   obtain ⟨⟨-, he, -⟩, K, _, _, hK, ⟨φ₀⟩⟩ :=
-    CFSG.GH74.statedClassicalModel_of_lieModel (by norm_num) hL
+    LieModel.statedClassicalModel_of_ne_zero (by norm_num) hL
   have hud : UnitaryFieldData p f K := ⟨hp, he, by rw [hK, ← pow_mul, mul_comm]⟩
   obtain ⟨hs, -, hZP⟩ := simple_nonab_of_mulEquiv r.nonab φ₀.symm
   obtain ⟨ρ, hinj, hρW, -, -⟩ :=

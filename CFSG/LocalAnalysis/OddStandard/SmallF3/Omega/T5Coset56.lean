@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.T5CoverModel
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.T5CoverActConv
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.T5CosetOmega
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.T5LiftConj
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -15,15 +16,11 @@ namespace CFSG.OddStandard.SmallF3.Omega
 
 open Subgroup CFSG.Blueprint
 
-private theorem mul_self_eq_one_of_orderOf_eq_two' {A : Type*} [Group A] {a : A}
-    (h : orderOf a = 2) : a * a = 1 := by
-  rw [← pow_two, ← h, pow_orderOf_eq_one]
-
 theorem asc82Coset56_of (hS : Asc82SchurU43) : Asc82Coset56 := by
   intro G _ _ L hL t ht ht2 b e hb2 he2 hInd hue
   obtain ⟨u, huL, hue⟩ := hue
-  have hb2' : b * b = 1 := mul_self_eq_one_of_orderOf_eq_two' hb2
-  have he2' : e * e = 1 := mul_self_eq_one_of_orderOf_eq_two' he2
+  have hb2' : b * b = 1 := mul_self_of_orderOf_eq_two hb2
+  have he2' : e * e = 1 := mul_self_of_orderOf_eq_two he2
   obtain ⟨α, V, i1, i2, i3, Q, hQ, e₀, x, hdim, hsgn, hind, hsim⟩ := hInd
   let := i1
   let := i2

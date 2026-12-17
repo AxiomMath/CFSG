@@ -30,6 +30,7 @@ import CFSG.LocalAnalysis.StandardType.GGTableBTransport
 import CFSG.LocalAnalysis.StandardType.GGTableBTwE6Dvd
 import CFSG.LocalAnalysis.StandardType.KGLangTorusDatumOfModels
 import CFSG.LocalAnalysis.StandardType.Marking
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
 
 public section
 
@@ -37,11 +38,6 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.LieType.AlgebraicGroups CFSG.HardMathSupport.C14Exc
-
-private theorem kgLangS1EModelTwE6Aux_nonabelian {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : ∃ a b : A, a * b ≠ b * a) : ∃ a b : B, a * b ≠ b * a := by
-  obtain ⟨a, b, hab⟩ := h
-  exact ⟨e a, e b, fun h' => hab (e.injective (by rw [map_mul, map_mul, h']))⟩
 
 private theorem kgLangS1EModelTwE6Aux_conj {R Γ : Type} [Group R] [Group Γ] (ρ : R →* Γ)
     (hρ : Function.Injective ρ) (g : Γ) (C : Subgroup R) (S : Subgroup Γ)
@@ -80,67 +76,6 @@ private theorem kgLangS1EModelTwE6Aux_base
   subst hfix
   exact ⟨H.equivMapOfInjective (baseChangeGL ι) (baseChangeGL_injective ι),
     fun y => Subgroup.coe_equivMapOfInjective_apply _ _ _ y⟩
-
-private theorem kgLangS1EModelTwE6Aux_quot {K R : Type} [Group K] [Group R]
-    (θ : K ⧸ Subgroup.center K ≃* R) (J₀ : Subgroup K) (C : Subgroup R)
-    (h1 : ∀ j ∈ J₀, θ (QuotientGroup.mk j) ∈ C)
-    (h2 : ∀ r ∈ C, ∃ j ∈ J₀, θ (QuotientGroup.mk j) = r)
-    (h3 : ∀ j ∈ J₀, θ (QuotientGroup.mk j) = 1 ↔ ∀ j' ∈ J₀, j * j' = j' * j) :
-    ∃ q : (↥J₀ ⧸ Subgroup.center ↥J₀) ≃* ↥C,
-      ∀ j : ↥J₀, (q (QuotientGroup.mk j) : R) = θ (QuotientGroup.mk (j : K)) := by
-  let fbase : ↥J₀ →* ↥C :=
-    { toFun := fun j => ⟨θ (QuotientGroup.mk (j : K)), h1 (j : K) j.2⟩
-      map_one' := Subtype.ext (by simp)
-      map_mul' := fun a b => Subtype.ext (by simp [map_mul]) }
-  have hsurj : Function.Surjective fbase := by
-    intro c
-    obtain ⟨j, hj, hjc⟩ := h2 (c : R) c.2
-    exact ⟨⟨j, hj⟩, Subtype.ext hjc⟩
-  have hker : fbase.ker = Subgroup.center ↥J₀ := by
-    ext x
-    rw [MonoidHom.mem_ker, Subgroup.mem_center_iff]
-    constructor
-    · intro hx g
-      have hx1 : θ (QuotientGroup.mk (x : K)) = 1 := congrArg Subtype.val hx
-      exact Subtype.ext ((h3 (x : K) x.2).mp hx1 (g : K) g.2).symm
-    · intro hx
-      apply Subtype.ext
-      show θ (QuotientGroup.mk (x : K)) = 1
-      exact (h3 (x : K) x.2).mpr (fun j' hj' =>
-        (congrArg Subtype.val (hx ⟨j', hj'⟩)).symm)
-  let qhom : (↥J₀ ⧸ Subgroup.center ↥J₀) →* ↥C :=
-    QuotientGroup.lift (Subgroup.center ↥J₀) fbase (le_of_eq hker.symm)
-  have hqhom_mk : ∀ j : ↥J₀, qhom (QuotientGroup.mk j) = fbase j := by
-    intro j
-    rw [QuotientGroup.lift_mk]
-  have hqker : qhom.ker = ⊥ := by
-    ext a
-    rw [Subgroup.mem_bot]
-    obtain ⟨j, rfl⟩ := QuotientGroup.mk_surjective a
-    rw [MonoidHom.mem_ker, hqhom_mk j, QuotientGroup.eq_one_iff, Subgroup.mem_center_iff]
-    constructor
-    · intro hfj g
-      have hx1 : θ (QuotientGroup.mk (j : K)) = 1 := congrArg Subtype.val hfj
-      exact Subtype.ext ((h3 (j : K) j.2).mp hx1 (g : K) g.2).symm
-    · intro hj
-      apply Subtype.ext
-      show θ (QuotientGroup.mk (j : K)) = 1
-      exact (h3 (j : K) j.2).mpr (fun j' hj' =>
-        (congrArg Subtype.val (hj ⟨j', hj'⟩)).symm)
-  have hqinj : Function.Injective qhom := by
-    intro a b hab
-    have h1 : a⁻¹ * b ∈ qhom.ker := by
-      rw [MonoidHom.mem_ker, map_mul, map_inv, hab, inv_mul_cancel]
-    rw [hqker, Subgroup.mem_bot] at h1
-    have h2 : b = a := by simpa using congrArg (fun x => a * x) h1
-    exact h2.symm
-  have hqsurj : Function.Surjective qhom := by
-    intro c
-    obtain ⟨j, hj⟩ := hsurj c
-    exact ⟨QuotientGroup.mk j, by rw [hqhom_mk j, hj]⟩
-  refine ⟨MulEquiv.ofBijective qhom ⟨hqinj, hqsurj⟩, fun j => ?_⟩
-  have h := congrArg Subtype.val (hqhom_mk j)
-  exact h
 
 theorem kgLangS1E_J0_model_twE6
     {n : ℕ} (hn : 1 ≤ n) (heven : Even n) {K₁ : Type} [Field K₁] [Finite K₁]
@@ -294,10 +229,10 @@ theorem kgLangS1E_J0_model_twE6
     have : IsSimpleGroup ↥(graphFixedRootGroup TwistTag.E6 k σ.toRingHom) := hsimple_graph
     exact eC.isSimpleGroup
   have hCna : ∃ a b : ↥C, a * b ≠ b * a :=
-    kgLangS1EModelTwE6Aux_nonabelian eC.symm hna_graph
+    exists_noncomm_of_mulEquiv' eC.symm hna_graph
   obtain ⟨hcov1, hcov2, hcov3, hcov4⟩ :=
     kgLangS1E_component_cover (p := 3) (by norm_num) θ hZ hξp3 hCs hCna hJ₀
-  obtain ⟨qiso, hqiso⟩ := kgLangS1EModelTwE6Aux_quot θ J₀ C hcov1 hcov2 hcov3
+  obtain ⟨qiso, hqiso⟩ := kgLangS1EModelDerivedAux_quot θ J₀ C hcov1 hcov2 hcov3
   let ψ : (↥J₀ ⧸ Subgroup.center ↥J₀) ≃*
       ↥(graphFixedRootGroup TwistTag.E6 k σ.toRingHom) := qiso.trans eC
   have hbase_ψ : ∀ j : ↥J₀,

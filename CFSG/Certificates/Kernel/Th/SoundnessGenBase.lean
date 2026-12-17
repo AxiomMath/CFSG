@@ -25,7 +25,6 @@ import CFSG.Certificates.Kernel.Th.Spec.SylowAsm
 import CFSG.Certificates.Kernel.Th.Spec.SylowOrbitBase
 import CFSG.Certificates.Kernel.Th.Spec.DceStrMain
 import CFSG.Certificates.Kernel.Th.Spec.Sylow2Base
-import all CFSG.Sporadic.Th.Max3.AllConjBase
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
 import all CFSG.Sporadic.Bridge.Common
 public import CFSG.Certificates.Kernel.Th.S.HswTC

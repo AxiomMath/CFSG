@@ -4,7 +4,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HypOne.Generic
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HypOne.Rows
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HypOne.Fours
 public import CFSG.LocalAnalysis.ComponentClassification.J2CoverKernelCentralizers
-public import Certificates.Certificate24273
+import Certificates.Kernel.J2HypOne.Final
+public import CFSG.LocalAnalysis.EvenSporadicStandard.HypOne.J2Inputs
 
 public section
 
@@ -24,7 +25,7 @@ theorem hypothesisOne_P :
 theorem hasElemAbelianEight_P :
     HasElemAbelianEight P := by
   have hn : (315 : ℕ) < 2 ^ 32 := by norm_num
-  have h := Certificates.certificate24273.1
+  have h := CertificateChecks.KernelJ2HypOne.facts.1
   simp only [e8Data, Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨hi1, hi2⟩, hi3⟩, hm1⟩, hm2⟩, hm3⟩, h8⟩ := h
   have r1 := (CFSG.Monster.B.Co2.rep_permOfArr hi1).1
@@ -42,7 +43,7 @@ theorem foursGroupCondition_P :
   have hn : (315 : ℕ) < 2 ^ 32 := by norm_num
   obtain ⟨-, -, hcover, -⟩ :=
     ctss_j2_automorphism_involution_centralizers_exclude_small_normal_four_groups
-  have hdata := Certificates.certificate24273.2
+  have hdata := CertificateChecks.KernelJ2HypOne.facts.2
   simp only [foursData, Bool.and_eq_true] at hdata
   obtain ⟨⟨hinv, hLP⟩, hord⟩ := hdata
   have hcenter : Subgroup.center P = ⊥ := center_P

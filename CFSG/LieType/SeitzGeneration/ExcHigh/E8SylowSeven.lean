@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Lang.AnisoE8.D8Conj
 public import CFSG.Sporadic.He.Setup
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -23,17 +24,11 @@ theorem factorization_pow_two_mul_sub_one_seven {q : ℕ} (hq : 7 ∣ q + 1) {k 
     have h1 : q ^ 2 - 1 = (q - 1) * (q + 1) := by
       zify [(by omega : 1 ≤ q), Nat.one_le_pow 2 q (by omega)]
       ring
-    rw [h1, Nat.factorization_mul (by omega) (by omega), Finsupp.add_apply,
+    rw [h1, Nat.factorization_mul (by omega) (by omega), add_apply,
       Nat.factorization_eq_zero_of_not_dvd (by omega : ¬ 7 ∣ q - 1), zero_add]
   have h := ordProj_pow_sub_one_of_dvd (by norm_num) (by norm_num) (by omega) (by omega) hord hk
   rw [hsq, ← pow_add] at h
   exact Nat.pow_right_injective (by norm_num) h
-
-private theorem prod_pow_two_mul_sub_one_ne_zero {q : ℕ} (hq : 2 ≤ q) {ks : List ℕ}
-    (hks : ∀ k ∈ ks, k ≠ 0) : (ks.map fun k => q ^ (2 * k) - 1).prod ≠ 0 :=
-  List.prod_ne_zero fun h => by
-    obtain ⟨k, hk, hk0⟩ := List.mem_map.1 h
-    exact Nat.sub_ne_zero_of_lt (Nat.one_lt_pow (by have := hks k hk; omega) (by omega)) hk0
 
 private theorem factorization_prod_pow_two_mul_sub_one_seven {q : ℕ} (hq : 7 ∣ q + 1)
     (ks : List ℕ) (hks : ∀ k ∈ ks, k ≠ 0 ∧ ¬ 7 ∣ k) :
@@ -47,7 +42,7 @@ private theorem factorization_prod_pow_two_mul_sub_one_seven {q : ℕ} (hq : 7 �
     rw [List.map_cons, List.prod_cons,
       Nat.factorization_mul (Nat.sub_ne_zero_of_lt (Nat.one_lt_pow (by omega) (by omega)))
         (prod_pow_two_mul_sub_one_ne_zero (by omega) fun j hj => (hks' j hj).1),
-      Finsupp.add_apply, factorization_pow_two_mul_sub_one_seven hq hk0,
+      add_apply, factorization_pow_two_mul_sub_one_seven hq hk0,
       Nat.factorization_eq_zero_of_not_dvd hk7, ih hks', List.length_cons]
     ring
 
@@ -62,8 +57,8 @@ private theorem factorization_pow_mul_prod_mul_seven {q : ℕ} (hq : 7 ∣ q + 1
     rwa [Nat.Prime.factorization_self (by norm_num)] at h
   rw [Nat.factorization_mul (mul_ne_zero ha hP)
       (Nat.sub_ne_zero_of_lt (Nat.one_lt_pow (by norm_num) (by omega))),
-    Nat.factorization_mul ha hP, Finsupp.add_apply, Finsupp.add_apply, Nat.factorization_pow,
-    Finsupp.smul_apply, Nat.factorization_eq_zero_of_not_dvd (by omega : ¬ 7 ∣ q), smul_zero,
+    Nat.factorization_mul ha hP, add_apply, add_apply, Nat.factorization_pow,
+    smul_apply, Nat.factorization_eq_zero_of_not_dvd (by omega : ¬ 7 ∣ q), smul_zero,
     zero_add, factorization_prod_pow_two_mul_sub_one_seven hq ks hks, h14]
   ring
 

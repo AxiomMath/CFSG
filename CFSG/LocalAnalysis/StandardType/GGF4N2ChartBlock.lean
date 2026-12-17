@@ -25,7 +25,7 @@ structure SuppTwo (u₁ u₂ : SL6) : Prop where
 
 theorem mem_fixSp_iff {g : SL6} {v : V6} :
     v ∈ fixSp g ↔ (g : Matrix (Fin 6) (Fin 6) F4) *ᵥ v = v := by
-  rw [fixSp, LinearMap.mem_ker, LinearMap.sub_apply, Matrix.toLin'_apply, LinearMap.id_apply,
+  rw [fixSp, LinearMap.mem_ker, LinearMap.sub_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, LinearMap.id_apply,
     sub_eq_zero]
 
 theorem mulVec_pow_of_mem_fixSp {g : SL6} {v : V6} (hv : v ∈ fixSp g) (k : ℕ) :
@@ -309,7 +309,7 @@ theorem sl2Block_fix {g : SL6} (hg : g ∈ sl2Block (u₁ ^ r * u₂ ^ k) (quadO
     rw [he, quadOm_natDegree] at h1
     norm_num at h1
   have := htriv (X - 1) hX.1 hne w (hX.2 hw)
-  rwa [coe_slGL, Matrix.toLin'_apply] at this
+  rwa [coe_slGL, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at this
 
 theorem sl2Block_mem_sup {g : SL6} (hg : g ∈ sl2Block (u₁ ^ r * u₂ ^ k) (quadOm ω)) {v : V6}
     (hv : v ∈ suppSp u₁ ⊔ suppSp u₂) :

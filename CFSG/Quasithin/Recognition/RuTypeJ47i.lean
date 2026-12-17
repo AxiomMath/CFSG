@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Recognition.RuTypeJ47h
 public import CFSG.Quasithin.Recognition.RuTypeJ47c
 public import CFSG.Quasithin.Recognition.RuTypeJ47g
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -98,7 +100,7 @@ theorem nonempty_fives :
     mem_P5c_of_pow_five hb''H hb''5 (by rw [hg]; exact (comm_b_P5 hbtP).symm) C.b_pow_five
   have hcb := comm_mem_P5c hb''H hb''5 hbu'P hbP
   rw [hg] at hcb
-  obtain ⟨m, hm⟩ := exists_pow_of_mem_zpowers hcb
+  obtain ⟨m, hm⟩ := exists_pow_eq_of_mem_zpowers hcb
   have hbbt : C.b * bt = bt * C.b := (comm_b_P5 hbtP).symm
   have hconj : bu' * C.b * bu'⁻¹ = C.b * bt ^ m := by
     have hcm : Commute C.b (bt ^ m) := (Commute.pow_right hbbt m)
@@ -219,7 +221,7 @@ theorem bu_comm_b : D.bu * C.b = C.b * D.bu := comm_b_P5 D.bu_mem
 
 theorem exists_bu_conj_bt : ∃ l : ℕ, D.bu * D.bt * D.bu⁻¹ = D.bt * C.b ^ l ∧
     (l : ZMod 5) ≠ 0 := by
-  obtain ⟨l, hl⟩ := exists_pow_of_mem_zpowers D.comm_bu_bt
+  obtain ⟨l, hl⟩ := exists_pow_eq_of_mem_zpowers D.comm_bu_bt
   refine ⟨l, ?_, zmod_ne_zero_of_pow_ne_one C.orderOf_b (by rw [hl]; exact D.comm_bu_bt_ne)⟩
   have hc : Commute (C.b ^ l) D.bt := Commute.pow_left (show Commute C.b D.bt from D.b_comm_bt) l
   calc D.bu * D.bt * D.bu⁻¹ = (D.bu * D.bt * D.bu⁻¹ * D.bt⁻¹) * D.bt := by group
@@ -238,7 +240,7 @@ theorem not_powOfG_bu : ¬ PowOfG (C.rhoU D.bu) (C.rhoU D.bu') := by
   set x := D.bu * D.bu' ^ k with hx
   have hxu : x * C.u = C.u * x := C.comm_u_mul D.bu_comm (C.comm_u_pow D.bu'_comm k)
   have hxbt : x * D.bt * x⁻¹ = D.bt * C.b ^ l := by
-    have h1 := conj_pow_of_conj_eq hbu'bt k
+    have h1 := pow_conj_fix hbu'bt k
     calc x * D.bt * x⁻¹ = D.bu * (D.bu' ^ k * D.bt * (D.bu' ^ k)⁻¹) * D.bu⁻¹ := by
           rw [hx]; group
       _ = D.bt * C.b ^ l := by rw [h1, hl]
@@ -254,7 +256,7 @@ theorem not_powOfG_bu : ¬ PowOfG (C.rhoU D.bu) (C.rhoU D.bu') := by
     norm_num at h
     exact h
   have hx3 : x ^ 3 * D.bt * (x ^ 3)⁻¹ = D.bt := hk3c
-  have h3 := conj_pow_of_conj_eq hx3 3413
+  have h3 := pow_conj_fix hx3 3413
   have e : x ^ 10240 = (x ^ 3) ^ 3413 * x := by rw [← pow_mul, ← pow_succ]
   have h4 : x ^ 10240 * D.bt * (x ^ 10240)⁻¹ = x * D.bt * x⁻¹ := by
     rw [e]
@@ -264,7 +266,7 @@ theorem not_powOfG_bu : ¬ PowOfG (C.rhoU D.bu) (C.rhoU D.bu') := by
       _ = ((x ^ 3) ^ 3413 * D.bt * ((x ^ 3) ^ 3413)⁻¹) *
           ((x ^ 3) ^ 3413 * C.b ^ l * ((x ^ 3) ^ 3413)⁻¹) := by group
       _ = D.bt * C.b ^ l := by
-          rw [h3, ← conj_pow, conj_pow_of_conj_eq hk3b 3413]
+          rw [h3, ← conj_pow, pow_conj_fix hk3b 3413]
       _ = x * D.bt * x⁻¹ := hxbt.symm
   rw [hx10240, one_mul, inv_one, mul_one, hxbt] at h4
   apply hbl

@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.QTGen4.Recog.Ku.Parabolics
 public import CFSG.Quasithin.Recognition.HSTypeZQ
 public import CFSG.Quasithin.Background.FFC6P
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -156,7 +157,7 @@ theorem exists_complement_L2 (h : KuHyp G T M H P z)
     simp [hk1]
   · have hN : Kc ≤ Subgroup.normalizer ((kuA P H).subgroupOf Ψ.L2 : Set ↥Ψ.L2) := by
       rw [Subgroup.normalizer_eq_top]; exact le_top
-    have hp := card_sup_mul_card_inf_of_le_normalizer hN
+    have hp := card_sup_mul_card_inf_of_normalizes hN
     rw [sup_comm, hK2, inf_comm, hK1, Subgroup.card_top, Subgroup.card_bot, mul_one,
       h.card_L2 Ψ, hVc] at hp
     rw [Subgroup.card_map_of_injective Ψ.L2.subtype_injective]

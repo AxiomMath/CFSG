@@ -27,7 +27,7 @@ theorem oddNormal_comm_of_dichotomy {P : Subgroup K} (hP : IsElemAbelian 2 P)
         rwa [e] at h⟩
   let _ : MulDistribMulAction P N :=
     MulDistribMulAction.compHom N (N.normalizerMonoidHom.comp (Subgroup.inclusion hPN))
-  have : Fact (IsPGroup 2 P) := ⟨isPGroup_two_of_isElemAbelian hP⟩
+  have : Fact (IsPGroup 2 P) := ⟨Quasithin.G92.isPGroup_two_of_elem hP⟩
   let _ : CommGroup P :=
     { (inferInstance : Group P) with mul_comm := fun a b => hP.1.is_comm.comm a b }
   have hncyc : ¬ IsCyclic P := by

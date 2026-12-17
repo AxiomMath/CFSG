@@ -3,6 +3,8 @@ module
 public import CFSG.YGroups.Y443.CentralWord
 public import CFSG.YGroups.Y443.EvenPresentation
 public import CFSG.YGroups.Y433.Q343
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
@@ -138,14 +140,14 @@ theorem y443LetterOfGen_eq_three_iff {s : MonsterY443Gen} : y443LetterOfGen s = 
 theorem y443ZHom_comm
     (a : Multiplicative (ZMod 2)) (g : MonsterY443) :
     g * y443ZHom a = y443ZHom a * g := by
-  rcases Y443.z2_cases a with rfl | rfl
+  rcases zmodTwo_cases a with rfl | rfl
   · rw [y443ZHom_one, mul_one, one_mul]
   · rw [y443ZHom_ofAdd_one]
     exact y443Z_comm g
 
 theorem y443Parity_ZHom
     (a : Multiplicative (ZMod 2)) : y443Parity (y443ZHom a) = a := by
-  rcases Y443.z2_cases a with rfl | rfl
+  rcases zmodTwo_cases a with rfl | rfl
   · rw [y443ZHom_one, map_one]
   · rw [y443ZHom_ofAdd_one, y443Parity_Z]
 
@@ -169,7 +171,7 @@ theorem y443PiP_mem
   rw [y443_mem_derived_iff]
   show y443Parity (p * y443ZHom (y443Parity p)) = 1
   rw [map_mul, y443Parity_ZHom]
-  exact Y443.z2_mul_self' _
+  exact z2_mul_self _
 
 @[expose] noncomputable def y443Pi :
     MonsterY443 →* MonsterY443Derived :=
@@ -182,7 +184,7 @@ theorem y443Pi_coe_apply
 theorem y443_of_mul_Z_mem (s : MonsterY443Gen) :
     (PresentedGroup.of s : MonsterY443) * y443Z ∈ MonsterY443Derived := by
   rw [y443_mem_derived_iff, map_mul, y443Parity_of, y443Parity_Z]
-  exact Y443.z2_mul_self' _
+  exact z2_mul_self _
 
 @[expose] noncomputable def y443T (s : MonsterY443Gen) : MonsterY443Derived :=
   ⟨PresentedGroup.of s * y443Z, y443_of_mul_Z_mem s⟩
@@ -215,7 +217,7 @@ theorem ker_y443Pi :
   refine le_antisymm (fun p hp => ?_) ((Subgroup.zpowers_le).2 (MonoidHom.mem_ker.2 y443Pi_Z))
   have h := congrArg Subtype.val (MonoidHom.mem_ker.1 hp)
   rw [y443Pi_coe_apply] at h
-  rcases Y443.z2_cases (y443Parity p) with h1 | h1
+  rcases zmodTwo_cases (y443Parity p) with h1 | h1
   · rw [h1, y443ZHom_one, mul_one] at h
     rw [show p = 1 from h]
     exact Subgroup.one_mem _
@@ -549,7 +551,7 @@ theorem y443_triangle_map
 
 theorem y443_F0_mul_Z_mem : y443F0 * y443Z ∈ MonsterY443Derived := by
   rw [y443_mem_derived_iff, map_mul, y443Parity_F0, y443Parity_Z]
-  exact Y443.z2_mul_self' _
+  exact z2_mul_self _
 
 @[expose] noncomputable def y443C : MonsterY443Derived := ⟨y443F0 * y443Z, y443_F0_mul_Z_mem⟩
 
@@ -630,10 +632,10 @@ theorem y443TlHom_yGen
 theorem y443Tl_relators :
     ∀ w ∈ yRels 4 4 3, evalWord y443Tl w = 1 := by
   intro w hw
-  have h1 := Relabel.map_evalWord y443TlHom (yGen 4 4 3) w
+  have h1 := KC.B433Alt.omS_map_evalWord y443TlHom (yGen 4 4 3) w
   rw [evalWord_yGen_of_mem hw, map_one] at h1
   calc evalWord y443Tl w = evalWord (fun c => y443TlHom (yGen 4 4 3 c)) w :=
-        evalWord_congr fun c hc =>
+        KC.B433Alt.omS_evalWord_congr fun c hc =>
           (y443TlHom_yGen (show c < 12 from lt_ngen_of_mem_yRels hw c hc)).symm
     _ = 1 := h1.symm
 
@@ -656,7 +658,7 @@ theorem y443Tl_Q343_relators :
   have h4' : 4 ∉ w' := of_decide_eq_true h4
   rw [evalWord_map_letters]
   rw [← y443Tl_relators w' hw1]
-  exact evalWord_congr fun c hc => by
+  exact KC.B433Alt.omS_evalWord_congr fun c hc => by
     rw [shiftAt_three_delE1 (fun h => h4' (h ▸ hc))]
 
 theorem y443Tl_Q343_extra :

@@ -8,6 +8,8 @@ public import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.RankThree.PartOne.S15K.CentralCover
 public import CFSG.Monster.B.TwoA.Unitary.Orbit1408Points
 public import CFSG.Monster.B.TwoA.Unitary.Semilinear
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.Tactic.Determinant.Bird.Meta
 
 public section
 
@@ -58,7 +60,7 @@ theorem uni_kappa {K : Type} [Field K] {n : ℕ} {d : ℕ} [Fintype K] [CharP K 
       rw [← hκ]
       exact TableB.mem_unitGroup.mp (g * x * g⁻¹).2
     have hbar_mul : h.bar (κ : K) * (κ : K) = 1 := by
-      rw [TableB.transpose_map_smul, Matrix.smul_mul, Matrix.mul_smul, hxU,
+      rw [adj_smul, Matrix.smul_mul, Matrix.mul_smul, hxU,
         smul_smul] at h1
       have h2 := congrFun (congrFun h1 i0) i0
       simpa [Matrix.smul_apply, mul_one] using h2
@@ -237,12 +239,12 @@ private lemma cU5_sigmaGL_apply_symm {K : Type} [Field K] {d : ℕ} (σ₀ : K �
   ext i j
   simp
 
-private theorem cU5_bar_map {K : Type} [Field K] {n : ℕ} {d : ℕ} (h : UnitaryFieldData 2 n K) (M : Matrix (Fin d) (Fin d) K) :
+public theorem cU5_bar_map {K : Type} [Field K] {n : ℕ} {d : ℕ} (h : UnitaryFieldData 2 n K) (M : Matrix (Fin d) (Fin d) K) :
     M.map (· ^ 2 ^ n) = M.map h.bar := by
   ext i j
   rw [Matrix.map_apply, Matrix.map_apply, UnitaryFieldData.bar_apply]
 
-private theorem cU5_mem_unitGroup_of_primeFormUnitary {K : Type} [Field K] {n : ℕ} {d : ℕ} (h : UnitaryFieldData 2 n K)
+public theorem cU5_mem_unitGroup_of_primeFormUnitary {K : Type} [Field K] {n : ℕ} {d : ℕ} (h : UnitaryFieldData 2 n K)
     {P : GL (Fin d) K} (hP : P ∈ CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.primeFormUnitary h (CFSG.RankThree.PartOne.KCUnitaryModel.idGram K d)) :
     P ∈ TableB.unitGroup (ι := Fin d) h.bar := by
   rw [TableB.mem_unitGroup]
@@ -472,14 +474,14 @@ private theorem cU5_field_conj {K : Type} [Field K] {n : ℕ} {d : ℕ} [Fintype
   simp only
   simp only [MulEquiv.map_mul, MulEquiv.map_inv, cU5_sigmaGL_apply_symm]
 
-private theorem cU5_guSet_of_unitGroup {K : Type} [Field K] {n : ℕ} {d : ℕ} (h : UnitaryFieldData 2 n K) {M : GL (Fin d) K}
+public theorem cU5_guSet_of_unitGroup {K : Type} [Field K] {n : ℕ} {d : ℕ} (h : UnitaryFieldData 2 n K) {M : GL (Fin d) K}
     (hM : M ∈ TableB.unitGroup (ι := Fin d) h.bar) :
     M ∈ LargeEvenGUSet (Fin d) K (2 ^ n) := by
   refine ⟨1, one_ne_zero, one_pow _, ?_⟩
   rw [one_smul, cU5_bar_map h]
   exact (TableB.mem_unitGroup).mp hM
 
-private theorem cU5_scalar_mem_unit {K : Type} [Field K] {n : ℕ} {d : ℕ} (h : UnitaryFieldData 2 n K) {μ : Kˣ}
+public theorem cU5_scalar_mem_unit {K : Type} [Field K] {n : ℕ} {d : ℕ} (h : UnitaryFieldData 2 n K) {μ : Kˣ}
     (hμ : (μ : K) ^ (2 ^ n + 1) = 1) :
     GeneralLinearGroup.scalar (Fin d) μ ∈ TableB.unitGroup (ι := Fin d) h.bar := by
   rw [TableB.mem_unitGroup]
@@ -497,7 +499,7 @@ private theorem cU5_scalar_mem_unit {K : Type} [Field K] {n : ℕ} {d : ℕ} (h 
 private theorem cU5_sigma_inv_comm_bar {K : Type} [Field K] {n : ℕ} [Fintype K] [CharP K 2] (h : UnitaryFieldData 2 n K)
     (σ₀ : K ≃+* K) :
     ∀ c, σ₀⁻¹ (h.bar c) = h.bar (σ₀⁻¹ c) := by
-  obtain ⟨a, ha⟩ := exists_pow_two_of_ringEquiv σ₀⁻¹
+  obtain ⟨a, ha⟩ := exists_frobPow_eq σ₀⁻¹
   intro c
   rw [ha, h.bar_apply, ha, h.bar_apply, ← pow_mul, ← pow_mul, Nat.mul_comm]
 
@@ -525,7 +527,7 @@ private theorem cU5_lift_exists {K : Type} [Field K] {n : ℕ} {d : ℕ} [Fintyp
   have hKf : Fintype.card K = (2 ^ n) ^ 2 := by
     rw [← Nat.card_eq_fintype_card]; exact hK
   have hσbar : ∀ c, σ₀ (h.bar c) = h.bar (σ₀ c) := by
-    obtain ⟨a, ha⟩ := exists_pow_two_of_ringEquiv σ₀
+    obtain ⟨a, ha⟩ := exists_frobPow_eq σ₀
     intro c
     rw [ha, h.bar_apply, ha, h.bar_apply, ← pow_mul, ← pow_mul, Nat.mul_comm]
   have hσbar_inv : ∀ c, σ₀⁻¹ (h.bar c) = h.bar (σ₀⁻¹ c) :=
@@ -766,7 +768,7 @@ theorem uni_E0_lift {K : Type} [Field K] {n : ℕ} {d : ℕ} [Fintype K] [CharP 
   have hK : Nat.card K = (2 ^ n) ^ 2 := by
     rw [h.card, show 2 ^ (2 * n) = (2 ^ n) ^ 2 by rw [← pow_mul, mul_comm]]
   have hσbar : ∀ c, σ₀ (h.bar c) = h.bar (σ₀ c) := by
-    obtain ⟨a, ha⟩ := exists_pow_two_of_ringEquiv σ₀
+    obtain ⟨a, ha⟩ := exists_frobPow_eq σ₀
     intro c
     rw [ha, h.bar_apply, ha, h.bar_apply, ← pow_mul, ← pow_mul, Nat.mul_comm]
   let lift : Ebar → ↥(TableB.unitGroup (ι := Fin d) h.bar) := fun ē =>
@@ -899,17 +901,6 @@ theorem uni_E0_lift {K : Type} [Field K] {n : ℕ} {d : ℕ} [Fintype K] [CharP 
   · rintro ⟨x, hx, rfl⟩
     exact hconj_mem x hx
 
-private lemma cU6_scalar_mem_unitGroup {K : Type} [Field K] {n d : ℕ}
-    (h : UnitaryFieldData 2 n K) {μ : Kˣ} (hμ : (μ : K) ^ (2 ^ n + 1) = 1) :
-    GeneralLinearGroup.scalar (Fin d) μ ∈ TableB.unitGroup (ι := Fin d) h.bar := by
-  rw [TableB.mem_unitGroup, GeneralLinearGroup.coe_scalar, Matrix.scalar_apply,
-    Matrix.diagonal_map (map_zero _), Matrix.diagonal_transpose, Matrix.diagonal_mul_diagonal,
-    ← Matrix.diagonal_one]
-  congr 1
-  funext i
-  rw [UnitaryFieldData.bar_apply]
-  simpa [pow_succ] using hμ
-
 private lemma cU6_map_smul {K : Type} [Field K] {d : ℕ} (σ : K ≃+* K) (c : K)
     (M : Matrix (Fin d) (Fin d) K) : (c • M).map σ = σ c • M.map σ := by
   ext i j
@@ -948,7 +939,7 @@ theorem uni_sat_translate {K : Type} [Field K] {n : ℕ} {d : ℕ} [Fintype K] [
       (μ : K) • ((y : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) :=
     TableB.coe_scalar_mul μ (y : GL (Fin d) K)
   have hscalarU : GeneralLinearGroup.scalar (Fin d) μ ∈
-      TableB.unitGroup (ι := Fin d) h.bar := cU6_scalar_mem_unitGroup h hμK
+      TableB.unitGroup (ι := Fin d) h.bar := cU5_scalar_mem_unit h hμK
   have hzU : zG ∈ TableB.unitGroup (ι := Fin d) h.bar :=
     Subgroup.mul_mem _ hscalarU y.2
   have hdetZ : (zG : Matrix (Fin d) (Fin d) K).det = 1 := by

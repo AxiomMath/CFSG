@@ -5,6 +5,9 @@ public import CFSG.RankThree.PartTwo.Sec4.LThreePiDefs
 import CFSG.RankThree.PartTwo.Sec16.Item169StepsProofHess
 import CFSG.RankThree.PartTwo.Sec13.Item138NMod9
 import CFSG.RankThree.PartTwo.KFacts.KSL3PiOrder3TypeC
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.RankThree.PartTwo.Sec13.Item13Models
 
 public section
 
@@ -79,7 +82,7 @@ theorem exists_torus_model {r : ℕ} (hK : PiField true r 2 K) (hq : ModThree tr
       rw [zero_smul] at hc
       rw [hc, det_zero] at hdet
       exact zero_ne_one hdet
-    exact KFacts.mk_eq_one_iff_mem_statedScalars'.mpr (mem_statedScalars_of_eq_smul hc hc0)
+    exact Sec4.mk_eq_one_iff_mem_statedScalars.mpr (mem_statedScalars_of_eq_smul hc hc0)
   have hyh3m : (yh : Matrix (Fin 3) (Fin 3) K) ^ 3 = 1 := by
     rw [← Units.val_pow_eq_pow_val, hyh3, Units.val_one]
   obtain ⟨τ, hτ, hτ1⟩ := exists_tau hK hq
@@ -139,10 +142,10 @@ theorem exists_torus_model {r : ℕ} (hK : PiField true r 2 K) (hq : ModThree tr
   have hinj : ∀ g ∈ Vh, ProjGenLinGroup.mk g = 1 → g = 1 := by
     intro g hg hg1
     obtain ⟨hgS, -, hgm⟩ := (hmemVh g).mp hg
-    obtain ⟨μ, rfl⟩ := KFacts.mk_eq_one_iff_mem_statedScalars'.mp hg1
+    obtain ⟨μ, rfl⟩ := Sec4.mk_eq_one_iff_mem_statedScalars.mp hg1
     have hdetμ : (μ : K) ^ 3 = 1 := by
       have h1 := (mem_slPi_true _).mp hgS
-      simpa only [KFacts.det_scalar_eq] using h1
+      simpa only [det_scalar_val] using h1
     have hμm : μ ^ m = 1 := by
       have h1 := congrArg (fun z : GL (Fin 3) K => (z : Matrix (Fin 3) (Fin 3) K) 0 0) hgm
       simp only [← map_pow, GeneralLinearGroup.coe_scalar, Matrix.scalar_apply,
@@ -252,7 +255,7 @@ theorem exists_torus_model {r : ℕ} (hK : PiField true r 2 K) (hq : ModThree tr
   · rintro z ⟨zh, hzhS, rfl⟩ hzy _ ⟨g, hg, rfl⟩
     obtain ⟨hgS, hgy, hgm⟩ := (hmemVh g).mp hg
     have hs : zh * yh * zh⁻¹ * yh⁻¹ ∈ StatedScalars (Fin 3) K := by
-      rw [← KFacts.mk_eq_one_iff_mem_statedScalars', map_mul, map_mul, map_mul, map_inv,
+      rw [← Sec4.mk_eq_one_iff_mem_statedScalars, map_mul, map_mul, map_mul, map_inv,
         map_inv, hzy]
       group
     have hcen := commute_of_mem_statedScalars hs
@@ -294,7 +297,7 @@ theorem ks1518HessTorus :
   classical
   intro X _ _ r _ hr2 hiso h9 x hx3 hx1
   have hr : r.Prime := Fact.out
-  obtain ⟨π, K, _, hK, hq, ⟨φ⟩⟩ := Sec13.exists_projImage_model (by norm_num) hiso
+  obtain ⟨π, K, _, hK, hq, ⟨φ⟩⟩ := Sec13.L3Proof.exists_model_of_isoLThreePi (by norm_num) hiso
   have hπ : π = true := by
     cases π
     · exfalso

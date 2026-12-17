@@ -72,7 +72,7 @@ theorem heisU_exists_cover
   have hcard : Nat.card (Subgroup.center ↥(⊤ : Subgroup L)) = Nat.card (Subgroup.center L) :=
     Nat.card_congr (Subgroup.centerCongr e₀).toEquiv
   have hcomp : IsComponentOf (⊤ : Subgroup L) ⊤ := ⟨le_rfl, IsSubnormal.refl _,
-    CFSG.ComponentClassification.Components.quasisimple_of_equiv Subgroup.topEquiv
+    Open.IsQuasisimple.of_mulEquiv Subgroup.topEquiv
       ⟨hperf.commutator_eq_top, hsimple⟩⟩
   obtain ⟨ρ₀, hρ₀, -, hρ₀e⟩ := CFSG.AGLEmbedding.kFactCoverUnitary L ⊤ hcomp (hcard ▸ hodd) n
     (2 ^ f) K hK hn hnq (ι.trans e)

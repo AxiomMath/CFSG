@@ -434,3 +434,130 @@ end Mul
 end SpChain
 
 end CFSG.ComponentClassification.UnbalancedCatalog
+
+end
+
+namespace CFSG.Quasithin.F7Two
+open Matrix
+open CFSG.ComponentClassification.UnbalancedCatalog
+open CFSG.ComponentClassification.UnbalancedCatalog.SpChain
+variable {K : Type} [Field K]
+
+public theorem minorMap_minorJ [CharP K 2] : minorMap (minorJ K) = minorJ K := by
+  have h1 : (-1 : K) = 1 := CharTwo.neg_eq 1
+  ext A B
+  fin_cases A <;> fin_cases B <;> simp [minorMap_apply, minorIdx_zero, minorIdx_one, minorIdx_two,
+    minorIdx_three, minorJ_apply, h1]
+
+end CFSG.Quasithin.F7Two
+
+namespace CFSG.QuasithinUnique.Setup.X7b
+open Matrix
+open CFSG.ComponentClassification.UnbalancedCatalog.SpChain
+variable {K : Type} [Field K]
+
+public theorem minorJ_mul_mul_minorJ_apply (M : Matrix (Fin 4) (Fin 4) K) (i j : Fin 4) :
+    (minorJ K * M * minorJ K) i j = M i.rev j.rev := by
+  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_four, minorJ_apply]
+
+end CFSG.QuasithinUnique.Setup.X7b
+
+namespace CFSG.RankThree.PartOne.KE
+open Matrix
+open CFSG.ComponentClassification.UnbalancedCatalog.SpChain
+
+public theorem _root_.CFSG.RankThree.PartOne.KE.minorMap_map_hom {K L : Type} [Field K] [Field L] (f : K →+* L)
+    (M : Matrix (Fin 4) (Fin 4) K) : minorMap (M.map f) = (minorMap M).map f := by
+  ext a b
+  simp only [Matrix.map_apply, minorMap_apply, map_sub, map_mul]
+
+end CFSG.RankThree.PartOne.KE
+
+namespace CFSG.LocalAnalysis.EvenBN.Sp4.ProductModel
+open Subgroup
+open scoped commutatorElement
+open CFSG.ComponentClassification.UnbalancedCatalog.SpChain
+variable {K : Type} [Field K] [Finite K] [CharP K 2]
+
+omit [Finite K] [CharP K 2] in
+public theorem glMat_coe_mul (x y : antiSp K) :
+    glMat ((x * y : antiSp K) : GL (Fin 4) K) =
+      glMat (x : GL (Fin 4) K) * glMat (y : GL (Fin 4) K) :=
+  rfl
+
+end CFSG.LocalAnalysis.EvenBN.Sp4.ProductModel
+
+namespace CFSG.QuasithinUnique.Setup.X7b
+open Matrix
+open CFSG.ComponentClassification.UnbalancedCatalog.SpChain
+open scoped Pointwise
+variable {F : Type} [Field F] [CharP F 2] [Fintype F]
+
+omit [Fintype F] in
+public theorem antiSp_exists_mulVec_eq {u v : Fin 4 → F} (hu : u ≠ 0) (hv : v ≠ 0) :
+    ∃ g : antiSp F, (glMat (g : GL (Fin 4) F)).mulVec u = v := by
+  obtain ⟨g, hg, hgu⟩ := (CFSG.ClassicalGroups.Alternating.alternating_transvection_vector_transitivity
+    (minorForm_isAlt (K := F)) minorForm_nondegenerate).2 u v hu hv
+  have hmem : (GeneralLinearGroup.toLin (n := Fin 4) (R := F)).symm g ∈ antiSp F := by
+    rw [antiSp_eq_closure]
+    have := Subgroup.mem_map_of_mem
+      (GeneralLinearGroup.toLin (n := Fin 4) (R := F)).symm.toMonoidHom hg
+    rw [MonoidHom.map_closure] at this
+    have hset : {g' : GL (Fin 4) F | ∃ (v : Fin 4 → F) (t : F), g' =
+        GeneralLinearGroup.toLin.symm (CFSG.ClassicalGroups.Alternating.symplecticTransvection
+          (minorForm F) minorForm_isAlt v t)} =
+        ⇑(GeneralLinearGroup.toLin (n := Fin 4) (R := F)).symm.toMonoidHom ''
+          {g | ∃ (a : Fin 4 → F) (c : F), g =
+            CFSG.ClassicalGroups.Alternating.symplecticTransvection (minorForm F)
+              minorForm_isAlt a c} := by
+      ext y
+      constructor
+      · rintro ⟨a, c, rfl⟩
+        exact ⟨_, ⟨a, c, rfl⟩, rfl⟩
+      · rintro ⟨_, ⟨a, c, rfl⟩, rfl⟩
+        exact ⟨a, c, rfl⟩
+    rw [hset]
+    exact this
+  refine ⟨⟨_, hmem⟩, ?_⟩
+  have h1 : (GeneralLinearGroup.toLin (n := Fin 4) (R := F))
+      ((GeneralLinearGroup.toLin (n := Fin 4) (R := F)).symm g) = g := MulEquiv.apply_symm_apply _ _
+  have h2 := congrArg (fun x : LinearMap.GeneralLinearGroup F (Fin 4 → F) =>
+    (x : (Fin 4 → F) →ₗ[F] (Fin 4 → F)) u) h1
+  simp only [GeneralLinearGroup.coe_toLin, mulVecLin_apply] at h2
+  rw [← hgu]
+  exact h2
+
+end CFSG.QuasithinUnique.Setup.X7b
+
+namespace CFSG.Quasithin.F7Two
+open Matrix
+open CFSG.ComponentClassification.UnbalancedCatalog
+open CFSG.ComponentClassification.UnbalancedCatalog.SpChain
+variable {K : Type} [Field K] [CharP K 2]
+
+omit [CharP K 2] in
+public theorem transvMat_mulVec (v : Fin 4 → K) (t : K) (x : Fin 4 → K) :
+    transvMat v t *ᵥ x = x + (t * minorForm K x v) • v := by
+  ext i
+  fin_cases i <;>
+    simp [transvMat, minorForm_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_four] <;> ring
+
+end CFSG.Quasithin.F7Two
+
+namespace CFSG.Quasithin.SzN27.Sp4
+open CFSG.ComponentClassification.UnbalancedCatalog.SpChain
+open Matrix
+variable {K : Type} [Field K] [CharP K 2]
+
+omit [CharP K 2] in
+public theorem symp_entry (y : antiSp K) (i j : Fin 4) :
+    glMat (y : GL (Fin 4) K) 0 i * glMat (y : GL (Fin 4) K) 3 j +
+      glMat (y : GL (Fin 4) K) 1 i * glMat (y : GL (Fin 4) K) 2 j +
+      glMat (y : GL (Fin 4) K) 2 i * glMat (y : GL (Fin 4) K) 1 j +
+      glMat (y : GL (Fin 4) K) 3 i * glMat (y : GL (Fin 4) K) 0 j =
+        if i.val + j.val = 3 then 1 else 0 := by
+  have h := congrFun (congrFun (mem_antiSp.mp y.2) i) j
+  rw [transpose_mul_minorJ_mul_apply, minorJ_apply] at h
+  exact h
+
+end CFSG.Quasithin.SzN27.Sp4

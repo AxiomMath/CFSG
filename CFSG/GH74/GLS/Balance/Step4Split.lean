@@ -2,6 +2,10 @@ module
 
 public import CFSG.GH74.GLS.Balance.Step4Basic
 public import CFSG.LocalAnalysis.SignalizerFunctor.AmbientCommutators
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -70,7 +74,7 @@ theorem part_le (H : SplitHyp A A₁ B₁ Z) : H.part ≤ A₁ := fun _ ha => ha
 theorem part_isPGroup (H : SplitHyp A A₁ B₁ Z) : IsPGroup 2 H.part := by
   refine isPGroup_of_forall_mem fun a ha => ?_
   obtain ⟨haA, b, hb, hab⟩ := ha
-  obtain ⟨m, hm⟩ := exists_pow_eq_one_of_mem A.P_two hab
+  obtain ⟨m, hm⟩ := pgroup_elt A.P_two hab
   have hc : Commute a b := H.comm a haA b hb
   rw [hc.mul_pow] at hm
   have h1 : a ^ (2 ^ m) ∈ A₁ ⊓ B₁ := by
@@ -78,7 +82,7 @@ theorem part_isPGroup (H : SplitHyp A A₁ B₁ Z) : IsPGroup 2 H.part := by
     have : a ^ (2 ^ m) = (b ^ (2 ^ m))⁻¹ := eq_inv_of_mul_eq_one_left hm
     rw [this]
     exact B₁.inv_mem (B₁.pow_mem hb _)
-  obtain ⟨j, hj⟩ := exists_pow_eq_one_of_mem H.Z_two (H.inf_le h1)
+  obtain ⟨j, hj⟩ := pgroup_elt H.Z_two (H.inf_le h1)
   exact ⟨m + j, by rw [pow_add, pow_mul]; exact hj⟩
 
 theorem part_conj_mem (H : SplitHyp A A₁ B₁ Z) {g : X} (hgA : g ∈ normalizer (A₁ : Set X))
@@ -141,7 +145,7 @@ theorem part_commutator_x (H : SplitHyp A A₁ B₁ Z) :
       _ = ⊥ := H.Z_w
 
 theorem U_le_part (H : SplitHyp A A₁ B₁ Z) : ⁅H.part, zpowers A.w⁆ ≤ H.part :=
-  commutator_le_of_le_normalizer (Subgroup.zpowers_le.mpr H.w_mem_normalizer_part)
+  commutator_le_left_of_le_normalizer (Subgroup.zpowers_le.mpr H.w_mem_normalizer_part)
 
 theorem U_le_centralizer (H : SplitHyp A A₁ B₁ Z) :
     ⁅H.part, zpowers A.w⁆ ≤ centralizer ({x} : Set X) := by
@@ -150,7 +154,7 @@ theorem U_le_centralizer (H : SplitHyp A A₁ B₁ Z) :
   exact h.trans (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr (Subgroup.mem_zpowers x)))
 
 theorem U_isPGroup (H : SplitHyp A A₁ B₁ Z) : IsPGroup 2 (⁅H.part, zpowers A.w⁆ : Subgroup X) :=
-  isPGroup_of_forall_mem fun _ hg => exists_pow_eq_one_of_mem H.part_isPGroup (H.U_le_part hg)
+  isPGroup_of_forall_mem fun _ hg => pgroup_elt H.part_isPGroup (H.U_le_part hg)
 
 theorem w_mem_normalizer_U (H : SplitHyp A A₁ B₁ Z) :
     A.w ∈ normalizer ((⁅H.part, zpowers A.w⁆ : Subgroup X) : Set X) :=
@@ -173,7 +177,7 @@ theorem P_le_of_U_eq_bot (H : SplitHyp A A₁ B₁ Z) (h : ⁅H.part, zpowers A.
     A.P ≤ B₁ := by
   rw [← A.P_comm, Subgroup.commutator_le]
   intro p hp g hg
-  obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute H.comm (H.P_le hp)
+  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_comm H.comm (H.P_le hp)
   have hap : a ∈ H.part := ⟨ha, b, hb, hp⟩
   have hag : Commute a g :=
     (mem_centralizer_iff.mp (Subgroup.commutator_eq_bot_iff_le_centralizer.mp h hap) g hg).symm
@@ -208,9 +212,9 @@ theorem split_lemma [Finite X] {A : SolvAPI x V} {A₁ B₁ Z : Subgroup X} (H :
     fun a ha b hb => H.comm a (hUAle ha) b (hUBle hb)
   have hsup2 : IsPGroup 2 (⁅H.part, zpowers A.w⁆ ⊔ ⁅H.symm.part, zpowers A.w⁆ : Subgroup X) := by
     refine isPGroup_of_forall_mem fun g hg => ?_
-    obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute hcomm hg
-    obtain ⟨k, hk⟩ := exists_pow_eq_one_of_mem H.U_isPGroup ha
-    obtain ⟨l, hl⟩ := exists_pow_eq_one_of_mem H.symm.U_isPGroup hb
+    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm hg
+    obtain ⟨k, hk⟩ := pgroup_elt H.U_isPGroup ha
+    obtain ⟨l, hl⟩ := pgroup_elt H.symm.U_isPGroup hb
     refine ⟨k + l, ?_⟩
     have hx' : a ^ (2 ^ (k + l)) = 1 := by rw [pow_add, pow_mul, hk, one_pow]
     have hy' : b ^ (2 ^ (k + l)) = 1 := by rw [pow_add, mul_comm, pow_mul, hl, one_pow]

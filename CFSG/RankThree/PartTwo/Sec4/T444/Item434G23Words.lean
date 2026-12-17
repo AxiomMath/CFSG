@@ -12,20 +12,14 @@ open CFSG.RankThree.PartTwo.Census.Carrier.G2Three CFSG.Quasithin.G2U
 local notation "M14" => Matrix (Fin 14) (Fin 14) (ZMod 3)
 local notation "GL14" => GL (Fin 14) (ZMod 3)
 
-theorem length_mul14 (m n : List ℕ) : (mul14 m n).length = 196 := by
-  simp [mul14]
-
-theorem length_one14 : one14.length = 196 := by
-  simp [one14]
-
 theorem length_wordCode (w : List ℕ) : (wordCode w).length = 196 := by
   have key : ∀ (w : List ℕ) (acc : List ℕ), acc.length = 196 →
       (w.foldl (fun acc l => mul14 acc (letterCode l)) acc).length = 196 := by
     intro w
     induction w with
     | nil => intro acc h; exact h
-    | cons l w ih => intro acc _; exact ih _ (length_mul14 _ _)
-  exact key w one14 length_one14
+    | cons l w ih => intro acc _; exact ih _ (OddStandard.HigherRank.G2Three.Sec1Proof.length_mul14 _ _)
+  exact key w one14 OddStandard.HigherRank.G2Three.Sec1Proof.length_one14
 
 theorem invWord_lt (w : List ℕ) (hw : ∀ l ∈ w, l < 8) : ∀ l ∈ invWord w, l < 8 := by
   intro l hl

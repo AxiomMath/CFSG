@@ -3,6 +3,9 @@ module
 public import Certificates.Data.Kernel.J4Aff2A
 public import CFSG.Certificates.Kernel.J4TreeNode.Sound
 public import CFSG.Milestones.ASVolI.C31.J4NP.Is2A
+import CFSG.Sporadic.J4.QT2LocCntMainBase
+import CFSG.Sporadic.J4.QTOutChar
+import Certificates.Kernel.J4Tree.Aff7860
 
 public section
 
@@ -27,10 +30,10 @@ theorem clsOK_sound {T : Tabs} (hT : tabsOK T = true)
   have hk : T.kel e = kelCK e := Nat.eq_of_beq_eq_true (hT.1.2 _ he)
   have hX : RC (etaCode y.1 * kelCode e) (M (T.eta y.1) (T.kel e)) := by
     rw [her, hk]
-    exact rc_mul (rc_etaCode u_wf _) (rc_kel e)
+    exact rc_mul (rc_etaCode CertificateChecks.KernelJ4Tree.u_wf _) (rc_kel e)
   have hN : RC (etaCode y.2.2.1) (T.eta y.2.2.1) := by
     rw [hen]
-    exact rc_etaCode u_wf _
+    exact rc_etaCode CertificateChecks.KernelJ4Tree.u_wf _
   rcases h with ⟨h1, h2⟩ | ⟨h1, h2⟩
   · rw [is2AK_spec h2 hX hsx, is2AK_spec h1 hN hsx]
   · rw [non2AK_spec h2 hX hsx, non2AK_spec h1 hN hsx]
@@ -162,7 +165,7 @@ theorem treeTest_etaCode_iff
     have hdc : d % 2 ^ 11 = c := etaCode_transl_inj (Nat.mod_lt _ (by norm_num)) hc hdt
     rw [← hdc, ← eta_mod d]
     exact (burnsideJ4NP_isConj_eta_three hF hd).symm.trans
-      (burnsideJ4NP_isConj_eta_three hF burnsideJ4NP_mem_zMasks_1131)
+      (burnsideJ4NP_isConj_eta_three hF QT2.mem_zMasks_1131)
   · intro h
     exact ⟨c, (burnsideJ4NP_isConj_z0_iff hc hc0).1 h, (transl_etaCode c).symm⟩
 
@@ -200,7 +203,7 @@ theorem is2A_iff_treeTest_H
   have he0 : e ≠ 0 := by
     rintro rfl
     apply hyE
-    rw [burnsideJ4NP_Kel_zero, mul_one]
+    rw [QT.Kel_zero, mul_one]
     exact eta_mem_Eg 11 le_rfl c
   obtain ⟨yc, hyc⟩ := burnsideJ4NP_classOf_isSome hF hc' he he0 hysq
   obtain ⟨xd, hxd, hxde, hycx, m, hm, hmy⟩ := burnsideJ4NP_classOf_spec hyc

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGOppositeRadicalSpUSUOpp
 public import CFSG.LocalAnalysis.StandardType.GGOppositeRadicalSpUSUGen
 public import CFSG.LocalAnalysis.StandardType.GGOppositeRadicalTransfer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -116,15 +117,15 @@ theorem ggOppRadGood_su (hF : Nat.card F = (2 ^ f) ^ 2) {n : ℕ} (hn : 3 ≤ n)
       (suP (unitaryInvolution F 2 f) ℓ).map (MulAut.conj g).toMonoidHom := by
     rw [suP, ← flagStab_flagMap, ← hF', ← hQN, top_inf_eq]
   have hQ0 : suU (unitaryInvolution F 2 f) ℓ = Q.map (MulAut.conj g⁻¹).toMonoidHom := by
-    rw [hQU, ← GGTwoSig.map_conj_mul, inv_mul_cancel, GGTwoSig.map_conj_one]
+    rw [hQU, ← map_conj_mul_eq, inv_mul_cancel, map_conj_one']
   have hrad0 : GGRadicalTwo ⊤ (suU (unitaryInvolution F 2 f) ℓ) := by
     rw [hQ0]
     exact hQ.map_conj (mem_normalizer_top _)
   have hN0 : (⊤ : Subgroup (SU (unitaryInvolution F 2 f) n)) ⊓
       Subgroup.normalizer (suU (unitaryInvolution F 2 f) ℓ : Set (SU (unitaryInvolution F 2 f) n)) =
         suP (unitaryInvolution F 2 f) ℓ := by
-    rw [hQ0, top_inf_eq, ← GGTwoSig.map_conj_normalizer, hQP, ← GGTwoSig.map_conj_mul,
-      inv_mul_cancel, GGTwoSig.map_conj_one]
+    rw [hQ0, top_inf_eq, ← GGTwoSig.map_conj_normalizer, hQP, ← map_conj_mul_eq,
+      inv_mul_cancel, map_conj_one']
   have hne0 : suU (unitaryInvolution F 2 f) ℓ ≠ ⊥ := fun h =>
     hQne (by rw [hQU, h, Subgroup.map_bot])
   rw [hQU]

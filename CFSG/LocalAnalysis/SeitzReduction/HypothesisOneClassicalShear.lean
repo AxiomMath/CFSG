@@ -3,6 +3,9 @@ module
 public import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
 import Mathlib.Algebra.CharP.Two
 import Mathlib.Tactic.LinearCombination
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.LinearAlgebra.BilinearMap
 
 public section
 
@@ -11,22 +14,6 @@ namespace CFSG.SeitzReduction
 variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] {B : LinearMap.BilinForm K V}
 
 namespace ShearRigidity
-
-theorem exists_apply_eq_one (hBn : ∀ a : V, (∀ x, B x a = 0) → a = 0) {w : V} (hw : w ≠ 0) :
-    ∃ x, B x w = 1 := by
-  obtain ⟨x, hx⟩ : ∃ x, B x w ≠ 0 := by
-    by_contra! h
-    exact hw (hBn w h)
-  exact ⟨(B x w)⁻¹ • x, by rw [map_smul, LinearMap.smul_apply, smul_eq_mul, inv_mul_cancel₀ hx]⟩
-
-theorem eq_one_of_mul_self_eq_one [CharP K 2] {c : K} (h : c * c = 1) : c = 1 := by
-  have h2 : (c - 1) * (c - 1) = 0 := by
-    linear_combination h + (1 - c) * (CharTwo.two_eq_zero : (2 : K) = 0)
-  exact sub_eq_zero.mp (mul_self_eq_zero.mp h2)
-
-variable (K) in
-theorem add_self_eq_zero [CharP K 2] (v : V) : v + v = 0 := by
-  rw [← two_smul K v, CharTwo.two_eq_zero, zero_smul]
 
 theorem mem_iff_forall_of_perp [FiniteDimensional K V] (hBn : ∀ a : V, (∀ x, B x a = 0) → a = 0)
     (hB : B.IsAlt) {W L : Submodule K V} (hL : ∀ v, v ∈ L ↔ ∀ w ∈ W, B w v = 0) (v : V) :
@@ -45,7 +32,7 @@ theorem exists_pair_or_eq_span {W : Submodule K V} (hW : W ≠ ⊥) :
   obtain ⟨w₁, hw₁, hw₁0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hW
   by_cases h : W ≤ K ∙ w₁
   · exact Or.inr ⟨w₁, hw₁0, le_antisymm h ((Submodule.span_singleton_le_iff_mem _ _).2 hw₁)⟩
-  · obtain ⟨w₂, hw₂, hw₂S⟩ := IsConcreteLE.not_le_iff_exists.1 h
+  · obtain ⟨w₂, hw₂, hw₂S⟩ := not_le_iff_exists_mem_notMem.1 h
     refine Or.inl ⟨w₁, hw₁, w₂, hw₂, (LinearIndependent.pair_iff' hw₁0).2 fun a ha => hw₂S ?_⟩
     rw [← ha]
     exact Submodule.smul_mem _ a (Submodule.mem_span_singleton_self w₁)
@@ -91,7 +78,7 @@ theorem semilinear_core [CharP K 2] (hB : B.IsAlt) {W₀ L : Submodule K V}
     exact mul_right_cancel₀ hc0 ((smul_left_injective K hw₁0 h).trans (mul_comm c a))
   have hc1 : c = 1 := by
     rw [hφ] at hcc
-    exact eq_one_of_mul_self_eq_one hcc
+    exact eq_one_of_mul_self_charTwo hcc
   refine ⟨hφ, fun w hw => by rw [h1 w hw, hc1, one_smul], fun x hx u hu => ?_⟩
   rw [h3 x hx u hu, hc1, one_mul, hφ]
 
@@ -132,7 +119,7 @@ theorem shear_rigidity_of_fix (hBn : ∀ a : V, (∀ x, B x a = 0) → a = 0)
   have hw₂0 : w₂ ≠ 0 := by simpa using hind.ne_zero 1
   have h7 : ∀ u ∈ L, ∀ w ∈ W₀, w ≠ 0 → ∃ a : K, T u - u = a • w := by
     intro u hu w hw hw0
-    obtain ⟨x, hx⟩ := exists_apply_eq_one hBn hw0
+    obtain ⟨x, hx⟩ := exists_pair_eq_one hBn hw0
     obtain ⟨g, hgT, hgL, hgW⟩ := hsh w hw u hu
     exact ⟨_, sub_eq_smul_of_shear T hTW h6 hx hgT hgL hgW⟩
   have hTL : ∀ u ∈ L, T u = u := by
@@ -209,8 +196,8 @@ theorem apply_apply_eq_of_apply_sub [CharP K 2] {F : Type*} [FunLike F V V]
         rw [h]
         abel
     _ = v := by
-        rw [ShearRigidity.add_self_eq_zero K, zero_sub,
-          neg_eq_of_add_eq_zero_left (ShearRigidity.add_self_eq_zero K v)]
+        rw [omegaInv_add_self K, zero_sub,
+          neg_eq_of_add_eq_zero_left (omegaInv_add_self K v)]
 
 theorem apply_apply_eq_of_sub_mem [CharP K 2] {W L : Submodule K V} (hWL : W ≤ L)
     {F : Type*} [FunLike F V V] [AddMonoidHomClass F V V] {T : F}
@@ -266,7 +253,7 @@ theorem semilinear_shear_rigidity_line [CharP K 2]
   have hTB' : ∀ x y, B (T x) (T y) = B x y := fun x y => by rw [hTB, hφ]
   have hTlin : ∀ (a : K) v, T (a • v) = a • T v := fun a v => by rw [hT, hφ]
   have h6 : ∀ v, T v - v ∈ L := sub_mem_of_fix hL T hTB' hTW
-  obtain ⟨x₁, hx₁⟩ := exists_apply_eq_one hBn hw₀
+  obtain ⟨x₁, hx₁⟩ := exists_pair_eq_one hBn hw₀
   have h7 : ∀ u ∈ L, T u - u = B (T x₁ - x₁) u • w₀ := by
     intro u hu
     obtain ⟨g, hgT, hgL, hgW⟩ := hsh w₀ hw₀W u hu

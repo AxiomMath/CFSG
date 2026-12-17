@@ -61,7 +61,7 @@ theorem sylowComparison :
     exact (false_of_not_two_pow_six_dvd T hT' (by
       rw [hcard]
       change ¬ 2 ^ 6 ∣ ordA 1 8
-      rw [ordA_one_eight]
+      rw [Generic.S3.ordA_one_eight]
       decide)).elim
   · have hcard := card_of_lieModel_PSL (by norm_num : 2 ≠ 0) hL216
     exact (false_of_not_two_pow_six_dvd T hT' (by

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1016M3BabyLocal
 public import CFSG.Monster.Existence.BabyOrder
 import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264AltUtil
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -25,7 +26,7 @@ private theorem exists_sylow_le_comap (h13 : (Nat.card NativeSporadic.B).factori
     rwa [Nat.card_congr (subgroupOfEquivOfLe QThree_le_LThree).toEquiv, card_QThree] at this
   have hdvd : 3 ^ 13 ∣ Nat.card ((sylS.comap rhoThree).map LThree.subtype) := by
     rw [card_map_of_injective LThree.subtype_injective,
-      KD264Util.card_comap_eq_mul rhoThree sylS hle, card_sylS,
+      card_comap_eq rhoThree sylS hle, card_sylS,
       show 3 ^ 13 = 81 * 3 ^ 9 by norm_num]
     exact Nat.mul_dvd_mul_left 81 h9
   obtain ⟨K, hK⟩ := Sylow.exists_subgroup_card_pow_prime 3 hdvd
@@ -84,7 +85,7 @@ theorem card_le_of_isElemAbelian_three_B (E : Subgroup CFSG.Blueprint.NativeSpor
     ring
   have h13 : (Nat.card NativeSporadic.B).factorization 3 = 13 := by
     rw [CFSG.Monster.Existence.card_nativeB, h2, Nat.factorization_mul (by positivity)
-      (by positivity), Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_three,
+      (by positivity), add_apply, Nat.Prime.factorization_pow Nat.prime_three,
       Finsupp.single_eq_same, Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   exact card_le_of_isElemAbelian h13 hE
 

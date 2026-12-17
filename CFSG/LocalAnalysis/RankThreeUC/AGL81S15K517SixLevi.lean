@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.GlaubermanNiles
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -12,19 +13,9 @@ section Pow
 
 variable {G : Type*} [Group G]
 
-theorem mem_of_pow_mem_of_coprime {N : Subgroup G} {x : G} {a b : ℕ} (hab : Nat.Coprime a b)
-    (ha : x ^ a ∈ N) (hb : x ^ b ∈ N) : x ∈ N := by
-  obtain ⟨u, v, huv⟩ := Nat.isCoprime_iff_coprime.2 hab
-  have h : x = (x ^ a) ^ u * (x ^ b) ^ v := by
-    rw [← zpow_natCast, ← zpow_natCast, ← zpow_mul, ← zpow_mul, ← zpow_add]
-    have : (u * (a : ℤ) + v * (b : ℤ)) = 1 := by exact_mod_cast huv
-    rw [mul_comm (a : ℤ) u, mul_comm (b : ℤ) v, this, zpow_one]
-  rw [h]
-  exact N.mul_mem (N.zpow_mem ha u) (N.zpow_mem hb v)
-
 theorem mem_of_pow_odd_mem {N : Subgroup G} {x : G} {m : ℕ} (hm : Odd m) {k : ℕ}
     (hk : x ^ (2 ^ k) ∈ N) (hxm : x ^ m ∈ N) : x ∈ N :=
-  mem_of_pow_mem_of_coprime (Nat.Coprime.pow_left k (Nat.coprime_two_left.2 hm)) hk hxm
+  mem_of_pow_mem_of_pow_mem (Nat.Coprime.pow_left k (Nat.coprime_two_left.2 hm)) hk hxm
 
 end Pow
 

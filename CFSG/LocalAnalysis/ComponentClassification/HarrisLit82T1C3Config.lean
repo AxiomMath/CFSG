@@ -5,6 +5,14 @@ public import CFSG.LocalAnalysis.ComponentClassification.FooteLitElemAb
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1Solomon
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1C3Tools2
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1FourGroup
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S74Reduce
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Cyclic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public noncomputable section
 
@@ -44,23 +52,6 @@ structure C3Config (G : Type) [Group G] [Finite G] (z : G) (L : Subgroup G) (p f
   hM : IsMTypeSchur p ↥L
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem centralizer_ne_top_of_simple [IsSimpleGroup G] (hnonab : ∃ a b : G, a * b ≠ b * a)
-    {z : G} (hz : orderOf z = 2) : centralizer ({z} : Set G) ≠ ⊤ := by
-  intro htop
-  have hZ : center G = ⊥ := CatLeaf.center_eq_bot_of_simple hnonab
-  have hzc : z ∈ center G := by
-    rw [mem_center_iff]
-    intro g
-    have hg : g ∈ centralizer ({z} : Set G) := htop ▸ mem_top g
-    exact mem_centralizer_singleton_iff.mp hg
-  rw [hZ, mem_bot] at hzc
-  rw [hzc, orderOf_one] at hz
-  exact absurd hz (by norm_num)
-
-theorem one_le_of_five_le_pow {p k : ℕ} (h5 : 5 ≤ p ^ k) : 1 ≤ k :=
-  Nat.pos_of_ne_zero fun h => by simp [h] at h5
 
 variable {z : G} {L : Subgroup G} {p f : ℕ}
 
@@ -112,12 +103,12 @@ theorem false_of_fourGroup (hI : C3Inputs) [IsSimpleGroup G]
     exact (Commute.zpow_zpow (show Commute z₁ z₂ from hc) i j).eq
   have hW2 : ∀ a ∈ W, a * a = 1 := fun a ha => by
     rw [← sq]
-    exact FooteLit.sq_eq_one_of_mem_sup (fun x hx => FooteLit.sq_eq_one_of_mem_zpowers hz₁sq hx)
-      (fun x hx => FooteLit.sq_eq_one_of_mem_zpowers hz₂sq hx) hcomm a ha
-  have hz₁W : z₁ ∈ W := mem_sup_left (mem_zpowers z₁)
-  have hz₂W : z₂ ∈ W := mem_sup_right (mem_zpowers z₂)
+    exact FooteLit.sq_eq_one_of_mem_sup (fun x hx => Asc75T4.sq_eq_one_of_mem_zpowers hz₁sq hx)
+      (fun x hx => Asc75T4.sq_eq_one_of_mem_zpowers hz₂sq hx) hcomm a ha
+  have hz₁W : z₁ ∈ W := Subgroup.mem_sup_left (mem_zpowers z₁)
+  have hz₂W : z₂ ∈ W := Subgroup.mem_sup_right (mem_zpowers z₂)
   have hz₂n : z₂ ∉ zpowers z₁ := fun h =>
-    (T23.eq_one_or_eq_of_mem_zpowers (hW2 z₁ hz₁W) h).elim hz₂1 hne.symm
+    (eq_one_or_eq_of_mem_zpowers_of_mul_self (hW2 z₁ hz₁W) h).elim hz₂1 hne.symm
   obtain ⟨-, -, -, hCW⟩ := L35.centralizer_eq_inf hW2 hW4 hz₁W hz₁1 hz₂W hz₂n
   have hL₁W : IsTwoComponentIn L₁ (centralizer (W : Set G)) := hCW ▸ hL₁
   have hL₂W : IsTwoComponentIn L₂ (centralizer (W : Set G)) := hCW ▸ hL₂
@@ -128,10 +119,10 @@ theorem false_of_fourGroup (hI : C3Inputs) [IsSimpleGroup G]
   have hle : K ⊓ centralizer {z₂} ≤ centralizer {z₁} ⊓ centralizer {z₂} :=
     inf_le_inf_right _ hKc.1
   have hL₂K' : IsTwoComponentIn L₂ (K ⊓ centralizer {z₂}) :=
-    ⟨le_inf hL₂K (hL₂.1.trans inf_le_right), L219.isSubnormal_subgroupOf_of_le hle hL₂.2.1,
+    ⟨le_inf hL₂K (hL₂.1.trans inf_le_right), subgroupOf_isSubnormal_of_le hle hL₂.2.1,
       hL₂.2.2⟩
   have hL₁K' : IsTwoComponentIn L₁ (K ⊓ centralizer {z₂}) :=
-    ⟨le_inf hL₁K (hL₁.1.trans inf_le_right), L219.isSubnormal_subgroupOf_of_le hle hL₁.2.1,
+    ⟨le_inf hL₁K (hL₁.1.trans inf_le_right), subgroupOf_isSubnormal_of_le hle hL₁.2.1,
       hL₁.2.2⟩
   have hI₂ : InductionTypeField p ↥L₂ := ⟨r, one_le_of_five_le_pow h5r, .inl hcov₂⟩
   have hch := isSimpleChevalleyOver_of_knownRow hI.known hK hKtop hKc.2.2 hz₂K hz₂ hL₂K' hz₂L
@@ -143,10 +134,10 @@ theorem false_of_fourGroup (hI : C3Inputs) [IsSimpleGroup G]
   let e₁ : ↥(L₁.subgroupOf K) ≃* ↥L₁ := subgroupOfEquivOfLe hL₁K
   let e₂ : ↥(L₂.subgroupOf K) ≃* ↥L₂ := subgroupOfEquivOfLe hL₂K
   have hsl' : IsSLTwoOver (p ^ k) (↥(L₁.subgroupOf K) ⧸ pPrimeCore 2 ↥(L₁.subgroupOf K)) :=
-    isSLTwoOver_of_mulEquiv' (QuotientGroup.congr _ _ e₁.symm (pPrimeCore_map_iso 2 e₁.symm)) hsl
+    OddStandard.SmallF3.HypA2.isSLTwoOver_of_iso (QuotientGroup.congr _ _ e₁.symm (pPrimeCore_map_iso 2 e₁.symm)) hsl
   have hcov₂' : IsCoverOf .POmegaOdd 3 p r 2
       (↥(L₂.subgroupOf K) ⧸ pPrimeCore 2 ↥(L₂.subgroupOf K)) :=
-    isCoverOf_of_mulEquiv (QuotientGroup.congr _ _ e₂.symm (pPrimeCore_map_iso 2 e₂.symm)) hcov₂
+    S74.isCoverOf_congr (QuotientGroup.congr _ _ e₂.symm (pPrimeCore_map_iso 2 e₂.symm)) hcov₂
   exact hI.l58 ↥K hKc.2.2 p hp hp2 hch ⟨z₁, hz₁K⟩ ⟨z₂, hz₂K⟩ hz₁' hz₁c hz₂' hz₂Z
     (L₁.subgroupOf K) (L₂.subgroupOf K) (isTwoComponentIn_subgroupOf_inf hz₂K hL₁K')
     (isTwoComponentIn_subgroupOf_inf hz₂K hL₂K') hz₁L hz₂L k h5 hsl' r h5r hcov₂'
@@ -166,7 +157,7 @@ theorem C3Config.false_of_slTwo (hI : C3Inputs) (h : C3Config G z L p f) {j : G}
     exact false_of_fourGroup hI h.nonab h.kProper h.notCat hj h.hz hne hzj
       (inf_comm (centralizer {z}) (centralizer {j}) ▸ hJ)
       (inf_comm (centralizer {z}) (centralizer {j}) ▸ hJ') hjJ hzJ' h.hp h.hp2 h5r hsl h.h5
-      (isMTypeSchur_of_bar_equiv h.hM hJ'.2.2 e.symm) (isCoverOf_of_mulEquiv e.symm h.hcov)
+      (isMTypeSchur_of_bar_equiv h.hM hJ'.2.2 e.symm) (S74.isCoverOf_congr e.symm h.hcov)
 
 theorem C3Config.eq_of_isCoverOf (hI : C3Inputs) (h : C3Config G z L p f) {L' : Subgroup G}
     (hL' : IsTwoComponentIn L' (centralizer {z}))
@@ -234,7 +225,7 @@ theorem C3Config.normal (hI : C3Inputs) (h : C3Config G z L p f) :
   have hgz : g * z * g⁻¹ = z := by
     rw [mem_centralizer_singleton_iff.mp hg, mul_inv_cancel_right]
   have h2 : (centralizer ({z} : Set G)).map (MulAut.conj g).toMonoidHom = centralizer {z} := by
-    rw [map_centralizer_singleton_mulEquiv, MulAut.conj_apply, hgz]
+    rw [lmap_centralizer, MulAut.conj_apply, hgz]
   have hLg : IsTwoComponentIn (L.map (MulAut.conj g).toMonoidHom) (centralizer {z}) := by
     have h1 := L35.isTwoComponentIn_map_of_injective (MulAut.conj g).toMonoidHom
       (MulAut.conj g).injective h.hL
@@ -242,7 +233,7 @@ theorem C3Config.normal (hI : C3Inputs) (h : C3Config G z L p f) :
   let eg : ↥L ≃* ↥(L.map (MulAut.conj g).toMonoidHom) :=
     L.equivMapOfInjective _ (MulAut.conj g).injective
   have heq := h.eq_of_isCoverOf hI hLg
-    (isCoverOf_of_mulEquiv (QuotientGroup.congr _ _ eg (pPrimeCore_map_iso 2 eg)) h.hcov)
+    (S74.isCoverOf_congr (QuotientGroup.congr _ _ eg (pPrimeCore_map_iso 2 eg)) h.hcov)
   rw [← heq]
   exact ⟨l, hl, rfl⟩
 
@@ -266,7 +257,7 @@ theorem C3Config.characteristic (hI : C3Inputs) (h : C3Config G z L p f) :
       (((L.subgroupOf (centralizer {z})).map φ.toMonoidHom).equivMapOfInjective _
         (centralizer {z}).subtype_injective)
   have heq := h.eq_of_isCoverOf hI hG
-    (isCoverOf_of_mulEquiv (QuotientGroup.congr _ _ ε (pPrimeCore_map_iso 2 ε)) h.hcov)
+    (S74.isCoverOf_congr (QuotientGroup.congr _ _ ε (pPrimeCore_map_iso 2 ε)) h.hcov)
   apply map_injective (centralizer ({z} : Set G)).subtype_injective
   rw [heq, subgroupOf_map_subtype, inf_eq_left.mpr h.hL.1]
 

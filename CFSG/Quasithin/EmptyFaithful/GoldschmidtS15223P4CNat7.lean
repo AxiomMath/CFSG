@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S152Stmts
 public import CFSG.Quasithin.Background.A3StructureBasic
 public import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
+import CFSG.GroupTheory.PCore.Transport
 
 public section
 
@@ -52,6 +53,6 @@ theorem isSimple_quot_of_isLnTwo_four {G : Type} [Group G] {K : Subgroup G}
   have hs : IsSimpleGroup (Matrix.ProjectiveSpecialLinearGroup (Fin 4) (ZMod 2)) :=
     (CFSG.LinearGroups.linear_projective_simple (K := ZMod 2) (n := 4) (by norm_num)
       (Or.inl (by norm_num))).2.1
-  exact ((QuotientGroup.quotientMulEquivOfEq (A3.pCore_eq_openCore 2 ↥K)).trans e).isSimpleGroup
+  exact ((QuotientGroup.quotientMulEquivOfEq (Open.pCore_eq_pCore 2 ↥K)).trans e).isSimpleGroup
 
 end CFSG.Quasithin.S15223P4.C

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S2019Amb
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S265QCfg
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S265Step
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -55,7 +56,7 @@ theorem qu_aut_rank {p : ℕ} {S B T : Subgroup Ω} {x b : Ω} (cfg : QUCfg p S 
   refine S2019.exists_elemAbelian_aut_rank_ge_three hp cfg.normal cfg.quasi cfg.core cfg.elem
     (D := Dgrp b x) (by rw [qu_cent_eq cfg]; exact hle) ?_ ?_
   · rw [qu_cent_eq cfg]
-    have h1 := S2019.relIndex_mul_card_of_le hle
+    have h1 := relIndex_mul_natCard hle
     rw [hordx, hcard] at h1
     have hp0 : 0 < p := hp.pos
     have : (Subgroup.zpowers x).relIndex (Dgrp b x) * p = p * p := by rw [h1]; ring

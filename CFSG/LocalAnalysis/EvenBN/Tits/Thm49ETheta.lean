@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.Tits.Thm49ECtx
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -12,22 +13,10 @@ section Aux
 
 variable {G : Type} [Group G]
 
-private theorem memC_iff {t x : G} : x ∈ centralizer ({t} : Set G) ↔ x * t = t * x :=
-  Subgroup.mem_centralizer_singleton_iff
-
-private theorem conj_comm (v : G) {a b : G} (h : a * b = b * a) :
-    v * a * v⁻¹ * (v * b * v⁻¹) = v * b * v⁻¹ * (v * a * v⁻¹) := by
-  calc v * a * v⁻¹ * (v * b * v⁻¹) = v * (a * b) * v⁻¹ := by group
-    _ = v * (b * a) * v⁻¹ := by rw [h]
-    _ = v * b * v⁻¹ * (v * a * v⁻¹) := by group
-
 private theorem comm_z_of {t z x : G} (htt : t * t = 1) (hxt : x * t = t * x)
     (hxQ : x * (t * z) = (t * z) * x) : x * z = z * x := by
   have h : x * (t * (t * z)) = (t * (t * z)) * x := Commute.mul_right hxt hxQ
   rwa [← mul_assoc t t z, htt, one_mul] at h
-
-private theorem comm_Q_of {t z x : G} (hxt : x * t = t * x) (hxz : x * z = z * x) :
-    x * (t * z) = (t * z) * x := Commute.mul_right hxt hxz
 
 private structure Tri3 (P Q R x : G) : Prop where
   hP : x * P = P * x
@@ -36,21 +25,15 @@ private structure Tri3 (P Q R x : G) : Prop where
 
 private theorem Tri3.conj {P Q R u w : G} (h : Tri3 P Q R u) (eQ : w * Q * w⁻¹ = P)
     (eR : w * R * w⁻¹ = Q) (eP : w * P * w⁻¹ = R) : Tri3 P Q R (w * u * w⁻¹) where
-  hP := by have := conj_comm w h.hQ; rwa [eQ] at this
-  hQ := by have := conj_comm w h.hR; rwa [eR] at this
-  hR := by have := conj_comm w h.hP; rwa [eP] at this
+  hP := by have := threeComm_conj_comm w h.hQ; rwa [eQ] at this
+  hQ := by have := threeComm_conj_comm w h.hR; rwa [eR] at this
+  hR := by have := threeComm_conj_comm w h.hP; rwa [eP] at this
 
 private theorem Tri3.of_conj {P Q R W : G} (hP : W * P * W⁻¹ = P) (hQ : W * Q * W⁻¹ = Q)
     (hR : W * R * W⁻¹ = R) : Tri3 P Q R W where
   hP := mul_inv_eq_iff_eq_mul.1 hP
   hQ := mul_inv_eq_iff_eq_mul.1 hQ
   hR := mul_inv_eq_iff_eq_mul.1 hR
-
-private theorem inA_mul (a b : Equiv.Perm (Fin 1755)) : inA a * inA b = inA (a * b) := by
-  simp [inA]
-
-private theorem inA_inv (a : Equiv.Perm (Fin 1755)) : (inA a)⁻¹ = inA a⁻¹ := by
-  simp [inA]
 
 private theorem mem_GammaH_iff {a : Cm} :
     a ∈ GammaH ↔ a ∈ Am ∧ a * inA titsZ = inA titsZ * a := by
@@ -186,9 +169,9 @@ theorem Ctx.false_of_swap {G : Type} [Group G] (c : Ctx G) {zp y0 : Equiv.Perm (
       v * x * v⁻¹ * c.t = c.t * (v * x * v⁻¹) ∧ v * x * v⁻¹ * z = z * (v * x * v⁻¹) := by
     intro x hxt hxz
     constructor
-    · have := conj_comm v (comm_Q_of hxt hxz)
+    · have := threeComm_conj_comm v (comm_Q_of hxt hxz)
       rwa [hvQ] at this
-    · have := conj_comm v hxz
+    · have := threeComm_conj_comm v hxz
       rwa [hvz] at this
   have hxa : ∀ a ∈ GammaH, psiX c a ∈ centralizer ({c.t} : Set G) ∧ phiX c (psiX c a) = a ∧
       psiX c a * z = z * psiX c a := by

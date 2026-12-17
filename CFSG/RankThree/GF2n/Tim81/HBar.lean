@@ -20,7 +20,7 @@ theorem mem_kOf_iff {V H : Subgroup G} {x : G} :
   Subgroup.mem_inf
 
 theorem le_normalizer_kOf (V H : Subgroup G) : H ≤ Subgroup.normalizer (kOf V H : Set G) :=
-  fun _h hh => mem_normalizer_inf (Subgroup.le_normalizer (H := H) hh)
+  fun _h hh => ABGLocalTools.mem_normalizer_inf (Subgroup.le_normalizer (H := H) hh)
     (mem_normalizer_centralizer (Tim79a.H_le_normalizer_xOf V H hh))
 
 instance kOf_normal (V H : Subgroup G) : ((kOf V H).subgroupOf H).Normal :=

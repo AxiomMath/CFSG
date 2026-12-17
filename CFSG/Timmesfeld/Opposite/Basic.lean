@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Timmesfeld.RootSubgroupClosure
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -36,7 +39,7 @@ theorem opposite_conj_self (hD : IsRootInvolutionSet D) {d x : G} (hd : d ∈ D)
   have hee : x * d * x⁻¹ * (x * d * x⁻¹) = 1 := by
     rw [show x * d * x⁻¹ * (x * d * x⁻¹) = x * (d * d) * x⁻¹ by group, hdd, mul_one,
       mul_inv_cancel]
-  have h2 := (commute_iff_mul_sq_eq_one hdd hee).1 h
+  have h2 := (commute_iff_sq_eq_one hdd hee).1 h
   rw [hsq, ← pow_mul] at h2
   have h4 := orderOf_dvd_of_pow_eq_one h2
   have hle := Nat.le_of_dvd (by norm_num) h4
@@ -63,7 +66,7 @@ theorem opposite_conj_of_mem_rootGroup (hD : IsRootInvolutionSet D) (hrc : RootC
   refine ⟨fun h => h1 ?_, ?_⟩
   · rw [← Commute.conj_iff b', e1]
     exact h.symm
-  · rw [orderOf_mul_comm_eq, ← orderOf_conj_eq b'⁻¹,
+  · rw [orderOf_mul_comm_eq, ← Monster.GMS.orderOf_conj_aux b'⁻¹,
       show b'⁻¹ * (b' * d * b'⁻¹ * (b * d * b⁻¹)) * b'⁻¹⁻¹ = d * (x * d * x⁻¹) by rw [hx]; group]
     exact h2
 
@@ -93,12 +96,6 @@ theorem ncard_image_rootSet_conj [Finite G] (hclass : ∃ d₀ : G, D = {g | IsC
 
 @[expose] noncomputable def dihedralSwap (t s : G) : G :=
   t * (t * s) ^ (orderOf (t * s) / 2 + 1)
-
-theorem mul_pow_mul_eq_inv {t s : G} (ht : t * t = 1) (hs : s * s = 1) (m : ℕ) :
-    t * (t * s) ^ m * t = ((t * s) ^ m)⁻¹ := by
-  have h := mul_zpow_mul_eq_zpow_neg_mul ht hs (m : ℤ)
-  rw [zpow_natCast, zpow_neg, zpow_natCast] at h
-  rw [h, mul_assoc, ht, mul_one]
 
 theorem dihedralSwap_mul_self {t s : G} (ht : t * t = 1) (hs : s * s = 1) :
     dihedralSwap t s * dihedralSwap t s = 1 := by

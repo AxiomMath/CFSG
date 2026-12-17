@@ -46,7 +46,7 @@ theorem isQuasisimple_or_isSolvable_rangeSL [Finite K] (k : ℕ) :
     Group.IsSolvable ↥(SpecialLinearGroup.toGL : SpecialLinearGroup (Fin k) K →*
       GL (Fin k) K).range := by
   rcases isQuasisimple_or_isSolvable_specialLinear (K := K) k with h | h
-  · exact Or.inl (isQuasisimple_of_mulEquiv (slEquivToGLRange _) h)
+  · exact Or.inl (LocalAnalysis.GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv (slEquivToGLRange _) h)
   · exact Or.inr (Group.isSolvable_of_surjective (f := (slEquivToGLRange (K := K) k).toMonoidHom)
       (slEquivToGLRange _).surjective)
 
@@ -57,7 +57,7 @@ theorem card_rangeSL_quotient_center [Finite K] {k : ℕ}
       Subgroup.center ↥(SpecialLinearGroup.toGL : SpecialLinearGroup (Fin k) K →*
         GL (Fin k) K).range) ∈ plusBlockOrders (Nat.card K) := by
   have h2 := two_le_of_isQuasisimple_specialLinear
-    (isQuasisimple_of_mulEquiv (slEquivToGLRange (K := K) k).symm h)
+    (LocalAnalysis.GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv (slEquivToGLRange (K := K) k).symm h)
   exact Or.inl ⟨k, h2, card_range_toGL_quotient_center (by omega)⟩
 
 theorem card_plusElementary [Finite K] [CharP K 2] {n : ℕ} (hn : 3 ≤ n) :

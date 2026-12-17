@@ -3,6 +3,7 @@ module
 public import CFSG.GF2Type.Smith1979.WidthFourKP.TriPlus.FixedIndex
 public import CFSG.GF2Type.Smith1979.WidthFourKP.TriPlus.Rel
 public import CFSG.GF2Type.Smith1979.WidthFourKP.TriConf.LocalData
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -90,7 +91,7 @@ theorem triLocal (H : Hyp4 S g) (i0 : Fin 3)
   have hDM : zpowers k ≤ M1 :=
     le_inf (Subgroup.zpowers_le.mpr hkM) Subgroup.le_normalizer
   have ht_norm : t ∈ normalizer (zpowers k : Set S.O) := by
-    refine S4.mem_normalizer_of_conj_le (P := zpowers k) (y := t) ?_
+    refine mem_normalizer_of_forall (A := zpowers k) (k := t) ?_
     intro p hp
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hp
     rw [← conj_zpow, htinv, inv_zpow]

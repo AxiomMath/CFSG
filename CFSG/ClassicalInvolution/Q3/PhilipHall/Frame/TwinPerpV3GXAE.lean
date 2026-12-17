@@ -48,7 +48,7 @@ theorem aeData_of_aeIdent (hm : 5 ≤ m) (hS : Q8Section X Φ) (I : AEIdent Φ m
   have h2 : ∀ L ∈ Φ, IsPGroup 2 ↥L := members_two_f hm hS f hker hlab
   have h8 : ∀ L ∈ Φ, Nat.card ↥L = 8 := by
     intro L hL
-    obtain ⟨e⟩ := hS.q8 L hL L (TL4.Vtx.isSylow2In_self (h2 L hL))
+    obtain ⟨e⟩ := hS.q8 L hL L (Sec13.e15b_isSylow2In_self (h2 L hL))
     rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card, QuaternionGroup.card]
   have hmem : ∀ x : X, x ∈ pSpan Φ := fun x => hgen ▸ Subgroup.mem_top x
   have hz : ∀ K ∈ Φ, ∀ (α : Finset (Fin m)) (h : α.card = 4) (b : Bool), K.map f = memBar α h b →
@@ -198,7 +198,7 @@ theorem reach_sound (hm : 5 ≤ m) (hm8 : m ≠ 8) (hΩ : HypOmegaGen Φ) (D : A
         have hconj : D.f c * D.f z = D.f z * D.f c := by
           rw [hc, hfz]
           have := ofPerm_conj_zBar σ hα hc4
-          rw [zBar_congr himg hc4 hα] at this
+          rw [A6c.zBar_congr himg hc4 hα] at this
           calc mkQ m (ofPerm σ) * zBar α hα
               = (mkQ m (ofPerm σ) * zBar α hα * (mkQ m (ofPerm σ))⁻¹) * mkQ m (ofPerm σ) := by
                 group
@@ -220,7 +220,7 @@ theorem reach_sound (hm : 5 ≤ m) (hm8 : m ≠ 8) (hΩ : HypOmegaGen Φ) (D : A
         have hconj : D.f c * D.f τ = D.f τ * D.f c := by
           rw [hc, hfτ]
           have := ofPerm_conj_zBar σ hβ hc4
-          rw [zBar_congr himg hc4 hβ] at this
+          rw [A6c.zBar_congr himg hc4 hβ] at this
           calc mkQ m (ofPerm σ) * zBar β hβ
               = (mkQ m (ofPerm σ) * zBar β hβ * (mkQ m (ofPerm σ))⁻¹) * mkQ m (ofPerm σ) := by
                 group

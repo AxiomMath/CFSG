@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabStated
 public import CFSG.LieType.Steinberg.Classical.Symplectic.RankOne
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -27,11 +29,11 @@ theorem torus_pow_eq_one_sp [Finite F] (k : Fin n) {g : StatedSp n F} (hg : g �
     g ^ (Nat.card F - 1) = 1 := by
   obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.1 hg
   have hy1 : y ^ (Nat.card F - 1) = 1 := by
-    refine pow_eq_one_of_mem_closure ?_ ?_ hy
+    refine pow_eq_one_of_mem_closure_of_pairwise_commute ?_ ?_ hy
     · rintro _ ⟨c, rfl⟩ _ ⟨c', rfl⟩ _
       exact (Commute.all (corootVec n F k c) (corootVec n F k c')).map diagonal
     · rintro _ ⟨c, rfl⟩
-      rw [← map_pow, corootVec_pow_eq_one k (unit_pow_card_sub_one c), map_one]
+      rw [← map_pow, corootVec_pow_eq_one k (GroupTheory.WeirSylow.units_pow_card_sub_one c), map_one]
   rw [← map_pow, hy1, map_one]
 
 theorem borelQuotient_sp [Finite F] [CharP F 2] {Y : Type} [Group Y]

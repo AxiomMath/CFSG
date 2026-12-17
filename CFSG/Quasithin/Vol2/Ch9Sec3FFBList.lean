@@ -2,34 +2,15 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.T1515dB
 public import CFSG.Quasithin.Vol2.Ch7Prop711Grp
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
 namespace CFSG.Quasithin.H13.Ch9.FFB
 
 open CFSG.Assembly.LowTwoRank CFSG.Quasithin
-
-theorem eq_of_two_pow_mul_odd : ∀ {a b x y : ℕ}, Odd x → Odd y → 2 ^ a * x = 2 ^ b * y →
-    a = b ∧ x = y
-  | 0, 0, x, y, _, _, h => ⟨rfl, by simpa using h⟩
-  | 0, b + 1, x, y, hx, _, h => by
-    exfalso
-    rw [pow_zero, one_mul] at h
-    rw [h] at hx
-    exact (Nat.not_even_iff_odd.mpr hx)
-      (Nat.even_mul.mpr (Or.inl (Nat.even_pow.mpr ⟨even_two, Nat.succ_ne_zero b⟩)))
-  | a + 1, 0, x, y, _, hy, h => by
-    exfalso
-    rw [pow_zero, one_mul] at h
-    rw [← h] at hy
-    exact (Nat.not_even_iff_odd.mpr hy)
-      (Nat.even_mul.mpr (Or.inl (Nat.even_pow.mpr ⟨even_two, Nat.succ_ne_zero a⟩)))
-  | a + 1, b + 1, x, y, hx, hy, h => by
-    have h' : 2 ^ a * x = 2 ^ b * y := by
-      rw [pow_succ, pow_succ, mul_comm (2 ^ a) 2, mul_comm (2 ^ b) 2, mul_assoc, mul_assoc] at h
-      exact Nat.eq_of_mul_eq_mul_left two_pos h
-    obtain ⟨rfl, rfl⟩ := eq_of_two_pow_mul_odd hx hy h'
-    exact ⟨rfl, rfl⟩
 
 theorem odd_pow_sub_one {m n : ℕ} (hm : Even m) (hm0 : m ≠ 0) (hn : n ≠ 0) : Odd (m ^ n - 1) :=
   Nat.Even.sub_odd (Nat.one_le_pow _ _ (Nat.pos_of_ne_zero hm0)) (Nat.even_pow.mpr ⟨hm, hn⟩)
@@ -56,7 +37,7 @@ theorem b56_card_cases (h : B56QuasisimpleList X) (hq : CFSG.IsQuasisimple X)
     ⟨n, K, _, _, hK, ⟨e⟩⟩ | he6 | he | hhat | ⟨K, _, _, hK, ⟨e⟩⟩ | he | he5
   ·
     have hX : Nat.card X = 2 ^ n * ((2 ^ n) ^ 2 - 1) := by
-      rw [Nat.card_congr e.toEquiv, card_statedSL_two1527d, hK]
+      rw [Nat.card_congr e.toEquiv, GH74.GLS.Stage4.Rest.ng_card_statedSL, hK]
     refine Or.inl ⟨n, Nat.pos_of_ne_zero fun h0 => ?_, ?_⟩
     · subst h0
       simp at hX
@@ -102,14 +83,14 @@ theorem b56_card_cases (h : B56QuasisimpleList X) (hq : CFSG.IsQuasisimple X)
   ·
     refine Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ?_))))
     obtain ⟨e⟩ := he6
-    rw [Nat.card_congr e.toEquiv, card_alternatingGroup1527d 6 (by norm_num)]
+    rw [Nat.card_congr e.toEquiv, Vol2.Ch10.SecA.card_alt 6 (by norm_num)]
     simp [Nat.factorial]
   ·
     exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl he)))))
   ·
     refine Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ?_))))))
     have hA : Nat.card ↥(alternatingGroup (Fin 6)) = 360 := by
-      rw [card_alternatingGroup1527d 6 (by norm_num)]
+      rw [Vol2.Ch10.SecA.card_alt 6 (by norm_num)]
       simp [Nat.factorial]
     rw [card_of_isHat1527d hhat hA]
     norm_num
@@ -136,7 +117,7 @@ theorem b56_card_cases (h : B56QuasisimpleList X) (hq : CFSG.IsQuasisimple X)
   ·
     refine Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ?_)))))))
     obtain ⟨e⟩ := he5
-    rw [Nat.card_congr e.toEquiv, card_statedSL_five_zmod1527d]
+    rw [Nat.card_congr e.toEquiv, Open.StatedAPI.card_statedSL_five_zmod_two]
     norm_num
 
 @[expose] def b56Chk (k : ℕ) (P : ℕ → Bool) : Bool :=
@@ -158,18 +139,18 @@ theorem b56_of_chk (h : B56QuasisimpleList X) (hq : CFSG.IsQuasisimple X)
     fun m hm hm0 n hn => odd_pow_sub_one hm hm0 (by omega)
   rcases b56_card_cases h hq h60 with ⟨n, hn, hc⟩ | ⟨n, hn, hc⟩ | ⟨n, hn, hc⟩ | ⟨n, hn, hc⟩ |
     hc | he | hc | he | hc
-  · obtain ⟨rfl, rfl⟩ := eq_of_two_pow_mul_odd (ho 4 (by decide) (by norm_num) n hn) hd
+  · obtain ⟨rfl, rfl⟩ := two_pow_mul_odd_eq (ho 4 (by decide) (by norm_num) n hn) hd
       (hc.symm.trans hX)
     rw [hP] at h1
     exact absurd h1 (by decide)
-  · obtain ⟨rfl, rfl⟩ := eq_of_two_pow_mul_odd
+  · obtain ⟨rfl, rfl⟩ := two_pow_mul_odd_eq
       ((ho 4 (by decide) (by norm_num) n hn).mul (ho 8 (by decide) (by norm_num) n hn)) hd
       (hc.symm.trans hX)
     rcases h3 with h3 | h3
     · exact absurd (by omega : 3 * n % 3 = 0) h3
     · rw [show 3 * n / 3 = n by omega, hP] at h3
       exact absurd h3 (by decide)
-  · obtain ⟨rfl, rfl⟩ := eq_of_two_pow_mul_odd
+  · obtain ⟨rfl, rfl⟩ := two_pow_mul_odd_eq
       ((ho 4 (by decide) (by norm_num) n (by omega)).mul
         (ho 16 (by decide) (by norm_num) n (by omega))) hd (hc.symm.trans hX)
     rcases h4 with (h4 | h4) | h4
@@ -177,14 +158,14 @@ theorem b56_of_chk (h : B56QuasisimpleList X) (hq : CFSG.IsQuasisimple X)
     · exact absurd h4 (by omega)
     · rw [show 4 * n / 4 = n by omega, hP] at h4
       exact absurd h4 (by decide)
-  · obtain ⟨rfl, rfl⟩ := eq_of_two_pow_mul_odd
+  · obtain ⟨rfl, rfl⟩ := two_pow_mul_odd_eq
       ((ho 4 (by decide) (by norm_num) n hn).mul (ho 64 (by decide) (by norm_num) n hn)) hd
       (hc.symm.trans hX)
     rcases h6 with h6 | h6
     · exact absurd (by omega : 6 * n % 6 = 0) h6
     · rw [show 6 * n / 6 = n by omega, hP] at h6
       exact absurd h6 (by decide)
-  · obtain ⟨rfl, rfl⟩ := eq_of_two_pow_mul_odd (by decide) hd (hc.symm.trans hX)
+  · obtain ⟨rfl, rfl⟩ := two_pow_mul_odd_eq (by decide) hd (hc.symm.trans hX)
     rcases h3' with h3' | ⟨h45, -⟩
     · exact absurd rfl h3'
     · rw [hP] at h45
@@ -192,11 +173,11 @@ theorem b56_of_chk (h : B56QuasisimpleList X) (hq : CFSG.IsQuasisimple X)
   ·
     have hc : Nat.card X = 2 ^ 3 * 315 := by
       obtain ⟨e⟩ := he
-      rw [Nat.card_congr e.toEquiv, card_alternatingGroup1527d 7 (by norm_num)]
+      rw [Nat.card_congr e.toEquiv, Vol2.Ch10.SecA.card_alt 7 (by norm_num)]
       simp [Nat.factorial]
-    obtain ⟨rfl, rfl⟩ := eq_of_two_pow_mul_odd (by decide) hd (hc.symm.trans hX)
+    obtain ⟨rfl, rfl⟩ := two_pow_mul_odd_eq (by decide) hd (hc.symm.trans hX)
     exact Or.inl ⟨rfl, rfl, he⟩
-  · obtain ⟨rfl, rfl⟩ := eq_of_two_pow_mul_odd (by decide) hd (hc.symm.trans hX)
+  · obtain ⟨rfl, rfl⟩ := two_pow_mul_odd_eq (by decide) hd (hc.symm.trans hX)
     rcases h3' with h3' | ⟨-, h135⟩
     · exact absurd rfl h3'
     · rw [hP] at h135
@@ -204,11 +185,11 @@ theorem b56_of_chk (h : B56QuasisimpleList X) (hq : CFSG.IsQuasisimple X)
   ·
     have hc : Nat.card X = 2 ^ 6 * 315 := by
       obtain ⟨e⟩ := he
-      rw [Nat.card_congr e.toEquiv, card_statedSL_four_zmod1527d]
+      rw [Nat.card_congr e.toEquiv, Open.StatedAPI.card_statedSL_four_zmod_two]
       norm_num
-    obtain ⟨rfl, rfl⟩ := eq_of_two_pow_mul_odd (by decide) hd (hc.symm.trans hX)
+    obtain ⟨rfl, rfl⟩ := two_pow_mul_odd_eq (by decide) hd (hc.symm.trans hX)
     exact Or.inr ⟨rfl, rfl, he⟩
-  · obtain ⟨rfl, rfl⟩ := eq_of_two_pow_mul_odd (by decide) hd (hc.symm.trans hX)
+  · obtain ⟨rfl, rfl⟩ := two_pow_mul_odd_eq (by decide) hd (hc.symm.trans hX)
     rcases h10 with h10 | h10
     · exact absurd rfl h10
     · rw [hP] at h10

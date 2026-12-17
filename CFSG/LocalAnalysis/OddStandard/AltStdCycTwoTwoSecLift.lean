@@ -65,7 +65,7 @@ theorem exists_mul_of_mk_mem_oddCore (Z : Subgroup H) [Z.Normal] (hZ : Z ≤ Sub
     change (QuotientGroup.mk' Z z) ∈ O
     rw [QuotientGroup.mk'_apply, (QuotientGroup.eq_one_iff z).mpr hz]
     exact O.one_mem
-  have hOodd : Odd (Nat.card O) := CFSG.Semidihedral.Local.odd_card_oddCore (H ⧸ Z)
+  have hOodd : Odd (Nat.card O) := ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore (H ⧸ Z)
   set Z' : Subgroup N := Z.subgroupOf N with hZ'def
   let ρ : N →* O := (QuotientGroup.mk' Z).subgroupComap O
   have hρ : Function.Surjective ρ :=
@@ -141,7 +141,7 @@ theorem exists_mul_of_mk_mem_oddCore (Z : Subgroup H) [Z.Normal] (hZ : Z ≤ Sub
       rw [h1, h2, h3]
       exact Odd.of_dvd_nat hQodd (orderOf_dvd_natCard _)
     exact ⟨n, hoddQ n hnodd, rfl⟩
-  have hQ'le : Q' ≤ CFSG.oddCore H := CFSG.Semidihedral.Local.le_oddCore hQ'n hQ'odd
+  have hQ'le : Q' ≤ CFSG.oddCore H := ComponentClassification.UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal hQ'n hQ'odd
   have hkN : k ∈ N := hk
   have hmem : (⟨k, hkN⟩ : N) ∈ ((Z' ⊔ Q : Subgroup N) : Set N) := by
     rw [hQ.sup_eq_top]

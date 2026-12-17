@@ -16,13 +16,13 @@ open Matrix Subgroup CFSG.LocalAnalysis.ComponentInitial.LinearFlag CFSG.Sporadi
   inj := pi_injective
   cent _ hc := eq_one_of_commute_pi hc
   ext α := by
-    obtain ⟨A, ε, hε, rfl⟩ := exists_aut_form α
+    obtain ⟨A, ε, hε, rfl⟩ := OddStandard.SmallF3.Omega.sec63PT_std_form α
     exact ⟨perm80 A * swap80 ^ ε, perm_induces A hε⟩
 
 theorem l43_cos (α : MulAut (projectiveSL 4 (ZMod 3))) :
     l43Model.T α ∈ pi.range ∨ (∃ R ∈ l43Runs, l43Model.T α * (tp 80 R.u)⁻¹ ∈ pi.range) ∨
       (∃ u ∈ ([] : List Table), l43Model.T α * (tp 80 u)⁻¹ ∈ pi.range) := by
-  obtain ⟨A, ε, hε, rfl⟩ := exists_aut_form α
+  obtain ⟨A, ε, hε, rfl⟩ := OddStandard.SmallF3.Omega.sec63PT_std_form α
   rw [← l43Model.eq_T (perm_induces A hε)]
   rcases det_cases A with hA | hA
   · interval_cases ε

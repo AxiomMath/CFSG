@@ -4,6 +4,9 @@ public import CFSG.FeitThompson.Statements.NonconjugateOutsideSigmaStatements
 import CFSG.FeitThompson.Local.LowRankSylowCentralProduct
 import CFSG.FeitThompson.Foundations.MinimalNormalInFittingCenter
 import CFSG.FeitThompson.Local.SolvableDerivedKernelCommutators
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 namespace CFSG.FeitThompson
 
@@ -28,14 +31,9 @@ theorem commutator_le_center_of_natCard_eq_pow_three {p : ℕ} (hp : p.Prime) {B
   exact Subgroup.Normal.quotient_commutative_iff_commutator_le.1
     (IsPGroup.isMulCommutative_of_card_eq_prime_sq (p := p) hq)
 
-theorem natCard_center_eq_natCard_inf_centralizer (B : Subgroup G) :
-    Nat.card (center ↥B) = Nat.card ↥(B ⊓ centralizer (B : Set G)) := by
-  rw [← map_center_subtype_eq_inf_centralizer B,
-    Subgroup.card_map_of_injective B.subtype_injective]
-
 theorem commutator_le_inf_centralizer_of_commutator_le_center {B : Subgroup G}
     (h : _root_.commutator ↥B ≤ center ↥B) : ⁅B, B⁆ ≤ B ⊓ centralizer (B : Set G) := by
-  rw [← Subgroup.map_subtype_commutator, ← map_center_subtype_eq_inf_centralizer]
+  rw [← Subgroup.map_subtype_commutator, ← center_map_subtype_eq_inf_centralizer]
   exact Subgroup.map_mono h
 
 end
@@ -75,7 +73,7 @@ theorem FTS_low_rank_ambient_sylow_derived_central
     have hCcent : ∀ c ∈ C, ∀ x ∈ R, Commute c x := fun c hc x hx =>
       (mem_centralizer_iff.1 (hCZ hc).2 x hx).symm
     have hZcard : Nat.card (center ↥B) = p := by
-      rw [natCard_center_eq_natCard_inf_centralizer, ← hBC]; exact hBCcard
+      rw [card_center_eq_card_inf_centralizer, ← hBC]; exact hBCcard
     have hBcomm : ⁅B, B⁆ ≤ B ⊓ C :=
       hBC ▸ commutator_le_inf_centralizer_of_commutator_le_center
         (commutator_le_center_of_natCard_eq_pow_three hp hBcard hZcard)

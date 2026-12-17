@@ -5,6 +5,9 @@ public import CFSG.Sporadic.Schreier.Co3CertBase
 import all CFSG.Sporadic.Schreier.Co3CertBase
 
 public import CFSG.Sporadic.Schreier.Co3CertCheck
+import CFSG.Mathlib.Data.Array
+import CFSG.Init.Data.Array.Basic
+import Certificates.Kernel.SporSch.Co3.Cert2152
 
 public noncomputable section
 
@@ -16,7 +19,7 @@ open CFSG.Certificates CFSG.Certificates.Native CFSG.Monster.B.Co2 CFSG.Monster.
 theorem co3ChainArrs_inv : ∀ j < co3ChainArrs.size,
     isInvA 276 co3ChainArrs[j]! (rawInvs 276 co3ChainArrs)[j]! = true := by
   intro j hj
-  rw [rawInvs, co3_getElem!_map hj]
+  rw [rawInvs, map_getElem! hj]
   rw [co3ChainArrs_size] at hj
   rw [co3ChainArrs_get hj]
   exact co3Layout_check.2.2.2.2.1 j (by omega)
@@ -24,7 +27,7 @@ theorem co3ChainArrs_inv : ∀ j < co3ChainArrs.size,
 theorem co3CoprimeArrs_inv : ∀ j < co3CoprimeArrs.size,
     isInvA 276 co3CoprimeArrs[j]! (rawInvs 276 co3CoprimeArrs)[j]! = true := by
   intro j hj
-  rw [rawInvs, co3_getElem!_map hj]
+  rw [rawInvs, map_getElem! hj]
   rw [co3CoprimeArrs_size] at hj
   rw [co3CoprimeArrs_get hj]
   exact co3Layout_check.2.2.2.2.1 (14 + j) (by omega)
@@ -55,7 +58,7 @@ theorem CERT_Co3_quadratic_action_data :
   obtain ⟨-, -, -, -, -, -, -, hlt⟩ := co3Layout_check
   refine ⟨rfl, rfl, rfl, rfl, co3Monomials_pairIdx.1, co3Monomials_pairIdx.2, hlt, rfl, rfl,
     co3ChainArrs_size, by decide, rfl, co3CoprimeArrs_size, by decide,
-    fun j hj => rep_co3StrongPerm hj, fun j hj => ?_, co3Words_check.1, co3Words_check.2.1, rfl,
+    fun j hj => rep_co3StrongPerm hj, fun j hj => ?_, CertificateChecks.KernelSporSch.Co3Cert.words.1, CertificateChecks.KernelSporSch.Co3Cert.words.2.1, rfl,
     rfl, rfl, rfl, rfl, rfl, rfl, by decide +kernel, by decide +kernel⟩
   rw [co3CoprimeArrs_get hj]
   exact co3Layout_check.2.2.2.2.1 (14 + j) (by omega)

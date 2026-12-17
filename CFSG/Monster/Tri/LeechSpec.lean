@@ -1,7 +1,9 @@
 module
 
 public import CFSG.Monster.Tri.LeechGraph
-public import CFSG.Monster.Tri.LeechCheck
+import Certificates.Kernel.Tri.Leech10047
+public import CFSG.Monster.Tri.LeechCheckInputs
+public meta import CFSG.Monster.Tri.LeechData
 
 public noncomputable section
 
@@ -82,8 +84,6 @@ theorem exists_shortHit_of_mem_shortSet
   obtain ⟨n, hn, rfl⟩ := hx
   exact ⟨n, shortHit_iff_mem.2 hn, rfl⟩
 
-theorem dec_12288 : dec 12288 = v0 := vShort_eq_v0
-
 theorem shortHit_xor_iff
     {m n : ℕ} (hm : m < 2 ^ 24) (hn : n < 2 ^ 24) :
     shortHit shortKlev (m ^^^ n) = true ↔ dec m + dec n ∈ shortSet := by
@@ -112,7 +112,7 @@ theorem leechCheck_parts :
     muOK shortKlev leechNbr 64 leechIdx4 = true ∧
     treeOK shortKlev leechIdx4 leechPar4 leechLev4 = true ∧
     shortHit shortKlev (12288 ^^^ 64) = false := by
-  have h := leechCheck_eq_true
+  have h := CertificateChecks.KernelLeech.leech_ok
   simp only [leechCheck, Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩ := h
   exact ⟨h1, h2, h3, h4, h5, h6, h7⟩

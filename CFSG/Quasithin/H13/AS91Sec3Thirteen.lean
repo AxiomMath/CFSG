@@ -17,7 +17,7 @@ section Cert
 theorem zc_ne_zero_of_oneIn {p p' : ℕ} (hp : p < 3795) (hk : Native.oneIn p 0 = true)
     (hm : p' ∈ Native.sextTrios (Native.trioSexts ()) 0) :
     Native.zc (Native.trioList ())[p']! (Native.trioList ())[p]! ≠ 0 := by
-  have h : Native.stmt313Check () = true := Certificates.certificate89016
+  have h : Native.stmt313Check () = true := CertificateChecks.Batch89016.check_holds
   simp only [Native.stmt313Check, Bool.and_eq_true] at h
   have h2 := List.all_eq_true.1 h.1 p (List.mem_range.2 hp)
   simp only [hk, Bool.not_true, Bool.false_or] at h2
@@ -32,7 +32,7 @@ theorem exists_delta_two_base {p : ℕ} (hp : p < 3795)
     (hz : ((trioFin p).filter (InZeta (trioFin 0))).card = 0) :
     ∃ k, k < 3795 ∧ Delta (trioFin 0) (trioFin k) 2 ∧ Delta (trioFin p) (trioFin k) 2 := by
   have h0 : (0 : ℕ) < 3795 := by norm_num
-  have h : Native.stmt313Check () = true := Certificates.certificate89016
+  have h : Native.stmt313Check () = true := CertificateChecks.Batch89016.check_holds
   simp only [Native.stmt313Check, Bool.and_eq_true] at h
   have h3 := List.all_eq_true.1 h.2 p (List.mem_range.2 hp)
   have hz0 : Native.zc (Native.trioList ())[0]! (Native.trioList ())[p]! = 0 := by

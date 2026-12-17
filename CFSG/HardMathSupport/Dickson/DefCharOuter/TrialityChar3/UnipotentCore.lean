@@ -9,18 +9,6 @@ namespace CFSG.HardMathSupport.Dickson.DefCharOuter.TrialityChar3
 open CFSG.Blueprint.Chevalley
 open CFSG.HardMathSupport.Solomon.LocalBalance (innerAut)
 
-private theorem conj_injective_of_center_eq_bot {S : Type} [Group S]
-    (hZ : Subgroup.center S = ⊥) : Function.Injective (MulAut.conj : S →* MulAut S) := by
-  rw [injective_iff_map_eq_one]
-  intro a ha
-  have hmem : a ∈ Subgroup.center S := by
-    refine Subgroup.mem_center_iff.2 fun g => ?_
-    have h1 := congrArg (fun φ : MulAut S => φ g) ha
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h1
-    exact (mul_inv_eq_iff_eq_mul.1 h1).symm
-  rw [hZ, Subgroup.mem_bot] at hmem
-  exact hmem
-
 private theorem pPrimeCore_eq_bot_of_map_eq_bot {S : Type} [Group S] {p : ℕ}
     (H : Subgroup S) {T : Subgroup (MulAut S)} (f : S →* MulAut S) (hf : Function.Injective f)
     (hT : Subgroup.map f H = T) (hcore : CFSG.pPrimeCore p ↥T = ⊥) :
@@ -68,7 +56,7 @@ theorem glaPPrimeCoreOf_centralizer_adjointG2
   have hch : idx.1.characteristic = p := TauCeti.LieTypeIndex.characteristic_G2 q
   have hinj : Function.Injective
       (MulAut.conj : ↥(adjointGroup Tag.G2 K) →* MulAut ↥(adjointGroup Tag.G2 K)) :=
-    conj_injective_of_center_eq_bot hcen
+    conj_inj_of_center_bot hcen
   have hxo : orderOf (MulAut.conj z : MulAut ↥(adjointGroup Tag.G2 K)) = p := by
     rw [orderOf_injective
       (MulAut.conj : ↥(adjointGroup Tag.G2 K) →* MulAut ↥(adjointGroup Tag.G2 K)) hinj z]

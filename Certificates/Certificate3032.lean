@@ -46,11 +46,6 @@ theorem orb {b : Bool} {r o n : ℕ} (hn : 0 < n) (hfuel : n ≤ 40) (h : orbOK 
   obtain ⟨h1, h2, h3⟩ := natBfs_tree (fuel := 40) hn hfuel h.1 h.2
   exact ⟨h1, h2, fun x => Array.mem_toList_iff.trans (h3 x)⟩
 
-theorem orB_true {a b : Bool} (h : orB a b = true) : a = true ∨ b = true := by
-  cases a
-  · exact Or.inr h
-  · exact Or.inl rfl
-
 theorem cover {b : Bool} {o0 n0 o3 n3 o1 n1 : ℕ}
     (h0 : ∀ x, x ∈ (orbCert b 0).pts.toList ↔ ∃ i < n0, valF 5 (recO o0 i) = x)
     (h3 : ∀ x, x ∈ (orbCert b 3).pts.toList ↔ ∃ i < n3, valF 5 (recO o3 i) = x)
@@ -60,9 +55,9 @@ theorem cover {b : Bool} {o0 n0 o3 n3 o1 n1 : ℕ}
         m ∈ (orbCert b 1).pts.toList := by
   intro m hm
   have := (allN_iff _ _).1 hc m hm
-  rcases orB_true this with e | e
+  rcases CFSG.KC.Co1M.orB_true this with e | e
   · exact Or.inl ((h0 m).2 (memK_sound e))
-  · rcases orB_true e with e | e
+  · rcases CFSG.KC.Co1M.orB_true e with e | e
     · exact Or.inr (Or.inl ((h3 m).2 (memK_sound e)))
     · exact Or.inr (Or.inr ((h1 m).2 (memK_sound e)))
 

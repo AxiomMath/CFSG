@@ -21,18 +21,6 @@ open CFSG CFSG.Assembly CFSG.Open
           GGHasLabel ⟨.C, 3, 3⟩ (L ⧸ Subgroup.center L) ∨
           GGHasLabel ⟨.twD, 4, 3⟩ (L ⧸ Subgroup.center L)
 
-private theorem ta4_labelAll_true (lab : LargeEvenLabel) :
-    LargeEvenLabelAll lab fun _ _ _ _ => True := by
-  intro Q hQ
-  exact largeEvenRawDatum_mono (fun R _ I F h => ⟨h, trivial⟩) hQ
-
-private theorem ta4_labelAll_mono {lab : LargeEvenLabel} {P P' : LargeEvenRawCont}
-    (h : LargeEvenLabelAll lab P)
-    (hPP' : ∀ (R : Type) [Group R] (I F : Set (MulAut R)), P R I F → P' R I F) :
-    LargeEvenLabelAll lab P' := by
-  intro Q hQ
-  exact largeEvenRawDatum_mono (fun R inst I F hq => ⟨hq.1, @hPP' R inst I F hq.2⟩) (h Q hQ)
-
 private theorem ta4_labelAll_imp {lab : LargeEvenLabel} (c : Prop) {P : LargeEvenRawCont}
     (hc : c → LargeEvenLabelAll lab P) :
     LargeEvenLabelAll lab (fun R _ I F => c → P R I F) := by
@@ -40,7 +28,7 @@ private theorem ta4_labelAll_imp {lab : LargeEvenLabel} (c : Prop) {P : LargeEve
   · refine ta4_labelAll_mono (hc h) ?_
     intro R inst I F hp _
     exact hp
-  · refine ta4_labelAll_mono (ta4_labelAll_true lab) ?_
+  · refine ta4_labelAll_mono (largeEvenLabelAll_true lab) ?_
     intro R inst I F _ hc'
     exact absurd hc' h
 
@@ -89,7 +77,7 @@ private theorem ta4_split_false_of_not_untwisted {t : LargeEvenLieTag} {r : ℕ}
   unfold LargeEvenSplit at h
   rcases h with ⟨hu, -⟩ | ⟨-, htri', h7⟩ | ⟨htw', -⟩ | ⟨hn, -⟩
   · exact ht hu
-  · exact absurd h7 (ggA8Nbr_not_seven_dvd_two_pow_add_one 3)
+  · exact absurd h7 (not_seven_dvd_two_pow_add_one 3)
   · rcases htw' with h | h
     · exact htw h
     · exact htri h

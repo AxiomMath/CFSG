@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Milestones.ASVolI.F429.bC7
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Quasithin.Vol2.GoldschmidtF431TwoF4Defs
 
 public section
 
@@ -14,33 +16,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.ASVolI.ChF.ExceptionalRoots
   CFSG.LieType.Chevalley CFSG.LieType.Ree CFSG.LieType.Ree.ReeTag
   CFSG.Quasithin.H13.F431.TwoF4
 
-theorem burnsideF429b_F4_center_trivial {K : Type} [Field K] [Finite K] [CharP K F4.prime]
-    {a : ℕ} (hK : Nat.card K = 2 ^ (2 * a + 1)) : Subgroup.center ↥(reeGroup K a) = ⊥ := by
-  have := large_Ree_fixed_group_center_trivial a K hK
-  rwa [burnsideF4gF4Inv_reeGroup_eq]
-
-theorem burnsideF429b_F4_exists_iso {K : Type} [Field K] [Finite K] [CharP K F4.prime] {a : ℕ}
-    (hK : Nat.card K = 2 ^ (2 * a + 1)) {H : Type} [Group H]
-    (marking : (reeGroup K a ⧸ Subgroup.center (reeGroup K a)) ≃* H) :
-    ∃ Φ : Gm K a ≃* H, ∀ (P : Subgroup (Gm K a)) (R : Subgroup (ModGL F4.tag K)),
-      (∀ y : Gm K a, y ∈ P ↔ (y : ModGL F4.tag K) ∈ R) →
-        (centralImage (reeGroup K a) R).map marking.toMonoidHom = P.map Φ.toMonoidHom := by
-  obtain ⟨q, hq⟩ := burnsideF4gF4Inv_exists_quotEquiv (burnsideF429b_F4_center_trivial hK)
-  let e0 : Gm K a ≃* ↥(reeGroup K a) := MulEquiv.subgroupCongr burnsideF4gF4Inv_reeGroup_eq.symm
-  refine ⟨(e0.trans q).trans marking, fun P R hPR => ?_⟩
-  ext z
-  constructor
-  · rintro ⟨_, ⟨g, hg, rfl⟩, rfl⟩
-    refine ⟨e0.symm g, (hPR _).2 hg, ?_⟩
-    show marking (q (e0 (e0.symm g))) = marking (QuotientGroup.mk' _ g)
-    rw [MulEquiv.apply_symm_apply, hq]
-    rfl
-  · rintro ⟨y, hy, rfl⟩
-    refine ⟨_, ⟨e0 y, (hPR y).1 hy, rfl⟩, ?_⟩
-    show marking (QuotientGroup.mk' _ (e0 y)) = marking (q (e0 y))
-    rw [hq]
-    rfl
-
 theorem burnsideF429b_F4_chartAll {f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : Subgroup E}
     (h : HypF_4_4g .F4tw 2 f Gp M₁ M₂) :
     ∃ (K : Type) (_ : Field K) (_ : Finite K) (_ : CharP K F4.prime) (a : ℕ),
@@ -53,7 +28,7 @@ theorem burnsideF429b_F4_chartAll {f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ :
   have := finK
   have hK : Nat.card K = 2 ^ (2 * a + 1) := hscope
   have : CharP K F4.prime := inferInstanceAs (CharP K 2)
-  obtain ⟨Φ, hΦ⟩ := burnsideF429b_F4_exists_iso hK marking
+  obtain ⟨Φ, hΦ⟩ := burnsideF4h_invree_exists_iso hK marking
   refine ⟨K, fK, finK, inferInstance, a, hK, Φ, h1.trans (hΦ _ _ fun y => ?_),
     h2.trans (hΦ _ _ fun y => ?_)⟩
   · rw [burnsideF4gF4Inv_reeParabolic_one_eq]
@@ -133,8 +108,8 @@ theorem burnsideF429b_F4two_model_ctr {K : Type} [Field K] [Finite K] [CharP K F
   rw [e1, e0]
   apply Subgroup.map_injective (f := Φ.toMonoidHom) Φ.injective
   rw [← burnsideF429b_ctr_map _ Φ.injective, ← burnsideF429b_ctr_map _ Φ.injective,
-    ← CFSG.Quasithin.H13.F431.pCoreOf_map_of_injective _ Φ.injective,
-    ← burnsideF4gF4Inv_oPPrime_map_inj _ Φ.injective, Subgroup.map_inf_eq _ _ _ Φ.injective, h1,
+    ← burnsideB46_pCoreOf_map _ Φ.injective,
+    ← burnsideF4d_oPPrime_map _ Φ.injective, Subgroup.map_inf_eq _ _ _ Φ.injective, h1,
     h2]
   exact burnsideF429b_twoF4_ctr
 

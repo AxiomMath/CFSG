@@ -109,7 +109,7 @@ theorem autIn_apply_d_mem (h : InnerConfig424 X D c d K) {σ : MulAut D}
   change d ^ k = g * d * g⁻¹ at hk
   refine ⟨k, Subtype.ext ?_⟩
   simp only [SubgroupClass.coe_zpow]
-  rw [Sec4.normalizerMonoidHom_apply_coe]
+  rw [StandardType.GGRootNorm.coe_normalizerMonoidHom]
   exact hk
 
 theorem sq_eq_one_of_mem_autIn (h : InnerConfig424 X D c d K) {σ : MulAut D}
@@ -166,7 +166,7 @@ theorem not_isSolvable_centralizer (h : InnerConfig424 X D c d K) :
   have hKp : Group.IsPerfect K := isPerfect_of_mem_thetaComponentsIn h.mem_thetaComponentsIn
   have hKn : Nontrivial K := by
     obtain ⟨x, y, hxy⟩ := (CFSG.LocalCores.isQuasisimple_nontrivial
-      (Item424Proof.isQuasisimple_of_mem_thetaComponentsIn h.mem_thetaComponentsIn)).exists_pair_ne
+      (Sec18.quasisimple_of_mem_thetaComponentsIn h.mem_thetaComponentsIn)).exists_pair_ne
     obtain ⟨x', rfl⟩ := QuotientGroup.mk_surjective x
     obtain ⟨y', rfl⟩ := QuotientGroup.mk_surjective y
     exact ⟨⟨x', y', fun hx => hxy (by rw [hx])⟩⟩

@@ -13,20 +13,12 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Raw.Orb CFSG.KS.SporSch.MOC
 open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Certificates.Native CFSG.Certificates
 open CFSG.Sporadic.Schreier CFSG.Certificates.ChainArrays
 
-theorem strictN_eq (y : Nat) (k : Nat → Nat) : strictN y k = k y := by cases y <;> rfl
-
-theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
-
-theorem bAnd_iff' (a b : Bool) : Bool.rec (motive := fun _ => Bool) false b a = true ↔
-    a = true ∧ b = true := by
-  cases a <;> cases b <;> simp
-
 theorem apL_nil (w m x : Nat) : apL w m [] x = x := rfl
 
 theorem apL_cons (w m t : Nat) (T : List Nat) (x : Nat) :
     apL w m (t :: T) x = pg w m t (apL w m T x) := by
   change strictN (apL w m T x) (fun y => pg w m t y) = _
-  rw [strictN_eq]
+  rw [CFSG.KS.PF.strictN_eqP]
 
 theorem apL_append (w m : Nat) (A B : List Nat) (x : Nat) :
     apL w m (A ++ B) x = apL w m A (apL w m B x) := by
@@ -38,7 +30,7 @@ theorem itF_zero (f : Nat → Nat) (x : Nat) : itF f 0 x = x := rfl
 
 theorem itF_succ (f : Nat → Nat) (e x : Nat) : itF f (e + 1) x = f (itF f e x) := by
   change strictN (itF f e x) f = _
-  rw [strictN_eq]
+  rw [CFSG.KS.PF.strictN_eqP]
 
 theorem elemTR_zero (n nw : Nat) (LR TR : Nat → Nat) (j : Nat) (acc : List Nat) :
     elemTR n nw LR TR 0 j acc = acc := rfl
@@ -54,14 +46,14 @@ theorem fixB_iff {w m BP nb : Nat} {f : Nat → Nat} :
   unfold fixB
   rw [allN_iff]
   refine forall_congr' fun t => imp_congr_right fun _ => ?_
-  rw [strictB_eq, Nat.beq_eq]
+  rw [CFSG.KS.PF.strictB_eqP, Nat.beq_eq]
 
 theorem eqB_iff {w m BP nb : Nat} {f g : Nat → Nat} :
     eqB w m BP nb f g = true ↔ ∀ t < nb, f (pg w m BP t) = g (pg w m BP t) := by
   unfold eqB
   rw [allN_iff]
   refine forall_congr' fun t => imp_congr_right fun _ => ?_
-  rw [strictB_eq, Nat.beq_eq]
+  rw [CFSG.KS.PF.strictB_eqP, Nat.beq_eq]
 
 section Chain
 
@@ -112,15 +104,11 @@ theorem rcnt_eq {i : Nat} (hi : i < nb) : rcnt (LR i) = sz n S base i := (agree 
 theorem sz_pos {i : Nat} (hi : i < nb) : 0 < sz n S base i :=
   (lev_facts (hd hQ) (by rw [base_size hQ]; exact hi)).pos
 
-omit hQ in
-theorem rep_unique' {t : Array Nat} {g h : Equiv.Perm (Fin n)} (hg : Rep n t g) (hh : Rep n t h) :
-    g = h := Equiv.ext fun x => Fin.ext (by rw [← hg x, ← hh x])
-
 theorem pg_TR {i k : Nat} (hi : i < nb) (hk : k < sz n S base i) (x : Fin n) :
     pg w (mask w) (TR (roff n (n * w) (LR i) + k)) x = trP n S base i k x := by
   obtain ⟨A, hP⟩ := agree hQ hi
   have e : permOfArr n (unpack n w (TR (roff n (n * w) (LR i) + k))) = trP n S base i k :=
-    rep_unique' (A.tr k hk).1 (rep_tr (hd hQ) (by rw [base_size hQ]; exact hi) hk)
+    CFSG.Monster.B.Co2.Rep.unique (A.tr k hk).1 (rep_tr (hd hQ) (by rw [base_size hQ]; exact hi) hk)
   rw [(hP k (by rw [rcnt_eq hQ hi]; exact hk)).1 x, e]
 
 omit hQ in
@@ -215,13 +203,10 @@ theorem elemGR_spec : ∀ d ≤ nb, ∀ j < ordG n S base d, ∀ f ∈ Fix n S k
     rw [← Nat.div_add_mod j c, ← Nat.div_add_mod j' c, e1, e3]
 
 omit hQ in
-theorem fix_zero : Fix n S kO base 0 = Gen n S kO := Fix_zero
-
-omit hQ in
 theorem one_fix : (1 : Equiv.Perm (Fin n)) ∈ Fix n S kO base nb := Subgroup.one_mem _
 
 theorem el_mem {j : Nat} (hj : j < ordK LR nb) : el n S base nb j ∈ Gen n S kO := by
-  rw [← fix_zero]
+  rw [← CFSG.KS.Raw.Orb.Fix_zero]
   exact (elemGR_spec hQ nb le_rfl j (by rwa [← ordK_eq hQ nb le_rfl]) 1 one_fix).1
 
 theorem el_inj {j j' : Nat} (hj : j < ordK LR nb) (hj' : j' < ordK LR nb)
@@ -293,7 +278,7 @@ theorem ordF_iff {f : Nat → Nat} {g : Equiv.Perm (Fin n)} (hf : Acts n f g)
   have hfix : ∀ d, fixB w (mask w) BP nb (itF f d) = true ↔ g ^ d = 1 := fun d =>
     fixB_iff_eq_one hQ (acts_itF hf d) (Subgroup.pow_mem _ hg d)
   unfold ordF
-  rw [bAnd_iff', bAnd_iff', Nat.blt_eq, hfix, allN_iff]
+  rw [bAnd_iff, bAnd_iff, Nat.blt_eq, hfix, allN_iff]
   have hd : ∀ d, (bIf(Nat.beq d (nat_lit 0), true, bIf(Nat.beq (Nat.mod e d) (nat_lit 0),
       bIf(fixB w (mask w) BP nb (itF f d), false, true), true)) = true) ↔
       (d ≠ 0 → e % d = 0 → g ^ d ≠ 1) := by

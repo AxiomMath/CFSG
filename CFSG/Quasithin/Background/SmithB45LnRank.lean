@@ -53,7 +53,7 @@ theorem finrank_fixedSpace {m n : ℕ} (M : Fin m → Matrix (Fin n) (Fin n) k) 
     Module.finrank k (fixedSpace M) + (stackMat M).rank = n := by
   have h := LinearMap.finrank_range_add_finrank_ker (stackMat M).mulVecLin
   rw [Module.finrank_fin_fun] at h
-  rw [fixedSpace, Matrix.rank, add_comm]
+  rw [fixedSpace, ← Matrix.finrank_range_mulVecLin, add_comm]
   exact h
 
 theorem finrank_fixedSpace_le {m n : ℕ} {M : Fin m → Matrix (Fin n) (Fin n) k} {r : ℕ}

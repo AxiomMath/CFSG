@@ -10,10 +10,6 @@ namespace CFSG.KC.U6Sec3
 open CFSG.EvenSmallLie.UnitarySix.YamadaSec3 CFSG.Certificates.Native CFSG.Monster.B.Co2
 open CFSG.Monster.B.Co2.Native CFSG.RankThree.Native
 
-theorem wordA_size (n : ℕ) (S Sinv : Array (Array ℕ)) : ∀ w, (wordA n S Sinv w).size = n
-  | [] => by simp [wordA, idA]
-  | _ :: _ => by simp [wordA, compA]
-
 theorem wordA_congr {n k : ℕ} {S T : Array (Array ℕ)} (hS : k ≤ S.size) (hT : k ≤ T.size)
     (h : ∀ i < k, S[i]! = T[i]!) :
     ∀ w, lettersOK k w = true → wordA n S (rawInvs n S) w = wordA n T (rawInvs n T) w
@@ -58,7 +54,7 @@ theorem foldl_push_eq {SA : Array (Array ℕ)} (hn : ∀ j < SA.size, SA[j]!.siz
         simp) w h0.1
     have e2 : SA[k]! = wordA 693 SA (rawInvs 693 SA) w := by
       apply Array.ext
-      · rw [hn k hkS, wordA_size]
+      · rw [hn k hkS, KS.SporSch.size_wordA]
       · intro i h1 h2
         have hi : i < 693 := by rw [hn k hkS] at h1; exact h1
         have := CFSG.Monster.B.Co2.allLt_spec h0.2 hi

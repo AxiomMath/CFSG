@@ -6,6 +6,8 @@ import CFSG.RankThree.PartTwo.Sec11.Item113
 import CFSG.RankThree.PartTwo.Sec8.Item87Res2Proof418
 import CFSG.RankThree.GroupTheory.SteinbergBYHyperplaneResidual
 public import CFSG.RankThree.PartTwo.Sec8.HeringU38Comm
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.RankThree.PartTwo.Sec6.Item65Tools
 
 public section
 
@@ -193,7 +195,7 @@ theorem u38_three_elt_mem
   set q : L →* L ⧸ θ := QuotientGroup.mk' θ with hq
   set K : Subgroup G := inSubgroup perfectResidual (L ⊓ Subgroup.centralizer ({b} : Set G))
     with hK
-  have hKLb : K ≤ L ⊓ Subgroup.centralizer ({b} : Set G) := Item87Proof.residual_le _
+  have hKLb : K ≤ L ⊓ Subgroup.centralizer ({b} : Set G) := PartOne.FieldFix.inSubgroup_perfectResidual_le_self _
   have hKL : K ≤ L := hKLb.trans inf_le_left
   have hKX : K ≤ X := h.pairRel.2.2.2.1
   have haK : a ∈ Subgroup.normalizer (K : Set G) := by
@@ -214,7 +216,7 @@ theorem u38_three_elt_mem
     rw [h504, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hKL).toEquiv] at h1
     exact (by norm_num : 3 ∣ 504).trans h1
   obtain ⟨x, ⟨hxK, hxCa⟩, hxord⟩ := KFacts.exists_mem_centralizer_orderOf_eq
-    (Item87Res2Proof.isPGroup_zpowers_of_pow_three ha3) (Subgroup.zpowers_le.mpr haK) h3K
+    (isPGroup_three_zpowers ha3) (Subgroup.zpowers_le.mpr haK) h3K
   have hxa : x ∈ Subgroup.centralizer ({a} : Set G) :=
     Subgroup.centralizer_le (Set.singleton_subset_iff.mpr (Subgroup.mem_zpowers a)) hxCa
   have hx3 : x ^ 3 = 1 := by rw [← hxord]; exact pow_orderOf_eq_one x
@@ -262,7 +264,7 @@ theorem u38_three_elt_mem
   have hxb1 : xb ≠ 1 := by
     intro h1
     have hxθ : (⟨x, hxL⟩ : L) ∈ θ := (QuotientGroup.eq_one_iff _).mp h1
-    have := KFacts.eq_one_of_mem_aschbacherSolvableCore_of_pow hxθ (j := 1)
+    have := Sec11.eq_one_of_mem_theta_of_pow_eq_one hxθ (e := 1)
       (by simpa using (Subtype.ext (by simpa using hx3) : (⟨x, hxL⟩ : L) ^ 3 = 1))
     exact hx1 (by simpa using congrArg Subtype.val this)
   have hxKbar : xb ∈ (perfectResidual (u38Fix β)).map (u38Fix β).subtype := by

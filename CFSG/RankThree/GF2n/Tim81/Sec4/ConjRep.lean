@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7Rank
 public import CFSG.Quasithin.Background.SmithB45U33Coind
 public import CFSG.Quasithin.Background.B2FactorizationBridge
 public import CFSG.RankThree.FFModules.BinaryTransport
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -627,7 +628,7 @@ theorem isIrreducible_subRepW {W₀ : Subgroup G} (hW₀ : W₀ ≤ Tim79a.xOf V
     (hmin : ∀ W₁ : Subgroup G, W₁ ≤ W₀ → W₁ ≠ ⊥ →
       H ≤ Subgroup.normalizer (W₁ : Set G) → W₁ = W₀) :
     (subRepW hW ψ hW₀ hN).IsIrreducible := by
-  rw [isIrreducible_iff]
+  rw [QuasithinUnique.Setup.SL2Modules.isIrreducible_iff]
   exact ⟨nontrivial_subW hW hW₀ hW₀ne,
     subRepW_invariant_eq_bot_or_top hW ψ hW₀ hN hmin⟩
 

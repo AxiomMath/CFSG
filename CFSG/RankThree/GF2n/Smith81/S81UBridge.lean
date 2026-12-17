@@ -5,6 +5,7 @@ public import CFSG.RankThree.GF2n.Smith81.S81UModel
 public import CFSG.RankThree.GF2n.Smith81.S81UTheta
 public import CFSG.RankThree.GF2n.Smith81.S81BA5Def
 public import CFSG.RankThree.GF2n.Stroth80.Sec12CaseVIEquiv
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -301,15 +302,6 @@ theorem hform_U
   calc e3uP0 σ e = ψ (ψ.symm (e3uP0 σ e)) := (ψ.apply_symm_apply _).symm
     _ = ψ 0 := by rw [hall (ψ.symm (e3uP0 σ e))]
     _ = 0 := map_zero ψ
-
-theorem mem_closure_symm {A A' : Type*} [AddCommGroup A] [AddCommGroup A'] (f : A ≃+ A')
-    {S : Set A} {S' : Set A'} (hS : ∀ b ∈ S', f.symm b ∈ S) {b : A'}
-    (hb : b ∈ AddSubgroup.closure S') : f.symm b ∈ AddSubgroup.closure S := by
-  induction hb using AddSubgroup.closure_induction with
-  | mem b hb => exact AddSubgroup.subset_closure (hS b hb)
-  | zero => rw [map_zero]; exact zero_mem _
-  | add b c _ _ hb hc => rw [map_add]; exact add_mem hb hc
-  | neg b _ hb => rw [map_neg]; exact neg_mem hb
 
 variable {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G}
   {K : Type} [Field K] [Finite K] [CharP K 2] {γ : G → K} {M₀ : Tim79.QuadModel Q Z K γ}

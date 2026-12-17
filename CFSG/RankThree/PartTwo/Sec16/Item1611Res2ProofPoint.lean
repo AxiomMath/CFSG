@@ -7,6 +7,10 @@ import CFSG.RankThree.PartTwo.Sec15.HypR
 import CFSG.RankThree.PartTwo.Sec4.Census.Lift46
 import CFSG.RankThree.PartTwo.Late.Transitivity
 import CFSG.GroupTheory.QuasisimpleCommutingProductBound
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -14,66 +18,6 @@ namespace CFSG.RankThree.PartTwo.Sec16.Proof1611Res2
 
 open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
   CFSG.RankThree.PartTwo.Sec13
-
-theorem conj_injective_of_center {X : Type*} [Group X] (hZ : Subgroup.center X = ⊥) :
-    Function.Injective (MulAut.conj : X →* MulAut X) := by
-  intro q q' hqq'
-  have hc : q⁻¹ * q' ∈ Subgroup.center X := by
-    rw [Subgroup.mem_center_iff]
-    intro w
-    have h1 : q * w * q⁻¹ = q' * w * q'⁻¹ := by
-      have := congrArg (fun σ : MulAut X => σ w) hqq'
-      simpa only [MulAut.conj_apply] using this
-    calc w * (q⁻¹ * q') = q⁻¹ * (q * w * q⁻¹) * q' := by group
-      _ = q⁻¹ * (q' * w * q'⁻¹) * q' := by rw [h1]
-      _ = q⁻¹ * q' * w := by group
-  rw [hZ, Subgroup.mem_bot] at hc
-  calc q = q * (q⁻¹ * q') := by rw [hc, mul_one]
-    _ = q' := by group
-
-theorem mul_conj_mul_inv {X : Type*} [Group X] (τ : MulAut X) (q : X) :
-    τ * MulAut.conj q * τ⁻¹ = MulAut.conj (τ q) := by
-  ext w
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv]
-  rw [MulAut.inv_apply, MulEquiv.apply_symm_apply]
-
-theorem commute_of_conj_mem_zpowers {H : Type*} [Group H] {x y : H} (hx : x ^ 3 = 1)
-    (hy : y ^ 3 = 1) (hxy : x * y * x⁻¹ ∈ Subgroup.zpowers y) : x * y = y * x := by
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hxy
-  have hy3 : y ^ (3 : ℤ) = 1 := by exact_mod_cast hy
-  have hk' : y ^ (k % 3) = x * y * x⁻¹ := by
-    rw [← hk]
-    conv_rhs => rw [← Int.emod_add_mul_ediv k 3]
-    rw [zpow_add, zpow_mul, hy3, one_zpow, mul_one]
-  have h0 : 0 ≤ k % 3 := Int.emod_nonneg k (by norm_num)
-  have h3 : k % 3 < 3 := Int.emod_lt_of_pos k (by norm_num)
-  have key : x * y * x⁻¹ = y ∨ y = 1 := by
-    obtain hm | hm | hm : k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2 := by omega
-    · right
-      rw [hm, zpow_zero] at hk'
-      calc y = x⁻¹ * (x * y * x⁻¹) * x := by group
-        _ = 1 := by rw [← hk']; group
-    · left
-      rw [hm, zpow_one] at hk'
-      exact hk'.symm
-    · right
-      rw [hm] at hk'
-      have e2 : x * y * x⁻¹ = y ^ 2 := by rw [← hk']; norm_cast
-      have e4 : x * y ^ 2 * x⁻¹ = y := by
-        rw [← conj_pow, e2, ← pow_mul, show 2 * 2 = 1 + 3 from rfl, pow_add, hy, mul_one,
-          pow_one]
-      have e3 : x * (x * x) * y * (x * (x * x))⁻¹ = y ^ 2 := by
-        calc x * (x * x) * y * (x * (x * x))⁻¹ = x * (x * (x * y * x⁻¹) * x⁻¹) * x⁻¹ := by
-              group
-          _ = y ^ 2 := by rw [e2, e4, e2]
-      rw [← pow_three, hx, one_mul, inv_one, mul_one, pow_two] at e3
-      calc y = y⁻¹ * (y * y) := by group
-        _ = y⁻¹ * y := by rw [← e3]
-        _ = 1 := inv_mul_cancel y
-  rcases key with h | h
-  · calc x * y = x * y * x⁻¹ * x := by group
-      _ = y * x := by rw [h]
-  · rw [h, mul_one, one_mul]
 
 variable {G : Type} [Group G] [Finite G] {A L : Subgroup G} {c : G}
 
@@ -102,7 +46,7 @@ theorem le_zpowers_sup_of_inner_aut (hD : Sec13Data G A c L)
   set N := Subgroup.normalizer (L : Set G) with hN
   set ρ : N →* MulAut (↥L ⧸ θ) := (Sec4.thetaQuotMulAut ↥L).comp L.normalizerMonoidHom with hρ
   have hAN : A ≤ N := hD.le_normalizer
-  have hconj := conj_injective_of_center hZ
+  have hconj := conj_injective_of_center_bot hZ
   obtain ⟨-, -, hθ3, -⟩ :=
     solvable_prime_complement_core_characterization (H := ↥L) Nat.prime_three
   have hCA : (A ⊓ Sec4.thetaQuotCentralizer L : Subgroup G) = Subgroup.zpowers c := by
@@ -128,7 +72,7 @@ theorem le_zpowers_sup_of_inner_aut (hD : Sec13Data G A c L)
   have hfix : ∀ (b : G) (hb : b ∈ A), ρ ⟨b, hAN hb⟩ q = q := by
     intro b hb
     apply hconj
-    rw [← mul_conj_mul_inv, ← hq, ← map_inv, ← map_mul, ← map_mul]
+    rw [← Fischer.mul_conj_mul_inv, ← hq, ← map_inv, ← map_mul, ← map_mul]
     congr 1
     apply Subtype.ext
     change b * a * b⁻¹ = a
@@ -173,7 +117,7 @@ theorem le_zpowers_sup_of_inner_aut (hD : Sec13Data G A c L)
   have hTUcard : Nat.card (T ⊓ U : Subgroup G) = 3 := by
     rw [hTU.card_eq, hUcard]
     have hθ0 : Nat.card θ ≠ 0 := Nat.card_pos.ne'
-    rw [Nat.factorization_mul hθ0 (by norm_num), Finsupp.add_apply,
+    rw [Nat.factorization_mul hθ0 (by norm_num), add_apply,
       Nat.factorization_eq_zero_of_not_dvd hθ3, Nat.Prime.factorization_self Nat.prime_three]
     norm_num
   obtain ⟨y, hyTU, hy1⟩ : ∃ y ∈ T ⊓ U, y ≠ 1 := by
@@ -192,13 +136,13 @@ theorem le_zpowers_sup_of_inner_aut (hD : Sec13Data G A c L)
     refine Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr hyTU) ?_
     rw [hTUcard, Nat.card_zpowers, hyo]
   have hATU : A ≤ Subgroup.normalizer ((T ⊓ U : Subgroup G) : Set G) :=
-    Late.le_normalizer_inf (hAT.trans Subgroup.le_normalizer) hAU
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (hAT.trans Subgroup.le_normalizer) hAU
   have hyA : y ∈ A := by
     refine Sec15.mem_of_mem_partTwoF hD.mem_partTwoF hy3 fun b hb => ?_
     rw [Subgroup.mem_centralizer_singleton_iff]
     have h1 : b * y * b⁻¹ ∈ T ⊓ U := (Subgroup.mem_normalizer_iff.mp (hATU hb) y).mp hyTU
     rw [hTUz] at h1
-    exact commute_of_conj_mem_zpowers (hD.isElemAbelian.2 b hb) hy3 h1
+    exact mul_comm_of_conj_mem_zpowers (hD.isElemAbelian.2 b hb) hy3 h1
   have hyL : y ∈ L := hUL hyTU.2
   have hπy : π ⟨y, hyL⟩ ∈ Subgroup.zpowers q := (hmemU y hyL).mp hyTU.2
   have hπy1 : π ⟨y, hyL⟩ ≠ 1 := by
@@ -288,7 +232,7 @@ theorem autThetaQuot_eq_map_conj (hD : Sec13Data G A c L)
     exact MonoidHom.mem_ker.mp hn
   have hcA : Subgroup.zpowers c ≤ A := Subgroup.zpowers_le.mpr hD.mem_A
   have hcN : Subgroup.zpowers c ≤ Subgroup.normalizer ((A ⊓ L : Subgroup G) : Set G) :=
-    Late.le_normalizer_inf (hcA.trans (fun a ha => Subgroup.mem_normalizer_fintype fun b hb => by
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (hcA.trans (fun a ha => Subgroup.mem_normalizer_fintype fun b hb => by
       rw [hD.commute ha hb, mul_inv_cancel_right]
       exact hb)) (hcA.trans hD.le_normalizer)
   ext τ

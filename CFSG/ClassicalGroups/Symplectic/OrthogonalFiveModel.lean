@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalFiv
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticHigherParabolicData
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOddQuadraticIsotropy
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalFiveStructure
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -164,16 +165,16 @@ theorem pspFourEquivDerivedOrthogonal_proj [Finite K] (hodd : Odd (Nat.card K))
   rfl
 
 @[expose] noncomputable def diagonalSimilitude (u : Kˣ) : symplecticSimilitudes K :=
-  ⟨TauCeti.diagGL (fun i : Fin 4 => if i = 0 then u else if i = 1 then u else 1),
+  ⟨Matrix.GeneralLinearGroup.diagonal (fun i : Fin 4 => if i = 0 then u else if i = 1 then u else 1),
     u, by
-    rw [TauCeti.diagGL_coe]
+    rw [Matrix.GeneralLinearGroup.coe_diagonal_apply]
     ext i j
     fin_cases i <;> fin_cases j <;>
       simp [symplecticGram, Matrix.diagonal, Matrix.mul_apply]⟩
 
 private theorem diagonalSimilitude_val (u : Kˣ) :
     Units.val ((diagonalSimilitude u : ↥(symplecticSimilitudes K)) : GL (Fin 4) K) =
-      (TauCeti.diagGL (fun i : Fin 4 => if i = 0 then u else if i = 1 then u else 1) :
+      (Matrix.GeneralLinearGroup.diagonal (fun i : Fin 4 => if i = 0 then u else if i = 1 then u else 1) :
         Matrix (Fin 4) (Fin 4) K) := rfl
 
 private theorem diagonalSimilitude_spec (u : Kˣ) :
@@ -181,7 +182,7 @@ private theorem diagonalSimilitude_spec (u : Kˣ) :
       symplecticGram K *
       (Units.val ((diagonalSimilitude u : ↥(symplecticSimilitudes K)) : GL (Fin 4) K)) =
       (u : K) • symplecticGram K := by
-  rw [diagonalSimilitude_val u, TauCeti.diagGL_coe]
+  rw [diagonalSimilitude_val u, Matrix.GeneralLinearGroup.coe_diagonal_apply]
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [symplecticGram, Matrix.diagonal, Matrix.mul_apply]
@@ -193,11 +194,11 @@ theorem symplecticMultiplier_diagonalSimilitude (u : Kˣ) :
 
 private theorem diagonalSimilitude_inv_val (u : Kˣ) :
     Units.val (((diagonalSimilitude u : ↥(symplecticSimilitudes K)) : GL (Fin 4) K)⁻¹) =
-      (TauCeti.diagGL (fun i : Fin 4 => if i = 0 then u⁻¹ else if i = 1 then u⁻¹ else 1) :
+      (Matrix.GeneralLinearGroup.diagonal (fun i : Fin 4 => if i = 0 then u⁻¹ else if i = 1 then u⁻¹ else 1) :
         Matrix (Fin 4) (Fin 4) K) := by
   rw [show ((diagonalSimilitude u : ↥(symplecticSimilitudes K)) : GL (Fin 4) K) =
-      TauCeti.diagGL (fun i : Fin 4 => if i = 0 then u else if i = 1 then u else 1) from rfl,
-    ← map_inv, TauCeti.diagGL_coe, TauCeti.diagGL_coe]
+      Matrix.GeneralLinearGroup.diagonal (fun i : Fin 4 => if i = 0 then u else if i = 1 then u else 1) from rfl,
+    ← map_inv, Matrix.GeneralLinearGroup.coe_diagonal_apply, Matrix.GeneralLinearGroup.coe_diagonal_apply]
   congr 1
   ext i
   fin_cases i <;> simp
@@ -217,7 +218,7 @@ private theorem selfAdjointConjugation_diagonalSimilitude_coordinates
     ((selfAdjointCoordinates h2) ![x 0, x 1, x 2, (u : K) * x 3,
       ((u⁻¹ : Kˣ) : K) * x 4]).val
   rw [diagonalSimilitude_val u, diagonalSimilitude_inv_val u,
-    TauCeti.diagGL_coe, TauCeti.diagGL_coe]
+    Matrix.GeneralLinearGroup.coe_diagonal_apply, Matrix.GeneralLinearGroup.coe_diagonal_apply]
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [Matrix.diagonal, Matrix.mul_apply, selfAdjointCoordinates_val] <;>
@@ -390,7 +391,7 @@ theorem selfAdjointSymplecticImage_relIndex_specialOrthogonalWithin [Finite K]
     (QuadraticMap.specialOrthogonalWithin (selfAdjointForm K))).index = 2
   rw [Subgroup.index_eq_two_iff_exists_notMem_and]
   classical
-  have hchar : ringChar K ≠ 2 := CatalogueBOddQuadratic.char_ne_two_of_odd_card hodd
+  have hchar : ringChar K ≠ 2 := char_ne_two_of_odd_card hodd
   obtain ⟨x, hx⟩ := FiniteField.exists_nonsquare hchar
   have hx0 : x ≠ 0 := fun h => hx (h ▸ IsSquare.zero)
   let u₀ : Kˣ := Units.mk0 x hx0

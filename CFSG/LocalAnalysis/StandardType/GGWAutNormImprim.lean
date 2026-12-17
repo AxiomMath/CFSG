@@ -63,17 +63,12 @@ theorem ggWAut_imprim_norm [Module.Finite (ZMod 3) V] (hn : 5 ≤ Module.finrank
         exact ⟨b, (hD b).mpr ⟨σ, fun i => -ε i, fun i => neg_ne_zero.mpr (hε i), hbprod, hbact⟩,
           Or.inr fun v => by rw [hb_apply v, neg_neg]⟩
 
-private theorem ggWAutNImprim_det_refl [Module.Finite (ZMod 3) V] {t : V ≃ₗ[ZMod 3] V}
-    (h : IsReflLin t) : LinearEquiv.det t = -1 := by
-  obtain ⟨c, φ, hc, rfl⟩ := h
-  exact Module.det_reflection hc
-
 theorem ggWAut_SL_neg_mem [Module.Finite (ZMod 3) V] (R : Subgroup (V ≃ₗ[ZMod 3] V))
     (hSL : ∀ g : V ≃ₗ[ZMod 3] V, LinearEquiv.det g = 1 → g ∈ R)
     (hrefl : ∃ t ∈ R, GGLinRefl t) : ∃ r ∈ R, ∀ v, r v = -v := by
   obtain ⟨t, htR, hreflt⟩ := hrefl
   have hdet : LinearEquiv.det t = -1 :=
-    ggWAutNImprim_det_refl ((ggLinRefl_iff_isReflLin t).mp hreflt)
+    ggWAutO_det_refl ((ggLinRefl_iff_isReflLin t).mp hreflt)
   let m : V ≃ₗ[ZMod 3] V := LinearEquiv.neg (ZMod 3)
   have hm_apply : ∀ v, m v = -v := fun v => LinearEquiv.neg_apply v
   have hdetm : LinearEquiv.det m = 1 ∨ LinearEquiv.det m = -1 :=

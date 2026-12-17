@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.SteinbergBVGL3UnrestrictedOffenderModules
 import CFSG.LocalAnalysis.UniquenessCase.UC22K148IdSmall
 import CFSG.Adapters.StatedPSLTwo
 public import CFSG.LocalAnalysis.UniquenessCase.UC22K148IdL3c
+import CFSG.Shared.Adapters.StatedPSLTwo
 
 public section
 

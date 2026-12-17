@@ -6,6 +6,7 @@ public import Certificates.Kernel.ONKLat.T32Checks
 public import Certificates.Kernel.Sporadic.OddCore.ON2129F
 public import CFSG.Sporadic.Schreier.ONSylowCenter
 public import CFSG.Certificates.Kernel.Enum.ZCSound
+import Certificates.Kernel.Sporadic.ON5.Final
 
 public section
 
@@ -20,23 +21,10 @@ open Equiv CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KS.PEnum CFSG.ONSc
 
 noncomputable abbrev sT (j : ℕ) : Perm (Fin 32) := permOfArr 32 Data.T32Chain.generators[j]!
 
-theorem nIf_ite (c : Bool) (t e : ℕ) :
-    Bool.rec (motive := fun _ => ℕ) e t c = if c = true then t else e := by
-  cases c <;> rfl
-
-theorem allN_false {n : ℕ} {f : ℕ → Bool} (h : allN n f = false) : ∃ t < n, f t = false := by
-  by_contra hc
-  have ht : allN n f = true := PK.allN_iff.2 fun t ht => by
-    cases e : f t
-    · exact absurd ⟨t, ht, e⟩ hc
-    · rfl
-  rw [ht] at h
-  exact Bool.noConfusion h
-
 theorem allN_bAnd_false {n : ℕ} {f g : ℕ → Bool}
     (h : allN n (fun t => Bool.rec (motive := fun _ => Bool) false (g t) (f t)) = false) :
     ∃ t < n, f t = false ∨ g t = false := by
-  obtain ⟨t, ht, hf⟩ := allN_false h
+  obtain ⟨t, ht, hf⟩ := KernelSporSch.Rank4193.exists_of_allN_false h
   refine ⟨t, ht, ?_⟩
   have hf' : Bool.rec (motive := fun _ => Bool) false (g t) (f t) = false := hf
   cases e : f t
@@ -105,14 +93,14 @@ theorem code_T
     {g : Perm (Fin 32)} (hg : g ∈ onT32Chain.originalSubgroup) :
     ∃ k < 512, wcode 6 g = T32E.T k := by
   obtain ⟨k, hk, hr⟩ := t32_enumerates.exists_pos hg
-  rw [t32_cert.2.2.2.2.1] at hk
+  rw [ON5K.t32_part.2.2.2.2.1] at hk
   have hc : k < T32E.cnt := hk
   rw [t32Enum_eq, rec_get hc] at hr
   exact ⟨k, hk, wcode_of_tab (by norm_num) (shr_of_canon (penumPt_canon (t32_pt hc))) hr⟩
 
 theorem elt_T {k : ℕ}
     (hk : k < 512) : ∃ g ∈ onT32Chain.originalSubgroup, wcode 6 g = T32E.T k := by
-  have hs : k < t32Enum.tabs.size := by rw [t32_cert.2.2.2.2.1]; exact hk
+  have hs : k < t32Enum.tabs.size := by rw [ON5K.t32_part.2.2.2.2.1]; exact hk
   obtain ⟨g, hg, hr⟩ := t32_enumerates.exists_elt hs
   have hc : k < T32E.cnt := hk
   rw [t32Enum_eq, rec_get hc] at hr
@@ -128,7 +116,7 @@ noncomputable def wP (t : ℕ) : Perm (Fin 32) :=
 
 theorem wI_c {t : ℕ} (ht : t < 42) : wI t = wcode 6 (wP t) := by
   unfold wI wP
-  rw [nIf_ite]
+  rw [CFSG.KC.SlpM.chk_nIf]
   by_cases h : t < 36
   · have hb : Nat.blt t 36 = true := Nat.blt_eq.mpr h
     rw [ite_eq_left hb, ite_eq_left h, ← code_s (j := t / 6) (by omega), ← code_s (j := t % 6) (by omega),
@@ -184,7 +172,7 @@ theorem inv_cases :
   obtain ⟨k, hk, hgk⟩ := code_T hg
   have hp : invI dP k = true := allN_spec tI_parts.1 k hk
   unfold invI at hp
-  rw [strictB_app', ← hgk] at hp
+  rw [CFSG.KC.C690.gcSB, ← hgk] at hp
   have e1 : Nat.beq (m6 (wcode 6 g) (wcode 6 g)) i32 = true := by
     rw [m6c, i32c, beq_code henc32]
     exact h2
@@ -274,7 +262,7 @@ theorem e_exists :
   · obtain ⟨k, hk, htk⟩ := code_T ht
     have hc : eK eP zP k = true := allN_spec h3 k hk
     unfold eK at hc
-    rw [strictB_app', ← htk, ← he, ← code_z] at hc
+    rw [CFSG.KC.C690.gcSB, ← htk, ← he, ← code_z] at hc
     cases hb : cm6 (wcode 6 t) (wcode 6 e)
     · rw [hb] at hc
       have hc' : Nat.beq (m6 (wcode 6 t) (wcode 6 e))

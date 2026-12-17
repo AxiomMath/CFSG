@@ -41,7 +41,6 @@ public import CFSG.Quasithin.Background.B69Core
 public import CFSG.Quasithin.Background.C1GNSolvConnect
 public import CFSG.Quasithin.Background.C1PackS1531Top
 public import CFSG.Quasithin.Background.E2Statements
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F918C6
@@ -92,7 +91,6 @@ public import CFSG.Quasithin.Vol2.Ch9KGFFQR
 public import CFSG.Quasithin.Vol2.Ch9KGFFQRCase
 public import CFSG.RankThree.PartOne.S15K.FixedWitt
 public import CFSG.RankThree.PartOne.S15K.LayerModel
-public import CFSG.Walter.J1Props
 public import Certificates.Kernel.J4Count.Prim
 
 public section
@@ -258,7 +256,7 @@ theorem TBJOmData.blockData [Fact p.Prime] (hp2 : p ≠ 2) (Δ : TBJOmData Q p A
       have hqPopen : CFSG.Open.IsQuasisimple ↥(supportedFixedDerived Q ye) :=
         (CFSG.Foundations.SteinbergCA.quasisimple_iff
           ↥(supportedFixedDerived Q ye)).2.2.1.mp hqP
-      rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hqPopen A
+      rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hqPopen A
         with hc | ht
       · exfalso
         have : Group.IsPerfect ↥F := hFq.1

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixTCWP5Inputs
 import CFSG.Blueprint.LieModelAPI
 import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotCatAlt
 import CFSG.Timmesfeld.Orders.ExceptionalTwisted
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -26,10 +27,6 @@ private theorem w6O_thirteen_dvd_of_trialityD4
     simpa only [ChevalleyExceptionalModel] using hce.2
   rw [CFSG.Timmesfeld.ExceptionalOrders.card_of_twistedChevalleyModel_D4_two (by norm_num) htw]
   decide
-
-private theorem w6O_card_subgroupOf_eq {G : Type} [Group G] {H K : Subgroup G} (h : H ≤ K) :
-    Nat.card ↥(H.subgroupOf K) = Nat.card ↥H :=
-  Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv
 
 private theorem w6O_card_quotient_center_dvd (G : Type) [Group G] :
     Nat.card (G ⧸ Subgroup.center G) ∣ Nat.card G :=
@@ -63,14 +60,14 @@ theorem GGTCHyp.psu_six_of_order_three_twE6
   have hmodel : LieModel ↥G₀ .twistedE6 n 2 1 := by
     have h0 : LieModel (↥G₀ ⧸ Subgroup.center ↥G₀) .twistedE6 n 2 f := h.model
     rw [hf] at h0
-    exact LieModel.of_quotient_center hZ h0
+    exact GH74.E2.lieModel_of_center_bot hZ h0
   have hg'3 : orderOf (⟨g, hg⟩ : ↥G₀) = 3 := by
     rw [Subgroup.orderOf_mk, hg3]
   have hcent := hA ↥G₀ n hmodel ⟨g, hg⟩ hg'3
   have hle : L.subgroupOf G₀ ≤ Subgroup.centralizer ({⟨g, hg⟩} : Set ↥G₀) :=
     w6O_subgroupOf_le_centralizer hg hLg
   have hcard_le : Nat.card ↥L ∣ Nat.card (Subgroup.centralizer ({⟨g, hg⟩} : Set ↥G₀)) := by
-    rw [← w6O_card_subgroupOf_eq h.l_le]
+    rw [← LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf h.l_le]
     exact Subgroup.card_dvd_of_le hle
   have hquot : Nat.card (↥L ⧸ Subgroup.center ↥L) ∣ Nat.card ↥L :=
     w6O_card_quotient_center_dvd ↥L

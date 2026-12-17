@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.S153WJOff
 public import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 public import CFSG.Quasithin.Background.C2Defs
 public import CFSG.Quasithin.Background.B6Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -13,40 +14,6 @@ open CFSG.Open CFSG.QuasithinUnique
 open scoped Pointwise
 
 variable {G : Type} [Group G]
-
-private theorem conjByElt_mul_aux' (s t : G) (K : Subgroup G) :
-    conjByElt (s * t) K = conjByElt s (conjByElt t K) := by
-  ext x
-  rw [mem_conjByElt, mem_conjByElt, mem_conjByElt]
-  rw [mul_inv_rev]
-  group
-
-private theorem conjByElt_one_aux' (K : Subgroup G) : conjByElt 1 K = K := by
-  ext x
-  rw [mem_conjByElt]
-  simp
-
-private theorem mem_normalizer_of_conjByElt_eq_aux' {y : G} {L : Subgroup G}
-    (h : conjByElt y L = L) : y ∈ Subgroup.normalizer (L : Set G) :=
-  Subgroup.mem_normalizer_iff_map_conj_eq.mpr h
-
-private theorem isElemAbelian_conjByElt_aux' {V : Subgroup G} (hV : IsElemAbelian 2 V) (a : G) :
-    IsElemAbelian 2 (conjByElt a V) := by
-  refine ⟨⟨⟨fun x y => ?_⟩⟩, fun x hx => ?_⟩
-  · obtain ⟨x, u, hu, rfl⟩ := x
-    obtain ⟨y, v, hv, rfl⟩ := y
-    apply Subtype.ext
-    have h := congrArg Subtype.val (hV.1.is_comm.comm (⟨u, hu⟩ : V) ⟨v, hv⟩)
-    change (a * u * a⁻¹) * (a * v * a⁻¹) = (a * v * a⁻¹) * (a * u * a⁻¹)
-    have h' : u * v = v * u := h
-    calc (a * u * a⁻¹) * (a * v * a⁻¹) = a * (u * v) * a⁻¹ := by group
-      _ = a * (v * u) * a⁻¹ := by rw [h']
-      _ = (a * v * a⁻¹) * (a * u * a⁻¹) := by group
-  · obtain ⟨u, hu, rfl⟩ := hx
-    have h := hV.2 u hu
-    change (a * u * a⁻¹) ^ 2 = 1
-    rw [conj_pow, h]
-    group
 
 variable [Finite G]
 
@@ -71,7 +38,7 @@ theorem le_normalizer_of_wreath_center {S L Z : Subgroup G} {q : ℕ} (hq : 3 �
     have h1 : conjByElt y L ∈ conjSubgroupsBy S L := ⟨y, hy, rfl⟩
     rw [hset] at h1
     rcases h1 with h1 | h1
-    · exact absurd (mem_normalizer_of_conjByElt_eq_aux' h1) hyn
+    · exact absurd (mem_normalizer_of_conjByElt_eq_aux h1) hyn
     · exact h1
   have hMa : conjByElt a L = conjByElt t L := hM a haS han
   have hAcomm : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x := fun x hx y hy =>
@@ -87,8 +54,8 @@ theorem le_normalizer_of_wreath_center {S L Z : Subgroup G} {q : ℕ} (hq : 3 �
     · right
       refine ⟨A.mul_mem (A.inv_mem haA) hx, ?_⟩
       have h1 : conjByElt x L = conjByElt a L := (hM x (hA.1 hx) hxn).trans hMa.symm
-      apply mem_normalizer_of_conjByElt_eq_aux'
-      rw [conjByElt_mul_aux', h1, ← conjByElt_mul_aux', inv_mul_cancel, conjByElt_one_aux']
+      apply mem_normalizer_of_conjByElt_eq_aux
+      rw [GoldMLA.conjByElt_mul', h1, ← GoldMLA.conjByElt_mul', inv_mul_cancel, C2Eleven.conjByElt_one]
   have hindexA : Nat.card A ≤ 2 * Nat.card ↥(A ⊓ Subgroup.normalizer (L : Set G)) :=
     W153.card_le_two_mul_of_forall inf_le_left hAcomm haA ha2 hhalf
   have hZL : Z ≤ L := hZS.trans inf_le_right
@@ -106,7 +73,7 @@ theorem le_normalizer_of_wreath_center {S L Z : Subgroup G} {q : ℕ} (hq : 3 �
     exact (Subgroup.mem_centralizer_iff.1 (hle hx) y hy).symm
   have hcommZ : ∀ x ∈ Z, ∀ y ∈ ZM, x * y = y * x := fun x hx y hy =>
     hLM x (hZL hx) y (hZMM hy)
-  have hZMea : IsElemAbelian 2 ZM := isElemAbelian_conjByElt_aux' hZea a
+  have hZMea : IsElemAbelian 2 ZM := isElemAbelian_conjByElt_aux hZea a
   have hVea : IsElemAbelian 2 (Z ⊔ ZM) := B2F.isElemAbelian_sup_of_commute hZea hZMea hcommZ
   have hVS : Z ⊔ ZM ≤ S := sup_le hZS' hZMS
   have hbot : Z ⊓ ZM = ⊥ := by
@@ -122,7 +89,7 @@ theorem le_normalizer_of_wreath_center {S L Z : Subgroup G} {q : ℕ} (hq : 3 �
     exact Subgroup.card_map_of_injective (f := (MulAut.conj a).toMonoidHom)
       (MulAut.conj a).injective
   have hVcard : Nat.card ↥(Z ⊔ ZM) = q * q := by
-    have h := B2F.card_sup_mul_card_inf_of_commute hcommZ
+    have h := card_sup_mul_card_inf_of_comm hcommZ
     rw [hbot, Subgroup.card_bot, mul_one, hZMcard, hZcard] at h
     exact h
   have hA0 : A ⊓ Subgroup.normalizer (L : Set G) ≤
@@ -241,7 +208,7 @@ theorem thompsonJ_eq_inf_normalizer_of_wreath_center {S L Z : Subgroup G} {q : �
         g ^ 2 ∈ Subgroup.centralizer (L : Set G) → ∀ z ∈ Z, g * z * g⁻¹ = z)
     {t : G} (hset : conjSubgroupsBy S L = {L, conjByElt t L}) (hcomm : ⁅L, conjByElt t L⁆ = ⊥) :
     thompsonJ S = thompsonJ (S ⊓ Subgroup.normalizer (L : Set G)) :=
-  (B6.thompsonJ_eq_of_le
+  (GammaExtra.thompsonJ_eq_of_le
     (le_inf (B6.thompsonJ_le S)
       (thompsonJ_le_normalizer_of_wreath_center hq hZS hZea hZcard hLZ hZC hset hcomm))
     inf_le_left).symm

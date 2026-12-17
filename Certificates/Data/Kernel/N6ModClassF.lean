@@ -84,10 +84,6 @@ theorem relB7F_fun (r : ℕ) : relB7F r = relB7 r := by
   funext n
   simp only [relB7F, relB7, relCB7F, relCB7, unpackCF_eq, compCF_eq, powCF_eq]
 
-theorem andT {a b : Bool} (ha : a = true) (hb : b = true) : (a && b) = true := by
-  rw [ha, hb]
-  rfl
-
 theorem eqNL_append : ∀ {A C B D : List ℕ}, eqNL A C = true → eqNL B D = true →
     eqNL (A ++ B) (C ++ D) = true
   | [], [], _, _, _, h => h

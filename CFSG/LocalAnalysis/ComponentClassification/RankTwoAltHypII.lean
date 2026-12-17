@@ -16,7 +16,7 @@ variable {α : Type*} [Fintype α] [DecidableEq α]
 theorem qWitness_of_not_le (h5 : 5 ≤ Fintype.card α) {E : Subgroup (Perm α)}
     (hE : IsElemAbelian 2 E) (h4 : 4 ≤ Nat.card E) (hEX : ¬ E ≤ alternatingGroup α) :
     QWitness (alternatingGroup α) E := by
-  obtain ⟨t, htE, htX⟩ := IsConcreteLE.not_le_iff_exists.mp hEX
+  obtain ⟨t, htE, htX⟩ := not_le_iff_exists_mem_notMem.mp hEX
   have hsign : sign t ≠ 1 := fun h => htX (mem_alternatingGroup.mpr h)
   have hinv : ∀ x ∈ E, ∀ a, x (x a) = a := fun x hx a => by
     have h := hE.2 x hx

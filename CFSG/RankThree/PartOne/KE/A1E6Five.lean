@@ -7,6 +7,7 @@ public import CFSG.RankThree.Lattice.SteinbergBIE6OrderFive
 public import CFSG.RankThree.PartOne.KE.A1Levi
 public import CFSG.RankThree.PartOne.KE.A1Torus
 public import CFSG.RankThree.PartOne.KE.A1Untwisted
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public noncomputable section
 
@@ -38,7 +39,7 @@ theorem e6Five_data {p q : ℕ} (hp : p.Prime) (hp5 : 5 < p)
     have h5 : ((5 : ℕ) : ZMod p) = 0 := by
       push_cast
       linear_combination hx
-    exact natCast_ne_zero_of_lt (by norm_num) hp5 h5
+    exact natCast_zmod_ne_zero (by norm_num) hp5 h5
   obtain ⟨x, hxdef⟩ : ∃ x : ZMod p, x = (q : ZMod p) := ⟨_, rfl⟩
   rw [← hxdef] at hx hq1
   have h5 : x ^ 5 = 1 := by linear_combination (x - 1) * hx

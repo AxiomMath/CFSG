@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch10SecQ3CBkC
 public import CFSG.Quasithin.Vol2.Ch10SecANatCoord
 public import CFSG.Quasithin.Vol2.Ch10SecEBlockA5
 public import CFSG.Quasithin.Vol2.Ch10SecQ3CBkB
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -12,10 +14,6 @@ namespace CFSG.Quasithin.Vol2.Ch10.SecB.C11AmS
 open CFSG.Open CFSG.Quasithin CFSG.Quasithin.H13 CFSG.QuasithinUnique
 
 variable {G : Type} [Group G]
-
-theorem odd_four_pow_sub_one {n : ℕ} (hn : 1 ≤ n) : Odd (4 ^ n - 1) :=
-  Nat.Even.sub_odd (Nat.one_le_pow _ _ (by norm_num))
-    ((by decide : Even 4).pow_of_ne_zero (by omega)) odd_one
 
 theorem ker_eq_pCore [Finite G] {X : Subgroup G} {F F' : Type} [Field F] [Fintype F] [Field F']
     [Finite F'] {j n : ℕ} (hj : 2 ≤ j) (hn : 2 ≤ n) (hF : Fintype.card F = 2 ^ j)
@@ -82,7 +80,7 @@ theorem ker_eq_pCore [Finite G] {X : Subgroup G} {F F' : Type} [Field F] [Fintyp
   have hpos : 0 < Nat.card (CFSG.pCore 2 ↥X) := Nat.card_pos
   have heq : 2 ^ j * (4 ^ j - 1) = 2 ^ n * (4 ^ n - 1) :=
     Nat.eq_of_mul_eq_mul_right hpos (hX1.symm.trans hX2)
-  exact eq_of_two_pow_mul_odd (odd_four_pow_sub_one (by omega))
+  exact eq_of_pow_mul_odd (odd_four_pow_sub_one (by omega))
     (odd_four_pow_sub_one (by omega)) heq
 
 section L
@@ -98,7 +96,7 @@ theorem natData_L (h37 : Vol2Native.A37ForSQTKCat)
   have hLV : L ≤ Subgroup.normalizer (fsuVM T L I : Set G) :=
     (SecA.le_fsuL0 T L).trans (SecA.fsuL0_le_normalizer_fsuVM T L I)
   have hLU : L ≤ Subgroup.normalizer (fsuUL T L I : Set G) :=
-    SecA.le_normalizer_commutator hLV Subgroup.le_normalizer
+    A5.le_normalizer_commutator hLV Subgroup.le_normalizer
   have hUV : fsuUL T L I ≤ fsuVM T L I := Subgroup.le_normalizer_iff_commutator_le_left.mp hLV
   have hel := SecA.isElemAbelian_fsuVM hyp
   obtain ⟨K', _, _, hK', ⟨e⟩⟩ := h1.2.1

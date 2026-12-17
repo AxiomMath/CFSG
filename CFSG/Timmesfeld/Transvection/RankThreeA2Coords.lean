@@ -4,12 +4,13 @@ public import CFSG.Timmesfeld.Transvection.RankThreeA2
 public import CFSG.Timmesfeld.Transvection.RankThreeCoords
 public import CFSG.Timmesfeld.Transvection.ShortRoot
 public import CFSG.Timmesfeld.Transvection.ShortRootField
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
 namespace CFSG.Timmesfeld.Transvection
 
-open CFSG.Timmesfeld.ARS CFSG.Timmesfeld.ARS.NaturalModule RankThree
+open CFSG.Timmesfeld.ARS CFSG.Timmesfeld.ARS.NaturalModule _root_.CFSG.Timmesfeld.Transvection.RankThree
 open scoped commutatorElement
 
 variable {G : Type*} [Group G] {Δ : Set (Subgroup G)} {r : ℕ} {P Q : Fin r → Subgroup G}
@@ -108,7 +109,7 @@ theorem commutator_mem_plus_left {i j l : Fin r} (hij : i ≠ j) (hil : i ≠ l)
       (by simpa using hij.symm) (by simpa using hil.symm)) w hw' y hy).eq, mul_inv_cancel_right]
   have hc := hfr.commutator_mem_shortRootGroup_of_coords hΔ hiso hpts hml hq φ hμ1 hij hil hjl hx hy
   have h1 : ⁅v, y⁆ = w * ⁅w * v * w⁻¹, y⁆ * w⁻¹ := by
-    rw [conj_commutatorElement, hwy,
+    rw [conj_commutatorElement_eq, hwy,
       show w * (w * v * w⁻¹) * w⁻¹ = (w * w) * v * (w * w)⁻¹ by group, hww, one_mul, inv_one,
       mul_one]
   rw [h1, ← hX2]
@@ -145,7 +146,7 @@ theorem commutator_mem_plus_right {i j l : Fin r} (hij : i ≠ j) (hil : i ≠ l
   have hc := hfr.commutator_mem_shortRootGroup_of_coords hΔ hiso hpts hml hq φ hμ1 hil.symm
     hjl.symm hij hu' hx
   have h1 : ⁅u, x⁆ = w * ⁅w * u * w⁻¹, x⁆ * w⁻¹ := by
-    rw [conj_commutatorElement, hwx,
+    rw [conj_commutatorElement_eq, hwx,
       show w * (w * u * w⁻¹) * w⁻¹ = (w * w) * u * (w * w)⁻¹ by group, hww, one_mul, inv_one,
       mul_one]
   have h2 : ⁅u, x⁆ ∈ shortRootGroup Δ (P j) (Q j) (P l) (Q l) := by

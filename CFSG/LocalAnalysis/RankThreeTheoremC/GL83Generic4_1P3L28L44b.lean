@@ -63,13 +63,6 @@ theorem l28l44_le_normalizer_of_not_le {X : Type} [Group X] [Finite X] (hK1 : KF
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem l28l44_img_eq_map (x : G) (J A : Subgroup G) :
-    l34Img x J A = ((A.subgroupOf (centralizer ({x} : Set G))).map
-      (QuotientGroup.mk' (primeComplementCore (G := centralizer ({x} : Set G)) 3))).map
-      (QuotientGroup.mk' (reducedCentralizerOfJ x J).normalCore) := by
-  unfold l34Img l34Hom
-  rw [Subgroup.map_map]
-
 theorem l28l44_mem_of_img_mem (hS : Setting G) (hU0 : FullCoreLocal G)
     (hp : 3 ∈ rankThreeSigmaA G) {P : Sylow 3 G} {M : Subgroup G} (hM : IsCoreMaxLocal 3 P M)
     {x : G} (hgen : IsGenericPoint 3 P M x) {J : Subgroup G} (hJ : IsL28Normal M x J)
@@ -85,7 +78,7 @@ theorem l28l44_mem_of_img_mem (hS : Setting G) (hU0 : FullCoreLocal G)
         (QuotientGroup.mk' (primeComplementCore (G := centralizer ({x} : Set G)) 3)) :=
     (hDp.le_sylow_of_normal Sbar).trans (le_normalizer.trans
       (hsh.normalizer_le _ le_rfl (by rw [hsh.rank_eq]; norm_num)))
-  rw [l28l44_img_eq_map, ← Subgroup.inf_subgroupOf_left M (centralizer ({x} : Set G))] at hc
+  rw [a6l44_img_eq_map, ← Subgroup.inf_subgroupOf_left M (centralizer ({x} : Set G))] at hc
   have h2 : QuotientGroup.mk' (primeComplementCore (G := centralizer ({x} : Set G)) 3) c ∈
       ((((centralizer ({x} : Set G) ⊓ M).subgroupOf (centralizer ({x} : Set G))).map
         (QuotientGroup.mk' (primeComplementCore (G := centralizer ({x} : Set G)) 3))).map
@@ -113,9 +106,9 @@ theorem l28l44_gamma_le (hS : Setting G) (hU0 : FullCoreLocal G)
   have hLk : r1sBar x J ⊓ q.ker = ⊥ := by
     rw [hker]
     exact l28_bar_inf_reducedCentralizer_eq_bot hJ
-  rw [l28l44_img_eq_map x J M, ← Subgroup.inf_subgroupOf_left M C]
+  rw [a6l44_img_eq_map x J M, ← Subgroup.inf_subgroupOf_left M C]
   refine l34l44_rankThreeGamma_le_map hsh q (QuotientGroup.mk'_surjective _) hkS hxD hLk ?_
-  rw [l28l44_img_eq_map, hSbar]
+  rw [a6l44_img_eq_map, hSbar]
   refine Subgroup.map_mono (le_inf (Subgroup.map_mono fun c hc => ?_)
     (Subgroup.map_mono fun c hc => ?_))
   · exact Subgroup.mem_subgroupOf.mpr ⟨(Subgroup.mem_subgroupOf.mp hc).1, c.2⟩
@@ -131,7 +124,7 @@ theorem l28l44_one_le_pRank {K : Type} [Group K] [Finite K] (Q : Sylow 3 K)
     have h := pow_orderOf_eq_one (a : K)
     rwa [hao] at h
   exact le_pRank_of_elemAbelian_card (zpowers_le.mpr a.2)
-    (CFSG.AGLEmbedding.isElemAbelian_zpowers hx3) (by rw [Nat.card_zpowers, hao, pow_one])
+    (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hx3) (by rw [Nat.card_zpowers, hao, pow_one])
 
 theorem l28l44_normalizer_le (hS : Setting G) (hU0 : FullCoreLocal G) (hK1 : KFactL28Three)
     (hp : 3 ∈ rankThreeSigmaA G) {P : Sylow 3 G} {M : Subgroup G} (hM : IsCoreMaxLocal 3 P M)

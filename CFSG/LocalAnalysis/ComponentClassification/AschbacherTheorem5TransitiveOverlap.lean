@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5TransitiveStrong
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5TransitiveApply
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5TransitiveComponents
+import CFSG.Shared.LocalAnalysis.ComponentClassification.LocalComponents
 
 public section
 
@@ -17,18 +18,6 @@ namespace SectionSix
 
 variable {G : Type} [Group G] [Finite G] {D : Subgroup G} {r : ℕ}
   {Abar : Fin r → Subgroup (D ⧸ aschbacherThm5OddCore D)}
-
-theorem isSylowOf_ne_bot_of_even {P Y : Subgroup G} (hP : IsSylowOf 2 P Y)
-    (heven : Even (Nat.card Y)) : P ≠ ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  intro hbot
-  have h1 := hP.card_eq
-  rw [hbot, Subgroup.card_bot] at h1
-  have hf : (Nat.card Y).factorization 2 ≠ 0 :=
-    (Nat.Prime.factorization_pos_of_dvd Nat.prime_two Nat.card_pos.ne'
-      (even_iff_two_dvd.mp heven)).ne'
-  have := Nat.one_lt_two_pow hf
-  omega
 
 theorem exists_nontrivial_overlap (hC : Counterexample G D r Abar) (hin : SectionSixInputs)
     {Q : Subgroup G} {k j : Fin r} (hkQ : aschbacherThm5Preimage D (Abar k) ≤ Q)
@@ -46,7 +35,7 @@ theorem exists_nontrivial_overlap (hC : Counterexample G D r Abar) (hin : Sectio
     by_contra heven
     rw [Nat.not_odd_iff_even] at heven
     obtain ⟨T, hT⟩ := exists_isSylowOf 2 (rightConjugate Q g ⊓ Subgroup.normalizer (D : Set G))
-    exact isSylowOf_ne_bot_of_even hT heven (hcon g hg T hT)
+    exact Asc76.Sec4.ne_bot_of_even hT heven (hcon g hg T hT)
   rcases hin.theorem_2_part_two Q htight hodd with hnormal | hSE
   · apply hC.proper
     rw [← hN]
@@ -127,15 +116,6 @@ theorem bar_iSup {ι : Sort*} {Y : ι → Subgroup G}
   rw [bar, hsub, Subgroup.map_iSup]
   rfl
 
-theorem components_commute {X : Type} [Group X] [Finite X] {L M : Subgroup X}
-    (hL : IsComponentOf L ⊤) (hM : IsComponentOf M ⊤) (hne : L ≠ M) :
-    ∀ x ∈ L, ∀ y ∈ M, x * y = y * x := by
-  have h := AschbacherComponentAction.layer_full_central_product.2.1 L M hL hM hne
-  intro x hx y hy
-  have hmem := Subgroup.commutator_mem_commutator hx hy
-  rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hmem
-  exact hmem
-
 theorem orbit_singleton (hC : Counterexample G D r Abar)
     (h3 : AschbacherTheorem3.Theorem3Statement) (hin : SectionSixInputs) {I : Set (Fin r)}
     (hI : IsInvariant D Abar I) {k j : Fin r} (hk : k ∈ I) (hj : j ∉ I) :
@@ -152,7 +132,7 @@ theorem orbit_singleton (hC : Counterexample G D r Abar)
   have hTH : T ≤ Subgroup.normalizer (D : Set G) := hT.le.trans inf_le_right
   let ι := {L : Subgroup (Bar D) // IsComponentOf L ⊤ ∧ L ≤ bar D Q}
   have hcomm : ∀ i i' : ι, i ≠ i' → ∀ x ∈ i.val, ∀ y ∈ i'.val, x * y = y * x :=
-    fun i i' hii' => components_commute i.2.1 i'.2.1 (fun h => hii' (Subtype.ext h))
+    fun i i' hii' => LocalAnalysis.RankThreeTheoremC.commute_of_isComponentOf_ne i.2.1 i'.2.1 (fun h => hii' (Subtype.ext h))
   have hfactor : ∀ k' ∈ I, ∃ (m : ℕ) (K : Fin m → ι), 0 < m ∧
       ⨆ l, (K l).val = bar D (aschbacherThm5Preimage D (Abar k')) := by
     intro k' hk'

@@ -6,6 +6,7 @@ public import CFSG.HardMathSupport.Dickson.Sec6.I923Aux.Basic
 public import CFSG.HardMathSupport.Solomon.Coordinator.LayerCentralFix
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma54
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Prop42CaseThreeProof
+import CFSG.Shared.LocalAnalysis.GLTheoremB.BarXTools
 
 public section
 
@@ -49,11 +50,11 @@ theorem barMap_ker_le_center (π : Y →* P) (hπ : Function.Surjective π)
     (hJ : GLAPComponent 3 (fixSubgroup α) J) : (barMap π J).ker ≤ Subgroup.center (barOf 3 J) := by
   have hA := glaPComponent_map_fixSubgroup π hker α ψ hαψ hπ Nat.prime_three hJ
   have hJq : CFSG.Open.IsQuasisimple (barOf 3 J) :=
-    isQuasisimple_barOf_of_glaPComponent Nat.prime_three hJ
+    Timmesfeld.Coordinator.isQuasisimple_barOf Nat.prime_three hJ
   have hAq : CFSG.Open.IsQuasisimple (barOf 3 (J.map π)) :=
-    isQuasisimple_barOf_of_glaPComponent Nat.prime_three hA
+    Timmesfeld.Coordinator.isQuasisimple_barOf Nat.prime_three hA
   have hJq' : CFSG.IsQuasisimple (barOf 3 J) :=
-    ⟨Group.isPerfect_def.2 hJq.1, hJq.2, I923.exists_not_comm_of_quasisimple hJq⟩
+    ⟨Group.isPerfect_def.2 hJq.1, hJq.2, ChevQ.SeitzBridgeAux.exists_noncomm_quot hJq⟩
   rcases CFSG.LocalCores.quasisimple_normal_subgroups hJq' (barMap π J).normal_ker with h | h
   · exfalso
     have hall : ∀ y : barOf 3 (J.map π), y = 1 := by
@@ -232,7 +233,7 @@ theorem Y1431Cfg.descend {V : InndiagVocab} {Â : Subgroup (MulAut Y)} {ξ : Mul
   have hπs := descendProj_surjective e
   have hπk := descendProj_ker_le e
   have hJq : CFSG.Open.IsQuasisimple (barOf 3 J) :=
-    isQuasisimple_barOf_of_glaPComponent Nat.prime_three c.comp
+    Timmesfeld.Coordinator.isQuasisimple_barOf Nat.prime_three c.comp
   have hperf : Group.IsPerfect (barOf 3 J) := Group.isPerfect_def.2 hJq.1
   have hker := barMap_ker_le_center π hπs hπk ξ (descendHom e ξ) (descendHom_compat e ξ) c.comp
   refine ⟨?_, ?_, ⟨ξ, c.mem, rfl⟩, ?_, ?_, ?_, c.not_dvd, c.ne_eight, ?_⟩

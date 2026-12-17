@@ -38,7 +38,7 @@ open CFSG CFSG.Assembly Module
     (∀ v, (∀ i ∈ {i | i ≠ W.a}, W.root i v = 0) ↔ v ∈ Submodule.span (ZMod 3) {z}) ∧
     (∀ i, i ≠ W.a → i ≠ W.b → W.root i vx = 0) ∧ W.toLin.Basis ∧
     ∃ m : ℕ, 3 ≤ m ∧ ∃ f : Fin (2 * m) ≃ {i // i ≠ W.a},
-      ∀ i j, W.cartan (f i) (f j) = CartanMatrix.D (2 * m) i j
+      ∀ i j, W.cartan (f i) (f j) = (CartanMatrix.D (2 * m)).submatrix Fin.rev Fin.rev i j
 
 @[expose] def ExtD5At (R : RawFrameData) (vx z : R.V) (ℓ j k : R.Code) : Prop :=
   ∃ W : GGQ2LinOn 3 R.V,
@@ -46,7 +46,9 @@ open CFSG CFSG.Assembly Module
     W.toLin.simpleRefl W.a ∈ R.normalizerGroup ℓ ⊔ R.normalizerGroup k ∧
     (∀ v, (∀ i ∈ {i | i ≠ W.a}, W.root i v = 0) ↔ v ∈ Submodule.span (ZMod 3) {z}) ∧
     (∀ i, i ≠ W.a → i ≠ W.b → W.root i vx = 0) ∧ W.toLin.Basis ∧
-    (∃ e : Fin 5 ≃ W.ι, (∀ i j, W.cartan (e i) (e j) = CartanMatrix.D 5 i j) ∧ W.a = e 0 ∧
+    (∃ e : Fin 5 ≃ W.ι,
+      (∀ i j, W.cartan (e i) (e j) = (CartanMatrix.D 5).submatrix Fin.rev Fin.rev i j) ∧
+      W.a = e 0 ∧
       (W.b = e 1 ∨ W.b = e 3 ∨ W.b = e 4)) ∧
     W.toLin.parab {i | i ≠ W.a ∧ i ≠ W.b} = R.normalizerGroup j ∧
     ∃ lab : LargeEvenLabel, (lab = ⟨.twA, 3, 1⟩ ∨ lab = ⟨.twD, 3, 1⟩) ∧ GGLabelIso lab (R.label j) ∧

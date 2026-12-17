@@ -68,7 +68,7 @@ theorem exists_fixed_vector (S : Setting146 G T M) (cK : ThreeC.CCtx T M K U₁ 
   classical
   set P : Subgroup G := T ⊓ Subgroup.normalizer (U₁ : Set G) with hP
   have hPZ : P ≤ Subgroup.normalizer (Zz : Set G) := fun x hx =>
-    Subgroup.centralizer_le_normalizer _ (le_centralizer_quasithinOmegaOneCenter T hx.1)
+    Subgroup.centralizer_le_normalizer _ (H13.A5.T_le_centralizer_omegaOneCenter T hx.1)
   have hPU : P ≤ Subgroup.normalizer (U₁ : Set G) := inf_le_right
   have hUZ : U₁ ≤ Subgroup.normalizer (Zz : Set G) := cK.hSec.norm
   have hP2 : IsPGroup 2 ↥P := S.hyp.sylow.1.to_le inf_le_left

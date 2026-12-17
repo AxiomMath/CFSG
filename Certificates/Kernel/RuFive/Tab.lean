@@ -6,7 +6,6 @@ public import Certificates.Kernel.SporSch.Ru.RowsGen
 public import CFSG.Certificates.Kernel.SporSch.PairJ3CntSound
 public meta import CFSG.RankThree.PartOne.KS.RuFiveCheckInputs
 import CFSG.Certificates.Kernel.Common.Harness
-public import CFSG.Certificates.Kernel.SporSch.PairClTSound
 public import CFSG.Certificates.Kernel.SporSch.PairKSound
 
 public section

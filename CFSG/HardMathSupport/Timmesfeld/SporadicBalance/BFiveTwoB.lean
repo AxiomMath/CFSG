@@ -6,6 +6,7 @@ public import CFSG.Monster.B.Pinned.Primes.FiveRelations
 public import CFSG.Monster.B.Intertwiner.PairFacts
 public import CFSG.Monster.Existence.BabyW2Classes
 public import Certificates.Certificate13610
+import Certificates.Kernel.BabyMonster.Five.Facts
 
 public section
 
@@ -41,7 +42,7 @@ theorem bFiveTwoB_parts : Matrix.rank (bMat tFive - 1) = 2048 ∧ uFive * uFive 
   have h := Certificates.certificate13610
   rw [hX, hH] at h
   obtain ⟨hrt, huu, hu1, hru⟩ := h
-  obtain ⟨hx5, -, hh8, -⟩ := five_facts
+  obtain ⟨hx5, -, hh8, -⟩ := CertificateChecks.KernelBM.Five.fact3159
   have e7 : hFive ^ 7 = hFive⁻¹ := by
     rw [eq_inv_iff_mul_eq_one, ← pow_succ]
     exact hh8
@@ -64,7 +65,7 @@ theorem bFiveTwoB_parts : Matrix.rank (bMat tFive - 1) = 2048 ∧ uFive * uFive 
     fun h1 => hu1 (by rw [← hU, h1, map_one]), by rw [hU]; exact hru⟩
 
 theorem orderOf_tFive : orderOf tFive = 2 := by
-  obtain ⟨-, -, hh8, hh4, -⟩ := five_facts
+  obtain ⟨-, -, hh8, hh4, -⟩ := CertificateChecks.KernelBM.Five.fact3159
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   refine orderOf_eq_prime ?_ hh4
   rw [tFive, ← pow_mul]

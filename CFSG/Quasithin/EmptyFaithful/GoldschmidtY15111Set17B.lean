@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtY15111Set17
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtY15111Cop
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -20,7 +21,7 @@ theorem dpP_inf_centralizer_le (s : E2.Setting17 H T M V U x z) :
   have huC : u ∈ Subgroup.centralizer (V : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
     intro v hv
-    exact isElemAbelian_comm s.dp.elem hv (s.dp.UV hu)
+    exact LocalAnalysis.RankThreeTheoremC.parity_comm s.dp.elem hv (s.dp.UV hu)
   have haC : a ∈ Subgroup.centralizer (V : Set G) := by
     have := Subgroup.mul_mem _ (Subgroup.inv_mem _ huC) hdC
     simpa using this
@@ -64,7 +65,7 @@ theorem comm_mem_V (s : E2.Setting17 H T M V U x z)
     rw [e]
     exact (E2.dpP H V U z).mul_mem ha h1
   have haN : a ∈ Subgroup.normalizer (Subgroup.centralizer (V : Set G) : Set G) :=
-    mem_normalizer_centralizer (s.dp.TV haT)
+    mem_normalizer_centralizer_of_mem_normalizer (s.dp.TV haT)
   have h2 : a * r * a⁻¹ ∈ Subgroup.centralizer (V : Set G) :=
     (Subgroup.mem_normalizer_iff.mp haN r).mp hrC
   have hC : a * r * a⁻¹ * r⁻¹ ∈ Subgroup.centralizer (V : Set G) :=

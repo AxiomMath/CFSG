@@ -4,6 +4,10 @@ public import CFSG.Quasithin.Background.CommVBasics
 public import CFSG.Quasithin.EmptyFaithful.T1515C6Mod
 public import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 public import CFSG.Quasithin.Background.A4Defs
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -95,21 +99,6 @@ theorem mem_projSub {A B K : Subgroup (MulAut V)} {hc : ∀ a ∈ A, ∀ b ∈ B
     {a : MulAut V} : a ∈ projSub A B K hc ↔ a ∈ A ∧ ∃ b ∈ B, a * b ∈ K := Iff.rfl
 
 
-theorem card_two_subgroup {X : Type*} [Group X] {P : Subgroup X} (hP : Nat.card P = 2) {s : X}
-    (hs : s ∈ P) (hs1 : s ≠ 1) : ∀ a ∈ P, a = 1 ∨ a = s := by
-  obtain ⟨x, y, hxy, hset⟩ := Nat.card_eq_two_iff.mp hP
-  have hx : ∀ e : P, e = x ∨ e = y := fun e => by
-    have : e ∈ ({x, y} : Set P) := hset ▸ Set.mem_univ e
-    simpa using this
-  intro a ha
-  have hs1' : (⟨s, hs⟩ : P) ≠ 1 := fun h => hs1 (congrArg Subtype.val h)
-  by_contra hcon
-  push Not at hcon
-  have ha1 : (⟨a, ha⟩ : P) ≠ 1 := fun h => hcon.1 (congrArg Subtype.val h)
-  have has : (⟨a, ha⟩ : P) ≠ ⟨s, hs⟩ := fun h => hcon.2 (congrArg Subtype.val h)
-  rcases hx 1 with h1 | h1 <;> rcases hx ⟨s, hs⟩ with h2 | h2 <;> rcases hx ⟨a, ha⟩ with h3 | h3 <;>
-    simp_all
-
 theorem sq_one_of_projSub {A B K : Subgroup (MulAut V)} (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a)
     (hd : A ⊓ B = ⊥) (hA : Nat.card A = 6) (hK : Nat.card K = 4) {a : MulAut V}
     (ha : a ∈ projSub A B K hc) : a * a = 1 := by
@@ -160,9 +149,6 @@ structure SixGens (A₁ A₂ T : Subgroup (MulAut V)) (s u : MulAut V) : Prop wh
   uT : u ∈ T ⊓ (A₁ ⊔ A₂)
   all : ∀ x ∈ T ⊓ (A₁ ⊔ A₂), x = 1 ∨ x = s ∨ x = u ∨ x = s * u
 
-
-theorem commV_mono_c6 {X Y : Subgroup (MulAut V)} (hXY : X ≤ Y) : commV X ≤ commV Y :=
-  Subgroup.closure_mono fun _ ⟨a, ha, v, hv⟩ => ⟨a, hXY ha, v, hv⟩
 
 theorem exists_comm_rep [Finite V] {c : MulAut V} {W : Subgroup V} (hcW : ∀ w ∈ W, c w ∈ W)
     (hfix : ∀ w ∈ W, c w = w → w = 1) : ∀ v ∈ W, ∃ w ∈ W, c w * w⁻¹ = v := by
@@ -238,14 +224,6 @@ end SixCtx
 
 section VStruct
 
-theorem mem_commV_gen {A : Subgroup (MulAut V)} {a : MulAut V} (ha : a ∈ A) (v : V) :
-    a v * v⁻¹ ∈ commV A :=
-  Subgroup.subset_closure ⟨a, ha, v, rfl⟩
-
-theorem commV_invariant_c6 {A : Subgroup (MulAut V)} {a : MulAut V} (ha : a ∈ A) {v : V}
-    (hv : v ∈ commV A) : a v ∈ commV A :=
-  CFSG.Quasithin.commV_apply_mem_of_mem ha hv
-
 
 theorem conj_commV {A B : Subgroup (MulAut V)} {g : MulAut V} (hg : ∀ a ∈ A, g * a * g⁻¹ ∈ B)
     {v : V} (hv : v ∈ commV A) : g v ∈ commV B := by
@@ -256,7 +234,7 @@ theorem conj_commV {A B : Subgroup (MulAut V)} {g : MulAut V} (hg : ∀ a ∈ A,
       simp only [map_mul, map_inv, MulAut.mul_apply, MulAut.inv_apply]
       simp
     rw [h]
-    exact mem_commV_gen (hg a' ha') (g w)
+    exact AGLEmbeddingD2.GN.mem_commV_gen' (hg a' ha') (g w)
   | one => rw [map_one]; exact (commV B).one_mem
   | mul x y _ _ hx hy => rw [map_mul]; exact (commV B).mul_mem hx hy
   | inv x _ hx => rw [map_inv]; exact (commV B).inv_mem hx
@@ -276,11 +254,11 @@ theorem trivial_on_commV {A B : Subgroup (MulAut V)} (hcomm : ∀ a ∈ A, ∀ b
         simp only [MulAut.mul_apply] at this
         rw [this]
       rw [h]
-      exact mem_commV_gen ha' (b w)
+      exact AGLEmbeddingD2.GN.mem_commV_gen' ha' (b w)
     | one => rw [map_one]; exact (commV A).one_mem
     | mul x y _ _ hx hy => rw [map_mul]; exact (commV A).mul_mem hx hy
     | inv x _ hx => rw [map_inv]; exact (commV A).inv_mem hx
-  have h1 : b v * v⁻¹ ∈ commV B := mem_commV_gen hb v
+  have h1 : b v * v⁻¹ ∈ commV B := AGLEmbeddingD2.GN.mem_commV_gen' hb v
   have h2 : b v * v⁻¹ ∈ commV A := (commV A).mul_mem (hinv v hv) ((commV A).inv_mem hv)
   have h3 : b v * v⁻¹ ∈ commV A ⊓ commV B := ⟨h2, h1⟩
   rw [hinf, Subgroup.mem_bot] at h3
@@ -305,14 +283,14 @@ theorem A₀_inv_V₁ [Finite V] {x : MulAut V} (hx : x ∈ A₁ ⊔ A₂) {v : 
   obtain ⟨a, ha, b, hb, rfl⟩ := h.mem_A₀ hx
   show a (b v) ∈ commV A₁
   rw [h.A₂_fix_V₁ hb hv]
-  exact commV_invariant_c6 ha hv
+  exact commV_apply_mem_of_mem ha hv
 
 theorem A₀_inv_V₂ [Finite V] {x : MulAut V} (hx : x ∈ A₁ ⊔ A₂) {v : V} (hv : v ∈ commV A₂) :
     x v ∈ commV A₂ := by
   obtain ⟨a, ha, b, hb, rfl⟩ := h.mem_A₀ hx
   show a (b v) ∈ commV A₂
-  rw [h.A₁_fix_V₂ ha (commV_invariant_c6 hb hv)]
-  exact commV_invariant_c6 hb hv
+  rw [h.A₁_fix_V₂ ha (commV_apply_mem_of_mem hb hv)]
+  exact commV_apply_mem_of_mem hb hv
 
 theorem V₁_gen : commV A₁ ≤ Subgroup.closure {x : V | ∃ a ∈ A₁, ∃ w ∈ commV A₁, x = a w * w⁻¹} := by
   rw [commV, Subgroup.closure_le]
@@ -551,7 +529,7 @@ theorem card_Z₁ [Finite V] {s u : MulAut V} (hsA : s ∈ A₁) (hs1 : s ≠ 1)
   obtain ⟨e⟩ := h.e₁
   obtain ⟨c, t, hcA, htA, hc3, hc1, ht2, ht1, htc, hnf⟩ := dihedral3_gens e
   have h4 := card_fix_involution_of_dihedral3 h.sq hc3 ht2 htc hnf
-    (W := commV A₁) (fun a ha w hw => commV_invariant_c6 ha hw) hcA htA h.V₁_gen h.card_V₁ hsA hs2 hs1
+    (W := commV A₁) (fun a ha w hw => commV_apply_mem_of_mem ha hw) hcA htA h.V₁_gen h.card_V₁ hsA hs2 hs1
   have heq : commV A₁ ⊓ fixV (T ⊓ (A₁ ⊔ A₂)) =
       commV A₁ ⊓ MonoidHom.eqLocus s.toMonoidHom (MonoidHom.id V) := by
     ext v
@@ -571,7 +549,7 @@ theorem card_Z₂ [Finite V] {s u : MulAut V} (hsA : s ∈ A₁) (hu : u ∈ A�
   obtain ⟨e⟩ := h.e₂
   obtain ⟨c, t, hcA, htA, hc3, hc1, ht2, ht1, htc, hnf⟩ := dihedral3_gens e
   have h4 := card_fix_involution_of_dihedral3 h.sq hc3 ht2 htc hnf
-    (W := commV A₂) (fun a ha w hw => commV_invariant_c6 ha hw) hcA htA h.V₂_gen h.card_V₂ hu hu2 hu1
+    (W := commV A₂) (fun a ha w hw => commV_apply_mem_of_mem ha hw) hcA htA h.V₂_gen h.card_V₂ hu hu2 hu1
   have heq : commV A₂ ⊓ fixV (T ⊓ (A₁ ⊔ A₂)) =
       commV A₂ ⊓ MonoidHom.eqLocus u.toMonoidHom (MonoidHom.id V) := by
     ext v
@@ -733,7 +711,7 @@ theorem card_D₁ [Finite V] (h : SixCtx A₁ A₂ M T τ) (g : SixGens A₁ A�
     obtain ⟨c, t, hcA, htA, hc3, hc1, ht2, ht1, htc, hnf⟩ := dihedral3_gens e
     have hcD : c ∈ sixD₁ A₁ (sixZ₁ A₁ A₂ T) := by rw [hD]; exact hcA
     have hfix := fix_eq_one_of_dihedral3 h.sq hc3 ht2 htc hnf
-      (W := commV A₁) (fun a ha w hw => commV_invariant_c6 ha hw) hcA h.V₁_gen
+      (W := commV A₁) (fun a ha w hw => commV_apply_mem_of_mem ha hw) hcA h.V₁_gen
     obtain ⟨z, hz, hz1⟩ : ∃ z ∈ sixZ₁ A₁ A₂ T, z ≠ 1 := by
       obtain ⟨y, hy⟩ := (Subgroup.ne_bot_iff_exists_ne_one).mp (SixGens.Z₁_ne_bot h g)
       exact ⟨y, y.2, fun h' => hy (Subtype.ext h')⟩
@@ -834,7 +812,7 @@ theorem rot₂ [Finite V] (h : SixCtx A₁ A₂ M T τ) :
       rw [orderOf_eq_one_iff.mp h1]
       exact (Subgroup.zpowers c).one_mem
   · exact fix_eq_one_of_dihedral3 h.sq hc3 ht2 htc hnf
-      (W := commV A₂) (fun a ha w hw => commV_invariant_c6 ha hw) hcA h.V₂_gen
+      (W := commV A₂) (fun a ha w hw => commV_apply_mem_of_mem ha hw) hcA h.V₂_gen
 
 end SixCtx
 
@@ -852,7 +830,7 @@ theorem odd_mem [Finite V] (h : SixCtx A₁ A₂ M T τ) (g : SixGens A₁ A₂ 
   · exfalso
     have hcomm : Commute a b := h.comm a g.sA b hb
     have hk : (a * b) ^ orderOf (a * b) = 1 := pow_orderOf_eq_one _
-    rw [hcomm.mul_pow, pow_odd_of_sq_eq_one g.ss hxo] at hk
+    rw [hcomm.mul_pow, pow_odd_of_mul_self_eq_one g.ss hxo] at hk
     have hmem : a ∈ A₁ ⊓ A₂ := by
       refine ⟨g.sA, ?_⟩
       have : a = (b ^ orderOf (a * b))⁻¹ := eq_inv_of_mul_eq_one_left hk
@@ -879,8 +857,8 @@ end SixGens
 theorem commV_zpowers_eq [Finite V] {A₂ : Subgroup (MulAut V)} {c : MulAut V} (hcA : c ∈ A₂)
     (hfix : ∀ w : V, w ∈ commV A₂ → c w = w → w = 1) :
     commV (Subgroup.zpowers c) = commV A₂ :=
-  le_antisymm (commV_mono_c6 (Subgroup.zpowers_le.mpr hcA))
-    (le_commV_zpowers (fun _ hw => commV_invariant_c6 hcA hw) hfix)
+  le_antisymm (H13.Mat.commV_mono_mat (Subgroup.zpowers_le.mpr hcA))
+    (le_commV_zpowers (fun _ hw => commV_apply_mem_of_mem hcA hw) hfix)
 
 
 namespace SixCtx
@@ -1057,7 +1035,7 @@ theorem A₂_le_sup {c t : MulAut V} (hc3 : c ^ 3 = 1) (ht2 : t * t = 1)
     (huu : u * u = 1) : A₂ ≤ Subgroup.zpowers c ⊔ Subgroup.zpowers u := by
   obtain ⟨i, j, hij⟩ := hnf u hu
   have hu_eq : u = c ^ i * t := by
-    rcases pow_eq_one_or_self ht2 j with hj | hj
+    rcases pow_of_mul_self ht2 j with hj | hj
     · exfalso
       rw [hj, mul_one] at hij
       apply hu1

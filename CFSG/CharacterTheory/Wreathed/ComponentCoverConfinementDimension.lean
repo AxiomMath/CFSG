@@ -49,13 +49,6 @@ section Elements
 
 variable {G : Type} [Group G]
 
-theorem eq_one_of_sq_eq_one_of_odd {v : G} (hv : Odd (orderOf v)) (h : v ^ 2 = 1) : v = 1 := by
-  have h1 : orderOf v ∣ 2 := orderOf_dvd_of_pow_eq_one h
-  rcases (Nat.dvd_prime Nat.prime_two).mp h1 with h1 | h1
-  · exact orderOf_eq_one_iff.mp h1
-  · rw [h1] at hv
-    exact absurd hv (by decide)
-
 end Elements
 
 variable {G : Type} [Group G] [Finite G] [IsSimpleGroup G]
@@ -152,7 +145,7 @@ theorem eigen_dimension
       rintro _ ⟨j, hj, rfl⟩
       exact hkerR j hj
     rw [← Subgroup.card_map_of_injective J.subtype_injective]
-    exact (weakClosure_oddCore_card _).of_dvd_nat (Subgroup.card_dvd_of_le hle)
+    exact (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore _).of_dvd_nat (Subgroup.card_dvd_of_le hle)
   let t : J := ⟨centralInvolution n S e, hxJ⟩
   have ht : t ∈ Subgroup.center J := by
     rw [Subgroup.mem_center_iff]

@@ -15,15 +15,6 @@ open CFSG.Open TauCeti CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.Compo
 
 variable {X : Type} [Group X] [Finite X] {K R T : Subgroup X} {z : X}
 
-private theorem factorization_three_of_eq {m v r : ℕ} (hm : m = 3 ^ v * r) (hr : ¬ 3 ∣ r) :
-    m.factorization 3 = v := by
-  have hr0 : r ≠ 0 := by
-    rintro rfl
-    exact hr (dvd_zero 3)
-  rw [hm, Nat.factorization_mul (by positivity) hr0, Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd hr, add_zero]
-
 theorem card_pgroup_eq {J : Type*} [Group J] [Finite J] {S : Subgroup J} (hS : IsPGroup 3 S)
     {v : ℕ} (hv : (Nat.card J).factorization 3 = v) (hlow : 3 ^ v ≤ Nat.card S) :
     Nat.card S = 3 ^ v := by
@@ -54,12 +45,12 @@ theorem E27Config.false_of_primeFormP_big {E : Type} [Field E] {p f : ℕ} (hp :
   rcases hn with rfl | rfl
   · have hv : (Nat.card (primeFormP hU (1 : Matrix (Fin 8) (Fin 8) E))).factorization 3 = 9 := by
       rw [hJ]
-      refine factorization_three_of_eq (v := 9) (r := 377735662796800) ?_ (by decide)
+      refine factorization_three_of_eq (k := 9) (m := 377735662796800) ?_ (by decide)
       unfold ordTwistedA; decide +kernel
     have hPc : Nat.card P = 3 ^ 2 := by
       rw [hP, hperm]
       have : (Nat.factorial 8).factorization 3 = 2 :=
-        factorization_three_of_eq (v := 2) (r := 4480) (by decide) (by decide)
+        factorization_three_of_eq (k := 2) (m := 4480) (by decide) (by decide)
       rw [this]
     have hZ : Nat.card (Uni.Zsc hU 8) ≤ 1 := by
       rw [Uni.Zsc_eq_bot_of_coprime hU (by norm_num), Subgroup.card_bot]
@@ -70,12 +61,12 @@ theorem E27Config.false_of_primeFormP_big {E : Type} [Field E] {p f : ℕ} (hp :
     rw [hSc, hv]
   · have hv : (Nat.card (primeFormP hU (1 : Matrix (Fin 9) (Fin 9) E))).factorization 3 = 11 := by
       rw [hJ]
-      refine factorization_three_of_eq (v := 11) (r := 1837306263843635200) ?_ (by decide)
+      refine factorization_three_of_eq (k := 11) (m := 1837306263843635200) ?_ (by decide)
       unfold ordTwistedA; decide +kernel
     have hPc : Nat.card P = 3 ^ 4 := by
       rw [hP, hperm]
       have : (Nat.factorial 9).factorization 3 = 4 :=
-        factorization_three_of_eq (v := 4) (r := 4480) (by decide) (by decide)
+        factorization_three_of_eq (k := 4) (m := 4480) (by decide) (by decide)
       rw [this]
     have hZ : Nat.card (Uni.Zsc hU 9) ≤ 3 := Uni.card_Zsc_le_three hU
     obtain ⟨hSp, hS, hAS, hnorm, hcomm, hexp, hA⟩ := Uni.monomial_data hU (by norm_num) P 3 hZ
@@ -137,34 +128,34 @@ theorem E27Config.false_of_primeFormP_mid {E : Type} [Field E] {p f : ℕ} (hp :
   rcases hn with rfl | rfl | rfl
   · have hv : (Nat.card (primeFormP hU (1 : Matrix (Fin 5) (Fin 5) E))).factorization 3 = 5 := by
       rw [hJ]
-      refine factorization_three_of_eq (v := 5) (r := 56320) ?_ (by decide)
+      refine factorization_three_of_eq (k := 5) (m := 56320) ?_ (by decide)
       unfold ordTwistedA; decide +kernel
     have hPc : Nat.card P = 3 ^ 1 := by
       rw [hP, hperm]
       have : (Nat.factorial 5).factorization 3 = 1 :=
-        factorization_three_of_eq (v := 1) (r := 40) (by decide) (by decide)
+        factorization_three_of_eq (k := 1) (m := 40) (by decide) (by decide)
       rw [this]
     have hZ : Nat.card (Uni.Zsc hU 5) ≤ 1 := by
       rw [Uni.Zsc_eq_bot_of_coprime hU (by norm_num), Subgroup.card_bot]
     exact key 1 5 hZ hv (by rw [hPc]; norm_num) (by norm_num)
   · have hv : (Nat.card (primeFormP hU (1 : Matrix (Fin 6) (Fin 6) E))).factorization 3 = 6 := by
       rw [hJ]
-      refine factorization_three_of_eq (v := 6) (r := 12615680) ?_ (by decide)
+      refine factorization_three_of_eq (k := 6) (m := 12615680) ?_ (by decide)
       unfold ordTwistedA; decide +kernel
     have hPc : Nat.card P = 3 ^ 2 := by
       rw [hP, hperm]
       have : (Nat.factorial 6).factorization 3 = 2 :=
-        factorization_three_of_eq (v := 2) (r := 80) (by decide) (by decide)
+        factorization_three_of_eq (k := 2) (m := 80) (by decide) (by decide)
       rw [this]
     exact key 3 6 (Uni.card_Zsc_le_three hU) hv (by rw [hPc]; norm_num) (by norm_num)
   · have hv : (Nat.card (primeFormP hU (1 : Matrix (Fin 7) (Fin 7) E))).factorization 3 = 8 := by
       rw [hJ]
-      refine factorization_three_of_eq (v := 8) (r := 34718351360) ?_ (by decide)
+      refine factorization_three_of_eq (k := 8) (m := 34718351360) ?_ (by decide)
       unfold ordTwistedA; decide +kernel
     have hPc : Nat.card P = 3 ^ 2 := by
       rw [hP, hperm]
       have : (Nat.factorial 7).factorization 3 = 2 :=
-        factorization_three_of_eq (v := 2) (r := 560) (by decide) (by decide)
+        factorization_three_of_eq (k := 2) (m := 560) (by decide) (by decide)
       rw [this]
     have hZ : Nat.card (Uni.Zsc hU 7) ≤ 1 := by
       rw [Uni.Zsc_eq_bot_of_coprime hU (by norm_num), Subgroup.card_bot]
@@ -187,12 +178,12 @@ theorem E27Config.false_of_primeFormP_four {E : Type} [Field E] {p f : ℕ} (hp 
     rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
   have hPc : Nat.card (P : Subgroup (Equiv.Perm (Fin 4))) = 3 := by
     have h24 : ((4 : ℕ).factorial).factorization 3 = 1 :=
-      factorization_three_of_eq (v := 1) (r := 8) (by decide) (by decide)
+      factorization_three_of_eq (k := 1) (m := 8) (by decide) (by decide)
     have : Nat.card P = 3 := by rw [hPcard, hperm, h24]; norm_num
     exact this
   have hv : (Nat.card (primeFormP hU (1 : Matrix (Fin 4) (Fin 4) E))).factorization 3 = 4 := by
     rw [hJ]
-    refine factorization_three_of_eq (v := 4) (r := 320) ?_ (by decide)
+    refine factorization_three_of_eq (k := 4) (m := 320) ?_ (by decide)
     unfold ordTwistedA; decide +kernel
   have hZ : Nat.card (Uni.Zsc hU 4) ≤ 1 := by
     rw [Uni.Zsc_eq_bot_of_coprime hU (by norm_num), Subgroup.card_bot]

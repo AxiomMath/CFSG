@@ -1,7 +1,9 @@
 module
 
 public import CFSG.Sporadic.Recognition.LyonsLocalMain
-public import CFSG.Sporadic.Recognition.LyonsLocalMcLPairCert
+import Certificates.Kernel.McLAS.F6108
+import Certificates.Kernel.McLAS.ThreeF
+import CFSG.Shared.Certificates.Kernel.McLAS.ThreeF
 
 public section
 
@@ -17,11 +19,11 @@ namespace LyData
 
 theorem exists_sylowQ3_of_certificate (D : LyData G t ρ) (S : LyStd ρ x₁ x₂ x₃) :
     ∃ A : Subgroup G, SylowQ3 (x₁ : G) (x₂ : G) (x₃ : G) t A :=
-  D.exists_sylowQ3_of_checks S McLAS.threeFacts_cert McLAS.pairCheck_eq_true
+  D.exists_sylowQ3_of_checks S CertificateChecks.KernelMcLAS.threeFacts CertificateChecks.KernelMcLAS.pairCheck_true
 
 theorem card_normalizer_A3_of_certificate (D : LyData G t ρ) (S : LyStd ρ x₁ x₂ x₃) :
     Nat.card ↥(Subgroup.normalizer (A3 (x₁ : G) (x₂ : G) (x₃ : G) : Set G)) = 23328 :=
-  D.card_normalizer_A3_of_checks S McLAS.threeFacts_cert McLAS.pairCheck_eq_true
+  D.card_normalizer_A3_of_checks S CertificateChecks.KernelMcLAS.threeFacts CertificateChecks.KernelMcLAS.pairCheck_true
 
 end LyData
 

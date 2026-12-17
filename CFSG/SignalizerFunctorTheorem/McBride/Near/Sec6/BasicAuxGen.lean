@@ -3,6 +3,7 @@ module
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Subdirect
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Projection
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -83,24 +84,6 @@ theorem mem_projIn_iff_crd (hK : IsSemisimple K) (hJ : J ∈ lcal K) {X : Subgro
 
 end Crd
 
-
-omit [Finite G] in
-theorem mem_of_zpow_mem {p : ℕ} (hp : p.Prime) {b : G} (hbp : b ^ p = 1) {H : Subgroup G}
-    {i : ℤ} (hi : ¬ (p : ℤ) ∣ i) (h : b ^ i ∈ H) : b ∈ H := by
-  have hcop : IsCoprime i (p : ℤ) := by
-    rw [Int.isCoprime_iff_gcd_eq_one]
-    have hp' : Prime (p : ℤ) := Nat.prime_iff_prime_int.mp hp
-    exact (Int.gcd_comm _ _).trans (by
-      have := (Int.isCoprime_iff_gcd_eq_one).mp ((Prime.coprime_iff_not_dvd hp').mpr hi).symm
-      simpa [Int.gcd_comm] using this)
-  obtain ⟨u, v, huv⟩ := hcop
-  have : b = (b ^ i) ^ u := by
-    calc b = b ^ (u * i + v * p) := by rw [huv, zpow_one]
-      _ = b ^ (i * u + (p : ℤ) * v) := by rw [mul_comm u i, mul_comm v (p : ℤ)]
-      _ = (b ^ i) ^ u * (b ^ (p : ℤ)) ^ v := by rw [zpow_add, zpow_mul, zpow_mul]
-      _ = (b ^ i) ^ u := by rw [zpow_natCast, hbp, one_zpow, mul_one]
-  rw [this]
-  exact zpow_mem h u
 
 
 section Norm
@@ -218,7 +201,7 @@ theorem exists_norm_elt {p : ℕ} (hp : p.Prime) (hK : IsSemisimple K) {b : G}
     rw [Subgroup.mem_centralizer_singleton_iff]
     exact (Subgroup.mem_centralizer_iff.mp hz.2 b (Subgroup.mem_zpowers b)).symm
   have hCle : C ≤ perfRes (cenIn K {b}) :=
-    CFSG.SignalizerFunctorTheorem.Nonsolvable.le_perfectResidual_map_of_isPerfect hCperf hCcen
+    RankThree.Classical2.le_map_perfectResidual hCperf hCcen
   have hxproj : x ∈ projIn S J C := by rw [hproj]; exact hx
   obtain ⟨y, hyC, hyx⟩ := (hL.mem_projIn_iff hJS).mp hxproj
   have hzK : (y : G) ∈ K := hLK y.2
@@ -254,7 +237,7 @@ theorem mem_sSup_diff_of_mem {S T : Set (Subgroup G)} {K' : Subgroup G}
     rw [Set.insert_sdiff_singleton, Set.insert_eq_of_mem hJT]
   rw [hTeq, sSup_insert] at hxT
   have hle : sSup (T \ {J}) ≤ sSup (S \ {J}) := sSup_le_sSup (Set.sdiff_subset_sdiff_left hT)
-  obtain ⟨j, hj, t, ht, rfl⟩ := (mem_sup_iff_of_commute fun u hu v hv =>
+  obtain ⟨j, hj, t, ht, rfl⟩ := (OddTranspositions.PartThree.DerivedShared.mem_sup_of_commute fun u hu v hv =>
     hK.commute_sSup_diff hJS u hu v (hle hv)).mp hxT
   have hjS : j ∈ sSup (S \ {J}) := by
     have := mul_mem hxJ (inv_mem (hle ht))
@@ -275,7 +258,7 @@ theorem crd_eq_one_of_block (hK : IsSemisimple K) {N : Subgroup G} (hNK : N ≤ 
   have hpair := hdp.isDirectPair hX
   set Y : Subgroup G := sSup ((fun T => N ⊓ sSup T) '' P \ {N ⊓ sSup T}) with hY
   have hzNY : z ∈ (N ⊓ sSup T) ⊔ Y := by rw [hpair.sup_eq]; exact hz
-  obtain ⟨x, hx, y, hy, rfl⟩ := (mem_sup_iff_of_commute hpair.commute).mp hzNY
+  obtain ⟨x, hx, y, hy, rfl⟩ := (OddTranspositions.PartThree.DerivedShared.mem_sup_of_commute hpair.commute).mp hzNY
   have hxN : x ∈ N := hx.1
   have hyN : y ∈ N := by
     have : Y ≤ N := le_sup_right.trans hpair.sup_eq.le
@@ -313,11 +296,6 @@ end Blocks
 
 
 section Elementary
-
-omit [Finite G] in
-theorem commute_of_mem_comm {A : Subgroup G} (hA : IsMulCommutative A) {g a : G} (hg : g ∈ A)
-    (ha : a ∈ A) : Commute g a :=
-  congrArg Subtype.val (hA.is_comm.comm (⟨g, hg⟩ : A) ⟨a, ha⟩)
 
 omit [Finite G] in
 theorem card_zpowers_of_pow_eq_one {p : ℕ} (hp : p.Prime) {b : G} (hbp : b ^ p = 1)
@@ -387,18 +365,6 @@ theorem exists_isBlocks (hK : IsSemisimple K) (hNK : N ≤ K)
     (hproj : ∀ J ∈ lcal K, projIn (lcal K) J N = J) : ∃ P, IsBlocks K N P := by
   obtain ⟨P, -, hunion, hdisj, hdp, hdiag⟩ := exists_partition_isDiagonal hK hNK hproj
   exact ⟨P, ⟨hNK, hunion, hdisj, hdp, hdiag⟩⟩
-
-omit [Finite G] in
-theorem projIn_singleton_le (J X : Subgroup G) : projIn ({J} : Set (Subgroup G)) J X ≤ X := by
-  unfold projIn proj
-  refine (Subgroup.closure_le X).mpr ?_
-  rintro j ⟨-, l, hl, hjl⟩
-  have : l ∈ (⊥ : Subgroup G) := by
-    have h : sSup (({J} : Set (Subgroup G)) \ {J}) = ⊥ := by simp
-    rwa [h] at hl
-  rw [Subgroup.mem_bot] at this
-  subst this
-  simpa using hjl
 
 
 theorem inf_ne_bot_of_caseB {p : ℕ} (hp : p.Prime) (hK : IsSemisimple K)
@@ -565,7 +531,7 @@ theorem le_iSup_perfRes_cenIn {p : ℕ} (hp : p.Prime) (hK : IsSemisimple K)
     have hJc : J ≤ cenIn K {b} := fun y hy =>
       Subgroup.mem_inf.mpr ⟨hJK hy, Subgroup.mem_centralizer_singleton_iff.mpr
         (Subgroup.mem_centralizer_iff.mp hbC y hy)⟩
-    exact (CFSG.SignalizerFunctorTheorem.Nonsolvable.le_perfectResidual_map_of_isPerfect hJperf
+    exact (RankThree.Classical2.le_map_perfectResidual hJperf
       hJc).trans (hNb b hbB hb1)
   have hJne : ∀ J ∈ lcal K, J ≠ ⊥ := by
     intro J hJ hbot

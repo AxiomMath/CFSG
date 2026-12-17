@@ -3,23 +3,16 @@ module
 import CFSG.Certificates.Kernel.SporSch.LyLoop
 public import CFSG.Certificates.Kernel.Misc.RuInvPack
 public import CFSG.Certificates.Kernel.SporSch.ConjClosureSpec
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
 
 public section
 
 namespace CFSG.KC.Misc.RuInv.P
 
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Raw.Orb
-
-theorem strictB_eq' (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
-theorem testBit_one_iff (k : Nat) : (1 : Nat).testBit k = true ↔ k = 0 := by
-  rw [show (1 : Nat) = 2 ^ 0 from rfl, Nat.testBit_two_pow, decide_eq_true_eq]
-  exact ⟨fun h => h.symm, fun h => h.symm⟩
-
-theorem testBit_one_shift (k b : Nat) : (1 <<< k).testBit b = true ↔ b = k := by
-  rw [Nat.testBit_shiftLeft, Bool.and_eq_true, decide_eq_true_eq, testBit_one_iff]
-  omega
 
 theorem keysK_inj {Hs : Nat → Nat} {P n : Nat} (h : keysK Hs P n = true) :
     ∀ a < n, ∀ b < n, Hs a = Hs b → a = b := by
@@ -67,16 +60,6 @@ theorem foldr_inv (F : Nat → Nat → Nat) (Q : Nat → Prop) (h1 : ∀ b, (1 :
     rw [List.foldr_cons]
     exact hF d _ (foldr_inv F Q h1 hF l)
 
-theorem testBit_of_land {seen i : Nat} (h : Nat.beq (Nat.land (Nat.shiftRight seen i) 1) 1 = true) :
-    seen.testBit i = true := by
-  have e := Nat.eq_of_beq_eq_true h
-  change (seen >>> i) &&& 1 = 1 at e
-  have h2 : (seen >>> i).testBit 0 = true := by
-    rw [Nat.testBit_zero, decide_eq_true_eq, ← Nat.and_one_is_mod]
-    exact e
-  rw [Nat.testBit_shiftRight, Nat.add_zero] at h2
-  exact h2
-
 theorem reach_gen {N : Nat} {F : Nat → Nat → Nat}
     (hr : Nat.beq ((List.range N).foldr F 1) (Nat.sub (Nat.shiftLeft 1 N) 1) = true)
     (Q : Nat → Prop) (h0 : Q 0)
@@ -101,7 +84,7 @@ theorem reach_all {nx s N : Nat} (Q : Nat → Prop) (h0 : Q 0)
   suffices key : ∀ b < N, b < N → Q b from fun b hb => key b hb hb
   refine reach_gen hr (fun b => b < N → Q b) (fun _ => h0) ?_
   intro d seen hI b hb
-  simp only [strictN_eq] at hb
+  simp only [CFSG.KS.PF.strictN_eqP] at hb
   generalize hi : Nat.sub (Nat.sub N 1) d = i at hb
   cases hc : Nat.beq (Nat.land (Nat.shiftRight seen i) 1) 1
   · rw [hc] at hb
@@ -110,7 +93,7 @@ theorem reach_all {nx s N : Nat} (Q : Nat → Prop) (h0 : Q 0)
     change (seen ||| ((1 <<< (at11 nx (2 * (s + i)) - s)) |||
       (1 <<< (at11 nx (2 * (s + i) + 1) - s)))).testBit b = true at hb
     rw [Nat.testBit_or, Nat.testBit_or, Bool.or_eq_true, Bool.or_eq_true] at hb
-    have hQi := hI i (testBit_of_land hc)
+    have hQi := hI i (bit_of hc)
     intro hbN
     have hi' : N - 1 - d = i := hi
     have hiN : i < N := by omega
@@ -122,19 +105,15 @@ theorem reach_all {nx s N : Nat} (Q : Nat → Prop) (h0 : Q 0)
     · rw [(testBit_one_shift _ _).1 h]
       exact hB
 
-theorem nIf_eq' (c : Bool) (a b : Nat) :
-    Bool.rec (motive := fun _ => Nat) b a c = if c = true then a else b := by
-  cases c <;> rfl
-
 theorem clsLo_eq (j : Nat) : clsLo j =
     if j < 1 then 0 else if j < 31 then 1 else if j < 271 then 31 else if j < 751 then 271 else 751 := by
   unfold clsLo
-  simp only [nIf_eq', blt_dec, decide_eq_true_eq]
+  simp only [SlpM.chk_nIf, blt_dec, decide_eq_true_eq]
 
 theorem clsHi_eq (j : Nat) : clsHi j =
     if j < 1 then 1 else if j < 31 then 31 else if j < 271 then 271 else if j < 751 then 751 else 1391 := by
   unfold clsHi
-  simp only [nIf_eq', blt_dec, decide_eq_true_eq]
+  simp only [SlpM.chk_nIf, blt_dec, decide_eq_true_eq]
 
 theorem conjE_spec {E G GI : Nat → Nat} {nx j : Nat} (hj : j < 1391)
     (h : conjE E G GI nx j = true) : ∀ l < 2, clsLo j ≤ at11 nx (2 * j + l) ∧
@@ -146,7 +125,7 @@ theorem conjE_spec {E G GI : Nat → Nat} {nx j : Nat} (hj : j < 1391)
   unfold conjK at h
   rw [allN_iff] at h
   have h0 := h 0 (by norm_num)
-  simp only [strictB_eq'] at h0
+  simp only [CFSG.KS.PF.strictB_eqP] at h0
   rw [allN_iff] at h0
   intro l hl
   have h1 := h0 l hl
@@ -177,7 +156,7 @@ theorem self_mem_cl (x0 x1 y : G) : y ∈ cl x0 x1 y :=
 
 theorem cl_sub {x0 x1 y g : G} {D : Set G} (hg : g ∈ cl x0 x1 y) (hgD : g ∈ D)
     (hD : ∀ l < 2, ∀ z ∈ D, gam x0 x1 l * z * (gam x0 x1 l)⁻¹ ∈ D) : cl x0 x1 y ⊆ D := by
-  have hcl := CFSG.KS.SporSch.ClsSpec.conj_closed (gs := ({x0, x1} : Set G)) (S := D) (by
+  have hcl := conj_closed (gs := ({x0, x1} : Set G)) (S := D) (by
     intro a ha z hz
     rcases ha with rfl | ha
     · exact hD 0 (by norm_num) z hz
@@ -196,7 +175,7 @@ theorem prep_gen2 {C0 C1 : Nat} {x0 x1 : G} (h0 : PRep 4060 12 C0 x0) (h1 : PRep
   by_cases hl : l = 0
   · subst hl
     exact h0
-  · rw [ite_eq_right hl, show Nat.beq l 0 = false from beq_false_of_ne hl]
+  · rw [ite_eq_right hl, show Nat.beq l 0 = false from nbeqF hl]
     exact h1
 
 theorem prep_gen2_inv {CI0 CI1 : Nat} {x0 x1 : G} (h0 : PRep 4060 12 CI0 x0⁻¹)
@@ -205,7 +184,7 @@ theorem prep_gen2_inv {CI0 CI1 : Nat} {x0 x1 : G} (h0 : PRep 4060 12 CI0 x0⁻¹
   by_cases hl : l = 0
   · subst hl
     exact h0
-  · rw [ite_eq_right hl, show Nat.beq l 0 = false from beq_false_of_ne hl]
+  · rw [ite_eq_right hl, show Nat.beq l 0 = false from nbeqF hl]
     exact h1
 
 section Class

@@ -28,7 +28,7 @@ theorem not_thompsonJ_le_q1_inf_q2 (hF : Hyp111 L1 L2 S) :
       rw [Subgroup.map_subgroupOf_eq_of_le (thompsonJ_le_self (pCoreOf 2 P))]
       exact hJeq.symm
     have h := (le_normalizer_pCoreOf 2 P).trans
-      (normalizer_le_normalizer_map_of_characteristic
+      (Holt.General.NoRelevant.normalizer_le_normalizer_map
         ((thompsonJ (pCoreOf 2 P)).subgroupOf (pCoreOf 2 P)))
     rwa [hmap] at h
   have hG0N : L1 ⊔ L2 ⊔ S ≤ Subgroup.normalizer (thompsonJ S : Set G) := by

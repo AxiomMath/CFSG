@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LargeExtraspecial.S6Five
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -73,7 +76,7 @@ theorem exists_add_mem_clSub {v : S.Qt} (hv : v ∈ Vt S g t) :
   have htk := mem_Lbar_mul_of_mem_Rbar H ht hk
   have htk' := mem_Lbar_mul_of_mem_Rbar H ht hk'
   have hcd := beta_bV_bV H C ht ht1 hVQ hk hk' hkk'
-  rcases zmod2_eq_zero_or_eq_one (beta H C ht ht1 hVQ (bV htk) ⟨v, hv⟩) with h0 | h1
+  rcases A2Mod.zmodTwo_eq_zero_or_one (beta H C ht ht1 hVQ (bV htk) ⟨v, hv⟩) with h0 | h1
   · refine ⟨0, ?_⟩
     rw [zero_smul, add_zero]
     exact (beta_bV_eq_zero_iff H C ht ht1 hVQ hk htk ⟨v, hv⟩).mp h0
@@ -111,12 +114,12 @@ theorem Vone_eq :
       S.clSub (S.QG ⊓ S.Qa ((k : G) * g)) ⊓ S.clSub (S.QG ⊓ S.Qa ((k' : G) * g)) := by
     constructor
     · have e : p + v - ε • d - δ • c = p + (v + ε • d) + δ • c := by
-        rw [vec_sub, vec_sub]; abel
+        rw [e_sub, e_sub]; abel
       rw [e]
       exact add_mem (add_mem hp hε) (Submodule.smul_mem _ _ hcP)
     · rw [← hpv]
       have e : p' + v' - ε • d - δ • c = p' + (v' + δ • c) + ε • d := by
-        rw [vec_sub, vec_sub]; abel
+        rw [e_sub, e_sub]; abel
       rw [e]
       exact add_mem (add_mem hp' hδ) (Submodule.smul_mem _ _ hdP)
   have e : p + v = (p + v - ε • d - δ • c) + (ε • d + δ • c) := by abel
@@ -139,7 +142,7 @@ theorem fix_of_mem_inf' {x : S.O} (hx : x ∈ S.Lbar ((k : G) * g) ⊓ Nbar S g 
     have := S.cl_not_mem_clSub_of_not_mem_Qa (g := (k : G) * g) (h := ((k' * k⁻¹ : S.M) : G))
       (H.mul k).conj_mem (H.mul k).conj_ne (k' * k⁻¹).2 (by rw [hcoe]; exact hkk')
     rwa [hcoe] at this
-  rcases mem_span_cl_iff.mp h1 with h0 | ha
+  rcases mem_span_singleton_iff.mp h1 with h0 | ha
   · exact sub_eq_zero.mp h0
   · exact absurd (ha ▸ h2) hcd
 

@@ -18,33 +18,6 @@ section Quotient
 
 variable {Y₀ : Type*} [Group Y₀] [Finite Y₀]
 
-theorem center_quotient_theta_eq_bot (h3 : ¬ 3 ∣ Nat.card Y₀) :
-    Subgroup.center (Y₀ ⧸ aschbacherSolvableCore 3 Y₀) = ⊥ := by
-  set θ := aschbacherSolvableCore 3 Y₀ with hθ
-  obtain ⟨hθs, -, -, hmax, -⟩ := solvable_prime_complement_core_characterization (H := Y₀)
-    Nat.prime_three
-  set D := (Subgroup.center (Y₀ ⧸ θ)).comap (QuotientGroup.mk' θ) with hD
-  have hDn : D.Normal := (Subgroup.center (Y₀ ⧸ θ)).normal_comap _
-  have hθD : θ ≤ D := fun x hx => by
-    change (QuotientGroup.mk' θ x) ∈ Subgroup.center (Y₀ ⧸ θ)
-    rw [QuotientGroup.mk'_apply, (QuotientGroup.eq_one_iff x).mpr hx]
-    exact one_mem _
-  have hDs : Group.IsSolvable D := by
-    let g : D →* Subgroup.center (Y₀ ⧸ θ) :=
-      ((QuotientGroup.mk' θ).comp D.subtype).codRestrict _ fun d => d.2
-    have : Group.IsSolvable θ := hθs
-    refine Group.isSolvable_of_ker_le_range (Subgroup.inclusion hθD) g fun d hd => ?_
-    have hd' : (QuotientGroup.mk' θ (d : Y₀)) = 1 := congrArg Subtype.val hd
-    exact ⟨⟨d, (QuotientGroup.eq_one_iff _).mp hd'⟩, rfl⟩
-  have hD3 : ¬ 3 ∣ Nat.card D := fun h => h3 (h.trans (Subgroup.card_subgroup_dvd_card D))
-  have hDθ : D ≤ θ := hmax D hDn hDs hD3
-  rw [eq_bot_iff]
-  intro z hz
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective z
-  have hyD : y ∈ D := hz
-  rw [Subgroup.mem_bot]
-  exact (QuotientGroup.eq_one_iff y).mpr (hDθ hyD)
-
 theorem isSimpleGroup_quotient_theta (h3 : ¬ 3 ∣ Nat.card Y₀)
     (hq : IsQuasisimple (Y₀ ⧸ aschbacherSolvableCore 3 Y₀)) :
     IsSimpleGroup (Y₀ ⧸ aschbacherSolvableCore 3 Y₀) := by
@@ -90,7 +63,7 @@ theorem subgroupOf_theta_le {X Y : Subgroup G} (hYX : Y ≤ X) :
   obtain ⟨-, -, -, hmax, -⟩ := solvable_prime_complement_core_characterization (H := Y)
     Nat.prime_three
   set T := inSubgroup (aschbacherSolvableCore 3) X with hT
-  obtain ⟨hTs, hT3⟩ := theta_solvable_and_not_dvd X
+  obtain ⟨hTs, hT3⟩ := Sec4.Item422Proof.inSubgroup_theta_solvable_coprime X
   let ι : T.subgroupOf Y →* T :=
     { toFun := fun x => ⟨(x : Y), x.2⟩
       map_one' := rfl
@@ -230,7 +203,7 @@ theorem commutator_theta_le_of_threePrimeB3
     (Subgroup.card_dvd_of_surjective (f := toImage hYX) (toImage_surjective hYX)))
   have hRY : Rb ≤ Yb := Subgroup.map_mono fun x hx => theta_le Y hx
   have hRs : Group.IsSolvable Rb := by
-    have hs := (theta_solvable_and_not_dvd Y).1
+    have hs := (Sec4.Item422Proof.inSubgroup_theta_solvable_coprime Y).1
     have hle : inSubgroup (aschbacherSolvableCore 3) Y ≤ X := (theta_le Y).trans hYX
     let ι : (inSubgroup (aschbacherSolvableCore 3) Y) →* Rb :=
       ((π.comp (Subgroup.inclusion hle)).codRestrict Rb fun t =>

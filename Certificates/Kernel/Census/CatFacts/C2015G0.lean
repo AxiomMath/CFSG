@@ -2,6 +2,7 @@
 module
 
 public import Certificates.Kernel.Census.CatFacts.C2015Wit
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -325,8 +326,8 @@ theorem grp20150 : grp2015 0 = true := by
   rw [grp2015_L, show List.range 9 = [0, 1, 2, 3, 4, 5, 6, 7, 8] from rfl]
   simp only [List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
   have s := scan2015W_sound c2015L
-  exact ⟨all2015_take_drop 288 (s _ _ blk20150a) (all2015_take_drop 288 (s _ _ blk20150b)
-      (all2015_take_drop 288 (s _ _ blk20150c) (s _ _ blk20150d))),
+  exact ⟨all_eq_true_of_take_drop 288 (s _ _ blk20150a) (all_eq_true_of_take_drop 288 (s _ _ blk20150b)
+      (all_eq_true_of_take_drop 288 (s _ _ blk20150c) (s _ _ blk20150d))),
     s _ _ blk20151, s _ _ blk20152, s _ _ blk20153, s _ _ blk20154, s _ _ blk20155,
     s _ _ blk20156, s _ _ blk20157, s _ _ blk20158⟩
 

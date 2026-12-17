@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1POddSp
 public import CFSG.ClassicalInvolution.Orders.Classical
 public import CFSG.GH74.Filter.Small.RankThree
 public import CFSG.GH74.SmallRanks.PSL
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -85,7 +86,7 @@ theorem gomi1P_not_odd_lie_classical {T : Type} [Group T] [Finite T] {t : Stated
     · subst h2
       obtain ⟨K, _, _, hK, ⟨e⟩⟩ := hrest
       have hKodd : Odd (Nat.card K) := by rw [hK]; exact hq
-      exact gomiOdd_false_of_statedProj_sp_two (gomiOdd_two_ne_zero hKodd) e E hEcard hEsq
+      exact gomiOdd_false_of_statedProj_sp_two (two_ne_zero_of_odd_card' hKodd) e E hEcard hEsq
     · exact gomiOdd_false_of_two_pow_nine_dvd hmodd hcard
         (hN ▸ gomiOdd_two_pow_nine_dvd_ordBC hq (by omega))
   | POmegaOdd =>

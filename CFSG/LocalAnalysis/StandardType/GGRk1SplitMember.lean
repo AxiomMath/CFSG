@@ -15,11 +15,6 @@ namespace CFSG.StandardType
 
 open CFSG.Assembly CFSG.Assembly.LowTwoRank CFSG.Blueprint CFSG.LieType.Universal
 
-private theorem ggRk1SplitMember_n_le_markDeg {lab : LargeEvenLabel} (h0 : LargeEvenInLambda2 lab) :
-    lab.n ≤ markDeg lab := by
-  obtain ⟨tg, rk, m⟩ := lab
-  cases tg <;> simp only [LargeEvenInLambda2, markDeg] at h0 ⊢ <;> (try split_ifs) <;> omega
-
 theorem ggLabelIso_n_le_markDeg {lab₀ lab : LargeEvenLabel} (h0 : LargeEvenInLambda2 lab₀)
     (h : GGLabelIso lab₀ lab) : lab.n ≤ markDeg lab₀ := by
   rcases h with rfl | ⟨htg, -, -, hn⟩ | ⟨h1, rfl⟩ | ⟨h1, rfl⟩ | ⟨h1, rfl⟩ | ⟨h1, rfl⟩ | ⟨h1, rfl⟩ |

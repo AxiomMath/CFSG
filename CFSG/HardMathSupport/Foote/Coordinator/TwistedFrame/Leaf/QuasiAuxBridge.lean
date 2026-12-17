@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.Frame
 public import CFSG.RankThree.PartOne.KE.A1Main
+public import CFSG.Shared.LieType.Chevalley.GraphFixedF4GroupDescent
 
 public noncomputable section
 
@@ -28,13 +29,6 @@ abbrev nW : ModGL τ D.L := canonicalRep (coxeterSystem τ) D.L w
 theorem mem_fixedRoot {S : Set (Fin τ.rank → ℤ)} {y : ModGL τ D.L} :
     y ∈ D.fixedRoot S ↔ y ∈ rootSpan τ D.L S ∧ D.nW * D.frobGL y * D.nW⁻¹ = y :=
   Iff.rfl
-
-theorem Fr_comp_algebraMap : D.Fr.comp (algebraMap K D.L) = algebraMap K D.L :=
-  frobenius_comp_algebraMap D.Fr D.hFr
-
-theorem Fr_bijective : Function.Bijective D.Fr := by
-  have : IsAlgClosed D.L := IsAlgClosure.isAlgClosed K
-  exact frobenius_bijective D.Fr D.hFr
 
 theorem frobGL_baseChangeGL (x : ModGL τ K) :
     D.frobGL (baseChangeGL (algebraMap K D.L) x) = baseChangeGL (algebraMap K D.L) x :=

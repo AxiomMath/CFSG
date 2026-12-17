@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec19.Step1917StepsOrders
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -17,41 +19,12 @@ private theorem sp4Arith_two_pow_lt {a b u v : ℕ} (hab : a < b) (hu : Odd u)
   have hu2 := Nat.odd_iff.mp hu
   omega
 
-private theorem sp4Arith_two_pow_inj {a b u v : ℕ} (hu : Odd u) (hv : Odd v)
-    (h : 2 ^ a * u = 2 ^ b * v) : a = b := by
-  rcases lt_trichotomy a b with hab | hab | hab
-  · exact (sp4Arith_two_pow_lt hab hu h).elim
-  · exact hab
-  · exact (sp4Arith_two_pow_lt hab hv h.symm).elim
-
-private theorem sp4Arith_odd_sub_one {k j : ℕ} (hk : 1 ≤ k) (hj : j ≠ 0) :
-    Odd ((2 ^ k) ^ j - 1) := by
-  have hk2 : 2 ∣ 2 ^ k := dvd_pow_self 2 (by omega)
-  have h2 : 2 ∣ (2 ^ k) ^ j := dvd_pow hk2 hj
-  have hpos : 0 < (2 ^ k) ^ j := by positivity
-  exact Nat.odd_iff.mpr (by omega)
-
-private theorem sp4Arith_odd_add_one {k j : ℕ} (hk : 1 ≤ k) (hj : j ≠ 0) :
-    Odd ((2 ^ k) ^ j + 1) := by
-  have hk2 : 2 ∣ 2 ^ k := dvd_pow_self 2 (by omega)
-  have h2 : 2 ∣ (2 ^ k) ^ j := dvd_pow hk2 hj
-  exact Nat.odd_iff.mpr (by omega)
-
-private theorem sp4Arith_eight_gt {x : ℕ} (hx : 2 ≤ x) : 3 * (x ^ 6 - 1) < x ^ 8 - 1 := by
-  have h4 : 4 ≤ x ^ 2 := by nlinarith
-  have h8 : 4 * x ^ 6 ≤ x ^ 8 := by
-    have e : x ^ 8 = x ^ 2 * x ^ 6 := by ring
-    rw [e]
-    exact Nat.mul_le_mul h4 (le_refl _)
-  have h6 : 0 < x ^ 6 := pow_pos (by omega) 6
-  omega
-
 private theorem sp4Arith_L3_contra {x : ℕ} (hx : 2 ≤ x)
     (h : (x ^ 3) ^ 4 * (((x ^ 3) ^ 2 - 1) * ((x ^ 3) ^ 4 - 1)) * 3 =
       (x ^ 4) ^ 3 * (((x ^ 4) ^ 2 - 1) * ((x ^ 4) ^ 3 - 1))) : False := by
   rw [show (x ^ 3) ^ 4 = x ^ 12 by ring, show (x ^ 3) ^ 2 = x ^ 6 by ring,
     show (x ^ 4) ^ 3 = x ^ 12 by ring, show (x ^ 4) ^ 2 = x ^ 8 by ring] at h
-  have hA := sp4Arith_eight_gt hx
+  have hA := ineq_t_A2B2 hx
   have h12 : 2 ≤ x ^ 12 := le_trans hx (Nat.le_self_pow (by norm_num) x)
   have hP : 0 < x ^ 12 := by omega
   have hB : 0 < x ^ 12 - 1 := by omega
@@ -69,7 +42,7 @@ private theorem sp4Arith_U3_contra {x : ℕ} (hx : 2 ≤ x)
       (x ^ 4) ^ 3 * (((x ^ 4) ^ 2 - 1) * ((x ^ 4) ^ 3 + 1))) : False := by
   rw [show (x ^ 3) ^ 4 = x ^ 12 by ring, show (x ^ 3) ^ 2 = x ^ 6 by ring,
     show (x ^ 4) ^ 3 = x ^ 12 by ring, show (x ^ 4) ^ 2 = x ^ 8 by ring] at h
-  have hA := sp4Arith_eight_gt hx
+  have hA := ineq_t_A2B2 hx
   have h12 : 2 ≤ x ^ 12 := le_trans hx (Nat.le_self_pow (by norm_num) x)
   have hP : 0 < x ^ 12 := by omega
   have hD : x ^ 12 - 1 ≤ x ^ 12 + 1 := by omega
@@ -101,7 +74,7 @@ private theorem sp4Arith_two_L3 {m e : ℕ} (hm : 2 ≤ m) (he : 1 ≤ e)
     calc (2 ^ m) ^ 4 * (((2 ^ m) ^ 2 - 1) * ((2 ^ m) ^ 4 - 1) * 3)
         = (2 ^ m) ^ 4 * (((2 ^ m) ^ 2 - 1) * ((2 ^ m) ^ 4 - 1)) * 3 := by ring
       _ = (2 ^ e) ^ 3 * (((2 ^ e) ^ 2 - 1) * ((2 ^ e) ^ 3 - 1)) := hEq
-  have hme : m * 4 = e * 3 := sp4Arith_two_pow_inj hU hV key
+  have hme : m * 4 = e * 3 := eq_of_pow_mul_odd hU hV key
   obtain ⟨c, rfl⟩ : ∃ c, m = 3 * c := ⟨m / 3, by omega⟩
   obtain rfl : e = 4 * c := by omega
   have hc : 1 ≤ c := by omega
@@ -128,7 +101,7 @@ private theorem sp4Arith_two_U3 {m e : ℕ} (hm : 2 ≤ m) (he : 1 ≤ e)
     calc (2 ^ m) ^ 4 * (((2 ^ m) ^ 2 - 1) * ((2 ^ m) ^ 4 - 1) * 3)
         = (2 ^ m) ^ 4 * (((2 ^ m) ^ 2 - 1) * ((2 ^ m) ^ 4 - 1)) * 3 := by ring
       _ = (2 ^ e) ^ 3 * (((2 ^ e) ^ 2 - 1) * ((2 ^ e) ^ 3 + 1)) := hEq
-  have hme : m * 4 = e * 3 := sp4Arith_two_pow_inj hU hV key
+  have hme : m * 4 = e * 3 := eq_of_pow_mul_odd hU hV key
   obtain ⟨c, rfl⟩ : ∃ c, m = 3 * c := ⟨m / 3, by omega⟩
   obtain rfl : e = 4 * c := by omega
   have hc : 1 ≤ c := by omega

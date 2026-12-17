@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGRootInvolutionExceptional
 public import CFSG.Blueprint.ChevalleyRoots
+import CFSG.LocalAnalysis.StandardType.F4ExplicitPos.PositiveNo117
+import CFSG.RankThree.PartOne.KF4.Strings
+import CFSG.Shared.Blueprint.Chevalley_2
 
 public section
 
@@ -34,23 +37,20 @@ theorem root_facts_check : ∀ k < 48,
         f4Certificate.root k = theta)) := by
   decide +kernel
 
-theorem length_roots : f4Certificate.roots.length = 48 := by
-  decide +kernel
-
 section Roots
 
 theorem height_le_of_isRoot {v : Fin (Tag.rank .F4) → ℤ} (hv : IsRoot .F4 v) : height v ≤ 11 := by
-  obtain ⟨k, hk, rfl⟩ := (RootCertificate.isRoot_iff f4Certificate_check).1 hv
-  exact (root_facts_check k (length_roots ▸ hk)).1
+  obtain ⟨k, hk, rfl⟩ := (RootCertificate.isRoot_iff CertificateChecks.Batch113.f4Certificate_check).1 hv
+  exact (root_facts_check k (RankThree.PartOne.KF4.f4_roots_length ▸ hk)).1
 
 theorem eq_of_nine_le_height {v : Fin (Tag.rank .F4) → ℤ} (hv : IsRoot .F4 v)
     (h : 9 ≤ height v) : v = rootNine ∨ v = rootTen ∨ v = theta := by
-  obtain ⟨k, hk, rfl⟩ := (RootCertificate.isRoot_iff f4Certificate_check).1 hv
-  exact (root_facts_check k (length_roots ▸ hk)).2 h
+  obtain ⟨k, hk, rfl⟩ := (RootCertificate.isRoot_iff CertificateChecks.Batch113.f4Certificate_check).1 hv
+  exact (root_facts_check k (RankThree.PartOne.KF4.f4_roots_length ▸ hk)).2 h
 
 theorem isRoot_of_exists {v : Fin (Tag.rank .F4) → ℤ}
     (h : ∃ k < 48, f4Certificate.root k = v) : IsRoot .F4 v :=
-  (RootCertificate.isRoot_iff f4Certificate_check).2 (length_roots ▸ h)
+  (RootCertificate.isRoot_iff CertificateChecks.Batch113.f4Certificate_check).2 (RankThree.PartOne.KF4.f4_roots_length ▸ h)
 
 theorem isRoot_theta : IsRoot .F4 theta := isRoot_of_exists (by decide +kernel)
 
@@ -88,10 +88,6 @@ theorem height_theta : height theta = 11 := by decide +kernel
 
 theorem height_thetaS : height thetaS = 8 := by decide +kernel
 
-theorem height_nsmul_add (a b : ℕ) (v w : Fin (Tag.rank .F4) → ℤ) :
-    height (a • v + b • w) = a * height v + b * height w := by
-  simp [height, Finset.sum_add_distrib, Finset.mul_sum]
-
 theorem height_neg (v : Fin (Tag.rank .F4) → ℤ) : height (-v) = -height v := by
   simp [height]
 
@@ -99,7 +95,7 @@ section Weyl
 
 theorem weylAction_sF4 (i : Fin (Tag.rank .F4)) (γ : Fin (Tag.rank .F4) → ℤ) :
     weylAction (CFSG.LieType.Chevalley.isFiniteType_cartan .F4) (sF4 i) γ = reflect .F4 i γ :=
-  weylAction_simple_eq_reflect _ i γ
+  Minuscule.weylAction_simple_apply _ i γ
 
 theorem exists_single_eq (j : Fin (Tag.rank .F4)) :
     ∃ v, ∃ c ∈ ({theta, thetaS} : Set (Fin (Tag.rank .F4) → ℤ)),
@@ -160,13 +156,13 @@ theorem posUnipotent_le_centralizer_thetaS [CharP k 2] :
     commutator_xPar f4Data_valid noG2_F4 isRoot_thetaS hδ' hEq hne' a b]
   have h21 : ¬IsRoot .F4 (2 • thetaS + δ) := fun h => by
     have h1 := height_le_of_isRoot h
-    have h2 := height_nsmul_add 2 1 thetaS δ
+    have h2 := F4ExplicitPos.PositiveNo117.f4_height_nsmul_add_nsmul 2 1 thetaS δ
     rw [one_smul] at h2
     rw [h2] at h1
     push_cast at h1
     omega
   have h12 : ¬IsRoot .F4 (thetaS + 2 • δ) := fun h => by
-    have h2 := height_nsmul_add 1 2 thetaS δ
+    have h2 := F4ExplicitPos.PositiveNo117.f4_height_nsmul_add_nsmul 1 2 thetaS δ
     rw [one_smul] at h2
     have h9 : 9 ≤ height (thetaS + 2 • δ) := by
       rw [h2]
@@ -192,7 +188,7 @@ theorem posUnipotent_le_centralizer_thetaS [CharP k 2] :
   rw [xPar_of_not_isRoot h12, xPar_of_not_isRoot h21, mul_one, mul_one]
   by_cases h11 : IsRoot .F4 (thetaS + δ)
   · have h9 : 9 ≤ height (thetaS + δ) := by
-      have h2 := height_nsmul_add 1 1 thetaS δ
+      have h2 := F4ExplicitPos.PositiveNo117.f4_height_nsmul_add_nsmul 1 1 thetaS δ
       rw [one_smul, one_smul] at h2
       rw [h2]
       push_cast

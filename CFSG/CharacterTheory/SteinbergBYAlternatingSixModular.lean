@@ -3,6 +3,7 @@ module
 public import CFSG.CharacterTheory.SteinbergBYAlternatingSixData
 public import CFSG.CharacterTheory.SteinbergBYModularRealization
 public import Mathlib.Algebra.Algebra.ZMod
+import CFSG.Mathlib.RepresentationTheory.Irreducible
 -- Not part of this module's (public) interface: the `AlgebraicClosure` used by the proof of
 -- `a6BinaryRep_complete` used to be in scope transitively, because
 -- `Mathlib.RepresentationTheory.Character` used to `public import`

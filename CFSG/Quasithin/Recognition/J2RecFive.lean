@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Recognition.J2RecTwoBR
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -489,18 +490,6 @@ theorem exists_conj_eq_of_mul_self (h : IsTypeH2 G z) (hcount : involutionClassC
     rw [h1, ← hr₂eq, hr₂, hr₁, hr]
     group
 
-omit c [Finite G] in
-theorem centralizer_eq_of_zpowers_eq {a b : G} (hab : Subgroup.zpowers a = Subgroup.zpowers b) :
-    Subgroup.centralizer ({a} : Set G) = Subgroup.centralizer ({b} : Set G) := by
-  have key : ∀ {a b : G}, Subgroup.zpowers a = Subgroup.zpowers b →
-      Subgroup.centralizer ({a} : Set G) ≤ Subgroup.centralizer ({b} : Set G) := by
-    intro a b hab u hu
-    have hb : b ∈ Subgroup.zpowers a := hab ▸ Subgroup.mem_zpowers b
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
-    rw [Subgroup.mem_centralizer_singleton_iff] at hu ⊢
-    exact ((Commute.zpow_right (Commute.symm hu).symm k).eq)
-  exact le_antisymm (key hab) (key hab.symm)
-
 theorem dvd_card_centralizer_five (h : IsTypeH2 G z) (hcount : involutionClassCount G = 2)
     {f : G} (hf : J2A5Five A z f) : 25 ∣ Nat.card (Subgroup.centralizer ({f} : Set G)) := by
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
@@ -526,7 +515,7 @@ theorem dvd_card_centralizer_five (h : IsTypeH2 G z) (hcount : involutionClassCo
         congrArg Subtype.val (Subgroup.mem_center_iff.mp c₀.2 ⟨p, hp⟩)
       by_cases hc₀f : ((c₀ : ↥(P : Subgroup G)) : G) ∈ Subgroup.zpowers f
       ·
-        obtain ⟨d, hdP, hdf⟩ := IsConcreteLE.exists_of_lt hlt
+        obtain ⟨d, hdP, hdf⟩ := exists_mem_notMem_of_lt hlt
         refine ⟨d, hdP, hdf, ?_⟩
         have hzeq : Subgroup.zpowers ((c₀ : ↥(P : Subgroup G)) : G) = Subgroup.zpowers f := by
           refine Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr hc₀f) ?_
@@ -587,7 +576,7 @@ theorem dvd_card_centralizer_five (h : IsTypeH2 G z) (hcount : involutionClassCo
   have hzeq : Subgroup.zpowers (x * F.g5 * x⁻¹) = Subgroup.zpowers f :=
     Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr hxg)
       (by rw [Nat.card_zpowers, Nat.card_zpowers, hfo, hxgo])
-  have hCeq := centralizer_eq_of_zpowers_eq hzeq
+  have hCeq := centralizer_singleton_eq_of_zpowers_eq hzeq
   set z' := x * z * x⁻¹ with hz'
   have hz'f : z' ∈ Subgroup.centralizer ({f} : Set G) := by
     rw [← hCeq, Subgroup.mem_centralizer_singleton_iff]

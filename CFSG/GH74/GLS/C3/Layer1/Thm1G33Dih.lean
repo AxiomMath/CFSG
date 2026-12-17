@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.IVK.L2.DihedralAux
 public import CFSG.GH74.GLS.IVK.Defs
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
@@ -34,7 +36,7 @@ theorem exists_conj_not_mem_of_dihedral {G : Type} [Group G] {P : Subgroup G} {n
     apply hz1
     have := φ.injective (h.trans (map_one φ).symm)
     exact congrArg Subtype.val this
-  have hZ := IVK.DihedralAux.eq_r_half_of_central hkeven hk2' hZc hZ1
+  have hZ := eq_r_half_of_central hkeven hk2' hZc hZ1
   have hU2 : φ ⟨u, huP⟩ * φ ⟨u, huP⟩ = 1 := by
     rw [← map_mul]
     have : (⟨u, huP⟩ : ↥P) * ⟨u, huP⟩ = 1 := Subtype.ext hu2
@@ -53,7 +55,7 @@ theorem exists_conj_not_mem_of_dihedral {G : Type} [Group G] {P : Subgroup G} {n
     · exfalso
       rw [hUu, r_mul_r] at hU2
       have h2 : i + i = 0 := by simpa using r.inj hU2
-      rcases IVK.DihedralAux.two_mul_eq_zero_iff i h2 with h | h
+      rcases two_mul_eq_zero_iff' i h2 with h | h
       · apply hU1; rw [hUu, h]; rfl
       · apply hUZ; rw [hUu, hZ, h]
     · exact ⟨j, rfl⟩
@@ -110,7 +112,7 @@ theorem exists_sq_eq_of_dihedral {G : Type} [Group G] {P : Subgroup G} {n : ℕ}
     apply hz1
     have := φ.injective (h.trans (map_one φ).symm)
     exact congrArg Subtype.val this
-  have hZ := IVK.DihedralAux.eq_r_half_of_central hkeven hk2' hZc hZ1
+  have hZ := eq_r_half_of_central hkeven hk2' hZc hZ1
   refine ⟨((φ.symm (r (s : ZMod (4 * s))) : ↥P) : G), (φ.symm (r (s : ZMod (4 * s)))).2, ?_⟩
   have h1 : φ.symm (r (s : ZMod (4 * s))) * φ.symm (r (s : ZMod (4 * s))) = ⟨z, hzP⟩ := by
     apply φ.injective

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.SimsF5Tr
 public import CFSG.Quasithin.Background.SimsF5AT
 public import CFSG.Quasithin.Background.SimsF5Count
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -125,11 +126,6 @@ theorem tr_quot {A B : Type} [Group A] [Group B] {ψ : A →* B} (hψ : Function
       have hqN : q ∈ N := (tr_mem_map_iff hψ).1 (hqx ▸ hxN)
       exact ⟨⟨q, hqN⟩, hq, Subtype.ext hqx⟩
   exact ⟨QuotientGroup.congr _ _ e he⟩
-
-theorem tr_conjAct_apply {M : Type} [Group M] {A : Subgroup M} {g : M}
-    (hg : g ∈ Subgroup.normalizer (A : Set M)) (a : ↥A) :
-    ((conjAct A ⟨g, hg⟩ a : ↥A) : M) = g * a * g⁻¹ :=
-  rfl
 
 theorem tr_transvection {M : Type} [Group M] (Φ : M ≃* ↥MDot) {A : Subgroup M}
     {AD : Subgroup GL6} (hA : A.map (psiOf Φ) = AD) (hsq : ∀ a ∈ AD, a * a = 1) {g : GL6}

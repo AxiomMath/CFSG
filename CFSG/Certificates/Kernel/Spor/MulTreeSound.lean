@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.Spor.MulTree
 public import CFSG.Certificates.Kernel.Spor.ConjTreeSound
 public import CFSG.Sporadic.FischerOddCore.Fi22SylowRecords
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
 
 public section
 
@@ -81,7 +82,7 @@ theorem mulTree_eq {n gs sz : Nat} {gens : Array (Array Nat)} {par lab : Array N
         · simp [compA, V]
         · intro z hz1 hz2
           have hz : z < n := by simpa [compA] using hz1
-          rw [← getElem!_pos _ z hz1, ← getElem!_pos _ z hz2, compA_get hz]
+          rw [← getElem!_pos _ z hz1, ← getElem!_pos _ z hz2, CertificateChecks.KernelSpor.OddCore.compA_get hz]
           simp only [V]
           rw [getElem!_ofFn_nat _ hz, getElem!_ofFn_nat _ hz,
             unpack_get (ev_lt hPA hLA hG _ _ _ (lt_trans hp.2 hk) hz)]

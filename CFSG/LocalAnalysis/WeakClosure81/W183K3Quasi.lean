@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Open.Defs
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -39,22 +40,6 @@ private lemma w183K3Quasi_mem_sup_of_centralizes {A B : Subgroup G}
       rw [show (a * b) * (a' * b') = a * (b * a') * b' from by group, hBA b hb a' ha']
       group
 
-private lemma w183K3Quasi_comm_comm_mul {x l l' : G}
-    (h : (x * l' * x⁻¹ * l'⁻¹) * l = l * (x * l' * x⁻¹ * l'⁻¹)) :
-    x * (l * l') * x⁻¹ * (l * l')⁻¹ =
-      (x * l * x⁻¹ * l⁻¹) * (x * l' * x⁻¹ * l'⁻¹) := by
-  have h1 : x * (l * l') * x⁻¹ * (l * l')⁻¹ =
-      (x * l * x⁻¹) * (x * l' * x⁻¹) * l'⁻¹ * l⁻¹ := by
-    rw [mul_inv_rev]; group
-  rw [h1]
-  conv_lhs =>
-    rw [show x * l * x⁻¹ = (x * l * x⁻¹ * l⁻¹) * l from by group,
-        show x * l' * x⁻¹ = (x * l' * x⁻¹ * l'⁻¹) * l' from by group]
-  rw [show ((x * l * x⁻¹ * l⁻¹) * l) * ((x * l' * x⁻¹ * l'⁻¹) * l') * l'⁻¹ * l⁻¹
-      = (x * l * x⁻¹ * l⁻¹) * (l * (x * l' * x⁻¹ * l'⁻¹)) * (l' * l'⁻¹ * l⁻¹) from by group]
-  rw [← h]
-  group
-
 theorem quasiCentre_le (L : Subgroup G) : quasiCentre L ≤ L := by
   exact Subgroup.map_subtype_le _
 
@@ -67,30 +52,6 @@ theorem mem_quasiCentre {L : Subgroup G} {z : G} :
     exact (congrArg Subtype.val (Subgroup.mem_center_iff.mp hx (⟨l, hl⟩ : ↥L))).symm
   · rintro ⟨hzL, hzcomm⟩
     exact ⟨⟨z, hzL⟩, Subgroup.mem_center_iff.mpr fun l => Subtype.ext (hzcomm l l.2).symm, rfl⟩
-
-theorem quasi_commutator_eq {L : Subgroup G} (hL : CFSG.Open.IsQuasisimple ↥L) : ⁅L, L⁆ = L := by
-  have hmap : Subgroup.map L.subtype (commutator ↥L) = ⁅L, L⁆ := by
-    rw [show commutator ↥L = ⁅(⊤ : Subgroup ↥L), ⊤⁆ from rfl,
-      Subgroup.map_commutator, Subgroup.map_top, Subgroup.range_subtype]
-  rw [← hmap, hL.1, Subgroup.map_top, Subgroup.range_subtype]
-
-theorem quasi_exists_noncomm {L : Subgroup G} (hL : CFSG.Open.IsQuasisimple ↥L) :
-    ∃ a ∈ L, ∃ b ∈ L, a * b ≠ b * a := by
-  by_contra h
-  push Not at h
-  have hcomm : ⁅L, L⁆ = ⊥ := by
-    rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
-    intro a ha
-    rw [Subgroup.mem_centralizer_iff]
-    intro b hb
-    exact (h a ha b hb).symm
-  have hbot : L = ⊥ := (quasi_commutator_eq hL).symm.trans hcomm
-  have : Nontrivial (↥L ⧸ Subgroup.center ↥L) := hL.2.toNontrivial
-  have hsub : Subsingleton ↥L := hbot.symm ▸ (inferInstance : Subsingleton ↥(⊥ : Subgroup G))
-  have hsubq : Subsingleton (↥L ⧸ Subgroup.center ↥L) :=
-    (QuotientGroup.mk'_surjective (Subgroup.center ↥L)).subsingleton
-  obtain ⟨a, b, hab⟩ := exists_pair_ne (↥L ⧸ Subgroup.center ↥L)
-  exact hab (Subsingleton.elim a b)
 
 theorem quasi_normal_dichotomy {L K : Subgroup G} (hL : CFSG.Open.IsQuasisimple ↥L) (hKL : K ≤ L)
     (hKn : ∀ y ∈ L, ∀ k ∈ K, y * k * y⁻¹ ∈ K) : K ≤ quasiCentre L ∨ K = L := by
@@ -193,23 +154,6 @@ theorem quasi_centre_two_pow_eq_one {L : Subgroup G} [Finite ↥L]
   have hx1 : x = 1 := orderOf_eq_one_iff.mp
     (Nat.Coprime.eq_one_of_dvd hcop (Subgroup.orderOf_dvd_natCard _ hx))
   exact congrArg Subtype.val hx1
-
-theorem isPGroup_inf_odd_eq_bot {A N : Subgroup G} (hA : IsPGroup 2 A)
-    (hN : Odd (Nat.card ↥N)) : A ⊓ N = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  rw [Subgroup.mem_inf] at hx
-  obtain ⟨hxA, hxN⟩ := hx
-  obtain ⟨k, hk⟩ := hA ⟨x, hxA⟩
-  have hxpow : x ^ (2 ^ k) = 1 := by
-    have := congrArg Subtype.val hk
-    simpa using this
-  have hcop : (orderOf x).Coprime (Nat.card ↥N) :=
-    Nat.Coprime.coprime_dvd_left (orderOf_dvd_of_pow_eq_one hxpow)
-      (Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr hN))
-  have hx1 : x = 1 := orderOf_eq_one_iff.mp
-    (Nat.Coprime.eq_one_of_dvd hcop (Subgroup.orderOf_dvd_natCard N hxN))
-  simpa using hx1
 
 theorem commutator_perfect_of_central {F Z : Subgroup G} (hZc : ∀ z ∈ Z, ∀ f ∈ F, z * f = f * z)
     (h : F ≤ ⁅F, F⁆ ⊔ Z) : ⁅⁅F, F⁆, ⁅F, F⁆⁆ = ⁅F, F⁆ := by

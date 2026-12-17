@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Balance.BootstrapLayersFuzzyEdge
 public import CFSG.ClassicalInvolution.Balance.BootstrapLayersFuzzyFrames
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -21,7 +22,7 @@ variable {p f : ℕ} [Fact p.Prime] {G : Type} [Group G] [Finite G]
 theorem eq_one_or_eq_of_isClassicalMember (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {M : Subgroup G} {a : G}
     (hM : IsClassicalMember p f M a) {x : G} (hx : x ∈ M) (hx2 : x * x = 1) : x = 1 ∨ x = a := by
   obtain ⟨e⟩ := hM.nonempty_equiv
-  have hodd := odd_natCard_galoisField hp2 hq
+  have hodd := odd_card_galoisField hp2 hq
   have hOodd : Odd (Nat.card (classicalInvolutionOddCore ↥M)) :=
     CFSG.ComponentClassification.OddCore.odd_card ↥M
   set ρ : ↥M →* ↥M ⧸ classicalInvolutionOddCore ↥M := QuotientGroup.mk' _ with hρ
@@ -85,7 +86,7 @@ variable {p f : ℕ} [Fact p.Prime] {G : Type} [Group G] [Finite G] {𝒞 : Set 
 
 theorem secData_linkFamily (hinv : ConjInvariant 𝒞) {M : Subgroup G} (hM𝒞 : M ∈ 𝒞)
     (hM : IsClassicalMember p f M a) : SecData p f a (linkFamily p f 𝒞 a) := by
-  have cM := isCentralInvolution_of_isClassicalMember hM
+  have cM := IsClassicalMember.isCentralInvolution hM
   have hMl : M ∈ 𝒞 ∩ linkMembers p f a :=
     ⟨hM𝒞, ⟨a, hM⟩, mem_trivialOnQuot_of_centralizes fun j hj => cM.central j hj⟩
   exact secData_residualFamily cM.sq ⟨M, hMl⟩ (fun J hJ => hJ.2.1) (fun J hJ => hJ.2.2)
@@ -98,7 +99,7 @@ theorem triangleResidual_mem_linkFamily {J : Subgroup G} {t : G} (hJ𝒞 : J ∈
 
 theorem mem_linkFamily_of_isClassicalMember {M : Subgroup G} (hM𝒞 : M ∈ 𝒞)
     (hM : IsClassicalMember p f M a) : M ∈ linkFamily p f 𝒞 a := by
-  have cM := isCentralInvolution_of_isClassicalMember hM
+  have cM := IsClassicalMember.isCentralInvolution hM
   have h := triangleResidual_mem_linkFamily (a := a) hM𝒞 hM
     (mem_trivialOnQuot_of_centralizes fun j hj => cM.central j hj)
   rwa [triangleResidual_eq_self hM] at h
@@ -126,7 +127,7 @@ theorem not_modOdd_le_comp (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {M : Subgroup G}
     (haJ : a ∈ trivialOnQuot J) (hta : t ≠ a) :
     ¬ modOdd a (triangleResidual J a) ≤ D'.Q m := by
   intro hle
-  have hsec := isSectionMember_triangleResidual hJ (isCentralInvolution_of_isClassicalMember hM).sq
+  have hsec := isSectionMember_triangleResidual hJ (IsClassicalMember.isCentralInvolution hM).sq
     haJ
   rw [← hm] at hle
   have h1 : triangleResidual J a ≤ M ⊔ involutionOddCore a :=
@@ -146,7 +147,7 @@ theorem mem_trivialOnQuot_of_linkVertex (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {M : 
     (hta : t ≠ a) (htC : t ∈ Subgroup.centralizer ({a} : Set G)) : t ∈ trivialOnQuot M := by
   obtain ⟨m, hm⟩ := modOdd_eq_comp hs D' hq hM𝒞 hM
   have hKΦ := triangleResidual_mem_linkFamily hJ𝒞 hJ haJ
-  have hsec := isSectionMember_triangleResidual hJ (isCentralInvolution_of_isClassicalMember hM).sq
+  have hsec := isSectionMember_triangleResidual hJ (IsClassicalMember.isCentralInvolution hM).sq
     haJ
   obtain ⟨c, hc⟩ := D'.exists_le (modOdd a (triangleResidual J a))
     ⟨triangleResidual J a, ⟨hKΦ, hs.le _ hKΦ⟩, rfl⟩
@@ -284,7 +285,7 @@ theorem exists_fuzzyFrame_of_link_vertices (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f)
   have hMcan : IsCanonical M a := isCanonical_of_mem_canonicalMembers hp2 hq (hcan hM𝒞) hM
   have hJcan := isCanonical_of_mem_canonicalMembers hp2 hq (hcan hJ𝒞) hJ
   have hNcan := isCanonical_of_mem_canonicalMembers hp2 hq (hcan hN𝒞) hN
-  have ha2 := (isCentralInvolution_of_isClassicalMember hM).sq
+  have ha2 := (IsClassicalMember.isCentralInvolution hM).sq
   have hsJ := isSectionMember_triangleResidual hJ ha2 haJ
   have hsN := isSectionMember_triangleResidual hN ha2 haN
   have htC : t ∈ Subgroup.centralizer ({a} : Set G) := hsJ.le hsJ.mem

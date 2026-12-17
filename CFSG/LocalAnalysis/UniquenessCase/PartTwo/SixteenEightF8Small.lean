@@ -13,14 +13,11 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.Module
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.ComplementTransfer
@@ -34,6 +31,9 @@ import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalSemilinear
 import CFSG.LocalAnalysis.ComponentInitial.OrthogonalReflectionSplitting
 import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherEvenOrthogonalModel
 import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -50,7 +50,7 @@ theorem s16g_not_isQuasisimple_of_realizes_comm {ι : Type} [Fintype ι] [Decida
     ¬ CFSG.Open.IsQuasisimple ↥H := by
   obtain ⟨π, hπ, -⟩ := hR
   have hcomm : ∀ x y : ↥Γ, x * y = y * x := fun x y => Subtype.ext (hΓ x x.2 y y.2)
-  refine fun hq => CFSG.LocalAnalysis.GLTheoremA.SFM12.not_all_commute_of_quasisimple hq
+  refine fun hq => GLTheoremA.S11.y10xD_not_comm hq
     fun a b => ?_
   obtain ⟨x, rfl⟩ := hπ a
   obtain ⟨y, rfl⟩ := hπ b
@@ -68,57 +68,6 @@ theorem s16g_mul_comm_of_card_le_one {ι : Type} [Fintype ι] [DecidableEq ι] {
       (fun h => absurd (Finset.mem_univ i) h)
   rw [hs, hs, show j = i from Subsingleton.elim j i]
   exact mul_comm _ _
-
-private theorem s16g_commutator_comm_of_card {L : Type*} [Group L] {O : Subgroup L} {p k : ℕ}
-    (hp : p.Prime) (hk : k = 1 ∨ k = 2) (hO : Nat.card O = 2 * p ^ k) :
-    ∀ a ∈ ⁅O, O⁆, ∀ b ∈ ⁅O, O⁆, a * b = b * a := by
-  have : Fact p.Prime := ⟨hp⟩
-  have hpos : 0 < p ^ k := pow_pos hp.pos k
-  have : Finite O := Nat.finite_of_card_ne_zero (by rw [hO]; omega)
-  obtain ⟨P, hP⟩ := Sylow.exists_subgroup_card_pow_prime (G := O) p (n := k)
-    ⟨2, by rw [hO]; ring⟩
-  have hidx : P.index = 2 := by
-    have h := Subgroup.card_mul_index P
-    rw [hP, hO] at h
-    exact Nat.eq_of_mul_eq_mul_left hpos (by linarith)
-  have : P.Normal := Subgroup.normal_of_index_eq_two hidx
-  have hPcomm : ∀ x y : P, x * y = y * x := by
-    rcases hk with rfl | rfl
-    · have := isCyclic_of_prime_card (hP.trans (pow_one p))
-      exact fun x y => mul_comm' x y
-    · have := IsPGroup.isMulCommutative_of_card_eq_prime_sq hP
-      exact fun x y => mul_comm' x y
-  have hQcard : Nat.card (O ⧸ P) = 2 := by
-    rw [← Subgroup.index_eq_card]
-    exact hidx
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have := isCyclic_of_prime_card hQcard
-  have hcomm : ∀ x y : O, ⁅x, y⁆ ∈ P := by
-    intro x y
-    have h : (QuotientGroup.mk' P) ⁅x, y⁆ = 1 := by
-      rw [map_commutatorElement]
-      exact commutatorElement_eq_one_iff_mul_comm.2 (mul_comm' _ _)
-    exact (QuotientGroup.eq_one_iff _).1 h
-  have hle : ⁅O, O⁆ ≤ P.map O.subtype := by
-    rw [Subgroup.commutator_le]
-    intro x hx y hy
-    exact ⟨⁅(⟨x, hx⟩ : O), ⟨y, hy⟩⁆, hcomm _ _, by simp [commutatorElement_def]⟩
-  intro a ha b hb
-  obtain ⟨a', ha', rfl⟩ := hle ha
-  obtain ⟨b', hb', rfl⟩ := hle hb
-  exact congrArg (fun z : P => O.subtype z.1) (hPcomm ⟨a', ha'⟩ ⟨b', hb'⟩)
-
-private theorem s16g_comm_statedOmega_of_card {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type}
-    [Field K] {Q : QuadraticForm K (ι → K)} {Q₀ : (ι → K) → K} (hQ : ⇑Q = Q₀) {p k : ℕ}
-    (hp : p.Prime) (hk : k = 1 ∨ k = 2)
-    (hO : Nat.card (TauCeti.QuadraticMap.orthogonalGroup Q) = 2 * p ^ k) :
-    ∀ x ∈ StatedOmega Q₀, ∀ y ∈ StatedOmega Q₀, x * y = y * x := by
-  intro x hx y hy
-  rw [statedOmega_eq_comap hQ, Subgroup.mem_comap] at hx hy
-  have h := s16g_commutator_comm_of_card hp hk hO _ hx _ hy
-  exact (toLinEquiv ι K).injective (by
-    rw [map_mul, map_mul]
-    exact h)
 
 private theorem s16g_comm_statedOmegaMinus_one {K : Type} [Field K] [Finite K]
     (hK : Nat.card K = 8) {b c : K} (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) :

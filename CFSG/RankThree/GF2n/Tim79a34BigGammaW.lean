@@ -128,7 +128,7 @@ theorem BigEndHyp.gammaB_spec [Finite G] (h : BigEndHyp M V Q P H) (hf : 2 ^ f =
     have h1 : ψG b₀ = 1 := by
       have h2 : ψG b₀ ∈ (⊥ : Subgroup G) := hbot ▸ hmemB
       simpa using h2
-    exact hb₀0 (bigRW_psi_injective (by rw [h1, bigRW_psi_zero]))
+    exact hb₀0 (bigRI_psi_injective (by rw [h1, bigRW_psi_zero]))
   refine ⟨?_, ?_, ?_, ?_, hne⟩
   · rw [hB]; exact inf_le_right
   · rw [hB]; exact bigB_inf_P_eq_bot hxH hb₀ hiff hmem hV hact
@@ -143,7 +143,7 @@ private theorem gammaB_sigma {x : G} (hxW : conjSubgroup x (wOf V H) = wOf V H) 
       ∀ u, ψG (σ u) = x * ψG u * x⁻¹ := by
   let cx : ↥(wOf V H) →* ↥(wOf V H) :=
     { toFun := fun u => ⟨x * (u : G) * x⁻¹,
-        (Subgroup.mem_normalizer_iff.mp (conjSubgroup_eq_self_iff.mp hxW) (u : G)).mp u.2⟩
+        (Subgroup.mem_normalizer_iff.mp (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hxW) (u : G)).mp u.2⟩
       map_one' := by
         apply Subtype.ext
         show x * (1 : G) * x⁻¹ = 1
@@ -183,7 +183,7 @@ private theorem gammaB_sigma_fixed {h₀ : ↥(xOf V H)} {b₀ : Fin n ⊕ Fin n
     have h1 : ψG (σ u) = ψG u := by
       rw [hσψ u, hcomm]
       group
-    exact bigRW_psi_injective h1
+    exact bigRI_psi_injective h1
   have hσa : ∀ l : GaloisField 2 f, σ (l • a) = l • a := by
     intro l
     apply hσ_fix
@@ -229,7 +229,7 @@ private theorem gammaB_sigma_perp [Finite G] (h : BigEndHyp M V Q P H)
           hc.wOf_comm (Additive.toMul (ψ (l • a))).2 (Additive.toMul (ψ u)).2
       _ = ψG (u + l • a) := bigRW_psi_mul u (l • a)
   have h2 : ψG (σ u) = ψG (u + l • a) := by rw [hσψ u, hcomm]
-  exact bigRW_psi_injective h2
+  exact bigRI_psi_injective h2
 
 private theorem gammaB_conj_point [Finite G] (h : BigEndHyp M V Q P H)
     (hNat : BigNatCfg V H h.setup.mc.toMinCex.V_le_H Φ ψ)
@@ -243,7 +243,7 @@ private theorem gammaB_conj_point [Finite G] (h : BigEndHyp M V Q P H)
       ∀ w, y * ψG w * y⁻¹ = ψG (w + (μ * CaseM.spForm b₀ w) • b₀) := by
   have hc : MinCex M V Q P H := h.setup.mc.toMinCex
   have hVH : V ≤ H := hc.V_le_H
-  obtain ⟨v, hvV, hvW⟩ := IsConcreteLE.not_le_iff_exists.mp hc.not_V_le_wOf
+  obtain ⟨v, hvV, hvW⟩ := not_le_iff_exists_mem_notMem.mp hc.not_V_le_wOf
   obtain ⟨μ, hμ, hact₀⟩ := bigRW_conj_act_eq_trans hVH hNat hT hTV hvV hvW
   set y : G := (h₀ : G) * v * (h₀ : G)⁻¹ with hy
   have hactv : ∀ w, y * ψG w * y⁻¹ =
@@ -308,7 +308,7 @@ private theorem gammaB_conj_second [Finite G] (h : BigEndHyp M V Q P H)
       (Subgroup.mem_normalizer_iff.mp hN v').mp hv'w
     rw [hzv'] at h1
     have hNx : x⁻¹ ∈ Subgroup.normalizer (wOf V H : Set G) :=
-      (Subgroup.normalizer (wOf V H : Set G)).inv_mem (conjSubgroup_eq_self_iff.mp hxW)
+      (Subgroup.normalizer (wOf V H : Set G)).inv_mem (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hxW)
     have h2 : x⁻¹ * (x * y * x⁻¹) * x ∈ wOf V H := by
       simpa using (Subgroup.mem_normalizer_iff.mp hNx (x * y * x⁻¹)).mp h1
     have e : x⁻¹ * (x * y * x⁻¹) * x = y := by group

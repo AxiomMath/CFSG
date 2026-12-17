@@ -15,19 +15,9 @@ namespace CertificateChecks.KernelJ3
 open CFSG.KC CFSG.KC.LceS CFSG.Certificates CFSG.Certificates.LCE TauCeti
 open CertificateChecks.KernelHe CertificateChecks.KernelRu
 
-theorem gens_eq : Sporadic.j3Presentation.generatorCount = 2 :=
-  Sporadic.j3Presentation_generatorCount
-
-theorem bval_one' {G : Type*} [Group G] (g : ℕ → G) (c : ℕ) (hc : c < 256) :
-    bval g c 1 = letV g c := by
-  rw [bval_succ, bval_zero, mul_one]
-  congr 1
-  have h := wLet_zero (W := 0) hc
-  rwa [Nat.mul_zero, Nat.add_zero] at h
-
 theorem bval_two' {G : Type*} [Group G] (g : ℕ → G) (c c' : ℕ) (hc : c < 256) (hc' : c' < 256) :
     bval g (c + 256 * c') 2 = letV g c * letV g c' := by
-  rw [bval_succ, wLet_zero hc, bval_one' g _ (by omega)]
+  rw [bval_succ, wLet_zero hc, KernelHe.bval_one g _ (by omega)]
   congr 2
   omega
 
@@ -102,7 +92,7 @@ theorem j3 : Finite SporadicName.J3.Group ∧ Nat.card SporadicName.J3.Group ≤
       simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff]
       omega
     rw [e, Set.image_singleton, Nat.eq_of_beq_eq_true CFSG.KC.J3A.Route.bot_sub,
-      (by decide : wWord 4 = 0), (by decide : wLen 4 = 1), bval_one' w 0 (by norm_num)]
+      (by decide : wWord 4 = 0), (by decide : wLen 4 = 1), KernelHe.bval_one w 0 (by norm_num)]
     simp [letV]
   rw [hBsub] at hB
   have hw00 : w 0 * w 0 = 1 := by
@@ -110,7 +100,7 @@ theorem j3 : Finite SporadicName.J3.Group ∧ Nat.card SporadicName.J3.Group ≤
     rw [Nat.eq_of_beq_eq_true CFSG.KC.J3A.Route.bot_pow, (by decide : wWord 8 = 0 + 256 * 0),
       (by decide : wLen 8 = 2), bval_two' w 0 0 (by norm_num) (by norm_num)] at h
     simpa [letV] using h
-  have cB := card_le_step' hB (card_inv_le hw00)
+  have cB := KernelCo1.card_le_step' hB (card_inv_le hw00)
   have eW : w '' {g | 2 * g < 4} =
       (fun j => bval gen (wWord (CFSG.KD.J3AT.selST j)) (wLen (CFSG.KD.J3AT.selST j))) ''
         {j | j < 2} := by
@@ -120,10 +110,10 @@ theorem j3 : Finite SporadicName.J3.Group ∧ Nat.card SporadicName.J3.Group ≤
       omega
     rw [e]
   rw [eW] at cB
-  have cT := card_le_step' hT cB
+  have cT := KernelCo1.card_le_step' hT cB
   have e24 : {g : ℕ | 2 * g < 4} = {g | g < Sporadic.j3Presentation.generatorCount} := by
     ext g
-    simp only [Set.mem_ofPred_eq, gens_eq]
+    simp only [Set.mem_ofPred_eq, TauCeti.Sporadic.j3Presentation_generatorCount]
     omega
   have htop : Subgroup.closure (gen '' {g | 2 * g < 4}) = ⊤ := by
     rw [e24]

@@ -14,8 +14,8 @@ omit [Finite X] in
 theorem conjugate_pow_eq_self {x : X} {a : Subgroup X} (h : conjugate a x = a) (n : ℕ) :
     conjugate a (x ^ n) = a := by
   induction n with
-  | zero => rw [pow_zero, conjugate_one]
-  | succ n ih => rw [pow_succ, ← conjugate_conjugate, ih, h]
+  | zero => rw [pow_zero, ComponentClassification.LiteratureLocal.conjugate_one']
+  | succ n ih => rw [pow_succ, ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, ih, h]
 
 theorem exists_mem_conjugate_of_normal_of_ne (hD : DoublyTransitive M) {p : ℕ} (hp : p.Prime)
     {W : Subgroup X} (hW : IsMaxFixingThree M p W) {K₀ : Subgroup X}
@@ -25,7 +25,7 @@ theorem exists_mem_conjugate_of_normal_of_ne (hD : DoublyTransitive M) {p : ℕ}
     ∀ x ∈ omegaFix M (W : Set X), ∃ g ∈ K₀, conjugate a g = x := by
   intro x hx
   by_cases hxa : x = a
-  · exact ⟨1, K₀.one_mem, by rw [conjugate_one, hxa]⟩
+  · exact ⟨1, K₀.one_mem, by rw [ComponentClassification.LiteratureLocal.conjugate_one', hxa]⟩
   · have hak : conjugate a k₀ ∈ omegaFix M (W : Set X) :=
       conjugate_mem_omegaFix_of_mem_normalizer (hK₀N hk₀) ha
     obtain ⟨n, hn, hn1, hn2⟩ := IsMaxFixingThree.twoTransitive hD hp hW a ha (conjugate a k₀) hak
@@ -37,7 +37,7 @@ theorem exists_mem_conjugate_of_normal_of_ne (hD : DoublyTransitive M) {p : ℕ}
     refine ⟨n⁻¹ * k₀ * n, hg, ?_⟩
     have hna : conjugate a n⁻¹ = a :=
       calc conjugate a n⁻¹ = conjugate (conjugate a n) n⁻¹ := by rw [hn1]
-        _ = a := conjugate_conjugate_inv a n
+        _ = a := Quasithin.H13.conjugate_conjugate_inv' a n
     rw [conjugate_mul_mul, hna, hn2]
 
 theorem ZDSetup.lemma167_stepB
@@ -100,14 +100,14 @@ theorem ZDSetup.lemma167_stepB
       have hgO : g ∈ O := O.mul_mem (O.inv_mem hg₁) hg₂
       have hgβ : conjugate β g = γ := by
         have hβa : conjugate β g₁⁻¹ = a := by
-          rw [← hg₁e, conjugate_conjugate, mul_inv_cancel, conjugate_one]
-        rw [hgdef, ← conjugate_conjugate, hβa, hg₂e]
+          rw [← hg₁e, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel, ComponentClassification.LiteratureLocal.conjugate_one']
+        rw [hgdef, ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hβa, hg₂e]
       have hRO' : ABGLocalTools.IsSylowOf p R O := hRN.of_le hRO hON
       have hRγ' : ABGLocalTools.IsSylowOf p R (O ⊓ γ) :=
         hRO'.of_le (le_inf hRO hRγ) inf_le_left
       have hcS : ABGLocalTools.IsSylowOf p (conjugate R g) O := isSylowOf_conjugate_of_mem hRO' hgO
       have hcle : conjugate R g ≤ γ := by
-        have := conjugate_mono hRβ g
+        have := GLS.C3.Layer1.Back.conjugate_le_conjugate' hRβ g
         rwa [hgβ] at this
       have hcS' : ABGLocalTools.IsSylowOf p (conjugate R g) (O ⊓ γ) :=
         hcS.of_le (le_inf hcS.le hcle) inf_le_left
@@ -117,12 +117,12 @@ theorem ZDSetup.lemma167_stepB
       set x : X := g * h₀ with hxdef
       have hxO : x ∈ O := O.mul_mem hgO hh₀O
       have hxR : conjugate R x = R := by
-        rw [hxdef, ← conjugate_conjugate]
+        rw [hxdef, ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
         exact hh₀R
       have hxβ : conjugate β x = γ := by
-        rw [hxdef, ← conjugate_conjugate, hgβ]
+        rw [hxdef, ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hgβ]
         exact (S.prodDisc.conjugate_eq_iff_mem hγΩ).mpr hh₀γ
-      have hxN : x ∈ normalizer (R : Set X) := conjugate_eq_iff_mem_normalizer.mp hxR
+      have hxN : x ∈ normalizer (R : Set X) := OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mp hxR
       have hγΩR : γ ∈ omegaFix M (R : Set X) := by
         rw [hΩR]
         exact Or.inr rfl
@@ -131,7 +131,7 @@ theorem ZDSetup.lemma167_stepB
       have hxγ : conjugate γ x = β := by
         rcases hγx with h | h
         · exact h
-        · exact absurd (conjugate_injective x (hxβ.trans (Set.mem_singleton_iff.mp h).symm)) hβγ
+        · exact absurd (OddStandard.SmallF3.Omega.s888_conjugate_injective x (hxβ.trans (Set.mem_singleton_iff.mp h).symm)) hβγ
       have hev := even_orderOf_of_swap hβγ hxβ hxγ
       have hodd : Odd (orderOf x) := Odd.of_dvd_nat hOodd (Subgroup.orderOf_dvd_natCard O hxO)
       exact (Nat.not_even_iff_odd.mpr hodd) hev
@@ -165,7 +165,7 @@ theorem ZDSetup.lemma167_stepC
     obtain ⟨k, hk, hkb⟩ := htrans _ hb
     set x : X := k * s with hx
     have hxa : conjugate a x = a := by
-      rw [hx, ← conjugate_conjugate, hkb, conjugate_conjugate, hs2, conjugate_one]
+      rw [hx, ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hkb, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hs2, ComponentClassification.LiteratureLocal.conjugate_one']
     have hxK : x * s⁻¹ ∈ K₀ := by
       rw [hx]
       simpa using hk
@@ -203,7 +203,7 @@ theorem ZDSetup.lemma167_stepC
     rw [hjd, conjugate_mul_mul] at hja
     have hfixa : conjugate (conjugate a d⁻¹) s = conjugate a d⁻¹ := by
       have := congrArg (fun A => conjugate A d⁻¹) hja
-      simpa [conjugate_conjugate] using this
+      simpa [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul] using this
     have ha' : conjugate a d⁻¹ ∈ omegaFix M (W : Set X) :=
       conjugate_mem_omegaFix_of_mem_normalizer (hK₀N (K₀.inv_mem hd)) ha
     exact hfix _ ha' hfixa
@@ -216,7 +216,7 @@ theorem ZDSetup.lemma167_stepC
       rw [e]
       exact K₀.inv_mem h1
     have hsn : s * n = (s * n * s⁻¹ * n⁻¹) * (n * s) := by group
-    rw [conjugate_conjugate, conjugate_conjugate, hsn, ← conjugate_conjugate,
+    rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hsn, ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul,
       htriv _ hc' a ha]
   obtain ⟨a, ha⟩ : (omegaFix M (W : Set X)).Nonempty :=
     Set.nonempty_of_ncard_ne_zero (by omega)

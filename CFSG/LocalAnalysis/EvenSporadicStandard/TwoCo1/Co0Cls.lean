@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoCo1.Co0Iface
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoCo1.Co0ClsK
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoCo1.Co0ClsOct
 public import CFSG.Monster.Existence.Compat.Co1Iso
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -20,20 +21,8 @@ namespace Co0Cls
 
 abbrev piOLq : latticeO →* OLq := QuotientGroup.mk' (Subgroup.zpowers negOneO)
 
-theorem orderOf_negOneO : orderOf negOneO = 2 :=
-  orderOf_eq_prime (by rw [pow_two]; exact negOneO_mul_self) negOneO_ne_one
-
 theorem piOLq_eq_one_iff {g : latticeO} : piOLq g = 1 ↔ g = 1 ∨ g = negOneO := by
   rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, mem_zpowers_negOneO_iff]
-
-theorem finite_latticeO :
-    Finite latticeO := by
-  have h2 : Nat.card (Subgroup.zpowers negOneO) = 2 := by
-    rw [Nat.card_zpowers, orderOf_negOneO]
-  refine Nat.finite_of_card_ne_zero ?_
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.zpowers negOneO), h2,
-    show Nat.card (latticeO ⧸ Subgroup.zpowers negOneO) = 4157776806543360000 from natCard_OLq]
-  norm_num
 
 theorem card_centralizer_O_of_fused
     {y c : latticeO} (hc : c * y * c⁻¹ = negOneO * y) :
@@ -92,12 +81,6 @@ theorem monoAO_two :
   show gO dod₂ * PO (seedAut 0) = gO dod₂
   rw [seedAut_zero, PO_one, mul_one]
 
-theorem monoAO_six_mul_self :
-    monoAO 6 * monoAO 6 = negOneO := by
-  apply mat_injective
-  rw [mat_mul, mat_monoAO, mat_negOneO, monoA_eq]
-  exact monoA_sq_check.2.2
-
 theorem negOneO_mul_mul_self (x : latticeO) : negOneO * x * (negOneO * x) = x * x := by
   apply mat_injective
   simp only [mat_mul, mat_negOneO, Matrix.neg_mul, Matrix.one_mul, Matrix.mul_neg, neg_neg]
@@ -124,7 +107,7 @@ theorem exists_conj_monoAO
   have hy := (modTwoUnit_eq_modTwoUnit_iff y _).1 e
   have h6 : i ≠ 6 := by
     rintro rfl
-    have hx := conj_mul_self_of_mul_self_eq (k := k) monoAO_six_mul_self
+    have hx := conj_mul_self_of_mul_self_eq (k := k) B.TwoA.Census.monoAO_six_sq
     refine negOneO_ne_one ?_
     rcases hy with h | h
     · rw [← hx, ← h, hy2]
@@ -221,15 +204,6 @@ theorem card_centralizer_gO_dod :
   · obtain ⟨c, hc⟩ := fused_gO_dod₂
     exact absurd hc (hnf c)
 
-theorem centralizer_negOneO_mul (x : latticeO) :
-    Subgroup.centralizer ({negOneO * x} : Set latticeO) = Subgroup.centralizer {x} := by
-  ext z
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
-  have h1 : z * (negOneO * x) = negOneO * (z * x) := by
-    rw [← mul_assoc, ← negOneO_mul_comm z, mul_assoc]
-  show z * (negOneO * x) = negOneO * x * z ↔ z * x = x * z
-  rw [h1, mul_assoc, mul_right_inj]
-
 end Co0Cls
 
 open Co0Cls
@@ -263,9 +237,9 @@ theorem lat_classify :
     rw [centIn, top_inf_eq]
     rcases h with h | h
     · rw [h]
-      exact (card_centralizer_eq_of_isConj (isConj_iff.2 ⟨c, rfl⟩)).symm
+      exact (natCard_centralizer_eq_of_isConj (isConj_iff.2 ⟨c, rfl⟩)).symm
     · rw [h, centralizer_negOneO_mul]
-      exact (card_centralizer_eq_of_isConj (isConj_iff.2 ⟨c, rfl⟩)).symm
+      exact (natCard_centralizer_eq_of_isConj (isConj_iff.2 ⟨c, rfl⟩)).symm
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hd
   rcases hd with rfl | rfl
   · exact Or.inl (hy.trans hcl.card_cent_oct)

@@ -9,6 +9,11 @@ public import CFSG.LocalAnalysis.UniquenessCase.UCFront10SporCo1Rep
 import CFSG.Certificates.Kernel.LocalQTPermSound
 import CFSG.Certificates.Kernel.Misc.F2BfsRec2Sound
 import CFSG.Certificates.Kernel.E27Orth.Sound
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Shared.Certificates.Kernel.Misc.Spec.F2Mat
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -156,7 +161,7 @@ theorem gensT_codes : ∀ j < gensT.length, GT j = enc10 (gensT.getD j 1) := by
 theorem ncw11_sound : ∀ x y : PM24, ∀ w < 256,
     ncw11 (enc10 x) (enc10 y) w = true → x * y ≠ y * x := by
   intro x y w _ h hxy
-  rw [ncw11, notB_iff, beq_iff] at h
+  rw [ncw11, notB_iff, CFSG.beq_eq_true] at h
   apply h
   rw [← enc10_closEnc.enc_mul, ← enc10_closEnc.enc_mul, hxy]
 
@@ -170,16 +175,16 @@ theorem wit_lt : ∀ i < 191, ∀ j < i, bit (CM i) j = false → prb PR i j < 2
 theorem tag_all : ∀ e < 1024, TagOK M10 one10 191 V EC TG e := by
   intro e he
   have h := (list_all e he).2.2.2
-  rw [tagAt, CFSG.KC.LQT.P.letB_eq, CFSG.KC.LQT.P.letB_eq] at h
+  rw [tagAt, CFSG.KC.Misc.E6Std.letB_eq', CFSG.KC.Misc.E6Std.letB_eq'] at h
   unfold TagOK
   cases ht : Nat.blt (TG e) 191
   · rw [ht] at h
     right
     rcases orB_iff.1 h with h | h
-    · exact Or.inl (beq_iff.1 h)
-    · exact Or.inr fun h' => (notB_iff.1 h) (beq_iff.2 h')
+    · exact Or.inl (CFSG.beq_eq_true.1 h)
+    · exact Or.inr fun h' => (notB_iff.1 h) (CFSG.beq_eq_true.2 h')
   · rw [ht] at h
-    exact Or.inl ⟨blt_iff.1 ht, beq_iff.1 h⟩
+    exact Or.inl ⟨CFSG.blt_eq_true.1 ht, CFSG.beq_eq_true.1 h⟩
 
 theorem tagMask_bit : ∀ m i, (tagMask m).testBit i = true → ∃ e < m, TG e = i ∧ TG e < 191
   | 0, i, h => by
@@ -198,8 +203,8 @@ theorem tagMask_bit : ∀ m i, (tagMask m).testBit i = true → ∃ e < m, TG e 
         simp at h
       · rw [hb] at h
         change (Nat.shiftLeft (nat_lit 1) (TG m)).testBit i = true at h
-        rw [F2.shl1, Nat.testBit_two_pow] at h
-        exact ⟨m, by omega, of_decide_eq_true h, blt_iff.1 hb⟩
+        rw [CFSG.bmS_shl, Nat.testBit_two_pow] at h
+        exact ⟨m, by omega, of_decide_eq_true h, CFSG.blt_eq_true.1 hb⟩
 
 theorem tag_cover : ∀ i < 191, ∃ e < 1024, TG e = i ∧ TG e < 191 := by
   intro i hi
@@ -211,18 +216,18 @@ theorem tag_cover : ∀ i < 191, ∃ e < 1024, TG e = i ∧ TG e < 191 := by
 theorem fvAt_pos {f : ℕ} (hf : 0 < f) (h : fvAt FV FX REC f = true) :
     FV f = FV (recP REC f) &&& FX (recK REC f) ∧ popK (FV f) * (recSz REC f + 1) ≤ 1024 := by
   unfold fvAt at h
-  rw [CFSG.KC.LQT.P.letB_eq, CFSG.KC.LQT.P.letB_eq] at h
+  rw [CFSG.KC.Misc.E6Std.letB_eq', CFSG.KC.Misc.E6Std.letB_eq'] at h
   cases hb : Nat.beq f 0
   · rw [hb] at h
     obtain ⟨h1, h2⟩ := andB_iff.1 h
-    exact ⟨beq_iff.1 h1, Nat.le_of_ble_eq_true h2⟩
-  · exact absurd (beq_iff.1 hb) (by omega)
+    exact ⟨CFSG.beq_eq_true.1 h1, Nat.le_of_ble_eq_true h2⟩
+  · exact absurd (CFSG.beq_eq_true.1 hb) (by omega)
 
 theorem fv_zero : FV 0 = full2048 := by
   have h := fv_all 0 (by norm_num)
   unfold fvAt at h
-  rw [CFSG.KC.LQT.P.letB_eq, CFSG.KC.LQT.P.letB_eq] at h
-  exact beq_iff.1 h
+  rw [CFSG.KC.Misc.E6Std.letB_eq', CFSG.KC.Misc.E6Std.letB_eq'] at h
+  exact CFSG.beq_eq_true.1 h
 
 section Main
 
@@ -242,8 +247,8 @@ theorem exists_V : ∀ i < 191, ∃ g : PM24, enc10 g = V i := by
   intro i hi
   obtain ⟨e, he, hte, htl⟩ := tag_cover i hi
   have h := (list_all e he).2.2.2
-  rw [tagAt, CFSG.KC.LQT.P.letB_eq, CFSG.KC.LQT.P.letB_eq, blt_iff.2 htl] at h
-  have hEC : EC e = V i := by rw [beq_iff.1 h, hte]
+  rw [tagAt, CFSG.KC.Misc.E6Std.letB_eq', CFSG.KC.Misc.E6Std.letB_eq', CFSG.blt_eq_true.2 htl] at h
+  have hEC : EC e = V i := by rw [CFSG.beq_eq_true.1 h, hte]
   obtain ⟨g, -, hg⟩ := (clos_card enc10_closEnc gensT gensT_codes (N := 1024) (by norm_num)
     (fun k hk => (list_all k hk).1) (fun k hk => (list_all k hk).2.1)).1 e he
   exact ⟨g, hg.trans hEC⟩
@@ -277,7 +282,7 @@ theorem fv_fix [DecidableEq PM24]
           rw [hS]
           exact Finset.mem_insert_of_mem (Finset.mem_union_left _ hi)), ?_⟩
         have hfxk := fx_all _ hk
-        rw [fxAt, beq_iff] at hfxk
+        rw [fxAt, CFSG.beq_eq_true] at hfxk
         rw [hfxk, ← enc_vI' _ hk, F2.fixK_iff _ _ hx, pkMat_enc10, ← rho_eq_vecMul]
         exact hfix _ (by
           rw [hS]

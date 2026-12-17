@@ -2,6 +2,7 @@ module
 
 public import CFSG.Certificates.Kernel.BabyMonster.Sound
 public import CFSG.Certificates.Kernel.BabyMonster.VStripSound
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -25,7 +26,7 @@ theorem stripMat_mul_eq_of_allStrips2 {Ws Ds : List (List Nat)} {A C : List Nat}
     | nil => rfl
     | cons a c as cs hb _ ih =>
       rw [List.map_cons, List.map_cons, ih]
-      exact congrArg (· :: _) (Nat.eq_of_beq_eq_true hb)
+      rw [← SL.mulW_eq, ← SL.mulW_eq, Nat.eq_of_beq_eq_true hb]
   simp only [CFSG.KC.BM.SL.wfMat_eq] at hW hD hA hC
   exact (CFSG.KC.BM.SL.stripMatG_foldl (by norm_num) hW (CFSG.KC.BM.SL.wf_bit hA).1).trans
     ((congrArg (CFSG.KC.BM.SL.stripMatG 4370) (hmap h)).trans
@@ -65,7 +66,7 @@ theorem testBit_lowM {m : Nat} (hm : m ≤ 64) (j t : Nat) (ht : t < 64) :
     lt_of_lt_of_le (Nat.sub_lt (Nat.two_pow_pos m) (by norm_num))
       (Nat.pow_le_pow_right (by norm_num) hm)
   unfold lowM
-  rw [nmul, nsub, nshl, Nat.one_shiftLeft, Nat.mul_comm SM,
+  rw [CFSG.KC.Benes.nmul, CFSG.KC.Benes.nsub, CFSG.KC.Benes.nshl, Nat.one_shiftLeft, Nat.mul_comm SM,
     testBit_mul_sparse hc j SM (by rw [SM_eq]; exact SMn_sparse 4370) t ht,
     Nat.testBit_two_pow_sub_one, SM_eq, testBit_SMn_mul]
 
@@ -73,14 +74,14 @@ theorem testBit_rowsBlk (X lo : Nat) {m : Nat} (hm : m ≤ 64) (j t : Nat) (ht :
     (rowsBlk X lo m).testBit (64 * j + t) =
       (X.testBit (64 * j + t + lo) && (decide (t < m) && decide (j < 4370))) := by
   unfold rowsBlk
-  rw [nland, nshr, Nat.testBit_and, Nat.testBit_shiftRight, testBit_lowM hm j t ht,
+  rw [CFSG.KC.Benes.nland, CFSG.KC.Benes.nshr, Nat.testBit_and, Nat.testBit_shiftRight, testBit_lowM hm j t ht,
     Nat.add_comm lo]
 
 theorem testBit_rowOf (X t p : Nat) :
     (rowOf X t).testBit p =
       (X.testBit (t + p) && (decide (p < 64 * 4370) && decide (p % 64 = 0))) := by
   unfold rowOf
-  rw [nland, nshr, Nat.testBit_and, Nat.testBit_shiftRight, SM_eq, testBit_SMn]
+  rw [CFSG.KC.Benes.nland, CFSG.KC.Benes.nshr, Nat.testBit_and, Nat.testBit_shiftRight, SM_eq, testBit_SMn]
 
 theorem rowOf_inj {X Y t s : Nat} (h : vrow (rowOf X t) = vrow (rowOf Y s)) :
     rowOf X t = rowOf Y s := by
@@ -222,3 +223,43 @@ theorem notId_sound {A : List Nat} (hA : wfMat A = true) (h : notB (isId A) = tr
 end CFSG.KC.BM
 
 end
+
+namespace CertificateChecks.KernelBM.SevenGen
+open CFSG.KC.BM
+open scoped Matrix
+
+public theorem _root_.CFSG.KC.BM.Fi23Mem.conj1 {A B C D : List Nat} (hA : wfMat A = true) (hB : wfMat B = true)
+    (hC : wfMat C = true) (hD : wfMat D = true) (h : AllStrips2 [B] [D] A C) :
+    stripMat A * stripMat B = stripMat C * stripMat D := by
+  simpa using stripMat_mul_eq_of_allStrips2 (Ws := [B]) (Ds := [D]) (by simpa using hB)
+    (by simpa using hD) hA hC h
+
+end CertificateChecks.KernelBM.SevenGen
+
+namespace CertificateChecks.KernelBM.FiveA
+open CFSG.KC.BM
+set_option maxRecDepth 100000
+
+public theorem eq21 {A B C D E : List Nat} (hA : wfMat A = true) (hB : wfMat B = true)
+    (hC : wfMat C = true) (hD : wfMat D = true) (hE : wfMat E = true)
+    (h : AllStrips2 [B, C] [E] A D) :
+    stripMat A * stripMat B * stripMat C = stripMat D * stripMat E := by
+  have e := stripMat_mul_eq_of_allStrips2 (Ws := [B, C]) (Ds := [E]) (by simp [hB, hC])
+    (by simp [hE]) hA hD h
+  simpa using e
+
+end CertificateChecks.KernelBM.FiveA
+
+namespace CertificateChecks.KernelBM.FiveA
+open CFSG.KC.BM
+set_option maxRecDepth 100000
+
+public theorem eq12 {A B C D E : List Nat} (hA : wfMat A = true) (hB : wfMat B = true)
+    (hC : wfMat C = true) (hD : wfMat D = true) (hE : wfMat E = true)
+    (h : AllStrips2 [B] [D, E] A C) :
+    stripMat A * stripMat B = stripMat C * stripMat D * stripMat E := by
+  have e := stripMat_mul_eq_of_allStrips2 (Ws := [B]) (Ds := [D, E]) (by simp [hB])
+    (by simp [hD, hE]) hA hC h
+  simpa using e
+
+end CertificateChecks.KernelBM.FiveA

@@ -10,7 +10,7 @@ public section
 namespace CFSG.OddStandard.SmallF3.HypA2Leaves
 
 open Subgroup CFSG.Blueprint CFSG.ComponentClassification CFSG.Assembly.LowTwoRank
-open CFSG.OddStandard.SmallF3.HypA2 (TypU isSLTwoOver_of_mulEquiv)
+open CFSG.OddStandard.SmallF3.HypA2 (TypU)
 open CFSG.Open.StatedAPI (scalar_mem_statedSp_iff)
 open scoped MatrixGroups
 
@@ -37,7 +37,7 @@ theorem a2lDatum_of_subgroup_component_of_le {G : Type} [Group G] (H : Subgroup 
   refine a2lDatum_of_block (P := H) (MonoidHom.id H) Function.surjective_id ?_ hodd h5 (t := t)
     (J := Q.subgroupOf H) (N := N.subgroupOf H) (Subtype.ext hz) ?_
     (fun x hx => mem_subgroupOf.2 (hNQ (mem_subgroupOf.1 hx))) hzN ?_ hsub ?_
-    (fun x _ hx => hx) (isSLTwoOver_of_mulEquiv eN.symm hN) (a2l_typU_of_mulEquiv eJ.symm hTU)
+    (fun x _ hx => hx) (HypA2.isSLTwoOver_of_iso eN.symm hN) (a2l_typU_of_mulEquiv eJ.symm hTU)
   · intro x hx
     rw [MonoidHom.mem_ker, MonoidHom.id_apply] at hx
     rw [hx]
@@ -58,7 +58,7 @@ section TypU
 theorem a2l_typU_of_chev3 {K : Type} [Group K] [Finite K] (hq : CFSG.IsQuasisimple K)
     (hZ : IsPGroup 2 ↥(center K)) (hS : HarrisLit.IsSimpleChevalleyOver 3 (K ⧸ center K))
     (hI : ¬ GH74.GLS.InChev2 (K ⧸ center K)) : TypU K := by
-  have hO : pPrimeCore 2 K = ⊥ := HypA2.pPrimeCore_eq_bot_of_isQuasisimple hq hZ
+  have hO : pPrimeCore 2 K = ⊥ := GH74.GLS.C3.Layer1.P720c2.quasisimple_pPrimeCore_eq_bot hq hZ
   have hZs : Open.fusionZStar K = center K := HypA2.fusionZStar_eq_center_of_pPrimeCore_eq_bot hO
   let e : K ⧸ Open.fusionZStar K ≃* K ⧸ center K := QuotientGroup.quotientMulEquivOfEq hZs
   refine Or.inr (Or.inl ⟨3, Nat.prime_three, by norm_num, ?_, ?_⟩)

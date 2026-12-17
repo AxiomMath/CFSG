@@ -40,6 +40,14 @@ public import Certificates.Certificate114
 public import Certificates.Certificate117
 public import Certificates.Certificate3951
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8G2Pair
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -121,11 +129,11 @@ theorem eq_one_of_fix_g2
       Set (ModGL .G2 K)) :=
     mem_inf.2 ⟨y.2, mem_centralizer_iff.2 fun h hh => mem_centralizer_singleton_iff.1 (hle hh)⟩
   have hodd : Odd (orderOf α) := by
-    have h1 := RankTwoL3Even.odd_orderOf_of_mem hCodd hy'
+    have h1 := ABGTheoremB.odd_orderOf_of_mem hCodd hy'
     rw [Subgroup.orderOf_coe] at h1
     rw [← hy]
     exact h1.of_dvd_nat (orderOf_map_dvd _ y)
-  exact RankTwoL3Even.eq_one_of_odd_of_pow_two hodd hα
+  exact eq_one_of_odd_orderOf hodd hα
 
 end NoInv
 
@@ -150,13 +158,13 @@ theorem isSylowOf_g2
     IsSylowOf 2 R (centralizer (Q : Set G) ⊓ centralizer (L₀ : Set G) ⊓
       normalizer (R : Set G)) := by
   have hZ := LieType.Chevalley.center_adjointGroup_eq_bot (τ := .G2) (K := K)
-  have hinj := RankTwoHypIIY.conj_injective_of_center_eq_bot hZ
+  have hinj := conj_injective_of_center_bot hZ
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hAR : A ≤ centralizer (R : Set G) := le_centralizer_iff.1 hR.le
   have hRH : R ≤ centralizer (Q : Set G) ⊓ centralizer (L₀ : Set G) ⊓ normalizer (R : Set G) :=
     le_inf (le_inf (le_centralizer_iff.2 (hQA.trans hAR)) (le_centralizer_iff.2 (hL₀A.trans hAR)))
       (Subgroup.le_normalizer)
-  obtain ⟨S, hS, hRS⟩ := AS76b.exists_isSylowOf_le hRH hR.isPGroup
+  obtain ⟨S, hS, hRS⟩ := RankThree.GF2n.Parrott.lemma34_exists_isSylowOf_ge hRH hR.isPGroup
   have hNA : normalizer (R : Set G) ≤ normalizer (A : Set G) := by
     have h := Lemma36.normalizer_le hA hR 1
     rwa [rightConjugate_one, rightConjugate_one] at h
@@ -168,7 +176,7 @@ theorem isSylowOf_g2
       (⟨w * s, mul_mem hwN hsN⟩ : normalizer (A : Set G)) = ⟨s * w, mul_mem hsN hwN⟩)
     rw [psi_mul hwN hsN, psi_mul hsN hwN, hwψ] at h1
     apply hinj
-    rw [RankTwoHypIIY.conj_apply_eq_mul_conj_mul_inv, ← h1, mul_inv_cancel_right]
+    rw [conj_apply_eq, ← h1, mul_inv_cancel_right]
   have hSK : S ≤ centralizer (A : Set G) := by
     intro s hs
     obtain ⟨k, hk⟩ := hS.isPGroup ⟨s, hs⟩
@@ -204,22 +212,22 @@ theorem g2_not_conj_le
   have h34 : Asc08Lemma34 := asc08Lemma34
   have hZ := LieType.Chevalley.center_adjointGroup_eq_bot (τ := .G2) (K := K)
   have hZA' : Odd (Nat.card (A ⊓ centralizer (A : Set G) : Subgroup G)) := by
-    rwa [RankTwoL3Even.card_inf_centralizer_eq]
+    rwa [card_inf_centralizer_eq_card_center]
   have hRc : R.map (MulAut.conj c).toMonoidHom = rightConjugate R c⁻¹ := by
     rw [rightConjugate, inv_inv]
   rw [hRc] at hle
   have hLA : rightConjugate R c⁻¹ ≤ A := hle.trans leviLift_le
   have hsec : Sec3 A R (rightConjugate R c⁻¹) c⁻¹ := by
     refine ⟨hc.hyp, hc.sylowR, fun hcN => ?_,
-      AschbacherTheorem3.isSylowOf_rightConjugate hc.sylowR c⁻¹,
+      J2End.isSylowOf_conj hc.sylowR c⁻¹,
       hLA.trans (le_centralizer_iff.1 hc.sylowR.le)⟩
     have hKc : rightConjugate (centralizer (A : Set G)) c⁻¹ = centralizer (A : Set G) :=
       (rightConjugate_eq_self_iff _ _).2 (by
         rw [normalizer_centralizer_eq hc.hyp.standard]
         exact hcN)
     obtain ⟨⟨r, hr⟩, hr1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).1
-      (isSylowOf_ne_bot_of_even (AschbacherTheorem3.isSylowOf_rightConjugate hc.sylowR c⁻¹)
-        (by rw [rightConjugate_card]; exact (tightlyEmbedded_centralizer hc.hyp.standard).1))
+      (isSylowOf_ne_bot_of_even (J2End.isSylowOf_conj hc.sylowR c⁻¹)
+        (by rw [rightConjugate_card]; exact (Open.standardComponentIsStandard.tightlyEmbedded_centralizer hc.hyp.standard).1))
     have hrK : r ∈ centralizer (A : Set G) := by
       have := map_mono (f := (MulAut.conj c⁻¹⁻¹).toMonoidHom) hc.sylowR.le hr
       rwa [← rightConjugate, hKc] at this
@@ -229,8 +237,8 @@ theorem g2_not_conj_le
       rw [pow_one]
       calc r ^ 2 = c * (c⁻¹ * r * c⁻¹⁻¹) ^ 2 * c⁻¹ := by rw [inv_inv, sq, sq]; group
         _ = 1 := by rw [h2, mul_one, mul_inv_cancel]
-    exact hr1 (Subtype.ext (RankTwoL3Even.eq_one_of_odd_of_pow_two
-      (RankTwoL3Even.odd_orderOf_of_mem hZA' (mem_inf.2 ⟨hLA hr, hrK⟩)) hr2))
+    exact hr1 (Subtype.ext (eq_one_of_odd_orderOf
+      (ABGTheoremB.odd_orderOf_of_mem hZA' (mem_inf.2 ⟨hLA hr, hrK⟩)) hr2))
   obtain ⟨⟨r, hr⟩, hr1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).1 hsec.T_ne_bot
   have hr1' : r ≠ 1 := fun h => hr1 (Subtype.ext h)
   have hrN := hsec.le_normalizer hr
@@ -277,14 +285,14 @@ theorem odd_orderOf_of_psi_mem
   obtain ⟨y, hyS, hy⟩ := mem_g2Inn.1 hw
   have hZ := LieType.Chevalley.center_adjointGroup_eq_bot (τ := .G2) (K := K)
   have hZA' : Odd (Nat.card (A ⊓ centralizer (A : Set G) : Subgroup G)) := by
-    rwa [RankTwoL3Even.card_inf_centralizer_eq]
-  have hyo : Odd (orderOf (y : ModGL .G2 K)) := RankTwoL3Even.odd_orderOf_of_mem hS hyS
+    rwa [card_inf_centralizer_eq_card_center]
+  have hyo : Odd (orderOf (y : ModGL .G2 K)) := ABGTheoremB.odd_orderOf_of_mem hS hyS
   rw [Subgroup.orderOf_coe] at hyo
   set n := orderOf y
   have hwn : w ^ n ∈ A ⊓ centralizer (A : Set G) := by
     refine mem_inf.2 ⟨pow_mem hwA n, (hψ.eq_one_iff ⟨w ^ n, le_normalizer (pow_mem hwA n)⟩).1 ?_⟩
     rw [psi_pow (le_normalizer hwA), ← hy, ← map_pow, pow_orderOf_eq_one, map_one]
-  have hz := RankTwoL3Even.odd_orderOf_of_mem hZA' hwn
+  have hz := ABGTheoremB.odd_orderOf_of_mem hZA' hwn
   have h1 : w ^ (n * orderOf (w ^ n)) = 1 := by rw [pow_mul, pow_orderOf_eq_one]
   exact (hyo.mul hz).of_dvd_nat (orderOf_dvd_of_pow_eq_one h1)
 
@@ -305,7 +313,7 @@ theorem g2Q_ne_bot
       (MulAut.conj : ↥(adjointGroup .G2 K) →* MulAut ↥(adjointGroup .G2 K)).range ψ)
     (hT : ActsIn ψ T (rootSubgroup .G2 K g2c)) : g2Q ψ T ≠ ⊥ := by
   have hZ := LieType.Chevalley.center_adjointGroup_eq_bot (τ := .G2) (K := K)
-  have hinj := RankTwoHypIIY.conj_injective_of_center_eq_bot hZ
+  have hinj := conj_injective_of_center_bot hZ
   have h1 : 1 < Nat.card Kˣ := by rw [Nat.card_units]; omega
   have : Nontrivial Kˣ := Finite.one_lt_card_iff_nontrivial.1 h1
   obtain ⟨t, ht⟩ := exists_ne (1 : Kˣ)
@@ -345,14 +353,14 @@ theorem g2_not_le_normalizer
   intro hle
   have h34 : Asc08Lemma34 := asc08Lemma34
   have hZ := LieType.Chevalley.center_adjointGroup_eq_bot (τ := .G2) (K := K)
-  have hinj := RankTwoHypIIY.conj_injective_of_center_eq_bot hZ
+  have hinj := conj_injective_of_center_bot hZ
   obtain ⟨hperf, hcent⟩ := h184 K hK4
   have hsw := hc.swap
   have hX : CFSG.Quasithin.perfectCore (A ⊓ centralizer (T : Set G)) = rightConjugate
       (CFSG.Quasithin.perfectCore (A ⊓ centralizer (rightConjugate R g⁻¹ : Set G))) g := by
     rw [hc.perfectCore_eq h32 h4 h34 hOut, RankTwoClassical.rightConjugate_perfectCore,
-      RankTwoClassical.rightConjugate_inf, ← AS76b.centralizer_rightConjugate,
-      RankTwoClassical.rightConjugate_inv_rightConjugate]
+      AschbacherTheorem3.rightConjugate_inf, ← AS76b.centralizer_rightConjugate,
+      Asc76.L28.rightConjugate_inv_cancel']
   have hM₁ : ∀ x ∈ CFSG.Quasithin.perfectCore (A ⊓ centralizer (T : Set G)),
       g * x * g⁻¹ ∈ CFSG.Quasithin.perfectCore (A ⊓ centralizer (rightConjugate R g⁻¹ : Set G)) :=
     fun x hx => by
@@ -400,7 +408,7 @@ theorem g2_not_le_normalizer
       refine hxo.of_dvd_nat ?_
       have h1 := orderOf_map_dvd ψ ⟨x, le_normalizer hxA⟩
       rwa [Subgroup.orderOf_mk] at h1
-    have hz1 := RankTwoL3Even.eq_one_of_odd_of_pow_two hzo hz2
+    have hz1 := eq_one_of_odd_orderOf hzo hz2
     refine (hψ.eq_one_iff ⟨x, le_normalizer hxA⟩).1 ?_
     rw [← hz, hz1, map_one]
   have hQ₁A : ∀ w ∈ g2Q ψ T, g * w * g⁻¹ ∈ A := fun w hw => hM₁A _ (hM₁ w (mem_inf.1 hw).1)
@@ -590,7 +598,7 @@ theorem g2_not_le_normalizer
     apply Subtype.ext
     simp only [pow_one, OneMemClass.coe_one, sq]
     exact pinnedX_mul_self g2c 1
-  have hX1 := RankTwoL3Even.eq_one_of_odd_of_pow_two (RankTwoL3Even.odd_orderOf_of_mem hLZ hZL) hX2
+  have hX1 := eq_one_of_odd_orderOf (ABGTheoremB.odd_orderOf_of_mem hLZ hZL) hX2
   have hX1' : pinnedX .G2 K g2c (1 : K) = 1 := congrArg Subtype.val hX1
   have h6 : g2N (0 : K) 0 0 0 0 1 = g2N 0 0 0 0 0 0 := by
     rw [← pinnedX_c_eq_g2N, hX1', g2N_zero]
@@ -638,7 +646,7 @@ theorem g2_config814_of_longLong
       _ ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) hm
   · rw [hlay]
     exact isQuasisimple_leviLift_of_open hψ (g2Inn_le_range L) (commutator_g2Inn hLC hLperf)
-      (isQuasisimple_of_equiv (g2InnEquiv hLC) hLq)
+      (RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv (g2InnEquiv hLC) hLq)
   · rw [hlay]
     exact odd_card_center_leviLift_g2 hψ hZA hLC hLperf hLZ
   · simp only [ExcModel.LeviType]

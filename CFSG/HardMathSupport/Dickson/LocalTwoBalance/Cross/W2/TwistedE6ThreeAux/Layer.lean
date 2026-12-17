@@ -1,6 +1,9 @@
 module
 
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.F4FourAux.Layer
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -66,10 +69,10 @@ theorem isComponent_image_of_stable
     have hmx : (m : MulAut C) b = b := by
       apply hinj
       have h1 := (mem_centralizer_singleton_iff.1 (Subgroup.mem_inf.1 m.2).2).eq
-      rw [← mul_conj_mul_inv, h1, mul_assoc, mul_inv_cancel, mul_one]
+      rw [← Fischer.mul_conj_mul_inv, h1, mul_assoc, mul_inv_cancel, mul_one]
     refine ⟨(m : MulAut C) r, hRst _ hmx r hr, ?_⟩
     change MulAut.conj ((m : MulAut C) r) = (m : MulAut C) * ((n : M) : MulAut C) * (m : MulAut C)⁻¹
-    rw [← mul_conj_mul_inv, hrn]
+    rw [← Fischer.mul_conj_mul_inv, hrn]
     rfl
   exact hN.isSubnormal
 

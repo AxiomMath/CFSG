@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.FStar2
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Chains
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Standard
 import CFSG.GroupTheory.OddOverlap
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,16 +15,6 @@ open Subgroup Relation CFSG.EvenSporadicStandard.Solomon78
 open scoped Pointwise
 
 variable {G : Type} [Group G]
-
-theorem layerIn_le_normalizer [Finite G] {M X : Subgroup G} (h : IsCompIn M X) :
-    layerIn X ≤ normalizer (M : Set G) := by
-  refine sSup_le fun K hK => ?_
-  by_cases hKM : K = M
-  · rw [hKM]
-    exact Subgroup.le_normalizer
-  · intro x hx
-    refine Subgroup.centralizer_le_normalizer (M : Set G) (mem_centralizer_iff.2 fun b hb => ?_)
-    exact ((hK : IsCompIn K X).commute_of_ne h hKM x hx b hb).symm
 
 theorem conjClosure_of_le_normalizer {L S : Subgroup G} (h : S ≤ normalizer (L : Set G)) :
     conjClosure L S = L := by
@@ -143,7 +135,7 @@ theorem eq_of_le_of_iso [Finite G] {L L' : Subgroup G} (hle : L ≤ L')
   rcases CFSG.LocalCores.quasisimple_normal_subgroups hL'q hAn with htop | hcent
   · exact le_antisymm hle (Subgroup.subgroupOf_eq_top.1 htop)
   · exfalso
-    refine not_forall_commute_of_isQuasisimple hLq fun a ha b hb => ?_
+    refine GH74.GLS.IVK.Proofs2.Ivk95Sp4.not_forall_comm_of_isQuasisimple hLq fun a ha b hb => ?_
     have h1 : (⟨a, hle ha⟩ : ↥L') ∈ L.subgroupOf L' := ha
     have := Subgroup.mem_center_iff.1 (hcent h1) ⟨b, hle hb⟩
     exact congrArg Subtype.val this.symm
@@ -192,9 +184,9 @@ theorem link5a_false_of_stdBare [Finite G] {Li Lp T : Subgroup G} {s : G}
   cases b
   ·
     have hLpA' : Lp = A' := hb
-    rw [hLpA', conjClosure_of_le_normalizer (layerIn_le_normalizer hA')] at heq
+    rw [hLpA', conjClosure_of_le_normalizer (ThmU.layerIn_le_normalizer hA')] at heq
     have hLiA' : Li ≤ A' := le_sup_left.trans heq.le
-    exact not_forall_commute_of_isQuasisimple hLi.isQuasisimple fun a ha b hb' =>
+    exact GH74.GLS.IVK.Proofs2.Ivk95Sp4.not_forall_comm_of_isQuasisimple hLi.isQuasisimple fun a ha b hb' =>
       hcomm a ha b (hLiA' hb')
   · exact hne hb
 
@@ -219,7 +211,7 @@ theorem Sol78Chain23.lt [Finite G] (h : Sol78Chain23 G N n L T s) {i : ℕ} (hi 
       exact Subgroup.mul_mem _ h1 (Subgroup.inv_mem _ hy)
   · refine hincl.trans (sup_le ?_ ?_)
     · exact le_iSup₂_of_le 1 (one_mem _) fun x hx => ⟨x, hx, by simp⟩
-    · exact le_iSup₂_of_le (s i) (mem_sup_right (mem_zpowers _)) le_rfl
+    · exact le_iSup₂_of_le (s i) (Subgroup.mem_sup_right (mem_zpowers _)) le_rfl
 
 theorem FStarSimple.eq_of_isCompIn_bot [Finite G] (hN : FStarSimple N) {M : Subgroup G}
     (hM : IsCompIn M (centralizer (((⊥ : Subgroup G)) : Set G))) : M = N := by

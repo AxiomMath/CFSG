@@ -4,6 +4,10 @@ public import CFSG.RankThree.PartTwo.Sec21.Item233Res3ProofGen
 public import CFSG.RankThree.PartTwo.KFacts.KS222Sp4
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoOtherSpTools
 import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoOtherSp44
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -14,8 +18,8 @@ open Matrix
 open CFSG.Assembly (IsElemAbelian)
 open CFSG.Assembly.RankThreeEven (projSL projSU projSp)
 open CFSG.Assembly.LowTwoRank (StatedSp)
-open CFSG.RankThree.PartOne.KFU (D8Mod d8Tor spRev exists_conj_into_d8Tor_sp
-  diagU_dvec4_mem_spRev d8Vec_four card_center_mulEquiv)
+open CFSG.RankThree.PartOne.KFU (D8Mod d8Tor spRev exists_conj_into_d8Tor_sp diagU_dvec4_mem_spRev
+  d8Vec_four)
 open U4Lines (torusD torusD_apply coe_torusD line_cases weyl₁ weyl₂ conj_weyl₁ conj_weyl₂)
 open CFSG.Assembly.LowTwoRank (StatedClassicalModel)
 open CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoOther (hyperCent)
@@ -101,7 +105,7 @@ theorem exists_model_Sp44 [Finite G] {A Z : Subgroup G}
   have hAe : IsElemAbelian 3 A := hA.prop
   set e₁ := eZ.trans Sec4.Item434SmallTwoOther.sp44Equiv
   have hZc : Subgroup.center Z = ⊥ := by
-    have h := card_center_mulEquiv e₁
+    have h := card_center_congr e₁
     rw [Sec4.Item434SmallTwoOther.center_sp44, Subgroup.card_bot] at h
     exact Subgroup.eq_bot_of_card_eq _ h
   have hCI : Sec4.CubeInner Z := by
@@ -163,11 +167,6 @@ theorem ws212_conj (v : D8Mod 3 Fq4) :
   have e : (ws2 * ws1 * ws2) * sD v * (ws2 * ws1 * ws2)⁻¹ =
       ws2 * (ws1 * (ws2 * sD v * ws2⁻¹) * ws1⁻¹) * ws2⁻¹ := by group
   rw [e, ws2_conj, ws1_conj, ws2_conj]
-
-theorem mul_self_of_aba {M : Type*} [Group M] {a b : M} (ha : a * a = 1) (hb : b * b = 1) :
-    (a * b * a) * (a * b * a) = 1 := by
-  calc (a * b * a) * (a * b * a) = a * b * (a * a) * b * a := by group
-    _ = 1 := by rw [ha, mul_one, mul_assoc a b b, hb, mul_one, ha]
 
 theorem exists_reflection_line_Sp44 [Finite G] {A Z : Subgroup G} (hAe : IsElemAbelian 3 A)
     (hA27 : Nat.card A = 3 ^ 3) (hZc : Subgroup.center Z = ⊥)
@@ -273,7 +272,7 @@ theorem exists_reflection_line_Sp44 [Finite G] {A Z : Subgroup G} (hAe : IsElemA
     · rw [ws2_conj]
       exact hne (Or.inr (show ω⁻¹ ≠ ω from hωω.symm))
   ·
-    refine key (ws1 * ws2 * ws1) (1, ω) (ω, 1) (mul_self_of_aba ws1_mul_self ws2_mul_self)
+    refine key (ws1 * ws2 * ws1) (1, ω) (ω, 1) (coxeter_w_sq ws1_mul_self ws2_mul_self)
       (hTconj _ _ ws121_conj) ?_ ?_ (fun h1 => hω (congrArg Prod.snd h1)) (hRθ _ h)
     · rw [ws121_conj]
       simp
@@ -286,7 +285,7 @@ theorem exists_reflection_line_Sp44 [Finite G] {A Z : Subgroup G} (hAe : IsElemA
     · rw [ws1_conj]
       exact hne (Or.inl (Ne.symm hω))
   ·
-    refine key (ws2 * ws1 * ws2) (ω, ω⁻¹) (ω, 1) (mul_self_of_aba ws2_mul_self ws1_mul_self)
+    refine key (ws2 * ws1 * ws2) (ω, ω⁻¹) (ω, 1) (coxeter_w_sq ws2_mul_self ws1_mul_self)
       (hTconj _ _ ws212_conj) ?_ ?_ (fun h1 => hω (congrArg Prod.fst h1)) (hRθ _ h)
     · rw [ws212_conj]
       simp

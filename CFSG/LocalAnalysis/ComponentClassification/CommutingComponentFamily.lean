@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.OrdinaryComponentTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -81,34 +82,6 @@ theorem components_exact {G : Type*} [Group G] [Finite G] (family : Set (Subgrou
       (Quasisimple.nontrivial hcomponent.2.2)) hbot
   · exact factor_component family hcommutes hquasisimple component
 
-theorem normalizer_iff_conjugate_eq {G : Type*} [Group G]
-    (subgroup : Subgroup G) (actor : G) :
-    actor ∈ Subgroup.normalizer (subgroup : Set G) ↔
-      subgroup.map (MulAut.conj actor).toMonoidHom = subgroup := by
-  constructor
-  · intro hnormalizes
-    ext member
-    constructor
-    · rintro ⟨lift, hlift, rfl⟩
-      exact (Subgroup.mem_normalizer_iff.mp hnormalizes lift).mp hlift
-    · intro hmember
-      refine ⟨(MulAut.conj actor).symm member, ?_, (MulAut.conj actor).apply_symm_apply member⟩
-      apply (Subgroup.mem_normalizer_iff.mp hnormalizes _).mpr
-      change (MulAut.conj actor) ((MulAut.conj actor).symm member) ∈ subgroup
-      rwa [(MulAut.conj actor).apply_symm_apply]
-  · intro heq
-    apply Subgroup.mem_normalizer_iff.mpr
-    intro member
-    constructor
-    · intro hmember
-      rw [← heq]
-      exact Subgroup.mem_map_of_mem (MulAut.conj actor).toMonoidHom hmember
-    · intro hmember
-      have hmap : (MulAut.conj actor) member ∈ subgroup.map (MulAut.conj actor).toMonoidHom := by
-        rwa [heq]
-      rw [Subgroup.mem_map_equiv] at hmap
-      rwa [(MulAut.conj actor).symm_apply_apply] at hmap
-
 theorem map_generated_le {G H : Type*} [Group G] [Group H]
     (equivalence : G ≃* H) (family : Set (Subgroup G)) (targetFamily : Set (Subgroup H))
     (hpreserves : ∀ factor ∈ family, factor.map equivalence.toMonoidHom ∈ targetFamily) :
@@ -124,7 +97,7 @@ theorem normalizer_iff_preserves_family {G : Type*} [Group G] [Finite G]
     (hquasisimple : ∀ factor ∈ family, IsQuasisimple factor) (actor : G) :
     actor ∈ Subgroup.normalizer (generated family : Set G) ↔
       ∀ factor ∈ family, factor.map (MulAut.conj actor).toMonoidHom ∈ family := by
-  rw [normalizer_iff_conjugate_eq]
+  rw [mem_normalizer_iff_map_eq]
   constructor
   · intro hgenerated factor hfactor
     have hle := Subgroup.map_mono (f := (MulAut.conj actor).toMonoidHom)

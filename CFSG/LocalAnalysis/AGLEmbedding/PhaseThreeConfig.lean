@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.WeakBlockDefs
 public import CFSG.LocalAnalysis.AGLEmbedding.PhaseTwo
 public import CFSG.LocalAnalysis.AGLEmbedding.ThompsonTwoCore
 public import CFSG.LocalAnalysis.AGLEmbedding.ComponentTrichotomy
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -42,19 +43,6 @@ theorem ReducedNongeneration.primeComplementCore_eq_bot_of_uPrimeHyp {p : ℕ} {
 theorem isKGroup_of_catalogSimpleSections {X : Type*} [Group X]
     (hX : CatalogSimpleSections X) : Open.IsKGroup X :=
   fun K L _ hN hs hn => hX K (L.subgroupOf K) hN hs hn
-
-theorem isElemAbelian_omegaOneCenterOf {G : Type*} [Group G] (X : Subgroup G) :
-    IsElemAbelian 2 (omegaOneCenterOf X) := by
-  have hle : omegaOneCenterOf X ≤ centerOf X := (Subgroup.closure_le _).mpr fun _ hx => hx.1
-  have hcomm : ∀ a ∈ omegaOneCenterOf X, ∀ b ∈ omegaOneCenterOf X, a * b = b * a :=
-    fun a ha b hb => Subgroup.mem_centralizer_iff.mp (hle hb).2 a (hle ha).1
-  refine ⟨isMulCommutative_subgroup_iff.mpr hcomm, fun x hx => ?_⟩
-  change x ∈ Subgroup.closure _ at hx
-  induction hx using Subgroup.closure_induction with
-  | mem y hy => exact hy.2
-  | one => exact one_pow 2
-  | mul a b ha hb iha ihb => rw [Commute.mul_pow (hcomm a ha b hb) 2, iha, ihb, one_mul]
-  | inv a ha iha => rw [inv_pow, iha, inv_one]
 
 variable {G : Type} [Group G] [Finite G] {p : ℕ} {P : Sylow p G} {M H R : Subgroup G}
 
@@ -225,7 +213,7 @@ theorem TwoLocalPhaseThree.exists_ffOffender (h : TwoLocalPhaseThree M H) :
   refine ⟨A, hA, fun hAV => hAQ ?_, ?_⟩
   · exact (le_inf hA.1 (le_inf (hA.1.trans h.twoCore_le) hAV)).trans
       h.inf_centralizer_le_twoCore_M
-  · have h1 := card_le_relIndex_mul_card (isElemAbelian_omegaOneCenterOf _) hVS hA
+  · have h1 := card_le_relIndex_mul_card (RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian _) hVS hA
     have h2 := Subgroup.relIndex_mul_card
       (A ⊓ Subgroup.centralizer (omegaOneCenterOf (pCoreOf 2 M) : Set G)) A
     rw [inf_of_le_left inf_le_left] at h2

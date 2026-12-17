@@ -6,6 +6,8 @@ public import Mathlib.Tactic.NormNum.Abs
 public import Mathlib.Tactic.NormNum.DivMod
 public import Mathlib.Tactic.NormNum.OfScientific
 public import Mathlib.Tactic.NormNum.Pow
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Prelude
 
 public section
 
@@ -13,42 +15,11 @@ namespace CFSG.KC.Co1M
 
 open CFSG.KLie.CT CFSG.KC.Loop CFSG.KC.M1F2 CFSG.KC.Co1F2
 
-theorem getL_eq (x : Nat) : ∀ (L : List Nat) (i : Nat), getL x L i = L.getD i x
-  | [], _ => rfl
-  | _ :: _, 0 => rfl
-  | _ :: L, i + 1 => getL_eq x L i
-
 theorem andB_true {a b : Bool} (h : andB a b = true) : a = true ∧ b = true := by
   cases a <;> cases b <;> simp_all [andB]
 
-theorem orB_true {a b : Bool} (h : orB a b = true) : a = true ∨ b = true := by
-  cases a <;> cases b <;> simp_all [orB]
-
 theorem strictB_of {y : Nat} {k : Nat → Bool} (h : strictB y k = true) : k y = true := by
   cases y <;> exact h
-
-theorem brec_of_true {c t e : Bool} (h : Bool.rec (motive := fun _ => Bool) e t c = true)
-    (hc : c = true) : t = true := by
-  subst hc
-  exact h
-
-theorem brec_of_false {c t e : Bool} (h : Bool.rec (motive := fun _ => Bool) e t c = true)
-    (hc : c = false) : e = true := by
-  subst hc
-  exact h
-
-theorem blt_true {a b : Nat} (h : a < b) : Nat.blt a b = true := by
-  rw [Nat.blt_eq]
-  exact h
-
-theorem lt_of_blt {a b : Nat} (h : Nat.blt a b = true) : a < b := by
-  rwa [Nat.blt_eq] at h
-
-theorem notB_beq {a b : Nat} (h : notB (Nat.beq a b) = true) : a ≠ b := by
-  cases e : Nat.beq a b
-  · exact Nat.ne_of_beq_eq_false e
-  · rw [e] at h
-    simp [notB] at h
 
 theorem allN_true {n : Nat} {f : Nat → Bool} (h : allN n f = true) : ∀ i < n, f i = true := by
   induction n with
@@ -66,8 +37,8 @@ theorem sym_spec {AP : Nat} (h : symK AP = true) : ∀ i < 24, ∀ j < 24, avK A
 theorem dist_core {AP w : Nat} (h : distFK AP w = true) {i j k l : Nat} (hi : i < 24) (hj : j < 24)
     (hk : k < 24) (hl : l < 24) (hij : i < j) (hkl : k < l) (hne : ¬ (i = k ∧ j = l)) :
     avK AP i j ≠ avK AP k l ∧ avK AP i j ≠ avK AP k l ^^^ w := by
-  have h2 := strictB_of (brec_of_true (allN_true (allN_true h i hi) j hj) (blt_true hij))
-  have h4 := brec_of_true (allN_true (allN_true h2 k hk) l hl) (blt_true hkl)
+  have h2 := strictB_of (bIf_of (allN_true (allN_true h i hi) j hj) (blt_t hij))
+  have h4 := bIf_of (allN_true (allN_true h2 k hk) l hl) (blt_t hkl)
   have hc : andB (Nat.beq i k) (Nat.beq j l) = false := by
     cases e1 : Nat.beq i k with
     | false => rfl
@@ -75,8 +46,8 @@ theorem dist_core {AP w : Nat} (h : distFK AP w = true) {i j k l : Nat} (hi : i 
       cases e2 : Nat.beq j l with
       | false => rfl
       | true => exact absurd ⟨Nat.eq_of_beq_eq_true e1, Nat.eq_of_beq_eq_true e2⟩ hne
-  obtain ⟨h6, h7⟩ := andB_true (strictB_of (brec_of_false h4 hc))
-  exact ⟨notB_beq h6, notB_beq h7⟩
+  obtain ⟨h6, h7⟩ := andB_true (strictB_of (bIf_f h4 hc))
+  exact ⟨FixBoundK.Pair.fbkP_notBeq h6, FixBoundK.Pair.fbkP_notBeq h7⟩
 
 theorem dist_spec {AP w : Nat} (hd : distFK AP w = true) (hs : symK AP = true) :
     ∀ i j k l, i < 24 → j < 24 → k < 24 → l < 24 → i ≠ j → k ≠ l →
@@ -111,7 +82,7 @@ theorem ind_spec {AP w MT P : Nat} (h : indK AP w MT P = true) :
         vmF 24 MT (avK AP i j) = avK AP (ppg P i) (ppg P j) ^^^ w) := by
   obtain ⟨h1, h2⟩ := andB_true h
   refine ⟨Nat.eq_of_beq_eq_true h1, fun i hi j hj hij => ?_⟩
-  have h3 := brec_of_true (allN_true (allN_true h2 i hi) j hj) (blt_true hij)
+  have h3 := bIf_of (allN_true (allN_true h2 i hi) j hj) (blt_t hij)
   have h3 := strictB_of h3
   have h3 := strictB_of h3
   rcases orB_true h3 with e | e
@@ -136,7 +107,7 @@ theorem ind1_spec {AP w MT : Nat} (h : ind1K AP w MT = true) :
       (vmF 24 MT (avK AP i j) = avK AP i j ∨ vmF 24 MT (avK AP i j) = avK AP i j ^^^ w) := by
   obtain ⟨h1, h2⟩ := andB_true h
   refine ⟨Nat.eq_of_beq_eq_true h1, fun i hi j hj hij => ?_⟩
-  have h3 := brec_of_true (allN_true (allN_true h2 i hi) j hj) (blt_true hij)
+  have h3 := bIf_of (allN_true (allN_true h2 i hi) j hj) (blt_t hij)
   have h3 := strictB_of h3
   have h3 := strictB_of h3
   rcases orB_true h3 with e | e
@@ -188,12 +159,6 @@ theorem invs_spec {E : List Nat} (h : invsK E = true) : ∀ e ∈ prodsK E 5, mu
     · exact Nat.eq_of_beq_eq_true h1
     · exact ih h2 e he
 
-theorem bit_testBit (X i : Nat) : bit X i = X.testBit i := by
-  rw [Nat.testBit_eq_decide_div_mod_eq]
-  change Nat.beq ((X >>> i) &&& 1) 1 = _
-  rw [Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow, Bool.eq_iff_iff, Nat.beq_eq,
-    decide_eq_true_iff]
-
 theorem uni_spec {U : Nat} (h : uniK U = true) : ∀ i < 24,
     (∀ j < i, (fget U i 24).testBit j = false) ∧ (fget U i 24).testBit i = true := by
   intro i hi
@@ -207,7 +172,7 @@ theorem uni_spec {U : Nat} (h : uniK U = true) : ∀ i < 24,
   · have := congrArg (fun x => x.testBit j) e1
     simp only [Nat.testBit_and, Nat.testBit_two_pow_sub_one, Nat.zero_testBit] at this
     simpa [hj] using this
-  · rw [← bit_testBit]
+  · rw [← F2Mat.bit_eq_testBit]
     exact h2
 
 end CFSG.KC.Co1M

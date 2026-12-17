@@ -52,7 +52,7 @@ theorem tightStepR_of_parts {r : ℕ} (hr : 4 ≤ r) (htw : ∀ n, TightTwistAll
       rw [hZ, le_bot_iff] at h
       have h' : (Subgroup.center ↥(genFittingFStar Y)).map (genFittingFStar Y).subtype = ⊥ := h
       rwa [Subgroup.map_eq_bot_iff_of_injective _ (Subgroup.subtype_injective _)] at h'
-    obtain ⟨hs, hnab⟩ := isSimpleGroup_of_quasisimple_of_center_eq_bot hQ hZF
+    obtain ⟨hs, hnab⟩ := LocalAnalysis.UniquenessCase.UC22.uc22p22th_simple hQ hZF
     exact (h3 n hA hb Y hn R S t hd hc hE2 hQ hsmall
       (h2 n hA hb Y hn hnab R S t hd hc hE2 hsmall) hZ).elim
   · obtain ⟨c, hcZ, hc2⟩ := exists_central_involution_of_center_ne_bot hc.2.2 hZ

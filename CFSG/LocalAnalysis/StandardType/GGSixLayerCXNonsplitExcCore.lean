@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerCXNonsplitKGOmTag
 public import CFSG.LocalAnalysis.ComponentInitial.DerivedFixedLayer
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -16,16 +17,6 @@ section Transport
 
 variable {L G : Type} [Group L] [Group G]
 
-theorem commutator_eq_top_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
-    (h : commutator Y = ⊤) : commutator X = ⊤ := by
-  have hsurj : Function.Surjective (e.symm : Y →* X) := e.symm.surjective
-  have h1 := Subgroup.map_commutator (⊤ : Subgroup Y) ⊤ (e.symm : Y →* X)
-  rw [Subgroup.map_top_of_surjective _ hsurj] at h1
-  change ⁅(⊤ : Subgroup X), ⊤⁆ = ⊤
-  rw [← h1]
-  change (commutator Y).map (e.symm : Y →* X) = ⊤
-  rw [h, Subgroup.map_top_of_surjective _ hsurj]
-
 theorem ggNbrClauseFiveMarking_of_map {ψ : L →* G} (hinj : Function.Injective ψ) {p : ℕ}
     {x : G} {s : L} (hs : ∀ u, x⁻¹ * ψ u * x = ψ (s⁻¹ * u * s)) {X : Subgroup L}
     (h : GGNbrClauseFiveMarking p x (X.map ψ)) : GGNbrClauseFiveMarking p s X := by
@@ -33,7 +24,7 @@ theorem ggNbrClauseFiveMarking_of_map {ψ : L →* G} (hinj : Function.Injective
   have hZ : (Subgroup.center ↥X).map (e : ↥X →* ↥(X.map ψ)) = Subgroup.center ↥(X.map ψ) :=
     Subgroup.map_center_eq e
   obtain ⟨hcomm, lab, hlab, hraw⟩ := h
-  refine ⟨commutator_eq_top_of_mulEquiv e hcomm, lab, hlab, largeEvenRawDatum_mono ?_ hraw⟩
+  refine ⟨commutator_eq_top_of_equiv e hcomm, lab, hlab, largeEvenRawDatum_mono ?_ hraw⟩
   rintro R _ I F ⟨hsimp, hna, θ, hP⟩
   refine ⟨hsimp, hna, (QuotientGroup.congr _ _ e hZ).trans θ, ?_⟩
   rcases hP with hHS | ⟨h3, f, hf, u, hu, hord, hind⟩
@@ -63,12 +54,6 @@ section Core
 
 variable {L : Type} [Group L] {G : Type} [Group G]
 
-theorem range_inf_centralizer_eq_map_centralizer {ψ : L →* G} (hinj : Function.Injective ψ)
-    {x : G} {s : L} (hs : (x, s) ∈ ggConjPairs ψ) :
-    ψ.range ⊓ Subgroup.centralizer {x} = (Subgroup.centralizer {s}).map ψ := by
-  rw [ClNonsplit.range_inf_centralizer_eq hinj hs, Subgroup.zpowers_eq_closure,
-    Subgroup.centralizer_closure]
-
 theorem exists_component_of_pairs {ψ : L →* G} (hinj : Function.Injective ψ) {p : ℕ}
     (hcore : GGNonsplitCoreAt L p) {x y : G} {s t : L} (hsp : s ^ p = 1) (htp : t ^ p = 1)
     (hst : s * t = t * s) (hs : (x, s) ∈ ggConjPairs ψ) (ht : (y, t) ∈ ggConjPairs ψ)
@@ -76,7 +61,7 @@ theorem exists_component_of_pairs {ψ : L →* G} (hinj : Function.Injective ψ)
     (hpK : ¬ p ∣ Nat.card K) :
     ∃ K' : Subgroup G, IsComponentOf K' (ψ.range ⊓ Subgroup.centralizer {y}) ∧ K ≤ K' ∧
       ¬ GGNbrClauseFiveMarking p x K' := by
-  rw [range_inf_centralizer_eq_map_centralizer hinj hs] at hK
+  rw [jcore_range_inf_centralizer hinj hs] at hK
   have hKr : K ≤ ψ.range := hK.1.trans (Subgroup.map_le_range ψ _)
   have hKeq : (K.comap ψ).map ψ = K := Subgroup.map_comap_eq_self hKr
   have hX : IsComponentOf (K.comap ψ) (Subgroup.centralizer {s}) := by
@@ -86,7 +71,7 @@ theorem exists_component_of_pairs {ψ : L →* G} (hinj : Function.Injective ψ)
     rwa [← Subgroup.card_map_of_injective hinj, hKeq]
   obtain ⟨X', hX', hXX', hmark⟩ := hcore s t hsp htp hst _ hX hpX
   refine ⟨X'.map ψ, ?_, ?_, fun h => hmark (ggNbrClauseFiveMarking_of_map hinj (fun u => ?_) h)⟩
-  · rw [range_inf_centralizer_eq_map_centralizer hinj ht]
+  · rw [jcore_range_inf_centralizer hinj ht]
     exact (isComponentOf_map_iff hinj).mpr hX'
   · rw [← hKeq]
     exact Subgroup.map_mono hXX'

@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Balance.BootstrapFrameCore
 public import CFSG.ClassicalInvolution.RouteD.GapsLocal
 import CFSG.ClassicalInvolution.ModelFacts.ClauseZero
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.GF2RepsKernel
 public import CFSG.LocalAnalysis.WeakClosure81.GF2RepsSec
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -42,18 +43,6 @@ private theorem gf2_Main_map_map_comp (y g : MulAut W) (I : Subgroup W) :
   congr 1
   ext w
   simp
-
-omit [Finite W] in
-private theorem gf2_Main_map_one (I : Subgroup W) : I.map (1 : MulAut W).toMonoidHom = I := by
-  ext w
-  simp
-
-omit [Finite W] in
-private theorem gf2_Main_map_map_inv (y : MulAut W) (I : Subgroup W) :
-    (I.map y.toMonoidHom).map (y⁻¹).toMonoidHom = I := by
-  have := gf2_Main_map_map_comp y 1 I
-  rw [one_mul, gf2_Main_map_one] at this
-  exact this
 
 theorem exists_secIsoOn_conj_of_iSup_irrSet_eq_top (hW : ∀ w : W, w ^ 2 = 1)
     {Y H : Subgroup (MulAut W)} (hind : IsIndivisible Y)
@@ -96,7 +85,7 @@ theorem exists_secIsoOn_conj_of_iSup_irrSet_eq_top (hW : ∀ w : W, w ^ 2 = 1)
     obtain ⟨K, hKS', -, hsec⟩ :=
       exists_secIsoOn_of_le_biSup_irrSet (S := S') hW (fun K hK => hK.1) hJ hle
     refine hKS'.2 ⟨hKS'.1, 1, Y.one_mem, ?_⟩
-    rw [gf2_Main_map_one]
+    rw [map_one_eq]
     exact hsec
 
 theorem w4Lem12_5_holds : W4Lem12_5 := by

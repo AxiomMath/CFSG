@@ -2,6 +2,12 @@ module
 
 public import Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 public import Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Mathlib.Data.Nat.Digits.Defs
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Nat
 
 public section
 
@@ -28,49 +34,12 @@ private def ggQ2xE7c_dig (n i : ℕ) : ℕ := n / 3 ^ i % 3
 private def ggQ2xE7c_enc (v : Fin 7 → ZMod 3) : ℕ :=
   Nat.ofDigits 3 (List.ofFn (fun i : Fin 7 => (v i).val))
 
-private lemma ggQ2xE7c_getD_eq_getElem' {α : Type} (l : List α) (d : α) (i : ℕ)
-    (h : i < l.length) : l.getD i d = l[i] := by
-  induction l generalizing i with
-  | nil => simp at h
-  | cons a t ih =>
-      cases i with
-      | zero => simp
-      | succ j =>
-          rw [List.getD_cons_succ, List.getElem_cons_succ]
-          exact ih j (by simpa using h)
-
-private lemma ggQ2xE7c_getD_ofFn {n : ℕ} (f : Fin n → ℕ) (i : Fin n) :
-    (List.ofFn f).getD (i : ℕ) 0 = f i := by
-  rw [ggQ2xE7c_getD_eq_getElem' _ _ _ (by simp [List.length_ofFn])]
-  rw [List.getElem_ofFn]
-
-private lemma ggQ2xE7c_ofDigits_digid (b : ℕ) (hb : 1 < b) :
-    ∀ (L : List ℕ), (∀ x ∈ L, x < b) → ∀ i, i < L.length →
-      Nat.ofDigits b L / b ^ i % b = L.getD i 0 := by
-  intro L
-  induction L with
-  | nil => intro _ i hi; exact absurd hi (by simp)
-  | cons a t ih =>
-      intro hL i hi
-      cases i with
-      | zero =>
-          rw [Nat.ofDigits_cons, pow_zero, Nat.div_one, List.getD_cons_zero]
-          rw [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (hL a (by simp))]
-      | succ j =>
-          rw [Nat.ofDigits_cons, List.getD_cons_succ]
-          have hdiv : (a + b * Nat.ofDigits b t) / b = Nat.ofDigits b t := by
-            rw [Nat.add_mul_div_left a _ (by omega)]
-            rw [Nat.div_eq_of_lt (hL a (by simp))]
-            exact Nat.zero_add _
-          rw [Nat.pow_succ, Nat.mul_comm (b ^ j) b, ← Nat.div_div_eq_div_mul, hdiv]
-          exact ih (by intro x hx; exact hL x (by simp [hx])) j (by simpa using hi)
-
 private lemma ggQ2xE7c_dig_enc (v : Fin 7 → ZMod 3) (i : Fin 7) :
     ggQ2xE7c_dig (ggQ2xE7c_enc v) i = (v i).val := by
   unfold ggQ2xE7c_dig ggQ2xE7c_enc
   rw [ggQ2xE7c_ofDigits_digid 3 (by norm_num)
       (List.ofFn (fun i : Fin 7 => (v i).val)) ?_ (i:ℕ) (by simp)]
-  · exact ggQ2xE7c_getD_ofFn (fun i : Fin 7 => (v i).val) i
+  · exact tcr_getD_ofFn_nat (fun i : Fin 7 => (v i).val) i
   · intro x hx
     rw [List.mem_ofFn] at hx
     obtain ⟨j, rfl⟩ := hx
@@ -337,14 +306,7 @@ private lemma ggQ2xE7c_enc_single (j : Fin 7) :
     · rw [hij, Pi.single_eq_same, ite_eq_left rfl]; decide
     · rw [Pi.single_eq_of_ne hij, ite_eq_right hij]; decide
 
-private lemma ggQ2xE7c_zmod3_val_sub (x y : ZMod 3) :
-    (x - y).val = (x.val + 3 - y.val) % 3 := by
-  fin_cases x <;> fin_cases y <;> decide
-private lemma ggQ2xE7c_zmod3_val_mul (x y : ZMod 3) :
-    (x * y).val = x.val * y.val % 3 := by
-  fin_cases x <;> fin_cases y <;> decide
-private lemma ggQ2xE7c_two_ne_zero : (2 : ZMod 3) ≠ 0 := by decide
-private lemma ggQ2xE7c_zmod3_val_div (b x : ZMod 3) (hb : b ≠ 0) :
+public lemma ggQ2xE7c_zmod3_val_div (b x : ZMod 3) (hb : b ≠ 0) :
     (2 * x / b).val = (2 * (if b.val == 1 then 1 else 2) * x.val) % 3 := by
   have hb1 : b = 1 ∨ b = 2 := by
     fin_cases b
@@ -354,29 +316,17 @@ private lemma ggQ2xE7c_zmod3_val_div (b x : ZMod 3) (hb : b ≠ 0) :
   rcases hb1 with rfl | rfl
   · rw [div_one, ggQ2xE7c_zmod3_val_mul, show (2 : ZMod 3).val = 2 from by decide,
       show (if (1 : ZMod 3).val == 1 then 1 else 2) = 1 from by decide]
-  · rw [mul_div_cancel_left₀ x ggQ2xE7c_two_ne_zero,
+  · rw [mul_div_cancel_left₀ x two_ne_zero_z3,
       show (if (2 : ZMod 3).val == 1 then 1 else 2) = 2 from by decide]
     rw [show 4 * x.val = x.val + 3 * x.val by ring, Nat.add_mul_mod_self_left,
       Nat.mod_eq_of_lt (ZMod.val_lt x)]
-private lemma ggQ2xE7c_foldl_range_sum (g : ℕ → ℕ) (n : ℕ) :
-    (List.range n).foldl (fun s i => s + g i) 0 = ∑ i ∈ Finset.range n, g i := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-      rw [List.range_succ, List.foldl_append, Finset.sum_range_succ, ih]
-      simp [List.foldl]
-private lemma ggQ2xE7c_foldl_range_cast (g : ℕ → ℕ) (n : ℕ) :
+public lemma ggQ2xE7c_foldl_range_cast (g : ℕ → ℕ) (n : ℕ) :
     (((List.range n).foldl (fun s i => s + g i) 0 : ℕ) : ZMod 3)
       = ∑ i ∈ Finset.range n, (g i : ZMod 3) := by
-  rw [ggQ2xE7c_foldl_range_sum]; push_cast; rfl
+  rw [foldl_range_add]; push_cast; rfl
 private lemma ggQ2xE7c_cm_eq (i j : Fin 7) :
     ggQ2xE7c_cm (i : ℕ) (j : ℕ) = (ggECartan 7 i j).val := by
   fin_cases i <;> fin_cases j <;> decide
-private lemma ggQ2xE7c_mulVec_sum (M : Matrix (Fin 7) (Fin 7) (ZMod 3))
-    (v : Fin 7 → ZMod 3) (i : Fin 7) :
-    M.mulVec v i = ∑ j : Fin 7, M i j * v j := by
-  rw [Matrix.mulVec_apply, dotProduct]
-  simp [Matrix.row]
 private lemma ggQ2xE7c_dotC_eq (i : Fin 7) (v : Fin 7 → ZMod 3) :
     ((ggQ2xE7c_dotC (i : ℕ) (ggQ2xE7c_enc v) : ℕ) : ZMod 3)
       = ∑ k : Fin 7, ggECartan 7 i k * v k := by
@@ -387,12 +337,12 @@ private lemma ggQ2xE7c_dotC_eq (i : Fin 7) (v : Fin 7 → ZMod 3) :
   intro k _
   rw [Nat.cast_mul, ggQ2xE7c_cm_eq i k, ggQ2xE7c_dig_enc v k,
     ZMod.natCast_zmod_val, ZMod.natCast_zmod_val]
-private lemma ggQ2xE7c_bil_eq_sum (u v : Fin 7 → ZMod 3) :
+public lemma ggQ2xE7c_bil_eq_sum (u v : Fin 7 → ZMod 3) :
     ggEBil 7 u v = ∑ i : Fin 7, u i * ∑ j : Fin 7, ggECartan 7 i j * v j := by
   rw [ggEBil, dotProduct]
   apply Finset.sum_congr rfl
   intro i _
-  rw [ggQ2xE7c_mulVec_sum]
+  rw [ggQ2xE7a_mulVec_sum]
 private lemma ggQ2xE7c_beta_eq (u v : Fin 7 → ZMod 3) :
     ggEBil 7 u v =
       ((ggQ2xE7c_beta (ggQ2xE7c_enc u) (ggQ2xE7c_enc v) : ℕ) : ZMod 3) := by
@@ -412,32 +362,32 @@ private lemma ggQ2xE7c_dotC_val (i : Fin 7) (v : Fin 7 → ZMod 3) :
   have h := congrArg ZMod.val (ggQ2xE7c_dotC_eq i v)
   rw [ZMod.val_natCast,
     Nat.mod_eq_of_lt (by unfold ggQ2xE7c_dotC; exact Nat.mod_lt _ (by norm_num)),
-    ← ggQ2xE7c_mulVec_sum (ggECartan 7) v i] at h
+    ← ggQ2xE7a_mulVec_sum (ggECartan 7) v i] at h
   exact h
-private lemma ggQ2xE7c_cartan_self (j : Fin 7) : ggECartan 7 j j = 2 := by
+public lemma ggQ2xE7c_cartan_self (j : Fin 7) : ggECartan 7 j j = 2 := by
   fin_cases j <;> decide
-private lemma ggQ2xE7c_mulVec_single_self (j : Fin 7) :
+public lemma ggQ2xE7c_mulVec_single_self (j : Fin 7) :
     (ggECartan 7).mulVec (Pi.single j 1) j = 2 := by
-  rw [ggQ2xE7c_mulVec_sum, Finset.sum_eq_single j]
+  rw [ggQ2xE7a_mulVec_sum, Finset.sum_eq_single j]
   · simp [ggQ2xE7c_cartan_self]
   · intro k _ hk; rw [Pi.single_eq_of_ne hk, mul_zero]
   · intro hj; exact absurd (Finset.mem_univ j) hj
-private lemma ggQ2xE7c_two_mul_div_two (A : ZMod 3) : (2 * A) / 2 = A :=
-  mul_div_cancel_left₀ A ggQ2xE7c_two_ne_zero
-private lemma ggQ2xE7c_bil_single (j : Fin 7) (w : Fin 7 → ZMod 3) :
+public lemma ggQ2xE7c_two_mul_div_two (A : ZMod 3) : (2 * A) / 2 = A :=
+  mul_div_cancel_left₀ A two_ne_zero_z3
+public lemma ggQ2xE7c_bil_single (j : Fin 7) (w : Fin 7 → ZMod 3) :
     ggEBil 7 (Pi.single j 1) w = (ggECartan 7).mulVec w j := by
-  rw [ggQ2xE7c_bil_eq_sum, ggQ2xE7c_mulVec_sum, Finset.sum_eq_single j]
+  rw [ggQ2xE7c_bil_eq_sum, ggQ2xE7a_mulVec_sum, Finset.sum_eq_single j]
   · simp
   · intro i _ hi; rw [Pi.single_eq_of_ne hi, zero_mul]
   · intro hj; exact absurd (Finset.mem_univ j) hj
-private lemma ggQ2xE7c_refl_single (j : Fin 7) (w : Fin 7 → ZMod 3) :
+public lemma ggQ2xE7c_refl_single (j : Fin 7) (w : Fin 7 → ZMod 3) :
     ggERefl 7 (Pi.single j 1) w = ggESimple 7 j w := by
   unfold ggERefl ggESimple
   rw [ggQ2xE7c_bil_single j w,
     show ggEBil 7 (Pi.single j 1) (Pi.single j 1) = 2 from by
       rw [ggQ2xE7c_bil_single j (Pi.single j 1), ggQ2xE7c_mulVec_single_self j],
     ggQ2xE7c_two_mul_div_two]
-private lemma ggQ2xE7c_mod3_aux (a c x : ℕ) (ha : a ≤ 2) (hc : c ≤ 2) (hx : x ≤ 2) :
+public lemma ggQ2xE7c_mod3_aux (a c x : ℕ) (ha : a ≤ 2) (hc : c ≤ 2) (hx : x ≤ 2) :
     (a + 3 - (c * x % 3)) % 3 = (a + 9 - c * x) % 3 := by
   interval_cases a <;> interval_cases c <;> interval_cases x <;> decide
 private lemma ggQ2xE7c_enc_simple (j : Fin 7) (v : Fin 7 → ZMod 3) :
@@ -487,7 +437,7 @@ private lemma ggQ2xE7c_enc_refl (z w : Fin 7 → ZMod 3) (hz : ggEBil 7 z z ≠ 
   rw [hfun]
 
 
-private lemma ggQ2xE7c_getD_mem {α : Type} [Inhabited α] {l : List α} {i : ℕ} (d : α)
+public lemma ggQ2xE7c_getD_mem {α : Type} [Inhabited α] {l : List α} {i : ℕ} (d : α)
     (h : i < l.length) : l.getD i d ∈ l := by
   rw [ggQ2xE7c_getD_eq_getElem' _ _ _ h]
   exact List.getElem_mem _

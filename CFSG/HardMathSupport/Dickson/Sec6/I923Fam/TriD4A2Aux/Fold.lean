@@ -115,10 +115,10 @@ theorem fold_residual_simple (hf : FoldData R φ) (hgen : (H ⊔ U) ⊔ R.N = �
   refine ⟨S, hSn, hSsolv, hSperf, ?_, ?_⟩
   · refine isSimpleGroup_of_dichotomy S ?_ ?_
     · intro hbot
-      have hne := RG.ne_bot 1 (isRoot_pos le_rfl (by norm_num))
+      have hne := RG.ne_bot 1 (GH74.GLS.SP.isRoot_of_pos_le le_rfl (by norm_num))
       apply hne
       rw [eq_bot_iff]
-      exact (hrootS 1 (isRoot_pos le_rfl (by norm_num))).trans (by rw [hbot])
+      exact (hrootS 1 (GH74.GLS.SP.isRoot_of_pos_le le_rfl (by norm_num))).trans (by rw [hbot])
     · intro A hAS hAn
       exact rgd2_simple_normal RG hgen' hCG S hSperf hrootS A hAS hAn
   · intro u hu

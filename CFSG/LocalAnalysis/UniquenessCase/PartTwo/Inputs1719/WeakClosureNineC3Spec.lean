@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNi
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNineC3Pull
 public import Certificates.Kernel.Sporadic.Fi22.C3151
 public import CFSG.Quasithin.Vol2.Ch1Sec3Basic
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -32,22 +33,6 @@ theorem powList_desc {y : PN} {p : ℕ} (hp : p.Prime) (hyp : y ^ p = 1) (hy1 : 
   · rw [powList, List.mem_map] at hc
     obtain ⟨k, -, rfl⟩ := hc
     exact ⟨y ^ k, pow_mem (mem_zpowers y) k, codeN_pow y k⟩
-
-theorem pCoreOf_le_of_isSylowIn {G : Type*} [Group G] [Finite G] {K S : Subgroup G}
-    (hS : IsSylowIn 2 S K) : pCoreOf 2 K ≤ S := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine hS.le_of_normal (map_subtype_le _) ?_ (CFSG.pCore_isPGroup.map K.subtype)
-  have h1 : (pCoreOf 2 K).subgroupOf K = CFSG.pCore 2 K := by
-    unfold pCoreOf
-    exact subgroupOf_map_subtype_eq_self _
-  rw [h1]
-  exact CFSG.pCore_normal
-
-theorem conj_mem_pCoreOf {G : Type*} [Group G] {K : Subgroup G} {k e : G} (hk : k ∈ K)
-    (he : e ∈ pCoreOf 2 K) : k * e * k⁻¹ ∈ pCoreOf 2 K := by
-  obtain ⟨e', he', rfl⟩ := he
-  have := CFSG.pCore_normal (p := 2) (G := K)
-  exact ⟨⟨k, hk⟩ * e' * ⟨k, hk⟩⁻¹, this.conj_mem e' he' ⟨k, hk⟩, rfl⟩
 
 variable {T₀ : Subgroup (Equiv.Perm (Fin n))} {TL TLinv : List (List ℕ)}
 
@@ -208,7 +193,7 @@ theorem movWit_of_check (hA : Amb G L₀ T₀ M) {D : KData} {K : Subgroup PN} {
   simp only [movCheckN, Bool.and_eq_true, Bool.or_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨hcf, hnorm⟩, hnt⟩, h3⟩ := h
   obtain ⟨ll, hll, hL⟩ := hA.lgens
-  refine ⟨hW.leL rfl, ?_, ?_, hW.irr, CFSG.Open.isElemAbelian_zpowers hW.pow, ?_, ?_⟩
+  refine ⟨hW.leL rfl, ?_, ?_, hW.irr, Quasithin.isElemAbelian_zpowers_of_pow_eq_one hW.pow, ?_, ?_⟩
   · rw [eq_bot_iff]
     intro x hx
     rw [mem_bot]
@@ -259,8 +244,8 @@ theorem fixWit_of_check (hA : Amb G L₀ T₀ M) {D : KData} {inL : Bool} {K : S
   obtain ⟨ε, -, rfl⟩ := hA.descT.surj e (List.contains_iff_mem.mp (List.all_eq_true.mp hET e he))
   obtain ⟨κ, hκ, rfl⟩ := hW.desc.surj k hk
   have h1 : κ⁻¹ * ε * κ ∈ pCoreOf 2 K := by
-    simpa using conj_mem_pCoreOf (K.inv_mem hκ) (hle ((hAE ε).mpr he))
-  have h2 : κ⁻¹ * ε * κ ∈ K ⊓ T₀ := pCoreOf_le_of_isSylowIn hirr.sylowTwo h1
+    simpa using EvenSporadicStandard.HSStd.Zassenhaus.PartA.s6_pCoreOf_conj (K.inv_mem hκ) (hle ((hAE ε).mpr he))
+  have h2 : κ⁻¹ * ε * κ ∈ K ⊓ T₀ := E1.pCoreOf_two_le_of_isSylowIn hirr.sylowTwo h1
   refine hne _ (List.mem_filter.mpr ⟨(hW.desc.mem _).mp h2.1,
     List.contains_iff_mem.mpr ((hA.descT.mem _).mp h2.2)⟩) ?_
   rw [← codeN_mul, ← codeN_mul]
@@ -362,7 +347,7 @@ theorem entry_facts (hA : Amb G L₀ T₀ M) (hwit : ∀ i < M.Ks.length, witOkN
       hA.descT.surj c (List.contains_iff_mem.mp (List.all_eq_true.mp hET c hc))
     exact ⟨x, (hAE x).mpr hc, rfl⟩
   have hsetEq : setEq en.E M.Es0 = true → ∀ x, x ∈ A ↔ codeN n x ∈ M.Es0 := fun h x => by
-    rw [hAE, setEq_memN h]
+    rw [hAE, CFSG.LocalAnalysis.WeakClosure81.NFA6.setEq_mem h]
   have hcent : ∀ Es : Subgroup PN, DescN Es M.Es0 → A ≤ centralizer (Es : Set PN) →
       (en.E.any fun e => M.Es0.any fun s => !ccomm e s) = true → False := by
     intro Es hEs hAc h1
@@ -451,9 +436,9 @@ theorem star_facts (hA : Amb G L₀ T₀ M) (hwit : ∀ i < M.Ks.length, witOkN 
         rw [Bool.or_eq_true] at h1
         rcases h1 with h1 | h1
         · obtain ⟨x, hx, rfl⟩ := hW.desc.surj c (List.contains_iff_mem.mp h1)
-          exact ⟨x, mem_sup_left hx, rfl⟩
+          exact ⟨x, Subgroup.mem_sup_left hx, rfl⟩
         · obtain ⟨x, hx, rfl⟩ := hA.descT.surj c (List.contains_iff_mem.mp h1)
-          exact ⟨x, mem_sup_right hx, rfl⟩)
+          exact ⟨x, Subgroup.mem_sup_right hx, rfl⟩)
     rw [hG, closure_le]
     intro g hg
     have hgc : codeN n g ∈ M.Gg := by

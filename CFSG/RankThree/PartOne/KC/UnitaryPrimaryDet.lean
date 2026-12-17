@@ -96,7 +96,7 @@ theorem det_eq_mul_det_of_isCompl {P Q : Submodule K V} (hPQ : IsCompl P Q)
   have h1 : (e : P × Q →ₗ[K] V) ∘ₗ (LinearMap.prodMap (f.restrict hP) (f.restrict hQ)) ∘ₗ
       (e.symm : V →ₗ[K] P × Q) = f := by
     ext v
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
     set x := e.symm v with hx
     have hv : v = (x.1 : V) + (x.2 : V) := by
       conv_lhs => rw [← e.apply_symm_apply v]

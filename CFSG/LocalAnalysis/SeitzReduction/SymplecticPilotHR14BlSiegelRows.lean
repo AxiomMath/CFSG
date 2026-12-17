@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14SpAMain
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14OPNonembed
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14OPLagrangian
 import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14BlParamMain
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -26,7 +27,7 @@ theorem exists_le_spATorus_commutator_ne_two {κ : Sp2mKind} (hcen : SpOmegaSieg
     (hj : 2 * j = n) :
     ∃ Z : Subgroup (StatedSp n K), Z ≤ spATorus K n j ∧
       ∀ h ∈ centralizer (modelToG e Z : Set G), orderOf (t * h * t⁻¹ * h⁻¹) ≠ 2 := by
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have hcen' := hcen G L hset n f K hn ⟨j, by omega⟩ hKc hf e t ht hKt hroot hglob
   refine ⟨(siegelTorus K n).map (MulAut.conj (oddSwapSp K n)).toMonoidHom,
     map_conj_oddSwapSp_siegelTorus_le j, fun h hh => ?_⟩

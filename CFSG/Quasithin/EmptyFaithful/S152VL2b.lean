@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Background.C2Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -24,11 +25,6 @@ theorem inv_mul_mem_normalizer_of_conjByElt_eq {a b : G} {L : Subgroup G}
   rw [e1, e2] at h1
   exact h1
 
-theorem conjByElt_one_eq (L : Subgroup G) : conjByElt (1 : G) L = L := by
-  ext x
-  rw [mem_conjByElt]
-  simp
-
 theorem exists_two_cosets {I S L : Subgroup G} (hSI : S ≤ I)
     (horb : conjSubgroupsBy I L = conjSubgroupsBy S L)
     (h2 : (∀ t ∈ S, t ∈ Subgroup.normalizer (L : Set G)) ∨
@@ -49,7 +45,7 @@ theorem exists_two_cosets {I S L : Subgroup G} (hSI : S ≤ I)
     rw [horb, hO] at hmem
     rcases hmem with h1 | h1
     · left
-      have := inv_mul_mem_normalizer_of_conjByElt_eq (a := a) (b := 1) (h1.trans (conjByElt_one_eq L).symm)
+      have := inv_mul_mem_normalizer_of_conjByElt_eq (a := a) (b := 1) (h1.trans (C2Eleven.conjByElt_one L).symm)
       simpa using this
     · exact Or.inr (inv_mul_mem_normalizer_of_conjByElt_eq h1)
 
@@ -70,19 +66,6 @@ theorem mul_self_mem_of_two_cosets {I N : Subgroup G} {t : G} (ht : t ∈ I)
         rw [e]
         exact N.mul_mem ht' h1
       exact N.mul_mem hx' hx'
-
-theorem mem_of_mul_self_mem_of_odd {N : Subgroup G} {x : G} (hsq : x * x ∈ N) (hodd : Odd (orderOf x)) :
-    x ∈ N := by
-  obtain ⟨m, hm⟩ := hodd
-  have h1 : x ^ (2 * m + 1) = 1 := by
-    have := pow_orderOf_eq_one x
-    rwa [hm] at this
-  have h2 : x = (x * x) ^ (m + 1) := by
-    calc x = x ^ (2 * m + 1) * x := by rw [h1, one_mul]
-      _ = x ^ (2 * (m + 1)) := by rw [← pow_succ]; congr 1
-      _ = (x * x) ^ (m + 1) := by rw [pow_mul, pow_two]
-  rw [h2]
-  exact N.pow_mem hsq _
 
 theorem oTwoUpper_le_of_two_cosets {I N K : Subgroup G} (hKI : K ≤ I) (hK : K = oTwoUpper K) {t : G}
     (ht : t ∈ I) (h : ∀ a ∈ I, a ∈ N ∨ t⁻¹ * a ∈ N) : K ≤ N := by

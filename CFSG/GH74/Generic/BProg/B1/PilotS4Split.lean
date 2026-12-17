@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Generic.BProg.B1.PilotS5
 public import CFSG.GH74.GLS.IVK.Proofs2.GHInvCent
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -27,21 +28,6 @@ theorem isSplit_map {X X' : Type*} [Group X] [Group X'] (ι : X →* X') (hι : 
     exact ⟨e a, e b, fun hc => hab (e.injective (by rw [map_mul, map_mul]; exact hc))⟩
   · rw [← Nat.card_congr e.toEquiv]; exact h.card
 
-theorem map_centralizer_singleton_eq_inf_range {J X : Type*} [Group J] [Group X] (ι : J →* X)
-    (hι : Function.Injective ι) (u : J) :
-    (centralizer ({u} : Set J)).map ι = centralizer ({ι u} : Set X) ⊓ ι.range := by
-  ext y
-  simp only [Subgroup.mem_map, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff,
-    MonoidHom.mem_range]
-  constructor
-  · rintro ⟨c, hc, rfl⟩
-    exact ⟨hc.map ι, c, rfl⟩
-  · rintro ⟨hy, c, rfl⟩
-    refine ⟨c, ?_, rfl⟩
-    apply hι
-    rw [map_mul, map_mul]
-    exact hy
-
 structure SplitGrp (n : ℕ) (J : Type*) [Group J] : Prop where
   center : ∀ z : J, (∀ g : J, g * z = z * g) → z = 1
   exists_inv : ∃ u : J, orderOf u = 2
@@ -62,7 +48,7 @@ theorem SplitGrp.map_equiv {J J' : Type*} [Group J] [Group J'] (e : J ≃* J') {
     have hu : orderOf u = 2 := by rwa [MulEquiv.orderOf_eq] at hu'
     obtain ⟨L, hL⟩ := h.split u hu
     have := isSplit_map e.toMonoidHom e.injective hL
-    rw [CFSG.GH74.GLS.IVK.GHInv.map_centralizer_singleton' e u] at this
+    rw [map_centralizer_singleton_eq e u] at this
     exact ⟨L.map e.toMonoidHom, this⟩
 
 theorem SplitGrp.exists_four {J : Type} [Group J] [Finite J] {n : ℕ} (h : SplitGrp n J) :
@@ -86,7 +72,7 @@ theorem SplitGrp.splitLike {X : Type} [Group X] {n : ℕ} {Y : Subgroup X} (h : 
   · have hu₀ : orderOf (⟨u, hu⟩ : ↥Y) = 2 := by rw [Subgroup.orderOf_mk]; exact hu2
     obtain ⟨L, hL⟩ := h.split ⟨u, hu⟩ hu₀
     have h1 := isSplit_map Y.subtype Y.subtype_injective hL
-    rw [map_centralizer_singleton_eq_inf_range Y.subtype Y.subtype_injective, Subgroup.range_subtype]
+    rw [centralizer_map_eq_inf_range Y.subtype Y.subtype_injective, Subgroup.range_subtype]
       at h1
     exact ⟨L.map Y.subtype, Subgroup.map_subtype_le _, h1⟩
 

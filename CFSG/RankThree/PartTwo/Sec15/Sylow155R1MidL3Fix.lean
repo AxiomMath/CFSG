@@ -8,6 +8,7 @@ import CFSG.RankThree.PartTwo.KFacts.K72L3Linear
 import CFSG.RankThree.PartTwo.Sec21.Item224KFactsProofSL3Aut
 import CFSG.RankThree.PartOne.S15K.ProjSLBridge
 import CFSG.RankThree.PartOne.KFOUT3.Galois
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -26,18 +27,6 @@ open CFSG.RankThree.PartTwo.Sec21.Item224KFactsProof.SL3Aut
 
 section Power
 
-theorem pow_mul_mem {G : Type*} [Group G] {N : Subgroup G} {s : G}
-    (hs : ∀ c ∈ N, s * c * s⁻¹ ∈ N) (m : ℕ) {c : G} (hc : c ∈ N) :
-    s ^ m * c * (s ^ m)⁻¹ ∈ N := by
-  induction m generalizing c with
-  | zero => simpa using hc
-  | succ m ih =>
-    have e : s ^ (m + 1) * c * (s ^ (m + 1))⁻¹ = s ^ m * (s * c * s⁻¹) * (s ^ m)⁻¹ := by
-      rw [pow_succ]
-      group
-    rw [e]
-    exact ih (hs c hc)
-
 theorem exists_pow_eq_mul_pow {G : Type*} [Group G] {N : Subgroup G} {s : G}
     (hs : ∀ c ∈ N, s * c * s⁻¹ ∈ N) {c : G} (hc : c ∈ N) (m : ℕ) :
     ∃ c' ∈ N, (c * s) ^ m = c' * s ^ m := by
@@ -45,7 +34,7 @@ theorem exists_pow_eq_mul_pow {G : Type*} [Group G] {N : Subgroup G} {s : G}
   | zero => exact ⟨1, N.one_mem, by simp⟩
   | succ m ih =>
     obtain ⟨c', hc', h⟩ := ih
-    refine ⟨c' * (s ^ m * c * (s ^ m)⁻¹), N.mul_mem hc' (pow_mul_mem hs m hc), ?_⟩
+    refine ⟨c' * (s ^ m * c * (s ^ m)⁻¹), N.mul_mem hc' (pow_mul_mul_inv_pow_mem hs m hc), ?_⟩
     rw [pow_succ, h, pow_succ]
     group
 
@@ -166,7 +155,7 @@ theorem res1AutFix_projSL_three {n : ℕ} (hn : Odd n) :
     rw [hcard]
     omega
   have hσ : ∀ σ : GaloisField 2 n ≃+* GaloisField 2 n, σ ^ n = 1 := fun σ =>
-    CFSG.RankThree.PartOne.KFOUT3.aut_pow_card (Nat.one_le_iff_ne_zero.mpr hn0) hcard σ
+    Quasithin.H13.F431.L3.P3.autField_pow_eq_one (Nat.one_le_iff_ne_zero.mpr hn0) hcard σ
   have hres := L3Fix.res1AutFix_sl_three hK hn hσ
   exact Res1AutFix.of_mulEquiv
     ((CFSG.RankThree.PartOne.S15K.projSLEquivProjectiveSL 3 (GaloisField 2 n)).trans

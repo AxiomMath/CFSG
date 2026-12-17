@@ -5,6 +5,8 @@ public import CFSG.LieType.Chevalley.EvenOddCentralizerRadicalOpposite
 public import CFSG.LocalAnalysis.GLTheoremA.S12.CanonE6Holds
 public import CFSG.Monster.B.TwoA.Census.PermClasses
 public import CFSG.RankThree.PartOne.KE6.E6LStd
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public noncomputable section
 
@@ -130,7 +132,7 @@ private theorem conj_pinnedX_eq_self_of_stdTwist [Infinite L]
       pinnedX Tag.E8 L (w • γ) ((rootChar a (w • γ) : L) * d) := by
     intro γ hγ d
     obtain ⟨ε, hε, hX⟩ := exists_canonicalRep_mul_pinnedX_mul_inv L w hγ
-    have hε1 : ε = 1 := eq_one_of_mul_self_eq_one_of_charTwo hε
+    have hε1 : ε = 1 := RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one hε
     calc
       (rootDiagUnit Tag.E8 a * canonicalRep (coxeterSystem Tag.E8) L w) * pinnedX Tag.E8 L γ d *
           (rootDiagUnit Tag.E8 a * canonicalRep (coxeterSystem Tag.E8) L w)⁻¹
@@ -183,12 +185,12 @@ private theorem conj_pinnedX_eq_self_of_stdTwist [Infinite L]
     have h1 := pinnedX_injective Tag.E8 L (Pi.single (π j) 1) (hpin 1)
     simpa using h1
   have hwsum : w • α = ∑ j, α j • (w • (Pi.single j 1 : Fin Tag.E8.rank → ℤ)) := by
-    conv_lhs => rw [eq_sum_smul_single α]
+    conv_lhs => rw [HardMathSupport.Timmesfeld.Tables.T1b.eq_sum_single α]
     rw [Finset.smul_sum]
     exact Finset.sum_congr rfl fun j _ => smul_comm w (α j) _
   have hperm : permLattice π α =
       ∑ j, α j • (Pi.single (π j) 1 : Fin Tag.E8.rank → ℤ) := by
-    conv_lhs => rw [eq_sum_smul_single α]
+    conv_lhs => rw [HardMathSupport.Timmesfeld.Tables.T1b.eq_sum_single α]
     funext i
     simp only [permLattice, Function.comp_apply, Finset.sum_apply, Pi.smul_apply,
       Pi.single_apply, Equiv.symm_apply_eq, smul_eq_mul]
@@ -208,7 +210,7 @@ private theorem conj_pinnedX_eq_self_of_stdTwist [Infinite L]
   have hparamα : rootChar a (w • α) = 1 := by
     rw [hwsum, rootChar_sum]
     refine Finset.prod_eq_one fun j _ => ?_
-    rw [rootChar_zsmul]
+    rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul]
     by_cases hj : j ∈ e6Set Tag.E8
     · rw [(hscalar j hj).2, one_zpow]
     · have h0 : α j = 0 := by
@@ -289,7 +291,7 @@ theorem exists_three_qTorus_stdLayer_charTwo {L : Type} [Field L] [CharP L 2] [I
   have hΦfix : ∀ i, Units.map (entrywiseHom (iterateFrobenius L 2 1))
       (rootSL2 Tag.E8 L (roots i) c3) = rootSL2 Tag.E8 L (roots i) c3 := by
     intro i
-    rw [units_map_entrywiseHom_eq_baseChangeGL_self,
+    rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
       baseChangeGL_rootSL2_of_charTwo (iterateFrobenius L 2 1) (hroot i) c3, hmap_c3]
   have hmem : ∀ i, rootSL2 Tag.E8 L (roots i) c3 ∈ stdLayer Tag.E8 2 1 n₁ := by
     intro i

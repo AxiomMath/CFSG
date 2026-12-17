@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3FourEightNormal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -171,7 +173,7 @@ theorem le_normalizer_R_of_central (c : ElemCtx G T S Q H g y)
     rw [hRy, mem_rightConjugate_iff, hzy z hz]
     exact hZR hz
   have hidx : R.relIndex Ry ≤ 2 := by
-    have h1 := Subgroup.relIndex_le_of_le_right hRyP (Elem47.relIndex_ne_zero_of_finite R _)
+    have h1 := Subgroup.relIndex_le_of_le_right hRyP (Quasithin.Stroth.s1_relIndex_ne_zero R _)
     rwa [c.relIndex_R_P] at h1
   have hcard_inf : Nat.card T * Nat.card T ≤ 2 * Nat.card (R ⊓ Ry : Subgroup X) := by
     have h1 := Subgroup.relIndex_mul_card R Ry

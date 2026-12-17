@@ -5,6 +5,7 @@ public import CFSG.Monster.Existence.BabyOrder
 public import Certificates.Certificate41507
 public import CFSG.Monster.B.Pinned.Primes.Data
 public import Certificates.Data.CFSGNative.MonsterB.Primes
+import CFSG.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -12,21 +13,6 @@ namespace CFSG.HardMathSupport.Timmesfeld.SporadicBalance
 
 open CFSG.Monster.B CFSG.Monster.B.Bin CFSG.Monster.B.Primes.Native CFSG.Monster.B.Pinned
   CFSG.Blueprint
-
-theorem isConj_of_conj_eq {G : Type*} [Group G] {s t p g h : G} (hg : g * s * g⁻¹ = p)
-    (hh : h * t * h⁻¹ = p) : IsConj s t := by
-  refine isConj_iff.2 ⟨h⁻¹ * g, ?_⟩
-  calc h⁻¹ * g * s * (h⁻¹ * g)⁻¹ = h⁻¹ * (g * s * g⁻¹) * h := by group
-    _ = h⁻¹ * (h * t * h⁻¹) * h := by rw [hg, hh]
-    _ = t := by group
-
-theorem factorization_B_seven :
-    (Nat.card NativeSporadic.B).factorization 7 = 2 := by
-  rw [CFSG.Monster.Existence.card_nativeB,
-    show CFSG.Open.monsterBabyOrder = 7 ^ 2 * 84791458800539310024032256000000 by decide,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow (by norm_num), Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
 section
 

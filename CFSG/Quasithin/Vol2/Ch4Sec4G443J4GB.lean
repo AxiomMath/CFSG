@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtFamJ4M2Str
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
 
 public section
 
@@ -41,7 +43,7 @@ theorem card_B0grp (hF : J4Facts) : Nat.card ↥B0grp = 443520 * 24576 := by
   norm_num
 
 theorem perfectCore_M2 (hF : J4Facts) : perfectCore M2 = B0grp := by
-  have : Finite J := Nat.finite_of_card_ne_zero (by rw [card_J hF]; norm_num)
+  have : Finite J := Nat.finite_of_card_ne_zero (by rw [J4Facts.cardJ hF]; norm_num)
   have hcard : Nat.card ↥M2 = 2 * Nat.card ↥B0grp := by
     rw [card_M2 hF, card_B0grp hF]
   refine le_antisymm ?_ (le_perfectCore_of_perfect (B0grp_le_M2 hF) (B0grp_perfect hF))
@@ -63,7 +65,7 @@ abbrev normalQgrpOf (_hF : J4Facts) : Prop := (Qgrp.subgroupOf B0grp).Normal
 
 theorem isHat_quot_Qgrp (hF : J4Facts) [normalQgrpOf hF] :
     IsHat (↥B0grp ⧸ Qgrp.subgroupOf B0grp) (CFSG.Blueprint.NativeSporadic.Carrier .M22) := by
-  have : Finite J := Nat.finite_of_card_ne_zero (by rw [card_J hF]; norm_num)
+  have : Finite J := Nat.finite_of_card_ne_zero (by rw [J4Facts.cardJ hF]; norm_num)
   have hS' : IsSimpleGroup (CFSG.Blueprint.NativeSporadic.Carrier .M22) :=
     (CFSG.Sporadic.Mathieu.fam_m22_simplicity).2.2
   let e : ↥MbarP ≃* CFSG.Blueprint.NativeSporadic.Carrier .M22 := phiEquiv.symm
@@ -79,11 +81,11 @@ theorem isHat_quot_Qgrp (hF : J4Facts) [normalQgrpOf hF] :
     rw [card_ker_psiB0 hF, Nat.card_congr (Subgroup.subgroupOfEquivOfLe Qgrp_le_B0).toEquiv,
       card_Qgrp hF.mat]
   exact isHat_quotient_of_surjective (psiB0 hF) (psiB0_surjective hF) (Qgrp.subgroupOf B0grp) hVψ
-    (commutator_eq_top_of_commutator_eq_self (B0grp_perfect hF)) hcard e hS' hnab
+    (E443.F4411.commutator_eq_top_of_perfect (B0grp_perfect hF)) hcard e hS' hnab
 
 theorem pCore_B0grp (hF : J4Facts) : CFSG.pCore 2 ↥B0grp = Qgrp.subgroupOf B0grp := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Finite J := Nat.finite_of_card_ne_zero (by rw [card_J hF]; norm_num)
+  have : Finite J := Nat.finite_of_card_ne_zero (by rw [J4Facts.cardJ hF]; norm_num)
   have hQn := normal_Qgrp hF
   have hhat := isHat_quot_Qgrp hF
   have hQ2 : IsPGroup 2 ↥(Qgrp.subgroupOf B0grp) := IsPGroup.of_card (by
@@ -121,7 +123,7 @@ theorem not_B0grp_le_Hj (hF : J4Facts) : ¬ B0grp ≤ Hj := by
   norm_num at h1
 
 theorem sup_B0grp_eq_top (hF : J4Facts) : Hj ⊔ B0grp = ⊤ :=
-  (isCoatom_Hj hF).2 _ (lt_of_le_of_ne le_sup_left fun h =>
+  (J4Facts.coatom hF).2 _ (lt_of_le_of_ne le_sup_left fun h =>
     not_B0grp_le_Hj hF (h ▸ le_sup_right))
 
 end CFSG.Quasithin.H13.Ch4.G443J4.JM

@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Wreathed.CentralizerFusion
 public import CFSG.CharacterTheory.Semidihedral.CentralQuotients
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -504,7 +505,7 @@ theorem original_a_mem_center (m : ℕ) :
   intro g
   obtain ⟨⟨a, b, c⟩, rfl⟩ := (coordinateEquiv m).symm.surjective g
   change element m a b c * element m 1 1 0 = element m 1 1 0 * element m a b c
-  rcases swap_exponent_cases c with rfl | rfl
+  rcases zmod2_cases c with rfl | rfl
   · rw [element_base_mul, element_base_mul]
     congr 1 <;> abel
   · rw [element_swap_mul, element_base_mul, add_zero]

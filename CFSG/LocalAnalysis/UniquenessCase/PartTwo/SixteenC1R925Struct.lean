@@ -5,7 +5,6 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Fourteen3a
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22uc
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P20d
 public import CFSG.LocalAnalysis.UniquenessCase.UCFront08
-public import Certificates.Certificate2012
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TwelveLeU42O8U42
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.OutU42Aut
 public import CFSG.Adapters.LieModelSimple
@@ -16,7 +15,6 @@ public import CFSG.Adapters.StatedClassicalSmallOrders
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
 public import CFSG.ClassicalInvolution.QuaternionStructure
 public import CFSG.ClassicalInvolution.WeakCT.Main
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Statements
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Defs
@@ -47,7 +45,6 @@ public import CFSG.LocalAnalysis.SeitzReduction.F4PilotFieldNeighbourFix
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotFieldNeighbourLift
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotInnerField
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveWSmall
-public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveWSylow
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotSwapFactorNormalGraph
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotTwistedFusion
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneBranches
@@ -68,6 +65,9 @@ public import CFSG.RankThree.Chevalley.SteinbergCEF4EvenQPlusWeyl
 public import CFSG.RankThree.Chevalley.SteinbergCFEvenF4PointwiseInner
 public import CFSG.RankThree.Classical.SteinbergBJSymplecticSquareZeroCentralizer
 public import CFSG.RankThree.PartTwo.Census.Classical.EvenUnitary
+import CFSG.Shared.LocalAnalysis.PreuniquenessRankFour.SamePrimeAction
+import CFSG.Shared.LocalAnalysis.RankThreeTheoremC.AGL81TwelveLeU42O8U42
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -78,37 +78,12 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem r925_three_le_pRank_bar2 {X : Type} [Group X] [Finite X] (h : IsU4 X 1) :
-    3 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup X) := by
-  obtain ⟨F, hF, hFcard⟩ :=
-    CFSG.LocalAnalysis.RankThreeTheoremC.TwelveLe.U42O8.UFourTwo.exists_isElemAbelian_card_27 h
-  exact CFSG.SectionRank.le_pRank (by norm_num : 1 < 3) (le_top : F ≤ ⊤) hF (k := 3)
-    (by rw [hFcard]; norm_num)
-
-private theorem r925_pCore_two_not_dvd_three (L : Subgroup G) :
-    ¬ 3 ∣ Nat.card (pCoreOf 2 L) := by
-  intro h
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_card).1 (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L)
-  rw [hk] at h
-  have h2 : 3 ∣ 2 := Nat.prime_three.dvd_of_dvd_pow h
-  norm_num at h2
-
-private theorem r925_pCore_not_dvd_three (L : Subgroup G) :
-    ¬ 3 ∣ Nat.card (CFSG.pCore 2 ↥L) := by
-  intro h
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_card).1 (CFSG.pCore_isPGroup (G := ↥L) (p := 2))
-  rw [hk] at h
-  have h2 : 3 ∣ 2 := Nat.prime_three.dvd_of_dvd_pow h
-  norm_num at h2
-
 private theorem r925_three_le_pRank_L {L : Subgroup G} (hU : IsU4 (Bar2 L) 1) :
     3 ≤ CFSG.Open.pRank 3 L := by
-  have hbar := r925_three_le_pRank_bar2 hU
+  have hbar := s16k_pRank_u42_top hU
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hq := CFSG.SectionRank.pRank_quotient_eq (G := ↥L) (p := 3) (N := CFSG.pCore 2 ↥L)
-    (r925_pCore_not_dvd_three L)
+    (RankThree.PartTwo.Sec19.Step1919EndProof.not_three_dvd_card_pCore L)
   calc 3 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup (Bar2 L)) := hbar
     _ = CFSG.Open.pRank 3 (⊤ : Subgroup ↥L) := hq
     _ = CFSG.Open.pRank 3 L := (CFSG.SectionRank.pRank_eq_pRank_top_subgroup L).symm
@@ -134,35 +109,6 @@ private theorem r925_center_bar2_eq_bot {L : Subgroup G} (hU : IsU4 (Bar2 L) 1) 
     · rw [← h1] at hprime
       norm_num at hprime
 
-omit [Finite G] in
-private theorem r925_commutator_zpowers_le_of_mem {A N : Subgroup G} {y : G}
-    (hyN : y ∈ Subgroup.normalizer (N : Set G)) (hAy : ∀ a ∈ A, ⁅a, y⁆ ∈ N) :
-    ⁅A, Subgroup.zpowers y⁆ ≤ N := by
-  have hcyN : Subgroup.closure {y} ≤ Subgroup.normalizer (N : Set G) := by
-    rw [← Subgroup.zpowers_eq_closure]
-    exact Subgroup.zpowers_le.mpr hyN
-  rw [Subgroup.commutator_le]
-  intro a ha z hz
-  rw [Subgroup.zpowers_eq_closure] at hz
-  have hpred : ∀ w ∈ Subgroup.closure {y}, ⁅a, w⁆ ∈ N := by
-    intro w hw
-    induction hw using Subgroup.closure_induction with
-    | mem u hu =>
-      rw [show u = y from Set.mem_singleton_iff.mp hu]
-      exact hAy a ha
-    | one => simp
-    | mul u v hu hv ihu ihv =>
-      rw [commutatorElement_mul_right_eq_mul_conj,
-        show ⁅a, u⁆ * u * ⁅a, v⁆ * u⁻¹ = ⁅a, u⁆ * (u * ⁅a, v⁆ * u⁻¹) by group]
-      exact N.mul_mem ihu ((Subgroup.mem_normalizer_iff.mp (hcyN hu) ⁅a, v⁆).mp ihv)
-    | inv u hu ihu =>
-      have h1 : ⁅u, a⁆ = ⁅a, u⁆⁻¹ := by rw [commutatorElement_inv]
-      rw [commutatorElement_inv_right, h1]
-      simpa only [inv_inv] using
-        (Subgroup.mem_normalizer_iff.mp
-          ((Subgroup.normalizer (N : Set G)).inv_mem (hcyN hu)) ⁅a, u⁆⁻¹).mp (N.inv_mem ihu)
-  exact hpred z hz
-
 theorem r925_centOverO2_orderOf (D : Data G) {L : Subgroup G} (hL : L ∈ calC D.M)
     (hU : IsU4 (Bar2 L) 1) (h3 : CFSG.Open.pRank 3 D.M = 3) :
     ∀ x ∈ F08.CentOverO2 D.M L, ¬ 3 ∣ orderOf x := by
@@ -174,7 +120,7 @@ theorem r925_centOverO2_orderOf (D : Data G) {L : Subgroup G} (hL : L ∈ calC D
   obtain ⟨y, hyord⟩ := exists_prime_orderOf_dvd_card' (G := F08.CentOverO2 D.M L) 3 hC3
   have hyC : (y : G) ∈ F08.CentOverO2 D.M L := y.2
   have hyordG : orderOf (y : G) = 3 := (Subgroup.orderOf_coe y).trans hyord
-  obtain ⟨hyM, hyl⟩ := mem_centOverO2_iff.mp hyC
+  obtain ⟨hyM, hyl⟩ := Inputs1719.UC410.mem_centOverO2_iff_uc410.mp hyC
   have hy_norm_L : (y : G) ∈ Subgroup.normalizer (L : Set G) := by
     rw [Subgroup.mem_normalizer_iff_map_conj_eq]
     refine Subgroup.eq_of_le_of_card_ge ?_ ?_
@@ -186,9 +132,9 @@ theorem r925_centOverO2_orderOf (D : Data G) {L : Subgroup G} (hL : L ∈ calC D
       exact L.mul_mem (CFSG.LieType.BorelTits.pCoreOf_le 2 L hmem) hl
     · rw [Subgroup.card_map_of_injective (MulAut.conj (y : G)).injective]
   have hy_norm_N : (y : G) ∈ Subgroup.normalizer (pCoreOf 2 L : Set G) :=
-    UC6S846.normalizer_le_normalizer_pCoreOf L hy_norm_L
+    RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf L hy_norm_L
   have hcomm : ⁅L, Subgroup.zpowers (y : G)⁆ ≤ pCoreOf 2 L :=
-    r925_commutator_zpowers_le_of_mem hy_norm_N (fun l hl => by
+    ggQ2x_commutator_zpowers_le hy_norm_N (fun l hl => by
       have h := hyl l hl
       have hinv : ((y : G) * l * (y : G)⁻¹ * l⁻¹)⁻¹ ∈ pCoreOf 2 L :=
         (pCoreOf 2 L).inv_mem h
@@ -215,7 +161,7 @@ theorem r925_centOverO2_orderOf (D : Data G) {L : Subgroup G} (hL : L ∈ calC D
       have hcoe : (Subgroup.normalizerMonoidHom L ⟨(y : G), hy_norm_L⟩ l : ↥L) =
           (⟨(y : G), hyL⟩ : ↥L) * l * (⟨(y : G), hyL⟩ : ↥L)⁻¹ := by
         apply Subtype.ext
-        rw [UC6S846.rhoL_mk_coe]
+        rw [actN_mk_coe]
         simp
       rw [hcoe] at h1
       have h3 : QuotientGroup.mk' (CFSG.pCore 2 ↥L) ((⟨(y : G), hyL⟩ : ↥L) * l) =
@@ -244,7 +190,7 @@ theorem r925_centOverO2_orderOf (D : Data G) {L : Subgroup G} (hL : L ∈ calC D
         ((Subgroup.orderOf_coe (⟨(y : G), hyL⟩ : ↥L)).symm).trans hyordG
       rw [← hord]
       exact Subgroup.orderOf_dvd_natCard (CFSG.pCore 2 ↥L) hmem
-    exact r925_pCore_not_dvd_three L h3dvd
+    exact RankThree.PartTwo.Sec19.Step1919EndProof.not_three_dvd_card_pCore L h3dvd
   have hy3 : (y : G) ^ 3 = 1 := by rw [← hyordG]; exact pow_orderOf_eq_one _
   have hzpel : IsElemAbelian 3 (Subgroup.zpowers (y : G)) := by
     refine ⟨inferInstance, fun z hz => ?_⟩
@@ -255,9 +201,9 @@ theorem r925_centOverO2_orderOf (D : Data G) {L : Subgroup G} (hL : L ∈ calC D
       (p := 3) (q := 3) (X := L) (N := pCoreOf 2 L) (R := Subgroup.zpowers (y : G))
       (CFSG.LieType.BorelTits.pCoreOf_le 2 L) (Subgroup.zpowers_le.mpr hy_norm_L)
       (Subgroup.zpowers_le.mpr hy_norm_N) hzpel.isPGroup
-      (r925_pCore_two_not_dvd_three L) hcomm (r925_pCore_two_not_dvd_three L)
+      (GLTheoremB.MovingAround.Claims126b.not_three_dvd_pCoreOf_two L) hcomm (GLTheoremB.MovingAround.Claims126b.not_three_dvd_pCoreOf_two L)
   have hSrank : CFSG.Open.pRank 3 S = CFSG.Open.pRank 3 L :=
-    CFSG.LocalAnalysis.RankThreeTheoremC.pRank_eq_of_isSylowOf3 Nat.prime_three hSyl
+    RankFourTheoremC.pRank_eq_of_isSylowOf Nat.prime_three hSyl
   have hcard1 : Nat.card (S ⊓ Subgroup.zpowers (y : G) : Subgroup G) = 1 := by
     have hdvd : Nat.card (S ⊓ Subgroup.zpowers (y : G) : Subgroup G) ∣ 3 := by
       have h : Nat.card (S ⊓ Subgroup.zpowers (y : G) : Subgroup G) ∣
@@ -303,7 +249,7 @@ theorem r925_calC_normal (D : Data G) {L : Subgroup G} (hL : L ∈ calC D.M)
     fun x hx => (Subgroup.mem_inf.mp (calC_commutator_le_of_ne hL hK hne hx)).1
   have hKcent : uniqueFourConj m L ≤ F08.CentOverO2 D.M L := by
     intro k hk
-    rw [mem_centOverO2_iff]
+    rw [Inputs1719.UC410.mem_centOverO2_iff_uc410]
     refine ⟨hK.1.le hk, fun l hl => ?_⟩
     have hmem : ⁅k, l⁆ ∈ ⁅uniqueFourConj m L, L⁆ :=
       Subgroup.commutator_mem_commutator hk hl
@@ -338,7 +284,7 @@ theorem r925_exists_normal_quot (D : Data G) {L : Subgroup G}
     (UC6S846.rhoL L).comp (Subgroup.inclusion hMN)
   refine ⟨ρ.ker, inferInstance, ?_, ?_⟩
   · intro x hx
-    rw [mem_centOverO2_iff]
+    rw [Inputs1719.UC410.mem_centOverO2_iff_uc410]
     refine ⟨x.2, fun l hl => ?_⟩
     have hx1 : UC6S846.rhoL L (Subgroup.inclusion hMN x) = 1 := by
       have := MonoidHom.mem_ker.mp hx

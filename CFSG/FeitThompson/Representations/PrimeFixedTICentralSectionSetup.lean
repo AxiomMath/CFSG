@@ -4,6 +4,9 @@ public import Mathlib.GroupTheory.Nilpotent
 import CFSG.FeitThompson.Foundations.ProductSubgroupsCardinality
 import CFSG.FeitThompson.Foundations.PGroupNilpotent
 import CFSG.FeitThompson.Foundations.NonabelianPGroupInvariantCentralDerived
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Coset.Card
 
 open Subgroup Pointwise
 
@@ -24,23 +27,6 @@ theorem le_of_natCard_prime_of_inf_ne_bot {S : Subgroup G} (hp : (Nat.card Q).Pr
     have h2 := disjoint_iff.mp (Subgroup.subgroupOf_eq_bot.mp hb)
     rwa [inf_right_comm, inf_idem] at h2
   · exact (Subgroup.subgroupOf_eq_top.mp ht).trans inf_le_right
-
-theorem conj_mem_inf_centralizer_of_mem_normalizer {g : G}
-    (hg : g ∈ normalizer (P : Set G)) {z : G} (hz : z ∈ P ⊓ centralizer (P : Set G)) :
-    g * z * g⁻¹ ∈ P ⊓ centralizer (P : Set G) := by
-  refine ⟨(Subgroup.mem_normalizer_iff.1 hg z).1 hz.1, mem_centralizer_iff.mpr fun x hx => ?_⟩
-  have hx' : g⁻¹ * x * g ∈ P := (Subgroup.mem_normalizer_iff''.1 hg x).1 hx
-  have hcomm := mem_centralizer_iff.1 hz.2 _ hx'
-  calc x * (g * z * g⁻¹) = g * ((g⁻¹ * x * g) * z) * g⁻¹ := by group
-    _ = g * (z * (g⁻¹ * x * g)) * g⁻¹ := by rw [hcomm]
-    _ = (g * z * g⁻¹) * x := by group
-
-theorem conj_mem_commutator_of_mem_normalizer {g : G}
-    (hg : g ∈ normalizer (P : Set G)) {z : G} (hz : z ∈ ⁅P, P⁆) : g * z * g⁻¹ ∈ ⁅P, P⁆ := by
-  have hP : P.map (MulAut.conj g : G →* G) = P := Subgroup.mem_normalizer_iff_map_conj_eq.1 hg
-  have hmap : (⁅P, P⁆).map (MulAut.conj g : G →* G) = ⁅P, P⁆ := by
-    rw [Subgroup.map_commutator, hP]
-  exact hmap ▸ ⟨z, hz, rfl⟩
 
 open Classical in
 noncomputable def centralSection (P Q : Subgroup G) : Subgroup G :=
@@ -91,7 +77,7 @@ theorem not_dvd_natCard_right : ¬ p ∣ Nat.card E := by
   exact dvd_pow_self p (Nat.one_le_iff_ne_zero.mp h.one_le_exponent)
 
 theorem natCard_middle : Nat.card L = Nat.card P * Nat.card E := by
-  have h2 := natCard_mul_mul_natCard_inf P E
+  have h2 := card_setMul_mul_card_inf P E
   rw [h.coe_mul_coe, h.inf_eq_bot] at h2
   simpa using h2
 
@@ -124,7 +110,7 @@ theorem natCard_eq_pow_factorization : Nat.card P = p ^ (Nat.card G).factorizati
     have hlt := Group.normalizerCondition_of_isNilpotent (P.subgroupOf (R : Subgroup G))
       (lt_top_iff_ne_top.mpr hne)
     rw [← Subgroup.subgroupOf_normalizer_eq hPR, h.normalizer_eq] at hlt
-    obtain ⟨x, hxL, hxP⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+    obtain ⟨x, hxL, hxP⟩ := _root_.exists_mem_notMem_of_lt hlt
     exact hxP (Subgroup.mem_subgroupOf.mpr (hPeq ▸ ⟨x.2, Subgroup.mem_subgroupOf.mp hxL⟩))
   have hPR' : P = (R : Subgroup G) := le_antisymm hPR (Subgroup.subgroupOf_eq_top.mp htop)
   rw [hPR', R.card_eq_multiplicity]

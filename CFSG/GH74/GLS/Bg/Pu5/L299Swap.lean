@@ -20,36 +20,12 @@ theorem cSec_cmap_eq (K : Subgroup G) (c : G) : cSec (cmap c K) = cmap c (cSec K
   apply le_antisymm
   · intro x hx
     rw [mem_cmap]
-    have h := conj_mem_cSec_cmap hx c⁻¹
+    have h := IVK.Lifted.mem_cSec_cmap hx c⁻¹
     rw [cmap_inv_cancel] at h
     simpa using h
   · intro x hx
     obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.1 hx
-    exact conj_mem_cSec_cmap hy c
-
-theorem isSylowOf_cmap {P K : Subgroup G} (h : IsSylowOf 2 P K) (c : G) :
-    IsSylowOf 2 (cmap c P) (cmap c K) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [isSylowOf_iff] at h ⊢
-  obtain ⟨hle, hp, hidx⟩ := h
-  refine ⟨Subgroup.map_mono hle, ?_, ?_⟩
-  · exact hp.of_equiv
-      (Subgroup.equivMapOfInjective P (MulAut.conj c).toMonoidHom (MulAut.conj c).injective)
-  · have := Subgroup.relIndex_map_map_of_injective (f := (MulAut.conj c).toMonoidHom) P K
-      (MulAut.conj c).injective
-    show ¬ 2 ∣ (P.map (MulAut.conj c).toMonoidHom).relIndex (K.map (MulAut.conj c).toMonoidHom)
-    rw [this]
-    exact hidx
-
-theorem exists_mulEquiv_of_isSylowOf_two {Y P Q : Subgroup G} (hP : IsSylowOf 2 P Y)
-    (hQ : IsSylowOf 2 Q Y) : Nonempty (↥P ≃* ↥Q) := by
-  obtain ⟨P', rfl⟩ := hP
-  obtain ⟨e⟩ := exists_mulEquiv_of_isSylowOf hQ P'
-  exact ⟨(Subgroup.equivMapOfInjective _ Y.subtype Y.subtype_injective).symm.trans e⟩
-
-theorem isRigidRankOneComp_conj {z : G} {K : Subgroup G} (h : IsRigidRankOneComp z K) (c : G) :
-    IsRigidRankOneComp (c * z * c⁻¹) (cmap c K) :=
-  ⟨isPRigid_cmap h.1 c, by rw [pRank_cmap]; exact h.2⟩
+    exact IVK.Lifted.mem_cSec_cmap hy c
 
 theorem cfg_swap_data (h44 : II4_44) (hquat : II4_4_quat) (h293 : L293) {z t : G} {S : Subgroup G}
     (hC : Cfg G z t S) (hcard : Set.ncard {K : Subgroup G | IsRigidRankOneComp z K} = 1) :
@@ -69,13 +45,13 @@ theorem cfg_swap_data (h44 : II4_44) (hquat : II4_4_quat) (h293 : L293) {z t : G
     rw [ha] at this
     exact this
   have hcaK : IsRigidRankOneComp t (cmap c a) := by
-    have := isRigidRankOneComp_conj haK c
+    have := Iii2.isRigidRankOneComp_conj haK c
     rwa [hc] at this
   have hset : {K' : Subgroup G | IsRigidRankOneComp t K'} = {cmap c a} := by
     ext K'
     constructor
     · intro hK'
-      have h1 := isRigidRankOneComp_conj hK' c⁻¹
+      have h1 := Iii2.isRigidRankOneComp_conj hK' c⁻¹
       have e1 : c⁻¹ * t * c⁻¹⁻¹ = z := by rw [← hc]; group
       rw [e1] at h1
       have h2 := hunique _ h1
@@ -101,7 +77,7 @@ theorem cfg_swap_data (h44 : II4_44) (hquat : II4_4_quat) (h293 : L293) {z t : G
     subst hKa
     have hQc := isSylowOf_cmap hQ c
     rw [← cSec_cmap_eq, ← hK'a] at hQc
-    obtain ⟨e1⟩ := exists_mulEquiv_of_isSylowOf_two hQc hQ'
+    obtain ⟨e1⟩ := C3.Layer1.P34Real.exists_equiv_of_isSylowOf hQc hQ'
     exact ⟨(Subgroup.equivMapOfInjective (S ⊓ cSec K) (MulAut.conj c).toMonoidHom
       (MulAut.conj c).injective).trans e1⟩
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Certificates.Kernel.J4Hub.BlockSound
 import all CFSG.Certificates.Kernel.Spor.OrdSound
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -183,7 +184,7 @@ theorem flag_mat (hc : constsOK p w S d T L H CM RM ONE LV HV = true) {M : Nat}
       have : d * i.val + d ≤ d * d := by rw [← Nat.mul_succ]; exact Nat.mul_le_mul_left _ this
       omega
     obtain ⟨e1, e2'⟩ : (d * i.val + i.val) / d = i.val ∧ (d * i.val + i.val) % d = i.val :=
-      dm_eq i.isLt
+      Ord.dm_eq i.isLt
     have hl := lane_of_fld hF (s := d * i.val + i.val) (by
       simp only [ht, ↓reduceIte, e1, e2']
       exact Nat.lt_of_le_of_lt Nat.and_le_right (by simp))
@@ -207,9 +208,9 @@ theorem sylowFlag_sound' (hc : constsOK p w S d T L H CM RM ONE LV HV = true) (h
   have : Fact p.Prime := ⟨hp⟩
   have := finite_GL (d := d) hp.two_le
   obtain ⟨hO1, hO2⟩ := CFSG.KS.Ord.one_sound hc
-  obtain ⟨hUP, hf⟩ := andT' hfl
-  obtain ⟨hCm, hf⟩ := andT' hf
-  obtain ⟨hCi, hCC⟩ := andT' hf
+  obtain ⟨hUP, hf⟩ := Mat3.andB_true3 hfl
+  obtain ⟨hCm, hf⟩ := Mat3.andB_true3 hf
+  obtain ⟨hCi, hCC⟩ := Mat3.andB_true3 hf
   have hUP' : UP = upMask w S d := Nat.eq_of_beq_eq_true hUP
   subst hUP'
   have cCm : Canon p d w Cm := by subst hnb; exact validM_canon hc hCm
@@ -222,13 +223,13 @@ theorem sylowFlag_sound' (hc : constsOK p w S d T L H CM RM ONE LV HV = true) (h
     refine (Subgroup.closure_le U).2 ?_
     rintro g ⟨k, -, hk, eg⟩
     obtain ⟨cpc, -⟩ := pc_reg hnb hc hR hpr hk
-    have hk' := rec_and' (f := fun k => Bool.rec (motive := fun _ => Bool) true
+    have hk' := Ord.rec_and (f := fun k => Bool.rec (motive := fun _ => Bool) true
       ((fun M => andB (Nat.beq (Nat.land M (upMask w S d)) (nat_lit 0))
         (Nat.beq (Nat.land M (Nat.mul ONE (Nat.sub (Nat.shiftLeft (nat_lit 1) w) (nat_lit 1)))) ONE))
         (mulR p w S d T L H CM RM (mulR p w S d T L H CM RM Cm (RB (at16 PR k))) Ci))
       (Nat.ble 0 k)) n hun k hk
     rw [Nat.ble_eq_true_of_le (Nat.zero_le k)] at hk'
-    obtain ⟨h1, h2⟩ := andT' hk'
+    obtain ⟨h1, h2⟩ := Mat3.andB_true3 hk'
     obtain ⟨c1, e1⟩ := mulR_sound hc cCm cpc
     obtain ⟨c2, e2⟩ := mulR_sound hc c1 cCi
     have hLU := flag_mat hc c2 (Nat.eq_of_beq_eq_true h1) (Nat.eq_of_beq_eq_true h2)

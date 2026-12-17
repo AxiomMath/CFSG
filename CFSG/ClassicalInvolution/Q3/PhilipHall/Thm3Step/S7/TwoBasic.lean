@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Thm3Step.S7.Orbit
 import CFSG.ClassicalInvolution.Q3.PhilipHall.Thm3Step.Sub
 import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThinPf19Sec6Lift
+import CFSG.Mathlib.RingTheory.Extension.Presentation.Submersive
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -21,27 +23,6 @@ section TypeR
 
 variable {G : Type} [Group G] [Finite G] {Ψ : Set (Subgroup G)}
 
-theorem mul_self_eq_one_of_central_q8 (a : QuaternionGroup 2) (ha : ∀ b, a * b = b * a) :
-    a * a = 1 := by
-  revert a
-  decide
-
-theorem not_isPGroup_two_sl23 : ¬ IsPGroup 2 SL(2, ZMod 3) := by
-  intro h
-  obtain ⟨g, hg3, hg1⟩ : ∃ g : SL(2, ZMod 3), g ^ 3 = 1 ∧ g ≠ 1 := by decide
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have ho : orderOf g = 3 := orderOf_eq_prime hg3 hg1
-  obtain ⟨k, hk⟩ := h g
-  have h3 : 3 ∣ 2 ^ k := ho ▸ orderOf_dvd_of_pow_eq_one hk
-  exact absurd (Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3) (by norm_num)
-
-theorem closure_twoElements_eq (hΨ : TypeRHyp Ψ) {J : Subgroup G} (hJ : J ∈ Ψ) :
-    Subgroup.closure {x : G | x ∈ J ∧ IsPGroup 2 (Subgroup.zpowers x)} = J := by
-  rcases hΨ.hyp.omega2 J hJ with h | h
-  · exact h
-  · obtain ⟨e⟩ := h
-    exact absurd ((hΨ.twoGroup J hJ).of_equiv e) not_isPGroup_two_sl23
-
 theorem eq_one_or_eq_of_central (hΨ : TypeRHyp Ψ) {J : Subgroup G} (hJ : J ∈ Ψ) {z : G}
     (hz : IsUniqueInvolution J z) {v : G} (hvJ : v ∈ J) (hv2 : IsPGroup 2 (Subgroup.zpowers v))
     (hvc : ∀ w ∈ J, v * w = w * v) : v = 1 ∨ v = z := by
@@ -55,7 +36,7 @@ theorem eq_one_or_eq_of_central (hΨ : TypeRHyp Ψ) {J : Subgroup G} (hJ : J ∈
     rw [← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext (hvc b' (hP.1 b'.2))
-  have h1 := mul_self_eq_one_of_central_q8 _ hc
+  have h1 := q8_center_sq _ hc
   rw [← map_mul, ← map_one e] at h1
   have h2 : v * v = 1 := congrArg Subtype.val (e.injective h1)
   exact hz.unique v hvJ h2
@@ -74,8 +55,8 @@ theorem conjSub_le_normalizer (hΨ : TypeRHyp Ψ) {K : Subgroup G} (hK : K ∈ �
     have := hz.conj c
     rwa [hcz] at this
   have hJC : conjSub c K ≤ Subgroup.centralizer ({z} : Set G) :=
-    le_centralizer_of_isUniqueInvolution hzJ
-  rw [← closure_twoElements_eq hΨ hJ, Subgroup.closure_le]
+    Frame.le_centralizer_of_unique hzJ
+  rw [← Frame.Thm3Quot.closure_twoElts_eq_of_typeRHyp hΨ hJ, Subgroup.closure_le]
   rintro v ⟨hvJ, hv2⟩
   by_cases hvc : ∀ w ∈ conjSub c K, v * w = w * v
   · rcases eq_one_or_eq_of_central hΨ hJ hzJ hvJ hv2 hvc with rfl | rfl
@@ -89,7 +70,7 @@ theorem oddCoreOf_le_oddCoreOf_centralizer (hΨ : TypeRHyp Ψ) {K : Subgroup G} 
     oddCoreOf K ≤ oddCoreOf (Subgroup.centralizer ({z} : Set G)) := by
   set C := Subgroup.centralizer ({z} : Set G) with hC
   set N := omegaGen (lOrbit C K) with hN
-  have hKC : K ≤ C := le_centralizer_of_isUniqueInvolution hz
+  have hKC : K ≤ C := Frame.le_centralizer_of_unique hz
   have hNK : N ≤ Subgroup.normalizer (K : Set G) := by
     refine iSup₂_le fun J hJ => ?_
     obtain ⟨c, hc, rfl⟩ := hJ
@@ -132,7 +113,7 @@ theorem card_eq_eight_of_q8 {T : Type} [Group T] (e : T ≃* QuaternionGroup 2) 
 
 theorem typeRHyp_conjClass_subgroupOf (hΨ : TypeRHyp Ψ) {M X : Subgroup G} (hM : M ∈ Ψ)
     (hMX : M ≤ X) : TypeRHyp (CoreAssembly.conjClass (M.subgroupOf X)) := by
-  refine typeRHyp_of_subset (hΨ.restrict X) ?_ (TL4.conjInvariant_conjClass _)
+  refine typeRHyp_of_subset (hΨ.restrict X) ?_ (Asc77.conjInvariant_conjClass _)
   rintro _ ⟨x, rfl⟩
   refine ⟨conjSub (x : G) M, hΨ.hyp.conjInvariant _ M hM, ?_, (conjSub_subgroupOf X x M)⟩
   have := conjSub_mono (n := (x : G)) hMX
@@ -187,7 +168,7 @@ theorem card_eq_eight_of_le (hΨ : TypeRHyp Ψ) {K Λ : Subgroup G} (hK : K ∈ 
         Q3T6.classicalInvolutionOddCore_sl2Three
     have h2 : IsPGroup 2 ↥K := (hΨ.twoGroup K hK).of_equiv
       ((QuotientGroup.quotientMulEquivOfEq hO).trans QuotientGroup.quotientBot)
-    exact not_isPGroup_two_sl23 (h2.of_equiv e)
+    exact not_isPGroup_sl2_three (h2.of_equiv e)
 
 theorem eq_of_card_eight {Λ A B : Subgroup G} (e : ↥Λ ≃* SL(2, ZMod 3)) (hA : A ≤ Λ) (hB : B ≤ Λ)
     (hA8 : Nat.card A = 8) (hB8 : Nat.card B = 8) : A = B := by

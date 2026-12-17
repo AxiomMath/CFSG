@@ -2,9 +2,7 @@ module
 
 public import CFSG.Sporadic.HNOddCore.RAction
 public import Certificates.Certificate2096
-public import Certificates.Certificate2099
 public import Certificates.Certificate2100
-public import Certificates.Certificate2102
 public import Certificates.Certificate2104
 public import Certificates.Certificate2107
 
@@ -135,12 +133,6 @@ theorem thetaJ_mul
   rw [← Subgroup.coe_mul, ← map_mul]
   rfl
 
-theorem thetaJ_conjC
-    (b : JH) (hb : b ∈ HJ) :
-    (thetaJ ⟨conjC b, conjC_mem_HJ hb⟩ : Perm (Fin 12)) =
-      swap 0 1 * (thetaJ ⟨b, hb⟩ : Perm (Fin 12)) * swap 0 1 :=
-  thetaJ_conjCH ⟨b, hb⟩
-
 theorem thetaJ_one :
     (thetaJ ⟨1, one_mem _⟩ : Perm (Fin 12)) = 1 := by
   rw [show (⟨1, one_mem _⟩ : HJ) = 1 from rfl, map_one, Subgroup.coe_one]
@@ -157,13 +149,13 @@ theorem thetaFn_mul
       thetaFn_jR_mul_cR hb, thetaJ_mul, mul_assoc]
   · have hcb := conjC_mem_HJ hb
     rw [mul_assoc, cR_mul_jR, ← mul_assoc, ← map_mul, thetaFn_jR_mul_cR (mul_mem ha hcb),
-      thetaFn_jR_mul_cR ha, thetaFn_jR hb, thetaJ_mul a (conjC b) ha hcb, thetaJ_conjC b hb]
+      thetaFn_jR_mul_cR ha, thetaFn_jR hb, thetaJ_mul a (conjC b) ha hcb, HNSchreier.theta_conjC b hb]
     simp only [mul_assoc, swap01_mul_self, mul_one]
   · have hcb := conjC_mem_HJ hb
     rw [show jR a * cR * (jR b * cR) = jR (a * conjC b) by
       rw [← mul_assoc, mul_assoc (jR a), cR_mul_jR, map_mul, ← mul_assoc, mul_assoc _ cR,
         cR_mul_self, mul_one], thetaFn_jR (mul_mem ha hcb), thetaFn_jR_mul_cR ha,
-      thetaFn_jR_mul_cR hb, thetaJ_mul a (conjC b) ha hcb, thetaJ_conjC b hb]
+      thetaFn_jR_mul_cR hb, thetaJ_mul a (conjC b) ha hcb, HNSchreier.theta_conjC b hb]
     simp only [mul_assoc]
 
 @[expose] def thetaRHom :
@@ -188,8 +180,6 @@ theorem thetaRHom_cR :
   rw [thetaRHom_apply, Subtype.coe_mk, ← one_mul cR, ← map_one jR, thetaFn_jR_mul_cR (one_mem _),
     thetaJ_one, one_mul]
 
-theorem swap01_not_mem : swap (0 : Fin 12) 1 ∉ alternatingGroup (Fin 12) := tau_not_mem
-
 theorem thetaRHom_injective :
     Function.Injective thetaRHom := by
   rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
@@ -209,7 +199,7 @@ theorem thetaRHom_injective :
     have h3 : (thetaJ ⟨a, ha⟩ : Perm (Fin 12)) = swap 0 1 := by
       rw [← mul_one (thetaJ ⟨a, ha⟩ : Perm (Fin 12)), ← swap01_mul_self, ← mul_assoc, hk,
         one_mul]
-    exact swap01_not_mem (h3 ▸ (thetaJ ⟨a, ha⟩).2)
+    exact CFSG.Sporadic.HNSchreier.tau_not_mem (h3 ▸ (thetaJ ⟨a, ha⟩).2)
 
 theorem alt_le_range :
     alternatingGroup (Fin 12) ≤ thetaRHom.range := by

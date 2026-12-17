@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.BoundedTIHullInduction
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -10,14 +12,6 @@ open CFSG.Open CFSG.BenderSuzuki
 open CFSG.BenderSuzuki.PFchapter1section1
 
 universe u
-
-theorem shult_nonabelian_simple_center_eq_bot {Y : Type u} [Group Y]
-    [IsSimpleGroup Y] (hnonab : ∃ a b : Y, a * b ≠ b * a) :
-    Subgroup.center Y = ⊥ := by
-  rcases (inferInstance : (Subgroup.center Y).Normal).eq_bot_or_eq_top with hbot | htop
-  · exact hbot
-  · obtain ⟨a, b, hab⟩ := hnonab
-    exact (hab ((Subgroup.center_eq_top_iff.mp htop).is_comm.comm a b)).elim
 
 theorem shult_simple_model_of_top_center_quotient {Y : Type u} [Group Y]
     [IsSimpleGroup Y] (hnonab : ∃ a b : Y, a * b ≠ b * a)
@@ -30,7 +24,7 @@ theorem shult_simple_model_of_top_center_quotient {Y : Type u} [Group Y]
       ext x
       rfl
     rw [hhom]
-    rw [Subgroup.map_center_eq, shult_nonabelian_simple_center_eq_bot hnonab]
+    rw [Subgroup.map_center_eq, GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnonab]
   let q : ((⊤ : Subgroup Y) ⧸ Subgroup.center (⊤ : Subgroup Y)) ≃* (Y ⧸ ⊥) :=
     QuotientGroup.congr (Subgroup.center (⊤ : Subgroup Y)) ⊥ e hcenter
   exact rankOneModel_of_equiv (q.trans QuotientGroup.quotientBot).symm hmodel

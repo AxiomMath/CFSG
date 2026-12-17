@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.I1431YU4Res
 public import CFSG.RankThree.PartTwo.Sec8.Item82ProofPSL3
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.I1431YU4Ord
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -14,29 +16,12 @@ open Matrix CFSG.LocalAnalysis.ComponentInitial CFSG.ClassicalGroups.UnitaryFlag
   CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher CFSG.Open
 open scoped Pointwise
 
-theorem center_sl2_eq_bot {K : Type} [Field K] [CharP K 2] :
-    Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) K) = ⊥ := by
-  rw [eq_bot_iff]
-  intro A hA
-  obtain ⟨r, hr, hAeq⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hA
-  have hr2 : r ^ 2 = 1 := by simpa using hr
-  have h2 : (2 : K) = 0 := by
-    have := CharP.cast_eq_zero K 2
-    exact_mod_cast this
-  have h1 : r = 1 := by
-    have h3 : (r - 1) ^ 2 = 0 := by
-      linear_combination hr2 - r * h2 + h2
-    exact sub_eq_zero.mp ((pow_eq_zero_iff two_ne_zero).mp h3)
-  rw [Subgroup.mem_bot]
-  apply Subtype.ext
-  rw [← hAeq, h1, Matrix.SpecialLinearGroup.coe_one, map_one]
-
 theorem isCyclic_of_three_sl2 {K : Type} [Field K] [Finite K] [CharP K 2] (hK : Nat.card K = 64)
     (P : Subgroup (Matrix.SpecialLinearGroup (Fin 2) K)) (hP : IsPGroup 3 P) : IsCyclic P := by
   let π : Matrix.SpecialLinearGroup (Fin 2) K →* Matrix.ProjectiveSpecialLinearGroup (Fin 2) K :=
     QuotientGroup.mk' _
   have hπ : Function.Injective π := by
-    rw [← MonoidHom.ker_eq_bot_iff, QuotientGroup.ker_mk', center_sl2_eq_bot]
+    rw [← MonoidHom.ker_eq_bot_iff, QuotientGroup.ker_mk', center_SL2_eq_bot']
   have hPm : IsPGroup 3 (P.map π) := hP.map π
   obtain ⟨Q, hPQ⟩ := IsPGroup.exists_le_sylow (P := P.map π) hPm
   have hringChar : ringChar K ≠ 3 := by
@@ -95,12 +80,6 @@ theorem shift_mem_perp4 (h : UnitaryFieldData 2 3 K) {W : Submodule K (HypIndex 
           ((g : Matrix (HypIndex 2 0) (HypIndex 2 0) K) *ᵥ x) := by rw [hgn]
     _ = hypForm h 2 0 n x := hyp_isometry4 h g hg n x
 
-omit [CharP K 2] in
-theorem perp_eq_of_finrank_two' (h : UnitaryFieldData 2 3 K) (W : Submodule K (HypIndex 2 0 → K))
-    (hW : ∀ x ∈ W, ∀ y ∈ W, hypForm h 2 0 x y = 0) (hk : Module.finrank K W = 2) :
-    W.orthogonalBilin (hypForm h 2 0) = W :=
-  perp_eq_of_finrank_two h W hW hk
-
 theorem sq_eq_one_of_fixes (h : UnitaryFieldData 2 3 K) {W : Submodule K (HypIndex 2 0 → K)}
     (hW : ∀ x ∈ W, ∀ y ∈ W, hypForm h 2 0 x y = 0) (hk : Module.finrank K W = 2)
     {g : GL (HypIndex 2 0) K} (hg : g ∈ hypSU h 2 0) (hfix : FixesPt W g) : g ^ 2 = 1 := by
@@ -114,7 +93,7 @@ theorem sq_eq_one_of_fixes (h : UnitaryFieldData 2 3 K) {W : Submodule K (HypInd
   have hN_perp : ∀ v, N v ∈ W := by
     intro v
     have := shift_mem_perp4 h hg hfix v
-    rw [perp_eq_of_finrank_two' h W hW hk] at this
+    rw [perp_eq_of_finrank_two h W hW hk] at this
     rw [hNv]
     exact this
   have hN2 : N ^ 2 = 0 := by
@@ -266,7 +245,7 @@ theorem no_surj_line {h : UnitaryFieldData 2 3 K} {W : Submodule K (HypIndex 2 0
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   apply hT3
   intro Q
-  exact CFSG.RankThree.PartTwo.Sec8.Item82Proof.isCyclic_sylow_of_surjective
+  exact sylow_isCyclic_of_surjective
     (surj_ker_det b hK X hX T hT φ hφ)
     (fun R => three_subgroup_cyclic hW hk b hK X hX R R.isPGroup) Q
 

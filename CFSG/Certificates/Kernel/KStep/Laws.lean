@@ -4,6 +4,12 @@ public import CFSG.Certificates.Kernel.KStep.Defs
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Star_4
+import CFSG.Shared.Mathlib.Data.ZMod.Basic_2
 
 public section
 
@@ -15,16 +21,10 @@ open CFSG.KC.Benes (nxor nland nlor nshl nshr nmul nadd nsub ones_eq)
 
 namespace LawAux
 
-theorem tb_hi {x N i : ℕ} (hx : x < 2 ^ N) (hi : N ≤ i) : x.testBit i = false :=
-  Nat.testBit_lt_two_pow (lt_of_lt_of_le hx (Nat.pow_le_pow_right (by decide) hi))
-
 theorem idx_lt {np S b p : ℕ} (hb : b < np) (hp : p < S) : b * S + p < np * S := by
   have : (b + 1) * S ≤ np * S := Nat.mul_le_mul_right _ hb
   rw [Nat.succ_mul] at this
   omega
-
-theorem idx_mod {S b p : ℕ} (hp : p < S) : (b * S + p) % S = p := by
-  rw [Nat.mul_comm, Nat.mul_add_mod, Nat.mod_eq_of_lt hp]
 
 theorem idx_dec {np S i : ℕ} (hi : i < np * S) :
     i / S < np ∧ i % S < S ∧ i = i / S * S + i % S := by
@@ -67,7 +67,7 @@ theorem rep_of_law {np : ℕ} {O : POps} (hO : PLaw np O) {S m : ℕ} (hm : m < 
     rw [decide_eq_true (by rw [Nat.mul_comm]; exact hq), Bool.true_and, h3,
       hO.rep_testBit hm h1 h2, idx_mod h2]
   · rw [decide_eq_false hq, Bool.false_and]
-    exact tb_hi (hO.rep_lt hm) (by rw [Nat.mul_comm]; omega)
+    exact bit_hi (hO.rep_lt hm) (by rw [Nat.mul_comm]; omega)
 
 end LawAux
 
@@ -117,7 +117,7 @@ theorem bd_dsw_rep (hO : PLaw np O) {S d m x : ℕ} (hv : Benes.ValidIn S d m) (
   have hR := rep_of_law hO (Benes.lt_of_validIn hv)
   refine bd_of_testBit fun i hi => ?_
   rw [Benes.testBit_dsw (Benes.rep_disj hR hv), Benes.swp_rep_hi hR hv (by rw [Nat.mul_comm]; exact hi)]
-  exact tb_hi hx hi
+  exact bit_hi hx hi
 
 theorem res_shr_land (hO : PLaw np O) {S o m x p : ℕ} (ho : o ≤ S) (hm : m < 2 ^ (S - o))
     (_hx : Bd np S x) (hp : p < S) :
@@ -128,7 +128,7 @@ theorem res_shr_land (hO : PLaw np O) {S o m x p : ℕ} (ho : o ≤ S) (hm : m <
   · rfl
   · have hpo : p < S - o := by
       by_contra hc
-      rw [tb_hi hm (by omega)] at hmp
+      rw [bit_hi hm (by omega)] at hmp
       exact absurd hmp (by decide)
     exact res_move fun b hb => by rw [Nat.testBit_shiftRight]; congr 1; omega
 
@@ -173,7 +173,7 @@ theorem bd_shl {S o x : ℕ} (hx : Bd np S x)
   by_cases h1 : o ≤ i
   · rw [decide_eq_true h1, Bool.true_and]
     by_cases h2 : np * S ≤ i - o
-    · exact tb_hi hx h2
+    · exact bit_hi hx h2
     · obtain ⟨c1, c2, c3⟩ := idx_dec (by omega : i - o < np * S)
       have := Nat.mul_le_mul_right S (by omega : (i - o) / S + 1 ≤ np)
       rw [Nat.succ_mul] at this
@@ -186,7 +186,7 @@ namespace LawAux
 theorem repN_Rep {S m : ℕ} (hm : m < 2 ^ S) (n : ℕ) : Benes.Rep S n (repN S n m) m :=
   Benes.rep_repP (fun p hp => by
     by_contra h
-    rw [tb_hi hm (by omega)] at hp
+    rw [bit_hi hm (by omega)] at hp
     exact absurd hp (by decide)) n
 
 theorem testBit_repN {S n m b p : ℕ} (hm : m < 2 ^ S) (hb : b < n) (hp : p < S) :
@@ -226,7 +226,7 @@ theorem testBit_rotN {S n k x b p : ℕ} (hk : k ≤ n) (hx : x < 2 ^ (n * S)) (
       congr 1
       omega
     rw [e1, decide_eq_true (by omega), Bool.true_and,
-      tb_hi hx (by omega : n * S ≤ (n - k) * S + (b * S + p)), Bool.or_false]
+      bit_hi hx (by omega : n * S ≤ (n - k) * S + (b * S + p)), Bool.or_false]
     congr 1
     omega
   · have e1 : (b + n - k) % n = b + n - k := Nat.mod_eq_of_lt (by omega)
@@ -250,28 +250,10 @@ theorem resPN_vv (n S x p : ℕ) : resPN n S x p = (vv n (pf n S x p) : ZMod (2 
   refine Finset.sum_congr rfl fun b hb => ?_
   rw [pf, ZMod.val_natCast, Nat.mod_eq_of_lt (Finset.mem_range.1 hb)]
 
-theorem two_pow_one (n : ℕ) : (2 : ZMod (2 ^ n - 1)) ^ n = 1 := by
-  have h := ZMod.natCast_self (2 ^ n - 1)
-  have e : (2 ^ n - 1 : ℕ) + 1 = 2 ^ n := Nat.sub_add_cancel Nat.one_le_two_pow
-  calc (2 : ZMod (2 ^ n - 1)) ^ n = ((2 ^ n : ℕ) : ZMod (2 ^ n - 1)) := by push_cast; rfl
-    _ = (((2 ^ n - 1 : ℕ) + 1 : ℕ) : ZMod (2 ^ n - 1)) := by rw [e]
-    _ = 1 := by rw [Nat.cast_add, h, zero_add, Nat.cast_one]
-
-theorem two_pow_mod (n a : ℕ) : (2 : ZMod (2 ^ n - 1)) ^ (a % n) = 2 ^ a := by
-  conv_rhs => rw [← Nat.div_add_mod a n]
-  rw [pow_add, pow_mul, two_pow_one, one_pow, one_mul]
-
-theorem geom2 : ∀ n : ℕ, ∑ b ∈ Finset.range n, 2 ^ b + 1 = 2 ^ n
-  | 0 => rfl
-  | n + 1 => by
-    rw [Finset.sum_range_succ, pow_succ]
-    have := geom2 n
-    omega
-
 theorem vv_not (n : ℕ) (f : ZMod n → Bool) :
     (vv n (fun k => !f k) : ZMod (2 ^ n - 1)) = -(vv n f : ZMod (2 ^ n - 1)) := by
   have h : vv n (fun k => !f k) + vv n f + 1 = 2 ^ n := by
-    rw [← geom2 n, vv, vv, ← Finset.sum_add_distrib]
+    rw [← sum_range_two_pow n, vv, vv, ← Finset.sum_add_distrib]
     congr 1
     refine Finset.sum_congr rfl fun b _ => ?_
     cases f b <;> simp
@@ -639,7 +621,7 @@ theorem nNet_bd {S k N x : ℕ} (hS : S = 2 ^ k) (h : CFSG.KC.KDense.netOK k N =
     (hx : x < 2 ^ (n * S)) : netN S n k N x < 2 ^ (n * S) :=
   bd_of_testBit fun i hi => by
     rw [netN_eq, (Benes.testBit_netP hS h x).2 i (by rw [Nat.mul_comm]; exact hi)]
-    exact tb_hi hx hi
+    exact bit_hi hx hi
 
 end LawAux
 
@@ -661,19 +643,6 @@ theorem xor_aux {a l b : ℕ} (ha : a % 2 = 0) (hl : l < 2 ^ b) :
     · rw [decide_eq_false (by omega), Bool.xor_false, Nat.testBit_succ, Nat.testBit_succ]
       congr 1
       omega
-
-theorem xor_clear {p b : ℕ} (h : p.testBit b = false) : p ^^^ 2 ^ b = p + 2 ^ b := by
-  have hl : p % 2 ^ b < 2 ^ b := Nat.mod_lt _ (Nat.two_pow_pos b)
-  have e : p = 2 ^ b * (p / 2 ^ b) + p % 2 ^ b := (Nat.div_add_mod p (2 ^ b)).symm
-  have ha : (p / 2 ^ b) % 2 = 0 := by
-    have := Nat.testBit_mul_two_pow_add_eq (p / 2 ^ b) (p % 2 ^ b) b
-    rw [← e, h, Nat.testBit_lt_two_pow hl] at this
-    simp only [Bool.bne_false] at this
-    by_contra hc
-    rw [decide_eq_true (by omega)] at this
-    exact absurd this (by decide)
-  rw [e, xor_aux ha hl]
-  ring
 
 theorem bit_sub {p b : ℕ} (h : 2 ^ b ≤ p) : p.testBit b = !((p - 2 ^ b).testBit b) := by
   have := Nat.testBit_two_pow_add_eq (p - 2 ^ b) b
@@ -1179,3 +1148,27 @@ theorem bfly_needs_closure :
 end CFSG.KC.KStep
 
 end
+
+namespace CFSG.KC.KStep.MonoAux
+open CFSG.KC
+open CFSG.KC.KDense
+open CFSG.KC.MonsterConv.Perm
+
+public theorem eq5_lt (S o v : ℕ) : eq5 S o v < 2 ^ S := by
+  unfold eq5
+  exact Nat.lt_of_le_of_lt (andLoop_le (ones S) (fun t => Bool.rec (motive := fun _ => ℕ)
+    (clr S (Nat.add o t)) (idPlane S (Nat.add o t)) (Nat.beq (bitN v t) 1)) 5) (ones_lt _)
+
+end CFSG.KC.KStep.MonoAux
+
+namespace CFSG.KC.KStep.MonoAux
+open CFSG.KC
+open CFSG.KC.KDense
+open CFSG.KC.MonsterConv.Perm
+
+public theorem idPlaneSX_lt {b : ℕ} (hb : b < 17) : idPlane SX b < 2 ^ SX :=
+  lt_of_bits fun i hi => by
+    rw [idPlane_SX hb, Bool.and_eq_true, decide_eq_true_iff] at hi
+    exact hi.1
+
+end CFSG.KC.KStep.MonoAux

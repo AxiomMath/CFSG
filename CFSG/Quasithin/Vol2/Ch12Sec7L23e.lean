@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch12Sec7L23d
 public import CFSG.Quasithin.Vol2.Ch9Sec2KStar
 public import CFSG.Quasithin.Vol2.Ch9FactsOdd
 import CFSG.GroupTheory.PCore.OpenTransport
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Adapters.StatedClassicalOrders
 
 public section
 
@@ -85,10 +87,6 @@ theorem kerIn_eq_pCoreOf {H X : Subgroup G} (hXH : X ≤ H) (hJ : IsPGroup 2 (ke
   intro x hx b hb
   exact hO ((Subgroup.mem_normalizer_iff.1 (le_normalizer_pCoreOf 2 H hb) x).1 hx)
 
-omit [Finite G] in
-theorem pCoreOf_subgroupOf (H : Subgroup G) : (pCoreOf 2 H).subgroupOf H = CFSG.pCore 2 ↥H :=
-  CFSG.openPCoreOf_subgroupOf 2 H
-
 theorem isPSL_map_of_eq {Y : Type} [Group Y] {N₁ N₂ : Subgroup Y} [N₁.Normal] [N₂.Normal]
     (h : N₁ = N₂) (A : Subgroup Y) {n p e : ℕ}
     (hA : IsPSL n p e ↥(A.map (QuotientGroup.mk' N₁))) :
@@ -132,7 +130,7 @@ theorem oTwoUpper_eq_map {H K T : Subgroup G} (hHK : H = K ⊔ T) (hT2 : IsPGrou
   have hh : (h : G) ∈ K ⊔ T := by
     rw [← hHK]
     exact h.2
-  obtain ⟨k, hk⟩ := exists_pow_mem_of_mem_sup hT2 hTK hh
+  obtain ⟨k, hk⟩ := exists_two_pow_mem_of_mem_sup hT2 hTK hh
   refine ⟨k, h ^ 2 ^ k, ?_, ?_⟩
   · rw [SetLike.mem_coe, Subgroup.mem_subgroupOf, Subgroup.coe_pow]
     exact hk
@@ -152,9 +150,9 @@ theorem lemma12_7_23_two
     exists_comp_H h1222 h1211 h128 h331 hE h2 h10 h11 h22 hS hHs hHz
   have hTX : T ≤ H ⊓ Subgroup.normalizer (L : Set G) := le_inf hHs.1.1 hy.normalizes
   have hO : pCoreOf 2 H ≤ H ⊓ Subgroup.normalizer (L : Set G) :=
-    (pCoreOf_two_le_of_isSylowTwoOf (isSylowTwoOf_H hS hHs)).trans hTX
+    (F53Push.pCoreOf_le_of_sylow (isSylowTwoOf_H hS hHs)).trans hTX
   have hJ' : (kerIn (H ⊓ Subgroup.normalizer (L : Set G)) H).subgroupOf H = CFSG.pCore 2 ↥H := by
-    rw [kerIn_eq_pCoreOf inf_le_left hJ hO, pCoreOf_subgroupOf]
+    rw [kerIn_eq_pCoreOf inf_le_left hJ hO, subgroupOf_pCoreOf_eq]
   have htype' : IsPSL 2 2 2 ↥((K.subgroupOf H).map (QuotientGroup.mk' (CFSG.pCore 2 ↥H))) ∨
       IsPSL 3 2 2 ↥((K.subgroupOf H).map (QuotientGroup.mk' (CFSG.pCore 2 ↥H))) :=
     htype.imp (isPSL_map_of_eq hJ' (K.subgroupOf H)) (isPSL_map_of_eq hJ' (K.subgroupOf H))
@@ -164,9 +162,9 @@ theorem lemma12_7_23_two
     · exact (CFSG.LieType.Simplicity.fam_PSL_simplicity _ 3 2 2 h).2
   have h3 : 3 ∣ Nat.card ↥((K.subgroupOf H).map (QuotientGroup.mk' (CFSG.pCore 2 ↥H))) := by
     rcases htype' with h | h
-    · rw [card_of_statedPSL (by norm_num) h]
+    · rw [StatedAPI.card_of_statedClassicalModel_psl (by norm_num) h]
       decide
-    · rw [card_of_statedPSL (by norm_num) h]
+    · rw [StatedAPI.card_of_statedClassicalModel_psl (by norm_num) h]
       decide
   rw [oTwoUpper_eq_map hHK hy.sylow.1 hTK hs h3]
   exact htype'

@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.Coprime
 public import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 

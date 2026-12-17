@@ -113,7 +113,7 @@ theorem IsSubnormalSection.of_not_inf_le {W : Type} [Group W] (M N : Subgroup Q)
       simpa using this⟩⟩
   set K : Subgroup (↥M ⧸ N.subgroupOf M) := P.map (QuotientGroup.mk' (N.subgroupOf M)) with hK
   have hKn : K.Normal := hPn.map _ (QuotientGroup.mk'_surjective _)
-  obtain ⟨x, hx, hxN⟩ := IsConcreteLE.not_le_iff_exists.1 hAN
+  obtain ⟨x, hx, hxN⟩ := not_le_iff_exists_mem_notMem.1 hAN
   have hKtop : K = ⊤ := by
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal K with h | h
     · exfalso

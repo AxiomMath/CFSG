@@ -19,10 +19,10 @@ public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalStandardFormsRegular
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalTailModelBorel
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalTailPolar
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherEvenOrthogonalModel
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 public import CFSG.Monster.Code.Weights
 public import CFSG.Sporadic.SmallOddCore.CheckSpec
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
+import Certificates.Kernel.Sporadic.PSp45.Facts
 
 public section
 
@@ -75,13 +75,6 @@ theorem QP45_le_QA45 : QP45.originalSubgroup ≤ QA45.originalSubgroup := by
   rintro g (rfl | rfl)
   · exact subset_closure (Set.mem_insert _ _)
   · exact subset_closure (Set.mem_insert_of_mem _ (Set.mem_insert _ _))
-
-theorem f45_mem_QA45 : f45 ∈ QA45.originalSubgroup := by
-  rw [QA45_closure]
-  exact subset_closure (Set.mem_insert_of_mem _ (Set.mem_insert_of_mem _ rfl))
-
-theorem card_QA45 : Nat.card QA45.originalSubgroup = 51840 := by
-  rw [← QA45.orderCertificate_eq_card QA45_ok, QA45_valid.2]
 
 theorem u42AutModel :
     AutModel ↥QP45.originalSubgroup ↥QA45.originalSubgroup

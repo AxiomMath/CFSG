@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.McLFiveLocal
+import CFSG.Shared.Certificates.Kernel.MaxD2.McLP.Glue
 
 public section
 
@@ -50,17 +51,17 @@ private theorem card_normalizer_mclFiveR :
     CFSG.AGLEmbeddingD2.mclFiveDataP_hS rfl
     (by rw [mclFiveS_closure_eq, mclP_D, mcl275P_eq]
         exact CFSG.Sporadic.Schreier.card_mclP)
-    CFSG.AGLEmbeddingD2.mcl_five_check_P
+    CertificateChecks.KernelMaxD2.McLP.mcl_heis
   rw [← mclFiveS_closure_eq]
   exact h
 
 private theorem card_mclFiveR : Nat.card mclFiveR = 5 ^ 3 := by
   have hInv : checkInv mclFiveDataP = true := by
-    have h := CFSG.AGLEmbeddingD2.mcl_five_check_P
+    have h := CertificateChecks.KernelMaxD2.McLP.mcl_heis
     simp only [checkHeis, Bool.and_eq_true] at h
     exact h.1.1.1.1.1.1.1.1.1.1
   have hR : checkHR mclFiveDataP = true := by
-    have h := CFSG.AGLEmbeddingD2.mcl_five_check_P
+    have h := CertificateChecks.KernelMaxD2.McLP.mcl_heis
     simp only [checkHeis, Bool.and_eq_true] at h
     exact h.1.1.1.1.1.1.1.1.1.2
   have hgi := giT_rep (S := mclFiveS) CFSG.AGLEmbeddingD2.mclFiveDataP_hS hInv

@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.ModelFacts.OrthAutLift
 public import CFSG.ClassicalInvolution.ModelFacts.OrthAutSim
 public import CFSG.ClassicalInvolution.ModelFacts.CentralLift
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.Algebra.CharP.Defs
 
 public section
 
@@ -13,14 +15,6 @@ open CFSG.LieType.Universal.Spin CFSG.ComponentClassification.CatalogueBHigherLi
 open scoped Matrix
 
 section Group
-
-theorem eq_one_of_perfect_center {K G : Type*} [Group K] [Group.IsPerfect K] [Group G]
-    (f : K →* Subgroup.center G) : f = 1 := by
-  have hp : Group.IsPerfect f.range := Group.IsPerfect.range f
-  have hs : Subsingleton f.range := Group.IsPerfect.subsingleton_of_isMulCommutative
-  ext x
-  have h1 : (⟨f x, x, rfl⟩ : f.range) = 1 := Subsingleton.elim _ _
-  simpa using congrArg Subtype.val h1
 
 theorem eq_of_inv_mul_mem_center {K G : Type*} [Group K] [Group.IsPerfect K] [Group G]
     (M N : K →* G) (h : ∀ x, (N x)⁻¹ * M x ∈ Subgroup.center G) : N = M := by
@@ -120,14 +114,6 @@ section Center
 
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {F : Type} [Field F]
 
-theorem scalar_injective_of_nonempty [Nonempty ι] :
-    Function.Injective (Matrix.GeneralLinearGroup.scalar ι : Fˣ →* GL ι F) := by
-  intro a b h
-  obtain ⟨i⟩ := ‹Nonempty ι›
-  apply Units.ext
-  have := congrArg (fun M : GL ι F => (M : Matrix ι ι F) i i) h
-  simpa [Matrix.GeneralLinearGroup.coe_scalar] using this
-
 theorem not_dvd_card_center_spin [Nonempty ι] (Q : QuadraticForm F (ι → F)) {Q₀ : (ι → F) → F}
     (hR : (spinMatrix Q).range = StatedOmega Q₀) [Finite (spinGroup Q)]
     (hker : (spinToStatedProj Q hR).ker = Subgroup.center (spinGroup Q))
@@ -179,7 +165,7 @@ theorem spinOdd_aut_similarity (hp2 : p ≠ 2) {n : ℕ} (hn : 3 ≤ n) (hf : 1 
       (∀ v, quadOdd n F (A.val *ᵥ (fun i => φ (v i))) = μ * φ (quadOdd n F v)) ∧
       ∀ x, spinMatrix (quadOdd n F) (α x) =
         A * glFieldEquiv _ φ (spinMatrix (quadOdd n F) x) * A⁻¹ := by
-  have h2 : (2 : F) ≠ 0 := Ring.two_ne_zero (ringChar_ne_two_of_ne_two (F := F) hp2)
+  have h2 : (2 : F) ≠ 0 := Ring.two_ne_zero (LocalAnalysis.RankFourTheoremC.PPointP.ringChar_ne_two (F := F) hp2)
   have : Group.IsPerfect (spinGroup (quadOdd n F)) := isPerfect_spinGroup_quadOdd h2 hn
   obtain ⟨hsurj, -, hker⟩ := spinToStatedProj_quadOdd h2 hn
   exact spin_aut_similarity (quadOdd n F) (range_spinMatrix_quadOdd h2 hn) hsurj hker
@@ -220,7 +206,7 @@ theorem spinOdd_exists_lift_similarity (hp2 : p ≠ 2) {n : ℕ} (hn : 3 ≤ n) 
         (∀ v, quadOdd n F (A.val *ᵥ (fun i => φ (v i))) = μ * φ (quadOdd n F v)) ∧
         ∀ x, spinMatrix (quadOdd n F) (α x) =
           A * glFieldEquiv _ φ (spinMatrix (quadOdd n F) x) * A⁻¹ := by
-  have h2 : (2 : F) ≠ 0 := Ring.two_ne_zero (ringChar_ne_two_of_ne_two (F := F) hp2)
+  have h2 : (2 : F) ≠ 0 := Ring.two_ne_zero (LocalAnalysis.RankFourTheoremC.PPointP.ringChar_ne_two (F := F) hp2)
   have : Finite (spinGroup (quadOdd n F)) :=
     finite_spinGroup_of_ker _ (coe_ker_spinMatrix_quadOdd h2)
   have : Nonempty (Fin n ⊕ Fin n ⊕ Unit) := ⟨Sum.inl ⟨0, by omega⟩⟩

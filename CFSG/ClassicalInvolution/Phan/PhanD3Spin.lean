@@ -45,7 +45,7 @@ theorem exists_lift_frame (hp2 : p ≠ 2) (hq : 5 ≤ p ^ e)
   · have hR := CFSG.LieType.Universal.Spin.PlusCT.rankOne_plusRootGroup hn3 k₀
       (n := 4) (K := GaloisField p e)
     exact congrArg (Subgroup.map (MulAut.conj x).toMonoidHom) hR.symm
-  · rw [map_conj_map, map_longSL2_range, La_range_eq_map_conj hx]
+  · rw [k330c_map_conj_map, map_longSL2_range, La_range_eq_map_conj hx]
   · have hperf : Group.IsPerfect SL(2, GaloisField p e) := sl2_isPerfect h4
     have hR₀ : ⁅((plusFrame 4 (GaloisField p e) hn3).longSL2 (rootIdxD_ne 4 (by omega) k₀) true
         (rootSignD 4 k₀)).range, ((plusFrame 4 (GaloisField p e) hn3).longSL2

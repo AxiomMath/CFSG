@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.GF2n.Tim79a34TwDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -12,30 +14,6 @@ open scoped Matrix
 open scoped commutatorElement
 
 variable {G : Type} [Group G]
-
-theorem twZR_mem_zpowers {X : Type} [Group X] {z : X} (hz2 : z * z = 1) {x : X}
-    (hx : x ∈ Subgroup.zpowers z) : x = 1 ∨ x = z := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  have h2 : ∀ m : ℤ, z ^ (2 * m) = 1 := fun m => by
-    rw [zpow_mul, zpow_two, hz2, one_zpow]
-  have hk : z ^ k = z ^ (k % 2) := by
-    calc z ^ k = z ^ (k % 2 + 2 * (k / 2)) := by congr 1; omega
-      _ = z ^ (k % 2) * z ^ (2 * (k / 2)) := zpow_add _ _ _
-      _ = z ^ (k % 2) := by rw [h2, mul_one]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [hk, h, zpow_zero]
-  · right
-    rw [hk, h, zpow_one]
-
-theorem twZR_inf_zpowers_eq_bot {X : Type} [Group X] {R : Subgroup X} {z : X}
-    (hz2 : z * z = 1) (hz : z ∉ R) : R ⊓ Subgroup.zpowers z = ⊥ := by
-  rw [eq_bot_iff]
-  rintro x ⟨hxR, hxz⟩
-  rcases twZR_mem_zpowers hz2 hxz with h | h
-  · exact Subgroup.mem_bot.mpr h
-  · rw [h] at hxR
-    exact absurd hxR hz
 
 theorem twZR_eq_of_quot_eq {X : Type} [Group X] {R Z : Subgroup X} [Z.Normal]
     (hRZ : R ⊓ Z = ⊥) {r s : X} (hr : r ∈ R) (hs : s ∈ R)
@@ -51,27 +29,6 @@ theorem twZR_commutator_conj_mem {X : Type} [Group X] {k : X} (hk : k ∈ commut
 section SpPart
 
 variable {n : ℕ} {F : Type} [Field F]
-
-theorem twZR_exists_mat_mulVec_eq {a w : Fin n ⊕ Fin n → F} (ha : a ≠ 0) (hw : w ≠ 0) :
-    ∃ g : StatedSp n F, SpExtras.mat n F g *ᵥ a = w := by
-  obtain ⟨y₁, hy₁⟩ := ModelRank.exists_spForm_ne_zero ha
-  obtain ⟨y₂, hy₂⟩ := ModelRank.exists_spForm_ne_zero hw
-  obtain ⟨z, hz₁, hz₂⟩ : ∃ z : Fin n ⊕ Fin n → F,
-      CaseM.spForm a z ≠ 0 ∧ CaseM.spForm w z ≠ 0 := by
-    by_cases h2 : CaseM.spForm a y₂ = 0
-    · by_cases h1 : CaseM.spForm w y₁ = 0
-      · refine ⟨y₁ + y₂, ?_, ?_⟩
-        · rw [ModelRank.spForm_add_right, h2, add_zero]
-          exact hy₁
-        · rw [ModelRank.spForm_add_right, h1, zero_add]
-          exact hy₂
-      · exact ⟨y₁, hy₁, h1⟩
-    · exact ⟨y₂, h2, hy₂⟩
-  obtain ⟨g₁, hg₁⟩ := ModelRank.exists_mat_mulVec_eq hz₁
-  obtain ⟨g₂, hg₂⟩ := ModelRank.exists_mat_mulVec_eq (x := z) (y := w)
-    (by rw [CaseM.spForm_comm]; exact neg_ne_zero.2 hz₂)
-  refine ⟨g₂ * g₁, ?_⟩
-  rw [map_mul, ← Matrix.mulVec_mulVec, hg₁, hg₂]
 
 theorem twZR_spTrans_zero : CaseM.spTrans (0 : Fin n ⊕ Fin n → F) 1 = 1 := by
   simp [CaseM.spTrans, CaseM.spNil]
@@ -101,14 +58,14 @@ theorem twZR_exists_conj_imgZ (hVH : V ≤ H) {n : ℕ} {F : Type} [Field F]
     (hT : CaseM.IsTransGroup a T) (hmap : T.map Φ = VZ V H) (ha : a ≠ 0) (hw : w ≠ 0) :
     ∃ Tw : Subgroup (StatedSp n F), CaseM.IsTransGroup w Tw ∧
       ∃ h : ↥(xOf V H), imgZ V H (conjSubgroup (h : G) V) = Tw.map Φ := by
-  obtain ⟨g₀, hg₀⟩ := twZR_exists_mat_mulVec_eq ha hw
+  obtain ⟨g₀, hg₀⟩ := exists_mat_mulVec_eq_of_ne_zero ha hw
   refine ⟨CFSG.Timmesfeld.ARS.conjSub T g₀, ?_, ?_⟩
   · have h := hT.conjSub g₀
     rwa [hg₀] at h
   · obtain ⟨h, hh⟩ := xToZ_surjective hVH (Φ g₀)
     refine ⟨h, ?_⟩
     rw [imgZ_conj hVH h, hh, ← hmap]
-    exact ModelRank.conjSub_map Φ T g₀
+    exact CaseH.conjSub_map Φ T g₀
 
 theorem twZR_mem_M_of_imgZ [Finite G] (hc : MinCex M V Q P H) {n : ℕ} {F : Type} [Field F]
     {Φ : StatedSp n F →* XbarZ V H} {a w : Fin n ⊕ Fin n → F} {T Tw : Subgroup (StatedSp n F)}
@@ -152,7 +109,7 @@ theorem twistedZR_holds (hB3 : NoInvCompStatement) : TwistedZRStatement := by
         ((T.map Φ : Subgroup (XbarZ V H)) : Set (XbarZ V H))) := by
       rw [hmap]
       exact hS24
-    rw [pCoreOf_normalizer_map_of_bijective_pair Φ hd.bij T,
+    rw [pCoreOf_normalizer_map_of_bijective Φ hd.bij T,
       spCoreStmt_holds n (GaloisField 2 1) ha hTa] at h1
     exact h1
   have hRb : Rbar V H P ⊓ Subgroup.center (Xbar V H) = ⊥ := by
@@ -172,7 +129,7 @@ theorem twistedZR_holds (hB3 : NoInvCompStatement) : TwistedZRStatement := by
       exact Subgroup.mem_top r
     obtain ⟨c, hc', k, hk, hck⟩ := Subgroup.mem_sup_of_normal_left.mp hmem
     rw [hZ] at hc'
-    rcases twZR_mem_zpowers hz2 hc' with h1 | h1
+    rcases zpowers_cases hz2 hc' with h1 | h1
     · exfalso
       apply hrK
       rw [← hck, h1, one_mul]

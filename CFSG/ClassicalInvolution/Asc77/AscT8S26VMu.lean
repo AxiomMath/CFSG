@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT8S26UTyp
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -8,8 +9,6 @@ namespace CFSG.ClassicalInvolution.Asc77
 
 open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
   CFSG.ClassicalInvolution.Disconnected CFSG.ClassicalInvolution.Asc77.Thompson
-
-theorem s26_z2_eq : ∀ x y : Multiplicative (ZMod 2), x ≠ 1 → y ≠ 1 → x = y := by decide
 
 section Edgeless
 
@@ -70,7 +69,7 @@ theorem s26_dEdgeless_of_muIsoZ2 (h752 : L7_5_2 p f) {H : Type} [Group H] [Finit
     have e2 := e'.trans e
     have h1 : e2 a ≠ 1 := fun h => hTT.ne_one a ha (e2.injective (by rw [h, map_one]))
     have h2 : e2 c ≠ 1 := fun h => hTT.ne_one c hc (e2.injective (by rw [h, map_one]))
-    exact hac (e2.injective (s26_z2_eq _ _ h1 h2))
+    exact hac (e2.injective (eq_of_ne_one _ _ h1 h2))
   intro K hK J hJ hadj
   rcases hadj with h | h
   · exact key K hK J h

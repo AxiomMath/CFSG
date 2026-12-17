@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicConjW
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 

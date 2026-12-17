@@ -39,8 +39,8 @@ private theorem exists_char_of_stdPos {K : Type*} [Group K] {D : UniversalRootDa
     exact left_eq_mul.mp h
   have hχ0 : ∀ i, χ (Pi.single i 1) ≠ 0 := by
     intro i h0
-    have h := hχ _ (single_mem_roots i) 1
-    rw [h0, zero_mul, hx0 _ (single_mem_roots i), map_one] at h
+    have h := hχ _ (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem i) 1
+    rw [h0, zero_mul, hx0 _ (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem i), map_one] at h
     have h' : ψ (x (Pi.single i 1) 1) = 1 := by
       calc ψ (x (Pi.single i 1) 1) = b⁻¹ * (b * ψ (x (Pi.single i 1) 1) * b⁻¹) * b := by group
         _ = 1 := by rw [h]; group
@@ -50,16 +50,16 @@ private theorem exists_char_of_stdPos {K : Type*} [Group K] {D : UniversalRootDa
       (M : Matrix (Fin 2) (Fin 2) k) 0 1) (hΦ i h'')
     simp [sl2Upper] at h3
   refine ⟨fun i => Units.mk0 (χ (Pi.single i 1)) (hχ0 i), fun i t => ⟨?_, ?_⟩⟩
-  · exact hχ _ (single_mem_roots i) t
+  · exact hχ _ (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem i) t
   · have hm := PsiDiagChar.mul_eq_one_of_conj_sl2 (ψ.comp (φ i)) (hΦ i) (d := b⁻¹)
       (Units.mk0 _ (hχ0 i)) (χ' := χ (-Pi.single i 1))
       (fun c' => by
         rw [inv_inv, MonoidHom.comp_apply, MonoidHom.comp_apply, hφu, hφu]
-        exact hχ _ (single_mem_roots i) c')
+        exact hχ _ (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem i) c')
       (fun c' => by
         rw [inv_inv, MonoidHom.comp_apply, MonoidHom.comp_apply, hφl, hφl]
-        exact hχ _ (neg_single_mem_roots i) c')
-    rw [hχ _ (neg_single_mem_roots i) t, eq_inv_of_mul_eq_one_right hm,
+        exact hχ _ (SeitzReduction.F4Pilot.neg_single_mem_roots i) c')
+    rw [hχ _ (SeitzReduction.F4Pilot.neg_single_mem_roots i) t, eq_inv_of_mul_eq_one_right hm,
       Units.val_inv_eq_inv_val]
 
 theorem exists_induces_rootDiag_E6

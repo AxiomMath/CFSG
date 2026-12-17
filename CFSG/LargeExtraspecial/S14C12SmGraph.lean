@@ -21,9 +21,6 @@ theorem commute_conj_iff (c a b : G) : Commute (c⁻¹ * a * c) (c⁻¹ * b * c)
   have h := Commute.conj_iff (a := a) (b := b) c⁻¹
   rwa [inv_inv] at h
 
-theorem isConj_conj {z x : G} (hx : IsConj z x) (c : G) : IsConj z (c⁻¹ * x * c) :=
-  hx.trans (isConj_iff.mpr ⟨c⁻¹, by group⟩)
-
 theorem shortcut_of_path {z : G}
     (hP : ∀ x w y : G, IsConj z x → IsConj z w → IsConj z y →
       Commute x z → Commute z w → Commute w y →
@@ -45,7 +42,7 @@ theorem shortcut_of_path {z : G}
   have h3' := (commute_conj_iff c (c * z * c⁻¹) y).mp
   rw [hzc] at h1 h2 h3'
   have h3 : ¬ Commute z (c⁻¹ * y * c) := fun h => huy (h3' h)
-  obtain ⟨v, hv, hxv, hvy⟩ := hP _ _ _ (isConj_conj hx c) (isConj_conj hw c) (isConj_conj hy c)
+  obtain ⟨v, hv, hxv, hvy⟩ := hP _ _ _ (starHom_isConj_conj hx c) (starHom_isConj_conj hw c) (starHom_isConj_conj hy c)
     h1 h2 ((commute_conj_iff c w y).mpr hwy) (fun h => hxw ((commute_conj_iff c x w).mp h)) h3
     (fun h => hxy ((commute_conj_iff c x y).mp h))
   refine ⟨c * v * c⁻¹, hv.trans (isConj_iff.mpr ⟨c, rfl⟩), ?_, ?_⟩
@@ -103,7 +100,7 @@ theorem threeFour_of_common (S : Setting G)
     have h := (commute_conj_iff c b (c * S.z * c⁻¹)).mpr hvb.symm
     rw [hzc] at h
     exact mem_centralizer_singleton_iff.mpr h.eq
-  obtain ⟨h1, h2⟩ := hloc _ _ (isConj_conj ha c) (isConj_conj hb c) haM hbM
+  obtain ⟨h1, h2⟩ := hloc _ _ (starHom_isConj_conj ha c) (starHom_isConj_conj hb c) haM hbM
   have hab : c⁻¹ * a * c * (c⁻¹ * b * c) = c⁻¹ * (a * b) * c := by group
   have hord : orderOf (c⁻¹ * (a * b) * c) = orderOf (a * b) := by
     rw [show c⁻¹ * (a * b) * c = MulAut.conj c⁻¹ (a * b) by rw [MulAut.conj_apply]; group,

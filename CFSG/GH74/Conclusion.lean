@@ -65,24 +65,15 @@ theorem of_Ly (h : NativeSporadic.IsSporadic G .Ly) : GH74Conclusion G :=
 
 end GH74Conclusion
 
-theorem isSporadic_of_mulEquiv {G G' : Type} [Group G] [Group G'] (e : G ≃* G')
-    {s : TauCeti.SporadicName} (h : NativeSporadic.IsSporadic G s) :
-    NativeSporadic.IsSporadic G' s :=
-  let ⟨e'⟩ := h; ⟨e.symm.trans e'⟩
-
-theorem lieModel_of_mulEquiv {G G' : Type} [Group G] [Group G'] (e : G ≃* G')
-    {t : StatedLieTag} {n p f : ℕ} (h : LieModel G t n p f) : LieModel G' t n p f :=
-  CFSG.Blueprint.LieModel.of_mulEquiv e h
-
 theorem nonempty_alternating_of_mulEquiv {G G' : Type} [Group G] [Group G'] (e : G ≃* G') {n : ℕ}
     (h : Nonempty (G ≃* alternatingGroup (Fin n))) : Nonempty (G' ≃* alternatingGroup (Fin n)) :=
   let ⟨e'⟩ := h; ⟨e.symm.trans e'⟩
 
 theorem GH74Conclusion.of_mulEquiv {G G' : Type} [Group G] [Group G'] (e : G ≃* G')
     (h : GH74Conclusion G) : GH74Conclusion G' := by
-  have L := fun {t : StatedLieTag} {n p f : ℕ} (h : LieModel G t n p f) => lieModel_of_mulEquiv e h
+  have L := fun {t : StatedLieTag} {n p f : ℕ} (h : LieModel G t n p f) => LieModel.of_mulEquiv e h
   have S := fun {s : TauCeti.SporadicName} (h : NativeSporadic.IsSporadic G s) =>
-    isSporadic_of_mulEquiv e h
+    ComponentClassification.GSThmB.OddQuot.isSporadic_of_equiv e h
   rcases h with ⟨p, f, hp, hp2, hf, h | h⟩ | ⟨p, f, hp, hp2, hf, h⟩ | ⟨f, h⟩ |
       ⟨p, f, hp, hp2, hf, hq, h⟩ | ⟨p, f, hp, hp2, hf, hq, h⟩ | ⟨p, f, hp, hf, hq, h⟩ |
       ⟨p, f, hp, hf, hq, h⟩ | (h | h | h | h) | ⟨n, hn, hn', h⟩ |
@@ -159,9 +150,9 @@ theorem GH74Conclusion.ghList {G : Type} [Group G] (h : GH74Conclusion G) : GHLi
 
 theorem GHList.of_mulEquiv {X X' : Type} [Group X] [Group X'] (e : X ≃* X') (h : GHList X) :
     GHList X' := by
-  have L := fun {t : StatedLieTag} {n p f : ℕ} (h : LieModel X t n p f) => lieModel_of_mulEquiv e h
+  have L := fun {t : StatedLieTag} {n p f : ℕ} (h : LieModel X t n p f) => LieModel.of_mulEquiv e h
   have S := fun {s : TauCeti.SporadicName} (h : NativeSporadic.IsSporadic X s) =>
-    isSporadic_of_mulEquiv e h
+    ComponentClassification.GSThmB.OddQuot.isSporadic_of_equiv e h
   rcases h with ⟨n, hn, hn', h⟩ | (h | h | h | h | h | h | h | h | h) |
       ⟨p, f, hp, hf, ⟨hp2, h | h | h | h | h | h⟩ | ⟨hp2, hq, h⟩ | ⟨hp2, hq, h⟩ | ⟨hq, h⟩ |
         ⟨hq, h⟩ | h | ⟨hp2, h | h | h | h | h⟩⟩

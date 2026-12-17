@@ -6,14 +6,11 @@ public import Mathlib.Algebra.CharP.Defs
 import Mathlib.Algebra.CharP.Two
 import Mathlib.Algebra.CharP.Reduced
 import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
+import CFSG.Mathlib.LinearAlgebra.AffineSpace.MidpointZero
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.K328
-
-private theorem k328frame_symm {F V : Type} [Field F] [CharP F 2] [AddCommGroup V] [Module F V]
-    (B : LinearMap.BilinForm F V) (halt : ∀ x, B x x = 0) (x y : V) : B x y = B y x :=
-  (CharTwo.neg_eq (B x y)).symm.trans ((show B.IsAlt from halt).neg_eq x y)
 
 private theorem k328frame_add_self_eq_zero {F V : Type} [Ring F] [CharP F 2] [AddCommGroup V]
     [Module F V] (x : V) : x + x = 0 := by
@@ -84,7 +81,7 @@ private theorem k328frame_aux (F : Type) [Field F] [Finite F] [CharP F 2] :
     intro V _ _ _ hdim B hB halt z hz hz3
     by_cases hex : ∃ v : V, B v (z v) ≠ 0
     · obtain ⟨v₀, hv₀⟩ := hex
-      have hsym : ∀ x y : V, B x y = B y x := k328frame_symm B halt
+      have hsym : ∀ x y : V, B x y = B y x := sec8_dimCount_of_K_symm B halt
       obtain ⟨c, hc⟩ := isSquare_of_charTwo' (B v₀ (z v₀))⁻¹
       let v : V := c • v₀
       have hv : B v (z v) = 1 := by
@@ -355,14 +352,14 @@ private theorem k328frame_aux (F : Type) [Field F] [Finite F] [CharP F 2] :
         have hwx : B w x = 0 := by
           have h2 : (B w x + B x (z w)) + B x (z w) = 0 := by
             rw [hII] at hI
-            rwa [k328frame_symm B halt (z w) x] at hI
+            rwa [sec8_dimCount_of_K_symm B halt (z w) x] at hI
           have h3 : (B w x + B x (z w)) + B x (z w) = B w x := by
             rw [show (B w x + B x (z w)) + B x (z w) =
               B w x + (B x (z w) + B x (z w)) by abel,
               k328frame_add_self_eq_zero (F := F), add_zero]
           rw [h3] at h2
           exact h2
-        rw [k328frame_symm B halt x w]
+        rw [sec8_dimCount_of_K_symm B halt x w]
         exact hwx
       have hfin : Module.finrank F V = 0 := finrank_zero_iff_forall_zero.mpr hzero
       refine ⟨0, Fin.elim0, ?_, linearIndependent_empty_type, ?_, ?_⟩

@@ -2,8 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.ONPair.ModelFacts
 import Certificates.Kernel.Sporadic.ONPv.Facts
-import Certificates.Certificate2212
 import Mathlib.Tactic.IntervalCases
+import CFSG.Mathlib.Combinatorics.Quiver.Schreier
 
 namespace CertificateChecks.Batch753503
 
@@ -21,12 +21,12 @@ theorem qI_gsel : ∀ k < 4,
   · exact q_eq 2
   · exact t_eq
 
-theorem q4 : qP 3 = Quiver.SchreierGraph.evalWord (fun h : Fin 4 => qtGen h)
+public theorem q4 : qP 3 = Quiver.SchreierGraph.evalWord (fun h : Fin 4 => qtGen h)
     (ptoLetters 4 q4Word) := by
   apply Subtype.ext
   have h1 : Pv.subtype (Quiver.SchreierGraph.evalWord (fun h : Fin 4 => qtGen h)
       (ptoLetters 4 q4Word)) = wv (fun k => ((qtGen k : Pv) : Equiv.Perm (Fin N))) q4Word := by
-    rw [map_evalWord]
+    rw [CFSG.map_evalWord]
     exact evalWord_eq_wv (fun k => ((qtGen k : Pv) : Equiv.Perm (Fin N))) (by decide)
   have h2 := pv503_q4
   rw [wv_congr qI_gsel (by decide)] at h2

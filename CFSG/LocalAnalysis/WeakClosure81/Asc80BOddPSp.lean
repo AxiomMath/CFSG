@@ -62,9 +62,6 @@ theorem not_two_dvd_card_spRad [Finite K] {hW : ∀ x ∈ W, ∀ y ∈ W, spForm
 theorem spPerp_eq_orthogonal (X : Submodule K (Fin r ⊕ Fin r → K)) :
     spPerp X = (spForm r K).orthogonal X := rfl
 
-theorem spForm_swap (x y : Fin r ⊕ Fin r → K) : spForm r K y x = -spForm r K x y := by
-  rw [← spForm_isAlt.neg_eq]
-
 theorem exists_sp_opposite [Finite K] (h2K : (2 : K) ≠ 0) {A : Subgroup (StatedSp r K)}
     (hA : (Nat.card A : K) ≠ 0) (hW : ∀ x ∈ W, ∀ y ∈ W, spForm r K x y = 0)
     (hWs : ∀ x ∈ A, ∀ w ∈ W, spEnd x w ∈ W) :
@@ -94,7 +91,7 @@ theorem exists_sp_opposite [Finite K] (h2K : (2 : K) ≠ 0) {A : Subgroup (State
     refine hnd.1 w fun y => ?_
     have hy : y ∈ spPerp W ⊔ C₀ := by rw [hC₀.sup_eq_top]; exact Submodule.mem_top
     obtain ⟨u, hu, c, hc, rfl⟩ := Submodule.mem_sup.1 hy
-    rw [map_add, hu w hw, spForm_eq_zero_comm (hwC c hc), add_zero]
+    rw [map_add, hu w hw, ClassicalInvolution.ModelFacts.TG3.form_comm_zero (hwC c hc), add_zero]
   have hWC : IsCompl W (spPerp C₀) := by
     refine (Submodule.isCompl_iff_disjoint W (spPerp C₀) ?_).2 hdisj
     omega
@@ -119,7 +116,7 @@ theorem exists_sp_opposite [Finite K] (h2K : (2 : K) ≠ 0) {A : Subgroup (State
   · rintro _ ⟨c₁, hc₁, rfl⟩ _ ⟨c₂, hc₂, rfl⟩
     have e1 := hcc c₁ hc₁ c₂ hc₂
     have e2 : spForm r K (P c₁) c₂ = spForm r K c₁ c₂ := by
-      rw [spForm_swap, hcc c₂ hc₂ c₁ hc₁, ← spForm_swap]
+      rw [RootPair.spForm_antisymm, hcc c₂ hc₂ c₁ hc₁, ← RootPair.spForm_antisymm]
     have e3 := hW _ (hP1 c₁) _ (hP1 c₂)
     simp only [LinearMap.sub_apply, LinearMap.id_apply, LinearMap.smul_apply, map_sub, map_smul,
       LinearMap.sub_apply, LinearMap.smul_apply, smul_eq_mul, e1, e2, e3]

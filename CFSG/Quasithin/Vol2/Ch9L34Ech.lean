@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch9L34QBnd
 public import Mathlib.Data.LawfulXor.Basic
 public import Std.Tactic.BVDecide.Normalize.BitVec
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -36,23 +37,6 @@ theorem combos_nodup_of_echOK : ∀ {l : List ℕ}, echOK l = true → (combos l
 @[expose] def pivOK (n : ℕ) (vs : List ℕ) : Bool :=
   (List.range n).all fun k => vs.any fun v => decide (2 ^ k ≤ v) && decide (v < 2 ^ (k + 1))
 
-theorem xor_lt_of_pivot {k a b : ℕ} (ha : 2 ^ k ≤ a) (ha' : a < 2 ^ (k + 1)) (hb : 2 ^ k ≤ b)
-    (hb' : b < 2 ^ (k + 1)) : a ^^^ b < 2 ^ k := by
-  have hbit : ∀ x, 2 ^ k ≤ x → x < 2 ^ (k + 1) → x.testBit k = true := fun x h1 h2 => by
-    obtain ⟨y, rfl⟩ := Nat.exists_eq_add_of_le h1
-    rw [Nat.testBit_two_pow_add_eq, Nat.testBit_lt_two_pow (by rw [pow_succ] at h2; omega)]
-    rfl
-  apply Nat.lt_pow_two_of_testBit
-  intro i hi
-  rw [Nat.testBit_xor]
-  rcases Nat.eq_or_lt_of_le hi with rfl | hlt
-  · rw [hbit a ha ha', hbit b hb hb']
-    rfl
-  · have h1 : 2 ^ (k + 1) ≤ 2 ^ i := Nat.pow_le_pow_right (by norm_num) hlt
-    rw [Nat.testBit_lt_two_pow (lt_of_lt_of_le ha' h1),
-      Nat.testBit_lt_two_pow (lt_of_lt_of_le hb' h1)]
-    rfl
-
 theorem closure_eq_top_of_pivOK {V : Type*} [CommGroup V] {n : ℕ} (c : MaskCoords V n)
     {vs : List ℕ} (h : pivOK n vs = true) : Subgroup.closure {v | ∃ w ∈ vs, c.vm w = v} = ⊤ := by
   set H := Subgroup.closure {v | ∃ w ∈ vs, c.vm w = v} with hH
@@ -84,16 +68,11 @@ theorem closure_eq_top_of_pivOK {V : Type*} [CommGroup V] {n : ℕ} (c : MaskCoo
   obtain ⟨m, hm, rfl⟩ := c.vm_surj x
   exact key n le_rfl m hm
 
-theorem xor_div_two_pow (a b n : ℕ) : (a ^^^ b) / 2 ^ n = a / 2 ^ n ^^^ b / 2 ^ n := by
-  apply Nat.eq_of_testBit_eq
-  intro i
-  simp only [Nat.testBit_div_two_pow, Nat.testBit_xor]
-
 @[expose] def prodCoords {V V' : Type*} [CommGroup V] [CommGroup V'] {n n' : ℕ}
     (c : MaskCoords V n) (c' : MaskCoords V' n') : MaskCoords (V × V') (n + n') where
   vm m := (c.vm m, c'.vm (m / 2 ^ n))
   vm_xor a b := by
-    rw [c.vm_xor, xor_div_two_pow, c'.vm_xor]
+    rw [c.vm_xor, fp_div_two_pow_xor, c'.vm_xor]
     rfl
   vm_mod a := by
     refine Prod.ext ?_ ?_
@@ -281,12 +260,5 @@ theorem eq_top_of_comb {V : Type*} [CommGroup V] {n : ℕ} (c : MaskCoords V n) 
   rw [eq_top_iff, ← closure_eq_top_of_pivOK c hp, Subgroup.closure_le]
   rintro _ ⟨w, hw, rfl⟩
   exact hps w hw
-
-theorem mem_fixV_closure {V : Type*} [CommGroup V] {S : Set (MulAut V)} {v : V}
-    (h : ∀ s ∈ S, s v = v) : v ∈ fixV (Subgroup.closure S) := by
-  intro x hx
-  have hle : Subgroup.closure S ≤ MulAction.stabilizer (MulAut V) v :=
-    (Subgroup.closure_le _).2 fun s hs => MulAction.mem_stabilizer_iff.2 (h s hs)
-  exact MulAction.mem_stabilizer_iff.1 (hle hx)
 
 end CFSG.Quasithin.H13.Ch9.L34N

@@ -13,16 +13,6 @@ variable {X : Type} [Group X] [Finite X] {t : X} {L : Subgroup X}
 
 namespace Q81
 
-theorem isOfType_of_mulEquiv {A B : Type*} [Group A] [Group B] [Finite A] [Finite B]
-    {F : (Y : Type) → [Group Y] → Prop} (e : A ≃* B) (h : IsOfType F A) : IsOfType F B := by
-  obtain ⟨h2, Y, _, hY, ⟨eY⟩⟩ := h
-  have hk1 : ¬ 2 ∣ Nat.card e.symm.toMonoidHom.ker := by
-    rw [(MonoidHom.ker_eq_bot_iff _).mpr e.symm.injective, card_bot]
-    norm_num
-  obtain ⟨eZ⟩ := GSThmB.OddQuot.nonempty_fusionZStar_equiv_of_surjective e.symm.toMonoidHom
-    e.symm.surjective hk1
-  exact ⟨isTwoQuasisimple_of_mulEquiv e h2, Y, inferInstance, hY, ⟨eZ.trans eY⟩⟩
-
 theorem orderOf_mk_of_two {m b : X} (hbm : b ∈ centralizer ({m} : Set X)) (hb : orderOf b = 2) :
     orderOf (QuotientGroup.mk ⟨b, hbm⟩ : MBar m) = 2 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -184,13 +174,13 @@ theorem false_of_conj_z
     rw [(LocalCores.isQuasisimple_of_isSimpleGroup hnonab).2, mem_bot] at hxZ
     exact hx1 hxZ
   have hKG : SectionRank.IsKGroupCat (MBar x) :=
-    (GSThmB.isKGroupCat_of_ne_top' hK hCx).quotient _
+    (EvenSporadicStandard.HSStd.Zassenhaus.isKGroupCat_of_kProper_aux hK hCx).quotient _
   obtain ⟨A, hA, hAt⟩ := Q81.exists_component_isOfType (pPrimeCore_quotient_pPrimeCore_eq_bot 2)
     hKG (Q81.orderOf_mk_of_two hβx hβ) hbar hbart
   let e := Q81.mbarConj c hc
   have hA' : IsComponent (A.map e.toMonoidHom) := LocalCores.isComponent_map_mulEquiv e hA
   have hA't : IsOfType (HarrisF 3) ↥(A.map e.toMonoidHom) :=
-    Q81.isOfType_of_mulEquiv (A.equivMapOfInjective e.toMonoidHom e.injective) hAt
+    L415.isOfType_of_mulEquiv (A.equivMapOfInjective e.toMonoidHom e.injective) hAt
   exact hs.not_isOfType_component hnonab hK hcat hCI h219 hP2 hGO hGC hT2 hR hRz hZR hTR hA'
     hA't
 

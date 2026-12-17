@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.L32ASetting
 public import CFSG.Quasithin.H13.L32ARuTwo
 public import CFSG.Quasithin.Background.F9Fourteen
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_4
 
 public section
 
@@ -27,7 +29,7 @@ theorem exists_conj_eq_of_mem {T L V : Subgroup G} (h : Hyp1281One G T L V 3) {v
   have : IsMulCommutative ↥V :=
     ⟨⟨fun a b => Subtype.ext (hcomm a a.2 b b.2)⟩⟩
   obtain ⟨e⟩ : Nonempty (↥V ≃* Multiplicative (Fin 3 → ZMod 2)) :=
-    Vol2.Ch10.SecA.nonempty_mulEquiv_pi_of_sq_eq_one
+    nonempty_mulEquiv_vec
       (fun x => Subtype.ext (by simpa using hsq x x.2)) hcard
   have hx : Multiplicative.toAdd (e ⟨v, hv⟩) ≠ 0 := by
     intro h0
@@ -47,7 +49,7 @@ theorem exists_conj_eq_of_mem {T L V : Subgroup G} (h : Hyp1281One G T L V 3) {v
   have hφv : φ ⟨v, hv⟩ = ⟨w, hw⟩ := by
     have h1 : ((MulAut.congr e).trans (Vol2.Ch10.SecA.mulAutPiEquivGL 3)) φ =
         Matrix.SpecialLinearGroup.toGL A := MulEquiv.apply_symm_apply _ _
-    have h2 := mulAutPiEquivGL_mulVec 3 (MulAut.congr e φ)
+    have h2 := ASVolI.ChIJK.RuType.BridgeOne.mulAutPiEquivGL_mulVec 3 (MulAut.congr e φ)
       (Multiplicative.toAdd (e ⟨v, hv⟩))
     rw [show Vol2.Ch10.SecA.mulAutPiEquivGL 3 (MulAut.congr e φ) =
       Matrix.SpecialLinearGroup.toGL A from h1, MulAut.congr_apply] at h2
@@ -88,7 +90,7 @@ theorem lemma14_7_3_two (S : Setting147 G T L V H) (hF : HypF98 T V L (fsuV1 T V
     rw [← hF.cT]
     intro u hu
     refine Subgroup.mem_inf.mpr ⟨hOT (hUO hu), Subgroup.mem_centralizer_iff.mpr fun v hv => ?_⟩
-    exact F7.isElemAbelian_comm hF.F911_2 (le_conjClosure V H hv) hu
+    exact StandardType.a8nr_comm_of_mem hF.F911_2 (le_conjClosure V H hv) hu
   exact conjClosure_le fun l hl u hu =>
     (Subgroup.mem_normalizer_iff.mp (le_normalizer_pCoreOf 2 (L ⊔ T)
       (Subgroup.mem_sup_left hl)) u).mp (hUQ hu)

@@ -55,7 +55,7 @@ theorem involution_mem_pCore_two_of_hypOmegaGen_solvable_threePrime
     z ∈ CFSG.pCore 2 Y := by
   let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hOp : CFSG.pPrimeCore 2 Y = ⊥ := by
-    rw [← CFSG.ClassicalInvolution.QuaternionStructure.oddCore_eq_pPrimeCore_two]
+    rw [← ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two]
     exact hO
   have hF : CFSG.fittingSubgroup Y = CFSG.pCore 2 Y := CFSG.Fitting_eq_pcore Y 2 hOp
   rw [← hF]
@@ -91,27 +91,6 @@ theorem isPGroup_two_of_generated_conjClass_non_normal_solvable_threePrime
   exact isPGroup_two_of_generated_conjClass_solvable_threePrime_of_involution_mem
     hΩ hO h3 hgen hz hz2
 
-theorem isPGroup_two_of_generated_conjClass_solvable_threePrime
-    {Y : Type} [Group Y] [Finite Y] [Group.IsSolvable Y]
-    {K : Subgroup Y} (hΩ : HypOmegaGen (CoreAssembly.conjClass K))
-    (hO : classicalInvolutionOddCore Y = ⊥) (h3 : ¬ 3 ∣ Nat.card Y)
-    (hgen : (⨆ g : Y, conjSub g K) = ⊤)
-    {z : Y} (hz : IsUniqueInvolution K z) (hz2 : z ∈ CFSG.pCore 2 Y) :
-    IsPGroup 2 Y := by
-  by_cases hKn : K.Normal
-  · have hK2 := le_pCore_two_of_normal_hypOmegaGen_threePrime hΩ hO h3
-      (CoreAssembly.mem_conjClass_self K) hKn
-    have htop : (⊤ : Subgroup Y) ≤ CFSG.pCore 2 Y := by
-      rw [← hgen]
-      refine iSup_le fun g => ?_
-      have hconj := CFSG.ClassicalInvolution.Q3.conjSub_eq_self_of_normal hKn g
-      rw [hconj]
-      exact hK2
-    have hY2 : IsPGroup 2 (⊤ : Subgroup Y) := CFSG.pCore_isPGroup.to_le htop
-    exact hY2.of_equiv Subgroup.topEquiv
-  · exact isPGroup_two_of_generated_conjClass_non_normal_solvable_threePrime
-      hΩ hO h3 hgen hz hz2 hKn
-
 theorem le_pCore_two_of_hypOmegaGen_solvable_threePrime
     {Y : Type} [Group Y] [Finite Y] [Group.IsSolvable Y]
     {Ω : Set (Subgroup Y)} (hΩ : HypOmegaGen Ω)
@@ -135,7 +114,7 @@ theorem le_pCore_two_of_hypOmegaGen_solvable_threePrime
     CoreAssembly.mem_conjClass_self _
   obtain ⟨z, hz⟩ := (hΩH.omega1 _ hKfam).1
   have hz2 := involution_mem_pCore_two_of_hypOmegaGen_solvable_threePrime hΩH hOH hH3 hKfam hz
-  have hH2 : IsPGroup 2 H := isPGroup_two_of_generated_conjClass_solvable_threePrime
+  have hH2 : IsPGroup 2 H := isPGroup_two_of_generated_conjClass_solvable_threePrime_of_involution_mem
     hΩH hOH hH3
     (CFSG.ClassicalInvolution.Q3.iSup_conjSub_eq_top_of_subnormalClosure
       (subnormalClosure_subgroupOf_subnormalClosure K)) hz hz2

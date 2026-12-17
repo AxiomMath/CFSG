@@ -3,6 +3,12 @@ module
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Bender1970API
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Classification
 import Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.Data.Nat.PrimeFin
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 namespace CFSG
 end CFSG
@@ -84,20 +90,8 @@ subnormal subgroups of a quasisimple group are central or the whole group),
 and the finite-cardinality wrapper.
 -/
 
-/-- The image of the center under a group isomorphism is the center. -/
-private lemma map_center_eq_center_of_mulEquiv {G H : Type u} [Group G] [Group H]
-    (e : G ≃* H) : (Subgroup.center G).map e.toMonoidHom = Subgroup.center H := by
-  apply le_antisymm
-  · intro x hx
-    rcases hx with ⟨y, hy, rfl⟩
-    exact (Subgroup.centerCongr e ⟨y, hy⟩).2
-  · intro x hx
-    refine ⟨e.symm x, ?_, ?_⟩
-    · exact ((Subgroup.centerCongr e).symm ⟨x, hx⟩).2
-    · exact e.apply_symm_apply x
-
 /-- Quasisimplicity is invariant under a group isomorphism. -/
-private theorem isQuasisimple_mulEquiv
+public theorem isQuasisimple_mulEquiv
     {G H : Type u} [Group G] [Group H]
     (e : G ≃* H) (hG : IsQuasisimple G) :
     IsQuasisimple H := by
@@ -114,24 +108,14 @@ private theorem isQuasisimple_mulEquiv
       (QuotientGroup.congr (Subgroup.center G) (Subgroup.center H) e he)).mp hG.2.2
   exact ⟨hNontriv, (Group.isPerfect_def).1 hPerf, hSimple⟩
 
-/-- A component of the ambient group is subnormal in the ambient group. -/
-private theorem isSubnormal_of_isComponentOf_top
-    {G : Type u} [Group G] {K : Subgroup G}
-    (hK : IsComponentOf K (⊤ : Subgroup G)) :
-    K.IsSubnormal := by
-  have h' : ((K.subgroupOf (⊤ : Subgroup G)).map (⊤ : Subgroup G).subtype).IsSubnormal :=
-    hK.2.1.map (f := (⊤ : Subgroup G).subtype)
-      (by intro x; exact ⟨⟨x, trivial⟩, rfl⟩)
-  rwa [Subgroup.map_subgroupOf_eq_of_le (le_top : K ≤ (⊤ : Subgroup G))] at h'
-
 /-- Conjugation by an ambient element transports quasisimplicity. -/
-private theorem isQuasisimple_conjugateSubgroup {G : Type u} [Group G]
+public theorem isQuasisimple_conjugateSubgroup {G : Type u} [Group G]
     (E : Subgroup G) (g : G) (hE : IsQuasisimple E) :
     IsQuasisimple (conjugateSubgroup E g) :=
   isQuasisimple_mulEquiv ((MulAut.conj g).subgroupMap E) hE
 
 /-- Conjugation by an ambient element transports subnormality. -/
-private theorem isSubnormal_conjugateSubgroup {G : Type u} [Group G]
+public theorem isSubnormal_conjugateSubgroup {G : Type u} [Group G]
     (E : Subgroup G) (g : G) (hE : E.IsSubnormal) :
     (conjugateSubgroup E g).IsSubnormal := by
   simpa [conjugateSubgroup] using hE.map (MulAut.conj g).surjective
@@ -161,7 +145,7 @@ private theorem isComponentOf_subgroupOf
   refine ⟨?_, ?_, ?_⟩
   · intro x hx
     trivial
-  · have hKsn : K.IsSubnormal := isSubnormal_of_isComponentOf_top hK
+  · have hKsn : K.IsSubnormal := isSubnormal_of_isComponentOf_top_local hK
     -- (K.subgroupOf H).subgroupOf (⊤ : Subgroup H) ≅ (K.subgroupOf H) via the bijective ⊤-subtype map
     have hmap' : ((K.subgroupOf H).subgroupOf (⊤ : Subgroup H)).map (⊤ : Subgroup H).subtype = K.subgroupOf H :=
       Subgroup.map_subgroupOf_eq_of_le (le_top : K.subgroupOf H ≤ (⊤ : Subgroup H))
@@ -184,11 +168,6 @@ private theorem isComponentOf_subgroupOf
         exact (Subgroup.mem_subgroupOf).mp hx
     simpa [hc'] using hsnc
   · exact isQuasisimple_mulEquiv (Subgroup.subgroupOfEquivOfLe hKH).symm hK.2.2
-
-/-- Finite-cardinality bookkeeping for `subgroupOf` (Mathlib wrapper). -/
-private theorem natCard_subgroupOf_eq {G : Type u} [Group G] {H K : Subgroup G}
-    (hHK : H ≤ K) : Nat.card (H.subgroupOf K) = Nat.card H :=
-  Nat.card_congr (Subgroup.subgroupOfEquivOfLe hHK).toEquiv
 
 /-- A normal subgroup of a quasisimple group is central or the whole group. -/
 public theorem normal_subgroup_le_center_or_eq_top {Q : Type u} [Group Q]
@@ -278,68 +257,6 @@ public theorem isSubnormal_le_center_or_eq_top_of_isQuasisimple {Q : Type u} [Gr
     · exact hNK.trans hKc
     · exact False.elim (hKlt.ne hKtop)
 
-/-- A proper subgroup of a finite group has strictly smaller cardinality. -/
-private theorem natCard_lt_of_lt_top
-    {G : Type u} [Group G] [Finite G] {H : Subgroup G}
-    (hH : H < (⊤ : Subgroup G)) :
-    Nat.card H < Nat.card G := by
-  have hle : Nat.card H ≤ Nat.card G := Subgroup.card_le_card_group H
-  refine lt_of_le_of_ne hle ?_
-  intro hcard
-  have htop : H = ⊤ := Subgroup.eq_top_of_card_eq H hcard
-  exact hH.ne htop
-
-/-- Transport of subgroup containment through `subgroupOf` (restricted to
-subgroups contained in the intermediate subgroup). -/
-private theorem subgroupOf_le_subgroupOf_iff_of_le
-    {G : Type u} [Group G] {A B H : Subgroup G}
-    (hAH : A ≤ H) (_hBH : B ≤ H) :
-    A.subgroupOf H ≤ B.subgroupOf H ↔ A ≤ B := by
-  constructor
-  · intro hle x hx
-    -- map through H.subtype
-    have hm : (A.subgroupOf H).map H.subtype ≤ (B.subgroupOf H).map H.subtype :=
-      Subgroup.map_mono (f := H.subtype) hle
-    have hx' : H.subtype ⟨x, hAH hx⟩ ∈ (A.subgroupOf H).map H.subtype := by
-      rw [Subgroup.subgroupOf_map_subtype]
-      exact ⟨hx, hAH hx⟩
-    have hy : H.subtype ⟨x, hAH hx⟩ ∈ (B.subgroupOf H).map H.subtype := hm hx'
-    rcases Subgroup.mem_map.mp hy with ⟨y, hyB, hxy⟩
-    have hyx : (y : ↥H).1 = x := by
-      have hyx' : y = (⟨x, hAH hx⟩ : ↥H) := H.subtype_injective hxy
-      simpa using (congrArg (fun z : ↥H => (z : ↥H).1) hyx')
-    have hy1 : (y : ↥H).1 ∈ B := (Subgroup.mem_subgroupOf).mp hyB
-    simpa [hyx] using hy1
-  · intro hle
-    exact Subgroup.subgroupOf_mono H hle
-
-/-- Transport of commutator triviality through `subgroupOf` (restricted to
-subgroups contained in the intermediate subgroup). -/
-private theorem commutator_subgroupOf_eq_bot_iff_of_le
-    {G : Type u} [Group G] {A B H : Subgroup G}
-    (hAH : A ≤ H) (hBH : B ≤ H) :
-    ⁅A.subgroupOf H, B.subgroupOf H⁆ = ⊥ ↔ ⁅A, B⁆ = ⊥ := by
-  constructor
-  · intro hbot
-    -- map through H.subtype
-    have hmap : (⁅A.subgroupOf H, B.subgroupOf H⁆).map H.subtype = ⊥ := by
-      rw [hbot]
-      exact Subgroup.map_bot H.subtype
-    have hm : ⁅(A.subgroupOf H).map H.subtype, (B.subgroupOf H).map H.subtype⁆ = ⊥ := by
-      rw [← Subgroup.map_commutator (H₁ := A.subgroupOf H) (H₂ := B.subgroupOf H) (f := H.subtype)]
-      exact hmap
-    have hA : (A.subgroupOf H).map H.subtype = A := Subgroup.map_subgroupOf_eq_of_le hAH
-    have hB : (B.subgroupOf H).map H.subtype = B := Subgroup.map_subgroupOf_eq_of_le hBH
-    simpa [hA, hB] using hm
-  · intro hbot
-    -- reflect ⊥ through the injective map
-    have hm : (⁅A.subgroupOf H, B.subgroupOf H⁆).map H.subtype = ⊥ := by
-      rw [Subgroup.map_commutator (H₁ := A.subgroupOf H) (H₂ := B.subgroupOf H) (f := H.subtype)]
-      rw [Subgroup.map_subgroupOf_eq_of_le hAH, Subgroup.map_subgroupOf_eq_of_le hBH]
-      exact hbot
-    exact (Subgroup.map_eq_bot_iff_of_injective (H := ⁅A.subgroupOf H, B.subgroupOf H⁆)
-      (f := H.subtype) (hf := H.subtype_injective)).mp hm
-
 /-- The component--subnormal dichotomy (KS 6.5.2): if `K` is a component of
 the finite group `G` and `U` is subnormal in `G`, then `K ≤ U` or
 `⁅K, U⁆ = ⊥`.  Proof by strong induction on `Nat.card` of the ambient group,
@@ -382,7 +299,7 @@ public theorem component_le_or_commutator_eq_bot
         rw [hUt]
         exact le_top
     -- F3: proper normal overgroups N ∋ K and M ∋ U
-    have hKsn : K.IsSubnormal := isSubnormal_of_isComponentOf_top hK
+    have hKsn : K.IsSubnormal := isSubnormal_of_isComponentOf_top_local hK
     rcases Subgroup.IsSubnormal.lt_normal hKsn with hKtop' | ⟨N, hNnorm, hKN, hNlt⟩
     · exact False.elim (hKtop hKtop')
     rcases Subgroup.IsSubnormal.lt_normal hU with hUtop' | ⟨M, hMnorm, hUM, hMlt⟩
@@ -420,7 +337,7 @@ public theorem component_le_or_commutator_eq_bot
     rcases hrecG₁ with hKU₁le | hKU₁comm
     · -- F6: K ≤ U₁, recursion in M
       have hKU₁ : K ≤ U₁ :=
-        (subgroupOf_le_subgroupOf_iff_of_le (A := K) (B := U₁) (H := G₁)
+        (subgroupOf_le_subgroupOf_iff_of_le (X := K) (Y := U₁) (H := G₁)
           hKG₁ hU₁G₁).mp hKU₁le
       have hKM : K ≤ M := hKU₁.trans hU₁M
       have hKMcomp : IsComponentOf (K.subgroupOf M) (⊤ : Subgroup M) :=
@@ -434,14 +351,14 @@ public theorem component_le_or_commutator_eq_bot
         ih (Nat.card M) hMcard' (↥M) rfl hKMcomp hUsubM
       rcases hrecM with hKMU | hcommM
       · left
-        exact (subgroupOf_le_subgroupOf_iff_of_le (A := K) (B := U) (H := M)
+        exact (subgroupOf_le_subgroupOf_iff_of_le (X := K) (Y := U) (H := M)
           hKM hUM).mp hKMU
       · right
-        exact (commutator_subgroupOf_eq_bot_iff_of_le (A := K) (B := U) (H := M)
+        exact (fstar_commutator_subgroupOf_eq_bot_iff_of_le (A := K) (B := U) (H := M)
           hKM hUM).mp hcommM
     · -- F5: ⁅K, U₁⁆ = ⊥, Three-Subgroups with (K, K, U), perfectness
       have hKU₁ : ⁅K, U₁⁆ = ⊥ :=
-        (commutator_subgroupOf_eq_bot_iff_of_le (A := K) (B := U₁) (H := G₁)
+        (fstar_commutator_subgroupOf_eq_bot_iff_of_le (A := K) (B := U₁) (H := G₁)
           hKG₁ hU₁G₁).mp hKU₁comm
       have h₁ : ⁅⁅K, U⁆, K⁆ = ⊥ := by
         rw [Subgroup.commutator_comm (H₁ := K) (H₂ := U)]
@@ -476,9 +393,9 @@ public theorem component_commute_of_ne
     (hE₂ : IsComponentOf E₂ (⊤ : Subgroup G))
     (hne : E₁ ≠ E₂) :
     ⁅E₁, E₂⁆ = ⊥ := by
-  rcases component_le_or_commutator_eq_bot hE₁ (isSubnormal_of_isComponentOf_top hE₂) with
+  rcases component_le_or_commutator_eq_bot hE₁ (isSubnormal_of_isComponentOf_top_local hE₂) with
       hE₁E₂ | hcomm₁
-  · rcases component_le_or_commutator_eq_bot hE₂ (isSubnormal_of_isComponentOf_top hE₁) with
+  · rcases component_le_or_commutator_eq_bot hE₂ (isSubnormal_of_isComponentOf_top_local hE₁) with
         hE₂E₁ | hcomm₂
     · exfalso
       exact hne (le_antisymm hE₁E₂ hE₂E₁)
@@ -486,51 +403,6 @@ public theorem component_commute_of_ne
   · exact hcomm₁
 
 /-! ## Infra: finite nilpotent subgroups have all subgroups subnormal -/
-
-/-- The normalizer condition: every proper subgroup is properly contained in
-its normalizer.  In a finite group this is equivalent to "every subgroup is
-subnormal", proved below. -/
-public theorem isSubnormal_of_normalizerCondition {G : Type u} [Group G] [Finite G]
-    (hNC : NormalizerCondition G) (H : Subgroup G) : H.IsSubnormal := by
-  classical
-  -- strong induction on the index of `H`
-  let P : ℕ → Prop := fun n => ∀ H : Subgroup G, H.index = n → H.IsSubnormal
-  have hP : ∀ n, P n := by
-    intro n
-    refine Nat.strong_induction_on n ?_
-    intro n ih H hn
-    by_cases htop : H = ⊤
-    · rw [htop]
-      exact Subgroup.IsSubnormal.top (G := G)
-    · let N := Subgroup.normalizer (H : Set G)
-      have hHltN : H < N := hNC H (lt_top_iff_ne_top.mpr htop)
-      have hle : H ≤ N := le_of_lt hHltN
-      have hN : (H.subgroupOf N).Normal := by
-        exact (Subgroup.normal_subgroupOf_iff_le_normalizer (h := hle)).2 le_rfl
-      have hind : N.index < H.index := by
-        have hrel : H.relIndex N * N.index = H.index :=
-          Subgroup.relIndex_mul_index (h := hle)
-        have hrel_ge : 2 ≤ H.relIndex N := by
-          have hne_top : H.subgroupOf N ≠ ⊤ := by
-            intro htopN
-            have hNleH : N ≤ H := (Subgroup.subgroupOf_eq_top (H := H) (K := N)).1 htopN
-            exact (ne_of_lt hHltN) (le_antisymm hle hNleH)
-          have hone : 1 < H.relIndex N :=
-            Subgroup.one_lt_index_of_ne_top (H := H.subgroupOf N) hne_top
-          exact hone
-        have hindN : 1 ≤ N.index := by
-          exact Nat.succ_le_of_lt (Nat.pos_of_ne_zero (Subgroup.index_ne_zero_of_finite (H := N)))
-        have hb : N.index < 2 * N.index := by omega
-        have hb' : 2 * N.index ≤ H.relIndex N * N.index := Nat.mul_le_mul_right N.index hrel_ge
-        calc
-          N.index < 2 * N.index := hb
-          _ ≤ H.relIndex N * N.index := hb'
-          _ = H.index := hrel
-      have hind' : N.index < n := by
-        rw [← hn]
-        exact hind
-      exact Subgroup.IsSubnormal.step H N hle (ih N.index hind' N rfl) hN
-  exact hP H.index H rfl
 
 /-- In a finite nilpotent group, every subgroup is subnormal. -/
 public theorem isSubnormal_of_isNilpotent {G : Type u} [Group G] [Finite G]
@@ -614,7 +486,7 @@ public theorem isNormalIn_sup_of_commutator {G : Type u} [Group G]
 
 /-- If `H` is normal in `K` (relative) and `K ≤ L`, then `H.subgroupOf L` is
 normal in `K.subgroupOf L`. -/
-private theorem subgroupOf_normal_of_isNormalIn {G : Type u} [Group G]
+public theorem subgroupOf_normal_of_isNormalIn {G : Type u} [Group G]
     {H K L : Subgroup G} (hHK : IsNormalIn H K) (_hKL : K ≤ L) :
     ((H.subgroupOf L).subgroupOf (K.subgroupOf L)).Normal := by
   refine ⟨?conj_mem⟩
@@ -714,34 +586,6 @@ public theorem not_isNilpotent_of_isQuasisimple {G : Type u} [Group G] (E : Subg
   exact Group.IsPerfect.not_isNilpotent E
 
 /-! ## Infra: decomposing the join of a centralizing pair -/
-
-/-- If `E` centralizes `F`, every element of `F ⊔ E` decomposes as `f · e`
-with `f ∈ F`, `e ∈ E`. -/
-private lemma mem_sup_decompose_of_centralizes {G : Type u} [Group G]
-    {F E : Subgroup G} {x : G} (hx : x ∈ F ⊔ E)
-    (hE : E ≤ Subgroup.centralizer (F : Set G)) :
-    ∃ f ∈ F, ∃ e ∈ E, x = f * e := by
-  rw [Subgroup.sup_eq_closure] at hx
-  refine Subgroup.closure_induction'' ?_ ?_ ?_ ?_ hx
-  · intro v hv
-    rcases hv with hvF | hvE
-    · exact ⟨v, hvF, 1, E.one_mem, by simp⟩
-    · exact ⟨1, F.one_mem, v, hvE, by simp⟩
-  · intro v hv
-    rcases hv with hvF | hvE
-    · exact ⟨v⁻¹, F.inv_mem hvF, 1, E.one_mem, by simp⟩
-    · exact ⟨1, F.one_mem, v⁻¹, E.inv_mem hvE, by simp⟩
-  · exact ⟨1, F.one_mem, 1, E.one_mem, by simp⟩
-  · intro a b _ha _hb hpa hpb
-    rcases hpa with ⟨f, hf, e, he, rfl⟩
-    rcases hpb with ⟨f', hf', e', he', rfl⟩
-    have hcomm : e * f' = f' * e :=
-      ((Subgroup.mem_centralizer_iff (g := e) (s := (F : Set G))).1 (hE he) f' hf').symm
-    refine ⟨f * f', F.mul_mem hf hf', e * e', E.mul_mem he he', ?_⟩
-    calc
-      (f * e) * (f' * e') = f * ((e * f') * e') := by simp [mul_assoc]
-      _ = f * ((f' * e) * e') := by rw [hcomm]
-      _ = (f * f') * (e * e') := by simp [mul_assoc]
 
 /-! ## Layer-centralizes-Fitting chain (KS 6.5.2 applied to `F(A)`) -/
 
@@ -918,25 +762,6 @@ public theorem controlCore_of_normalizerControlledBy {G : Type u} [Group G] [Fin
 
 /-! ## Number theory helpers for the one-prime branch -/
 
-/-- If all prime divisors of `n` equal `p`, then `n` is a power of `p`. -/
-public lemma exists_pow_of_primeFactors_subset_singleton {n : ℕ} (hn : n ≠ 0) {p : ℕ}
-    (hp : ∀ r : ℕ, r ∈ n.primeFactors → r = p) : ∃ k : ℕ, n = p ^ k := by
-  let S : Finset ℕ := n.primeFactors
-  have hmain : n = (p ^ n.factorization p) ^ S.card := by
-    calc
-      n = ∏ r ∈ S, r ^ n.factorization r := by
-        simpa [S] using (Nat.prod_primeFactors_pow_factorization hn)
-      _ = ∏ r ∈ S, p ^ n.factorization p := by
-        apply Finset.prod_congr rfl
-        intro r hr
-        have hrp : r = p := hp r hr
-        simp [hrp]
-      _ = (p ^ n.factorization p) ^ S.card := by
-        simp
-  exact ⟨n.factorization p * S.card, by
-    rw [pow_mul]
-    exact hmain⟩
-
 /-- `F*(H)` nontrivial implies its set of prime divisors is nonempty. -/
 public theorem primesOfOrder_nonempty_of_ne_bot {G : Type u} [Group G] [Finite G]
     (H : Subgroup G) (hH : H ≠ ⊥) : (primesOfOrder H).Nonempty := by
@@ -947,7 +772,7 @@ public theorem primesOfOrder_nonempty_of_ne_bot {G : Type u} [Group G] [Finite G
     intro h
     have h01 : Nat.card (↥H) = 0 ∨ Nat.card (↥H) = 1 := Nat.primeFactors_eq_empty.mp h
     omega
-  have hnp : ((Nat.card (↥H)).primeFactors).Nonempty := (Finset.nonempty_iff_ne_empty).2 hne
+  have hnp : ((Nat.card (↥H)).primeFactors).Nonempty := (Finset.ne_empty_iff_nonempty.symm).2 hne
   rcases hnp with ⟨p, hp⟩
   exact ⟨p, by simpa [primesOfOrder] using hp⟩
 
@@ -994,25 +819,6 @@ public theorem componentLayerOf_eq_bot_of_isPGroup {G : Type u} [Group G] [Finit
   have hEnil : Group.IsNilpotent E := hEq.isNilpotent
   exact False.elim (not_isNilpotent_of_isQuasisimple E hE.2.2 hEnil)
 
-/-- The Fitting subgroup of a subgroup is normal in that subgroup. -/
-public theorem fittingSubgroupOf_isNormalIn {G : Type u} [Group G] (A : Subgroup G) :
-    IsNormalIn (fittingSubgroupOf (G := G) A) A := by
-  refine ⟨?_, ?_⟩
-  · intro x hx
-    rcases (Subgroup.mem_map).1 hx with ⟨f, _hf, hfx⟩
-    rw [← hfx]
-    change (f : G) ∈ A
-    simp
-  · intro h hh k hk
-    rcases (Subgroup.mem_map).1 hk with ⟨f, hf, hfk⟩
-    rw [← hfk]
-    have hconj : (⟨h, hh⟩ : ↥A) * f * (⟨h, hh⟩ : ↥A)⁻¹ ∈ fittingSubgroup (↥A) := by
-      exact (fittingSubgroup_normal (G := ↥A)).conj_mem (n := f) hf (g := ⟨h, hh⟩)
-    refine Subgroup.mem_map.mpr ⟨(⟨h, hh⟩ : ↥A) * f * (⟨h, hh⟩ : ↥A)⁻¹, hconj, ?_⟩
-    rw [hfk]
-    simp
-    exact hfk
-
 /-- If `F*(M)` is a `q`-group (for prime `q`), then `F(M) = O_q(M)`: the
 layer is trivial and the Fitting subgroup is both contained in and contains
 the largest normal `q`-subgroup. -/
@@ -1037,5 +843,124 @@ public theorem qCoreOf_eq_fittingSubgroupOf_of_isPGroup {G : Type u} [Group G] [
       exact le_sSup (show fittingSubgroup (↥M) ∈
         {K : Subgroup (↥M) | K.Normal ∧ IsPGroup q K} from ⟨inferInstance, hFfit'⟩)
     exact Subgroup.map_mono (f := M.subtype) hle
+
+end CFSG.GorensteinWalter
+
+end
+
+namespace CFSG.GorensteinWalter
+universe u
+
+/-- A conjugate (by an element of `A`) of a component of `A` is again a
+component of `A`. -/
+public theorem isComponentOf_conjugateSubgroup_of_mem
+    {G : Type u} [Group G]
+    {E A : Subgroup G} (hE : IsComponentOf E A) (a : G) (ha : a ∈ A) :
+    IsComponentOf (conjugateSubgroup E a) A := by
+  refine ⟨?_, ?_, isQuasisimple_conjugateSubgroup E a hE.2.2⟩
+  · intro x hx
+    rcases (Subgroup.mem_map).1 hx with ⟨e, he, rfl⟩
+    exact A.mul_mem (A.mul_mem ha (hE.1 he)) (A.inv_mem ha)
+  · have hsnA : (E.subgroupOf A).IsSubnormal := hE.2.1
+    have hconjA : (conjugateSubgroup (E.subgroupOf A) (⟨a, ha⟩ : ↥A)).IsSubnormal :=
+      isSubnormal_conjugateSubgroup (E.subgroupOf A) (⟨a, ha⟩ : ↥A) hsnA
+    have hEq : conjugateSubgroup (E.subgroupOf A) (⟨a, ha⟩ : ↥A) =
+        (conjugateSubgroup E a).subgroupOf A := by
+      ext x
+      constructor
+      · intro hx
+        rw [Subgroup.mem_subgroupOf]
+        rcases (Subgroup.mem_map).1 hx with ⟨k, hk, hkx⟩
+        exact Subgroup.mem_map.mpr ⟨(k : G), (Subgroup.mem_subgroupOf).1 hk,
+          by simpa [conjugateSubgroup] using congrArg Subtype.val hkx⟩
+      · intro hx
+        rw [Subgroup.mem_subgroupOf] at hx
+        rcases (Subgroup.mem_map).1 hx with ⟨y, hy, hxy⟩
+        let v : ↥A := ⟨y, hE.1 hy⟩
+        refine Subgroup.mem_map.mpr ⟨v, ?_, ?_⟩
+        · rw [Subgroup.mem_subgroupOf]
+          exact hy
+        · ext
+          simpa [v, conjugateSubgroup] using hxy
+    simpa [hEq] using hconjA
+
+end CFSG.GorensteinWalter
+
+namespace CFSG.GorensteinWalter
+universe u
+
+/-- A component of `A` is a component of the ambient group `↥A`. -/
+public theorem fstar_isComponentOf_subgroupOf_top
+    {G : Type u} [Group G]
+    {A E : Subgroup G} (hE : IsComponentOf E A) :
+    IsComponentOf (E.subgroupOf A) (⊤ : Subgroup (↥A)) := by
+  refine ⟨le_top, ?_, ?_⟩
+  · exact Subgroup.IsSubnormal.subgroupOf (K := (⊤ : Subgroup (↥A))) hE.2.1
+  · exact isQuasisimple_mulEquiv
+      (Subgroup.subgroupOfEquivOfLe hE.1).symm hE.2.2
+
+end CFSG.GorensteinWalter
+
+namespace CFSG.GorensteinWalter
+universe u
+
+public theorem isComponentOf_of_isComponentOf_top_map_early
+    {G : Type u} [Group G] {B : Subgroup G} {E : Subgroup (↥B)}
+    (hE : IsComponentOf E (⊤ : Subgroup (↥B))) :
+    IsComponentOf (E.map B.subtype) B := by
+  refine ⟨Subgroup.map_subtype_le E, ?_, ?_⟩
+  · have hEsub : E.IsSubnormal := by
+      have hmap : ((E.subgroupOf (⊤ : Subgroup (↥B))).map
+          (⊤ : Subgroup (↥B)).subtype).IsSubnormal :=
+        hE.2.1.map (f := (⊤ : Subgroup (↥B)).subtype)
+          (by intro x; exact ⟨⟨x, trivial⟩, rfl⟩)
+      rwa [Subgroup.map_subgroupOf_eq_of_le (le_top : E ≤ (⊤ : Subgroup (↥B)))] at hmap
+    have hEq : (E.map B.subtype).subgroupOf B = E := by
+      apply le_antisymm
+      · intro y hy
+        rw [Subgroup.mem_subgroupOf] at hy
+        rcases (Subgroup.mem_map).1 hy with ⟨x, hx, hxy⟩
+        have hyx : x = y := B.subtype_injective (by simpa using hxy)
+        simpa [hyx] using hx
+      · intro y hy
+        rw [Subgroup.mem_subgroupOf]
+        exact (Subgroup.mem_map).mpr ⟨y, hy, rfl⟩
+    simpa [hEq] using hEsub
+  · exact isQuasisimple_mulEquiv
+      (Subgroup.equivMapOfInjective E B.subtype B.subtype_injective) hE.2.2
+
+end CFSG.GorensteinWalter
+
+namespace CFSG.GorensteinWalter
+universe u
+
+public theorem componentLayer_top_map_eq_componentLayerOf_early
+    {G : Type u} [Group G] (B : Subgroup G) :
+    (componentLayerOf (⊤ : Subgroup (↥B))).map B.subtype = componentLayerOf B := by
+  apply le_antisymm
+  · refine (Subgroup.map_le_iff_le_comap).2 ?_
+    change sSup {E : Subgroup (↥B) | IsComponentOf E (⊤ : Subgroup (↥B))} ≤
+      Subgroup.comap B.subtype (componentLayerOf B)
+    refine sSup_le ?_
+    intro E hE y hy
+    rw [Subgroup.mem_comap]
+    exact le_sSup (s := {E' : Subgroup G | IsComponentOf E' B})
+      (a := E.map B.subtype)
+      (isComponentOf_of_isComponentOf_top_map_early hE)
+      (Subgroup.mem_map.mpr ⟨y, hy, rfl⟩)
+  · 
+    change sSup {E : Subgroup G | IsComponentOf E B} ≤
+      Subgroup.map B.subtype
+        (sSup {E : Subgroup (↥B) | IsComponentOf E (⊤ : Subgroup (↥B))})
+    refine sSup_le ?_
+    intro E hE y hy
+    exact Subgroup.mem_map.mpr
+      ⟨⟨y, hE.1 hy⟩,
+        Subgroup.mem_sSup_of_mem
+          (fstar_isComponentOf_subgroupOf_top hE)
+          (by
+            rw [Subgroup.mem_subgroupOf]
+            exact hy),
+        rfl⟩
 
 end CFSG.GorensteinWalter

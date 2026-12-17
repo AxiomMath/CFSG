@@ -146,7 +146,7 @@ theorem s134_centralizer_U_le (h1332 : Stmt13_3_2) (hC58 : TheoremC58) (h317 : A
   obtain ⟨hTsyl, -, hHzC, hO2H, hHM⟩ := s134_inHz_facts S hHz
   have hTH : T ≤ H := hTsyl.1
   have hT2 : IsPGroup 2 T := S.h13.sylow.1
-  have hVT : VH ≤ T := (le_pCoreOf_of_reduced hred).trans (pCoreOf_two_le_of_isSylowTwoOf hTsyl)
+  have hVT : VH ≤ T := (C124.le_pCoreOf_of_reduced hred).trans (F53Push.pCoreOf_le_of_sylow hTsyl)
   obtain ⟨u, huU, hu1, huZ⟩ := s134_exists_U_Z hred.2.2.1 hb hK hred.2.1 hHK hTH hT2 hVT
   set Z := quasithinOmegaOneCenter T with hZdef
   set ZL := Z ⊓ centralizer (L : Set G) with hZLdef

@@ -68,19 +68,15 @@ theorem srTi_sq (i : ℕ) : srTi i ^ 2 = 1 := by
   rw [srTi, conj_pow, srT_sq]
   group
 
-theorem srSigma0_mem : srSigma0 ∈ srP := Subgroup.subset_closure (by simp)
-
-theorem srSigmaN_mem : srSigmaN ∈ srP := Subgroup.subset_closure (by simp)
-
-theorem srG_mem : srG ∈ srP := srP.mul_mem srSigma0_mem srSigmaN_mem
+theorem srG_mem : srG ∈ srP := srP.mul_mem CFSG.LieType.Ree.srSigma0_mem CFSG.LieType.Ree.srSigmaN_mem
 
 theorem srW_mem : srW ∈ srP :=
-  srP.mul_mem (srP.mul_mem (srP.mul_mem srSigma0_mem srSigmaN_mem) (srP.inv_mem srSigma0_mem))
-    srSigmaN_mem
+  srP.mul_mem (srP.mul_mem (srP.mul_mem CFSG.LieType.Ree.srSigma0_mem CFSG.LieType.Ree.srSigmaN_mem) (srP.inv_mem CFSG.LieType.Ree.srSigma0_mem))
+    CFSG.LieType.Ree.srSigmaN_mem
 
 theorem srT_mem : srT ∈ srP := by
-  have h0 := srSigma0_mem
-  have hn := srSigmaN_mem
+  have h0 := CFSG.LieType.Ree.srSigma0_mem
+  have hn := CFSG.LieType.Ree.srSigmaN_mem
   have hi := srP.inv_mem h0
   exact srP.mul_mem (srP.mul_mem (srP.mul_mem (srP.mul_mem (srP.mul_mem (srP.mul_mem hi hn) h0) hn)
     hi) hn) h0

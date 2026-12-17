@@ -5,6 +5,7 @@ public import CFSG.FeitThompson.Representations.EqualDegreeZeroLatticeBasis
 public import CFSG.FeitThompson.Representations.ConstantValuePuncturedSubgroupInteger
 public import CFSG.FeitThompson.Representations.CentralLayerDegreeSquareDivisor
 import Mathlib.Analysis.Complex.Polynomial.Basic
+import CFSG.Shared.FeitThompson.Representations.ClassFunctionInnerProductNorms
 
 public section
 

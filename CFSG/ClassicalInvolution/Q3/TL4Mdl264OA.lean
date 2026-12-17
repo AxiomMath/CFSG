@@ -2,7 +2,10 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL4OrthQ8Frame
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalOrthConj
-import CFSG.ClassicalInvolution.Q3.TL4Mdl264Eng
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -13,22 +16,6 @@ namespace CFSG.ClassicalInvolution.Q3.TL4.O264
 open CFSG.ClassicalInvolution.Models.OrthogonalPairs CFSG.ClassicalGroups.Orthogonal
   CFSG.RankThree.Classical2 CFSG.ClassicalInvolution.Q3.TL4.OrthQ8 QuadraticMap
 open scoped MatrixGroups
-
-theorem isPGroup_closure_of_comm {G : Type*} [Group G] {s : Set G}
-    (hcomm : ∀ x ∈ s, ∀ y ∈ s, x * y = y * x) (h4 : ∀ x ∈ s, x ^ 4 = 1) :
-    IsPGroup 2 ↥(Subgroup.closure s) :=
-  CFSG.ClassicalInvolution.Q3.TL4.O264.isPGroup_closure_of_comm_gen hcomm h4
-
-theorem two_lt_card_of_three {G : Type*} [Group G] {H : Subgroup G} [Finite ↥H] {a b c : G}
-    (ha : a ∈ H) (hb : b ∈ H) (hc : c ∈ H) (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) :
-    2 < Nat.card ↥H :=
-  CFSG.ClassicalInvolution.Q3.TL4.O264.two_lt_card_of_three_gen ha hb hc hab hac hbc
-
-theorem three_ne_of_sq {G : Type*} [Group G] {x : G} (hx : x * x ≠ 1) :
-    (1 : G) ≠ x * x ∧ (1 : G) ≠ x ∧ x * x ≠ x := by
-  refine ⟨fun h => hx h.symm, fun h => hx (by rw [← h, one_mul]), fun h => hx ?_⟩
-  have h1 : x = 1 := mul_left_cancel (a := x) (by rw [h, mul_one])
-  rw [h1, one_mul]
 
 theorem two_lt_card_inf {G : Type*} [Group G] [Finite G] {C P : Subgroup G} {x : G}
     (hC : x ∈ C) (hP : x ∈ P) (hx : x * x ≠ 1) : 2 < Nat.card ↥(C ⊓ P) := by
@@ -100,16 +87,6 @@ section Frame
 variable {K V : Type} [Field K] [AddCommGroup V] [Module K V] {Q : QuadraticForm K V}
   (F : Frame Q)
 
-theorem coe_sl2I_mul_self :
-    ((sl2I : SL(2, K)) : Matrix (Fin 2) (Fin 2) K) * ((sl2I : SL(2, K)) :
-      Matrix (Fin 2) (Fin 2) K) = -1 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [coe_sl2I, Matrix.mul_apply, Fin.sum_univ_two]
-
-theorem sigmaLin_one : sigmaLin (1 : Matrix (Fin 2) (Fin 2) K) = 1 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [sigmaLin_apply]
-
 theorem sigmaLin_sl2I :
     sigmaLin ((sl2I : SL(2, K)) : Matrix (Fin 2) (Fin 2) K) = (sl2I : SL(2, K)) := by
   ext i j
@@ -119,23 +96,19 @@ theorem La_sl2I_incl_one : F.La sl2I (F.incl 1) = F.incl (sl2I : SL(2, K)) := by
   rw [Frame.La_apply_incl, Matrix.mul_one]
 
 theorem La_sl2I_incl_sl2I : F.La sl2I (F.incl (sl2I : SL(2, K))) = -F.incl 1 := by
-  rw [Frame.La_apply_incl, coe_sl2I_mul_self, map_neg]
+  rw [Frame.La_apply_incl, OrthQ8.sl2I_mul_sl2I, map_neg]
 
 theorem swap_La_sl2I_incl_one : F.swap.La sl2I (F.incl 1) = F.incl (sl2I : SL(2, K)) := by
-  have h1 : F.incl 1 = F.swap.incl 1 := by rw [Frame.incl_swap, sigmaLin_one]
+  have h1 : F.incl 1 = F.swap.incl 1 := by rw [Frame.incl_swap, ModelFacts.Orth15.sigmaLin_one]
   have h2 : F.incl (sl2I : SL(2, K)) = F.swap.incl (sl2I : SL(2, K)) := by
     rw [Frame.incl_swap, sigmaLin_sl2I]
   rw [h1, Frame.La_apply_incl, Matrix.mul_one, ← h2]
 
 theorem swap_La_sl2I_incl_sl2I : F.swap.La sl2I (F.incl (sl2I : SL(2, K))) = -F.incl 1 := by
-  have h1 : F.incl 1 = F.swap.incl 1 := by rw [Frame.incl_swap, sigmaLin_one]
+  have h1 : F.incl 1 = F.swap.incl 1 := by rw [Frame.incl_swap, ModelFacts.Orth15.sigmaLin_one]
   have h2 : F.incl (sl2I : SL(2, K)) = F.swap.incl (sl2I : SL(2, K)) := by
     rw [Frame.incl_swap, sigmaLin_sl2I]
-  rw [h2, Frame.La_apply_incl, coe_sl2I_mul_self, map_neg, h1]
-
-theorem swap_La_of_mem_perp (A : SL(2, K)) {v : V} (hv : v ∈ F.perp) : F.swap.La A v = v := by
-  rw [← F.perp_swap] at hv
-  exact F.swap.La_apply_of_coords_eq_zero A (F.swap.mem_perp_iff.mp hv)
+  rw [h2, Frame.La_apply_incl, OrthQ8.sl2I_mul_sl2I, map_neg, h1]
 
 theorem exists_orthoQuad_perp [Finite K] [FiniteDimensional K V] (hK : Nat.card K = 3)
     (hQ : (polarBilin Q).Nondegenerate) (hn : 7 ≤ Module.finrank K V) :
@@ -247,8 +220,8 @@ theorem exists_three_frames [Finite K] [FiniteDimensional K V] [Finite S] (hK : 
     ∃ F₃ : Frame Q, frameInv θ F₃ ≠ frameInv θ F ∧ ∃ P : Subgroup S, IsPGroup 2 ↥P ∧
       2 < Nat.card ↥(frameMember θ F ⊓ P) ∧ 2 < Nat.card ↥(frameMember θ F.swap ⊓ P) ∧
         2 < Nat.card ↥(frameMember θ F₃ ⊓ P) := by
-  have h3 := three_eq_zero hK
-  have h2 := two_ne_zero' hK
+  have h3 := three_eq_zero_of_card hK
+  have h2 := two_ne_zero_of_card_three hK
   obtain ⟨u, v, z, hu, hv, hz, hq, hz0, hzu, hzv⟩ := exists_orthoQuad_perp F hK hQ hn
   have hne : ∀ w : V, Q w = 1 → w ≠ 0 := fun w hw h0 => by
     rw [h0, QuadraticMap.map_zero] at hw
@@ -318,7 +291,7 @@ theorem exists_three_frames [Finite K] [FiniteDimensional K V] [Finite S] (hK : 
     · exact La_sl2I_pow_four θ F.swap _
     · exact La_sl2I_pow_four θ (hq.frame h3) _
   refine ⟨hq.frame h3, hinv, Subgroup.closure {θ xa, θ xb, θ xc},
-    isPGroup_closure_of_comm hcomm h4,
+    isPGroup_closure_of_comm_gen hcomm h4,
     two_lt_card_inf (La_mem_frameMember θ F hi) (Subgroup.subset_closure (Set.mem_insert _ _)) ?_,
     two_lt_card_inf (La_mem_frameMember θ F.swap hi)
       (Subgroup.subset_closure (Set.mem_insert_of_mem _ (Set.mem_insert _ _))) ?_,

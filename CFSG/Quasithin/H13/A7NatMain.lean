@@ -93,7 +93,7 @@ theorem A7NatPre.weight_four_of_mem_conjugate (h331 : Stmt3_3_1) (hyp : Hyp1223 
   · exact h4
   all_goals
     exfalso
-    rw [mem_conjugate_iff_mem] at hv
+    rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv] at hv
     set u : V := ⟨g * v * g⁻¹, hv⟩ with hu
     obtain ⟨l, hl, hlu⟩ := h.exists_conj_of_conj h331 hyp (u := v) (w := u) (g := g) rfl
     have hc : l⁻¹ * g ∈ centralizer ({(v : G)} : Set G) := by
@@ -111,7 +111,7 @@ theorem A7NatPre.weight_four_of_mem_conjugate (h331 : Stmt3_3_1) (hyp : Hyp1223 
     · have hmem : (v : G) ∈ V ⊓ CFSG.conjugate V g := by
         refine ⟨v.2, ?_⟩
         show (v : G) ∈ CFSG.conjugate V g
-        rw [mem_conjugate_iff_mem]
+        rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
         exact hv
       rw [hVg, mem_bot] at hmem
       exact hv1 (Subtype.ext hmem)

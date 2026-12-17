@@ -17,7 +17,6 @@ public import CFSG.Quasithin.Background.B5FinOut
 public import CFSG.Quasithin.Background.B69Cent
 public import CFSG.Quasithin.Background.B69Main
 public import CFSG.Quasithin.Background.B69Stab
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Dihedral
 public import CFSG.Quasithin.Background.InternalSecAutOn
 public import CFSG.Quasithin.Background.InternalSecB4
@@ -32,6 +31,7 @@ public import CFSG.Quasithin.Vol2.Ch3zGood
 public import CFSG.Sporadic.Schreier.J4SNoCompCover
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 public import CFSG.Walter.Defs
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -39,16 +39,6 @@ namespace CFSG.Quasithin
 
 open CFSG.Open CFSG.QuasithinUnique He6
 open scoped commutatorElement
-
-theorem isPerfect_oTwoQuot {G : Type} [Group G] {L : Subgroup G} (hperf : ⁅L, L⁆ = L) :
-    Group.IsPerfect (OTwoQuot L) := by
-  have hL : Group.IsPerfect ↥L := by
-    refine ⟨?_⟩
-    rw [commutator_def]
-    apply Subgroup.map_injective L.subtype_injective
-    rw [Subgroup.map_commutator, Subgroup.map_top, Subgroup.range_subtype, hperf]
-  exact Group.IsPerfect.ofSurjective (f := QuotientGroup.mk' (CFSG.Open.pCore 2 ↥L))
-    (QuotientGroup.mk'_surjective _)
 
 section Bridge
 
@@ -92,7 +82,7 @@ theorem iii_of_setting
   have hTMc : T ≤ Mc := hs.qtfe.t_le_mc
   have hTM : T ≤ M := hs.mf.1.1.2
   have hsyl : ∀ P : Subgroup G, T ≤ P → IsSylowTwoOf T P := fun P hTP =>
-    isSylowTwoOf_of_le151 hs.qtfe.sylow hTP
+    isSylowTwoOf_of_isSylowTwo hs.qtfe.sylow hTP
   have hQT : pCoreOf 2 Mc ≤ T := pCoreOf_le_of_isSylowTwoOf (hsyl Mc hTMc)
   have hQ2 : IsPGroup 2 (pCoreOf 2 Mc) := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 Mc
   have hLMc : L ≤ Mc := le_of_mem_cComp hL
@@ -116,8 +106,8 @@ theorem iii_of_setting
   have hLne : L ≠ Lt := by
     intro h
     apply htN
-    exact A38.map_conj_eq_iff.mp h.symm
-  have hconjK : ∀ g ∈ Mc, conjSub g K = K := fun g hg => A38.map_conj_eq_iff.mpr (hMcn hg)
+    exact LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h.symm
+  have hconjK : ∀ g ∈ Mc, conjSub g K = K := fun g hg => LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr (hMcn hg)
   have hperm : ∀ g ∈ Mc, (conjSub g L = L ∧ conjSub g Lt = Lt) ∨
       (conjSub g L = Lt ∧ conjSub g Lt = L) := by
     intro g hg
@@ -184,7 +174,7 @@ theorem insp15227TransIii_of_autL2 (hAut : AutL2SylowInner) : Insp15227TransIii 
   intro G _ _ T Mc M H hs hH hVQ hcase A N hstep heq
   obtain ⟨L, t, -, hL, ht, htN, hKc, hcomm, hquot⟩ := hcase
   have hperf : ⁅L, L⁆ = L := perfect_of_mem_cComp hL
-  have : Group.IsPerfect (OTwoQuot L) := isPerfect_oTwoQuot hperf
+  have : Group.IsPerfect (OTwoQuot L) := QEx.isPerfect_oTwoQuot_of_commutator_eq hperf
   have hFam : FamPSL (OTwoQuot L) := famPSL_of_perfect hquot
   have hApos : 0 < Nat.card ↥A := Nat.card_pos
   refine iii_of_setting FamPSL (fun _ _ _ _ e h => famPSL_iso e h)
@@ -215,7 +205,7 @@ theorem insp15227Shape_of_seven (hAut : AutL2SylowInner) (h7 : Insp15227ShapeSev
     exact Or.inl ⟨n, hn, he⟩
   · obtain ⟨L, t, -, hL, ht, htN, hKc, hcomm, hquot⟩ := hiii
     have hperf : ⁅L, L⁆ = L := perfect_of_mem_cComp hL
-    have : Group.IsPerfect (OTwoQuot L) := isPerfect_oTwoQuot hperf
+    have : Group.IsPerfect (OTwoQuot L) := QEx.isPerfect_oTwoQuot_of_commutator_eq hperf
     have hFam : FamPSL (OTwoQuot L) := famPSL_of_perfect hquot
     by_cases hne7 : FamPSLne7 (OTwoQuot L)
     · exfalso

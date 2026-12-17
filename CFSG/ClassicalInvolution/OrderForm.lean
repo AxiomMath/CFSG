@@ -24,10 +24,10 @@ theorem oddLieType_congr {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) :
     CFSG.Blueprint.OddLieType X ↔ CFSG.Blueprint.OddLieType Y := by
   constructor
   · rintro ⟨t, n, p, f, hp, hp2, hadm, hmodel⟩
-    exact ⟨t, n, p, f, hp, hp2, hadm, CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e hmodel⟩
+    exact ⟨t, n, p, f, hp, hp2, hadm, Blueprint.LieModel.of_mulEquiv e hmodel⟩
   · rintro ⟨t, n, p, f, hp, hp2, hadm, hmodel⟩
     exact ⟨t, n, p, f, hp, hp2, hadm,
-      CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e.symm hmodel⟩
+      Blueprint.LieModel.of_mulEquiv e.symm hmodel⟩
 
 theorem isSporadic_congr {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
     {s : TauCeti.SporadicName} :

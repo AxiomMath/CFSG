@@ -4,6 +4,7 @@ public import CFSG.LieType.Chevalley.LangFiniteSubfieldCongruence
 public import CFSG.LieType.Chevalley.LangFiniteNormalizerOddIndex
 public import CFSG.LieType.Chevalley.GraphFixedF4GroupDescent
 public import CFSG.LieType.Chevalley.E6ToralGraphInvolution
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public noncomputable section
 
@@ -92,22 +93,6 @@ theorem diagramMap_conj_mem_adjointGroup
   rw [← conj_diagramMap_eq_twistHom] at h
   simpa using h
 
-theorem exists_fixed_of_involutive_of_odd {α : Type*} [Finite α] {f : α → α}
-    (hf : Function.Involutive f) (hodd : Odd (Nat.card α)) : ∃ a, f a = a := by
-  set σ : Equiv.Perm α := hf.toPerm f with hσ
-  have hσ2 : σ ^ 2 = 1 := by
-    ext a
-    simp [sq, hσ, hf a]
-  have hpg : IsPGroup 2 (Subgroup.zpowers σ) := by
-    rintro ⟨g, j, rfl⟩
-    refine ⟨1, Subtype.ext ?_⟩
-    change (σ ^ j) ^ 2 ^ 1 = 1
-    rw [pow_one, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hσ2, one_zpow]
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨a, ha⟩ := hpg.nonempty_fixed_point_of_prime_not_dvd_card α
-    (Nat.two_dvd_ne_zero.2 (Nat.odd_iff.1 hodd))
-  exact ⟨a, ha ⟨σ, Subgroup.mem_zpowers σ⟩⟩
-
 theorem E6_graph_involution_finite_extension_monomial_reduction
     {p : ℕ} [hp : Fact p.Prime]
     (hp2 : p ≠ 2) (k : Type) [Field k] [IsAlgClosed k] [CharP k p]
@@ -174,7 +159,7 @@ theorem E6_graph_involution_finite_extension_monomial_reduction
     have h := (exceptional_Lang_finite_normalizer_odd_index_involutions TwistTag.E6.tag K hKodd hM
       hKq hWM).1
     exact h
-  obtain ⟨q, hq⟩ := exists_fixed_of_involutive_of_odd hTinv hodd
+  obtain ⟨q, hq⟩ := exists_fixed_of_involutive hTinv hodd
   obtain ⟨z, rfl⟩ := QuotientGroup.mk_surjective q
   rw [hT, QuotientGroup.eq] at hq
   have hn : (z : ModGL TwistTag.E6.tag K)⁻¹ * y * (P * (z : ModGL TwistTag.E6.tag K) * P⁻¹) ∈
@@ -206,3 +191,20 @@ theorem E6_graph_involution_finite_extension_monomial_reduction
     _ = _ := by rw [hKeq, map_mul, baseChangeGL_diagramMap]
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.RankThree.Chevalley
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open scoped Pointwise
+variable {τ : Tag}
+
+public theorem _root_.CFSG.HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.canonicalRep_baseChange_eq {R S : Type} [Field R] [Field S] (f : R →+* S)
+    (w : WeylGroup τ) :
+    baseChangeGL f (canonicalRep (coxeterSystem τ) R w) = canonicalRep (coxeterSystem τ) S w := by
+  obtain ⟨ω, hω, rfl⟩ := (coxeterSystem τ).exists_isReduced w
+  rw [canonicalRep_wordProd hω, canonicalRep_wordProd hω, map_list_prod, List.map_map]
+  exact congrArg List.prod (List.map_congr_left fun i _ => baseChangeGL_weylElt_one f i)
+
+end CFSG.RankThree.Chevalley

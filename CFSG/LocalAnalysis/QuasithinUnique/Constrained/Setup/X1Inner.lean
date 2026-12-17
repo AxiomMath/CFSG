@@ -55,7 +55,7 @@ theorem redHom_comp_injective [Finite W] (hW : ∀ w : W, w * w = 1) {L E : Subg
 theorem mem_imgSub {L E : Subgroup (MulAut W)} {hEL : E ≤ L} {S : Type} [Group S]
     {e : CQ L ≃* S} {s : S} :
     s ∈ imgSub L E hEL e ↔ ∃ b : ↥E, redHom L e (Subgroup.inclusion hEL b) = s := by
-  simp [imgSub, MonoidHom.mem_range]
+  simp [imgSub]
 
 theorem imgSub_comm {L E : Subgroup (MulAut W)} {hEL : E ≤ L} {S : Type} [Group S]
     {e : CQ L ≃* S} (hEel : IsElemAbelian2 E) :

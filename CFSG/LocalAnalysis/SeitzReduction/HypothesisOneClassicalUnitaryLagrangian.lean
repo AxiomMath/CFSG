@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneClassicalUnitaryLag
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneClassicalBasic
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneClassicalShearHermGram
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancingLocalEvenUnitaryComponents
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -206,7 +208,7 @@ theorem involutionCriterion_conj_of_eq (hn : 6 ≤ n) {C : GL (Fin n) K}
         gramForm h (C : Matrix (Fin n) (Fin n) K) x y :=
     (mem_gramSU_iff_isometry.mp s.2).1
   obtain ⟨l, hnl, e, d, hF⟩ := exists_isLagrangianFrame h (hC.barTranspose h)
-    (primeFormGram_det_ne_zero C) hsiso hsm hWL
+    (det_ne_zero_of_gl C) hsiso hsm hWL
   have hl : 3 ≤ l := by omega
   obtain ⟨τ, σ, hτσ, hτ, hσ, hστ, h1σ⟩ := exists_norm_one_ne_one h
   set π := QuotientGroup.mk' (normOneScalars h (gramSU h (C : Matrix (Fin n) (Fin n) K)) n)
@@ -224,7 +226,7 @@ theorem involutionCriterion_conj_of_eq (hn : 6 ≤ n) {C : GL (Fin n) K}
   refine involutionCriterion_of_fixes hDle fun β hβx hβD => ?_
   obtain ⟨⟨A, φ⟩, rfl⟩ := primeFormPsi_surjective h hC (by omega) hq β
   have hfs : primeFormPsi h hC ⟨A, φ⟩ (s : primeFormP h (C : Matrix (Fin n) (Fin n) K)) = s :=
-    apply_eq_of_mul_conj_eq (conj_injective_primeFormP h hC (by omega)) hβx
+    apply_eq_of_commute (conj_injective_primeFormP h hC (by omega)) hβx
   have hAs := mul_glAut_eq_of_psi_apply_eq h (by omega) hC A φ s hs2 hfs
   have hAu : ∀ (c : K) (i j : Fin l), i ≠ j →
       ((A : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) *

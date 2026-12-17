@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.InvolutionFixedPoints
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -20,7 +21,7 @@ theorem exists_fixed_lift {G H : Type*} [Group G] [Finite G] [Group H]
   have hcard : Nat.card fiber = Nat.card quotient.ker :=
     Nat.card_congr (MonoidHom.fiberEquivKerOfSurjective hsurjective member)
   have hoddFiber : Odd (Nat.card fiber) := hcard ▸ hoddKernel
-  have hmod := InvolutionFixedPoints.fixed_card_mod_two permutation
+  have hmod := fixed_card_mod_two permutation
     (fun lift => Subtype.ext (hinvolutive lift.val))
   have hpositive : 0 < Nat.card {lift : fiber // permutation lift = lift} := by
     have hoddMod := Nat.odd_iff.mp hoddFiber

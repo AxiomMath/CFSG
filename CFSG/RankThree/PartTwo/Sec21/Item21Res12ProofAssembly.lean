@@ -5,6 +5,9 @@ public import CFSG.RankThree.PartTwo.Sec21.Item21Res12ProofTools
 import CFSG.RankThree.PartTwo.Sec13.Item137Tools
 import CFSG.RankThree.PartTwo.Sec12.KS128NotHJSLTools
 import CFSG.GroupTheory.QuasisimpleCommutingProductBound
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -26,15 +29,15 @@ theorem conj_involution {A : Subgroup G} {c x g t : G} (hgA : g ∈ normalizer (
     g⁻¹ * t * g ∈ inSubgroup (aschbacherSolvableCore 3) (centralizer ({x} : Set G)) ∧
       g⁻¹ * t * g ∈ centralizer (A : Set G) ∧ (g⁻¹ * t * g) ^ 2 = 1 ∧ g⁻¹ * t * g ≠ 1 := by
   have hzx : (zpowers c).map (MulAut.conj g⁻¹).toMonoidHom = zpowers x := by
-    rw [← hgx, Item21Res8Proof.map_conj_map_conj', inv_mul_cancel, Item21Res10Proof.map_conj_one]
+    rw [← hgx, LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, inv_mul_cancel, conj_map_one]
   have hCx : centralizer ({g⁻¹ * c * g⁻¹⁻¹} : Set G) = centralizer ({x} : Set G) := by
-    apply KFacts.KS14.centralizer_eq_of_zpowers_eq
+    apply centralizer_singleton_eq_of_zpowers_eq
     rw [← hzx, MonoidHom.map_zpowers]
     rfl
   have hθmap : (inSubgroup (aschbacherSolvableCore 3) (centralizer ({c} : Set G))).map
       (MulAut.conj g⁻¹).toMonoidHom =
       inSubgroup (aschbacherSolvableCore 3) (centralizer ({x} : Set G)) := by
-    rw [map_inSubgroup_aschbacherSolvableCore, map_centralizer_singleton, MulAut.conj_apply, hCx]
+    rw [map_inSubgroup_aschbacherSolvableCore, Wreathed.TwoCommutingComponentCover.centralizer_map_equiv, MulAut.conj_apply, hCx]
   refine ⟨?_, ?_, ?_, ?_⟩
   · rw [← hθmap]
     exact ⟨t, htθ, by simp⟩
@@ -95,16 +98,16 @@ theorem false_of_four
     Item21Res10Proof.exists_conj_mem_of_le hE27 hAJ hdA hd1 hJd hq hJON hbA hcA hbd hcnd
   set L₁ := L.map (MulAut.conj g⁻¹).toMonoidHom with hL₁def
   have hzb : (zpowers c).map (MulAut.conj g⁻¹).toMonoidHom = zpowers b := by
-    rw [← hgb, Item21Res8Proof.map_conj_map_conj', inv_mul_cancel, Item21Res10Proof.map_conj_one]
+    rw [← hgb, LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, inv_mul_cancel, conj_map_one]
   have hCb' : centralizer ({g⁻¹ * c * g⁻¹⁻¹} : Set G) = centralizer ({b} : Set G) := by
-    apply KFacts.KS14.centralizer_eq_of_zpowers_eq
+    apply centralizer_singleton_eq_of_zpowers_eq
     rw [← hzb, MonoidHom.map_zpowers]
     rfl
   have hL₁b : L₁ ∈ thetaComponentsAt 3 b := by
     have h1 := Sec12.KS128NotHJSL.map_conj_mem_thetaComponentsAt Nat.prime_three hLcomp g⁻¹
-    rwa [PartOne.S11d.thetaComponentsAt_congr hCb'] at h1
+    rwa [Sec14.Ronan148D.thetaComponentsAt_congr hCb'] at h1
   have hAmap : A.map (MulAut.conj g⁻¹).toMonoidHom = A :=
-    map_conj_eq_of_mem_normalizer (inv_mem hgA)
+    map_conj_eq_self (inv_mem hgA)
   have hAL₁ : (A ⊓ L).map (MulAut.conj g⁻¹).toMonoidHom = A ⊓ L₁ := by
     rw [map_inf_eq _ _ _ (MulAut.conj g⁻¹).injective, hAmap]
   have hAbL₁ : A = zpowers b ⊔ (A ⊓ L₁) := by
@@ -130,7 +133,7 @@ theorem false_of_four
     have htb : t ∈ centralizer ({b} : Set G) :=
       mem_centralizer_singleton_iff.mpr ((mem_centralizer_iff.mp (hTA ht)) b hbA).symm
     have hL₂b : L₁.map (MulAut.conj t).toMonoidHom ∈ thetaComponentsAt 3 b :=
-      Sec6.map_conj_mem_thetaComponentsAt htb hL₁b
+      Sec13.conj_mem_thetaComponentsAt_of_mem_centralizer htb hL₁b
     have hne : L₁ ≠ L₁.map (MulAut.conj t).toMonoidHom :=
       fun h => htN (mem_normalizer_iff_map_conj_eq.mpr h.symm)
     refine Item21Res10Proof.false_of_lZeroUnion_of_triv hX0 fun x hx => ?_
@@ -193,7 +196,7 @@ theorem kf2110HJThetaOdd_of_res12 (h211 : Item211) (h45 : Sec4.Item4_5) (hAL : I
     have hle : zpowers c ⊔ (A ⊓ L) ≤ A := sup_le (zpowers_le.mpr hcA) inf_le_left
     have hlt : A ⊓ L < zpowers c ⊔ (A ⊓ L) := by
       refine lt_of_le_of_ne le_sup_right fun h => hcL ?_
-      have hc' : c ∈ zpowers c ⊔ (A ⊓ L) := mem_sup_left (mem_zpowers c)
+      have hc' : c ∈ zpowers c ⊔ (A ⊓ L) := Subgroup.mem_sup_left (mem_zpowers c)
       rw [← h] at hc'
       exact hc'.2
     have hdvd : Nat.card (zpowers c ⊔ (A ⊓ L) : Subgroup G) ∣ 3 ^ 3 := by
@@ -257,9 +260,9 @@ theorem kf2110HJThetaOdd_of_res12 (h211 : Item211) (h45 : Sec4.Item4_5) (hAL : I
         Sec13.card_zpowers_of_pow_three ha3 ha1, Sec13.card_zpowers_of_pow_three hd3 hd1] at hcard
       exact hcard
     have hle : zpowers a ⊔ zpowers d ≤ B :=
-      sup_le (zpowers_le.mpr (mem_sup_right (mem_zpowers a))) (zpowers_le.mpr hdB)
+      sup_le (zpowers_le.mpr (Subgroup.mem_sup_right (mem_zpowers a))) (zpowers_le.mpr hdB)
     have heq : zpowers a ⊔ zpowers d = B := eq_of_le_of_card_ge hle (by rw [hB9, hC])
-    have hcB : c ∈ zpowers a ⊔ zpowers d := heq ▸ mem_sup_left (mem_zpowers c)
+    have hcB : c ∈ zpowers a ⊔ zpowers d := heq ▸ Subgroup.mem_sup_left (mem_zpowers c)
     exact hcL (sup_le (zpowers_le.mpr haAL.2) (zpowers_le.mpr hdL) hcB)
   have hno : ∀ T : Subgroup G, T ≤ centralizer (A : Set G) → CFSG.Assembly.IsElemAbelian 2 T →
       Nat.card T = 4 → False := fun T hTA hTab hT4 =>

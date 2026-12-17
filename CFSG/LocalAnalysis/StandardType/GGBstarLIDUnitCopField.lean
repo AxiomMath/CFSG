@@ -32,7 +32,7 @@ theorem ggFieldInnR_unitary_cop (hK : Nat.card K = (2 ^ n) ^ 2) (hn : 1 ≤ n) (
     GGFieldInnR p (d - 2) (LargeEvenProj (LargeEvenSUGroup (Fin d) K (2 ^ n)))
       (LargeEvenMatConjImage (LargeEvenProjMk (LargeEvenSUGroup (Fin d) K (2 ^ n)))
         (LargeEvenGUSet (Fin d) K (2 ^ n))) := by
-  have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one hn hpq
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one hn hpq
   have hp3 : 3 ≤ p := by
     have := hp.two_le
     omega
@@ -56,12 +56,6 @@ theorem unitCopLabel_arith {lab : LargeEvenLabel} (hlab : LargeEvenInLambda2 lab
   have := congrArg Prod.fst he
   simp only at this
   omega
-
-theorem unitCopField_data_torus {R : Type} [Group R] {I : Set (MulAut R)}
-    (h : (∃ r, 2 ≤ r ∧ GGTorusLift p r R ∧ GGFieldInnR p r R I) ∧ GGOutdiagOdd p R I) :
-    (∃ r, 2 ≤ r ∧ GGTorusLift p r R) ∧ GGOutdiagOdd p R I := by
-  obtain ⟨⟨r, hr, hlift, -⟩, hO⟩ := h
-  exact ⟨⟨r, hr, hlift⟩, hO⟩
 
 section Labels
 
@@ -107,7 +101,7 @@ theorem ggBstarInnerDiagLInputOn_of_le_unitCopField {S : ℕ → LargeEvenLabel 
       (S := fun lab => S p lab)
       (P' := fun R _ I _ => (∃ r, 2 ≤ r ∧ GGTorusLift p r R) ∧ GGOutdiagOdd p R I)
       (fun lab hlab hs => (LIDUC.largeEvenLabelAll_unitCopField_data hp hlab
-        (hS p lab hs)).mono fun _ _ _ _ hP => LIDUC.unitCopField_data_torus hP)
+        (hS p lab hs)).mono fun _ _ _ _ hP => LIDTwDF.data_torus hP)
       (fun _ _ _ _ _ _ hP => hP.1) hM
     obtain ⟨R, _, I, F, -, -, θ, ⟨-, -, hBN, h3⟩, ⟨r, hr2, hlift⟩, hOD⟩ :=
       largeEvenRawDatum_exists hraw

@@ -1,6 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.GH72.Sec4M0
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_3
 
 public section
 
@@ -61,12 +68,12 @@ theorem k₀_facts {D M K Q : Subgroup G} (hD₀M : ⁅O2 M, O2 M⁆ ⊔ O M = �
     (commutator_mono (twoResidualOf_le_self D) (twoResidualOf_le_self D)).trans
       (commutator_le_self D)
   have hD₀K : ⁅O2 D, O2 D⁆ ≤ K := hD₀D.trans hDK
-  have hD₀N : ⁅O2 D, O2 D⁆ ≤ normalizer (O M : Set G) := (hD₀D.trans hDM).trans (le_normalizer_O M)
+  have hD₀N : ⁅O2 D, O2 D⁆ ≤ normalizer (O M : Set G) := (hD₀D.trans hDM).trans (G4c.le_normalizer_O M)
   have hK₀ : (K ⊓ (⁅O2 M, O2 M⁆ ⊔ O M)) ⊔ O K = ⁅O2 D, O2 D⁆ ⊔ O K := by
-    rw [hD₀M, inf_comm, sup_inf_eq_of_le hD₀K hD₀N, sup_assoc, sup_eq_right.2 hOMK]
-  have hKO : K ≤ normalizer (O K : Set G) := le_normalizer_O K
+    rw [hD₀M, inf_comm, sup_inf_eq_of_le' hD₀K hD₀N, sup_assoc, sup_eq_right.2 hOMK]
+  have hKO : K ≤ normalizer (O K : Set G) := G4c.le_normalizer_O K
   have hDOK : D ⊓ O K ≤ O D :=
-    le_O_of_odd inf_le_left (fun d hd => mem_normalizer_inf (le_normalizer hd) (hKO (hDK hd)))
+    le_O_of_odd inf_le_left (fun d hd => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hd) (hKO (hDK hd)))
       (odd_card_of_le inf_le_right (card_O_odd K))
   have hN : ⁅O2 D, O2 D⁆ ⊓ O K = ⁅O2 D, O2 D⁆ ⊓ O M := by
     apply le_antisymm
@@ -82,28 +89,13 @@ theorem k₀_facts {D M K Q : Subgroup G} (hD₀M : ⁅O2 M, O2 M⁆ ⊔ O M = �
     rw [hD₀M]
     exact le_sup_left
   exact quotIso_of_sup (E := ⁅O2 D, O2 D⁆) le_sup_left ((sup_le hD₀K (O_le_self K)).trans hKO)
-    rfl hD₀M₀ ((core_le M).trans (le_normalizer_O M)) hD₀M.symm hN
+    rfl hD₀M₀ ((core_le M).trans (G4c.le_normalizer_O M)) hD₀M.symm hN
 
 end Assembly
 
 section Side
 
 variable {G : Type} [Group G] [Finite G] {z : G} {P Q : Subgroup G} {H₁ : Subgroup (Bar (C z))}
-
-theorem exists_involution {T : Subgroup G} (hT2 : IsPGroup 2 T) (hT : T ≠ ⊥) :
-    ∃ t ∈ T, t ≠ 1 ∧ t * t = 1 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h2 : 2 ∣ Nat.card T := by
-    rcases hT2.card_eq_or_dvd with h | h
-    · exact absurd ((Subgroup.card_eq_one).1 h) hT
-    · exact h
-  obtain ⟨t, ht⟩ := exists_prime_orderOf_dvd_card' 2 h2
-  have ht' : orderOf (t : G) = 2 := by rw [Subgroup.orderOf_coe, ht]
-  refine ⟨t, t.2, fun h => ?_, ?_⟩
-  · rw [h, orderOf_one] at ht'
-    exact absurd ht' (by norm_num)
-  · rw [← pow_two, ← ht']
-    exact pow_orderOf_eq_one _
 
 theorem centralizer_facts (hS : ABGLocalTools.IsSylowOf 2 (P ⊔ Q) (C z))
     (hQP : Q ≤ centralizer (P : Set G)) (hPQ : P ⊓ Q = ⊥) (h₁ : bar (C z) P ⊓ H₁ = ⊥)
@@ -123,14 +115,14 @@ theorem centralizer_facts (hS : ABGLocalTools.IsSylowOf 2 (P ⊔ Q) (C z))
   have hgen : O2 H₁ = H₁ := O2_H₁ hS hQP hPQ h₁ h₃ h₄
   have hPz : P ≤ C z := le_sup_left.trans hS.le
   have hCp : H₁ ≤ bar (C z) (centralizer (P : Set G)) := le_bar_centralizer hP hPz h₃
-  obtain ⟨t, htT, ht1, ht2⟩ := exists_involution (hP.to_le hTP) hT
+  obtain ⟨t, htT, ht1, ht2⟩ := exists_involution_of_isPGroup (hP.to_le hTP) hT
   obtain ⟨n, V', hnt, hV'P, hzV', hnV'⟩ := htrans t (hTP htT) ht1 ht2
   have hW'z : centralizer (V' : Set G) ≤ C z := centralizer_le (Set.singleton_subset_iff.2 hzV')
   have hDW' : centralizer (P : Set G) ≤ centralizer (V' : Set G) :=
     centralizer_le (SetLike.coe_subset_coe.2 hV'P)
   have hW'n : (centralizer (V' : Set G)).map (MulAut.conj n⁻¹).toMonoidHom =
       centralizer (V' : Set G) :=
-    mem_normalizer_iff_map_conj_eq'.1 (mem_normalizer_centralizer (inv_mem hnV'))
+    mem_normalizer_iff_map.1 (mem_normalizer_centralizer_of_mem (inv_mem hnV'))
   set D' : Subgroup G := (centralizer (P : Set G)).map (MulAut.conj n⁻¹).toMonoidHom with hD'
   have hD'W' : D' ≤ centralizer (V' : Set G) := by
     rw [hD', ← hW'n]
@@ -152,15 +144,15 @@ theorem centralizer_facts (hS : ABGLocalTools.IsSylowOf 2 (P ⊔ Q) (C z))
     exact bar_mono (twoResidualOf_le_self D')
   set K' : Subgroup G := (centralizer (T : Set G)).map (MulAut.conj n⁻¹).toMonoidHom with hK'
   have hK'z : K' ≤ C z := by
-    rw [hK', map_centralizer]
-    refine centralizer_le (Set.singleton_subset_iff.2 (mem_map_conj.2 ?_))
+    rw [hK', map_centralizer_of_equiv]
+    refine centralizer_le (Set.singleton_subset_iff.2 (mem_map_conj_iff'.2 ?_))
     rw [inv_inv, hnt]
     exact htT
   have hD'K' : D' ≤ K' := map_mono (centralizer_le (SetLike.coe_subset_coe.2 hTP))
   have hHK' : H₁ ≤ bar (C z) K' := hD'cov.trans (bar_mono hD'K')
   have hback : ∀ L : Subgroup G,
       (L.map (MulAut.conj n⁻¹).toMonoidHom).map (MulAut.conj n).toMonoidHom = L := fun L => by
-    rw [map_conj_map_conj, mul_inv_cancel, map_conj_one]
+    rw [Subgroup.map_conj_map_conj, mul_inv_cancel, map_conj_one']
   have hKK' : K'.map (MulAut.conj n).toMonoidHom = centralizer (T : Set G) := hback _
   have hDD' : D'.map (MulAut.conj n).toMonoidHom = centralizer (P : Set G) := hback _
   refine ⟨?_, fun R hRK hR hDR => ?_, fun R hRK hR2 => ?_⟩
@@ -239,11 +231,11 @@ theorem side_lemma_4_9 (hS : ABGLocalTools.IsSylowOf 2 (P ⊔ Q) (C z))
   have hDKc : centralizer (P : Set G) ≤ centralizer (T : Set G) :=
     centralizer_le (SetLike.coe_subset_coe.2 hTP)
   have hODKc : O (centralizer (P : Set G)) ≤ O (centralizer (T : Set G)) :=
-    hK3 _ ((O_le_self _).trans hDKc) (card_O_odd _) (le_normalizer_O _)
+    hK3 _ ((O_le_self _).trans hDKc) (card_O_odd _) (G4c.le_normalizer_O _)
   have hOMKc : O (centralizer (V : Set G)) ⊓ centralizer (T : Set G) ≤
       O (centralizer (T : Set G)) :=
     hK3 _ inf_le_right (odd_card_of_le inf_le_left (card_O_odd _))
-      (fun d hd => mem_normalizer_inf (le_normalizer_O _ (hDM hd)) (le_normalizer (hDKc hd)))
+      (fun d hd => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (G4c.le_normalizer_O _ (hDM hd)) (le_normalizer (hDKc hd)))
   rcases hK with rfl | hK
   ·
     refine k₀_facts hD₀M hDKc hDM hODM hODM' hODKc hOMKc ?_ ?_ hQ hQ2
@@ -257,8 +249,8 @@ theorem side_lemma_4_9 (hS : ABGLocalTools.IsSylowOf 2 (P ⊔ Q) (C z))
     have hKcKn : centralizer (T : Set G) ≤ normalizer (T : Set G) := centralizer_le_normalizer _
     have hOKc : O (centralizer (T : Set G)) ≤ O (normalizer (T : Set G)) := by
       refine le_O_of_odd ((O_le_self _).trans hKcKn) (fun g hg => ?_) (card_O_odd _)
-      rw [mem_normalizer_iff_map_conj_eq', map_O,
-        mem_normalizer_iff_map_conj_eq'.1 (mem_normalizer_centralizer hg)]
+      rw [mem_normalizer_iff_map, map_O,
+        mem_normalizer_iff_map.1 (mem_normalizer_centralizer_of_mem hg)]
     have hOMKn : O (centralizer (V : Set G)) ⊓ normalizer (T : Set G) ≤
         O (centralizer (V : Set G)) ⊓ centralizer (T : Set G) := by
       refine le_inf inf_le_left fun g hg => ?_
@@ -273,11 +265,11 @@ theorem side_lemma_4_9 (hS : ABGLocalTools.IsSylowOf 2 (P ⊔ Q) (C z))
         mul_mem ((mem_normalizer_iff.1 hgN τ).1 hτ) (inv_mem hτ)
       have h2 : g * τ * g⁻¹ * τ⁻¹ ∈ O (C z) := by
         have h3 : τ * g⁻¹ * τ⁻¹ ∈ O (C z) :=
-          (mem_normalizer_iff.1 (le_normalizer_O (C z) hτz) _).1 (inv_mem hgOz)
+          (mem_normalizer_iff.1 (G4c.le_normalizer_O (C z) hτz) _).1 (inv_mem hgOz)
         have e : g * τ * g⁻¹ * τ⁻¹ = g * (τ * g⁻¹ * τ⁻¹) := by group
         rw [e]
         exact mul_mem hgOz h3
-      have h4 := eq_one_of_mem_of_mem (hP.to_le hTP) (card_O_odd (C z)) h1 h2
+      have h4 := eq_one_of_mem_of_isPGroup_of_odd (hP.to_le hTP) (card_O_odd (C z)) h1 h2
       have h5 : g * τ * g⁻¹ = τ := mul_inv_eq_one.1 h4
       calc τ * g = g * τ * g⁻¹ * g := by rw [h5]
         _ = g * τ := by group
@@ -288,8 +280,8 @@ theorem side_lemma_4_9 (hS : ABGLocalTools.IsSylowOf 2 (P ⊔ Q) (C z))
     refine k₀_facts hD₀M (hDKc.trans hKcKn) hDM hODM hODM' (hODKc.trans hOKc)
       (hOMKn.trans (hOMKc.trans hOKc)) ?_ ?_ hQ hQ2
     · rw [e]
-      exact fun g hg => mem_normalizer_sup (mem_normalizer_centralizer_core hg)
-        (le_normalizer_O _ hg)
+      exact fun g hg => mem_normalizer_sup_of_mem (mem_normalizer_centralizer_core hg)
+        (G4c.le_normalizer_O _ hg)
     · intro R hR hR2
       refine hK4 R (fun r hr => ?_) hR2
       obtain ⟨k, hk⟩ := hR2 ⟨r, hr⟩
@@ -332,10 +324,10 @@ theorem lemma_4_9_of
   obtain ⟨⟨H₁, h₁, h₂, h₃, h₄, -⟩, ⟨K₁, k₁, k₂, k₃, k₄, -⟩⟩ := h315 𝔖.z₁ 𝔖.z₂ 𝔖.hz₁ 𝔖.hz₂
   have hS₁ : ABGLocalTools.IsSylowOf 2 (𝔖.S₁ ⊔ 𝔖.S₂) (C 𝔖.z₁) := by
     rw [𝔖.decomp.sup_eq]
-    exact isSylowOf_of_sylow_le 𝔖.S 𝔖.S_le_C_z₁
+    exact Quasithin.F134.LieF4.isSylowOf_of_sylow 𝔖.S 𝔖.S_le_C_z₁
   have hS₂ : ABGLocalTools.IsSylowOf 2 (𝔖.S₂ ⊔ 𝔖.S₁) (C 𝔖.z₂) := by
     rw [sup_comm, 𝔖.decomp.sup_eq]
-    exact isSylowOf_of_sylow_le 𝔖.S (S_le_C_z₂ 𝔖)
+    exact Quasithin.F134.LieF4.isSylowOf_of_sylow 𝔖.S (S_le_C_z₂ 𝔖)
   have hPQ₂ : 𝔖.S₂ ⊓ 𝔖.S₁ = ⊥ := by
     rw [inf_comm]
     exact 𝔖.decomp.inf_eq

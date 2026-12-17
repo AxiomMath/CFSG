@@ -164,3 +164,43 @@ structure Sec17Data (G : Type) [Group G] [Finite G] (A : Subgroup G) (c : G)
       ∃ d r : G, Sec17Data G A c L Y₀ Y₁ S p P w Q s d r
 
 end CFSG.RankThree.PartTwo.Sec17
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec17.Proof17Res6
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.PartTwo
+open CFSG.RankThree.PartTwo.Sec15
+variable {G : Type} [Group G] [Finite G] {A : Subgroup G} {Y₀ : Subgroup G}
+
+omit [Finite G] in
+public theorem mem_imgY0_iff [(kerAO2 A Y₀).Normal] {X : Subgroup G} (hX : X ≤ Y₀)
+    (x : ↥(A ⊔ Y₀) ⧸ kerAO2 A Y₀) :
+    x ∈ imgY0 A Y₀ X ↔ ∃ y : ↥Y₀, (y : G) ∈ X ∧
+      QuotientGroup.mk' (kerAO2 A Y₀) (Subgroup.inclusion (le_sup_right : Y₀ ≤ A ⊔ Y₀) y) =
+        x := by
+  constructor
+  · rintro ⟨v, hv, rfl⟩
+    have hvX : (v : G) ∈ X := Subgroup.mem_subgroupOf.mp hv
+    exact ⟨⟨v, hX hvX⟩, hvX, rfl⟩
+  · rintro ⟨y, hy, rfl⟩
+    exact ⟨_, Subgroup.mem_subgroupOf.mpr hy, rfl⟩
+
+end CFSG.RankThree.PartTwo.Sec17.Proof17Res6
+
+namespace CFSG.RankThree.PartTwo.Sec17.Proof17Res14
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.PartTwo
+open CFSG.RankThree.PartTwo.Late
+variable {G : Type} [Group G] [Finite G] {Y₀ : Subgroup G}
+
+omit [Finite G] in
+public theorem cQuot_le_normalizer (Y₀ : Subgroup G) :
+    cQuot Y₀ ≤ Subgroup.normalizer (Y₀ : Set G) := fun z hz => by
+  have hz' : z ∈ (cQuot Y₀ : Set G) := hz
+  rw [coe_cQuot] at hz'
+  exact hz'.1
+
+end CFSG.RankThree.PartTwo.Sec17.Proof17Res14

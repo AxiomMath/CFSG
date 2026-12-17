@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12L128ClInt
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12L128U34Ord
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12L128U34Fix
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12Z2A5ClQ
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -47,7 +49,7 @@ theorem sec128_closure_typeK {G : Type} [Group G] [Finite G] (V : Subgroup G)
   have hZn : Zy.Normal := Subgroup.normalClosure_normal
   let eXy : ↥Xy ≃* ↥(alternatingGroup (Fin 5)) := (Subgroup.subgroupOfEquivOfLe hXY).trans eX
   have hXperf : ⁅Xy, Xy⁆ = Xy :=
-    sec128_comm_eq_of_perfect Xy (sec128_commutator_top_of_mulEquiv eXy sec128_A5_perfect)
+    sec128_comm_eq_of_perfect Xy (commutator_eq_top_of_mulEquiv' eXy commutator_alt_five)
   have hXne : Xy ≠ ⊥ := by
     intro hbot
     have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)

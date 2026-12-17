@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3GJComp
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3GJDefs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -47,9 +48,9 @@ theorem gapJStructure_of_lift (hlift : Lemma510iiLift) : Gap_JStructure := by
   have hcomm : ∀ h ∈ Subgroup.zpowers a, h * b = b * h := by
     intro h hh
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hh
-    have := elemAbelian_comm hAel haA (hbA : b ∈ A)
+    have := StandardType.a8nr_comm_of_mem hAel haA (hbA : b ∈ A)
     exact (Commute.zpow_left (show Commute a b from this) k).eq
-  have hcard := card_sup_zpowers_of_pow_three_eq_one (H := Subgroup.zpowers a) hbl hba hcomm
+  have hcard := card_sup_zpowers_three (H := Subgroup.zpowers a) hbl hba hcomm
   have hsupA : Subgroup.zpowers a ⊔ Subgroup.zpowers b ≤ A :=
     sup_le (Subgroup.zpowers_le.2 haA) (Subgroup.zpowers_le.2 hbA)
   have hAeq : Subgroup.zpowers a ⊔ Subgroup.zpowers b = A :=

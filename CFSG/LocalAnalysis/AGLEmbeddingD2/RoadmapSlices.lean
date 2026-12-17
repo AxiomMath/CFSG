@@ -36,7 +36,7 @@ theorem d2_of_slice_leaves
     (hQrank : Open.pRank p Q = 2) (hQM : GLBCore p 1 Q ≤ M) (H : Subgroup G)
     (hH : IsTwoLocal H) (hQH : Q ≤ H) : H ≤ M := by
   have h86 : Asc81bEightSix :=
-    asc81bEightSix_of_bhs CFSG.LocalAnalysis.RankThreeTheoremC.bhsLocalCStar_proved
+    CFSG.AGLEmbedding.asc81bEightSix_of_tenThree CFSG.LocalAnalysis.RankThreeTheoremC.bhsLocalCStar_proved
   have hA7 : CitedBlockAltSevenPL := citedBlockAltSevenPL_holds
   have hFive : KFactBlockFiveNoncyclic := kFactBlockFiveNoncyclic_of_asc81b h93 h86
     CFSG.ComponentClassification.TBLit.griessMultipliersAllModels_holds

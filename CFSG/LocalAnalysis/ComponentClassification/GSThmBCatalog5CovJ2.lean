@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog5CovBase
 public import CFSG.LocalAnalysis.ComponentClassification.J2CoverExternal
 public import CFSG.LocalAnalysis.ComponentClassification.M12J2CoverDisplacement
 public import CFSG.Sporadic.SmallOddCore.J2Local
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -40,7 +42,7 @@ theorem card_centralizer_of_component
   rw [hcard]
   obtain ⟨-, -, -, hrows, hcover, -, -, -⟩ :=
     CFSG.Sporadic.SmallOddCore.ctuc_j2_all_involution_fixed_subgroups_odd_core_trivial
-  obtain ⟨r, hr, g, hg, hτeq⟩ := hcover (ι x₀) (j2P_le_j2R hτP) hτ
+  obtain ⟨r, hr, g, hg, hτeq⟩ := hcover (ι x₀) (GH74.GLS.Stage2.Signalizer.Ivk8.BT.FinJ2.le_j2R hτP) hτ
   set f := (MulAut.conj g⁻¹).toMonoidHom with hfdef
   have hfinj : Function.Injective f := (MulAut.conj g⁻¹).injective
   have hfτ : f (ι x₀) = tp 315 r.rep := by
@@ -75,7 +77,7 @@ theorem card_centralizer_of_component
       exact h
     dsimp only at hBr
     rw [← hC2] at hBr
-    rcases isComponentOf_le_or_commute hBr hQC2 hC2Q with hle | hcomm
+    rcases LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3.comp_le_or_commute_aux hBr hQC2 hC2Q with hle | hcomm
     · exact not_le_of_isPGroup hBq (isPGroup_two_of_card (k := 5) (by rw [hQcard]; norm_num)) hle
     · have hle : B' ≤ genOf 315 j2C2Gens ⊓
           centralizer (genOf 315 j2QGens : Set (Equiv.Perm (Fin 315))) := by
@@ -288,7 +290,7 @@ theorem twist_outer
         _ = α (t * α.symm g) := by rw [mem_center_iff.mp htc]
         _ = α t * g := by rw [map_mul, MulEquiv.apply_symm_apply]
     rw [hZ] at hc
-    rcases Cov.eq_one_or_eq_of_mem_zpowers ht2 hc with h | h
+    rcases mem_zpowers_involution ht2 hc with h | h
     · exfalso
       have h1 : t = 1 := α.injective (by rw [h, map_one])
       rw [h1, orderOf_one] at ht

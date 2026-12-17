@@ -11,16 +11,12 @@ namespace CFSG.RankThree.PartOne.MultRes
 open CFSG.SectionRank CFSG.SectionRank.Native CFSG.Blueprint CFSG.RankThree.PartOne.Mult
 open scoped commutatorElement
 
-theorem suz_mult_check :
-    (ops3 64).squareCheck suzMultData = true :=
-  Certificates.certificate14993
-
 theorem Suz_sylow5_square_witness :
     ∃ x y h : NativeSporadic.Suz,
       x ^ 5 = 1 ∧ y ^ 5 = 1 ∧ x * y = y * x ∧
       Nat.card (Subgroup.closure ({x, y} : Set NativeSporadic.Suz)) = 5 ^ 2 ∧
       h * x * h⁻¹ = x ^ 3 * y ^ 0 ∧ h * y * h⁻¹ = x ^ 0 * y ^ 3 :=
-  (spec3 64).square_of_check suzMultData suz_mult_check
+  (spec3 64).square_of_check suzMultData Certificates.certificate14993
 
 theorem sporadicKernelTrivial_suz_five :
     SporadicKernelTrivial .Suz 5 := by

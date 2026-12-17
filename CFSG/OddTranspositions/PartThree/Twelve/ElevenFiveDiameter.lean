@@ -126,11 +126,11 @@ theorem exists_common_perp_fiveForm {n : ℕ} (hn : 4 ≤ n) (ε π : Bool)
       rw [hexp, zmod5_id2, hdet, mul_zero]
     have huv : fiveForm n ε u v = 0 := by
       simp only [u]
-      rw [fiveForm_add_left, fiveForm_smul_left, fiveForm_smul_left, fiveForm_comm n ε w v]
+      rw [fiveForm_add_left', fiveForm_smul_left, fiveForm_smul_left, fiveForm_comm n ε w v]
       exact zmod5_id3 _ _
     have huw : fiveForm n ε u w = 0 := by
       simp only [u]
-      rw [fiveForm_add_left, fiveForm_smul_left, fiveForm_smul_left]
+      rw [fiveForm_add_left', fiveForm_smul_left, fiveForm_smul_left]
       rw [zmod5_id4, hdet]
       exact neg_zero
     obtain ⟨z, hzu⟩ : ∃ z, fiveForm n ε z u ≠ 0 := by

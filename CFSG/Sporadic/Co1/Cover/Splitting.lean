@@ -3,6 +3,7 @@ module
 public import CFSG.Sporadic.Co1.Cover.Section
 public import CFSG.Sporadic.Co1.Cover.Cocycle
 public import Mathlib.GroupTheory.SemidirectProduct
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -174,9 +175,6 @@ theorem projV_conj (σ : P →* X) (hσ : ∀ p, ψ (σ p) = inr p) (p : P) (t :
   rw [MulAut.conjNormal_apply, map_mul, map_mul, map_inv, hσ, psi_preV ρ ψ t,
     ← map_inv, ← inl_aut]
   rfl
-
-theorem zpow_mul_self_eq_one {z : X} (hz2 : z * z = 1) (m : ℤ) : z ^ m * z ^ m = 1 := by
-  rw [← zpow_add, ← two_mul, zpow_mul, zpow_two, hz2, one_zpow]
 
 theorem psi_s (E : CentralExt n (preV ρ ψ)) (hE : E.ψ = projV ρ ψ)
     (s : Multiplicative (Fin n → ZMod 2) →* preV ρ ψ) (hs : ∀ v, E.ψ (s v) = v)

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSixE32Gamma
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSixE32GAct
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSixE32Symm
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSixE32Omega
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -12,26 +13,6 @@ namespace CFSG.ComponentClassification.SolMax.Sig36.E32
 open CFSG Subgroup Equiv
 
 variable {X : Type} [Group X]
-
-theorem mem_iff_of_map_eq {A : Subgroup X} {y : X}
-    (h : A.map (MulAut.conj y).toMonoidHom = A) (a : X) : y * a * y⁻¹ ∈ A ↔ a ∈ A := by
-  constructor
-  · intro ha
-    rw [← h] at ha
-    obtain ⟨a', ha', he⟩ := ha
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at he
-    have : a' = a := by simpa using he
-    rwa [← this]
-  · intro ha
-    rw [← h]
-    exact ⟨a, ha, rfl⟩
-
-theorem map_eq_of_forall_mem [Finite X] {A : Subgroup X} {y : X}
-    (h : ∀ a ∈ A, y * a * y⁻¹ ∈ A) : A.map (MulAut.conj y).toMonoidHom = A := by
-  apply Subgroup.eq_of_le_of_card_ge
-  · rintro _ ⟨a, ha, rfl⟩
-    exact h a ha
-  · rw [Subgroup.card_map_of_injective (MulAut.conj y).injective]
 
 @[expose] def avec : Fin 4 → Fin 5 → ZMod 2 :=
   ![![1, 0, 1, 0, 0], ![1, 0, 0, 1, 0], ![1, 0, 1, 1, 0], ![1, 0, 0, 0, 1]]
@@ -118,36 +99,6 @@ theorem swap_vec (i : Fin 3) : (Equiv.swap (pa i) (pb i)) 3 = 3 ∧
     Equiv.swap (pa i) (pb i) (pa i) = pb i := by
   revert i
   decide
-
-theorem conj_mem_gamma {s t ν c : X} (hs2 : s * s = 1)
-    (hνt : ν * t * ν⁻¹ = s) (hνs : ν * s * ν⁻¹ = s * t)
-    (hc : c ∈ centralizer ({s, t} : Set X)) : ν * c * ν⁻¹ ∈ centralizer ({s, t} : Set X) := by
-  have hcs : s * c = c * s := Subgroup.mem_centralizer_iff.mp hc s (by simp)
-  have hct : t * c = c * t := Subgroup.mem_centralizer_iff.mp hc t (by simp)
-  have h1 : Commute (ν * c * ν⁻¹) s := by
-    show (ν * c * ν⁻¹) * s = s * (ν * c * ν⁻¹)
-    calc ν * c * ν⁻¹ * s = ν * c * ν⁻¹ * (ν * t * ν⁻¹) := by rw [hνt]
-      _ = ν * (c * t) * ν⁻¹ := by group
-      _ = ν * (t * c) * ν⁻¹ := by rw [hct]
-      _ = (ν * t * ν⁻¹) * (ν * c * ν⁻¹) := by group
-      _ = s * (ν * c * ν⁻¹) := by rw [hνt]
-  have h2 : Commute (ν * c * ν⁻¹) (s * t) := by
-    show (ν * c * ν⁻¹) * (s * t) = (s * t) * (ν * c * ν⁻¹)
-    calc ν * c * ν⁻¹ * (s * t) = ν * c * ν⁻¹ * (ν * s * ν⁻¹) := by rw [hνs]
-      _ = ν * (c * s) * ν⁻¹ := by group
-      _ = ν * (s * c) * ν⁻¹ := by rw [hcs]
-      _ = (ν * s * ν⁻¹) * (ν * c * ν⁻¹) := by group
-      _ = (s * t) * (ν * c * ν⁻¹) := by rw [hνs]
-  have h3 : Commute (ν * c * ν⁻¹) t := by
-    have : t = s * (s * t) := by rw [← mul_assoc, hs2, one_mul]
-    rw [this]
-    exact h1.mul_right h2
-  rw [Subgroup.mem_centralizer_iff]
-  intro h hh
-  simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hh
-  rcases hh with h' | h'
-  · rw [h']; exact h1.symm.eq
-  · rw [h']; exact h3.symm.eq
 
 theorem odd_power [Finite X] {s t w₀ w₁ : X} {A : Subgroup X} {ν : X}
     (hts : s * t = t * s) (hs2 : s * s = 1)
@@ -359,23 +310,23 @@ theorem nu_W {ν : X}
   have hW : Wf w₀ w₁ i = aF s w₀ w₁ x (pa i) * (c * aF s w₀ w₁ x (pa i) * c⁻¹) := by
     rw [hca, hαp, Wf_eq_prod F.E5 i]
   obtain ⟨v, hv⟩ := (F.E5.mem_closure_iff (ν * aF s w₀ w₁ x (pa i) * ν⁻¹)).mp
-    ((mem_iff_of_map_eq hνA _).mpr (F.aF_mem _))
-  have hc'Γ : ν * c * ν⁻¹ ∈ centralizer ({s, t} : Set X) := conj_mem_gamma Z.hs2 hνt hνs hcΓ
+    ((ClassicalInvolution.Sp62Rec.conj_mem_iff hνA _).mpr (F.aF_mem _))
+  have hc'Γ : ν * c * ν⁻¹ ∈ centralizer ({s, t} : Set X) := Gam.conj_mem Z.hs2 hνt hνs hcΓ
   have hc'A : (Subgroup.closure (Set.range ![s, t, w₀, w₁, x])).map
       (MulAut.conj (ν * c * ν⁻¹)).toMonoidHom =
         Subgroup.closure (Set.range ![s, t, w₀, w₁, x]) := by
     apply map_eq_of_forall_mem
     intro a ha
     have h1 : ν⁻¹ * a * ν⁻¹⁻¹ ∈ Subgroup.closure (Set.range ![s, t, w₀, w₁, x]) := by
-      have := (mem_iff_of_map_eq hνA (ν⁻¹ * a * ν⁻¹⁻¹)).mp
+      have := (ClassicalInvolution.Sp62Rec.conj_mem_iff hνA (ν⁻¹ * a * ν⁻¹⁻¹)).mp
       rw [show ν * (ν⁻¹ * a * ν⁻¹⁻¹) * ν⁻¹ = a by group] at this
-      exact (mem_iff_of_map_eq hνA (ν⁻¹ * a * ν⁻¹⁻¹)).mp (by
+      exact (ClassicalInvolution.Sp62Rec.conj_mem_iff hνA (ν⁻¹ * a * ν⁻¹⁻¹)).mp (by
         rw [show ν * (ν⁻¹ * a * ν⁻¹⁻¹) * ν⁻¹ = a by group]; exact ha)
     have h2 : c * (ν⁻¹ * a * ν⁻¹⁻¹) * c⁻¹ ∈
         Subgroup.closure (Set.range ![s, t, w₀, w₁, x]) := by
-      have := (mem_iff_of_map_eq hcA (ν⁻¹ * a * ν⁻¹⁻¹)).mpr h1
+      have := (ClassicalInvolution.Sp62Rec.conj_mem_iff hcA (ν⁻¹ * a * ν⁻¹⁻¹)).mpr h1
       exact this
-    have h3 := (mem_iff_of_map_eq hνA _).mpr h2
+    have h3 := (ClassicalInvolution.Sp62Rec.conj_mem_iff hνA _).mpr h2
     rw [show ν * (c * (ν⁻¹ * a * ν⁻¹⁻¹) * c⁻¹) * ν⁻¹ = ν * c * ν⁻¹ * a * (ν * c * ν⁻¹)⁻¹ by
       group] at h3
     exact h3
@@ -510,8 +461,8 @@ theorem exists_omega {m r : X} (hmt : m * t * m⁻¹ = s) (hms : m * s * m⁻¹ 
   have hν'A : ∀ a ∈ Subgroup.closure (Set.range ![s, t, w₀, w₁, x]),
       c * ν * a * (c * ν)⁻¹ ∈ Subgroup.closure (Set.range ![s, t, w₀, w₁, x]) := by
     intro a ha
-    have h1 := (mem_iff_of_map_eq hνA a).mpr ha
-    have h2 := (mem_iff_of_map_eq hcA _).mpr h1
+    have h1 := (ClassicalInvolution.Sp62Rec.conj_mem_iff hνA a).mpr ha
+    have h2 := (ClassicalInvolution.Sp62Rec.conj_mem_iff hcA _).mpr h1
     rw [show c * (ν * a * ν⁻¹) * c⁻¹ = c * ν * a * (c * ν)⁻¹ by group] at h2
     exact h2
   obtain ⟨ω, hodd, hωt, hωs, hω0, hω1, hωA⟩ :=

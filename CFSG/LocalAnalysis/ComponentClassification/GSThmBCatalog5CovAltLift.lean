@@ -97,7 +97,7 @@ theorem isConj_dt {m : ℕ} (hm : 4 ≤ m) {a b c d : Fin (m + 2)} (h : [a, b, c
         Perm (Fin (m + 2))).cycleType
     rw [coe_altThreeCycle_mul h01, cycleType_swap_mul_swap_of_nodup h,
       cycleType_swap_mul_swap_of_nodup hnd]
-  · change (swap a b * swap c d).support.card + 2 ≤ Fintype.card (Fin (m + 2))
+  · change (swap a b * swap c d).supportFinset.card + 2 ≤ Fintype.card (Fin (m + 2))
     rw [← Equiv.Perm.sum_cycleType, cycleType_swap_mul_swap_of_nodup h, Fintype.card_fin]
     simp
     omega

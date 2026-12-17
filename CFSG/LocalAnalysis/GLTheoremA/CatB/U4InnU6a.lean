@@ -34,12 +34,11 @@ public import CFSG.RankThree.PartTwo.Sec4.Item426A6
 public import CFSG.RankThree.PartTwo.Sec4.Statements423
 public import CFSG.RankThree.PartTwo.Sec6.Statements
 public import CFSG.RankThree.PartTwo.Sec8.Steps
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.Sporadic.HeldB.Common
 public import CFSG.Sporadic.Recognition.JankoWongPSLNine
 public import CFSG.Sporadic.Schreier.RuPair
 public import CFSG.Sporadic.Schreier.RuSylow
-public import Certificates.Certificate7233Base
+import CFSG.Monster.B.Classical.UnitarySixInvolutions
 
 public section
 
@@ -69,16 +68,13 @@ theorem covM6_ker_le_center : covM6.ker ≤ Subgroup.center M6 := by
   rw [← hc]
   exact (commute_scalar c (g : GL (Fin 6) F4)).eq
 
-theorem F4unit_pow_three (c : F4ˣ) : c ^ 3 = 1 :=
-  Units.ext (by rw [Units.val_pow_eq_pow_val, Units.val_one]; exact F4unit_cube c)
-
 theorem covM6_ker_cube : ∀ z ∈ covM6.ker, z ^ 3 = 1 := by
   intro z hz
   rw [covM6, QuotientGroup.ker_mk', Subgroup.mem_subgroupOf] at hz
   obtain ⟨c, hc⟩ := hz
   apply Subtype.ext
   show (z : GL (Fin 6) F4) ^ 3 = 1
-  rw [← hc, ← map_pow, F4unit_pow_three, map_one]
+  rw [← hc, ← map_pow, KU6Cent.units_cube, map_one]
 
 theorem u4Fix_conjM6 (A : primeFormUnitary hF4 (idGram F4 6)) :
     u4Fix (conjM6 A) = CenD (A : GL (Fin 6) F4) := by

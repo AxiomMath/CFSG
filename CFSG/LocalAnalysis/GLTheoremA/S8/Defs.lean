@@ -189,3 +189,67 @@ structure SporCfg (G : Type) [Group G] [Finite G] (p : ℕ) (x : G) (L : Subgrou
 end S8
 
 end CFSG.LocalAnalysis.GLTheoremA
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.S8.L84.ClsRed
+open CFSG.Yardstones.Md0ec50421ce4
+
+public theorem nonempty_equiv_a6 {T : Type} [Group T] (h : catalogIs T isA6) :
+    Nonempty (T ≃* alternatingGroup (Fin 6)) := by
+  obtain ⟨i, hi, ⟨f⟩⟩ := h
+  rcases hi with hi | hi
+  · cases i with
+    | alternating n hn =>
+      have h6 : n = 6 := hi
+      subst h6
+      exact ⟨f⟩
+    | _ => exact False.elim hi
+  · cases i with
+    | lie d =>
+      obtain ⟨d, hv⟩ := d
+      cases d with
+      | A n q =>
+        rcases n with _ | _ | n
+        · exact False.elim hi
+        · have hq : q.card = 9 := hi
+          rw [TauCeti.LieTypeIndex.valid_iff,
+            TauCeti.LieTypeIndex.isDuplicateRepresentative_iff] at hv
+          exact absurd (Or.inl ⟨rfl, Or.inr (Or.inr hq)⟩) hv.2
+        · exact False.elim hi
+      | _ => exact False.elim hi
+    | _ => exact False.elim hi
+
+end CFSG.LocalAnalysis.GLTheoremA.S8.L84.ClsRed
+
+namespace CFSG.Sporadic.Co2I301
+open CFSG.Yardstones.Md0ec50421ce4
+open CFSG.LocalAnalysis.GLTheoremA
+open CFSG.LocalAnalysis.GLTheoremA.S8
+
+public theorem catalogIs_isA6 {S : Type} [Group S] (e : S ≃* alternatingGroup (Fin 6)) :
+    catalogIs S isA6 :=
+  ⟨TauCeti.CFSGIndex.alternating 6 (by norm_num), Or.inl rfl, ⟨e.trans (MulEquiv.refl _)⟩⟩
+
+end CFSG.Sporadic.Co2I301
+
+namespace CFSG.LocalAnalysis.GLTheoremA.H1420
+open CFSG.Yardstones.Md0ec50421ce4
+open TauCeti
+
+public theorem lieIndex_isD4of {S : Type} [Group S] {r : ℕ} (h : catalogIs S (S8.isD4of r)) :
+    ∃ (q : PrimePower) (hv : (LieTypeIndex.D 4 q).Valid), q.card = r ∧
+      Nonempty (S ≃* ValidLieTypeIndex.Group ⟨.D 4 q, hv⟩) := by
+  obtain ⟨d, hv, hP, ⟨e⟩⟩ := CFSG.LocalAnalysis.GLTheoremA.CatB.exists_lieIndex h
+  cases d with
+  | D r' q =>
+    rcases r' with _ | _ | _ | _ | _ | r'
+    · exact hP.elim
+    · exact hP.elim
+    · exact hP.elim
+    · exact hP.elim
+    · exact ⟨q, hv, hP, ⟨e⟩⟩
+    · exact hP.elim
+  | _ => exact hP.elim
+
+end CFSG.LocalAnalysis.GLTheoremA.H1420

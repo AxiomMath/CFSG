@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -10,10 +11,6 @@ namespace CFSG.EvenSporadicStandard.Fin76b
   ∀ b a : MulAut H, b ^ 3 = 1 → b ≠ 1 → a * b = b * a →
     (∃ d : H, b d = d ∧ ∀ e : H, b e = e → a e = d * e * d⁻¹) →
     ∃ d : H, b d = d ∧ ∃ j : ℕ, ∀ e : H, a e = d * (b ^ j) e * d⁻¹
-
-theorem mulAut_congr_apply_apply {G H : Type*} [Group G] [Group H] (e : G ≃* H) (f : MulAut G)
-    (x : G) : MulAut.congr e f (e x) = e (f x) := by
-  simp [MulAut.congr_apply]
 
 theorem AutEFact.of_mulEquiv {H H' : Type*} [Group H] [Group H'] (e : H ≃* H')
     (h : AutEFact H) : AutEFact H' := by

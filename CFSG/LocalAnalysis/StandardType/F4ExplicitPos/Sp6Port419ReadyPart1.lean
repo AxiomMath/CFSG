@@ -86,9 +86,9 @@ theorem f4_neighbor_not_centralized_by_D
     have hyc : y ∈ Subgroup.centralizer (D : Set X) := hy.2
     rw [Subgroup.mem_centralizer_iff] at hyc
     exact hyc e he
-  have hKcompH : CFSG.Assembly.IsComponentOf K H := isComponentOf_of_le hKcomp hKH hHleC
+  have hKcompH : CFSG.Assembly.IsComponentOf K H := IsComponentOf.of_le_of_le hKcomp hKH hHleC
   have hJcompH : CFSG.Assembly.IsComponentOf J H := h15
-  exact hKne (eq_of_isComponentOf_le hJcompH hKcompH hJK).symm
+  exact hKne (QTwo.plh_eq_of_isComponentOf_of_le hJcompH hKcompH hJK).symm
 
 end CFSG.StandardType.F4ExplicitPos.Neighbors
 

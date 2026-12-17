@@ -7,6 +7,11 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierLinear
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2KleinFourSelfCentralizer
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.KleinFourMapInjective
 public import CFSG.Walter.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity_2
 
 public section
 
@@ -18,41 +23,6 @@ open scoped MatrixGroups
 section KleinFour
 
 variable {G : Type*} [Group G] [Finite G]
-
-theorem isKleinFour_of_mulEquiv' {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (hA : IsKleinFour A) : IsKleinFour B :=
-  ⟨(Nat.card_congr e.toEquiv).symm.trans hA.card_four,
-    (Monoid.exponent_eq_of_mulEquiv e).symm.trans hA.exponent_two⟩
-
-theorem exists_ne_one_ne_of_three_le_card' {H : Type*} [Group H] [Finite H]
-    (h3 : 3 ≤ Nat.card H) : ∃ a b : H, a ≠ 1 ∧ b ≠ 1 ∧ a ≠ b := by
-  classical
-  have := Fintype.ofFinite H
-  have : Nontrivial H := by
-    rw [← Finite.one_lt_card_iff_nontrivial]
-    omega
-  obtain ⟨a, ha⟩ := exists_ne (1 : H)
-  refine ⟨a, ?_⟩
-  by_contra hcon
-  push Not at hcon
-  have hsub : (Finset.univ : Finset H) ⊆ {1, a} := by
-    intro y _
-    by_cases hy : y = 1
-    · rw [Finset.mem_insert]
-      exact Or.inl hy
-    · rw [Finset.mem_insert, Finset.mem_singleton]
-      exact Or.inr (hcon y ha hy).symm
-  have h1 := Finset.card_le_card hsub
-  rw [Finset.card_univ, ← Nat.card_eq_fintype_card] at h1
-  have h2 := Finset.card_le_two (a := (1 : H)) (b := a)
-  omega
-
-omit [Finite G] in
-theorem orderOf_eq_two_of_kleinFour {H : Subgroup G} (hH : IsKleinFour H) {x : G}
-    (hx : x ∈ H) (hx1 : x ≠ 1) : orderOf x = 2 := by
-  have : IsKleinFour H := hH
-  have h := IsKleinFour.mul_self (⟨x, hx⟩ : H)
-  exact orderOf_eq_prime (by rw [pow_two]; exact congrArg Subtype.val h) hx1
 
 theorem exists_normalizer_moves {p : ℕ} [Fact p.Prime] (S : Sylow p G)
     [IsMulCommutative (S : Subgroup G)] {x y : G} (hx : x ∈ (S : Subgroup G))
@@ -104,7 +74,7 @@ theorem normalizer_mulEquiv_alternatingGroup_four (S : Sylow 2 G)
   have : IsKleinFour Sg := hS
   have : IsMulCommutative Sg := IsKleinFour.isMulCommutative
   obtain ⟨a, b, ha, hb, hab⟩ :=
-    exists_ne_one_ne_of_three_le_card' (H := Sg) (by rw [hS.card_four]; norm_num)
+    exists_two_ne_one (H := Sg) (by rw [hS.card_four]; norm_num)
   have hord : ∀ c : Sg, c ≠ 1 → orderOf (c : G) = 2 := fun c hc => by
     rw [Subgroup.orderOf_coe]
     exact orderOf_eq_prime (by rw [pow_two]; exact IsKleinFour.mul_self c) hc
@@ -114,7 +84,7 @@ theorem normalizer_mulEquiv_alternatingGroup_four (S : Sylow 2 G)
   have hidx := index_normalizer_kleinFour S hS hC ⟨n, hn, a, a.2, hna⟩
   refine mulEquiv_alternatingGroup_four_of_normal_kleinFour_index_three (Sg.subgroupOf N)
     Subgroup.normal_in_normalizer
-    (isKleinFour_of_mulEquiv' (Subgroup.subgroupOfEquivOfLe hSN).symm hS) ?_ hidx
+    (isKleinFour_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hSN).symm hS) ?_ hidx
   ext x
   rw [Subgroup.mem_centralizer_iff, Subgroup.mem_subgroupOf]
   constructor
@@ -185,7 +155,7 @@ theorem psl2_mulAut_fix_normalForm
   have hK' : IsOddPrimePower (Nat.card K) := isOddPrimePower_of_card hK hp hf
   have hcard : 3 < Nat.card K := by omega
   have hp8 : p ^ 1 % 8 = 3 ∨ p ^ 1 % 8 = 5 := by
-    rw [pow_one, ← pow_mod_eight_of_odd hp (odd_of_pow_mod_eight hp h8)]
+    rw [pow_one, ← Semidihedral.FixedFieldData.odd_power_mod_eight hp (odd_of_pow_mod_eight hp h8)]
     exact h8
   have hZ : Nat.card (ZMod p) = p ^ 1 := by rw [Nat.card_zmod, pow_one]
   obtain ⟨P0⟩ : Nonempty (Sylow 2 PSL(2, ZMod p)) := inferInstance
@@ -211,7 +181,7 @@ theorem psl2_mulAut_fix_normalForm
   ·
     have : IsKleinFour (P0 : Subgroup PSL(2, ZMod p)) := hP0
     have : IsMulCommutative (P0 : Subgroup PSL(2, ZMod p)) := IsKleinFour.isMulCommutative
-    obtain ⟨a, b, ha, hb, hab⟩ := exists_ne_one_ne_of_three_le_card'
+    obtain ⟨a, b, ha, hb, hab⟩ := exists_two_ne_one
       (H := (P0 : Subgroup PSL(2, ZMod p))) (by rw [hP0.card_four]; norm_num)
     have hord : ∀ c : (P0 : Subgroup PSL(2, ZMod p)), c ≠ 1 →
         orderOf (c : PSL(2, ZMod p)) = 2 := fun c hc => by
@@ -284,7 +254,7 @@ theorem psl2_mulAut_fix_props
     psl2_mulAut_fix_normalForm hp hf h5 h8 S
   have : IsMulCommutative V0 := @IsKleinFour.isMulCommutative _ _ hV0
   have : IsCyclic (K ≃+* K) :=
-    CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic K
+    fieldAut_isCyclic K
   have hσcomm : ∀ σ τ : K ≃+* K, σ * τ = τ * σ := fun σ τ =>
     (IsCyclic.commGroup (α := K ≃+* K)).mul_comm σ τ
   have hodd : ∀ α : MulAut PSL(2, K), Odd (orderOf α) →

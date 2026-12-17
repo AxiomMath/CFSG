@@ -41,7 +41,7 @@ theorem ue_quiet_at_u (hc : P23Cfg n Y R S t K' W u e g) (hA5 : SecAE R u 5)
     have h := conj_mem_conjSub (n := g') ha
     rwa [conjSub_coreHull hΩ hc2 g'] at h⟩
   have hHs : IsSubnormal (coreHull (Om R) u) ⊤ :=
-    CFSG.ComponentClassification.Components.chain_of_mathlib_subnormal hHn.isSubnormal
+    IsSubnormal.of_mathlib hHn.isSubnormal
   have hVn : ((vecSub 5).map (mkQ 5)).Normal :=
     (vecSub_normal (n := 5)).map (mkQ 5) (QuotientGroup.mk'_surjective _)
   have hV2 : IsPGroup 2 ↥((vecSub 5).map (mkQ 5)) := by

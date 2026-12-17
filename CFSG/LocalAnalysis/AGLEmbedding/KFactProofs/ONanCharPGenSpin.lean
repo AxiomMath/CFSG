@@ -22,12 +22,6 @@ theorem eq_one_of_sq_eq_one_of_pow_prime_pow {G : Type*} [Group G] {x : G} {p k 
   rw [hcop] at h1
   exact orderOf_eq_one_iff.1 (Nat.dvd_one.1 h1)
 
-theorem two_ne_zero_of_charP {F : Type*} [Field F] {p : ℕ} [Fact p.Prime] [CharP F p]
-    (hp2 : p ≠ 2) : (2 : F) ≠ 0 := by
-  intro h0
-  have hdvd : p ∣ 2 := (CharP.cast_eq_zero_iff F p 2).1 (by exact_mod_cast h0)
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq Fact.out Nat.prime_two).1 hdvd)
-
 theorem eq_one_of_mem_statedScalars_of_pow_gl {ι : Type} [Fintype ι] [DecidableEq ι] (i : ι)
     {F : Type} [Field F] {p : ℕ} [Fact p.Prime] [CharP F p] {g : GL ι F}
     (hg : g ∈ StatedScalars ι F) {k : ℕ} (hk : g ^ p ^ k = 1) : g = 1 :=
@@ -79,7 +73,7 @@ theorem exists_pGroup_of_model_pomegaOdd {G : Type} [Group G] [Finite G] {n p f 
   have := Fintype.ofFinite F
   have : CharP F p :=
     charP_of_card_eq_prime_pow (f := f) (by rw [← Nat.card_eq_fintype_card]; exact hcard)
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_charP hp2
+  have h2 : (2 : F) ≠ 0 := RankThree.Chevalley.two_ne_zero_of_charP hp2
   have : Finite (spinGroup (quadOdd n F)) :=
     finite_spinGroup_of_ker _ (coe_ker_spinMatrix_quadOdd h2)
   exact exists_pGroup_of_spin hp2 (Sum.inr (Sum.inr ())) (range_spinMatrix_quadOdd h2 hn)

@@ -66,11 +66,11 @@ theorem isCyclic_of_le_reeLocalParabolic_zero
     (complement_zero_inf_rankOneGroupOne hK) hr2
     (fun P' h hP' => isCyclic_of_le_rankOneGroupOne hK hr2 h hP') hAX hA hPA hP
   · obtain ⟨t, ht, s, hs, rfl⟩ := exists_mul_of_mem_reeLocalParabolic_zero hK hg
-    exact mul_mem (mem_sup_right ht) (mem_sup_left hs)
+    exact mul_mem (Subgroup.mem_sup_right ht) (Subgroup.mem_sup_left hs)
   · rw [rankOneGroupOne, closure_le]
     rintro g ((hg | hg) | rfl)
     · exact hBX (reeFixedPosUnipotent_le_reeFixedBorel (reeFixedOrbitUnipotent_le _ hg))
-    · exact hHX (rankOneTorusOne_le hK hg)
+    · exact hHX (QuasithinUnique.Setup.X6.rankOneTorusOne_le_reeFixedTorus hK hg)
     · rw [SetLike.mem_coe, ← reeParabolic_singleton]
       exact F4.canonicalRep_mem_reeParabolic K a (Set.mem_singleton _)
   · obtain ⟨t, ht, s, hs, rfl⟩ := exists_mul_of_mem_reeLocalParabolic_zero hK hg
@@ -89,13 +89,13 @@ theorem isCyclic_of_le_reeLocalParabolic_one
   have hHX := (reeFixedTorus_le_reeFixedBorel (t := F4) (K := K) (a := a)).trans hBX
   refine isCyclic_of_le_perfect_of_le_sup
     (Q := F4.reeFixedOrbitComplementUnipotent K a ⟨1, by decide⟩) (R := rankOneGroupTwo K a)
-    (T := rankOneTorusOne K a) (fun g hg => ?_) ?_ ((rankOneTorusOne_le hK).trans hHX)
+    (T := rankOneTorusOne K a) (fun g hg => ?_) ?_ ((QuasithinUnique.Setup.X6.rankOneTorusOne_le_reeFixedTorus hK).trans hHX)
     (fun g hg => ?_) (rankOneTorusOne_le_normalizer_rankOneGroupTwo hK) ?_
     ((isPGroup_reeFixedPosUnipotent ha hK).to_le (reeFixedOrbitComplementUnipotent_le _))
     (complement_inf_rankOneGroupTwo ha hK) hr2
     (fun P' h hP' => isCyclic_of_le_rankOneGroupTwo ha hK hr2 h hP') hAX hA hPA hP
   · obtain ⟨t, ht, s, hs, rfl⟩ := exists_mul_of_mem_reeLocalParabolic hK hg
-    exact mul_mem (mem_sup_right ht) (mem_sup_left hs)
+    exact mul_mem (Subgroup.mem_sup_right ht) (Subgroup.mem_sup_left hs)
   · rw [rankOneGroupTwo, closure_le]
     rintro g ((hg | hg) | rfl)
     · exact hBX (reeFixedPosUnipotent_le_reeFixedBorel (reeFixedOrbitUnipotent_le _ hg))
@@ -103,7 +103,7 @@ theorem isCyclic_of_le_reeLocalParabolic_one
     · rw [SetLike.mem_coe, ← reeParabolic_singleton]
       exact F4.canonicalRep_mem_reeParabolic K a (Set.mem_singleton _)
   · obtain ⟨t, ht, s, hs, rfl⟩ := exists_mul_of_mem_reeLocalParabolic hK hg
-    exact mul_mem (reeFixedTorus_le_normalizer_complement _ (rankOneTorusOne_le hK ht))
+    exact mul_mem (reeFixedTorus_le_normalizer_complement _ (QuasithinUnique.Setup.X6.rankOneTorusOne_le_reeFixedTorus hK ht))
       (centralizerZ_le_normalizer hK hs)
   · rintro _ ⟨u, rfl⟩ _ ⟨v, rfl⟩
     exact (rankOne_commute_pairedTorusHom 0 3 0 3 u v).eq
@@ -136,7 +136,7 @@ theorem large_Ree_proper_sylow_overgroup_perfect_odd_cyclic
       · rw [hc, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
         group
   have hΓ : (F4.reeGamma K a).map c = F4.reeGamma K a :=
-    map_conj_eq_of_mem_normalizer (le_normalizer (inv_mem hgΓ))
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (le_normalizer (inv_mem hgΓ))
   have hlt : A.map c ⊔ F4.reeFixedPosUnipotent K a < F4.reeGamma K a := by
     rw [← hTU, ← Subgroup.map_sup, ← hΓ]
     exact (map_lt_map_iff_of_injective hcinj).2 hAT

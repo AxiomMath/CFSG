@@ -25,6 +25,8 @@ public import CFSG.RankThree.Chevalley.SteinbergBUF4CyclotomicFourTools
 public import CFSG.RankThree.PartOne.CTP.StdSub
 public import CFSG.RankThree.PartOne.K133H.G2Plane
 public import CFSG.RankThree.PartOne.SEITZ2.OmegaSetup
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Mathlib.SetTheory.Cardinal.ENNReal
 
 public noncomputable section
 
@@ -51,7 +53,7 @@ theorem mem_e8FrameGroup_of_frameSpan_four {K L : Type} [Field K] [Field L] [Alg
   have hFY : Units.map (entrywiseHom Fr) (baseChangeGL (algebraMap K L) (y : ModGL Tag.E8 K)) =
       baseChangeGL (algebraMap K L) (y : ModGL Tag.E8 K) := by
     have e : Fr.comp (algebraMap K L) = algebraMap K L := RingHom.ext fun b => hFrK b
-    rw [units_map_entrywiseHom_eq_baseChangeGL_self,
+    rw [Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
       CFSG.LieType.Chevalley.baseChangeGL_baseChangeGL, e]
   rw [← frameProd8_range] at hy
   obtain ⟨x, hx⟩ := hy
@@ -73,7 +75,7 @@ theorem mem_e8FrameGroup_of_frameSpan_four {K L : Type} [Field K] [Field L] [Alg
   have hrat : ∀ i, ∃ B : SL2 K,
       Matrix.SpecialLinearGroup.map (algebraMap K L) B = (x ^ 4) i := by
     intro i
-    refine exists_SL2_of_entries8 (algebraMap K L) _ fun a b => hfix _ ?_
+    refine SeitzGeneration.ExcHigh.exists_SL2_of_entries (algebraMap K L) _ fun a b => hfix _ ?_
     have h := congrArg
       (fun z : Fin 8 → SL2 L => ((z i : SL2 L) : Matrix (Fin 2) (Fin 2) L) a b) hx4
     exact h
@@ -144,7 +146,7 @@ theorem e8_frameDatum_three (K : Type) [Field K] [Finite K]
       rw [← hty]
       exact mul_mem (mul_mem hzS htS) (inv_mem hzS)
     refine mem_e8FrameGroup_of_frameSpan_four Fr (fun c => ?_)
-      (fun c hc => RankThree.PartOne.KE.mem_range_algebraMap_of_pow_card_eq ((hFr c).symm.trans hc))
+      (fun c hc => Chevalley.mem_range_algebraMap_of_pow_card_eq ((hFr c).symm.trans hc))
       (by rw [pow_succ, hy3, one_mul]) hyS
     rw [hFr, ← map_pow, Nat.card_eq_fintype_card, FiniteField.pow_card]
 
@@ -334,13 +336,6 @@ theorem f4FrameN_mul_f4FrameM : ∀ j k : Fin Tag.F4.rank,
     ∑ i, f4FrameN j i * f4FrameM i k = if j = k then 2 else 0 := by
   decide +kernel
 
-theorem zpow_finsetSum_f4 {G ι : Type*} [CommGroup G] (a : G) (s : Finset ι) (f : ι → ℤ) :
-    a ^ (∑ i ∈ s, f i) = ∏ i ∈ s, a ^ f i := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert j s hj ih => rw [Finset.sum_insert hj, Finset.prod_insert hj, zpow_add, ih]
-
 end Aux
 
 theorem rootTorusSL2_f4Frame {L : Type} [Field L] (i : Fin 4) (c : Lˣ) :
@@ -364,7 +359,7 @@ theorem rootTorusSL2_f4Frame {L : Type} [Field L] (i : Fin 4) (c : Lˣ) :
     rw [rootDiag_rootVec _ (isRoot_single Tag.F4 k), hs]
   rw [h2] at h1
   have hne : rootVec Tag.F4 L (Pi.single k 1) ≠ 0 := by
-    rw [rootVec_eq_single_of_isRoot (isRoot_single Tag.F4 k)]
+    rw [Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot (isRoot_single Tag.F4 k)]
     exact Finsupp.single_ne_zero.2 one_ne_zero
   have h3 := smul_left_injective L hne h1
   rw [Aux.coroot_f4Frame_single i k] at h3
@@ -410,7 +405,7 @@ theorem torusGroup_le_f4FrameSpan {L : Type} [Field L] (hsq : ∀ x : L, ∃ z :
     have hcol : ∀ j : Fin Tag.F4.rank, ∏ i : Fin 4, s j ^ (Aux.f4FrameN j i * Aux.f4FrameM i k) =
         s j ^ (if j = k then (2 : ℤ) else 0) := by
       intro j
-      rw [← Aux.f4FrameN_mul_f4FrameM j k, Aux.zpow_finsetSum_f4]
+      rw [← Aux.f4FrameN_mul_f4FrameM j k, zpow_finsetSum_frame]
     rw [Finset.prod_congr rfl fun j _ => hcol j]
     rw [Finset.prod_eq_single k (fun j _ hj => by rw [ite_eq_right hj, zpow_zero])
       (fun h => absurd (Finset.mem_univ k) h), ite_eq_left rfl]
@@ -511,14 +506,14 @@ theorem f4FrameCore_le_f4FrameSpan {L : Type} [Field L] [IsAlgClosed L] :
   have hrange : ∀ j : Fin 4, (rootSL2 Tag.F4 L (f4Frame j)).range ≤ f4FrameSpan L := fun j =>
     le_iSup (fun k : Fin 4 => (rootSL2 Tag.F4 L (f4Frame k)).range) j
   obtain ⟨i, rfl | rfl⟩ := eq_f4Frame_of_mem_kernelRoots hα
-  · exact (le_sup_left.trans (range_rootSL2_of_isRoot (K := L)
+  · exact (le_sup_left.trans (ExcSelector.range_rootSL2_eq (K := L)
       (f4Frame_isRoot i)).symm.le).trans (hrange i)
-  · exact (le_sup_right.trans (range_rootSL2_of_isRoot (K := L)
+  · exact (le_sup_right.trans (ExcSelector.range_rootSL2_eq (K := L)
       (f4Frame_isRoot i)).symm.le).trans (hrange i)
 
 theorem f4FrameCore_le_adjointGroup {L : Type} [Field L] :
     f4FrameCore L ≤ adjointGroup Tag.F4 L :=
-  sup_le CFSG.RankThree.PartOne.KE.torusGroup_le_adjointGroup'
+  sup_le LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup
     (rootSpan_le_adjointGroup L _)
 
 theorem canonicalRep_mem_f4FrameCore_of_closure {L : Type} [Field L] {y : WeylGroup Tag.F4}
@@ -555,8 +550,8 @@ theorem canonicalRep_mem_f4FrameCore_of_closure {L : Type} [Field L] {y : WeylGr
     show canonicalRep (coxeterSystem Tag.F4) L (rootReflection α) ∈ f4FrameCore L
     have hn := canonicalRep_rootReflection_mem (τ := Tag.F4) (K := L) hα.1
     have hsub : rootSubgroup Tag.F4 L α ⊔ rootSubgroup Tag.F4 L (-α) ≤ f4FrameCore L :=
-      sup_le ((rootSubgroup_le_rootSpan (τ := Tag.F4) (K := L) hα).trans le_sup_right)
-        ((rootSubgroup_le_rootSpan (τ := Tag.F4) (K := L)
+      sup_le ((Foote.Coordinator.SplitFrame.Heis.rootSubgroup_le_rootSpan_of_mem (τ := Tag.F4) (K := L) hα).trans le_sup_right)
+        ((Foote.Coordinator.SplitFrame.Heis.rootSubgroup_le_rootSpan_of_mem (τ := Tag.F4) (K := L)
           (neg_mem_kernelRoots_f4FrameChar hα)).trans le_sup_right)
     exact (sup_le le_sup_left hsub) hn
   exact (Subgroup.closure_le R).2 (fun r hr => hgen r hr) hy
@@ -621,10 +616,10 @@ variable (L : Type) [Field L]
 theorem range_rootSL2_f4Frame (i : Fin 4) :
     (rootSL2 Tag.F4 L (f4Frame i)).range =
       (rootPairF4 L (f4Frame i)).map (adjointGroup Tag.F4 L).subtype := by
-  have h1 := map_subtype_rootGroup (K := L) (rootOperatorFamily Tag.F4) (f4Frame_isRoot i)
-  have h2 := map_subtype_rootGroup (K := L) (rootOperatorFamily Tag.F4)
+  have h1 := StandardType.LieKnownR2.TriD4.Bridge.tbridge_map_subtype_rootGroup (K := L) (rootOperatorFamily Tag.F4) (f4Frame_isRoot i)
+  have h2 := StandardType.LieKnownR2.TriD4.Bridge.tbridge_map_subtype_rootGroup (K := L) (rootOperatorFamily Tag.F4)
     (IsRoot.neg (f4Frame_isRoot i))
-  rw [range_rootSL2_of_isRoot (f4Frame_isRoot i), ← h1, ← h2, ← Subgroup.map_sup]
+  rw [ExcSelector.range_rootSL2_eq (f4Frame_isRoot i), ← h1, ← h2, ← Subgroup.map_sup]
 
 theorem f4Frame_rootSL2_commute (i j : Fin 4) (hij : i ≠ j) (A B : SL2 L) :
     Commute (rootSL2 Tag.F4 L (f4Frame i) A) (rootSL2 Tag.F4 L (f4Frame j) B) := by
@@ -683,7 +678,7 @@ theorem f4FrameProd_ker_sq {k : Fin 4 → SL2 L} (hk : f4FrameProd L k = 1) :
     (∀ x : Fin 4 → SL2 L, Commute k x) ∧ k ^ 2 = 1 := by
   refine ⟨fun x => funext fun i => ?_, funext fun i => ?_⟩
   · exact ((Subgroup.mem_center_iff.1 (f4FrameProd_ker_center L hk i)) (x i)).symm
-  · exact sq_eq_one_of_mem_center_SL2_E8 L (f4FrameProd_ker_center L hk i)
+  · exact SeitzGeneration.ExcHigh.sq_eq_one_of_mem_center_SL2 L (f4FrameProd_ker_center L hk i)
 
 theorem map_f4FrameProd {L' : Type} [Field L'] (f : ModGL Tag.F4 L →* ModGL Tag.F4 L')
     (g : SL2 L →* SL2 L')
@@ -714,7 +709,7 @@ theorem mem_f4FrameGroup_of_frameSpan_four {K L : Type} [Field K] [Field L] [Alg
   have hFY : Units.map (entrywiseHom Fr) (baseChangeGL (algebraMap K L) (y : ModGL Tag.F4 K)) =
       baseChangeGL (algebraMap K L) (y : ModGL Tag.F4 K) := by
     have e : Fr.comp (algebraMap K L) = algebraMap K L := RingHom.ext fun b => hFrK b
-    rw [units_map_entrywiseHom_eq_baseChangeGL_self,
+    rw [Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
       CFSG.LieType.Chevalley.baseChangeGL_baseChangeGL, e]
   rw [← f4FrameProd_range] at hy
   obtain ⟨x, hx⟩ := hy
@@ -737,7 +732,7 @@ theorem mem_f4FrameGroup_of_frameSpan_four {K L : Type} [Field K] [Field L] [Alg
   have hrat : ∀ i, ∃ B : SL2 K,
       Matrix.SpecialLinearGroup.map (algebraMap K L) B = (x ^ 4) i := by
     intro i
-    refine exists_SL2_of_entries8 (algebraMap K L) _ fun a b => hfix _ ?_
+    refine SeitzGeneration.ExcHigh.exists_SL2_of_entries (algebraMap K L) _ fun a b => hfix _ ?_
     have h := congrArg
       (fun z : Fin 4 → SL2 L => ((z i : SL2 L) : Matrix (Fin 2) (Fin 2) L) a b) hx4
     exact h
@@ -795,7 +790,7 @@ theorem f4_frameDatum_three (K : Type) [Field K] [Finite K]
       rw [← hty]
       exact mul_mem (mul_mem hzS htS) (inv_mem hzS)
     refine mem_f4FrameGroup_of_frameSpan_four Fr (fun c => ?_)
-      (fun c hc => RankThree.PartOne.KE.mem_range_algebraMap_of_pow_card_eq ((hFr c).symm.trans hc))
+      (fun c hc => Chevalley.mem_range_algebraMap_of_pow_card_eq ((hFr c).symm.trans hc))
       (by rw [pow_succ, hy3, one_mul]) hyS
     rw [hFr, ← map_pow, Nat.card_eq_fintype_card, FiniteField.pow_card]
 

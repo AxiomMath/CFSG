@@ -116,7 +116,7 @@ private theorem BadA.img_Vt_eq_img_inf (D : BadA hc n t Y) {K : Type} [Field K] 
       (Subgroup.centralizer_le_normalizer (Z : Set G))
   obtain ⟨a, haA, z, hz, hav⟩ :=
     exists_mul_of_mem_sup_of_le_normalizer hAnorm (D.Vt_le hvV)
-  have hzV : z ∈ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt hz
+  have hzV : z ∈ Vt M (LB M Q B) B Z t := aux_Z_le_Vt hz
   have haV : a ∈ Vt M (LB M Q B) B Z t := by
     have e' : a = v * z⁻¹ := by rw [← hav]; group
     rw [e']
@@ -133,7 +133,7 @@ private theorem BadA.card_inf_eq (D : BadA hc n t Y) {K : Type} [Field K] {γ : 
     SLMNat.card_Vt hsl
   have hVQ : Vt M (LB M Q B) B Z t ≤ Q :=
     (D.ht.Vt_le_Ut D.h34 D.H).trans (hc.Ut_le_Q (hc.LB_le_M D.ht.mem_LB))
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hcardImgV : Nat.card (M₀.img (Vt M (LB M Q B) B Z t)) = Nat.card Z ^ m := by
     refine Nat.eq_of_mul_eq_mul_left (Nat.card_pos (α := Z)) ?_
     calc Nat.card Z * Nat.card (M₀.img (Vt M (LB M Q B) B Z t))

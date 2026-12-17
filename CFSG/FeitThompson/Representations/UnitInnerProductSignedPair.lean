@@ -2,6 +2,7 @@ module
 
 public import CFSG.FeitThompson.Definitions.CoherentExtensionOfACharacterFamilyMap
 import CFSG.FeitThompson.Representations.IrreducibleCharacterOrthogonality
+import CFSG.Mathlib.Basic.Complex.Basic
 
 public section
 
@@ -54,15 +55,6 @@ theorem cfInner_smul_smul_of_mem_Irr [Fintype G] (ε δ : ℂ) {χ ψ : G → �
   classical
   rw [cfInner_smul_left, cfInner_smul_right, cfInner_eq_ite_of_mem_Irr hχ hψ]
   split <;> simp
-
-private theorem eq_of_mul_conj_eq_one {δ ε : ℂ} (hε : ε = 1 ∨ ε = -1)
-    (h : δ * conj ε = 1) : δ = ε := by
-  have hεε : ε * ε = 1 := by rcases hε with rfl | rfl <;> ring
-  have hcε : conj ε = ε := by rcases hε with rfl | rfl <;> simp
-  rw [hcε] at h
-  calc δ = δ * (ε * ε) := by rw [hεε, mul_one]
-    _ = (δ * ε) * ε := by ring
-    _ = ε := by rw [h, one_mul]
 
 theorem cfInner_self_of_mem_signedIrr [Fintype G] {f : G → ℂ} (hf : f ∈ signedIrr G) :
     cfInner f f = 1 := by
@@ -125,3 +117,39 @@ theorem eq_or_eq_neg_of_cfInner_sub_eq_one [Fintype G] {ρ σ χ : G → ℂ}
       exact absurd h (by norm_num)
 
 end CFSG.FeitThompson
+
+end
+
+namespace CFSG.FeitThompson.WeightedFeitExtension
+open scoped ComplexOrder
+set_option autoImplicit true
+set_option maxSynthPendingDepth 3
+variable {X : Type*} [Fintype X]
+
+end CFSG.FeitThompson.WeightedFeitExtension
+
+namespace CFSG.FeitThompson.CoherentJoin
+set_option autoImplicit true
+set_option maxSynthPendingDepth 3
+variable {L : Type*} {G : Type*} [Group L] [Fintype L] [Group G] [Fintype G]
+
+omit [Group L] [Fintype G] in
+public theorem cfInner_eq_zero_of_mem_span_of_mem_span {A B : Set (L → ℂ)}
+    (h : ∀ χ ∈ A, ∀ ψ ∈ B, cfInner χ ψ = 0) {f g : L → ℂ}
+    (hf : f ∈ Submodule.span ℤ A) (hg : g ∈ Submodule.span ℤ B) : cfInner f g = 0 := by
+  induction hg using Submodule.span_induction with
+  | mem y hy =>
+    induction hf using Submodule.span_induction with
+    | mem x hx => exact h x hx y hy
+    | zero => rw [cfInner_zero_left]
+    | add x₁ x₂ _ _ ih₁ ih₂ => rw [cfInner_add_left, ih₁, ih₂, add_zero]
+    | smul a x _ ih =>
+      rw [show (a • x : L → ℂ) = (a : ℂ) • x from (Int.cast_smul_eq_zsmul ℂ a x).symm,
+        cfInner_smul_left, ih, mul_zero]
+  | zero => rw [cfInner_zero_right]
+  | add y₁ y₂ _ _ ih₁ ih₂ => rw [cfInner_add_right, ih₁, ih₂, add_zero]
+  | smul a y _ ih =>
+    rw [show (a • y : L → ℂ) = (a : ℂ) • y from (Int.cast_smul_eq_zsmul ℂ a y).symm,
+      cfInner_smul_right, ih, mul_zero]
+
+end CFSG.FeitThompson.CoherentJoin

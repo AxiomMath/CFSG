@@ -101,7 +101,7 @@ theorem fix_rootCenter_of_sq_mem_conj [Finite K] (J : HermitianForm 3 K) {f : �
     have h1 := hact z w hw
     have h2 := hact w w' hw'
     have hw'' : w' = y * z * y⁻¹ := by
-      apply CFSG.BenderSuzuki.Background.hermitianUnipotentPSU_injective J hJ
+      apply BenderSuzuki.Converse.hUPSU_injective J hJ
       rw [← hw', ← hw, hγγ, map_mul, map_mul, map_inv]
     have hQ : ∀ a b : hermitianUnipotentCoord J,
         hermitianUnipotentGL J (a * b) = hermitianUnipotentGL J a * hermitianUnipotentGL J b :=
@@ -166,7 +166,7 @@ theorem fix_rootCenter_of_sq_mem_conj [Finite K] (J : HermitianForm 3 K) {f : �
         mul_inv_cancel_right]
     rw [hw₁, hγw₂] at hcent
     have h2 := congrArg (fun w : hermitianUnipotentCoord J => w.1.2)
-      (CFSG.BenderSuzuki.Background.hermitianUnipotentPSU_injective J hJ hcent)
+      (BenderSuzuki.Converse.hUPSU_injective J hJ hcent)
     simp only [hw₂, hfix _ (conj_snd_of_fst_eq_zero J hw₁0), coordZeroOne] at h2
     have h3 : (w₁.1.2 - 1) ^ 2 = 0 := by
       have : (2 : K) = 0 := CharTwo.two_eq_zero

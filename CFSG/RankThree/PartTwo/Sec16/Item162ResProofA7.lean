@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBri
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.RankThree.PartTwo.Sec16.Item162Proof
 import CFSG.RankThree.PartTwo.Sec16.Item162ResProofTools
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.RankThree.PartTwo.Sec17.Item17Q0ProofTools
 
 public section
 
@@ -46,7 +48,7 @@ theorem false_of_le_normalizer_of_conf162 {A : Subgroup G} {c : G} {L Y₁ Y₂ 
   obtain ⟨X, hX, hXLY⟩ := hconf.meets₂
   have heq : Y₁ = Y₂ := Proof162.eq_of_le_normalizer_of_mem_scriptY4 hY₁ hY₂.prop hX
     ((hXLY.trans inf_le_left).trans hconf.le_y) (hXLY.trans inf_le_right) hY₁N
-  exact hconf.maxCE.1.not_conj ⟨1, one_mem _, by rw [Late.map_conj_one, heq]⟩
+  exact hconf.maxCE.1.not_conj ⟨1, one_mem _, by rw [LieType.Steinberg.map_conj_one, heq]⟩
 
 end Res162
 

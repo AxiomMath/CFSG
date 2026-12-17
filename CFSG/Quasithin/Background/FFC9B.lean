@@ -81,15 +81,6 @@ theorem exists_blk_ne_zero (a : MulAut (PM F)) :
   have h3 := congrFun (congrFun this 0) 0
   simp at h3
 
-theorem exists_statedSL_transvection (i j : Fin 3) (hij : i ≠ j) (c : F) :
-    ∃ s : ↥(StatedSL 3 F), ((s : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) =
-      Matrix.transvection i j c := by
-  refine ⟨⟨Matrix.GeneralLinearGroup.mkOfDetNeZero (Matrix.transvection i j c)
-    (by rw [Matrix.det_transvection_of_ne i j hij c]; exact one_ne_zero), ?_⟩, rfl⟩
-  exact Subgroup.subset_closure (by
-    change (Matrix.transvection i j c).det = 1
-    exact Matrix.det_transvection_of_ne i j hij c)
-
 theorem blk_injective {a : MulAut (PM F)}
     (ha : ∀ s : ↥(StatedSL 3 F), ∃ s' : ↥(StatedSL 3 F),
       a * diagAut (s : GL (Fin 3) F) = diagAut (s' : GL (Fin 3) F) * a)
@@ -97,7 +88,7 @@ theorem blk_injective {a : MulAut (PM F)}
   let U : AddSubgroup (Fin 3 → F) := AddMonoidHom.ker (blk a i j)
   have hU : ∀ k l : Fin 3, k ≠ l → ∀ c : F, ∀ u ∈ U, Matrix.transvection k l c *ᵥ u ∈ U := by
     intro k l hkl c u hu
-    obtain ⟨s, hs⟩ := exists_statedSL_transvection (F := F) k l hkl c
+    obtain ⟨s, hs⟩ := ASVolI.burnsideC41b_exists_transvection (F := F) k l hkl c
     obtain ⟨s', hs'⟩ := ha s
     rw [← hs]
     show blk a i j _ = 0
@@ -259,7 +250,7 @@ theorem exists_matrix_of_linear (fe : (Fin 3 → F) ≃+ (Fin 3 → F))
   · rw [← LinearMap.toMatrix'_comp, h1, LinearMap.toMatrix'_id]
   · rw [← LinearMap.toMatrix'_comp, h2, LinearMap.toMatrix'_id]
   · show fl n = _
-    exact (LinearMap.congr_fun (Matrix.toLin'_toMatrix' fl) n).symm.trans (Matrix.toLin'_apply _ _)
+    exact (LinearMap.congr_fun (LinearMap.mulVecLin_toMatrix' fl) n).symm.trans (Matrix.mulVecLin_apply _ _)
 
 theorem isUnit_of_form {a : MulAut (PM F)} (fe : (Fin 3 → F) ≃+ (Fin 3 → F))
     (ν : Matrix (Fin 2) (Fin 2) F) (hform : ∀ v, adP a v = fun i => fe (cAct ν v i)) :

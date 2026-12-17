@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTriD4NoneMarking
 import CFSG.GroupTheory.ElemAbelianClosure
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -14,31 +16,6 @@ section AutRank
 
 variable {R : Type} [Group R]
 
-theorem normal_range_conj_mulAut : ((MulAut.conj : R →* MulAut R).range).Normal := by
-  refine ⟨?_⟩
-  rintro _ ⟨r, rfl⟩ g
-  refine ⟨g r, ?_⟩
-  ext x
-  simp [MulAut.conj_apply]
-
-theorem conj_injective_of_center_eq_bot (hZ : Subgroup.center R = ⊥) :
-    Function.Injective (MulAut.conj : R →* MulAut R) := by
-  rw [← MonoidHom.ker_eq_bot_iff]
-  ext r
-  rw [MonoidHom.mem_ker, Subgroup.mem_bot, ← Subgroup.mem_bot (G := R), ← hZ,
-    Subgroup.mem_center_iff]
-  constructor
-  · intro h s
-    have := congrArg (fun φ : MulAut R => φ s) h
-    simp only [MulAut.conj_apply, MulAut.one_apply] at this
-    calc s * r = r * s * r⁻¹ * r := by rw [this]
-      _ = r * s := by group
-  · intro h
-    ext s
-    simp only [MulAut.conj_apply, MulAut.one_apply]
-    calc r * s * r⁻¹ = s * r * r⁻¹ := by rw [← h s]
-      _ = s := by group
-
 variable [Finite R]
 
 theorem card_le_of_isElemAbelian_aut {p : ℕ} (hp : p.Prime) (hZ : Subgroup.center R = ⊥)
@@ -47,7 +24,7 @@ theorem card_le_of_isElemAbelian_aut {p : ℕ} (hp : p.Prime) (hZ : Subgroup.cen
     (hR : ∀ E : Subgroup R, IsElemAbelian p E → Nat.card E ≤ p ^ c)
     {A : Subgroup (MulAut R)} (hA : IsElemAbelian p A) : Nat.card A ≤ p ^ (c + 1) := by
   classical
-  have : ((MulAut.conj : R →* MulAut R).range).Normal := normal_range_conj_mulAut
+  have : ((MulAut.conj : R →* MulAut R).range).Normal := CFSG.conj_range_normal
   set Inn : Subgroup (MulAut R) := (MulAut.conj : R →* MulAut R).range with hInn
   have hfin : Finite (MulAut R) := inferInstance
   let π : A →* MulAut R ⧸ Inn := (QuotientGroup.mk' Inn).comp A.subtype
@@ -67,7 +44,7 @@ theorem card_le_of_isElemAbelian_aut {p : ℕ} (hp : p.Prime) (hZ : Subgroup.cen
     have : a ^ p = 1 := Subtype.ext (by simpa using hA.2 a a.2)
     rw [this, map_one]
   have hinj : Function.Injective (MulAut.conj : R →* MulAut R) :=
-    conj_injective_of_center_eq_bot hZ
+    conj_inj_of_center_bot hZ
   have hk : π.ker = (A ⊓ Inn).subgroupOf A := by
     ext a
     rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf, Subgroup.mem_inf]

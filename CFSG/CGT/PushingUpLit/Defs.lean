@@ -60,3 +60,118 @@ theorem conj_mem_oTwoIn {X : Subgroup G} {g : G} (hg : g ∈ Subgroup.normalizer
   InClassXG X ∧ ∀ Y : Subgroup G, InClassXG Y → Arrow X Y → Y = X
 
 end CFSG.CGT.PushingUpLit
+
+end
+
+namespace CFSG.CGT.PushingUpLit.SixThree
+open CFSG
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G]
+
+public theorem oTwoIn_le (X : Subgroup G) : oTwoIn X ≤ X := Subgroup.map_subtype_le _
+
+end CFSG.CGT.PushingUpLit.SixThree
+
+namespace CFSG.CGT.PushingUpLit.ThreeFromEight
+open CFSG
+open scoped commutatorElement
+variable {G : Type} [Group G]
+
+public theorem normalizer_le_normalizer_oTwoIn (X : Subgroup G) :
+    Subgroup.normalizer (X : Set G) ≤ Subgroup.normalizer (oTwoIn X : Set G) := by
+  intro g hg
+  rw [Subgroup.mem_normalizer_iff]
+  intro c
+  refine ⟨fun hc => conj_mem_oTwoIn hg hc, fun hc => ?_⟩
+  have h := conj_mem_oTwoIn (inv_mem hg) hc
+  simpa [mul_assoc] using h
+
+end CFSG.CGT.PushingUpLit.ThreeFromEight
+
+namespace CFSG.CGT.PushingUpLit.SixThree
+open CFSG
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G]
+
+public theorem isPGroup_oTwoIn (X : Subgroup G) : IsPGroup 2 (oTwoIn X) :=
+  (pCore_isPGroup (p := 2) (G := ↥X)).map X.subtype
+
+end CFSG.CGT.PushingUpLit.SixThree
+
+namespace CFSG.CGT.PushingUpLit.EightOneWindow
+open CFSG
+open scoped commutatorElement
+variable {G : Type} [Group G]
+
+public theorem centralizerModCore_le_normalizer (X : Subgroup G) :
+    centralizerModCore X ≤ Subgroup.normalizer (X : Set G) :=
+  fun _ hg => hg.1
+
+end CFSG.CGT.PushingUpLit.EightOneWindow
+
+namespace CFSG.CGT.PushingUpLit.C2L
+open CFSG
+open CFSG.CGT.PushingUpLit
+open scoped commutatorElement
+variable {G : Type} [Group G]
+
+public theorem le_oTwoIn_of_normal {N K : Subgroup G} (hKN : K ≤ N)
+    (hn : N ≤ Subgroup.normalizer (K : Set G)) (hK : IsPGroup 2 K) : K ≤ oTwoIn N := by
+  have hnorm : (K.subgroupOf N).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hKN).2 hn
+  have hp : IsPGroup 2 (K.subgroupOf N) := hK.comap_subtype
+  have hle : K.subgroupOf N ≤ CFSG.pCore 2 ↥N := le_sSup ⟨hnorm, hp⟩
+  intro x hx
+  exact ⟨⟨x, hKN hx⟩, hle hx, rfl⟩
+
+end CFSG.CGT.PushingUpLit.C2L
+
+namespace CFSG.CGT.PushingUpLit.T2K
+open CFSG
+open CFSG.Open
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem assembly_pCoreOf_eq_oTwoIn (M : Subgroup G) : CFSG.Assembly.pCoreOf 2 M = oTwoIn M := by
+  unfold CFSG.Assembly.pCoreOf
+  rfl
+
+end CFSG.CGT.PushingUpLit.T2K
+
+namespace CFSG.CGT.PushingUpLit.ThreeFromEight
+open CFSG
+open scoped commutatorElement
+variable {G : Type} [Group G]
+
+public theorem oTwoIn_eq_map (X : Subgroup G) : oTwoIn X = (pCore 2 ↥X).map X.subtype := rfl
+
+end CFSG.CGT.PushingUpLit.ThreeFromEight
+
+namespace CFSG.CGT.PushingUpLit.BHS6
+open CFSG.Open
+open CFSG.CGT.PushingUpLit
+open scoped commutatorElement
+variable {Γ : Type} [Group Γ] {E : Subgroup Γ}
+
+public theorem oTwoIn_eq_pCoreOf (E : Subgroup Γ) : oTwoIn E = pCoreOf 2 E := by
+  unfold oTwoIn pCoreOf inSubgroup
+  show Subgroup.map E.subtype (CFSG.pCore 2 ↥E) = Subgroup.map E.subtype (CFSG.Open.pCore 2 ↥E)
+  with_reducible rfl
+
+end CFSG.CGT.PushingUpLit.BHS6
+
+namespace CFSG.CGT.PushingUpLit.CGT6
+open CFSG
+open CFSG.RankThree.PartOne
+open CFSG.CGT.PushingUpLit
+open scoped commutatorElement
+
+public theorem map_shortU {G : Type} [Group G] (L : Subgroup G) :
+    (shortU ↥L).map L.subtype = ⁅oTwoIn L, L⁆ := by
+  unfold shortU
+  rw [Subgroup.map_commutator]
+  congr 1
+  rw [← MonoidHom.range_eq_map]
+  exact L.range_subtype
+
+end CFSG.CGT.PushingUpLit.CGT6

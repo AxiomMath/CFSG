@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma47Inputs
 public import CFSG.LieType.Steinberg.CentralExt.GriessClassical
 public import CFSG.GH74.Generic.GKFCover
 public import CFSG.Assembly.OrderReductions.LinearOrders
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -21,67 +25,6 @@ theorem eq_one_of_pow_two_pow_eq_one {G : Type*} [Group G] {H : Subgroup G}
   have hcop : Nat.Coprime (2 ^ k) (Nat.card H) :=
     Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr hH)
   exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hcop h1 h2)
-
-theorem card_comap_of_surjective {G G' : Type*} [Group G] [Group G'] [Finite G]
-    (f : G →* G') (hf : Function.Surjective f) (H : Subgroup G') :
-    Nat.card (H.comap f) = Nat.card f.ker * Nat.card H := by
-  let g : ↥(H.comap f) →* ↥H := (f.comp (H.comap f).subtype).codRestrict H fun x => x.2
-  have hg : Function.Surjective g := by
-    rintro ⟨y, hy⟩
-    obtain ⟨x, rfl⟩ := hf y
-    exact ⟨⟨x, hy⟩, rfl⟩
-  have hgk : Nat.card g.ker = Nat.card f.ker := by
-    have hle : f.ker ≤ H.comap f := fun x hx => by
-      rw [mem_comap, MonoidHom.mem_ker.mp hx]
-      exact one_mem H
-    have : g.ker = f.ker.subgroupOf (H.comap f) := by
-      ext x
-      rw [MonoidHom.mem_ker, mem_subgroupOf, MonoidHom.mem_ker]
-      exact ⟨fun h => congrArg Subtype.val h, fun h => Subtype.ext h⟩
-    rw [this]
-    exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv
-  rw [RankThree.PerfectCover.card_eq_card_mul_card_ker g hg, hgk, mul_comm]
-
-theorem ordProj_two_pow (a : ℕ) : ordProj[2] (2 ^ a) = 2 ^ a := by
-  rw [Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same]
-
-theorem ordProj_two_mul_odd {a m : ℕ} (ha : a ≠ 0) (hm : Odd m) :
-    ordProj[2] (a * m) = ordProj[2] a := by
-  have hm0 : m ≠ 0 := by
-    rintro rfl
-    exact absurd hm (by decide)
-  rw [Nat.factorization_mul ha hm0, Finsupp.add_apply,
-    Nat.factorization_eq_zero_of_not_dvd (fun h => (Nat.not_even_iff_odd.mpr hm)
-      (even_iff_two_dvd.mpr h)), add_zero]
-
-theorem ordProj_two_pow_mul_odd {a m : ℕ} (hm : Odd m) : ordProj[2] (2 ^ a * m) = 2 ^ a := by
-  rw [ordProj_two_mul_odd (pow_ne_zero a two_ne_zero) hm, ordProj_two_pow]
-
-theorem map_perfectResidual_of_isPerfect {Y : Type} [Group Y] [Finite Y] {H : Subgroup Y}
-    (hH : Group.IsPerfect ↥H) : (perfectResidual ↥H).map H.subtype = H := by
-  have htop : Group.IsPerfect ↥(⊤ : Subgroup ↥H) :=
-    Group.IsPerfect.ofSurjective (f := (Subgroup.topEquiv (G := ↥H)).symm.toMonoidHom)
-      (Subgroup.topEquiv (G := ↥H)).symm.surjective
-  have h1 : perfectResidual ↥H = ⊤ :=
-    top_unique (RankThreeCoreUniqueness.Helpers.perfect_subgroup_le_perfectResidual ⊤ htop)
-  rw [h1, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-
-theorem exists_perfect_map_eq {S Y : Type} [Group S] [Group Y] [Finite S] [Finite Y]
-    (π : S →* Y) (hπ : Function.Surjective π) {L : Subgroup Y} (hL : Group.IsPerfect ↥L) :
-    ∃ P : Subgroup S, Group.IsPerfect ↥P ∧ P.map π = L := by
-  set T := L.comap π with hT
-  set f : ↥T →* Y := π.comp T.subtype with hf
-  have hr : f.range = L := by
-    rw [hf, MonoidHom.range_comp, Subgroup.range_subtype, hT,
-      Subgroup.map_comap_eq_self_of_surjective hπ]
-  have hrp : Group.IsPerfect ↥f.range := by
-    rw [hr]
-    exact hL
-  have : Group.IsPerfect ↥(perfectResidual ↥T) :=
-    (perfect_residual_characterization (G := ↥T)).2.2.1
-  refine ⟨(perfectResidual ↥T).map T.subtype, Group.IsPerfect.map T.subtype, ?_⟩
-  rw [Subgroup.map_map, ← hf, (perfect_residual_transport f).1,
-    map_perfectResidual_of_isPerfect hrp, hr]
 
 theorem odd_exceptionalOrders_PSL {m p f : ℕ} (hp2 : p ≠ 2) :
     Odd ((exceptionalOrders .PSL m p f).1 * (exceptionalOrders .PSL m p f).2) := by
@@ -215,7 +158,7 @@ theorem exists_involution_lift
   set θ : E →* SL(2, F) := θA.comp ρ with hθdef
   have hθ : Function.Surjective θ := hθA.comp hρ
   have hSL : Group.IsPerfect SL(2, F) := LinearGroups.special_linear_dimension_two_perfect
-    (LieType.Steinberg.CentralExt.SL2Closed.exists_four_of_five_le hF5)
+    (exists_card_eq_four hF5)
   have htop : Group.IsPerfect ↥(⊤ : Subgroup SL(2, F)) :=
     Group.IsPerfect.ofSurjective (f := (Subgroup.topEquiv (G := SL(2, F))).symm.toMonoidHom)
       (Subgroup.topEquiv (G := SL(2, F))).symm.surjective
@@ -344,7 +287,7 @@ theorem card_center_eq_ordProj_of_cover {S₀ Y : Type} [Group S₀] [Group Y] [
     rw [this]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hkN).toEquiv
   obtain ⟨a, ha⟩ := h2.exists_card_eq
-  rw [RankThree.PerfectCover.card_eq_card_mul_card_ker ρ hρ, hρk, ha,
+  rw [card_eq_mul_card_ker ρ hρ, hρk, ha,
     ordProj_two_pow_mul_odd (Nat.odd_iff.mpr (Nat.two_dvd_ne_zero.mp hodd))]
 
 end CFSG.ComponentClassification.GS82PumpInputs.P4

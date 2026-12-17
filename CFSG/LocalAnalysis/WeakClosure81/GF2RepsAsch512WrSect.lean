@@ -3,6 +3,7 @@ module
 import CFSG.LocalAnalysis.EvenSporadicStandard.ReeStd.SylowLe
 public import Mathlib.Data.Rat.Floor
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -53,39 +54,6 @@ private theorem wrSect_card_le_four {E : Type*} [Group E] {V H : Subgroup E}
     _ = ({1, a, b, a * b} : Finset E).card := Set.ncard_coe_finset _
     _ ≤ 4 := Finset.card_le_four
 
-private theorem wrSect_relIndex_map_dvd {G E : Type*} [Group G] [Group E] (π : G →* E)
-    (A P : Subgroup G) : (A.map π).relIndex (P.map π) ∣ A.relIndex P := by
-  rw [← Subgroup.relIndex_comap]
-  exact Subgroup.relIndex_dvd_of_le_left P (Subgroup.le_comap_map π A)
-
-private theorem wrSect_sup_eq {G : Type*} [Group G] {A B P : Subgroup G} (hA : A ≤ P)
-    (hB : B ≤ P) (hAi : A.relIndex P = 2) (hBi : B.relIndex P = 2) (hAB : A ≠ B) :
-    A ⊔ B = P := by
-  have hsup : A ⊔ B ≤ P := sup_le hA hB
-  have h1 := Subgroup.relIndex_mul_relIndex A (A ⊔ B) P le_sup_left hsup
-  rw [hAi] at h1
-  have hd : (A ⊔ B).relIndex P ∣ 2 := Dvd.intro_left _ h1
-  rcases (Nat.dvd_prime Nat.prime_two).mp hd with h | h
-  · exact le_antisymm hsup (Subgroup.relIndex_eq_one.mp h)
-  · rw [h] at h1
-    have h3 : A.relIndex (A ⊔ B) = 1 := by omega
-    have hBA : B ≤ A := le_sup_right.trans (Subgroup.relIndex_eq_one.mp h3)
-    exfalso
-    have h4 := Subgroup.relIndex_mul_relIndex B A P hBA hA
-    rw [hBi, hAi] at h4
-    have h5 : B.relIndex A = 1 := by omega
-    exact hAB (le_antisymm (Subgroup.relIndex_eq_one.mp h5) hBA)
-
-private theorem wrSect_card_eq_relIndex_mul {E : Type*} [Group E] {H V : Subgroup E}
-    (h : H ≤ V) : Nat.card V = H.relIndex V * Nat.card H := by
-  have h1 := Subgroup.relIndex_mul_card (H := H) (K := V)
-  rw [inf_of_le_left h] at h1
-  exact h1.symm
-
-private theorem wrSect_relIndex_ne_zero {G : Type*} [Group G] [Finite G] (A P : Subgroup G) :
-    A.relIndex P ≠ 0 :=
-  (Subgroup.finiteIndex_of_finite (H := A.subgroupOf P)).index_ne_zero
-
 private theorem wrSect_core {G E : Type*} [Group G] [Finite G] [Group E] (π : G →* E)
     (hπ : Function.Surjective π)
     (h1 : ∀ P : Subgroup G, IsPGroup 2 P → ∃ A ≤ P, IsMulCommutative A ∧ A.relIndex P ≤ 2)
@@ -109,7 +77,7 @@ private theorem wrSect_core {G E : Type*} [Group G] [Finite G] [Group E] (π : G
   have hmap : P₀.map π = V := by
     refine le_antisymm (Subgroup.map_le_iff_le_comap.mpr hP₀V') ?_
     have hdvd : (P₀.map π).relIndex V ∣ P₀.relIndex (V.comap π) := by
-      have h := wrSect_relIndex_map_dvd π P₀ (V.comap π)
+      have h := relIndex_map_dvd_relIndex π P₀ (V.comap π)
       rwa [Subgroup.map_comap_eq_self_of_surjective hπ] at h
     have hodd' : Odd ((P₀.map π).relIndex V) := Odd.of_dvd_nat hodd hdvd
     obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hV2g
@@ -126,10 +94,10 @@ private theorem wrSect_core {G E : Type*} [Group G] [Finite G] [Group E] (π : G
       (Finset.card_image_le.trans hs) ?_
     rw [Finset.coe_image, ← MonoidHom.map_closure, hsA]
   have hĀi : (A₀.map π).relIndex V ≤ 2 := by
-    have h := wrSect_relIndex_map_dvd π A₀ P₀
+    have h := relIndex_map_dvd_relIndex π A₀ P₀
     rw [hmap] at h
-    exact (Nat.le_of_dvd (Nat.pos_of_ne_zero (wrSect_relIndex_ne_zero A₀ P₀)) h).trans hA₀i
-  have hcardV := wrSect_card_eq_relIndex_mul hĀV
+    exact (Nat.le_of_dvd (Nat.pos_of_ne_zero (relIndex_ne_zero_of_finite' A₀ P₀)) h).trans hA₀i
+  have hcardV := card_eq_relIndex_mul_card hĀV
   have hV8' : Nat.card V = 8 := by
     have : Nat.card V ≤ 8 := by
       rw [hcardV]
@@ -183,7 +151,7 @@ private theorem wrSect_core {G E : Type*} [Group G] [Finite G] [Group E] (π : G
     have h' := Subgroup.relIndex_map_map_of_injective A₀ P₀ hfinj
     rwa [hP₀f] at h'
   have hA₀2 : A₀.relIndex P₀ = 2 := by
-    have hne0 := wrSect_relIndex_ne_zero A₀ P₀
+    have hne0 := relIndex_ne_zero_of_finite' A₀ P₀
     have hne1 : A₀.relIndex P₀ ≠ 1 := fun h1' => by
       have hPA : P₀ ≤ A₀ := Subgroup.relIndex_eq_one.mp h1'
       apply hĀtop
@@ -213,11 +181,11 @@ private theorem wrSect_core {G E : Type*} [Group G] [Finite G] [Group E] (π : G
     rw [hA₁i, hA₀2] at h'
     omega
   have hBV : B.map π ≤ V := hmap ▸ Subgroup.map_mono (inf_le_left.trans hA₀P)
-  have hBcard := wrSect_card_eq_relIndex_mul hBV
+  have hBcard := card_eq_relIndex_mul_card hBV
   have hBimg : (B.map π).relIndex V ≤ 4 := by
-    have h' := wrSect_relIndex_map_dvd π B P₀
+    have h' := relIndex_map_dvd_relIndex π B P₀
     rw [hmap] at h'
-    exact (Nat.le_of_dvd (Nat.pos_of_ne_zero (wrSect_relIndex_ne_zero B P₀)) h').trans hBi
+    exact (Nat.le_of_dvd (Nat.pos_of_ne_zero (relIndex_ne_zero_of_finite' B P₀)) h').trans hBi
   have hBne : B.map π ≠ ⊥ := fun hbot => by
     have h1' : Nat.card (B.map π) = 1 := by rw [hbot]; exact Subgroup.card_bot
     rw [h1'] at hBcard

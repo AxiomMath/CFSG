@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.RestrictedStdSporadic
 public import CFSG.LocalAnalysis.ComponentClassification.RestrictedSporAut
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bLemma514G
 public import CFSG.LocalAnalysis.ComponentClassification.RestrictedSporBasic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -15,24 +17,12 @@ open CFSG.Sporadic.Schreier CFSG.ComponentClassification.OuterAutomorphisms
 @[expose] def IsSmallOrder (N : ℕ) : Prop :=
   N = 2520 ∨ N = 20160 ∨ ∃ q : ℕ, Odd q ∧ 5 ≤ q ∧ 2 * N = q * (q ^ 2 - 1)
 
-theorem two_mul_ordA_one {q : ℕ} (hq : Odd q) : 2 * Open.ordA 1 q = q * (q ^ 2 - 1) := by
-  have hg : Nat.gcd (1 + 1) (q - 1) = 2 := by
-    obtain ⟨k, rfl⟩ := hq
-    rw [show 2 * k + 1 - 1 = 2 * k by omega]
-    exact Nat.gcd_eq_left (dvd_mul_right 2 k)
-  have hev : 2 ∣ q * (q ^ 2 - 1) :=
-    (even_iff_two_dvd.1 (Nat.Odd.sub_odd hq.pow odd_one)).mul_left _
-  unfold Open.ordA
-  rw [hg, show 1 * (1 + 1) / 2 = 1 by rfl, pow_one, show Finset.Icc 2 (1 + 1) = {2} by rfl,
-    Finset.prod_singleton]
-  exact Nat.mul_div_cancel' hev
-
 theorem isSmallOrder_of_smallCentralQuotient {Y : Type} [Group Y] (h : SmallCentralQuotient Y) :
     IsSmallOrder (Nat.card (Y ⧸ center Y)) := by
   rcases h with ⟨p, f, hp, hp2, -, h5, hm⟩ | ⟨⟨e⟩⟩ | h34
   · refine Or.inr (Or.inr ⟨p ^ f, (hp.odd_of_ne_two hp2).pow, h5, ?_⟩)
     rw [card_of_lieModel_psl_two hp2 hm]
-    exact two_mul_ordA_one (hp.odd_of_ne_two hp2).pow
+    exact CatFactsL4U4.two_mul_ordA_one (hp.odd_of_ne_two hp2).pow
   · left
     rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card, card_alternatingGroup,
       Fintype.card_fin]
@@ -58,9 +48,6 @@ theorem three_dvd_of_isSmallOrder {N : ℕ} (h : IsSmallOrder N) : 3 ∣ N := by
     rw [← hq] at h3
     exact (Nat.Coprime.dvd_mul_left (by norm_num)).1 h3
 
-theorem cubic_mono {a b : ℕ} (h : a ≤ b) : a * (a ^ 2 - 1) ≤ b * (b ^ 2 - 1) :=
-  Nat.mul_le_mul h (Nat.sub_le_sub_right (Nat.pow_le_pow_left h 2) 1)
-
 theorem not_isSmallOrder_of_between {N q₀ : ℕ} (h1 : q₀ * (q₀ ^ 2 - 1) < 2 * N)
     (h2 : 2 * N < (q₀ + 1) * ((q₀ + 1) ^ 2 - 1)) (h3 : N ≠ 2520) (h4 : N ≠ 20160) :
     ¬ IsSmallOrder N := by
@@ -68,10 +55,10 @@ theorem not_isSmallOrder_of_between {N q₀ : ℕ} (h1 : q₀ * (q₀ ^ 2 - 1) <
   · exact h3 rfl
   · exact h4 rfl
   · rcases le_or_gt q q₀ with hle | hlt
-    · have := cubic_mono hle
+    · have := mul_sq_sub_one_mono hle
       omega
     · have hle : q₀ + 1 ≤ q := hlt
-      have := cubic_mono hle
+      have := mul_sq_sub_one_mono hle
       omega
 
 theorem not_isSmallOrder_dvd {c q₁ : ℕ} (hc : 0 < c) (hq₁ : 2 * c < q₁ * (q₁ ^ 2 - 1))
@@ -83,7 +70,7 @@ theorem not_isSmallOrder_dvd {c q₁ : ℕ} (hc : 0 < c) (hq₁ : 2 * c < q₁ *
   · rcases lt_or_ge q q₁ with hlt | hge
     · have hN' : N = q * (q ^ 2 - 1) / 2 := by omega
       exact hsmall q hlt (Nat.odd_iff.1 hodd) h5 (hN' ▸ Nat.mod_eq_zero_of_dvd hN)
-    · have := cubic_mono hge
+    · have := mul_sq_sub_one_mono hge
       have := Nat.le_of_dvd hc hN
       omega
 
@@ -127,7 +114,7 @@ theorem exists_isComponent_fixSub_of_le {A : Type*} [Group A] {W L : Subgroup A}
       Nonempty (B ≃* L) := by
   set X := fixSub (MulAut.conjNormal a : MulAut W) with hX
   have hLX : Assembly.IsComponentOf L (W ⊓ centralizer ({a} : Set A)) :=
-    LocalAnalysis.ComponentInitial.isComponentOf_of_le hL (le_inf hLW hL.1) inf_le_right
+    Assembly.IsComponentOf.of_le_of_le hL (le_inf hLW hL.1) inf_le_right
   have hLX' : Assembly.IsComponentOf ((L.subgroupOf W).map W.subtype) (X.map W.subtype) := by
     rw [map_subgroupOf_eq_of_le hLW, hX, map_fixSub_conjNormal]
     exact hLX
@@ -152,11 +139,6 @@ theorem conjNormal_not_mem_inner {A : Type*} [Group A] {W : Subgroup A} [W.Norma
   rw [hCW, mem_bot, inv_mul_eq_one] at h
   rw [← h]
   exact w.2
-
-theorem conjNormal_mul_self {A : Type*} [Group A] {W : Subgroup A} [W.Normal] {a : A}
-    (ha : orderOf a = 2) :
-    (MulAut.conjNormal a : MulAut W) * MulAut.conjNormal a = 1 := by
-  rw [← map_mul, ← sq, ← ha, pow_orderOf_eq_one, map_one]
 
 theorem sporadicCase_of_comps {s : TauCeti.SporadicName}
     (hin : ∀ (G : Type) [Group G] [Finite G], Nonempty (G ≃* NativeSporadic.Carrier s) →

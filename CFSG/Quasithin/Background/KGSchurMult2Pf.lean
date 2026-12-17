@@ -12,8 +12,7 @@ public import CFSG.LieType.Steinberg.CentralExt.GriessTriality
 public import CFSG.LieType.Steinberg.CentralExt.GriessReeF4
 public import CFSG.GH74.Generic.GKFCover
 public import CFSG.Foundations.SteinbergCADefinitionNodes
-public import Certificates.Certificate15042
-public import Certificates.Certificate15043
+import Certificates.Kernel.CosetJ.J4
 
 public section
 
@@ -50,16 +49,6 @@ theorem card_dvd_of_dvd_mul_odd {K : Type} [Group K] [Finite K]
   rw [hk] at h ⊢
   exact (Nat.Coprime.pow_left k (Nat.coprime_two_left.2 hm)).dvd_of_dvd_mul_right h
 
-theorem card_generic_prod_exceptional (t : CFSG.Assembly.LowTwoRank.StatedLieTag) (n p f : ℕ) :
-    Nat.card (CFSG.Blueprint.Multiplier.generic t n p f ×
-      CFSG.Blueprint.Multiplier.exceptional t n p f) =
-      (CFSG.Blueprint.Multiplier.genericOrders t n p f).1 *
-        (CFSG.Blueprint.Multiplier.genericOrders t n p f).2 *
-        ((CFSG.Blueprint.Multiplier.exceptionalOrders t n p f).1 *
-          (CFSG.Blueprint.Multiplier.exceptionalOrders t n p f).2) := by
-  simp only [CFSG.Blueprint.Multiplier.generic, CFSG.Blueprint.Multiplier.exceptional,
-    Nat.card_prod, Nat.card_congr Multiplicative.toAdd, Nat.card_zmod]
-
 theorem card_center_dvd_row {K X : Type} [Group K] [Group X] [Finite K]
     (hK : CFSG.Open.IsQuasisimple K) (e : K ⧸ Subgroup.center K ≃* X)
     {t : CFSG.Assembly.LowTwoRank.StatedLieTag} {n p f : ℕ}
@@ -71,7 +60,7 @@ theorem card_center_dvd_row {K X : Type} [Group K] [Group X] [Finite K]
         ((CFSG.Blueprint.Multiplier.exceptionalOrders t n p f).1 *
           (CFSG.Blueprint.Multiplier.exceptionalOrders t n p f).2) := by
   obtain ⟨-, ⟨m⟩⟩ := h
-  rw [← card_generic_prod_exceptional, ← Nat.card_congr m.toEquiv]
+  rw [← GH74.GLS.Stage2.Signalizer.Odd87.card_generic_exceptional', ← Nat.card_congr m.toEquiv]
   exact card_center_dvd hK e
 
 theorem eq_bot_of_subsingleton {K X : Type} [Group K] [Group X] [Finite K]
@@ -117,7 +106,7 @@ theorem schurMult2J4_holds :
   intro K _ _ hK hZ ⟨e⟩
   exact eq_bot_of_noPerfectDoubleCover
     (CFSG.Sporadic.Recognition.J4Multiplier.noPerfectDoubleCover_J4
-      Certificates.certificate15042 Certificates.certificate15043) hK hZ e
+      CertificateChecks.KernelCosetJ.J4.foxCert CertificateChecks.KernelCosetJ.J4.formCert) hK hZ e
 
 theorem schurMult2He_holds :
     SchurMult2He := fun K _ _ hK _ hs =>

@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch4Sec1Lem412
 public import CFSG.Quasithin.Vol2.Ch1Unique
 public import CFSG.Quasithin.Background.C2Basic
 public import CFSG.Quasithin.Vol2.Ch1Faithful
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -28,10 +30,10 @@ variable {G : Type} [Group G] [Finite G] {T M L : Subgroup G}
 theorem exists_isSylowTwoOf_le_of_sup_eq {M C I P : Subgroup G} (hIM : I ≤ M)
     (hIC : I ≤ Subgroup.normalizer (C : Set G)) (hCI : C ⊔ I = M) (hP : IsSylowTwoOf P C)
     (hPI : P ≤ I) : ∃ S, IsSylowTwoOf S M ∧ S ≤ I := by
-  obtain ⟨S, hS, hPS⟩ := exists_isSylowTwoOf_ge hPI hP.2.1
+  obtain ⟨S, hS, hPS⟩ := Loc442Q.exists_sylowTwo_ge hPI hP.2.1
   refine ⟨S, ⟨hS.1.trans hIM, hS.2.1, ?_⟩, hS.1⟩
   have hCM : C ≤ M := le_sup_left.trans hCI.le
-  have h1 : C.relIndex (I ⊔ C) = C.relIndex I := relIndex_sup_eq_of_le_normalizer' hIC
+  have h1 : C.relIndex (I ⊔ C) = C.relIndex I := relIndex_sup_of_le_normalizer_ctl hIC
   rw [sup_comm, hCI] at h1
   have h2 := Subgroup.relIndex_mul_card C M
   have h3 := Subgroup.relIndex_mul_card C I
@@ -97,7 +99,7 @@ theorem conjClosure_le : conjClosure L T ≤ M :=
     M.mul_mem (M.mul_mem (h.T_le ht) (h.L_le hl)) (M.inv_mem (h.T_le ht))
 
 theorem oTwoUpper_conjClosure : oTwoUpper (conjClosure L T) = conjClosure L T :=
-  (eq_oTwoUpper_of_perfect (perfect_conjClosure h.perfect)).symm
+  (eq_oTwoUpper_of_perfect (A3.conjClosure_perfect h.perfect)).symm
 
 end Hyp4_2_1
 
@@ -111,24 +113,24 @@ theorem lemma_4_2_2 (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQTK)
   set C := centralizerSection M Mp (pCoreOf 2 Mp) with hC
   have hTsyl : IsSylowTwoOf T (M ⊓ Subgroup.normalizer (Mp : Set G)) := by
     rw [inf_eq_left.mpr hnorm]
-    exact isSylowTwoOf_of_le h.sylow h.T_le
+    exact isSylowTwoOf_of_isSylowTwo h.sylow h.T_le
   have hTC : IsSylowTwoOf (T ⊓ C) C := isSylowTwoOf_inf_centralizerSection hTsyl
   obtain ⟨S, hS, hSI⟩ := exists_isSylowTwoOf_le_of_sup_eq hIM
     (hIM.trans (le_normalizer_centralizerSection' hnorm)) hCI hTC (le_sup_right.trans hI)
-  obtain ⟨m, hm, hmS⟩ := exists_conj_of_isSylowTwoOf (isSylowTwoOf_of_le h.sylow h.T_le) hS
+  obtain ⟨m, hm, hmS⟩ := exists_conj_of_isSylowTwoOf (isSylowTwoOf_of_isSylowTwo h.sylow h.T_le) hS
   have hU' : IsUniqueM (I.map (MulAut.conj m⁻¹).toMonoidHom) M := by
     refine isUniqueM_mono hU (_root_.sup_le ?_ ?_)
       ((map_conj_mono hIM m⁻¹).trans
         (map_conj_le_of_mem_normalizer (Subgroup.le_normalizer (M.inv_mem hm))))
     · intro l hl
-      rw [mem_map_conj_iff, inv_inv]
+      rw [mem_conj_map, inv_inv]
       have hlMp : m * l * m⁻¹ ∈ Mp :=
         (Subgroup.mem_normalizer_iff.mp (hnorm hm) l).mp (le_conjClosure L T hl)
       exact (le_sup_left.trans hI) hlMp
     · intro t ht
-      rw [mem_map_conj_iff, inv_inv]
+      rw [mem_conj_map, inv_inv]
       exact hSI ((hmS _).mpr (by simpa [mul_assoc] using ht))
   have := isUniqueM_map_conj hU' hm
-  rwa [map_conj_map_conj_inv] at this
+  rwa [map_conj_cancel] at this
 
 end CFSG.Quasithin.H13.Ch4

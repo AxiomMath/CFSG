@@ -35,7 +35,6 @@ import CFSG.CGT.Timmesfeld75.L2Pair
 import CFSG.CGT.Timmesfeld75.ListWCBasic
 import CFSG.Certificates.Kernel.LocalCompTits.Span
 import CFSG.CharacterTheory.Semidihedral.OddFieldLift
-import CFSG.ClassicalGroups
 import CFSG.ClassicalInvolution.Balance.LocalBalance.Faithful
 import CFSG.GH74.GLS.Classes
 import CFSG.GH74.Statements
@@ -101,7 +100,6 @@ import CFSG.Quasithin.EmptyFaithful.S1421Defs
 import CFSG.Quasithin.EmptyFaithful.S142Statements
 import CFSG.Quasithin.H13.A5S1326
 import CFSG.Quasithin.H13.A5Top
-import CFSG.Quasithin.H13.J4Order
 import CFSG.Quasithin.Vol2.Ch11SecAFacts02
 import CFSG.Quasithin.Vol2.Ch11SecAFacts03
 import CFSG.Quasithin.Vol2.Ch11StatementsB
@@ -113,11 +111,12 @@ import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.GW1965RemarkDGroup
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29Helpers
 import Certificates.Kernel.J4Count.FixCE
-import Certificates.Kernel.J4Count.FixCPairBase1
-import Certificates.Kernel.J4Count.KFactsBase
 import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+import Certificates.Certificate7014
+import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
 
 public section
 
@@ -159,7 +158,7 @@ theorem uniqueCompLabelAt_of_mulEquiv {P : LargeEvenLabel → Prop} {S S' : Type
     rw [← hconj, h1, map_one]
   set K : Subgroup S := K'.map (e.symm : S' →* S) with hK
   have hfix : (fixSubgroup b).map (e.symm : S' →* S) = fixSubgroup α := by
-    rw [← hconj, CFSG.HardMathSupport.Solomon.Coordinator.LieComp.fixSubgroup_congr e α,
+    rw [← hconj, LocalAnalysis.GLTheoremB.MovingAround.Inputs256k.fixSubgroup_congr_k e α,
       Subgroup.map_map]
     simp
   have hfix' : (fixSubgroup α).map (e : S →* S') = fixSubgroup b := by
@@ -186,7 +185,7 @@ theorem uniqueCompLabelAt_of_mulEquiv {P : LargeEvenLabel → Prop} {S S' : Type
   let ε : ↥K ≃* ↥K' :=
     (K.equivMapOfInjective (e : S →* S') e.injective).trans (MulEquiv.subgroupCongr hKmap)
   refine ⟨lab, hlab, ?_, hcomp⟩
-  exact ggHasLabel_of_mulEquiv
+  exact ggTP_hasLabel_of_mulEquiv
     (QuotientGroup.congr (Subgroup.center ↥K) (Subgroup.center ↥K') ε
       (Subgroup.map_center_eq ε)) hhas
 

@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.S10.NonquasisimpleMovingMinimalOddCoreAction
 import CFSG.RankThree.GroupTheory.SteinbergBYAlphaMixedCommutator
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -61,7 +63,7 @@ theorem exists_plane_of_index_prime_subgroup {G : Type} [Group G] [Finite G] {p 
   have hzb : IsElementaryAbelian p (zpowers b) :=
     IsElementaryAbelian.zpowers_of_pow_eq_one (elemPow_eq_one_of_isElementaryAbelian b hbA)
   have hcomm : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x := fun x hx y hy =>
-    mul_comm_of_isMulCommutative hx hy
+    suzPlane_mul_comm_of_mem hx hy
   have hzbc : zpowers b ≤ Subgroup.centralizer (zpowers a : Set G) := by
     intro y hy
     rw [Subgroup.mem_centralizer_iff]
@@ -78,7 +80,7 @@ theorem exists_plane_of_index_prime_subgroup {G : Type} [Group G] [Finite G] {p 
     have hle : B ⊔ zpowers a ≤ A := sup_le hBA (zpowers_le.mpr haA)
     refine Subgroup.eq_of_le_of_card_ge hle ?_
     have hlt : B < B ⊔ zpowers a :=
-      lt_of_le_of_ne le_sup_left fun h => haB (h ▸ mem_sup_right (mem_zpowers a))
+      lt_of_le_of_ne le_sup_left fun h => haB (h ▸ Subgroup.mem_sup_right (mem_zpowers a))
     have h1 := Subgroup.card_lt_of_lt hlt
     rw [hBcard] at h1
     obtain ⟨j, hj, hjc⟩ := (Nat.dvd_prime_pow hp).mp (hAcard ▸ Subgroup.card_dvd_of_le hle)
@@ -111,7 +113,7 @@ theorem exists_plane_of_index_prime_subgroup {G : Type} [Group G] [Finite G] {p 
       have heq : A₀ ⊓ B = A₀ := Subgroup.eq_of_le_of_card_ge (inf_le_left : A₀ ⊓ B ≤ A₀) (by
         rw [hA₀card, hjc])
       apply haB
-      have : a ∈ A₀ ⊓ B := by rw [heq]; exact mem_sup_left (mem_zpowers a)
+      have : a ∈ A₀ ⊓ B := by rw [heq]; exact Subgroup.mem_sup_left (mem_zpowers a)
       exact this.2
     rw [hjc, show j = 1 by omega, pow_one]
 
@@ -124,7 +126,7 @@ theorem plane_transfer {G : Type*} [Group G] {A A₀ B R U : Subgroup G}
     (Subgroup.mem_normalizer_iff.mp (hA₀U hy) u).mp hu
   have hcomm : ∀ β ∈ B, ∀ r ∈ R, β * r = r * β := fun β hβ r hr =>
     (Subgroup.mem_centralizer_iff.mp (hBR hβ) r hr).symm
-  refine ⟨le_normalizer_of_conj_mem_forall fun x hx u hu => ?_,
+  refine ⟨le_normalizer_of_forall_conj fun x hx u hu => ?_,
     le_antisymm ?_ (Subgroup.commutator_mono le_rfl hA₀A)⟩
   · obtain ⟨β, hβ, y, hy, rfl⟩ := hfac x hx
     have h1 := hconj y hy u hu

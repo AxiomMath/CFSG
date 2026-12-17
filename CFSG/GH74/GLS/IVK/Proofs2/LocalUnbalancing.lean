@@ -6,6 +6,8 @@ import CFSG.GH74.GLS.IVK.Proofs2.C3Ivk103
 public import CFSG.GH74.GLS.Stage1.Thm2.Recip.Comp
 import CFSG.Fischer.Classification.Recognition.PSU6
 import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -27,7 +29,7 @@ lemma exists_locally_unbalancing_of_quotient_odd_core
   obtain ⟨ub, hub, hxu⟩ := hex
   have hNodd : Odd (Nat.card ↥(pPrimeCore 2 ↥K)) :=
     Nat.coprime_two_left.mp (pPrimeCore_coprime_card (p := 2) (G := ↥K))
-  obtain ⟨u, hu2, rfl⟩ := exists_lift_involution (pPrimeCore 2 ↥K) hNodd hub
+  obtain ⟨u, hu2, rfl⟩ := exists_orderOf_eq_two_mk_eq (pPrimeCore 2 ↥K) hNodd hub
   obtain ⟨k0, hk0, hk0ne⟩ :=
     exists_mem_pPrimeCoreOf_centralizer (pPrimeCore 2 ↥K) hNodd hu2 hxu
   set y : G := (u : G) with hy
@@ -83,10 +85,10 @@ lemma exists_locally_unbalancing_of_quotient_odd_core
     rw [mem_centralizer_singleton_iff]
     exact ((hZmem z).1 hz).2
   have hDnorm : ∀ z ∈ Z, z ∈ normalizer (D : Set G) := fun z hz =>
-    TwoThin.mem_normalizer_inf (hZN hz) (le_normalizer (hZY z hz))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hZN hz) (le_normalizer (hZY z hz))
   have hWD : pPrimeCoreOf 2 D ≤ pPrimeCoreOf 2 Z := by
-    refine le_pPrimeCoreOf_of_normalized' ((TwoThin.pPrimeCoreOf_le D).trans hDZ) ?_
-      (TwoThin.card_pPrimeCoreOf_odd D)
+    refine le_pPrimeCoreOf_of_normalized' ((Stage2.Bender.Thm2.L128.pPrimeCoreOf_le D).trans hDZ) ?_
+      (Stage2.Signalizer.L52Two.odd_card_O D)
     intro c hc w hw
     exact TwoThin.mul_mem_pPrimeCoreOf_of_mem_normalizer (hDnorm c hc) hw
   have hDsub : D.subgroupOf K = Subgroup.centralizer ({u} : Set ↥K) := by
@@ -120,7 +122,7 @@ lemma exists_locally_unbalancing_of_a7
       alternatingGroup.isSimpleGroup (by simp)
     exact e.isSimpleGroup
   have hcenter : Subgroup.center (K ⧸ pPrimeCore 2 K) = ⊥ :=
-    center_eq_bot_of_simple_quasisimple hs hq
+    Quasithin.H13.A5.center_eq_bot_of_isSimple_of_isQuasisimple hs hq
   obtain ⟨ub, hub⟩ := exists_prime_orderOf_dvd_card'
     (G := K ⧸ pPrimeCore 2 K) 2 (even_card_of_simple_quasisimple hs hq)
   have hne : pPrimeCoreOf 2
@@ -128,7 +130,7 @@ lemma exists_locally_unbalancing_of_a7
     intro hbot
     apply (ivk_1_18.2 (K ⧸ pPrimeCore 2 K) hA7 ub hub).1
     unfold xu
-    rw [Lemma118.fixedSubgroup_conj]
+    rw [Stage2.Signalizer.Odd87.fixedSubgroup_conj_eq_centralizer]
     exact hbot
   exact exists_locally_unbalancing_of_quotient_odd_core hpair hcenter ⟨ub, hub, hne⟩
 

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4ANbA
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -75,14 +76,14 @@ theorem n4_O_eq_join (h : L41GPh3 t L S x₁ x₂ lam rho) {E : Subgroup G}
     (hEO : E ≤ l41O2 t x₁ x₂) (hEW : ¬ E ≤ ctxW t x₁ x₂) :
     ctxW t x₁ x₂ ⊔ E ⊔ E.map (MulAut.conj rho).toMonoidHom = l41O2 t x₁ x₂ := by
   have hρN : rho ∈ l41N t x₁ x₂ := n4_rho_mem_N h.toL41GPh1
-  obtain ⟨e₀, he₀E, he₀W⟩ := IsConcreteLE.not_le_iff_exists.mp hEW
+  obtain ⟨e₀, he₀E, he₀W⟩ := not_le_iff_exists_mem_notMem.mp hEW
   refine n4_gen_O h (q := e₀) (le_sup_left.trans le_sup_left) ?_
     (Subgroup.mem_sup_left (Subgroup.mem_sup_right he₀E)) he₀W
     (Subgroup.mem_sup_right (mem_map_conj.mpr ⟨e₀, he₀E, rfl⟩))
   refine sup_le (sup_le (n4_W_le_O h) hEO) ?_
   intro x hx
   obtain ⟨e, he, rfl⟩ := mem_map_conj.mp hx
-  exact pCoreOf_two_conj_mem hρN (hEO he)
+  exact Quasithin.H13.Ch4.NSB.conj_mem_pCoreOf_nsb324a hρN (hEO he)
 
 end Gen
 
@@ -147,7 +148,7 @@ variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ l
 
 theorem n4_O_norm_F (h : L41GPh3 t L S x₁ x₂ lam rho) :
     ∀ n ∈ l41O2 t x₁ x₂, ∀ f ∈ fourGrp x₁ x₂, n * f * n⁻¹ ∈ fourGrp x₁ x₂ :=
-  fun n hn f hf => (n4_normal_F2 h).2 n (pCoreOf_two_le _ hn) f hf
+  fun n hn f hf => (n4_normal_F2 h).2 n (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le _ hn) f hf
 
 theorem n4_O_cent_W (h : L41GPh6 t L S x₁ x₂ lam rho) {q : G} (hq : q ∈ l41O2 t x₁ x₂)
     {w : G} (hw : w ∈ ctxW t x₁ x₂) : ⁅q, w⁆ ∈ fourGrp x₁ x₂ := by
@@ -167,12 +168,12 @@ theorem n4_O_cent_W (h : L41GPh6 t L S x₁ x₂ lam rho) {q : G} (hq : q ∈ l4
       rw [commutatorElement_def, hcomm]
       simp
     · intro e he
-      exact mem_modCent.mpr ⟨pCoreOf_two_le _ (hEO he), fun w hw =>
+      exact mem_modCent.mpr ⟨LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le _ (hEO he), fun w hw =>
         hEc e he w (n4_W_le_V h.toL41GPh1 hw)⟩
     · intro x hx
       obtain ⟨e, he, rfl⟩ := mem_map_conj.mp hx
       refine mem_modCent.mpr ⟨?_, fun w hw => ?_⟩
-      · exact Subgroup.mul_mem _ (Subgroup.mul_mem _ hρN (pCoreOf_two_le _ (hEO he)))
+      · exact Subgroup.mul_mem _ (Subgroup.mul_mem _ hρN (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le _ (hEO he)))
           (Subgroup.inv_mem _ hρN)
       · rw [comm_conj_left]
         have hw' : rho⁻¹ * w * rho⁻¹⁻¹ ∈ ctxW t x₁ x₂ :=
@@ -197,15 +198,15 @@ theorem n4_O_comm (h : L41GPh6 t L S x₁ x₂ lam rho) {a b : G} (ha : a ∈ l4
       have := Subgroup.inv_mem _ (n4_O_cent_W h hq ha)
       rwa [commutatorElement_inv] at this
     · intro e he
-      exact mem_modCent.mpr ⟨pCoreOf_two_le _ (hEO he), fun q hq => hEc e he q (hOV hq)⟩
+      exact mem_modCent.mpr ⟨LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le _ (hEO he), fun q hq => hEc e he q (hOV hq)⟩
     · intro x hx
       obtain ⟨e, he, rfl⟩ := mem_map_conj.mp hx
       refine mem_modCent.mpr ⟨?_, fun q hq => ?_⟩
-      · exact Subgroup.mul_mem _ (Subgroup.mul_mem _ hρN (pCoreOf_two_le _ (hEO he)))
+      · exact Subgroup.mul_mem _ (Subgroup.mul_mem _ hρN (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le _ (hEO he)))
           (Subgroup.inv_mem _ hρN)
       · rw [comm_conj_left]
         have hq' : rho⁻¹ * q * rho⁻¹⁻¹ ∈ l41O2 t x₁ x₂ :=
-          pCoreOf_two_conj_mem (n4_rho_inv_mem_N h.toL41GPh1) hq
+          Quasithin.H13.Ch4.NSB.conj_mem_pCoreOf_nsb324a (n4_rho_inv_mem_N h.toL41GPh1) hq
         exact hF rho hρN _ (hEc e he _ (hOV hq'))
   rw [hJ] at hle
   exact (mem_modCent.mp (hle ha)).2 b hb
@@ -226,10 +227,10 @@ theorem n4_O_sq (h : L41GPh6 t L S x₁ x₂ lam rho) {q : G} (hq : q ∈ l41O2 
       have hpb : p * b = b * p := pt_comm_base h.toCtx0 p hp b hb
       have hpp : p * p = 1 := by
         rw [hP] at hp
-        rcases pt_eq_one_or_of_mem_zpowers h.hyp.ord_t hp with h1 | h1
+        rcases eq_one_or_eq_of_mem_zpowers_two h.hyp.ord_t hp with h1 | h1
         · rw [h1, one_mul]
         · rw [h1]
-          exact t_mul_self h.hyp
+          exact S4B.p12a_hyp_t_sq h.hyp
       have hbb : b * b ∈ fourGrp x₁ x₂ := by
         rw [← pow_two, h.wreath.fourGrp_eq_mho]
         exact Subgroup.subset_closure ⟨b, hb, rfl⟩
@@ -248,7 +249,7 @@ theorem n4_O_sq (h : L41GPh6 t L S x₁ x₂ lam rho) {q : G} (hq : q ∈ l41O2 
       exact Subgroup.one_mem _
     · intro x hx
       obtain ⟨e, he, rfl⟩ := mem_map_conj.mp hx
-      refine mem_sqSub.mpr ⟨pCoreOf_two_conj_mem hρN (hEO he), ?_⟩
+      refine mem_sqSub.mpr ⟨Quasithin.H13.Ch4.NSB.conj_mem_pCoreOf_nsb324a hρN (hEO he), ?_⟩
       have h1 : e * e = 1 := by
         rw [← pow_two]
         exact hEe.2 e he

@@ -154,7 +154,7 @@ theorem perp_eq_fixSpaceSU (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2)
   refine Submodule.eq_of_le_of_finrank_eq hle ?_
   have h1 := finrank_add_finrank_herm_perp hσ hV
   have h2 := Submodule.finrank_add_eq_of_isCompl (hi.isCompl hp)
-  have h3 := hi.finrank_minusSpaceSU (two_ne_zero_of_charP_ne_two hp)
+  have h3 := hi.finrank_minusSpaceSU (RankThree.PartOne.Census3.two_ne_zero_of_charP hp)
   rw [Module.finrank_fin_fun] at h2
   omega
 
@@ -193,7 +193,7 @@ theorem card_longRootSetU_ge (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) :
   have : Fintype K := Fintype.ofFinite K
   have hσ := isUnitaryInvolution_unitaryInvolution hK
   have hσσ := hσ.invol
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP_ne_two (K := K) hp
+  have h2 : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP (K := K) hp
   obtain ⟨β, hβ⟩ := hσ.norm_surj (-1) (by simp) (by simp)
   have hβ0 : β ≠ 0 := by
     rintro rfl

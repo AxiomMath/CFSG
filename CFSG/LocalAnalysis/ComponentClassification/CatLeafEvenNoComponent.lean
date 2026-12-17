@@ -16,6 +16,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBUnitaryBIndex
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedReverse
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedLayerOddCoreQuotient
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFieldFourWitnesses
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -26,20 +27,14 @@ open CFSG Subgroup CFSG.Blueprint CFSG.Assembly.LowTwoRank
 @[expose] def InvolutionCentralizersComponentFree (S : Type*) [Group S] : Prop :=
   ∀ t : S, orderOf t = 2 → ∀ B : Subgroup (centralizer ({t} : Set S)), ¬ IsComponent B
 
-theorem isComponent_map_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) {L : Subgroup A}
-    (hL : IsComponent L) : IsComponent (L.map e.toMonoidHom) :=
-  ⟨(LocalAnalysis.ComponentInitial.isQuasisimple_congr
-    (L.equivMapOfInjective e.toMonoidHom e.injective)).1 hL.1,
-    Subgroup.IsSubnormal.map (f := e.toMonoidHom) e.surjective hL.2⟩
-
 theorem InvolutionCentralizersComponentFree.of_mulEquiv {S T : Type*} [Group S] [Group T]
     (e : S ≃* T) (h : InvolutionCentralizersComponentFree T) :
     InvolutionCentralizersComponentFree S := by
   intro t ht B hB
   let φ : centralizer ({t} : Set S) ≃* centralizer ({e t} : Set T) :=
     ((centralizer ({t} : Set S)).equivMapOfInjective e.toMonoidHom e.injective).trans
-      (MulEquiv.subgroupCongr (UnbalancingLocal.map_centralizer_singleton_mulEquiv e t))
-  exact h (e t) (by rw [MulEquiv.orderOf_eq]; exact ht) _ (isComponent_map_mulEquiv φ hB)
+      (MulEquiv.subgroupCongr (map_centralizer_singleton_eq e t))
+  exact h (e t) (by rw [MulEquiv.orderOf_eq]; exact ht) _ (Quasithin.E6.Spor.isComponent_map_mulEquiv' φ hB)
 
 theorem involutionCentralizersComponentFree_psl {S : Type} [Group S] {n f : ℕ}
     (h : StatedClassicalModel S .PSL n 2 f) : InvolutionCentralizersComponentFree S := by
@@ -99,7 +94,7 @@ theorem involutionCentralizersComponentFree_rootWeightDatum {K : Type} [Field K]
     norm_num at ht
   obtain ⟨-, hno⟩ :=
     D.defining_characteristic_root_local_groups_component_free 2 (zpowers t) hQp hQ _ (.inr rfl)
-  exact hno _ (isComponent_map_mulEquiv
+  exact hno _ (Quasithin.E6.Spor.isComponent_map_mulEquiv'
     (MulEquiv.subgroupCongr (UnbalancedLayer.centralizer_zpowers_eq t).symm) hB)
 
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley in

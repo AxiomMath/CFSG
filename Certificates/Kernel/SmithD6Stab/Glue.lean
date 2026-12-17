@@ -7,6 +7,10 @@ public import CFSG.Certificates.Kernel.SmithD6StabNSound
 public import Certificates.Data.SmithD6Facts
 import all Certificates.Data.SmithD6Stab
 import all Certificates.Data.SmithD6Facts
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Init.Data.List.Control
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -18,12 +22,6 @@ open CFSG.SmithD6 CFSG.KD.SmithD6 CFSG.KD.SmithD6Stab CFSG.KC.KeyTree
 theorem clsChunks_ok : ∀ c < 179, clsChunkOK J.lineKeysC S.clsCntC c = true := fun c hc => by
   rw [← clsChunkOKN_eq]
   exact clsChunksN_ok c hc
-
-theorem map_range_getElem! (l : List Nat) : (List.range l.length).map (fun i => l[i]!) = l := by
-  apply List.ext_getElem
-  · simp
-  · intro i h1 h2
-    simp [List.getElem_map, List.getElem_range, List.getElem?_eq_getElem h2]
 
 theorem key_zero : J.lineKeysC.flatten[0]! = 4098 := by
   obtain ⟨h0, h⟩ := List.getElem?_eq_some_iff.1 lineKeysC_head
@@ -48,43 +46,14 @@ theorem key_of_find {x v : Nat} (h : KT.find x lineTree = v + 1) :
   obtain ⟨hv, hx⟩ := hs x v h
   exact ⟨hn ▸ hv, by rw [getElem!_pos _ v hv, hx]⟩
 
-theorem find?_range {p : Nat → Bool} {n r : Nat} (hr : r < n) (hp : p r = true)
-    (hlt : ∀ a < r, p a = false) : (List.range n).find? p = some r := by
-  rw [List.find?_eq_some_iff_append]
-  refine ⟨hp, List.range r, List.range' (r + 1) (n - r - 1), ?_, ?_⟩
-  · rw [List.range_eq_range', List.range_eq_range']
-    have h1 := List.range'_append (s := 0) (m := r) (n := n - r - 1 + 1) (step := 1)
-    rw [List.range'_succ] at h1
-    simp only [Nat.zero_add, Nat.one_mul] at h1
-    rw [h1]
-    congr 1
-    omega
-  · intro a ha
-    simp [hlt a (List.mem_range.1 ha)]
-
 theorem all_first : ∀ k ∈ J.lineKeysC.flatten, repKeys.getD (clsK k) 0 ≤ k := by
   have hl : J.lineKeysC.length = 179 := by rw [← lenC_eq, lineKeysC_lenC]
   intro k hk
   obtain ⟨ch, hch, hk⟩ := List.mem_flatten.1 hk
   obtain ⟨c, hc, rfl⟩ := List.mem_iff_getElem.1 hch
-  have h := (band_true (clsChunks_ok c (by rw [hl] at hc; exact hc))).1
-  rw [nthC_eq, getD_eq hc] at h
+  have h := (CFSG.KS.SporSch.Pf.band_t (clsChunks_ok c (by rw [hl] at hc; exact hc))).1
+  rw [nthC_eq, CFSG.KC.U6Three.getD_lt hc] at h
   exact firstGo_sound _ _ h k hk
-
-theorem d6s_forIn_flag (q : Nat → Bool) (b : Bool) (L : List Nat) :
-    forIn L ((none : Option Bool), ()) (fun i _ => if q i = true then
-        (pure (ForInStep.done ((some b : Option Bool), ())) : Id (ForInStep (Option Bool × Unit)))
-      else pure (ForInStep.yield ((none : Option Bool), ()))) =
-    (pure (if L.any q = true then ((some b : Option Bool), ()) else ((none : Option Bool), ())) :
-      Id (Option Bool × Unit)) := by
-  induction L with
-  | nil => simp
-  | cons a L ih =>
-    simp only [List.forIn_cons, List.any_cons]
-    by_cases ha : q a = true
-    · simp [ha]
-    · simp only [ha, Bool.false_or] at ih ⊢
-      simp [ih]
 
 theorem d6s_mf7All_iff (n : Nat) (p : Nat → Bool) :
     mf7All n p = true ↔ ∀ i < n, p i = true := by
@@ -92,10 +61,10 @@ theorem d6s_mf7All_iff (n : Nat) (p : Nat → Bool) :
     unfold mf7All
     simp only [Id.run, Std.Legacy.Range.forIn_eq_forIn_range', Std.Legacy.Range.size,
       Nat.sub_zero, Nat.add_sub_cancel, Nat.div_one]
-    simp only [d6s_forIn_flag, pure_bind]
+    simp only [CFSG.wt7_forIn_flag, pure_bind]
     by_cases hA : (List.range' 0 n).any (fun i => !p i) = true
-    · simp [hA] <;> rfl
-    · simp [hA] <;> rfl
+    · simp [hA]; rfl
+    · simp [hA]; rfl
   rw [this]
   simp [List.mem_range'_1]
 
@@ -127,7 +96,7 @@ theorem count_eq (c : Nat) : ((List.range 365211).filter fun a => stabCls a == c
     J.lineKeysC.flatten.countP (fun k => clsK k == c) := by
   obtain ⟨-, hn, -, -⟩ := lineKeys_facts
   rw [← List.countP_eq_length_filter]
-  conv => rhs; rw [← map_range_getElem! J.lineKeysC.flatten, hn]
+  conv => rhs; rw [← CFSG.map_range_getElem! J.lineKeysC.flatten, hn]
   rw [List.countP_map]
   apply List.countP_congr
   intro a ha
@@ -143,8 +112,8 @@ theorem chunk_sums :
   · rw [List.length_map, hl, clsCntC_length]
   · intro c h1 h2
     rw [List.length_map, hl] at h1
-    have h := Nat.eq_of_beq_eq_true (band_true (clsChunks_ok c h1)).2
-    rw [nthC_eq, cntGo_eq, Nat.zero_add, getD_eq (by rw [hl]; exact h1), getD_eq h2] at h
+    have h := Nat.eq_of_beq_eq_true (CFSG.KS.SporSch.Pf.band_t (clsChunks_ok c h1)).2
+    rw [nthC_eq, cntGo_eq, Nat.zero_add, CFSG.KC.U6Three.getD_lt (by rw [hl]; exact h1), CFSG.KC.U6Three.getD_lt h2] at h
     rw [List.getElem_map, h]
 
 theorem sum_map_flatten (f : Nat → Nat) : ∀ L : List (List Nat),
@@ -224,7 +193,7 @@ theorem stabRep_eq {c : Nat} (hc : c < 6) : stabRep c = repPos.getD c 0 := by
     · rw [beq_iff_eq] at h
       rw [h, ← hkey] at hle
       omega
-  have hf := find?_range (p := fun a => stabCls a == c) hlt
+  have hf := CFSG.find?_range (p := fun a => stabCls a == c) hlt
     (by simp only [hcls, beq_self_eq_true]) hfirst
   simp only [stabRep, stabReps]
   rw [getElem!_pos]

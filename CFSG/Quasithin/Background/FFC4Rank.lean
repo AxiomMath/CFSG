@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.FFC4Three
 public import CFSG.Quasithin.Background.A3FactsClassical
 public import CFSG.Quasithin.Background.A3StructureDefs
+import CFSG.Shared.LocalAnalysis.SectionRank.CentralLift
 
 public section
 
@@ -44,7 +45,7 @@ theorem ThreeRank2.pRank_two_le {X : Type*} [Group X] [Finite X] (h : ThreeRank2
     2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup X) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨x, y, hx1, hx3, hy3, hxy, hyx⟩ := h
-  refine A3Facts.two_le_pRank_of_gens hx3 hy3 hxy hx1 fun n hn => hyx ?_
+  refine SectionRank.two_le_pRank_top_of_commute hx3 hy3 hxy hx1 fun n hn => hyx ?_
   rw [← hn]
   exact Subgroup.npow_mem_zpowers x n
 

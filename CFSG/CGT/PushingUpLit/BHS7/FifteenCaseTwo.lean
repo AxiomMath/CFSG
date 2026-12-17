@@ -4,6 +4,9 @@ public import CFSG.CGT.PushingUpLit.BHS7.FifteenSub
 public import CFSG.CGT.PushingUpLit.BHS7.FifteenSym
 public import CFSG.CGT.PushingUpLit.BHS7.FifteenJ
 public import CFSG.CGT.PushingUpLit.BHS7.FiveCaseTwo
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -23,10 +26,10 @@ theorem isNat_of_eq_comp {V : Subgroup Γ} (hV : IsElemAbelian 2 V)
   classical
   let _ : CommGroup ↥V := commGroupOfElemAbelian hV
   have hGW : G ≤ Subgroup.normalizer ((⁅V, G⁆ : Subgroup Γ) : Set Γ) :=
-    le_normalizer_commutator hGN (fun g hg => Subgroup.le_normalizer hg)
+    le_normalizer_commutator_of hGN (fun g hg => Subgroup.le_normalizer hg)
   have hWV : (⁅V, G⁆ : Subgroup Γ) ≤ V :=
     (Subgroup.commutator_comm V G).le.trans (commutator_le_of_le_normalizer hGN)
-  have hVab : ∀ x ∈ V, ∀ y ∈ V, x * y = y * x := fun x hx y hy => isElemAbelian_comm' hV hx hy
+  have hVab : ∀ x ∈ V, ∀ y ∈ V, x * y = y * x := fun x hx y hy => LocalAnalysis.RankThreeTheoremC.parity_comm hV hx hy
   have hker : ∀ (_ : ∀ v ∈ V, ∃ w ∈ (⁅V, G⁆ : Subgroup Γ),
       ∃ c ∈ V ⊓ Subgroup.centralizer (G : Set Γ), v = w * c),
       G ⊓ Subgroup.centralizer (V : Set Γ) =
@@ -83,7 +86,7 @@ theorem faithful_of_decomp (hG : CharTwo G) (hT : IsSylowTwoOf T G)
   set W : Subgroup ↥(vSub G T) := commV E with hW
   set R : Subgroup (MulAut ↥(vSub G T)) := autOn G (vSub G T) ⊓ centSub W with hR
   have hstab : ∀ y ∈ autOn G (vSub G T), y ∈ stabSub W := fun y hy =>
-    normalizer_commV_le_stabSub E (hGE y hy)
+    Quasithin.d321p_normalizer_le_stabSub_commV E (hGE y hy)
   have hRinv : ∀ y ∈ autOn G (vSub G T), ∀ r ∈ R, y * r * y⁻¹ ∈ R := by
     intro y hy r hr
     refine ⟨(autOn G (vSub G T)).mul_mem ((autOn G (vSub G T)).mul_mem hy hr.1)
@@ -110,7 +113,7 @@ theorem faithful_of_decomp (hG : CharTwo G) (hT : IsSylowTwoOf T G)
     intro r
     obtain ⟨x, hx, b, hb, hrxb⟩ := hdec r.1 r.2.1
     obtain ⟨k, hk⟩ := hB2 ⟨b, hb⟩
-    obtain ⟨y', hy', hpow⟩ := CFSG.CGT.PushingUpLit.SubTwo.exists_pow_mul_eq hBE hx hb (2 ^ k)
+    obtain ⟨y', hy', hpow⟩ := pow_mul_mem_mul_pow hBE hx hb (2 ^ k)
     have hb1 : b ^ 2 ^ k = 1 := by
       have := congrArg Subtype.val hk
       simpa using this
@@ -174,7 +177,7 @@ theorem caseTwo_natural (h : MinCex G T) {E : Subgroup (MulAut ↥(vSub G T))}
     hE.elim (fun ⟨_, hD⟩ => SLType2.commV_sup_fixV hD) (fun ⟨_, _, hD⟩ => SymType.commV_sup_fixV hD)
   have hbarN : ∀ b ∈ baum T, ∀ hb : b ∈ Subgroup.normalizer ((vSub G T : Subgroup Γ) : Set Γ),
       conjAct (vSub G T) ⟨b, hb⟩ ∈ Subgroup.normalizer (E : Set (MulAut ↥(vSub G T))) :=
-    fun b hb hbN => mem_normalizer_of_conjSub_eq (hBN b hb hbN)
+    fun b hb hbN => FourOneTools.mem_normalizer_of_conjSub_eq (hBN b hb hbN)
   have hBTÊ : baum T ≤ Subgroup.normalizer ((liftSub (vSub G T) G E : Subgroup Γ) : Set Γ) :=
     fun b hb => mem_normalizer_liftSub (hBNV hb) (hTG (hBT hb)) (hbarN b hb (hBNV hb))
   have hdecG : ∀ g ∈ G, ∃ x ∈ liftSub (vSub G T) G E, ∃ b ∈ baum T, g = x * b := by
@@ -182,7 +185,7 @@ theorem caseTwo_natural (h : MinCex G T) {E : Subgroup (MulAut ↥(vSub G T))}
     have : g ∈ liftSub (vSub G T) G E ⊔ baum T := by
       rw [sup_comm, hH]
       exact hg
-    exact exists_mul_of_mem_sup hBTÊ this
+    exact exists_mul_of_sup hBTÊ this
   have hdec : ∀ y ∈ autOn G (vSub G T), ∃ x ∈ E, ∃ b ∈ autOn (baum T) (vSub G T), y = x * b := by
     intro y hy
     obtain ⟨a, haG, rfl⟩ := mem_autOn_iff.1 hy
@@ -206,7 +209,7 @@ theorem caseTwo_natural (h : MinCex G T) {E : Subgroup (MulAut ↥(vSub G T))}
     exact Subgroup.mul_mem _ (Subgroup.le_normalizer hx) (hBbarN hb)
   have hfaith := faithful_of_decomp hG hT htop hGE hdec
   have hstab : ∀ y ∈ autOn G (vSub G T), y ∈ stabSub (commV E) := fun y hy =>
-    normalizer_commV_le_stabSub E (hGE y hy)
+    Quasithin.d321p_normalizer_le_stabSub_commV E (hGE y hy)
   have hres_of : ∀ (y : MulAut ↥(vSub G T)) (hy : y ∈ autOn G (vSub G T)),
       resHom (commV E) ⟨y, hstab y hy⟩ ∈ autSub E (commV E) → y ∈ E := by
     intro y hy hmem
@@ -236,7 +239,7 @@ theorem caseTwo_natural (h : MinCex G T) {E : Subgroup (MulAut ↥(vSub G T))}
       have hXG : autOn (thompsonJ T) (vSub G T) ≤ autOn G (vSub G T) :=
         autOn_le_autOn (vSub G T) (hJT.trans hTG)
       have hXQ : autOn (thompsonJ T) (vSub G T) ≤ autOn (baum T) (vSub G T) :=
-        autOn_le_autOn (vSub G T) (B6.thompsonJ_le_baum T)
+        autOn_le_autOn (vSub G T) (C5.thompsonJ_le_baum' T)
       have hfix := fixV_autOn_thompsonJ_le hV hVT hTN
       have hQ2 : IsPGroup 2 ↥(autOn (baum T) (vSub G T)) :=
         CFSG.CGT.PushingUpLit.BHS6.isPGroup_autOn (hT.2.1.to_le hBT) hBNV

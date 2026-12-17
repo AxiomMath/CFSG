@@ -5,6 +5,9 @@ public import CFSG.Quasithin.MS93.S33XSp
 public import CFSG.Quasithin.MS93.S33XOm
 public import CFSG.Quasithin.MS93.S33LamW
 public import CFSG.Quasithin.MS93.Sec2Three
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -68,11 +71,6 @@ theorem relIndex_centralizer_imM {K F' : Subgroup G} (hTM : T ≤ M) (hK : K ≤
   rw [← Subgroup.inf_relIndex_right, inf_comm, ← imM_inf_centralizer hTM K hF,
     relIndex_imM hTM hK, inf_comm, Subgroup.inf_relIndex_right]
 
-theorem finite_imM_of_finite (hTM : T ≤ M) (K : Subgroup G) : Finite ↥(imM hTM K) :=
-  Finite.of_surjective (fun x : ↥(K.subgroupOf M) =>
-    (⟨_, Subgroup.mem_map_of_mem (puAmalgam hTM).ofA x.2⟩ : ↥(imM hTM K)))
-    (by rintro ⟨_, ⟨m, hm, rfl⟩⟩; exact ⟨⟨m, hm⟩, rfl⟩)
-
 theorem relIndex_qv_baseA_eq_card (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F a)
     {S : Subgroup (puAmalgam h.le).Universal} (hSs : S ≤ stab _ (baseA (puAmalgam h.le)))
     (hS2 : IsPGroup 2 S) :
@@ -92,7 +90,7 @@ theorem relIndex_qv_baseA_eq_card (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F
   ext x
   constructor
   · rintro ⟨hxQ, hxS⟩
-    refine ⟨⟨pCoreOf_le' M hxQ, fun u hu => ?_⟩, hxS⟩
+    refine ⟨⟨LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M hxQ, fun u hu => ?_⟩, hxS⟩
     have hc := Subgroup.mem_centralizer_iff.mp (h.pCoreOf_le_centralizer_Z0q hxQ) u
       (Uq_le_Z0q h.L_le hu)
     rw [commutatorElement_eq_one_iff_mul_comm.2 hc]
@@ -187,7 +185,7 @@ theorem s33X5_of_two_le (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F a) (hk : 
     have hle := xm_le_qv_geo_one _ h20 hb hC hcβ
     have hadj := adj_geo_one_of_isCritical _ hb hcβ
     refine ⟨hle.trans (qv_le_stab_of_adj _ hadj.symm),
-      (isPGroup_qv _ h20 ((isMVtx_iff_of_adj _ hadj).1 (isMVtx_baseA _))).to_le hle⟩
+      (isPGroup_qv _ h20 ((isMVtx_iff_of_adj _ hadj).1 (PU.isMVtx_baseA _))).to_le hle⟩
   obtain ⟨hXs', hX2'⟩ := hst hc
   obtain ⟨hXs, hX2⟩ := hst hcμ
   have hZX' : ZM (puAmalgam h.le) α' ≤ XM _ α' := zm_le_xm _ h20 hb (hc.isMVtx_right _ h20)
@@ -211,12 +209,12 @@ theorem s33X5_of_two_le (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F a) (hk : 
   rw [e2] at hcnt'
   rw [e3] at hcnt
   set Y' := Y.map (MulAut.conj g⁻¹).toMonoidHom with hY'
-  have hYY : Y = Y'.map (MulAut.conj g).toMonoidHom := (map_conj_map_conj_inv Y g).symm
+  have hYY : Y = Y'.map (MulAut.conj g).toMonoidHom := (conj_inv_conj Y g).symm
   have hY'T : Y' ≤ imM h.le T := by
     rw [← puAmalgam.qv_baseB, ← map_conj_le_map_conj_iff g, ← hYY, ← qv_smul, hgβ]
     exact hYT
   have hY'X : Y' ≤ Subgroup.centralizer (XM (puAmalgam h.le) μ : Set _) := by
-    rw [← map_conj_le_map_conj_iff g, ← hYY, ← PU.centralizer_map_mulEquiv, ← xm_smul, hgμ]
+    rw [← map_conj_le_map_conj_iff g, ← hYY, ← centralizer_map_mulEquiv_toMonoidHom, ← xm_smul, hgμ]
     exact hYX
   have hY's : Y' ≤ stab _ (baseA (puAmalgam h.le)) := by
     rw [puAmalgam.stab_baseA]
@@ -229,7 +227,7 @@ theorem s33X5_of_two_le (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F a) (hk : 
       (vIm_comm h hY'X y hy) v
     have hab := vIm_comm (a := a) h (S := XM _ μ) (S' := XM _ μ) fun x hx =>
       Subgroup.mem_centralizer_iff.mpr fun z hz =>
-        ((isMulCommutative_subgroup_iff.mp (isElemAbelian_xm _ μ).1) _ hz _ hx)
+        ((wsup_isMulCommutative_iff.mp (isElemAbelian_xm _ μ).1) _ hz _ hx)
     exact hab
   have hnat := hd.2.2.2
   rw [← h.Uq_inf_Zq] at hnat

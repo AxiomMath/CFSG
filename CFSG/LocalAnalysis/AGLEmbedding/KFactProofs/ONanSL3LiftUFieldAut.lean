@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSL3LiftFieldArith
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSL3LiftUnitaryAut
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -13,23 +14,6 @@ open Matrix CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial
 open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher (glAut coe_glAut)
 
 variable {p f : ℕ} {F : Type} [Field F]
-
-theorem eq_of_descend_eq (h : UnitaryFieldData p f F) (hq : 2 < p ^ f)
-    {θ θ' : MulAut (unitarySU p f F 3)}
-    (hd : MulAut.congr (suCenterEquiv h hq) (centerDescend _ θ) =
-      MulAut.congr (suCenterEquiv h hq) (centerDescend _ θ')) : θ = θ' := by
-  have hdesc : centerDescend _ θ = centerDescend _ θ' :=
-    (MulAut.congr (suCenterEquiv h hq)).injective hd
-  have : Group.IsPerfect (unitarySU p f F 3) := isPerfect_unitarySU_three h hq
-  have hτ : θ * θ'⁻¹ = 1 := by
-    apply eq_one_of_forall_mul_inv_mem_center
-    intro s
-    have h1 := congrArg (fun τ : MulAut (unitarySU p f F 3 ⧸ Subgroup.center _) =>
-      τ (((θ'⁻¹ s : unitarySU p f F 3)) : unitarySU p f F 3 ⧸ Subgroup.center _)) hdesc
-    simp only [centerDescend_mk] at h1
-    rw [MulAut.apply_inv_self] at h1
-    exact QuotientGroup.eq.1 h1.symm
-  exact mul_inv_eq_one.1 hτ
 
 theorem descend_suConj (h : UnitaryFieldData p f F) (hq : 2 < p ^ f) (B : unitaryIsom3 h) :
     MulAut.congr (suCenterEquiv h hq) (centerDescend _ (suConj h B)) = psuConj h B := by
@@ -54,22 +38,12 @@ theorem exists_suConj_or_conj_suField (h : UnitaryFieldData p f F) (hq : 2 < p ^
   by_cases hD : α ∈ (psuConj h).range
   · left
     obtain ⟨B, hB⟩ := hD
-    exact ⟨B, eq_of_descend_eq h hq (by rw [descend_suConj, hB])⟩
+    exact ⟨B, RankThree.PartTwo.KFacts.eq_of_centerDescend_eq h hq (by rw [descend_suConj, hB])⟩
   · right
     obtain ⟨σ, hσ, H, hαH⟩ := unitary_order_three_field_descent hq α hα3 hD
-    refine ⟨σ, H, hσ, eq_of_descend_eq h hq ?_⟩
+    refine ⟨σ, H, hσ, RankThree.PartTwo.KFacts.eq_of_centerDescend_eq h hq ?_⟩
     rw [map_mul, map_mul, map_inv, map_inv, map_mul, map_mul, descend_suConj, descend_suField]
     exact hαH
-
-theorem suField_mul_suConj_mul_inv (h : UnitaryFieldData p f F) (σ : F ≃+* F)
-    (B : unitaryIsom3 h) :
-    suField h σ * suConj h B * (suField h σ)⁻¹ =
-      suConj h ⟨glAut σ B, glAut_mem_unitaryIsom3 σ B.2⟩ := by
-  ext1 s
-  apply Subtype.ext
-  rw [← map_inv, MulAut.mul_apply, MulAut.mul_apply, coe_suField, coe_suConj, coe_suField,
-    coe_suConj, map_mul, map_mul, map_inv, ← MulAut.mul_apply, mul_inv_cancel, MulAut.one_apply]
-  rfl
 
 theorem exists_scalar_of_comm (h : UnitaryFieldData p f F) {B : unitaryIsom3 h} {τ : F ≃+* F}
     (hcomm : suConj h B * suField h τ = suField h τ * suConj h B) :

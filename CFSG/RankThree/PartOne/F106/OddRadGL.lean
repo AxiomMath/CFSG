@@ -71,7 +71,7 @@ theorem odd_card_rad_perfectResidual_gl {E : Type} [Field E] [Finite E] [CharP E
             (Subgroup.topEquiv (G := ↥(perfectResidual (GL (Fin m) E)))).surjective
         have := CFSG.LocalCores.isQuasisimple_nontrivial hq'
         have := hq'.1
-        exact CFSG.LieType.SteinbergBR.not_isSolvable_of_isPerfect hsolv
+        exact AGLEmbeddingD2.Wilson.Proving.not_isSolvable_of_isPerfect hsolv
       · exact h
     have hRG : R.map (perfectResidual (GL (Fin m) E)).subtype ≤
         (GeneralLinearGroup.scalar (Fin m) : Eˣ →* GL (Fin m) E).range := by

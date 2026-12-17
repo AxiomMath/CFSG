@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3E8BCent
 public import CFSG.ClassicalInvolution.Q3.Q3EPQuot
 public import CFSG.ClassicalInvolution.Q3.Q3WAComp
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.ClassicalInvolution.Q3.Q3TY10
 
 public section
 
@@ -78,7 +80,7 @@ theorem commutes_iff_fund [Finite G] {L L' : Subgroup G} (hL : L ∈ centralizin
   · intro h
     refine commutes_of_commutes_locImg3 X.hΩ X.hex X.hP1 X.hO3 hL hL' ?_
     rw [hLR, hLR']
-    exact commutes_map_of_commutes _ h
+    exact RouteD.commutes_map_hom _ h
 
 theorem stdPair_of_fund [Finite G] {L L' : Subgroup G} (hL : L ∈ centralizingMembers Ω {x})
     (hL' : L' ∈ centralizingMembers Ω {x})
@@ -102,7 +104,7 @@ theorem stdPair_model [Finite G] [Finite (modelUniv t n 3 1 Nat.prime_three).K]
   obtain ⟨W, hW⟩ := h
   obtain ⟨W', hW'⟩ := Gaps.linearBlockStandardPair_locImg_of_members X.hP1 hL hL' hW
   rw [hLR, hLR'] at hW'
-  exact exists_lin_of_map3 (not_three_dvd_card_center X.hpc.cop) X.ψ X.ker_le
+  exact Q3TC.exists_lin_of_map_pow3 (not_three_dvd_card_center X.hpc.cop) X.ψ X.ker_le
     (X.hpc.pow3 R hR) (X.hpc.pow3 R' hR') ⟨W', hW'⟩
 
 theorem centralizes_iff [Finite G] {N : Subgroup G} (hN : N ∈ centralizingMembers Ω {x})
@@ -219,7 +221,7 @@ theorem exists_xctx3_of_comp [Finite G] {ι : Type} (hΩ : InClass3 Ω) (hex : E
     ∃ X : XCtx3 t n Ω x, X.ψ.range = (D.hom i).range := by
   obtain ⟨ψ, hker, hrange, hfund⟩ := exists_hom_of_comp3 D i hk
   have hsc := ModelFacts.fundamentalSingleClass t n 3 1 Nat.prime_three
-    (modelFacts_isFundTag hft) hadm hG2 hD4
+    (Asc77.isFundTag_modelFacts hft) hadm hG2 hD4
   obtain ⟨N₀, hN₀⟩ := exists_mem_compMembers3 (D := D) (Ω := Ω) (x := x) i
   have hΦ : ConjInvariant (locFamily Ω x) :=
     conjInvariant_oddQuotientFamily (inClass3_local hΩ {x} ⟨N₀, hN₀.1⟩).conjInvariant

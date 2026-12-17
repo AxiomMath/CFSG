@@ -14,9 +14,6 @@ open Equiv CFSG.Certificates CFSG.Sporadic.Th CFSG.Sporadic.Th.Native CFSG.Spora
 
 variable {n : ℕ}
 
-theorem rep_eq {T : Table} {g h : Perm (Fin n)} (hg : Rep n T g) (hh : Rep n T h) : g = h :=
-  (tblEq_iff_eq hg hh).mp ((tblEq_iff_eq hg hg).mpr rfl)
-
 theorem eSub_congr {G : Type*} [Group G] {k : ℕ} {v v' : Fin k → G} (hv : EBasis v)
     (hv' : EBasis v') (h : v = v') : eSub hv = eSub hv' := by
   subst h

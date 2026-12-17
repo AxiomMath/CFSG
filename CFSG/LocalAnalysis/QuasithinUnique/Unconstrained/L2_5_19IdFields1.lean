@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdNormC1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -29,11 +32,11 @@ theorem normalizes_R0 (hsh : Shape N t i Ki KP) {c : G}
     c ∈ Subgroup.normalizer ((Rgrp2519 N i ⊓ Subgroup.centralizer (KP : Set G) : Subgroup G) :
       Set G) := by
   have hKP : c ∈ Subgroup.normalizer (KP : Set G) := hsh.mem_normalizer hc.2 hcK
-  refine mem_normalizer_inf ?_ (mem_normalizer_centralizer hKP)
+  refine LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf ?_ (mem_normalizer_centralizer_of_mem_normalizer hKP)
   unfold Rgrp2519
-  exact mem_normalizer_inf (mem_normalizer_inf (Subgroup.le_normalizer hc.1)
-    (Subgroup.le_normalizer hc.2)) (mem_normalizer_inf (Subgroup.le_normalizer hc.1)
-    (mem_normalizer_centralizer hcK))
+  exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hc.1)
+    (Subgroup.le_normalizer hc.2)) (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hc.1)
+    (mem_normalizer_centralizer_of_mem_normalizer hcK))
 
 theorem i_mem_R0 (hi : Hyp2519 N i) (hsh : Shape N t i Ki KP) :
     i ∈ Rgrp2519 N i ⊓ Subgroup.centralizer (KP : Set G) :=
@@ -59,13 +62,13 @@ theorem Case1.three_rank (c : Case1 K Ki KP t i) :
   obtain ⟨x, hx, hax⟩ := c.exists_diag' a.2
   have hy : t * x * t ∈ CFSG.conjugate Ki t := conj_involution_mem c.t_sq rfl hx
   have hxy : x * (t * x * t) = (t * x * t) * x :=
-    BenderBranch.commute_of_commutator_eq_bot c.comm hx hy
+    commute_of_commutator_eq_bot c.comm hx hy
   have h3 : (x * (t * x * t)) ^ 3 = 1 := by
     rw [← hax]
     have := pow_orderOf_eq_one (a : G)
     rwa [haG] at this
   rw [Commute.mul_pow (show Commute x (t * x * t) from hxy) 3] at h3
-  have hxy3 := eq_and_eq_of_mul_eq_mul c.inf (Subgroup.pow_mem Ki hx 3) Ki.one_mem
+  have hxy3 := eq_of_mul_eq_mul c.inf (Subgroup.pow_mem Ki hx 3) Ki.one_mem
     (Subgroup.pow_mem _ hy 3) (CFSG.conjugate Ki t).one_mem (by rw [h3, one_mul])
   have hx1 : x ≠ 1 := by
     intro h1

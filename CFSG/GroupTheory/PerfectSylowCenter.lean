@@ -2,6 +2,8 @@ module
 
 public import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.GroupTheory.SteinbergBKOddNoncyclicRankTwo
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 
@@ -106,7 +108,7 @@ theorem not_isCyclic_sylow_quotient_of_center [Group.IsPerfect Q]
       rw [sup_comm] at hmem
       exact (sup_le_sup_left hZ₀P (Subgroup.zpowers xP)) hmem
     have hxPtop : Subgroup.zpowers xP = ⊤ := by
-      have : IsCoatomic (Subgroup ↥(P : Subgroup Q)) := Finite.to_isCoatomic
+      have : IsCoatomic (Subgroup ↥(P : Subgroup Q)) := inferInstance
       exact frattini_nongenerating hsup
     have hcycTop : IsCyclic ↥(⊤ : Subgroup ↥(P : Subgroup Q)) :=
       (Subgroup.isCyclic_iff_exists_zpowers_eq

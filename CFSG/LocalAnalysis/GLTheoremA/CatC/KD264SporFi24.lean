@@ -56,7 +56,7 @@ theorem exists_comp_five :
 theorem kd264SporAt_Fi24 (hOut : CFSG.HardMathSupport.Timmesfeld.Coordinator.SporadicOuterLeTwo)
     (hbr : CFSG.HardMathSupport.Timmesfeld.Tables.Census.SporadicBridges) {p : ℕ}
     (hp : p.Prime) (hp2 : p ≠ 2) : KD264Gen.KD264SporAt p .Fi24Prime := by
-  obtain ⟨hfin, hs, hnc, ⟨b⟩⟩ := fi24_model hbr
+  obtain ⟨hfin, hs, hnc, ⟨b⟩⟩ := HardMathSupport.Dickson.I271.Fi7.fi24_model hbr
   refine @KD264Gen.kd264SporAt_of_model hOut p hp hp2 .Fi24Prime ↥J _ hfin hs hnc b ?_
   intro hk2 _ hsq
   have hcard := CFSG.Sporadic.Fi24.card_J

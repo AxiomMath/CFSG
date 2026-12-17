@@ -116,10 +116,10 @@ theorem t_mem_M (h : Config S t x ρ k) {m : G} (hm : m ∈ zpowers ρ ⊔ zpowe
     t * m * t⁻¹ ∈ zpowers ρ ⊔ zpowers x := by
   obtain ⟨i, rfl | rfl⟩ := h.M_cases hm
   · rw [h.t_zpow]
-    exact mem_sup_left (zpow_mem (mem_zpowers ρ) _)
+    exact Subgroup.mem_sup_left (zpow_mem (mem_zpowers ρ) _)
   · have : t * (x * ρ ^ i) * t⁻¹ = (t * x * t⁻¹) * (t * ρ ^ i * t⁻¹) := by group
     rw [this, h.t_x, h.t_zpow]
-    exact mul_mem (mem_sup_right (mem_zpowers x)) (mem_sup_left (zpow_mem (mem_zpowers ρ) _))
+    exact mul_mem (Subgroup.mem_sup_right (mem_zpowers x)) (Subgroup.mem_sup_left (zpow_mem (mem_zpowers ρ) _))
 
 theorem mem_zpowers_rho_of_inv (h : Config S t x ρ k) {m : G}
     (hm : m ∈ zpowers ρ ⊔ zpowers x) (hinv : t * m * t⁻¹ = m⁻¹) : m ∈ zpowers ρ := by
@@ -155,16 +155,16 @@ theorem t_coset [Finite G] (h : Config S t x ρ k) {s : G} (hs : s ∈ S)
 theorem conj_rho_mem [Finite G] (h : Config S t x ρ k) {s : G} (hs : s ∈ S) :
     s * ρ * s⁻¹ ∈ zpowers ρ := by
   by_cases hsM : s ∈ zpowers ρ ⊔ zpowers x
-  · rw [h.M_comm hsM (mem_sup_left (mem_zpowers ρ)), mul_inv_cancel_right]
+  · rw [h.M_comm hsM (Subgroup.mem_sup_left (mem_zpowers ρ)), mul_inv_cancel_right]
     exact mem_zpowers ρ
   · set m₀ := s⁻¹ * (t * s * t⁻¹) with hm₀
     have hm₀M : m₀ ∈ zpowers ρ ⊔ zpowers x := h.t_coset hs hsM
     have hts : t * s * t⁻¹ = s * m₀ := by rw [hm₀]; group
     have hwM : s * ρ * s⁻¹ ∈ zpowers ρ ⊔ zpowers x :=
-      h.M_index_two.1 s hs ρ (mem_sup_left (mem_zpowers ρ))
+      h.M_index_two.1 s hs ρ (Subgroup.mem_sup_left (mem_zpowers ρ))
     refine h.mem_zpowers_rho_of_inv hwM ?_
     have hcomm : m₀ * ρ⁻¹ = ρ⁻¹ * m₀ :=
-      h.M_comm hm₀M (inv_mem (mem_sup_left (mem_zpowers ρ)))
+      h.M_comm hm₀M (inv_mem (Subgroup.mem_sup_left (mem_zpowers ρ)))
     calc t * (s * ρ * s⁻¹) * t⁻¹ = (t * s * t⁻¹) * (t * ρ * t⁻¹) * (t * s * t⁻¹)⁻¹ := by group
       _ = s * (m₀ * ρ⁻¹) * m₀⁻¹ * s⁻¹ := by rw [hts, h.t_rho]; group
       _ = (s * ρ * s⁻¹)⁻¹ := by rw [hcomm]; group
@@ -173,13 +173,13 @@ theorem conj_x [Finite G] (h : Config S t x ρ k) {s : G} (hs : s ∈ S) :
     s * x * s⁻¹ = x ∨ s * x * s⁻¹ = x⁻¹ := by
   have hmem : s * x * s⁻¹ ∈ zpowers x := by
     by_cases hsM : s ∈ zpowers ρ ⊔ zpowers x
-    · rw [h.M_comm hsM (mem_sup_right (mem_zpowers x)), mul_inv_cancel_right]
+    · rw [h.M_comm hsM (Subgroup.mem_sup_right (mem_zpowers x)), mul_inv_cancel_right]
       exact mem_zpowers x
     · set m₀ := s⁻¹ * (t * s * t⁻¹) with hm₀
       have hm₀M : m₀ ∈ zpowers ρ ⊔ zpowers x := h.t_coset hs hsM
       have hts : t * s * t⁻¹ = s * m₀ := by rw [hm₀]; group
       refine h.mem_zpowers_x_of_fix (mul_mem (mul_mem hs h.x_mem) (inv_mem hs)) ?_
-      have hcomm : m₀ * x = x * m₀ := h.M_comm hm₀M (mem_sup_right (mem_zpowers x))
+      have hcomm : m₀ * x = x * m₀ := h.M_comm hm₀M (Subgroup.mem_sup_right (mem_zpowers x))
       calc t * (s * x * s⁻¹) * t⁻¹ = (t * s * t⁻¹) * (t * x * t⁻¹) * (t * s * t⁻¹)⁻¹ := by
             group
         _ = s * (m₀ * x) * m₀⁻¹ * s⁻¹ := by rw [hts, h.t_x]; group
@@ -216,7 +216,7 @@ theorem e_sq (h : Config S t x ρ k) : h.e ^ 2 = 1 := by
   exact h.x_pow_four
 
 theorem e_mem_M (h : Config S t x ρ k) : h.e ∈ zpowers ρ ⊔ zpowers x :=
-  mul_mem (mem_sup_left h.y_mem) (mem_sup_right (mem_zpowers x))
+  mul_mem (Subgroup.mem_sup_left h.y_mem) (Subgroup.mem_sup_right (mem_zpowers x))
 
 theorem e_mem (h : Config S t x ρ k) : h.e ∈ S := h.M_le h.e_mem_M
 
@@ -430,7 +430,7 @@ theorem conj_rho_of_central [Finite G] (h : Config S t x ρ k)
       by push_cast; ring, zpow_sub, hy', mul_inv_cancel]
   have h2 : (2 : ℤ) ^ k ∣ c ^ 2 - 1 := by
     rw [← h.rho_zpow_eq_one_iff]
-    have hcomm : g ^ 2 * ρ = ρ * g ^ 2 := h.M_comm (h.sq_mem_M hg) (mem_sup_left (mem_zpowers ρ))
+    have hcomm : g ^ 2 * ρ = ρ * g ^ 2 := h.M_comm (h.sq_mem_M hg) (Subgroup.mem_sup_left (mem_zpowers ρ))
     have hc2 : g ^ 2 * ρ * (g ^ 2)⁻¹ = ρ ^ (c ^ 2) := by
       calc g ^ 2 * ρ * (g ^ 2)⁻¹ = g * (g * ρ * g⁻¹) * g⁻¹ := by rw [pow_two]; group
         _ = g * ρ ^ c * g⁻¹ := by rw [← hc]
@@ -510,7 +510,7 @@ theorem involution_outside [Finite G] (h : Config S t x ρ k) {u : G} (huS : u �
       apply huM
       have : u = (u * ρ ^ b) * ρ ^ (-b) := by group
       rw [this]
-      exact mul_mem (mem_sup_right hmem) (mem_sup_left (zpow_mem (mem_zpowers ρ) _))
+      exact mul_mem (Subgroup.mem_sup_right hmem) (Subgroup.mem_sup_left (zpow_mem (mem_zpowers ρ) _))
     · exact hodd
   refine ⟨?_, a, hodd, htu⟩
   obtain ⟨c, hc⟩ := mem_zpowers_iff.1 (h.conj_rho_mem huS)

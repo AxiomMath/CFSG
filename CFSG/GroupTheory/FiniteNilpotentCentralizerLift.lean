@@ -1,29 +1,13 @@
 module
 
 public import CFSG.GroupTheory.FiniteNilpotentExtension
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
 
 public section
 
 namespace CFSG.GroupTheory
 
 universe u v
-
-private theorem bijective_pow_of_mulEquiv'
-    {A B : Type*} [Group A] [Group B]
-    (e : A ≃* B) {n : ℕ} (h : Function.Bijective (fun a : A => a ^ n)) :
-    Function.Bijective (fun b : B => b ^ n) := by
-  constructor
-  · intro x y hxy
-    apply e.symm.injective
-    apply h.1
-    apply e.injective
-    simpa using hxy
-  · intro y
-    obtain ⟨a, ha⟩ := h.2 (e.symm y)
-    refine ⟨e a, ?_⟩
-    change (e a) ^ n = y
-    have ha' : a ^ n = e.symm y := by simpa using ha
-    rw [← map_pow e a n, ha', e.apply_symm_apply]
 
 theorem exists_finite_section_centralizer_surjective
     {E A : Type*} [Group E] [CommGroup A]
@@ -78,7 +62,7 @@ theorem exists_finite_section_centralizer_surjective
   have hNilF : Group.IsNilpotent πF.ker :=
     Group.nilpotent_of_mulEquiv eK.symm
   have hdivF : Function.Bijective (fun k : πF.ker => k ^ Nat.card F) :=
-    bijective_pow_of_mulEquiv' eK.symm hdiv
+    bijective_pow_of_mulEquiv eK.symm hdiv
   let nNilF : Group.IsNilpotent πF.ker := hNilF
   obtain ⟨sF, hsF⟩ :=
     exists_section_of_finite_nilpotent_extension πF hπF hdivF

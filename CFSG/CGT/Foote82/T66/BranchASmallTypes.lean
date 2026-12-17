@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CGT.Foote82.T66.BranchASmallKey
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -44,7 +46,7 @@ theorem finrank_tvComm_le_of_TI (hTI : BASTIFails)
     rw [hconj]
     exact hc.conj_z_mem hlg
   have hu2 : orderOf (l * (g * z * g⁻¹) * l⁻¹) = 2 := by
-    rw [orderOf_conj, hc.orderOf_conj_z]
+    rw [Monster.GMS.orderOf_conj_aux, hc.orderOf_conj_z]
   exact hne' (hc.eq_conj_z_of_commute hg huG hu hu2 hcomm'.symm)
 
 theorem finrank_tvComm_le_of_eight (h15 : BASOmegaEight) (htype : IsOmegaMinusModule L 3)
@@ -77,7 +79,7 @@ theorem false_of_A6Z3 (h7 : BASThreeA6) (h6 : BASA6NoSix) (htype : IsA6Z3Module 
       have hn' : α n = 1 := hn
       show α (⟨a, ha⟩ * n * ⟨a, ha⟩⁻¹) = 1
       rw [map_mul, map_mul, hn', mul_one, map_inv, mul_inv_cancel]
-    rcases CFSG.LargeExtraspecial.S5.commute_or_eq_of_normalized hc.quasisimple
+    rcases HardMathSupport.Solomon.LocalBalance.Lemma514Ns.normal_central_or_eq hc.quasisimple
         (Subgroup.map_subtype_le _) hnorm with h | h
     · intro n hn
       rw [Subgroup.mem_center_iff]

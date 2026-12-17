@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.AUTSL.L4Push
 public import CFSG.RankThree.PartOne.KC.CommonEigenbasis
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -118,21 +120,12 @@ theorem IsDiag4.mul_root {d : SpecialLinearGroup (Fin 4) K} (hd : IsDiag4 d)
     simp [h01, h02, h03, h10, h12, h13, h20, h21, h23, h30, h31, h32, h]
   ring
 
-theorem exists_pow_four_eq [Finite K] [CharP K 2] (a : K) : ∃ l : K, l ^ 4 = a := by
-  have hs : Function.Surjective (frobenius K 2) :=
-    Finite.surjective_of_injective (frobenius_inj K 2)
-  obtain ⟨m, hm⟩ := hs a
-  obtain ⟨l, hl⟩ := hs m
-  refine ⟨l, ?_⟩
-  simp only [frobenius_def] at hl hm
-  rw [show (4 : ℕ) = 2 * 2 by norm_num, pow_mul, hl, hm]
-
 theorem exists_sl_conj [Finite K] [CharP K 2] (A : GL (Fin 4) K) :
     ∃ g : SpecialLinearGroup (Fin 4) K, ∀ M : Matrix (Fin 4) (Fin 4) K,
       (g : Matrix (Fin 4) (Fin 4) K) * M *
           ((g⁻¹ : SpecialLinearGroup (Fin 4) K) : Matrix (Fin 4) (Fin 4) K) =
         (A : Matrix (Fin 4) (Fin 4) K) * M * ((A⁻¹ : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K) := by
-  obtain ⟨l, hl⟩ := exists_pow_four_eq (K := K) (A : Matrix (Fin 4) (Fin 4) K).det
+  obtain ⟨l, hl⟩ := S15K.exists_pow_four_eq (K := K) (A : Matrix (Fin 4) (Fin 4) K).det
   have hdet : (A : Matrix (Fin 4) (Fin 4) K).det ≠ 0 := by
     have := (Matrix.GeneralLinearGroup.det A).ne_zero
     simpa using this

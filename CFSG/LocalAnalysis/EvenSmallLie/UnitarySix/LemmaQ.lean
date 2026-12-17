@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.Nilpotent
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -13,42 +14,6 @@ variable {G : Type*} [Group G]
 
 @[expose] def centInvSup (D : Subgroup G) (t : G) : Subgroup G :=
   (D ⊓ centralizer {t}) ⊔ zpowers t
-
-theorem exists_mem_normalizer_not_mem [Finite G] {p : ℕ} [Fact p.Prime] {Q R : Subgroup G}
-    (hR : IsPGroup p R) (hQR : Q < R) :
-    ∃ x ∈ R, x ∈ normalizer (Q : Set G) ∧ x ∉ Q := by
-  have : Group.IsNilpotent R := hR.isNilpotent
-  have hlt : Q.subgroupOf R < ⊤ := by
-    rw [lt_top_iff_ne_top]
-    intro h
-    apply hQR.not_ge
-    intro r hr
-    have : (⟨r, hr⟩ : R) ∈ Q.subgroupOf R := h ▸ mem_top _
-    exact this
-  obtain ⟨y, hyN, hyQ⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
-  refine ⟨y, y.2, ?_, hyQ⟩
-  rw [mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    exact (mem_normalizer_iff.mp hyN ⟨h, hQR.le hh⟩).mp hh
-  · intro hh
-    have hyR : (y : G) ∈ R := y.2
-    have hhR : h ∈ R := by
-      have h1 : (y : G) * h * (y : G)⁻¹ ∈ R := hQR.le hh
-      have h2 : (y : G)⁻¹ * ((y : G) * h * (y : G)⁻¹) * (y : G) ∈ R :=
-        R.mul_mem (R.mul_mem (R.inv_mem hyR) h1) hyR
-      simpa [mul_assoc] using h2
-    exact (mem_normalizer_iff.mp hyN ⟨h, hhR⟩).mpr hh
-
-theorem isPGroup_subgroupOf {p : ℕ} {Q Y : Subgroup G} (hQ : IsPGroup p Q) :
-    IsPGroup p (Q.subgroupOf Y) := by
-  intro g
-  obtain ⟨k, hk⟩ := hQ ⟨(g : Y), g.2⟩
-  refine ⟨k, ?_⟩
-  ext
-  simpa using congrArg (fun z : Q => ((z : G))) hk
 
 theorem exists_pGroup_gt [Finite G] {p : ℕ} [Fact p.Prime] {Y Q R : Subgroup G} (hQY : Q ≤ Y)
     (hQ : IsPGroup p Q) (hRY : R ≤ Y) (hR : IsPGroup p R) (hcard : Nat.card Q < Nat.card R) :
@@ -99,7 +64,7 @@ theorem conj_mem_centInvSup_of {D : Subgroup G} {t y δ : G} (ht : t * t = 1)
     have haD : a ∈ D := ha.1
     have hat : a * t = t * a := ((mem_centralizer_iff.mp ha.2) t rfl).symm
     have ha'D : y⁻¹ * a * y ∈ D := (mem_normalizer_iff''.mp hy a).mp haD
-    refine mem_sup_left (mem_inf.mpr ⟨ha'D, ?_⟩)
+    refine Subgroup.mem_sup_left (mem_inf.mpr ⟨ha'D, ?_⟩)
     rw [mem_centralizer_iff]
     intro s hs
     rw [Set.mem_singleton_iff] at hs
@@ -118,7 +83,7 @@ theorem conj_mem_centInvSup_of {D : Subgroup G} {t y δ : G} (ht : t * t = 1)
       exact mul_left_cancel k2
     exact this.symm
   · rw [zpowers_le, hS, hyt]
-    refine mul_mem (mem_sup_left (mem_inf.mpr ⟨hδ, ?_⟩)) (mem_sup_right (mem_zpowers t))
+    refine mul_mem (Subgroup.mem_sup_left (mem_inf.mpr ⟨hδ, ?_⟩)) (Subgroup.mem_sup_right (mem_zpowers t))
     rw [mem_centralizer_iff]; intro s hs; rw [Set.mem_singleton_iff] at hs; rw [hs]
     exact hδt.symm
 

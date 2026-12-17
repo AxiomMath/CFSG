@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec15.Item15Res8ProofProd
 public import CFSG.RankThree.PartTwo.Sec15.Ronan153BigChar
 public import CFSG.RankThree.PartTwo.Sec15.Item153TwinProof
 public import CFSG.RankThree.PartTwo.Sec15.Item153Twin3ProofNorm
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -34,7 +35,7 @@ theorem y4CoreMemExcl_at
           IsQuasisimple (↥J ⧸ CFSG.pCore 2 ↥J) := by
   intro M _ _ J _ hAJ hJM hΔ hcase
   have hJp : Group.IsPerfect ↥J := isPerfect_of_mem_thetaComponentsIn hJM
-  have hJq := isQuasisimple_theta_of_mem_thetaComponentsIn hJM
+  have hJq := Sec18.quasisimple_of_mem_thetaComponentsIn hJM
   rcases hcase with h2 | ⟨p, hp, hp3, he⟩ | h4
   · exfalso
     obtain ⟨e⟩ := h2
@@ -71,7 +72,7 @@ theorem item152_at
     pCore_ne_bot_of_isCharacteristicP (isCharacteristicP_of_mem_thetaComponentsIn hF hX)
   have hS4 : SectionFourHyp ↥X := h.toTheoremFourHyp.sectionFourHyp hXtop
   have hXp : Group.IsPerfect ↥X := isPerfect_of_mem_thetaComponentsIn hX
-  have hXq := isQuasisimple_theta_of_mem_thetaComponentsIn hX
+  have hXq := Sec18.quasisimple_of_mem_thetaComponentsIn hX
   have hθ := solvable_prime_complement_core_characterization (H := ↥X) Nat.prime_three
   set θ := aschbacherSolvableCore 3 ↥X
   set K := (Subgroup.center (↥X ⧸ θ)).comap (QuotientGroup.mk' θ)
@@ -187,7 +188,7 @@ theorem claim153TwinTypes_at
           Group.IsPerfect W → W ≠ ⊥ → W ≤ V₀ → Nat.card W = 60 := by
         intro W hW hWp hW1 hWV
         rw [eq_of_le_simple_factor hA5Z eV hW hWp hW1 hWV, Nat.card_congr eV.toEquiv,
-          card_alternatingGroup_five]
+          card_alternatingGroup_fin_five]
       rcases le_or_le_of_commutator_eq_bot hsup hcomm hψ₁ hk₁ (φ₁ := MonoidHom.id ↥U₀)
           Function.surjective_id (ψ₂ := MonoidHom.id (alternatingGroup (Fin 5)))
           Function.surjective_id (hid _) (φ₂ := eV.symm.toMonoidHom) eV.symm.surjective hU hUp
@@ -238,11 +239,11 @@ theorem claim153TwinTypes_at
       ⟨⟨ψ₁⟩, ⟨ψ₂⟩⟩ | ⟨⟨ψ₁⟩, ⟨ψ₂⟩⟩
     · have h1 := Nat.card_congr ψ₁.toEquiv
       have h2 := Nat.card_congr ψ₂.toEquiv
-      rw [hcU, hcard, ← hcV, h2, card_alternatingGroup_five, CFSG.Sporadic.J2.card_J2] at h1
+      rw [hcU, hcard, ← hcV, h2, card_alternatingGroup_fin_five, CFSG.Sporadic.J2.card_J2] at h1
       norm_num at h1
     · have h1 := Nat.card_congr ψ₁.toEquiv
       have h2 := Nat.card_congr ψ₂.toEquiv
-      rw [hcU, hcard, ← hcV, h2, card_alternatingGroup_five, CFSG.Sporadic.J2.card_J2] at h1
+      rw [hcU, hcard, ← hcV, h2, card_alternatingGroup_fin_five, CFSG.Sporadic.J2.card_J2] at h1
       norm_num at h1
   ·
     exact (h7 G A c L hR Y hY hE M hM hMY hAN h7').elim

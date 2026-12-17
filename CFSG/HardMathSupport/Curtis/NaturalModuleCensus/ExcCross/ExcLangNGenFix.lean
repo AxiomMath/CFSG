@@ -214,7 +214,7 @@ theorem NFixToWeyl_surjective_centralizer [IsAlgClosed L] (Fr : L →+* L) (w : 
     have e : w * u * w⁻¹ * u⁻¹ = 1 := by
       rw [hcomm, mul_inv_cancel_right, mul_inv_cancel]
     rwa [e] at h
-  have hstor : s ∈ torusGroup τ L := mem_torusGroup_of_mapsRootLines_one hsm hs1
+  have hstor : s ∈ torusGroup τ L := LieType.Chevalley.mem_torusGroup_of_mapsRootLines_one hsm hs1
   obtain ⟨t, ht, hts⟩ := exists_mul_negPhi_inv_eq_gen Fr w hq hFr hstor
   have hnegt : negPhi Fr n t ∈ torusGroup τ L := negPhi_mem_torus Fr w ht
   have hts' : negPhi Fr n t * s = t := by
@@ -259,3 +259,62 @@ end Weyl
 end CFSG.HardMathSupport.Curtis.NaturalModuleCensus.ExcCross
 
 end
+
+namespace CFSG.StandardType
+open CFSG
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.HardMathSupport.Curtis.NaturalModuleCensus.ExcCross
+open scoped Matrix
+
+public theorem ggKGW5_weylMat_apply {τ : Tag} (v : WeylGroup τ) (i j : Fin τ.rank) :
+    weylMat v i j = (v • (Pi.single j 1 : Fin τ.rank → ℤ)) i := rfl
+
+end CFSG.StandardType
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosure.ExcCross.Untw
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.HardMathSupport.Curtis.NaturalModuleCensus.ExcCross
+open scoped commutatorElement Matrix
+variable {τ : Tag}
+
+public theorem weylMat_mul (v v' : WeylGroup τ) : weylMat (v * v') = weylMat v * weylMat v' := by
+  ext i j
+  have h1 : (weylMat (v * v')) *ᵥ (Pi.single j 1 : Fin τ.rank → ℤ) =
+      (weylMat v * weylMat v') *ᵥ (Pi.single j 1 : Fin τ.rank → ℤ) := by
+    rw [weylMat_mulVec, ← Matrix.mulVec_mulVec, weylMat_mulVec, weylMat_mulVec, mul_smul]
+  simpa [Matrix.mulVec_single_one] using congrFun h1 i
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosure.ExcCross.Untw
+
+namespace CFSG.StandardType
+open CFSG
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.HardMathSupport.Curtis.NaturalModuleCensus.ExcCross
+open scoped Matrix
+
+public theorem ggKGW5_weylMat_injective {τ : Tag} :
+    Function.Injective (weylMat (τ := τ)) := by
+  intro v w h
+  refine ext_single fun i => ?_
+  rw [← weylMat_mulVec v, ← weylMat_mulVec w, h]
+
+end CFSG.StandardType
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosure.ExcCross.Untw
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.HardMathSupport.Curtis.NaturalModuleCensus.ExcCross
+open scoped commutatorElement Matrix
+variable {τ : Tag}
+
+public theorem weylMat_one : weylMat (1 : WeylGroup τ) = 1 := by
+  ext i j
+  have h : weylMat (1 : WeylGroup τ) *ᵥ (Pi.single j 1 : Fin τ.rank → ℤ) =
+      (1 : Matrix (Fin τ.rank) (Fin τ.rank) ℤ) *ᵥ (Pi.single j 1 : Fin τ.rank → ℤ) := by
+    rw [weylMat_mulVec, one_smul, Matrix.one_mulVec]
+  simpa [Matrix.mulVec_single_one] using congrFun h i
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosure.ExcCross.Untw

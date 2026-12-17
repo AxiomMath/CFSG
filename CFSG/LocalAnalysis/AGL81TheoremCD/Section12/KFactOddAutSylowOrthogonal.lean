@@ -23,7 +23,6 @@ import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 import CFSG.LocalAnalysis.SectionRank.TitsCover
 import CFSG.LocalAnalysis.SeitzReduction.E6PilotHR4
@@ -49,11 +48,13 @@ import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotMinusCoverHR8Global
 import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotPlusFourF6
 import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotPlusFourGlobal
 import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotUniqueTypeGraph
-import CFSG.Quasithin.Background.A3Components
 import CFSG.Quasithin.Background.A3ComponentsAmbient
 import CFSG.Quasithin.Background.G11Stmts
 import CFSG.RankThree.Chevalley.SteinbergCEF4EvenQPlusWeyl
 import CFSG.RankThree.Chevalley.SteinbergCFEvenF4PointwiseInner
+import Certificates.Data.CFSGNative.SectionRank.J4Local
+meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -75,7 +76,7 @@ private theorem congr_derivedProjEquiv_conjAct_pomegaPlus {K : Type} [Field K] [
   refine MulEquiv.ext fun x => ?_
   obtain ⟨A, rfl⟩ := matrixProjectiveProjection_surjective Q x
   rw [← derivedProjEquiv_apply Q hQ A]
-  rw [congr_apply_apply', derivedProjEquiv_apply, conjAct_apply]
+  rw [mulAut_congr_apply_apply, derivedProjEquiv_apply, conjAct_apply]
   exact matrixProjectiveConjugation_mk Q g A
 
 private theorem matrixProjectiveImage_index_le_three_pomegaPlus {K : Type} [Field K] [Finite K]
@@ -129,7 +130,7 @@ private theorem transport_conjAct_mul_fieldPair_pomegaPlus {K : Type} [Field K] 
   let Φ := derivedProjEquiv Q hQ
   have hconj : MulAut.congr Φ.symm (MulAut.conj x) = MulAut.conj (Φ.symm x) := by
     refine MulEquiv.ext fun z => ?_
-    have h := congr_apply_apply' Φ.symm (MulAut.conj x) (Φ z)
+    have h := mulAut_congr_apply_apply Φ.symm (MulAut.conj x) (Φ z)
     rw [MulEquiv.symm_apply_apply] at h
     rw [h, MulAut.conj_apply, MulAut.conj_apply]
     simp only [map_mul, map_inv, MulEquiv.symm_apply_apply]
@@ -159,7 +160,7 @@ private theorem exists_conjAct_mul_fieldPair_pomegaPlus {K : Type} [Field K] [Fi
       α = MulAut.conj γ * conjAct (coordinateQuadPlus n K) (plusFieldHom n σ) := by
   let Q := coordinateQuadPlus n K
   have hQ : ∃ v, Q v ≠ 0 := by
-    refine exists_ne_zero_of_polar_nondegenerate (d := 2 * n) (by omega) Q ?_
+    refine cM1_exists_Q_ne_zero (d := 2 * n) (by omega) Q ?_
     simpa [Q] using hnd
   let Φ := derivedProjEquiv Q hQ
   let β : MulAut (matrixProjectiveDerived Q) := MulAut.congr Φ α
@@ -177,13 +178,6 @@ private theorem exists_conjAct_mul_fieldPair_pomegaPlus {K : Type} [Field K] [Fi
       rw [← hβord, pow_orderOf_eq_one]
       exact one_mem _)
   exact ⟨Φ.symm x, σ, transport_conjAct_mul_fieldPair_pomegaPlus hQ α hβ⟩
-
-private theorem congr_conj_pomegaPlus {G H : Type} [Group G] [Group H] (e : G ≃* H) (g : G) :
-    MulAut.congr e (MulAut.conj g) = MulAut.conj (e g) := by
-  refine MulEquiv.ext fun z => ?_
-  obtain ⟨w, rfl⟩ := e.surjective z
-  rw [congr_apply_apply', MulAut.conj_apply, MulAut.conj_apply, map_mul, map_inv]
-  simp
 
 private theorem plusStatedAut_map_plusProjectiveUnipotent_pomegaPlus {K : Type} [Field K]
     [Finite K] {n : ℕ} (hn3 : 3 ≤ n) (σ : K ≃+* K) :
@@ -206,7 +200,7 @@ private theorem comp_derivedProjEquiv_conjAct_pomegaPlus {K : Type} [Field K] [C
       (matrixProjectiveConjugationHom Q g).toMonoidHom.comp
         (derivedProjEquiv Q hQ).toMonoidHom := by
   ext z
-  have h := congr_apply_apply' (derivedProjEquiv Q hQ) (conjAct Q g) z
+  have h := mulAut_congr_apply_apply (derivedProjEquiv Q hQ) (conjAct Q g) z
   rw [congr_derivedProjEquiv_conjAct_pomegaPlus Q hQ g] at h
   exact h.symm
 
@@ -220,7 +214,7 @@ private theorem comp_plusProjReindex_plusStatedAut_pomegaPlus {K : Type} [Field 
     rw [plusStatedAut]
     exact MulEquiv.apply_symm_apply (MulAut.congr (plusProjReindex n)) _
   ext z
-  have h := congr_apply_apply' (plusProjReindex n) (plusStatedAut n σ) z
+  have h := mulAut_congr_apply_apply (plusProjReindex n) (plusStatedAut n σ) z
   rw [hcongr] at h
   exact h
 
@@ -234,7 +228,7 @@ private theorem exists_field_stable_sylow_pomegaPlus {K : Type} [Field K] [Finit
   have hn3 : 3 ≤ n := by omega
   have hreg := regular_coordinateQuadPlus n K hn3
   have hQ : ∃ v, Q v ≠ 0 :=
-    exists_ne_zero_of_polar_nondegenerate (d := 2 * n) (by omega) Q hreg.1
+    cM1_exists_Q_ne_zero (d := 2 * n) (by omega) Q hreg.1
   obtain ⟨S_U, hS_U⟩ := plusProjectiveUnipotent_isSylow (n := n) (K := K) (p := 2) hn3
   let p : CFSG.Open.StatedProj (CFSG.Open.StatedOmega (CFSG.Open.StatedQuadPlus n K)) ≃*
       matrixProjectiveDerived Q := plusProjReindex n
@@ -313,7 +307,7 @@ private theorem exists_field_part_odd_pomegaPlus {K : Type} [Field K] [Finite K]
         Odd (orderOf σ) := by
   let Q := coordinateQuadPlus n K
   have hQ : ∃ v, Q v ≠ 0 :=
-    exists_ne_zero_of_polar_nondegenerate (d := 2 * n) (by omega) Q
+    cM1_exists_Q_ne_zero (d := 2 * n) (by omega) Q
       (by simpa [Q] using hnd)
   obtain ⟨γ, σ, hαeq⟩ :=
     exists_conjAct_mul_fieldPair_pomegaPlus hn1 hnd hT himg hr hr5 α hα
@@ -323,7 +317,7 @@ private theorem exists_field_part_odd_pomegaPlus {K : Type} [Field K] [Finite K]
     let β : MulAut (matrixProjectiveDerived Q) := MulAut.congr Φd α
     have hβ : β = MulAut.conj (Φd γ) *
         matrixProjectiveConjugationHom Q (plusFieldHom n σ) := by
-      rw [show β = MulAut.congr Φd α from rfl, hαeq, map_mul, congr_conj_pomegaPlus,
+      rw [show β = MulAut.congr Φd α from rfl, hαeq, map_mul, congr_conj',
         congr_derivedProjEquiv_conjAct_pomegaPlus Q hQ (plusFieldHom n σ)]
     have hΦβ : Φc β = σ := by
       rw [hβ, map_mul, hΦInn (Φd γ), one_mul, hΦfield σ]
@@ -420,7 +414,7 @@ theorem oddAutSylowFixAt_pomegaPlus {Y : Type} [Group Y] [Finite Y] {n f r : ℕ
   have hn3 : 3 ≤ n := by omega
   let Q := CFSG.ComponentClassification.CatalogueBOrthogonalPointData.coordinateQuadPlus n K
   have hQ : ∃ v, Q v ≠ 0 :=
-    CFSG.RankThree.PartOne.AUTSL.exists_ne_zero_of_polar_nondegenerate (d := 2 * n)
+    cM1_exists_Q_ne_zero (d := 2 * n)
       (by omega) Q
       (CFSG.ComponentClassification.CatalogueBOrthogonalPointData.regular_coordinateQuadPlus
         n K hn3).1
@@ -449,7 +443,7 @@ private theorem exists_sylow_mnTauE_mem_iff {K : Type} [Field K] [Finite K] [Cha
   refine ⟨S, fun w => ?_⟩
   change w ∈ (S : Subgroup _) ↔ mnTauE n hn4 b c hirr w ∈ (S : Subgroup _)
   rw [hS]
-  exact mn_mem_iff_of_aut_mem (fun w hw => mnTauE_mem_tailUnipotent n hn4 b c hirr w hw) w
+  exact mem_iff_of_aut_mem (fun w hw => mnTauE_mem_tailUnipotent n hn4 b c hirr w hw) w
 
 private theorem exists_sylow_map_frobAut_pow_minus {K : Type} [Field K] [Finite K] [CharP K 2]
     {n : ℕ} (hn4 : 4 ≤ n) {b c : K} (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) :

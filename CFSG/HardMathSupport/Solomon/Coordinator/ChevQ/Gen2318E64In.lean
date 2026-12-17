@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.Gen2318
 public import CFSG.HardMathSupport.Lang.E6Descent.OuterFixed27DiagTorus
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionSquareFieldFrobenius
 public import CFSG.Blueprint.ChevalleyRootArtifact
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -74,21 +75,6 @@ theorem exists_conj_le_of_not_dvd {G : Type*} [Group G] [Finite G] {A N P : Subg
     have := inv_mem hfix
     simpa [mul_assoc] using this
   exact Subgroup.mem_subgroupOf.1 h2
-
-theorem charP_two_of_card_four (K' : Type) [Field K'] [Finite K'] (h : Nat.card K' = 4) :
-    CharP K' 2 := by
-  classical
-  have : Fintype K' := Fintype.ofFinite K'
-  obtain ⟨p, hchar, n, hp, hcard⟩ := FiniteField.card' K'
-  rw [Fintype.card_eq_nat_card, h] at hcard
-  have hdvd : p ∣ 4 := by
-    rw [hcard]
-    exact dvd_pow_self p (PNat.ne_zero n)
-  have hle : p ≤ 4 := Nat.le_of_dvd (by norm_num) hdvd
-  have hp2 : p = 2 := by
-    interval_cases p <;> first | rfl | exact absurd hdvd (by decide) | exact absurd hp (by decide)
-  rw [hp2] at hchar
-  exact hchar
 
 end Generic
 
@@ -205,7 +191,7 @@ theorem exists_conj_le_Pw {B : Subgroup (WeylGroup Tag.E6)} (hB3 : ∀ b ∈ B, 
   have hP : IsPGroup 3 Pw := IsPGroup.of_card (n := 4) (by rw [card_Pw]; norm_num)
   have hidx : ¬ 3 ∣ Pw.index := by
     have h := Subgroup.card_mul_index Pw
-    rw [card_Pw, card_weylGroup_E6] at h
+    rw [card_Pw, Timmesfeld.Tables.T1b.card_weylGroup_E6] at h
     have : Pw.index = 640 := by omega
     rw [this]
     norm_num
@@ -482,7 +468,7 @@ theorem model_main [Finite K] (hK : Nat.card K = 4)
   classical
   have : Finite (ModGL Tag.E6 K) := finite_modGL
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have : CharP K 2 := charP_two_of_card_four K hK
+  have : CharP K 2 := charTwo_of_card_four K hK
   have h3 : 3 ∣ Nat.card K - 1 := by rw [hK]
   set X : Subgroup ↥(Chat K) := A'.comap (Phi K) with hX
   let f : ↥X →* ↥A' := ((Phi K).comp X.subtype).codRestrict A' (fun x => x.2)
@@ -701,11 +687,11 @@ theorem gen2318E64Core_holds : Gen2318E64Core := by
       obtain ⟨ψ, hψ, rfl⟩ := hE'A' hφ'
       simpa using hψ
     refine ⟨E'.map e.symm.toMonoidHom, hEA, ?_, U'.map eS.symm.toMonoidHom, ?_, hU'2.map _, ?_⟩
-    · obtain ⟨r, hr⟩ := i271_exists_card_eq Nat.prime_three hA
-      have hrr : CFSG.Open.pRank 3 A = r := i271_pRank_eq Nat.prime_three hA hr
+    · obtain ⟨r, hr⟩ := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow Nat.prime_three hA
+      have hrr : CFSG.Open.pRank 3 A = r := LocalBalance.pRank_eq_of_card Nat.prime_three hA hr
       have hEel : IsElemAbelian 3 (E'.map e.symm.toMonoidHom) := i271_isElemAbelian_of_le hA hEA
-      obtain ⟨m, hm⟩ := i271_exists_card_eq Nat.prime_three hEel
-      rw [i271_pRank_eq Nat.prime_three hEel hm]
+      obtain ⟨m, hm⟩ := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow Nat.prime_three hEel
+      rw [LocalBalance.pRank_eq_of_card Nat.prime_three hEel hm]
       have hcA : Nat.card (A.map e.toMonoidHom) = 3 ^ r := by
         rw [Subgroup.card_map_of_injective e.injective, hr]
       have hcE : Nat.card E' = 3 ^ m := by

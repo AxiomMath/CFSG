@@ -4,6 +4,11 @@ public import CFSG.LocalAnalysis.EvenBN.Tits.N.P3S16Orb
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P3S16Str
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P3S15
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P4Alt2D
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -131,7 +136,7 @@ theorem star_t_comm_transv (h49 : d.Thm49Statement) (hd : d.Hyp) {β : G} (hβH 
     obtain ⟨n, rfl⟩ := hg
     exact (Commute.zpow_left (show Commute d.z d.t from hz1) n).eq
   have htA : d.t ∈ normalizer (((⁅d.s56V, Xg d⁆ ⊔ zpowers d.z : Subgroup G)) : Set G) :=
-    P4.mem_normalizer_sup' (P4.mem_normalizer_commutator htN htX) htZ
+    mem_normalizer_sup' (mem_normalizer_commutator' htN htX) htZ
   have hax : ∀ v : G, v ∈ (⁅d.s56V, Xg d⁆ ⊔ zpowers d.z : Subgroup G) ↔
       d.t * v * d.t⁻¹ ∈ (⁅d.s56V, Xg d⁆ ⊔ zpowers d.z : Subgroup G) :=
     fun v => mem_normalizer_iff.1 htA v
@@ -240,7 +245,7 @@ theorem node16_b (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀) (h09 
   have hK' : (∃ k ∈ Cv d, k * d.t * k⁻¹ = b₀) → ∃ s ∈ S, s * d.t * s⁻¹ = b₀ := by
     intro hk
     have hmem : b₀ ∈ {x | ∃ c ∈ Cv d, c * d.t * c⁻¹ = x} ∩ (S ⊔ zpowers d.t : Subgroup G) :=
-      ⟨hk, by rw [hb₀]; exact mul_mem (mem_sup_left hs₀) (mem_sup_right (mem_zpowers d.t))⟩
+      ⟨hk, by rw [hb₀]; exact mul_mem (Subgroup.mem_sup_left hs₀) (Subgroup.mem_sup_right (mem_zpowers d.t))⟩
     rw [hK] at hmem
     exact hmem
   obtain ⟨θ₀, hθ₀, hθ₀Ξ⟩ := exists_mem_Th_not_Xi h49 hd hSK key.1 key.2 hK'
@@ -278,12 +283,12 @@ theorem node16_b (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀) (h09 
         actFun_mem_imgIn (t_mem_Hg h49 hd) (t_mem_Hg h49 hd)⟩))
       (zpowers_le.2 (Subgroup.mem_inf.2 ⟨hcent β hβx hβy, (Subgroup.mem_inf.1 hβΘ).2⟩))
   obtain ⟨S', hBS', hS'⟩ := S16.exists_fusionIsSylowIn' hB2 hBC
-  have hts' : star d d.t ∈ S' := hBS' (mem_sup_left (mem_zpowers _))
-  have hβS' : β ∈ S' := hBS' (mem_sup_right (mem_zpowers _))
+  have hts' : star d d.t ∈ S' := hBS' (Subgroup.mem_sup_left (mem_zpowers _))
+  have hβS' : β ∈ S' := hBS' (Subgroup.mem_sup_right (mem_zpowers _))
   rcases h15 y₁ hy S' hS' hts' with hS'eq | ⟨β', hβ'H, hS'cl, hTrv, hCV⟩
   · exfalso
     rw [hS'eq] at hβS'
-    rcases eq_one_or_of_mem_zpowers hC.t2 hβS' with h | h
+    rcases mem_zpowers_involution hC.t2 hβS' with h | h
     · exact hβΞ (by rw [h]; exact one_mem _)
     · exact hβΞ (by rw [h]; exact hC.t_mem_Ξ)
   · have hτ2 : star d β' * star d β' = 1 := (P4.transv_facts h49 hd h10 hβ'H hTrv).1
@@ -297,10 +302,10 @@ theorem node16_b (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀) (h09 
       rw [Subgroup.closure_le]
       intro g hg
       rcases hg with rfl | hg
-      · exact mem_sup_left (mem_zpowers _)
+      · exact Subgroup.mem_sup_left (mem_zpowers _)
       · rw [Set.mem_singleton_iff] at hg
         rw [hg]
-        exact mem_sup_right (mem_zpowers _)
+        exact Subgroup.mem_sup_right (mem_zpowers _)
     have hmem := (mem_sup_zpowers_iff hC.t2 hτ2 hτt β).1 (hcl hβcl)
     obtain ⟨hτΘ, hτΞ, hτc⟩ : star d β' ∈ centralizer ({star d d.t} : Set (MulAut ↥d.s56V)) ⊓ Hs d ∧
         star d β' ∉ img d (CMt d) ∧ ∀ c ∈ img d (CMt d), c * star d β' = star d β' * c := by
@@ -328,16 +333,16 @@ theorem node16_b (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀) (h09 
     · apply le_antisymm
       · intro θ hθ
         by_cases hθΞ : θ ∈ img d (CMt d)
-        · exact mem_sup_left hθΞ
+        · exact Subgroup.mem_sup_left hθΞ
         · have h1 := hcos _ hτΘ hτΞ θ hθ hθΞ
           have e : θ = star d β' * ((star d β')⁻¹ * θ) := by group
           rw [e]
-          exact mul_mem (mem_sup_right (mem_zpowers _)) (mem_sup_left h1)
+          exact mul_mem (Subgroup.mem_sup_right (mem_zpowers _)) (Subgroup.mem_sup_left h1)
       · exact sup_le hΞΘ (zpowers_le.2 hτΘ)
     · rw [eq_bot_iff]
       intro g hg
       obtain ⟨hgΞ, hgτ⟩ := Subgroup.mem_inf.1 hg
-      rcases eq_one_or_of_mem_zpowers hτ2 hgτ with h | h
+      rcases mem_zpowers_involution hτ2 hgτ with h | h
       · rw [h]
         exact one_mem _
       · exact absurd (by rw [← h]; exact hgΞ) hτΞ

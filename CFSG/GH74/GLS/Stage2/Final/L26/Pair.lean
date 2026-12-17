@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Final.L26.GLevel
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -11,57 +14,6 @@ open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.Blueprint CFSG.Assembly.LowTwoRa
   CFSG.LocalAnalysis.ComponentInitial
 
 section Aux
-
-theorem card_center_eq_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    Nat.card (center A) = Nat.card (center B) := by
-  refine Nat.card_congr
-    { toFun := fun x => ⟨e x, ?_⟩
-      invFun := fun y => ⟨e.symm y, ?_⟩
-      left_inv := fun x => Subtype.ext (by simp)
-      right_inv := fun y => Subtype.ext (by simp) }
-  · rw [Subgroup.mem_center_iff]
-    intro g
-    have := Subgroup.mem_center_iff.mp x.2 (e.symm g)
-    simpa using congrArg e this
-  · rw [Subgroup.mem_center_iff]
-    intro g
-    have := Subgroup.mem_center_iff.mp y.2 (e g)
-    simpa using congrArg e.symm this
-
-theorem card_center_le_two_of_hasSL2Model {K : Type} [Group K] {P : ℕ → Prop} (h : HasSL2Model K P) :
-    Nat.card (center K) ≤ 2 := by
-  obtain ⟨F, hF, hFin, -, ⟨e⟩⟩ := h
-  rw [card_center_eq_of_mulEquiv (e.trans (specialLinearGroupEquivStatedSL 2 F).symm),
-    Nat.card_congr (Matrix.SpecialLinearGroup.center_equiv_rootsOfUnity' (i := (0 : Fin 2)) (R := F)).toEquiv]
-  simpa using card_rootsOfUnity F 2
-
-theorem exists_mul_of_mem_sup_of_commute {Y : Type*} [Group Y] {A B : Subgroup Y}
-    (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : Y} (hx : x ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  rw [Subgroup.sup_eq_closure] at hx
-  induction hx using Subgroup.closure_induction with
-  | mem y hy =>
-    rcases hy with hy | hy
-    · exact ⟨y, hy, 1, B.one_mem, by simp⟩
-    · exact ⟨1, A.one_mem, y, hy, by simp⟩
-  | one => exact ⟨1, A.one_mem, 1, B.one_mem, by simp⟩
-  | mul y₁ y₂ _ _ h₁ h₂ =>
-    obtain ⟨a₁, ha₁, b₁, hb₁, rfl⟩ := h₁
-    obtain ⟨a₂, ha₂, b₂, hb₂, rfl⟩ := h₂
-    refine ⟨a₁ * a₂, A.mul_mem ha₁ ha₂, b₁ * b₂, B.mul_mem hb₁ hb₂, ?_⟩
-    have := h a₂ ha₂ b₁ hb₁
-    calc a₁ * b₁ * (a₂ * b₂) = a₁ * (b₁ * a₂) * b₂ := by group
-      _ = a₁ * (a₂ * b₁) * b₂ := by rw [← this]
-      _ = a₁ * a₂ * (b₁ * b₂) := by group
-  | inv y _ h₁ =>
-    obtain ⟨a, ha, b, hb, rfl⟩ := h₁
-    refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-    have := h a⁻¹ (A.inv_mem ha) b hb
-    calc (a * b)⁻¹ = b⁻¹ * a⁻¹ := by group
-      _ = a⁻¹ * b⁻¹ := by
-        have h2 : a⁻¹ * b = b * a⁻¹ := this
-        calc b⁻¹ * a⁻¹ = b⁻¹ * (a⁻¹ * b) * b⁻¹ := by group
-          _ = b⁻¹ * (b * a⁻¹) * b⁻¹ := by rw [h2]
-          _ = a⁻¹ * b⁻¹ := by group
 
 end Aux
 
@@ -146,7 +98,7 @@ theorem lemma26_of_pair (hctx : Stage2Ctx G z k S) (h : Stage1Pair G z S q L₁ 
         (e : CentralizerBar z) ∈ L₁ ⊓ L₂ := by
       intro e he
       have heE : (e : CentralizerBar z) ∈ L₁ ⊔ L₂ := hlayer ▸ e.2
-      obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_of_mem_sup_of_commute hcomm heE
+      obtain ⟨a, ha, b, hb, hab⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm heE
       have hal : ∀ l ∈ L₁, a * l = l * a := by
         intro l hl
         have hlE : l ∈ layer (CentralizerBar z) := hlayer ▸ Subgroup.mem_sup_left hl

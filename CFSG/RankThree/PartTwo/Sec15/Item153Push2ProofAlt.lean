@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec15.Item153Push2ProofTools
 import CFSG.RankThree.PartTwo.Sec15.Item155Proof
 public import CFSG.RankThree.PartTwo.Sec15.Item153PushProof
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -47,24 +48,6 @@ theorem isPGroup_range {p : ℕ} {M : Subgroup G} {K : Type*} [Group K] (ψ : �
   refine ⟨k, Subtype.ext ?_⟩
   simp only [Subgroup.coe_pow, Subgroup.coe_one, ← map_pow, hk, map_one]
 
-omit [Finite G] in
-theorem mem_normalizer_map {H : Subgroup G} {Q : Subgroup ↥H} {a : ↥H}
-    (ha : a ∈ Subgroup.normalizer (Q : Set ↥H)) :
-    (a : G) ∈ Subgroup.normalizer ((Q.map H.subtype : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro g
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    exact ⟨a * x * a⁻¹, (Subgroup.mem_normalizer_iff.mp ha x).mp hx, rfl⟩
-  · rintro ⟨x, hx, hxg⟩
-    have hx' : a⁻¹ * x * a ∈ Q := by
-      have := (Subgroup.mem_normalizer_iff.mp (inv_mem ha) x).mp hx
-      simpa using this
-    refine ⟨a⁻¹ * x * a, hx', ?_⟩
-    simp only [Subgroup.coe_subtype, Subgroup.coe_mul, Subgroup.coe_inv] at hxg ⊢
-    rw [hxg]
-    group
-
 section Alt
 
 variable {n : ℕ} {A Y S : Subgroup G}
@@ -83,10 +66,10 @@ theorem mem_pCoreOf_of_permAct_eq_one (φ : ↥Y ⧸ CFSG.pCore 2 ↥Y ≃* alte
   have hhK : h ∈ K := ⟨⟨h, hh⟩, show f ⟨h, hh⟩ = 1 from h1, rfl⟩
   have hKH : K ≤ H := Subgroup.map_subtype_le _
   have hHK : H ≤ Subgroup.normalizer (K : Set G) :=
-    Sec15.le_normalizer_map_of_normal155 (MonoidHom.normal_ker f)
+    le_normalizer_map_subtype_of_normal (MonoidHom.normal_ker f)
   have hK2 : IsPGroup 2 K := by
     rintro ⟨_, x, hx, rfl⟩
-    obtain ⟨a, ha⟩ := Push153.exists_pow_two_mem_of_sup hS2 hSY x.2
+    obtain ⟨a, ha⟩ := Sec3.Sims321.exists_pow_mem_of_sup hS2 hSY x.2
     have hxa : permAct φ autE ⟨(x : G) ^ 2 ^ a, Subgroup.le_normalizer ha⟩ = 1 := by
       have e : (⟨(x : G) ^ 2 ^ a, Subgroup.le_normalizer ha⟩ :
           ↥(Subgroup.normalizer (Y : Set G))) = (Subgroup.inclusion hHN x) ^ 2 ^ a :=
@@ -289,7 +272,7 @@ theorem invA315_of_alt (hn5 : 5 ≤ n) (hn6 : n ≠ 6)
       have hSP' : S ≤ P' := fun s hs =>
         ⟨⟨s, hSH hs⟩, hSQ (Subgroup.mem_subgroupOf.mpr hs), rfl⟩
       have hAYP' : ∀ a ∈ AY, a ∈ Subgroup.normalizer (P' : Set G) := fun a ha =>
-        mem_normalizer_map (H := H) (a := ⟨a, hAYH ha⟩)
+        Quasithin.H13.Ch4.E443.coe_mem_normalizer_map (K := H) (x := ⟨a, hAYH ha⟩)
           (hQ.2.2 (Subgroup.mem_subgroupOf.mpr ha))
       set Q₂ := (ψ.comp (Subgroup.inclusion hP'N)).range with hQ₂
       have hQ₁₂ : Q₁ ≤ Q₂ := by

@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.CGT6E.Emb55Data
 public import CFSG.CGT.PushingUpLit.CGT6.Emb5FourT
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.OddCritical
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 

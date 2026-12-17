@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyGL3Flags
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyGL3Chain
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 

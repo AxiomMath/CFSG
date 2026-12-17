@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2TwE6NDefs
 public import CFSG.LieType.RootSystem.Positivity
 public import CFSG.LieType.Steinberg.Minuscule.Datum
+import CFSG.Shared.Blueprint.Chevalley_2
 
 public section
 
@@ -16,12 +17,10 @@ open scoped commutatorElement
 private def teCham_root (k : Fin 48) : Fin (Tag.rank .F4) → ℤ :=
   (Tag.rootCertificate .F4).root (k : ℕ)
 
-private lemma teCham_root_length : (Tag.rootCertificate .F4).roots.length = 48 := by decide +kernel
-
 private lemma teCham_exists {γ : Fin (Tag.rank .F4) → ℤ}
     (hγ : IsRoot .F4 γ) : ∃ k : Fin 48, teCham_root k = γ := by
   obtain ⟨k, hk, hroot⟩ := RootCertificate.exists_root_eq (Tag.rootCertificate_check .F4) hγ
-  exact ⟨⟨k, by rwa [teCham_root_length] at hk⟩, hroot⟩
+  exact ⟨⟨k, by rwa [AGLEmbeddingD2.Tits.MsideParabolicEscape.F4Adjoint.certRoots_length] at hk⟩, hroot⟩
 
 private lemma teCham_pos_of_level :
     ∀ k : Fin 48, 1 ≤ teCham_root k twE6Last → 0 < ht (teCham_root k) := by
@@ -97,10 +96,6 @@ private lemma teCham_reflect_simple_eq :
       ht (reflect .F4 (nf 2) (teCham_root k)) < 0 →
       teCham_root k = Pi.single (nf 2) 1 := by
   decide +kernel
-
-private theorem teCham_ht_sub {ι : Type} [Fintype ι] (u v : ι → ℤ) :
-    ht (u - v) = ht u - ht v := by
-  simp [ht, Finset.sum_sub_distrib]
 
 private theorem teCham_ht_zsmul {ι : Type} [Fintype ι] (m : ℤ) (v : ι → ℤ) :
     ht (m • v) = m * ht v := by

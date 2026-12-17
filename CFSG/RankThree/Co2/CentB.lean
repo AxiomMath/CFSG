@@ -1,8 +1,12 @@
 module
 
 public import CFSG.RankThree.Co2.CentA
-public import CFSG.RankThree.Co2.W0Cert
 public import CFSG.RankThree.Co2.Lemma210
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+public import Certificates.Certificate8109
+import CFSG.Shared.Certificates.Kernel.Co2Cen.Facts110
 
 public noncomputable section
 
@@ -32,28 +36,28 @@ theorem typeBA_iff_matTypeBA {y : Cr} :
   rw [typeBA_iff, MatTypeBA, inA_iff_clsA, inB_iff_clsB]
 
 theorem card_W0 : Nat.card (subW w0GenWords) = 16 := by
-  rw [card_subW_eq_matGrp w0GenWords_letters]
-  exact w0Facts_cert.card
+  rw [CFSG.RankThree.Co2.card_subW_eq_card_matGrp w0GenWords_letters]
+  exact CertificateChecks.KernelSpor.Co2JRank.w0Facts.card
 
 theorem W0_le_W : subW w0GenWords ≤ subW wWords := fun _ hy =>
-  mem_W_iff_crMat.2 (w0Facts_cert.le (mem_W0_iff_crMat.1 hy))
+  mem_W_iff_crMat.2 (CertificateChecks.KernelSpor.Co2JRank.w0Facts.le (mem_W0_iff_crMat.1 hy))
 
 theorem mem_W0_cases {y : Cr} (hy : y ∈ subW w0GenWords) : y = 1 ∨ TypeBA y := by
   by_cases h1 : y = 1
   · exact Or.inl h1
   refine Or.inr (typeBA_iff_matTypeBA.2
-    (w0Facts_cert.typeBA_of_mem _ (mem_W0_iff_crMat.1 hy) fun e => h1 (crMat_injective ?_)))
+    (CertificateChecks.KernelSpor.Co2JRank.w0Facts.typeBA_of_mem _ (mem_W0_iff_crMat.1 hy) fun e => h1 (crMat_injective ?_)))
   rw [e, map_one]
 
 theorem mem_W0_of_typeBA {y : Cr} (hy : y ∈ subW wWords) (ht : TypeBA y) :
     y ∈ subW w0GenWords :=
   mem_W0_iff_crMat.2
-    (w0Facts_cert.mem_of_typeBA _ (mem_W_iff_crMat.1 hy) (typeBA_iff_matTypeBA.1 ht))
+    (CertificateChecks.KernelSpor.Co2JRank.w0Facts.mem_of_typeBA _ (mem_W_iff_crMat.1 hy) (typeBA_iff_matTypeBA.1 ht))
 
 theorem card_P1_inf_centralizer :
     Nat.card (subW pWords1 ⊓ Subgroup.centralizer (subW wWords : Set Cr) : Subgroup Cr) ≤
       2048 := by
-  refine le_trans ?_ (wFacts_cert.cent card_matP1_le)
+  refine le_trans ?_ (CertificateChecks.KernelSpor.Co2Cen.wFacts.cent card_matP1_le)
   refine Nat.card_le_card_of_injective
     (fun y => ⟨crMat y.1, mem_P1_iff_crMat.1 (Subgroup.mem_inf.1 y.2).1, ?_⟩) ?_
   · intro w hw
@@ -78,12 +82,12 @@ theorem odd_elt_facts {p : ℕ}
 
 theorem x3_facts :
     ∃ x : Cr, x ^ 3 = 1 ∧ x * rep 1 = rep 1 * x ∧ ∃ v ∈ subW wWords, v * x ≠ x * v := by
-  obtain ⟨m, hm, hp, ha, hw⟩ := wFacts_cert.odd3
+  obtain ⟨m, hm, hp, ha, hw⟩ := CertificateChecks.KernelSpor.Co2Cen.wFacts.odd3
   exact odd_elt_facts hm hp ha hw
 
 theorem x7_facts :
     ∃ x : Cr, x ^ 7 = 1 ∧ x * rep 1 = rep 1 * x ∧ ∃ v ∈ subW wWords, v * x ≠ x * v := by
-  obtain ⟨m, hm, hp, ha, hw⟩ := wFacts_cert.odd7
+  obtain ⟨m, hm, hp, ha, hw⟩ := CertificateChecks.KernelSpor.Co2Cen.wFacts.odd7
   exact odd_elt_facts hm hp ha hw
 
 theorem isPGroup_of_not_mem {Q : Type*} [Group Q] [Finite Q] {N : Subgroup Q} [N.Normal]
@@ -166,7 +170,7 @@ theorem typeBA_conj {i : G} (hi : i ∈ h.IG) {x : G}
   have e : i * x * i⁻¹ * h.aG = i * (x * h.aG) * i⁻¹ := by
     calc i * x * i⁻¹ * h.aG = i * x * i⁻¹ * (i * h.aG * i⁻¹) := by rw [hia]
       _ = i * (x * h.aG) * i⁻¹ := by group
-  rw [e, isConj_conj_right, isConj_conj_right]
+  rw [e, isConj_conj_iff, isConj_conj_iff]
   exact hx
 
 theorem conj_mem_W0G {i : G} (hi : i ∈ h.IG) {w : G} (hw : w ∈ h.W0G)
@@ -289,8 +293,8 @@ theorem CWG_le_S0G : h.CWG ≤ h.S0G := by
   have := h.finite
   have := h.CWG_normal
   have hS : Nat.card (h.S0G.subgroupOf h.X0G) = 2 ^ (Nat.card h.X0G).factorization 2 := by
-    rw [card_subgroupOf_eq h.S0G_le_X0G, h.card_S0G, h.card_X0G,
-      factorization_two_eq (by norm_num : 2752512 = 2 ^ 17 * 21) (by decide)]
+    rw [natCard_subgroupOf h.S0G_le_X0G, h.card_S0G, h.card_X0G,
+      OddStandard.AltStdSmall4.factorization_two_of_eq (by norm_num : 2752512 = 2 ^ 17 * 21) (by decide)]
     norm_num
   have hP : IsPGroup 2 (h.CWG.subgroupOf h.X0G) :=
     h.isPGroup_CWG.of_equiv (Subgroup.subgroupOfEquivOfLe inf_le_left).symm
@@ -321,8 +325,8 @@ theorem card_CWG_le : Nat.card h.CWG ≤ 2048 := by
       exact card_P1_inf_centralizer
 
 theorem exists_conj_JG_le_IG : ∃ g : G, ∀ y ∈ h.JG, g⁻¹ * y * g ∈ h.IG := by
-  obtain ⟨x, hx, hc⟩ := w0Facts_cert.ja
-  obtain ⟨j, hj, rfl⟩ := matGrp_le_map jWords_lt42 hx
+  obtain ⟨x, hx, hc⟩ := CertificateChecks.KernelSpor.Co2JRank.w0Facts.ja
+  obtain ⟨j, hj, rfl⟩ := matGrp_le_map CFSG.RankThree.Co2.JM.jWords_letters hx
   have hcj : IsConj (rep 1) j := (isConj_iff_crConj (by norm_num)).2 hc
   have hcG : IsConj h.aG ((h.φ.symm j : h.H) : G) := by
     obtain ⟨c, hc'⟩ := isConj_iff.1 hcj
@@ -387,7 +391,7 @@ theorem VI_sq : ∀ v ∈ h.VI, v * v = 1 := fun _ hv =>
   Subtype.ext (h.WG_sq (h.W0G_le_WG (Subgroup.mem_subgroupOf.1 hv)))
 
 theorem card_VI : Nat.card h.VI = 16 := by
-  rw [card_subgroupOf_eq h.W0G_le_IG, h.card_W0G]
+  rw [natCard_subgroupOf h.W0G_le_IG, h.card_W0G]
 
 theorem VI_closed : ∀ a ∈ h.VI, ∀ g : h.IG, g⁻¹ * a * g ∈ (h.SI : Subgroup h.IG) →
     g⁻¹ * a * g ∈ h.VI := by
@@ -453,14 +457,14 @@ theorem VI_card_le :
     rw [← Subgroup.card_map_of_injective h.IG.subtype_injective]
     exact (Subgroup.card_le_of_le h.map_centralizer_VI_le).trans h.card_CWG_le
   have hN : 41287680 ≤ Nat.card (Subgroup.normalizer (h.VI : Set h.IG)) := by
-    rw [← h.card_normalizer_WG, ← card_subgroupOf_eq (inf_le_left : h.NWG ≤ h.IG)]
+    rw [← h.card_normalizer_WG, ← natCard_subgroupOf (inf_le_left : h.NWG ≤ h.IG)]
     exact Subgroup.card_le_of_le h.NWG_subgroupOf_le
   omega
 
 theorem factorization_card_IG : (Nat.card h.IG).factorization 2 = 17 := by
   have h1 := h.card_sylow_I
   have hS0I : h.S0G ≤ h.IG := fun x hx => (Subgroup.mem_inf.1 (h.S0G_le_X0G hx)).2
-  rw [card_subgroupOf_eq hS0I, h.card_S0G, show (131072 : ℕ) = 2 ^ 17 by norm_num] at h1
+  rw [natCard_subgroupOf hS0I, h.card_S0G, show (131072 : ℕ) = 2 ^ 17 by norm_num] at h1
   exact (Nat.pow_right_injective le_rfl h1).symm
 
 theorem card_normalizer_VI :
@@ -476,7 +480,7 @@ theorem card_normalizer_VI :
     have hxI := h.W0G_le_IG hx
     have := (Subgroup.mem_normalizer_iff.1 hn ⟨x, hxI⟩).1 (Subgroup.mem_subgroupOf.2 hx)
     exact Subgroup.mem_subgroupOf.1 this
-  · rw [← card_subgroupOf_eq (inf_le_left : h.NWG ≤ h.IG)]
+  · rw [← natCard_subgroupOf (inf_le_left : h.NWG ≤ h.IG)]
     exact Subgroup.card_le_of_le h.NWG_subgroupOf_le
 
 end Co2CentHyp

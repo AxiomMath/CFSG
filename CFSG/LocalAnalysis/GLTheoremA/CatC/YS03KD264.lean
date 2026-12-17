@@ -33,7 +33,7 @@ theorem i264At_of_K {G : Type} [Group G] [Finite G] {p : ℕ} (h : KD264K p) : I
   unfold I264At
   intro hp _hp2 B x L hBab hxB hx1 hL hKG hBN hpB hmax hlev
   have : Fact p.Prime := ⟨hp⟩
-  have hBp : IsPGroup p B := isPGroup_of_isElemAbelian hBab
+  have hBp : IsPGroup p B := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hBab
   set M : Subgroup G := L ⊔ B with hM
   have hLM : L ≤ M := le_sup_left
   have hBM : B ≤ M := le_sup_right
@@ -48,7 +48,7 @@ theorem i264At_of_K {G : Type} [Group G] [Finite G] {p : ℕ} (h : KD264K p) : I
   have hxB' : x ∈ B := hxB
   have eK : ↥(barX p M L) ≃* (↥L ⧸ GLAPPrimeCore p ↥L) := (quotEquivBarX hp hLM hsn).symm
   have hKq : CFSG.Open.IsQuasisimple ↥(barX p M L) :=
-    CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv eK.symm
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv eK.symm
       (isQuasisimple_pQuot_of_glaPComponent hp hL)
   have hKcore : GLAPPrimeCore p ↥(barX p M L) = ⊥ := by
     have h1 := glaPPrimeCore_map_iso p eK
@@ -69,7 +69,7 @@ theorem i264At_of_K {G : Type} [Group G] [Finite G] {p : ℕ} (h : KD264K p) : I
       rw [← hM, Subgroup.subgroupOf_self]
     rw [htop, Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective _)]
   have hpow : p ^ 4 ≤ Nat.card (barX p M B) := by
-    rw [ys03_card_barX_of_isPGroup hp hBp hBM]
+    rw [MovingAround.Lemma1315b.card_barX_eq hp hBp hBM]
     exact hpB
   have hcop : ¬ p ∣ Nat.card (GLAPPrimeCore p ↥M) :=
     (Nat.Prime.coprime_iff_not_dvd hp).1 CFSG.pPrimeCore_coprime_card
@@ -80,7 +80,7 @@ theorem i264At_of_K {G : Type} [Group G] [Finite G] {p : ℕ} (h : KD264K p) : I
     have hle := hmax (S.map M.subtype) (Subgroup.map_subtype_le S) hS0
     have hc1 : Nat.card (S.map M.subtype) = Nat.card S :=
       Subgroup.card_map_of_injective M.subtype_injective
-    rw [ys03_card_barX_of_isPGroup hp hBp hBM]
+    rw [MovingAround.Lemma1315b.card_barX_eq hp hBp hBM]
     have : Nat.card E = Nat.card S := hSc.symm
     omega
   have hxbar_ne : ys03_qMap p M ⟨x, hxM⟩ ≠ 1 := by
@@ -122,8 +122,8 @@ theorem i264At_of_K {G : Type} [Group G] [Finite G] {p : ℕ} (h : KD264K p) : I
       (QuotientGroup.mk' (Subgroup.center ↥(barX p M L))).comp φ
     have hψ : Function.Surjective ψ :=
       (QuotientGroup.mk'_surjective _).comp hφ
-    exact CFSG.HardMathSupport.Solomon.LocalBalance.Lemma512Ns.isCatalogGroup_of_isKGroup_of_surjective hKG ⊤
-      (exists_noncomm_of_isQuasisimple hKq) (ψ.comp (Subgroup.subtype ⊤))
+    exact IsKGroup.isCatalogGroup_of_surjective hKG ⊤
+      (RankThreeUC.S15.K7145Proof.quotient_center_nonabelian hKq) (ψ.comp (Subgroup.subtype ⊤))
       (hψ.comp (fun l => ⟨⟨l, Subgroup.mem_top l⟩, rfl⟩))
   rcases h (PQuot p M) (barX p M L) (barX p M B) hKn hKq hKGroup hKhat hKcore hKlev hBab' hsup hpow hmaxY
     hcent with
@@ -134,7 +134,7 @@ theorem i264At_of_K {G : Type} [Group G] [Finite G] {p : ℕ} (h : KD264K p) : I
     have hEM : E ≤ M := hEB.trans hBM
     have hEp : IsPGroup p E := hBp.to_le hEB
     have hEcard : Nat.card E = p ^ 3 := by
-      rw [← ys03_card_barX_of_isPGroup hp hEp hEM, hEq]
+      rw [← MovingAround.Lemma1315b.card_barX_eq hp hEp hEM, hEq]
       exact hE''card
     have hcE := ys03_barX_inf_centralizer_eq hp hLM hEM hEp hOL
     rw [hEq] at hcE
@@ -157,7 +157,7 @@ theorem i264At_of_K {G : Type} [Group G] [Finite G] {p : ℕ} (h : KD264K p) : I
       rw [Ne, Subgroup.map_eq_bot_iff_of_injective _ M.subtype_injective]
       exact hK₂ne
     unfold IsGB
-    refine ⟨E, hEB, isElemAbelian_mono hBab hEB, hEcard, hEB.trans hBN, ?_⟩
+    refine ⟨E, hEB, MovingAround.l1110_isElemAbelian_of_le hBab hEB, hEcard, hEB.trans hBN, ?_⟩
     intro hbot
     have hle : K₂.map M.subtype ≤ GLAPLayer p (L ⊓ Subgroup.centralizer (E : Set G)) :=
       le_sSup hK₂G
@@ -180,7 +180,7 @@ theorem i264At_of_K {G : Type} [Group G] [Finite G] {p : ℕ} (h : KD264K p) : I
       · exact Subgroup.zpowers_le.2 hxbar_mem
       · rw [hcentcard, Nat.card_zpowers, hord]
     refine ⟨rfl, ?_, ?_, ?_, ?_⟩
-    · rw [← ys03_card_barX_of_isPGroup hp hBp hBM]
+    · rw [← MovingAround.Lemma1315b.card_barX_eq hp hBp hBM]
       exact hBcard
     · intro b hb
       have hbM : b ∈ M := hBM hb

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem5R2Calc
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem5R2Quot
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.PGroupBasics
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -37,18 +38,9 @@ theorem omegaCenter_isElemAbelian : IsElemAbelian 3 (omegaCenter P) :=
   ⟨⟨⟨fun z w => Subtype.ext (omegaCenter_central z.2 w)⟩⟩, fun _ hz => hz.2⟩
 
 omit [Finite P] in
-theorem mem_center_of_mulAut (φ : MulAut P) {z : P} (hz : z ∈ Subgroup.center P) :
-    φ z ∈ Subgroup.center P := by
-  rw [Subgroup.mem_center_iff]
-  intro g
-  have := Subgroup.mem_center_iff.mp hz (φ.symm g)
-  have e := congrArg φ this
-  simpa using e
-
-omit [Finite P] in
 theorem mem_omegaCenter_of_mulAut (φ : MulAut P) {z : P} (hz : z ∈ omegaCenter P) :
     φ z ∈ omegaCenter P :=
-  ⟨mem_center_of_mulAut φ hz.1, by rw [← map_pow, hz.2, map_one]⟩
+  ⟨aut_mem_center φ hz.1, by rw [← map_pow, hz.2, map_one]⟩
 
 omit [Finite P] in
 theorem isElemAbelian_sup_zpowers {E : Subgroup P} (hE : IsElemAbelian 3 E) {g : P}
@@ -234,8 +226,8 @@ theorem quot_m3 {x y : P} {a s : MulAut P} (h : Hyp P x y a s)
 
 theorem center_le_frattini {x y : P} {a s : MulAut P} (h : Hyp P x y a s)
     (hnc : ∃ g k : P, g * k ≠ k * g) : Subgroup.center P ≤ frattini P := by
-  rcases le_frattini_or_eq_top h (fun g hg => mem_center_of_mulAut a hg)
-    (fun g hg => mem_center_of_mulAut s hg) with hle | htop
+  rcases le_frattini_or_eq_top h (fun g hg => aut_mem_center a hg)
+    (fun g hg => aut_mem_center s hg) with hle | htop
   · exact hle
   · obtain ⟨g, k, hgk⟩ := hnc
     have hk : k ∈ Subgroup.center P := by rw [htop]; exact Subgroup.mem_top k

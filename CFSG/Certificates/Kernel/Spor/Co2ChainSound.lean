@@ -79,14 +79,6 @@ theorem wordsL_spec (k : Nat) : ∀ (D : List (List Int)) (j : Nat), wordsL k D 
       rw [List.getD_cons_succ]
       rwa [show j + (t + 1) + k = j + 1 + t + k by omega]
 
-theorem invCand_eq_foldl (n : Nat) (t : Array Nat) :
-    invCand n t = (List.range n).foldl (fun r i => r.set! t[i]! i) (Array.replicate n 0) := by
-  unfold invCand
-  simp only [Id.run, Std.Legacy.Range.forIn_eq_forIn_range', List.forIn_pure_yield_eq_foldl,
-    Std.Legacy.Range.size]
-  simp only [Nat.sub_zero, Nat.add_sub_cancel, Nat.div_one, bind_pure, List.range_eq_range']
-  rfl
-
 theorem isPermList_of {n : Nat} {l : List Nat} (hl : l.length = n) (hnd : l.Nodup)
     (hb : ∀ x ∈ l, x < n) : isPermList n l = true := by
   have ht : ∀ i (hi : i < n), l.toArray[i]! = l[i]'(by omega) := by
@@ -116,7 +108,7 @@ theorem isPermList_of {n : Nat} {l : List Nat} (hl : l.length = n) (hnd : l.Nodu
         exact hi i hlt
       · rw [Array.getElem!_set!_self _ _ _ (by rw [hs]; exact htn i (by omega))]
   unfold isPermList isInvA allLt
-  rw [Bool.and_eq_true, beq_iff_eq, invCand_eq_foldl]
+  rw [Bool.and_eq_true, beq_iff_eq, KC.YModel.Sem.invCand_eq_foldl]
   refine ⟨hl, ?_⟩
   obtain ⟨_, hk⟩ := key n le_rfl
   rw [Nat.all_eq_finRange_all, List.all_eq_true]

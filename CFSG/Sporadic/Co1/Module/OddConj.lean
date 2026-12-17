@@ -28,40 +28,6 @@ theorem comm_conj_iff (x c r : G) :
     exact mul_left_cancel (mul_right_cancel h2)
 
 omit [MulAction G Ω] in
-theorem comm_of_mem_centralizer {r z : G} (hz : z ∈ Subgroup.centralizer ({r} : Set G)) :
-    z * r = r * z := by
-  have := Subgroup.mem_centralizer_singleton_iff.1 hz
-  exact this
-
-omit [MulAction G Ω] in
-theorem conj_eq_of_mem_centralizer {r z : G} (hz : z ∈ Subgroup.centralizer ({r} : Set G)) :
-    z * r * z⁻¹ = r := by
-  have hz' := comm_of_mem_centralizer hz
-  calc z * r * z⁻¹ = r * z * z⁻¹ := by rw [hz']
-    _ = r := by group
-
-omit [MulAction G Ω] in
-theorem card_centralizer_inf_conj (x r s : G) :
-    Nat.card ↥(Subgroup.centralizer ({x * r * x⁻¹} : Set G) ⊓
-        Subgroup.centralizer {x * s * x⁻¹}) =
-      Nat.card ↥(Subgroup.centralizer ({r} : Set G) ⊓ Subgroup.centralizer {s}) := by
-  refine (Nat.card_congr (Equiv.subtypeEquiv (MulAut.conj x).toEquiv (fun c => ?_))).symm
-  simp only [Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
-  show (c * r = r * c ∧ c * s = s * c) ↔
-    ((x * c * x⁻¹) * (x * r * x⁻¹) = (x * r * x⁻¹) * (x * c * x⁻¹) ∧
-      (x * c * x⁻¹) * (x * s * x⁻¹) = (x * s * x⁻¹) * (x * c * x⁻¹))
-  rw [comm_conj_iff x c r, comm_conj_iff x c s]
-
-omit [MulAction G Ω] in
-theorem mem_centralizer_conj_iff (x r g : G) :
-    g ∈ Subgroup.centralizer ({x * r * x⁻¹} : Set G) ↔
-      x⁻¹ * g * x ∈ Subgroup.centralizer ({r} : Set G) := by
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
-  have h := comm_conj_iff x (x⁻¹ * g * x) r
-  rw [show x * (x⁻¹ * g * x) * x⁻¹ = g by group] at h
-  exact h.symm
-
-omit [MulAction G Ω] in
 theorem isConj_conj_iff (x r s : G) : IsConj (x * r * x⁻¹) (x * s * x⁻¹) ↔ IsConj r s := by
   constructor
   · intro h
@@ -83,12 +49,6 @@ theorem conj_ne_iff (x r s : G) : x * s * x⁻¹ ≠ x * r * x⁻¹ ↔ s ≠ r 
     exact h (by rw [e])
   · intro h e
     exact h (mul_left_cancel (mul_right_cancel e))
-
-omit [MulAction G Ω] in
-theorem orderOf_conj_pair (x r s : G) :
-    orderOf (x * r * x⁻¹ * (x * s * x⁻¹)) = orderOf (r * s) := by
-  have : x * r * x⁻¹ * (x * s * x⁻¹) = x * (r * s) * x⁻¹ := by group
-  rw [this, orderOf_conj']
 
 theorem mem_fix_conj_iff (x r : G) (ω : Ω) : (x * r * x⁻¹) • ω = ω ↔ r • x⁻¹ • ω = x⁻¹ • ω := by
   rw [mul_smul, mul_smul, smul_eq_iff_eq_inv_smul]

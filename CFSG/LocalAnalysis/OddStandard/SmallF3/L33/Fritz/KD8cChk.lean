@@ -1,6 +1,12 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.L33.Fritz.KD8cTr
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Monster.B.TwoA.Sp8.Par1Center
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -40,23 +46,12 @@ theorem ofCodeE_codeE {D : ExtData MC} (x : Ext D) : ofCodeE (codeE x) = x := by
       rw [k1]
       rfl
 
-theorem conj_comm_iff' {G : Type*} [Group G] (c g x : G) :
-    c * g * c⁻¹ * (c * x * c⁻¹) = c * x * c⁻¹ * (c * g * c⁻¹) ↔ g * x = x * g := by
-  constructor
-  · intro h
-    have := congrArg (fun y => c⁻¹ * y * c) h
-    simpa [mul_assoc] using this
-  · intro h
-    calc c * g * c⁻¹ * (c * x * c⁻¹) = c * (g * x) * c⁻¹ := by group
-      _ = c * (x * g) * c⁻¹ := by rw [h]
-      _ = c * x * c⁻¹ * (c * g * c⁻¹) := by group
-
 theorem ccE_conj {D : ExtData MC} (c x : Ext D) : ccE (c * x * c⁻¹) = ccE x := by
   classical
   unfold ccE
   rw [← Fintype.card_subtype, ← Fintype.card_subtype]
   exact (Fintype.card_congr (Equiv.subtypeEquiv (MulAut.conj c).toEquiv
-    fun g => (conj_comm_iff' c g x).symm)).symm
+    fun g => (HardMathSupport.Solomon.Coordinator.Fi24PumpProof.conj_comm_iff c g x).symm)).symm
 
 @[expose] def vB (bs n : ℕ) : Multiplicative (ZMod 2) :=
   if bs.testBit n then Multiplicative.ofAdd 1 else 1
@@ -74,8 +69,6 @@ theorem exists_chi0 (bs : ℕ) (hpc : MC.PcX (vB bs 0) (vB bs 1) (vB bs 2) (vB b
   simp only [MC.gens, List.map_cons, List.map_nil, h1, h2, h3, h4, h5, h6, h7, h8]
   exact hnf a
 
-theorem z2_conj : ∀ a b : Multiplicative (ZMod 2), a * b * a⁻¹ = b := by decide
-
 theorem exists_chi {j : Fin 8} (hj3 : j ≠ 3) (hj4 : j ≠ 4) (i : Fin 2) (bs : ℕ) (qb : Bool)
     {χ₀ : MC →* Multiplicative (ZMod 2)}
     (hχ₀ : ∀ a, χ₀ a = if chi0B bs a then Multiplicative.ofAdd 1 else 1)
@@ -91,7 +84,7 @@ theorem exists_chi {j : Fin 8} (hj3 : j ≠ 3) (hj4 : j ≠ 4) (i : Fin 2) (bs :
   have hsq : (if qb then Multiplicative.ofAdd (1 : ZMod 2) else 1) *
       (if qb then Multiplicative.ofAdd (1 : ZMod 2) else 1) = χ₀ (D j hj3 hj4 i).s := by
     show _ = χ₀ (sR j i)
-    rw [z2_sq, hχ₀, hs]
+    rw [z2_mul_self, hχ₀, hs]
     rfl
   refine ⟨Ext.lift χ₀ _ hq hsq, fun x => ?_⟩
   obtain ⟨a, e⟩ := x

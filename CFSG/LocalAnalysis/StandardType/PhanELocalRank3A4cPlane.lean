@@ -283,7 +283,7 @@ theorem exists_real_plane (hK : Nat.card K = (2 ^ f) ^ 2)
     apply Finset.card_biUnion_le_card_mul
     intro L hLmem
     exact le_trans (plh_realVecs_card_le (K := K) (f := f) hK (L ⊔ Ku))
-      (pow_le_pow_right' (one_le_pow₀ (by norm_num : (1 : ℕ) ≤ 2)) (hLsup_inf_dim L hLmem))
+      (pow_le_pow_right (one_le_pow₀ (by norm_num : (1 : ℕ) ≤ 2)) (hLsup_inf_dim L hLmem))
   have hBadB_le : BadB.card ≤ Rs.card * ((2 ^ f) ^ 3 - 2 ^ f) +
       Ls.card * (2 ^ f) ^ 2 + 2 ^ f := by
     rw [hBadB]

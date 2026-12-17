@@ -7,6 +7,7 @@ public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LieType.SeitzGeneration.Lift
 public import CFSG.LieType.SeitzGeneration.RegimesExcFamilies
 public import CFSG.RankThree.PartOne.KE.EDualStabilizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -43,7 +44,7 @@ theorem twistedTorus_eq_map_fixedCharTuples (w : WeylGroup τ) (Fr : L →+* L) 
 theorem isMulCommutative_twistedTorus (w : WeylGroup τ) (Fr : L →+* L) :
     IsMulCommutative (twistedTorus (canonicalRep (coxeterSystem τ) L w) Fr) := by
   rw [twistedTorus_eq_map_fixedCharTuples]
-  exact isMulCommutative_map _ inferInstance
+  exact isMulCommutative_map_of_hom _ inferInstance
 
 theorem exists_tuple_of_mem_twistedTorus (w : WeylGroup τ) (Fr : L →+* L) {p : ℕ}
     {x : ModGL τ L} (hx : x ∈ twistedTorus (canonicalRep (coxeterSystem τ) L w) Fr)

@@ -22,7 +22,7 @@ theorem exists_orthogonal_value_one {K : Type} [Field K] [Finite K] [CharP K 2]
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
   have hy₀0 : y₀ ≠ 0 := fun h => by simp [h] at hy₀
   let φ : (Fin 4 → K) →ₗ[K] K := (polarBilin Q₀).flip y₀
-  have hφ : ∀ w, φ w = polar Q₀ w y₀ := fun w => by simp [φ]
+  have hφ : ∀ w, φ w = polar Q₀ w y₀ := fun w => by rw [polar_comm]; simp [φ]
   have hker : ¬ LinearMap.ker φ ≤ K ∙ y₀ := by
     intro hle
     have h1 := Submodule.finrank_mono hle
@@ -32,7 +32,7 @@ theorem exists_orthogonal_value_one {K : Type} [Field K] [Finite K] [CharP K 2]
     rw [finrank_span_singleton hy₀0] at h1
     simp only [Module.finrank_fin_fun] at h3
     omega
-  obtain ⟨w, hw, hwy⟩ := IsConcreteLE.not_le_iff_exists.1 hker
+  obtain ⟨w, hw, hwy⟩ := not_le_iff_exists_mem_notMem.1 hker
   have hwy₀ : polar Q₀ w y₀ = 0 := by rw [← hφ]; exact LinearMap.mem_ker.1 hw
   obtain ⟨α, hα⟩ := surjective_frobenius K 2 (1 + Q₀ w)
   rw [frobenius_def] at hα

@@ -85,7 +85,7 @@ theorem pow_eq_one_of_powFixes {L : Table} {g : G} (hL : Rep n L g) {Q : Array �
   obtain ⟨hs, he⟩ := repeat_apT hL Q hQ e
   unfold powFixes tupleEq at h
   simp only [Bool.and_eq_true, beq_iff_eq] at h
-  have := (allIn_eq_true.1 h.2) t (Nat.zero_le _) ht
+  have := (KS.PK.mth_allIn_iff.1 h.2) t (Nat.zero_le _) ht
   rw [beq_iff_eq, he t ht] at this
   exact this
 
@@ -231,19 +231,19 @@ theorem levelChainOK_parts (h : levelChainOK n letters starts ords base Q qb tre
   unfold levelChainOK at h
   simp only [Bool.and_eq_true, beq_iff_eq, and_assoc] at h
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13⟩ := h
-  refine ⟨h1, fun j hj => (allIn_eq_true.1 h2) j (Nat.zero_le _) hj, h3,
-    fun i hi => by simpa using (allIn_eq_true.1 h4) i (Nat.zero_le _) hi, h5, h6,
-    fun t ht => by simpa using (allIn_eq_true.1 h7) t (Nat.zero_le _) ht,
-    fun i hi => by simpa using (allIn_eq_true.1 h8) i (Nat.zero_le _) hi,
-    fun i hi => (allIn_eq_true.1 h9) i (Nat.zero_le _) hi, ?_, h11, ?_, ?_⟩
+  refine ⟨h1, fun j hj => (KS.PK.mth_allIn_iff.1 h2) j (Nat.zero_le _) hj, h3,
+    fun i hi => by simpa using (KS.PK.mth_allIn_iff.1 h4) i (Nat.zero_le _) hi, h5, h6,
+    fun t ht => by simpa using (KS.PK.mth_allIn_iff.1 h7) t (Nat.zero_le _) ht,
+    fun i hi => by simpa using (KS.PK.mth_allIn_iff.1 h8) i (Nat.zero_le _) hi,
+    fun i hi => (KS.PK.mth_allIn_iff.1 h9) i (Nat.zero_le _) hi, ?_, h11, ?_, ?_⟩
   · intro i hi1 hi j hj1 hj2
-    have := (allIn_eq_true.1 ((allIn_eq_true.1 h10) i hi1 hi)) j hj1 hj2
+    have := (KS.PK.mth_allIn_iff.1 ((KS.PK.mth_allIn_iff.1 h10) i hi1 hi)) j hj1 hj2
     simpa using this
   · intro j hj
-    have := (allIn_eq_true.1 h12) j (Nat.zero_le _) hj
+    have := (KS.PK.mth_allIn_iff.1 h12) j (Nat.zero_le _) hj
     simpa using this
   · intro i hi j hj1 hj2 k hk
-    have := (allIn_eq_true.1 ((allIn_eq_true.1 h13) i (Nat.zero_le _) hi)) j hj1 hj2
+    have := (KS.PK.mth_allIn_iff.1 ((KS.PK.mth_allIn_iff.1 h13) i (Nat.zero_le _) hi)) j hj1 hj2
     exact parAll_eq_true this k hk
 
 theorem levelChain_facts [Finite G] (hrep : ∀ j < letters.size / 2, Rep n letters[2 * j]! (gs j))
@@ -382,7 +382,7 @@ theorem levelChain_facts [Finite G] (hrep : ∀ j < letters.size / 2, Rep n lett
           rw [iterAp_eq hrs x.isLt e', smul_val_eq_idx]
         unfold cycleSkip at hskip
         simp only [Bool.and_eq_true, decide_eq_true_eq] at hskip
-        have hz := (allIn_eq_true.1 hskip.2) e (by omega) hed
+        have hz := (KS.PK.mth_allIn_iff.1 hskip.2) e (by omega) hed
         simp only [Bool.and_eq_true, bne_iff_ne, ne_eq, Bool.or_eq_true, decide_eq_true_eq] at hz
         rw [hiter e] at hz
         obtain ⟨hzx, hzc⟩ := hz
@@ -403,7 +403,7 @@ theorem levelChain_facts [Finite G] (hrep : ∀ j < letters.size / 2, Rep n lett
             unfold cycleSkip at h1'
             simp only [Bool.and_eq_true, decide_eq_true_eq] at h1'
             have h1 := h1'
-            have hw := (allIn_eq_true.1 h1.2) (d - e) (by omega) (by omega)
+            have hw := (KS.PK.mth_allIn_iff.1 h1.2) (d - e) (by omega) (by omega)
             simp only [Bool.and_eq_true, bne_iff_ne, ne_eq, Bool.or_eq_true,
               decide_eq_true_eq] at hw
             have hback : iterAp letters[2 * j]! (d - e) z.val = x.val := by

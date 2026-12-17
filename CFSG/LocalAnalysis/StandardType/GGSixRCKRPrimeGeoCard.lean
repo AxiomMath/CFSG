@@ -4,26 +4,13 @@ public import CFSG.LocalAnalysis.StandardType.ClassicalPosition.Defs
 public import Mathlib.LinearAlgebra.LinearIndependent.Defs
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 public import Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
 namespace CFSG.StandardType.RCKRP
 
 open CFSG.StandardType.ClassicalPosition
-
-private theorem rckRPgc_one_add_smul_mul {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    {N : Matrix ι ι F} (hN : N * N = 0) (a b : F) :
-    (1 + a • N) * (1 + b • N) = 1 + (a + b) • N := by
-  have h : (a • N) * (b • N) = 0 := by
-    rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul, hN, smul_zero]
-  have hmain : (1 + a • N) * (1 + b • N) =
-      (1 + a • N) + (b • N + (a • N) * (b • N)) := by
-    rw [Matrix.mul_add, Matrix.mul_one, Matrix.add_mul, Matrix.one_mul]
-  calc (1 + a • N) * (1 + b • N)
-      = (1 + a • N) + (b • N + (a • N) * (b • N)) := hmain
-    _ = (1 + a • N) + b • N := by rw [h, add_zero]
-    _ = 1 + (a • N + b • N) := by rw [add_assoc]
-    _ = 1 + (a + b) • N := by rw [add_smul]
 
 private theorem rckRPgc_one_add_smul_mul_neg {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
     {N : Matrix ι ι F} (hN : N * N = 0) (c : F) :

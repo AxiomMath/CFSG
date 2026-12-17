@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBOrthRestTailRot
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -18,38 +20,10 @@ section Prod
 
 variable {G H : Type*} [Group G] [Group H]
 
-theorem isElemAbelian_prod {p : ℕ} {A : Subgroup G} {B : Subgroup H} (hA : IsElemAbelian p A)
-    (hB : IsElemAbelian p B) : IsElemAbelian p (A.prod B) := by
-  refine ⟨⟨⟨fun x y => Subtype.ext ?_⟩⟩, fun x hx => ?_⟩
-  · have hx := Subgroup.mem_prod.mp x.2
-    have hy := Subgroup.mem_prod.mp y.2
-    exact Prod.ext (TableB.IsElemAbelian.comm hA hx.1 hy.1)
-      (TableB.IsElemAbelian.comm hB hx.2 hy.2)
-  · have hx' := Subgroup.mem_prod.mp hx
-    exact Prod.ext (hA.2 _ hx'.1) (hB.2 _ hx'.2)
-
-theorem card_prod_subgroup (A : Subgroup G) (B : Subgroup H) :
-    Nat.card (A.prod B) = Nat.card A * Nat.card B := by
-  rw [Nat.card_congr (Subgroup.prodEquiv A B).toEquiv, Nat.card_prod]
-
 theorem isElemAbelian_bot' {p : ℕ} : IsElemAbelian p (⊥ : Subgroup G) :=
   ⟨⟨⟨fun a b => Subtype.ext (by
     rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.mem_bot.mp a.2, Subgroup.mem_bot.mp b.2])⟩⟩,
     fun x hx => by rw [Subgroup.mem_bot.mp hx, one_pow]⟩
-
-theorem zpow_conj_of_conj_inv {M σ : G} (hσ : σ * M * σ⁻¹ = M⁻¹) {x : G}
-    (hx : x ∈ Subgroup.zpowers M) : σ * x * σ⁻¹ = x⁻¹ := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  rw [← conj_zpow, hσ, _root_.inv_zpow]
-
-theorem pow_eq_one_of_mem_zpowers' {M : G} {p : ℕ} (hMp : M ^ p = 1) {x : G}
-    (hx : x ∈ Subgroup.zpowers M) : x ^ p = 1 := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  rw [← zpow_natCast, ← _root_.zpow_mul, mul_comm, _root_.zpow_mul, zpow_natCast, hMp,
-    _root_.one_zpow]
-
-theorem isElemAbelian_zpowers' {M : G} {p : ℕ} (hMp : M ^ p = 1) :
-    IsElemAbelian p (Subgroup.zpowers M) := CFSG.Open.isElemAbelian_zpowers hMp
 
 end Prod
 
@@ -70,13 +44,13 @@ theorem blkTorus_le_suppSub (B : HypBlock Q)
 
 theorem card_blkTorus (B : HypBlock Q) (H₁ H₂ : Subgroup (Matrix.SpecialLinearGroup (Fin 2) K)) :
     Nat.card (blkTorus B H₁ H₂) = Nat.card H₁ * Nat.card H₂ := by
-  rw [blkTorus, Subgroup.card_map_of_injective B.blkGL_injective, card_prod_subgroup]
+  rw [blkTorus, Subgroup.card_map_of_injective B.blkGL_injective, card_subgroup_prod]
 
 omit [CharP K 2] in
 theorem isElemAbelian_blkTorus {p : ℕ} (B : HypBlock Q)
     {H₁ H₂ : Subgroup (Matrix.SpecialLinearGroup (Fin 2) K)} (h₁ : IsElemAbelian p H₁)
     (h₂ : IsElemAbelian p H₂) : IsElemAbelian p (blkTorus B H₁ H₂) :=
-  TableB.isElemAbelian_map (isElemAbelian_prod h₁ h₂) _
+  TableB.isElemAbelian_map (ASVolI.burnsideTA12_isElemAbelian_prod h₁ h₂) _
 
 theorem blkTorus_le_omega {p : ℕ} (hp : Odd p) {M σ : Matrix.SpecialLinearGroup (Fin 2) K}
     (hMp : M ^ p = 1) (hσ : σ * M * σ⁻¹ = M⁻¹) (B : HypBlock Q)
@@ -183,8 +157,8 @@ theorem isElemAbelian_fullTorus {p : ℕ} {M : Matrix.SpecialLinearGroup (Fin 2)
     (hMp : M ^ p = 1) (o : ℕ) :
     ∀ (k : ℕ) (h : o + 2 * k ≤ m), IsElemAbelian p (fullTorus F M o k h)
   | 0, _ => isElemAbelian_bot'
-  | k + 1, _ => TableB.isElemAbelian_sup (isElemAbelian_fullTorus hMp o k _)
-      (isElemAbelian_blkTorus _ (isElemAbelian_zpowers' hMp) (isElemAbelian_zpowers' hMp))
+  | k + 1, _ => HardMathSupport.Solomon.LocalBalance.Lemma513Ns.isElemAbelian_sup_comm (isElemAbelian_fullTorus hMp o k _)
+      (isElemAbelian_blkTorus _ (SectionRank.QTK.isElemAbelian_zpowers hMp) (SectionRank.QTK.isElemAbelian_zpowers hMp))
       fun _ ha _ hc => commute_of_mem_suppSub (fullTorus_succ_disjoint F o k _ rfl rfl)
         (fullTorus_le_suppSub F M o k _ ha) (blkTorus_le_suppSub _ _ _ hc)
 
@@ -393,25 +367,6 @@ theorem le_normalizer_eichSub {s t : ι} (hst : IsHypCoord Q s t) {S T : Set ι}
   have hh' := Subgroup.inv_mem H hh
   have := conj_mem_eichSub hst hs ht (hHT hh') (TableBOrth.isometry_of_mem_orthGroup (hHQ hh'))
     (hHS _ hh') hg
-  convert this using 1
-  group
-
-theorem le_normalizer_inf {G : Type*} [Group G] {A B H : Subgroup G}
-    (hA : H ≤ Subgroup.normalizer (A : Set G)) (hB : H ≤ Subgroup.normalizer (B : Set G)) :
-    H ≤ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  intro h hh
-  rw [Subgroup.mem_normalizer_iff]
-  intro g
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, (Subgroup.mem_normalizer_iff.mp (hA hh) g),
-    (Subgroup.mem_normalizer_iff.mp (hB hh) g)]
-
-theorem le_normalizer_self {G : Type*} [Group G] (A : Subgroup G) :
-    A ≤ Subgroup.normalizer (A : Set G) := by
-  intro h hh
-  rw [Subgroup.mem_normalizer_iff]
-  intro g
-  refine ⟨fun hg => A.mul_mem (A.mul_mem hh hg) (A.inv_mem hh), fun hg => ?_⟩
-  have := A.mul_mem (A.mul_mem (A.inv_mem hh) hg) hh
   convert this using 1
   group
 

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Fusion1.NotConj
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Fusion3.Class
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Vert
+import CFSG.Shared.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Classes
 
 public section
 
@@ -15,7 +16,7 @@ theorem fusion3_of_fusion2 (hI : TwoHSInterface) {G : Type} [Group G] [Finite G]
     Fusion3Facts a z := by
   have hF1a : Fusion1Facts a z := hF1.self
   have hF2a : Fusion2Facts a z := hF2.self
-  have hne : ¬ IsConj a z := not_isConj_of_isF5Type hI h
+  have hne : ¬ IsConj a z := not_isConj_of_isF5Type' hI h
   have clash : ∀ {x : G}, IsConj a x → IsConj z x → False :=
     fun hax hzx => hne (hax.trans hzx.symm)
   refine ⟨?_, ?_, ?_, ?_⟩

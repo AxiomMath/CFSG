@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma15422Sym
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma15422Nine
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
 
 public section
 
@@ -15,26 +17,6 @@ section Residual
 
 variable {H : Type*} [Group H] [Finite H]
 
-theorem isPGroup_two_of_forall_odd {C : Subgroup H} (h : ∀ y ∈ C, Odd (orderOf y) → y = 1) :
-    IsPGroup 2 C := by
-  apply IsPGroup.of_card (n := (Nat.card C).primeFactorsList.length)
-  apply Nat.eq_prime_pow_of_unique_prime_dvd Nat.card_pos.ne'
-  intro q hq hdvd
-  by_contra hne
-  have : Fact q.Prime := ⟨hq⟩
-  obtain ⟨y, hy⟩ := exists_prime_orderOf_dvd_card' q hdvd
-  have hyodd : Odd (orderOf (y : H)) := by
-    rw [Subgroup.orderOf_coe, hy]
-    exact hq.odd_of_ne_two hne
-  have hy1 : (y : H) = 1 := h y y.2 hyodd
-  have horder : orderOf y = 1 := by
-    rw [← Subgroup.orderOf_coe y, hy1, orderOf_one]
-  exact hq.ne_one (hy.symm.trans horder)
-
-omit [Finite H] in
-theorem oTwoUpper_top_normal : (oTwoUpper (⊤ : Subgroup H)).Normal :=
-  Subgroup.normalizer_eq_top_iff.mp (top_le_iff.mp (le_normalizer_oTwoUpper ⊤))
-
 theorem isPGroup_quotient_of_oTwoUpper_le {K : Subgroup H} [K.Normal]
     (hK : oTwoUpper (⊤ : Subgroup H) ≤ K) : IsPGroup 2 (H ⧸ K) := by
   intro q
@@ -45,7 +27,7 @@ theorem isPGroup_quotient_of_oTwoUpper_le {K : Subgroup H} [K.Normal]
 theorem le_oTwoUpper_of_perfect {K : Subgroup H} (hK : ⁅K, K⁆ = K) :
     K ≤ oTwoUpper (⊤ : Subgroup H) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : (oTwoUpper (⊤ : Subgroup H)).Normal := oTwoUpper_top_normal
+  have : (oTwoUpper (⊤ : Subgroup H)).Normal := H13.L32A.normal_oTwoUpper_top
   set R := oTwoUpper (⊤ : Subgroup H)
   have hP : IsPGroup 2 (H ⧸ R) := isPGroup_quotient_of_oTwoUpper_le le_rfl
   have : Group.IsNilpotent (H ⧸ R) := hP.isNilpotent

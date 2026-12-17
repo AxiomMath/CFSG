@@ -73,7 +73,7 @@ theorem mem_Eg_of_comm (hM : MatFacts) (hF : J4Facts) {A : Subgroup J} (hAE : A 
 theorem center_le_Eg (hM : MatFacts) (hF : J4Facts) {S₁ : Subgroup J} (hS₁ : S₁ ≤ P0)
     (hidx : S₁.relIndex P0 ≤ 8) : (Subgroup.center S₁).map S₁.subtype ≤ Eg uJ 11 := by
   rintro _ ⟨c, hc, rfl⟩
-  have : Finite J := Nat.finite_of_card_ne_zero (by rw [card_J hF]; norm_num)
+  have : Finite J := Nat.finite_of_card_ne_zero (by rw [J4Facts.cardJ hF]; norm_num)
   have hne : S₁.relIndex P0 ≠ 0 := fun h => by
     have h3 := Subgroup.relIndex_mul_card (H := S₁) (K := P0)
     rw [h, zero_mul, card_P0 hM hF] at h3

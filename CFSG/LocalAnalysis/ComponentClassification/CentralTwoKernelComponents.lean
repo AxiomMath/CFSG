@@ -14,6 +14,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.OddKernel
 public import CFSG.LocalAnalysis.ComponentClassification.OddKernelTwoComponents
 public import CFSG.LocalAnalysis.ComponentClassification.CentralExtensions
 public import CFSG.LocalAnalysis.ComponentClassification.CentralTwoKernel
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -56,8 +57,8 @@ theorem image {G H : Type*} [Group G] [Finite G] [Group H] [Finite H]
       Subgroup.map_top_of_surjective _ hrestriction] at hmap
     exact hmap.symm
   exact (TwoComponentConvention.twoComponent_iff _).mpr
-    ⟨Components.chain_of_mathlib_subnormal
-      ((Components.mathlib_subnormal_of_chain hcomponent.1
+    ⟨IsSubnormal.of_mathlib
+      ((IsSubnormal.mathlib hcomponent.1
         Subgroup.IsSubnormal.top).map hsurjective), hgenerated, hquasisimple⟩
 
 theorem quasisimple_iff {G H : Type*} [Group G] [Finite G] [Group H] [Finite H]
@@ -115,7 +116,7 @@ theorem exists_lift {G H : Type*} [Group G] [Finite G] [Group H] [Finite H]
   have hderivedRestriction : Function.Surjective derivedRestriction := by
     intro element
     have hmem : element ∈ derived.map restriction := by
-      rw [CentralExtensions.derived_map_eq_top restriction hrestriction]
+      rw [derived_map_eq_top restriction hrestriction]
       exact Subgroup.mem_top _
     obtain ⟨lift, hmem, hlift⟩ := Subgroup.mem_map.mp hmem
     exact ⟨⟨lift, hmem⟩, hlift⟩
@@ -141,19 +142,19 @@ theorem exists_lift {G H : Type*} [Group G] [Finite G] [Group H] [Finite H]
         hderivedCentral hderivedTwo)
   have hderivedChain : derived.IsSubnormal :=
     Subgroup.IsSubnormal.step derived ⊤ le_top Subgroup.IsSubnormal.top inferInstance
-  have hpreimageChain := (Components.mathlib_subnormal_of_chain hcomponent.1
+  have hpreimageChain := (IsSubnormal.mathlib hcomponent.1
     Subgroup.IsSubnormal.top).comap quotient
   let lift := derived.map preimage.subtype
   let equivalence : derived ≃* lift :=
     derived.equivMapOfInjective preimage.subtype preimage.subtype_injective
   have hliftChain : IsSubnormal lift ⊤ :=
-    Components.chain_of_mathlib_subnormal (hderivedChain.trans' hpreimageChain)
+    IsSubnormal.of_mathlib (hderivedChain.trans' hpreimageChain)
   have hliftGenerated : TwoResidual.subgroup lift = ⊤ := by
     have hmap := TwoResidual.image_of_surjective equivalence.toMonoidHom equivalence.surjective
     rw [hderivedGenerated, Subgroup.map_top_of_surjective _ equivalence.surjective] at hmap
     exact hmap.symm
   have hliftQuasisimple : IsQuasisimple (lift ⧸ componentClassificationOddCore lift) :=
-    Components.quasisimple_of_equiv
+    Open.IsQuasisimple.of_mulEquiv
       (OddKernel.coreQuotientEquiv equivalence.toMonoidHom equivalence.surjective
         (by rw [(MonoidHom.ker_eq_bot_iff _).mpr equivalence.injective]; simp)).symm
       hderivedQuasisimple

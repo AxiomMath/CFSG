@@ -2,6 +2,15 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34Lem519
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34InputsFin
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Adapters.LieModelSmallOrders
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -19,7 +28,7 @@ theorem IsNatModCh5.inf_centralizer_eq_bot [Finite G] (h : IsNatModCh5 L W n) :
   have hLN : L ≤ Subgroup.normalizer
       ((W ⊓ Subgroup.centralizer (L : Set G) : Subgroup G) : Set G) := by
     intro g hg
-    apply mem_normalizer_of_forall_conj_mem'
+    apply mem_normalizer_of_forall_conj_mem
     intro x hx
     refine ⟨(Subgroup.mem_normalizer_iff.mp (h.1 hg) x).mp hx.1, ?_⟩
     rw [Subgroup.mem_centralizer_iff.mp hx.2 g hg, mul_assoc, mul_inv_cancel, mul_one]
@@ -53,7 +62,7 @@ theorem inf_centralizer_le_T (h : Hyp5_0_1 G T M L n) {W : Subgroup G}
     obtain ⟨l, hl, t, ht, rfl⟩ := Set.mem_mul.mp hx'
     obtain ⟨j, hj⟩ := h.sylow.1 ⟨t, ht⟩
     have htj : t ^ 2 ^ j = 1 := by simpa using congrArg Subtype.val hj
-    obtain ⟨l', hl', he⟩ := pow_mul_mem_of_mem_normalizer hl (h.T_le_normalizer ht) (2 ^ j)
+    obtain ⟨l', hl', he⟩ := exists_pow_eq_mul hl (h.T_le_normalizer ht) (2 ^ j)
     rw [htj, mul_one] at he
     have hmem : (l * t) ^ 2 ^ j ∈ pCoreOf 2 L := by
       refine hC ⟨?_, Subgroup.pow_mem _ hxC _⟩
@@ -75,7 +84,7 @@ theorem conjClosure_sup_eq (h : Hyp5_0_1 G T M L n) :
   have hg' : g ∈ (L : Set G) * (T : Set G) := by rw [← hset]; exact hg
   obtain ⟨l, hl, t, ht, rfl⟩ := Set.mem_mul.mp hg'
   have hty : t * y * t⁻¹ = y := by
-    rw [Subgroup.mem_centralizer_iff.mp (quasithinOmegaOneCenter_le_inf T hy).2 t ht, mul_assoc,
+    rw [Subgroup.mem_centralizer_iff.mp (SzF53B2.B2Base.zb_le_S T hy).2 t ht, mul_assoc,
       mul_inv_cancel, mul_one]
   have e : l * t * y * (l * t)⁻¹ = l * (t * y * t⁻¹) * l⁻¹ := by group
   rw [e, hty]
@@ -94,7 +103,7 @@ theorem le_normalizer_of_isNatModCh5 {L T V₁ : Subgroup G} {k : ℕ} (hV₁ : 
     intro t ht
     have hLJ : L ≤ Subgroup.normalizer ((conjSub t V₁ ⊓ V₁ : Subgroup G) : Set G) := by
       intro l hl
-      apply mem_normalizer_of_forall_conj_mem'
+      apply mem_normalizer_of_forall_conj_mem
       intro x hx
       refine Subgroup.mem_inf.mpr ⟨?_, (Subgroup.mem_normalizer_iff.mp (hV₁.1 hl) x).mp hx.2⟩
       rw [mem_conjSub]
@@ -121,33 +130,11 @@ theorem le_normalizer_of_isNatModCh5 {L T V₁ : Subgroup G} {k : ℕ} (hV₁ : 
       exact hz1 hzJ
     · exact he.symm.le.trans inf_le_left
   intro t ht
-  apply mem_normalizer_of_forall_conj_mem'
+  apply mem_normalizer_of_forall_conj_mem
   intro x hx
   have h1 := key t⁻¹ (T.inv_mem ht) hx
   rw [mem_conjSub, inv_inv] at h1
   exact h1
-
-theorem isPerfect_of_isSimpleGroup_of_center_eq_bot {Q : Type*} [Group Q] [IsSimpleGroup Q]
-    (hZ : Subgroup.center Q = ⊥) : Group.IsPerfect Q := by
-  rw [Group.isPerfect_def]
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator Q) with hb | ht
-  · exfalso
-    have hc : Subgroup.center Q = ⊤ := by
-      rw [eq_top_iff]
-      intro x _
-      rw [Subgroup.mem_center_iff]
-      intro y
-      have hmem : ⁅y, x⁆ ∈ commutator Q :=
-        Subgroup.commutator_mem_commutator (Subgroup.mem_top y) (Subgroup.mem_top x)
-      rw [hb, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hmem
-      exact hmem
-    rw [hc] at hZ
-    obtain ⟨a, b, hab⟩ := exists_pair_ne Q
-    have ha : a ∈ (⊤ : Subgroup Q) := Subgroup.mem_top a
-    have hb' : b ∈ (⊤ : Subgroup Q) := Subgroup.mem_top b
-    rw [hZ, Subgroup.mem_bot] at ha hb'
-    exact hab (ha.trans hb'.symm)
-  · exact ht
 
 end Fixed
 
@@ -164,13 +151,13 @@ theorem center_K_eq_bot
     : Subgroup.center (O2Q (oTwoUpper H)) = ⊥ := by
   have := h.isSimple_K
   refine center_eq_bot_of_isSimpleGroup_of_not_prime ?_
-  rw [card_of_lieModel_L34 h.l34]
+  rw [LieModel.card_psl_three_four h.l34]
   norm_num
 
 theorem isQuasisimple_K
     : CFSG.IsQuasisimple (↥(oTwoUpper H) ⧸ CFSG.pCore 2 ↥(oTwoUpper H)) := by
   have := h.isSimple_K
-  have := isPerfect_of_isSimpleGroup_of_center_eq_bot h.center_K_eq_bot
+  have := isPerfect_of_center_eq_bot h.center_K_eq_bot
   exact isQuasisimple_of_isSimpleGroup_of_isPerfect
 
 theorem conjClosure_K_eq : conjClosure (oTwoUpper H) T = oTwoUpper H := by
@@ -194,8 +181,8 @@ theorem exists_isZ1Choice
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hh := h.hyp.toHyp5_0_1
   obtain ⟨hD₃M, -⟩ := h520 G T M L V H B D n h.hyp h.notation59 h.module h.l34 hnot D₃ hD₃ h3
-  obtain ⟨d, hdD₃, hd1⟩ := exists_ne_one_of_card_prime Nat.prime_three h3
-  have hd3 := pow_three_of_mem_of_card_three h3 hdD₃
+  obtain ⟨d, hdD₃, hd1⟩ := LocalAnalysis.UniquenessCase.PartOne.Section8.R8105.exists_ne_one_of_card_prime Nat.prime_three h3
+  have hd3 := LocalAnalysis.AGL81TheoremCD.Section8.P812Hyp.pow_three_of_mem_card_three h3 hdD₃
   have hord : orderOf d = 3 := orderOf_eq_prime hd3 hd1
   have hdBorel : d ∈ borelL T L := h.notation59.2.1.1 (hD₃ hdD₃)
   have hdL : d ∈ L := hdBorel.1
@@ -241,7 +228,7 @@ theorem exists_isZ1Choice
   have hZsub : ∀ x ∈ VZ, x ∈ Subgroup.centralizer (T : Set G) → x ∈ quasithinOmegaOneCenter T :=
     fun x hx hxC => mem_quasithinOmegaOneCenter_iff.mpr ⟨hVZT hx, hxC, hVZel.2 x hx⟩
   have hZC : quasithinOmegaOneCenter T ≤ Subgroup.centralizer (T : Set G) :=
-    (quasithinOmegaOneCenter_le_inf T).trans inf_le_right
+    (SzF53B2.B2Base.zb_le_S T).trans inf_le_right
   have hnotZ : ¬ Concl5_1_14_four T L VZ B D n := by
     rintro ⟨-, -, hDB⟩
     apply hD₃M
@@ -305,7 +292,7 @@ theorem exists_isZ1Choice
       rw [e]
       exact VZ.mul_mem hv this
     have hTW : T ≤ Subgroup.normalizer (W : Set G) :=
-      le_normalizer_commutator_of hTVZ hh.T_le_normalizer
+      A5.le_normalizer_commutator hTVZ hh.T_le_normalizer
     have hZW : quasithinOmegaOneCenter T ≤ W := by
       intro z hz
       have hzVZ := hZVZ hz

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneX10Typed
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81X10RecConf
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofOddPSL
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
 
 public noncomputable section
 
@@ -45,14 +46,14 @@ theorem NoPSp4Odd.of_mulEquiv {p : ℕ} {L M : Type} [Group L] [Group M] (e : L 
   have hc : Nat.card (center M) = Nat.card (center L) :=
     (Nat.card_congr ((MulEquiv.subgroupCongr (Subgroup.map_center_eq e)).symm.trans
       ((center L).equivMapOfInjective e.toMonoidHom e.injective).symm).toEquiv)
-  exact h f h5 (hc ▸ hodd) (LieType.CurtisTits.lieModel_of_mulEquiv
+  exact h f h5 (hc ▸ hodd) (LieModel.of_mulEquiv
     (QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)) hL)
 
 theorem odd_card_center_of_surjective {C K : Type} [Group C] [Group K] (hq : IsQuasisimple C)
     (φ : C →* K) (hφ : Function.Surjective φ) (hker : φ.ker ≤ center C)
     (hodd : Odd (Nat.card (center C))) : Odd (Nat.card (center K)) := by
   have : Group.IsPerfect C := hq.1
-  have hcomap := Quasisimple.center_comap_of_central_kernel φ hφ hker
+  have hcomap := comap_center_eq_center φ hφ hker
   have hmap : center K = (center C).map φ := by
     rw [← hcomap, Subgroup.map_comap_eq_self_of_surjective hφ]
   rw [hmap]
@@ -66,7 +67,7 @@ theorem odd_card_center_of_surjective {C K : Type} [Group C] [Group K] (hq : IsQ
     intro f h5 hodd hC
     obtain ⟨e⟩ := LocalAnalysis.ComponentInitial.center_quotient_equiv_of_surjective hq φ hφ hker
     exact h f h5 (odd_card_center_of_surjective hq φ hφ hker hodd)
-      (LieType.CurtisTits.lieModel_of_mulEquiv e hC)
+      (LieModel.of_mulEquiv e hC)
 
 theorem four_dvd_card_of_psp4 (hO : LieOrderFormulasInput) {X : Type} [Group X] {p f : ℕ}
     (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) (hX : LieModel X .PSp 2 p f) :
@@ -91,7 +92,7 @@ theorem center_eq_pPrimeCore_of_odd (hO : LieOrderFormulasInput) {K : Type} [Gro
     (hodd : Odd (Nat.card (center K))) (hm : LieModel (K ⧸ center K) .PSp 2 p f) :
     center K = pPrimeCore 2 K := by
   refine le_antisymm (le_sSup ⟨inferInstance, Nat.coprime_two_left.2 hodd⟩) ?_
-  rcases LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hq (pPrimeCore 2 K) with h | h
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hq (pPrimeCore 2 K) with h | h
   · exact h
   · exfalso
     have hcop := pPrimeCore_coprime_card (p := 2) (G := K)
@@ -119,9 +120,9 @@ theorem noPSp4Odd_of_rowLin (hO : LieOrderFormulasInput) (hLin : GSThmB.CF81X10R
     exact absurd hα (by norm_num)
   have hZ := center_eq_pPrimeCore_of_odd hO hKc.1 hp hp2 hf' hodd hKm
   have hKO : LieModel (↥Kc ⧸ pPrimeCore 2 ↥Kc) .PSp 2 p f' :=
-    LieType.CurtisTits.lieModel_of_mulEquiv (QuotientGroup.quotientMulEquivOfEq hZ) hKm
+    LieModel.of_mulEquiv (QuotientGroup.quotientMulEquivOfEq hZ) hKm
   rcases (hLin J τ n p f f' hp hp2 hτ hadm hm hf' h5 α hαα hα1 Kc
-    (isPComponent_two_of_isComponent hKc)).1 hKO with ⟨rfl, -⟩ | rfl
+    (GH74.E2.isPComponent_two_of_component hKc)).1 hKO with ⟨rfl, -⟩ | rfl
   · exact hn4 rfl
   · exact hn5 rfl
 

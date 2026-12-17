@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec11.Item1120V1Data
 public import CFSG.RankThree.PartTwo.Sec11.Item1119ResProofU
 public import CFSG.RankThree.PartTwo.Sec11.Item1117StepsProofCube
 public import CFSG.RankThree.PartTwo.Sec11.Item1119StepsProofUV1
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -78,7 +79,7 @@ theorem step1120Cube_of (h45 : Sec4.Item4_5) (h117 : Item117) (h118 : Item118) (
   have hgc' : g * c * g⁻¹ ≠ c := by
     intro he
     apply h.g_not_mem
-    refine Sec10.mem_normalizer_zpowers_of_conj_mem ?_
+    refine mem_normalizer_zpowers ?_
     rw [he]
     exact Subgroup.mem_zpowers c
   rcases h119 G A c L a R Y h.toSec11Std d h.inf_eq h.closure_eq with

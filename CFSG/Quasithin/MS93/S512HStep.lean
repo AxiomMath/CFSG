@@ -8,6 +8,9 @@ public import CFSG.Quasithin.MS93.S512FCoord
 public import CFSG.Quasithin.MS93.S512HCoc
 public import CFSG.Quasithin.MS93.S512TSp
 public import CFSG.Quasithin.MS93.S5A56
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -19,24 +22,6 @@ open CFSG.Open hiding StatedSL StatedSp StatedSU StatedOmega StatedQuadMinus Sta
 open scoped commutatorElement Matrix Pointwise
 
 namespace S512H
-
-theorem commutator_sup_le_left {Γ : Type*} [Group Γ] {A B E : Subgroup Γ}
-    (hAB : A ≤ Subgroup.normalizer (B : Set Γ))
-    (hBE : B ≤ Subgroup.centralizer (E : Set Γ)) : ⁅A ⊔ B, E⁆ ≤ ⁅A, E⁆ := by
-  rw [Subgroup.commutator_le]
-  intro w hw e he
-  have hw' : w ∈ ((A : Set Γ) * (B : Set Γ)) := by
-    rw [← Subgroup.coe_mul_of_left_le_normalizer_right A B hAB]
-    exact hw
-  obtain ⟨x, hx, y, hy, rfl⟩ := hw'
-  have hye : y * e = e * y := (Subgroup.mem_centralizer_iff.1 (hBE hy) e he).symm
-  have e1 : ⁅x * y, e⁆ = ⁅x, e⁆ := by
-    rw [commutatorElement_def, commutatorElement_def]
-    calc x * y * e * (x * y)⁻¹ * e⁻¹ = x * (y * e) * y⁻¹ * x⁻¹ * e⁻¹ := by group
-      _ = x * (e * y) * y⁻¹ * x⁻¹ * e⁻¹ := by rw [hye]
-      _ = x * e * x⁻¹ * e⁻¹ := by group
-  rw [e1]
-  exact Subgroup.commutator_mem_commutator hx he
 
 variable {G : Type} [Group G] [Finite G] {M T L : Subgroup G}
   {k : ℕ} {F : Type} [Field F] [Fintype F] {a : ↥M →* ↥(StatedSp 2 F)}
@@ -69,7 +54,7 @@ theorem point_inf_fixSp_eq_bot (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F a)
       rw [map_inv]
       exact inv_mem (hTQ hm)
     have hconj := S5.vIm_map_conj (hTM := h.le) (a := a) m⁻¹ Q
-    rw [map_conj_eq_of_mem_normalizer hn] at hconj
+    rw [LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hn] at hconj
     have he' : (a m)⁻¹ * e * a m ∈ S5.vIm h.le a Q := by
       rw [hconj]
       refine ⟨e, he, ?_⟩
@@ -118,7 +103,7 @@ theorem commutator_mem_zq_baseA (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F a
   obtain ⟨n, hn⟩ := (hst.ge (hZ hz) : z ∈ (puAmalgam h.le).ofA.range)
   subst hn
   rw [puAmalgam.stab_baseA] at hQ
-  obtain ⟨Q₀, -, hQ₀M, rfl⟩ := S5B.exists_eq_imM h.le hQ
+  obtain ⟨Q₀, -, hQ₀M, rfl⟩ := S5.exists_eq_imM h.le hQ
   rw [S5B.vIm_imM h.le] at hpQ
   have hna : a n ∈ MSP.xPoint p := hZp ⟨n, hz, rfl⟩
   have hc : ⁅(n : G), (m : G)⁆ ∈ Subgroup.centralizer (Q₀ : Set G) := by
@@ -138,9 +123,9 @@ theorem commutator_mem_zq_baseA (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F a
 theorem mem_sup_pCoreOf_of_ker (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F a) {m : ↥M}
     (hm : a m = 1) : (m : G) ∈ L ⊔ pCoreOf 2 M := by
   set N := L ⊔ pCoreOf 2 M with hN
-  have hNM : N ≤ M := sup_le h.L_le (pCoreOf_le' M)
+  have hNM : N ≤ M := sup_le h.L_le (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M)
   have hNn : M ≤ Subgroup.normalizer (N : Set G) :=
-    le_normalizer_sup h.le_normalizer (le_normalizer_pCoreOf M)
+    A1a.le_normalizer_sup h.le_normalizer (AGLEmbeddingD2.le_normalizer_twoCore M)
   have hNs : (N.subgroupOf M).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hNM).2 hNn
   set φ := QuotientGroup.mk' (N.subgroupOf M)
   have hLn : (L.subgroupOf M).Normal :=
@@ -206,7 +191,7 @@ theorem mem_xFix_of_commute (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F a)
   let H : Subgroup G :=
     { carrier := {m | m ∈ M ∧ ⁅m, r⁆ ∈ N}
       mul_mem' := fun {m₁ m₂} h₁ h₂ => ⟨M.mul_mem h₁.1 h₂.1, by
-        rw [S5.commutatorElement_mul_left']
+        rw [commutatorElement_mul_left']
         exact N.mul_mem ((Subgroup.mem_normalizer_iff.1 (hNn h₁.1) _).1 h₂.2) h₁.2⟩
       one_mem' := ⟨M.one_mem, by
         rw [commutatorElement_one_left]
@@ -223,7 +208,7 @@ theorem mem_xFix_of_commute (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F a)
     rw [← commutatorElement_inv]
     exact (Uq M T L).inv_mem this
   have hOH : pCoreOf 2 M ≤ H := fun o ho => by
-    refine ⟨pCoreOf_le' M ho, ?_⟩
+    refine ⟨LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M ho, ?_⟩
     rw [commutatorElement_eq_one_iff_mul_comm.2 (S5.commute_of_mem_pCoreOf hr ho)]
     exact N.one_mem
   have hzH : z ∈ H := by
@@ -305,7 +290,7 @@ theorem commutator_uSub_le_of_relIndex (h : PUHyp M T L) (hd : S5.IsSp4Data M T 
   have hLn : (L.subgroupOf M).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer h.L_le).2 h.le_normalizer
   have hUM : Uq M T L ≤ M := Uq_le h.L_le
-  obtain ⟨g, rfl⟩ := exists_smul_eq_of_isMVtx _ (isMVtx_baseA _) hδ
+  obtain ⟨g, rfl⟩ := exists_smul_eq_of_isMVtx _ (PU.isMVtx_baseA _) hδ
   obtain ⟨E₀, hE₀M, rfl⟩ := S5B.exists_eq_map_imM h.le g hE
   obtain ⟨E₁, hE₁M, rfl⟩ := S5B.exists_eq_map_imM h.le g (hE'E.trans hE)
   have hE₁E₀ : E₁ ≤ E₀ := (imM_le_imM_iff h.le hE₁M).1 ((map_conj_le_map_conj_iff g).1 hE'E)
@@ -323,7 +308,7 @@ theorem commutator_uSub_le_of_relIndex (h : PUHyp M T L) (hd : S5.IsSp4Data M T 
       (imM h.le (Uq M T L)).map (MulAut.conj g).toMonoidHom := by
     rw [S5B.uSub_smul h.le hLn, S5B.uSub_baseA h]
   rw [hU, ← Subgroup.map_commutator, ← Subgroup.map_commutator,
-    ← S33.imM_commutator h.le hUM hE₀M, ← S33.imM_commutator h.le hUM hE₁M]
+    ← imM_commutator h.le hUM hE₀M, ← imM_commutator h.le hUM hE₁M]
   exact Subgroup.map_mono (imM_mono h.le key)
 
 end S512H

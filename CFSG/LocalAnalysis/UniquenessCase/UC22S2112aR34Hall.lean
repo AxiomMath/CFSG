@@ -62,8 +62,8 @@ theorem uc22s2112r34_exists_rSub_calB1 {T M L B₀ : Subgroup G} (hB₀ : B₀ �
   have hsqB := fun x (hx : x ∈ B₀) => Ctx23L.orderOf_squarefree_of_mem_calB1 hB₀ hx
   obtain ⟨-, hB₀c, D, C, ⟨-, hDcy, hDsq, hDo, hDT, -⟩, -, hCo, hCsyl, hB₀eq, hB₀T, -, -⟩ := hB₀
   have hDC : ∀ x ∈ D, ∀ y ∈ C, x * y = y * x := fun x hx y hy =>
-    congrArg Subtype.val (hB₀c.is_comm.comm ⟨x, hB₀eq ▸ mem_sup_left hx⟩
-      ⟨y, hB₀eq ▸ mem_sup_right hy⟩)
+    congrArg Subtype.val (hB₀c.is_comm.comm ⟨x, hB₀eq ▸ Subgroup.mem_sup_left hx⟩
+      ⟨y, hB₀eq ▸ Subgroup.mem_sup_right hy⟩)
   have hprod := (CFSG.GroupTheory.card_sup_mul_card_inf_of_commute D C hDC).1
   rw [← hB₀eq] at hprod
   have hB₀dvd : Nat.card B₀ ∣ Nat.card D * Nat.card C := Dvd.intro _ hprod

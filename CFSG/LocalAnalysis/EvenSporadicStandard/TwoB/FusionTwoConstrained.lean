@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoB.ClaimA
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -9,58 +10,6 @@ namespace CFSG.EvenSporadicStandard.TwoB
 open Subgroup CFSG.EvenSporadicStandard.TwoFi22
 
 variable {G : Type} [Group G]
-
-theorem commute_of_axb_conj [Finite G] {Q B : Subgroup G} {c : G} (hQ : IsPGroup 2 Q)
-    (hB : IsPGroup 2 B) (hcQ : c ∈ normalizer (Q : Set G)) (hBQ : B ≤ normalizer (Q : Set G))
-    (hc : Odd (orderOf c)) (hcB : ∀ b ∈ B, c * b = b * c)
-    (hfix : ∀ q ∈ Q, (∀ b ∈ B, q * b = b * q) → c * q = q * c) :
-    ∀ q ∈ Q, c * q = q * c := by
-  set A := zpowers c with hAdef
-  have hAQ : A ≤ normalizer (Q : Set G) := zpowers_le.mpr hcQ
-  let α : A →* MulAut Q := Q.normalizerMonoidHom.comp (inclusion hAQ)
-  let β : B →* MulAut Q := Q.normalizerMonoidHom.comp (inclusion hBQ)
-  have hα : ∀ (a : A) (q : Q), ((α a q : Q) : G) = (a : G) * q * (a : G)⁻¹ := fun _ _ => rfl
-  have hβ : ∀ (b : B) (q : Q), ((β b q : Q) : G) = (b : G) * q * (b : G)⁻¹ := fun _ _ => rfl
-  have hA2 : ¬ 2 ∣ Nat.card A := by
-    rw [hAdef, Nat.card_zpowers]
-    exact hc.not_two_dvd_nat
-  have hab : ∀ (a : A) (b : B), (a : G) * b = b * a := by
-    rintro ⟨a, ha⟩ ⟨b, hb⟩
-    obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp ha
-    exact (Commute.zpow_left (hcB b hb) k).eq
-  have hcomm : ∀ a b, α a * β b = β b * α a := by
-    intro a b
-    ext q
-    simp only [MulAut.mul_apply]
-    rw [hα, hβ, hβ, hα]
-    calc (a : G) * ((b : G) * q * (b : G)⁻¹) * (a : G)⁻¹
-        = ((a : G) * b) * q * ((a : G) * b)⁻¹ := by group
-      _ = ((b : G) * a) * q * ((b : G) * a)⁻¹ := by rw [hab a b]
-      _ = (b : G) * ((a : G) * q * (a : G)⁻¹) * (b : G)⁻¹ := by group
-  have hfix' : ∀ a r, (∀ b, β b r = r) → α a r = r := by
-    rintro ⟨a, ha⟩ r hr
-    have hrB : ∀ b ∈ B, (r : G) * b = b * r := by
-      intro b hb
-      have h := congrArg Subtype.val (hr ⟨b, hb⟩)
-      rw [hβ] at h
-      calc (r : G) * b = b * r * b⁻¹ * b := by rw [h]
-        _ = b * r := by group
-    have hcr := hfix r r.2 hrB
-    apply Subtype.ext
-    rw [hα]
-    obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp ha
-    have : Commute (c ^ k) (r : G) := Commute.zpow_left hcr k
-    change c ^ k * r * (c ^ k)⁻¹ = r
-    rw [this.eq]
-    group
-  have h := CFSG.GroupTheory.thompson_A_times_B hQ hA2 hB α β hcomm hfix'
-  intro q hq
-  have hq' := congrArg (fun φ : MulAut Q => ((φ ⟨q, hq⟩ : Q) : G)) (h ⟨c, mem_zpowers c⟩)
-  rw [hα] at hq'
-  change c * q * c⁻¹ = ((1 : MulAut Q) ⟨q, hq⟩ : G) at hq'
-  rw [MulAut.one_apply] at hq'
-  calc c * q = c * q * c⁻¹ * c := by group
-    _ = q * c := by rw [hq']
 
 theorem IsTwoConstrained.eq_one_of_odd_orderOf [Finite G] {K : Subgroup G}
     (hK : IsTwoConstrained K) {u : G} (hu : u ∈ K) (hu2 : orderOf u = 2) {ρ : G}
@@ -82,7 +31,7 @@ theorem IsTwoConstrained.eq_one_of_odd_orderOf [Finite G] {K : Subgroup G}
       mem_centralizer_singleton_iff.2 ((hmu'.mul_left hvu').mul_left hmu'.inv_left)⟩
   have hVO : O2In K ⊓ centralizer ({u} : Set G) ≤ O2In (K ⊓ centralizer ({u} : Set G)) :=
     le_O2In hVM hVn (hQ2.to_le inf_le_left)
-  have key := commute_of_axb_conj hQ2 (isPGroup_zpowers_two hu2) (mem_normalizer_O2In hρK)
+  have key := LargeExtraspecial.AS35M.commute_of_thompson_AxB hQ2 (isPGroup_zpowers_of_two hu2) (mem_normalizer_O2In hρK)
     (zpowers_le.2 (mem_normalizer_O2In hu)) hodd
     (fun b hb => by
       obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hb

@@ -127,7 +127,7 @@ theorem isSemisimple_basePointsRepresentation
     apply LinearMap.ext
     intro v
     dsimp only [e]
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, TensorProduct.lid_symm_apply]
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, TensorProduct.lid_symm_apply]
     rw [Comodule.endOfPoint_tmul, one_smul,
       Comodule.endOfPoint_one_tmul_eq_one_tmul_basePointsRepresentation]
 
@@ -436,8 +436,8 @@ theorem torus_semisimpleImage
       (TauCeti.CommHopfAlgCat.imageι f).hom.toAlgHom
       (TauCeti.CommHopfAlgCat.imageι_injective f) hc
   have hsm : smoothCommHopfAlgProperty k Q.obj := smoothCommHopfAlgProperty.image f
-    (smoothCommHopfAlgProperty_of_isAlgClosed_of_isReduced k (_root_.CommHopfAlgCat.of k H))
-  let : IsReduced Q := ((smoothCommHopfAlgProperty_iff_isReduced_of_isAlgClosed k Q.obj).mp hsm)
+    (smoothCommHopfAlgProperty_of_perfectField_of_isReduced k (_root_.CommHopfAlgCat.of k H))
+  let : IsReduced Q := ((smoothCommHopfAlgProperty_iff_isReduced_of_perfectField k Q.obj).mp hsm)
   let : ConnectedSpace (PrimeSpectrum Q) := hQ.connectedSpace
   let : Group.FG (_root_.GroupLike k Q) :=
     TauCeti.GroupLike.fg_of_finiteType_of_groupLikeSetSpan_eq_top k Q

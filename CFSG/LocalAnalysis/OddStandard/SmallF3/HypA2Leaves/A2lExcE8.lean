@@ -131,8 +131,8 @@ theorem a2l_e8_datum_three {K : Type} [Field K] [Finite K] (hK : Nat.card K = 3)
     rw [rootCharKernel_e8BitsE7 hK2, rootSpan_union_pair, ← subsystemGroup_eq_rootSpan]
   have hQmap : (rootGroup (rootOperatorFamily .E8) K hiE8 ⊔
       rootGroup (rootOperatorFamily .E8) K (-hiE8)).map (adjointGroup .E8 K).subtype = Q := by
-    rw [Subgroup.map_sup, map_subtype_rootGroup _ isRoot_hiE8,
-      map_subtype_rootGroup _ (IsRoot.neg isRoot_hiE8)]
+    rw [Subgroup.map_sup, StandardType.LieKnownR2.TriD4.Bridge.tbridge_map_subtype_rootGroup _ isRoot_hiE8,
+      StandardType.LieKnownR2.TriD4.Bridge.tbridge_map_subtype_rootGroup _ (IsRoot.neg isRoot_hiE8)]
   have hcomm' : Commutes (⨆ k, rankOne (adjDatum (rootOperatorFamily .E8) K).rootGroup
       (e8E7Node k)) (rootGroup (rootOperatorFamily .E8) K hiE8 ⊔
         rootGroup (rootOperatorFamily .E8) K (-hiE8)) :=
@@ -169,7 +169,7 @@ theorem a2l_e8_datum_three {K : Type} [Field K] [Finite K] (hK : Nat.card K = 3)
       (a2l_not_inChev2_of_card hC hm ?_)
     have hcard : Nat.card (↥H ⧸ center ↥H) = Open.ordE7 (3 ^ 1) :=
       ClassicalInvolution.card_chevalleyExceptionalModel_of_ne_two (t := .E7) (p := 3) (f := 1)
-        (by norm_num) (GH74.chevalleyExceptionalModel_of_lieModel (by decide) hlieH)
+        (by norm_num) (HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hlieH)
     rw [hcard]
     decide
   exact a2l_datum_of_levi_a5 hK hz2 hz1 hHcomp hTU Ψ' hker' hAT hzA

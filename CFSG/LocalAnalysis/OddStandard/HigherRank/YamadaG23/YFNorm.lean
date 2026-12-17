@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.YFR
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.YFConj
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -13,19 +15,9 @@ open Subgroup CFSG.Open CFSG.OddStandard.HigherRank.G2Three
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G} (s : Setting3 G L)
 
 omit [Finite G] in
-private lemma yfn_comm_inv {l t : G} (h : l * t = t * l) : t * l⁻¹ = l⁻¹ * t := by
-  rw [mul_inv_eq_iff_eq_mul, mul_assoc, ← h]
-  group
-
-omit [Finite G] in
 private lemma yfn_conj_mul_eq {z t l : G} (h : l * t = t * l) :
     l * (z * t) * l⁻¹ = (l * z * l⁻¹) * t := by
-  rw [show l * (z * t) * l⁻¹ = l * z * (t * l⁻¹) by group, yfn_comm_inv h]
-  group
-
-omit [Finite G] in
-private lemma yfn_conj_mul (g a b : G) :
-    (g * a) * b * (g * a)⁻¹ = g * (a * b * a⁻¹) * g⁻¹ := by
+  rw [show l * (z * t) * l⁻¹ = l * z * (t * l⁻¹) by group, sec32a_comm_inv_of_comm h]
   group
 
 theorem s3_inv_arg (hS : HRSetting G L) (hZ : Odd (Nat.card ↥(center ↥L))) (h31 : s.Fact31)
@@ -85,7 +77,7 @@ theorem s3_inv_arg (hS : HRSetting G L) (hZ : Odd (Nat.card ↥(center ↥L))) (
           have h1 : x * u * x⁻¹ = l * (x * s.t * x⁻¹) * l⁻¹ := by
             rw [haeq, hlaeq, hxt]
             exact (yfn_conj_mul_eq (s3_comm_t_of_mem_L s hlL)).symm
-          rw [h1, yfn_conj_mul l x s.t]
+          rw [h1, fzb_conj_mul l x s.t]
         have hgt : (x⁻¹ * l * x) * s.t * (x⁻¹ * l * x)⁻¹ = u := by
           have hkey : u = x⁻¹ * ((l * x) * s.t * (l * x)⁻¹) * x := by
             rw [← hux]

@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch12Sec6Final
 public import CFSG.Quasithin.Vol2.Ch12Sec6L23a
 public import CFSG.Quasithin.Vol2.Ch12Sec6L23d
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeBasicBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -82,14 +84,14 @@ theorem mem_cComp_of_le {K H H₁ : Subgroup G} (hK : K ∈ cComp H₁) (hKH : K
     (hHH₁ : H ≤ H₁) : K ∈ cComp H :=
   ⟨hK.1, hK.2.1, A3.subnormal_of_le_of_le hK.2.2.1 hKH hHH₁, fun J hJK hJ1 hJp hJH =>
     hK.2.2.2 J hJK hJ1 hJp
-      (A3.subnormal_trans (A3.subnormal_of_le_of_le hJH hJK.le hKH) hK.2.2.1)⟩
+      (LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' (A3.subnormal_of_le_of_le hJH hJK.le hKH) hK.2.2.1)⟩
 
 omit [Finite G] [IsMulCommutative ↥V] in
 theorem isQuasisimple_quot_pCoreOf' {K : Subgroup G}
     (hq : CFSG.IsQuasisimple (↥K ⧸ CFSG.pCore 2 ↥K)) :
     CFSG.IsQuasisimple (↥K ⧸ (pCoreOf 2 K).subgroupOf K) := by
   have e : (pCoreOf 2 K).subgroupOf K = CFSG.pCore 2 ↥K := by
-    rw [pCoreOf, map_subtype_subgroupOf']
+    rw [pCoreOf, map_subtype_subgroupOf_eq]
   have key : ∀ (N₁ N₂ : Subgroup ↥K) [N₁.Normal] [N₂.Normal], N₁ = N₂ →
       CFSG.IsQuasisimple (↥K ⧸ N₂) → CFSG.IsQuasisimple (↥K ⧸ N₁) := by
     intro N₁ N₂ _ _ h
@@ -108,7 +110,7 @@ theorem hypF918_of_isHK (h1222 : Stmt12_2_2) (h1224 : Lemma12_6_24) (h1227 : Lem
   have : IsSimpleGroup G := hyp.simple
   have hloc : LocalSQTK G := (qtkeCore_of_cat hyp.nonabelian hyp.qtke).1
   have hTH : T ≤ H₁ := le_sup_right.trans hH₁.1.1
-  have hTs : IsSylowTwoOf T H₁ := isSylowTwoOf_of_quasithinIsSylowTwo hyp.sylow hTH
+  have hTs : IsSylowTwoOf T H₁ := isSylowTwoOf_of_isSylowTwo hyp.sylow hTH
   have hK0 : H₁ ≤ Subgroup.normalizer (conjClosure K T : Set G) :=
     Vol2Native.normal_conjClosure_of_pCoreOf_ne_bot hloc h37 h38 hH₁.1.2 hTs hK
   have hKH : K ≤ conjClosure K T ⊔ (L₁Of L F.V1 ⊔ T) := (le_conjClosure K T).trans le_sup_left

@@ -94,7 +94,7 @@ theorem inf_centralizer_eq_pCoreOf (h37 : Vol2Native.A37ForSQTKCat)
     rintro ⟨y, x, hx, rfl⟩
     exact ⟨⟨x, hx⟩, rfl⟩
   have hker : ψ.ker = CFSG.pCore 2 ↥L := by
-    rw [← subgroupOf_pCoreOf, ← inf_centralizer_eq_pCoreOf h37 h38 h322 hyp]
+    rw [← subgroupOf_pCoreOf_eq, ← inf_centralizer_eq_pCoreOf h37 h38 h322 hyp]
     ext l
     rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf]
     constructor
@@ -105,15 +105,6 @@ theorem inf_centralizer_eq_pCoreOf (h37 : Vol2Native.A37ForSQTKCat)
   (QuotientGroup.quotientKerEquivOfSurjective ψ hψs).symm.trans
     (QuotientGroup.quotientMulEquivOfEq hker)
 
-omit [Finite G] in
-theorem exists_ne_of_isQuasisimple {Q : Type} [Group Q] (hq : CFSG.IsQuasisimple Q) :
-    ∃ a b : Q, a * b ≠ b * a := by
-  obtain ⟨a, b, hab⟩ := hq.2.2
-  obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b
-  refine ⟨a, b, fun h => hab ?_⟩
-  rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, h]
-
 theorem isSimpleGroup_autOn
     (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38ForSQTKCat)
     (h322 : TmpL6_3_2_2_two) (hyp : Ch10.Hyp10 G T L I) :
@@ -122,7 +113,7 @@ theorem isSimpleGroup_autOn
     hyp.fsu.faithful hyp.not_normal
   set e := autOnEquivQuot h37 h38 h322 hyp
   refine ⟨e.isSimpleGroup, ?_⟩
-  obtain ⟨a, b, hab⟩ := exists_ne_of_isQuasisimple hyp.fsu.quasisimple
+  obtain ⟨a, b, hab⟩ := GH74.GLS.C3.Layer1.PumpCalc.exists_noncomm_of_isQuasisimple' hyp.fsu.quasisimple
   refine ⟨e.symm a, e.symm b, fun h => hab ?_⟩
   simpa using congrArg e h
 
@@ -133,7 +124,7 @@ theorem isComponentOf_autOn
   obtain ⟨hs, hnc⟩ := isSimpleGroup_autOn h37 h38 h322 hyp
   exact ⟨A4.autOn_mono ((le_fsuL0 T L).trans le_sup_left),
     A4.autOn_subnormal (isSubnormal_sup (le_fsuL0 T L) (normal_fsuL0 hyp.fsu.maximal.1)),
-    isQuasisimple_of_simple hnc⟩
+    LocalAnalysis.UniquenessCase.UC22.uc22p22a_isQuasisimple_of_simple hnc⟩
 
 theorem thompsonJ_le_T1
     (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38ForSQTKCat)
@@ -182,7 +173,7 @@ theorem thompsonJ_le_T1
   have hUV : fsuUL T L I ≤ fsuVM T L I :=
     Subgroup.le_normalizer_iff_commutator_le_left.mp hLV
   have hUtV : CFSG.conjugate (fsuUL T L I) t ≤ fsuVM T L I := by
-    have h := conjugate_mono hUV t
+    have h := GH74.GLS.C3.Layer1.Back.conjugate_le_conjugate' hUV t
     rwa [conjugate_fsuVM (le_fsuM T L ht)] at h
   have h2' : (CFSG.conjugate (fsuUL T L I) t).subgroupOf (fsuVM T L I) =
       (fsuUL T L I).subgroupOf (fsuVM T L I) := h2

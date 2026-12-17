@@ -16,26 +16,6 @@ open scoped Pointwise commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem list880_of_isAlt_eight {X : Type} [Group X] (h : IsAlt X 8) : F08.List880 X := by
-  unfold F08.List880
-  tauto
-
-theorem list880_of_isAlt_seven {X : Type} [Group X] (h : IsAlt X 7) : F08.List880 X := by
-  unfold F08.List880
-  tauto
-
-theorem list880_of_isA7Z3 {X : Type} [Group X] (h : F08.IsA7Z3 X) : F08.List880 X := by
-  unfold F08.List880
-  tauto
-
-theorem list880_of_isAlt_six {X : Type} [Group X] (h : IsAlt X 6) : F08.List880 X := by
-  unfold F08.List880
-  tauto
-
-theorem list880_of_isA6Z3 {X : Type} [Group X] (h : F08.IsA6Z3 X) : F08.List880 X := by
-  unfold F08.List880
-  tauto
-
 theorem not_isSpor_J2_of_isAlt_six_or_isA6Z3 {X : Type} [Group X]
     (h : IsAlt X 6 ∨ F08.IsA6Z3 X) : ¬ IsSpor X .J2 := by
   intro hJ2

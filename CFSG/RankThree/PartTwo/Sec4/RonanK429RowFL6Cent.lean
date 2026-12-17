@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowFTools
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowFBlock
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowFLin
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowFGF4
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -325,28 +327,19 @@ theorem commutator_mem_rosSL (s : SL(6, ZMod 2))
   rw [hA, commutatorElement_def]
   simp only [Matrix.SpecialLinearGroup.coe_mul]
 
-theorem exists_not_comm_SL4 : ∃ a b : SL(4, ZMod 2), a * b ≠ b * a := by
-  refine ⟨mkSL !![1, 1, 0, 0; 0, 1, 0, 0; 0, 0, 1, 0; 0, 0, 0, 1]
-      !![1, 1, 0, 0; 0, 1, 0, 0; 0, 0, 1, 0; 0, 0, 0, 1] (by decide),
-    mkSL !![1, 0, 0, 0; 0, 1, 1, 0; 0, 0, 1, 0; 0, 0, 0, 1]
-      !![1, 0, 0, 0; 0, 1, 1, 0; 0, 0, 1, 0; 0, 0, 0, 1] (by decide), fun h => ?_⟩
-  have h' := congrArg (fun z : SL(4, ZMod 2) => (z : Matrix (Fin 4) (Fin 4) (ZMod 2))) h
-  simp only [Matrix.SpecialLinearGroup.coe_mul, coe_mkSL] at h'
-  exact absurd h' (by decide)
-
 end L6
 
 theorem L6.good429_r1 (s : SL(6, ZMod 2))
     (hs : (s : Matrix (Fin 6) (Fin 6) (ZMod 2)) = L6.r1M) :
     Good429 (Subgroup.centralizer ({s} : Set SL(6, ZMod 2))) := by
   have : IsSimpleGroup SL(4, ZMod 2) := isSimpleGroup_SL_zmod_two (by norm_num)
-  have : Group.IsPerfect SL(4, ZMod 2) := isPerfect_of_simple L6.exists_not_comm_SL4
+  have : Group.IsPerfect SL(4, ZMod 2) := Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup CFSG.Quasithin.H13.sl_four_zmod_two_nonabelian
   have : IsSimpleGroup L6.iota4.range :=
     (MonoidHom.ofInjective L6.iota4_injective).symm.isSimpleGroup
   have : Group.IsPerfect L6.iota4.range :=
     Group.IsPerfect.ofSurjective (f := L6.iota4.rangeRestrict) L6.iota4.rangeRestrict_surjective
   have hcard : Nat.card L6.iota4.range = 20160 := by
-    rw [← Nat.card_congr (MonoidHom.ofInjective L6.iota4_injective).toEquiv, card_SL4_zmod_two]
+    rw [← Nat.card_congr (MonoidHom.ofInjective L6.iota4_injective).toEquiv, card_SL_four_two]
   have h6 : ∃ g : L6.iota4.range, orderOf g = 6 := by
     obtain ⟨g, hg, -⟩ := CFSG.RankThree.PartTwo.Sec8.Item8ModelProof.exists_orderOf_six (ZMod 2)
     exact ⟨MonoidHom.ofInjective L6.iota4_injective g, by rw [MulEquiv.orderOf_eq]; exact hg⟩

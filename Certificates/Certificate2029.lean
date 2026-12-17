@@ -23,8 +23,4 @@ namespace Certificates
 
 open CertificateChecks
 
-open CFSG CFSG.ComponentClassification CFSG.ComponentClassification.WittDesign MulAction in
-open scoped Pointwise in
-theorem certificate2029 : hexad0.card = 6 := CertificateChecks.Batch2029.hexad0_card_0
-
 end Certificates

@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimpleBInnerGL
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimpleBInnerQuasi
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -10,29 +13,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple
 open CFSG CFSG.Open Subgroup CFSG.RankThree.PartOne.KCUnitary
 
 section Tiny
-
-theorem le_center_of_normal_of_natCard_eq_two {G : Type*} [Group G] (K : Subgroup G) [K.Normal]
-    (hK : Nat.card K = 2) : K ≤ Subgroup.center G := by
-  intro x hx
-  rw [Subgroup.mem_center_iff]
-  intro g
-  by_cases hx1 : x = 1
-  · subst hx1
-    simp
-  · obtain ⟨y, -, hyuniq⟩ := (Nat.card_eq_two_iff' (1 : ↥K)).1 hK
-    have hxK : (⟨x, hx⟩ : ↥K) = y := hyuniq _ (fun h => hx1 (congrArg Subtype.val h))
-    have hconj : g * x * g⁻¹ ∈ K := (‹K.Normal›).conj_mem x hx g
-    have hconj1 : g * x * g⁻¹ ≠ 1 := by
-      intro h
-      apply hx1
-      have : x = g⁻¹ * (g * x * g⁻¹) * g := by group
-      rw [this, h]
-      group
-    have h2 : (⟨g * x * g⁻¹, hconj⟩ : ↥K) = y :=
-      hyuniq _ (fun h => hconj1 (congrArg Subtype.val h))
-    have h3 : g * x * g⁻¹ = x := congrArg Subtype.val (h2.trans hxK.symm)
-    calc g * x = (g * x * g⁻¹) * g := by group
-      _ = x * g := by rw [h3]
 
 end Tiny
 
@@ -59,7 +39,7 @@ theorem oddPCoreInClosure_generalLinearGroup_two_two {p : ℕ} (hp : p.Prime) (h
     · rw [h1]; exact odd_one
     ·
       exfalso
-      have hcen := le_center_of_normal_of_natCard_eq_two K h2
+      have hcen := Semidihedral.GL2IndexThree.normal_card_two_le_center K h2
       have hbot : K = ⊥ := by
         rw [Subgroup.eq_bot_iff_forall]
         intro x hx
@@ -103,7 +83,7 @@ theorem oddPCoreInClosure_generalLinearGroup {p : ℕ} (hp : p.Prime) (hp2 : p �
       set Q := (Units.map (LinearMap.det : Module.End E W →* E)).ker with hQ
       refine oddPCoreInClosure_of_quasisimple_normal hp Q (isQuasisimple_ker_det hm h4) ?_ ?_
       ·
-        refine odd_natCard_of_forall_sq fun x hx2 => ?_
+        refine odd_card_of_forall_sq_eq_one fun x hx2 => ?_
         have hxc : ∀ δ ∈ Q, δ * (x : LinearMap.GeneralLinearGroup E W) = x * δ :=
           Subgroup.mem_centralizer_iff.1 x.2
         have := eq_one_of_commute_special_of_sq_eq_one hm (x : LinearMap.GeneralLinearGroup E W)
@@ -129,7 +109,7 @@ theorem oddPCoreInClosure_generalLinearGroup {p : ℕ} (hp : p.Prime) (hp2 : p �
             rw [h2, Nat.card_units] at this
             exact this
           exact h3.trans (natCard_sub_one_dvd_card_ker_det hm)
-  · refine OddPCoreInClosure.of_odd_core fun K _ _ => odd_natCard_of_forall_sq fun x hx2 => ?_
+  · refine OddPCoreInClosure.of_odd_core fun K _ _ => odd_card_of_forall_sq_eq_one fun x hx2 => ?_
     have := eq_one_of_sq_eq_one_of_finrank_le_one (by omega) (x : LinearMap.GeneralLinearGroup E W)
       (by simpa using congrArg Subtype.val hx2)
     exact Subtype.ext this

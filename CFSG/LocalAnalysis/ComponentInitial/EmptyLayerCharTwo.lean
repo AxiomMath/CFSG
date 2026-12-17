@@ -10,22 +10,6 @@ namespace CFSG.LocalAnalysis.ComponentInitial
 
 open Subgroup
 
-theorem exists_isPComponent_of_isComponent {X : Type*} [Group X] [Finite X] (p : ℕ)
-    {K : Subgroup (X ⧸ pPrimeCore p X)} (hK : IsComponent K) :
-    ∃ L : Subgroup X, IsPComponent p L ∧ L.map (QuotientGroup.mk' (pPrimeCore p X)) = K := by
-  set π := QuotientGroup.mk' (pPrimeCore p X)
-  set S : Set (Subgroup X) := {L | L.IsSubnormal ∧ L.map π = K}
-  have hS : S.Nonempty := ⟨K.comap π, hK.2.comap π,
-    Subgroup.map_comap_eq_self_of_surjective (QuotientGroup.mk'_surjective _) K⟩
-  obtain ⟨L, hL⟩ := (Set.toFinite S).exists_minimal hS
-  refine ⟨L, ⟨K, hK, hL.1.1, hL.1.2, fun J hJL hJsub hJmap => ?_⟩, hL.1.2⟩
-  exact not_le_of_gt hJL (hL.2 ⟨hJsub, hJmap⟩ hJL.le)
-
-theorem ne_bot_of_isComponent {X : Type*} [Group X] {K : Subgroup X} (hK : IsComponent K) :
-    K ≠ ⊥ := by
-  have := CFSG.LocalCores.isQuasisimple_nontrivial hK.1
-  exact (Subgroup.nontrivial_iff_ne_bot K).1 this
-
 theorem empty_layer_ordinary_two_components_force_characteristic_two_quotient
     {B : Type*} [Group B] [Finite B]
     (hord : ∀ L : Subgroup B, IsPComponent 2 L → IsComponent L) (hE : layer B = ⊥) :
@@ -51,7 +35,7 @@ theorem empty_layer_ordinary_two_components_force_characteristic_two_quotient
     have hLle : L ≤ layer B := le_sSup (hord L hL)
     rw [hE, le_bot_iff] at hLle
     obtain ⟨K, hK, -, hmap, -⟩ := hL
-    apply ne_bot_of_isComponent hK
+    apply Quasithin.E2.E22N.E111R.ne_bot_of_isComponent' hK
     rw [← hmap, hLle, Subgroup.map_bot]
   have hlayer : layer (B ⧸ R) = ⊥ := by
     refine sSup_eq_bot.2 fun K hK => ?_
@@ -177,3 +161,18 @@ theorem empty_layer_ordinary_two_components_force_characteristic_two_quotient
     hsolv⟩
 
 end CFSG.LocalAnalysis.ComponentInitial
+
+end
+
+namespace CFSG.GH74.E2
+
+public theorem isSolvable_pPrimeCore_two {X : Type*} [Group X] [Finite X] :
+    Group.IsSolvable (CFSG.pPrimeCore 2 X) := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  exact CFSG.FeitThompson.isSolvable_of_odd_natCard _ (Nat.coprime_two_left.1 CFSG.pPrimeCore_coprime_card)
+
+end CFSG.GH74.E2
+
+namespace CFSG.LocalAnalysis.GLTheoremA.K155X
+
+end CFSG.LocalAnalysis.GLTheoremA.K155X

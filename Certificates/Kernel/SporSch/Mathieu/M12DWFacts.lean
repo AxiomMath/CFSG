@@ -12,6 +12,7 @@ public import CFSG.GH74.GLS.Stage2.Local.P34Main
 public import CFSG.GH74.GLS.Stage2.Local.P34S5A
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87CoatomAbs
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87F3Abs
+import Certificates.Kernel.SporSch.Mathieu.M12Facts
 
 public section
 
@@ -30,20 +31,10 @@ theorem hn : (24 : ℕ) < 2 ^ 32 := by norm_num
 
 theorem valid : ValidSchreier m12D := chainK_valid chainQ (by decide) (by decide)
 
-theorem and_of_bAnd {a b : Bool} (h : bAnd(a, b) = true) : a = true ∧ b = true := by
-  cases a <;> simp_all
-
 theorem prep_word {wd : List ℤ} {P : ℕ} (h : bAnd(abOK wd, Nat.beq (abWordK 24 5 (mask 5)
     (pidn 24 5) (M12DQ.S 0) (M12DQ.SI 0) (M12DQ.S 1) (M12DQ.SI 1) wd) P) = true) :
     PRep 24 5 P (evalCodes [m12A1, m12B1] wd) :=
-  prep_of_imageList (img_word (and_of_bAnd h).1 (and_of_bAnd h).2)
-
-theorem orig_eq : m12D.originalSubgroup =
-    Subgroup.closure ({m12A1, m12B1} : Set (Equiv.Perm (Fin 24))) := by
-  rw [m12D, certificate_originalSubgroup]
-  congr 1
-  ext g
-  simp
+  prep_of_imageList (img_word (KC.Benes.andB_true h).1 (KC.Benes.andB_true h).2)
 
 theorem pAc : PRep 24 5 (packL 5 tA) m12A1 := by
   rw [tA_eq]
@@ -60,15 +51,15 @@ theorem gens_mem : ∀ g ∈ [m12A1, m12B1],
   simpa using hg
 
 theorem word_mem (wd : List ℤ) : evalCodes [m12A1, m12B1] wd ∈ m12D.originalSubgroup := by
-  rw [orig_eq]
+  rw [CertificateChecks.KernelSporSch.M12MOC.hG]
   exact evalCodes_mem _ gens_mem wd
 
 theorem hA : m12A1 ∈ m12D.originalSubgroup := by
-  rw [orig_eq]
+  rw [CertificateChecks.KernelSporSch.M12MOC.hG]
   exact gens_mem _ (by simp)
 
 theorem hB : m12B1 ∈ m12D.originalSubgroup := by
-  rw [orig_eq]
+  rw [CertificateChecks.KernelSporSch.M12MOC.hG]
   exact gens_mem _ (by simp)
 
 theorem forall₂_words {ws : List (List ℤ)} {OG : List ℕ} (hl : OG.length = ws.length)
@@ -100,7 +91,7 @@ theorem mem_of_forall₂ {OG' : List ℕ} {og : List (Equiv.Perm (Fin 24))}
 
 theorem sq_of {U : Nat} {u : Equiv.Perm (Fin 24)} (pU : PRep 24 5 U u)
     (h : Nat.beq (pcomp 24 5 (mask 5) U U) (pidn 24 5) = true) : u * u = 1 := by
-  rw [beq_eq_decide (by norm_num) (prep_pcomp hn pU pU) (prep_pidn (by norm_num) (by norm_num))
+  rw [CFSG.KS.SporSch.MOC.beq_prep (by norm_num) (prep_pcomp hn pU pU) (prep_pidn (by norm_num) (by norm_num))
     (PF.pcomp_shr _ _ hn (by norm_num)) (PF.pidn_shr (by norm_num) (by norm_num))] at h
   exact of_decide_eq_true h
 
@@ -113,7 +104,7 @@ theorem hog_of {U : Nat} {u : Equiv.Perm (Fin 24)} (pU : PRep 24 5 U u) {ws : Li
     ∀ g ∈ ws.map (evalCodes [m12A1, m12B1]), u * g = g * u ∧ g ^ e = 1 := by
   intro g hg
   obtain ⟨i, hi, pg⟩ := mem_of_forall₂ hW hg
-  have h2 := and_of_bAnd (allN_spec h i (hk ▸ hi))
+  have h2 := KC.Benes.andB_true (allN_spec h i (hk ▸ hi))
   exact ⟨mul_eq_of szOK' pU pg pg pU h2.1, pow_eq_one_of szOK' pg h2.2⟩
 
 theorem cand_of {u : Equiv.Perm (Fin 24)} {rows : List (ℕ × ℕ × List ℕ)}
@@ -130,8 +121,8 @@ theorem clsI : ClsOK 24 5 tA tB 2 1000 M12ICL := by
   intro j hj
   have hj2 : j < 2 := by simpa [M12ICL] using hj
   interval_cases j
-  · exact ⟨M12ICL.h0, elems_of_blocks (by decide) M12ICL.hb0, fun i hi => absurd hi (by omega)⟩
-  · refine ⟨M12ICL.h1, elems_of_blocks (by decide) M12ICL.hb1, fun i hi => ?_⟩
+  · exact ⟨M12ICL.h0, M12OC.elems_of_blocks (by decide) M12ICL.hb0, fun i hi => absurd hi (by omega)⟩
+  · refine ⟨M12ICL.h1, M12OC.elems_of_blocks (by decide) M12ICL.hb1, fun i hi => ?_⟩
     have hi0 : i = 0 := by omega
     subst hi0
     exact M12ICL.n1_0
@@ -202,16 +193,6 @@ theorem hcovI : ∀ s, (1 : Equiv.Perm (Fin 24))⁻¹ * s ∈ m12D.originalSubgr
       (ordTest_iff perm_faithful (rep_toTable hn _) (by norm_num)).1
         (List.all_eq_true.1 h _ (by simp))⟩
 
-theorem sinv : m12Sigma⁻¹ = m12Sigma := (eq_inv_of_mul_eq_one_left sigma.1).symm
-
-theorem hg₀ : ∀ h ∈ m12D.originalSubgroup, m12Sigma⁻¹ * h * m12Sigma ∈ m12D.originalSubgroup := by
-  have hsift := m12D.sift_eq_true_iff_mem_original valid
-  have h1 := conj_mem_of_gens orig_eq ((hsift _).1 sigma.2.1) ((hsift _).1 sigma.2.2.1)
-  intro h hh
-  have e : m12Sigma⁻¹ * h * m12Sigma = m12Sigma * h * m12Sigma⁻¹ := by rw [sinv]
-  rw [e]
-  exact h1 h hh
-
 theorem hs₀ : m12Sigma⁻¹ * m12Sigma ∈ m12D.originalSubgroup := by
   rw [inv_mul_cancel]
   exact m12D.originalSubgroup.one_mem
@@ -219,7 +200,7 @@ theorem hs₀ : m12Sigma⁻¹ * m12Sigma ∈ m12D.originalSubgroup := by
 theorem hcovS : ∀ s, m12Sigma⁻¹ * s ∈ m12D.originalSubgroup →
     orderOf s = 2 → ∃ r ∈ [m12Sigma], ∃ c ∈ m12D.originalSubgroup, s = c * r * c⁻¹ := by
   refine (exists_conj_of_repsOK hn m12D valid (pairTables_spec hn hA hB) m12Sigma
-    hg₀ (by norm_num) _ (fun r hr => ?_) 1000 cover.1).1
+    M12MOC.snorm (by norm_num) _ (fun r hr => ?_) 1000 cover.1).1
   rw [List.mem_singleton] at hr
   subst hr
   exact ⟨hs₀, (ordTest_iff perm_faithful (rep_toTable hn _) (by norm_num)).1 cover.2.2⟩
@@ -241,7 +222,7 @@ theorem cand1 : ∀ x ∈ m12D.originalSubgroup,
       (Certificates.Odd87F3.M12.innerReps.getD 0 1 * x) = 1 →
       ∃ X, PRep 24 5 X x ∧ rowsPK 24 5 rows1K X = true :=
   cands_of_classes szOK' pAc pBc clsI ⟨hRI.1, fun j hj => prep_of_imageList (hRI.2 j hj)⟩
-    (by decide) orig_eq (by rw [inv_one, one_mul]; exact inner_mem 0 (by norm_num)) hcovI
+    (by decide) CertificateChecks.KernelSporSch.M12MOC.hG (by rw [inv_one, one_mul]; exact inner_mem 0 (by norm_num)) hcovI
     (prep_pinvS (by norm_num) pU1).1 (fun j hj => by
       have hj2 : j < 2 := by simpa [M12ICL] using hj
       interval_cases j
@@ -253,7 +234,7 @@ theorem cand2 : ∀ x ∈ m12D.originalSubgroup,
       (Certificates.Odd87F3.M12.innerReps.getD 1 1 * x) = 1 →
       ∃ X, PRep 24 5 X x ∧ rowsPK 24 5 rows2K X = true :=
   cands_of_classes szOK' pAc pBc clsI ⟨hRI.1, fun j hj => prep_of_imageList (hRI.2 j hj)⟩
-    (by decide) orig_eq (by rw [inv_one, one_mul]; exact inner_mem 1 (by norm_num)) hcovI
+    (by decide) CertificateChecks.KernelSporSch.M12MOC.hG (by rw [inv_one, one_mul]; exact inner_mem 1 (by norm_num)) hcovI
     (prep_pinvS (by norm_num) pU2).1 (fun j hj => by
       have hj2 : j < 2 := by simpa [M12ICL] using hj
       interval_cases j
@@ -262,7 +243,7 @@ theorem cand2 : ∀ x ∈ m12D.originalSubgroup,
 
 theorem candS : ∀ x ∈ m12D.originalSubgroup, (m12Sigma * x) * (m12Sigma * x) = 1 →
     ∃ X, PRep 24 5 X x ∧ rowsPK 24 5 rowsSK X = true :=
-  cands_of_classes szOK' pAc pBc clsOK' hRS (by decide) orig_eq hs₀ hcovS
+  cands_of_classes szOK' pAc pBc clsOK' hRS (by decide) CertificateChecks.KernelSporSch.M12MOC.hG hs₀ hcovS
     (prep_pinvS (by norm_num) pUS).1 (fun j hj => by
       have hj1 : j < 1 := by simpa [M12SCL] using hj
       interval_cases j

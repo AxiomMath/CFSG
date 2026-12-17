@@ -70,7 +70,7 @@ theorem caseTwo_core (hVe : IsElemAbelian 2 V) (hMN : M ≤ Subgroup.normalizer 
   · rw [show conjAct V tg = t from htg]
     exact ht1
   · rw [hA₁, hA₂, show conjAct V tg = t from htg]
-    exact (conjAut_eq_map t L₁).symm.trans ht₁
+    exact (B3.conjAut_eq_map_conj t L₁).symm.trans ht₁
   · rw [hA₁, hA₂, show conjAct V tg = t from htg]
     exact hXt
   · rw [hA₁, hA₂]

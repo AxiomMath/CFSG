@@ -6,6 +6,7 @@ public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.SemisimpleFactors
 public import CFSG.SignalizerFunctorTheorem.McBride.Models.Theorem28
 public import CFSG.SignalizerFunctorTheorem.McBride.Functor.Sections
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Projection
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -31,12 +32,6 @@ theorem signalizerNearPSolvable_of_le (hJG : J ≤ G) (h : signalizerNearPSolvab
   refine signalizerNearPSolvable_iff.2 ⟨?_, fun S _ _ hS hnc => ?_⟩
   · exact hcop.coprime_dvd_right (Subgroup.card_dvd_of_le hJG)
   · exact hsec S (isSectionOf_of_le hJG hS) hnc
-
-theorem exists_mul_ne_of_not_isMulCommutative {X : Type*} [Group X] (h : ¬ IsMulCommutative X) :
-    ∃ a b : X, a * b ≠ b * a := by
-  by_contra hcon
-  push Not at hcon
-  exact h (isMulCommutative_iff.mpr hcon)
 
 theorem not_isSolvable_of_mem_lcal {X : Subgroup Γ} (hJ : J ∈ lcal X) :
     ¬ Group.IsSolvable ↥J := by
@@ -64,7 +59,7 @@ theorem SemisimpleAction.isSolvable_cenIn_norIn [Finite Γ] (h : SemisimpleActio
 theorem SemisimpleAction.nearSimple (h : SemisimpleAction p A G) (hJ : J ∈ lcal G) :
     NearSimple p ↥J := by
   obtain ⟨hJG, -, hs, hnc⟩ := mem_lcal_iff.mp hJ
-  exact ⟨h.prime, hs, exists_mul_ne_of_not_isMulCommutative hnc,
+  exact ⟨h.prime, hs, exists_mul_ne_mul hnc,
     signalizerNearPSolvable_of_le hJG h.nearPSolvable⟩
 
 theorem SemisimpleAction.exists_frame
@@ -375,5 +370,18 @@ theorem SemisimpleAction.fittingSubgroupOf_cenIn_le_of_normal
     _ = N := Subgroup.map_subgroupOf_eq_of_le hNJ
 
 end KJ
+
+end CFSG.SignalizerFunctorTheorem.McBride.Near
+
+end
+
+namespace CFSG.SignalizerFunctorTheorem.McBride.Near
+open scoped commutatorElement
+variable {Γ : Type*} [Group Γ] [Finite Γ] {p : ℕ} {A : Subgroup Γ} {G : Subgroup Γ} {J : Subgroup Γ}
+
+omit [Finite Γ] in
+public theorem SemisimpleAction.orbitClosure_le_group (h : SemisimpleAction p A G) (hJ : J ∈ lcal G) :
+    orbitClosure J A ≤ G :=
+  orbitClosure_le fun a ha => lcal_le (h.permutes_lcal a ha J hJ)
 
 end CFSG.SignalizerFunctorTheorem.McBride.Near

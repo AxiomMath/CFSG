@@ -5,6 +5,9 @@ public import CFSG.Quasithin.EmptyFaithful.S146P16
 public import CFSG.Quasithin.EmptyFaithful.F918C1
 public import CFSG.Quasithin.EmptyFaithful.S14612DB
 public import CFSG.Quasithin.EmptyFaithful.S146F20
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -100,7 +103,7 @@ theorem IsDecP.dihPack_P17 (S : Setting146 G T M) {PQ : Subgroup G} (hred : IsRe
     apply (hker ⟨a, haH⟩).mp
     rw [hi₀, h0, DihedralGroup.r_zero]
   obtain ⟨hS₁, hQS, hidx⟩ := h.isSylowTwoOf_inf_H₁ S hred
-  obtain ⟨s, hs, hsQ⟩ := exists_mem_not_mem_of_relIndex_two hidx
+  obtain ⟨s, hs, hsQ⟩ := exists_mem_diff_of_relIndex_two hidx
   have hsH₁ : s ∈ H₁ := hs.2
   have hss : s * s ∈ pCoreOf 2 H := by
     have hs'Q : s⁻¹ ∉ pCoreOf 2 H := fun hh => hsQ (by simpa using (pCoreOf 2 H).inv_mem hh)
@@ -237,7 +240,7 @@ theorem input14616One_proved : Input14616One := by
   have hRn : ∀ g ∈ mcOf T, ∀ r ∈ pCoreOf 2 (oTwoUpper H), g * r * g⁻¹ ∈ pCoreOf 2 (oTwoUpper H) := by
     intro g hg r hr
     have hgK : g ∈ Subgroup.normalizer (oTwoUpper H : Set G) :=
-      S146A.le_normalizer_of_forall_conj_mem (L := mcOf T) (K := oTwoUpper H) hKn hg
+      CFSG.le_normalizer_of_conj (T := mcOf T) (X := oTwoUpper H) hKn hg
     exact (Subgroup.mem_normalizer_iff.mp (normalizer_le_normalizer_pCoreOf 2 (oTwoUpper H) hgK) r).mp hr
   have hRQ : pCoreOf 2 (oTwoUpper H) ≤ pCoreOf 2 H :=
     le_pCoreOf_of_le_normalizer 2 (hRK.trans hKH)
@@ -245,7 +248,7 @@ theorem input14616One_proved : Input14616One := by
   have hKQR : ∀ c ∈ oTwoUpper H, c ∈ pCoreOf 2 H → c ∈ pCoreOf 2 (oTwoUpper H) := by
     intro c hcK hcQ
     have hn : oTwoUpper H ≤ Subgroup.normalizer ((oTwoUpper H ⊓ pCoreOf 2 H : Subgroup G) : Set G) :=
-      S146A.le_normalizer_of_forall_conj_mem fun g hg x hx =>
+      CFSG.le_normalizer_of_conj fun g hg x hx =>
         ⟨(oTwoUpper H).mul_mem ((oTwoUpper H).mul_mem hg hx.1) ((oTwoUpper H).inv_mem hg),
           hQn g (hKH hg) x hx.2⟩
     have hle : oTwoUpper H ⊓ pCoreOf 2 H ≤ pCoreOf 2 (oTwoUpper H) :=

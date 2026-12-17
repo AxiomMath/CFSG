@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.SolMaxClaimA9H
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxDiagB
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxDiagC
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig36K
+import CFSG.Shared.Open.FusionDefs
 
 public section
 
@@ -32,7 +33,7 @@ theorem le_of_diagonal [Finite X] {H : Subgroup X} {e₀ e₁ : X} (he₁2 : e�
     (ψ : ↥N ⧸ Open.fusionZStar ↥N ≃* alternatingGroup (Fin 7)) : N ≤ H := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hN : ⁅N, N⁆ = N := UnbalancedCorr.commutator_eq_of_isPComponent hNC hNpc
+  have hN : ⁅N, N⁆ = N := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hNC hNpc
   obtain ⟨hNsC, hNspc⟩ := isPComponent_conj hNC hNpc he₁C
   have hNsK : N.map (MulAut.conj e₁).toMonoidHom ≤ UnbalancedLayer.coreActionKernel N :=
     GSThmB.B5a.le_coreActionKernel_of_ne hNC hNsC hNpc hNspc (Ne.symm hne)
@@ -43,7 +44,7 @@ theorem le_of_diagonal [Finite X] {H : Subgroup X} {e₀ e₁ : X} (he₁2 : e�
     pPrimeCore_le_of_isPComponent hNC hNpc
   have hOH : coreNOf N ≤ H := hNO.trans hOC
   have hL₀H : L₀ ≤ H := hL₀C.trans hCC
-  have hL₀perf : ⁅L₀, L₀⁆ = L₀ := UnbalancedCorr.commutator_eq_of_isPComponent hL₀C hL₀pc
+  have hL₀perf : ⁅L₀, L₀⁆ = L₀ := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hL₀C hL₀pc
   have hres := primeResidual_eq_top_of_isPComponent hL₀C hL₀pc
   obtain ⟨ρZ, hρZ⟩ := exists_isPermActionZ (N := N) (by norm_num) (by norm_num) ψ
   obtain ⟨DN, hDN, hDNs⟩ := exists_support_of_diagonal hNC hNpc he₁C hL₀N
@@ -59,7 +60,7 @@ theorem le_of_diagonal [Finite X] {H : Subgroup X} {e₀ e₁ : X} (he₁2 : e�
         change (c : X)⁻¹ * f * (c : X)⁻¹⁻¹ = _
         group
       rw [h4]
-      exact mul_mem (mem_sup_right ho) (mem_sup_left hf)
+      exact mul_mem (Subgroup.mem_sup_right ho) (Subgroup.mem_sup_left hf)
     simpa using inv_mem h1
   have hδ : ∀ x ∈ N, x * (e₁ * x * e₁⁻¹) ∈ H := fun x hx =>
     mul_conj_mem he₁C he₁2 hNC hNsK hNO hCC hOC hx
@@ -104,7 +105,7 @@ theorem le_card_range_of_fusionZStar [Finite X] {G : Type*} [Group G] {N : Subgr
       rw [map_mul, map_inv, MonoidHom.mem_ker.mp hy, inv_one, one_mul]
     have hZc : ∀ z₁ ∈ Z, ∀ z₂ ∈ Z, f z₁ * f z₂ = f z₂ * f z₁ := by
       intro z₁ hz₁ z₂ _
-      rw [hZdef, Sol78.fusionZStar_eq_comap, mem_comap] at hz₁
+      rw [hZdef, GrSLit.GrS4.fusionZStar_eq_comap_pPrimeCore, mem_comap] at hz₁
       have hc := mem_center_iff.mp hz₁ (QuotientGroup.mk' (pPrimeCore 2 ↥N) z₂)
       rw [← map_mul, ← map_mul, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply,
         QuotientGroup.eq] at hc
@@ -131,7 +132,7 @@ variable {M : Subgroup X} {θ : ↥M ⧸ pPrimeCore 2 ↥M ≃* alternatingGroup
 
 theorem false_of_two_components_of_kerZ (hρ : IsPermAction θ ρ) [Finite X]
     {H : Subgroup X} (hHN : H ≤ normalizer (M : Set X)) {e₀ : X} (he₀H : e₀ ∈ H)
-    (he₀2 : e₀ * e₀ = 1) (he₀4 : (ρ ⟨e₀, hHN he₀H⟩).support.card = 4)
+    (he₀2 : e₀ * e₀ = 1) (he₀4 : (ρ ⟨e₀, hHN he₀H⟩).supportFinset.card = 4)
     (hOH : (pPrimeCore 2 ↥(centralizer ({e₀} : Set X))).map
       (centralizer ({e₀} : Set X)).subtype ≤ H)
     {N N' : Subgroup X} (hNC : N ≤ centralizer ({e₀} : Set X))
@@ -147,8 +148,8 @@ theorem false_of_two_components_of_kerZ (hρ : IsPermAction θ ρ) [Finite X]
   have he₀N : e₀ ∈ normalizer (M : Set X) := hHN he₀H
   have hNN : N ≤ normalizer (M : Set X) := hNH.trans hHN
   have hN'N : N' ≤ normalizer (M : Set X) := hN'H.trans hHN
-  have hNperf : ⁅N, N⁆ = N := UnbalancedCorr.commutator_eq_of_isPComponent hNC hNpc
-  have hN'perf : ⁅N', N'⁆ = N' := UnbalancedCorr.commutator_eq_of_isPComponent hN'C hN'pc
+  have hNperf : ⁅N, N⁆ = N := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hNC hNpc
+  have hN'perf : ⁅N', N'⁆ = N' := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hN'C hN'pc
   have hρO : ∀ (o : X) (ho : o ∈ (pPrimeCore 2 ↥(centralizer ({e₀} : Set X))).map
       (centralizer ({e₀} : Set X)).subtype), ρ ⟨o, hHN (hOH ho)⟩ = 1 := fun o ho =>
     rho_eq_one_of_mem_oddCore hρ (by norm_num) he₀N he₀2 he₀4 (hOH.trans hHN) ho

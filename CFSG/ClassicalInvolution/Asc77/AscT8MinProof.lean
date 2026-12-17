@@ -4,6 +4,9 @@ public import CFSG.ClassicalInvolution.Asc77.AscT8Clique
 public import CFSG.ClassicalInvolution.Asc77.AscT8LayerCl
 public import CFSG.ClassicalInvolution.Asc77.AscT8Eight
 import CFSG.ClassicalInvolution.Asc77.AscT8MinProofEng
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.ClassicalInvolution.Asc77.AscT8BasicEng
 
 public section
 
@@ -42,7 +45,7 @@ theorem exists_embedding_fin_five {α : Type*} (h : 8 ≤ Nat.card α) : Nonempt
 
 omit [Finite G] in
 theorem omegaGen_layerFamQ (Ω : Set (Subgroup G)) (x : G) : omegaGen (layerFamQ Ω x) = ⊤ :=
-  omegaGen_quotFamily_of_gen _ _ (omegaGen_restrictFamily_omegaGen (layerSet Ω x))
+  omegaGen_quotFamily_eq_top _ _ (omegaGen_restrictFamily_omegaGen (layerSet Ω x))
 
 end Frame
 
@@ -94,40 +97,13 @@ section Coprime
 variable {G : Type} [Group G] [Finite G] {p f : ℕ} [Fact p.Prime] {Ω : Set (Subgroup G)}
 
 omit [Finite G] in
-theorem closure_pair_mul_comm {z b : G} (hzb : z * b = b * z) {u v : G}
-    (hu : u ∈ Subgroup.closure ({z, b} : Set G)) (hv : v ∈ Subgroup.closure ({z, b} : Set G)) :
-    u * v = v * u := by
-  have h1 : ∀ w ∈ Subgroup.closure ({z, b} : Set G), ∀ y ∈ ({z, b} : Set G), y * w = w * y := by
-    intro w hw
-    have : Subgroup.closure ({z, b} : Set G) ≤ Subgroup.centralizer ({z, b} : Set G) := by
-      rw [Subgroup.closure_le]
-      intro a ha y hy
-      rcases ha with rfl | rfl <;> rcases hy with rfl | rfl
-      · rfl
-      · exact hzb.symm
-      · exact hzb
-      · rfl
-    exact fun y hy => (Subgroup.mem_centralizer_iff.mp (this hw)) y hy
-  have h2 : Subgroup.closure ({z, b} : Set G) ≤ Subgroup.centralizer ({u} : Set G) := by
-    rw [Subgroup.closure_le]
-    intro a ha
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
-    exact h1 u hu a ha
-  exact (Subgroup.mem_centralizer_singleton_iff.mp (h2 hv)).symm
-
-omit [Finite G] in
 theorem closure_pair_sq {z b : G} (hz : z * z = 1) (hb : b * b = 1) (hzb : z * b = b * z)
     {u : G} (hu : u ∈ Subgroup.closure ({z, b} : Set G)) : u ^ 2 = 1 := by
-  rcases mem_closure_pair_involutions hz hb hzb hu with rfl | rfl | rfl | rfl
+  rcases mem_closure_pair_of_comm hz hb hzb hu with rfl | rfl | rfl | rfl
   · simp
   · rw [pow_two]; exact hz
   · rw [pow_two]; exact hb
   · rw [pow_two]; exact mul_self_of_commute hz hb hzb
-
-theorem four_le_natCard_closure_pair {z b : G} (hz : z * z = 1) (hz1 : z ≠ 1) (hb1 : b ≠ 1)
-    (hne : z ≠ b) :
-    4 ≤ Nat.card (Subgroup.closure ({z, b} : Set G)) := by
-  exact four_le_natCard_closure_pairE hz hz1 hb1 hne
 
 end Coprime
 
@@ -171,7 +147,7 @@ theorem oddCoreOf_layerJoin_le_H274 {K J : Subgroup G} {S : Sylow 2 G} {R T W : 
   have hM₂K : M₂ ≠ K := by
     intro h
     rw [h] at hX₂M₂
-    exact hRX₂ (eq_of_commutes_isSylow2In hRsyl hX₂M₂ hcomm).symm
+    exact hRX₂ (eq_of_commutes_isSylow2InE hRsyl hX₂M₂ hcomm).symm
   have hM₂nbr : M₂ ∈ omegaNbr Ω K := ⟨hM₂.1, hM₂K, X₂, hX₂, hX₂M₂.1, hX₂N⟩
   have hznes : z ≠ z₂ := ne_of_mem_omegaNbr hs.noTwins hM₂nbr hs.hz hz₂
   have hHz : Subgroup.centralizer ({z} : Set G) ≤ H274 Ω K z :=
@@ -181,7 +157,7 @@ theorem oddCoreOf_layerJoin_le_H274 {K J : Subgroup G} {S : Sylow 2 G} {R T W : 
     (centralizer_le_normalizer_of_noTwins hΩ.conjInvariant hM₂.1
       (noTwins_of_mem hΩ.conjInvariant hs.stand.trans hs.noTwins hM₂.1) hz₂).trans
       ((normalizer_le_sigmaNorm_of_mem hΩ.conjInvariant hK
-        (mem_dComp_of_mem_omegaNbr hM₂nbr)).trans (sigmaNorm_le_H274 K z))
+        (T7A.mem_dComp_of_mem_omegaNbr hM₂nbr)).trans (sigmaNorm_le_H274 K z))
   have hHzz₂ : Subgroup.centralizer ({z * z₂} : Set G) ≤ H274 Ω K z :=
     centralizer_mul_le_H274 hM₂nbr hz₂
   have hRL : R ≤ layerRes x K := (hKX.isSylow2In_layerRes_of_le hp hq hΩ hx hRsyl hRx).1
@@ -197,11 +173,11 @@ theorem oddCoreOf_layerJoin_le_H274 {K J : Subgroup G} {S : Sylow 2 G} {R T W : 
     (E := Subgroup.closure ({z, z₂} : Set G))
     ⟨⟨fun a b => Subtype.ext (closure_pair_mul_comm hzz₂ a.2 b.2)⟩⟩
     (fun w hw => closure_pair_sq hs.hz.sq hz₂.sq hzz₂ hw)
-    (four_le_natCard_closure_pair hs.hz.sq hs.hz.ne_one hz₂.ne_one hznes)
-    (fun w hw => mem_normalizer_oddCoreOf (hEY hw)) (odd_natCard_oddCoreOf _) ?_
+    (four_le_natCard_closure_pairE hs.hz.sq hs.hz.ne_one hz₂.ne_one hznes)
+    (fun w hw => mem_normalizer_oddCoreOf (hEY hw)) (oddCoreOf_odd_natCard _) ?_
   intro e he he1
   refine inf_le_right.trans ?_
-  rcases mem_closure_pair_involutions hs.hz.sq hz₂.sq hzz₂ he with h | h | h | h
+  rcases mem_closure_pair_of_comm hs.hz.sq hz₂.sq hzz₂ he with h | h | h | h
   · exact absurd h he1
   · rw [h]
     exact hHz

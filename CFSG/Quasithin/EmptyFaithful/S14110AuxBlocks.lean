@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Background.AutOnBasics
 public import CFSG.Quasithin.EmptyFaithful.S14110AuxA4
 public import CFSG.Quasithin.Background.A1cRank
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -38,10 +40,6 @@ theorem cj_mul (g h : G) (X : Subgroup G) : cj (g * h) X = cj g (cj h X) := by
 theorem conjAct_apply_coe' (W : Subgroup G) (g : normalizer (W : Set G)) (w : W) :
     ((conjAct W g w : W) : G) = g * w * g⁻¹ :=
   Subgroup.normalizerMonoidHom_apply_apply_coe W (Subgroup.inclusion le_rfl g) w
-
-theorem conjAct_eq_one_iff (W : Subgroup G) (x : normalizer (W : Set G)) :
-    conjAct W x = 1 ↔ (x : G) ∈ centralizer (W : Set G) :=
-  CFSG.Quasithin.AutOn.conjAct_eq_one_iff x
 
 
 namespace A4Data
@@ -89,7 +87,7 @@ theorem map (e : G ≃* G) :
 theorem card_mulAut : Nat.card (MulAut W) = 6 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hfin : Finite W := h.finite_W
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2) (W := W)
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := 2) (W := W)
     (fun a b => Subtype.ext (h.comm a a.2 b b.2))
     (fun a => Subtype.ext (h.sq_eq_one a a.2)) (n := 2) (by rw [h.card_W]; norm_num)
   rw [CFSG.SectionRank.Ccomm.card_mulAut_eq_card_GL e, CFSG.SectionRank.Ccomm.card_GL_zmod,
@@ -106,12 +104,12 @@ theorem exists_zpow_inv_mul_mem_centralizer_of_odd {g : G}
   set γ : MulAut W := conjAct W ⟨g, hgW⟩ with hγ
   have ha3 : a ^ 3 = 1 := by
     rw [ha, ← map_pow]
-    rw [conjAct_eq_one_iff]
+    rw [conjAct_eq_one_iff''']
     show c ^ 3 ∈ centralizer (W : Set G)
     rw [h.c_pow_three]; exact one_mem _
   have ha1 : a ≠ 1 := by
     intro h1
-    rw [ha, conjAct_eq_one_iff] at h1
+    rw [ha, conjAct_eq_one_iff'''] at h1
     obtain ⟨u, hu, hu1⟩ := h.exists_ne_one_mem_W
     apply h.fpf u hu hu1
     have := mem_centralizer_iff.1 h1 u hu
@@ -126,7 +124,7 @@ theorem exists_zpow_inv_mul_mem_centralizer_of_odd {g : G}
     omega
   have hPn : P.Normal := Subgroup.normal_of_index_eq_two hidx
   have hγm : γ ^ m = 1 := by
-    rw [hγ, ← map_pow, conjAct_eq_one_iff]
+    rw [hγ, ← map_pow, conjAct_eq_one_iff''']
     exact hgm
   have hγ2 : γ ^ 2 ∈ P := by
     have := Subgroup.pow_index_mem P γ
@@ -148,22 +146,7 @@ theorem exists_zpow_inv_mul_mem_centralizer_of_odd {g : G}
       apply Subtype.ext
       simp
     rw [this, map_mul, map_inv, map_zpow, ← ha, ← hγ, ← hi, inv_mul_cancel]
-  exact (conjAct_eq_one_iff W _).1 key
-
-theorem normalizer_le_normalizer_W : normalizer (X : Set G) ≤ normalizer (W : Set G) := by
-  have key : ∀ g ∈ normalizer (X : Set G), ∀ w ∈ W, g * w * g⁻¹ ∈ W := by
-    intro g hg w hw
-    have hwX : w ∈ X := h.le hw
-    have h1 : g * w * g⁻¹ ∈ X := (mem_normalizer_iff.1 hg w).1 hwX
-    apply h.mem_W_of_sq_eq_one h1
-    have : (g * w * g⁻¹) ^ 2 = g * (w * w) * g⁻¹ := by rw [pow_two]; group
-    rw [this, ← pow_two, h.sq_eq_one w hw]; group
-  intro g hg
-  rw [mem_normalizer_iff]
-  intro w
-  refine ⟨key g hg w, fun hw => ?_⟩
-  have := key g⁻¹ (inv_mem hg) _ hw
-  rwa [show g⁻¹ * (g * w * g⁻¹) * g⁻¹⁻¹ = w by group] at this
+  exact (conjAct_eq_one_iff''' W _).1 key
 
 theorem index_zpowers_conjAct :
     (Subgroup.zpowers (conjAct W ⟨c, h.mem_normalizer⟩)).index = 2 := by
@@ -171,12 +154,12 @@ theorem index_zpowers_conjAct :
   have hcW := h.mem_normalizer
   set a : MulAut W := conjAct W ⟨c, hcW⟩ with ha
   have ha3 : a ^ 3 = 1 := by
-    rw [ha, ← map_pow, conjAct_eq_one_iff]
+    rw [ha, ← map_pow, conjAct_eq_one_iff''']
     show c ^ 3 ∈ centralizer (W : Set G)
     rw [h.c_pow_three]; exact one_mem _
   have ha1 : a ≠ 1 := by
     intro h1
-    rw [ha, conjAct_eq_one_iff] at h1
+    rw [ha, conjAct_eq_one_iff'''] at h1
     obtain ⟨u, hu, hu1⟩ := h.exists_ne_one_mem_W
     apply h.fpf u hu hu1
     have := mem_centralizer_iff.1 h1 u hu
@@ -209,7 +192,7 @@ theorem exists_zpow_or_zpow_mul {g a₀ : G} (hgW : g ∈ normalizer (W : Set G)
     apply hna₀ i
     have hmem : (c ^ i)⁻¹ * a₀ ∈ normalizer (W : Set G) :=
       Subgroup.mul_mem _ (inv_mem (hcpow i)) ha₀
-    rw [← conjAct_eq_one_iff W ⟨_, hmem⟩]
+    rw [← conjAct_eq_one_iff''' W ⟨_, hmem⟩]
     have : (⟨(c ^ i)⁻¹ * a₀, hmem⟩ : normalizer (W : Set G)) =
         (⟨c ^ i, hcpow i⟩ : normalizer (W : Set G))⁻¹ * ⟨a₀, ha₀⟩ := Subtype.ext rfl
     rw [this, map_mul, map_inv, hact, hi, ← hδ, inv_mul_cancel]
@@ -218,7 +201,7 @@ theorem exists_zpow_or_zpow_mul {g a₀ : G} (hgW : g ∈ normalizer (W : Set G)
     refine ⟨i, Or.inl ?_⟩
     have hmem : (c ^ i)⁻¹ * g ∈ normalizer (W : Set G) :=
       Subgroup.mul_mem _ (inv_mem (hcpow i)) hgW
-    rw [← conjAct_eq_one_iff W ⟨_, hmem⟩]
+    rw [← conjAct_eq_one_iff''' W ⟨_, hmem⟩]
     have : (⟨(c ^ i)⁻¹ * g, hmem⟩ : normalizer (W : Set G)) =
         (⟨c ^ i, hcpow i⟩ : normalizer (W : Set G))⁻¹ * ⟨g, hgW⟩ := Subtype.ext rfl
     rw [this, map_mul, map_inv, hact, hi, ← hγ, inv_mul_cancel]
@@ -238,7 +221,7 @@ theorem exists_zpow_or_zpow_mul {g a₀ : G} (hgW : g ∈ normalizer (W : Set G)
     refine ⟨i, Or.inr ?_⟩
     have hmem : (c ^ i * a₀)⁻¹ * g ∈ normalizer (W : Set G) :=
       Subgroup.mul_mem _ (inv_mem (Subgroup.mul_mem _ (hcpow i) ha₀)) hgW
-    rw [← conjAct_eq_one_iff W ⟨_, hmem⟩]
+    rw [← conjAct_eq_one_iff''' W ⟨_, hmem⟩]
     have : (⟨(c ^ i * a₀)⁻¹ * g, hmem⟩ : normalizer (W : Set G)) =
         ((⟨c ^ i, hcpow i⟩ : normalizer (W : Set G)) * ⟨a₀, ha₀⟩)⁻¹ * ⟨g, hgW⟩ :=
       Subtype.ext rfl
@@ -477,7 +460,7 @@ theorem false_of_three_commuting [Finite G] {M X₁ X₂ X₃ W₁ W₂ W₃ : S
       (zpowers_le.2 (h₃M h₃.mem_X))
   have hcard27 : Nat.card ↥(zpowers c₁ ⊔ zpowers c₂ ⊔ zpowers c₃) = 3 ^ 3 := by
     rw [hc₃card, hc₂card, hc₁]; norm_num
-  have := le_pRank (by norm_num : Nat.Prime 3) hE₃M hE₃ hcard27
+  have := HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.le_pRank (by norm_num : Nat.Prime 3) hE₃M hE₃ hcard27
   omega
 
 

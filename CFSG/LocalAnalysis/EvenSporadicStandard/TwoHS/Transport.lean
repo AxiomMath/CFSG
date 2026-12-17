@@ -13,20 +13,6 @@ section Map
 
 variable {H H' : Type} [Group H] [Group H']
 
-theorem mem_centralizer_map_iff (f : H ≃* H') (E : Subgroup H) (y : H) :
-    f y ∈ centralizer ((E.map (f : H →* H') : Subgroup H') : Set H') ↔
-      y ∈ centralizer (E : Set H) := by
-  rw [mem_centralizer_iff, mem_centralizer_iff]
-  constructor
-  · intro h e he
-    exact f.injective (by
-      rw [map_mul, map_mul]
-      exact h (f e) (Subgroup.mem_map_of_mem (f : H →* H') he))
-  · intro h x hx
-    obtain ⟨e, he, rfl⟩ := Subgroup.mem_map.1 hx
-    change f e * f y = f y * f e
-    rw [← map_mul, ← map_mul, h e he]
-
 theorem IsHSCover.map (f : H ≃* H') {E : Subgroup H} (h : IsHSCover H E) :
     IsHSCover H' (E.map (f : H →* H')) where
   normal := h.normal.map (f : H →* H') f.surjective
@@ -44,7 +30,7 @@ theorem IsHSCover.map (f : H ≃* H') {E : Subgroup H} (h : IsHSCover H E) :
     exact ⟨(QuotientGroup.congr _ _ (f.subgroupMap E) (Subgroup.map_center_eq _)).symm.trans q⟩
   centralizer_le := fun y hy => by
     have hy' : f.symm y ∈ centralizer (E : Set H) := by
-      rw [← mem_centralizer_map_iff f E, f.apply_symm_apply]
+      rw [← HNRecog.Section3.mem_centralizer_map_iff f E, f.apply_symm_apply]
       exact hy
     have := Subgroup.mem_map_of_mem (f : H →* H') (h.centralizer_le hy')
     simpa using this
@@ -57,7 +43,7 @@ theorem sign_map (f : H ≃* H') {E : Subgroup H}
   have hg' : f.symm g ∉ E := fun hm => hg (by
     simpa using Subgroup.mem_map_of_mem (f : H →* H') hm)
   have h2 : f.symm g ^ 2 ∈ centralizer (E : Set H) := by
-    rw [← mem_centralizer_map_iff f E, map_pow, f.apply_symm_apply]
+    rw [← HNRecog.Section3.mem_centralizer_map_iff f E, map_pow, f.apply_symm_apply]
     exact hg2
   rw [← f.apply_symm_apply g, ← map_pow, hs _ hg' h2, map_one]
 

@@ -2,6 +2,9 @@ module
 
 public import CFSG.CGT.PushingUpLit.A78S4.Cfg
 public import CFSG.CGT.PushingUpLit.A78S4.H1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -23,10 +26,10 @@ include P
 theorem conj_Z {m : G} (hm : m ∈ Subgroup.normalizer (V : Set G)) {z : G} (hz : z ∈ Z) :
     m * z * m⁻¹ ∈ Z := by
   have hmL : m ∈ Subgroup.normalizer (L₁ : Set G) := P.nl₁ hm
-  refine P.side₁.mem_Z_of_cent (conj_mem_of_mem_normalizer hm (P.side₁.Z_le_V hz))
+  refine P.side₁.mem_Z_of_cent (conj_mem_of_mem_normalizer' hm (P.side₁.Z_le_V hz))
     (Subgroup.mem_centralizer_iff.2 fun l hl => ?_)
   have hl' : m⁻¹ * l * m ∈ L₁ := by
-    simpa using conj_mem_of_mem_normalizer (inv_mem hmL) hl
+    simpa using conj_mem_of_mem_normalizer' (inv_mem hmL) hl
   have hzl := Subgroup.mem_centralizer_iff.1 (P.side₁.Z_cent hz) _ hl'
   calc l * (m * z * m⁻¹) = m * ((m⁻¹ * l * m) * z) * m⁻¹ := by group
     _ = m * (z * (m⁻¹ * l * m)) * m⁻¹ := by rw [hzl]
@@ -53,7 +56,7 @@ theorem trans : ∀ z ∈ Z, z ≠ 1 → ∀ z' ∈ Z, z' ≠ 1 →
     exact P.zc_inj fr₂ hy Z.one_mem h1
   have ht : fr₂.c z' / fr₂.c z ≠ 0 := div_ne_zero (hc0 z' hz' hz'1) (hc0 z hz hz1)
   obtain ⟨y, hyL, -, hyV, -, hyN⟩ := fr₂.torus ht
-  have hyM : y ∈ Subgroup.normalizer (V : Set G) := mem_normalizer_of_conj_le hyV
+  have hyM : y ∈ Subgroup.normalizer (V : Set G) := od_mem_normalizer_of_conj_subset hyV
   refine ⟨y, hyM, P.zc_inj fr₂ (P.conj_Z hyM hz) hz' ?_⟩
   rw [(hyN z (P.Z_le_N' hz)).2]
   field_simp [hc0 z hz hz1]
@@ -174,17 +177,17 @@ theorem _root_.CFSG.CGT.PushingUpLit.A78.A78Cfg.s4_oTwoIn_L :
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hVL := cfg.s4_V_le hZ
   apply le_antisymm
-  · refine CGT6.le_oTwoIn_of_normal ((oTwoIn_le L₁).trans le_sup_left) ?_ (isPGroup_oTwoIn _)
-    refine sup_le (Subgroup.le_normalizer.trans (normalizer_le_normalizer_oTwoIn L₁)) ?_
-    exact cfg.side₁.sylow.le.trans (normalizer_le_normalizer_oTwoIn L₁)
-  · exact CGT6.le_oTwoIn_of_normal hVL (le_sup_left.trans cfg.hyg.sup₁) (isPGroup_oTwoIn _)
+  · refine C2L.le_oTwoIn_of_normal ((SixThree.oTwoIn_le L₁).trans le_sup_left) ?_ (SixThree.isPGroup_oTwoIn _)
+    refine sup_le (Subgroup.le_normalizer.trans (ThreeFromEight.normalizer_le_normalizer_oTwoIn L₁)) ?_
+    exact cfg.side₁.sylow.le.trans (ThreeFromEight.normalizer_le_normalizer_oTwoIn L₁)
+  · exact C2L.le_oTwoIn_of_normal hVL (le_sup_left.trans cfg.hyg.sup₁) (SixThree.isPGroup_oTwoIn _)
 
 theorem _root_.CFSG.CGT.PushingUpLit.A78.A78Cfg.s4_normalizer_L :
     Subgroup.normalizer (L₁ : Set G) =
       Subgroup.normalizer ((oTwoIn (L₁ ⊔ T) : Subgroup G) : Set G) := by
   refine le_antisymm ?_ cfg.hyg.nl₁
   rw [← cfg.s4_oTwoIn_L hZ]
-  exact normalizer_le_normalizer_oTwoIn L₁
+  exact ThreeFromEight.normalizer_le_normalizer_oTwoIn L₁
 
 theorem _root_.CFSG.CGT.PushingUpLit.A78.A78Cfg.s4_cent_z :
     ∀ z ∈ oTwoIn (L₁ ⊔ T) ⊓ Subgroup.centralizer (L₁ : Set G), z ≠ 1 →
@@ -209,7 +212,7 @@ theorem _root_.CFSG.CGT.PushingUpLit.A78.A78Cfg.s4_cent_z :
   have hCN : Subgroup.centralizer ({z₀} : Set G) ≤
       Subgroup.normalizer ((Subgroup.zpowers z₀ : Subgroup G) : Set G) := by
     intro g hg
-    refine mem_normalizer_of_conj_le fun t ht => ?_
+    refine od_mem_normalizer_of_conj_subset fun t ht => ?_
     obtain ⟨k, rfl⟩ := ht
     have hc : Commute g z₀ := (Subgroup.mem_centralizer_singleton_iff.1 hg)
     have hck : g * z₀ ^ k * g⁻¹ = z₀ ^ k := by
@@ -240,7 +243,7 @@ theorem _root_.CFSG.CGT.PushingUpLit.A78.A78Cfg.s4_normalizer_Z :
   have P := cfg.s4Pair hZ
   refine le_antisymm ?_ P.normalizer_V_le_Z
   have hZ2 : IsPGroup 2 ↥(oTwoIn (L₁ ⊔ T) ⊓ Subgroup.centralizer (L₁ : Set G)) :=
-    (isPGroup_oTwoIn _).to_le inf_le_left
+    (SixThree.isPGroup_oTwoIn _).to_le inf_le_left
   have hN := CFSG.RankThree.PartOne.Sec15Final.normalizer_le_of_forall_maximal hZ hZ2
     cfg.side₁.sup_le_normalizer_Z (N := Subgroup.normalizer (L₁ : Set G)) fun M hM => by
       rw [cfg.side₁.unique] at hM
@@ -263,7 +266,7 @@ theorem _root_.CFSG.CGT.PushingUpLit.A78.A78Cfg.s4_O2_M :
   have hPT : P ≤ T := by
     rw [cj_eq_of_mem_normalizer_set (hnorm hk)] at hkP
     exact hkP
-  exact CGT6.le_oTwoIn_of_normal (hPT.trans le_sup_right) (cfg.hyg.sup₁.trans hnorm) hP2
+  exact C2L.le_oTwoIn_of_normal (hPT.trans le_sup_right) (cfg.hyg.sup₁.trans hnorm) hP2
 
 omit hZ in
 theorem _root_.CFSG.CGT.PushingUpLit.A78.A78Cfg.s4_cent_V :
@@ -271,7 +274,7 @@ theorem _root_.CFSG.CGT.PushingUpLit.A78.A78Cfg.s4_cent_V :
       Subgroup.centralizer ((oTwoIn (L₁ ⊔ T) : Subgroup G) : Set G) ≤ oTwoIn (L₁ ⊔ T) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set M := Subgroup.normalizer ((oTwoIn (L₁ ⊔ T) : Subgroup G) : Set G) with hM
-  have htl : CFSG.Assembly.IsTwoLocal M := ⟨oTwoIn (L₁ ⊔ T), cfg.hyg.V₁_ne, isPGroup_oTwoIn _, rfl⟩
+  have htl : CFSG.Assembly.IsTwoLocal M := ⟨oTwoIn (L₁ ⊔ T), cfg.hyg.V₁_ne, SixThree.isPGroup_oTwoIn _, rfl⟩
   have hcore : CFSG.Open.pCoreOf 2 M = oTwoIn (L₁ ⊔ T) := by
     refine le_antisymm ?_ ?_
     · refine cfg.s4_O2_M _ (CFSG.LieType.BorelTits.pCoreOf_le 2 M)
@@ -280,7 +283,7 @@ theorem _root_.CFSG.CGT.PushingUpLit.A78.A78Cfg.s4_cent_V :
         (CFSG.LieType.BorelTits.pCoreOf_le 2 M)).2
         (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 M)
     · exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 Subgroup.le_normalizer le_rfl
-        (isPGroup_oTwoIn _)
+        (SixThree.isPGroup_oTwoIn _)
   have h1 : M ⊓ Subgroup.centralizer (CFSG.Open.pCoreOf 2 M : Set G) ≤ CFSG.Open.pCoreOf 2 M :=
     cfg.charTwo M htl
   rw [hcore] at h1

@@ -49,7 +49,7 @@ theorem card_fix_involution_alt6 {K : Type*} [Group K]
       calc b * y.1 * b⁻¹ = (y.1 * b) * b⁻¹ := by rw [hy]
         _ = y.1 := by group
   rw [hfix, card_psl29_centralizer]
-  exact Certificates.certificate25770 (code b) (code_mem_autL hbA)
+  exact CertificateChecks.Batch25770.a6InvData_0 (code b) (code_mem_autL hbA)
     (by rw [← code_mul, hb2, code_one])
 
 end CFSG.EvenSporadicStandard.M24Std.DRes

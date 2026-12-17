@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGKGForkExcE6SplitTorus
 public import CFSG.LocalAnalysis.StandardType.GGKGForkExcE6SplitOrders
 public import CFSG.LocalAnalysis.StandardType.GGKGForkExcE6SplitFrame
 public import CFSG.LocalAnalysis.StandardType.GGKGForkExcE6SplitFix
+import CFSG.Mathlib.Algebra.Group.Int.Units
 
 public section
 
@@ -16,19 +17,6 @@ open CFSG CFSG.Assembly CFSG.Open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalle
   CFSG.StandardType.TwE6CorootCore CFSG.StandardType.TableBExcTwoFusion CFSG.RankThree.Chevalley
   CFSG.RankThree.PartOne.KE
 
-private lemma ggKGSy_mul_pow_pow_eq_one {G : Type*} [Group G] {p : ℕ} {x y : G}
-    (hcomm : Commute x y) {a b : ℕ} (hx : x ^ p ^ a = 1) (hy : y ^ p ^ b = 1) :
-    (x * y) ^ p ^ (a + b) = 1 := by
-  have hx' : x ^ p ^ (a + b) = 1 := by
-    rw [show p ^ (a + b) = p ^ a * p ^ b from pow_add p a b, pow_mul, hx, one_pow]
-  have hy' : y ^ p ^ (a + b) = 1 := by
-    rw [show p ^ (a + b) = p ^ b * p ^ a by rw [pow_add, mul_comm], pow_mul, hy, one_pow]
-  rw [hcomm.mul_pow (p ^ (a + b)), hx', hy', mul_one]
-
-private lemma ggKGSy_inv_pow_pow_eq_one {G : Type*} [Group G] {p : ℕ} {x : G} {k : ℕ}
-    (hx : x ^ p ^ k = 1) : x⁻¹ ^ p ^ k = 1 := by
-  rw [inv_pow, hx, inv_one]
-
 private def ggKGSy_pTorsion {G : Type*} [Group G] (p : ℕ) (TF : Subgroup G)
     (hcomm : ∀ x ∈ TF, ∀ y ∈ TF, Commute x y) : Subgroup G where
   carrier := {x | x ∈ TF ∧ ∃ k : ℕ, x ^ p ^ k = 1}
@@ -36,10 +24,10 @@ private def ggKGSy_pTorsion {G : Type*} [Group G] (p : ℕ) (TF : Subgroup G)
   mul_mem' := by
     rintro x y ⟨hxT, k, hxk⟩ ⟨hyT, l, hyl⟩
     exact ⟨TF.mul_mem hxT hyT, k + l,
-      ggKGSy_mul_pow_pow_eq_one (hcomm x hxT y hyT) hxk hyl⟩
+      ggKGNt_mul_pow_pow_eq_one (hcomm x hxT y hyT) hxk hyl⟩
   inv_mem' := by
     rintro x ⟨hxT, k, hxk⟩
-    exact ⟨TF.inv_mem hxT, k, ggKGSy_inv_pow_pow_eq_one hxk⟩
+    exact ⟨TF.inv_mem hxT, k, ggKGNt_inv_pow_pow_eq_one hxk⟩
 
 private lemma ggKGSy_pTorsion_le {G : Type*} [Group G] {p : ℕ} {TF : Subgroup G}
     (hcomm : ∀ x ∈ TF, ∀ y ∈ TF, Commute x y) :

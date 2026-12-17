@@ -36,7 +36,7 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley ReeTag
 theorem fixedRelElt_smul
     (k : Fin F4.fixedWeylOrder) (v : Fin F4.tag.rank → ℤ) :
     F4.fixedRelElt k • v = (relWord k).foldr (reflect F4.tag) v := by
-  rw [fixedRelElt, list_prod_map_fixedOrbitElement, CFSG.LieType.Ree.wordProd_smul]
+  rw [fixedRelElt, list_prod_map_fixedOrbitElement, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   rfl
 
 @[expose] def twoPos (t : Fin 4) (i : Fin 2) : ℕ :=
@@ -227,7 +227,7 @@ theorem conj_relElt_pinnedX
     canonicalRep (coxeterSystem F4.tag) K (F4.fixedRelElt k) * pinnedX F4.tag K α c *
         (canonicalRep (coxeterSystem F4.tag) K (F4.fixedRelElt k))⁻¹ =
       pinnedX F4.tag K ((relWord k).foldr (reflect F4.tag) α) c := by
-  rw [canonicalRep_mul_pinnedX_mul_inv_of_two F4_two_eq_zero _ hα, fixedRelElt_smul]
+  rw [StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two F4_two_eq_zero _ hα, fixedRelElt_smul]
 
 omit [Finite K] in
 theorem twoCoord_eq
@@ -436,3 +436,21 @@ theorem torusPair_conj_fourCoord
     torusPair_conj_pinnedX 1 u (isRoot_fourRoot f 3), h1, mul_add, ha, hb]
 
 end CFSG.LieType.Ree.LargeReeCover
+
+end
+
+namespace CFSG.RankThree.PartOne.SEITZRF.LeviRat
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Ree
+open CFSG.LieType.Ree.ReeTag
+open CFSG.LieType.Ree.LargeReeCover (pairedTorusHom pairedTorusHom_apply f4i torusPair torusWeight torusWeight_apply torusExp1 torusPair_conj_pinnedX nTwo kTwo)
+variable {K : Type} [Field K] [Finite K] [CharP K F4.prime]
+
+omit [Finite K] [CharP K F4.prime] in
+public theorem nTwo_zero : nTwo K 0 = 1 := by
+  have h : F4.fixedRelElt (⟨0, by decide⟩ : Fin F4.fixedWeylOrder) = 1 := rfl
+  rw [nTwo, show kTwo 0 = ⟨0, by decide⟩ from rfl, h, canonicalRep_one]
+
+end CFSG.RankThree.PartOne.SEITZRF.LeviRat

@@ -3,6 +3,7 @@ module
 public import CFSG.LargeExtraspecial.S111TOdd
 public import CFSG.LargeExtraspecial.S111BTIA
 public import CFSG.LocalAnalysis.ZStar
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -95,7 +96,7 @@ theorem exists_pow_eq {a y : H} (ha : a ∈ X) (hy : y ∈ X ⊓ centralizer (N 
 
 theorem mem_of_mem_sup {w : H} (hw : w ∈ L ⊔ N) (hwY : w ∈ X ⊓ centralizer (N : Set H)) :
     w ∈ N := by
-  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup Z.L_le_normalizer_N hw
+  obtain ⟨a, ha, b, hb, rfl⟩ := gmh_exists_mul_of_mem_sup Z.L_le_normalizer_N hw
   have haY : a ∈ X ⊓ centralizer (N : Set H) := by
     have := mul_mem hwY (inv_mem (Z.le_cen hb))
     rwa [mul_inv_cancel_right] at this
@@ -104,7 +105,7 @@ theorem mem_of_mem_sup {w : H} (hw : w ∈ L ⊔ N) (hwY : w ∈ X ⊓ centraliz
 
 theorem exists_cen_conj {b l : H} (hb : b ∈ L ⊔ (X ⊓ centralizer (N : Set H))) (hl : l ∈ L) :
     ∃ y ∈ X ⊓ centralizer (N : Set H), b * l * b⁻¹ = y * l * y⁻¹ := by
-  obtain ⟨a, ha, y, hy, rfl⟩ := exists_mul_of_mem_sup Z.L_le_normalizer_cen hb
+  obtain ⟨a, ha, y, hy, rfl⟩ := gmh_exists_mul_of_mem_sup Z.L_le_normalizer_cen hb
   refine ⟨a * y * a⁻¹, Z.conj_mem_cen (Z.LX ha) hy, ?_⟩
   have hc : a⁻¹ * l * a = l := by rw [mul_assoc, Z.Lc l hl a ha, inv_mul_cancel_left]
   calc a * y * l * (a * y)⁻¹ = a * y * (a⁻¹ * l * a) * y⁻¹ * a⁻¹ := by rw [hc]; group
@@ -171,9 +172,9 @@ theorem comm_mem_of_comm_mem {y l : H} (hy : y ∈ X ⊓ centralizer (N : Set H)
           calc l * (y * l * y⁻¹ * l⁻¹) * l⁻¹ = l * (y * l * y⁻¹) * (l⁻¹ * l⁻¹) := by group
             _ = l * (y * l * y⁻¹) := by rw [hli, hll, mul_one]
         rw [e]
-        exact mem_sup_left (inv_mem (mem_zpowers _))
+        exact Subgroup.mem_sup_left (inv_mem (mem_zpowers _))
       · simp only [mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-        exact mem_sup_right (Z.Nn l (Z.LX hl) n hn)
+        exact Subgroup.mem_sup_right (Z.Nn l (Z.LX hl) n hn)
     intro w hw
     have := hle hw
     simpa only [mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply] using this
@@ -191,13 +192,13 @@ theorem comm_mem_of_comm_mem {y l : H} (hy : y ∈ X ⊓ centralizer (N : Set H)
         inv_one, mul_one] at this⟩)
   have hW2 := hl2.to_sup_of_normal_right' hW1 hlN
   have hWB : zpowers l ⊔ (zpowers (y * l * y⁻¹ * l⁻¹) ⊔ N) ≤ L ⊔ (X ⊓ centralizer (N : Set H)) :=
-    sup_le (zpowers_le.mpr (mem_sup_left hl))
-      (sup_le (zpowers_le.mpr (mem_sup_right hvY)) (Z.le_cen.trans le_sup_right))
+    sup_le (zpowers_le.mpr (Subgroup.mem_sup_left hl))
+      (sup_le (zpowers_le.mpr (Subgroup.mem_sup_right hvY)) (Z.le_cen.trans le_sup_right))
   obtain ⟨c, hcB, hcR⟩ := hconj _ hWB hW2
   have hcX : c ∈ X := Z.sup_le_X hcB
-  have hlR : c⁻¹ * l * c ∈ R := hcR _ (mem_sup_left (mem_zpowers l))
+  have hlR : c⁻¹ * l * c ∈ R := hcR _ (Subgroup.mem_sup_left (mem_zpowers l))
   have hvR : c⁻¹ * (y * l * y⁻¹ * l⁻¹) * c ∈ R :=
-    hcR _ (mem_sup_right (mem_sup_left (mem_zpowers _)))
+    hcR _ (Subgroup.mem_sup_right (Subgroup.mem_sup_left (mem_zpowers _)))
   have huR : c⁻¹ * (y * l * y⁻¹) * c ∈ R := by
     have := mul_mem hvR hlR
     rwa [show c⁻¹ * (y * l * y⁻¹ * l⁻¹) * c * (c⁻¹ * l * c) = c⁻¹ * (y * l * y⁻¹) * c by
@@ -230,8 +231,8 @@ theorem ZHyp.comm_mem_of_oddCore_eq_bot {H : Type} [Group H] [Finite H] {X N L :
   · exact mul_mem (Z.Nn y hy.1 l hlN) (inv_mem hlN)
   set B := L ⊔ (X ⊓ centralizer (N : Set H)) with hBdef
   have hNB : N ≤ B := Z.le_cen.trans le_sup_right
-  have hlB : l ∈ B := mem_sup_left hl
-  have hyB : y ∈ B := mem_sup_right hy
+  have hlB : l ∈ B := Subgroup.mem_sup_left hl
+  have hyB : y ∈ B := Subgroup.mem_sup_right hy
   have hN'n : (N.subgroupOf B).Normal := ⟨fun n hn b => by
     rw [mem_subgroupOf] at hn ⊢
     exact Z.Nn _ (Z.sup_le_X b.2) _ hn⟩
@@ -281,7 +282,7 @@ theorem ZHyp.comm_mem_of_oddCore_eq_bot {H : Type} [Group H] [Finite H] {X N L :
       simp only [SubmonoidClass.coe_pow, OneMemClass.coe_one] at h2
       rw [← map_pow, hπ1] at h2
       simpa using h2
-    obtain ⟨a, ha, y₀, hy₀, hab⟩ := exists_mul_of_mem_sup Z.L_le_normalizer_cen b.2
+    obtain ⟨a, ha, y₀, hy₀, hab⟩ := gmh_exists_mul_of_mem_sup Z.L_le_normalizer_cen b.2
     obtain ⟨y', hy', e⟩ := Z.exists_pow_eq (Z.LX ha) hy₀ (Nat.card K)
     obtain ⟨j, hj⟩ := hKodd
     have haK : a ^ Nat.card K = a := by
@@ -295,9 +296,9 @@ theorem ZHyp.comm_mem_of_oddCore_eq_bot {H : Type} [Group H] [Finite H] {X N L :
     exact mul_mem haY hy₀
   have hKn' : ∀ w ∈ X ⊓ centralizer (N : Set H), ∀ r ∈ Kh, w * r * w⁻¹ ∈ Kh := by
     rintro w hw _ ⟨b, hb, rfl⟩
-    refine ⟨⟨w, mem_sup_right hw⟩ * b * ⟨w, mem_sup_right hw⟩⁻¹, ?_, rfl⟩
-    change QuotientGroup.mk' (N.subgroupOf B) (⟨w, mem_sup_right hw⟩ * b *
-      ⟨w, mem_sup_right hw⟩⁻¹) ∈ K
+    refine ⟨⟨w, Subgroup.mem_sup_right hw⟩ * b * ⟨w, Subgroup.mem_sup_right hw⟩⁻¹, ?_, rfl⟩
+    change QuotientGroup.mk' (N.subgroupOf B) (⟨w, Subgroup.mem_sup_right hw⟩ * b *
+      ⟨w, Subgroup.mem_sup_right hw⟩⁻¹) ∈ K
     rw [map_mul, map_mul, map_inv]
     exact hKn.conj_mem _ hb _
   have hKcard : Nat.card Kh = Nat.card N * Nat.card K := by

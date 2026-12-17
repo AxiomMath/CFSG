@@ -2,6 +2,7 @@ module
 
 public import CFSG.Walter.Ree.Thompson2.Alg.Basic
 import Mathlib.Tactic.LinearCombination
+import CFSG.Shared.Mathlib.Algebra.CharP.Defs
 
 public section
 
@@ -67,7 +68,7 @@ theorem s2F_neg_one (ha : Even a) (ha0 : a ≠ 0) : s2F σ a (-1 : k) = -1 := by
   have h : ι₂ (-1 : k) = 0 := by simp [ι₂]
   rw [s2F, h, show -(-1 : k)⁻¹ = 1 by norm_num, c2F_zero ha ha0, c2F_one ha0]
   norm_num
-  linear_combination three_eq_zero (k := k)
+  linear_combination Hopkins.three_eq_zero (k := k)
 
 theorem s2F_zero (ha : Even a) (ha0 : a ≠ 0) : s2F σ a (0 : k) = -1 := by
   have h : ι₂ (0 : k) = -1 := by simp [ι₂]

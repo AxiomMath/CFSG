@@ -11,6 +11,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecAFacts02
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts03
 public import CFSG.Quasithin.Vol2.Ch11StatementsB
 public import CFSG.Quasithin.Vol2.Ch11StatementsC
+import CFSG.Shared.LocalAnalysis.GLTheoremB.UniqDefs_2
 
 public section
 
@@ -18,8 +19,7 @@ namespace CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6KI2320
 
 open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.RankThree.PartTwo.KFacts.L34
 open CFSG.LocalAnalysis.ComponentInitial.LinearFlag (projectiveSL)
-open CFSG.HardMathSupport.Solomon.Coordinator (c25Fix c25GammaCl exists_equiv_projectiveSL
-  l3b34_isElemAbelian_map)
+open CFSG.HardMathSupport.Solomon.Coordinator (c25Fix c25GammaCl exists_equiv_projectiveSL)
 
 local notation "conjAut'" => CFSG.LocalAnalysis.ComponentInitial.LinearFlag.conjAut
 
@@ -50,7 +50,7 @@ theorem l34_holds (Y : Type) [Group Y] [Finite Y] (hY : IsLThreeFour Y)
     ⊤ ≤ c25GammaCl A := by
   obtain ⟨k, hkF, hkcard, ⟨φ⟩⟩ := exists_equiv_projectiveSL hY
   set ψ := MulAut.congr φ with hψ
-  have hAP : IsElemAbelian 3 (A.map ψ.toMonoidHom) := l3b34_isElemAbelian_map ψ hA
+  have hAP : IsElemAbelian 3 (A.map ψ.toMonoidHom) := LocalAnalysis.GLTheoremA.d3f_isElemAbelian_map ψ hA
   have h9P : Nat.card (A.map ψ.toMonoidHom) = 9 := by
     rw [Subgroup.card_map_of_injective ψ.injective, h9]
   have hinnP : ¬ A.map ψ.toMonoidHom ≤
@@ -90,7 +90,7 @@ theorem sl34_holds (Y : Type) [Group Y] [Finite Y] (hY : IsSLThreeFour Y)
   let φ : Y ≃* Matrix.SpecialLinearGroup (Fin 3) k :=
     e.trans (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 3 k).symm
   set ψ := MulAut.congr φ with hψ
-  have hAP : IsElemAbelian 3 (A.map ψ.toMonoidHom) := l3b34_isElemAbelian_map ψ hA
+  have hAP : IsElemAbelian 3 (A.map ψ.toMonoidHom) := LocalAnalysis.GLTheoremA.d3f_isElemAbelian_map ψ hA
   have h9P : Nat.card (A.map ψ.toMonoidHom) = 9 := by
     rw [Subgroup.card_map_of_injective ψ.injective, h9]
   have hinnP : ¬ A.map ψ.toMonoidHom ≤ (MulAut.conj : Matrix.SpecialLinearGroup (Fin 3) k →*

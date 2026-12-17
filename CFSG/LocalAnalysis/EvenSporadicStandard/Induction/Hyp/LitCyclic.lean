@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Open
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Hyp.Basic
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Hyp.LitX
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Hyp.Thm24OneOrder
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 

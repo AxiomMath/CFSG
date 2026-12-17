@@ -12,12 +12,10 @@ public import CFSG.LieType.Multipliers.U43Action
 public import CFSG.LieType.Multipliers.U43BridgeInputs
 public import CFSG.LieType.Multipliers.U62Action
 public import CFSG.LieType.Multipliers.U62Bridge
-public import CFSG.LieType.Multipliers.U62Kernel
 public import CFSG.LocalAnalysis.ComponentClassification.BlockTwoProductAction
 public import CFSG.LocalAnalysis.ComponentClassification.NormalizedProductSylow
 public import CFSG.LocalAnalysis.ComponentClassification.TwoActionFixedInvolution
 public import CFSG.LocalAnalysis.ComponentClassification.TwoActionInvariantSylow
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeModel
 public import CFSG.LocalAnalysis.EvenSmallLie.Sp6JCondition
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.CentralInvolutionStructure
@@ -39,22 +37,11 @@ public import Certificates.Certificate10006
 public import Certificates.Certificate10007
 public import Certificates.Certificate10008
 public import Certificates.Certificate10009
-public import Certificates.Certificate10010
 public import Certificates.Certificate10012
-public import Certificates.Certificate10013
-public import Certificates.Certificate10014
-public import Certificates.Certificate10016
 public import Certificates.Certificate10018
-public import Certificates.Certificate12041
 public import Certificates.Certificate12042
-public import Certificates.Certificate12043
-public import Certificates.Certificate12044
-public import Certificates.Certificate12045
-public import Certificates.Certificate12046
 public import Certificates.Certificate16015
 public import Certificates.Certificate16040
-public import Certificates.Certificate2154
-public import Certificates.Certificate2157
 public import Certificates.Certificate2326
 public import Certificates.Certificate3006
 public import Certificates.Certificate3007
@@ -64,6 +51,12 @@ public import Certificates.Certificate3077
 public import Certificates.Certificate3082
 public import Certificates.Certificate3083
 public import Certificates.Certificate9130
+public import CFSG.LieType.Multipliers.F42Data
+public import CFSG.LieType.Multipliers.G24Data
+public import CFSG.LieType.Multipliers.U43Kernel
+public import CFSG.Sporadic.Schreier.Co3FirstCheckInputs
+public import CFSG.Sporadic.Schreier.Co3OrbitZCheckInputs
+public import Certificates.Certificate10017
 
 public section
 
@@ -75,12 +68,7 @@ open CFSG.Assembly CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalle
   CFSG.RankThree.PartOne.KE CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 open Matrix
 
-private theorem ggLieCent_jointChar_apply {τ : Tag} {L : Type} [Field L]
-    (a₁ a₂ : Fin τ.rank → Lˣ) (v : Multiplicative (Fin τ.rank → ℤ)) :
-    jointChar a₁ a₂ v = (rootChar a₁ (Multiplicative.toAdd v),
-      rootChar a₂ (Multiplicative.toAdd v)) := rfl
-
-private theorem ggLieCent_familyKernel_pair {τ : Tag} {L : Type} [Field L]
+public theorem ggLieCent_familyKernel_pair {τ : Tag} {L : Type} [Field L]
     (a₁ a₂ : Fin τ.rank → Lˣ) :
     familyKernel ![a₁, a₂] = kernelRoots (jointChar a₁ a₂) := by
   ext α
@@ -103,7 +91,7 @@ private theorem ggLieCent_familyKernel_pair {τ : Tag} {L : Type} [Field L]
     · show rootChar a₂ (Multiplicative.toAdd (Multiplicative.ofAdd α)) = 1
       exact hα'.2
 
-private theorem ggLieCent_familyCentralizer_pair {τ : Tag} {L : Type} [Field L]
+public theorem ggLieCent_familyCentralizer_pair {τ : Tag} {L : Type} [Field L]
     (a₁ a₂ : Fin τ.rank → Lˣ) :
     familyCentralizer τ L ![a₁, a₂] = adjointGroup τ L ⊓
       Subgroup.centralizer ((Subgroup.closure {rootDiagUnit τ a₁, rootDiagUnit τ a₂} :
@@ -128,7 +116,7 @@ private theorem ggLieCent_familyCentralizer_pair {τ : Tag} {L : Type} [Field L]
     · exact conj_eq_iff_mem_centralizer.2
         (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr (by simp)) hc)
 
-private theorem ggLieCent_rootsTrivialOn_pair {τ : Tag} {L : Type} [Field L]
+public theorem ggLieCent_rootsTrivialOn_pair {τ : Tag} {L : Type} [Field L]
     (a₁ a₂ : Fin τ.rank → Lˣ) :
     rootsTrivialOn (Subgroup.closure {rootDiagUnit τ a₁, rootDiagUnit τ a₂}) =
       kernelRoots (jointChar a₁ a₂) := by
@@ -180,19 +168,6 @@ private theorem ggLieCent_conj_pow_mem {G : Type*} [Group G] {M : Subgroup G} {m
       (Subgroup.mem_normalizer_iff.1 hn (n ^ k * m * (n ^ k)⁻¹)).1 ih
     convert hstep using 1
     group
-
-private theorem ggLieCent_exists_mul_pow_of_mem_normalizer {G : Type*} [Group G]
-    {M : Subgroup G} {m n : G} (hm : m ∈ M)
-    (hn : n ∈ Subgroup.normalizer (M : Set G)) (k : ℕ) :
-    ∃ a ∈ M, (m * n) ^ k = a * n ^ k := by
-  induction k with
-  | zero => exact ⟨1, M.one_mem, by simp⟩
-  | succ k ih =>
-    obtain ⟨a, ha, hk⟩ := ih
-    refine ⟨a * (n ^ k * m * (n ^ k)⁻¹), mul_mem ha ?_, ?_⟩
-    · exact ggLieCent_conj_pow_mem hm hn k
-    · rw [pow_succ, hk, pow_succ]
-      group
 
 private theorem ggLieCent_canonicalRep_pow_mem {τ : Tag} {L : Type} [Field L]
     (w : WeylGroup τ) (k : ℕ) :
@@ -259,7 +234,7 @@ theorem ggLieCentStructure_pow_mem
     canonicalRep_mem_familyGroup hwrefl
   have hconv := ggLieCent_canonicalRep_pow_mem (L := L) w (p ^ (orderOf w).factorization p)
   obtain ⟨hf, hfmem, hfpow⟩ := hconv
-  have haux := ggLieCent_exists_mul_pow_of_mem_normalizer hm hnorm
+  have haux := mul_pow_mem_of_normalizes hm hnorm
     (p ^ (orderOf w).factorization p)
   obtain ⟨a, haa, haux'⟩ := haux
   have hgoal : (m * canonicalRep (coxeterSystem τ) L w) ^ p ^ (orderOf w).factorization p ∈

@@ -147,15 +147,15 @@ private theorem proposition_1_a_restricted_hypothesisA1
     rw [← Subgroup.subgroupOf_sup inf_le_left inf_le_left, h6.2.2.2.2.2]
   · change Even (Nat.card (Q.subgroupOf L))
     rw [← Subgroup.inf_subgroupOf_right Q L]
-    rw [natCard_subgroupOf_eq (Q ⊓ L) L inf_le_right, inf_comm]
+    rw [rankThree_card_subgroupOf_eq (Q ⊓ L) L inf_le_right, inf_comm]
     exact proposition_6_b H D Q X t hA1 hX_le_D hfixed
   · change Odd (Nat.card (D.subgroupOf L))
     rw [← Subgroup.inf_subgroupOf_right D L]
-    rw [natCard_subgroupOf_eq (D ⊓ L) L inf_le_right, inf_comm]
+    rw [rankThree_card_subgroupOf_eq (D ⊓ L) L inf_le_right, inf_comm]
     exact hA1.D_odd.of_dvd_nat (Subgroup.card_dvd_of_le inf_le_right)
 
 
-private theorem proposition_1_a_restricted_action_obligation
+public theorem proposition_1_a_restricted_action_obligation
     {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [Finite Ω]
     (H D Q K V W Q0 S Q1 X : Subgroup G) (t s : G)
     (hsec : ((_root_.CFSG.BenderSuzuki.PFchapter1section1.HypothesisA G Ω H D Q t ∧
@@ -246,43 +246,6 @@ private theorem proposition_1_a_restricted_action_obligation
   exact congrArg Subtype.val
     (Subgroup.mem_centralizer_singleton_iff.mp hnVx.2)
 
-public theorem proposition_1_a
-    {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [Finite Ω]
-    (H D Q K V W Q0 S Q1 X : Subgroup G) (t s : G)
-    (hsec : ((_root_.CFSG.BenderSuzuki.PFchapter1section1.HypothesisA G Ω H D Q t ∧
-  K ≤ D ∧
-    (∀ x : G, x ∈ K ↔ x ∈ D ∧ _root_.CFSG.BenderSuzuki.PFAppendixIII.rightConjugateElem x t = x⁻¹) ∧
-      V = _root_.CFSG.BenderSuzuki.PFchapter1section1.peterfalviV D t ∧
-        W ≤ V ∧
-          W = _root_.CFSG.BenderSuzuki.PFchapter1section1.peterfalviW V (K : Set G) ∧
-            Q0 ≤ Q ∧
-              (∀ x : G, x ∈ Q0 ↔ x = 1 ∨ (x ∈ H ∧ _root_.CFSG.BenderSuzuki.PFAppendixIII.IsInvolution x)) ∧
-                S ≤ Q ∧
-                  Q1 ≤ Q ∧
-                    (∃ P : Sylow 2 Q, S = (P : Subgroup Q).map Q.subtype) ∧
-                      Odd (Nat.card Q1) ∧
-                        Disjoint S Q1 ∧
-                          (∀ s : G, s ∈ S → ∀ q1 : G, q1 ∈ Q1 → s * q1 = q1 * s) ∧
-                            S ⊔ Q1 = Q) ∧
-  s ∈ H ∧ _root_.CFSG.BenderSuzuki.PFAppendixIII.IsInvolution s ∧
-    ∃ r : G, r ∈ Q ∧ t * s * t = r⁻¹ * t * r))
-    (hX_ne : X ≠ ⊥) (hX_le_V : X ≤ V) :
-    let L : Subgroup G := Subgroup.centralizer (X : Set G)
-    let ΩX : Type _ := {ω : Ω // ω ∈ fixedPointsOfSubgroup G Ω X}
-    letI : MulAction L ΩX := fixedPointCentralizerAction G Ω X
-    let HX : Subgroup L := H.comap L.subtype
-    let DX : Subgroup L := D.comap L.subtype
-    let QX : Subgroup L := Q.comap L.subtype
-    let tX : L :=
-      ⟨t, t_mem_centralizer_of_le_peterfalviV D V X t hX_le_V hsec.section2.V_eq⟩
-    @HypothesisA1 L ΩX inferInstance inferInstance inferInstance inferInstance HX DX QX tX ∧
-      (let NL : Subgroup G :=
-        (L ⊓ D) ⊓ Subgroup.centralizer ((L ⊓ Q : Subgroup G) : Set G)
-       (∀ n : L, n ∈ pointStabilizerCore L ΩX ↔ (n : G) ∈ NL) ∧
-        NL ≤ L ⊓ V) :=
-  proposition_1_a_restricted_action_obligation
-    H D Q K V W Q0 S Q1 X t s hsec hX_ne hX_le_V
-
 public theorem proposition_1_a_pair_transitive_on_fixed_points
     {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [Finite Ω]
     (H D Q K V W Q0 S Q1 X : Subgroup G) (t s : G)
@@ -321,7 +284,7 @@ public theorem proposition_1_a_pair_transitive_on_fixed_points
   let tX : L :=
     ⟨t, t_mem_centralizer_of_le_peterfalviV D V X t hX_le_V hsec.section2.V_eq⟩
   have hA1X : @HypothesisA1 L ΩX inferInstance inferInstance inferInstance inferInstance HX DX QX tX :=
-    (proposition_1_a H D Q K V W Q0 S Q1 X t s hsec hX_ne hX_le_V).1
+    (proposition_1_a_restricted_action_obligation H D Q K V W Q0 S Q1 X t s hsec hX_ne hX_le_V).1
   intro a b c d ha hb hc hd hab hcd
   let aX : ΩX := ⟨a, ha⟩
   let bX : ΩX := ⟨b, hb⟩

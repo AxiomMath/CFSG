@@ -19,14 +19,6 @@ private theorem simAct_mk_simConj {σ : V ≃ₗ[ZMod 3] V} {c : (ZMod 3)ˣ}
   apply Subtype.ext
   rw [coe_simAct, coe_simConj]
 
-omit [FiniteDimensional (ZMod 3) V] in
-theorem sec9u_orthToSim_simAct [FiniteDimensional (ZMod 3) V] (γ : simGroup Q) (t : OGroup Q) :
-    orthToSim Q (simAct Q γ t) = γ * orthToSim Q t * γ⁻¹ := by
-  apply Subtype.ext
-  apply LinearEquiv.ext
-  intro v
-  simp only [Subgroup.coe_mul, Subgroup.coe_inv, coe_orthToSim, coe_simAct]
-
 theorem sec9u_conj_dim3 (hQ : Q.Nondegenerate) (h6 : Module.finrank (ZMod 3) V = 6)
     {x y : ProjSim Q} (hx : SimHasDim x 3) (hy : SimHasDim y 3) :
     ∃ δ : ProjSim Q, δ * y * δ⁻¹ = x := by
@@ -68,6 +60,23 @@ theorem sec9u_conj_dim3 (hQ : Q.Nondegenerate) (h6 : Module.finrank (ZMod 3) V =
   obtain ⟨γ, hγ⟩ := key
   refine ⟨QuotientGroup.mk γ, ?_⟩
   rw [hx', hy', ← QuotientGroup.mk_inv, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul,
-    ← sec9u_orthToSim_simAct, hγ]
+    ← orthToSim_simAct, hγ]
+
+end CFSG.OddStandard.SmallF3.Omega
+
+end
+
+namespace CFSG.OddStandard.SmallF3.Omega
+open Subgroup
+variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V] {Q : QuadraticForm (ZMod 3) V}
+
+public theorem aux_projOrthToProjSim_projSimAct (δ : ProjSim Q) (y : ProjOrth Q) :
+    projOrthToProjSim Q (projSimAct Q δ y) = δ * projOrthToProjSim Q y * δ⁻¹ := by
+  obtain ⟨γ, rfl⟩ := QuotientGroup.mk_surjective δ
+  obtain ⟨t, rfl⟩ := QuotientGroup.mk'_surjective (piGroup Q) y
+  change QuotientGroup.mk (orthToSim Q (simAct Q γ t)) =
+    QuotientGroup.mk γ * QuotientGroup.mk (orthToSim Q t) * (QuotientGroup.mk γ)⁻¹
+  rw [orthToSim_simAct, ← QuotientGroup.mk_inv, ← QuotientGroup.mk_mul,
+    ← QuotientGroup.mk_mul]
 
 end CFSG.OddStandard.SmallF3.Omega

@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieExcTools
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieExcTorus
 public import CFSG.LocalAnalysis.ComponentClassification.SteinbergBNEvenInnerInvolutionOddCore
 public import CFSG.LieType.Chevalley.EvenCanonicalFieldCentralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -13,13 +16,6 @@ open CFSG Subgroup CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalle
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 
 variable {τ : Tag}
-
-theorem units_map_entrywiseHom_comp' {K : Type} [Field K] (σ σ' : K →+* K) (g : ModGL τ K) :
-    Units.map (entrywiseHom σ) (Units.map (entrywiseHom σ') g) =
-      Units.map (entrywiseHom (σ.comp σ')) g := by
-  ext1
-  simp only [Units.coe_map]
-  exact entrywise_entrywise σ σ' _
 
 @[expose] def UniqueFieldNormalForm (τ : Tag) (K : Type) [Field K] : Prop :=
   ∀ α : MulAut (adjointGroup τ K), ∃! gφ : adjointGroup τ K × (K ≃+* K),
@@ -68,16 +64,6 @@ theorem uniqueFieldNormalForm_E8
       mul_assoc] at h6 ⊢
     exact h6
   exact Prod.ext (hZ hconj) rfl
-
-theorem eq_one_or_eq_of_mem_zpowers_of_sq {G : Type*} [Group G] {x y : G} (hx : x ^ 2 = 1)
-    (hy : y ∈ zpowers x) : y = 1 ∨ y = x := by
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-  have hx2 : x ^ (2 : ℤ) = 1 := by rw [zpow_ofNat, hx]
-  obtain ⟨k, rfl | rfl⟩ := Int.even_or_odd' n
-  · left
-    rw [zpow_mul, hx2, one_zpow]
-  · right
-    rw [zpow_add_one, zpow_mul, hx2, one_zpow, one_mul]
 
 theorem outerCoreTrivAt_entrywise_field
     {K : Type} [Field K] [Finite K] (hK2 : ringChar K ≠ 2) {q₀ : ℕ} (δ : K ≃+* K)
@@ -131,13 +117,13 @@ theorem outerCoreTrivAt_entrywise_field
   have hγ1 : ∀ h : adjointGroup τ K, ((r * β) h : ModGL τ K) = (g : ModGL τ K) *
       Units.map (entrywiseHom (δ.trans φ).toRingHom) (h : ModGL τ K) * (g : ModGL τ K)⁻¹ :=
     fun h => by
-      rw [MulAut.mul_apply, hgφ', hβ, units_map_entrywiseHom_comp', ← hφδ]
+      rw [MulAut.mul_apply, hgφ', hβ, HardMathSupport.Foote.Coordinator.TwistedFrame.TwCardAux.units_map_comp, ← hφδ]
   have hγ2 : ∀ h : adjointGroup τ K, ((r * β) h : ModGL τ K) =
       ((β g : adjointGroup τ K) : ModGL τ K) *
         Units.map (entrywiseHom (δ.trans φ).toRingHom) (h : ModGL τ K) *
           ((β g : adjointGroup τ K) : ModGL τ K)⁻¹ := fun h => by
     rw [hRi r hr, MulAut.mul_apply, hβ, hgφ', map_mul, map_mul, map_inv, hβ g,
-      units_map_entrywiseHom_comp', ← hδφ]
+      HardMathSupport.Foote.Coordinator.TwistedFrame.TwCardAux.units_map_comp, ← hδφ]
   obtain ⟨_, -, huniq⟩ := hNF (r * β)
   have hgg : (g, δ.trans φ) = (β g, δ.trans φ) :=
     (huniq (g, δ.trans φ) hγ1).trans (huniq (β g, δ.trans φ) hγ2).symm
@@ -153,12 +139,12 @@ theorem outerCoreTrivAt_entrywise_field
       exact congrArg Subtype.val (hrJ j hj)
   have hφz : φ ∈ zpowers δ := UnbalancedCatalog.mem_zpowers_of_fixed fun x hx => hφk x hx
   subst hg1
-  rcases eq_one_or_eq_of_mem_zpowers_of_sq hδ2 hφz with rfl | rfl
+  rcases mem_zpowers_of_sq hδ2 hφz with rfl | rfl
   · refine MulEquiv.ext fun h => Subtype.ext ?_
     rw [hgφ', hid]
     simp
   · have hrβ : r = β := MulEquiv.ext fun h => Subtype.ext (by rw [hgφ', hβ]; simp)
-    have hro := odd_orderOf_of_mem hRodd hr
+    have hro := ABGTheoremB.odd_orderOf_of_mem hRodd hr
     rw [hrβ] at hro ⊢
     exact eq_one_of_odd_of_mem_zpowers hβ2 (mem_zpowers β) hro
 

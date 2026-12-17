@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KAL4OutC
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KAProj
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KAL4Odd
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87L4SvCls2Frame
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -430,18 +431,13 @@ theorem kaL4NS_frame [Finite F] (hodd : ringChar F ≠ 2) (c : Fˣ) (hc : ¬ IsS
 
 end Frame
 
-theorem kaNS_congr_eq_mul {Y : Type} [Group Y] (e α : MulAut Y) :
-    MulAut.congr e α = e * α * e⁻¹ := by
-  ext x
-  simp [MulAut.congr_apply]
-
 theorem kaL4NS_thm : KAL4NS := by
   intro F _ _ hodd A c hA hc
   obtain ⟨P, hP⟩ := exists_normal_form hA hc
   have h0 := kaL4NS_frame hodd c hc
   have h1 := KAAll.of_mulEquiv (conjAut 4 F P)⁻¹ h0
   have key : MulAut.congr (conjAut 4 F P)⁻¹ (conjAut 4 F (stdGL c)) = conjAut 4 F A := by
-    rw [kaNS_congr_eq_mul, hP]
+    rw [congr_self_eq, hP]
     group
   rwa [key] at h1
 

@@ -4,22 +4,14 @@ public import Certificates.Data.Kernel.OpsK
 public import CFSG.Certificates.Kernel.OpsHom
 public import CFSG.Certificates.Kernel.Co1BMulSound
 public import Certificates.Data.CFSGNative.SectionRank.F2
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Init.Prelude
 
 public section
 
 namespace CFSG.KC.OpsK
 
 open CFSG.KC.Loop CFSG.SectionRank.Native CFSG.Sporadic.GLQ CFSG.KC.OpsHom
-
-theorem forceB_eq (y : Nat) (k : Nat → Bool) : forceB y k = k y := by
-  cases y <;> rfl
-
-theorem strictN_eq (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
-theorem nIf_eq (c : Bool) (t e : Nat) : Bool.rec (motive := fun _ => Nat) e t c =
-    (if c then t else e) := by
-  cases c <;> rfl
 
 theorem powN_eq {V : Type} (O : Ops Nat V) : ∀ (f X e : Nat), e < f → powN O f X e = O.pow X e := by
   intro f
@@ -31,7 +23,7 @@ theorem powN_eq {V : Type} (O : Ops Nat V) : ∀ (f X e : Nat), e < f → powN O
       (strictN (O.mul X X) fun X2 => strictN (powN O f X2 (Nat.div e 2)) fun Y =>
         Bool.rec (motive := fun _ => Nat) Y (O.mul X Y) (Nat.beq (Nat.mod e 2) 1)) X (Nat.beq e 1))
       O.one (Nat.beq e 0) = _
-    rw [strictN_eq, strictN_eq, nIf_eq, nIf_eq, nIf_eq]
+    rw [CFSG.KC.F2W.strictN_eq, CFSG.KC.F2W.strictN_eq, nIf_eq, nIf_eq, nIf_eq]
     unfold Ops.pow
     by_cases h0 : e = 0
     · simp [h0]
@@ -56,12 +48,12 @@ theorem stepK_eq {V : Type} (O : Ops Nat V) (R : Array (Nat × Nat)) (k : Array 
   cases ins with
   | mu i j t =>
     change forceB _ (fun a => forceB _ fun b => k (R.setIfInBounds t (a, b))) = _
-    rw [forceB_eq, forceB_eq]
+    rw [J3Rec.forceB_eq, J3Rec.forceB_eq]
     rfl
   | iv i t => rfl
   | pwr e i t =>
     change forceB _ (fun a => forceB _ fun b => k (R.setIfInBounds t (a, b))) = _
-    rw [forceB_eq, forceB_eq, powN_eq O _ _ _ (Nat.lt_succ_self e),
+    rw [J3Rec.forceB_eq, J3Rec.forceB_eq, powN_eq O _ _ _ (Nat.lt_succ_self e),
       powN_eq O _ _ _ (Nat.lt_succ_self e)]
     rfl
 
@@ -73,29 +65,7 @@ theorem runK_eq {V : Type} (O : Ops Nat V) : ∀ (prog : List Instr) (R : Array 
     rw [stepK_eq, runK_eq O prog]
     rfl
 
-theorem forceL_eq : ∀ (xs : List Nat) (k : List Nat → Bool), forceL xs k = k xs
-  | [], _ => rfl
-  | x :: xs, k => by
-    change forceB x (fun x' => forceL xs fun l => k (x' :: l)) = _
-    rw [forceB_eq, forceL_eq xs]
-
 open CFSG.KC.Co1F2 CFSG.KC.M1F2 CFSG.KC.F2W CFSG.Sporadic.SmallF2.Native CFSG.KLie.CT
-
-theorem shl_one (n : Nat) : Nat.shiftLeft 1 n = 2 ^ n := Nat.one_shiftLeft n
-
-theorem unpackR_idF (d : Nat) : unpackR d (idF d) = idRows d := by
-  unfold unpackR idRows
-  congr 1
-  funext i
-  rw [← rowF_eq]
-  have hf : ∀ j < d, pw2 j < 2 ^ d := fun j hj => by
-    rw [show pw2 j = 2 ^ j from Nat.one_shiftLeft j]
-    exact Nat.pow_lt_pow_right (by omega) hj
-  exact rowF_orN d (f := pw2) hf i.isLt
-
-theorem testBit_field (w P i b : Nat) :
-    (P / 2 ^ (w * i) % 2 ^ w).testBit b = (decide (b < w) && P.testBit (w * i + b)) := by
-  rw [Nat.testBit_mod_two_pow, Nat.testBit_div_two_pow, Nat.add_comm b]
 
 theorem fields_eq_iff {w : Nat} (hw : 0 < w) (n P Q : Nat) :
     (∀ i < n, P / 2 ^ (w * i) % 2 ^ w = Q / 2 ^ (w * i) % 2 ^ w) ↔
@@ -168,7 +138,7 @@ theorem vne_eq (d u w : Nat) : ((List.range d).any fun j => u.testBit j != w.tes
   P _ := True
   Q _ := True
   mul _ _ := ⟨mulRows_unpackW d _ _, trivial⟩
-  one := ⟨(unpackR_idF d).symm, trivial⟩
+  one := ⟨(SurjSeed.unpackR_idF_gen d).symm, trivial⟩
   eq _ _ := by
     change (unpackR d _ == unpackR d _) = Nat.beq (Nat.mod _ (Nat.shiftLeft 1 (Nat.mul d d)))
       (Nat.mod _ (Nat.shiftLeft 1 (Nat.mul d d)))

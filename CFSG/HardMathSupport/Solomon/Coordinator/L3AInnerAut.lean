@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.L3AInnerCore
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3AE9
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3AField
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3AGap
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -57,10 +59,10 @@ theorem isFieldAutThree_of_frob {Y : Type} [Group Y] (hK : PiField π p f K) (hq
   · right
     refine isFieldAutPSU3_of_data hK.unitary (e.trans (etaFalse hK hq2)) σ
       (by rw [hσ]; decide) 1 ?_
-    rw [congr_trans', h, congr_eta_false_frob, inv_one, mul_one, one_mul]
+    rw [congr_trans_apply, h, congr_eta_false_frob, inv_one, mul_one, one_mul]
   · left
-    refine isFieldAutPSL3_of_data (e.trans (etaTrue (p ^ f) K)) σ 1 ?_
-    rw [congr_trans', h, congr_etaTrue_frob, inv_one, mul_one, one_mul]
+    refine AutL3.isFieldAutPSL3_of_model (e.trans (etaTrue (p ^ f) K)) σ 1 ?_
+    rw [congr_trans_apply, h, congr_etaTrue_frob, inv_one, mul_one, one_mul]
 
 @[expose] def InnerAutAt {Y : Type} [Group Y] (π : Bool) (p f : ℕ) (K : Type) [Field K]
     (β : MulAut Y) : Prop :=
@@ -137,7 +139,7 @@ theorem dichot_cover (hK : PiField π p f K) (hq : ModThree π (p ^ f)) (hq2 : 2
       rw [h3]
       group
     exact Or.inl (isFieldAutThree_of_frob hK hq2 (barEquiv (e.trans (conjSL' hπ hH))) hσ
-      (by rw [congr_barEquiv, congr_trans', hc]))
+      (by rw [congr_barEquiv, congr_trans_apply, hc]))
 
 omit [Finite Y] in
 theorem dichot_proj (hK : PiField π p f K) (hq : ModThree π (p ^ f)) (hq2 : 2 < p ^ f)
@@ -154,7 +156,7 @@ theorem dichot_proj (hK : PiField π p f K) (hq : ModThree π (p ^ f)) (hq2 : 2 
   have hGp : Group.IsPerfect ↥(slPi π 3 (p ^ f) K) := (Group.isPerfect_def).2 hGq.1
   have hcQ : Subgroup.center (↥(slPi π 3 (p ^ f) K) ⧸ Subgroup.center ↥(slPi π 3 (p ^ f) K)) =
       ⊥ := Group.IsPerfect.center_quotient_center_eq_bot _
-  have hZ : Subgroup.center Y = ⊥ := center_eq_bot_of_mulEquiv_of_center_eq_bot e hcQ
+  have hZ : Subgroup.center Y = ⊥ := GorensteinWalter.center_eq_bot_of_mulEquiv e hcQ
   set ε : Y ≃* pkg.M := e.trans pkg.η with hε
   have hβ3' : MulAut.congr ε β ^ 3 = 1 := by rw [← map_pow, hβ3, map_one]
   rcases pkg.dich _ hβ3' with hin | ⟨σ, hσ, κ, hκ, hβ'⟩
@@ -163,7 +165,7 @@ theorem dichot_proj (hK : PiField π p f K) (hq : ModThree π (p ^ f)) (hq2 : 2 
         β (e.symm (QuotientGroup.mk s)) = e.symm (QuotientGroup.mk t) := by
       intro s t ht
       have h1 := hxs s t ht
-      rw [hε, congr_trans', congr_symm_congr, MulAut.congr_apply] at h1
+      rw [hε, congr_trans_apply, congr_symm_congr, MulAut.congr_apply] at h1
       rw [← h1]
       simp
     let ν : ↥(slPi π 3 (p ^ f) K) →* Y :=
@@ -222,15 +224,15 @@ theorem dichot_proj (hK : PiField π p f K) (hq : ModThree π (p ^ f)) (hq2 : 2 
     have hc : MulAut.congr e2 β = centerDescend _ (frobSL hK σ) := by
       have h1 : MulAut.congr e2 β =
           MulAut.congr pkg.η.symm (MulAut.congr κ⁻¹ (MulAut.congr ε β)) := by
-        rw [congr_trans', congr_trans']
-      rw [h1, hβ', congr_self, inv_inv]
+        rw [congr_trans_apply, congr_trans_apply]
+      rw [h1, hβ', mulAut_congr_eq, inv_inv]
       have h2 : κ⁻¹ * (κ * MulAut.congr pkg.η (centerDescend _ (frobSL hK σ)) * κ⁻¹) * κ =
           MulAut.congr pkg.η (centerDescend _ (frobSL hK σ)) := by group
       rw [h2]
       ext x
       simp [MulAut.congr_apply]
     refine Or.inl (isFieldAutThree_of_frob hK hq2 ((barEquivBot hZ).trans e2) hσ ?_)
-    rw [congr_trans', congr_barEquivBot, hc]
+    rw [congr_trans_apply, congr_barEquivBot, hc]
 
 
 theorem inner_cover (hK : PiField π p f K) (hq : ModThree π (p ^ f)) (hq2 : 2 < p ^ f)

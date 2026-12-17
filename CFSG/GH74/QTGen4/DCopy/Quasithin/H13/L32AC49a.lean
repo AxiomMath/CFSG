@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32AC48b
 public import CFSG.Quasithin.H13.L32AC47a
 public import CFSG.Quasithin.H13.L32AC47f
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.GroupTheory.PCore.Transport
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -28,7 +31,7 @@ theorem mem_pCoreOf_of_comm_F4 (h28 : Lemma14_7_28_F4) (S : Setting147 G T L V H
     (Subgroup.normal_subgroupOf_iff_le_normalizer hKH).mpr hKn
   have hKbn : Kb.Normal := hK'n.map _ (QuotientGroup.mk'_surjective _)
   have hZb : Subgroup.center ↥Kb = ⊥ := by
-    have hc := card_center_eq_of_mulEquiv ((cStarEquiv K).trans e)
+    have hc := card_center_congr ((cStarEquiv K).trans e)
     rw [hZ, Subgroup.card_bot] at hc
     exact Subgroup.card_eq_one.mp hc.symm
   have hC := centralizer_eq_bot_F4 h28 S hcK hL1K hKbn hZb
@@ -39,7 +42,7 @@ theorem mem_pCoreOf_of_comm_F4 (h28 : Lemma14_7_28_F4) (S : Setting147 G T L V H
     have hkK' : k ∈ K := hkK
     have h1 := A4.pCoreOf_le_of_subnormal 2 (subnormal_of_mem_cComp hK) (hxc k hkK')
     have h2 : (⟨x, hx⟩ : ↥H) * ⟨k, hkH⟩ * (⟨x, hx⟩ : ↥H)⁻¹ * (⟨k, hkH⟩ : ↥H)⁻¹ ∈ N := by
-      rw [hN, A3.pCore_eq_openCore]
+      rw [hN, Open.pCore_eq_pCore]
       obtain ⟨y, hy, hyx⟩ := h1
       have : y = (⟨x, hx⟩ : ↥H) * ⟨k, hkH⟩ * (⟨x, hx⟩ : ↥H)⁻¹ * (⟨k, hkH⟩ : ↥H)⁻¹ :=
         Subtype.ext hyx
@@ -55,7 +58,7 @@ theorem mem_pCoreOf_of_comm_F4 (h28 : Lemma14_7_28_F4) (S : Setting147 G T L V H
         (QuotientGroup.mk ⟨x, hx⟩ * QuotientGroup.mk (⟨k, hkH⟩ : ↥H) *
           (QuotientGroup.mk ⟨x, hx⟩)⁻¹) * QuotientGroup.mk ⟨x, hx⟩ := by rw [h3]
       _ = QuotientGroup.mk ⟨x, hx⟩ * QuotientGroup.mk ⟨k, hkH⟩ := by group
-  rw [hC, Subgroup.mem_bot, QuotientGroup.eq_one_iff, hN, A3.pCore_eq_openCore] at hxC
+  rw [hC, Subgroup.mem_bot, QuotientGroup.eq_one_iff, hN, Open.pCore_eq_pCore] at hxC
   exact ⟨_, hxC, rfl⟩
 
 end Setting

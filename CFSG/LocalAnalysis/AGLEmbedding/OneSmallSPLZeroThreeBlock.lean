@@ -198,8 +198,8 @@ theorem D1PhaseThree.false_of_moved_weakBlock_three (h3 : D1PhaseThree 3 P M H R
     (fun w hw => hXp w (hX₀X hw)) hzM hz3 (fun h => hzX (hX₀X h)) (hX₀X.trans hXz)
   exact false_of_moved_component_three hLbC hZ3 hB hxbB hxb3 hxbL hzbB hzb3 hxbz (hDL hzD)
     (not_mem_centralizer_of_perfect hZ hLbC) hjLB hjc (barM_mono (hX₀X.trans hXK))
-    (isElemAbelian_barM_of hX₀el) hX₀ne' (barM_le_normalizer_barM hX₀L) hX₀z'
-    (mem_normalizer_barM hxM hxX₀) hzX₀'
+    (isElemAbelian_barM_of_isElemAbelian hX₀el) hX₀ne' (barM_le_normalizer_barM hX₀L) hX₀z'
+    (LocalAnalysis.RankThreeTheoremC.TenThreeThree.mem_normalizer_barM hxM hxX₀) hzX₀'
 
 theorem D1PhaseThree.le_normalizer_block_three (h3 : D1PhaseThree 3 P M H R)
     (h84 : Asc81bEightFour) (h86 : Asc81bEightSix) (hD2 : D1NoXBlock)

@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22Main7
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22n
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22nA
 public import CFSG.LocalAnalysis.RankThreeUC.TIModule
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_3
+import CFSG.Shared.RankThree.PartOne.S12.PushingUp
 
 public section
 
@@ -28,22 +31,22 @@ theorem uc22p22o_s22_1_derived (D : Data G) (Ch : Choice2011 G) (hx : DataExt D)
 theorem uc22p22o_inCalV_of_le_U (D : Data G) {V : Subgroup G} (hVU : V ≤ D.U) (hVne : V ≠ ⊥)
     (hVM : D.M ≤ normalizer (V : Set G)) : InCalV D.M V :=
   ⟨hVne, hVU.trans (uc22p22e_uCore_le D.sylowM.le), hVM,
-    uc22p22n_isElemAbelian_of_le hVU (uc22p22e_inCalV_U D).2.2.2⟩
+    RankFourTheoremC.PPointFrobenius.ms_isElemAbelian_mono hVU (uc22p22e_inCalV_U D).2.2.2⟩
 
 theorem uc22p22o_not_isTI_of_hC (D : Data G) {V : Subgroup G} (hV : InCalV D.M V)
     (hC : ¬ centralizer (D.Z : Set G) ≤ D.M) : ¬ IsTI V := by
   intro hTI
   have hTN : D.T ≤ normalizer (V : Set G) := D.sylowM.le.trans hV.2.2.1
-  obtain ⟨z, hz, hz1⟩ := Subgroup.exists_mem_ne_one_of_ne_bot
-    (uc22p22na_inf_center_ne_bot D.sylowM.isPGroup (uc22p22na_le_T_of_inCalV D hV) hTN hV.1)
+  obtain ⟨z, hz, hz1⟩ := exists_ne_one_of_ne_bot
+    (inf_center_ne_bot' D.sylowM.isPGroup (uc22p22na_le_T_of_inCalV D hV) hTN hV.1)
   have hzZ : z ∈ D.Z := by
-    refine CFSG.RankThree.PartOne.Sec15Final.mem_omegaOneCenterIn_iff.2
+    refine CGT.PushingUp.mem_omegaOneCenterIn_iff.2
       ⟨hz.2.1, fun k hk => ?_, ?_⟩
     · exact Subgroup.mem_centralizer_iff.mp hz.2.2 k hk
     · exact hV.2.2.2.2 z hz.1
   apply hC
   exact (Subgroup.centralizer_le (Set.singleton_subset_iff.2 hzZ)).trans
-    (centralizer_le_of_isTI D.maxLocal hV.1 (uc22p22e_isPGroup_of_elem hV.2.2.2) hV.2.2.1 hTI
+    (centralizer_le_of_isTI D.maxLocal hV.1 (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hV.2.2.2) hV.2.2.1 hTI
       hz.1 hz1)
 
 theorem uc22p22o_s22_V_derived (D : Data G) (Ch : Choice2011 G) (hx : DataExt D)

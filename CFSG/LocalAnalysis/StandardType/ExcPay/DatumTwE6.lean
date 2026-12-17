@@ -1,8 +1,6 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.ExcPay.Defs
-public import Certificates.Certificate13723
-public import Certificates.Certificate13724
 import CFSG.LocalAnalysis.StandardType.GGLieCoreToralHolds
 import CFSG.LocalAnalysis.StandardType.GGLieCoreLang
 import CFSG.LocalAnalysis.StandardType.GGLieCoreRatFinite
@@ -14,6 +12,7 @@ import CFSG.HardMathSupport.Timmesfeld.Tables.T1b.WeylTorusActPow
 import CFSG.LieType.Chevalley.GraphFixedE6DiagonalCubes
 import CFSG.LieType.Chevalley.GraphFixedD4TorusWords
 import CFSG.LieType.Chevalley.TwistMap
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -31,13 +30,6 @@ private noncomputable abbrev excPayQ6_Tp (p : ℕ) : Subgroup (ModGL (langTag .t
   Subgroup.closure {z | ∃ a : Fin (langTag .twistedE6).rank → GGLˣ,
     (∀ i, a i ^ p = 1) ∧ rootDiagUnit (langTag .twistedE6) a = z}
 
-private theorem excPayQ6_pow_eq_inv_of_dvd_add_one {G : Type*} [Group G] {p m : ℕ} {x : G}
-    (hx : x ^ p = 1) (h : p ∣ m + 1) : x ^ m = x⁻¹ := by
-  obtain ⟨k, hk⟩ := h
-  have h1 : x ^ (m + 1) = 1 := by rw [hk, pow_mul, hx, one_pow]
-  rw [pow_add, pow_one] at h1
-  exact mul_eq_one_iff_eq_inv.mp h1
-
 private theorem excPayQ6_frobT_unit_eq_inv {p f : ℕ} {x : GGLˣ} (hx : x ^ p = 1)
     (hplus : p ∣ 2 ^ f + 1) :
     Units.map (ggFrobT f).toMonoidHom x = x⁻¹ := by
@@ -46,7 +38,7 @@ private theorem excPayQ6_frobT_unit_eq_inv {p f : ℕ} {x : GGLˣ} (hx : x ^ p =
     rw [Units.coe_map, Units.val_pow_eq_pow_val]
     exact ggFrobT_apply f (x : GGL)
   rw [h1]
-  exact excPayQ6_pow_eq_inv_of_dvd_add_one hx hplus
+  exact excPayQ_pow_eq_inv_of_dvd_add_one hx hplus
 
 private noncomputable abbrev excPayQ6_muP (τ : Tag) (p : ℕ) :
     Subgroup (Fin τ.rank → GGLˣ) :=
@@ -65,15 +57,9 @@ private def excPayQ6_muP_equiv (τ : Tag) (p : ℕ) :
   left_inv a := by ext _i; rfl
   right_inv f := by ext _i; rfl
 
-private theorem excPayQ6_card_rootsOfUnity {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
-    Nat.card (rootsOfUnity p GGL) = p := by
-  have : NeZero p := ⟨hp.ne_zero⟩
-  exact IsPrimitiveRoot.card_rootsOfUnity'
-    (IsPrimitiveRoot.iff_orderOf.2 (ggZeta_order p hp hp2))
-
 private theorem excPayQ6_card_muP (τ : Tag) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
     Nat.card (excPayQ6_muP τ p) = p ^ τ.rank := by
-  have hroot : Nat.card (rootsOfUnity p GGL) = p := excPayQ6_card_rootsOfUnity hp hp2
+  have hroot : Nat.card (rootsOfUnity p GGL) = p := excPayQ_card_rootsOfUnity hp hp2
   calc Nat.card (excPayQ6_muP τ p)
       = Nat.card (∀ i : Fin τ.rank, rootsOfUnity p GGL) :=
         Nat.card_congr (excPayQ6_muP_equiv τ p)
@@ -157,7 +143,7 @@ private theorem excPayQ6_dvd_smul_of_dvd {τ : Tag} {p : ℕ} (w : WeylGroup τ)
     {x : Fin τ.rank → ℤ} (hx : ∀ i, (p : ℤ) ∣ x i) :
     ∀ j, (p : ℤ) ∣ (w • x) j := by
   intro j
-  rw [smul_eq_sum_single]
+  rw [LieType.Chevalley.smul_eq_sum_smul_single]
   simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
   exact Finset.dvd_sum fun i _ => dvd_mul_of_dvd_left (hx i) _
 
@@ -221,10 +207,10 @@ private theorem excPayQ6_coord_mod_single {p f : ℕ} (hp : p.Prime) (hp2 : p �
   have hz : ζ ^ ((w⁻¹ • e) j) = ζ ^ (-((permLattice ρ e) j)) := by
     have hleft : rootChar b (w⁻¹ • e) = ζ ^ ((w⁻¹ • e) j) := by
       dsimp [b]
-      rw [CFSG.LieType.Chevalley.RootTorus.rootChar_mulSingle]
+      rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.rootChar_mulSingle_inv]
     have hright : rootChar b (permLattice ρ e) = ζ ^ ((permLattice ρ e) j) := by
       dsimp [b]
-      rw [CFSG.LieType.Chevalley.RootTorus.rootChar_mulSingle]
+      rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.rootChar_mulSingle_inv]
     rw [← hleft, hroot, hright, zpow_neg]
   have hmod' : ((w⁻¹ • e) j) ≡ -((permLattice ρ e) j) [ZMOD orderOf ζ] :=
     (zpow_eq_zpow_iff_modEq (x := ζ)).mp hz
@@ -393,7 +379,7 @@ private theorem excPayQ6_toralLangPosition {p f : ℕ} {ht : GGExcFive .twistedE
       (Nat.one_lt_pow (n := f) (by omega) (by norm_num : (1 : ℕ) < 2)) hΦZ
   have hArat : A ≤ ratPoints (ggPhi .twistedE6 f) := hA
   have halg : (letI := ZMod.algebra GGL 2; Algebra.IsAlgebraic (ZMod 2) GGL) :=
-    CFSG.HardMathSupport.Timmesfeld.CrossChar.isAlgebraic_zmod_algebraicClosure_of_finite
+    OddE6AllInvolution.isAlgebraic_zmod_algebraicClosure
       (ZMod 2) 2
   have htor : IsToralSubgroup (langTag .twistedE6) GGL A := by
     refine CFSG.StandardType.LieCore.ggLieToralPosition_holds (langTag .twistedE6)

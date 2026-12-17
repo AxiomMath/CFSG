@@ -1,7 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsCoverAut
-public import Certificates.Certificate22234
+import Certificates.Kernel.L34Cov.Field22234
+public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsL35ECertInputs
 
 public section
 
@@ -15,7 +16,7 @@ structure FieldZParts : Prop where
   r3 : ∀ k ∈ r3Idx, comp 42 (wordTab (tg k)) r₃T = comp 42 r₃T (wordTab (tg k))
 
 theorem fieldZParts : FieldZParts := by
-  obtain ⟨h1, h2⟩ := Certificates.certificate22234
+  obtain ⟨h1, h2⟩ := CertificateChecks.KernelL34Cov.facts22234
   simp only [List.all_eq_true, beq_iff_eq] at h2
   exact ⟨h1, h2⟩
 

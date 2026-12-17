@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A705b
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32ASk4
+import CFSG.Shared.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
 
 public section
 

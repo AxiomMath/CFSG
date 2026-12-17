@@ -76,7 +76,7 @@ theorem a2Config_of_pumpUpLT {G : Type} [Group G] [Finite G]
   have hOddK : CFSG.oddCore ↥K = ⊥ :=
     oddCore_eq_bot_of_isComponentIn (hbal x hx2) ⟨h.1.2.2.1, hKcomp⟩
   have hCoreK : pPrimeCore 2 ↥K = ⊥ := by
-    rw [← oddCore_eq_pPrimeCore_two ↥K]; exact hOddK
+    rw [← ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two ↥K]; exact hOddK
   have hCoreOfK : pPrimeCoreOf 2 K = ⊥ := by
     show (pPrimeCore 2 ↥K).map K.subtype = ⊥
     rw [hCoreK, Subgroup.map_bot]
@@ -92,13 +92,13 @@ theorem a2Config_of_pumpUpLT {G : Type} [Group G] [Finite G]
       have htop : K.subgroupOf (K ⊓ centralizer ({x'} : Set G)) = ⊤ := by
         rw [Subgroup.subgroupOf_eq_top]; exact inf_le_left
       rw [htop]; exact Subgroup.IsSubnormal.top
-    exact CFSG.GH74.Generic.S3.isPCompIn_of_subnormal_block (le_inf le_rfl hKx') hsub hKq
+    exact GH74.Generic.S45.diag_isPCompIn (le_inf le_rfl hKx') hsub hKq
   have hKΛ : K = Λ := hΛ.uniq K hKpcK
   have hX_le : K ≤ centralizer ({x, x'} : Set G) := by
-    rw [centralizer_pair_eq_inf]
+    rw [l5_centralizer_pair]
     exact le_inf h.1.2.2.1 hKx'
   have hX_comp : IsPComponent 2 (K.subgroupOf (centralizer ({x, x'} : Set G))) := by
-    rw [centralizer_pair_eq_inf, hKΛ]
+    rw [l5_centralizer_pair, hKΛ]
     exact hΛ.pcW.2
   have hK'xY : K'.map (MulAut.conj x).toMonoidHom ≤ centralizer ({x'} : Set G) := by
     intro a ha
@@ -106,7 +106,7 @@ theorem a2Config_of_pumpUpLT {G : Type} [Group G] [Finite G]
     change x * k * x⁻¹ ∈ centralizer ({x'} : Set G)
     exact mul_mem (mul_mem hxY (hK'c.1 hk)) (inv_mem hxY)
   have hbotY : pPrimeCore 2 ↥(centralizer ({x'} : Set G)) = ⊥ := by
-    rw [← oddCore_eq_pPrimeCore_two ↥(centralizer ({x'} : Set G))]
+    rw [← ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two ↥(centralizer ({x'} : Set G))]
     exact hbal x' hx'2
   have hs2 : orderOf (sbar x hxY) = 2 := orderOf_sbar hx2 hxY
   have hsinv : (sbar x hxY)⁻¹ = sbar x hxY := inv_eq_self_of_orderOf_eq_two hs2

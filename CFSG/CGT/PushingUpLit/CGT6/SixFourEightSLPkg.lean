@@ -3,6 +3,8 @@ module
 public import CFSG.CGT.PushingUpLit.CGT6.SixFourEightAltPkg
 public import CFSG.CGT.PushingUpLit.CGT6.SixFourEightSLNat
 public import CFSG.CGT.PushingUpLit.CGT6.SixFourEightSLFix
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.CGT.PushingUpLit.Defs
 
 public section
 
@@ -24,7 +26,7 @@ theorem EightCtx.perfect_of_SL {Y R : Subgroup G} {T : Sylow 2 G} (h : EightCtx 
     obtain ⟨φ, -⟩ := hnat
     have hcard : Nat.card (↥Y ⧸ pCore 2 ↥Y) =
         Nat.card (Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 n)) := Nat.card_congr φ.toEquiv
-    rw [hcard, card_SL2_eq, GaloisField.card 2 n (by omega)] at hp
+    rw [hcard, card_specialLinearGroup_two, GaloisField.card 2 n (by omega)] at hp
     have h2 : 2 ≤ 2 ^ n := by
       calc 2 = 2 ^ 1 := (pow_one 2).symm
         _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
@@ -99,7 +101,7 @@ theorem eight_sl_main {Y R : Subgroup G} {T : Sylow 2 G} (h : EightCtx Y T R) {n
         obtain ⟨a₂, ha₂, rfl⟩ := mem_autOn_iff.mp hg'
         exact (conjAct_comm_eq_one_iff (blockU Y) a₁ a₂).mpr (hCUV (hOff.2.2.1 _ ha₁ _ ha₂))
       · obtain ⟨a₁, ha₁, rfl⟩ := mem_autOn_iff.mp hg
-        rw [← map_pow, conjAct_eq_one_iff]
+        rw [← map_pow, Quasithin.conjAct_eq_one_iff''']
         exact hCUV (hOff.2.2.2.1 _ ha₁)
     · intro hbot
       apply hnot
@@ -108,8 +110,8 @@ theorem eight_sl_main {Y R : Subgroup G} {T : Sylow 2 G} (h : EightCtx Y T R) {n
       have h1 : conjAct (blockU Y) ⟨g, hAU hg⟩ ∈ autOn A (blockU Y) :=
         mem_autOn_iff.mpr ⟨⟨g, hAU hg⟩, hg, rfl⟩
       rw [hbot, Subgroup.mem_bot] at h1
-      exact (conjAct_eq_one_iff (blockU Y) _).mp h1
-    · rw [card_autOn_eq_relIndex hAU, card_fixV_autOn_eq hU2 hAU]
+      exact (Quasithin.conjAct_eq_one_iff''' (blockU Y) _).mp h1
+    · rw [AutOn.card_autOn_eq_relIndex hAU, card_fixV_autOn_eq hU2 hAU]
       exact card_le_relIndex_mul_card_of_isOffG hV hOff hUV
   obtain ⟨A₀, hA₀, hnot₀⟩ := h.exists_isMax_not_le
   obtain ⟨𝔘, h𝔘E, h𝔘card, hall, -, -⟩ := sl_family D hF hQ2 hQN
@@ -130,12 +132,12 @@ theorem eight_sl_main {Y R : Subgroup G} {T : Sylow 2 G} (h : EightCtx Y T R) {n
   have hAU_R : A ⊓ Subgroup.centralizer (blockU Y : Set G) = A ⊓ R :=
     h.inf_centralizer_blockU_eq_inf hA hC
   have hrel : (A ⊓ R).relIndex A = Nat.card (GaloisField 2 n) := by
-    rw [← hAU_R, ← card_autOn_eq_relIndex hAU]
+    rw [← hAU_R, ← AutOn.card_autOn_eq_relIndex hAU]
     exact hcardA
   have hUcard : Nat.card ↥(blockU Y) =
       (A ⊓ R).relIndex A * Nat.card ↥(blockU Y ⊓ Subgroup.centralizer (A : Set G)) := by
     have := hcardU
-    rw [card_autOn_eq_relIndex hAU, card_fixV_autOn_eq hU2 hAU, hAU_R] at this
+    rw [AutOn.card_autOn_eq_relIndex hAU, card_fixV_autOn_eq hU2 hAU, hAU_R] at this
     exact this
   obtain ⟨hsupV, hwtEq⟩ := eight_vpart h hOff hUcard
   have hP3U : ∀ a ∈ A, a ∉ R → blockU Y ⊓ Subgroup.centralizer ({a} : Set G) =
@@ -150,13 +152,13 @@ theorem eight_sl_main {Y R : Subgroup G} {T : Sylow 2 G} (h : EightCtx Y T R) {n
       have hxA : x ∈ autOn A (blockU Y) := mem_autOn_iff.mpr ⟨⟨a, haN⟩, ha, rfl⟩
       have hx1 : x ≠ 1 := by
         intro h1
-        have h2 := (conjAct_eq_one_iff (blockU Y) _).mp h1
+        have h2 := (Quasithin.conjAct_eq_one_iff''' (blockU Y) _).mp h1
         have : a ∈ A ⊓ Subgroup.centralizer (blockU Y : Set G) := Subgroup.mem_inf.mpr ⟨ha, h2⟩
         rw [hAU_R] at this
         exact haR this.2
       have hw : x ⟨u, huU⟩ = ⟨u, huU⟩ := by
         apply Subtype.ext
-        rw [hx, conjAct_apply']
+        rw [hx, AutOn.coe_conjAct_apply]
         have := Subgroup.mem_centralizer_iff.mp hua a (Set.mem_singleton a)
         show a * u * a⁻¹ = u
         calc a * u * a⁻¹ = (u * a) * a⁻¹ := by rw [this]
@@ -172,7 +174,7 @@ theorem eight_sl_main {Y R : Subgroup G} {T : Sylow 2 G} (h : EightCtx Y T R) {n
     refine Subgroup.centralizer_le_normalizer (CVA : Set G) ?_
     rw [Subgroup.mem_centralizer_iff]
     intro c hc
-    exact isElemAbelian_comm' hV hc.1 (hUV hu)
+    exact LocalAnalysis.RankThreeTheoremC.parity_comm hV hc.1 (hUV hu)
   have hdecomp : ∀ v ∈ omegaOneCenterIn R, ∃ u ∈ blockU Y, ∃ c ∈ CVA, v = u * c := by
     intro v hv
     have hvsup : v ∈ blockU Y ⊔ CVA := by rw [hsupV]; exact hv
@@ -223,7 +225,7 @@ theorem eight_sl_main {Y R : Subgroup G} {T : Sylow 2 G} (h : EightCtx Y T R) {n
     rw [fixOn_eq hU2 hAU, Subgroup.mem_subgroupOf] at hfix
     have e : (((conjAct (blockU Y) ⟨a, haN⟩ ⟨u, hu⟩ * (⟨u, hu⟩ : ↥(blockU Y))⁻¹ : ↥(blockU Y)) :
         G)) = ⁅a, u⁆ := by
-      rw [Subgroup.coe_mul, conjAct_apply', Subgroup.coe_inv, commutatorElement_def]
+      rw [Subgroup.coe_mul, AutOn.coe_conjAct_apply, Subgroup.coe_inv, commutatorElement_def]
     rw [← e]
     exact hfix
   exact ⟨hAeq, hrel, hsupV, hwtEq, hP3, hP4⟩

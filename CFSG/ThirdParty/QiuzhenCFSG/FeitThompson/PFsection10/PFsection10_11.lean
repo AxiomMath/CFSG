@@ -21,6 +21,16 @@ import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection9.PFsection9_3
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection9.PFsection9_4
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection9.PFsection9_6
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection9.PFsection9_11
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Basic.Complex.Basic
+import CFSG.Mathlib.Basic.Complex.BigOperators
+import CFSG.Mathlib.Data.Fintype.Card
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection2.Basic
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection4.PFsection4_9
 
 namespace CFSG
 end CFSG
@@ -115,7 +125,7 @@ private theorem theorem_10_2_supported
     Section1.quotientCharacterInflation H2M (derivedSubgroup M) ψ
   have hθirr :
       Section1.IsIrreducibleCharacterOnGroup θ :=
-    Section6.quotientCharacterInflation_isIrreducibleCharacterOnGroup
+    Section1.quotientCharacterInflation_isIrreducibleCharacterOnGroup
       H2M (derivedSubgroup M) ψ
   have hθne :
       θ ≠ Section1.principalCharacter (derivedSubgroup M) :=
@@ -161,7 +171,7 @@ private theorem subgroupCentralizerIn_ambientDerived_W1_eq_W2_of_source_typeP
   have hD2leD :
       section16SecondDerivedSubgroup M ≤ ambientDerivedSubgroup M := by
     simpa [section16SecondDerivedSubgroup] using
-      (section12_ambientDerivedSubgroup_le (G := G) (E := ambientDerivedSubgroup M))
+      (section15_ambientDerived_le (G := G) (M := ambientDerivedSubgroup M))
   have hW2leD : W2 ≤ ambientDerivedSubgroup M := by
     intro y hy
     exact hD2leD (hW2le hy).2
@@ -250,10 +260,10 @@ private theorem section10_caseP1_of_msChoice_tail
   rcases section16_type_exhaustive_of_maximal (G := G) hM hMF with
     hTypeI | hTypeII | hTypeIII | hTypeIV | hTypeV
   · exact False.elim
-      (hNot.1 (Section8.theorem_8_8_typeI_to_source_public
+      (hNot.1 (Section8.theorem_8_8_typeI_to_source
         (G := G) hM hMF hTypeI))
   · exact False.elim
-      (hNot.2 (Section8.theorem_8_8_typeII_to_source_public
+      (hNot.2 (Section8.theorem_8_8_typeII_to_source_of_canonical
         (G := G) hM hMF hTypeII))
   · exact ((hProp.2.2.1).mp (Or.inl hTypeIII)).1
   · exact ((hProp.2.2.1).mp (Or.inr hTypeIV)).1
@@ -336,30 +346,7 @@ private theorem section10TypeIIPairingData_of_hypothesis_10_1_supported
     hM hP hMs hTail
 
 
-private theorem section10BaseRowGaloisData_of_section10FourSixNotationSupportedData
-    {G : Type u} [Group G] [Finite G]
-    {I J : Type*} [Fintype I] [Fintype J] [DecidableEq I] [DecidableEq J]
-    {M W1 W2 : Subgroup G}
-    {W : Subgroup M}
-    {A A0 : Set M}
-    {i0 : I}
-    {j0 : J}
-    {μ : I → J → Section1.ClassFunction M}
-    {δSign : J → ℤ}
-    {ω : I → J → Section1.ClassFunction W}
-    {σ : Section1.ClassFunction W →ₗ[ℂ] Section1.ClassFunction G}
-    {τ : Section1.ClassFunction M →ₗ[ℂ] Section1.ClassFunction G}
-    (hdata :
-      section10FourSixNotationSupportedData M W1 W2 W A A0 i0 j0
-        μ δSign ω σ τ) :
-    section10BaseRowGaloisData i0 j0 μ δSign := by
-  rcases hdata with
-    ⟨_MF, _Ms, _Abook, _A0book, _A1book, _h810, _hW, _hA0, _h46,
-      _hω, _hσiso, _hσvirt, _hσprincipal, _hσAgreeCyc, _h45, _h48, _htauA0, hfull⟩
-  rcases hfull with ⟨_σM, _xChar, _H_A, _H_A0, _hFull46, hGalois⟩
-  exact hGalois
-
-private theorem degree_mu_congruent_mod_card_W1_of_hypothesis_10_1_supported_data_early
+public theorem degree_mu_congruent_mod_card_W1_of_hypothesis_10_1_supported_data_early
     {G : Type u} [Group G] [Finite G]
     {I J : Type*} [Fintype I] [Fintype J] [DecidableEq I] [DecidableEq J]
     {M MF W1 W2 : Subgroup G}
@@ -398,113 +385,6 @@ private theorem degree_mu_congruent_mod_card_W1_of_hypothesis_10_1_supported_dat
     Fintype.card_congr (Subgroup.subgroupOfEquivOfLe hW1M).toEquiv
   simpa [Nat.card_eq_fintype_card, hcard] using ha
 
-private theorem degree_mu_eq_base_of_section10FourSixNotationSupportedData_early
-    {G : Type u} [Group G] [Finite G]
-    {I J : Type*} [Fintype I] [Fintype J] [DecidableEq I] [DecidableEq J]
-    {M W1 W2 : Subgroup G}
-    {W : Subgroup M}
-    {A A0 : Set M}
-    {i0 : I} {j0 : J}
-    {μ : I → J → Section1.ClassFunction M}
-    {δSign : J → ℤ}
-    {ω : I → J → Section1.ClassFunction W}
-    {σ : Section1.ClassFunction W →ₗ[ℂ] Section1.ClassFunction G}
-    {τ : Section1.ClassFunction M →ₗ[ℂ] Section1.ClassFunction G}
-    (hdata :
-      section10FourSixNotationSupportedData M W1 W2 W A A0 i0 j0
-        μ δSign ω σ τ)
-    (i : I) (j : J) :
-    Section1.degree (μ i j) = Section1.degree (μ i0 j) := by
-  rcases hdata with
-    ⟨_MF, _Ms, _Abook, _A0book, _A1book, _h810, _hW, _hA0, _h46,
-      _hω, _hσiso, _hσvirt, _hσprincipal, _hσAgreeCyc, h45, _h48, _htauA0, _hfull⟩
-  rcases h45 with ⟨xChar, h45a, _h45b⟩
-  rcases h45a with ⟨hres, _hirrX, _hindX⟩
-  have hi := congrFun (hres i j) 1
-  have h0 := congrFun (hres i0 j) 1
-  calc
-    Section1.degree (μ i j) = Section1.degree (xChar j) := by
-      simpa [Section1.degree, Section1.subgroupRestriction] using hi
-    _ = Section1.degree (μ i0 j) := by
-      simpa [Section1.degree, Section1.subgroupRestriction] using h0.symm
-
-public theorem deltaSign_eq_one_or_neg_one_of_section10FourSixNotationSupportedData_early
-    {G : Type u} [Group G] [Finite G]
-    {I J : Type*} [Fintype I] [Fintype J] [DecidableEq I] [DecidableEq J]
-    {M W1 W2 : Subgroup G}
-    {W : Subgroup M}
-    {A A0 : Set M}
-    {i0 : I} {j0 : J}
-    {μ : I → J → Section1.ClassFunction M}
-    {δSign : J → ℤ}
-    {ω : I → J → Section1.ClassFunction W}
-    {σ : Section1.ClassFunction W →ₗ[ℂ] Section1.ClassFunction G}
-    {τ : Section1.ClassFunction M →ₗ[ℂ] Section1.ClassFunction G}
-    (hdata :
-      section10FourSixNotationSupportedData M W1 W2 W A A0 i0 j0
-        μ δSign ω σ τ)
-    (j : J) :
-    δSign j = 1 ∨ δSign j = -1 := by
-  rcases supportedFourSixData_of_section10FourSixNotationSupportedData hdata with
-    ⟨_σM, _xChar, _H_A, _H_A0, hSupported⟩
-  rcases hSupported with
-    ⟨_h46, _hW2K, _h31, _hσiso, _hσvirt, _hmaps, _hprincipal, _h2A,
-      hfull_tail⟩
-  rcases hfull_tail with
-    ⟨_hωfull, h43b, _h43c, _h43d, _h45a, _h45b, _htauTI, _htauA0,
-      _htauIso, _htauPunct, _htauVirt, _hPF39⟩
-  have hsignC : Section1.IsSign ((δSign j : ℂ)) := h43b.2.1 j
-  rw [Section1.IsSign] at hsignC
-  rcases hsignC with h | h
-  · left
-    exact_mod_cast h
-  · right
-    exact_mod_cast h
-
-
-public theorem theorem_10_3_mu_entry_irreducible_supported
-    {G : Type u} [Group G] [Finite G]
-    {I J : Type*} [Fintype I] [Fintype J] [DecidableEq I] [DecidableEq J]
-    {M W1 W2 : Subgroup G}
-    {W : Subgroup M}
-    {A A0 : Set M}
-    {i0 : I}
-    {j0 : J}
-    {μ : I → J → Section1.ClassFunction M}
-    {δSign : J → ℤ}
-    {ω : I → J → Section1.ClassFunction W}
-    {σ : Section1.ClassFunction W →ₗ[ℂ] Section1.ClassFunction G}
-    {τ : Section1.ClassFunction M →ₗ[ℂ] Section1.ClassFunction G}
-    (hdata :
-      section10FourSixNotationSupportedData M W1 W2 W A A0 i0 j0
-        μ δSign ω σ τ)
-    (i : I) (j : J) :
-    Section1.IsIrreducibleCharacterOnGroup (μ i j) := by
-  rcases hdata with
-    ⟨_MF, _Ms, _Abook, _A0book, _A1book, _h810, _hW, _hA0, _h46,
-      _hω, _hσiso, _hσvirt, _hσprincipal, _hσAgreeCyc, _h45, _h48, _htauA0, hfull⟩
-  rcases hfull with ⟨_σM, _xChar, _H_A, _H_A0, hFull, _hGalois⟩
-  rcases hFull with
-    ⟨_h46, _hW2K, _h31, _hIso, _hVirt, _hClass, _hPrin, _h22A,
-      hFullRest⟩
-  rcases hFullRest with
-    ⟨_hω, h43b, _h43c, _h43d, _h45a, _h45b, _hTauCyc, _hTauA0,
-      _hTauIso, _hTauPunct, _hTauVirt, _hPF39⟩
-  exact h43b.2.2.1 i j
-
-private theorem exists_pos_nat_degree_of_irreducible
-    {L : Type u} [Group L] [Finite L]
-    {χ : Section1.ClassFunction L}
-    (hχ : Section1.IsIrreducibleCharacterOnGroup χ) :
-    ∃ d : ℕ, 0 < d ∧ Section1.degree χ = (d : ℂ) := by
-  rcases hχ with ⟨n, ρ, hρ, rfl⟩
-  refine ⟨n, ?_, ?_⟩
-  · have _ : Representation.IsIrreducible ρ := hρ
-    have _ : Nontrivial (Fin n → ℂ) := Theory.Character.irreducible_nontrivial (ρ := ρ)
-    have hdim_pos : 0 < Module.finrank ℂ (Fin n → ℂ) :=
-      (Module.finrank_pos_iff (R := ℂ) (M := Fin n → ℂ)).2 inferInstance
-    simpa using hdim_pos
-  · simpa using (Section1.degree_representation_character ρ)
 
 
 public theorem theorem_10_3_supported
@@ -546,17 +426,17 @@ public theorem theorem_10_3_supported
     nat_prime_card_of_section10TypeIIPairingData
       (section10TypeIIPairingData_of_hypothesis_10_1_supported h10)
   rcases exists_ne_base_index_of_prime_card j0 hcardJ hprime with ⟨jref, hjref⟩
-  rcases exists_pos_nat_degree_of_irreducible
-      (theorem_10_3_mu_entry_irreducible_supported hdata i0 jref) with
+  rcases Section4.positiveNatDegree_of_irreducible_pf43
+      (muEntry_irreducible_of_section10FourSixNotationSupportedData hdata i0 jref) with
     ⟨d, hdpos, hddeg⟩
   have hbaseDeg : ∀ j, j ≠ j0 → Section1.degree (μ i0 j) = (d : ℂ) := by
     intro j hj
     have hGalois :=
-      section10BaseRowGaloisData_of_section10FourSixNotationSupportedData hdata
+      baseRowGaloisData_of_section10FourSixNotationSupportedData hdata
     have hdegEq :
         Section1.degree (μ i0 j) = Section1.degree (μ i0 jref) := by
-      rcases exists_pos_nat_degree_of_irreducible
-          (theorem_10_3_mu_entry_irreducible_supported hdata i0 j) with
+      rcases Section4.positiveNatDegree_of_irreducible_pf43
+          (muEntry_irreducible_of_section10FourSixNotationSupportedData hdata i0 j) with
         ⟨dj, hdjpos, hdegj⟩
       rcases hGalois j jref hj hjref with ⟨γ, hγ⟩
       have hdegSigned := congrArg Section1.degree hγ
@@ -584,9 +464,9 @@ public theorem theorem_10_3_supported
             hdegSigned
         rw [hleft, hright] at hdeg'
         simpa using hdeg'
-      rcases deltaSign_eq_one_or_neg_one_of_section10FourSixNotationSupportedData_early
+      rcases deltaSign_eq_one_or_neg_one_of_section10FourSixNotationSupportedData
           hdata j with hsj | hsj
-      · rcases deltaSign_eq_one_or_neg_one_of_section10FourSixNotationSupportedData_early
+      · rcases deltaSign_eq_one_or_neg_one_of_section10FourSixNotationSupportedData
             hdata jref with hsk | hsk
         · have hdjk : dj = d := by
             have hC : (dj : ℂ) = (d : ℂ) := by
@@ -602,7 +482,7 @@ public theorem theorem_10_3_supported
           have hdjR : (0 : ℝ) < dj := by exact_mod_cast hdjpos
           have hdR : (0 : ℝ) < d := by exact_mod_cast hdpos
           nlinarith
-      · rcases deltaSign_eq_one_or_neg_one_of_section10FourSixNotationSupportedData_early
+      · rcases deltaSign_eq_one_or_neg_one_of_section10FourSixNotationSupportedData
             hdata jref with hsk | hsk
         · have hC : - (dj : ℂ) = (d : ℂ) := by
             simpa [hsj, hsk] using heq
@@ -622,7 +502,7 @@ public theorem theorem_10_3_supported
   have hd : 1 < d := by
     have hneDegree : Section1.degree (μ i0 jref) ≠ 1 := by
       intro hdeg
-      have hμirr := theorem_10_3_mu_entry_irreducible_supported hdata i0 jref
+      have hμirr := muEntry_irreducible_of_section10FourSixNotationSupportedData hdata i0 jref
       have hker :
           Section1.subgroupInKernel' (μ i0 jref) (derivedSubgroup M) :=
         subgroupInKernel_derivedSubgroup_of_irreducible_degree_one hμirr hdeg
@@ -675,7 +555,7 @@ public theorem theorem_10_3_supported
   have ha_pos : 0 < a := by
     have hcardW1_pos_int : 0 < (Nat.card W1 : ℤ) := by
       exact_mod_cast hcardW1_pos
-    rcases deltaSign_eq_one_or_neg_one_of_section10FourSixNotationSupportedData_early
+    rcases deltaSign_eq_one_or_neg_one_of_section10FourSixNotationSupportedData
         hdata jref with hδ | hδ
     · rw [hδ] at hInt
       have hprod : 0 < a * (Nat.card W1 : ℤ) := by omega
@@ -703,7 +583,7 @@ public theorem theorem_10_3_supported
     intro i j hj
     calc
       Section1.degree (μ i j) = Section1.degree (μ i0 j) :=
-        degree_mu_eq_base_of_section10FourSixNotationSupportedData_early hdata i j
+        degree_mu_eq_base_of_section10FourSixNotationSupportedData hdata i j
       _ = (d : ℂ) := hbaseDeg j hj
   have hsign : ∀ j, j ≠ j0 → δSign j = δ := by
     intro j hj
@@ -718,7 +598,7 @@ public theorem theorem_10_3_supported
       exact (h48 i0 j jref hj hjref hdegEq).2.1
     exact_mod_cast hsignC
   have hδ : δ = 1 ∨ δ = -1 := by
-    exact deltaSign_eq_one_or_neg_one_of_section10FourSixNotationSupportedData_early
+    exact deltaSign_eq_one_or_neg_one_of_section10FourSixNotationSupportedData
       hdata jref
   exact ⟨d, n, δ, hcardI, hcardJ, hprime, hd, hδ, hn, hdeg, hsign, harith⟩
 
@@ -743,21 +623,7 @@ private theorem alphaChar_sub_baseRow_eq_sign_smul_fourTenTerm
   ring_nf
   simp [hpow]
 
-private theorem isVirtualCharacter_intCast_smul_sec10_base
-    {G : Type u}
-    [Group G]
-    [Finite G]
-    {χ : Section1.ClassFunction G}
-    (n : ℤ)
-    (hχ : Theory.Character.IsVirtualCharacter χ) :
-    Theory.Character.IsVirtualCharacter ((n : ℂ) • χ) := by
-  classical
-  rcases hχ with ⟨r, m, k, ρ, rfl⟩
-  refine ⟨r, fun i => n * m i, k, ρ, ?_⟩
-  ext g
-  simp [Theory.Character.virtualCharacterOfRepresentations, Finset.mul_sum, mul_assoc]
-
-private theorem isVirtualCharacter_natCast_smul_sec10_base
+public theorem isVirtualCharacter_natCast_smul_sec10_base
     {G : Type u}
     [Group G]
     [Finite G]
@@ -766,37 +632,7 @@ private theorem isVirtualCharacter_natCast_smul_sec10_base
     (hχ : Theory.Character.IsVirtualCharacter χ) :
     Theory.Character.IsVirtualCharacter ((n : ℂ) • χ) := by
   simpa using
-    isVirtualCharacter_intCast_smul_sec10_base (G := G) (χ := χ) (n : ℤ) hχ
-
-private theorem isVirtualCharacter_finset_sum_sec10_base
-    {G : Type u}
-    [Group G]
-    [Finite G]
-    {ι : Type*}
-    (s : Finset ι)
-    (χ : ι → Section1.ClassFunction G)
-    (hχ : ∀ i ∈ s, Theory.Character.IsVirtualCharacter (χ i)) :
-    Theory.Character.IsVirtualCharacter (Finset.sum s χ) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty =>
-      have hzero :
-          Theory.Character.IsVirtualCharacter ((0 : Section1.ClassFunction G)) := by
-        simpa using
-          (isVirtualCharacter_intCast_smul_sec10_base
-            (G := G)
-            (χ := Section1.principalCharacter G)
-            0
-            (Section3.isVirtualCharacter_principalCharacter (G := G)))
-      simpa using hzero
-  | @insert a s ha ih =>
-      have ha' : Theory.Character.IsVirtualCharacter (χ a) :=
-        hχ a (Finset.mem_insert_self a s)
-      have hs' : Theory.Character.IsVirtualCharacter (Finset.sum s χ) := by
-        exact ih (by
-          intro i hi
-          exact hχ i (Finset.mem_insert_of_mem hi))
-      simpa [Finset.sum_insert ha] using Section3.isVirtualCharacter_add ha' hs'
+    isVirtualCharacter_intCast_smul_sec10 (G := G) (χ := χ) (n : ℤ) hχ
 
 private theorem alphaChar_isVirtualCharacter_of_hypothesis_10_4_data
     {G : Type u}
@@ -848,7 +684,7 @@ private theorem alphaChar_isVirtualCharacter_of_hypothesis_10_4_data
     Section3.isVirtualCharacter_of_irreducibleCharacterOnGroup hξIrr
   have hδbase :
       Theory.Character.IsVirtualCharacter ((δ : ℂ) • μ i j0) :=
-    isVirtualCharacter_intCast_smul_sec10_base δ hbase
+    isVirtualCharacter_intCast_smul_sec10 δ hbase
   have hnξ :
       Theory.Character.IsVirtualCharacter ((n : ℂ) • ξ) :=
     isVirtualCharacter_natCast_smul_sec10_base n hξ
@@ -944,7 +780,7 @@ private theorem tauOne_xi_isVirtualCharacter_of_hypothesis_10_4_data
   rcases hypothesis_10_4_a_of_hypothesis_10_4_data h with
     ⟨_h10, _hNotation, hξS, _hξIrr, _hξDegree, _hUniform⟩
   exact (extensionInterfaces_of_hypothesis_10_4_data h).2.1 ξ
-    (integerSpan_of_mem S hξS)
+    (Section5.integerSpan_of_mem_pf54 S hξS)
 
 private theorem tauOne_xi_scalarProduct_self_of_hypothesis_10_4_data
     {G : Type u}
@@ -974,7 +810,7 @@ private theorem tauOne_xi_scalarProduct_self_of_hypothesis_10_4_data
     Section1.scalarProduct G (τ₁ ξ) (τ₁ ξ) = 1 := by
   rcases hypothesis_10_4_a_of_hypothesis_10_4_data h with
     ⟨_h10, _hNotation, hξS, hξIrr, _hξDegree, _hUniform⟩
-  have hspanξ : Section5.integerSpan S ξ := integerSpan_of_mem S hξS
+  have hspanξ : Section5.integerSpan S ξ := Section5.integerSpan_of_mem_pf54 S hξS
   calc
     Section1.scalarProduct G (τ₁ ξ) (τ₁ ξ) =
         Section1.scalarProduct M ξ ξ :=
@@ -1011,7 +847,7 @@ private theorem tauOne_xi_isVirtualCharacter_of_hypothesis_10_4_supported_data
   rcases hypothesis_10_4_a_of_hypothesis_10_4_supported_data h with
     ⟨_h10, _hNotation, hξS, _hξIrr, _hξDegree, _hUniform⟩
   exact (extensionInterfaces_of_hypothesis_10_4_supported_data h).2.1 ξ
-    (integerSpan_of_mem S hξS)
+    (Section5.integerSpan_of_mem_pf54 S hξS)
 
 private theorem tauOne_xi_scalarProduct_self_of_hypothesis_10_4_supported_data
     {G : Type u}
@@ -1042,7 +878,7 @@ private theorem tauOne_xi_scalarProduct_self_of_hypothesis_10_4_supported_data
     Section1.scalarProduct G (τ₁ ξ) (τ₁ ξ) = 1 := by
   rcases hypothesis_10_4_a_of_hypothesis_10_4_supported_data h with
     ⟨_h10, _hNotation, hξS, hξIrr, _hξDegree, _hUniform⟩
-  have hspanξ : Section5.integerSpan S ξ := integerSpan_of_mem S hξS
+  have hspanξ : Section5.integerSpan S ξ := Section5.integerSpan_of_mem_pf54 S hξS
   calc
     Section1.scalarProduct G (τ₁ ξ) (τ₁ ξ) =
         Section1.scalarProduct M ξ ξ :=
@@ -1167,10 +1003,10 @@ private theorem alphaChar_scalarProduct_conjugate_xi_eq_zero_of_hypothesis_10_4_
     exact hW1ne1 hcard
   have hentry :
       Section1.scalarProduct M (μ i j) (Section1.conjugateCharacter ξ) = 0 :=
-    scalarProduct_irreducible_ne (hirr i j) hξbarIrr hentry_ne
+    Section1.scalarProduct_irreducibleCharacter_eq_zero_of_ne (hirr i j) hξbarIrr hentry_ne
   have hbase :
       Section1.scalarProduct M (μ i j0) (Section1.conjugateCharacter ξ) = 0 :=
-    scalarProduct_irreducible_ne (hirr i j0) hξbarIrr hbase_ne
+    Section1.scalarProduct_irreducibleCharacter_eq_zero_of_ne (hirr i j0) hξbarIrr hbase_ne
   have hξbar :
       Section1.scalarProduct M ξ (Section1.conjugateCharacter ξ) = 0 :=
     h52c hξS hξbarS hξ_ne_bar
@@ -1279,10 +1115,10 @@ private theorem alphaChar_scalarProduct_xi_eq_neg_n_of_hypothesis_10_4_data
     exact hW1ne1 hcard
   have hentry :
       Section1.scalarProduct M (μ i j) ξ = 0 :=
-    scalarProduct_irreducible_ne (hirr i j) hξIrr hentry_ne
+    Section1.scalarProduct_irreducibleCharacter_eq_zero_of_ne (hirr i j) hξIrr hentry_ne
   have hbase :
       Section1.scalarProduct M (μ i j0) ξ = 0 :=
-    scalarProduct_irreducible_ne (hirr i j0) hξIrr hbase_ne
+    Section1.scalarProduct_irreducibleCharacter_eq_zero_of_ne (hirr i j0) hξIrr hbase_ne
   have hξself : Section1.scalarProduct M ξ ξ = 1 :=
     scalarProduct_irreducible_self hξIrr
   have halpha :
@@ -1396,9 +1232,9 @@ private theorem alphaChar_tau_plus_tauOne_xi_pairing_integral_of_hypothesis_10_4
   have hYvirt :
       Theory.Character.IsVirtualCharacter
         (τ (alphaChar μ ξ n δ j0 i0 j) + (n : ℂ) • τ₁ ξ) :=
-    Section3.isVirtualCharacter_add hατvirt
+    Section2.isVirtualCharacter_add hατvirt
       (isVirtualCharacter_natCast_smul_sec10_base n hξτvirt)
-  exact Section3.scalarProduct_isVirtualCharacter_eq_int hYvirt hξτvirt
+  exact Section2.scalarProduct_isVirtualCharacter_eq_int hYvirt hξτvirt
 
 private theorem alphaChar_tau_scalarProduct_tauOne_xi_eq_sub_of_pairing
     {G : Type u}
@@ -1549,7 +1385,7 @@ private theorem alphaChar_tau_scalarProduct_tauOne_conjugate_xi_eq_of_pairing
         Section1.scalarProduct M α ξbar = 0 := by
       simpa [α, ξbar] using
         alphaChar_scalarProduct_conjugate_xi_eq_zero_of_hypothesis_10_4_data h hj
-    rw [Section5.scalarProduct_sub_right, hαξ, hαbar]
+    rw [Section5.scalarProduct_sub_right_pf53, hαξ, hαbar]
     simp
   have htargetDiff :
       Section1.scalarProduct G (τ α) (τ₁ (ξ - ξbar)) = -(n : ℂ) := by
@@ -1560,7 +1396,7 @@ private theorem alphaChar_tau_scalarProduct_tauOne_conjugate_xi_eq_of_pairing
       Section1.scalarProduct G (τ α) (τ₁ (ξ - ξbar)) =
         Section1.scalarProduct G (τ α) (τ₁ ξ) -
           Section1.scalarProduct G (τ α) (τ₁ ξbar) := by
-    rw [map_sub, Section5.scalarProduct_sub_right]
+    rw [map_sub, Section5.scalarProduct_sub_right_pf53]
   have hξ :
       Section1.scalarProduct G (τ α) (τ₁ ξ) = (a : ℂ) - (n : ℂ) := by
     simpa [α] using
@@ -1618,18 +1454,18 @@ private theorem tauOne_muColumn_sub_smul_conjugate_xi_eq_tau_of_hypothesis_10_4_
     hypothesis_5_2_a_of_hypothesis_10_1 h10
   have hξbarS : Section1.conjugateCharacter ξ ∈ S := (h52a ⟨ξ, hξS⟩).1
   have hspan_col : Section5.integerSpan S (muColumn μ k) :=
-    integerSpan_of_mem S (muColumn_mem_of_hypothesis_10_4_data h hk)
+    Section5.integerSpan_of_mem_pf54 S (muColumn_mem_of_hypothesis_10_4_data h hk)
   have hspan_xibar : Section5.integerSpan S (Section1.conjugateCharacter ξ) :=
-    integerSpan_of_mem S hξbarS
+    Section5.integerSpan_of_mem_pf54 S hξbarS
   have hspan_dxibar :
       Section5.integerSpan S ((d : ℂ) • Section1.conjugateCharacter ξ) := by
     simpa using
-      integerSpan_int_smul (S := S) (φ := Section1.conjugateCharacter ξ)
+      Section5.integerSpan_zsmul (S := S) (φ := Section1.conjugateCharacter ξ)
         (z := (d : ℤ)) hspan_xibar
   have hspan :
       Section5.integerSpan S
         (muColumn μ k - (d : ℂ) • Section1.conjugateCharacter ξ) :=
-    integerSpan_sub hspan_col hspan_dxibar
+    Section5.integerSpan_sub hspan_col hspan_dxibar
   have hξbarDegree :
       Section1.degree (Section1.conjugateCharacter ξ) = (Nat.card W1 : ℂ) := by
     calc
@@ -1642,7 +1478,7 @@ private theorem tauOne_muColumn_sub_smul_conjugate_xi_eq_tau_of_hypothesis_10_4_
       Section1.supportedOn
         (muColumn μ k - (d : ℂ) • Section1.conjugateCharacter ξ)
         Section5.puncturedSet := by
-    apply (supportedOn_puncturedSet_iff_degree_eq_zero
+    apply (Section5.supportedOn_puncturedSet_iff_degree_eq_zero
       (muColumn μ k - (d : ℂ) • Section1.conjugateCharacter ξ)).2
     have hcoldeg := degree_muColumn_of_hypothesis_10_4_data h hk
     have hcol1 : muColumn μ k 1 = (d : ℂ) * (Nat.card W1 : ℂ) := by
@@ -1711,7 +1547,7 @@ private theorem scalarProduct_mu_entry_muColumn_eq_ite_of_hypothesis_10_4_data
             · subst p
               simpa using scalarProduct_irreducible_self (hirr i j)
             · simpa [hpi] using
-                scalarProduct_irreducible_ne (hirr i j) (hirr p j)
+                Section1.scalarProduct_irreducibleCharacter_eq_zero_of_ne (hirr i j) (hirr p j)
                   (hdistinct (i, j) (p, j) (by
                     intro hEq
                     exact hpi (congrArg Prod.fst hEq).symm))
@@ -1723,7 +1559,7 @@ private theorem scalarProduct_mu_entry_muColumn_eq_ite_of_hypothesis_10_4_data
             refine Finset.sum_congr rfl ?_
             intro p _hp
             simpa using
-              scalarProduct_irreducible_ne (hirr i j) (hirr p k)
+              Section1.scalarProduct_irreducibleCharacter_eq_zero_of_ne (hirr i j) (hirr p k)
                   (hdistinct (i, j) (p, k) (by
                     intro hEq
                     exact hjk (congrArg Prod.snd hEq)))
@@ -1850,7 +1686,7 @@ private theorem alphaChar_scalarProduct_muColumn_sub_smul_conjugate_xi_eq_zero
       Section1.scalarProduct M
         (alphaChar μ ξ n δ j0 i j) (Section1.conjugateCharacter ξ) = 0 :=
     alphaChar_scalarProduct_conjugate_xi_eq_zero_of_hypothesis_10_4_data h hj
-  rw [Section5.scalarProduct_sub_right, Section1.scalarProduct_smul_right,
+  rw [Section5.scalarProduct_sub_right_pf53, Section1.scalarProduct_smul_right,
     hcol, hbar]
   simp
 
@@ -2039,7 +1875,7 @@ private theorem alphaChar_tau_scalarProduct_tauOne_muColumn_eq_d_mul_of_pairing
           (d : ℂ) *
             Section1.scalarProduct G (τ α) (τ₁ ξbar) := by
     dsimp [diff]
-    rw [map_sub, map_smul, Section5.scalarProduct_sub_right,
+    rw [map_sub, map_smul, Section5.scalarProduct_sub_right_pf53,
       Section1.scalarProduct_smul_right]
     simp
   have hbar :
@@ -2169,19 +2005,19 @@ private theorem alphaChar_scalarProduct_self_of_hypothesis_10_4_data
   have hξself : Section1.scalarProduct M ξ ξ = 1 :=
     scalarProduct_irreducible_self hξIrr
   have hμbase : Section1.scalarProduct M (μ i j) (μ i j0) = 0 :=
-    scalarProduct_irreducible_ne (hirr i j) (hirr i j0) hμbase_ne
+    Section1.scalarProduct_irreducibleCharacter_eq_zero_of_ne (hirr i j) (hirr i j0) hμbase_ne
   have hbaseμ : Section1.scalarProduct M (μ i j0) (μ i j) = 0 := by
     simpa [Section1.scalarProduct_star_swap] using congrArg star hμbase
   have hμξ : Section1.scalarProduct M (μ i j) ξ = 0 :=
-    scalarProduct_irreducible_ne (hirr i j) hξIrr hentry_ne
+    Section1.scalarProduct_irreducibleCharacter_eq_zero_of_ne (hirr i j) hξIrr hentry_ne
   have hξμ : Section1.scalarProduct M ξ (μ i j) = 0 := by
     simpa [Section1.scalarProduct_star_swap] using congrArg star hμξ
   have hbaseξ : Section1.scalarProduct M (μ i j0) ξ = 0 :=
-    scalarProduct_irreducible_ne (hirr i j0) hξIrr hbase_ne
+    Section1.scalarProduct_irreducibleCharacter_eq_zero_of_ne (hirr i j0) hξIrr hbase_ne
   have hξbase : Section1.scalarProduct M ξ (μ i j0) = 0 := by
     simpa [Section1.scalarProduct_star_swap] using congrArg star hbaseξ
   rw [hα]
-  simp only [Section1.scalarProduct_add_left, Section5.scalarProduct_add_right,
+  simp only [Section1.scalarProduct_add_left, Section3.sp_add_right,
     Section1.scalarProduct_smul_left, Section1.scalarProduct_smul_right,
     hμself, hbaseself, hξself, hμbase, hbaseμ, hμξ, hξμ, hbaseξ, hξbase]
   rcases hδ with rfl | rfl <;> norm_num [pow_two]
@@ -2394,7 +2230,7 @@ private theorem tauOne_muColumn_cfNormSq_of_hypothesis_10_4_data
     Section5.cfNormSq (τ₁ (muColumn μ k)) = (Fintype.card I : ℝ) := by
   have hcolS : muColumn μ k ∈ S := muColumn_mem_of_hypothesis_10_4_data h hk
   have hspanCol : Section5.integerSpan S (muColumn μ k) :=
-    integerSpan_of_mem S hcolS
+    Section5.integerSpan_of_mem_pf54 S hcolS
   have hself :
       Section1.scalarProduct G (τ₁ (muColumn μ k)) (τ₁ (muColumn μ k)) =
         (Fintype.card I : ℂ) := by
@@ -2721,13 +2557,13 @@ private theorem odd_degree_nat_of_irreducible_of_odd_card_pf105
     (hχ : Section1.IsIrreducibleCharacterOnGroup χ)
     (hdeg : Section1.degree χ = (d : ℂ)) :
     Odd d := by
-  have hbook := isBookIrreducibleCharacter_of_isIrreducibleCharacterOnGroup_sec10 hχ
+  have hbook := Section1.isBookIrreducibleCharacter_of_isIrreducibleCharacterOnGroup hχ
   rcases Section1.degree_nat_dvd_card_of_isBookIrreducibleCharacter χ hbook with
     ⟨d0, hdeg0, hdvd⟩
   have hd : d = d0 := by
     exact_mod_cast hdeg.symm.trans hdeg0
   rw [hd]
-  exact odd_of_card_dvd hodd hdvd
+  exact Odd.of_dvd_nat hodd hdvd
 
 private theorem mu_entry_irreducible_of_hypothesis_10_4_data
     {G : Type u}
@@ -2805,27 +2641,13 @@ private theorem even_n_of_hypothesis_10_4_data
   exact even_n_of_odd_degree_uniform_pf105
     (odd_card_W1_of_hypothesis_10_4_data h) hdodd hδ hdn
 
-private theorem one_le_normSq_intCast_of_ne_zero_pf105
-    (z : ℤ) (hz : (z : ℂ) ≠ 0) :
-    (1 : ℝ) ≤ Complex.normSq (z : ℂ) := by
-  have hz0 : z ≠ 0 := by
-    intro hz0
-    apply hz
-    simp [hz0]
-  have hzz : (1 : ℤ) ≤ z * z := by
-    have hpos : 0 < z * z := (mul_self_pos).2 hz0
-    omega
-  have hreal : (1 : ℝ) ≤ (z : ℝ) * (z : ℝ) := by
-    exact_mod_cast hzz
-  simpa [Complex.normSq, pow_two] using hreal
-
 private theorem degree_sq_le_of_pairing_cauchy_nonzero_pf105
     {d : ℕ} {a : ℤ} {B : ℝ}
     (ha : (a : ℂ) ≠ 0)
     (hle : Complex.normSq ((d : ℂ) * (a : ℂ)) ≤ B) :
     ((d : ℝ) ^ 2) ≤ B := by
   have ha1 : (1 : ℝ) ≤ Complex.normSq (a : ℂ) :=
-    one_le_normSq_intCast_of_ne_zero_pf105 a ha
+    one_le_normSq_intCast_of_ne_zero a ha
   have hd0 : 0 ≤ Complex.normSq (d : ℂ) := Complex.normSq_nonneg _
   have hmul : Complex.normSq (d : ℂ) ≤
       Complex.normSq (d : ℂ) * Complex.normSq (a : ℂ) := by
@@ -3096,7 +2918,7 @@ private theorem alphaChar_corrected_tau_cfNormSq_of_hypothesis_10_4_data
   change Section5.cfNormSq Y = 2
   nlinarith
 
-private theorem classFunction_eq_of_norm_eq_and_sub_orthogonal_pf105
+public theorem classFunction_eq_of_norm_eq_and_sub_orthogonal_pf105
     {G : Type u} [Group G] [Finite G]
     {Y Z : Section1.ClassFunction G}
     (hYnorm : Section5.cfNormSq Y = Section5.cfNormSq Z)
@@ -3141,8 +2963,8 @@ public theorem classFunction_eq_signed_sub_of_norm_two_and_residual_orthogonal_p
   let Z : Section1.ClassFunction G := (δ : ℂ) • (φ - ψ)
   have hdiffnorm : Section5.cfNormSq (φ - ψ) = 2 := by
     unfold Section5.cfNormSq
-    rw [Section5.scalarProduct_sub_left, Section5.scalarProduct_sub_right,
-      Section5.scalarProduct_sub_right]
+    rw [Section5.scalarProduct_sub_left_pf53, Section5.scalarProduct_sub_right_pf53,
+      Section5.scalarProduct_sub_right_pf53]
     rw [hφφ, hφψ, hψφ, hψψ]
     norm_num
   have hZnorm : Section5.cfNormSq Z = 2 := by
@@ -3151,7 +2973,7 @@ public theorem classFunction_eq_signed_sub_of_norm_two_and_residual_orthogonal_p
     norm_num
   have hRZ : Section1.scalarProduct G (Y - Z) Z = 0 := by
     dsimp [Z]
-    rw [Section1.scalarProduct_smul_right, Section5.scalarProduct_sub_right]
+    rw [Section1.scalarProduct_smul_right, Section5.scalarProduct_sub_right_pf53]
     rw [hRφ, hRψ]
     simp
   have hZR : Section1.scalarProduct G Z (Y - Z) = 0 := by
@@ -3159,7 +2981,7 @@ public theorem classFunction_eq_signed_sub_of_norm_two_and_residual_orthogonal_p
   exact classFunction_eq_of_norm_eq_and_sub_orthogonal_pf105
     (Y := Y) (Z := Z) (by rw [hYnorm, hZnorm]) hRZ hZR
 
-private theorem cfNormSq_weightedFamilySum_orthonormal_eq_sum_normSq_pf105
+public theorem cfNormSq_weightedFamilySum_orthonormal_eq_sum_normSq_pf105
     {G ι : Type*} [Group G] [Finite G] [Fintype ι] [DecidableEq ι]
     (w : ι → ℂ) (χ : ι → Section1.ClassFunction G)
     (horth : ∀ i j : ι,
@@ -3220,7 +3042,7 @@ public theorem finite_orthonormal_virtual_coeff_support_card_le_two_pf105
   have hRχ : ∀ i : ι, Section1.scalarProduct G R (χ i) = 0 := by
     intro i
     dsimp [R]
-    rw [Section5.scalarProduct_sub_left, hPχ i]
+    rw [Section5.scalarProduct_sub_left_pf53, hPχ i]
     dsimp [w]
     by_cases hzero : Section1.scalarProduct G Y (χ i) = 0
     · simp [hzero]
@@ -3257,7 +3079,7 @@ public theorem finite_orthonormal_virtual_coeff_support_card_le_two_pf105
         Finset.univ.filter
           (fun i : ι => Section1.scalarProduct G Y (χ i) ≠ 0) at hi
       exact (Finset.mem_filter.mp hi).2
-    rcases Section3.scalarProduct_isVirtualCharacter_eq_int
+    rcases Section2.scalarProduct_isVirtualCharacter_eq_int
         hYvirt (hχvirt i) with
       ⟨z, hz⟩
     have hz_ne : (z : ℂ) ≠ 0 := by
@@ -3265,7 +3087,7 @@ public theorem finite_orthonormal_virtual_coeff_support_card_le_two_pf105
       exact hi_ne (by simpa [hz] using hz0)
     dsimp [w]
     rw [ite_eq_right hi_ne, hz]
-    exact one_le_normSq_intCast_of_ne_zero_pf105 z hz_ne
+    exact one_le_normSq_intCast_of_ne_zero z hz_ne
   have hcard_le_sum_nz :
       (nz.card : ℝ) ≤ ∑ i ∈ nz, Complex.normSq (w i) := by
     calc
@@ -3309,7 +3131,7 @@ public theorem finite_orthonormal_coeff_normSq_sum_le_two_pf105
   have hRχ : ∀ i : ι, Section1.scalarProduct G R (χ i) = 0 := by
     intro i
     dsimp [R]
-    rw [Section5.scalarProduct_sub_left, hPχ i]
+    rw [Section5.scalarProduct_sub_left_pf53, hPχ i]
     simp [w]
   have hRP : Section1.scalarProduct G R P = 0 := by
     dsimp [P]
@@ -3451,7 +3273,7 @@ private theorem finite_orthonormal_virtual_coeff_support_card_le_cfNormSq_pf109
   have hRχ : ∀ i : ι, Section1.scalarProduct G R (χ i) = 0 := by
     intro i
     dsimp [R]
-    rw [Section5.scalarProduct_sub_left, hPχ i]
+    rw [Section5.scalarProduct_sub_left_pf53, hPχ i]
     dsimp [w]
     by_cases hzero : Section1.scalarProduct G Y (χ i) = 0
     · simp [hzero]
@@ -3487,7 +3309,7 @@ private theorem finite_orthonormal_virtual_coeff_support_card_le_cfNormSq_pf109
         Finset.univ.filter
           (fun i : ι => Section1.scalarProduct G Y (χ i) ≠ 0) at hi
       exact (Finset.mem_filter.mp hi).2
-    rcases Section3.scalarProduct_isVirtualCharacter_eq_int
+    rcases Section2.scalarProduct_isVirtualCharacter_eq_int
         hYvirt (hχvirt i) with
       ⟨z, hz⟩
     have hz_ne : (z : ℂ) ≠ 0 := by
@@ -3495,7 +3317,7 @@ private theorem finite_orthonormal_virtual_coeff_support_card_le_cfNormSq_pf109
       exact hi_ne (by simpa [hz] using hz0)
     dsimp [w]
     rw [ite_eq_right hi_ne, hz]
-    exact one_le_normSq_intCast_of_ne_zero_pf105 z hz_ne
+    exact one_le_normSq_intCast_of_ne_zero z hz_ne
   have hcard_le_sum_nz :
       (nz.card : ℝ) ≤ ∑ i ∈ nz, Complex.normSq (w i) := by
     calc
@@ -3571,276 +3393,6 @@ private theorem coefficientNonzeroCount_sigma_omega_le_cfNormSq_pf109_supported
       χ horth hχvirt hYvirt
   simpa [Section3.coefficientNonzeroCount, χ] using hcount
 
-public theorem coefficientNonzeroCount_le_four_of_two_cell_update_pf105
-    {I J : Type*} [Fintype I] [Fintype J] [DecidableEq I] [DecidableEq J]
-    (a b : I → J → ℂ) {i0 : I} {j1 j2 : J}
-    (hzero : ∀ i j, b i j ≠ 0 →
-      a i j ≠ 0 ∨ (i, j) = (i0, j1) ∨ (i, j) = (i0, j2))
-    (ha : Section3.coefficientNonzeroCount a ≤ 2) :
-    Section3.coefficientNonzeroCount b ≤ 4 := by
-  classical
-  let suppA : Finset (I × J) :=
-    Finset.univ.filter fun p : I × J => a p.1 p.2 ≠ 0
-  let suppB : Finset (I × J) :=
-    Finset.univ.filter fun p : I × J => b p.1 p.2 ≠ 0
-  let extra : Finset (I × J) := {(i0, j1), (i0, j2)}
-  have hsubset : suppB ⊆ suppA ∪ extra := by
-    intro p hp
-    rcases p with ⟨i, j⟩
-    have hb : b i j ≠ 0 := (Finset.mem_filter.mp hp).2
-    rcases hzero i j hb with haij | hcell | hcell
-    · exact Finset.mem_union_left _ (Finset.mem_filter.mpr ⟨by simp, haij⟩)
-    · exact Finset.mem_union_right _ (by simp [extra, hcell])
-    · exact Finset.mem_union_right _ (by simp [extra, hcell])
-  have hcardB : suppB.card ≤ (suppA ∪ extra).card :=
-    Finset.card_le_card hsubset
-  have hcard_union : (suppA ∪ extra).card ≤ suppA.card + extra.card :=
-    Finset.card_union_le suppA extra
-  have hextra : extra.card ≤ 2 := by
-    dsimp [extra]
-    by_cases h : (i0, j1) = (i0, j2)
-    · simp [h]
-    · simp [h]
-  have hsuppA : Section3.coefficientNonzeroCount a = suppA.card := by
-    dsimp [Section3.coefficientNonzeroCount, suppA]
-    rw [Fintype.card_subtype]
-  have hsuppB : Section3.coefficientNonzeroCount b = suppB.card := by
-    dsimp [Section3.coefficientNonzeroCount, suppB]
-    rw [Fintype.card_subtype]
-  rw [hsuppB]
-  rw [hsuppA] at ha
-  omega
-
-private theorem exists_two_ne_of_card_ge_three_pf105
-    {I : Type*} [Fintype I] [DecidableEq I]
-    (i0 : I) (hI3 : 3 ≤ Fintype.card I) :
-    ∃ i1 i2 : I, i1 ≠ i0 ∧ i2 ≠ i0 ∧ i2 ≠ i1 := by
-  classical
-  let rows : Finset I := Finset.univ.erase i0
-  have hrows_card : rows.card = Fintype.card I - 1 := by
-    dsimp [rows]
-    rw [Finset.card_erase_of_mem (by simp : i0 ∈ (Finset.univ : Finset I))]
-    simp
-  have hrows_two : 2 ≤ rows.card := by
-    rw [hrows_card]
-    omega
-  have hrows_pos : 0 < rows.card := by omega
-  rcases Finset.card_pos.mp hrows_pos with ⟨i1, hi1rows⟩
-  let rows' : Finset I := rows.erase i1
-  have hrows'_card : rows'.card = rows.card - 1 := by
-    dsimp [rows']
-    exact Finset.card_erase_of_mem hi1rows
-  have hrows'_pos : 0 < rows'.card := by
-    rw [hrows'_card]
-    omega
-  rcases Finset.card_pos.mp hrows'_pos with ⟨i2, hi2rows'⟩
-  have hi1_ne : i1 ≠ i0 := (Finset.mem_erase.mp hi1rows).1
-  have hi2_ne_i1 : i2 ≠ i1 := (Finset.mem_erase.mp hi2rows').1
-  have hi2rows : i2 ∈ rows := (Finset.mem_erase.mp hi2rows').2
-  have hi2_ne_i0 : i2 ≠ i0 := (Finset.mem_erase.mp hi2rows).1
-  exact ⟨i1, i2, hi1_ne, hi2_ne_i0, hi2_ne_i1⟩
-
-private theorem three_le_coefficientNonzeroCount_of_three_nonzero_cells_pf105
-    {I J : Type*} [Fintype I] [Fintype J] [DecidableEq I] [DecidableEq J]
-    (a : I → J → ℂ) (p q r : I × J)
-    (hpq : p ≠ q) (hpr : p ≠ r) (hqr : q ≠ r)
-    (hp : a p.1 p.2 ≠ 0) (hq : a q.1 q.2 ≠ 0)
-    (hr : a r.1 r.2 ≠ 0) :
-    3 ≤ Section3.coefficientNonzeroCount a := by
-  classical
-  let s : Finset (I × J) := {p, q, r}
-  have hs : ∀ x ∈ s, a x.1 x.2 ≠ 0 := by
-    intro x hx
-    simp [s] at hx
-    rcases hx with rfl | rfl | rfl
-    · exact hp
-    · exact hq
-    · exact hr
-  have hcard : s.card = 3 := by
-    simp [s, hpq, hpr, hqr]
-  rw [← hcard]
-  exact Section3.finset_card_le_coefficientNonzeroCount a s hs
-
-private theorem normSq_add_sub_self_gt_two_of_normSq_one_pf105
-    {c δ : ℂ} (hc : c ≠ 0) (hδ : Complex.normSq δ = 1) :
-    (2 : ℝ) < Complex.normSq (c + δ) + Complex.normSq (c - δ) +
-      Complex.normSq c := by
-  have hcpos : 0 < Complex.normSq c := by
-    have hnonneg := Complex.normSq_nonneg c
-    have hne : Complex.normSq c ≠ 0 := by
-      intro h0
-      exact hc ((Complex.normSq_eq_zero).mp h0)
-    exact lt_of_le_of_ne hnonneg (Ne.symm hne)
-  rw [Complex.normSq_add, Complex.normSq_sub, hδ]
-  nlinarith
-
-private theorem normSq_three_cells_le_sum_pf105
-    {I J : Type*} [Fintype I] [Fintype J] [DecidableEq I] [DecidableEq J]
-    (a : I → J → ℂ) (p q r : I × J)
-    (hpq : p ≠ q) (hpr : p ≠ r) (hqr : q ≠ r) :
-    Complex.normSq (a p.1 p.2) + Complex.normSq (a q.1 q.2) +
-      Complex.normSq (a r.1 r.2) ≤
-        ∑ x : I × J, Complex.normSq (a x.1 x.2) := by
-  classical
-  let s : Finset (I × J) := {p, q, r}
-  have hs_sub : s ⊆ Finset.univ := by
-    intro x _hx
-    simp
-  have hsum_s :
-      Finset.sum s (fun x => Complex.normSq (a x.1 x.2)) =
-        Complex.normSq (a p.1 p.2) + Complex.normSq (a q.1 q.2) +
-          Complex.normSq (a r.1 r.2) := by
-    simp [s, hpq, hpr, hqr, add_comm, add_left_comm]
-  have hle := Finset.sum_le_sum_of_subset_of_nonneg hs_sub
-    (by intro x _hxuniv _hxs; exact Complex.normSq_nonneg (a x.1 x.2))
-  rw [← hsum_s]
-  exact hle
-
-public theorem two_cell_update_base_row_vanish_of_small_shape_pf105
-    {I J : Type*} [Fintype I] [Fintype J] [DecidableEq I] [DecidableEq J]
-    (a b : I → J → ℂ) {i0 : I} {j j0 : J} {δ : ℂ}
-    (hj : j ≠ j0)
-    (hδnorm : Complex.normSq δ = 1)
-    (hI3 : 3 ≤ Fintype.card I)
-    (hJ3 : 3 ≤ Fintype.card J)
-    (ha_count : Section3.coefficientNonzeroCount a ≤ 2)
-    (ha_norm : (∑ p : I × J, Complex.normSq (a p.1 p.2)) ≤ 2)
-    (hshape :
-      (∀ i k, b i k = 0) ∨
-        (∃ c : ℂ, c ≠ 0 ∧ ∃ k : J,
-          ∀ i q, b i q = if q = k then c else 0) ∨
-        (∃ c : ℂ, c ≠ 0 ∧ ∃ i : I,
-          ∀ p q, b p q = if p = i then c else 0))
-    (hupdate_j : a i0 j = b i0 j + δ)
-    (hupdate_j0 : a i0 j0 = b i0 j0 - δ)
-    (hupdate_other : ∀ i k, (i, k) ≠ (i0, j) → (i, k) ≠ (i0, j0) →
-      a i k = b i k) :
-    b i0 j = 0 ∧ b i0 j0 = 0 := by
-  classical
-  have hδne : δ ≠ 0 := by
-    intro hδ0
-    subst δ
-    norm_num at hδnorm
-  rcases hshape with hzero | hshape
-  · exact ⟨hzero i0 j, hzero i0 j0⟩
-  rcases hshape with hcol | hrow
-  · rcases hcol with ⟨c, hc, k, hcol⟩
-    by_cases hkj : k = j
-    · subst k
-      rcases exists_two_ne_of_card_ge_three_pf105 i0 hI3 with
-        ⟨i1, i2, hi1, hi2, hi21⟩
-      have hi1j_ne_active : (i1, j) ≠ (i0, j) := by
-        intro hp
-        exact hi1 (congrArg Prod.fst hp)
-      have hi1j_ne_base : (i1, j) ≠ (i0, j0) := by
-        intro hp
-        exact hi1 (congrArg Prod.fst hp)
-      have hi2j_ne_active : (i2, j) ≠ (i0, j) := by
-        intro hp
-        exact hi2 (congrArg Prod.fst hp)
-      have hi2j_ne_base : (i2, j) ≠ (i0, j0) := by
-        intro hp
-        exact hi2 (congrArg Prod.fst hp)
-      have h1 : a i1 j ≠ 0 := by
-        rw [hupdate_other i1 j hi1j_ne_active hi1j_ne_base, hcol i1 j,
-          ite_eq_left rfl]
-        exact hc
-      have h2 : a i2 j ≠ 0 := by
-        rw [hupdate_other i2 j hi2j_ne_active hi2j_ne_base, hcol i2 j,
-          ite_eq_left rfl]
-        exact hc
-      have hbase : a i0 j0 ≠ 0 := by
-        rw [hupdate_j0, hcol i0 j0, ite_eq_right (fun h => hj h.symm)]
-        simpa using (neg_ne_zero.mpr hδne)
-      have hthree : 3 ≤ Section3.coefficientNonzeroCount a :=
-        three_le_coefficientNonzeroCount_of_three_nonzero_cells_pf105
-          a (i1, j) (i2, j) (i0, j0)
-          (by intro hp; exact hi21 (congrArg Prod.fst hp).symm)
-          (by intro hp; exact hi1 (congrArg Prod.fst hp))
-          (by intro hp; exact hi2 (congrArg Prod.fst hp))
-          h1 h2 hbase
-      omega
-    · by_cases hkj0 : k = j0
-      · subst k
-        rcases exists_two_ne_of_card_ge_three_pf105 i0 hI3 with
-          ⟨i1, i2, hi1, hi2, hi21⟩
-        have hi1j0_ne_active : (i1, j0) ≠ (i0, j) := by
-          intro hp
-          exact hi1 (congrArg Prod.fst hp)
-        have hi1j0_ne_base : (i1, j0) ≠ (i0, j0) := by
-          intro hp
-          exact hi1 (congrArg Prod.fst hp)
-        have hi2j0_ne_active : (i2, j0) ≠ (i0, j) := by
-          intro hp
-          exact hi2 (congrArg Prod.fst hp)
-        have hi2j0_ne_base : (i2, j0) ≠ (i0, j0) := by
-          intro hp
-          exact hi2 (congrArg Prod.fst hp)
-        have h1 : a i1 j0 ≠ 0 := by
-          rw [hupdate_other i1 j0 hi1j0_ne_active hi1j0_ne_base,
-            hcol i1 j0, ite_eq_left rfl]
-          exact hc
-        have h2 : a i2 j0 ≠ 0 := by
-          rw [hupdate_other i2 j0 hi2j0_ne_active hi2j0_ne_base,
-            hcol i2 j0, ite_eq_left rfl]
-          exact hc
-        have hbase : a i0 j ≠ 0 := by
-          rw [hupdate_j, hcol i0 j, ite_eq_right hj]
-          simpa using hδne
-        have hthree : 3 ≤ Section3.coefficientNonzeroCount a :=
-          three_le_coefficientNonzeroCount_of_three_nonzero_cells_pf105
-            a (i1, j0) (i2, j0) (i0, j)
-            (by intro hp; exact hi21 (congrArg Prod.fst hp).symm)
-            (by intro hp; exact hi1 (congrArg Prod.fst hp))
-            (by intro hp; exact hi2 (congrArg Prod.fst hp))
-            h1 h2 hbase
-        omega
-      · constructor
-        · rw [hcol i0 j, ite_eq_right (fun h => hkj h.symm)]
-        · rw [hcol i0 j0, ite_eq_right (fun h => hkj0 h.symm)]
-  · rcases hrow with ⟨c, hc, i, hrow⟩
-    by_cases hii0 : i = i0
-    · subst i
-      rcases Section3.exists_other_ne_base_of_fintype_card_ge_three j0 j hj hJ3 with
-        ⟨k, hk0, hkj⟩
-      have hcell_kj : (i0, k) ≠ (i0, j) := by
-        intro hp
-        exact hkj (congrArg Prod.snd hp)
-      have hcell_kj0 : (i0, k) ≠ (i0, j0) := by
-        intro hp
-        exact hk0 (congrArg Prod.snd hp)
-      have haj : a i0 j = c + δ := by
-        rw [hupdate_j, hrow i0 j, ite_eq_left rfl]
-      have haj0 : a i0 j0 = c - δ := by
-        rw [hupdate_j0, hrow i0 j0, ite_eq_left rfl]
-      have hak : a i0 k = c := by
-        rw [hupdate_other i0 k hcell_kj hcell_kj0, hrow i0 k, ite_eq_left rfl]
-      have hpq : (i0, j) ≠ (i0, j0) := by
-        intro hp
-        exact hj (congrArg Prod.snd hp)
-      have hpr : (i0, j) ≠ (i0, k) := by
-        intro hp
-        exact hkj (congrArg Prod.snd hp).symm
-      have hqr : (i0, j0) ≠ (i0, k) := by
-        intro hp
-        exact hk0 (congrArg Prod.snd hp).symm
-      have hle :=
-        normSq_three_cells_le_sum_pf105 a (i0, j) (i0, j0) (i0, k)
-          hpq hpr hqr
-      have hgt :
-          (2 : ℝ) <
-            Complex.normSq (a i0 j) + Complex.normSq (a i0 j0) +
-              Complex.normSq (a i0 k) := by
-        rw [haj, haj0, hak]
-        exact normSq_add_sub_self_gt_two_of_normSq_one_pf105 hc hδnorm
-      have hsum_gt : (2 : ℝ) <
-          ∑ p : I × J, Complex.normSq (a p.1 p.2) :=
-        lt_of_lt_of_le hgt hle
-      exact False.elim ((not_lt_of_ge ha_norm) hsum_gt)
-    · have hi0_ne_i : i0 ≠ i := fun h => hii0 h.symm
-      exact ⟨by rw [hrow i0 j, ite_eq_right hi0_ne_i],
-        by rw [hrow i0 j0, ite_eq_right hi0_ne_i]⟩
-
 private theorem alphaChar_corrected_tau_residual_sigma_omega_count_le_four_of_hypothesis_10_4_data
     {G : Type u}
     [Group G]
@@ -3889,7 +3441,7 @@ private theorem alphaChar_corrected_tau_residual_sigma_omega_count_le_four_of_hy
     dsimp [a, Y]
     exact coefficientNonzeroCount_sigma_omega_le_two_of_virtual_norm_two_pf105
       (section10FourSixNotation_of_hypothesis_10_4_data h)
-      (Section3.isVirtualCharacter_add
+      (Section2.isVirtualCharacter_add
         (alphaChar_tau_isVirtualCharacter_of_hypothesis_10_4_data h hj)
         (isVirtualCharacter_natCast_smul_sec10_base _
           (tauOne_xi_isVirtualCharacter_of_hypothesis_10_4_data h)))
@@ -3921,15 +3473,15 @@ private theorem alphaChar_corrected_tau_residual_sigma_omega_count_le_four_of_hy
           scalarProduct_sigma_omega_eq_pair_ite_of_section10FourSixNotationData
             hnotation i0 i j0 k
       dsimp [Z]
-      rw [Section1.scalarProduct_smul_left, Section5.scalarProduct_sub_left,
+      rw [Section1.scalarProduct_smul_left, Section5.scalarProduct_sub_left_pf53,
         hleft, hright]
       simp
     apply hb
     dsimp [b, a] at ha0 ⊢
-    rw [Section5.scalarProduct_sub_left, ha0, hZik]
+    rw [Section5.scalarProduct_sub_left_pf53, ha0, hZik]
     simp
   simpa [Y, Z, b] using
-    coefficientNonzeroCount_le_four_of_two_cell_update_pf105 a b hzero ha
+    Section3.coefficientNonzeroCount_le_four_of_two_cell_update_pf39 a b hzero ha
 
 private theorem alphaChar_fourTenTerm_pairing_eq_signed_rectangle_pairing_of_hypothesis_10_4_data
     {G : Type u}
@@ -4033,7 +3585,7 @@ private theorem alphaChar_fourTenTerm_pairing_eq_signed_rectangle_pairing_of_hyp
         have hcard : Nat.card W1 = 1 := by exact_mod_cast hdegEq.symm
         exact hW1ne1 hcard
       have hμξ : Section1.scalarProduct M (μ a j0) ξ = 0 :=
-        scalarProduct_irreducible_ne (hirr a j0) hξIrr hbase_ne
+        Section1.scalarProduct_irreducibleCharacter_eq_zero_of_ne (hirr a j0) hξIrr hbase_ne
       simpa [Section1.scalarProduct_star_swap] using congrArg star hμξ
     · have hentry_ne : μ a b ≠ ξ := by
         intro hEq
@@ -4045,7 +3597,7 @@ private theorem alphaChar_fourTenTerm_pairing_eq_signed_rectangle_pairing_of_hyp
         have hdw : d = Nat.card W1 := by exact_mod_cast hdegEq
         exact hdneW1 hdw
       have hμξ : Section1.scalarProduct M (μ a b) ξ = 0 :=
-        scalarProduct_irreducible_ne (hirr a b) hξIrr hentry_ne
+        Section1.scalarProduct_irreducibleCharacter_eq_zero_of_ne (hirr a b) hξIrr hentry_ne
       simpa [Section1.scalarProduct_star_swap] using congrArg star hμξ
   have hμorth : ∀ a b c e,
       Section1.scalarProduct M (μ a b) (μ c e) =
@@ -4058,7 +3610,7 @@ private theorem alphaChar_fourTenTerm_pairing_eq_signed_rectangle_pairing_of_hyp
       subst e
       simp [scalarProduct_irreducible_self (hirr a b)]
     · have hne : μ a b ≠ μ c e := hdistinct (a, b) (c, e) hp
-      simp [hp, scalarProduct_irreducible_ne (hirr a b) (hirr c e) hne]
+      simp [hp, Section1.scalarProduct_irreducibleCharacter_eq_zero_of_ne (hirr a b) (hirr c e) hne]
   have hσorth : ∀ a b c e,
       Section1.scalarProduct G (σ (ω a b)) (σ (ω c e)) =
         if (a, b) = (c, e) then (1 : ℂ) else 0 := by
@@ -4116,7 +3668,7 @@ private theorem alphaChar_fourTenTerm_pairing_eq_signed_rectangle_pairing_of_hyp
     Section1.scalarProduct M (alphaChar μ ξ n δ j0 i0 j) B =
       Section1.scalarProduct G Z R
   rw [hα, hB, hZ, hR]
-  simp only [Section1.scalarProduct_add_left, Section5.scalarProduct_add_right,
+  simp only [Section1.scalarProduct_add_left, Section3.sp_add_right,
     Section1.scalarProduct_smul_left, Section1.scalarProduct_smul_right,
     hμorth, hξμ, hσorth]
   by_cases hkj : k = j
@@ -4251,8 +3803,8 @@ private theorem alphaChar_corrected_tau_residual_sigma_omega_base_rectangle_of_h
     have h4 : Section1.scalarProduct G (τ₁ ξ) (σ (ω i0 j0)) = 0 :=
       tauOne_xi_orthogonal_omega_of_hypothesis_10_4_data h i0 j0
     dsimp [R]
-    rw [Section5.scalarProduct_sub_right, Section5.scalarProduct_sub_right,
-      Section5.scalarProduct_sub_right, h1, h2, h3, h4]
+    rw [Section5.scalarProduct_sub_right_pf53, Section5.scalarProduct_sub_right_pf53,
+      Section5.scalarProduct_sub_right_pf53, h1, h2, h3, h4]
     simp
   have hαA0 :
       Section1.supportedOn (alphaChar μ ξ n δ j0 i0 j)
@@ -4325,7 +3877,7 @@ private theorem alphaChar_corrected_tau_residual_sigma_omega_base_rectangle_of_h
     rw [Section1.scalarProduct_add_left, Section1.scalarProduct_smul_left,
       hAτR, hτ₁R]
     simp
-  rw [Section5.scalarProduct_sub_left, hYR]
+  rw [Section5.scalarProduct_sub_left_pf53, hYR]
   simp
 
 private theorem alphaChar_corrected_tau_residual_sigma_omega_rectangle_relation_of_hypothesis_10_4_data
@@ -4377,8 +3929,8 @@ private theorem alphaChar_corrected_tau_residual_sigma_omega_rectangle_relation_
       Section1.scalarProduct G (Y - Z)
         ((σ (ω i k) - σ (ω i0 k)) - (σ (ω i j0) - σ (ω i0 j0))) = 0
         at hzero
-    rw [Section5.scalarProduct_sub_right, Section5.scalarProduct_sub_right,
-      Section5.scalarProduct_sub_right] at hzero
+    rw [Section5.scalarProduct_sub_right_pf53, Section5.scalarProduct_sub_right_pf53,
+      Section5.scalarProduct_sub_right_pf53] at hzero
     dsimp [b] at hzero ⊢
     rw [sub_eq_zero] at hzero
     calc
@@ -4483,7 +4035,7 @@ private theorem alphaChar_corrected_tau_residual_sigma_omega_orthogonal_of_hypot
     dsimp [a, Y]
     exact coefficientNonzeroCount_sigma_omega_le_two_of_virtual_norm_two_pf105
       (section10FourSixNotation_of_hypothesis_10_4_data h)
-      (Section3.isVirtualCharacter_add
+      (Section2.isVirtualCharacter_add
         (alphaChar_tau_isVirtualCharacter_of_hypothesis_10_4_data h hj)
         (isVirtualCharacter_natCast_smul_sec10_base _
           (tauOne_xi_isVirtualCharacter_of_hypothesis_10_4_data h)))
@@ -4545,7 +4097,7 @@ private theorem alphaChar_corrected_tau_residual_sigma_omega_orthogonal_of_hypot
         scalarProduct_sigma_omega_eq_pair_ite_of_section10FourSixNotationData
           hnotation i0 i0 j0 j
     dsimp [Z]
-    rw [Section1.scalarProduct_smul_left, Section5.scalarProduct_sub_left,
+    rw [Section1.scalarProduct_smul_left, Section5.scalarProduct_sub_left_pf53,
       hφφ, hψφ]
     ring
   have hZ_j0 :
@@ -4560,16 +4112,16 @@ private theorem alphaChar_corrected_tau_residual_sigma_omega_orthogonal_of_hypot
         scalarProduct_sigma_omega_eq_pair_ite_of_section10FourSixNotationData
           hnotation i0 i0 j0 j0
     dsimp [Z]
-    rw [Section1.scalarProduct_smul_left, Section5.scalarProduct_sub_left,
+    rw [Section1.scalarProduct_smul_left, Section5.scalarProduct_sub_left_pf53,
       hφψ, hψψ]
     ring
   have hupdate_j : a i0 j = b i0 j + (δ : ℂ) := by
     dsimp [a, b]
-    rw [Section5.scalarProduct_sub_left, hZ_j]
+    rw [Section5.scalarProduct_sub_left_pf53, hZ_j]
     ring
   have hupdate_j0 : a i0 j0 = b i0 j0 - (δ : ℂ) := by
     dsimp [a, b]
-    rw [Section5.scalarProduct_sub_left, hZ_j0]
+    rw [Section5.scalarProduct_sub_left_pf53, hZ_j0]
     ring
   have hupdate_other : ∀ i k, (i, k) ≠ (i0, j) → (i, k) ≠ (i0, j0) →
       a i k = b i k := by
@@ -4592,14 +4144,14 @@ private theorem alphaChar_corrected_tau_residual_sigma_omega_orthogonal_of_hypot
           scalarProduct_sigma_omega_eq_pair_ite_of_section10FourSixNotationData
             hnotation i0 i j0 k
       dsimp [Z]
-      rw [Section1.scalarProduct_smul_left, Section5.scalarProduct_sub_left,
+      rw [Section1.scalarProduct_smul_left, Section5.scalarProduct_sub_left_pf53,
         hleft, hright]
       simp
     dsimp [a, b]
-    rw [Section5.scalarProduct_sub_left, hZik]
+    rw [Section5.scalarProduct_sub_left_pf53, hZik]
     simp
   simpa [Y, Z, b] using
-    two_cell_update_base_row_vanish_of_small_shape_pf105
+    Section3.two_cell_update_base_row_vanish_of_small_shape_pf39
       a b hj hδnorm hI3 hJ3 ha_count ha_norm hshape
       hupdate_j hupdate_j0 hupdate_other
 
@@ -4981,7 +4533,7 @@ private theorem alphaChar_mixed_scalarProduct_muColumn_transfer_obligation
     simpa [diff, col] using
       tauOne_muColumn_sub_smul_xi_eq_tau_of_hypothesis_10_4_data _h hj
   have hτξself : Section1.scalarProduct G (τ₁ ξ) (τ₁ ξ) = 1 := by
-    have hspanξ : Section5.integerSpan S ξ := integerSpan_of_mem S hξS
+    have hspanξ : Section5.integerSpan S ξ := Section5.integerSpan_of_mem_pf54 S hξS
     calc
       Section1.scalarProduct G (τ₁ ξ) (τ₁ ξ) =
           Section1.scalarProduct M ξ ξ :=
@@ -4993,7 +4545,7 @@ private theorem alphaChar_mixed_scalarProduct_muColumn_transfer_obligation
       alphaChar_tau_formula_of_hypothesis_10_4_data _h (i := i) hj
     have homega :
         Section1.scalarProduct G (σ (ω i j) - σ (ω i j0)) (τ₁ ξ) = 0 := by
-      rw [Section5.scalarProduct_sub_left]
+      rw [Section5.scalarProduct_sub_left_pf53]
       rw [sigma_omega_orthogonal_tauOne_xi_of_hypothesis_10_4_data _h i j]
       rw [sigma_omega_orthogonal_tauOne_xi_of_hypothesis_10_4_data _h i j0]
       simp
@@ -5032,7 +4584,7 @@ private theorem alphaChar_mixed_scalarProduct_muColumn_transfer_obligation
             rw [map_add, map_smul]
       _ = Section1.scalarProduct G (τ α) (τ₁ diff) +
             Section1.scalarProduct G (τ α) ((d : ℂ) • τ₁ ξ) := by
-            rw [Section5.scalarProduct_add_right]
+            rw [Section3.sp_add_right]
       _ = Section1.scalarProduct G (τ α) (τ diff) +
             (d : ℂ) * Section1.scalarProduct G (τ α) (τ₁ ξ) := by
             rw [hτdiff, Section1.scalarProduct_smul_right]
@@ -5048,7 +4600,7 @@ private theorem alphaChar_mixed_scalarProduct_muColumn_transfer_obligation
             rw [hcol_decomp]
       _ = Section1.scalarProduct M α diff +
             Section1.scalarProduct M α ((d : ℂ) • ξ) := by
-            rw [Section5.scalarProduct_add_right]
+            rw [Section3.sp_add_right]
       _ = Section1.scalarProduct M α diff +
             (d : ℂ) * Section1.scalarProduct M α ξ := by
             rw [Section1.scalarProduct_smul_right]
@@ -5370,7 +4922,7 @@ private theorem theorem_10_6_tildeA_lower_bound_obligation
     exact_mod_cast hz_ne
   have hτz : τ₁ ξ g = (z : ℂ) := hvalue.trans hzsum
   rw [hτz]
-  exact one_le_normSq_intCast_of_ne_zero_pf105 z hz_neC
+  exact one_le_normSq_intCast_of_ne_zero z hz_neC
 
 /-- Proof placeholder for `theorem_10_6_statement`. -/
 public theorem theorem_10_6
@@ -5431,7 +4983,7 @@ private theorem theorem_10_7_semidirectProduct_of_mf_complement
       inf_eq_bot := ?_
       mul_surjective := ?_ }
   · intro k hk h hh
-    let kS : S := ⟨k, section12_ambientDerivedSubgroup_le (hUD hk)⟩
+    let kS : S := ⟨k, section15_ambientDerived_le (hUD hk)⟩
     let hS : S := ⟨h, hSFS hh⟩
     have hhSub : hS ∈ SF.subgroupOf S := hh
     have hconj : kS * hS * kS⁻¹ ∈ SF.subgroupOf S :=
@@ -5441,7 +4993,7 @@ private theorem theorem_10_7_semidirectProduct_of_mf_complement
   · intro c hc
     let D : Subgroup G := ambientDerivedSubgroup S
     let cD : D := ⟨c, hc⟩
-    have hDleS : D ≤ S := section12_ambientDerivedSubgroup_le
+    have hDleS : D ≤ S := section15_ambientDerived_le
     have hDnormSF : D ≤ Subgroup.normalizer (SF : Set G) := by
       exact hDleS.trans
         ((Subgroup.normal_subgroupOf_iff_le_normalizer hSFS).1 hSFnorm)
@@ -5598,15 +5150,6 @@ private theorem theorem_10_7_hypothesis_9_5_of_tail_fields
   kernelInduced := hKernel
   hypothesis52b := h52b
 
-private theorem theorem_10_7_commutator_map_subtype_le_self
-    {G : Type u}
-    [Group G]
-    (C : Subgroup G) :
-    (_root_.commutator C).map C.subtype ≤ C := by
-  intro x hx
-  rcases hx with ⟨y, _hy, rfl⟩
-  exact y.property
-
 private theorem theorem_10_7_exists_kernelInducedFamily
     {G : Type u}
     [Group G]
@@ -5634,16 +5177,16 @@ private theorem theorem_10_7_exists_kernelInducedFamily
   have hθirr :
       ∀ i, Section1.IsIrreducibleCharacterOnGroup (θ i) := by
     intro i
-    exact ofConjClassFunction_isIrreducibleCharacterOnGroup_sec10 (hχrep.1 i)
+    exact Section3.ofConjClassFunction_isIrreducibleCharacterOnGroup (hχrep.1 i)
   have hθcomplete :
       ∀ ψ : Section1.ClassFunction (N.subgroupOf M),
         Section1.IsIrreducibleCharacterOnGroup ψ → ∃ i, θ i = ψ := by
     intro ψ hψirr
     let ψrep : Theory.Character.ConjClassFunction (N.subgroupOf M) :=
       Section1.toConjClassFunction ψ
-        (isClassFunction_of_irreducibleCharacterOnGroup_sec10 hψirr)
+        (Section3.isClassFunction_of_irreducibleCharacterOnGroup hψirr)
     have hψrepirr : Theory.Character.IsIrreducibleConjCharacter ψrep :=
-      toConjClassFunction_isIrreducibleCharacter_of_onGroup_sec10 hψirr
+      Section6.theorem_6_6_toConjClassFunction_irreducible hψirr
     rcases hχrep.2.1 ψrep hψrepirr with ⟨i, hi⟩
     refine ⟨i, ?_⟩
     ext g
@@ -5734,7 +5277,7 @@ private theorem theorem_10_7_quotientCentralizerIn_tail_source_data
       _hUnil, _hW1normU, _hcompDU, _hSFnotcyc, _hSmax2le, _hFitEq,
       _hFitLeD, _hW2le, _hW2cyc, _hW2ne, _hcentW1, _hnormX⟩
   have hU_le_Smax : U ≤ Smax :=
-    hU_le_D.trans (section12_ambientDerivedSubgroup_le (G := G) (E := Smax))
+    hU_le_D.trans (section15_ambientDerived_le (G := G) (M := Smax))
   have hH0_inv_U : IsInvariant U SF (H0.subgroupOf SF) :=
     Section9.subgroupOf_MF_isInvariant_of_subgroupOf_M_normal_sec9
       Smax SF U H0 hSF_le_Smax hU_le_Smax hH0_normal_Smax hU_norm_SF
@@ -5780,7 +5323,7 @@ private theorem theorem_10_7_section8_fullData_dade_typeII_source_data
   simpa [Section9.dadeIsometryRelativeToASet] using hDade
 
 
-private theorem theorem_10_7_section8_fullData_dade_source_data
+public theorem theorem_10_7_section8_fullData_dade_source_data
     {G : Type u}
     [Group G]
     [Finite G]
@@ -5801,25 +5344,6 @@ private theorem theorem_10_7_section8_fullData_dade_source_data
     theorem_10_7_section8_fullData_dade_typeII_source_data
       _hSmax _hSF _hTypeII _h92
 
-
-private theorem theorem_10_7_section8_fullData_dade_tail_source_data
-    {G : Type u}
-    [Group G]
-    [Finite G]
-    [IsMinCE G]
-    {Smax SF U W1S W2S Ms : Subgroup G}
-    (_hSmax : Smax ∈ section9MaximalSubgroups G)
-    (_hSF : section16MFSubgroup Smax SF)
-    (_hTypeII : section16TypeII Smax SF)
-    (_h92 : Section9.hypothesis_9_2_statement Smax SF U W1S W2S (Nat.card W1S))
-    (_hMs : Section8.msChoice Smax SF Ms) :
-    ∃ d52 : Section8.section8Hypothesis52FullData Smax Ms W1S W2S
-        (Section8.section8CentralizerUnion (ambientDerivedSubgroup Smax) Ms),
-      Section9.dadeIsometryRelativeToASet Smax U d52.tau := by
-  rcases theorem_10_7_section8_fullData_dade_source_data
-      _hSmax _hSF _hTypeII _h92 _hMs with
-    ⟨d52, hDade⟩
-  exact ⟨d52, hDade⟩
 
 private theorem theorem_10_7_kernelInducedFamily_nonempty_of_witness
     {G : Type u}
@@ -6089,7 +5613,7 @@ private theorem theorem_10_7_supportedOn_of_integerSpan_generators
   simp [hzero]
 
 
-private theorem theorem_10_7_A_subset_A0_of_notation_8_10_source_data
+public theorem theorem_10_7_A_subset_A0_of_notation_8_10_source_data
     {G : Type u}
     [Group G]
     [Finite G]
@@ -6129,7 +5653,7 @@ private theorem theorem_10_7_A_eq_A1_of_late_notation_8_10_source_data
     exact (hLate hTail).2
 
 
-private theorem theorem_10_7_A1_subset_A_of_late_notation_8_10_source_data
+public theorem theorem_10_7_A1_subset_A_of_late_notation_8_10_source_data
     {G : Type u}
     [Group G]
     [Finite G]
@@ -6148,7 +5672,7 @@ private theorem theorem_10_7_A1_subset_A_of_late_notation_8_10_source_data
   simpa [hA] using hx
 
 
-private theorem theorem_10_7_hypothesis2_complement_le_bot_of_centralizer_le
+public theorem theorem_10_7_hypothesis2_complement_le_bot_of_centralizer_le
     {G : Type u}
     [Group G]
     [Finite G]
@@ -6171,50 +5695,7 @@ private theorem theorem_10_7_hypothesis2_complement_le_bot_of_centralizer_le
   simpa [hprod.inf_eq_bot] using hInf
 
 
-private theorem theorem_10_7_section12ComplementIn_isComplement'_subgroupOf_right
-    {G : Type u}
-    [Group G]
-    [Finite G]
-    {M K L : Subgroup G}
-    (hcomp : section12ComplementIn M K L)
-    [hKNormal : (K.subgroupOf M).Normal] :
-    (L.subgroupOf M).IsComplement' (K.subgroupOf M) := by
-  rcases hcomp with ⟨hKM, hLM, hsup, hdisj⟩
-  have hsup_local : L.subgroupOf M ⊔ K.subgroupOf M = ⊤ := by
-    calc
-      L.subgroupOf M ⊔ K.subgroupOf M = (L ⊔ K).subgroupOf M := by
-        symm
-        exact Subgroup.subgroupOf_sup (A := L) (A' := K) (B := M) hLM hKM
-      _ = ⊤ := by
-        rw [sup_comm, hsup]
-        simp
-  refine Subgroup.isComplement'_of_disjoint_and_mul_eq_univ ?_ ?_
-  · rw [Subgroup.disjoint_def]
-    intro x hxL hxK
-    apply Subtype.ext
-    exact hdisj.le_bot ⟨by simpa [Subgroup.mem_subgroupOf] using hxK,
-      by simpa [Subgroup.mem_subgroupOf] using hxL⟩
-  · simpa [hsup_local] using
-      (Subgroup.mul_normal (L.subgroupOf M) (K.subgroupOf M)).symm
-
-private theorem theorem_10_7_section12ComplementIn_left_relIndex_eq_card_right
-    {G : Type u}
-    [Group G]
-    [Finite G]
-    {M K L : Subgroup G}
-    (hcomp : section12ComplementIn M K L)
-    [hKNormal : (K.subgroupOf M).Normal] :
-    K.relIndex M = Nat.card L := by
-  have hcompLocal : (L.subgroupOf M).IsComplement' (K.subgroupOf M) :=
-    theorem_10_7_section12ComplementIn_isComplement'_subgroupOf_right hcomp
-  calc
-    K.relIndex M = (K.subgroupOf M).index := rfl
-    _ = Nat.card (L.subgroupOf M) := hcompLocal.index_eq_card
-    _ = Nat.card L :=
-      Nat.card_congr
-        (Subgroup.subgroupOfEquivOfLe (H := L) (K := M) hcomp.2.1).toEquiv
-
-private theorem theorem_10_7_section12ComplementIn_left_isHall_of_coprime
+public theorem theorem_10_7_section12ComplementIn_left_isHall_of_coprime
     {G : Type u}
     [Group G]
     [Finite G]
@@ -6225,7 +5706,7 @@ private theorem theorem_10_7_section12ComplementIn_left_isHall_of_coprime
     IsHallSubgroup (subgroupPrimeSet K) (K.subgroupOf M) := by
   classical
   have hcompLocal : (L.subgroupOf M).IsComplement' (K.subgroupOf M) :=
-    theorem_10_7_section12ComplementIn_isComplement'_subgroupOf_right hcomp
+    Section8.section8ComplementIn_isComplement'_subgroupOf hcomp
   refine isHallSubgroup_of (G := M) (π := subgroupPrimeSet K)
     (H := K.subgroupOf M) ?_ ?_
   · intro p hpK
@@ -6246,7 +5727,7 @@ private theorem theorem_10_7_section12ComplementIn_left_isHall_of_coprime
     exact (p.property.coprime_iff_not_dvd).1
       (hcop.coprime_dvd_left hpK) hpLcard
 
-private theorem theorem_10_7_internalSemidirectProduct_left_isHall_of_coprime
+public theorem theorem_10_7_internalSemidirectProduct_left_isHall_of_coprime
     {G : Type u}
     [Group G]
     [Finite G]
@@ -6272,7 +5753,7 @@ private theorem theorem_10_7_internalSemidirectProduct_left_isHall_of_coprime
     exact (p.property.coprime_iff_not_dvd).1
       (hcop.coprime_dvd_left hpH) hpK
 
-private theorem theorem_10_7_left_le_left_of_common_coprime_complement
+public theorem theorem_10_7_left_le_left_of_common_coprime_complement
     {G : Type u}
     [Group G]
     [Finite G]
@@ -6287,7 +5768,7 @@ private theorem theorem_10_7_left_le_left_of_common_coprime_complement
     Section2.internalSemidirectProduct_left_relIndex_eq_card_right hHprod
   let _ : (F.subgroupOf C).Normal := hFnormal
   have hFrel : F.relIndex C = Nat.card K :=
-    theorem_10_7_section12ComplementIn_left_relIndex_eq_card_right hFcomp
+    Section8.sourceTypeP_complementIn_left_relIndex_eq_card_right hFcomp
   have hHmul :
       Nat.card K * Nat.card H = Nat.card C := by
     have hlag :=
@@ -6338,7 +5819,7 @@ private theorem theorem_10_7_dadeTransform_supportedOn_of_dadeSupport_subset
   exact Section2.dadeTransform_eq_zero_of_not_mem_support H hAL α
     (fun hgSupport => hg (hSupport hgSupport))
 
-private theorem theorem_10_7_dadeSupport_subset_tildeA_of_notation_8_14_source_data
+public theorem theorem_10_7_dadeSupport_subset_tildeA_of_notation_8_14_source_data
     {G : Type u}
     [Group G]
     [Finite G]
@@ -6364,7 +5845,7 @@ private theorem theorem_10_7_dadeSupport_subset_tildeA_of_notation_8_14_source_d
         rw [show y * g * y⁻¹ = a * r by simpa [Section2.conjBy] using hy]
       _ = y⁻¹ * (a * r) * (y⁻¹)⁻¹ := by simp
 
-private theorem theorem_10_7_dadeSupport_subset_tildeA_of_notation_8_14_and_H_le
+public theorem theorem_10_7_dadeSupport_subset_tildeA_of_notation_8_14_and_H_le
     {G : Type u}
     [Group G]
     [Finite G]
@@ -6408,7 +5889,7 @@ private theorem theorem_10_7_dadeSupport_subset_tildeA1_of_notation_8_14_and_H_l
         rw [show y * g * y⁻¹ = a * h by simpa [Section2.conjBy] using hy]
       _ = y⁻¹ * (a * h) * (y⁻¹)⁻¹ := by simp
 
-private theorem theorem_10_7_dadeTransform_eq_zero_of_supportedOn_of_not_mem_dadeSupport
+public theorem theorem_10_7_dadeTransform_eq_zero_of_supportedOn_of_not_mem_dadeSupport
     {G : Type u}
     [Group G]
     {L : Subgroup G}
@@ -6455,24 +5936,6 @@ private theorem
   exact theorem_10_7_dadeTransform_eq_zero_of_supportedOn_of_not_mem_dadeSupport
     hA0L hα (fun hgSupport => hg (hSupport hgSupport))
 
-private theorem theorem_10_7_isClassFunction_evalCoeff
-    {L : Type u}
-    [Group L]
-    {ι : Type*}
-    [Fintype ι]
-    (μ : ι → Section1.ClassFunction L)
-    (hμ : ∀ i, Section1.IsClassFunction (μ i))
-    (v : Section1.CoeffVector ι) :
-    Section1.IsClassFunction (Section1.evalCoeff μ v) := by
-  classical
-  unfold Section1.evalCoeff
-  intro x g
-  have hterm :
-      ∀ i, (v i : ℂ) * μ i (x * g * x⁻¹) = (v i : ℂ) * μ i g := by
-    intro i
-    rw [hμ i x g]
-  simpa using Finset.sum_congr rfl (fun i _ => hterm i)
-
 private theorem theorem_10_7_support_on_A_of_punctured_and_withOne
     {G : Type u}
     [Group G]
@@ -6513,7 +5976,7 @@ private theorem theorem_10_7_CFon_of_integerSpanOn_of_withOne_support
   rcases hχOn with ⟨hχspan, hχpunct⟩
   refine ⟨?_, ?_⟩
   · rcases hχspan with ⟨v, rfl⟩
-    refine theorem_10_7_isClassFunction_evalCoeff
+    refine Section6.theorem_6_8_isClassFunction_evalCoeff
       (fun X : S => (X : Section1.ClassFunction M)) ?_ v
     intro X
     exact hSclass (X : Section1.ClassFunction M) X.property
@@ -6870,7 +6333,7 @@ private theorem theorem_10_7_frobeniusWithKernel_of_section8_frobenius
     simpa [elementCentralizerIn, Section2.centralizerIn,
       Section2.elementCentralizer] using hcentM
 
-private theorem theorem_10_7_typeP_not_frobeniusWithKernel
+public theorem theorem_10_7_typeP_not_frobeniusWithKernel
     {G : Type u}
     [Group G]
     [Finite G]
@@ -6915,7 +6378,7 @@ private theorem theorem_10_7_typeP_not_frobeniusWithKernel
     simpa [hcentBot] using hyCentMF
   exact hyne (by simpa using hyBot)
 
-private theorem theorem_10_7_typeP_not_section8FrobeniusGroupWithKernel
+public theorem theorem_10_7_typeP_not_section8FrobeniusGroupWithKernel
     {G : Type u}
     [Group G]
     [Finite G]
@@ -6985,14 +6448,6 @@ private theorem theorem_10_7_reducible_partner_of_subfamily_card
   exact ⟨ν, hRsubS hνR, hνred, hνdeg.trans hχdeg'.symm⟩
 
 
-private theorem theorem_10_7_conjugateCharacter_involutive
-    {L : Type u}
-    [Group L]
-    (χ : Section1.ClassFunction L) :
-    Section1.conjugateCharacter (Section1.conjugateCharacter χ) = χ := by
-  ext g
-  simp [Section1.conjugateCharacter]
-
 private theorem theorem_10_7_four_character_subset
     {L G : Type u}
     [Group L]
@@ -7047,9 +6502,9 @@ private theorem theorem_10_7_four_character_hypothesis_5_2
     simp [S4] at hψ ⊢
     rcases hψ with rfl | rfl | rfl | rfl
     · exact Or.inr (Or.inl rfl)
-    · exact Or.inl (theorem_10_7_conjugateCharacter_involutive χ)
+    · exact Or.inl (Section6.theorem_6_6_conjugateCharacter_involutive χ)
     · exact Or.inr (Or.inr (Or.inr rfl))
-    · exact Or.inr (Or.inr (Or.inl (theorem_10_7_conjugateCharacter_involutive ν)))
+    · exact Or.inr (Or.inr (Or.inl (Section6.theorem_6_6_conjugateCharacter_involutive ν)))
   simpa [S4] using
     Section5.hypothesis_5_2_statement_subset hsub hne hclosed
       ⟨hsetup, R, h52a, h52b, h52c, h52d, h52e⟩
@@ -7222,9 +6677,9 @@ private theorem theorem_10_7_section16Kstar_eq_W2_of_source_typeP
   classical
   have hPFull : Section8.typePDefinitionData M MF U W1 W2 := hP
   have hMFleSigma : MF ≤ section10Msigma M :=
-    (theorem_15_2_chain (G := G) hM hPFull.1).2.1
+    (section15_theorem15_2_basic_chain (G := G) hM hPFull.1).2.1
   have hSigmaD : section10Msigma M ≤ ambientDerivedSubgroup M :=
-    (theorem_15_2_chain (G := G) hM hPFull.1).2.2.1
+    (section15_theorem15_2_basic_chain (G := G) hM hPFull.1).2.2.1
   rcases hP with
     ⟨_hMF, _hW1cyc, hW1ne, _hW1hall, _hMcomp, _hUleD,
       _hUnil, _hW1norm, _hDercomp, _hMFnotcyc, _hSecond,
@@ -7357,13 +6812,13 @@ private theorem theorem_10_7_omegaSystem_transport_swap_of_conjugating_equiv
   classical
   have hcard1 :
       Nat.card (W1S.subgroupOf Smax) = Nat.card (W2.subgroupOf M) := by
-    rw [natCard_subgroupOf_eq W1S Smax hW1S,
-      natCard_subgroupOf_eq W2 M hW2M, hW1S_eq]
+    rw [rankThree_card_subgroupOf_eq W1S Smax hW1S,
+      rankThree_card_subgroupOf_eq W2 M hW2M, hW1S_eq]
     exact Nat.card_congr (theorem_10_7_conjByMulEquiv W2 g).toEquiv.symm
   have hcard2 :
       Nat.card (W2S.subgroupOf Smax) = Nat.card (W1.subgroupOf M) := by
-    rw [natCard_subgroupOf_eq W2S Smax hW2S,
-      natCard_subgroupOf_eq W1 M hW1M, hW2S_eq]
+    rw [rankThree_card_subgroupOf_eq W2S Smax hW2S,
+      rankThree_card_subgroupOf_eq W1 M hW1M, hW2S_eq]
     exact Nat.card_congr (theorem_10_7_conjByMulEquiv W1 g).toEquiv.symm
   have hmem1 : ∀ x : W,
       ((x : M) ∈ W2.subgroupOf M) ↔
@@ -7382,57 +6837,6 @@ private theorem theorem_10_7_omegaSystem_transport_swap_of_conjugating_equiv
   exact Section6.theorem_6_8_notation_3_3_transport e hcard1 hcard2 hmem1 hmem2
     (Section3.notation_3_3_statement_swap hω)
 
-
-private theorem theorem_10_7_eq_conjBy_of_subgroupOf_map_conj
-    {G : Type u} [Group G] {D U V : Subgroup G}
-    (hUD : U ≤ D) (hVD : V ≤ D) {d : D}
-    (hconj :
-      V.subgroupOf D =
-        (U.subgroupOf D).map (MulAut.conj d).toMonoidHom) :
-    V = U.conjBy (d : G) := by
-  ext x
-  constructor
-  · intro hxV
-    have hxloc : (⟨x, hVD hxV⟩ : D) ∈ V.subgroupOf D := by
-      simpa [Subgroup.mem_subgroupOf] using hxV
-    rw [hconj] at hxloc
-    rcases Subgroup.mem_map.mp hxloc with ⟨y, hyUloc, hyx⟩
-    have hyU : (y : G) ∈ U := by
-      simpa [Subgroup.mem_subgroupOf] using hyUloc
-    exact Subgroup.mem_map.mpr ⟨(y : G), hyU, by
-      have hyxG := congrArg Subtype.val hyx
-      simpa [MulAut.conj_apply] using hyxG⟩
-  · intro hx
-    rcases Subgroup.mem_map.mp hx with ⟨y, hyU, hyx⟩
-    have hyD : y ∈ D := hUD hyU
-    have hxD : x ∈ D := by
-      rw [← hyx]
-      exact D.mul_mem (D.mul_mem d.property hyD) (D.inv_mem d.property)
-    have hxloc : (⟨x, hxD⟩ : D) ∈ V.subgroupOf D := by
-      rw [hconj]
-      refine Subgroup.mem_map.mpr ⟨(⟨y, hyD⟩ : D), ?_, ?_⟩
-      · simpa [Subgroup.mem_subgroupOf] using hyU
-      · apply Subtype.ext
-        simpa [MulAut.conj_apply] using hyx
-    simpa [Subgroup.mem_subgroupOf] using hxloc
-
-private theorem theorem_10_7_solvable_of_normal_and_quotient_source_data
-    {L : Type u} [Group L]
-    (N : Subgroup L) [N.Normal] :
-    Group.IsSolvable N →
-      Group.IsSolvable (L ⧸ N) →
-        Group.IsSolvable L := by
-  intro hN hQ
-  let _ : Group.IsSolvable N := hN
-  let _ : Group.IsSolvable (L ⧸ N) := hQ
-  exact
-    Group.isSolvable_of_ker_le_range
-      N.subtype
-      (QuotientGroup.mk' N)
-      (by
-        intro x hx
-        refine ⟨⟨x, ?_⟩, rfl⟩
-        exact (QuotientGroup.eq_one_iff (N := N) (x := x)).1 hx)
 
 public theorem theorem_10_7_typeP_outer_complements_conj_source_data
     {G : Type u}
@@ -7471,7 +6875,7 @@ public theorem theorem_10_7_typeP_outer_complements_conj_source_data
   have hDsub_solv :
       Group.IsSolvable ((ambientDerivedSubgroup M).subgroupOf M) := by
     have hDsolv : Group.IsSolvable D := by
-      simpa [D] using typePDefinitionData_ambientDerived_solvable hP0
+      simpa [D] using Section9.typePDefinitionData_ambientDerived_solvable_sec9 hP0
     let e : ((ambientDerivedSubgroup M).subgroupOf M) ≃* D :=
       (Subgroup.subgroupOfEquivOfLe (H := D) (K := M) hDleM)
     have _ : Group.IsSolvable D := hDsolv
@@ -7489,7 +6893,7 @@ public theorem theorem_10_7_typeP_outer_complements_conj_source_data
       (f := hcomp1.symm.QuotientMulEquiv.toMonoidHom)
       hcomp1.symm.QuotientMulEquiv.injective
   have hMsolv : Group.IsSolvable M := by
-    exact theorem_10_7_solvable_of_normal_and_quotient_source_data
+    exact GorensteinWalter.isSolvable_of_normal_solvable_quotient_solvable
       ((ambientDerivedSubgroup M).subgroupOf M) hDsub_solv hquot_solv
   rcases _hW1Hall with ⟨_hW1leM, hHall1⟩
   have hW1sub_card_eq :
@@ -7514,7 +6918,7 @@ public theorem theorem_10_7_typeP_outer_complements_conj_source_data
     ⟨d, hconj⟩
   have hEq :
       W1' = W1.conjBy (d : G) :=
-    theorem_10_7_eq_conjBy_of_subgroupOf_map_conj
+    section16_eq_conjBy_of_subgroupOf_map_conj
       (D := M) hcompW1.2.1 hcompW1'.2.1 hconj
   exact ⟨d, hEq⟩
 
@@ -7574,28 +6978,6 @@ private theorem theorem_10_7_deltaSign_int_witness_of_hypothesis52FullData
       · simp [δSign, hδneg]
   · intro j
     by_cases hδ : d52.deltaSign j = 1 <;> simp [δSign, hδ]
-
-private theorem theorem_10_7_inducedFromNonkernelFamily_of_section8InducedNonkernelFamily
-    {G : Type u}
-    [Group G]
-    [Finite G]
-    {M Ms : Subgroup G}
-    {S : Finset (Section1.ClassFunction M)}
-    (hS : Section8.section8InducedNonkernelFamily M Ms S) :
-    Section5.inducedFromNonkernelFamily_statement
-      (derivedSubgroup M) (Ms.subgroupOf M) S := by
-  intro χ hχ
-  rcases hS.2.2 χ hχ with ⟨θ, hθirr, hθnonker, hχeq⟩
-  refine ⟨θ, hθirr, ?_, hχeq⟩
-  intro hker
-  apply hθnonker
-  intro m hmMs
-  let a : (Ms.subgroupOf M).subgroupOf (derivedSubgroup M) :=
-    ⟨m, by
-      change ((m : M) : G) ∈ Ms
-      exact hmMs⟩
-  have ha := hker a
-  simpa [a, Section1.subgroupInKernel', Section1.degree] using ha
 
 private theorem theorem_10_7_section8InducedNonkernelFamily_mono
     {G : Type u}
@@ -7673,7 +7055,7 @@ private theorem theorem_10_7_typeP_partner_selected_column_preimage_of_fullData
       simpa [Xbar] using
         (Section1.isIrreducibleCharacterOnGroup_conjugateCharacter hXbarirr)
     exact hν_reducible
-      ((theorem_10_7_conjugateCharacter_involutive ν) ▸ hνconjconjIrr)
+      ((Section6.theorem_6_6_conjugateCharacter_involutive ν) ▸ hνconjconjIrr)
   rcases Section5.theorem_5_3_b_nonbase_piColumn_pf53
       (K := derivedSubgroup Smax)
       (W1 := W1S.subgroupOf Smax)
@@ -7736,7 +7118,7 @@ private theorem theorem_10_7_typeP_partner_selected_column_preimage_source_data
   have hInd4 :
       Section5.inducedFromNonkernelFamily_statement
         (derivedSubgroup Smax) (Ms.subgroupOf Smax) S4 :=
-    theorem_10_7_inducedFromNonkernelFamily_of_section8InducedNonkernelFamily hS8S4
+    Section8.theorem_8_15_inducedFromNonkernelFamily hS8S4
   rcases _h52S4 with
     ⟨_hsetup4, _R4, h52a4, _h52b4, _h52c4, _h52d4, _h52e4⟩
   exact theorem_10_7_typeP_partner_selected_column_preimage_of_fullData
@@ -7798,7 +7180,7 @@ private theorem theorem_10_7_typeP_partner_selected_column_image_classification_
   have hInd4 :
       Section5.inducedFromNonkernelFamily_statement
         (derivedSubgroup Smax) (Ms.subgroupOf Smax) S4 :=
-    theorem_10_7_inducedFromNonkernelFamily_of_section8InducedNonkernelFamily hS8S4
+    Section8.theorem_8_15_inducedFromNonkernelFamily hS8S4
   rcases _h52S4 with
     ⟨_hsetup4, _R4, h52a4, _h52b4, _h52c4, _h52d4, _h52e4⟩
   have hCtx :=
@@ -8023,62 +7405,6 @@ private theorem theorem_10_8_exists_hypothesis_10_4_a_supported_data
   exact ⟨I, instI, decI, J, instJ, decJ, W, A, A0, i0, j0, μ, δSign, ω, σ,
     ξ, d, n, δ, ⟨h10, hNotation, hξS, hξIrr, hξDegree, hUniform⟩⟩
 
-private theorem theorem_10_8_dadeSupport_subset_tildeA_of_notation_8_14_source_data
-    {G : Type u}
-    [Group G]
-    [Finite G]
-    {M : Subgroup G}
-    {A A0 A1 D tildeA tildeA0 tildeA1 : Set G}
-    {R : G → Subgroup G}
-    (h14 :
-      Section8.notation_8_14_source_data M A A0 A1 D tildeA tildeA0 tildeA1 R) :
-    Section2.dadeSupport A R ⊆ tildeA := by
-  intro g hg
-  rcases h14 with
-    ⟨_hA1A, _hAA0, _hD, _hRbot, _hUnique, _hReq, htildeA, _htildeA0,
-      _htildeA1⟩
-  rcases hg with ⟨a, ha, r, hr, hconj⟩
-  rcases hconj with ⟨y, hy⟩
-  rw [htildeA]
-  refine ⟨a, ha, ?_⟩
-  refine ⟨a * r, ?_, y⁻¹, by simp, ?_⟩
-  · exact ⟨r, hr, rfl⟩
-  · calc
-      g = y⁻¹ * (y * g * y⁻¹) * y := by group
-      _ = y⁻¹ * (a * r) * y := by
-        rw [show y * g * y⁻¹ = a * r by simpa [Section2.conjBy] using hy]
-      _ = y⁻¹ * (a * r) * (y⁻¹)⁻¹ := by simp
-
-private theorem theorem_10_8_dadeTransform_eq_zero_of_supportedOn_of_not_mem_dadeSupport
-    {G : Type u}
-    [Group G]
-    {L : Subgroup G}
-    {A A0 : Set G}
-    {H : G → Subgroup G}
-    (hA0L : ∀ a ∈ A0, a ∈ L)
-    {α : Section1.ClassFunction L}
-    (hα : Section1.supportedOn α (Section8.section8SubgroupSetPreimage L A))
-    {g : G}
-    (hg : g ∉ Section2.dadeSupport A H) :
-    Section2.dadeTransform H hA0L α g = 0 := by
-  classical
-  by_cases hmem : ∃ a ∈ A0, ∃ h ∈ H a, Section2.conjugateIn g (a * h)
-  · let a : G := Classical.choose hmem
-    have ha0 : a ∈ A0 := (Classical.choose_spec hmem).1
-    let h : G := Classical.choose (Classical.choose_spec hmem).2
-    have hh : h ∈ H a := (Classical.choose_spec (Classical.choose_spec hmem).2).1
-    have hconj : Section2.conjugateIn g (a * h) :=
-      (Classical.choose_spec (Classical.choose_spec hmem).2).2
-    have ha_not : a ∉ A := by
-      intro ha
-      exact hg ⟨a, ha, h, hh, hconj⟩
-    have hαzero : α ⟨a, hA0L a ha0⟩ = 0 := by
-      rw [Section1.supportedOn_iff] at hα
-      exact hα ⟨a, hA0L a ha0⟩ (by
-        simpa [Section8.section8SubgroupSetPreimage] using ha_not)
-    simpa [Section2.dadeTransform, hmem, a] using hαzero
-  · simp [Section2.dadeTransform, hmem]
-
 
 private theorem theorem_10_8_derived_nonidentity_subset_A_of_hypothesis_10_4_a_supported_data
     {G : Type u}
@@ -8207,7 +7533,7 @@ public theorem theorem_10_8_baseColumnMinusXi_CFOn_A0book_of_supported
         Section8.section8SubgroupSetPreimage M A0book := by
     intro x hx
     have hxDsub : x ∈ (ambientDerivedSubgroup M).subgroupOf M := by
-      simpa [section12_ambientDerivedSubgroup_subgroupOf_eq] using hx.1
+      simpa [section15_ambientDerived_subgroupOf_eq] using hx.1
     have hxDG : (x : G) ∈ ambientDerivedSubgroup M := hxDsub
     have hxGne : (x : G) ≠ 1 := by
       intro hxG
@@ -8414,25 +7740,6 @@ private theorem theorem_10_8_baseColumnMinusXi_supportedOn_A_of_hypothesis_10_4_
       (Section1.supportedOn_iff.mp hξDerived) x hxNotDerived
     simp [Pi.sub_apply, hμ0_zero, hξ_zero]
 
-private theorem theorem_10_8_late_source_type_of_typeIIIIVVData
-    {G : Type u}
-    [Group G]
-    [Finite G]
-    {M MF W1 W2 : Subgroup G}
-    {V : Set G}
-    (hType : typeIIIIVVData M MF W1 W2 V) :
-    Section8.typeIIIDefinitionData M MF ∨
-      Section8.typeIVDefinitionData M MF ∨
-        Section8.typeVDefinitionData M MF := by
-  rcases hType with ⟨_hVeq, U, hP, hCases⟩
-  rcases hCases with hIII | hIV | hV
-  · exact Or.inl
-      ⟨U, W1, W2, hP, hIII.1, hIII.2.1, hIII.2.2⟩
-  · exact Or.inr (Or.inl
-      ⟨U, W1, W2, hP, hIV.1, hIV.2.1, hIV.2.2⟩)
-  · exact Or.inr (Or.inr
-      ⟨U, W1, W2, hP, hV.1, hV.2⟩)
-
 
 private theorem theorem_10_8_A_eq_late_of_notation_8_10_source_data
     {G : Type u}
@@ -8459,241 +7766,11 @@ private theorem theorem_10_8_A_eq_late_of_notation_8_10_source_data
     simpa [hMs_eq] using hA
 
 
-private theorem theorem_10_8_dadeSupport_subset_tildeA_of_notation_8_14_and_H_le
-    {G : Type u}
-    [Group G]
-    [Finite G]
-    {M : Subgroup G}
-    {Abook A A0 A1 D tildeA tildeA0 tildeA1 : Set G}
-    {H R : G → Subgroup G}
-    (h14 :
-      Section8.notation_8_14_source_data M A A0 A1 D tildeA tildeA0 tildeA1 R)
-    (hAbookA : Abook ⊆ A)
-    (hHle : ∀ a : G, a ∈ Abook → H a ≤ R a) :
-    Section2.dadeSupport Abook H ⊆ tildeA := by
-  intro g hg
-  rcases hg with ⟨a, ha, h, hh, hconj⟩
-  exact theorem_10_8_dadeSupport_subset_tildeA_of_notation_8_14_source_data h14
-    ⟨a, hAbookA ha, h, hHle a ha hh, hconj⟩
-
-private theorem theorem_10_8_A_subset_A0_of_notation_8_10_source_data
-    {G : Type u}
-    [Group G]
-    [Finite G]
-    {M MF Ms : Subgroup G}
-    {A A0 A1 : Set G}
-    (hNotation : Section8.notation_8_10_source_data M MF Ms A A0 A1) :
-    A ⊆ A0 := by
-  rcases hNotation with ⟨_hM, _hMF, _hMs, _hA1, hBranch⟩
-  rcases hBranch with hI | hP
-  · rcases hI with ⟨_hTypeI, _hA, hA0⟩
-    intro x hx
-    simpa [hA0] using hx
-  · rcases hP with ⟨_U, _W1, _W2, _hP, _hType, _hA, hA0, _hLateImp⟩
-    intro x hx
-    rw [hA0]
-    exact Or.inl hx
-
-private theorem theorem_10_8_A1_subset_A_of_late_notation_8_10_source_data
-    {G : Type u}
-    [Group G]
-    [Finite G]
-    {M MF Ms : Subgroup G}
-    {A A0 A1 : Set G}
-    (hNotation : Section8.notation_8_10_source_data M MF Ms A A0 A1)
-    (hTail :
-      Section8.typeIIIDefinitionData M MF ∨
-        Section8.typeIVDefinitionData M MF ∨
-          Section8.typeVDefinitionData M MF) :
-    A1 ⊆ A := by
-  have hNot :=
-    section10_source_not_typeI_typeII_of_msChoice_tail hNotation.2.2.1 hTail
-  rcases hNotation with ⟨_hM, _hMF, _hMs, _hA1, hBranch⟩
-  rcases hBranch with hI | hP
-  · exact False.elim (hNot.1 hI.1)
-  · rcases hP with ⟨_U, _W1, _W2, _hP, _hType, _hA, _hA0, hLate⟩
-    have hAeq : A = A1 := (hLate hTail).2
-    intro x hx
-    simpa [hAeq] using hx
 
 
-private theorem theorem_10_8_hypothesis2_complement_le_bot_of_centralizer_le
-    {G : Type u}
-    [Group G]
-    [Finite G]
-    {A : Set G}
-    {M : Subgroup G}
-    {H : G → Subgroup G}
-    (hA0M : Section2.Hypothesis2 A M H)
-    {a : G}
-    (ha : a ∈ A)
-    (hCentM : Subgroup.centralizer ({a} : Set G) ≤ M) :
-    H a ≤ ⊥ := by
-  intro h hh
-  have hprod := hA0M.centralizer_eq_product ha
-  have hhCent : h ∈ Section2.elementCentralizer a := hprod.left_le hh
-  have hhM : h ∈ M := hCentM (by
-    simpa [Section2.elementCentralizer] using hhCent)
-  have hhCentIn : h ∈ Section2.centralizerIn M a := by
-    exact ⟨hhM, hhCent⟩
-  have hInf : h ∈ H a ⊓ Section2.centralizerIn M a := ⟨hh, hhCentIn⟩
-  simpa [hprod.inf_eq_bot] using hInf
 
 
-private theorem theorem_10_8_section12ComplementIn_isComplement'_subgroupOf_right
-    {G : Type u}
-    [Group G]
-    [Finite G]
-    {M K L : Subgroup G}
-    (hcomp : section12ComplementIn M K L)
-    [hKNormal : (K.subgroupOf M).Normal] :
-    (L.subgroupOf M).IsComplement' (K.subgroupOf M) := by
-  rcases hcomp with ⟨hKM, hLM, hsup, hdisj⟩
-  have hsup_local : L.subgroupOf M ⊔ K.subgroupOf M = ⊤ := by
-    calc
-      L.subgroupOf M ⊔ K.subgroupOf M = (L ⊔ K).subgroupOf M := by
-        symm
-        exact Subgroup.subgroupOf_sup (A := L) (A' := K) (B := M) hLM hKM
-      _ = ⊤ := by
-        rw [sup_comm, hsup]
-        simp
-  refine Subgroup.isComplement'_of_disjoint_and_mul_eq_univ ?_ ?_
-  · rw [Subgroup.disjoint_def]
-    intro x hxL hxK
-    apply Subtype.ext
-    exact hdisj.le_bot ⟨by simpa [Subgroup.mem_subgroupOf] using hxK,
-      by simpa [Subgroup.mem_subgroupOf] using hxL⟩
-  · simpa [hsup_local] using
-      (Subgroup.mul_normal (L.subgroupOf M) (K.subgroupOf M)).symm
-
-private theorem theorem_10_8_section12ComplementIn_left_relIndex_eq_card_right
-    {G : Type u}
-    [Group G]
-    [Finite G]
-    {M K L : Subgroup G}
-    (hcomp : section12ComplementIn M K L)
-    [hKNormal : (K.subgroupOf M).Normal] :
-    K.relIndex M = Nat.card L := by
-  have hcompLocal : (L.subgroupOf M).IsComplement' (K.subgroupOf M) :=
-    theorem_10_8_section12ComplementIn_isComplement'_subgroupOf_right hcomp
-  calc
-    K.relIndex M = (K.subgroupOf M).index := rfl
-    _ = Nat.card (L.subgroupOf M) := hcompLocal.index_eq_card
-    _ = Nat.card L :=
-      Nat.card_congr
-        (Subgroup.subgroupOfEquivOfLe (H := L) (K := M) hcomp.2.1).toEquiv
-
-private theorem theorem_10_8_section12ComplementIn_left_isHall_of_coprime
-    {G : Type u}
-    [Group G]
-    [Finite G]
-    {M K L : Subgroup G}
-    (hcomp : section12ComplementIn M K L)
-    [hKNormal : (K.subgroupOf M).Normal]
-    (hcop : Nat.Coprime (Nat.card K) (Nat.card L)) :
-    IsHallSubgroup (subgroupPrimeSet K) (K.subgroupOf M) := by
-  classical
-  have hcompLocal : (L.subgroupOf M).IsComplement' (K.subgroupOf M) :=
-    theorem_10_8_section12ComplementIn_isComplement'_subgroupOf_right hcomp
-  refine isHallSubgroup_of (G := M) (π := subgroupPrimeSet K)
-    (H := K.subgroupOf M) ?_ ?_
-  · intro p hpK
-    have hcardK : Nat.card (K.subgroupOf M) = Nat.card K :=
-      Nat.card_congr
-        (Subgroup.subgroupOfEquivOfLe (H := K) (K := M) hcomp.1).toEquiv
-    rw [hcardK] at hpK
-    exact hpK
-  · intro p hpK hpidxK
-    have hpLcardSub : p.val ∣ Nat.card (L.subgroupOf M) := by
-      simpa [hcompLocal.index_eq_card] using hpidxK
-    have hpLcard : p.val ∣ Nat.card L := by
-      have hcardL : Fintype.card (L.subgroupOf M) = Fintype.card L := by
-        simpa [Nat.card_eq_fintype_card] using
-          Nat.card_congr
-            (Subgroup.subgroupOfEquivOfLe (H := L) (K := M) hcomp.2.1).toEquiv
-      simpa [Nat.card_eq_fintype_card, hcardL] using hpLcardSub
-    exact (p.property.coprime_iff_not_dvd).1
-      (hcop.coprime_dvd_left hpK) hpLcard
-
-
-private theorem theorem_10_8_internalSemidirectProduct_left_isHall_of_coprime
-    {G : Type u}
-    [Group G]
-    [Finite G]
-    {C H K : Subgroup G}
-    (hprod : Section2.IsInternalSemidirectProduct C H K)
-    (hcop : Nat.Coprime (Nat.card H) (Nat.card K)) :
-    IsHallSubgroup (subgroupPrimeSet H) (H.subgroupOf C) := by
-  classical
-  refine isHallSubgroup_of (G := C) (π := subgroupPrimeSet H)
-    (H := H.subgroupOf C) ?_ ?_
-  · intro p hpH
-    have hcardH : Nat.card (H.subgroupOf C) = Nat.card H :=
-      Nat.card_congr
-        (Subgroup.subgroupOfEquivOfLe (H := H) (K := C) hprod.left_le).toEquiv
-    rw [hcardH] at hpH
-    exact hpH
-  · intro p hpH hpidxH
-    have hidx : (H.subgroupOf C).index = Nat.card K := by
-      simpa [Subgroup.relIndex] using
-        Section2.internalSemidirectProduct_left_relIndex_eq_card_right hprod
-    have hpK : p.val ∣ Nat.card K := by
-      simpa [hidx] using hpidxH
-    exact (p.property.coprime_iff_not_dvd).1
-      (hcop.coprime_dvd_left hpH) hpK
-
-private theorem theorem_10_8_left_le_left_of_common_coprime_complement
-    {G : Type u}
-    [Group G]
-    [Finite G]
-    {C H F K : Subgroup G}
-    (hHprod : Section2.IsInternalSemidirectProduct C H K)
-    (hFsemi : Section8.section8SemidirectProductIn C F K)
-    (hcop : Nat.Coprime (Nat.card H) (Nat.card K)) :
-    H ≤ F := by
-  classical
-  rcases hFsemi with ⟨hFcomp, _hFleC, hFnormal⟩
-  have hHrel : H.relIndex C = Nat.card K :=
-    Section2.internalSemidirectProduct_left_relIndex_eq_card_right hHprod
-  let _ : (F.subgroupOf C).Normal := hFnormal
-  have hFrel : F.relIndex C = Nat.card K :=
-    theorem_10_8_section12ComplementIn_left_relIndex_eq_card_right hFcomp
-  have hHmul :
-      Nat.card K * Nat.card H = Nat.card C := by
-    have hlag :=
-      relIndex_mul_card_eq_card_of_le (H := C) (H' := H) hHprod.left_le
-    simpa [hHrel] using hlag
-  have hFmul :
-      Nat.card K * Nat.card F = Nat.card C := by
-    have hlag :=
-      relIndex_mul_card_eq_card_of_le (H := C) (H' := F) hFcomp.1
-    simpa [hFrel] using hlag
-  have hcardHF : Nat.card H = Nat.card F :=
-    Nat.mul_left_cancel (Nat.card_pos (α := K)) (hHmul.trans hFmul.symm)
-  have hcardHFF : Fintype.card H = Fintype.card F := by
-    simpa [Nat.card_eq_fintype_card] using hcardHF
-  have hcopF : Nat.Coprime (Nat.card F) (Nat.card K) := by
-    simpa [Nat.card_eq_fintype_card, ← hcardHFF] using hcop
-  have hHallH :
-      IsHallSubgroup (subgroupPrimeSet H) (H.subgroupOf C) :=
-    theorem_10_8_internalSemidirectProduct_left_isHall_of_coprime hHprod hcop
-  have hPrimeSet : subgroupPrimeSet H = subgroupPrimeSet F := by
-    ext p
-    simp [subgroupPrimeSet, hcardHFF]
-  have hHallH' :
-      IsHallSubgroup (subgroupPrimeSet F) (H.subgroupOf C) := by
-    simpa [hPrimeSet] using hHallH
-  have hHallF :
-      IsHallSubgroup (subgroupPrimeSet F) (F.subgroupOf C) :=
-    theorem_10_8_section12ComplementIn_left_isHall_of_coprime hFcomp hcopF
-  have hHleFSub : H.subgroupOf C ≤ F.subgroupOf C :=
-    IsHallSubgroup.le_of_normal hHallF hHallH'
-  intro x hx
-  have hxSub : (⟨x, hHprod.left_le hx⟩ : C) ∈ H.subgroupOf C := hx
-  exact hHleFSub hxSub
-
-
-private theorem theorem_10_8_A_subset_A_of_late_notation_8_10_source_data_supported
+public theorem theorem_10_8_A_subset_A_of_late_notation_8_10_source_data_supported
     {G : Type u}
     [Group G]
     [Finite G]
@@ -8711,7 +7788,7 @@ private theorem theorem_10_8_A_subset_A_of_late_notation_8_10_source_data_suppor
   rcases h10 with
     ⟨_hM, hType, _hFamily, _hW1M, _hW2M, _hW12M, _hDade,
       _h46, _hNotation10, _h52⟩
-  have hTail := theorem_10_8_late_source_type_of_typeIIIIVVData hType
+  have hTail := theorem_10_7_late_source_type_of_typeIIIIVVData hType
   have hBookEq :=
     theorem_10_8_A_eq_late_of_notation_8_10_source_data hBook hTail
   have hTildeEq :=
@@ -8740,7 +7817,7 @@ private theorem theorem_10_8_selectedDadeSupport_subset_tildeA_supported_source
     ⟨MsTilde, Atilde, A0tilde, A1tilde, D, tildeA0, tildeA1, R,
       hTildeNotation, h14⟩
   have hAbookA0book : Abook ⊆ A0book :=
-    theorem_10_8_A_subset_A0_of_notation_8_10_source_data hBook
+    theorem_10_7_A_subset_A0_of_notation_8_10_source_data hBook
   have hAbookAtilde : Abook ⊆ Atilde :=
     theorem_10_8_A_subset_A_of_late_notation_8_10_source_data_supported
       h10 hBook hTildeNotation
@@ -8753,7 +7830,7 @@ private theorem theorem_10_8_selectedDadeSupport_subset_tildeA_supported_source
     have haA0tilde : a ∈ A0tilde := hAtildeA0tilde (hAbookAtilde ha)
     by_cases hCentM : Subgroup.centralizer ({a} : Set G) ≤ M
     · have hHbot : H_A0 a ≤ ⊥ :=
-        theorem_10_8_hypothesis2_complement_le_bot_of_centralizer_le
+        theorem_10_7_hypothesis2_complement_le_bot_of_centralizer_le
           hA0M (hAbookA0book ha) hCentM
       have haNotD : a ∉ D := by
         intro haD
@@ -8786,13 +7863,13 @@ private theorem theorem_10_8_selectedDadeSupport_subset_tildeA_supported_source
         simpa [Section2.elementCentralizer, Section2.centralizerIn,
           elementCentralizerIn] using hSemiC
       have hHleCentLF : H_A0 a ≤ elementCentralizerIn LF a :=
-        theorem_10_8_left_le_left_of_common_coprime_complement hHprod hSemiC'
+        theorem_10_7_left_le_left_of_common_coprime_complement hHprod hSemiC'
           (hA0M.coprime_orders (hAbookA0book ha) (hAbookA0book ha))
       have hR : R a = elementCentralizerIn LF a :=
         hReq a haD L LF hSet hLF
       rw [hR]
       exact hHleCentLF hh
-  exact theorem_10_8_dadeSupport_subset_tildeA_of_notation_8_14_and_H_le
+  exact theorem_10_7_dadeSupport_subset_tildeA_of_notation_8_14_and_H_le
     h14Data hAbookAtilde hHle
 
 private theorem theorem_10_8_selectedDadeComplement_le_tildeR_supported_source
@@ -8817,7 +7894,7 @@ private theorem theorem_10_8_selectedDadeComplement_le_tildeR_supported_source
     (hA0M : Section2.Hypothesis2 A0book M H_A0) :
     ∀ a : G, a ∈ Abook → H_A0 a ≤ R a := by
   have hAbookA0book : Abook ⊆ A0book :=
-    theorem_10_8_A_subset_A0_of_notation_8_10_source_data hBook
+    theorem_10_7_A_subset_A0_of_notation_8_10_source_data hBook
   have hAbookAtilde : Abook ⊆ Atilde :=
     theorem_10_8_A_subset_A_of_late_notation_8_10_source_data_supported
       h10 hBook hTilde
@@ -8829,7 +7906,7 @@ private theorem theorem_10_8_selectedDadeComplement_le_tildeR_supported_source
   have haA0tilde : a ∈ A0tilde := hAtildeA0tilde (hAbookAtilde ha)
   by_cases hCentM : Subgroup.centralizer ({a} : Set G) ≤ M
   · have hHbot : H_A0 a ≤ ⊥ :=
-      theorem_10_8_hypothesis2_complement_le_bot_of_centralizer_le
+      theorem_10_7_hypothesis2_complement_le_bot_of_centralizer_le
         hA0M (hAbookA0book ha) hCentM
     have haNotD : a ∉ D := by
       intro haD
@@ -8861,7 +7938,7 @@ private theorem theorem_10_8_selectedDadeComplement_le_tildeR_supported_source
       simpa [Section2.elementCentralizer, Section2.centralizerIn,
         elementCentralizerIn] using hSemiC
     have hHleCentLF : H_A0 a ≤ elementCentralizerIn LF a :=
-      theorem_10_8_left_le_left_of_common_coprime_complement hHprod hSemiC'
+      theorem_10_7_left_le_left_of_common_coprime_complement hHprod hSemiC'
         (hA0M.coprime_orders (hAbookA0book ha) (hAbookA0book ha))
     have hR : R a = elementCentralizerIn LF a :=
       hReq a haD L LF hSet hLF
@@ -8978,7 +8055,7 @@ private theorem theorem_10_8_tildeA_vanishing_supported_source
         Section2.dadeTransform H_A0 hA0M.subset_L (muColumn μ j0 - ξ) g := by
           simpa using congrFun (hτ (muColumn μ j0 - ξ) hCFOn) g
     _ = 0 :=
-        theorem_10_8_dadeTransform_eq_zero_of_supportedOn_of_not_mem_dadeSupport
+        theorem_10_7_dadeTransform_eq_zero_of_supportedOn_of_not_mem_dadeSupport
           hA0M.subset_L hsupp hgSupport
 
 
@@ -9018,131 +8095,6 @@ private theorem theorem_10_8_baseColumn_principal_of_hypothesis_10_4_a_supported
       _hW, _hA0, _h46, hω, _hIso, _hVirt, hPrin, _hσAgreeCyc, _h45, _h48, _hTauA0,
         _hFull⟩
   simpa [hω.principal] using hPrin
-
-private theorem exists_exactCharacterValueOrder_dvd_of_characterValueOrder
-    {G : Type*} [Group G] [Finite G]
-    {χ : Section1.ClassFunction G} {b : ℕ}
-    (hb : Section3.characterValueOrder χ b) :
-    ∃ a : ℕ, a ∣ b ∧ Section3.exactCharacterValueOrder χ a := by
-  classical
-  let := Fintype.ofFinite G
-  let a : ℕ := (Finset.univ : Finset G).lcm (fun g => orderOf (χ g))
-  have hadvd_b : a ∣ b := by
-    dsimp [a]
-    refine Finset.lcm_dvd ?_
-    intro g _hg
-    exact orderOf_dvd_of_pow_eq_one (hb.2 g)
-  have hapos : 0 < a := Nat.pos_of_dvd_of_pos hadvd_b hb.1
-  refine ⟨a, hadvd_b, ?_⟩
-  constructor
-  · constructor
-    · exact hapos
-    · intro g
-      have hdiv : orderOf (χ g) ∣ a := by
-        dsimp [a]
-        exact Finset.dvd_lcm (Finset.mem_univ g)
-      exact (orderOf_dvd_iff_pow_eq_one).1 hdiv
-  · intro c hc
-    dsimp [a]
-    refine Finset.lcm_dvd ?_
-    intro g _hg
-    exact orderOf_dvd_of_pow_eq_one (hc.2 g)
-
-private theorem internalDirectProduct_left_subgroupOf_normal
-    {G : Type u} [Group G] {C H K : Subgroup G}
-    (h : Section2.IsInternalDirectProduct C H K) :
-    (H.subgroupOf C).Normal := by
-  refine ⟨?_⟩
-  intro y hyH x
-  rcases h.mul_surjective (x : G) x.2 with ⟨h0, hh0, k0, hk0, hx⟩
-  have hcomm : k0 * (y : G) = (y : G) * k0 := by
-    exact (h.commute (y : G) hyH k0 hk0).symm
-  change ((x : G) * (y : G) * (x : G)⁻¹) ∈ H
-  rw [hx]
-  have hmid : k0 * (y : G) * k0⁻¹ = (y : G) := by
-    calc
-      k0 * (y : G) * k0⁻¹ = (y : G) * k0 * k0⁻¹ := by
-        rw [hcomm]
-      _ = (y : G) := by simp [mul_assoc]
-  have hcalc : h0 * k0 * (y : G) * (h0 * k0)⁻¹ =
-      h0 * (y : G) * h0⁻¹ := by
-    calc
-      h0 * k0 * (y : G) * (h0 * k0)⁻¹ =
-          h0 * (k0 * (y : G) * k0⁻¹) * h0⁻¹ := by
-            simp [mul_assoc]
-      _ = h0 * (y : G) * h0⁻¹ := by rw [hmid]
-  rw [hcalc]
-  exact H.mul_mem (H.mul_mem hh0 hyH) (H.inv_mem hh0)
-
-private theorem internalDirectProduct_right_subgroupOf_normal
-    {G : Type u} [Group G] {C H K : Subgroup G}
-    (h : Section2.IsInternalDirectProduct C H K) :
-    (K.subgroupOf C).Normal :=
-  internalDirectProduct_left_subgroupOf_normal (Section3.internalDirectProduct_swap h)
-
-private theorem internalDirectProduct_left_relIndex_eq_card_right
-    {G : Type u} [Group G] {C H K : Subgroup G}
-    (h : Section2.IsInternalDirectProduct C H K) :
-    H.relIndex C = Nat.card K := by
-  let hsemi : Section2.IsInternalSemidirectProduct C H K :=
-    { left_le := h.left_le
-      right_le := h.right_le
-      right_normalizes_left := by
-        intro k hk h0 hh0
-        change k * h0 * k⁻¹ ∈ H
-        have hcomm : k * h0 = h0 * k := (h.commute h0 hh0 k hk).symm
-        rw [hcomm]
-        simpa [mul_assoc] using hh0
-      inf_eq_bot := h.inf_eq_bot
-      mul_surjective := h.mul_surjective }
-  exact Section2.internalSemidirectProduct_left_relIndex_eq_card_right hsemi
-
-private theorem quotientCharacterInflation_pow_natCard
-    {G : Type u} [Group G] [Finite G]
-    (H T : Subgroup G) [(H.subgroupOf T).Normal]
-    (χ : T ⧸ H.subgroupOf T →* ℂˣ) (t : T) :
-    (Section1.quotientCharacterInflation H T χ t) ^
-      Nat.card (T ⧸ H.subgroupOf T) = 1 := by
-  let q : T ⧸ H.subgroupOf T := t
-  have hqpow : q ^ Nat.card (T ⧸ H.subgroupOf T) = 1 := by
-    exact pow_card_eq_one' (x := q)
-  have hpow : χ q ^ Nat.card (T ⧸ H.subgroupOf T) = 1 := by
-    calc
-      χ q ^ Nat.card (T ⧸ H.subgroupOf T) =
-          χ (q ^ Nat.card (T ⧸ H.subgroupOf T)) := by
-            rw [MonoidHom.map_pow]
-      _ = 1 := by rw [hqpow, map_one]
-  change ((χ q : ℂˣ) : ℂ) ^ Nat.card (T ⧸ H.subgroupOf T) = 1
-  simpa using congrArg (fun z : ℂˣ => (z : ℂ)) hpow
-
-private theorem characterValueOrder_of_leftKernel_internalDirectProduct
-    {G : Type u} [Group G] [Finite G]
-    {W1 W2 W : Subgroup G}
-    (hIP : Section2.IsInternalDirectProduct W W1 W2)
-    {θ : Section1.ClassFunction W}
-    (hθirr : Section1.IsIrreducibleCharacterOnGroup θ)
-    (hθker : Section1.subgroupInKernel' θ (W2.subgroupOf W))
-    (hθdeg : Section1.degree θ = 1) :
-    Section3.characterValueOrder θ (Nat.card W1) := by
-  classical
-  have _ : (W2.subgroupOf W).Normal :=
-    internalDirectProduct_right_subgroupOf_normal hIP
-  rcases Section1.exists_quotientLinearCharacter_of_irreducible_degree_one_kernel
-      W2 W hθirr hθker hθdeg with ⟨χ, hθ⟩
-  have hidx : (W2.subgroupOf W).index = Nat.card W1 := by
-    have hrel := internalDirectProduct_left_relIndex_eq_card_right
-      (Section3.internalDirectProduct_swap hIP)
-    simpa [Subgroup.relIndex] using hrel
-  have hcardQ : Nat.card (W ⧸ W2.subgroupOf W) = Nat.card W1 := by
-    simpa [Subgroup.index_eq_card] using hidx
-  have hcardQF : Fintype.card (W ⧸ W2.subgroupOf W) = Fintype.card W1 := by
-    simpa [Nat.card_eq_fintype_card] using hcardQ
-  constructor
-  · exact Nat.card_pos (α := W1)
-  · intro w
-    rw [hθ]
-    simpa [Nat.card_eq_fintype_card, hcardQF] using
-      quotientCharacterInflation_pow_natCard W2 W χ w
 
 
 private theorem theorem_10_8_baseColumnValueOrder_supported_source
@@ -9198,7 +8150,7 @@ private theorem theorem_10_8_baseColumnValueOrder_supported_source
   intro i _hi
   have horderSub :
       Section3.characterValueOrder (ω i j0) (Nat.card (W1.subgroupOf M)) :=
-    characterValueOrder_of_leftKernel_internalDirectProduct
+    Section8.characterValueOrder_of_leftKernel_internalDirectProduct
       (W1 := W1.subgroupOf M)
       (W2 := W2.subgroupOf M)
       (W := W)
@@ -9244,7 +8196,7 @@ private theorem theorem_10_8_baseColumnExactValueOrder_supported_source
       ∃ a : ℕ, a ∣ Nat.card W1 ∧
         Section3.exactCharacterValueOrder (ω i j0) a := by
   intro i hi
-  exact exists_exactCharacterValueOrder_dvd_of_characterValueOrder
+  exact Section8.exactCharacterValueOrder_exists_dvd_of_characterValueOrder
     (theorem_10_8_baseColumnValueOrder_supported_source h104a i hi)
 
 
@@ -9352,46 +8304,6 @@ private theorem theorem_10_8_baseColumnIntegralValues_of_pf39_c
   rcases horder i hi with ⟨a, hadvd, ha⟩
   exact h39c i hi ha g (hcop.coprime_dvd_right hadvd)
 
-
-private theorem int_sum_even_of_fixedPointFree_involution
-    {I : Type*} [DecidableEq I]
-    (s : Finset I) (zVal : I → ℤ) (c : I → I)
-    (hmem : ∀ i, i ∈ s → c i ∈ s)
-    (hinv : ∀ i, i ∈ s → c (c i) = i)
-    (hneq : ∀ i, i ∈ s → c i ≠ i)
-    (hz : ∀ i, i ∈ s → zVal (c i) = zVal i) :
-    ∃ z : ℤ, s.sum zVal = 2 * z := by
-  classical
-  have hsumMod : ((s.sum zVal : ℤ) : ZMod 2) = 0 := by
-    have hcast : ((s.sum zVal : ℤ) : ZMod 2) =
-        ∑ x ∈ s, ((zVal x : ℤ) : ZMod 2) := by
-      simp
-    rw [hcast]
-    rw [← Finset.sum_attach]
-    have hzero :
-        (∑ x : {x // x ∈ s}, ((zVal x : ℤ) : ZMod 2)) = 0 := by
-      refine Finset.sum_involution
-        (s := Finset.univ)
-        (f := fun x : {x // x ∈ s} => ((zVal x : ℤ) : ZMod 2))
-        (g := fun x _ => ⟨c x, hmem x x.2⟩) ?_ ?_ ?_ ?_
-      · intro x _
-        change ((zVal (x : I) : ℤ) : ZMod 2) +
-            ((zVal (c (x : I)) : ℤ) : ZMod 2) = 0
-        rw [hz x x.2]
-        exact CharTwo.add_self_eq_zero _
-      · intro x _ _ hfix
-        exact hneq x x.2 (congrArg Subtype.val hfix)
-      · intro x _
-        simp
-      · intro x _
-        ext
-        exact hinv x x.2
-    simpa using hzero
-  have hEven : Even (s.sum zVal : ℤ) :=
-    (ZMod.intCast_eq_zero_iff_even).1 hsumMod
-  rcases hEven with ⟨z, hz⟩
-  refine ⟨z, ?_⟩
-  omega
 
 private theorem theorem_10_8_baseColumnIntegerPairingEven_of_conjugate_pairing
     {G : Type u}
@@ -9550,7 +8462,7 @@ private theorem theorem_10_8_baseColumnConjugateIndex_of_hypothesis_10_4_a_suppo
             Section1.principalCharacter W := by
         ext x
         simp [Section1.conjugateCharacter, Section1.principalCharacter]
-      simpa [theorem_10_7_conjugateCharacter_involutive, hprincipalConj] using hconj
+      simpa [Section6.theorem_6_6_conjugateCharacter_involutive, hprincipalConj] using hconj
     exact hi ((hω.pairwise_eq (i := i) (i' := i0) (j := j0) (j' := j0)
       (by simpa [hω.principal] using hprincipal)).1)
   · intro i _hi
@@ -9559,7 +8471,7 @@ private theorem theorem_10_8_baseColumnConjugateIndex_of_hypothesis_10_4_a_suppo
       calc
         ω i j0 =
             Section1.conjugateCharacter (Section1.conjugateCharacter (ω i j0)) := by
-              rw [theorem_10_7_conjugateCharacter_involutive]
+              rw [Section6.theorem_6_6_conjugateCharacter_involutive]
         _ = Section1.conjugateCharacter (ω (c i) j0) := by rw [hc i]
         _ = ω (c (c i)) j0 := hc (c i)
     exact (hω.pairwise_eq (i := i) (i' := c (c i)) (j := j0) (j' := j0) hcc).1.symm
@@ -9782,7 +8694,7 @@ private theorem theorem_10_8_secondDerived_le_ambientDerived
     (M : Subgroup G) :
     section16SecondDerivedSubgroup M ≤ ambientDerivedSubgroup M := by
   simpa [section16SecondDerivedSubgroup] using
-    (section12_ambientDerivedSubgroup_le (G := G) (E := ambientDerivedSubgroup M))
+    (section15_ambientDerived_le (G := G) (M := ambientDerivedSubgroup M))
 
 private theorem theorem_10_8_ambientDerived_card_eq_secondDerived_relIndex_mul_card
     {G : Type u}
@@ -9815,8 +8727,8 @@ private theorem theorem_10_8_counting_secondDerivedQuotient_card_eq_relIndex
           (section16SecondDerivedSubgroup M).relIndex (ambientDerivedSubgroup M) := by
       exact Subgroup.relIndex_subgroupOf
         (H := section16SecondDerivedSubgroup M) (K := ambientDerivedSubgroup M) (L := M)
-        (section12_ambientDerivedSubgroup_le (E := M))
-    rw [section12_ambientDerivedSubgroup_subgroupOf_eq] at hamb
+        (section15_ambientDerived_le (M := M))
+    rw [section15_ambientDerived_subgroupOf_eq] at hamb
     exact hamb
   rw [← hrelM]
   simpa [Subgroup.relIndex] using
@@ -9879,13 +8791,13 @@ private theorem theorem_10_8_counting_secondDerived_card_lower_bound_supported
     Subgroup.card_le_of_le hW2SecondSub
   have hSecondM : section16SecondDerivedSubgroup M ≤ M :=
     (theorem_10_8_secondDerived_le_ambientDerived M).trans
-      (section12_ambientDerivedSubgroup_le (G := G) (E := M))
+      (section15_ambientDerived_le (G := G) (M := M))
   have hW2card : Nat.card (W2.subgroupOf M) = Nat.card W2 :=
-    natCard_subgroupOf_eq W2 M hW2M
+    rankThree_card_subgroupOf_eq W2 M hW2M
   have hSecondCard :
       Nat.card ((section16SecondDerivedSubgroup M).subgroupOf M) =
         Nat.card (section16SecondDerivedSubgroup M) :=
-    natCard_subgroupOf_eq (section16SecondDerivedSubgroup M) M hSecondM
+    rankThree_card_subgroupOf_eq (section16SecondDerivedSubgroup M) M hSecondM
   calc
     Nat.card W2 = Nat.card (W2.subgroupOf M) := hW2card.symm
     _ ≤ Nat.card ((section16SecondDerivedSubgroup M).subgroupOf M) := hcardSub
@@ -10058,7 +8970,7 @@ private theorem theorem_10_8_counting_quotient_factor_ge_two_supported_source
           Nat.card (ambientDerivedSubgroup M) :=
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe
         (H := ambientDerivedSubgroup M) (K := M)
-        (section12_ambientDerivedSubgroup_le (E := M))).toEquiv
+        (section15_ambientDerived_le (M := M))).toEquiv
     have hamb_dvd_M : Nat.card (ambientDerivedSubgroup M) ∣ Nat.card M := by
       rw [← hamb_card]
       exact hambSub_dvd_M
@@ -10177,47 +9089,6 @@ private theorem theorem_10_8_counting_ratio_half_of_bound
     nlinarith
   exact lt_trans hlower hmul'
 
-private theorem section12ComplementIn_isComplement'_subgroupOf_right_pf108
-    {G : Type u}
-    [Group G]
-    [Finite G]
-    {M K L : Subgroup G}
-    (hcomp : section12ComplementIn M K L)
-    [hKNormal : (K.subgroupOf M).Normal] :
-    (L.subgroupOf M).IsComplement' (K.subgroupOf M) := by
-  rcases hcomp with ⟨hKM, hLM, hsup, hdisj⟩
-  have hsup_local : L.subgroupOf M ⊔ K.subgroupOf M = ⊤ := by
-    calc
-      L.subgroupOf M ⊔ K.subgroupOf M = (L ⊔ K).subgroupOf M := by
-        symm
-        exact Subgroup.subgroupOf_sup (A := L) (A' := K) (B := M) hLM hKM
-      _ = ⊤ := by
-        rw [sup_comm, hsup]
-        simp
-  refine Subgroup.isComplement'_of_disjoint_and_mul_eq_univ ?_ ?_
-  · rw [Subgroup.disjoint_def]
-    intro x hxL hxK
-    apply Subtype.ext
-    exact hdisj.le_bot ⟨by simpa [Subgroup.mem_subgroupOf] using hxK,
-      by simpa [Subgroup.mem_subgroupOf] using hxL⟩
-  · simpa [hsup_local] using
-      (Subgroup.mul_normal (L.subgroupOf M) (K.subgroupOf M)).symm
-
-private theorem section12ComplementIn_left_relIndex_eq_card_right_pf108
-    {G : Type u}
-    [Group G]
-    [Finite G]
-    {M K L : Subgroup G}
-    (hcomp : section12ComplementIn M K L)
-    [hKNormal : (K.subgroupOf M).Normal] :
-    K.relIndex M = Nat.card L := by
-  have hcompLocal : (L.subgroupOf M).IsComplement' (K.subgroupOf M) :=
-    section12ComplementIn_isComplement'_subgroupOf_right_pf108 hcomp
-  calc
-    K.relIndex M = (K.subgroupOf M).index := rfl
-    _ = Nat.card (L.subgroupOf M) := hcompLocal.index_eq_card
-    _ = Nat.card L := natCard_subgroupOf_eq L M hcomp.2.1
-
 private theorem theorem_10_8_counting_selected_Smax_card_eq
     {G : Type u}
     [Group G]
@@ -10241,7 +9112,7 @@ private theorem theorem_10_8_counting_selected_Smax_card_eq
     by
       let _ : ((ambientDerivedSubgroup Smax).subgroupOf Smax).Normal := by
         simpa using (section12_normalIn_ambientDerivedSubgroup (G := G) (E := Smax)).2
-      exact section12ComplementIn_left_relIndex_eq_card_right_pf108 hScomp
+      exact Section8.sourceTypeP_complementIn_left_relIndex_eq_card_right hScomp
   have hlagS :=
     relIndex_mul_card_eq_card_of_le
       (H := Smax) (H' := ambientDerivedSubgroup Smax) hScomp.1
@@ -10796,7 +9667,7 @@ private theorem theorem_10_8_notation_8_10_A_subset_M
       ⟨_U, _W1, _W2, _hP, _hSourceType, hA, _hA0, _hLate⟩
     rw [hA, Section8.section8CentralizerUnion] at hxA
     rcases hxA with ⟨_z, _hz, hxCent⟩
-    exact (section12_ambientDerivedSubgroup_le (G := G) (E := M))
+    exact (section15_ambientDerived_le (G := G) (M := M))
       hxCent.1.1
 
 private theorem theorem_10_8_section8SubgroupSetPreimage_ncard_eq
@@ -10919,7 +9790,7 @@ private theorem theorem_10_8_puncturedInducedFamily_ambientDerived_supported
         Section1.IsIrreducibleCharacterOnGroup θ ∧
           θ ≠ Section1.principalCharacter ((ambientDerivedSubgroup M).subgroupOf M) ∧
             χ = Section1.inducedCF ((ambientDerivedSubgroup M).subgroupOf M) θ
-  rw [section12_ambientDerivedSubgroup_subgroupOf_eq]
+  rw [section15_ambientDerived_subgroupOf_eq]
   exact hS
 
 private theorem theorem_10_8_section7_theorem_7_8_hypothesis_supported
@@ -10959,14 +9830,14 @@ private theorem theorem_10_8_section7_theorem_7_8_hypothesis_supported
         ((ambientDerivedSubgroup M).subgroupOf M) S :=
     theorem_10_8_puncturedInducedFamily_ambientDerived_supported h10
   have hHL : ambientDerivedSubgroup M ≤ M :=
-    section12_ambientDerivedSubgroup_le (G := G) (E := M)
+    section15_ambientDerived_le (G := G) (M := M)
   have hHnormal : ((ambientDerivedSubgroup M).subgroupOf M).Normal := by
     simpa using (section12_normalIn_ambientDerivedSubgroup (G := G) (E := M)).2
   rcases h104 with ⟨h104a, hCoherent, hExt, _hOddM, _hTilde, _hParity⟩
   rcases h104a with
     ⟨_h10, _hNotation, hξS, hξIrr, hξDegree, _hUniform⟩
   have hrel : (ambientDerivedSubgroup M).relIndex M = Nat.card W1 := by
-    simpa [Subgroup.relIndex, section12_ambientDerivedSubgroup_subgroupOf_eq]
+    simpa [Subgroup.relIndex, section15_ambientDerived_subgroupOf_eq]
       using (derivedSubgroup_index_eq_card_W1_of_hypothesis_10_1_supported_data h10)
   have hξDegreeRel :
       Section1.degree ξ = ((ambientDerivedSubgroup M).relIndex M : ℂ) := by
@@ -11104,7 +9975,7 @@ private theorem theorem_10_8_section7_hypothesis_7_6_supported
   rcases h10 with
     ⟨_hM, hType, _hFamily, _hW1M, _hW2M, _hW12M, _hDade,
       _h46, _hNotation10, _h52⟩
-  have hTail := theorem_10_8_late_source_type_of_typeIIIIVVData hType
+  have hTail := theorem_10_7_late_source_type_of_typeIIIIVVData hType
   have hAeqCentralizer :
       Abook =
         Section8.section8CentralizerUnion (ambientDerivedSubgroup M)
@@ -11115,7 +9986,7 @@ private theorem theorem_10_8_section7_hypothesis_7_6_supported
     hAeqCentralizer.trans
       (theorem_10_8_section8CentralizerUnion_self_eq_punctured
         (ambientDerivedSubgroup M))
-  refine ⟨section12_ambientDerivedSubgroup_le (G := G) (E := M), ?_,
+  refine ⟨section15_ambientDerived_le (G := G) (M := M), ?_,
     h22, hAeqPunctured, hT⟩
   simpa using (section12_normalIn_ambientDerivedSubgroup (G := G) (E := M)).2
 
@@ -11151,7 +10022,7 @@ private theorem theorem_10_8_section7_relIndex_bound_of_hypothesis_10_4_supporte
   have h10 : hypothesis_10_1_supported_data M MF W1 W2 V S τ :=
     hypothesis_10_1_of_hypothesis_10_4_supported_data h104
   have hrel : (ambientDerivedSubgroup M).relIndex M = Nat.card W1 := by
-    simpa [Subgroup.relIndex, section12_ambientDerivedSubgroup_subgroupOf_eq]
+    simpa [Subgroup.relIndex, section15_ambientDerived_subgroupOf_eq]
       using (derivedSubgroup_index_eq_card_W1_of_hypothesis_10_1_supported_data h10)
   have hcard_mul :
       (section16SecondDerivedSubgroup M).relIndex (ambientDerivedSubgroup M) *
@@ -11310,7 +10181,7 @@ private theorem theorem_10_8_counting_section7_selected_dade_data_supported
   rcases h10 with
     ⟨_hM, hType, _hFamily, _hW1M, _hW2M, _hW12M, _hDade,
       _h46base, _hNotation10, _h52⟩
-  have hTail := theorem_10_8_late_source_type_of_typeIIIIVVData hType
+  have hTail := theorem_10_7_late_source_type_of_typeIIIIVVData hType
   have hAbook10_eq :
       Abook10 =
         Section8.section8CentralizerUnion (ambientDerivedSubgroup M)
@@ -11325,7 +10196,7 @@ private theorem theorem_10_8_counting_section7_selected_dade_data_supported
   have hAbook_eq_Abook10 : Abook = Abook10 :=
     hAbook_eq.trans hAbook10_eq.symm
   have hAbook10_A0 : Abook10 ⊆ A0book10 :=
-    theorem_10_8_A_subset_A0_of_notation_8_10_source_data
+    theorem_10_7_A_subset_A0_of_notation_8_10_source_data
       hNotation10_outer
   have hAbook_A0 : Abook ⊆ A0book10 := by
     intro a ha
@@ -11385,7 +10256,7 @@ private theorem theorem_10_8_counting_section7_dade_complement_eq_tildeR_support
   have h10 : hypothesis_10_1_supported_data M MF W1 W2 V S τ :=
     hypothesis_10_1_of_hypothesis_10_4_supported_data _h104
   have hAbookA0selected : Abook ⊆ A0selected :=
-    theorem_10_8_A_subset_A0_of_notation_8_10_source_data hSelectedNotation
+    theorem_10_7_A_subset_A0_of_notation_8_10_source_data hSelectedNotation
   have hR2 : Section2.Hypothesis2 Abook M R := by
     have h815 :=
       Section8.theorem_8_15 M MF Ms Abook A0book A1book D tildeA
@@ -11625,7 +10496,7 @@ private theorem theorem_10_8_counting_rho_section7_projection_lower_supported_so
         (ambientDerivedSubgroup M).relIndex M = Nat.card W1 := by
       have h10 : hypothesis_10_1_supported_data M MF W1 W2 V S τ :=
         hypothesis_10_1_of_hypothesis_10_4_supported_data _h104
-      simpa [Subgroup.relIndex, section12_ambientDerivedSubgroup_subgroupOf_eq]
+      simpa [Subgroup.relIndex, section15_ambientDerived_subgroupOf_eq]
         using (derivedSubgroup_index_eq_card_W1_of_hypothesis_10_1_supported_data h10)
     simpa [rho, Section7.weightedProjectionEnergy, hrel] using h78b.1
   exact hlower
@@ -11672,7 +10543,7 @@ private theorem theorem_10_8_counting_rho_section7_suzuki_cover_inequality_suppo
     ⟨Ms, Abook, A0book, A1book, D, tildeA0, tildeA1, R,
       hNotationRho, h14, hrho⟩
   have hSigned : Section3.IsSignedIrreducibleCharacter (τ₁ ξ) :=
-    Section5.signed_irreducible_of_virtual_norm_one_pf59
+    Section3.signed_irreducible_of_virtual_norm_one_pf39
       (tauOne_xi_isVirtualCharacter_of_hypothesis_10_4_supported_data _h104)
       (tauOne_xi_scalarProduct_self_of_hypothesis_10_4_supported_data _h104)
   have hCover :
@@ -11705,7 +10576,7 @@ private theorem theorem_10_8_counting_rho_section7_suzuki_cover_inequality_suppo
   rcases h10 with
     ⟨_hM, hType, _hFamily, _hW1M, _hW2M, _hW12M, _hDade,
       _h46base, _hNotation10, _h52⟩
-  have hTail := theorem_10_8_late_source_type_of_typeIIIIVVData hType
+  have hTail := theorem_10_7_late_source_type_of_typeIIIIVVData hType
   have hAbook10_eq :
       Abook10 =
         Section8.section8CentralizerUnion (ambientDerivedSubgroup M)
@@ -12073,7 +10944,7 @@ private theorem theorem_10_8_typeP_prime_support_mem_AZeroSet
     simpa [A] using (Nat.card_zpowers a).trans haOrder
   have hAsubP : IsPGroup p (A.subgroupOf M) := by
     have hAsubCard : Nat.card (A.subgroupOf M) = p :=
-      (natCard_subgroupOf_eq A M hAleM).trans hAcard
+      (rankThree_card_subgroupOf_eq A M hAleM).trans hAcard
     exact IsPGroup.of_card (hAsubCard.trans (pow_one p).symm)
   rcases hP with
     ⟨hMF, _hW1cyc, _hW1ne, _hW1hall, _hMcomp, _hUleD,
@@ -12096,7 +10967,7 @@ private theorem theorem_10_8_typeP_prime_support_mem_AZeroSet
         exact Subgroup.mem_zpowers a)
     simpa [Subgroup.mem_subgroupOf] using haSub
   have hMFleSigma : MF ≤ section10Msigma M :=
-    (theorem_15_2_chain (G := G) hM hPFull.1).2.1
+    (section15_theorem15_2_basic_chain (G := G) hM hPFull.1).2.1
   have haSigma : a ∈ section10Msigma M := hMFleSigma haMF
   have hxHat : x ∈ section16HatMsigmaSet M := by
     refine ⟨hxM, ?_⟩
@@ -12158,116 +11029,6 @@ private theorem theorem_10_8_typeP_not_mem_join_prime_support_conjugates_hatW_so
   simpa [section16HatZ, section16HatW, section16ZSubgroup, hKstar] using hxHatZ
 
 
-private theorem theorem_10_8_mem_normalizer_of_conjugateSet_eq
-    {G : Type u}
-    [Group G]
-    {X : Set G} {g : G}
-    (hX : section16ConjugateSet X g = X) :
-    g ∈ Subgroup.normalizer X := by
-  change ∀ y : G, y ∈ X ↔ g * y * g⁻¹ ∈ X
-  intro y
-  constructor
-  · intro hy
-    rw [← hX]
-    exact ⟨y, hy, rfl⟩
-  · intro hy
-    have hmem : g * y * g⁻¹ ∈ section16ConjugateSet X g := by
-      simpa [hX] using hy
-    rcases hmem with ⟨x, hx, hxy⟩
-    have hyx : y = x := by
-      simpa [mul_assoc] using congrArg (fun z : G => g⁻¹ * z * g) hxy
-    simpa [hyx] using hx
-
-private theorem theorem_10_8_card_conjugatesOfSetBySet_eq_card_mul_index_of_ti
-    {G : Type u}
-    [Group G]
-    [Finite G]
-    {X : Set G}
-    (hX1 : (1 : G) ∉ X)
-    (hXti : section16TISubset X) :
-    Nat.card (section16ConjugatesOfSetBySet X Set.univ) =
-      Nat.card X * (Subgroup.normalizer X).index := by
-  classical
-  let N : Subgroup G := Subgroup.normalizer X
-  let Ω := Quotient (QuotientGroup.rightRel N)
-  let X0 := {x : G // x ∈ X}
-  let f : Ω × X0 → {z : G // z ∈ section16ConjugatesOfSetBySet X Set.univ} :=
-    fun qx =>
-      let a : G := Quotient.out qx.1
-      ⟨a⁻¹ * qx.2.1 * a,
-        ⟨qx.2.1, qx.2.2, a⁻¹, Set.mem_univ _, by simp [mul_assoc]⟩⟩
-  have hfBij : Function.Bijective f := by
-    constructor
-    · intro qx1 qx2 hEq
-      rcases qx1 with ⟨q1, x1⟩
-      rcases qx2 with ⟨q2, x2⟩
-      let a1 : G := Quotient.out q1
-      let a2 : G := Quotient.out q2
-      have hval : a1⁻¹ * x1.1 * a1 = a2⁻¹ * x2.1 * a2 :=
-        congrArg Subtype.val hEq
-      by_cases hq : q1 = q2
-      · have ha : a2 = a1 := by
-          simpa [a1, a2] using congrArg Quotient.out hq.symm
-        have hx : x1 = x2 := by
-          apply Subtype.ext
-          rw [ha] at hval
-          have hconj := congrArg (fun z : G => a1 * z * a1⁻¹) hval
-          simpa [a1, mul_assoc] using hconj
-        cases hq
-        cases hx
-        rfl
-      · have hgNotN : a1 * a2⁻¹ ∉ N := by
-          intro hgN
-          apply hq
-          have hginv : a2 * a1⁻¹ ∈ N := by
-            simpa using N.inv_mem hgN
-          calc
-            q1 = Quotient.mk'' a1 := (Quotient.out_eq' q1).symm
-            _ = Quotient.mk'' a2 :=
-              Quotient.sound' (QuotientGroup.rightRel_apply.mpr hginv)
-            _ = q2 := Quotient.out_eq' q2
-        have hx1Conj : x1.1 ∈ section16ConjugateSet X (a1 * a2⁻¹) := by
-          refine ⟨x2.1, x2.2, ?_⟩
-          have hconj := congrArg (fun z : G => a1 * z * a1⁻¹) hval
-          simpa [a1, a2, mul_assoc] using hconj
-        rcases hXti (a1 * a2⁻¹) with hsame | hsmall
-        · exact False.elim
-            (hgNotN (theorem_10_8_mem_normalizer_of_conjugateSet_eq hsame))
-        · have hx1one : x1.1 = 1 := by
-            simpa using hsmall ⟨x1.2, hx1Conj⟩
-          exact False.elim (hX1 (hx1one ▸ x1.2))
-    · intro z
-      rcases z.2 with ⟨x, hxX, y, _hy, hzy⟩
-      let q : Ω := Quotient.mk'' y⁻¹
-      let a : G := Quotient.out q
-      have hyaN : y⁻¹ * a⁻¹ ∈ N := by
-        have hqa : (Quotient.mk'' a : Ω) = Quotient.mk'' y⁻¹ := by
-          simp [q, a]
-        exact QuotientGroup.rightRel_apply.mp (Quotient.exact' hqa)
-      let n : G := y⁻¹ * a⁻¹
-      have hnInvNorm : n⁻¹ ∈ N := N.inv_mem hyaN
-      have hx' : n⁻¹ * x * n ∈ X := by
-        change ∀ z : G, z ∈ X ↔ n⁻¹ * z * (n⁻¹)⁻¹ ∈ X at hnInvNorm
-        simpa [n] using (hnInvNorm x).1 hxX
-      refine ⟨(q, ⟨n⁻¹ * x * n, hx'⟩), ?_⟩
-      apply Subtype.ext
-      calc
-        ((f (q, ⟨n⁻¹ * x * n, hx'⟩)).1) = y * x * y⁻¹ := by
-          simp [f, q, a, n, mul_assoc]
-        _ = z := by simpa using hzy.symm
-  have hcardOmega : Nat.card Ω = N.index := by
-    calc
-      Nat.card Ω = Nat.card (G ⧸ N) := by
-        exact Nat.card_congr
-          (QuotientGroup.quotientRightRelEquivQuotientLeftRel N)
-      _ = N.index := N.index_eq_card.symm
-  calc
-    Nat.card (section16ConjugatesOfSetBySet X Set.univ) = Nat.card (Ω × X0) := by
-      exact Nat.card_congr (Equiv.ofBijective f hfBij).symm
-    _ = Nat.card Ω * Nat.card X0 := Nat.card_prod _ _
-    _ = Nat.card Ω * Nat.card X := rfl
-    _ = Nat.card X * N.index := by rw [hcardOmega, Nat.mul_comm]
-
 private theorem theorem_10_8_conjugatesOfSetBySet_ratio_eq_of_tiNormalizer
     {G : Type u}
     [Group G]
@@ -12280,7 +11041,7 @@ private theorem theorem_10_8_conjugatesOfSetBySet_ratio_eq_of_tiNormalizer
       ((X.ncard : ℚ) / (Nat.card N : ℚ)) := by
   rcases hXti with ⟨hTI, hNorm⟩
   have hcard :=
-    theorem_10_8_card_conjugatesOfSetBySet_eq_card_mul_index_of_ti
+    CFSG.Section10.theorem_10_8_card_conjugatesOfSetBySet_eq_card_mul_index_of_ti
       (X := X) hX1 hTI
   rw [hNorm] at hcard
   have hconjCard :
@@ -12501,145 +11262,6 @@ private theorem frobeniusJoin_kernel_card_ge_two_mul_complement_add_one
   have hle : 2 * Nat.card R ≤ Nat.card K - 1 := hleR.trans_eq hk.symm
   omega
 
-private theorem frobeniusJoin_complement_ne_bot
-    {G : Type u}
-    [Group G]
-    [Finite G]
-    {K R : Subgroup G}
-    (hfrob : section12FrobeniusJoinWithKernel K R) :
-    R ≠ ⊥ := by
-  intro hRbot
-  let L : Subgroup G := K ⊔ R
-  let Rsub : Subgroup L := R.subgroupOf L
-  have hfrobL :
-      IsFrobeniusGroupWithKernelComplement (K.subgroupOf L) Rsub := by
-    simpa [section12FrobeniusJoinWithKernel, L, Rsub] using hfrob
-  have hRsubBot : Rsub = ⊥ := by
-    apply le_antisymm
-    · intro x hx
-      have hxR : (x : G) ∈ R := by
-        simpa [Rsub, Subgroup.mem_subgroupOf, L] using hx
-      have hxBot : (x : G) ∈ (⊥ : Subgroup G) := by
-        simpa [hRbot] using hxR
-      ext
-      simpa using hxBot
-    · exact bot_le
-  exact IsFrobeniusGroupWithKernelComplement.complement_ne_bot hfrobL hRsubBot
-
-private theorem typePDefinitionData_frobeniusJoinWithKernel
-    {G : Type u}
-    [Group G]
-    [Finite G]
-    {M MF U W1 W2 : Subgroup G}
-    (hP : Section8.typePDefinitionData M MF U W1 W2)
-    (hUne : U ≠ ⊥) :
-    section12FrobeniusJoinWithKernel U W1 := by
-  classical
-  rcases hP with
-    ⟨_hMF, _hW1cyc, hW1ne, _hW1Hall, hMcomp, _hUleD, _hUnil, hW1norm,
-      hDercomp, _hMFnotcyc, _hsecond, _hfit, _hfitDer, hW2leInf, _hW2cyc,
-      _hW2ne, hcentralizer, _hnorm⟩
-  rcases hDercomp with ⟨_hMFleD, hUleD, _hD_eq, hMFUdisj⟩
-  let S : Subgroup G := U ⊔ W1
-  have hDdisjW1 : Disjoint (ambientDerivedSubgroup M) W1 := hMcomp.2.2.2
-  have hUWdisj : Disjoint U W1 := by
-    rw [disjoint_iff] at hDdisjW1 ⊢
-    apply le_antisymm
-    · exact (inf_le_inf_right W1 hUleD).trans (le_of_eq hDdisjW1)
-    · exact bot_le
-  have hW1leNormU : W1 ≤ Subgroup.normalizer (U : Set G) := by
-    intro x hx
-    exact (mem_subgroupNormalizerIn.mp (hW1norm hx)).1
-  have hUnormalS : (U.subgroupOf S).Normal := by
-    apply (Subgroup.normal_subgroupOf_iff_le_normalizer
-      (H := U) (K := S) (by simp [S])).2
-    simpa [S] using sup_le Subgroup.le_normalizer hW1leNormU
-  have hUWdisjSub : Disjoint (U.subgroupOf S) (W1.subgroupOf S) := by
-    rw [disjoint_iff] at hUWdisj ⊢
-    apply le_antisymm
-    · intro x hx
-      have hxAmb : (x : G) ∈ U ⊓ W1 := by
-        exact ⟨by simpa [Subgroup.mem_subgroupOf, S] using hx.1,
-          by simpa [Subgroup.mem_subgroupOf, S] using hx.2⟩
-      have hxBot : (x : G) ∈ (⊥ : Subgroup G) := by
-        simpa [hUWdisj] using hxAmb
-      ext
-      simpa using hxBot
-    · exact bot_le
-  have hUWsupTop :
-      U.subgroupOf S ⊔ W1.subgroupOf S = ⊤ := by
-    rw [← Subgroup.subgroupOf_sup (A := U) (A' := W1) (B := S)
-      (by simp [S]) (by simp [S])]
-    exact Subgroup.subgroupOf_eq_top.2 (by simp [S])
-  have hUWcompSub : (U.subgroupOf S).IsComplement' (W1.subgroupOf S) := by
-    let _ : (U.subgroupOf S).Normal := hUnormalS
-    exact isComplement'_of_disjoint_sup_eq_top_of_normal
-      (U.subgroupOf S) (W1.subgroupOf S) hUWdisjSub hUWsupTop
-  have hUsub_ne : U.subgroupOf S ≠ ⊥ := by
-    intro hbot
-    apply hUne
-    have hcard :
-        Nat.card (U.subgroupOf S) = 1 :=
-      (Subgroup.eq_bot_iff_card (H := U.subgroupOf S)).1 hbot
-    have hcardU : Nat.card U = 1 := by
-      rw [natCard_subgroupOf_eq U S (by simp [S])] at hcard
-      exact hcard
-    exact (Subgroup.eq_bot_iff_card (H := U)).2 hcardU
-  have hW1sub_ne : W1.subgroupOf S ≠ ⊥ := by
-    intro hbot
-    apply hW1ne
-    have hcard :
-        Nat.card (W1.subgroupOf S) = 1 :=
-      (Subgroup.eq_bot_iff_card (H := W1.subgroupOf S)).1 hbot
-    have hcardW1 : Nat.card W1 = 1 := by
-      rw [natCard_subgroupOf_eq W1 S (by simp [S])] at hcard
-      exact hcard
-    exact (Subgroup.eq_bot_iff_card (H := W1)).2 hcardW1
-  have hcent :
-      ∀ x : W1.subgroupOf S, x ≠ 1 →
-        elementCentralizerIn (U.subgroupOf S) (x : S) = ⊥ := by
-    intro x hxne
-    rw [Subgroup.eq_bot_iff_forall]
-    intro y hy
-    have hyParts :
-        y ∈ U.subgroupOf S ∧
-          y ∈ Subgroup.centralizer ({(x : S)} : Set S) := by
-      simpa [elementCentralizerIn] using hy
-    let xG : G := ((x : S) : G)
-    have hxW1 : xG ∈ W1 := by
-      simpa [xG] using (Subgroup.mem_subgroupOf.mp x.property : ((x : S) : G) ∈ W1)
-    have hxGne : xG ≠ 1 := by
-      intro hxG
-      apply hxne
-      ext
-      exact hxG
-    have hyU : (y : G) ∈ U := by
-      simpa [Subgroup.mem_subgroupOf, S] using hyParts.1
-    have hyDer : (y : G) ∈ ambientDerivedSubgroup M := hUleD hyU
-    have hcentx : elementCentralizerIn (ambientDerivedSubgroup M) xG = W2 :=
-      hcentralizer xG hxW1 hxGne
-    have hyCommS : (y : S) * (x : S) = (x : S) * (y : S) :=
-      Subgroup.mem_centralizer_singleton_iff.mp hyParts.2
-    have hyCommG : (y : G) * xG = xG * (y : G) := by
-      simpa [xG] using congrArg Subtype.val hyCommS
-    have hyCentX : (y : G) ∈ Subgroup.centralizer ({xG} : Set G) := by
-      rw [Subgroup.mem_centralizer_iff]
-      intro z hz
-      have hz_eq : z = xG := by simpa using hz
-      subst z
-      exact hyCommG.symm
-    have hyElem : (y : G) ∈ elementCentralizerIn (ambientDerivedSubgroup M) xG := by
-      simpa [elementCentralizerIn] using And.intro hyDer hyCentX
-    have hyW2 : (y : G) ∈ W2 := by
-      simpa [hcentx] using hyElem
-    have hyMF : (y : G) ∈ MF := (hW2leInf hyW2).1
-    have hyBot : (y : G) ∈ (⊥ : Subgroup G) :=
-      (Subgroup.disjoint_def.mp hMFUdisj) hyMF hyU
-    ext
-    simpa using hyBot
-  exact (lemma_3_1 (G := S) (K := U.subgroupOf S) (R := W1.subgroupOf S)
-    hUsub_ne hW1sub_ne hUnormalS hUWcompSub).2 hcent
-
 private theorem typePData_of_typePDefinitionData
     {G : Type u}
     [Group G]
@@ -12841,15 +11463,15 @@ private theorem muColumn_sub_smul_xi_integerSpanOn_of_hypothesis_10_4_supported_
   rcases h104a with ⟨_h10, _hNotation, hξS, _hξIrr, hξDegree, _hUniform⟩
   have hcolS : muColumn μ j ∈ S :=
     muColumn_mem_of_hypothesis_10_4_supported_data_local h hj
-  have hspan_col : Section5.integerSpan S (muColumn μ j) := integerSpan_of_mem S hcolS
-  have hspan_xi : Section5.integerSpan S ξ := integerSpan_of_mem S hξS
+  have hspan_col : Section5.integerSpan S (muColumn μ j) := Section5.integerSpan_of_mem_pf54 S hcolS
+  have hspan_xi : Section5.integerSpan S ξ := Section5.integerSpan_of_mem_pf54 S hξS
   have hspan_dxi : Section5.integerSpan S ((d : ℂ) • ξ) := by
-    simpa using integerSpan_int_smul (S := S) (φ := ξ) (z := (d : ℤ)) hspan_xi
+    simpa using Section5.integerSpan_zsmul (S := S) (φ := ξ) (z := (d : ℤ)) hspan_xi
   have hspan : Section5.integerSpan S (muColumn μ j - (d : ℂ) • ξ) :=
-    integerSpan_sub hspan_col hspan_dxi
+    Section5.integerSpan_sub hspan_col hspan_dxi
   have hsupp :
       Section1.supportedOn (muColumn μ j - (d : ℂ) • ξ) Section5.puncturedSet := by
-    apply (supportedOn_puncturedSet_iff_degree_eq_zero (muColumn μ j - (d : ℂ) • ξ)).2
+    apply (Section5.supportedOn_puncturedSet_iff_degree_eq_zero (muColumn μ j - (d : ℂ) • ξ)).2
     have hcoldeg := degree_muColumn_of_hypothesis_10_4_supported_data_local h hj
     have hcol1 : muColumn μ j 1 = (d : ℂ) * (Nat.card W1 : ℂ) := by
       simpa [Section1.degree] using hcoldeg
@@ -12891,7 +11513,7 @@ private theorem tauOne_muColumn_sub_smul_xi_eq_tau_of_hypothesis_10_4_supported_
   exact hExt.2.2 (muColumn μ j - (d : ℂ) • ξ)
     (muColumn_sub_smul_xi_integerSpanOn_of_hypothesis_10_4_supported_data_local h hj)
 
-private theorem theorem_4_10_of_section10FourSixNotationSupportedData_local
+public theorem theorem_4_10_of_section10FourSixNotationSupportedData_local
     {G : Type u}
     [Group G]
     [Finite G]
@@ -12921,7 +11543,7 @@ private theorem theorem_4_10_of_section10FourSixNotationSupportedData_local
   rcases hRest with
     ⟨hω, h43b, _h43c, _h43d, _h45a, _h45b, hTauCyc, _hTauA0,
       _hTauIso, _hTauPunct, _hTauVirt, _hPF39⟩
-  exact Section4Scratch.theorem_4_10
+  exact Section4Scratch.theorem_4_10_formula_pf45
     (W1 := W1.subgroupOf M)
     (W2 := W2.subgroupOf M)
     (i0 := i0)
@@ -12934,17 +11556,7 @@ private theorem theorem_4_10_of_section10FourSixNotationSupportedData_local
     (τ := τ)
     hω h43b hTauCyc
 
-private theorem supportedOn_sub_local
-    {G : Type*} [Group G]
-    {A : Set G} {f g : Section1.ClassFunction G}
-    (hf : Section1.supportedOn f A)
-    (hg : Section1.supportedOn g A) :
-    Section1.supportedOn (f - g) A := by
-  rw [Section1.supportedOn_iff] at hf hg ⊢
-  intro x hx
-  simp [hf x hx, hg x hx]
-
-private theorem supportedOn_derivedSubgroup_of_mem_hypothesis_10_1_supported_data_local
+public theorem supportedOn_derivedSubgroup_of_mem_hypothesis_10_1_supported_data_local
     {G : Type u} [Group G] [Finite G]
     {M MF W1 W2 : Subgroup G}
     {V : Set G}
@@ -13227,7 +11839,7 @@ private theorem muColumn_sub_smul_xi_supportedOn_primeDadeA0_of_hypothesis_10_4_
   have hdiffDerived :
       Section1.supportedOn (muColumn μ j - (d : ℂ) • ξ)
         ((derivedSubgroup M : Subgroup M) : Set M) :=
-    supportedOn_sub_local hcolDerived hsmulDerived
+    Section5.supportedOn_sub hcolDerived hsmulDerived
   have hdiffClass :
       Section1.IsClassFunction (muColumn μ j - (d : ℂ) • ξ) := by
     rcases supportedFourSixData_of_section10FourSixNotationSupportedData hNotation with
@@ -13252,7 +11864,7 @@ private theorem muColumn_sub_smul_xi_supportedOn_primeDadeA0_of_hypothesis_10_4_
     simp [hcolClass x g, hξClass x g]
   have hdiffDegree :
       Section1.degree (muColumn μ j - (d : ℂ) • ξ) = 0 :=
-    (supportedOn_puncturedSet_iff_degree_eq_zero
+    (Section5.supportedOn_puncturedSet_iff_degree_eq_zero
       (muColumn μ j - (d : ℂ) • ξ)).1
         (muColumn_sub_smul_xi_integerSpanOn_of_hypothesis_10_4_supported_data_local
           h hj).2
@@ -13318,7 +11930,7 @@ private theorem alphaChar_corrected_tau_isVirtualCharacter_of_hypothesis_10_4_su
       Section3.isVirtualCharacter_of_irreducibleCharacterOnGroup hξIrr
     have hδbase :
         Theory.Character.IsVirtualCharacter ((δ : ℂ) • μ i0 j0) :=
-      isVirtualCharacter_intCast_smul_sec10_base δ hbase
+      isVirtualCharacter_intCast_smul_sec10 δ hbase
     have hnξ :
         Theory.Character.IsVirtualCharacter ((n : ℂ) • ξ) :=
       isVirtualCharacter_natCast_smul_sec10_base n hξ
@@ -13342,7 +11954,7 @@ private theorem alphaChar_corrected_tau_isVirtualCharacter_of_hypothesis_10_4_su
       ⟨_hω, _h43b, _h43c, _h43d, _h45a, _h45b, _hTauCyc, _hTauA0,
         _hτiso, _hτpunct, hτvirt, _hPF39⟩
     exact hτvirt
-  exact Section3.isVirtualCharacter_add
+  exact Section2.isVirtualCharacter_add
     (hτvirt (alphaChar μ ξ n δ j0 i0 j) hαvirt hαA0)
     (isVirtualCharacter_natCast_smul_sec10_base n
       (tauOne_xi_isVirtualCharacter_of_hypothesis_10_4_supported_data h))
@@ -13483,19 +12095,19 @@ private theorem alphaChar_scalarProduct_self_of_hypothesis_10_4_supported_source
   have hξself : Section1.scalarProduct M ξ ξ = 1 :=
     scalarProduct_irreducible_self hξIrr
   have hμbase : Section1.scalarProduct M (μ i j) (μ i j0) = 0 :=
-    scalarProduct_irreducible_ne (hirr i j) (hirr i j0) hμbase_ne
+    Section1.scalarProduct_irreducibleCharacter_eq_zero_of_ne (hirr i j) (hirr i j0) hμbase_ne
   have hbaseμ : Section1.scalarProduct M (μ i j0) (μ i j) = 0 := by
     simpa [Section1.scalarProduct_star_swap] using congrArg star hμbase
   have hμξ : Section1.scalarProduct M (μ i j) ξ = 0 :=
-    scalarProduct_irreducible_ne (hirr i j) hξIrr hentry_ne
+    Section1.scalarProduct_irreducibleCharacter_eq_zero_of_ne (hirr i j) hξIrr hentry_ne
   have hξμ : Section1.scalarProduct M ξ (μ i j) = 0 := by
     simpa [Section1.scalarProduct_star_swap] using congrArg star hμξ
   have hbaseξ : Section1.scalarProduct M (μ i j0) ξ = 0 :=
-    scalarProduct_irreducible_ne (hirr i j0) hξIrr hbase_ne
+    Section1.scalarProduct_irreducibleCharacter_eq_zero_of_ne (hirr i j0) hξIrr hbase_ne
   have hξbase : Section1.scalarProduct M ξ (μ i j0) = 0 := by
     simpa [Section1.scalarProduct_star_swap] using congrArg star hbaseξ
   rw [hα]
-  simp only [Section1.scalarProduct_add_left, Section5.scalarProduct_add_right,
+  simp only [Section1.scalarProduct_add_left, Section3.sp_add_right,
     Section1.scalarProduct_smul_left, Section1.scalarProduct_smul_right,
     hμself, hbaseself, hξself, hμbase, hbaseμ, hμξ, hξμ, hbaseξ, hξbase]
   rcases hδ with rfl | rfl <;> norm_num [pow_two]
@@ -13556,7 +12168,7 @@ private theorem alphaChar_tau_cfNormSq_of_hypothesis_10_4_supported_source
       Section3.isVirtualCharacter_of_irreducibleCharacterOnGroup hξIrr
     have hδbase :
         Theory.Character.IsVirtualCharacter ((δ : ℂ) • μ i j0) :=
-      isVirtualCharacter_intCast_smul_sec10_base δ hbase
+      isVirtualCharacter_intCast_smul_sec10 δ hbase
     have hnξ :
         Theory.Character.IsVirtualCharacter ((n : ℂ) • ξ) :=
       isVirtualCharacter_natCast_smul_sec10_base n hξ
@@ -13632,9 +12244,9 @@ private theorem alphaChar_tau_plus_tauOne_xi_pairing_integral_of_hypothesis_10_4
   have hξτvirt :
       Theory.Character.IsVirtualCharacter (τ₁ ξ) :=
     tauOne_xi_isVirtualCharacter_of_hypothesis_10_4_supported_data h
-  exact Section3.scalarProduct_isVirtualCharacter_eq_int hYvirt hξτvirt
+  exact Section2.scalarProduct_isVirtualCharacter_eq_int hYvirt hξτvirt
 
-private theorem baseColumn_degree_one_of_section10FourSixNotationSupportedData_pairing
+public theorem baseColumn_degree_one_of_section10FourSixNotationSupportedData_pairing
     {G : Type u}
     [Group G]
     [Finite G]
@@ -13678,7 +12290,7 @@ private theorem baseColumn_degree_one_of_section10FourSixNotationSupportedData_p
     (deltaSign := fun j => (δSign j : ℂ))
     h46.1 hω h43b h43c
 
-private theorem scalarProduct_mu_entry_muColumn_eq_ite_of_hypothesis_10_4_supported_pairing
+public theorem scalarProduct_mu_entry_muColumn_eq_ite_of_hypothesis_10_4_supported_pairing
     {G : Type u}
     [Group G]
     [Finite G]
@@ -13735,7 +12347,7 @@ private theorem scalarProduct_mu_entry_muColumn_eq_ite_of_hypothesis_10_4_suppor
             · subst p
               simpa using scalarProduct_irreducible_self (hirr i j)
             · simpa [hpi] using
-                scalarProduct_irreducible_ne (hirr i j) (hirr p j)
+                Section1.scalarProduct_irreducibleCharacter_eq_zero_of_ne (hirr i j) (hirr p j)
                   (hdistinct (i, j) (p, j) (by
                     intro hEq
                     exact hpi (congrArg Prod.fst hEq).symm))
@@ -13747,7 +12359,7 @@ private theorem scalarProduct_mu_entry_muColumn_eq_ite_of_hypothesis_10_4_suppor
             refine Finset.sum_congr rfl ?_
             intro p _hp
             simpa using
-              scalarProduct_irreducible_ne (hirr i j) (hirr p k)
+              Section1.scalarProduct_irreducibleCharacter_eq_zero_of_ne (hirr i j) (hirr p k)
                 (hdistinct (i, j) (p, k) (by
                   intro hEq
                   exact hjk (congrArg Prod.snd hEq)))
@@ -13849,10 +12461,10 @@ private theorem alphaChar_scalarProduct_xi_eq_neg_n_of_hypothesis_10_4_supported
     exact hW1ne1 hcard
   have hentry :
       Section1.scalarProduct M (μ i j) ξ = 0 :=
-    scalarProduct_irreducible_ne (hirr i j) hξIrr hentry_ne
+    Section1.scalarProduct_irreducibleCharacter_eq_zero_of_ne (hirr i j) hξIrr hentry_ne
   have hbase :
       Section1.scalarProduct M (μ i j0) ξ = 0 :=
-    scalarProduct_irreducible_ne (hirr i j0) hξIrr hbase_ne
+    Section1.scalarProduct_irreducibleCharacter_eq_zero_of_ne (hirr i j0) hξIrr hbase_ne
   have hξself : Section1.scalarProduct M ξ ξ = 1 :=
     scalarProduct_irreducible_self hξIrr
   have halpha :
@@ -13997,7 +12609,7 @@ private theorem alphaChar_isVirtualCharacter_of_hypothesis_10_4_supported_pairin
     Section3.isVirtualCharacter_of_irreducibleCharacterOnGroup hξIrr
   have hδbase :
       Theory.Character.IsVirtualCharacter ((δ : ℂ) • μ i j0) :=
-    isVirtualCharacter_intCast_smul_sec10_base δ hbase
+    isVirtualCharacter_intCast_smul_sec10 δ hbase
   have hnξ :
       Theory.Character.IsVirtualCharacter ((n : ℂ) • ξ) :=
     isVirtualCharacter_natCast_smul_sec10_base n hξ
@@ -14103,7 +12715,7 @@ private theorem alphaChar_scalarProduct_muColumn_sub_smul_xi_eq_d_mul_n_supporte
   have hxi :
       Section1.scalarProduct M (alphaChar μ ξ n δ j0 i j) ξ = -(n : ℂ) :=
     alphaChar_scalarProduct_xi_eq_neg_n_of_hypothesis_10_4_supported_pairing h hj
-  rw [Section5.scalarProduct_sub_right, Section1.scalarProduct_smul_right, hcol, hxi]
+  rw [Section5.scalarProduct_sub_right_pf53, Section1.scalarProduct_smul_right, hcol, hxi]
   simp
 
 private theorem alphaChar_tau_scalarProduct_tauOne_muColumn_eq_d_mul_of_pairing_supported
@@ -14218,7 +12830,7 @@ private theorem alphaChar_tau_scalarProduct_tauOne_muColumn_eq_d_mul_of_pairing_
           (d : ℂ) *
             Section1.scalarProduct G (τ α) (τ₁ ξ) := by
     dsimp [diff]
-    rw [map_sub, map_smul, Section5.scalarProduct_sub_right,
+    rw [map_sub, map_smul, Section5.scalarProduct_sub_right_pf53,
       Section1.scalarProduct_smul_right]
     simp
   have hxi :
@@ -14313,7 +12925,7 @@ private theorem tauOne_muColumn_cfNormSq_of_hypothesis_10_4_supported_pairing
     Section5.cfNormSq (τ₁ (muColumn μ k)) = (Fintype.card I : ℝ) := by
   have hcolS : muColumn μ k ∈ S := muColumn_mem_of_hypothesis_10_4_supported_data_local h hk
   have hspanCol : Section5.integerSpan S (muColumn μ k) :=
-    integerSpan_of_mem S hcolS
+    Section5.integerSpan_of_mem_pf54 S hcolS
   have hself :
       Section1.scalarProduct G (τ₁ (muColumn μ k)) (τ₁ (muColumn μ k)) =
         (Fintype.card I : ℂ) := by
@@ -14856,15 +13468,15 @@ private theorem alphaChar_corrected_tau_residual_sigma_omega_count_le_four_of_hy
           scalarProduct_sigma_omega_eq_pair_ite_of_section10FourSixNotationSupportedData
             hnotation i0 i j0 k
       dsimp [Z]
-      rw [Section1.scalarProduct_smul_left, Section5.scalarProduct_sub_left,
+      rw [Section1.scalarProduct_smul_left, Section5.scalarProduct_sub_left_pf53,
         hleft, hright]
       simp
     apply hb
     dsimp [b, a] at ha0 ⊢
-    rw [Section5.scalarProduct_sub_left, ha0, hZik]
+    rw [Section5.scalarProduct_sub_left_pf53, ha0, hZik]
     simp
   simpa [Y, Z, b] using
-    coefficientNonzeroCount_le_four_of_two_cell_update_pf105 a b hzero ha
+    Section3.coefficientNonzeroCount_le_four_of_two_cell_update_pf39 a b hzero ha
 
 private theorem alphaChar_fourTenTerm_pairing_eq_signed_rectangle_pairing_of_hypothesis_10_4_supported
     {G : Type u}
@@ -14969,7 +13581,7 @@ private theorem alphaChar_fourTenTerm_pairing_eq_signed_rectangle_pairing_of_hyp
         have hcard : Nat.card W1 = 1 := by exact_mod_cast hdegEq.symm
         exact hW1ne1 hcard
       have hμξ : Section1.scalarProduct M (μ a j0) ξ = 0 :=
-        scalarProduct_irreducible_ne (hirr a j0) hξIrr hbase_ne
+        Section1.scalarProduct_irreducibleCharacter_eq_zero_of_ne (hirr a j0) hξIrr hbase_ne
       simpa [Section1.scalarProduct_star_swap] using congrArg star hμξ
     · have hentry_ne : μ a b ≠ ξ := by
         intro hEq
@@ -14981,7 +13593,7 @@ private theorem alphaChar_fourTenTerm_pairing_eq_signed_rectangle_pairing_of_hyp
         have hdw : d = Nat.card W1 := by exact_mod_cast hdegEq
         exact hdneW1 hdw
       have hμξ : Section1.scalarProduct M (μ a b) ξ = 0 :=
-        scalarProduct_irreducible_ne (hirr a b) hξIrr hentry_ne
+        Section1.scalarProduct_irreducibleCharacter_eq_zero_of_ne (hirr a b) hξIrr hentry_ne
       simpa [Section1.scalarProduct_star_swap] using congrArg star hμξ
   have hμorth : ∀ a b c e,
       Section1.scalarProduct M (μ a b) (μ c e) =
@@ -14994,7 +13606,7 @@ private theorem alphaChar_fourTenTerm_pairing_eq_signed_rectangle_pairing_of_hyp
       subst e
       simp [scalarProduct_irreducible_self (hirr a b)]
     · have hne : μ a b ≠ μ c e := hdistinct (a, b) (c, e) hp
-      simp [hp, scalarProduct_irreducible_ne (hirr a b) (hirr c e) hne]
+      simp [hp, Section1.scalarProduct_irreducibleCharacter_eq_zero_of_ne (hirr a b) (hirr c e) hne]
   have hσorth : ∀ a b c e,
       Section1.scalarProduct G (σ (ω a b)) (σ (ω c e)) =
         if (a, b) = (c, e) then (1 : ℂ) else 0 := by
@@ -15048,7 +13660,7 @@ private theorem alphaChar_fourTenTerm_pairing_eq_signed_rectangle_pairing_of_hyp
     Section1.scalarProduct M (alphaChar μ ξ n δ j0 i0 j) B =
       Section1.scalarProduct G Z R
   rw [hα, hB, hZ, hR]
-  simp only [Section1.scalarProduct_add_left, Section5.scalarProduct_add_right,
+  simp only [Section1.scalarProduct_add_left, Section3.sp_add_right,
     Section1.scalarProduct_smul_left, Section1.scalarProduct_smul_right,
     hμorth, hξμ, hσorth]
   by_cases hkj : k = j
@@ -15188,7 +13800,7 @@ public theorem fourTenTerm_supportedOn_primeDadeA0_of_section10FourSixNotationSu
     Section4Scratch.supportedOn_primeDadeA0Set_of_supportedOn_a0Set_of_vanishesOn_W1
       (W1.subgroupOf M) (W2.subgroupOf M) W A hBClass hBA0 hBW1
 
-private theorem tauOne_xi_orthogonal_sigma_omega_of_hypothesis_10_4_supported_residual
+public theorem tauOne_xi_orthogonal_sigma_omega_of_hypothesis_10_4_supported_residual
     {G : Type u}
     [Group G]
     [Finite G]
@@ -15293,13 +13905,13 @@ private theorem tauOne_xi_orthogonal_sigma_omega_of_hypothesis_10_4_supported_re
         ({(X : Section1.ClassFunction M),
           Section1.conjugateCharacter (X : Section1.ClassFunction M)} :
           Finset (Section1.ClassFunction M)) τ₁ :=
-    isCFLinearIsometryOnSpan_mono hpairSubset hinterfaces.1
+    Section5.isCFLinearIsometryOnSpan_mono_pf56 hpairSubset hinterfaces.1
   have hpairVirt :
       Section5.mapsIntegerSpanToVirtualCharacters
         ({(X : Section1.ClassFunction M),
           Section1.conjugateCharacter (X : Section1.ClassFunction M)} :
           Finset (Section1.ClassFunction M)) τ₁ :=
-    mapsIntegerSpanToVirtualCharacters_mono hpairSubset hinterfaces.2.1
+    Section5.mapsIntegerSpanToVirtualCharacters_mono_pf56 hpairSubset hinterfaces.2.1
   have hdeg :
       Section1.degree ξ =
         Section1.degree (Section1.conjugateCharacter ξ) := by
@@ -15397,8 +14009,8 @@ private theorem alphaChar_corrected_tau_residual_sigma_omega_base_rectangle_of_h
       tauOne_xi_orthogonal_sigma_omega_of_hypothesis_10_4_supported_residual
         _h i0 j0
     dsimp [R]
-    rw [Section5.scalarProduct_sub_right, Section5.scalarProduct_sub_right,
-      Section5.scalarProduct_sub_right, h1, h2, h3, h4]
+    rw [Section5.scalarProduct_sub_right_pf53, Section5.scalarProduct_sub_right_pf53,
+      Section5.scalarProduct_sub_right_pf53, h1, h2, h3, h4]
     simp
   have h10 : hypothesis_10_1_supported_data M MF W1 W2 V S τ :=
     hypothesis_10_1_of_hypothesis_10_4_supported_data _h
@@ -15472,7 +14084,7 @@ private theorem alphaChar_corrected_tau_residual_sigma_omega_base_rectangle_of_h
     rw [Section1.scalarProduct_add_left, Section1.scalarProduct_smul_left,
       hAτR, hτ₁R]
     simp
-  rw [Section5.scalarProduct_sub_left, hYR]
+  rw [Section5.scalarProduct_sub_left_pf53, hYR]
   simp
 
 private theorem alphaChar_corrected_tau_residual_sigma_omega_rectangle_relation_of_hypothesis_10_4_supported
@@ -15525,8 +14137,8 @@ private theorem alphaChar_corrected_tau_residual_sigma_omega_rectangle_relation_
       Section1.scalarProduct G (Y - Z)
         ((σ (ω i k) - σ (ω i0 k)) - (σ (ω i j0) - σ (ω i0 j0))) = 0
         at hzero
-    rw [Section5.scalarProduct_sub_right, Section5.scalarProduct_sub_right,
-      Section5.scalarProduct_sub_right] at hzero
+    rw [Section5.scalarProduct_sub_right_pf53, Section5.scalarProduct_sub_right_pf53,
+      Section5.scalarProduct_sub_right_pf53] at hzero
     dsimp [b] at hzero ⊢
     rw [sub_eq_zero] at hzero
     calc
@@ -15686,7 +14298,7 @@ private theorem alphaChar_corrected_tau_residual_sigma_omega_orthogonal_of_hypot
         scalarProduct_sigma_omega_eq_pair_ite_of_section10FourSixNotationSupportedData
           hnotation i0 i0 j0 j
     dsimp [Z]
-    rw [Section1.scalarProduct_smul_left, Section5.scalarProduct_sub_left,
+    rw [Section1.scalarProduct_smul_left, Section5.scalarProduct_sub_left_pf53,
       hφφ, hψφ]
     ring
   have hZ_j0 :
@@ -15701,16 +14313,16 @@ private theorem alphaChar_corrected_tau_residual_sigma_omega_orthogonal_of_hypot
         scalarProduct_sigma_omega_eq_pair_ite_of_section10FourSixNotationSupportedData
           hnotation i0 i0 j0 j0
     dsimp [Z]
-    rw [Section1.scalarProduct_smul_left, Section5.scalarProduct_sub_left,
+    rw [Section1.scalarProduct_smul_left, Section5.scalarProduct_sub_left_pf53,
       hφψ, hψψ]
     ring
   have hupdate_j : a i0 j = b i0 j + (δ : ℂ) := by
     dsimp [a, b]
-    rw [Section5.scalarProduct_sub_left, hZ_j]
+    rw [Section5.scalarProduct_sub_left_pf53, hZ_j]
     ring
   have hupdate_j0 : a i0 j0 = b i0 j0 - (δ : ℂ) := by
     dsimp [a, b]
-    rw [Section5.scalarProduct_sub_left, hZ_j0]
+    rw [Section5.scalarProduct_sub_left_pf53, hZ_j0]
     ring
   have hupdate_other : ∀ i k, (i, k) ≠ (i0, j) → (i, k) ≠ (i0, j0) →
       a i k = b i k := by
@@ -15733,14 +14345,14 @@ private theorem alphaChar_corrected_tau_residual_sigma_omega_orthogonal_of_hypot
           scalarProduct_sigma_omega_eq_pair_ite_of_section10FourSixNotationSupportedData
             hnotation i0 i j0 k
       dsimp [Z]
-      rw [Section1.scalarProduct_smul_left, Section5.scalarProduct_sub_left,
+      rw [Section1.scalarProduct_smul_left, Section5.scalarProduct_sub_left_pf53,
         hleft, hright]
       simp
     dsimp [a, b]
-    rw [Section5.scalarProduct_sub_left, hZik]
+    rw [Section5.scalarProduct_sub_left_pf53, hZik]
     simp
   simpa [Y, Z, b] using
-    two_cell_update_base_row_vanish_of_small_shape_pf105
+    Section3.two_cell_update_base_row_vanish_of_small_shape_pf39
       a b hj hδnorm hI3 hJ3 ha_count ha_norm hshape
       hupdate_j hupdate_j0 hupdate_other
 
@@ -16129,126 +14741,6 @@ private theorem fiveEightAlternative_muColumn_of_hypothesis_10_4_supported_data_
         (by simpa [muColumn, Section4Scratch.piColumn] using hlS)
         (by simpa [muColumn, Section4Scratch.piColumn] using hdeg)
 
-private theorem scalarProduct_mu_entry_muColumn_eq_ite_of_hypothesis_10_4_supported_data_local
-    {G : Type u}
-    [Group G]
-    [Finite G]
-    {I J : Type*}
-    [Fintype I]
-    [Fintype J]
-    [DecidableEq I]
-    [DecidableEq J]
-    {M MF W1 W2 : Subgroup G}
-    {V : Set G}
-    {W : Subgroup M}
-    {A A0 : Set M}
-    {S : Finset (Section1.ClassFunction M)}
-    {τ τ₁ : Section1.ClassFunction M →ₗ[ℂ] Section1.ClassFunction G}
-    {ξ : Section1.ClassFunction M}
-    {i0 : I}
-    {j0 : J}
-    {μ : I → J → Section1.ClassFunction M}
-    {δSign : J → ℤ}
-    {ω : I → J → Section1.ClassFunction W}
-    {σ : Section1.ClassFunction W →ₗ[ℂ] Section1.ClassFunction G}
-    {d n : ℕ}
-    {δ : ℤ}
-    (h : hypothesis_10_4_supported_data M MF W1 W2 V W A A0 S τ τ₁ ξ
-      i0 j0 μ δSign ω σ d n δ)
-    (i : I) (j k : J) :
-    Section1.scalarProduct M (μ i j) (muColumn μ k) =
-      if j = k then 1 else 0 := by
-  classical
-  have hnotation := section10FourSixNotation_of_hypothesis_10_4_supported_data h
-  rcases supportedFourSixData_of_section10FourSixNotationSupportedData hnotation with
-    ⟨_σM, _xChar, _H_A, _H_A0, hSupported⟩
-  rcases hSupported with
-    ⟨_h46, _hW2K, _h31, _hIso, _hVirt, _hClass, _hPrin, _h22A, hRest⟩
-  rcases hRest with
-    ⟨_hω, h43b, _h43c, _h43d, _h45a, _h45b, _hTauCyc, _hTauA0,
-      _hτiso, _hτpunct, _hτvirt, _hPF39⟩
-  rcases h43b with ⟨_hσmap, _hsign, hirr, hdistinct, _hind, _hSigma⟩
-  unfold muColumn
-  have hsum :
-      ((∑ p : I, μ p k : Section1.ClassFunction M)) =
-        fun x => ∑ p : I, μ p k x := by
-    ext x
-    simp
-  rw [hsum, Section1.scalarProduct_fintype_sum_right]
-  by_cases hjk : j = k
-  · subst k
-    calc
-      (∑ p : I, Section1.scalarProduct M (μ i j) (μ p j)) =
-          ∑ p : I, if p = i then (1 : ℂ) else 0 := by
-            refine Finset.sum_congr rfl ?_
-            intro p _hp
-            by_cases hpi : p = i
-            · subst p
-              simpa using scalarProduct_irreducible_self (hirr i j)
-            · simpa [hpi] using
-                scalarProduct_irreducible_ne (hirr i j) (hirr p j)
-                  (hdistinct (i, j) (p, j) (by
-                    intro hEq
-                    exact hpi (congrArg Prod.fst hEq).symm))
-      _ = if j = j then (1 : ℂ) else 0 := by
-            simp
-  · calc
-      (∑ p : I, Section1.scalarProduct M (μ i j) (μ p k)) =
-          ∑ _p : I, (0 : ℂ) := by
-            refine Finset.sum_congr rfl ?_
-            intro p _hp
-            simpa using
-              scalarProduct_irreducible_ne (hirr i j) (hirr p k)
-                (hdistinct (i, j) (p, k) (by
-                  intro hEq
-                  exact hjk (congrArg Prod.snd hEq)))
-        _ = if j = k then (1 : ℂ) else 0 := by
-              simp [hjk]
-
-private theorem baseColumn_degree_one_of_section10FourSixNotationSupportedData_local
-    {G : Type u}
-    [Group G]
-    [Finite G]
-    {I J : Type*}
-    [Fintype I]
-    [Fintype J]
-    [DecidableEq I]
-    [DecidableEq J]
-    {M W1 W2 : Subgroup G}
-    {W : Subgroup M}
-    {A A0 : Set M}
-    {i0 : I}
-    {j0 : J}
-    {μ : I → J → Section1.ClassFunction M}
-    {δSign : J → ℤ}
-    {ω : I → J → Section1.ClassFunction W}
-    {σ : Section1.ClassFunction W →ₗ[ℂ] Section1.ClassFunction G}
-    {τ : Section1.ClassFunction M →ₗ[ℂ] Section1.ClassFunction G}
-    (h : section10FourSixNotationSupportedData M W1 W2 W A A0 i0 j0
-      μ δSign ω σ τ) :
-    ∀ i, Section1.degree (μ i j0) = 1 := by
-  rcases supportedFourSixData_of_section10FourSixNotationSupportedData h with
-    ⟨σM, _xChar, _H_A, _H_A0, hSupported⟩
-  rcases hSupported with
-    ⟨h46, _hW2K, _h31, _hIso, _hVirt, _hClass, _hPrin, _h22A, hRest⟩
-  rcases hRest with
-    ⟨hω, h43b, h43c, _h43d, _h45a, _h45b, _hTauCyc, _hTauA0,
-      _hTauIso, _hTauPunct, _hTauVirt, _hPF39⟩
-  exact Section4.proposition_4_4_baseColumn_degree_one
-    (K := derivedSubgroup M)
-    (W1 := W1.subgroupOf M)
-    (W2 := W2.subgroupOf M)
-    (W := W)
-    (I := I)
-    (J := J)
-    (i0 := i0)
-    (j0 := j0)
-    (ω := ω)
-    (σ := σM)
-    (piChar := μ)
-    (deltaSign := fun j => (δSign j : ℂ))
-    h46.1 hω h43b h43c
-
 
 private theorem alphaChar_isVirtualCharacter_of_hypothesis_10_4_supported_data_local
     {G : Type u}
@@ -16300,7 +14792,7 @@ private theorem alphaChar_isVirtualCharacter_of_hypothesis_10_4_supported_data_l
     Section3.isVirtualCharacter_of_irreducibleCharacterOnGroup hξIrr
   have hδbase :
       Theory.Character.IsVirtualCharacter ((δ : ℂ) • μ i j0) :=
-    isVirtualCharacter_intCast_smul_sec10_base δ hbase
+    isVirtualCharacter_intCast_smul_sec10 δ hbase
   have hnξ :
       Theory.Character.IsVirtualCharacter ((n : ℂ) • ξ) :=
     isVirtualCharacter_natCast_smul_sec10_base n hξ
@@ -16395,17 +14887,17 @@ private theorem alphaChar_scalarProduct_xi_eq_neg_n_of_hypothesis_10_4_supported
     have hdegEq : (1 : ℂ) = (Nat.card W1 : ℂ) := by
       calc
         (1 : ℂ) = Section1.degree (μ i j0) :=
-          (baseColumn_degree_one_of_section10FourSixNotationSupportedData_local hNotation i).symm
+          (baseColumn_degree_one_of_section10FourSixNotationSupportedData_pairing hNotation i).symm
         _ = Section1.degree ξ := by rw [hEq]
         _ = (Nat.card W1 : ℂ) := hξDegree
     have hcard : Nat.card W1 = 1 := by exact_mod_cast hdegEq.symm
     exact hW1ne1 hcard
   have hentry :
       Section1.scalarProduct M (μ i j) ξ = 0 :=
-    scalarProduct_irreducible_ne (hirr i j) hξIrr hentry_ne
+    Section1.scalarProduct_irreducibleCharacter_eq_zero_of_ne (hirr i j) hξIrr hentry_ne
   have hbase :
       Section1.scalarProduct M (μ i j0) ξ = 0 :=
-    scalarProduct_irreducible_ne (hirr i j0) hξIrr hbase_ne
+    Section1.scalarProduct_irreducibleCharacter_eq_zero_of_ne (hirr i j0) hξIrr hbase_ne
   have hξself : Section1.scalarProduct M ξ ξ = 1 :=
     scalarProduct_irreducible_self hξIrr
   have halpha :
@@ -16419,157 +14911,6 @@ private theorem alphaChar_scalarProduct_xi_eq_neg_n_of_hypothesis_10_4_supported
   rw [Section1.scalarProduct_smul_left, Section1.scalarProduct_smul_left]
   rw [hentry, hbase, hξself]
   simp
-
-private theorem tauOne_xi_orthogonal_sigma_omega_of_hypothesis_10_4_supported_data_local
-    {G : Type u}
-    [Group G]
-    [Finite G]
-    {I J : Type*}
-    [Fintype I]
-    [Fintype J]
-    [DecidableEq I]
-    [DecidableEq J]
-    {M MF W1 W2 : Subgroup G}
-    {V : Set G}
-    {W : Subgroup M}
-    {A A0 : Set M}
-    {S : Finset (Section1.ClassFunction M)}
-    {τ τ₁ : Section1.ClassFunction M →ₗ[ℂ] Section1.ClassFunction G}
-    {ξ : Section1.ClassFunction M}
-    {i0 : I}
-    {j0 : J}
-    {μ : I → J → Section1.ClassFunction M}
-    {δSign : J → ℤ}
-    {ω : I → J → Section1.ClassFunction W}
-    {σ : Section1.ClassFunction W →ₗ[ℂ] Section1.ClassFunction G}
-    {d n : ℕ}
-    {δ : ℤ}
-    (h :
-      hypothesis_10_4_supported_data M MF W1 W2 V W A A0 S τ τ₁ ξ i0 j0
-        μ δSign ω σ d n δ) :
-    ∀ i j, Section1.scalarProduct G (τ₁ ξ) (σ (ω i j)) = 0 := by
-  classical
-  let : Fintype M := Fintype.ofFinite M
-  intro i j
-  have h10 : hypothesis_10_1_supported_data M MF W1 W2 V S τ :=
-    hypothesis_10_1_of_hypothesis_10_4_supported_data h
-  have hnotation :
-      section10FourSixNotationSupportedData M W1 W2 W A A0 i0 j0
-        μ δSign ω σ τ :=
-    section10FourSixNotation_of_hypothesis_10_4_supported_data h
-  rcases hypothesis_10_4_a_of_hypothesis_10_4_supported_data h with
-    ⟨_h10, _hNotation, hξS, hξIrr, _hξDegree, _hUniform⟩
-  rcases derivedSupportedFourSixData_of_hypothesis_10_1_supported_data
-      h10 hnotation with
-    ⟨σM, xChar, H_A, _H_A0, hSupported⟩
-  have hCtx :=
-    Section5.theorem_5_3_b_core_context_of_supported_pf53
-      (L := M)
-      (K := derivedSubgroup M)
-      (W1 := W1.subgroupOf M)
-      (W2 := W2.subgroupOf M)
-      (W := W)
-      (H := derivedSubgroup M)
-      (A := A)
-      (i0 := i0)
-      (j0 := j0)
-      (ω := ω)
-      (σL := σM)
-      (σ := σ)
-      (piChar := μ)
-      (xChar := xChar)
-      (deltaSign := fun j => (δSign j : ℂ))
-      (τ := τ)
-      (H_A := H_A)
-      hSupported
-  have hRpack :=
-    Section5.theorem_5_3_b_core
-      (K := derivedSubgroup M)
-      (W1 := W1.subgroupOf M)
-      (W2 := W2.subgroupOf M)
-      (W := W)
-      (H := derivedSubgroup M)
-      (A := A)
-      (i0 := i0)
-      (j0 := j0)
-      (ω := ω)
-      (σL := σM)
-      (σ := σ)
-      (piChar := μ)
-      (xChar := xChar)
-      (deltaSign := fun j => (δSign j : ℂ))
-      (τ := τ)
-      (S := S)
-      hCtx
-      ⟨ξ, hξS⟩
-      (hypothesis_5_2_a_of_hypothesis_10_1_supported_data h10)
-      (inducedFromNonkernelFamily_of_hypothesis_10_1_supported_data h10)
-  rcases hRpack with
-    ⟨R, hsetup, h52a, h52b, h52c, h52d, h52e, hExtra⟩
-  let X : S := ⟨ξ, hξS⟩
-  have hξbarS :
-      Section1.conjugateCharacter ξ ∈ S := by
-    simpa [X] using (h52a X).1
-  have hpairSubset :
-      ({(X : Section1.ClassFunction M),
-        Section1.conjugateCharacter (X : Section1.ClassFunction M)} :
-        Finset (Section1.ClassFunction M)) ⊆ S := by
-    intro χ hχ
-    simp at hχ
-    rcases hχ with rfl | rfl
-    · exact X.2
-    · simpa [X] using hξbarS
-  have hinterfaces := extensionInterfaces_of_hypothesis_10_4_supported_data h
-  have hpairIso :
-      Section5.isCFLinearIsometryOnSpan
-        ({(X : Section1.ClassFunction M),
-          Section1.conjugateCharacter (X : Section1.ClassFunction M)} :
-          Finset (Section1.ClassFunction M)) τ₁ :=
-    isCFLinearIsometryOnSpan_mono hpairSubset hinterfaces.1
-  have hpairVirt :
-      Section5.mapsIntegerSpanToVirtualCharacters
-        ({(X : Section1.ClassFunction M),
-          Section1.conjugateCharacter (X : Section1.ClassFunction M)} :
-          Finset (Section1.ClassFunction M)) τ₁ :=
-    mapsIntegerSpanToVirtualCharacters_mono hpairSubset hinterfaces.2.1
-  have hdeg :
-      Section1.degree ξ =
-        Section1.degree (Section1.conjugateCharacter ξ) := by
-    have hξDegree : Section1.degree ξ = (Nat.card W1 : ℂ) := by
-      rcases hypothesis_10_4_a_of_hypothesis_10_4_supported_data h with
-        ⟨_h10, _hNotation, _hξS, _hξIrr, hξDegree, _hUniform⟩
-      exact hξDegree
-    calc
-      Section1.degree ξ = (Nat.card W1 : ℂ) := hξDegree
-      _ = star (Nat.card W1 : ℂ) := by simp
-      _ = Section1.degree (Section1.conjugateCharacter ξ) := by
-        rw [← hξDegree]
-        simp [Section1.degree, Section1.conjugateCharacter]
-  have hagreeX :
-      τ₁ ((X : Section1.ClassFunction M) -
-          Section1.conjugateCharacter (X : Section1.ClassFunction M)) =
-        τ ((X : Section1.ClassFunction M) -
-          Section1.conjugateCharacter (X : Section1.ClassFunction M)) := by
-    simpa [X] using
-      coherentExtension_agreesOn_sub_of_mem_of_degree_eq
-        (coherentExtension_of_hypothesis_10_4_supported_data h)
-        hξS hξbarS hdeg
-  have hsubset :
-      Section5.isSubsetSumOf (R X) (τ₁ ξ) := by
-    have hsubsetX :
-        Section5.isSubsetSumOf (R X) (τ₁ (X : Section1.ClassFunction M)) :=
-      Section5.theorem_5_5 S τ R
-        hsetup h52a h52b h52c h52d h52e X τ₁ hpairIso hpairVirt hagreeX
-    simpa [X] using hsubsetX
-  have horth :
-      Section5.orthogonalFinsets (R X)
-        (Finset.univ.image fun p : I × J => σ (ω p.1 p.2)) :=
-    hExtra X hξIrr
-  have homega :
-      σ (ω i j) ∈
-        (Finset.univ.image fun p : I × J => σ (ω p.1 p.2)) := by
-    exact Finset.mem_image.mpr ⟨(i, j), by simp, rfl⟩
-  exact scalarProduct_subsetSum_left_eq_zero_of_orthogonalFinsets hsubset horth homega
 
 private theorem sigma_omega_orthogonal_tauOne_xi_of_hypothesis_10_4_supported_data_local
     {G : Type u}
@@ -16600,7 +14941,7 @@ private theorem sigma_omega_orthogonal_tauOne_xi_of_hypothesis_10_4_supported_da
         μ δSign ω σ d n δ) :
     ∀ i j, Section1.scalarProduct G (σ (ω i j)) (τ₁ ξ) = 0 := by
   intro i j
-  have hzero := tauOne_xi_orthogonal_sigma_omega_of_hypothesis_10_4_supported_data_local h i j
+  have hzero := tauOne_xi_orthogonal_sigma_omega_of_hypothesis_10_4_supported_residual h i j
   simpa [Section1.scalarProduct_star_swap] using congrArg star hzero
 
 private theorem tauOne_xi_orthogonal_muColumn_of_hypothesis_10_4_supported_data_local
@@ -16629,8 +14970,8 @@ private theorem tauOne_xi_orthogonal_muColumn_of_hypothesis_10_4_supported_data_
   rcases hUniform with
     ⟨_hI, _hJ, _hPrime, hdpos, _hδsign, _hnpos, _hdeg, _hsign, _hdn⟩
   have hcolS : muColumn μ j ∈ S := muColumn_mem_of_hypothesis_10_4_supported_data_local h hj
-  have hspanξ : Section5.integerSpan S ξ := integerSpan_of_mem S hξS
-  have hspanCol : Section5.integerSpan S (muColumn μ j) := integerSpan_of_mem S hcolS
+  have hspanξ : Section5.integerSpan S ξ := Section5.integerSpan_of_mem_pf54 S hξS
+  have hspanCol : Section5.integerSpan S (muColumn μ j) := Section5.integerSpan_of_mem_pf54 S hcolS
   have hne : ξ ≠ muColumn μ j := by
     intro hEq
     have hdegEq :
@@ -16656,7 +14997,7 @@ private theorem tauOne_xi_orthogonal_muColumn_of_hypothesis_10_4_supported_data_
             ξ (muColumn μ j) hspanξ hspanCol
     _ = 0 := h52c hξS hcolS hne
 
-private theorem scalarProduct_sigma_omega_omegaColumnSigma_eq_ite_of_section10FourSixNotationSupportedData_local
+public theorem scalarProduct_sigma_omega_omegaColumnSigma_eq_ite_of_section10FourSixNotationSupportedData_local
     {G : Type u}
     [Group G]
     [Finite G]
@@ -16749,12 +15090,12 @@ private theorem alphaChar_scalarProduct_muColumn_eq_one_of_hypothesis_10_4_suppo
   have hentry :
       Section1.scalarProduct M (μ i j) (muColumn μ j) = 1 := by
     simpa using
-      scalarProduct_mu_entry_muColumn_eq_ite_of_hypothesis_10_4_supported_data_local
+      scalarProduct_mu_entry_muColumn_eq_ite_of_hypothesis_10_4_supported_pairing
         h i j j
   have hbase :
       Section1.scalarProduct M (μ i j0) (muColumn μ j) = 0 := by
     simpa [hj.symm] using
-      scalarProduct_mu_entry_muColumn_eq_ite_of_hypothesis_10_4_supported_data_local
+      scalarProduct_mu_entry_muColumn_eq_ite_of_hypothesis_10_4_supported_pairing
         h i j0 j
   rcases hypothesis_10_4_a_of_hypothesis_10_4_supported_data h with
     ⟨h10, _hNotation, hξS, _hξIrr, hξDegree, hUniform⟩
@@ -16901,7 +15242,7 @@ private theorem alphaChar_mixed_scalarProduct_muColumn_transfer_obligation_suppo
       alphaChar_tau_formula_of_hypothesis_10_4_supported_source _h (i := i) hj
     have homega :
         Section1.scalarProduct G (σ (ω i j) - σ (ω i j0)) (τ₁ ξ) = 0 := by
-      rw [Section5.scalarProduct_sub_left]
+      rw [Section5.scalarProduct_sub_left_pf53]
       rw [sigma_omega_orthogonal_tauOne_xi_of_hypothesis_10_4_supported_data_local _h i j]
       rw [sigma_omega_orthogonal_tauOne_xi_of_hypothesis_10_4_supported_data_local _h i j0]
       simp
@@ -16940,7 +15281,7 @@ private theorem alphaChar_mixed_scalarProduct_muColumn_transfer_obligation_suppo
             rw [map_add, map_smul]
       _ = Section1.scalarProduct G (τ α) (τ₁ diff) +
             Section1.scalarProduct G (τ α) ((d : ℂ) • τ₁ ξ) := by
-            rw [Section5.scalarProduct_add_right]
+            rw [Section3.sp_add_right]
       _ = Section1.scalarProduct G (τ α) (τ diff) +
             (d : ℂ) * Section1.scalarProduct G (τ α) (τ₁ ξ) := by
             rw [hτdiff, Section1.scalarProduct_smul_right]
@@ -16956,7 +15297,7 @@ private theorem alphaChar_mixed_scalarProduct_muColumn_transfer_obligation_suppo
             rw [hcol_decomp]
       _ = Section1.scalarProduct M α diff +
             Section1.scalarProduct M α ((d : ℂ) • ξ) := by
-            rw [Section5.scalarProduct_add_right]
+            rw [Section3.sp_add_right]
       _ = Section1.scalarProduct M α diff +
             (d : ℂ) * Section1.scalarProduct M α ξ := by
             rw [Section1.scalarProduct_smul_right]
@@ -17281,7 +15622,7 @@ private theorem theorem_10_6_tildeA_lower_bound_obligation_supported_source
     exact_mod_cast hz_ne
   have hτz : τ₁ ξ g = (z : ℂ) := hvalue.trans hzsum
   rw [hτz]
-  exact one_le_normSq_intCast_of_ne_zero_pf105 z hz_neC
+  exact one_le_normSq_intCast_of_ne_zero z hz_neC
 
 private theorem theorem_10_8_counting_tildeA_supported_source
     {G : Type u}
@@ -17330,12 +15671,12 @@ private theorem theorem_10_8_counting_tildeA_supported_source
   rcases h10 with
     ⟨_hM, hType, _hFamily, _hW1M, _hW2M, _hW12M, _hDade,
       _h46base, _hNotation10, _h52⟩
-  have hTail := theorem_10_8_late_source_type_of_typeIIIIVVData hType
+  have hTail := theorem_10_7_late_source_type_of_typeIIIIVVData hType
   have hA1A : A1book ⊆ Abook :=
-    theorem_10_8_A1_subset_A_of_late_notation_8_10_source_data
+    theorem_10_7_A1_subset_A_of_late_notation_8_10_source_data
       hNotationSrcOuter hTail
   have hAA0 : Abook ⊆ A0book :=
-    theorem_10_8_A_subset_A0_of_notation_8_10_source_data hNotationSrcOuter
+    theorem_10_7_A_subset_A0_of_notation_8_10_source_data hNotationSrcOuter
   rcases Section8.exists_mixed_notation_8_14_source_data_of_theorem_8_13
       M MF Ms Abook A0book A1book (inferInstance : IsMinCE G)
       hNotationSrcOuter hA1A hAA0 with
@@ -17621,7 +15962,7 @@ private theorem theorem_10_8_counting_G1_support_bound_supported_source
       simpa [horder] using hpx
     have hxyHV : xy ∈ theorem_10_8_countingHVSupportSet SF V := by
       have hSrcII : Section8.typeIIDefinitionData Smax SF :=
-        Section8.theorem_8_8_typeII_to_source_public
+        Section8.theorem_8_8_typeII_to_source_of_canonical
           (G := G) hSmax hSF hTypeII
       have hTI :
           section16TISubsetWithNormalizer
@@ -17663,7 +16004,7 @@ private theorem theorem_10_8_counting_G1_support_bound_supported_source
           (Nat.card G : ℚ)) ≤
         ((Nat.card SF : ℚ) / (Nat.card Smax : ℚ)) := by
     have hSrcII : Section8.typeIIDefinitionData Smax SF :=
-      Section8.theorem_8_8_typeII_to_source_public
+      Section8.theorem_8_8_typeII_to_source_of_canonical
         (G := G) hSmax hSF hTypeII
     have hTI :
         section16TISubsetWithNormalizer
@@ -17912,8 +16253,8 @@ private theorem theorem_10_8_counting_ratio_half_supported_source
   have hUlower :
       2 * Nat.card W2 + 1 ≤ Nat.card U :=
     frobeniusJoin_kernel_card_ge_two_mul_complement_add_one
-      (typePDefinitionData_frobeniusJoinWithKernel hTypePAlign
-        (frobeniusJoin_complement_ne_bot hfrob))
+      (Section8.typePDefinitionData_frobeniusJoinWithKernel hTypePAlign
+        (CFSG.Section10.frobeniusJoin_complement_ne_bot hfrob))
   have hUseven : 7 ≤ Nat.card U := by
     have hW2three : 3 ≤ Nat.card W2 :=
       card_W2_ge_three_of_hypothesis_10_4_supported_data h104
@@ -18093,7 +16434,7 @@ private theorem theorem_10_7_hypothesis_9_5_pair_core_supported_source_data
   have h92 : Section9.hypothesis_9_2_statement Smax SF U W1S W2S (Nat.card W1S) :=
     theorem_10_7_hypothesis_9_2_pair_source_data
       _hSmax _hSF _hTypeII _hPData _hTypeP _hTypeIIToIV _hUcomm _hUnorm _hF
-  rcases Section9.theorem_9_4 Smax SF U W1S W2S (Nat.card W1S) h92 with
+  rcases Section9.theorem_9_4_source_core_sec9 Smax SF U W1S W2S (Nat.card W1S) h92 with
     ⟨H0, p, hpData⟩
   rcases theorem_10_7_kernelInducedFamily_tail_source_data h92 p hpData with
     ⟨S9, hKernel⟩
@@ -18103,7 +16444,7 @@ private theorem theorem_10_7_hypothesis_9_5_pair_core_supported_source_data
       _hSmax _hSF _hTypeII _hTypeP _hTypeIIToIV _hUcomm _hUnorm h92
       p hpData with
     ⟨C, hC⟩
-  rcases theorem_10_7_section8_fullData_dade_tail_source_data
+  rcases theorem_10_7_section8_fullData_dade_source_data
       _hSmax _hSF _hTypeII h92 hMs with
     ⟨d52, hDade⟩
   have hS9ne : S9.Nonempty :=
@@ -18123,7 +16464,7 @@ private theorem theorem_10_7_hypothesis_9_5_pair_core_supported_source_data
   rcases h52 with ⟨hsetup, R5, h52a, h52b, h52c, h52d, h52e⟩
   let Cprime : Subgroup G := (_root_.commutator C).map C.subtype
   have hCprime_le : Cprime ≤ C := by
-    simpa [Cprime] using theorem_10_7_commutator_map_subtype_le_self C
+    simpa [Cprime] using theorem_11_commutator_map_le C
   have hCprime_eq : Cprime = (_root_.commutator C).map C.subtype := rfl
   exact
     ⟨H0, C, Cprime, d52.tau, S9,
@@ -18415,7 +16756,7 @@ private theorem theorem_10_7_tauOne_xi_orthogonal_omegaRowSum_supported
     ext g
     simp
   rw [hright, Section1.scalarProduct_fintype_sum_right]
-  simp [tauOne_xi_orthogonal_sigma_omega_of_hypothesis_10_4_supported_data_local h]
+  simp [tauOne_xi_orthogonal_sigma_omega_of_hypothesis_10_4_supported_residual h]
 
 private theorem theorem_10_7_scalar_contradiction_from_partner_image_supported
     {G : Type u}
@@ -18477,8 +16818,8 @@ private theorem theorem_10_7_scalar_contradiction_from_partner_image_supported
         ((δ : ℂ) • (∑ i : I, σ (ω i s)) - (d : ℂ) • τ₁ ξ)
         (T4 (ν - χ)) = (δ : ℂ) * star (ε : ℂ) := by
     rw [map_sub, hT4ν]
-    rw [Section5.scalarProduct_sub_left, Section5.scalarProduct_sub_right,
-      Section5.scalarProduct_sub_right]
+    rw [Section5.scalarProduct_sub_left_pf53, Section5.scalarProduct_sub_right_pf53,
+      Section5.scalarProduct_sub_right_pf53]
     simp [Section1.scalarProduct_smul_left, Section1.scalarProduct_smul_right,
       hcolrow, hcolχ, hxirow, hτχ]
     ring
@@ -18528,23 +16869,6 @@ private theorem theorem_10_7_mf_eq_of_hypothesis_10_1_supported_and_notation_8_1
   rcases hType with ⟨_hVeq, _U, hP, _hCases⟩
   exact section16MFSubgroup_unique hNotation.2.1 hP.1
 
-public theorem theorem_10_7_supportedOn_derivedSubgroup_of_mem_hypothesis_10_1_supported_data
-    {G : Type u}
-    [Group G]
-    [Finite G]
-    {M MF W1 W2 : Subgroup G}
-    {V : Set G}
-    {S : Finset (Section1.ClassFunction M)}
-    {τ : Section1.ClassFunction M →ₗ[ℂ] Section1.ClassFunction G}
-    (h10 : hypothesis_10_1_supported_data M MF W1 W2 V S τ)
-    {χ : Section1.ClassFunction M}
-    (hχS : χ ∈ S) :
-    Section1.supportedOn χ ((derivedSubgroup M : Subgroup M) : Set M) := by
-  rcases h10 with
-    ⟨_hM, _hType, hS, _hW1, _hW2, _hW12, _hDade, _h46, _hNotation10, _h52⟩
-  rcases (hS χ).mp hχS with ⟨θ, _hθirr, _hθne, rfl⟩
-  exact inducedCF_supportedOn_subgroup (derivedSubgroup M) θ
-
 private theorem theorem_10_7_integerSpanOn_supportedOn_A1_preimage_of_hypothesis_10_4_supported_data
     {G : Type u}
     [Group G]
@@ -18590,7 +16914,7 @@ private theorem theorem_10_7_integerSpanOn_supportedOn_A1_preimage_of_hypothesis
       Section1.supportedOn α ((derivedSubgroup M : Subgroup M) : Set M) :=
     theorem_10_7_supportedOn_of_integerSpan_generators
       (fun χ hχ =>
-        theorem_10_7_supportedOn_derivedSubgroup_of_mem_hypothesis_10_1_supported_data
+        supportedOn_derivedSubgroup_of_mem_hypothesis_10_1_supported_data_local
           h10 hχ)
       hα.1
   have hPunct : Section1.supportedOn α Section5.puncturedSet := hα.2
@@ -18601,7 +16925,7 @@ private theorem theorem_10_7_integerSpanOn_supportedOn_A1_preimage_of_hypothesis
       simp [Section5.puncturedSet, hx1])
   by_cases hxD : x ∈ ((derivedSubgroup M : Subgroup M) : Set M)
   · have hxDsub : x ∈ (ambientDerivedSubgroup M).subgroupOf M := by
-      simpa [section12_ambientDerivedSubgroup_subgroupOf_eq] using hxD
+      simpa [section15_ambientDerived_subgroupOf_eq] using hxD
     have hxDG : (x : G) ∈ ambientDerivedSubgroup M := hxDsub
     have hxGne : (x : G) ≠ 1 := by
       intro hxG
@@ -18613,41 +16937,6 @@ private theorem theorem_10_7_integerSpanOn_supportedOn_A1_preimage_of_hypothesis
       simpa [Section8.section8SubgroupSetPreimage] using hxA1G
     exact False.elim (hxA1 hxA1pre)
   · exact (Section1.supportedOn_iff.mp hDerived) x hxD
-
-private theorem theorem_10_7_A_subset_A_of_late_notation_8_10_source_data_supported
-    {G : Type u}
-    [Group G]
-    [Finite G]
-    {M MF W1 W2 MsBook MsTilde : Subgroup G}
-    {V : Set G}
-    {S : Finset (Section1.ClassFunction M)}
-    {τ : Section1.ClassFunction M →ₗ[ℂ] Section1.ClassFunction G}
-    {Abook A0book A1book Atilde A0tilde A1tilde : Set G}
-    (h10 : hypothesis_10_1_supported_data M MF W1 W2 V S τ)
-    (hBook :
-      Section8.notation_8_10_source_data M MF MsBook Abook A0book A1book)
-    (hTilde :
-      Section8.notation_8_10_source_data M MF MsTilde Atilde A0tilde A1tilde) :
-    Abook ⊆ Atilde := by
-  have hTail := theorem_10_7_late_source_type_of_hypothesis_10_1_supported_data h10
-  have hBookA :
-      Abook = A1book :=
-    theorem_10_7_A_eq_A1_of_late_notation_8_10_source_data hBook hTail
-  have hTildeA :
-      Atilde = A1tilde :=
-    theorem_10_7_A_eq_A1_of_late_notation_8_10_source_data hTilde hTail
-  have hBookA1 :
-      A1book = section16NonidentityElements (ambientDerivedSubgroup M : Set G) :=
-    theorem_10_7_A1_eq_derived_nonidentity_of_late_notation_8_10_source_data
-      hBook hTail
-  have hTildeA1 :
-      A1tilde = section16NonidentityElements (ambientDerivedSubgroup M : Set G) :=
-    theorem_10_7_A1_eq_derived_nonidentity_of_late_notation_8_10_source_data
-      hTilde hTail
-  intro x hx
-  rw [hTildeA, hTildeA1]
-  rw [hBookA, hBookA1] at hx
-  exact hx
 
 private theorem theorem_10_7_selectedDadeComplement_mem_D_of_not_centralizer_le_supported
     {G : Type u}
@@ -18673,7 +16962,7 @@ private theorem theorem_10_7_selectedDadeComplement_mem_D_of_not_centralizer_le_
     a ∈ D := by
   have hAbookAtilde :
       Abook ⊆ Atilde :=
-    theorem_10_7_A_subset_A_of_late_notation_8_10_source_data_supported
+    theorem_10_8_A_subset_A_of_late_notation_8_10_source_data_supported
       h10 hBook hTilde
   have hNotLe :
       ¬ Subgroup.centralizer ({a} : Set G) ≤ M := hCentM
@@ -18710,7 +16999,7 @@ private theorem theorem_10_7_selectedDadeComplement_le_tildeR_source_supported
   have hAbookA0book : Abook ⊆ A0book :=
     theorem_10_7_A_subset_A0_of_notation_8_10_source_data hBook
   have hAbookAtilde : Abook ⊆ Atilde :=
-    theorem_10_7_A_subset_A_of_late_notation_8_10_source_data_supported
+    theorem_10_8_A_subset_A_of_late_notation_8_10_source_data_supported
       h10 hBook hTilde
   have h14Data := h14
   rcases h14 with
@@ -18788,7 +17077,7 @@ private theorem theorem_10_7_selectedDadeComplement_le_tildeR_on_late_A1_support
   have hA1TildeAtilde : A1tilde ⊆ Atilde :=
     theorem_10_7_A1_subset_A_of_late_notation_8_10_source_data hTilde hTail
   have hAtildeAbook : Atilde ⊆ Abook :=
-    theorem_10_7_A_subset_A_of_late_notation_8_10_source_data_supported
+    theorem_10_8_A_subset_A_of_late_notation_8_10_source_data_supported
       h10 hTilde hBook
   have hHleBook :
       ∀ a : G, a ∈ Abook → H_A0 a ≤ R a :=
@@ -18874,7 +17163,7 @@ private theorem theorem_10_7_support_orthogonality_supported_source_data
     rcases hConj with ⟨g, _hg, hSmax_eq⟩
     subst Smax
     have hSrcIIConj : Section8.typeIIDefinitionData (M.conjBy g) SF :=
-      Section8.theorem_8_8_typeII_to_source_public
+      Section8.theorem_8_8_typeII_to_source_of_canonical
         (G := G) _hSmax _hSF _hTypeII
     have hSrcII : Section8.typeIIDefinitionData M MF :=
       Section8.theorem_8_18_typeIIDefinitionData_conj_back
@@ -18942,7 +17231,7 @@ private theorem theorem_10_7_support_orthogonality_supported_source_data
       h14M hH_A0_le_RM
   have hαClass : Section1.IsClassFunction α := by
     rcases hα.1 with ⟨v, rfl⟩
-    refine theorem_10_7_isClassFunction_evalCoeff
+    refine Section6.theorem_6_8_isClassFunction_evalCoeff
       (fun X : S => (X : Section1.ClassFunction M)) ?_ v
     intro X
     rcases hHyp10 with
@@ -19216,7 +17505,7 @@ private theorem theorem_10_7_typeP_pair_witness_reverse_supported_source_data
     · rcases section16_exists_mfSubgroup (G := G) N with ⟨NF, hNF⟩
       exact Or.inr <| Or.inr <|
         ⟨NF, hNF,
-          Section8.theorem_8_8_typeI_to_source_public
+          Section8.theorem_8_8_typeI_to_source
             (G := G) hN hNF (section16_typeI_of_not_MFamilyP (G := G) hN hNF hNP)⟩
   have hcase :
       Section8.theorem_8_8_source_case_b_data Wcase W1 W2 M Mstar MF SF := by
@@ -19317,7 +17606,7 @@ private theorem theorem_10_7_typeP_partner_cyclicTI_selected_pair_xdefW_supporte
       congrArg (fun H : Subgroup G => H.conjBy gPair) hW2Sback.symm
     calc
       W2S = (W2S.conjBy gPair⁻¹).conjBy gPair :=
-        (section11_conjBy_inv' (G := G) W2S gPair).symm
+        (Subgroup.conjBy_inv' (G := G) W2S gPair).symm
       _ = W1.conjBy gPair := hconj
   exact ⟨hW1S, hW2S⟩
 
@@ -19526,7 +17815,7 @@ private theorem theorem_10_7_typeP_partner_cyclicTI_selected_row_alignment_suppo
     rcases hConj with ⟨g, _hg, hSmax_eq⟩
     subst Smax
     have hSrcIIConj : Section8.typeIIDefinitionData (M.conjBy g) SF :=
-      Section8.theorem_8_8_typeII_to_source_public
+      Section8.theorem_8_8_typeII_to_source_of_canonical
         (G := G) _hSmax _hSF _hTypeII
     have hSrcII : Section8.typeIIDefinitionData M MF :=
       Section8.theorem_8_18_typeIIDefinitionData_conj_back
@@ -19566,7 +17855,7 @@ private theorem theorem_10_7_typeP_partner_cyclicTI_selected_row_alignment_suppo
     let gPair : G := g0 * (dPair : G)
     have hdSpair : (dPair : G) ∈ Spair := dPair.property
     have hSpair_d : Spair.conjBy (dPair : G) = Spair :=
-      section11_conjBy_eq_of_mem_normalizer (G := G)
+      conjBy_eq_of_mem_normalizer_local (G := G)
         ((Subgroup.le_normalizer : Spair ≤ Subgroup.normalizer (Spair : Set G))
           hdSpair)
     have hSmax_eq : Smax = Spair.conjBy gPair := by
@@ -19574,30 +17863,30 @@ private theorem theorem_10_7_typeP_partner_cyclicTI_selected_row_alignment_suppo
         Smax = Spair.conjBy g0 := hSmax_eq_Spair0
         _ = (Spair.conjBy (dPair : G)).conjBy g0 := by rw [hSpair_d]
         _ = Spair.conjBy (g0 * (dPair : G)) :=
-          section11_conjBy_conjBy (G := G) Spair (dPair : G) g0
+          Subgroup.conjBy_conjBy (G := G) Spair (dPair : G) g0
     have hSFpair_norm : Spair ≤ Subgroup.normalizer (SFpair : Set G) := by
       rcases hSFpair.1 with ⟨hSFpair_le, hSFpair_normal, _hSFpair_nil,
         _hSFpair_hall⟩
       exact (Subgroup.normal_subgroupOf_iff_le_normalizer hSFpair_le).1
         hSFpair_normal
     have hSFpair_d : SFpair.conjBy (dPair : G) = SFpair :=
-      section11_conjBy_eq_of_mem_normalizer (G := G)
+      conjBy_eq_of_mem_normalizer_local (G := G)
         (hSFpair_norm hdSpair)
     have hSF_eq : SF = SFpair.conjBy gPair := by
       calc
         SF = SFpair.conjBy g0 := hSF_eq0
         _ = (SFpair.conjBy (dPair : G)).conjBy g0 := by rw [hSFpair_d]
         _ = SFpair.conjBy (g0 * (dPair : G)) :=
-          section11_conjBy_conjBy (G := G) SFpair (dPair : G) g0
+          Subgroup.conjBy_conjBy (G := G) SFpair (dPair : G) g0
     have hW1S_eq : W1S = W2.conjBy gPair := by
       have hconj :=
         congrArg (fun H : Subgroup G => H.conjBy g0) hW1back
       calc
         W1S = (W1S.conjBy g0⁻¹).conjBy g0 :=
-          (section11_conjBy_inv' (G := G) W1S g0).symm
+          (Subgroup.conjBy_inv' (G := G) W1S g0).symm
         _ = (W2.conjBy (dPair : G)).conjBy g0 := hconj
         _ = W2.conjBy (g0 * (dPair : G)) :=
-          section11_conjBy_conjBy (G := G) W2 (dPair : G) g0
+          Subgroup.conjBy_conjBy (G := G) W2 (dPair : G) g0
     exact ⟨Wcase, Spair, Tpair, SFpair, TFpair, Upair, U1pair, U0pair,
       gPair, hcasePairFull, hTypeIIPair, hTypePPair, hTypeIIToIVPair,
       hUcommPair, hUnormPair, hFPair, hSmax_eq, hSF_eq, hW1S_eq⟩
@@ -19652,7 +17941,7 @@ private theorem theorem_10_7_sigma_omega_signed_of_hypothesis_10_4_supported_dat
             hIso10 _ _ (hω10.is_class i j) (hω10.is_class i j)
       _ = 1 := by
         simpa using hω10.orthonormal (i, j) (i, j)
-  exact Section5.signed_irreducible_of_virtual_norm_one_pf59 hvirtG hself
+  exact Section3.signed_irreducible_of_virtual_norm_one_pf39 hvirtG hself
 
 private theorem theorem_10_7_typeP_partner_cyclicTI_selected_row_sigma_source_restrict_nonprincipal_supported_source_data
     {G : Type u}
@@ -19853,7 +18142,7 @@ private theorem theorem_10_7_typeP_partner_cyclicTI_selected_row_sigma_transport
       _ = Section1.scalarProduct W (ω i j) (ω i j) :=
           Section6.theorem_6_8_scalarProduct_transportClassFunction e (ω i j) (ω i j)
       _ = 1 := hselfW
-  exact Section5.signed_irreducible_of_virtual_norm_one_pf59 hImageVirt hself
+  exact Section3.signed_irreducible_of_virtual_norm_one_pf39 hImageVirt hself
 
 private theorem theorem_10_7_typeP_partner_cyclicTI_selected_row_sigma_selected_restrict_supported
     {G : Type u}
@@ -19975,7 +18264,7 @@ private theorem theorem_10_7_typeP_partner_cyclicTI_selected_row_sigma_selected_
           (W1.subgroupOf M) (W2.subgroupOf M) W hz)
           (by simpa [Subgroup.mem_subgroupOf] using hW1)
   have hagree :=
-    Section8.section8Hypothesis52FullData_sigma_agrees_on_cyclicTI_source_data
+    Section8.section8Hypothesis52FullData.sigma_agrees_cyclicTI
       d52 (Section6.theorem_6_8_transportClassFunction e (ω i j)) hclass zS hzlocal
   have harg :
       e.symm
@@ -20911,7 +19200,7 @@ private theorem theorem_10_7_typeP_partner_tauOne_orthogonality_supported_source
     Section1.isIrreducibleCharacterOnGroup_conjugateCharacter _hχ_irreducible
   have hExt := extensionInterfaces_of_hypothesis_10_4_supported_data _h104
   have hτξSigned : Section3.IsSignedIrreducibleCharacter (τ₁ ξ) :=
-    Section5.signed_irreducible_of_virtual_norm_one_pf59
+    Section3.signed_irreducible_of_virtual_norm_one_pf39
       (tauOne_xi_isVirtualCharacter_of_hypothesis_10_4_supported_data _h104)
       (tauOne_xi_scalarProduct_self_of_hypothesis_10_4_supported_data _h104)
   have hτξbarVirt :
@@ -20930,7 +19219,7 @@ private theorem theorem_10_7_typeP_partner_tauOne_orthogonality_supported_source
       _ = 1 := scalarProduct_irreducible_self hξbarIrr
   have hτξbarSigned :
       Section3.IsSignedIrreducibleCharacter (τ₁ (Section1.conjugateCharacter ξ)) :=
-    Section5.signed_irreducible_of_virtual_norm_one_pf59 hτξbarVirt hτξbarSelf
+    Section3.signed_irreducible_of_virtual_norm_one_pf39 hτξbarVirt hτξbarSelf
   have hTχVirt : Theory.Character.IsVirtualCharacter (T4 χ) :=
     _hT4Virt χ (Section5.integerSpan_of_mem S4 hχS4)
   have hTχSelf : Section1.scalarProduct G (T4 χ) (T4 χ) = 1 := by
@@ -20941,7 +19230,7 @@ private theorem theorem_10_7_typeP_partner_tauOne_orthogonality_supported_source
           (Section5.integerSpan_of_mem S4 hχS4)
       _ = 1 := scalarProduct_irreducible_self _hχ_irreducible
   have hTχSigned : Section3.IsSignedIrreducibleCharacter (T4 χ) :=
-    Section5.signed_irreducible_of_virtual_norm_one_pf59 hTχVirt hTχSelf
+    Section3.signed_irreducible_of_virtual_norm_one_pf39 hTχVirt hTχSelf
   have hTχbarVirt :
       Theory.Character.IsVirtualCharacter (T4 (Section1.conjugateCharacter χ)) :=
     _hT4Virt (Section1.conjugateCharacter χ)
@@ -20960,7 +19249,7 @@ private theorem theorem_10_7_typeP_partner_tauOne_orthogonality_supported_source
       _ = 1 := scalarProduct_irreducible_self hχbarIrr
   have hTχbarSigned :
       Section3.IsSignedIrreducibleCharacter (T4 (Section1.conjugateCharacter χ)) :=
-    Section5.signed_irreducible_of_virtual_norm_one_pf59 hTχbarVirt hTχbarSelf
+    Section3.signed_irreducible_of_virtual_norm_one_pf39 hTχbarVirt hTχbarSelf
   have hτPair :
       Section1.scalarProduct G (τ₁ ξ) (τ₁ (Section1.conjugateCharacter ξ)) = 0 := by
     calc
@@ -21608,7 +19897,7 @@ private theorem theorem_10_8_counting_selectedTypeP_pair_witness_reverse_support
     · rcases section16_exists_mfSubgroup (G := G) N with ⟨NF, hNF⟩
       exact Or.inr <| Or.inr <|
         ⟨NF, hNF,
-          Section8.theorem_8_8_typeI_to_source_public
+          Section8.theorem_8_8_typeI_to_source
             (G := G) hN hNF (section16_typeI_of_not_MFamilyP (G := G) hN hNF hNP)⟩
   have hcase :
       Section8.theorem_8_8_source_case_b_data Wcase W1 W2 M Mstar MF SF := by
@@ -21999,7 +20288,7 @@ public theorem alphaChar_CFOn_source_A0book_of_supported
         (W1src.subgroupOf M)
         (W2src.subgroupOf M)
         ((W1src ⊔ W2src).subgroupOf M) :=
-    Section8.theorem_8_15_hypothesis_4_2_of_typeP
+    Section8.theorem_8_15_hypothesis42_core
       (by infer_instance) hPsrc
   rcases theorem_10_7_typeP_outer_complements_conj_source_data hP hPsrc with
     ⟨c, hW1src⟩
@@ -22052,7 +20341,7 @@ public theorem alphaChar_CFOn_source_A0book_of_supported
     have hμClass : ∀ r k, Section1.IsClassFunction (μ r k) := fun r k =>
       Section1.isVirtualCharacter_isClassFunction
         (Section3.isVirtualCharacter_of_irreducibleCharacterOnGroup
-          (theorem_10_3_mu_entry_irreducible_supported hnotationAll r k))
+          (muEntry_irreducible_of_section10FourSixNotationSupportedData hnotationAll r k))
     have hζClass : Section1.IsClassFunction ζ :=
       Section1.isVirtualCharacter_isClassFunction
         (Section3.isVirtualCharacter_of_irreducibleCharacterOnGroup hζIrr)
@@ -22107,7 +20396,7 @@ public theorem alphaChar_CFOn_source_A0book_of_supported
       rw [hLateSets'.2, hLateSets'.1]
       have hxDerivedAmbient : (x : G) ∈ ambientDerivedSubgroup M := by
         have hxSub : x ∈ (ambientDerivedSubgroup M).subgroupOf M := by
-          simpa [section12_ambientDerivedSubgroup_subgroupOf_eq] using hxDerived
+          simpa [section15_ambientDerived_subgroupOf_eq] using hxDerived
         exact hxSub
       exact ⟨hxDerivedAmbient, by
         intro hxG
@@ -22216,7 +20505,7 @@ public theorem theorem_10_9_baseColumnMinusXi_CFOn_A0book_of_supported
       Section8.typeIIIDefinitionData M MF ∨
         Section8.typeIVDefinitionData M MF ∨
           Section8.typeVDefinitionData M MF :=
-    theorem_10_8_late_source_type_of_typeIIIIVVData hType
+    theorem_10_7_late_source_type_of_typeIIIIVVData hType
   have hA_eq_A1 :
       Abook = A1book :=
     theorem_10_7_A_eq_A1_of_late_notation_8_10_source_data
@@ -22233,7 +20522,7 @@ public theorem theorem_10_9_baseColumnMinusXi_CFOn_A0book_of_supported
         Section8.section8SubgroupSetPreimage M A0book := by
     intro x hx
     have hxDsub : x ∈ (ambientDerivedSubgroup M).subgroupOf M := by
-      simpa [section12_ambientDerivedSubgroup_subgroupOf_eq] using hx.1
+      simpa [section15_ambientDerived_subgroupOf_eq] using hx.1
     have hxDG : (x : G) ∈ ambientDerivedSubgroup M := hxDsub
     have hxGne : (x : G) ≠ 1 := by
       intro hxG
@@ -22361,7 +20650,7 @@ public theorem derivedInducedFamily_sub_CFon_A0book_of_supported
       Section8.typeIIIDefinitionData M MF ∨
         Section8.typeIVDefinitionData M MF ∨
           Section8.typeVDefinitionData M MF :=
-    theorem_10_8_late_source_type_of_typeIIIIVVData hType
+    theorem_10_7_late_source_type_of_typeIIIIVVData hType
   have hA_eq_A1 : Abook = A1book :=
     theorem_10_7_A_eq_A1_of_late_notation_8_10_source_data
       hNotationOuter hTail
@@ -22377,7 +20666,7 @@ public theorem derivedInducedFamily_sub_CFon_A0book_of_supported
         Section8.section8SubgroupSetPreimage M A0book := by
     intro x hx
     have hxDsub : x ∈ (ambientDerivedSubgroup M).subgroupOf M := by
-      simpa [section12_ambientDerivedSubgroup_subgroupOf_eq] using hx.1
+      simpa [section15_ambientDerived_subgroupOf_eq] using hx.1
     have hxDG : (x : G) ∈ ambientDerivedSubgroup M := hxDsub
     have hxGne : (x : G) ≠ 1 := by
       intro hxG
@@ -22500,7 +20789,7 @@ public theorem theorem_10_9_mu_entry_muColumn_supported
             · subst p
               simpa using scalarProduct_irreducible_self (hirr i j)
             · simpa [hpi] using
-                scalarProduct_irreducible_ne (hirr i j) (hirr p j)
+                Section1.scalarProduct_irreducibleCharacter_eq_zero_of_ne (hirr i j) (hirr p j)
                   (hdistinct (i, j) (p, j) (by
                     intro hEq
                     exact hpi (congrArg Prod.fst hEq).symm))
@@ -22512,7 +20801,7 @@ public theorem theorem_10_9_mu_entry_muColumn_supported
             refine Finset.sum_congr rfl ?_
             intro p _hp
             simpa using
-              scalarProduct_irreducible_ne (hirr i j) (hirr p k)
+              Section1.scalarProduct_irreducibleCharacter_eq_zero_of_ne (hirr i j) (hirr p k)
                 (hdistinct (i, j) (p, k) (by
                   intro hEq
                   exact hjk (congrArg Prod.snd hEq)))
@@ -22615,7 +20904,7 @@ private theorem theorem_10_9_xi_principal_scalarProduct_eq_zero_supported
     have hcardEq : Nat.card W1 = 1 := by
       exact_mod_cast hcardEqC
     exact (ne_of_gt hW1gt) hcardEq
-  exact scalarProduct_irreducible_ne hξIrr
+  exact Section1.scalarProduct_irreducibleCharacter_eq_zero_of_ne hξIrr
     (Section3.principalCharacter_isIrreducibleCharacterOnGroup (G := M)) hξ_ne
 
 private theorem theorem_10_9_source_principal_coefficient_supported
@@ -22648,7 +20937,7 @@ private theorem theorem_10_9_source_principal_coefficient_supported
     (hξIrr : Section1.IsIrreducibleCharacterOnGroup ξ)
     (hξDegree : Section1.degree ξ = (Nat.card W1 : ℂ)) :
     Section1.scalarProduct M (μ0 - ξ) (Section1.principalCharacter M) = 1 := by
-  rw [hμ0, Section5.scalarProduct_sub_left]
+  rw [hμ0, Section5.scalarProduct_sub_left_pf53]
   rw [theorem_10_9_muColumn_base_principal_scalarProduct_supported hnotation,
     theorem_10_9_xi_principal_scalarProduct_eq_zero_supported h10 hξIrr hξDegree]
   norm_num
@@ -23010,7 +21299,7 @@ private theorem theorem_10_10_3_tauOne_sOne_scalarProduct_eq_ite
   · have hχirr : Section1.IsIrreducibleCharacterOnGroup χ := (hS1irr χ hχ).1
     have hηirr : Section1.IsIrreducibleCharacterOnGroup η := (hS1irr η hη).1
     rw [hiso]
-    simp [hχη, scalarProduct_irreducible_ne hχirr hηirr hχη]
+    simp [hχη, Section1.scalarProduct_irreducibleCharacter_eq_zero_of_ne hχirr hηirr hχη]
 
 private theorem theorem_10_10_3_tauOne_sOne_sum_scalarProduct
     {G : Type u}
@@ -23124,30 +21413,6 @@ private theorem theorem_10_10_3_tauOne_sOne_sum_scalarProduct_self
           simp
 
 
-private theorem isVirtualCharacter_intCast_smul_sec10
-    {G : Type u}
-    [Group G]
-    [Finite G]
-    {χ : Section1.ClassFunction G}
-    (n : ℤ)
-    (hχ : Theory.Character.IsVirtualCharacter χ) :
-    Theory.Character.IsVirtualCharacter ((n : ℂ) • χ) := by
-  classical
-  rcases hχ with ⟨r, m, k, ρ, rfl⟩
-  refine ⟨r, fun i => n * m i, k, ρ, ?_⟩
-  ext g
-  simp [Theory.Character.virtualCharacterOfRepresentations, Finset.mul_sum, mul_assoc]
-
-private theorem isVirtualCharacter_natCast_smul_sec10
-    {G : Type u}
-    [Group G]
-    [Finite G]
-    {χ : Section1.ClassFunction G}
-    (n : ℕ)
-    (hχ : Theory.Character.IsVirtualCharacter χ) :
-    Theory.Character.IsVirtualCharacter ((n : ℂ) • χ) := by
-  simpa using isVirtualCharacter_intCast_smul_sec10 (G := G) (χ := χ) (n : ℤ) hχ
-
 private theorem theorem_10_10_3_tauOne_sOne_isVirtualCharacter
     {G : Type u}
     [Group G]
@@ -23205,77 +21470,14 @@ private theorem theorem_10_10_3_tauOne_projection_cfNormSq
           ((a : ℂ) • T - (n : ℂ) • τ₁ ζ)) =
       (S₁.card : ℝ) * (a : ℝ) ^ 2 -
         2 * (a : ℝ) * (n : ℝ) + (n : ℝ) ^ 2
-  rw [Section5.scalarProduct_sub_left, Section5.scalarProduct_sub_right,
-    Section5.scalarProduct_sub_right]
+  rw [Section5.scalarProduct_sub_left_pf53, Section5.scalarProduct_sub_right_pf53,
+    Section5.scalarProduct_sub_right_pf53]
   repeat rw [Section1.scalarProduct_smul_left]
   repeat rw [Section1.scalarProduct_smul_right]
   rw [hTT, hTζ, hζT, hζζ]
   simp [pow_two, mul_assoc, mul_left_comm, mul_comm]
   ring
 
-
-private theorem classFunction_eq_of_norm_eq_and_sub_orthogonal
-    {G : Type u} [Group G] [Finite G]
-    {Y Z : Section1.ClassFunction G}
-    (hYnorm : Section5.cfNormSq Y = Section5.cfNormSq Z)
-    (hYZ : Section1.scalarProduct G (Y - Z) Z = 0)
-    (hZY : Section1.scalarProduct G Z (Y - Z) = 0) :
-    Y = Z := by
-  let R : Section1.ClassFunction G := Y - Z
-  have hRZ : Section1.scalarProduct G R Z = 0 := by
-    dsimp [R]
-    exact hYZ
-  have hZR : Section1.scalarProduct G Z R = 0 := by
-    dsimp [R]
-    exact hZY
-  have hdecomp : Y = R + Z := by
-    dsimp [R]
-    ext g
-    simp [Pi.sub_apply, Pi.add_apply]
-  have hnorm :
-      Section5.cfNormSq Y = Section5.cfNormSq R + Section5.cfNormSq Z := by
-    rw [hdecomp]
-    exact Section5.cfNormSq_add_eq_add_of_orthogonal hRZ hZR
-  have hRnorm : Section5.cfNormSq R = 0 := by
-    have hRnonneg : 0 ≤ Section5.cfNormSq R := Section5.cfNormSq_nonneg R
-    nlinarith
-  have hRzero : R = 0 := Section5.cfNormSq_eq_zero hRnorm
-  change Y - Z = 0 at hRzero
-  exact sub_eq_zero.mp hRzero
-
-private theorem classFunction_eq_signed_sub_of_norm_two_and_residual_orthogonal
-    {G : Type u} [Group G] [Finite G]
-    {Y φ ψ : Section1.ClassFunction G}
-    {δ : ℤ}
-    (hδnorm : Complex.normSq (δ : ℂ) = 1)
-    (hφφ : Section1.scalarProduct G φ φ = 1)
-    (hψψ : Section1.scalarProduct G ψ ψ = 1)
-    (hφψ : Section1.scalarProduct G φ ψ = 0)
-    (hψφ : Section1.scalarProduct G ψ φ = 0)
-    (hYnorm : Section5.cfNormSq Y = 2)
-    (hRφ : Section1.scalarProduct G (Y - (δ : ℂ) • (φ - ψ)) φ = 0)
-    (hRψ : Section1.scalarProduct G (Y - (δ : ℂ) • (φ - ψ)) ψ = 0) :
-    Y = (δ : ℂ) • (φ - ψ) := by
-  let Z : Section1.ClassFunction G := (δ : ℂ) • (φ - ψ)
-  have hdiffnorm : Section5.cfNormSq (φ - ψ) = 2 := by
-    unfold Section5.cfNormSq
-    rw [Section5.scalarProduct_sub_left, Section5.scalarProduct_sub_right,
-      Section5.scalarProduct_sub_right]
-    rw [hφφ, hφψ, hψφ, hψψ]
-    norm_num
-  have hZnorm : Section5.cfNormSq Z = 2 := by
-    dsimp [Z]
-    rw [Section5.cfNormSq_smul, hdiffnorm, hδnorm]
-    norm_num
-  have hRZ : Section1.scalarProduct G (Y - Z) Z = 0 := by
-    dsimp [Z]
-    rw [Section1.scalarProduct_smul_right, Section5.scalarProduct_sub_right]
-    rw [hRφ, hRψ]
-    simp
-  have hZR : Section1.scalarProduct G Z (Y - Z) = 0 := by
-    simpa [Section1.scalarProduct_star_swap] using congrArg star hRZ
-  exact classFunction_eq_of_norm_eq_and_sub_orthogonal
-    (Y := Y) (Z := Z) (by rw [hYnorm, hZnorm]) hRZ hZR
 
 
 private theorem theorem_10_10_3_tauOne_sOne_orthogonal_sigma_omega_supported
@@ -23419,51 +21621,6 @@ private theorem theorem_10_10_3_tauOne_sOne_orthogonal_sigma_omega_supported
     exact Finset.mem_image.mpr ⟨(i, j), by simp, rfl⟩
   exact scalarProduct_subsetSum_left_eq_zero_of_orthogonalFinsets hsubset horth homega
 
-private theorem one_le_normSq_intCast_of_ne_zero
-    (z : ℤ) (hz : (z : ℂ) ≠ 0) :
-    (1 : ℝ) ≤ Complex.normSq (z : ℂ) := by
-  have hz0 : z ≠ 0 := by
-    intro hz0
-    apply hz
-    simp [hz0]
-  have hzz : (1 : ℤ) ≤ z * z := by
-    have hpos : 0 < z * z := (mul_self_pos).2 hz0
-    omega
-  have hreal : (1 : ℝ) ≤ (z : ℝ) * (z : ℝ) := by
-    exact_mod_cast hzz
-  simpa [Complex.normSq, pow_two] using hreal
-
-private theorem cfNormSq_weightedFamilySum_orthonormal_eq_sum_normSq
-    {G ι : Type*} [Group G] [Finite G] [Finite ι] [DecidableEq ι]
-    (w : ι → ℂ) (χ : ι → Section1.ClassFunction G)
-    (horth : ∀ i j : ι,
-      Section1.scalarProduct G (χ i) (χ j) = if i = j then 1 else 0) :
-    Section5.cfNormSq (Section1.weightedFamilySum w χ) =
-      ∑ i : ι, Complex.normSq (w i) := by
-  classical
-  have hself :
-      Section1.scalarProduct G (Section1.weightedFamilySum w χ)
-          (Section1.weightedFamilySum w χ) =
-        ∑ i : ι, star (w i) * w i := by
-    calc
-      Section1.scalarProduct G (Section1.weightedFamilySum w χ)
-          (Section1.weightedFamilySum w χ)
-          = ∑ i : ι, star (w i) *
-              Section1.scalarProduct G (Section1.weightedFamilySum w χ) (χ i) := by
-            rw [Section1.scalarProduct_weightedFamilySum_right]
-      _ = ∑ i : ι, star (w i) * w i := by
-            refine Finset.sum_congr rfl ?_
-            intro i _hi
-            rw [Section1.scalarProduct_weightedFamilySum_left_orthonormal w χ horth i]
-  unfold Section5.cfNormSq
-  rw [hself, Complex.re_sum]
-  refine Finset.sum_congr rfl ?_
-  intro i _hi
-  have hnorm : star (w i) * w i = ((Complex.normSq (w i) : ℝ) : ℂ) := by
-    simp [Complex.normSq_eq_conj_mul_self]
-  rw [hnorm]
-  simp
-
 
 private theorem finite_orthonormal_virtual_coeff_support_card_le_two
     {G ι : Type*} [Group G] [Finite G] [Finite ι] [DecidableEq ι]
@@ -23490,7 +21647,7 @@ private theorem finite_orthonormal_virtual_coeff_support_card_le_two
   have hRχ : ∀ i : ι, Section1.scalarProduct G R (χ i) = 0 := by
     intro i
     dsimp [R]
-    rw [Section5.scalarProduct_sub_left, hPχ i]
+    rw [Section5.scalarProduct_sub_left_pf53, hPχ i]
     dsimp [w]
     by_cases hzero : Section1.scalarProduct G Y (χ i) = 0
     · simp [hzero]
@@ -23519,7 +21676,7 @@ private theorem finite_orthonormal_virtual_coeff_support_card_le_two
   have hPnorm :
       Section5.cfNormSq P = ∑ i : ι, Complex.normSq (w i) := by
     dsimp [P]
-    exact cfNormSq_weightedFamilySum_orthonormal_eq_sum_normSq w χ horth
+    exact Section6.theorem_6_8_cfNormSq_weightedFamilySum_orthonormal_eq_sum_normSq w χ horth
   have hterms : ∀ i ∈ nz, (1 : ℝ) ≤ Complex.normSq (w i) := by
     intro i hi
     have hi_ne : Section1.scalarProduct G Y (χ i) ≠ 0 := by
@@ -23527,7 +21684,7 @@ private theorem finite_orthonormal_virtual_coeff_support_card_le_two
         Finset.univ.filter
           (fun i : ι => Section1.scalarProduct G Y (χ i) ≠ 0) at hi
       exact (Finset.mem_filter.mp hi).2
-    rcases Section3.scalarProduct_isVirtualCharacter_eq_int
+    rcases Section2.scalarProduct_isVirtualCharacter_eq_int
         hYvirt (hχvirt i) with
       ⟨z, hz⟩
     have hz_ne : (z : ℂ) ≠ 0 := by
@@ -23560,56 +21717,6 @@ private theorem finite_orthonormal_virtual_coeff_support_card_le_two
     rw [Fintype.card_subtype]
   simpa [hcard_eq]
 
-
-private theorem exists_two_ne_of_card_ge_three
-    {I : Type*} [Fintype I] [DecidableEq I]
-    (i0 : I) (hI3 : 3 ≤ Fintype.card I) :
-    ∃ i1 i2 : I, i1 ≠ i0 ∧ i2 ≠ i0 ∧ i2 ≠ i1 := by
-  classical
-  let rows : Finset I := Finset.univ.erase i0
-  have hrows_card : rows.card = Fintype.card I - 1 := by
-    dsimp [rows]
-    rw [Finset.card_erase_of_mem (by simp : i0 ∈ (Finset.univ : Finset I))]
-    simp
-  have hrows_two : 2 ≤ rows.card := by
-    rw [hrows_card]
-    omega
-  have hrows_pos : 0 < rows.card := by omega
-  rcases Finset.card_pos.mp hrows_pos with ⟨i1, hi1rows⟩
-  let rows' : Finset I := rows.erase i1
-  have hrows'_card : rows'.card = rows.card - 1 := by
-    dsimp [rows']
-    exact Finset.card_erase_of_mem hi1rows
-  have hrows'_pos : 0 < rows'.card := by
-    rw [hrows'_card]
-    omega
-  rcases Finset.card_pos.mp hrows'_pos with ⟨i2, hi2rows'⟩
-  have hi1_ne : i1 ≠ i0 := (Finset.mem_erase.mp hi1rows).1
-  have hi2_ne_i1 : i2 ≠ i1 := (Finset.mem_erase.mp hi2rows').1
-  have hi2rows : i2 ∈ rows := (Finset.mem_erase.mp hi2rows').2
-  have hi2_ne_i0 : i2 ≠ i0 := (Finset.mem_erase.mp hi2rows).1
-  exact ⟨i1, i2, hi1_ne, hi2_ne_i0, hi2_ne_i1⟩
-
-private theorem three_le_coefficientNonzeroCount_of_three_nonzero_cells
-    {I J : Type*} [Fintype I] [Fintype J] [DecidableEq I] [DecidableEq J]
-    (a : I → J → ℂ) (p q r : I × J)
-    (hpq : p ≠ q) (hpr : p ≠ r) (hqr : q ≠ r)
-    (hp : a p.1 p.2 ≠ 0) (hq : a q.1 q.2 ≠ 0)
-    (hr : a r.1 r.2 ≠ 0) :
-    3 ≤ Section3.coefficientNonzeroCount a := by
-  classical
-  let s : Finset (I × J) := {p, q, r}
-  have hs : ∀ x ∈ s, a x.1 x.2 ≠ 0 := by
-    intro x hx
-    simp [s] at hx
-    rcases hx with rfl | rfl | rfl
-    · exact hp
-    · exact hq
-    · exact hr
-  have hcard : s.card = 3 := by
-    simp [s, hpq, hpr, hqr]
-  rw [← hcard]
-  exact Section3.finset_card_le_coefficientNonzeroCount a s hs
 
 private theorem coefficientNonzeroCount_ge_card_left_of_active_row_choice
     {I J : Type*} [Fintype I] [Fintype J] [DecidableEq I] [DecidableEq J]
@@ -23844,7 +21951,7 @@ private theorem rectangle_two_cell_update_base_row_vanish
             intro hp
             exact hi21 (congrArg Prod.fst hp).symm
           have hthree :=
-            three_le_coefficientNonzeroCount_of_three_nonzero_cells
+            Section3.three_le_coefficientNonzeroCount_of_three_nonzero_cells_pf39
               a (i1, u) (i1, v) (i2, w) hpq hpr hqr hu hv hw
           omega
     · have hrow_nonzero : ∀ k : J, k ≠ jA → k ≠ jB → a i0 k ≠ 0 := by
@@ -23970,36 +22077,6 @@ private theorem theorem_10_10_4_sOne_mu_orthogonal_supported
     nlinarith
   exact h52c hηS hμS hne
 
-private theorem isVirtualCharacter_finset_sum_sec10
-    {G : Type u}
-    [Group G]
-    [Finite G]
-    {ι : Type*}
-    (s : Finset ι)
-    (χ : ι → Section1.ClassFunction G)
-    (hχ : ∀ i ∈ s, Theory.Character.IsVirtualCharacter (χ i)) :
-    Theory.Character.IsVirtualCharacter (Finset.sum s χ) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty =>
-      have hzero :
-          Theory.Character.IsVirtualCharacter ((0 : Section1.ClassFunction G)) := by
-        simpa using
-          (isVirtualCharacter_intCast_smul_sec10
-            (G := G)
-            (χ := Section1.principalCharacter G)
-            0
-            (Section3.isVirtualCharacter_principalCharacter (G := G)))
-      simpa using hzero
-  | @insert a s ha ih =>
-      have ha' : Theory.Character.IsVirtualCharacter (χ a) :=
-        hχ a (Finset.mem_insert_self a s)
-      have hs' : Theory.Character.IsVirtualCharacter (Finset.sum s χ) := by
-        exact ih (by
-          intro i hi
-          exact hχ i (Finset.mem_insert_of_mem hi))
-      simpa [Finset.sum_insert ha] using Section3.isVirtualCharacter_add ha' hs'
-
 
 private theorem theorem_10_10_4_omegaColumnSigma_virtual_supported
     {G : Type u}
@@ -24031,72 +22108,13 @@ private theorem theorem_10_10_4_omegaColumnSigma_virtual_supported
       _hW, _hA0, _h46, hω, _hIso, hVirt, _hPrin, _hσAgreeCyc, _h45, _h48, _hTauA0,
         _hFull⟩
   unfold Section4Scratch.omegaColumnSigma
-  refine isVirtualCharacter_finset_sum_sec10
-    (G := G) (s := Finset.univ) (χ := fun i : I => σ (ω i j)) ?_
+  refine Section5.isVirtualCharacter_finset_sum_pf56
+    (G := G) (s := Finset.univ) (Φ := fun i : I => σ (ω i j)) ?_
   intro i _hi
   exact hVirt (ω i j)
     (Section3.isVirtualCharacter_of_irreducibleCharacterOnGroup
       (hω.irreducible i j))
 
-
-private theorem scalarProduct_sigma_omega_omegaColumnSigma_eq_ite_of_section10FourSixNotationSupportedData
-    {G : Type u}
-    [Group G]
-    [Finite G]
-    {I J : Type*}
-    [Fintype I]
-    [Fintype J]
-    [DecidableEq I]
-    [DecidableEq J]
-    {M W1 W2 : Subgroup G}
-    {W : Subgroup M}
-    {A A0 : Set M}
-    {i0 : I}
-    {j0 : J}
-    {μ : I → J → Section1.ClassFunction M}
-    {δSign : J → ℤ}
-    {ω : I → J → Section1.ClassFunction W}
-    {σ : Section1.ClassFunction W →ₗ[ℂ] Section1.ClassFunction G}
-    {τ : Section1.ClassFunction M →ₗ[ℂ] Section1.ClassFunction G}
-    (h :
-      section10FourSixNotationSupportedData M W1 W2 W A A0 i0 j0
-        μ δSign ω σ τ)
-    (i : I) (j k : J) :
-    Section1.scalarProduct G (σ (ω i j))
-      (Section4Scratch.omegaColumnSigma σ ω k) =
-      if j = k then 1 else 0 := by
-  classical
-  unfold Section4Scratch.omegaColumnSigma
-  have hsumk :
-      ((∑ p : I, σ (ω p k) : Section1.ClassFunction G)) =
-        fun g => ∑ p : I, σ (ω p k) g := by
-    ext g
-    simp
-  rw [hsumk, Section1.scalarProduct_fintype_sum_right]
-  by_cases hjk : j = k
-  · subst k
-    calc
-      (∑ p : I, Section1.scalarProduct G (σ (ω i j)) (σ (ω p j))) =
-          ∑ p : I, if (i, j) = (p, j) then (1 : ℂ) else 0 := by
-            refine Finset.sum_congr rfl ?_
-            intro p _hp
-            exact scalarProduct_sigma_omega_eq_pair_ite_of_section10FourSixNotationSupportedData
-              h i p j j
-      _ = if j = j then (1 : ℂ) else 0 := by
-            simp
-  · calc
-      (∑ p : I, Section1.scalarProduct G (σ (ω i j)) (σ (ω p k))) =
-          ∑ p : I, (0 : ℂ) := by
-            refine Finset.sum_congr rfl ?_
-            intro p _hp
-            have hpair : (i, j) ≠ (p, k) := by
-              intro hp
-              exact hjk (congrArg Prod.snd hp)
-            simpa [hpair] using
-              scalarProduct_sigma_omega_eq_pair_ite_of_section10FourSixNotationSupportedData
-                h i p j k
-      _ = if j = k then (1 : ℂ) else 0 := by
-            simp [hjk]
 
 public theorem theorem_10_10_4_omegaColumnSigma_gram_supported
     {G : Type u}
@@ -24145,7 +22163,7 @@ public theorem theorem_10_10_4_omegaColumnSigma_gram_supported
             refine Finset.sum_congr rfl ?_
             intro i _hi
             simpa [hjk] using
-              scalarProduct_sigma_omega_omegaColumnSigma_eq_ite_of_section10FourSixNotationSupportedData
+              scalarProduct_sigma_omega_omegaColumnSigma_eq_ite_of_section10FourSixNotationSupportedData_local
                 hnotation i j k
       _ = if j = k then (Fintype.card I : ℂ) else 0 := by
             simp [hjk]
@@ -24157,7 +22175,7 @@ public theorem theorem_10_10_4_omegaColumnSigma_gram_supported
             refine Finset.sum_congr rfl ?_
             intro i _hi
             simpa [hjk] using
-              scalarProduct_sigma_omega_omegaColumnSigma_eq_ite_of_section10FourSixNotationSupportedData
+              scalarProduct_sigma_omega_omegaColumnSigma_eq_ite_of_section10FourSixNotationSupportedData_local
                 hnotation i j k
       _ = if j = k then (Fintype.card I : ℂ) else 0 := by
             simp [hjk]
@@ -24644,49 +22662,6 @@ private theorem degree_muColumn_eq_prime_mul_card_W1_of_typeV_supported
   norm_num [Nat.cast_mul]
   ring
 
-public theorem theorem_4_10_of_section10FourSixNotationSupportedData
-    {G : Type u}
-    [Group G]
-    [Finite G]
-    {I J : Type*}
-    [Fintype I]
-    [Fintype J]
-    [DecidableEq I]
-    [DecidableEq J]
-    {M W1 W2 : Subgroup G}
-    {W : Subgroup M}
-    {A A0 : Set M}
-    {i0 : I}
-    {j0 : J}
-    {μ : I → J → Section1.ClassFunction M}
-    {δSign : J → ℤ}
-    {ω : I → J → Section1.ClassFunction W}
-    {σ : Section1.ClassFunction W →ₗ[ℂ] Section1.ClassFunction G}
-    {τ : Section1.ClassFunction M →ₗ[ℂ] Section1.ClassFunction G}
-    (h : section10FourSixNotationSupportedData M W1 W2 W A A0 i0 j0
-      μ δSign ω σ τ) :
-    Section4Scratch.theorem_4_10_statement i0 j0 ω σ μ
-      (fun j => (δSign j : ℂ)) τ := by
-  rcases supportedFourSixData_of_section10FourSixNotationSupportedData h with
-    ⟨σM, _xChar, _H_A, _H_A0, hSupported⟩
-  rcases hSupported with
-    ⟨_h46, _hW2K, _h31, _hIso, _hVirt, _hClass, _hPrin, _h22A, hRest⟩
-  rcases hRest with
-    ⟨hω, h43b, _h43c, _h43d, _h45a, _h45b, hTauCyc, _hTauA0,
-      _hTauIso, _hTauPunct, _hTauVirt, _hPF39⟩
-  exact Section4Scratch.theorem_4_10
-    (W1 := W1.subgroupOf M)
-    (W2 := W2.subgroupOf M)
-    (i0 := i0)
-    (j0 := j0)
-    (ω := ω)
-    (σL := σM)
-    (σ := σ)
-    (piChar := μ)
-    (deltaSign := fun j => (δSign j : ℂ))
-    (τ := τ)
-    hω h43b hTauCyc
-
 public theorem exists_conjugate_muColumn_index_of_section10FourSixNotationSupportedData
     {G : Type u}
     [Group G]
@@ -24755,50 +22730,6 @@ public theorem exists_conjugate_muColumn_index_of_section10FourSixNotationSuppor
   exact ⟨j', hj'Mem.1,
     by simpa [muColumn, Section4Scratch.piColumn] using hconj,
     by simpa [muColumn, Section4Scratch.piColumn] using hne⟩
-
-public theorem baseColumn_degree_one_of_section10FourSixNotationSupportedData
-    {G : Type u}
-    [Group G]
-    [Finite G]
-    {I J : Type*}
-    [Fintype I]
-    [Fintype J]
-    [DecidableEq I]
-    [DecidableEq J]
-    {M W1 W2 : Subgroup G}
-    {W : Subgroup M}
-    {A A0 : Set M}
-    {i0 : I}
-    {j0 : J}
-    {μ : I → J → Section1.ClassFunction M}
-    {δSign : J → ℤ}
-    {ω : I → J → Section1.ClassFunction W}
-    {σ : Section1.ClassFunction W →ₗ[ℂ] Section1.ClassFunction G}
-    {τ : Section1.ClassFunction M →ₗ[ℂ] Section1.ClassFunction G}
-    (h : section10FourSixNotationSupportedData M W1 W2 W A A0 i0 j0
-      μ δSign ω σ τ) :
-    ∀ i, Section1.degree (μ i j0) = 1 := by
-  rcases supportedFourSixData_of_section10FourSixNotationSupportedData h with
-    ⟨σM, _xChar, _H_A, _H_A0, hSupported⟩
-  rcases hSupported with
-    ⟨h46, _hW2K, _h31, _hIso, _hVirt, _hClass, _hPrin, _h22A, hRest⟩
-  rcases hRest with
-    ⟨hω, h43b, h43c, _h43d, _h45a, _h45b, _hTauCyc, _hTauA0,
-      _hTauIso, _hTauPunct, _hTauVirt, _hPF39⟩
-  exact Section4.proposition_4_4_baseColumn_degree_one
-    (K := derivedSubgroup M)
-    (W1 := W1.subgroupOf M)
-    (W2 := W2.subgroupOf M)
-    (W := W)
-    (I := I)
-    (J := J)
-    (i0 := i0)
-    (j0 := j0)
-    (ω := ω)
-    (σ := σM)
-    (piChar := μ)
-    (deltaSign := fun j => (δSign j : ℂ))
-    h46.1 hω h43b h43c
 
 private theorem degree_mu_of_typeV_supported
     {G : Type u}
@@ -25011,7 +22942,7 @@ private theorem typeVAlpha_supportedOn_a0_of_typeVCharacterCountData_supported
       Section1.degree (μ i j) = (p : ℂ) :=
     degree_mu_of_typeV_supported hred h10 hnotation hj
   have hbase : Section1.degree (μ i j0) = 1 :=
-    baseColumn_degree_one_of_section10FourSixNotationSupportedData hnotation i
+    baseColumn_degree_one_of_section10FourSixNotationSupportedData_pairing hnotation i
   rcases hcount with ⟨_hJ, _hdecomp, _hS1card, hS1irr, _hmu, _hd, hδ, hn⟩
   have hζdeg : Section1.degree ζ = (Nat.card W1 : ℂ) :=
     (hS1irr ζ hζ).2
@@ -25089,7 +23020,7 @@ private theorem typeVAlpha_supportedOn_primeDadeA0_of_typeVCharacterCountData_su
   have hdegmu : Section1.degree (μ i j) = (p : ℂ) :=
     degree_mu_of_typeV_supported hred h10 hnotation hj
   have hbase : Section1.degree (μ i j0) = 1 :=
-    baseColumn_degree_one_of_section10FourSixNotationSupportedData hnotation i
+    baseColumn_degree_one_of_section10FourSixNotationSupportedData_pairing hnotation i
   have hcountAll := hcount
   rcases hcount with
     ⟨_hJ, _hdecomp, _hS1card, hS1irr, _hmu, _hd, hδ, hn⟩
@@ -25201,7 +23132,7 @@ public theorem theorem_10_10_4_muColumn_gram_supported
             · subst p
               simpa using scalarProduct_irreducible_self (hirr i j)
             · simpa [hip] using
-                scalarProduct_irreducible_ne (hirr i j) (hirr p j)
+                Section1.scalarProduct_irreducibleCharacter_eq_zero_of_ne (hirr i j) (hirr p j)
                   (hdistinct (i, j) (p, j) (by
                     intro hEq
                     exact hip (congrArg Prod.fst hEq)))
@@ -25226,39 +23157,12 @@ public theorem theorem_10_10_4_muColumn_gram_supported
             refine Finset.sum_congr rfl ?_
             intro p _hp
             simpa using
-              scalarProduct_irreducible_ne (hirr i j) (hirr p k)
+              Section1.scalarProduct_irreducibleCharacter_eq_zero_of_ne (hirr i j) (hirr p k)
                 (hdistinct (i, j) (p, k) (by
                   intro hEq
                   exact hjk (congrArg Prod.snd hEq)))
       _ = if j = k then (Fintype.card I : ℂ) else 0 := by
             simp [hjk]
-
-private theorem theorem_10_10_4_mu_entry_muColumn_supported
-    {G : Type u}
-    [Group G]
-    [Finite G]
-    {I J : Type*}
-    [Fintype I]
-    [Fintype J]
-    [DecidableEq I]
-    [DecidableEq J]
-    {M W1 W2 : Subgroup G}
-    {W : Subgroup M}
-    {A A0 : Set M}
-    {i0 : I}
-    {j0 : J}
-    {μ : I → J → Section1.ClassFunction M}
-    {δSign : J → ℤ}
-    {ω : I → J → Section1.ClassFunction W}
-    {σ : Section1.ClassFunction W →ₗ[ℂ] Section1.ClassFunction G}
-    {τ : Section1.ClassFunction M →ₗ[ℂ] Section1.ClassFunction G}
-    (hnotation :
-      section10FourSixNotationSupportedData M W1 W2 W A A0 i0 j0
-        μ δSign ω σ τ)
-    (i : I) (j k : J) :
-    Section1.scalarProduct M (μ i j) (muColumn μ k) =
-      if j = k then 1 else 0 :=
-  theorem_10_9_mu_entry_muColumn_supported hnotation i j k
 
 private theorem theorem_10_10_4_nonbase_index_exists
     {G : Type u}
@@ -25304,21 +23208,6 @@ private noncomputable def theorem_10_10_4_countImage
     else
       target (Classical.choose
         (theorem_10_10_4_nonbase_index_exists hcount η hη))
-
-private theorem theorem_10_10_4_map_evalCoeff
-    {L : Type u}
-    [Group L]
-    {G : Type u}
-    [Group G]
-    {ι : Type*}
-    [Fintype ι]
-    (T : Section1.ClassFunction L →ₗ[ℂ] Section1.ClassFunction G)
-    (μ : ι → Section1.ClassFunction L)
-    (v : Section1.CoeffVector ι) :
-    T (Section1.evalCoeff μ v) =
-      Section1.evalCoeff (fun i => T (μ i)) v := by
-  ext g
-  simp [Section1.evalCoeff, Finset.sum_apply]
 
 private theorem theorem_10_10_4_agreesOnIntegerSpanOn_of_weighted_formula
     {G : Type u}
@@ -25501,12 +23390,12 @@ private theorem theorem_10_10_4_agreesOnIntegerSpanOn_of_weighted_formula
           (fun η : S => τ (η : Section1.ClassFunction M)) v =
         τ χ := by
     rw [hv]
-    exact (theorem_10_10_4_map_evalCoeff τ μS v).symm
+    exact (Section6.theorem_6_8_map_evalCoeff τ μS v).symm
   calc
     Tnew χ = Tnew (Section1.evalCoeff μS v) := by rw [hv]
     _ = Section1.evalCoeff
           (fun η : S => Tnew (η : Section1.ClassFunction M)) v := by
-          exact theorem_10_10_4_map_evalCoeff Tnew μS v
+          exact Section6.theorem_6_8_map_evalCoeff Tnew μS v
     _ = Section1.evalCoeff
           (fun η : S => τ (η : Section1.ClassFunction M)) v + s • B := htarget_eval
     _ = τ χ + s • B := by rw [hτeval]
@@ -25801,20 +23690,6 @@ private theorem theorem_10_10_4_image_family_from_supported_notation_bridge
       hcount hζ hτ₁ hμformula hTnew
 
 
-private theorem centralizer_derivedSubgroup_eq_W2_of_hypothesis_10_1_supported_data
-    {G : Type u}
-    [Group G]
-    [Finite G]
-    {M MF W1 W2 : Subgroup G}
-    {V : Set G}
-    {S : Finset (Section1.ClassFunction M)}
-    {τ : Section1.ClassFunction M →ₗ[ℂ] Section1.ClassFunction G}
-    (h : hypothesis_10_1_supported_data M MF W1 W2 V S τ) :
-    ∀ x : W1.subgroupOf M, x ≠ 1 →
-      Section2.centralizerIn (derivedSubgroup M) (x : M) = W2.subgroupOf M := by
-  intro x hx
-  exact (hypothesis_4_2_of_hypothesis_10_1_supported_data h).2.2.2.2.2.2.1 x hx
-
 private theorem typeVReduction_kernelSubfamily_degree_eq_card_W1_supported
     {G : Type u}
     [Group G]
@@ -25933,7 +23808,7 @@ private theorem typeVReduction_kernelSubfamily_mem_iff_exists_quotientCharacter_
     rcases typeVReduction_kernelSubfamily_source_degree_eq_one_supported
         hred h10 hχ with
       ⟨θ, hθirr, hθker, hθne, hχeq, hθdeg⟩
-    rcases exists_quotientLinearCharacter_of_irreducible_degree_one_kernel
+    rcases Section1.exists_quotientLinearCharacter_of_irreducible_degree_one_kernel
         (H'.subgroupOf M) (derivedSubgroup M) hθirr hθker hθdeg with
       ⟨ψ, hθψ⟩
     refine ⟨ψ, ?_, ?_⟩
@@ -25954,9 +23829,9 @@ private theorem typeVReduction_kernelSubfamily_mem_iff_exists_quotientCharacter_
     refine (hS₁.2 _).mpr ?_
     exact ⟨Section1.quotientCharacterInflation (H'.subgroupOf M)
         (derivedSubgroup M) ψ,
-      Section6.quotientCharacterInflation_isIrreducibleCharacterOnGroup
+      Section1.quotientCharacterInflation_isIrreducibleCharacterOnGroup
         (H'.subgroupOf M) (derivedSubgroup M) ψ,
-      Section6.subgroupInKernel'_quotientCharacterInflation
+      Section1.subgroupInKernel'_quotientCharacterInflation
         (H'.subgroupOf M) (derivedSubgroup M) ψ,
       Section6.quotientCharacterInflation_ne_principal_of_ne_one
         (H'.subgroupOf M) (derivedSubgroup M) hψne,
@@ -26088,7 +23963,7 @@ private theorem typeVReduction_kernelQuotient_fixedPointSubgroup_zpowers_eq_bot_
     have hcent :
         elementCentralizerIn (derivedSubgroup M) (a : M) = W2.subgroupOf M := by
       simpa [elementCentralizerIn, Section2.centralizerIn, Section2.elementCentralizer] using
-        centralizer_derivedSubgroup_eq_W2_of_hypothesis_10_1_supported_data h10 a ha
+        centralizer_derivedSubgroup_eq_W2_of_hypothesis_10_1_supported h10 a ha
     rw [hcent, typeVReduction_W2_subgroupOf_eq_Hprime_subgroupOf hred] at hfix
     simpa [derivedSubgroup] using hfix
   rw [hfixQuot, hfixedK]
@@ -26384,10 +24259,10 @@ private theorem typeVReduction_orbitRel_of_inducedCF_quotientCharacterInflation_
     nonidentitySubMulAction (W1.subgroupOf M)
       ((derivedSubgroup M ⧸ N) →* ℂˣ)
   intro ψ η hInd
-  rcases Section6.quotientCharacterInflation_isIrreducibleCharacterOnGroup
+  rcases Section1.quotientCharacterInflation_isIrreducibleCharacterOnGroup
       (H'.subgroupOf M) (derivedSubgroup M) ψ.1 with
     ⟨_nψ, ρψ, hρψirr, hρψchar⟩
-  rcases Section6.quotientCharacterInflation_isIrreducibleCharacterOnGroup
+  rcases Section1.quotientCharacterInflation_isIrreducibleCharacterOnGroup
       (H'.subgroupOf M) (derivedSubgroup M) η.1 with
     ⟨_nη, ρη, hρηirr, hρηchar⟩
   have hIndRep : Section1.inducedCF (derivedSubgroup M) ρψ.character =
@@ -26446,7 +24321,7 @@ private theorem typeVReduction_orbitRel_of_inducedCF_quotientCharacterInflation_
   have hsmul := typeVReduction_quotientCharacterInflation_smul_eq_conjugateOnNormal
     (M := M) (H' := H') (W1 := W1) (hred := hred) a⁻¹ η.1
   have hψeq : ψ.1 = (a⁻¹ : W1.subgroupOf M) • η.1 := by
-    apply Section6.quotientCharacterInflation_injective
+    apply Section1.quotientCharacterInflation_injective
       (H'.subgroupOf M) (derivedSubgroup M)
     change Section1.quotientCharacterInflation (H'.subgroupOf M)
         (derivedSubgroup M) ψ.1 =
@@ -26627,7 +24502,7 @@ private theorem typeVReduction_inducedCF_quotientCharacterInflation_isIrreducibl
       Section1.IsIrreducibleCharacterOnGroup
         (Section1.quotientCharacterInflation (H'.subgroupOf M)
           (derivedSubgroup M) χ) := by
-    exact Section6.quotientCharacterInflation_isIrreducibleCharacterOnGroup
+    exact Section1.quotientCharacterInflation_isIrreducibleCharacterOnGroup
       (H'.subgroupOf M) (derivedSubgroup M) χ
   have hsemi :
       Section2.IsInternalSemidirectProduct (⊤ : Subgroup M)
@@ -27141,7 +25016,7 @@ private theorem theorem_10_10_3_supported_alpha_scalarProduct_sOne_sub
     degree_mu_of_typeV_supported hred h10 hnotation hj
   have hbaseDeg :
       Section1.degree (μ i0 j0) = 1 :=
-    baseColumn_degree_one_of_section10FourSixNotationSupportedData hnotation i0
+    baseColumn_degree_one_of_section10FourSixNotationSupportedData_pairing hnotation i0
   have hpEq := (typeVReduction_prime_eq_two_mul_card_sub_one hred).1
   have hW1gt : 1 < Nat.card W1 := by
     rcases hred with
@@ -27207,10 +25082,10 @@ private theorem theorem_10_10_3_supported_alpha_scalarProduct_sOne_sub
       Section1.scalarProduct M (alphaChar μ ζ n δ j0 i0 j) ζ = -(n : ℂ) := by
     have hμζ :
         Section1.scalarProduct M (μ i0 j) ζ = 0 :=
-      scalarProduct_irreducible_ne (hμirr i0 j) hζirr hμζ_ne
+      Section1.scalarProduct_irreducibleCharacter_eq_zero_of_ne (hμirr i0 j) hζirr hμζ_ne
     have hbaseζ :
         Section1.scalarProduct M (μ i0 j0) ζ = 0 :=
-      scalarProduct_irreducible_ne (hμirr i0 j0) hζirr hbaseζ_ne
+      Section1.scalarProduct_irreducibleCharacter_eq_zero_of_ne (hμirr i0 j0) hζirr hbaseζ_ne
     have hζself :
         Section1.scalarProduct M ζ ζ = 1 :=
       scalarProduct_irreducible_self hζirr
@@ -27223,13 +25098,13 @@ private theorem theorem_10_10_3_supported_alpha_scalarProduct_sOne_sub
       Section1.scalarProduct M (alphaChar μ ζ n δ j0 i0 j) η = 0 := by
     have hμη :
         Section1.scalarProduct M (μ i0 j) η = 0 :=
-      scalarProduct_irreducible_ne (hμirr i0 j) hηirr hμη_ne
+      Section1.scalarProduct_irreducibleCharacter_eq_zero_of_ne (hμirr i0 j) hηirr hμη_ne
     have hbaseη :
         Section1.scalarProduct M (μ i0 j0) η = 0 :=
-      scalarProduct_irreducible_ne (hμirr i0 j0) hηirr hbaseη_ne
+      Section1.scalarProduct_irreducibleCharacter_eq_zero_of_ne (hμirr i0 j0) hηirr hbaseη_ne
     have hζη :
         Section1.scalarProduct M ζ η = 0 :=
-      scalarProduct_irreducible_ne hζirr hηirr hζη_ne
+      Section1.scalarProduct_irreducibleCharacter_eq_zero_of_ne hζirr hηirr hζη_ne
     rw [hα]
     rw [Section1.scalarProduct_add_left, Section1.scalarProduct_add_left]
     rw [Section1.scalarProduct_smul_left, Section1.scalarProduct_smul_left]
@@ -27306,7 +25181,7 @@ private theorem theorem_10_10_3_supported_alpha_tau_scalarProduct_sOne_sub
     have hηDerived :=
       supportedOn_derivedSubgroup_of_mem_hypothesis_10_1_supported_data_local
         h10 hηS
-    have hdiffDerived := supportedOn_sub_local hζDerived hηDerived
+    have hdiffDerived := Section5.supportedOn_sub hζDerived hηDerived
     rcases hcount with
       ⟨_hJ, _hdecomp, _hS1card, hS1irr, _hmu, _hd, _hδ, _hn⟩
     have hζClass : Section1.IsClassFunction ζ :=
@@ -27444,7 +25319,7 @@ private theorem theorem_10_10_3_supported_corrected_alpha_orthogonal_sOne_sub
     exact hηζ hEq.symm
   have hζη :
       Section1.scalarProduct M ζ η = 0 :=
-    scalarProduct_irreducible_ne hζirr hηirr hζη_ne
+    Section1.scalarProduct_irreducibleCharacter_eq_zero_of_ne hζirr hηirr hζη_ne
   have hζself : Section1.scalarProduct M ζ ζ = 1 :=
     scalarProduct_irreducible_self hζirr
   have hζdiff : Section1.scalarProduct M ζ (ζ - η) = 1 := by
@@ -27767,7 +25642,7 @@ private theorem theorem_10_10_3_supported_alpha_tau_cfNormSq_source
     have hμdeg : Section1.degree (μ i0 j) = (p : ℂ) :=
       degree_mu_of_typeV_supported _hred _h10 _hnotation _hj
     have hbaseDeg : Section1.degree (μ i0 j0) = 1 :=
-      baseColumn_degree_one_of_section10FourSixNotationSupportedData
+      baseColumn_degree_one_of_section10FourSixNotationSupportedData_pairing
         _hnotation i0
     have hpEq := (typeVReduction_prime_eq_two_mul_card_sub_one _hred).1
     have hW1gt : 1 < Nat.card W1 := by
@@ -27822,19 +25697,19 @@ private theorem theorem_10_10_3_supported_alpha_tau_cfNormSq_source
     have hζself : Section1.scalarProduct M ζ ζ = 1 :=
       scalarProduct_irreducible_self hζirr
     have hμbase : Section1.scalarProduct M (μ i0 j) (μ i0 j0) = 0 :=
-      scalarProduct_irreducible_ne (hμirr i0 j) (hμirr i0 j0) hμbase_ne
+      Section1.scalarProduct_irreducibleCharacter_eq_zero_of_ne (hμirr i0 j) (hμirr i0 j0) hμbase_ne
     have hbaseμ : Section1.scalarProduct M (μ i0 j0) (μ i0 j) = 0 := by
       simpa [Section1.scalarProduct_star_swap] using congrArg star hμbase
     have hμζ : Section1.scalarProduct M (μ i0 j) ζ = 0 :=
-      scalarProduct_irreducible_ne (hμirr i0 j) hζirr hμζ_ne
+      Section1.scalarProduct_irreducibleCharacter_eq_zero_of_ne (hμirr i0 j) hζirr hμζ_ne
     have hζμ : Section1.scalarProduct M ζ (μ i0 j) = 0 := by
       simpa [Section1.scalarProduct_star_swap] using congrArg star hμζ
     have hbaseζ : Section1.scalarProduct M (μ i0 j0) ζ = 0 :=
-      scalarProduct_irreducible_ne (hμirr i0 j0) hζirr hbaseζ_ne
+      Section1.scalarProduct_irreducibleCharacter_eq_zero_of_ne (hμirr i0 j0) hζirr hbaseζ_ne
     have hζbase : Section1.scalarProduct M ζ (μ i0 j0) = 0 := by
       simpa [Section1.scalarProduct_star_swap] using congrArg star hbaseζ
     rw [hα]
-    simp only [Section1.scalarProduct_add_left, Section5.scalarProduct_add_right,
+    simp only [Section1.scalarProduct_add_left, Section3.sp_add_right,
       Section1.scalarProduct_smul_left, Section1.scalarProduct_smul_right,
       hμself, hbaseself, hζself, hμbase, hbaseμ, hμζ, hζμ, hbaseζ, hζbase]
     rw [hδ]
@@ -27917,7 +25792,7 @@ private theorem theorem_10_10_3_supported_alpha_tau_isVirtualCharacter
       isVirtualCharacter_intCast_smul_sec10 δ hbasevirt
     have hnζ :
         Theory.Character.IsVirtualCharacter ((n : ℂ) • ζ) :=
-      isVirtualCharacter_natCast_smul_sec10 n hζvirt
+      isVirtualCharacter_natCast_smul_sec10_base n hζvirt
     simpa [alphaChar] using
       Section3.isVirtualCharacter_sub
         (Section3.isVirtualCharacter_sub hμvirt hδbase) hnζ
@@ -27992,9 +25867,9 @@ private theorem theorem_10_10_3_supported_corrected_alpha_pairing_integral
   have hYvirt :
       Theory.Character.IsVirtualCharacter
         (τ (alphaChar μ ζ n δ j0 i0 j) + (n : ℂ) • τ₁ ζ) :=
-    Section3.isVirtualCharacter_add hατvirt
-      (isVirtualCharacter_natCast_smul_sec10 n hζτvirt)
-  exact Section3.scalarProduct_isVirtualCharacter_eq_int hYvirt hζτvirt
+    Section2.isVirtualCharacter_add hατvirt
+      (isVirtualCharacter_natCast_smul_sec10_base n hζτvirt)
+  exact Section2.scalarProduct_isVirtualCharacter_eq_int hYvirt hζτvirt
 
 private theorem theorem_10_10_3_supported_tauOne_projection_cfNormSq_le_alpha_tau
     {G : Type u}
@@ -28056,7 +25931,7 @@ private theorem theorem_10_10_3_supported_tauOne_projection_cfNormSq_le_alpha_ta
         hred h10 hcount hnotation hζ hζ hτ₁ hj
   have hXP : Section1.scalarProduct G X P = 0 := by
     dsimp [P]
-    rw [Section5.scalarProduct_sub_right, Section1.scalarProduct_smul_right,
+    rw [Section5.scalarProduct_sub_right_pf53, Section1.scalarProduct_smul_right,
       Section1.scalarProduct_smul_right]
     rw [hXT, hXζ]
     simp
@@ -28330,8 +26205,8 @@ private theorem theorem_10_10_3_supported_corrected_alpha_sigma_omega_count_le_t
   have hYvirt :
       Theory.Character.IsVirtualCharacter
         (τ (alphaChar μ ζ n δ j0 i0 j) + (n : ℂ) • τ₁ ζ) :=
-    Section3.isVirtualCharacter_add hAvirt
-      (isVirtualCharacter_natCast_smul_sec10 n hζvirt)
+    Section2.isVirtualCharacter_add hAvirt
+      (isVirtualCharacter_natCast_smul_sec10_base n hζvirt)
   have hYnorm :
       Section5.cfNormSq
         (τ (alphaChar μ ζ n δ j0 i0 j) + (n : ℂ) • τ₁ ζ) = 2 :=
@@ -28416,7 +26291,7 @@ private theorem theorem_10_10_3_supported_alpha_fourTenTerm_pairing_eq_signed_re
       subst e
       simp [scalarProduct_irreducible_self (hμirr a b)]
     · have hne : μ a b ≠ μ c e := hμdistinct (a, b) (c, e) hp
-      simp [hp, scalarProduct_irreducible_ne (hμirr a b) (hμirr c e) hne]
+      simp [hp, Section1.scalarProduct_irreducibleCharacter_eq_zero_of_ne (hμirr a b) (hμirr c e) hne]
   have hcountCopy := hcount
   rcases hcount with
     ⟨_hJ, _hdecomp, _hS1card, hS1irr, _hmu, _hd, hδ, _hn⟩
@@ -28443,7 +26318,7 @@ private theorem theorem_10_10_3_supported_alpha_fourTenTerm_pairing_eq_signed_re
     by_cases hb : b = j0
     · subst b
       have hbase : Section1.degree (μ a j0) = 1 :=
-        baseColumn_degree_one_of_section10FourSixNotationSupportedData
+        baseColumn_degree_one_of_section10FourSixNotationSupportedData_pairing
           hnotation a
       rw [hζdeg, hbase] at hdegEq
       exact hOneNeW1 hdegEq.symm
@@ -28453,7 +26328,7 @@ private theorem theorem_10_10_3_supported_alpha_fourTenTerm_pairing_eq_signed_re
       exact hpneW1 hdegEq.symm
   have hζμ : ∀ a b, Section1.scalarProduct M ζ (μ a b) = 0 := by
     intro a b
-    exact scalarProduct_irreducible_ne hζirr (hμirr a b) (hζ_ne_μ a b)
+    exact Section1.scalarProduct_irreducibleCharacter_eq_zero_of_ne hζirr (hμirr a b) (hζ_ne_μ a b)
   have hμζ : ∀ a b, Section1.scalarProduct M (μ a b) ζ = 0 := by
     intro a b
     simpa [Section1.scalarProduct_star_swap] using congrArg star (hζμ a b)
@@ -28511,7 +26386,7 @@ private theorem theorem_10_10_3_supported_alpha_fourTenTerm_pairing_eq_signed_re
     Section1.scalarProduct M (alphaChar μ ζ n δ j0 i0 j) B =
       Section1.scalarProduct G Z R
   rw [hα, hB, hZ, hR]
-  simp only [Section1.scalarProduct_add_left, Section5.scalarProduct_add_right,
+  simp only [Section1.scalarProduct_add_left, Section3.sp_add_right,
     Section1.scalarProduct_smul_left, Section1.scalarProduct_smul_right,
     hμorth, hζμ, hσorth]
   by_cases hkj : k = j
@@ -28595,8 +26470,8 @@ private theorem theorem_10_10_3_supported_corrected_alpha_residual_sigma_omega_b
       theorem_10_10_3_tauOne_sOne_orthogonal_sigma_omega_supported
         hred h10 hcount hnotation hζ hτ₁ i0 j0
     dsimp [R]
-    rw [Section5.scalarProduct_sub_right, Section5.scalarProduct_sub_right,
-      Section5.scalarProduct_sub_right, h1, h2, h3, h4]
+    rw [Section5.scalarProduct_sub_right_pf53, Section5.scalarProduct_sub_right_pf53,
+      Section5.scalarProduct_sub_right_pf53, h1, h2, h3, h4]
     simp
   have hαA0 :
       Section1.supportedOn (alphaChar μ ζ n δ j0 i0 j)
@@ -28656,7 +26531,7 @@ private theorem theorem_10_10_3_supported_corrected_alpha_residual_sigma_omega_b
         hτiso, _hτpunct, _hτvirt, _hPF39⟩
     exact hτiso
   have hRτB : τ B = R := by
-    have h410 := theorem_4_10_of_section10FourSixNotationSupportedData
+    have h410 := theorem_4_10_of_section10FourSixNotationSupportedData_local
       hnotation i k
     simpa [B, R] using h410
   have hAτR : Section1.scalarProduct G Aτ R = Section1.scalarProduct G Z R := by
@@ -28677,7 +26552,7 @@ private theorem theorem_10_10_3_supported_corrected_alpha_residual_sigma_omega_b
     rw [Section1.scalarProduct_add_left, Section1.scalarProduct_smul_left,
       hAτR, hτ₁R]
     simp
-  rw [Section5.scalarProduct_sub_left, hYR]
+  rw [Section5.scalarProduct_sub_left_pf53, hYR]
   simp
 
 private theorem theorem_10_10_3_supported_corrected_alpha_residual_sigma_omega_rectangle_relation
@@ -28738,8 +26613,8 @@ private theorem theorem_10_10_3_supported_corrected_alpha_residual_sigma_omega_r
       Section1.scalarProduct G (Y - Z)
         ((σ (ω i k) - σ (ω i0 k)) - (σ (ω i j0) - σ (ω i0 j0))) = 0
         at hzero
-    rw [Section5.scalarProduct_sub_right, Section5.scalarProduct_sub_right,
-      Section5.scalarProduct_sub_right] at hzero
+    rw [Section5.scalarProduct_sub_right_pf53, Section5.scalarProduct_sub_right_pf53,
+      Section5.scalarProduct_sub_right_pf53] at hzero
     dsimp [b] at hzero ⊢
     rw [sub_eq_zero] at hzero
     calc
@@ -28866,7 +26741,7 @@ private theorem theorem_10_10_3_supported_corrected_alpha_residual_base_row_coef
         scalarProduct_sigma_omega_eq_pair_ite_of_section10FourSixNotationSupportedData
           hnotation i0 i0 j0 j
     dsimp [Z]
-    rw [Section1.scalarProduct_smul_left, Section5.scalarProduct_sub_left,
+    rw [Section1.scalarProduct_smul_left, Section5.scalarProduct_sub_left_pf53,
       hφφ, hψφ]
     ring
   have hZ_j0 :
@@ -28881,16 +26756,16 @@ private theorem theorem_10_10_3_supported_corrected_alpha_residual_base_row_coef
         scalarProduct_sigma_omega_eq_pair_ite_of_section10FourSixNotationSupportedData
           hnotation i0 i0 j0 j0
     dsimp [Z]
-    rw [Section1.scalarProduct_smul_left, Section5.scalarProduct_sub_left,
+    rw [Section1.scalarProduct_smul_left, Section5.scalarProduct_sub_left_pf53,
       hφψ, hψψ]
     ring
   have hupdate_j : a i0 j = b i0 j + (δ : ℂ) := by
     dsimp [a, b]
-    rw [Section5.scalarProduct_sub_left, hZ_j]
+    rw [Section5.scalarProduct_sub_left_pf53, hZ_j]
     ring
   have hupdate_j0 : a i0 j0 = b i0 j0 - (δ : ℂ) := by
     dsimp [a, b]
-    rw [Section5.scalarProduct_sub_left, hZ_j0]
+    rw [Section5.scalarProduct_sub_left_pf53, hZ_j0]
     ring
   have hupdate_other : ∀ i k, (i, k) ≠ (i0, j) → (i, k) ≠ (i0, j0) →
       a i k = b i k := by
@@ -28913,11 +26788,11 @@ private theorem theorem_10_10_3_supported_corrected_alpha_residual_base_row_coef
           scalarProduct_sigma_omega_eq_pair_ite_of_section10FourSixNotationSupportedData
             hnotation i0 i j0 k
       dsimp [Z]
-      rw [Section1.scalarProduct_smul_left, Section5.scalarProduct_sub_left,
+      rw [Section1.scalarProduct_smul_left, Section5.scalarProduct_sub_left_pf53,
         hleft, hright]
       simp
     dsimp [a, b]
-    rw [Section5.scalarProduct_sub_left, hZik]
+    rw [Section5.scalarProduct_sub_left_pf53, hZik]
     simp
   simpa [Y, Z, b] using
     rectangle_two_cell_update_base_row_vanish
@@ -29176,7 +27051,7 @@ private theorem theorem_10_10_3_supported_baseRow_alpha_formula_source
     ⟨hRφ, hRψ⟩
   have hYeq :
       Aτ + (n : ℂ) • Zζ = (δ : ℂ) • (φ - ψ) :=
-    classFunction_eq_signed_sub_of_norm_two_and_residual_orthogonal
+    classFunction_eq_signed_sub_of_norm_two_and_residual_orthogonal_pf105
       hδnorm hφφ hψψ hφψ hψφ hYnorm
       (by simpa [Aτ, Zζ, φ, ψ] using hRφ)
       (by simpa [Aτ, Zζ, φ, ψ] using hRψ)
@@ -29239,7 +27114,7 @@ private theorem theorem_10_10_4_supported_alpha_formula_from_notation_count_sour
       rw [hδ]
       exact deltaSign_eq_neg_one_of_typeVCharacterCountData_supported
         hred h10 hcount hnotation hj
-    have h410 := theorem_4_10_of_section10FourSixNotationSupportedData hnotation
+    have h410 := theorem_4_10_of_section10FourSixNotationSupportedData_local hnotation
     have hfour :
         τ ((δ : ℂ) • μ i j - (δ : ℂ) • μ i0 j - μ i j0 + μ i0 j0) =
           (σ (ω i j) - σ (ω i0 j)) - (σ (ω i j0) - σ (ω i0 j0)) := by
@@ -29265,45 +27140,6 @@ private theorem theorem_10_10_4_supported_alpha_formula_from_notation_count_sour
     ext x
     simp [Pi.add_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
     ring
-
-private theorem degree_mu_congruent_mod_card_W1_of_hypothesis_10_1_supported_data
-    {G : Type u} [Group G] [Finite G]
-    {I J : Type*} [Fintype I] [Fintype J] [DecidableEq I] [DecidableEq J]
-    {M MF W1 W2 : Subgroup G}
-    {V : Set G}
-    {W : Subgroup M}
-    {A A0 : Set M}
-    {S : Finset (Section1.ClassFunction M)}
-    {τ : Section1.ClassFunction M →ₗ[ℂ] Section1.ClassFunction G}
-    {i0 : I} {j0 : J}
-    {μ : I → J → Section1.ClassFunction M}
-    {δSign : J → ℤ}
-    {ω : I → J → Section1.ClassFunction W}
-    {σ : Section1.ClassFunction W →ₗ[ℂ] Section1.ClassFunction G}
-    (h10 : hypothesis_10_1_supported_data M MF W1 W2 V S τ)
-    (hdata :
-      section10FourSixNotationSupportedData M W1 W2 W A A0 i0 j0
-        μ δSign ω σ τ)
-    (i : I) (j : J) :
-    ∃ a : ℤ,
-      Section1.degree (μ i j) =
-        (δSign j : ℂ) + ((a : ℂ) * (Nat.card W1 : ℂ)) := by
-  rcases h10 with
-    ⟨_hM, _hType, _hS, hW1M, _hW2M, _hW12M, _hDade, _h46base,
-      _hNotation10, _h52⟩
-  rcases supportedFourSixData_of_section10FourSixNotationSupportedData hdata with
-    ⟨_σM, _xChar, _H_A, _H_A0, hSupported⟩
-  rcases hSupported with
-    ⟨_h46, _hW2K, _h31, _hσisoFull, _hσvirtFull, _hmaps, _hprincipal,
-      _h2A, htail⟩
-  rcases htail with
-    ⟨_hωfull, _h43b, _h43c, h43d, _h45a, _h45b, _htauTI, _htauA0,
-      _htauIso, _htauPunct, _htauVirt, _hPF39⟩
-  rcases h43d i j with ⟨a, ha⟩
-  refine ⟨a, ?_⟩
-  have hcard : Fintype.card (W1.subgroupOf M) = Fintype.card W1 :=
-    Fintype.card_congr (Subgroup.subgroupOfEquivOfLe hW1M).toEquiv
-  simpa [Nat.card_eq_fintype_card, hcard] using ha
 
 
 public theorem theorem_10_9_candidate_supportedOn_primeDadeA0_supported
@@ -29350,7 +27186,7 @@ public theorem theorem_10_9_candidate_supportedOn_primeDadeA0_supported
   have hξDerived :=
     supportedOn_derivedSubgroup_of_mem_hypothesis_10_1_supported_data_local
       h10 hξS
-  have hdiffDerived := supportedOn_sub_local hμ0Derived hξDerived
+  have hdiffDerived := Section5.supportedOn_sub hμ0Derived hξDerived
   have hμIrr : ∀ i j, Section1.IsIrreducibleCharacterOnGroup (μ i j) := by
     rcases supportedFourSixData_of_section10FourSixNotationSupportedData
         hnotation with
@@ -29393,7 +27229,7 @@ public theorem theorem_10_9_candidate_supportedOn_primeDadeA0_supported
         refine Finset.sum_congr rfl ?_
         intro c _hc
         simpa [Section1.degree] using
-          baseColumn_degree_one_of_section10FourSixNotationSupportedData
+          baseColumn_degree_one_of_section10FourSixNotationSupportedData_pairing
             hnotation c
       _ = (Fintype.card I : ℂ) := by simp
   have hdeg : Section1.degree (μ0 - ξ) = 0 := by
@@ -29454,7 +27290,7 @@ private theorem theorem_10_9_xi_orthogonal_mu_entries_supported
     exact h43b.2.2.1 i j
   have hne : μ i j ≠ ξ := by
     intro hEq
-    rcases degree_mu_congruent_mod_card_W1_of_hypothesis_10_1_supported_data
+    rcases degree_mu_congruent_mod_card_W1_of_hypothesis_10_1_supported_data_early
         h10 hnotation i j with ⟨a, haC⟩
     have hdegEq : Section1.degree (μ i j) = (Nat.card W1 : ℂ) := by
       rw [hEq, hξDegree]
@@ -29506,7 +27342,7 @@ private theorem theorem_10_9_xi_orthogonal_mu_entries_supported
         Int.le_of_dvd (by norm_num) hdvd
       omega
   have hleft : Section1.scalarProduct M (μ i j) ξ = 0 :=
-    scalarProduct_irreducible_ne hμirr hξIrr hne
+    Section1.scalarProduct_irreducibleCharacter_eq_zero_of_ne hμirr hξIrr hne
   have hright : Section1.scalarProduct M ξ (μ i j) = 0 := by
     simpa [Section1.scalarProduct_star_swap] using congrArg star hleft
   exact ⟨hleft, hright⟩
@@ -29560,20 +27396,20 @@ private theorem theorem_10_9_base_column_sub_xi_fourTenTerm_pairing_eq_zero_supp
       h10 hnotation hξIrr hξDegree p q).2
   have hcolB : Section1.scalarProduct M (muColumn μ j0) B = 0 := by
     dsimp [B]
-    rw [Section5.scalarProduct_add_right, Section5.scalarProduct_sub_right,
-      Section5.scalarProduct_sub_right, Section1.scalarProduct_smul_right,
+    rw [Section3.sp_add_right, Section5.scalarProduct_sub_right_pf53,
+      Section5.scalarProduct_sub_right_pf53, Section1.scalarProduct_smul_right,
       Section1.scalarProduct_smul_right]
     rw [hcolEntry i k, hcolEntry i0 k, hcolEntry i j0, hcolEntry i0 j0]
     by_cases hk : k = j0 <;> simp [hk]
   have hξB : Section1.scalarProduct M ξ B = 0 := by
     dsimp [B]
-    rw [Section5.scalarProduct_add_right, Section5.scalarProduct_sub_right,
-      Section5.scalarProduct_sub_right, Section1.scalarProduct_smul_right,
+    rw [Section3.sp_add_right, Section5.scalarProduct_sub_right_pf53,
+      Section5.scalarProduct_sub_right_pf53, Section1.scalarProduct_smul_right,
       Section1.scalarProduct_smul_right]
     rw [hξEntry i k, hξEntry i0 k, hξEntry i j0, hξEntry i0 j0]
     simp
   change Section1.scalarProduct M (muColumn μ j0 - ξ) B = 0
-  rw [Section5.scalarProduct_sub_left, hcolB, hξB]
+  rw [Section5.scalarProduct_sub_left_pf53, hcolB, hξB]
   simp
 
 private theorem theorem_10_9_tau_diff_sigma_omega_base_rectangle_supported
@@ -29675,7 +27511,7 @@ private theorem theorem_10_9_tau_diff_sigma_omega_base_rectangle_supported
         hτiso, _hτpunct, _hτvirt, _hPF39⟩
     exact hτiso
   have hRτB : τ B = R := by
-    have h410 := theorem_4_10_of_section10FourSixNotationSupportedData hnotation i k
+    have h410 := theorem_4_10_of_section10FourSixNotationSupportedData_local hnotation i k
     simpa [B, R] using h410
   have hsource :
       Section1.scalarProduct M (μ0 - ξ) B = 0 := by
@@ -29740,8 +27576,8 @@ private theorem theorem_10_9_tau_diff_sigma_omega_rectangle_relation_supported
       Section1.scalarProduct G Y
         ((σ (ω i k) - σ (ω i0 k)) - (σ (ω i j0) - σ (ω i0 j0))) = 0
         at hzero
-    rw [Section5.scalarProduct_sub_right, Section5.scalarProduct_sub_right,
-      Section5.scalarProduct_sub_right] at hzero
+    rw [Section5.scalarProduct_sub_right_pf53, Section5.scalarProduct_sub_right_pf53,
+      Section5.scalarProduct_sub_right_pf53] at hzero
     dsimp [a] at hzero ⊢
     rw [sub_eq_zero] at hzero
     calc
@@ -29810,8 +27646,8 @@ private theorem theorem_10_9_tau_diff_isVirtualCharacter_supported
   have hμ0Virt : Theory.Character.IsVirtualCharacter μ0 := by
     rw [hμ0]
     unfold muColumn
-    refine isVirtualCharacter_finset_sum_sec10_base
-      (G := M) (s := Finset.univ) (χ := fun i : I => μ i j0) ?_
+    refine Section5.isVirtualCharacter_finset_sum_pf56
+      (G := M) (s := Finset.univ) (Φ := fun i : I => μ i j0) ?_
     intro i _hi
     exact Section3.isVirtualCharacter_of_irreducibleCharacterOnGroup
       (hμirr i j0)
@@ -29945,8 +27781,8 @@ private theorem theorem_10_9_tau_diff_cfNormSq_supported
       Section1.scalarProduct M (μ0 - ξ) (μ0 - ξ) =
         (Fintype.card I : ℂ) + 1 := by
     rw [hμ0]
-    rw [Section5.scalarProduct_sub_left, Section5.scalarProduct_sub_right,
-      Section5.scalarProduct_sub_right]
+    rw [Section5.scalarProduct_sub_left_pf53, Section5.scalarProduct_sub_right_pf53,
+      Section5.scalarProduct_sub_right_pf53]
     rw [hcolself, horthLeft, horthRight, hξself]
     ring
   have hselfG :
@@ -30085,7 +27921,7 @@ private theorem theorem_10_9_omegaColumnSigma_cfNormSq_supported
             refine Finset.sum_congr rfl ?_
             intro i _hi
             simpa using
-              scalarProduct_sigma_omega_omegaColumnSigma_eq_ite_of_section10FourSixNotationSupportedData
+              scalarProduct_sigma_omega_omegaColumnSigma_eq_ite_of_section10FourSixNotationSupportedData_local
                 hnotation i j0 j0
       _ = (Fintype.card I : ℂ) := by
             simp
@@ -30215,8 +28051,8 @@ private theorem theorem_10_9_candidate_isVirtualCharacter_supported
         _hW, _hA0, _h46, hω, _hIso, hVirt, _hPrin, _hσAgreeCyc, _h45, _h48, _hTauA0,
           _hFull⟩
     unfold Section4Scratch.omegaColumnSigma
-    refine isVirtualCharacter_finset_sum_sec10_base
-      (G := G) (s := Finset.univ) (χ := fun i : I => σ (ω i j0)) ?_
+    refine Section5.isVirtualCharacter_finset_sum_pf56
+      (G := G) (s := Finset.univ) (Φ := fun i : I => σ (ω i j0)) ?_
     intro i _hi
     exact hVirt (ω i j0)
       (Section3.isVirtualCharacter_of_irreducibleCharacterOnGroup
@@ -30284,11 +28120,11 @@ private theorem theorem_10_9_candidate_orthogonal_supported_of_base
           (σ (ω i j)) =
         if j = j0 then 1 else 0 := by
     have hright :=
-      scalarProduct_sigma_omega_omegaColumnSigma_eq_ite_of_section10FourSixNotationSupportedData
+      scalarProduct_sigma_omega_omegaColumnSigma_eq_ite_of_section10FourSixNotationSupportedData_local
         hnotation i j j0
     simpa [Section1.scalarProduct_star_swap] using congrArg star hright
   have hY := hcoeff i j
-  rw [Section5.scalarProduct_sub_left, hΩ, hY]
+  rw [Section5.scalarProduct_sub_left_pf53, hΩ, hY]
   simp
 
 private theorem theorem_10_9_candidate_orthogonal_supported
@@ -30512,7 +28348,7 @@ private theorem theorem_10_10_4_alpha_baseColumn_sub_sOne_scalarProduct_supporte
     by_cases hb : b = j0
     · subst b
       have hbase : Section1.degree (μ a j0) = 1 :=
-        baseColumn_degree_one_of_section10FourSixNotationSupportedData hnotation a
+        baseColumn_degree_one_of_section10FourSixNotationSupportedData_pairing hnotation a
       rw [hζdeg, hbase] at hdegEq
       exact hOneNeW1 hdegEq.symm
     · have hdeg : Section1.degree (μ a b) = (p : ℂ) :=
@@ -30521,7 +28357,7 @@ private theorem theorem_10_10_4_alpha_baseColumn_sub_sOne_scalarProduct_supporte
       exact hpneW1 hdegEq.symm
   have hζμ : ∀ a b, Section1.scalarProduct M ζ (μ a b) = 0 := by
     intro a b
-    exact scalarProduct_irreducible_ne hζirr (hμirr a b) (hζ_ne_μ a b)
+    exact Section1.scalarProduct_irreducibleCharacter_eq_zero_of_ne hζirr (hμirr a b) (hζ_ne_μ a b)
   have hμζ : ∀ a b, Section1.scalarProduct M (μ a b) ζ = 0 := by
     intro a b
     simpa [Section1.scalarProduct_star_swap] using congrArg star (hζμ a b)
@@ -30547,11 +28383,11 @@ private theorem theorem_10_10_4_alpha_baseColumn_sub_sOne_scalarProduct_supporte
     have hentry :
         Section1.scalarProduct M (μ i0 j) (muColumn μ j0) = 0 := by
       simpa [hj] using
-        theorem_10_10_4_mu_entry_muColumn_supported hnotation i0 j j0
+        theorem_10_9_mu_entry_muColumn_supported hnotation i0 j j0
     have hbase :
         Section1.scalarProduct M (μ i0 j0) (muColumn μ j0) = 1 := by
       simpa using
-        theorem_10_10_4_mu_entry_muColumn_supported hnotation i0 j0 j0
+        theorem_10_9_mu_entry_muColumn_supported hnotation i0 j0 j0
     rw [hα]
     rw [Section1.scalarProduct_add_left, Section1.scalarProduct_add_left]
     rw [Section1.scalarProduct_smul_left, Section1.scalarProduct_smul_left]
@@ -30565,7 +28401,7 @@ private theorem theorem_10_10_4_alpha_baseColumn_sub_sOne_scalarProduct_supporte
     rw [Section1.scalarProduct_smul_left, Section1.scalarProduct_smul_left]
     rw [hμζ i0 j, hμζ i0 j0, scalarProduct_irreducible_self hζirr]
     ring
-  rw [Section5.scalarProduct_sub_right, hαcol, hαζ]
+  rw [Section5.scalarProduct_sub_right_pf53, hαcol, hαζ]
   ring
 
 private theorem theorem_10_10_4_supported_alpha_tau_baseColumn_sub_sOne_scalarProduct_source
@@ -30759,12 +28595,12 @@ private theorem theorem_10_10_4_supported_base_formula_from_notation_count_sourc
   have hφΩ :
       Section1.scalarProduct G φ Ω0 = 0 := by
     simpa [φ, Ω0, _hj] using
-      scalarProduct_sigma_omega_omegaColumnSigma_eq_ite_of_section10FourSixNotationSupportedData
+      scalarProduct_sigma_omega_omegaColumnSigma_eq_ite_of_section10FourSixNotationSupportedData_local
         _hnotation i0 j j0
   have hψΩ :
       Section1.scalarProduct G ψ Ω0 = 1 := by
     simpa [ψ, Ω0] using
-      scalarProduct_sigma_omega_omegaColumnSigma_eq_ite_of_section10FourSixNotationSupportedData
+      scalarProduct_sigma_omega_omegaColumnSigma_eq_ite_of_section10FourSixNotationSupportedData_local
         _hnotation i0 j0 j0
   have hφχ : Section1.scalarProduct G φ χ = 0 := by
     have hωirr : Section1.IsIrreducibleCharacterOnGroup (ω i0 j) := by
@@ -30803,10 +28639,10 @@ private theorem theorem_10_10_4_supported_base_formula_from_notation_count_sourc
           (Ω0 - χ) =
         -(δ : ℂ) + (n : ℂ) * Section1.scalarProduct G zη χ := by
     rw [hαformula]
-    rw [Section5.scalarProduct_sub_left]
+    rw [Section5.scalarProduct_sub_left_pf53]
     rw [Section1.scalarProduct_smul_left, Section1.scalarProduct_smul_left]
-    rw [Section5.scalarProduct_sub_right, Section5.scalarProduct_sub_right]
-    rw [Section5.scalarProduct_sub_left, Section5.scalarProduct_sub_left]
+    rw [Section5.scalarProduct_sub_right_pf53, Section5.scalarProduct_sub_right_pf53]
+    rw [Section5.scalarProduct_sub_left_pf53, Section5.scalarProduct_sub_left_pf53]
     rw [hφΩ, hψΩ, hφχ, hψχ, hzηΩ]
     ring
   have hn : n = 2 := by
@@ -30838,13 +28674,13 @@ private theorem theorem_10_10_4_supported_base_formula_from_notation_count_sourc
   have hnormEq : Section5.cfNormSq χ = Section5.cfNormSq zη := by
     rw [hχnorm, hzηnorm]
   have hdiffRight : Section1.scalarProduct G (χ - zη) zη = 0 := by
-    rw [Section5.scalarProduct_sub_left, hχzη, hzηself]
+    rw [Section5.scalarProduct_sub_left_pf53, hχzη, hzηself]
     ring
   have hdiffLeft : Section1.scalarProduct G zη (χ - zη) = 0 := by
-    rw [Section5.scalarProduct_sub_right, hzηχ, hzηself]
+    rw [Section5.scalarProduct_sub_right_pf53, hzηχ, hzηself]
     ring
   have hχeq : χ = zη :=
-    classFunction_eq_of_norm_eq_and_sub_orthogonal hnormEq hdiffRight hdiffLeft
+    classFunction_eq_of_norm_eq_and_sub_orthogonal_pf105 hnormEq hdiffRight hdiffLeft
   calc
     τ (muColumn μ j0 - ζ) = Ω0 - χ := by
       simpa [Ω0, Section4Scratch.omegaColumnSigma] using hdecomp
@@ -31145,68 +28981,6 @@ private theorem theorem_10_10_section8CentralizerUnion_derived_mf_eq
       refine ⟨hyD.1, ?_⟩
       simp [Subgroup.mem_centralizer_iff]
 
-private theorem theorem_10_10_typeP_bot_complement_eq_bot
-    {G : Type u}
-    [Group G]
-    [Finite G]
-    {M MF U W1 W2 : Subgroup G}
-    (hPbot : Section8.typePDefinitionData M MF ⊥ W1 W2)
-    (hcomp : section12ComplementIn (ambientDerivedSubgroup M) MF U) :
-    U = ⊥ := by
-  rcases hcomp with ⟨_hMFleD, hUleD, _hDsup, hdisj⟩
-  have hMF_eq_D : MF = ambientDerivedSubgroup M :=
-    theorem_10_10_typeP_bot_mf_eq_derived hPbot
-  apply le_antisymm ?_ bot_le
-  intro x hxU
-  have hxMF : x ∈ MF := by
-    simpa [hMF_eq_D] using hUleD hxU
-  exact hdisj.le_bot ⟨hxMF, hxU⟩
-
-private theorem theorem_10_10_not_typeII_of_typeP_bot
-    {G : Type u}
-    [Group G]
-    [Finite G]
-    {M MF W1 W2 : Subgroup G}
-    (hPbot : Section8.typePDefinitionData M MF ⊥ W1 W2) :
-    ¬ Section8.typeIIDefinitionData M MF := by
-  rintro ⟨U, W1', _W2', _U1, _U0, hP, hExtra, _hUcomm, _hUnorm, _hF⟩
-  rcases hP with
-    ⟨_hMF, _hW1cyc, _hW1ne, _hW1Hall, _hW1comp, _hUleD, _hUnil,
-      _hW1norm, hCompMFU, _hMFnotCyclic, _hSecondLe, _hFittingEq,
-      _hFittingLeD, _hW2le, _hW2cyc, _hW2ne, _hCentralizer,
-      _hHatW⟩
-  exact hExtra.1 (theorem_10_10_typeP_bot_complement_eq_bot hPbot hCompMFU)
-
-private theorem theorem_10_10_not_typeIII_of_typeP_bot
-    {G : Type u}
-    [Group G]
-    [Finite G]
-    {M MF W1 W2 : Subgroup G}
-    (hPbot : Section8.typePDefinitionData M MF ⊥ W1 W2) :
-    ¬ Section8.typeIIIDefinitionData M MF := by
-  rintro ⟨U, W1', _W2', hP, hExtra, _hUcomm, _hUnorm⟩
-  rcases hP with
-    ⟨_hMF, _hW1cyc, _hW1ne, _hW1Hall, _hW1comp, _hUleD, _hUnil,
-      _hW1norm, hCompMFU, _hMFnotCyclic, _hSecondLe, _hFittingEq,
-      _hFittingLeD, _hW2le, _hW2cyc, _hW2ne, _hCentralizer,
-      _hHatW⟩
-  exact hExtra.1 (theorem_10_10_typeP_bot_complement_eq_bot hPbot hCompMFU)
-
-private theorem theorem_10_10_not_typeIV_of_typeP_bot
-    {G : Type u}
-    [Group G]
-    [Finite G]
-    {M MF W1 W2 : Subgroup G}
-    (hPbot : Section8.typePDefinitionData M MF ⊥ W1 W2) :
-    ¬ Section8.typeIVDefinitionData M MF := by
-  rintro ⟨U, W1', _W2', hP, hExtra, _hUncomm, _hUnorm⟩
-  rcases hP with
-    ⟨_hMF, _hW1cyc, _hW1ne, _hW1Hall, _hW1comp, _hUleD, _hUnil,
-      _hW1norm, hCompMFU, _hMFnotCyclic, _hSecondLe, _hFittingEq,
-      _hFittingLeD, _hW2le, _hW2cyc, _hW2ne, _hCentralizer,
-      _hHatW⟩
-  exact hExtra.1 (theorem_10_10_typeP_bot_complement_eq_bot hPbot hCompMFU)
-
 private theorem theorem_10_10_exists_notation_8_10_source_data_of_typeV_exclusive
     {G : Type u}
     [Group G]
@@ -31288,9 +29062,9 @@ private theorem theorem_10_10_exists_notation_8_10_source_data_of_typeV_not_type
                   (section16HatW W1 W2) (M : Set G) :=
   theorem_10_10_exists_notation_8_10_source_data_of_typeV_exclusive
     hM hP hAlt hnotI
-    (theorem_10_10_not_typeII_of_typeP_bot hP)
-    (theorem_10_10_not_typeIII_of_typeP_bot hP)
-    (theorem_10_10_not_typeIV_of_typeP_bot hP)
+    (Section8.not_typeIIDefinitionData_of_typeP_bot hP)
+    (Section8.not_typeIIIDefinitionData_of_typeP_bot hP)
+    (Section8.not_typeIVDefinitionData_of_typeP_bot hP)
 
 public theorem theorem_10_10_exists_derivedInducedFamily
     {G : Type u}
@@ -31313,16 +29087,16 @@ public theorem theorem_10_10_exists_derivedInducedFamily
   have hχirr :
       ∀ i, Section1.IsIrreducibleCharacterOnGroup (χ i) := by
     intro i
-    exact ofConjClassFunction_isIrreducibleCharacterOnGroup_sec10 (hχrep.1 i)
+    exact Section3.ofConjClassFunction_isIrreducibleCharacterOnGroup (hχrep.1 i)
   have hχcomplete :
       ∀ θ : Section1.ClassFunction (derivedSubgroup M),
         Section1.IsIrreducibleCharacterOnGroup θ → ∃ i, χ i = θ := by
     intro θ hθirr
     let θrep : Theory.Character.ConjClassFunction (derivedSubgroup M) :=
       Section1.toConjClassFunction θ
-        (isClassFunction_of_irreducibleCharacterOnGroup_sec10 hθirr)
+        (Section3.isClassFunction_of_irreducibleCharacterOnGroup hθirr)
     have hθrepirr : Theory.Character.IsIrreducibleConjCharacter θrep :=
-      toConjClassFunction_isIrreducibleCharacter_of_onGroup_sec10 hθirr
+      Section6.theorem_6_6_toConjClassFunction_irreducible hθirr
     rcases hχrep.2.1 θrep hθrepirr with ⟨i, hi⟩
     refine ⟨i, ?_⟩
     ext g
@@ -31344,35 +29118,6 @@ public theorem theorem_10_10_exists_derivedInducedFamily
       exact ⟨Finset.mem_univ i, by simpa only [hi] using hθne⟩
     · simp only [hi]
 
-private theorem theorem_10_10_inducedKernelFamily_bot_of_derivedInducedFamily
-    {G : Type u}
-    [Group G]
-    [Finite G]
-    {M : Subgroup G}
-    {S : Finset (Section1.ClassFunction M)}
-    (hS : derivedInducedFamily M S) :
-    Section6.inducedKernelFamily (derivedSubgroup M) ⊥ S := by
-  refine ⟨bot_le, ?_⟩
-  intro χ
-  constructor
-  · intro hχ
-    rcases (hS χ).mp hχ with ⟨θ, hθirr, hθne, hχeq⟩
-    refine ⟨θ, hθirr, ?_, hθne, hχeq⟩
-    intro a
-    have haM :
-        (((a : (⊥ : Subgroup M).subgroupOf (derivedSubgroup M)) :
-          derivedSubgroup M) : M) = 1 := by
-      have hmem :
-          (((a : (⊥ : Subgroup M).subgroupOf (derivedSubgroup M)) :
-            derivedSubgroup M) : M) ∈ (⊥ : Subgroup M) :=
-        Subgroup.mem_subgroupOf.mp a.2
-      simpa using hmem
-    have haD : (a : derivedSubgroup M) = 1 := Subtype.ext haM
-    simp [Section1.degree, haD]
-  · intro hχ
-    rcases hχ with ⟨θ, hθirr, _hθker, hθne, hχeq⟩
-    exact (hS χ).mpr ⟨θ, hθirr, hθne, hχeq⟩
-
 private theorem theorem_10_10_section8InducedNonkernelFamily_of_typeP_bot
     {G : Type u}
     [Group G]
@@ -31383,7 +29128,7 @@ private theorem theorem_10_10_section8InducedNonkernelFamily_of_typeP_bot
     (hS : derivedInducedFamily M S) :
     Section8.section8InducedNonkernelFamily M MF S := by
   have hSbot : Section6.inducedKernelFamily (derivedSubgroup M) ⊥ S :=
-    theorem_10_10_inducedKernelFamily_bot_of_derivedInducedFamily hS
+    inducedKernelFamily_bot_of_derivedInducedFamily hS
   have hSnonempty : S.Nonempty := by
     rcases Section6.inducedKernelFamily_nonempty_of_solvable_proper
         (typePDefinitionData_derivedSubgroup_solvable hP)
@@ -31418,7 +29163,7 @@ private theorem theorem_10_10_section8InducedNonkernelFamily_of_typeP_bot
       exact Subgroup.mem_map_of_mem M.subtype hxD
     exact hker (x : derivedSubgroup M) (by simpa [hMF_eq_D] using hxAmb)
   have hθbook : Section1.IsBookIrreducibleCharacter θ :=
-    isBookIrreducibleCharacter_of_isIrreducibleCharacterOnGroup_sec10 hθirr
+    Section1.isBookIrreducibleCharacter_of_isIrreducibleCharacterOnGroup hθirr
   exact hθne
     (eq_principalCharacter_of_isBookIrreducibleCharacter_subgroupInKernel_top_sec10
       θ hθbook hkerTop)
@@ -31499,12 +29244,12 @@ private theorem theorem_10_10_subgroupImagePuncturedSet_derived_eq_ambientDerive
     Section6.subgroupImagePuncturedSet M (derivedSubgroup M) =
       section16NonidentityElements (ambientDerivedSubgroup M : Set G) := by
   have hD_le_M : ambientDerivedSubgroup M ≤ M :=
-    section12_ambientDerivedSubgroup_le (G := G) (E := M)
+    section15_ambientDerived_le (G := G) (M := M)
   have hDmap : (derivedSubgroup M).map M.subtype = ambientDerivedSubgroup M := by
     calc
       (derivedSubgroup M).map M.subtype =
           ((ambientDerivedSubgroup M).subgroupOf M).map M.subtype := by
-            rw [section12_ambientDerivedSubgroup_subgroupOf_eq (G := G) (E := M)]
+            rw [section15_ambientDerived_subgroupOf_eq (G := G) (M := M)]
       _ = ambientDerivedSubgroup M ⊓ M :=
           Subgroup.subgroupOf_map_subtype (H := ambientDerivedSubgroup M) (K := M)
       _ = ambientDerivedSubgroup M := inf_eq_left.2 hD_le_M
@@ -31531,23 +29276,23 @@ private theorem theorem_10_10_typeV_ti_subgroupImagePuncturedSet
         (section16NonidentityElements (ambientDerivedSubgroup M : Set G)) := by
     simpa [hMF_eq_D] using hTI
   have hD_le_M : ambientDerivedSubgroup M ≤ M :=
-    section12_ambientDerivedSubgroup_le (G := G) (E := M)
+    section15_ambientDerived_le (G := G) (M := M)
   have hDmap : (derivedSubgroup M).map M.subtype = ambientDerivedSubgroup M := by
     calc
       (derivedSubgroup M).map M.subtype =
           ((ambientDerivedSubgroup M).subgroupOf M).map M.subtype := by
-            rw [section12_ambientDerivedSubgroup_subgroupOf_eq (G := G) (E := M)]
+            rw [section15_ambientDerived_subgroupOf_eq (G := G) (M := M)]
       _ = ambientDerivedSubgroup M ⊓ M :=
           Subgroup.subgroupOf_map_subtype (H := ambientDerivedSubgroup M) (K := M)
       _ = ambientDerivedSubgroup M := inf_eq_left.2 hD_le_M
   have hD_sub_norm : ((ambientDerivedSubgroup M).subgroupOf M).Normal := by
-    rw [section12_ambientDerivedSubgroup_subgroupOf_eq (G := G) (E := M)]
+    rw [section15_ambientDerived_subgroupOf_eq (G := G) (M := M)]
     infer_instance
   have hD_ne : (ambientDerivedSubgroup M).subgroupOf M ≠ ⊥ := by
     have hlt : (section16SecondDerivedSubgroup M).subgroupOf M < derivedSubgroup M :=
       typePDefinitionData_secondDerived_lt_derivedSubgroup hP
     intro hbot
-    rw [← section12_ambientDerivedSubgroup_subgroupOf_eq (G := G) (E := M)] at hlt
+    rw [← section15_ambientDerived_subgroupOf_eq (G := G) (M := M)] at hlt
     rw [hbot] at hlt
     exact (not_lt_of_ge bot_le) hlt
   have hD_ne_ambient : ambientDerivedSubgroup M ≠ (⊥ : Subgroup G) := by
@@ -31695,7 +29440,7 @@ private theorem theorem_10_10_transformAgreesWithInductionOn_of_typeV_ti_support
         exact ha)
   have hχAimg : Section2.CFOn M Aimg χ := by
     have hSbot : Section6.inducedKernelFamily (derivedSubgroup M) ⊥ S :=
-      theorem_10_10_inducedKernelFamily_bot_of_derivedInducedFamily hS
+      inducedKernelFamily_bot_of_derivedInducedFamily hS
     simpa [Aimg] using
       Section6.theorem_6_8_CFOn_subgroupImagePuncturedSet_of_integerSpanOn
         (L := M) (H := derivedSubgroup M) hSbot hχ
@@ -31743,28 +29488,6 @@ private theorem theorem_10_10_transformAgreesWithInductionOn_of_typeV_ti_support
     τ χ = Section2.dadeTransform R hA0M.subset_L χ := hτeq χ hχA0
     _ = Section1.inducedCF M χ := hdade
 
-
-private theorem theorem_10_10_inducedFromNonkernelFamily_of_section8
-    {G : Type u}
-    [Group G]
-    [Finite G]
-    {M Ms : Subgroup G}
-    {S : Finset (Section1.ClassFunction M)}
-    (hS : Section8.section8InducedNonkernelFamily M Ms S) :
-    Section5.inducedFromNonkernelFamily_statement
-      (derivedSubgroup M) (Ms.subgroupOf M) S := by
-  intro χ hχ
-  rcases hS.2.2 χ hχ with ⟨θ, hθirr, hθnonker, hχeq⟩
-  refine ⟨θ, hθirr, ?_, hχeq⟩
-  intro hker
-  apply hθnonker
-  intro m hmMs
-  let a : (Ms.subgroupOf M).subgroupOf (derivedSubgroup M) :=
-    ⟨m, by
-      change ((m : M) : G) ∈ Ms
-      exact hmMs⟩
-  have ha := hker a
-  simpa [a, Section1.subgroupInKernel', Section1.degree] using ha
 
 private theorem theorem_10_10_hypothesis52_a_of_section8InducedNonkernelFamily
     {G : Type u}
@@ -31964,8 +29687,8 @@ private theorem theorem_10_10_hypothesis_5_2_of_section10FourSixNotationSupporte
   have hInd :
       Section5.inducedFromNonkernelFamily_statement
         (derivedSubgroup M) (derivedSubgroup M) S := by
-    simpa [section12_ambientDerivedSubgroup_subgroupOf_eq] using
-      theorem_10_10_inducedFromNonkernelFamily_of_section8 hFamilyD
+    simpa [section15_ambientDerived_subgroupOf_eq] using
+      Section8.theorem_8_15_inducedFromNonkernelFamily hFamilyD
   have hpack :=
     Section5.theorem_5_3_b_core
       (K := derivedSubgroup M)
@@ -32049,27 +29772,6 @@ private def theorem_10_10_typeV_ti_fourSixSupportedCoreData
                   Section2.dadeTransform d52.H_A0 hA0M.subset_L α) ∧
           section10BaseRowGaloisData d52.i0 d52.j0 d52.piChar δSign
 
-private theorem theorem_10_10_not_typeI_of_typeV_source
-    {G : Type u}
-    [Group G]
-    [Finite G]
-    [IsMinCE G]
-    {M MF W1 W2 : Subgroup G}
-    (_hM : M ∈ section9MaximalSubgroups G)
-    (_hP : Section8.typePDefinitionData M MF ⊥ W1 W2)
-    (_hAlt :
-      section16TISubset (section16NonidentityElements (MF : Set G)) ∨
-        (∃ p : Nat.Primes, p ∈ subgroupPrimeSet MF ∧
-          Nat.card W1 ∣ p.val - 1 ∧ IsCyclic (section10PPrimeCore p MF)) ∨
-          ∃ p : Nat.Primes, p ∈ subgroupPrimeSet MF ∧
-            Nat.card (section16PCoreIn p MF) = p.val ^ 3 ∧
-            Nat.card W1 ∣ p.val + 1 ∧
-            IsCyclic (section10PPrimeCore p MF)) :
-    ¬ Section8.typeIDefinitionData M MF := by
-  exact
-    Section8.not_typeIDefinitionData_of_typeP_bot_typeV_source
-      _hM _hP _hAlt
-
 private theorem theorem_10_10_typeV_notation_typeP_witness
     {G : Type u}
     [Group G]
@@ -32118,37 +29820,6 @@ private theorem theorem_10_10_typeV_notation_typeP_witness
     simpa [hMs_eq, hMF_eq_D] using hAD
   exact ⟨hP, Or.inr (Or.inr (Or.inr hTypeV)), hAcentral, hA0, hLate⟩
 
-private theorem theorem_10_10_source_typeV_fourSixCore_hypothesis52_source
-    {G : Type u}
-    [Group G]
-    [Finite G]
-    [IsMinCE G]
-    {M MF Ms W1 W2 : Subgroup G}
-    {A A0 A1 : Set G}
-    (_hP : Section8.typePDefinitionData M MF ⊥ W1 W2)
-    (_hAlt :
-      section16TISubset (section16NonidentityElements (MF : Set G)) ∨
-        (∃ p : Nat.Primes, p ∈ subgroupPrimeSet MF ∧
-          Nat.card W1 ∣ p.val - 1 ∧ IsCyclic (section10PPrimeCore p MF)) ∨
-          ∃ p : Nat.Primes, p ∈ subgroupPrimeSet MF ∧
-            Nat.card (section16PCoreIn p MF) = p.val ^ 3 ∧
-            Nat.card W1 ∣ p.val + 1 ∧
-            IsCyclic (section10PPrimeCore p MF))
-    (_hNotation : Section8.notation_8_10_source_data M MF Ms A A0 A1)
-    (_hA0 :
-      A0 = A ∪ section16ConjugatesOfSetBySet
-        (section16HatW W1 W2) (M : Set G))
-    (_hLate :
-      (Section8.typeIIIDefinitionData M MF ∨
-          Section8.typeIVDefinitionData M MF ∨
-            Section8.typeVDefinitionData M MF) →
-        A1 = section16NonidentityElements (ambientDerivedSubgroup M : Set G) ∧
-          A = A1) :
-    Section8.section8Hypothesis52Source M MF Ms A A0 A1 := by
-  exact
-    Section8.section8Hypothesis52Source_of_typeP_bot_typeV_notation_source
-      _hP _hAlt _hNotation _hA0 _hLate
-
 private theorem theorem_10_10_source_typeV_fourSixCore_fullData_payload_source
     {G : Type u}
     [Group G]
@@ -32177,7 +29848,7 @@ private theorem theorem_10_10_source_typeV_fourSixCore_fullData_payload_source
           A = A1) :
     Nonempty (Section8.section8Hypothesis52FullData M Ms W1 W2 A) := by
   exact
-    (theorem_10_10_source_typeV_fourSixCore_hypothesis52_source
+    (Section8.section8Hypothesis52Source_of_typeP_bot_typeV_notation_source
       _hP _hAlt _hNotation _hA0 _hLate)
         ⊥ W1 W2
         (theorem_10_10_typeV_notation_typeP_witness
@@ -32328,7 +29999,7 @@ private theorem theorem_10_10_source_typeV_fourSixCore_payload_baseRowGalois_sou
       _hP _hAlt with
     ⟨_hType, _hW1M, hW2M, _hW12M⟩
   have hW2localCard : Nat.card (W2.subgroupOf M) = Nat.card W2 :=
-    natCard_subgroupOf_eq W2 M hW2M
+    rankThree_card_subgroupOf_eq W2 M hW2M
   have hW2localPrime : Nat.Prime (Nat.card (W2.subgroupOf M)) := by
     rw [hW2localCard]
     exact hW2prime
@@ -32377,69 +30048,6 @@ private theorem theorem_10_10_source_typeV_fourSixCore_payload_baseRow_source
       theorem_10_10_source_typeV_fourSixCore_payload_baseRowGalois_source
         _hP _hAlt _hNotation _hA0 _hLate d52 δSign hδSign⟩
 
-private theorem theorem_10_10_section8SubgroupSetPreimage_typeP_A0_eq
-    {G : Type u} [Group G] [Finite G]
-    {M MF U W1 W2 : Subgroup G} {A A0 : Set G}
-    (hP : Section8.typePDefinitionData M MF U W1 W2)
-    (hA0 :
-      A0 = A ∪ section16ConjugatesOfSetBySet
-        (section16HatW W1 W2) (M : Set G)) :
-    Section8.section8SubgroupSetPreimage M A0 =
-      Section8.section8CyclicA0Set M W1 W2 A := by
-  classical
-  rcases hP with
-    ⟨hMF, _hW1cyc, _hW1ne, hW1hall, _hcompMW1, _hUleD, _hUnil,
-      _hW1normU, _hcompDU, _hMFnotCyc, _hSecondLe, _hFittingEq, _hFittingLeD,
-      hW2le, _hW2cyc, _hW2ne, _hCent, _hHatW⟩
-  have hW1M : W1 ≤ M := hW1hall.1
-  have hW2M : W2 ≤ M := fun y hy => hMF.1.1 (hW2le hy).1
-  have hWM : W1 ⊔ W2 ≤ M := sup_le hW1M hW2M
-  ext x
-  constructor
-  · intro hx
-    change (x : G) ∈ A0 at hx
-    rw [hA0] at hx
-    rcases hx with hxA | hxConj
-    · exact Or.inl hxA
-    · rcases hxConj with ⟨w, hw, m, hmM, hx_eq⟩
-      let wM : M := ⟨w, hWM hw.1⟩
-      have hwM :
-          wM ∈ Section3.cyclicTISet
-            (W1.subgroupOf M) (W2.subgroupOf M) ((W1 ⊔ W2).subgroupOf M) := by
-        simpa [wM, Section3.cyclicTISet, section16HatW, Subgroup.mem_subgroupOf]
-          using hw
-      let mM : M := ⟨m, hmM⟩
-      refine Or.inr ?_
-      refine ⟨wM, hwM, mM, ?_⟩
-      ext
-      simpa [Section2.conjBy, wM, mM] using hx_eq.symm
-  · intro hx
-    change (x : G) ∈ A0
-    rw [hA0]
-    rcases hx with hxA | hxConj
-    · exact Or.inl hxA
-    · rcases hxConj with ⟨wM, hwM, mM, hconj⟩
-      refine Or.inr ?_
-      refine ⟨(wM : G), ?_, (mM : G), mM.property, ?_⟩
-      · simpa [Section3.cyclicTISet, section16HatW, Subgroup.mem_subgroupOf]
-          using hwM
-      · have hval := congrArg Subtype.val hconj
-        simpa [Section2.conjBy] using hval.symm
-
-
-private theorem theorem_10_10_subgroupImageSet_section8SubgroupSetPreimage_eq
-    {G : Type u} [Group G]
-    {M : Subgroup G} {A : Set G}
-    (hA : A ⊆ (M : Set G)) :
-    Section4Scratch.subgroupImageSet M
-        (Section8.section8SubgroupSetPreimage M A) = A := by
-  ext g
-  constructor
-  · rintro ⟨m, hm, rfl⟩
-    simpa [Section8.section8SubgroupSetPreimage] using hm
-  · intro hg
-    exact ⟨⟨g, hA hg⟩,
-      by simpa [Section8.section8SubgroupSetPreimage] using hg, rfl⟩
 
 private theorem theorem_10_10_source_typeV_A0_subset_M
     {G : Type u}
@@ -32486,7 +30094,7 @@ private theorem theorem_10_10_source_typeV_A0_subset_M
   · have hxD :
         x ∈ section16NonidentityElements (ambientDerivedSubgroup M : Set G) := by
       simpa [hLateV.2, hLateV.1] using hxA
-    exact section12_ambientDerivedSubgroup_le hxD.1
+    exact section15_ambientDerived_le hxD.1
   · rcases hxConj with ⟨w, hw, m, hmM, hx_eq⟩
     have hwM : w ∈ M := hWM hw.1
     rw [hx_eq]
@@ -32527,7 +30135,7 @@ private theorem theorem_10_10_source_typeV_A0_subset_section4_a0Set_image
   have hpre :
       Section8.section8SubgroupSetPreimage M A0 =
         Section8.section8CyclicA0Set M W1 W2 A :=
-    theorem_10_10_section8SubgroupSetPreimage_typeP_A0_eq hP hA0
+    Section8.theorem_8_15_subgroupSetPreimage_typeP_A0_eq hP hA0
   have hlocal :
       (⟨x, hA0subM hx⟩ : M) ∈
         Section4Scratch.a0Set (W2.subgroupOf M) d52.W
@@ -32573,7 +30181,7 @@ private theorem theorem_10_10_source_typeV_A0_le_setNormalizer
   have hLateV := hLate (Or.inr (Or.inr hTypeV))
   let D : Subgroup G := ambientDerivedSubgroup M
   have hDleM : D ≤ M := by
-    simpa [D] using (section12_ambientDerivedSubgroup_le (G := G) (E := M))
+    simpa [D] using (section15_ambientDerived_le (G := G) (M := M))
   have hDnorm : (D.subgroupOf M).Normal := by
     simpa [D] using
       (section12_normalIn_ambientDerivedSubgroup (G := G) (E := M)).2
@@ -32659,7 +30267,7 @@ private theorem theorem_10_10_source_typeV_fourSixCore_payload_commonTauOnA0_sou
   have hCyclicPre :
       Section8.section8SubgroupSetPreimage M A0 =
         Section8.section8CyclicA0Set M W1 W2 A :=
-    theorem_10_10_section8SubgroupSetPreimage_typeP_A0_eq _hP _hA0
+    Section8.theorem_8_15_subgroupSetPreimage_typeP_A0_eq _hP _hA0
   have hA0sub : A0 ⊆ (M : Set G) :=
     theorem_10_10_source_typeV_A0_subset_M _hP _hAlt _hA0 _hLate
   have hCyclicImage :
@@ -32672,7 +30280,7 @@ private theorem theorem_10_10_source_typeV_fourSixCore_payload_commonTauOnA0_sou
             (Section8.section8SubgroupSetPreimage M A0) := by
             rw [← hCyclicPre]
       _ = A0 :=
-          theorem_10_10_subgroupImageSet_section8SubgroupSetPreimage_eq hA0sub
+          Section8.subgroupImageSet_section8SubgroupSetPreimage_eq hA0sub
   have hA0norm : M ≤ Section2.setNormalizer A0 :=
     theorem_10_10_source_typeV_A0_le_setNormalizer
       _hP _hAlt _hA0 _hLate
@@ -32729,7 +30337,7 @@ private theorem theorem_10_10_source_typeV_fourSixSupportedCore_source
     theorem_10_10_typeV_ti_fourSixSupportedCoreData M MF W1 W2 := by
   classical
   have hnotI : ¬ Section8.typeIDefinitionData M MF :=
-    theorem_10_10_not_typeI_of_typeV_source _hM _hP _hAlt
+    Section8.not_typeIDefinitionData_of_typeP_bot_typeV_source _hM _hP _hAlt
   rcases theorem_10_10_exists_notation_8_10_source_data_of_typeV_not_typeI
       _hM _hP _hAlt hnotI with
     ⟨Ms, A, A0, A1, hNotation, _hMs, hA1, hA, hA0⟩
@@ -32814,7 +30422,7 @@ private theorem theorem_10_10_fourSixNotationSupportedPackage_of_core
     theorem_10_10_typeP_bot_mf_eq_derived hP
   have hMs_subgroupOf_eq : Ms.subgroupOf M = derivedSubgroup M := by
     simpa [hMs_eq, hMF_eq_D] using
-      (section12_ambientDerivedSubgroup_subgroupOf_eq (G := G) (E := M))
+      (section15_ambientDerived_subgroupOf_eq (G := G) (M := M))
   have hFull46 :
       Section4Scratch.hypothesis_4_6_supported_statement M
         (derivedSubgroup M)
@@ -32918,7 +30526,7 @@ private theorem theorem_10_10_section8SubgroupSetPreimage_derived_nonidentity
     constructor
     · have hxD : (x : G) ∈ ambientDerivedSubgroup M := hx.1
       have hxDsub : x ∈ (ambientDerivedSubgroup M).subgroupOf M := hxD
-      simpa [section12_ambientDerivedSubgroup_subgroupOf_eq (G := G) (E := M)]
+      simpa [section15_ambientDerived_subgroupOf_eq (G := G) (M := M)]
         using hxDsub
     · intro hxone
       exact hx.2 (by simp [hxone])
@@ -32926,7 +30534,7 @@ private theorem theorem_10_10_section8SubgroupSetPreimage_derived_nonidentity
     constructor
     · have hxD' :
           x ∈ (ambientDerivedSubgroup M).subgroupOf M := by
-        simpa [section12_ambientDerivedSubgroup_subgroupOf_eq (G := G) (E := M)]
+        simpa [section15_ambientDerived_subgroupOf_eq (G := G) (M := M)]
           using hxD
       exact hxD'
     · intro hxone
@@ -32978,7 +30586,7 @@ private theorem theorem_10_10_caseC2FullData_of_typeV_ti_supported
     Section8.notation_8_10_source_data_ms_eq_ambientDerived_of_late
       hNotationOuter hTail
   have hCarrier : Ms.subgroupOf M = derivedSubgroup M := by
-    rw [hMs_eq, section12_ambientDerivedSubgroup_subgroupOf_eq]
+    rw [hMs_eq, section15_ambientDerived_subgroupOf_eq]
   have hAbook_eq_A1 : Abook = A1book :=
     theorem_10_7_A_eq_A1_of_late_notation_8_10_source_data
       hNotationOuter hTail
@@ -33262,11 +30870,11 @@ private theorem theorem_10_10_isPGroup_mf_of_internal_derived
     calc
       (derivedSubgroup M).map M.subtype =
           ((ambientDerivedSubgroup M).subgroupOf M).map M.subtype := by
-            rw [section12_ambientDerivedSubgroup_subgroupOf_eq (G := G) (E := M)]
+            rw [section15_ambientDerived_subgroupOf_eq (G := G) (M := M)]
       _ = ambientDerivedSubgroup M ⊓ M :=
           Subgroup.subgroupOf_map_subtype (H := ambientDerivedSubgroup M) (K := M)
       _ = ambientDerivedSubgroup M :=
-          inf_eq_left.2 (section12_ambientDerivedSubgroup_le (G := G) (E := M))
+          inf_eq_left.2 (section15_ambientDerived_le (G := G) (M := M))
   let eMap : derivedSubgroup M ≃* (derivedSubgroup M).map M.subtype :=
     Subgroup.equivMapOfInjective (f := M.subtype) (derivedSubgroup M)
       M.subtype_injective
@@ -33306,7 +30914,7 @@ private theorem theorem_10_10_nonabelianPQuotient_prime_eq_of_typeP_bot_cyclic_c
   have hcore_eq : section15PCoreIn q MF = MF :=
     theorem_10_10_section15PCoreIn_eq_self_of_isPGroup hqMF
   have hle_core : section15PCoreIn q MF ≤ section10PPrimeCore p MF :=
-    theorem_15_7_pCoreIn_le_pPrimeCore_of_ne
+    section15_pCoreIn_le_pPrimeCore_of_ne
       (G := G) (H := MF) (p := p) (q := q) hne
   have hMFle : MF ≤ section10PPrimeCore p MF := by
     simpa [hcore_eq] using hle_core
@@ -33540,7 +31148,7 @@ private theorem theorem_10_10_frobeniusQuotient_commutator_of_hypothesis_4_2
   have hR0normH : R0 ≤ Subgroup.normalizer (H : Set L) := by
     exact hR0_le_W1.trans (Subgroup.le_normalizer_of_normal (H := H))
   have hR0card_dvd_W1 : Nat.card R0 ∣ Nat.card W1 := by
-    rw [← natCard_subgroupOf_eq R0 W1 hR0_le_W1]
+    rw [← rankThree_card_subgroupOf_eq R0 W1 hR0_le_W1]
     exact Subgroup.card_subgroup_dvd_card (R0.subgroupOf W1)
   have hcopHR0 : Nat.Coprime (Nat.card H) (Nat.card R0) :=
     Nat.Coprime.of_dvd_right hR0card_dvd_W1 hcopHW1
@@ -33598,7 +31206,7 @@ private theorem theorem_10_10_frobeniusQuotient_commutator_of_hypothesis_4_2
   simp [hy_eq_one]
 
 
-private theorem theorem_10_10_source_typeV_core_frobeniusQuotient_source_supported
+public theorem theorem_10_10_source_typeV_core_frobeniusQuotient_source_supported
     {G : Type u}
     [Group G]
     [Finite G]
@@ -33635,25 +31243,6 @@ private theorem theorem_10_10_source_typeV_core_frobeniusQuotient_source_support
     h42 hDne hDnil hW2comm
 
 
-private theorem theorem_10_10_source_typeV_cyclicCore_frobeniusQuotient_source_supported
-    {G : Type u}
-    [Group G]
-    [Finite G]
-    [IsMinCE G]
-    {M MF W1 W2 : Subgroup G}
-    {S : Finset (Section1.ClassFunction M)}
-    {τ : Section1.ClassFunction M →ₗ[ℂ] Section1.ClassFunction G}
-    {p : Nat.Primes}
-    (_hP : Section8.typePDefinitionData M MF ⊥ W1 W2)
-    (_hpMF : p ∈ subgroupPrimeSet MF)
-    (_hCyclic : IsCyclic (section10PPrimeCore p MF))
-    (_h10 :
-      hypothesis_10_1_supported_data M MF W1 W2 (section16HatW W1 W2) S τ) :
-    Section6.frobeniusQuotientWithKernel
-      (derivedSubgroup M) ⁅derivedSubgroup M, derivedSubgroup M⁆ :=
-  theorem_10_10_source_typeV_core_frobeniusQuotient_source_supported
-    _hP _hpMF _hCyclic _h10
-
 
 private theorem theorem_10_10_source_typeV_cyclicCore_section6_payload_source_supported
     {G : Type u}
@@ -33686,7 +31275,7 @@ private theorem theorem_10_10_source_typeV_cyclicCore_section6_payload_source_su
         S τ :=
     theorem_10_10_hypothesis_6_4_commutator_of_frobenius_supported
       _hP _h10
-      (theorem_10_10_source_typeV_cyclicCore_frobeniusQuotient_source_supported
+      (theorem_10_10_source_typeV_core_frobeniusQuotient_source_supported
         _hP _hpMF _hCyclic _h10)
   have hSbot : Section6.inducedKernelFamily (derivedSubgroup M) ⊥ S :=
     inducedKernelFamily_bot_of_hypothesis_10_1_supported_data _h10
@@ -33901,8 +31490,8 @@ private theorem theorem_10_10_secondDerived_eq_center_and_card_of_noncomm_p3
   have hcenter_card_lt : Nat.card (Subgroup.center H) < p.val ^ 3 := by
     have hHcardF : Fintype.card H = p.val ^ 3 := by
       simpa [Nat.card_eq_fintype_card] using hHcard
-    have hlt := natCard_lt_of_subgroup_lt_local (G := H)
-      (H := Subgroup.center H) (K := (⊤ : Subgroup H)) hcenter_lt_top
+    have hlt := SignalizerFunctor.Helpers.subgroup_card_strict_mono (GroupType := H)
+      (smaller := Subgroup.center H) (larger := (⊤ : Subgroup H)) hcenter_lt_top
     simpa [Nat.card_eq_fintype_card, hHcardF] using hlt
   have hcenter_p : IsPGroup p.val (Subgroup.center H) :=
     hpgroup.to_subgroup (Subgroup.center H)
@@ -34044,22 +31633,10 @@ private theorem theorem_10_10_secondDerived_relIndex_eq_commutator
     exact Subgroup.relIndex_subgroupOf
       (H := section16SecondDerivedSubgroup M)
       (K := ambientDerivedSubgroup M) (L := M)
-      (section12_ambientDerivedSubgroup_le (E := M))
-  rw [section12_ambientDerivedSubgroup_subgroupOf_eq] at hamb
+      (section15_ambientDerived_le (M := M))
+  rw [section15_ambientDerived_subgroupOf_eq] at hamb
   rw [theorem_10_10_secondDerivedSubgroup_subgroupOf_eq_commutator] at hamb
   simpa [section16SecondDerivedSubgroup] using hamb.symm
-
-private theorem theorem_10_10_isMulCommutative_of_mulEquiv
-    {A B : Type*}
-    [Group A]
-    [Group B]
-    (e : A ≃* B)
-    (hcomm : IsMulCommutative A) :
-    IsMulCommutative B := by
-  have _ : IsMulCommutative A := hcomm
-  refine ⟨⟨fun b₁ b₂ => ?_⟩⟩
-  apply e.symm.injective
-  simpa using hcomm.is_comm.comm (e.symm b₁) (e.symm b₂)
 
 private theorem theorem_10_10_not_isMulCommutative_ambientDerived_of_nonabelianPQuotient
     {G : Type u}
@@ -34079,12 +31656,12 @@ private theorem theorem_10_10_not_isMulCommutative_ambientDerived_of_nonabelianP
         ambientDerivedSubgroup M ≃*
           (ambientDerivedSubgroup M).subgroupOf M :=
       (Subgroup.subgroupOfEquivOfLe
-        (section12_ambientDerivedSubgroup_le (E := M))).symm
+        (section15_ambientDerived_le (M := M))).symm
     let eSubD :
         (ambientDerivedSubgroup M).subgroupOf M ≃* derivedSubgroup M :=
       MulEquiv.subgroupCongr
-        (section12_ambientDerivedSubgroup_subgroupOf_eq (E := M))
-    exact theorem_10_10_isMulCommutative_of_mulEquiv
+        (section15_ambientDerived_subgroupOf_eq (M := M))
+    exact LocalAnalysis.WeakClosure81.fourFive_isMulCommutative_of_mulEquiv
       (eAmbientSub.trans eSubD) hcommAmbient
   have hbot_sub :
       (⊥ : Subgroup M).subgroupOf (derivedSubgroup M) =
@@ -34100,7 +31677,7 @@ private theorem theorem_10_10_not_isMulCommutative_ambientDerived_of_nonabelianP
       IsMulCommutative
         (derivedSubgroup M ⧸
           (⊥ : Subgroup M).subgroupOf (derivedSubgroup M)) :=
-    theorem_10_10_isMulCommutative_of_mulEquiv eQuot.symm hDcomm
+    LocalAnalysis.WeakClosure81.fourFive_isMulCommutative_of_mulEquiv eQuot.symm hDcomm
   exact hquotNoncomm hquotComm
 
 
@@ -34537,8 +32114,8 @@ private theorem theorem_10_10_source_typeV_cubeCore_reduction_source_supported_o
     p.property, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · simpa [H, Hprime] using hCenter
   · dsimp [Hprime, H]
-    exact section12_ambientDerivedSubgroup_le
-      (G := G) (E := ambientDerivedSubgroup M)
+    exact section15_ambientDerived_le
+      (G := G) (M := ambientDerivedSubgroup M)
   · simpa [Hprime] using hW2eq
   · exact hFrob
   · simpa using hW2card
@@ -34638,7 +32215,7 @@ private theorem theorem_10_10_source_typeV_cases_supported
     ⟨S, τ, h10, hcase⟩
   exact ⟨W1, W2, S, τ, h10, hcase⟩
 
-private theorem theorem_10_10_source_bridge_supported
+public theorem theorem_10_10_source_bridge_supported
     {G : Type u}
     [Group G]
     [Finite G]
@@ -34656,18 +32233,6 @@ private theorem theorem_10_10_source_bridge_supported
   · exact theorem_10_10_no_typeVReduction_of_hypothesis_10_1_supported
       (M := M) (MF := MF) (H := H) (H' := H') (W1 := W1) (W2 := W2)
       (S := S) (τ := τ) (p := p) h10 hred
-
-/-- Proof placeholder for `theorem_10_10_statement`. -/
-public theorem theorem_10_10
-    {G : Type u}
-    [Group G]
-    [Finite G]
-    [IsMinCE G]
-    : ¬ ∃ M MF : Subgroup G,
-      M ∈ section9MaximalSubgroups G ∧
-        section16MFSubgroup M MF ∧
-        Section8.typeVDefinitionData M MF :=
-  theorem_10_10_source_bridge_supported
 
 private theorem isElementaryAbelian_of_mulEquiv
     {A B : Type*}
@@ -34693,58 +32258,6 @@ private theorem isElementaryAbelian_of_mulEquiv
       (IsElementaryAbelian.exponent_dvd_p p A) (e.symm b)
     simpa using hpow
 
-private theorem nat_prime_card_of_section16HasPrimeOrder
-    {G : Type u}
-    [Group G]
-    [Finite G]
-    {H : Subgroup G}
-    (h : section16HasPrimeOrder H) :
-    Nat.Prime (Nat.card H) := by
-  rcases h with ⟨p, hp⟩
-  rw [hp]
-  exact p.property
-
-
-private theorem section12ComplementIn_isComplement'_subgroupOf_right
-    {G : Type u}
-    [Group G]
-    [Finite G]
-    {M K L : Subgroup G}
-    (hcomp : section12ComplementIn M K L)
-    [hKNormal : (K.subgroupOf M).Normal] :
-    (L.subgroupOf M).IsComplement' (K.subgroupOf M) := by
-  rcases hcomp with ⟨hKM, hLM, hsup, hdisj⟩
-  have hsup_local : L.subgroupOf M ⊔ K.subgroupOf M = ⊤ := by
-    calc
-      L.subgroupOf M ⊔ K.subgroupOf M = (L ⊔ K).subgroupOf M := by
-        symm
-        exact Subgroup.subgroupOf_sup (A := L) (A' := K) (B := M) hLM hKM
-      _ = ⊤ := by
-        rw [sup_comm, hsup]
-        simp
-  refine Subgroup.isComplement'_of_disjoint_and_mul_eq_univ ?_ ?_
-  · rw [Subgroup.disjoint_def]
-    intro x hxL hxK
-    apply Subtype.ext
-    exact hdisj.le_bot ⟨by simpa [Subgroup.mem_subgroupOf] using hxK,
-      by simpa [Subgroup.mem_subgroupOf] using hxL⟩
-  · simpa [hsup_local] using
-      (Subgroup.mul_normal (L.subgroupOf M) (K.subgroupOf M)).symm
-
-private theorem section12ComplementIn_left_relIndex_eq_card_right
-    {G : Type u}
-    [Group G]
-    [Finite G]
-    {M K L : Subgroup G}
-    (hcomp : section12ComplementIn M K L)
-    [hKNormal : (K.subgroupOf M).Normal] :
-    K.relIndex M = Nat.card L := by
-  have hcompLocal : (L.subgroupOf M).IsComplement' (K.subgroupOf M) :=
-    section12ComplementIn_isComplement'_subgroupOf_right hcomp
-  calc
-    K.relIndex M = (K.subgroupOf M).index := rfl
-    _ = Nat.card (L.subgroupOf M) := hcompLocal.index_eq_card
-    _ = Nat.card L := natCard_subgroupOf_eq L M hcomp.2.1
 
 private theorem nat_prime_card_first_of_section16TypeCommon_and_source_typeP
     {G : Type u}
@@ -34768,7 +32281,7 @@ private theorem nat_prime_card_first_of_section16TypeCommon_and_source_typeP
   let _ : ((ambientDerivedSubgroup M).subgroupOf M).Normal := hDnorm
   have hW1card' :
       (ambientDerivedSubgroup M).relIndex M = Nat.card W1' :=
-    section12ComplementIn_left_relIndex_eq_card_right hW1comp
+    Section8.sourceTypeP_complementIn_left_relIndex_eq_card_right hW1comp
   have hcard : Nat.card W1 = Nat.card W1' := by
     rw [hW1card, hW1card']
   rw [hcard]
@@ -34816,10 +32329,10 @@ private theorem theorem_10_11_case_b_prime_pair_bridge
     ⟨_hTypeIIoneSource, hSAltSource, hTAltSource, _hCoverSource⟩
   have hSnotV : ¬ Section8.typeVDefinitionData Smax SF := by
     intro hTypeV
-    exact theorem_10_10 ⟨Smax, SF, hSmax, hSF, hTypeV⟩
+    exact theorem_10_10_source_bridge_supported ⟨Smax, SF, hSmax, hSF, hTypeV⟩
   have hTnotV : ¬ Section8.typeVDefinitionData Tmax TF := by
     intro hTypeV
-    exact theorem_10_10 ⟨Tmax, TF, hTmax, hTF, hTypeV⟩
+    exact theorem_10_10_source_bridge_supported ⟨Tmax, TF, hTmax, hTF, hTypeV⟩
   have hSType :
       Section8.typeIIDefinitionData Smax SF ∨
         Section8.typeIIIDefinitionData Smax SF ∨
@@ -34874,7 +32387,7 @@ private theorem theorem_10_11_elementary_of_typeII_hypothesis
     h95.hypothesis92
   have hcardMF : Nat.card MF = Nat.card W2 ^ Nat.card W1 :=
     ((Section9.theorem_9_3 M MF U W1 W2 (Nat.card W1) h92).1 hTypeII).2
-  rcases Section9.theorem_9_6 M MF U W1 W2 H0 C Cprime τ S h95 with
+  rcases Section9.theorem_9_6_source_interface M MF U W1 W2 H0 C Cprime τ S h95 with
     ⟨_hUC, p, hpdata, h96⟩
   rcases h96 with
     ⟨_hH0le96, _hMFle96, _hH0normal96, _hchief, _hWbar, hquotcard⟩

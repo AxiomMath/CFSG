@@ -14,6 +14,7 @@ public import CFSG.GroupActions.SelfCentralizingCoreOuterPrimeBound
 public import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.Supercritical
 public import CFSG.Sporadic.Schreier.J4SSylow
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -41,9 +42,9 @@ theorem jrep_sub_one (g : Sporadic.J4.J) : jrep g - 1 = Matrix.mulVecLin (jmat g
 theorem jmat_eq_one_of_jrep {g : Sporadic.J4.J} (h : ∀ v, jrep g v = v) : g = 1 := by
   apply jmat_injective
   rw [map_one]
-  apply Matrix.toLin'.injective
+  apply Matrix.mulVecLin_injective
   refine LinearMap.ext fun v => ?_
-  rw [Matrix.toLin'_apply, Matrix.toLin'_one, LinearMap.id_apply, ← jrep_apply, h v]
+  rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_one, LinearMap.id_apply, ← jrep_apply, h v]
 
 noncomputable abbrev qrep
     : Representation (ZMod 2) j4Q (Fin 112 → ZMod 2) :=
@@ -58,9 +59,6 @@ theorem finrank_centralFixed
   rw [pow_one, fixDim] at h
   rw [centralFixed, MonoidHom.comp_apply, Subgroup.coe_subtype, jrep_sub_one]
   exact h
-
-theorem orderOf_two_zmod_eleven : orderOf (2 : ZMod 11) = 11 - 1 :=
-  (orderOf_eq_iff (by norm_num)).2 ⟨by decide, by decide⟩
 
 theorem closure_xy_j4Q :
     Subgroup.closure ({⟨j4x, mem_closure_pair_left _ _⟩, ⟨j4y, mem_closure_pair_right _ _⟩} :

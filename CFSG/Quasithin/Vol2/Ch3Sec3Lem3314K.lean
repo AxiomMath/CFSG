@@ -178,28 +178,6 @@ theorem pts_injective : Function.Injective (pts ρ c r cc) := by
   · rw [pts_high, pts_high, conjSub_inj, c.imgSub_inj] at h
     rw [sylOf_injective hdist h]
 
-theorem conjSub_eq_of_comm {W : Type} [Group W] {a : W} {D : Subgroup W}
-    (h : ∀ d ∈ D, a * d = d * a) : conjSub a D = D := by
-  ext x
-  rw [mem_conjSub]
-  constructor
-  · intro hx
-    have e := h _ hx
-    have : x = a⁻¹ * x * a := by
-      calc x = a * (a⁻¹ * x * a) * a⁻¹ := by group
-        _ = (a⁻¹ * x * a) * a * a⁻¹ := by rw [e]
-        _ = a⁻¹ * x * a := by group
-    rw [this]
-    exact hx
-  · intro hx
-    have e := h _ hx
-    have : a⁻¹ * x * a = x := by
-      calc a⁻¹ * x * a = a⁻¹ * (x * a) := by group
-        _ = a⁻¹ * (a * x) := by rw [e]
-        _ = x := by group
-    rw [this]
-    exact hx
-
 @[expose] def stabD (hinj : Function.Injective (pts ρ c r cc)) : Subgroup (MulAut V) where
   carrier := {w | ∀ i, ∃ j, conjSub w (pts ρ c r cc i) = pts ρ c r cc j}
   one_mem' i := ⟨i, conjSub_one _⟩
@@ -224,17 +202,6 @@ theorem mem_stabD (hinj : Function.Injective (pts ρ c r cc)) {w : MulAut V} :
     w ∈ stabD hinj ↔ ∀ i, ∃ j, conjSub w (pts ρ c r cc i) = pts ρ c r cc j := Iff.rfl
 
 end Six
-
-theorem conjSub_self_of_mem {W : Type} [Group W] {D : Subgroup W} {d : W} (hd : d ∈ D) :
-    conjSub d D = D := by
-  ext x
-  rw [mem_conjSub]
-  constructor
-  · intro h
-    have := D.mul_mem (D.mul_mem hd h) (D.inv_mem hd)
-    simpa [mul_assoc] using this
-  · intro h
-    exact D.mul_mem (D.mul_mem (D.inv_mem hd) h) hd
 
 theorem conjSub_pow_of_eq {W : Type} [Group W] {a : W} {D : Subgroup W} (h : conjSub a D = D)
     (n : ℕ) : conjSub (a ^ n) D = D := by
@@ -349,7 +316,7 @@ theorem mem_stabD_of_T {x : ↥X} (hxT : (x : G) ∈ T) : ρ x ∈ stabD s.inj :
 
 theorem conjSub_hi_of_mem {a : MulAut V} (ha : a ∈ Lb) (j : Fin 3) :
     conjSub a (pts ρ c r cc (hi j)) = pts ρ c r cc (hi j) :=
-  conjSub_eq_of_comm fun d hd => s.comm a ha d (pts_le_high s.hL2 j hd)
+  Stroth.str86_conjSub_eq_of_forall_commute fun d hd => s.comm a ha d (pts_le_high s.hL2 j hd)
 
 theorem conjSub_pts_of_img {x : ↥X} {γ : L3.Γ} (hx : ρ x = c.img γ) {α : Equiv.Perm (Fin 3)}
     (hα : ∀ i, conjSub γ (sylOf cc i) = sylOf cc (α i)) (i : Fin 6) :
@@ -399,16 +366,16 @@ theorem ker_pow {x : ↥X} (hx : ∀ i, conjSub (ρ x) (pts ρ c r cc i) = pts �
   have ha' : ∀ j : Fin 3, conjSub a (pts ρ c r cc (lo j)) = pts ρ c r cc (lo j) := by
     intro j
     have h1 := hz (lo j)
-    rw [conjSub_mul, conjSub_eq_of_comm (a := b) (D := pts ρ c r cc (lo j))
+    rw [conjSub_mul, Stroth.str86_conjSub_eq_of_forall_commute (x := b) (Z := pts ρ c r cc (lo j))
       (fun d hd => (s.comm d (pts_le_low j hd) b hb).symm)] at h1
     exact h1
   have hb' : ∀ j : Fin 3, conjSub b (pts ρ c r cc (hi j)) = pts ρ c r cc (hi j) := by
     intro j
     have h1 := hz (hi j)
     have hle : conjSub b (pts ρ c r cc (hi j)) ≤ L2 := by
-      rw [← conjSub_self_of_mem hb]
+      rw [← Stroth.Rq.Track.conjSub_eq_self_of_mem hb]
       exact conjSub_mono b (pts_le_high s.hL2 j)
-    rw [conjSub_mul, conjSub_eq_of_comm (a := a) (D := conjSub b (pts ρ c r cc (hi j)))
+    rw [conjSub_mul, Stroth.str86_conjSub_eq_of_forall_commute (x := a) (Z := conjSub b (pts ρ c r cc (hi j)))
       (fun d hd => s.comm a ha d (hle hd))] at h1
     exact h1
   obtain ⟨γ, rfl⟩ := c.exists_img ha
@@ -548,7 +515,7 @@ theorem exists_wreath :
   have hx₀k : (⟨x₀, hx₀H⟩ : ↥H) ∈ φ.ker := by
     rw [MonoidHom.mem_ker, hφ_eq ⟨x₀, hx₀H⟩ (emb₁ 1) (s.conjSub_pts_of_img hx₀ fun i => by
       rw [Equiv.Perm.one_apply]
-      exact conjSub_self_of_mem (s.hz i)), emb₁_one]
+      exact Stroth.Rq.Track.conjSub_eq_self_of_mem (s.hz i)), emb₁_one]
   have hcore : (⟨x₀, hx₀H⟩ : ↥H) ∈ CFSG.Open.pCore 2 ↥H := by
     have hle : φ.ker ≤ CFSG.pCore 2 ↥H := le_sSup ⟨MonoidHom.normal_ker φ, hker⟩
     exact hle hx₀k

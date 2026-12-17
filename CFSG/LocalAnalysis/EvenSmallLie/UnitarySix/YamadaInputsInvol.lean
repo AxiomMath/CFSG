@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaInputsLift
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherLinearPureGraph
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherLinearGraphFieldDescent
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.LocalAnalysis.ComponentInitial.BasicFacts
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -17,27 +21,6 @@ section FieldFour
 
 variable {F : Type*} [Field F]
 
-theorem charP_two_of_card_four (hF : Nat.card F = 4) : CharP F 2 := by
-  have : Finite F := Nat.finite_of_card_ne_zero (by rw [hF]; norm_num)
-  exact finite_field_prime_power_characteristic Nat.prime_two (k := 2) (by norm_num)
-    (by rw [hF]; norm_num)
-
-theorem pow_three_eq_one_of_card_four (hF : Nat.card F = 4) {x : F} (hx : x ≠ 0) :
-    x ^ 3 = 1 := by
-  have : Finite F := Nat.finite_of_card_ne_zero (by rw [hF]; norm_num)
-  have hu : Nat.card Fˣ = 3 := by rw [Nat.card_units, hF]
-  have := pow_card_eq_one' (G := Fˣ) (x := Units.mk0 x hx)
-  rw [hu] at this
-  exact congrArg Units.val this
-
-theorem eq_one_of_sq_eq_one_of_charTwo [CharP F 2] {d : F} (hd : d * d = 1) : d = 1 := by
-  have h : (d + 1) * (d + 1) = 0 := by
-    have : (d + 1) * (d + 1) = d * d + 1 + (2 : F) * d := by ring
-    rw [this, hd, CharTwo.two_eq_zero, zero_mul, add_zero, CharTwo.add_self_eq_zero]
-  have h1 : d + 1 = 0 := mul_self_eq_zero.mp h
-  rw [← sub_eq_zero, sub_eq_add_neg, CharTwo.neg_eq]
-  exact h1
-
 end FieldFour
 
 section Cases
@@ -49,20 +32,13 @@ theorem stdSL_one_zero (A : GL (Fin n) F) :
     stdSL n F A 1 0 = CatalogueBHigherLinearAction.slConjugation n F A := by
   rw [stdSL, map_one, mul_one, pow_zero, mul_one]
 
-omit [Finite F] in
-theorem descendAut_conj (g : SL(n, F)) :
-    descendAut n F (MulAut.conj g) = MulAut.conj (proj n F g) := by
-  ext x
-  obtain ⟨y, rfl⟩ := proj_surjective n F x
-  rw [descendAut_proj, MulAut.conj_apply, MulAut.conj_apply, map_mul, map_mul, map_inv]
-
 theorem exists_conj_eq_stdSL (hn : 3 ≤ n) (hF : Nat.card F = 4) (A : GL (Fin n) F)
     (h2 : conjAut n F A ^ 2 = 1) :
     ∃ g : SL(n, F), g * g = 1 ∧ stdSL n F A 1 0 = MulAut.conj g := by
-  have := charP_two_of_card_four hF
+  have := MatrixExtension.four_charP hF
   obtain ⟨-, c, hc⟩ := eq_one_of_conjAut_mul_fieldAut_eq_one (K := F) hn (A * A) 1
     (by rw [map_one, mul_one, map_mul, ← sq, h2])
-  have hc3 : (c : F) ^ 3 = 1 := pow_three_eq_one_of_card_four hF c.ne_zero
+  have hc3 : (c : F) ^ 3 = 1 := LinearFieldFour.pow_three_eq_one hF c.ne_zero
   set M : Matrix (Fin n) (Fin n) F := (c : F) • (A : Matrix (Fin n) (Fin n) F) with hM
   have hAA : (A : Matrix (Fin n) (Fin n) F) * A = scalar (Fin n) (c : F) := by
     rw [← Units.val_mul, ← hc, GeneralLinearGroup.coe_scalar]
@@ -74,10 +50,10 @@ theorem exists_conj_eq_stdSL (hn : 3 ≤ n) (hF : Nat.card F = 4) (A : GL (Fin n
     rw [← hc3]
     ring
   have hdet : M.det = 1 :=
-    eq_one_of_sq_eq_one_of_charTwo (by rw [← det_mul, hMM, det_one])
+    eq_one_of_mul_self_charTwo (by rw [← det_mul, hMM, det_one])
   set g : SL(n, F) := ⟨M, hdet⟩
   refine ⟨g, Subtype.ext hMM, eq_of_descendAut_eq hn ?_⟩
-  rw [descendAut_stdSL, map_one, mul_one, pow_zero, mul_one, descendAut_conj, ← conjAut_toGL]
+  rw [descendAut_stdSL, map_one, mul_one, pow_zero, mul_one, SeitzReduction.F4Pilot.graphTorus_descendAut_conj, ← conjAut_toGL]
   have hg : SpecialLinearGroup.toGL g = GeneralLinearGroup.scalar (Fin n) c * A := by
     ext i j
     rw [SpecialLinearGroup.coe_GL_coe_matrix, Units.val_mul, GeneralLinearGroup.coe_scalar,

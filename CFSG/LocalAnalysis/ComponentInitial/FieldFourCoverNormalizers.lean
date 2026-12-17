@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.FieldFourCoverLift
 public import CFSG.LocalAnalysis.ComponentInitial.FieldFourCoverMatrices
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagOrder
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.CharP.CharAndCard
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public noncomputable section
 
@@ -10,13 +15,6 @@ namespace CFSG.LocalAnalysis.ComponentInitial.FieldFourCover
 
 open Subgroup LinearFlag CFSG.LieType.Chevalley
 open scoped IsMulCommutative Pointwise
-
-theorem commute_of_sq_eq_one {X : Type*} [Group X] {H : Subgroup X}
-    (h : ∀ x ∈ H, x ^ 2 = 1) {a b : X} (ha : a ∈ H) (hb : b ∈ H) : a * b = b * a := by
-  have hinv : ∀ x ∈ H, x⁻¹ = x := fun x hx => by
-    rw [inv_eq_iff_mul_eq_one, ← sq, h x hx]
-  calc a * b = (a * b)⁻¹ := (hinv _ (mul_mem ha hb)).symm
-    _ = b * a := by rw [mul_inv_rev, hinv a ha, hinv b hb]
 
 theorem card_SL2_of_card {k : Type} [Field k] [Finite k] (hk : Nat.card k = 4) :
     Nat.card (SL2 k) = 60 := by
@@ -60,13 +58,13 @@ theorem parabolic_part {k : Type} [Field k] [Finite k] (hk : Nat.card k = 4)
     have hj := exists_map_sl2Unip_le (k := k) i
     obtain ⟨j, hj⟩ := hj
     exact fun x hx => hHsq j x (Subgroup.comap_mono hj hx)
-  have hTel : CFSG.IsElementaryAbelian 2 Ti := isElementaryAbelian_of_sq_eq_one hTsq
+  have hTel : CFSG.IsElementaryAbelian 2 Ti := GorensteinLyons.SteinbergCH.isElementaryAbelian_of_forall_sq_eq_one hTsq
   have hcardL : Nat.card (leviProj k i).range = 60 := by
     rw [← Nat.card_congr (MonoidHom.ofInjective hδ).toEquiv, card_SL2_of_card hk]
   have hcardQ : Nat.card Q = 60 * Nat.card π.ker := by
-    rw [card_comap_of_surjective hπ, hcardL]
+    rw [FeitThompson.natCard_comap_of_surjective hπ, hcardL]
   have hcardT : Nat.card Ti = 4 * Nat.card π.ker := by
-    rw [card_comap_of_surjective hπ, Subgroup.card_map_of_injective hδ, card_sl2Unip, hk]
+    rw [FeitThompson.natCard_comap_of_surjective hπ, Subgroup.card_map_of_injective hδ, card_sl2Unip, hk]
   have hCpos : 0 < Nat.card π.ker := Nat.card_pos
   have hidx : (Ti.subgroupOf Q).index = 15 := by
     have h := (Ti.subgroupOf Q).card_mul_index
@@ -109,7 +107,7 @@ theorem parabolic_part {k : Type} [Field k] [Finite k] (hk : Nat.card k = 4)
   have hcardN : Nat.card (normalizer ((projRad k i).comap π : Set X)) =
       960 * Nat.card π.ker := by
     obtain ⟨σ, hinj, hsN, -, hsup, hinf⟩ := hex
-    rw [card_normalizer_of_lift σ hinj hsN hsup hinf, card_comap_of_surjective hπ, card_projRad,
+    rw [card_normalizer_of_lift σ hinj hsN hsup hinf, FeitThompson.natCard_comap_of_surjective hπ, card_projRad,
       hk, card_SL2_of_card hk]
     ring
   have hP : IsPGroup 2 (Ti.subgroupOf Q) :=
@@ -160,7 +158,7 @@ theorem field_four_central_two_cover_parabolic_normalizers
       (exists_independent_projRad hk j)
   have hHcard : ∀ j : Fin 2, Nat.card (H j) = 16 * Nat.card π.ker := fun j => by
     change Nat.card ((projRad k j).comap π) = _
-    rw [card_comap_of_surjective hπ, card_projRad, hk]
+    rw [FeitThompson.natCard_comap_of_surjective hπ, card_projRad, hk]
   have hHT : ∀ j : Fin 2, H j ≤ T := fun j => Subgroup.comap_mono (projRad_le_projUnip j)
   have hTmul : (H 0 : Set X) * (H 1 : Set X) = T := by
     ext x
@@ -184,7 +182,7 @@ theorem field_four_central_two_cover_parabolic_normalizers
     rw [Sylow.coe_comapOfKerIsPGroup, hS, ← projUnip_eq_projUnitriangular]
   have hTcard : Nat.card T = 64 * Nat.card π.ker := by
     change Nat.card ((projUnip k).comap π) = _
-    rw [card_comap_of_surjective hπ, card_projUnip, hk]
+    rw [FeitThompson.natCard_comap_of_surjective hπ, card_projUnip, hk]
   have hinf : H 0 ⊓ H 1 = (projCenterW k).comap π := by
     change (projRad k 0).comap π ⊓ (projRad k 1).comap π = _
     rw [← Subgroup.comap_inf, projRad_inf_eq]
@@ -215,11 +213,11 @@ theorem field_four_central_two_cover_parabolic_normalizers
       obtain ⟨h₀, hh₀, h₁, hh₁, hgh⟩ := hg
       apply Subtype.ext
       change (g : X) * x = x * g
-      rw [← hgh, mul_assoc, commute_of_sq_eq_one (hHsq 1) hh₁ hx.2, ← mul_assoc,
-        commute_of_sq_eq_one (hHsq 0) hh₀ hx.1, mul_assoc]
+      rw [← hgh, mul_assoc, ComponentClassification.FooteLit.commute_of_sq_eq_one (hHsq 1) hh₁ hx.2, ← mul_assoc,
+        ComponentClassification.FooteLit.commute_of_sq_eq_one (hHsq 0) hh₀ hx.1, mul_assoc]
   have hWcard : Nat.card ((projCenterW k).comap π) = 4 * Nat.card π.ker := by
-    rw [card_comap_of_surjective hπ, card_projCenterW, hk]
-  exact ⟨fun j => ⟨isElementaryAbelian_of_sq_eq_one (hHsq j), hHcard j⟩, hTmul, hSyl, hTcard,
+    rw [FeitThompson.natCard_comap_of_surjective hπ, card_projCenterW, hk]
+  exact ⟨fun j => ⟨GorensteinLyons.SteinbergCH.isElementaryAbelian_of_forall_sq_eq_one (hHsq j), hHcard j⟩, hTmul, hSyl, hTcard,
     hinf.trans hcenter.symm, hcenter, hWcard,
     fun i => parabolic_part hk hπ hCZ hC hHsq i⟩
 

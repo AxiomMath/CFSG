@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTBFixDefs
 public import CFSG.LocalAnalysis.StandardType.GGCoxeterForkSplit
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyRestGen
 public import CFSG.LocalAnalysis.StandardType.GGCoxeterForkProof
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 

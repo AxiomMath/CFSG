@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.OddStandard.GH71.S55Comp5Tr
 public import CFSG.LocalAnalysis.OddStandard.GH71.S55Comp5Pair
 public import CFSG.LocalAnalysis.OddStandard.GH71.S55Comp5InvP
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55StepH3LNoRC
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -23,7 +25,7 @@ theorem comp5_fL3d : Comp5 FL3d := by
   have : Fintype K := Fintype.ofFinite K
   have : CharP K r :=
     charP_of_card_eq_prime_pow (f := f) (by rw [← Nat.card_eq_fintype_card]; exact hK)
-  have h2 : (2 : K) ≠ 0 := StepH3L.two_ne_zero_of_charP hr hr2
+  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP_odd hr hr2
   refine comp5Concl_of_mulEquiv e (fun hy' hyr' hJ' => ?_) hy hyr hJ
   by_cases hdiv : p ∣ (r ^ f) ^ 2 + r ^ f + 1
   · exact absurd hJ' (not_pairSL2_of_no_two_p hp (by omega)

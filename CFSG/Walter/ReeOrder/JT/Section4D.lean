@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Walter.ReeOrder.JT.Section4C
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -15,7 +16,7 @@ variable {X : Type*} [Group X] [Finite X]
 theorem normalizer_le_normalizer_of_le_isCyclic {Q R : Subgroup X} (hQ : IsCyclic Q)
     (hRQ : R ≤ Q) : Subgroup.normalizer (Q : Set X) ≤ Subgroup.normalizer (R : Set X) := by
   intro g hg
-  refine mem_normalizer_of_conj_mem ?_
+  refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem ?_
   set R' := R.map (MulAut.conj g).toMonoidHom
   have hR'Q : R' ≤ Q := by
     rintro _ ⟨x, hx, rfl⟩
@@ -80,7 +81,7 @@ theorem eq_one_of_conj_eq_of_pow_three_mem {V : Subgroup X} (hV : IsKleinFour V)
       (fun h1 => hwv (congrArg Subtype.val h1))
       (fun h1 => hmu (congrArg Subtype.val h1))
     exact congrArg Subtype.val this
-  have hvv : v * v = 1 := mul_self_of_isKleinFour' hV hv
+  have hvv : v * v = 1 := mul_self_of_isKleinFour hV hv
   have hmw : m * w * m⁻¹ = u := by
     rw [hwvu, show m * (v * u) * m⁻¹ = (m * v * m⁻¹) * (m * u * m⁻¹) by group, hmv]
     change v * w = u
@@ -208,7 +209,7 @@ theorem normalizer_S_inf_normalizer_T_le :
   have hle : Subgroup.zpowers c.μ ≤
       Subgroup.normalizer ((Subgroup.centralizer (c.T : Set G) : Subgroup G) : Set G) := by
     rw [Subgroup.zpowers_le]
-    exact mem_normalizer_of_conj_mem fun y hy => c.toSetup.conj_mem_centralizer_T c.μ_mem_NT hy
+    exact CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun y hy => c.toSetup.conj_mem_centralizer_T c.μ_mem_NT hy
   rw [c.normalizer_T_eq, ← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right _ _ hle]
     at hxT
   obtain ⟨a, ha, b, hb, rfl⟩ := hxT
@@ -267,7 +268,7 @@ theorem normalizer_S_inf_normalizer_R_le :
   intro x hx
   have hxS : x ∈ Subgroup.normalizer ((c.S : Subgroup G) : Set G) := hx.1
   have hxR : x ∈ Subgroup.normalizer (R : Set G) := hx.2
-  refine mem_normalizer_of_conj_mem fun y hy => ?_
+  refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun y hy => ?_
   rw [← c.S_inf_centralizer_R hp hRQ hR] at hy ⊢
   refine ⟨(Subgroup.mem_normalizer_iff.mp hxS y).mp hy.1, ?_⟩
   show x * y * x⁻¹ ∈ Subgroup.centralizer (R : Set G)
@@ -317,7 +318,7 @@ theorem exists_index_two :
     apply Subtype.ext
     change (n : G) * c.t₁ = c.t₁ * n
     have hnS : (n : G) ∈ Subgroup.normalizer ((c.S : Subgroup G) : Set G) := by
-      refine mem_normalizer_of_conj_mem fun y hy => ?_
+      refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun y hy => ?_
       have := (Subgroup.mem_normalizer_iff.mp hn ⟨y, hSN hy⟩).mp (by
         rw [Sylow.coe_subtype, Subgroup.mem_subgroupOf]; exact hy)
       rw [Sylow.coe_subtype, Subgroup.mem_subgroupOf] at this

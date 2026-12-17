@@ -44,8 +44,9 @@ public import CFSG.RankThree.PartOne.S11d.OutLinear
 public import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 public import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.Sporadic.Schreier.TitsOther
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -74,17 +75,11 @@ theorem subsystemGroup_singleton (i : Fin τ.rank) :
     · exact ⟨i, rfl, c, Or.inl rfl⟩
     · exact ⟨i, rfl, c, Or.inr rfl⟩
 
-theorem exists_sylow_posUnipotent [Finite K] [CharP K 2] :
-    ∃ T₀ : Sylow 2 ↥(adjointGroup τ K),
-      (T₀ : Subgroup ↥(adjointGroup τ K)) = (posUnipotent τ K).subgroupOf (adjointGroup τ K) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact (RootWeightDatum.ordinary (K := K) τ).exists_sylow_eq_unipotent 2
-
 theorem leviSubAt_adjointGroup_of_four_le [Finite K] [CharP K 2] (h4 : 4 ≤ Nat.card K)
     {i₀ j₀ : Fin τ.rank} (hij₀ : i₀ ≠ j₀) (hne1 : τ.cartan i₀ j₀ * τ.cartan j₀ i₀ ≠ 1) :
     LeviSubAt ↥(adjointGroup τ K) := by
   classical
-  obtain ⟨T₀, hT₀⟩ := exists_sylow_posUnipotent (τ := τ) (K := K)
+  obtain ⟨T₀, hT₀⟩ := HardMathSupport.Solomon.Coordinator.YS08.LieQ.exists_sylow_posUnipotent (τ := τ) (K := K)
   have hKu : Nat.card Kˣ = Nat.card K - 1 := Nat.card_units K
   obtain ⟨f, hf, hfK⟩ := Nat.exists_prime_and_dvd (show Nat.card Kˣ ≠ 1 by omega)
   have hf2 : f ≠ 2 := fun h => ParSylow.not_two_dvd_card_units K (h ▸ hfK)
@@ -132,7 +127,7 @@ theorem leviSubAt_adjointGroup_two [Finite K] [CharP K 2] (h2 : Nat.card K = 2)
   classical
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have : Finite (Module.End K (RootModule τ K)) := Module.finite_of_finite K
-  obtain ⟨T₀, hT₀⟩ := exists_sylow_posUnipotent (τ := τ) (K := K)
+  obtain ⟨T₀, hT₀⟩ := HardMathSupport.Solomon.Coordinator.YS08.LieQ.exists_sylow_posUnipotent (τ := τ) (K := K)
   have hSL : Nat.card (SL2 K) = 6 := by
     rw [show Nat.card (SL2 K) = Nat.card K * (Nat.card K ^ 2 - 1) from
       CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two K, h2]
@@ -170,7 +165,7 @@ theorem leviSubAt_adjointGroup_two [Finite K] [CharP K 2] (h2 : Nat.card K = 2)
         exact (hcomm _ hB _ hx₂).eq
       obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 hAc
       rw [Fintype.card_fin, pow_two] at hr
-      rw [eq_one_of_mul_self_eq_one_of_charTwo hr, map_one] at hrA
+      rw [RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one hr, map_one] at hrA
       have hA1 : A = 1 := Subtype.ext hrA.symm
       rw [Subgroup.mem_bot]
       exact Subtype.ext (by rw [← hA, hA1, map_one]; rfl)

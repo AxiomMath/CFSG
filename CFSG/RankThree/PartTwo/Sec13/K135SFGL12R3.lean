@@ -13,6 +13,8 @@ public import CFSG.RankThree.PartTwo.Sec13.F135LastR4Comm
 public import CFSG.RankThree.PartTwo.Sec13.F135LastR5
 public import CFSG.RankThree.PartTwo.Sec13.F135LastR5Cube
 public import CFSG.RankThree.PartTwo.Sec13.K135D1cPrime
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.RankThree.PartTwo.Sec13.Item13Basic
 
 public section
 
@@ -214,7 +216,7 @@ theorem r3_holds_gl12 (hLP : Sec4.Item4_1LargePrime)
         rw [← QuotientGroup.mk_pow]
         have : (⟨c, hc⟩ : cM c3.Y) ^ 3 = 1 := Subtype.ext (by
           have h := pow_orderOf_eq_one c
-          rwa [orderOf_c c3.data] at h)
+          rwa [Sec13Data.orderOf_eq c3.data] at h)
         rw [this, QuotientGroup.mk_one]
       exact r3_fix_of_odd h3 (by decide : Odd 3) hc3 hJ
     J_U := hJU

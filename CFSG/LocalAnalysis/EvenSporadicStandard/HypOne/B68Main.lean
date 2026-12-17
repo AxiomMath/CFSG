@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HypOne.B68Delta
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -19,7 +21,7 @@ theorem no_order_four (hA : Arith N sz) (hT3 : TableIII (G := G) N) (hT4 : Table
     omega
   have ha : orderOf (n * n) = 2 := by
     rw [← pow_two, orderOf_pow_of_dvd (by norm_num) (by rw [hn]; norm_num), hn]
-  have hax : n * n * x = x * (n * n) := commute_mul_of_commute hnx hnx
+  have hax : n * n * x = x * (n * n) := mul_comm_mul hnx hnx
   have hnn : n * (n * n) = n * n * n := (mul_assoc n n n).symm
   obtain ⟨k, hk⟩ := hT3.1 (n * n) ha
   rcases hA.class_of_commute hx hax.symm hk with rfl | rfl
@@ -60,7 +62,7 @@ theorem no_order_four (hA : Arith N sz) (hT3 : TableIII (G := G) N) (hT4 : Table
       rw [hn] at this
       omega
     have hc' : n * c * n⁻¹ ∈ Del N x :=
-      ⟨Inv.of_isConj hcD.1 (isConj_iff.2 ⟨n, rfl⟩), commute_conj_of_commute hnx hcD.2⟩
+      ⟨Inv.of_isConj hcD.1 (isConj_iff.2 ⟨n, rfl⟩), conj_mul_comm hnx hcD.2⟩
     rcases hall _ hc' with hcc | hce'
     ·
       have hnc : n * c = c * n := mul_inv_eq_iff_eq_mul.1 hcc
@@ -95,7 +97,7 @@ theorem no_order_four (hA : Arith N sz) (hT3 : TableIII (G := G) N) (hT4 : Table
         exact (mul_left_cancel (h.trans hcD.1.mul_self.symm : c * n = c * c)).symm
       have hwo : orderOf (c * n) = 2 :=
         orderOf_eq_prime (p := 2) (by rw [pow_two]; exact hww) hw1
-      have hwx : c * n * x = x * (c * n) := commute_mul_of_commute hcD.2 hnx
+      have hwx : c * n * x = x * (c * n) := mul_comm_mul hcD.2 hnx
       obtain ⟨k', hk'⟩ := hT3.1 (c * n) hwo
       rcases hA.class_of_commute hx hwx.symm hk' with rfl | rfl
       ·

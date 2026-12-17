@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBAlternatingPr
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBAlternatingOrbitKernel
 public import CFSG.Permutation.FiveTransitive.NormalizerOrbitHom
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBAlternatingSymmetric
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -147,7 +148,7 @@ theorem normalizer_pComponent_fixedSupport {Ω : Type*} [Finite Ω]
       map_mul' _ _ := Subtype.ext (Equiv.ext fun _ => rfl) }
   let : Group.IsNilpotent (equivariantSubgroup P o.orbit) :=
     (transitive_equivariant_isPGroup p hP ⟨x, hxo⟩).isNilpotent
-  have hf : f = 1 := SolvableKernelContainment.hom_eq_one f
+  have hf : f = 1 := hom_eq_one f
   exact congrArg (fun d : equivariantSubgroup P o.orbit => (d.val ⟨x, hxo⟩).val)
     (DFunLike.congr_fun hf c)
 

@@ -7,6 +7,9 @@ import CFSG.Certificates.Kernel.Fi22LH.Prim
 public import CFSG.Certificates.Kernel.Fi22LH.Defs
 public import CFSG.Certificates.Kernel.Spor.TabWords
 public import Mathlib.Tactic.ToDual
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -72,19 +75,19 @@ theorem c_far (hO : OrbOK) (h : LHChecks D) :
       have hlt := h8 m hm hfm
       have hP2 : fd (D.TF (fd (D.QA m) 7792 16383)) 0 16383 = m := by
         unfold posK at h6
-        rw [bAnd_eq, Bool.and_eq_true] at h6
+        rw [KC.C690.gcBA, Bool.and_eq_true] at h6
         have := allN_iff.1 h6.2 m hm
-        rw [strictB_eq, bIf_eq, beq_false (show fd (D.QA m) 7792 16383 ≠ 16383 by
+        rw [KC.C690.gcSB, ON.bIfE, nbeqF (show fd (D.QA m) 7792 16383 ≠ 16383 by
           have := fd_le (D.QA m) 7792 16383
-          omega), ite_eq_right (by simp), bAnd_eq, Bool.and_eq_true, Nat.beq_eq] at this
+          omega), ite_eq_right (by simp), KC.C690.gcBA, Bool.and_eq_true, Nat.beq_eq] at this
         exact this.2
       rw [← hfar]
       simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, Array.size_ofFn]
       rw [ap_ofFn (g := fun x => if fd (D.QA x) 7792 16383 = 16383 then none32
           else UInt32.ofNat (fd (D.QA x) 7792 16383)) hm,
-        ite_eq_right (by have := fd_le (D.QA m) 7792 16383; omega), toNat_ofNat32 (by omega),
+        ite_eq_right (by have := fd_le (D.QA m) 7792 16383; omega), toNat_ofNat_lt (by omega),
         ap_ofFn (g := fun k => UInt32.ofNat (fd (D.TF k) 0 16383)) hlt,
-        toNat_ofNat32 (by have := hpts _ hlt; omega), hP2]
+        toNat_ofNat_lt (by have := hpts _ hlt; omega), hP2]
       exact ⟨hlt, rfl⟩
 
 end CFSG.KS.Fi22LH

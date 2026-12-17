@@ -3,6 +3,9 @@ module
 public import Certificates.Data.Kernel.LieSylRootWtK
 public import Mathlib.Tactic.IntervalCases
 public import Mathlib.Tactic.Ring.RingNF
+import CFSG.Init.Data.List.Basic
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -33,22 +36,6 @@ theorem appK_eq (x : Nat) : ∀ l : List Nat, appK l x = l ++ [x]
 
 theorem strictBK_eq (y : Nat) (k : Nat → Bool) : strictBK y k = k y := by
   cases y <;> rfl
-
-theorem strictN_eq' (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
-theorem getD_map' {α β : Type} (f : α → β) (d : α) :
-    ∀ (l : List α) (n : Nat), (l.map f).getD n (f d) = f (l.getD n d)
-  | [], _ => rfl
-  | _ :: _, 0 => rfl
-  | _ :: l, n + 1 => getD_map' f d l n
-
-theorem all_congr' {α : Type} {f g : α → Bool} :
-    ∀ {l : List α}, (∀ x ∈ l, f x = g x) → l.all f = l.all g
-  | [], _ => rfl
-  | x :: l, h => by
-    rw [List.all_cons, List.all_cons, h x List.mem_cons_self,
-      all_congr' fun y hy => h y (List.mem_cons_of_mem x hy)]
 
 theorem rI_lt (v : List Int) (i : Nat) : rI v i < 11 := by
   unfold rI
@@ -88,7 +75,7 @@ theorem keyK_eq (w : Nat) :
     keyK w = (l0 w % 11 + 16 * (l1 w % 11)) + (256 * (l2 w % 11) + 4096 * (l3 w % 11)) := rfl
 
 theorem getK_map (γs : List (List Int)) (j : Nat) : getK (γs.map pvI) j = pvI (γs.getD j []) := by
-  rw [getK_eq, ← pvI_nil, getD_map']
+  rw [getK_eq, ← pvI_nil, CFSG.getD_map_list]
 
 @[expose] def sI (b : List Int) (γs : List (List Int)) (i : Nat) : Nat :=
   rI b 0 * rI (γs.getD 0 []) i + rI b 1 * rI (γs.getD 1 []) i + rI b 2 * rI (γs.getD 2 []) i +
@@ -120,19 +107,17 @@ theorem wK_pk (b : List Int) (γs : List (List Int)) :
   unfold sI
   ring
 
-theorem range4 : List.range 4 = [0, 1, 2, 3] := rfl
-
 theorem combo_getD (b : List Int) (γs : List (List Int)) {i : Nat} (hi : i < 4) :
     (combo 4 b γs).getD i 0 =
       b.getD 0 0 * (γs.getD 0 []).getD i 0 + b.getD 1 0 * (γs.getD 1 []).getD i 0 +
         b.getD 2 0 * (γs.getD 2 []).getD i 0 + b.getD 3 0 * (γs.getD 3 []).getD i 0 := by
   have e : (combo 4 b γs).getD i 0 = comboAt 4 b γs i := by
     unfold combo
-    rw [range4]
+    rw [CFSG.range4]
     interval_cases i <;> rfl
   rw [e]
   unfold comboAt
-  rw [range4]
+  rw [CFSG.range4]
   simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil]
   ring
 
@@ -187,7 +172,7 @@ theorem keyK_wK (b : List Int) (γs : List (List Int)) :
 theorem red_zero : red 11 0 = 0 := rfl
 
 theorem redV_getD (v : List Int) (i : Nat) : (redV 11 v).getD i 0 = red 11 (v.getD i 0) := by
-  have h := getD_map' (red 11) 0 v i
+  have h := CFSG.getD_map_list (red 11) 0 v i
   rw [red_zero] at h
   exact h
 
@@ -294,16 +279,6 @@ theorem testBit_maskOf (n : Nat) : ∀ L : List Nat, (maskOf L).testBit n = true
       testBit_maskOf n L, List.mem_cons, decide_eq_true_iff]
     exact ⟨fun h => h.elim Or.inr (fun h => Or.inl h.symm), fun h => h.elim (fun h => Or.inr h.symm) Or.inl⟩
 
-theorem beq_bit (m n : Nat) :
-    Nat.beq (Nat.land (Nat.shiftRight m n) 1) 1 = m.testBit n := by
-  rw [Nat.testBit_eq_decide_div_mod_eq]
-  have e : Nat.land (Nat.shiftRight m n) 1 = m / 2 ^ n % 2 := by
-    change (m >>> n) &&& 1 = _
-    rw [Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow]
-  rw [e]
-  apply Bool.eq_iff_iff.mpr
-  rw [Nat.beq_eq, decide_eq_true_iff]
-
 theorem contains_eq (R : List (List Int)) (hR : ∀ ρ ∈ R, ρ.length = 4) (x : List Int)
     (hx : x.length = 4) (mask : Nat) (hm : mask = maskOf (R.map kvI)) :
     (R.map (redV 11)).contains (redV 11 x) = mask.testBit (kvI x) := by
@@ -320,7 +295,7 @@ theorem testK_eq (R : List (List Int)) (hR : ∀ ρ ∈ R, ρ.length = 4) (mask 
     (hm : mask = maskOf (R.map kvI)) (b : List Int) (γs : List (List Int)) :
     testK mask (pvI b) (γs.map pvI) = (R.map (redV 11)).contains (redV 11 (combo 4 b γs)) := by
   unfold testK
-  rw [strictBK_eq, beq_bit, keyK_wK, contains_eq R hR _ (length_combo b γs) mask hm]
+  rw [strictBK_eq, CFSG.beq_bit, keyK_wK, contains_eq R hR _ (length_combo b γs) mask hm]
 
 theorem iterN_eq {α : Type} (f : α → α) : ∀ (n : Nat) (x : α), iterN f n x = f^[n] x
   | 0, _ => rfl
@@ -332,12 +307,12 @@ theorem itK_eq (cs : List Nat) : ∀ (n x : Nat), itK cs n x = (stepK cs)^[n] x
   | 0, _ => rfl
   | n + 1, x => by
     rw [Function.iterate_succ_apply', ← itK_eq cs n x]
-    exact strictN_eq' _ _
+    exact CFSG.KS.Ord.strictN_eqO _ _
 
 theorem stepK_pk (γs : List (List Int)) (v : List Int) :
     stepK (γs.map pvI) (pvI v) = pvI (redV 11 (combo 4 v γs)) := by
   unfold stepK
-  rw [strictN_eq', redP_wK, pvI_redV]
+  rw [CFSG.KS.Ord.strictN_eqO, redP_wK, pvI_redV]
 
 theorem pvI_iter (γs : List (List Int)) (n : Nat) (v : List Int) :
     pvI ((fun v => redV 11 (combo 4 v γs))^[n] v) = (stepK (γs.map pvI))^[n] (pvI v) :=
@@ -386,7 +361,7 @@ theorem orderK_eq (e : Nat) (cs : List Nat) :
 theorem orderOK_eq (γs : List (List Int)) (e : Nat) :
     orderOK 11 e 4 γs = orderK e (γs.map pvI) := by
   unfold orderOK
-  rw [range4, orderK_eq]
+  rw [CFSG.range4, orderK_eq]
   simp only [List.all_cons, List.all_nil, Bool.and_true]
   rw [leaf_eq, leaf_eq, leaf_eq, leaf_eq]
   rfl
@@ -415,17 +390,17 @@ theorem search_eq (R : List (List Int)) (hR : ∀ ρ ∈ R, ρ.length = 4) (mask
       rw [hb]
       simp only [searchOK, ite_eq_left hk]
       rw [allK_eq, List.all_map]
-      apply all_congr'
+      apply CFSG.mkAll_congr
       intro γ _
       have ha : appK (p.map pvI) (pvI γ) = (p ++ [γ]).map pvI := by
         rw [appK_eq, List.map_append, List.map_cons, List.map_nil]
       have hL : getLK ((levels4 R).map (List.map pvI)) k = ((levels4 R).getD k []).map pvI := by
         rw [getLK_eq]
-        exact getD_map' (List.map pvI) [] (levels4 R) k
+        exact CFSG.getD_map_list (List.map pvI) [] (levels4 R) k
       simp only [Function.comp_apply]
       rw [ha, hL, allK_eq, List.all_map, ← search_eq R hR mask hm e fuel (k + 1) (p ++ [γ])]
       congr 2
-      apply all_congr'
+      apply CFSG.mkAll_congr
       intro b _
       simp only [Function.comp_apply]
       rw [testK_eq R hR mask hm]

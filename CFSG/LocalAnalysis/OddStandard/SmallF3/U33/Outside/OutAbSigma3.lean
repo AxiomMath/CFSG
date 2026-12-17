@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Outside.OutFpf
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Outside.OutDefs
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -12,23 +13,13 @@ open Subgroup
 variable {T : Type} [Group T] [Finite T] {ρ x : MulAut T}
 
 omit [Finite T] in
-private theorem rho_cube (hρ : ρ ^ 3 = 1) (g : T) : ρ (ρ (ρ g)) = g := by
-  have h := congrArg (fun f : MulAut T => f g) hρ
-  simpa [pow_succ, MulAut.mul_apply] using h
-
-omit [Finite T] in
-private theorem rho_inv_apply (hρ : ρ ^ 3 = 1) (g : T) : ρ⁻¹ g = ρ (ρ g) := by
+public theorem rho_inv_apply (hρ : ρ ^ 3 = 1) (g : T) : ρ⁻¹ g = ρ (ρ g) := by
   have h2 : ρ * ρ ^ 2 = 1 := by
     have h := hρ
     rw [pow_three] at h
     simpa [pow_two] using h
   have hρinv : ρ⁻¹ = ρ ^ 2 := inv_eq_of_mul_eq_one_right h2
   rw [hρinv, pow_two, MulAut.mul_apply]
-
-omit [Finite T] in
-private theorem apply_apply_self (hx : x * x = 1) (g : T) : x (x g) = g := by
-  have h := congrArg (fun f : MulAut T => f g) hx
-  simpa [MulAut.mul_apply] using h
 
 omit [Finite T] in
 private theorem apply_rho (hxρ : x * ρ * x⁻¹ = ρ⁻¹) (g : T) :
@@ -80,7 +71,7 @@ theorem eq_one_of_fix_eq_rho (hρ : ρ ^ 3 = 1) (hfpf : ∀ g : T, ρ g = g → 
       _ = b := hρinvb
   have h4 : ρ (ρ (ρ b)) = ρ b := by rw [h3]
   have h5 : b = ρ b := by
-    rw [rho_cube hρ b] at h4
+    rw [aut_cube_apply hρ b] at h4
     exact h4
   have hb1 : b = 1 := hfpf b h5.symm
   calc a = ρ b := hab
@@ -98,7 +89,7 @@ theorem exists_decomp_fix (N : Subgroup T) (hN2 : ∀ n ∈ N, n * n = 1)
   refine ⟨n * ρ (n * x n), n * x n, haN, hbN, ?_, ?_, ?_⟩
   · have hb_fix : x (n * x n) = n * x n := by
       calc x (n * x n) = x n * x (x n) := map_mul x n (x n)
-        _ = x n * n := by rw [apply_apply_self hx n]
+        _ = x n * n := by rw [aut_apply_apply hx n]
         _ = n * x n := mul_comm_of_mem_exp2 N hN2 hxn hn
     have hb_inv : ρ⁻¹ (n * x n) = (n * x n) * ρ (n * x n) :=
       rho_inv_eq_mul_rho N hN2 hNρ hρ hfpf hbN
@@ -116,7 +107,7 @@ theorem exists_decomp_fix (N : Subgroup T) (hN2 : ∀ n ∈ N, n * n = 1)
           _ = n * 1 * ρ (n * x n) := by rw [hxn2]
           _ = n * ρ (n * x n) := by group
   · calc x (n * x n) = x n * x (x n) := map_mul x n (x n)
-      _ = x n * n := by rw [apply_apply_self hx n]
+      _ = x n * n := by rw [aut_apply_apply hx n]
       _ = n * x n := mul_comm_of_mem_exp2 N hN2 hxn hn
   · rw [mul_assoc, hN2 (ρ (n * x n)) hρbN, mul_one]
 

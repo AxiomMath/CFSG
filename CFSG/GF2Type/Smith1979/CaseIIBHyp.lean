@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GF2Type.Smith1979.CaseIIBRank
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -13,10 +14,6 @@ open Module QuadraticMap
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
   {q : QuadraticForm (ZMod 2) V} {a : V} {E : Submodule (ZMod 2) V}
   {L : Subgroup (V ≃ₗ[ZMod 2] V)}
-
-private theorem zmod2_cases' (c : ZMod 2) : c = 0 ∨ c = 1 := by
-  revert c
-  decide
 
 theorem Ctx.exists_Kbar [FiniteDimensional (ZMod 2) V] (C : Ctx q a E L)
     {t : V ≃ₗ[ZMod 2] V} (ht : t ∈ L)
@@ -52,7 +49,7 @@ theorem Ctx.exists_Kbar [FiniteDimensional (ZMod 2) V] (C : Ctx q a E L)
       simp
     · have hr := hrank w hw
       obtain ⟨hα3, hα1'⟩ := hα w
-      rcases zmod2_cases' (α w) with h | h
+      rcases zmod2_cases (α w) with h | h
       · have := hα3 h
         rw [h]
         simp only [true_iff, ne_eq]
@@ -84,7 +81,7 @@ theorem Ctx.exists_Kbar [FiniteDimensional (ZMod 2) V] (C : Ctx q a E L)
     exact this rfl
   · intro l hl
     obtain ⟨w, rfl⟩ := hSsurj l hl
-    rcases zmod2_cases' (α w) with h | h
+    rcases zmod2_cases (α w) with h | h
     · exact Or.inl ⟨w, h, rfl⟩
     · refine Or.inr ⟨w₀ + w, ?_, ?_⟩
       · rw [map_add, hα1, h]

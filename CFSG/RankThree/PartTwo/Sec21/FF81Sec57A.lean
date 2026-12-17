@@ -208,7 +208,7 @@ theorem FF81Sec5.M_inf_S : M₅₇ b b₁ b₂ b₃ s₀ ⊓ Op 2 (Cen s₀) = �
       have has := h5.A₁_le_cen_s₀ ha
       exact Subgroup.mem_normalizer_fintype fun y hy => Subgroup.mem_inf.mpr
         ⟨(M₅₇ b b₁ b₂ b₃ s₀).mul_mem ((M₅₇ b b₁ b₂ b₃ s₀).mul_mem haM hy.1)
-          ((M₅₇ b b₁ b₂ b₃ s₀).inv_mem haM), op_two_conj has hy.2⟩
+          ((M₅₇ b b₁ b₂ b₃ s₀).inv_mem haM), FF79.op2_conj_mem has hy.2⟩
     · refine Subgroup.mem_normalizer_fintype fun y hy => ?_
       have hc : y * β' b₂ b₃ = β' b₂ b₃ * y := (mem_cenS_pair_iff.mp (S57.M_le_cenS hJs hy.1)).1
       rw [← hc, mul_inv_cancel_right]; exact hy

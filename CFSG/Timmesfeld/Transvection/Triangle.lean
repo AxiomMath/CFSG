@@ -13,7 +13,7 @@ variable {G : Type*} [Group G] {Δ : Set (Subgroup G)}
 theorem commuting_conjSub_mul_iff_of_mul_self (E : Subgroup G) {x : G} (y : G)
     (hxx : x * x = 1) :
     Commuting E (conjSub E (x * y)) ↔ Commuting (conjSub E x) (conjSub E y) := by
-  have h := Aux.commuting_conjSub_iff (X := E) (Y := conjSub E (x * y)) x
+  have h := ARS.commuting_conjSub_iff' (X := E) (Y := conjSub E (x * y)) x
   rw [← h, ← conjSub_mul, show x * (x * y) = y by rw [← mul_assoc, hxx, one_mul]]
 
 theorem not_commuting_conjSub [Finite G] (hΔ : IsTransvectionClass Δ) {P Q : Subgroup G}
@@ -158,7 +158,7 @@ theorem partner_conjSub_of_commute (hEA : Opposite E A) (hgE : ∀ x ∈ E, Comm
     (he : e ∈ E) (he1 : e ≠ 1) :
     partner E (conjSub A g) e = g * partner E A e * g⁻¹ := by
   have h := partner_conj hEA he he1 g
-  rwa [Aux.conjSub_eq_of_commute hgE, (hgE e he).eq, mul_inv_cancel_right] at h
+  rwa [ARS.conjSub_of_forall_commute hgE, (hgE e he).eq, mul_inv_cancel_right] at h
 
 theorem commuting_conjSub_iff_mem_graph (hA : A ∈ Δ) (hE : E ∈ Δ)
     (hAg : Commuting A (conjSub A g)) (hne : A ≠ conjSub A g) (hEA : Opposite E A)
@@ -166,7 +166,7 @@ theorem commuting_conjSub_iff_mem_graph (hA : A ∈ Δ) (hE : E ∈ Δ)
     Commuting E (conjSub E (a * a')) ↔ a * a' ∈ graph A g := by
   have hEAg : Opposite E (conjSub A g) := by
     have := hEA.conj g
-    rwa [Aux.conjSub_eq_of_commute hgE] at this
+    rwa [ARS.conjSub_of_forall_commute hgE] at this
   rw [commuting_conjSub_mul_iff hΔ hA hE hAg hEA hEAg ha ha', mem_graph_iff hAg]
   constructor
   · rintro (⟨rfl, rfl⟩ | ⟨e, he, he1, rfl, rfl⟩)

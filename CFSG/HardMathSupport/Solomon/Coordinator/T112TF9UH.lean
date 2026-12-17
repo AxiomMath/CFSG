@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.T112TF9UHMat
 public import CFSG.LocalAnalysis.StandardType.GGSixOrderPAutPSLRestField
 public import CFSG.HardMathSupport.Solomon.Coordinator.T112TF9UHField
 public import CFSG.HardMathSupport.Solomon.Coordinator.T112TF9UHScalar
+import CFSG.Mathlib.Algebra.Star.Rat
 
 public section
 
@@ -67,7 +68,7 @@ theorem unitaryH90_core (hF : Nat.card F = (p ^ (3 * k)) ^ 2) {σ : F ≃+* F}
     congr 1
     field_simp
   have hJh : conjTr bar J = J := by rw [hJ, conjTr_mul, conjTr_conjTr' bar hinv]
-  have hJ'h : conjTr bar (ν • J) = ν • J := by rw [conjTr_smul', hνbar, hJh]
+  have hJ'h : conjTr bar (ν • J) = ν • J := by rw [ClassicalInvolution.ModelFacts.conjTr_smul_eq, hνbar, hJh]
   have hdet' : (ν • J).det ≠ 0 := by
     rw [det_smul]
     exact mul_ne_zero (pow_ne_zero _ hν0) hdet
@@ -84,7 +85,7 @@ theorem unitaryH90_core (hF : Nat.card F = (p ^ (3 * k)) ^ 2) {σ : F ≃+* F}
     rfl
   refine ⟨Matrix.GeneralLinearGroup.scalar (Fin 3) (Units.mk0 r hr0) * H * N,
     d * Units.mk0 (σ r) hσr0 * (Units.mk0 r hr0)⁻¹, ?_, ?_⟩
-  · rw [hM', conjTr_smul', conjTr_mul]
+  · rw [hM', ClassicalInvolution.ModelFacts.conjTr_smul_eq, conjTr_mul]
     calc (bar r • (conjTr bar N' * conjTr bar H')) * (r • (H' * N'))
         = (bar r * r) • (conjTr bar N' * (conjTr bar H' * H') * N') := by
           rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul]

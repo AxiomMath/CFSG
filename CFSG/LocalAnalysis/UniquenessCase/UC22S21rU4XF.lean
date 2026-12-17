@@ -3,6 +3,8 @@ module
 import CFSG.LocalAnalysis.UniquenessCase.UC22InE229Cong
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Fourteen1c
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S21rU4XD
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -32,17 +34,6 @@ theorem u4x_covBy {T X : Subgroup Q} (hlt : T < X) {r : ℕ} (hr : r.Prime)
     rw [hk, mul_comm]
     exact Nat.le_of_dvd (Nat.mul_pos hr.pos hT0) hX
 
-omit [Finite Q] in
-theorem u4x_eq_one_of_isPGroup {S : Subgroup Q} (hS : IsPGroup 2 S) {y : Q} (hy : y ∈ S)
-    {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) (hyr : y ^ r = 1) : y = 1 := by
-  obtain ⟨k, hk⟩ := hS ⟨y, hy⟩
-  have h1 : orderOf y ∣ 2 ^ k :=
-    orderOf_dvd_of_pow_eq_one (by simpa using congrArg Subtype.val hk)
-  have hcop : Nat.Coprime (2 ^ k) r :=
-    Nat.Coprime.pow_left _ ((Nat.coprime_primes Nat.prime_two hr).2 (Ne.symm hr2))
-  exact orderOf_eq_one_iff.1 (Nat.Coprime.eq_one_of_dvd (Nat.Coprime.coprime_dvd_left h1 hcop)
-    (orderOf_dvd_of_pow_eq_one hyr))
-
 theorem u4x_card_sup_dvd {S T : Subgroup Q} (hST : S ≤ T) {y : Q}
     (hyS : y ∈ normalizer (S : Set Q))
     (hTV : T ≤ normalizer ((zpowers y ⊔ S : Subgroup Q) : Set Q)) {r : ℕ} (hyr : y ^ r = 1) :
@@ -64,12 +55,6 @@ theorem u4x_card_sup_dvd {S T : Subgroup Q} (hST : S ≤ T) {y : Q}
     _ = Nat.card S * (Nat.card ↥(T ⊔ (zpowers y ⊔ S)) * (k * Nat.card ↥(S ⊓ zpowers y))) := by
         rw [hk]; ring
 
-omit [Finite Q] in
-theorem u4x_mem_normalizer_sup {A B : Subgroup Q} {g : Q} (hA : g ∈ normalizer (A : Set Q))
-    (hB : g ∈ normalizer (B : Set Q)) : g ∈ normalizer ((A ⊔ B : Subgroup Q) : Set Q) := by
-  rw [mem_normalizer_iff_map_conj_eq] at hA hB ⊢
-  rw [Subgroup.map_sup, hA, hB]
-
 theorem u4x_mem_normalizer_inf {F₀ F₁ T : Subgroup Q} (hcomm : ∀ x ∈ F₀, ∀ y ∈ F₁, x * y = y * x)
     (hinf : F₀ ⊓ F₁ = ⊥) (hN : (F₀ ⊔ F₁).Normal) (hT : CFSG.ABGLocalTools.IsSylowOf 2 T ⊤)
     {x₀ x₁ : Q} (hx₀ : x₀ ∈ F₀) (hx₁ : x₁ ∈ F₁) (hβ : x₀ * x₁ ∈ normalizer (T : Set Q)) :
@@ -79,7 +64,7 @@ theorem u4x_mem_normalizer_inf {F₀ F₁ T : Subgroup Q} (hcomm : ∀ x ∈ F�
   have hTβ : ∀ s ∈ T, x₀ * x₁ * s * (x₀ * x₁)⁻¹ ∈ T := fun s hs =>
     (mem_normalizer_iff.1 hβ s).1 hs
   constructor <;> refine Subgroup.mem_normalizer_fintype fun s hs => ?_ <;>
-    obtain ⟨s₀, hs₀, s₁, hs₁, rfl⟩ := u4x_mem_sup hcomm hs.2 <;>
+    obtain ⟨s₀, hs₀, s₁, hs₁, rfl⟩ := exists_mul_of_mem_sup' hcomm hs.2 <;>
     obtain ⟨hs₀T, hs₁T⟩ := u4x_mem_of_mul_mem hcomm hinf hT hN hs₀ hs₁ hs.1
   · have e1 := hcomm x₀ hx₀ s₁ hs₁
     have e2 := hcomm s₀ hs₀ x₁ hx₁
@@ -109,7 +94,7 @@ theorem u4x_conj_mem_barImage {M P P' : Subgroup G} {t : ↥M}
     uc22p21cPi M t * x * (uc22p21cPi M t)⁻¹ ∈ barImage M P' := by
   obtain ⟨m, hm, rfl⟩ := uc22p21c_mem_barImage.1 hx
   refine uc22p21c_mem_barImage.2 ⟨t * m * t⁻¹, ?_, by rw [map_mul, map_mul, map_inv]⟩
-  rw [← h, uc22p21c_mem_map_conj]
+  rw [← h, mem_conj_map]
   show (t : G)⁻¹ * ((t : G) * m * (t : G)⁻¹) * t ∈ P
   rw [show (t : G)⁻¹ * ((t : G) * m * (t : G)⁻¹) * t = m by group]
   exact hm
@@ -149,10 +134,10 @@ theorem conj_mem_V (u : U4X D L K n) {x₀ x₁ : Bar2 D.M} (hx₀ : x₀ ∈ ba
     exact mul_mem hτ ((mem_normalizer_iff.1 hN τ⁻¹).1 (inv_mem hτ))
   have hS : ∀ {s}, s ∈ barImage D.M D.T → s ∈ barImage D.M L ⊔ barImage D.M K →
       s ∈ zpowers (x₀ * x₁⁻¹) ⊔ (barImage D.M D.T ⊓ (barImage D.M L ⊔ barImage D.M K)) :=
-    fun h₁ h₂ => mem_sup_right ⟨h₁, h₂⟩
+    fun h₁ h₂ => Subgroup.mem_sup_right ⟨h₁, h₂⟩
   have hy : x₀ * x₁⁻¹ ∈
       zpowers (x₀ * x₁⁻¹) ⊔ (barImage D.M D.T ⊓ (barImage D.M L ⊔ barImage D.M K)) :=
-    mem_sup_left (mem_zpowers _)
+    Subgroup.mem_sup_left (mem_zpowers _)
   rcases u.conj_cases t.2 with ⟨h0, h1⟩ | ⟨h0, h1⟩
   · have ha : τ * x₀ * τ⁻¹ * x₀⁻¹ ∈ barImage D.M L :=
       mul_mem ((mem_normalizer_iff.1 (uc22ine229_mk_mem_normalizer h0) x₀).1 hx₀) (inv_mem hx₀)
@@ -168,7 +153,7 @@ theorem conj_mem_V (u : U4X D L K n) {x₀ x₁ : Bar2 D.M} (hx₀ : x₀ ∈ ba
     obtain ⟨haT, hbT⟩ := u4x_mem_of_mul_mem hcomm hinf hT hXn ha hb (by rw [← e]; exact hβ)
     rw [show τ * (x₀ * x₁⁻¹) * τ⁻¹ =
       τ * x₀ * τ⁻¹ * x₀⁻¹ * (x₀ * x₁⁻¹) * (τ * x₁ * τ⁻¹ * x₁⁻¹)⁻¹ by group]
-    exact mul_mem (mul_mem (hS haT (mem_sup_left ha)) hy) (inv_mem (hS hbT (mem_sup_right hb)))
+    exact mul_mem (mul_mem (hS haT (Subgroup.mem_sup_left ha)) hy) (inv_mem (hS hbT (Subgroup.mem_sup_right hb)))
   · have h0' : τ * x₀ * τ⁻¹ ∈ barImage D.M K := u4x_conj_mem_barImage h0 hx₀
     have h1' : τ * x₁ * τ⁻¹ ∈ barImage D.M L := u4x_conj_mem_barImage h1 hx₁
     have ha : τ * x₁ * τ⁻¹ * x₀⁻¹ ∈ barImage D.M L := mul_mem h1' (inv_mem hx₀)
@@ -186,8 +171,8 @@ theorem conj_mem_V (u : U4X D L K n) {x₀ x₁ : Bar2 D.M} (hx₀ : x₀ ∈ ba
     obtain ⟨haT, hbT⟩ := u4x_mem_of_mul_mem hcomm hinf hT hXn ha hb (by rw [← e]; exact hβ)
     rw [show τ * (x₀ * x₁⁻¹) * τ⁻¹ =
       τ * x₀ * τ⁻¹ * x₁⁻¹ * (x₀ * x₁⁻¹)⁻¹ * (τ * x₁ * τ⁻¹ * x₀⁻¹)⁻¹ by group]
-    exact mul_mem (mul_mem (hS hbT (mem_sup_right hb)) (inv_mem hy))
-      (inv_mem (hS haT (mem_sup_left ha)))
+    exact mul_mem (mul_mem (hS hbT (Subgroup.mem_sup_right hb)) (inv_mem hy))
+      (inv_mem (hS haT (Subgroup.mem_sup_left ha)))
 
 end U4X
 

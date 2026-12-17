@@ -47,7 +47,7 @@ theorem outerNu_inv (h : U3C1OuterStage G L f t T d V U U₁ k)
     have hsq : (c * w * t) ^ 2 = 1 := by
       rw [← hx, sq, show g * t * g⁻¹ * (g * t * g⁻¹) = g * (t * t) * g⁻¹ by group,
         h.t_mul_self, mul_one, mul_inv_cancel]
-    exact hcw (mem_sup_right (h.mem_V_of_sq_eq_one hK hcoord hμ hμV hlam hν hcw' hsq))
+    exact hcw (Subgroup.mem_sup_right (h.mem_V_of_sq_eq_one hK hcoord hμ hμV hlam hν hcw' hsq))
   set C : Subgroup G := U₁ ⊓ centralizer ({c * w * t} : Set G) with hC
   have hmemC : ∀ z, z ∈ C ↔ z ∈ U₁ ∧ c * w * t * z = z * (c * w * t) := fun z => by
     rw [hC, mem_inf, mem_centralizer_singleton_iff]
@@ -134,8 +134,8 @@ theorem outerNu_inv (h : U3C1OuterStage G L f t T d V U U₁ k)
   obtain ⟨y₀, hy₀, hy₀b⟩ := hco.u_surj b
   obtain ⟨r₀, hr₀, hr₀2⟩ := h.outerNu_exists_sq hc hy₀
   have hmemC' : ∀ y ∈ szT₁ L T, ∀ r ∈ V, r ^ 2 = y⁻¹ * c * y * c⁻¹ → y * r ∈ C :=
-    fun y hy r hr hr2 => (hmemC _).mpr ⟨h.sup_le_U₁ (mul_mem (mem_sup_left hy)
-      (mem_sup_right hr)), h.outerNu_commute_of_sq hμV hlam hc hw hy hr hr2⟩
+    fun y hy r hr hr2 => (hmemC _).mpr ⟨h.sup_le_U₁ (mul_mem (Subgroup.mem_sup_left hy)
+      (Subgroup.mem_sup_right hr)), h.outerNu_commute_of_sq hμV hlam hc hw hy hr hr2⟩
   have hz₀C : y₀ * r₀ ∈ C := hmemC' y₀ hy₀ r₀ hr₀ hr₀2
   have hcomA : y₀⁻¹ * c * y₀ * c⁻¹ ∈ szA₁ (szT₁ L T) := by
     have := h.comm_T₁_mem (inv_mem hy₀) hc
@@ -162,7 +162,7 @@ theorem outerNu_inv (h : U3C1OuterStage G L f t T d V U U₁ k)
     simp only [CharTwo.neg_eq]
     exact hbN
   have hz21 : (y₀ * r₀) ^ 2 = 1 := hco.inj _ hz2T _ (one_mem _) (by rw [hu2, hco.u_one])
-    (by rw [hv2, U3C1Odd.rootCoords_v_one hco])
+    (by rw [hv2, U3RootCoords.v_one_eq_zero hco])
   have hs₀A : g⁻¹ * (y₀ * r₀) * g ∈ szA L T t := by
     refine hinvA _ (hPle ((hmemP _).mpr ⟨_, hz₀C, rfl⟩)) ?_
     rw [hconj_pow, hz21, mul_one, inv_mul_cancel]

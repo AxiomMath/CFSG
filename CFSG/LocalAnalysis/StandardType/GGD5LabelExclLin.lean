@@ -16,20 +16,6 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly Module
 
-private theorem lup10eA_not_of_cardLt {S : ℕ → LargeEvenLabel → Prop}
-    (hS : ∀ lab, LargeEvenInLambda2 lab → S 3 lab →
-      LargeEvenLabelAll lab fun R _ I _ => ∀ X : Subgroup (MulAut R),
-        (X : Set (MulAut R)) ⊆ I → IsElemAbelian 3 X → Nat.card X < 3 ^ 3)
-    (hsp : ∀ lab, S 3 lab → LargeEvenSplit 3 lab)
-    {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {x : G} {L D J : Subgroup G}
-    (hC : GGConfig 3 B Bs x L D J) : ¬ GGInnerDiagOnLabel S 3 Bs L := fun hq =>
-  ggThmIHyp_false_of_labelAll (S := fun p lab => p = 3 ∧ S 3 lab)
-    (fun _ lab _ hlab hs _ => by
-      obtain ⟨rfl, hs⟩ := hs
-      exact hS lab hlab hs) hC.1
-    (largeEvenMarking_mono (fun lab _ _ _ _ _ hP => ⟨⟨rfl, hP.1⟩, hsp lab hP.1,
-      hC.2.1.1.trans hP.2.1, fun b hb => hP.2.2 b (hC.2.1.1 hb)⟩) hq)
-
 private theorem lup10eA_labelAll_autCard {l r ε : ℕ} (hr : 3 ≤ r) (hε : ε ≤ 1)
     (hl : l = 2 * r - 1 + ε) :
     LargeEvenLabelAll ⟨.A, l, 1⟩ fun R _ I _ => GGTorusAutCardSC 3 R I r (2 ^ r * r.factorial) := by
@@ -56,7 +42,8 @@ private theorem lup10eA_torusAutCard_rank_false {G : Type} [Group G] [Finite G]
 private theorem lup10eA_autCard_false {G : Type} [Group G] [Finite G]
     {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} (hS : GGQTwoSetting 3 B Bs x L D J)
     (hxL : x ∉ L) {y : G} {H : Subgroup G} (M : GGQTwoAmbModel 3 Bs x y L H) (e : Fin 5 ≃ M.ι)
-    (hecart : ∀ i j, M.cartan (e i) (e j) = CartanMatrix.D 5 i j) (he0 : M.a = e 0)
+    (hecart : ∀ i j, M.cartan (e i) (e j) = (CartanMatrix.D 5).submatrix Fin.rev Fin.rev i j)
+    (he0 : M.a = e 0)
     (hbas : M.toLin.Basis) {R : Type} [Group R] {I : Set (MulAut R)}
     (θ : ↥L ⧸ Subgroup.center ↥L ≃* R) (hBsN : Bs ≤ Subgroup.normalizer (L : Set G))
     (hBs3 : ∀ b ∈ Bs, ∃ φ ∈ I, LargeEvenInduces θ (fun l l' => (l' : G) = b⁻¹ * l * b) φ)
@@ -71,7 +58,8 @@ theorem lup10e_not_lin
     {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {x : G}
     {L D J : Subgroup G} (hS : GGQTwoSetting 3 B Bs x L D J) (hxL : x ∉ L) {y : G}
     {H : Subgroup G} (M : GGQTwoAmbModel 3 Bs x y L H) (e : Fin 5 ≃ M.ι)
-    (hecart : ∀ i j, M.cartan (e i) (e j) = CartanMatrix.D 5 i j) (he0 : M.a = e 0)
+    (hecart : ∀ i j, M.cartan (e i) (e j) = (CartanMatrix.D 5).submatrix Fin.rev Fin.rev i j)
+    (he0 : M.a = e 0)
     (hbas : M.toLin.Basis) :
     ¬ GGInnerDiagOnLabel (fun _ lab =>
         (lab.tag = .A ∨ (lab.tag = .twD ∧ lab.rank = 2) ∨ lab.tag = .triD4 ∨
@@ -99,7 +87,7 @@ theorem lup10e_not_lin
     ·
       have hq : GGInnerDiagOnLabel (fun _ lab => (lab.tag = .A ∧ lab.rank ≤ 4) ∧ lab.n = 1)
           3 Bs L := relabel _ ⟨⟨rfl, hl4⟩, rfl⟩
-      exact (lup10eA_not_of_cardLt
+      exact (not_ggInnerDiagOnLabel_of_cardLt
         (S := fun _ lab => (lab.tag = .A ∧ lab.rank ≤ 4) ∧ lab.n = 1)
         (fun lab hlab' hs => StdSubRestThree.largeEvenLabelAll_card_lt_twoThreeSmall
           ⟨rfl, hs.2, Or.inl ⟨hs.1.1, hs.1.2⟩⟩)
@@ -171,7 +159,7 @@ theorem lup10e_not_lin
     obtain ⟨rfl, rfl⟩ := htwD
     have hq : GGInnerDiagOnLabel (fun _ lab => (lab.tag = .twD ∧ lab.rank = 2) ∧ lab.n = 1)
         3 Bs L := relabel _ ⟨⟨rfl, rfl⟩, rfl⟩
-    exact (lup10eA_not_of_cardLt
+    exact (not_ggInnerDiagOnLabel_of_cardLt
       (S := fun _ lab => (lab.tag = .twD ∧ lab.rank = 2) ∧ lab.n = 1)
       (fun lab hlab' hs => largeEvenLabelAll_card_lt_linearTwo Nat.prime_three (by norm_num)
         hlab' (Or.inr ⟨hs.1.1, hs.1.2⟩))
@@ -180,7 +168,7 @@ theorem lup10e_not_lin
     subst htri
     have hq : GGInnerDiagOnLabel (fun _ lab => lab.tag = .triD4 ∧ lab.n = 1) 3 Bs L :=
       relabel _ ⟨rfl, rfl⟩
-    exact (lup10eA_not_of_cardLt (S := fun _ lab => lab.tag = .triD4 ∧ lab.n = 1)
+    exact (not_ggInnerDiagOnLabel_of_cardLt (S := fun _ lab => lab.tag = .triD4 ∧ lab.n = 1)
       (fun lab hlab' hs => NbrInnerNine.largeEvenLabelAll_card_lt_triD4_of Nat.prime_three
         hlab' hs.1 (Or.inl rfl))
       (fun lab hs => Or.inr (Or.inr (Or.inr ⟨hs.2, rfl⟩))) hS.1.1 hq).elim
@@ -200,21 +188,21 @@ theorem lup10e_not_lin
     subst hB2der
     have hq : GGInnerDiagOnLabel (fun _ lab => lab.tag = .B2der ∧ lab.n = 1) 3 Bs L :=
       relabel _ ⟨rfl, rfl⟩
-    exact (lup10eA_not_of_cardLt (S := fun _ lab => lab.tag = .B2der ∧ lab.n = 1)
+    exact (not_ggInnerDiagOnLabel_of_cardLt (S := fun _ lab => lab.tag = .B2der ∧ lab.n = 1)
       (fun lab hlab' hs => ggCSR_B2der hlab' hs.1)
       (fun lab hs => Or.inr (Or.inr (Or.inr ⟨hs.2, rfl⟩))) hS.1.1 hq).elim
   ·
     subst hG2der
     have hq : GGInnerDiagOnLabel (fun _ lab => lab.tag = .G2der ∧ lab.n = 1) 3 Bs L :=
       relabel _ ⟨rfl, rfl⟩
-    exact (lup10eA_not_of_cardLt (S := fun _ lab => lab.tag = .G2der ∧ lab.n = 1)
+    exact (not_ggInnerDiagOnLabel_of_cardLt (S := fun _ lab => lab.tag = .G2der ∧ lab.n = 1)
       (fun lab hlab' hs => ggCSR_G2der hlab' hs.1)
       (fun lab hs => Or.inr (Or.inr (Or.inr ⟨hs.2, rfl⟩))) hS.1.1 hq).elim
   ·
     subst htwF4der
     have hq : GGInnerDiagOnLabel (fun _ lab => lab.tag = .twF4der ∧ lab.n = 1) 3 Bs L :=
       relabel _ ⟨rfl, rfl⟩
-    exact (lup10eA_not_of_cardLt (S := fun _ lab => lab.tag = .twF4der ∧ lab.n = 1)
+    exact (not_ggInnerDiagOnLabel_of_cardLt (S := fun _ lab => lab.tag = .twF4der ∧ lab.n = 1)
       (fun lab hlab' hs => TableBExcSmallRest.largeEvenLabelAll_card_lt_twF4der_holds
         Nat.prime_three hlab' hs.1 (Or.inr (Or.inr (Or.inr ⟨hs.2, rfl⟩))))
       (fun lab hs => Or.inr (Or.inr (Or.inr ⟨hs.2, rfl⟩))) hS.1.1 hq).elim

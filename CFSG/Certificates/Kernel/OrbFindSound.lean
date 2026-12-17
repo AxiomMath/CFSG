@@ -12,12 +12,10 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw.Orb CFSG.KC.BfsPin
 
 variable {n w : Nat}
 
-theorem strictB_eq' (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
-
 theorem memK_spec {ps : List Nat} {N : Nat} {T S : Nat → Nat} {v : Nat}
     (h : memK n w ps N T S v = true) : ∃ j < N, T j = v := by
   unfold memK at h
-  rw [strictB_eq', bAnd_eq, Bool.and_eq_true] at h
+  rw [CFSG.KS.PF.strictB_eqP, bAnd_eq, Bool.and_eq_true] at h
   exact ⟨_, Nat.blt_eq.mp h.1, Nat.eq_of_beq_eq_true h.2⟩
 
 theorem isIdK_iff {P : Nat} {g : Equiv.Perm (Fin n)} (hP : PRep n w P g) :
@@ -62,7 +60,7 @@ theorem ord8K_iff (hn : n < 2 ^ 32) {P : Nat} {g : Equiv.Perm (Fin n)} (hP : PRe
   have h2 := prep_pcomp hn hP hP
   have h4 := prep_pcomp hn h2 h2
   have h8 := prep_pcomp hn h4 h4
-  rw [strictB_eq', strictB_eq', bAnd_eq, Bool.and_eq_true, isIdK_iff h8, Bool.not_eq_true',
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, bAnd_eq, Bool.and_eq_true, isIdK_iff h8, Bool.not_eq_true',
     Bool.eq_false_iff, Ne, isIdK_iff h4]
   rw [pow_eight', pow_four']
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -79,7 +77,7 @@ theorem ord5K_spec (hn : n < 2 ^ 32) {P : Nat} {g : Equiv.Perm (Fin n)} (hP : PR
     (h : ord5K n w P = true) : g ^ 5 = 1 ∧ g ≠ 1 := by
   unfold ord5K at h
   have h2 := prep_pcomp hn hP hP
-  rw [strictB_eq', bAnd_eq, Bool.and_eq_true, Bool.not_eq_true', Bool.eq_false_iff, Ne,
+  rw [CFSG.KS.PF.strictB_eqP, bAnd_eq, Bool.and_eq_true, Bool.not_eq_true', Bool.eq_false_iff, Ne,
     isIdK_iff hP, isIdK_iff (prep_pcomp hn hP (prep_pcomp hn h2 h2))] at h
   refine ⟨?_, h.1⟩
   rw [← pow_five', h.2]
@@ -88,7 +86,7 @@ theorem oddK_spec (hn : n < 2 ^ 32) {P : Nat} {g : Equiv.Perm (Fin n)} (hP : PRe
     (h : oddK n w P = true) : Odd (orderOf g) := by
   unfold oddK at h
   have h2 := prep_pcomp hn hP hP
-  rw [strictB_eq', bAnd_eq, Bool.and_eq_true, Bool.or_eq_true, isIdK_iff (prep_pcomp hn hP h2),
+  rw [CFSG.KS.PF.strictB_eqP, bAnd_eq, Bool.and_eq_true, Bool.or_eq_true, isIdK_iff (prep_pcomp hn hP h2),
     isIdK_iff (prep_pcomp hn hP (prep_pcomp hn h2 h2))] at h
   rcases h.2 with h3 | h5
   · have e : g ^ 3 = 1 := by rw [← pow_three', h3]

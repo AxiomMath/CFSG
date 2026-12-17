@@ -16,9 +16,6 @@ namespace F53B3.NoE
 
 variable {G : Type} [Group G]
 
-theorem oTwoUpper_le_oTwoRes (H : Subgroup G) : oTwoUpper H ≤ oTwoRes H :=
-  Subgroup.closure_mono fun x hx => ⟨hx.1, orderOf x, hx.2, pow_orderOf_eq_one x⟩
-
 theorem commute_of_oTwoRes {H : Subgroup G} {x : G}
     (hx2 : ∀ g ∈ H, ⁅g, x⁆ * ⁅g, x⁆ = 1)
     (hcen : ∀ l ∈ oTwoRes H, l * ⁅l, x⁆ = ⁅l, x⁆ * l) :

@@ -222,7 +222,7 @@ private theorem frameZ_apply_frameE {H : Subgroup (U ≃ₗ[ZMod p] U)}
   · intro i hi hne
     apply reflect_apply_of_polar_eq_zero
     exact hvorth i i0 hne
-  · apply reflect_apply_self
+  · apply ComponentClassification.HarrisLit.Hin.reflect_self_eq
     rw [hQnorm i0]
     exact hc0
 

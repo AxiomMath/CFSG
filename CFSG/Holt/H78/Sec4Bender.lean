@@ -143,7 +143,7 @@ private theorem false_of_not_twoRankAtLeastTwo (hG : IsStarGroup G Ω)
     change g * v * g⁻¹ = v at h
     calc g * v = g * v * g⁻¹ * g := by group
       _ = v * g := by rw [h]
-  obtain ⟨α, hα⟩ := fixSet_nonempty_of_odd hG.odd_card (isPGroup_zpowers_of_orderOf_eq_two hv)
+  obtain ⟨α, hα⟩ := fixSet_nonempty_of_odd hG.odd_card (isPGroup_zpowers_of_orderOf_two hv)
   exact hv1 (eq_one_of_forall_commute_of_smul_eq (hα v (Subgroup.mem_zpowers v)) hcomm)
 
 private theorem existsUnique_fixed_of_benderType [IsPreprimitive G Ω] (hG : IsStarGroup G Ω)

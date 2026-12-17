@@ -19,11 +19,6 @@ theorem finite_of_isBenderGroup {K : Type*} [Group K] (hK : IsBenderGroup K) : F
         (QuotientGroup.mk'_surjective _)
     exact Finite.of_equiv _ e.symm.toEquiv
 
-theorem isBenderGroup_of_mulEquiv_sz {K : Type*} [Group K] {a : ℕ} (ha : 1 ≤ a)
-    (e : K ≃* CFSG.Open.Sz a) : IsBenderGroup K := by
-  have hmodel : SzModel a = CFSG.Open.Sz a := CFSG.Models.benderSzModel_eq_sz a
-  exact .isSuzuki a ha (e.trans (MulEquiv.subgroupCongr hmodel.symm))
-
 theorem isBenderGroup_of_mulEquiv_psl2 {K : Type*} [Group K] {f : ℕ} (hf : 2 ≤ f)
     (e : K ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 2) (GaloisField 2 f)) :
     IsBenderGroup K :=

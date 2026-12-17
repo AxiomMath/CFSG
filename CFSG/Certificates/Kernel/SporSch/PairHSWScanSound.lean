@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.SporSch.PairHSWScan
 public import CFSG.Certificates.Kernel.SporSch.PairJ3CntSound
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -57,9 +58,9 @@ theorem scanWAt_eq (hH : BaseFaithful H bs) (hbs : ∀ b ∈ bs, b < n) {X Z ZI 
       orderOf (z * eltOf S base (nfX 4 (X i)) * z) = 10 then 1 else 0 := by
   unfold scanWAt
   by_cases hi : i < c
-  · rw [blt_true hi]
+  · rw [blt_t hi]
     change strictN (nfX 4 (X i)) _ = _
-    rw [strictN_val]
+    rw [QMdlK.strictN_q]
     have hR := (nfPtT4 hT (hV hi)).2
     have hEi := hE hi
     have h1 : RepF n (fun b => nfPtT w NR NL LT PT (nat_lit 4) (nfX 4 (X i)) (Z b))

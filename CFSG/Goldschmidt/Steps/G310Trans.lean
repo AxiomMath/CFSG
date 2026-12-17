@@ -2,6 +2,11 @@ module
 
 public import CFSG.Goldschmidt.Steps.G310TransTools
 public import CFSG.Goldschmidt.Steps.G310TransQuot
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -48,9 +53,9 @@ theorem nconj_of_core_trivial (A : Sylow 2 X) (hAab : IsMulCommutative (A : Subg
     intro Q Q' hQ hQ' C hC hAC h1 h2
     have hAC' : A' ≤ Subgroup.normalizer (C : Set X) := hAC.trans Subgroup.le_normalizer
     have hW : IsInv A' p (Q ⊓ C) :=
-      ⟨hQ.isInv.1.to_le inf_le_left, le_normalizer_inf hQ.isInv.2 hAC'⟩
+      ⟨hQ.isInv.1.to_le inf_le_left, le_normalizer_inf_of_le hQ.isInv.2 hAC'⟩
     have hW' : IsInv A' p (Q' ⊓ C) :=
-      ⟨hQ'.isInv.1.to_le inf_le_left, le_normalizer_inf hQ'.isInv.2 hAC'⟩
+      ⟨hQ'.isInv.1.to_le inf_le_left, le_normalizer_inf_of_le hQ'.isInv.2 hAC'⟩
     obtain ⟨y, hy, P₂, hP₂, hyW, hW'P₂⟩ :=
       exists_overgroup_of_le hAC (hIH C hC hAC) hW hW' inf_le_right inf_le_right
     have hQy := hQ.conjSub hy
@@ -73,7 +78,7 @@ theorem nconj_of_core_trivial (A : Sylow 2 X) (hAab : IsMulCommutative (A : Subg
       intro h
       have hRn : R.Normal := Subgroup.normalizer_eq_top_iff.mp h
       exact hR (hO R hRn (Nat.odd_iff.mpr (Nat.two_dvd_ne_zero.mp (hoddp R hRp))))
-    have hAC : A' ≤ C := le_normalizer_inf hP₀.isInv.2 hP₀'.isInv.2
+    have hAC : A' ≤ C := le_normalizer_inf_of_le hP₀.isInv.2 hP₀'.isInv.2
     have hRP₀ : R ≠ P₀ := by
       intro h
       apply hne₀
@@ -109,7 +114,7 @@ theorem nconj_of_core_trivial (A : Sylow 2 X) (hAab : IsMulCommutative (A : Subg
       rw [hZ] at haZ
       exact Subgroup.mem_bot.mp haZ
     have hAC : A' ≤ Subgroup.centralizer ({a} : Set X) := fun b hb =>
-      Subgroup.mem_centralizer_singleton_iff.mpr (mul_comm_of_isMulCommutative hAab hb ha)
+      Subgroup.mem_centralizer_singleton_iff.mpr (szb_comm_of_isMulComm hAab hb ha)
     refine step Q Q' hQ hQ' _ hCtop hAC ?_ ?_
     · rw [hcard1]; exact (Subgroup.one_lt_card_iff_ne_bot _).mpr h.1
     · rw [hcard1]; exact (Subgroup.one_lt_card_iff_ne_bot _).mpr h.2
@@ -129,7 +134,7 @@ theorem nconj_of_core_trivial (A : Sylow 2 X) (hAab : IsMulCommutative (A : Subg
   have hEA : E ≤ A' := fun e he => (sq_eq_one_of_mem_omega1 hAab he).1
   have hE2 : ∀ e ∈ E, e ^ 2 = 1 := fun e he => (sq_eq_one_of_mem_omega1 hAab he).2
   have hEab : IsMulCommutative E :=
-    ⟨⟨fun a b => Subtype.ext (mul_comm_of_isMulCommutative hAab (hEA a.2) (hEA b.2))⟩⟩
+    ⟨⟨fun a b => Subtype.ext (szb_comm_of_isMulComm hAab (hEA a.2) (hEA b.2))⟩⟩
   have hNE : ¬ Subgroup.normalizer (A' : Set X) ≤ Subgroup.centralizer (E : Set X) := by
     intro h
     have htop := eq_top_of_normalizer_le_centralizer_omega1 A hAab hO h
@@ -141,13 +146,13 @@ theorem nconj_of_core_trivial (A : Sylow 2 X) (hAab : IsMulCommutative (A : Subg
       intro g
       have hz : z ∈ A' := by rw [hA'def, htop]; exact Subgroup.mem_top z
       have hg : g ∈ A' := by rw [hA'def, htop]; exact Subgroup.mem_top g
-      exact mul_comm_of_isMulCommutative hAab hg hz
+      exact szb_comm_of_isMulComm hAab hg hz
     rw [hZ] at hcen
     rw [eq_bot_iff]
     intro z _
     have : z ∈ (⊤ : Subgroup X) := Subgroup.mem_top z
     rwa [← hcen] at this
-  obtain ⟨x, hxN, hxE⟩ := IsConcreteLE.not_le_iff_exists.mp hNE
+  obtain ⟨x, hxN, hxE⟩ := not_le_iff_exists_mem_notMem.mp hNE
   have hEne : E ≠ ⊥ := by
     intro h
     apply hxE
@@ -259,12 +264,12 @@ theorem nconj_of_core_trivial (A : Sylow 2 X) (hAab : IsMulCommutative (A : Subg
     set K := N ⊓ Subgroup.centralizer (E : Set X) with hKdef
     have hAK : A' ≤ K := le_inf Subgroup.le_normalizer (fun b hb =>
       Subgroup.mem_centralizer_iff.mpr fun e he =>
-        mul_comm_of_isMulCommutative hAab (hEA he) hb)
+        szb_comm_of_isMulComm hAab (hEA he) hb)
     have hKN : K ≤ N := inf_le_left
     have hKnormal : (K.subgroupOf N).Normal :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer hKN).mpr
-        (le_normalizer_inf Subgroup.le_normalizer
-          (hNEn.trans (normalizer_le_normalizer_centralizer' E)))
+        (le_normalizer_inf_of_le Subgroup.le_normalizer
+          (hNEn.trans (normalizer_le_centralizer_normalizer E)))
     have hsq : ∀ y ∈ N, y ^ 2 ∈ Subgroup.centralizer (E : Set X) →
         y ∈ Subgroup.centralizer (E : Set X) := fun y hyN hy2 =>
       (mem_of_sq_mem_of_odd_index hKnormal (odd_index_of_sylow_le A hAK hKN) hyN
@@ -316,7 +321,7 @@ theorem nconj_of_isMaxInv : ∀ (n : ℕ) (X : Type) [Group X] [Finite X], Nat.c
       nlinarith
     refine nconj_of_quotient_odd hNodd A hp2 (fun Q Q' hQ hQ' => ?_) hP hP'
     have hAab : IsMulCommutative (Abar : Subgroup (X ⧸ N)) := by
-      rw [hAbar]; exact CFSG.Goldschmidt.isMulCommutative_map hA _
+      rw [hAbar]; exact isMulCommutative_map_conjSub hA _
     have := ih _ hcard (X ⧸ N) rfl Abar hAab hp2 (P := Q) (P' := Q')
       (by rw [hAbar]; exact hQ) (by rw [hAbar]; exact hQ')
     rwa [hAbar] at this
@@ -334,7 +339,7 @@ theorem nconj_of_isMaxInv : ∀ (n : ℕ) (X : Type) [Group X] [Finite X], Nat.c
     have hACab : IsMulCommutative (AC : Subgroup C) := by
       rw [hAC']
       exact ⟨⟨fun a b => Subtype.ext (Subtype.ext
-        (mul_comm_of_isMulCommutative hA a.2 b.2))⟩⟩
+        (szb_comm_of_isMulComm hA a.2 b.2))⟩⟩
     have := ih _ hcard C rfl AC hACab hp2 (P := Q) (P' := Q') (by rw [hAC']; exact hQ)
       (by rw [hAC']; exact hQ')
     rwa [hAC'] at this
@@ -351,7 +356,7 @@ theorem nconj_of_isMaxInv : ∀ (n : ℕ) (X : Type) [Group X] [Finite X], Nat.c
       nlinarith
     refine nconj_of_quotient_center le_rfl hZ2 A (fun Q Q' hQ hQ' => ?_) hP hP'
     have hAab : IsMulCommutative (Abar : Subgroup (X ⧸ Subgroup.center X)) := by
-      rw [hAbar]; exact CFSG.Goldschmidt.isMulCommutative_map hA _
+      rw [hAbar]; exact isMulCommutative_map_conjSub hA _
     have := ih _ hcard _ rfl Abar hAab hp2 (P := Q) (P' := Q') (by rw [hAbar]; exact hQ)
       (by rw [hAbar]; exact hQ')
     rwa [hAbar] at this
@@ -368,12 +373,12 @@ theorem exists_conj_of_isMaxInvIn {X : Type} [Group X] [Finite X] {Y A : Subgrou
     exact (Subgroup.comap_map_eq_self_of_injective Y.subtype_injective _).symm
   have hSab : IsMulCommutative (S : Subgroup Y) := by
     rw [hSY]
-    exact ⟨⟨fun a b => Subtype.ext (Subtype.ext (mul_comm_of_isMulCommutative hA a.2 b.2))⟩⟩
+    exact ⟨⟨fun a b => Subtype.ext (Subtype.ext (szb_comm_of_isMulComm hA a.2 b.2))⟩⟩
   obtain ⟨y, hy, hyP⟩ := nconj_of_isMaxInv _ Y rfl S hSab hp2
     (P := P.subgroupOf Y) (P' := P'.subgroupOf Y) (by rw [hSY]; exact isMaxInv_subgroupOf hAY hP)
     (by rw [hSY]; exact isMaxInv_subgroupOf hAY hP')
   rw [hSY] at hy
-  refine ⟨y, Subgroup.mem_inf.mpr ⟨y.2, mem_normalizer_of_subgroupOf hAY hy⟩, ?_⟩
+  refine ⟨y, Subgroup.mem_inf.mpr ⟨y.2, AGLEmbedding.ParabHub.mem_normalizer_of_subgroupOf hAY hy⟩, ?_⟩
   calc P' = (P'.subgroupOf Y).map Y.subtype := (Subgroup.map_subgroupOf_eq_of_le hP'.prop.1).symm
     _ = (conjSub y (P.subgroupOf Y)).map Y.subtype := by rw [hyP]
     _ = conjSub (y : X) ((P.subgroupOf Y).map Y.subtype) := map_subtype_conjSub Y y _

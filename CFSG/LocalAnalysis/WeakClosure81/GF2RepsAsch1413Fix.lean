@@ -13,32 +13,12 @@ namespace CFSG.LocalAnalysis.WeakClosure81.Asch1413
 open CFSG.ComponentClassification.CatFactsSp4 CFSG.Assembly.LowTwoRank
   CFSG.LocalAnalysis.ComponentInitial SymplecticHigher SymplecticFlag Subgroup
 
-theorem a1413_exists_fixed_of_odd {Q : Type} [Group Q] [Finite Q] {A : Subgroup Q}
-    (hA : IsPGroup 2 A) {D : Set Q} (hD : ∀ a ∈ A, ∀ d ∈ D, a * d * a⁻¹ ∈ D)
-    (hodd : Odd (Nat.card D)) : ∃ d ∈ D, ∀ a ∈ A, a * d * a⁻¹ = d := by
-  classical
-  let : MulAction ↥A ↥D :=
-    { smul := fun a d => ⟨a.1 * d.1 * a.1⁻¹, hD a.1 a.2 d.1 d.2⟩
-      one_smul := fun d => Subtype.ext (by
-        show (1 : ↥A).1 * d.1 * (1 : ↥A).1⁻¹ = d.1
-        simp)
-      mul_smul := fun a b d => Subtype.ext (by
-        show (a * b : ↥A).1 * d.1 * (a * b : ↥A).1⁻¹ =
-          a.1 * (b.1 * d.1 * b.1⁻¹) * a.1⁻¹
-        simp only [Subgroup.coe_mul]
-        group) }
-  have hnotdvd : ¬ 2 ∣ Nat.card ↥D := by
-    rw [← even_iff_two_dvd]
-    exact Nat.not_even_iff_odd.mpr hodd
-  obtain ⟨d, hd⟩ := IsPGroup.nonempty_fixed_point_of_prime_not_dvd_card hA ↥D hnotdvd
-  exact ⟨d.1, d.2, fun a ha => congrArg Subtype.val (hd ⟨a, ha⟩)⟩
-
 theorem psp4_conj_class_invariant {K : Type} [Field K] [Finite K] (hodd : Odd (Nat.card K))
     (α : MulAut (StatedProj (StatedSp 2 K))) {x : StatedProj (StatedSp 2 K)}
     (hx : IsConj (u1 K) x) : IsConj (u1 K) (α x) := by
   classical
   have : Fintype K := Fintype.ofFinite K
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : K) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   have hchar : ringChar K ≠ 2 := by
     intro h
     have hEven : Fintype.card K % 2 = 0 := (FiniteField.even_card_iff_char_two (F := K)).mp h
@@ -103,7 +83,7 @@ theorem psp4_card_conj_u1_odd {K : Type} [Field K] [Finite K] (hodd : Odd (Nat.c
   let P := StatedProj (StatedSp 2 K)
   let C : Subgroup P := centralizer ({u1 K} : Set P)
   set N : ℕ := Nat.card {x : P // IsConj (u1 K) x} with hNdef
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : K) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   have hT1sq : T1 K * T1 K = 1 := by
     apply sp_ext
     rw [Subgroup.coe_mul, Units.val_mul, coe_T1, blk_mul]
@@ -158,7 +138,7 @@ theorem psp4_card_conj_u1_odd {K : Type} [Field K] [Finite K] (hodd : Odd (Nat.c
     have hcomm : ∀ x ∈ E1 K, ∀ y ∈ E2 K, x * y = y * x :=
       fun x hx y hy => commute_E1_E2 hx hy
     have hprod := (CFSG.GroupTheory.card_sup_mul_card_inf_of_commute (E1 K) (E2 K) hcomm).1
-    rw [← a1413StrX0_eq_sup h2, a1413Str_inter_E1_E2 h2] at hprod
+    rw [← ClassicalInvolution.Q3.TA3.Q5Sp4.X0_eq_sup h2, a1413Str_inter_E1_E2 h2] at hprod
     rw [Nat.card_zpowers,
       orderOf_eq_prime (by rw [pow_two]; exact hu1sq) (u1_ne_one h2)] at hprod
     rw [hE1, hE2] at hprod

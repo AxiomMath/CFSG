@@ -22,7 +22,7 @@ private lemma ggWAutO_polar_isom {Q : QuadraticForm (ZMod 3) V} {g : V ≃ₗ[ZM
     rw [← map_add, h (x + y)]
   simp only [QuadraticMap.polarBilin_apply_apply, QuadraticMap.polar, hxy, h x, h y]
 
-private lemma ggWAutO_det_omega (Q : QuadraticForm (ZMod 3) V) :
+public lemma ggWAutO_det_omega (Q : QuadraticForm (ZMod 3) V) :
     ∀ ω ∈ ggOmega Q, LinearEquiv.det ω = 1 := by
   intro ω hω
   have hker : ggOmega Q ≤ (LinearEquiv.det : (V ≃ₗ[ZMod 3] V) →* (ZMod 3)ˣ).ker := by
@@ -37,11 +37,6 @@ private lemma ggWAutO_det_omega (Q : QuadraticForm (ZMod 3) V) :
       have hh : ((LinearEquiv.det h : (ZMod 3)ˣ) : ZMod 3) ≠ 0 := (LinearEquiv.det h).ne_zero
       field_simp)
   exact MonoidHom.mem_ker.mp (hker hω)
-
-private lemma ggWAutO_det_refl [Module.Finite (ZMod 3) V] {t : V ≃ₗ[ZMod 3] V} (h : IsReflLin t) :
-    LinearEquiv.det t = -1 := by
-  obtain ⟨c, φ, hc, rfl⟩ := h
-  exact Module.det_reflection hc
 
 theorem ggWAut_form_unique [Module.Finite (ZMod 3) V] (R : Subgroup (V ≃ₗ[ZMod 3] V)) (habs : ZS.AbsIrred 3 R)
     (Q Q' : QuadraticForm (ZMod 3) V) (hQ : (QuadraticMap.polarBilin Q).Nondegenerate)

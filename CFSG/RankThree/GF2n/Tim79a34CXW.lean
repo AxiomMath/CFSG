@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.GF2n.Tim79a34Natural
 public import CFSG.RankThree.GF2n.Tim79a34SpFacts
 public import CFSG.ClassicalInvolution.Sp62Rec.I1.PermQuot
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -54,7 +56,7 @@ theorem cxw_comm_statedSp_two_le {F : Type} [Field F] [Finite F]
         have h2 : ⁅k, a⁆ = 1 := congrArg Subtype.val h1
         calc k * a = (k * a * k⁻¹ * a⁻¹) * (a * k) := by group
           _ = a * k := by rw [← commutatorElement_def, h2, one_mul]
-      exact CFSG.ClassicalInvolution.Sp62Rec.I1.eq_one_of_commute_alternating k hcomm
+      exact centralizer_alt_six k hcomm
     · intro a ha
       have h1 : (⟨a, ha⟩ : alternatingGroup (Fin 6)) ∈
           K'.subgroupOf (alternatingGroup (Fin 6)) := by
@@ -135,11 +137,6 @@ theorem cxw_comm_ne_bot_of_mulEquiv {Y Z : Type} [Group Y] [Group Z] (e : Y ≃*
     rw [commutator_def, commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
       MonoidHom.range_eq_top.2 e.surjective]
   rw [← hmap, h1, Subgroup.map_bot]
-
-theorem cxw_eq_of_ne_one {S : Type} [Group S] (hS : Nat.card S = 2) {a b : S}
-    (ha : a ≠ 1) (hb : b ≠ 1) : a = b := by
-  obtain ⟨c, -, huniq⟩ := (Nat.card_eq_two_iff' (1 : S)).1 hS
-  exact (huniq a ha).trans (huniq b hb).symm
 
 theorem cxw_xbar_iso {G : Type} [Group G] {M V Q P H : Subgroup G}
     (hH : TwoEndHyp M V Q P H) (hcen : Subgroup.center (Xbar V H) = ⊥) :
@@ -300,7 +297,7 @@ theorem cxw_natCard_barOf {U : Subgroup G} (hU : U ∈ omegaOf V H) :
   have e : conjSubgroup (piBar V H ⟨h, hh⟩) (barOf V H V) = barOf V H (conjSubgroup h V) :=
     conjSubgroup_piBar_barOf ⟨h, hh⟩ V
   change Nat.card (barOf V H (conjSubgroup h V)) = Nat.card (barOf V H V)
-  rw [← e, card_conjSubgroup]
+  rw [← e, Stroth80.natCard_conjSubgroup]
 
 omit [Finite G] in
 theorem cxw_piBar_eq {S : Subgroup G} (hSH : S ≤ H) (hcard : Nat.card (barOf V H S) = 2)

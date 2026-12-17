@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.MS93.Q2GSp
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -16,17 +17,6 @@ theorem transv_one_mulVec_eq_iff {x : V4 K} (hx : x ≠ 0) {v : V4 K} :
   rw [transv_mulVec, one_mul, add_eq_left, smul_eq_zero]
   exact ⟨fun h => h.resolve_right hx, Or.inl⟩
 
-theorem transv_one_not_mem_commutator (hK : Nat.card K = 2) {x : V4 K} (hx : x ≠ 0) :
-    transv x 1 ∉ commutator (Sp4 K) := by
-  intro hmem
-  have hp : IsPoint (K ∙ x) := finrank_span_singleton hx
-  refine xPoint_not_le_commutator hK hp fun g hg => ?_
-  obtain ⟨c, rfl⟩ := (mem_xPoint_span hx).1 hg
-  rcases eq_zero_or_eq_one hK c with rfl | rfl
-  · rw [transv_zero]
-    exact Subgroup.one_mem _
-  · exact hmem
-
 theorem exists_ne_ne_mem_line {l : Submodule K (V4 K)} (hl : IsLine l) :
     ∃ x ∈ l, ∃ x' ∈ l, x ≠ 0 ∧ x' ≠ 0 ∧ x ≠ x' := by
   have hl0 : l ≠ ⊥ := by
@@ -40,7 +30,7 @@ theorem exists_ne_ne_mem_line {l : Submodule K (V4 K)} (hl : IsLine l) :
     have h1 := finrank_span_singleton (K := K) hx0
     rw [heq, hl.1] at h1
     exact absurd h1 (by norm_num)
-  obtain ⟨x', hx'l, hx'⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨x', hx'l, hx'⟩ := exists_mem_notMem_of_lt hlt
   refine ⟨x, hxl, x', hx'l, hx0, fun h0 => hx' (h0 ▸ Submodule.zero_mem _), fun he => hx' ?_⟩
   rw [← he]
   exact Submodule.mem_span_singleton_self x
@@ -63,16 +53,16 @@ theorem exists_form_eq_zero_ne (hK : Nat.card K = 2) {x x' : V4 K} (hx : x ≠ 0
     rwa [perp_perp, perp_perp] at this
   have hmem : x' ∈ K ∙ x := hspan ▸ Submodule.mem_span_singleton_self x'
   obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.1 hmem
-  rcases eq_zero_or_eq_one hK c with rfl | rfl
+  rcases eq_zero_or_eq_one_of_card hK c with rfl | rfl
   · exact hx' (by rw [← hc, zero_smul])
   · exact hxx (by rw [← hc, one_smul])
 
 theorem form_sub_eq_zero (hK : Nat.card K = 2) {x v w : V4 K} (hv : form K x v ≠ 0)
     (hw : form K x w ≠ 0) : form K x (v - w) = 0 := by
   rw [map_sub]
-  rcases eq_zero_or_eq_one hK (form K x v) with h | h
+  rcases eq_zero_or_eq_one_of_card hK (form K x v) with h | h
   · exact absurd h hv
-  rcases eq_zero_or_eq_one hK (form K x w) with h' | h'
+  rcases eq_zero_or_eq_one_of_card hK (form K x w) with h' | h'
   · exact absurd h' hw
   rw [h, h', sub_self]
 
@@ -158,7 +148,7 @@ theorem eq_of_qLine_inf_commutator_le_stab [Finite K] [CharP K 2] (hK : Nat.card
       exact sub_mem_of_mem_fixer_perp he' w
     rw [← hspan] at hd
     obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.1 hd
-    rcases eq_zero_or_eq_one hK c with rfl | rfl
+    rcases eq_zero_or_eq_one_of_card hK c with rfl | rfl
     · exfalso
       apply hwl
       rw [← fixSp_zpowers_eq_of_mem hK hl he he1, mem_fixSp_zpowers]

@@ -53,7 +53,7 @@ variable {G : Type} [Group G] {M T L : Subgroup G} {F : Type} [Field F] [Fintype
 
 theorem charP_two_of_isSL3FullVia (hφ : IsSL3FullVia M T L φ) : CharP F 2 := by
   obtain ⟨n, hn⟩ := hφ.1
-  exact FFC.charP_two_of_card_pow (n := n) (by rw [Nat.card_eq_fintype_card, hn])
+  exact HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := n) (by rw [Nat.card_eq_fintype_card, hn])
 
 theorem four_le_card_of_isSL3FullVia (hφ : IsSL3FullVia M T L φ) (hq : Nat.card F ≠ 2) :
     4 ≤ Nat.card F := by
@@ -521,7 +521,7 @@ theorem card_commutator_uloc_le {δ : Vtx (puAmalgam h.le)} (hδ : IsMVtx _ δ)
   have hPp : IsPGroup 2 P :=
     (isPGroup_qv _ h.hyp20 ((isMVtx_iff_of_adj _ hρ).mp hδ)).to_le hP
   refine ⟨Module.finrank F (commN (natImage ψ P)),
-    finrank_commN_le_two_of_pGroup (isPGroup_natImage hPp hPK), ?_⟩
+    S4A.finrank_commN_le_two (isPGroup_natImage hPp hPK), ?_⟩
   rw [card_commutator_eq hψ hPK, Module.natCard_eq_pow_finrank (K := F), Nat.card_eq_fintype_card]
 
 omit hC in

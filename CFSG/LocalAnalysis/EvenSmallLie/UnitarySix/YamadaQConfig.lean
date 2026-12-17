@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.LemmaQ
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent_3
 
 public section
 
@@ -52,7 +53,7 @@ theorem exists_moving [Finite G] (h : ConfigN Y D X Q J W E t) :
       ∃ x₁ ∈ X, x₁ ≠ 1 ∧ ∃ d₀ ∈ D, x₀⁻¹ * t * x₀ = x₁ * d₀ * t := by
   obtain ⟨R, hRY, hR2, hcard⟩ := h.Q_not_sylow
   obtain ⟨P, hPY, hP2, hQP⟩ := exists_pGroup_gt h.Q_le h.Q_pGroup hRY hR2 hcard
-  obtain ⟨x₀, hx₀P, hx₀N, hx₀Q⟩ := exists_mem_normalizer_not_mem hP2 hQP
+  obtain ⟨x₀, hx₀P, hx₀N, hx₀Q⟩ := AGLEmbeddingD2.Tits.MsideParabolicEscape.exists_mem_normalizer_of_lt hP2 hQP
   have hx₀Y : x₀ ∈ Y := hPY hx₀P
   have hx₀D := h.normD_of_normQ x₀ hx₀Y hx₀N
   have htQ : x₀⁻¹ * t * x₀ ∈ Q := (mem_normalizer_iff''.mp hx₀N t).mp h.t_memQ
@@ -64,7 +65,7 @@ theorem exists_moving [Finite G] (h : ConfigN Y D X Q J W E t) :
   have hR' : Q ⊔ zpowers x₀ = Q :=
     h.Q_max _ (hP2.to_le (sup_le hQP.le (zpowers_le.mpr hx₀P))) le_sup_left
       (sup_le h.Q_le (zpowers_le.mpr hx₀Y)) (sup_le h.Q_le_norm (zpowers_le.mpr hx₀A))
-  exact hx₀Q (hR' ▸ mem_sup_right (mem_zpowers x₀))
+  exact hx₀Q (hR' ▸ Subgroup.mem_sup_right (mem_zpowers x₀))
 
 theorem exists_conj_coset [Finite G] (h : ConfigN Y D X Q J W E t) {x' : G} (hx' : x' ∈ X) :
     ∃ j ∈ J, ∃ s ∈ Y, s ∈ normalizer (D : Set G) ∧ j * s * j⁻¹ ∈ normalizer (W : Set G) ∧

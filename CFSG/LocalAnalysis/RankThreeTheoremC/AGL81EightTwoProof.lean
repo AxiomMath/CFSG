@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ICitedHyp111K
 import CFSG.LocalAnalysis.RankThreeTheoremC.FusionControl
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -77,18 +78,6 @@ theorem not_hasNormalIndex {p : ℕ} [hp : Fact p.Prime] {P : Sylow p G} {M : Su
   rw [hp'] at hdvd
   exact hdvd.trans (index_dvd_of_le hPN)
 
-omit [Finite G] in
-theorem commutator_eq_top_of_simple [IsSimpleGroup G] (hnab : ∃ a b : G, a * b ≠ b * a) :
-    commutator G = ⊤ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator G) with h | h
-  · obtain ⟨a, b, hab⟩ := hnab
-    refine (hab ?_).elim
-    have hmem : ⁅a, b⁆ ∈ commutator G :=
-      commutator_mem_commutator (mem_top a) (mem_top b)
-    rw [h, mem_bot] at hmem
-    exact commutatorElement_eq_one_iff_mul_comm.mp hmem
-  · exact h
-
 end EightTwo
 
 theorem agl81EightTwo_holds : AGL81EightTwo G := by
@@ -102,6 +91,6 @@ theorem agl81EightTwo_holds : AGL81EightTwo G := by
     fun a g ha hg => EightTwo.exists_mem_conj_eq hesc.ne_two hP hΓ ha hg
   have := hS.simple
   exact ⟨hfus, EightTwo.not_hasNormalIndex hesc.sylow_le
-    (EightTwo.commutator_eq_top_of_simple hS.nonab) hfus⟩
+    (commutator_eq_top_of_nonabelian hS.nonab) hfus⟩
 
 end CFSG.LocalAnalysis.RankThreeTheoremC

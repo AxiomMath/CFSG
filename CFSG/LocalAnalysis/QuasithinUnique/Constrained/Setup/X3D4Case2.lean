@@ -4,6 +4,11 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X3LinesSix
 public import CFSG.LocalAnalysis.SectionRank.AlternatingCover
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X3SixPointA
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X3D4Setup
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -253,7 +258,7 @@ theorem six_point_case_two (hL : CFSG.IsQuasisimple ↥L)
         rw [map_add, map_add, hσc3]
         abel
       have hv0 := hfix _ hv hvfix
-      have h2 : (σ c u + u) + (σ c u + u) = 0 := add_self_eq_zero_of_charTwo' (k := ZMod 2) _
+      have h2 : (σ c u + u) + (σ c u + u) = 0 := Quasithin.G11.g119geom_add_self (F := ZMod 2) _
       calc σ c (σ c u) = σ c (σ c u) + σ c u + u - (σ c u + u) := by abel
         _ = 0 - (σ c u + u) := by rw [hv0]
         _ = u + σ c u := by
@@ -274,7 +279,7 @@ theorem six_point_case_two (hL : CFSG.IsQuasisimple ↥L)
   have hinj : Function.Injective (resSub σ L U₁ hUinv) := (MonoidHom.ker_eq_bot_iff _).1 hker
   have hLcard : Nat.card ↥L = 1080 := by
     have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center ↥L)
-    rw [h3, Nat.card_congr eQ.toEquiv, card_alt6] at h1
+    rw [h3, Nat.card_congr eQ.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at h1
     omega
   have hGLtoPerm : Function.Injective (fun g : ↥U₁ ≃ₗ[ZMod 2] ↥U₁ => g.toEquiv) :=
     fun g h hgh => LinearEquiv.ext fun x => congrArg (fun e : Equiv.Perm ↥U₁ => e x) hgh
@@ -306,7 +311,7 @@ theorem six_point_case_two (hL : CFSG.IsQuasisimple ↥L)
       have hV : Module.finrank (ZMod 2) ↥U₁ = 4 := hd
       have h1 : Nat.card (↥U₁ ≃ₗ[ZMod 2] ↥U₁) = 20160 := by
         rw [Nat.card_congr (linearEquivGLFour hV).toEquiv]
-        exact CFSG.GH74.Exceptional.card_GL_four_two
+        exact card_GL_four_two
       rw [h1, hLcard] at hLdvd
       omega
   have hMeq : U₁ = sec.M :=

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GF2Type.Smith1980Orth.S2Coord
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -31,7 +33,7 @@ theorem snd_eq_zero_or_eq_aV_of_mem {u v : Vt S D.g D.t}
     congr 1
     ext <;> simp
   rw [D.t_apply_coord, e, D.cl_base_eq_coord] at h
-  rcases S4.mem_span_cl_iff.mp h with h | h
+  rcases mem_span_singleton_iff.mp h with h | h
   · left
     exact congrArg Prod.fst (D.coord.injective (h.trans (map_zero _).symm))
   · right
@@ -93,7 +95,7 @@ theorem mem_Pfst_iff {σ : Vt S D.g D.t} {x : S.Qt} :
   (D.Psnd σ).map ((D.k : S.Qt ≃ₗ[ZMod 2] S.Qt) : S.Qt →ₗ[ZMod 2] S.Qt)
 
 private theorem add_add_self_Vt (a b : Vt S D.g D.t) : a + (b + a) = b := by
-  rw [add_comm b a, ← add_assoc, OrthoF2.vec_add_self, zero_add]
+  rw [add_comm b a, ← add_assoc, f2_add_self, zero_add]
 
 theorem mem_Psnd_iff {σ : Vt S D.g D.t} {x : S.Qt} :
     x ∈ D.Psnd σ ↔ ∃ (u : Vt S D.g D.t) (e : ZMod 2), D.betaV σ u = 0 ∧
@@ -124,10 +126,6 @@ theorem mem_Pdiag_iff {σ : Vt S D.g D.t} {x : S.Qt} :
 theorem clSub_QG_inf_Qa_base_eq_Pfst :
     S.clSub (S.QG ⊓ S.Qa D.g) = D.Pfst (aV D.good.ht) :=
   Submodule.ext fun _ => D.mem_clSub_QG_inf_Qa_iff.trans D.mem_Pfst_iff.symm
-
-private theorem resC_mem_orthogonalGroup (c : D.Cbar) :
-    D.resC c ∈ TauCeti.QuadraticMap.orthogonalGroup D.QV :=
-  D.range_resC_le_orthogonalGroup (fun _ hv => D.QV_eq_zero_iff hv) ⟨c, rfl⟩
 
 private theorem betaV_resC (c : D.Cbar) (u v : Vt S D.g D.t) :
     D.betaV (D.resC c u) (D.resC c v) =
@@ -267,7 +265,7 @@ private theorem clSub_cases {h : G} (hQ : h * S.z * h⁻¹ ∈ S.QG) (hne : h * 
     · intro hx
       exact ⟨_, hx, apply_inv_apply_O _ x⟩
     · rintro ⟨y, hy, rfl⟩
-      rw [LinearEquiv.coe_coe, inv_apply_apply_O]
+      rw [LinearEquiv.coe_toLinearMap, inv_apply_apply_O]
       exact hy
   obtain ⟨σ, hσ, H⟩ := D.map_base_cases (y := S.ρ ⟨m, hm⟩) hm1
   rw [hmap, hcl, D.cl_base_eq_coord]

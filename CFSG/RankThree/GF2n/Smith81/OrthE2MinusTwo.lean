@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GF2n.Smith81.OrthE2Frame
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -54,7 +55,7 @@ theorem card_statedOmega_plus_eq_of_two_le {K : Type} [Field K] [Finite K] [Char
     simp only [Nat.reduceSub, Finset.Icc_self, Finset.prod_singleton]
     push_cast [Nat.cast_sub this]
     ring
-  · exact card_statedOmega_plus_eq h3
+  · exact Stroth80.endgJ_card_plus h3
 
 theorem orth_card_plus_ne_minus_of_two_le {K K' : Type} [Field K] [Finite K] [CharP K 2]
     [Field K'] [Finite K'] [CharP K' 2] (hKK : Nat.card K' = Nat.card K) (hq : 4 ≤ Nat.card K)
@@ -63,7 +64,7 @@ theorem orth_card_plus_ne_minus_of_two_le {K K' : Type} [Field K] [Finite K] [Ch
       Nat.card ↥(StatedOmega (StatedQuadMinus m K' b c)) := by
   intro h
   have h1 := card_statedOmega_plus_eq_of_two_le (K := K) hq hm
-  have h2 := card_statedOmega_minus_eq_of_two_le (K := K') (m := m) hm hirr
+  have h2 := Stroth80.endgK_card (K := K') (m := m) hm hirr
   rw [hKK] at h2
   have h3 : ((Nat.card ↥(StatedOmega (StatedQuadPlus m K)) : ℕ) : ℤ) =
       ((Nat.card ↥(StatedOmega (StatedQuadMinus m K' b c)) : ℕ) : ℤ) := by rw [h]
@@ -217,8 +218,8 @@ theorem smith24E2Minus_tensorB_of_two_le (h34 : Stroth34Statement)
     (P₂ := IsOmegaMinus m (Nat.card Z))
     (fun X _ ⟨K'', hK''f, hK''fin, hK''card, b'', c'', hirr'', ⟨e⟩⟩ => by
       have : CharP K'' 2 := charP_two_of_card_eq_two_pow (hK''card.trans hZ2)
-      have h1 := card_statedOmega_minus_eq_of_two_le (K := K'') hm hirr''
-      have h2 := card_statedOmega_minus_eq_of_two_le (K := K') hm hirr
+      have h1 := Stroth80.endgK_card (K := K'') hm hirr''
+      have h2 := Stroth80.endgK_card (K := K') hm hirr
       rw [hK''card] at h1
       rw [hK'card] at h2
       have h3 : (Nat.card ↥(StatedOmega (StatedQuadMinus m K'' b'' c'')) : ℤ) =

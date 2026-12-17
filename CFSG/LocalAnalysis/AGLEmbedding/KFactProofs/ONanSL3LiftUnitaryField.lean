@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSL3LiftUFieldCore
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSL3LiftUnitary
 import CFSG.LocalAnalysis.QuasithinUnique.SQTK.UnitaryTauCeti
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -93,7 +94,7 @@ theorem subfieldDiagGenAll_of_cases {p f : ℕ} {F : Type} [Field F] (h : Unitar
     subst hf₀'
     exact h8 h K₀ (by simpa using hK₀)
   · have h3' : 3 ∣ p ^ f₀ + 1 := by
-      apply dvd_add_one_of_dvd_pow_three_add_one
+      apply uni_three_dvd_of_cube
       rwa [← pow_mul, mul_comm]
     have hx2 : 2 ≤ p ^ f₀ := by
       calc 2 ≤ p := hp1

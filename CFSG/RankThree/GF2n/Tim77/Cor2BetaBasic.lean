@@ -4,6 +4,8 @@ public import CFSG.RankThree.GF2n.Tim77.Cor2AlphaBasic
 public import CFSG.Holt.StarCase.Lemma26Basic
 public import CFSG.LargeExtraspecial.S111SHCor3
 public import CFSG.Monster.B.Fischer.Fi22Order
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -40,16 +42,6 @@ structure Cor2BetaDecomp (H E Y : Subgroup G) : Prop where
     (∀ i, ((K i).subgroupOf H).Normal) ∧
     (∀ i j, i ≠ j → ∀ x ∈ K i, ∀ y ∈ K j, x * y = y * x) ∧ (⨆ i, K i) = E ∧
     ∀ i, IsCoveringOf Tim77Cor2BetaList ↥(K i)
-
-omit [Finite G] in
-theorem cor2Beta_eq_one_of_odd {N : Subgroup G} (hN : Odd (Nat.card N)) {c : G} (hc : c ∈ N)
-    (h : c * c = 1) : c = 1 := by
-  have h1 : orderOf c ∣ Nat.card N := Subgroup.orderOf_dvd_natCard N hc
-  have h2 : orderOf c ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [sq]; exact h)
-  have h3 : Nat.Coprime (orderOf c) 2 :=
-    (Nat.Coprime.coprime_dvd_left h1 hN.coprime_two_right)
-  have : orderOf c = 1 := Nat.Coprime.eq_one_of_dvd h3 h2
-  exact orderOf_eq_one_iff.mp this
 
 theorem cor2Beta_exists_central_mem {A : Subgroup G} (hA : IsElemAbelian 2 A) (hA1 : A ≠ ⊥)
     (S : Sylow 2 G) (hS : (S : Subgroup G) ≤ normalizer (A : Set G)) :
@@ -233,7 +225,7 @@ theorem cor2Beta_oddNormal_commute {A : Subgroup G} (hA : IsElemAbelian 2 A) (hT
       have e : n * x * n⁻¹ * x⁻¹ = n * (x * n⁻¹ * x⁻¹) := by group
       rw [e]
       exact N.mul_mem hn h2
-    have hc1 : n * x * n⁻¹ * x⁻¹ = 1 := cor2Beta_eq_one_of_odd hN hcN (hA2 _ hcA)
+    have hc1 : n * x * n⁻¹ * x⁻¹ = 1 := eq_one_of_mul_self_of_odd hN hcN (hA2 _ hcA)
     calc x * n = (n * x * n⁻¹ * x⁻¹) * (x * n) := by rw [hc1, one_mul]
       _ = n * x := by group
   have hle : N ≤ Subgroup.centralizer (A : Set G) := by

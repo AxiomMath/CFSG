@@ -46,7 +46,7 @@ theorem ggTablePKnownRK_twA6Exc
   rcases ggTPN_excCover hp hp2 hm hΛX hhX hexc with hpair | ⟨hp7, -⟩
   · by_cases hg : GGKacGeneric labX p
     · exact hGenE p hp hp2 X A Ab σ J n hd hk labJ labX hΛJ hΛX ⟨hreg, hg⟩ hhJ hhX
-    · have hRE : GGKacRE labX p := ggKacRE_of_excPair_of_not_generic hpair hg
+    · have hRE : GGKacRE labX p := tabcRE_of_not_generic hpair hg
       rcases ggKacRE_cases hRE with hq | ho | h3
       · exact hC p hp hp2 X A Ab σ J n hd hk labJ labX hΛJ hΛX ⟨hreg, hq⟩ hhJ hhX
       · exact hO p hp hp2 X A Ab σ J n hd hk labJ labX hΛJ hΛX ⟨hreg, ho⟩ hhJ hhX

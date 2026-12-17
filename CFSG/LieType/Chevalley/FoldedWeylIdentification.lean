@@ -81,7 +81,7 @@ theorem range_foldMap :
 theorem orbitReflection_smul
     (a : Fin t.foldedTag.rank) (v : Fin t.tag.rank → ℤ) :
     t.orbitReflection a • v = (t.orbitWord a).foldr (reflect t.tag) v :=
-  wordProd_smul _ v
+  HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul' _ v
 
 theorem orbitReflection_smul_single
     {a : Fin t.foldedTag.rank} {i : Fin t.tag.rank}
@@ -116,7 +116,7 @@ theorem orbitReflection_mem
     (a : Fin t.foldedTag.rank) : t.orbitReflection a ∈ relWeylTwist t := by
   rw [mem_relWeylTwist, orbitReflection, weylTwist_wordProd]
   refine ext_single fun k => ?_
-  rw [wordProd_smul, wordProd_smul]
+  rw [HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul', HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   revert a k
   cases t <;> decide +kernel
 
@@ -221,8 +221,8 @@ theorem height_smul_single_of_orbitIndex_eq
       height (w • (Pi.single i 1 : Fin t.tag.rank → ℤ)) := by
   rcases (t.orbitIndex_eq_iff).1 h with rfl | rfl | rfl
   · rfl
-  · rw [smul_single_perm t hw, height_permLattice]
-  · rw [smul_single_perm t hw, height_permLattice, smul_single_perm t hw, height_permLattice]
+  · rw [smul_single_perm t hw, ToralSign.height_permLattice]
+  · rw [smul_single_perm t hw, ToralSign.height_permLattice, smul_single_perm t hw, ToralSign.height_permLattice]
 
 theorem length_mul_orbitReflection_add_card
     {w : WeylGroup t.tag} (hw : w ∈ relWeylTwist t)
@@ -381,3 +381,20 @@ theorem fixed_Weyl_folded_identification
     fun _ hw hfix => eq_one_of_forall_smul_fixedLattice t hw hfix⟩
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.LieType.SeitzGeneration.ExcWideThree.TwE6LongRoot
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+
+public theorem prod_orbitReflection_smul (l : List (Fin TwistTag.E6.foldedTag.rank))
+    (v : Fin TwistTag.E6.tag.rank → ℤ) :
+    (l.map TwistTag.E6.orbitReflection).prod • v =
+      l.foldr (fun a w => (TwistTag.E6.orbitWord a).foldr (reflect TwistTag.E6.tag) w) v := by
+  induction l with
+  | nil => simp
+  | cons a l ih => simp [List.prod_cons, mul_smul, ih, TwistTag.E6.orbitReflection_smul]
+
+end CFSG.LieType.SeitzGeneration.ExcWideThree.TwE6LongRoot

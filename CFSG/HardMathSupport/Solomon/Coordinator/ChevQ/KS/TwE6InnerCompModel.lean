@@ -6,6 +6,8 @@ public import CFSG.Fischer.Classification.Recognition.Basic
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcTamePrime
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma52
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma53
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -46,7 +48,7 @@ theorem glaPComponent_eq_comap_of_langSetup {τ : Tag} {L : Type} [Field L] [IsA
   set R : KernelComponent (rootCharHom a) → Subgroup (ModGL τ L) :=
     fun i => rationalComponent S.ρ S.Γ (rootCharHom a) i with hR
   have hfix : (fixSubgroup β).map ι = S.Γ ⊓ Subgroup.centralizer {d} := by
-    rw [map_fixSubgroup_eq_of_conj ι hι β d hβ, hrange]
+    rw [LocalAnalysis.GLTheoremA.S267.Gen.map_fixSubgroup_eq_of_embedding ι hι β d hβ, hrange]
   have hcomapfix : (S.Γ ⊓ Subgroup.centralizer {d}).comap ι = fixSubgroup β := by
     rw [← hfix]
     exact Subgroup.comap_map_eq_self_of_injective hι _
@@ -59,9 +61,9 @@ theorem glaPComponent_eq_comap_of_langSetup {τ : Tag} {L : Type} [Field L] [IsA
       IsComponentOf (R i) (S.Γ ⊓ Subgroup.centralizer {d}) := by
     intro i hi
     obtain ⟨hle, hsub⟩ := langSubnormal_of_mem_torus S hT i
-    exact ⟨hle, (CFSG.Open.IsSubnormal.iff_subgroupOf hle).2 hsub, open_isQuasisimple hi⟩
+    exact ⟨hle, (CFSG.Open.IsSubnormal.iff_subgroupOf hle).2 hsub, LocalAnalysis.GLTheoremA.T263.DX.open_of_native hi⟩
   have hperf : ⁅J, J⁆ = J := glaPComponent_perfect hJ
-  have hne : J ≠ ⊥ := glaPComponent_ne_bot hJ
+  have hne : J ≠ ⊥ := MovingAround.glaPComponent_ne_bot' hJ
   have hJC : J ≤ fixSubgroup β := hJ.1
   have hPmap : J.map ι ≤ S.Γ ⊓ Subgroup.centralizer {d} := by
     rw [← hfix]
@@ -83,7 +85,7 @@ theorem glaPComponent_eq_comap_of_langSetup {τ : Tag} {L : Type} [Field L] [IsA
   have hcomp := isComponentOf_comap_of_injective ι hι hRrange hCdrange (hcompR i₀ hi₀)
   rw [hcomapfix] at hcomp
   refine ⟨i₀, hi₀, hRrange, ?_⟩
-  have hsub : IsSubnormal J ((R i₀).comap ι) := isSubnormal_of_le_of_le hJ.2.1 hJR hcomp.1
+  have hsub : IsSubnormal J ((R i₀).comap ι) := Quasithin.A3.subnormal_of_le_of_le hJ.2.1 hJR hcomp.1
   rcases CFSG.Fischer.Classification.Recognition.IsSubnormal.eq_or_le_center hsub hcomp.2.2 with
     h | h
   · exact h
@@ -121,8 +123,8 @@ theorem twE6InnerCompModel_holds : TwE6InnerCompModel := by
     charP_of_injective_algebraMap (algebraMap K (AlgebraicClosure K)).injective 2
   obtain ⟨S, a, ι, hq, hρ, hT, hap, h1, hin, hinj, hrange, hιs⟩ :=
     exists_stdSetup_of_inner hK σ hσ hs3 hs1
-  have h3 : ((3 : ℕ) : AlgebraicClosure K) ≠ 0 := natCast_three_ne_zero_of_charTwo
-  have hTame := langSetup_hTame_of_prime S Nat.prime_three h3 (fun h => absurd h (by decide)) hT
+  have h3 : ((3 : ℕ) : AlgebraicClosure K) ≠ 0 := ggTw_cast_three_ne_zero
+  have hTame := LieSemisimple.langSetup_tame_of_prime S Nat.prime_three h3 (fun h => absurd h (by decide)) hT
     hap h1
   have : Finite (ModGL TwistTag.E6.tag K) := finite_modGL
   have : Finite ↥(twistedE6RootGroup K σ) :=
@@ -137,7 +139,7 @@ theorem twE6InnerCompModel_holds : TwE6InnerCompModel := by
   let e : ↥((rationalComponent S.ρ S.Γ (rootCharHom a) i).comap ι) ≃*
       ↥(rationalComponent S.ρ S.Γ (rootCharHom a) i) :=
     (Subgroup.equivMapOfInjective _ ι hinj).trans (MulEquiv.subgroupCongr hmap)
-  exact Bal209F4Aux.isLieQuot_mulEquiv e.symm
+  exact Dickson.Bal207.Glue.isLieQuot_congr e.symm
     (class_isLieQuot_of_inner S hq hρ hT hap h1 hin i hiq)
 
 end Model

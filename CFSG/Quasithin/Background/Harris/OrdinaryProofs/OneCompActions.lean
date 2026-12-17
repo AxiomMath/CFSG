@@ -14,7 +14,7 @@ variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
 lemma eq_one_of_mem_A_centralizes_L [Finite V] {Γ A L : Subgroup (GLV V)} {m : ℕ}
     (h : OneCompSetting Γ A L m) {a : GLV V} (ha : a ∈ A) (hc : ∀ l ∈ L, a * l = l * a) :
     a = 1 := by
-  have hA2 : IsPGroup 2 ↥A := isPGroup_two_of_isElemAbelian h.A_elem
+  have hA2 : IsPGroup 2 ↥A := G92.isPGroup_two_of_elem h.A_elem
   have hmem : a ∈ A ⊓ (Γ ⊓ Subgroup.centralizer (L : Set (GLV V))) :=
     ⟨ha, h.A_le ha, Subgroup.mem_centralizer_iff.mpr (fun l hl => (hc l hl).symm)⟩
   rw [inf_centralizer_eq_bot_of_two_group h.L_irr Γ hA2, Subgroup.mem_bot] at hmem
@@ -56,3 +56,35 @@ lemma oneCompConjHom_injective [Finite V] {Γ A L : Subgroup (GLV V)} {m : ℕ}
 end CFSG.Quasithin.Background.Harris.OrdinaryProofs
 
 end
+
+namespace CFSG.Quasithin.G11.Harris.G2
+variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
+
+public theorem m_le_of_autRank [Finite V] {Γ A L : Subgroup (GLV V)} {m : ℕ}
+    (hs : OneCompSetting Γ A L m) {S : Type} [Group S] (e : ↥L ≃* S) {r : ℕ}
+    (hr : ∀ B : Subgroup (MulAut S), (∀ x ∈ B, ∀ y ∈ B, x * y = y * x) →
+      (∀ x ∈ B, x * x = 1) → Nat.card B ≤ 2 ^ r) : m ≤ r := by
+  let ψ' : ↥A →* MulAut S :=
+    (MulAut.congr e).toMonoidHom.comp (CFSG.Quasithin.Background.Harris.OrdinaryProofs.oneCompConjHom hs)
+  have hinj' : Function.Injective ψ' :=
+    (MulAut.congr e).injective.comp
+      (CFSG.Quasithin.Background.Harris.OrdinaryProofs.oneCompConjHom_injective hs)
+  have hcard : Nat.card ψ'.range = 2 ^ m := by
+    rw [← hs.A_card]
+    exact (Nat.card_congr (MonoidHom.ofInjective hinj').toEquiv).symm
+  have hcomm : ∀ x ∈ ψ'.range, ∀ y ∈ ψ'.range, x * y = y * x := by
+    rintro _ ⟨a, rfl⟩ _ ⟨b, rfl⟩
+    rw [← map_mul, ← map_mul]
+    congr 1
+    exact hs.A_elem.1.is_comm.comm a b
+  have hsq : ∀ x ∈ ψ'.range, x * x = 1 := by
+    rintro _ ⟨a, rfl⟩
+    rw [← map_mul]
+    have := hs.A_elem.2 (a : GLV V) a.2
+    have h3 : a * a = 1 := Subtype.ext (by simpa [sq] using this)
+    rw [h3, map_one]
+  have := hr _ hcomm hsq
+  rw [hcard] at this
+  exact (Nat.pow_le_pow_iff_right (by norm_num)).1 this
+
+end CFSG.Quasithin.G11.Harris.G2

@@ -6,6 +6,7 @@ public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67D4FixedLine
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67D4MnPerX
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.EuclideanDomain.Field
 
 public section
 
@@ -16,30 +17,6 @@ open CFSG CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 open scoped Matrix Pointwise
 
 namespace CFSG.GH74.GLS.Stage2.Bender.Thm1
-
-theorem cube_root_cases {L : Type} [Field L] {A B : Lˣ} (hA3 : A ^ 3 = 1) (hA1 : A ≠ 1)
-    (hB3 : B ^ 3 = 1) (hB1 : B ≠ 1) : B = A ∨ B = A⁻¹ := by
-  have cube : ∀ C : Lˣ, C ^ 3 = 1 → (C : L) ^ 3 = 1 := fun C hC => by
-    have := congrArg Units.val hC
-    simpa using this
-  have key : ∀ C : Lˣ, C ^ 3 = 1 → C ≠ 1 → (C : L) ^ 2 + C + 1 = 0 := by
-    intro C hC3 hC1
-    have h3 := cube C hC3
-    have h : ((C : L) - 1) * ((C : L) ^ 2 + C + 1) = 0 := by linear_combination h3
-    rcases mul_eq_zero.1 h with h | h
-    · exact absurd (Units.ext (by simpa [sub_eq_zero] using h)) hC1
-    · exact h
-  have hA := key A hA3 hA1
-  have hB := key B hB3 hB1
-  have h3A := cube A hA3
-  have hAinv : A⁻¹ = A ^ 2 := inv_eq_of_mul_eq_one_right (by rw [← pow_succ']; exact hA3)
-  have hprod : ((B : L) - A) * ((B : L) - A ^ 2) = 0 := by
-    linear_combination hB - (B : L) * hA + h3A
-  rcases mul_eq_zero.1 hprod with h | h
-  · exact Or.inl (Units.ext (sub_eq_zero.1 h))
-  · right
-    rw [hAinv]
-    exact Units.ext (by simpa using sub_eq_zero.1 h)
 
 theorem d4LongA2_basis_not_mem :
     ∀ i : Fin 4, i ≠ 2 → (Pi.single i 1 : Fin 4 → ℤ) ∉ d4LongA2 := by
@@ -83,14 +60,14 @@ theorem d4_tuple_of_kernel_longA2 {L : Type} [Field L]
   have hsum : a 0 * a 1 * a 3 = 1 := hsum'
   have hB3 : a 0 ^ 3 = 1 := ha3 0
   have h1 : a 1 = a 0 := by
-    rcases cube_root_cases hB3 (hne 0 (by decide)) (ha3 1) (hne 1 (by decide)) with h | h
+    rcases kd147c_unit_eq_or_inv hB3 (hne 0 (by decide)) (ha3 1) (hne 1 (by decide)) with h | h
     · exact h
     · exfalso
       rw [h, mul_inv_cancel] at hsum
       simp at hsum
       exact hne 3 (by decide) hsum
   have h3 : a 3 = a 0 := by
-    rcases cube_root_cases hB3 (hne 0 (by decide)) (ha3 3) (hne 3 (by decide)) with h | h
+    rcases kd147c_unit_eq_or_inv hB3 (hne 0 (by decide)) (ha3 3) (hne 3 (by decide)) with h | h
     · exact h
     · exfalso
       rw [h1, h, mul_inv_cancel_right] at hsum

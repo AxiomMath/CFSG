@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1F3L226Bar
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1F3FGDefs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public noncomputable section
 
@@ -146,7 +148,7 @@ theorem commutator_eq_of_le_hatIn {w : G} {K Y₃ : Subgroup G}
   set C := centralizer ({w} : Set G) with hC
   set π := QuotientGroup.mk' (pPrimeCore 2 ↥C) with hπ
   set N₃ := ⁅K, Y₃⁆ with hN₃
-  have hle : N₃ ≤ K := commutator_le_of_le_normalizer hY₃N
+  have hle : N₃ ≤ K := commutator_le_left_of_le_normalizer hY₃N
   have hNC : N₃ ≤ C := hle.trans hK.1
   have himg : ⁅hatIn w K, hatIn w Y₃⁆ ≤ hatIn w N₃ := by
     rw [Subgroup.commutator_le]
@@ -170,7 +172,7 @@ theorem commutator_eq_of_le_hatIn {w : G} {K Y₃ : Subgroup G}
   have : Group.IsPerfect ↥K := hK.2.2.1
   have hQp : Group.IsPerfect Qt := Group.IsPerfect.ofSurjective (QuotientGroup.mk'_surjective _)
   have hsolO : Group.IsSolvable ↥(pPrimeCore 2 ↥K) :=
-    CFSG.FeitThompson.isSolvable_of_odd_natCard _ (odd_card_pPrimeCore_two ↥K)
+    CFSG.FeitThompson.isSolvable_of_odd_natCard _ (OddStandard.ThmC.O2.A8.oc_odd_card ↥K)
   have hsurj : Function.Surjective
       ((QuotientGroup.mk' (N₃.subgroupOf K)).comp (pPrimeCore 2 ↥K).subtype) := by
     intro q
@@ -243,7 +245,7 @@ theorem lemma226_perfect {z₁ z₂ : G} (hz₂ : orderOf z₂ = 2) (hc : z₁ *
     · exact conj_mem_oPrimeResidualOf 3 hm hx
     · simp only [Subgroup.coe_mul, Subgroup.coe_inv, ← hxn, ← hmg, map_mul, map_inv]
   have hXs : (X.subgroupOf (centralizer {t})).IsSubnormal :=
-    CFSG.GroupTheory.isSubnormal_subgroupOf_trans hXM hM.1 hXn.isSubnormal hM.2.1
+    fj_isSubnormal_subgroupOf_trans hXM hM.1 hXn.isSubnormal hM.2.1
   have hXsol : Group.IsSolvable ↥X :=
     Group.isSolvable_of_isSolvable_injective (f := inclusion hXM) (inclusion_injective hXM)
   have hXC : X ≤ centralizer {t} := hXM.trans hM.1
@@ -271,12 +273,12 @@ theorem lemma226_perfect {z₁ z₂ : G} (hz₂ : orderOf z₂ = 2) (hc : z₁ *
     have hKC : hatIn z₁ K ≤ centralizer {t} := fun y hy =>
       mem_centralizer_singleton_iff.mpr (hcen y hy)
     intro x hx d hd
-    exact (F3L221.commute_of_isQuasisimple hKC (isSubnormal_of_isComponentOf hKc).subgroupOf hKq
+    exact (F3L221.commute_of_isQuasisimple hKC (LocalAnalysis.UniquenessCase.UC6.N588.isSubnormal_of_isComponentOf_top hKc).subgroupOf hKq
       hXC hXs hXsol x hx d hd).symm
   have hnorm : centralizer {z₁} ⊓ centralizer {z₂} ≤ normalizer (K : Set G) := by
     intro c hc'
     obtain ⟨hc₁, hc₂⟩ := mem_inf.mp hc'
-    rw [F3L221.mem_normalizer_iff_map_conj_eq]
+    rw [sz32b_mem_normalizer_iff_map]
     by_contra hne
     have hmapC : C.map (MulAut.conj c).toMonoidHom = C := by
       ext y

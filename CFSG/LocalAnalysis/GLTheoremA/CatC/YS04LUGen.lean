@@ -6,6 +6,8 @@ public import CFSG.HardMathSupport.Timmesfeld.Tables.T1b.LinModelAut
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.KD26
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
 
 public section
 
@@ -30,14 +32,6 @@ theorem isSimpleGroup_of_mulEquiv {G H : Type} [Group G] [Group H] (e : G ≃* H
     [IsSimpleGroup G] : IsSimpleGroup H :=
   e.symm.isSimpleGroup
 
-theorem nonabelian_of_mulEquiv {G H : Type} [Group G] [Group H] (e : G ≃* H)
-    (h : ∃ a b : G, a * b ≠ b * a) : ∃ a b : H, a * b ≠ b * a := by
-  obtain ⟨a, b, hab⟩ := h
-  refine ⟨e a, e b, fun h' => hab ?_⟩
-  apply e.injective
-  rw [map_mul, map_mul]
-  exact h'
-
 theorem LUGood_of_conj {T : Type} [Group T] {p : ℕ} {D : Subgroup (MulAut T)} {f β x : MulAut T}
     {L : Subgroup T} (hL : LUCore p f L) (hxD : x ∈ D) (hx1 : x ≠ 1) (hx : x = β * f * β⁻¹) :
     LUGood p D := by
@@ -61,7 +55,7 @@ theorem LUGood_of_conj {T : Type} [Group T] {p : ℕ} {D : Subgroup (MulAut T)} 
     rw [hfix, MulEquiv.symm_apply_apply]
     exact (mem_fixSub_iff f ℓ).1 (hLf hℓ)
   · exact e.symm.isSimpleGroup
-  · exact nonabelian_of_mulEquiv e hna
+  · exact nonab_of_mulEquiv e hna
   · rw [Subgroup.card_map_of_injective hβi]
     exact hp
   · intro g hg u hu
@@ -119,7 +113,7 @@ theorem map_congr_inf_inner {S T : Type} [Group S] [Group T] (e : S ≃* T)
   have hx : x ∈ inner S := by
     refine (MonoidHom.mem_range).2 ⟨e.symm t, ?_⟩
     apply (MulAut.congr e).injective
-    rw [CFSG.HardMathSupport.Timmesfeld.Tables.T1b.congr_conj, e.apply_symm_apply, ht]
+    rw [congr_conj_eq, e.apply_symm_apply, ht]
     rfl
   have hx1 : x = 1 := Subgroup.mem_bot.1 (hD ▸ Subgroup.mem_inf.2 ⟨hxD, hx⟩)
   rw [hx1, map_one, Subgroup.mem_bot]

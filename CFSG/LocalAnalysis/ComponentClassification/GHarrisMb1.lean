@@ -69,7 +69,7 @@ theorem piM_comp_injective : Function.Injective (D.piM.comp D.SM.subtype) := by
     rw [← D.coe_sylowSM]
     exact D.sylowSM.isPGroup
   have h : (s : ↥D.M) ∈ D.SM ⊓ pPrimeCore 2 ↥D.M := ⟨s.2, hsO⟩
-  rw [inf_pPrimeCore_eq_bot hP, mem_bot] at h
+  rw [Semidihedral.FixedCoreNontrivial.inf_pPrimeCore_eq_bot_of_isPGroup hP, mem_bot] at h
   exact Subtype.ext h
 
 @[expose] def sylowMb : Sylow 2 D.Mb :=

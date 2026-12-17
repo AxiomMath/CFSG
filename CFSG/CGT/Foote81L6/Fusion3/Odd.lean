@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.Foote81L6.Fusion3.Zab
 public import CFSG.CGT.Foote81L6.Normalizer.GLemma1
 public import CFSG.CGT.Foote81L6.Normalizer.GBasic
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -120,8 +121,8 @@ theorem conj_mem_Bz {g : G} (hg : g ∈ normalizer (D.T₁ : Set G)) {w : G}
     obtain ⟨y₀, hy₀, hy₀2⟩ := D.exists_mul_self_eq_b₀
     rcases hw with rfl | rfl | rfl | rfl
     · exact ⟨1, one_mem _, mul_one 1⟩
-    · exact ⟨y₀, mem_sup_left hy₀, hy₀2⟩
-    · refine ⟨D.s * y₀ * D.s⁻¹, mem_sup_right (D.conj_s_mem_B₁ hy₀), ?_⟩
+    · exact ⟨y₀, Subgroup.mem_sup_left hy₀, hy₀2⟩
+    · refine ⟨D.s * y₀ * D.s⁻¹, Subgroup.mem_sup_right (D.conj_s_mem_B₁ hy₀), ?_⟩
       rw [← D.conj_s_b₀, ← hy₀2]
       group
     · exact D.exists_mul_self_eq_b
@@ -170,7 +171,7 @@ theorem conj_a_of_odd {d : G} (hd : d ∈ normalizer (D.T₁ : Set G)) (hodd : O
     have hmem : D.a ∈ D.A ⊓ D.B := mem_inf.2 ⟨D.a_mem, haw ▸ mem_B_of_Bz D hw⟩
     rw [D.A_inf_B, mem_bot] at hmem
     exact D.a_ne_one hmem
-  · have hcw : Commute d w := comm_of_conj_eq hdw |>.symm
+  · have hcw : Commute d w := eq_of_conj_eq hdw |>.symm
     have hpow : ∀ k : ℕ, d ^ k * D.a * (d ^ k)⁻¹ = D.a * w ^ k := by
       intro k
       induction k with

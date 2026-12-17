@@ -159,7 +159,7 @@ theorem natCard_fixed_filter {D : PGLData} (hK : EnumCert kPGLGens D.elems.toLis
       rw [apply_vec_of_hasCode (hK.hasCode_code hw) (Classical.choose (exists_vec v.1))] at hv
       have hfix : Code.act (hK.code w) (Classical.choose (exists_vec v.1)) =
           Classical.choose (exists_vec v.1) := by
-        apply vec_injective_of_lt
+        apply LocalAnalysis.UniquenessCase.PartTwo.s16c1cE_vec_inj
         · exact Code.act_lt _ _
         · exact hn.1
         · exact hv
@@ -176,7 +176,7 @@ theorem natCard_fixed_filter {D : PGLData} (hK : EnumCert kPGLGens D.elems.toLis
       exact (Classical.choose_spec (exists_vec v.1)).2
     · intro n
       apply Subtype.ext
-      apply vec_injective_of_lt
+      apply LocalAnalysis.UniquenessCase.PartTwo.s16c1cE_vec_inj
       · exact (Classical.choose_spec (exists_vec (Code.vec n.1))).1
       · exact n.2.1
       · exact (Classical.choose_spec (exists_vec (Code.vec n.1))).2

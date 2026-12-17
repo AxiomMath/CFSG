@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76Lemma212Steps
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76Lemma212
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -13,38 +14,10 @@ open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem exists_mem_normalizer_not_mem {P A : Subgroup G} (hP : IsPGroup 2 P) (hAP : A ≤ P)
-    (hne : A ≠ P) : ∃ x ∈ P, x ∈ normalizer (A : Set G) ∧ x ∉ A := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Group.IsNilpotent ↥P := hP.isNilpotent
-  have hnc := Group.normalizerCondition_of_isNilpotent (G := ↥P)
-  set A' := A.subgroupOf P with hA'
-  have hlt : A' < ⊤ := by
-    refine lt_top_iff_ne_top.mpr fun h => hne (le_antisymm hAP fun x hx => ?_)
-    have : (⟨x, hx⟩ : ↥P) ∈ A' := h ▸ mem_top _
-    exact mem_subgroupOf.mp this
-  obtain ⟨x, hxN, hxA⟩ := IsConcreteLE.exists_of_lt (hnc A' hlt)
-  refine ⟨x, x.2, ?_, fun h => hxA (mem_subgroupOf.mpr h)⟩
-  rw [mem_normalizer_iff]
-  intro g
-  constructor
-  · intro hg
-    have := (mem_normalizer_iff.mp hxN ⟨g, hAP hg⟩).mp (mem_subgroupOf.mpr hg)
-    exact mem_subgroupOf.mp this
-  · intro hg
-    have hgP : g ∈ P := by
-      set x' : G := (x : G) with hx'
-      have h1 : x' * g * x'⁻¹ ∈ P := hAP hg
-      have : g = x'⁻¹ * (x' * g * x'⁻¹) * x' := by group
-      rw [this]
-      exact mul_mem (mul_mem (inv_mem x.2) h1) x.2
-    have := (mem_normalizer_iff.mp hxN ⟨g, hgP⟩).mpr (mem_subgroupOf.mpr hg)
-    exact mem_subgroupOf.mp this
-
 theorem exists_sq_mem_of_ne {P A : Subgroup G} (hP : IsPGroup 2 P) (hAP : A ≤ P) (hne : A ≠ P) :
     ∃ s ∈ P, s ∈ normalizer (A : Set G) ∧ s ∉ A ∧ s ^ 2 ∈ A := by
   classical
-  obtain ⟨x, hxP, hxN, hxA⟩ := exists_mem_normalizer_not_mem hP hAP hne
+  obtain ⟨x, hxP, hxN, hxA⟩ := exists_normalizer_gt hP hAP hne
   obtain ⟨n, hn⟩ := hP ⟨x, hxP⟩
   have hex : ∃ k : ℕ, x ^ (2 ^ k) ∈ A := by
     refine ⟨n, ?_⟩
@@ -83,7 +56,7 @@ theorem twoLayer_le_of_le_of_isPGroup {L T P : Subgroup G} (hL : L ∈ solomonKS
     set A' := A ⊔ zpowers s with hA'
     have hA'P : A' ≤ P := sup_le hAP (zpowers_le.mpr hsP)
     have hAA' : A < A' := lt_of_le_of_ne le_sup_left fun h =>
-      hsA (h ▸ mem_sup_right (mem_zpowers s))
+      hsA (h ▸ Subgroup.mem_sup_right (mem_zpowers s))
     have hcard : Nat.card A < Nat.card A' := Subgroup.card_lt_of_lt hAA'
     have hcardP : Nat.card A' ≤ Nat.card P := card_le_of_le hA'P
     have hA'star := twoLayer_inf_centralizer_sup_zpowers hL hLq (ne_bot_of_le_ne_bot hT hTA)
@@ -104,7 +77,7 @@ theorem twoLayer_le_of_isPGroup {L P : Subgroup G} (hLq : IsQuasisimple (↥L �
     intro A hn hAP
     by_cases hAP' : A = P
     · rw [hAP']; exact hPs
-    obtain ⟨x, hxP, hxN, hxA⟩ := exists_mem_normalizer_not_mem hP hAP hAP'
+    obtain ⟨x, hxP, hxN, hxA⟩ := exists_normalizer_gt hP hAP hAP'
     set N := P ⊓ normalizer (A : Set G) with hN
     have hAN : A ≤ N := le_inf hAP le_normalizer
     have hlt : A < N := lt_of_le_of_ne hAN fun h => hxA (h ▸ mem_inf.mpr ⟨hxP, hxN⟩)
@@ -259,7 +232,7 @@ theorem lemma212Input : Lemma212Input := by
     (inf_centralizer_sup_oddCoreIn_eq hS2 hSQ)
   refine le_solomonKStarOf_of_moved hstarS ?_ fun K hK hmove => ?_
   · rw [hLS]
-    exact UnbalancedCorr.commutator_eq_of_isPComponent hJc.1 hJc.2
+    exact GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hJc.1 hJc.2
   · have hKP : IsTwoComponentIn K
         (conjClosure (twoLayerIn (L ⊓ centralizer (S : Set G)))
           (twoLayerIn (centralizer (S : Set G)))) :=

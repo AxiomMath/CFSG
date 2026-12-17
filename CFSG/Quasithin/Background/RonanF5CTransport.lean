@@ -156,7 +156,7 @@ theorem subgraph_edgeSet_iff (Γ : SimpleGraph X) (Γb : SimpleGraph Xb)
   have hTs : Function.Surjective (Sym2.map vertexIso) := by
     intro e
     induction e using Sym2.ind with
-    | h a b => exact ⟨s(vertexIso.symm a, vertexIso.symm b), by simp [Sym2.map_mk]⟩
+    | mk a b => exact ⟨s(vertexIso.symm a, vertexIso.symm b), by simp [Sym2.map_mk]⟩
   have hadj : ∀ a b : X, ΓI.Adj a b ↔ ΓIb.Adj (vertexIso a) (vertexIso b) := by
     intro a b
     have h := subgraphAdjacency a b
@@ -164,7 +164,7 @@ theorem subgraph_edgeSet_iff (Γ : SimpleGraph X) (Γb : SimpleGraph Xb)
   have hpre : Sym2.map vertexIso ⁻¹' ΓIb.edgeSet = ΓI.edgeSet := by
     ext e
     induction e using Sym2.ind with
-    | h a b =>
+    | mk a b =>
       simp only [Set.mem_preimage, Sym2.map_mk, SimpleGraph.Subgraph.mem_edgeSet]
       exact (hadj a b).symm
   have himg : Sym2.map vertexIso '' ΓI.edgeSet = ΓIb.edgeSet := by

@@ -5,6 +5,10 @@ import CFSG.RankThree.PartTwo.Sec19.Hyp1921Basic
 import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
 import CFSG.RankThree.PartTwo.Sec20.Item20Res5ProofTheta
 import CFSG.RankThree.PartTwo.Sec19.Hyp1921Inner
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -93,72 +97,11 @@ theorem item1923_six_sylow (h : Hyp1921 G A M N L) (hF : Facts1922 G A M N L c)
   have hPN : IsSylowOf 3 P N := isSylowOf_three_N h hF hP
   exact ⟨hPM, hPN, hF.omega P hPN hAP⟩
 
-private theorem center_eq_bot_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
-    (hY : Subgroup.center Y = ⊥) : Subgroup.center X = ⊥ := by
-  rw [eq_bot_iff]
-  intro z hz
-  have h1 : e z ∈ Subgroup.center Y := by
-    rw [Subgroup.mem_center_iff] at hz ⊢
-    intro g
-    obtain ⟨g', rfl⟩ := e.surjective g
-    rw [← map_mul, ← map_mul, hz g']
-  rw [hY, Subgroup.mem_bot] at h1
-  rw [Subgroup.mem_bot]
-  exact e.injective (by rw [h1, map_one])
-
 private theorem center_projSL_eq_bot (n : ℕ) :
     Subgroup.center (CFSG.Assembly.RankThreeEven.projSL 3 (GaloisField 2 n)) = ⊥ :=
-  center_eq_bot_of_mulEquiv
+  center_bot_of_mulEquiv
     (CFSG.RankThree.PartTwo.KFacts.L34.projSLEquivProjectiveSL 3 (GaloisField 2 n))
     Sec3.Sims321.center_projectiveSL_eq_bot
-
-omit [Finite G] in
-private theorem mem_pCore_iff {K : Subgroup G} {x : G} (hx : x ∈ K) :
-    (⟨x, hx⟩ : K) ∈ CFSG.pCore 2 K ↔ x ∈ CFSG.Open.pCoreOf 2 K := by
-  unfold CFSG.Open.pCoreOf
-  constructor
-  · intro hmem
-    exact Subgroup.mem_map_of_mem K.subtype hmem
-  · intro hmem
-    obtain ⟨y, hy, hyx⟩ := Subgroup.mem_map.mp hmem
-    have hyeq : y = ⟨x, hx⟩ := Subtype.ext hyx
-    rw [← hyeq]
-    exact hy
-
-omit [Finite G] in
-private theorem conj_mem_pCoreOf {K : Subgroup G} {g w : G} (hg : g ∈ K)
-    (hw : w ∈ CFSG.Open.pCoreOf 2 K) : g * w * g⁻¹ ∈ CFSG.Open.pCoreOf 2 K :=
-  (Subgroup.mem_normalizer_iff.mp (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 K hg) w).mp hw
-
-private theorem pCoreOf_le_of_normalizes {K M : Subgroup G} (hKM : K ≤ M)
-    (hMK : M ≤ Subgroup.normalizer (K : Set G)) :
-    CFSG.Open.pCoreOf 2 K ≤ CFSG.Open.pCoreOf 2 M := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
-    ((CFSG.LieType.BorelTits.pCoreOf_le 2 K).trans hKM)
-    (hMK.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 K))
-    (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K)
-
-omit [Finite G] in
-private theorem mem_normalizer_inf {S T : Subgroup G} {g : G}
-    (hS : g ∈ Subgroup.normalizer (S : Set G)) (hT : g ∈ Subgroup.normalizer (T : Set G)) :
-    g ∈ Subgroup.normalizer ((S ⊓ T : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hS hT ⊢
-  intro x
-  simp only [Subgroup.mem_inf]
-  rw [hS x, hT x]
-
-private theorem inf_pCoreOf_eq {K M : Subgroup G} (hKM : K ≤ M)
-    (hMK : M ≤ Subgroup.normalizer (K : Set G)) :
-    K ⊓ CFSG.Open.pCoreOf 2 M = CFSG.Open.pCoreOf 2 K := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  apply le_antisymm
-  · have hnorm : K ≤ Subgroup.normalizer ((K ⊓ CFSG.Open.pCoreOf 2 M : Subgroup G) : Set G) :=
-      fun k hk => mem_normalizer_inf (Subgroup.le_normalizer hk)
-        (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 M (hKM hk))
-    exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left hnorm
-      (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 M).to_inf_right
-  · exact le_inf (CFSG.LieType.BorelTits.pCoreOf_le 2 K) (pCoreOf_le_of_normalizes hKM hMK)
 
 private theorem comm_mem_pCoreOf_iff {K M : Subgroup G} (hKM : K ≤ M)
     (hMK : M ≤ Subgroup.normalizer (K : Set G)) {m k : G} (hm : m ∈ M) (hk : k ∈ K) :
@@ -167,10 +110,10 @@ private theorem comm_mem_pCoreOf_iff {K M : Subgroup G} (hKM : K ≤ M)
   · intro h
     have hK : m * k * m⁻¹ * k⁻¹ ∈ K :=
       K.mul_mem ((Subgroup.mem_normalizer_iff.mp (hMK hm) k).mp hk) (K.inv_mem hk)
-    rw [← inf_pCoreOf_eq hKM hMK]
+    rw [← Quasithin.Vol2.Ch10.SecA.inf_pCoreOf_eq_of_normal hKM hMK]
     exact ⟨hK, h⟩
   · intro h
-    exact pCoreOf_le_of_normalizes hKM hMK h
+    exact Quasithin.S1549D.pCoreOf_le_pCoreOf_of_normalizes hKM hMK h
 
 omit [Finite G] in
 private theorem mem_pCoreOf_of_comm {K : Subgroup G}
@@ -187,7 +130,7 @@ private theorem mem_pCoreOf_of_comm {K : Subgroup G}
     have h0 : x * (g' : G)⁻¹ * x⁻¹ * ((g' : G)⁻¹)⁻¹ ∈ CFSG.Open.pCoreOf 2 K :=
       hcomm _ (K.inv_mem hk)
     have hw : x⁻¹ * (g' : G)⁻¹ * x * (g' : G) ∈ CFSG.Open.pCoreOf 2 K := by
-      have := conj_mem_pCoreOf (K.inv_mem hxK) ((CFSG.Open.pCoreOf 2 K).inv_mem h0)
+      have := Quasithin.H13.kzPCoreOfConj_kz3 (K.inv_mem hxK) ((CFSG.Open.pCoreOf 2 K).inv_mem h0)
       convert this using 1
       group
     have hz : x⁻¹ * (g' : G)⁻¹ * x * (g' : G) ∈ K :=
@@ -196,33 +139,13 @@ private theorem mem_pCoreOf_of_comm {K : Subgroup G}
         (⟨x⁻¹ * (g' : G)⁻¹ * x * (g' : G), hz⟩ : K) :=
       Subtype.ext (by simp only [Subgroup.coe_mul, Subgroup.coe_inv]; group)
     rw [key]
-    exact (mem_pCore_iff hz).mpr hw
+    exact (b8_mem_pCore_subtype_iff hz).mpr hw
   rw [hZ, Subgroup.mem_bot, QuotientGroup.eq_one_iff] at hy
-  exact (mem_pCore_iff hxK).mp hy
+  exact (b8_mem_pCore_subtype_iff hxK).mp hy
 
 private noncomputable def barM (K M : Subgroup G) (hKM : M ≤ Subgroup.normalizer (K : Set G)) :
     M →* MulAut (K ⧸ CFSG.pCore 2 K) :=
   (Sec3.Sims321.barAut K).comp (Subgroup.inclusion hKM)
-
-omit [Finite G] in
-private theorem mem_sup_of_normalizes {S T : Subgroup G}
-    (hT : ∀ t ∈ T, ∀ s ∈ S, t * s * t⁻¹ ∈ S) {x : G} (hx : x ∈ S ⊔ T) :
-    ∃ s ∈ S, ∃ t ∈ T, s * t = x := by
-  let U : Subgroup G :=
-    { carrier := {x | ∃ s ∈ S, ∃ t ∈ T, s * t = x}
-      mul_mem' := by
-        rintro _ _ ⟨s₁, hs₁, t₁, ht₁, rfl⟩ ⟨s₂, hs₂, t₂, ht₂, rfl⟩
-        exact ⟨s₁ * (t₁ * s₂ * t₁⁻¹), S.mul_mem hs₁ (hT t₁ ht₁ s₂ hs₂), t₁ * t₂,
-          T.mul_mem ht₁ ht₂, by group⟩
-      one_mem' := ⟨1, S.one_mem, 1, T.one_mem, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨s, hs, t, ht, rfl⟩
-        exact ⟨t⁻¹ * s⁻¹ * t⁻¹⁻¹, hT t⁻¹ (T.inv_mem ht) s⁻¹ (S.inv_mem hs), t⁻¹,
-          T.inv_mem ht, by group⟩ }
-  have hSU : S ≤ U := fun s hs => ⟨s, hs, 1, T.one_mem, by simp⟩
-  have hTU : T ≤ U := fun t ht => ⟨1, S.one_mem, t, ht, by simp⟩
-  obtain ⟨s, hs, t, ht, hst⟩ := (sup_le hSU hTU) hx
-  exact ⟨s, hs, t, ht, hst⟩
 
 omit [Finite G] in
 private theorem barAut_eq_conj_of_mem {K : Subgroup G} {m : G}
@@ -265,7 +188,7 @@ private theorem barM_eq_one_iff {K M : Subgroup G} (hKM : M ≤ Subgroup.normali
         (⟨m * k * m⁻¹ * k⁻¹, hz⟩ : K) :=
       Subtype.ext (by simp only [Subgroup.coe_mul, Subgroup.coe_inv]; group)
     rw [key] at h2
-    exact (mem_pCore_iff hz).mp h2
+    exact (b8_mem_pCore_subtype_iff hz).mp h2
   · intro h
     ext y
     obtain ⟨l, rfl⟩ := QuotientGroup.mk_surjective y
@@ -279,7 +202,7 @@ private theorem barM_eq_one_iff {K M : Subgroup G} (hKM : M ≤ Subgroup.normali
         * l = (⟨m * (l : G)⁻¹ * m⁻¹ * ((l : G)⁻¹)⁻¹, hz⟩ : K) :=
       Subtype.ext (by simp only [Subgroup.coe_mul, Subgroup.coe_inv]; group)
     rw [key]
-    exact (mem_pCore_iff hz).mpr hl
+    exact (b8_mem_pCore_subtype_iff hz).mpr hl
 
 omit [Finite G] in
 private theorem barM_mem_inner_of_mem_KC {K C M : Subgroup G}
@@ -288,7 +211,7 @@ private theorem barM_mem_inner_of_mem_KC {K C M : Subgroup G}
     {m : G} (hm : m ∈ M) (hmKC : m ∈ K ⊔ C) :
     barM K M hKM ⟨m, hm⟩ ∈
         CFSG.ComponentClassification.OuterAutomorphisms.inner (K ⧸ CFSG.pCore 2 K) := by
-  obtain ⟨s, hs, t, ht, rfl⟩ := mem_sup_of_normalizes (S := K) (T := C)
+  obtain ⟨s, hs, t, ht, rfl⟩ := Quasithin.MS93.S46.exists_mul_eq_of_mem_sup_of_conj (S := K) (T := C)
     (fun t ht s hs => (Subgroup.mem_normalizer_iff.mp (hKM (hCM ht)) s).mp hs) hmKC
   have hsM : s ∈ M := hKM' hs
   have htM : t ∈ M := hCM ht
@@ -318,31 +241,6 @@ private theorem mem_KC_of_barM_mem_inner {K C M : Subgroup G}
   have := Subgroup.mul_mem_sup l.2 hlm
   simpa only [mul_inv_cancel_left] using this
 
-omit [Finite G] in
-private theorem eq_one_of_mem_two_three {P Q : Subgroup G} (hP : IsPGroup 3 P)
-    (hQ : IsPGroup 2 Q) {x : G} (hxP : x ∈ P) (hxQ : x ∈ Q) : x = 1 := by
-  obtain ⟨a, ha⟩ := hP ⟨x, hxP⟩
-  obtain ⟨b, hb⟩ := hQ ⟨x, hxQ⟩
-  have h1 : x ^ 3 ^ a = 1 := by simpa using congrArg Subtype.val ha
-  have h2 : x ^ 2 ^ b = 1 := by simpa using congrArg Subtype.val hb
-  have hd : orderOf x ∣ Nat.gcd (3 ^ a) (2 ^ b) :=
-    Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one h1) (orderOf_dvd_of_pow_eq_one h2)
-  have hcop : Nat.gcd (3 ^ a) (2 ^ b) = 1 := Nat.Coprime.pow _ _ (by norm_num)
-  rw [hcop, Nat.dvd_one, orderOf_eq_one_iff] at hd
-  exact hd
-
-omit [Finite G] in
-private theorem exists_sylow_three_ge {D M : Subgroup G} (hD : IsPGroup 3 D) (hDM : D ≤ M) :
-    ∃ R : Subgroup G, CFSG.ABGLocalTools.IsSylowOf 3 R M ∧ D ≤ R := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hDM' : IsPGroup 3 (D.subgroupOf M) := hD.comap_subtype
-  obtain ⟨Q, hQ⟩ := hDM'.exists_le_sylow
-  refine ⟨(Q : Subgroup M).map M.subtype, ⟨Q, rfl⟩, ?_⟩
-  intro d hd
-  have hdM : (⟨d, hDM hd⟩ : M) ∈ D.subgroupOf M := hd
-  have hQd : (⟨d, hDM hd⟩ : M) ∈ (Q : Subgroup M) := hQ hdM
-  exact ⟨⟨d, hDM hd⟩, hQd, rfl⟩
-
 private theorem isCyclic_inf_of_pRank {K Q : Subgroup G}
     (hr : CFSG.Open.pRank 3 (⊤ : Subgroup (K ⧸ CFSG.pCore 2 K)) ≤ 1)
     (hQK : Q ≤ K) (hQ3 : IsPGroup 3 Q) (hQO : Q ⊓ CFSG.Open.pCoreOf 2 K = ⊥) :
@@ -355,29 +253,13 @@ private theorem isCyclic_inf_of_pRank {K Q : Subgroup G}
     rw [injective_iff_map_eq_one]
     intro x hx
     have h1 : Subgroup.inclusion hQK x ∈ CFSG.pCore 2 K := (QuotientGroup.eq_one_iff _).mp hx
-    have h2 : (x : G) ∈ CFSG.Open.pCoreOf 2 K := (mem_pCore_iff (hQK x.2)).mp h1
+    have h2 : (x : G) ∈ CFSG.Open.pCoreOf 2 K := (b8_mem_pCore_subtype_iff (hQK x.2)).mp h1
     have h3 : (x : G) ∈ Q ⊓ CFSG.Open.pCoreOf 2 K := ⟨x.2, h2⟩
     rw [hQO, Subgroup.mem_bot] at h3
     exact Subtype.ext (by simpa using h3)
   have hRpg : IsPGroup 3 g.range := hQ3.of_surjective g.rangeRestrict g.rangeRestrict_surjective
   have : IsCyclic g.range := CFSG.RankThree.PartTwo.Sec20.Res5.isCyclic_of_pRank_le_one hr hRpg
   exact isCyclic_of_surjective (MonoidHom.ofInjective hginj).symm (MulEquiv.surjective _)
-
-omit [Finite G] in
-private theorem relIndex_sup_eq_of_normalizes {K C : Subgroup G}
-    (hC : C ≤ Subgroup.normalizer (K : Set G)) : K.relIndex (K ⊔ C) = K.relIndex C := by
-  have hX : K ⊔ C ≤ Subgroup.normalizer (K : Set G) := sup_le Subgroup.le_normalizer hC
-  have hKX : K ≤ K ⊔ C := le_sup_left
-  have hCX : C ≤ K ⊔ C := le_sup_right
-  have hK' : (K.subgroupOf (K ⊔ C)).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hKX).mpr hX
-  have key := Subgroup.relIndex_sup_right (C.subgroupOf (K ⊔ C)) (K.subgroupOf (K ⊔ C))
-  have htop : C.subgroupOf (K ⊔ C) ⊔ K.subgroupOf (K ⊔ C) = ⊤ := by
-    rw [← Subgroup.subgroupOf_sup hCX hKX, sup_comm, Subgroup.subgroupOf_self]
-  rw [htop, Subgroup.relIndex_top_right] at key
-  calc K.relIndex (K ⊔ C) = (K.subgroupOf (K ⊔ C)).index := rfl
-    _ = (K.subgroupOf (K ⊔ C)).relIndex (C.subgroupOf (K ⊔ C)) := key
-    _ = K.relIndex C := Subgroup.relIndex_subgroupOf hCX
 
 private theorem le_sup_of_three_group {K C B Y : Subgroup G}
     (hCN : C ≤ Subgroup.normalizer (K : Set G)) (hKC2 : IsPGroup 2 (K ⊓ C : Subgroup G))
@@ -386,7 +268,7 @@ private theorem le_sup_of_three_group {K C B Y : Subgroup G}
   classical
   obtain ⟨hBC', -, h3B⟩ := CFSG.ABGLocalTools.isSylowOf_iff.mp hBC
   have hXN : K ⊔ C ≤ Subgroup.normalizer (K : Set G) := sup_le Subgroup.le_normalizer hCN
-  have he : K.relIndex (K ⊔ C) = K.relIndex C := relIndex_sup_eq_of_normalizes hCN
+  have he : K.relIndex (K ⊔ C) = K.relIndex C := zb_relIndex_sup hCN
   have hm3 : ¬ 3 ∣ Nat.card (K ⊓ C : Subgroup G) := by
     obtain ⟨j, hj⟩ := hKC2.exists_card_dvd_pow
     intro h3
@@ -418,9 +300,9 @@ private theorem le_sup_of_three_group {K C B Y : Subgroup G}
   have hBN : B ≤ Subgroup.normalizer (K : Set G) := hBC'.trans hCN
   have hZW : K ⊔ B ≤ K ⊔ Y := sup_le le_sup_left (hBY.trans le_sup_right)
   have hWX : K ⊔ Y ≤ K ⊔ C := sup_le le_sup_left hYX
-  have hWK : K.relIndex (K ⊔ Y) = K.relIndex Y := relIndex_sup_eq_of_normalizes hYN
+  have hWK : K.relIndex (K ⊔ Y) = K.relIndex Y := zb_relIndex_sup hYN
   have hZK : K.relIndex (K ⊔ B) = 9 := by
-    rw [relIndex_sup_eq_of_normalizes hBN]
+    rw [zb_relIndex_sup hBN]
     have := Subgroup.relIndex_mul_card (H := K) (K := B)
     rw [hBK, Subgroup.card_bot, mul_one, hB9] at this
     exact this
@@ -459,30 +341,6 @@ private theorem le_sup_of_three_group {K C B Y : Subgroup G}
     exact Nat.eq_of_mul_eq_mul_left (by norm_num) h1
   exact (le_sup_right : Y ≤ K ⊔ Y).trans (Subgroup.relIndex_eq_one.mp hZW1)
 
-omit [Finite G] in
-private theorem mem_zpowers_three {c s : G} (hc : orderOf c = 3) (hs : s ∈ Subgroup.zpowers c) :
-    s = 1 ∨ s = c ∨ s = c⁻¹ := by
-  obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hs
-  have hmod : c ^ i = c ^ (i % 3) := by
-    have := zpow_mod_orderOf c i
-    rw [hc] at this
-    simpa using this.symm
-  have h3 : c ^ 3 = 1 := by
-    rw [← hc]
-    exact pow_orderOf_eq_one c
-  rcases (by omega : i % 3 = 0 ∨ i % 3 = 1 ∨ i % 3 = 2) with h | h | h
-  · left
-    rw [hmod, h, zpow_zero]
-  · right
-    left
-    rw [hmod, h, zpow_one]
-  · right
-    right
-    rw [hmod, h]
-    have h2 : c ^ (2 : ℤ) * c = 1 := by
-      rw [← zpow_add_one, show (2 : ℤ) + 1 = ((3 : ℕ) : ℤ) by norm_num, zpow_natCast, h3]
-    exact eq_inv_of_mul_eq_one_left h2
-
 private noncomputable def sectionKer (K M : Subgroup G)
     (hKM : M ≤ Subgroup.normalizer (K : Set G)) : Subgroup G :=
   ((barM K M hKM).ker).map M.subtype
@@ -508,7 +366,7 @@ private theorem coe_sectionKer {K M : Subgroup G} (hKM' : K ≤ M)
     have hxM : x ∈ M := Subgroup.map_subtype_le _ hx
     refine ⟨hxM, fun k hk => ?_⟩
     have h1 := (mem_sectionKer hKM hxM).mp hx
-    exact pCoreOf_le_of_normalizes hKM' hKM ((barM_eq_one_iff hKM hKM' hxM).mp h1 k hk)
+    exact Quasithin.S1549D.pCoreOf_le_pCoreOf_of_normalizes hKM' hKM ((barM_eq_one_iff hKM hKM' hxM).mp h1 k hk)
   · rintro ⟨hxM, hx⟩
     rw [SetLike.mem_coe, mem_sectionKer hKM hxM, barM_eq_one_iff hKM hKM' hxM]
     intro k hk
@@ -575,10 +433,10 @@ theorem item1923_six_C (kf5 : KF5) (h : Hyp1921 G A M N L) (hF : Facts1922 G A M
   have hPM3 : IsPGroup 3 P := (CFSG.ABGLocalTools.isSylowOf_iff.mp hP).2.1
   have hZK : Subgroup.center (K ⧸ CFSG.pCore 2 K) = ⊥ := by
     obtain ⟨nK, -, ⟨φK⟩⟩ := hL3
-    exact center_eq_bot_of_mulEquiv φK (center_projSL_eq_bot nK)
+    exact center_bot_of_mulEquiv φK (center_projSL_eq_bot nK)
   obtain ⟨φL⟩ := h.quotient_iso
   have hZL : Subgroup.center (L ⧸ CFSG.pCore 2 L) = ⊥ :=
-    center_eq_bot_of_mulEquiv φL (center_projSL_eq_bot 2)
+    center_bot_of_mulEquiv φL (center_projSL_eq_bot 2)
   have hOKpg : IsPGroup 2 (CFSG.Open.pCoreOf 2 K) := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K
   have hBC0 : A ⊓ L ≤ sectionKer K M hKM := by
     intro b hb
@@ -669,7 +527,7 @@ theorem item1923_six_C (kf5 : KF5) (h : Hyp1921 G A M N L) (hF : Facts1922 G A M
     have hAx : x ∈ Subgroup.zpowers c ⊔ (A ⊓ L) := by
       rw [← hF.eq_sup]
       exact hxA
-    obtain ⟨s, hs, t, ht, hst⟩ := mem_sup_of_normalizes hT hAx
+    obtain ⟨s, hs, t, ht, hst⟩ := Quasithin.MS93.S46.exists_mul_eq_of_mem_sup_of_conj hT hAx
     have hsC : s ∈ sectionKer K M hKM := by
       have hsx : s = x * t⁻¹ := by
         rw [← hst]
@@ -733,7 +591,7 @@ theorem item1923_six_BO2 (h : Hyp1921 G A M N L)
     refine ⟨M.mul_mem (M.mul_mem hm hxM) (M.inv_mem hm), fun k hk => ?_⟩
     have hk' : m⁻¹ * k * m⁻¹⁻¹ ∈ K :=
       (Subgroup.mem_normalizer_iff.mp (hKM (M.inv_mem hm)) k).mp hk
-    have h1 := conj_mem_pCoreOf (K := M) hm (hxK _ hk')
+    have h1 := Quasithin.H13.kzPCoreOfConj_kz3 (N := M) hm (hxK _ hk')
     have hid : m * (x * (m⁻¹ * k * m⁻¹⁻¹) * x⁻¹ * (m⁻¹ * k * m⁻¹⁻¹)⁻¹) * m⁻¹ =
         m * x * m⁻¹ * k * (m * x * m⁻¹)⁻¹ * k⁻¹ := by
       group
@@ -843,7 +701,7 @@ theorem item1923_six_BO2 (h : Hyp1921 G A M N L)
         rw [hsβ, map_mul, map_mul, map_inv]
       exact QuotientGroup.eq.mp h1
     have ho : ((s : L) : G)⁻¹ * (y * β * y⁻¹) ∈ CFSG.Open.pCoreOf 2 L := by
-      have := (mem_pCore_iff (s⁻¹ * (⟨y, hyL⟩ * ⟨β, hβL⟩ * (⟨y, hyL⟩ : L)⁻¹)).2).mp hQmem
+      have := (b8_mem_pCore_subtype_iff (s⁻¹ * (⟨y, hyL⟩ * ⟨β, hβL⟩ * (⟨y, hyL⟩ : L)⁻¹)).2).mp hQmem
       simpa [Subgroup.coe_mul, Subgroup.coe_inv] using this
     have hsA : ((s : L) : G) ∈ A ⊓ L := Subgroup.mem_subgroupOf.mp hs
     have hoC : ((s : L) : G)⁻¹ * (y * β * y⁻¹) ∈ C := by
@@ -884,7 +742,7 @@ theorem item1923_six_BO2 (h : Hyp1921 G A M N L)
         b * o * b⁻¹ ∈ CFSG.Open.pCoreOf 2 M := fun b hb o ho =>
       (Subgroup.mem_normalizer_iff.mp (hOnorm (hAM (Subgroup.mem_inf.mp hb).1)) o).mp ho
     rw [sup_comm] at ht
-    obtain ⟨o, ho, b, hb, hob⟩ := mem_sup_of_normalizes hT' ht
+    obtain ⟨o, ho, b, hb, hob⟩ := Quasithin.MS93.S46.exists_mul_eq_of_mem_sup_of_conj hT' ht
     have hmo : m * o * m⁻¹ ∈ CFSG.Open.pCoreOf 2 M :=
       (Subgroup.mem_normalizer_iff.mp (hOnorm hm) o).mp ho
     have hmb := hstep m hm b hb
@@ -938,13 +796,13 @@ theorem item1923_six_abelian (kf5 : KF5) (kfl3aut3 : KFL3Aut3) (h : Hyp1921 G A 
     exact sup_le ((Subgroup.zpowers_le.mpr hcK).trans le_sup_left) (hBC.trans le_sup_right)
   have hZK : Subgroup.center (K ⧸ CFSG.pCore 2 K) = ⊥ := by
     obtain ⟨nK, -, ⟨φK⟩⟩ := hL3
-    exact center_eq_bot_of_mulEquiv φK (center_projSL_eq_bot nK)
+    exact center_bot_of_mulEquiv φK (center_projSL_eq_bot nK)
   have hr : CFSG.Open.pRank 3 (⊤ : Subgroup (K ⧸ CFSG.pCore 2 K)) ≤ 1 := by
     obtain ⟨nK, hnK, ⟨φK⟩⟩ := hL3
     exact CFSG.RankThree.PartTwo.Sec20.kFactL3OddThreeRank nK hnK _ ⟨φK⟩
   obtain ⟨φL⟩ := h.quotient_iso
   have hZL : Subgroup.center (L ⧸ CFSG.pCore 2 L) = ⊥ :=
-    center_eq_bot_of_mulEquiv φL (center_projSL_eq_bot 2)
+    center_bot_of_mulEquiv φL (center_projSL_eq_bot 2)
   have hOKpg : IsPGroup 2 (CFSG.Open.pCoreOf 2 K) := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K
   have hCmem : ∀ x, x ∈ C ↔ x ∈ M ∧ ∀ k ∈ K, x * k * x⁻¹ * k⁻¹ ∈ CFSG.Open.pCoreOf 2 M :=
     fun x => by rw [← SetLike.mem_coe, hCe]; exact Iff.rfl
@@ -1111,7 +969,7 @@ theorem item1923_six_abelian (kf5 : KF5) (kfl3aut3 : KFL3Aut3) (h : Hyp1921 G A 
                   ((⟨p ^ 3, hbB.2⟩ : L) : L ⧸ CFSG.pCore 2 L) := by rw [hg]
             _ = ((⟨p ^ 3, hbB.2⟩ : L) : L ⧸ CFSG.pCore 2 L) * g := by group
         rw [hZL, Subgroup.mem_bot, QuotientGroup.eq_one_iff] at hcen
-        have hpc : p ^ 3 ∈ CFSG.Open.pCoreOf 2 L := (mem_pCore_iff hbB.2).mp hcen
+        have hpc : p ^ 3 ∈ CFSG.Open.pCoreOf 2 L := (b8_mem_pCore_subtype_iff hbB.2).mp hcen
         exact hp3 (eq_one_of_mem_two_three hPM3 (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L)
           hbP hpc)
       have hρ9 : (Sec3.Sims321.barAut L ⟨p, hpN⟩) ^ 9 = 1 := by
@@ -1134,7 +992,7 @@ theorem item1923_six_abelian (kf5 : KF5) (kfl3aut3 : KFL3Aut3) (h : Hyp1921 G A 
   have hdec : P = (P ⊓ K) ⊔ (A ⊓ L) := by
     apply le_antisymm
     · intro x hx
-      obtain ⟨s, hs, t, ht, hst⟩ := mem_sup_of_normalizes hT (hPBK hx)
+      obtain ⟨s, hs, t, ht, hst⟩ := Quasithin.MS93.S46.exists_mul_eq_of_mem_sup_of_conj hT (hPBK hx)
       have hsP : s ∈ P := by
         have hs' : s = x * t⁻¹ := by
           rw [← hst]
@@ -1179,8 +1037,8 @@ theorem item1923_six_abelian (kf5 : KF5) (kfl3aut3 : KFL3Aut3) (h : Hyp1921 G A 
     have hT' : ∀ t ∈ A ⊓ L, ∀ s ∈ P ⊓ K, t * s * t⁻¹ ∈ P ⊓ K := fun t ht s hs =>
       Subgroup.mem_inf.mpr ⟨P.mul_mem (P.mul_mem (hBP ht) hs.1) (P.inv_mem (hBP ht)),
         hT t ht s hs.2⟩
-    obtain ⟨q₁, hq₁, t₁, ht₁, rfl⟩ := mem_sup_of_normalizes hT' hx'
-    obtain ⟨q₂, hq₂, t₂, ht₂, rfl⟩ := mem_sup_of_normalizes hT' hy'
+    obtain ⟨q₁, hq₁, t₁, ht₁, rfl⟩ := Quasithin.MS93.S46.exists_mul_eq_of_mem_sup_of_conj hT' hx'
+    obtain ⟨q₂, hq₂, t₂, ht₂, rfl⟩ := Quasithin.MS93.S46.exists_mul_eq_of_mem_sup_of_conj hT' hy'
     have e1 : t₁ * q₂ = q₂ * t₁ := hBQ t₁ ht₁ q₂ hq₂
     have e2 : t₂ * q₁ = q₁ * t₂ := hBQ t₂ ht₂ q₁ hq₁
     have e3 : t₁ * t₂ = t₂ * t₁ := hAab t₁ (hBA ht₁) t₂ (hBA ht₂)

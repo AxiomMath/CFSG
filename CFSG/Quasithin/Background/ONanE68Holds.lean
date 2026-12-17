@@ -29,6 +29,8 @@ public import CFSG.Quasithin.Vol2.Ch11StatementsInputs
 public import CFSG.Quasithin.Vol2.Ch4Sec4W443
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem512
 public import CFSG.Quasithin.Vol2.KGFact4413Borel
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.InnerCoverTop
+import CFSG.Shared.Sporadic.Schreier.TitsQTInner
 
 public section
 
@@ -50,7 +52,7 @@ theorem e68Stmt_holds :
   have hSpor : Ch1.SporadicAutInner :=
     Ch1.sporadicAutInner_of_residual (Ch1.sporadicResidualAutInner_of_rest
       (Ch1.sporadicRestAutInner_of_J4OutOdd Setup.X1.j4OuterOdd))
-  exact e68Stmt_of_inputs Ch1.lemma115_3_List_proved hC129 parabolicPairs_proved hnot h121
+  exact e68Stmt_of_inputs QuasithinUnique.list115_proved hC129 parabolicPairs_proved hnot h121
     e68AltRank hInn hSpor KG68.sporadicSylowCenterCyclic_holds Vol2Native.L239.l239Covers
     smallCatL33_holds smallCatL2p_holds e68A6Case
     (e68M22Excl hC129 hSpor Vol2Native.L239.l239M22Parabolic Vol2Native.L239.l239M23Parabolic

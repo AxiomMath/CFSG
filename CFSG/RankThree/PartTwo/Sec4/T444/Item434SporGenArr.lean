@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SporGen
 public import Certificates.Data.Item434SporGenKit
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Order.Star.Int
 
 public section
 
@@ -85,22 +87,6 @@ theorem rep_sig_of_chain
 
 end Chain
 
-theorem eq_of_mem_zpowers_of_pow_three {G : Type*} [Group G] {x y : G} (hx : x ^ 3 = 1)
-    (hy : y ∈ Subgroup.zpowers x) : y = 1 ∨ y = x ∨ y = x ^ 2 := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  have hk : x ^ k = x ^ (k % 3) := by
-    have e : k = 3 * (k / 3) + k % 3 := (Int.mul_ediv_add_emod k 3).symm
-    conv_lhs => rw [e]
-    rw [zpow_add, zpow_mul, show (3 : ℤ) = ((3 : ℕ) : ℤ) from rfl, zpow_natCast, hx, one_zpow,
-      one_mul]
-  rw [hk]
-  have h0 : 0 ≤ k % 3 := Int.emod_nonneg k (by norm_num)
-  have h3 : k % 3 < 3 := Int.emod_lt_of_pos k (by norm_num)
-  interval_cases (k % 3)
-  · left; exact zpow_zero x
-  · right; left; exact zpow_one x
-  · right; right; exact zpow_natCast x 2
-
 section Model
 
 variable {X : Subgroup (Equiv.Perm (Fin n))}
@@ -123,7 +109,7 @@ theorem card_closure_of_e9Check {e₁ e₂ : Array ℕ} {g₁ g₂ : X} (h₁ : 
     exact Bool.noConfusion he
   have hx1 : g₁ ≠ 1 := fun h => hne h₁ rep_idA h1 (congrArg Subtype.val h)
   refine Asc83Table.card_closure_pair_eq_nine hx hy hxy hx1 fun hmem => ?_
-  rcases eq_of_mem_zpowers_of_pow_three hx hmem with h | h | h
+  rcases mem_zpowers_cube hx hmem with h | h | h
   · exact hne h₂ rep_idA h21 (congrArg Subtype.val h)
   · exact hne h₂ h₁ h2e (congrArg Subtype.val h)
   · exact hne h₂ (rep_powN h₁ 2) h2e2 (by rw [h, Subgroup.coe_pow])

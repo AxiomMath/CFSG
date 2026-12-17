@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Steinberg.CentralExt.WeylLift
 public import CFSG.Blueprint.ChevalleyRootArtifact
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -41,24 +42,6 @@ theorem f4_iform_eq (v w : Fin 4 → ℤ) : iform (τ := .F4) v w =
   simp
   ring
 
-theorem iform_self_dvd {τ : Tag} {γ : Fin τ.rank → ℤ} (hγ : IsRoot τ γ) (δ : Fin τ.rank → ℤ) :
-    iform γ γ ∣ 2 * iform γ δ := by
-  induction hγ generalizing δ with
-  | basis j =>
-    rw [iform_single_single, iform_single_left]
-    exact ⟨∑ l, τ.cartan j l * δ l, by ring⟩
-  | reflect i hv ih =>
-    have h := ih (reflect τ i δ)
-    rw [← iform_reflect i _ (reflect τ i δ), reflect_reflect] at h
-    rw [iform_reflect]
-    exact h
-
-theorem f4_iform_self {v : Fin (Tag.rank .F4) → ℤ} (hv : IsRoot .F4 v) :
-    iform v v = 2 ∨ iform v v = 4 := by
-  obtain ⟨j, hj⟩ := iform_self_of_isRoot hv
-  rw [hj]
-  fin_cases j <;> decide
-
 theorem f4_even_of_cartanCoord {z : Fin (Tag.rank .F4) → ℤ} (hz : ∀ i, 2 ∣ cartanCoord z i)
     (a : Fin (Tag.rank .F4)) : 2 ∣ z a := by
   have hrow : ∀ i : Fin 4, 2 ∣ ∑ j : Fin 4, Tag.cartan .F4 i j * z j := hz
@@ -77,7 +60,7 @@ theorem f4_not_isRoot_of_orth {a b : Fin (Tag.rank .F4) → ℤ} (ha : iform a a
     (hb : iform b b = 4) (hab : iform a b = 0) (p : ℕ × ℕ) (hp1 : 0 < p.1) (hp2 : 0 < p.2) :
     ¬IsRoot .F4 (p.1 • a + p.2 • b) := by
   intro hr
-  have hv := f4_iform_self hr
+  have hv := SeitzGeneration.ExcHighThree.f4_iform_self hr
   have e : iform (p.1 • a + p.2 • b) (p.1 • a + p.2 • b) = 4 * (p.1 : ℤ) ^ 2 + 4 * (p.2 : ℤ) ^ 2 := by
     rw [← Nat.cast_smul_eq_nsmul ℤ p.1 a, ← Nat.cast_smul_eq_nsmul ℤ p.2 b, iform_add_left,
       iform_add_right, iform_add_right, iform_smul_left, iform_smul_left, iform_smul_left,
@@ -107,7 +90,7 @@ theorem f4_insep {γ δ : Fin (Tag.rank .F4) → ℤ} (hγ : IsRoot .F4 γ) (hδ
   · exfalso
     obtain ⟨y, hy⟩ := hdouble δ (f4_even_of_cartanCoord hδ2)
     obtain ⟨c, hc⟩ := two_dvd_iform_self y
-    have h := f4_iform_self hδ
+    have h := SeitzGeneration.ExcHighThree.f4_iform_self hδ
     rw [hy, iform_smul_left, iform_smul_right, hc] at h
     omega
   · have hz : ∀ i, 2 ∣ cartanCoord (γ - δ) i := fun i => by
@@ -122,10 +105,10 @@ theorem f4_insep {γ δ : Fin (Tag.rank .F4) → ℤ} (hγ : IsRoot .F4 γ) (hδ
       ring
     rw [hy, iform_smul_left, iform_smul_right, hc] at hval
     have hcs := iform_sq_lt hγ hδ hne hne'
-    have hd1 := iform_self_dvd hγ δ
-    have hd2 := iform_self_dvd hδ γ
+    have hd1 := Adjoint.iform_dvd_of_isRoot hγ δ
+    have hd2 := Adjoint.iform_dvd_of_isRoot hδ γ
     rw [iform_comm δ γ] at hd2
-    rcases f4_iform_self hγ with ha | ha <;> rcases f4_iform_self hδ with hb | hb <;>
+    rcases SeitzGeneration.ExcHighThree.f4_iform_self hγ with ha | ha <;> rcases SeitzGeneration.ExcHighThree.f4_iform_self hδ with hb | hb <;>
       rw [ha, hb] at hval hcs <;> rw [ha] at hd1 <;> rw [hb] at hd2
     · exfalso
       have h1 : iform γ δ ≤ 1 := by nlinarith

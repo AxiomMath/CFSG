@@ -99,7 +99,7 @@ theorem ggSum_ker_rho (h : ↥(E ⊔ (K ⊓ V))) :
     have hQK : Q ≤ K₀ := by
       intro q hq
       have hq' : q ∈ pCoreOf 2 (K ⊓ V) := hQ ▸ hq
-      have hqH : q ∈ E ⊔ (K ⊓ V) := hNH (pCoreOf_le' 2 _ hq')
+      have hqH : q ∈ E ⊔ (K ⊓ V) := hNH (LocalAnalysis.RankThreeUC.Section5.uc59_pCoreOf_le 2 _ hq')
       exact Subgroup.mem_map.mpr ⟨⟨q, hqH⟩, ggSum_rho_eq_one_of_mem_pCore V E K hEV hEK _ hq', rfl⟩
     have hUK : ggRCSU V E K ≤ K₀ := by
       intro u hu

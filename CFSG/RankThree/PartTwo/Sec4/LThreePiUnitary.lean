@@ -10,22 +10,9 @@ open Matrix CFSG.LieType.Universal.Unitary CFSG.ClassicalGroups.Unitary
 
 variable {K : Type} [Field K] {σ : K ≃+* K}
 
-theorem conjTr_conjTr_of_invol (hσ : ∀ c, σ (σ c) = c) {n : ℕ} (M : Matrix (Fin n) (Fin n) K) :
-    conjTr σ (conjTr σ M) = M := by
-  ext i j
-  simp [conjTr, hσ]
-
 theorem det_conjTr {n : ℕ} (M : Matrix (Fin n) (Fin n) K) : (conjTr σ M).det = σ M.det := by
   rw [conjTr, det_transpose]
   exact (RingHom.map_det (σ : K →+* K) M).symm
-
-theorem conjTr_diagonal {n : ℕ} (d : Fin n → K) :
-    conjTr σ (diagonal d) = diagonal fun i => σ (d i) := by
-  ext i j
-  by_cases hij : i = j
-  · subst hij
-    simp [conjTr]
-  · simp [conjTr, diagonal_apply_ne _ hij, diagonal_apply_ne _ (Ne.symm hij)]
 
 theorem exists_unitary_conj (hσ : IsUnitaryInvolution σ) {d : Fin 3 → K}
     (hd : ∀ i, σ (d i) * d i = 1)
@@ -51,7 +38,7 @@ theorem exists_unitary_conj (hσ : IsUnitaryInvolution σ) {d : Fin 3 → K}
   have hentry : ∀ i j, G i j = σ (d i) * G i j * d j := by
     intro i j
     have := congrFun (congrFun hGD i) j
-    rw [conjTr_diagonal, Matrix.mul_diagonal, Matrix.diagonal_mul] at this
+    rw [LocalAnalysis.UniquenessCase.PartOne.Section8.K328.k328r6g_conjTr_diagonal, Matrix.mul_diagonal, Matrix.diagonal_mul] at this
     exact this.symm
   have hd0 : ∀ i, d i ≠ 0 := fun i h0 => by
     have := hd i
@@ -90,7 +77,7 @@ theorem exists_unitary_conj (hσ : IsUnitaryInvolution σ) {d : Fin 3 → K}
     choose c hc using fun i => hσ.norm_surj (G i i)⁻¹ (by rw [map_inv₀, hGfix]) (inv_ne_zero (hγ i))
     refine ⟨g * diagonal c, ?_, ?_⟩
     · rw [conjTr_mul, Matrix.mul_assoc, ← Matrix.mul_assoc (conjTr σ g), ← hGdef, hGdiag,
-        conjTr_diagonal, diagonal_mul_diagonal, diagonal_mul_diagonal, ← diagonal_one]
+        LocalAnalysis.UniquenessCase.PartOne.Section8.K328.k328r6g_conjTr_diagonal, diagonal_mul_diagonal, diagonal_mul_diagonal, ← diagonal_one]
       congr 1
       funext i
       calc σ (c i) * (G i i * c i) = G i i * (σ (c i) * c i) := by ring

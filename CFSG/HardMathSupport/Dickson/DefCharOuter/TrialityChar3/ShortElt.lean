@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Dickson.DefCharOuter.TrialityChar3.D4Comm
 public import CFSG.LieType.Chevalley.TwistedE6NormalFormActors
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -12,10 +13,6 @@ open scoped commutatorElement
 
 namespace CFSG.HardMathSupport.Dickson.DefCharOuter.TrialityChar3
 
-
-private theorem mul_cyc_of_commute {G : Type*} [Group G] {a b c : G} (hab : Commute a b)
-    (hac : Commute a c) : b * c * a = a * b * c := by
-  rw [mul_assoc, ← hac.eq, ← mul_assoc, ← hab.eq]
 
 private abbrev idx0 : Fin TwistTag.D4.tag.rank := ⟨0, by decide⟩
 private abbrev idx1 : Fin TwistTag.D4.tag.rank := ⟨1, by decide⟩
@@ -38,13 +35,6 @@ private theorem twistHom_pinnedX_single (i : Fin TwistTag.D4.tag.rank) (c : K) :
       pinnedX TwistTag.D4.tag K (Pi.single (TwistTag.D4.perm i) 1) (σ c) := by
   rw [pinnedX_single, pinnedX_single, twistHom_xUnit]
   rfl
-
-private theorem units_map_pinnedX (α : Fin TwistTag.D4.tag.rank → ℤ) (c : K) :
-    Units.map (entrywiseHom σ.toRingHom) (pinnedX TwistTag.D4.tag K α c) =
-      pinnedX TwistTag.D4.tag K α (σ c) := by
-  refine Units.ext ?_
-  rw [Units.coe_map]
-  exact entrywise_pinnedX σ.toRingHom α c
 
 end ShortRoots
 
@@ -81,7 +71,7 @@ theorem pinnedX_short_mem {t : K} (ht : σ t = t) :
         pinnedX TwistTag.D4.tag K (Pi.single idx3 1) t := by
     rw [map_mul, map_mul, twistHom_pinnedX_single, twistHom_pinnedX_single,
       twistHom_pinnedX_single, ht, perm_idx0, perm_idx1, perm_idx3]
-    exact mul_cyc_of_commute c01 c03
+    exact mul_comm_rotate c01 c03
   rw [graphFixedPosUnipotent, Subgroup.mem_inf, mem_twistedFixedGroup_iff_twistHom]
   exact ⟨mul_mem (mul_mem (hU idx0) (hU idx1)) (hU idx3),
     mul_mem (mul_mem (pinnedX_mem_adjointGroup _ _) (pinnedX_mem_adjointGroup _ _))
@@ -104,7 +94,7 @@ omit hf [CharP K 3] hK hσ in
 theorem fieldActor_shortElt {t : K} (ht : σ t = t) :
     fieldActor (t := TwistTag.D4) σ σ (shortElt σ ht) = shortElt σ ht := by
   refine Subtype.ext ?_
-  rw [coe_fieldActor, coe_shortElt, map_mul, map_mul, units_map_pinnedX, units_map_pinnedX,
-    units_map_pinnedX, ht]
+  rw [coe_fieldActor, coe_shortElt, map_mul, map_mul, LocalAnalysis.EvenBN.TrialityD4.Model.units_map_pinnedX, LocalAnalysis.EvenBN.TrialityD4.Model.units_map_pinnedX,
+    LocalAnalysis.EvenBN.TrialityD4.Model.units_map_pinnedX, ht]
 
 end CFSG.HardMathSupport.Dickson.DefCharOuter.TrialityChar3

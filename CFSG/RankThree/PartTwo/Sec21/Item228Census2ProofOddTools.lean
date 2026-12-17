@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item228Census2ProofTools
 import CFSG.LocalAnalysis.QuasithinUnique.Ch1.HSCoverGroup
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Adapters.StatedClassicalUnitaryOrders
 
 public section
 
@@ -22,13 +24,6 @@ theorem isSimpleGroup_of_mulEquiv_projSL_two {X : Type*} [Group X] {m : ℕ} (hm
   have : IsSimpleGroup (projSL 2 (GaloisField 2 m)) :=
     isSimpleGroup_projSL_two (by obtain ⟨r, hr⟩ := he; omega)
   exact e.isSimpleGroup
-
-theorem conj_mem_inSubgroup_perfectResidual {S : Type*} [Group S] {H : Subgroup S} {c d : S}
-    (hc : c ∈ H) (hd : d ∈ inSubgroup perfectResidual H) :
-    c * d * c⁻¹ ∈ inSubgroup perfectResidual H := by
-  obtain ⟨x, hx, rfl⟩ := hd
-  have hn : (perfectResidual H).Normal := inferInstance
-  exact ⟨⟨c, hc⟩ * x * ⟨c, hc⟩⁻¹, hn.conj_mem x hx _, rfl⟩
 
 theorem noL2Normal228_of_noL2Config {S : Type} [Group S] [Finite S]
     (hZ : Subgroup.center S = ⊥)
@@ -63,7 +58,7 @@ theorem noL2Normal228_of_noL2Config {S : Type} [Group S] [Finite S]
     have hnormal : (D.subgroupOf N).Normal := by
       refine ⟨fun x hx g => ?_⟩
       rw [Subgroup.mem_subgroupOf] at hx ⊢
-      simpa using conj_mem_inSubgroup_perfectResidual (hNC g.2) hx
+      simpa using GroupTheory.conj_mem_inSubgroup_perfectResidual (hNC g.2) hx
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (D.subgroupOf N) with hb | ht
     · exfalso
       apply hKb1
@@ -188,14 +183,14 @@ theorem noL2Config228_of_simple {D : Type} [Group D] [Finite D] [IsSimpleGroup D
   have hcard : Nat.card N = Nat.card D := by rw [hNtop, Subgroup.card_top]
   rcases hU with rfl | hU
   · exact h1 m hm he (hcard.symm.trans (Nat.card_congr eK.toEquiv))
-  · exact h2 (hcard.symm.trans (Item22Res4Proof.card_of_statedU34 hU))
+  · exact h2 (hcard.symm.trans (Open.StatedAPI.card_of_statedClassicalModel_psu_three_four hU))
 
 theorem noL2Config228_of_quasisimple {D : Type} [Group D] [Finite D] (hperf : Group.IsPerfect D)
     (hs : IsSimpleGroup (D ⧸ Subgroup.center D)) (hZ : Subgroup.center D ≠ ⊥) :
     NoL2Config228 D := by
   intro N Kb m hN hKbN ⟨eK⟩ hm he hU
   obtain ⟨a, b, hab⟩ := exists_not_commute_of_mulEquiv_projSL eK
-  rcases CFSG.QuasithinUnique.Ch1.HSCover.normal_le_center_or_eq_top' hperf hs N with hc | ht
+  rcases normal_le_center_or_eq_top' hperf hs N with hc | ht
   · apply hab
     have ha := hc (hKbN a.2)
     exact Subtype.ext (Subgroup.mem_center_iff.mp ha b).symm

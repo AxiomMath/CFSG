@@ -11,6 +11,7 @@ import CFSG.RankThree.PartTwo.Sec14.Item14Tools
 import CFSG.RankThree.PartTwo.Sec14.Item147
 import CFSG.RankThree.PartTwo.Sec13.Item137Tools
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeFactorization
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -87,7 +88,7 @@ theorem step1523ZY4R_of_res12b
   have hdb : d ∉ Subgroup.zpowers b := Proof152ResW.not_mem_zpowers_symm hA D.ne_d hbA hbd
   have hZ2 : IsPGroup 2 Z := hS2.to_le inf_le_left
   have hAZ : A ≤ Subgroup.normalizer (Z : Set G) := by
-    refine Late.le_normalizer_inf hAS ?_
+    refine LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAS ?_
     intro a ha
     exact Subgroup.le_normalizer (Subgroup.mem_centralizer_singleton_iff.mpr
       (hD.commute ha D.mem_d))
@@ -115,11 +116,11 @@ theorem step1523ZY4R_of_res12b
   obtain ⟨-, w, hwA, hwf⟩ := hpts f hfA hfd
   have hwd : w ∈ Subgroup.normalizer (Subgroup.zpowers d : Set G) := hWd hwA
   have hFw : F = Subgroup.zpowers (w * c * w⁻¹) := by
-    rw [hfF, hwf, Proof15Res4.map_conj_zpowers]
+    rw [hfF, hwf, spw_zpowers_conj]
   have hRw : Sec15R G A (w * c * w⁻¹) (L.map (MulAut.conj w).toMonoidHom) :=
     { h with
       zpowers_mem_omegaA := by
-        rw [← Proof15Res4.map_conj_zpowers]
+        rw [← spw_zpowers_conj]
         exact (map_conj_mem_omegaA_iff hwA).mpr hD.zpowers_mem_omegaA
       mem_lA := (map_conj_mem_lA_iff hwA).mpr hD.mem_lA }
   have hJw := nonempty_j2_conj hJ w
@@ -154,7 +155,7 @@ theorem step1523ZY4R_of_res12b
     rw [Subgroup.mem_centralizer_singleton_iff] at this
     exact this
   have hZQF : Z ≤ Subgroup.normalizer (QF : Set G) :=
-    Late.le_normalizer_inf ((inf_le_left.trans hSY).trans
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf ((inf_le_left.trans hSY).trans
       (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 Y)) (hZF.trans Subgroup.le_normalizer)
   have hQF2 : IsPGroup 2 QF :=
     (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 Y).to_le inf_le_left
@@ -165,12 +166,12 @@ theorem step1523ZY4R_of_res12b
     intro x hx
     exact hD.commute (hBA (hF hx)) ha
   have hAQF : A ≤ Subgroup.normalizer (QF : Set G) :=
-    Late.le_normalizer_inf (hAY.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 Y))
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (hAY.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 Y))
       (hAF.trans Subgroup.le_normalizer)
   have hUc : Z ⊔ QF ≤ Subgroup.centralizer ({w * c * w⁻¹} : Set G) :=
     hCF ▸ sup_le hZF inf_le_right
   have hloc := hZL G A (w * c * w⁻¹) (L.map (MulAut.conj w).toMonoidHom) hRw hJw hΩw d D.mem_d
-    D.ne_d hdw (Z ⊔ QF) hUc hU2 (le_normalizer_sup hAZ hAQF)
+    D.ne_d hdw (Z ⊔ QF) hUc hU2 (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hAZ hAQF)
   have hZU : Z ≤ (Z ⊔ QF) ⊓ Subgroup.centralizer ({d} : Set G) := le_inf le_sup_left inf_le_right
   exact Subgroup.le_centralizer_iff.mpr
     (le_sup_right.trans (Subgroup.le_centralizer_iff.mp (hZU.trans hloc)))

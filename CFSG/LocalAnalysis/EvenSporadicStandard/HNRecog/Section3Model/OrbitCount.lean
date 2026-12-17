@@ -121,3 +121,21 @@ theorem orbitPartition_of_rows {G : Type} [Group G] [Finite G] {ι : Type} [Fint
     exact hstab i
 
 end CFSG.EvenSporadicStandard.HNRecog.Section3Model
+
+end
+
+namespace CFSG.EvenSporadicStandard.HNRecog.Section3Model
+open CFSG.EvenSporadicStandard.HNRecog
+open CFSG.EvenSporadicStandard.HNRecog.Section3
+
+public theorem nonempty_mulEquiv_of_mem_conjOrbit {G : Type} [Group G] {K : Subgroup G}
+    {S : Set G} (hS : IsConjOrbit K S) {c₀ c' : G} (hc₀ : c₀ ∈ S) (hc' : c' ∈ S)
+    {P : Type*} [Group P] (h : Nonempty (↥(K ⊓ Gx c₀) ≃* P)) :
+    Nonempty (↥(K ⊓ Gx c') ≃* P) := by
+  obtain ⟨k, hk, hkconj⟩ := hS.transitive c₀ hc₀ c' hc'
+  obtain ⟨e⟩ := nonempty_mulEquiv_inf_Gx_of_conj (K := K) (k := k) (c := c₀) hk
+  rw [hkconj] at e
+  obtain ⟨f⟩ := h
+  exact ⟨e.trans f⟩
+
+end CFSG.EvenSporadicStandard.HNRecog.Section3Model

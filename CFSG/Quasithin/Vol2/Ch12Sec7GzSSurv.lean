@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch12Sec7GzSFr
 public import CFSG.Quasithin.Vol2.Ch12Sec7GzSW
 public import CFSG.Quasithin.Vol2.Ch12Sec7IdentA
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -276,7 +278,7 @@ theorem exists_sl_hom (D : FrData H Q (Phi' Q) 6) {φ : Nat → Nat} (hR : D.rho
     rw [card_range_eq_of_pkSet hR hnd hS, hlen]
   have h6 : f.range = ⊤ := by
     apply Subgroup.eq_top_of_card_eq
-    rw [h4, h5, card_sl32]
+    rw [h4, h5, E9P2.FinL3.card_sl3]
   exact MonoidHom.range_eq_top.1 h6
 
 end Hom

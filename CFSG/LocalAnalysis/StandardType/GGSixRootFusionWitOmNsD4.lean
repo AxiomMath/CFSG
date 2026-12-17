@@ -274,7 +274,7 @@ theorem ggSixRootFusionWitnessOn_POmegaPlusQ1FourBig :
   intro G _ _ p B Bs x L D J t n f ψ hP
   obtain ⟨rfl, hpq, rfl, hf3⟩ := hP
   revert ψ
-  rw [ggU_POmegaPlus_eq (show 3 ≤ 4 by norm_num)]
+  rw [ggU_pOmegaPlus (show 3 ≤ 4 by norm_num)]
   intro ψ hctx s1 _ E r _ _ _ s hs hs2
   exact WitOmNs.witnessAlt_POmegaPlus_D4 hf3 _ hctx s1 hpq hs hs2
 

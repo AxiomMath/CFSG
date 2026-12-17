@@ -52,12 +52,6 @@ theorem pCore_isPGroup (Ambient : Type groupUniverse) [Group Ambient] [Finite Am
   obtain ⟨Core, _, hpgroup, hcore⟩ := pCore_eq_maximal_normal_pSubgroup Ambient prime
   exact hcore ▸ hpgroup
 
-theorem pCoreOf_le {Ambient : Type groupUniverse} [Group Ambient] (prime : ℕ)
-    (Local : Subgroup Ambient) : pCoreOf prime Local ≤ Local := by
-  intro element helement
-  obtain ⟨preimage, _, hpreimage⟩ := helement
-  exact hpreimage ▸ preimage.property
-
 theorem pCoreOf_isPGroup {Ambient : Type groupUniverse} [Group Ambient] [Finite Ambient]
     (prime : ℕ) (Local : Subgroup Ambient) : IsPGroup prime (pCoreOf prime Local) := by
   exact (pCore_isPGroup Local prime).map Local.subtype
@@ -134,7 +128,7 @@ theorem charTwo_odd_core_action_injective {Ambient : Type groupUniverse} [Group 
       Subgroup.centralizer (pCoreOf 2 Local : Set Ambient) := by
     apply Subgroup.mem_centralizer_iff.mpr
     intro coreElement hcoreElement
-    have hcoreLocal : coreElement ∈ Local := pCoreOf_le 2 Local hcoreElement
+    have hcoreLocal : coreElement ∈ Local := RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 Local hcoreElement
     let coreElementOf : (pCoreOf 2 Local).subgroupOf Local :=
       ⟨⟨coreElement, hcoreLocal⟩, hcoreElement⟩
     have hfixed := congrArg (fun automorphism => automorphism coreElementOf) helement

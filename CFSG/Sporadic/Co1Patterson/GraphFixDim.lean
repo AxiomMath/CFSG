@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.Co1Patterson.GraphFixDimInputs
 public import CFSG.Sporadic.HS.SmallF2Spec
+import CFSG.Shared.Sporadic.HS.SmallF2Spec
 
 public section
 
@@ -95,15 +96,6 @@ theorem card_xorSpan : ∀ L : List ℕ, echelonOK L = true → (xorSpan L).card
     simp only [xorSpan, List.length_cons]
     rw [Finset.card_union_of_disjoint hdisj, Finset.card_image_of_injOn hinj, ht, pow_succ]
     ring
-
-theorem rowsMatrix_add (X Y : Rows) :
-    rowsMatrix 24 (add X Y) = rowsMatrix 24 X + rowsMatrix 24 Y := by
-  ext i j
-  rw [Matrix.add_apply, rowsMatrix_apply, rowsMatrix_apply, rowsMatrix_apply]
-  unfold CFSG.Sporadic.Co1Schreier.Native.add
-  rw [Array.getElem?_ofFn]
-  simp only [i.isLt, ↓reduceDIte, Option.getD_some]
-  rw [toVecD_xor, Pi.add_apply]
 
 theorem rowsMatrix_mulVec_toVecD (N : Rows) (v : ℕ) :
     rowsMatrix 24 N *ᵥ toVecD 24 v = toVecD 24 (act N v) :=

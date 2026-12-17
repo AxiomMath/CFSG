@@ -28,7 +28,7 @@ theorem mem_of_mem_original_centralizer_of_cube_eq_one
     exact (Set.toFinite (zpowers x : Set (ModGL .E6 k))).mul
       (Set.toFinite (E : Set (ModGL .E6 k)))
   have hF : CFSG.Open.IsElemAbelian 3 F := hE.sup_of_commute
-    (CFSG.Open.isElemAbelian_zpowers hx3) fun a ha b hb => by
+    (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hx3) fun a ha b hb => by
       obtain ⟨m, rfl⟩ := mem_zpowers_iff.mp hb
       exact (show Commute a x from mem_centralizer_iff.mp hx.2 a ha).zpow_right m
   have hFG : F ≤ adjointGroup .E6 k :=

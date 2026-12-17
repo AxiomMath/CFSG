@@ -174,13 +174,11 @@ theorem vHom_injective :
     have h3 : vImg 0 1 ≠ 1 := by decide +kernel
     exact h3 (by simpa using congrArg (fun σ : Equiv.Perm (Fin 63) => σ 1) h1)
 
-theorem finite_u33 : Finite U33G := (u33Pres_finite_card_le).1
-
 theorem fix_card_le
     (P : Finset (Fin 63)) (hP : P.card = 15) :
     Nat.card {g : U33G // ∀ p ∈ P, vHom g p = p} ≤ 2 := by
   classical
-  have : Finite U33G := finite_u33
+  have : Finite U33G := F6.GoldAmL4.u33_finite
   by_contra hlt
   push Not at hlt
   obtain ⟨a, b, c, hab, hac, hbc⟩ : ∃ a b c : {g : U33G // ∀ p ∈ P, vHom g p = p},

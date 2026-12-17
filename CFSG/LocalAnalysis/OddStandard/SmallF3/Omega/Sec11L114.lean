@@ -51,7 +51,7 @@ theorem sec11L114_cent_le [Finite G] {t : G} {S R : Subgroup G}
     sup_le hS.1 (zpowers_le.2 (Subgroup.mem_centralizer_singleton_iff.2 hdt))
   have heq : S ⊔ zpowers d = S := IsSylow2Of.eq_of_le hS hC (hR.to_le hle) le_sup_left
   rw [← heq]
-  exact mem_sup_right (mem_zpowers d)
+  exact Subgroup.mem_sup_right (mem_zpowers d)
 
 theorem sec11L114_cent_Q [Finite G] (hp : Asc82Pre11) {t : G} {L S : Subgroup G} {z : G}
     {K1 K2 T R : Subgroup G} (hctx : Sec11Ctx G t L S z K1 K2 T R) :
@@ -96,7 +96,7 @@ theorem asc82Lemma114_of (hp : Asc82Pre11) (h112 : Asc82Lemma112) : Asc82Lemma11
     exact sec11L114_pair_isDih2 ht2 hz2 htz ht1 hz1 hne
   · rcases CFSG.GH74.E2.dihedral_or_semidihedral_of_selfcentralizing hD2 hWD
       (sec11L114_pair_card ht2 hz2 htz ht1 hz1 hne)
-      (fun w hw => sec11L114_pair_sq ht2 hz2 htz hw) (mem_sup_left (mem_zpowers t)) ht1 hWeq
+      (fun w hw => sec11L114_pair_sq ht2 hz2 htz hw) (Subgroup.mem_sup_left (mem_zpowers t)) ht1 hWeq
       (fun d hd hdt => sec11L114_cent_D hp h112 hctx hd hdt) with
       ⟨a, ha2, ⟨e⟩⟩ | ⟨m, hm4, ⟨e⟩⟩
     · exact Or.inl ⟨a, by omega, ⟨e⟩⟩

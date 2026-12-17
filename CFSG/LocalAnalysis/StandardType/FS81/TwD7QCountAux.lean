@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.FS81.TwD7QCent
 public import CFSG.LocalAnalysis.StandardType.FS81.TwD7BetaNormElements
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public noncomputable section
 
@@ -11,10 +13,6 @@ open Subgroup
 open scoped commutatorElement
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-theorem card_subgroupOf_eq {G : Type} [Group G] {H K : Subgroup G} (h : H ≤ K) :
-    Nat.card ↥(H.subgroupOf K) = Nat.card ↥H := by
-  rw [← Subgroup.card_subtype K (H.subgroupOf K), Subgroup.map_subgroupOf_eq_of_le h]
 
 private theorem ggAutomizer_eq_range_normalizerMonoidHom {G : Type} [Group G] (A : Subgroup G) :
     ggAutomizer ⊤ A = A.normalizerMonoidHom.range := by
@@ -37,7 +35,7 @@ theorem card_ggAutomizer_mul_card_centralizer {G : Type} [Group G] [Finite G] (A
       Nat.card ↥(Subgroup.normalizer (A : Set G)) := by
   have hmain := Subgroup.card_ker_mul_card_range A.normalizerMonoidHom
   rw [Subgroup.normalizerMonoidHom_ker,
-    card_subgroupOf_eq (Subgroup.centralizer_le_normalizer (A : Set G)),
+    LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf (Subgroup.centralizer_le_normalizer (A : Set G)),
     ← ggAutomizer_eq_range_normalizerMonoidHom, Nat.mul_comm] at hmain
   exact hmain
 
@@ -95,25 +93,6 @@ private theorem conj_inv_of_eq_conj {G : Type} [Group G] {β c n k : G}
     _ = n⁻¹ * c⁻¹ * n := by rw [hk]
     _ = β⁻¹ := by rw [hβ]; group
 
-private theorem pow_eq_or_eq_inv {G : Type} [Group G] {x y : G} (hx : x ^ 3 = 1) (hx1 : x ≠ 1)
-    (hy : y ∈ Subgroup.zpowers x) (hy1 : y ≠ 1) : y = x ∨ y = x⁻¹ := by
-  classical
-  have hord : orderOf x = 3 := orderOf_eq_prime hx hx1
-  have hfin : IsOfFinOrder x := isOfFinOrder_iff_pow_eq_one.mpr ⟨3, by norm_num, hx⟩
-  rw [hfin.mem_zpowers_iff_mem_range_orderOf, hord] at hy
-  obtain ⟨n, hn, rfl⟩ := Finset.mem_image.mp hy
-  rw [Finset.mem_range] at hn
-  interval_cases n
-  · rw [pow_zero] at hy1
-    exact absurd rfl hy1
-  · left; rw [pow_one]
-  · right
-    have h2 : x ^ 2 * x = 1 := by
-      calc x ^ 2 * x = x ^ (2 + 1) := by rw [pow_add, pow_one]
-        _ = x ^ 3 := by norm_num
-        _ = 1 := hx
-    exact eq_inv_of_mul_eq_one_left h2
-
 private theorem exists_beta_inverter_span {G : Type} [Group G] [Finite G] {b₀ : G} {K E : Subgroup G}
     (hstd : StdAssumptions b₀ K E Row.twD7) {B : Basis3 G 8} (hB : Adapted B b₀ K E)
     (hrec : RecOutTwD7 B b₀) :
@@ -152,7 +131,7 @@ private theorem exists_beta_inverter_span {G : Type} [Group G] [Finite G] {b₀ 
   have hy : n₁ * (B.b 0 * B.b 1) * n₁⁻¹ ∈ Subgroup.zpowers (B.b 2 * B.b 3) := by
     rw [← hn₁]; exact Subgroup.mem_zpowers _
   have hkN' : k ∈ Subgroup.normalizer (B.span : Set G) := by simpa only [hB.1] using hkN
-  rcases pow_eq_or_eq_inv (b_mul_b_pow_three B 2 3)
+  rcases zpowers_three_cases (b_mul_b_pow_three B 2 3)
     (b_mul_b_ne_one (i := 2) (j := 3) (by decide))
     hy hy1 with hc | hc
   · exact ⟨n₁⁻¹ * k * n₁, Subgroup.mul_mem _
@@ -214,7 +193,7 @@ private theorem orbit_eq_vec_image {G : Type} [Group G] [Finite G] {b₀ : G} {K
         rw [h1, h]
         group
       exact b_mul_b_ne_one (i := 0) (j := 1) (by decide) hβ1
-    rcases pow_eq_or_eq_inv hx3 hx1 hy hy1 with h | h
+    rcases zpowers_three_cases hx3 hx1 hy hy1 with h | h
     · exact ⟨n, hnN, h⟩
     · obtain ⟨t, htN, ht⟩ := exists_beta_inverter_span hstd hB hrec
       refine ⟨n * t, Subgroup.mul_mem _ hnN htN, ?_⟩

@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalGroups.Orthogonal.RootCenters
 import CFSG.Mathlib.FieldTheory.Finite.QuadraticZeroMulti
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 

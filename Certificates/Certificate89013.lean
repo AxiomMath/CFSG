@@ -5,6 +5,7 @@ import CFSG.Certificates.Kernel.M24G.OrbitsSound
 import Certificates.Kernel.M24G.TrioSextsEq
 import Certificates.Kernel.M24G.SextFactsChecks
 import Certificates.Kernel.M24G.LookChecks
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -14,9 +15,9 @@ open CFSG.KC.M24G CFSG.Quasithin.H13.AS91.M24G
 
 private theorem uTabs_lt : ∀ g ∈ Native.uTabs, ∀ x ∈ g.toList, x < 24 := by decide
 
-private theorem check_holds : Native.sextFactsCheck () = true := by
+public theorem check_holds : Native.sextFactsCheck () = true := by
   rw [sextFactsCheck_eq, trioSexts_eq, trioList_eq, sextList_eq]
-  simp only [toArray_getElem!_eq_getD]
+  simp only [CFSG.toArray_get!]
   rw [sextFactsF_xi1 (xi1' := fun q => (maskL ((xiCls fun q => SL.getD q default).getD 1 [])).testBit q)
     fun p hp q hq => (xiCls_mask _ (tsRows_lt TSC.rows hp q hq)).symm]
   rw [← lookW_eq LookC.tl, ← lookW_eq LookC.ts, ← lookW_eq LookC.sl]
@@ -35,8 +36,5 @@ end CertificateChecks.Batch89013
 namespace Certificates
 
 open CertificateChecks
-
-theorem certificate89013 : CFSG.Quasithin.H13.AS91.M24G.Native.sextFactsCheck () = true :=
-  CertificateChecks.Batch89013.check_holds
 
 end Certificates

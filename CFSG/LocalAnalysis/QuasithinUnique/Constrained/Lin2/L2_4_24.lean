@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.Derived
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.General
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -69,7 +73,7 @@ theorem lemma2_4_24 (h8 : Lemma2_4_8) (h12 : Lemma2_4_12) (h14 : Lemma2_4_14)
   obtain ⟨⟨hTS, -, hTnR⟩, -⟩ := h8 G T M H S L D n hcfg
   obtain ⟨⟨hFcyc, -, -, -, -⟩, -⟩ := h12 G T M H S L D n hcfg B hB
   have hST : S ≤ T := hcfg.S_le_T
-  have hRS : thompsonJ S ≤ S := thompsonJ_le_self S
+  have hRS : thompsonJ S ≤ S := Setup.Campbell.thompsonJ_le_self' S
   have hRNT : thompsonJ S ⊔ (T ⊓ Subgroup.normalizer (B : Set G)) = T := hB.2.2.2.2.2.2.2.2.1
   have hRNT' : thompsonJ S ⊓ (T ⊓ Subgroup.normalizer (B : Set G)) = ⊥ :=
     hB.2.2.2.2.2.2.2.2.2.1
@@ -85,7 +89,7 @@ theorem lemma2_4_24 (h8 : Lemma2_4_8) (h12 : Lemma2_4_12) (h14 : Lemma2_4_14)
     · intro k hk
       by_cases hkS : k ∈ S
       · exact Subgroup.mem_sup_right ⟨hkS, hk.2⟩
-      · have h1 : y⁻¹ * k ∈ S := inv_mul_mem_of_relIndex_two hTS hy.1 hk.1 hyS hkS
+      · have h1 : y⁻¹ * k ∈ S := index_two_inv_mul_mem hTS hy.1 hk.1 hyS hkS
         have h2 : y⁻¹ * k ∈ T ⊓ Subgroup.normalizer (B : Set G) :=
           (T ⊓ Subgroup.normalizer (B : Set G)).mul_mem
             ((T ⊓ Subgroup.normalizer (B : Set G)).inv_mem hy) hk
@@ -107,7 +111,7 @@ theorem lemma2_4_24 (h8 : Lemma2_4_8) (h12 : Lemma2_4_12) (h14 : Lemma2_4_14)
       t₁ = r * y := by
     have h1 : t₁ ∈ thompsonJ S ⊔ (T ⊓ Subgroup.normalizer (B : Set G)) := by
       rw [hRNT]; exact ht₁T
-    exact (mem_sup_iff_of_le_normalizer hTBR).1 h1
+    exact (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hTBR).1 h1
   have hyeq : y = r⁻¹ * t₁ := by rw [ht₁y]; group
   have hyS : y ∉ S := fun hyS => ht₁S (by
     rw [ht₁y]; exact S.mul_mem (hRS hr) hyS)
@@ -182,7 +186,7 @@ theorem lemma2_4_24 (h8 : Lemma2_4_8) (h12 : Lemma2_4_12) (h14 : Lemma2_4_14)
   rw [eq_bot_iff]
   rintro k ⟨hk1, hk2⟩
   obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hk1
-  rcases zpow_of_sq_eq_one hy2 j with h | h
+  rcases zpow_sq_eq hy2 j with h | h
   · rw [h]; exact one_mem _
   · exact absurd (h ▸ hk2.1) hyS
 

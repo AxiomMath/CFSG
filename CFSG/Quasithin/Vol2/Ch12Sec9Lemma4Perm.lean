@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -31,13 +32,6 @@ theorem exists_isSwap_mem {n : ℕ} (hn : 2 ≤ n) {S : Subgroup (Perm (Fin n))}
     refine ⟨g x, g y, fun h => hxy (g.injective h), ?_⟩
     rw [hxyt, ← swap_apply_apply]
 
-theorem isPGroup_zpowers {G : Type*} [Group G] {p : ℕ} (hp : p.Prime) {c : G} (hc : c ^ p = 1) :
-    IsPGroup p (Subgroup.zpowers c) := by
-  have hdvd : orderOf c ∣ p := orderOf_dvd_of_pow_eq_one hc
-  rcases (Nat.dvd_prime hp).1 hdvd with h | h
-  · exact IsPGroup.of_card (n := 0) (by rw [Nat.card_zpowers, h, pow_zero])
-  · exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, h, pow_one])
-
 variable {n : ℕ}
 
 theorem mem_fixedPoints_zpowers {c : Perm (Fin n)} {a : Fin n} :
@@ -52,7 +46,7 @@ theorem card_fixedPoints_modEq {c : Perm (Fin n)} (hc : c ^ 7 = 1) :
     n ≡ Nat.card (fixedPoints (Subgroup.zpowers c) (Fin n)) [MOD 7] := by
   have h7 : Nat.Prime 7 := by decide
   have : Fact (Nat.Prime 7) := ⟨h7⟩
-  have := (isPGroup_zpowers h7 hc).card_modEq_card_fixedPoints (Fin n)
+  have := (isPGroup_zpowers_of_pow_eq_one_of_prime h7 hc).card_modEq_card_fixedPoints (Fin n)
   rwa [Nat.card_eq_fintype_card, Fintype.card_fin] at this
 
 theorem eq_one_of_card_fixedPoints {c : Perm (Fin n)}
@@ -72,7 +66,7 @@ theorem card_orbit_eq_seven (hn : n < 49) {c : Perm (Fin n)} (hc : c ^ 7 = 1) {a
     (ha : c a ≠ a) : Nat.card (orbit (Subgroup.zpowers c) a) = 7 := by
   have h7 : Nat.Prime 7 := by decide
   have : Fact (Nat.Prime 7) := ⟨h7⟩
-  obtain ⟨k, hk⟩ := (isPGroup_zpowers h7 hc).card_orbit a
+  obtain ⟨k, hk⟩ := (isPGroup_zpowers_of_pow_eq_one_of_prime h7 hc).card_orbit a
   have hle : Nat.card (orbit (Subgroup.zpowers c) a) ≤ n := by
     calc _ ≤ Nat.card (Fin n) := Finite.card_subtype_le _
       _ = n := by simp

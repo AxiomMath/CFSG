@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.AschTight.Sec6Gen64I
 public import CFSG.ClassicalInvolution.AschTight.Sec6Gen64J
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -35,7 +37,7 @@ theorem exists_mem_sup_conj_of_cfg64 (c : Cfg64 Ω K J z j u v R T) {g : G}
   have hgmem : g ∈ X ⊔ (R ⊔ T) := by
     have h := c.Y_le hg
     rwa [sup_assoc] at h
-  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_le_normalizer hRT hgmem
+  obtain ⟨a, ha, b, hb, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hRT hgmem
   refine ⟨b, hb, ?_⟩
   have hbinv : b⁻¹ ∈ Subgroup.normalizer (X : Set G) :=
     (Subgroup.normalizer (X : Set G)).inv_mem (hRT hb)

@@ -22,21 +22,6 @@ open scoped commutatorElement
             ∀ β : MulAut X, β u = u → β ^ 2 ^ (m + 1) = 1 →
               β ^ 2 ^ m = 1 ∨ β ^ 2 ^ m = MulAut.conj (u ^ 2 ^ m)
 
-theorem natCard_map_mk_of_isPGroup_gen {H : Type} [Group H] [Finite H] {N : Subgroup H}
-    [N.Normal] (hN : Odd (Nat.card N)) {P : Subgroup H} (hP : IsPGroup 2 P) :
-    Nat.card ↥(P.map (QuotientGroup.mk' N)) = Nat.card P := by
-  have h := natCard_map_mk_mul (N := N) P
-  have h1 : Nat.card ↥(N ⊓ P) = 1 := by
-    obtain ⟨k, hk⟩ := (hP.to_le (inf_le_right : N ⊓ P ≤ P)).exists_card_eq
-    have hodd : Odd (Nat.card ↥(N ⊓ P)) := odd_natCard_inf hN P
-    rw [hk] at hodd ⊢
-    rcases k with _ | k
-    · rfl
-    · exact absurd (Nat.even_pow.mpr ⟨even_two, Nat.succ_ne_zero k⟩)
-        (Nat.not_even_iff_odd.mpr hodd)
-  rw [h1, mul_one] at h
-  exact h
-
 section Cit3
 
 variable {r n : ℕ} {Y : Type} [Group Y] [Finite Y] {Rd : Subgroup Y} {Sd : Sylow 2 Rd} {z : Y}
@@ -61,8 +46,8 @@ theorem TightStd8R.s26_setup (hs : TightStd8R r n Rd Sd z J S R T W t) {P M : Su
     mem_normalizer_iff_conjSub_eq.mpr (hs.hW.2.2 s hs')
   have hRD : R ∈ DSet Ω W := ⟨hRΩ, fun x hx => hSN x (hRS hx)⟩
   have hTD : T ∈ DSet Ω W := ⟨hTΩ, fun x hx => hSN x (hTS hx)⟩
-  have hRsyl : IsSylow2In R K := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hK hRΩ hRK
-  have hTsyl : IsSylow2In T J := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hJΩ hTΩ hTJ
+  have hRsyl : IsSylow2In R K := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hK hRΩ hRK
+  have hTsyl : IsSylow2In T J := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hJΩ hTΩ hTJ
   have hW2 : IsPGroup 2 W := Thompson.isPGroup_of_mem_WSet hW
   have hWab := Q3CL.Thompson.commutes_of_mem_WSet hΩ hW
   obtain ⟨hPW, -, hPcyc, hP4, hPcard⟩ := Q3CL.Thompson.inf_W_of_mem_D hΩ hW hPD hMΩ hPM
@@ -198,12 +183,12 @@ theorem TightStd8R.s26Act_of_dich_of_ne_top (hD : TightS26DichR r n)
       xFam Ω K := ⟨J.subgroupOf X, ⟨J, hJΩ, hJX, rfl⟩, rfl⟩
   have hūJ' : ū ∈ (J.subgroupOf X).map (QuotientGroup.mk' (classicalInvolutionOddCore ↥X)) :=
     ⟨⟨c, hcX⟩, hcJ, rfl⟩
-  have hTsyl : IsSylow2In T J := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hJΩ hs.hT.1 hTJ
+  have hTsyl : IsSylow2In T J := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hJΩ hs.hT.1 hTJ
   have hT' : IsSylow2In (T.subgroupOf X) (J.subgroupOf X) := hTsyl.subgroupOf hJX
   have hTbar := isSylow2In_map_mk hNodd hT'
   have hTbarc : Nat.card ↥((T.subgroupOf X).map (QuotientGroup.mk' (classicalInvolutionOddCore
       ↥X))) = 2 ^ (m + 2) := by
-    rw [natCard_map_mk_of_isPGroup_gen hNodd hT'.2.1, ← hTc]
+    rw [PhilipHall.Frame.TwinPerp23.LemL.natCard_map_mk_of_isPGroup hNodd hT'.2.1, ← hTc]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe (hTJ.trans hJX)).toEquiv
   have hdich : β ^ 2 ^ m = 1 ∨ β ^ 2 ^ m = MulAut.conj tbar := by
     have := hD (XQuot Ω K) (hs.natCard_xQuot_lt_of_ne_top hX₀) (xFam Ω K) h.xFam
@@ -251,7 +236,7 @@ theorem TightStd8R.comm_u_T_of_ne_top (hD : TightS26DichR r n)
     mem_normalizer_iff_conjSub_eq.mpr (hs.hW.2.2 s hs')
   have hTD : T ∈ DSet (CoreAssembly.conjClass (tightCore Rd)) W :=
     ⟨hTΩ, fun x hx => hSN x (hTS hx)⟩
-  have hTsyl : IsSylow2In T J := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hJΩ hTΩ hTJ
+  have hTsyl : IsSylow2In T J := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hJΩ hTΩ hTJ
   have huW : u ∈ W := (Q3CL.Thompson.uniqueInvolution_mem_W hΩ hW hMΩ hPD hPM hu).2
   have htW : t ∈ W := (Q3CL.Thompson.uniqueInvolution_mem_W hΩ hW hJΩ hTD hTsyl hs.ht).2
   have hWS : W ≤ (S : Subgroup Y) := hs.hW.2.1
@@ -307,7 +292,7 @@ theorem TightStd8R.not_muIsoS4_of (hD : TightS26DichR r n)
     mem_normalizer_iff_conjSub_eq.mpr (hs.hW.2.2 s hs')
   have hTD : T ∈ DSet (CoreAssembly.conjClass (tightCore Rd)) W :=
     ⟨hTΩ, fun x hx => hSN x (hTS hx)⟩
-  have hTsyl : IsSylow2In T J := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hJΩ hTΩ hTJ
+  have hTsyl : IsSylow2In T J := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hJΩ hTΩ hTJ
   obtain ⟨t', ht', htW⟩ := Q3CL.Thompson.exists_not_mem_of_mem_D hΩ hW hTD
   obtain ⟨rP, hrP, hrPW⟩ := Q3CL.Thompson.exists_not_mem_of_mem_D hΩ hW hPD
   let σ : Rep (CoreAssembly.conjClass (tightCore Rd)) W := ⟨J, T, t', hJΩ, hTD, hTsyl, ht', htW⟩

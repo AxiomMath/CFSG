@@ -7,22 +7,11 @@ public import Mathlib.GroupTheory.SpecificGroups.Cyclic.Basic
 public import Mathlib.Tactic.NormNum.Abs
 public import Mathlib.Tactic.NormNum.DivMod
 public import Mathlib.Tactic.NormNum.OfScientific
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
 
 public section
 
 namespace CFSG.LocalAnalysis.GLTheoremA.OR107
-
-theorem isCyclic_quotient {A : Type*} [Group A] {J S : Subgroup A} (hN : (J.subgroupOf S).Normal)
-    (hcyc : ∃ g ∈ S, ∀ s ∈ S, ∃ k : ℤ, g ^ k * s ∈ J) : IsCyclic (S ⧸ J.subgroupOf S) := by
-  obtain ⟨g, hg, hk⟩ := hcyc
-  refine ⟨⟨QuotientGroup.mk (⟨g, hg⟩ : S), fun x => ?_⟩⟩
-  induction x using QuotientGroup.induction_on with
-  | H s =>
-    obtain ⟨k, hks⟩ := hk s s.2
-    refine ⟨-k, ?_⟩
-    show (QuotientGroup.mk (⟨g, hg⟩ : S) : S ⧸ J.subgroupOf S) ^ (-k) = QuotientGroup.mk s
-    rw [← QuotientGroup.mk_zpow, QuotientGroup.eq, Subgroup.mem_subgroupOf]
-    simpa [zpow_neg] using hks
 
 theorem card_le_card_inf_mul_of_cyclic {A : Type*} [Group A] {p : ℕ} (hp : p.Prime)
     {J S E : Subgroup A} (hN : (J.subgroupOf S).Normal)

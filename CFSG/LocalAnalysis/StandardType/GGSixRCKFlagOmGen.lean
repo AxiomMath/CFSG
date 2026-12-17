@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSixRCKFlagCore
 public import CFSG.LieType.Universal.Spin.Generation.Eichler
 public import CFSG.ClassicalGroups.Orthogonal.Eichler
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -11,18 +13,6 @@ namespace CFSG.StandardType.RCKFlag
 open CFSG.Assembly CFSG.Blueprint CFSG.StandardType CFSG.StandardType.RCKC1 CFSG.Open
   CFSG.LieType.Universal CFSG.ClassicalGroups.Orthogonal
 open CliffordAlgebra QuadraticMap
-
-private lemma rckFlagOm_polar_self {K : Type} [Field K] [CharP K 2] {V : Type}
-    [AddCommGroup V] [Module K V] (Q : QuadraticForm K V) (x : V) :
-    QuadraticMap.polar Q x x = 0 := by
-  rw [polar_self_eq_two_mul, CharTwo.two_eq_zero, zero_mul]
-
-private lemma rckFlagOm_neg_eq_self {K : Type} [Field K] [CharP K 2] {V : Type}
-    [AddCommGroup V] [Module K V] (x : V) : -x = x := by
-  have hK : (-1 : K) = 1 := CharTwo.neg_eq 1
-  calc -x = (-1 : K) • x := (neg_one_smul K x).symm
-    _ = 1 • x := by simpa using congrArg (fun a : K => a • x) hK
-    _ = x := one_smul _ _
 
 private lemma rckFlagOm_self_adjoint {K : Type} [Field K] [CharP K 2] {V : Type}
     [AddCommGroup V] [Module K V] (Q : QuadraticForm K V) (N : V →ₗ[K] V)
@@ -92,7 +82,7 @@ private lemma rckFlagOm_exists_unit_lift {K : Type} [Field K] [CharP K 2] {V : T
     have hQw : Q w = 0 := hWsing w hwW
     have hQw' : Q w' = 0 := by
       dsimp only [w']
-      rw [map_smul_eq_sq, hQw, mul_zero]
+      rw [ClassicalGroups.Orthogonal.map_smul_eq_sq, hQw, mul_zero]
     have hBmw : QuadraticMap.polar Q m w' = 1 := by
       dsimp only [w']
       rw [polar_smul_right, smul_eq_mul]
@@ -127,8 +117,8 @@ private lemma rckFlagOm_eichler_apply_formula {K : Type} [Field K] [CharP K 2] {
         (c * QuadraticMap.polar Q x m + c ^ 2 * Q m * QuadraticMap.polar Q x u) • u := by
   have hcw : QuadraticMap.polar Q u (c • m) = 0 := by
     rw [QuadraticMap.polar_smul_right, hum, smul_zero]
-  rw [eichler_apply hu hcw, polar_smul_right_eq, map_smul_eq_sq,
-    sub_eq_add_neg, rckFlagOm_neg_eq_self (K := K)]
+  rw [eichler_apply hu hcw, polar_smul_right_eq, ClassicalGroups.Orthogonal.map_smul_eq_sq,
+    sub_eq_add_neg, neg_eq_v (K := K)]
   module
 
 private lemma rckFlagOm_root_exists {K : Type} [Field K] [CharP K 2] {σ : Type} [Fintype σ]
@@ -154,7 +144,7 @@ theorem rckFlagIrredW_quadratic {K : Type} [Field K] [Finite K] [CharP K 2] {σ 
   have hNr : Matrix.toLin' (((Spin.spinMatrix Q) r : Matrix σ σ K)) = N + 1 := by
     have h : Matrix.toLin' (((Spin.spinMatrix Q) r : Matrix σ σ K)) - 1 = N := by
       dsimp only [N]
-      rw [map_sub, Matrix.toLin'_one]
+      rw [map_sub, Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_one]
       rfl
     exact sub_eq_iff_eq_add.mp h
   by_cases hdim : Module.finrank K W = 1
@@ -175,7 +165,7 @@ theorem rckFlagIrredW_quadratic {K : Type} [Field K] [Finite K] [CharP K 2] {σ 
       · intro m
         have hm := h r hr m
         dsimp only [N]
-        rw [Matrix.toLin'_apply]
+        rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
         exact hm
       · exact absurd h hdim
     have hNN : ∀ y : σ → K, N (N y) = 0 :=
@@ -189,7 +179,7 @@ theorem rckFlagIrredW_quadratic {K : Type} [Field K] [Finite K] [CharP K 2] {σ 
         Spin.spinMatrix_mem Q r x
       have hx : ((Spin.spinMatrix Q) r : Matrix σ σ K).mulVec x = x + N x := by
         have h := congrArg (fun L : (σ → K) →ₗ[K] (σ → K) => L x) hNr
-        rw [Matrix.toLin'_apply] at h
+        rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply] at h
         rw [h, LinearMap.add_apply, one_apply_eq_self]
         abel
       rw [hx, QuadraticMap.map_add Q, hBalt x, add_zero] at hpres
@@ -283,15 +273,15 @@ theorem rckFlagIrredW_quadratic {K : Type} [Field K] [Finite K] [CharP K 2] {σ 
           module
         have hmat : ((Spin.spinMatrix Q) g : Matrix σ σ K) * ((Spin.spinMatrix Q) r : Matrix σ σ K)
             = ((Spin.spinMatrix Q) r : Matrix σ σ K) * ((Spin.spinMatrix Q) g : Matrix σ σ K) := by
-          apply Matrix.toLin'.injective
-          rw [Matrix.toLin'_mul, Matrix.toLin'_mul]
-          have hMg : Matrix.toLin' (((Spin.spinMatrix Q) g) : Matrix σ σ K) =
+          apply Matrix.mulVecLin_injective
+          rw [Matrix.mulVecLin_mul, Matrix.mulVecLin_mul]
+          have hMg : Matrix.mulVecLin (((Spin.spinMatrix Q) g) : Matrix σ σ K) =
               (S : (σ → K) →ₗ[K] (σ → K)) := by
             apply LinearMap.ext
             intro x
-            rw [Matrix.toLin'_apply, Spin.spinMatrix_mulVec]
+            rw [Matrix.mulVecLin_apply, Spin.spinMatrix_mulVec]
             rfl
-          rw [hMg, hNr]
+          rw [hMg, ← Matrix.toLin'_apply', hNr]
           apply LinearMap.ext
           intro y
           rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.add_apply, one_apply_eq_self,

@@ -31,72 +31,13 @@ section Congr
 
 variable {S G : Type} [Group S] [Group G]
 
-private theorem map_map_congr (e : S ≃* G) (ω : MulAut S) (L : Subgroup S) :
-    (L.map (e : S →* G)).map (MulAut.congr e ω).toMonoidHom =
-      (L.map ω.toMonoidHom).map (e : S →* G) := by
-  have hc : ((MulAut.congr e ω).toMonoidHom.comp (e : S →* G)) =
-      (e : S →* G).comp ω.toMonoidHom := by
-    ext x
-    show e (ω (e.symm (e x))) = e (ω x)
-    rw [MulEquiv.symm_apply_apply]
-  rw [Subgroup.map_map, hc, ← Subgroup.map_map]
-
 end Congr
 
 section Rigid
 
 variable {S : Type} [Group S]
 
-private theorem isComponentOf_map_of_commute_w {β ω : MulAut S} (h : ω * β = β * ω) {L : Subgroup S}
-    (hL : IsComponentOf L (fixSubgroup β)) :
-    IsComponentOf (L.map ω.toMonoidHom) (fixSubgroup β) := by
-  have hc : MulAut.congr ω β = β := by
-    ext y
-    rw [MulAut.congr_apply]
-    have := congrArg (fun φ : MulAut S => φ (ω.symm y)) h
-    simp only [MulAut.mul_apply, MulEquiv.apply_symm_apply] at this
-    exact this
-  have h2 : (fixSubgroup β).map (ω : S →* S) = fixSubgroup β := by
-    have h3 := fixSubgroup_mulAutCongr ω β
-    rw [hc] at h3
-    exact h3.symm
-  have h1 := CFSG.SignalizerFunctorTheorem.TransportA.isComponentOf_map ω hL
-  rw [h2] at h1
-  exact h1
-
 end Rigid
-
-private theorem dvd_card_of_glaPComponent {G : Type*} [Group G] [Finite G] {p : ℕ}
-    (hp : p.Prime) {Y J : Subgroup G} (hJ : GLAPComponent p Y J) : p ∣ Nat.card J := by
-  have : Fact p.Prime := ⟨hp⟩
-  have hQ : CFSG.Open.IsQuasisimple (↥J ⧸ GLAPPrimeCore p ↥J) := by
-    have h1 := glaPComponent_of_le hp hJ le_rfl hJ.1
-    have h2 := h1.2.2.1.2.2
-    change CFSG.Open.IsQuasisimple ↥(barX p J J) at h2
-    rw [barX_self] at h2
-    exact CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv Subgroup.topEquiv h2
-  set P : Subgroup ↥J := GLAPPrimeCore p ↥J with hPdef
-  have hQnt : Nontrivial (↥J ⧸ P) := by
-    by_contra hcon
-    rw [not_nontrivial_iff_subsingleton] at hcon
-    have := hQ.2.toNontrivial
-    have : Subsingleton ((↥J ⧸ P) ⧸ Subgroup.center (↥J ⧸ P)) :=
-      (QuotientGroup.mk'_surjective (Subgroup.center (↥J ⧸ P))).subsingleton
-    exact not_subsingleton _ this
-  have hdvd : p ∣ Nat.card (↥J ⧸ P) := by
-    by_contra hnd
-    have hc : Nat.Coprime p (Nat.card (↥J ⧸ P)) := (Nat.Prime.coprime_iff_not_dvd hp).2 hnd
-    have hbot : GLAPPrimeCore p (↥J ⧸ P) = ⊥ := CFSG.pPrimeCore_quotient_pPrimeCore_eq_bot p
-    have htop : (⊤ : Subgroup (↥J ⧸ P)) ≤ GLAPPrimeCore p (↥J ⧸ P) :=
-      le_sSup ⟨inferInstance, by rwa [Subgroup.card_top]⟩
-    rw [hbot] at htop
-    obtain ⟨u, v, huv⟩ := exists_pair_ne (↥J ⧸ P)
-    exact huv ((Subgroup.mem_bot.1 (htop (Subgroup.mem_top u))).trans
-      (Subgroup.mem_bot.1 (htop (Subgroup.mem_top v))).symm)
-  have h2 : Nat.card (↥J ⧸ P) ∣ Nat.card J := by
-    have := Subgroup.index_dvd_card P
-    simpa [Subgroup.index] using this
-  exact hdvd.trans h2
 
 section Clauses
 

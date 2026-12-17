@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.RankFourTheoremC.Equivalence
 import CFSG.GroupTheory.ElemAbelianClosure
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_9End2
 import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeAmbientCentralizerGeneration
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -26,7 +27,7 @@ theorem commute_of_normalizes_unipotent {X : Type} [Group X] [Finite X] {p n : �
     refine kFactL2UnipotentCoprimeN p hp5 n hn K e k hkK hkp (W ⊓ K) inf_le_right ?_ ?_
     · intro hdvd
       exact hW (hdvd.trans (Subgroup.card_dvd_of_le inf_le_left))
-    · exact mem_normalizer_inf' hkW hkN
+    · exact WeakClosure81.seven_twelve_root_mem_normalizer_inf hkW hkN
   intro w hw
   have h1 : w * k * w⁻¹ * k⁻¹ ∈ W := by
     have h := (Subgroup.mem_normalizer_iff.mp hkW w⁻¹).mp (W.inv_mem hw)

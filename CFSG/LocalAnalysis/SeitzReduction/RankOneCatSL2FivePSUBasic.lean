@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofOddInnerMod
 public import CFSG.LocalAnalysis.ComponentClassification.OddClassSelectorOrthLift
 public import CFSG.LocalAnalysis.ComponentInitial.BlockCentralQuotient
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneCatSL2FiveListBasic
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public noncomputable section
 
@@ -29,18 +30,18 @@ theorem lieModel_of_isComponent_unitary {E W : Type} [Field E] [Finite E] [AddCo
     (finrank E W = 2 ∧ StatedLieAdmissible .PSL 2 ℓ e ∧ LieModel (L ⧸ center L) .PSL 2 ℓ e) ∨
       (StatedLieAdmissible .PSU (finrank E W) ℓ e ∧
         LieModel (L ⧸ center L) .PSU (finrank E W) ℓ e) := by
-  have hq3 := CatLeafProof.OddInner.three_le_pow hℓ hℓ2 he
+  have hq3 := three_le_prime_pow hℓ hℓ2 he
   have hfix := CatLeafProof.OddInner.card_fixedSubfield hsigma hne hE
   rcases Nat.lt_or_ge (finrank E W) 3 with hW3 | hW3
   · rcases Nat.lt_or_ge (finrank E W) 2 with hW2 | hW2
     · have := CatalogueBUnitaryIsometry.isometry_one_solvable h (by omega)
-      exact absurd hL (CatLeafProof.OddInner.not_isComponent_of_isSolvable L)
+      exact absurd hL (GH74.Uniqueness.SU.SU0.not_isComponent_of_isSolvable L)
     have hd : finrank E W = 2 := by omega
     by_cases h3 : ℓ ^ e = 3
     · have := CatalogueBUnitaryIsometry.isometry_two_three_solvable h hsym hnd hsigma hne hd
         (hfix.trans h3)
-      exact absurd hL (CatLeafProof.OddInner.not_isComponent_of_isSolvable L)
-    have hq5 := CatLeafProof.OddInner.five_le_pow hℓ hℓ2 he h3
+      exact absurd hL (GH74.Uniqueness.SU.SU0.not_isComponent_of_isSolvable L)
+    have hq5 := five_le_pow_of_ne_three hℓ hℓ2 he h3
     have hquasi := CatalogueBUnitaryIsometry.specialIsometry_two_quasisimple h hsym hnd hsigma
       hne hd (by rw [hfix]; omega) (by rw [hfix]; exact h3)
     obtain ⟨-, -, eSL, -⟩ := CatalogueBUnitaryTwo.exists_unitary_two_special_linear_isomorphism
@@ -53,7 +54,7 @@ theorem lieModel_of_isComponent_unitary {E W : Type} [Field E] [Finite E] [AddCo
         (CatalogueBLinearTwoDescent.fixedSubfield E sigma) ⧸ center _) .PSL (1 + 1) ℓ e :=
       Or.inl ⟨by decide,
         LieType.Universal.SpecialLinear.statedClassicalModel_center_quotient 1 _ hadm hfix⟩
-    exact Or.inl ⟨hd, hadm, lieModel_centerQuotient_of_mulEquiv eSL.symm hSL⟩
+    exact Or.inl ⟨hd, hadm, LinearPilot.lieModel_quotient_center_congr eSL.symm hSL⟩
   · have hadm : StatedLieAdmissible .PSU (finrank E W) ℓ e :=
       ⟨hℓ, he, hW3, fun h' => by have := (Prod.mk.inj h').2; omega⟩
     obtain ⟨eX⟩ := OddClassSelector.nonempty_quotient_psu hℓ hℓ2 he hE hW3 h hsym hnd hsigma

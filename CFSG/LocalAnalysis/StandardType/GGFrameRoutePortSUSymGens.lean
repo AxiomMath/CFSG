@@ -160,12 +160,6 @@ lemma e_inter_center (hK : Nat.card K = 4) (ω : Kˣ)
       Subgroup.center (LargeEvenProj (LargeEvenSUGroup (Fin 6) K 2)) = ⊥ := by
   rw [hZ, inf_bot_eq]
 
-private lemma comm_of_conj_eq {G : Type*} [Group G] {P D : G}
-    (h : P * D * P⁻¹ = D) : Commute P D := by
-  show P * D = D * P
-  calc P * D = (P * D * P⁻¹) * P := by group
-    _ = D * P := by rw [h]
-
 private lemma permH_swap01_ne_one (hK : Nat.card K = 4) :
     LargeEvenProjMk (LargeEvenSUGroup (Fin 6) K 2)
         (permH hK (Equiv.swap 0 1)) ≠ 1 := by
@@ -202,7 +196,7 @@ private lemma swap01_commutes (hK : Nat.card K = 4) (ω : Kˣ)
       have hE : Commute (permH hK (Equiv.swap 0 1))
           (E hK (Pi.mulSingle 0 ω)) := by
         rw [E_single_zero]
-        exact comm_of_conj_eq hfix
+        exact Monster.B.CTIB.commute_of_conj_eq hfix
       simpa [e] using
         hE.map (LargeEvenProjMk (LargeEvenSUGroup (Fin 6) K 2))
     · have hfix : permH hK (Equiv.swap 0 1) *
@@ -216,7 +210,7 @@ private lemma swap01_commutes (hK : Nat.card K = 4) (ω : Kˣ)
       have hE : Commute (permH hK (Equiv.swap 0 1))
           (E hK (Pi.mulSingle 1 ω)) := by
         rw [E_single_one]
-        exact comm_of_conj_eq hfix
+        exact Monster.B.CTIB.commute_of_conj_eq hfix
       simpa [e] using
         hE.map (LargeEvenProjMk (LargeEvenSUGroup (Fin 6) K 2))
     · have hfix : permH hK (Equiv.swap 0 1) *
@@ -230,7 +224,7 @@ private lemma swap01_commutes (hK : Nat.card K = 4) (ω : Kˣ)
       have hE : Commute (permH hK (Equiv.swap 0 1))
           (E hK (Pi.mulSingle 2 ω)) := by
         rw [E_single_two]
-        exact comm_of_conj_eq hfix
+        exact Monster.B.CTIB.commute_of_conj_eq hfix
       simpa [e] using
         hE.map (LargeEvenProjMk (LargeEvenSUGroup (Fin 6) K 2))
 

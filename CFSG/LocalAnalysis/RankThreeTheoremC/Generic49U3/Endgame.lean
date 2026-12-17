@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_9End2
 import CFSG.LocalAnalysis.RankThreeUC.TheoremDClauseCCore
 import CFSG.LocalAnalysis.SignalizerFunctor.NormalizedSylowContainment
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -38,7 +39,7 @@ theorem u3e_inf_le {p : ℕ} [Fact p.Prime] (hp : p ≠ 2) {M T R : Subgroup G} 
     refine le_normalizer_iff.mpr fun r hr w hw => ⟨le_normalizer_iff.mp hRT r hr w hw.1, ?_⟩
     exact H.mul_mem (H.mul_mem (hRY hr) hw.2) (H.inv_mem (hRY hr))
   have hYD : Y ≤ D := gen49e_le_primeCore Subgroup.le_normalizer le_rfl
-    (gen49e_coprime_card_two Fact.out hp hY2)
+    (coprime_card_of_isPGroup_two Fact.out hp hY2)
   have hxH : x ∈ H := hRY hxR
   have hcomm : ∀ w ∈ W, ∀ k ∈ X, k * w * k⁻¹ * w⁻¹ ∈ D :=
     gen49e_commutator_mem hHD hXn hxH hXc hWH
@@ -47,7 +48,7 @@ theorem u3e_inf_le {p : ℕ} [Fact p.Prime] (hp : p ≠ 2) {M T R : Subgroup G} 
   have hXN : X ≤ normalizer (N : Set G) := gen49e_le_normalizer_sup hHD hXH hcomm
   have hNcop : Nat.Coprime p (Nat.card N) :=
     CFSG.LocalAnalysis.RankThreeUC.coprime_card_sup_of_le_normalizer hWD hDcop
-      (gen49e_coprime_card_two Fact.out hp hW2)
+      (coprime_card_of_isPGroup_two Fact.out hp hW2)
   have hRN : R ≤ normalizer (N : Set G) :=
     (le_inf (hRY.trans hHD) hRW).trans (Subgroup.inf_normalizer_le_normalizer_sup D W)
   have hNM : N ≤ M := sup_le hDM hWM
@@ -82,7 +83,7 @@ theorem u3e_T_le {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {M R : Subgroup G} {x 
     (hYT : Y ≤ normalizer (T : Set G)) (hfpf : ∀ t ∈ T, t * x = x * t → t = 1) :
     T ≤ Y := by
   have hp' : p.Prime := Fact.out
-  have hYcop : Nat.Coprime p (Nat.card Y) := gen49e_coprime_card_two hp' hp2 hY2
+  have hYcop : Nat.Coprime p (Nat.card Y) := coprime_card_of_isPGroup_two hp' hp2 hY2
   have hYMle : Y ≤ M := hinv Y ((Nat.Prime.coprime_iff_not_dvd hp').mp hYcop) hRY
   have hHtop : normalizer (Y : Set G) ≠ ⊤ := hproper Y hY0 hY2
   have hrank : CFSG.Open.pRank p (normalizer (Y : Set G)) ≤ 2 := by
@@ -96,7 +97,7 @@ theorem u3e_T_le {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {M R : Subgroup G} {x 
   have hXnorm : normalizer (Y : Set G) ≤ normalizer (X : Set G) :=
     (normal_subgroupOf_iff_le_normalizer hXH).mp hXn
   have he := u3e_inf_le hp2 hT2 hTM hRT hRp hxR hfpf hY0 hY2 hRY hmax hDM hXH hXnorm hXc hXM
-  exact gen49e_le_of_inf_le hT2 hY2 hYT he
+  exact le_of_inf_normalizer_le hT2 hY2 hYT he
 
 theorem u3_endgame {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {M R : Subgroup G} {x : G}
     (hRM : R ≤ M) (_hRe : IsElemAbelian p R) (hRc : Nat.card R = p ^ 2) (hxR : x ∈ R)
@@ -121,7 +122,7 @@ theorem u3_endgame {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {M R : Subgroup G} {
   have hp' : p.Prime := Fact.out
   have hRp : IsPGroup p R := IsPGroup.of_card hRc
   obtain ⟨hO'M, hMO', hO'cop⟩ := CFSG.LocalAnalysis.RankThreeUC.rankThreePrimeCore_spec p M
-  have hYcop : Nat.Coprime p (Nat.card Y) := gen49e_coprime_card_two hp' hp2 hY2
+  have hYcop : Nat.Coprime p (Nat.card Y) := coprime_card_of_isPGroup_two hp' hp2 hY2
   have hYMle : Y ≤ M := hinv Y ((Nat.Prime.coprime_iff_not_dvd hp').mp hYcop) hRY
   have hYN : Y ≤ normalizer (rankThreePrimeCore p M : Set G) := hYMle.trans hMO'
   have hRN0 : R ≤ normalizer (rankThreePrimeCore p M : Set G) := hRM.trans hMO'

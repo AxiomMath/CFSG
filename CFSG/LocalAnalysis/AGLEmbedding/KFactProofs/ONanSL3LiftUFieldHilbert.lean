@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSL3LiftFieldSemi
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSL3LiftUnitaryAut
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -133,10 +134,10 @@ theorem exists_fixed_isometry (h : UnitaryFieldData p f F) (T : FrobData F)
     rw [coe_glAut, Units.val_mul, GeneralLinearGroup.coe_scalar, Matrix.scalar_apply,
       ← Matrix.smul_eq_mul_diagonal] at this
     exact this
-  obtain ⟨m, hm⟩ := T.exists_unit_smul_fixed Bm (GL_ne_zero (B : GL (Fin 3) F)) c hl
+  obtain ⟨m, hm⟩ := T.exists_unit_smul_fixed Bm (gl_ne_zero (B : GL (Fin 3) F)) c hl
   obtain ⟨i, j, hij⟩ : ∃ i j, Bm i j ≠ 0 := by
     by_contra hcon
-    exact GL_ne_zero (B : GL (Fin 3) F) (by ext i j; by_contra hij; exact hcon ⟨i, j, hij⟩)
+    exact gl_ne_zero (B : GL (Fin 3) F) (by ext i j; by_contra hij; exact hcon ⟨i, j, hij⟩)
   have hmc : T.τ (m : F) * c = m := by
     have h1 := congrFun (congrFun hm i) j
     have h2 := congrFun (congrFun hl i) j
@@ -163,7 +164,7 @@ theorem exists_fixed_isometry (h : UnitaryFieldData p f F) (T : FrobData F)
     rw [h.norm_eq_pow, ← Units.val_pow_eq_pow_val, mul_pow, inv_pow, hu, mul_inv_cancel,
       Units.val_one]
   have hmem : GeneralLinearGroup.scalar (Fin 3) (m * u⁻¹) ∈ unitaryIsom3 h :=
-    scalar_mem_unitaryIsom3 h hnorm
+    ClassicalInvolution.Q3.TL4.MF163.U3.scalar_mem_unitaryIsom3 h hnorm
   refine ⟨⟨GeneralLinearGroup.scalar (Fin 3) (m * u⁻¹), hmem⟩ * B, ?_, ?_⟩
   · rw [map_mul]
     have := suConj_scalar h hnorm

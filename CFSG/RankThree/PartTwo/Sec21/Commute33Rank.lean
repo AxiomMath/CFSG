@@ -9,6 +9,11 @@ public import CFSG.LocalAnalysis.SignalizerFunctor.TwoStageSylowNormalizers
 public import CFSG.RankThree.PartTwo.NotationBlocks
 public import CFSG.RankThree.PartTwo.Sec21.Commute33Tools
 public import CFSG.RankThree.PartTwo.Sec21.Star22
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LocalAnalysis.SectionRank.GroupRankTransport
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -75,7 +80,7 @@ theorem le_three_of_faithful [Finite G] {s : ℕ} [hs : Fact s.Prime] (hs3 : 3 <
       calc (c : G) * ι v = ι v * c * (ι v)⁻¹ * ι v := by rw [h1]
         _ = ι v * c := by group
     have h1 := Sec4.Census.pRank_le_localRank_of_centralizes hs.out (by omega) ht hC
-    rw [← CFSG.RankThree.PartTwo.pRank_congr_mulEquiv hs.out.one_lt
+    rw [← ComponentClassification.UnbalancedLayer.pRank_eq_of_mulEquiv hs.out.one_lt
       (C.equivMapOfInjective D.subtype D.subtype_injective)] at h1
     omega
   have h2x : ∀ x : Additive V, 2 • x = 0 := fun x => by
@@ -102,15 +107,6 @@ theorem eq_one_of_pow_two_pow {N : Subgroup G} [Finite G] (hN : Odd (Nat.card N)
   have h3 : orderOf x = 1 := Nat.eq_one_of_dvd_coprimes hcop h1 h2
   exact orderOf_eq_one_iff.mp h3
 
-theorem mul_comm_of_sq_eq_one {S : Subgroup G} (hS : ∀ x ∈ S, x ^ 2 = 1) {x y : G} (hx : x ∈ S)
-    (hy : y ∈ S) : x * y = y * x := by
-  have hx2 : x * x = 1 := by rw [← sq]; exact hS x hx
-  have hy2 : y * y = 1 := by rw [← sq]; exact hS y hy
-  have hxy2 : (x * y) * (x * y) = 1 := by rw [← sq]; exact hS _ (S.mul_mem hx hy)
-  calc x * y = x * y * ((y * x) * (y * x)) := by rw [← sq, hS _ (S.mul_mem hy hx), mul_one]
-    _ = x * (y * y) * x * (y * x) := by group
-    _ = y * x := by rw [hy2, mul_one, hx2, one_mul]
-
 theorem centralizes_pCore_of_odd [Finite G]
     (hloc : ∀ s : ℕ, s.Prime → 3 < s → localRank s G < 3) {K J EK EJ : Subgroup G}
     [IsSimpleGroup K] [IsSimpleGroup J] (hK : ⁅K, K⁆ = K) (hJ : ⁅J, J⁆ = J)
@@ -133,7 +129,7 @@ theorem centralizes_pCore_of_odd [Finite G]
   have hJN : J ≤ normalizer (N : Set G) := Subgroup.normalizer_commutator_ge_right K J
   have hKW : K ≤ W := hKN.trans (SteinbergBY.normalizer_le_normalizer_inSubgroup_pCore s N)
   have hJW : J ≤ W := hJN.trans (SteinbergBY.normalizer_le_normalizer_inSubgroup_pCore s N)
-  have hNW : N ≤ W := SteinbergBY.le_normalizer_inSubgroup_pCore s N
+  have hNW : N ≤ W := LocalAnalysis.GorensteinLyons.le_normalizer_inSubgroup_pCore s N
   have hNconj : ∀ g ∈ normalizer (N : Set G), ∀ n ∈ N, g * n * g⁻¹ ∈ N := fun g hg n hn =>
     (mem_normalizer_iff.mp hg n).mp hn
   set C : Subgroup G := W ⊓ centralizer (Q : Set G) with hCdef
@@ -158,7 +154,7 @@ theorem centralizes_pCore_of_odd [Finite G]
     SectionRank.Ccomm.odd_critical_exponent_subgroup (p := s) (P := Q) (by omega) hQp
   set D : Subgroup G := D₀.map Q.subtype with hDdef
   have hWD : W ≤ normalizer (D : Set G) :=
-    SignalizerFunctor.Helpers.normalizer_le_normalizer_characteristic Q D₀
+    normalizer_le_normalizer_map_characteristic Q D₀
   set Y : Subgroup G := N ⊔ EJ with hYdef
   have hEJN : EJ ≤ normalizer (N : Set G) := hEJJ.trans hJN
   have hYset : (Y : Set G) = (N : Set G) * (EJ : Set G) :=
@@ -187,7 +183,7 @@ theorem centralizes_pCore_of_odd [Finite G]
       rwa [commutatorElement_inv] at this
     rw [e1]
     exact N.mul_mem (N.mul_mem (N.mul_mem hn hjk) (N.inv_mem hn)) (hcommNK n hn k hk)
-  have hKY : K ≤ normalizer (Y : Set G) := le_normalizer_of_forall_mul_mem fun e he y hy => by
+  have hKY : K ≤ normalizer (Y : Set G) := le_normalizer_of_conj fun e he y hy => by
     obtain ⟨n, hn, j, hj, rfl⟩ := hmemY y hy
     have e1 : e * (n * j) * e⁻¹ = (e * n * e⁻¹) * ⁅e, j⁆ * j := by
       rw [commutatorElement_def]
@@ -267,10 +263,10 @@ theorem centralizes_pCore_of_odd [Finite G]
     exact Subgroup.card_le_of_le hS₀
   have hP'4 : Nat.card P' = 2 ^ 2 := by omega
   have hEK4' : Nat.card EK = 2 ^ 2 := by rw [hEK4]; norm_num
-  obtain ⟨eK⟩ := SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2) (W := EK)
+  obtain ⟨eK⟩ := nonempty_mulEquiv_of_elementary (p := 2) (W := EK)
     (fun a b => hEK.1.is_comm.comm a b) (fun a => Subtype.ext (hEK.2 a a.2)) hEK4'
-  obtain ⟨eP⟩ := SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2) (W := P')
-    (fun a b => Subtype.ext (mul_comm_of_sq_eq_one hP'exp a.2 b.2))
+  obtain ⟨eP⟩ := nonempty_mulEquiv_of_elementary (p := 2) (W := P')
+    (fun a b => Subtype.ext (ComponentClassification.Sol76.Sig.comm_of_sq_eq_one_aux hP'exp a.2 b.2))
     (fun a => Subtype.ext (hP'exp a a.2)) hP'4
   set ιK : Multiplicative (Fin 2 → ZMod 2) →* G := EK.subtype.comp eK.symm.toMonoidHom
   set ιP : Multiplicative (Fin 2 → ZMod 2) →* G := P'.subtype.comp eP.symm.toMonoidHom

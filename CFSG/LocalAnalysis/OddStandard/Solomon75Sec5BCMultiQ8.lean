@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5BCPerm
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5Base
+import CFSG.Mathlib.GroupTheory.Perm.Support
 
 public section
 
@@ -14,26 +15,19 @@ section Q8
 
 variable {n : ℕ}
 
-private theorem bcdQ8_apply_mem_support_iff {τ g : Perm (Fin n)} (hg : g * τ = τ * g)
-    (x : Fin n) : g x ∈ τ.support ↔ x ∈ τ.support := by
-  have h : τ (g x) = g (τ x) := by
-    simpa using (congrArg (fun h : Perm (Fin n) => h x) hg).symm
-  simp only [Equiv.Perm.mem_support, h]
-  exact not_congr g.injective.eq_iff
-
 theorem q8_support_card_eq (hn : n < 16) {τ : Perm (Fin n)} {W : Subgroup (Perm (Fin n))}
     (hτ : τ ≠ 1) (hW8 : Nat.card ↥W = 8) (hWτ : ∀ g ∈ W, g ≠ 1 → τ ∈ zpowers g)
-    (hWc : ∀ g ∈ W, g * τ = τ * g) : τ.support.card = 8 := by
+    (hWc : ∀ g ∈ W, g * τ = τ * g) : τ.supportFinset.card = 8 := by
   have h8 := eight_dvd_card_support hτ hW8 hWτ hWc
-  have hpos : 0 < τ.support.card := by
-    rw [Finset.card_pos, Finset.nonempty_iff_ne_empty, Ne, Equiv.Perm.support_eq_empty_iff]
+  have hpos : 0 < τ.supportFinset.card := by
+    rw [Finset.card_pos, ← Finset.ne_empty_iff_nonempty, Ne, Equiv.Perm.supportFinset_eq_empty_iff]
     exact hτ
-  have hle : τ.support.card ≤ n := by simpa using Finset.card_le_univ τ.support
+  have hle : τ.supportFinset.card ≤ n := by simpa using Finset.card_le_univ τ.supportFinset
   obtain ⟨k, hk⟩ := h8
   omega
 
 theorem eq_of_commute_of_fixCount (hn : n < 16) {τ σ : Perm (Fin n)}
-    {W : Subgroup (Perm (Fin n))} (_hτ2 : τ * τ = 1) (hτW : τ ∈ W) (h8 : τ.support.card = 8)
+    {W : Subgroup (Perm (Fin n))} (_hτ2 : τ * τ = 1) (hτW : τ ∈ W) (h8 : τ.supportFinset.card = 8)
     (hW8 : Nat.card ↥W = 8) (hWτ : ∀ g ∈ W, g ≠ 1 → τ ∈ zpowers g) (hσ2 : σ * σ = 1)
     (hσW : ∀ g ∈ W, g * σ = σ * g) (hfix : fixCount σ = n - 8) : σ = τ := by
   classical
@@ -42,7 +36,7 @@ theorem eq_of_commute_of_fixCount (hn : n < 16) {τ σ : Perm (Fin n)}
     rw [h] at h8
     simp at h8
   have hn8 : 8 ≤ n := by
-    have := Finset.card_le_univ τ.support
+    have := Finset.card_le_univ τ.supportFinset
     simp only [Fintype.card_fin] at this
     omega
   have hWc : ∀ g ∈ W, g * τ = τ * g := by
@@ -52,17 +46,17 @@ theorem eq_of_commute_of_fixCount (hn : n < 16) {τ σ : Perm (Fin n)}
     · obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.1 (hWτ g hg hg1)
       rw [← hj]
       exact ((Commute.refl g).zpow_right j).eq
-  have hfree : ∀ g ∈ W, ∀ p ∈ τ.support, g p = p → g = 1 := by
+  have hfree : ∀ g ∈ W, ∀ p ∈ τ.supportFinset, g p = p → g = 1 := by
     intro g hg p hp hgp
     by_contra hg1
     obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.1 (hWτ g hg hg1)
     have h2 : (g ^ j) p = p := Equiv.Perm.zpow_apply_eq_self_of_apply_eq_self hgp j
     rw [hj] at h2
-    exact (Equiv.Perm.mem_support.1 hp) h2
-  have hreg : ∀ p ∈ τ.support, ∀ q ∈ τ.support, ∃ w ∈ W, w p = q := by
+    exact (Equiv.Perm.mem_supportFinset_iff.1 hp) h2
+  have hreg : ∀ p ∈ τ.supportFinset, ∀ q ∈ τ.supportFinset, ∃ w ∈ W, w p = q := by
     intro p hp q hq
-    let f : W → {x // x ∈ τ.support} := fun g =>
-      ⟨(g : Perm (Fin n)) p, (bcdQ8_apply_mem_support_iff (hWc g g.2) p).2 hp⟩
+    let f : W → {x // x ∈ τ.supportFinset} := fun g =>
+      ⟨(g : Perm (Fin n)) p, (mem_support_iff_of_comm (hWc g g.2) p).2 hp⟩
     have hinj : Function.Injective f := by
       intro a b hab
       have hab' : (a : Perm (Fin n)) p = (b : Perm (Fin n)) p := congrArg Subtype.val hab
@@ -73,14 +67,14 @@ theorem eq_of_commute_of_fixCount (hn : n < 16) {τ σ : Perm (Fin n)}
         W.mul_mem (W.inv_mem b.2) a.2
       have h2 := hfree _ hbW p hp h1
       exact Subtype.ext (inv_mul_eq_one.1 h2).symm
-    have hcard : Nat.card {x // x ∈ τ.support} ≤ Nat.card W := by
+    have hcard : Nat.card {x // x ∈ τ.supportFinset} ≤ Nat.card W := by
       rw [hW8, Nat.card_eq_fintype_card, Fintype.card_coe, h8]
     have hbij : Function.Bijective f := hinj.bijective_of_nat_card_le hcard
     obtain ⟨g, hg⟩ := hbij.2 ⟨q, hq⟩
     exact ⟨g, g.2, congrArg Subtype.val hg⟩
   have hσc : σ * τ = τ * σ := (hσW τ hτW).symm
-  have hσmem : ∀ x, σ x ∈ τ.support ↔ x ∈ τ.support := bcdQ8_apply_mem_support_iff hσc
-  have hne : τ.support.Nonempty := Finset.card_pos.1 (by omega)
+  have hσmem : ∀ x, σ x ∈ τ.supportFinset ↔ x ∈ τ.supportFinset := mem_support_iff_of_comm hσc
+  have hne : τ.supportFinset.Nonempty := Finset.card_pos.1 (by omega)
   obtain ⟨p₀, hp₀⟩ := hne
   obtain ⟨w₀, hw₀W, hw₀⟩ := hreg p₀ hp₀ (σ p₀) ((hσmem p₀).2 hp₀)
   have hσw : ∀ w ∈ W, σ (w p₀) = (w * w₀) p₀ := by
@@ -110,7 +104,7 @@ theorem eq_of_commute_of_fixCount (hn : n < 16) {τ σ : Perm (Fin n)}
   rcases hw₀cases with h1 | h1
   ·
     exfalso
-    have hsub : τ.support ⊆ Finset.univ.filter fun i => σ i = i := by
+    have hsub : τ.supportFinset ⊆ Finset.univ.filter fun i => σ i = i := by
       intro q hq
       obtain ⟨w, hw, rfl⟩ := hreg p₀ hp₀ q hq
       rw [Finset.mem_filter]
@@ -121,33 +115,33 @@ theorem eq_of_commute_of_fixCount (hn : n < 16) {τ σ : Perm (Fin n)}
     rw [h8, ← hfixCount, hfix] at this
     omega
   ·
-    have hστ : ∀ q ∈ τ.support, σ q = τ q := by
+    have hστ : ∀ q ∈ τ.supportFinset, σ q = τ q := by
       intro q hq
       obtain ⟨w, hw, rfl⟩ := hreg p₀ hp₀ q hq
       rw [hσw w hw, h1]
       have := congrArg (fun h : Perm (Fin n) => h p₀) (hWc w hw)
       simpa [Perm.mul_apply] using this
-    have hsub : (Finset.univ.filter fun i => σ i = i) ⊆ τ.supportᶜ := by
+    have hsub : (Finset.univ.filter fun i => σ i = i) ⊆ τ.supportFinsetᶜ := by
       intro x hx
       rw [Finset.mem_filter] at hx
       rw [Finset.mem_compl]
       intro hxs
       have := hστ x hxs
       rw [hx.2] at this
-      exact (Equiv.Perm.mem_support.1 hxs) this.symm
-    have hcard : (τ.supportᶜ).card ≤ (Finset.univ.filter fun i => σ i = i).card := by
+      exact (Equiv.Perm.mem_supportFinset_iff.1 hxs) this.symm
+    have hcard : (τ.supportFinsetᶜ).card ≤ (Finset.univ.filter fun i => σ i = i).card := by
       rw [Finset.card_compl, ← hfixCount, hfix, h8]
       simp
     have heq := Finset.eq_of_subset_of_card_le hsub hcard
     refine Equiv.ext fun x => ?_
-    by_cases hx : x ∈ τ.support
+    by_cases hx : x ∈ τ.supportFinset
     · exact hστ x hx
     · have hx' : x ∈ (Finset.univ.filter fun i => σ i = i) := by
         rw [heq, Finset.mem_compl]
         exact hx
       rw [Finset.mem_filter] at hx'
       rw [hx'.2]
-      exact (Equiv.Perm.notMem_support.1 hx).symm
+      exact (Equiv.Perm.notMem_supportFinset_iff.1 hx).symm
 
 end Q8
 

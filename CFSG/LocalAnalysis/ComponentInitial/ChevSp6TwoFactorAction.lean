@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.ChevSp6TwoFactorModule
 public import CFSG.LocalAnalysis.ComponentInitial.ChevSp6TwoFactorGroup
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
+import CFSG.Shared.Mathlib.FieldTheory.Finite.GaloisField_2
 
 public section
 
@@ -14,10 +18,6 @@ open Module Subgroup CFSG.ProperTwoGeneratedCore.PairedTensor
 open CFSG.LocalAnalysis.ComponentInitial.SteinbergBX.TensorModel
 open CFSG.LocalAnalysis.ComponentInitial.SteinbergBX.TensorModule
 open scoped IsMulCommutative
-
-theorem ofAdd_one_mul_ofAdd_one :
-    Multiplicative.ofAdd (1 : ZMod 2) * Multiplicative.ofAdd 1 = 1 := by
-  decide
 
 section Linear
 
@@ -41,12 +41,6 @@ variable {C : Type*} [Group C] [CFSG.IsElementaryAbelian 2 C]
 
 theorem conjRep_ofMul {H : Type*} [Group H] (κ : H →* MulAut C) (h : H) (c : C) :
     conjRep κ h (Additive.ofMul c) = Additive.ofMul (κ h c) := rfl
-
-theorem finrank_additive [Finite C] {n : ℕ} (hC : Nat.card C = 2 ^ n) :
-    finrank (ZMod 2) (Additive C) = n := by
-  have hp := FiniteField.pow_finrank_eq_natCard 2 (Additive C)
-  rw [show Nat.card (Additive C) = Nat.card C from rfl, hC] at hp
-  exact Nat.pow_right_injective le_rfl hp
 
 end Linear
 
@@ -220,7 +214,7 @@ theorem exists_model_of_two_factor (hC : Nat.card C = 2 ^ 12) (κ : F →* MulAu
       hRtriv r hr, show (q : F) = ((η.symm (η q) : Q) : F) by rw [MulEquiv.symm_apply_apply],
       ← hρapply, hΦρ]
   intro f x
-  rcases mult_two_cases (χ (θ f)) with h | h
+  rcases zmodTwo_cases (χ (θ f)) with h | h
   · have hf : f ∈ D.comap θ := by
       rw [mem_comap, ← hχ]
       exact h
@@ -228,7 +222,7 @@ theorem exists_model_of_two_factor (hC : Nat.card C = 2 ^ 12) (κ : F →* MulAu
     exact hinner r hr q x
   · have hf : f * a ∈ D.comap θ := by
       rw [mem_comap, ← hχ, MonoidHom.mem_ker, map_mul, map_mul, h, hχa]
-      exact ofAdd_one_mul_ofAdd_one
+      exact ofAdd_one_mul_self
     obtain ⟨r, hr, q, hrq⟩ := hRQmul (f * a) hf
     have hfeq : f = r * q * a := by
       rw [← hrq, mul_assoc, ha, mul_one]

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.H13.L32AStRec
 public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.ENatToNat
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -48,13 +49,8 @@ theorem actF_eF (g : Γ) (i : Fin 8) : actF g (eF i) = eF (idxOf (g • vecOf i)
 theorem epsF_add (f f' : Fin 8 → ZMod 2) : epsF (f + f') = epsF f + epsF f' := by
   simp only [epsF, Pi.add_apply, add_smul, Finset.sum_add_distrib]
 
-theorem zmod_two_cases (c : ZMod 2) : c = 0 ∨ c = 1 := by
-  fin_cases c
-  · exact Or.inl rfl
-  · exact Or.inr rfl
-
 theorem smul_zmod_comm (g : Γ) (c : ZMod 2) (v : V3) : g • (c • v) = c • (g • v) := by
-  rcases zmod_two_cases c with rfl | rfl
+  rcases zmod2_cases c with rfl | rfl
   · rw [zero_smul, zero_smul, smul_zero]
   · rw [one_smul, one_smul]
 
@@ -172,7 +168,7 @@ theorem zs_add {M : Type} [AddCommGroup M] (h2 : ∀ m : M, m + m = 0) (c d : ZM
     zs (c + d) m = zs c m + zs d m := by
   have h11 : (1 + 1 : ZMod 2) = 0 := rfl
   have h10 : (1 : ZMod 2) ≠ 0 := by decide
-  rcases zmod_two_cases c with rfl | rfl <;> rcases zmod_two_cases d with rfl | rfl
+  rcases zmod2_cases c with rfl | rfl <;> rcases zmod2_cases d with rfl | rfl
   · simp [zs]
   · simp [zs]
   · simp [zs]
@@ -334,7 +330,7 @@ theorem card_invariant (K : AddSubgroup (Fin 8 → ZMod 2)) (he0 : eF 0 ∈ K)
   classical
   have hsmul : ∀ (c : ZMod 2) (f : Fin 8 → ZMod 2), f ∈ K → c • f ∈ K := by
     intro c f hf
-    rcases zmod_two_cases c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · rw [zero_smul]; exact K.zero_mem
     · rw [one_smul]; exact hf
   have hE : eL ∈ K → ∀ f, f ∈ K ↔ epsF f = 0 := by

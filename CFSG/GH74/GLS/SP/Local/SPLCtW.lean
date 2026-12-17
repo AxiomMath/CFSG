@@ -1,6 +1,18 @@
 module
 
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk412Dih
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_4
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -9,11 +21,6 @@ namespace CFSG.GH74.GLS.SP.Local
 open Subgroup CFSG.GH74.GLS.IVK
 
 namespace CtW
-
-theorem isDihedralOrder_of_mulEquiv {Y Y' : Type} [Group Y] [Group Y'] (e : Y ≃* Y') {m : ℕ}
-    (h : IsDihedralOrder Y m) : IsDihedralOrder Y' m := by
-  obtain ⟨k, hk, h2, ⟨e'⟩⟩ := h
-  exact ⟨k, hk, h2, ⟨e.symm.trans e'⟩⟩
 
 structure Cfg (G : Type) [Group G] (m : ℕ) (T₁ : Subgroup G) (z t : G) : Prop where
   normal : T₁.Normal
@@ -38,33 +45,12 @@ structure Cfg (G : Type) [Group G] (m : ℕ) (T₁ : Subgroup G) (z t : G) : Pro
 
 variable {G G' : Type} [Group G] [Group G']
 
-theorem map_zpowers_equiv (e : G ≃* G') (z : G) :
-    zpowers (e z) = (zpowers z).map e.toMonoidHom :=
-  (MonoidHom.map_zpowers e.toMonoidHom z).symm
-
-theorem map_centralizer_singleton (e : G ≃* G') (z : G) :
-    centralizer ({e z} : Set G') = (centralizer ({z} : Set G)).map e.toMonoidHom := by
-  ext g'
-  constructor
-  · intro h
-    refine ⟨e.symm g', ?_, by simp⟩
-    have h' : g' * e z = e z * g' := mem_centralizer_singleton_iff.mp h
-    have := congrArg e.symm h'
-    show e.symm g' ∈ centralizer ({z} : Set G)
-    rw [mem_centralizer_singleton_iff, commute_iff_eq]
-    simpa using this
-  · rintro ⟨g, hg, rfl⟩
-    have hg' : g * z = z * g := mem_centralizer_singleton_iff.mp hg
-    rw [mem_centralizer_singleton_iff]
-    show e g * e z = e z * e g
-    rw [← map_mul, ← map_mul, hg']
-
 theorem Cfg.map {m : ℕ} {T₁ : Subgroup G} {z t : G} (e : G ≃* G') (h : Cfg G m T₁ z t) :
     Cfg G' m (T₁.map e.toMonoidHom) (e z) (e t) := by
   have hinj : Function.Injective e.toMonoidHom := e.injective
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · exact h.normal.map e.toMonoidHom e.surjective
-  · exact isDihedralOrder_of_mulEquiv (Subgroup.equivMapOfInjective T₁ e.toMonoidHom hinj) h.dih
+  · exact Stage1.Thm3.Sec7.dihOrder_transport (Subgroup.equivMapOfInjective T₁ e.toMonoidHom hinj) h.dih
   · rw [MulEquiv.orderOf_eq]; exact h.hz
   · rw [MulEquiv.orderOf_eq]; exact h.ht
   · rw [Subgroup.mem_center_iff]
@@ -76,23 +62,23 @@ theorem Cfg.map {m : ℕ} {T₁ : Subgroup G} {z t : G} (e : G ≃* G') (h : Cfg
   · rintro _ ⟨a, ha, rfl⟩
     show e z * e a = e a * e z
     rw [← map_mul, ← map_mul, h.hzT₁ a ha]
-  · rw [map_zpowers_equiv, map_zpowers_equiv, ← Subgroup.map_sup,
+  · rw [zpowers_map, zpowers_map, ← Subgroup.map_sup,
       ← Subgroup.map_inf _ _ _ hinj, h.hinfU, Subgroup.map_bot]
-  · rw [map_centralizer_singleton, h.hC, Subgroup.map_sup, Subgroup.map_sup,
-      map_zpowers_equiv, map_zpowers_equiv]
+  · rw [centralizer_map, h.hC, Subgroup.map_sup, Subgroup.map_sup,
+      zpowers_map, zpowers_map]
 
 theorem Concl.map {m : ℕ} {T₁ : Subgroup G} {z : G} (e : G ≃* G') (h : Concl G m T₁ z) :
     Concl G' m (T₁.map e.toMonoidHom) (e z) := by
   have hinj : Function.Injective e.toMonoidHom := e.injective
   obtain ⟨X, y₀, hXn, hzX, hmin, hdih, hcomm, hinf, hcen, hy₀, hgen, hd1, hd2⟩ := h
-  have hzy : zpowers (e y₀) = (zpowers y₀).map e.toMonoidHom := map_zpowers_equiv e y₀
+  have hzy : zpowers (e y₀) = (zpowers y₀).map e.toMonoidHom := zpowers_map e y₀
   refine ⟨X.map e.toMonoidHom, e y₀, hXn.map e.toMonoidHom e.surjective, ⟨z, hzX, rfl⟩, ?_, ?_, ?_, ?_,
     ?_, ?_, ?_, ?_, ?_⟩
   · intro N' hN' hzN'
     have hN : (N'.comap e.toMonoidHom).Normal := hN'.comap _
     have := hmin (N'.comap e.toMonoidHom) hN (by simpa using hzN')
     exact Subgroup.map_le_iff_le_comap.mpr this
-  · exact isDihedralOrder_of_mulEquiv (Subgroup.equivMapOfInjective X e.toMonoidHom hinj) hdih
+  · exact Stage1.Thm3.Sec7.dihOrder_transport (Subgroup.equivMapOfInjective X e.toMonoidHom hinj) hdih
   · rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
     show e a * e b = e b * e a
     rw [← map_mul, ← map_mul, hcomm a ha b hb]
@@ -116,11 +102,11 @@ theorem Concl.map {m : ℕ} {T₁ : Subgroup G} {z : G} (e : G ≃* G') (h : Con
   · have : X.map e.toMonoidHom ⊔ zpowers (e y₀) = (X ⊔ zpowers y₀).map e.toMonoidHom := by
       rw [hzy, Subgroup.map_sup]
     rw [this]
-    exact isDihedralOrder_of_mulEquiv (Subgroup.equivMapOfInjective _ e.toMonoidHom hinj) hd1
+    exact Stage1.Thm3.Sec7.dihOrder_transport (Subgroup.equivMapOfInjective _ e.toMonoidHom hinj) hd1
   · have : T₁.map e.toMonoidHom ⊔ zpowers (e y₀) = (T₁ ⊔ zpowers y₀).map e.toMonoidHom := by
       rw [hzy, Subgroup.map_sup]
     rw [this]
-    exact isDihedralOrder_of_mulEquiv (Subgroup.equivMapOfInjective _ e.toMonoidHom hinj) hd2
+    exact Stage1.Thm3.Sec7.dihOrder_transport (Subgroup.equivMapOfInjective _ e.toMonoidHom hinj) hd2
 
 theorem Concl.of_map {m : ℕ} {T₁ : Subgroup G} {z : G} (e : G ≃* G')
     (h : Concl G' m (T₁.map e.toMonoidHom) (e z)) : Concl G m T₁ z := by
@@ -132,11 +118,6 @@ theorem Concl.of_map {m : ℕ} {T₁ : Subgroup G} {z : G} (e : G ≃* G')
   have e2 : e.symm (e z) = z := by simp
   rw [e1, e2] at h2
   exact h2
-
-theorem card_of_isDihedralOrder {Y : Type} [Group Y] {m : ℕ} (h : IsDihedralOrder Y m) :
-    Nat.card Y = m := by
-  obtain ⟨k, hk, -, ⟨e⟩⟩ := h
-  rw [Nat.card_congr e.toEquiv, DihedralGroup.nat_card, hk]
 
 section Model
 
@@ -150,9 +131,6 @@ open DihedralGroup
 
 theorem z2_aux (u v : ZMod 2) : u - v = v + u := by
   revert u v; decide
-
-theorem z2_neg (x : ZMod 2) : -x = x := by
-  revert x; decide
 
 variable {k : ℕ}
 
@@ -168,7 +146,7 @@ theorem par_one : par k (1 : DihedralGroup (2 * k)) = 0 := by
 
 theorem par_inv (x : DihedralGroup (2 * k)) : par k x⁻¹ = par k x := by
   rcases x with a | a
-  · simp only [par, inv_r]; rw [map_neg]; exact z2_neg _
+  · simp only [par, inv_r]; rw [map_neg]; exact neg_zmod2 _
   · simp only [par, inv_sr]
 
 @[expose] def Bsub (k : ℕ) : Subgroup (DihedralGroup (2 * k)) where
@@ -252,15 +230,6 @@ theorem zm_nat_ne_zero {m : ℕ} (hm : 0 < m) (hmk : m < 2 * k) : ((m : ℕ) : Z
   rw [ZMod.natCast_eq_zero_iff] at h
   exact absurd (Nat.le_of_dvd hm h) (by omega)
 
-theorem zm_k_ne_zero : (k : ZMod (2 * k)) ≠ 0 :=
-  zm_nat_ne_zero (Nat.pos_of_ne_zero (NeZero.ne k)) (by have := Nat.pos_of_ne_zero (NeZero.ne k); omega)
-
-omit [NeZero k] in
-theorem zm_k_add_k : (k : ZMod (2 * k)) + k = 0 := by
-  have : (k : ZMod (2 * k)) + k = ((2 * k : ℕ) : ZMod (2 * k)) := by push_cast; ring
-  rw [this]
-  exact ZMod.natCast_self (2 * k)
-
 omit [NeZero k] in
 theorem zm_four_ne_zero (hk : 3 ≤ k) : (4 : ZMod (2 * k)) ≠ 0 := by
   have := zm_nat_ne_zero (k := k) (m := 4) (by norm_num) (by omega)
@@ -310,16 +279,16 @@ variable [NeZero k]
 omit [NeZero k] in
 theorem cc_mul_cc : cc k * cc k = 1 := by
   simp only [cc, r_mul_r, one_def]
-  rw [zm_k_add_k]
+  rw [n_add_n]
 
 theorem cc_ne_one : cc k ≠ 1 := by
   intro h
   simp only [cc, one_def, r.injEq] at h
-  exact zm_k_ne_zero h
+  exact n_ne_zero h
 
 omit [NeZero k] in
 theorem cc_central (x : DihedralGroup (2 * k)) : x * cc k = cc k * x := by
-  have hk2 : (k : ZMod (2 * k)) = -(k : ZMod (2 * k)) := eq_neg_of_add_eq_zero_left zm_k_add_k
+  have hk2 : (k : ZMod (2 * k)) = -(k : ZMod (2 * k)) := eq_neg_of_add_eq_zero_left n_add_n
   rcases x with a | a
   · simp only [cc, r_mul_r, add_comm]
   · simp only [cc, sr_mul_r, r_mul_sr]
@@ -383,9 +352,6 @@ end DihFacts
 section Normalize
 
 variable [NeZero k]
-
-theorem z2_cases (u : ZMod 2) : u = 0 ∨ u = 1 := by
-  revert u; decide
 
 theorem pz_eq_one_iff (a : ZMod (2 * k)) : pz k a = 1 → ∃ b : ZMod (2 * k), a = 1 + 2 * b := by
   intro h
@@ -473,7 +439,7 @@ theorem eq_Bsub_of (P : Subgroup (DihedralGroup (2 * k)))
   have L6 : ∀ x ∈ P, par k x = 0 := by
     intro x hx
     rcases x with a | a
-    · rcases z2_cases (pz k a) with h | h
+    · rcases zmod2_cases (pz k a) with h | h
       · exact h
       · exfalso
         obtain ⟨b, rfl⟩ := pz_eq_one_iff a h
@@ -482,7 +448,7 @@ theorem eq_Bsub_of (P : Subgroup (DihedralGroup (2 * k)))
           rw [inv_r, r_mul_r]; congr 1; ring
         rw [this]
         exact P.mul_mem hx (P.inv_mem (r_two_mul_mem L1 b))
-    · rcases z2_cases (pz k a) with h | h
+    · rcases zmod2_cases (pz k a) with h | h
       · exact h
       · exfalso
         obtain ⟨b, rfl⟩ := pz_eq_one_iff a h
@@ -579,49 +545,6 @@ open scoped Pointwise
 
 variable {T : Type} [Group T]
 
-theorem sr_ne_one {n : ℕ} (a : ZMod n) : (sr a : DihedralGroup n) ≠ 1 := by
-  intro h
-  rw [one_def] at h
-  cases h
-
-theorem sr_mul_self_eq_one {n : ℕ} (a : ZMod n) : (sr a : DihedralGroup n) * sr a = 1 := by
-  rw [sr_mul_sr, sub_self, one_def]
-
-theorem zpow_invol {y : T} (hy2 : y * y = 1) (i : ℤ) : y ^ i = 1 ∨ y ^ i = y := by
-  have hinv : y⁻¹ = y := inv_eq_of_mul_eq_one_right hy2
-  induction i using Int.induction_on with
-  | zero => left; simp
-  | succ n ih =>
-    rcases ih with h | h
-    · right; rw [zpow_add_one, h, one_mul]
-    · left; rw [zpow_add_one, h, hy2]
-  | pred n ih =>
-    rcases ih with h | h
-    · right; rw [zpow_sub_one, h, one_mul, hinv]
-    · left; rw [zpow_sub_one, h, hinv, hy2]
-
-theorem mem_sup_zpowers_iff {B : Subgroup T} {y : T} (hy2 : y * y = 1)
-    (hy : ∀ a ∈ B, y * a * y⁻¹ ∈ B) {g : T} (hg : g ∈ B ⊔ zpowers y) :
-    g ∈ B ∨ ∃ b ∈ B, g = b * y := by
-  have hinv : y⁻¹ = y := inv_eq_of_mul_eq_one_right hy2
-  have hnorm : zpowers y ≤ normalizer (B : Set T) := by
-    rw [zpowers_le, mem_normalizer_iff]
-    intro h
-    refine ⟨fun hh => hy h hh, fun hh => ?_⟩
-    have h1 := hy _ hh
-    have e : y * (y * h * y⁻¹) * y⁻¹ = h := by
-      rw [hinv]
-      calc y * (y * h * y) * y = (y * y) * h * (y * y) := by group
-        _ = h := by rw [hy2]; group
-    rwa [e] at h1
-  have h2 := coe_mul_of_right_le_normalizer_left B (zpowers y) hnorm
-  have hg' : g ∈ ((B : Set T) * (zpowers y : Set T)) := by rw [← h2]; exact hg
-  obtain ⟨b, hb, y', hy', rfl⟩ := Set.mem_mul.mp hg'
-  obtain ⟨i, rfl⟩ := mem_zpowers_iff.mp hy'
-  rcases zpow_invol hy2 i with h | h
-  · left; rw [h, mul_one]; exact hb
-  · right; exact ⟨b, hb, by rw [h]⟩
-
 theorem y_not_mem {B : Subgroup T} {y : T} {k : ℕ} [NeZero k]
     (hB : IsDihedralOrder ↥B (2 * k)) (hBy : IsDihedralOrder ↥(B ⊔ zpowers y) (2 * (2 * k))) :
     y ∉ B := by
@@ -637,13 +560,13 @@ theorem exists_norm_iso {B : Subgroup T} {y : T} {k : ℕ} [NeZero k] (hke : 2 �
     (hy2 : y * y = 1) (hy : ∀ a ∈ B, y * a * y⁻¹ ∈ B)
     (hB : IsDihedralOrder ↥B (2 * k)) (hBy : IsDihedralOrder ↥(B ⊔ zpowers y) (2 * (2 * k))) :
     ∃ φ : ↥(B ⊔ zpowers y) ≃* DihedralGroup (2 * k),
-      φ ⟨y, mem_sup_right (mem_zpowers y)⟩ = sr 1 ∧
+      φ ⟨y, Subgroup.mem_sup_right (mem_zpowers y)⟩ = sr 1 ∧
       ∀ g : ↥(B ⊔ zpowers y), (g : T) ∈ B ↔ par k (φ g) = 0 := by
   have hyB : y ∉ B := y_not_mem hB hBy
   obtain ⟨k', hk', -, ⟨φ0⟩⟩ := hBy
   have hk'2 : k' = 2 * k := by omega
   subst hk'2
-  let ŷ : ↥(B ⊔ zpowers y) := ⟨y, mem_sup_right (mem_zpowers y)⟩
+  let ŷ : ↥(B ⊔ zpowers y) := ⟨y, Subgroup.mem_sup_right (mem_zpowers y)⟩
   let P : Subgroup ↥(B ⊔ zpowers y) := B.subgroupOf (B ⊔ zpowers y)
   have hmemP : ∀ g : ↥(B ⊔ zpowers y), g ∈ P ↔ (g : T) ∈ B := fun g => mem_subgroupOf
   have hk2 : 2 ≤ k := by
@@ -659,10 +582,10 @@ theorem exists_norm_iso {B : Subgroup T} {y : T} {k : ℕ} [NeZero k] (hke : 2 �
     rw [hmemP]; exact hyB
   have h4 : ∀ g : ↥(B ⊔ zpowers y), g ∈ P ∨ ∃ p ∈ P, g = p * ŷ := by
     intro g
-    rcases mem_sup_zpowers_iff hy2 hy g.2 with hg | ⟨b, hb, hgb⟩
+    rcases gens_mem_sup hy2 hy g.2 with hg | ⟨b, hb, hgb⟩
     · left; rw [hmemP]; exact hg
     · right
-      refine ⟨⟨b, mem_sup_left hb⟩, (hmemP _).mpr hb, Subtype.ext hgb⟩
+      refine ⟨⟨b, Subgroup.mem_sup_left hb⟩, (hmemP _).mpr hb, Subtype.ext hgb⟩
   have h5 : ∃ u ∈ P, ∃ v ∈ P, u ≠ v ∧ u ≠ 1 ∧ v ≠ 1 ∧ u * u = 1 ∧ v * v = 1 := by
     obtain ⟨k₀, hk₀, -, ⟨ψ⟩⟩ := hB
     have hk₀' : k₀ = k := by omega
@@ -681,12 +604,12 @@ theorem exists_norm_iso {B : Subgroup T} {y : T} {k : ℕ} [NeZero k] (hke : 2 �
     · intro h; exact hne (ψ.symm.injective (hι h))
     · intro h
       have : ψ.symm (sr 0) = 1 := hι (by rw [h, map_one])
-      exact sr_ne_one _ (ψ.symm.injective (this.trans ψ.symm.map_one.symm))
+      exact CFSG.sr_ne_one _ (ψ.symm.injective (this.trans ψ.symm.map_one.symm))
     · intro h
       have : ψ.symm (sr 1) = 1 := hι (by rw [h, map_one])
-      exact sr_ne_one _ (ψ.symm.injective (this.trans ψ.symm.map_one.symm))
-    · rw [← map_mul, ← map_mul, sr_mul_self_eq_one, map_one, map_one]
-    · rw [← map_mul, ← map_mul, sr_mul_self_eq_one, map_one, map_one]
+      exact CFSG.sr_ne_one _ (ψ.symm.injective (this.trans ψ.symm.map_one.symm))
+    · rw [← map_mul, ← map_mul, DihedralGroup.sr_mul_self, map_one, map_one]
+    · rw [← map_mul, ← map_mul, DihedralGroup.sr_mul_self, map_one, map_one]
   obtain ⟨φ', hφ'y, hφ'⟩ := normalize hke φ0 P ŷ h1 h2 h3 h4 h5
   exact ⟨φ', hφ'y, fun g => (hmemP g).symm.trans (hφ' g)⟩
 
@@ -850,8 +773,8 @@ theorem exists_equiv_Wsub (hke : 2 ∣ k)
     have : g ∈ B₁ ⊓ B₂ := ⟨(hθ₂k g).mp h2, (hθ₁k g).mp h1⟩
     rw [hinf] at this
     exact this
-  have hyG₁ : y ∈ B₁ ⊔ zpowers y := mem_sup_right (mem_zpowers y)
-  have hyG₂ : y ∈ B₂ ⊔ zpowers y := mem_sup_right (mem_zpowers y)
+  have hyG₁ : y ∈ B₁ ⊔ zpowers y := Subgroup.mem_sup_right (mem_zpowers y)
+  have hyG₂ : y ∈ B₂ ⊔ zpowers y := Subgroup.mem_sup_right (mem_zpowers y)
   have hθy₁ : θ₁ y = sr 1 := by
     have := hθ₁ ⟨y, hyG₁⟩
     rw [hφ₁y] at this
@@ -882,16 +805,16 @@ theorem exists_equiv_Wsub (hke : 2 ∣ k)
       refine sup_le (sup_le ?_ ?_) ?_
       · intro g hg
         change par k (θ₁ g) = par k (θ₂ g)
-        have e1 : θ₁ g = φ₁ ⟨g, mem_sup_left hg⟩ := hθ₁ ⟨g, mem_sup_left hg⟩
+        have e1 : θ₁ g = φ₁ ⟨g, Subgroup.mem_sup_left hg⟩ := hθ₁ ⟨g, Subgroup.mem_sup_left hg⟩
         have e2 : θ₂ g = 1 := (hθ₂k g).mpr hg
         rw [e1, e2, par_one]
-        exact (hφ₁ ⟨g, mem_sup_left hg⟩).mp hg
+        exact (hφ₁ ⟨g, Subgroup.mem_sup_left hg⟩).mp hg
       · intro g hg
         change par k (θ₁ g) = par k (θ₂ g)
-        have e1 : θ₂ g = φ₂ ⟨g, mem_sup_left hg⟩ := hθ₂ ⟨g, mem_sup_left hg⟩
+        have e1 : θ₂ g = φ₂ ⟨g, Subgroup.mem_sup_left hg⟩ := hθ₂ ⟨g, Subgroup.mem_sup_left hg⟩
         have e2 : θ₁ g = 1 := (hθ₁k g).mpr hg
         rw [e1, e2, par_one]
-        exact ((hφ₂ ⟨g, mem_sup_left hg⟩).mp hg).symm
+        exact ((hφ₂ ⟨g, Subgroup.mem_sup_left hg⟩).mp hg).symm
       · rw [zpowers_le]
         change par k (θ₁ y) = par k (θ₂ y)
         rw [hθy₁, hθy₂]
@@ -928,7 +851,7 @@ theorem exists_equiv_Wsub (hke : 2 ∣ k)
     have hsg : par k (sr (1 : ZMod (2 * k))) = 1 := by
       show pz k 1 = 1
       exact pz_one
-    rcases z2_cases (par k a) with h0 | h1
+    rcases zmod2_cases (par k a) with h0 | h1
     · obtain ⟨g₁, hg₁⟩ := hB1elt a h0
       obtain ⟨g₂, hg₂⟩ := hB2elt b (hab' ▸ h0)
       refine ⟨g₁ * g₂, ?_⟩
@@ -1038,9 +961,6 @@ section Card
 
 variable [NeZero k]
 
-theorem z2_add_eq_zero_iff (u v : ZMod 2) : u + v = 0 ↔ u = v := by
-  revert u v; decide
-
 @[expose] def chiW (k : ℕ) :
     DihedralGroup (2 * k) × DihedralGroup (2 * k) →* Multiplicative (ZMod 2) where
   toFun p := Multiplicative.ofAdd (par k p.1 + par k p.2)
@@ -1059,13 +979,13 @@ theorem ker_chiW : (chiW k).ker = Wsub k := by
   ext p
   rw [MonoidHom.mem_ker]
   show Multiplicative.ofAdd (par k p.1 + par k p.2) = 1 ↔ par k p.1 = par k p.2
-  rw [← z2_add_eq_zero_iff]
+  rw [← mixedParity_zero_iff]
   exact ⟨fun h => h, fun h => h⟩
 
 omit [NeZero k] in
 theorem chiW_surjective : Function.Surjective (chiW k) := by
   intro m
-  rcases z2_cases (Multiplicative.toAdd m) with h | h
+  rcases zmod2_cases (Multiplicative.toAdd m) with h | h
   · refine ⟨1, ?_⟩
     have : m = 1 := by
       apply Multiplicative.toAdd.injective
@@ -1124,16 +1044,16 @@ theorem Cfg.infU (h : Cfg G m T₁ z t) : zpowers z ⊓ zpowers t = ⊥ := by
   rintro x ⟨hxz, hxt⟩
   obtain ⟨i, rfl⟩ := mem_zpowers_iff.mp hxz
   obtain ⟨j, hj⟩ := mem_zpowers_iff.mp hxt
-  rcases zpow_invol h.zz i with h1 | h1
+  rcases zpow_eq_one_or_eq h.zz i with h1 | h1
   · rw [h1]; exact one_mem _
   · exfalso
     rw [h1] at hj
-    rcases zpow_invol h.tt j with h2 | h2
+    rcases zpow_eq_one_or_eq h.tt j with h2 | h2
     · rw [h2] at hj; exact h.z_ne_one hj.symm
     · rw [h2] at hj; exact h.hzt hj.symm
 
 theorem Cfg.card_U (h : Cfg G m T₁ z t) : Nat.card ↥(zpowers z ⊔ zpowers t) = 4 := by
-  rw [CFSG.GH74.GLS.IVK.Proofs2.card_sup_eq_mul h.commU h.infU, Nat.card_zpowers, Nat.card_zpowers, h.hz, h.ht]
+  rw [card_sup_eq_mul h.commU h.infU, Nat.card_zpowers, Nat.card_zpowers, h.hz, h.ht]
 
 theorem Cfg.commUT (h : Cfg G m T₁ z t) :
     ∀ a ∈ zpowers z ⊔ zpowers t, ∀ b ∈ T₁, a * b = b * a := by
@@ -1150,30 +1070,13 @@ theorem Cfg.commUT (h : Cfg G m T₁ z t) :
   exact ((mem_centralizer_iff.mp (h3 ha)) b hb).symm
 
 theorem Cfg.card_C (h : Cfg G m T₁ z t) : Nat.card ↥(centralizer ({z} : Set G)) = 4 * m := by
-  rw [h.hC, CFSG.GH74.GLS.IVK.Proofs2.card_sup_eq_mul h.commUT h.hinfU, h.card_U, card_of_isDihedralOrder h.dih]
+  rw [h.hC, card_sup_eq_mul h.commUT h.hinfU, h.card_U, card_of_isDihedralOrder h.dih]
 
 end CfgLemmas
 
 section Classify
 
 variable [NeZero k]
-
-theorem dihedral_noncomm {n : ℕ} (hn : 3 ≤ n) : (r 1 : DihedralGroup n) * sr 0 ≠ sr 0 * r 1 := by
-  intro h
-  rw [r_mul_sr, sr_mul_r] at h
-  have h1 : (0 : ZMod n) - 1 = 0 + 1 := sr.inj h
-  have h2 : (2 : ZMod n) = 0 := by linear_combination -h1
-  have h3 : ((2 : ℕ) : ZMod n) = 0 := by exact_mod_cast h2
-  have h4 := (ZMod.natCast_eq_zero_iff 2 n).mp h3
-  have := Nat.le_of_dvd (by norm_num) h4
-  omega
-
-theorem comm_of_sq_one {G : Type} [Group G] {x y : G} (hx : x * x = 1) (hy : y * y = 1)
-    (hxy : x * y * (x * y) = 1) : x * y = y * x := by
-  have h1 : (x * y)⁻¹ = x * y := inv_eq_of_mul_eq_one_right hxy
-  have h2 : (x * y)⁻¹ = y⁻¹ * x⁻¹ := mul_inv_rev x y
-  rw [inv_eq_of_mul_eq_one_right hx, inv_eq_of_mul_eq_one_right hy, h1] at h2
-  exact h2
 
 omit [NeZero k] in
 theorem sq_one_of_comm_sr (x : DihedralGroup (2 * k)) (a : ZMod (2 * k))
@@ -1186,7 +1089,7 @@ theorem sq_one_of_comm_sr (x : DihedralGroup (2 * k)) (a : ZMod (2 * k))
     congr 1
     rw [← two_mul]
     exact h2
-  · exact sr_mul_self_eq_one b
+  · exact DihedralGroup.sr_mul_self b
 
 omit [NeZero k] in
 theorem cc_or_one_comm (x : DihedralGroup (2 * k)) (hx : x = 1 ∨ x = cc k)
@@ -1231,12 +1134,12 @@ theorem classify_z (hke : 2 ∣ k) (hk : 3 ≤ k) {T₁ : Subgroup ↥(Wsub k)} 
       intro g hg g' hg'
       apply Subtype.ext
       apply Prod.ext
-      · exact comm_of_sq_one (hsq g hg).1 (hsq g' hg').1 (hsq (g * g') (T₁.mul_mem hg hg')).1
-      · exact comm_of_sq_one (hsq g hg).2 (hsq g' hg').2 (hsq (g * g') (T₁.mul_mem hg hg')).2
+      · exact comm_of_mul_self_eq_one (hsq g hg).1 (hsq g' hg').1 (hsq (g * g') (T₁.mul_mem hg hg')).1
+      · exact comm_of_mul_self_eq_one (hsq g hg).2 (hsq g' hg').2 (hsq (g * g') (T₁.mul_mem hg hg')).2
     obtain ⟨k', hk', -, ⟨φ⟩⟩ := h.dih
     have hk'k : k' = k := by omega
     subst hk'k
-    apply dihedral_noncomm hk
+    apply dihedral_not_commute hk
     have := hcomm (φ.symm (r 1)).1 (φ.symm (r 1)).2 (φ.symm (sr 0)).1 (φ.symm (sr 0)).2
     have h2 : φ.symm (r 1) * φ.symm (sr 0) = φ.symm (sr 0) * φ.symm (r 1) := Subtype.ext this
     rw [← map_mul, ← map_mul] at h2
@@ -1322,7 +1225,7 @@ theorem closure_eq_Bsub : Subgroup.closure ({r (2 : ZMod (2 * k)), sr 0} : Set (
 
 theorem Bsub_equiv (hk : 2 ≤ k) : Nonempty (↥(Bsub k) ≃* DihedralGroup k) := by
   have h1 : (sr (0 : ZMod (2 * k)) : DihedralGroup (2 * k)) ^ 2 = 1 := by
-    rw [pow_two]; exact sr_mul_self_eq_one 0
+    rw [pow_two]; exact DihedralGroup.sr_mul_self 0
   have h2 : (sr (0 : ZMod (2 * k)) : DihedralGroup (2 * k)) * r 2 * (sr 0)⁻¹ = (r 2)⁻¹ := by
     rw [inv_sr, inv_r, sr_mul_r, sr_mul_sr, zero_add]
     congr 1
@@ -1399,28 +1302,28 @@ theorem dihedral_of_proj {G : Type} [Group G] (N : Subgroup G) (y₀ : G) (hy2 :
     rw [injective_iff_map_eq_one]
     intro g hg
     have hg' : p g.1 = 1 := hg
-    rcases mem_sup_zpowers_iff hy2 hy g.2 with h1 | ⟨b, hb, hgb⟩
+    rcases gens_mem_sup hy2 hy g.2 with h1 | ⟨b, hb, hgb⟩
     · exact Subtype.ext (hinj _ h1 hg')
     · exfalso
       rw [hgb, map_mul, hpy] at hg'
       have hpb : p b = sr 1 := by
         have h3 : p b * sr 1 * sr 1 = 1 * sr 1 := by rw [hg']
-        rw [mul_assoc, sr_mul_self_eq_one, mul_one, one_mul] at h3
+        rw [mul_assoc, DihedralGroup.sr_mul_self, mul_one, one_mul] at h3
         exact h3
       have := hpar b hb
       rw [hpb, hsg] at this
       exact one_ne_zero this
   have hf_surj : Function.Surjective f := by
     intro d
-    rcases z2_cases (par k d) with h0 | h1
+    rcases zmod2_cases (par k d) with h0 | h1
     · obtain ⟨a, ha, hpa⟩ := hsurj d h0
-      exact ⟨⟨a, mem_sup_left ha⟩, hpa⟩
+      exact ⟨⟨a, Subgroup.mem_sup_left ha⟩, hpa⟩
     · have hd' : par k (d * (sr (1 : ZMod (2 * k)))⁻¹) = 0 := by
         rw [par_mul, par_inv, h1, hsg]; decide
       obtain ⟨a, ha, hpa⟩ := hsurj _ hd'
-      refine ⟨⟨a * y₀, Subgroup.mul_mem _ (mem_sup_left ha) (mem_sup_right (mem_zpowers y₀))⟩, ?_⟩
+      refine ⟨⟨a * y₀, Subgroup.mul_mem _ (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right (mem_zpowers y₀))⟩, ?_⟩
       show p (a * y₀) = d
-      rw [map_mul, hpa, hpy, inv_sr, mul_assoc, sr_mul_self_eq_one, mul_one]
+      rw [map_mul, hpa, hpy, inv_sr, mul_assoc, DihedralGroup.sr_mul_self, mul_one]
   have hk2 : 2 ≤ 2 * k := by have := NeZero.ne k; omega
   exact ⟨2 * k, rfl, hk2, ⟨MulEquiv.ofBijective f ⟨hf_inj, hf_surj⟩⟩⟩
 
@@ -1443,7 +1346,7 @@ theorem Xs_normal : (Xs k).Normal := MonoidHom.normal_ker _
 
 omit [NeZero k] in
 theorem y0_mul_self : y0 k * y0 k = 1 :=
-  Subtype.ext (Prod.ext (sr_mul_self_eq_one 1) (sr_mul_self_eq_one 1))
+  Subtype.ext (Prod.ext (DihedralGroup.sr_mul_self 1) (DihedralGroup.sr_mul_self 1))
 
 theorem Xs_le_normal {z : ↥(Wsub k)} {a : ZMod (2 * k)} (ha : pz k a = 0) (hz : z.1 = (sr a, 1))
     (N : Subgroup ↥(Wsub k)) (hN : N.Normal) (hzN : z ∈ N) : Xs k ≤ N := by
@@ -1771,7 +1674,7 @@ theorem std_concl (S : StdCfg k T₁ z t a) : Concl ↥(Wsub k) (2 * k) T₁ z :
       have hw' : w = (w * g⁻¹) * g := by group
       rw [hw']
       exact Subgroup.mul_mem_sup h1 hg
-    rcases z2_cases (par k w.1.1) with h0 | h1
+    rcases zmod2_cases (par k w.1.1) with h0 | h1
     · exact Subgroup.mem_sup_left (key w h0)
     · have h2 : par k (w * y0 k).1.1 = 0 := by
         show par k (w.1.1 * sr 1) = 0
@@ -1978,7 +1881,7 @@ theorem klein_four (N : Subgroup W2) (u v : W2) (hNS : N ≤ Ssub2) (hu : u ∈ 
   have h3 : v ∉ zpowers u := by
     intro h
     obtain ⟨i, hi⟩ := mem_zpowers_iff.mp h
-    rcases zpow_invol huu i with h4 | h4
+    rcases zpow_eq_one_or_eq huu i with h4 | h4
     · rw [h4] at hi; exact hv1 hi.symm
     · rw [h4] at hi; exact huv hi
   have hord : orderOf u = 2 := orderOf_eq_prime (by rw [pow_two]; exact huu) hu1
@@ -2075,8 +1978,8 @@ theorem klein_dihedral (N : Subgroup W2) (τ : W2) (hτN : τ ∈ N) (hNS : N �
     · rw [Subgroup.closure_le]
       intro g hg
       rcases hg with rfl | hg
-      · exact mul_mem (mem_sup_left hτN) (mem_sup_right (mem_zpowers _))
-      · rw [Set.mem_singleton_iff] at hg; rw [hg]; exact mem_sup_right (mem_zpowers _)
+      · exact mul_mem (Subgroup.mem_sup_left hτN) (Subgroup.mem_sup_right (mem_zpowers _))
+      · rw [Set.mem_singleton_iff] at hg; rw [hg]; exact Subgroup.mem_sup_right (mem_zpowers _)
     · apply sup_le
       · intro g hg
         have hτc : τ ∈ Subgroup.closure ({τ * y0 2, y0 2} : Set W2) := by
@@ -2205,14 +2108,14 @@ theorem model_concl3 {T₁ : Subgroup W2} {z t : W2} (h : Cfg W2 (2 * 2) T₁ z 
     intro hz
     have h1 : z ∈ T₁ := (hKl z).mpr hz
     have h2 : z ∈ (zpowers z ⊔ zpowers t) ⊓ T₁ :=
-      ⟨mem_sup_left (mem_zpowers z), h1⟩
+      ⟨Subgroup.mem_sup_left (mem_zpowers z), h1⟩
     rw [h.hinfU] at h2
     exact h.z_ne_one (Subgroup.mem_bot.mp h2)
   have htK : t ∉ Kl a b := by
     intro ht
     have h1 : t ∈ T₁ := (hKl t).mpr ht
     have h2 : t ∈ (zpowers z ⊔ zpowers t) ⊓ T₁ :=
-      ⟨mem_sup_right (mem_zpowers t), h1⟩
+      ⟨Subgroup.mem_sup_right (mem_zpowers t), h1⟩
     rw [h.hinfU] at h2
     have h3 : t = 1 := Subgroup.mem_bot.mp h2
     have := h.ht
@@ -2222,7 +2125,7 @@ theorem model_concl3 {T₁ : Subgroup W2} {z t : W2} (h : Cfg W2 (2 * 2) T₁ z 
     intro hzt
     have h1 : z * t ∈ T₁ := (hKl _).mpr hzt
     have h2 : z * t ∈ (zpowers z ⊔ zpowers t) ⊓ T₁ :=
-      ⟨mul_mem (mem_sup_left (mem_zpowers z)) (mem_sup_right (mem_zpowers t)), h1⟩
+      ⟨mul_mem (Subgroup.mem_sup_left (mem_zpowers z)) (Subgroup.mem_sup_right (mem_zpowers t)), h1⟩
     rw [h.hinfU] at h2
     have h3 : z * t = 1 := Subgroup.mem_bot.mp h2
     apply h.hzt
@@ -2262,7 +2165,7 @@ theorem model_concl3 {T₁ : Subgroup W2} {z t : W2} (h : Cfg W2 (2 * 2) T₁ z 
   have hSeq : X ⊔ T₁ = Ssub2 := by
     apply Subgroup.eq_of_le_of_card_ge
     · exact sup_le (fun g hg => hXS g hg) hT₁S
-    · rw [dS_card, CFSG.GH74.GLS.IVK.Proofs2.card_sup_eq_mul hXT hXinf,
+    · rw [dS_card, card_sup_eq_mul hXT hXinf,
         card_of_isDihedralOrder hXdih, card_of_isDihedralOrder h.dih]
   have hτT_of : ∀ τ ∈ [a, b, a * b], τ ∈ T₁ := by
     intro τ hτ
@@ -2275,7 +2178,7 @@ theorem model_concl3 {T₁ : Subgroup W2} {z t : W2} (h : Cfg W2 (2 * 2) T₁ z 
     intro c hc
     by_contra hcS
     have hc1 : par 2 c.1.1 = 1 := by
-      rcases z2_cases (par 2 c.1.1) with h0 | h1
+      rcases zmod2_cases (par 2 c.1.1) with h0 | h1
       · exact absurd h0 hcS
       · exact h1
     have hs : par 2 (c * y0 2).1.1 = 0 := dS_mul_y c hc1
@@ -2310,8 +2213,8 @@ theorem model_concl3 {T₁ : Subgroup W2} {z t : W2} (h : Cfg W2 (2 * 2) T₁ z 
   have hgen : X ⊔ T₁ ⊔ zpowers (y0 2) = ⊤ := by
     rw [hSeq, eq_top_iff]
     intro w _
-    rcases z2_cases (par 2 w.1.1) with h0 | h1
-    · exact mem_sup_left h0
+    rcases zmod2_cases (par 2 w.1.1) with h0 | h1
+    · exact Subgroup.mem_sup_left h0
     · have h2 : w * y0 2 ∈ Ssub2 := dS_mul_y w h1
       have h3 : (w * y0 2) * y0 2 ∈ Ssub2 ⊔ zpowers (y0 2) :=
         mul_mem_sup h2 (mem_zpowers _)

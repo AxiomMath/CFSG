@@ -48,12 +48,12 @@ theorem eigen_step {M : Matrix (Fin n) (Fin n) F} {s : F} (hM : M * M = (s * s) 
     have : M - s • 1 = 0 := by
       ext i j
       have h : Pi.single j 1 ∈ LinearMap.ker (toLin' (M - s • 1)) := htop ▸ Submodule.mem_top
-      rw [LinearMap.mem_ker, toLin'_apply] at h
+      rw [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at h
       have := congrFun h i
       simpa [mulVec_single] using this
     exact sub_eq_zero.mp this
   · intro N hN w hw
-    rw [LinearMap.mem_ker, toLin'_apply] at hw ⊢
+    rw [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at hw ⊢
     have h1 : (M - s • 1) * N = N * (M - s • 1) := by
       rw [sub_mul, mul_sub, ← hN, smul_mul_assoc, one_mul, mul_smul_comm, mul_one]
     rw [mulVec_mulVec, h1, ← mulVec_mulVec, hw, mulVec_zero]

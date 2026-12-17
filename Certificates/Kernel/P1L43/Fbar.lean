@@ -4,6 +4,7 @@ public import Certificates.Kernel.P1L43.Model
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4P1FbarRows
 import Init.Data.Nat.Fold
 import Init.Data.Range.Basic
+import CFSG.Mathlib.Data.Set.Defs
 
 set_option maxRecDepth 400000
 
@@ -41,7 +42,7 @@ theorem bind_gen {T : Table} {ng k : ℕ} {G GI : ℕ → ℕ} (hh : headK 80 7 
 theorem genOf_pair {a b : Table} {ng : ℕ} {G : ℕ → ℕ} (hng : ng = 2) (ha : tp 80 a = pp (G 0))
     (hb : tp 80 b = pp (G 1)) :
     genOf 80 [a, b] = closure ((fun k => pp (G k)) '' {k | k < ng}) := by
-  rw [hng, img2, genOf]
+  rw [hng, CFSG.image_two, genOf]
   congr 1
   ext z
   simp only [Set.mem_image, Set.mem_ofPred_eq, List.mem_toArray, List.mem_cons, List.not_mem_nil,

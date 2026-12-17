@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.AppendixH.H12.ModelAct
 public import CFSG.Quasithin.AppendixH.H12.GroupStructure
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -327,18 +328,7 @@ theorem R5_mem_words : ∀ q ∈ R5, q ∈ sker.map tU := by
     exact Subgroup.mem_map.mpr ⟨⟨tU w, h⟩, hp, rfl⟩
   have hc : Nat.card R5 ≤ (sker.map tU).length := by
     rw [structure_X5.1, List.length_map, sker_length]
-  exact mem_of_card_le_length R5 (sker.map tU) hnd hmem hc
-
-private theorem tU_append (w w' : List ℕ) : tU (w ++ w') = tU w * tU w' := by
-  simp only [tU, List.map_append, List.prod_append]
-
-private theorem tU_nil : tU ([] : List ℕ) = 1 := by
-  simp only [tU, List.map_nil, List.prod_nil]
-
-private theorem tW_append (w w' : List ℕ) : tW (w ++ w') = mulN (tW w) (tW w') := by
-  have h := congrArg (fun u : Γ12 =>
-    colsN ((u : Matrix (Fin 12) (Fin 12) (ZMod 2)))) (tU_append w w')
-  simpa only [colsN_tU, Units.val_mul, colsN_mul] using h
+  exact mem_of_nodup_card R5 (sker.map tU) hnd hmem hc
 
 private def skerT : List (List ℕ) := sker.map tW
 

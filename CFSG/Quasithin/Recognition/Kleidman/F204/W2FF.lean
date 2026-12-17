@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Recognition.GoldschmidtF112FA5TransvG
 public import CFSG.Quasithin.Recognition.Kleidman.F204.W2FFA5
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -20,13 +21,6 @@ lemma card_dvd_sixty_pow_two {c n : ℕ} (h60 : c ∣ 60) (hn : c ∣ 2 ^ n) :
     have := h8.trans h60
     norm_num at this
   interval_cases m <;> norm_num
-
-lemma natCard_alt5 : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  have h := two_mul_nat_card_alternatingGroup (α := Fin 5)
-  have hP : Nat.card (Equiv.Perm (Fin 5)) = 120 := by
-    rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
-    rfl
-  omega
 
 theorem not_relIndex_le_two {G : Type*} [Group G] [Finite G] {V L : Subgroup G}
     (hV2 : ∀ a ∈ V, a * a = 1)
@@ -68,7 +62,7 @@ theorem card_image_eq_four {G : Type*} [Group G] [Finite G] {V L : Subgroup G}
     Nat.card (A.map φ) = 4 := by
   have hdiv60 : Nat.card (A.map φ) ∣ 60 := by
     have h := Subgroup.card_subgroup_dvd_card (A.map φ)
-    rwa [natCard_alt5] at h
+    rwa [card_alternatingGroup_fin_five] at h
   obtain ⟨n, hn⟩ := isPGroup_iff_card_dvd_pow.mp hA
   have hdiv2 : Nat.card (A.map φ) ∣ 2 ^ n := by
     have hsub : Nat.card (A.map φ) ∣ Nat.card A := Subgroup.card_map_dvd A φ
@@ -136,7 +130,7 @@ theorem relIndex_eq_four {G : Type*} [Group G] [Finite G] {V L : Subgroup G}
       rw [hyx]
       have := congrArg Subtype.val hx4
       simpa using this
-    exact alt5_no_order_four _ h4
+    exact sq_eq_one_of_pow_four_alternating_five _ h4
   have hlow : 3 ≤ (V ⊓ Subgroup.centralizer ((A.map L.subtype : Subgroup G) : Set G)).relIndex V := by
     by_contra h
     exact not_relIndex_le_two hV2 hLV φ hφ hker hAnt hy hφy hφy2 (by omega)

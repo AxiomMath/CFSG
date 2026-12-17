@@ -4,6 +4,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsSporQuot
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239InspM22Lift
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsCases
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 

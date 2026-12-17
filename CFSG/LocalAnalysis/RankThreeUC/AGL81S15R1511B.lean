@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15R1511Defs
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15LiftBasic
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15KFactsLie
 import CFSG.LocalAnalysis.RankThreeUC.AGL81U4FFSimple
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -72,20 +73,6 @@ theorem pElement_le_lift {T L : Subgroup X} {Ls : Subgroup (X ⧸ gnC T)} (hX : 
   have := hLn
   exact pElement_le_lift_aux1 hC hx hk
 
-theorem lift_inf_gnC_le_pCore_of_U4_aux1 {K S : Type*} [Group K] [Group S] (f : K →* S)
-    (hf : Function.Surjective f) (hker : f.ker ≤ Subgroup.center K)
-    (hS : Subgroup.center S = ⊥) : f.ker = Subgroup.center K := by
-  refine le_antisymm hker ?_
-  intro z hz
-  rw [MonoidHom.mem_ker]
-  have h : f z ∈ Subgroup.center S := by
-    rw [Subgroup.mem_center_iff]
-    intro s
-    obtain ⟨k, rfl⟩ := hf s
-    rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.1 hz k]
-  rw [hS, Subgroup.mem_bot] at h
-  exact h
-
 theorem lift_inf_gnC_le_pCore_of_U4_aux2 {S : Type} [Group S] {d : TauCeti.ValidLieTypeIndex}
     {Q : TauCeti.PrimePower} (hQ : Q.p = 2) (hd : d.1 = .twistedA 3 Q)
     (e : S ≃* (TauCeti.CFSGIndex.lie d).Group) : Subgroup.center S = ⊥ := by
@@ -147,7 +134,7 @@ theorem lift_inf_gnC_le_pCore_of_U4 (hKSMU4 : KSMU4) {T L : Subgroup X}
     have : z = k := Subtype.ext hzk
     rwa [← this]
   have hker_eq : f.ker = Subgroup.center ↥(barO2 L) :=
-    lift_inf_gnC_le_pCore_of_U4_aux1 f hf hkerf (lift_inf_gnC_le_pCore_of_U4_aux2 hQ2 hd e)
+    ker_eq_center_of_surjective f hf hkerf (lift_inf_gnC_le_pCore_of_U4_aux2 hQ2 hd e)
   let eK : (↥(barO2 L) ⧸ Subgroup.center ↥(barO2 L)) ≃* (TauCeti.CFSGIndex.lie d).Group :=
     ((QuotientGroup.quotientMulEquivOfEq hker_eq.symm).trans
       (QuotientGroup.quotientKerEquivOfSurjective f hf)).trans e

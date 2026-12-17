@@ -3,22 +3,15 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma411b
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma411a
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitMacWilliams
+import CFSG.Mathlib.Data.Set.Card
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public noncomputable section
 
 namespace CFSG.ComponentClassification.HarrisLit
 
 open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer CFSG.ABGLocalTools
-
-theorem ncard_pair_le_two {α : Type*} (a b : α) : ({a, b} : Set α).ncard ≤ 2 :=
-  (Set.ncard_insert_le a {b}).trans (by rw [Set.ncard_singleton])
-
-theorem relIndex_ne_zero_of_finite {G : Type*} [Group G] [Finite G] (H K : Subgroup G) :
-    H.relIndex K ≠ 0 := by
-  intro h0
-  have h1 := Subgroup.relIndex_mul_card (H := H) (K := K)
-  rw [h0, zero_mul] at h1
-  exact Nat.card_pos.ne' h1.symm
 
 theorem card_centralizer_ge_four_of_sq {G : Type*} [Group G] [Finite G] {E : Subgroup G}
     (hcomm : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a) (hsq : ∀ e ∈ E, e ^ 2 = 1)
@@ -161,7 +154,7 @@ theorem isC411_of_mem [Finite X] (hσ : Setup42 h hS w z) {V : Subgroup X}
       have : g⁻¹ * (g * c * g⁻¹) * g⁻¹⁻¹ = c := by group
       rw [this] at h1
       exact hσ.T_le h1
-    exact hσ.X_le_T (hCX (inv_mul_mem_of_relIndex_two hCidx hcE hyE hcC hyC))
+    exact hσ.X_le_T (hCX (inv_mul_mem_of_not_mem hCidx hcE hyE hcC hyC))
   ·
     intro x hxX hxc
     have hCF : E ⊓ centralizer ({t} : Set X) ≤
@@ -216,12 +209,12 @@ theorem relIndex_eq_two_of_normal [Finite X] (hσ : Setup42 h hS w z) {V : Subgr
   · have hsub : {y : X | ∃ v ∈ V, v * t * v⁻¹ = y} ⊆ {t, t * z} := by
       rintro _ ⟨v, hv, rfl⟩
       rcases hσ.conj_t_eq hV.le hST hSn hv with h1 | h1 <;> rw [h1] <;> simp
-    have hle := (Set.ncard_le_ncard hsub (Set.toFinite _)).trans (ncard_pair_le_two t (t * z))
+    have hle := (Set.ncard_le_ncard hsub (Set.toFinite _)).trans (ncard_pair_le t (t * z))
     rw [ncard_conj_orbit V htV, ← inf_relIndex_right, inf_comm,
       hσ.inf_centralizer_t hV hSV] at hle
     have hne1 : S.relIndex V ≠ 1 := fun h1 =>
       hσ.ne_of_isSylowOf_normalizer hV hSV (le_antisymm hSV (Subgroup.relIndex_eq_one.mp h1))
-    have hne0 : S.relIndex V ≠ 0 := relIndex_ne_zero_of_finite _ _
+    have hne0 : S.relIndex V ≠ 0 := relIndex_ne_zero_of_finite' _ _
     omega
   · have hle := (h.lemma41_of_lift hS hσ.lift hσ.gen3).2.2.2.2.1
     have h1 := Subgroup.relIndex_mul_card (H := zpowers t ⊔ (S ⊓ L) ⊔ zpowers w) (K := S)
@@ -230,7 +223,7 @@ theorem relIndex_eq_two_of_normal [Finite X] (hσ : Setup42 h hS w z) {V : Subgr
       hST (le_antisymm (Subgroup.relIndex_eq_one.mp h') hσ.T_le)
     have hpos : 0 < Nat.card (zpowers t ⊔ (S ⊓ L) ⊔ zpowers w : Subgroup X) := Nat.card_pos
     have hne0 : (zpowers t ⊔ (S ⊓ L) ⊔ zpowers w).relIndex S ≠ 0 :=
-      relIndex_ne_zero_of_finite _ _
+      relIndex_ne_zero_of_finite' _ _
     by_contra hne2
     have : 3 * Nat.card (zpowers t ⊔ (S ⊓ L) ⊔ zpowers w : Subgroup X) ≤
         (zpowers t ⊔ (S ⊓ L) ⊔ zpowers w).relIndex S *
@@ -332,7 +325,7 @@ theorem exists_isC411_of_eq [Finite X] (hKF : AutPSL2FusionInput)
         hSne (le_antisymm (Subgroup.relIndex_eq_one.mp h') hσ.T_le)
       have hpos : 0 < Nat.card (zpowers t ⊔ (S ⊓ L) ⊔ zpowers w : Subgroup X) := Nat.card_pos
       have hne0 : (zpowers t ⊔ (S ⊓ L) ⊔ zpowers w).relIndex S ≠ 0 :=
-        relIndex_ne_zero_of_finite _ _
+        relIndex_ne_zero_of_finite' _ _
       by_contra hne2
       have : 3 * Nat.card (zpowers t ⊔ (S ⊓ L) ⊔ zpowers w : Subgroup X) ≤
           (zpowers t ⊔ (S ⊓ L) ⊔ zpowers w).relIndex S *
@@ -341,7 +334,7 @@ theorem exists_isC411_of_eq [Finite X] (hKF : AutPSL2FusionInput)
       omega
     by_cases hsT : s ∈ zpowers t ⊔ (S ⊓ L) ⊔ zpowers w
     · exact hσ.T_le (hTn v hv s hsT)
-    · have hτ := inv_mul_mem_of_relIndex_two hST2 hcS hs hcT hsT
+    · have hτ := inv_mul_mem_of_not_mem hST2 hcS hs hcT hsT
       have h1 := hcc v hv
       have : v * s * v⁻¹ = (c * (c⁻¹ * (v * c * v⁻¹))) * (v * (c⁻¹ * s) * v⁻¹) := by group
       rw [this]
@@ -412,7 +405,7 @@ theorem exists_isBeta411_of_isC411 [Finite X] (hKF : AutPSL2FusionInput)
         simp
       · rw [hno x hx hx1]
         simp
-    have := (Set.ncard_le_ncard hsub (Set.toFinite _)).trans (ncard_pair_le_two 1 z)
+    have := (Set.ncard_le_ncard hsub (Set.toFinite _)).trans (ncard_pair_le 1 z)
     rw [← Nat.card_coe_set_eq] at this
     have h4 : Nat.card ((F : Set X)) = Nat.card F := rfl
     omega
@@ -551,7 +544,7 @@ theorem exists_isBeta411_of_isC411 [Finite X] (hKF : AutPSL2FusionInput)
     have hsub : {y : X | ∃ g ∈ V, g * β * g⁻¹ = y} ⊆ {β, β * z} := by
       rintro _ ⟨g, hg, rfl⟩
       rcases hβV g hg with h' | h' <;> rw [h'] <;> simp
-    have hle := (Set.ncard_le_ncard hsub (Set.toFinite _)).trans (ncard_pair_le_two β (β * z))
+    have hle := (Set.ncard_le_ncard hsub (Set.toFinite _)).trans (ncard_pair_le β (β * z))
     rwa [ncard_conj_orbit V hβV', ← inf_relIndex_right, inf_comm] at hle
   have hTβ : zpowers t ⊔ (S ⊓ L) ⊔ zpowers w ≤ centralizer ({β} : Set X) := fun y hy =>
     mem_centralizer_singleton_iff.mpr (mem_centralizer_iff.mp (hσ.X_le_center_T hβX).2 y hy)
@@ -597,7 +590,7 @@ theorem exists_isBeta411_of_isC411 [Finite X] (hKF : AutPSL2FusionInput)
       have hne1 : (V ⊓ centralizer ({β} : Set X)).relIndex V ≠ 1 := fun h1 =>
         hbC (Subgroup.relIndex_eq_one.mp h1 hb)
       have hne0 : (V ⊓ centralizer ({β} : Set X)).relIndex V ≠ 0 :=
-        relIndex_ne_zero_of_finite _ _
+        relIndex_ne_zero_of_finite' _ _
       omega
     have hST : S = zpowers t ⊔ (S ⊓ L) ⊔ zpowers w := by
       by_contra hST
@@ -610,7 +603,7 @@ theorem exists_isBeta411_of_isC411 [Finite X] (hKF : AutPSL2FusionInput)
         apply hsT
         rw [← hinf]
         exact Subgroup.mem_inf.mpr ⟨hs', hS.le hsS⟩
-      have hbs := inv_mul_mem_of_relIndex_two hidx (inv_mem hb) (inv_mem (hSV hsS))
+      have hbs := inv_mul_mem_of_not_mem hidx (inv_mem hb) (inv_mem (hSV hsS))
         (fun h' => hbC (inv_mem_iff.mp h')) (fun h' => hsC (inv_mem_iff.mp h'))
       rw [inv_inv] at hbs
       apply hne _ hbs
@@ -629,7 +622,7 @@ theorem exists_isBeta411_of_isC411 [Finite X] (hKF : AutPSL2FusionInput)
       have := hVF b⁻¹ (inv_mem hb) _ h'
       have h2 : b⁻¹ * (b * t * b⁻¹) * b⁻¹⁻¹ = t := by group
       rwa [h2] at this
-    have heF := inv_mul_mem_of_relIndex_two hFidx.1 htX hbtX htF hbtF
+    have heF := inv_mul_mem_of_not_mem hFidx.1 htX hbtX htF hbtF
     have hte : b * t * b⁻¹ = t * (t⁻¹ * (b * t * b⁻¹)) := by group
     have he1 : t⁻¹ * (b * t * b⁻¹) ≠ 1 := by
       intro h'
@@ -722,7 +715,7 @@ theorem exists_isBeta411 [Finite X] (hKF : AutPSL2FusionInput) (hKC : AutPSL2Cen
     (hσ : Setup42 h hS w z) (hX : ¬ SectionalRankLeFour X) {V : Subgroup X}
     (hV : IsSylowOf 2 V (normalizer ((zpowers t ⊔ (S ⊓ L) ⊔ zpowers w : Subgroup X) : Set X)))
     (hSV : S ≤ V) : ∃ β, IsBeta411 t L S w z V β := by
-  obtain ⟨Y, hY, hVY⟩ := exists_isSylowOf_ge hV.isPGroup (le_top : V ≤ ⊤)
+  obtain ⟨Y, hY, hVY⟩ := RankThree.PartTwo.Sec13.F135Last.exists_sylowOf_ge hV.isPGroup (le_top : V ≤ ⊤)
   have hSY := hSV.trans hVY
   obtain ⟨E, hEY, hEn, hEc, hE2, hE8⟩ := exists_normal_E8 hX hY
   have hEN := hσ.le_normalizer_T hKC hY hSY hEY hEn hEc hE2
@@ -735,7 +728,7 @@ theorem exists_isBeta411 [Finite X] (hKF : AutPSL2FusionInput) (hKC : AutPSL2Cen
   · have hEX := hσ.eq_X_of_le_S hSY hES hEn hE2 hE8
     obtain ⟨c, hc⟩ := hσ.exists_isC411_of_eq hKF hKC hV hSV hEX hE8
     exact hσ.exists_isBeta411_of_isC411 hKF hKC hV hSV hY hEY hEn hE8 hc
-  · obtain ⟨c, hcE, hcS⟩ := IsConcreteLE.not_le_iff_exists.mp hES
+  · obtain ⟨c, hcE, hcS⟩ := not_le_iff_exists_mem_notMem.mp hES
     exact hσ.exists_isBeta411_of_isC411 hKF hKC hV hSV hY hEY hEn hE8
       (hσ.isC411_of_mem hV hSV hY hVY hEY hEn hEc hE2 hE8 hEV hcE hcS)
 

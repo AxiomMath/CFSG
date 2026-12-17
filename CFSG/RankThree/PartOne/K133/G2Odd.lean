@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.K128.G2Syl
 public import CFSG.RankThree.PartOne.K133.InnerRed
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.RankThree.Classical2.TwistedE6RationalOrder
 
 public section
 
@@ -45,7 +47,7 @@ theorem exists_injective_G2_split_odd (K : Type) [Field K] [Finite K] (hK : Odd 
     MonoidHom.pi fun i =>
       ι.comp (Pi.evalMonoidHom (fun _ : Fin 2 => Multiplicative (ZMod (p ^ e))) i)
   have hπ₂ : Function.Injective π₂ := fun x y h => funext fun i => hι (congrFun h i)
-  have hle : torusGroup .G2 K ≤ adjointGroup .G2 K := torusGroup_le_adjointGroup'
+  have hle : torusGroup .G2 K ≤ adjointGroup .G2 K := LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup
   refine ⟨(Subgroup.inclusion hle).comp (φ.toMonoidHom.comp π₂), ?_⟩
   exact (Subgroup.inclusion_injective hle).comp (φ.injective.comp hπ₂)
 
@@ -129,7 +131,7 @@ theorem cyclic_pSubgroups_G2_odd (K : Type) [Field K] [Finite K] (hK : Odd (Nat.
     · exact absurd h hnd
   have hfac : Nat.card K ^ 6 - 1 =
       (Nat.card K ^ 2 - 1) * ((Nat.card K ^ 2) ^ 2 + Nat.card K ^ 2 + 1) := by
-    have := pow3_sub_one (Nat.card K ^ 2) hy
+    have := cube_sub_one (Nat.card K ^ 2) hy
     rwa [← pow_mul] at this
   rw [hfac] at h6
   have hΦ : p ∣ (Nat.card K ^ 2) ^ 2 + Nat.card K ^ 2 + 1 :=

@@ -44,7 +44,7 @@ public theorem firstCase_klein_normalizer_twoCore_eq_Hhat
     omega
   have hUne : c.U ≠ ⊥ := (lemma_2_2 hmin c).2
   have hNormU : Subgroup.normalizer (c.U : Set G) = c.Hhat :=
-    theorem26_normalizer_U_eq_Hhat hmin c hVne hUne
+    branch_one_normalizer_U_eq_Hhat hmin c hVne hUne
   have hVnormal : IsNormalIn (twoCoreOf c.Hhat) c.Hhat := by
     refine ⟨?_, ?_⟩
     · intro x hx
@@ -60,9 +60,9 @@ public theorem firstCase_klein_normalizer_twoCore_eq_Hhat
     rw [← (theorem_2_6 hmin c).2.1]
     exact inf_le_left
   have hVklein : IsKleinFour (twoCoreOf c.Hhat) :=
-    firstCase_klein_V_klein c hklein
+    twoCoreOf_isKleinFour_of_centralizerStructure c hklein
   have hle : c.Hhat ≤ Subgroup.normalizer (twoCoreOf c.Hhat : Set G) :=
-    le_normalizer_of_isNormalIn hVnormal
+    le_normalizer_of_isNormalIn_local hVnormal
   refine le_antisymm ?_ hle
   intro g hg
   have htV : c.t ∈ twoCoreOf c.Hhat := by
@@ -101,7 +101,7 @@ public theorem firstCase_klein_normalizer_twoCore_eq_Hhat
       exact hgtV.2
     exact ⟨hS, hC⟩
   obtain ⟨a, haHhat, ha⟩ :=
-    theorem26_involutions_in_C_conjugate hmin c hNormU hgtInv c.t_involution
+    branch_one_involutions_in_C_conjugate hmin c hNormU hgtInv c.t_involution
       hgtC htC
   have hag : a * g * c.t * (a * g)⁻¹ = c.t := by
     calc

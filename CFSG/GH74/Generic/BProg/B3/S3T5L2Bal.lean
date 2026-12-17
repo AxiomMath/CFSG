@@ -144,9 +144,9 @@ theorem isLocallyKBalanced_two_of_pow_two
   have hwa := deltaCore_le_involutionOddCore a.2 ha' hwΔ
   have hwb := deltaCore_le_involutionOddCore b.2 hb' hwΔ
   have hwac : w * a = a * w :=
-    Subgroup.mem_centralizer_singleton_iff.1 (Prop27.involutionOddCore_le_centralizer _ hwa)
+    Subgroup.mem_centralizer_singleton_iff.1 (ClassicalInvolution.ModelFacts.Orth15.involutionOddCore_le_centralizer' _ hwa)
   have hwbc : w * b = b * w :=
-    Subgroup.mem_centralizer_singleton_iff.1 (Prop27.involutionOddCore_le_centralizer _ hwb)
+    Subgroup.mem_centralizer_singleton_iff.1 (ClassicalInvolution.ModelFacts.Orth15.involutionOddCore_le_centralizer' _ hwb)
   have hbac : (b : H) * a = a * b := by
     have haa : (a : H) * a = 1 := hF2 _ a.2
     have hbb : (b : H) * b = 1 := hF2 _ b.2

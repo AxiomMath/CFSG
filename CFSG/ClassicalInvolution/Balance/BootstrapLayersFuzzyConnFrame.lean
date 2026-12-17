@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Balance.BootstrapLayersFuzzyConnLink
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 

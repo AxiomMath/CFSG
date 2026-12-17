@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.Q3.TL4D1Out
 public import CFSG.ClassicalInvolution.Q3.TL3T14
 public import CFSG.ClassicalInvolution.Q3.TL4D1Lift
 public import CFSG.ClassicalInvolution.Q3.TL4D1Sub
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -21,7 +22,7 @@ theorem false_of_e8_top {E : Subgroup G} (hE : E8Struct ⊤ E) {u v : G} (hu : T
     (hv : TightInO2 v) (huv : u * v ≠ v * u) : False := by
   have hQE : pCore 2 G ≤ E := hE.core _ le_top (fun x _ q hq => pCore_normal.conj_mem q hq x)
     pCore_isPGroup
-  exact huv (comm_of_sq hE.sq (hQE (mem_pCore_of_tightInO2 hu)) (hQE (mem_pCore_of_tightInO2 hv)))
+  exact huv (four_comm hE.sq (hQE (mem_pCore_of_tightInO2 hu)) (hQE (mem_pCore_of_tightInO2 hv)))
 
 theorem false_of_ident_top (h : T4Hyp 3 G Δ)
     (hall : ∀ K ∈ Δ, ∀ z : G, IsUniqueInvolution K z → TightInO2 z) {P : Set (Subgroup G)}
@@ -40,11 +41,11 @@ theorem false_of_ident_top (h : T4Hyp 3 G Δ)
   have hk : IsPGroup 2 I.φ.ker := I.toLabel.isPGroup_ker hodd
   have hLX : L ≤ X := fun x _ => hX x
   have hcen : ∀ {c : ↥X}, c ∈ I.φ.ker → ∀ g : G, g * c = c * g :=
-    fun hc g => comm_of_mem_center (I.ker_le hc) (hX g)
+    fun hc g => commute_of_mem_center_ghc (I.ker_le hc) (hX g)
   have hvZ' : (⟨v, hLX hv.mem⟩ : ↥X) ∉ Subgroup.center ↥X := by
     intro hc
     obtain ⟨g, hg⟩ := hvZ
-    exact hg (comm_of_mem_center hc (hX g))
+    exact hg (commute_of_mem_center_ghc hc (hX g))
   have hinj : ∀ {l₁ l₂ : G}, l₁ ∈ L → l₂ ∈ L → I.φ ⟨l₁, hX l₁⟩ = I.φ ⟨l₂, hX l₂⟩ → l₁ = l₂ :=
     fun h₁ h₂ he => injOn_of_not_mem_center I.φ I.ker_le hLX (h2 L hL) hv hvZ' h₁ h₂ he
   have hrange : M ≤ I.φ.range := I.range_eq.ge

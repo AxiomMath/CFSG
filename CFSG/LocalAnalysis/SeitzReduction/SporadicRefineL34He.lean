@@ -5,6 +5,10 @@ public import CFSG.Sporadic.SmallOddCore.HeLocal
 public import CFSG.Sporadic.HeldB.OuterFixedCore
 public import CFSG.Sporadic.HeldB.OuterCent
 public import CFSG.Sporadic.HeldB.AutModel
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -27,11 +31,11 @@ theorem he_inner_fixedSubgroup_cases {S : Type} [Group S] (e : S ≃* NativeSpor
       Nonempty (fixedSubgroup (MulAut.conj s) ≃* heInnerGrp1) := by
   set θ : S ≃* heP := e.trans heEquivP
   have ht2 : orderOf ((θ s : heP) : Equiv.Perm (Fin 8330)) = 2 := by
-    rw [Subgroup.orderOf_coe, orderOf_mulEquiv_apply, hs]
+    rw [Subgroup.orderOf_coe, equiv_orderOf, hs]
   let f : fixedSubgroup (MulAut.conj s) ≃*
       centralizerIn heP ((θ s : heP) : Equiv.Perm (Fin 8330)) :=
     ((fixedSubgroupCongr θ (MulAut.conj s)).trans
-      (MulEquiv.subgroupCongr (by rw [congr_conj, fixedSubgroup_conj]))).trans
+      (MulEquiv.subgroupCongr (by rw [congr_conj_eq, ComponentClassification.AschbacherComponentInvolution.fixed_conjugation_eq_centralizer]))).trans
       (heCentralizerEquiv (θ s))
   rcases involution_conj_cases (θ s).2 ht2 with ⟨c, hc, hct⟩ | ⟨c, hc, hct⟩
   · left
@@ -40,7 +44,7 @@ theorem he_inner_fixedSubgroup_cases {S : Type} [Group S] (e : S ≃* NativeSpor
       (MulEquiv.subgroupCongr heInnerGrp0_eq.symm))⟩
   · right
     exact ⟨f.trans (((MulEquiv.subgroupCongr (by rw [hct]; rfl)).trans
-      (infCentralizerConjEquiv hc heT1P)).trans (MulEquiv.subgroupCongr heInnerGrp1_eq.symm))⟩
+      (infCentralizerConjEquiv hc heT1P)).trans (MulEquiv.subgroupCongr QuasithinUnique.Id2519.HeInner.heInnerGrp1_eq.symm))⟩
 
 theorem he_inner_not_twoSmall {S : Type} [Group S] [Finite S] (e : S ≃* NativeSporadic.He)
     {s : S} (hs : orderOf s = 2) {D : Subgroup (fixedSubgroup (MulAut.conj s))}
@@ -56,7 +60,7 @@ theorem he_outer_card_fixedSubgroup {S : Type} [Group S] (e : S ≃* NativeSpora
     Nat.card (fixedSubgroup σ) = 15120 := by
   set θ : S ≃* heP := e.trans heEquivP
   obtain ⟨x, hx, hxP, hx2⟩ := exists_heConjR_eq ctbh_full_automorphism_permutation_model.1
-    (MulAut.congr θ σ) (by rw [orderOf_congr, hσ]) (by rwa [congr_mem_range_conj_iff])
+    (MulAut.congr θ σ) (by rw [gdf_orderOf_congr, hσ]) (by rwa [congr_mem_range_conj_iff])
   obtain ⟨g, hg, hxg⟩ := exists_conj_heAutU x.2 hxP hx2
   rw [Nat.card_congr (((fixedSubgroupCongr θ σ).trans
     (MulEquiv.subgroupCongr (by rw [hx]))).trans
@@ -75,7 +79,7 @@ theorem he_false_of_l34 {S : Type} [Group S] [Finite S] (hS : IsSimpleGroup S)
   · obtain ⟨s, rfl⟩ := hin
     have hs : orderOf s = 2 := by
       rw [← orderOf_injective _
-        (ComponentClassification.CatLeaf.mulAut_conj_injective_of_simple hna) s]
+        (conj_injective_of_simple hna) s]
       exact hσ
     rcases hσD with ⟨-, hsmall⟩ | hfree
     · exact he_inner_not_twoSmall e hs hD hsmall

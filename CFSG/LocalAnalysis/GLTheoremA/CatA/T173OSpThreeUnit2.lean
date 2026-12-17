@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173OSpThreeUnit
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173OSpThreeLin
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -195,7 +197,7 @@ theorem exists_isotropic_of_three_le [CharP F 2] (hF : Nat.card F = 2)
     fun u hu hu0 => hcon u (hZle hu) hu0
   have hQeq : ∀ u ∈ Z, u ≠ 0 → spForm ℓ F u (spEnd d u) = 1 := by
     intro u hu hu0
-    rcases CFSG.HardMathSupport.Curtis.Coordinator.eq_zero_or_eq_one_of_card_eq_two hF
+    rcases eq_zero_or_one_of_card_two hF
       (spForm ℓ F u (spEnd d u)) with h | h
     · exact absurd h (hQ u hu hu0)
     · exact h
@@ -212,7 +214,7 @@ theorem exists_isotropic_partner [CharP F 2] {d : ↥(StatedSp ℓ F)} (hd3 : d 
     ∃ r' ∈ primaryComponent (spEnd d) (X ^ 2 + X + 1),
       spForm ℓ F r r' = 1 ∧ spForm ℓ F r' (spEnd d r') = 0 := by
   have hnd : ((spForm ℓ F).restrict (CFSG.LieType.SeitzGeneration.normKer d)).Nondegenerate :=
-    nondegenerate_normKer (three_ne_zero_of_charP_two) hd3
+    nondegenerate_normKer (three_ne_zero_char_two) hd3
   have hr3 : r ∈ CFSG.LieType.SeitzGeneration.normKer d := by
     rwa [← primaryComponent_quad_eq_normKer]
   have hex : ∃ x ∈ CFSG.LieType.SeitzGeneration.normKer d, spForm ℓ F r x ≠ 0 := by
@@ -263,7 +265,7 @@ theorem exists_spForm_self_eq_one [CharP F 2] (hF : Nat.card F = 2)
   by_cases hQr : spForm ℓ F r (spEnd d r) = 1
   · exact ⟨r, hr, hQr⟩
   · have hQr0 : spForm ℓ F r (spEnd d r) = 0 := by
-      rcases CFSG.HardMathSupport.Curtis.Coordinator.eq_zero_or_eq_one_of_card_eq_two hF
+      rcases eq_zero_or_one_of_card_two hF
         (spForm ℓ F r (spEnd d r)) with h | h
       · exact h
       · exact absurd h hQr
@@ -287,7 +289,7 @@ theorem mem_of_unitTransv_stable [CharP F 2] (hF : Nat.card F = 2)
     have h' : spEnd d r' + c • r' = (r + spEnd d r' + c • r') - r := by abel
     rw [h']
     exact W.sub_mem h hrW
-  have hcases := CFSG.HardMathSupport.Curtis.Coordinator.eq_zero_or_eq_one_of_card_eq_two hF c
+  have hcases := eq_zero_or_one_of_card_two hF c
   rcases hcases with hc0 | hc1
   · rw [hc0, zero_smul, add_zero] at hw
     have h1 : spEnd d (spEnd d r') ∈ W := hWd _ hw
@@ -537,7 +539,7 @@ private lemma eigen_primary_le_sup [CharP F 2] {d x : ↥(StatedSp ℓ F)} (hd3 
   simpa [W, T, A, pow_zero, pow_one, spEnd_one, hT2] using h
 
 omit [Finite F] in
-private lemma eigen_finrank_bound [CharP F 2] {d x : ↥(StatedSp ℓ F)} (hd3 : d ^ 3 = 1)
+public lemma eigen_finrank_bound [CharP F 2] {d x : ↥(StatedSp ℓ F)} (hd3 : d ^ 3 = 1)
     (hx3 : x ^ 3 = 1) (hxd : x * d = d * x)
     (h7 : 7 ≤ finrank F (primaryComponent (spEnd d) (X ^ 2 + X + 1))) :
     ∃ j : ℕ, j < 3 ∧ 3 ≤ finrank F ↥(primaryComponent (spEnd d) (X ^ 2 + X + 1) ⊓
@@ -575,14 +577,6 @@ private lemma eigen_finrank_bound [CharP F 2] {d x : ↥(StatedSp ℓ F)} (hd3 :
   · exact ⟨0, by norm_num, by simpa [K0] using h⟩
   · exact ⟨1, by norm_num, by simpa [K1] using h⟩
   · exact ⟨2, by norm_num, by simpa [K2] using h⟩
-
-omit [Finite F] in
-theorem exists_three_le_finrank_eigen [CharP F 2] {d x : ↥(StatedSp ℓ F)} (hd3 : d ^ 3 = 1)
-    (hx3 : x ^ 3 = 1) (hxd : x * d = d * x)
-    (h7 : 7 ≤ finrank F (primaryComponent (spEnd d) (X ^ 2 + X + 1))) :
-    ∃ j : ℕ, j < 3 ∧ 3 ≤ finrank F ↥(primaryComponent (spEnd d) (X ^ 2 + X + 1) ⊓
-      LinearMap.ker (spEnd x - spEnd (d ^ j))) :=
-  eigen_finrank_bound hd3 hx3 hxd h7
 
 end CFSG.LocalAnalysis.GLTheoremA.T173O
 

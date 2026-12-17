@@ -28,11 +28,8 @@ public import CFSG.Quasithin.EmptyFaithfulMultiple.FFLinear
 public import CFSG.RankThree.GF2n.Statements
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Walter.Defs
-public import Certificates.Certificate1
-public import Certificates.Certificate2
-public import Certificates.Certificate8026Base
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -359,7 +356,7 @@ private theorem kiInsp_of_quotient {H : Subgroup (GL (Fin 3) K)}
     rw [← hu, Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply,
       Matrix.smul_one_eq_diagonal]
   have hZodd : Odd (Nat.card Z) :=
-    CFSG.Quasithin.EmptyFaithfulMultiple.F618Comp.odd_card_of_pow_three
+    QuasithinUnique.Setup.Family.odd_card_of_pow_three
       (fun z => Subtype.ext (hZ3 z.1 z.2))
   obtain ⟨T', hT', hT'map⟩ :=
     CFSG.GroupTheory.exists_isElemAbelian_two_map_mk_eq_of_odd_card hZodd hT
@@ -402,7 +399,7 @@ private theorem kiInsp_of_quotient {H : Subgroup (GL (Fin 3) K)}
         Submodule.map (Matrix.toLin' (((x : GL (Fin 3) K)) :
           Matrix (Fin 3) (Fin 3) K)) U := ⟨u, hu, rfl⟩
     rw [hxstab] at hmem
-    simpa only [Matrix.toLin'_apply] using hmem
+    simpa only [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using hmem
   rcases hirr U hUinvH with hU | hU
   · exact hUbot hU
   · exact hUtop hU
@@ -413,7 +410,7 @@ private theorem kiInsp_statedProj_SL (T : Subgroup (StatedProj (StatedSL 3 K)))
     T ⊔ CFSG.CGT.Timmesfeld75.conjSubgroup g T ≠ ⊤ :=
   kiInsp_of_quotient (H := StatedSL 3 K)
     (fun U hU => eq_bot_or_eq_top_of_statedSL_invariant U hU)
-    (fun z hz => CFSG.Quasithin.EmptyFaithfulMultiple.F618Comp.pow_three_eq_one_of_scalar
+    (fun z hz => Quasithin.Vol2.Ch11.SecA.BK11.scalars_pow_three
       (fun _A hA => CFSG.Open.StatedAPI.det_of_mem_statedSL hA) z hz)
     T hT g
 
@@ -423,7 +420,7 @@ private theorem kiInsp_statedProj_SU {q : ℕ} (hq : 2 ≤ q) (hK : Nat.card K =
     T ⊔ CFSG.CGT.Timmesfeld75.conjSubgroup g T ≠ ⊤ :=
   kiInsp_of_quotient (H := StatedSU 3 q K)
     (fun U hU => eq_bot_or_eq_top_of_statedSU_invariant hK hq U hU)
-    (fun z hz => CFSG.Quasithin.EmptyFaithfulMultiple.F618Comp.pow_three_eq_one_of_scalar
+    (fun z hz => Quasithin.Vol2.Ch11.SecA.BK11.scalars_pow_three
       (fun _A hA => CFSG.Open.StatedAPI.det_of_mem_statedSU hA) z hz)
     T hT g
 

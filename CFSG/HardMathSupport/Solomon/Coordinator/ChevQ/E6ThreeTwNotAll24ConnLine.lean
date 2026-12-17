@@ -20,7 +20,7 @@ set_option linter.unusedSectionVars false
 theorem twE6_conj_injective (K : Type) [Field K] [Finite K] (σ : K ≃+* K) (q : ℕ)
     (hσ : ∀ c, σ c = c ^ q) (hKq : Nat.card K = q ^ 2) (hq2 : 2 ≤ q) :
     Function.Injective (twistedE6InndiagConj K σ) := by
-  obtain ⟨hp, f, hf, hqf⟩ := prime_ringChar_and_eq_pow_of_card_sq K q hKq hq2
+  obtain ⟨hp, f, hf, hqf⟩ := LieType.SeitzGeneration.ExcHighThree.exists_pow_ringChar_of_card_sq K q hKq hq2
   refine twistedE6InndiagConj_injective hp hf ?_ σ ?_
   · rw [← hqf]
     exact hKq

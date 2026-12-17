@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage2.Final.Thm4.Core
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.Choice
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.Stmt6
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.Stmt69
+import CFSG.Shared.GH74.GLS.Stage2.Local.Basic
 
 public section
 

@@ -3,6 +3,11 @@ module
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Inspection15418Facts
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2PerfectOfCard
 public import CFSG.LocalAnalysis.ComponentInitial.DiagonalSemilinear
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Foundations.Basic_3
 
 public section
 
@@ -12,14 +17,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
 open scoped commutatorElement
 
 namespace Insp15418
-
-theorem isQuasisimple_of_open {Q : Type*} [Group Q] (hQ : CFSG.Open.IsQuasisimple Q) :
-    CFSG.IsQuasisimple Q := by
-  have hp : Group.IsPerfect Q := ⟨hQ.1⟩
-  have : IsSimpleGroup (Q ⧸ Subgroup.center Q) := hQ.2
-  refine ⟨hp, hQ.2, ?_⟩
-  have h := Group.IsPerfect.not_isMulCommutative (Q ⧸ Subgroup.center Q)
-  simpa only [isMulCommutative_iff, not_forall] using h
 
 theorem isQuasisimple_of_isSimpleGroup {Q : Type*} [Group Q] [hs : IsSimpleGroup Q]
     (hp : Group.IsPerfect Q) : CFSG.IsQuasisimple Q := by
@@ -82,40 +79,9 @@ theorem eq_of_isComponent_of_ker {X A : Type*} [Group X] [Finite X] [Group A]
 
 theorem units_int_comm : ∀ a b : ℤˣ, a * b = b * a := fun a b => mul_comm a b
 
-theorem isPerfect_of_isSimpleGroup {Q : Type*} [Group Q] [IsSimpleGroup Q]
-    (hn : ∃ a b : Q, a * b ≠ b * a) : Group.IsPerfect Q := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator Q) with h | h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hn
-    have : ⁅a, b⁆ ∈ commutator Q :=
-      Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-    rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at this
-    exact hab this
-  · exact ⟨h⟩
-
-theorem index_map_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) (M : Subgroup X) :
-    (M.map e.toMonoidHom).index = M.index := by
-  have h : (M.map e.toMonoidHom).comap e.toMonoidHom = M :=
-    Subgroup.comap_map_eq_self_of_injective e.injective M
-  rw [← Subgroup.index_comap_of_surjective (f := e.toMonoidHom) (M.map e.toMonoidHom)
-    e.surjective, h]
-
-theorem alternating_seven_not_comm : ∃ a b : ↥(alternatingGroup (Fin 7)), a * b ≠ b * a := by
-  refine ⟨⟨Equiv.swap 0 1 * Equiv.swap 1 2, by
-    rw [Equiv.Perm.mem_alternatingGroup]; decide⟩,
-    ⟨Equiv.swap 1 2 * Equiv.swap 2 3, by rw [Equiv.Perm.mem_alternatingGroup]; decide⟩, ?_⟩
-  intro h
-  have := congrArg Subtype.val h
-  revert this
-  decide
-
-theorem isQuasisimple_alternating_seven : CFSG.IsQuasisimple ↥(alternatingGroup (Fin 7)) := by
-  have : IsSimpleGroup ↥(alternatingGroup (Fin 7)) := alternatingGroup.isSimpleGroup (by simp)
-  exact isQuasisimple_of_isSimpleGroup (isPerfect_of_isSimpleGroup alternating_seven_not_comm)
-
 theorem eq_alternating_of_isComponent {M : Subgroup (Equiv.Perm (Fin 7))}
     (hM : CFSG.IsComponent M) : M = alternatingGroup (Fin 7) :=
-  eq_of_isComponent_of_ker units_int_comm Equiv.Perm.sign isQuasisimple_alternating_seven hM
+  eq_of_isComponent_of_ker units_int_comm Equiv.Perm.sign F618Comp.isQuasisimple_alternating_seven hM
 
 theorem index_of_perm_seven {D : Type} [Group D] [Finite D] (e : D ≃* Equiv.Perm (Fin 7))
     {M : Subgroup D} (hM : CFSG.IsComponent M) : M.index = 2 := by
@@ -131,26 +97,17 @@ theorem index_of_isHatSym {n : ℕ} (hn : 2 ≤ n) {D : Type} [Group D] [Finite 
     rfl
   have hq : CFSG.IsQuasisimple ↥(Equiv.Perm.sign.comp φ).ker := by
     rw [hker]
-    exact isQuasisimple_of_open hhat.1
+    exact ClassicalInvolution.ModelFacts.native_isQuasisimple hhat.1
   rw [eq_of_isComponent_of_ker units_int_comm _ hq hM, hker,
     Subgroup.index_comap_of_surjective _ hφ]
   have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.mpr hn
   exact alternatingGroup.index_eq_two
 
-theorem le_normalizer_of_forall {X : Type*} [Group X] {R H : Subgroup X}
-    (h : ∀ g ∈ R, ∀ x ∈ H, g * x * g⁻¹ ∈ H) : R ≤ Subgroup.normalizer (H : Set X) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h g hg x, fun hx => ?_⟩
-  have := h g⁻¹ (R.inv_mem hg) _ hx
-  simpa [mul_assoc] using this
-
 open CFSG.GorensteinWalter in
 theorem range_inr_le_normalizer_psl (K : Type) [Field K] :
     (SemidirectProduct.inr : (K ≃+* K) →* PGammaL2 K).range ≤
       Subgroup.normalizer (pGammaL2PSLRange K : Set (PGammaL2 K)) := by
-  refine le_normalizer_of_forall ?_
+  refine le_normalizer_of_forall_conj ?_
   rintro _ ⟨σ, rfl⟩ x hx
   obtain ⟨y, rfl⟩ := (mem_pGammaL2PSLRange_iff K x).mp hx
   refine (mem_pGammaL2PSLRange_iff K _).mpr ⟨psl2FieldAut K σ y, ?_⟩

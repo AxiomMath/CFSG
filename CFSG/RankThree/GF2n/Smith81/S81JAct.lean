@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GF2n.Smith81.S81JMat
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -174,11 +175,6 @@ private theorem actB_fix_mul {W : Submodule K (Fin 6 → K)} {g h : GL (Fin 6) K
   intro v hv
   rw [A.act_mul g h hg hh, mul_apply_eq_comp, Hh v hv, Hg v hv]
 
-private theorem actB_det_mul {g h : GL (Fin 6) K}
-    (hg : (g : Matrix (Fin 6) (Fin 6) K).det = 1) (hh : (h : Matrix (Fin 6) (Fin 6) K).det = 1) :
-    ((g * h : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K).det = 1 := by
-  rw [Units.val_mul, Matrix.det_mul, hg, hh, one_mul]
-
 private theorem actB_det_cOn [CharP K 2] {a b : Fin 6} (hab : a ≠ b) (c : Kˣ) :
     ((dg (cOn a b c) : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K).det = 1 := by
   rw [dg_cOn_eq hab c]
@@ -254,16 +250,16 @@ theorem act_cOn_block [CharP K 2] (h0 : finrank K (A.Fix (Wc K I0)) = 1) {a b : 
       (fun w hw => tr_Wc_stable hxy t hxyI.symm.1 hw) h0
   intro v hv
   rw [dg_cOn_eq hab c]
-  have hdx := actB_det_mul (det_tr hab (c : K)) (det_tr hab.symm ((c⁻¹ : Kˣ) : K))
-  have hdy := actB_det_mul (det_tr hab (1 : K)) (det_tr hab.symm (1 : K))
+  have hdx := rkC_det_mul (det_tr hab (c : K)) (det_tr hab.symm ((c⁻¹ : Kˣ) : K))
+  have hdy := rkC_det_mul (det_tr hab (1 : K)) (det_tr hab.symm (1 : K))
   have hx12 := actB_fix_mul A (det_tr hab (c : K)) (det_tr hab.symm ((c⁻¹ : Kˣ) : K))
     (hfix a b hab hblock (c : K)) (hfix b a hab.symm hblock.symm ((c⁻¹ : Kˣ) : K))
   have hx123 := actB_fix_mul A hdx (det_tr hab (c : K)) hx12 (hfix a b hab hblock (c : K))
   have hy12 := actB_fix_mul A (det_tr hab (1 : K)) (det_tr hab.symm (1 : K))
     (hfix a b hab hblock 1) (hfix b a hab.symm hblock.symm 1)
   have hy123 := actB_fix_mul A hdy (det_tr hab (1 : K)) hy12 (hfix a b hab hblock 1)
-  exact actB_fix_mul A (actB_det_mul hdx (det_tr hab (c : K)))
-    (actB_det_mul hdy (det_tr hab (1 : K))) hx123 hy123 v hv
+  exact actB_fix_mul A (rkC_det_mul hdx (det_tr hab (c : K)))
+    (rkC_det_mul hdy (det_tr hab (1 : K))) hx123 hy123 v hv
 
 theorem weight_I0 [CharP K 2] (h0 : finrank K (A.Fix (Wc K I0)) = 1) {ξ : Kˣ →* Kˣ}
     (hξ : ∀ c : Kˣ, ∀ v ∈ A.Fix (Wc K I0), A.act (dg (cOn 0 3 c)) v = ((ξ c : Kˣ) : K) • v)
@@ -286,9 +282,9 @@ theorem weight_I0 [CharP K 2] (h0 : finrank K (A.Fix (Wc K I0)) = 1) {ξ : Kˣ �
   have dP : ((dg (cOn 0 3 (d 0 * d 1 * d 2)) : GL (Fin 6) K) :
       Matrix (Fin 6) (Fin 6) K).det = 1 :=
     actB_det_cOn (by decide) _
-  have d12 := actB_det_mul d1 d2
-  have d123 := actB_det_mul d12 d3
-  have dQ := actB_det_mul d123 d4
+  have d12 := rkC_det_mul d1 d2
+  have d123 := rkC_det_mul d12 d3
+  have dQ := rkC_det_mul d123 d4
   have q1 : ∀ w ∈ A.Fix (Wc K I0), A.act (dg (cOn 0 1 e₀)) w = w :=
     act_cOn_block A h0 (by decide) (by decide) e₀
   have q2 : ∀ w ∈ A.Fix (Wc K I0), A.act (dg (cOn 1 2 e₁)) w = w :=

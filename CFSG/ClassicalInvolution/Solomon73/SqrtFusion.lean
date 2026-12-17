@@ -50,14 +50,6 @@ theorem nat_card_sq_eq_of_isConj [Finite G] {p : ℕ} [Fact p.Prime] (T : Sylow 
     show n⁻¹ * (n * (s.1 : G) * n⁻¹) * n = s.1
     group
 
-theorem nat_card_sq_congr {H K : Type*} [Group H] [Group K] (φ : H ≃* K) (x : H) :
-    Nat.card {s : H // s ^ 2 = x} = Nat.card {s : K // s ^ 2 = φ x} :=
-  Nat.card_congr
-    { toFun := fun s => ⟨φ s, by rw [← map_pow, s.2]⟩
-      invFun := fun s => ⟨φ.symm s, by rw [← map_pow, s.2, MulEquiv.symm_apply_apply]⟩
-      left_inv := fun s => Subtype.ext (φ.symm_apply_apply s.1)
-      right_inv := fun s => Subtype.ext (φ.apply_symm_apply s.1) }
-
 theorem nat_card_sq_subtype (H : Subgroup G) (x : H) :
     Nat.card {s : H // (s : G) ^ 2 = x} = Nat.card {s : H // s ^ 2 = x} :=
   Nat.card_congr

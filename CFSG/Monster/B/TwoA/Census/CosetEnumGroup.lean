@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Monster.B.TwoA.Census.CosetSquares
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public noncomputable section
 
@@ -134,14 +135,6 @@ theorem conj_mul_rho
 
 @[expose] def gQ (k : ℕ) : Q := pauliQ (genPauli k)
 
-theorem pairN_zero_right (a : ℕ) : Model.pairN a 0 = false := by
-  rw [Model.pairN, Nat.and_zero]
-  rfl
-
-theorem pairN_zero_left (d : ℕ) : Model.pairN 0 d = false := by
-  rw [Model.pairN, Nat.zero_and]
-  rfl
-
 theorem pauliQ_false_zero : pauliQ (false, 0, 0) = 1 := pauliQ_sqPauli_one
 
 theorem pauliQ_z : pauliQ (true, 0, 0) = zQ := by
@@ -153,27 +146,15 @@ theorem pauliQ_T_xor (a b : ℕ) :
     pauliQ (false, a ^^^ b, 0) = pauliQ (false, a, 0) * pauliQ (false, b, 0) := by
   rw [← pauliQ_mul]
   congr 1
-  simp only [Model.Pauli.mul, pauli_s, pauli_a, pauli_d, pairN_zero_right, Nat.xor_zero,
+  simp only [Model.Pauli.mul, pauli_s, pauli_a, pauli_d, KC.Rep4371X.pairN_zero, Nat.xor_zero,
     Bool.xor_false]
 
 theorem pauliQ_D_xor (d e : ℕ) :
     pauliQ (false, 0, d ^^^ e) = pauliQ (false, 0, d) * pauliQ (false, 0, e) := by
   rw [← pauliQ_mul]
   congr 1
-  simp only [Model.Pauli.mul, pauli_s, pauli_a, pauli_d, pairN_zero_left, Nat.xor_zero,
+  simp only [Model.Pauli.mul, pauli_s, pauli_a, pauli_d, KC.WordRelK.pairN_zero_left, Nat.xor_zero,
     Bool.xor_false]
-
-theorem mod_two_pow_succ_xor (A m : ℕ) :
-    A % 2 ^ (m + 1) = A % 2 ^ m ^^^ (if A.testBit m then 2 ^ m else 0) := by
-  refine Nat.eq_of_testBit_eq fun j => ?_
-  rw [Nat.testBit_mod_two_pow, Nat.testBit_xor, Nat.testBit_mod_two_pow]
-  rcases lt_trichotomy j m with h | rfl | h
-  · have h1 : j < m + 1 := by omega
-    split_ifs <;> simp [h, h1, Nat.ne_of_gt h]
-  · split_ifs with hA <;> simp [hA]
-  · have h1 : ¬ j < m + 1 := by omega
-    have h2 : ¬ j < m := by omega
-    split_ifs <;> simp [h1, h2, Nat.ne_of_lt h]
 
 theorem pauliQ_mod_a (s : Bool) (a d : ℕ) : pauliQ (s, a % 2 ^ 12, d) = pauliQ (s, a, d) := by
   rw [pauliQ, pauliQ]
@@ -191,7 +172,7 @@ theorem pauliQ_split (s : Bool) (A D : ℕ) :
     pauliQ (s, A, D) = pauliQ (s, 0, 0) * pauliQ (false, A, 0) * pauliQ (false, 0, D) := by
   rw [← pauliQ_mul, ← pauliQ_mul]
   congr 1
-  simp only [Model.Pauli.mul, pauli_s, pauli_a, pauli_d, pairN_zero_right, Nat.xor_zero,
+  simp only [Model.Pauli.mul, pauli_s, pauli_a, pauli_d, KC.Rep4371X.pairN_zero, Nat.xor_zero,
     Nat.zero_xor, Bool.xor_false]
 
 theorem gQ_lt {k : ℕ} (hk : k < 12) : gQ k = pauliQ (false, 2 ^ k, 0) := by

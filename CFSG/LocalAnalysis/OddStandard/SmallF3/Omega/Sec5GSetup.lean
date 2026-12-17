@@ -38,7 +38,7 @@ theorem sec5g_card_img [Finite X] (hAsq : ∀ a ∈ A, a * a = 1) (hA4 : Nat.car
       exact A.mul_mem (A.inv_mem hx) hy
     have h3 := eq_one_of_mem_oddCore_of_sq h1 (Subtype.ext (hAsq _ h2))
     exact inv_mul_eq_one.1 h3
-  rw [Sec5GImg, card_map_eq_of_injOn _ _ hinjA]
+  rw [Sec5GImg, EvenSmallLie.UnitarySix.YamadaN2.card_map_of_injOn _ _ hinjA]
   exact (Nat.card_congr (Subgroup.subgroupOfEquivOfLe subset_normalClosure).toEquiv).trans hA4
 
 theorem sec5g_eq_one_of_pi [Finite X] (hAsq : ∀ a ∈ A, a * a = 1) {a : X} (ha : a ∈ A)

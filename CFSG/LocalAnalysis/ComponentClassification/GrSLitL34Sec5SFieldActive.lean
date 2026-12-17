@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5SFieldCore
 public import CFSG.LocalAnalysis.AGLEmbedding.LinTwoAutCard
 public import CFSG.GH74.KGroups.PSLN
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitSol25
+import CFSG.Shared.LieType.Simplicity.Classical
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
+import CFSG.Shared.Open.FusionDefs
 
 public section
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecDTL
 public import CFSG.Quasithin.Vol2.Ch10SecG31A
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -11,24 +12,15 @@ open CFSG.Open CFSG.Quasithin.ASInputs
 
 variable {V : Type} [CommGroup V]
 
-theorem map_one_mulAut (X : Subgroup V) : X.map (1 : MulAut V).toMonoidHom = X := by
-  ext x
-  simp
-
-theorem map_mul_mulAut (g k : MulAut V) (X : Subgroup V) :
-    (X.map g.toMonoidHom).map k.toMonoidHom = X.map (k * g).toMonoidHom := by
-  rw [Subgroup.map_map]
-  rfl
-
 @[expose] def orbitSetoid (H : Subgroup (MulAut V)) : Setoid (Subgroup V) where
   r X Y := ∃ g ∈ H, X.map g.toMonoidHom = Y
   iseqv := by
-    refine ⟨fun X => ⟨1, H.one_mem, map_one_mulAut X⟩, ?_, ?_⟩
+    refine ⟨fun X => ⟨1, H.one_mem, n5_map_one X⟩, ?_, ?_⟩
     · rintro X Y ⟨g, hg, rfl⟩
       refine ⟨g⁻¹, H.inv_mem hg, ?_⟩
-      rw [map_mul_mulAut, inv_mul_cancel, map_one_mulAut]
+      rw [s1611e3_map_mul_map, inv_mul_cancel, n5_map_one]
     · rintro X Y Z ⟨g, hg, rfl⟩ ⟨k, hk, rfl⟩
-      exact ⟨k * g, H.mul_mem hk hg, (map_mul_mulAut g k X).symm⟩
+      exact ⟨k * g, H.mul_mem hk hg, (s1611e3_map_mul_map g k X).symm⟩
 
 variable [Finite V]
 
@@ -64,12 +56,12 @@ theorem false_of_g31_aux (hV : ∀ v : V, v ^ 2 = 1) {Gm G0 : Subgroup (MulAut V
     have hP : Subgroup.zpowers (a * b) ∈ Δ ⟨0, hs⟩ := by
       rw [hpts]
       exact ⟨(Subgroup.zpowers_le).mpr (Subgroup.mul_mem _ ha0 hb0),
-        card_zpowers_of_sq (hV _) hab1⟩
+        FFC.card_zpowers_of_sq (hV _) hab1⟩
     refine key _ hP X0 hX00 ?_ fun g hg => by rw [map_zpowers_mulAut, hfix0 g hg]
     intro hPX
     have hmem : a * b ∈ X0 := hPX ▸ Subgroup.mem_zpowers (a * b)
     rw [hX0] at hmem
-    rcases (mem_zpowers_iff_of_sq (hV a)).mp hmem with h1 | h1
+    rcases (Subgroup.mem_zpowers_iff_of_sq_eq_one (hV a)).mp hmem with h1 | h1
     · exact hab1 h1
     · exact hb (by
         calc b = a⁻¹ * (a * b) := by group
@@ -105,12 +97,12 @@ theorem false_of_g31_aux (hV : ∀ v : V, v ^ 2 = 1) {Gm G0 : Subgroup (MulAut V
     omega
   have hQ : Subgroup.zpowers u ∈ Δ ⟨0, hs⟩ := by
     rw [hpts]
-    exact ⟨(Subgroup.zpowers_le).mpr hu, card_zpowers_of_sq (hV u) hu1⟩
+    exact ⟨(Subgroup.zpowers_le).mpr hu, FFC.card_zpowers_of_sq (hV u) hu1⟩
   refine key X0 hX00 _ hQ ?_ fun g hg => by rw [hX0, map_zpowers_mulAut, hfixa g hg]
   intro hXQ
   have hmem : u ∈ X0 := hXQ ▸ Subgroup.mem_zpowers u
   rw [hX0] at hmem
-  rcases (mem_zpowers_iff_of_sq (hV a)).mp hmem with h1 | h1
+  rcases (Subgroup.mem_zpowers_iff_of_sq_eq_one (hV a)).mp hmem with h1 | h1
   · exact hu1 h1
   · exact hua h1
 
@@ -123,19 +115,19 @@ theorem false_of_g31 (hG31 : AS_G_3_1_O2) (hV : ∀ v : V, v ^ 2 = 1) {Gm : Subg
   set Δ₀ : Set (Subgroup V) := {X | ∃ g ∈ Gm, X0.map g.toMonoidHom = X} with hΔ₀
   set G0 := g31G Gm Δ₀ with hG0
   have hG0le : G0 ≤ Gm := iSup₂_le fun X _ => transvGroup_le Gm X
-  have hX0Δ : X0 ∈ Δ₀ := ⟨1, Gm.one_mem, map_one_mulAut X0⟩
+  have hX0Δ : X0 ∈ Δ₀ := ⟨1, Gm.one_mem, n5_map_one X0⟩
   have hXbΔ : Subgroup.zpowers b ∈ Δ₀ := ⟨g₁, hg₁, by rw [hX0, map_zpowers_mulAut, hg₁a]⟩
   have hcard : ∀ X ∈ Δ₀, Nat.card X = 2 := by
     rintro X ⟨g, hg, rfl⟩
     rw [hX0, map_zpowers_mulAut]
-    exact card_zpowers_of_sq (hV _) (fun h1 => ha (g.injective (h1.trans (map_one g).symm)))
+    exact FFC.card_zpowers_of_sq (hV _) (fun h1 => ha (g.injective (h1.trans (map_one g).symm)))
   have hinv : ∀ X ∈ Δ₀, ∀ g ∈ Gm, X.map g.toMonoidHom ∈ Δ₀ := by
     rintro X ⟨h, hh, rfl⟩ g hg
-    exact ⟨g * h, Gm.mul_mem hg hh, (map_mul_mulAut h g X0).symm⟩
+    exact ⟨g * h, Gm.mul_mem hg hh, (s1611e3_map_mul_map h g X0).symm⟩
   have htrans : ∀ X ∈ Δ₀, ∀ Y ∈ Δ₀, ∃ g ∈ Gm, X.map g.toMonoidHom = Y := by
     rintro X ⟨h, hh, rfl⟩ Y ⟨k, hk, rfl⟩
     refine ⟨k * h⁻¹, Gm.mul_mem hk (Gm.inv_mem hh), ?_⟩
-    rw [map_mul_mulAut, mul_assoc, inv_mul_cancel, mul_one]
+    rw [s1611e3_map_mul_map, mul_assoc, inv_mul_cancel, mul_one]
   have hrel : ∀ X ∈ Δ₀, 4 ≤ (transvGroup Gm X ⊓ pCoreOf 2 Gm).relIndex (transvGroup Gm X) := by
     rintro X ⟨g, hg, rfl⟩
     rw [hO2, inf_bot_eq, Subgroup.relIndex_bot_left]

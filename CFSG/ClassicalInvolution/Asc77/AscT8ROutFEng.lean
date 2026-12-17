@@ -101,11 +101,11 @@ theorem eq_of_mem_conj_sylow_gen (hΩ : HypOmegaGen Ω)
   have hz'R : n * z * n⁻¹ ∈ conjSub n R :=
     T3.mem_of_isPGroup hzn hR'K' hR'syl.2.1 (by omega)
   have hz'Ru : IsUniqueInvolution (conjSub n R) (n * z * n⁻¹) :=
-    uniqueInvolution_restrict hzn hR'K' hz'R
+    AscL62.isUniqueInvolution_of_le hzn hR'K' hz'R
   have ht'T : n * t * n⁻¹ ∈ conjSub n T :=
     T3.mem_of_isPGroup htn hT'J' hT'syl.2.1 (by omega)
   have ht'Tu : IsUniqueInvolution (conjSub n T) (n * t * n⁻¹) :=
-    uniqueInvolution_restrict htn hT'J' ht'T
+    AscL62.isUniqueInvolution_of_le htn hT'J' ht'T
   have hz't' : n * z * n⁻¹ ≠ n * t * n⁻¹ := by
     intro h
     apply hzt

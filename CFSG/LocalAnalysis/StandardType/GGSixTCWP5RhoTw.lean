@@ -3,7 +3,6 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.ComponentsExcTw
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
-public import CFSG.Foundations
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcVacuous
 public import CFSG.HardMathSupport.Timmesfeld.DefChar.LieOuterE
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.CrossLin
@@ -17,13 +16,11 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.Monster.B.Geometry.CoxeterWords
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.A3Structure36BAction
 public import CFSG.Quasithin.Background.A3Structure36BBasic
@@ -42,12 +39,13 @@ public import CFSG.RankThree.PartOne.KLR.Master
 public import CFSG.RankThree.PartOne.KLR.SectorAssembly
 public import CFSG.RankThree.PartOne.S8.Statements
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
 public import Certificates.Certificate1953
 public import Certificates.Certificate1954
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 
@@ -62,24 +60,6 @@ theorem tcRadE6_cartan (i : Fin Tag.E6.rank) :
     (3 : ℤ) ∣ ∑ j, Tag.E6.cartan i j * tcRadE6 j := by
   revert i
   decide +kernel
-
-private theorem w5T_basis_decomp (v : Fin Tag.E6.rank → ℤ) :
-    v = ∑ j, v j • (Pi.single j 1 : Fin Tag.E6.rank → ℤ) := by
-  ext k
-  rw [Finset.sum_apply]
-  rw [Finset.sum_eq_single k]
-  · rw [Pi.smul_apply, Pi.single_eq_same, smul_eq_mul, mul_one]
-  · intro j _ hj
-    rw [Pi.smul_apply, Pi.single_eq_of_ne (Ne.symm hj), smul_zero]
-  · intro hk; exact absurd (Finset.mem_univ k) hk
-
-private theorem w5T_smul_apply_sum (w : WeylGroup Tag.E6) (v : Fin Tag.E6.rank → ℤ)
-    (i : Fin Tag.E6.rank) :
-    (w • v) i = ∑ j, v j * (w • (Pi.single j 1 : Fin Tag.E6.rank → ℤ)) i := by
-  conv_lhs => rw [w5T_basis_decomp v]
-  rw [Finset.smul_sum, Finset.sum_apply]
-  refine Finset.sum_congr rfl (fun j _ => ?_)
-  rw [smul_comm, Pi.smul_apply, smul_eq_mul]
 
 private theorem w5T_smul_permLattice_apply_sum (w : WeylGroup Tag.E6)
     (π : Equiv.Perm (Fin Tag.E6.rank)) (v : Fin Tag.E6.rank → ℤ) (i : Fin Tag.E6.rank) :
@@ -221,7 +201,7 @@ theorem langSetup_rho_not_weyl_twE6
         ∑ j, tcRadE6 j * (w' • (Pi.single j 1 : Fin Tag.E6.rank → ℤ)) 0 from by
       refine Finset.sum_congr rfl (fun j _ => ?_)
       rw [hw' _ (IsRoot.basis j)]]
-    rw [← w5T_smul_apply_sum w' tcRadE6 0]
+    rw [← LieType.SeitzGeneration.ExcWideThree.rf_smul_apply w' tcRadE6 0]
   have hrad := langSetup_rho_radical_twE6 S hw 0
   rw [hsum] at hrad
   have hfix := weyl_smul_tcRadE6 w' 0

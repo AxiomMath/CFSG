@@ -2,6 +2,7 @@ module
 
 public import CFSG.Certificates.Kernel.Spor.RawDefs
 import CFSG.Certificates.Kernel.Spor.RawSiftK
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
 
 public section
 
@@ -33,7 +34,7 @@ theorem siftK_of_siftA {n w kS nb BP : Nat} {PS PSI LR TR TRI : Nat → Nat}
       siftA n (rawLevels n S base) base l g = true →
       siftK n w (mask w) (n * w) (pidn n w) LR TRI BP d l G = true from
     key nb 0 (Nat.zero_add nb) G g hG
-      (fun i hi => ⟨by rw [hg, unpack_get hi], Nat.blt_eq.mp (allN_spec hr i hi)⟩) h
+      (fun i hi => ⟨by rw [hg, SporSch.unpack_getT hi], Nat.blt_eq.mp (allN_spec hr i hi)⟩) h
   intro d
   induction d with
   | zero =>
@@ -76,7 +77,7 @@ theorem siftK_of_siftA {n w kS nb BP : Nat} {PS PSI LR TR TRI : Nat → Nat}
     have hgi := hGg i hi
     have hR := (A.tr _ (hKe ▸ hK)).2
     have e := (hT _ hk').2 ⟨_, hgi.2⟩
-    rw [compA_get hi, hgi.1, PF.pg_pcomp (by omega) hi]
+    rw [CertificateChecks.KernelSpor.OddCore.compA_get hi, hgi.1, PF.pg_pcomp (by omega) hi]
     exact ⟨(hR.apply hgi.2).trans e.symm, lt_of_eq_of_lt e (Fin.is_lt _)⟩
 
 end CFSG.KS.Raw.Orb

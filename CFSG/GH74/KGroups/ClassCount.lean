@@ -2,6 +2,11 @@ module
 
 public import CFSG.GH74.KGroups.Checks
 public import Mathlib.Order.CompletePartialOrder
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -24,9 +29,6 @@ variable {G : Type*} [Group G]
     simp only [Subgroup.coe_mul]
     group
 
-theorem conj_eq_iff (g r : G) : g * r * g⁻¹ = r ↔ g * r = r * g := by
-  rw [mul_inv_eq_iff_eq_mul]
-
 theorem ncard_conjSet_mul (A : Subgroup G) [Finite A] (r : G) :
     (conjSet A r).ncard * centCard A r = Nat.card A := by
   let := conjAction A
@@ -42,7 +44,7 @@ theorem ncard_conjSet_mul (A : Subgroup G) [Finite A] (r : G) :
     have e : (MulAction.stabilizer A r) ≃ {g : A // (g : G) * r = r * g} :=
       Equiv.subtypeEquivRight fun g => by
         rw [MulAction.mem_stabilizer_iff]
-        exact conj_eq_iff (g : G) r
+        exact conj_eq_iff_comm (g : G) r
     rw [Nat.card_congr e]
     exact Nat.card_congr (Equiv.subtypeSubtypeEquivSubtypeInter (· ∈ A) fun g => g * r = r * g)
   rw [← h1, ← MulAction.index_stabilizer, ← h2, mul_comm, Subgroup.card_mul_index]
@@ -134,11 +136,6 @@ theorem exists_conj_of_card (A : Subgroup G) [Finite A] (T : Set G) (hT : T.Fini
   rw [← heq] at hx
   exact hx
 
-theorem conj_apply' (g r : G) : MulAut.conj g r = g * r * g⁻¹ := MulAut.conj_apply g r
-
-theorem orderOf_conj' (g x : G) : orderOf (g * x * g⁻¹) = orderOf x := by
-  rw [← conj_apply', MulEquiv.orderOf_eq]
-
 theorem conj_of_order_count (A B : Subgroup G) [Finite A] [Finite B]
     (hAB : ∀ g ∈ A, ∀ x ∈ B, g * x * g⁻¹ ∈ B) (m : ℕ) (rs : List G)
     (hrs : ∀ r ∈ rs, r ∈ B ∧ orderOf r = m) (hnd : (rs.map (centCard A)).Nodup)
@@ -153,20 +150,10 @@ theorem conj_of_order_count (A B : Subgroup G) [Finite A] [Finite B]
   intro x hx hxm
   refine exists_conj_of_card A _ hT rs (fun r hr g hg => ⟨hAB g hg r (hrs r hr).1, ?_⟩) hnd ?_ x
     ⟨hx, hxm⟩
-  · rw [orderOf_conj']
+  · rw [Monster.GMS.orderOf_conj_aux]
     exact (hrs r hr).2
   · rw [← Nat.card_coe_set_eq]
     exact hcard
-
-theorem normal_iff_of_conj {A B : Subgroup G} (hAB : ∀ g ∈ A, ∀ x ∈ B, g * x * g⁻¹ ∈ B)
-    {g : G} (hg : g ∈ A) (h : G) : g⁻¹ * h * g ∈ B ↔ h ∈ B := by
-  constructor
-  · intro hh
-    have := hAB g hg _ hh
-    rwa [show g * (g⁻¹ * h * g) * g⁻¹ = h by group] at this
-  · intro hh
-    have := hAB g⁻¹ (A.inv_mem hg) h hh
-    rwa [inv_inv] at this
 
 theorem conj_mem_self (B : Subgroup G) : ∀ g ∈ B, ∀ x ∈ B, g * x * g⁻¹ ∈ B :=
   fun _ hg _ hx => B.mul_mem (B.mul_mem hg hx) (B.inv_mem hg)
@@ -200,12 +187,12 @@ theorem card_pairs_le (P A : Subgroup G) [Finite P] (a : G)
   · have h := hAP _ (A.inv_mem (hgx _ (hx1 p)).1) _ p.1.2.2
     rwa [inv_inv] at h
   · have h := MulEquiv.orderOf_eq (MulAut.conj (gx p.1.1)⁻¹) (p.1.2 : G)
-    rw [conj_apply', inv_inv] at h
+    rw [MulAut.conj_apply, inv_inv] at h
     rw [h, Subgroup.orderOf_coe]
     exact p.2.2.1
   · have h := pairInv_map (MulAut.conj (gx p.1.1)⁻¹) ws
       ((pairInv_coe_iff P ws p.1.1 p.1.2).1 p.2.2.2)
-    rw [conj_apply', conj_apply', inv_inv] at h
+    rw [MulAut.conj_apply, MulAut.conj_apply, inv_inv] at h
     have key : ∀ g x : G, x = g * a * g⁻¹ → g⁻¹ * x * g = a := by
       intro g x hx
       rw [hx]
@@ -296,16 +283,11 @@ section Transport
 
 variable {A : Subgroup G} {g : G}
 
-theorem conj_mem_iff (hg : g ∈ A) (x : G) : MulAut.conj g x ∈ A ↔ x ∈ A := by
-  rw [conj_apply']
-  have := normal_iff_of_mem (A.inv_mem hg) x
-  rwa [inv_inv] at this
-
 theorem exists_conj_preimage (φ : G ≃* G) (x : G) : ∃ x', x = φ x' :=
   ⟨φ.symm x, by simp⟩
 
 theorem e9At_conj (hg : g ∈ A) {τ : G} (h : E9At A τ) : E9At A (g * τ * g⁻¹) := by
-  rw [← conj_apply']
+  rw [← MulAut.conj_apply]
   intro X hX hX1 Y hY hX3 hY3 hXY hXτ hYτ
   obtain ⟨X, rfl⟩ := exists_conj_preimage (MulAut.conj g) X
   obtain ⟨Y, rfl⟩ := exists_conj_preimage (MulAut.conj g) Y
@@ -321,7 +303,7 @@ theorem mem_list_map_iff (φ : G ≃* G) (x : G) (L : List G) : φ x ∈ L.map �
   · exact List.mem_map_of_mem
 
 theorem e27At_conj (hg : g ∈ A) {X : G} (h : E27At A X) : E27At A (g * X * g⁻¹) := by
-  rw [← conj_apply']
+  rw [← MulAut.conj_apply]
   set φ := MulAut.conj g
   intro Y hY Z hZ hY3 hZ3 hXY hXZ hYZ
   obtain ⟨Y, rfl⟩ := exists_conj_preimage φ Y
@@ -335,7 +317,7 @@ theorem e27At_conj (hg : g ∈ A) {X : G} (h : E27At A X) : E27At A (g * X * g�
   exact h Y ((conj_mem_iff hg Y).1 hY) Z ((conj_mem_iff hg Z).1 hZ) hY3 hZ3 hXY hXZ hYZ
 
 theorem cent3At_conj (hg : g ∈ A) {x : G} (h : Cent3At A x) : Cent3At A (g * x * g⁻¹) := by
-  rw [← conj_apply']
+  rw [← MulAut.conj_apply]
   set φ := MulAut.conj g
   intro y hy hy3 hxy hyn k hk hkx hky
   obtain ⟨y, rfl⟩ := exists_conj_preimage φ y

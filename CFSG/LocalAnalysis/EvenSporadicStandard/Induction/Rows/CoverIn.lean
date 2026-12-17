@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.LocBSONModel
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.CoverLift
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.OutLocalQ
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -136,7 +139,7 @@ theorem inFacts_of_quotient (hodd : Odd (Nat.card (center ↥L)))
   classical
   have hK'perf : Group.IsPerfect ↥(K.subgroupOf L) := isPerfect_subgroupOf_of_le hKL hKperf
   have hK'perf' : ⁅K.subgroupOf L, K.subgroupOf L⁆ = K.subgroupOf L := isPerfect_iff.mp hK'perf
-  have hu'2 : (⟨u, hu⟩ : ↥L) * ⟨u, hu⟩ = 1 := Subtype.ext (mul_self_eq_one_of_orderOf hu2)
+  have hu'2 : (⟨u, hu⟩ : ↥L) * ⟨u, hu⟩ = 1 := Subtype.ext (mul_self_eq_one_of_orderOf_eq_two hu2)
   have hKu' : ∀ k ∈ K.subgroupOf L, k * (⟨u, hu⟩ : ↥L) = ⟨u, hu⟩ * k := fun k hk =>
     Subtype.ext (hKu k (Subgroup.mem_subgroupOf.1 hk))
   obtain ⟨huK, hone, hnorm, vt, hvt, lt, -, hltconj, hgen⟩ := F
@@ -154,15 +157,15 @@ theorem inFacts_of_quotient (hodd : Odd (Nat.card (center ↥L)))
     have hKsup : (K.subgroupOf L).map (q ↥L) ⊔ zpowers (q ↥L ⟨u, hu⟩) =
         (K.subgroupOf L).map (q ↥L) := sup_eq_left.2 (zpowers_le.2 huK)
     rw [hKsup] at hvt1
-    have hvtsq : vt * vt = 1 := mul_self_eq_one_of_orderOf hvt2
+    have hvtsq : vt * vt = 1 := mul_self_eq_one_of_orderOf_eq_two hvt2
     obtain ⟨v', hv'K, hv'2, hv'q⟩ := exists_involution_lift hodd hvt1 hvtsq
     obtain ⟨l', hl'q⟩ : ∃ l' : ↥L, q ↥L l' = lt := QuotientGroup.mk_surjective lt
     have hv'1 : v' ≠ 1 := fun h => by
       rw [h, map_one] at hv'q
-      exact ne_one_of_orderOf hvt2 hv'q.symm
+      exact OddStandard.Solomon75.sca_ne_one hvt2 hv'q.symm
     have hv'c : v' * (⟨u, hu⟩ : ↥L) = ⟨u, hu⟩ * v' := hKu' v' hv'K
     have hv'K' : (v' : H) ∈ K := Subgroup.mem_subgroupOf.1 hv'K
-    refine ⟨(v' : H), ⟨mem_sup_left hv'K', ?_, ?_⟩, (l' : H), l'.2, ?_, ?_⟩
+    refine ⟨(v' : H), ⟨Subgroup.mem_sup_left hv'K', ?_, ?_⟩, (l' : H), l'.2, ?_, ?_⟩
     ·
       rintro ⟨y, hy, hyv⟩
       apply hvtc
@@ -177,7 +180,7 @@ theorem inFacts_of_quotient (hodd : Odd (Nat.card (center ↥L)))
       apply Subtype.ext
       show q ↥L w * vt = vt * q ↥L w
       rw [← hv'q, ← map_mul, ← map_mul, h3]
-    · exact orderOf_eq_two_of_mul_self (congrArg Subtype.val hv'2) (fun h => hv'1 (Subtype.ext h))
+    · exact OddStandard.Solomon75.sca_orderOf_two (congrArg Subtype.val hv'2) (fun h => hv'1 (Subtype.ext h))
     · have hmk : q ↥L (l' * ⟨u, hu⟩ * l'⁻¹) = q ↥L (⟨u, hu⟩ * v') := by
         rw [map_mul, map_mul, map_inv, map_mul, hl'q, hv'q]
         exact hltconj

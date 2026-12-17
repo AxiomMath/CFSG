@@ -155,7 +155,7 @@ theorem false_of_transvection_config (hK : KFacts1234) {Y : Type} [Group Y] {m :
     have h2 := hconj (y₀⁻¹ * w * (y₀⁻¹)⁻¹) hw
     rwa [show y₀ * (y₀⁻¹ * w * (y₀⁻¹)⁻¹) * y₀⁻¹ = w by group] at h2
   have heq : conjSubgroup Wb y₀⁻¹ = Wb :=
-    Subgroup.eq_of_le_of_card_ge hle (le_of_eq (E3.card_conjSubgroup Wb y₀⁻¹).symm)
+    Subgroup.eq_of_le_of_card_ge hle (le_of_eq (S153E.card_conjSubgroup153 Wb y₀⁻¹).symm)
   have hnorm : y₀ ∈ Subgroup.normalizer (Wb : Set Y) := by
     have h1 : y₀⁻¹ ∈ Subgroup.normalizer (Wb : Set Y) :=
       conjSubgroup_eq_iff_mem_normalizer.mp heq

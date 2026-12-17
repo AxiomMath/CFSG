@@ -22,7 +22,7 @@ theorem covBy_parabolic_singleton (h : IsBNPair B N S) {s : WeylGroup B N} (hs :
     have h' : ({s} : Set (WeylGroup B N)) = ∅ :=
       h.parabolic_injOn (Set.singleton_subset_iff.2 hs) (Set.empty_subset S)
         (hEq.symm.trans (parabolic_empty (B := B) (N := N)).symm)
-    exact Set.singleton_ne_empty s h'
+    exact (Set.singleton_nonempty s).ne_empty h'
   refine covBy_of_eq_or_eq (lt_of_le_of_ne hle hne) ?_
   intro c hBc hcP
   obtain ⟨K, hK, hcK⟩ := h.exists_parabolic hBc

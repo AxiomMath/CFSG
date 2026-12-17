@@ -3,6 +3,7 @@ module
 public import CFSG.Foundations.MaxCardThompson
 public import CFSG.GroupTheory.ThompsonIsomorphism
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -17,12 +18,6 @@ variable {G : Type u} [Group G]
 section Injective
 
 variable {H : Type v} [Group H]
-
-private theorem map_map_subtype_eq (f : G →* H) (S : Subgroup G)
-    (hf : Function.Injective (f.comp S.subtype)) :
-    ∃ e : S ≃* S.map f, f.comp S.subtype = (S.map f).subtype.comp e.toMonoidHom :=
-  ⟨MulEquiv.ofBijective (f.subgroupMap S)
-    ⟨fun _ _ h => hf (congrArg Subtype.val h), f.subgroupMap_surjective S⟩, by ext; rfl⟩
 
 theorem map_ambientOrderThompson_of_injective (f : G →* H) (S : Subgroup G)
     (hf : Function.Injective (f.comp S.subtype)) :

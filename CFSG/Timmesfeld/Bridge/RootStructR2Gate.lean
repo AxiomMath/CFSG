@@ -2,6 +2,7 @@ module
 
 public import CFSG.Timmesfeld.Bridge.RootStructR2Thin
 public import CFSG.Timmesfeld.Bridge.RootStructThmD
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -49,7 +50,7 @@ theorem mem_rootSet_of_special_of_special (hconn : Moufang.ExcCollConnected D)
   have hclass := h.isClass
   have hL := hAll a ha d hd had hadD hdT
   by_contra hT
-  have hxp := not_commute_of_orderOf_mul_eq_four (hD.mul_self_eq_one hx) (hD.mul_self_eq_one hp)
+  have hxp := Moufang.not_commute_of_orderOf_eq_four (hD.mul_self_eq_one hx) (hD.mul_self_eq_one hp)
     h4
   obtain ⟨hzD, hxz, hpz, -⟩ := sq_mem_of_orderOf_eq_four hD hx hp h4
   have h4p : orderOf (p * x) = 4 := by rwa [orderOf_mul_comm_eq]

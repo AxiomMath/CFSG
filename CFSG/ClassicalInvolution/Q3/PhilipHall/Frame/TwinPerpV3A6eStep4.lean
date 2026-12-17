@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3A6eN
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -95,7 +96,7 @@ theorem rho_gen {W' : Subgroup Y} (hW' : W' ∈ WSet Ω[R]) (htW' : t ∈ W') {J
     (Q3CL.Thompson.inf_W_of_mem_D hd.hyp hW' hJD hJ.1
       ⟨le_rfl, h2g _ hJ.1, fun _ hV' _ h => le_antisymm hV' h⟩).2.2.1
   have hbb : b * b = t := Asc77.sq_eq_of_orderOf_four hz hb.1 ob
-  rcases Asc77.eq_or_eq_inv_of_orderOf_four_of_cyclic hcyc hb hc ob oc with h | h
+  rcases eq_or_inv_of_orderOf_four hcyc hb hc ob oc with h | h
   · rw [h]
   · have : c' = b * t := by
       rw [h]
@@ -111,7 +112,7 @@ theorem step4 {c : Y} (hc : c * t * c⁻¹ = t) (hx : c * (y * t * y⁻¹) * c�
       (∀ z, C.P.rho (c * (y * t * y⁻¹) * c⁻¹) z ∈ a ↔ z ∈ a) := by
   have hStd := C.H.ex.1
   have hd := hStd.datum
-  have hinv := conjInvariant_conjClass (tightCore R)
+  have hinv := Asc77.conjInvariant_conjClass (tightCore R)
   obtain ⟨hKK', hKK₃, hKK₄, hK'K₃, hK'K₄, hK₃K₄⟩ := C.twins_ne
   set τ := y * t * y⁻¹ with hτdef
   set x := c * τ * c⁻¹ with hxdef

@@ -38,8 +38,6 @@ noncomputable abbrev ΦK : CodeIso SModel 65536 mulK := sMul_eqK ▸ SModel.code
 
 theorem mulK_zero : mulK 0 0 = 0 := sMul_eqK ▸ sMul_zero_zero
 
-theorem invOK_K : invOK mulK invK 65536 = true := kill_inv
-
 theorem genK : Gen mulK sGens 65536 := sMul_eqK ▸ sGen
 
 theorem chi_homK : ∀ a < 65536, ∀ c < 65536,
@@ -61,7 +59,7 @@ theorem t1KillC_of {k m z : ℕ} {n5 : Bool} (hw : wOK k m = true) (hl : lOK k =
     rw [List.all_eq_true] at hconj
     exact beq_iff_eq.1 (hconj y (List.mem_range'_1.2 ⟨Nat.zero_le _, by omega⟩))
   have hinv1 : invOK (MK k m z) (IK k m z) 131072 = true :=
-    invOK_ext_of_conj ΦK invOK_K hFlt hz hconj'
+    invOK_ext_of_conj ΦK CertificateChecks.KernelO8.SB3872.kill_inv hFlt hz hconj'
   have hcw' : ∀ e < 128, WK k m e < 65536 ∧ (chiS 65536)[WK k m e]! = e.testBit 1 := by
     unfold chiWOK at hcw
     rw [List.all_eq_true] at hcw

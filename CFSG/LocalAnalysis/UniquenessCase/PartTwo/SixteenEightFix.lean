@@ -12,24 +12,6 @@ open CFSG.ClassicalGroups.Orthogonal
 
 variable {W : Type} [CommGroup W]
 
-private theorem s16e_eq_one_of_mem_zpowers_allOnes {n : ℕ} (hn : Odd n) {x : G6.PermMod n}
-    (hx : x ∈ Subgroup.zpowers (G6.allOnes n)) (hc : x ∈ G6.coreMod n) : x = 1 := by
-  obtain ⟨k, rfl⟩ := hx
-  rw [G6.mem_coreMod] at hc
-  have hcoord : ∀ i : Fin n, Multiplicative.toAdd (G6.allOnes n ^ k) i = (k : ZMod 2) := by
-    intro i
-    simp [G6.allOnes, toAdd_zpow]
-  have hsum : (n : ZMod 2) * (k : ZMod 2) = 0 := by
-    have h := hc
-    rw [Finset.sum_congr rfl (fun i _ => hcoord i)] at h
-    rwa [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at h
-  have hk : (k : ZMod 2) = 0 := by
-    rwa [hn.natCast_zmod_two, one_mul] at hsum
-  apply Multiplicative.toAdd.injective
-  funext i
-  rw [hcoord i, hk]
-  rfl
-
 theorem s16e_inf_fixV_eq_bot_alternatingNatural {H : Subgroup (MulAut W)} {U : Subgroup W}
     {n : ℕ} (hn : 3 ≤ n) (hodd : Odd n) (h : AlternatingNatural H U ⊥ n) :
     U ⊓ fixV H = ⊥ := by

@@ -2,6 +2,7 @@ module
 
 public import Certificates.Kernel.Hall82K.RmGlue
 public import Certificates.Kernel.Hall82K.DA
+import CFSG.Certificates.Kernel.LocalQTPermSound
 
 public section
 
@@ -29,9 +30,9 @@ theorem hexaL_le : hexaL ≤ hexaM := by
     exact ch840001enLG
   have hL : hexaL = grpN 64 [a0, a1] := by
     rw [← h]
-  obtain ⟨h0, h1⟩ := andB_eq_true ch840002li
-  obtain ⟨h0i, h0c⟩ := andB_eq_true h0
-  obtain ⟨h1i, h1c⟩ := andB_eq_true h1
+  obtain ⟨h0, h1⟩ := KS.Mat3.andB_true3 ch840002li
+  obtain ⟨h0i, h0c⟩ := KS.Mat3.andB_true3 h0
+  obtain ⟨h1i, h1c⟩ := KS.Mat3.andB_true3 h1
   obtain ⟨-, hA0, hc0, -⟩ := permK_sound ch840001pk.2.2.1 (zipArrK_getD hz 0 (by norm_num))
   obtain ⟨-, hA1, hc1, -⟩ := permK_sound ch840001pk.2.2.2 (zipArrK_getD hz 1 (by norm_num))
   rw [hL]
@@ -90,13 +91,13 @@ theorem apply_zero {x : Equiv.Perm (Fin 64)} (hx : x ∈ hexaM) : x 0 = 0 := by
 theorem trans_at (v : Fin 64) : ∃ a ∈ hexaL,
     (IsOvalVec v → a 1 = v) ∧ (v ≠ 0 → ¬ IsOvalVec v → a 5 = v) := by
   have hc := (allN_iff _ _).1 ch840002tr v.val v.2
-  simp only [transAtK, letB_eq] at hc
-  obtain ⟨hw, hc⟩ := andB_eq_true hc
-  obtain ⟨h1, h2⟩ := andB_eq_true hc
+  simp only [transAtK, KC.Misc.E6Std.letB_eq'] at hc
+  obtain ⟨hw, hc⟩ := KS.Mat3.andB_true3 hc
+  obtain ⟨h1, h2⟩ := KS.Mat3.andB_true3 hc
   obtain ⟨a, ha, hac⟩ := hexaL_enum.2.2 _ (Nat.blt_eq.mp hw)
   have haA := (hexaL_enum.2.1 a ha).1
   refine ⟨a, ha, fun hv => ?_, fun hv0 hv => ?_⟩
-  · have e := Nat.eq_of_beq_eq_true (impB_eq_true h1 ((oval_iff v).1 hv))
+  · have e := Nat.eq_of_beq_eq_true (PH.impB_true h1 ((oval_iff v).1 hv))
     exact Fin.ext ((apL_code haA 1).trans (by rw [hac]; exact e))
   · rcases orB_eq_true82 h2 with hk | h2
     · exact absurd ((oval_iff v).2 hk) hv
@@ -213,7 +214,7 @@ theorem nv_one {x : Equiv.Perm (Fin 64)} (hx : x ∈ hexaM) (hx1 : x 1 = 1) (hne
     (h16 : x ^ 16 = 1) : ∃ a ∈ hexaL, a 1 = 1 ∧ (x * (a * x * a⁻¹) ^ 15) ^ 16 ≠ 1 := by
   obtain ⟨hxA, k, hk, hxk⟩ := hexaM_enum.2.1 x hx
   have hchk := (allN_iff _ _).1 ch840002nv k hk
-  simp only [nvAtOK, letB_eq] at hchk
+  simp only [nvAtOK, KC.Misc.E6Std.letB_eq'] at hchk
   rw [← hxk] at hchk
   have hf : fixAtK 1 (codeL x) = true := by
     have h := apL_code hxA 1
@@ -229,12 +230,12 @@ theorem nv_one {x : Equiv.Perm (Fin 64)} (hx : x ∈ hexaM) (hx1 : x 1 = 1) (hne
   have hp : Nat.beq (powL (codeL x) 16) idK = true := by
     rw [← codeL_pow hxA, h16, codeL_one]
     exact Nat.beq_refl _
-  have hw := impB_eq_true hchk (by rw [hf, hn, hp]; rfl)
-  simp only [nvWitOK, letB_eq] at hw
-  obtain ⟨hw1, hw⟩ := andB_eq_true hw
-  obtain ⟨hw2, hw⟩ := andB_eq_true hw
-  obtain ⟨hw3, hw⟩ := andB_eq_true hw
-  obtain ⟨hw4, hw5⟩ := andB_eq_true hw
+  have hw := PH.impB_true hchk (by rw [hf, hn, hp]; rfl)
+  simp only [nvWitOK, KC.Misc.E6Std.letB_eq'] at hw
+  obtain ⟨hw1, hw⟩ := KS.Mat3.andB_true3 hw
+  obtain ⟨hw2, hw⟩ := KS.Mat3.andB_true3 hw
+  obtain ⟨hw3, hw⟩ := KS.Mat3.andB_true3 hw
+  obtain ⟨hw4, hw5⟩ := KS.Mat3.andB_true3 hw
   obtain ⟨a, haL, haA, hac, haic⟩ :=
     exists_hexaL_pair (Nat.blt_eq.mp hw1) (Nat.blt_eq.mp hw2) (Nat.eq_of_beq_eq_true hw4)
   refine ⟨a, haL, Fin.ext ((apL_code haA 1).trans (by rw [hac]; exact Nat.eq_of_beq_eq_true hw3)),
@@ -297,7 +298,7 @@ theorem eq_bot_of_oval : ∀ h, IsOvalVec h → ∀ B : Subgroup (Equiv.Perm (Fi
 
 theorem zeta_fix : ∀ v, heZeta v = v → v = 0 := by
   intro v hv
-  obtain ⟨hz, hzv⟩ := andB_eq_true ch840002z
+  obtain ⟨hz, hzv⟩ := KS.Mat3.andB_true3 ch840002z
   obtain ⟨-, -, -, hval⟩ := permK_sound hz ch840002zc
   have hc := (allN_iff _ _).1 hzv v.val v.2
   rcases orB_eq_true82 hc with h0 | hm

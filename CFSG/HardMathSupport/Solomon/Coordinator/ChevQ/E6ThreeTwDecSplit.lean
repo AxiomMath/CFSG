@@ -4,7 +4,6 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwTorusDefs
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwLayerShiftAbs
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.E6ThreeDiagTwisted
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwInnerLineSplit
-public import CFSG.RankThree.PartOne.KD4T.Certs
 
 public noncomputable section
 
@@ -13,7 +12,7 @@ namespace CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.LocalAnalysis.ComponentInitial CFSG.ClassicalGroups.UnitaryFlag
   CFSG.RankThree.PartOne.KFU CFSG.RankThree.PartOne.KE6 CFSG.RankThree.Classical2
-  CFSG.HardMathSupport.Lang.SeitzPlane CFSG.RankThree.PartOne.KD4T
+  CFSG.HardMathSupport.Lang.SeitzPlane
   CFSG.HardMathSupport.Timmesfeld.CrossChar
 open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 open CFSG.RankThree.PartOne.KE (rootSpan_commute_of_orth)
@@ -46,7 +45,7 @@ theorem twTorusHat_comm : ∀ x ∈ twTorusHat K σ g₀, ∀ y ∈ twTorusHat K
   intro x hx y hy
   apply twLinePsi_injective K g₀
   rw [map_mul, map_mul]
-  exact twLine_torusGroup_comm _ (mem_twTorusHat.1 hx).2 _ (mem_twTorusHat.1 hy).2
+  exact RankThree.PartOne.KE6.phi3_torusGroup_comm _ (mem_twTorusHat.1 hx).2 _ (mem_twTorusHat.1 hy).2
 
 theorem twLinePsi_inndiag {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f)
     (pic : TwE6ThreeA2Picture K σ (ℓ ^ f) Fr g₀ h₀ L T n) {ĝ : ModGL TwistTag.E6.tag K}

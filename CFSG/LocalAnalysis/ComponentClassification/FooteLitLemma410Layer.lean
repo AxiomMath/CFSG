@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.TBLitLift
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitLemma410Sylow
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -24,9 +27,9 @@ theorem isPComponent_oddResidualIn_inf_centralizer {a x : G} {K : Subgroup G}
   set K₀ := oddResidualIn Y with hK₀
   have hK₀Y : K₀ ≤ Y := oddResidualIn_le Y
   have hK₀K : K₀ ≤ K := hK₀Y.trans inf_le_left
-  have hle := le_oddResidualIn_sup_oddCoreIn hK (isPGroup_two_zpowers_of_sq_eq_one hx2)
+  have hle := le_oddResidualIn_sup_oddCoreIn hK (GroupTheory.isPGroup_zpowers_of_sq_eq_one hx2)
     (zpowers_le.mpr hxK)
-  rw [centralizer_zpowers_eq] at hle
+  rw [centralizer_zpowers'] at hle
   have hsup : K₀ ⊔ oddCoreIn K = K := le_antisymm (sup_le hK₀K (map_subtype_le _)) hle
   refine ⟨hsup, ?_⟩
   rw [CatalogueBPrimeJoin.pComponent_subgroupOf_iff 2 K₀ Y hK₀Y]
@@ -48,7 +51,7 @@ theorem isPComponent_oddResidualIn_inf_centralizer {a x : G} {K : Subgroup G}
     obtain ⟨-, e, -⟩ := restriction_quotient_mulEquiv hK₀K hsup
     have : IsSimpleGroup (K₀ ⧸ pPrimeCore 2 K₀) := e.isSimpleGroup
     obtain ⟨u, v, huv⟩ := hnc
-    refine isQuasisimple_of_isSimpleGroup' ⟨e.symm u, e.symm v, fun h1 => huv ?_⟩
+    refine LocalAnalysis.RankThreeTheoremC.zja_isQuasisimple_of_simple ⟨e.symm u, e.symm v, fun h1 => huv ?_⟩
     apply e.symm.injective
     rw [map_mul, map_mul, h1]
 

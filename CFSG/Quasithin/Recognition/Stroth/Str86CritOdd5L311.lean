@@ -9,6 +9,7 @@ import CFSG.Quasithin.Recognition.Stroth.Str86CritOdd5M6Z
 import CFSG.Quasithin.Recognition.Stroth.Str86AbGraph
 import CFSG.Quasithin.Recognition.Stroth.Str86AbGraphEdge
 import CFSG.Quasithin.Recognition.F112Crit.Lemma65
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -227,7 +228,7 @@ private theorem str86_L311ab_a
       Vv (Z2 L1 L2 S) δ = omegaOneCenterOf (pCoreOf 2 (stab δ)) :=
     (str86_vertex_basics hI).1
   have hZeq := str86_L311ab_a_Zeq hI hO hP hodd hb3 ha hμ hZa hVQ
-  obtain ⟨t, htZβ, htQα'⟩ := IsConcreteLE.not_le_iff_exists.mp hP.critical
+  obtain ⟨t, htZβ, htQα'⟩ := not_le_iff_exists_mem_notMem.mp hP.critical
   have htZβ' : t ∈ omegaOneCenterOf (pCoreOf 2 (stab (lam 0))) := by
     rwa [hD41 (lam 0) hP.linear] at htZβ
   have ht2 : t * t = 1 := by
@@ -336,7 +337,7 @@ private theorem str86_L311c_find_t
     exact hVQ (F112Crit.Vv_le_of_forall_mem_nbrs hvb hcon)
   obtain ⟨μ, hμ, hμQ⟩ := hex
   have hμlin : vtype μ = false := str86_vtype_of_mem_nbrs hvb hμ
-  obtain ⟨t, htZμ, htQα⟩ := IsConcreteLE.not_le_iff_exists.mp hμQ
+  obtain ⟨t, htZμ, htQα⟩ := not_le_iff_exists_mem_notMem.mp hμQ
   have htZμ' : t ∈ omegaOneCenterOf (pCoreOf 2 (stab μ)) := by
     rwa [(str86_vertex_basics hI).1 μ hμlin] at htZμ
   have ht2 : t * t = 1 := by
@@ -402,7 +403,7 @@ private theorem str86_L311c_relIndex
       ≤ (Vv (Z2 L1 L2 S) (lam 1) ⊓
           pCoreOf 2 (stab (lam (str86CritB L1 L2 S)))).relIndex
           (Vv (Z2 L1 L2 S) (lam 1)) :=
-        Subgroup.relIndex_le_of_le_left hAleC (D15Proof.relIndex_ne_zero _ _)
+        Subgroup.relIndex_le_of_le_left hAleC (relIndex_ne_zero_of_finite' _ _)
     _ ≤ 2 ^ k := hO17
 
 

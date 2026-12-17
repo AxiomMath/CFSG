@@ -148,7 +148,7 @@ theorem sh1C_perm : (closureList (sh1Gens.map cOf) 12).Perm sh1T := by
 
 theorem sh1L_perm : Sh1L.Perm (sh1T.map ev) := by
   have e : Sh1L = (closureList (sh1Gens.map cOf) 12).map ev := by
-    rw [← closureList_map_ev, map_cOf_ev]
+    rw [← closureList_map_ev, Gs03.map_ev_cOf]
     rfl
   rw [e]
   exact sh1C_perm.map ev

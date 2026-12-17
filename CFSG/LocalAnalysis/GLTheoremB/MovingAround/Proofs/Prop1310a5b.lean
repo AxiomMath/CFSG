@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Prop1310a5
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma1313
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -49,7 +51,7 @@ section Types
 
 theorem center_eq_bot_of_altType5 {X : Type} [Group X] (h : IsAltType 5 X) : Subgroup.center X = ⊥ := by
   obtain ⟨e⟩ := h
-  exact CFSG.LocalAnalysis.GLTheoremB.center_eq_bot_of_mulEquiv_alt (by norm_num) e
+  exact center_eq_bot_of_mulEquiv_alt (by norm_num) e
 
 theorem isPiGroup_of_altType5 {X : Type} [Group X] (hq : CFSG.Open.IsQuasisimple X)
     (hcore : GLAPPrimeCore 3 X = ⊥) (h5 : IsAltType 5 X) : IsPiGroup 3 X := by
@@ -104,16 +106,6 @@ section Calculus
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem glaPLayer_gLBConj' (p : ℕ) (g : G) (X : Subgroup G) :
-    GLAPLayer p (GLBConj g X) = GLBConj g (GLAPLayer p X) := by
-  refine gLBConj_eq_of_forall_ge (F := GLAPLayer p) (fun g X => ?_) g X
-  unfold GLBConj
-  rw [Subgroup.map_le_iff_le_comap]
-  refine sSup_le fun L hL => ?_
-  rw [← Subgroup.map_le_iff_le_comap]
-  exact le_sSup (glaPComponent_gLBConj hL g)
-
-omit [Finite G] in
 theorem mem_normalizer_hull {X H : Subgroup G} {c : G}
     (hcH : c ∈ Subgroup.normalizer (H : Set G)) (hcX : c ∈ Subgroup.normalizer (X : Set G)) :
     c ∈ Subgroup.normalizer ((⨆ g ∈ X, GLBConj g H : Subgroup G) : Set G) := by
@@ -147,8 +139,8 @@ theorem mem_normalizer_hull {X H : Subgroup G} {c : G}
 omit [Finite G] in
 theorem isSubnormal_barX_of {p : ℕ} {X J K : Subgroup G} (h : CFSG.Open.IsSubnormal J K) :
     CFSG.Open.IsSubnormal (barX p X J) (barX p X K) := by
-  have h1 := isSubnormal_comap' X.subtype h
-  exact isSubnormal_map' (QuotientGroup.mk' (GLAPPrimeCore p ↥X)) h1
+  have h1 := IsSubnormal.comap X.subtype h
+  exact IsSubnormal.map (QuotientGroup.mk' (GLAPPrimeCore p ↥X)) h1
 
 theorem mem_of_le_iSup_comp {Q : Type} [Group Q] [Finite Q] {X : Subgroup Q} {S : Set (Subgroup Q)}
     (hS : ∀ J ∈ S, GLAPComponent 3 X J) {L : Subgroup Q} (hL : GLAPComponent 3 X L)
@@ -271,7 +263,7 @@ theorem mem_layer_of_three_element {L0 : Subgroup G} {b u0 : G} (hbord : orderOf
     htop u0 hu0
   have hZn : ∀ y ∈ Y, GLBConj y Z = Z := by
     intro y hy
-    rw [hZ, ← glaPLayer_gLBConj', gLBConj_eq_of_mem_normalizer (Subgroup.le_normalizer hy)]
+    rw [hZ, ← HardMathSupport.Solomon.UniquenessMaximal.layer_gLBConj, gLBConj_eq_of_mem_normalizer (Subgroup.le_normalizer hy)]
   have hnormal : (Z.subgroupOf Y).Normal := by
     refine ⟨fun n hn g => ?_⟩
     rw [Subgroup.mem_subgroupOf] at hn ⊢
@@ -283,12 +275,12 @@ theorem mem_layer_of_three_element {L0 : Subgroup G} {b u0 : G} (hbord : orderOf
   set n : G := k⁻¹ * u0 with hn
   have hkY : k ∈ Y := hZY hkZ
   have hnO : n ∈ GLAPPrimeCoreOf 3 Y := hkn
-  have hnY : n ∈ Y := Lemma1313.glaPPrimeCoreOf_le_self Y hnO
+  have hnY : n ∈ Y := HardMathSupport.Solomon.UniquenessMaximal.glaPPrimeCoreOf_le Y hnO
   have hcopm : Nat.Coprime 3 (orderOf n) := by
     have hd : orderOf (⟨n, hnO⟩ : ↥(GLAPPrimeCoreOf 3 Y)) ∣ Nat.card ↥(GLAPPrimeCoreOf 3 Y) :=
       orderOf_dvd_natCard _
     rw [Subgroup.orderOf_mk] at hd
-    exact Nat.Coprime.coprime_dvd_right hd (Lemma1313.coprime_card_glaPPrimeCoreOf 3 Y)
+    exact Nat.Coprime.coprime_dvd_right hd (GLTheoremA.S9.basic_coprime_glaPPrimeCoreOf 3 Y)
   set π := QuotientGroup.mk' (Z.subgroupOf Y) with hπ
   have hu0Y : u0 ∈ Y := hu0
   have hk1 : π ⟨k, hkY⟩ = 1 := (QuotientGroup.eq_one_iff _).2 (Subgroup.mem_subgroupOf.2 hkZ)
@@ -330,7 +322,7 @@ omit [Finite G] in
 theorem le_cg_of_mem {B : Subgroup G} {u : G} (hBel : IsElemAbelian 3 B) (huB : u ∈ B) : B ≤ Cg u :=
   fun x hx => Subgroup.mem_centralizer_iff.2 fun g hg => by
     rw [Set.mem_singleton_iff.1 hg]
-    exact elemAbelian_comm hBel huB hx
+    exact StandardType.a8nr_comm_of_mem hBel huB hx
 
 theorem comp_le_M_of_gamma {B M : Subgroup G} {u : G} {Kc : Subgroup G}
     (hBel : IsElemAbelian 3 B) (huB : u ∈ B)
@@ -379,21 +371,10 @@ variable {m : ℕ} {B M L0 L L0b : Subgroup G} {d b u0 : G}
 omit [Finite G] in
 theorem normalizer_layer {c : G} (hc : d * c = c * d) :
     c ∈ Subgroup.normalizer (GLAPLayer 3 (Cg d) : Set G) := by
-  rw [mem_normalizer_iff_gLBConj_eq, ← glaPLayer_gLBConj',
+  rw [mem_normalizer_iff_gLBConj_eq, ← HardMathSupport.Solomon.UniquenessMaximal.layer_gLBConj,
     Lemma1313.gLBConj_centralizer_singleton_of_comm hc]
 
 end Cfg
-
-omit [Finite G] in
-theorem barAut_inner {L : Subgroup G} {u : G} (huL : u ∈ L) (huN : u ∈ Subgroup.normalizer (L : Set G)) :
-    barAut 3 L ⟨u, huN⟩ = MulAut.conj (QuotientGroup.mk' (GLAPPrimeCore 3 ↥L) ⟨u, huL⟩) := by
-  apply MulEquiv.ext
-  intro z
-  induction z using QuotientGroup.induction_on with
-  | H l =>
-    rw [barAut_mk, MulAut.conj_apply, QuotientGroup.mk'_apply, ← QuotientGroup.mk_mul,
-      ← QuotientGroup.mk_inv, ← QuotientGroup.mk_mul]
-    congr 1
 
 theorem barAut_ne_one {L L0b : Subgroup G} {b : G} (hbN : b ∈ Subgroup.normalizer (L : Set G))
     (hb3 : b ^ 3 = 1) (hq : CFSG.Open.IsQuasisimple (barOf 3 L))
@@ -419,7 +400,7 @@ theorem barAut_ne_one {L L0b : Subgroup G} {b : G} (hbN : b ∈ Subgroup.normali
     exact ⟨k, hk, k⁻¹ * x, hkn, by group⟩
   obtain ⟨eY⟩ := barOf_equiv_of_cover hYL hcov hq
   have hYq : CFSG.Open.IsQuasisimple (barOf 3 Y) :=
-    CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv eY.symm hq
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv eY.symm hq
   have hbarTop : barX 3 Y L0b = ⊤ := Lemma1313.eq_top_of_isComponentOf_quasisimple hYq hL0bc.2.2.1
   have e1 : barOf 3 L0b ≃* ↥(barX 3 Y L0b) := quotEquivBarX hp hL0bc.1 hL0bc.2.1
   have e2 : ↥(barX 3 Y L0b) ≃* barOf 3 Y :=
@@ -449,12 +430,12 @@ theorem exists_pComp_istar {G : Type} [Group G] [Finite G] {m p : ℕ} {B M E A 
     unfold GLBConj
     rw [Subgroup.map_bot]
   have hL0I : L0 ≤ Istar p M D :=
-    (h.hL0.1.trans (Sec13f.piLayer_le p _)).trans inf_le_left
+    (h.hL0.1.trans (piLayer_le p _)).trans inf_le_left
   have hL0bot : L0 = ⊥ := by
     rw [hIstar] at hL0I
     exact le_bot_iff.1 hL0I
   have hcomp : IsComponentOf (barX p (piLayer p (Istar p M D ⊓ Cg d)) L0) ⊤ := h.hL0.2.2.1
-  have hne := isComponentOf_ne_bot' hcomp
+  have hne := GLTheoremA.H1420.ne_bot_of_isComponentOf_top hcomp
   apply hne
   rw [hL0bot]
   unfold barX

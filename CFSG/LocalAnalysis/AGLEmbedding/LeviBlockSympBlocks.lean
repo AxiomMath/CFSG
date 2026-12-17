@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticHigherParabolicData
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticHigherBruhat
 public import CFSG.LieType.Universal.SymplecticExtras.Matrices
+import CFSG.Shared.LocalAnalysis.ComponentInitial.SymplecticTorusWeylMatrices
 
 public section
 

@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.KFacts.K71Residual
 public import CFSG.RankThree.PartTwo.KFacts.K71Sp4
 public import CFSG.LieType.SteinbergBREvenSymplecticThreeRank
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 

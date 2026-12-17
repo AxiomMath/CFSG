@@ -5,6 +5,7 @@ public import CFSG.RankThree.CentralLiftU.UnitaryTorus
 public import CFSG.RankThree.CentralLiftU.UnitaryBorelLift
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherSylow
 public import CFSG.RankThree.CentralLiftU.UnitaryTriRoots
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public noncomputable section
 
@@ -429,7 +430,7 @@ theorem Vsub_eq_sup_I₄_I₃₆ : Vsub h = patSub h sI₄ isPattern_sI₄ ⊔ p
       mem_patSub_sI₃₆.2 ⟨mul_mem hwU (inv_mem hyU), by
         simp [*, h.bar_bar, CharTwo.add_self_eq_zero]⟩
     rw [show w = w * y⁻¹ * y by group]
-    exact mul_mem (mem_sup_right hx) (mem_sup_left hy)
+    exact mul_mem (Subgroup.mem_sup_right hx) (Subgroup.mem_sup_left hy)
   · refine (Subgroup.eq_bot_iff_forall _).2 fun g ⟨hg1, hg2⟩ => ?_
     obtain ⟨hgU, a1, a2, a3, a4, a5, a6, a7, a8⟩ := mem_patSub_sI₄.1 hg1
     obtain ⟨-, -, -, -, -, -, -, b7, b8⟩ := mem_patSub_sI₃₆.1 hg2
@@ -765,7 +766,7 @@ theorem A₂sub_eq_sup_closure :
         rw [← hadef, h0, mat_one, one_apply_ne (by decide)]))
       obtain ⟨t, ht, e1, e2, -, -, e5⟩ := exists_torus h (inv_ne_zero ha0) (one_ne_zero (α := K))
       have htI : t ∈ I₆sub h := mem_I₆sub.2 ⟨ht, by rw [e2, e5, map_one, inv_one]⟩
-      refine subset_closure ⟨t, mem_sup_right htI, eq_of_mem_patSub_I₁ hy
+      refine subset_closure ⟨t, Subgroup.mem_sup_right htI, eq_of_mem_patSub_I₁ hy
         (torus_conj_inv_mem_patSub _ ht conj_s_z₂SU.1) ?_⟩
       rw [torus_conj_inv_apply ht, e1, e2, conj_s_z₂SU.2, ← hadef]
       simp
@@ -1085,7 +1086,7 @@ theorem normalizer_P : d.L ⊓ normalizer (d.P : Set G) = d.P ⊔ d.I := by
   · rintro x ⟨hxL, hxN⟩
     set x' := d.e ⟨x, hxL⟩ with hx'
     have hx'N : x' ∈ normalizer (hypProjUnitriangular h 2 1 : Set (hypPSU h 2 1)) := by
-      refine mem_normalizer_of_conj_le fun k hk => ?_
+      refine mem_normalizer_of_forall fun k hk => ?_
       obtain ⟨u, hu, rfl⟩ := hk
       obtain ⟨u', hu', e⟩ := (mem_normalizer_iff.1 hxN (d.η u)).1 ⟨u, hu, rfl⟩
       refine ⟨u', hu', d.e.symm.injective (Subtype.ext ?_)⟩

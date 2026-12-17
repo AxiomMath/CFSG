@@ -3,6 +3,9 @@ module
 public import CFSG.Monster.Existence.StdOdd.CaseA
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Fitting.Centralizer
 public import CFSG.LinearAlgebra.OddSolvableUnitary.CommutatorForm
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Basic_2
 
 public section
 
@@ -104,9 +107,9 @@ theorem inf_centralizer_eq_of_commute {F : Subgroup G} [F.Normal] {a : ℕ}
   set F₀ : Subgroup G := F ⊓ centralizer ({z₀} : Set G) with hF₀
   set F₁ : Subgroup G := F ⊓ centralizer ({z} : Set G) with hF₁
   have hn₀ : z ∈ normalizer (F₀ : Set G) :=
-    mem_normalizer_inf (mem_normalizer_of_normal z) (mem_normalizer_centralizer_of_commute hc.symm)
+    i183_mem_normalizer_inf (mem_normalizer_of_normal z) (mem_normalizer_centralizer_of_commute hc.symm)
   have hn₁ : z₀ ∈ normalizer (F₁ : Set G) :=
-    mem_normalizer_inf (mem_normalizer_of_normal z₀) (mem_normalizer_centralizer_of_commute hc)
+    i183_mem_normalizer_inf (mem_normalizer_of_normal z₀) (mem_normalizer_centralizer_of_commute hc)
   have hm₀ := card_modEq_zpowers h₁ hn₀
   have hm₁ := card_modEq_zpowers h₀ hn₁
   have hE : F₁ ⊓ centralizer ({z₀} : Set G) = F₀ ⊓ centralizer ({z} : Set G) :=
@@ -368,9 +371,9 @@ theorem CaseBCtx.not_commute_five_seven (ctx : CaseBCtx G F a) {g₅ g₇ : G} (
   set F₅ : Subgroup G := F ⊓ centralizer ({g₅} : Set G) with hF₅
   set F₇ : Subgroup G := F ⊓ centralizer ({g₇} : Set G) with hF₇
   have hn₅ : g₇ ∈ normalizer (F₅ : Set G) :=
-    mem_normalizer_inf (mem_normalizer_of_normal g₇) (mem_normalizer_centralizer_of_commute hc.symm)
+    i183_mem_normalizer_inf (mem_normalizer_of_normal g₇) (mem_normalizer_centralizer_of_commute hc.symm)
   have hn₇ : g₅ ∈ normalizer (F₇ : Set G) :=
-    mem_normalizer_inf (mem_normalizer_of_normal g₅) (mem_normalizer_centralizer_of_commute hc)
+    i183_mem_normalizer_inf (mem_normalizer_of_normal g₅) (mem_normalizer_centralizer_of_commute hc)
   have hm1 := card_modEq_zpowers h7 hn₅
   have hm2 := card_modEq_zpowers h5 hn₇
   have hE : F₇ ⊓ centralizer ({g₅} : Set G) = F₅ ⊓ centralizer ({g₇} : Set G) :=
@@ -495,17 +498,12 @@ theorem prime_dvd_card_pCore {H : Type*} [Group H] [Finite H] {p : ℕ} [Fact p.
   rw [hj]
   exact dvd_pow_self p hj0
 
-omit [Finite G] in
-theorem card_quotient_dvd (F : Subgroup G) : Nat.card (G ⧸ F) ∣ Nat.card G := by
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup F]
-  exact dvd_mul_right _ _
-
 theorem CaseBCtx.pCore_prime_cases [F.Normal] (ctx : CaseBCtx G F a)
     (hmax : ∀ K : Subgroup G, K.Normal → IsPGroup 3 K → K ≤ F) {s : ℕ} [Fact s.Prime]
     (hs : pCore s (G ⧸ F) ≠ ⊥) : s = 5 ∨ s = 7 ∨ s = 11 ∨ s = 13 := by
   have hsQ : s ∣ Nat.card (G ⧸ F) :=
     (prime_dvd_card_pCore hs).trans (Subgroup.card_subgroup_dvd_card _)
-  have hsG : s ∣ Nat.card G := hsQ.trans (card_quotient_dvd F)
+  have hsG : s ∣ Nat.card G := hsQ.trans (Subgroup.card_quotient_dvd_card F)
   have h3 : s ≠ 3 := by
     rintro rfl
     exact hs (pCore_three_quotient ctx hmax)
@@ -571,7 +569,7 @@ theorem caseB_prime_structure [F.Normal] (ctx : CaseBCtx G F a) (hsolv : Group.I
   have hj0 : j ≠ 0 := by
     rintro rfl
     exact hR (Subgroup.eq_bot_of_card_eq _ (by rw [hj, pow_zero]))
-  have hQG : Nat.card (G ⧸ F) ∣ Nat.card G := card_quotient_dvd F
+  have hQG : Nat.card (G ⧸ F) ∣ Nat.card G := Subgroup.card_quotient_dvd_card F
   have hj1 : j = 1 := by
     by_contra hne
     have hj2 : 2 ≤ j := by omega
@@ -877,33 +875,6 @@ theorem CaseBCtx.e4_abelian (ctx : CaseBCtx G F a) (hT : ThreeLocalFacts G) (ha 
       rw [ctx.card] at this
       norm_num at this
 
-omit [Finite G] in
-theorem mem_normalizer_map_characteristic {g : G} (hg : g ∈ normalizer (F : Set G))
-    (K : Subgroup F) [K.Characteristic] :
-    g ∈ normalizer ((K.map F.subtype : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  have hF := Subgroup.mem_normalizer_iff.1 hg x
-  let φ : MulAut F := F.normalizerMonoidHom ⟨g, hg⟩
-  have hφ : ∀ y : F, ((φ y : F) : G) = g * y * g⁻¹ := fun y => rfl
-  have hK : ∀ y : F, φ y ∈ K ↔ y ∈ K := by
-    intro y
-    have h1 := Subgroup.Characteristic.fixed ‹K.Characteristic› φ
-    have h2 : y ∈ K.comap φ.toMonoidHom ↔ y ∈ K := by rw [h1]
-    rw [Subgroup.mem_comap] at h2
-    exact h2
-  constructor
-  · rintro ⟨k, hk, rfl⟩
-    exact ⟨φ k, (hK k).2 hk, hφ k⟩
-  · rintro ⟨k', hk', hx⟩
-    have hxF : x ∈ F := hF.2 (hx ▸ k'.2)
-    refine ⟨⟨x, hxF⟩, ?_, rfl⟩
-    have : φ ⟨x, hxF⟩ = k' := Subtype.ext (by rw [hφ]; exact hx.symm)
-    have h3 : φ ⟨x, hxF⟩ ∈ K := by
-      rw [this]
-      exact hk'
-    exact (hK _).1 h3
-
 theorem eq_inf_centralizer_of_card_three {g : G} (hg : orderOf g = 11) {F K : Subgroup G}
     (hc : Nat.card ↥(F ⊓ centralizer ({g} : Set G)) = 3) (hKF : K ≤ F)
     (hgK : g ∈ normalizer (K : Set G)) (hK : Nat.card K = 3) :
@@ -970,10 +941,10 @@ theorem CaseBCtx.e4_nonabelian (ctx : CaseBCtx G F a) (ha : a = 5 ∨ a = 6)
   have hZG := mem_normalizer_map_characteristic hgF (Subgroup.center F)
   have hZle : (Subgroup.center F).map F.subtype ≤ F := Subgroup.map_subtype_le _
   obtain ⟨z, hza, hZ⟩ := exists_card_pow_of_le ctx.card hZle
-  rw [card_map_subtype_eq] at hZ
+  rw [Subgroup.card_subtype] at hZ
   have hz5 : z % 5 ≤ c := by
     refine fact_one hg F hc hc1 hZle hZG ?_
-    rw [card_map_subtype_eq]
+    rw [Subgroup.card_subtype]
     exact hZ
   have hz1 : 1 ≤ z := by
     have : Nontrivial (Subgroup.center F) := IsPGroup.center_nontrivial hF3
@@ -1015,10 +986,10 @@ theorem CaseBCtx.e4_nonabelian (ctx : CaseBCtx G F a) (ha : a = 5 ∨ a = 6)
   have hΦG := mem_normalizer_map_characteristic hgF (frattini F)
   have hΦle : (frattini F).map F.subtype ≤ F := Subgroup.map_subtype_le _
   obtain ⟨φ, hφa, hΦ⟩ := exists_card_pow_of_le ctx.card hΦle
-  rw [card_map_subtype_eq] at hΦ
+  rw [Subgroup.card_subtype] at hΦ
   have hφ5 : φ % 5 ≤ 1 := by
     refine fact_one hg F hc hc1 hΦle hΦG ?_
-    rw [card_map_subtype_eq]
+    rw [Subgroup.card_subtype]
     exact hΦ
   have hφne : φ ≠ 6 := by
     intro h6
@@ -1078,9 +1049,9 @@ theorem CaseBCtx.e4_nonabelian (ctx : CaseBCtx G F a) (ha : a = 5 ∨ a = 6)
   have hc3 : Nat.card ↥(F ⊓ centralizer ({g} : Set G)) = 3 := by rw [hc, pow_one]
   have hZΦ : Subgroup.center F = frattini F := by
     have e1 := eq_inf_centralizer_of_card_three hg hc3 hZle hZG
-      (by rw [card_map_subtype_eq, hZ, pow_one])
+      (by rw [Subgroup.card_subtype, hZ, pow_one])
     have e2 := eq_inf_centralizer_of_card_three hg hc3 hΦle hΦG
-      (by rw [card_map_subtype_eq, hΦ, pow_one])
+      (by rw [Subgroup.card_subtype, hΦ, pow_one])
     exact Subgroup.map_injective F.subtype_injective (e1.trans e2.symm)
   obtain ⟨a', ha'⟩ := card_eq_pow_one_add_two_mul_of_pow_mem (D := F) (r := 3)
     (fun x => hF'Φ ▸ CFSG.pth_power_mem_frattini_of_isPGroup (p := 3) x)

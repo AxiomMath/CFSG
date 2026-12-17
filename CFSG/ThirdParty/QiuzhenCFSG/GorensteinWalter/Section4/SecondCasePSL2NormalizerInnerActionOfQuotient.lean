@@ -2,6 +2,7 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2NormalizerFittingActionCommon
 import Mathlib.Tactic
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 namespace CFSG
 end CFSG

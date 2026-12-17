@@ -184,18 +184,6 @@ private theorem stdRefl_of_succ {k k' : Fin n} (h : k.val + 1 = k'.val) (e : Fin
   congr 3
   exact Fin.ext h
 
-private theorem single_comp_swap (a p q : Fin n) (x : ℤ) :
-    Pi.single a x ∘ Equiv.swap p q = Pi.single (Equiv.swap p q a) x := by
-  rw [Pi.single_comp_equiv, Equiv.symm_swap]
-
-private theorem mul_single (f : Fin n → ℤ) (a : Fin n) (x : ℤ) :
-    (fun b => f b * (Pi.single a x : Fin n → ℤ) b) = Pi.single a (f a * x) := by
-  funext b
-  by_cases hb : b = a
-  · subst hb
-    simp
-  · simp [hb]
-
 private def IsStdRoot (e : Fin n → ℤ) : Prop :=
   ∃ (a b : Fin n) (s t : ℤ), (s = 1 ∨ s = -1) ∧ (t = 1 ∨ t = -1) ∧ (a = b → s = t) ∧
     e = Pi.single a s + Pi.single b t
@@ -226,8 +214,8 @@ private theorem isStdRoot_stdRefl (k : Fin n) {e : Fin n → ℤ} (he : IsStdRoo
     funext x
     simp only [Pi.add_apply, mul_add]
     congr 1
-    · exact congrFun (mul_single n (fun c => if c = k then -1 else 1) a s) x
-    · exact congrFun (mul_single n (fun c => if c = k then -1 else 1) b t) x
+    · exact congrFun (Spin.mul_single n (fun c => if c = k then -1 else 1) a s) x
+    · exact congrFun (Spin.mul_single n (fun c => if c = k then -1 else 1) b t) x
 
 private theorem isStdRoot_toStd_weylAction (w : (coxeterMatrix (isFiniteType_cartanC n)).Group)
     (k : Fin n) :
@@ -956,3 +944,26 @@ theorem isCTGroupDatum :
   iSup_eq_top := iSup_rootGroup_eq_top n F
 
 end CFSG.LieType.Universal.Symplectic
+
+end
+
+namespace CFSG.StandardType
+open CFSG.LieType.Universal
+
+public theorem cartanC_eq_cartanMatrixB' (n : ℕ) : Symplectic.cartanC n = CartanMatrix.B n := by
+  ext i j
+  simp only [Symplectic.cartanC, CartanMatrix.B, Matrix.of_apply]
+  split_ifs <;> omega
+
+end CFSG.StandardType
+
+namespace CFSG.AGLEmbeddingD2.Tits.GN516.Fam
+
+public theorem cartanC_ne_zero_iff {m : ℕ} {i j : Fin m} (hij : i ≠ j) :
+    CFSG.LieType.Universal.Symplectic.cartanC m i j ≠ 0 ↔
+      i.val + 1 = j.val ∨ j.val + 1 = i.val := by
+  unfold CFSG.LieType.Universal.Symplectic.cartanC
+  rw [Matrix.of_apply, ite_eq_right hij]
+  split_ifs with h1 h2 <;> simp_all
+
+end CFSG.AGLEmbeddingD2.Tits.GN516.Fam

@@ -73,3 +73,21 @@ theorem GGOverGamma.unique {G : Type} [Group G] [Finite G] {Bs K : Subgroup G}
 end CFSG.StandardType
 
 end
+
+namespace CFSG.StandardType
+
+public theorem tb_lift {G : Type} [Group G] {Bs K : Subgroup G}
+    (hN : Bs ≤ Subgroup.normalizer (K : Set G))
+    {c : MulAut ↥Bs} (hc : c ∈ ggAutomizer K Bs) :
+    ∃ a ∈ ggAutomizer (MulAut.conj : ↥K →* MulAut ↥K).range (ggGamma K hN).range,
+      GGOverGamma hN c a := by
+  obtain ⟨g, hgK, hg, hcg⟩ := mem_ggAutomizer_iff.mp hc
+  have hceq : c = ggConjAut Bs hg := MulEquiv.ext fun b => Subtype.ext (hcg b)
+  refine ⟨ggConjAut (ggGamma K hN).range (conj_mem_normalizer_range_ggGamma hN hgK hg),
+    ggConjAut_mem_ggAutomizer (H := (MulAut.conj : ↥K →* MulAut ↥K).range)
+      (Bs := (ggGamma K hN).range) (g := MulAut.conj (⟨g, hgK⟩ : ↥K))
+      (MonoidHom.mem_range.mpr ⟨⟨g, hgK⟩, rfl⟩) (conj_mem_normalizer_range_ggGamma hN hgK hg), ?_⟩
+  rw [hceq]
+  exact ggOverGamma_conjAut (hN := hN) hgK hg
+
+end CFSG.StandardType

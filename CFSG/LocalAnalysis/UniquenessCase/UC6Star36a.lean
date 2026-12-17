@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC6Inst
 public import CFSG.Blueprint.SourceClassicalTransport
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.LocalAnalysis.PreuniquenessRankFour.Helpers
 
 public section
 
@@ -15,24 +17,6 @@ open CFSG.RankThree.PartOne (IsStronglyPEmbedded)
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem map_normalizer_subtype_le_uc6 {H : Subgroup G} (Q : Subgroup ↥H) :
-    (Subgroup.normalizer (Q : Set ↥H)).map H.subtype ≤
-      Subgroup.normalizer (Q.map H.subtype : Set G) := by
-  rintro _ ⟨x, hx, rfl⟩
-  show ∀ n, n ∈ Q.map H.subtype ↔ H.subtype x * n * (H.subtype x)⁻¹ ∈ Q.map H.subtype
-  intro y
-  constructor
-  · rintro ⟨y', hy', rfl⟩
-    exact Subgroup.mem_map.mpr ⟨x * y' * x⁻¹, (hx y').1 hy', by simp [map_mul]⟩
-  · rintro ⟨y', hy', hy'eq⟩
-    refine Subgroup.mem_map.mpr ⟨x⁻¹ * y' * x, (hx (x⁻¹ * y' * x)).2 ?_, ?_⟩
-    · have : x * (x⁻¹ * y' * x) * x⁻¹ = y' := by group
-      rw [this]
-      exact hy'
-    · rw [map_mul, map_mul, map_inv, hy'eq]
-      group
-
 theorem mem_beta_of_twoLocalPrimeRank (H : Subgroup G) {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2)
     (h3 : 3 < twoLocalPrimeRank q ↥H) : q ∈ uniqueFourBeta G := by
   have hne : {k | ∃ N : Subgroup ↥H, IsTwoLocal N ∧ Open.pRank q N = k}.Nonempty := by
@@ -42,7 +26,7 @@ theorem mem_beta_of_twoLocalPrimeRank (H : Subgroup G) {q : ℕ} (hq : q.Prime) 
     have h0 : twoLocalPrimeRank q ↥H = 0 := by
       unfold twoLocalPrimeRank
       rw [hset]
-      exact csSup_empty
+      exact sSup_empty
     omega
   obtain ⟨N, hN, hNk⟩ :=
     Nat.sSup_mem hne (CFSG.PreuniquenessRankFour.Helpers.twoLocalRank_bddAbove q hq)
@@ -60,7 +44,7 @@ theorem mem_beta_of_twoLocalPrimeRank (H : Subgroup G) {q : ℕ} (hq : q.Prime) 
     CFSG.SectionRank.pRank_le_map hq.one_lt H.subtype H.subtype_injective _
   have h2 : Open.pRank q ((Subgroup.normalizer (P : Set ↥H)).map H.subtype) ≤
       Open.pRank q (Subgroup.normalizer (P.map H.subtype : Set G)) :=
-    CFSG.SectionRank.pRank_mono hq.one_lt (map_normalizer_subtype_le_uc6 P)
+    CFSG.SectionRank.pRank_mono hq.one_lt (map_subtype_normalizer_le P)
   have h4 : 4 ≤ Open.pRank q (Subgroup.normalizer (P.map H.subtype : Set G)) :=
     hN4.trans (h1.trans h2)
   refine ⟨hq, hq2, ?_, ?_⟩
@@ -73,7 +57,7 @@ theorem exists_sigma_ge (hU : uniqueFourUnique G) {q : ℕ} (hq : q ∈ uniqueFo
     {X : Subgroup G} (hX : IsPGroup q X) :
     ∃ N : Subgroup G, uniqueFourIsMaxTwoLocal N ∧ q ∈ uniqueFourSigma N ∧ X ≤ N := by
   have : Fact q.Prime := ⟨hq.1⟩
-  obtain ⟨N₀, hN₀, hqN₀⟩ := exists_maxLocal_mem_sigma hq
+  obtain ⟨N₀, hN₀, hqN₀⟩ := UniqueFourCatalog.exists_maxLocal_mem_sigma hq
   obtain ⟨P, hPN₀, -⟩ := exists_sylow_le_of_sigma hU hN₀ hqN₀
   obtain ⟨g, hg⟩ := exists_le_uniqueFourConj_sylow hX P
   exact ⟨uniqueFourConj g N₀, isMaxTwoLocal_conj hN₀ g, mem_uniqueFourSigma_conj hqN₀ g,

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.O62Normalizer
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -123,7 +124,7 @@ theorem eq_zero_or_eq_id_of_commute_omega (hV : finrank (ZMod 2) V = 6)
     | zero => rw [map_zero, smul_zero]
     | add x y _ _ hx hy => rw [map_add, hx, hy, smul_add]
     | smul c x _ hx => rw [map_smul, hx, smul_comm]
-  rcases zmod2_eq_zero_or_eq_one α with rfl | rfl
+  rcases zmod2_cases α with rfl | rfl
   · exact Or.inl (LinearMap.ext fun v => by rw [hall, zero_smul, LinearMap.zero_apply])
   · exact Or.inr (LinearMap.ext fun v => by rw [hall, one_smul, LinearMap.id_apply])
 

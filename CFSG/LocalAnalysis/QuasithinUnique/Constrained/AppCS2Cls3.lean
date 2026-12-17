@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppCS2Cls2
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -43,8 +44,8 @@ theorem conjR_pCoreOf_eq : conjR (pCoreOf 2 H) x = baumD S L ⊔ conjR (blockU0 
         (B := blockD S L) (fun a ha b hb => (X.blockD_comm_V₁ hb ha).symm)
         (fun a ha b hb => (X.blockD_comm_V₂ hb ha).symm) w hw c hc
     · refine Subgroup.mem_inf.2 ⟨X.V₁_sup_V₂_le_S hw, Subgroup.mem_centralizer_iff.2 fun w' hw' => ?_⟩
-      exact comm_sup_sup (A₁ := conjR (blockU L) x) (A₂ := conjR (blockU2 L t) x)
-        (B₁ := conjR (blockU L) x) (B₂ := conjR (blockU2 L t) x)
+      exact comm_sup_sup (B := conjR (blockU L) x) (B' := conjR (blockU2 L t) x)
+        (L := conjR (blockU L) x) (L' := conjR (blockU2 L t) x)
         (fun a ha b hb => X.V₁_ab ha hb) (fun a ha b hb => X.V₁_comm_V₂ ha hb)
         (fun a ha b hb => (X.V₁_comm_V₂ hb ha).symm) (fun a ha b hb => X.V₂_ab ha hb)
         w' hw' w hw
@@ -114,9 +115,9 @@ theorem invariant_isMax_iff {A : Subgroup G} (hA : IsMaxElemAbelian S A) :
     · intro s hs
       rw [h, ← hPx]
       have hxs : x * s * x⁻¹ ∈ S := (Subgroup.mem_normalizer_iff.1 X.hx s).1 hs
-      rw [Dbl.conjR_conjR]
+      rw [DoubleA3.conjR_conjR_eq]
       have e : x * s = (x * s * x⁻¹) * x := by group
-      rw [e, ← Dbl.conjR_conjR, hPS _ hxs]
+      rw [e, ← DoubleA3.conjR_conjR_eq, hPS _ hxs]
 
 end Two
 

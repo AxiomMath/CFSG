@@ -9,6 +9,7 @@ public import CFSG.GH74.KGroups.A6
 import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.Gen
 import CFSG.HardMathSupport.Solomon.Coordinator.L3BL34
 import CFSG.Quasithin.Background.L34OutFacts
+import CFSG.Shared.LocalAnalysis.GLTheoremB.UniqDefs_2
 
 public section
 

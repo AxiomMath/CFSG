@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7Sec5EEmbed
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7Sec5EFacts
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -43,7 +45,7 @@ include C in
 theorem z_comm_T₁ {n : X} (hn : n ∈ T₁) : S.z * n = n * S.z :=
   (C.D.center_T₁ S.z (C.T_le_T₁ z_mem_T)).mpr (mem_zpowers _) n hn
 
-theorem g_z : C.D.g * S.z * C.D.g⁻¹ = S.z := conj_eq (C.z_comm_T₁ C.D.g_mem).symm
+theorem g_z : C.D.g * S.z * C.D.g⁻¹ = S.z := conj_of_comm (C.z_comm_T₁ C.D.g_mem).symm
 
 noncomputable def σ₀ (a : T2M) : T2M := C.ιinv (C.D.g * C.ι a * C.D.g⁻¹)
 
@@ -115,7 +117,7 @@ theorem σ₀_σ₀ (a : T2M) : C.σ₀ (C.σ₀ a) = a ∨ C.σ₀ (C.σ₀ a) 
 
 theorem ι_mem_T_of_σ₀ {a : T2M} (ha : C.ι a ∈ S.data.T) : T2M.InT (C.σ₀ a) := by
   rw [← C.ι_mem_T_iff, C.ι_σ₀]
-  exact conj_mem_of_mem_normalizer C.g_mem_N_T ha
+  exact conj_mem_of_normalizer C.g_mem_N_T ha
 
 theorem σ₀_y_mem_E2 : C.σ₀ T2M.y ∈ T2M.E2l := by
   rw [← C.ι_mem_E₂_iff, C.ι_σ₀, ← C.D.g_E, C.ι_y]
@@ -228,7 +230,7 @@ theorem exists_gD : Nonempty (GD C) := by
       (by rw [hconj', key', hg_k, zk_comm_all τ]) a
     rw [← hconj', h]; rfl
   have hgT : C.D.g⁻¹ * C.ι τ * C.D.g ∈ S.data.T := by
-    have := conj_mem_of_mem_normalizer (inv_mem C.g_mem_N_T) hτT
+    have := conj_mem_of_normalizer (inv_mem C.g_mem_N_T) hτT
     rwa [inv_inv] at this
   have hsq : g' * g' = (C.D.g * C.D.g) * ((C.D.g⁻¹ * C.ι τ * C.D.g) * C.ι τ) := by
     rw [hg']; group

@@ -42,11 +42,6 @@ theorem ext_lab₂ {M : Type*} [AddCommMonoid M] [Module R M]
     obtain ⟨b, rfl⟩ := lab_surjective y
     exact h a b
 
-theorem cartan_comm
-    (i j : Fin Tag.E6.rank) : Tag.E6.cartan i j = Tag.E6.cartan j i := by
-  have h := CFSG.LieType.Steinberg.Adjoint.symmetrizedCartan_symm Tag.E6 i j
-  simpa [Tag.symmetrizedCartan, Tag.symmetrizer] using h
-
 private def cartanInvBits : ℕ := 0x4a0081a46
 
 private def cartanInv (j k : Fin Tag.E6.rank) : ℤ :=
@@ -62,7 +57,7 @@ private theorem code_self : ∀ a < 78, code a a = 0 := by
 theorem formLabel_comm
     (x y : Label Tag.E6) : formLabel R x y = formLabel R y x := by
   rcases x with i | α <;> rcases y with j | β
-  · simp only [formLabel, cartan_comm i j]
+  · simp only [formLabel, LieType.SeitzGeneration.ExcWideThree.rf_cartan_symm i j]
   · rfl
   · rfl
   · simp only [formLabel]
@@ -220,11 +215,13 @@ theorem form_separatingLeft :
   intro m hm
   ext x
   obtain ⟨n, hn⟩ := exists_dual (R := R) x
-  have h : LinearMap.flip (form R) n = Finsupp.lapply x := ext_single fun y => by
-    rw [LinearMap.flip_apply, hn y, Finsupp.lapply_apply, Finsupp.single_apply]
+  have h : LinearMap.flip (form R) n = FunLike.evalLinearMap R (RootModule Tag.E6 R) x :=
+      ext_single fun y => by
+    rw [LinearMap.flip_apply, hn y, FunLike.evalLinearMap_apply, Finsupp.single_apply]
+    exact if_congr eq_comm rfl rfl
   have h' := LinearMap.congr_fun h m
-  rw [LinearMap.flip_apply, Finsupp.lapply_apply, hm n] at h'
-  rw [← h', Finsupp.zero_apply]
+  rw [LinearMap.flip_apply, FunLike.evalLinearMap_apply, hm n] at h'
+  rw [← h', zero_apply]
 
 theorem form_nondegenerate :
     (form R).Nondegenerate :=

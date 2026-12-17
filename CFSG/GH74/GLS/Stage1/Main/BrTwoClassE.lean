@@ -3,6 +3,13 @@ module
 public import CFSG.GH74.GLS.Stage1.Main.BrTwoClassI
 public import CFSG.GH74.GLS.Stage1.Main.BrIndex
 public import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_4
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -21,7 +28,7 @@ theorem exists_invol_pow (hN : Odd (Nat.card N)) {k : X}
   have hkk' : k * k ∈ N := by
     rw [← QuotientGroup.eq_one_iff, QuotientGroup.mk_mul]
     exact hkk
-  have hodd : Odd (orderOf (k * k)) := odd_orderOf_of_mem_odd hN hkk'
+  have hodd : Odd (orderOf (k * k)) := ABGTheoremB.odd_orderOf_of_mem hN hkk'
   have hbar : orderOf (QuotientGroup.mk' N k) = 2 := by
     apply orderOf_eq_prime
     · rw [pow_two]
@@ -66,7 +73,7 @@ theorem exists_cent_lift (hN : Odd (Nat.card N)) {Y : Subgroup X} {τ y : X} (h�
     calc (QuotientGroup.mk τ : X ⧸ N) * (QuotientGroup.mk τ * QuotientGroup.mk y *
         (QuotientGroup.mk y)⁻¹) = QuotientGroup.mk τ * QuotientGroup.mk τ := by group
       _ = 1 := by rw [← QuotientGroup.mk_mul, hτ]; rfl
-  obtain ⟨g, hg, hgτ⟩ := exists_odd_conj hτ hb (odd_orderOf_of_mem_odd hN hab)
+  obtain ⟨g, hg, hgτ⟩ := Holt.H78.exists_mem_zpowers_conj_eq_of_odd hτ hb (ABGTheoremB.odd_orderOf_of_mem hN hab)
   have hgN : g ∈ N := (Subgroup.zpowers_le.2 hab) hg
   have hgY : g ∈ Y := (Subgroup.zpowers_le.2 (Y.mul_mem hτY hbY)) hg
   refine ⟨g⁻¹, ⟨N.inv_mem hgN, Y.inv_mem hgY⟩, ?_⟩
@@ -99,9 +106,9 @@ theorem four_of_invols {u₁ u₂ : X} (h1 : u₁ * u₁ = 1) (h2 : u₂ * u₂ 
   have hmem : ∀ v ∈ zpowers u₁ ⊔ zpowers u₂, v = 1 ∨ v = u₁ ∨ v = u₂ ∨ v = u₁ * u₂ := by
     intro v hv
     obtain ⟨a, ha, b, hb, rfl⟩ :=
-      CFSG.GH74.GLS.Stage1.Thm3.Sec8.Basic.mem_sup_of_commute' hcomm hv
-    rcases eq_one_or_eq_of_mem_zpowers_sq h1 ha with rfl | rfl <;>
-      rcases eq_one_or_eq_of_mem_zpowers_sq h2 hb with rfl | rfl
+      HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hv
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self h1 ha with rfl | rfl <;>
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self h2 hb with rfl | rfl
     · left
       simp
     · right
@@ -295,7 +302,7 @@ theorem exists_lift_four (hN : Odd (Nat.card N)) {τ : X} (hτ : τ * τ = 1) {v
       rw [← QuotientGroup.eq_one_iff, QuotientGroup.mk_mul, QuotientGroup.mk_inv, hab]
       group
     have hsq' : (a⁻¹ * b) * (a⁻¹ * b) = 1 := hsq _ (V.mul_mem (V.inv_mem ha) hb)
-    have := eq_one_of_mul_self_of_mem_odd hN hmem hsq'
+    have := QuasithinUnique.Setup.X5.eq_one_of_involution_mem_odd hN hmem hsq'
     calc a = a * (a⁻¹ * b) := by rw [this, mul_one]
       _ = b := by group
   have hc' : (QuotientGroup.mk y₂ : X ⧸ N) * QuotientGroup.mk y₁ = QuotientGroup.mk y₁ * QuotientGroup.mk y₂ :=
@@ -462,3 +469,33 @@ theorem exists_lift_four (hN : Odd (Nat.card N)) {τ : X} (hτ : τ * τ = 1) {v
 end Frattini
 
 end CFSG.GH74.GLS.Stage1.Main
+
+end
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open Subgroup
+
+public theorem fixed_of_generators_e6 {G : Type} [Group G] [Finite G] [Finite (MulAut G)]
+    (E : Subgroup (MulAut G))
+    {x : MulAut G} {h : G} (hxE : x ∈ E) (hhE : MulAut.conj h ∈ E)
+    (hx2 : x * x = 1) (hconj2 : MulAut.conj h * MulAut.conj h = 1)
+    (hcomm : x * MulAut.conj h = MulAut.conj h * x)
+    (hxne : x ≠ 1) (hhne : MulAut.conj h ≠ 1) (hne : MulAut.conj h ≠ x)
+    (h4 : Nat.card E = 4) {a : G} (hfixx : x a = a) (hfixh : MulAut.conj h a = a) :
+    ∀ e ∈ E, e a = a := by
+  obtain ⟨hmem, -, -, hcard⟩ :=
+    CFSG.GH74.GLS.Stage1.Main.four_of_invols (u₁ := MulAut.conj h) (u₂ := x)
+      hconj2 hx2 hcomm.symm hhne hxne hne
+  have hEeq : zpowers (MulAut.conj h) ⊔ zpowers x = E :=
+    Subgroup.eq_of_le_of_card_ge
+      (sup_le (zpowers_le.2 hhE) (zpowers_le.2 hxE))
+      (by rw [hcard, h4])
+  intro e he
+  rw [← hEeq] at he
+  rcases hmem e he with rfl | rfl | rfl | rfl
+  · rfl
+  · exact hfixh
+  · exact hfixx
+  · rw [MulAut.mul_apply, hfixx, hfixh]
+
+end CFSG.LocalAnalysis.WeakClosure81

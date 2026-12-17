@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.ChengHeldExcl1Z
 public import CFSG.LocalAnalysis.OddStandard.ChengHeldSec2Img
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -50,7 +51,7 @@ theorem Chart4.false_of_acts_through_S
     rw [MonoidHom.mem_ker]
     refine MulEquiv.ext fun v => Subtype.ext ?_
     have h3 : ((fS s v : ↥c.V) : G) = (s : G) * v * (s : G)⁻¹ :=
-      Sec2Aux.normalizerMonoidHom_coe (Subgroup.inclusion hSN s) v
+      normalizerMonoidHom_val (Subgroup.inclusion hSN s) v
     rw [h3, MulAut.one_apply]
     have := mem_centralizer_iff.1 hs.2 v v.2
     calc (s : G) * v * (s : G)⁻¹ = (v * s) * (s : G)⁻¹ := by rw [← this]
@@ -70,9 +71,9 @@ theorem Chart4.false_of_acts_through_S
     obtain ⟨s, hs, hxs⟩ := hX x x.2
     refine ⟨⟨s, hs⟩, MulEquiv.ext fun v => Subtype.ext ?_⟩
     have h3 : ((fS ⟨s, hs⟩ v : ↥c.V) : G) = s * v * s⁻¹ :=
-      Sec2Aux.normalizerMonoidHom_coe (Subgroup.inclusion hSN ⟨s, hs⟩) v
+      normalizerMonoidHom_val (Subgroup.inclusion hSN ⟨s, hs⟩) v
     have h4 : ((f x v : ↥c.V) : G) = (x : G) * v * (x : G)⁻¹ :=
-      Sec2Aux.normalizerMonoidHom_coe (Subgroup.inclusion hXN x) v
+      normalizerMonoidHom_val (Subgroup.inclusion hXN x) v
     rw [h3, h4]
     exact (hxs v v.2).symm
   have := Subgroup.card_le_of_le hle

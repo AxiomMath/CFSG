@@ -31,17 +31,6 @@ omit [Finite G] in
 private theorem conj_mem_J {y : G} (hy : y ∈ H z) {j : G} (hj : j ∈ J z) : y * j * y⁻¹ ∈ J z :=
   (mem_normalizer_iff.mp (J_le_normalizer_A hy) j).mp hj
 
-private theorem card_centralizer_eq_of_isConj {A : Type*} [Group A] [Finite A] {x x' : A}
-    (hx : IsConj x x') :
-    Nat.card (centralizer ({x} : Set A)) = Nat.card (centralizer ({x'} : Set A)) := by
-  have h1 := Subgroup.card_mul_index (centralizer ({x} : Set A))
-  have h2 := Subgroup.card_mul_index (centralizer ({x'} : Set A))
-  rw [Subgroup.index_centralizer_eq_ncard] at h1 h2
-  rw [isConj_iff_conjugatesOf_eq.mp hx] at h1
-  have hpos : 0 < (conjugatesOf x').ncard :=
-    Set.ncard_pos (Set.toFinite _) |>.mpr ⟨x', mem_conjugatesOf_self⟩
-  exact Nat.eq_of_mul_eq_mul_right hpos (h1.trans h2.symm)
-
 
 theorem exists_centralizer_lift_uv_A (h : Tim79a.ParrottHypA z)
     (D : QuotientData (z := z) (J_subgroupOf_normal z))
@@ -273,11 +262,11 @@ theorem not_isConj_z_of_uv_A (h : Tim79a.ParrottHypA z)
     obtain ⟨hC1, hC2, hC3, -⟩ := qa45_involution_centralizers
     have hyuv : IsConj (qH D ⟨y, hyH⟩) (uA * vA) := by
       rcases qa45_involution_classes _ hqy2 with ht | hut | hv | huv
-      · rw [card_centralizer_eq_of_isConj ht, hC1] at h5
+      · rw [GroupTheory.card_centralizer_eq_of_isConj ht, hC1] at h5
         norm_num at h5
-      · rw [card_centralizer_eq_of_isConj hut, hC2] at h5
+      · rw [GroupTheory.card_centralizer_eq_of_isConj hut, hC2] at h5
         norm_num at h5
-      · rw [card_centralizer_eq_of_isConj hv, hC3] at h5
+      · rw [GroupTheory.card_centralizer_eq_of_isConj hv, hC3] at h5
         norm_num at h5
       · exact huv
     have hLF := z_mem_commutator_centralizer_of_uv_A h D hIII hyH hyy hyuv

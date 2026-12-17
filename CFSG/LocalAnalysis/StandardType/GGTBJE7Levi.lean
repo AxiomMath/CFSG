@@ -1,8 +1,5 @@
 module
 
-public import Certificates.Certificate13605
-public import Certificates.Certificate13721
-public import Certificates.Certificate13723
 public import CFSG.LocalAnalysis.StandardType.GGTBJE8LeviEnnola
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.TwCompSUE7
 public import CFSG.LocalAnalysis.StandardType.GGTBJE7LeviCore
@@ -312,7 +309,7 @@ theorem ggE7Levi_input_of_frame
       exact ⟨e.symm y, hmem, by simp⟩
   have hY : IsComponentOf Y
       (Subgroup.centralizer ({ιT (Multiplicative.ofAdd s_g)} : Set (adjointGroup .E7 Fq))) := by
-    have h' := isComponentOf_map_of_injective (e : ↥X →* adjointGroup .E7 Fq) e.injective hcompX
+    have h' := E6ThreeModel.isComponentOf_map_of_injective (e : ↥X →* adjointGroup .E7 Fq) e.injective hcompX
     rw [hmapC] at h'
     rwa [← hsg] at h'
   obtain ⟨i, hCENT, hLow⟩ := hcl s_g htg1 Y hY
@@ -614,7 +611,7 @@ theorem ggE7Levi_input_of_frame
         intro heq
         exact hcΨ (by rwa [heq] at hc_mem)
       have hform : CFSG.LieType.Steinberg.Adjoint.iform γ c = 0 :=
-        CFSG.LieType.Chevalley.iform_eq_zero_of_mem_componentRoots hne.symm hγ hc_mem
+        LieType.Chevalley.iform_eq_zero_of_ne_class hne.symm hγ hc_mem
       have hbf : NoOffRest.bform .E7 p (TableBExc.redMod .E7 p γ)
           (TableBExc.redMod .E7 p c) =
           ∑ j, (γ j : ZMod p) * ExcFrames.frameCoord .E7 p

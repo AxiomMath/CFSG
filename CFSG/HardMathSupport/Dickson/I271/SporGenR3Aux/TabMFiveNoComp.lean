@@ -36,7 +36,7 @@ theorem CentFiveBNoComp.of_equiv {G G' : Type} [Group G] [Finite G] [Group G'] (
     have := h'.map e.symm
     rwa [MulEquiv.symm_apply_apply] at this)
   have h1 := glaPComponent_map_equiv Nat.prime_five e hJ
-  rw [map_centralizer_singleton e k] at h1
+  rw [lmap_centralizer e k] at h1
   exact h (e k) (by rw [MulEquiv.orderOf_eq]; exact hk) hinv' _ h1
 
 end Residual
@@ -73,7 +73,7 @@ theorem centShapeRk'_five_of_centNoComp {G : Type} [Group G] (hE : MonsterExiste
       have hpr := IsSimpleGroup.prime_card (α := ↥H)
       rw [hcard] at hpr
       norm_num at hpr
-    have hq : CFSG.Open.IsQuasisimple ↥H := tabMFive_quasisimple_of_simple_nonab hnab
+    have hq : CFSG.Open.IsQuasisimple ↥H := LocalAnalysis.UniquenessCase.UC22.uc22p22a_isQuasisimple_of_simple hnab
     refine tabMFive_shapeRkAt'_of_inverted Nat.prime_five (by norm_num)
       (fun T T' _ _ f h => GoodSpor.of_equiv f h) (fun T T' _ _ f h => RkSpor.of_equiv f h)
       hk hαk inf_le_left inf_le_right hs hnab (by rw [hcard]; norm_num)

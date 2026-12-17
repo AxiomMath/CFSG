@@ -9,55 +9,6 @@ namespace CFSG.Quasithin.Vol2.Ch11.SecO1b
 
 variable {K : Type} [Field K]
 
-theorem eq_of_involution [Finite K] [CharP K 2] {σ σ' : K →+* K}
-    (h : ∀ x, σ (σ x) = x) (h' : ∀ x, σ' (σ' x) = x) (hσ : ∃ x, σ x ≠ x)
-    (hσ' : ∃ x, σ' x ≠ x) : ∀ x, σ x = σ' x := by
-  classical
-  let _ : Algebra (ZMod 2) K := ZMod.algebra K 2
-  have hcomm : ∀ (τ : K →+* K) (x : ZMod 2), τ (algebraMap (ZMod 2) K x) =
-      algebraMap (ZMod 2) K x := fun τ x => by
-    have := congrArg (fun φ : ZMod 2 →+* K => φ x)
-      (Subsingleton.elim (τ.comp (algebraMap (ZMod 2) K)) (algebraMap (ZMod 2) K))
-    simpa using this
-  let toAlg : (τ : K →+* K) → (∀ x, τ (τ x) = x) → K ≃ₐ[ZMod 2] K := fun τ hτ =>
-    AlgEquiv.ofRingEquiv (f := RingEquiv.ofBijective τ ⟨τ.injective, fun y => ⟨τ y, hτ y⟩⟩)
-      (hcomm τ)
-  have happ : ∀ (τ : K →+* K) (hτ : ∀ x, τ (τ x) = x) (x : K), toAlg τ hτ x = τ x :=
-    fun _ _ _ => rfl
-  set e := toAlg σ h with he
-  set e' := toAlg σ' h' with he'
-  have : Fintype (K ≃ₐ[ZMod 2] K) := Fintype.ofFinite _
-  have hsq : ∀ (τ : K →+* K) (hτ : ∀ x, τ (τ x) = x), toAlg τ hτ ^ 2 = 1 := fun τ hτ =>
-    AlgEquiv.ext fun x => by
-      rw [pow_two, AlgEquiv.mul_apply, happ τ hτ, happ τ hτ, hτ, AlgEquiv.one_apply]
-  have hne1 : e ≠ 1 := fun h1 => by
-    obtain ⟨x, hx⟩ := hσ
-    exact hx (by rw [← happ σ h x, ← he, h1]; rfl)
-  have hne1' : e' ≠ 1 := fun h1 => by
-    obtain ⟨x, hx⟩ := hσ'
-    exact hx (by rw [← happ σ' h' x, ← he', h1]; rfl)
-  by_contra hne
-  push Not at hne
-  obtain ⟨x, hx⟩ := hne
-  have hee : e ≠ e' := fun h2 => hx (by rw [← happ σ h x, ← happ σ' h' x, ← he, ← he', h2])
-  have hcard := IsCyclic.card_pow_eq_one_le (α := K ≃ₐ[ZMod 2] K) (n := 2) (by norm_num)
-  have hsub : ({1, e, e'} : Finset (K ≃ₐ[ZMod 2] K)) ⊆
-      Finset.univ.filter (fun a : K ≃ₐ[ZMod 2] K => a ^ 2 = 1) := by
-    intro a ha
-    simp only [Finset.mem_insert, Finset.mem_singleton] at ha
-    rw [Finset.mem_filter]
-    refine ⟨Finset.mem_univ _, ?_⟩
-    rcases ha with rfl | rfl | rfl
-    · exact one_pow 2
-    · exact hsq σ h
-    · exact hsq σ' h'
-  have h3 : ({1, e, e'} : Finset (K ≃ₐ[ZMod 2] K)).card = 3 := by
-    rw [Finset.card_insert_of_notMem, Finset.card_pair hee]
-    simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-    exact ⟨hne1.symm, hne1'.symm⟩
-  have := Finset.card_le_card hsub
-  omega
-
 variable {G : Type} [Group G]
 
 theorem relIndex_le_two_of_mul_mem {A H : Subgroup G}

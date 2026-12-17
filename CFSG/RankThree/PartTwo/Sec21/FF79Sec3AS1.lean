@@ -7,6 +7,9 @@ import CFSG.GroupTheory.ElementaryAbelianTransport
 import CFSG.RankThree.PartTwo.Sec21.FF79Lemma41Base
 import CFSG.RankThree.PartTwo.Sec21.FF79Sec3L4Exp32
 import CFSG.GH74.Uniqueness.Bender.Core
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple_2
 
 public section
 
@@ -27,57 +30,15 @@ theorem mem_of_sylowOf_of_mem_nor {H Q : Subgroup G} (hQ : IsSylowOf 3 Q H) {y :
   rw [this]
   exact Subgroup.mem_sup_left (Subgroup.mem_zpowers y)
 
-theorem eq_or_eq_of_card_three_mul {K L M : Subgroup G} (hKL : K ≤ L) (hLM : L ≤ M)
-    (hc : Nat.card M = 3 * Nat.card K) : L = K ∨ L = M := by
-  obtain ⟨d, hd⟩ := Subgroup.card_dvd_of_le hKL
-  obtain ⟨e, he⟩ := Subgroup.card_dvd_of_le hLM
-  have hK0 : 0 < Nat.card K := Nat.card_pos
-  have hde : d * e = 3 := by
-    have : Nat.card K * 3 = Nat.card K * (d * e) := by rw [← mul_assoc, ← hd, ← he, hc]; ring
-    exact (Nat.eq_of_mul_eq_mul_left hK0 this).symm
-  have hd3 : d ∣ 3 := ⟨e, hde.symm⟩
-  rcases (Nat.dvd_prime Nat.prime_three).mp hd3 with h1 | h3
-  · left
-    exact (Subgroup.eq_of_le_of_card_ge hKL (by rw [hd, h1, mul_one])).symm
-  · right
-    refine Subgroup.eq_of_le_of_card_ge hLM ?_
-    rw [hc, hd, h3, mul_comm]
-
-theorem inf_zpowers_eq_bot {b : G} (hb : orderOf b = 3) {H : Subgroup G} (hbH : b ∉ H) :
-    H ⊓ Subgroup.zpowers b = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  rw [Subgroup.mem_bot]
-  by_contra hx1
-  obtain ⟨hxH, hxz⟩ := hx
-  have hxo : orderOf x = 3 := by
-    have h1 : orderOf x ∣ 3 := by rw [← hb]; exact orderOf_dvd_of_mem_zpowers hxz
-    rcases (Nat.dvd_prime Nat.prime_three).mp h1 with h | h
-    · exact absurd (orderOf_eq_one_iff.mp h) hx1
-    · exact h
-  have heq : Subgroup.zpowers x = Subgroup.zpowers b := by
-    refine Subgroup.eq_of_le_of_card_ge ((Subgroup.zpowers_le).mpr hxz) ?_
-    rw [Nat.card_zpowers, Nat.card_zpowers, hxo, hb]
-  have : b ∈ Subgroup.zpowers x := heq ▸ Subgroup.mem_zpowers b
-  exact hbH ((Subgroup.zpowers_le).mpr hxH this)
-
-theorem mem_zpowers_of_mem {b c : G} (hb : orderOf b = 3) (hc : c ∈ Subgroup.zpowers b)
-    (hc1 : c ≠ 1) : b ∈ Subgroup.zpowers c := by
-  by_contra h
-  have := inf_zpowers_eq_bot hb h
-  have hc' : c ∈ Subgroup.zpowers c ⊓ Subgroup.zpowers b := ⟨Subgroup.mem_zpowers c, hc⟩
-  rw [this, Subgroup.mem_bot] at hc'
-  exact hc1 hc'
-
 theorem card_sup_zpowers {b : G} (hb : orderOf b = 3) {H : Subgroup G} (hbN : b ∈ Nor H)
     (hbH : b ∉ H) : Nat.card ↥(H ⊔ Subgroup.zpowers b) = Nat.card H * 3 := by
   have hZ : Subgroup.zpowers b ≤ Subgroup.normalizer (H : Set G) := (Subgroup.zpowers_le).mpr hbN
-  rw [CFSG.GH74.Uniqueness.Bender.card_sup_eq_mul_of_le_normalizer hZ (inf_zpowers_eq_bot hb hbH),
+  rw [LocalAnalysis.WeakClosure81.w16g_card_sup_of_inf_eq_bot hZ (sec34S_inf_zpowers hb hbH),
     Nat.card_zpowers, hb]
 
 theorem mem_nor_sup {g : G} {H K : Subgroup G} (hH : g ∈ Nor H) (hK : g ∈ Nor K) :
     g ∈ Nor (H ⊔ K) := by
-  refine L41.mem_nor_of_forall fun y hy => ?_
+  refine StandardType.GGFF.mem_nor_of_conj_mem fun y hy => ?_
   have hle : H ⊔ K ≤ (H ⊔ K).comap (MulAut.conj g).toMonoidHom := by
     refine sup_le (fun x hx => ?_) (fun x hx => ?_)
     · exact Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.mp hH x).mp hx)
@@ -86,11 +47,11 @@ theorem mem_nor_sup {g : G} {H K : Subgroup G} (hH : g ∈ Nor H) (hK : g ∈ No
 
 theorem mem_nor_inf {g : G} {H K : Subgroup G} (hH : g ∈ Nor H) (hK : g ∈ Nor K) :
     g ∈ Nor (H ⊓ K) :=
-  L41.mem_nor_of_forall fun _ hy =>
+  StandardType.GGFF.mem_nor_of_conj_mem fun _ hy =>
     ⟨(Subgroup.mem_normalizer_iff.mp hH _).mp hy.1, (Subgroup.mem_normalizer_iff.mp hK _).mp hy.2⟩
 
 theorem mem_nor_cenS {g : G} {A : Subgroup G} (hg : g ∈ Nor A) : g ∈ Nor (CenS A) := by
-  refine L41.mem_nor_of_forall fun c hc => ?_
+  refine StandardType.GGFF.mem_nor_of_conj_mem fun c hc => ?_
   rw [Subgroup.mem_centralizer_iff]
   intro a ha
   have h1 : g⁻¹ * a * g⁻¹⁻¹ ∈ A :=
@@ -101,7 +62,7 @@ theorem mem_nor_cenS {g : G} {A : Subgroup G} (hg : g ∈ Nor A) : g ∈ Nor (Ce
     _ = g * c * g⁻¹ * a := by group
 
 theorem mem_nor_cen {g x : G} (hg : g * x = x * g) : g ∈ Nor (Cen x) := by
-  refine L41.mem_nor_of_forall fun c hc => ?_
+  refine StandardType.GGFF.mem_nor_of_conj_mem fun c hc => ?_
   rw [Subgroup.mem_centralizer_iff]
   intro y hy
   rw [Set.mem_singleton_iff] at hy
@@ -120,7 +81,7 @@ theorem mem_nor_cen {g x : G} (hg : g * x = x * g) : g ∈ Nor (Cen x) := by
 
 theorem isSylowOf_of_fusion {S M : Subgroup G} (h : CFSG.Open.fusionIsSylowIn 3 S M) :
     IsSylowOf 3 S M := by
-  obtain ⟨R, hR, hSR⟩ := exists_sylowOf_three_ge h.1 h.2.1
+  obtain ⟨R, hR, hSR⟩ := H4.exists_sylowOf_three_ge h.1 h.2.1
   have := h.2.2 R hR.1 hR.2.1 hSR
   rwa [this] at hR
 
@@ -150,29 +111,6 @@ theorem le_zpowers_of_cen {b : G} (hb : orderOf b = 3) {T : Subgroup G} (hT : Is
   rw [← hn]
   exact (htc.zpow_right n).eq
 
-omit [Finite G] in
-theorem exists_conj_eq_of_odd {w z : G} (hw : w * w = 1) (hz : z * z = 1)
-    (ho : Odd (orderOf (w * z))) : ∃ k : ℕ, (w * z) ^ k * w * ((w * z) ^ k)⁻¹ = z := by
-  set u := w * z with hu
-  obtain ⟨k, hk⟩ := ho
-  have hzi : z⁻¹ = z := inv_eq_of_mul_eq_one_right hz
-  have hwi : w⁻¹ = w := inv_eq_of_mul_eq_one_right hw
-  have hzu : z * u * z⁻¹ = u⁻¹ := by
-    rw [hu, mul_inv_rev, hzi, hwi]
-    calc z * (w * z) * z = z * w * (z * z) := by group
-      _ = z * w := by rw [hz, mul_one]
-  have hwu : w = u * z := by
-    rw [hu, mul_assoc, hz, mul_one]
-  refine ⟨k, ?_⟩
-  have h1 : z * (u ^ k)⁻¹ * z⁻¹ = u ^ k := by
-    have : z * u ^ k * z⁻¹ = (u⁻¹) ^ k := by rw [← hzu, conj_pow]
-    calc z * (u ^ k)⁻¹ * z⁻¹ = (z * u ^ k * z⁻¹)⁻¹ := by group
-      _ = u ^ k := by rw [this, inv_pow, inv_inv]
-  have h2 : u ^ (2 * k + 1) = 1 := by rw [← hk]; exact pow_orderOf_eq_one u
-  calc u ^ k * w * (u ^ k)⁻¹ = u ^ k * u * (z * (u ^ k)⁻¹ * z⁻¹) * z := by rw [hwu]; group
-    _ = u ^ (2 * k + 1) * z := by rw [h1, ← pow_succ, ← pow_add]; ring_nf
-    _ = z := by rw [h2, one_mul]
-
 theorem four_le_localRank_of {S A : Subgroup G} (hS : S ≠ ⊥) (hS2 : IsPGroup 2 S)
     (hA : IsElemAb 3 4 A) (hAS : A ≤ Subgroup.normalizer (S : Set G)) :
     4 ≤ localRank 3 G := by
@@ -190,7 +128,7 @@ theorem four_le_localRank_of {S A : Subgroup G} (hS : S ≠ ⊥) (hS2 : IsPGroup
   refine h1.trans (le_csSup ⟨Nat.card G, ?_⟩ ⟨_, ⟨S, hS, hS2, rfl⟩, rfl⟩)
   rintro k ⟨H, -, rfl⟩
   unfold CFSG.Open.pRank
-  exact csSup_le ⟨0, ⊥, bot_le, CFSG.Open.isElemAbelian_bot 3, by simp⟩ (hle H)
+  exact csSup_le ⟨0, ⊥, bot_le, LocalAnalysis.UniquenessCase.PartOne.Section8.isElemAbelian_bot_aux 3, by simp⟩ (hle H)
 
 theorem odd_card_cenS_of_localRank {A : Subgroup G} (hA : IsElemAb 3 4 A)
     (hr : localRank 3 G ≤ 3) : Odd (Nat.card (CenS A)) := by
@@ -211,7 +149,7 @@ theorem odd_card_cenS_of_localRank {A : Subgroup G} (hA : IsElemAb 3 4 A)
     intro a ha
     have hta : a * (t : G) = (t : G) * a := Subgroup.mem_centralizer_iff.mp t.2 a ha
     have hmem : a ∈ Nor (Cen (t : G)) := mem_nor_cen hta
-    refine L41.mem_nor_of_forall fun y hy => ?_
+    refine StandardType.GGFF.mem_nor_of_conj_mem fun y hy => ?_
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
     have : a * (t : G) ^ n * a⁻¹ = (t : G) ^ n := by
       rw [(Commute.zpow_right hta n).eq]; group

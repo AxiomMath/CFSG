@@ -28,7 +28,7 @@ theorem catalog_of_faithful_empty
   set Z := quasithinOmegaOneCenter (T : Subgroup G) with hZ
   have hCN : Subgroup.centralizer (Z : Set G) ≤ Subgroup.normalizer (Z : Set G) :=
     Subgroup.centralizer_le_normalizer _
-  obtain ⟨Mc, hMc, hNMc⟩ := exists_maxTwoLocal_ge (isTwoLocal_normalizer_omegaOneCenter
+  obtain ⟨Mc, hMc, hNMc⟩ := H13.U3.exists_maxTwoLocal_le (isTwoLocal_normalizer_omegaOneCenter
     T.isPGroup hTne)
   have hCMc := hCN.trans hNMc
   have hTC : (T : Subgroup G) ≤ Subgroup.centralizer (Z : Set G) := by

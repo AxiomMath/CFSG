@@ -25,7 +25,7 @@ theorem exists_swap (T : ThompsonInput S g x K Y) (H : Hyp4 S g) :
   set a : G := g * S.z * g⁻¹ with ha
   have haQ : a ∈ S.QG := H.conj_mem
   have hane : a ≠ S.z := H.conj_ne
-  have ha1 : a ≠ 1 := S4.conj_z_ne_one S g
+  have ha1 : a ≠ 1 := Setting.s12_conj_z_ne_one S g
   have hx1 : x ≠ 1 := by
     intro h
     have ho := T.orderOf_eq
@@ -111,7 +111,7 @@ theorem clSub_inf_le (_hchar : IsCharTwoType G) (T : ThompsonInput S g x K Y)
   set a : G := g * S.z * g⁻¹ with ha
   have haQ : a ∈ S.QG := H.conj_mem
   have hane : a ≠ S.z := H.conj_ne
-  have ha1 : a ≠ 1 := S4.conj_z_ne_one S g
+  have ha1 : a ≠ 1 := Setting.s12_conj_z_ne_one S g
   obtain ⟨w, hwC, hwz, hwa⟩ := exists_swap T H
   have hQaw : S.Qa w = S.Qa g := S.Qa_eq_of_conj_eq hwz
   have hQmap : S.QG.map (MulAut.conj w).toMonoidHom = S.Qa g := by
@@ -193,7 +193,7 @@ theorem false_of_thompsonInput {G : Type} [Group G] [Finite G] (hchar : IsCharTw
   set a : G := g * S.z * g⁻¹ with ha
   have haQ : a ∈ S.QG := H.conj_mem
   have hane : a ≠ S.z := H.conj_ne
-  have ha1 : a ≠ 1 := S4.conj_z_ne_one S g
+  have ha1 : a ≠ 1 := Setting.s12_conj_z_ne_one S g
   have hcla0 : S.cl a ≠ 0 := by
     intro h
     rcases (S.cl_eq_zero_iff haQ).mp h with h1 | h1

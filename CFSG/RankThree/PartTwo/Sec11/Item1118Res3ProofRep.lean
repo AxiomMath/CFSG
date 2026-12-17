@@ -39,9 +39,9 @@ theorem d4A2Mat_mul_of_mem {g h : ModGL Tag.D4 Ω} (hh : h ∈ v0Stab Ω) :
     d4A2Mat (g * h) = d4A2Mat g * d4A2Mat h := by
   ext i j
   rw [d4A2Mat, Matrix.of_apply, Units.val_mul, mul_apply_eq_comp, apply_d4A2Vec_of_mem hh,
-    map_sum, Finsupp.finsetSum_apply, Matrix.mul_apply]
+    map_sum, sum_apply, Matrix.mul_apply]
   refine Finset.sum_congr rfl fun k _ => ?_
-  rw [map_smul, Finsupp.smul_apply, smul_eq_mul, mul_comm]
+  rw [map_smul, smul_apply, smul_eq_mul, mul_comm]
   rfl
 
 variable (Ω) in
@@ -77,7 +77,7 @@ theorem d4A2Mat_rootDiagUnit (b : Fin Tag.D4.rank → Ωˣ) :
   ext i j
   rw [d4A2Mat, Matrix.of_apply, show ((rootDiagUnit Tag.D4 b : ModGL Tag.D4 Ω) :
     Module.End Ω (RootModule Tag.D4 Ω)) = rootDiag b from rfl, rootDiag_d4A2Vec,
-    Finsupp.smul_apply, d4A2Vec_apply, Matrix.diagonal_apply, smul_eq_mul]
+    smul_apply, d4A2Vec_apply, Matrix.diagonal_apply, smul_eq_mul]
   by_cases h : i = j
   · subst h
     rw [ite_eq_left rfl, ite_eq_left rfl, mul_one]

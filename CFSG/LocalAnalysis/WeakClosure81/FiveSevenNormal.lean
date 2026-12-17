@@ -25,8 +25,8 @@ theorem eq_bot_or_fstar_le_of_normal {H N : Subgroup G} {n : ℕ} (hn : 5 ≤ n)
     intro x g hx hg
     obtain ⟨hxN, hxF⟩ := Subgroup.mem_inf.mp hx
     exact Subgroup.mem_inf.mpr
-      ⟨(Subgroup.normal_subgroupOf_iff hNH).1 hN x g hxN (fstar_le_group H hg),
-        conj_mem_fstar (fstar_le_group H hg) hxF⟩
+      ⟨(Subgroup.normal_subgroupOf_iff hNH).1 hN x g hxN (GF2Reps86.fstar_le H hg),
+        conj_mem_fstar (GF2Reps86.fstar_le H hg) hxF⟩
   have := hCn
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal ((N ⊓ Fstar H).subgroupOf (Fstar H)) with
     hCbot | hCtop
@@ -39,7 +39,7 @@ theorem eq_bot_or_fstar_le_of_normal {H N : Subgroup G} {n : ℕ} (hn : 5 ≤ n)
       intro x hxN f hf
       have hmem : f * x⁻¹ * f⁻¹ ∈ N :=
         (Subgroup.normal_subgroupOf_iff hNH).1 hN x⁻¹ f (N.inv_mem hxN)
-          (fstar_le_group H hf)
+          (GF2Reps86.fstar_le H hf)
       have hcN : (x * f * x⁻¹) * f⁻¹ ∈ N := by
         have heq : (x * f * x⁻¹) * f⁻¹ = x * (f * x⁻¹ * f⁻¹) := by group
         rw [heq]
@@ -122,7 +122,7 @@ theorem ne_bot_of_maxOver_eq_singleton {H M A : Subgroup G} {n : ℕ} (hn : 5 �
   intro hAbot
   rw [hAbot] at hM
   obtain ⟨hMmax, -, hunique⟩ := isUniqueMaxOver_iff.mp (show IsUniqueMaxOver H ⊥ M from hM)
-  obtain ⟨x, hxH, hxM⟩ := _root_.IsConcreteLE.exists_of_lt hMmax.1
+  obtain ⟨x, hxH, hxM⟩ := _root_.exists_mem_notMem_of_lt hMmax.1
   have hzx : Subgroup.zpowers x = H := by
     by_contra hne
     have hlt : Subgroup.zpowers x < H :=
@@ -141,7 +141,7 @@ theorem ne_bot_of_maxOver_eq_singleton {H M A : Subgroup G} {n : ℕ} (hn : 5 �
     exact zpow_mul_comm x i j
   have hcommF : ∀ a b : ↥(Fstar H), a * b = b * a := by
     intro a b
-    have h := hcommH ⟨(a : G), fstar_le_group H a.2⟩ ⟨(b : G), fstar_le_group H b.2⟩
+    have h := hcommH ⟨(a : G), GF2Reps86.fstar_le H a.2⟩ ⟨(b : G), GF2Reps86.fstar_le H b.2⟩
     apply Subtype.ext
     simpa using congrArg (fun t : ↥H => (t : G)) h
   have hcommA : ∀ a b : ↥(alternatingGroup (Fin n)), a * b = b * a := by

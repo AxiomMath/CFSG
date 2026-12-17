@@ -2,7 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.S5FiveYGrp
 public import CFSG.RankThree.PartOne.KS.OrbitCert
-public import Certificates.Certificate27262
+import CFSG.Init.Data.Array.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import Certificates.Kernel.HSStd.M12FyGlue
+public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.S5FiveYM12Data
 
 public section
 
@@ -114,21 +118,11 @@ noncomputable abbrev A0 : Equiv.Perm (Fin 12) := permOfArr 12 m12Inv0
 
 noncomputable abbrev A1 : Equiv.Perm (Fin 12) := permOfArr 12 m12Inv1
 
-theorem keys_lt : ∀ p ∈ m12Keys, p < 12 := by
-  intro p hp
-  simp only [m12Keys, List.mem_cons, List.not_mem_nil, or_false] at hp
-  omega
-
 theorem exists_index_of_mem {l : Array (Array ℕ)} {y : Array ℕ} (hy : y ∈ l.toList) :
     ∃ j < l.size, l[j]! = y := by
   obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem hy
   have hj' : j < l.size := by simpa using hj
   exact ⟨j, hj', by rw [getElem!_pos l j hj']; simp⟩
-
-theorem mem_toList_of_lt {l : Array (Array ℕ)} {i : ℕ} (hi : i < l.size) :
-    l[i]! ∈ l.toList := by
-  rw [getElem!_pos _ i hi]
-  exact Array.mem_toList_iff.2 (Array.getElem_mem hi)
 
 theorem perm_eq_of_eqA {n : ℕ} {x y : Array ℕ} (hx : validA n x = true) (hy : validA n y = true)
     (h : eqA n x y = true) : permOfArr n x = permOfArr n y :=
@@ -147,7 +141,7 @@ theorem M12Facts.spec_M :
     (∀ x, x ∈ NativeSporadic.M12 ↔ ∃ i < m12Cert.pts.size, permOfArr 12 m12Cert.pts[i]! = x) ∧
       Nat.card NativeSporadic.M12 = 95040 ∧
       ∀ i < m12Cert.pts.size, validA 12 m12Cert.pts[i]! = true := by
-  obtain ⟨h1, h2, h3⟩ := enumOK_spec keys_lt (enumOK_of_enumOKL f.enumM)
+  obtain ⟨h1, h2, h3⟩ := enumOK_spec CertificateChecks.KernelHSStd.M12Fy.hps (enumOK_of_enumOKL f.enumM)
   rw [closure_permsA_m12] at h1 h2
   exact ⟨h1, h2.trans f.sizeM, h3⟩
 
@@ -163,7 +157,7 @@ theorem M12Facts.class_data {x : Array ℕ} {c : ArrCert}
   · obtain ⟨g, hg, h⟩ := exists_conj_of_mem_class f.gens_valid hc' hi
     rw [closure_permsA_m12] at hg
     exact ⟨g, hg, h⟩
-  · have := (CFSG.RankThree.PartOne.card_closure_eq_card_mul_card_centralizer keys_lt
+  · have := (CFSG.RankThree.PartOne.card_closure_eq_card_mul_card_centralizer CertificateChecks.KernelHSStd.M12Fy.hps
       f.gens_valid hc').2
     rw [closure_permsA_m12] at this
     exact this
@@ -224,7 +218,7 @@ theorem M12Facts.inv0_spec : validA 12 m12Inv0 = true ∧ A0 * A0 = 1 ∧ A0 ≠
 
 theorem M12Facts.closure_C : Subgroup.closure (permsA 12 m12CGens) =
     NativeSporadic.M12 ⊓ centralizer ({A0} : Set (Equiv.Perm (Fin 12))) := by
-  obtain ⟨-, hcardC, -⟩ := enumOK_spec keys_lt (enumOK_of_enumOKL f.enumC)
+  obtain ⟨-, hcardC, -⟩ := enumOK_spec CertificateChecks.KernelHSStd.M12Fy.hps (enumOK_of_enumOKL f.enumC)
   apply Subgroup.eq_of_le_of_card_ge
   · rw [Subgroup.closure_le]
     rintro _ ⟨k, hk, rfl⟩
@@ -236,7 +230,7 @@ theorem M12Facts.closure_C : Subgroup.closure (permsA 12 m12CGens) =
     obtain ⟨hcomm, hmem⟩ := this
     refine ⟨?_, ?_⟩
     · rw [← closure_permsA_m12]
-      exact enumOK_mem_of_any keys_lt (enumOK_of_enumOKL f.enumM) (rep_of_validA hv) hmem
+      exact enumOK_mem_of_any CertificateChecks.KernelHSStd.M12Fy.hps (enumOK_of_enumOKL f.enumM) (rep_of_validA hv) hmem
     · have hr0 := rep_of_validA f.inv0_spec.1
       have hrk := rep_of_validA hv
       have := (eqA_iff (rep_compA hr0 hrk) (rep_compA hrk hr0)).1 hcomm
@@ -247,8 +241,8 @@ theorem M12Facts.fusion_perm {b : Equiv.Perm (Fin 12)}
     (hb : b ∈ ⁅NativeSporadic.M12 ⊓ centralizer ({A0} : Set (Equiv.Perm (Fin 12))),
       NativeSporadic.M12 ⊓ centralizer ({A0} : Set (Equiv.Perm (Fin 12)))⁆)
     (hbb : b * b = 1) : ∃ g ∈ NativeSporadic.M12, g * A0 * g⁻¹ = A0 * b := by
-  obtain ⟨hmemC, -, hvalC⟩ := enumOK_spec keys_lt (enumOK_of_enumOKL f.enumC)
-  obtain ⟨hmemD, -, hvalD⟩ := enumOK_spec keys_lt (enumOK_of_enumOKL f.enumD)
+  obtain ⟨hmemC, -, hvalC⟩ := enumOK_spec CertificateChecks.KernelHSStd.M12Fy.hps (enumOK_of_enumOKL f.enumC)
+  obtain ⟨hmemD, -, hvalD⟩ := enumOK_spec CertificateChecks.KernelHSStd.M12Fy.hps (enumOK_of_enumOKL f.enumD)
   have hD : ⁅NativeSporadic.M12 ⊓ centralizer ({A0} : Set (Equiv.Perm (Fin 12))),
       NativeSporadic.M12 ⊓ centralizer ({A0} : Set (Equiv.Perm (Fin 12)))⁆ ≤
         Subgroup.closure (permsA 12 m12DGens) := by
@@ -260,7 +254,7 @@ theorem M12Facts.fusion_perm {b : Equiv.Perm (Fin 12)}
     have hj' : m12CCert.pts[j]! ∈ m12CPts := mem_toList_of_lt hj
     have h1 := List.all_eq_true.1 f.comm _ hi'
     have h2 := List.all_eq_true.1 h1 _ hj'
-    exact enumOK_mem_of_any keys_lt (enumOK_of_enumOKL f.enumD)
+    exact enumOK_mem_of_any CertificateChecks.KernelHSStd.M12Fy.hps (enumOK_of_enumOKL f.enumD)
       (rep_commutatorA (hvalC i hi) (hvalC j hj)) h2
   obtain ⟨j, hj, rfl⟩ := (hmemD b).1 (hD hb)
   have hvd := hvalD j hj
@@ -283,13 +277,13 @@ theorem m12_fusion {a b : ↥NativeSporadic.M12} (ha : a * a = 1)
     (ha1 : a ≠ 1) (hC : Nat.card ↥(centralizer ({a} : Set ↥NativeSporadic.M12)) = 240)
     (hb : b ∈ ⁅centralizer ({a} : Set ↥NativeSporadic.M12),
       centralizer ({a} : Set ↥NativeSporadic.M12)⁆) (hbb : b * b = 1) : IsConj (a * b) a := by
-  have f := m12Facts_of_check Certificates.certificate27262
+  have f := m12Facts_of_check CertificateChecks.KernelHSStd.M12Fy.m12OK_true
   have haP : (a : Equiv.Perm (Fin 12)) * (a : Equiv.Perm (Fin 12)) = 1 := congrArg Subtype.val ha
   have ha1P : (a : Equiv.Perm (Fin 12)) ≠ 1 := fun h => ha1 (Subtype.ext h)
   have hbbP : (b : Equiv.Perm (Fin 12)) * (b : Equiv.Perm (Fin 12)) = 1 := congrArg Subtype.val hbb
   have hcentP : Nat.card ↥(NativeSporadic.M12 ⊓
       centralizer ({(a : Equiv.Perm (Fin 12))} : Set (Equiv.Perm (Fin 12)))) = 240 := by
-    rw [← card_centralizer_subtype NativeSporadic.M12 a]
+    rw [← card_centralizer_subgroup NativeSporadic.M12 a]
     exact hC
   rcases f.cover_involutions a.2 haP ha1P with ⟨g, hg, hga⟩ | ⟨g, hg, hga⟩
   · have hbP : (b : Equiv.Perm (Fin 12)) ∈

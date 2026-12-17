@@ -7,6 +7,7 @@ public import CFSG.Quasithin.EmptyFaithful.S1421QA23Sub
 public import CFSG.Quasithin.EmptyFaithful.S1421QA23U33
 public import CFSG.Quasithin.EmptyFaithful.S1421QA15SLe
 public import CFSG.Quasithin.EmptyFaithful.S1421QA23Setup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -31,10 +32,6 @@ section Generic
 
 variable {V : Type} [CommGroup V]
 
-theorem commV_apply_mem_of_normalizes {K : Subgroup (MulAut V)} {g : MulAut V}
-    (hg : ∀ k ∈ K, g * k * g⁻¹ ∈ K) {u : V} (hu : u ∈ commV K) : g u ∈ commV K :=
-  CFSG.Quasithin.commV_apply_mem_of_normalizes hg hu
-
 end Generic
 
 end QA26
@@ -55,7 +52,7 @@ theorem Core3Ctx.exists_order_five
     (QA23.sixty_le_card_map_center c.bar_perfect c.bar_ne_bot)
   have hN : Nat.card ((↥L ⧸ CFSG.pCore 2 ↥L) ⧸ Subgroup.center (↥L ⧸ CFSG.pCore 2 ↥L)) = 2520 := by
     obtain ⟨e⟩ := hA7
-    rw [Nat.card_congr e.toEquiv, CFSG.QuasithinUnique.Bridge.card_alt_seven]
+    rw [Nat.card_congr e.toEquiv, card_alt7]
   rw [hN] at hcard hfac
   have hm7 : 7 ≤ P.index := by
     by_contra hlt
@@ -100,7 +97,7 @@ theorem core3HeA7_of_inputs (h56 : AsB56) (h210 : Lemma14210)
   set K := autOn L W with hKdef
   have hVe : IsElemAbelian 2 W := hred.2.2.1
   have : IsMulCommutative ↥W := hVe.1
-  have hO2 := LJ.pCoreOf_le_centralizer hred
+  have hO2 := H13.U3.pCoreOf_le_centralizer_of_reduced hred
   have hLnV : ¬ L ≤ Subgroup.centralizer (W : Set G) := by
     intro hLV
     apply c.not_le_mc
@@ -123,7 +120,7 @@ theorem core3HeA7_of_inputs (h56 : AsB56) (h210 : Lemma14210)
     rwa [hJ] at h1
   have hLN : L ≤ Subgroup.normalizer (W : Set G) := le_sup_left.trans hred.2.1
   have hO2L : pCoreOf 2 L ≤ Subgroup.centralizer (W : Set G) := fun x hx =>
-    hO2 (S151S5.pCoreOf_le_of_isSubnormal' (subnormal_of_mem_cComp hLX) hx)
+    hO2 (H13.A5.pCoreOf_two_le_of_subnormal (subnormal_of_mem_cComp hLX) hx)
   have hle : CFSG.pCore 2 ↥L ≤ (InternalSec.autOnHom hLN).ker := by
     intro x hx
     rw [InternalSec.mem_ker_autOnHom]
@@ -162,14 +159,14 @@ theorem core3HeA7_of_inputs (h56 : AsB56) (h210 : Lemma14210)
   have hKn : ∀ x ∈ autOn (L ⊔ S) W, ∀ k ∈ K, x * k * x⁻¹ ∈ K :=
     InternalSec.autOn_normal_of (U := W) hIL
   have hn : ∀ x ∈ J, ∀ k ∈ K, x * k * x⁻¹ ∈ K := fun x hx k hk => hKn x (B6.ffJ_le _ hx) k hk
-  have hKne : K ≠ ⊥ := QA26.ne_bot_of_quasisimple hY'
+  have hKne : K ≠ ⊥ := C116Three.case3_ne_bot_of_qs hY'
   have hJne : J ≠ ⊥ := fun h => hKne (le_bot_iff.1 (h ▸ hKJ))
   have hO2' : pCoreOf 2 (autOn (L ⊔ S) W) = ⊥ := Setup.pCoreOf_autOn_eq_bot hred
   have hb : B53Hyp J := InternalSec.b53Hyp_ffJ_autOn hIN hSQ hO2'
   obtain ⟨hsplit, hmod⟩ := QA26.a7ModData_of_b56 h56 hV hJne hb hKJ hn hY' hA7K
   obtain ⟨eK⟩ := QA26.equiv_alt7_of_modData hKne hmod
   have hcardK : Nat.card ↥K = 2 ^ 3 * 315 := by
-    rw [Nat.card_congr eK.toEquiv, CFSG.QuasithinUnique.Bridge.card_alt_seven]
+    rw [Nat.card_congr eK.toEquiv, card_alt7]
     norm_num
   set Ū := autOn (S ⊓ L) W with hŪdef
   have hŪK : Ū ≤ K := InternalSec.autOn_le_autOn_of_le inf_le_right
@@ -185,16 +182,16 @@ theorem core3HeA7_of_inputs (h56 : AsB56) (h210 : Lemma14210)
     simp only [Subgroup.mem_map]
     constructor
     · rintro ⟨k, ⟨l, hl, rfl⟩, rfl⟩
-      exact Setup.mem_autOn_iff.2 ⟨⟨l, hLN l.2⟩, Subgroup.mem_subgroupOf.1 hl, rfl⟩
+      exact CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨l, hLN l.2⟩, Subgroup.mem_subgroupOf.1 hl, rfl⟩
     · intro hφ
-      obtain ⟨g, hg, rfl⟩ := Setup.mem_autOn_iff.1 hφ
+      obtain ⟨g, hg, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hφ
       exact ⟨f ⟨g, hg.2⟩, ⟨⟨g, hg.2⟩, Subgroup.mem_subgroupOf.2 hg, rfl⟩, rfl⟩
   have hŪ8 : Nat.card ↥Ū = 8 := by
     rw [← hŪeq, Subgroup.card_map_of_injective K.subtype_injective, hcard8]
     norm_num
   have hŜ2 : IsPGroup 2 ↥(autOn S W) := by
     intro φ
-    obtain ⟨g, hgS, hφ⟩ := Setup.mem_autOn_iff.1 φ.2
+    obtain ⟨g, hgS, hφ⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 φ.2
     obtain ⟨k, hk⟩ := S1421.isPGroup_sOf c.st ⟨(g : G), hgS⟩
     refine ⟨k, Subtype.ext ?_⟩
     have h1 : g ^ 2 ^ k = 1 := Subtype.ext (by simpa using congrArg Subtype.val hk)
@@ -207,14 +204,14 @@ theorem core3HeA7_of_inputs (h56 : AsB56) (h210 : Lemma14210)
   have hŜŪ : ∀ s ∈ autOn S W, ∀ k ∈ Ū, s * k * s⁻¹ ∈ Ū :=
     InternalSec.autOn_normal_of (U := W) hSSL
   have hŜU : ∀ s ∈ autOn S W, ∀ u ∈ commV K, s u ∈ commV K := fun s hs u hu =>
-    QA26.commV_apply_mem_of_normalizes (hŜK s hs) hu
+    CGT.PushingUpLit.CGT6.commV_invariant_norm (hŜK s hs) hu
   have hKU : ∀ k ∈ K, ∀ u ∈ commV K, k u ∈ commV K := fun k hk u hu =>
-    QA26.commV_apply_mem_of_normalizes
+    CGT.PushingUpLit.CGT6.commV_invariant_norm
       (fun k' hk' => K.mul_mem (K.mul_mem hk hk') (K.inv_mem hk)) hu
   have hWS : W ≤ S :=
     (CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hred.1 hred.2.1
-      (isPGroup_of_isElemAbelian hVe)).trans
-      (pCoreOf_two_le_of_isSylowTwoOf hSyl)
+      (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hVe)).trans
+      (F53Push.pCoreOf_le_of_sylow hSyl)
   have hρl : ∀ l : ↥L, ((ρ (QuotientGroup.mk l) : ↥K) : MulAut ↥W) = Setup.rho W L hLN l :=
     fun l => rfl
   have hfixρ : ∀ u : ↥W, (∀ s ∈ autOn S W, s u = u) →
@@ -225,9 +222,9 @@ theorem core3HeA7_of_inputs (h56 : AsB56) (h210 : Lemma14210)
     have hcomm : ∀ g ∈ S, g * (u : G) * g⁻¹ = (u : G) := by
       intro g hg
       have hgmem : conjAct W ⟨g, hSW hg⟩ ∈ autOn S W :=
-        Setup.mem_autOn_iff.2 ⟨⟨g, hSW hg⟩, hg, rfl⟩
+        CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨g, hSW hg⟩, hg, rfl⟩
       have := congrArg Subtype.val (hSu _ hgmem)
-      rwa [Setup.coe_conjAct_apply] at this
+      rwa [F95gens_conjAct_apply] at this
     have hu_cent : (u : G) ∈ omegaOneCenterOf S := by
       refine Subgroup.subset_closure ⟨⟨hWS u.2, Subgroup.mem_centralizer_iff.2 fun g hg => ?_⟩, ?_⟩
       · exact mul_inv_eq_iff_eq_mul.1 (hcomm g hg)

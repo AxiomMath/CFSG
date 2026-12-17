@@ -161,7 +161,7 @@ theorem ratop_of_sfixed (Fr : L →+* L) (hFr : ∀ c, Fr c = c ^ Nat.card K)
 theorem natCast_card_eq_zero : ((Nat.card K : ℕ) : L) = 0 := by
   have : Fintype K := Fintype.ofFinite K
   rw [Nat.card_eq_fintype_card]
-  have h0 : ((Fintype.card K : ℕ) : K) = 0 := FiniteField.cast_card_eq_zero K
+  have h0 : ((Fintype.card K : ℕ) : K) = 0 := Nat.cast_card_eq_zero K
   calc ((Fintype.card K : ℕ) : L) = algebraMap K L (Fintype.card K : ℕ) := (map_natCast _ _).symm
     _ = 0 := by rw [h0, map_zero]
 

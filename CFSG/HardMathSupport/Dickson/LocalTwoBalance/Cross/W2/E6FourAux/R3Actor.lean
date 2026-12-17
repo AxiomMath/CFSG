@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.E6FourAux.R3
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.E6FourAux.R3Coord
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.E6FourAux.UnitaryOrder
 public import CFSG.RankThree.PartOne.KE.E8FiveData
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -57,7 +58,7 @@ theorem e6_four_exists_nonregular_at (K : Type) [Field K] [Finite K] {ℓ f : �
     { toFun := fun q => β q i
       map_one' := by rw [hβone]; rfl
       map_mul' := fun q q' => by rw [hβmul]; rfl }
-  obtain ⟨q, hq1, hqi⟩ := exists_ne_one_ker_of_card_sq hp hA₀ χ fun q => by
+  obtain ⟨q, hq1, hqi⟩ := exists_ne_one_ker hp hA₀ χ fun q => by
     have h1 : rootDiagUnit .E6 (β q) ^ p = 1 := by
       rw [← hβ, ← map_pow]
       have : q ^ p = 1 := Subtype.ext (hA₀exp q q.2)
@@ -161,8 +162,8 @@ theorem e6_four_actor (K : Type) [Field K] [Finite K] {ℓ f : ℕ} [Fact ℓ.Pr
       hne ((g : ModGL .E6 K) * rootDiagUnit .E6 a) ?_ ?_ ?_
     · rw [map_mul]
       refine mul_mem (adjEmb_mem g) ?_
-      rw [baseChangeGL_rootDiagUnit]
-      exact torusGroup_le_adjointGroup' (rootDiagUnit_mem_torusGroup _)
+      rw [SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
+      exact LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (rootDiagUnit_mem_torusGroup _)
     · rw [← hη' x, hηx]
     · intro d hd
       rw [← hη' d, hηd d hd]

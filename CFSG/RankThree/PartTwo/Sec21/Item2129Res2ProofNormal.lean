@@ -5,6 +5,8 @@ import CFSG.RankThree.PartTwo.Sec21.Item2119End6ProofQTools
 import CFSG.RankThree.PartTwo.Sec21.Item2119End2Proof2128
 import CFSG.RankThree.PartTwo.Sec21.Item2119End5Proof2127C
 import CFSG.ThirdParty.BrauerInduction.Background.Group.PDecomposition
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -55,7 +57,7 @@ theorem card_inf_centralizer_Q (hL : Loc2129 F H Q Y e d) :
           _ = a⁻¹ * ((q : G) * a * (q : G)⁻¹) * (a⁻¹ * ((q' : G) * a * (q' : G)⁻¹)) := by
             rw [hq] }
   have hμ : ∀ q : Q, μ q = a⁻¹ * ((q : G) * a * (q : G)⁻¹) := fun q => rfl
-  have h1 := Item2119End6Proof.card_eq_card_ker_mul_card_range μ
+  have h1 := card_eq_ker_mul_range μ
   have h2 : Nat.card μ.range ≤ 3 := by
     have hle : μ.range ≤ Subgroup.zpowers d := by
       rintro _ ⟨q, rfl⟩
@@ -98,7 +100,7 @@ theorem exists_kap_eq_of_cent (hL : Loc2129 F H Q Y e d) {h : G} (hh : h ∈ H) 
     intro hq1
     apply hqF
     have hqC := hL.mem_centralizer_F hqH (kap_eq_one_iff.mp hq1)
-    exact hL.le_F _ (isPGroup_zpowers (n := 1) (by simpa using hL.pow_Q q hqQ))
+    exact hL.le_F _ (a6vi_isPGroup_zpowers (e := 1) (by simpa using hL.pow_Q q hqQ))
       (Subgroup.zpowers_le.mpr hqC) (Subgroup.mem_zpowers q)
   obtain ⟨m, hmY, -, hm⟩ := hL.trans _ (hL.kap_mem hqY) _ hh hκq h1
   refine ⟨m * q * m⁻¹, ⟨Y.mul_mem (Y.mul_mem hmY hqY) (Y.inv_mem hmY),
@@ -115,7 +117,7 @@ theorem exists_R (hL : Loc2129 F H Q Y e d)
   have hKH : Y ⊓ Subgroup.centralizer (H : Set G) ≤ Subgroup.centralizer (H : Set G) :=
     inf_le_right
   have hFK : F ≤ Y ⊓ Subgroup.centralizer (H : Set G) := le_inf hL.le_F_Y hL.le_F_centralizer
-  obtain ⟨P, hP, hFP⟩ := Item2119End5Proof.exists_isSylowOf_ge hFK hL.isPGroup_F
+  obtain ⟨P, hP, hFP⟩ := GH74.Uniqueness.stage2_exists_isSylowOf_ge hFK hL.isPGroup_F
   have hPK : P ≤ Y ⊓ Subgroup.centralizer (H : Set G) := hP.le
   have hP3 : IsPGroup 3 P := hP.isPGroup
   have hPY : P ≤ Y := hPK.trans hKY
@@ -187,7 +189,7 @@ theorem exists_R (hL : Loc2129 F H Q Y e d)
       rw [← hn]
       exact pow_orderOf_eq_one _
     have hcsF : Group.pSingular 3 (p⁻¹ * g) ∈ F :=
-      hL.le_F _ (isPGroup_zpowers hcs3) (Subgroup.zpowers_le.mpr hcsYF.2)
+      hL.le_F _ (a6vi_isPGroup_zpowers hcs3) (Subgroup.zpowers_le.mpr hcsYF.2)
         (Subgroup.mem_zpowers _)
     have hcsP := hFP hcsF
     set cr := Group.pRegular 3 (p⁻¹ * g) with hcr
@@ -219,12 +221,12 @@ theorem exists_R (hL : Loc2129 F H Q Y e d)
     have hZN : Subgroup.zpowers (y * x * y⁻¹) ≤ Subgroup.normalizer (P : Set G) :=
       Subgroup.zpowers_le.mpr (Subgroup.mem_normalizer_fintype fun z hz => hPnK _ hyxK z hz)
     have hsup3 : IsPGroup 3 (Subgroup.zpowers (y * x * y⁻¹) ⊔ P : Subgroup G) :=
-      IsPGroup.to_sup_of_normal_right' (isPGroup_zpowers hyx3) hP3 hZN
+      IsPGroup.to_sup_of_normal_right' (a6vi_isPGroup_zpowers hyx3) hP3 hZN
     have heq := hP.eq_of_le le_sup_right (sup_le (Subgroup.zpowers_le.mpr hyxK) hPK) hsup3
     rw [← heq]
     exact Subgroup.mem_sup_left (Subgroup.mem_zpowers _)
   have hP243 : Nat.card P = 243 := by
-    have h1 := Item2119End6Proof.card_eq_card_ker_mul_card_range (hL.kapHom P hPY hPH)
+    have h1 := card_eq_ker_mul_range (hL.kapHom P hPY hPH)
     have hrange : (hL.kapHom P hPY hPH).range = ⊤ := by
       rw [MonoidHom.range_eq_top]
       intro h

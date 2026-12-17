@@ -1,6 +1,9 @@
 module
 
 public import CFSG.CharacterTheory.Semidihedral.UnitaryDValueLocal
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -26,25 +29,12 @@ theorem zpow_mul_zpow_eq_one_iff {r : ℕ} {a b : G} (ha : orderOf a = r) (hb : 
     have h2 : b ^ (r : ℤ) = 1 := by rw [zpow_natCast, ← hb, pow_orderOf_eq_one]
     rw [zpow_mul, zpow_mul, h1, h2, one_zpow, one_zpow, mul_one]
 
-theorem zpow_mul_zpow_mul_zpow_mul_zpow {a b : G} (hab : Commute a b) (i j k l : ℤ) :
-    a ^ i * b ^ j * (a ^ k * b ^ l) = a ^ (i + k) * b ^ (j + l) := by
-  have h : Commute (b ^ j) (a ^ k) := (hab.symm.zpow_zpow j k)
-  rw [zpow_add, zpow_add, mul_assoc, ← mul_assoc (b ^ j), h.eq, mul_assoc, mul_assoc]
-
-theorem zpow_mul_zpow_zpow {a b : G} (hab : Commute a b) (i j n : ℤ) :
-    (a ^ i * b ^ j) ^ n = a ^ (i * n) * b ^ (j * n) := by
-  rw [(hab.zpow_zpow i j).mul_zpow, zpow_mul, zpow_mul]
-
 theorem conj_zpow_mul_zpow {g a b : G} (hab : Commute a b) {α₁ β₁ α₂ β₂ : ℤ}
     (h1 : g * a * g⁻¹ = a ^ α₁ * b ^ β₁) (h2 : g * b * g⁻¹ = a ^ α₂ * b ^ β₂) (i j : ℤ) :
     g * (a ^ i * b ^ j) * g⁻¹ = a ^ (α₁ * i + α₂ * j) * b ^ (β₁ * i + β₂ * j) := by
   have hc : ∀ x : G, g * x * g⁻¹ = MulAut.conj g x := fun x => (MulAut.conj_apply g x).symm
-  rw [hc, map_mul, map_zpow, map_zpow, ← hc, ← hc, h1, h2, zpow_mul_zpow_zpow hab,
-    zpow_mul_zpow_zpow hab, zpow_mul_zpow_mul_zpow_mul_zpow hab]
-
-theorem isCyclic_of_le_of_isCyclic {H K : Subgroup G} (h : H ≤ K) (hK : IsCyclic K) :
-    IsCyclic H :=
-  (Subgroup.subgroupOfEquivOfLe h).isCyclic.mp inferInstance
+  rw [hc, map_mul, map_zpow, map_zpow, ← hc, ← hc, h1, h2, yEF_pow hab,
+    yEF_pow hab, nf_mul hab]
 
 theorem exists_eq_zpowers_of_isCyclic' (H : Subgroup G) (hH : IsCyclic H) :
     ∃ u : G, H = Subgroup.zpowers u := by
@@ -217,9 +207,9 @@ theorem factorization_card_A_eq_of_dvd (hr2 : r ≠ 2) (hr3 : r ≠ 3) (hrA : r 
     intro i j i' j' hij
     apply (hcoord (i - i') (j - j')).mp
     calc a ^ (i - i') * b ^ (j - j') = a ^ i * b ^ j * (a ^ (-i') * b ^ (-j')) := by
-          rw [zpow_mul_zpow_mul_zpow_mul_zpow hab, sub_eq_add_neg, sub_eq_add_neg]
+          rw [nf_mul hab, sub_eq_add_neg, sub_eq_add_neg]
       _ = a ^ i' * b ^ j' * (a ^ (-i') * b ^ (-j')) := by rw [hij]
-      _ = 1 := by rw [zpow_mul_zpow_mul_zpow_mul_zpow hab, add_neg_cancel, add_neg_cancel,
+      _ = 1 := by rw [nf_mul hab, add_neg_cancel, add_neg_cancel,
           zpow_zero, zpow_zero, mul_one]
   have he : D.y * D.t * D.y⁻¹ * D.t = D.y * (D.t * (D.y⁻¹ * D.t)) := by group
   have ht3 : D.t ^ 3 = D.t * (D.t * D.t) := pow_three D.t
@@ -227,13 +217,13 @@ theorem factorization_card_A_eq_of_dvd (hr2 : r ≠ 2) (hr3 : r ≠ 3) (hrA : r 
   have heb := D.C_conj D.y_t_y_inv_t_mem_C (hPC b hbP)
   have hta3 := D.C_conj D.t_cube_mem_C (hPC a haP)
   have htb3 := D.C_conj D.t_cube_mem_C (hPC b hbP)
-  rw [he, conj_mul_eq, conj_mul_eq, conj_mul_eq, hTa, conj_zpow_mul_zpow hab hYia hYib,
+  rw [he, conj_frob_eq, conj_frob_eq, conj_frob_eq, hTa, conj_zpow_mul_zpow hab hYia hYib,
     conj_zpow_mul_zpow hab hTa hTb, conj_zpow_mul_zpow hab hYa hYb] at hea
-  rw [he, conj_mul_eq, conj_mul_eq, conj_mul_eq, hTb, conj_zpow_mul_zpow hab hYia hYib,
+  rw [he, conj_frob_eq, conj_frob_eq, conj_frob_eq, hTb, conj_zpow_mul_zpow hab hYia hYib,
     conj_zpow_mul_zpow hab hTa hTb, conj_zpow_mul_zpow hab hYa hYb] at heb
-  rw [ht3, conj_mul_eq, conj_mul_eq, hTa, conj_zpow_mul_zpow hab hTa hTb,
+  rw [ht3, conj_frob_eq, conj_frob_eq, hTa, conj_zpow_mul_zpow hab hTa hTb,
     conj_zpow_mul_zpow hab hTa hTb] at hta3
-  rw [ht3, conj_mul_eq, conj_mul_eq, hTb, conj_zpow_mul_zpow hab hTa hTb,
+  rw [ht3, conj_frob_eq, conj_frob_eq, hTb, conj_zpow_mul_zpow hab hTa hTb,
     conj_zpow_mul_zpow hab hTa hTb] at htb3
   have hA1 : a = a ^ (1 : ℤ) * b ^ (0 : ℤ) := by rw [zpow_one, zpow_zero, mul_one]
   have hB1 : b = a ^ (0 : ℤ) * b ^ (1 : ℤ) := by rw [zpow_zero, zpow_one, one_mul]
@@ -257,7 +247,7 @@ theorem factorization_card_A_eq_of_dvd (hr2 : r ≠ 2) (hr3 : r ≠ 3) (hrA : r 
   apply D.t_not_mem_N
   apply D.A_confine b (D.PA_le_A hbA) hb1
   rw [Subgroup.mem_centralizer_singleton_iff]
-  exact comm_of_conj_eq htb
+  exact commute_of_conj_eq htb
 
 end DValueData
 

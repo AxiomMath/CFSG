@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.CommutingBlock
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -10,30 +11,13 @@ open Subgroup
 
 variable {G : Type*} [Group G]
 
-theorem map_conj_centralizer (U : Subgroup G) (g : G) :
-    (centralizer (U : Set G)).map (MulAut.conj g).toMonoidHom =
-      centralizer ((U.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G) := by
-  ext x
-  simp only [mem_map, mem_centralizer_iff, MulEquiv.coe_toMonoidHom, MulAut.conj_apply,
-    SetLike.mem_coe]
-  constructor
-  · rintro ⟨y, hy, rfl⟩ _ ⟨u, hu, rfl⟩
-    rw [show g * u * g⁻¹ * (g * y * g⁻¹) = g * (u * y) * g⁻¹ by group, hy u hu]
-    group
-  · intro hx
-    refine ⟨g⁻¹ * x * g, fun u hu => ?_, by group⟩
-    have := hx (g * u * g⁻¹) ⟨u, hu, rfl⟩
-    calc u * (g⁻¹ * x * g) = g⁻¹ * (g * u * g⁻¹ * x) * g := by group
-      _ = g⁻¹ * (x * (g * u * g⁻¹)) * g := by rw [this]
-      _ = g⁻¹ * x * g * u := by group
-
 theorem map_conj_eq_of_isComponentOf_centralizer [Finite G] {A U : Subgroup G}
     (hA : CFSG.Assembly.IsComponentOf A (centralizer (U : Set G))) (hZ : center A = ⊥) {g : G}
     (hgU : U.map (MulAut.conj g).toMonoidHom = U) {e : G} (he : e ∈ A) (he1 : e ≠ 1)
     (hge : g * e * g⁻¹ = e) :
     A.map (MulAut.conj g).toMonoidHom = A := by
   have hA' := isComponentOf_map_conj hA g
-  rw [map_conj_centralizer, hgU] at hA'
+  rw [burnsideMag568_map_conj_centralizer, hgU] at hA'
   rcases isComponentOf_eq_or_commute hA' hA with h | h
   · exact h
   · exfalso

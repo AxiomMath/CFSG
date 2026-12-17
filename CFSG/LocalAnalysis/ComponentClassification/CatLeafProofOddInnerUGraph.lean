@@ -66,13 +66,13 @@ theorem commute_semilinearMatrixMap_iff (h : UnitaryFieldData p f K)
     exact RingHom.map_mulVec h.bar g v i
   constructor
   · intro hcomm
-    apply Matrix.toLin'.injective
+    apply Matrix.mulVecLin_injective
     refine LinearMap.ext fun w => ?_
     have h1 := hcomm (fun i => h.bar (w i))
     rw [semilinearMatrixMap_apply, semilinearMatrixMap_apply, hbarv] at h1
     have hww : (fun i => h.bar ((fun i => h.bar (w i)) i)) = w := funext fun i => h.bar_bar (w i)
     rw [hww, mulVec_mulVec, mulVec_mulVec] at h1
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply]
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply]
     exact h1
   · intro hga v
     rw [semilinearMatrixMap_apply, semilinearMatrixMap_apply, hbarv, mulVec_mulVec,
@@ -98,7 +98,7 @@ theorem oddLie_commutingUnitary {p f : ℕ} (hO : OrthogonalComponentsLie p) {E 
     have h2 : (2 : h.fixedField) ≠ 0 := fun h0 => by
       have h1 := congrArg h.fixedField.subtype h0
       rw [map_ofNat, map_zero] at h1
-      exact two_ne_zero_of_odd h hp2 h1
+      exact GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2 h1
     have hQ : (CatalogueBOrthogonalDescent.originalQuadratic B').polarBilin.Nondegenerate := by
       rw [CatalogueBOrthogonalDescent.originalQuadratic_polarBilin B' hsym h2]
       exact hnd
@@ -256,7 +256,7 @@ theorem oddLie_graph_psu {n : ℕ} {K : Type} [Field K] {p f : ℕ}
         ((M.map (fixedSubgroup ψ).subtype).equivMapOfInjective φS hφS))
       (oddLieCentralQuotient_of_mulEquiv (Subgroup.subgroupOfEquivOfLe h2.1).symm hO')
   exact oddLieCentralQuotient_of_mulEquiv (L.equivMapOfInjective eF.toMonoidHom eF.injective)
-    (oddLieCentralQuotient_of_centerQuotient_equiv eLM hMo)
+    (OddInner.oddLieCentralQuotient_of_centerQuotient_equiv eLM hMo)
 
 theorem oddPSUGraphInput_of_orthogonalComponents
     (hO : ∀ p : ℕ, p.Prime → p ≠ 2 → OddInner.OrthogonalComponentsLie p) :

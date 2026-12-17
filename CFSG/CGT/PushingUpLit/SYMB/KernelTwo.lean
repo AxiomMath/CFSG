@@ -3,6 +3,8 @@ module
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.CoprimeDoubleCommutator
 public import CFSG.CGT.PushingUpLit.BHS6.SixFour
 public import CFSG.CGT.PushingUpLit.BHS7.FifteenComp
+import CFSG.Shared.Open.LocalVocabulary_7
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConj
 
 public section
 
@@ -38,7 +40,7 @@ theorem isPGroup_inf_centralizer_of_comm_le {G E V : Subgroup Γ} (hG : CharTwo 
   have hR₀E : R₀ ≤ E := (Subgroup.zpowers_le).2 hyK.1
   have hR₀G : R₀ ≤ G := hR₀E.trans hEG
   have hR₀C : R₀ ≤ Subgroup.centralizer (V : Set Γ) := (Subgroup.zpowers_le).2 hyK.2
-  have hRnorm : R₀ ≤ Subgroup.normalizer (W : Set Γ) := hR₀G.trans (le_normalizer_pCoreOf_self' G)
+  have hRnorm : R₀ ≤ Subgroup.normalizer (W : Set Γ) := hR₀G.trans (AGLEmbeddingD2.le_normalizer_twoCore G)
   have hcard : Nat.card R₀ = m := by rw [hR₀, Nat.card_zpowers, hord]
   obtain ⟨j, hj⟩ := hW2.exists_card_eq
   have hcop : Nat.Coprime (Nat.card R₀) (Nat.card W) := by
@@ -76,17 +78,6 @@ theorem isPGroup_inf_centralizer_of_comm_le {G E V : Subgroup Γ} (hG : CharTwo 
   rw [← Subgroup.orderOf_coe, hkm]
   have : m = 1 := by rw [← hord, hs', hs0, pow_zero]
   rw [this, mul_one]
-
-theorem le_of_isPGroup_of_normal_sylow {R Q X : Subgroup Γ} (hQ : IsSylowTwoOf Q R)
-    (hQn : R ≤ Subgroup.normalizer (Q : Set Γ)) (hXR : X ≤ R) (hX : IsPGroup 2 ↥X) : X ≤ Q := by
-  obtain ⟨S, hS, hXS⟩ := B6.exists_isSylowTwoOf_ge hX hXR
-  obtain ⟨g, hg, hgS⟩ := B6.isSylowTwoOf_exists_conj hS hQ
-  have h1 : S = B6.conjSub g⁻¹ Q := by
-    rw [hgS, ← B6.conjSub_mul, inv_mul_cancel, B6.conjSub_one]
-  have h2 : B6.conjSub g⁻¹ Q = Q :=
-    B6.conjSub_eq_self ((Subgroup.normalizer (Q : Set Γ)).inv_mem (hQn hg))
-  rw [h1, h2] at hXS
-  exact hXS
 
 omit [Finite Γ] in
 theorem comm_mem_of_forall_gen {G V W : Subgroup Γ} (hVn : G ≤ Subgroup.normalizer (V : Set Γ))

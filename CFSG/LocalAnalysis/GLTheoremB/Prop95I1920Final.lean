@@ -11,9 +11,6 @@ open CFSG.Open
 open CFSG.LieType.ChevTwo (Chev2KDOut Chev2CoreCent OmegaTwoAutTwoPart OmegaTwoAutInduced
   OmegaPlusEightInvolutions OrthOddCentCore)
 
-theorem input19_20_2_of_catalogue (hKD : Chev2KDOut) (hCore : Chev2CoreCent) : Input19_20_2 :=
-  Prop95I1920.input19_20_2_of_kdout_corecent hKD hCore
-
 theorem input19_20_3_of_catalogue (hKD : Chev2KDOut) (hCore : Chev2CoreCent)
     (h3 : Input19_20_3Core) : Input19_20_3 :=
   Prop95I1920.input19_20_3_of_kdout_corecent hKD hCore h3

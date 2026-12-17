@@ -19,7 +19,7 @@ theorem gap127TwoCfg_of_census (h1 : Sec4.Item4_1LargePrime) (h46 : Sec4.Item4_6
   obtain ⟨-, -, -, hb1, -⟩ := cfg.point_facts
   have hKperf : Group.IsPerfect ↥K := Sec6.isPerfect_of_mem_thetaComponentsAt cfg.hK
   have hKne : K ≠ ⊤ := fun h =>
-    Sec6.centralizer_ne_top_of_ne_one hG hb1
+    Sec17.Proof1711.centralizer_ne_top hG hb1
       (top_le_iff.mp (h ▸ K_le_centralizer_b cfg))
   have hS4K : SectionFourHyp ↥K := hG.sectionFourHyp hKne
   have hconcl := hC (↥K ⧸ aschbacherSolvableCore 3 ↥K) (L ⧸ aschbacherSolvableCore 3 L)

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaN2Main
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaN2Cocycle
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 

@@ -90,7 +90,7 @@ theorem exists_conj_e6Line_of_finrank {ω : Kˣ} (hω3 : ω ^ 3 = 1) (hω1 : ω 
     rw [ha₀, ← map_pow, e6LineChar_pow_three hω3, map_one]
   have hd : baseChangeGL (algebraMap K (AlgebraicClosure K))
       (rootDiagUnit Tag.E6 (e6LineChar ω)) = rootDiagUnit Tag.E6 a₀ := by
-    rw [baseChangeGL_rootDiagUnit, ha₀]
+    rw [SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map, ha₀]
   have hstab : ∀ g ∈ toralRootGroup Tag.E6 (AlgebraicClosure K) a₀,
       entrywiseFrobGL Tag.E6 (AlgebraicClosure K) p e g ∈
         toralRootGroup Tag.E6 (AlgebraicClosure K) a₀ := by
@@ -109,7 +109,7 @@ theorem exists_conj_e6Line_of_finrank {ω : Kˣ} (hω3 : ω ^ 3 = 1) (hω1 : ω 
     rw [h2] at h1
     rw [show entrywiseFrobGL Tag.E6 (AlgebraicClosure K) p e g =
       baseChangeGL (iterateFrobenius (AlgebraicClosure K) p e) g from
-        units_map_entrywiseHom_eq_baseChangeGL _ g]
+        Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL _ g]
     exact h1
   obtain ⟨z, hz, hzc⟩ := toralRootGroup_lang p a₀ e he1 hstab _ hcM
   rw [← hF] at hzc

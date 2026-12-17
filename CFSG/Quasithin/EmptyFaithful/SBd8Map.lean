@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.SBd8Mod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs_3
 
 public section
 
@@ -59,39 +62,23 @@ theorem ncard_maxOver_map_equiv (e : X ≃* Y) (P T : Subgroup X) :
   exact Set.ncard_image_of_injective _ (Subgroup.map_injective hinj)
 
 
-theorem map_symm_map_equiv (e : X ≃* Y) (H : Subgroup X) :
-    (H.map e.toMonoidHom).map e.symm.toMonoidHom = H := by
-  rw [Subgroup.map_map]
-  have : e.symm.toMonoidHom.comp e.toMonoidHom = MonoidHom.id X := by ext x; simp
-  rw [this, Subgroup.map_id]
-
-theorem map_map_symm_equiv (e : X ≃* Y) (H : Subgroup Y) :
-    (H.map e.symm.toMonoidHom).map e.toMonoidHom = H := map_symm_map_equiv e.symm H
-
 theorem isMinParabolicOf_map_equiv {e : X ≃* Y} {H P : Subgroup X} (h : IsMinParabolicOf H P) :
     IsMinParabolicOf (H.map e.toMonoidHom) (P.map e.toMonoidHom) := by
   have hinj : Function.Injective e.toMonoidHom := e.injective
   obtain ⟨T, hT, ⟨⟨hPH, hTP, hcard⟩, hnn⟩⟩ := h
-  refine ⟨T.map e.toMonoidHom, (SBd3T.isSylowTwoOf_map_iff e.toMonoidHom hinj T H).2 hT,
+  refine ⟨T.map e.toMonoidHom, (A38c5.isSylowTwoOf_map_iff e.toMonoidHom hinj T H).2 hT,
     ⟨⟨Subgroup.map_mono hPH, (Subgroup.map_lt_map_iff_of_injective hinj).2 hTP, ?_⟩, ?_⟩⟩
   · rwa [ncard_maxOver_map_equiv]
   · intro hle
     apply hnn
     intro p hp
-    exact (SBd3T.map_mem_normalizer_iff e.toMonoidHom hinj T p).1 (hle ⟨p, hp, rfl⟩)
+    exact (map_mem_normalizer_iff e.toMonoidHom hinj T p).1 (hle ⟨p, hp, rfl⟩)
 
 theorem isMinParabolicOf_map_equiv_iff (e : X ≃* Y) {H P : Subgroup X} :
     IsMinParabolicOf (H.map e.toMonoidHom) (P.map e.toMonoidHom) ↔ IsMinParabolicOf H P := by
   refine ⟨fun h => ?_, isMinParabolicOf_map_equiv⟩
   have := isMinParabolicOf_map_equiv (e := e.symm) h
   rwa [map_symm_map_equiv, map_symm_map_equiv] at this
-
-theorem map_map_congr (e : X ≃* Y) (α : MulAut X) (S : Subgroup X) :
-    (S.map e.toMonoidHom).map (MulAut.congr e α).toMonoidHom = (S.map α.toMonoidHom).map e.toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.congr_apply]
 
 theorem map_symm_congr (e : X ≃* Y) (α : MulAut X) (S : Subgroup Y) :
     (S.map e.symm.toMonoidHom).map α.toMonoidHom =
@@ -130,7 +117,7 @@ theorem OvgData.map (e : X ≃* Y) {A : Subgroup (MulAut X)} {U K : Subgroup X}
     rw [map_map_congr, d.A_K α hα]
   · intro K' hKK' hK'top hinv
     set K₀ := K'.map e.symm.toMonoidHom with hK₀
-    have hK₀e : K₀.map e.toMonoidHom = K' := map_map_symm_equiv e K'
+    have hK₀e : K₀.map e.toMonoidHom = K' := LocalAnalysis.WeakClosure81.w183finSp44Pair_map_map_symm e K'
     have hKK₀ : K ≤ K₀ := by
       have := Subgroup.map_mono (f := e.symm.toMonoidHom) hKK'
       rwa [map_symm_map_equiv] at this
@@ -150,7 +137,7 @@ theorem OvgData.map (e : X ≃* Y) {A : Subgroup (MulAut X)} {U K : Subgroup X}
     exact d.three_dvd
   · rw [Subgroup.card_map_of_injective hinj]
     exact d.not_nine
-  · rw [← SBd3T.map_oPrimeResidualOf e.toMonoidHom 3 Nat.prime_three K]
+  · rw [← A38c5.map_oPrimeResidualOf e.toMonoidHom 3 Nat.prime_three K]
     have := d.Y_solv
     exact Group.isSolvable_of_isSolvable_injective
       (f := ((oPrimeResidualOf 3 K).equivMapOfInjective e.toMonoidHom hinj).symm.toMonoidHom)

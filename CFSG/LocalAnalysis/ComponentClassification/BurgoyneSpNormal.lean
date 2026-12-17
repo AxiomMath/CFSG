@@ -109,7 +109,7 @@ theorem exists_skew_split_normal_form (hK : ringChar K ≠ 2) {A : gsp r K} {l :
     intro v w
     simp only [invSMulOp, LinearMap.smul_apply, linA_apply, map_smul, LinearMap.smul_apply,
       smul_eq_mul]
-    rw [form_similitude hJ]
+    rw [SymplecticHigher.pairedSympForm_mulVec_of_formJ hJ]
     field_simp
   obtain ⟨hisoP, hisoM, -, hdim2, -, hpairMP, -⟩ := exists_bilin_paired_equiv h2
     pairedSympForm_isAlt SymplecticFlag.pairedSympForm_nondegenerate hl0 hAA' hTB
@@ -149,9 +149,6 @@ theorem exists_skew_split_normal_form (hK : ringChar K ≠ 2) {A : gsp r K} {l :
       rw [hfM]
       exact eφ.apply_symm_apply (bP.coord j)
     rw [← hφapp, h1, Module.Basis.coord_apply, Module.Basis.repr_self, Finsupp.single_apply]
-    by_cases hij : i = j
-    · simp [hij]
-    · simp [hij, Ne.symm hij]
   set u : Fin r ⊕ Fin r → Fin r ⊕ Fin r → K :=
     Sum.elim (fun i => ((bP i : VPl A l) : Fin r ⊕ Fin r → K))
       (fun j => ((fM j : VMl A l) : Fin r ⊕ Fin r → K)) with hu

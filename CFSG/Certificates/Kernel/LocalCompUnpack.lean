@@ -27,3 +27,16 @@ theorem unpack_eq_of_bindArrK {A : Array Nat} {n w P : Nat} (h : bindArrK A n w 
 end CFSG.KS.Raw
 
 end
+
+namespace CertificateChecks.KernelSpor.HN2089
+open CFSG.KC.Enum
+open CFSG.KS
+set_option maxRecDepth 400000
+
+public theorem base_of {n w nb BP : Nat} {base : List (Fin n)} (hs : (base.map Fin.val).toArray.size = nb)
+    (h : allN nb (fun t => Nat.beq (pg w (mask w) BP t) ((base.map Fin.val).toArray[t]!)) = true) :
+    (base.map Fin.val).toArray.size = nb ∧
+      ∀ t < nb, (base.map Fin.val).toArray[t]! = pg w (mask w) BP t :=
+  ⟨hs, fun t ht => (Nat.eq_of_beq_eq_true (allN_spec h t ht)).symm⟩
+
+end CertificateChecks.KernelSpor.HN2089

@@ -4,6 +4,10 @@ public import CFSG.Quasithin.EmptyFaithful.SzN31SmD6GrpA
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Basic
 public import CFSG.Quasithin.Background.D2Fitting
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -14,30 +18,6 @@ open CFSG.Quasithin.SzN31
 open scoped commutatorElement
 
 variable {W : Type} [CommGroup W] [Finite W]
-
-private theorem w16g_zpowers_eq_one_or_self {A : Type*} [Group A] {t : A} (ht : t * t = 1)
-    {b : A} (hb : b ∈ Subgroup.zpowers t) : b = 1 ∨ b = t := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
-  have h2 : t ^ (2 : ℤ) = 1 := by
-    rw [zpow_ofNat, pow_two]
-    exact ht
-  have hmod := zpow_eq_zpow_emod k h2
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left; rw [hmod, h, zpow_zero]
-  · right; rw [hmod, h, zpow_one]
-
-private theorem w16g_conj_commutator_self_inv {A : Type*} [Group A] {t a : A}
-    (htt : t * t = 1) : t * ⁅a, t⁆ * t⁻¹ = ⁅a, t⁆⁻¹ := by
-  have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_left htt
-  have h1 : t * ⁅a, t⁆ * t⁻¹ = t * a * t * a⁻¹ := by
-    rw [commutatorElement_def, htinv]
-    rw [show t * (a * t * a⁻¹ * t) * t = (t * a * t * a⁻¹) * (t * t) by group]
-    rw [htt, mul_one]
-  have h2 : ⁅a, t⁆⁻¹ = t * a * t * a⁻¹ := by
-    rw [commutatorElement_def]
-    simp only [mul_inv_rev, inv_inv, htinv]
-    group
-  rw [h1, h2]
 
 private theorem w16g_commutator_mul_left {A : Type*} [Group A]
     (hcc : ∀ g h : A, g * h * g⁻¹ * h⁻¹ ∈ Subgroup.center A)
@@ -74,19 +54,6 @@ private theorem w16g_commutator_inv_inv_of_class_two {A : Type*} [Group A]
     _ = (⁅y, x⁻¹⁆⁻¹)⁻¹ := by rw [h1]
     _ = ⁅y, x⁻¹⁆ := inv_inv _
     _ = ⁅x, y⁆ := h2
-
-private theorem w16g_even_of_three_dvd_two_pow_sub_one {a : ℕ} (h : 3 ∣ 2 ^ a - 1) : Even a := by
-  induction a using Nat.strong_induction_on with
-  | _ a ih =>
-    rcases a with _ | _ | a
-    · exact ⟨0, rfl⟩
-    · norm_num at h
-    · have h2 : 2 ^ (a + 2) = 4 * 2 ^ a := by ring
-      have hpos : 1 ≤ 2 ^ a := Nat.one_le_two_pow
-      rw [h2] at h
-      have h3 : 3 ∣ 2 ^ a - 1 := by omega
-      obtain ⟨m, hm⟩ := ih a (by omega) h3
-      exact ⟨m + 1, by omega⟩
 
 theorem w16h_central_of_order_27 {t : MulAut W} (htt : t * t = 1) {P : Subgroup (MulAut W)}
     (hn : ∀ x ∈ P, t * x * t⁻¹ ∈ P) (hc : ⁅P, Subgroup.zpowers t⁆ = P)
@@ -160,7 +127,7 @@ theorem w16h_central_of_order_27 {t : MulAut W} (htt : t * t = 1) {P : Subgroup 
   have hgen : ⁅P, Subgroup.zpowers t⁆ ≤ A.map P.subtype := by
     rw [Subgroup.commutator_le]
     intro a ha b hb
-    rcases w16g_zpowers_eq_one_or_self htt hb with hb1 | hb2
+    rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases htt hb with hb1 | hb2
     · rw [hb1]
       simp
     · rw [hb2]
@@ -283,7 +250,7 @@ theorem w16h_even_rk_of_fixedFree (hW : ∀ w : W, w ^ 2 = 1) {z : MulAut W} (hz
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     have h3 : 3 ∣ Nat.card S - 1 := prime_dvd_card_sub_one hY hF hfixY
     rw [card_eq_two_pow hW S] at h3
-    exact w16g_even_of_three_dvd_two_pow_sub_one h3
+    exact even_of_three_dvd h3
 
 omit [Finite W] in
 theorem w16h_acts_trivially_of_comm_eq_self {t : MulAut W} (htt : t * t = 1)
@@ -314,7 +281,7 @@ theorem w16h_acts_trivially_of_comm_eq_self {t : MulAut W} (htt : t * t = 1)
   have hgen : ⁅P, Subgroup.zpowers t⁆ ≤ A := by
     rw [Subgroup.commutator_le]
     intro a ha b hb
-    rcases w16g_zpowers_eq_one_or_self htt hb with hb1 | hb2
+    rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases htt hb with hb1 | hb2
     · rw [hb1]
       simp
     · rw [hb2]

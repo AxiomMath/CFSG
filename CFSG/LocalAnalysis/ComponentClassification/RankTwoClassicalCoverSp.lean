@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalCaseDInside
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalCaseDOutside
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
 
 public section
 
@@ -32,7 +33,7 @@ theorem exists_transport {R₀ T' : Subgroup G} {x : G} (h' : Sec3 A R₀ T' x)
   refine ⟨k, hkK, ⟨h'.hyp, hR, fun hxk => h'.not_mem ?_, ?_, ?_⟩, fun s q hsq hq => ?_⟩
   · rw [show x = x * k * k⁻¹ by group]
     exact mul_mem hxk (inv_mem hkA)
-  · have h := AschbacherTheorem3.isSylowOf_rightConjugate h'.sylowT k
+  · have h := RankTwoSporadic.J2End.isSylowOf_conj h'.sylowT k
     rwa [rightConjugate_mul] at h
   · rw [← hR₀, centralizer_rightConjugate]
     exact map_mono h'.le_centralizer
@@ -199,7 +200,7 @@ theorem cover_derived_sp (hc : Sec3 A R T g)
       rw [rightConjugate_mul, inv_mul_cancel_right]
     have e2 : rightConjugate (rightConjugate (sec3V T (rightConjugate T b)) g⁻¹ ⊓ A) g =
         sec3V T (rightConjugate T b) ⊓ rightConjugate A g := by
-      rw [rightConjugate_inf, rightConjugate_inv_rightConjugate]
+      rw [AschbacherTheorem3.rightConjugate_inf, Asc76.L28.rightConjugate_inv_cancel']
     calc rightConjugate T b = rightConjugate (rightConjugate T (b * g⁻¹)) g := e1.symm
       _ = rightConjugate (rightConjugate (sec3V T (rightConjugate T b)) g⁻¹ ⊓ A) g := by
         rw [h1]
@@ -213,7 +214,7 @@ theorem cover_derived_sp (hc : Sec3 A R T g)
     obtain ⟨x, hx, hvx⟩ := h2 _ hv' hvA'
     refine ⟨g⁻¹ * x * g, ?_, ?_⟩
     · have h := (rightConjugate_le_rightConjugate_iff (x := g)).mpr hx
-      rwa [hV, rightConjugate_inv_rightConjugate, rightConjugate_mul, rightConjugate_mul,
+      rwa [hV, Asc76.L28.rightConjugate_inv_cancel', rightConjugate_mul, rightConjugate_mul,
         ← mul_assoc] at h
     · rw [rightConjugate_mul, mem_rightConjugate_iff] at hvx
       rw [mem_rightConjugate_iff]

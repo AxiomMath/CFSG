@@ -19,21 +19,13 @@ section Shapes
 
 variable {G : Type} [Group G]
 
-theorem isPGroup_ker_comp_pCore_quotient {J Q : Type*} [Group J] [Group Q]
-    (e : J ⧸ CFSG.pCore 2 J ≃* Q) :
-    IsPGroup 2 (e.toMonoidHom.comp (QuotientGroup.mk' (CFSG.pCore 2 J))).ker := by
-  refine (CFSG.pCore_isPGroup (p := 2) (G := J)).to_le fun x hx => ?_
-  have h1 : e (QuotientGroup.mk' (CFSG.pCore 2 J) x) = 1 := hx
-  rw [e.map_eq_one_iff] at h1
-  exact (QuotientGroup.eq_one_iff _).mp h1
-
 theorem perfectCoreThree_of_pCore_quotient {J Q : Type*} [Group J] [Finite J] [Group Q]
     (e : J ⧸ CFSG.pCore 2 J ≃* Q) (hQ : PerfectCoreThree Q) : PerfectCoreThree J := by
   refine PerfectCoreThree.of_surjective
     (e.toMonoidHom.comp (QuotientGroup.mk' (CFSG.pCore 2 J)))
     (e.surjective.comp (QuotientGroup.mk'_surjective _)) ?_ hQ
   have : Group.IsNilpotent ↥(e.toMonoidHom.comp (QuotientGroup.mk' (CFSG.pCore 2 J))).ker :=
-    (isPGroup_ker_comp_pCore_quotient e).isNilpotent
+    (LeviBlock.isPGroup_ker_comp_mk e).isNilpotent
   infer_instance
 
 theorem perfectCoreThree_of_central_extension {K : Type*} [Group K] (P : Subgroup K)

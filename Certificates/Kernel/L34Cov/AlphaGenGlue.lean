@@ -52,7 +52,7 @@ theorem alpha_gen_spec {i g : ℕ} (hi : i < 36)
     substC [(uA i).map letterCode, (uB i).map letterCode] (FW.getD 0 [])) = vA at h
   generalize zvC VT CFSG.KD.L34F4a.Tab CFSG.KD.L34F4b.Tab (invW ((uB i).map letterCode) ++
     substC [(uA i).map letterCode, (uB i).map letterCode] (FW.getD 1 [])) = vB at h
-  simp only [andB_eq, Bool.and_eq_true] at h
+  simp only [Fi24G2eS.andB_eqE, Bool.and_eq_true] at h
   obtain ⟨hzA, hzB, h1, h2, h16, h20⟩ := h
   have zA := zeta_eq (uA i) (uB i) 0 (by norm_num) hzA
   have zB := zeta_eq (uA i) (uB i) 1 (by norm_num) hzB

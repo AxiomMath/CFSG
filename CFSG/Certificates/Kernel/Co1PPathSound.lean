@@ -2,6 +2,7 @@ module
 
 public import CFSG.Certificates.Kernel.Co1PPinSound
 public import Certificates.Data.Kernel.Co1PPath
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -33,7 +34,7 @@ theorem pathK_sound {act : Nat → Nat → Nat} {root N : Nat} {R H : Nat → Na
       rcases hq : pathK act root R d (parK R i) with ⟨v, ok⟩
       rw [hq] at h
       obtain ⟨h1, h2⟩ := CFSG.KC.TreeK.andB_true h
-      have hp := lt_of_blt' h2
+      have hp := CFSG.KS.Co2LE.blt_lt' h2
       have hv : v = H (parK R i) := by
         have h3 := pathK_sound hH0 hHs d (parK R i) (by omega) (by rw [hq]; exact h1)
         rw [hq] at h3
@@ -99,24 +100,11 @@ theorem keys_inj {N kw : Nat} {SK IX P : Nat → Nat} (hk : ∀ s < N, keyAt N k
       exact Nat.lt_irrefl _ h1
   rw [hst]
 
-theorem nodup_of_inj' {L : List Nat} {f : Nat → Nat} {n : Nat} (hl : L.length = n)
-    (hf : ∀ i < n, f i = L[i]?.getD 0) (hinj : ∀ i < n, ∀ j < n, f i = f j → i = j) : L.Nodup := by
-  rw [List.nodup_iff_injective_get]
-  intro ⟨i, hi⟩ ⟨j, hj⟩ e
-  have hi' : i < n := by omega
-  have hj' : j < n := by omega
-  have ei := hf i hi'
-  have ej := hf j hj'
-  rw [List.getElem?_eq_getElem hi, Option.getD_some] at ei
-  rw [List.getElem?_eq_getElem hj, Option.getD_some] at ej
-  simp only [List.get_eq_getElem] at e
-  exact Fin.ext (hinj i hi' j hj' (by rw [ei, ej, e]))
-
 theorem nodup_modL_of_keys {L : List Nat} {N kw : Nat} {SK IX P : Nat → Nat} (hkw : kw ≤ 576)
     (hk : ∀ s < N, keyAt N kw SK IX P s = true) (hl : L.length = N)
     (hP : ∀ i < N, L[i]?.getD 0 = P i) : (modL L).Nodup := by
   rw [modL_eq]
-  refine nodup_of_inj' (f := fun i => Nat.mod (P i) (Nat.shiftLeft 1 576)) (by rw [List.length_map, hl])
+  refine nodup_of_inj (f := fun i => Nat.mod (P i) (Nat.shiftLeft 1 576)) (by rw [List.length_map, hl])
     (fun i hi => ?_) (fun i hi j hj e => ?_)
   · rw [List.getElem?_map, List.getElem?_eq_getElem (by omega), Option.map_some, Option.getD_some,
       ← Option.getD_some (a := L[i]) (b := 0), ← List.getElem?_eq_getElem (by omega), hP i hi]
@@ -206,8 +194,6 @@ theorem orbOK_of_nodup {G Gi : Array Rows} {GK GiK : List Nat} {R : Nat} (hGs : 
 end Chk
 
 theorem sumN_zero (g : Nat → Nat) : sumN 0 g = 0 := rfl
-
-theorem sumN_succ (n : Nat) (g : Nat → Nat) : sumN (n + 1) g = g n + sumN n g := rfl
 
 theorem sumN_add (g : Nat → Nat) (a : Nat) : ∀ b, sumN (a + b) g = sumN a g + sumN b fun k => g (a + k)
   | 0 => rfl

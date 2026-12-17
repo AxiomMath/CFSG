@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section19.NineteenFourTIBar
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section19.NineteenFourOrestSwap
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -45,7 +46,7 @@ theorem false_of_trivial_factor_19 (D : Data G)
       exact h1.2
     · exact UC22.InS3.UC49.five_dvd_card_of_isAlt h.hKshape
   obtain ⟨x, hx5⟩ := exists_prime_orderOf_dvd_card' 5 h5F
-  obtain ⟨v, hvA, hvQ⟩ := IsConcreteLE.not_le_iff_exists.mp hAQ
+  obtain ⟨v, hvA, hvQ⟩ := not_le_iff_exists_mem_notMem.mp hAQ
   have hvx : v * (x : G) * v⁻¹ * (x : G)⁻¹ ∈ pCoreOf 2 (L ⊔ K ⊔ D.T) := by
     have h1 : ⁅v, (x : G)⁆ ∈ ⁅A, F⁆ := Subgroup.commutator_mem_commutator hvA x.2
     rw [Subgroup.commutator_comm] at h1
@@ -84,7 +85,7 @@ theorem pin_one_swap_19 (D : Data G)
       (sup_le hLM hKM).trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 D.M)
     have hcalc : ⁅L ⊔ K, pCoreOf 2 D.M⁆ ≤ pCoreOf 2 D.M := by
       rw [Subgroup.commutator_comm]
-      exact CFSG.GroupTheory.FT63ChII.commutator_le_of_le_normalizer hJN
+      exact F112W.commutator_le_self_of_le_normalizer hJN
     exact (Subgroup.commutator_mono le_rfl hle).trans hcalc
   have hAQ : ¬ A ≤ pCoreOf 2 (L ⊔ K ⊔ D.T) := by
     intro hle
@@ -94,9 +95,9 @@ theorem pin_one_swap_19 (D : Data G)
   have hZ := inf_centerOf_wClos_LKT_ne_bot_19 D hSg h hm hN2 hA hAM hAQ (by omega)
   obtain ⟨s, hsA, hsL, hsQ⟩ : ∃ s ∈ A, s ∉ normalizer (L : Set G) ∧
       s ∉ pCoreOf 2 (L ⊔ K ⊔ D.T) := by
-    obtain ⟨s₀, hs₀A, hs₀L⟩ := IsConcreteLE.not_le_iff_exists.mp hAL
+    obtain ⟨s₀, hs₀A, hs₀L⟩ := not_le_iff_exists_mem_notMem.mp hAL
     by_cases hs₀Q : s₀ ∈ pCoreOf 2 (L ⊔ K ⊔ D.T)
-    · obtain ⟨v, hvA, hvQ⟩ := IsConcreteLE.not_le_iff_exists.mp hAQ
+    · obtain ⟨v, hvA, hvQ⟩ := not_le_iff_exists_mem_notMem.mp hAQ
       by_cases hvL : v ∈ normalizer (L : Set G)
       · refine ⟨v * s₀, A.mul_mem hvA hs₀A, fun h1 => hs₀L ?_, fun h1 => hvQ ?_⟩
         · have h2 := (normalizer (L : Set G)).mul_mem
@@ -111,7 +112,7 @@ theorem pin_one_swap_19 (D : Data G)
   have hss : s * s = 1 := by
     obtain ⟨-, gA, hAg, -⟩ := hA
     have hAel : IsElemAbelian 2 A :=
-      CFSG.Quasithin.B2F.isElemAbelian_mono hAg
+      Fan86.Sigma3.elem_mono hAg
         (E3.isElemAbelian_conjSubgroup h.hyp.hyp125.pairFacts.elemAbelian₀ gA)
     simpa [pow_two] using hAel.2 s hsA
   have h5L : 5 ∣ Nat.card L := by
@@ -220,20 +221,20 @@ theorem pin_one_single_twoSided_19 (D : Data G)
   have hAM : ¬ A ≤ pCoreOf 2 D.M := by
     intro hle
     apply hLA
-    have h1 : ⁅L, A⁆ ≤ L := CFSG.GroupTheory.FT63ChII.commutator_le_of_le_normalizer hAL
+    have h1 : ⁅L, A⁆ ≤ L := F112W.commutator_le_self_of_le_normalizer hAL
     have h2 : ⁅L, pCoreOf 2 D.M⁆ ≤ pCoreOf 2 D.M := by
       rw [Subgroup.commutator_comm]
-      exact CFSG.GroupTheory.FT63ChII.commutator_le_of_le_normalizer
+      exact F112W.commutator_le_self_of_le_normalizer
         (hLM.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 D.M))
     exact (le_inf h1 ((Subgroup.commutator_mono le_rfl hle).trans h2)).trans
       (CFSG.GroupTheory.inf_pCoreOf_le_pCoreOf 2 hLM)
   have hAQ : ¬ A ≤ pCoreOf 2 (L ⊔ K ⊔ D.T) := by
     intro hle
     apply hLA
-    have h1 : ⁅L, A⁆ ≤ L := CFSG.GroupTheory.FT63ChII.commutator_le_of_le_normalizer hAL
+    have h1 : ⁅L, A⁆ ≤ L := F112W.commutator_le_self_of_le_normalizer hAL
     have h2 : ⁅L, pCoreOf 2 (L ⊔ K ⊔ D.T)⁆ ≤ pCoreOf 2 (L ⊔ K ⊔ D.T) := by
       rw [Subgroup.commutator_comm]
-      exact CFSG.GroupTheory.FT63ChII.commutator_le_of_le_normalizer
+      exact F112W.commutator_le_self_of_le_normalizer
         (hLX.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (L ⊔ K ⊔ D.T)))
     exact (le_inf h1 ((Subgroup.commutator_mono le_rfl hle).trans h2)).trans
       (CFSG.GroupTheory.inf_pCoreOf_le_pCoreOf 2 hLX)

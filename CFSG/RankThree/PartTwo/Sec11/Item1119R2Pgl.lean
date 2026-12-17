@@ -81,7 +81,7 @@ theorem pow_eq_one_of_toSec {a : G} {Y A B : Subgroup G}
     simpa using this
   have hcop : Nat.Coprime (3 ^ k) (Nat.card (sym1119Theta a)) :=
     Nat.Coprime.pow_left _ ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr
-      (not_three_dvd_card_thetaG a))
+      (not_three_dvd_card_sym1119Theta a))
   have h6 : orderOf ((z : G) ^ n) = 1 := Nat.eq_one_of_dvd_coprimes hcop h4 h5
   apply Subtype.ext
   simpa using orderOf_eq_one_iff.mp h6

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.L33.Fritz.KD8abAQ
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitKD8abAM3
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7Sec8ACase
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public noncomputable section
 
@@ -39,14 +41,6 @@ theorem card_T_le : Nat.card A.T ≤ 64 := by
   rw [card_H8] at this
   omega
 
-theorem dc_t (e : Bool) (c₂ : MA) : dc e c₂ MA.t = MA.t := (dAct_gens _ _ _).2.2.2.2.2.1
-
-theorem dc_y (e : Bool) (c₂ : MA) : dc e c₂ MA.y = MA.u := (dAct_gens _ _ _).2.2.2.2.1
-
-theorem dc_k (e : Bool) (c₂ : MA) : dc e c₂ MA.k = MA.z * MA.k := (dAct_gens _ _ _).2.2.2.2.2.2
-
-theorem dc_z (e : Bool) (c₂ : MA) : dc e c₂ MA.z = MA.z := (dAct_gens _ _ _).2.2.2.1
-
 namespace AD
 
 namespace TD
@@ -67,7 +61,7 @@ theorem conj_inv {a : MA} (ha : MA.inT1 a = true) :
 
 theorem d_conj_t : T.d * t * T.d⁻¹ = t := by
   have h := T.conj MA.t (by decide +kernel)
-  rw [dc_t, H.ι_t] at h
+  rw [KD8ab.dc_t, H.ι_t] at h
   exact h.symm
 
 theorem d_comm_t : T.d * t = t * T.d := by
@@ -111,7 +105,7 @@ theorem d_conj_p : T.d * T.p * T.d⁻¹ = H.ι (tE T.e * MA.w₂ * tE T.e) := by
 
 theorem S₁_le_R₂ : H.G.D₁.S₁ ≤ T.R₂ := le_sup_left
 
-theorem p_mem_R₂ : T.p ∈ T.R₂ := mem_sup_right (mem_zpowers _)
+theorem p_mem_R₂ : T.p ∈ T.R₂ := Subgroup.mem_sup_right (mem_zpowers _)
 
 theorem ι_mem_R₂ (a : MA) : H.ι a ∈ T.R₂ := T.S₁_le_R₂ (H.ι_mem_S₁ a)
 
@@ -125,7 +119,7 @@ theorem isPGroup_R₂ : IsPGroup 2 T.R₂ :=
     (zpowers_le.mpr T.p_mem_normalizer)
 
 theorem mem_R₂ {g : X} (hg : g ∈ T.R₂) : g ∈ H.G.D₁.S₁ ∨ g * T.p⁻¹ ∈ H.G.D₁.S₁ :=
-  Sec7.mem_or_of_mem_sup_zpowers T.p_mem_normalizer (by rw [T.p_sq]; exact one_mem _) hg
+  mem_or_of_mem_sup_zpowers T.p_mem_normalizer (by rw [T.p_sq]; exact one_mem _) hg
 
 theorem mem_S₁_of_comm_t {g : X} (hg : g ∈ T.R₂) (hgt : g * t = t * g) :
     g ∈ H.G.D₁.S₁ := by
@@ -141,7 +135,7 @@ theorem mem_S₁_of_comm_t {g : X} (hg : g ∈ T.R₂) (hgt : g * t = t * g) :
       _ = t := by rw [hgt, mul_inv_cancel_right]
 
 theorem d_mem_normalizer_R₂ : T.d ∈ normalizer (T.R₂ : Set X) := by
-  refine mem_normalizer_of_conj_le fun g hg => ?_
+  refine od_mem_normalizer_of_conj_subset fun g hg => ?_
   have hle : T.R₂ ≤ T.R₂.comap (MulAut.conj T.d).toMonoidHom := by
     refine sup_le ?_ (zpowers_le.mpr ?_)
     · rw [← H.range_ι, MonoidHom.range_eq_map, ← map_le_iff_le_comap, map_map,
@@ -168,14 +162,14 @@ theorem d_not_mem_R₂ : T.d ∉ T.R₂ := by
   apply not_conj_y_u s hst
   apply H.ι_injective
   have h1 := T.conj MA.y (by decide +kernel)
-  rw [dc_y] at h1
+  rw [KD8ab.dc_y] at h1
   rw [map_mul, map_mul, map_inv, hs, ← h1]
 
 @[expose] noncomputable def T₂ : Subgroup X := T.R₂ ⊔ zpowers T.d
 
 theorem R₂_le_T₂ : T.R₂ ≤ T.T₂ := le_sup_left
 
-theorem d_mem_T₂ : T.d ∈ T.T₂ := mem_sup_right (mem_zpowers _)
+theorem d_mem_T₂ : T.d ∈ T.T₂ := Subgroup.mem_sup_right (mem_zpowers _)
 
 theorem d_pow_four : T.d ^ 4 = 1 := by
   calc T.d ^ 4 = (T.d * T.d) * (T.d * T.d) := by
@@ -189,7 +183,7 @@ theorem isPGroup_T₂ : IsPGroup 2 T.T₂ :=
     (zpowers_le.mpr T.d_mem_normalizer_R₂)
 
 theorem mem_T₂ {g : X} (hg : g ∈ T.T₂) : g ∈ T.R₂ ∨ g * T.d⁻¹ ∈ T.R₂ :=
-  Sec7.mem_or_of_mem_sup_zpowers T.d_mem_normalizer_R₂ (by rw [pow_two]; exact T.d_sq_mem_R₂) hg
+  mem_or_of_mem_sup_zpowers T.d_mem_normalizer_R₂ (by rw [pow_two]; exact T.d_sq_mem_R₂) hg
 
 @[expose] noncomputable def Tp : Subgroup X := Ct.map H.ι ⊔ zpowers T.d
 
@@ -197,7 +191,7 @@ theorem ι_Ct_le_S₁ : Ct.map H.ι ≤ H.G.D₁.S₁ := by
   rintro _ ⟨a, -, rfl⟩; exact H.ι_mem_S₁ a
 
 theorem d_mem_normalizer_Ct : T.d ∈ normalizer ((Ct.map H.ι : Subgroup X) : Set X) := by
-  refine mem_normalizer_of_conj_le fun g hg => ?_
+  refine od_mem_normalizer_of_conj_subset fun g hg => ?_
   obtain ⟨a, ha, rfl⟩ := hg
   have haT : MA.inT1 a = true := Ct_T1 a (mem_Ct.mp ha)
   rw [← T.conj a haT]
@@ -248,7 +242,7 @@ theorem mem_Tp_of_comm_t {g : X} (hg : g ∈ T.T₂) (hgt : g * t = t * g) : g �
     apply H.ι_injective
     rw [map_mul, map_mul, H.ι_t, hrt]
   rcases T.mem_T₂ hg with h | h
-  · exact mem_sup_left (hCt g h hgt)
+  · exact Subgroup.mem_sup_left (hCt g h hgt)
   · have hgd : (g * T.d⁻¹) * t = t * (g * T.d⁻¹) := by
       have h1 : T.d⁻¹ * t = t * T.d⁻¹ := by
         calc T.d⁻¹ * t = T.d⁻¹ * (t * T.d) * T.d⁻¹ := by group
@@ -256,7 +250,7 @@ theorem mem_Tp_of_comm_t {g : X} (hg : g ∈ T.T₂) (hgt : g * t = t * g) : g �
           _ = t * T.d⁻¹ := by group
       rw [mul_assoc, h1, ← mul_assoc, hgt, mul_assoc]
     rw [show g = (g * T.d⁻¹) * T.d by group]
-    exact mul_mem (mem_sup_left (hCt _ h hgd)) (mem_sup_right (mem_zpowers _))
+    exact mul_mem (Subgroup.mem_sup_left (hCt _ h hgd)) (Subgroup.mem_sup_right (mem_zpowers _))
 
 end TD
 

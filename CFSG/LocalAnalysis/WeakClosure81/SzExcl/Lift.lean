@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.SevenThreeTI
 public import CFSG.LocalAnalysis.WeakClosure81.SevenKDefs
 public import CFSG.GH74.Uniqueness.Bender.Core
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -53,7 +54,7 @@ private lemma mul_self_eq_one_of_mem_omegaSet (h : Hyp73 V H E J) {A : Subgroup 
     (hA : A ∈ omegaSet V H E) {d : ↥(kSub V H E)} (hd : (d : G) ∈ A) : d * d = 1 := by
   refine Subtype.ext ?_
   rw [Subgroup.coe_mul, Subgroup.coe_one]
-  have hd2 := (isElemAbelian_of_mem_omegaSet (V := V) (H := H) (E := E) h.elemAbelian hA).2
+  have hd2 := (nineTwoA_isElemAbelian_of_mem_omegaSet (V := V) (H := H) (E := E) h.elemAbelian hA).2
     (d : G) hd
   rwa [pow_two] at hd2
 
@@ -134,7 +135,7 @@ private lemma map_eq_one_or_eq_map_of_conj_eq {X : Type*} [Group X]
     have h := mem_sup_zpowers_of_conj_mem_isPGroup hvφ hwφ hoddφ (J := ⊥) IsPGroup.of_bot
       hmem (by rw [Subgroup.mem_bot, hcomm]; group)
     rwa [sup_bot_eq] at h
-  exact CFSG.GH74.Uniqueness.Bender.eq_one_or_eq_of_mem_zpowers hvφ hzp
+  exact mem_zpowers_involution hvφ hzp
 
 omit [Finite G] in
 private lemma conj_mul_eq_of_conj {v x y : ↥(kSub V H E)}

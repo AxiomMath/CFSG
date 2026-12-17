@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.AltStdSmall4FusMainNine
 public import CFSG.LocalAnalysis.OddStandard.AltStdEvenFusDefs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.OddStandard.AltStdSmall4Defs
 
 public section
 
@@ -35,7 +37,7 @@ include c
 
 theorem mem_vSub8_iff {g : G} : g ∈ vSub8 θ z ↔ g ∈ bSub8 θ ∨ g * z ∈ bSub8 θ :=
   mem_sup_zpowers_iff_of_mul_self (z_mul_self c) fun p hp => by
-    have hpz : p * z = z * p := mem_centralizer_singleton_iff.1 (L_le_cent c (bSub8_le_L hp))
+    have hpz : p * z = z * p := mem_centralizer_singleton_iff.1 (G2.L_le_centralizer_z c (bSub8_le_L hp))
     rw [← hpz, mul_inv_cancel_right]
     exact hp
 
@@ -46,7 +48,7 @@ theorem vSub8_le_sSyl (hJ : FusJ8) : vSub8 θ z ≤ sSyl c L rBar8 := by
 
 theorem mem_vSub8_iff_rhoC {s : centralizer ({z} : Set G)} (hs : (s : G) ∈ sSyl c L rBar8) :
     (s : G) ∈ vSub8 θ z ↔ rhoC c s ∈ bBar8 := by
-  have hzC := self_mem_centralizer_singleton z
+  have hzC := mem_centralizer_self z
   constructor
   · intro hv
     rcases (mem_vSub8_iff c).1 hv with h | h
@@ -67,7 +69,7 @@ theorem mem_vSub8_iff_rhoC {s : centralizer ({z} : Set G)} (hs : (s : G) ∈ sSy
     · have hL : (s : G) ∈ L := rStar_le_H h
       have h1 : rhoC c s = ((θ ⟨s, hL⟩ : alternatingGroup (Fin 8)) : Perm (Fin 8)) :=
         rhoC_of_mem_L c hL s.2
-      refine mem_sup_left (mem_bSub8_iff.2 ⟨hL, ?_⟩)
+      refine Subgroup.mem_sup_left (mem_bSub8_iff.2 ⟨hL, ?_⟩)
       rw [← h1]
       exact hb
     · have hL : (s : G) * z ∈ L := rStar_le_H h
@@ -78,7 +80,7 @@ theorem mem_vSub8_iff_rhoC {s : centralizer ({z} : Set G)} (hs : (s : G) ∈ sSy
       have hB : (s : G) * z ∈ bSub8 θ := mem_bSub8_iff.2 ⟨hL, by rw [← h1]; exact hb⟩
       have : (s : G) = s * z * z := by rw [mul_assoc, z_mul_self c, mul_one]
       rw [this]
-      exact mul_mem (mem_sup_left hB) (mem_sup_right (mem_zpowers z))
+      exact mul_mem (Subgroup.mem_sup_left hB) (Subgroup.mem_sup_right (mem_zpowers z))
 
 theorem comm_commutators8_iff (hJ : FusJ8) (hle : rBar8 ≤ alternatingGroup (Fin 8))
     {s : centralizer ({z} : Set G)} (hs : (s : G) ∈ sSyl c L rBar8) :
@@ -143,7 +145,7 @@ theorem not_cc8 (hin : centralizer ({z} : Set G) ≤ L ⊔ centralizer (L : Set 
     (hxw : x⁻¹ * w θ c.hn8 * x = w θ c.hn8) : ¬ cc8 (xBar c L x) := by
   intro hcc
   have hH := isHStar_inner c
-  have hzC := self_mem_centralizer_singleton z
+  have hzC := mem_centralizer_self z
   have hxV := mem_normalizer_vSub8 c hJ h8.le hxN
   have hfL : N0.eps θ c.hn8 2 ∈ L := N0.eps_mem_L θ c.hn8 2
   have hfE : N0.eps θ c.hn8 2 ∈ E θ c.hn8 := N0.eps_mem_E θ c.hn8 2
@@ -151,7 +153,7 @@ theorem not_cc8 (hin : centralizer ({z} : Set G) ≤ L ⊔ centralizer (L : Set 
     mem_bSub8_iff.2 ⟨hfL, by rw [coe_theta_eps]; exact hJ.tr_two_mem⟩
   have hmL : ((θ.symm ⟨mBar8, hJ.mBar_mem⟩ : L) : G) ∈ L := (θ.symm ⟨mBar8, hJ.mBar_mem⟩).2
   have hmz : ((θ.symm ⟨mBar8, hJ.mBar_mem⟩ : L) : G) * z = z * θ.symm ⟨mBar8, hJ.mBar_mem⟩ :=
-    mem_centralizer_singleton_iff.1 (L_le_cent c hmL)
+    mem_centralizer_singleton_iff.1 (G2.L_le_centralizer_z c hmL)
   have hconj : (⟨mBar8, hJ.mBar_mem⟩ : alternatingGroup (Fin 8)) * wBar c.hn8 *
       (⟨mBar8, hJ.mBar_mem⟩ : alternatingGroup (Fin 8))⁻¹ =
         ⟨tr c.hn8 2, tr_mem_alternatingGroup c.hn8 2⟩ := by
@@ -178,7 +180,7 @@ theorem not_cc8 (hin : centralizer ({z} : Set G) ≤ L ⊔ centralizer (L : Set 
     apply mem_normalizer_fintype
     intro v hv
     rcases (mem_vSub8_iff c).1 hv with h | h
-    · exact mem_sup_left (hmB v h)
+    · exact Subgroup.mem_sup_left (hmB v h)
     · have hmiz : ((θ.symm ⟨mBar8, hJ.mBar_mem⟩ : L) : G)⁻¹ * z =
           z * ((θ.symm ⟨mBar8, hJ.mBar_mem⟩ : L) : G)⁻¹ := (Commute.inv_left hmz).eq
       have e : ((θ.symm ⟨mBar8, hJ.mBar_mem⟩ : L) : G) * v *
@@ -194,12 +196,12 @@ theorem not_cc8 (hin : centralizer ({z} : Set G) ≤ L ⊔ centralizer (L : Set 
           _ = ((θ.symm ⟨mBar8, hJ.mBar_mem⟩ : L) : G) * (v * z) *
                 ((θ.symm ⟨mBar8, hJ.mBar_mem⟩ : L) : G)⁻¹ * z := by rw [← hmiz]; group
       rw [e]
-      exact mul_mem (mem_sup_left (hmB _ h)) (mem_sup_right (mem_zpowers z))
+      exact mul_mem (Subgroup.mem_sup_left (hmB _ h)) (Subgroup.mem_sup_right (mem_zpowers z))
   obtain ⟨y, hy⟩ : ∃ y, y = x⁻¹ * N0.eps θ c.hn8 2 * x := ⟨_, rfl⟩
   have hxy : x * y * x⁻¹ = N0.eps θ c.hn8 2 := by rw [hy]; group
   have hyV1 : y ∈ vOne θ c.hn8 z x := by
     rw [mem_vOne_iff, hxy]
-    exact mem_sup_left hfE
+    exact Subgroup.mem_sup_left hfE
   have hyS : y ∈ sSyl c L rBar8 := hH.vOne_le_sSyl h8.tr_mem hxN hyV1
   have hyC : y ∈ centralizer ({z} : Set G) := sSyl_le_cent hyS
   have hyL : y ∈ L := by
@@ -208,7 +210,7 @@ theorem not_cc8 (hin : centralizer ({z} : Set G) ≤ L ⊔ centralizer (L : Set 
       rw [mem_vOne_iff]
       have : x * (x⁻¹ * (z * N0.eps θ c.hn8 2) * x) * x⁻¹ = z * N0.eps θ c.hn8 2 := by group
       rw [this]
-      exact mul_mem (mem_sup_right (mem_zpowers z)) (mem_sup_left hfE)
+      exact mul_mem (Subgroup.mem_sup_right (mem_zpowers z)) (Subgroup.mem_sup_left hfE)
     have hq : x⁻¹ * (z * N0.eps θ c.hn8 2) * x =
         (x⁻¹ * ((θ.symm ⟨mBar8, hJ.mBar_mem⟩ : L) : G) * x) * z *
           (x⁻¹ * ((θ.symm ⟨mBar8, hJ.mBar_mem⟩ : L) : G) * x)⁻¹ := by
@@ -239,7 +241,7 @@ theorem not_cc8 (hin : centralizer ({z} : Set G) ≤ L ⊔ centralizer (L : Set 
       rw [this]
       exact mul_mem (inv_mem (w_mem_L c)) h1
   have hyV : y ∈ vSub8 θ z := by
-    have := (mem_normalizer_iff.1 (inv_mem hxV) _).1 (mem_sup_left hfB)
+    have := (mem_normalizer_iff.1 (inv_mem hxV) _).1 (Subgroup.mem_sup_left hfB)
     rw [inv_inv, ← hy] at this
     exact this
   have hyB : y ∈ bSub8 θ := by
@@ -259,7 +261,7 @@ theorem not_cc8 (hin : centralizer ({z} : Set G) ≤ L ⊔ centralizer (L : Set 
     have : N0.eps θ c.hn8 2 = N0.eps θ c.hn8 1 := by
       rw [← hxy, h, conj_w_eq hxw, N0.w_eq_eps]
     exact absurd (N0.eps_injective θ c.hn8 this) (by decide)
-  have hcard : ((θ ⟨y, hyL⟩ : alternatingGroup (Fin 8)) : Perm (Fin 8)).support.card ≠ 4 := by
+  have hcard : ((θ ⟨y, hyL⟩ : alternatingGroup (Fin 8)) : Perm (Fin 8)).supportFinset.card ≠ 4 := by
     intro h4
     have hg : x⁻¹ * ((θ.symm ⟨mBar8, hJ.mBar_mem⟩ : L) : G) ∈ normalizer (vSub8 θ z : Set G) :=
       mul_mem (inv_mem hxV) hmV
@@ -286,7 +288,7 @@ theorem not_cc8 (hin : centralizer ({z} : Set G) ≤ L ⊔ centralizer (L : Set 
     exact congrArg Subtype.val this
   · intro h
     apply hyw
-    have := hH.eq_of_rhoC_eq (a := ⟨y, hyC⟩) (b := ⟨w θ c.hn8, L_le_cent c (w_mem_L c)⟩) hyL
+    have := hH.eq_of_rhoC_eq (a := ⟨y, hyC⟩) (b := ⟨w θ c.hn8, G2.L_le_centralizer_z c (w_mem_L c)⟩) hyL
       hH.w_mem (by rw [h, rhoC_w])
     exact congrArg Subtype.val this
 

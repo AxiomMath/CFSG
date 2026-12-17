@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.GoldschmidtU43BCommute
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -67,19 +68,19 @@ theorem a_comm_m [Finite G] (s : Swap z t w) (ha : Good z t a) :
   s.commute_conj ha.mem
 
 theorem zp_mem_B (ha : Good z t a) (i : ZMod 2) : zp a i ∈ Bg z t := by
-  rcases zmod_two_cases i with rfl | rfl
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one i with rfl | rfl
   · rw [zp_zero]; exact one_mem _
   · rw [zp_one]; exact N1_le_B ha.mem
 
 theorem zp_m_mem_B (s : Swap z t w) (ha : Good z t a) (j : ZMod 2) :
     zp (w⁻¹ * a * w) j ∈ Bg z t := by
-  rcases zmod_two_cases j with rfl | rfl
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one j with rfl | rfl
   · rw [zp_zero]; exact one_mem _
   · rw [zp_one]; exact s.m_mem_B ha
 
 theorem zp_comm_am [Finite G] (s : Swap z t w) (ha : Good z t a) (i j : ZMod 2) :
     zp a i * zp (w⁻¹ * a * w) j = zp (w⁻¹ * a * w) j * zp a i := by
-  rcases zmod_two_cases i with rfl | rfl <;> rcases zmod_two_cases j with rfl | rfl <;>
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one i with rfl | rfl <;> rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one j with rfl | rfl <;>
     simp [zp_zero, zp_one, s.a_comm_m ha]
 
 theorem Eg_mul_formula [Finite G] (s : Swap z t w) (ha : Good z t a) {v v' : G}
@@ -156,10 +157,10 @@ theorem mem_Eg_iff [Finite G] (s : Swap z t w) (ha : Good z t a) (x : G) :
         _ = (v⁻¹ * zp a i) * zp (w⁻¹ * a * w) j := by rw [hAv]
   · rintro ⟨v, hv, i, j, rfl⟩
     refine mul_mem (mul_mem (V_le_Eg hv) ?_) ?_
-    · rcases zmod_two_cases i with rfl | rfl
+    · rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one i with rfl | rfl
       · rw [zp_zero]; exact one_mem _
       · rw [zp_one]; exact Subgroup.subset_closure (by simp)
-    · rcases zmod_two_cases j with rfl | rfl
+    · rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one j with rfl | rfl
       · rw [zp_zero]; exact one_mem _
       · rw [zp_one]; exact Subgroup.subset_closure (by simp)
 
@@ -201,7 +202,7 @@ theorem Eg_inj [Finite G] (s : Swap z t w) (ha : Good z t a) {v v' : G} (hv : v 
     rw [this]
     exact (Vg z t).inv_mem (mul_mem hv hv')
   have hi : ∀ k l : ZMod 2, k + l = 0 → k = l := by decide
-  rcases zmod_two_cases (i + i') with e1 | e1 <;> rcases zmod_two_cases (j + j') with e2 | e2
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (i + i') with e1 | e1 <;> rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (j + j') with e2 | e2
   · have hii := hi _ _ e1
     have hjj := hi _ _ e2
     subst hii

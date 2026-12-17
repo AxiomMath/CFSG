@@ -36,12 +36,4 @@ theorem le_stabSub_commV {P N : Subgroup (MulAut V)}
     rwa [MulAut.inv_apply_self] at h'
   · exact key g hg u
 
-theorem conj_mem_pCoreOf {G : Type*} [Group G] (p : ℕ) {P : Subgroup G} {g n : G}
-    (hg : g ∈ P) (hn : n ∈ pCoreOf p P) : g * n * g⁻¹ ∈ pCoreOf p P := by
-  unfold pCoreOf at hn ⊢
-  obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.1 hn
-  refine Subgroup.mem_map.2 ⟨(⟨g, hg⟩ : P) * y * (⟨g, hg⟩ : P)⁻¹,
-    (CFSG.pCore_normal (p := p) (G := P)).conj_mem y hy ⟨g, hg⟩, ?_⟩
-  simp
-
 end CFSG.Quasithin.H158N

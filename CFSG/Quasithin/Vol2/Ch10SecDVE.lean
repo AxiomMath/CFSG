@@ -36,8 +36,8 @@ theorem four_le_card_of_three {W : Type*} [Group W] [Finite W] (hcard : Nat.card
 theorem eq_one_of_odd_of_fix {W : Type*} [CommGroup W] [Finite W] (hW : ∀ w : W, w ^ 2 = 1)
     (hcard : Nat.card W = 8) {c : MulAut W} (hodd : Odd (orderOf c)) {a b : W} (ha : c a = a)
     (hb : c b = b) (ha1 : a ≠ 1) (hb1 : b ≠ 1) (hab : a ≠ b) : c = 1 := by
-  have hF := four_le_card_of_three hcard ((mem_fixV_zpowers_iff).mpr ha)
-    ((mem_fixV_zpowers_iff).mpr hb) ha1 hb1 hab
+  have hF := four_le_card_of_three hcard ((mem_fixV_zpowers_iff_apply).mpr ha)
+    ((mem_fixV_zpowers_iff_apply).mpr hb) ha1 hb1 hab
   have h1 := card_commV_mul_card_fixV hW c
   have hC2 : Nat.card (commV (Subgroup.zpowers c)) ≤ 2 := by
     by_contra hlt
@@ -64,7 +64,7 @@ theorem eq_one_of_odd_of_fix {W : Type*} [CommGroup W] [Finite W] (hW : ∀ w : 
       exact ⟨w, trivial, rfl⟩
     have h2 := hfix _ hy
     rw [map_mul, map_inv] at h2
-    have hw : w⁻¹ = w := inv_eq_self_of_sq hW w
+    have hw : w⁻¹ = w := Asc81c.Pf.inv_eq_self_of_sq hW w
     rw [hw] at h2
     show c (c w) = w
     calc c (c w) = c (c w) * (c w)⁻¹ * c w := by group

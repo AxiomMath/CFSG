@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGStdSubSmallRuleSpFourD4
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
+import CFSG.Shared.Mathlib.LinearAlgebra.FiniteDimensional.Defs_2
 
 public section
 
@@ -20,7 +22,7 @@ theorem spFourCore_holds : SpFourCore := by
     CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic
       Nat.prime_two (le_refl 1) (by rw [hK, pow_one])
   have := SpFin.finite_statedSp_group (K := K) (m := 4)
-  have := finite_units_end (K := K) (V := Fin 4 ⊕ Fin 4 → K)
+  have := finite_endUnits (k := K) (S := Fin 4 ⊕ Fin 4 → K)
   obtain ⟨U, hU1, hU2, hUÃ⟩ := hU
   obtain ⟨T, hT0, hTiso, hTÃ, -⟩ := SmallRule.exists_isotropic_card_sq_le hK (spLin 4 K)
     spLin_injective (spForm 4 K) spForm_nondegenerate spForm_isAlt.isRefl
@@ -32,7 +34,7 @@ theorem spFourCore_holds : SpFourCore := by
   have hsum : finrank K (LinearMap.ker (spEnd x - 1)) +
       finrank K (LinearMap.range (spEnd x - 1)) = 2 * 4 := by
     have h := Submodule.finrank_add_eq_of_isCompl (SpFin.isCompl_fix_rng hx3')
-    rw [SpFin.finrank_spSpace 4] at h
+    rw [GroupTheory.WeirSylow.finrank_quadPlus_space 4] at h
     exact h
   have hfix : finrank K (LinearMap.ker (spEnd x - 1)) = spFixedDim x := by
     rw [← blocks.fixed_eq]

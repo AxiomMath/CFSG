@@ -4,6 +4,9 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmEWHyp
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmEPf182
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmEPf3OddStand
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmE189a
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmQ8Eng182
+import CFSG.ClassicalInvolution.Q3.Q3T7M00
 
 public section
 
@@ -101,7 +104,7 @@ theorem mem_of_conjSub_eq_W' (hΩ : HypOmegaGen Ω) (hK : K ∈ Ω)
     have := etaAbelian_of_gen hΩ S₁ η hS₁ hinv
     rwa [← hWη] at this
   have hmem : conjSub n K ∈ dstarComp Ω K :=
-    mem_dstarComp_of_mem_USet_le_W hΩ hK (hΩ.conjInvariant n K hK) hU inf_le_left inf_le_right
+    MinCexQ8Frame.mem_dstarComp_of_mem_USet_le_W hΩ hK (hΩ.conjInvariant n K hK) hU inf_le_left inf_le_right
       (USet.conj hΩ.conjInvariant hU n) (conjSub_mono (n := n) inf_le_left)
       (by have := conjSub_mono (n := n) (inf_le_right : K ⊓ W ≤ W); rwa [hn] at this) habel
   exact mem_of_conjSub_mem_dstarComp htrans hz hcz hmem
@@ -109,7 +112,7 @@ theorem mem_of_conjSub_eq_W' (hΩ : HypOmegaGen Ω) (hK : K ∈ Ω)
 theorem exists_conj_of_sylow_le {S S₂ : Sylow 2 G} {H : Subgroup G}
     (hS : (S : Subgroup G) ≤ H) (hS₂ : (S₂ : Subgroup G) ≤ H) :
     ∃ x ∈ H, conjSub x (S : Subgroup G) = (S₂ : Subgroup G) := by
-  obtain ⟨h, hh⟩ := exists_conjSub_eq_of_sylow (G := ↥H) (S.subtype hS) (S₂.subtype hS₂)
+  obtain ⟨h, hh⟩ := AscP1Nine3.exists_conjSub_eq_sylow (G := ↥H) (S.subtype hS) (S₂.subtype hS₂)
   refine ⟨(h : G), h.2, ?_⟩
   ext x
   rw [mem_conjSub_iff]
@@ -143,7 +146,7 @@ theorem exists_W_of_sylow (hΩ : HypOmegaGen Ω) (hK : K ∈ Ω) {H : Subgroup G
       CentPairs Ω (S₂ : Subgroup G) (conjSub x W) H := by
   have hSH : (S : Subgroup G) ≤ H := fun s hs =>
     mem_of_conjSub_eq_W' hΩ hK htrans hz hcz hRR hRK hRS hW hWS (hWn s hs)
-  obtain ⟨W₂, hW₂, hW₂S, hW₂n⟩ := exists_W_of_hypOmega hΩ S₂
+  obtain ⟨W₂, hW₂, hW₂S, hW₂n⟩ := Q3CP.exists_W_of_hypOmegaGen hΩ S₂
   have hS₂H : (S₂ : Subgroup G) ≤ H := fun s hs =>
     mem_of_conjSub_eq_W' hΩ hK htrans hz hcz hR₂ hR₂K hR₂S₂ hW₂ hW₂S (hW₂n s hs)
   obtain ⟨x, hxH, hx⟩ := exists_conj_of_sylow_le hSH hS₂H
@@ -200,15 +203,6 @@ theorem centralizer_le_mul_of_omegaNbr (hΩ : HypOmegaGen Ω) (hK : K ∈ Ω) {H
       (mem_of_isUniqueInvolution_of_isPGroup ht hTsyl.1 hTsyl.2.1
         (by have := hΩ.eight_le_of_mem_RSet hTΩ; omega)))
     ((conjSub x W).mul_mem hzW₂ htW₂) ha1 ha2
-
-theorem mem_kPerp_of_twin_gen' (hΩ : HypOmegaGen Ω) {K L : Subgroup G} (hK : K ∈ Ω) (hL : L ∈ Ω)
-    {z : G} (hzK : IsUniqueInvolution K z) (hzL : IsUniqueInvolution L z) : K ∈ KPerp Ω L := by
-  by_cases hKL : K = L
-  · exact Set.mem_insert_iff.mpr (Or.inl hKL)
-  · refine Set.mem_insert_iff.mpr (Or.inr ⟨hK, hKL, ?_⟩)
-    obtain ⟨R, hR, hRK, -⟩ := exists_mem_RSet_ge hK (isPGroup_two_bot (G := G)) bot_le
-    exact ⟨R, hR, hRK.1, fun x hx =>
-      Sec6Gen.le_normalizer_of_twin hΩ hK hL hKL hzK hzL (hRK.1 hx)⟩
 
 theorem exists_order_four_inf_W (hΩ : HypOmegaGen Ω) {S₂ : Sylow 2 G} {W₂ : Subgroup G}
     (hW : W₂ ∈ WSet Ω) (hWS : W₂ ≤ (S₂ : Subgroup G)) {M R' : Subgroup G} (hM : M ∈ Ω)
@@ -272,7 +266,7 @@ theorem centralizer_le_of_fusion (hΩ : HypOmegaGen Ω) (hK : K ∈ Ω) {H : Sub
     calc e * u * e⁻¹ * (e * u * e⁻¹) = e * (u * u) * e⁻¹ := by group
       _ = 1 := by rw [hu2]; group
   have hCa := hCW₂ K hK (inf_W_mem_USet' hΩ hW₂ hW₂S hK hR₁Ω hR₁.1 hR₁S₂) K''
-    (mem_kPerp_of_twin_gen' hΩ hK'' hK hz'' hz) R₁ R₂ hR₁Ω hR₁.1 hR₁S₂ hR₂Ω hR₂.1 hR₂S₂ (Or.inl hRc)
+    (Q3T7M.mem_kPerp_of_twin hΩ hK'' hK hz'' hz) R₁ R₂ hR₁Ω hR₁.1 hR₁S₂ hR₂Ω hR₂.1 hR₂S₂ (Or.inl hRc)
     (x₀ * y₀) (Subgroup.mul_mem_sup hx₀R hy₀R) ((conjSub x W).mul_mem hx₀.2 hy₀.2) ha1 ha2
   intro g hg
   rw [Subgroup.mem_centralizer_singleton_iff] at hg

@@ -122,7 +122,7 @@ theorem exists_adjointGroup_e8T3XPoint (hf : 1 ≤ f) (hK : Nat.card K = ℓ ^ f
   obtain ⟨P, -, hPfin, hPq, hPadj, hPfix, htP⟩ :=
     rootDiagUnit_e8T3XColumn_mem_sigmaFactor hf hK hp hp3 hε hq2 hpf n hnm hnW hζ
   exact exists_adjointGroup_of_mem_perfectFixed_e8 n g0 hg0C hg0 hperf hPfin hPadj hPfix
-    (CFSG.Quasithin.F6.InspRest.commutator_eq_self_of_isQuasisimple hPq) htP
+    (RankThreeTheoremC.KFactProofs.K3.perfect_of_quasisimple hPq) htP
 
 omit [Finite K] in
 theorem rootDiagUnit_e8T3YColumn_mem_sigmaFactor (hf : 1 ≤ f) (hK : Nat.card K = ℓ ^ f)
@@ -190,7 +190,7 @@ theorem exists_adjointGroup_e8T3YPoint (hf : 1 ≤ f) (hK : Nat.card K = ℓ ^ f
   obtain ⟨P, -, hPfin, hPq, hPadj, hPfix, htP⟩ :=
     rootDiagUnit_e8T3YColumn_mem_sigmaFactor hf hK hp hp3 hε hq2 hpf n hnm hnW hζ
   exact exists_adjointGroup_of_mem_perfectFixed_e8 n g0 hg0C hg0 hperf hPfin hPadj hPfix
-    (CFSG.Quasithin.F6.InspRest.commutator_eq_self_of_isQuasisimple hPq) htP
+    (RankThreeTheoremC.KFactProofs.K3.perfect_of_quasisimple hPq) htP
 
 private theorem e8T3ZColumn_eq_add_Y {p : ℕ} {ε : ℤ} {q : ZMod p} :
     e8T3ZColumn ε q = e8T3XColumn ε q + e8T3YColumn ε q := by

@@ -51,9 +51,9 @@ theorem case_eq24 (hI : In24) (h : Hyp24 T L I n V₁ V₂) {g k : G}
     · intro v hv
       rw [Subgroup.mem_centralizer_iff]
       intro w hw
-      exact B2F.isElemAbelian_comm hfl.elem hw (hfl.le₂ hv)
+      exact LocalAnalysis.RankThreeTheoremC.parity_comm hfl.elem hw (hfl.le₂ hv)
   have hV2eq : V₂ = conjSubgroup V₂ k⁻¹ :=
-    Subgroup.eq_of_le_of_card_ge (hCA ▸ hV2A) (le_of_eq (E3.card_conjSubgroup V₂ k⁻¹))
+    Subgroup.eq_of_le_of_card_ge (hCA ▸ hV2A) (le_of_eq (S153E.card_conjSubgroup153 V₂ k⁻¹))
   have hkN : k⁻¹ ∈ Subgroup.normalizer (V₂ : Set G) :=
     conjSubgroup_eq_iff_mem_normalizer.mp hV2eq.symm
   have hV2k : conjSubgroup V₂ k⁻¹ = V₂ := hV2eq.symm

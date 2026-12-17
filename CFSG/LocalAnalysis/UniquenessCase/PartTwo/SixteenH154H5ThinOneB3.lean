@@ -5,6 +5,11 @@ public import CFSG.Quasithin.Background.A3FactsRank
 public import CFSG.GroupTheory.OrderBelowSixtySolvable
 public import CFSG.Quasithin.Background.HSL2InvFix
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.K6L4SubPSU
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.LocalAnalysis.SectionRank.CentralLift
+import CFSG.Shared.LocalAnalysis.SectionRank.SubgroupRank
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -15,35 +20,11 @@ open CFSG.SectionRank.ClassicalEven
 
 variable {W : Type} [CommGroup W]
 
-private theorem s16h_nontrivial_of_isQuasisimple {X : Type} [Group X]
-    (h : CFSG.Open.IsQuasisimple X) : Nontrivial X := by
-  have : Nontrivial (X ⧸ Subgroup.center X) := h.2.toNontrivial
-  exact (QuotientGroup.mk'_surjective (Subgroup.center X)).nontrivial
-
-private theorem s16h_isSolvable_of_mulEquiv {G H : Type} [Group G] [Group H] (e : G ≃* H)
-    [Group.IsSolvable H] : Group.IsSolvable G :=
-  Group.isSolvable_of_surjective (f := e.symm.toMonoidHom) e.symm.surjective
-
-private theorem s16h_subsingleton_statedSL_le_one {n : ℕ} (hn : n ≤ 1) (K : Type) [Field K] :
-    Subsingleton ↥(StatedSL n K) := by
-  have : Subsingleton (Fin n) := ⟨fun a b => Fin.ext (by have := a.isLt; have := b.isLt; omega)⟩
-  rw [CFSG.Open.StatedAPI.statedSL_eq_range_toGL]
-  refine ⟨fun a b => ?_⟩
-  obtain ⟨x, hx⟩ := MonoidHom.mem_range.mp a.2
-  obtain ⟨y, hy⟩ := MonoidHom.mem_range.mp b.2
-  exact Subtype.ext (by rw [← hx, ← hy, Subsingleton.elim x y])
-
 private theorem s16h_subsingleton_statedSU_le_one {n : ℕ} (hn : n ≤ 1) (K : Type) [Field K] :
     Subsingleton ↥(StatedSU n 2 K) := by
   have : Subsingleton ↥(StatedSL n K) := s16h_subsingleton_statedSL_le_one hn K
   exact (Subgroup.inclusion_injective
     (CFSG.Open.StatedAPI.statedSU_le_statedSL n 2 K)).subsingleton
-
-private theorem s16h_pRank_eq_top_of_mulEquiv {W : Type} [CommGroup W] [Finite W]
-    {L : Subgroup (MulAut W)} {X : Type} [Group X] [Finite X] (e : ↥L ≃* X) :
-    CFSG.Open.pRank 3 L = CFSG.Open.pRank 3 (⊤ : Subgroup X) :=
-  (CFSG.SectionRank.pRank_eq_pRank_top_subgroup (p := 3) L).trans
-    (CFSG.SectionRank.pRank_top_eq_of_mulEquiv (p := 3) (by norm_num) e)
 
 private theorem s16h_two_le_pRank_three_statedSU {n : ℕ} (hn : 3 ≤ n)
     {K : Type} [Field K] [Finite K] (hK : Nat.card K = 4) :
@@ -83,7 +64,7 @@ private theorem s16h_two_le_pRank_three_statedSU {n : ℕ} (hn : 3 ≤ n)
     torusDiag_mem_SU (by norm_num : 2 ≠ 0) (prod_torusVec ζ i0 i2) hv0
   have hmem1 : torusDiag (torusVec ζ i1 i2) ∈ StatedSU n 2 K :=
     torusDiag_mem_SU (by norm_num : 2 ≠ 0) (prod_torusVec ζ i1 i2) hv1
-  refine CFSG.Quasithin.A3Facts.two_le_pRank_of_gens
+  refine SectionRank.two_le_pRank_top_of_commute
     (x := (⟨torusDiag (torusVec ζ i0 i2), hmem0⟩ : ↥(StatedSU n 2 K)))
     (y := (⟨torusDiag (torusVec ζ i1 i2), hmem1⟩ : ↥(StatedSU n 2 K))) ?_ ?_ ?_ ?_ ?_
   · apply Subtype.ext
@@ -134,11 +115,11 @@ theorem s16h_H5_isSUn_class [Finite W] {A L : Subgroup (MulAut W)} {t : MulAut W
       have : Group.IsSolvable (Matrix.SpecialLinearGroup (Fin 2) (ZMod 2)) :=
         CFSG.GroupTheory.groups_order_below_sixty_solvable
           (G := Matrix.SpecialLinearGroup (Fin 2) (ZMod 2))
-          (by rw [CFSG.Quasithin.H.SL2Nat.card_sl2]; norm_num)
+          (by rw [FFC.card_sl2_two]; norm_num)
       obtain ⟨e2⟩ := CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.K6L4.su2_equiv_sl2
         (K := K) (r := 2) (by simpa using hK4)
-      have : Group.IsSolvable ↥(StatedSU 2 2 K) := s16h_isSolvable_of_mulEquiv e2
-      have : Group.IsSolvable ↥L := s16h_isSolvable_of_mulEquiv e
+      have : Group.IsSolvable ↥(StatedSU 2 2 K) := isSolvable_of_mulEquiv_lifted e2
+      have : Group.IsSolvable ↥L := isSolvable_of_mulEquiv_lifted e
       exact (Group.IsPerfect.not_isSolvable ↥L) inferInstance
   · have h2 : 2 ≤ CFSG.Open.pRank 3 L := by
       rw [s16h_pRank_eq_top_of_mulEquiv e]

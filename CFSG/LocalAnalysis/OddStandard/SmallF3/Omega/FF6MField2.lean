@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FF6MK4Cover
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FF6MN1
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FF6MN2Cover
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -103,8 +105,8 @@ theorem ff6m_inv_one_class :
   obtain ⟨h2, h1⟩ := ff6m_phi_involution hQ e hodd hu hu2
   obtain ⟨h2', h1'⟩ := ff6m_phi_involution hQ e hodd hu' hu2'
   obtain ⟨a, ha⟩ := ff6m_conj_involutions hQ hdim hsgn h2 h2' h1 h1'
-  exact (ff6m_mem_conjClass_iff hQ e hodd hu hu' (ff6m_sq_of_orderOf_eq_two hu2)
-    (ff6m_sq_of_orderOf_eq_two hu2')).mpr ⟨a, ha⟩
+  exact (ff6m_mem_conjClass_iff hQ e hodd hu hu' (mul_self_eq_one_of_orderOf_eq_two hu2)
+    (mul_self_eq_one_of_orderOf_eq_two hu2')).mpr ⟨a, ha⟩
 
 theorem ff6m_ex_u_outer :
     ∀ (G : Type) [Group G] [Finite G] (L : Subgroup G), IsOm6M L →
@@ -113,7 +115,7 @@ theorem ff6m_ex_u_outer :
   intro G _ _ L hL s hs2 hsn hnin
   obtain ⟨V, _, _, _, Q, hQ, e, x, hdim, hsgn, hs, hx2⟩ := ff6m_model_data hL hs2 hsn
   have hodd := ff6m_odd_center hL
-  have hss := ff6m_sq_of_orderOf_eq_two hs2
+  have hss := mul_self_eq_one_of_orderOf_eq_two hs2
   have hxout : ¬ SimInOmegaStar hQ x := fun h =>
     hnin ((ff6m_innerOn_iff hL.1 hQ (by omega) e hs).mpr h)
   refine ff6m_ex_u_of_cover hQ (by omega) e hodd hs hss ?_

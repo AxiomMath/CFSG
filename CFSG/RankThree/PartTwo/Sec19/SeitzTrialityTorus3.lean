@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartTwo.Sec19.SeitzTrialityTorusFibreA
 public import CFSG.RankThree.PartTwo.Sec19.SeitzTrialityTorusFibreB
 public import CFSG.RankThree.PartOne.D4RC.Lines
 import CFSG.RankThree.PartOne.D4RC.RxFrame
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 

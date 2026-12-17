@@ -163,18 +163,12 @@ theorem range_torusPSU_eq_inf (J : HermitianForm 3 K)
   · rintro g ⟨h0, h2⟩
     exact mem_range_torusPSU_of_mem_stabilizers J hJ h0 h2
 
-theorem hermitianWeylGL_mul_hermitianWeylGL :
-    (hermitianWeylGL : GL (Fin 3) K) * hermitianWeylGL = 1 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [hermitianWeylGL, hermitianWeylMatrix, Matrix.mul_apply, Fin.sum_univ_three]
-
 theorem hermitianWeylPSU_mul_self (J : HermitianForm 3 K)
     (hJ : J.form = !![0, 0, 1; 0, 1, 0; 1, 0, 0]) :
     hermitianWeylPSU J hJ * hermitianWeylPSU J hJ = 1 := by
   apply Subtype.ext
   change ProjGenLinGroup.mk (hermitianWeylGL (K := K)) * ProjGenLinGroup.mk hermitianWeylGL = 1
-  rw [← map_mul, hermitianWeylGL_mul_hermitianWeylGL, map_one]
+  rw [← map_mul, ComponentClassification.AschbacherToolkit.Bender.UnitaryAut.weylGL_mul_self, map_one]
 
 theorem hermitianWeylPSU_smul_zero (J : HermitianForm 3 K)
     (hJ : J.form = !![0, 0, 1; 0, 1, 0; 1, 0, 0]) :

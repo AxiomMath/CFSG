@@ -1,35 +1,11 @@
 module
 
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
-
-private theorem s16c13bcA_mem_sup_zpowers {A : Type*} [Group A] {z : A} {H : Subgroup A}
-    (hzc : ∀ h ∈ H, z * h = h * z) {x : A} (hx : x ∈ Subgroup.zpowers z ⊔ H) :
-    ∃ (i : ℤ) (y : A), y ∈ H ∧ x = z ^ i * y := by
-  rw [Subgroup.sup_eq_closure] at hx
-  induction hx using Subgroup.closure_induction with
-  | mem a ha =>
-    rcases ha with ha | ha
-    · obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
-      exact ⟨i, 1, H.one_mem, by rw [mul_one]⟩
-    · exact ⟨0, a, ha, by rw [zpow_zero, one_mul]⟩
-  | one => exact ⟨0, 1, H.one_mem, by simp⟩
-  | mul a b _ _ ha hb =>
-    obtain ⟨i, y, hy, rfl⟩ := ha
-    obtain ⟨j, y', hy', rfl⟩ := hb
-    have hc : Commute y (z ^ j) := (Commute.zpow_left (hzc y hy) j).symm
-    refine ⟨i + j, y * y', H.mul_mem hy hy', ?_⟩
-    rw [zpow_add, mul_assoc (z ^ i) y, ← mul_assoc y (z ^ j) y', hc.eq,
-      mul_assoc (z ^ j) y y', ← mul_assoc (z ^ i) (z ^ j)]
-  | inv a _ ha =>
-    obtain ⟨i, y, hy, rfl⟩ := ha
-    have hc : Commute (z ^ i) y := Commute.zpow_left (hzc y hy) i
-    refine ⟨-i, y⁻¹, H.inv_mem hy, ?_⟩
-    rw [mul_inv_rev, zpow_neg]
-    exact hc.inv_inv.eq.symm
 
 theorem s16c13bcA_mem_orbit_smul {W : Type} [CommGroup W] [Finite W] {H : Subgroup (MulAut W)}
     {z : MulAut W} (hzc : ∀ h ∈ H, z * h = h * z)
@@ -126,7 +102,7 @@ theorem s16c13bcA_nine_dvd_card_stab {W : Type} [CommGroup W] [Finite W]
     rw [MonoidHom.range_eq_top]
     intro q
     obtain ⟨g, rfl⟩ := QuotientGroup.mk'_surjective (H.subgroupOf G') q
-    obtain ⟨i, y, hy, hgy⟩ := s16c13bcA_mem_sup_zpowers hzc g.2
+    obtain ⟨i, y, hy, hgy⟩ := gfr1_mem_sup hzc g.2
     have hyG' : y ∈ G' := Subgroup.mem_sup_right hy
     have hy_ker : QuotientGroup.mk' (H.subgroupOf G') ⟨y, hyG'⟩ = 1 := by
       rw [QuotientGroup.mk'_apply]
@@ -150,7 +126,7 @@ theorem s16c13bcA_nine_dvd_card_stab {W : Type} [CommGroup W] [Finite W]
       rw [eq_top_iff]
       intro q _
       obtain ⟨g, rfl⟩ := QuotientGroup.mk'_surjective (H.subgroupOf G') q
-      obtain ⟨i, y, hy, hgy⟩ := s16c13bcA_mem_sup_zpowers hzc g.2
+      obtain ⟨i, y, hy, hgy⟩ := gfr1_mem_sup hzc g.2
       have hg_eq : g = (⟨z, hzG'⟩ : ↥G') ^ i * ⟨y, Subgroup.mem_sup_right hy⟩ :=
         Subtype.ext (by simpa using hgy)
       rw [hg_eq, map_mul, map_zpow]
@@ -211,7 +187,7 @@ theorem s16c13bcA_noncyclic_stab {W : Type} [CommGroup W] [Finite W] {H : Subgro
     have hxord : orderOf (g : MulAut W) = 9 := by
       rw [Subgroup.orderOf_coe]
       exact hord
-    obtain ⟨i, y, hy, hxy⟩ := s16c13bcA_mem_sup_zpowers hzc (hQle (hmem g g.2))
+    obtain ⟨i, y, hy, hxy⟩ := gfr1_mem_sup hzc (hQle (hmem g g.2))
     have hcy : Commute (z ^ i) y := (Commute.zpow_left (hzc y hy) i)
     have h3 : (g : MulAut W) ^ 3 = y ^ 3 := by
       rw [hxy, hcy.mul_pow, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hz3,

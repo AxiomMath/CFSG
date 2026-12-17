@@ -156,16 +156,6 @@ private lemma zj_Y_mem (h : Z4JData N Q Y V V' B ρ t τ l y z v₁ v₂) :
   exact Subgroup.mem_map_of_mem (z4iπ N) (h.Y_mem q hq hqq)
 
 omit [Finite X] in
-private lemma zj_normal {A : Subgroup X}
-    (hA : ∀ g x : X, x ∈ A → g * x * g⁻¹ ∈ A) :
-    ∀ g x : X ⧸ N, x ∈ A.map (z4iπ N) → g * x * g⁻¹ ∈ A.map (z4iπ N) := by
-  intro g x hx
-  obtain ⟨g0, rfl⟩ := z4iπ_surjective N g
-  obtain ⟨x0, hx0, rfl⟩ := hx
-  rw [← map_mul, ← map_inv, ← map_mul]
-  exact Subgroup.mem_map_of_mem (z4iπ N) (hA g0 x0 hx0)
-
-omit [Finite X] in
 private lemma zj_V_eq (h : Z4JData N Q Y V V' B ρ t τ l y z v₁ v₂) :
     V.map (z4iπ N) = closure ({z4iπ N y, z4iπ N z} : Set (X ⧸ N)) := by
   rw [h.V_eq, MonoidHom.map_closure, Set.image_pair]
@@ -212,13 +202,6 @@ private lemma zj_rho_pow_three (h : Z4JData N Q Y V V' B ρ t τ l y z v₁ v₂
     (z4iπ N ρ) ^ 3 = 1 := by
   have h3 : z4iπ N (ρ ^ 3) = 1 := by rw [h.rho_pow_three, map_one]
   simpa only [map_pow] using h3
-
-omit [Finite X] in
-private lemma zj_norm {A : Subgroup X} {a : X} (ha : ∀ x ∈ A, a * x * a⁻¹ ∈ A) :
-    ∀ x ∈ A.map (z4iπ N), z4iπ N a * x * (z4iπ N a)⁻¹ ∈ A.map (z4iπ N) := by
-  rintro _ ⟨x, hx, rfl⟩
-  rw [← map_mul, ← map_inv, ← map_mul]
-  exact Subgroup.mem_map_of_mem (z4iπ N) (ha x hx)
 
 private lemma zj_rho_fpf_Q (h : Z4JData N Q Y V V' B ρ t τ l y z v₁ v₂) :
     ∀ q ∈ Q.map (z4iπ N), z4iπ N ρ * q * (z4iπ N ρ)⁻¹ = q → q = 1 := by

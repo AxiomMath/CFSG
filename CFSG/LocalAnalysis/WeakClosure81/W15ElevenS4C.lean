@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.W15ElevenOne
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -12,40 +13,6 @@ open Subgroup
 open scoped Pointwise commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem b15_S4C_mem_normalizer_centralizer {V : Subgroup G} {x : G}
-    (hx : x ∈ normalizer (V : Set G)) : x ∈ normalizer (centralizer (V : Set G) : Set G) := by
-  rw [← conjSubgroup_eq_iff_mem_normalizer] at hx ⊢
-  rw [E3.conjSubgroup_centralizer, hx]
-
-omit [Finite G] in
-private theorem b15_S4C_commutator_mul_left {z x y : G} (hzx : z * x = x * z)
-    (hzy : z * y = y * z) : ⁅z * x, y⁆ = ⁅x, y⁆ := by
-  have h1 : Commute z (x * y * x⁻¹) :=
-    ((show Commute z x from hzx).mul_right (show Commute z y from hzy)).mul_right
-      (show Commute z x from hzx).inv_right
-  have h2 : z * (x * y * x⁻¹) * z⁻¹ = x * y * x⁻¹ := by
-    rw [h1.eq]; group
-  rw [commutatorElement_def, commutatorElement_def]
-  calc z * x * y * (z * x)⁻¹ * y⁻¹ = (z * (x * y * x⁻¹) * z⁻¹) * y⁻¹ := by group
-    _ = x * y * x⁻¹ * y⁻¹ := by rw [h2]
-
-omit [Finite G] in
-private theorem b15_S4C_commutator_mul_right {z x y : G} (hzx : z * x = x * z)
-    (hzy : z * y = y * z) : ⁅x, z * y⁆ = ⁅x, y⁆ := by
-  have h1 : Commute z (x * y * x⁻¹ * y⁻¹) :=
-    ((((show Commute z x from hzx).mul_right (show Commute z y from hzy)).mul_right
-      (show Commute z x from hzx).inv_right).mul_right (show Commute z y from hzy).inv_right)
-  have h2 : z * (x * y * x⁻¹ * y⁻¹) * z⁻¹ = x * y * x⁻¹ * y⁻¹ := by
-    rw [h1.eq]; group
-  rw [commutatorElement_def, commutatorElement_def]
-  calc x * (z * y) * x⁻¹ * (z * y)⁻¹ = z * (x * y * x⁻¹ * y⁻¹) * z⁻¹ := by
-        have hxz : x * z = z * x := hzx.symm
-        calc x * (z * y) * x⁻¹ * (z * y)⁻¹ = (x * z) * y * x⁻¹ * y⁻¹ * z⁻¹ := by group
-          _ = (z * x) * y * x⁻¹ * y⁻¹ * z⁻¹ := by rw [hxz]
-          _ = z * (x * y * x⁻¹ * y⁻¹) * z⁻¹ := by group
-    _ = x * y * x⁻¹ * y⁻¹ := h2
 
 omit [Finite G] in
 private theorem b15_S4C_conj_mem {D : Subgroup G} {n : G} (hn : n ∈ normalizer (D : Set G))
@@ -111,7 +78,7 @@ theorem isElemAbelian_tSub15_inf_centralizer
     intro x hx
     have hxV : x ∈ normalizer (V : Set G) := by rw [c.cex.hyp.h6.normalizer_eq]; exact hx.1
     exact Subgroup.inf_normalizer_le_normalizer_inf
-      ⟨Subgroup.le_normalizer hx.1, b15_S4C_mem_normalizer_centralizer hxV⟩
+      ⟨Subgroup.le_normalizer hx.1, CFSG.mem_normalizer_centralizer_of_mem_normalizer hxV⟩
   have hSyl : IsSylowIn 2 (S ⊓ (M ⊓ centralizer (V : Set G))) (M ⊓ centralizer (V : Set G)) :=
     c.cex.sylow.inf_normal hNH hnormal
   have hV₁V : v1Sub15 V₀ U ≤ V := (v1Sub15_le_left V₀ U).trans c.cex.hyp.h6.le
@@ -120,11 +87,11 @@ theorem isElemAbelian_tSub15_inf_centralizer
     · intro x hx
       obtain ⟨hxT, hxV⟩ := hx
       exact ⟨tSub15_le_P M V₀ V U S hxT,
-        cTilde_le_M M V₀ V (tSub15_le_cTilde M V₀ V U S hxT), hxV⟩
+        UniquenessCase.PartTwo.c8_cTilde_le M V₀ V (tSub15_le_cTilde M V₀ V U S hxT), hxV⟩
     · intro x hx
       obtain ⟨hxS, hxM, hxV⟩ := hx
       refine ⟨mem_tSub15_iff.2 ⟨hxS, ?_, Subgroup.centralizer_le hV₁V hxV⟩, hxV⟩
-      refine FourteenTwo.mem_cTilde_iff_comm.2
+      refine UniquenessCase.PartTwo.c23ne_mem_cTilde_iff.2
         ⟨hxM, c.cex.hyp.h6.le_normalizer₀ hxM, fun w hw => ?_⟩
       have hcomm : x * w = w * x := (Subgroup.mem_centralizer_iff.1 hxV w hw).symm
       rw [hcomm]
@@ -187,7 +154,7 @@ theorem isElemAbelian_tSub15_inf_centralizer
           _ = k₁ * (k * c₁) := by group
           _ = k₁ * (c₁ * k) := by rw [hCk hk hc₁]
           _ = (k₁ * c₁) * k := by group
-      rw [b15_S4C_commutator_mul_left (hCk hk hc') hkk₁c₁,
+      rw [comm_mul_left_central (hCk hk hc') hkk₁c₁,
         b15_S4C_commutator_mul_right (hCk hk₁ hc') (hCk hk₁ hc₁), commutatorElement_def]
       exact C.mul_mem (C.mul_mem (C.mul_mem hc' hc₁) (C.inv_mem hc')) (C.inv_mem hc₁)
   have hNR : M ⊓ normalizer (D : Set G) ≤ normalizer (R : Set G) := fun n hn =>

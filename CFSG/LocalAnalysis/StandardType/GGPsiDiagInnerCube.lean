@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGPsiDiagInner
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -29,7 +30,7 @@ theorem exists_prod_zpow_cartan_cube {I : Type*} [Fintype I] [DecidableEq I]
   rw [Finset.prod_congr rfl fun i _ => h1 i, Finset.prod_comm]
   have h2 : ∀ l, ∏ i, a l ^ (B l i * A i j) = a l ^ ((m : ℤ) * (1 : Matrix I I ℤ) l j) := by
     intro l
-    rw [prod_zpow_eq_zpow_sum]
+    rw [prod_zpow_eq_zpow_finsetSum]
     congr 1
     have := congrFun (congrFun hBA l) j
     rw [Matrix.mul_apply, Matrix.smul_apply, smul_eq_mul] at this
@@ -76,7 +77,7 @@ theorem exists_mul_psi_mem_centralizer_cube (hE : ChevalleyExtras D k x C O) [Fi
   set T := torusProd x s with hTdef
   have hTpos : ∀ i v, T * x (Pi.single i 1) v * T⁻¹ = x (Pi.single i 1) (((e i : kˣ) : k) * v) := by
     intro i v
-    rw [hTdef, torusProd_conj hE s (single_mem_roots i) v]
+    rw [hTdef, torusProd_conj hE s (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem i) v]
     simp only [coroot_single]
     rw [hs' i]
   set d' := d * ψ T with hd'
@@ -94,7 +95,7 @@ theorem exists_mul_psi_mem_centralizer_cube (hE : ChevalleyExtras D k x C O) [Fi
     intro i
     set ν : kˣ := ∏ j, s j ^ coroot D.cartan j (-Pi.single i 1) with hν
     have hTneg : ∀ v, T * x (-Pi.single i 1) v * T⁻¹ = x (-Pi.single i 1) ((ν : k) * v) :=
-      fun v => torusProd_conj hE s (neg_single_mem_roots i) v
+      fun v => torusProd_conj hE s (SeitzReduction.F4Pilot.neg_single_mem_roots i) v
     have hl : ∀ c, d'⁻¹ * ψ (x (-Pi.single i 1) c) * d' =
         ψ (x (-Pi.single i 1) (((ν⁻¹ : kˣ) : k) * χ' i c)) := by
       intro c

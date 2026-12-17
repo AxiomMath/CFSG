@@ -68,7 +68,7 @@ theorem exists_t20 :
 
 theorem pCoreOf_L_le_T20 : pCoreOf 2 L ≤ T := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hTs : IsSylowTwoOf T ⊤ := isSylowTwoOf_of_quasithinIsSylowTwo S.h13.sylow le_top
+  have hTs : IsSylowTwoOf T ⊤ := isSylowTwoOf_of_isSylowTwo S.h13.sylow le_top
   have hsup : IsPGroup 2 ↥(T ⊔ pCoreOf 2 L) :=
     hTs.2.1.to_sup_of_normal_right' (pCoreOf_isPGroup 2 L)
       (S.T_le_NL.trans (normalizer_le_normalizer_pCoreOf 2 L))
@@ -120,7 +120,7 @@ theorem comm_mem_pCoreOf20 {c : G}
   have h1 := congrArg (fun φ : MulAut (ModO2 L) => φ ((⟨l, hl⟩ : ↥L) : ModO2 L)) hτ1
   simp only [hτ, Aut20.act20_mk, MulAut.one_apply] at h1
   have h2 := (QuotientGroup.eq (s := CFSG.pCore 2 ↥L)).1 h1.symm
-  rw [← pCoreOf_subgroupOf_eq L] at h2
+  rw [← subgroupOf_pCoreOf_eq L] at h2
   have h3 := Subgroup.mem_subgroupOf.mp h2
   simpa using h3
 

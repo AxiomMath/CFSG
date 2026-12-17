@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGL81TheoremCD.Section12.TwelveSixKbarE27Kit
 public import CFSG.Quasithin.H13.A7BlkAct
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434AltPerm
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -19,12 +20,12 @@ variable {n : ℕ} [NeZero n]
 structure AltE27Facts (n : ℕ) [NeZero n] : Prop where
   w : WFacts n
   h4 : (Nat.card (Perm (Fin n))).factorization 3 = 4
-  three : ∀ a b c : ZMod 3, (vecPerm n ![a, b, c]).support.card = 3 →
+  three : ∀ a b c : ZMod 3, (vecPerm n ![a, b, c]).supportFinset.card = 3 →
     ∃ k : Fin 3, vecPerm n ![a, b, c] = ck n k ∨ vecPerm n ![a, b, c] = (ck n k)⁻¹
   distinct : ∀ k m : Fin 3, (ck n k = ck n m ∨ ck n k = (ck n m)⁻¹) → k = m
   cube : ∀ k, ck n k ^ 3 = 1
   ne_one : ∀ k, ck n k ≠ 1
-  supp : ∀ k, (ck n k).support.card = 3
+  supp : ∀ k, (ck n k).supportFinset.card = 3
   five : ∀ k : Fin 3, ∃ (j l : Fin 3) (c : Perm (Fin n)), c ∈ alternatingGroup (Fin n) ∧
     c ^ 2 = 1 ∧ c * ck n k = ck n k * c ∧ (ck n j * (c * ck n l * c⁻¹)) ^ 5 = 1 ∧
       ck n j * (c * ck n l * c⁻¹) ≠ 1
@@ -32,11 +33,11 @@ structure AltE27Facts (n : ℕ) [NeZero n] : Prop where
 theorem A0_eq_baseB : CFSG.RankThree.PartTwo.Sec4.Item434AltPerm.A0 n = baseB (ck n) := rfl
 
 theorem altKit (hA : AltE27Facts n) :
-    E27Kit (alternatingGroup (Fin n)) (ck n) (fun x => x.support.card = 3) where
+    E27Kit (alternatingGroup (Fin n)) (ck n) (fun x => x.supportFinset.card = 3) where
   conj V hV hV27 := by
     obtain ⟨g, hg⟩ := exists_eq_map_conj_A0 hA.w hA.h4 (E := V) hV hV27
     exact ⟨g, by rw [hg, A0_eq_baseB]⟩
-  P_conj σ x hx := by rw [card_support_conj]; exact hx
+  P_conj σ x hx := by rw [card_supportFinset_conj]; exact hx
   P_base x hx hPx := by
     rw [← A0_eq_baseB] at hx
     obtain ⟨v, rfl⟩ := (mem_A0 hA.w.toA0Facts).1 hx
@@ -83,7 +84,7 @@ theorem five_dvd_card_alt (hA : AltE27Facts n) (hn5 : 5 ≤ n) (hn6 : n ≠ 6) {
     rw [mem_bot]
     exact e.injective (by rw [hc', map_one])
   refine five_dvd_card_of_kit_aut Θ (altKit hA) (fun c hc => ⟨e.symm ⟨c, hc⟩, ?_⟩)
-    (CFSG.RankThree.PartTwo.Sec4.Item434Kit.conj_injective_of_center_eq_bot hZ) hc hVJ hN₁ hN₂ hN₃
+    (conj_injective_of_center_bot hZ) hc hVJ hN₁ hN₂ hN₃
   rw [hΘconj, MulEquiv.apply_symm_apply]
 
 theorem altE27Facts_ten : AltE27Facts 10 where

@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.LinHeisOdd
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.Split
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -52,13 +53,13 @@ theorem innerPlaneBalance_projectiveSL_nonsplit_odd (hn : 3 ≤ n) {p : ℕ} (hp
     InnerPlaneBalance p (projectiveSL n F) := by
   have e := LinearCover.projectiveSpecialLinearEquivProjectiveSL n F
   have hinjG := CFSG.RankThree.RegularUnipotent.conj_injective_projectiveSL (k := F) hn
-  have hinjP := conjInjective_of_mulEquiv_lin e hinjG
+  have hinjP := conj_injective_of_mulEquiv e hinjG
   refine InnerPlaneBalance.of_mulEquiv e.symm ?_
   intro E hEin hE hEc H hH
   set E₁ := E.comap (MulAut.conj : ProjectiveSpecialLinearGroup (Fin n) F →* _) with hE₁def
   have hE₁ : E₁.map (MulAut.conj : ProjectiveSpecialLinearGroup (Fin n) F →* _) = E :=
     Subgroup.map_comap_eq_self hEin
-  have hE₁el := isElemAbelian_comap _ hinjP hE
+  have hE₁el := Timmesfeld.CrossChar.isElemAbelian_comap' _ hinjP hE
   have hE₁c : Nat.card E₁ = p ^ 2 := by
     rw [← Subgroup.card_map_of_injective hinjP, hE₁, hEc]
   rw [← hE₁]

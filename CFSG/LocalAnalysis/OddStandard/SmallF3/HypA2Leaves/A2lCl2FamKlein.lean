@@ -8,13 +8,14 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofOddOrthLow
 public import CFSG.RankThree.PartOne.KC.OrthogonalFieldDescentTags
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
-public import CFSG.ClassicalGroups
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofComponentLift
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofOddCentralFixed
 public import CFSG.RankThree.CentralLiftSO.SplitTorusWeyl
 public import CFSG.RankThree.PartOne.KC.OrthogonalFieldDescentCore
 public import CFSG.RankThree.PartOne.KC.OrthogonalFieldDescentDisplayed
 public import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
 
 public noncomputable section
 
@@ -55,14 +56,14 @@ theorem cl24_quadPlus_three_component [Finite K] {p e : ℕ} (hp : p.Prime) (hp2
     (Or.inl (by norm_num)) (Or.inl (by norm_num))
   have hrq : CFSG.IsQuasisimple (rhoGL (K := K)).range :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv eD hq
-  obtain ⟨eS⟩ := nonempty_centerQuotient_equiv_range hSL rhoGL (ne_bot_of_isQuasisimple hrq)
+  obtain ⟨eS⟩ := HarrisLit.T1.P51e.Orth.nonempty_centerQuotient_range hSL rhoGL (LocalAnalysis.RankThreeTheoremC.Generic41Spor.a10t1_sub_quasi_ne_bot hrq)
   let eTot : M ⧸ Subgroup.center M ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 4) K :=
     (QuotientGroup.congr _ _ eM (Subgroup.map_center_eq eM)).trans eS.symm
   have hadm : StatedLieAdmissible .PSL 4 p e :=
     ⟨hp, he, by norm_num, fun h => by have := (Prod.mk.inj h).1; omega,
       fun h => by have := (Prod.mk.inj h).1; omega⟩
   exact ⟨.PSL, 4, e, hRel e rfl, hadm,
-    CFSG.LieType.CurtisTits.lieModel_of_mulEquiv eTot.symm
+    Blueprint.LieModel.of_mulEquiv eTot.symm
     (Or.inl ⟨by decide, ⟨hadm, K, inferInstance, inferInstance, hK,
       ⟨projectiveSpecialLinearGroupEquivStatedProj 4 K⟩⟩⟩)⟩
 

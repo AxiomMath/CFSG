@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotEightOrthPlusFour
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -212,9 +213,9 @@ theorem leviFix_commute_eichler (h₁₂ : P₁.Orth P₂) {H : Subgroup (V ≃�
     rw [closure_le]
     have e2f1 : polar Q P₂.e P₁.f = 0 := by rw [polar_comm]; exact h₁₂.fe
     rintro _ (⟨t, rfl⟩ | ⟨t, rfl⟩) <;> rw [SetLike.mem_coe, mem_centralizer_singleton_iff]
-    · exact rootGroup_commute (eichler_smul_mem_rootGroup_left h₁₂.ef t)
-        (eichler_smul_mem_rootGroup_left h₁₂.ee γ)
-    · exact rootGroup_commute (eichler_smul_mem_rootGroup_left e2f1 t)
+    · exact rootGroup_commute (HardMathSupport.Dickson.Sec6.I1431.OrthL2.eichler_smul_mem_rootGroup_left h₁₂.ef t)
+        (HardMathSupport.Dickson.Sec6.I1431.OrthL2.eichler_smul_mem_rootGroup_left h₁₂.ee γ)
+    · exact rootGroup_commute (HardMathSupport.Dickson.Sec6.I1431.OrthL2.eichler_smul_mem_rootGroup_left e2f1 t)
         (eichler_smul_mem_rootGroup_right P₁.Q_e P₂.Q_e h₁₂.ee γ)
   exact mem_centralizer_singleton_iff.mp (hle (leviFix_le_closure h₁₂ hE ha))
 
@@ -285,46 +286,14 @@ section Gen
 
 variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] {Q : QuadraticForm K V}
 
-theorem orth_flipPair_left {P P' : HypPair Q} (h : P.Orth P') : (flipPair P).Orth P' :=
-  ⟨h.fe, h.ff, h.ee, h.ef⟩
-
 theorem orth_flipPair_right {P P' : HypPair Q} (h : P.Orth P') : P.Orth (flipPair P') :=
   ⟨h.ef, h.ee, h.ff, h.fe⟩
-
-theorem orth_symm {P P' : HypPair Q} (h : P.Orth P') : P'.Orth P :=
-  ⟨by rw [polar_comm]; exact h.ee, by rw [polar_comm]; exact h.fe,
-    by rw [polar_comm]; exact h.ef, by rw [polar_comm]; exact h.ff⟩
 
 end Gen
 
 section GroupGen
 
 variable {G : Type*} [Group G]
-
-theorem exists_mul_of_mem_sup_of_le_centralizer {H₁ H₂ : Subgroup G}
-    (h : H₁ ≤ centralizer (H₂ : Set G)) {x : G} (hx : x ∈ H₁ ⊔ H₂) :
-    ∃ y ∈ H₁, ∃ z ∈ H₂, x = y * z := by
-  have hcomm : ∀ (a : H₁) (b : H₂), Commute (H₁.subtype a) (H₂.subtype b) := fun a b =>
-    (mem_centralizer_iff.mp (h a.2) b b.2).symm
-  set μ : H₁ × H₂ →* G := H₁.subtype.noncommCoprod H₂.subtype hcomm with hμ
-  have hle : H₁ ⊔ H₂ ≤ μ.range := by
-    refine sup_le ?_ ?_
-    · intro a ha
-      exact ⟨(⟨a, ha⟩, 1), by simp [hμ]⟩
-    · intro b hb
-      exact ⟨(1, ⟨b, hb⟩), by simp [hμ]⟩
-  obtain ⟨⟨y, z⟩, hyz⟩ := hle hx
-  exact ⟨y, y.2, z, z.2, hyz.symm⟩
-
-theorem conj_mem_sup_of_forall {H₁ H₂ : Subgroup G} {c : G}
-    (h1 : ∀ x ∈ H₁, c * x * c⁻¹ ∈ H₁) (h2 : ∀ x ∈ H₂, c * x * c⁻¹ ∈ H₂) {x : G}
-    (hx : x ∈ H₁ ⊔ H₂) : c * x * c⁻¹ ∈ H₁ ⊔ H₂ := by
-  have hmap : (H₁ ⊔ H₂).map (MulAut.conj c).toMonoidHom ≤ H₁ ⊔ H₂ := by
-    rw [Subgroup.map_sup]
-    refine sup_le_sup ?_ ?_ <;> rintro _ ⟨y, hy, rfl⟩
-    · exact h1 y hy
-    · exact h2 y hy
-  exact hmap ⟨x, hx, rfl⟩
 
 theorem conj_mem_of_commute {H : Subgroup G} {c : G} (hc : ∀ x ∈ H, c * x = x * c) :
     ∀ x ∈ H, c * x * c⁻¹ ∈ H := fun x hx => by
@@ -441,9 +410,9 @@ theorem plusB_config {P₄ : HypPair (coordinateQuadPlus 4 K)}
     exacts [⟨a1, a2⟩, ⟨a3, a4⟩, ⟨b1, b2⟩, ⟨b3, b4⟩]
   rcases hP₄ with rfl | rfl
   · exact ⟨plusPair_orth (by decide), plusPair_orth (by decide),
-      orth_flipPair_left (plusPair_orth (by decide)), hcov, rfl⟩
+      orth_flipPair (plusPair_orth (by decide)), hcov, rfl⟩
   · exact ⟨plusPair_orth_flip (by decide), plusPair_orth_flip (by decide),
-      orth_flipPair_left (plusPair_orth_flip (by decide)),
+      orth_flipPair (plusPair_orth_flip (by decide)),
       fun x h1 h2 => hcov x h1 (inW_flip_iff.mp h2), spanU₄_flip⟩
 
 variable [Finite K] [CharP K 2]
@@ -453,7 +422,7 @@ variable (K) in
   rootPairElt (regular_coordinateQuadPlus 4 K (by norm_num)).1
     (plusPair_orth_flip (K := K) (show (0 : Fin 4) ≠ 1 by decide))
     (plusPair_orth (show (0 : Fin 4) ≠ 2 by decide))
-    (orth_flipPair_left (plusPair_orth (show (1 : Fin 4) ≠ 2 by decide)))
+    (orth_flipPair (plusPair_orth (show (1 : Fin 4) ≠ 2 by decide)))
 
 theorem projLift_plusZ (hQ' : ∃ v, coordinateQuadPlus 4 K v ≠ 0) :
     projLift hQ' (plusZ K) = eichler (coordinateQuadPlus 4 K) (plusPair K 0).e
@@ -513,15 +482,15 @@ theorem le_centralizer_of_model_plusB (hq : 4 ≤ Nat.card K)
   have h01 : (plusPair K 0).Orth (plusPair K 1) := plusPair_orth (by decide)
   have h02 : (plusPair K 0).Orth (plusPair K 2) := plusPair_orth (by decide)
   have h12 : (flipPair (plusPair K 1)).Orth (plusPair K 2) :=
-    orth_flipPair_left (plusPair_orth (by decide))
+    orth_flipPair (plusPair_orth (by decide))
   have h23 : (plusPair K 2).Orth (plusPair K 3) := plusPair_orth (by decide)
   have h03 : (plusPair K 0).Orth (plusPair K 3) := plusPair_orth (by decide)
   have h13 : (flipPair (plusPair K 1)).Orth (plusPair K 3) :=
-    orth_flipPair_left (plusPair_orth (by decide))
+    orth_flipPair (plusPair_orth (by decide))
   have hWiff : ∀ x, InW (plusPair K 0) (flipPair (plusPair K 1)) x ↔
       x ∈ spanU₄ (plusPair K 2) P₄ := fun x =>
-    ⟨mem_spanU₄_of_inW h24 (orth_symm h02) (orth_symm h12) (orth_symm h04) (orth_symm h14) hcover,
-      inW_of_mem_spanU₄ (orth_symm h02) (orth_symm h12) (orth_symm h04) (orth_symm h14)⟩
+    ⟨mem_spanU₄_of_inW h24 (HypPair.Orth.symm h02) (HypPair.Orth.symm h12) (HypPair.Orth.symm h04) (HypPair.Orth.symm h14) hcover,
+      inW_of_mem_spanU₄ (HypPair.Orth.symm h02) (HypPair.Orth.symm h12) (HypPair.Orth.symm h04) (HypPair.Orth.symm h14)⟩
   have hUiff : ∀ x, InW (plusPair K 2) P₄ x ↔
       x ∈ spanU₄ (plusPair K 0) (flipPair (plusPair K 1)) := fun x =>
     ⟨mem_spanU₄_of_inW h₁₂ h02 h04 h12 h14 (fun x h1 h2 => hcover x h2 h1),
@@ -552,8 +521,8 @@ theorem le_centralizer_of_model_plusB (hq : 4 ≤ Nat.card K)
     have hw' := (hWiff w).1 hw
     rw [hspan] at hw'
     exact fix_spanU₄_of_fix h23 x1 x2 x3 x4 w hw'
-  obtain ⟨a1, a2⟩ := inW_of_orth (orth_symm h02) (orth_symm h12)
-  obtain ⟨b1, b2⟩ := inW_of_orth (orth_symm h03) (orth_symm h13)
+  obtain ⟨a1, a2⟩ := inW_of_orth (HypPair.Orth.symm h02) (HypPair.Orth.symm h12)
+  obtain ⟨b1, b2⟩ := inW_of_orth (HypPair.Orth.symm h03) (HypPair.Orth.symm h13)
   have hS1 : S ≤ stabTwoBar K 2 3 := by
     refine hSgen _ ?_ ?_
     · rw [mem_stabTwoBar_iff hQ', projLift_plusZ hQ']
@@ -574,7 +543,7 @@ theorem le_centralizer_of_model_plusB (hq : 4 ≤ Nat.card K)
         Set (matrixProjectiveDerived (coordinateQuadPlus 4 K))) :=
     leviFixBar_le_centralizer_flip h01 hQ hT
   have hS2 : S ≤ leviFixBar (plusPair K 0) (plusPair K 1) ⊔ stabTwoBar K 0 1 := by
-    refine hSgen _ (mem_sup_left plusZ_mem_leviFixBar) ?_
+    refine hSgen _ (Subgroup.mem_sup_left plusZ_mem_leviFixBar) ?_
     intro s hs n hn
     obtain ⟨j, hj, a, ha, hja⟩ := exists_mul_of_mem_stabTwoBar hq (show (2 : Fin 4) ≠ 3 by decide)
       (show (0 : Fin 4) ≠ 1 by decide) (by decide) (by decide) (by decide) (by decide) (hS1 hs)
@@ -594,8 +563,8 @@ theorem le_centralizer_of_model_plusB (hq : 4 ≤ Nat.card K)
     exact h2
   have hS3 : S ≤ leviFixBar (plusPair K 0) (plusPair K 1) := by
     intro s hs
-    obtain ⟨j, hj, b, hb, hjb⟩ := exists_mul_of_mem_sup_of_le_centralizer
-      (H₁ := leviFixBar (plusPair K 0) (plusPair K 1)) (H₂ := stabTwoBar K 0 1)
+    obtain ⟨j, hj, b, hb, hjb⟩ := exists_mul_of_mem_sup_of_le_centralizer'
+      (A := leviFixBar (plusPair K 0) (plusPair K 1)) (K := stabTwoBar K 0 1)
       (fun x hx => mem_centralizer_iff.mpr fun c hc =>
         (leviFixBar_commute_stabTwoBar_zero_one (Or.inl rfl) hx hc).symm) (hS2 hs)
     obtain ⟨-, -, hjW⟩ := mem_leviFix.mp (projLift_mem_leviFix hQ' hj)
@@ -663,8 +632,8 @@ theorem le_centralizer_of_model_plusB (hq : 4 ≤ Nat.card K)
       (hpres_rinv r₂ hr₂) e₁ e₂ u hu
     have hid := commutatorElement_mul_mul_of_commute
       (leviFix_commute_eichler h₁₂ hE hc₁ γ₂) (leviFix_commute_eichler h₁₂ hE hc₂ γ₁)
-      (rootGroup_commute (eichler_smul_mem_rootGroup_left h₁₂.ee γ₁)
-        (eichler_smul_mem_rootGroup_left h₁₂.ee γ₂))
+      (rootGroup_commute (HardMathSupport.Dickson.Sec6.I1431.OrthL2.eichler_smul_mem_rootGroup_left h₁₂.ee γ₁)
+        (HardMathSupport.Dickson.Sec6.I1431.OrthL2.eichler_smul_mem_rootGroup_left h₁₂.ee γ₂))
     change φ ⁅r₁, r₂⁆ u = ⁅c₁, c₂⁆ u
     rw [map_commutatorElement, key, hid]
   have hfl : leviFix (orthDerived (coordinateQuadPlus 4 K)) (plusPair K 0) (plusPair K 1) ≤

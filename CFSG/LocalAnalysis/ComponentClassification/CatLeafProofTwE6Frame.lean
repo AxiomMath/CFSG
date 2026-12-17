@@ -60,7 +60,7 @@ theorem lieModel_pairSpan_e6D5Tw
     (U.equivMapOfInjective _ (MulAut.conj (weylWordElt .E6 K e6D5TwWord)).injective).trans
       (MulEquiv.subgroupCongr hmap)
   refine lieModel_pairSpan_of_frame e6D5TwRoot (fun k => ?_)
-    (lieModel_of_mulEquiv (QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)) hlie)
+    (Blueprint.LieModel.of_mulEquiv (QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)) hlie)
   rw [← wordReflect_e6D5TwWord k]
   exact isRoot_wordReflect _ (isRoot_single _ _)
 
@@ -96,7 +96,7 @@ theorem oddLieCentralQuotient_pairSpan_hiE6
       obtain ⟨k, hk⟩ := hodd
       omega
     have := (hfin.1 h3').1
-    exact LocalAnalysis.ComponentInitial.not_isSolvable_of_isQuasisimple hq
+    exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hq
       (Group.isSolvable_of_isSolvable_injective (f := e₀.toMonoidHom) e₀.injective)
 
 end CFSG.ComponentClassification.CatLeafProof

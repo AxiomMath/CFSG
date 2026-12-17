@@ -50,6 +50,6 @@ theorem oddOrderOneOrThree_torusImage_F4 {X : Type} [Field X] [Finite X] {ℓ : 
     rw [show ι₂ = (MulAut.conj g).toMonoidHom.comp ι₁ from rfl, ← Subgroup.map_map]
     exact hg
   exact oddOrderOneOrThree_torusImage_of_injective ι₂ hι₂ rfl hι₂C fun β hβ hodd =>
-    eq_one_or_three_of_mem_torusImage oddOrder_weylGroup_F4 hV hβ hodd
+    eq_one_or_three_of_mem_torusImage orderOf_eq_one_or_three_of_odd_F4 hV hβ hodd
 
 end CFSG.RankThree.PartOne.K133H

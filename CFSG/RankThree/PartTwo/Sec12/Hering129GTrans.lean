@@ -3,17 +3,13 @@ module
 import CFSG.RankThree.PartTwo.KFacts.KS14GL33
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Assembly.RankThreeEvenDefs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec12.Hering129G
 
 open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
-
-theorem sl23_unique_involution (g h : Matrix.SpecialLinearGroup (Fin 2) (ZMod 3))
-    (hg : g ^ 2 = 1) (hg1 : g ≠ 1) (hh : h ^ 2 = 1) (hh1 : h ≠ 1) : g = h := by
-  revert g h
-  decide
 
 theorem sl23_exists_involution :
     ∃ g : Matrix.SpecialLinearGroup (Fin 2) (ZMod 3), g ^ 2 = 1 ∧ g ≠ 1 := by
@@ -27,7 +23,7 @@ theorem transitive_of_sl23 {E : Type} [Group E] [Finite E] (Γ : Subgroup (MulAu
   obtain ⟨e⟩ := hΓ
   have hcard : Nat.card Γ = 24 := by
     rw [Nat.card_congr e.toEquiv]
-    exact KFacts.KS14.card_SL_two_three
+    exact sl23_card
   have : Finite Γ := Nat.finite_of_card_ne_zero (by rw [hcard]; norm_num)
   obtain ⟨g₀, hg₀2, hg₀1⟩ := sl23_exists_involution
   set z : Γ := e.symm g₀ with hz
@@ -37,7 +33,7 @@ theorem transitive_of_sl23 {E : Type} [Group E] [Finite E] (Γ : Subgroup (MulAu
   have huniq : ∀ g : Γ, g ^ 2 = 1 → g ≠ 1 → g = z := by
     intro g hg2 hg1
     apply e.injective
-    refine sl23_unique_involution _ _ ?_ ?_ (by rw [hez]; exact hg₀2) (by rw [hez]; exact hg₀1)
+    refine sl2_involution_unique _ _ ?_ ?_ (by rw [hez]; exact hg₀2) (by rw [hez]; exact hg₀1)
     · rw [← map_pow, hg2, map_one]
     · intro h; apply hg1; exact e.injective (by rw [h, map_one])
   obtain ⟨w, hwΩ, hzw⟩ : ∃ w ∈ Ω, (z : MulAut E) w ≠ w := by

@@ -93,13 +93,6 @@ private theorem card_map_eq_of_card_gt {G' : Type*} [Group G'] [Finite G']
     omega
   interval_cases b <;> omega
 
-private theorem isPGroup_zpowers_of_mul_self {M : Type*} [Group M] {a : M} (ha : a * a = 1) :
-    IsPGroup 2 (Subgroup.zpowers a) := by
-  have hdvd : orderOf a ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact ha)
-  rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h | h
-  · exact IsPGroup.of_card (n := 0) (by rw [Nat.card_zpowers, h, pow_zero])
-  · exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, h, pow_one])
-
 open scoped Pointwise in
 private theorem exists_conj_le_of_max {M : Type*} [Group M] [Finite M] {H Sc B : Subgroup M}
     (hSH : Sc ≤ H) (hS2 : IsPGroup 2 Sc) (hBH : B ≤ H) (hB2 : IsPGroup 2 B)
@@ -139,7 +132,7 @@ private theorem mem_map_of_mul_self_eq_one {G' : Type*} [Group G'] [Finite G']
     hrange ▸ Subgroup.map_le_range π R
   obtain ⟨z, hz, hzw⟩ := exists_conj_le_of_max (H := centralizer ({σ₀} : Set (Perm (Fin 9))))
     (Sc := R.map π) (B := zpowers w) hRle (hR.map π) (zpowers_le.mpr hw)
-    (isPGroup_zpowers_of_mul_self hw2)
+    (GH74.GLS.Stage2.Signalizer.Odd87.isPGroup_two_zpowers hw2)
     (fun T hT hT2 => hR32 ▸ card_le_of_le_centralizer hT hT2)
   obtain ⟨r, hr, hrz⟩ := hzw w (mem_zpowers w)
   obtain ⟨g, hg⟩ : z ∈ π.range := hrange ▸ hz
@@ -293,7 +286,7 @@ theorem frattini_E32 {X : Type} [Group X] [Finite X] {G : Subgroup X}
           rw [hE₁, hΛ₁, ← Subgroup.subgroupOf_sup hEG hΛG]
           exact hEΛ g g.2 e he
         exact sup_le_sup_left hΛ₁O E₁ h1
-      · exact mem_sup_right (Subgroup.Normal.conj_mem (self := pPrimeCore_normal) o ho g)
+      · exact Subgroup.mem_sup_right (Subgroup.Normal.conj_mem (self := pPrimeCore_normal) o ho g)
     exact hle hx
   obtain ⟨g, hg⟩ := conj_of_normal_mod_O π hrange hker φ hE₁2 hE₁c hN
   refine ⟨(g : X), g.2, ?_⟩

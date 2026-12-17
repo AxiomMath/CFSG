@@ -46,7 +46,7 @@ theorem not_commutator_kz_le_pCore (S : Setting146 G T M) (h5 : Stage1461Five) {
   intro x hxJ
   refine ⟨?_, hJG₂ hxJ⟩
   have hxW : conjSub x W = W :=
-    conjSub_eq_of_mem_normalizer (le_normalizer_pCoreOf 2 J hxJ)
+    SzVB.OddAux.conjSub_eq_of_mem_normalizer' (le_normalizer_pCoreOf 2 J hxJ)
   have hxKz : conjSub x (K₁ ⊔ K₂) ≤ W ⊔ (K₁ ⊔ K₂) := by
     intro y hy
     obtain ⟨k, hk, rfl⟩ : ∃ k ∈ K₁ ⊔ K₂, y = x * k * x⁻¹ :=
@@ -62,10 +62,10 @@ theorem not_commutator_kz_le_pCore (S : Setting146 G T M) (h5 : Stage1461Five) {
       rw [show conjSub x (W ⊔ (K₁ ⊔ K₂)) = conjSub x W ⊔ conjSub x (K₁ ⊔ K₂) from
         Subgroup.map_sup _ _ _, hxW]
       exact sup_le le_sup_left hxKz
-    exact Subgroup.eq_of_le_of_card_ge hle (by rw [card_conjSub'])
+    exact Subgroup.eq_of_le_of_card_ge hle (by rw [GH74.QTGen4.DSGen4.dsa6_card_conjSub])
   have hxK : conjSub x (K₁ ⊔ K₂) = K₁ ⊔ K₂ := by
     rw [← hO, ← oTwoUpper_conjSub_P, hxY]
-  exact hNle (CosetGeom.mem_normalizer_of_conjSub_eq hxK)
+  exact hNle (mem_normalizer_of_conjSub_eq_self hxK)
 
 end SBc13
 

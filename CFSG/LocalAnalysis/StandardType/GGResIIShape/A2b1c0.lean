@@ -36,9 +36,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 [(0, [[0, 2], [2, 1]], .tv (0, []) (2, []) 0 1),
  (1, [[1, 1], [1, 2]], .tv (0, []) (2, []) 0 1)]
 
-theorem hsymm : ∀ i j, (CartanMatrix.A 2) i j = (CartanMatrix.A 2) j i := fun i j =>
-  Matrix.IsSymm.apply (CartanMatrix.A_isSymm 2) j i
-
 theorem hdet : (CartanMatrix.A 2).det = 3 := by rw [CartanMatrix.A_det]; norm_num
 
 theorem hadj : adj * CartanMatrix.A 2 = (3 : ℤ) • (1 : Matrix (Fin 2) (Fin 2) ℤ) := by decide
@@ -50,7 +47,7 @@ theorem hsubB3 : GGSubBCheck 3 (CartanMatrix.A 2) 1 0 kappa3 2 subB3 := by
   unfold GGSubBCheck; decide +kernel
 
 theorem ok : GGResIIShapeOK (CartanMatrix.A 2) 1 0 := by
-  refine ggResII_shape_ok hsymm (by decide) hadj (L := exc) (by decide) hchk ?_ ?_
+  refine ggResII_shape_ok A2b0c1.hsymm (by decide) hadj (L := exc) (by decide) hchk ?_ ?_
   · intro q hq hq2 _ hd
     simp only [exc, List.mem_cons, List.not_mem_nil, or_false] at hq
     rcases hq with rfl | rfl

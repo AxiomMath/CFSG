@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14BlMain
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14Partner
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14Transfer
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -122,7 +124,7 @@ theorem false_of_spOmegaBShapeAut (hset : SeitzSetting G L) {n f : ℕ} (hn : 3 
   have hjn : 2 * j ≤ n := hsh.2.1
   obtain ⟨x₀, η, hα, hηx, hxx, ⟨β₀, hβ₀⟩, hFle, hFperf, hFcard, hFtor⟩ :=
     spOmegaBShapeAut_properties hperf htoral hK4 e hsh
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have hLS : L ≤ G₀ := le_spGlobal hK4 (by omega) e
   have hOut : Group.IsSolvable (Outer L) :=
     isSolvable_outer_of_isCyclic (isCyclic_outer_of_mulEquiv_statedSp (by omega) e)
@@ -243,7 +245,7 @@ theorem false_of_spOmegaBShapeAut (hset : SeitzSetting G L) {n f : ℕ} (hn : 3 
       have e1 : (⟨h⁻¹ * t * h, hhN⟩ : normalizer (G₀ : Set G)) = ⟨_, hsxN⟩ := Subtype.ext hht
       rw [e1, normalizerMonoidHom_mul' hg hx₀N hsxN, normalizerMonoidHom_eq_conj_of_mem x₀.2 hx₀N]
       change θs * MulAut.conj x₀ = η
-      rw [hα, mul_assoc, mulAut_mul_conj_eq_of_apply_eq hηx, ← mul_assoc, ← map_mul, hxx,
+      rw [hα, mul_assoc, mul_conj_eq_of_apply hηx, ← mul_assoc, ← map_mul, hxx,
         map_one, one_mul]
     have hhG : h ∈ normalizer (G₀ : Set G) :=
       mem_normalizer_of_conj_mulAut hset hn hKc hf e ht hKt htN hhN β₀
@@ -285,7 +287,7 @@ theorem false_of_spOmegaBShapeAut (hset : SeitzSetting G L) {n f : ℕ} (hn : 3 
       change t * x * t⁻¹ = x
       rw [htx, mul_inv_cancel_right]
     have hcomm : θt * θ' = θ' * θt := by
-      rw [hθ', ← mul_assoc, mulAut_mul_conj_eq_of_apply_eq hθtx]
+      rw [hθ', ← mul_assoc, mul_conj_eq_of_apply hθtx]
     have hfixle : fixedSubgroup θ' ≤ fixedSubgroup θt := by
       intro u hu
       have hu1 : (u : G) ∈ (fixedSubgroup θ').map G₀.subtype := ⟨u, hu, rfl⟩

@@ -3,6 +3,9 @@ module
 
 public import CFSG.Quasithin.Vol2.KGFactC31RuImg
 public import CFSG.Quasithin.Vol2.KGFactC31Std
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Finite
 
 public section
 
@@ -172,53 +175,11 @@ theorem conj_mem_pb {X Y : Subgroup A} (hXY : X ≤ Subgroup.normalizer (Y : Set
 
 theorem pb_le_normalizer {X Y : Subgroup A} (hXY : X ≤ Subgroup.normalizer (Y : Set A)) :
     pb e X ≤ Subgroup.normalizer (pb e Y : Set (Equiv.Perm (Fin 4060))) :=
-  fun _ hx => mem_normalizer_of_conj_le fun _ hy => conj_mem_pb e hXY hx hy
+  fun _ hx => CFSG.mem_normalizer_of_forall fun _ hy => conj_mem_pb e hXY hx hy
 
 section Orbit
 
 variable {G : Type*} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem card_quot_le_of_conj_mem (H : Subgroup G) (x : G) {T : Set G} (hT : T.Finite)
-    (h : ∀ g ∈ H, g * x * g⁻¹ ∈ T) :
-    Nat.card (↥H ⧸ (H ⊓ Subgroup.centralizer {x}).subgroupOf H) ≤ T.ncard := by
-  set C := (H ⊓ Subgroup.centralizer {x}).subgroupOf H
-  let f : ↥H ⧸ C → T := Quotient.lift (fun g : ↥H => (⟨(g : G) * x * (g : G)⁻¹, h g g.2⟩ : T))
-    (fun a b hab => by
-      have hab' := QuotientGroup.leftRel_apply.mp hab
-      rw [Subgroup.mem_subgroupOf] at hab'
-      have hc := Subgroup.mem_centralizer_singleton_iff.mp hab'.2
-      apply Subtype.ext
-      simp only [Subgroup.coe_mul, Subgroup.coe_inv] at hc ⊢
-      calc (a : G) * x * (a : G)⁻¹ = a * ((a : G)⁻¹ * b * x) * (b : G)⁻¹ := by rw [hc]; group
-        _ = b * x * (b : G)⁻¹ := by group)
-  have hf : Function.Injective f := by
-    intro q₁ q₂ hq
-    induction q₁ using QuotientGroup.induction_on with
-    | H a =>
-      induction q₂ using QuotientGroup.induction_on with
-      | H b =>
-        have h1 := congrArg Subtype.val hq
-        change (a : G) * x * (a : G)⁻¹ = b * x * (b : G)⁻¹ at h1
-        rw [QuotientGroup.eq, Subgroup.mem_subgroupOf]
-        refine ⟨H.mul_mem (H.inv_mem a.2) b.2, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
-        simp only [Subgroup.coe_mul, Subgroup.coe_inv]
-        calc (a : G)⁻¹ * b * x = (a : G)⁻¹ * (b * x * (b : G)⁻¹) * b := by group
-          _ = (a : G)⁻¹ * (a * x * (a : G)⁻¹) * b := by rw [h1]
-          _ = x * ((a : G)⁻¹ * b) := by group
-  have : Finite T := hT.to_subtype
-  calc Nat.card (↥H ⧸ C) ≤ Nat.card T := Nat.card_le_card_of_injective f hf
-    _ = T.ncard := (Nat.card_coe_set_eq T)
-
-omit [Finite G] in
-theorem card_le_of_conj_mem (H : Subgroup G) (x : G) {T : Set G} (hT : T.Finite)
-    (h : ∀ g ∈ H, g * x * g⁻¹ ∈ T) :
-    Nat.card H ≤ T.ncard * Nat.card ↥(H ⊓ Subgroup.centralizer {x}) := by
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup
-    ((H ⊓ Subgroup.centralizer {x}).subgroupOf H)
-  rw [card_subgroupOf_of_le inf_le_left] at h1
-  rw [h1]
-  exact Nat.mul_le_mul_right _ (card_quot_le_of_conj_mem H x hT h)
 
 theorem dvd_card_of_conj_eq (H : Subgroup G) (x : G) {T : Set G}
     (hT : T = {y | ∃ g ∈ H, g * x * g⁻¹ = y}) : T.ncard ∣ Nat.card H := by

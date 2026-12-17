@@ -7,6 +7,8 @@ import CFSG.RankThree.PartTwo.Sec19.Step199Proof
 import CFSG.RankThree.PartTwo.KFacts.KS14GL33
 public import CFSG.RankThree.PartTwo.Sec19.Step1914Split
 public import CFSG.RankThree.PartTwo.Sec19.Step1919EndProof
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -210,8 +212,8 @@ theorem le_normalizer_of_mem_scriptJ_wide3
         intro b hb
         rw [Subgroup.mem_normalizer_iff_map_conj_eq]
         have h1 := congrArg (Subgroup.map (MulAut.conj b⁻¹).toMonoidHom) hb
-        rw [Step199Proof.map_conj_map_conj, Step199Proof.map_conj_map_conj, inv_mul_cancel,
-          Step199Proof.map_conj_one] at h1
+        rw [LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul, LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul, inv_mul_cancel,
+          conj_map_one] at h1
         exact h1
       rcases horb g hg with h0 | h1 | h2
       · refine ⟨(⟨g, hg, ?_⟩, 0), ?_⟩
@@ -248,7 +250,7 @@ theorem le_normalizer_of_mem_scriptJ_wide3
       ⟨_, hxeM⟩ ⟨_, hxeeM⟩ (hwJ _ x.2) (hwJ₁ _ hxe) (hwJ₂ _ hxee)
       (hcm hJM hJ₁M hJJ₁ x.2 hxe) (hcm hJM hJ₂M hJJ₂ x.2 hxee) (hcm hJ₁M hJ₂M hJ₁J₂ hxe hxee)
       hw3 hx3 (conj_pow_three_mem heM hx3) (conj_pow_three_mem heeM hx3)
-      (not_mem_pCoreOf_of_pow_three (hEe w hwE₀.1) hw1) hJMle hJ₁le hJ₂le hwJ hxnc hwJ₁
+      (Quasithin.H13.L32A.not_mem_pCoreOf_of_pow_three (hEe w hwE₀.1) hw1) hJMle hJ₁le hJ₂le hwJ hxnc hwJ₁
       (fun k hk => hcm hJM hJ₁M hJJ₁ x.2 hk) (conj_exists_not_mem heM hxnc) hwJ₂
       (fun k hk => hcm hJM hJ₂M hJJ₂ x.2 hk) (fun k hk => hcm hJ₁M hJ₂M hJ₁J₂ hxe hk)
       (conj_exists_not_mem heeM hxnc)
@@ -329,7 +331,7 @@ theorem le_normalizer_of_mem_scriptJ_wide3
     have h1 : (⟨_, hyeM⟩ : M) ∈ CFSG.pCore 2 M := by
       rw [← QuotientGroup.eq_one_iff]
       exact h
-    rw [Step1911EndProof.mem_pCore_iff] at h1
+    rw [Quasithin.szN4_mem_pCore_iff] at h1
     exact not_mem_of_exists_not_mem hJ₁le (conj_exists_not_mem heM hync) h1
   ·
     intro h
@@ -342,7 +344,7 @@ theorem le_normalizer_of_mem_scriptJ_wide3
   ·
     intro h
     have hN : Subgroup.zpowers v₃ ≤ Subgroup.normalizer (CJ : Set (M ⧸ CFSG.pCore 2 M)) :=
-      Subgroup.zpowers_le.mpr (mem_normalizer_centralizer
+      Subgroup.zpowers_le.mpr (mem_normalizer_centralizer_of_mem
         (mk_mem_normalizer_map ⟨w₁, hw₁M⟩ (hE₀J hw₁)))
     have hle : Subgroup.zpowers v₁ ⊔ Subgroup.zpowers v₂ ⊔ Subgroup.zpowers v₃ ≤
         Subgroup.zpowers v₃ ⊔ CJ :=
@@ -414,7 +416,7 @@ theorem exists_commutator_not_mem_of_mem_scriptJ_wide3
     obtain ⟨j', hj', hact⟩ := Step1910Proof.quotAct_mk hBJ ⟨c, Subgroup.mem_zpowers c⟩ k
     rw [hact, MulAut.one_apply]
     apply QuotientGroup.eq.mpr
-    rw [Step1911EndProof.mem_pCore_iff]
+    rw [Quasithin.szN4_mem_pCore_iff]
     have hckJ : c * k * c⁻¹ * (k : G)⁻¹ ∈ J :=
       J.mul_mem ((Subgroup.mem_normalizer_iff.mp hcN k).mp k.2) (J.inv_mem k.2)
     have h1 : c * k * c⁻¹ * (k : G)⁻¹ ∈ O :=
@@ -437,7 +439,7 @@ theorem exists_commutator_not_mem_of_mem_scriptJ_wide3
     obtain ⟨j', hj', hact⟩ := Step1910Proof.quotAct_mk hBJ ⟨b, hb⟩ ⟨k, hk⟩
     rw [hall', MulAut.one_apply] at hact
     have h1 : (⟨k, hk⟩ : J)⁻¹ * j' ∈ CFSG.pCore 2 J := QuotientGroup.eq.mp hact
-    rw [Step1911EndProof.mem_pCore_iff] at h1
+    rw [Quasithin.szN4_mem_pCore_iff] at h1
     simpa [hj'] using h1
   have hcov := Step199Proof.le_inf_centralizer_sup hOJ hB3 hO3 hBO hBK
   have htop : starIm J H = ⊤ := by
@@ -454,7 +456,7 @@ theorem exists_commutator_not_mem_of_mem_scriptJ_wide3
     refine ⟨⟨a, ha.1⟩, Subgroup.mem_subgroupOf.mpr haH, ?_⟩
     change ((⟨a, ha.1⟩ : J) : J ⧸ CFSG.pCore 2 J) = (k : J ⧸ CFSG.pCore 2 J)
     apply QuotientGroup.eq.mpr
-    rw [Step1911EndProof.mem_pCore_iff]
+    rw [Quasithin.szN4_mem_pCore_iff]
     have : ((⟨a, ha.1⟩ : J)⁻¹ * k : J) = (n : G) := by
       simp only [Subgroup.coe_mul, Subgroup.coe_inv]
       rw [← han]
@@ -499,7 +501,7 @@ theorem false_of_isTripleA6_of_mem_scriptJ {A L E M H J : Subgroup G} {c : G}
   set F := E ⊓ L with hFdef
   have hFE : F ≤ E := inf_le_left
   have hFN : Subgroup.normalizer (F : Set G) ≤ M :=
-    (normalizer_le_gamma hFE (two_le_pRank_of_elemAbelian (isElemAbelian_of_le hE.1 hFE)
+    (normalizer_le_gamma hFE (two_le_pRank_of_elemAbelian (Sec5.isElemAbelian_of_le hE.1 hFE)
       h9.ge)).trans hctx.mem_scriptM.2
   have hJM : J ∈ oTwoComponentsIn M := hJ.1
   have hperfJ : Group.IsPerfect (J ⧸ CFSG.pCore 2 J) :=
@@ -570,7 +572,7 @@ theorem false_of_isTripleA6_of_mem_scriptJ {A L E M H J : Subgroup G} {c : G}
   obtain ⟨j', hj', hact⟩ := Step1910Proof.quotAct_mk hEJ g ⟨k, hk⟩
   rw [hg, MulAut.one_apply] at hact
   have h1 : (⟨k, hk⟩ : J)⁻¹ * j' ∈ CFSG.pCore 2 J := QuotientGroup.eq.mp hact
-  rw [Step1911EndProof.mem_pCore_iff] at h1
+  rw [Quasithin.szN4_mem_pCore_iff] at h1
   have h2 : k⁻¹ * ((g : G) * k * (g : G)⁻¹) ∈ CFSG.Open.pCoreOf 2 J := by
     simpa [hj'] using h1
   have h3 : (g : G) * k * (g : G)⁻¹ * k⁻¹ ∈ CFSG.Open.pCoreOf 2 J := by

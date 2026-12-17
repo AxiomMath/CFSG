@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.KLCE.Engine
 public import CFSG.RankThree.PartOne.KLCE.TypeSL
 public import CFSG.RankThree.PartOne.TCX.F4.LayerClaims
 public import CFSG.RankThree.PartOne.S11d.LayerDecomp
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 

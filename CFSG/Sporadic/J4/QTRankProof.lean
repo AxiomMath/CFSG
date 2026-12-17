@@ -2,6 +2,8 @@ module
 
 public import CFSG.Sporadic.J4.QTProof
 public import CFSG.Sporadic.J4.QTRankCheck
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import Certificates.Kernel.J4Q.MaskU
 
 public section
 
@@ -268,7 +270,7 @@ theorem Kel_mem_P0 {e : ℕ} (he : e < 1024) : Kel e ∈ P0 := by
   refine Subgroup.list_prod_mem _ ?_
   intro x hx
   obtain ⟨i, hi, rfl⟩ := List.mem_map.1 hx
-  exact kJ_mem_P0 (pcSeq_lt e he i hi)
+  exact kJ_mem_P0 (CertificateChecks.KernelJ4Q.pcSeq_lt e he i hi)
 
 theorem Eg_le_P0 : Eg uJ 11 ≤ P0 := by
   rw [Eg, Subgroup.closure_le]
@@ -299,7 +301,7 @@ theorem Acts_prod_seq : ∀ s : List ℕ, (∀ i ∈ s, i < 4) → Acts ((s.map 
     simpa [seqT] using this
 
 theorem Acts_Kel {e : ℕ} (he : e < 1024) : Acts (Kel e) (seqT (pcSeq e)) :=
-  Acts_prod_seq hM _ (pcSeq_lt e he)
+  Acts_prod_seq hM _ (CertificateChecks.KernelJ4Q.pcSeq_lt e he)
 
 theorem table_of_mem : ∀ g ∈ P0, ∃ t ∈ tabL, Acts g t := by
   intro g hg
@@ -390,13 +392,6 @@ theorem card_P0 (hF : J4Facts) : Nat.card P0 = 2 ^ 21 := by
 
 end WithFacts3
 
-theorem natCard_mem_le (L : List ℕ) : Nat.card {c : ℕ // c ∈ L} ≤ L.length := by
-  classical
-  have h1 : Nat.card {c : ℕ // c ∈ L} = Nat.card ↥L.toFinset :=
-    Nat.card_congr (Equiv.subtypeEquivRight fun c => (List.mem_toFinset).symm)
-  rw [h1, Nat.card_eq_fintype_card, Fintype.card_coe]
-  exact List.toFinset_card_le L
-
 section Rank
 
 variable (hM : MatFacts)
@@ -481,10 +476,10 @@ theorem card_le_of_le_P0 (hF : J4Facts) {A : Subgroup J} (hA : A ≤ P0)
 end Rank
 
 theorem card_J_factorization (hF : J4Facts) : (Nat.card J).factorization 2 = 21 := by
-  rw [card_J hF]
+  rw [J4Facts.cardJ hF]
   have h : (86775571046077562880 : ℕ) = 2 ^ 21 * 41377816699065 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.factorization_pow, Finsupp.smul_apply, Nat.Prime.factorization_self Nat.prime_two,
+  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
+    Nat.factorization_pow, smul_apply, Nat.Prime.factorization_self Nat.prime_two,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   norm_num
 
@@ -530,3 +525,32 @@ theorem card_le_two_pow_seventeen (hM : MatFacts) (hF : J4Facts) (A : Subgroup J
   rwa [Subgroup.card_map_of_injective hφ] at this
 
 end CFSG.Sporadic.J4.QT
+
+end
+
+namespace CFSG.QuasithinUnique.A5
+open CFSG.Sporadic.J4
+open CFSG.Sporadic.J4.QT
+
+public theorem _root_.CFSG.KS.J4Loc.compT_idT_right' {t : List ℕ} (ht : lenOK t = true) : compT t idT = t := by
+  obtain ⟨hl, -⟩ := lenOK_iff ht
+  unfold compT idT
+  rw [List.map_map]
+  refine List.ext_getElem (by simp [hl]) fun j hj hj' => ?_
+  have hj11 : j < 11 := by simpa using hj
+  simp only [List.getElem_map, List.getElem_range, Function.comp_apply]
+  rw [actT_two_pow t hj11, List.getD_eq_getElem _ _ (by omega)]
+
+end CFSG.QuasithinUnique.A5
+
+namespace CFSG.QuasithinUnique.A5
+open CFSG.Sporadic.J4
+open CFSG.Sporadic.J4.QT
+
+public theorem compT_assoc (a b c : List ℕ) : compT a (compT b c) = compT (compT a b) c := by
+  unfold compT
+  rw [List.map_map]
+  refine List.map_congr_left fun x _ => ?_
+  exact (actT_comp a b x).symm
+
+end CFSG.QuasithinUnique.A5

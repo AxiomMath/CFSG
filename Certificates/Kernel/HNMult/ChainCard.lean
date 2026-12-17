@@ -25,7 +25,7 @@ theorem rootsOK_vld {RB : Nat → Nat} {vld : Nat → Bool} {lo : Nat} : ∀ m,
   | m + 1, h, i, hl, hi => by
     have h' : andB (rootsOK RB vld lo m)
         (Bool.rec (motive := fun _ => Bool) true (vld (RB m)) (Nat.ble lo m)) = true := h
-    obtain ⟨h1, h2⟩ := andT h'
+    obtain ⟨h1, h2⟩ := CFSG.KS.Mat3.andB_true3 h'
     rcases Nat.lt_succ_iff_lt_or_eq.1 hi with hi | rfl
     · exact rootsOK_vld m h1 i hl hi
     · have hb : Nat.ble lo i = true := Nat.ble_eq.mpr hl
@@ -39,10 +39,10 @@ theorem invs_vld_aux {RB : Nat → Nat} {mul : Nat → Nat → Nat} {vld : Nat �
       ∀ g < m, vld (RB (Nat.add (Nat.succ L) g)) = true
   | 0, _, g, h => absurd h (Nat.not_lt_zero g)
   | m + 1, h, g, hg => by
-    obtain ⟨h1, h2⟩ := andT h
+    obtain ⟨h1, h2⟩ := CFSG.KS.Mat3.andB_true3 h
     rcases Nat.lt_succ_iff_lt_or_eq.1 hg with hg | rfl
     · exact invs_vld_aux m h1 g hg
-    · exact (andT h2).1
+    · exact (CFSG.KS.Mat3.andB_true3 h2).1
 
 theorem invs_vld {RB : Nat → Nat} {mul : Nat → Nat → Nat} {vld : Nat → Bool} {L ONE : Nat}
     (h : invsOK RB mul vld L ONE = true) : ∀ g < L, vld (RB (Nat.add (Nat.succ L) g)) = true := by

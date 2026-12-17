@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.KC.OrthogonalSupportedScalarCentralizer
 public import CFSG.RankThree.Classical.SteinbergBJOrthogonalDerivedCentralizer
 public import CFSG.RankThree.Classical.SteinbergBJOrthogonalHighWitt
 public import CFSG.RankThree.PartOne.KC.OrthogonalEvenMinusExtraction
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -52,23 +53,6 @@ theorem exists_ne_zero_ne_one_of_two_lt (h : 2 < Nat.card K) : ∃ c : K, c ≠ 
   have := Nat.card_le_card_of_surjective _ hsurj
   rw [Nat.card_eq_fintype_card (α := Bool), Fintype.card_bool] at this
   omega
-
-theorem eq_one_of_ne_zero_of_card_eq_two (h : Nat.card K = 2) {x : K} (hx : x ≠ 0) : x = 1 := by
-  classical
-  by_contra hx1
-  have : Fintype K := Fintype.ofFinite K
-  have hc : ({0, 1, x} : Finset K).card = 3 := by
-    rw [Finset.card_insert_of_notMem, Finset.card_pair (Ne.symm hx1)]
-    simp [hx.symm]
-  have h3 := Finset.card_le_univ ({0, 1, x} : Finset K)
-  rw [Nat.card_eq_fintype_card] at h
-  omega
-
-theorem two_eq_zero_of_card_eq_two (h : Nat.card K = 2) : (2 : K) = 0 := by
-  have : Fintype K := Fintype.ofFinite K
-  have h1 := Nat.cast_card_eq_zero K
-  rw [← Nat.card_eq_fintype_card, h] at h1
-  exact_mod_cast h1
 
 end Field
 
@@ -177,7 +161,7 @@ theorem eichler_mem_orthDerived_of_regular (hR : (polarBilin R).Nondegenerate)
   have hcard : Nat.card K = 2 := by
     have := Finite.one_lt_card (α := K)
     omega
-  have h2 : (2 : K) = 0 := two_eq_zero_of_card_eq_two hcard
+  have h2 : (2 : K) = 0 := two_eq_zero_of_natCard_two hcard
   have : CharP K 2 := CharTwo.of_one_ne_zero_of_two_eq_zero one_ne_zero h2
   obtain ⟨⟨n0, hn0⟩, -, -, -, -, hn4⟩ :=
     CFSG.ComponentClassification.UnbalancedCatalog.finite_even_regular_quadratic_normal_forms R hR

@@ -4,6 +4,14 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter2.claim_13
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter2.claim_2_a
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter2.claim_1
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_5
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 namespace CFSG
 end CFSG
@@ -19,125 +27,6 @@ open scoped Pointwise
 /-!
 # Peterfalvi, Part II, Chapter II, Claim (14)
 -/
-
-private lemma claim14_centralizer_le_normalizer
-    {G : Type*} [Group G] (R : Subgroup G) :
-    Subgroup.centralizer (R : Set G) ≤ Subgroup.normalizer (R : Set G) := by
-  intro x hxC
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    have hxy : y * x = x * y := (Subgroup.mem_centralizer_iff.mp hxC) y hy
-    have hconj : x * y * x⁻¹ = y := by
-      calc
-        x * y * x⁻¹ = (x * y) * x⁻¹ := by simp [mul_assoc]
-        _ = (y * x) * x⁻¹ := by rw [hxy.symm]
-        _ = y := by simp [mul_assoc]
-    simpa [hconj] using hy
-  · intro hy
-    have hxinvC : x⁻¹ ∈ Subgroup.centralizer (R : Set G) :=
-      (Subgroup.inv_mem_iff (H := Subgroup.centralizer (R : Set G))).2 hxC
-    have hy' : x⁻¹ * (x * y * x⁻¹) * x ∈ R := by
-      have hyc : x * y * x⁻¹ ∈ R := hy
-      have hxy : (x * y * x⁻¹) * x⁻¹ = x⁻¹ * (x * y * x⁻¹) :=
-        (Subgroup.mem_centralizer_iff.mp hxinvC) (x * y * x⁻¹) hyc
-      have hconj : x⁻¹ * (x * y * x⁻¹) * x = x * y * x⁻¹ := by
-        calc
-          x⁻¹ * (x * y * x⁻¹) * x =
-              (x⁻¹ * (x * y * x⁻¹)) * x := by simp [mul_assoc]
-          _ = ((x * y * x⁻¹) * x⁻¹) * x := by rw [hxy]
-          _ = x * y * x⁻¹ := by simp [mul_assoc]
-      simpa [hconj] using hyc
-    simpa [mul_assoc] using hy'
-
-private lemma claim14_mem_normalizer_centralizer_of_mem_normalizer
-    {G : Type*} [Group G] (P : Subgroup G) {x : G}
-    (hx : x ∈ Subgroup.normalizer (P : Set G)) :
-    x ∈ Subgroup.normalizer (Subgroup.centralizer (P : Set G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hx ⊢
-  intro y
-  constructor
-  · intro hy
-    rw [Subgroup.mem_centralizer_iff] at hy ⊢
-    intro z hzP
-    have hzP' : x⁻¹ * z * x ∈ P := by
-      apply (hx (x⁻¹ * z * x)).mpr
-      simpa [mul_assoc] using hzP
-    calc
-      z * (x * y * x⁻¹) = x * ((x⁻¹ * z * x) * y) * x⁻¹ := by
-        simp [mul_assoc]
-      _ = x * (y * (x⁻¹ * z * x)) * x⁻¹ := by rw [hy _ hzP']
-      _ = (x * y * x⁻¹) * z := by simp [mul_assoc]
-  · intro hy
-    rw [Subgroup.mem_centralizer_iff] at hy ⊢
-    intro z hzP
-    have hxzxP : x * z * x⁻¹ ∈ P := (hx z).mp hzP
-    have hcomm := hy (x * z * x⁻¹) hxzxP
-    have hcancel := congrArg (fun w : G => x⁻¹ * w * x) hcomm
-    simpa [mul_assoc] using hcancel
-
-private lemma claim14_conjugate_mem_sup_of_normalizes
-    {G : Type*} [Group G] {A B : Subgroup G} {x y : G}
-    (hA : x ∈ Subgroup.normalizer (A : Set G))
-    (hB : x ∈ Subgroup.normalizer (B : Set G))
-    (hy : y ∈ A ⊔ B) :
-    x * y * x⁻¹ ∈ A ⊔ B := by
-  rw [Subgroup.sup_eq_closure] at hy ⊢
-  refine Subgroup.closure_induction ?_ ?_ ?_ ?_ hy
-  · intro z hz
-    rcases hz with hzA | hzB
-    · exact
-        Subgroup.subset_closure
-          (Or.inl ((Subgroup.mem_normalizer_iff.mp hA z).1 hzA))
-    · exact
-        Subgroup.subset_closure
-          (Or.inr ((Subgroup.mem_normalizer_iff.mp hB z).1 hzB))
-  · simp
-  · intro a b _ha _hb hca hcb
-    simpa [mul_assoc] using
-      (Subgroup.closure ((A : Set G) ∪ (B : Set G))).mul_mem hca hcb
-  · intro a _ha hca
-    simpa [mul_assoc] using
-      (Subgroup.closure ((A : Set G) ∪ (B : Set G))).inv_mem hca
-
-private lemma claim14_mem_normalizer_sup_of_normalizes
-    {G : Type*} [Group G] {A B : Subgroup G} {x : G}
-    (hA : x ∈ Subgroup.normalizer (A : Set G))
-    (hB : x ∈ Subgroup.normalizer (B : Set G)) :
-    x ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · exact claim14_conjugate_mem_sup_of_normalizes hA hB
-  · intro hy
-    have hAinv : x⁻¹ ∈ Subgroup.normalizer (A : Set G) :=
-      (Subgroup.normalizer (A : Set G)).inv_mem hA
-    have hBinv : x⁻¹ ∈ Subgroup.normalizer (B : Set G) :=
-      (Subgroup.normalizer (B : Set G)).inv_mem hB
-    have h :=
-      claim14_conjugate_mem_sup_of_normalizes (A := A) (B := B)
-        (x := x⁻¹) (y := x * y * x⁻¹) hAinv hBinv hy
-    simpa [mul_assoc] using h
-
-private lemma claim14_rightConjugate_eq_self_of_mem_normalizer
-    {G : Type*} [Group G] {H : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (H : Set G)) :
-    rightConjugate H g = H := by
-  ext x
-  constructor
-  · intro hx
-    rcases hx with ⟨y, hy, rfl⟩
-    have hg_inv : g⁻¹ ∈ Subgroup.normalizer (H : Set G) :=
-      (Subgroup.normalizer (H : Set G)).inv_mem hg
-    exact (Subgroup.mem_normalizer_iff.mp hg_inv y).1 hy
-  · intro hx
-    refine ⟨g * x * g⁻¹, ?_, ?_⟩
-    · exact (Subgroup.mem_normalizer_iff.mp hg x).1 hx
-    · calc
-        (MulAut.conj g⁻¹) (g * x * g⁻¹) =
-            g⁻¹ * (g * x * g⁻¹) * (g⁻¹)⁻¹ := rfl
-        _ = x := by group
 
 private lemma claim14_sigma_le_normalizer_R_of_R_structure
     {G : Type*} [Group G]
@@ -167,10 +56,10 @@ private lemma claim14_sigma_le_normalizer_R_of_R_structure
   have hx_norm_T : x ∈ Subgroup.normalizer (T : Set G) := by
     exact hQW_norm_T (Subgroup.mem_sup_right hxSigma)
   have hx_norm_P : x ∈ Subgroup.normalizer (P : Set G) :=
-    claim14_centralizer_le_normalizer P hxSigma.2
+    centralizer_le_normalizer_set P hxSigma.2
   have hx_norm_sup :
       x ∈ Subgroup.normalizer ((T ⊔ P : Subgroup G) : Set G) :=
-    claim14_mem_normalizer_sup_of_normalizes hx_norm_T hx_norm_P
+    mem_normalizer_sup' hx_norm_T hx_norm_P
   simpa [hR_eq] using hx_norm_sup
 
 /-- Claim (2)(b) chooses the same distinguished involution inside `C_G(P)`:
@@ -444,10 +333,10 @@ private lemma claim14_s_mem_normalizer_R
       rw [hy_eq]
       exact T.inv_mem hconjT
   have hs_norm_P : s ∈ Subgroup.normalizer (P : Set G) :=
-    claim14_centralizer_le_normalizer P hsC
+    centralizer_le_normalizer_set P hsC
   have hs_norm_R :
       s ∈ Subgroup.normalizer ((T ⊔ P : Subgroup G) : Set G) :=
-    claim14_mem_normalizer_sup_of_normalizes hs_norm_T hs_norm_P
+    mem_normalizer_sup' hs_norm_T hs_norm_P
   simpa [hR] using hs_norm_R
 
 private lemma claim14_s_mem_normalizer_R_sup_Sigma
@@ -476,12 +365,12 @@ private lemma claim14_s_mem_normalizer_R_sup_Sigma
       exact hwV.2
     exact Subgroup.mem_centralizer_singleton_iff.mp hwCs
   have hs_norm_W : s ∈ Subgroup.normalizer (W : Set G) :=
-    claim14_centralizer_le_normalizer W hsC_W
+    centralizer_le_normalizer_set W hsC_W
   have hs_norm_P : s ∈ Subgroup.normalizer (P : Set G) :=
-    claim14_centralizer_le_normalizer P hsC
+    centralizer_le_normalizer_set P hsC
   have hs_norm_CP :
       s ∈ Subgroup.normalizer (Subgroup.centralizer (P : Set G) : Set G) :=
-    claim14_mem_normalizer_centralizer_of_mem_normalizer P hs_norm_P
+    chapter2_claim17_mem_normalizer_centralizer_of_mem_normalizer P hs_norm_P
   have hs_norm_Sigma : s ∈ Subgroup.normalizer (Sigma : Set G) := by
     have hs_inf :
         s ∈ Subgroup.normalizer (W : Set G) ⊓
@@ -489,29 +378,7 @@ private lemma claim14_s_mem_normalizer_R_sup_Sigma
       ⟨hs_norm_W, hs_norm_CP⟩
     have := Subgroup.inf_normalizer_le_normalizer_inf hs_inf
     simpa [hSigma] using this
-  exact claim14_mem_normalizer_sup_of_normalizes hs_norm_R hs_norm_Sigma
-
-private lemma claim14_normalizer_le_normalizer_map_subtype_of_characteristic
-    {G : Type*} [Group G] (H : Subgroup G) (K : Subgroup H)
-    [K.Characteristic] :
-    Subgroup.normalizer (H : Set G) ≤
-      Subgroup.normalizer (K.map H.subtype : Set G) := by
-  classical
-  refine subgroup_le_normalizer_of_conj_mem (K.map H.subtype)
-    (Subgroup.normalizer (H : Set G)) ?_
-  intro g x hx
-  rcases Subgroup.mem_map.mp hx with ⟨xH, hxK, rfl⟩
-  let gH : Subgroup.normalizer (H : Set G) := ⟨g, g.property⟩
-  have hfix :
-      Subgroup.comap (Subgroup.normalizerMonoidHom H gH).toMonoidHom K = K :=
-    (inferInstance : K.Characteristic).fixed (Subgroup.normalizerMonoidHom H gH)
-  have hxComap :
-      xH ∈ Subgroup.comap (Subgroup.normalizerMonoidHom H gH).toMonoidHom K := by
-    rw [hfix]
-    exact hxK
-  have hxImage : (Subgroup.normalizerMonoidHom H gH) xH ∈ K := hxComap
-  exact ⟨(Subgroup.normalizerMonoidHom H gH) xH, hxImage, by
-    simp [gH, mul_assoc, Subgroup.normalizerMonoidHom_apply_apply_coe]⟩
+  exact mem_normalizer_sup' hs_norm_R hs_norm_Sigma
 
 private lemma claim14_pgroup_le_centralizer_of_commutator_eq
     {G : Type*} [Group G] [Finite G]
@@ -525,7 +392,7 @@ private lemma claim14_pgroup_le_centralizer_of_commutator_eq
         Subgroup.normalizer ((⁅K, K⁆ : Subgroup G) : Set G) := by
     have : (_root_.commutator K).Characteristic := by infer_instance
     have hnorm :=
-      claim14_normalizer_le_normalizer_map_subtype_of_characteristic
+      normalizer_le_normalizer_map_characteristic
         K (_root_.commutator K)
     rw [Subgroup.map_subtype_commutator] at hnorm
     exact hnorm
@@ -633,30 +500,6 @@ private lemma claim14_center_R_contains_Z1_sup_P
   · intro z hzP
     have hzR : z ∈ R := hP_le_R hzP
     exact ⟨hzR, hR_le_center hzR⟩
-
-private theorem claim14_natCard_sup_eq_mul_of_disjoint_of_le_normalizer
-    {G : Type*} [Group G] (A B : Subgroup G)
-    (hnorm : B ≤ Subgroup.normalizer (A : Set G))
-    (hdisj : Disjoint A B) :
-    Nat.card (A ⊔ B : Subgroup G) = Nat.card A * Nat.card B := by
-  let toSup : A × B → ↥(A ⊔ B) := fun z =>
-    ⟨(z.1 : G) * (z.2 : G),
-      Subgroup.mul_mem_sup z.1.property z.2.property⟩
-  have hinj : Function.Injective toSup := by
-    intro x y hxy
-    apply Subgroup.mul_injective_of_disjoint hdisj
-    exact congrArg Subtype.val hxy
-  have hsurj : Function.Surjective toSup := by
-    intro x
-    have hx : (x : G) ∈ (A : Set G) * (B : Set G) := by
-      rw [← Subgroup.coe_mul_of_right_le_normalizer_left A B hnorm]
-      exact x.property
-    rcases hx with ⟨a, ha, b, hb, hab⟩
-    exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), Subtype.ext hab⟩
-  calc
-    Nat.card (A ⊔ B : Subgroup G) = Nat.card (A × B) :=
-      Nat.card_congr (Equiv.ofBijective toSup ⟨hinj, hsurj⟩).symm
-    _ = Nat.card A * Nat.card B := Nat.card_prod A B
 
 private theorem claim14_center_eq_of_index_nine_of_noncomm
     {G : Type*} [Group G] [Finite G] (X C0 : Subgroup G)
@@ -824,55 +667,6 @@ private theorem claim14_commutator_eq_of_two_index_nine
     _ = Z0X.map X.subtype := by rw [hcomm_eq_Z0X]
     _ = Z0 := Subgroup.map_subgroupOf_eq_of_le hZ0_le_X
 
-private lemma claim14_prime_card_subgroup_eq_closure_of_mem_ne_one
-    {G : Type*} [Group G] [Finite G] (A : Subgroup G) {p : ℕ}
-    (hp : Nat.Prime p) (hAcard : Nat.card A = p)
-    {x : G} (hxA : x ∈ A) (hxne : x ≠ 1) :
-    A = Subgroup.closure ({x} : Set G) := by
-  have : Fact p.Prime := ⟨hp⟩
-  have hAcard' : Nat.card A = p := hAcard
-  apply le_antisymm
-  · intro y hyA
-    let xA : A := ⟨x, hxA⟩
-    let yA : A := ⟨y, hyA⟩
-    have hxA_ne : xA ≠ 1 := by
-      intro h
-      exact hxne (congrArg Subtype.val h)
-    have hy_zpow : yA ∈ Subgroup.zpowers xA :=
-      mem_zpowers_of_prime_card (G := A) hAcard' hxA_ne
-    rcases Subgroup.mem_zpowers_iff.mp hy_zpow with ⟨n, hn⟩
-    have hy_eq : x ^ n = y := by
-      simpa [xA, yA] using congrArg Subtype.val hn
-    have hx_closure : x ∈ Subgroup.closure ({x} : Set G) :=
-      Subgroup.subset_closure (by simp)
-    simpa [← hy_eq] using
-      (Subgroup.closure ({x} : Set G)).zpow_mem hx_closure n
-  · rw [← Subgroup.zpowers_eq_closure]
-    exact Subgroup.zpowers_le.mpr hxA
-
-private lemma claim14_prime_card_subgroups_eq_of_common_nontrivial
-    {G : Type*} [Group G] [Finite G] (A B : Subgroup G) {p : ℕ}
-    (hp : Nat.Prime p) (hAcard : Nat.card A = p)
-    (hBcard : Nat.card B = p)
-    {x : G} (hxA : x ∈ A) (hxB : x ∈ B) (hxne : x ≠ 1) :
-    A = B := by
-  calc
-    A = Subgroup.closure ({x} : Set G) :=
-      claim14_prime_card_subgroup_eq_closure_of_mem_ne_one
-        A hp hAcard hxA hxne
-    _ = B :=
-      (claim14_prime_card_subgroup_eq_closure_of_mem_ne_one
-        B hp hBcard hxB hxne).symm
-
-private lemma claim14_punctured_type_card
-    {G : Type*} [Group G] [Finite G] :
-    Nat.card {x : G // x ≠ 1} = Nat.card G - 1 := by
-  classical
-  let : Fintype G := Fintype.ofFinite G
-  let : Fintype {x : G // x ≠ 1} := Fintype.ofFinite _
-  rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
-  simp
-
 private lemma claim14_order_three_subgroups_card
     {G : Type*} [Group G] [Finite G]
     (hGcard : Nat.card G = 9) (hcube : ∀ x : G, x ^ 3 = 1) :
@@ -1007,26 +801,6 @@ private lemma claim14_inf_centralizer_eq_of_local_sylow
   rw [Subgroup.map_subgroupOf_eq_of_le inf_le_right,
     Subgroup.map_subgroupOf_eq_of_le (by simpa [CP] using hX_le_CP)] at hmap
   simpa [CP] using hmap
-
-private lemma claim14_center_map_subtype
-    {G : Type*} [Group G] (Y : Subgroup G) :
-    (Subgroup.center Y).map Y.subtype =
-      Y ⊓ Subgroup.centralizer (Y : Set G) := by
-  ext g
-  constructor
-  · rintro ⟨gY, hgY, rfl⟩
-    refine ⟨gY.property, ?_⟩
-    change ∀ y : G, y ∈ Y → y * (gY : G) = (gY : G) * y
-    intro y hyY
-    exact congrArg Subtype.val
-      (Subgroup.mem_center_iff.mp hgY ⟨y, hyY⟩)
-  · intro hg
-    let gY : Y := ⟨g, hg.1⟩
-    refine ⟨gY, ?_, rfl⟩
-    apply Subgroup.mem_center_iff.mpr
-    intro y
-    apply Subtype.ext
-    exact (Subgroup.mem_centralizer_iff.mp hg.2) y y.property
 
 /- Source interface for Claim (14): construct the `S_3` quotient data and a
 subgroup `R1` above `RΣ`, with `R2` fixed as `C_G(Z1)`, exposing only the
@@ -1279,9 +1053,9 @@ private theorem chapter2_claim14_center_action_sylow_source_interface
     have hP_le_CZ1 : P ≤ Subgroup.centralizer (Z1 : Set G) :=
       Subgroup.le_centralizer_iff.mpr hZ1_le_CP
     have hP_norm_Z1 : P ≤ Subgroup.normalizer (Z1 : Set G) :=
-      hP_le_CZ1.trans (claim14_centralizer_le_normalizer Z1)
+      hP_le_CZ1.trans (centralizer_le_normalizer_set Z1)
     have hC0card : Nat.card (Z1 ⊔ P : Subgroup G) = 9 := by
-      rw [claim14_natCard_sup_eq_mul_of_disjoint_of_le_normalizer
+      rw [lemma101_natCard_sup_eq_mul
         Z1 P hP_norm_Z1 hZ1_disj_P, hZ1card, hPcard]
     have hC0subcard :
         Nat.card ((Z1 ⊔ P).subgroupOf (R ⊔ Sigma : Subgroup G)) = 9 := by
@@ -1322,7 +1096,7 @@ private theorem chapter2_claim14_center_action_sylow_source_interface
       have hP_le_CT : P ≤ Subgroup.centralizer (T : Set G) :=
         Subgroup.le_centralizer_iff.mpr hR.2.2.1
       have hP_norm_T : P ≤ Subgroup.normalizer (T : Set G) :=
-        hP_le_CT.trans (claim14_centralizer_le_normalizer T)
+        hP_le_CT.trans (centralizer_le_normalizer_set T)
       have hR_norm_T : R ≤ Subgroup.normalizer (T : Set G) := by
         rw [hR.1]
         exact sup_le Subgroup.le_normalizer hP_norm_T
@@ -1351,7 +1125,7 @@ private theorem chapter2_claim14_center_action_sylow_source_interface
       have hP_le_CZ1 : P ≤ Subgroup.centralizer (Z1 : Set G) :=
         Subgroup.le_centralizer_iff.mpr hZ1_le_CP
       have hP_norm_Z1 : P ≤ Subgroup.normalizer (Z1 : Set G) :=
-        hP_le_CZ1.trans (claim14_centralizer_le_normalizer Z1)
+        hP_le_CZ1.trans (centralizer_le_normalizer_set Z1)
       have hinter : T ⊓ (Z1 ⊔ P) = Z1 := by
         apply le_antisymm
         · intro x hx
@@ -1422,13 +1196,13 @@ private theorem chapter2_claim14_center_action_sylow_source_interface
     have hN_norm_C0 : N ≤ Subgroup.normalizer (C0 : Set G) := by
       have : (Subgroup.center X).Characteristic := by infer_instance
       have hnorm :=
-        claim14_normalizer_le_normalizer_map_subtype_of_characteristic
+        normalizer_le_normalizer_map_characteristic
           X (Subgroup.center X)
       simpa [N, hcenterMap] using hnorm
     have hN_norm_Z1 : N ≤ Subgroup.normalizer (Z1 : Set G) := by
       have : (_root_.commutator X).Characteristic := by infer_instance
       have hnorm :=
-        claim14_normalizer_le_normalizer_map_subtype_of_characteristic
+        normalizer_le_normalizer_map_characteristic
           X (_root_.commutator X)
       rw [Subgroup.map_subtype_commutator] at hnorm
       simpa [N, X, hderived] using hnorm
@@ -1437,11 +1211,11 @@ private theorem chapter2_claim14_center_action_sylow_source_interface
         have hZ1_le_CP : Z1 ≤ Subgroup.centralizer (P : Set G) :=
           hZ1_le_T.trans hR.2.2.1
         exact (Subgroup.le_centralizer_iff.mpr hZ1_le_CP).trans
-          (claim14_centralizer_le_normalizer Z1)
+          (centralizer_le_normalizer_set Z1)
       calc
         Nat.card C0 = Nat.card Z1 * Nat.card P := by
           simpa [C0] using
-            claim14_natCard_sup_eq_mul_of_disjoint_of_le_normalizer
+            lemma101_natCard_sup_eq_mul
               Z1 P hP_norm_Z1 (hR.2.1.mono hZ1_le_T le_rfl)
         _ = 9 := by rw [hZ1card, hPcard]
     have hC0cube : ∀ x : C0, x ^ 3 = 1 := by
@@ -1450,7 +1224,7 @@ private theorem chapter2_claim14_center_action_sylow_source_interface
         hZ1_le_T.trans hR.2.2.1
       have hP_norm_Z1 : P ≤ Subgroup.normalizer (Z1 : Set G) :=
         (Subgroup.le_centralizer_iff.mpr hZ1_le_CP).trans
-          (claim14_centralizer_le_normalizer Z1)
+          (centralizer_le_normalizer_set Z1)
       have hxProd : (x : G) ∈ (Z1 : Set G) * (P : Set G) := by
         rw [← Subgroup.coe_mul_of_right_le_normalizer_left Z1 P hP_norm_Z1]
         exact x.property
@@ -1678,7 +1452,7 @@ private theorem chapter2_claim14_center_action_sylow_source_interface
               hZ1_le_T.trans hR.2.2.1
             have hP_norm_Z1 : P ≤ Subgroup.normalizer (Z1 : Set G) :=
               (Subgroup.le_centralizer_iff.mpr hZ1_le_CP).trans
-                (claim14_centralizer_le_normalizer Z1)
+                (centralizer_le_normalizer_set Z1)
             have hxProd : x ∈ (Z1 : Set G) * (P : Set G) := by
               rw [← Subgroup.coe_mul_of_right_le_normalizer_left Z1 P hP_norm_Z1]
               exact hx.2
@@ -1724,12 +1498,12 @@ private theorem chapter2_claim14_center_action_sylow_source_interface
         have hqWitness :
             q ∈ Q ⊓ Subgroup.centralizer (P : Set G) ∧
               A = rightConjugate A q :=
-          ⟨hqCQ, (claim14_rightConjugate_eq_self_of_mem_normalizer hqNormA).symm⟩
+          ⟨hqCQ, (PFchapter1section1.rightConjugate_eq_self_of_mem_normalizer hqNormA).symm⟩
         have honeWitness :
             (1 : G) ∈ Q ⊓ Subgroup.centralizer (P : Set G) ∧
               A = rightConjugate A 1 := by
           exact ⟨by simp,
-            (claim14_rightConjugate_eq_self_of_mem_normalizer
+            (PFchapter1section1.rightConjugate_eq_self_of_mem_normalizer
               (show (1 : G) ∈ Subgroup.normalizer (A : Set G) by simp)).symm⟩
         have hqEqC : q = c := hcUnique q hqWitness
         have hOneEqC : (1 : G) = c := hcUnique 1 honeWitness
@@ -2007,12 +1781,12 @@ private theorem chapter2_claim14_center_action_sylow_source_interface
       hZ1_le_T.trans hR.2.2.1
     have hP_norm_Z1 : P ≤ Subgroup.normalizer (Z1 : Set G) :=
       (Subgroup.le_centralizer_iff.mpr hZ1_le_CP).trans
-        (claim14_centralizer_le_normalizer Z1)
+        (centralizer_le_normalizer_set Z1)
     have hC0card : Nat.card C0 = 9 := by
       calc
         Nat.card C0 = Nat.card Z1 * Nat.card P := by
           simpa [C0] using
-            claim14_natCard_sup_eq_mul_of_disjoint_of_le_normalizer
+            lemma101_natCard_sup_eq_mul
               Z1 P hP_norm_Z1 hZ1_disj_P
         _ = 9 := by rw [hZ1card, hPcard]
     have hZ1subC0card : Nat.card (Z1.subgroupOf C0) = 3 := by
@@ -2109,7 +1883,7 @@ private theorem chapter2_claim14_center_action_sylow_source_interface
         hR2p.center_nontrivial
     have hcenter_map :
         (Subgroup.center R2g).map R2g.subtype = C2 := by
-      simpa [C2] using claim14_center_map_subtype R2g
+      simpa [C2] using center_map_subtype_eq_inf_centralizer R2g
     have hC2_ne_bot : C2 ≠ ⊥ := by
       intro hC2bot
       have hmapbot : (Subgroup.center R2g).map R2g.subtype = ⊥ := by
@@ -2297,7 +2071,7 @@ public theorem claim_14
       rw [pow_one, hch.B1.P_card, hExceptionalCase.1])
   have hP_norm_T : P ≤ Subgroup.normalizer (T : Set G) := by
     intro x hxP
-    apply claim14_centralizer_le_normalizer T
+    apply centralizer_le_normalizer_set T
     rw [Subgroup.mem_centralizer_iff]
     intro y hyT
     exact

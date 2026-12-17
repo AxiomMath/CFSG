@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGOneFiveDefs
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 
 public section
 
@@ -87,33 +88,33 @@ theorem ggWeylMatrix_exists_path_of_rank {ι : Type} (M : CoxeterMatrix ι) (hM 
     · intro hab
       have h02 : M.M (e ⟨0, h0⟩) (e ⟨2, h2⟩) = 2 := by
         rw [hD, CoxeterMatrix.reindex_apply]
-        simp only [Equiv.symm_apply_apply, ggCoxeterMatrixD_apply, CartanMatrix.D,
-          Matrix.of_apply, Fin.mk.injEq]
+        simp only [Equiv.symm_apply_apply, ggCoxeterMatrixD_apply, D_rev_rev_apply,
+          Fin.mk.injEq]
         simp
         split_ifs <;> simp <;> omega
       rw [hab] at h02
       simp at h02
     · left
       rw [hD, CoxeterMatrix.reindex_apply]
-      simp only [Equiv.symm_apply_apply, ggCoxeterMatrixD_apply, CartanMatrix.D,
-        Matrix.of_apply, Fin.mk.injEq]
+      simp only [Equiv.symm_apply_apply, ggCoxeterMatrixD_apply, D_rev_rev_apply,
+        Fin.mk.injEq]
       simp
       split_ifs <;> simp <;> omega
     · left
       rw [hD, CoxeterMatrix.reindex_apply]
-      simp only [Equiv.symm_apply_apply, ggCoxeterMatrixD_apply, CartanMatrix.D,
-        Matrix.of_apply, Fin.mk.injEq]
+      simp only [Equiv.symm_apply_apply, ggCoxeterMatrixD_apply, D_rev_rev_apply,
+        Fin.mk.injEq]
       simp
       split_ifs <;> simp <;> omega
     · rw [hD, CoxeterMatrix.reindex_apply]
-      simp only [Equiv.symm_apply_apply, ggCoxeterMatrixD_apply, CartanMatrix.D,
-        Matrix.of_apply, Fin.mk.injEq]
+      simp only [Equiv.symm_apply_apply, ggCoxeterMatrixD_apply, D_rev_rev_apply,
+        Fin.mk.injEq]
       simp
       split_ifs <;> simp <;> omega
     · left
       rw [hD, CoxeterMatrix.reindex_apply]
-      simp only [Equiv.symm_apply_apply, ggCoxeterMatrixD_apply, CartanMatrix.D,
-        Matrix.of_apply, Fin.mk.injEq]
+      simp only [Equiv.symm_apply_apply, ggCoxeterMatrixD_apply, D_rev_rev_apply,
+        Fin.mk.injEq]
       simp
       split_ifs <;> simp <;> omega
   ·

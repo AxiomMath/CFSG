@@ -10,6 +10,9 @@ import CFSG.Quasithin.EmptyFaithful.T1521SU3Out
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Sixteen67SmallKGJ1
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22yb
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -21,36 +24,6 @@ open CFSG.LocalAnalysis.UniquenessCase.UC22 (IsSpor)
 open CFSG.ClassicalGroups.UnitaryFlag (unitarySU unitaryPSU unitaryProj unitaryProj_surjective
   unitaryPSUEquiv)
 open CFSG.LocalAnalysis.ComponentInitial (UnitaryFieldData)
-
-private theorem r1f2_ne_one {G : Type*} [Group G] {x : G} (hx : orderOf x = 3) : x ≠ 1 := by
-  rintro rfl
-  rw [orderOf_one] at hx
-  norm_num at hx
-
-private theorem r1f2_pow_three {G : Type*} [Group G] {x : G} (hx : orderOf x = 3) :
-    x ^ 3 = 1 := by
-  rw [← hx]
-  exact pow_orderOf_eq_one x
-
-private theorem r1f2_isCyclic_of_card_le_two {G : Type*} [Group G] [Finite G]
-    (h : Nat.card G ≤ 2) : IsCyclic G := by
-  have h0 : 0 < Nat.card G := Nat.card_pos
-  refine isCyclic_of_card_dvd_prime (p := 2) ?_
-  obtain h1 | h1 : Nat.card G = 1 ∨ Nat.card G = 2 := by omega
-  · rw [h1]
-    exact one_dvd 2
-  · rw [h1]
-
-private theorem r1f2_odd_card_of_forall {G : Type*} [Group G] [Finite G] (H : Subgroup G)
-    (h : ∀ c ∈ H, c ^ 2 = 1 → c = 1) : Odd (Nat.card H) := by
-  by_contra hodd
-  rw [Nat.not_odd_iff_even] at hodd
-  obtain ⟨c, hc⟩ := exists_prime_orderOf_dvd_card' (G := H) 2 (even_iff_two_dvd.mp hodd)
-  have hc2 : (c : G) ^ 2 = 1 := by
-    rw [← Subgroup.coe_pow, ← hc, pow_orderOf_eq_one, Subgroup.coe_one]
-  have h1 : c = 1 := Subtype.ext (h c c.2 hc2)
-  rw [h1, orderOf_one] at hc
-  norm_num at hc
 
 private theorem r1f2_isCyclic_of_outer {K : Type} [Group K]
     (hcyc : ∀ B : Subgroup (MulAut K), IsPGroup 2 B → IsCyclic (B.map
@@ -76,7 +49,7 @@ theorem odd_card_centralizer_of_psl_two_two {K : Type} [Group K] [Finite K] {f :
   have hf2 : 2 ≤ f := (UC22.P22fin.isL2Ev_of_isL2 hK).2
   have hev : Even (2 ^ f) := (Nat.even_pow' (by omega)).mpr even_two
   rcases (CFSG.RankThree.PartTwo.Sec11.TwoStarProof.centralizer_isCyclic_card hf2 e
-    (r1f2_ne_one hx) (r1f2_pow_three hx)).2 with h | h <;> rw [h]
+    (r1f2_ne_one hx) (cube_eq_one_of_orderOf hx)).2 with h | h <;> rw [h]
   · exact Nat.Even.sub_odd Nat.one_le_two_pow hev odd_one
   · exact hev.add_one
 
@@ -96,10 +69,10 @@ theorem odd_card_centralizer_of_psl_three_two {K : Type} [Group K] [Finite K] {f
     exact hq
   obtain ⟨σ⟩ := CFSG.RankThree.PartTwo.Sec4.RonanKChevTwo.nonempty_sl_three_mulEquiv_projSL hF
   set e' := e.trans σ.symm
-  refine r1f2_odd_card_of_forall _ fun c hc hc2 => e'.injective ?_
+  refine odd_card_of_no_inv _ fun c hc hc2 => e'.injective ?_
   rw [map_one]
   exact CFSG.RankThree.PartTwo.Sec4.RonanKChevTwo.sl_three_eq_one_of_commute hF
-    (x := e' x) (c := e' c) (by rw [← map_pow, r1f2_pow_three hx, map_one])
+    (x := e' x) (c := e' c) (by rw [← map_pow, cube_eq_one_of_orderOf hx, map_one])
     (by rw [Ne, map_eq_one_iff e' e'.injective]; exact r1f2_ne_one hx)
     (by rw [← map_mul, ← map_mul, mem_centralizer_singleton_iff.mp hc])
     (by rw [← map_pow, hc2, map_one])
@@ -110,7 +83,7 @@ theorem isCyclic_of_inf_inner_eq_bot_of_psl_three_two {K : Type} [Group K] [Fini
   obtain ⟨e⟩ := CFSG.RankThree.PartOne.projSL_of_statedClassicalModel
     (hK.statedClassicalModel (by decide))
   have : Finite (MulAut K) := MulEquiv.finite_left
-  exact r1f2_isCyclic_of_card_le_two
+  exact isCyclic_of_natCard_le_two
     (CFSG.RankThree.PartTwo.Sec20.L3OddGroup.card_le_two_of_inf_inn_eq_bot_L3 hq e hW hWi)
 
 private theorem r1f2_exists_unitarySU {K : Type} [Group K] {f : ℕ} (hq : 2 ^ f % 3 = 1)
@@ -127,10 +100,10 @@ theorem odd_card_centralizer_of_psu_three_two {K : Type} [Group K] [Finite K] {f
     (hq : 2 ^ f % 3 = 1) (hK : LieModel K .PSU 3 2 f) {x : K} (hx : orderOf x = 3) :
     Odd (Nat.card (centralizer ({x} : Set K))) := by
   obtain ⟨F, _, h, ⟨e⟩⟩ := r1f2_exists_unitarySU hq hK
-  refine r1f2_odd_card_of_forall _ fun c hc hc2 => e.injective ?_
+  refine odd_card_of_no_inv _ fun c hc hc2 => e.injective ?_
   rw [map_one]
   exact CFSG.RankThree.PartTwo.Sec4.RonanKChevTwo.su_three_eq_one_of_commute h hq
-    (x := e x) (c := e c) (by rw [← map_pow, r1f2_pow_three hx, map_one])
+    (x := e x) (c := e c) (by rw [← map_pow, cube_eq_one_of_orderOf hx, map_one])
     (by rw [Ne, map_eq_one_iff e e.injective]; exact r1f2_ne_one hx)
     (by rw [← map_mul, ← map_mul, mem_centralizer_singleton_iff.mp hc])
     (by rw [← map_pow, hc2, map_one])
@@ -164,7 +137,7 @@ theorem isCyclic_of_le_centralizer_of_isSpor_J1 {K : Type} [Group K] [Finite K]
     rw [← card_map_of_injective (f := e.toMonoidHom) e.injective]
     exact card_dvd_of_le hPC
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp h2
-  apply r1f2_isCyclic_of_card_le_two
+  apply isCyclic_of_natCard_le_two
   rw [hk]
   by_contra hlt
   have hk2 : 2 ≤ k := by

@@ -28,6 +28,7 @@ public import CFSG.Quasithin.Vol2.Ch4Sec3C53
 public import CFSG.Quasithin.Vol2.Ch4Sec3C64
 public import CFSG.Quasithin.Vol2.Ch4Sec3L436InspFFG2BT
 public import CFSG.Quasithin.Vol2.Ch4Sec3L436InspRed
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final
 
 public section
 

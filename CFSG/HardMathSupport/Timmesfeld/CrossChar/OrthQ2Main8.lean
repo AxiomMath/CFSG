@@ -3,6 +3,10 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.OrthQ2Main
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.OrthQ2Cover8
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.OrthQ2Unit
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -51,7 +55,7 @@ theorem orth2_isometry_eq_one (hK : Nat.card K = 2)
     (hQ : (QuadraticMap.polarBilin Q).Nondegenerate) (h5 : 5 ≤ finrank K V) {G : V ≃ₗ[K] V}
     (hGO : G ∈ TauCeti.QuadraticMap.orthogonalGroup Q)
     (hGy : ∀ y : orthDerived Q, G * (y : V ≃ₗ[K] V) * G⁻¹ = y) : G = 1 := by
-  have : CharP K 2 := charP_two_of_card hK
+  have : CharP K 2 := charP_two_of_card_two' hK
   have hnexcV : ¬ SmallFixedException Q := by
     rintro (⟨h, -⟩ | ⟨⟨h, -⟩, -⟩) <;> omega
   refine CFSG.StandardType.LayerCores.OrthRegular.eq_one_of_commute_orthDerived hQ (by omega)
@@ -65,7 +69,7 @@ theorem orth2_mem_innerAut_of_pow_three (hK : Nat.card K = 2)
     (hT : ∃ U : Submodule K V, finrank K U = 3 ∧ ∀ u ∈ U, Q u = 0) (h5 : 5 ≤ finrank K V)
     (hsemi : ∀ α : MulAut (ProjOrthDerived Q), KCOrthogonalAut.InducedBySemilinear Q α)
     {d : MulAut (ProjOrthDerived Q)} (hd : d ^ 3 = 1) : d ∈ innerAut (ProjOrthDerived Q) := by
-  have : CharP K 2 := charP_two_of_card hK
+  have : CharP K 2 := charP_two_of_card_two' hK
   obtain ⟨-, -, -, -, -, -, hodd, -, -⟩ :=
     orthogonal_high_Witt_derived_quotient_and_odd_lifts hQ hT
   obtain ⟨G, hGO, hG⟩ := exists_isometry_of_inducedBySemilinear hK (hsemi d)
@@ -101,7 +105,7 @@ theorem orth2_eq_one_of_isometry_eight (hK : Nat.card K = 2)
   classical
   have hp : Nat.Prime 3 := Nat.prime_three
   have : Fact (Nat.Prime 3) := ⟨hp⟩
-  have : CharP K 2 := charP_two_of_card hK
+  have : CharP K 2 := charP_two_of_card_two' hK
   have : Finite V := Module.finite_of_finite K
   have hpl : (3 : ℕ) ≠ ringChar K := by rw [ringChar_eq_two_of_card hK]; norm_num
   obtain ⟨-, -, -, hsimple, hnonab, -, hodd, -, -⟩ :=
@@ -115,7 +119,7 @@ theorem orth2_eq_one_of_isometry_eight (hK : Nat.card K = 2)
       exact hcd (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top d) c)
   have hinj : Function.Injective
       (MulAut.conj : ProjOrthDerived Q →* MulAut (ProjOrthDerived Q)) :=
-    conj_injective_of_center_bot' hcenter
+    conj_injective_of_center_bot hcenter
   have hmk := mk_injective_of_card_two (Q := Q) hK
   set ι : orthDerived Q →* MulAut (ProjOrthDerived Q) :=
     (MulAut.conj : ProjOrthDerived Q →* MulAut (ProjOrthDerived Q)).comp
@@ -189,7 +193,7 @@ theorem orth2_eq_one_of_isometry_eight (hK : Nat.card K = 2)
     have hc := commute_of_mem_localDeltaIn hg ((hmemDh (xh z)).1 (hxhD z))
     have h1 : MulAut.conj (g (QuotientGroup.mk (xh z))) =
         MulAut.conj (QuotientGroup.mk (xh z) : ProjOrthDerived Q) := by
-      rw [← mul_conj_mul_inv, ← hιapp, hc, mul_assoc, mul_inv_cancel, mul_one]
+      rw [← Fischer.mul_conj_mul_inv, ← hιapp, hc, mul_assoc, mul_inv_cancel, mul_one]
     have h2 := hinj h1
     rw [hGg] at h2
     have h3 : G * (xh z : V ≃ₗ[K] V) * G⁻¹ = xh z := congrArg Subtype.val (hmk h2)
@@ -262,7 +266,7 @@ theorem orth2_eq_one_of_isometry_eight (hK : Nat.card K = 2)
         (xh z : V ≃ₗ[K] V).toLinearMap + 1 := by
       ext w
       simp only [eCyc, LinearMap.add_apply, act_zero, one_apply_eq_self, act_add,
-        mul_apply_eq_comp, hact, pow_two, LinearEquiv.coe_coe]
+        mul_apply_eq_comp, hact, pow_two, LinearEquiv.coe_toLinearMap]
       abel
     have hker : LinearMap.ker (eCyc ρ z) =
         primaryComponent (xh z : V ≃ₗ[K] V).toLinearMap (cyc3 K) := by

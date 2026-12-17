@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenBN.Tits.I21SixTwoC3
 public import CFSG.LocalAnalysis.EvenBN.Tits.I21SixTwoC4
 public import CFSG.LocalAnalysis.EvenBN.Tits.Prelim.SecTwoTwoGroup
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -55,7 +57,7 @@ theorem mk_config {P T L : Subgroup G} {y w m : G} (ht0 : T0 y w)
     rw [← hcl] at hm
     exact hmT (Subgroup.mem_inf.mp hm).1
   · rw [← hcl]
-    exact Subgroup.mem_inf.mpr ⟨sq_mem_of_relIndex_two hrel hmP, pow_mem hmL 2⟩
+    exact Subgroup.mem_inf.mpr ⟨sq_mem_of_relIndex_eq_two hrel hmP, pow_mem hmL 2⟩
   · intro g hg
     obtain ⟨hgP, hgL⟩ := Subgroup.mem_inf.mp hg
     by_cases hgT : g ∈ T

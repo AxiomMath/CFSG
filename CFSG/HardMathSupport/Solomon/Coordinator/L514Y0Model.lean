@@ -51,14 +51,9 @@ theorem l514y0_nu_of_models {S Y P : Type*} [Group S] [Group Y] [Group P]
     apply eY.injective
     rw [MulEquiv.apply_symm_apply, hY, MulEquiv.apply_symm_apply]
 
-theorem l514y0_isL3Raw {Y : Type*} [Group Y] {r : ℕ} (h : IsL3Eps r Y) : IsL3Raw r Y := by
-  rcases h with ⟨-, h⟩ | ⟨-, h⟩
-  · exact Or.inl h
-  · exact Or.inr h
-
 theorem l514y0_center_bot {Y : Type} [Group Y] (hY : CFSG.Open.IsQuasisimple Y) {r : ℕ}
     (hr : IsL3Eps r Y) : Subgroup.center Y = ⊥ := by
-  rcases l3_std hY (l514y0_isL3Raw hr) with ⟨F, _, _, e, hZ⟩ | ⟨p, f, F, _, hF, hq, e, hZ⟩ <;>
+  rcases l3_std hY (Lemma514CoverNs.p3_raw_of_eps hr) with ⟨F, _, _, e, hZ⟩ | ⟨p, f, F, _, hF, hq, e, hZ⟩ <;>
     exact hZ
 
 theorem l514y0_psl {Y : Type} [Group Y] [Finite Y] (hY : CFSG.Open.IsQuasisimple Y) {r : ℕ}
@@ -72,7 +67,7 @@ theorem l514y0_psl {Y : Type} [Group Y] [Finite Y] (hY : CFSG.Open.IsQuasisimple
   let eY : Y ≃* projectiveSL 3 F := (barEquivBot hZ).symm.trans e
   have h2 : IsPSLn 3 (Nat.card F) Y :=
     ⟨F, inferInstance, inferInstance, rfl, ⟨eY.trans (psiO F).symm⟩⟩
-  have hrL3 := l514y0_isL3Raw hr
+  have hrL3 := Lemma514CoverNs.p3_raw_of_eps hr
   have hrF : r = Nat.card F := (inputL3iso_holds Y r (Nat.card F) hrL3 (Or.inl h2)).1
   have hr3 : r % 3 = 1 := by
     rcases hr with ⟨h3, -⟩ | ⟨-, hpsu⟩
@@ -117,7 +112,7 @@ theorem l514y0_psu {Y : Type} [Group Y] [Finite Y] (hY : CFSG.Open.IsQuasisimple
   have hKc : Nat.card K = (p ^ f) ^ 2 := by rw [hK.card, ← pow_mul, mul_comm]
   let eY : Y ≃* unitaryPSU hK 3 := (barEquivBot hZ).symm.trans e
   have h2 : IsPSUn 3 (p ^ f) Y := ⟨K, inferInstance, inferInstance, hKc, ⟨eY.trans (psuO hK)⟩⟩
-  have hrL3 := l514y0_isL3Raw hr
+  have hrL3 := Lemma514CoverNs.p3_raw_of_eps hr
   have hrF : r = p ^ f ∧ ¬ (IsPSLn 3 r Y ∧ IsPSUn 3 (p ^ f) Y) :=
     inputL3iso_holds Y r (p ^ f) hrL3 (Or.inr h2)
   have hr3 : r % 3 = 2 := by

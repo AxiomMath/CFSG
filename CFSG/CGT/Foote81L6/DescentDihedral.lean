@@ -2,6 +2,7 @@ module
 
 public import CFSG.Assembly.Defs
 public import CFSG.CGT.Foote81L6.Dihedral
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 

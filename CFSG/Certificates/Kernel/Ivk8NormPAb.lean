@@ -2,6 +2,9 @@ module
 
 public import CFSG.Certificates.Kernel.Ivk8NormPGlue
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8S12NormP
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -207,7 +210,7 @@ theorem noP_of_cents_ab [Finite M] {G S₀ : Subgroup M} (hS₀G : S₀ ≤ G) {
   have hAH : A ∈ closure S := subset_closure hAx
   have hBH : B ∈ closure S := subset_closure hBx
   have hHc : ∀ h ∈ closure S, h * A = A * h ∧ h * B = B * h := fun h hh =>
-    ⟨comm_of_mem_closure hcommS h hh _ hAH, comm_of_mem_closure hcommS h hh _ hBH⟩
+    ⟨GroupTheory.TwoWeights.closure_comm hcommS h hh _ hAH, GroupTheory.TwoWeights.closure_comm hcommS h hh _ hBH⟩
   have hHS : closure S ≤ S₀ := (closure_le _).2 hxsS
   obtain ⟨e, he, U, hUG, hUe, hUp, hU1, hnormU⟩ := CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.exists_cent_part
     hS₀G hp hp2 hAH hBH (hinv A hAx) (hinv B hBx) (hcomm A hAx B hBx) hA1 hB1 hAneB

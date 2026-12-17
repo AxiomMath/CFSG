@@ -6,7 +6,6 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGammaL2PSLRangeCentr
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGammaL2DihedralProjection
 public import CFSG.Quasithin.Background.F6CatRecogOut
 public import CFSG.Quasithin.EmptyFaithfulMultiple.FFLinear
-public import CFSG.Walter.J1Props
 public import CFSG.Quasithin.Background.F6CatRecogL2
 public import CFSG.Walter.W67.Statements
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherWalterSchurEight
@@ -16,9 +15,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Sporadic
 public import CFSG.Quasithin.Background.B4Statement
 public import CFSG.Quasithin.Background.JonesParshallSmallSL
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Reduce
-public import CFSG.Walter.J1Recog
-public import CFSG.Walter.J1
-public import CFSG.Walter.PSL2Facts
 public import CFSG.LinearAlgebra.LinearGroups.LinearTwo
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwo
 public import Certificates.Certificate100
@@ -44,9 +40,7 @@ public import CFSG.LocalAnalysis.LargeEvenClassification.SmallCfourFullObstructi
 public import CFSG.CharacterTheory.TwoRankLowerBound.BrauerCharacterCriterion
 public import CFSG.LocalAnalysis.LargeEvenClassification.SmallCfourProperSubgroups
 public import CFSG.LocalAnalysis.LargeEvenClassification.MacWilliamsReduction
-public import CFSG.Quasithin.H13.J4OrderBase
 public import CFSG.CharacterTheory.BrauerThirdMainTheorem.NormalizerClassLifting
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.CharacterTheory.BrauerThirdMainTheorem.PrincipalClassDefects
 public import CFSG.CharacterTheory.BrauerThirdMainTheorem.CentralResidueMaps
 public import Mathlib.Algebra.AffineMonoid.Basic
@@ -118,6 +112,12 @@ public import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.GraphAutomorphism
 public import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Symplectic.Levi
 public import TauCeti.LinearAlgebra.SymplecticGroup
 public import TauCeti.RepresentationTheory.Spin.Polarization.Split.Even
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+public import Certificates.Certificate7014
+public import CFSG.Quasithin.H13.J4Words
+public import CFSG.Walter.J1Props.W67
+public import CFSG.Walter.PSL2Facts.FieldAut
+public import Certificates.Data.CFSGNative.H13.J4Data
 
 public section
 
@@ -168,11 +168,6 @@ theorem psl2_card_eq_of_mod_sixteen {q : ℕ} (hq : q % 16 = 7 ∨ q % 16 = 9) :
   rw [psl2_card_odd, hmu]
   ring
 
-theorem le_psl2_card {q : ℕ} (hq : 11 ≤ q) : 660 ≤ q * (q ^ 2 - 1) / 2 := by
-  have h1 : 121 ≤ q ^ 2 := by nlinarith
-  have h2 : 11 * 120 ≤ q * (q ^ 2 - 1) := Nat.mul_le_mul hq (by omega)
-  omega
-
 theorem notSL2_of_card_psl2_mod_eight {M : Type*} [Group M] {q : ℕ}
     (hc : Nat.card M = q * (q ^ 2 - 1) / 2) (hq : q % 8 = 3 ∨ q % 8 = 5) (h11 : 11 ≤ q) :
     NotSL2 M := by
@@ -181,7 +176,7 @@ theorem notSL2_of_card_psl2_mod_eight {M : Type*} [Group M] {q : ℕ}
   · rw [hc, hN]
     exact mod_two_pow_succ_of_odd hw
   · rw [hc]
-    have := le_psl2_card h11
+    have := psl2_ge h11
     norm_num
     omega
 
@@ -193,7 +188,7 @@ theorem notSL2_of_card_psl2_mod_sixteen {M : Type*} [Group M] {q : ℕ}
     exact mod_two_pow_succ_of_odd hw
   · rw [hc]
     rcases le_or_gt 11 q with h | h
-    · have := le_psl2_card h
+    · have := psl2_ge h
       norm_num
       omega
     · interval_cases q <;> revert hq <;> norm_num
@@ -265,7 +260,7 @@ theorem socle_pgl2 (K : Type) [Field K] [Finite K] (hodd : IsOddPrimePower (Nat.
   have ψ : PSL2 K ≃* ↥N := psl2EquivToPGLRange K
   have hC := pgl2_centralizer_eq_bot K hodd (by omega)
   refine Or.inr ⟨N, Subgroup.normal_of_index_eq_two (pgl2_psl2Range_index_eq_two K hodd),
-    CFSG.LocalCores.isQuasisimple_of_mulEquiv ψ (isQuasisimple_of_isSimpleGroup hnab), ?_,
+    CFSG.LocalCores.isQuasisimple_of_mulEquiv ψ (LocalAnalysis.RankThreeTheoremC.zja_isQuasisimple_of_simple hnab), ?_,
     hS.of_mulEquiv ψ.symm, fun _ => hC⟩
   rw [hC, Subgroup.card_bot]
   exact odd_one
@@ -291,7 +286,7 @@ theorem socle_pSigmaL2 (K : Type) [Field K] [Finite K] (hodd : IsOddPrimePower (
     rw [Subgroup.mem_bot]
     exact Subtype.ext hx'
   refine Or.inr ⟨N, (pGammaL2PSLRange_normal K hodd (by omega)).subgroupOf _,
-    CFSG.LocalCores.isQuasisimple_of_mulEquiv ψ (isQuasisimple_of_isSimpleGroup hnab), ?_,
+    CFSG.LocalCores.isQuasisimple_of_mulEquiv ψ (LocalAnalysis.RankThreeTheoremC.zja_isQuasisimple_of_simple hnab), ?_,
     hS.of_mulEquiv ψ.symm, fun _ => hC⟩
   rw [hC, Subgroup.card_bot]
   exact odd_one
@@ -330,10 +325,6 @@ theorem socle_of_isPGL2 {D : Type} [Group D] {q : ℕ} (hq : q.Prime)
   refine Socle.of_mulEquiv (φ.trans (F6.PGL2Res.statedEquiv K)) (socle_pgl2 K hodd (by omega) ?_)
   exact notSL2_of_card_psl2_mod_eight (psl2_facts K hodd (by omega)).2.2
     (by rw [hK]; rcases hq24 with h | h <;> omega) h11
-
-theorem sq_mod_sixteen {p : ℕ} (hp : p % 8 = 3 ∨ p % 8 = 5) : p ^ 2 % 16 = 9 := by
-  have : p % 16 = 3 ∨ p % 16 = 5 ∨ p % 16 = 11 ∨ p % 16 = 13 := by omega
-  rcases this with h | h | h | h <;> simp [Nat.pow_mod, h]
 
 theorem socle_of_isL2FieldExtCat {D : Type} [Group D] {p : ℕ} (hp8 : p % 8 = 3 ∨ p % 8 = 5)
     (h : F6.IsL2FieldExtCat p D) : Socle D := by

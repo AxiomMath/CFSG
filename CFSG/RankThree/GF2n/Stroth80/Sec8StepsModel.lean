@@ -131,7 +131,7 @@ theorem sec8_card_W_mul_card_V {G : Type} [Group G] [Finite G] {M Q Z B : Subgro
   obtain ⟨T, hTπ, -, -⟩ := hD.linear_of_centralizes htM hcz
   have hZQ : Z ≤ Q := hc.Z_le_Q
   have hVQ : Vt M (LB M Q B) B Z t ≤ Q := hc.Vt_le_Q t
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   generalize Vt M (LB M Q B) B Z t = V at hVQ hZV hV hW ⊢
   have hWQ : Wt Q V ≤ Q := fun x hx => hx.1
   have hZW : Z ≤ Wt Q V := fun z hz => ⟨hZQ hz, Subgroup.mem_centralizer_iff.mpr fun v hv =>
@@ -214,7 +214,7 @@ theorem sec8_V1_le_Q {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G}
 
 theorem sec8_Z_le_V1 {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G}
     (_hc : Ctx M Q Z B) (t r : G) : Z ≤ Sec8V1 M Q Z B t r := by
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hVV₁ : Vt M (LB M Q B) B Z t ≤ Sec8V1 M Q Z B t r := by
     show Vt M (LB M Q B) B Z t ≤ ((Q ⊓ QB B) ⊔ Vt M (LB M Q B) B Z t) ⊓
       ((Q ⊓ QB (conjSubgroup r B)) ⊔ Vt M (LB M Q B) B Z t)
@@ -293,7 +293,7 @@ theorem sec8_card_img_V1 {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G}
     M₀.card_eq (sec8_V1_le_Q hc t r) (sec8_Z_le_V1 hc t r)
   have hcV : Nat.card ↥(Vt M (LB M Q B) B Z t) =
       Nat.card ↥Z * Nat.card ↥(M₀.img (Vt M (LB M Q B) B Z t)) :=
-    M₀.card_eq (hc.Vt_le_Q t) sec39_Z_le_Vt
+    M₀.card_eq (hc.Vt_le_Q t) aux_Z_le_Vt
   have hzc : 0 < Nat.card ↥Z := by
     rw [← hD.card]
     exact Nat.card_pos

@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGQ2LabelCartan
 public import CFSG.LocalAnalysis.StandardType.GGForkIndefLattice
 import CFSG.LocalAnalysis.StandardType.GGQ2LDatumDims
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.Defs
+import CFSG.Mathlib.LinearAlgebra.Quotient.Card
 
 public section
 
@@ -12,31 +16,15 @@ open CFSG CFSG.Assembly Module
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private theorem ggQ2LD_single_cast {p : ℕ} {N : Type} [DecidableEq N] (k i : N) :
-    (((Pi.single k (1 : ℤ) : N → ℤ) i : ℤ) : ZMod p) =
-      (Pi.single k (1 : ZMod p) : N → ZMod p) i := by
-  rw [Pi.single_apply, Pi.single_apply]
-  by_cases h : i = k
-  · rw [ite_eq_left h, ite_eq_left h]; exact Int.cast_one
-  · rw [ite_eq_right h, ite_eq_right h]; exact Int.cast_zero
-
-private theorem ggQ2LD_single_smul_sum {p : ℕ} {V : Type} [AddCommGroup V] [Module (ZMod p) V]
-    {N : Type} [Fintype N] [DecidableEq N] (k : N) (v : N → V) :
-    ∑ i, ((Pi.single k (1 : ZMod p) : N → ZMod p) i) • v i = v k := by
-  refine (Fintype.sum_eq_single k ?_).trans ?_
-  · intro i hi
-    rw [Pi.single_apply, ite_eq_right hi, zero_smul]
-  · rw [Pi.single_apply, ite_eq_left rfl, one_smul]
-
 private theorem ggQ2LD_neg_single_smul_sum {p : ℕ} {V : Type} [AddCommGroup V]
     [Module (ZMod p) V] {N : Type} [Fintype N] [DecidableEq N] (k : N) (v : N → V) :
     ∑ i, (((-Pi.single k (1 : ℤ) : N → ℤ) i : ℤ) : ZMod p) • v i = -v k := by
   have hcast : ∀ i, (((-Pi.single k (1 : ℤ) : N → ℤ) i : ℤ) : ZMod p) =
       -((Pi.single k (1 : ZMod p) : N → ZMod p) i) := by
     intro i
-    rw [Pi.neg_apply, Int.cast_neg, ggQ2LD_single_cast]
+    rw [Pi.neg_apply, Int.cast_neg, latw_single_cast]
   simp only [hcast, neg_smul]
-  rw [Finset.sum_neg_distrib, ggQ2LD_single_smul_sum]
+  rw [Finset.sum_neg_distrib, latw_single_smul_sum]
 
 private theorem ggQ2LD_lin_comb {p : ℕ} [Fact p.Prime] {G : Type} [Group G] {Bs L : Subgroup G}
     {x : G} (M : GGQ2LDatum p Bs L x) (j : M.Λ) (m : M.Λ → ℤ) :
@@ -64,7 +52,7 @@ private theorem ggQ2LD_lin_comb {p : ℕ} [Fact p.Prime] {G : Type} [Group G] {B
           rw [mul_smul]
       _ = C • ∑ i, ((Pi.single j (1 : ZMod p) : M.Λ → ZMod p) i) • M.coroot i :=
           (Finset.smul_sum).symm
-      _ = C • M.coroot j := by rw [ggQ2LD_single_smul_sum]
+      _ = C • M.coroot j := by rw [latw_single_smul_sum]
   have hcoef : ∀ i, (((m i : ℤ) : ZMod p) - C * ((Pi.single j (1 : ZMod p) : M.Λ → ZMod p) i))
       = ((ggSRefl M.cartan j m i : ℤ) : ZMod p) := by
     intro i
@@ -73,7 +61,7 @@ private theorem ggQ2LD_lin_comb {p : ℕ} [Fact p.Prime] {G : Type} [Group G] {B
       simp [ggSRefl]
     have hsingle : (((Pi.single j (1 : ℤ) : M.Λ → ℤ) i : ℤ) : ZMod p) =
         (Pi.single j (1 : ZMod p) : M.Λ → ZMod p) i :=
-      ggQ2LD_single_cast j i
+      latw_single_cast j i
     have hsum : ((∑ k, M.cartan j k * m k : ℤ) : ZMod p) = C := by
       rw [hC, Int.cast_sum]
       exact Finset.sum_congr rfl (fun k _ => Int.cast_mul (M.cartan j k) (m k))
@@ -99,10 +87,10 @@ theorem ggQ2LD_word_coroot {p : ℕ} [Fact p.Prime] {G : Type} [Group G] {Bs L :
       rw [show (1 : M.V ≃ₗ[ZMod p] M.V) (M.coroot k) = M.coroot k from rfl]
       calc M.coroot k =
             ∑ i, ((Pi.single k (1 : ZMod p) : M.Λ → ZMod p) i) • M.coroot i :=
-              (ggQ2LD_single_smul_sum k M.coroot).symm
+              (latw_single_smul_sum k M.coroot).symm
         _ = ∑ i, (((Pi.single k (1 : ℤ) : M.Λ → ℤ) i : ℤ) : ZMod p) • M.coroot i := by
               refine Finset.sum_congr rfl (fun i _ => ?_)
-              rw [ggQ2LD_single_cast]
+              rw [latw_single_cast]
   | cons j ψ ih =>
       rw [List.map_cons, List.prod_cons, map_mul, mul_apply_eq_comp]
       rw [ih]
@@ -170,19 +158,6 @@ theorem ggQ2LD_neg_of_word {p : ℕ} [Fact p.Prime] {G : Type} [Group G] {Bs L :
     rw [hcoe']
     exact ggQ2LD_neg_single_smul_sum (e k) M.coroot
 
-private theorem ggQLD_models_of_reindex {n : ℕ} {Λ : Type} {C₀ : Matrix (Fin n) (Fin n) ℤ}
-    (e : Fin n ≃ Λ) {C : Matrix Λ Λ ℤ}
-    (h : C = Matrix.reindex e e C₀ ∨ C = (Matrix.reindex e e C₀).transpose) :
-    (∀ i j, C (e i) (e j) = C₀ i j) ∨ (∀ i j, C (e i) (e j) = C₀ j i) := by
-  rcases h with h | h
-  · left
-    intro i j
-    simp only [h, Matrix.reindex_apply, Matrix.submatrix_apply, Equiv.symm_apply_apply]
-  · right
-    intro i j
-    simp only [h, Matrix.transpose_apply, Matrix.reindex_apply, Matrix.submatrix_apply,
-      Equiv.symm_apply_apply]
-
 theorem ggQ2_label_cartan_F4 {G : Type} [Group G] {Bs L : Subgroup G} {x : G}
     (M : GGQ2LDatum 3 Bs L x) {labL : LargeEvenLabel} (hW : GGQ2LabelWeyl labL M.coxeter)
     (htag : labL.tag = .F4) :
@@ -193,7 +168,7 @@ theorem ggQ2_label_cartan_F4 {G : Type} [Group G] {Bs L : Subgroup G} {x : G}
   refine ⟨e, ?_⟩
   have hC := M.isCartan
   rw [hcox] at hC
-  rcases ggQLD_models_of_reindex (C₀ := CartanMatrix.F₄) e
+  rcases models_of_reindex (C₀ := CartanMatrix.F₄) e
     (hC.eq_or_eq_transpose (ggIntCartan_F₄.reindex e)
       (ggAtMostOneMultipleEdge_F₄.reindex e)) with h | h
   · exact Or.inl h
@@ -213,7 +188,7 @@ private theorem ggQ2LD_word_check_C4 :
 
 private theorem ggQ2LD_word_check_D4 :
     ∀ k : Fin 4,
-      ggSWord (CartanMatrix.D 4) [0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3]
+      ggSWord ((CartanMatrix.D 4).submatrix Fin.rev Fin.rev) [0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3]
         (Pi.single k 1) = -Pi.single k 1 := by
   decide
 
@@ -250,7 +225,7 @@ theorem ggQ2LD_negW_of_rankFour {G : Type} [Group G] {Bs L : Subgroup G} {x : G}
     obtain ⟨e, hcox⟩ := hW
     have hC := M.isCartan
     rw [hcox] at hC
-    rcases ggQLD_models_of_reindex (C₀ := CartanMatrix.B 4) e
+    rcases models_of_reindex (C₀ := CartanMatrix.B 4) e
       (hC.eq_or_eq_transpose (ggIntCartan_B 4 |>.reindex e)
         (ggAtMostOneMultipleEdge_B 4 |>.reindex e)) with he | he
     · exact ggQ2LD_neg_of_word M e he _ ggQ2LD_word_check_B4
@@ -265,7 +240,7 @@ theorem ggQ2LD_negW_of_rankFour {G : Type} [Group G] {Bs L : Subgroup G} {x : G}
     obtain ⟨e, hcox⟩ := hW
     have hC := M.isCartan
     rw [hcox] at hC
-    rcases ggQLD_models_of_reindex (C₀ := CartanMatrix.B 4) e
+    rcases models_of_reindex (C₀ := CartanMatrix.B 4) e
       (hC.eq_or_eq_transpose (ggIntCartan_B 4 |>.reindex e)
         (ggAtMostOneMultipleEdge_B 4 |>.reindex e)) with he | he
     · exact ggQ2LD_neg_of_word M e he _ ggQ2LD_word_check_B4
@@ -280,12 +255,12 @@ theorem ggQ2LD_negW_of_rankFour {G : Type} [Group G] {Bs L : Subgroup G} {x : G}
     obtain ⟨e, hcox⟩ := hW
     have hC := M.isCartan
     rw [hcox] at hC
-    rcases ggQLD_models_of_reindex (C₀ := CartanMatrix.D 4) e
+    rcases models_of_reindex (C₀ := (CartanMatrix.D 4).submatrix Fin.rev Fin.rev) e
       (hC.eq_or_eq_transpose (ggIntCartan_D 4 |>.reindex e)
         (ggAtMostOneMultipleEdge_D 4 |>.reindex e)) with he | he
     · exact ggQ2LD_neg_of_word M e he _ ggQ2LD_word_check_D4
     · exact ggQ2LD_neg_of_word M e
-        (fun i j => (he i j).trans (congrFun (congrFun (CartanMatrix.D_transpose 4) i) j))
+        (fun i j => (he i j).trans (((CartanMatrix.D_isSymm 4).submatrix Fin.rev).apply i j))
         _ ggQ2LD_word_check_D4
   ·
     have htag' : tag = .twD := htag
@@ -331,7 +306,7 @@ theorem ggQ2LD_cartanKer_A4 {G : Type} [Group G] {Bs L : Subgroup G} {x : G}
   have hC := M.isCartan
   rw [hcox] at hC
   have he' : ∀ i j, M.cartan (e i) (e j) = CartanMatrix.A 4 i j := by
-    rcases ggQLD_models_of_reindex (C₀ := CartanMatrix.A 4) e
+    rcases models_of_reindex (C₀ := CartanMatrix.A 4) e
       (hC.eq_or_eq_transpose (ggIntCartan_A 4 |>.reindex e)
         (ggAtMostOneMultipleEdge_A 4 |>.reindex e)) with he | he
     · exact he
@@ -414,21 +389,17 @@ private theorem ggQ2LD_C5_kernel :
 
 private theorem ggQ2LD_D4_kernel :
     ∀ κ : Fin 4 → ZMod 3,
-      (∀ i : Fin 4, ∑ j : Fin 4, ((CartanMatrix.D 4 i j : ℤ) : ZMod 3) * κ j = 0) →
+      (∀ i : Fin 4, ∑ j : Fin 4,
+          (((CartanMatrix.D 4).submatrix Fin.rev Fin.rev i j : ℤ) : ZMod 3) * κ j = 0) →
         κ = 0 := by
   decide
 
 private theorem ggQ2LD_D5_kernel :
     ∀ κ : Fin 5 → ZMod 3,
-      (∀ i : Fin 5, ∑ j : Fin 5, ((CartanMatrix.D 5 i j : ℤ) : ZMod 3) * κ j = 0) →
+      (∀ i : Fin 5, ∑ j : Fin 5,
+          (((CartanMatrix.D 5).submatrix Fin.rev Fin.rev i j : ℤ) : ZMod 3) * κ j = 0) →
         κ = 0 := by
   decide +kernel
-
-private theorem ggQ2LD_F4_kernel :
-    ∀ κ : Fin 4 → ZMod 3,
-      (∀ i : Fin 4, ∑ j : Fin 4, ((CartanMatrix.F₄ i j : ℤ) : ZMod 3) * κ j = 0) →
-        κ = 0 := by
-  decide
 
 private theorem ggQ2LD_F4T_kernel :
     ∀ κ : Fin 4 → ZMod 3,
@@ -470,7 +441,7 @@ theorem ggQ2LD_shapeC_card {G : Type} [Group G] {Bs L : Subgroup G} {x : G}
       obtain ⟨e, hcox⟩ := hW
       have hc := M.isCartan
       rw [hcox] at hc
-      rcases ggQLD_models_of_reindex (C₀ := CartanMatrix.B 4) e
+      rcases models_of_reindex (C₀ := CartanMatrix.B 4) e
         (hc.eq_or_eq_transpose (ggIntCartan_B 4 |>.reindex e)
           (ggAtMostOneMultipleEdge_B 4 |>.reindex e)) with he | he
       · exfalso
@@ -483,7 +454,7 @@ theorem ggQ2LD_shapeC_card {G : Type} [Group G] {Bs L : Subgroup G} {x : G}
       obtain ⟨e, hcox⟩ := hW
       have hc := M.isCartan
       rw [hcox] at hc
-      rcases ggQLD_models_of_reindex (C₀ := CartanMatrix.B 5) e
+      rcases models_of_reindex (C₀ := CartanMatrix.B 5) e
         (hc.eq_or_eq_transpose (ggIntCartan_B 5 |>.reindex e)
           (ggAtMostOneMultipleEdge_B 5 |>.reindex e)) with he | he
       · exfalso
@@ -502,7 +473,7 @@ theorem ggQ2LD_shapeC_card {G : Type} [Group G] {Bs L : Subgroup G} {x : G}
       obtain ⟨e, hcox⟩ := hW
       have hc := M.isCartan
       rw [hcox] at hc
-      rcases ggQLD_models_of_reindex (C₀ := CartanMatrix.B 4) e
+      rcases models_of_reindex (C₀ := CartanMatrix.B 4) e
         (hc.eq_or_eq_transpose (ggIntCartan_B 4 |>.reindex e)
           (ggAtMostOneMultipleEdge_B 4 |>.reindex e)) with he | he
       · exfalso
@@ -515,7 +486,7 @@ theorem ggQ2LD_shapeC_card {G : Type} [Group G] {Bs L : Subgroup G} {x : G}
       obtain ⟨e, hcox⟩ := hW
       have hc := M.isCartan
       rw [hcox] at hc
-      rcases ggQLD_models_of_reindex (C₀ := CartanMatrix.B 5) e
+      rcases models_of_reindex (C₀ := CartanMatrix.B 5) e
         (hc.eq_or_eq_transpose (ggIntCartan_B 5 |>.reindex e)
           (ggAtMostOneMultipleEdge_B 5 |>.reindex e)) with he | he
       · exfalso
@@ -535,14 +506,14 @@ theorem ggQ2LD_shapeC_card {G : Type} [Group G] {Bs L : Subgroup G} {x : G}
       obtain ⟨e, hcox⟩ := hW
       have hc := M.isCartan
       rw [hcox] at hc
-      rcases ggQLD_models_of_reindex (C₀ := CartanMatrix.D 4) e
+      rcases models_of_reindex (C₀ := (CartanMatrix.D 4).submatrix Fin.rev Fin.rev) e
         (hc.eq_or_eq_transpose (ggIntCartan_D 4 |>.reindex e)
           (ggAtMostOneMultipleEdge_D 4 |>.reindex e)) with he | he
       · exfalso
         exact hκ0 (ggQ2LD_ker_reindex M e he hκ ggQ2LD_D4_kernel)
       · exfalso
-        exact hκ0 (ggQ2LD_ker_reindex (C₀ := CartanMatrix.D 4) M e
-          (fun i j => (he i j).trans (congrFun (congrFun (CartanMatrix.D_transpose 4) i) j))
+        exact hκ0 (ggQ2LD_ker_reindex (C₀ := (CartanMatrix.D 4).submatrix Fin.rev Fin.rev) M e
+          (fun i j => (he i j).trans (((CartanMatrix.D_isSymm 4).submatrix Fin.rev).apply i j))
           hκ ggQ2LD_D4_kernel)
     · exfalso
       have hm' : (5 : ℕ) = m + m := hm
@@ -561,20 +532,20 @@ theorem ggQ2LD_shapeC_card {G : Type} [Group G] {Bs L : Subgroup G} {x : G}
       obtain ⟨e, hcox⟩ := hW
       have hc := M.isCartan
       rw [hcox] at hc
-      rcases ggQLD_models_of_reindex (C₀ := CartanMatrix.D 5) e
+      rcases models_of_reindex (C₀ := (CartanMatrix.D 5).submatrix Fin.rev Fin.rev) e
         (hc.eq_or_eq_transpose (ggIntCartan_D 5 |>.reindex e)
           (ggAtMostOneMultipleEdge_D 5 |>.reindex e)) with he | he
       · exfalso
         exact hκ0 (ggQ2LD_ker_reindex M e he hκ ggQ2LD_D5_kernel)
       · exfalso
-        exact hκ0 (ggQ2LD_ker_reindex (C₀ := CartanMatrix.D 5) M e
-          (fun i j => (he i j).trans (congrFun (congrFun (CartanMatrix.D_transpose 5) i) j))
+        exact hκ0 (ggQ2LD_ker_reindex (C₀ := (CartanMatrix.D 5).submatrix Fin.rev Fin.rev) M e
+          (fun i j => (he i j).trans (((CartanMatrix.D_isSymm 5).submatrix Fin.rev).apply i j))
           hκ ggQ2LD_D5_kernel)
   ·
     have htag' : tag = .F4 := htag
     rcases ggQ2_label_cartan_F4 M hW htag' with ⟨e, he | he⟩
     · exfalso
-      exact hκ0 (ggQ2LD_ker_reindex M e he hκ ggQ2LD_F4_kernel)
+      exact hκ0 (ggQ2LD_ker_reindex M e he hκ dcm_F4_mulVec_zero)
     · exfalso
       refine hκ0 (ggQ2LD_ker_reindex (C₀ := CartanMatrix.F₄.transpose) M e ?_ hκ
         ggQ2LD_F4T_kernel)

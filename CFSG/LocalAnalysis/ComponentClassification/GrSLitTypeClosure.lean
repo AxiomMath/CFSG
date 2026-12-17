@@ -33,10 +33,10 @@ theorem GSRestrictedType.of_equiv {L M : Type} [Group L] [Group M]
     GSRestrictedType L := by
   rcases h with h | h | h | h | h
   · exact Or.inl (h.map fun f => e.trans f)
-  · exact Or.inr (Or.inl (LieType.CurtisTits.lieModel_of_mulEquiv e.symm h))
+  · exact Or.inr (Or.inl (Blueprint.LieModel.of_mulEquiv e.symm h))
   · exact Or.inr (Or.inr (Or.inl (h.map fun f => e.trans f)))
-  · exact Or.inr (Or.inr (Or.inr (Or.inl (LieType.CurtisTits.lieModel_of_mulEquiv e.symm h))))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (LieType.CurtisTits.lieModel_of_mulEquiv e.symm h))))
+  · exact Or.inr (Or.inr (Or.inr (Or.inl (Blueprint.LieModel.of_mulEquiv e.symm h))))
+  · exact Or.inr (Or.inr (Or.inr (Or.inr (Blueprint.LieModel.of_mulEquiv e.symm h))))
 
 @[expose] def ProperFixedComponents (τ ρ : ∀ (K : Type) [Group K], Prop) : Prop :=
   ∀ (G : Type) [Group G] [Finite G] (a b : G) (M T : Subgroup G), orderOf a = 2 →

@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch4Sec2Thm4213HatS
 public import CFSG.Sporadic.HeldB.InnerClass
 public import Certificates.Certificate7167
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -25,18 +27,9 @@ theorem hatCoreAt_of_card {M : Subgroup (Equiv.Perm (Fin n))} {r : Equiv.Perm (F
   intro t U S _ _ _ hUc hU _ _ _ _ _ _ _ _ _ _ _ hle
   have hsyl₁ := HatS.isSylowTwoOf_of_card hP₁ hc₁ hC hm
   have hsyl₂ := HatS.isSylowTwoOf_of_card hP₂ hc₂ hC hm
-  have h63 := hab U (hle.trans (HatS.pCoreOf_le_of_isSylowTwoOf hsyl₁))
-    (hle.trans (HatS.pCoreOf_le_of_isSylowTwoOf hsyl₂)) hUc
+  have h63 := hab U (hle.trans (LocalAnalysis.RankThreeTheoremC.TwelveNotLe.Tower.pCoreOf_le_of_isSylowTwoOf hsyl₁))
+    (hle.trans (LocalAnalysis.RankThreeTheoremC.TwelveNotLe.Tower.pCoreOf_le_of_isSylowTwoOf hsyl₂)) hUc
   omega
-
-theorem map_conj_le {X : Type} [Group X] {C P : Subgroup X} {d : X} (hd : d ∈ C) (hP : P ≤ C) :
-    P.map (MulAut.conj d).toMonoidHom ≤ C := by
-  rintro _ ⟨x, hx, rfl⟩
-  exact C.mul_mem (C.mul_mem hd (hP hx)) (C.inv_mem hd)
-
-theorem card_map_conj {X : Type} [Group X] (P : Subgroup X) (d : X) :
-    Nat.card (P.map (MulAut.conj d).toMonoidHom) = Nat.card P :=
-  Subgroup.card_map_of_injective (MulAut.conj d).injective
 
 theorem p0Words_lt : ∀ w ∈ p0Words, ∀ k ∈ w, k < 9 := by decide
 
@@ -105,14 +98,14 @@ theorem card_cent1 :
 theorem hatCoreAt_t0 :
     HatCoreAt (Equiv.Perm (Fin 8330)) heP (heGenPerm 0) := by
   obtain ⟨hP, hA, -, -⟩ := Certificates.certificate7167
-  exact hatCoreAt_of_card card_cent0 (by decide) heP0_le (map_conj_le heD0_mem heP0_le) hP
-    ((card_map_conj _ _).trans hP) hA
+  exact hatCoreAt_of_card card_cent0 (by decide) heP0_le (covtwob_map_conj_le heD0_mem heP0_le) hP
+    ((card_map_mulAutConj _ _).trans hP) hA
 
 theorem hatCoreAt_t1 :
     HatCoreAt (Equiv.Perm (Fin 8330)) heP heT1P := by
   obtain ⟨-, -, hP, hA⟩ := Certificates.certificate7167
-  exact hatCoreAt_of_card card_cent1 (by decide) heP1_le (map_conj_le heD1_mem heP1_le) hP
-    ((card_map_conj _ _).trans hP) hA
+  exact hatCoreAt_of_card card_cent1 (by decide) heP1_le (covtwob_map_conj_le heD1_mem heP1_le) hP
+    ((card_map_mulAutConj _ _).trans hP) hA
 
 theorem hatCoreAmb_he :
     HatCoreAmb (Equiv.Perm (Fin 8330)) heP := by

@@ -2,6 +2,10 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Final.L26.Pair
 public import CFSG.LieType.HighestRoot.SL2Outer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.FeitThompson.OddOrderTheorem
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -11,61 +15,10 @@ open Subgroup CFSG CFSG.LocalCores CFSG.GH74 CFSG.GH74.GLS CFSG.GH74.GLS.Stage2.
 open scoped commutatorElement
 
 
-theorem exists_pComponent_lift {X : Type} [Group X] [Finite X]
-    {K : Subgroup (X ⧸ pPrimeCore 2 X)} (hK : IsComponent K) :
-    ∃ J : Subgroup X, IsPComponent 2 J ∧ J.map (QuotientGroup.mk' (pPrimeCore 2 X)) = K := by
-  set π := QuotientGroup.mk' (pPrimeCore 2 X) with hπ
-  have hsurj : Function.Surjective π := QuotientGroup.mk'_surjective _
-  let 𝒮 : Set (Subgroup X) := {J | J.IsSubnormal ∧ J.map π = K}
-  have hne : (K.comap π) ∈ 𝒮 :=
-    ⟨hK.2.comap π, Subgroup.map_comap_eq_self_of_surjective hsurj K⟩
-  obtain ⟨J, hJ, hmin⟩ := (wellFounded_lt (α := Subgroup X)).has_min 𝒮 ⟨_, hne⟩
-  refine ⟨J, ⟨K, hK, hJ.1, hJ.2, fun J' hJ' hsub hmap => hmin J' ⟨hsub, hmap⟩ hJ'⟩, hJ.2⟩
-
-theorem isComponent_map_bar {X : Type} [Group X] [Finite X] {J : Subgroup X} (hJ : IsComponent J) :
-    IsComponent (J.map (QuotientGroup.mk' (pPrimeCore 2 X))) := by
-  have hnot : ¬ J ≤ (QuotientGroup.mk' (pPrimeCore 2 X)).ker := by
-    rw [QuotientGroup.ker_mk']
-    intro hle
-    have hsolv : Group.IsSolvable ↥J := by
-      have := CFSG.GH74.GLS.Stage2.Final.Thm4.pPrimeCore_solvable (X := X)
-      exact Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hle)
-    have := isQuasisimple_nontrivial hJ.1
-    have := hJ.1.1
-    exact Group.IsPerfect.not_isSolvable ↥J hsolv
-  exact ⟨isQuasisimple_map hJ.1 _ hnot, hJ.2.map (QuotientGroup.mk'_surjective _)⟩
-
-theorem exists_noncomm_of_isComponent {Y : Type} [Group Y] {K : Subgroup Y} (hK : IsComponent K) :
-    ∃ a ∈ K, ∃ b ∈ K, a * b ≠ b * a := by
-  obtain ⟨_, _, a, b, hab⟩ := hK.1
-  obtain ⟨a', rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨b', rfl⟩ := QuotientGroup.mk_surjective b
-  refine ⟨a', a'.2, b', b'.2, fun h => hab ?_⟩
-  rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
-  exact congrArg _ (Subtype.ext h)
-
 
 section Pair
 
 variable {X : Type} [Group X] [Finite X] {L₁ L₂ : Subgroup (X ⧸ pPrimeCore 2 X)}
-
-theorem comp_eq_of_map_eq {Γ Γ' : Subgroup X} (hΓ : IsComponent Γ) (hΓ' : IsComponent Γ')
-    (hmap : Γ.map (QuotientGroup.mk' (pPrimeCore 2 X)) = Γ'.map (QuotientGroup.mk' (pPrimeCore 2 X))) :
-    Γ = Γ' := by
-  rcases distinct_components_commute hΓ hΓ' with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, ha, b, hb, hab⟩ := exists_noncomm_of_isComponent (isComponent_map_bar hΓ)
-    apply hab
-    obtain ⟨a', ha', rfl⟩ := ha
-    rw [hmap] at hb
-    obtain ⟨b', hb', rfl⟩ := hb
-    have hcomm := (Subgroup.commutator_eq_bot_iff_le_centralizer.mp h) ha' |> fun hh => hh
-    have h1 : a' * b' = b' * a' := by
-      have := Subgroup.mem_centralizer_iff.mp (hcomm) b' hb'
-      exact this.symm
-    show (QuotientGroup.mk' (pPrimeCore 2 X)) a' * (QuotientGroup.mk' (pPrimeCore 2 X)) b' = _
-    rw [← map_mul, ← map_mul, h1]
 
 
 theorem exists_component_over
@@ -84,13 +37,13 @@ theorem exists_component_over
   have hlay : layer X ≤ L₂.comap π := by
     refine sSup_le fun Γ hΓ => ?_
     exact Subgroup.map_le_iff_le_comap.mp (hall Γ hΓ)
-  obtain ⟨J, hJ, hJmap⟩ := exists_pComponent_lift hc₁
+  obtain ⟨J, hJ, hJmap⟩ := C3.Layer1.Thm1.exists_pComponent_of_quotient_component hc₁
   have h1 : L₁ ≤ L₂ := by
     rw [← hJmap]
     exact Subgroup.map_le_iff_le_comap.mpr ((hlift J hJ).trans hlay)
   rcases distinct_components_commute hc₁ hc₂ with h | h
   · exact hne h
-  · obtain ⟨a, ha, b, hb, hab⟩ := exists_noncomm_of_isComponent hc₁
+  · obtain ⟨a, ha, b, hb, hab⟩ := OddStandard.AltStdSec.exists_not_comm_of_isComponent hc₁
     apply hab
     have := Subgroup.commutator_eq_bot_iff_le_centralizer.mp h ha
     exact (Subgroup.mem_centralizer_iff.mp this b (h1 hb)).symm
@@ -390,7 +343,7 @@ theorem PairShape.eq_one_of_odd_centralizes [Finite Q] (h : PairShape L₁ L₂)
       · rw [Subgroup.mem_centralizer_singleton_iff]; exact (h2 a ha).symm
     exact Subgroup.mem_centralizer_singleton_iff.mp (hle hx)
   have hmem : q ∈ L₁ ⊔ L₂ := h.fitting ▸ centralizer_generalizedFitting_le Q hcent
-  obtain ⟨a, ha, b, hb, hab⟩ := CFSG.GH74.GLS.Stage2.Final.L26.exists_mul_of_mem_sup_of_commute h.comm hmem
+  obtain ⟨a, ha, b, hb, hab⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm h.comm hmem
   have ha1 : ∀ l ∈ L₁, a * l = l * a := by
     intro l hl
     have e : l * a * b = a * l * b := by
@@ -456,13 +409,6 @@ theorem out_of_hasSL2Model {K : Type} [Group K] {P : ℕ → Prop} (hP : ∀ n, 
   rw [h1, map_mul, map_mul, map_mul, map_inv, map_inv, hy']
   simp [MulAut.conj_apply]
 
-
-theorem mul_self_eq_one_of_card_le_two {Z : Type*} [Group Z] [Finite Z] (hZ : Nat.card Z ≤ 2) (w : Z) : w * w = 1 := by
-  have h := pow_card_eq_one' (G := Z) (x := w)
-  have hpos : 0 < Nat.card Z := Nat.card_pos
-  interval_cases hc : Nat.card Z
-  · rw [pow_one] at h; rw [h, one_mul]
-  · rw [← sq]; exact h
 
 theorem PairShape.of_stage1Pair {G : Type} [Group G] [Finite G] {z : G} {S : Subgroup G} {q : ℕ}
     {L₁ L₂ : Subgroup (CentralizerBar z)} (h : Stage1Pair G z S q L₁ L₂) : PairShape L₁ L₂ := by

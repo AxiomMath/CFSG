@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergCCCenterFourSevenGenerated
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -53,7 +54,7 @@ theorem card_le_two_of_fix (hnd : b.Nondegenerate) (hV : finrank (ZMod 2) V = 4)
     intro h
     rw [h, finrank_top] at hT
     omega
-  obtain ⟨v₀, -, hv₀⟩ := IsConcreteLE.exists_of_lt (lt_top_iff_ne_top.mpr hTne)
+  obtain ⟨v₀, -, hv₀⟩ := exists_mem_notMem_of_lt (lt_top_iff_ne_top.mpr hTne)
   have hsup : T ⊔ (ZMod 2) ∙ v₀ = ⊤ := by
     have hlt : T < T ⊔ (ZMod 2) ∙ v₀ := lt_of_le_of_ne le_sup_left fun h =>
       hv₀ (h ▸ Submodule.mem_sup_right (Submodule.mem_span_singleton_self v₀))
@@ -288,7 +289,7 @@ theorem index_chain {G : Type*} [Group G] [Finite G] (hG : IsPGroup 2 G)
     · rw [closure_le]
       rintro _ ⟨c, rfl⟩
       rw [SetLike.mem_coe, Subgroup.mem_subgroupOf, Subgroup.coe_pow]
-      refine ⟨mem_sup_left ?_, Dp.pow_mem (hCD c.2) 2⟩
+      refine ⟨Subgroup.mem_sup_left ?_, Dp.pow_mem (hCD c.2) 2⟩
       have : Fact (IsPGroup 2 N) := ⟨hNp⟩
       exact ⟨⟨c, hDN (hCD c.2)⟩ ^ 2,
         CFSG.pth_power_mem_frattini_of_isPGroup (p := 2) _, rfl⟩
@@ -298,7 +299,7 @@ theorem index_chain {G : Type*} [Group G] [Finite G] (hG : IsPGroup 2 G)
       have e : ((⁅a, c⁆ : C) : G) = ⁅(a : G), (c : G)⁆ := by
         simp only [commutatorElement_def, Subgroup.coe_mul, Subgroup.coe_inv]
       rw [e]
-      refine ⟨mem_sup_right ?_, ?_⟩
+      refine ⟨Subgroup.mem_sup_right ?_, ?_⟩
       · have ha : (a : G) ∈ N := hDN (hCD a.2)
         exact Subgroup.commutator_mem_commutator (H₁ := N) (H₂ := ⊤) ha (mem_top (c : G))
       · have hc : ⁅(a : G), (c : G)⁆ ∈ Dp :=
@@ -430,7 +431,7 @@ theorem cyclic_layer_symplectic_four_extension_seven_generated {H : Type*} [Grou
         ((QuotientGroup.kerLift_injective φP).comp (MulEquiv.injective _))
     have h8 := card_frattini_quotient_le_eight hRp ι hι
     rw [hRr] at h8
-    exact le_of_two_pow_le_two_pow (m := 3) (by simpa using h8)
+    exact RankThree.PartTwo.Sec21.FF81.S36.pow_le_two_pow (n := 3) (by simpa using h8)
   have hRcard : 2 ^ r ≤ Nat.card (P ⧸ Q.subgroupOf P) := by
     rw [← hRr]
     exact Nat.le_of_dvd Nat.card_pos (Subgroup.index_dvd_card _)
@@ -589,7 +590,7 @@ theorem cyclic_layer_symplectic_four_extension_seven_generated {H : Type*} [Grou
         · show (⟨⁅hP', xP⁆, hcD⟩ : D.subgroupOf P) ∈
             (E ⊓ D.subgroupOf P).subgroupOf (D.subgroupOf P)
           rw [Subgroup.mem_subgroupOf]
-          refine ⟨mem_sup_right ?_, hcD⟩
+          refine ⟨Subgroup.mem_sup_right ?_, hcD⟩
           rw [Subgroup.commutator_comm]
           exact Subgroup.commutator_mem_commutator (mem_top hP') hxN
         · show (QuotientGroup.mk (ι₀ ⟨⁅hP', xP⁆, hcD⟩) : D ⧸ Y.subgroupOf D) =
@@ -624,7 +625,7 @@ theorem cyclic_layer_symplectic_four_extension_seven_generated {H : Type*} [Grou
       Monoid.exponent_dvd_of_forall_pow_eq_one hpow
     rw [IsCyclic.exponent_eq_card, card_frattini_quotient_eq hCp] at hexp
     have := Nat.le_of_dvd (by norm_num) hexp
-    exact le_of_two_pow_le_two_pow (m := 1) (by simpa using this)
+    exact RankThree.PartTwo.Sec21.FF81.S36.pow_le_two_pow (n := 1) (by simpa using this)
   have hND : Nat.card (Q.subgroupOf P ⧸ (D.subgroupOf P).subgroupOf (Q.subgroupOf P)) ≤ 2 := by
     change (D.subgroupOf P).relIndex (Q.subgroupOf P) ≤ 2
     rw [← Subgroup.relIndex_map_map_of_injective _ _ P.subtype_injective,
@@ -642,7 +643,7 @@ theorem cyclic_layer_symplectic_four_extension_seven_generated {H : Type*} [Grou
         frattini (Q.subgroupOf P ⧸ (D.subgroupOf P).subgroupOf (Q.subgroupOf P))) ≤ 2 :=
       (Nat.le_of_dvd Nat.card_pos (Subgroup.index_dvd_card _)).trans hND
     rw [h1] at h2
-    exact le_of_two_pow_le_two_pow (m := 1) (by simpa using h2)
+    exact RankThree.PartTwo.Sec21.FF81.S36.pow_le_two_pow (n := 1) (by simpa using h2)
   have hdN' : dN ≤ dC + dND + c := by
     have h1 : 2 ^ dN ≤ 2 ^ (dC + dND + c) := by
       rw [← hdN]
@@ -652,7 +653,7 @@ theorem cyclic_layer_symplectic_four_extension_seven_generated {H : Type*} [Grou
             2 ^ dC) := hchain
         _ ≤ 2 ^ dND * (2 ^ c * 2 ^ dC) := Nat.mul_le_mul_left _ (Nat.mul_le_mul_right _ hstep6)
         _ = 2 ^ (dC + dND + c) := by rw [← pow_add, ← pow_add]; ring_nf
-    exact le_of_two_pow_le_two_pow h1
+    exact RankThree.PartTwo.Sec21.FF81.S36.pow_le_two_pow h1
   have hcr : c + r ≤ 5 := by
     rcases (show r = 0 ∨ r = 1 ∨ r = 2 ∨ r = 3 by omega) with h | h | h | h
     · omega

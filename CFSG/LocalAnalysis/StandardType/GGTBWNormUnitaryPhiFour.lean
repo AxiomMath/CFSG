@@ -107,7 +107,7 @@ theorem exists_eigen_su [Finite K] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hn 
       LinearMap.toMatrix' ((T ^ (2 ^ n + 1) ^ 2 : (Fin d → K) ≃ₗ[K] (Fin d → K)) :
         (Fin d → K) →ₗ[K] _) := by
     rw [← hGT]
-    exact (LinearMap.toMatrix'_toLin' _).symm
+    exact (Matrix.toMatrix'_mulVecLin _).symm
   have hunit : ((G : Matrix (Fin d) (Fin d) K).map h.bar)ᵀ * (G : Matrix (Fin d) (Fin d) K) = 1 := by
     rw [hGmat]
     exact UnitaryFrob.map_transpose_mul_toMatrix'_eq_one _ fun v w => hTmiso v w
@@ -116,7 +116,7 @@ theorem exists_eigen_su [Finite K] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hn 
   have hG₁mat : (G₁ : Matrix (Fin d) (Fin d) K) =
       LinearMap.toMatrix' (T : (Fin d → K) →ₗ[K] _) := by
     rw [← hG₁T]
-    exact (LinearMap.toMatrix'_toLin' _).symm
+    exact (Matrix.toMatrix'_mulVecLin _).symm
   have hunit₁ : ((G₁ : Matrix (Fin d) (Fin d) K).map h.bar)ᵀ * (G₁ : Matrix (Fin d) (Fin d) K) =
       1 := by
     rw [hG₁mat]

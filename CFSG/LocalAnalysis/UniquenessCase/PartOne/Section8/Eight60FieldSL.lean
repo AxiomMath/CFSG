@@ -6,6 +6,7 @@ import CFSG.ClassicalInvolution.Asc77.AscSCH22
 import CFSG.LieType.SemisimpleCentralizers.HeldCompTrivSL
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight60FieldSL2
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight60FieldSLBAux1
+import CFSG.Mathlib.Algebra.CharP.LocalRing
 
 public section
 
@@ -17,33 +18,6 @@ open CFSG.Open.StatedAPI (mem_statedSL_iff)
 open CFSG.ComponentClassification.OuterAutomorphisms (inner)
 open CFSG.ClassicalInvolution.Asc77.SCH (isPerfect_statedSL_four)
 open CFSG.LieType.SemisimpleCentralizers.Held (hct_isPerfect_statedSL)
-
-private theorem fieldAut_pow_three_pow_eq_one {K : Type} [Field K] [Finite K] {p f : ℕ}
-    (hf : 1 ≤ f) (hK : Nat.card K = p ^ f) (φ : RingAut K)
-    (hφpow : ∀ x : K, φ x = x ^ (p ^ (f / 3 ^ (f.factorization 3)))) :
-    φ ^ (3 ^ (f.factorization 3)) = 1 := by
-  let q₀ := p ^ (f / 3 ^ (f.factorization 3))
-  have hpow : ∀ m : ℕ, ∀ x : K, (φ ^ m) x = x ^ (q₀ ^ m) := by
-    intro m
-    induction m with
-    | zero => intro x; simp
-    | succ m ih =>
-        intro x
-        rw [pow_succ']
-        change φ ((φ ^ m) x) = x ^ (q₀ ^ (m + 1))
-        rw [ih, hφpow, ← pow_mul, pow_succ]
-  have hq0pow : q₀ ^ (3 ^ (f.factorization 3)) = p ^ f := by
-    dsimp only [q₀]
-    rw [← pow_mul, Nat.div_mul_cancel]
-    exact (Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_three (by omega)).mpr le_rfl
-  have hpowcard : ∀ x : K, x ^ Nat.card K = x := by
-    intro x
-    have hF : Fintype K := Fintype.ofFinite K
-    simp [Nat.card_eq_fintype_card]
-  apply RingEquiv.ext
-  intro x
-  rw [hpow, hq0pow, ← hK]
-  exact hpowcard x
 
 theorem exists_abelian_sylow_power_map_statedSL {n p f : ℕ} (hn : n = 4 ∨ n = 5)
     (hp : p.Prime) (hf : 1 ≤ f) (hq : p ^ f % 3 = 2) {K : Type} [Field K] [Finite K]

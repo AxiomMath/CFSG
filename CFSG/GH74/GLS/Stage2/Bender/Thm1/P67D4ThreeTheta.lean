@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67D4BypassCore
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67D4Phi36Plane
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -13,20 +16,6 @@ namespace CFSG.GH74.GLS.Stage2.Bender.Thm1
 section Generic
 
 variable {Y : Type} [Group Y]
-
-theorem mul_mul_inv_mem_commutator_of_mem {C : Subgroup Y} {c u : Y} (hc : c ∈ C)
-    (hu : u ∈ ⁅C, C⁆) : c * u * c⁻¹ ∈ ⁅C, C⁆ := by
-  have h1 : (MulAut.conj c).toMonoidHom '' (C : Set Y) ⊆ C := by
-    rintro _ ⟨a, ha, rfl⟩
-    exact C.mul_mem (C.mul_mem hc ha) (C.inv_mem hc)
-  have h2 : ⁅C.map (MulAut.conj c).toMonoidHom, C.map (MulAut.conj c).toMonoidHom⁆ ≤ ⁅C, C⁆ :=
-    Subgroup.commutator_mono (fun y hy => by
-      obtain ⟨a, ha, rfl⟩ := hy
-      exact h1 ⟨a, ha, rfl⟩) (fun y hy => by
-      obtain ⟨a, ha, rfl⟩ := hy
-      exact h1 ⟨a, ha, rfl⟩)
-  rw [← Subgroup.map_commutator] at h2
-  exact h2 ⟨u, hu, rfl⟩
 
 theorem fix_pointwise_of_quasisimple_line (hcen : Subgroup.center Y = ⊥) {r : ℕ}
     {V Z : Subgroup (MulAut Y)} (h2 : N2Cfg Y r V Z) (h3 : N3Full Y V Z) {x : Y}
@@ -68,7 +57,7 @@ theorem fix_pointwise_of_quasisimple_line (hcen : Subgroup.center Y = ⊥) {r : 
     refine (hN₀mem _).2 ⟨?_, F.mul_mem (F.mul_mem hf hyF) (F.inv_mem hf)⟩
     simpa [map_mul, map_inv] using h1
   have hinj : Function.Injective (MulAut.conj : Y →* MulAut Y) :=
-    mulAut_conj_injective_of_center_bot hcen
+    conj_injective_of_center_bot hcen
   have hN₀ab : ∀ a ∈ N₀, ∀ b ∈ N₀, a * b = b * a := by
     intro a ha b hb
     apply hinj
@@ -90,7 +79,7 @@ theorem fix_pointwise_of_quasisimple_line (hcen : Subgroup.center Y = ⊥) {r : 
       Subgroup.mul_mem _ h1 (Subgroup.inv_mem _ hz)
     have h5 : MulAut.conj c * z * (MulAut.conj c)⁻¹ * z⁻¹ = MulAut.conj (c * z c⁻¹) := by
       have : z * (MulAut.conj c)⁻¹ * z⁻¹ = MulAut.conj (z c⁻¹) := by
-        have := mulAut_conj_conj z c⁻¹
+        have := mul_conj_mul_inv z c⁻¹
         simpa [map_inv] using this
       calc MulAut.conj c * z * (MulAut.conj c)⁻¹ * z⁻¹
           = MulAut.conj c * (z * (MulAut.conj c)⁻¹ * z⁻¹) := by group
@@ -157,7 +146,7 @@ theorem inner_of_singular_line {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f) (K : Ty
   intro z hz
   have hcen : Subgroup.center (graphFixedRootGroup TwistTag.D4 K σ.toRingHom) = ⊥ :=
     center_graphFixedRootGroup_eq_bot σ.surjective
-  have hinj := mulAut_conj_injective_of_center_bot hcen
+  have hinj := conj_injective_of_center_bot hcen
   have hx1' : (MulAut.conj x : MulAut (graphFixedRootGroup TwistTag.D4 K σ.toRingHom)) ≠ 1 :=
     fun h => hx1 (hinj (by rw [h, map_one]))
   have hfix := fix_pointwise_of_quasisimple_line hcen h2 h3 hx1' hxV hdata.1 z hz

@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec4S7M
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec4S7Gen
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec4S7Comm
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -17,14 +20,10 @@ section Generic
 
 variable {G : Type*} [Group G]
 
-theorem conj_conj_eq_self {u : G} (hu : u * u = 1) (x : G) : u * (u * x * u) * u = x := by
-  calc u * (u * x * u) * u = (u * u) * x * (u * u) := by group
-    _ = x := by rw [hu]; group
-
 theorem comm_of_conj_comm {u X Y : G} (hu : u * u = 1)
     (h : (u * X * u) * (u * Y * u) = (u * Y * u) * (u * X * u)) : X * Y = Y * X := by
   have := mul_conj_comm_of_comm hu h
-  rwa [conj_conj_eq_self hu, conj_conj_eq_self hu] at this
+  rwa [invol_conj_invol hu, invol_conj_invol hu] at this
 
 theorem mem_map_conj_iff_of_invol {u : G} (hu : u * u = 1) {N : Subgroup G} {x : G} :
     x ∈ N.map (MulAut.conj u).toMonoidHom ↔ u * x * u ∈ N := by
@@ -32,33 +31,12 @@ theorem mem_map_conj_iff_of_invol {u : G} (hu : u * u = 1) {N : Subgroup G} {x :
   constructor
   · rintro ⟨n, hn, rfl⟩
     show u * (u * n * u⁻¹) * u ∈ N
-    rw [hu', conj_conj_eq_self hu]
+    rw [hu', invol_conj_invol hu]
     exact hn
   · intro hx
     refine ⟨u * x * u, hx, ?_⟩
     show u * (u * x * u) * u⁻¹ = x
-    rw [hu', conj_conj_eq_self hu]
-
-theorem sup_commute_sup {A A' B B' : Subgroup G}
-    (h₁ : ∀ x ∈ A, ∀ y ∈ B, x * y = y * x) (h₂ : ∀ x ∈ A, ∀ y ∈ B', x * y = y * x)
-    (h₃ : ∀ x ∈ A', ∀ y ∈ B, x * y = y * x) (h₄ : ∀ x ∈ A', ∀ y ∈ B', x * y = y * x) :
-    ∀ x ∈ A ⊔ A', ∀ y ∈ B ⊔ B', x * y = y * x := by
-  have hA : ∀ x ∈ A, B ⊔ B' ≤ centralizer ({x} : Set G) := fun x hx =>
-    sup_le (fun y hy => mem_centralizer_singleton_iff.2 (h₁ x hx y hy).symm)
-      (fun y hy => mem_centralizer_singleton_iff.2 (h₂ x hx y hy).symm)
-  have hA' : ∀ x ∈ A', B ⊔ B' ≤ centralizer ({x} : Set G) := fun x hx =>
-    sup_le (fun y hy => mem_centralizer_singleton_iff.2 (h₃ x hx y hy).symm)
-      (fun y hy => mem_centralizer_singleton_iff.2 (h₄ x hx y hy).symm)
-  have hle : A ⊔ A' ≤ centralizer ((B ⊔ B' : Subgroup G) : Set G) := by
-    refine sup_le (fun x hx => ?_) (fun x hx => ?_)
-    · rw [mem_centralizer_iff]
-      intro y hy
-      exact mem_centralizer_singleton_iff.1 (hA x hx hy)
-    · rw [mem_centralizer_iff]
-      intro y hy
-      exact mem_centralizer_singleton_iff.1 (hA' x hx hy)
-  intro x hx y hy
-  exact (mem_centralizer_iff.1 (hle hx) y hy).symm
+    rw [hu', invol_conj_invol hu]
 
 end Generic
 
@@ -149,7 +127,7 @@ theorem Data.Hyp.comm_Gg_tcGg
     have hx' : d.u * x * d.u ∈ Data.Nn h hKU hf := (mem_map_conj_iff_of_invol huu).1 hx
     have hy' : d.t * y * d.t ∈ Data.Nn h hKU hf := (h.mem_tc).1 hy
     have := hc _ hx' _ hy'
-    rwa [conj_conj_eq_self huu, h.t_conj_conj] at this
+    rwa [invol_conj_invol huu, h.t_conj_conj] at this
   ·
     intro x hx y hy
     have hx' : d.u * x * d.u ∈ Data.Nn h hKU hf := (mem_map_conj_iff_of_invol huu).1 hx
@@ -173,7 +151,7 @@ theorem Data.Hyp.u_mem_normalizer_Gg : d.u ∈ normalizer (Data.Gg h hKU hf : Se
       have e : (MulAut.conj d.u).toMonoidHom ((MulAut.conj d.u).toMonoidHom n) = n := by
         show d.u * (d.u * n * d.u⁻¹) * d.u⁻¹ = n
         rw [hu']
-        exact conj_conj_eq_self huu n
+        exact invol_conj_invol huu n
       rw [e]
       exact Subgroup.mem_sup_left hn
   exact hle hy

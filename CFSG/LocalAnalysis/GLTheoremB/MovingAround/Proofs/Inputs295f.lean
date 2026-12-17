@@ -7,6 +7,7 @@ public import CFSG.Adapters.StatedClassicalUnitaryOrders
 public import CFSG.Adapters.LieModelSimple
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.CoverOneSimple
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCoreLinear
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
 
 public section
 
@@ -206,7 +207,7 @@ theorem kys_exists_lang_frame_conj (hT : rootDiagUnit τ ta ∈ S.D.torus)
       congr 2
       rw [hd a b hab]
       simp only [Units.val_neg, Units.val_mul, Units.val_inv_eq_inv_val,
-        RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom]
+        RingEquiv.toRingHom_eq_coe, RingHom.coe_coe]
       have h0 : (d a : L) ≠ 0 := Units.ne_zero _
       have h0' : (d b : L) ≠ 0 := Units.ne_zero _
       field_simp
@@ -262,7 +263,7 @@ theorem kys_rootDiagUnit_mem_Gamma_of_stable
   rw [Fintype.card_fin] at hr₀3
   have hσr : σQ.toRingHom r₀ * r₀ = 1 := by
     obtain ⟨k, hk⟩ := h3q
-    rw [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hσc, ← pow_succ, ← hq, hk, pow_mul,
+    rw [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, hσc, ← pow_succ, ← hq, hk, pow_mul,
       hr₀3, one_pow]
   have hψS : ∀ X, ψ X ∈ rootSpan Tag.E6 L (componentRoots (rootCharHom ta) i) := fun X => by
     rw [hΨ, ← hψ.range]
@@ -359,28 +360,10 @@ open CFSG.HallHigman
 open CFSG.AGLEmbeddingD2.Tits.OrdinaryProofs.QuasisimpleSolvableNormal (isPSolvable_of_mulEquiv)
 open CFSG.AGLEmbeddingD2.Tits.OrdinaryProofs.PSolvableClosure (isPSolvable_of_le isPSolvable_map)
 
-theorem kys_not_isMulCommutative_of_simple {G : Type} [Group G] (hs : IsSimpleGroup G)
-    (h9 : 9 ∣ Nat.card G) : ¬ IsMulCommutative G := by
-  intro hc
-  let : CommGroup G := { (inferInstance : Group G) with mul_comm := hc.is_comm.comm }
-  have hp : (Nat.card G).Prime := IsSimpleGroup.prime_card
-  rcases hp.eq_one_or_self_of_dvd 9 h9 with h | h
-  · norm_num at h
-  · rw [← h] at hp
-    norm_num at hp
-
 theorem kys_not_isPSolvable_of_simple {G : Type} [Group G] [Finite G] (hs : IsSimpleGroup G)
     (h9 : 9 ∣ Nat.card G) : ¬ IsPSolvable 3 G :=
   CFSG.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.not_isPSolvable_three_of_simple hs
-    (kys_not_isMulCommutative_of_simple hs h9) (dvd_trans (by norm_num) h9)
-
-theorem kys_isPSolvable_of_surjective {A B : Type} [Group A] [Group B] [Finite A] (f : A →* B)
-    (hf : Function.Surjective f) (h : IsPSolvable 3 A) : IsPSolvable 3 B := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have h1 : IsPSolvable 3 ↥(⊤ : Subgroup A) := isPSolvable_of_mulEquiv Subgroup.topEquiv.symm h
-  have h2 := isPSolvable_map f h1
-  rw [Subgroup.map_top_of_surjective f hf] at h2
-  exact isPSolvable_of_mulEquiv Subgroup.topEquiv h2
+    (not_isMulCommutative_of_simple hs h9) (dvd_trans (by norm_num) h9)
 
 theorem kys_not_isPSolvable_of_quotient {G : Type} [Group G] [Finite G] (N : Subgroup G)
     [N.Normal] (h : ¬ IsPSolvable 3 (G ⧸ N)) : ¬ IsPSolvable 3 G := fun hs =>
@@ -395,14 +378,14 @@ theorem kys_isPSolvable_of_le {X : Type} [Group X] {N Y : Subgroup X} [Finite N]
 
 theorem kys_not_isPSolvable_psu_three_eight {X : Type} [Group X] [Finite X]
     (h : StatedClassicalModel X .PSU 3 2 3) : ¬ IsPSolvable 3 X := by
-  refine kys_not_isPSolvable_of_simple (CFSG.Open.StatedAPI.isSimpleGroup_of_statedClassicalModel h)
+  refine kys_not_isPSolvable_of_simple (OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple h)
     ?_
   rw [CFSG.Open.StatedAPI.card_of_statedClassicalModel_psu_three_eight h]
   norm_num
 
 theorem kys_not_isPSolvable_pomegaPlus_four_two {X : Type} [Group X] [Finite X]
     (h : StatedClassicalModel X .POmegaPlus 4 2 1) : ¬ IsPSolvable 3 X := by
-  refine kys_not_isPSolvable_of_simple (CFSG.Open.StatedAPI.isSimpleGroup_of_statedClassicalModel h)
+  refine kys_not_isPSolvable_of_simple (OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple h)
     ?_
   rw [(CFSG.Timmesfeld.card_statedClassicalModel_two h).2.2.2.1 rfl]
   decide
@@ -435,17 +418,6 @@ end Triality
 section Finite
 
 
-theorem kys_finite_of_le_Gamma {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {p : ℕ}
-    (S : LangSetup τ L p) {H : Subgroup (ModGL τ L)} (hH : H ≤ S.Γ) : Finite H := by
-  have := S.finite
-  have hΓM : S.Γ ≤ S.D.model := by
-    change ⁅S.D.model, S.D.model⁆ ≤ S.D.model
-    rw [Subgroup.commutator_le]
-    intro x hx y hy
-    rw [commutatorElement_def]
-    exact mul_mem (mul_mem (mul_mem hx hy) (inv_mem hx)) (inv_mem hy)
-  exact Finite.of_injective (Subgroup.inclusion (hH.trans hΓM)) (Subgroup.inclusion_injective _)
-
 end Finite
 
 section D4Line
@@ -470,7 +442,7 @@ theorem kys_char_two_of_q_two (D : TwE6LineLang K σ q h) (hq2 : q = 2) :
 theorem kys_finite_rationalComponent (D : TwE6LineLang K σ q h)
     (i : KernelComponent (rootCharHom D.a)) :
     Finite ↥(rationalComponent D.S.ρ D.S.Γ (rootCharHom D.a) i) :=
-  kys_finite_of_le_Gamma D.S ((langSubnormal_of_mem_torus D.S D.hT i).1.trans inf_le_left)
+  StandardType.TableCRes.tc_finite_of_le_gamma D.S ((langSubnormal_of_mem_torus D.S D.hT i).1.trans inf_le_left)
 
 theorem kys_not_isPSolvable_rationalComponent_d4 (D : TwE6LineLang K σ q h)
     (hdim : twE6MatFixDim K σ h = 30) (hq2 : q = 2) (i : KernelComponent (rootCharHom D.a)) :
@@ -628,9 +600,9 @@ theorem kys_mem_kernelWeylGroup_of_ker30
     · rw [List.all_eq_true] at h
       exact fun t' ht' => by simpa using h t' ht'
   obtain ⟨u, hu, hwu⟩ := exists_mul_mem_kernelPosStabilizer hw₀
-  obtain ⟨t', ht', hrep⟩ := StabCert3.exists_passing_of_mem e6Certificate_check hScheck hwu
+  obtain ⟨t', ht', hrep⟩ := StabCert3.exists_passing_of_mem CertificateChecks.Batch113.e6Certificate_check hScheck hwu
   rw [hpass t' ht'] at hrep
-  have h1 : t⁻¹ * w * t * u = 1 := represents_unique hrep (represents_one e6Certificate_check)
+  have h1 : t⁻¹ * w * t * u = 1 := represents_unique hrep (represents_one CertificateChecks.Batch113.e6Certificate_check)
   have hk : t⁻¹ * w * t ∈ kernelWeylGroup (triChar bρ) := by
     rw [eq_inv_of_mul_eq_one_left h1]
     exact inv_mem hu

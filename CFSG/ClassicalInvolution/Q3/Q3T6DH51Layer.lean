@@ -95,7 +95,7 @@ theorem hyp51At_of_twin_layer3_core (hD4 : D4InnerAlphaThree) {G : Type} [Group 
       (Lemma52Proof.oddQuotMk_not_mem_zpowers hB hcB hc1 hbB hb1 hbc hbC)
   have hbL : oddQuotMk c ⟨b, hbC⟩ ∈ L := hle₁ hb₁
   have hdL : oddQuotMk c ⟨d, hdC⟩ ∈ L :=
-    (sup_le hle₁ hle₂) (oddQuotMk_mem_sup3 hMC hM'C hdsup hdC)
+    (sup_le hle₁ hle₂) (TwinVertex.oddQuotMk_mem_sup hMC hM'C hdsup hdC)
   have hL3 : ∀ x ∈ ({b, d, b * d} : Set G), ∀ hxC : x ∈ Subgroup.centralizer ({c} : Set G),
       oddQuotMk c ⟨x, hxC⟩ ∈ L := by
     rintro x (rfl | rfl | rfl) hxC
@@ -119,18 +119,18 @@ theorem hyp51At_of_twin_layer3_core (hD4 : D4InnerAlphaThree) {G : Type} [Group 
   · exfalso
     have hcoll := m11_twin_glue hΦ D hc hM hM' hle₁ hle₂ hbU hbU'
     have hdmem : oddQuotMk c ⟨d, hdC⟩ ∈ modOdd c M := by
-      have h1 := oddQuotMk_mem_sup3 hMC hM'C hdsup hdC
+      have h1 := TwinVertex.oddQuotMk_mem_sup hMC hM'C hdsup hdC
       rwa [← hcoll, sup_idem] at h1
     have hd2 : oddQuotMk c ⟨d, hdC⟩ * oddQuotMk c ⟨d, hdC⟩ = 1 := by
       rw [← map_mul]
       have : (⟨d, hdC⟩ * ⟨d, hdC⟩ : ↥(Subgroup.centralizer ({c} : Set G))) = 1 :=
-        Subtype.ext (Lemma52Proof.mul_self_eq_one_of_mem hB hdB)
+        Subtype.ext (PhilipHall.Frame.FrameAEmptyPf.elem_sq hB hdB)
       rw [this, map_one]
-    rcases (isUniqueInvolution_modOdd3 hbU hbC).unique _ hdmem hd2 with h | h
-    · refine hd1 (eq_of_oddQuotMk_eq3 hB hdB B.one_mem hdC (Subgroup.one_mem _) ?_)
+    rcases (TwinVertex.isUniqueInvolution_modOdd hbU hbC).unique _ hdmem hd2 with h | h
+    · refine hd1 (Asc77.eq_of_oddQuotMk_eq hB hdB B.one_mem hdC (Subgroup.one_mem _) ?_)
       rw [h]
       exact (map_one _).symm
-    · exact hdb (eq_of_oddQuotMk_eq3 hB hdB hbB hdC hbC h)
+    · exact hdb (Asc77.eq_of_oddQuotMk_eq hB hdB hbB hdC hbC h)
 
 theorem hyp51At_of_twin_layer3 (hD4 : D4InnerAlphaThree) {G : Type} [Group G] [Finite G]
     [FrameSimple G] {Ω : Set (Subgroup G)} {c b d : G} {K K' B : Subgroup G} (hΩ : InClass3 Ω)
@@ -144,7 +144,7 @@ theorem hyp51At_of_twin_layer3 (hD4 : D4InnerAlphaThree) {G : Type} [Group G] [F
     Asc77.Hyp51At B c := by
   classical
   have hc2 : IsPGroup 2 (Subgroup.zpowers c) :=
-    ExactLayer.isPGroup_zpowers_of_sq_eq_one (Lemma52Proof.mul_self_eq_one_of_mem hB hcB)
+    ExactLayer.isPGroup_zpowers_of_sq_eq_one (PhilipHall.Frame.FrameAEmptyPf.elem_sq hB hcB)
   have hnc : ¬ ({c} : Set G) ⊆ Subgroup.center G := by
     intro hsub
     have hc : c ∈ Subgroup.center G := hsub (Set.mem_singleton c)

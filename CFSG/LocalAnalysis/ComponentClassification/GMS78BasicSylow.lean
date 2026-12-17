@@ -20,13 +20,13 @@ theorem NativeBenderType.exists_borel (h : NativeBenderType Q) :
       calc 8 = 2 ^ 3 := by norm_num
         _ ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) hm
     · have : Finite PSL(2, GaloisField 2 m) := Finite.of_equiv Q e.toEquiv
-      exact (CFSG.Milestones.ctgms_bender_1971_even_rank_one_model_and_strong_embedding_input_1
+      exact (Open.bender_psl2_borel_full
         m (by omega)).map_mulEquiv e.symm
   · refine ⟨2 ^ m, 3, ?_, ?_⟩
     · calc 8 = (2 ^ 1) ^ 3 := by norm_num
         _ ≤ (2 ^ m) ^ 3 := Nat.pow_le_pow_left (Nat.pow_le_pow_right (by norm_num) (by omega)) 3
     · have : Finite (PSU3 2 m) := Finite.of_equiv Q e.toEquiv
-      exact (CFSG.Milestones.ctgms_bender_1971_even_rank_one_model_and_strong_embedding_input_2
+      exact (CFSG.Open.bender_psu3_borel_full
         m hm).map_mulEquiv e.symm
   · refine ⟨2 ^ (2 * a + 1), 2, ?_, ?_⟩
     · calc 8 ≤ (2 ^ 1) ^ 2 * 2 := by norm_num
@@ -37,7 +37,7 @@ theorem NativeBenderType.exists_borel (h : NativeBenderType Q) :
               _ ≤ 2 ^ (2 * a + 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
           nlinarith
     · have : Finite (Sz a) := Finite.of_equiv Q e.toEquiv
-      exact (CFSG.Milestones.ctgms_bender_1971_even_rank_one_model_and_strong_embedding_input_4
+      exact (CFSG.Open.bender_suzuki_borel_full
         a ha).map_mulEquiv e.symm
 
 theorem NativeBenderType.eight_le_card_sylow (h : NativeBenderType Q)

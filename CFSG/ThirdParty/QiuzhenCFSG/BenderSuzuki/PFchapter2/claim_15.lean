@@ -8,6 +8,13 @@ import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section3.lemma_4
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.MatrixGroups.PSL28Facts
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.III.lemma_1_3
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.RightNearField.Linear
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 namespace CFSG
 end CFSG
@@ -153,7 +160,7 @@ private theorem cyclic_order_nine_fixed_subgroup_eq
   obtain ⟨k, hk_le, hker_card⟩ :=
     (Nat.dvd_prime_pow Nat.prime_three).mp hker_dvd
   have hker_ge : 3 ≤ Nat.card f.ker := by
-    rw [← hZcard, ← natCard_subgroupOf_eq Z L hZ_le_L]
+    rw [← hZcard, ← rankThree_card_subgroupOf_eq Z L hZ_le_L]
     exact Subgroup.card_le_of_le hZsub_le_ker
   have hk_cases : k = 0 ∨ k = 1 ∨ k = 2 := by omega
   have hker_card_three : Nat.card f.ker = 3 := by
@@ -167,7 +174,7 @@ private theorem cyclic_order_nine_fixed_subgroup_eq
       simpa [hLcard] using (le_of_eq hker_card.symm)
   have hZsub_eq_ker : Z.subgroupOf L = f.ker :=
     Subgroup.eq_of_le_of_card_ge hZsub_le_ker
-      (by rw [natCard_subgroupOf_eq Z L hZ_le_L, hZcard, hker_card_three])
+      (by rw [rankThree_card_subgroupOf_eq Z L hZ_le_L, hZcard, hker_card_three])
   have hker_eq : f.ker = Z.subgroupOf L := hZsub_eq_ker.symm
   intro x hxL hfix
   let xL : L := ⟨x, hxL⟩
@@ -206,7 +213,7 @@ private theorem chapter2_claim15_cube_eq_one_iff_mem_cyclic_order_three_subgroup
       _ = 3 := by rcases hAcard with hAcard | hAcard <;> simp [hAcard]
   have hZsub_eq : Z.subgroupOf A = cubeKer :=
     Subgroup.eq_of_le_of_card_ge hZsub_le (by
-      rw [natCard_subgroupOf_eq Z A hZ_le_A, hZcard, hcubeCard])
+      rw [rankThree_card_subgroupOf_eq Z A hZ_le_A, hZcard, hcubeCard])
   intro x hxA
   let xA : A := ⟨x, hxA⟩
   constructor
@@ -254,7 +261,7 @@ private theorem chapter2_claim15_commutator_mem_cyclic_order_three_subgroup
     rw [← hcomm]
     simp [mul_assoc]
   have hker_ge : 3 ≤ Nat.card f.ker := by
-    rw [← hZcard, ← natCard_subgroupOf_eq Z A hZ_le_A]
+    rw [← hZcard, ← rankThree_card_subgroupOf_eq Z A hZ_le_A]
     exact Subgroup.card_le_of_le hZsub_le_ker
   have hcard_formula :
       Nat.card A = Nat.card f.range * Nat.card f.ker := by
@@ -819,19 +826,6 @@ private noncomputable def chapter2_claim15_inf_centralizer_mulEquiv
     simpa using e.map_mul
       (⟨y, y.property.2⟩ : A) (⟨z, z.property.2⟩ : A)
 
-private lemma chapter2_claim15_conj_mem_closure
-    {G : Type*} [Group G] {S : Set G} (g y : G)
-    (hy : y ∈ Subgroup.closure S)
-    (hS : ∀ x : G, x ∈ S → g * x * g⁻¹ ∈ Subgroup.closure S) :
-    g * y * g⁻¹ ∈ Subgroup.closure S := by
-  refine Subgroup.closure_induction ?_ ?_ ?_ ?_ hy
-  · exact hS
-  · simp
-  · intro a b _ha _hb hca hcb
-    simpa [mul_assoc] using (Subgroup.closure S).mul_mem hca hcb
-  · intro a _ha hca
-    simpa [mul_assoc] using (Subgroup.closure S).inv_mem hca
-
 private lemma chapter2_claim15_mem_normalizer_closure
     {G : Type*} [Group G] {S : Set G} (g : G)
     (hforward : ∀ x : G, x ∈ S →
@@ -847,186 +841,6 @@ private lemma chapter2_claim15_mem_normalizer_closure
     have h := chapter2_claim15_conj_mem_closure g⁻¹
       (g * y * g⁻¹) hy (by simpa using hbackward)
     simpa [mul_assoc] using h
-
-private lemma chapter2_claim15_mem_normalizer_sup_of_normalizes
-    {G : Type*} [Group G] {A B : Subgroup G} {x : G}
-    (hA : x ∈ Subgroup.normalizer (A : Set G))
-    (hB : x ∈ Subgroup.normalizer (B : Set G)) :
-    x ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    rw [Subgroup.sup_eq_closure] at hy ⊢
-    exact chapter2_claim15_conj_mem_closure x y hy (by
-      intro z hz
-      rcases hz with hzA | hzB
-      · exact Subgroup.subset_closure
-          (Or.inl ((Subgroup.mem_normalizer_iff.mp hA z).1 hzA))
-      · exact Subgroup.subset_closure
-          (Or.inr ((Subgroup.mem_normalizer_iff.mp hB z).1 hzB)))
-  · intro hy
-    have hAinv : x⁻¹ ∈ Subgroup.normalizer (A : Set G) :=
-      (Subgroup.normalizer (A : Set G)).inv_mem hA
-    have hBinv : x⁻¹ ∈ Subgroup.normalizer (B : Set G) :=
-      (Subgroup.normalizer (B : Set G)).inv_mem hB
-    rw [Subgroup.sup_eq_closure] at hy ⊢
-    have h := chapter2_claim15_conj_mem_closure x⁻¹
-      (x * y * x⁻¹) hy (by
-        intro z hz
-        rcases hz with hzA | hzB
-        · exact Subgroup.subset_closure
-            (Or.inl ((Subgroup.mem_normalizer_iff.mp hAinv z).1 hzA))
-        · exact Subgroup.subset_closure
-            (Or.inr ((Subgroup.mem_normalizer_iff.mp hBinv z).1 hzB)))
-    simpa [mul_assoc] using h
-
-private lemma chapter2_claim15_centralizer_le_normalizer
-    {G : Type*} [Group G] (A : Subgroup G) :
-    Subgroup.centralizer (A : Set G) ≤
-      Subgroup.normalizer (A : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have hcomm : x * g = g * x :=
-      (Subgroup.mem_centralizer_iff.mp hg) x hx
-    have hconj : g * x * g⁻¹ = x := by
-      calc
-        g * x * g⁻¹ = (g * x) * g⁻¹ := by simp [mul_assoc]
-        _ = (x * g) * g⁻¹ := by rw [hcomm.symm]
-        _ = x := by simp [mul_assoc]
-    simpa [hconj] using hx
-  · intro hx
-    have hginv : g⁻¹ ∈ Subgroup.centralizer (A : Set G) :=
-      (Subgroup.centralizer (A : Set G)).inv_mem hg
-    have hcomm : (g * x * g⁻¹) * g⁻¹ =
-        g⁻¹ * (g * x * g⁻¹) :=
-      (Subgroup.mem_centralizer_iff.mp hginv) (g * x * g⁻¹) hx
-    have hback_eq : g⁻¹ * (g * x * g⁻¹) * g = g * x * g⁻¹ := by
-      calc
-        g⁻¹ * (g * x * g⁻¹) * g =
-            (g⁻¹ * (g * x * g⁻¹)) * g := by simp [mul_assoc]
-        _ = ((g * x * g⁻¹) * g⁻¹) * g := by rw [hcomm]
-        _ = g * x * g⁻¹ := by simp [mul_assoc]
-    have hback : g⁻¹ * (g * x * g⁻¹) * g ∈ A := by
-      simpa [hback_eq] using hx
-    simpa [mul_assoc] using hback
-
-private lemma chapter2_claim15_mem_normalizer_centralizer_of_mem_normalizer
-    {G : Type*} [Group G] (A : Subgroup G) {g : G}
-    (hg : g ∈ Subgroup.normalizer (A : Set G)) :
-    g ∈ Subgroup.normalizer (Subgroup.centralizer (A : Set G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hg ⊢
-  intro x
-  constructor
-  · intro hx
-    rw [Subgroup.mem_centralizer_iff] at hx ⊢
-    intro a ha
-    have ha_back : g⁻¹ * a * g ∈ A := by
-      apply (hg (g⁻¹ * a * g)).mpr
-      simpa [mul_assoc] using ha
-    calc
-      a * (g * x * g⁻¹) = g * ((g⁻¹ * a * g) * x) * g⁻¹ := by group
-      _ = g * (x * (g⁻¹ * a * g)) * g⁻¹ := by rw [hx _ ha_back]
-      _ = (g * x * g⁻¹) * a := by group
-  · intro hx
-    rw [Subgroup.mem_centralizer_iff] at hx ⊢
-    intro a ha
-    have hga : g * a * g⁻¹ ∈ A := (hg a).mp ha
-    have hcomm := hx (g * a * g⁻¹) hga
-    have h := congrArg (fun z : G => g⁻¹ * z * g) hcomm
-    simpa [mul_assoc] using h
-
-private theorem chapter2_claim15_centralizer_sup
-    {G : Type*} [Group G] (A B : Subgroup G) :
-    Subgroup.centralizer ((A ⊔ B : Subgroup G) : Set G) =
-      Subgroup.centralizer (A : Set G) ⊓
-        Subgroup.centralizer (B : Set G) := by
-  rw [Subgroup.sup_eq_closure, Subgroup.centralizer_closure]
-  apply le_antisymm
-  · intro g hg
-    rw [Subgroup.mem_inf]
-    constructor
-    · rw [Subgroup.mem_centralizer_iff]
-      intro a ha
-      exact Subgroup.mem_centralizer_iff.mp hg a (Or.inl ha)
-    · rw [Subgroup.mem_centralizer_iff]
-      intro b hb
-      exact Subgroup.mem_centralizer_iff.mp hg b (Or.inr hb)
-  · intro g hg
-    rw [Subgroup.mem_centralizer_iff]
-    intro x hx
-    rcases hx with hxA | hxB
-    · exact Subgroup.mem_centralizer_iff.mp hg.1 x hxA
-    · exact Subgroup.mem_centralizer_iff.mp hg.2 x hxB
-
-private theorem chapter2_claim15_closure_involution_card
-    {G : Type*} [Group G] (s : G) (hs : IsInvolution s) :
-    Nat.card (Subgroup.closure ({s} : Set G)) = 2 := by
-  rw [← Subgroup.zpowers_eq_closure, Nat.card_zpowers,
-    orderOf_eq_prime hs.sq_eq_one hs.ne_one]
-
-private theorem chapter2_claim15_sylow_card_from_factorization
-    {G : Type*} [Group G] [Finite G] (S : Sylow 3 G)
-    (k u : ℕ) (hk : Nat.card G = 3 ^ k * u) (hu : ¬ 3 ∣ u) :
-    Nat.card (S : Subgroup G) = 3 ^ k := by
-  have hu0 : u ≠ 0 := by
-    intro h
-    subst u
-    exact hu (dvd_zero 3)
-  rw [Sylow.card_eq_multiplicity S, hk,
-    Nat.factorization_mul (pow_ne_zero k (by norm_num)) hu0,
-    Finsupp.add_apply, Nat.factorization_pow_self Nat.prime_three]
-  have hufac : u.factorization 3 = 0 :=
-    Nat.factorization_eq_zero_of_not_dvd hu
-  rw [hufac]
-  simp
-
-private theorem chapter2_claim15_natCard_sup_eq_mul_of_disjoint_of_le_normalizer
-    {G : Type*} [Group G] (A B : Subgroup G)
-    (hnormal : B ≤ Subgroup.normalizer (A : Set G))
-    (hdisjoint : Disjoint A B) :
-    Nat.card (A ⊔ B : Subgroup G) = Nat.card A * Nat.card B := by
-  let toSup : A × B → ↥(A ⊔ B) := fun z =>
-    ⟨(z.1 : G) * (z.2 : G),
-      Subgroup.mul_mem_sup z.1.property z.2.property⟩
-  have hinj : Function.Injective toSup := by
-    intro x y hxy
-    apply Subgroup.mul_injective_of_disjoint hdisjoint
-    exact congrArg Subtype.val hxy
-  have hsurj : Function.Surjective toSup := by
-    intro z
-    have hz : (z : G) ∈ (A : Set G) * (B : Set G) := by
-      rw [← Subgroup.coe_mul_of_right_le_normalizer_left A B hnormal]
-      exact z.property
-    rcases hz with ⟨a, ha, b, hb, hab⟩
-    exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), Subtype.ext hab⟩
-  calc
-    Nat.card (A ⊔ B : Subgroup G) = Nat.card (A × B) :=
-      Nat.card_congr (Equiv.ofBijective toSup ⟨hinj, hsurj⟩).symm
-    _ = Nat.card A * Nat.card B := Nat.card_prod A B
-
-private theorem chapter2_claim15_normal_of_index_eq_prime_of_isPGroup
-    {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    (hGp : IsPGroup p G) (A : Subgroup G) (hindex : A.index = p) :
-    A.Normal := by
-  rcases hGp.exists_card_eq with ⟨n, hGcard⟩
-  have hn_ne : n ≠ 0 := by
-    intro hn
-    have hcard_one : Nat.card G = 1 := by simpa [hn] using hGcard
-    have : Subsingleton G := (Nat.card_eq_one_iff_unique.mp hcard_one).1
-    have hAtop : A = ⊤ := by
-      apply le_antisymm le_top
-      intro x _hx
-      have hxone : x = 1 := Subsingleton.elim x 1
-      simp [hxone]
-    have hp_one : p = 1 := by simpa [hAtop] using hindex.symm
-    exact (Fact.out : Nat.Prime p).ne_one hp_one
-  apply Subgroup.normal_of_index_eq_minFac_card
-  rw [hindex, hGcard]
-  exact ((Fact.out : Nat.Prime p).pow_minFac hn_ne).symm
 
 private theorem chapter2_claim15_pgroup_le_normal_sylow
     {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
@@ -1404,7 +1218,7 @@ private theorem chapter2_claim15_V_normalizes_L_source_interface
       hch.section3.section2.V_eq hch.section3.section2.W_eq
       hW_inv_cent (by rw [hL_constructed]; exact inf_le_right)
   have hW_norm : W ≤ Subgroup.normalizer (L : Set G) :=
-    hW_cent.trans (chapter2_claim15_centralizer_le_normalizer L)
+    hW_cent.trans (centralizer_le_normalizer_set L)
   rw [← hWP]
   exact sup_le hW_norm hP_norm
 
@@ -1671,10 +1485,10 @@ private theorem chapter2_claim15_LV_index_source_interface
     exact Subgroup.disjoint_def.mp hdisjoint_L_W hxL hxW
   have hVcard : Nat.card V = Nat.card W * 3 := by
     rw [← hWP,
-      chapter2_claim15_natCard_sup_eq_mul_of_disjoint_of_le_normalizer
+      lemma101_natCard_sup_eq_mul
         W P hP_norm_W hdisjoint_W_P, hPcard]
   have hLVcard : Nat.card (L ⊔ V : Subgroup G) = 27 * Nat.card W := by
-    rw [chapter2_claim15_natCard_sup_eq_mul_of_disjoint_of_le_normalizer
+    rw [lemma101_natCard_sup_eq_mul
       L V hV_norm hdisjoint_L_V, hL_order, hVcard]
     ring
   rcases hR2s with ⟨R2s, hR2s⟩
@@ -1688,7 +1502,7 @@ private theorem chapter2_claim15_LV_index_source_interface
     rw [hR2card, hLVcard]
     ring
   have hmul := ((L ⊔ V).subgroupOf R2).index_mul_card
-  rw [natCard_subgroupOf_eq (L ⊔ V) R2 hLV_le_R2, hR2card'] at hmul
+  rw [rankThree_card_subgroupOf_eq (L ⊔ V) R2 hLV_le_R2, hR2card'] at hmul
   apply Nat.eq_of_mul_eq_mul_right (Nat.card_pos (α := (L ⊔ V : Subgroup G)))
   simpa using hmul
 
@@ -1765,7 +1579,7 @@ private theorem chapter2_claim15_center_LV_source_interface
         (V.inv_mem (hP_le_V hxP)) hxwx
       simpa [mul_assoc] using hback
   have hW_norm_L : W ≤ Subgroup.normalizer (L : Set G) :=
-    hW_cent.trans (chapter2_claim15_centralizer_le_normalizer L)
+    hW_cent.trans (centralizer_le_normalizer_set L)
   have hZ1_le_CL : Z1 ≤ Subgroup.centralizer (L : Set G) := by
     let : CommGroup L := hL_cyclic.commGroup
     intro z hzZ
@@ -1793,7 +1607,7 @@ private theorem chapter2_claim15_center_LV_source_interface
       (show (⟨w, hwW⟩ : W) * ⟨z, hSigma_le_W hzSigma⟩ =
         ⟨z, hSigma_le_W hzSigma⟩ * ⟨w, hwW⟩ from mul_comm _ _)
   have hSigma_le_CV : Sigma ≤ Subgroup.centralizer (V : Set G) := by
-    rw [← hWP, chapter2_claim15_centralizer_sup]
+    rw [← hWP, centralizer_sup_eq_inf]
     intro z hzSigma
     exact ⟨hSigma_le_CW hzSigma, hSigma_le_CP hzSigma⟩
   have hZ1_le_center :
@@ -1802,7 +1616,7 @@ private theorem chapter2_claim15_center_LV_source_interface
     intro z hzZ
     constructor
     · exact Subgroup.mem_sup_left (hZ1_le_L hzZ)
-    · rw [chapter2_claim15_centralizer_sup]
+    · rw [centralizer_sup_eq_inf]
       exact ⟨hZ1_le_CL hzZ, hZ1_le_CV hzZ⟩
   have hSigma_le_center :
       Sigma ≤ (L ⊔ V) ⊓
@@ -1811,7 +1625,7 @@ private theorem chapter2_claim15_center_LV_source_interface
     constructor
     · exact Subgroup.mem_sup_right (hch.section3.section2.W_le_V
         (hSigma_le_W hzSigma))
-    · rw [chapter2_claim15_centralizer_sup]
+    · rw [centralizer_sup_eq_inf]
       exact ⟨hW_cent (hSigma_le_W hzSigma), hSigma_le_CV hzSigma⟩
   apply le_antisymm
   · intro x hx
@@ -1904,7 +1718,7 @@ private theorem chapter2_claim15_center_LV_source_interface
       constructor
       · exact congrArg (fun z : L × W => ((z.1 : L) : G)) hpairs
       · exact congrArg (fun z : L × W => ((z.2 : W) : G)) hpairs
-    obtain ⟨q0, hq0P, hq0_not⟩ := IsConcreteLE.not_le_iff_exists.mp hP_not_cent
+    obtain ⟨q0, hq0P, hq0_not⟩ := not_le_iff_exists_mem_notMem.mp hP_not_cent
     have hq0_cent_Z1 : q0 ∈ Subgroup.centralizer (Z1 : Set G) := by
       rw [Subgroup.mem_centralizer_iff]
       intro z hzZ
@@ -2020,7 +1834,7 @@ private theorem chapter2_claim15_omega_one_LV_source_interface
         (V.inv_mem (hP_le_V hqP)) hq
       simpa [mul_assoc] using hback
   have hW_norm_L : W ≤ Subgroup.normalizer (L : Set G) :=
-    hW_cent.trans (chapter2_claim15_centralizer_le_normalizer L)
+    hW_cent.trans (centralizer_le_normalizer_set L)
   let A : Subgroup G := L ⊔ W
   have hP_norm_A : P ≤ Subgroup.normalizer (A : Set G) := by
     intro q hqP
@@ -2251,7 +2065,7 @@ public theorem claim_15
       chapter2_claim15_P_normalizes_L H D Q K V W Q0 S Q1 P L t s
         hch.section3 hch.B1.P_le_V hL_constructed
     have hLP_card : Nat.card (L ⊔ P : Subgroup G) = 27 := by
-      rw [chapter2_claim15_natCard_sup_eq_mul_of_disjoint_of_le_normalizer
+      rw [lemma101_natCard_sup_eq_mul
         L P hP_norm_L hdisjoint_L_P, hL_order, hPcard]
     have hZ1card : Nat.card Z1 = 3 := by
       rw [hZ1, Nat.card_zpowers, hst_order]
@@ -2266,9 +2080,9 @@ public theorem claim_15
         (h14.2.2.2.1 (Subgroup.mem_sup_left hzZ1)).2
       exact (Subgroup.mem_centralizer_iff.mp hzCR x hxR).symm
     have hP_norm_Z1 : P ≤ Subgroup.normalizer (Z1 : Set G) :=
-      hP_le_CZ1.trans (chapter2_claim15_centralizer_le_normalizer Z1)
+      hP_le_CZ1.trans (centralizer_le_normalizer_set Z1)
     have hZ1P_card : Nat.card (Z1 ⊔ P : Subgroup G) = 9 := by
-      rw [chapter2_claim15_natCard_sup_eq_mul_of_disjoint_of_le_normalizer
+      rw [lemma101_natCard_sup_eq_mul
         Z1 P hP_norm_Z1 hdisjoint_Z1_P, hZ1card, hPcard]
     have hZ1P_le_LP : Z1 ⊔ P ≤ L ⊔ P :=
       sup_le (hZ1_le_L.trans le_sup_left) le_sup_right
@@ -2276,14 +2090,14 @@ public theorem claim_15
         ((Z1 ⊔ P).subgroupOf (L ⊔ P : Subgroup G)).index = 3 := by
       have hmul :=
         ((Z1 ⊔ P).subgroupOf (L ⊔ P : Subgroup G)).index_mul_card
-      rw [natCard_subgroupOf_eq (Z1 ⊔ P) (L ⊔ P) hZ1P_le_LP,
+      rw [rankThree_card_subgroupOf_eq (Z1 ⊔ P) (L ⊔ P) hZ1P_le_LP,
         hZ1P_card, hLP_card] at hmul
       omega
     have hLP_p : IsPGroup 3 (L ⊔ P : Subgroup G) :=
       IsPGroup.of_card (n := 3) (by norm_num [hLP_card])
     have hZ1P_normal :
         ((Z1 ⊔ P).subgroupOf (L ⊔ P : Subgroup G)).Normal :=
-      chapter2_claim15_normal_of_index_eq_prime_of_isPGroup
+      chapter2_claim12_normal_of_index_eq_prime_of_isPGroup
         hLP_p ((Z1 ⊔ P).subgroupOf (L ⊔ P : Subgroup G)) hZ1P_index
     have hLP_le_NZ1P :
         L ⊔ P ≤ Subgroup.normalizer ((Z1 ⊔ P : Subgroup G) : Set G) :=
@@ -2297,14 +2111,14 @@ public theorem claim_15
         Subgroup.centralizer ((Z1 ⊔ P : Subgroup G) : Set G) =
             Subgroup.centralizer (Z1 : Set G) ⊓
               Subgroup.centralizer (P : Set G) :=
-          chapter2_claim15_centralizer_sup Z1 P
+          centralizer_sup_eq_inf Z1 P
         _ = R2 ⊓ Subgroup.centralizer (P : Set G) := by
           rw [h14.2.2.2.2.2.2.2.1]
         _ = R ⊔ Sigma := hR2_inf_CP
     have hL_le_NX :
         L ≤ Subgroup.normalizer ((R ⊔ Sigma : Subgroup G) : Set G) := by
       intro x hxL
-      have hxNC := chapter2_claim15_mem_normalizer_centralizer_of_mem_normalizer
+      have hxNC := chapter2_claim17_mem_normalizer_centralizer_of_mem_normalizer
         (Z1 ⊔ P) (hL_le_NZ1P hxL)
       simpa [hCZ1P] using hxNC
     let N : Subgroup G :=
@@ -2325,12 +2139,12 @@ public theorem claim_15
         hch.section3.s_involution
     have hNcard : Nat.card N = Nat.card R1 * 2 := by
       rw [hN_eq,
-        chapter2_claim15_natCard_sup_eq_mul_of_disjoint_of_le_normalizer
+        lemma101_natCard_sup_eq_mul
           R1 C hC_norm_R1 (by simpa [C] using hR1_disjoint_s),
         hCcard]
     have hR1_index_N : (R1.subgroupOf N).index = 2 := by
       have hmul := (R1.subgroupOf N).index_mul_card
-      rw [natCard_subgroupOf_eq R1 N hR1_le_N, hNcard] at hmul
+      rw [rankThree_card_subgroupOf_eq R1 N hR1_le_N, hNcard] at hmul
       apply Nat.eq_of_mul_eq_mul_right (Nat.card_pos (α := R1))
       simpa [Nat.mul_comm] using hmul
     have hR1sub_p : IsPGroup 3 (R1.subgroupOf N) :=
@@ -2384,7 +2198,7 @@ public theorem claim_15
           Nat.card ((L ⊔ V).subgroupOf R2) :=
         ((L ⊔ V).subgroupOf R2).index_mul_card.symm
       _ = 3 * Nat.card ((L ⊔ V : Subgroup G)) := by
-        rw [hLV_index, natCard_subgroupOf_eq (L ⊔ V) R2 hLV_le_R2]
+        rw [hLV_index, rankThree_card_subgroupOf_eq (L ⊔ V) R2 hLV_le_R2]
   have hcenter :
       (L ⊔ V) ⊓ Subgroup.centralizer ((L ⊔ V : Subgroup G) : Set G) =
         Z1 ⊔ Sigma :=

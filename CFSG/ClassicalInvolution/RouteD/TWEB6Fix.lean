@@ -51,6 +51,7 @@ public import Certificates.Certificate120
 public import Certificates.Certificate121
 public import Certificates.Certificate122
 public import Certificates.Certificate123
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -248,9 +249,9 @@ theorem pattern_six (c : TCtx p f .POmegaOdd 6 Ω K z) {β : Subgroup G} {t : G}
     rw [hu1, ← hαθ, hαs]
   have hKJ2 : Commutes K (nd.J ⟨2, by omega⟩) := by
     rw [← h0]
-    exact nd.commutes_of_not_adj (fin_ne_of_val_ne (by b6_idx)) (by b6_idx)
+    exact nd.commutes_of_not_adj (Fin.ne_of_val_ne (by b6_idx)) (by b6_idx)
   have hn2z : nd.J ⟨2, by omega⟩ ∈ centralizingMembers Ω {z} :=
-    mem_centralizingMembers_of_commutes (nd.mem _) c.hz.mem (commutes_symm hKJ2)
+    mem_centralizingMembers_of_commutes (nd.mem _) c.hz.mem (Commutes.symm hKJ2)
   have hr0 : rankOne (modelUniv .POmegaOdd 6 p f Fact.out).D.rootGroup (⟨0, by norm_num⟩ : Fin 6) =
       rootSL2 (oddFrame 6 (GaloisField p f)).toHypFrame 0 1 (by omega) (by omega) (by omega)
         true false :=

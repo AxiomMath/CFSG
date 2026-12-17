@@ -46,7 +46,7 @@ theorem exc_transfer_isQuasisimple {p : ℕ} {X J : Subgroup Ω} {x : Ω}
     (hN : x ∈ Subgroup.normalizer (X : Set Ω)) (hxp : x ^ p = 1)
     (hne : chevAut p X ⟨x, hN⟩ ≠ 1) (hJ : GLAPComponent p (X ⊓ cx x) J) :
     CFSG.Open.IsQuasisimple ↥(chevTransfer p X J) := by
-  have hxp' : IsPGroup p (Subgroup.zpowers x) := isPGroup_zpowers_of_pow_eq_one hxp
+  have hxp' : IsPGroup p (Subgroup.zpowers x) := ggIsPGroup_zpowers hxp
   have hJ' := glaPComponent_chevTransfer hp hN hxp' hJ
   have hpil := CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.lieSemisimpleCent
     (PSimple p X) hsimple hna d ⟨e⟩ p hp hp2
@@ -64,7 +64,7 @@ theorem exc_fieldRel_of_lieModel {p : ℕ} {B X D J : Subgroup Ω} {x : Ω} (H :
   have hq : CFSG.Open.IsQuasisimple (PQuot p X) := exc3_isQuasisimple_pQuot H
   have hcen : Subgroup.center (PSimple p X) = ⊥ := Y10F.center_centerQuot_eq_bot hq
   have hyN := H.hxN
-  have hap : IsPGroup p (Subgroup.zpowers x) := isPGroup_zpowers_of_pow_eq_one H.hxp
+  have hap : IsPGroup p (Subgroup.zpowers x) := ggIsPGroup_zpowers H.hxp
   have hJx := exc3_glaPComponent_cx H
   have hJ' := glaPComponent_chevTransfer H.hp hyN hap hJx
   obtain ⟨labK, -, hinK⟩ := I141F.innDiagKind_chevAut hyN hq H.hinn

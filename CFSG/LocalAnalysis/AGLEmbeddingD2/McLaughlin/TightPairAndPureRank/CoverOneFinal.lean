@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.CoverOneSpinMinus
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.CoverOneSmall
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.CentreTypeTwo
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Shared.Adapters.LinearCatalogStated
 
 public section
 
@@ -59,10 +61,10 @@ theorem kFactParabolicCoverOne_of_griess
   | A r q =>
     change q.p = 2 at hdcl
     change q.card = 2 at hLF
-    obtain ⟨hp, hqe⟩ := primePower_card_two' hLF
+    obtain ⟨hp, hqe⟩ := primePower_card_two hLF
     have hZ := not_three_dvd_center_classical hG hperf ⟨.A r q, hv⟩ hLF e
       (fun r' q' h => by cases h)
-    have h := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+    have h := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
     rw [hp, hqe] at h
     obtain ⟨⟨-, -, hn, -, -⟩, K, _, _, hK, ⟨e'⟩⟩ := h
     have := Fintype.ofFinite K
@@ -83,7 +85,7 @@ theorem kFactParabolicCoverOne_of_griess
   | twistedA r q =>
     change q.p = 2 at hdcl
     change q.card = 2 at hLF
-    obtain ⟨hp, hqe⟩ := primePower_card_two' hLF
+    obtain ⟨hp, hqe⟩ := primePower_card_two hLF
     have h := CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA r q hv e
     rw [hp, hqe] at h
     obtain ⟨-, K, _, _, hK, ⟨e'⟩⟩ := h
@@ -103,7 +105,7 @@ theorem kFactParabolicCoverOne_of_griess
   | B r q =>
     change q.p = 2 at hdcl
     change q.card = 2 at hLF
-    obtain ⟨hp, hqe⟩ := primePower_card_two' hLF
+    obtain ⟨hp, hqe⟩ := primePower_card_two hLF
     have hr3 : 3 ≤ r := by
       have h2 := hrange.1
       have h3' : r ≠ 2 := fun h => by
@@ -129,7 +131,7 @@ theorem kFactParabolicCoverOne_of_griess
   | D r q =>
     change q.p = 2 at hdcl
     change q.card = 2 at hLF
-    obtain ⟨hp, hqe⟩ := primePower_card_two' hLF
+    obtain ⟨hp, hqe⟩ := primePower_card_two hLF
     have hZ := not_three_dvd_center_classical hG hperf ⟨.D r q, hv⟩ hLF e
       (fun r' q' h => by cases h)
     have h := CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeD_even r q hv hp e
@@ -147,7 +149,7 @@ theorem kFactParabolicCoverOne_of_griess
   | twistedD r q =>
     change q.p = 2 at hdcl
     change q.card = 2 at hLF
-    obtain ⟨hp, hqe⟩ := primePower_card_two' hLF
+    obtain ⟨hp, hqe⟩ := primePower_card_two hLF
     have h := CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeTwistedD_even r q hv hp e
     rw [hp, hqe] at h
     obtain ⟨⟨-, -, hm⟩, K, _, _, hK, b, c, hirr, ⟨e'⟩⟩ := h

@@ -8,6 +8,8 @@ import CFSG.Certificates.Kernel.Spor.RawOrbEval
 import CFSG.Certificates.Kernel.Spor.RawOrbHead
 import CFSG.Certificates.Kernel.Common.Harness
 import CFSG.Certificates.Kernel.Spor.RawOrbGrp
+import Certificates.Kernel.HS100.Five
+import CFSG.Init.Prelude
 
 public section
 
@@ -56,7 +58,7 @@ theorem card_M12_le : Nat.card (hs100P ⊓ Subgroup.centralizer {permOfArr 100 h
     exact c1.mul_right c2
   obtain ⟨hM3, -⟩ := mem_parts (o := 13) (ng := 4) (o' := 17) tperm.2.2 (pp_TH 4 (by norm_num))
     (by norm_num) (by norm_num) ch799102_mem3
-  obtain ⟨hy4, hy⟩ := band ch799102_m12y
+  obtain ⟨hy4, hy⟩ := CFSG.and_of ch799102_m12y
   have hY : Y12 < 4 := Nat.blt_eq.mp hy4
   obtain ⟨hyp, hyP, hyc⟩ := hM3 Y12 hY
   have e4 : toPerm 100 7 (TH.F 4) = permOfArr 100 hsThV3 := toPerm_v 4 (by norm_num)
@@ -103,21 +105,21 @@ theorem o2_v12 : ∀ Q : Subgroup (Equiv.Perm (Fin 100)), IsPGroup 2 Q →
       hs100P ⊓ Subgroup.centralizer {permOfArr 100 hsThV1} ⊓
         Subgroup.centralizer {permOfArr 100 hsThV2}⁆ ≤
         Subgroup.normalizer (Q : Set (Equiv.Perm (Fin 100))) → Q = ⊥ := by
-  obtain ⟨hpg, hpa⟩ := band ch799102_m12perm
-  obtain ⟨hmg, hma⟩ := band ch799102_m12mem
-  obtain ⟨hn12, hprod⟩ := band ch799102_m12n
-  obtain ⟨hn, hb⟩ := band hn12
+  obtain ⟨hpg, hpa⟩ := CFSG.and_of ch799102_m12perm
+  obtain ⟨hmg, hma⟩ := CFSG.and_of ch799102_m12mem
+  obtain ⟨hn12, hprod⟩ := CFSG.and_of ch799102_m12n
+  obtain ⟨hn, hb⟩ := CFSG.and_of hn12
   have hA : ∀ j < 4, PP 100 7 (aW12 j) ∧ toPerm 100 7 (aW12 j) ∈
       hs100P ⊓ Subgroup.centralizer {permOfArr 100 hsThV1} ⊓
         Subgroup.centralizer {permOfArr 100 hsThV2} := fun j hj => by
-    have hp := pp_of_permB gl_sz (Orb.allN_iff.1 hpa j hj)
-    obtain ⟨h1, h2⟩ := band (Orb.allN_iff.1 hma j hj)
+    have hp := pp_of_permB KernelHS100.hw (Orb.allN_iff.1 hpa j hj)
+    obtain ⟨h1, h2⟩ := CFSG.and_of (Orb.allN_iff.1 hma j hj)
     exact ⟨hp, mem_M12_of_memK hp h1 h2⟩
   refine eq_bot_of_card_checks (Mg := mG12) (Dg := dG12) (nm := 2) (x := X12) (m := 1440)
-    (RO := O12) (L := N12) (WS := W12) gl_sz (Nat.eq_of_beq_eq_true hprod) card_M12_le
+    (RO := O12) (L := N12) (WS := W12) KernelHS100.hw (Nat.eq_of_beq_eq_true hprod) card_M12_le
     (fun k hk => ?_) hn hb (fun k hk => ?_) ch799102_m12w ch799102_m12o
-  · have hp := pp_of_permB gl_sz (Orb.allN_iff.1 hpg k hk)
-    obtain ⟨h1, h2⟩ := band (Orb.allN_iff.1 hmg k hk)
+  · have hp := pp_of_permB KernelHS100.hw (Orb.allN_iff.1 hpg k hk)
+    obtain ⟨h1, h2⟩ := CFSG.and_of (Orb.allN_iff.1 hmg k hk)
     exact ⟨hp, mem_M12_of_memK hp h1 h2⟩
   · have i0 : Nat.add 0 (Nat.mul 2 k) < 4 := by
       simp only [Nat.add_eq, Nat.mul_eq]

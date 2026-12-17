@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.F7TwoInvNonempty
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -19,7 +21,7 @@ theorem invGen_of_commute [Finite Γ] (hsimple : IsSimpleGroup ↥L)
   have hKL : K ≤ L := closure_invXi_le
   refine le_antisymm hKL ?_
   by_contra hLK
-  obtain ⟨g, hgL, hgK⟩ := IsConcreteLE.not_le_iff_exists.mp hLK
+  obtain ⟨g, hgL, hgK⟩ := not_le_iff_exists_mem_notMem.mp hLK
   have hcommute : ∀ k ∈ K, ∀ l ∈ L, l ∉ K →
       (k * a * k⁻¹) * (l * a * l⁻¹) = (l * a * l⁻¹) * (k * a * k⁻¹) := by
     intro k hk l hl hlK
@@ -71,7 +73,7 @@ theorem invGen_of_commute [Finite Γ] (hsimple : IsSimpleGroup ↥L)
     have hMnorm : ∀ l ∈ L, ∀ x ∈ M ⊓ L, l * x * l⁻¹ ∈ M ⊓ L := by
       intro l hl x hx
       refine ⟨?_, L.mul_mem (L.mul_mem hl hx.2) (L.inv_mem hl)⟩
-      refine conj_mem_closure_of_forall (S := D) ?_ hx.1
+      refine conj_mem_closure_of (A := D) ?_ hx.1
       rintro _ ⟨l', hl', rfl⟩
       exact Subgroup.subset_closure ⟨l * l', L.mul_mem hl hl', by group⟩
     rcases eq_bot_or_eq_of_normalized hsimple inf_le_right hMnorm with hX | hX
@@ -133,7 +135,7 @@ theorem invGen_of_two_adjacent_commute [Finite Γ] (hsimple : IsSimpleGroup ↥L
       _ = 1 := by rw [ha2]; group
   rw [hts] at hn ⊢
   have hcl : a * b = b * a :=
-    hdih x hx (isPGroup_closure_pair_of_involutions ha2 hbb hn)
+    hdih x hx (isPGroup_closure_pair_involutions ha2 hbb hn)
   calc (a * b) ^ 2 = a * (b * a) * b := by rw [pow_two]; group
     _ = a * (a * b) * b := by rw [← hcl]
     _ = (a * a) * (b * b) := by group

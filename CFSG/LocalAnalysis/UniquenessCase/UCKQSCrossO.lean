@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UCKQSCrossTools
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.WeakClosureHeis.CrossOmega
 import CFSG.RankThree.Classical.SteinbergBJOrthogonalHighWitt
 public import CFSG.LocalAnalysis.UniquenessCase.UCKQSDispatch
+import CFSG.TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.Basic
 
 public section
 

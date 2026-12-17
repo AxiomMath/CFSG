@@ -14,7 +14,7 @@ open CFSG CFSG.RankThree.PartTwo.Sec19
 theorem rankOne_holds : Census194RankOne := by
   intro Y _ _ J T hH
   have hodd : Odd (Nat.card (Subgroup.center Y)) :=
-    odd_card_center_of_pCore_eq_bot hH.toCensus194RankHyp.pCore_two
+    GroupTheory.odd_card_center_of_pCore hH.toCensus194RankHyp.pCore_two
   have hJne : J ≠ Subgroup.normalizer ((T : Subgroup Y) : Set Y) := by
     intro hJN
     apply hH.card_ne

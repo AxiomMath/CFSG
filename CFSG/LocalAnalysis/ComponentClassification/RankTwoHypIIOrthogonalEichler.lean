@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.OrthogonalInvolutions.Basic
 public import CFSG.ClassicalGroups.Orthogonal.Eichler
+import TauCeti.LinearAlgebra.QuadraticForm.Basic
 
 public section
 

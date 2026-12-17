@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.GH72.Sec4Residual
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -17,7 +21,7 @@ variable {X : Type*} [Group X]
 
 theorem exists_pow_odd_map_eq [Finite X] {Y : Type*} [Group Y] (f : X →* Y) (x : X)
     (hx : Odd (orderOf (f x))) : ∃ k : ℕ, Odd (orderOf (x ^ k)) ∧ f (x ^ k) = f x := by
-  obtain ⟨a, ha⟩ := exists_odd_orderOf_pow x
+  obtain ⟨a, ha⟩ := AGLEmbeddingD2.GN.exists_pow_two_odd x
   have hcop : (2 ^ a).Coprime (orderOf (f x)) :=
     Nat.Coprime.pow_left _ (Nat.coprime_two_left.2 hx)
   obtain ⟨m, hm⟩ := exists_pow_eq_self_of_coprime hcop
@@ -32,8 +36,6 @@ end Odd
 section OddCore
 
 variable {G : Type*} [Group G]
-
-theorem O_le_self (H : Subgroup G) : O H ≤ H := map_subtype_le _
 
 theorem O_le_O2 [Finite G] (H : Subgroup G) : O H ≤ O2 H := by
   intro x hx
@@ -53,13 +55,6 @@ theorem le_O_of_odd [Finite G] {H D : Subgroup G} (hDH : D ≤ H) (hHD : H ≤ n
   refine le_sSup (s := {N : Subgroup H | N.Normal ∧ Odd (Nat.card N)}) ⟨hnorm, ?_⟩
     (by rw [mem_subgroupOf]; exact hx)
   rwa [Nat.card_congr (subgroupOfEquivOfLe hDH).toEquiv]
-
-theorem mem_oddCore_iff {H : Subgroup G} (h : H) : h ∈ CFSG.oddCore H ↔ (h : G) ∈ O H := by
-  constructor
-  · intro hh
-    exact ⟨h, hh, rfl⟩
-  · rintro ⟨h', hh', he⟩
-    rwa [← Subtype.ext he]
 
 end OddCore
 
@@ -100,48 +95,9 @@ section Joins
 
 variable {G : Type*} [Group G]
 
-theorem sup_inf_eq_of_le {A N B : Subgroup G} (hAB : A ≤ B) (hAN : A ≤ normalizer (N : Set G)) :
-    (A ⊔ N) ⊓ B = A ⊔ (N ⊓ B) := by
-  apply le_antisymm
-  · intro x hx'
-    obtain ⟨hx, hxB⟩ := mem_inf.1 hx'
-    rw [← SetLike.mem_coe, coe_mul_of_left_le_normalizer_right A N hAN] at hx
-    obtain ⟨a, ha, n, hn, rfl⟩ := hx
-    have hnB : n ∈ B := by simpa using mul_mem (inv_mem (hAB ha)) hxB
-    exact mul_mem_sup ha (mem_inf.2 ⟨hn, hnB⟩)
-  · exact le_inf (sup_le_sup_left inf_le_left _) (sup_le hAB inf_le_right)
-
-theorem mem_sup_of_le_normalizer {A N : Subgroup G} (hAN : A ≤ normalizer (N : Set G)) {x : G}
-    (hx : x ∈ A ⊔ N) : ∃ a ∈ A, ∃ n ∈ N, a * n = x := by
-  rw [← SetLike.mem_coe, coe_mul_of_left_le_normalizer_right A N hAN] at hx
-  exact hx
-
-theorem commutator_sup_le {A N : Subgroup G} (hAN : A ≤ normalizer (N : Set G)) :
-    ⁅A ⊔ N, A ⊔ N⁆ ≤ ⁅A, A⁆ ⊔ N := by
-  have hN : ∀ a ∈ A, ∀ n ∈ N, a * n * a⁻¹ ∈ N := fun a ha n hn =>
-    (mem_normalizer_iff.1 (hAN ha) n).1 hn
-  have hN' : ∀ a ∈ A, ∀ n ∈ N, a⁻¹ * n * a ∈ N := fun a ha n hn => by
-    simpa using hN a⁻¹ (inv_mem ha) n hn
-  rw [commutator_le]
-  intro g₁ hg₁ g₂ hg₂
-  obtain ⟨a₁, ha₁, n₁, hn₁, rfl⟩ := mem_sup_of_le_normalizer hAN hg₁
-  obtain ⟨a₂, ha₂, n₂, hn₂, rfl⟩ := mem_sup_of_le_normalizer hAN hg₂
-  have hu : a₂⁻¹ * n₁ * a₂ * n₂ * n₁⁻¹ ∈ N :=
-    mul_mem (mul_mem (hN' a₂ ha₂ n₁ hn₁) hn₂) (inv_mem hn₁)
-  have hv : a₁ * (a₂⁻¹ * n₁ * a₂ * n₂ * n₁⁻¹) * a₁⁻¹ * n₂⁻¹ ∈ N :=
-    mul_mem (hN a₁ ha₁ _ hu) (inv_mem hn₂)
-  have hm : a₂ * (a₁ * (a₂⁻¹ * n₁ * a₂ * n₂ * n₁⁻¹) * a₁⁻¹ * n₂⁻¹) * a₂⁻¹ ∈ N :=
-    hN a₂ ha₂ _ hv
-  have e : ⁅a₁ * n₁, a₂ * n₂⁆ =
-      ⁅a₁, a₂⁆ * (a₂ * (a₁ * (a₂⁻¹ * n₁ * a₂ * n₂ * n₁⁻¹) * a₁⁻¹ * n₂⁻¹) * a₂⁻¹) := by
-    simp only [commutatorElement_def]
-    group
-  rw [e]
-  exact mul_mem_sup (commutator_mem_commutator ha₁ ha₂) hm
-
 theorem commutator_sup_sup_eq {A N : Subgroup G} (hAN : A ≤ normalizer (N : Set G)) :
     ⁅A ⊔ N, A ⊔ N⁆ ⊔ N = ⁅A, A⁆ ⊔ N :=
-  le_antisymm (sup_le (commutator_sup_le hAN) le_sup_right)
+  le_antisymm (sup_le (s38d_commutator_sup_le hAN) le_sup_right)
     (sup_le_sup_right (commutator_mono le_sup_left le_sup_left) N)
 
 theorem exists_surjective_quotient {E N K : Subgroup G} [(N.subgroupOf E).Normal] (hEK : E ≤ K)
@@ -158,7 +114,7 @@ theorem exists_surjective_quotient {E N K : Subgroup G} [(N.subgroupOf E).Normal
     intro y
     obtain ⟨⟨k, hk⟩, rfl⟩ := QuotientGroup.mk'_surjective N' y
     have hk' : k ∈ E ⊔ N := hsup ▸ hk
-    obtain ⟨e, he, n, hn, rfl⟩ := mem_sup_of_le_normalizer (hEK.trans hKN) hk'
+    obtain ⟨e, he, n, hn, rfl⟩ := gmh_exists_mul_of_mem_sup (hEK.trans hKN) hk'
     refine ⟨⟨e, he⟩, ?_⟩
     change (QuotientGroup.mk (inclusion hEK ⟨e, he⟩) : K ⧸ N') = QuotientGroup.mk ⟨e * n, hk⟩
     rw [QuotientGroup.eq]

@@ -2,6 +2,9 @@ module
 
 public import CFSG.Sporadic.Co2Schreier.QExtra
 public import CFSG.Sporadic.Co2Schreier.SylowLemmas
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Abelianization.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Abelianization.Defs
 
 public noncomputable section
 
@@ -40,7 +43,7 @@ theorem qπ_eq_zero_iff
 theorem qπ_zQc :
     qπ zQc = 0 := (qπ_eq_zero_iff _).2 zQc_mem_center
 
-theorem qπ_surjective : Function.Surjective qπ := fun v => exists_ofMul_of v
+theorem qπ_surjective : Function.Surjective qπ := fun v => RankThree.Literature.FSmith.exists_ofMul_of v
 
 @[expose] def qVec (k : Fin 8) : QV := qπ (qcGen k)
 
@@ -83,7 +86,7 @@ theorem card_QV :
   have h := (commutator (locQ.subgroupOf locC)).card_eq_card_quotient_mul_card_subgroup
   have h2 : Nat.card (commutator (locQ.subgroupOf locC)) = 2 := by
     rw [commutator_qc, card_center_qc]
-  rw [card_qc, h2] at h
+  rw [CFSG.Sporadic.Co2Schreier.card_locQ_subgroupOf, h2] at h
   change Nat.card (locQ.subgroupOf locC ⧸ commutator (locQ.subgroupOf locC)) = 256
   omega
 
@@ -109,7 +112,7 @@ theorem exists_toVecD (f : Fin 8 → ZMod 2) : ∃ a < 256, toVecD 8 a = f := by
     ofBits_lt 8 _, funext fun j => ?_⟩
   rw [toVecD_ofBits]
   simp only [j.2, ↓reduceDIte, Fin.eta]
-  rcases zmod_two_cases (f j) with h | h <;> simp [h]
+  rcases zmod2_cases (f j) with h | h <;> simp [h]
 
 theorem exists_qcCoord
     (v : QV) : ∃ a < 256, qcCoord (toVecD 8 a) = v := by

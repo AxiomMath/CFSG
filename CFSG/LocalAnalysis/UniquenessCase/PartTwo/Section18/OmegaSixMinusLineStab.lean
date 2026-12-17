@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section18.OmegaSixMinusLineStab
 import CFSG.LocalAnalysis.UniquenessCase.UC22P2214Rk
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22ui
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S16OTs
+import CFSG.Mathlib.Data.Int.ModEq
 
 public section
 
@@ -148,7 +149,7 @@ theorem k_K_Omega6Minus_lineStab_holds : K_Omega6Minus_lineStab := by
   obtain ⟨M⟩ := nonempty_normModel (F := F) (b := b) (c := c) hirr hF hn1
   have hpq : p ∣ Nat.card F + 1 := by
     rw [hF]
-    exact CFSG.LocalAnalysis.UniquenessCase.UC22.P2214R.dvd_of_cong hcong
+    exact dvd_of_cong hcong
   obtain ⟨Y, hY2, hYs, hEY⟩ := exists_plane_of_rk_eq hF hirr ψ E hEW hrk hsing
   obtain ⟨E', hE'S, hE'a, hE'c, hE'Y⟩ := exists_stab_plane M hirr hp hpq Y hY2 hYs
   obtain ⟨P, hP, hPa, hPc⟩ := exists_stab_transport H hW' ε ψ hψ E hEW Y hEY E' hE'S hE'a hE'Y

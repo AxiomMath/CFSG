@@ -7,6 +7,7 @@ import CFSG.GroupTheory.WeirSylow.Arith
 import CFSG.GroupTheory.WeirSylow.SigmaThree
 import CFSG.GroupTheory.WeirSylow.Symplectic
 import CFSG.Open.StatedAPI
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -30,28 +31,13 @@ theorem one_le_padicValNat_three_pow_orderOf_sub_one {q : ℕ} (h3 : ¬ 3 ∣ q)
   rw [Nat.padicValNat_def, ← padicValInt.of_nat, Nat.cast_sub h1, Nat.cast_pow, Nat.cast_one]
   exact h
 
-theorem orderOf_natCast_zmod_three_of_mod_eq_one {q : ℕ} (h : q % 3 = 1) :
-    orderOf (q : ZMod 3) = 1 := by
-  rw [← ZMod.natCast_mod, h]
-  simp
-
-theorem orderOf_natCast_zmod_three_of_mod_eq_two {q : ℕ} (h : q % 3 = 2) :
-    orderOf (q : ZMod 3) = 2 := by
-  rw [← ZMod.natCast_mod, h]
-  exact orderOf_eq_prime (p := 2) (by decide) (by decide)
-
-theorem orderOf_neg_natCast_zmod_three_of_mod_eq_one {q : ℕ} (h : q % 3 = 1) :
-    orderOf (-(q : ZMod 3)) = 2 := by
-  rw [← ZMod.natCast_mod, h]
-  exact orderOf_eq_prime (p := 2) (by decide) (by decide)
-
 theorem sp_three_div_orderOf_eq_three {q : ℕ} (h3 : ¬ 3 ∣ q) :
     (if Even (orderOf (q : ZMod 3)) then 2 * 3 else 3) / orderOf (q : ZMod 3) = 3 := by
   have hmod : q % 3 = 1 ∨ q % 3 = 2 := by omega
   rcases hmod with h | h
-  · rw [orderOf_natCast_zmod_three_of_mod_eq_one h]
+  · rw [orderOf_card_zmod_three_one h]
     decide
-  · rw [orderOf_natCast_zmod_three_of_mod_eq_two h]
+  · rw [orderOf_natCast_mod_three_of_two h]
     decide
 
 theorem uniqueElemSylow_of_sylow_mulEquiv_statedSp {G : Type*} [Group G] [Finite G]

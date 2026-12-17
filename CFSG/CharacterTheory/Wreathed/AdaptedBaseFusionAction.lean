@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Wreathed.AdaptedBaseFusionExistence
 public import CFSG.CharacterTheory.Wreathed.BrauerWongBaseFusion
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public noncomputable section
 
@@ -69,13 +70,6 @@ theorem mulAut_ext_of_closure {U : Subgroup G} {x y : U} (hcl : Subgroup.closure
   ext z
   exact congrArg Subtype.val (DFunLike.congr_fun h z)
 
-theorem closure_subtype_eq_top {U : Subgroup G} {x y : G} (hx : x ∈ U) (hy : y ∈ U)
-    (hcl : Subgroup.closure {x, y} = U) :
-    Subgroup.closure {(⟨x, hx⟩ : U), ⟨y, hy⟩} = ⊤ := by
-  apply Subgroup.map_injective U.subtype_injective
-  rw [MonoidHom.map_closure, Set.image_pair, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  exact hcl
-
 namespace IsAdaptedBase
 
 variable {U : Subgroup G} {a w σ υ g : G}
@@ -99,7 +93,7 @@ theorem aut_apply_coe (h : IsAdaptedBase U a w σ υ g) (y : U) :
 
 theorem closure_eq_top (h : IsAdaptedBase U a w σ υ g) :
     Subgroup.closure {h.left, h.right} = ⊤ :=
-  closure_subtype_eq_top h.left_mem h.right_mem h.closure_eq
+  closure_pair_subtype_eq_top h.left_mem h.right_mem h.closure_eq
 
 theorem aut_left (h : IsAdaptedBase U a w σ υ g) : h.aut h.left = h.right :=
   Subtype.ext (by rw [aut_apply_coe]; exact h.conj_left)

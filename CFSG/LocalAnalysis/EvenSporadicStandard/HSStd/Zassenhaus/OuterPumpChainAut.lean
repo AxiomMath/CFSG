@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.DiagonalLink
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.S5Props
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -13,12 +17,6 @@ open scoped commutatorElement
 section Aut
 
 variable {L : Type} [Group L]
-
-theorem aut_mem_center (σ : MulAut L) {y : L} (hy : y ∈ center L) : σ y ∈ center L := by
-  rw [mem_center_iff] at hy ⊢
-  intro g
-  have h := congrArg σ (hy (σ.symm g))
-  simpa using h
 
 theorem map_center_aut (σ : MulAut L) : (center L).map σ.toMonoidHom = center L := by
   ext x
@@ -83,25 +81,6 @@ end Aut
 
 section Sub
 
-theorem isSubnormal_subgroupOf_trans {Y : Type*} [Group Y] {H R D : Subgroup Y} (hHR : H ≤ R)
-    (hRD : R ≤ D) (hsub : (H.subgroupOf R).IsSubnormal) (hN : (R.subgroupOf D).Normal) :
-    (H.subgroupOf D).IsSubnormal := by
-  have hle : H.subgroupOf D ≤ R.subgroupOf D := fun x hx => hHR hx
-  refine Subgroup.IsSubnormal.trans hle ?_ hN.isSubnormal
-  let e : ↥R ≃* ↥(R.subgroupOf D) := (Subgroup.subgroupOfEquivOfLe hRD).symm
-  have h2 := hsub.map (f := e.toMonoidHom) e.surjective
-  convert h2 using 1
-  ext ⟨⟨x, hxD⟩, hxR⟩
-  simp only [Subgroup.mem_subgroupOf, Subgroup.mem_map]
-  constructor
-  · intro hxH
-    refine ⟨⟨x, hxR⟩, ?_, rfl⟩
-    exact hxH
-  · rintro ⟨⟨y, hyR⟩, hy, hyx⟩
-    have : y = x := congrArg (fun q : ↥(R.subgroupOf D) => ((q : ↥D) : Y)) hyx
-    subst this
-    exact hy
-
 end Sub
 
 section Range
@@ -122,7 +101,7 @@ theorem isSubnormal_range_quotAut (σ : MulAut L) (ι : K0 →* L) (hfix : ι.ra
     (((QuotientGroup.mk' (center L)).comp ι).range.subgroupOf
       (autCentralizer (quotAut σ))).IsSubnormal := by
   have h1 : (ι.range.subgroupOf (fixPre σ)).IsSubnormal :=
-    isSubnormal_subgroupOf_trans hfix (autCentralizer_le_fixPre σ) hsub
+    isSubnormal_subgroupOf_of_normal hfix (autCentralizer_le_fixPre σ) hsub
       (normal_autCentralizer_fixPre σ)
   let ψ : ↥(fixPre σ) →* ↥(autCentralizer (quotAut σ)) :=
     (QuotientGroup.mk' (center L)).subgroupComap (autCentralizer (quotAut σ))
@@ -159,7 +138,7 @@ theorem range_eq_top_of_quotAut_eq_one (hLq : CFSG.IsQuasisimple L) (hK0 : CFSG.
     intro x y
     obtain ⟨z, hz, hzx⟩ := exists_central_mul (hcent x)
     obtain ⟨w, hw, hwy⟩ := exists_central_mul (hcent y)
-    rw [map_commutatorElement, hzx, hwy, commutatorElement_mul_central_of_mem hz hw]
+    rw [map_commutatorElement, hzx, hwy, commutatorElement_mul_central' hz hw]
   have hperf : commutator L = ⊤ := hLq.1.commutator_eq_top
   have htopC : autCentralizer σ = ⊤ := by
     rw [eq_top_iff, ← hperf, _root_.commutator_def, Subgroup.commutator_le]
@@ -199,7 +178,7 @@ theorem rangeRestrict_mem_center_iff (hq : CFSG.IsQuasisimple K0) {Y : Type*} [G
     φ.rangeRestrict a ∈ center ↥φ.range ↔ a ∈ center K0 := by
   constructor
   · intro ha
-    have hZ := center_quotient_center_eq_bot hq
+    have hZ := Induction.fi24out_center_bot hq
     have hmem : (QuotientGroup.mk a : K0 ⧸ center K0) ∈ center (K0 ⧸ center K0) := by
       rw [mem_center_iff]
       intro q

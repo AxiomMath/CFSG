@@ -4,6 +4,8 @@ public import Certificates.Kernel.SmithD6Wt.Math
 public import Certificates.Kernel.SmithD6Trees.Facts
 public import CFSG.Certificates.Kernel.SmithD6Search
 public import CFSG.Certificates.Kernel.SmithD6IdSound
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -86,17 +88,14 @@ theorem wt64_get {j : ℕ} (hj : j < J.wt64C.flatten.length) :
       rw [wt64_eq_map.1, List.length_map] at hj; exact hj)) :=
   getElem_eq_map wt64_eq_map.1 hj
 
-theorem wtC_lt_mem {x : ℕ} (hx : x ∈ J.wtC.flatten) : x < 2 ^ 32 :=
-  lt_of_lt_of_eq (wt64_eq_map.2 x hx) (by norm_num)
-
 theorem wtC_lt {j : ℕ} (hj : j < J.wtC.flatten.length) : J.wtC.flatten[j] < 2 ^ 32 :=
-  wtC_lt_mem (List.getElem_mem hj)
+  SmithD6Adj.lt_of_mem (List.getElem_mem hj)
 
 theorem wt0 : ∃ h : 0 < J.wtC.flatten.length, J.wtC.flatten[0] = 1 := by
   have hl : 0 < J.wtC.flatten.length := by rw [wtC_flatten_length]; norm_num
   refine ⟨hl, ?_⟩
   have h := first.1
-  rwa [getD_eq hl] at h
+  rwa [CFSG.KC.U6Three.getD_lt hl] at h
 
 section Model
 

@@ -8,6 +8,7 @@ public import CFSG.GH74.GLS.Balance.CompDiag
 public import CFSG.GH74.GLS.Balance.CompInner
 public import CFSG.GH74.GLS.Balance.OResidual
 public import CFSG.GH74.GLS.Balance.Step2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -53,8 +54,8 @@ theorem step3_R_centralizes_swapped (hB : BenderBalance) (hx : orderOf x = 2) (A
   obtain ⟨J, hJC, hJcomp, hJK⟩ := isComponent_diagonal hx hK hKx
   have hrC : r ∈ centralizer ({x} : Set X) := hVC (oPrimeResidualOf_le_self V hr)
   refine commute_of_swap hx (hxC r hrC) hK hKx (step3_R_normalizes hB hx A hK hr)
-    (pPrimeCoreOf 2 (centralizer ({x} : Set X))) (odd_card_pPrimeCoreOf _)
-    (le_normalizer_pPrimeCoreOf _) ?_
+    (pPrimeCoreOf 2 (centralizer ({x} : Set X))) (Stage2.Signalizer.L52Two.odd_card_O _)
+    (Generic.BProg.B2.SD.TwoA7Geo.le_normalizer_pPrimeCoreOf' _) ?_
   intro k hk
   have hjJ : k * (x * k * x⁻¹) ∈ J := hJK k hk
   have hjC : k * (x * k * x⁻¹) ∈ centralizer ({x} : Set X) := hJC hjJ

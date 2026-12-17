@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.U5.CaseBPSylow
 public import CFSG.LocalAnalysis.EvenBN.Common.SwapUnique
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
 
 public noncomputable section
 
@@ -60,7 +62,7 @@ theorem hgen_isSylowOf_Qc_Nc (hB : d.CaseBHyp) (c : d.CaseBData) (h52 : CaseBDat
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hfac : (Nat.card c.Nc).factorization 2 = (Nat.card d.L).factorization 2 := by
     rw [hgen_card_Nc hB c h52, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne',
-      Finsupp.add_apply,
+      add_apply,
       Nat.factorization_eq_zero_of_not_dvd
         (fun h2 => (Nat.not_even_iff_odd.2 h52.odd_center) (even_iff_two_dvd.2 h2)), add_zero]
   refine CFSG.ABGLocalTools.isSylowOf_of_card (hgen_Qc_le_Nc c) ?_
@@ -116,7 +118,7 @@ theorem hgen_normalizer_S_tP_le (hB : d.CaseBHyp) (c : d.CaseBData)
   obtain ⟨hgS, hgN⟩ := Subgroup.mem_inf.1 hg
   have hcomm := sec52_sylow_comm hB c
   have hgS' : g ∈ c.Qc ⊔ c.Qt := by rw [← h11.S_eq]; exact hgS
-  obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_of_mem_sup_of_commute hcomm hgS'
+  obtain ⟨a, ha, b, hb, hab⟩ := y_mem_sup_of_commute hcomm hgS'
   have hQK : ∀ {x : G}, x ∈ c.Qc → x ∈ c.Kc := fun hx => sec52_sylow_Qc_le_Kc c hx
   have hQtK : ∀ {x : G}, x ∈ c.Qt → x ∈ c.Kt := fun hx => sec52_sylow_Qt_le_Kt c hx
   obtain ⟨a', ha'def⟩ : ∃ a' : G, a' = d.t⁻¹ * a * d.t := ⟨_, rfl⟩
@@ -152,7 +154,7 @@ theorem hgen_normalizer_S_tP_le (hB : d.CaseBHyp) (c : d.CaseBData)
         _ = a * x * (m * a⁻¹) := by rw [hmdef]; group
         _ = (a * x * a⁻¹) * m := by rw [hma]; group
     have hKw : w ∈ c.Kc := hQK hw
-    have huniq := eq_of_mul_eq_mul_of_inf_eq_bot (c.Kc_inf_Kt hB)
+    have huniq := eq_of_mul_eq_mul (c.Kc_inf_Kt hB)
       (hQK (mul_mem (mul_mem ha hx) (inv_mem ha))) hKw (hQtK hmQt)
       (c.conj_mem_Kt hB hKw) (hcomp.symm.trans hwe)
     obtain ⟨hw1, hw2⟩ := huniq

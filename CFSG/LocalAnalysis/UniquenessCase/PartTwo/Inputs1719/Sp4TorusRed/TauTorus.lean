@@ -8,7 +8,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
 public import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 public import CFSG.LocalAnalysis.QuasithinUnique.Setting
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CharacteristicPrimeLocal
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -29,15 +28,6 @@ variable {K : Type} [Field K] [CharP K 2]
 
 local notation "spMat " g =>
   (((g : StatedSp 2 K) : GL (Fin 2 ⊕ Fin 2) K) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K)
-
-theorem tauSp_torusHom (s : Fin 2 → Kˣ) :
-    tauSp (torusHom s) = torusHom ![s 0 * s 1, s 0 * (s 1)⁻¹] := by
-  apply statedSp_ext
-  rw [CFSG.QuasithinUnique.Lin2.Five.coe_tauSp, coe_torusHom, coe_torusHom]
-  ext r c
-  rw [CFSG.QuasithinUnique.Lin2.Five.tauMat_apply]
-  rcases r with r | r <;> rcases c with c | c <;> fin_cases r <;> fin_cases c <;>
-    simp [tauPair, mul_comm]
 
 theorem tauPair_exists_not_mem {r k : Fin 2 ⊕ Fin 2} (hk : k ≠ r) :
     ¬ ((tauPair k).1 = (tauPair r).1 ∨ (tauPair k).1 = (tauPair r).2) ∨

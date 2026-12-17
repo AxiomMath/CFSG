@@ -103,3 +103,13 @@ open CFSG.Monster.B.Co2 CFSG.Certificates
   Subgroup.closure {mcl275A, mcl275B, mcl275U}
 
 end CFSG.RankThree.Native
+
+end
+
+namespace CFSG.RankThree.PartOne.HNRed
+open CFSG.RankThree.Native
+
+public theorem size_hs100Arr (k : ℕ) : (hs100Arr k).size = 100 := by
+  simp [hs100Arr, CFSG.Monster.B.Fischer.hexTable3]
+
+end CFSG.RankThree.PartOne.HNRed

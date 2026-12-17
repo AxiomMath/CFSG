@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.SixFourteenDefs
 public import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -10,26 +11,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 open CFSG.Quasithin CFSG.Open CFSG.LocalAnalysis.WeakClosure81
 
 variable {W : Type} [CommGroup W]
-
-private theorem s16c1610_normal_le_center_or_eq_top {Q : Type*} [Group Q]
-    (hperf : _root_.commutator Q = ⊤) (hs : IsSimpleGroup (Q ⧸ Subgroup.center Q))
-    (N : Subgroup Q) [N.Normal] : N ≤ Subgroup.center Q ∨ N = ⊤ := by
-  let q : Q →* Q ⧸ Subgroup.center Q := QuotientGroup.mk' (Subgroup.center Q)
-  have hNq : (N.map q).Normal :=
-    (inferInstance : N.Normal).map q (QuotientGroup.mk'_surjective _)
-  rcases hs.eq_bot_or_eq_top_of_normal (N.map q) with hbot | htop
-  · left
-    have hle : N ≤ q.ker := (Subgroup.map_eq_bot_iff (f := q) N).mp hbot
-    rwa [QuotientGroup.ker_mk'] at hle
-  · right
-    have hsup : N ⊔ Subgroup.center Q = ⊤ := by
-      have h := Subgroup.comap_map_eq (f := q) N
-      rw [htop, Subgroup.comap_top, QuotientGroup.ker_mk'] at h
-      exact h.symm
-    have hcomm : _root_.commutator Q ≤ N :=
-      Subgroup.Normal.commutator_le_of_self_sup_commutative_eq_top hsup
-    rw [hperf] at hcomm
-    exact le_antisymm le_top hcomm
 
 private theorem s16c1610_card_center_SL_four_dvd {m : ℕ} (_hm : 2 ≤ m) :
     Nat.card (Subgroup.center (Matrix.SpecialLinearGroup (Fin m) (GaloisField 2 2))) ∣ 3 := by
@@ -110,7 +91,7 @@ private theorem s16c1610_normal_GL_four {m : ℕ} (hm : 2 ≤ m)
     exact h
   have hZ3 := s16c1610_card_center_SL_four_dvd hm
   obtain ⟨hperf, hs⟩ := s16c1610_SL_four_perfect_simple hm
-  rcases s16c1610_normal_le_center_or_eq_top hperf hs Ns with hNsZ | hNstop
+  rcases le_center_or_eq_top_of_perfect hperf hs Ns with hNsZ | hNstop
   · left
     have h1 : Nat.card Ns ∣ 3 := (Subgroup.card_dvd_of_le hNsZ).trans hZ3
     have h2 : Nat.card (S.subgroupOf N) ∣ 3 := hNs_card ▸ h1
@@ -161,7 +142,7 @@ private theorem s16c1610_normal_SL_four {m : ℕ} (hm : 2 ≤ m)
       Nat.card N = Nat.card (Matrix.SpecialLinearGroup (Fin m) (GaloisField 2 2)) := by
   have := hN
   obtain ⟨hperf, hs⟩ := s16c1610_SL_four_perfect_simple hm
-  rcases s16c1610_normal_le_center_or_eq_top hperf hs N with hNZ | hNtop
+  rcases le_center_or_eq_top_of_perfect hperf hs N with hNZ | hNtop
   · exact Or.inl ((Subgroup.card_dvd_of_le hNZ).trans (s16c1610_card_center_SL_four_dvd hm))
   · exact Or.inr (by rw [hNtop, Subgroup.card_top])
 

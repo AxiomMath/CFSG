@@ -42,7 +42,7 @@ theorem s16t_no_calO1_of_case168_1 (D : Data G) (hin : In10 D)
   have h : Hyp125 D V₀ V := hc.setting.hyp16.hyp125
   obtain ⟨ha, hm⟩ := s16t_aBar_lt_two_and_three_le_mBar_of_v1Sub_eq D hc h1
     (v1Sub_of_ne_bot D.M V₀ V hV L hV₀)
-  have hk : D.k = 1 := Data.k_eq_one_of_three_mem D hin.hSg hin.h1219
+  have hk : D.k = 1 := s16c13beta_main_k_eq_one D hin.hSg hin.h1219
     (by rw [h1.2.2.2]; exact Set.mem_singleton 3)
   have hH := s16c1610_hyp6H D hin.hx hin.h61 hin.h127 hin.h1114 h
   have hW := weakClosureSetting_of_hyp125 D hin.hx hin.h61 hin.h127 hin.h1114 h hV₀
@@ -69,7 +69,7 @@ theorem s16t_no_calO1_of_case168_1 (D : Data G) (hin : In10 D)
 theorem s16t_out10_of_case168_1_three (D : Data G) (hin : In10 D)
     (h1217 : R1217 D) (h153 : R15_3Small D) {V₀ V L : Subgroup G} {hV : IsElemAbelian 2 V}
     (hc : Counterex16 D V₀ V L hV) (h1 : Case168_1 D V₀ V hV L) : Out10 D V₀ V hV := by
-  have hk : D.k = 1 := Data.k_eq_one_of_three_mem D hin.hSg hin.h1219
+  have hk : D.k = 1 := s16c13beta_main_k_eq_one D hin.hSg hin.h1219
     (by rw [h1.2.2.2]; exact Set.mem_singleton 3)
   have h1m := s16t_one_lt_mBar_of_three D h1217 h153 hc
   exact ⟨by omega, fun hV₀ g => s16t_no_calO1_of_case168_1 D hin hc h1 hV₀ g⟩

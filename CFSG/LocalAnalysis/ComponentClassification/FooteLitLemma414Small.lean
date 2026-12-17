@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitLemma414Bender
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitLemma414Tools
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitLemma414Trans
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -34,7 +36,7 @@ theorem conj_eq_of_footeInCC_of_mem_footeK
   have hRK := isSylowOf_inf_footeK h h47 hST hAsc h2An hM hs hT
   have hyK : y ∈ normalizer (footeK L s : Set G) := mem_normalizer_footeK (hBN hys)
   have hyR : y ∈ normalizer ((T ⊓ footeK L s : Subgroup G) : Set G) :=
-    mem_normalizer_inf_of_mem hyT hyK
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hyT hyK
   intro x hx
   rw [hA.eq hA'] at hx
   exact conj_eq_of_isCoverOverTwo_sz hRK hcov hyK hyR hy2 (mem_inf.mpr ⟨hA'.1 hx, hAK hx⟩)
@@ -97,7 +99,7 @@ theorem eight_le_card_inf_centralizer
     rw [pow_one, SubgroupClass.coe_pow, OneMemClass.coe_one]
     exact hA.2.1 x x.2)⟩
   have hyD : y ∈ normalizer ((C ⊓ centralizer ({f} : Set G) : Subgroup G) : Set G) :=
-    mem_normalizer_inf_of_mem (normalizer_le_normalizer_coreActionKernel M hyN)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (normalizer_le_normalizer_coreActionKernel M hyN)
       (le_normalizer hyf')
   obtain ⟨Tf, hTf, hATf, hyTf⟩ := exists_isSylowOf_ge_mem_normalizer hAD hAp hy2 hyD hyA
   obtain ⟨A₂, hA₂, -, -, hB₂, -, -⟩ := exists_omega_of_footeInCC h h47 hST hAsc h2An hM hf hTf

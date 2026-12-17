@@ -84,7 +84,7 @@ theorem eq_one_of_commute_Γ
       intro x hx
       exact hcomm x
         ((inf_le_right : rationalSpan S.ρ S.Γ (rootCharHom (1 : Fin τ.rank → Lˣ)) i ≤ S.Γ)
-          (commutator_self_le_self _ hx))
+          (Subgroup.commutator_le_self _ hx))
     have hz' := commute_rootSpan_of_commute_component_anyT S hτ hT i (by omega) hQ4 z hrat
     rw [rootSubgroup, Subgroup.closure_le]
     rintro _ ⟨c, rfl⟩

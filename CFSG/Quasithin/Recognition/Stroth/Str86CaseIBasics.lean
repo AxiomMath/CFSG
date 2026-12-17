@@ -39,7 +39,7 @@ theorem eq_or_eq_sup_of_normal_of_isL2Quot {L1 L2 S K : Subgroup G} (hF : F112Hy
     simpa [Q1, Q2, P1, P2, bigB_comm] using h
   have hcore : pCore 2 ↥H = Q.subgroupOf H := by
     ext x
-    rw [F1.mem_pCore_iff_coe, hpQ]
+    rw [A38c8.mem_pCore_iff_coe', hpQ]
     rfl
   let π : ↥H →* ↥H ⧸ Q.subgroupOf H := QuotientGroup.mk' (Q.subgroupOf H)
   let eH : oTwoQuot ↥H ≃* oTwoQuot ↥L2 := by
@@ -108,7 +108,7 @@ theorem inf_centralizer_le_omegaOneCenterOf_of_eq {L1 L2 S : Subgroup G}
   have hS2le : S ≤ L2 ⊔ Q2 L1 L2 S := by
     calc S = (S ⊓ L2) ⊔ Q2 L1 L2 S := hS2
       _ ≤ L2 ⊔ Q2 L1 L2 S := sup_le (inf_le_right.trans le_sup_left) le_sup_right
-  have hyS : y ∈ S := hQ2S ((omegaOneCenterOf_le (Q2 L1 L2 S)) hyZ2)
+  have hyS : y ∈ S := hQ2S ((RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le (Q2 L1 L2 S)) hyZ2)
   have hyCentS : y ∈ Subgroup.centralizer (S : Set G) := by
     rw [Subgroup.mem_centralizer_iff] at hyCent ⊢
     intro s hs
@@ -135,7 +135,7 @@ theorem z2_inf_centralizer_eq_bot_of_caseI
   have hYleZ : Y ≤ omegaOneCenterOf S := by
     rw [hY]
     exact inf_centralizer_le_omegaOneCenterOf_of_eq hS2
-  have hYleS : Y ≤ S := hYleZ.trans (omegaOneCenterOf_le S)
+  have hYleS : Y ≤ S := hYleZ.trans (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le S)
   have hY2 : IsPGroup 2 Y := hF.1.h1.pgroup.to_le hYleS
   have hYZ1 : Y ≤ Z1 L1 L2 S := by
     rw [hZ1eq]
@@ -156,7 +156,7 @@ theorem z2_inf_centralizer_eq_bot_of_caseI
     le_normalizer_pCoreOf 2 (P2 L1 L2 S)
   have hP2L2Q2 : P2 L1 L2 S ≤
       Subgroup.normalizer ((L2 ⊔ Q2 L1 L2 S : Subgroup G) : Set G) :=
-    F1.le_normalizer_sup hP2L2 hP2Q2
+    A1a.le_normalizer_sup hP2L2 hP2Q2
   have hP2Z2 : P2 L1 L2 S ≤ Subgroup.normalizer (Z2 L1 L2 S : Set G) :=
     (le_normalizer_pCoreOf 2 (P2 L1 L2 S)).trans
       (normalizer_le_normalizer_omegaOneCenterOf (Q2 L1 L2 S))
@@ -277,7 +277,7 @@ theorem str86_caseI_basics {L1 L2 S : Subgroup G}
   · intro x hx
     have hxZ2 : x ∈ Z2 L1 L2 S := (Subgroup.mem_inf.mp hx).1
     have hxCS : x ∈ Subgroup.centralizer (S : Set G) := (Subgroup.mem_inf.mp hx).2
-    have hxQ2 : x ∈ Q2 L1 L2 S := (omegaOneCenterOf_le (Q2 L1 L2 S)) hxZ2
+    have hxQ2 : x ∈ Q2 L1 L2 S := (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le (Q2 L1 L2 S)) hxZ2
     have hxS : x ∈ S := hQ2S hxQ2
     have hx2 : x ^ 2 = 1 :=
       (SmithC27.isElemAbelian_omegaOneCenterOf (Q2 L1 L2 S)).2 x hxZ2

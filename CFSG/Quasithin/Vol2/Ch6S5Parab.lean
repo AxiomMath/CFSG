@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -106,10 +107,6 @@ theorem card_d8 : Nat.card d8 = 8 := by
 theorem mem_stab4 {σ : Perm (Fin 5)} : σ ∈ stab4 ↔ σ 4 = 4 := by
   rw [stab4, MulAction.mem_stabilizer_iff, Perm.smul_def]
 
-theorem card_perm_five : Nat.card (Perm (Fin 5)) = 120 := by
-  rw [Nat.card_perm, Nat.card_fin]
-  rfl
-
 theorem card_stab4 : Nat.card stab4 = 24 := by
   have h := Subgroup.card_mul_index stab4
   rw [stab4, MulAction.index_stabilizer_of_transitive, card_perm_five, Nat.card_fin] at h
@@ -203,16 +200,6 @@ theorem eq_bot_of_normal_two_perm5 {N : Subgroup (Perm (Fin 5))} [N.Normal]
   have h3 : 3 ∣ 2 ^ k := (show 3 ∣ 60 by norm_num).trans hdvd
   have := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3
   omega
-
-theorem center_aux : ∀ σ : Perm (Fin 5), σ * swap 0 1 = swap 0 1 * σ →
-    σ * swap 1 2 = swap 1 2 * σ → σ * swap 2 3 = swap 2 3 * σ → σ * swap 3 4 = swap 3 4 * σ →
-    σ = 1 := by decide +kernel
-
-theorem center_perm5 : Subgroup.center (Perm (Fin 5)) = ⊥ := by
-  rw [eq_bot_iff]
-  intro σ hσ
-  rw [Subgroup.mem_center_iff] at hσ
-  exact center_aux σ (hσ _).symm (hσ _).symm (hσ _).symm (hσ _).symm
 
 theorem s5_parabolics_of {X : Type*} [Group X] [Finite X] (f : X ≃* Perm (Fin 5))
     {U : Subgroup X} (hmem : ∀ x, x ∈ U ↔ f x ∈ d8) :

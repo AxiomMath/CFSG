@@ -87,19 +87,14 @@ private theorem perpD_exists_rep (h : EndHyp Ω) {W : Subgroup G} (hW : W ∈ WS
   exact ⟨⟨R, R, r, hRΩ, hR, hRR, hr, hrW⟩, rfl⟩
 
 omit [Finite G] in
-private theorem perpD_rep_K_mem (h : EndHyp Ω) {W : Subgroup G} (ρ : Thompson.Rep Ω W) :
+public theorem perpD_rep_K_mem (h : EndHyp Ω) {W : Subgroup G} (ρ : Thompson.Rep Ω W) :
     ρ.K ∈ DSet Ω W := by
   have hRK : ρ.R = ρ.K :=
     (ρ.hRK.2.2 ρ.K le_rfl (h.thmD.two ρ.K ρ.hK) ρ.hRK.1).symm
   rw [← hRK]
   exact ρ.hR
 
-omit [Finite G] in
-private theorem perpD_mem_KPerp_iff {R T : Subgroup G} :
-    T ∈ KPerp Ω R ↔ T = R ∨ T ∈ omegaNbr Ω R :=
-  Iff.rfl
-
-private theorem perpD_ncard_eq (h : EndHyp Ω) {W : Subgroup G} (hW : W ∈ WSet Ω)
+public theorem perpD_ncard_eq (h : EndHyp Ω) {W : Subgroup G} (hW : W ∈ WSet Ω)
     {R : Subgroup G} (hR : R ∈ DSet Ω W) (ρ : Thompson.Rep Ω W) (hρ : ρ.K = R) :
     (KPerp Ω R ∩ DSet Ω W).ncard =
       (Star3T.cent (Thompson.muDelta Ω W) (MuTab.muTabElt ρ)).ncard := by
@@ -264,20 +259,6 @@ private theorem perpD_le_normalizer_of_invariant {S : Subgroup G} {η : Set (Sub
   have h := conjSub_mono (n := s) (hle s⁻¹ (inv_mem hs))
   rwa [conjSub_conjSub_inv] at h
 
-private theorem perpD_exists_wSet (h : EndHyp Ω) {C : Set (Subgroup G)} (hC : C ⊆ Ω)
-    (hcomm : ∀ R ∈ C, ∀ T ∈ C, R ≠ T → ∀ x ∈ R, ∀ y ∈ T, x * y = y * x) :
-    ∃ W' ∈ WSet Ω, C ⊆ DSet Ω W' := by
-  classical
-  have h2 : ∀ T ∈ C, IsPGroup 2 (T : Subgroup G) := fun T hT => h.thmD.two T (hC hT)
-  have hfin : C.Finite := Set.toFinite C
-  obtain ⟨S, hS⟩ := IsPGroup.exists_le_sylow (perpD_isPGroup_sup_finset h2 hcomm hfin.toFinset
-    fun T hT => (Set.Finite.mem_toFinset hfin).mp hT)
-  have hCS : ∀ R ∈ C, R ≤ (S : Subgroup G) := fun R hR =>
-    (Finset.le_sup (f := id) ((Set.Finite.mem_toFinset hfin).mpr hR)).trans hS
-  obtain ⟨η, hηS, hinv⟩ := Sec6Gen.exists_invariant_mem_etaSet h.thmD.hyp S
-  refine ⟨⨆ V ∈ η, V, ⟨η, ⟨S, hηS, hinv⟩, rfl⟩, fun R hR => ?_⟩
-  exact h.mem_dSet_iff.mpr ⟨hC hR, (hCS R hR).trans (perpD_le_normalizer_of_invariant hinv)⟩
-
 private theorem perpD_clique_sub_kPerp (h : EndHyp Ω) {C : Set (Subgroup G)} (hC : C ⊆ Ω)
     (hcomm : ∀ R ∈ C, ∀ T ∈ C, R ≠ T → ∀ x ∈ R, ∀ y ∈ T, x * y = y * x) {R : Subgroup G}
     (hR : R ∈ C) : C ⊆ KPerp Ω R := by
@@ -292,7 +273,7 @@ omit [Finite G] in
 private theorem perpD_le_normalizer_conj_iff (g : G) (X V : Subgroup G) :
     X ≤ Subgroup.normalizer ((conjSub g V : Subgroup G) : Set G) ↔
       conjSub g⁻¹ X ≤ Subgroup.normalizer (V : Set G) := by
-  rw [← Asc77.conjSub_normalizer g V]
+  rw [← T3.conjSub_normalizer' g V]
   have h := Asc77.conjSub_le_iff (A := X) (B := Subgroup.normalizer (V : Set G)) g⁻¹
   rw [inv_inv] at h
   exact h.symm
@@ -355,7 +336,7 @@ theorem clique_ncard_le (h : EndHyp Ω) {C : Set (Subgroup G)} (hC : C ⊆ Ω)
     C.ncard ≤ (KPerp Ω R ∩ DSet Ω W).ncard := by
   rcases C.eq_empty_or_nonempty with rfl | ⟨R', hR'C⟩
   · simp
-  obtain ⟨W', hW', hCW'⟩ := perpD_exists_wSet h hC hcomm
+  obtain ⟨W', hW', hCW'⟩ := exists_wSet_of_clique h hC hcomm
   obtain ⟨g, rfl⟩ := wSet_conj h hW hW'
   have hsub : C ⊆ KPerp Ω R' ∩ DSet Ω (conjSub g W) := fun T hT =>
     ⟨perpD_clique_sub_kPerp h hC hcomm hR'C hT, hCW' hT⟩

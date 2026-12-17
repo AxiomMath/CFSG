@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.InvCent.Cat.Harris.Props
 import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentA6Transport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -14,7 +15,7 @@ theorem outerKlein_congr {S S' : Type} [Group S] [Group S'] (e : S ≃* S') {σ 
   obtain ⟨α, β, h1, h2, h3, h4, h5, h6, h7, h8⟩ := h
   have key : ∀ γ : MulAut S, MulAut.congr e γ ∈ (MulAut.conj : S' →* MulAut S').range ↔
       γ ∈ (MulAut.conj : S →* MulAut S).range :=
-    CFSG.ComponentClassification.CatFC.congr_mem_range_iff e
+    congr_mem_range_iff e
   refine ⟨MulAut.congr e α, MulAut.congr e β, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · rw [← map_mul, ← map_mul, h1]
   · rw [← map_mul, ← map_mul, h2]

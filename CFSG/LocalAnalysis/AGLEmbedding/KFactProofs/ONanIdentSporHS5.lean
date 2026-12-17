@@ -13,14 +13,9 @@ namespace CFSG.AGLEmbedding
 open CFSG.RankThree.PartOne.CTP CFSG.RankThree.PartOne.CTP.Fus CFSG.SectionRank
 open CFSG.SectionRank.Native CFSG.Blueprint CFSG.Open
 
-theorem hs_fusHSFive_check :
-    fusCheck (ops2 20) NativeSporadic.HSSeed1 NativeSporadic.HSSeed2
-      fusHSFiveN fusHSFiveProg fusHSFive = true :=
-  Certificates.certificate9720
-
 theorem fusionGenerationOf_HS_five :
     FusionGenerationOf NativeSporadic.HS 5 :=
-  fusionGenerationOf_of_check (spec2 20) (D := fusHSFive) Nat.prime_five hs_fusHSFive_check
+  fusionGenerationOf_of_check (spec2 20) (D := fusHSFive) Nat.prime_five Certificates.certificate9720
 
 theorem sporGammaOneAt_of_fusion {s : TauCeti.SporadicName} {p : ℕ} (hp : p.Prime)
     (hbr : Nonempty (NativeSporadic.Carrier s ≃* s.Group))

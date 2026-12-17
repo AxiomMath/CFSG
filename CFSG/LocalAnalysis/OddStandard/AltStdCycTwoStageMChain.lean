@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.AltStdCycTwoStageMRoot
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecGenDichAll
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecGenTransport
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -317,7 +318,7 @@ theorem caseIIIAt_transport_w (h : WeakShape z L n) (e : L ≃* alternatingGroup
       left_inv := fun x => Subtype.ext (by simp [mul_assoc])
       right_inv := fun y => Subtype.ext (by simp [mul_assoc])
       map_mul' := fun x y => Subtype.ext (by simp [mul_assoc]) }
-  have hodd := ClassicalInvolution.QuaternionStructure.oddCore_map_mulEquiv cC
+  have hodd := ABGTheoremB.Setting.oddCore_map_mulEquiv_aux cC
   let Φ : Sec G (corr (X := G) e (altSub S)) ≃* Sec G (corr (X := G) e (altSub S')) :=
     QuotientGroup.congr _ _ cC hodd
   have hΦmk : ∀ x, Φ (QuotientGroup.mk x) = QuotientGroup.mk (cC x) := fun x => rfl

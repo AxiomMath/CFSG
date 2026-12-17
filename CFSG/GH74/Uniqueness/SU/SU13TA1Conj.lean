@@ -113,10 +113,10 @@ theorem exists_not_sameCycle_of_two_le_card_cycleType {σ : Perm α}
 
 theorem exists_odd_commute_of_cycleType_eq_three (hα : 5 ≤ Fintype.card α) {σ : Perm α}
     (hσ : σ.cycleType = {3}) : ∃ ρ : Perm α, Perm.sign ρ = -1 ∧ Commute ρ σ := by
-  have hsupp : #σ.support = 3 := by
+  have hsupp : #σ.supportFinset = 3 := by
     rw [← Perm.sum_cycleType, hσ]
     simp
-  have hcard : 1 < #(σ.supportᶜ) := by
+  have hcard : 1 < #(σ.supportFinsetᶜ) := by
     rw [Finset.card_compl, hsupp]
     omega
   obtain ⟨a, b, ha, hb, hab⟩ := Finset.one_lt_card_iff.mp hcard

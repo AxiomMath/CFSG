@@ -1,6 +1,11 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.Der10One
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.GH74.GLS.Stage2.Local.Lemma23
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -77,14 +82,14 @@ theorem exists_admissible_swapper (h34 : Leaf_Prop34) (ctx9 : Ctx9 G z k S M p) 
       obtain ⟨s, hsS, hsK, hssw⟩ := exists_swapper_not_mem hpair hSC haS haK ht₀S ht₀sw
       obtain ⟨l, hl, hsl⟩ := htwo.coset s (Subgroup.mem_sup_right hsS)
       have hlK : l ∈ O2Of M := hLK hl
-      have hwC : s * l ∈ Cen z := Subgroup.mul_mem _ (hSC hsS) (LC_le_Cen z hl)
+      have hwC : s * l ∈ Cen z := Subgroup.mul_mem _ (hSC hsS) (Stage1.Main.lc_le_cen z hl)
       have hwsw : Swaps z (s * l) L₁ L₂ := swaps_mul_LC hpair hssw hl
       have hwK : s * l ∉ O2Of M := fun h => hsK (by
         have := (O2Of M).mul_mem h ((O2Of M).inv_mem hlK)
         simpa using this)
       have hw2 : orderOf (s * l) = 2 := by
         obtain ⟨c, hc⟩ := isConj_iff.1 hsl
-        rw [← hc, orderOf_conj_eq]
+        rw [← hc, ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]
         exact ctx9.orderOf_z
       obtain ⟨kk, hkk, hyS⟩ := exists_conj_mem_S ctx.sylow hwC hw2
       have hyc : IsConj z (kk⁻¹ * (s * l) * kk) := hsl.trans (isConj_iff.2 ⟨kk⁻¹, by group⟩)
@@ -112,7 +117,7 @@ theorem sylow_T_of_max (ctx : Stage2Ctx G z k S) (hCM : Cen z ≤ M) {q : ℕ}
   have hzU : z ∈ U := Subgroup.mem_sup_left (mem_zpowers z)
   have htU : t ∈ U := Subgroup.mem_sup_right (mem_zpowers t)
   have hSC : S ≤ Cen z := ctx.S_le_Cen
-  have hzt : z * t = t * z := mul_comm_of_isFour hU hzU htU
+  have hzt : z * t = t * z := Odd87.comm_of_mem_four hU hzU htU
   have hXC : X ≤ Cen z := fun x hx => by
     have := Subgroup.mem_centralizer_iff.mp hx z hzU
     exact Subgroup.mem_centralizer_singleton_iff.mpr this.symm
@@ -129,7 +134,7 @@ theorem sylow_T_of_max (ctx : Stage2Ctx G z k S) (hCM : Cen z ≤ M) {q : ℕ}
     refine le_inf ?_ ?_
     · exact sup_le (Subgroup.zpowers_le.mpr ctx.z_mem) (Subgroup.zpowers_le.mpr htS)
     · intro u hu
-      exact Subgroup.mem_centralizer_iff.mpr fun v hv => mul_comm_of_isFour hU hv hu
+      exact Subgroup.mem_centralizer_iff.mpr fun v hv => Odd87.comm_of_mem_four hU hv hu
   have hT2 : IsPGroup 2 ↥((S ⊓ X).subgroupOf X) :=
     (ctx.sylow.isPGroup.to_le (inf_le_left : S ⊓ X ≤ S)).comap_subtype
   obtain ⟨P0, hTP0⟩ := hT2.exists_le_sylow
@@ -159,7 +164,7 @@ theorem sylow_T_of_max (ctx : Stage2Ctx G z k S) (hCM : Cen z ≤ M) {q : ℕ}
   have hle := hmax t' ht'S ht'c ht'sw ht'z
   have hconj : conjugate P kk ≤ S ⊓ centralizer ({t'} : Set G) := by
     intro x hx
-    rw [mem_conjugate_iff] at hx
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hx
     have hxS : x ∈ S := by
       have := hkkS _ hx
       have e : kk⁻¹ * (kk * x * kk⁻¹) * kk = x := by group
@@ -171,7 +176,7 @@ theorem sylow_T_of_max (ctx : Stage2Ctx G z k S) (hCM : Cen z ≤ M) {q : ℕ}
       _ = kk⁻¹ * (t * (kk * x * kk⁻¹)) * kk := by rw [hw]
       _ = t' * x := by rw [ht']; group
   have hcard1 : Nat.card ↥P ≤ Nat.card ↥(S ⊓ centralizer ({t'} : Set G)) := by
-    rw [← card_conjugate P kk]
+    rw [← Stage1.Thm3.Sec8.conjugate_card P kk]
     exact Subgroup.card_le_of_le hconj
   have hcard2 : Nat.card ↥P ≤ Nat.card ↥(S ⊓ X) := by
     rw [hSXt]
@@ -198,12 +203,12 @@ theorem Iof_ne_bot (ctx : Stage2Ctx G z k S) {q : ℕ} {L₁ L₂ : Subgroup (Ce
   have htU : t ∈ U := Subgroup.mem_sup_right (mem_zpowers t)
   have hSC : S ≤ Cen z := ctx.S_le_Cen
   have htC : t ∈ Cen z := hSC htS
-  have hzt : z * t = t * z := mul_comm_of_isFour hU hzU htU
+  have hzt : z * t = t * z := Odd87.comm_of_mem_four hU hzU htU
   have hXC : X ≤ Cen z := fun x hx => by
     have := Subgroup.mem_centralizer_iff.mp hx z hzU
     exact Subgroup.mem_centralizer_singleton_iff.mpr this.symm
   set tC : ↥(Cen z) := ⟨t, htC⟩ with htCdef
-  have ht2 : t * t = 1 := sq_eq_one_of_isFour hU htU
+  have ht2 : t * t = 1 := Stage1.Thm3.Sec6.P49T.sq_of_four hU htU
   have htC2 : ∃ n : ℕ, tC ^ 2 ^ n = 1 := ⟨1, by
     apply Subtype.ext
     simpa [pow_two] using ht2⟩
@@ -286,7 +291,7 @@ theorem Iof_ne_bot (ctx : Stage2Ctx G z k S) {q : ℕ} {L₁ L₂ : Subgroup (Ce
     apply hpLY
     rw [← hmap, h, Subgroup.map_bot]
   show pLayerOf 2 X ≠ ⊥
-  rw [CFSG.GH74.GLS.Stage2.Final.Thm4.pLayerOf_eq_map]
+  rw [P34.pLayerOf_eq_map_P34]
   intro h
   exact hpLX ((Subgroup.map_eq_bot_iff_of_injective _ X.subtype_injective).mp h)
 
@@ -314,7 +319,7 @@ theorem choice10_typeTwo (h34 : Leaf_Prop34) (ctx9 : Ctx9 G z k S M p) (hnot : �
     fun t' h1 h2 h3 h4 => hmax t' ⟨h1, h2, h3, h4⟩
   have ht2o : orderOf t = 2 := by
     obtain ⟨c, hc⟩ := isConj_iff.1 htc
-    rw [← hc, orderOf_conj_eq]
+    rw [← hc, ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]
     exact ctx9.orderOf_z
   have ht2 : t * t = 1 := by
     have := pow_orderOf_eq_one t
@@ -340,7 +345,7 @@ theorem choice10_typeTwo (h34 : Leaf_Prop34) (ctx9 : Ctx9 G z k S M p) (hnot : �
     rcases htz with h | h
     · exact Or.inl h
     · right
-      have hzO : z ∈ O2Of M := LC_le_O2Of ctx9.cen_le (z_mem_LC_of_pair hpair ctx9.orderOf_z)
+      have hzO : z ∈ O2Of M := LC_le_O2Of ctx9.cen_le (Ivk8.BT.ResD.z_mem_LC hpair ctx9.orderOf_z)
       apply le_antisymm
       · rintro w ⟨hwU, hwO⟩
         have hcomm : ∀ a ∈ zpowers z, ∀ b ∈ zpowers t, a * b = b * a := by
@@ -348,9 +353,9 @@ theorem choice10_typeTwo (h34 : Leaf_Prop34) (ctx9 : Ctx9 G z k S M p) (hnot : �
           obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
           obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
           exact (Commute.zpow_zpow (show Commute z t from hzt) m n).eq
-        obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_commute hcomm hwU
-        rcases eq_one_or_eq_of_mem_zpowers hz2 ha with rfl | rfl <;>
-          rcases eq_one_or_eq_of_mem_zpowers ht2 hb with rfl | rfl
+        obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm hwU
+        rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hz2 ha with rfl | rfl <;>
+          rcases eq_one_or_eq_of_mem_zpowers_of_mul_self ht2 hb with rfl | rfl
         · simp
         · exact absurd (by simpa using hwO) h
         · simp
@@ -370,7 +375,7 @@ theorem choice10_typeTwo (h34 : Leaf_Prop34) (ctx9 : Ctx9 G z k S M p) (hnot : �
       T_two := fun _ => ⟨rfl, ⟨L₁, L₂, hpair.ne, hpair.comps, hts⟩,
         sylow_T_of_max ctx ctx9.cen_le hpair htS htc hts htz hmax' hU,
         Iof_ne_bot ctx hpair htwo htS htc hts hU,
-        Subgroup.commutator_mono (LC_le_Cen z) le_rfl (ctx.prop22x q L₁ L₂ hpair t htS htc hts)⟩
+        Subgroup.commutator_mono (Stage1.Main.lc_le_cen z) le_rfl (ctx.prop22x q L₁ L₂ hpair t htS htc hts)⟩
       trans := fun h => absurd h hnot
       z_star := hzS
       z_star_one := fun h => absurd h hnot }

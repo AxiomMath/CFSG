@@ -4,30 +4,14 @@ public import CFSG.LocalAnalysis.StandardType.GGE6ThreeModelFrame
 public import CFSG.LocalAnalysis.StandardType.GGE6ThreeModelAbelianLift
 public import CFSG.LocalAnalysis.StandardType.GGL45TorusHDefs
 public import TauCeti.GroupTheory.OrderOfElement.PPart
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
 namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly
-
-private theorem ggL45E67_mul_conj_mul_inv {G : Type*} [Group G] (φ : MulAut G) (x : G) :
-    φ * MulAut.conj x * φ⁻¹ = MulAut.conj (φ x) := by
-  ext y
-  simp [MulAut.conj_apply, map_mul, map_inv]
-
-private theorem ggL45E67_conj_injective {G : Type*} [Group G]
-    (hcenter : Subgroup.center G = ⊥) : Function.Injective (MulAut.conj : G →* MulAut G) := by
-  rw [injective_iff_map_eq_one]
-  intro r hr
-  have hcent : r ∈ Subgroup.center G := by
-    rw [Subgroup.mem_center_iff]
-    intro s
-    have h1 := congrArg (fun f : MulAut G => f s) hr
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h1
-    calc s * r = (r * s * r⁻¹) * r := by rw [h1]
-      _ = r * s := by group
-  exact Subgroup.mem_bot.mp (hcenter ▸ hcent)
 
 private theorem ggL45E67_zpow_eq_self {G : Type*} [Group G] {t : G} {c : ℤ}
     (ht : t ^ 3 = 1) (hc : c ≡ 1 [ZMOD 3]) : t ^ c = t := by
@@ -130,28 +114,12 @@ private theorem ggL45E67_pi_card_ker {K R : Type} [Group K] [Group R]
   rw [ggL45E67_pi_ker]
   exact (Nat.dvd_prime Nat.prime_three).mp hZ
 
-private theorem ggL45E67_center_pow_three {K : Type*} [Group K]
-    (hZ : Nat.card (Subgroup.center K) ∣ 3) {z : K} (hz : z ∈ Subgroup.center K) : z ^ 3 = 1 :=
-  orderOf_dvd_iff_pow_eq_one.mp ((Subgroup.orderOf_dvd_natCard _ hz).trans hZ)
-
 private theorem ggL45E67_inducedAut_pi {K R : Type} [Group K] [Group R]
     (θ : K ⧸ Subgroup.center K ≃* R) (π : K →* R)
     (hπ : ∀ x : K, π x = θ (x : K ⧸ Subgroup.center K)) (a : MulAut K) (x : K) :
     ggInducedAut θ a (π x) = π (a x) := by
   rw [hπ, hπ]
   exact ggInducedAut_apply θ a x
-
-private theorem ggL45E67_inducedAut_conj {K R : Type} [Group K] [Group R]
-    (θ : K ⧸ Subgroup.center K ≃* R) (x : K) :
-    ggInducedAut θ (MulAut.conj x) = MulAut.conj (θ (x : K ⧸ Subgroup.center K)) := by
-  ext r
-  obtain ⟨q, rfl⟩ := θ.surjective r
-  induction q using QuotientGroup.induction_on with
-  | H l =>
-    show ggInducedAut θ (MulAut.conj x) (θ (l : K ⧸ Subgroup.center K)) =
-      MulAut.conj (θ (x : K ⧸ Subgroup.center K)) (θ (l : K ⧸ Subgroup.center K))
-    rw [ggInducedAut_apply, MulAut.conj_apply x l, MulAut.conj_apply]
-    simp only [map_mul, map_inv, QuotientGroup.mk_mul, QuotientGroup.mk_inv]
 
 private structure QuotFrame (R : Type) [Group R] (D : E6ThreeModel.FrameData R) (K : Type)
     [Group K] (θ : K ⧸ Subgroup.center K ≃* R) where
@@ -237,13 +205,13 @@ private theorem ggL45E67_H1_torus {R K : Type} [Group R] [Group K]
     ∀ t ∈ D.Tor, ∀ k : ℕ, t ^ 3 ^ k = 1 →
       t ^ 3 ^ s = 1 ∧ ggInducedAut θ ψ t = t ^ c := by
   have hconj_inj : Function.Injective (MulAut.conj : R →* MulAut R) :=
-    ggL45E67_conj_injective hcenter
+    conj_injective_of_center_bot hcenter
   intro t htT k htk
   have hIn : GGL45InCIp 3 I θ E (MulAut.conj t) := by
     refine ⟨hTI t htT, ?_, ⟨k, ?_⟩⟩
     · intro e he
       have h1 : ggInducedAut θ e * MulAut.conj t * (ggInducedAut θ e)⁻¹ = MulAut.conj t := by
-        rw [ggL45E67_mul_conj_mul_inv, hEfix e he t htT]
+        rw [Fischer.mul_conj_mul_inv, hEfix e he t htT]
       have h2 : ggInducedAut θ e * MulAut.conj t = MulAut.conj t * ggInducedAut θ e := by
         have h3 := congrArg (fun x : MulAut R => x * ggInducedAut θ e) h1
         simpa [mul_assoc] using h3
@@ -256,7 +224,7 @@ private theorem ggL45E67_H1_torus {R K : Type} [Group R] [Group K]
       exact (map_one MulAut.conj).symm
     exact hconj_inj h1'
   · have h2' : MulAut.conj (ggInducedAut θ ψ t) = MulAut.conj (t ^ c) := by
-      rw [← ggL45E67_mul_conj_mul_inv, h2, map_zpow]
+      rw [← Fischer.mul_conj_mul_inv, h2, map_zpow]
     exact hconj_inj h2'
 
 private theorem ggL45E67_psi_three {R K : Type} [Group R] [Group K]
@@ -858,7 +826,7 @@ private theorem ggL45E67_H2_fix {R K : Type} [Group R] [Group K] [Finite K]
     rw [ggL45E67_mem_THat, htLift]; exact htT
   have hinner : TauCeti.pFreePart 3 α = MulAut.conj tLift := by
     apply ggInducedAut_injective_of_perfect hK θ
-    rw [ggL45E67_inducedAut_conj, ← S.π_apply tLift, htLift, htconj]
+    rw [ggL45SatK_ggInducedAut_conj, ← S.π_apply tLift, htLift, htconj]
   have hfix3' : ∀ x ∈ ggL45E67_THat D S.π, TauCeti.pFreePart 3 α x = x := by
     intro x hx
     rw [hinner, MulAut.conj_apply, hTabT tLift htLiftT x hx]

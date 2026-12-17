@@ -5,6 +5,7 @@ public import CFSG.LargeExtraspecial.S111CShult
 public import CFSG.LargeExtraspecial.S4CEMain
 public import CFSG.LargeExtraspecial.S14Early
 public import CFSG.Milestones.CL_LIT_Goldschmidt_strongly_closed_abelian
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -70,7 +71,7 @@ theorem mem_sylow_of_commute {X : Type*} [Group X] (P : Sylow 2 X) {t : X} (ht2 
     · exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, h, pow_one])
   have hPN : (P : Subgroup X) ≤ normalizer (zpowers t : Set X) := by
     intro x hx
-    refine centralizer_le_normalizer' _ (mem_centralizer_iff.mpr fun h hh => ?_)
+    refine centralizer_le_normalizer_set _ (mem_centralizer_iff.mpr fun h hh => ?_)
     obtain ⟨i, rfl⟩ := mem_zpowers_iff.mp hh
     have hc : Commute t x := (htc x hx).symm
     exact (hc.zpow_left i).eq

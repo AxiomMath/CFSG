@@ -12,6 +12,8 @@ public import CFSG.Sporadic.ONOddCore.QuotOuterCheckInputs
 import CFSG.Certificates.Kernel.Common.Harness
 import CFSG.Certificates.Kernel.Spor.PEnumLSound
 import Mathlib.Tactic.IntervalCases
+import CFSG.Certificates.Kernel.BfsPinSetSound
+import CFSG.Certificates.Kernel.Spor.RawOrbHead
 
 public section
 
@@ -98,7 +100,6 @@ theorem sig_rfl (d f g m : ℕ) : sigWord d f g m = sigWordX instDecidableEqF4 d
 theorem sig_eq (d f g m : ℕ) : sigWord d f g m = sigWordX decF4 d f g m := by
   rw [sig_rfl, decF4_eq]
 
-theorem szOK7 : szOK 120 7 = true := by quickRfl
 theorem idk : idK 120 7 (mask 7) = true := by quickRfl
 theorem cI : canonK 120 7 (mask 7) (120 * 7) (pidn 120 7) = true := by quickRfl
 
@@ -114,10 +115,6 @@ theorem bRI : allN 12 (fun k => allN 2 (fun j =>
     bindListK 120 7 (RI (2 * k + j)) ((DC.records.getD k default).images.getD j #[]).toList)) =
     true := by
   quickRfl
-
-theorem eq_of_bindListK {n w P : Nat} {A : Array Nat} (h : bindListK n w P A.toList = true) :
-    A = unpack n w P := by
-  rw [← toArray_eq_of_bindListK h, Array.toArray_toList]
 
 theorem cQP : allN 17 (fun j => canonK 120 7 (mask 7) (120 * 7) (QP j)) = true := by quickRfl
 theorem cRI : allN 24 (fun j => canonK 120 7 (mask 7) (120 * 7) (RI j)) = true := by quickRfl
@@ -152,9 +149,9 @@ theorem xLetters : (xWords.all fun w => w.all fun l => 1 ≤ l && l ≤ 2) = tru
 theorem qg_get : ∀ j < 2, qgArr j = unpack 120 7 (QP j) ∧
     canonK 120 7 (mask 7) (120 * 7) (QP j) = true := fun j hj => by
   rw [qgArr, localCert_eq]
-  exact ⟨eq_of_bindListK (allN_spec bQG j hj), allN_spec cQP j (by omega)⟩
+  exact ⟨CFSG.KC.BfsPin.eq_unpack_of_bindListK (allN_spec bQG j hj), allN_spec cQP j (by omega)⟩
 
-theorem qc_get : Data.quotientConjugator = unpack 120 7 (QP 2) := eq_of_bindListK bQC
+theorem qc_get : Data.quotientConjugator = unpack 120 7 (QP 2) := CFSG.KC.BfsPin.eq_unpack_of_bindListK bQC
 
 theorem cQ : canonK 120 7 (mask 7) (120 * 7) (QP 2) = true := allN_spec cQP 2 (by omega)
 
@@ -163,15 +160,13 @@ theorem qci_get :
   rw [qc_get]
   exact invCand_unpack pQ
 
-theorem ps_size : Data.PSL120Chain.generators.size = 12 := by decide +kernel
-
 theorem ps_get : ∀ j < 12, Data.PSL120Chain.generators[j]! = unpack 120 7 (QP (5 + j)) ∧
     canonK 120 7 (mask 7) (120 * 7) (QP (5 + j)) = true := fun j hj =>
-  ⟨eq_of_bindListK (allN_spec bPS j hj), allN_spec cQP (5 + j) (by omega)⟩
+  ⟨CFSG.KC.BfsPin.eq_unpack_of_bindListK (allN_spec bPS j hj), allN_spec cQP (5 + j) (by omega)⟩
 
 theorem ri_get : ∀ k < 12, ∀ j < 2, qiArr (DC.records.getD k default) j =
     unpack 120 7 (RI (2 * k + j)) ∧ canonK 120 7 (mask 7) (120 * 7) (RI (2 * k + j)) = true :=
-  fun k hk j hj => ⟨eq_of_bindListK (allN_spec (allN_spec bRI k hk) j hj),
+  fun k hk j hj => ⟨CFSG.KC.BfsPin.eq_unpack_of_bindListK (allN_spec (allN_spec bRI k hk) j hj),
     allN_spec cRI (2 * k + j) (by omega)⟩
 
 theorem pair_get {a b : Array Nat} {G : Nat → Nat}
@@ -187,7 +182,7 @@ theorem quot_conj : ∀ j < 2, peq 120 (qgArr j) (pcomp 120 Data.quotientConjuga
     (pcomp 120 Data.M120Chain.generators[j]! (pinvCand 120 Data.quotientConjugator))) = true := by
   intro j hj
   have cm := allN_spec cQP (3 + j) (by omega)
-  rw [(qg_get j hj).1, eq_of_bindListK (allN_spec bM j hj), qci_get, qc_get]
+  rw [(qg_get j hj).1, CFSG.KC.BfsPin.eq_unpack_of_bindListK (allN_spec bM j hj), qci_get, qc_get]
   change eqA 120 _ (compA 120 _ (compA 120 _ _)) = true
   rw [compA_unpack cm cQI, compA_unpack cQ (canonK_pcomp cm cQI),
     eqA_unpack (qg_get j hj).2 (canonK_pcomp cQ (canonK_pcomp cm cQI))]
@@ -212,16 +207,13 @@ theorem rec_words : ∀ k < 12, ∀ m < 12,
   rw [sig_eq]
   obtain ⟨h1, h2⟩ := posArr_unpack (k := 2) (G := fun j => RI (2 * k + j)) idk cI rfl
     (pair_get (ri_get k hk 0 (by omega)) (ri_get k hk 1 (by omega))) xWords[m]!
-  obtain ⟨h3, h4⟩ := posArr_unpack (k := 12) (G := fun j => QP (5 + j)) idk cI ps_size ps_get
+  obtain ⟨h3, h4⟩ := posArr_unpack (k := 12) (G := fun j => QP (5 + j)) idk cI CFSG.ONSchreier.psl120_size ps_get
     (sigWordX decF4 (DC.records.getD k default).diag (DC.records.getD k default).field
       (DC.records.getD k default).graph m)
   rw [h1, h3]
   change eqA 120 _ _ = true
   rw [eqA_unpack h2 h4]
   exact allN_spec (allN_spec kD k hk) m hm
-
-theorem m120_eq : m120Enum = penumRec 120 7 ON5M.cnt ON5M.T ON5M.PL :=
-  CertificateChecks.KernelSpor.ON5K.m120_sound.1
 
 theorem found_rec : ∀ k < 12, ∀ j < 2, found (indexOf m120Enum.tabs) m120Enum.tabs
     (pcomp 120 (pinvCand 120 Data.quotientConjugator)
@@ -238,12 +230,6 @@ theorem found_rec : ∀ k < 12, ∀ j < 2, found (indexOf m120Enum.tabs) m120Enu
 @[expose] noncomputable def dblPK (P A B : Nat) : Bool :=
   allN 120 (fun i => bAnd(Nat.beq (pg 8 (mask 8) P i) (pg 7 (mask 7) A i),
     Nat.beq (pg 8 (mask 8) P (i + 120)) (pg 7 (mask 7) B i + 120)))
-
-theorem pairUpk_get {n w P i : Nat} (hi : i < n) : (unpack n w P)[i]! = pg w (mask w) P i := by
-  rw [unpack, getElem!_pos _ i (by simpa using hi), Array.getElem_ofFn]
-
-theorem pairUpk_size (n w P : Nat) : (unpack n w P).size = n := by
-  rw [unpack, Array.size_ofFn]
 
 theorem dblArr_get_lo {n i : Nat} {a b : Array Nat} (ha : a.size = n) (hi : i < n) :
     (dbl n a b)[i]! = a[i]! := by
@@ -276,12 +262,12 @@ theorem dbl_of_dblPK {P A B : Nat} (h : dblPK P A B = true) :
     unpack 240 8 P = dbl 120 (unpack 120 7 A) (unpack 120 7 B) := by
   unfold dblPK at h
   have he := allN_spec h
-  refine dbl_eq_of (pairUpk_size 240 8 P) (pairUpk_size 120 7 A) (pairUpk_size 120 7 B)
+  refine dbl_eq_of (SporSch.RuOrbKS.unpack_sizeR 240 8 P) (SporSch.RuOrbKS.unpack_sizeR 120 7 A) (SporSch.RuOrbKS.unpack_sizeR 120 7 B)
     fun i hi => ?_
   obtain ⟨b1, b2⟩ := (bAnd_iff _ _).1 (he i hi)
-  exact ⟨(pairUpk_get (by omega)).trans ((Nat.eq_of_beq_eq_true b1).trans (pairUpk_get hi).symm),
-    (pairUpk_get (by omega)).trans ((Nat.eq_of_beq_eq_true b2).trans
-      (congrArg (· + 120) (pairUpk_get hi)).symm)⟩
+  exact ⟨(SporSch.unpack_getT (by omega)).trans ((Nat.eq_of_beq_eq_true b1).trans (SporSch.unpack_getT hi).symm),
+    (SporSch.unpack_getT (by omega)).trans ((Nat.eq_of_beq_eq_true b2).trans
+      (congrArg (· + 120) (SporSch.unpack_getT hi)).symm)⟩
 
 theorem arrExt6 {U V : Array (Array Nat)} (hU : U.size = 6) (hV : V.size = 6)
     (h : ∀ i < 6, U[i]! = V[i]!) : U = V := by
@@ -332,12 +318,6 @@ theorem lk8 : pairLinkK 8 C8.S = true := by quickRfl
 theorem lk9 : pairLinkK 9 C9.S = true := by quickRfl
 theorem lk10 : pairLinkK 10 C10.S = true := by quickRfl
 theorem lk11 : pairLinkK 11 C11.S = true := by quickRfl
-
-theorem allBelowN_of {n : Nat} {p : Nat → Bool} (h : ∀ i < n, p i = true) : allBelowN n p = true := by
-  unfold allBelowN
-  rw [Nat.all_eq_finRange_all, List.all_eq_true]
-  rintro ⟨i, hi⟩ -
-  exact h i hi
 
 theorem rec_ok {k : Nat} (hk : k < 12) {PS : Nat → Nat} (hc : PairChain (pairSU PS))
     (hl : pairLinkK k PS = true) :

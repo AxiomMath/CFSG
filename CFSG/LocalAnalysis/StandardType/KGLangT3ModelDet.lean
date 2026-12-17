@@ -38,29 +38,12 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_8
 
 public section
 
 namespace CFSG.StandardType
-
-private lemma l02qj2_omega_sq_add_omega_add_one {k : Type} [Field k] {ω : k} (hω : ω ^ 3 = 1)
-    (hω1 : ω ≠ 1) : ω ^ 2 + ω + 1 = 0 := by
-  have h : (ω - 1) * (ω ^ 2 + ω + 1) = 0 := by
-    have : (ω - 1) * (ω ^ 2 + ω + 1) = ω ^ 3 - 1 := by ring
-    rw [this, hω, sub_self]
-  rcases mul_eq_zero.mp h with h1 | h1
-  · exact absurd (sub_eq_zero.mp h1) hω1
-  · exact h1
-
-private lemma l02qj2_three_ne_zero {k : Type} [Field k] {ω : k} (hω : ω ^ 3 = 1) (hω1 : ω ≠ 1) :
-    (3 : k) ≠ 0 := by
-  intro h3
-  have hω2 : ω ^ 2 + ω + 1 = 0 := l02qj2_omega_sq_add_omega_add_one hω hω1
-  have hsq : (ω - 1) ^ 2 = 0 := by
-    calc (ω - 1) ^ 2 = ω ^ 2 + ω + 1 - 3 * ω := by ring
-      _ = 0 - 3 * ω := by rw [hω2]
-      _ = 0 := by rw [h3, zero_mul, sub_self]
-  exact hω1 (sub_eq_zero.mp (sq_eq_zero_iff.mp hsq))
 
 private lemma l02qj2_exists_omega (k : Type) [Field k] [Finite k] (h3 : 3 ∣ Nat.card k - 1) :
     ∃ ω : kˣ, (ω : k) ^ 3 = 1 ∧ (ω : k) ≠ 1 := by
@@ -120,8 +103,8 @@ private lemma l02qj2_case_cube (k : Type) [Field k] [Finite k] (h3 : 3 ∣ Nat.c
     (δ : kˣ) (hδ : δ ^ 3 = Matrix.GeneralLinearGroup.det g) (a : kˣ) :
     ∃ u : GL (Fin 3) k, u * g = g * u ∧ Matrix.GeneralLinearGroup.det u = a := by
   obtain ⟨ω, hω3, hω1⟩ := l02qj2_exists_omega k h3
-  have hω2 : (ω : k) ^ 2 + (ω : k) + 1 = 0 := l02qj2_omega_sq_add_omega_add_one hω3 hω1
-  have h3k : (3 : k) ≠ 0 := l02qj2_three_ne_zero hω3 hω1
+  have hω2 : (ω : k) ^ 2 + (ω : k) + 1 = 0 := kds_quad hω3 hω1
+  have h3k : (3 : k) ≠ 0 := twThree_ne_zero hω3 hω1
   let g' : GL (Fin 3) k := Matrix.GeneralLinearGroup.scalar (Fin 3) δ⁻¹ * g
   have hg_eq : g = Matrix.GeneralLinearGroup.scalar (Fin 3) δ * g' := by
     show g = Matrix.GeneralLinearGroup.scalar (Fin 3) δ *
@@ -261,7 +244,7 @@ private lemma l02qj2_case_not_cube (k : Type) [Field k] [Finite k] (h3 : 3 ∣ N
     exact hdn (Units.ext h)
   have hdn2 : ((d ^ ((Nat.card k - 1) / 3) : kˣ) : k) ^ 2 +
       ((d ^ ((Nat.card k - 1) / 3) : kˣ) : k) + 1 = 0 :=
-    l02qj2_omega_sq_add_omega_add_one hdn3k hdn1k
+    kds_quad hdn3k hdn1k
   obtain ⟨kz, hkz⟩ :=
     l02qj2_exists_zmod_three_pow_eq_units hdn2 (a ^ ((Nat.card k - 1) / 3)) han3
   let e : ℕ := kz.val

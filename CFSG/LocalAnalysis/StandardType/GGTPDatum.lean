@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTPDatumLift
 public import CFSG.LocalAnalysis.StandardType.GGE6DepKMatrix
 public import CFSG.LocalAnalysis.StandardType.GGE6DepKNoTv
 public import CFSG.LocalAnalysis.StandardType.GGE6DepModelRefl36
+import CFSG.Shared.LocalAnalysis.StandardType.GGE6DepModelActs
 
 public section
 
@@ -17,12 +18,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-private theorem ggTP_actsAs_fst_inj {G : Type} [Group G] {Bs : Subgroup G}
-    {ι : Additive ↥Bs ≃+ E6Dep.Vec6} {φ ψ : MulAut ↥Bs} {g : E6Dep.Mat6}
-    (hφ : E6Dep.ActsAs ι φ g) (hψ : E6Dep.ActsAs ι ψ g) : φ = ψ := by
-  refine MulEquiv.ext fun b => ?_
-  exact Additive.ofMul.injective (ι.injective (by rw [hφ b, hψ b]))
 
 private theorem ggTP_ActsAs_pow {G : Type} [Group G] {Bs : Subgroup G}
     {ι : Additive ↥Bs ≃+ E6Dep.Vec6} {φ : MulAut ↥Bs} {g : E6Dep.Mat6}
@@ -48,58 +43,11 @@ private theorem ggTP_fin6_ne_five_lt {node : Fin 6} (h : node ≠ 5) : node.val 
   · exact hlt
   · exact absurd (Fin.ext (by simpa using heq)) h
 
-private theorem ggTP_gensL_mulVec_single5 (i : Fin 6) :
-    (E6Dep.gensL i).mulVec (Pi.single 5 (1 : ZMod 3) : E6Dep.Vec6) =
-      Pi.single 5 (1 : ZMod 3) := by
-  revert i
-  decide +kernel
-
-private theorem ggTP_closureL_mulVec_single5 {g : E6Dep.Mat6} (hg : g ∈ E6Dep.closureL) :
-    g.mulVec (Pi.single 5 (1 : ZMod 3) : E6Dep.Vec6) = Pi.single 5 (1 : ZMod 3) := by
-  induction hg using Submonoid.closure_induction with
-  | mem g hg =>
-      obtain ⟨i, rfl⟩ := hg
-      exact ggTP_gensL_mulVec_single5 i
-  | one => exact Matrix.one_mulVec _
-  | mul g h _ _ ihg ihh => rw [← Matrix.mulVec_mulVec, ihh, ihg]
-
 private theorem ggTP_closureL_pow_mem {m : E6Dep.Mat6} (hm : m ∈ E6Dep.closureL) (n : ℕ) :
     m ^ n ∈ E6Dep.closureL := by
   induction n with
   | zero => simp
   | succ n ih => rw [pow_succ]; exact Submonoid.mul_mem _ ih hm
-
-private theorem ggTP_actsAsK_eq_of {G : Type} [Group G] {Bs : Subgroup G}
-    {κ : Additive ↥Bs →+ E6Dep.Vec6}
-    (hH : ∀ v : E6Dep.Vec6, v 5 = 0 → ∃ b : ↥Bs, κ (Additive.ofMul b) = v)
-    {φ : MulAut ↥Bs} {g h : E6Dep.Mat6} (hg : g ∈ E6Dep.closureL) (hh : h ∈ E6Dep.closureL)
-    (hgact : E6Dep.ActsAsK κ φ g) (hhact : E6Dep.ActsAsK κ φ h) : g = h := by
-  have key : ∀ v : E6Dep.Vec6, g.mulVec v = h.mulVec v := by
-    intro v
-    have hv5 : E6Dep.hpart v 5 = 0 := by simp [E6Dep.hpart, Pi.single_eq_same]
-    obtain ⟨b, hb⟩ := hH (E6Dep.hpart v) hv5
-    have hgb : g.mulVec (E6Dep.hpart v) = h.mulVec (E6Dep.hpart v) := by
-      rw [← hb, ← hgact b, hhact b]
-    have hge : g.mulVec (Pi.single 5 (1 : ZMod 3) : E6Dep.Vec6) = Pi.single 5 (1 : ZMod 3) :=
-      ggTP_closureL_mulVec_single5 hg
-    have hhe : h.mulVec (Pi.single 5 (1 : ZMod 3) : E6Dep.Vec6) = Pi.single 5 (1 : ZMod 3) :=
-      ggTP_closureL_mulVec_single5 hh
-    have hdecomp : v = E6Dep.hpart v + (v 5) • (Pi.single 5 (1 : ZMod 3) : E6Dep.Vec6) := by
-      simp only [E6Dep.hpart]
-      exact (sub_add_cancel v (v 5 • Pi.single 5 (1 : ZMod 3))).symm
-    calc
-      g.mulVec v = g.mulVec (E6Dep.hpart v + (v 5) • (Pi.single 5 (1 : ZMod 3) : E6Dep.Vec6)) := by
-            conv_lhs => rw [hdecomp]
-      _ = g.mulVec (E6Dep.hpart v) + (v 5) • g.mulVec (Pi.single 5 (1 : ZMod 3) : E6Dep.Vec6) := by
-            rw [Matrix.mulVec_add, Matrix.mulVec_smul]
-      _ = h.mulVec (E6Dep.hpart v) + (v 5) • h.mulVec (Pi.single 5 (1 : ZMod 3) : E6Dep.Vec6) := by
-            simp only [hgb, hge, hhe]
-      _ = h.mulVec (E6Dep.hpart v + (v 5) • (Pi.single 5 (1 : ZMod 3) : E6Dep.Vec6)) := by
-            rw [Matrix.mulVec_add, Matrix.mulVec_smul]
-      _ = h.mulVec v := by rw [← hdecomp]
-  refine Matrix.ext fun i j => ?_
-  have := congrFun (key (Pi.single j (1 : ZMod 3))) i
-  simpa [Matrix.mulVec_single_one] using this
 
 private theorem ggTP_gen_of_acts {G : Type} [Group G] {Bs X : Subgroup G}
     {ι : Additive ↥Bs ≃+ E6Dep.Vec6}
@@ -126,7 +74,7 @@ private theorem ggTP_gen_of_acts {G : Type} [Group G] {Bs X : Subgroup G}
           obtain ⟨ψy, hψy, hacty⟩ := ihy
           exact ⟨ψx * ψy, Subgroup.mul_mem _ hψx hψy, E6Dep.ActsAs.mul hactx hacty⟩
     obtain ⟨ψ, hψ, hψact⟩ := haux m hm
-    have hψφ : ψ = φ := ggTP_actsAs_fst_inj hψact hmact
+    have hψφ : ψ = φ := E6Dep.ActsAs_injective hψact hmact
     rw [hψφ] at hψ
     exact hψ
   · rw [Subgroup.closure_le]
@@ -232,7 +180,7 @@ theorem ggTPDatum_of_stab {G : Type} [Group G] {Bs L K' : Subgroup G} {x y y' : 
   have hgch_act : ∀ i : Fin 5, E6Dep.ActsAsK κ (ρ i.castSucc) (gch i) := fun i =>
     (Classical.choose_spec (hκ.2.2.2.1 (ρ i.castSucc) (hρ_K i))).2
   have hρ_fix_y' : ∀ i : Fin 5, ρ i.castSucc ⟨y', hy'Bs⟩ = ⟨y', hy'Bs⟩ := fun i =>
-    E6Dep.ggAutomizer_fix_of_centralizes hy'Bs hKy' (ρ i.castSucc) (hρ_K i)
+    ggResII_automizer_fix hy'Bs hKy' (ρ i.castSucc) (hρ_K i)
   have hgch_refl : ∀ i : Fin 5, gch i ∈ E6Dep.refl36 := fun i =>
     E6Dep.ggE6Dep_frameK_refl hy'Bs hy'1 hy'3 hcardBs hκ (hρ_refl i.castSucc)
       (hρ_fix_y' i) (hgch_mem i) (hgch_act i)
@@ -245,24 +193,24 @@ theorem ggTPDatum_of_stab {G : Type} [Group G] {Bs L K' : Subgroup G} {x y y' : 
   have hρ_comm : ∀ i j : Fin 5, i.val + 2 ≤ j.val →
       ρ i.castSucc * ρ j.castSucc = ρ j.castSucc * ρ i.castSucc := by
     intro i j hij
-    exact ggTP_actsAs_fst_inj (E6Dep.ActsAs.mul (hρ_act i.castSucc) (hρ_act j.castSucc))
+    exact E6Dep.ActsAs_injective (E6Dep.ActsAs.mul (hρ_act i.castSucc) (hρ_act j.castSucc))
       (by rw [hcomm_mat i j hij]
           exact E6Dep.ActsAs.mul (hρ_act j.castSucc) (hρ_act i.castSucc))
   have hρ_braid : ∀ i j : Fin 5, j.val = i.val + 1 →
       (ρ i.castSucc * ρ j.castSucc) ^ 3 = 1 ∧ ρ i.castSucc ≠ ρ j.castSucc := by
     intro i j hij
     constructor
-    · exact ggTP_actsAs_fst_inj
+    · exact E6Dep.ActsAs_injective
         (ggTP_ActsAs_pow (E6Dep.ActsAs.mul (hρ_act i.castSucc) (hρ_act j.castSucc)) 3)
         (by rw [(hbraid_mat i j hij).1]
             exact E6Dep.ActsAs.one ι)
     · intro heq
       have hmatEq : E6Dep.gensL i.castSucc = E6Dep.gensL j.castSucc :=
-        E6Dep.actsAs_inj (hρ_act i.castSucc) (by rw [heq]; exact hρ_act j.castSucc)
+        E6Dep.actsAs_eq_of (hρ_act i.castSucc) (by rw [heq]; exact hρ_act j.castSucc)
       exact (hbraid_mat i j hij).2 hmatEq
   have hgch_comm : ∀ i j : Fin 5, i.val + 2 ≤ j.val → gch i * gch j = gch j * gch i := by
     intro i j hij
-    exact ggTP_actsAsK_eq_of hκ.2.2.1
+    exact E6Dep.actsAsK_eq_of hκ.2.2.1
       (Submonoid.mul_mem _ (hgch_mem i) (hgch_mem j))
       (Submonoid.mul_mem _ (hgch_mem j) (hgch_mem i))
       (E6Dep.ActsAsK.mul (hgch_act i) (hgch_act j))
@@ -277,7 +225,7 @@ theorem ggTPDatum_of_stab {G : Type} [Group G] {Bs L K' : Subgroup G} {x y y' : 
       have h2 : E6Dep.ActsAsK κ (1 : MulAut ↥Bs) ((gch i * gch j) ^ 3) := by
         rw [← (hρ_braid i j hij).1]
         exact h1
-      exact ggTP_actsAsK_eq_of hκ.2.2.1
+      exact E6Dep.actsAsK_eq_of hκ.2.2.1
         (ggTP_closureL_pow_mem (Submonoid.mul_mem _ (hgch_mem i) (hgch_mem j)) 3)
         (Submonoid.one_mem _) h2 (E6Dep.ActsAsK.one κ)
     · intro heq

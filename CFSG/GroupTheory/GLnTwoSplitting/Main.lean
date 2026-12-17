@@ -2,6 +2,7 @@ module
 
 public import CFSG.GroupTheory.GLnTwoSplitting.PointComplement
 public import CFSG.GroupTheory.AbelianNormalCoprimeComplementLifting
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -105,19 +106,6 @@ theorem conjLinear_eq_one_iff (hC : Subgroup.centralizer (V : Set G) ≤ V) (g :
     rw [this, mul_inv_cancel_right]
     rfl
 
-theorem card_linearEquiv_eq {E : Type*} [AddCommGroup E] [Module (ZMod 2) E]
-    [FiniteDimensional (ZMod 2) E] {n : ℕ} (hn : finrank (ZMod 2) E = n) :
-    Nat.card (E ≃ₗ[ZMod 2] E) = Nat.card (GL (Fin n) (ZMod 2)) := by
-  let b := (Module.finBasisOfFinrankEq (ZMod 2) E hn).equivFun
-  let e₁ : (E ≃ₗ[ZMod 2] E) ≃ ((Fin n → ZMod 2) ≃ₗ[ZMod 2] (Fin n → ZMod 2)) :=
-    { toFun := fun f => b.symm.trans (f.trans b)
-      invFun := fun g => b.trans (g.trans b.symm)
-      left_inv := fun f => by ext x; simp
-      right_inv := fun g => by ext x; simp }
-  rw [Nat.card_congr e₁]
-  exact Nat.card_congr ((Matrix.GeneralLinearGroup.toLin.trans
-    (LinearMap.GeneralLinearGroup.generalLinearEquiv _ _)).symm.toEquiv)
-
 variable {V}
 
 @[expose] noncomputable def natExtOfNormal [Finite G] {n : ℕ}
@@ -141,7 +129,7 @@ variable {V}
       refine Subgroup.eq_top_of_card_eq _ ?_
       rw [← Nat.card_congr (QuotientGroup.quotientKerEquivRange (conjLinear V)).toEquiv]
       have e₁ : G ⧸ (conjLinear V).ker ≃ G ⧸ V := by rw [hker]
-      rw [Nat.card_congr e₁, hcard, card_linearEquiv_eq hfin]
+      rw [Nat.card_congr e₁, hcard, card_linearEquiv hfin]
     intro f
     obtain ⟨g, hg⟩ := hrange ▸ Subgroup.mem_top f
     exact ⟨g, hg⟩

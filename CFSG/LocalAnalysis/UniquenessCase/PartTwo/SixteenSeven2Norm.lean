@@ -120,17 +120,6 @@ theorem case168_3_lO3 (D : Data G) {V₀ V L : Subgroup G} (hV : IsElemAbelian 2
     rw [h1]
     simp [hfam.rank, hd, Finset.card_univ, hfam.card]
 
-theorem not_isQuasisimple_of_comm {X : Type*} [Group X] (h : CFSG.Open.IsQuasisimple X)
-    (hc : ∀ a b : X, a * b = b * a) : False := by
-  have := h.2
-  obtain ⟨x, y, hxy⟩ := exists_pair_ne (X ⧸ Subgroup.center X)
-  induction x using QuotientGroup.induction_on
-  induction y using QuotientGroup.induction_on
-  apply hxy
-  rw [QuotientGroup.eq, Subgroup.mem_center_iff]
-  intro g
-  exact hc _ _
-
 theorem comm_of_le_elemAbelian {X : Type*} [Group X] {K L : Subgroup X} {p r : ℕ}
     (hL : IsElemAbelianOfRank p r ↥L) (hKL : K ≤ L) : ∀ a b : ↥K, a * b = b * a := by
   obtain ⟨e⟩ := hL
@@ -162,7 +151,7 @@ theorem conc4_136_lO3 (D : Data G) {V₀ V L : Subgroup G} (hV : IsElemAbelian 2
   have hab := h4.1
   have hcommL : ∀ K : Subgroup (MulAut (Vtil V₀ V hV)), K ≤ Lb →
       CFSG.Open.IsQuasisimple ↥K → False :=
-    fun K hK hq => not_isQuasisimple_of_comm hq (comm_of_le_elemAbelian hab hK)
+    fun K hK hq => HardMathSupport.Solomon.UniquenessMaximal.not_forall_comm_of_quasisimple hq (comm_of_le_elemAbelian hab hK)
   have h133 : Conc4_133 Mb t Lb := by
     rcases hW.2.2 with h | ⟨K, hK, g, -, -, hLK, -⟩ | ⟨hcomp, -⟩ | ⟨-, -, hcomp, -⟩
     · exact h

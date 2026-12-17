@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.SeitzQ2OddSplitSmall
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotCatTypeDet
 import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindLinearCentre
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -23,9 +25,9 @@ theorem nonempty_projectiveSL_four_mulEquiv_of_card_four {K : Type} [Field K] [F
 theorem oddSchurTrivial_of_lieModel_PSL_four_four
     {X : Type} [Group X]
     (hX : LieModel X .PSL 4 2 2) : OddSchurTrivial X := by
-  obtain ⟨K, _, _, hK, ⟨e⟩⟩ := exists_projectiveSL_equiv_of_lieModel_PSL hX
+  obtain ⟨K, _, _, hK, ⟨e⟩⟩ := LocalAnalysis.ComponentInitial.LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hX
   have hK4 : Nat.card K = 4 := by rw [hK]; norm_num
-  have : CharP K 2 := SeitzQ2.charTwo_of_natCard_eq_two_pow hK
+  have : CharP K 2 := charTwo_of_natCard_eq_two_pow hK
   obtain ⟨φ⟩ := nonempty_projectiveSL_four_mulEquiv_of_card_four hK4
   exact (SeitzQ2.oddSchurTrivial_specialLinearGroup 3 K).of_mulEquiv (e.trans φ).symm
 

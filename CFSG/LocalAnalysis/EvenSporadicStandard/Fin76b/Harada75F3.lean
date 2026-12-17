@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.SingleA3.Suzuki
 public import CFSG.CharacterTheory.Semidihedral.StructureTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -42,21 +44,6 @@ theorem eq_of_sq_eq_one_of_isCyclic_group {G : Type*} [Group G] [IsCyclic G] {x 
   have hgab : g ^ (a - b) = 1 := orderOf_dvd_iff_zpow_eq_one.mp ⟨j - i, hab⟩
   rw [zpow_sub, mul_inv_eq_one] at hgab
   exact hgab
-
-theorem isCyclic_of_natCard_le_two {G : Type*} [Group G] [Finite G] (h : Nat.card G ≤ 2) :
-    IsCyclic G := by
-  have hpos : 0 < Nat.card G := Nat.card_pos
-  rcases (show Nat.card G = 1 ∨ Nat.card G = 2 by omega) with h1 | h2
-  · have : Subsingleton G := Finite.card_le_one_iff_subsingleton.mp h1.le
-    infer_instance
-  · have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    exact isCyclic_of_prime_card h2
-
-theorem comm_of_mem_isCyclic {P : Type} [Group P] {C : Subgroup P} (hC : IsCyclic C) {a b : P}
-    (ha : a ∈ C) (hb : b ∈ C) : a * b = b * a := by
-  have := hC
-  let := IsCyclic.commGroup (α := C)
-  exact congrArg Subtype.val (mul_comm (⟨a, ha⟩ : C) ⟨b, hb⟩)
 
 theorem relIndex_le_index_of_finite {P : Type} [Group P] [Finite P] (C H : Subgroup P) :
     C.relIndex H ≤ C.index := by
@@ -140,7 +127,7 @@ theorem rank_le_two_of_cyclic_index_le_two {P : Type} [Group P] [Finite P] {C : 
       exact zpow_mem (Subgroup.subset_closure (by simp)) k
     calc Group.rank U ≤ ({a} : Finset U).card := Group.rank_le hspan
       _ ≤ 2 := by simp
-  · obtain ⟨g, hgU, hgC⟩ : ∃ g ∈ U, g ∉ C := IsConcreteLE.not_le_iff_exists.mp hUC
+  · obtain ⟨g, hgU, hgC⟩ : ∃ g ∈ U, g ∉ C := not_le_iff_exists_mem_notMem.mp hUC
     obtain ⟨b, hb⟩ : ∃ b : U, (b : P) = g := ⟨⟨g, hgU⟩, rfl⟩
     have hspan : Subgroup.closure (({a, b} : Finset U) : Set U) = ⊤ := by
       rw [eq_top_iff]
@@ -213,7 +200,7 @@ theorem card_centralizer_le_of_not_mem {P : Type} [Group P] [Finite P] {C : Subg
       y ∈ Subgroup.centralizer ({t} : Set P) := by
     intro y hy
     rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
-    have hcy : c * y = y * c := comm_of_mem_isCyclic hC hcC hy
+    have hcy : c * y = y * c := mul_comm_of_isCyclic hC hcC hy
     constructor
     · intro h
       calc y * t = y * (t * c) * c⁻¹ := by group
@@ -301,7 +288,7 @@ theorem exists_cyclic_index_le_two {P : Type} [Group P] [Finite P] (hP : IsPGrou
       have hlt : C₁ < Subgroup.normalizer C₁ :=
         (Group.normalizerCondition_of_isNilpotent (G := P)) C₁ (lt_top_iff_ne_top.mpr hne)
       have hnle : ¬ Subgroup.normalizer C₁ ≤ C₁ := fun h => lt_irrefl C₁ (lt_of_lt_of_le hlt h)
-      obtain ⟨g, hgN, hgC⟩ := IsConcreteLE.not_le_iff_exists.mp hnle
+      obtain ⟨g, hgN, hgC⟩ := not_le_iff_exists_mem_notMem.mp hnle
       have hgt : g * t * g⁻¹ ∈ C₁ := (Subgroup.mem_normalizer_iff.mp hgN t).mp htC₁
       have hsq : (g * t * g⁻¹) ^ 2 = 1 := by
         rw [conj_pow, ht, mul_one, mul_inv_cancel]

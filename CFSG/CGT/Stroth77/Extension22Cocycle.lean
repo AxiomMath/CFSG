@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CGT.Stroth77.AmbientSplit
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -9,11 +11,6 @@ namespace CFSG.CGT.Stroth77
 open Matrix
 
 variable {S : Type*} [Group S] [Finite S] {B C : Subgroup S} {m : ℕ}
-
-theorem two_pow_dvd_of_dvd_two_mul {t n : ℕ} (h : 2 ^ (t + 1) ∣ 2 * n) : 2 ^ t ∣ n := by
-  have hsplit : 2 ^ (t + 1) = 2 * 2 ^ t := by ring
-  rw [hsplit] at h
-  exact (Nat.mul_dvd_mul_iff_left (by positivity)).mp h
 
 theorem zmod_two_mul_eq_zero_iff {k : ℕ} (hk : 1 ≤ k) (x : ZMod (2 ^ k)) :
     2 * x = 0 ↔ x = 0 ∨ x = ((2 ^ (k - 1) : ℕ) : ZMod (2 ^ k)) := by
@@ -280,11 +277,6 @@ theorem conj_eq_bUV (D : StrothTypeData B (StrothTypeIndex.t100 m)) (hBC : B ≤
       ⟨d, hdC⟩ * Subgroup.inclusion hBC (bUV D hBC hrel hdC hdB hL) :=
   Classical.choose_spec (exists_conj_eq hBC hrel hdC hdB D.uv (hL D.uv_mem_L) D.uv_mem)
 
-theorem mul_comm_C (D : StrothTypeData B (StrothTypeIndex.t100 m)) (hBC : B ≤ C)
-    (hC : C ≤ Subgroup.centralizer (B : Set S)) (hrel : Nat.card C = 2 * Nat.card B)
-    (x y : C) : x * y = y * x :=
-  comm_of_le_centralizer D hBC hC hrel x y
-
 omit [Finite S] in
 theorem dC_sq (D : StrothTypeData B (StrothTypeIndex.t100 m)) (hBC : B ≤ C) {d : S}
     (hdC : d ∈ C) (hd2 : d * d = (D.c : S)) :
@@ -307,7 +299,7 @@ theorem sq_rel (D : StrothTypeData B (StrothTypeIndex.t100 m)) (hBC : B ≤ C)
     (hβ : conjBy hgB D.c = D.c * β) :
     (2 : ℤ) • D.ec b = D.ec β := by
   let : CommGroup C :=
-    { (inferInstance : Group C) with mul_comm := fun x y => mul_comm_C D hBC hC hrel x y }
+    { (inferInstance : Group C) with mul_comm := fun x y => comm_of_le_centralizer D hBC hC hrel x y }
   have hsq : (⟨d, hdC⟩ : C) * ⟨d, hdC⟩ * Subgroup.inclusion hBC (b * b) =
       Subgroup.inclusion hBC (conjBy hgB D.c) := by
     calc (⟨d, hdC⟩ : C) * ⟨d, hdC⟩ * Subgroup.inclusion hBC (b * b)
@@ -697,13 +689,6 @@ theorem gens_eq_of_coord {k : Fin 3 → ℕ} {a b c a' b' c' : ℤ}
       (a' • gen k 0 + b' • gen k 1 + c' • gen k 2 : Torus k) 2
     rw [gens_apply_two, gens_apply_two]; exact h2
 
-theorem dvd_of_dvd_two_mul {k : ℕ} {n : ℤ} (h : ((2 : ℤ) ^ (k + 1)) ∣ 2 * n) :
-    ((2 : ℤ) ^ k) ∣ n := by
-  have hsplit : ((2 : ℤ) ^ (k + 1)) = 2 * (2 : ℤ) ^ k := by rw [pow_succ]; ring
-  rw [hsplit] at h
-  obtain ⟨t, ht⟩ := h
-  exact ⟨t, by linarith⟩
-
 theorem dvd_two_mul_of_two_mul_cast_eq_zero {k : ℕ} {n : ℤ}
     (h : (2 : ZMod (2 ^ k)) * (n : ZMod (2 ^ k)) = 0) : ((2 : ℤ) ^ k) ∣ 2 * n := by
   have h' : ((2 * n : ℤ) : ZMod (2 ^ k)) = 0 := by push_cast; exact h
@@ -957,7 +942,7 @@ theorem form_bt {m : ℕ} (hm : 1 ≤ m) {y : Torus (Type100.k m)}
     have h2'' : (2 : ZMod (2 ^ (m + 1))) * (l : ZMod (2 ^ (m + 1))) = 0 := h2l
     linear_combination h1 + h2''
   have hdvd : ((2 : ℤ) ^ m) ∣ i :=
-    dvd_of_dvd_two_mul (k := m) (dvd_two_mul_of_two_mul_cast_eq_zero hzero)
+    dvd_of_dvd_two_mul (m := m) (dvd_two_mul_of_two_mul_cast_eq_zero hzero)
   have hi : (i : ZMod (2 ^ m)) = 0 := by
     rw [ZMod.intCast_zmod_eq_zero_iff_dvd]
     exact hdvd
@@ -1028,12 +1013,12 @@ theorem form_br {m : ℕ} (hm : 1 ≤ m) {z : Torus (Type100.k m)}
     exact h'
   have hj0 : (j : ZMod (2 ^ m)) = 0 := by
     have hd : ((2 : ℤ) ^ m) ∣ j :=
-      dvd_of_dvd_two_mul (k := m) (dvd_two_mul_of_two_mul_cast_eq_zero h2j)
+      dvd_of_dvd_two_mul (m := m) (dvd_two_mul_of_two_mul_cast_eq_zero h2j)
     rw [ZMod.intCast_zmod_eq_zero_iff_dvd]
     exact hd
   have hl0 : (l : ZMod (2 ^ m)) = 0 := by
     have hd : ((2 : ℤ) ^ m) ∣ l :=
-      dvd_of_dvd_two_mul (k := m) (dvd_two_mul_of_two_mul_cast_eq_zero h2l)
+      dvd_of_dvd_two_mul (m := m) (dvd_two_mul_of_two_mul_cast_eq_zero h2l)
     rw [ZMod.intCast_zmod_eq_zero_iff_dvd]
     exact hd
   have hφ1 : ((3 * i - 2 * j - 2 * l : ℤ) : ZMod (2 ^ m)) = 0 := by
@@ -1148,5 +1133,19 @@ end Cocycle
 
 
 
+
+end CFSG.CGT.Stroth77
+
+end
+
+namespace CFSG.CGT.Stroth77
+variable {S : Type*} [Group S] [Finite S] {B : Subgroup S}
+
+omit [Finite S] in
+public theorem eq_zpow_c_a_b_Idx4 {τ : StrothTypeIndex} (D : StrothTypeData B τ) {β : B} {i j l : ℤ}
+    (h : D.ec β = i • gen τ.k 0 + j • gen τ.k 1 + l • gen τ.k 2) :
+    β = D.c ^ i * D.a ^ j * D.b ^ l := by
+  apply D.ec_injective
+  rw [h, D.ec_mul, D.ec_mul, D.ec_zpow, D.ec_zpow, D.ec_zpow, D.ec_c, D.ec_a, D.ec_b]
 
 end CFSG.CGT.Stroth77

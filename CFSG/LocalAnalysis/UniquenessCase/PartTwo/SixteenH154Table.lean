@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154Fpf
 public import CFSG.Quasithin.EmptyFaithful.S151bModule
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -173,14 +177,6 @@ theorem s16h_blockBound_of_cyclic {W : Type} [CommGroup W] [Finite W]
   rw [hpow] at hmain
   exact hmain
 
-private lemma s16h_orderOf_two_zmod_three : orderOf (2 : ZMod 3) = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact orderOf_eq_prime (by decide) (by decide)
-
-private lemma s16h_orderOf_two_zmod_five : orderOf (2 : ZMod 5) = 4 := by
-  rw [orderOf_eq_iff (by norm_num)]
-  decide
-
 private lemma s16h_orderOf_two_zmod_seven : orderOf (2 : ZMod 7) = 3 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   exact orderOf_eq_prime (by decide) (by decide)
@@ -239,15 +235,6 @@ private lemma s16h_div_le_of_lt_mul {m ℓ k : ℕ} (hℓ : 0 < ℓ) (h : m < (k
   have := (Nat.div_lt_iff_lt_mul hℓ).mpr h
   omega
 
-private lemma s16h_not_dvd_two_of_odd_prime {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) : ¬ q ∣ 2 :=
-  fun h => hq2 ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_two).mp h)
-
-private lemma s16h_not_dvd_four_of_odd_prime {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) :
-    ¬ q ∣ 4 := by
-  intro h
-  have h2 : q ∣ 2 ^ 2 := by simpa using h
-  exact s16h_not_dvd_two_of_odd_prime hq hq2 (hq.dvd_of_dvd_pow h2)
-
 private lemma s16h_dvd_six_iff {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) : q ∣ 6 ↔ q = 3 := by
   constructor
   · intro h
@@ -261,8 +248,8 @@ theorem s16h_cTable_le_two {p m q : ℕ} (hrow : s16h_ZpRow p m) (hq : q.Prime) 
     (hex : ¬ (p = 3 ∧ m = 6 ∧ q = 3)) : s16h_cTable p m q ≤ 2 := by
   rcases hrow with ⟨rfl, hm⟩ | ⟨rfl, rfl⟩ | ⟨rfl, hm⟩
   · rcases hm with rfl | rfl | rfl
-    · rw [s16h_cTable, s16h_orderOf_two_zmod_three, show (3:ℕ) - 1 = 2 by norm_num,
-        ite_eq_right (s16h_not_dvd_two_of_odd_prime hq hq2)]
+    · rw [s16h_cTable, orderOf_two_zmod_three, show (3:ℕ) - 1 = 2 by norm_num,
+        ite_eq_right (not_dvd_two hq hq2)]
       have hd := s16h_orderOf_two_zmod_pos hq hq2
       have hle : 2 / Nat.lcm 2 (orderOf (2 : ZMod q)) ≤ 1 := by
         apply s16h_div_le_of_lt_mul (lt_of_lt_of_le (by norm_num : (0:ℕ) < 2)
@@ -270,8 +257,8 @@ theorem s16h_cTable_le_two {p m q : ℕ} (hrow : s16h_ZpRow p m) (hq : q.Prime) 
         have := Nat.le_lcm_left (n := orderOf (2 : ZMod q)) 2 hd
         nlinarith
       omega
-    · rw [s16h_cTable, s16h_orderOf_two_zmod_three, show (3:ℕ) - 1 = 2 by norm_num,
-        ite_eq_right (s16h_not_dvd_two_of_odd_prime hq hq2)]
+    · rw [s16h_cTable, orderOf_two_zmod_three, show (3:ℕ) - 1 = 2 by norm_num,
+        ite_eq_right (not_dvd_two hq hq2)]
       have hd := s16h_orderOf_two_zmod_pos hq hq2
       have hle : 4 / Nat.lcm 2 (orderOf (2 : ZMod q)) ≤ 2 := by
         apply s16h_div_le_of_lt_mul (lt_of_lt_of_le (by norm_num : (0:ℕ) < 2)
@@ -280,8 +267,8 @@ theorem s16h_cTable_le_two {p m q : ℕ} (hrow : s16h_ZpRow p m) (hq : q.Prime) 
         nlinarith
       omega
     · have hq3 : q ≠ 3 := fun h => hex ⟨rfl, rfl, h⟩
-      rw [s16h_cTable, s16h_orderOf_two_zmod_three, show (3:ℕ) - 1 = 2 by norm_num,
-        ite_eq_right (s16h_not_dvd_two_of_odd_prime hq hq2)]
+      rw [s16h_cTable, orderOf_two_zmod_three, show (3:ℕ) - 1 = 2 by norm_num,
+        ite_eq_right (not_dvd_two hq hq2)]
       have hd := s16h_orderOf_two_zmod_pos hq hq2
       have hd3 : 3 ≤ orderOf (2 : ZMod q) := by
         have h2 := s16h_two_le_orderOf_two_zmod hq hq2
@@ -294,8 +281,8 @@ theorem s16h_cTable_le_two {p m q : ℕ} (hrow : s16h_ZpRow p m) (hq : q.Prime) 
         have := Nat.le_lcm_right (m := 2) (orderOf (2 : ZMod q)) (by norm_num)
         nlinarith
       omega
-  · rw [s16h_cTable, s16h_orderOf_two_zmod_five, show (5:ℕ) - 1 = 4 by norm_num,
-      ite_eq_right (s16h_not_dvd_four_of_odd_prime hq hq2)]
+  · rw [s16h_cTable, orderOf_two_zmod_five, show (5:ℕ) - 1 = 4 by norm_num,
+      ite_eq_right (SectionRank.QTK.not_dvd_four_of_odd_prime hq hq2)]
     have hd := s16h_orderOf_two_zmod_pos hq hq2
     have hle : 4 / Nat.lcm 4 (orderOf (2 : ZMod q)) ≤ 1 := by
       apply s16h_div_le_of_lt_mul (lt_of_lt_of_le (by norm_num : (0:ℕ) < 4)
@@ -307,7 +294,7 @@ theorem s16h_cTable_le_two {p m q : ℕ} (hrow : s16h_ZpRow p m) (hq : q.Prime) 
     · rw [s16h_cTable, s16h_orderOf_two_zmod_seven, show (7:ℕ) - 1 = 6 by norm_num]
       by_cases hq3 : q = 3
       · subst hq3
-        rw [s16h_orderOf_two_zmod_three]
+        rw [orderOf_two_zmod_three]
         norm_num
       · rw [ite_eq_right (fun h => hq3 ((s16h_dvd_six_iff hq hq2).mp h))]
         have hd := s16h_orderOf_two_zmod_pos hq hq2
@@ -325,7 +312,7 @@ theorem s16h_cTable_le_two {p m q : ℕ} (hrow : s16h_ZpRow p m) (hq : q.Prime) 
     · rw [s16h_cTable, s16h_orderOf_two_zmod_seven, show (7:ℕ) - 1 = 6 by norm_num]
       by_cases hq3 : q = 3
       · subst hq3
-        rw [s16h_orderOf_two_zmod_three]
+        rw [orderOf_two_zmod_three]
         norm_num
       · rw [ite_eq_right (fun h => hq3 ((s16h_dvd_six_iff hq hq2).mp h))]
         have hd := s16h_orderOf_two_zmod_pos hq hq2
@@ -345,8 +332,8 @@ theorem s16h_cTable_le_one {p m q : ℕ} (hrow : s16h_ZpRow p m) (hq : q.Prime) 
     (hqp : q ≠ p) (hex : ¬ (p = 7 ∧ m = 6 ∧ q = 3)) : s16h_cTable p m q ≤ 1 := by
   rcases hrow with ⟨rfl, hm⟩ | ⟨rfl, rfl⟩ | ⟨rfl, hm⟩
   · rcases hm with rfl | rfl | rfl
-    · rw [s16h_cTable, s16h_orderOf_two_zmod_three, show (3:ℕ) - 1 = 2 by norm_num,
-        ite_eq_right (s16h_not_dvd_two_of_odd_prime hq hq2)]
+    · rw [s16h_cTable, orderOf_two_zmod_three, show (3:ℕ) - 1 = 2 by norm_num,
+        ite_eq_right (not_dvd_two hq hq2)]
       have hd := s16h_orderOf_two_zmod_pos hq hq2
       have hd3 : 3 ≤ orderOf (2 : ZMod q) := by
         have h2 := s16h_two_le_orderOf_two_zmod hq hq2
@@ -359,8 +346,8 @@ theorem s16h_cTable_le_one {p m q : ℕ} (hrow : s16h_ZpRow p m) (hq : q.Prime) 
         have := Nat.le_lcm_right (m := 2) (orderOf (2 : ZMod q)) (by norm_num)
         nlinarith
       omega
-    · rw [s16h_cTable, s16h_orderOf_two_zmod_three, show (3:ℕ) - 1 = 2 by norm_num,
-        ite_eq_right (s16h_not_dvd_two_of_odd_prime hq hq2)]
+    · rw [s16h_cTable, orderOf_two_zmod_three, show (3:ℕ) - 1 = 2 by norm_num,
+        ite_eq_right (not_dvd_two hq hq2)]
       have hd := s16h_orderOf_two_zmod_pos hq hq2
       have hd3 : 3 ≤ orderOf (2 : ZMod q) := by
         have h2 := s16h_two_le_orderOf_two_zmod hq hq2
@@ -373,8 +360,8 @@ theorem s16h_cTable_le_one {p m q : ℕ} (hrow : s16h_ZpRow p m) (hq : q.Prime) 
         have := Nat.le_lcm_right (m := 2) (orderOf (2 : ZMod q)) (by norm_num)
         nlinarith
       omega
-    · rw [s16h_cTable, s16h_orderOf_two_zmod_three, show (3:ℕ) - 1 = 2 by norm_num,
-        ite_eq_right (s16h_not_dvd_two_of_odd_prime hq hq2)]
+    · rw [s16h_cTable, orderOf_two_zmod_three, show (3:ℕ) - 1 = 2 by norm_num,
+        ite_eq_right (not_dvd_two hq hq2)]
       have hd := s16h_orderOf_two_zmod_pos hq hq2
       have hd3 : 3 ≤ orderOf (2 : ZMod q) := by
         have h2 := s16h_two_le_orderOf_two_zmod hq hq2
@@ -392,8 +379,8 @@ theorem s16h_cTable_le_one {p m q : ℕ} (hrow : s16h_ZpRow p m) (hq : q.Prime) 
           (Nat.le_lcm_left (n := orderOf (2 : ZMod q)) 2 hd))
         nlinarith
       omega
-  · rw [s16h_cTable, s16h_orderOf_two_zmod_five, show (5:ℕ) - 1 = 4 by norm_num,
-      ite_eq_right (s16h_not_dvd_four_of_odd_prime hq hq2)]
+  · rw [s16h_cTable, orderOf_two_zmod_five, show (5:ℕ) - 1 = 4 by norm_num,
+      ite_eq_right (SectionRank.QTK.not_dvd_four_of_odd_prime hq hq2)]
     have hd := s16h_orderOf_two_zmod_pos hq hq2
     have hle : 4 / Nat.lcm 4 (orderOf (2 : ZMod q)) ≤ 1 := by
       apply s16h_div_le_of_lt_mul (lt_of_lt_of_le (by norm_num : (0:ℕ) < 4)
@@ -405,7 +392,7 @@ theorem s16h_cTable_le_one {p m q : ℕ} (hrow : s16h_ZpRow p m) (hq : q.Prime) 
     · rw [s16h_cTable, s16h_orderOf_two_zmod_seven, show (7:ℕ) - 1 = 6 by norm_num]
       by_cases hq3 : q = 3
       · subst hq3
-        rw [s16h_orderOf_two_zmod_three]
+        rw [orderOf_two_zmod_three]
         norm_num
       · rw [ite_eq_right (fun h => hq3 ((s16h_dvd_six_iff hq hq2).mp h))]
         have hd := s16h_orderOf_two_zmod_pos hq hq2
@@ -458,5 +445,29 @@ theorem s16h_blockBound_one_of_cyclic {W : Type} [CommGroup W] [Finite W]
     s16h_BlockBound A L q 1 :=
   s16h_blockBound_mono hq.pos le_rfl (s16h_cTable_le_one hrow hq hq2 hqp hex)
     (s16h_blockBound_of_cyclic hV hp hq hp2 hq2 hLc hLp hfix)
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.Quasithin
+open CFSG.Open
+open Subgroup
+variable {W : Type} [CommGroup W]
+
+public theorem s16h_H5_block_of_autSub_one [Finite W] {A L : Subgroup (MulAut W)} {q : ℕ}
+    (h : ∀ E : Subgroup (MulAut W), E ≤ A ⊓ normalizer (L : Set (MulAut W)) →
+      IsElemAbelian q E → Nat.card ↥(autSub E (commSub ⊤ L)) ≤ q) :
+    s16h_BlockBound A L q 1 := by
+  intro E hE hEab
+  have hU : E ≤ stabSub (commSub ⊤ L) := by
+    intro g hg
+    exact s16h_zresGroup_commSub_stab (L := L) (g := g)
+      (Subgroup.mem_inf.mp (hE hg)).2
+  have hcard := card_autSub_mul (A := E) (U := commSub ⊤ L) hU
+  have hb := h E hE hEab
+  rw [← hcard, pow_one]
+  exact Nat.mul_le_mul_right _ hb
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

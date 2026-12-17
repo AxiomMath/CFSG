@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGQTwoXInLDatum
 public import CFSG.LocalAnalysis.StandardType.GGLayerCenterCyclicRootCartan
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -159,7 +160,7 @@ theorem finrank_le_card_add_one (M : GGQTwoModel p Bs x y D L J K) :
 
 theorem root_xV_eq_zero (M : GGQTwoModel p Bs x y D L J K) (hp : p ≠ 2)
     (k : {k // k ≠ M.a}) : M.root k M.xV = 0 := by
-  have h2 : (2 : ZMod p) ≠ 0 := zmod_two_ne_zero hp
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp
   have hgen : M.simple k ∈ ggAutomizer L Bs := by
     rw [M.automizer_L]
     exact Subgroup.subset_closure ⟨k.1, k.2, rfl⟩
@@ -322,7 +323,7 @@ private lemma exists_mem_commutator_of_mem_span (M : GGQTwoModel p Bs x y D L J 
     intro k
     obtain ⟨g, hgC, hgB, hg⟩ := exists_mem_commutator_model_eq_two_smul M k
     have heq : M.coroot k = (2 : ZMod p)⁻¹ • M.model (Additive.ofMul ⟨g, hgB⟩) := by
-      rw [hg, smul_smul, inv_mul_cancel₀ (zmod_two_ne_zero hp), one_smul]
+      rw [hg, smul_smul, inv_mul_cancel₀ (two_ne_zero_of_ne_two hp), one_smul]
     rw [heq]
     exact W.smul_mem _ ((mem_W _).mpr ⟨g, hgC, hgB, rfl⟩)
   refine (mem_W w).mp (Submodule.span_le.mpr ?_ hw)

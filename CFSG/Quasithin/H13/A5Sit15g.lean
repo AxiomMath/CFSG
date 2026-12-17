@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.H13.A5Sit15f
 public import CFSG.Quasithin.H13.A5SitSp4
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -10,28 +13,9 @@ namespace CFSG.Quasithin.H13
 open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin CFSG.LieType.BorelTits
 open CFSG.Quasithin.H13.A5.Orth
 
-theorem zmod2_eq_of_iff : ∀ a b : ZMod 2, (a = 0 ↔ b = 0) → a = b := by
-  decide
-
-theorem conj_pow_eq {G : Type} [Group G] {y q w : G} (hq : y * q * y⁻¹ = w * q)
-    (hyw : y * w = w * y) (k : ℕ) : y ^ k * q * (y ^ k)⁻¹ = w ^ k * q := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    have hykw : y * w ^ k = w ^ k * y := (Commute.pow_right hyw k).eq
-    calc y ^ (k + 1) * q * (y ^ (k + 1))⁻¹ = y * (y ^ k * q * (y ^ k)⁻¹) * y⁻¹ := by
-          rw [pow_succ']
-          group
-      _ = y * (w ^ k * q) * y⁻¹ := by rw [ih]
-      _ = (y * w ^ k) * (y⁻¹ * (y * q * y⁻¹)) := by group
-      _ = (w ^ k * y) * (y⁻¹ * (w * q)) := by rw [hykw, hq]
-      _ = w ^ (k + 1) * q := by
-          rw [pow_succ]
-          group
-
 theorem eq_one_of_conj {G : Type} [Group G] {y q w : G} (hodd : Odd (orderOf y))
     (hq : y * q * y⁻¹ = w * q) (hyw : y * w = w * y) (hw4 : w ^ 4 = 1) : w = 1 := by
-  have h := conj_pow_eq hq hyw (orderOf y)
+  have h := pow_conj_eq_pow_mul hq hyw (orderOf y)
   rw [pow_orderOf_eq_one, inv_one, one_mul, mul_one] at h
   have hwm : w ^ orderOf y = 1 := by
     have h' : w ^ orderOf y * q = 1 * q := by rw [one_mul, ← h]
@@ -133,7 +117,7 @@ theorem commQ_iff_Bf (q₁ q₂ : ↥(pCoreOf 2 H)) :
 
 theorem normalizer_le_Z1 :
     Subgroup.normalizer (pCoreOf 2 H : Set G) ≤ Subgroup.normalizer (P.Z1 : Set G) := by
-  refine A5.le_normalizer_of_forall_conj_mem fun x hx j hj => ?_
+  refine CFSG.le_normalizer_of_conj fun x hx j hj => ?_
   rw [P.Z1_eq_center hQ] at hj ⊢
   obtain ⟨hjQ, hjc⟩ := hj
   refine ⟨(Subgroup.mem_normalizer_iff.mp hx j).mp hjQ,
@@ -229,7 +213,7 @@ theorem actQ_mem_Spq (X : Subgroup G) (hX : X ≤ Subgroup.normalizer (pCoreOf 2
   have hv : v = Multiplicative.toAdd (P.thetaQ hQ q₁) := by rw [hq₁]; rfl
   have hw : w = Multiplicative.toAdd (P.thetaQ hQ q₂) := by rw [hq₂]; rfl
   rw [hv, hw]
-  apply zmod2_eq_of_iff
+  apply eq_of_eq_zero_iff
   rw [← P.commQ_iff_Bf hQ, ← P.commQ_iff_Bf hQ, Q8Coords.coe_conjHom, Q8Coords.coe_conjHom]
   set a : G := (x : G) with ha
   constructor

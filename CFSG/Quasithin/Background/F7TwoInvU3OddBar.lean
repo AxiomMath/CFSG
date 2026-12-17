@@ -69,10 +69,6 @@ variable {p f : ℕ} {K : Type} [Field K] {h : UnitaryFieldData p f K}
     funext i
     simp only [Pi.smul_apply, smul_eq_mul, map_mul]
 
-theorem finrank_hypIndex_three : Module.finrank K (HypIndex 1 1 → K) = 3 := by
-  rw [Module.finrank_fintype_fun_eq_card]
-  simp
-
 theorem exists_stable_pair_of_bar (hp2 : p ≠ 2) {A : GL (HypIndex 1 1) K}
     (hA : A ∈ hypUnitary h 1 1) {c : K} (hc0 : c ≠ 0)
     (hAc : (A : Matrix (HypIndex 1 1) (HypIndex 1 1) K) *
@@ -84,7 +80,7 @@ theorem exists_stable_pair_of_bar (hp2 : p ≠ 2) {A : GL (HypIndex 1 1) K}
   classical
   have hodd : Odd p := h.prime.odd_of_ne_two hp2
   have : Finite K := h.finite
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd h hp2
+  have h2 : (2 : K) ≠ 0 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   set AM : Matrix (HypIndex 1 1) (HypIndex 1 1) K := (A : Matrix (HypIndex 1 1) (HypIndex 1 1) K)
     with hAM
   let τ₀ : (HypIndex 1 1 → K) →ₛₗ[h.bar] (HypIndex 1 1 → K) := antiMap h AM
@@ -116,7 +112,7 @@ theorem exists_stable_pair_of_bar (hp2 : p ≠ 2) {A : GL (HypIndex 1 1) K}
     have : (fun i => h.bar (h.bar (v i))) = v := funext fun i => h.bar_bar (v i)
     rw [this, hAc, Matrix.smul_mulVec, one_mulVec, Units.val_mk0]
   obtain ⟨hμ1, ⟨b0, hb0⟩, ⟨t0, ht0⟩, hall⟩ := odd_unitary_conjugate_semilinear_involution_descent h
-    hodd (by rw [finrank_hypIndex_three]; norm_num) (hypForm_isSymm h) (hypForm_separatingLeft h)
+    hodd (by rw [finrank_hypIndex_one]; norm_num) (hypForm_isSymm h) (hypForm_separatingLeft h)
     τ₀ hbij hτ₀H (Units.mk0 c hc0) hμ
   have hμ1' : Units.mk0 c hc0 = 1 := by
     rcases hμ1 with h1 | h1
@@ -124,14 +120,14 @@ theorem exists_stable_pair_of_bar (hp2 : p ≠ 2) {A : GL (HypIndex 1 1) K}
     · exfalso
       obtain ⟨-, -, -, -, hneg⟩ := hall b0 t0 hb0 ht0
       obtain ⟨-, -, -, -, hev, -⟩ := hneg h1
-      rw [finrank_hypIndex_three] at hev
+      rw [finrank_hypIndex_one] at hev
       exact absurd hev (by decide)
   have hb1 : h.norm (((1 : Kˣ)) : K) = (((Units.mk0 c hc0)⁻¹ : Kˣ) : K) := by
     rw [hμ1']
     simp [UnitaryFieldData.norm]
   obtain ⟨-, hfin, -, hB1, -⟩ := hall 1 t0 hb1 ht0
   obtain ⟨Bw, hBw, hsymm, hnd, -⟩ := hB1 hμ1'
-  rw [finrank_hypIndex_three] at hfin
+  rw [finrank_hypIndex_one] at hfin
   have hfix : ∀ v ∈ conjFixed h (((1 : Kˣ) : K) • τ₀), τ₀ v = v := by
     intro v hv
     have := mem_conjFixed.mp hv

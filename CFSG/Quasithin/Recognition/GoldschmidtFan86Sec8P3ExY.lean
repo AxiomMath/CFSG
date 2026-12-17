@@ -65,7 +65,7 @@ theorem exists_not_mem_gcirc {F : FanTree Γ G} (h71b : Fan71b F) {a β : V}
       refine ⟨MulAction.mem_stabilizer_iff.2 (mem_nbrStab.1 hk u hu), ⟨F.nbrStab_le_stabilizer a hk,
         MulAction.mem_stabilizer_iff.2 (mem_nbrStab.1 hk β haβ)⟩⟩
   have hidx : (nbrStab Γ G a).relIndex E = 4 := by
-    have h1 := FanTree.relIndex_stabilizer_eq_ncard_orbit E u
+    have h1 := relIndex_stab_eq_ncard E u
     rw [horb, neighborSet_diff_ncard hav haβ] at h1
     rw [← hstab, Subgroup.inf_relIndex_right, h1]
   obtain ⟨H, hHeq, hHE, -, hHiff⟩ := F.exists_gcircSubgroup haβ
@@ -74,7 +74,7 @@ theorem exists_not_mem_gcirc {F : FanTree Γ G} (h71b : Fan71b F) {a β : V}
     have h4 : (nbrStab Γ G a).relIndex (MulAction.stabilizer G a ⊓ MulAction.stabilizer G β) = 4 :=
       hidx
     omega
-  obtain ⟨g, hgE, hgH⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne hHE hne)
+  obtain ⟨g, hgE, hgH⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne hHE hne)
   refine ⟨g, hgE, fun hg => hgH ?_⟩
   rw [← SetLike.mem_coe, hHeq]
   exact hg

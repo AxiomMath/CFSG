@@ -118,3 +118,24 @@ theorem linearIndependent_quad_of_polar {K V : Type} [Field K] [AddCommGroup V] 
   fin_cases k <;> assumption
 
 end CFSG.StandardType.ClassicalPosition.Geo
+
+end
+
+namespace CFSG.StandardType.ClassicalPosition
+open CFSG.LieType.Universal
+open CFSG.StandardType
+
+public lemma bmsdm_spinMatrix_preserves_block {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
+    {Q : QuadraticForm F (ι → F)} {S : Set (GL ι F)}
+    {e : Matrix ι ι F} (heA : e ∈ Algebra.adjoin F (Units.val '' S))
+    (u : ↥(glBlockCentralizer (Spin.spinMatrix Q) S e)) :
+    ∀ x, e.mulVec x = x →
+      e.mulVec (((Spin.spinMatrix Q (u : spinGroup Q)) : Matrix ι ι F).mulVec x) =
+        ((Spin.spinMatrix Q (u : spinGroup Q)) : Matrix ι ι F).mulVec x := by
+  intro x hx
+  have hu_cent : Spin.spinMatrix Q (u : spinGroup Q) ∈ Subgroup.centralizer S :=
+    (Subgroup.mem_inf.mp (Subgroup.mem_comap.mp u.2)).1
+  have hcomm := bmsdm_spinMatrix_commute_adjoin hu_cent e heA
+  rw [Matrix.mulVec_mulVec, hcomm.symm, ← Matrix.mulVec_mulVec, hx]
+
+end CFSG.StandardType.ClassicalPosition

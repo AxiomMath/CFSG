@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch6Sec2Lem7W6
 public import CFSG.Quasithin.Vol2.Ch6Sec2Lem7T1
 public import CFSG.Quasithin.Vol2.Ch6Sec2Lem7QN
 public import CFSG.Quasithin.Vol2.Ch6Sec2Lem7W3
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -42,7 +44,7 @@ theorem fix_commV_of_commute627 {L : Subgroup (MulAut Q)} (hperf : Group.IsPerfe
   intro q hq
   have hle : commV L ≤ fixV (Subgroup.zpowers δ) := by
     refine commV_le_of_perfect627 hperf fun x hx n hn => ?_
-    rw [mem_fixV_zpowers627]
+    rw [Vol2.Ch10.SecB.KL7.mem_fixV_zp]
     have hxz : x (δ n * n⁻¹) = δ n * n⁻¹ := hδN n hn x hx
     have hxδ : δ (x n) = x (δ n) := by
       rw [← MulAut.mul_apply, hδL x hx, MulAut.mul_apply]
@@ -51,7 +53,7 @@ theorem fix_commV_of_commute627 {L : Subgroup (MulAut Q)} (hperf : Group.IsPerfe
     apply Additive.ofMul.injective
     simp only [ofMul_mul, ofMul_inv]
     abel
-  exact mem_fixV_zpowers627.mp (hle hq)
+  exact Vol2.Ch10.SecB.KL7.mem_fixV_zp.mp (hle hq)
 
 end Perfect
 
@@ -177,7 +179,7 @@ theorem slAct627_surjective : Function.Surjective slAct627 := by
         · simp }
   set M := LinearMap.toMatrix' fl with hM
   have hMv : ∀ v, M.mulVec v = f v := fun v => by
-    rw [hM, ← Matrix.toLin'_apply, Matrix.toLin'_toMatrix']
+    rw [hM, ← Matrix.mulVecLin_apply, LinearMap.mulVecLin_toMatrix']
     rfl
   have hdet0 : M.det ≠ 0 := by
     intro h
@@ -245,13 +247,13 @@ theorem centralizes_of_sl32_627 {L S : Subgroup (MulAut Q)}
     Subgroup.mem_normalizer_iff_map_conj_eq.mp (inv_mem hδL)
   have hδN : ∀ n ∈ commV L, δ n ∈ commV L := by
     intro n hn
-    have h1 := commV_conj627 L δ
+    have h1 := CGT.PushingUpLit.CGT6.nrr_commV_map_conj L δ
     rw [hLδ] at h1
     rw [h1]
     exact ⟨n, hn, rfl⟩
   have hδN' : ∀ n ∈ commV L, δ⁻¹ n ∈ commV L := by
     intro n hn
-    have h1 := commV_conj627 L δ⁻¹
+    have h1 := CGT.PushingUpLit.CGT6.nrr_commV_map_conj L δ⁻¹
     rw [hLδ'] at h1
     rw [h1]
     exact ⟨n, hn, rfl⟩
@@ -282,7 +284,7 @@ theorem centralizes_of_sl32_627 {L S : Subgroup (MulAut Q)}
     rw [hP, Subgroup.index_map_of_bijective hlam_bij]
     exact hSi
   have hδWP : δW ∈ Subgroup.normalizer (P : Set (MulAut (Multiplicative (Fin 3 → ZMod 2)))) := by
-    refine mem_normalizer_of_conj_mem627 ?_
+    refine StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem ?_
     rintro _ ⟨s, hs, rfl⟩
     have hsS : (s : MulAut Q) ∈ S := hs
     have hy : δ * s * δ⁻¹ ∈ L := (Subgroup.mem_normalizer_iff.mp hδL s).mp s.2

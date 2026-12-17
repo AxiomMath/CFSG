@@ -2,6 +2,11 @@ module
 
 public import CFSG.LieType.SteinbergBRAutGL32
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListA7IsoBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyGL3Irred
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -118,7 +123,7 @@ theorem exists_conj_le_sylowT_ch615 {K : Subgroup GL32} (hK : IsPGroup 2 K) :
     ∃ g : GL32, ∀ k ∈ K, g⁻¹ * k * g ∈ sylowT := by
   have hindex : sylowT.index = 21 := by
     have h := sylowT.index_mul_card
-    rw [card_sylowT, CFSG.LieType.SteinbergBR.AutGL32.card_GL32] at h
+    rw [card_sylowT, LocalAnalysis.RankThreeTheoremC.L32Insp.card_GL] at h
     omega
   have hodd : ¬ 2 ∣ Nat.card (GL32 ⧸ sylowT) := by
     rw [← Subgroup.index, hindex]
@@ -139,11 +144,11 @@ include e
 omit [Finite Γ] in
 theorem card_l32_ch615 : Nat.card G₁ = 168 := by
   rw [Nat.card_congr e.toEquiv]
-  exact CFSG.LieType.SteinbergBR.AutGL32.card_GL32
+  exact LocalAnalysis.RankThreeTheoremC.L32Insp.card_GL
 
 omit [Finite Γ] in
 theorem isSimpleGroup_l32_ch615 : IsSimpleGroup ↥G₁ :=
-  have := CFSG.QuasithinUnique.Vol2Native.A312L.Seven.slThree_isSimple
+  have := ClassicalInvolution.Q3.TL4.isSimpleGroup_sl3Two
   (e.trans (slEquivGL 3).symm).isSimpleGroup
 
 omit [Finite Γ] in
@@ -166,7 +171,7 @@ theorem eq_one_of_commute_l32_ch615 {g : Γ} (hg : g ∈ G₁) (h : ∀ x ∈ G�
     rw [← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext (h x x.2).symm
-  rw [center_GL32, Subgroup.mem_bot] at hc
+  rw [LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.lie2_center_GL32, Subgroup.mem_bot] at hc
   have := e.injective (hc.trans (map_one e).symm)
   exact congrArg Subtype.val this
 
@@ -288,29 +293,6 @@ theorem mem_of_conj_mem_l32_ch615 {S : Subgroup Γ} (hS : IsSylowTwoOf S G₁) {
   rw [← hsg]
   exact Subgroup.mem_subgroupOf.mp hs₀
 
-omit e in
-theorem mem_normalizer_of_conj_mem_l32_ch615 {R : Subgroup Γ} {g : Γ}
-    (h : ∀ r ∈ R, g * r * g⁻¹ ∈ R) : g ∈ Subgroup.normalizer (R : Set Γ) := by
-  classical
-  let f : R → R := fun r => ⟨g * r * g⁻¹, h r r.2⟩
-  have hf : Function.Injective f := fun a b hab => by
-    have := congrArg Subtype.val hab
-    exact Subtype.ext (by simpa [f] using this)
-  refine Subgroup.mem_normalizer_iff.mpr fun x => ⟨fun hx => h x hx, fun hx => ?_⟩
-  obtain ⟨r, hr⟩ := (Finite.injective_iff_surjective.mp hf) ⟨_, hx⟩
-  have hr' : g * r * g⁻¹ = g * x * g⁻¹ := congrArg Subtype.val hr
-  have : (r : Γ) = x := mul_left_cancel (mul_right_cancel hr')
-  rw [← this]
-  exact r.2
-
-omit e [Finite Γ] in
-theorem eq_one_of_odd_of_mem_l32_ch615 {S : Subgroup Γ} (hS : IsPGroup 2 S) {g : Γ} (hgS : g ∈ S)
-    (hg : Odd (orderOf g)) : g = 1 := by
-  obtain ⟨k, hk⟩ := hS ⟨g, hgS⟩
-  have hk' : g ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  exact orderOf_eq_one_iff.mp (Nat.Coprime.eq_one_of_dvd
-    (Nat.Coprime.pow_right k (Nat.coprime_two_right.mpr hg)) (orderOf_dvd_of_pow_eq_one hk'))
-
 theorem exists_mem_of_not_le_centralizer_l32_ch615 {Y B D S : Subgroup Γ}
     (hS : IsSylowTwoOf S G₁) (hSY : S ≤ Y) (hDY : D ≤ Y) (hY : Group.IsSolvable ↥Y)
     (hDN : D ≤ Subgroup.normalizer (G₁ : Set Γ)) (hDodd : ∀ d ∈ D, Odd (orderOf d))
@@ -352,7 +334,7 @@ theorem exists_mem_of_not_le_centralizer_l32_ch615 {Y B D S : Subgroup Γ}
   have hR : ∀ d ∈ D, ∀ g ∈ G₁, (∀ x ∈ G₁, d * x * d⁻¹ = g * x * g⁻¹) → Odd (orderOf g) →
       g ≠ 1 → g ∈ Y ∧ Nat.card ↥(Y ⊓ G₁) = 24 := by
     intro d hd g hg hdg hgodd hg1
-    have hgS : g ∉ S := fun hgS => hg1 (eq_one_of_odd_of_mem_l32_ch615 hS.isPGroup hgS hgodd)
+    have hgS : g ∉ S := fun hgS => hg1 (eq_one_of_odd_of_mem hS.isPGroup hgS hgodd)
     have hex : ∃ s ∈ S, g * s * g⁻¹ ∉ S := by
       by_contra hall
       simp only [not_exists, not_and, not_not] at hall
@@ -388,7 +370,7 @@ theorem exists_mem_of_not_le_centralizer_l32_ch615 {Y B D S : Subgroup Γ}
       exact G₁.mul_mem (G₁.mul_mem hg hrG) (G₁.inv_mem hg)
     set N := G₁ ⊓ Subgroup.normalizer (R : Set Γ) with hNdef
     have hRN : R ≤ N := le_inf inf_le_right Subgroup.le_normalizer
-    have hgN : g ∈ N := ⟨hg, mem_normalizer_of_conj_mem_l32_ch615 hgR⟩
+    have hgN : g ∈ N := ⟨hg, mem_normalizer_of_forall hgR⟩
     have hNG : N ≠ G₁ := by
       intro hN
       have hle : G₁ ≤ Subgroup.normalizer (R : Set Γ) := by

@@ -44,7 +44,7 @@ theorem dd_conj (g x : MulAut W) (w : W) : dd (g * x * g⁻¹) w = g (dd x (g⁻
 
 theorem ker_dd (x : MulAut W) : (dd x).ker = fixV (Subgroup.zpowers x) := by
   ext w
-  rw [MonoidHom.mem_ker, mem_fixV_zpowers, dd_apply, mul_inv_eq_one]
+  rw [MonoidHom.mem_ker, Vol2.Ch10.SecB.KL7.mem_fixV_zp, dd_apply, mul_inv_eq_one]
 
 theorem card_range_dd [Finite W] (x : MulAut W) :
     Nat.card (dd x).range = (fixV (Subgroup.zpowers x)).index := by
@@ -54,7 +54,7 @@ theorem fixV_zpowers_eq [Finite W] {E : Subgroup (MulAut W)} {x : MulAut W} (hx 
     (hidx : (fixV E).index = n) (hge : n ≤ (fixV (Subgroup.zpowers x)).index) :
     fixV (Subgroup.zpowers x) = fixV E := by
   have hle : fixV E ≤ fixV (Subgroup.zpowers x) :=
-    fixV_anti (by rw [Subgroup.zpowers_le]; exact hx)
+    LocalAnalysis.UniquenessCase.PartTwo.s16t_blk_fixV_anti (by rw [Subgroup.zpowers_le]; exact hx)
   have h1 : (fixV (Subgroup.zpowers x)).index ≤ (fixV E).index := Subgroup.index_antitone hle
   have h2 : (fixV (Subgroup.zpowers x)).index = n := by omega
   have e1 := Subgroup.card_mul_index (fixV E)
@@ -180,13 +180,6 @@ theorem Thq_actQ (T : (W ⧸ fixV E) ≃* fixV E) (g : MulAut W) (hg : ∀ u ∈
   apply T.injective
   apply Subtype.ext
   rw [T_Thq, Dq_actQ hq g hg hg' hx hy hgxy, hTg, T_Thq]
-
-theorem fixV_stable {g : MulAut W} (hg : ∀ x ∈ E, g⁻¹ * x * g ∈ E) {u : W} (hu : u ∈ fixV E) :
-    g u ∈ fixV E := by
-  intro x hx
-  have h2 : g⁻¹ (x (g u)) = u := hu (g⁻¹ * x * g) (hg x hx)
-  calc x (g u) = g (g⁻¹ (x (g u))) := (MulAut.apply_inv_self W g _).symm
-    _ = g u := by rw [h2]
 
 theorem conj_mem_closure {S : Set (MulAut W)} (g : MulAut W)
     (hS : ∀ s ∈ S, g * s * g⁻¹ ∈ Subgroup.closure S) :

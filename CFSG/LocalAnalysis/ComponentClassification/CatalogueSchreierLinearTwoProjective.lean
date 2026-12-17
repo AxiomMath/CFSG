@@ -107,7 +107,7 @@ theorem coordinatePSLAction_weyl (K : Type u) [Field K] :
   apply (coordinateEquiv K).injective
   rw [coordinatePSLAction_point]
   cases x with
-  | none => simpa using weyl_smul_infinity K
+  | none => simpa using GorensteinWalter.psl2SymplecticElement_smul_infinity K
   | some x =>
     by_cases hx : x = 0
     · subst x

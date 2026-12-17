@@ -4,6 +4,7 @@ module
 public import CFSG.Fischer.UnitaryPerm
 import all CFSG.Fischer.F4
 public import Certificates.Data.CFSGNative.Fi22.Local
+import Certificates.Kernel.Misc.Unitary
 
 public section
 
@@ -22,7 +23,7 @@ theorem rep_piGU {T : Table} {g : GU0} (h : Rep 693 T g) : Rep 693 T (piGU g) :=
   rfl
 
 theorem tvGens_facts : tvGens.size = 46 ∧ ∀ k < 46, tvGens[k]! ∈ uPts := by
-  have h := upts_ok
+  have h := KD.Misc.Unitary.uPtsOK_true
   unfold uPtsOK at h
   simp only [Bool.and_eq_true, beq_iff_eq, Array.all_eq_true, Array.contains_iff_mem] at h
   refine ⟨h.1.1.1.2, fun k hk => ?_⟩
@@ -40,8 +41,8 @@ theorem tvGens_get_iso (k : ℕ) :
     hermStd (vecOfCode tvGens[k]!) (vecOfCode tvGens[k]!) = 0 := by
   by_cases hk : k < 46
   · have h := (mem_uPts.1 (tvGens_facts.2 k hk)).2.2.1
-    rw [← codeOf_vecOfCode (tvGens_get_lt k), hermC_codeOf] at h
-    exact (code_eq_zero_iff _).1 h
+    rw [← KC.Misc.Lines.codeOf_vecOfCode' (tvGens_get_lt k), hermC_codeOf] at h
+    exact (AGLEmbedding.code_val_eq_zero_iff _).1 h
   · rw [getElem!_neg tvGens k (by rw [tvGens_facts.1]; exact hk)]
     decide
 
@@ -51,7 +52,7 @@ theorem tvGens_get_iso (k : ℕ) :
 theorem rep_t46G (z : ℤ) : Rep 693 (t46Gen z) (t46G z) := by
   unfold t46Gen t46G
   have := rep_tvTable (vecOfCode tvGens[z.natAbs - 1]!) (tvGens_get_iso _)
-  rw [codeOf_vecOfCode (tvGens_get_lt _)] at this
+  rw [KC.Misc.Lines.codeOf_vecOfCode' (tvGens_get_lt _)] at this
   exact rep_piGU this
 
 @[expose] noncomputable def t46gs (j : ℕ) : Equiv.Perm (Fin 693) := wordG t46G t46Words[j]!
@@ -93,3 +94,14 @@ noncomputable abbrev T46 : Subgroup (Equiv.Perm (Fin 693)) := t46lvl 0
 theorem t46Base_size : t46Base.size = 5 := rfl
 
 end CFSG.Fischer
+
+end
+
+namespace CFSG.EvenSmallLie.UnitarySix.YamadaHAut
+open CFSG.Fischer
+open Subgroup
+
+public theorem finite_mulAut_T46 : Finite (MulAut T46) :=
+  Finite.of_injective (fun α : MulAut T46 => (α : T46 → T46)) DFunLike.coe_injective
+
+end CFSG.EvenSmallLie.UnitarySix.YamadaHAut

@@ -23,12 +23,6 @@ theorem nl_nr_span :
 
 theorem aniso : ∀ v, v < 64 → qOf true v = 0 → v = 0 := by decide +kernel
 
-theorem wpart_xor : ∀ v, v < 64 → ∀ w, w < 64 → wpart (v ^^^ w) = wpart v ^^^ wpart w := by
-  decide +kernel
-
-theorem xpart_xor : ∀ v, v < 64 → ∀ w, w < 64 → xpart (v ^^^ w) = xpart v ^^^ xpart w := by
-  decide +kernel
-
 theorem omT_order : compT omT (compT omT omT) = idT ∧ omT ≠ idT := by decide +kernel
 
 end CFSG.LocalAnalysis.ComponentInitial.ChevSp6EpsOne

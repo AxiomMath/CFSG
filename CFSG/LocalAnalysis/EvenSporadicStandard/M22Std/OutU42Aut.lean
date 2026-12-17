@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSmallPSp43Model
 public import CFSG.GH74.Exceptional.UnitaryFourTwo
+import Certificates.Kernel.Sporadic.PSp45.Facts
 
 public section
 
@@ -16,7 +17,7 @@ theorem card_mulAut_of_lieModel_psu42 {K : Type} [Group K]
   obtain ⟨e⟩ := equiv_of_lieModel (lieModel_PSp_two_three_of_lieModel_PSU_four_two h)
   obtain ⟨M, -, hA⟩ := exists_model e
   have hA' : Nat.card QA45.originalSubgroup = 51840 :=
-    (QA45.orderCertificate_eq_card QA45_ok).symm.trans QA45_valid.2
+    (QA45.orderCertificate_eq_card QA45_ok).symm.trans CertificateChecks.KernelSpor.PSp45.validA.2
   have hP' : Nat.card QP45.originalSubgroup = 25920 :=
     (QP45.orderCertificate_eq_card QP45_ok).symm.trans QP45_valid.2
   refine ⟨?_, ?_⟩

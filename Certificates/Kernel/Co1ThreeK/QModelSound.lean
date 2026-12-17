@@ -2,6 +2,9 @@ module
 
 public import Certificates.Kernel.Co1ThreeK.FusionK
 public import CFSG.Certificates.Kernel.Co1Three.QModelSound
+import CFSG.Init.Core
+import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Init.Prelude
 
 public section
 
@@ -146,19 +149,19 @@ theorem t_prog (H : QHyp ι f) {l : Nat} (hl : l < 27) (h0 : Nat.land (getL 0 CS
   simp only [Bool.and_eq_true] at h
   have hlen : CS.W.length = 27 := Nat.eq_of_beq_eq_true h.1
   have hr := runK_sound h.2 l (by omega)
-  rw [← CFSG.KC.Co1Cl.getL_eq] at hr
+  rw [← CFSG.Sporadic.Co1.Module.Odd.getL73] at hr
   have e := recK_mul hr h0
   have hS : ([9, 10, 11] : List Nat).length = 3 := rfl
   rw [hS] at e
   have e1 : refK [9, 10, 11] 3 12 (Nat.land (Nat.shiftRight (getL 0 CS.W l) 1) 1048575) =
       12 + (Nat.land (Nat.shiftRight (getL 0 CS.W l) 1) 1048575 - 3) := by
     unfold refK
-    rw [nrec_eq, ite_eq_right (by rw [Nat.blt_eq]; omega)]
+    rw [CFSG.nIf_eq, ite_eq_right (by rw [Nat.blt_eq]; omega)]
     rfl
   have e2 : refK [9, 10, 11] 3 12 (Nat.shiftRight (getL 0 CS.W l) 21) =
       9 + Nat.shiftRight (getL 0 CS.W l) 21 := by
     unfold refK
-    rw [nrec_eq, ite_eq_left (by rw [Nat.blt_eq]; omega)]
+    rw [CFSG.nIf_eq, ite_eq_left (by rw [Nat.blt_eq]; omega)]
     generalize Nat.shiftRight (getL 0 CS.W l) 21 = j at hj ⊢
     interval_cases j <;> rfl
   rw [e1, e2] at e
@@ -253,7 +256,7 @@ theorem kQFus' : ∀ k, 1 ≤ k → k < 27 →
   have h := kQFus
   simp only [Bool.and_eq_true] at h
   have h2 := h.2
-  rw [CFSG.KS.Raw.Orb.allBlk_eq, List.all_eq_true] at h2
+  rw [CFSG.KS.PK.allBlk_eq, List.all_eq_true] at h2
   intro k hk1 hk2
   have := h2 (k - 1) (List.mem_range.2 (by omega))
   rwa [Nat.add_sub_cancel' hk1] at this
@@ -262,7 +265,7 @@ theorem GC_lt : ∀ g < FM.GC.length, getL 0 FM.GC g < 729 * 27 := by
   have h := kQGC
   simp only [Bool.and_eq_true] at h
   have hl : lenL FM.GC = 8 := Nat.eq_of_beq_eq_true h.1
-  rw [CFSG.KC.Co1Cl.lenL_eq] at hl
+  rw [CFSG.KC.Co1Sub.lenL_eq_length] at hl
   intro g hg
   have := CFSG.KS.Raw.Orb.allN_iff.1 h.2 g (by omega)
   rw [Nat.blt_eq] at this
@@ -282,7 +285,7 @@ theorem rep_root (H : QHyp ι f) {i : Nat} (hi : i < 42) :
   have h := kQRep
   simp only [Bool.and_eq_true] at h
   have hi' := CFSG.KS.Raw.Orb.allN_iff.1 h.2 i hi
-  simp only [strictB_eq, brec_eq_true, Bool.false_eq_true, and_false, or_false] at hi'
+  simp only [CFSG.KS.PackFld.strictB_eqP, CFSG.bIf_iff, Bool.false_eq_true, and_false, or_false] at hi'
   obtain ⟨h1, h2, h3, h4⟩ := hi'
   rw [Nat.blt_eq] at h1 h2
   refine ⟨h2, h1, h3, ?_⟩

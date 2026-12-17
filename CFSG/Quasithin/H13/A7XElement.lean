@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.H13.A7Offender
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -174,7 +176,7 @@ theorem A7NatConfig.card_inf_centralizer_e [Finite G] (h : A7NatConfig T L V ψ)
   have h5 : Nat.card (L ⊓ centralizer (V : Set G) : Subgroup G) =
       Nat.card ((L ⊓ centralizer (V : Set G)).subgroupOf L) :=
     (Nat.card_congr (subgroupOfEquivOfLe inf_le_left).toEquiv).symm
-  rw [h4, h5, h1, card_comap_of_surjective' h.lamA_surjective, nat_card_stabVecFour, h2, h3]
+  rw [h4, h5, h1, FeitThompson.natCard_comap_of_surjective h.lamA_surjective, nat_card_stabVecFour, h2, h3]
 
 end Coord
 

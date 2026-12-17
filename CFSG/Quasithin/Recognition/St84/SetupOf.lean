@@ -8,6 +8,8 @@ public import CFSG.Quasithin.Recognition.St84.Gold26
 public import CFSG.Quasithin.Recognition.St84.L2Group
 public import CFSG.GroupTheory.SolvableHallNodes
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -384,10 +386,6 @@ theorem exists_conj_eq_of_complement {F : Subgroup G} [Finite ↥F] {N : Subgrou
   exact hmap
 
 
-theorem card_conjSub (g : G) (H : Subgroup G) :
-    Nat.card ↥(conjSub g H) = Nat.card ↥H :=
-  Subgroup.card_map_of_injective (f := (MulAut.conj g).toMonoidHom) (MulEquiv.injective _)
-
 theorem inf_eq_bot_of_odd_of_isPGroup {A B : Subgroup G} (hA : Odd (Nat.card ↥A))
     (hB : IsPGroup 2 ↥B) : A ⊓ B = ⊥ := by
   classical
@@ -475,7 +473,7 @@ theorem exists_normalizer_fixes_moves (h : Hyp30 Γ G) {α β : V} (hαβ : Γ.A
   have hoddK : Odd (Nat.card ↥K) := odd_card_of_complement h hαβ hKle hKinf hKsup
   have hKinfF : K ⊓ SF = ⊥ := inf_eq_bot_of_odd_of_isPGroup hoddK hSylowSF.2.1
   have hcardF : Nat.card ↥K * Nat.card ↥SF = Nat.card ↥F := by
-    rw [hSF_eq, hF_eq, card_conjSub, card_conjSub]
+    rw [hSF_eq, hF_eq, Loc442Q.card_conjSub_eq, Loc442Q.card_conjSub_eq]
     exact card_mul_pCoreOf_edgeStab h hαβ hKle hKinf hKsup
   have hKsupF : K ⊔ SF = F := by
     have hsup_le : K ⊔ SF ≤ F := sup_le hKleF hSFle
@@ -872,7 +870,7 @@ theorem Z_le_Q_of_le_Gi (i j k : ℤ) (h : X.Z i ≤ X.Gi j)
       intro z hz
       exact X.mem_Gi_of_between (hZmin hz) (hZmax hz) (by omega) (by omega)
     have hZ2 : IsPGroup 2 ↥(X.Z i) :=
-      (pCoreOf_isPGroup' (X.Gi i)).to_le (X.Z_le_Q i)
+      (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi i)).to_le (X.Z_le_Q i)
     have hleft : Γ.Adj (X.vert k) (X.vert (k - 1)) := by
       have h := X.adj (k - 1)
       rw [show k - 1 + 1 = k by omega] at h
@@ -1074,7 +1072,7 @@ theorem torus_swap_contradiction (X : Setup Γ G) (h0 : 2 ≤ X.n 0) (h1 : 2 ≤
   have hdK : d ∈ Subgroup.centralizer (X.K : Set G) :=
     (Subgroup.centralizer (X.K : Set G)).pow_mem hcK m
   have hdL : d ∈ X.L k := by
-    have hz : IsPGroup 2 (Subgroup.zpowers d) := isPGroup_zpowers_of_pow_two hd2
+    have hz : IsPGroup 2 (Subgroup.zpowers d) := GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hd2
     have hzle : Subgroup.zpowers d ≤ X.Gi k := Subgroup.zpowers_le.mpr hdGk
     exact le_oTwoPrime_of_isPGroup hz hzle (Subgroup.mem_zpowers d)
   obtain ⟨S, K', hSmap, hKmap, hKS, hsup⟩ := X.exists_torusSylow k
@@ -1100,7 +1098,7 @@ theorem torus_swap_contradiction (X : Setup Γ G) (h0 : 2 ≤ X.n 0) (h1 : 2 ≤
     (X.hyp.valency (X.vert k)).1 S K' hKS hsup hK'ne
   have hdKQ : dN ∈ K' ⊔ (X.Q k).subgroupOf (X.L k) := hcent hdcent
   have hQL : X.Q k ≤ X.L k :=
-    le_oTwoPrime_of_isPGroup (pCoreOf_isPGroup' (X.Gi k))
+    le_oTwoPrime_of_isPGroup (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi k))
       (CFSG.LieType.BorelTits.pCoreOf_le 2 (X.Gi k))
   have hdKQ' : d ∈ (X.K ⊓ X.L k) ⊔ X.Q k := by
     have h := Subgroup.mem_map_of_mem (X.L k).subtype hdKQ
@@ -1394,7 +1392,7 @@ theorem edgeSylow_transitive (i : ℤ) :
       have hn' : (s : G) ^ 2 ^ n = 1 := by
         have := congrArg (fun z : ↥S => (z : G)) hn
         simpa using this
-      have h2 : IsPGroup 2 (Subgroup.zpowers (s : G)) := isPGroup_zpowers_of_pow_two hn'
+      have h2 : IsPGroup 2 (Subgroup.zpowers (s : G)) := GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hn'
       have hzle : Subgroup.zpowers (s : G) ≤ X.Gi (i + 1) :=
         Subgroup.zpowers_le.mpr (hSle s.2)
       have hPleX : Subgroup.zpowers (s : G) ≤ MulAction.stabilizer G x :=
@@ -1519,7 +1517,7 @@ theorem Q_le_edgeSylow (i : ℤ) : X.Q (i + 1) ≤ X.edgeSylow i := by
   have hle := hN.pCoreOf_subgroupOf_le_sylow S
   intro q hq
   have hqL : q ∈ X.L (i + 1) :=
-    le_oTwoPrime_of_isPGroup (pCoreOf_isPGroup' (X.Gi (i + 1)))
+    le_oTwoPrime_of_isPGroup (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi (i + 1)))
       (CFSG.LieType.BorelTits.pCoreOf_le 2 (X.Gi (i + 1))) hq
   have hq' : (⟨q, hqL⟩ : X.L (i + 1)) ∈ (X.Q (i + 1)).subgroupOf (X.L (i + 1)) := by
     rw [Subgroup.mem_subgroupOf]
@@ -1531,3 +1529,40 @@ theorem Q_le_edgeSylow (i : ℤ) : X.Q (i + 1) ≤ X.edgeSylow i := by
 end Setup
 
 end CFSG.Quasithin.St84
+
+end
+
+namespace CFSG.Quasithin.St84.Setup
+open SimpleGraph
+open scoped Pointwise commutatorElement
+variable {V : Type} {G : Type} [Group G] [MulAction G V] {Γ : SimpleGraph V}
+
+public theorem Q_one_le_S (X : Setup Γ G) : X.Q 1 ≤ X.S := by
+  rw [← X.edgeSylow_zero]
+  exact X.Q_le_edgeSylow 0
+
+end CFSG.Quasithin.St84.Setup
+
+namespace CFSG.Quasithin.St84.Setup
+open SimpleGraph
+open CFSG.Open
+open scoped Pointwise commutatorElement
+variable {V : Type*} {G : Type} [Group G] [MulAction G V] {Γ : SimpleGraph V}
+
+public theorem pCoreOf_L_eq (X : Setup Γ G) (i : ℤ) : pCoreOf 2 (X.L i) = X.Q i :=
+  (X.hyp.isLocL2_oTwoPrime (X.vert i)).pCoreOf_eq
+
+end CFSG.Quasithin.St84.Setup
+
+namespace CFSG.Quasithin.St84.Setup
+open SimpleGraph
+open CFSG.Open
+open CFSG.QuasithinUnique
+open scoped Pointwise commutatorElement
+variable {V : Type} {G : Type} [Group G] [MulAction G V] {Γ : SimpleGraph V}
+
+public theorem isSylowTwoOf_S_Gi_zero (Y : Setup Γ G) : IsSylowTwoOf Y.S (Y.Gi 0) := by
+  simpa [Setup.S, Setup.edgeSylow] using
+    isSylowTwoOf_of_edgeStab Y.hyp (Y.adj 0) (Y.isSylowTwoOf_edgeSylow 0)
+
+end CFSG.Quasithin.St84.Setup

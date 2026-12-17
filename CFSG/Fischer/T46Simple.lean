@@ -1,7 +1,9 @@
 module
 
 public import CFSG.Fischer.T46
-public import CFSG.Fischer.T46SimpleCert
+import Certificates.Kernel.Misc.T46Bridge
+public import Certificates.Data.CFSGNative.F4.T46Simple
+public meta import Certificates.Data.CFSGNative.F4.T46Simple
 
 public section
 
@@ -28,34 +30,34 @@ structure T46SimpleFacts : Prop where
   cover : ∀ p < 693, p = 0 ∨ t46InTree t46Trees[1]! p = true ∨ t46InTree t46SubTree p = true
 
 theorem t46SimpleFacts : T46SimpleFacts := by
-  have h := t46_simple_certificate
+  have h := KD.Misc.T46.t46Simple
   unfold t46SimpleCertificate at h
   simp only [Bool.and_eq_true, beq_iff_eq, Bool.not_eq_true'] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩, h10⟩, h11⟩, h12⟩, h13⟩ := h
   refine ⟨h1, fun k hk => ?_, h3, h4, h5, h6, h7, h8, h9, fun k hk => ?_, h11, h12, fun p hp => ?_⟩
-  · exact beq_iff_eq.1 ((allIn_eq_true.1 h2) k (Nat.zero_le _) hk)
-  · exact (allIn_eq_true.1 h10) k (Nat.zero_le _) hk
-  · have := (allIn_eq_true.1 h13) p (Nat.zero_le _) hp
+  · exact beq_iff_eq.1 ((KS.PK.mth_allIn_iff.1 h2) k (Nat.zero_le _) hk)
+  · exact (KS.PK.mth_allIn_iff.1 h10) k (Nat.zero_le _) hk
+  · have := (KS.PK.mth_allIn_iff.1 h13) p (Nat.zero_le _) hp
     simpa only [Bool.or_eq_true, beq_iff_eq, or_assoc] using this
 
 theorem t46_perm_eq_of_tblEq {P Q : Table} {g h : Equiv.Perm (Fin 693)} (hg : Rep 693 P g)
     (hh : Rep 693 Q h) (e : t46TblEq P Q = true) : g = h := by
   ext i
-  have := (allIn_eq_true.1 e) i.val (Nat.zero_le _) i.isLt
+  have := (KS.PK.mth_allIn_iff.1 e) i.val (Nat.zero_le _) i.isLt
   rw [beq_iff_eq, hg _ i.isLt, hh _ i.isLt, idx_of_lt _ i.isLt, idx_of_lt _ i.isLt] at this
   exact this
 
 theorem t46_eq_one_of_fixAll {P : Table} {g : Equiv.Perm (Fin 693)} (hg : Rep 693 P g)
     (h : t46FixAll P = true) : g = 1 := by
   ext i
-  have := (allIn_eq_true.1 h) i.val (Nat.zero_le _) i.isLt
+  have := (KS.PK.mth_allIn_iff.1 h) i.val (Nat.zero_le _) i.isLt
   rw [beq_iff_eq, hg _ i.isLt, idx_of_lt _ i.isLt] at this
   exact this
 
 theorem t46_ne_one_of_fixAll {P : Table} {g : Equiv.Perm (Fin 693)} (hg : Rep 693 P g)
     (h : t46FixAll P = false) : g ≠ 1 := by
   rintro rfl
-  have : t46FixAll P = true := allIn_eq_true.2 fun i _ hi => by rw [beq_iff_eq, hg i hi, idx_one]
+  have : t46FixAll P = true := KS.PK.mth_allIn_iff.2 fun i _ hi => by rw [beq_iff_eq, hg i hi, idx_one]
   rw [h] at this
   exact Bool.false_ne_true this
 
@@ -470,3 +472,23 @@ theorem isSimpleGroup_T46 :
   · rw [orderOf_t46xE_t46yE, card_stabilizer_T46_zero]; norm_num
 
 end CFSG.Fischer
+
+end
+
+namespace CFSG.EvenSporadicStandard.Co3Std.CentT
+open Subgroup
+open CFSG.Fischer
+
+public theorem center_T46_eq_bot_of_simple : center T46 = ⊥ := by
+  have := isSimpleGroup_T46
+  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center T46) with h | h
+  · exact h
+  · exfalso
+    have hc : ∀ a b : T46, a * b = b * a := fun a b =>
+      (Subgroup.mem_center_iff.1 (h ▸ Subgroup.mem_top a) b).symm
+    have : IsMulCommutative T46 := ⟨⟨hc⟩⟩
+    have hp := (Group.is_simple_iff_prime_card (α := T46)).1 isSimpleGroup_T46
+    rw [card_T46] at hp
+    exact absurd hp (by norm_num)
+
+end CFSG.EvenSporadicStandard.Co3Std.CentT

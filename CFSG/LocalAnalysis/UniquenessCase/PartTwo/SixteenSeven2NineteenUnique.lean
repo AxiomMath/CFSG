@@ -12,50 +12,6 @@ open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-private theorem s16c167_n19_mkTil_bot_injective {V : Subgroup G} (hV : IsElemAbelian 2 V) :
-    Function.Injective (mkTil (⊥ : Subgroup G) V hV) := by
-  intro x y hxy
-  exact IntMod.val_injective
-    (mul_inv_eq_one.1 (Subgroup.mem_bot.1 ((mkTil_eq_iff ⊥ V hV x y).1 hxy)))
-
-omit [Finite G] in
-private theorem s16c167_n19_imgTil_inj {V U U' : Subgroup G} (hV : IsElemAbelian 2 V)
-    (hU : U ≤ V) (hU' : U' ≤ V) (h : imgTil ⊥ V hV U = imgTil ⊥ V hV U') : U = U' := by
-  have hmkTil_inj : Function.Injective (mkTil (⊥ : Subgroup G) V hV) :=
-    s16c167_n19_mkTil_bot_injective hV
-  have hmain : (intSub V hV U).map (mkTil (⊥ : Subgroup G) V hV) =
-      (intSub V hV U').map (mkTil (⊥ : Subgroup G) V hV) := h
-  have h1 : intSub V hV U = intSub V hV U' := by
-    have hc := congrArg (Subgroup.comap (mkTil (⊥ : Subgroup G) V hV)) hmain
-    rw [Subgroup.comap_map_eq_self_of_injective hmkTil_inj,
-      Subgroup.comap_map_eq_self_of_injective hmkTil_inj] at hc
-    exact hc
-  have h2 : (U.subgroupOf V).map V.subtype = (U'.subgroupOf V).map V.subtype := by
-    simpa only [intSub] using congrArg (Subgroup.map V.subtype) h1
-  rwa [Subgroup.map_subgroupOf_eq_of_le hU, Subgroup.map_subgroupOf_eq_of_le hU'] at h2
-
-omit [Finite G] in
-private theorem s16c167_n19_conjSubgroup_centralizer_singleton {g u m : G}
-    (hm : m = g * u * g⁻¹) :
-    conjSubgroup (Subgroup.centralizer ({m} : Set G)) g =
-      Subgroup.centralizer ({u} : Set G) := by
-  ext x
-  rw [mem_conjSubgroup_iff, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    have h2 : g * (x * u) * g⁻¹ = g * (u * x) * g⁻¹ := by
-      calc g * (x * u) * g⁻¹ = (g * x * g⁻¹) * (g * u * g⁻¹) := by group
-        _ = (g * u * g⁻¹) * (g * x * g⁻¹) := by rw [← hm]; exact h
-        _ = g * (u * x) * g⁻¹ := by group
-    exact mul_left_cancel (mul_right_cancel h2)
-  · intro h
-    rw [hm]
-    calc (g * x * g⁻¹) * (g * u * g⁻¹) = g * (x * u) * g⁻¹ := by group
-      _ = g * (u * x) * g⁻¹ := by rw [h]
-      _ = (g * u * g⁻¹) * (g * x * g⁻¹) := by group
-
 theorem s16c167_unique_of_tilde (D : Data G) {V : Subgroup G} (hV : IsElemAbelian 2 V)
     (hM : D.M ≤ normalizer (V : Set G)) {g : G} {Δ : Set (Subgroup G)}
     (hΔV : ∀ I ∈ Δ, I ≤ V) {Δt : Set (Subgroup (Vtil (⊥ : Subgroup G) V hV))}
@@ -170,7 +126,7 @@ theorem s16c167_unique_of_tilde (D : Data G) {V : Subgroup G} (hV : IsElemAbelia
     rw [← hfix₁, ← hfix₂, hkey]
   have hinf_eq : V ⊓ Subgroup.centralizer ({m} : Set G) =
       V ⊓ Subgroup.centralizer ({n} : Set G) :=
-    s16c167_n19_imgTil_inj hV inf_le_left inf_le_left hfix_eq
+    s16c167_imgTil_inj hV inf_le_left inf_le_left hfix_eq
   calc conjSubgroup V g ⊓ Subgroup.centralizer ({u} : Set G)
       = conjSubgroup V g ⊓ conjSubgroup (Subgroup.centralizer ({m} : Set G)) g := by
           rw [hCm]

@@ -29,8 +29,6 @@ public import CFSG.Quasithin.Background.B216Quotient
 public import CFSG.Quasithin.Background.B5CompB
 public import CFSG.Quasithin.Background.B69Core
 public import CFSG.Quasithin.Background.C1GNSolvConnect
-public import CFSG.Quasithin.Background.D2
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3OffenderB
 public import CFSG.Quasithin.Background.E3Uniq
@@ -44,7 +42,6 @@ public import CFSG.Quasithin.Background.InternalSecB56B
 public import CFSG.Quasithin.Background.InternalSecFF
 public import CFSG.Quasithin.EmptyFaithful.FLcMLEGrp
 public import CFSG.Quasithin.EmptyFaithful.S14110
-public import CFSG.Quasithin.EmptyFaithful.S14117
 public import CFSG.Quasithin.EmptyFaithful.S1421Defs
 public import CFSG.Quasithin.EmptyFaithful.S151S8C2C
 public import CFSG.Quasithin.EmptyFaithful.S151ZC
@@ -65,9 +62,9 @@ public import CFSG.Sporadic.Schreier.J4SSylow
 public import CFSG.Sporadic.Schreier.M11
 public import CFSG.Sporadic.Schreier.M22
 public import CFSG.StronglyEmbedded.ParityCriterion
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Transvection.Statement
-public import CFSG.Walter.J1
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -145,21 +142,11 @@ theorem dc_word_eq (r x : Γ) (hx : x * x * x = 1) :
   simp only [commutatorElement_def, mul_inv_rev, inv_inv]
   simp only [hxi, mul_assoc, mul_one]
 
-theorem mem_centralizer_single_iff {z g : Γ} :
-    g ∈ Subgroup.centralizer ({z} : Set Γ) ↔ z * g = g * z := by
-  rw [Subgroup.mem_centralizer_iff]; simp
-
 end Words
 
 section Invariance
 
 variable {Γ : Type} [Group Γ]
-
-theorem eq_one_or_eq_of_mem_zpowers {z h : Γ} (hz2 : orderOf z = 2) (hh : h ∈ Subgroup.zpowers z) :
-    h = 1 ∨ h = z := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hh
-  rw [← zpow_mod_orderOf, hz2]
-  rcases Int.emod_two_eq_zero_or_one k with h | h <;> simp [h]
 
 theorem autom_fix_central {S : Subgroup Γ} {z₀ : Γ} (hz2 : orderOf z₀ = 2)
     (hZ : centerOf S = Subgroup.zpowers z₀) (α : MulAut Γ) (hα : S.map α.toMonoidHom = S) :
@@ -181,7 +168,7 @@ theorem autom_fix_central {S : Subgroup Γ} {z₀ : Γ} (hz2 : orderOf z₀ = 2)
     rw [h, orderOf_one] at hz2
     omega
   have hcen : α z₀ ∈ centerOf S := ⟨hS, hc⟩
-  rcases eq_one_or_eq_of_mem_zpowers hz2 (hZ ▸ hcen) with h | h
+  rcases eq_one_or_eq_of_mem_zpowers_two hz2 (hZ ▸ hcen) with h | h
   · exact absurd (α.injective (h.trans (map_one α).symm)) hz1
   · exact h
 
@@ -191,8 +178,8 @@ theorem not_map_le_centralizer {P : Subgroup Γ} {z₀ : Γ} (α : MulAut Γ) (h
   intro hle
   apply h
   intro y hy
-  have h1 := mem_centralizer_single_iff.mp (hle (Subgroup.mem_map_of_mem α.toMonoidHom hy))
-  refine mem_centralizer_single_iff.mpr (α.injective ?_)
+  have h1 := sixK_mem_cent_iff.mp (hle (Subgroup.mem_map_of_mem α.toMonoidHom hy))
+  refine sixK_mem_cent_iff.mpr (α.injective ?_)
   rw [map_mul, map_mul, hαz]
   exact h1
 
@@ -367,14 +354,14 @@ theorem Idx3Wit.sound (C : LatCtx Γ n Lab) {z₀ : Γ} (hz₀ : z₀ ∈ center
       rw [LatCtx.Y, Subgroup.closure_le]
       intro x hx
       rcases List.mem_append.mp hx with hx | hx
-      · exact mem_centralizer_single_iff.mpr (hzc x (C.sg_mem_S x hx))
-      · refine mem_centralizer_single_iff.mpr ((hcomm x).mp (h _ ?_))
+      · exact sixK_mem_cent_iff.mpr (hzc x (C.sg_mem_S x hx))
+      · refine sixK_mem_cent_iff.mpr ((hcomm x).mp (h _ ?_))
         rw [← hgt]
         exact List.mem_map.mpr ⟨x, hx, rfl⟩
     · intro h t ht
       rw [← hgt] at ht
       obtain ⟨g, hg, rfl⟩ := List.mem_map.mp ht
-      exact (hcomm g).mpr (mem_centralizer_single_iff.mp (h (C.gens_mem_Y g hg)))
+      exact (hcomm g).mpr (sixK_mem_cent_iff.mp (h (C.gens_mem_Y g hg)))
 
 namespace LatAux
 

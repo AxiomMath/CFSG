@@ -88,7 +88,7 @@ theorem exists_QFacts_of_eps_one (hGold : Asc76X.GoldschmidtTheoremA) (hGs : IsS
     rintro _ ⟨m, rfl⟩ _ ⟨r, hr, rfl⟩
     exact ⟨m * r * m⁻¹, J2Syl.R_normal m r hr, by simp⟩
   have hQq : IsQ8D8 Q := (isQ8D8_map_iff hf).2 J2Syl.isQ8D8_R
-  have hzQ : z ∈ Q := Subgroup.mem_map_of_mem f J2Syl.z0_mem_R
+  have hzQ : z ∈ Q := Subgroup.mem_map_of_mem f EvenSporadicStandard.HNRecog.GH73.z0_mem_R
   obtain ⟨R', -, -, -, -, -, huniq, -, -, -, -, -, hinv, -, hsqz, -⟩ := hJ.RV
   have hQR' : Q = R' := huniq Q hQS hQn hQq
   obtain ⟨-, ζ, hζQ, hζ1, hcen, hsq⟩ := hQq.facts

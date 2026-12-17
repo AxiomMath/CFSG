@@ -36,7 +36,7 @@ theorem cert : RankCert.RankCertS hsData.n hsB (slpTabsA hsTa hsTb hsProg) hsQp 
     rwa [e] at h
   have hz := ZQ.all 0 (by norm_num)
   change CFSG.KC.Ord.andB _ _ = true at hz
-  rw [CFSG.KC.LQT.BW.Pf.andB_eq, Bool.and_eq_true, CFSG.KC.LQT.BW.Pf.lenA_eq] at hz
+  rw [KC.Misc.E6Std.andB_eq', Bool.and_eq_true, CFSG.KC.LQT.BW.Pf.lenA_eq] at hz
   have hp := rankBQ_of_rankBO (d := 3) (zi := 10) (K := 87) (L := 1) (by norm_num) hq he
     (by norm_num) (by norm_num) (Nat.eq_of_beq_eq_true hz.2) (Nat.le_of_ble_eq_true hz.1)
     (fun j hj => P.all j hj)

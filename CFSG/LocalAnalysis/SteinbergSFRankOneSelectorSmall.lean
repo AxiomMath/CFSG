@@ -11,6 +11,10 @@ public import CFSG.LieType.Chevalley.LangFiniteRootCentralizer
 public import CFSG.LocalAnalysis.SteinbergSFSingleCommPrincipalLayersModels
 public import CFSG.Assembly.OrderReductions.LinearOrders
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.GroupTheory.ElemAbelianClosure_3
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -98,10 +102,6 @@ open CFSG.LocalAnalysis.ComponentInitial.LinearFlag (projectiveSL)
 open CFSG.ClassicalGroups.UnitaryFlag (unitaryPSU unitaryPSUEquiv)
 open PrincipalLayers (statedProjEquivProjectiveSL)
 
-theorem isElementaryAbelian_of {D : Type*} [Group D] {E : Subgroup D}
-    (hc : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x) (hs : ∀ x ∈ E, x * x = 1) :
-    CFSG.IsElementaryAbelian 2 E := CFSG.IsElementaryAbelian.two_of_forall_mul_self hc hs
-
 theorem psl_three_five_bounds {D : Type} [Group D]
     (hD : CFSG.Assembly.LowTwoRank.StatedClassicalModel D .PSL 3 5 1) :
     (∀ P : Subgroup D, IsPGroup 2 P → Nat.card P ≤ 32) ∧
@@ -116,7 +116,7 @@ theorem psl_three_five_bounds {D : Type} [Group D]
   · have h := (hb.2.2.2.1 K hK5).2 (P.map η.toMonoidHom) (hP.map _)
     rwa [Subgroup.card_map_of_injective η.injective] at h
   · have h := hb.1 K (by rw [hK5]; decide) (E.map η.toMonoidHom)
-      (isElementaryAbelian_of (by
+      (IsElementaryAbelian.two_of_forall_mul_self (by
         rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
         rw [← map_mul, ← map_mul, hc x hx y hy]) (by
         rintro _ ⟨x, hx, rfl⟩
@@ -137,7 +137,7 @@ theorem psu_three_five_bounds {D : Type} [Group D]
   · have h := (hb.2.2.2.2 K hu).2 (P.map η.toMonoidHom) (hP.map _)
     rwa [Subgroup.card_map_of_injective η.injective] at h
   · have h := hb.2.1 5 1 K hu (by norm_num) (E.map η.toMonoidHom)
-      (isElementaryAbelian_of (by
+      (IsElementaryAbelian.two_of_forall_mul_self (by
         rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
         rw [← map_mul, ← map_mul, hc x hx y hy]) (by
         rintro _ ⟨x, hx, rfl⟩
@@ -182,7 +182,7 @@ theorem G2_three_card {D : Type} [Group D] (hD : LieModel D .G2 0 3 1) :
 
 theorem exists_orderOf_four_of_G2_three {D : Type} [Group D] (hD : LieModel D .G2 0 3 1) :
     ∃ x : D, orderOf x = 4 := by
-  obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := CFSG.GH74.chevalleyExceptionalModel_of_lieModel (by decide) hD
+  obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hD
   have hK3 : Nat.card K = 3 := by simpa using hK
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have : CharP K 3 := by
@@ -212,30 +212,6 @@ section M12
 
 open CFSG.ComponentClassification.M12Cover CFSG.ComponentClassification.OuterAutomorphisms
 open scoped commutatorElement
-
-theorem center_eq_bot_of_simple {S : Type*} [Group S] [IsSimpleGroup S]
-    (hnab : ∃ a b : S, a * b ≠ b * a) : Subgroup.center S = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center S) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    exact hab ((Subgroup.mem_center_iff.1 (h ▸ Subgroup.mem_top a)) b).symm
-
-theorem commutator_self_of_simple {D : Type*} [Group D] {S : Subgroup D} [IsSimpleGroup S]
-    (hnab : ∃ a b : S, a * b ≠ b * a) : ⁅S, S⁆ = S := by
-  have h1 : commutator S = ⊤ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator S) with h | h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hnab
-      have hc : ⁅a, b⁆ ∈ commutator S :=
-        Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-      rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hc
-      exact hab hc
-    · exact h
-  calc ⁅S, S⁆ = (⁅(⊤ : Subgroup S), (⊤ : Subgroup S)⁆ : Subgroup S).map S.subtype := by
-        rw [Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-    _ = S := by
-        rw [← _root_.commutator_def, h1, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
 
 theorem false_of_m12_outer
     {D : Type} [Group D] (hD : NativeSporadic.IsSporadic D .M12) {α : MulAut D}
@@ -317,7 +293,7 @@ theorem card_le_of_m12_inner {D : Type} [Group D] [Finite D]
     {V : Subgroup D} (hV : IsPGroup 2 V) (hαV : V.map α.toMonoidHom ≤ V)
     (hCV : V ⊓ fixedSubgroup α ≤ S) : Nat.card V ≤ 32 := by
   obtain ⟨x, rfl⟩ := hin
-  have hcen := center_eq_bot_of_simple hnab
+  have hcen := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab
   have hx2 : x ^ 2 = 1 := by
     have h1 : MulAut.conj (x ^ 2) = 1 := by rw [map_pow, ← hα, pow_orderOf_eq_one]
     have h2 : x ^ 2 ∈ Subgroup.center D := by
@@ -419,10 +395,10 @@ theorem false_of_small_survivor
       omega
     · rcases hbig' with h64 | ⟨hc, hs, h16'⟩
       · by_cases hin : α ∈ (MulAut.conj : D →* MulAut D).range
-        · have := card_le_of_m12_inner h hnab hα hin hSα (center_eq_bot_of_simple hSnab) hV hαV
+        · have := card_le_of_m12_inner h hnab hα hin hSα (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hSnab) hV hαV
             hCV
           omega
-        · exact false_of_m12_outer h hα hin hSα (commutator_self_of_simple hSnab)
+        · exact false_of_m12_outer h hα hin hSα (commutator_eq_of_simple hSnab)
             (by rw [hScard]; norm_num) hr
       · have h8 := CFSG.GH74.GLS.C3.Layer1.Bk.M12.m12_rank_le_three h V
           (fun a ha => ⟨hs a ha, fun b hb => hc a ha b hb⟩)

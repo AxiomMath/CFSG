@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.Bg.Pu5.BalBL
 public import CFSG.GH74.GLS.Balance.Bender.Final
 import CFSG.ClassicalInvolution.SolvableCase.SL2Three
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -17,25 +19,12 @@ section Rank
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem one_le_pRank_of_involution {Λ : Subgroup G} {y : G} (hy : y ∈ Λ) (hy2 : orderOf y = 2) :
-    1 ≤ pRank 2 ↥Λ := by
-  have hysq : y * y = 1 := mul_self_eq_one_of_orderOf_eq_two hy2
-  have hcl : Subgroup.closure ({y, y} : Set G) = Subgroup.zpowers y := by
-    simp [Subgroup.zpowers_eq_closure]
-  have hEel := isElemAbelian_closure_pair hysq hysq (rfl : y * y = y * y)
-  have hcard : Nat.card ↥(Subgroup.closure ({y, y} : Set G)) = 2 ^ 1 := by
-    rw [hcl, Nat.card_zpowers, hy2]
-    norm_num
-  have hle : Subgroup.closure ({y, y} : Set G) ≤ Λ := (Subgroup.closure_le _).2 (by simp [hy])
-  rw [TwoThin.pRank_two_subgroup_eq_open]
-  exact CFSG.SectionRank.le_pRank one_lt_two hle hEel hcard
-
 theorem pRank_eq_one_of_le {K Λ : Subgroup G} (hΛK : Λ ≤ K) (hK : pRank 2 ↥K = 1) {y : G}
     (hy : y ∈ Λ) (hy2 : orderOf y = 2) : pRank 2 ↥Λ = 1 := by
   have h1 : pRank 2 ↥Λ ≤ pRank 2 ↥K := by
     rw [TwoThin.pRank_two_subgroup_eq_open Λ, TwoThin.pRank_two_subgroup_eq_open K]
     exact CFSG.SectionRank.pRank_mono one_lt_two hΛK
-  exact le_antisymm (hK ▸ h1) (one_le_pRank_of_involution hy hy2)
+  exact le_antisymm (hK ▸ h1) (Generic.BProg.one_le_pRank_of_mem_order_two hy hy2)
 
 end Rank
 
@@ -50,7 +39,7 @@ theorem bal1_nonsolv (hBL : BLS) (hG : IsKProperSimple G) {a b : G} (ha : orderO
     ∃ y ∈ K, orderOf y = 2 ∧ y ∈ centralizer ({b} : Set G) ∧
       ∀ L : Subgroup G, IsRigidRankOneComp b L → y ∈ cSec L := by
   obtain ⟨L', hL'⟩ := hL'
-  have hKC : IsPCompIn 2 (centralizer ({a} : Set G)) K := rr_pcomp hK
+  have hKC : IsPCompIn 2 (centralizer ({a} : Set G)) K := IVK.Lifted.rigid_isPCompIn hK
   set X : Subgroup G := K ⊓ centralizer ({b} : Set G) with hX
   have hL'2 : TwoComponents.IsTwoComponent L' := (CatalogueBAlternating.pComponent_two_iff L').mp hL'
   obtain ⟨Λz, hΛz, hΛzmap⟩ := OddKernelTwoComponents.exists_lift (fixedRestrict K hbN)
@@ -65,10 +54,10 @@ theorem bal1_nonsolv (hBL : BLS) (hG : IsKProperSimple G) {a b : G} (ha : orderO
     have hXW : X ≤ W := le_inf ((inf_le_left : X ≤ K).trans hKC.1) inf_le_right
     refine TwoThin.isPCompIn_two_iff.mpr ⟨hΛX.trans hXW, ?_⟩
     have hKsub : (K.subgroupOf (centralizer ({a} : Set G))).IsSubnormal :=
-      Components.mathlib_subnormal_of_chain (TwoThin.isPCompIn_two_iff.mp hKC).2.1
+      Open.IsSubnormal.mathlib (TwoThin.isPCompIn_two_iff.mp hKC).2.1
         Subgroup.IsSubnormal.top
     have hsubW : (X.subgroupOf W).IsSubnormal := by
-      have h1 := TwoThin.isSubnormal_inf_subgroupOf hKsub (inf_le_left : W ≤ centralizer ({a} : Set G))
+      have h1 := isSubnormal_inf_subgroupOf hKsub (inf_le_left : W ≤ centralizer ({a} : Set G))
       have h2 : X.subgroupOf W = K.subgroupOf W := by
         ext c
         simp only [Subgroup.mem_subgroupOf, Subgroup.mem_inf, hX]
@@ -142,7 +131,7 @@ theorem exists_solvTwoComp_of_fixed_comp {G : Type} [Group G] [Finite G] {x y : 
   have hrjodd : Odd (Nat.card (r.comp j).ker) := Balance.odd_card_ker_comp j r hjsurj hjker hrodd
   have hqker : Odd (Nat.card q.ker) := by
     rw [hq, QuotientGroup.ker_mk']
-    exact TwoThin.odd_card_pPrimeCore _
+    exact EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore _
   have hψodd : Odd (Nat.card ψ.ker) :=
     Balance.odd_card_ker_comp (r.comp j) q (hrsurj.comp hjsurj) hrjodd hqker
   have hψker : ∀ u : ↥U, ψ u = 1 → ((u : ↥C') : ↥C') ∈ pPrimeCore 2 ↥C' := by
@@ -218,7 +207,7 @@ theorem bal1_solv (h44 : II4_44) (hG : IsKProperSimple G) {a b : G} (ha : orderO
     ∃ y ∈ K, orderOf y = 2 ∧ y ∈ centralizer ({b} : Set G) ∧
       ∀ L : Subgroup G, IsRigidRankOneComp b L → y ∈ cSec L := by
   have hxy : Commute a b := (Subgroup.mem_centralizer_singleton_iff.mp hab).symm
-  have hKC : IsPCompIn 2 (centralizer ({a} : Set G)) K := rr_pcomp hK
+  have hKC : IsPCompIn 2 (centralizer ({a} : Set G)) K := IVK.Lifted.rigid_isPCompIn hK
   obtain ⟨V, v, hV, hvV, hv2, hvK⟩ := exists_solvTwoComp_of_fixed_comp hxy hKC hb hbN hsolv
   have ha' : orderOf (Balance.xC hxy) = 2 := by
     rw [Balance.xC, Subgroup.orderOf_mk]
@@ -231,7 +220,7 @@ theorem bal1_solv (h44 : II4_44) (hG : IsKProperSimple G) {a b : G} (ha : orderO
   refine ⟨(v : G), hvK, hv2', v.2, fun R hR => ?_⟩
   rcases Balance.solvableL2PrimeBalance_proved ↥(centralizer ({b} : Set G)) (Balance.xC hxy) ha' V hV
     with h1 | ⟨L', hL', -, hRL'⟩
-  · exact O22_le_cSec (rr_pcomp hR) ⟨v, h1 hvres, rfl⟩
+  · exact O22_le_cSec (IVK.Lifted.rigid_isPCompIn hR) ⟨v, h1 hvres, rfl⟩
   · have hM : IsPCompIn 2 (centralizer ({b} : Set G)) (L'.map (centralizer ({b} : Set G)).subtype) := by
       refine ⟨Subgroup.map_subtype_le _, ?_⟩
       have e : (L'.map (centralizer ({b} : Set G)).subtype).subgroupOf (centralizer ({b} : Set G)) =
@@ -242,7 +231,7 @@ theorem bal1_solv (h44 : II4_44) (hG : IsKProperSimple G) {a b : G} (ha : orderO
     by_cases hMR : L'.map (centralizer ({b} : Set G)).subtype = R
     · rw [hMR] at hvM
       exact rr_inv_mem_cSec h44 hG hR hvM hv2'
-    · exact le_cSec_of_ne hM (rr_pcomp hR) hMR hvM
+    · exact le_cSec_of_ne hM (IVK.Lifted.rigid_isPCompIn hR) hMR hvM
 
 end SolvCase
 

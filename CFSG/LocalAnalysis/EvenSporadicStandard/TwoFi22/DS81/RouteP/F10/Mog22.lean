@@ -110,7 +110,7 @@ theorem exists_conj_of_aut_duad
       ((X.π n : ↥AutPerm) : Equiv.Perm (Fin 24)) j = j)
     (γ : ↥B ≃* ↥B) :
     ∃ c : N, X.π c ∈ duadStabPlus i j ∧ ∀ b : ↥B, ((γ b : ↥B) : N) = c * (b : N) * c⁻¹ := by
-  obtain ⟨τ, hτ, hτ0, hτ1⟩ := CFSG.Monster.B.TwoA.autPerm_maps_two i j hij
+  obtain ⟨τ, hτ, hτ0, hτ1⟩ := Monster.Schur.autPerm_maps_two' i j hij
   let t : ↥AutPerm := ⟨τ, hτ⟩
   have hB' : ∀ n, n ∈ B ↔ (X.twist t).π n ∈ K22 := fun n =>
     (hB n).trans (conj_mem_K22_iff hτ0 hτ1 (X.π n)).symm

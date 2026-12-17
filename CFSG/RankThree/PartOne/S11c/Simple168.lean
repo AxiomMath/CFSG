@@ -1,44 +1,15 @@
 module
 
 public import CFSG.RankThree.PartOne.S11c.SporadicPlaneKit
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
 
 public section
 
 namespace CFSG.RankThree.PartOne
 
 open Subgroup CFSG
-
-theorem mem_normalizer_of_forall_conj_mem {G : Type*} [Group G] [Finite G] {S : Subgroup G}
-    {d : G} (h : ∀ s ∈ S, d * s * d⁻¹ ∈ S) : d ∈ Subgroup.normalizer (S : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro g
-  refine ⟨h g, fun hg => ?_⟩
-  have hle : S.map (MulAut.conj d).toMonoidHom ≤ S := by
-    rintro _ ⟨u, hu, rfl⟩
-    exact h u hu
-  have heq : S.map (MulAut.conj d).toMonoidHom = S :=
-    Subgroup.eq_of_le_of_card_ge hle
-      (Subgroup.card_map_of_injective (f := (MulAut.conj d).toMonoidHom)
-        (MulAut.conj d).injective).ge
-  rw [← heq] at hg
-  obtain ⟨u, hu, hux⟩ := hg
-  have : u = g := by
-    simpa [MulAut.conj_apply] using hux
-  rwa [← this]
-
-theorem simple168_no_index_three {D : Type*} [Group D] [Finite D] [IsSimpleGroup D]
-    (hcard : Nat.card D = 168) (S : Subgroup D) (hS : S.index = 3) : False := by
-  have hfin : S.FiniteIndex := ⟨by omega⟩
-  have hnorm : S.normalCore.Normal := inferInstance
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal S.normalCore with h | h
-  · have hdvd := S.index_normalCore_dvd_factorial_index
-    rw [h, Subgroup.index_bot, hcard, hS] at hdvd
-    norm_num [Nat.factorial] at hdvd
-  · have : S = ⊤ := by
-      rw [eq_top_iff, ← h]
-      exact S.normalCore_le
-    rw [this, Subgroup.index_top] at hS
-    omega
 
 theorem simple168_no_normalized_two_subgroup {D : Type*} [Group D] [Finite D] [IsSimpleGroup D]
     (hcard : Nat.card D = 168) (S : Subgroup D) (hS2 : IsPGroup 2 S) (hS8 : 8 ≤ Nat.card S)
@@ -49,7 +20,7 @@ theorem simple168_no_normalized_two_subgroup {D : Type*} [Group D] [Finite D] [I
     omega
   set N : Subgroup D := Subgroup.normalizer (S : Set D) with hN
   have hSN : S ≤ N := Subgroup.le_normalizer
-  have hdN : d ∈ N := mem_normalizer_of_forall_conj_mem hdS
+  have hdN : d ∈ N := mem_normalizer_of_forall hdS
   have h8 : 8 ∣ Nat.card N := hS8' ▸ Subgroup.card_dvd_of_le hSN
   have h7 : 7 ∣ Nat.card N := by
     have h1 : Nat.card (Subgroup.zpowers d) ∣ Nat.card N :=
@@ -94,7 +65,7 @@ theorem seven_record_no_move {M : Type*} [Group M] [Finite M] {R C : Subgroup M}
     (h8 : 8 ≤ Nat.card R2) : False := by
   classical
   set D : Subgroup M := ⁅C, C⁆ with hD
-  have hDC : D ≤ C := commutator_self_le C
+  have hDC : D ≤ C := Subgroup.commutator_le_self C
   have hCx : ∀ c ∈ C, c * x = x * c := fun c hc => by
     rw [hC] at hc
     exact Subgroup.mem_centralizer_singleton_iff.mp hc.1
@@ -119,7 +90,7 @@ theorem seven_record_no_move {M : Type*} [Group M] [Finite M] {R C : Subgroup M}
       rw [Subgroup.mem_center_iff]
       intro g
       exact Subtype.ext (hCx g (hDC g.2))
-    rw [center_eq_bot_of_simple hnab, Subgroup.mem_bot] at hz
+    rw [HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnab, Subgroup.mem_bot] at hz
     have : x = 1 := congrArg Subtype.val hz
     rw [this, orderOf_one] at hxord
     omega

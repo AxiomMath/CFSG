@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotThreeShortOrient
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
 
 public section
 
@@ -95,7 +97,7 @@ theorem range_le_centralizer_longRootSp2_two_of_field {F : Type} [Field F] [Fini
   have hS : (twistedSubfield ι ω).map ψ = j.range := by
     rw [hjdef, MonoidHom.range_comp, MonoidHom.range_comp]
     rfl
-  have := LinearPilot.isSimpleGroup_specialLinearGroup_two (K := K) hK
+  have := LocalAnalysis.EvenBN.Common.sl2_isSimpleGroup_of_charTwo (k := K) hK
   have := CFSG.ClassicalModels.specialLinear_isPerfect_two_of_four_le_card K hK
   have hSt : j.range ≤ centralizer ({g⁻¹ * t * g} : Set G) := by
     rintro _ ⟨s, rfl⟩
@@ -125,7 +127,7 @@ theorem range_le_centralizer_longRootSp2_two_of_field {F : Type} [Field F] [Fini
   have hzS : z ∈ j.range := ⟨upperUnit 1, by
     rw [hj, map_upperUnit, map_one, upperUnit_mul_comm, mul_inv_cancel_right, hz]⟩
   have hcore := le_centralizer_of_conj_eq_mul_three_short_zero_two hset.standardSetting hOut hK e
-    htC ht hg hφ' hφ'r hφ'z (LinearPilot.commutator_range_eq_self_of_isPerfect j)
+    htC ht hg hφ' hφ'r hφ'z (range_perfect j)
     (LinearPilot.eq_bot_or_eq_top_of_normal_range j) hSt hSY hzS
   rw [MonoidHom.range_eq_map, ← LinearPilot.sup_twistedSubfield_eq_top_of_trace_one ι hK hFK hσι hω,
     Subgroup.map_sup]
@@ -188,7 +190,7 @@ theorem range_le_centralizer_longRootSp2_two_of_swap (hset : SeitzSetting G L)
       exact hjmem p hp
     · rintro ⟨s, rfl⟩
       exact ⟨_, (θ s).2, rfl⟩
-  have := LinearPilot.isSimpleGroup_specialLinearGroup_two (K := K) hK
+  have := LocalAnalysis.EvenBN.Common.sl2_isSimpleGroup_of_charTwo (k := K) hK
   have := CFSG.ClassicalModels.specialLinear_isPerfect_two_of_four_le_card K hK
   have hfixed : ∀ p ∈ twistedDiagSL2 K, (t * z) * ψ p * (t * z)⁻¹ = ψ p := by
     intro p hp
@@ -212,7 +214,7 @@ theorem range_le_centralizer_longRootSp2_two_of_swap (hset : SeitzSetting G L)
     exact h1.trans (hψ.trans (pieceCore_zero_le_centralizer_inf e))
   have hzS : z ∈ j.range := hz ▸ hjmem u LinearPilot.upperUnit_one_pair_mem_twistedDiagSL2
   have hcore := le_centralizer_of_conj_eq_mul_three_short_zero_two hset.standardSetting hOut hK e
-    htC ht hg hφ' hφ'r hφ'z (LinearPilot.commutator_range_eq_self_of_isPerfect j)
+    htC ht hg hφ' hφ'r hφ'z (range_perfect j)
     (LinearPilot.eq_bot_or_eq_top_of_normal_range j) hSt hSY hzS
   rw [MonoidHom.range_eq_map, ← LinearPilot.diag_sup_twistedDiag_eq_top hK, Subgroup.map_sup]
   refine sup_le ?_ ?_

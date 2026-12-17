@@ -1,32 +1,15 @@
 module
 
 public import CFSG.RankThree.PartTwo.KFacts.K72FixL2
+import CFSG.Mathlib.LinearAlgebra.Matrix.ProjectiveSpecialLinearGroup
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec8.Item8KFacts3D4
 
 open CFSG.RankThree.PartTwo.KFacts
-
-theorem exists_involution_psl2 (F : Type*) [Field F] :
-    ∃ x : Matrix.ProjectiveSpecialLinearGroup (Fin 2) F, x ≠ 1 ∧ x ^ 2 = 1 := by
-  have hdet : (!![0, 1; -1, 0] : Matrix (Fin 2) (Fin 2) F).det = 1 := by
-    rw [Matrix.det_fin_two_of]
-    ring
-  let w : Matrix.SpecialLinearGroup (Fin 2) F := ⟨!![0, 1; -1, 0], hdet⟩
-  refine ⟨QuotientGroup.mk w, ?_, ?_⟩
-  · intro h
-    rw [QuotientGroup.eq_one_iff, Matrix.SpecialLinearGroup.mem_center_iff] at h
-    obtain ⟨r, -, hr⟩ := h
-    have := congrArg (fun M : Matrix (Fin 2) (Fin 2) F => M 0 1) hr
-    simp [w] at this
-  · rw [sq, ← QuotientGroup.mk_mul, QuotientGroup.eq_one_iff,
-      Matrix.SpecialLinearGroup.mem_center_iff]
-    refine ⟨-1, by norm_num, ?_⟩
-    rw [Matrix.SpecialLinearGroup.coe_mul]
-    show _ = !![0, 1; -1, 0] * !![0, 1; -1, 0]
-    ext a b
-    fin_cases a <;> fin_cases b <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
 
 section Restrict
 
@@ -45,20 +28,6 @@ theorem coe_restrictAut_pow_apply (τ : MulAut X) (H : Subgroup X)
     rw [pow_succ, pow_succ, MulAut.mul_apply, MulAut.mul_apply, ih]
     rfl
 
-theorem conj_injective_of_center_eq_bot {M : Type*} [Group M] (hZ : Subgroup.center M = ⊥) :
-    Function.Injective (MulAut.conj : M →* MulAut M) := by
-  rw [injective_iff_map_eq_one]
-  intro u hu
-  have hmem : u ∈ Subgroup.center M := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have h1 : MulAut.conj u g = g := by rw [hu]; rfl
-    rw [MulAut.conj_apply] at h1
-    calc g * u = u * g * u⁻¹ * u := by rw [h1]
-      _ = u * g := by group
-  rw [hZ] at hmem
-  exact Subgroup.mem_bot.mp hmem
-
 theorem exists_fixed_involution_or_eq_conj {F : Type} [Field F] [Finite F] {τ : MulAut X}
     (hτ3 : τ ^ 3 = 1) {H : Subgroup X} (hH : H.map τ.toMonoidHom = H)
     (ψ : H ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 2) F) :
@@ -75,7 +44,7 @@ theorem exists_fixed_involution_or_eq_conj {F : Type} [Field F] [Finite F] {τ :
   · right
     obtain ⟨y, hy⟩ := hin
     have hy3 : y ^ 3 = 1 :=
-      conj_injective_of_center_eq_bot (CFSG.GorensteinWalter.psl2_center_eq_bot F)
+      conj_injective_of_center_bot (CFSG.GorensteinWalter.psl2_center_eq_bot F)
         (by rw [map_pow, hy, hα3, map_one])
     have hrk : restrictAut τ H hH = MulAut.conj (ψ.symm y) := by
       apply (MulAut.congr ψ).injective

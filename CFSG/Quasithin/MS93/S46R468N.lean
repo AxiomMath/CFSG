@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.MS93.S46R468N1
 public import CFSG.Quasithin.MS93.S46R468FFSec
 public import CFSG.Quasithin.MS93.S46R468B3
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -23,9 +25,9 @@ variable {A B : Type u} {C : Type v} [Group A] [Group C] [Group B] {X : GoldAmal
 theorem le_normalizer_ptQ {x : Vtx X} {P K : Subgroup X.Universal} (hK : K ≤ stab X x)
     (hKP : K ≤ Subgroup.normalizer (P : Set X.Universal)) :
     K ≤ Subgroup.normalizer (ptQ X x P : Set X.Universal) :=
-  le_normalizer_of_map_conj_le fun k hk => by
+  AGLEmbedding.le_normalizer_of_forall_map_conj_le fun k hk => by
     rw [← ptQ_smul, MulAction.mem_stabilizer_iff.mp (hK hk),
-      map_conj_eq_of_mem_normalizer (hKP hk)]
+      LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hKP hk)]
 
 end General
 
@@ -114,14 +116,14 @@ theorem BadConf.natural_pencil (h464 : I464) (h465 : I465) (h466a : I466a)
     · rw [← relIndex_ptQ_qv h464 h465 h466a c hγ hγβ hP]
       exact Subgroup.relIndex_le_of_le_right hXT
         (relIndex_ne_zero_of_le_stab c hγ (qv_le_stab_of_adj _ hγβ.symm) _)
-    · rw [← S46.relIndex_sup_of_le_normalizer (hXT.trans hTQ)]
+    · rw [← C5.relIndex_sup_eq_of_le_normalizer (hXT.trans hTQ)]
       have hQγP : Qv (puAmalgam c.pu.le) γ ≤ ptQ _ γ P := qv_le_ptQ c hγ hPZ
       have hle : (Qv (puAmalgam c.pu.le) β ⊓ ptQ _ γ R) ⊔ ptQ _ γ P ≤ X ⊔ ptQ _ γ P :=
         sup_le (hU.trans (sup_le le_sup_left (hQγP.trans le_sup_right))) le_sup_right
       have hfin : (ptQ (puAmalgam c.pu.le) γ P).relIndex (X ⊔ ptQ _ γ P) ≠ 0 :=
         relIndex_ne_zero_of_le_stab c hγ (sup_le (hXT.trans (qv_le_stab_of_adj _ hγβ.symm)) hs) _
       refine le_trans ?_ (Subgroup.relIndex_le_of_le_right hle hfin)
-      rw [S46.relIndex_sup_of_le_normalizer (inf_le_left.trans hTQ), ← Subgroup.inf_relIndex_right]
+      rw [C5.relIndex_sup_eq_of_le_normalizer (inf_le_left.trans hTQ), ← Subgroup.inf_relIndex_right]
       have he : ptQ (puAmalgam c.pu.le) γ P ⊓ (Qv _ β ⊓ ptQ _ γ R) = Qv _ γ :=
         le_antisymm (le_trans (le_inf inf_le_left (inf_le_right.trans inf_le_right))
           (ptQ_inf_ptQ_le_qv h464 h465 c hγ hγβ hP hR hPR))

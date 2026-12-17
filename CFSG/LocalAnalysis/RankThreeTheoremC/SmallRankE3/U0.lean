@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.RankThreeUC.CoreWitness
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15SigmaA
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank627Defs
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -28,7 +30,7 @@ theorem fullCoreLocal_of_theoremD1_pair (hS : Setting G) (hD1 : TheoremD1 G) {p 
   let φ : MulAut G := MulAut.conj g
   have hQ : (Q : Subgroup G) = (P : Subgroup G).map φ.toMonoidHom := by
     rw [← hg]
-    exact sylow_conjugate_eq_map q P g
+    exact sylow_smul_subgroup_eq q P g
   have hN₁ : rankThreeIsMaxTwoLocal (N.map φ.symm.toMonoidHom) :=
     rankThreeIsMaxTwoLocal_map hN.1 φ.symm
   have hQN : (Q : Subgroup G) ≤ N := (sylow_le_of_isCoreMaxLocal hS hp hN).1

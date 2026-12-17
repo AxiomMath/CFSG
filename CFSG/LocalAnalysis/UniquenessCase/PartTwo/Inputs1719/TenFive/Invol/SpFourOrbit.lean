@@ -22,12 +22,6 @@ open CFSG.LocalAnalysis.ComponentInitial.SymplecticSixCover (leviSp_mul_upperUni
 variable {K : Type} [Field K]
 variable {p : ℕ}
 
-private theorem tau_zero :
-    tau (C := (0 : Matrix (Fin 2) (Fin 2) K)) transpose_zero = 1 := by
-  apply CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeyl.statedSp_ext
-  rw [coe_tau, fromBlocks_one]
-  rfl
-
 private theorem inv_tau {C : Matrix (Fin 2) (Fin 2) K} (hC : Cᵀ = C) :
     (tau hC)⁻¹ = tau (C := -C) (by rw [transpose_neg, hC]) := by
   refine inv_eq_of_mul_eq_one_right ?_

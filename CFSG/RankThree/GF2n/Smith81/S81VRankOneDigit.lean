@@ -80,7 +80,7 @@ theorem Exp.X_digit (X : D.Exp f) {B' : Finset (Fin f)}
         · exact hB (by simp [h0])
       rw [hz, smul_zero]
     · rw [smul_zero]
-  have hne : (∅ : Finset (Fin f)) ≠ {r} := (Finset.singleton_ne_empty r).symm
+  have hne : (∅ : Finset (Fin f)) ≠ {r} := (Finset.singleton_nonempty r).ne_empty.symm
   have hdisj : Disjoint ({r} : Finset (Fin f)) (B'.erase r) := by simp
   have hU : ({r} : Finset (Fin f)) ∪ B'.erase r = B' := by
     rw [← Finset.insert_eq, Finset.insert_erase hr]

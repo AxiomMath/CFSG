@@ -3,6 +3,8 @@ module
 public import CFSG.SignalizerFunctorTheorem.McBride.Functor.Transfer
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.HypA
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec6.L64.Central.Monolith
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.QuotientGroup.Defs_2
 
 public section
 
@@ -70,7 +72,7 @@ theorem commute_of_commute_component [Finite Γ] [Z.Normal] (h : Setup p A W Z T
     obtain ⟨t, ht, rfl⟩ := hx
     rw [Subgroup.mem_centralizer_singleton_iff]
     have hcb : Commute c b :=
-      comm_of_mem_of_isMulCommutative h.isElemAbelian_map.1 hc hb
+      szb_comm_of_isMulComm h.isElemAbelian_map.1 hc hb
     have htb : Commute t b := (hbJ t ht).symm
     exact ((hcb.mul_left htb).mul_left hcb.inv_left).eq
   intro x hx
@@ -138,7 +140,7 @@ theorem sq_le_card_inf_centralizer [Finite Γ] (h : Setup p A W Z T) :
   push Not at hlt
   have : Fact p.Prime := ⟨h.prime⟩
   have hAp : IsPGroup p A :=
-    CFSG.SignalizerFunctor.Helpers.elementary_abelian_isPGroup p A h.isElemAbelian
+    RankThreeCoreUniqueness.Helpers.elementary_isPGroup p A h.isElemAbelian
   obtain ⟨k, hk⟩ := hAp.exists_card_eq
   have hdvd : Nat.card (A ⊓ Subgroup.centralizer (Z : Set Γ) : Subgroup Γ) ∣ p ^ k :=
     hk ▸ Subgroup.card_dvd_of_le inf_le_left
@@ -165,7 +167,7 @@ theorem sq_le_card_inf_centralizer [Finite Γ] (h : Setup p A W Z T) :
     intro b hb hb0
     have hinv : A ≤
         Subgroup.normalizer ((Z ⊓ Subgroup.centralizer {b} : Subgroup Γ) : Set Γ) := by
-      refine le_normalizer_of_conj_mem fun a ha x hx =>
+      refine le_normalizer_of_forall_conj fun a ha x hx =>
         Subgroup.mem_inf.mpr ⟨h.conj_mem_Z ha hx.1, ?_⟩
       rw [Subgroup.mem_centralizer_singleton_iff]
       have hab : Commute a b := h.comm ha hb

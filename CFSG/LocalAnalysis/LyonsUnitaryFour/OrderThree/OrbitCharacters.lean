@@ -89,11 +89,6 @@ theorem conjugateCharacter_one_fun (S : Subgroup G) (m : G)
   rw [conjugateCharacter_apply hm]
   rfl
 
-theorem blocksIrr_conj {S : Type} [Group S] {θ : S → ℂ} (hθ : θ ∈ CFSG.BlocksIrr S) (c x : S) :
-    θ (c * x * c⁻¹) = θ x := by
-  obtain ⟨V, _, _, _, ρ, -, rfl⟩ := hθ
-  exact Representation.char_conj ρ x c
-
 @[expose] noncomputable def conjugatePerm {S : Subgroup G} {n : G}
     (hn : n ∈ Subgroup.normalizer (S : Set G)) (P : (S → ℂ) → Prop)
     (hP : ∀ θ, P θ → P (conjugateCharacter S n θ))

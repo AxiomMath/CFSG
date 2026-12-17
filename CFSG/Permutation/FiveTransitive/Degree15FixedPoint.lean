@@ -129,22 +129,22 @@ theorem card_fixedBy_subgroup_perm
     {X : Type} [Fintype X] [DecidableEq X]
     (P : Subgroup (Equiv.Perm X)) (q : P) :
     Fintype.card (MulAction.fixedBy X q) =
-      Fintype.card X - ((q : P) : Equiv.Perm X).support.card := by
+      Fintype.card X - ((q : P) : Equiv.Perm X).supportFinset.card := by
   have hs :
       MulAction.fixedBy X q =
-        {x : X | x ∉ ((q : P) : Equiv.Perm X).support} := by
+        {x : X | x ∉ ((q : P) : Equiv.Perm X).supportFinset} := by
     ext x
     change
       ((q : P) : Equiv.Perm X) x = x ↔
-        x ∉ ((q : P) : Equiv.Perm X).support
-    exact Equiv.Perm.notMem_support.symm
+        x ∉ ((q : P) : Equiv.Perm X).supportFinset
+    exact Equiv.Perm.notMem_supportFinset_iff.symm
   calc
     Fintype.card (MulAction.fixedBy X q) =
         Fintype.card {x : X //
-          x ∉ ((q : P) : Equiv.Perm X).support} :=
+          x ∉ ((q : P) : Equiv.Perm X).supportFinset} :=
       Fintype.card_congr (Set.equivOfEq hs)
     _ = Fintype.card X -
-        ((q : P) : Equiv.Perm X).support.card := by
+        ((q : P) : Equiv.Perm X).supportFinset.card := by
       rw [Fintype.card_subtype_compl, Fintype.card_coe]
 
 private theorem stabilizer_factor_one_eight_or_thirty_impossible
@@ -172,10 +172,10 @@ private theorem stabilizer_factor_one_eight_or_thirty_impossible
     rw [show 360360 = 11 * 32760 by norm_num, Nat.mul_assoc,
       Nat.factorization_mul (by norm_num)
         (Nat.mul_ne_zero (by norm_num) hkne),
-      Finsupp.add_apply, (show Nat.Prime 11 by norm_num).factorization,
+      add_apply, (show Nat.Prime 11 by norm_num).factorization,
       Finsupp.single_eq_same,
       Nat.factorization_mul (by norm_num) hkne,
-      Finsupp.add_apply,
+      add_apply,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num),
       Nat.factorization_eq_zero_of_not_dvd hkNot11]
     norm_num
@@ -198,10 +198,10 @@ private theorem stabilizer_factor_one_eight_or_thirty_impossible
     rw [show 360360 = 13 * 27720 by norm_num, Nat.mul_assoc,
       Nat.factorization_mul (by norm_num)
         (Nat.mul_ne_zero (by norm_num) hkne),
-      Finsupp.add_apply, (show Nat.Prime 13 by norm_num).factorization,
+      add_apply, (show Nat.Prime 13 by norm_num).factorization,
       Finsupp.single_eq_same,
       Nat.factorization_mul (by norm_num) hkne,
-      Finsupp.add_apply,
+      add_apply,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num),
       Nat.factorization_eq_zero_of_not_dvd hkNot13]
     norm_num
@@ -250,10 +250,10 @@ private theorem stabilizer_factor_one_eight_or_thirty_impossible
         norm_num) (by
           rw [hcard, hgorder]
           norm_num)
-    have hgsupport : g.support.card = 11 := by
+    have hgsupport : g.supportFinset.card = 11 := by
       rw [← hgcycle.orderOf, hgorder]
     rw [card_fixedBy_subgroup_perm, hcard]
-    change 15 - g.support.card = 4
+    change 15 - g.supportFinset.card = 4
     rw [hgsupport]
   have hfixed13 (a : A13) :
       Fintype.card (MulAction.fixedBy X (val13 a)) = 2 := by
@@ -268,10 +268,10 @@ private theorem stabilizer_factor_one_eight_or_thirty_impossible
         norm_num) (by
           rw [hcard, hgorder]
           norm_num)
-    have hgsupport : g.support.card = 13 := by
+    have hgsupport : g.supportFinset.card = 13 := by
       rw [← hgcycle.orderOf, hgorder]
     rw [card_fixedBy_subgroup_perm, hcard]
-    change 15 - g.support.card = 2
+    change 15 - g.supportFinset.card = 2
     rw [hgsupport]
   let val : A11 ⊕ A13 → P :=
     Sum.elim val11 val13

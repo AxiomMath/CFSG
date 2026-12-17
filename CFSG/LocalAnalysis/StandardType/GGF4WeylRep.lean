@@ -59,12 +59,6 @@ theorem rho_simple (i : Fin Tag.F4.rank) : rho (simple Tag.F4 i) = (Sm i).toMat 
   first
   | exact rho_entry i a j
 
-theorem coxeterMatrix_F4 : coxeterMatrix (isFiniteType_cartan Tag.F4) = CoxeterMatrix.F₄ := by
-  have hC : GGIntCartan CoxeterMatrix.F₄ (Tag.cartan .F4) := by
-    refine ⟨by decide, fun i j hij => ?_⟩
-    fin_cases i <;> fin_cases j <;> first | exact absurd rfl hij | decide
-  exact coxeterMatrix_eq_of_ggIntCartan (isFiniteType_cartan Tag.F4) hC
-
 theorem exists_mulEquiv {W : Type} [Group W] (cs : CoxeterSystem CoxeterMatrix.F₄ W) :
     ∃ Φ : W ≃* WeylGroup Tag.F4, ∀ i : Fin 4, Φ (cs.simple i) = simple Tag.F4 i := by
   have key : ∀ (M₁ M₂ : CoxeterMatrix (Fin 4)) (_ : M₁ = M₂),
@@ -72,7 +66,7 @@ theorem exists_mulEquiv {W : Type} [Group W] (cs : CoxeterSystem CoxeterMatrix.F
     intro M₁ M₂ h
     subst h
     exact ⟨MulEquiv.refl _, fun _ => rfl⟩
-  obtain ⟨Ψ, hΨ⟩ := key _ _ coxeterMatrix_F4
+  obtain ⟨Ψ, hΨ⟩ := key _ _ OrthF3.ct_od_coxeterMatrix_F4
   refine ⟨cs.mulEquiv.trans Ψ, fun i => ?_⟩
   have h1 : cs.mulEquiv (cs.simple i) = CoxeterMatrix.F₄.simple i :=
     cs.mulEquiv.apply_symm_apply _

@@ -10,7 +10,6 @@ public import CFSG.RankThree.PartOne.KGD.D4T36Family
 public import CFSG.RankThree.PartOne.KGD.D4QPerX
 public import CFSG.RankThree.PartOne.KGD.D4T36Core
 public import CFSG.RankThree.PartOne.TCX.Tri.LayerField
-public import CFSG.RankThree.PartOne.KD4T.Certs
 public import CFSG.LocalAnalysis.ComponentInitial.LayerComponentOrbit
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.Supercritical
 public import CFSG.RankThree.Chevalley.SteinbergBNNoninnerComponentNodes
@@ -145,7 +144,7 @@ theorem tri_a2_conj {ε : ℤ} {w : WeylGroup TwistTag.D4.tag}
       canonicalRep (coxeterSystem TwistTag.D4.tag) L w *
         (triP L * pinnedX TwistTag.D4.tag L (v • d4Chain a b) c * (triP L)⁻¹) *
         (canonicalRep (coxeterSystem TwistTag.D4.tag) L w)⁻¹ := by group
-  rw [e1, triP_conj_pinnedX hα c, canonicalRep_mul_pinnedX_mul_inv_of_two h2 w hρα c, hw,
+  rw [e1, triP_conj_pinnedX hα c, StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 w hρα c, hw,
     KGD.permLattice_symm_permLattice]
   have hrot := d4T36_perm i v hv0 hv2 a b hab
   have hMu : d4T36M ε *ᵥ (v • d4Chain a b) = ε • (d4T36A *ᵥ (v • d4Chain a b)) := by

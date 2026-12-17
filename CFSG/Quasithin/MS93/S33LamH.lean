@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.MS93.S33LamP
 public import CFSG.Quasithin.MS93.S33LamW
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -17,7 +21,7 @@ variable {G : Type} [Group G] [Finite G] {M T L : Subgroup G}
 theorem commutator_sup_pCore_le (h : PUHyp M T L) {E : Subgroup G} (hEM : E ≤ M) {Y : Subgroup G}
     (hY : Y ≤ E ⊔ pCoreOf 2 M) : ⁅Uq M T L, Y⁆ ≤ ⁅Uq M T L, E⁆ := by
   have hN : E ≤ Subgroup.normalizer (pCoreOf 2 M : Set G) :=
-    hEM.trans (le_normalizer_pCoreOf M)
+    hEM.trans (AGLEmbeddingD2.le_normalizer_twoCore M)
   rw [Subgroup.commutator_le]
   intro u hu y hy
   have hy' : y ∈ ((E ⊔ pCoreOf 2 M : Subgroup G) : Set G) := hY hy
@@ -72,7 +76,7 @@ theorem mem_closure_sup_of_map (hq : Nat.card F = 2) {v v' : MSP.V4 F} (hv0 : v 
   obtain ⟨a, b, hab⟩ := exists_eq_of_mem_sup hv0 hv'0 hvv hx
   have hpow : ∀ (w : MSP.V4 F) (z : F), ∃ n : ℕ, MSP.transv w z = MSP.transv w 1 ^ n := by
     intro w z
-    rcases MSP.eq_zero_or_eq_one_of_card_two hq z with rfl | rfl
+    rcases eq_zero_or_eq_one_of_card hq z with rfl | rfl
     · exact ⟨0, by rw [MSP.transv_zero, pow_zero]⟩
     · exact ⟨1, (pow_one _).symm⟩
   obtain ⟨n, hn⟩ := hpow v a
@@ -329,7 +333,7 @@ theorem hat_of_pre (h : PUHyp M T L) {α' : Vtx (puAmalgam h.le)}
       ((puAmalgam h.le).ofA ⟨t, h.le ht⟩) ∈ Qv _ (geo _ α' (baseA (puAmalgam h.le)) 1) := by
     intro t ht
     rw [← hgβ, qv_smul, puAmalgam.qv_baseB]
-    exact ⟨_, (ofA_mem_imM_iff h.le _).2 ht, rfl⟩
+    exact ⟨_, (S512N.ofA_mem_imM_iff h.le _).2 ht, rfl⟩
   have hidx : ∀ {t : G} (ht : t ∈ T),
       (Subgroup.centralizer ({t} : Set G)).relIndex (Z0q M T) = 2 →
       (Subgroup.centralizer ({(MulAut.conj g).toMonoidHom ((puAmalgam h.le).ofA ⟨t, h.le ht⟩)} :
@@ -378,19 +382,19 @@ theorem hat_of_pre (h : PUHyp M T L) {α' : Vtx (puAmalgam h.le)}
   have himcl2 : imM h.le (Subgroup.closure ({t₁, t₂} : Set G) ⊔ pCoreOf 2 M) =
       Subgroup.closure ({(puAmalgam h.le).ofA ⟨t₁, hM₁⟩, (puAmalgam h.le).ofA ⟨t₂, hM₂⟩} :
         Set (puAmalgam h.le).Universal) ⊔ Qv (puAmalgam h.le) (baseA _) := by
-    rw [imM_sup h.le hcl2M (pCoreOf_le' M), imM_closure_pair h ⟨t₁, hM₁⟩ ⟨t₂, hM₂⟩, hQα]
+    rw [imM_sup h.le hcl2M (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M), imM_closure_pair h ⟨t₁, hM₁⟩ ⟨t₂, hM₂⟩, hQα]
   have hbase : ZM (puAmalgam h.le) (g⁻¹ • baseA _) ⊔ Qv (puAmalgam h.le) (baseA _) =
       Subgroup.closure ({(puAmalgam h.le).ofA ⟨t₁, hM₁⟩, (puAmalgam h.le).ofA ⟨t₂, hM₂⟩} :
         Set (puAmalgam h.le).Universal) ⊔ Qv (puAmalgam h.le) (baseA _) := by
-    rw [← hEim, hQα, ← imM_sup h.le (pre_le h.le _) (pCoreOf_le' M), hsup, ← hQα, himcl2]
+    rw [← hEim, hQα, ← imM_sup h.le (pre_le h.le _) (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M), hsup, ← hQα, himcl2]
   have hbase3 : imM h.le T ⊓ Subgroup.centralizer (critR (puAmalgam h.le) (g⁻¹ • baseA _)
         (baseA _) : Set (puAmalgam h.le).Universal) ⊔ Qv (puAmalgam h.le) (baseA _) =
       Subgroup.closure ({(puAmalgam h.le).ofA ⟨t₁, hM₁⟩, (puAmalgam h.le).ofA ⟨t₂, hM₂⟩,
         (puAmalgam h.le).ofA ⟨t₃, hM₃⟩} : Set (puAmalgam h.le).Universal) ⊔
         Qv (puAmalgam h.le) (baseA _) := by
     rw [← hcomm, ← imM_inf_centralizer h.le T hRM, hQα,
-      ← imM_sup h.le (inf_le_left.trans h.le) (pCoreOf_le' M), hsup3,
-      imM_sup h.le hcl3M (pCoreOf_le' M), imM_closure_triple h ⟨t₁, hM₁⟩ ⟨t₂, hM₂⟩ ⟨t₃, hM₃⟩]
+      ← imM_sup h.le (inf_le_left.trans h.le) (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M), hsup3,
+      imM_sup h.le hcl3M (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M), imM_closure_triple h ⟨t₁, hM₁⟩ ⟨t₂, hM₂⟩ ⟨t₃, hM₃⟩]
   refine ⟨_, hmemQ ht₁, _, hmemQ ht₂, _, hmemQ ht₃, ?_, ?_, ?_, ?_, ?_⟩
   · rintro t (rfl | rfl | rfl)
     · exact hidx ht₁ hi₁
@@ -398,10 +402,10 @@ theorem hat_of_pre (h : PUHyp M T L) {α' : Vtx (puAmalgam h.le)}
     · exact hidx ht₃ hi₃
   · intro hmem
     rw [← map_inv, ← map_mul, e6, Subgroup.mem_map_iff_mem (MulAut.conj g).injective, hQα,
-      ← map_inv, ← map_mul, ofA_mem_imM_iff] at hmem
+      ← map_inv, ← map_mul, S512N.ofA_mem_imM_iff] at hmem
     exact h12 hmem
   · rw [hcl2, e5, e6, ← Subgroup.map_sup, ← Subgroup.map_sup, hbase]
-  · rw [e7, hR, PU.centralizer_map_mulEquiv, ← Subgroup.map_inf _ _ _ (MulAut.conj g).injective,
+  · rw [e7, hR, centralizer_map_mulEquiv_toMonoidHom, ← Subgroup.map_inf _ _ _ (MulAut.conj g).injective,
       hcl3, e6, ← Subgroup.map_sup, ← Subgroup.map_sup, hbase3]
   · intro hle
     apply hYn

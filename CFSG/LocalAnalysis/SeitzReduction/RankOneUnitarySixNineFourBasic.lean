@@ -3,6 +3,8 @@ module
 public import CFSG.CGT.Timmesfeld75.Sec4CaseIGDich
 public import CFSG.LocalAnalysis.ComponentClassification.Layer
 public import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -13,33 +15,12 @@ open CFSG.CGT.Timmesfeld75 (Goldschmidt1974 odd_card_goldschmidtOddCore)
 
 namespace SixNineFour
 
-theorem eq_one_of_mem_of_odd {H : Type*} [Group H] {O : Subgroup H} (hO : Odd (Nat.card O))
-    {y : H} (hy : y ∈ O) {k : ℕ} (hk : y ^ 2 ^ k = 1) : y = 1 := by
-  have h1 : orderOf y ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk
-  have h2 : orderOf y ∣ Nat.card O := Subgroup.orderOf_dvd_natCard O hy
-  have hcop : Nat.Coprime (2 ^ k) (Nat.card O) := (Nat.coprime_two_left.2 hO).pow_left _
-  have h3 : orderOf y ∣ 1 := hcop.gcd_eq_one ▸ Nat.dvd_gcd h1 h2
-  exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp h3)
-
-theorem isSylowOf_top {X : Type*} [Group X] [Finite X] {p : ℕ} [Fact p.Prime] (S : Sylow p X) :
-    IsSylowOf p (S : Subgroup X) ⊤ :=
-  isSylowOf_iff.mpr ⟨le_top, S.isPGroup, by rw [relIndex_top_right]; exact S.not_dvd_index⟩
-
-theorem exists_conj_mem_of_isSylowOf' {X : Type*} [Group X] [Finite X] {p : ℕ} [Fact p.Prime]
-    {K S P : Subgroup X} (hS : IsSylowOf p S K) (hPK : P ≤ K) (hP : IsPGroup p P) :
-    ∃ a ∈ K, ∀ x ∈ P, a⁻¹ * x * a ∈ S := by
-  have hP' : IsPGroup p (P.subgroupOf K) := hP.comap_subtype
-  obtain ⟨Q, hQ⟩ := hP'.exists_le_sylow
-  have hR : IsSylowOf p ((Q : Subgroup K).map K.subtype) K := ⟨Q, rfl⟩
-  obtain ⟨a, haK, ha⟩ := hS.exists_mem_conj hR
-  exact ⟨a, haK, fun x hx => (ha x).mp ⟨⟨x, hPK hx⟩, hQ (mem_subgroupOf.mpr hx), rfl⟩⟩
-
 theorem layer_comm_pCore {H : Type*} [Group H] [Finite H] {e o : H}
     (he : e ∈ CFSG.Open.goldschmidtLayer H) (ho : o ∈ CFSG.pCore 2 H) : o * e = e * o := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Group.IsNilpotent (CFSG.pCore 2 H) := (CFSG.pCore_isPGroup (p := 2) (G := H)).isNilpotent
   have hc := CFSG.ComponentClassification.Layer.commutes_with_solvable_subnormal (CFSG.pCore 2 H)
-    (CFSG.ComponentClassification.Components.chain_of_mathlib_subnormal
+    (Open.IsSubnormal.of_mathlib
       (CFSG.pCore_normal (p := 2) (G := H)).isSubnormal)
   have hle := commutator_eq_bot_iff_le_centralizer.mp hc
   exact mem_centralizer_iff.mp (hle he) o ho
@@ -60,7 +41,7 @@ theorem mem_of_sq_eq_one_of_mem_normalClosure (hG : Goldschmidt1974) {X : Type} 
   have hPn : P.Normal := CFSG.pCore_normal
   set E := CFSG.Open.goldschmidtLayer (M ⧸ O) with hEdef
   have hSM : IsSylowOf 2 ((S : Subgroup X) ⊓ M) M :=
-    (isSylowOf_top S).inf_of_le_normalizer le_top (by rw [normalizer_eq_top_iff.mpr hMn])
+    (gmi_isSylowOf_top S).inf_of_le_normalizer le_top (by rw [normalizer_eq_top_iff.mpr hMn])
   obtain ⟨Q, hQ⟩ := hSM.exists_sylow_eq_subgroupOf
   rw [inf_subgroupOf_right] at hQ
   have hPS : P ≤ ((S : Subgroup X).subgroupOf M).map π := by
@@ -90,7 +71,7 @@ theorem mem_of_sq_eq_one_of_mem_normalClosure (hG : Goldschmidt1974) {X : Type} 
     rwa [hx'2, ho2, one_mul, eq_comm] at h1
   have heA : e ∈ (A.subgroupOf M).map π := by
     rw [hb]
-    exact mem_sup_right (subset_closure ⟨mem_inf.mpr ⟨heS, he⟩, he2⟩)
+    exact Subgroup.mem_sup_right (subset_closure ⟨mem_inf.mpr ⟨heS, he⟩, he2⟩)
   have hxA : π x' ∈ (A.subgroupOf M).map π := by
     rw [← hoe]
     exact mul_mem (hPA ho) heA
@@ -99,7 +80,7 @@ theorem mem_of_sq_eq_one_of_mem_normalClosure (hG : Goldschmidt1974) {X : Type} 
   have haA' : (a : X) ∈ A := mem_subgroupOf.mp haA
   obtain ⟨k, hk⟩ := (S.isPGroup) ⟨(a : X)⁻¹ * x, mul_mem (inv_mem (hAS haA')) hxS⟩
   have hk' : (a⁻¹ * x') ^ 2 ^ k = 1 := Subtype.ext (by simpa [hx'] using congrArg Subtype.val hk)
-  have h1 := eq_one_of_mem_of_odd (odd_card_goldschmidtOddCore M) hy hk'
+  have h1 := eq_one_of_mem_odd (odd_card_goldschmidtOddCore M) hy hk'
   have hxa : x' = a := by rw [← mul_inv_cancel_left a x', h1, mul_one]
   have : x = (a : X) := congrArg Subtype.val hxa
   rw [this]
@@ -133,7 +114,7 @@ theorem exists_mem_normalizer_conj_of_inf_eq {X : Type*} [Group X] [Finite X] (S
     rw [← hSM]; exact le_normalizer_inf hM
   have hAM : IsSylowOf 2 A M := by
     rw [← hSM]
-    exact (isSylowOf_top S).inf_of_le_normalizer le_top (by rw [normalizer_eq_top_iff.mpr hM])
+    exact (gmi_isSylowOf_top S).inf_of_le_normalizer le_top (by rw [normalizer_eq_top_iff.mpr hM])
   obtain ⟨P, hP⟩ := hAM
   have hfr := Sylow.normalizer_sup_eq_top P
   rw [hP] at hfr
@@ -150,14 +131,14 @@ theorem exists_mem_normalizer_conj_of_inf_eq {X : Type*} [Group X] [Finite X] (S
       inv_mul_cancel]
   set K := normalizer (A : Set X) ⊓ (M ⊔ (S : Subgroup X)) with hK
   have hSK : (S : Subgroup X) ≤ K := le_inf hSA le_sup_right
-  have hSylK : IsSylowOf 2 (S : Subgroup X) K := (isSylowOf_top S).of_le hSK le_top
-  have hwK : w ∈ K := mem_inf.mpr ⟨hw, mul_mem (mul_mem (mem_sup_left (inv_mem hm))
-    (mem_sup_right htS)) (mem_sup_left hm)⟩
+  have hSylK : IsSylowOf 2 (S : Subgroup X) K := (gmi_isSylowOf_top S).of_le hSK le_top
+  have hwK : w ∈ K := mem_inf.mpr ⟨hw, mul_mem (mul_mem (Subgroup.mem_sup_left (inv_mem hm))
+    (Subgroup.mem_sup_right htS)) (Subgroup.mem_sup_left hm)⟩
   have hZ : IsPGroup 2 (zpowers w) := by
     have hdvd : orderOf w ∣ 2 ^ 1 := orderOf_dvd_of_pow_eq_one (by rwa [pow_one])
     obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hdvd
     exact IsPGroup.of_card (n := j) (by rw [Nat.card_zpowers, hj])
-  obtain ⟨y, hyK, hy⟩ := exists_conj_mem_of_isSylowOf' hSylK (zpowers_le.mpr hwK) hZ
+  obtain ⟨y, hyK, hy⟩ := RankThree.PartTwo.Sec11.Item1120V0Bar.exists_conj_mem_of_isPGroup hSylK (zpowers_le.mpr hwK) hZ
   have hyw : y⁻¹ * w * y ∈ (S : Subgroup X) := hy w (mem_zpowers w)
   obtain ⟨hyN, hyMS⟩ := mem_inf.mp hyK
   obtain ⟨m', hm', s', hs', hms'⟩ := mem_sup_of_normal_left.mp hyMS

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec14.Item148StepQuot
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -43,7 +45,7 @@ theorem exists_lift_normalizer148 (hA3 : IsPGroup 3 A)
     obtain ⟨j, hj⟩ := hA3 ⟨(x : G), Subgroup.mem_subgroupOf.mp hxA⟩
     have hj' : (x : G) ^ 3 ^ j = 1 := congrArg Subtype.val hj
     exact Subtype.ext
-      (eq_one_of_pow_three_pow_eq_one148 hNcop (Subgroup.mem_subgroupOf.mp hxN) hj')
+      (eq_one_of_pow_three_pow hNcop (Subgroup.mem_subgroupOf.mp hxN) hj')
   have hcover : ((N.subgroupOf P : Subgroup P) : Set P) *
       ((A.subgroupOf P : Subgroup P) : Set P) = Set.univ := by
     refine Set.eq_univ_of_forall fun x => ?_
@@ -256,7 +258,7 @@ theorem img148_inf_centralizer_of_le (hAY : A ≤ Subgroup.normalizer (Y : Set G
   set N := pPrimeCoreOf 3 Y
   have hAN : A ≤ Subgroup.normalizer (N : Set G) :=
     hAY.trans (normalizer_le_normalizer_pPrimeCoreOf 3 Y)
-  have hB3 : IsPGroup 3 D := isPGroup_three_of_pow148 fun b hb => hA3 b (hDA hb)
+  have hB3 : IsPGroup 3 D := isPGroup_three_of_pow_three fun b hb => hA3 b (hDA hb)
   have hN3 : Nat.Coprime 3 (Nat.card ↥(N ⊓ J)) :=
     Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_le inf_le_left)
       (coprime_card_pPrimeCoreOf 3 Y)

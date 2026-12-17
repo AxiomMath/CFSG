@@ -1,6 +1,9 @@
 module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Models.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -10,43 +13,6 @@ open scoped commutatorElement
 namespace CFSG.SignalizerFunctorTheorem.McBride.PSL2Even
 
 variable {Y : Type*} [Group Y]
-
-theorem mem_zpowers_cases {c y : Y} (hc : orderOf c = 3) (hy : y ∈ Subgroup.zpowers c) :
-    y = 1 ∨ y = c ∨ y = c⁻¹ := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  have hc3 : c ^ 3 = 1 := by rw [← hc]; exact pow_orderOf_eq_one c
-  have hmod := zpow_mod_orderOf c k
-  rw [hc] at hmod
-  have hk : k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2 := by omega
-  rcases hk with hk | hk | hk
-  · left
-    rw [← hmod]
-    simp [hk]
-  · right; left
-    rw [← hmod]
-    simp [hk]
-  · right; right
-    rw [← hmod]
-    simp only [Nat.cast_ofNat, hk]
-    have : c ^ (2 : ℤ) * c = 1 := by
-      rw [show (2 : ℤ) = ((2 : ℕ) : ℤ) by norm_num, zpow_natCast, ← pow_succ]; exact hc3
-    exact eq_inv_of_mul_eq_one_left this
-
-theorem commute_of_mem_zpowers {c a b : Y} (ha : a ∈ Subgroup.zpowers c)
-    (hb : b ∈ Subgroup.zpowers c) : Commute a b := by
-  obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
-  obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
-  exact Commute.zpow_zpow_self c i j
-
-theorem mem_centralizer_zpowers_iff {c z : Y} :
-    z ∈ Subgroup.centralizer (Subgroup.zpowers c : Set Y) ↔ c * z = z * c := by
-  rw [Subgroup.mem_centralizer_iff]
-  constructor
-  · intro hz
-    exact hz c (Subgroup.mem_zpowers c)
-  · intro hcz y hy
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-    exact (Commute.zpow_left (show Commute c z from hcz) k).eq
 
 theorem le_normalizer_zpowers {c : Y} {H : Subgroup Y}
     (hH : ∀ g ∈ H, g * c * g⁻¹ ∈ Subgroup.zpowers c) :
@@ -110,37 +76,6 @@ theorem eq_one_of_commute_of_odd {z u : Y}
   rw [hk0, pow_zero] at hk
   exact orderOf_eq_one_iff.mp hk
 
-theorem inv_of_fixedPointFree [Finite Y] {Z : Subgroup Y} {t : Y} (htt : t * t = 1)
-    (hZ : ∀ z ∈ Z, t * z * t⁻¹ ∈ Z) (hfix : ∀ z ∈ Z, t * z = z * t → z = 1) :
-    ∀ z ∈ Z, t * z * t⁻¹ = z⁻¹ := by
-  have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_right htt
-  let φ : Z → Z := fun z => ⟨z⁻¹ * (t * z * t⁻¹), Z.mul_mem (Z.inv_mem z.2) (hZ z z.2)⟩
-  have hinj : Function.Injective φ := by
-    intro z w hzw
-    have hzw' : (z : Y)⁻¹ * (t * z * t⁻¹) = (w : Y)⁻¹ * (t * w * t⁻¹) := congrArg Subtype.val hzw
-    set a := (z : Y)⁻¹ * (t * z * t⁻¹) with ha
-    have e1 : t * z * t⁻¹ = z * a := by rw [ha]; group
-    have e2 : t * w * t⁻¹ = w * a := by rw [hzw']; group
-    have hu : t * ((w : Y) * (z : Y)⁻¹) = ((w : Y) * (z : Y)⁻¹) * t := by
-      have : t * ((w : Y) * (z : Y)⁻¹) * t⁻¹ = (w : Y) * (z : Y)⁻¹ :=
-        calc t * ((w : Y) * (z : Y)⁻¹) * t⁻¹
-            = (t * w * t⁻¹) * (t * z * t⁻¹)⁻¹ := by group
-          _ = (w * a) * (z * a)⁻¹ := by rw [e1, e2]
-          _ = (w : Y) * (z : Y)⁻¹ := by group
-      calc t * ((w : Y) * (z : Y)⁻¹) = (t * ((w : Y) * (z : Y)⁻¹) * t⁻¹) * t := by group
-        _ = ((w : Y) * (z : Y)⁻¹) * t := by rw [this]
-    have h1 := hfix _ (Z.mul_mem w.2 (Z.inv_mem z.2)) hu
-    exact Subtype.ext (mul_inv_eq_one.mp h1).symm
-  have hsurj : Function.Surjective φ := Finite.injective_iff_surjective.mp hinj
-  intro z hz
-  obtain ⟨w, hw⟩ := hsurj ⟨z, hz⟩
-  have hw' : (w : Y)⁻¹ * (t * w * t⁻¹) = z := congrArg Subtype.val hw
-  rw [← hw']
-  simp only [htinv]
-  calc t * ((w : Y)⁻¹ * (t * w * t)) * t = t * (w : Y)⁻¹ * t * w * (t * t) := by group
-    _ = t * (w : Y)⁻¹ * t * w := by rw [htt, mul_one]
-    _ = ((w : Y)⁻¹ * (t * w * t))⁻¹ := by simp only [mul_inv_rev, inv_inv, htinv]; group
-
 theorem commutative_of_inv {Z : Subgroup Y} {t : Y} (hinv : ∀ z ∈ Z, t * z * t⁻¹ = z⁻¹) :
     IsMulCommutative Z := by
   refine ⟨⟨fun a b => ?_⟩⟩
@@ -151,22 +86,6 @@ theorem commutative_of_inv {Z : Subgroup Y} {t : Y} (hinv : ∀ z ∈ Z, t * z *
   change (a : Y) * b = b * a
   have := congrArg (fun x => x⁻¹) hab
   simpa using this.symm
-
-theorem commute_of_mem_fixedFitting [Finite Y] {f : MulAut Y} {x y : Y}
-    (hx : x ∈ fixedFitting f) (hy : y ∈ fixedFitting f)
-    (hxy : (orderOf x).Coprime (orderOf y)) : Commute x y := by
-  obtain ⟨x', hx', rfl⟩ := hx
-  obtain ⟨y', hy', rfl⟩ := hy
-  have : Group.IsNilpotent ↥(CFSG.fittingSubgroup ↥(signalizerFixedSubgroup f)) := inferInstance
-  have hx2 : orderOf (⟨x', hx'⟩ : ↥(CFSG.fittingSubgroup ↥(signalizerFixedSubgroup f))) =
-      orderOf (x' : Y) := by rw [Subgroup.orderOf_mk, Subgroup.orderOf_coe]
-  have hy2 : orderOf (⟨y', hy'⟩ : ↥(CFSG.fittingSubgroup ↥(signalizerFixedSubgroup f))) =
-      orderOf (y' : Y) := by rw [Subgroup.orderOf_mk, Subgroup.orderOf_coe]
-  have hc : Commute (⟨x', hx'⟩ : ↥(CFSG.fittingSubgroup ↥(signalizerFixedSubgroup f)))
-      ⟨y', hy'⟩ := Group.IsNilpotent.commute_of_orderOf_coprime (by rw [hx2, hy2]; exact hxy)
-  have h := congrArg (fun z : ↥(CFSG.fittingSubgroup ↥(signalizerFixedSubgroup f)) =>
-    ((z : ↥(signalizerFixedSubgroup f)) : Y)) hc.eq
-  exact h
 
 structure S3Data (f : MulAut Y) (c t : Y) : Prop where
   c_mem : c ∈ signalizerFixedSubgroup f
@@ -252,7 +171,7 @@ theorem conj_inv_of_not_mem {x w : Y} (hx : x ∈ signalizerFixedSubgroup f)
     (hxP : x ∉ Subgroup.zpowers c) (hw : w ∈ Subgroup.zpowers c) : x * w * x⁻¹ = w⁻¹ := by
   obtain ⟨v, hv, rfl⟩ := h.exists_mul_t hx hxP
   have hvw : v * w⁻¹ = w⁻¹ * v :=
-    (commute_of_mem_zpowers hv (Subgroup.inv_mem _ hw)).eq
+    (RankThree.PartTwo.KFacts.KS14.commute_of_mem_zpowers hv (Subgroup.inv_mem _ hw)).eq
   calc v * t * w * (v * t)⁻¹ = v * (t * w * t⁻¹) * v⁻¹ := by group
     _ = v * w⁻¹ * v⁻¹ := by rw [h.conj_inv_of_mem hw]
     _ = w⁻¹ := by rw [hvw]; group
@@ -260,7 +179,7 @@ theorem conj_inv_of_not_mem {x w : Y} (hx : x ∈ signalizerFixedSubgroup f)
 theorem conj_mem_zpowers {g : Y} (hg : g ∈ signalizerFixedSubgroup f) :
     g * c * g⁻¹ ∈ Subgroup.zpowers c := by
   by_cases hgP : g ∈ Subgroup.zpowers c
-  · rw [(commute_of_mem_zpowers hgP (Subgroup.mem_zpowers c)).eq, mul_assoc, mul_inv_cancel,
+  · rw [(RankThree.PartTwo.KFacts.KS14.commute_of_mem_zpowers hgP (Subgroup.mem_zpowers c)).eq, mul_assoc, mul_inv_cancel,
       mul_one]
     exact Subgroup.mem_zpowers c
   · rw [h.conj_inv_of_not_mem hg hgP (Subgroup.mem_zpowers c)]
@@ -320,13 +239,13 @@ variable [Finite Y]
 include hY2 in
 theorem odd_orderOf_of_mem_centralizer {z : Y}
     (hz : z ∈ Subgroup.centralizer (Subgroup.zpowers c : Set Y)) : Odd (orderOf z) :=
-  odd_orderOf_of_commute hY2 h.order_c (mem_centralizer_zpowers_iff.mp hz)
+  odd_orderOf_of_commute hY2 h.order_c (EvenSporadicStandard.HSStd.Zassenhaus.I2.mem_centralizer_zpowers_iff.mp hz)
 
 omit [Finite Y] in
 theorem conj_mem_centralizer {z : Y}
     (hz : z ∈ Subgroup.centralizer (Subgroup.zpowers c : Set Y)) :
     t * z * t⁻¹ ∈ Subgroup.centralizer (Subgroup.zpowers c : Set Y) := by
-  rw [mem_centralizer_zpowers_iff] at hz ⊢
+  rw [EvenSporadicStandard.HSStd.Zassenhaus.I2.mem_centralizer_zpowers_iff] at hz ⊢
   have h1 : t⁻¹ * c * t = c⁻¹ := by
     have h' := h.inv
     rw [h.inv_t] at h' ⊢
@@ -344,7 +263,7 @@ theorem conj_mem_centralizer {z : Y}
 include hY2 in
 theorem conj_eq_inv_of_mem_centralizer {z : Y}
     (hz : z ∈ Subgroup.centralizer (Subgroup.zpowers c : Set Y)) : t * z * t⁻¹ = z⁻¹ :=
-  inv_of_fixedPointFree h.mul_self_t (fun _ hz' => h.conj_mem_centralizer hz')
+  inv_of_fpf_involution h.mul_self_t (fun _ hz' => h.conj_mem_centralizer hz')
     (fun _ hz' htz => eq_one_of_commute_of_odd hY2 h.order_t
       (h.odd_orderOf_of_mem_centralizer hY2 hz') htz.symm) z hz
 
@@ -369,7 +288,7 @@ theorem exists_normalizer_decomp {x : Y}
       ∃ d ∈ signalizerFixedSubgroup f, x = z * d := by
   have hxc : x * c * x⁻¹ ∈ Subgroup.zpowers c :=
     (Subgroup.mem_normalizer_iff.mp hx c).mp (Subgroup.mem_zpowers c)
-  rcases mem_zpowers_cases h.order_c hxc with h1 | h1 | h1
+  rcases eq_of_mem_zpowers_three h.order_c hxc with h1 | h1 | h1
   · exfalso
     have hc1 : c = 1 := by
       have := congrArg (fun y => x⁻¹ * y * x) h1
@@ -377,10 +296,10 @@ theorem exists_normalizer_decomp {x : Y}
     have := h.order_c
     rw [hc1, orderOf_one] at this
     omega
-  · refine ⟨x, mem_centralizer_zpowers_iff.mpr ?_, 1, Subgroup.one_mem _, (mul_one x).symm⟩
+  · refine ⟨x, EvenSporadicStandard.HSStd.Zassenhaus.I2.mem_centralizer_zpowers_iff.mpr ?_, 1, Subgroup.one_mem _, (mul_one x).symm⟩
     calc c * x = (x * c * x⁻¹) * x := by rw [h1]
       _ = x * c := by group
-  · refine ⟨x * t, mem_centralizer_zpowers_iff.mpr ?_, t⁻¹, Subgroup.inv_mem _ h.t_mem, by group⟩
+  · refine ⟨x * t, EvenSporadicStandard.HSStd.Zassenhaus.I2.mem_centralizer_zpowers_iff.mpr ?_, t⁻¹, Subgroup.inv_mem _ h.t_mem, by group⟩
     have e : x * c⁻¹ * x⁻¹ = c := by
       calc x * c⁻¹ * x⁻¹ = (x * c * x⁻¹)⁻¹ := by group
         _ = c := by rw [h1, inv_inv]
@@ -403,7 +322,7 @@ theorem zpowers_le_of_normal {N : Subgroup Y} (hNC : N ≤ signalizerFixedSubgro
     exact hbot ((Subgroup.eq_bot_iff_forall N).mpr hcon)
   have hcN : c ∈ N := by
     by_cases hnP : n ∈ Subgroup.zpowers c
-    · rcases mem_zpowers_cases h.order_c hnP with h1 | h1 | h1
+    · rcases eq_of_mem_zpowers_three h.order_c hnP with h1 | h1 | h1
       · exact absurd h1 hn1
       · rwa [← h1]
       · have := N.inv_mem hn
@@ -481,7 +400,7 @@ theorem exists_S3Data [Finite Y] (f : MulAut Y)
   have hconj : t' * c' * t'⁻¹ ∈ Subgroup.zpowers c' :=
     hnormal.conj_mem c' (Subgroup.mem_zpowers c') t'
   refine ⟨c', t', ?_⟩
-  rcases mem_zpowers_cases hc' hconj with h1 | h1 | h1
+  rcases eq_of_mem_zpowers_three hc' hconj with h1 | h1 | h1
   · exfalso
     have hc1 : c' = 1 := by
       have := congrArg (fun y => t'⁻¹ * y * t') h1

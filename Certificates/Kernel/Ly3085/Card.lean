@@ -5,8 +5,10 @@ public import Certificates.Kernel.Ly3085.CardBase
 import all Certificates.Kernel.Ly3085.CardBase
 
 public import Certificates.Kernel.Ly3085.Ord
-public import Certificates.Certificate9213
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
+import Certificates.Kernel.Ly.Bridge
+import Certificates.Kernel.Sporadic.LyBr.Rels
+public import CFSG.Sporadic.Ly.Setup
 
 public section
 
@@ -16,8 +18,8 @@ open CFSG.Sporadic.Ly TauCeti
 
 theorem card_JS :
     Nat.card JS = 51765179004000000 := by
-  obtain ⟨φ, hφ⟩ := Certificates.certificate9213
-  have hfc := Certificates.certificate9120
+  obtain ⟨φ, hφ⟩ := KernelSpor.LyRels.le_range
+  have hfc := KernelBounds.ly
   revert hfc
   change Finite SporadicName.Ly.presentation.Group ∧
       Nat.card SporadicName.Ly.presentation.Group ≤ 51765179004000000 → _

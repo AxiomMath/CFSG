@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FFOrth3
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FFModelK3Aux7
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -48,18 +49,6 @@ private theorem auxHom_injective (hQ : Q.Nondegenerate) {t : OGroup Q} (htt : t 
   intro a b hab
   exact Subgroup.inclusion_injective inf_le_right ((auxProdEquiv hQ htt).symm.injective hab)
 
-private theorem aux_finrank_commSp_eq (_hQ : Q.Nondegenerate) {t : OGroup Q} {α : ℤˣ}
-    (hty : invType t = (3, α)) : Module.finrank (ZMod 3) (commSp t) = 3 := by
-  have h := congrArg Prod.fst hty
-  simpa only [invType, invDim] using h
-
-private theorem aux_finrank_fixSp_eq (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 3) V = 6)
-    {t : OGroup Q} {α : ℤˣ} (hty : invType t = (3, α)) :
-    Module.finrank (ZMod 3) (fixSp t) = 3 := by
-  have h := finrank_fixSp_add_finrank_commSp (Q := Q) t
-  have h3 := aux_finrank_commSp_eq hQ hty
-  omega
-
 theorem ff_K3_solvable (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 3) V = 6)
     (hsgn : quadSign Q = 1) {x : ProjSim Q} (hx : KM3 x) :
     Group.IsSolvable ↥(ffFix hQ (by omega) x) := by
@@ -70,9 +59,9 @@ theorem ff_K3_solvable (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 3) V 
   have hdimC := aux_finrank_commSp_eq hQ hty
   have hdimU := aux_finrank_fixSp_eq hQ hdim hty
   have hsol1 : Group.IsSolvable (OGroup (Q.restrict (fixSp t))) :=
-    ff_orth3_solvable (nondegenerate_restrict_fixSp hQ htt) hdimU
+    ff_orth3_solvable_aux (nondegenerate_restrict_fixSp hQ htt) hdimU
   have hsol2 : Group.IsSolvable (OGroup (Q.restrict (commSp t))) :=
-    ff_orth3_solvable (nondegenerate_restrict_commSp hQ htt) hdimC
+    ff_orth3_solvable_aux (nondegenerate_restrict_commSp hQ htt) hdimC
   have hsolC : Group.IsSolvable ↥(Subgroup.centralizer ({t} : Set (OGroup Q))) :=
     ff_solvable_congr (auxProdEquiv hQ htt) inferInstance
   have hsolA :
@@ -90,12 +79,12 @@ theorem ff_K3_xTwoCore (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 3) V 
   obtain ⟨e, _⟩ := ff_fixEquiv hQ hdim hsgn htt
   have hdimC := aux_finrank_commSp_eq hQ hty
   have hdimU := aux_finrank_fixSp_eq hQ hdim hty
-  have h1 := ff_orth3_series (nondegenerate_restrict_fixSp hQ htt) hdimU
-  have h2 := ff_orth3_series (nondegenerate_restrict_commSp hQ htt) hdimC
+  have h1 := ff_orth3_series_aux (nondegenerate_restrict_fixSp hQ htt) hdimU
+  have h2 := ff_orth3_series_aux (nondegenerate_restrict_commSp hQ htt) hdimC
   have : Finite (OGroup (Q.restrict (fixSp t))) := inferInstance
   have : Finite (OGroup (Q.restrict (commSp t))) := inferInstance
   rw [← hyx']
-  exact ff_xTwoCore_of_prod h1 h2 (auxHom hQ htt |>.comp e.symm.toMonoidHom)
+  exact ff_xTwoCore_of_prod_aux h1 h2 (auxHom hQ htt |>.comp e.symm.toMonoidHom)
     (fun a b hab => e.symm.injective (auxHom_injective hQ htt hab))
 
 theorem ff_K3_cover (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 3) V = 6)

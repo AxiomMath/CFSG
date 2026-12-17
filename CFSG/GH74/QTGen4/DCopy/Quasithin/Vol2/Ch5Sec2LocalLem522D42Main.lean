@@ -5,6 +5,7 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec2LocalLem522NeEqS331
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec2LocalLem522NeS331
 public import CFSG.Quasithin.Vol2.Ch5Sec2LocalLem522D42CartanB
 public import CFSG.Quasithin.Vol2.Ch5Sec2LocalLem522D42Seven
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.QTKECore
 
 public section
 namespace CFSG.Quasithin.H13

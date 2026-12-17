@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactsFamilies
 public import CFSG.LocalAnalysis.AGLEmbedding.AltBetaRank
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierAlternatingSix
 import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_3
 
 public section
 

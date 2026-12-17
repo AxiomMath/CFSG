@@ -3,7 +3,6 @@ module
 public import CFSG.LocalAnalysis.EvenSmallLie.TwoE6.Stroth22Native
 public import CFSG.Monster.B.GSide.HInnerFusionY3
 public import CFSG.LocalAnalysis.EvenSmallLie.TwoE6.Stroth22DihedralInputs
-public import Certificates.Certificate3140
 public import Certificates.Certificate3100
 public import Certificates.Certificate3110
 public import Certificates.Certificate3122
@@ -44,27 +43,20 @@ public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
 public import Certificates.Certificate120
-public import Certificates.Certificate3011
-public import Certificates.Certificate3012
 public import Certificates.Certificate3013
 public import Certificates.Certificate3014
-public import Certificates.Certificate3017
 public import Certificates.Certificate3019
-public import Certificates.Certificate3025
 public import Certificates.Certificate3026
 public import Certificates.Certificate3027
 public import Certificates.Certificate3028
 public import Certificates.Certificate3041
-public import Certificates.Certificate3042
 public import Certificates.Certificate3044
-public import Certificates.Certificate3045
 public import Certificates.Certificate3048
 public import Certificates.Certificate3049
 public import Certificates.Certificate3050
 public import Certificates.Certificate3051
 public import Certificates.Certificate3054
 public import Certificates.Certificate3055
-public import Certificates.Certificate3056
 public import Certificates.Certificate3057
 public import Certificates.Certificate3058
 public import Certificates.Certificate3059
@@ -72,7 +64,6 @@ public import Certificates.Certificate3060
 public import Certificates.Certificate3061
 public import Certificates.Certificate3062
 public import Certificates.Certificate3063
-public import Certificates.Certificate3072
 public import Certificates.Certificate3073
 public import Certificates.Certificate3074
 public import Certificates.Certificate3075
@@ -84,20 +75,11 @@ public import Certificates.Certificate3080
 public import Certificates.Certificate3081
 public import Certificates.Certificate3082
 public import Certificates.Certificate3083
-public import Certificates.Certificate3098
 public import Certificates.Certificate3099
-public import Certificates.Certificate3101
-public import Certificates.Certificate3102
 public import Certificates.Certificate3103
-public import Certificates.Certificate3106
-public import Certificates.Certificate3107
-public import Certificates.Certificate3108
 public import Certificates.Certificate3109
 public import Certificates.Certificate3111
-public import Certificates.Certificate3114
 public import Certificates.Certificate3115
-public import Certificates.Certificate3116
-public import Certificates.Certificate3117
 public import Certificates.Certificate3118
 public import Certificates.Certificate3121
 public import Certificates.Certificate3123
@@ -105,7 +87,6 @@ public import Certificates.Certificate3124
 public import Certificates.Certificate3125
 public import Certificates.Certificate3126
 public import Certificates.Certificate3127
-public import Certificates.Certificate3128
 public import Certificates.Certificate3135
 public import Certificates.Certificate3136
 public import Certificates.Certificate3175
@@ -120,19 +101,12 @@ public import Certificates.Certificate16033
 public import Certificates.Certificate16035
 public import Certificates.Certificate16036
 public import Certificates.Certificate16040
-public import Certificates.Certificate1003
-public import Certificates.Certificate3029
 public import Certificates.Certificate3030
 public import Certificates.Certificate3031
 public import Certificates.Certificate3032
-public import Certificates.Certificate3033
 public import Certificates.Certificate3034
 public import Certificates.Certificate3035
 public import Certificates.Certificate3036
-public import Certificates.Certificate3065
-public import Certificates.Certificate3066
-public import Certificates.Certificate3067
-public import Certificates.Certificate3068
 public import Certificates.Certificate3069
 public import Certificates.Certificate16003
 public import Certificates.Certificate16010
@@ -141,6 +115,8 @@ public import Certificates.Certificate16042
 public import Certificates.Certificate16951
 public import Certificates.Certificate1953
 public import Certificates.Certificate1954
+import CFSG.Mathlib.Algebra.Group.Basic
+import Certificates.Kernel.TwoE6.Dihedral
 
 public section
 
@@ -188,12 +164,6 @@ theorem conj_inv_sq {g y y₀ i₁ i₂ : M} (hy : g * y * g⁻¹ = y₀)
   group
 
 end Generic
-
-theorem rank_conj'
-    (g y : Sbp) : ((βr (g * y * g⁻¹)) - 1).rank =
-    ((βr y) - 1).rank := by
-  have h := rank_conj g⁻¹ y
-  rwa [inv_inv] at h
 
 theorem D8At.of_conj
     {c y c₀ y₀ g : Sbp} (h : D8At c₀ y₀) (hc : g * c * g⁻¹ = c₀)
@@ -250,9 +220,6 @@ theorem exists_dihedral_of_D8At
         by simp only [map_mul]
     _ = sEquiv s := congrArg sEquiv hy
 
-theorem d8WitnessOK_eq_true : d8WitnessOK = true :=
-  Certificates.certificate3140
-
 theorem d8Witness_parts :
     qmul gArr 2 2 = 0 ∧ qmul gArr 32 32 = 0 ∧ qmul gArr 2 1 = qmul gArr 1 2 ∧
     qmul gArr 32 1 = qmul gArr 1 32 ∧
@@ -268,7 +235,7 @@ theorem d8Witness_parts :
     qmul gArr (qmul gArr 128 9) (qmul gArr 128 9) = 0 ∧
     qmul gArr (qmul gArr 128 3162) (qmul gArr 128 3162) = 0 ∧
     qmul gArr 1255411 (2 ^ 22) = 5449715 := by
-  have h := d8WitnessOK_eq_true
+  have h := CertificateChecks.KernelTwoE6.cert3140
   simp only [d8WitnessOK, Bool.and_eq_true, beq_iff_eq, and_assoc] at h
   exact h
 
@@ -384,17 +351,6 @@ theorem conj_comp {g g' a b c : M} (h1 : g * a * g⁻¹ = c) (h2 : g' * b * g'�
     _ = g'⁻¹ * (g' * b * g'⁻¹) * g' := by rw [e]
     _ = b := by group
 
-theorem conj_mul_of {g a b a' b' : M} (ha : g * a * g⁻¹ = a') (hb : g * b * g⁻¹ = b') :
-    g * (a * b) * g⁻¹ = a' * b' := by
-  rw [← ha, ← hb]
-  group
-
-theorem mul_self_mul_of_comm {a b : M} (ha : a * a = 1) (hb : b * b = 1) (hab : b * a = a * b) :
-    a * b * (a * b) = 1 := by
-  calc a * b * (a * b) = a * (b * a) * b := by group
-    _ = a * (a * b) * b := by rw [hab]
-    _ = 1 := by rw [← mul_assoc, ha, one_mul, hb]
-
 end GenericConj
 
 theorem d8At_of_RB
@@ -407,7 +363,7 @@ theorem d8At_of_RB
   · exfalso
     have e := conj_mul_of hgc hgw
     have h1 : ((βr (labelS * s)) - 1).rank = ((βr (rs 6 * xs)) - 1).rank := by
-      rw [← e, rank_conj']
+      rw [← e, CFSG.Monster.B.GSide.rank_conj_inv]
     rw [h1, rank_rs6_mul_xs] at hr'
     exact absurd hr' (by decide)
 
@@ -435,7 +391,7 @@ theorem d8At_of_cY2
     (hsc : s * labelS = labelS * s)
     (hr : ((βr s) - 1).rank = 2168) (hr' : ((βr (labelS * s)) - 1).rank = 2048) :
     D8At labelS s := by
-  have hw2 : labelS * s * (labelS * s) = 1 := mul_self_mul_of_comm labelS_mul_self hs2 hsc
+  have hw2 : labelS * s * (labelS * s) = 1 := klein_ab_sq labelS_mul_self hs2 hsc
   have hwc : labelS * s * labelS = labelS * (labelS * s) := by rw [mul_assoc, hsc]
   have hls : labelS * (labelS * s) = s := by rw [← mul_assoc, labelS_mul_self, one_mul]
   rcases frame_two_B (IsConj.refl labelS) hw2 hr' hwc with ⟨h1, -⟩ | ⟨g, hgc, hgw⟩
@@ -471,8 +427,8 @@ theorem d8At_of_mem_aSet
     · have h := conj_mem_Qs (g := g⁻¹) (Jbar.op.inv_mem hg) (qS_mem 128)
       rwa [inv_inv] at h
     · exact conj_mem_jClass hg (mem_jClass_of_innerTy (by norm_num) h128)
-    · rw [← e7, conj_mul_conj', conj_mul_conj', qS_comm_of_code hyc]
-    · rw [← e7, conj_mul_conj', rank_conj_inv, qS_mul]
+    · rw [← e7, conj_mul_conj_inv, conj_mul_conj_inv, qS_comm_of_code hyc]
+    · rw [← e7, conj_mul_conj_inv, rank_conj_inv, qS_mul]
       exact rank_of_innerTy_three (qmul_lt _ _) hy33
   have hD₀ : D8At (g * qS 128 * g⁻¹) (qS 7) :=
     d8At_q128_Y3.of_conj (g := g⁻¹) (by group) (by rw [← e7]; group)
@@ -497,8 +453,8 @@ theorem d8At_of_Y3
     refine ⟨?_, conj_mem_jClass hg labelS_mem_jClass, ?_, ?_⟩
     · have h := conj_mem_Qs (g := g⁻¹) (Jbar.op.inv_mem hg) labelS_mem
       rwa [inv_inv] at h
-    · rw [← e7, conj_mul_conj', conj_mul_conj', hsc]
-    · rw [← e7, conj_mul_conj', rank_conj_inv, hr']
+    · rw [← e7, conj_mul_conj_inv, conj_mul_conj_inv, hsc]
+    · rw [← e7, conj_mul_conj_inv, rank_conj_inv, hr']
   exact (d8At_of_mem_aSet hc').of_conj rfl e7
 
 theorem rank_labelS_mul_xs :
@@ -527,10 +483,10 @@ theorem isConj_lamW0H_of_RA
     {s : Sbp} (hs2 : s * s = 1) (hsc : s * labelS = labelS * s)
     (hr : ((βr s) - 1).rank = 1860) (hr' : ((βr (labelS * s)) - 1).rank = 2048) :
     IsConj lamW0H ⟨sEquiv s, sEquiv_mem_vStab hsc⟩ := by
-  have hw2 : labelS * s * (labelS * s) = 1 := mul_self_mul_of_comm labelS_mul_self hs2 hsc
+  have hw2 : labelS * s * (labelS * s) = 1 := klein_ab_sq labelS_mul_self hs2 hsc
   have hwc : labelS * s * labelS = labelS * (labelS * s) := by rw [mul_assoc, hsc]
   have hls : labelS * (labelS * s) = s := by rw [← mul_assoc, labelS_mul_self, one_mul]
-  have hxc : xs * labelS = labelS * xs := xs_comm labelS_mem_Qs
+  have hxc : xs * labelS = labelS * xs := xs_comm CFSG.Monster.B.CTIB.labelS_mem
   rcases frame_two_B (IsConj.refl labelS) hw2 hr' hwc with ⟨-, g, hgc, hgw⟩ | ⟨g, hgc, hgw⟩
   · rcases frame_two_B (IsConj.refl labelS) xs_mul_self rank_xs hxc with
       ⟨-, g', hgc', hgw'⟩ | ⟨g', hgc', hgw'⟩
@@ -548,13 +504,13 @@ theorem isConj_lamW0H_of_RA
     · exfalso
       have e := conj_mul_of hgc' hgw'
       have h1 : ((βr (labelS * xs)) - 1).rank = ((βr (rs 6 * xs)) - 1).rank := by
-        rw [← e, rank_conj']
+        rw [← e, CFSG.Monster.B.GSide.rank_conj_inv]
       rw [rank_labelS_mul_xs, rank_rs6_mul_xs] at h1
       exact absurd h1 (by decide)
   · exfalso
     have e := conj_mul_of hgc hgw
     rw [hls] at e
-    have h1 : ((βr s) - 1).rank = ((βr (rs 6 * xs)) - 1).rank := by rw [← e, rank_conj']
+    have h1 : ((βr s) - 1).rank = ((βr (rs 6 * xs)) - 1).rank := by rw [← e, CFSG.Monster.B.GSide.rank_conj_inv]
     rw [hr, rank_rs6_mul_xs] at h1
     exact absurd h1 (by decide)
 
@@ -588,7 +544,7 @@ theorem n1Test_of_symm
     IsConj (cE' * xhatEam) (vStabEam y) ∨
       ∃ i₁ ∈ commutator Eam, ∃ i₂ ∈ commutator Eam, i₁ * i₁ = 1 ∧ i₂ * i₂ = 1 ∧
         i₁ * i₂ * (i₁ * i₂) = vStabEam y := by
-  obtain ⟨-, hr, -⟩ := native_inner_involution_census labelS_mem_Qs (IsConj.refl labelS)
+  obtain ⟨-, hr, -⟩ := native_inner_involution_census CFSG.Monster.B.CTIB.labelS_mem (IsConj.refl labelS)
   rcases hr _ hsQ hsc hs2 hs1 hsl with ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩
   · exact Or.inr (dihedral_Eam_of_D8At hsc (d8At_of_RB hs2 hsc h1 h2))
   · left

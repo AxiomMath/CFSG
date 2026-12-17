@@ -29,7 +29,7 @@ theorem l34CQ_true : l34CQ = true := by
   unfold l34CQ l34C
   rw [hS.1, cent1, r1_eq]
   refine cqTab_of L34Scan.canonC.1 (fun c hc => ?_) (cnRP (by decide)) kCQ9304
-  obtain ⟨h1, h2⟩ := andB_iff.1 (CFSG.KS.Raw.Orb.allN_iff.1 kInv9304 c hc)
+  obtain ⟨h1, h2⟩ := CFSG.KC.SortTree.andB_true_iff.1 (CFSG.KS.Raw.Orb.allN_iff.1 kInv9304 c hc)
   exact ⟨h1, Nat.eq_of_beq_eq_true h2⟩
 
 theorem l34Key_true : l34Key = true := by
@@ -39,7 +39,7 @@ theorem l34Key_true : l34Key = true := by
   exact scanSl_spec (L := 1344) (K := 180) (by decide) (by decide) fun s hs => by
     have h1 := key9304All s hs
     unfold key9304 at h1
-    rwa [strictB_app] at h1
+    rwa [CFSG.KS.PF.strictB_eqP] at h1
 
 end CertificateChecks.KernelLC.L34Key
 

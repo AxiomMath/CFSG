@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.AS35CSmith
 public import CFSG.LargeExtraspecial.DWSm77Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 

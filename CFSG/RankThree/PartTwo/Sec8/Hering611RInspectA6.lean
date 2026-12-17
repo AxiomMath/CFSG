@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.LocalRank.SolvablePrimeComplementCore
 import CFSG.RankThree.PartTwo.KFacts.K71Item89
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.A6PowNine
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -13,17 +16,13 @@ section Cover
 
 variable {H : Type} [Group H] [Finite H] (π : H →* alternatingGroup (Fin 6))
 
-theorem a6_pow_three_of_pow_nine (g : alternatingGroup (Fin 6)) (h : g ^ 9 = 1) : g ^ 3 = 1 := by
-  revert g
-  decide +kernel
-
 omit [Finite H] in
 theorem card_eq_of_surjective (hπ : Function.Surjective π) :
     Nat.card H = 360 * Nat.card π.ker := by
   have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup π.ker
   have h2 : Nat.card (H ⧸ π.ker) = 360 := by
     rw [Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective π hπ).toEquiv,
-      KFacts.card_alternatingGroup_six]
+      ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   rw [h1, h2]
 
 omit [Finite H] in
@@ -53,11 +52,11 @@ theorem exists_elemAbelian_nine (hπ : Function.Surjective π) (hker : ¬ 3 ∣ 
   have hcard : Nat.card (R : Subgroup H) = 9 := by
     rw [Sylow.card_eq_multiplicity R, card_eq_of_surjective π hπ]
     have hk0 : Nat.card π.ker ≠ 0 := Nat.card_pos.ne'
-    rw [Nat.factorization_mul (by norm_num) hk0, Finsupp.add_apply,
+    rw [Nat.factorization_mul (by norm_num) hk0, add_apply,
       Nat.factorization_eq_zero_of_not_dvd hker]
     have : (Nat.factorization 360) 3 = 2 := by
       have h : (360 : ℕ) = 3 ^ 2 * 40 := by norm_num
-      rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
         Nat.Prime.factorization_pow Nat.prime_three,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
       simp
@@ -76,7 +75,7 @@ theorem exists_elemAbelian_nine (hπ : Function.Surjective π) (hker : ¬ 3 ∣ 
       have : x ^ 9 = 1 := h9
       rw [this, one_pow, map_one]
     have hx3 : π x ^ 3 = 1 := by
-      have h := a6_pow_three_of_pow_nine (π x)
+      have h := A6_pow_nine (π x)
         (by rw [← map_pow]; rw [show x ^ 9 = 1 from h9, map_one])
       exact h
     refine eq_one_of_mem_ker_pow_nine π hker (z := x ^ 3) ?_ ?_

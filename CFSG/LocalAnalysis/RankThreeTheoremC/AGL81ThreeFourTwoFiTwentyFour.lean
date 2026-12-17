@@ -30,7 +30,7 @@ theorem fi24Seven_sylow_facts
     show (Nat.card CFSG.Blueprint.NativeSporadic.Fi24prime).factorization 7 = 3
     rw [CFSG.Sporadic.Fi24.card_Fi24prime,
       show (1255205709190661721292800 : ℕ) = 7 ^ 3 * 3659491863529626009600 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow (by norm_num : Nat.Prime 7), Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   obtain ⟨x, y, -, -, hxy, hQ⟩ := (CFSG.RankThree.PartOne.CTP.hasNoncommPair_Fi24_seven).map

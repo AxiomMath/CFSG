@@ -84,7 +84,7 @@ theorem TightStd8R.secTwinOmegaF_or_twinE4 (h4 : Thm4RBelow 3 n)
       omegaNbr (restrictFamily Φ X) ((secImg Ω (z * t) K).subgroupOf X) := by
     obtain ⟨hJΦ, hne, T', hT', hT'J, hT'N⟩ := hs.secImg_J_mem_omegaNbr
     have hT'syl : IsSylow2In T' (secImg Ω (z * t) J) :=
-      Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΦ.hyp hJΦ hT' hT'J
+      Sec6Gen.isSylow2In_of_mem_RSet_of_le hΦ.hyp hJΦ hT' hT'J
     exact ⟨⟨_, hJΦ, hJX, rfl⟩, subgroupOf_ne_of_ne hKX hJX hne, T'.subgroupOf X,
       mem_RSet_restrict hJΦ hJX hT'syl,
       fun y hy => Subgroup.mem_subgroupOf.mpr (hT'J (Subgroup.mem_subgroupOf.mp hy)),
@@ -119,7 +119,7 @@ theorem TightStd8R.secTwinOmegaF_or_twinE4 (h4 : Thm4RBelow 3 n)
     have hcd := Subgroup.mem_center_iff.mp (hNle hc) d
     rw [hcd, mul_assoc, mul_inv_cancel, mul_one]
     exact hc⟩
-  have hN2 : IsPGroup 2 ↥N := Balance.isPGroup_zpowers_of_mul_self_eq_one hsq
+  have hN2 : IsPGroup 2 ↥N := RankThree.GF2n.Stroth80.isPGroup_two_zpowers_of_sq hsq
   obtain ⟨S', hdat, hq, hsg, hof, hhyp, hae, htw', hne⟩ :=
     twinQuotDatum ↥X (restrictFamily Φ X) hΦX hOX hAX _ hA hgenA _ hB hAB x x' hx hx' hcen N rfl
   have hlt : Nat.card (↥X ⧸ N) < n := by

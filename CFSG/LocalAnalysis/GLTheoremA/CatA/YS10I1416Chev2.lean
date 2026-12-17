@@ -53,7 +53,7 @@ theorem pQuot_equiv_of_centMod {G : Type} [Group G] [Finite G] {p : ℕ} {X K J 
   obtain ⟨hcov, ⟨eC⟩⟩ := cover_facts hp (inf_le_left : C ≤ K) hCK
   have hqK : CFSG.Open.IsQuasisimple (PQuot p K) := isQuasisimple_pQuot_of_glaPComponent hp hK
   have hqC : CFSG.Open.IsQuasisimple (PQuot p C) :=
-    CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv eC.symm hqK
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv eC.symm hqK
   obtain ⟨-, hlay, hbar⟩ := glaPLayer_of_isQuasisimple hqC
   have hJeq : J = GLAPLayer p C := hlay J hJ
   have hbarJ : barX p C J = ⊤ := hJeq ▸ hbar

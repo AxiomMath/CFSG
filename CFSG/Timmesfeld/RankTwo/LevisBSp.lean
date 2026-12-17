@@ -93,10 +93,6 @@ theorem sp_commute_of_notMem {n : ℕ} {α β : Fin n → ℤ}
   rw [hnil, List.map_nil, List.prod_nil] at e
   exact commutatorElement_eq_one_iff_commute.1 e
 
-theorem c3_mem_roots {v : Fin 3 → ℤ} (hv : v ∈ c3Roots) :
-    v ∈ CFSG.LieType.RootSystem.roots (isFiniteType_cartanC 3) ∅ :=
-  mem_roots_of_mem_c3Roots hv
-
 theorem c3_notMem_roots {v : Fin 3 → ℤ} (hv : v ∉ c3Roots) :
     v ∉ CFSG.LieType.RootSystem.roots (isFiniteType_cartanC 3) ∅ :=
   fun h => hv (mem_roots_iff_mem_c3Roots.1 h)
@@ -104,7 +100,7 @@ theorem c3_notMem_roots {v : Fin 3 → ℤ} (hv : v ∉ c3Roots) :
 theorem sp3_commute {α β : Fin 3 → ℤ} (hα : α ∈ c3Roots) (hβ : β ∈ c3Roots) (hαβ : α + β ≠ 0)
     (h11 : α + β ∉ c3Roots) (h21 : 2 • α + β ∉ c3Roots) (h12 : α + 2 • β ∉ c3Roots)
     (c d : F) : Commute (Sp.x 3 F α c) (Sp.x 3 F β d) :=
-  sp_commute_of_notMem (c3_mem_roots hα) (c3_mem_roots hβ) hαβ (c3_notMem_roots h11)
+  sp_commute_of_notMem (CFSG.Timmesfeld.LieEmbed.mem_roots_of_mem_c3Roots hα) (CFSG.Timmesfeld.LieEmbed.mem_roots_of_mem_c3Roots hβ) hαβ (c3_notMem_roots h11)
     (c3_notMem_roots h21) (c3_notMem_roots h12) c d
 
 @[expose] def ht3 : (Fin 3 → ℤ) →+ ℤ where
@@ -116,7 +112,7 @@ theorem sp3_prodInjective (L : List (Fin 3 → ℤ)) (hL : L.Nodup)
     (hR : ∀ γ ∈ L, γ ∈ c3Roots ∧ 0 < γ 0 + γ 1 + γ 2)
     (hsort : L.Pairwise fun γ δ => γ 0 + γ 1 + γ 2 ≤ δ 0 + δ 1 + δ 2) :
     ProdInjectiveFor (Symplectic.rootGroup 3 F) L :=
-  Sp.prodInjective ht3 L hL (fun γ hγ => ⟨c3_mem_roots (hR γ hγ).1, (hR γ hγ).2⟩) hsort
+  Sp.prodInjective ht3 L hL (fun γ hγ => ⟨CFSG.Timmesfeld.LieEmbed.mem_roots_of_mem_c3Roots (hR γ hγ).1, (hR γ hγ).2⟩) hsort
 
 theorem sp3_commute_100_110 (s t : F) :
     Commute (Sp.x 3 F ![1, 0, 0] s) (Sp.x 3 F ![1, 1, 0] t) :=
@@ -405,9 +401,9 @@ theorem pos01 [Finite F] :
       fun g => f (c3i01 g.1) g.2 := funext fun g => c3PsiOf_r f _ _
   refine extendsToHom_of_wordRels Sp.isParametrization (cm := a2Cm (K := F)) (ht := a2Ht)
     (fun α s β t => a2Cm_mem_above α s β t) (fun i => c3r (c3i01 i))
-    (c3r_injective.comp (by decide)) (fun i => c3_mem_roots (c3r_mem _)) ?_ [0, 2, 1]
+    (c3r_injective.comp (by decide)) (fun i => CFSG.Timmesfeld.LieEmbed.mem_roots_of_mem_c3Roots (c3r_mem _)) ?_ [0, 2, 1]
     (by decide) sp3_prodInjective01 ?_ (c3PsiOf f) ?_
-  · exact rels_a2Cm_of (fun i c d => (Sp.isParametrization _ (c3_mem_roots (c3r_mem _))).2.1 c d)
+  · exact rels_a2Cm_of (fun i c d => (Sp.isParametrization _ (CFSG.Timmesfeld.LieEmbed.mem_roots_of_mem_c3Roots (c3r_mem _))).2.1 c d)
       (fun s t => sp3_comm_100_010 s t) (fun s t => sp3_commute_100_110 s t)
       (fun s t => sp3_commute_110_010 s t)
   · rintro γ ⟨hγ, hpos⟩
@@ -431,9 +427,9 @@ theorem pos12 [CharP F 2] [Finite F] :
       fun g => f (c3i12 g.1) g.2 := funext fun g => c3PsiOf_r f _ _
   refine extendsToHom_of_wordRels Sp.isParametrization (cm := b2Cm (K := F)) (ht := b2Ht)
     (fun α s β t => b2Cm_mem_above α s β t) (fun i => c3r (c3i12 i))
-    (c3r_injective.comp (by decide)) (fun i => c3_mem_roots (c3r_mem _)) ?_ [0, 3, 1, 2]
+    (c3r_injective.comp (by decide)) (fun i => CFSG.Timmesfeld.LieEmbed.mem_roots_of_mem_c3Roots (c3r_mem _)) ?_ [0, 3, 1, 2]
     (by decide) sp3_prodInjective12 ?_ (c3PsiOf f) ?_
-  · exact rels_b2Cm_of (fun i c d => (Sp.isParametrization _ (c3_mem_roots (c3r_mem _))).2.1 c d)
+  · exact rels_b2Cm_of (fun i c d => (Sp.isParametrization _ (CFSG.Timmesfeld.LieEmbed.mem_roots_of_mem_c3Roots (c3r_mem _))).2.1 c d)
       (fun s t => sp3_comm_010_001 s t) (fun s t => sp3_commute_010_011 s t)
       (fun s t => sp3_commute_010_021 s t) (fun s t => sp3_commute_011_021 s t)
       (fun s t => sp3_commute_011_001 s t) (fun s t => sp3_commute_021_001 s t)
@@ -461,10 +457,10 @@ theorem pos02 [Finite F] :
       fun g => f (c3i02 g.1) g.2 := funext fun g => c3PsiOf_r f _ _
   refine extendsToHom_of_wordRels Sp.isParametrization (cm := a1a1Cm (K := F)) (ht := a1a1Ht)
     (fun α s β t => a1a1Cm_mem_above α s β t) (fun i => c3r (c3i02 i))
-    (c3r_injective.comp (by decide)) (fun i => c3_mem_roots (c3r_mem _)) ?_ [0, 1]
+    (c3r_injective.comp (by decide)) (fun i => CFSG.Timmesfeld.LieEmbed.mem_roots_of_mem_c3Roots (c3r_mem _)) ?_ [0, 1]
     (by decide) sp3_prodInjective02 ?_ (c3PsiOf f) ?_
   · exact rels_a1a1Cm_of
-      (fun i c d => (Sp.isParametrization _ (c3_mem_roots (c3r_mem _))).2.1 c d)
+      (fun i c d => (Sp.isParametrization _ (CFSG.Timmesfeld.LieEmbed.mem_roots_of_mem_c3Roots (c3r_mem _))).2.1 c d)
       (fun s t => sp3_commute_100_001 s t)
   · rintro γ ⟨hγ, hpos⟩
     rcases c3_pair02 hγ with rfl | rfl | rfl | rfl
@@ -541,15 +537,15 @@ theorem mem_range_phiOf (γ : Fin 3 → ℤ) (a : Fin 12) (ha : c3r a = γ) (x :
     x ∈ Set.range (phiOf (rootDatum 3 F) (Sp.x 3 F) (c3PsiOf f) γ) := by
   subst ha
   obtain ⟨c, rfl⟩ := hx
-  exact ⟨⟨Sp.x 3 F (c3r a) c, x_mem_rootGroup Sp.isParametrization (c3_mem_roots (c3r_mem a)) c⟩,
-    (phiOf_x Sp.isParametrization (c3PsiOf f) (c3_mem_roots (c3r_mem a)) c _).trans
+  exact ⟨⟨Sp.x 3 F (c3r a) c, x_mem_rootGroup Sp.isParametrization (CFSG.Timmesfeld.LieEmbed.mem_roots_of_mem_c3Roots (c3r_mem a)) c⟩,
+    (phiOf_x Sp.isParametrization (c3PsiOf f) (CFSG.Timmesfeld.LieEmbed.mem_roots_of_mem_c3Roots (c3r_mem a)) c _).trans
       (c3PsiOf_r f a c)⟩
 
 omit h in
 theorem range_phiOf_c3r (γ : Fin 3 → ℤ) (a : Fin 12) (ha : c3r a = γ) :
     Set.range (phiOf (rootDatum 3 F) (Sp.x 3 F) (c3PsiOf f) γ) = Set.range (f a) := by
   subst ha
-  refine (range_phiOf Sp.isParametrization (c3PsiOf f) (c3_mem_roots (c3r_mem a))).trans ?_
+  refine (range_phiOf Sp.isParametrization (c3PsiOf f) (CFSG.Timmesfeld.LieEmbed.mem_roots_of_mem_c3Roots (c3r_mem a))).trans ?_
   exact congrArg Set.range (funext fun c => c3PsiOf_r f a c)
 
 theorem hgen : Subgroup.closure (⋃ k : Fin 3,
@@ -572,9 +568,9 @@ theorem hnt : ∃ k : Fin 3, ∃ x,
       ∃ x, phiOf (rootDatum 3 F) (Sp.x 3 F) (c3PsiOf f) γ x ≠ 1 := by
     rintro γ rfl
     refine ⟨⟨Sp.x 3 F (c3r 0) c, x_mem_rootGroup Sp.isParametrization
-      (c3_mem_roots (c3r_mem 0)) c⟩, ?_⟩
+      (CFSG.Timmesfeld.LieEmbed.mem_roots_of_mem_c3Roots (c3r_mem 0)) c⟩, ?_⟩
     exact fun h1 => hc ((c3PsiOf_r f 0 c).symm.trans
-      ((phiOf_x Sp.isParametrization (c3PsiOf f) (c3_mem_roots (c3r_mem 0)) c _).symm.trans h1))
+      ((phiOf_x Sp.isParametrization (c3PsiOf f) (CFSG.Timmesfeld.LieEmbed.mem_roots_of_mem_c3Roots (c3r_mem 0)) c _).symm.trans h1))
   exact ⟨0, key (Pi.single 0 1) (by decide)⟩
 
 end IsC3Frame
@@ -597,8 +593,8 @@ theorem sp3_commuting [CharP F 2] (i j : Fin 3) (hij : cartanC 3 i j = -2) :
     decide
   rw [e1] at ha
   rw [e2] at hb
-  obtain ⟨s, rfl⟩ := exists_x_eq Sp.isParametrization (c3_mem_roots (by decide)) ha
-  obtain ⟨t, rfl⟩ := exists_x_eq Sp.isParametrization (c3_mem_roots (by decide)) hb
+  obtain ⟨s, rfl⟩ := exists_x_eq Sp.isParametrization (CFSG.Timmesfeld.LieEmbed.mem_roots_of_mem_c3Roots (by decide)) ha
+  obtain ⟨t, rfl⟩ := exists_x_eq Sp.isParametrization (CFSG.Timmesfeld.LieEmbed.mem_roots_of_mem_c3Roots (by decide)) hb
   exact sp3_commute_010_011 s t
 
 end Frame

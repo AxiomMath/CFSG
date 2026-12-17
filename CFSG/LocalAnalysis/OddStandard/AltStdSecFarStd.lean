@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecFarCbar
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -76,7 +80,7 @@ theorem sylow_le_kbar (hm : 10 ≤ m) (P : Sylow 2 ↥(Jbar O h4))
     have : (⟨x, hx⟩ : ↥(P : Subgroup (Jbar O h4))) ∈ H := htop ▸ mem_top _
     exact this
   have := (P.isPGroup).isNilpotent
-  obtain ⟨n, hn, hnH⟩ := IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent H hlt)
+  obtain ⟨n, hn, hnH⟩ := exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent H hlt)
   have heJ : ebar O h4 ∈ Jbar O h4 := hKJ ⟨_, rfl⟩
   have heK : (⟨ebar O h4, heJ⟩ : Jbar O h4) ∈ (kbar O h4).subgroupOf (Jbar O h4) :=
     (⟨_, rfl⟩ : ebar O h4 ∈ kbar O h4)
@@ -134,50 +138,11 @@ theorem exists_conj_kbar_of_mul_self (hm : 10 ≤ m) {s : Cbar O h4} (hs : s ∈
   calc s = j * (j⁻¹ * s * j) * j⁻¹ := by group
     _ = 1 := by rw [h]; group
 
-theorem normalizer_le_normalizer_centralizer' {X : Type*} [Group X] (A : Subgroup X) :
-    normalizer (A : Set X) ≤ normalizer (centralizer (A : Set X) : Set X) := by
-  intro g hg
-  have key : ∀ g ∈ normalizer (A : Set X), ∀ x ∈ centralizer (A : Set X),
-      g * x * g⁻¹ ∈ centralizer (A : Set X) := by
-    intro g hg x hx
-    rw [mem_centralizer_iff] at hx ⊢
-    intro a ha
-    have ha' : g⁻¹ * a * g ∈ A := by
-      have := (mem_normalizer_iff.1 (inv_mem hg) a).1 ha
-      simpa using this
-    have := hx _ ha'
-    calc a * (g * x * g⁻¹) = g * ((g⁻¹ * a * g) * x) * g⁻¹ := by group
-      _ = g * (x * (g⁻¹ * a * g)) * g⁻¹ := by rw [this]
-      _ = g * x * g⁻¹ * a := by group
-  rw [mem_normalizer_iff]
-  intro x
-  refine ⟨key g hg x, fun hx => ?_⟩
-  have := key g⁻¹ (inv_mem hg) _ hx
-  simpa [mul_assoc] using this
-
-theorem centralizer_le_normalizer' {X : Type*} [Group X] (A : Subgroup X) :
-    centralizer (A : Set X) ≤ normalizer (A : Set X) := by
-  intro g hg
-  rw [mem_normalizer_iff]
-  intro a
-  constructor
-  · intro ha
-    have h1 := mem_centralizer_iff.1 hg a ha
-    have e : g * a * g⁻¹ = a := by rw [← h1]; group
-    rw [e]; exact ha
-  · intro ha
-    have h1 := mem_centralizer_iff.1 hg _ ha
-    have e : a = g * a * g⁻¹ := by
-      calc a = g⁻¹ * ((g * a * g⁻¹) * g) := by group
-        _ = g⁻¹ * (g * (g * a * g⁻¹)) := by rw [h1]
-        _ = g * a * g⁻¹ := by group
-    rw [e]; exact ha
-
 omit [Finite G] in
 theorem isQuasisimple_L0bar (hm : 6 ≤ m) : CFSG.Open.IsQuasisimple ↥(L0bar O h4) := by
   have e := L0barEquiv O h4 (by omega)
   have hs : IsSimpleGroup ↥(L0bar O h4) := isSimpleGroup_of_alt (by omega) e
-  have hc : center ↥(L0bar O h4) = ⊥ := center_eq_bot_of_alt (by omega) e
+  have hc : center ↥(L0bar O h4) = ⊥ := center_eq_bot_of_mulEquiv_alt (by omega) e
   refine ⟨?_, ?_⟩
   · rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator ↥(L0bar O h4)) with h | h
     · exfalso
@@ -200,9 +165,9 @@ theorem isQuasisimple_L0bar (hm : 6 ≤ m) : CFSG.Open.IsQuasisimple ↥(L0bar O
 theorem isStandard_L0bar (hNE : L0Normal O (kleinR h4)) (hNy : L0Normal O (cycR h4))
     (hm : 10 ≤ m) : CFSG.Open.standardComponentIsStandard (L0bar O h4) := by
   have hNL : normalizer (L0bar O h4 : Set (Cbar O h4)) ≤
-      normalizer (Jbar O h4 : Set (Cbar O h4)) := normalizer_le_normalizer_centralizer' _
+      normalizer (Jbar O h4 : Set (Cbar O h4)) := normalizer_le_centralizer_normalizer _
   have hJL : Jbar O h4 ≤ normalizer (L0bar O h4 : Set (Cbar O h4)) :=
-    centralizer_le_normalizer' _
+    centralizer_le_normalizer_set _
   have hcent : ∀ {t : Cbar O h4}, t ∈ kbar O h4 → t ≠ 1 →
       centralizer ({t} : Set (Cbar O h4)) ≤ normalizer (L0bar O h4 : Set (Cbar O h4)) :=
     fun ht ht1 => centralizer_le_normalizer_L0bar O h4 hNE hNy ht ht1

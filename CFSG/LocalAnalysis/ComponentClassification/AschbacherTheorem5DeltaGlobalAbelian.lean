@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaGlobalMove
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
 
 public section
 
@@ -76,16 +77,16 @@ theorem sylow_normalizer_abelian (hloc : SectionSixLocalResults)
       rw [mem_rightConjugate_iff]
       simpa [mul_assoc] using hy.2
     have h2 := hle h1
-    rw [← AschbacherTheorem3.rightConjugate_normalizer, mem_rightConjugate_iff] at h2
+    rw [← AS81.rightConjugate_normalizer, mem_rightConjugate_iff] at h2
     simpa [mul_assoc] using h2
   have hT' : ¬ d.T ≤ rightConjugate (factorZStar D Abar a) d.g := by
     rw [hdg]
     intro hle
     have hsyl : IsSylowOf 2 (rightConjugate d.T g) (A ⊓
         Subgroup.normalizer (rightConjugate A g : Set G)) := by
-      have h1 := AschbacherTheorem3.isSylowOf_rightConjugate d.sylowT g
+      have h1 := RankTwoSporadic.J2End.isSylowOf_conj d.sylowT g
       rwa [hdg, AschbacherTheorem3.rightConjugate_inf, rightConjugate_mul, inv_mul_cancel,
-        rightConjugate_one, AschbacherTheorem3.rightConjugate_normalizer] at h1
+        rightConjugate_one, AS81.rightConjugate_normalizer] at h1
     obtain ⟨c, hc, hcW⟩ := AschbacherTheorem3.exists_rightConjugate_eq_of_isSylowOf hW hsyl
     apply hWZ
     rw [← hcW]
@@ -98,9 +99,9 @@ theorem sylow_normalizer_abelian (hloc : SectionSixLocalResults)
   have hTab : IsMulCommutative d.T := AschbacherTheorem3.isMulCommutative_of_le le_sup_left hab
   have hsyl : IsSylowOf 2 (rightConjugate d.T g) (A ⊓
       Subgroup.normalizer (rightConjugate A g : Set G)) := by
-    have h1 := AschbacherTheorem3.isSylowOf_rightConjugate d.sylowT g
+    have h1 := RankTwoSporadic.J2End.isSylowOf_conj d.sylowT g
     rwa [hdg, AschbacherTheorem3.rightConjugate_inf, rightConjugate_mul, inv_mul_cancel,
-      rightConjugate_one, AschbacherTheorem3.rightConjugate_normalizer] at h1
+      rightConjugate_one, AS81.rightConjugate_normalizer] at h1
   obtain ⟨c, -, hcW⟩ := AschbacherTheorem3.exists_rightConjugate_eq_of_isSylowOf hW hsyl
   rw [← hcW]
   exact AschbacherTheorem3.isMulCommutative_rightConjugate

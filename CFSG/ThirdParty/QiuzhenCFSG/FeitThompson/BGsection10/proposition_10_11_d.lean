@@ -4,6 +4,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection10.proposition_1
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection3.Remaining
 import Mathlib.GroupTheory.Schreier
 import Mathlib.LinearAlgebra.Projectivization.Cardinality
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 namespace CFSG
 end CFSG
@@ -59,7 +60,7 @@ private theorem CFSG.section10_msigma_isPiSubgroup_pPrime_of_not_mem_sigma
   exact hpσ (by simpa [hqp] using hqσ)
 
 omit [Finite G] [IsMinCE G] in
-private theorem CFSG.section10_commutator_le_ambientDerived_of_le
+public theorem CFSG.section10_commutator_le_ambientDerived_of_le
     {M K P : Subgroup G} (hKle : K ≤ M) (hPle : P ≤ M) :
     ⁅K, P⁆ ≤ ambientDerivedSubgroup M := by
   have hcomm_le : ⁅K, P⁆ ≤ ⁅M, M⁆ :=
@@ -68,51 +69,6 @@ private theorem CFSG.section10_commutator_le_ambientDerived_of_le
   change ⁅K, P⁆ ≤ (_root_.commutator M).map M.subtype
   rw [Subgroup.map_subtype_commutator]
   exact hcomm_le
-
-omit [Finite G] [IsMinCE G] in
-private theorem CFSG.section10_isPiSubgroup_sup_of_normal_right
-    {π : Set Nat.Primes} {H K : Subgroup G}
-    (hH : IsPiSubgroup (G := G) π H) (hK : IsPiSubgroup (G := G) π K)
-    [K.Normal] :
-    IsPiSubgroup (G := G) π (H ⊔ K) := by
-  intro p hpSup
-  have hmul : (↑(H ⊔ K) : Set G) = (H : Set G) * (K : Set G) := by
-    simpa using (Subgroup.mul_normal H K)
-  have hcard_sup_set :
-      Nat.card (↑(H ⊔ K) : Set G) =
-        Nat.card ((H : Set G) * (K : Set G) : Set G) :=
-    Nat.card_congr (Set.equivOfEq hmul)
-  have hcard_sup :
-      Nat.card (↥(H ⊔ K)) = Nat.card ((H : Set G) * (K : Set G) : Set G) := by
-    simpa using hcard_sup_set
-  have hcard_mul :
-      Nat.card ((H : Set G) * (K : Set G) : Set G) =
-        Nat.card K * Nat.card ((H : Set G).image (↑) : Set (G ⧸ K)) := by
-    simpa using
-      (Subgroup.card_mul_eq_card_subgroup_mul_card_quotient
-        (s := K) (t := (H : Set G)))
-  have hset_image :
-      ((H : Set G).image (↑) : Set (G ⧸ K)) =
-        (H.map (QuotientGroup.mk' K) : Set (G ⧸ K)) := by
-    simp [Subgroup.coe_map]
-  have hcard_image_set :
-      Nat.card ((H : Set G).image (↑) : Set (G ⧸ K)) =
-        Nat.card (H.map (QuotientGroup.mk' K) : Set (G ⧸ K)) :=
-    Nat.card_congr (Set.equivOfEq hset_image)
-  have hcard_image_subgroup :
-      Nat.card ((H : Set G).image (↑) : Set (G ⧸ K)) =
-        Nat.card (H.map (QuotientGroup.mk' K)) := by
-    exact hcard_image_set
-  have hp_mul :
-      p.val ∣ Nat.card K * Nat.card ((H : Set G).image (↑) : Set (G ⧸ K)) := by
-    rw [← hcard_mul, ← hcard_sup]
-    exact hpSup
-  rcases p.property.dvd_mul.mp hp_mul with hpK | hpImg
-  · exact hK p hpK
-  · have hpMap : p.val ∣ Nat.card (H.map (QuotientGroup.mk' K)) := by
-      rwa [hcard_image_subgroup] at hpImg
-    exact hH p (hpMap.trans
-      (Subgroup.card_map_dvd (H := H) (QuotientGroup.mk' K)))
 
 omit [Finite G] [IsMinCE G] in
 private theorem CFSG.section10_isPiSubgroup_sup_of_le_normalizer
@@ -153,13 +109,13 @@ private theorem CFSG.section10_isPiSubgroup_sup_of_le_normalizer
       _ = ⊤ := by simp
   have htopπ : IsPiSubgroup (G := S) π (⊤ : Subgroup S) := by
     rw [← hHsKs_top]
-    exact section10_isPiSubgroup_sup_of_normal_right
+    exact IsPiSubgroup.sup_of_normal_right
       (G := S) (π := π) (H := Hs) (K := Ks) hHsπ hKsπ
   intro q hq
   exact htopπ q (by simpa using hq)
 
 omit [Finite G] [IsMinCE G] in
-private theorem CFSG.section10_le_normalizer_sup_of_le_normalizers
+public theorem CFSG.section10_le_normalizer_sup_of_le_normalizers
     {R A B : Subgroup G}
     (hRA : R ≤ Subgroup.normalizer (A : Set G))
     (hRB : R ≤ Subgroup.normalizer (B : Set G)) :
@@ -195,7 +151,7 @@ private theorem CFSG.section10_le_normalizer_sup_of_le_normalizers
     simpa [mul_assoc] using hx'
 
 omit [IsMinCE G] in
-private theorem CFSG.section10_commutator_centralizerIn_eq_bot_of_coprime
+public theorem CFSG.section10_commutator_centralizerIn_eq_bot_of_coprime
     {K P : Subgroup G}
     (hPnormK : P ≤ Subgroup.normalizer (K : Set G))
     (hcop : Nat.Coprime (Nat.card P) (Nat.card K))
@@ -241,7 +197,7 @@ private theorem CFSG.section10_commutator_centralizerIn_eq_bot_of_coprime
   exact congrArg Subtype.val (Subgroup.mem_bot.mp hxbot)
 
 omit [Finite G] [IsMinCE G] in
-private theorem CFSG.section10_subgroupCentralizerIn_sup_eq_bot_of_normalized_factors
+public theorem CFSG.section10_subgroupCentralizerIn_sup_eq_bot_of_normalized_factors
     {A B P : Subgroup G}
     (hPnormA : P ≤ Subgroup.normalizer (A : Set G))
     (hPnormB : P ≤ Subgroup.normalizer (B : Set G))
@@ -363,7 +319,7 @@ private theorem CFSG.section10_commutator_le_centralizer_msigma_of_10_11d
   let T : Subgroup G := P ⊔ S
   have : Fact p.val.Prime := ⟨p.property⟩
   have hPnormK : P ≤ Subgroup.normalizer (K : Set G) :=
-    hPle.trans (section10_subgroupNormalizerIn_le_normalizer M (K : Set G))
+    hPle.trans (CFSG.subgroupNormalizerIn_le_normalizer M (K : Set G))
   have hPleM : P ≤ M :=
     hPle.trans (section10_subgroupNormalizerIn_le M (K : Set G))
   have hK0leK : K0 ≤ K := by
@@ -427,7 +383,7 @@ private theorem CFSG.section10_commutator_le_centralizer_msigma_of_10_11d
     refine (IsPGroup.iff_card (p := p.val) (G := P)).2 ?_
     exact ⟨1, by simp [hPcard, pow_one]⟩
   have hPπ : IsPiSubgroup (G := G) ({p} : Set Nat.Primes) P :=
-    section8_isPiSubgroup_singleton_of_isPGroup hPp
+    CFSG.isPiSubgroup_singleton_of_isPGroup hPp
   have hp'_disj_singleton : Disjoint (section10PPrimeSet p) ({p} : Set Nat.Primes) := by
     rw [Set.disjoint_left]
     intro q hqcomp hqp
@@ -458,7 +414,7 @@ private theorem CFSG.section10_commutator_le_centralizer_msigma_of_10_11d
   have hsolvT : Group.IsSolvable T :=
     IsMinCE.proper_subgroups_solvable T (lt_top_iff_ne_top.2 hTne_top)
   have hoddT : Odd (Nat.card T) :=
-    odd_of_card_dvd IsMinCE.odd_order (Subgroup.card_subgroup_dvd_card T)
+    Odd.of_dvd_nat IsMinCE.odd_order (Subgroup.card_subgroup_dvd_card T)
   have hSnormalT : (S.subgroupOf T).Normal := by
     simpa [S, T] using
       (Subgroup.normal_subgroupOf_sup_of_le_normalizer
@@ -494,7 +450,7 @@ private theorem CFSG.section10_commutator_le_centralizer_msigma_of_10_11d
       exact ⟨s, hs, r, hr, hsr⟩
   have hPsub_prime : Nat.Prime (Nat.card (P.subgroupOf T)) := by
     have hcard : Nat.card (P.subgroupOf T) = p.val := by
-      rw [natCard_subgroupOf_eq P T (by simp [T]), hPcard]
+      rw [CFSG.rankThree_card_subgroupOf_eq P T (by simp [T]), hPcard]
     simpa [hcard] using p.property
   have hfixT : subgroupCentralizerIn (S.subgroupOf T) (P.subgroupOf T) = ⊥ := by
     rw [subgroupCentralizerIn_subgroupOf_eq T S P (by simp [T]), hSfix]
@@ -539,7 +495,7 @@ public theorem CFSG.proposition_10_11_d
   let K0 : Subgroup G := ⁅K, P⁆
   let D : Subgroup G := subgroupCentralizerIn K (section10Msigma M) ⊓ ambientDerivedSubgroup M
   have hPnormK : P ≤ Subgroup.normalizer (K : Set G) :=
-    hPle.trans (section10_subgroupNormalizerIn_le_normalizer M (K : Set G))
+    hPle.trans (CFSG.subgroupNormalizerIn_le_normalizer M (K : Set G))
   have hPleM : P ≤ M :=
     hPle.trans (section10_subgroupNormalizerIn_le M (K : Set G))
   have hK0cent : K0 ≤ Subgroup.centralizer (section10Msigma M : Set G) := by
@@ -567,7 +523,7 @@ public theorem CFSG.proposition_10_11_d
     have hnormD_le_normK0 :
         Subgroup.normalizer (D : Set G) ≤ Subgroup.normalizer (K0 : Set G) := by
       have hnorm :=
-        section10_normalizer_le_normalizer_map_subtype_of_characteristic_pre
+        CFSG.normalizer_le_normalizer_map_characteristic
           (G := G) D K0D
       have hmap_eq : (K0D.map D.subtype : Subgroup G) = K0 := by
         calc

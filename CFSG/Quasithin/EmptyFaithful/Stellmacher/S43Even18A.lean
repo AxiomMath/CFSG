@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43EvenDefs
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43BaseE2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -67,7 +71,7 @@ theorem stab_le_normalizer_of_Lres (hA : F53Amalgam H M S) (hβ : β ∈ nbrs α
     (hTU : ∀ t ∈ stab α ⊓ stab β, ∀ u ∈ U, t * u * t⁻¹ ∈ U) :
     stab α ≤ Subgroup.normalizer (U : Set G) := by
   have hT := sylow_stab_inf_left hA hβ
-  refine Sit43.le_normalizer_of_conj_mem fun y hy u hu => ?_
+  refine CFSG.le_normalizer_of_conj fun y hy u hu => ?_
   have hTL : stab α ⊓ stab β ≤ Subgroup.normalizer (Lres α : Set G) :=
     inf_le_left.trans (le_normalizer_oTwoRes (stab α))
   obtain ⟨a, ha, t, ht, e⟩ := (F1.mem_sup_iff_exists_mul_of_normalizes hTL).mp
@@ -85,7 +89,7 @@ theorem not_forall_Lres_comm (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : 
     intro l hl v hv
     have e : l * v * l⁻¹ = (l * v * l⁻¹ * v⁻¹) * v := by group
     rw [e]
-    exact (Vn β).mul_mem (Sit43.Zv_le_Vn hβ (hL l hl v (hVW hv))) hv
+    exact (Vn β).mul_mem (F53B3.O2.Zv_mu_le_Vn hβ (hL l hl v (hVW hv))) hv
   have hTV : ∀ t ∈ stab α ⊓ stab β, ∀ v ∈ Vn β, t * v * t⁻¹ ∈ Vn β := fun t ht v hv =>
     (Subgroup.mem_normalizer_iff.mp (stab_le_normalizer_Vn β ht.2) v).mp hv
   have hαV := stab_le_normalizer_of_Lres hA hβ hLV hTV
@@ -94,7 +98,7 @@ theorem not_forall_Lres_comm (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : 
     ((hs.Vn_le_Qv hβ).trans (pCoreOf_le 2 _))
   have hbot := eq_bot_of_normalizes_both hA (show (graph (H ⊔ M) H M).Adj α β from hβ) hU hαV
     (stab_le_normalizer_Vn β)
-  exact Zv_ne_bot hA α (le_bot_iff.mp (hbot ▸ Sit43.Zv_le_Vn hβ))
+  exact Zv_ne_bot hA α (le_bot_iff.mp (hbot ▸ F53B3.O2.Zv_mu_le_Vn hβ))
 
 theorem Vn_sup_eq_of_Lres (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α)
     (hβ : β ∈ nbrs α) {K : Subgroup G} (hKW : K ≤ Wn α)
@@ -109,7 +113,7 @@ theorem Vn_sup_eq_of_Lres (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit
     rw [e]
     exact (Vn β ⊔ K).mul_mem ((le_sup_right : K ≤ Vn β ⊔ K) (hL l hl u (hUW hu))) hu
   have hTn : stab α ⊓ stab β ≤ Subgroup.normalizer ((Vn β ⊔ K : Subgroup G) : Set G) :=
-    F1.le_normalizer_sup (inf_le_right.trans (stab_le_normalizer_Vn β)) (inf_le_left.trans hK)
+    A1a.le_normalizer_sup (inf_le_right.trans (stab_le_normalizer_Vn β)) (inf_le_left.trans hK)
   have hTU : ∀ t ∈ stab α ⊓ stab β, ∀ u ∈ Vn β ⊔ K, t * u * t⁻¹ ∈ Vn β ⊔ K := fun t ht u hu =>
     (Subgroup.mem_normalizer_iff.mp (hTn ht) u).mp hu
   have hαU := stab_le_normalizer_of_Lres hA hβ hLU hTU
@@ -136,7 +140,7 @@ theorem exists_Estar (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α
   refine ⟨E, hEW, hZE, hEn, hEL, fun w hw hwE => ?_⟩
   have hE'W : E ⊔ Subgroup.zpowers w ≤ Wn α := sup_le hEW (Subgroup.zpowers_le.mpr hw)
   have hE'n : stab α ≤ Subgroup.normalizer ((E ⊔ Subgroup.zpowers w : Subgroup G) : Set G) := by
-    refine Sit43.le_normalizer_of_conj_mem fun g hg y hy => ?_
+    refine CFSG.le_normalizer_of_conj fun g hg y hy => ?_
     have hmap : (E ⊔ Subgroup.zpowers w).map (MulAut.conj g).toMonoidHom ≤
         E ⊔ Subgroup.zpowers w := by
       rw [Subgroup.map_sup, MonoidHom.map_zpowers]
@@ -229,7 +233,7 @@ theorem card_Vn_eq (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α)
   have hFW : F ≤ Wn α := hstep.1.1
   have hEF : E < F := hstep.2.2.1
   have hFn : stab α ≤ Subgroup.normalizer (F : Set G) :=
-    Sit43.le_normalizer_of_conj_mem hstep.1.2
+    CFSG.le_normalizer_of_conj hstep.1.2
   have hnc : ¬ IsCentralStep (stab α) E F := fun hc =>
     (lt_irrefl F) (lt_of_le_of_lt (fun y hy => hC y (hFW hy) fun g hg => hc g hg y hy) hEF)
   have hcs : cSecIn (stab α) E F = Qv α := by
@@ -273,10 +277,10 @@ theorem card_Vn_eq (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α)
   have hVE := hs.S13' hA h26 hEn hZE hEL' hβ
   have hVEn : Vn β ≤ Subgroup.normalizer (E : Set G) := (hs.Vn_le_Wn hA h26 hβ).trans hWE
   have hrel : (Zv α).relIndex (Vn β) ≤ 4 := by
-    rw [← hVE, inf_comm, Subgroup.inf_relIndex_right, ← relIndex_sup_eq_of_le_normalizer hVEn]
+    rw [← hVE, inf_comm, Subgroup.inf_relIndex_right, ← relIndex_sup_right_of_le_normalizer hVEn]
     exact hidx
   have hcard := Subgroup.relIndex_mul_card (Zv α) (Vn β)
-  rw [inf_eq_left.mpr (Sit43.Zv_le_Vn hβ), hs.card_Zv_false hs.vα] at hcard
+  rw [inf_eq_left.mpr (F53B3.O2.Zv_mu_le_Vn hβ), hs.card_Zv_false hs.vα] at hcard
   have hβv : vtype β = true := Sit43.vtype_true_of_adj hs.vα hβ
   rcases hs.card_Vn_cases hA h26 (by omega) hβv with h | h | h
   · exact h

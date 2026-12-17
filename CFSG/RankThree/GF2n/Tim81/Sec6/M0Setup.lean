@@ -53,7 +53,7 @@ theorem Sec6Hyp.isL2Gen_imgQ (hS : Sec6Hyp M V) {U U' : Subgroup G}
   have hU'M : U' ≤ M := (hS.sec5.le_M_of_mem_sigmaSet hU').1
   have h4U : 4 ≤ Nat.card U := by
     obtain ⟨g, rfl, -⟩ := hU
-    rw [card_conjSubgroup]
+    rw [Stroth80.natCard_conjSubgroup]
     exact hS.sec5.toRootHyp.four_le_card
   have h4 : 4 ≤ Nat.card (U.subgroupOf M) := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hUM).toEquiv]
@@ -100,7 +100,7 @@ theorem Sec6Hyp.rootSetup (hS : Sec6Hyp M V) {f : ℕ} (hf : 2 ≤ f)
     rw [hS.card_imgQ_of_inf_Pc_eq_bot (hS.sec5.le_M_of_mem_sigmaSet hU).1
       (hS.sec5.inf_Pc_eq_bot hU)]
     obtain ⟨g, rfl, -⟩ := hU
-    rw [card_conjSubgroup]
+    rw [Stroth80.natCard_conjSubgroup]
     exact hV
   pair := by
     rintro A ⟨U, hU, rfl⟩ B ⟨U', hU', rfl⟩ hAB
@@ -173,13 +173,13 @@ theorem Sec6Hyp.normalizer_imgQ_le (hS : Sec6Hyp M V) {g : G}
     · rw [imgQ_conjSubgroup x (conjSubgroup g V)]
       exact hzA.le
   have hxP : conjSubgroup (x : G) (Pc M V) = Pc M V :=
-    conjSubgroup_eq_self_iff.mpr (hS.sec5.toRootHyp.toHyp.le_normalizer_Pc hxM)
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hS.sec5.toRootHyp.toHyp.le_normalizer_Pc hxM)
   have hxAP : conjSubgroup (x : G) (conjSubgroup g V ⊔ Pc M V) =
       conjSubgroup g V ⊔ Pc M V := by
     refine Subgroup.eq_of_le_of_card_ge ?_ ?_
-    · rw [conjSubgroup_sup, hxP]
+    · rw [CGT.Timmesfeld75.conjSubgroup_sup_eq_sup, hxP]
       exact sup_le hAl le_sup_right
-    · rw [card_conjSubgroup]
+    · rw [Stroth80.natCard_conjSubgroup]
   have hxL : conjSubgroup (x : G) (lOf M V g ⊔ Pc M V) = lOf M V g ⊔ Pc M V :=
     hS.stmt61a g (x : G) hg hxM hxAP
   rw [mem_normalizer_iff_conjSubgroup_eq]

@@ -7,6 +7,7 @@ import CFSG.RankThree.Chevalley.SteinbergCDTrialityTwelveLocalCore
 import CFSG.RankThree.PartOne.CTP.SeitzMaxAbstract
 public import CFSG.LieType.Chevalley.DiagramCoordinateFixedStructure
 public import CFSG.LieType.Chevalley.OddExceptionalOuterTwoRank
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public section
 
@@ -17,7 +18,6 @@ open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.HardMathSupport.Solomon.LocalB
   CFSG.HardMathSupport.Timmesfeld.ComponentBalance CFSG.LocalAnalysis.GLTheoremA
   CFSG.Yardstones.Md0ec50421ce4
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
-open CFSG.HardMathSupport.Dickson.I271 (isChevSimple_of_mulEquiv)
 
 section Core
 
@@ -59,7 +59,7 @@ theorem outerCentData_fieldActor_triality {p f' : ℕ} (hp : p.Prime) (hp2 : p �
       (baseChangeGL_injective _)
   have eM : ↥(fixSubgroup δ₀) ≃* graphFixedRootGroup TwistTag.D4 (fixSubfield δ)
       (fixSubfieldRestrict σ δ).toRingHom := e3.trans eJ.symm
-  have hchevE : IsChevSimple p ↥(fixSubgroup δ₀) := isChevSimple_of_mulEquiv eM.symm hG₀.1
+  have hchevE : IsChevSimple p ↥(fixSubgroup δ₀) := I141F.isChevSimple_congr' eM.symm hG₀.1
   have hdvdE : p ∣ Nat.card ↥(fixSubgroup δ₀) := by
     rw [Nat.card_congr eM.toEquiv]
     exact hG₀.2.1
@@ -117,7 +117,7 @@ theorem outerCentData_graphFixed_outer {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2
   obtain ⟨δc, hδcdef⟩ : ∃ δc, φ ^ (3 * f') = δc := ⟨_, rfl⟩
   have hδc : ∀ c, δc c = c ^ p ^ (3 * f') := fun c => by
     rw [← hδcdef]
-    exact ringAut_pow_apply_of_frobenius hφ _ c
+    exact pow_apply_eq_pow_of_frobenius hφ _ c
   have hδcord : orderOf δc = p := by
     rw [← hδcdef, orderOf_pow_of_dvd (by omega)
       (by rw [hφord, hff']; exact ⟨p, by ring⟩), hφord, hff',
@@ -155,7 +155,7 @@ theorem outerCentData_graphFixed_outer {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2
     rw [← hr]
     exact (map_pow (fieldActorHom (t := TwistTag.D4) σ) (Θ β) r).symm
   have hη₀ : OuterCentData p (fieldActor (t := TwistTag.D4) σ (Θ β)) := by
-    refine OuterCentData.of_pow r (by rw [hpow]; exact hδ₀) ?_
+    refine ExcUntwisted.outerCentData_of_pow r (by rw [hpow]; exact hδ₀) ?_
     rw [hpow]
     exact hfix_eq.symm
   have hconj : OuterCentData p (MulAut.conj h₀ * β * (MulAut.conj h₀)⁻¹) := by

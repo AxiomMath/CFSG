@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Balance.BootstrapExoticD4
 public import CFSG.ClassicalInvolution.Balance.LayerGenerationShortTwistedD4
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -100,7 +101,7 @@ theorem fundamental_trialityD4_perfect_or_long {n e : ℕ}
     have h4S : 4 ≤ Nat.card (GaloisField p (3 * e)) := by
       rw [hK]
       exact four_le_pow_three h2
-    have hr := ModelFacts.fundPerfect_range_le_commutator
+    have hr := range_le_commutator
       (CFSG.ClassicalInvolution.sl2_isPerfect h4S) ι
     rw [hι] at hr
     exact hr

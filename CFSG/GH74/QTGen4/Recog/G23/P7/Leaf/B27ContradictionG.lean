@@ -6,6 +6,7 @@ public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.GH74.QTGen4.Recog.G23.P7.Leaf.B27ContradictionA
 public import CFSG.Quasithin.Recognition.G23TypeDefs
 public import Certificates.Data.CFSGNative.CosetTable.Enum
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -96,7 +97,7 @@ theorem four_group_bw [Finite G] (E S : Subgroup G) (hE4 : Nat.card E = 4)
   let M : MulDistribMulAction E S := conjMDMA E S hnorm
   have hM : ∀ (a : E) (x : S), ((a • x : S) : G) = (a : G) * (x : G) * (a : G)⁻¹ :=
     fun a x => rfl
-  have : IsKleinFour E := isKleinFour_of_sq hE4 (fun x => Subtype.ext (hEsq x.1 x.2))
+  have : IsKleinFour E := ABGTheoremB.isKleinFour_of_card_four' hE4 (fun x => Subtype.ext (hEsq x.1 x.2))
   have : Fintype E := Fintype.ofFinite E
   obtain ⟨hid, -⟩ := odd_group_four_group_centralizer_order_identity (A := E) (X := S) hS
   set f : E → ℕ := fun a => Nat.card ↥(FixedPoints.subgroup (Subgroup.zpowers a) S) with hf

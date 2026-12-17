@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeA2Defs
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.E6ThreeSc
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 
@@ -60,15 +61,6 @@ theorem e6LineChar_pow_three (h3 : ω ^ 3 = 1) (i : Fin Tag.E6.rank) : e6LineCha
   · rw [hi, e6LineChar_kacNode]
     exact h3
   · rw [e6LineChar_of_ne ω hi, one_pow]
-
-theorem e6Line_exists_cube_root_unit [Finite K] (h : 3 ∣ Nat.card K - 1) :
-    ∃ ω : Kˣ, ω ^ 3 = 1 ∧ ω ≠ 1 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hcard : Nat.card Kˣ = Nat.card K - 1 := Nat.card_units K
-  obtain ⟨ω, hω⟩ := exists_prime_orderOf_dvd_card' 3 (hcard ▸ h)
-  refine ⟨ω, by rw [← hω]; exact pow_orderOf_eq_one ω, fun h1 => ?_⟩
-  rw [h1, orderOf_one] at hω
-  omega
 
 end Character
 
@@ -134,7 +126,7 @@ theorem e6LineWeyl_mem_stabilizer (h3 : ω ^ 3 = 1) (h1 : ω ≠ 1) :
 
 theorem e6ShiftChar_pow_three (a : Fin Tag.E6.rank → Kˣ) (w : rootCharStabilizerSubgroup a) :
     e6ShiftChar a w ^ 3 = 1 := by
-  have h := rootChar_zsmul a 3 (e6Shift (w : WeylGroup .E6))
+  have h := E6ThreeInner.fd_rootChar_zsmul a 3 (e6Shift (w : WeylGroup .E6))
   rw [three_smul_e6Shift (w : WeylGroup .E6), rootChar_sub, w.2 e6Omega3, mul_inv_cancel] at h
   change rootChar a (e6Shift (w : WeylGroup .E6)) ^ 3 = 1
   exact_mod_cast h.symm
@@ -151,26 +143,6 @@ theorem rootChar_e6Shift_e6LineWeyl (h3 : ω ^ 3 = 1) :
   rw [h, zpow_neg, zpow_two]
   refine inv_eq_of_mul_eq_one_right ?_
   simpa only [pow_succ, pow_zero, one_mul] using h3
-
-theorem e6Line_exists_pow_eq_of_pow_three_eq_one (h3 : ω ^ 3 = 1) (h1 : ω ≠ 1) {x : Kˣ}
-    (hx : x ^ 3 = 1) : ∃ j < 3, x = ω ^ j := by
-  have hω : (ω : K) ^ 3 = 1 := by
-    have := congrArg Units.val h3
-    simpa using this
-  have hs : (ω : K) ^ 2 + ω + 1 = 0 := by
-    have h : ((ω : K) - 1) * ((ω : K) ^ 2 + ω + 1) = 0 := by linear_combination hω
-    have hne : (ω : K) - 1 ≠ 0 := sub_ne_zero.2 fun h => h1 (Units.ext h)
-    exact (mul_eq_zero.1 h).resolve_left hne
-  have hx' : (x : K) ^ 3 = 1 := by
-    have := congrArg Units.val hx
-    simpa using this
-  have h : ((x : K) - 1) * ((x : K) - ω) * ((x : K) - ω ^ 2) = 0 := by
-    linear_combination hx' + (-(x : K) ^ 2 + x) * hs + ((x : K) - 1) * hω
-  rcases mul_eq_zero.1 h with h | h
-  · rcases mul_eq_zero.1 h with h | h
-    · exact ⟨0, by norm_num, Units.ext (by simpa [sub_eq_zero] using h)⟩
-    · exact ⟨1, by norm_num, Units.ext (by simpa [sub_eq_zero] using h)⟩
-  · exact ⟨2, by norm_num, Units.ext (by simpa [sub_eq_zero] using h)⟩
 
 theorem exists_mul_pow_of_mem_stabilizer (h3 : ω ^ 3 = 1) (h1 : ω ≠ 1) {w : WeylGroup .E6}
     (hw : w ∈ rootCharStabilizerSubgroup (e6LineChar ω)) :
@@ -241,44 +213,9 @@ theorem e6Line_centralizer (h3 : ω ^ 3 = 1) (h1 : ω ≠ 1) :
 
 end Centralizer
 
-theorem mem_normalizer_of_map_conj_eq_aux {G : Type*} [Group G] {H : Subgroup G} {g : G}
-    (h : H.map (MulAut.conj g).toMonoidHom = H) : g ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_conj_image_eq]
-  have h' := congrArg SetLike.coe h
-  rw [Subgroup.coe_map] at h'
-  exact h'
-
-theorem map_conj_eq_of_mem_normalizer_aux {G : Type*} [Group G] {H : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (H : Set G)) : H.map (MulAut.conj g).toMonoidHom = H := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    exact (Subgroup.mem_normalizer_iff.1 hg y).1 hy
-  · intro hx
-    refine ⟨g⁻¹ * x * g, ?_, by simp [mul_assoc]⟩
-    have := (Subgroup.mem_normalizer_iff.1 (inv_mem hg) x).1 hx
-    simpa using this
-
-theorem map_conj_mul_aux {G : Type*} [Group G] (H : Subgroup G) (g h : G) :
-    H.map (MulAut.conj (g * h)).toMonoidHom =
-      (H.map (MulAut.conj h).toMonoidHom).map (MulAut.conj g).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
-
 section Span
 
 variable {K : Type} [Field K]
-
-theorem torusGroup_le_normalizer_rootSpan_e6 {S : Set (Fin Tag.E6.rank → ℤ)}
-    (hS : ∀ α ∈ S, IsRoot .E6 α) :
-    torusGroup .E6 K ≤ Subgroup.normalizer (rootSpan .E6 K S : Set (ModGL .E6 K)) := by
-  refine (Subgroup.closure_le _).2 ?_
-  rintro _ ⟨⟨i, t⟩, rfl⟩
-  exact mem_normalizer_of_map_conj_eq_aux (map_rootSpan_of_forall fun α hα =>
-    map_conj_torusElt_rootSubgroup i t (hS α hα))
 
 theorem rootSpan_eq_iSup_e6LineFactor :
     rootSpan .E6 K (⋃ i, (e6LineRoots i : Set (Fin Tag.E6.rank → ℤ))) =
@@ -297,19 +234,14 @@ theorem ne_and_ne_neg_of_e6LineRoots :
     ∀ i j : Fin 3, i ≠ j → ∀ α ∈ e6LineRoots i, ∀ β ∈ e6LineRoots j, α ≠ β ∧ α ≠ -β := by
   decide +kernel
 
-theorem e6_iform_self_of_isRoot {σ : Fin Tag.E6.rank → ℤ}
-    (hσ : IsRoot .E6 σ) : iform σ σ = 2 := by
-  have h : ∀ σ ∈ rootFinset .E6, iform σ σ = 2 := by decide +kernel
-  exact h σ (mem_rootFinset.2 hσ)
-
 theorem not_isRoot_nsmul_add_of_e6LineRoots
     {i j : Fin 3} (hij : i ≠ j) {α β : Fin Tag.E6.rank → ℤ}
     (hα : α ∈ e6LineRoots i) (hβ : β ∈ e6LineRoots j) {a b : ℕ} (ha : 0 < a) (hb : 0 < b) :
     ¬IsRoot .E6 (a • α + b • β) := by
   intro hγ
-  have h2 := e6_iform_self_of_isRoot hγ
-  rw [iform_nsmul_add_nsmul, e6_iform_self_of_isRoot (isRoot_of_mem_e6LineRoots hα),
-    e6_iform_self_of_isRoot (isRoot_of_mem_e6LineRoots hβ),
+  have h2 := E6ThreeInner.fd_iform_self hγ
+  rw [iform_nsmul_add_nsmul, E6ThreeInner.fd_iform_self (isRoot_of_mem_e6LineRoots hα),
+    E6ThreeInner.fd_iform_self (isRoot_of_mem_e6LineRoots hβ),
     iform_eq_zero_of_e6LineRoots i j hij α hα β hβ] at h2
   have ha' : (1 : ℤ) ≤ a := by exact_mod_cast ha
   have hb' : (1 : ℤ) ≤ b := by exact_mod_cast hb
@@ -364,13 +296,13 @@ theorem exists_e6LineFactor_conj_pow (j : ℕ) :
   | succ j ih =>
     obtain ⟨k, hk⟩ := ih
     refine ⟨1 + k, fun i => ?_⟩
-    rw [pow_succ, map_conj_mul_aux, e6LineFactor_conj, hk, add_assoc]
+    rw [pow_succ, map_conj_mul_eq, e6LineFactor_conj, hk, add_assoc]
 
 theorem canonicalRep_e6LineWeyl_mem_normalizer :
     canonicalRep (coxeterSystem .E6) K e6LineWeyl ∈
       Subgroup.normalizer (rootSpan .E6 K (⋃ i, (e6LineRoots i : Set (Fin Tag.E6.rank → ℤ))) :
         Set (ModGL .E6 K)) := by
-  refine mem_normalizer_of_map_conj_eq_aux ?_
+  refine mem_normalizer_of_map_conj_eq' ?_
   rw [rootSpan_eq_iSup_e6LineFactor, Subgroup.map_iSup]
   simp only [e6LineFactor_conj]
   exact (Equiv.addRight (1 : Fin 3)).iSup_comp (g := fun i => e6LineFactor K i)
@@ -441,11 +373,64 @@ theorem e6LineFactor_conj_centralizer (h3 : ω ^ 3 = 1) (h1 : ω ≠ 1) {g : Mod
   obtain ⟨m, hm, j, -, rfl⟩ := e6Line_centralizer_mul h3 h1 hg
   obtain ⟨k, hk⟩ := exists_e6LineFactor_conj_pow (K := K) j
   refine ⟨k, fun i => ?_⟩
-  rw [map_conj_mul_aux, hk]
-  exact map_conj_eq_of_mem_normalizer_aux (e6LineFactor_normalizer h3 h1 _ hm)
+  rw [map_conj_mul_eq, hk]
+  exact map_conj_eq_of_mem_normalizer' (e6LineFactor_normalizer h3 h1 _ hm)
 
 end CentralizerFactors
 
 end CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three
 
 end
+
+namespace CFSG.StandardType.S2MathAs1E6Companion1625
+open CFSG
+open CFSG.StandardType
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+open CFSG.HardMathSupport.Timmesfeld.CrossChar
+open CFSG.HardMathSupport.Timmesfeld.CrossChar
+open CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three
+
+public lemma ltrb1c4_rootChar_e6Shift_of_mem_kernelReflectionGroup
+    {L : Type} [Field L] {a : Fin Tag.E6.rank → Lˣ} {u : WeylGroup Tag.E6}
+    (hu : u ∈ kernelReflectionGroup a) : rootChar a (e6Shift u) = 1 := by
+  induction hu using Subgroup.closure_induction with
+  | mem x hx =>
+    obtain ⟨w, i, hα, rfl⟩ := hx
+    have hxW : (w * simple Tag.E6 i * w⁻¹) ∈ rootCharStabilizerSubgroup a :=
+      kernelReflectionGroup_le a (Subgroup.subset_closure ⟨w, i, hα, rfl⟩)
+    have hx2 : (w * simple Tag.E6 i * w⁻¹) * (w * simple Tag.E6 i * w⁻¹) = 1 := by
+      have hs : simple Tag.E6 i * simple Tag.E6 i = 1 :=
+        (coxeterSystem Tag.E6).simple_mul_simple_self i
+      calc (w * simple Tag.E6 i * w⁻¹) * (w * simple Tag.E6 i * w⁻¹)
+          = w * (simple Tag.E6 i * simple Tag.E6 i) * w⁻¹ := by group
+        _ = 1 := by rw [hs, mul_one, mul_inv_cancel]
+    have h := e6Shift_mul (w * simple Tag.E6 i * w⁻¹) (w * simple Tag.E6 i * w⁻¹)
+    rw [hx2, e6Shift_one] at h
+    have hsq : rootChar a (e6Shift (w * simple Tag.E6 i * w⁻¹)) ^ 2 = 1 := by
+      have hc := congrArg (rootChar a) h
+      rw [rootChar_zero, rootChar_add, hxW] at hc
+      rw [pow_two]
+      exact hc.symm
+    have h3 : rootChar a (e6Shift (w * simple Tag.E6 i * w⁻¹)) ^ 3 = 1 :=
+      e6ShiftChar_pow_three a ⟨w * simple Tag.E6 i * w⁻¹, hxW⟩
+    calc rootChar a (e6Shift (w * simple Tag.E6 i * w⁻¹))
+        = rootChar a (e6Shift (w * simple Tag.E6 i * w⁻¹)) *
+            rootChar a (e6Shift (w * simple Tag.E6 i * w⁻¹)) ^ 2 := by rw [hsq, mul_one]
+      _ = rootChar a (e6Shift (w * simple Tag.E6 i * w⁻¹)) ^ 3 := by rw [← pow_succ']
+      _ = 1 := h3
+  | one => rw [e6Shift_one, rootChar_zero]
+  | mul x y hx hy ihx ihy =>
+    have hxW : x ∈ rootCharStabilizerSubgroup a := kernelReflectionGroup_le a hx
+    rw [e6Shift_mul, rootChar_add, hxW, ihx, ihy, one_mul]
+  | inv x hx ihx =>
+    have hxW : x ∈ rootCharStabilizerSubgroup a := kernelReflectionGroup_le a hx
+    have h := e6Shift_mul x x⁻¹
+    rw [mul_inv_cancel, e6Shift_one] at h
+    have hc := congrArg (rootChar a) h
+    rw [rootChar_zero, rootChar_add, hxW, ihx, mul_one] at hc
+    exact hc.symm
+
+end CFSG.StandardType.S2MathAs1E6Companion1625

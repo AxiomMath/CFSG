@@ -53,7 +53,7 @@ theorem stmt5_2_10_setting_of_F4 (h528 : Stmt5_2_8_F4) (h5211 : Stmt5_2_11_four_
     ext g
     rw [MonoidHom.mem_ker, hπapp]
     have hk : g ∈ α.ker ↔ g ∈ (pCoreOf 2 K').subgroupOf K' := by
-      rw [hαk, CFSG.Quasithin.BlueprintB2.pCore_eq_open_pCore, Subgroup.mem_subgroupOf]
+      rw [hαk, GH74.QTGen4.Recog.G23.open_pCore_eq, Subgroup.mem_subgroupOf]
       exact ⟨fun h => ⟨g, h, rfl⟩, fun ⟨g', hg', hgg'⟩ => (Subtype.ext hgg' : g' = g) ▸ hg'⟩
     rw [← hk, MonoidHom.mem_ker]
     constructor

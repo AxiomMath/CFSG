@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.SzF53Defs
 public import CFSG.Quasithin.Recognition.F112J2Setup
 public import CFSG.Quasithin.Background.GoldschmidtRankOneSmall
 public import CFSG.Quasithin.EmptyFaithful.SBdK36Abs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -12,14 +13,6 @@ namespace CFSG.Quasithin
 open CFSG.Open CFSG.QuasithinUnique CFSG.LieType.BorelTits CFSG.Quasithin.S152X
 
 namespace SzF53A2
-
-theorem card_alternatingGroup : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [Nat.card_eq_fintype_card]
-  decide
-
-theorem pow_two_or_pow_three_of_pow_six :
-    ∀ g : alternatingGroup (Fin 5), g ^ 6 = 1 → g ^ 2 = 1 ∨ g ^ 3 = 1 := by
-  decide +kernel
 
 theorem index_ne_three {X : Type*} [Group X] [Finite X] [IsSimpleGroup X]
     (hX : Nat.card X = 60) (M : Subgroup X) : M.index ≠ 3 := by
@@ -107,7 +100,7 @@ theorem card_eq_four {T : Subgroup (alternatingGroup (Fin 5))} (hT : IsPGroup 2 
     (hodd : ¬ 2 ∣ T.index) : Nat.card T = 4 := by
   obtain ⟨b, hb⟩ := hT.exists_card_eq
   have hmul := T.card_mul_index
-  rw [hb, card_alternatingGroup] at hmul
+  rw [hb, card_alternatingGroup_fin_five] at hmul
   have hb5 : b ≤ 5 := by
     by_contra h
     push Not at h
@@ -127,21 +120,21 @@ theorem normalizer_ne_top {T : Subgroup (alternatingGroup (Fin 5))} (h4 : Nat.ca
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal T with h | h
   · rw [h, Subgroup.card_bot] at h4
     omega
-  · rw [h, Subgroup.card_top, card_alternatingGroup] at h4
+  · rw [h, Subgroup.card_top, card_alternatingGroup_fin_five] at h4
     omega
 
 theorem card_overgroup {T M : Subgroup (alternatingGroup (Fin 5))} (h4 : Nat.card T = 4)
     (hTM : T ≤ M) (hM : M ≠ ⊤) : Nat.card M = 4 ∨ Nat.card M = 12 := by
   have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have h1 : 4 ∣ Nat.card M := h4 ▸ Subgroup.card_dvd_of_le hTM
-  have h2 : Nat.card M ∣ 60 := card_alternatingGroup ▸ Subgroup.card_subgroup_dvd_card M
+  have h2 : Nat.card M ∣ 60 := card_alternatingGroup_fin_five ▸ Subgroup.card_subgroup_dvd_card M
   have h3 : Nat.card M ≠ 60 := fun h =>
-    hM (Subgroup.eq_top_of_card_eq M (h.trans card_alternatingGroup.symm))
+    hM (Subgroup.eq_top_of_card_eq M (h.trans card_alternatingGroup_fin_five.symm))
   have h5 : Nat.card M ≠ 20 := by
     intro h
-    refine index_ne_three card_alternatingGroup M ?_
+    refine index_ne_three card_alternatingGroup_fin_five M ?_
     have := M.card_mul_index
-    rw [h, card_alternatingGroup] at this
+    rw [h, card_alternatingGroup_fin_five] at this
     omega
   have hle : Nat.card M ≤ 60 := Nat.le_of_dvd (by norm_num) h2
   obtain ⟨k, hk⟩ := h1
@@ -162,7 +155,7 @@ theorem le_normalizer_of_overgroup {T M : Subgroup (alternatingGroup (Fin 5))}
       have hg' : (g : alternatingGroup (Fin 5)) ^ 6 = 1 := by
         have := congrArg Subtype.val hg
         simpa using this
-      rcases pow_two_or_pow_three_of_pow_six _ hg' with h' | h'
+      rcases alternatingGroup_five_pow_six _ hg' with h' | h'
       · left
         exact Subtype.ext (by simpa using h')
       · right
@@ -229,7 +222,7 @@ theorem nonempty_oTwoQuot_sup_perm_three {G : Type*} [Group G] [Finite G] {L S :
   have hfker : f.ker = CFSG.Open.pCore 2 ↥L := by
     ext l
     rw [MonoidHom.mem_ker, MonoidHom.comp_apply, QuotientGroup.mk'_apply,
-      QuotientGroup.eq_one_iff, F1.mem_pCore_iff_coe, F1.mem_pCore_iff_coe]
+      QuotientGroup.eq_one_iff, A38c8.mem_pCore_iff_coe', A38c8.mem_pCore_iff_coe']
     exact ⟨fun h => hcore' ⟨h, l.2⟩, fun h => hcore h⟩
   let K : Subgroup (OTwoQuot M) := f.range
   have hKn : K.Normal := by

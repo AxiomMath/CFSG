@@ -52,10 +52,6 @@ private theorem n1d2_weylMat_injective : Function.Injective n1d2_weylMat := by
 private def n1d2_cartanForm (u v : Fin Tag.E6.rank → ℤ) : ℤ :=
   ∑ i, ∑ j, u i * Tag.E6.cartan i j * v j
 
-private theorem n1d2_cartan_symm (i j : Fin Tag.E6.rank) :
-    Tag.E6.cartan i j = Tag.E6.cartan j i := by
-  fin_cases i <;> fin_cases j <;> decide
-
 private theorem n1d2_cartanForm_single_left (i : Fin Tag.E6.rank) (v : Fin Tag.E6.rank → ℤ) :
     n1d2_cartanForm (Pi.single i 1) v = ∑ j, Tag.E6.cartan i j * v j := by
   simp only [n1d2_cartanForm, Pi.single_apply]
@@ -71,7 +67,7 @@ private theorem n1d2_cartanForm_comm (u v : Fin Tag.E6.rank → ℤ) :
   simp only [n1d2_cartanForm]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
-  rw [n1d2_cartan_symm j i]
+  rw [LieType.SeitzGeneration.ExcWideThree.rf_cartan_symm j i]
   ring
 
 private theorem n1d2_cartanForm_smul_left (a : ℤ) (u v : Fin Tag.E6.rank → ℤ) :
@@ -139,7 +135,7 @@ private theorem n1d2_cartanForm_eq_dotProduct (u v : Fin Tag.E6.rank → ℤ) :
   rw [Finset.sum_comm]
   simp_rw [Finset.sum_mul]
   refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
-  rw [n1d2_cartan_symm j i]
+  rw [LieType.SeitzGeneration.ExcWideThree.rf_cartan_symm j i]
   ring
 
 private theorem n1d2_reflMatRoot_mulVec (α v : Fin Tag.E6.rank → ℤ) :
@@ -254,7 +250,7 @@ private theorem n1d2_card_stabVec
     rw [stabVec, MulAction.index_stabilizer, n1d2_orbit_eq (reps k)]
     exact ncard_wordOrbit_rep k
   have hcard := Subgroup.card_mul_index (stabVec (reps k))
-  rw [hidx, CFSG.RankThree.E6.card_weylGroup_E6] at hcard
+  rw [hidx, HardMathSupport.Timmesfeld.Tables.T1b.card_weylGroup_E6] at hcard
   exact Nat.eq_div_of_mul_eq_left (by fin_cases k <;> decide) hcard
 
 private theorem n1d2_card_kerReflVec_rep

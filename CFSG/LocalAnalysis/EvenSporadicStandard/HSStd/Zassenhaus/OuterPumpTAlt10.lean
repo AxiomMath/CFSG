@@ -3,6 +3,7 @@ module
 public import CFSG.Foundations.Basic
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
 import CFSG.LocalAnalysis.OddStandard.GlueAlt
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -14,7 +15,7 @@ theorem sign_eq_neg_one_of_orderOf_fourteen (σ : Perm (Fin 10)) (h : orderOf σ
     sign σ = -1 := by
   have hl := Equiv.Perm.lcm_cycleType σ
   have hs := Equiv.Perm.sum_cycleType σ
-  have hle : σ.support.card ≤ 10 := by simpa using Finset.card_le_univ σ.support
+  have hle : σ.supportFinset.card ≤ 10 := by simpa using Finset.card_le_univ σ.supportFinset
   have h2 : ∀ n ∈ σ.cycleType, 2 ≤ n := fun n hn => Equiv.Perm.two_le_of_mem_cycleType hn
   have hdvd : ∀ n ∈ σ.cycleType, n ∣ 14 := fun n hn => h ▸ hl ▸ Multiset.dvd_lcm hn
   have hle10 : ∀ n ∈ σ.cycleType, n ≤ 10 := fun n hn =>
@@ -61,10 +62,6 @@ theorem sign_eq_neg_one_of_orderOf_fourteen (σ : Perm (Fin 10)) (h : orderOf σ
   simp
   decide
 
-theorem card_alternatingGroup_eight_T : Nat.card (alternatingGroup (Fin 8)) = 20160 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  simp [Nat.factorial]
-
 theorem center_eq_bot_of_alt8_le_alt10 {G : Type} [Group G] [Finite G] {M K : Subgroup G}
     (eM : Nonempty (↥M ≃* alternatingGroup (Fin 10))) (hKM : K ≤ M)
     (hq : CFSG.IsQuasisimple ↥K)
@@ -80,7 +77,7 @@ theorem center_eq_bot_of_alt8_le_alt10 {G : Type} [Group G] [Finite G] {M K : Su
     omega
   have hK : Nat.card ↥K = 20160 * 2 := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (center ↥K), h2, Nat.card_congr e.toEquiv,
-      card_alternatingGroup_eight_T]
+      card_alt8]
   have hf2 : Fact (Nat.Prime 2) := ⟨by norm_num⟩
   have hf7 : Fact (Nat.Prime 7) := ⟨by norm_num⟩
   obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card' (G := center ↥K) 2 (h2 ▸ dvd_rfl)

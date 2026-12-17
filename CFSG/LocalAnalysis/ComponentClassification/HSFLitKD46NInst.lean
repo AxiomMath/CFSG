@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitKD46Sec4
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7C2d
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -124,7 +125,7 @@ theorem wV_add (v w : V4) : I.wV (addV v w) = I.wV v * I.wV w := by
   obtain ⟨a, b, c, d⟩ := v
   obtain ⟨a', b', c', d'⟩ := w
   simp only [wV, addV]
-  rw [pow_fin_add (z_sq S), pow_fin_add I.yi_sq, pow_fin_add (t_sq' (A := A)),
+  rw [pow_fin_add (KD7.z_sq S), pow_fin_add I.yi_sq, pow_fin_add (L2K.t_sq (A := A)),
     pow_fin_add I.ki_sq]
   set A' := S.z ^ (a' : ℕ)
   set B := I.yi ^ (b : ℕ)
@@ -161,12 +162,12 @@ theorem eq_wV {e : X} (he : e ∈ I.E) : ∃ v : V4, e = I.wV v := by
     have hzk : Commute S.z S.k := z_comm_k S
     refine ⟨(⟨a, ha⟩ + ⟨l, hl⟩, ⟨b, hb⟩, ⟨c, hc⟩, ⟨l, hl⟩), ?_⟩
     simp only [wV, hk]
-    rw [pow_fin_add (z_sq S), hzk.mul_pow]
+    rw [pow_fin_add (KD7.z_sq S), hzk.mul_pow]
     have hzy : Commute S.z (I.yi ^ b * t ^ c) :=
       ((show Commute S.z I.yi from z_comm S I.yi_mem.1).pow_right b).mul_right
         ((show Commute S.z t from z_comm_t S).pow_right c)
     have hzl : S.z ^ l * S.z ^ l = 1 := by
-      rw [← pow_add, ← two_mul, pow_mul, z_sq S, one_pow]
+      rw [← pow_add, ← two_mul, pow_mul, KD7.z_sq S, one_pow]
     calc S.z ^ a * I.yi ^ b * t ^ c * S.k ^ l
         = S.z ^ a * (S.z ^ l * S.z ^ l) * (I.yi ^ b * t ^ c) * S.k ^ l := by rw [hzl]; group
       _ = S.z ^ a * S.z ^ l * (S.z ^ l * (I.yi ^ b * t ^ c)) * S.k ^ l := by group
@@ -198,16 +199,12 @@ theorem wV_zero_eq (a c d : Fin 2) : ∃ a' : Fin 2, I.wV (a, 0, c, d) = wB S (a
   · exact ⟨a, by simp [wV, wB, hk]⟩
   · refine ⟨a + d, ?_⟩
     simp only [wV, wB, hk, Fin.val_zero, pow_zero, mul_one]
-    rw [pow_fin_add (z_sq S), (show Commute S.z S.k from z_comm_k S).mul_pow]
+    rw [pow_fin_add (KD7.z_sq S), (show Commute S.z S.k from z_comm_k S).mul_pow]
     have h1 : t ^ (c : ℕ) * S.z ^ (d : ℕ) = S.z ^ (d : ℕ) * t ^ (c : ℕ) :=
       (((show Commute S.z t from z_comm_t S).pow_right c).pow_left d).eq.symm
     calc S.z ^ (a : ℕ) * t ^ (c : ℕ) * (S.z ^ (d : ℕ) * S.k ^ (d : ℕ))
         = S.z ^ (a : ℕ) * (t ^ (c : ℕ) * S.z ^ (d : ℕ)) * S.k ^ (d : ℕ) := by group
       _ = S.z ^ (a : ℕ) * S.z ^ (d : ℕ) * t ^ (c : ℕ) * S.k ^ (d : ℕ) := by rw [h1]; group
-
-omit [Finite X] in
-theorem t_conj_of_mem_C {g : X} (hg : g ∈ centralizer ({t} : Set X)) : g * t * g⁻¹ = t := by
-  rw [mem_centralizer_singleton_iff.mp hg, mul_inv_cancel_right]
 
 theorem exists_d : ∃ d ∈ normalizer (I.E : Set X) ⊓ centralizer ({t} : Set X),
     d * S.z * d⁻¹ = I.yi ∧ d * I.yi * d⁻¹ = S.z * I.yi ∧ d * I.ki * d⁻¹ = I.ki := by

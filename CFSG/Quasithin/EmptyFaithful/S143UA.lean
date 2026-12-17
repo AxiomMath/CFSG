@@ -43,6 +43,8 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -181,17 +183,7 @@ section Triple
 
 variable {Bg : Type*} [Group Bg]
 
-theorem q8_order_a : orderOf (a 1 : QuaternionGroup 2) = 4 := by
-  rw [QuaternionGroup.orderOf_a_one]
-
 theorem q8_order_xa : orderOf (xa 0 : QuaternionGroup 2) = 4 := QuaternionGroup.orderOf_xa 0
-
-theorem sq_ne_pow_four_of_orderOf {H : Type*} [Group H] {p : H} (h : orderOf p = 4) :
-    p ^ 2 ≠ 1 ∧ p ^ 4 = 1 := by
-  refine ⟨fun h2 => ?_, by rw [← h]; exact pow_orderOf_eq_one p⟩
-  have := orderOf_dvd_of_pow_eq_one h2
-  rw [h] at this
-  omega
 
 theorem exists_triple (e : Bg ≃* QuaternionGroup 2) (α : Bg ≃* Bg)
     (h3 : ∀ b, α (α (α b)) = b) (hne : ∃ b, α b ≠ b) :

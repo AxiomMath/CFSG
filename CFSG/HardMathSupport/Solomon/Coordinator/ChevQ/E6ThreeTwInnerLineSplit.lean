@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwInnerLineD
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeA2ConjDim
 public import CFSG.HardMathSupport.Lang.TwE6Step3.TwoA2Split
 public import CFSG.RankThree.PartOne.KE.E8TwoA2Family
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public noncomputable section
 
@@ -18,39 +20,10 @@ open scoped Matrix
 
 set_option linter.unusedSectionVars false
 
-theorem twLine_map_conj_inv_map {G : Type*} [Group G] (X : Subgroup G) (g : G) :
-    (X.map (MulAut.conj g).toMonoidHom).map (MulAut.conj g⁻¹).toMonoidHom = X := by
-  rw [← map_conj_mul_aux, inv_mul_cancel]
-  ext x
-  simp [Subgroup.mem_map]
-
 section Split
 
 variable
   {Ω : Type} [Field Ω] {Fr : Ω →+* Ω}
-
-theorem twLine_rootSpan_mono {S T : Set (Fin Tag.E6.rank → ℤ)} (h : S ⊆ T) :
-    rootSpan Tag.E6 Ω S ≤ rootSpan Tag.E6 Ω T :=
-  iSup₂_le fun α hα => le_iSup₂_of_le α (h hα) le_rfl
-
-theorem twLine_weylElt_mem_rootSpan {S : Set (Fin Tag.E6.rank → ℤ)} {i : Fin Tag.E6.rank}
-    (h1 : (Pi.single i 1 : Fin Tag.E6.rank → ℤ) ∈ S)
-    (h2 : (-Pi.single i 1 : Fin Tag.E6.rank → ℤ) ∈ S) (u : Ωˣ) :
-    weylElt Tag.E6 Ω i u ∈ rootSpan Tag.E6 Ω S := by
-  have hx : ∀ c, xUnit Tag.E6 Ω i c ∈ rootSpan Tag.E6 Ω S := fun c => by
-    rw [← pinnedX_single]
-    exact pinnedX_mem_rootSpan h1 c
-  have hy : ∀ c, yUnit Tag.E6 Ω i c ∈ rootSpan Tag.E6 Ω S := fun c => by
-    rw [← pinnedX_neg_single]
-    exact pinnedX_mem_rootSpan h2 c
-  rw [CFSG.LieType.Chevalley.weylElt_eq_xUnit_mul]
-  exact mul_mem (mul_mem (hx _) (hy _)) (hx _)
-
-theorem twLine_torusElt_mem_rootSpan {S : Set (Fin Tag.E6.rank → ℤ)} {i : Fin Tag.E6.rank}
-    (h1 : (Pi.single i 1 : Fin Tag.E6.rank → ℤ) ∈ S)
-    (h2 : (-Pi.single i 1 : Fin Tag.E6.rank → ℤ) ∈ S) (u : Ωˣ) :
-    torusElt Tag.E6 Ω i u ∈ rootSpan Tag.E6 Ω S :=
-  mul_mem (twLine_weylElt_mem_rootSpan h1 h2 u) (twLine_weylElt_mem_rootSpan h1 h2 (-1))
 
 theorem tw6ThetaConj_one_apply (g : ModGL Tag.E6 Ω) : tw6ThetaConj Ω Fr 1 g = tw6Theta Ω Fr g := by
   rw [tw6ThetaConj_apply, canonicalRep_one, inv_one, one_mul, mul_one, one_mul, mul_one]
@@ -244,13 +217,6 @@ theorem twLine_torusGroup_le [IsAlgClosed Ω] :
   have hk := fun k : Fin 6 => twLine_cochar_mem (Ω := Ω) k (s k)
   exact mul_mem (mul_mem (mul_mem (mul_mem (mul_mem (hk 0) (hk 1)) (hk 2)) (hk 3)) (hk 4)) (hk 5)
 
-theorem twLine_torusGroup_comm :
-    ∀ a ∈ torusGroup Tag.E6 Ω, ∀ b ∈ torusGroup Tag.E6 Ω, a * b = b * a := by
-  intro a ha b hb
-  obtain ⟨a', rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup ha
-  obtain ⟨b', rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hb
-  rw [← rootDiagUnit_mul, ← rootDiagUnit_mul, mul_comm]
-
 theorem twLine_iUnion_frame :
     (⋃ i, twE6FrameS i) = twE6FrameS 0 ∪ (twE6FrameS 1 ∪ twE6FrameS 2) := by
   ext α
@@ -306,7 +272,7 @@ theorem twLine_fixed_split [IsAlgClosed Ω] {q : ℕ} (hq : 2 ≤ q) (hFr : ∀ 
         m = t * p₀ * p₁ * p₂ := by
   have hm' : m ∈ torusGroup Tag.E6 Ω ⊔ (rootSpan Tag.E6 Ω (twE6FrameS 0) ⊔
       rootSpan Tag.E6 Ω (twE6FrameS 1 ∪ twE6FrameS 2)) := by
-    rw [twLine_iUnion_frame, rootSpan_union'] at hm
+    rw [twLine_iUnion_frame, RankThree.PartOne.KE.rootSpan_union_eq] at hm
     exact hm
   have hQ₁₂ : rootSpan Tag.E6 Ω (twE6FrameS 0) ⊓ rootSpan Tag.E6 Ω (twE6FrameS 1 ∪ twE6FrameS 2) ≤
       torusGroup Tag.E6 Ω := by
@@ -315,7 +281,7 @@ theorem twLine_fixed_split [IsAlgClosed Ω] {q : ℕ} (hq : 2 ≤ q) (hFr : ∀ 
     exact twLine_mem_torusGroup_of_commute (fun α hα => twE6FrameS_root 0 hα)
       (twE6FrameS_conj 0) hg₁ (fun h hh => (twLine_frame_commute h hh g hg₂).symm)
   obtain ⟨t, htH, htθ, g₁, hg₁, hg₁θ, g₂, hg₂, hg₂θ, rfl⟩ := exists_fixed_split₂ (tw6Theta Ω Fr)
-    twLine_torusGroup_comm
+    RankThree.PartOne.KE6.phi3_torusGroup_comm
     (torusGroup_le_normalizer_rootSpan_e6 fun α hα => twE6FrameS_root 0 hα)
     (torusGroup_le_normalizer_rootSpan_e6 twLine_frame12_root)
     twLine_frame_commute
@@ -355,10 +321,6 @@ theorem twLine_zpow_congr (h3 : ω ^ 3 = 1) {a b : ℤ} (h : (3 : ℤ) ∣ a - b
   have h3' : ω ^ (3 : ℤ) = 1 := by exact_mod_cast h3
   rw [e, zpow_add, zpow_mul, h3', one_zpow, mul_one]
 
-theorem twLine_rootChar_single (a : Fin Tag.E6.rank → Ωˣ) (j : Fin Tag.E6.rank) :
-    rootChar a (Pi.single j 1) = a j := by
-  simpa using rootChar_nsmul_single a j 1
-
 theorem twLine_conj_frame (h3 : ω ^ 3 = 1) :
     rootDiagUnit Tag.E6 (e6LineChar ω) =
       canonicalRep (coxeterSystem Tag.E6) Ω (twE6FrameWeyl 0) * rootDiagUnit Tag.E6 (twLineChar ω) *
@@ -391,7 +353,7 @@ theorem tw6Theta_twLine_diag {Fr : Ω →+* Ω} {q : ℕ} (hFr : ∀ c, Fr c = c
   rw [hb']
   congr 1
   funext i
-  rw [← twLine_rootChar_single b' i, hchar, ← twLine_rootChar_single (twLineChar ω) i]
+  rw [← StandardType.E6ThreeModel.rootChar_single_E6 b' i, hchar, ← StandardType.E6ThreeModel.rootChar_single_E6 (twLineChar ω) i]
   simp only [one_mul, inv_one, mul_one]
   set β : Fin Tag.E6.rank → ℤ := e6T3W⁻¹ • Pi.single i 1 with hβ
   have hβr : β ∈ rootFinset .E6 := mem_rootFinset.2 (CFSG.LieType.Chevalley.IsRoot.smul
@@ -419,7 +381,7 @@ theorem twLine_diag_eq_torusElt (h3 : ω ^ 3 = 1) :
   have hc : ∀ j : Fin Tag.E6.rank, (3 : ℤ) ∣ twLineExp (Pi.single j 1) -
       (Tag.E6.cartan 2 j + 2 * Tag.E6.cartan 3 j) := by
     decide +kernel
-  rw [Pi.mul_apply, ← twLine_rootChar_single (twLineChar ω) j, rootChar_twLineChar,
+  rw [Pi.mul_apply, ← StandardType.E6ThreeModel.rootChar_single_E6 (twLineChar ω) j, rootChar_twLineChar,
     ← zpow_natCast, ← zpow_mul, ← zpow_add]
   exact twLine_zpow_congr h3 (by simpa [mul_comm] using hc j)
 
@@ -427,7 +389,7 @@ theorem twLine_diag_mem_rootSpan_zero (h3 : ω ^ 3 = 1) :
     rootDiagUnit Tag.E6 (twLineChar ω) ∈ rootSpan Tag.E6 Ω (twE6FrameS 0) := by
   obtain ⟨h1, h2, h3', h4⟩ := single_mem_twE6FrameS_zero
   rw [twLine_diag_eq_torusElt h3]
-  exact mul_mem (twLine_torusElt_mem_rootSpan h1 h2 ω) (twLine_torusElt_mem_rootSpan h3' h4 _)
+  exact mul_mem (torusElt_mem_rootSpan_e6 h1 h2 ω) (torusElt_mem_rootSpan_e6 h3' h4 _)
 
 theorem twLine_weyl_map (i : Fin 3) :
     (rootSpan Tag.E6 Ω (twE6FrameS i)).map
@@ -475,7 +437,7 @@ theorem twLine_diag_commute (h3 : ω ^ 3 = 1) (i : Fin 3) {g : ModGL Tag.E6 Ω}
 
 theorem twLineChar_pow_three (h3 : ω ^ 3 = 1) : twLineChar ω ^ 3 = 1 := by
   funext i
-  rw [Pi.pow_apply, Pi.one_apply, ← twLine_rootChar_single (twLineChar ω) i, rootChar_twLineChar,
+  rw [Pi.pow_apply, Pi.one_apply, ← StandardType.E6ThreeModel.rootChar_single_E6 (twLineChar ω) i, rootChar_twLineChar,
     ← zpow_natCast, ← zpow_mul, ← zpow_zero ω]
   exact twLine_zpow_congr h3 ⟨twLineExp (Pi.single i 1), by push_cast; ring⟩
 
@@ -547,8 +509,8 @@ theorem twLine_conj_shift (h3 : ω ^ 3 = 1) (h1 : ω ≠ 1) {m : ModGL Tag.E6 Ω
     (twLine_conj_mem_toralCentralizer h3 hm hmd)
   refine ⟨k, fun i => ?_⟩
   have e : m = n⁻¹ * (n * m * n⁻¹) * n := by group
-  rw [e, map_conj_mul_aux, map_conj_mul_aux, twLine_frame_map, hk, ← twLine_frame_map,
-    twLine_map_conj_inv_map]
+  rw [e, map_conj_mul_eq, map_conj_mul_eq, twLine_frame_map, hk, ← twLine_frame_map,
+    conj_conj_inv]
 
 theorem twLine_frame_map_conj {m : ModGL Tag.E6 Ω}
     (hsh : ∀ i : Fin 3, (rootSpan Tag.E6 Ω (twE6FrameS i)).map (MulAut.conj m).toMonoidHom =
@@ -557,7 +519,7 @@ theorem twLine_frame_map_conj {m : ModGL Tag.E6 Ω}
         m * (canonicalRep (coxeterSystem Tag.E6) Ω (twE6FrameWeyl 0))⁻¹)).toMonoidHom =
       e6LineFactor Ω i := by
   set n := canonicalRep (coxeterSystem Tag.E6) Ω (twE6FrameWeyl 0) with hn
-  rw [← twLine_frame_map, map_conj_mul_aux, map_conj_mul_aux, ← map_conj_mul_aux _ n⁻¹ n,
+  rw [← twLine_frame_map, map_conj_mul_eq, map_conj_mul_eq, ← map_conj_mul_eq _ n⁻¹ n,
     inv_mul_cancel]
   have h1 : (rootSpan Tag.E6 Ω (twE6FrameS i)).map (MulAut.conj (1 : ModGL Tag.E6 Ω)).toMonoidHom =
       rootSpan Tag.E6 Ω (twE6FrameS i) := by
@@ -581,14 +543,14 @@ theorem twLine_shift_zero (h3 : ω ^ 3 = 1) (h1 : ω ≠ 1)
         m₁⁻¹ * (canonicalRep (coxeterSystem Tag.E6) Ω (twE6FrameWeyl 0) * m *
           (canonicalRep (coxeterSystem Tag.E6) Ω (twE6FrameWeyl 0))⁻¹) := by
       rw [hje, inv_mul_cancel_left]
-    rw [e, map_conj_mul_aux, twLine_frame_map_conj hsh 0]
-    exact map_conj_eq_of_mem_normalizer_aux (inv_mem (e6LineFactor_normalizer h3 h1 0 hm₁))
+    rw [e, map_conj_mul_eq, twLine_frame_map_conj hsh 0]
+    exact map_conj_eq_of_mem_normalizer' (inv_mem (e6LineFactor_normalizer h3 h1 0 hm₁))
   have hdist : ∀ k : Fin 3, k ≠ 0 → e6LineFactor Ω k ≠ e6LineFactor Ω 0 := by
     intro k hk he
     have he' : rootSpan Tag.E6 Ω (twE6FrameS k) = rootSpan Tag.E6 Ω (twE6FrameS 0) := by
-      rw [← twLine_map_conj_inv_map (rootSpan Tag.E6 Ω (twE6FrameS k))
+      rw [← conj_conj_inv (rootSpan Tag.E6 Ω (twE6FrameS k))
           (canonicalRep (coxeterSystem Tag.E6) Ω (twE6FrameWeyl 0)),
-        ← twLine_map_conj_inv_map (rootSpan Tag.E6 Ω (twE6FrameS 0))
+        ← conj_conj_inv (rootSpan Tag.E6 Ω (twE6FrameS 0))
           (canonicalRep (coxeterSystem Tag.E6) Ω (twE6FrameWeyl 0)),
         twLine_frame_map, twLine_frame_map, he]
     obtain ⟨a, ha, b, hb, hab⟩ := hnc
@@ -602,7 +564,7 @@ theorem twLine_shift_zero (h3 : ω ^ 3 = 1) (h1 : ω ≠ 1)
       rw [pow_one, e6LineFactor_conj] at hnorm
       exact hdist 1 (by decide) (by simpa using hnorm)
     · exfalso
-      rw [pow_two, map_conj_mul_aux, e6LineFactor_conj, e6LineFactor_conj] at hnorm
+      rw [pow_two, map_conj_mul_eq, e6LineFactor_conj, e6LineFactor_conj] at hnorm
       exact hdist 2 (by decide) (by simpa using hnorm)
   rw [hj0, pow_zero, mul_one] at hje
   have hm₁' : m₁ ∈ torusGroup Tag.E6 Ω ⊔

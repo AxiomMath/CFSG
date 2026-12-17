@@ -41,11 +41,11 @@ private theorem exists_plane_form {W : Submodule (ZMod p) V}
     simp [c, this]
   have hcb : ∀ i j, c i (b j) = if i = j then 1 else 0 := fun i j => by
     rw [hcW _ (b j).2 i]
-    simp [Finsupp.single_apply, eq_comm]
+    simp [Finsupp.single_apply]
   have hzero : ∀ (w : V) (hw : w ∈ W), c 0 w = 0 → c 1 w = 0 → w = 0 := by
     intro w hw h0 h1
     have : (⟨w, hw⟩ : W) = 0 := b.ext_elem fun i => by
-      rw [map_zero, Finsupp.zero_apply, ← hcW w hw]
+      rw [map_zero, zero_apply, ← hcW w hw]
       fin_cases i
       · exact h0
       · exact h1

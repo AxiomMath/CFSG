@@ -32,10 +32,10 @@ theorem ivk714_alt_core {n : ℕ} (hn7 : 7 ≤ n) (hn11 : n ≤ 11) {K : Type} [
   have hk1 : 1 ≤ k := by
     by_contra h0
     have hk0 : k = 0 := by omega
-    rw [hk0, mul_zero, Finset.card_eq_zero, Equiv.Perm.support_eq_empty_iff] at hsupp
+    rw [hk0, mul_zero, Finset.card_eq_zero, Equiv.Perm.supportFinset_eq_empty_iff] at hsupp
     exact hσ1 hsupp
   have h2k : 2 * k ≤ n := by
-    have := Finset.card_le_univ σ.support
+    have := Finset.card_le_univ σ.supportFinset
     rw [Fintype.card_fin] at this
     omega
   have hCcard : Nat.card ↥(fixedSubgroup K z) =
@@ -66,7 +66,7 @@ theorem ivk714_alt_core {n : ℕ} (hn7 : 7 ≤ n) (hn11 : n ≤ 11) {K : Type} [
   have hPA : P ≤ alternatingGroup (Fin n) := by
     rintro x ⟨y, -, rfl⟩
     exact psiAlt_mem e _
-  have hPn : ∀ g ∈ altOn σ.supportᶜ, ∀ x ∈ P, g * x * g⁻¹ ∈ P := by
+  have hPn : ∀ g ∈ altOn σ.supportFinsetᶜ, ∀ x ∈ P, g * x * g⁻¹ ∈ P := by
     intro g hg x hx
     have hgC : g ∈ centralizer ({σ} : Set (Perm (Fin n))) ⊓ alternatingGroup (Fin n) :=
       altOn_support_compl_le σ hg
@@ -83,7 +83,7 @@ theorem ivk714_alt_core {n : ℕ} (hn7 : 7 ≤ n) (hn11 : n ≤ 11) {K : Type} [
     rw [hP0, Subgroup.card_bot, hEo] at hPcard
     have := ho.pos
     omega
-  have hPeq : P = altOn σ.supportᶜ :=
+  have hPeq : P = altOn σ.supportFinsetᶜ :=
     eq_altOn_of_perfect hσ2 hk (by omega) (by omega) hPperf hPA hPc hPn hP1
   have hval : (n - 2 * k)! / 2 = 2520 * o := by
     rw [← hEo, ← hPcard, hPeq, card_altOn_support_compl hσ2 hk (by omega)]

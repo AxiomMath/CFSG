@@ -98,7 +98,7 @@ theorem exists_fixed_surj (hKa : conjugate h.K h.a = h.K) {t : H} (ht : t ∈ h.
   · have hyJ : y ∈ h.J := (mem_inf.mp ((GSLit.fixedLayer_le_inf h.J _) hy)).1
     exact (mem_centralizer_singleton_iff.mp (h.J_le hyJ)).symm
   · have hyC := (mem_inf.mp ((GSLit.fixedLayer_le_inf h.J _) hy)).2
-    exact mem_centralizer_iff.mp hyC t (mem_sup_left (mem_zpowers t))
+    exact mem_centralizer_iff.mp hyC t (Subgroup.mem_sup_left (mem_zpowers t))
 
 theorem T_le_of_fixCatS (hKa : conjugate h.K h.a = h.K)
     (hcat : FixCatS (OddBar h.K) (OddBar h.J)) : h.T ≤ zpowers h.a ⊔ h.B := by

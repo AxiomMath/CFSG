@@ -4,6 +4,12 @@ public import CFSG.Quasithin.Vol2.Ch6Sec1Lem25Inn
 public import CFSG.Quasithin.Vol2.Ch7Sec77Inputs
 public import CFSG.Quasithin.Vol2.Ch7Sec77Coord
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.Lemma36Cent
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs_2
 
 public section
 
@@ -14,31 +20,10 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem oddCoreIn_le_of_subnormal' {K H : Subgroup G} (hKH : K ≤ H)
-    (hsub : (K.subgroupOf H).IsSubnormal) : oddCoreIn K ≤ oddCoreIn H := by
-  intro y hy
-  have hyK : y ∈ K := oddCoreIn_le K hy
-  have hyH : y ∈ H := hKH hyK
-  let π : Set Nat.Primes := {q | q.val ≠ 2}
-  have h1 : (⟨y, hyK⟩ : K) ∈ CFSG.oddCore ↥K := (mem_oddCoreIn_iff K ⟨y, hyK⟩).mp hy
-  rw [CFSG.oddCore_eq_piCore] at h1
-  let e : ↥(K.subgroupOf H) ≃* ↥K := Subgroup.subgroupOfEquivOfLe hKH
-  have h2 : e.symm ⟨y, hyK⟩ ∈ CFSG.piCore π ↥(K.subgroupOf H) := by
-    have := CFSG.LocalCores.piCore_map_mulEquiv π e.symm
-    rw [← this]
-    exact ⟨_, h1, rfl⟩
-  have hmem : (⟨y, hyH⟩ : H) ∈ (K.subgroupOf H) ⊓ CFSG.piCore π H := by
-    rw [← CFSG.LocalCores.prime_set_core_subnormal_intersection π hsub]
-    exact ⟨e.symm ⟨y, hyK⟩, h2, rfl⟩
-  have hodd' : (⟨y, hyH⟩ : H) ∈ CFSG.oddCore H := by
-    rw [CFSG.oddCore_eq_piCore]
-    exact hmem.2
-  exact (mem_oddCoreIn_iff H ⟨y, hyH⟩).mpr hodd'
-
 theorem isPGroup_center_of_isComponentIn {H K : Subgroup G} (hK : IsComponentIn K H)
     (hodd : oddCoreIn H = ⊥) : IsPGroup 2 ↥(Subgroup.center ↥K) := by
   have hK1 : oddCoreIn K = ⊥ :=
-    le_bot_iff.mp ((oddCoreIn_le_of_subnormal' hK.1 hK.2.2).trans hodd.le)
+    le_bot_iff.mp ((S153H.oddCoreIn_le_of_subnormal hK.1 hK.2.2).trans hodd.le)
   rintro ⟨z, hz⟩
   obtain ⟨k, hk, -⟩ := exists_odd_pow ((z : ↥K) : G)
   set w : G := ((z : ↥K) : G) ^ 2 ^ k with hw
@@ -48,7 +33,7 @@ theorem isPGroup_center_of_isComponentIn {H K : Subgroup G} (hK : IsComponentIn 
       congrArg Subtype.val (Subgroup.mem_center_iff.mp hz ⟨x, hx⟩)
     exact Commute.pow_right h1 _
   have hle : Subgroup.zpowers w ≤ oddCoreIn K := by
-    refine DoubleA3.le_oddCoreIn_of_odd ((Subgroup.zpowers_le).mpr hwK) (fun x hx => ?_) ?_
+    refine SBd14.le_oddCoreIn_of_normalizer ((Subgroup.zpowers_le).mpr hwK) (fun x hx => ?_) ?_
     · rw [Subgroup.mem_normalizer_iff]
       intro y
       constructor
@@ -71,35 +56,14 @@ theorem isPGroup_center_of_isComponentIn {H K : Subgroup G} (hK : IsComponentIn 
   refine ⟨k, Subtype.ext (Subtype.ext ?_)⟩
   simpa [hw] using hle
 
-theorem pCore_le_center {K : Subgroup G} (hq : CFSG.IsQuasisimple ↥K) :
-    CFSG.pCore 2 ↥K ≤ Subgroup.center ↥K := by
-  rcases CFSG.LocalCores.quasisimple_normal_subgroups hq
-      (CFSG.pCore_normal (p := 2) (G := ↥K)) with h | h
-  · exfalso
-    have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    have h2 : IsPGroup 2 ↥K := by
-      have h0 := CFSG.pCore_isPGroup (p := 2) (G := ↥K)
-      rw [h] at h0
-      exact h0.of_equiv Subgroup.topEquiv
-    have hQ := CFSG.LocalCores.quasisimple_central_quotient hq (Subgroup.center ↥K) le_rfl
-    have hbot : Subgroup.center (↥K ⧸ Subgroup.center ↥K) = ⊥ := by
-      rw [hQ.2.2, QuotientGroup.map_mk'_self]
-    have h2' : IsPGroup 2 (↥K ⧸ Subgroup.center ↥K) :=
-      h2.of_surjective (QuotientGroup.mk' _) (QuotientGroup.mk'_surjective _)
-    have : Nontrivial (↥K ⧸ Subgroup.center ↥K) := hq.2.1.toNontrivial
-    have hnt := h2'.center_nontrivial
-    rw [hbot] at hnt
-    exact (Subgroup.nontrivial_iff_ne_bot (⊥ : Subgroup (↥K ⧸ Subgroup.center ↥K))).mp hnt rfl
-  · exact h
-
 theorem isQuasisimple_KQ {K : Subgroup G} (hq : CFSG.IsQuasisimple ↥K) :
     CFSG.IsQuasisimple (KQ K) :=
-  (CFSG.LocalCores.quasisimple_central_quotient hq (CFSG.pCore 2 ↥K) (pCore_le_center hq)).1
+  (CFSG.LocalCores.quasisimple_central_quotient hq (CFSG.pCore 2 ↥K) (A5.ConfAB.pCore_two_le_center hq)).1
 
 theorem ker_piK {K : Subgroup G} (hq : CFSG.IsQuasisimple ↥K) :
     (piK K).ker = Subgroup.center ↥K := by
   have hQ := CFSG.LocalCores.quasisimple_central_quotient hq (CFSG.pCore 2 ↥K)
-    (pCore_le_center hq)
+    (A5.ConfAB.pCore_two_le_center hq)
   ext x
   rw [MonoidHom.mem_ker, ← hQ.2.1, Subgroup.mem_comap]
   change ((QuotientGroup.mk' (CFSG.pCore 2 ↥K) x : KQ K) : KBar K) = 1 ↔ _
@@ -126,13 +90,9 @@ theorem isLieChar2Big_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y
   · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
       (SectionRank.chevalleyExceptionalModel_of_mulEquiv e h))))))
   · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
-      (SectionRank.suzukiModel_of_mulEquiv e h)))))))
+      (EvenSporadicStandard.Induction.RuSz.suzukiModel_of_equiv e h)))))))
   · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
       (SectionRank.reeTitsModel_of_mulEquiv e h)))))))
-
-omit [Finite G] in
-theorem isElemAbelian_map {X Y : Type*} [Group X] [Group Y] (f : X →* Y) {E : Subgroup X}
-    (hE : IsElemAbelian 2 E) : IsElemAbelian 2 (E.map f) := CFSG.SectionRank.isElemAbelian_map hE _
 
 theorem center_eq_bot_of_lie (hmult : LieMultiplierFact) {H K : Subgroup G}
     (hK : IsComponentIn K H) (hodd : oddCoreIn H = ⊥) (hLie : IsLieChar2Big (KBar K))
@@ -144,7 +104,7 @@ theorem center_eq_bot_of_lie (hmult : LieMultiplierFact) {H K : Subgroup G}
   refine hmult ↥K hq.1 (Subgroup.center ↥K) le_rfl (isPGroup_center_of_isComponentIn hK hodd)
     (isLieChar2Big_of_mulEquiv e hLie) (P.map e.symm.toMonoidHom) (E.map e.symm.toMonoidHom)
     (isSylowTwoOf_map_top e.symm.toMonoidHom e.symm.surjective hP) (Subgroup.map_mono hEP)
-    (isElemAbelian_map _ hE) ?_ ?_
+    (KC.FixBoundK.isElemAbelian_map _ hE) ?_ ?_
   · rw [Subgroup.card_map_of_injective e.symm.injective, hcard]
   · rintro _ ⟨x, hx, rfl⟩
     rw [Subgroup.mem_centralizer_iff]
@@ -189,7 +149,7 @@ theorem exists_phiK_eq_conj (kf1 : OutTwoNilpotentFact) {K : Subgroup G}
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨hs, hnab⟩ := isSimpleGroup_KBar hq
   obtain ⟨N, hNn, hInnN, hodd, h2⟩ := kf1 (KBar K) hs hnab hlist
-  have hcenter : Subgroup.center (KBar K) = ⊥ := center_eq_bot_of_simple_ch625 hs hnab
+  have hcenter : Subgroup.center (KBar K) = ⊥ := sd_center_eq_bot_of_simple hs hnab
   have hθN' : ∀ j : ℤ, phiK K ⟨θ ^ j, Subgroup.zpow_mem _ hθN j⟩ ∈ N := by
     have h0 : phiK K ⟨θ, hθN⟩ ∈ N := by
       obtain ⟨k, hk⟩ := h2 (phiK K ⟨θ, hθN⟩)
@@ -198,7 +158,7 @@ theorem exists_phiK_eq_conj (kf1 : OutTwoNilpotentFact) {K : Subgroup G}
         have e : (⟨θ, hθN⟩ : ↥(Subgroup.normalizer (K : Set G))) ^ orderOf θ = 1 :=
           Subtype.ext (by simp [pow_orderOf_eq_one])
         rw [e, map_one]
-      refine mem_of_pow_mem_of_coprime (hpow ▸ N.one_mem) hk ?_
+      refine mem_of_coprime_pow_pow (hpow ▸ N.one_mem) hk ?_
       exact Nat.Coprime.pow_right k (Nat.coprime_two_right.mpr hθo)
     intro j
     have e : (⟨θ ^ j, Subgroup.zpow_mem _ hθN j⟩ : ↥(Subgroup.normalizer (K : Set G))) =
@@ -241,7 +201,7 @@ theorem exists_phiK_eq_conj (kf1 : OutTwoNilpotentFact) {K : Subgroup G}
     have h3 := Subgroup.pow_index_mem ((innAut (KBar K)).subgroupOf N)
       (⟨phiK K ⟨v, hVN hv⟩, hvN⟩ : ↥N)
     rw [Subgroup.mem_subgroupOf] at h3
-    refine mem_of_pow_mem_of_coprime (by simpa using h3) (hφ2 ▸ Subgroup.one_mem _) ?_
+    refine mem_of_coprime_pow_pow (by simpa using h3) (hφ2 ▸ Subgroup.one_mem _) ?_
     exact Nat.coprime_two_right.mpr hodd
   obtain ⟨kb, hkb⟩ := hInn
   have hkb2 : kb ^ (2 ^ 1) = 1 := by
@@ -251,7 +211,7 @@ theorem exists_phiK_eq_conj (kf1 : OutTwoNilpotentFact) {K : Subgroup G}
     rw [hcenter, Subgroup.mem_bot] at h5
     exact h5
   have hkbN : kb ∈ Subgroup.normalizer (P : Set (KBar K)) := by
-    apply mem_normalizer_of_map_conj_eq_ch625
+    apply mem_normalizer_of_map_conj_eq_self
     rw [hkb]
     exact hVP v hv
   exact ⟨kb, mem_of_isSylowTwoOf_of_mem_normalizer hP ⟨1, hkb2⟩ hkbN, hkb.symm⟩
@@ -274,12 +234,12 @@ theorem mem_centralizer_of_phiK_eq_one {K : Subgroup G} (hq : CFSG.IsQuasisimple
   have hβ : K.normalizerMonoidHom ⟨c, hcN⟩ = 1 := by
     refine eq_one_of_mul_inv_mem_center hq.1 _ fun q => ?_
     have h2 := h1 q q.2
-    rw [pCoreOf_two_eq_map_ch625] at h2
+    rw [C2A3Orbits.pCoreOf_eq_map_pCore] at h2
     obtain ⟨x, hx, hxq⟩ := h2
-    have hxc := pCore_le_center hq hx
+    have hxc := A5.ConfAB.pCore_two_le_center hq hx
     have e : K.normalizerMonoidHom ⟨c, hcN⟩ q * q⁻¹ = x := by
       apply Subtype.ext
-      rw [Subgroup.coe_mul, Subgroup.coe_inv, normalizerMonoidHom_coe]
+      rw [Subgroup.coe_mul, Subgroup.coe_inv, actN_mk_coe]
       exact hxq.symm
     rw [e]
     exact hxc
@@ -287,20 +247,8 @@ theorem mem_centralizer_of_phiK_eq_one {K : Subgroup G} (hq : CFSG.IsQuasisimple
   intro k hk
   have h3 := congrArg (fun α : MulAut ↥K => ((α ⟨k, hk⟩ : ↥K) : G)) hβ
   simp only [MulAut.one_apply] at h3
-  rw [normalizerMonoidHom_coe] at h3
+  rw [actN_mk_coe] at h3
   calc k * c = (c * k * c⁻¹) * c := by rw [h3]
     _ = c * k := by group
-
-omit [Finite G] in
-theorem isElemAbelian_comap {X Y : Type*} [Group X] [Group Y] {f : X →* Y}
-    (hf : Function.Injective f) {E : Subgroup Y} (hE : IsElemAbelian 2 E) :
-    IsElemAbelian 2 (E.comap f) := CFSG.Open.IsElemAbelian.comap hE hf
-
-omit [Finite G] in
-theorem relIndex_map_le_of_finite {X Y : Type*} [Group X] [Group Y] [Finite X] (f : X →* Y)
-    (A B : Subgroup X) : (A.map f).relIndex (B.map f) ≤ A.relIndex B := by
-  rw [← Subgroup.relIndex_comap]
-  exact Subgroup.relIndex_le_of_le_left (Subgroup.le_comap_map f A)
-    (Subgroup.index_ne_zero_of_finite (H := A.subgroupOf B))
 
 end CFSG.Quasithin.H13.Sec77

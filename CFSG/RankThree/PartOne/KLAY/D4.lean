@@ -41,11 +41,11 @@ theorem twistHom_rootSL2_two (σ : K →+* K) (B : SL2 K) :
     rcases hg with ⟨c, rfl⟩ | ⟨c, rfl⟩
     · change twistHom TwistTag.D4 K σ (rootSL2 TwistTag.D4.tag K (Pi.single KFU.d4i2 1) (uSL c)) =
         rootSL2 TwistTag.D4.tag K (Pi.single KFU.d4i2 1) (Matrix.SpecialLinearGroup.map σ (uSL c))
-      rw [rootSL2_single, simpleRootSL2_uSL, twistHom_xUnit, perm_d4i2, map_uSL,
+      rw [HardMathSupport.Timmesfeld.CrossChar.rootSL2_single, simpleRootSL2_uSL, twistHom_xUnit, perm_d4i2, map_uSL,
         simpleRootSL2_uSL]
     · change twistHom TwistTag.D4 K σ (rootSL2 TwistTag.D4.tag K (Pi.single KFU.d4i2 1) (vSL c)) =
         rootSL2 TwistTag.D4.tag K (Pi.single KFU.d4i2 1) (Matrix.SpecialLinearGroup.map σ (vSL c))
-      rw [rootSL2_single, simpleRootSL2_vSL, twistHom_yUnit, perm_d4i2, map_vSL,
+      rw [HardMathSupport.Timmesfeld.CrossChar.rootSL2_single, simpleRootSL2_vSL, twistHom_yUnit, perm_d4i2, map_vSL,
         simpleRootSL2_vSL]
   exact DFunLike.congr_fun h B
 
@@ -119,12 +119,12 @@ theorem rootSL2Map_mem_graphFixed_two (k : Subfield K) (hk : ∀ c ∈ k, σ c =
     rintro g (⟨c, rfl⟩ | ⟨c, rfl⟩)
     · change rootSL2Map TwistTag.D4.tag (Pi.single KFU.d4i2 1) k.subtype (uSL c) ∈
         graphFixedRootGroup TwistTag.D4 K σ
-      rw [rootSL2Map_apply, rootSL2_single, map_uSL, simpleRootSL2_uSL]
+      rw [rootSL2Map_apply, HardMathSupport.Timmesfeld.CrossChar.rootSL2_single, map_uSL, simpleRootSL2_uSL]
       exact graphFixedPosUnipotent_le_graphFixedRootGroup _ _ _
         (xUnit_mem_graphFixedPosUnipotent perm_d4i2 (hk _ c.2))
     · change rootSL2Map TwistTag.D4.tag (Pi.single KFU.d4i2 1) k.subtype (vSL c) ∈
         graphFixedRootGroup TwistTag.D4 K σ
-      rw [rootSL2Map_apply, rootSL2_single, map_vSL, simpleRootSL2_vSL]
+      rw [rootSL2Map_apply, HardMathSupport.Timmesfeld.CrossChar.rootSL2_single, map_vSL, simpleRootSL2_vSL]
       exact graphFixedNegUnipotent_le_graphFixedRootGroup _ _ _
         (yUnit_mem_graphFixedNegUnipotent perm_d4i2 (hk _ c.2))
   have hA : A ∈ (graphFixedRootGroup TwistTag.D4 K σ).comap
@@ -149,7 +149,7 @@ theorem d4_SL2Torus_two (hP : D4Param p f K σ) {ζ : Kˣ} (hζ : IsPrimitiveRoo
       (mem_rootsOfUnity p _).1 (b 0).2
     obtain ⟨χ, hχ⟩ := exists_unit_of_mem k _ (hfix _ hb0)
     refine ⟨d4Tuple ((b 1 : rootsOfUnity p K) : Kˣ) ((b 0 : rootsOfUnity p K) : Kˣ), χ, rfl, ?_⟩
-    rw [rootChar_single, d4Tuple_two, hχ]
+    rw [KE.CTTorus.rootChar_single, d4Tuple_two, hχ]
   · intro s hs
     have hmem : ∀ n : ℤ, (Units.map (k.subtype : ↥k →* K) s) ^ n ∈ rootsOfUnity p K := fun n => by
       rw [mem_rootsOfUnity, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast,
@@ -170,7 +170,7 @@ theorem d4_SL2Torus_two (hP : D4Param p f K σ) {ζ : Kˣ} (hζ : IsPrimitiveRoo
     let z : rootsOfUnity p K := ⟨ζ, (mem_rootsOfUnity p ζ).2 hz⟩
     obtain ⟨χ, hχ⟩ := exists_unit_of_mem k ζ (hfix ζ hz)
     refine ⟨tp3M hP ![z, 1], ⟨_, rfl⟩, d4Tuple 1 ζ, χ, rfl, ?_, ?_⟩
-    · rw [rootChar_single, d4Tuple_two, hχ]
+    · rw [KE.CTTorus.rootChar_single, d4Tuple_two, hχ]
     · intro h1
       rw [h1, map_one] at hχ
       exact hζ.ne_one (by have := hP.five_le; omega) hχ.symm
@@ -209,7 +209,7 @@ theorem d4_layerD_two (hP : D4Param p f K σ) {z : rootsOfUnity p K}
     have := congrFun h KFU.d4i0
     rwa [show a₀ KFU.d4i0 = (z : Kˣ) from d4Tuple_zero _ _] at this)
   have hθa : rootChar a₀ (Pi.single KFU.d4i2 1) = 1 := by
-    rw [rootChar_single, show a₀ KFU.d4i2 = 1 from d4Tuple_two _ _]
+    rw [KE.CTTorus.rootChar_single, show a₀ KFU.d4i2 = 1 from d4Tuple_two _ _]
   have hSL := d4_SL2Torus_two hP hz k hkmem
   refine inSubgroup_perfectResidual_centralizer_eq (graphFixedRootGroup TwistTag.D4 K σ) bM
     (torusGroup TwistTag.D4.tag K)

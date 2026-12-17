@@ -1,10 +1,13 @@
 module
 
-public import CFSG.Sporadic.Co1Block.TwoACheck
 public import CFSG.Sporadic.Co1Block.CentQ
 public import CFSG.Sporadic.Co1Block.CentGA
 public import CFSG.Sporadic.Co1Block.Co1Equiv
 public import CFSG.Sporadic.Co1.Module.Involutions
+import Certificates.Kernel.Co1B.C2044
+public import CFSG.Sporadic.Co1Block.Iota
+public meta import CFSG.Sporadic.Co1Block.Iota
+public import CFSG.Sporadic.Co1Block.TwoACheckInputs
 
 public noncomputable section
 
@@ -24,12 +27,10 @@ abbrev twoAQg : ℕ → GL24 := fun k => (iotaQ k : GL24)
 
 abbrev twoAQ : Subgroup GL24 := qSub twoAQg twoAQRows.length
 
-theorem twoAQRows_length : twoAQRows.length = 8 := by simp [twoAQRows]
-
 theorem qRep_twoA :
     QRep twoAQRows twoAQg := by
   intro l hl
-  rw [twoAQRows_length] at hl
+  rw [CertificateChecks.KernelCo1B.C2044.qRows_len] at hl
   rw [twoAQRows, List.getD_eq_getElem _ _ (by simpa using hl), List.getElem_map,
     List.getElem_range]
   exact rep_iotaQ l
@@ -42,7 +43,7 @@ theorem twoA_misc_parts :
     CFSG.Sporadic.Co1Schreier.Native.mul iotaARows iotaARows =
       CFSG.Sporadic.Co1Schreier.Native.one ∧ validRows iotaARows = true ∧
     iotaARows ≠ CFSG.Sporadic.Co1Schreier.Native.one := by
-  have h := twoA_misc_check
+  have h := CertificateChecks.KernelCo1B.C2044.twoA_misc_check
   simp only [twoAMiscOf, Bool.and_eq_true, List.all_eq_true, beq_iff_eq, bne_iff_ne,
     ne_eq] at h
   obtain ⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩ := h
@@ -50,11 +51,11 @@ theorem twoA_misc_parts :
 
 theorem twoAE_le :
     twoAE ≤ GA ⊓ Subgroup.centralizer {aG} :=
-  brayE_le rep_iotaA iotaA_mem_GA twoA_cent_check
+  brayE_le rep_iotaA iotaA_mem_GA CertificateChecks.KernelCo1B.C2044.twoA_cent_check
 
 theorem card_twoAE_ge :
     89181388800 ≤ Nat.card twoAE := by
-  have h := card_brayE_ge rep_iotaA twoA_cent_check
+  have h := card_brayE_ge rep_iotaA CertificateChecks.KernelCo1B.C2044.twoA_cent_check
   have hp : ∏ i ∈ Finset.range twoAVBase.length, twoAVSizes.getD i 0 = 89181388800 := by
     simp only [twoAVBase, twoAVSizes, List.length_cons, List.length_nil, Finset.prod_range_succ,
       Finset.prod_range_zero]
@@ -123,7 +124,7 @@ theorem card_cent_aG :
 
 theorem card_twoAQ :
     Nat.card twoAQ = 512 := by
-  rw [card_Q qRep_twoA twoA_q_check, twoA_misc_parts.2.2.2.1]
+  rw [card_Q qRep_twoA CertificateChecks.KernelCo1B.C2044.twoA_q_check, twoA_misc_parts.2.2.2.1]
 
 theorem twoAQg_comm
     (k : ℕ) (hk : k < 8) : twoAQg k * aG = aG * twoAQg k := by
@@ -138,31 +139,29 @@ theorem twoAQ_le :
   show Subgroup.closure (twoAQg '' {l | l < twoAQRows.length}) ≤ _
   rw [Subgroup.closure_le]
   rintro _ ⟨k, hk, rfl⟩
-  rw [twoAQRows_length] at hk
+  rw [CertificateChecks.KernelCo1B.C2044.qRows_len] at hk
   exact Subgroup.mem_inf.2 ⟨iotaQ_mem_GA k,
     Subgroup.mem_centralizer_singleton_iff.2 (twoAQg_comm k hk)⟩
 
 theorem aG_mem_twoAQ :
     aG ∈ twoAQ :=
-  mem_Q_of_contains qRep_twoA twoA_q_check twoA_misc_parts.1 rep_iotaA
+  mem_Q_of_contains qRep_twoA CertificateChecks.KernelCo1B.C2044.twoA_q_check twoA_misc_parts.1 rep_iotaA
 
 theorem twoAQ_normal :
     ∀ g ∈ GA ⊓ Subgroup.centralizer {aG}, ∀ q ∈ twoAQ, g * q * g⁻¹ ∈ twoAQ := by
   rw [← twoAE_eq]
-  exact brayE_conj_mem_Q rep_iotaA twoA_cent_check qRep_twoA twoA_q_check
-
-theorem twoARoots_length : twoARoots.length = 8 := rfl
+  exact brayE_conj_mem_Q rep_iotaA CertificateChecks.KernelCo1B.C2044.twoA_cent_check qRep_twoA CertificateChecks.KernelCo1B.C2044.twoA_q_check
 
 theorem twoA_tower_prod : ∏ i ∈ Finset.range twoARoots.length, twoACSizes.getD i 0 =
     44590694400 := by
-  simp only [twoARoots_length, twoACSizes, Finset.prod_range_succ, Finset.prod_range_zero]
+  simp only [CertificateChecks.KernelCo1B.C2044.roots_len, twoACSizes, Finset.prod_range_succ, Finset.prod_range_zero]
   rfl
 
 theorem twoA_selfCentralizing :
     ∀ g ∈ GA ⊓ Subgroup.centralizer {aG},
     (∀ q ∈ twoAQ, g * q = q * g) → g ∈ twoAQ := by
-  obtain ⟨b, hb⟩ := exists_roots qRep_twoA twoA_q_check
-  have hT := card_mul_card_towerStab_brayE_le rep_iotaA twoA_cent_check twoA_q_check
+  obtain ⟨b, hb⟩ := exists_roots qRep_twoA CertificateChecks.KernelCo1B.C2044.twoA_q_check
+  have hT := card_mul_card_towerStab_brayE_le rep_iotaA CertificateChecks.KernelCo1B.C2044.twoA_cent_check CertificateChecks.KernelCo1B.C2044.twoA_q_check
     (fun i hi => (hb i hi).2)
   have hE : brayE aG twoAD1 twoABray = GA ⊓ Subgroup.centralizer {aG} := twoAE_eq
   rw [twoA_tower_prod, hE, card_cent_aG] at hT
@@ -193,3 +192,16 @@ theorem twoA_selfCentralizing :
   omega
 
 end CFSG.Sporadic.Co1Block
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.UC22.F10.Co1K
+open CFSG.Sporadic.Co1Schreier
+open CFSG.Sporadic.Co1Block
+open CFSG.Sporadic.Co1Schreier.Native (Rows)
+
+public theorem twoAQg_mem {j : ℕ} (hj : j < 8) : twoAQg j ∈ twoAQ := by
+  show twoAQg j ∈ Subgroup.closure (twoAQg '' {l | l < twoAQRows.length})
+  exact Subgroup.subset_closure ⟨j, by rw [Set.mem_ofPred_eq, CertificateChecks.KernelCo1B.C2044.qRows_len]; exact hj, rfl⟩
+
+end CFSG.LocalAnalysis.UniquenessCase.UC22.F10.Co1K

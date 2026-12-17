@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11L115cB
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec79BA
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11L115cA
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -15,35 +19,21 @@ variable {G : Type} [Group G]
 theorem sec11c_KD_le_K0 {t z : G} {E : Subgroup G} (h : zpowers t ⊔ zpowers z ≤ E) :
     secKD E ≤ secK0 t z := by
   unfold secKD secK0
-  rw [← sec11c_cent_pair]
+  rw [← centralizer_zpowers_sup]
   exact sec11c_oTwoRes_mono (Subgroup.centralizer_le (SetLike.coe_subset_coe.2 h))
 
 theorem sec11c_KD_pair (t z : G) : secKD (zpowers t ⊔ zpowers z) = secK0 t z := by
   unfold secKD secK0
-  rw [sec11c_cent_pair]
-
-theorem sec11c_conj_cent {E : Subgroup G} {r : G} (hr : r ∈ normalizer (E : Set G)) {x : G}
-    (hx : x ∈ centralizer (E : Set G)) : r * x * r⁻¹ ∈ centralizer (E : Set G) := by
-  rw [Subgroup.mem_centralizer_iff] at hx ⊢
-  intro e he
-  have he' : r⁻¹ * e * r ∈ E := by
-    refine (Subgroup.mem_normalizer_iff.mp hr (r⁻¹ * e * r)).mpr ?_
-    have h : r * (r⁻¹ * e * r) * r⁻¹ = e := by group
-    rw [h]
-    exact he
-  have hxe := hx _ he'
-  calc e * (r * x * r⁻¹) = r * ((r⁻¹ * e * r) * x) * r⁻¹ := by group
-    _ = r * (x * (r⁻¹ * e * r)) * r⁻¹ := by rw [hxe]
-    _ = (r * x * r⁻¹) * e := by group
+  rw [centralizer_zpowers_sup]
 
 theorem sec11c_normalizer_KD {E : Subgroup G} {r : G} (hr : r ∈ normalizer (E : Set G)) :
     r ∈ normalizer (secKD E : Set G) := by
   rw [Subgroup.mem_normalizer_iff]
   intro h
   constructor
-  · exact fun hh => sec11c_conj_mem_oTwoRes (fun x hx => sec11c_conj_cent hr hx) hh
+  · exact fun hh => sec11c_conj_mem_oTwoRes (fun x hx => HardMathSupport.Solomon.Coordinator.I28_8.Th1J1.conj_mem_centralizer_of_normalizer hr hx) hh
   · intro hh
-    have h1 := sec11c_conj_mem_oTwoRes (fun x hx => sec11c_conj_cent (Subgroup.inv_mem _ hr) hx) hh
+    have h1 := sec11c_conj_mem_oTwoRes (fun x hx => HardMathSupport.Solomon.Coordinator.I28_8.Th1J1.conj_mem_centralizer_of_normalizer (Subgroup.inv_mem _ hr) hx) hh
     have h2 : r⁻¹ * (r * h * r⁻¹) * r⁻¹⁻¹ = h := by group
     rw [h2] at h1
     exact h1
@@ -64,7 +54,7 @@ theorem comm_mod [Finite G] (hS : Sec11cSplit t z K1 K2) {E : Subgroup G}
     have hxK : x ∈ secKD E := sec11c_mem_oTwoRes hx.1 hx.2
     have hxK0 : x ∈ secK0 t z := hE hxK
     have hk'K0 : d * x * d⁻¹ ∈ secK0 t z := hE (hdK x hxK)
-    refine hS.quot_mem hxK0 hk'K0 hx.2 (by rw [sec11c_orderOf_conj]; exact hx.2) ?_
+    refine hS.quot_mem hxK0 hk'K0 hx.2 (by rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]; exact hx.2) ?_
     intro q hq
     have hp : x * q * x⁻¹ ∈ secQ K1 K2 := hS.conj_K0_Q hxK0 hq
     have h1 : d * q = q * d := hdQ q hq
@@ -107,7 +97,7 @@ theorem inf_le_oddCore [Finite G] (_hS : Sec11cSplit t z K1 K2) {E : Subgroup G}
     exact ⟨Subgroup.mul_mem _ (Subgroup.mul_mem _ hb ha.1) (Subgroup.inv_mem _ hb),
       sec11_conj_mem_oddCoreIn (Subgroup.le_normalizer (hE hb)) ha.2⟩
   exact le_oddCoreIn_of_normal inf_le_left hN
-    (Odd.of_dvd_nat (odd_card_oddCoreIn (secK0 t z)) (Subgroup.card_dvd_of_le inf_le_right))
+    (Odd.of_dvd_nat (s888GT3_odd_card_oddCoreIn (secK0 t z)) (Subgroup.card_dvd_of_le inf_le_right))
 
 theorem odd_mul_z [Finite G] (hS : Sec11cSplit t z K1 K2) {n e : G}
     (hn : n ∈ oddCoreIn (secK0 t z)) (he : e ∈ zpowers z) (ho : Odd (orderOf (n * e))) :

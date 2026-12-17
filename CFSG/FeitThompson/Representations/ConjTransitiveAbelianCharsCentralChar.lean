@@ -5,6 +5,8 @@ public import Mathlib.FieldTheory.IsAlgClosed.Basic
 import CFSG.FeitThompson.Representations.ExtraspecialQuotientAlternatingForm
 import Mathlib.GroupTheory.FiniteAbelian.Duality
 import Mathlib.RingTheory.RootsOfUnity.AlgebraicallyClosed
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
 
 namespace CFSG.FeitThompson
 
@@ -21,7 +23,7 @@ variable {p n : ℕ} {P : Type u} [Group P] {B : Subgroup P} {k : Type v} [Field
   {hcl : commutator P ≤ Subgroup.center P}
 
 def commCenter (hcl : commutator P ≤ Subgroup.center P) (x y : P) : Subgroup.center P :=
-  ⟨⁅x, y⁆, commutatorElement_mem_center_of_commutator_le_center hcl x y⟩
+  ⟨⁅x, y⁆, central_of_class hcl x y⟩
 
 @[simp] theorem coe_commCenter (x y : P) : (commCenter hcl x y : P) = ⁅x, y⁆ := (rfl)
 
@@ -39,11 +41,11 @@ theorem commCenter_eq_one_iff {x y : P} : commCenter hcl x y = 1 ↔ x * y = y *
 
 theorem commCenter_mul_left (x y t : P) :
     commCenter hcl (x * y) t = commCenter hcl x t * commCenter hcl y t :=
-  Subtype.ext (by simpa using commutatorElement_mul_left_of_commutator_le_center hcl x y t)
+  Subtype.ext (by simpa using commutatorElement_mul_left_of_commutator_le_center_local hcl x y t)
 
 theorem commCenter_mul_right (x y t : P) :
     commCenter hcl x (y * t) = commCenter hcl x y * commCenter hcl x t :=
-  Subtype.ext (by simpa using commutatorElement_mul_right_of_commutator_le_center hcl x y t)
+  Subtype.ext (by simpa using commutatorElement_mul_right_of_commutator_le_center_local hcl x y t)
 
 theorem normal_of_commutator_le_center (hcl : commutator P ≤ Subgroup.center P)
     (hZB : Subgroup.center P ≤ B) : B.Normal :=
@@ -101,7 +103,7 @@ theorem apply_conjHom (hBn : B.Normal) (t : P) (b : ↥B) :
     rw [coe_conjHom_apply]
     push_cast
     rw [coe_commCenter, ← inv_mul_inv_mul_mul_eq_commutatorElement_of_mem_center
-      (commutatorElement_mem_center_of_commutator_le_center hcl (b : P) t)]
+      (central_of_class hcl (b : P) t)]
     group
   rw [hb, map_mul, mul_comm, commChar_apply, centerChar_apply]
 

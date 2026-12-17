@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Vol2.Ch10SecQ9G11
 public import CFSG.Quasithin.Vol2.Ch10SecQ9G8
 public import CFSG.Quasithin.Vol2.Ch10SecQ9H6
 public import CFSG.Quasithin.Vol2.Ch10StatementsE
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -40,7 +42,7 @@ theorem card_mulAut_SL3_le :
     · exact ⟨(A, true), hA.symm⟩
   have hGL : Nat.card (GL (Fin 3) (ZMod 2)) = 168 := by
     rw [← Nat.card_congr (CFSG.QuasithinUnique.Setup.Family.slEquivGL 3).toEquiv,
-      card_SL_three_two]
+      E9P2.FinL3.card_sl3]
   calc Nat.card (MulAut (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)))
       ≤ Nat.card (GL (Fin 3) (ZMod 2) × Bool) := Nat.card_le_card_of_surjective F hF
     _ = 336 := by rw [Nat.card_prod, hGL, Nat.card_eq_fintype_card (α := Bool), Fintype.card_bool]
@@ -85,7 +87,7 @@ theorem inf_centralizer_ne_bot {X S : Subgroup SL4} (hS64 : Nat.card S = 64)
     rw [hc, Subgroup.mem_bot] at hxc
     exact hxc
   have hX : Nat.card ↥X = 168 := by
-    rw [Nat.card_congr e.toEquiv, card_SL_three_two]
+    rw [Nat.card_congr e.toEquiv, E9P2.FinL3.card_sl3]
   have h168 : 168 ∣ Nat.card (MulAut ↥X) := by
     have h := Subgroup.card_subgroup_dvd_card ((MulAut.conj : ↥X →* MulAut ↥X).range)
     rwa [← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv, hX] at h

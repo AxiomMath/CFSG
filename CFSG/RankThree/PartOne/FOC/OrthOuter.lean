@@ -117,21 +117,6 @@ end Clauses
 
 section Outer
 
-theorem mem_E_of_pow_eq_one {K : Type} [Field K] {d : ℕ} {Q : QuadraticForm K (Fin d → K)} {f p : ℕ}
-    (hg : OrthogonalGates Q f) (hp : p.Prime) (hp3 : 3 < p)
-    {β : MulAut (matrixProjectiveDerived Q)} (hβp : β ^ p = 1) : β ∈ matrixProjectiveImage Q := by
-  have hpg : IsPGroup p (Subgroup.zpowers β) := by
-    intro g
-    obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp g.2
-    refine ⟨1, Subtype.ext ?_⟩
-    rw [pow_one, Subgroup.coe_pow, ← hm, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul,
-      zpow_natCast, hβp, one_zpow]
-    rfl
-  have hK0 := hg.2.2.2.2.2.2.1 p hp hp3 _ hpg
-  have h1 : β ∈ projectivePointFamilyAut Q := hg.2.2.2.2.1 (hK0 (Subgroup.mem_zpowers β))
-  rw [hg.2.2.2.2.2.1] at h1
-  exact h1
-
 theorem mem_inner_of_mem_D {K : Type} [Field K] [Finite K] {d : ℕ}
     {Q : QuadraticForm K (Fin d → K)} {f p : ℕ} (hg : OrthogonalGates Q f) (hp : p.Prime)
     (hp3 : 3 < p) {β : MulAut (matrixProjectiveDerived Q)} (hβD : β ∈ (linearConjugationHom Q).range)

@@ -24,11 +24,11 @@ variable {β α' m γ' : Geo H M}
 
 omit [Finite G] in
 theorem vtype_m (hL : Lam β α') (hB : Back H M β α' m γ') : vtype m = true :=
-  Std.vtype_nbr_S5 hL.1.vδ' hB.1
+  S34.cii_vtype_true hL.1.vδ' hB.1
 
 omit [Finite G] in
 theorem vtype_γ' (hL : Lam β α') (hB : Back H M β α' m γ') : vtype γ' = false :=
-  Std.vtype_nbr_S3 (vtype_m hL hB) hB.2.1
+  Kleidman.F204.vtype_nbr_false (vtype_m hL hB) hB.2.1
 
 omit [Finite G] in
 theorem dist_m (hL : Lam β α') (hB : Back H M β α' m γ') : dist β m + 2 = bMin H M := by
@@ -52,13 +52,13 @@ theorem Zγ'_le_Zm (hS : Sit H M S) (hL : Lam β α') (hB : Back H M β α' m γ
 
 omit [Finite G] in
 theorem Zm_le_Vα' (hB : Back H M β α' m γ') : Zv m ≤ Vn α' :=
-  Std.Zv_le_Vn hB.1
+  S34.Zv_le_Vn_nbr hB.1
 
 theorem Zm_le_Kb (hS : Sit H M S) (hL : Lam β α') (hB : Back H M β α' m γ') : Zv m ≤ Kb β := by
   have hd := dist_m hL hB
   have hb5 := hS.b5
   refine le_inf ?_ ?_
-  · refine Std.Zv_le_Qv_dist ?_
+  · refine Zv_le_Qv_of_dist_lt_bMin ?_
     rw [CosetGeom.dist_comm]
     omega
   · intro z hz
@@ -71,7 +71,7 @@ theorem Zm_le_Kb (hS : Sit H M S) (hL : Lam β α') (hB : Back H M β α' m γ')
       rw [CosetGeom.dist_comm m l', CosetGeom.dist_comm m β] at this
       omega
     have hc := (F53.Zv_le_centerOf_Qv hS.glob.amalg m) hb
-    have ha' : a ∈ Qv m := Std.Zv_le_Qv_dist h1 ha
+    have ha' : a ∈ Qv m := Zv_le_Qv_of_dist_lt_bMin h1 ha
     exact Subgroup.mem_centralizer_iff.mp hc.2 a ha'
 
 theorem Wb_le_stab_γ' (hS : Sit H M S) (hL : Lam β α') (hB : Back H M β α' m γ') :
@@ -108,7 +108,7 @@ theorem mem_Zv_of_cent (hS : Sit H M S) (hL : Lam β α') {l : Geo H M} (hl : l 
   by_contra hgβ
   have hβ := hL.1.vδ
   have hle : Zv β ≤ Zv l := Std.Zv_le_Zv_of_nbr hS hβ hl
-  have hl3 : vtype l = true := Std.vtype_nbr_S5 hβ hl
+  have hl3 : vtype l = true := S34.cii_vtype_true hβ hl
   have h2 : Nat.card (Zv β) = 2 := hS.cardZ5 β hβ
   have h4 : Nat.card (Zv l) = 4 := hS.cardZ3 l hl3
   set K : Subgroup G := Zv β ⊔ Subgroup.zpowers g with hK

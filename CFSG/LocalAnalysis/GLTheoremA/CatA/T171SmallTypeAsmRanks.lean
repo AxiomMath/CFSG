@@ -12,6 +12,9 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.YS09I133Small
 public import CFSG.LocalAnalysis.RankFourTheoremC.PPointAutRank
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.RankThree.PartTwo.KFacts.KS21Mult
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.LocalAnalysis.ComponentClassification.OuterAutomorphisms_3
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -106,9 +109,9 @@ theorem pRank_mulAut_lie_U33
       rw [hcardG] at hprime
       norm_num at hprime
     exact Group.isPerfect_def.1
-      (CFSG.HardMathSupport.Malle.E27Lie.isPerfect_of_simple_nonabelian hsimple hnab)
+      (EvenSporadicStandard.HSStd.Zassenhaus.ONan.S5.isPerfect_of_simple hsimple hnab)
   have hcardOut : Nat.card (Outer d.Group) ≤ 2 := by
-    refine CFSG.GH74.GLS.IVK.GHInv.card_outer_le_of_card_mulAut_le hcen (c := 2) ?_
+    refine Quasithin.S143.InspW2.card_outer_le_of_card_aut hcen (k := 2) ?_
     rw [hcard, hcardG]
   have hrankOut : CFSG.Open.pRank 3 (⊤ : Subgroup (Outer d.Group)) ≤ 0 := by
     refine CFSG.AGLEmbedding.openPRank_top_le_of_not_dvd 0 ?_

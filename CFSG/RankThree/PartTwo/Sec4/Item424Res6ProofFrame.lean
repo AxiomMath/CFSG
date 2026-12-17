@@ -6,6 +6,9 @@ import CFSG.RankThree.PartTwo.Sec4.Item417Res2ProofEven
 import CFSG.RankThree.PartTwo.Sec4.Item417Res2ProofFrameP
 import CFSG.RankThree.PartTwo.Sec4.LThreePiProjInner
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiTypes
+import CFSG.Mathlib.GroupTheory.Perm.Sign
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.IsDiag
 
 public section
 
@@ -85,16 +88,6 @@ theorem exists_slPi_mk_permGL (hK : PiField π p f K) {g : GL (Fin 3) K}
         rw [Matrix.GeneralLinearGroup.coe_scalar, Units.val_neg, Units.val_neg, Units.val_one,
           Units.val_one, Matrix.scalar_apply, ← Matrix.diagonal_one, Matrix.diagonal_neg]
       simp only [map_mul, h1, one_mul]
-
-theorem sign_eq_one_of_pow_three : ∀ σ : Equiv.Perm (Fin 3), σ ^ 3 = 1 →
-    Equiv.Perm.sign σ = 1 := by
-  decide
-
-theorem isDiag_scalar_mul_diagUnits (l s t : Kˣ) :
-    ((GeneralLinearGroup.scalar (Fin 3) l * diagUnits 1 s t : GL (Fin 3) K) :
-      Matrix (Fin 3) (Fin 3) K).IsDiag := by
-  rw [Units.val_mul, coe_scalar_eq_smul, Matrix.smul_mul, Matrix.one_mul, coe_diagUnits]
-  exact (Matrix.isDiag_diagonal _).smul _
 
 variable {H : Type} [Group H] {L : Subgroup H} [L.Normal]
 

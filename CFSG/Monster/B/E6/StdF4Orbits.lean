@@ -2,6 +2,7 @@ module
 
 public import CFSG.Monster.B.E6.StdF4Cells
 public import CFSG.Monster.B.E6.StdF4Orders
+import CFSG.Init.Data.Fin.Basic
 
 public noncomputable section
 
@@ -277,7 +278,7 @@ theorem repPoint_mem_levPoints
 theorem coe_rootMap_stdRep
     (w : NW) :
     (rootMap (stdRep w) : ModGL Tag.E6 K) = pinnedX Tag.E6 K (toLat (wsmul w E6Folded.θ)) 1 :=
-  canonicalRep_mul_pinnedX_mul_inv_of_two two_eq_zero_K (w : WeylGroup TwistTag.E6.tag)
+  StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two two_eq_zero_K (w : WeylGroup TwistTag.E6.tag)
     isRoot_e6HighestRoot (1 : K)
 
 theorem coe_repPoint

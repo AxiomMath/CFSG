@@ -3,6 +3,14 @@ module
 public import Certificates.Data.Kernel.LocalQT.BaseW
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.SporadicBaseNative
 public import CFSG.Certificates.Kernel.LocalQTBfsKSound
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Init.Core
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Certificates.Kernel.Orders.Mat
+import CFSG.Shared.Init.Data.Array.Lemmas
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.K1.SporadicBaseNative
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Star_4
+import CFSG.Shared.Mathlib.Data.List.GetD_2
 
 public section
 
@@ -10,59 +18,32 @@ namespace CFSG.KC.LQT.BW.Pf
 
 open CFSG.KC.Ord CFSG.KC.LQT.S CFSG.KC.LQT.L CFSG.KC.LQT.PW CFSG.KC.LQT.BC
 open CFSG.KC.LQT.PP CFSG.KC.LQT.BW CFSG.QuasithinUnique.K1.SporadicPerm
-open CFSG.KC.LQT.P (letB impB allL anyL orB_iff andB_iff notB_iff impB_iff beq_iff blt_iff letB_eq)
-
-theorem andB_eq (a b : Bool) : andB a b = (a && b) := by cases a <;> rfl
-
-theorem orB_eq (a b : Bool) : orB a b = (a || b) := by cases a <;> rfl
-
-theorem notB_eq (a : Bool) : notB a = !a := by cases a <;> rfl
-
-theorem impB_eq (a b : Bool) : impB a b = (!a || b) := by cases a <;> rfl
+open CFSG.KC.LQT.P (letB impB allL anyL orB_iff andB_iff notB_iff impB_iff)
 
 theorem letLs_eq (y : Nat) (k : Nat → List Nat) : letLs y k = k y := by cases y <;> rfl
 
 theorem letE_eq (y : Nat) (k : Nat → ES) : letE y k = k y := by cases y <;> rfl
-
-theorem lenA_eq {α : Type} (l : List α) : lenA l = l.length := by
-  induction l with
-  | nil => rfl
-  | cons x t ih =>
-    have e : lenA (x :: t) = lenA t + 1 := rfl
-    rw [e, ih]
-    rfl
 
 theorem allL_eq (l : List Nat) (f : Nat → Bool) : allL l f = l.all f := by
   induction l with
   | nil => rfl
   | cons x t ih =>
     have e : allL (x :: t) f = andB (f x) (allL t f) := rfl
-    rw [e, ih, andB_eq, List.all_cons]
+    rw [e, ih, Misc.E6Std.andB_eq', List.all_cons]
 
 theorem anyL_eq (l : List Nat) (f : Nat → Bool) : anyL l f = l.any f := by
   induction l with
   | nil => rfl
   | cons x t ih =>
     have e : anyL (x :: t) f = orB (f x) (anyL t f) := rfl
-    rw [e, ih, orB_eq, List.any_cons]
-
-theorem allA_eq {α : Type} (l : List α) (f : α → Bool) : allA l f = l.all f := by
-  induction l with
-  | nil => rfl
-  | cons x t ih =>
-    have e : allA (x :: t) f = andB (f x) (allA t f) := rfl
-    rw [e, ih, andB_eq, List.all_cons]
+    rw [e, ih, L52I.orB_eq, List.any_cons]
 
 theorem allLL_eq (l : List (List Nat)) (f : List Nat → Bool) : allLL l f = l.all f := by
   induction l with
   | nil => rfl
   | cons x t ih =>
     have e : allLL (x :: t) f = andB (f x) (allLL t f) := rfl
-    rw [e, ih, andB_eq, List.all_cons]
-
-theorem allBs_cons (b : Bool) (l : List Bool) : allBs (b :: l) = (b && allBs l) := by
-  have e : allBs (b :: l) = andB b (allBs l) := rfl
-  rw [e, andB_eq]
+    rw [e, ih, Misc.E6Std.andB_eq', List.all_cons]
 
 theorem allBs_nil : allBs [] = true := rfl
 
@@ -110,7 +91,7 @@ theorem eqL_iff : ∀ (l m : List Nat), eqL l m = true ↔ l = m
   | _ :: _, [] => by simp [eqL]
   | x :: t, y :: u => by
     change andB (Nat.beq x y) (eqL t u) = true ↔ _
-    rw [P.andB_iff, P.beq_iff, eqL_iff t u, List.cons.injEq]
+    rw [P.andB_iff, beq_eq_true, eqL_iff t u, List.cons.injEq]
 
 theorem eqLW_iff (l m : List Nat) : eqLW l m = true ↔ l = m := eqL_iff l m
 
@@ -129,7 +110,7 @@ theorem getK_eq : ∀ (l : List Nat) (i : Nat), getK l i = l.getD i 0
 
 theorem tabL_spec {n : Nat} {l : List Nat} (h : tabL n l = true) :
     l.length = n ∧ ∀ v ∈ l, v < n := by
-  rw [tabL, andB_eq, Bool.and_eq_true, allL_eq, lenA_eq, List.all_eq_true] at h
+  rw [tabL, Misc.E6Std.andB_eq', Bool.and_eq_true, allL_eq, lenA_eq, List.all_eq_true] at h
   exact ⟨Nat.eq_of_beq_eq_true h.1, fun v hv => by simpa using h.2 v hv⟩
 
 theorem imgW_eq (w s i : Nat) : imgW w s i = (s >>> (w * i)) &&& (2 ^ w - 1) := by
@@ -149,9 +130,6 @@ theorem imgW_lt (w s i : Nat) : imgW w s i < 2 ^ w := by
   have h2 : 1 ≤ 2 ^ w := Nat.one_le_two_pow
   omega
 
-theorem testBit_lt {x w j : Nat} (hx : x < 2 ^ w) (hj : w ≤ j) : x.testBit j = false :=
-  Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le hx (Nat.pow_le_pow_right (by decide) hj))
-
 theorem imgW_codeK {w : Nat} : ∀ (l : List Nat), (∀ x ∈ l, x < 2 ^ w) →
     ∀ i < l.length, imgW w (codeK w l) i = l.getD i 0
   | [], _, i, hi => by simp at hi
@@ -169,7 +147,7 @@ theorem imgW_codeK {w : Nat} : ∀ (l : List Nat), (∀ x ∈ l, x < 2 ^ w) →
       simp only [Nat.mul_zero, Nat.zero_add, List.getD_cons_zero]
       by_cases hj : j < w
       · simp [hj]
-      · simp [hj, testBit_lt (j := j) hx (by omega)]
+      · simp [hj, bit_hi (i := j) hx (by omega)]
     | succ i =>
       simp only [List.getD_cons_succ]
       have ih := imgW_codeK t (fun y hy => hl y (List.mem_cons_of_mem _ hy)) i
@@ -210,7 +188,7 @@ theorem imgW_ofFnW {n w : Nat} {g : Nat → Nat} (hg : ∀ j < n, g j < 2 ^ w) {
       have hlt : w * i + q - w * j < w := by
         apply Nat.lt_of_not_le
         intro hc
-        rw [testBit_lt (hg j hj) hc] at hb
+        rw [bit_hi (hg j hj) hc] at hb
         exact absurd hb (by decide)
       have hji : j = i := by
         rcases Nat.lt_trichotomy j i with h | h | h
@@ -228,7 +206,7 @@ theorem imgW_ofFnW {n w : Nat} {g : Nat → Nat} (hg : ∀ j < n, g j < 2 ^ w) {
       refine ⟨i, hi, by omega, ?_⟩
       have e : w * i + q - w * i = q := by omega
       rwa [e]
-  · rw [testBit_lt (j := q) (hg i hi) (by omega)]
+  · rw [bit_hi (i := q) (hg i hi) (by omega)]
     simp [hq]
 
 @[expose] def Rep (n w c : Nat) (t : Array Nat) : Prop :=
@@ -303,16 +281,6 @@ theorem slpGo_cons (mf : Nat → Nat → Nat) (p : Nat × Nat) (l : List (Nat ×
       letLs (mf (nodeK acc p.1) (nodeK acc p.2)) fun y => slpGo mf l (y :: acc) := rfl
   rw [e, letLs_eq]
 
-theorem slpOKK_spec' (prog : List (Nat × Nat)) (m : Nat) (h : slpOKK prog m = true) :
-    slpValidAux prog m = true := by
-  induction prog generalizing m with
-  | nil => simp [slpValidAux]
-  | cons p rest ih =>
-    have h' : andB (andB (Nat.blt p.1 m) (Nat.blt p.2 m)) (slpOKK rest (Nat.succ m)) = true := h
-    simp only [andB_eq, Bool.and_eq_true, Nat.blt_eq] at h'
-    simp only [slpValidAux, Bool.and_eq_true, decide_eq_true_eq]
-    exact ⟨⟨h'.1.1, h'.1.2⟩, ih (m + 1) h'.2⟩
-
 theorem slpGo_rep {n w : Nat} (hw : n ≤ 2 ^ w) : ∀ (l : List (Nat × Nat)) (acc : List Nat)
     (arr : Array (Array Nat)), acc.length = arr.size →
     (∀ j < arr.size, Rep n w (nodeK acc j) arr[j]!) → slpValidAux l arr.size = true →
@@ -355,7 +323,7 @@ theorem slpW_rep {n w : Nat} (hw : n ≤ 2 ^ w) {ta tb : List Nat} (ha : tabL n 
     · exact rep_codeK hw ha
     · exact rep_codeK hw hb
     · simp at hj
-  · exact slpOKK_spec' prog 2 hv
+  · exact PP.slpOKK_spec prog 2 hv
 
 theorem imgsW_eq (w g : Nat) : ∀ l : List Nat, imgsW w g l = l.map (imgW w g)
   | [] => rfl
@@ -529,19 +497,15 @@ theorem insG_nd (l : TT) (k u : Nat) (U : List Nat) (r : TT) (x v : Nat) (T : Li
 theorem insG_lf (x v : Nat) (T : List Nat) : insG lt .lf x v T = .nd .lf x v T .lf := rfl
 
 include hlt in
-theorem ltG_false {x y : Nat} (h : ¬ ltR x y) : lt x y = false :=
-  Bool.eq_false_iff.2 fun e => h ((hlt x y).1 e)
-
-include hlt in
 theorem memG_iff : ∀ {t : TT}, OrdT t → ∀ x, (memG lt t x = true ↔ memKT t x)
   | .lf, _, x => by simp [memG, memKT]
   | .nd l k v T r, ho, x => by
     obtain ⟨ol, orr, bl, br⟩ := ho
     rw [memG_nd]
     by_cases hxk : x = k
-    · rw [P.beq_iff.2 hxk]
+    · rw [beq_eq_true.2 hxk]
       simp [memKT, hxk]
-    · rw [beq_false hxk]
+    · rw [nbeqF hxk]
       dsimp only
       by_cases hl : ltR x k
       · rw [(hlt x k).2 hl]
@@ -554,7 +518,7 @@ theorem memG_iff : ∀ {t : TT}, OrdT t → ∀ x, (memG lt t x = true ↔ memKT
           · exact h
           · exact absurd h hxk
           · exact absurd (br x h) (ltR_asymm hl)
-      · rw [ltG_false hlt hl]
+      · rw [CFSG.KC.LQT.L.lt_false hlt hl]
         dsimp only
         rw [memG_iff orr x]
         simp only [memKT]
@@ -574,7 +538,7 @@ theorem mem_insG (x v : Nat) (T : List Nat) (y : Nat) :
   | .nd l k u U r => by
     rw [insG_nd]
     by_cases hxk : x = k
-    · rw [P.beq_iff.2 hxk]
+    · rw [beq_eq_true.2 hxk]
       dsimp only
       simp only [memKT]
       constructor
@@ -582,14 +546,14 @@ theorem mem_insG (x v : Nat) (T : List Nat) (y : Nat) :
       · rintro (rfl | h)
         · exact Or.inr (Or.inl hxk)
         · exact h
-    · rw [beq_false hxk]
+    · rw [nbeqF hxk]
       dsimp only
       by_cases hl : ltR x k
       · rw [(hlt x k).2 hl]
         dsimp only
         simp only [memKT, mem_insG x v T y l]
         tauto
-      · rw [ltG_false hlt hl]
+      · rw [CFSG.KC.LQT.L.lt_false hlt hl]
         dsimp only
         simp only [memKT, mem_insG x v T y r]
         tauto
@@ -603,9 +567,9 @@ theorem ord_insG (x v : Nat) (T : List Nat) : ∀ {t : TT}, OrdT t → OrdT (ins
     obtain ⟨ol, orr, bl, br⟩ := ho
     rw [insG_nd]
     by_cases hxk : x = k
-    · rw [P.beq_iff.2 hxk]
+    · rw [beq_eq_true.2 hxk]
       exact ⟨ol, orr, bl, br⟩
-    · rw [beq_false hxk]
+    · rw [nbeqF hxk]
       dsimp only
       by_cases hl : ltR x k
       · rw [(hlt x k).2 hl]
@@ -614,7 +578,7 @@ theorem ord_insG (x v : Nat) (T : List Nat) : ∀ {t : TT}, OrdT t → OrdT (ins
         rcases (mem_insG hlt x v T y l).1 hy with rfl | hy
         · exact hl
         · exact bl y hy
-      · rw [ltG_false hlt hl]
+      · rw [CFSG.KC.LQT.L.lt_false hlt hl]
         dsimp only
         refine ⟨ol, ord_insG x v T orr, bl, fun y hy => ?_⟩
         rcases (mem_insG hlt x v T y r).1 hy with rfl | hy
@@ -624,39 +588,39 @@ theorem ord_insG (x v : Nat) (T : List Nat) : ∀ {t : TT}, OrdT t → OrdT (ins
 theorem look_insG_self (x v : Nat) (T : List Nat) : ∀ {t : TT}, ¬ memKT t x →
     idxG lt (insG lt t x v T) x = v ∧ tabG lt (insG lt t x v T) x = T
   | .lf, _ => by
-    rw [insG_lf, idxG_nd, tabG_nd, P.beq_iff.2 rfl]
+    rw [insG_lf, idxG_nd, tabG_nd, beq_eq_true.2 rfl]
     exact ⟨rfl, rfl⟩
   | .nd l k u U r, hm => by
     have hxk : x ≠ k := fun e => hm (Or.inr (Or.inl e))
-    rw [insG_nd, beq_false hxk]
+    rw [insG_nd, nbeqF hxk]
     dsimp only
     cases hc : lt x k
     · dsimp only
-      rw [idxG_nd, tabG_nd, beq_false hxk, hc]
+      rw [idxG_nd, tabG_nd, nbeqF hxk, hc]
       exact look_insG_self x v T (fun h => hm (Or.inr (Or.inr h)))
     · dsimp only
-      rw [idxG_nd, tabG_nd, beq_false hxk, hc]
+      rw [idxG_nd, tabG_nd, nbeqF hxk, hc]
       exact look_insG_self x v T (fun h => hm (Or.inl h))
 
 theorem look_insG_ne (x v : Nat) (T : List Nat) {y : Nat} (hyx : y ≠ x) : ∀ t : TT,
     idxG lt (insG lt t x v T) y = idxG lt t y ∧ tabG lt (insG lt t x v T) y = tabG lt t y
   | .lf => by
-    rw [insG_lf, idxG_nd, tabG_nd, beq_false hyx]
+    rw [insG_lf, idxG_nd, tabG_nd, nbeqF hyx]
     cases lt y x <;> exact ⟨rfl, rfl⟩
   | .nd l k u U r => by
     rw [insG_nd]
     by_cases hxk : x = k
-    · rw [P.beq_iff.2 hxk]
+    · rw [beq_eq_true.2 hxk]
       exact ⟨rfl, rfl⟩
-    · rw [beq_false hxk]
+    · rw [nbeqF hxk]
       dsimp only
       cases hc : lt x k
       · dsimp only
         rw [idxG_nd, tabG_nd, idxG_nd, tabG_nd]
         by_cases hyk : y = k
-        · rw [P.beq_iff.2 hyk]
+        · rw [beq_eq_true.2 hyk]
           exact ⟨rfl, rfl⟩
-        · rw [beq_false hyk]
+        · rw [nbeqF hyk]
           dsimp only
           cases lt y k
           · exact look_insG_ne x v T hyx r
@@ -664,25 +628,15 @@ theorem look_insG_ne (x v : Nat) (T : List Nat) {y : Nat} (hyx : y ≠ x) : ∀ 
       · dsimp only
         rw [idxG_nd, tabG_nd, idxG_nd, tabG_nd]
         by_cases hyk : y = k
-        · rw [P.beq_iff.2 hyk]
+        · rw [beq_eq_true.2 hyk]
           exact ⟨rfl, rfl⟩
-        · rw [beq_false hyk]
+        · rw [nbeqF hyk]
           dsimp only
           cases lt y k
           · exact ⟨rfl, rfl⟩
           · exact look_insG_ne x v T hyx l
 
 end Gen
-
-theorem arr_getL (A : Array (List Nat)) (i : Nat) : A[i]! = A.toList.getD i [] := by
-  rw [Array.getElem!_eq_getD, Array.getD_eq_getD_getElem?, ← Array.getElem?_toList,
-    List.getD_eq_getElem?_getD]
-  rfl
-
-theorem arr_getN (A : Array Nat) (i : Nat) : A[i]! = A.toList.getD i 0 := by
-  rw [Array.getElem!_eq_getD, Array.getD_eq_getD_getElem?, ← Array.getElem?_toList,
-    List.getD_eq_getElem?_getD]
-  rfl
 
 theorem getD_append_left {α : Type} {l new : List α} {d : α} {i : Nat} (hi : i < l.length) :
     (l ++ new).getD i d = l.getD i d := by
@@ -691,10 +645,6 @@ theorem getD_append_left {α : Type} {l new : List α} {d : α} {i : Nat} (hi : 
 theorem getD_append_len {α : Type} (l : List α) (x : α) (d : α) : (l ++ [x]).getD l.length d = x := by
   rw [List.getD_eq_getElem?_getD, List.getElem?_append_right (Nat.le_refl _), Nat.sub_self]
   rfl
-
-theorem getD_mem {α : Type} {l : List α} {d : α} {i : Nat} (hi : i < l.length) : l.getD i d ∈ l := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi, Option.getD_some]
-  exact List.getElem_mem _
 
 abbrev St := Array (List Nat) × Array Nat × Std.HashMap Nat Nat
 
@@ -787,7 +737,7 @@ variable {n w nb L : Nat} {G : List (Array Nat)}
 theorem val_get {S : St} (hv : ∀ T ∈ S.1.toList, Val n L T) {i : Nat} (hi : i < S.1.size) :
     Val n L S.1[i]! := by
   rw [arr_getL]
-  exact hv _ (getD_mem (by simpa using hi))
+  exact hv _ (q125m_mem_getD (by simpa using hi))
 
 @[expose] def Ext (S S' : St) (new : List (List Nat)) : Prop := S'.1.toList = S.1.toList ++ new
 
@@ -1211,7 +1161,7 @@ theorem comLoop_true {n w nb : Nat} {T0 : List Nat} (hT0 : ∀ x ∈ T0, x < n)
     change andB (eqLW (takeK nb rest) (imgsW w p.1 T0))
       (comLoop nb (imgsW w) T0 (Gp.map Prod.fst) (dropK nb rest)) = true
     have hp := hG p (List.mem_cons_self ..)
-    rw [andB_eq, Bool.and_eq_true, eqLW_iff, takeK_eq, dropK_eq, imgsW_rep hp hT0]
+    rw [Misc.E6Std.andB_eq', Bool.and_eq_true, eqLW_iff, takeK_eq, dropK_eq, imgsW_rep hp hT0]
     simp only [List.length_cons, Nat.mul_succ] at hlen
     refine ⟨?_, comLoop_true hT0 hl0 Gp _ (fun q hq => hG q (List.mem_cons_of_mem _ hq))
       (by rw [List.length_drop]; omega) fun t ht j hj => ?_⟩
@@ -1249,7 +1199,7 @@ theorem enumOK_spec {k fuel : Nat} {E : ES × Nat × List (List Nat)} (h : enumO
 
 theorem isEnt_spec {w nb : Nat} {t : TT} {c : List Nat} (h : isEnt w nb t c = true) :
     memTT t (keyW w nb c) = true ∧ tabTT t (keyW w nb c) = c := by
-  rw [isEnt, P.letB_eq, andB_eq, Bool.and_eq_true, eqLW_iff] at h
+  rw [isEnt, Misc.E6Std.letB_eq', Misc.E6Std.andB_eq', Bool.and_eq_true, eqLW_iff] at h
   exact h
 
 theorem forall2_pairs {n w : Nat} : ∀ (Gp : List (Nat × Array Nat)), (∀ p ∈ Gp, Rep n w p.1 p.2) →
@@ -1277,7 +1227,7 @@ theorem mem_idx {A : Array (List Nat)} {T : List Nat} (h : T ∈ A.toList) :
 
 theorem get_mem {A : Array (List Nat)} {k : Nat} (hk : k < A.size) : A[k]! ∈ A.toList := by
   rw [arr_getL]
-  exact getD_mem (by simpa using hk)
+  exact q125m_mem_getD (by simpa using hk)
 
 theorem ent_of_corr {n w nb L : Nat} {G : List (Array Nat)} {es : ES} {S : St}
     (hc : Corr n w nb L G es S) {c : List Nat} (h : isEnt w nb es.kt c = true) : c ∈ S.1.toList := by
@@ -1339,16 +1289,16 @@ theorem baseW_sound_proved {n w : Nat} (hw : n ≤ 2 ^ w) (B ta tb : List Nat)
         (qp.map fun p => (slpTabsA ta.toArray tb.toArray prog)[p.2]!) fuel).2.1
       (bfsEnumB n B (qp.map fun p => (slpTabsA ta.toArray tb.toArray prog)[p.1]!)
         (qp.map fun p => (slpTabsA ta.toArray tb.toArray prog)[p.2]!) fuel).2.2 k := by
-  rw [baseWK, andB_eq, andB_eq, andB_eq, Bool.and_eq_true, Bool.and_eq_true,
+  rw [baseWK, Misc.E6Std.andB_eq', Misc.E6Std.andB_eq', Misc.E6Std.andB_eq', Bool.and_eq_true, Bool.and_eq_true,
     Bool.and_eq_true] at h
   obtain ⟨hta, htb, hso, hR⟩ := h
   obtain ⟨hlen, hrep⟩ := slpW_rep hw hta htb hso
   generalize slpTabsA ta.toArray tb.toArray prog = T at hlen hrep ⊢
   generalize slpW n w (codeK w ta) (codeK w tb) prog = R at hlen hrep hR
-  rw [baseWR, andB_eq, andB_eq, andB_eq, andB_eq, Bool.and_eq_true, Bool.and_eq_true,
+  rw [baseWR, Misc.E6Std.andB_eq', Misc.E6Std.andB_eq', Misc.E6Std.andB_eq', Misc.E6Std.andB_eq', Bool.and_eq_true, Bool.and_eq_true,
     Bool.and_eq_true, Bool.and_eq_true] at hR
   obtain ⟨hqp, hbd, hg, hh, hQ⟩ := hR
-  rw [qpW, andB_eq, andB_eq, Bool.and_eq_true, Bool.and_eq_true, allA_eq, allA_eq, allL_eq,
+  rw [qpW, Misc.E6Std.andB_eq', Misc.E6Std.andB_eq', Bool.and_eq_true, Bool.and_eq_true, allA_eq, allA_eq, allL_eq,
     List.all_eq_true, List.all_eq_true, List.all_eq_true] at hqp
   obtain ⟨hq1, hq2, hB⟩ := hqp
   simp only [allBs_cons, allBs_nil, Bool.and_true, Bool.and_eq_true, Nat.blt_eq, hlen] at hbd
@@ -1356,7 +1306,7 @@ theorem baseW_sound_proved {n w : Nat} (hw : n ≤ 2 ^ w) (B ta tb : List Nat)
   have hq1' : ∀ p ∈ qp, p.1 < T.size ∧ p.2 < T.size := by
     intro p hp
     have := hq1 p hp
-    rw [andB_eq, Bool.and_eq_true, Nat.blt_eq, Nat.blt_eq, hlen] at this
+    rw [Misc.E6Std.andB_eq', Bool.and_eq_true, Nat.blt_eq, Nat.blt_eq, hlen] at this
     exact this
   have hB' : ∀ b ∈ B, b < n := fun b hb => by simpa using hB b hb
   set G := qp.map fun p => T[p.1]! with hGdef
@@ -1490,7 +1440,7 @@ theorem baseW_sound_proved {n w : Nat} (hw : n ≤ 2 ^ w) (B ta tb : List Nat)
       exact hT'
     rw [allLL_eq, List.all_eq_true] at hcom
     have := hcom T' hrev
-    rw [impB_eq, Bool.or_eq_true, Bool.not_eq_true'] at this
+    rw [Misc.O62.impB_eq, Bool.or_eq_true, Bool.not_eq_true'] at this
     have hL : (ptsOf B G).length = B.length + B.length * Gp.length := by
       simp [ptsOf, List.length_flatMap, hGpdef, hGdef, Function.comp_def, List.map_const',
         List.sum_replicate, Nat.mul_comm]
@@ -1512,7 +1462,7 @@ theorem baseW_sound_proved {n w : Nat} (hw : n ≤ 2 ^ w) (B ta tb : List Nat)
     rcases this with h1 | h1
     · rw [hcw] at h1
       exact absurd h1 (by decide)
-    · rw [orB_eq, Bool.or_eq_true, eqLW_iff, eqLW_iff, imgsW_rep (hrep zn hzn) hov.2] at h1
+    · rw [L52I.orB_eq, Bool.or_eq_true, eqLW_iff, eqLW_iff, imgsW_rep (hrep zn hzn) hov.2] at h1
       exact h1
   · rw [← conj_tab (hrep zn hzn) (hrep gn hgn) (hrep gin hgin) hov.2]
     exact ent_of_corr hc hcg
@@ -1524,7 +1474,7 @@ theorem baseW_sound_proved {n w : Nat} (hw : n ≤ 2 ^ w) (B ta tb : List Nat)
     refine ⟨j, hj, ?_⟩
     rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hj, Option.getD_some]
     have hbn := hB' _ hb
-    rw [notB_eq, Bool.not_eq_true', ← Bool.not_eq_true, P.beq_iff,
+    rw [Cov.Parse.notB_eq', Bool.not_eq_true', ← Bool.not_eq_true, beq_eq_true,
       conj_rep (hrep zn hzn) (hrep hn hhn) (hrep hin hhin) hbn,
       conj_rep (hrep zn hzn) (hrep gn hgn) (hrep gin hgin) hbn,
       conj_rep (hrep zn hzn) (hrep gn hgn) (hrep gin hgin)
@@ -1536,3 +1486,38 @@ theorem baseW_sound_proved {n w : Nat} (hw : n ≤ 2 ^ w) (B ta tb : List Nat)
 end CFSG.KC.LQT.BW
 
 end
+
+namespace CFSG.KD.LQT.C4163
+open CFSG.KC.LQT.BW.Pf
+open CFSG.QuasithinUnique.K1.SporadicPerm
+set_option maxRecDepth 200000
+
+public theorem rep_tab_eq {n w c : Nat} {s t : Array Nat} (hs : Rep n w c s) (ht : Rep n w c t) :
+    s = t := by
+  obtain ⟨hs1, hs2⟩ := hs
+  obtain ⟨ht1, ht2⟩ := ht
+  apply Array.ext (by rw [hs1, ht1])
+  intro i hi1 hi2
+  have hi : i < n := hs1 ▸ hi1
+  have e : img s i = img t i := (hs2 i hi).2.symm.trans (ht2 i hi).2
+  simpa [img, Array.getD_eq_getD_getElem?, hi1, hi2] using e
+
+end CFSG.KD.LQT.C4163
+
+namespace CFSG.KC.LQT.RB.Pf
+open CFSG.KC.LQT.BW
+open CFSG.KC.LQT.BW.Pf
+open CFSG.KC.LQT.P (letB impB allL anyL orB_iff andB_iff notB_iff impB_iff)
+
+public theorem allL_lt {W : Nat} {l : List Nat} (h : allL l (fun x => Nat.blt x (Nat.shiftLeft 1 W)) = true) :
+    ∀ x ∈ l, x < 2 ^ W := by
+  rw [allL_eq, List.all_eq_true] at h
+  intro x hx
+  have := h x hx
+  rw [Nat.blt_eq] at this
+  have e : Nat.shiftLeft 1 W = 2 ^ W := by
+    change 1 <<< W = 2 ^ W
+    rw [Nat.shiftLeft_eq, Nat.one_mul]
+  rwa [e] at this
+
+end CFSG.KC.LQT.RB.Pf

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Walter.ReeOrder.JT.Section4C
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -46,7 +48,7 @@ theorem orderOf_dvd_of_psl24 [Finite L] (e : L ≃* PSL(2, GaloisField 2 2)) (x 
   have hP : Nat.card (P : Subgroup PSL(2, K)) = 4 := by
     rw [Sylow.card_eq_multiplicity, Nat.card_congr e.symm.toEquiv, card_of_psl24 e,
       show (60 : ℕ) = 2 ^ 2 * 15 by norm_num, Nat.factorization_mul (by norm_num) (by norm_num),
-      Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_two,
+      add_apply, Nat.Prime.factorization_pow Nat.prime_two,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
     simp
   obtain ⟨T, ⟨hxT, hT⟩, -⟩ := hpart (e x) hx
@@ -86,7 +88,7 @@ theorem card_sylow_of_psl24 [Finite L] (e : L ≃* PSL(2, GaloisField 2 2)) (P :
     Nat.card (P : Subgroup L) = 4 := by
   rw [Sylow.card_eq_multiplicity, card_of_psl24 e,
     show (60 : ℕ) = 2 ^ 2 * 15 by norm_num, Nat.factorization_mul (by norm_num) (by norm_num),
-    Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_two,
+    add_apply, Nat.Prime.factorization_pow Nat.prime_two,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   simp
 
@@ -133,7 +135,7 @@ theorem centralizer_le_of_psl24 [Finite L] (e : L ≃* PSL(2, GaloisField 2 2)) 
     {y : L} (hyP : y ∈ P) (hy1 : y ≠ 1) :
     Subgroup.centralizer ({y} : Set L) = P := by
   have hy2 : orderOf y = 2 := orderOf_eq_prime (by
-    rw [pow_two]; exact mul_self_of_isKleinFour' (isKleinFour_sylow_of_psl24 e P) hyP) hy1
+    rw [pow_two]; exact mul_self_of_isKleinFour (isKleinFour_sylow_of_psl24 e P) hyP) hy1
   have h2 : IsPGroup 2 (Subgroup.centralizer ({y} : Set L)) := by
     refine IsPGroup.of_card (Nat.eq_prime_pow_of_unique_prime_dvd Nat.card_pos.ne'
       (fun {r} hr hrd => ?_))
@@ -163,7 +165,7 @@ theorem exists_inv_of_orderOf_three_of_psl24 [Finite L] (e : L ≃* PSL(2, Galoi
   have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
   have hfac : (Nat.card L).factorization 3 = 1 := by
     rw [card_of_psl24 e, show (60 : ℕ) = 3 * 20 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_self (by norm_num),
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   set U := U₀.map e.symm.toMonoidHom
@@ -195,15 +197,6 @@ theorem exists_inv_of_orderOf_three_of_psl24 [Finite L] (e : L ≃* PSL(2, Galoi
   rw [show g⁻¹ * w' * g * x * (g⁻¹ * w' * g)⁻¹ = g⁻¹ * (w' * (g * x * g⁻¹) * w'⁻¹) * g by group,
     this]
   group
-
-theorem MulAut.smul_sylow_smul {X : Type*} [Group X] {p : ℕ} (σ : MulAut X) (g : X)
-    (P : Sylow p X) : σ • (g • P) = σ g • (σ • P) := by
-  apply Sylow.ext
-  rw [Sylow.pointwise_smul_def, Sylow.coe_subgroup_smul, Sylow.coe_subgroup_smul,
-    Sylow.pointwise_smul_def, ← mul_smul, ← mul_smul]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply]
 
 theorem eq_one_of_mulAut_of_psl24 [Finite L] (e : L ≃* PSL(2, GaloisField 2 2)) (T : Sylow 2 L)
     {l : L} (hl : orderOf l = 3) (hlT : l ∈ Subgroup.normalizer ((T : Subgroup L) : Set L))
@@ -376,7 +369,7 @@ theorem eq_one_of_mulAut_of_psl24 [Finite L] (e : L ≃* PSL(2, GaloisField 2 2)
     have hfixσP : σ • P ∈ MulAction.fixedPoints Y (Sylow 2 L) := by
       intro y
       change (y : L) • (σ • P) = σ • P
-      rw [← hσN _ y.2.1, ← MulAut.smul_sylow_smul, Sylow.smul_eq_iff_mem_normalizer.mpr y.2.2]
+      rw [← hσN _ y.2.1, ← smul_smul_sylow, Sylow.smul_eq_iff_mem_normalizer.mpr y.2.2]
     by_contra hne
     have hσPT : σ • P ≠ T := by
       intro h0
@@ -425,7 +418,7 @@ theorem eq_one_of_mulAut_of_psl24 [Finite L] (e : L ≃* PSL(2, GaloisField 2 2)
   have key : g⁻¹ * σ g = 1 := by
     apply hker
     intro P
-    rw [mul_smul, ← congrArg (σ g • ·) (hσP P), ← MulAut.smul_sylow_smul, hσP, inv_smul_smul]
+    rw [mul_smul, ← congrArg (σ g • ·) (hσP P), ← smul_smul_sylow, hσP, inv_smul_smul]
   calc σ g = g * (g⁻¹ * σ g) := by group
     _ = g := by rw [key, mul_one]
 

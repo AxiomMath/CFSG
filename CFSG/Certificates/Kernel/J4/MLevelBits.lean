@@ -5,6 +5,8 @@ public import Mathlib.Data.Nat.Notation
 import Mathlib.Algebra.Order.Ring.Nat
 import Mathlib.Algebra.Order.Sub.Basic
 import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
 
 public section
 
@@ -12,20 +14,12 @@ namespace CFSG.KJ4.MLevel
 
 open CFSG.KJ4 CFSG.KJ4.S
 
-theorem land_pow (x k : ℕ) : Nat.land x (2 ^ k - 1) = x % 2 ^ k := Nat.and_two_pow_sub_one_eq_mod x k
-
-theorem land1 (x : ℕ) : Nat.land x 1 = x % 2 := land_pow x 1
-theorem land255 (x : ℕ) : Nat.land x 255 = x % 256 := land_pow x 8
-theorem land65535 (x : ℕ) : Nat.land x 65535 = x % 65536 := land_pow x 16
-theorem landM32 (x : ℕ) : Nat.land x mask32 = x % 4294967296 := land_pow x 32
-theorem landM144 (x : ℕ) : Nat.land x mask144 = x % 2 ^ 144 := land_pow x 144
-
-theorem shr (x k : ℕ) : Nat.shiftRight x k = x / 2 ^ k := Nat.shiftRight_eq_div_pow x k
-theorem shl (x k : ℕ) : Nat.shiftLeft x k = x * 2 ^ k := Nat.shiftLeft_eq x k
+theorem landM32 (x : ℕ) : Nat.land x mask32 = x % 4294967296 := land_ones x 32
+theorem landM144 (x : ℕ) : Nat.land x mask144 = x % 2 ^ 144 := land_ones x 144
 
 theorem lor_add {a b k : ℕ} (ha : a < 2 ^ k) (hb : b % 2 ^ k = 0) : Nat.lor a b = a + b := by
   have e : b = Nat.shiftLeft (b / 2 ^ k) k := by
-    rw [shl]
+    rw [KS.PF.shl_eq]
     exact (Nat.div_mul_cancel (Nat.dvd_of_mod_eq_zero hb)).symm
   rw [e]
   change a ||| (b / 2 ^ k) <<< k = a + (b / 2 ^ k) <<< k
@@ -41,18 +35,18 @@ theorem pow256 (i : ℕ) : 2 ^ (8 * i) = 256 ^ i := by
 
 theorem wLet_eq_div (X q : ℕ) : wLet X q = X / 256 ^ q % 256 := by
   change Nat.land (Nat.shiftRight X (8 * q)) 255 = _
-  rw [land255, shr, pow256]
+  rw [land_255, KS.PF.shr_eq, pow256]
 
 theorem mkC_eq {k : ℕ} (nd : ℕ) (hk : k < 4294967296) : mkC k nd = k + 4294967296 * nd := by
   change Nat.lor k (Nat.shiftLeft nd 32) = _
-  rw [lor_add (k := 32) (by norm_num; omega) (by rw [shl]; simp), shl]
+  rw [lor_add (k := 32) (by norm_num; omega) (by rw [KS.PF.shl_eq]; simp), KS.PF.shl_eq]
   ring
 
 theorem cIdx_eq (x : ℕ) : cIdx x = x % 4294967296 := landM32 x
 
 theorem cNd_eq (x : ℕ) : cNd x = x / 4294967296 % 4294967296 := by
   change Nat.land (Nat.shiftRight x 32) mask32 = _
-  rw [landM32, shr]
+  rw [landM32, KS.PF.shr_eq]
 
 theorem cIdx_mkC {k : ℕ} (nd : ℕ) (hk : k < 4294967296) : cIdx (mkC k nd) = k := by
   rw [cIdx_eq, mkC_eq nd hk]
@@ -82,7 +76,7 @@ theorem cIdx_mkC_succ {k nd : ℕ} (hk : k < 4294967296) :
     have e : k + 1 = 4294967296 := by omega
     rw [cIdx_eq, e]
     change (Nat.lor 4294967296 (Nat.shiftLeft nd 32)) % 4294967296 = 0
-    rw [shl]
+    rw [KS.PF.shl_eq]
     have : Nat.lor 4294967296 (nd * 2 ^ 32) = (1 ||| nd) * 2 ^ 32 := by
       change 4294967296 ||| nd * 2 ^ 32 = _
       rw [← Nat.shiftLeft_eq, ← Nat.shiftLeft_eq, Nat.shiftLeft_or_distrib, Nat.one_shiftLeft]
@@ -91,42 +85,42 @@ theorem cIdx_mkC_succ {k nd : ℕ} (hk : k < 4294967296) :
 
 theorem dD_eq {D : ℕ} (R : ℕ) (hD : D < 65536) : dD (D + 65536 * R) = D := by
   change Nat.land (D + 65536 * R) 65535 = D
-  rw [land65535]
+  rw [land_65535]
   omega
 
 theorem shr16 {D : ℕ} (R : ℕ) (hD : D < 65536) : Nat.shiftRight (D + 65536 * R) 16 = R := by
-  rw [shr]
+  rw [KS.PF.shr_eq]
   norm_num
   omega
 
 theorem setD_eq {D D' : ℕ} (R : ℕ) (hD : D < 65536) (hD' : D' < 65536) :
     setD (D + 65536 * R) D' = D' + 65536 * R := by
   change Nat.lor (Nat.shiftLeft (Nat.shiftRight (D + 65536 * R) 16) 16) D' = _
-  rw [shr16 R hD, lor_comm', lor_add (k := 16) (by norm_num; omega) (by rw [shl]; simp), shl]
+  rw [shr16 R hD, lor_comm', lor_add (k := 16) (by norm_num; omega) (by rw [KS.PF.shl_eq]; simp), KS.PF.shl_eq]
   ring
 
 theorem dD0_eq {D : ℕ} (R : ℕ) (hD : D < 65536) : dD0 (D + 65536 * R) = R % 65536 := by
   change Nat.land (Nat.shiftRight (D + 65536 * R) 16) 65535 = _
-  rw [shr16 R hD, land65535]
+  rw [shr16 R hD, land_65535]
 
 theorem dK_eq {D : ℕ} (R : ℕ) (hD : D < 65536) :
     dK (D + 65536 * R) = R / 65536 % 4294967296 := by
   change Nat.land (Nat.shiftRight (D + 65536 * R) 32) mask32 = _
-  rw [shr, landM32]
+  rw [KS.PF.shr_eq, landM32]
   norm_num
   omega
 
 theorem dNd_eq {D : ℕ} (R : ℕ) (hD : D < 65536) :
     dNd (D + 65536 * R) = R / 281474976710656 % 4294967296 := by
   change Nat.land (Nat.shiftRight (D + 65536 * R) 64) mask32 = _
-  rw [shr, landM32]
+  rw [KS.PF.shr_eq, landM32]
   norm_num
   omega
 
 theorem dP0_eq {D : ℕ} (R : ℕ) (hD : D < 65536) :
     dP0 (D + 65536 * R) = R / 1208925819614629174706176 := by
   change Nat.shiftRight (D + 65536 * R) 96 = _
-  rw [shr]
+  rw [KS.PF.shr_eq]
   norm_num
   omega
 
@@ -136,7 +130,7 @@ theorem mkD_eq {D0 K nd P0 : ℕ} (hD : D0 < 65536) (hK : K < 4294967296) (hn : 
     mkD D0 K nd P0 = D0 + 65536 * hdr D0 K nd P0 := by
   change Nat.lor D0 (Nat.lor (Nat.shiftLeft D0 16) (Nat.lor (Nat.shiftLeft K 32)
     (Nat.lor (Nat.shiftLeft nd 64) (Nat.shiftLeft P0 96)))) = _
-  simp only [shl]
+  simp only [KS.PF.shl_eq]
   norm_num
   rw [or_add (a := nd * 18446744073709551616) (k := 96) (by norm_num; omega) (by norm_num),
     or_add (a := K * 4294967296) (k := 64) (by norm_num; omega) (by norm_num; omega),
@@ -194,19 +188,19 @@ theorem rem_mod {W n i : ℕ} (hW : W < 256 ^ n) (hi : i ≤ n) :
     simp
 
 theorem shr1_cur {W n i f : ℕ} (hf : f ≤ 1) : Nat.shiftRight (cur W n i f) 1 = rem W n i := by
-  rw [shr]
+  rw [KS.PF.shr_eq]
   unfold cur
   omega
 
 theorem cur_bit {W n i f : ℕ} (hf : f ≤ 1) : Nat.land (cur W n i f) 1 = f := by
-  rw [land1]
+  rw [KC.SlpM.chk_land]
   unfold cur
   omega
 
 theorem letAt_cur {W n i f : ℕ} (hW : W < 256 ^ n) (hf : f ≤ 1) (hi : i ≤ n) :
     letAt (cur W n i f) = if i < n then wLet W i else 254 := by
   change Nat.land (Nat.shiftRight (cur W n i f) 1) 255 = _
-  rw [shr1_cur hf, land255, rem_mod hW hi]
+  rw [shr1_cur hf, land_255, rem_mod hW hi]
 
 theorem letAt_lt {W n i f c : ℕ} (hW : W < 256 ^ n) (hf : f ≤ 1) (hi : i ≤ n)
     (h : letAt (cur W n i f) = c) (hc : c ≠ 254) : i < n ∧ wLet W i = c := by
@@ -227,13 +221,13 @@ theorem adv_cur {W n i f m S : ℕ} (hf : f ≤ 1) (hS : S ≤ 1) (h : i + m ≤
     omega
   have e1 : cur W n i f / 2 ^ (1 + 8 * m) = rem W n (i + m) := by
     rw [pow_add, pow_one, ← Nat.div_div_eq_div_mul, e0, pow256, rem_div h]
-  rw [cur_bit hf, shr, e1, shl, lor_add (k := 1) (by omega) (by simp)]
+  rw [cur_bit hf, KS.PF.shr_eq, e1, KS.PF.shl_eq, lor_add (k := 1) (by omega) (by simp)]
   unfold cur
   ring
 
 theorem letsAt_cur {W n i f m : ℕ} (hf : f ≤ 1) : letsAt (cur W n i f) m = rem W n i % 256 ^ m := by
   change Nat.land (Nat.shiftRight (cur W n i f) 1) (Nat.shiftLeft 1 (8 * m) - 1) = _
-  rw [shr1_cur hf, shl, one_mul, land_pow, pow256]
+  rw [shr1_cur hf, KS.PF.shl_eq, one_mul, land_ones, pow256]
 
 theorem wLet_mod {X m q : ℕ} (hq : q < m) : wLet (X % 256 ^ m) q = wLet X q := by
   rw [wLet_eq_div, wLet_eq_div]
@@ -280,7 +274,7 @@ theorem cur_end {W n i f : ℕ} (hf : f ≤ 1) (hi : i ≤ n) (h : cur W n i f =
 
 theorem wInit_cur {W n : ℕ} (hW : W < 256 ^ n) : wInit W n = cur W n 0 0 := by
   change Nat.shiftLeft (Nat.lor W (Nat.shiftLeft 254 (8 * n))) 1 = _
-  rw [shl 254, pow256, lor_add (k := 8 * n) (by rw [pow256]; exact hW) (by rw [pow256]; simp), shl]
+  rw [KS.PF.shl_eq 254, pow256, lor_add (k := 8 * n) (by rw [pow256]; exact hW) (by rw [pow256]; simp), KS.PF.shl_eq]
   unfold cur rem
   simp
   ring

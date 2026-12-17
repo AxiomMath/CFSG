@@ -3,6 +3,11 @@ module
 public import Certificates.Data.Kernel.F4NA
 public import Certificates.Data.F4NA
 public import CFSG.Certificates.Kernel.F4SaltSound
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.GroupWithZero.Nat
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
+import CFSG.Shared.Init.Prelude
 
 public section
 
@@ -22,12 +27,6 @@ theorem listAnd_sound {α : Type} (f : α → Bool) :
     · exact h'.1
     · exact listAnd_sound f l h'.2 z hz
 
-theorem shiftRight_eq' (a b : Nat) : Nat.shiftRight a b = a / 2 ^ b :=
-  Nat.shiftRight_eq_div_pow a b
-
-theorem land_eq' (a n : Nat) : Nat.land a (2 ^ n - 1) = a % 2 ^ n :=
-  Nat.and_two_pow_sub_one_eq_mod a n
-
 theorem lenR_eq : ∀ l : List Nat, lenR l = l.length
   | [] => rfl
   | _ :: l => by
@@ -43,7 +42,7 @@ theorem pwOf_read {p : List Nat} (hl : p.length ≤ 8) :
     rw [lenR_eq]
     rfl
   have hlt : p.length < 16 := by omega
-  rw [e, shiftRight_eq', show (15 : Nat) = 2 ^ 4 - 1 from rfl, land_eq']
+  rw [e, sh_div, show (15 : Nat) = 2 ^ 4 - 1 from rfl, ps_land]
   constructor
   · rw [show (2 : Nat) ^ 4 = 16 from rfl]
     omega
@@ -60,29 +59,16 @@ theorem walk_eq (RT : Nat) : ∀ (p : List Nat), (∀ g ∈ p, g < 8) → ∀ i,
     have hg := h g List.mem_cons_self
     rw [List.length_cons, walkP_succ, List.foldl_cons, enc8_cons]
     have e1 : Nat.shiftRight (g + 8 * enc8 p) 3 = enc8 p := by
-      rw [shiftRight_eq', show (2 : Nat) ^ 3 = 8 from rfl]
+      rw [sh_div, show (2 : Nat) ^ 3 = 8 from rfl]
       omega
     have e2 : Nat.land (g + 8 * enc8 p) 7 = g := by
-      rw [show (7 : Nat) = 2 ^ 3 - 1 from rfl, land_eq', show (2 : Nat) ^ 3 = 8 from rfl]
+      rw [show (7 : Nat) = 2 ^ 3 - 1 from rfl, ps_land, show (2 : Nat) ^ 3 = 8 from rfl]
       omega
     rw [e1, e2]
     exact walk_eq RT p (fun g hg => h g (List.mem_cons_of_mem _ hg)) _
 
-theorem na_bAnd {a b : Bool} (h : bAnd(a, b) = true) : a = true ∧ b = true := by
-  cases a <;> cases b <;> simp_all
-
-theorem na_bIf {c t : Bool} (h : bIf(c, t, true) = true) (hc : c = true) : t = true := by
-  subst hc
-  exact h
-
 theorem brec_eq {c y : Bool} (h : Bool.rec (motive := fun _ => Bool) (!y) y c = true) : c = y := by
   cases c <;> cases y <;> first | rfl | exact absurd h (by decide)
-
-theorem brec_true {x y c : Bool} (h : Bool.rec (motive := fun _ => Bool) x y c = true) :
-    (c = true → y = true) ∧ (c = false → x = true) := by
-  cases c
-  · exact ⟨fun h' => absurd h' (by decide), fun _ => h⟩
-  · exact ⟨fun _ => h, fun h' => absurd h' (by decide)⟩
 
 theorem allBelow_sound {m hi : Nat} {f : Nat → Bool} (h : allBelow m hi f = true)
     (hm : m ≤ 64 * hi) : ∀ i < m, f i = true := by
@@ -94,10 +80,10 @@ theorem allBelow_sound {m hi : Nat} {f : Nat → Bool} (h : allBelow m hi f = tr
     | zero => intro _ l hl; omega
     | succ n ih =>
       intro hn l hl hlm
-      obtain ⟨h1, h2⟩ := na_bAnd hn
+      obtain ⟨h1, h2⟩ := KS.SporSch.Pf.band_t hn
       rcases Nat.lt_succ_iff_lt_or_eq.1 hl with hl | rfl
       · exact ih h2 l hl hlm
-      · exact na_bIf h1 (Nat.blt_eq.mpr hlm)
+      · exact CertificateChecks.KernelO8.bImp h1 (Nat.blt_eq.mpr hlm)
   have outer : ∀ n, Nat.rec (motive := fun _ => Bool) true (fun hh ih => bAnd(
       Nat.rec (motive := fun _ => Bool) true (fun l ih2 =>
         bAnd((fun i => bIf(Nat.blt i m, f i, true)) (Nat.add (Nat.shiftLeft hh 6) l), ih2)) 64,
@@ -108,7 +94,7 @@ theorem allBelow_sound {m hi : Nat} {f : Nat → Bool} (h : allBelow m hi f = tr
     | zero => intro _ hh hhh; omega
     | succ n ih =>
       intro hn hh hhh l hl hlm
-      obtain ⟨h1, h2⟩ := na_bAnd hn
+      obtain ⟨h1, h2⟩ := KS.SporSch.Pf.band_t hn
       rcases Nat.lt_succ_iff_lt_or_eq.1 hhh with hhh | rfl
       · exact ih h2 hh hhh l hl hlm
       · exact inner _ 64 h1 l hl hlm
@@ -225,10 +211,10 @@ theorem wsR_eq (wc : Nat) : ∀ (p : List Nat), (∀ g ∈ p, g < 8) → ∀ a,
     have hg := h g List.mem_cons_self
     rw [List.length_cons, wsR_succ, enc8_cons]
     have e1 : Nat.shiftRight (g + 8 * enc8 p) 3 = enc8 p := by
-      rw [shiftRight_eq', show (2 : Nat) ^ 3 = 8 from rfl]
+      rw [sh_div, show (2 : Nat) ^ 3 = 8 from rfl]
       omega
     have e2 : Nat.land (g + 8 * enc8 p) 7 = g := by
-      rw [show (7 : Nat) = 2 ^ 3 - 1 from rfl, land_eq', show (2 : Nat) ^ 3 = 8 from rfl]
+      rw [show (7 : Nat) = 2 ^ 3 - 1 from rfl, ps_land, show (2 : Nat) ^ 3 = 8 from rfl]
       omega
     rw [e1, e2]
     have e3 : Nat.add a (Nat.land (Nat.shiftRight wc (Nat.mul 2 g)) 3) =
@@ -265,17 +251,7 @@ theorem cent_sound {RT PW WT k z : Nat} (h : centB RT PW WT k z = true) :
   have hb : Nat.beq (l2 WT j k) 0 = true := by
     rw [Nat.beq_eq]
     exact hz
-  exact (brec_true (allBelow_sound h (by norm_num) j hj)).1 hb
-
-theorem rec_sum (G : Nat → Nat) : ∀ k : Nat,
-    Nat.rec (motive := fun _ => Nat) 0 (fun l ih2 => Nat.add (G l) ih2) k =
-      ((List.range k).map G).sum
-  | 0 => rfl
-  | k + 1 => by
-    rw [List.range_succ, List.map_append, List.sum_append, ← rec_sum G k]
-    change G k + _ = _
-    simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil]
-    omega
+  exact (B433Alt.covS_brec (allBelow_sound h (by norm_num) j hj)).1 hb
 
 theorem sumBelow_eq (m : Nat) (f : Nat → Nat) : ∀ h : Nat,
     sumBelow m h f = ((List.range (64 * h)).map fun i => if i < m then f i else 0).sum
@@ -305,7 +281,7 @@ theorem sumBelow_eq (m : Nat) (f : Nat → Nat) : ∀ h : Nat,
     change Nat.rec (motive := fun _ => Nat) 0 (fun l ih2 =>
       Nat.add ((fun i => Bool.rec (motive := fun _ => Nat) 0 (f i) (Nat.blt i m))
         (Nat.add (Nat.shiftLeft h 6) l)) ih2) 64 + sumBelow m h f = _
-    rw [rec_sum, htop, sumBelow_eq m f h, show 64 * (h + 1) = 64 * h + 64 by ring,
+    rw [rec_add, htop, sumBelow_eq m f h, show 64 * (h + 1) = 64 * h + 64 by ring,
       List.range_add, List.map_append, List.sum_append, List.map_map]
     exact Nat.add_comm _ _
 
@@ -357,7 +333,7 @@ theorem bind_sound {w X : Nat} {l : List Nat} (h : bindB w X l = true) :
   have h' : (Nat.beq (pk w l) X && allLt (2 ^ w) l) = true := h
   rw [Bool.and_eq_true, Nat.beq_eq] at h'
   intro k
-  rw [shiftRight_eq', land_eq', ← h'.1]
+  rw [sh_div, ps_land, ← h'.1]
   exact pk_lane w l (allLt_sound h'.2) k
 
 theorem getD_map_pwOf (ps : List (List Nat)) (j : Nat) :
@@ -410,17 +386,13 @@ theorem edge_arith (x q g : Nat) (hl : Nat.land q 15 < 15)
   have e2 : ∀ a, Nat.shiftLeft a 4 = a * 16 := fun a => by
     change a <<< 4 = _
     rw [Nat.shiftLeft_eq]
-  have L15 : ∀ a, Nat.land a 15 = a % 16 := fun a => land_eq' a 4
-  have S4 : ∀ a, Nat.shiftRight a 4 = a / 16 := fun a => shiftRight_eq' a 4
+  have L15 : ∀ a, Nat.land a 15 = a % 16 := fun a => ps_land a 4
+  have S4 : ∀ a, Nat.shiftRight a 4 = a / 16 := fun a => sh_div a 4
   rw [e1, e2] at hw
   generalize g * 8 ^ Nat.land q 15 = G at hw ⊢
   simp only [L15, S4, Nat.add_eq, Nat.succ_eq_add_one] at hl hw ⊢
   subst hw
   constructor <;> omega
-
-theorem land7_lt (y : Nat) : Nat.land y 7 < 8 := by
-  rw [show (7 : Nat) = 2 ^ 3 - 1 from rfl, land_eq']
-  exact Nat.mod_lt _ (by norm_num)
 
 theorem edge_sound {PW PAR MSP j : Nat} (h : edgeB PW PAR MSP j = true)
     (hl : Nat.land (l32 PW (l10 PAR j)) 15 < 15) :
@@ -441,7 +413,7 @@ theorem edges_sound {PW PAR MSP lo n : Nat} (h : edgesB PW PAR MSP lo n = true) 
   induction n with
   | zero => intro k hk; omega
   | succ n ih =>
-    obtain ⟨h1, h2⟩ := na_bAnd h
+    obtain ⟨h1, h2⟩ := KS.SporSch.Pf.band_t h
     intro k hk
     rcases Nat.lt_succ_iff_lt_or_eq.1 hk with hk | rfl
     · exact ih h2 k hk
@@ -450,8 +422,8 @@ theorem edges_sound {PW PAR MSP lo n : Nat} (h : edgesB PW PAR MSP lo n = true) 
 theorem bt_eq (A n : Nat) : bt A n = A.testBit n := by
   rw [Bool.eq_iff_iff, Nat.testBit_eq_decide_div_mod_eq, decide_eq_true_eq]
   unfold bt
-  have e : ∀ x, Nat.land x 1 = x % 2 := fun x => land_eq' x 1
-  rw [Nat.beq_eq, e, shiftRight_eq']
+  have e : ∀ x, Nat.land x 1 = x % 2 := fun x => ps_land x 1
+  rw [Nat.beq_eq, e, sh_div]
 
 theorem trS_fold (A : Nat) : ∀ l : List Nat, (∀ p ∈ l, p < 52) →
     trS l A = l.foldr (fun p b => xor ((dataS A).testBit (52 * p + p)) b) false
@@ -479,13 +451,11 @@ theorem tr_sound {MSP TR lo n : Nat}
   induction n with
   | zero => intro k hk; omega
   | succ n ih =>
-    obtain ⟨h1, h2⟩ := na_bAnd h
+    obtain ⟨h1, h2⟩ := KS.SporSch.Pf.band_t h
     intro k hk
     rcases Nat.lt_succ_iff_lt_or_eq.1 hk with hk | rfl
     · exact ih h2 k hk
     · exact brec_eq h1
-
-theorem land1_eq (a : Nat) : Nat.land a 1 = a % 2 := land_eq' a 1
 
 theorem conjs_sound (RT PW INV x : Nat) : ∀ us : List Nat,
     (conjsB RT PW INV x us).2.1 = us.length ∧
@@ -523,7 +493,7 @@ theorem conjs_sound (RT PW INV x : Nat) : ∀ us : List Nat,
         · exact hall v hv
       · have h1 := (ih2 c0).2 hmem
         rw [Nat.testBit_eq_decide_div_mod_eq, decide_eq_true_eq] at h1
-        rw [land1_eq, shiftRight_eq', h1] at hbit
+        rw [SlpM.chk_land, sh_div, h1] at hbit
         exact absurd hbit (by decide)
 
 theorem wit_sound {RT PW INV : Nat} {r : Nat × List Nat × Nat × Nat}
@@ -548,7 +518,7 @@ theorem wits_sound {RT PW INV : Nat} {l : List (Nat × List Nat × Nat × Nat)}
   induction l with
   | nil => intro r hr; exact absurd hr List.not_mem_nil
   | cons a l ih =>
-    obtain ⟨h1, h2⟩ := na_bAnd h
+    obtain ⟨h1, h2⟩ := KS.SporSch.Pf.band_t h
     intro r hr
     rcases List.mem_cons.1 hr with rfl | hr
     · exact h1
@@ -573,7 +543,7 @@ theorem cover_sound {E3 WT : Nat} {l : List (Nat × List Nat × Nat × Nat)}
     ∀ i < 729, bt E3 i = true → ¬ (l2 WT i 0 = 0 ∧ l2 WT i 3 = 0) → ∃ r ∈ l, r.1 = i := by
   unfold coverB at h
   intro i hi he hne
-  have h1 := brec_true (allBelow_sound h (by norm_num) i hi)
+  have h1 := B433Alt.covS_brec (allBelow_sound h (by norm_num) i hi)
   have hc : (bt E3 i && !(Nat.beq (l2 WT i 0) 0 && Nat.beq (l2 WT i 3) 0)) = true := by
     rw [he]
     cases h0 : Nat.beq (l2 WT i 0) 0 <;> cases h3 : Nat.beq (l2 WT i 3) 0 <;> try rfl
@@ -585,3 +555,14 @@ theorem cover_sound {E3 WT : Nat} {l : List (Nat × List Nat × Nat × Nat)}
 end CFSG.KC.F4NA
 
 end
+
+namespace CFSG.KD.U6NA
+open CFSG.KC.F4NA
+set_option linter.unusedSectionVars false
+
+public theorem count_of {p q : ℕ → Bool} {n : ℕ} (hpq : ∀ i < 729, p i = q i)
+    (h : Nat.beq (cnt q) n = true) : ((List.range 729).filter p).length = n := by
+  rw [List.filter_congr (fun i hi => hpq i (List.mem_range.1 hi)), ← cnt_eq]
+  exact Nat.eq_of_beq_eq_true h
+
+end CFSG.KD.U6NA

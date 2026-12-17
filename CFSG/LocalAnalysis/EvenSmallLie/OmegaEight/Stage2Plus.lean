@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Stage2PlusCheck
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Stage2Cases
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -9,10 +10,6 @@ public section
 namespace CFSG.EvenSmallLie.OmegaEight.Stage2.Plus
 
 open CFSG.EvenSmallLie.OmegaEight.Stage2 CFSG.EvenSmallLie.UnitarySix.YamadaPar Subgroup Matrix
-
-theorem phiK_lt : phiK < 2 ^ 144 := by
-  unfold phiK
-  decide
 
 theorem bK_lt : bK < 2 ^ 144 := by
   unfold bK
@@ -46,7 +43,7 @@ theorem b_sq : bG * bG = 1 :=
   (rep_b.mul rep_b).unique (by rw [phi_parts.2.2.2.2.2.2.1]; exact rep_one)
 
 theorem tbar_ne_one : tbarG ≠ 1 := fun e =>
-  phi_parts.2.2.2.1 (rep_tbar.key_unique (e ▸ rep_one) phiK_lt idK_lt)
+  phi_parts.2.2.2.1 (rep_tbar.key_unique (e ▸ rep_one) N3Split.Minus.phiK_lt idK_lt)
 
 theorem c_parts : enumOK cGensPlus cEnumW = true ∧ cEnumW.keys.size = 40320 := by
   have h := c_check
@@ -167,7 +164,7 @@ theorem caseFacts : CaseFacts modelPlus caseData where
   b_ne_one := fun e => phi_parts.2.2.2.2.1
     (rep_b.key_unique (show Rep idK bG from (show bG = 1 from e) ▸ rep_one) bK_lt idK_lt)
   b_ne_tbar := fun e => phi_parts.2.2.2.2.2.1
-    (rep_b.key_unique (show Rep phiK bG from (show bG = tbarG from e) ▸ rep_tbar) bK_lt phiK_lt)
+    (rep_b.key_unique (show Rep phiK bG from (show bG = tbarG from e) ▸ rep_tbar) bK_lt N3Split.Minus.phiK_lt)
   b_comm := tbar_b_comm
   tbar_mem_TC := tbar_mem_TC
   TC_le_CC := TC_le_CC
@@ -215,14 +212,6 @@ section Branches
 variable {G : Type*} [Group G] {t : G} {TH W : Subgroup G}
   {φ : W ≃* Multiplicative (Fin 12 → ZMod 2)}
 
-theorem genG_append_left {xs ys : Array (ℕ × ℕ)} {j : ℕ} (hj : j < xs.size) :
-    genG (xs ++ ys) j = genG xs j := by
-  simp only [genG, genK, Array.getD_eq_getD_getElem?, Array.getElem?_append_left hj]
-
-theorem genG_append_right {xs ys : Array (ℕ × ℕ)} {j : ℕ} (hj : xs.size ≤ j) :
-    genG (xs ++ ys) j = genG ys (j - xs.size) := by
-  simp only [genG, genK, Array.getD_eq_getD_getElem?, Array.getElem?_append_right hj]
-
 theorem base_mem_X (h : Stage2Hyp modelPlus t TH W φ) {i : ℕ}
     (hr : glOf (reps.getD i (idK, idK)).1 (reps.getD i (idK, idK)).2 ∈ Xof W φ) :
     ∀ j < (base i).size, genG (base i) j ∈ Xof W φ := by
@@ -233,13 +222,13 @@ theorem base_mem_X (h : Stage2Hyp modelPlus t TH W φ) {i : ℕ}
     h.TC_le_X (genG_mem_grpOf hk)
   unfold base at hj ⊢
   by_cases h1 : j < (cGensPlus ++ tGensPlus).size
-  · rw [genG_append_left h1]
+  · rw [N3Split.Minus.genG_append_left h1]
     by_cases h2 : j < cGensPlus.size
-    · rw [genG_append_left h2]
+    · rw [N3Split.Minus.genG_append_left h2]
       exact hC j h2
-    · rw [genG_append_right (by omega)]
+    · rw [N3Split.Minus.genG_append_right (by omega)]
       exact hT _ (by simp only [Array.size_append] at h1; omega)
-  · rw [genG_append_right (by omega)]
+  · rw [N3Split.Minus.genG_append_right (by omega)]
     have h3 : j - (cGensPlus ++ tGensPlus).size = 0 := by
       simp only [Array.size_append, List.size_toArray, List.length_cons,
         List.length_nil] at hj h1 ⊢
@@ -253,12 +242,6 @@ theorem false_of_bray (h : Stage2Hyp modelPlus t TH W φ) {i : ℕ}
     False := by
   obtain ⟨z, hzX, hzt, hzC⟩ := exists_of_brayCheck c_parts.1 hb (base_mem_X h hr) rep_tbar
   exact hzC (h.mem_CC_of_commute hzX hzt)
-
-theorem relIndex_of_card {Y S : Subgroup GL12} (hYS : Y ≤ S) {a : ℕ} (hY : Nat.card Y = a)
-    (hS : Nat.card S = 2 * a) (ha : 0 < a) : Y.relIndex S = 2 := by
-  have h := Subgroup.relIndex_mul_card (H := Y) (K := S)
-  rw [inf_of_le_left hYS, hY, hS] at h
-  exact Nat.eq_of_mul_eq_mul_right ha h
 
 theorem false_of_sbar [Finite G] (hG : IsSimpleGroup G) (hnab : ∃ a b : G, a * b ≠ b * a)
     (h : Stage2Hyp modelPlus t TH W φ) {i : ℕ}
@@ -281,8 +264,8 @@ theorem false_of_sbar [Finite G] (hG : IsSimpleGroup G) (hnab : ∃ a b : G, a *
     (IsPGroup.of_card (n := 13) (by rw [hcardS]; norm_num))
     (grpOf_le_of_gensIn (Enum.of_enumOK tc_parts.1).1 hsE hTS)
     (fun s hs hs2 hfix => conj_of_oneClassCheckW hsE hcls rep_tbar hs hs2 hfix) hYS
-    (relIndex_of_card hYS hcardM (by rw [hcardS]) (by norm_num))
-    (Enum.not_mem hmE phiK_lt rep_tbar hnt)
+    (N3Split.Minus.relIndex_of_card hYS hcardM (by rw [hcardS]) (by norm_num))
+    (Enum.not_mem hmE N3Split.Minus.phiK_lt rep_tbar hnt)
 
 theorem false_of_degenerate [Finite G] (hG : IsSimpleGroup G) (hnab : ∃ a b : G, a * b ≠ b * a)
     (h : Stage2Hyp modelPlus t TH W φ)
@@ -291,7 +274,7 @@ theorem false_of_degenerate [Finite G] (hG : IsSimpleGroup G) (hnab : ∃ a b : 
   h.false_of_offender hG hnab modelFacts h.TC_le_X TC_pgroup le_rfl hdeg
     (fun A hA hsq hne => offender_bound tc_parts.1 (fun v hv _ => List.mem_range.2 hv) off_check
       hA hsq hne)
-    (relIndex_of_card U_le_TC card_U (show Nat.card (grpOf tGensPlus) = 2 * 64 by rw [card_TC])
+    (N3Split.Minus.relIndex_of_card U_le_TC card_U (show Nat.card (grpOf tGensPlus) = 2 * 64 by rw [card_TC])
       (by norm_num))
     (fun y hy hy2 => fix_of_invFixCheckW u_parts.1 u_parts.2.2.2 hy hy2)
 
@@ -336,7 +319,7 @@ theorem exists_rep {m : GL12}
       _ = 1 := by rw [h1]; group
   have hzs : [p3EnumW.keys.getD i 0] ∈ PlusW.tuples wit := by
     refine List.mem_map.2 ⟨_, List.mem_filter.2 ⟨?_, by simpa using hz1⟩, rfl⟩
-    rw [getD_mem hi]
+    rw [KS.Prim77.getD_of_lt hi]
     exact Array.getElem_mem_toList hi
   obtain ⟨b, hb, hbz⟩ := List.mem_iff_getElem.1 hzs
   have hbz' : (PlusW.tuples wit).getD b [] = [p3EnumW.keys.getD i 0] := by

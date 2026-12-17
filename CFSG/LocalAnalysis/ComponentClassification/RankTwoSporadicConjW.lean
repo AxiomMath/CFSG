@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicRuConj
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicExcW
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -345,22 +349,10 @@ theorem pc_of_pcOK : ∀ {xs : List (Array ℕ)} {rs : List ℕ} {cjs : List (Li
 theorem rep_inv_of_comp {p q : Array ℕ} {g : Equiv.Perm (Fin n)} (hq : Rep n q g)
     (h : eqA n (compA n p q) (idA n) = true) : Rep n p g⁻¹ := fun x => by
   have := allLt_spec h (g⁻¹ x).2
-  rw [beq_iff_eq, compA_get (g⁻¹ x).2, hq (g⁻¹ x), ← Equiv.Perm.mul_apply, mul_inv_cancel,
+  rw [beq_iff_eq, CertificateChecks.KernelSpor.OddCore.compA_get (g⁻¹ x).2, hq (g⁻¹ x), ← Equiv.Perm.mul_apply, mul_inv_cancel,
     Equiv.Perm.one_apply,
     idA_get (g⁻¹ x).2] at this
   exact this
-
-theorem two_mul_card_le_sup {W : Type*} [Group W] [Finite W] {N : Subgroup W} {u : W}
-    (hu : u ∉ N) : 2 * Nat.card N ≤ Nat.card ↥(N ⊔ zpowers u) := by
-  have hlt : Nat.card N < Nat.card ↥(N ⊔ zpowers u) :=
-    card_lt_of_lt (lt_of_le_of_ne le_sup_left fun h => hu (h ▸ mem_sup_right (mem_zpowers u)))
-  obtain ⟨c, hc⟩ := card_dvd_of_le (le_sup_left (b := zpowers u))
-  have hpos : 0 < Nat.card N := Nat.card_pos
-  rw [hc] at hlt ⊢
-  have : 2 ≤ c := by
-    by_contra hc2
-    interval_cases c <;> omega
-  nlinarith
 
 variable {X : Subgroup (Equiv.Perm (Fin n))} {inX outX : Array ℕ → Bool}
 
@@ -464,7 +456,7 @@ theorem census_of_conjCensusOKW {ps : List ℕ} {allowPW allowInX allowU : Bool}
     rcases hw with hw | ⟨w, hw, heq⟩
     · exact Or.inl (witW_of_map_conj (hSX s hs) hw)
     · refine Or.inr ⟨s⁻¹ * w, Wg.mul_mem (Wg.inv_mem (hSW hs)) hw, ?_⟩
-      rw [← map_conj_map_conj, ← heq, map_conj_map_conj, inv_mul_cancel]
+      rw [← Subgroup.map_conj_map_conj, ← heq, Subgroup.map_conj_map_conj, inv_mul_cancel]
       ext x
       simp
   ·
@@ -543,7 +535,7 @@ theorem census_of_conjCensusOKW {ps : List ℕ} {allowPW allowInX allowU : Bool}
         rwa [← mul_assoc] at this
     refine (eq_of_le_of_card_ge hle ?_).symm
     rw [card_map_of_injective (MulAut.conj s).injective, hcardN _ hj, hcard, ← hcardN i hi]
-    exact two_mul_card_le_sup hui
+    exact card_sup_zpowers_ge hui
   ·
     intro i hi h4
     have hn := hnode i hi
@@ -673,7 +665,7 @@ theorem yCensusII_pair_conjW (hPR : P ≤ R) (hN : (P.subgroupOf R).Normal)
   obtain ⟨S, hS, hw⟩ := witness_pair_conjW hPR hN hps htest hu huR hc hgen hcard hm
   refine yCensus_of_le_sylow hN hS (fun E w h => ?_) fun E hES hE hE4 hnot => ?_
   · have := map_mono (f := (MulAut.conj w⁻¹).toMonoidHom) h
-    rwa [map_conj_map_conj, inv_mul_cancel, map_conj_eq_of_normal hN,
+    rwa [Subgroup.map_conj_map_conj, inv_mul_cancel, map_conj_of_normal hN,
       show (MulAut.conj (1 : ↥R)).toMonoidHom = MonoidHom.id ↥R by ext; simp, map_id] at this
   rcases hw E hES hE hE4 with h | ⟨h, -⟩ | ⟨-, h⟩ | ⟨w, -, heq⟩
   · exact h

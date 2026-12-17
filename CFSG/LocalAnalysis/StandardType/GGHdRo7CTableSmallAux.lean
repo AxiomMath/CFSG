@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGHdRo7CReflSteps
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -14,28 +16,12 @@ private lemma hdRo7CSmallAux_cc_ne_zero {p : ℕ} [Fact p.Prime] {x : ZMod p}
   · rw [h]; exact one_ne_zero
   · rw [h]; exact neg_ne_zero.mpr one_ne_zero
 
-private lemma hdRo7CSmallAux_cc_sq {p : ℕ} [Fact p.Prime] {x : ZMod p}
-    (h : x = 1 ∨ x = -1) : x * x = 1 := by
-  rcases h with h | h <;> rw [h] <;> ring
-
-lemma hdRo7CSmallAux_zmod3_ne_zero {x : ZMod 3} (h : x ≠ 0) : x = 1 ∨ x = -1 := by
-  have h3 : ∀ y : ZMod 3, y = 1 ∨ y = -1 ∨ y = 0 := by decide
-  rcases h3 x with h' | h' | h'
-  · exact Or.inl h'
-  · exact Or.inr h'
-  · exact absurd h' h
-
-lemma hdRo7CSmallAux_zmod3_sq {x : ZMod 3} (h : x ≠ 0) : x * x = 1 :=
-  hdRo7CSmallAux_cc_sq (p := 3) (hdRo7CSmallAux_zmod3_ne_zero h)
-
-lemma hdRo7CSmallAux_zmod3_negtwo_ne : (-2 : ZMod 3) ≠ 0 := by decide
-
 lemma hdRo7CSmallAux_zmod3_sum : (-1 : ZMod 3) - 1 + 0 + 0 = 1 := by decide
 
 lemma hdRo7CSmallAux_zmod3_m13 : (2 : ZMod 3) - (-1) * 3 = -1 := by decide
 
 private lemma hdRo7CSmallAux_sign_sq {x : ZMod 3} (h : x ≠ 0) : x * (-1 * x) = -1 := by
-  rcases hdRo7CSmallAux_zmod3_ne_zero h with h | h <;> rw [h] <;> ring
+  rcases eq_one_or_of_ne_zero h with h | h <;> rw [h] <;> ring
 
 private lemma hdRo7CSmallAux_zmod3_sum' : (-1 : ZMod 3) + -1 + 0 + 0 = 1 := by decide
 

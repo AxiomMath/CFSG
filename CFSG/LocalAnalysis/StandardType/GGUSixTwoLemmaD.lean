@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGUSixTwoLemmaDTransport
 public import CFSG.GroupTheory.PCore.NormalPCoreOf
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -15,52 +18,6 @@ namespace LocalSetting
 
 variable {ω : K} {hω : ω ^ 2 + ω + 1 = 0} {b : G} {L : Subgroup G}
   {φ : L ≃* LargeEvenProj (LargeEvenSUGroup (Fin 6) K (2 ^ 1))} {Bs : Subgroup G}
-
-theorem normalizer_zpowers_eq_centralizer {t : G} (ht2 : orderOf t = 2) :
-    Subgroup.normalizer (Subgroup.zpowers t : Set G) = Subgroup.centralizer ({t} : Set G) := by
-  classical
-  apply le_antisymm
-  · intro g hg
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    have hgt : g * t * g⁻¹ ∈ Subgroup.zpowers t :=
-      (Subgroup.mem_normalizer_iff.mp hg t).mp (Subgroup.mem_zpowers t)
-    have ht2pow : t ^ 2 = 1 := by
-      rw [← orderOf_dvd_iff_pow_eq_one, ht2]
-    have hfin : IsOfFinOrder t := isOfFinOrder_iff_pow_eq_one.mpr ⟨2, by norm_num, ht2pow⟩
-    rw [hfin.mem_zpowers_iff_mem_range_orderOf, ht2] at hgt
-    obtain ⟨i, hi, hit⟩ := Finset.mem_image.mp hgt
-    rw [Finset.mem_range] at hi
-    have hne : g * t * g⁻¹ ≠ 1 := by
-      intro h1
-      have h2 : t = 1 := by
-        have h3 := congrArg (fun z => g⁻¹ * z * g) h1
-        simpa [mul_assoc] using h3
-      rw [h2] at ht2
-      simp at ht2
-    interval_cases i
-    · simp only [pow_zero] at hit
-      exact absurd hit.symm hne
-    · have hconj : g * t * g⁻¹ = t := by simpa using hit.symm
-      calc g * t = (g * t * g⁻¹) * g := by group
-        _ = t * g := by rw [hconj]
-  · rw [← CFSG.centralizer_zpowers_eq_centralizer_singleton]
-    exact Subgroup.centralizer_le_normalizer _
-
-theorem map_subtype_center (H : Subgroup G) :
-    (Subgroup.center ↥H).map H.subtype = H ⊓ Subgroup.centralizer (H : Set G) := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    refine ⟨y.2, ?_⟩
-    change H.subtype y ∈ Subgroup.centralizer (H : Set G)
-    rw [Subgroup.mem_centralizer_iff]
-    intro z hz
-    exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hy ⟨z, hz⟩)
-  · rintro ⟨hxH, hxCH⟩
-    refine Subgroup.mem_map.mpr ⟨⟨x, hxH⟩, ?_, rfl⟩
-    rw [Subgroup.mem_center_iff]
-    intro g
-    exact Subtype.ext (hxCH g.1 g.2)
 
 theorem inf_pCoreOf_centralizer_eq_bot [Finite G] [Finite K] (hS : LocalSetting hω b L φ Bs)
     {t : G} (htL : t ∈ Subgroup.centralizer (L : Set G)) :
@@ -373,7 +330,7 @@ theorem isExtraspecialPGroup_pCoreOf_centralizer [Finite G] [Finite K] (hG : IsC
   set Φ : Subgroup G := (frattini ↥T).map T.subtype with hΦ
   have hNTΦ : Subgroup.normalizer (T : Set G) ≤ Subgroup.normalizer (Φ : Set G) := by
     rw [hΦ]
-    exact CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic (H := T)
+    exact Holt.General.NoRelevant.normalizer_le_normalizer_map (M := T)
       (frattini ↥T)
   have hTnormΦ : T ≤ Subgroup.normalizer (Φ : Set G) := Subgroup.le_normalizer.trans hNTΦ
   have hLnormΦ : L ≤ Subgroup.normalizer (Φ : Set G) := hLnormT.trans hNTΦ
@@ -449,9 +406,9 @@ theorem isExtraspecialPGroup_pCoreOf_centralizer [Finite G] [Finite K] (hG : IsC
   have hLYZQ : L ⊓ Ce ≤ Subgroup.normalizer ((Q ⊓ Subgroup.centralizer (Q : Set G) :
       Subgroup G) : Set G) := by
     have h3 := hNCeQ.trans
-      (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic (H := Q)
+      (Holt.General.NoRelevant.normalizer_le_normalizer_map (M := Q)
         (Subgroup.center ↥Q))
-    rw [map_subtype_center] at h3
+    rw [center_map_subtype_eq_inf_centralizer] at h3
     exact h3
   have hZQeq : Q ⊓ Subgroup.centralizer (Q : Set G) = Subgroup.zpowers t := by
     rcases eq_or_eq_of_le_pCoreOf_conj_inf_centralizer hG hS ht ht2 htb htL hn hnL hnφ htA
@@ -492,9 +449,9 @@ theorem isExtraspecialPGroup_pCoreOf_centralizer [Finite G] [Finite K] (hG : IsC
     have hLYZ : L ≤ Subgroup.normalizer ((T ⊓ Subgroup.centralizer (T : Set G) :
         Subgroup G) : Set G) := by
       have h3 := hLnormT.trans
-        (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic (H := T)
+        (Holt.General.NoRelevant.normalizer_le_normalizer_map (M := T)
           (Subgroup.center ↥T))
-      rw [map_subtype_center] at h3
+      rw [center_map_subtype_eq_inf_centralizer] at h3
       exact h3
     have hYX : T ⊓ Subgroup.centralizer (T : Set G) ≤
         Subgroup.normalizer (Subgroup.zpowers t : Set G) :=
@@ -504,7 +461,7 @@ theorem isExtraspecialPGroup_pCoreOf_centralizer [Finite G] [Finite K] (hG : IsC
         (hLC.trans hCtN) hLYZ hYX (h3not (hT2.to_le inf_le_left)) hfixZ)
       hzpZ
   have hZmap : (Subgroup.center ↥T).map T.subtype =
-      T ⊓ Subgroup.centralizer (T : Set G) := map_subtype_center T
+      T ⊓ Subgroup.centralizer (T : Set G) := center_map_subtype_eq_inf_centralizer T
   have hcommutator_map : (_root_.commutator ↥T).map T.subtype = ⁅T, T⁆ :=
     Subgroup.map_subtype_commutator T
   refine ⟨hT2, ?_, ?_, ?_⟩

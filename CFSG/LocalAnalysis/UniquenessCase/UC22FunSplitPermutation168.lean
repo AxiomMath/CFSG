@@ -4,6 +4,8 @@ public import Mathlib.GroupTheory.Sylow
 import CFSG.Quasithin.EmptyFaithful.S146zXGIndex
 import CFSG.GroupTheory.PermutingProducts
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.S3AmalgamBound.Permutable
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Pointwise.Stabilizer
 
 public section
 

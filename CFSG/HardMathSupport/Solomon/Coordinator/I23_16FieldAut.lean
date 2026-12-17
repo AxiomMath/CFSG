@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtKFRank1Heis
 public import CFSG.HardMathSupport.Solomon.Coordinator.I23_26AutBridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -73,7 +75,7 @@ theorem card_le_three_of_frame {K : Type} [Group K] [Finite K] (hK : CFSG.Open.I
     rw [← map_pow]
     have : (x : ↥E) ^ 3 = 1 := Subtype.ext (hE.2 x x.2)
     rw [this, map_one]
-  have hle := card_le_three_of_pow hcube
+  have hle := Quasithin.card_le_three_OrbI151c hcube
   have hcard : Nat.card ↥ρ.range = Nat.card E := Nat.card_congr (Equiv.ofInjective ρ hρinj).symm
   omega
 

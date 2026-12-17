@@ -17,7 +17,7 @@ theorem injective_of_isQuasisimple_of_center_eq_bot {G : Type*} [Group G] {Y : T
     (hZ : Subgroup.center G = ⊥)
     (π : G →* (Y ≃ₗ[ZMod 2] Y)) (hnt : ∃ g, π g ≠ 1) : Function.Injective π := by
   rw [← MonoidHom.ker_eq_bot_iff]
-  rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hq π.ker with h | h
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hq π.ker with h | h
   · rw [hZ] at h
     exact le_bot_iff.mp h
   · exfalso
@@ -40,7 +40,7 @@ theorem pow_three_eq_one_of_central_sp4 {K : Type*} [Group K] {L : Subgroup K} {
     intro g
     obtain ⟨g', rfl⟩ := e.surjective g
     rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hmem g']
-  rw [CFSG.ClassicalGroups.Symplectic.center_statedSp_eq_bot_of_charP_two (by norm_num),
+  rw [Timmesfeld.Transvection.center_statedSp_eq_bot (by norm_num),
     Subgroup.mem_bot] at hcen
   have hz1 : (⟨z, hz⟩ : ↥L) = 1 := e.injective (by rw [hcen, map_one])
   have hz1' : z = 1 := congrArg Subtype.val hz1
@@ -100,7 +100,7 @@ theorem rhoYSp_injective [CharP F 2] (h : InnerCtx L B) (e : ↥L ≃* StatedSp 
     (hY : ∀ l ∈ L, ∀ y ∈ Y, κ l y ∈ Y) (hnt : ∃ l ∈ L, ∃ y ∈ Y, κ l y ≠ y) :
     Function.Injective (rhoYSp e κ Y hY) :=
   injective_of_isQuasisimple_of_center_eq_bot (h.quasi.of_mulEquiv e.symm)
-    (CFSG.ClassicalGroups.Symplectic.center_statedSp_eq_bot_of_charP_two (by norm_num)) _
+    (Timmesfeld.Transvection.center_statedSp_eq_bot (by norm_num)) _
     (rhoYSp_nontrivial e hY hnt)
 
 theorem stabImage_normalizes_rhoYSp (h : InnerCtx L B) (e : ↥L ≃* StatedSp 2 F)

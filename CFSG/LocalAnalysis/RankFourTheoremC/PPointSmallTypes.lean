@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.PairMaximal
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.CaseTwoLocalL28
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanIdentOffCharAut
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoDefs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.LocalAnalysis.AGLEmbedding.KFactProofs.CaseTwoLocalL28
 
 public section
 
@@ -29,7 +32,7 @@ theorem pRank_top_le_one_of_forall_sylow_isCyclic {K : Type*} [Group K] [Finite 
   have : IsCyclic E :=
     isCyclic_of_injective (Subgroup.inclusion hT) (Subgroup.inclusion_injective hT)
   rw [pow_one]
-  exact card_le_of_isCyclic_of_pow_eq_one (Fact.out : p.Prime).pos
+  exact card_le_of_isCyclic (Fact.out : p.Prime).pos
     fun x => Subtype.ext (hE.2 _ x.2)
 
 theorem pRank_mulAut_le_two_of_altSix {K : Type} [Group K] [Finite K] (hZ : center K = ⊥)
@@ -69,30 +72,6 @@ theorem pRank_mulAut_le_two_of_m11 (hM11 : CFSG.AGLEmbeddingD2.KFactM11Three) {K
     omega
   omega
 
-theorem isCyclic_sylow_three_of_l28 {K : Type} [Group K] [Finite K] (hK : IsCaseTwoGroup 3 K)
-    (T : Sylow 3 K) : IsCyclic (T : Subgroup K) := by
-  obtain ⟨ε⟩ := CFSG.AGLEmbedding.KFactProofs.L28Local.nonempty_equiv_G8 hK
-  have hT9 : Nat.card (T : Subgroup K) = 9 :=
-    CFSG.AGLEmbedding.KFactProofs.L28Local.card_sylow_three ε T
-  have hE9 : Nat.card ((T : Subgroup K).map ε.toMonoidHom) = 9 := by
-    rw [← hT9]
-    exact (Nat.card_congr (ε.subgroupMap (T : Subgroup K)).toEquiv).symm
-  obtain ⟨g, hg⟩ := CFSG.AGLEmbedding.KFactProofs.L28Local.exists_conj_of_card_nine
-    CFSG.Quasithin.F6.L28Res.card_G8 hE9 CFSG.AGLEmbedding.KFactProofs.L28Local.card_T0
-  let κ : ((T : Subgroup K).map ε.toMonoidHom) →* CFSG.AGLEmbedding.KFactProofs.L28Local.T0 :=
-    ((MulAut.conj g).toMonoidHom.comp ((T : Subgroup K).map ε.toMonoidHom).subtype).codRestrict
-      _ fun y => (hg y).1 y.2
-  have hκ : Function.Injective κ := by
-    intro a b hab
-    have := congrArg (Subtype.val : _ → CFSG.Quasithin.F6.L28Res.G8) hab
-    exact Subtype.ext ((MulAut.conj g).injective this)
-  have hcyc : IsCyclic ((T : Subgroup K).map ε.toMonoidHom) := by
-    have : IsCyclic CFSG.AGLEmbedding.KFactProofs.L28Local.T0 := by
-      unfold CFSG.AGLEmbedding.KFactProofs.L28Local.T0
-      infer_instance
-    exact isCyclic_of_injective κ hκ
-  exact (MulEquiv.isCyclic (ε.subgroupMap (T : Subgroup K))).mpr hcyc
-
 theorem pRank_mulAut_le_two_of_l28 {K : Type} [Group K] [Finite K] (hZ : center K = ⊥)
     {d : TauCeti.ValidLieTypeIndex} (hd : IsLinTwoIndex 2 3 d)
     (e : K ≃* (TauCeti.CFSGIndex.lie d).Group) : Open.pRank 3 (⊤ : Subgroup (MulAut K)) ≤ 2 := by
@@ -115,7 +94,7 @@ theorem pRank_mulAut_le_two_of_l28 {K : Type} [Group K] [Finite K] (hZ : center 
     have hinner : Nat.card (inner K) = 504 := by
       rw [← hK]
       exact (Nat.card_congr (MonoidHom.ofInjective
-        (conj_injective_of_center_eq_bot hZ)).toEquiv).symm
+        (conj_injective_of_center_bot hZ)).toEquiv).symm
     have hmul := Subgroup.card_eq_card_quotient_mul_card_subgroup (inner K)
     rw [hAut, hinner] at hmul
     have h3 : Nat.card (Outer K) = 3 := by

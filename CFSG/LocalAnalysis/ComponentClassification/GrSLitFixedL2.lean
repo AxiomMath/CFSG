@@ -66,7 +66,7 @@ theorem simpleFixedComponents_l2_seven : SimpleFixedComponents (IsL2Type 7) fun 
 
 theorem l2FixedInput : L2FixedInput := by
   have hL : ∀ q : ℕ, ∀ (K K' : Type) [Group K] [Group K'], (K ≃* K') → IsL2Type q K' →
-      IsL2Type q K := fun q K K' _ _ e h => LieType.CurtisTits.lieModel_of_mulEquiv e.symm h
+      IsL2Type q K := fun q K K' _ _ e h => Blueprint.LieModel.of_mulEquiv e.symm h
   exact ⟨properFixedComponents_of_simple (hL 5) (fun _ _ _ _ _ h => h)
       simpleFixedComponents_l2_five,
     properFixedComponents_of_simple (hL 7) (fun _ _ _ _ _ h => h) simpleFixedComponents_l2_seven⟩

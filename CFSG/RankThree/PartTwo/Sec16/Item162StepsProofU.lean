@@ -6,6 +6,9 @@ public import CFSG.RankThree.PartTwo.Sec17.RouteForms
 import CFSG.RankThree.PartTwo.Sec16.Item162StepsProofTools
 import CFSG.CGT.PushingUp.TwoLocals
 import CFSG.RankThree.PartTwo.Sec14.Item147
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -41,7 +44,7 @@ theorem card_lt_and_mem_of_lt {Y S U : Subgroup G} (hS : S ∈ scriptQPi A (lB A
     rw [heq]
     exact ⟨hxS, hxN⟩
   have hAT : A ≤ Subgroup.normalizer ((S ⊓ Subgroup.normalizer (U : Set G) : Subgroup G) : Set G) :=
-    Late.le_normalizer_inf hS.1.1.1.2.2 (hAU.trans (Sec6.normalizer_le_normalizer_normalizer U))
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hS.1.1.1.2.2 (hAU.trans (normalizer_le_normalizer_normalizer U))
   have hTQ : S ⊓ Subgroup.normalizer (U : Set G) ∈ scriptQ A (lB A) :=
     mem_scriptQ_of_le hS.1.1 inf_le_left hAT
   refine ⟨Subgroup.card_lt_of_lt hlt, ⟨hTQ, le_delta hTQ inf_le_right⟩, fun q hq => ?_⟩
@@ -90,7 +93,7 @@ theorem le_of_maxCE162 (h153 : Item153Main A (lB A)) (hobs : Claim153Obs A (lB A
   have h21 : ¬ S₂ ≤ S₁ := fun h21 =>
     h12 (hS₂G.2 (⟨⟨hS₁.prop.1.1, le_top⟩, hS₁.prop.2⟩ : S₁ ∈ scriptQPi A (lB A) ⊤ (piOf 2)) h21)
   have hAU : A ≤ Subgroup.normalizer ((S₁ ⊓ S₂ : Subgroup G) : Set G) :=
-    Late.le_normalizer_inf hS₁.prop.1.1.1.2.2 hS₂.prop.1.1.1.2.2
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hS₁.prop.1.1.1.2.2 hS₂.prop.1.1.1.2.2
   obtain ⟨hlt₁, hT₁⟩ := card_lt_and_mem_of_lt hS₁.prop hAU inf_le_left fun h => h12 (by
     rw [← h]
     exact inf_le_right)
@@ -132,7 +135,7 @@ theorem le_of_maxCE162 (h153 : Item153Main A (lB A)) (hobs : Claim153Obs A (lB A
       refine le_inf ?_ (Subgroup.map_mono inf_le_left)
       calc (S₂ ⊓ Subgroup.normalizer (U : Set G)).map (MulAut.conj x⁻¹).toMonoidHom
           ≤ T₂'.map (MulAut.conj x⁻¹).toMonoidHom := Subgroup.map_mono hT₂T₂'
-        _ = T₁' := by rw [hxT, Late.map_conj_map_conj, inv_mul_cancel, Late.map_conj_one]
+        _ = T₁' := by rw [hxT, Late.map_conj_map_conj, inv_mul_cancel, LieType.Steinberg.map_conj_one]
         _ ≤ V := hT₁'V
     have hcard₂ : Nat.card ((S₂ ⊓ Subgroup.normalizer (U : Set G)).map
         (MulAut.conj x⁻¹).toMonoidHom : Subgroup G) =

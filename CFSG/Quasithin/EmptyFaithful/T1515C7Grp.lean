@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.T1515C7Mod
 public import CFSG.Quasithin.Background.A1cA132Struct
 public import CFSG.Quasithin.Background.G2
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -27,24 +28,6 @@ structure SevenCtx (A Tb : Subgroup (MulAut V)) (t : MulAut V) : Prop where
   t_ne : t ≠ 1
   t_inv : ∀ x ∈ oTwoUpper A, t * x * t⁻¹ * x ∈ frattiniIn (oTwoUpper A)
   irr : IsIrredOnSection Tb (oTwoUpper A) (frattiniIn (oTwoUpper A))
-
-theorem comm_adjust {G : Type*} [Group G] {x y c₁ c₂ : G} (h1x : Commute c₁ x)
-    (h1y : Commute c₁ y) (h2x : Commute c₂ x) (h2y : Commute c₂ y) (h12 : Commute c₁ c₂) :
-    (c₁ * x) * (c₂ * y) * (c₁ * x)⁻¹ * (c₂ * y)⁻¹ = x * y * x⁻¹ * y⁻¹ := by
-  have hv : Commute c₁⁻¹ (x * y) := (h1x.mul_right h1y).inv_left
-  have hxi : x⁻¹ * c₁⁻¹ = c₁⁻¹ * x⁻¹ := by
-    have := (h1x.inv_inv).eq
-    exact this.symm
-  have hW : Commute c₂ (x * y * x⁻¹ * y⁻¹) :=
-    ((h2x.mul_right h2y).mul_right h2x.inv_right).mul_right h2y.inv_right
-  calc (c₁ * x) * (c₂ * y) * (c₁ * x)⁻¹ * (c₂ * y)⁻¹
-      = c₁ * (x * c₂) * y * (x⁻¹ * c₁⁻¹) * (y⁻¹ * c₂⁻¹) := by group
-    _ = c₁ * (c₂ * x) * y * (c₁⁻¹ * x⁻¹) * (y⁻¹ * c₂⁻¹) := by rw [h2x.eq, hxi]
-    _ = (c₁ * c₂) * ((x * y) * c₁⁻¹) * x⁻¹ * y⁻¹ * c₂⁻¹ := by group
-    _ = (c₁ * c₂) * (c₁⁻¹ * (x * y)) * x⁻¹ * y⁻¹ * c₂⁻¹ := by rw [hv.eq.symm]
-    _ = (c₁ * c₂ * c₁⁻¹) * (x * y * x⁻¹ * y⁻¹) * c₂⁻¹ := by group
-    _ = c₂ * (x * y * x⁻¹ * y⁻¹) * c₂⁻¹ := by rw [h12.eq]; group
-    _ = x * y * x⁻¹ * y⁻¹ := by rw [hW.eq]; group
 
 theorem comm_inv_inv {G : Type*} [Group G] {x y z : G} (hz : z = x * y * x⁻¹ * y⁻¹)
     (hzx : Commute z x) (hzy : Commute z y) : x⁻¹ * y⁻¹ * x * y = z := by
@@ -99,19 +82,15 @@ theorem card_Z : Nat.card (frattiniIn (oTwoUpper A)) = 3 := by
   rw [hfr, Subgroup.card_map_of_injective (oTwoUpper A).subtype_injective]
   exact hc
 
-omit [Finite V] h in
-theorem P_conj {a x : MulAut V} (ha : a ∈ A) (hx : x ∈ oTwoUpper A) : a * x * a⁻¹ ∈ oTwoUpper A :=
-  conj_mem_oTwoUpper (Subgroup.le_normalizer ha) hx
-
 theorem Z_central {c : MulAut V} (hc : c ∈ frattiniIn (oTwoUpper A)) {p : MulAut V}
     (hp : p ∈ oTwoUpper A) : p * c = c * p := ((h.mem_Z_iff).mp hc).2 p hp
 
 theorem Z_conj {a c : MulAut V} (ha : a ∈ A) (hc : c ∈ frattiniIn (oTwoUpper A)) :
     a * c * a⁻¹ ∈ frattiniIn (oTwoUpper A) := by
   rw [h.mem_Z_iff] at hc ⊢
-  refine ⟨P_conj ha hc.1, fun p hp => ?_⟩
+  refine ⟨FourCtx.P_conj ha hc.1, fun p hp => ?_⟩
   have hp' : a⁻¹ * p * a ∈ oTwoUpper A := by
-    have := P_conj (A.inv_mem ha) hp
+    have := FourCtx.P_conj (A.inv_mem ha) hp
     simpa using this
   have := hc.2 _ hp'
   calc p * (a * c * a⁻¹) = a * ((a⁻¹ * p * a) * c) * a⁻¹ := by group
@@ -211,7 +190,7 @@ theorem exists_tau0 : ∃ τ₀ ∈ Tb, ∃ p ∈ oTwoUpper A, t = p * τ₀ ∧
         calc p⁻¹ * t * (p⁻¹ * t) = p⁻¹ * (t * p⁻¹ * t⁻¹) * (t * t) := by group
           _ = p⁻¹ * (t * p⁻¹ * t⁻¹) := by rw [h.t_sq]; group
       rw [e]
-      exact (oTwoUpper A).mul_mem hpi (P_conj h.t_mem hpi)
+      exact (oTwoUpper A).mul_mem hpi (FourCtx.P_conj h.t_mem hpi)
     have h2 : u * u ∈ Tb := Tb.mul_mem hu hu
     have h3 : u * u ∈ oTwoUpper A ⊓ Tb := ⟨h1, h2⟩
     rw [h.P_inf_Tb] at h3
@@ -275,7 +254,7 @@ theorem exists_gens : ∃ τ₀ x y z p₀ : MulAut V, τ₀ ∈ Tb ∧ τ₀ * 
     have e1 : τ₀ * z₀ * τ₀⁻¹ = (τ₀ * a * τ₀⁻¹) * (τ₀ * b * τ₀⁻¹) * (τ₀ * a * τ₀⁻¹)⁻¹ *
         (τ₀ * b * τ₀⁻¹)⁻¹ := by rw [hz₀]; group
     rw [e1, hτa, hτb]
-    have e2 := comm_adjust (x := a⁻¹) (y := b⁻¹) (c₁ := ca) (c₂ := cb)
+    have e2 := comm_adjust (a := a⁻¹) (b := b⁻¹) (u := ca) (v := cb)
       (hZc _ hcaZ _ ((oTwoUpper A).inv_mem haP)) (hZc _ hcaZ _ ((oTwoUpper A).inv_mem hbP))
       (hZc _ hcbZ _ ((oTwoUpper A).inv_mem haP)) (hZc _ hcbZ _ ((oTwoUpper A).inv_mem hbP))
       (hZc _ hcaZ _ (h.Z_le_P hcbZ))
@@ -565,7 +544,7 @@ theorem tau_central : ∀ u ∈ Tb, u * τ = τ * u := by
       _ = z * κ := by rw [hκ]; group
   have hτ'inv : τ' * y * τ'⁻¹ * y ∈ frattiniIn (oTwoUpper A) := by
     have hy' : u⁻¹ * y * u ∈ oTwoUpper A := by
-      have := SevenCtx.P_conj (A.inv_mem huA) g.yP
+      have := FourCtx.P_conj (A.inv_mem huA) g.yP
       simpa using this
     have := h.Z_conj huA (g.tau_inv _ hy')
     convert this using 1

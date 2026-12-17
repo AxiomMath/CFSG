@@ -11,6 +11,7 @@ public import CFSG.CGT.PushingUpLit.Transport
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafBasic
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.LocalAnalysis.WeakClosure81.GF2RepsAsch5Defs
+import CFSG.Shared.Adapters.StatedClassicalOrders
 
 public section
 
@@ -25,31 +26,6 @@ open CFSG.ComponentClassification.CatLeaf (LieOrderFormulasInput lieOrderNumerat
   lieSylowExponent)
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem w183K3ShapeSN_nonab_of_simple_not_prime {X : Type} [Group X]
-    (hs : IsSimpleGroup X) (hn : ¬ (Nat.card X).Prime) : ∃ a b : X, a * b ≠ b * a := by
-  by_contra hnab
-  have hcomm : IsMulCommutative X := IsMulCommutative.of_comm (fun a b => by
-    by_contra hab
-    exact hnab ⟨a, b, hab⟩)
-  let : IsMulCommutative X := hcomm
-  exact hn (CommGroup.is_simple_iff_prime_card.mp hs)
-
-private theorem w183K3ShapeSN_card_alt6 {X : Type} [Group X] (h : IsAlt X 6) :
-    Nat.card X = 360 := by
-  obtain ⟨e⟩ := h
-  rw [Nat.card_congr e.toEquiv, nat_card_alternatingGroup, Nat.card_fin]
-  norm_num
-
-private theorem w183K3ShapeSN_card_psl_2_2_2 {X : Type} [Group X] (h : IsL2 X 2) :
-    Nat.card X = 60 :=
-  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_two_four
-    (CFSG.Blueprint.LieModel.statedClassicalModel h (by decide))
-
-private theorem w183K3ShapeSN_card_psu_3_2_2 {X : Type} [Group X] (h : IsU3 X 2) :
-    Nat.card X = 62400 :=
-  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psu_three_four
-    (CFSG.Blueprint.LieModel.statedClassicalModel h (by decide))
 
 private theorem w183K3ShapeSN_card_PSL_3_2_1 {X : Type} [Group X] (h : IsL3 X 1) :
     Nat.card X = 168 :=
@@ -106,45 +82,30 @@ private lemma w183K3ShapeSN_three_dvd_PSp_num {p : ℕ} (hp : p.Prime) (hne : p 
   · norm_num [lieOrderNumerator, show Finset.Icc 1 2 = ({1, 2} : Finset ℕ) by decide,
       Finset.prod_pair]
 
-private lemma w183K3ShapeSN_not_prime_of_PSp {X : Type} [Group X] (hO : LieOrderFormulasInput)
-    {p : ℕ} (_hp : p.Prime) (_hne : p ≠ 2) (h : LieModel X .PSp 2 p 1) :
-    ¬ (Nat.card X).Prime := by
-  obtain ⟨-, -, hfact⟩ := hO X .PSp 2 p 1 h.admissible h
-  have hfac : (Nat.card X).factorization p = 4 := by
-    simpa [lieSylowExponent] using hfact
-  intro hpr
-  have hne0 : (Nat.card X).factorization p ≠ 0 := by rw [hfac]; norm_num
-  have heq : Nat.card X = p := Nat.Prime.eq_of_factorization_pos hpr hne0
-  have h1 : (Nat.card X).factorization p = 1 := by
-    rw [← heq]
-    exact hpr.factorization_self
-  rw [hfac] at h1
-  norm_num at h1
-
 theorem kshape_simple_nonab (hO : LieOrderFormulasInput) {X : Type} [Group X]
     (h : KShapeList X) : IsSimpleGroup X ∧ ∃ a b : X, a * b ≠ b * a := by
   unfold KShapeList at h
   rcases h with hL2 | hU3 | hAlt | hL31 | hL32 | hSp4 | ⟨p, e', hp, hne, hgt, hF⟩ |
     ⟨p, hp, hne, hInner⟩ | ⟨p, hp, hne, hSp⟩
   · have hs := CFSG.Blueprint.LieModel.isSimpleGroup_of_mem_classicalTags (by decide) hL2
-    exact ⟨hs, w183K3ShapeSN_nonab_of_simple_not_prime hs
-      (by rw [w183K3ShapeSN_card_psl_2_2_2 hL2]; norm_num)⟩
+    exact ⟨hs, Quasithin.exists_mul_ne_of_isSimpleGroup_of_not_prime hs
+      (by rw [wcgapsl_card_of_isL2 hL2]; norm_num)⟩
   · have hs := CFSG.Blueprint.LieModel.isSimpleGroup_of_mem_classicalTags (by decide) hU3
-    exact ⟨hs, w183K3ShapeSN_nonab_of_simple_not_prime hs
-      (by rw [w183K3ShapeSN_card_psu_3_2_2 hU3]; norm_num)⟩
+    exact ⟨hs, Quasithin.exists_mul_ne_of_isSimpleGroup_of_not_prime hs
+      (by rw [w183_card_isU3_two hU3]; norm_num)⟩
   · obtain ⟨e⟩ := hAlt
     have hs : IsSimpleGroup X :=
       (MulEquiv.isSimpleGroup_congr e).mpr (alternatingGroup.isSimpleGroup (by simp))
-    exact ⟨hs, w183K3ShapeSN_nonab_of_simple_not_prime hs
-      (by rw [w183K3ShapeSN_card_alt6 ⟨e⟩]; norm_num)⟩
+    exact ⟨hs, Quasithin.exists_mul_ne_of_isSimpleGroup_of_not_prime hs
+      (by rw [UniquenessCase.PartTwo.s16t3_card_of_isAlt_six ⟨e⟩]; norm_num)⟩
   · have hs := CFSG.Blueprint.LieModel.isSimpleGroup_of_mem_classicalTags (by decide) hL31
-    exact ⟨hs, w183K3ShapeSN_nonab_of_simple_not_prime hs
+    exact ⟨hs, Quasithin.exists_mul_ne_of_isSimpleGroup_of_not_prime hs
       (by rw [w183K3ShapeSN_card_PSL_3_2_1 hL31]; norm_num)⟩
   · have hs := CFSG.Blueprint.LieModel.isSimpleGroup_of_mem_classicalTags (by decide) hL32
-    exact ⟨hs, w183K3ShapeSN_nonab_of_simple_not_prime hs
+    exact ⟨hs, Quasithin.exists_mul_ne_of_isSimpleGroup_of_not_prime hs
       (by rw [w183K3ShapeSN_card_PSL_3_2_2 hL32]; norm_num)⟩
   · have hs := CFSG.Blueprint.LieModel.isSimpleGroup_of_mem_classicalTags (by decide) hSp4
-    exact ⟨hs, w183K3ShapeSN_nonab_of_simple_not_prime hs
+    exact ⟨hs, Quasithin.exists_mul_ne_of_isSimpleGroup_of_not_prime hs
       (by rw [w183K3ShapeSN_card_PSp_2_2_2 hO hSp4]; norm_num)⟩
   · exact ⟨CFSG.Quasithin.H13.InspA312.isSimpleGroup_of_isPSL hF,
       CFSG.Quasithin.H13.InspA312.exists_noncomm_of_isPSL hF⟩
@@ -158,8 +119,8 @@ theorem kshape_simple_nonab (hO : LieOrderFormulasInput) {X : Type} [Group X]
         CFSG.Quasithin.H13.InspA312.exists_noncomm_of_isPSU
           (hU3p.statedClassicalModel (by decide))⟩
   · have hs := CFSG.Blueprint.LieModel.isSimpleGroup_of_mem_classicalTags (by decide) hSp
-    exact ⟨hs, w183K3ShapeSN_nonab_of_simple_not_prime hs
-      (w183K3ShapeSN_not_prime_of_PSp hO hp hne hSp)⟩
+    exact ⟨hs, Quasithin.exists_mul_ne_of_isSimpleGroup_of_not_prime hs
+      (w183b5_not_prime_card_PSp_two hO hp hne hSp)⟩
 
 omit [Finite G] in
 theorem kshape_three_dvd (hO : LieOrderFormulasInput) {K L : Subgroup G}
@@ -174,11 +135,11 @@ theorem kshape_three_dvd (hO : LieOrderFormulasInput) {K L : Subgroup G}
   unfold KShapeList at hP
   rcases hP with hL2 | hU3 | hAlt | hL31 | hL32 | hSp4 | ⟨p, e', hp, hne, hgt, hF⟩ |
     ⟨p, hp, hne, hInner⟩ | ⟨p, hp, hne, hSp⟩
-  · rw [w183K3ShapeSN_card_psl_2_2_2 hL2]
+  · rw [wcgapsl_card_of_isL2 hL2]
     norm_num
-  · rw [w183K3ShapeSN_card_psu_3_2_2 hU3]
+  · rw [w183_card_isU3_two hU3]
     norm_num
-  · rw [w183K3ShapeSN_card_alt6 hAlt]
+  · rw [UniquenessCase.PartTwo.s16t3_card_of_isAlt_six hAlt]
     norm_num
   · rw [w183K3ShapeSN_card_PSL_3_2_1 hL31]
     norm_num

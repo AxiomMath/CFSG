@@ -5,15 +5,11 @@ public import Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 public import Mathlib.Order.BourbakiWitt
 public import Mathlib.Order.ConditionallyCompleteLattice.Basic
 public import Mathlib.Tactic.Bound.Init
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
 namespace CFSG.OddStandard.SmallF3.HarrisU33.Outside
-
-private theorem sup_closure_insert {G : Type*} [Group G] (K : Subgroup G) (a : G) (t : Set G) :
-    K ⊔ Subgroup.closure (insert a t) = (K ⊔ Subgroup.closure t) ⊔ Subgroup.zpowers a := by
-  rw [Set.insert_eq, Subgroup.closure_union, Subgroup.zpowers_eq_closure a,
-    sup_comm (Subgroup.closure {a}) (Subgroup.closure t), ← sup_assoc]
 
 theorem gh23_sup_zpowers_dc {G : Type*} [Group G] (K : Subgroup G) {π κ : G} (hπ : π ∈ K)
     (hκ : κ ∈ K) (ρ : G) :

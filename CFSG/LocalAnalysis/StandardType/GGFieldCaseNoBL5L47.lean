@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGFieldCase
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -307,7 +309,7 @@ theorem mem_of_quadratic_of_pow_mem [Finite G] {p n : ℕ} [Fact p.Prime]
   have hB₁U₁ : B₁ ≤ U₁ := fun b hb => ((hB₁ b).mp hb).1
   have hCN : C ≤ Subgroup.normalizer (B₁ : Set G) := Subgroup.centralizer_le_normalizer _
   have hRU : R ≤ Subgroup.normalizer (U : Set G) :=
-    le_normalizer_of_maxPSubgroup (hRM.trans (ggNormalizer_le_normalizer_centralizer B₁)) hRp
+    le_normalizer_of_maxPSubgroup (hRM.trans (normalizer_le_centralizer_normalizer B₁)) hRp
       hUR hUC hUmax
   have hRC : R ⊓ C = U := hUmax _ inf_le_right (hRp.to_le inf_le_left) (le_inf hUR hUC)
   have haN : a ∈ Subgroup.normalizer (U₁ : Set G) := hNU (hRU haR)
@@ -374,7 +376,7 @@ theorem mem_of_quadratic_of_pow_mem [Finite G] {p n : ℕ} [Fact p.Prime]
     refine hOp _ (fun g hg => hg.1) hCS ⟨fun g hg m => ?_⟩ (fun g hg => ⟨1, ?_⟩)
     · rw [Subgroup.mem_subgroupOf] at hg ⊢
       obtain ⟨c, hcC, hcm⟩ := exists_mul_mem_normalizer_of_maxPSubgroup
-        (ggNormalizer_le_normalizer_centralizer B₁ m.2) hUp hUC hUmax
+        (normalizer_le_centralizer_normalizer B₁ m.2) hUp hUC hUmax
       have hm'B : c * (m : G) ∈ Subgroup.normalizer (B₁ : Set G) :=
         Subgroup.mul_mem _ (hCN hcC) m.2
       have hm'W : c * (m : G) ∈ Subgroup.normalizer (W₀ : Set G) :=
@@ -453,7 +455,7 @@ theorem mem_of_quadratic [Finite G] {p s : ℕ} [Fact p.Prime] (hs : 2 ≤ s)
   have hNU : Subgroup.normalizer (U : Set G) ≤ Subgroup.normalizer (U₁ : Set G) :=
     normalizer_le_normalizer_of_forall_eq hJU
   have hRU : R ≤ Subgroup.normalizer (U : Set G) :=
-    le_normalizer_of_maxPSubgroup (hRM.trans (ggNormalizer_le_normalizer_centralizer B₁)) hRp
+    le_normalizer_of_maxPSubgroup (hRM.trans (normalizer_le_centralizer_normalizer B₁)) hRp
       hUR hUC hUmax
   have hRC : R ⊓ Subgroup.centralizer (B₁ : Set G) = U :=
     hUmax _ inf_le_right (hRp.to_le inf_le_left) (le_inf hUR hUC)

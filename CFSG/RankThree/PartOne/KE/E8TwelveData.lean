@@ -8,6 +8,9 @@ public import CFSG.RankThree.PartOne.KE.E8D4Family
 public import CFSG.RankThree.PartOne.KE.E8TwoA2Family
 public import CFSG.RankThree.PartOne.KE.FiniteFieldAlgClosure
 public import CFSG.RankThree.PartOne.KE.E8FiveData
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public noncomputable section
 
@@ -153,7 +156,7 @@ theorem e8_twelve_perx (hD4 : D4TrialityLayer Tag.E8) (K : Type) [Field K] [Fini
       rw [this, one_mul, mul_one]
     obtain ⟨ψ, hψinj, hψ, -, -, -, -, hψV⟩ := e8_perx_core Fr hFr n g0 hg0C hg0 hperf hp hordW hx c
       hbh' hh rfl (fun α hα => hα.1)
-      (fun α hα => ⟨IsRoot.neg hα.1, by rw [rootChar_neg', hα.2, inv_one]⟩) hfam
+      (fun α hα => ⟨IsRoot.neg hα.1, by rw [ClassicalInvolution.G2D4Models.rootChar_neg_inv, hα.2, inv_one]⟩) hfam
     refine ⟨ψ, hψinj, hψ, fun V hVn hVs v hv => subtorusSigma_le_twistedTorusOf _ _ _
       (hψV V hVn hVs v hv), fun b' hb' hα => ?_⟩
     exfalso
@@ -267,7 +270,7 @@ theorem e8_twelve_main (hD4 : D4TrialityLayer Tag.E8) (K : Type) [Field K] [Fini
     e8T12_ordProj hp hp3 hpq hord12
   obtain ⟨g0, hg0C, hg0, hperf, hconj⟩ := sigma_untwisted_sylow .E8 1
     (Or.inr (Or.inr ⟨rfl, rfl⟩)) K hf hK L hp hp3 n hnC Z0 hZ0le hN hZ0card hord
-  have hodd : Odd (Nat.card K ^ 4 - Nat.card K ^ 2 + 1) := e8T12_odd _
+  have hodd : Odd (Nat.card K ^ 4 - Nat.card K ^ 2 + 1) := odd_pow_four_sub_sq_add_one _
   have hsolv : ∀ x : adjointGroup .E8 K, orderOf x = p →
       ∀ V : Subgroup (Subgroup.centralizer ({x} : Set (adjointGroup .E8 K))), V.Normal →
         Group.IsSolvable V → Odd (Nat.card V) := by
@@ -302,7 +305,7 @@ theorem e8_twelve_main (hD4 : D4TrialityLayer Tag.E8) (K : Type) [Field K] [Fini
   have hC : Subgroup.center (adjointGroup .E8 K) = ⊥ := center_adjointGroup_eq_bot
   have hIntinj : Function.Injective
       (MulAut.conj : adjointGroup .E8 K →* MulAut (adjointGroup .E8 K)) :=
-    conj_injective_of_center_eq_bot hC
+    conj_injective_of_center_bot hC
   set A₀ : Subgroup (adjointGroup .E8 K) :=
     A.comap (MulAut.conj : adjointGroup .E8 K →* MulAut (adjointGroup .E8 K)) with hA₀
   have hA₀map : A₀.map (MulAut.conj : adjointGroup .E8 K →* MulAut (adjointGroup .E8 K)) = A := by
@@ -334,7 +337,7 @@ theorem e8_twelve_main (hD4 : D4TrialityLayer Tag.E8) (K : Type) [Field K] [Fini
   let χ : A₀ →* Lˣ :=
     { toFun := fun q => rootChar (β q) α₀
       map_one' := by rw [hβone]; exact CTTorus.rootChar_one α₀
-      map_mul' := fun q q' => by rw [hβmul, CTTorus.rootChar_mul] }
+      map_mul' := fun q q' => by rw [hβmul, ClassicalInvolution.ModelFacts.Levi.rootChar_mul] }
   have hpow : ∀ a ∈ A, a ^ p = 1 := fun a ha =>
     elemPow_eq_one_of_isElementaryAbelian (p := p) (A := A) a ha
   have hχp : ∀ q : A₀, χ q ^ p = 1 := fun q => by
@@ -346,7 +349,7 @@ theorem e8_twelve_main (hD4 : D4TrialityLayer Tag.E8) (K : Type) [Field K] [Fini
     have h2 : (q : adjointGroup .E8 K) ^ p = 1 := hIntinj (h1.trans (map_one _).symm)
     have h3 : q ^ p = 1 := Subtype.ext h2
     rw [h3, map_one]
-  obtain ⟨q, hq1, hqχ⟩ := exists_ne_one_ker_of_card_sq hp hA₀card χ hχp
+  obtain ⟨q, hq1, hqχ⟩ := exists_ne_one_ker hp hA₀card χ hχp
   set x : adjointGroup .E8 K := (q : adjointGroup .E8 K) with hxdef
   have hx1 : x ≠ 1 := fun h => hq1 (Subtype.ext h)
   have hxp : x ^ p = 1 := by

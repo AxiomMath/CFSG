@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.CentralInvolutionHullRecognition
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.TIInductionBase
 public import CFSG.Quasithin.Background.GoldschmidtShultStatements
+import CFSG.Shared.Open.FusionDefs_4
 
 public section
 

@@ -47,7 +47,7 @@ theorem exists_chiefRep {X : Type} [Group X] [Finite X] {p : ℕ} [Fact p.Prime]
     dsimp only [q]
     rw [dite_eq_left hy]
   have hFnt : Nontrivial F := by
-    obtain ⟨m, hmM, hmN⟩ := IsConcreteLE.exists_of_lt hNM
+    obtain ⟨m, hmM, hmN⟩ := exists_mem_notMem_of_lt hNM
     refine ⟨0, Additive.ofMul ((⟨m, hmM⟩ : M) : M ⧸ N.subgroupOf M), ?_⟩
     intro hzero
     have hzero' : Additive.ofMul ((⟨m, hmM⟩ : M) : M ⧸ N.subgroupOf M) = 0 := hzero.symm

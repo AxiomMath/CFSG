@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC56Diag
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Shared.Mathlib.Algebra.BigOperators.Group.Finset.Basic_3
 
 public section
 
@@ -12,13 +14,6 @@ open scoped Matrix MatrixGroups
 namespace OmegaEig
 
 variable {K : Type} [Field K] [Fintype K] [DecidableEq K] [CharP K 2]
-
-private theorem sum_range_succ_of_periodic {M : Type*} [AddCommGroup M] (g : ℕ → M) (p : ℕ)
-    (h : g p = g 0) : ∑ j ∈ Finset.range p, g (j + 1) = ∑ j ∈ Finset.range p, g j := by
-  have h1 := Finset.sum_range_succ g p
-  have h2 := Finset.sum_range_succ' g p
-  rw [h] at h1
-  exact add_right_cancel (h2.symm.trans h1)
 
 omit [Fintype K] [DecidableEq K] [CharP K 2] in
 theorem pol_mulVec_of_similitude {A : Matrix OmI OmI K} {c : K}
@@ -65,7 +60,7 @@ theorem eigen_decomp (A : GL OmI K) (hA : A ^ (Fintype.card K - 1) = 1)
       rw [Matrix.mulVec_smul, Matrix.mulVec_mulVec, ← pow_succ', smul_smul, hcoef]
     · rw [← Finset.smul_sum, ← Finset.smul_sum]
       exact congrArg (fun x => (ν : K) • x)
-        (sum_range_succ_of_periodic (fun k => (((ν⁻¹ : Kˣ) : K) ^ k) •
+        (LieType.SeitzGeneration.HeisP.sum_range_shift (fun k => (((ν⁻¹ : Kˣ) : K) ^ k) •
           (((A : Matrix OmI OmI K) ^ k) *ᵥ v)) (Fintype.card K - 1) hg)
   · intro ν
     have hpow : ∀ j, ((A : Matrix OmI OmI K) ^ j) *ᵥ v ∈ R := by

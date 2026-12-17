@@ -2,6 +2,7 @@ module
 
 public import Certificates.Certificate188002
 public import CFSG.Permutation.UnitaryThreeRecognition.ModelTransport
+import Certificates.Kernel.SchreierFam.C188002G
 
 public section
 
@@ -105,19 +106,19 @@ theorem mem_isotropicSet_of_iso {v : Fin 3 → GF64} (hv : v ≠ 0)
   exact ⟨v, hv, rfl, hpair⟩
 
 noncomputable def ptsPt (j : Fin 513) : IsoPoint J64 :=
-  ⟨Projectivization.mk GF64 (ptsV j) (normalizedV_ne_zero (Certificates.certificate188002.points.1 j).1),
-    mem_isotropicSet_of_iso (normalizedV_ne_zero (Certificates.certificate188002.points.1 j).1) (Certificates.certificate188002.points.1 j).2⟩
+  ⟨Projectivization.mk GF64 (ptsV j) (normalizedV_ne_zero (CertificateChecks.KernelSchreierFam.U38.points.1 j).1),
+    mem_isotropicSet_of_iso (normalizedV_ne_zero (CertificateChecks.KernelSchreierFam.U38.points.1 j).1) (CertificateChecks.KernelSchreierFam.U38.points.1 j).2⟩
 
 theorem ptsPt_injective : Function.Injective ptsPt := by
   intro i j hij
-  have hmk : Projectivization.mk GF64 (ptsV i) (normalizedV_ne_zero (Certificates.certificate188002.points.1 i).1) =
-      Projectivization.mk GF64 (ptsV j) (normalizedV_ne_zero (Certificates.certificate188002.points.1 j).1) :=
+  have hmk : Projectivization.mk GF64 (ptsV i) (normalizedV_ne_zero (CertificateChecks.KernelSchreierFam.U38.points.1 i).1) =
+      Projectivization.mk GF64 (ptsV j) (normalizedV_ne_zero (CertificateChecks.KernelSchreierFam.U38.points.1 j).1) :=
     congrArg Subtype.val hij
   obtain ⟨c, hc⟩ := (Projectivization.mk_eq_mk_iff' _ _ _ _ _).1 hmk
-  have hc1 : c = 1 := normalizedV_smul_eq_one (Certificates.certificate188002.points.1 j).1 (Certificates.certificate188002.points.1 i).1 hc
+  have hc1 : c = 1 := normalizedV_smul_eq_one (CertificateChecks.KernelSchreierFam.U38.points.1 j).1 (CertificateChecks.KernelSchreierFam.U38.points.1 i).1 hc
   rw [hc1, one_smul] at hc
-  have hi := Certificates.certificate188002.points.2.1 i
-  have hj := Certificates.certificate188002.points.2.1 j
+  have hi := CertificateChecks.KernelSchreierFam.U38.points.2.1 i
+  have hj := CertificateChecks.KernelSchreierFam.U38.points.2.1 j
   rw [hc] at hj
   exact Fin.ext (hi.symm.trans hj)
 
@@ -129,7 +130,7 @@ theorem ptsPt_surjective : Function.Surjective ptsPt := by
     simp only [J64_conj] at hiso
     exact hiso
   obtain ⟨s, -, hsv⟩ := normV3_eq_smul (v 0) (v 1) (v 2) (ne_zero_coord_of_ne_zero hv)
-  have hP3 := Certificates.certificate188002.points.2.2 (v 0) (v 1) (v 2) (ne_zero_coord_of_ne_zero hv) hiso'
+  have hP3 := CertificateChecks.KernelSchreierFam.U38.points.2.2 (v 0) (v 1) (v 2) (ne_zero_coord_of_ne_zero hv) hiso'
   refine ⟨ptIdx idxTable[vcode (normV3 (v 0) (v 1) (v 2))]!, ?_⟩
   have hsv' : s • v = ptsV (ptIdx idxTable[vcode (normV3 (v 0) (v 1) (v 2))]!) := by
     rw [hP3, hsv, vec3_eq_cons v]
@@ -141,7 +142,7 @@ noncomputable def ptsE : IsoPoint J64 ≃ Fin 513 := by
 theorem ptsE_symm_coe (j : Fin 513) :
     ∃ hv : ptsV j ≠ 0,
       ((ptsE.symm j : IsoPoint J64) : ℙ GF64 (Fin 3 → GF64)) = Projectivization.mk GF64 (ptsV j) hv := by
-  exact ⟨normalizedV_ne_zero (Certificates.certificate188002.points.1 j).1, rfl⟩
+  exact ⟨normalizedV_ne_zero (CertificateChecks.KernelSchreierFam.U38.points.1 j).1, rfl⟩
 
 end Field
 

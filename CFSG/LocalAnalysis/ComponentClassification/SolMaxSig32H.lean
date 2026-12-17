@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig32G
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -36,32 +39,6 @@ theorem commutator_le_of_le_coreActionKernel {M Y : Subgroup X}
   have h3 : m⁻¹⁻¹ * g⁻¹⁻¹ * m⁻¹ * g⁻¹ = m * g * m⁻¹ * g⁻¹ := by group
   rwa [h3] at h2
 
-theorem centralizer_ne_top_of_ne_one [IsSimpleGroup X] (hnab : ∃ a b : X, a * b ≠ b * a) {e : X}
-    (he1 : e ≠ 1) : centralizer ({e} : Set X) ≠ ⊤ := by
-  intro h
-  have hec : e ∈ center X := by
-    rw [mem_center_iff]
-    intro g
-    have hg : g ∈ centralizer ({e} : Set X) := h ▸ mem_top g
-    exact mem_centralizer_singleton_iff.mp hg
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center X) with h' | h'
-  · rw [h', mem_bot] at hec
-    exact he1 hec
-  · obtain ⟨a, b, hab⟩ := hnab
-    apply hab
-    have ha : a ∈ center X := h' ▸ mem_top a
-    exact (mem_center_iff.mp ha b).symm
-
-theorem eq_one_or_eq_of_mem_zpowers {f g : X} (hf2 : f * f = 1) (hg : g ∈ zpowers f) :
-    g = 1 ∨ g = f := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hg
-  have hf2' : f ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hf2
-  rcases Int.even_or_odd k with ⟨j, hj⟩ | ⟨j, hj⟩
-  · left
-    rw [hj, ← two_mul, zpow_mul, hf2', one_zpow]
-  · right
-    rw [hj, zpow_add, zpow_mul, hf2', one_zpow, one_mul, zpow_one]
-
 theorem core_inf_centralizer_le_of_large (hbal : Sol78.BalanceTwoComponentInput)
     (hPump : Sol78.AlternatingPumpUpInput) (hN1 : TwoGroupAltCoverExclusion) [Finite X]
     [IsSimpleGroup X] (hnab : ∃ a b : X, a * b ≠ b * a)
@@ -71,9 +48,9 @@ theorem core_inf_centralizer_le_of_large (hbal : Sol78.BalanceTwoComponentInput)
     (hJ : SolAltLit.IsAltTwoComponent t J n)
     (θ : ↥J ⧸ pPrimeCore 2 ↥J ≃* alternatingGroup (Fin n)) (hn : 13 ≤ n) (hnodd : Odd n)
     {e f : X} (he : e ∈ J) (hf : f ∈ J) (he2 : e * e = 1) (hf2 : f * f = 1) (he1 : e ≠ 1)
-    (hf1 : f ≠ 1) (hef : e * f = f * e) (hse : (coreImage θ he).support.card ≤ 4)
-    (hsf : (coreImage θ hf).support.card ≤ 4)
-    (hdisj : Disjoint (coreImage θ he).support (coreImage θ hf).support) :
+    (hf1 : f ≠ 1) (hef : e * f = f * e) (hse : (coreImage θ he).supportFinset.card ≤ 4)
+    (hsf : (coreImage θ hf).supportFinset.card ≤ 4)
+    (hdisj : Disjoint (coreImage θ he).supportFinset (coreImage θ hf).supportFinset) :
     (pPrimeCore 2 (centralizer ({f} : Set X))).map (centralizer ({f} : Set X)).subtype ⊓
         centralizer ({e} : Set X) ≤
       (pPrimeCore 2 (centralizer ({e} : Set X))).map (centralizer ({e} : Set X)).subtype := by
@@ -88,22 +65,22 @@ theorem core_inf_centralizer_le_of_large (hbal : Sol78.BalanceTwoComponentInput)
   have hte : t ∈ Ce := by
     rw [hCedef, mem_centralizer_singleton_iff]
     exact (mem_centralizer_singleton_iff.mp (hJC he)).symm
-  have hCene : Ce ≠ ⊤ := centralizer_ne_top_of_ne_one hnab he1
-  have hK : SectionRank.IsKGroupCat ↥Ce := UnbalancedCorr.isKGroupCat_of_ne_top hKP hCene
+  have hCene : Ce ≠ ⊤ := centralizer_ne_top hnab he1
+  have hK : SectionRank.IsKGroupCat ↥Ce := EvenSporadicStandard.HSStd.Zassenhaus.isKGroupCat_of_kProper_aux hKP hCene
   by_contra hX₀
   have he2' : e ^ 2 = 1 := by rw [sq]; exact he2
   have hf2' : f ^ 2 = 1 := by rw [sq]; exact hf2
   have hS : zpowers f ≠ ⊥ := fun h => hf1 (zpowers_eq_bot.mp h)
   have hT : zpowers e ≠ ⊥ := fun h => he1 (zpowers_eq_bot.mp h)
   have hST : zpowers f ≤ centralizer ((zpowers e : Subgroup X) : Set X) := by
-    rw [centralizer_zpowers_eq', zpowers_le, mem_centralizer_singleton_iff]
+    rw [centralizer_zpowers', zpowers_le, mem_centralizer_singleton_iff]
     exact hef.symm
   obtain ⟨-, hbc, hd⟩ := hbal X (zpowers f) (zpowers e) hS hT
     (IsElementaryAbelian.zpowers_of_pow_eq_one hf2')
     (IsElementaryAbelian.zpowers_of_pow_eq_one he2')
     hST
-  have hCe' : centralizer ((zpowers e : Subgroup X) : Set X) = Ce := centralizer_zpowers_eq' e
-  have hCf' : centralizer ((zpowers f : Subgroup X) : Set X) = Cf := centralizer_zpowers_eq' f
+  have hCe' : centralizer ((zpowers e : Subgroup X) : Set X) = Ce := centralizer_zpowers' e
+  have hCf' : centralizer ((zpowers f : Subgroup X) : Set X) = Cf := centralizer_zpowers' f
   rw [hCe', hCf'] at hbc hd
   obtain ⟨M, ⟨hMCe, hMpc⟩, hMX⟩ := hd hX₀
   obtain ⟨hX₀N, hc⟩ := hbc M ⟨hMCe, hMpc⟩
@@ -111,7 +88,7 @@ theorem core_inf_centralizer_le_of_large (hbal : Sol78.BalanceTwoComponentInput)
   have hfM : f ∈ normalizer (M : Set X) := by
     obtain ⟨⟨g, hg⟩, hg1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).mp hfN'
     obtain ⟨hgf, hgN⟩ := mem_inf.mp hg
-    rcases eq_one_or_eq_of_mem_zpowers hf2 hgf with h | h
+    rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self hf2 hgf with h | h
     · exact absurd (Subtype.ext h) hg1
     · exact h ▸ hgN
   have hOMCe : (pPrimeCore 2 ↥M).map M.subtype ≤ Oe := pPrimeCore_le_of_isPComponent hMCe hMpc
@@ -133,9 +110,9 @@ theorem core_inf_centralizer_le_of_large (hbal : Sol78.BalanceTwoComponentInput)
         θ ((⟨e, he⟩ : ↥J) : ↥J ⧸ pPrimeCore 2 ↥J) = 1 := by
       rw [← map_mul, ← QuotientGroup.mk_mul, h1, QuotientGroup.mk_one, map_one]
     exact congrArg Subtype.val h2
-  have hev : 2 ∣ (coreImage θ he).support.card :=
-    Perm.two_dvd_card_support (by rw [sq]; exact hθe2)
-  set k := n - (coreImage θ he).support.card with hkdef
+  have hev : 2 ∣ (coreImage θ he).supportFinset.card :=
+    Perm.two_dvd_card_supportFinset (by rw [sq]; exact hθe2)
+  set k := n - (coreImage θ he).supportFinset.card with hkdef
   have hk9 : 9 ≤ k := by omega
   have hkodd : Odd k := by
     obtain ⟨a, ha⟩ := hnodd
@@ -150,7 +127,7 @@ theorem core_inf_centralizer_le_of_large (hbal : Sol78.BalanceTwoComponentInput)
     intro x hx
     rw [Finset.mem_compl]
     exact Finset.disjoint_right.mp hdisj hx
-  have hcardβ : Fintype.card ↥((coreImage θ he).supportᶜ : Finset (Fin n)) = k := by
+  have hcardβ : Fintype.card ↥((coreImage θ he).supportFinsetᶜ : Finset (Fin n)) = k := by
     rw [Fintype.card_coe, Finset.card_compl, Fintype.card_fin]
   let eJe : ↥Je ⧸ pPrimeCore 2 ↥Je ≃* alternatingGroup (Fin k) :=
     χ.trans (Fintype.equivFinOfCardEq hcardβ).altCongrHom
@@ -213,20 +190,20 @@ theorem core_inf_centralizer_le_of_large (hbal : Sol78.BalanceTwoComponentInput)
     have hMCe' : M ≤ centralizer ((zpowers e : Subgroup X) : Set X) := by rw [hCe']; exact hMCe
     have hMpc' : IsPComponent 2 (M.subgroupOf (centralizer ((zpowers e : Subgroup X) : Set X))) :=
       by rw [hCe']; exact hMpc
-    exact hN1 X hnab hKP hunb hnU (zpowers e) r M hT (isPGroup_zpowers_of_mul_self he2) hr
+    exact hN1 X hnab hKP hunb hnU (zpowers e) r M hT (isPGroup_two_zpowers_of_mul_self he2) hr
       (by omega) hMCe' hMpc' ⟨eMZ⟩
   let θM : ↥M ⧸ pPrimeCore 2 ↥M ≃* alternatingGroup (Fin r) :=
     (QuotientGroup.quotientMulEquivOfEq hZM).symm.trans eMZ
   obtain ⟨ρ, hρ⟩ := exists_isPermAction (M := M) (by omega) (by omega) θM
   have hρf : ρ ⟨f, hJeN hfJe⟩ ≠ 1 := fun h => hfK (hρ.mem_coreActionKernel _ h)
   have hJeperf : ⁅Je, Je⁆ = Je :=
-    UnbalancedCorr.commutator_eq_of_isPComponent (le_inf (hJeJ.trans hJC) hJeCe) hJepc
+    GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn (le_inf (hJeJ.trans hJC) hJeCe) hJepc
   have hsupp := card_support_action_le (by omega) hkr (by omega) θM hρ hJeN
     (primeResidual_eq_top_of_isPComponent (le_inf (hJeJ.trans hJC) hJeCe) hJepc) hJeperf
     hcardβ χ hfJe hρf hcase
-  have hσ4 : (ρ ⟨f, hfM⟩).support.card ≤ 4 := by
+  have hσ4 : (ρ ⟨f, hfM⟩).supportFinset.card ≤ 4 := by
     have h1 := hχ ⟨f, hfJe⟩ hf
-    have h2 : (ρ ⟨f, hfM⟩).support.card = (ρ ⟨f, hJeN hfJe⟩).support.card := rfl
+    have h2 : (ρ ⟨f, hfM⟩).supportFinset.card = (ρ ⟨f, hJeN hfJe⟩).supportFinset.card := rfl
     rw [h2, hsupp, ← card_support_ofSubtype, h1]
     exact hsf
   have hX₀Ce : Of ⊓ Ce ≤ Ce := inf_le_right

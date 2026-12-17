@@ -4,6 +4,7 @@ public import CFSG.GroupTheory.ChiefSectionPGroup
 public import CFSG.GroupTheory.CommutingProductFixedSubgroup
 public import CFSG.Quasithin.Recognition.Stroth.Str86CaseIIaEquality
 public import CFSG.Quasithin.Recognition.Stroth.Str86CaseIIaTwoFilt
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -124,7 +125,7 @@ theorem str86_caseIIa_two_u1_not_le
     simpa using this
   let C : Subgroup G := ⁅U_N, Q2 L1 L2 S⁆
   have hH_comm_norm : H ≤ Subgroup.normalizer (C : Set G) :=
-    CFSG.GroupTheory.FT63ChII.le_normalizer_commutator
+    le_normalizer_commutator_of_le_normalizer₂
       (str86UN_normalizes (N := N) (L2 := L2) (S := S)) hQ2H
   have hP_le_comm : P ≤ C := by
     rw [Subgroup.commutator_le]
@@ -139,7 +140,7 @@ theorem str86_caseIIa_two_u1_not_le
     have hq1H : q1 ∈ H := (le_sup_right : S ≤ H) (hQ1S hq1)
     have hq2comm : ⁅n, q2⁆ ∈ C :=
       Subgroup.commutator_mem_commutator hnU hq2
-    rw [← hq12, CFSG.commutator_mul_right, hcomm1, one_mul]
+    rw [← hq12, commutatorElement_mul_right_eq_mul_conj, hcomm1, one_mul]
     exact (Subgroup.mem_normalizer_iff.mp (hH_comm_norm hq1H) _).mp hq2comm
   have hU₁_le_comm : U₁ ≤ C :=
     conjClosure_le fun h hh z hz =>
@@ -340,7 +341,7 @@ theorem str86_two_weights_section {S N p P U₁ U₂ U : Subgroup G} {Kb : Subgr
           _ ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) hk
       nlinarith
     exact hq2 hrelP.symm
-  obtain ⟨-, x₀, hx₀P, hx₀p⟩ := IsConcreteLE.lt_iff_le_and_exists.mp hp_lt_P
+  obtain ⟨-, x₀, hx₀P, hx₀p⟩ := lt_iff_le_and_exists_mem_notMem.mp hp_lt_P
   have hx₀1 : Φ (Additive.ofMul ⟨x₀, hPN hx₀P⟩) 1 ≠ 0 := by
     intro h1
     apply hx₀p
@@ -368,7 +369,7 @@ theorem str86_two_weights_section {S N p P U₁ U₂ U : Subgroup G} {Kb : Subgr
         rw [hux_comm]
         group
       have hy_eq : ⁅(d : G), y⁆ = ⁅(d : G), u⁆ * ⁅(d : G), x⁆ := by
-        rw [← hux, CFSG.commutator_mul_right]
+        rw [← hux, commutatorElement_mul_right_eq_mul_conj]
         calc ⁅(d : G), u⁆ * u * ⁅(d : G), x⁆ * u⁻¹ =
             ⁅(d : G), u⁆ * (u * ⁅(d : G), x⁆ * u⁻¹) := by group
           _ = ⁅(d : G), u⁆ * ⁅(d : G), x⁆ := by rw [hcomm_ux]
@@ -396,7 +397,7 @@ theorem str86_two_weights_section {S N p P U₁ U₂ U : Subgroup G} {Kb : Subgr
         rw [hux_comm]
         group
       have hy_eq : ⁅(d : G), y⁆ = ⁅(d : G), u⁆ * ⁅(d : G), x⁆ := by
-        rw [← hux, CFSG.commutator_mul_right]
+        rw [← hux, commutatorElement_mul_right_eq_mul_conj]
         calc ⁅(d : G), u⁆ * u * ⁅(d : G), x⁆ * u⁻¹ =
             ⁅(d : G), u⁆ * (u * ⁅(d : G), x⁆ * u⁻¹) := by group
           _ = ⁅(d : G), u⁆ * ⁅(d : G), x⁆ := by rw [hcomm_ux]
@@ -520,7 +521,7 @@ theorem str86_two_weights_section {S N p P U₁ U₂ U : Subgroup G} {Kb : Subgr
         rw [hnu_comm]
         group
       have hy_eq : ⁅(d : G), y⁆ = ⁅(d : G), (n : G)⁆ * ⁅(d : G), u⁆ := by
-        rw [← hnu, CFSG.commutator_mul_right]
+        rw [← hnu, commutatorElement_mul_right_eq_mul_conj]
         calc ⁅(d : G), (n : G)⁆ * n * ⁅(d : G), u⁆ * n⁻¹ =
             ⁅(d : G), (n : G)⁆ * (n * ⁅(d : G), u⁆ * n⁻¹) := by group
           _ = ⁅(d : G), (n : G)⁆ * ⁅(d : G), u⁆ := by rw [hcomm_nu]
@@ -547,7 +548,7 @@ theorem str86_two_weights_section {S N p P U₁ U₂ U : Subgroup G} {Kb : Subgr
         rw [hnu_comm]
         group
       have hy_eq : ⁅(d : G), y⁆ = ⁅(d : G), (n : G)⁆ * ⁅(d : G), u⁆ := by
-        rw [← hnu, CFSG.commutator_mul_right]
+        rw [← hnu, commutatorElement_mul_right_eq_mul_conj]
         calc ⁅(d : G), (n : G)⁆ * n * ⁅(d : G), u⁆ * n⁻¹ =
             ⁅(d : G), (n : G)⁆ * (n * ⁅(d : G), u⁆ * n⁻¹) := by group
           _ = ⁅(d : G), (n : G)⁆ * ⁅(d : G), u⁆ := by rw [hcomm_nu]
@@ -572,7 +573,7 @@ theorem str86_two_weights_section {S N p P U₁ U₂ U : Subgroup G} {Kb : Subgr
       exact U₁.mul_mem (Subgroup.mem_inf.mp hnW).2 hu
   obtain ⟨c₀, hc₀⟩ : ∃ c : K, c ∉ W₀ := by
     have hlt : W₀ < ⊤ := lt_of_le_of_ne le_top hW₀_ne_top
-    obtain ⟨-, c, -, hc⟩ := IsConcreteLE.lt_iff_le_and_exists.mp hlt
+    obtain ⟨-, c, -, hc⟩ := lt_iff_le_and_exists_mem_notMem.mp hlt
     exact ⟨c, hc⟩
   have hχ3triv : ∀ d : ↥Kb,
       ((∀ y ∈ N ⊔ U₁, ⁅(d : G), y⁆ ∈ U₁) ↔ (χ₃ d : K) = 1) := by

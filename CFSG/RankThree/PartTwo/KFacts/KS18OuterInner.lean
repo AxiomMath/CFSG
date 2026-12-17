@@ -11,12 +11,6 @@ open CFSG.LocalAnalysis.ComponentInitial.LinearFlag (projectiveSL)
 
 variable {Y : Type} [Group Y]
 
-theorem card_eq_card_map_mul_card_inf_ker {H : Type*} [Group H] (f : Y →* H) (A : Subgroup Y) :
-    Nat.card A = Nat.card (A.map f) * Nat.card ↥(A ⊓ f.ker) := by
-  have h := Subgroup.relIndex_mul_card f.ker A
-  rw [Subgroup.relIndex_ker, inf_comm] at h
-  exact h.symm
-
 section Action
 
 variable (L : Subgroup Y) [L.Normal] {P : Type} [Group P] (ψ : L ⧸ Subgroup.center L ≃* P)
@@ -52,7 +46,7 @@ theorem inf_ker_actOn (hL : commutator L = ⊤) (E : Subgroup Y) :
 theorem card_map_actOn_mul (hL : commutator L = ⊤) (E : Subgroup Y) :
     Nat.card (E.map (actOn L ψ)) * Nat.card ↥(E ⊓ Subgroup.centralizer (L : Set Y)) =
       Nat.card E := by
-  rw [card_eq_card_map_mul_card_inf_ker (actOn L ψ) E, inf_ker_actOn L ψ hL]
+  rw [ComponentClassification.GrSLit.GrS4.card_eq_card_map_mul_card_inf_ker' (actOn L ψ) E, inf_ker_actOn L ψ hL]
 
 end Action
 

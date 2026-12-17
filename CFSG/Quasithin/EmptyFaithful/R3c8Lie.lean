@@ -5,6 +5,7 @@ public import CFSG.Quasithin.EmptyFaithful.R3c6Psl
 public import CFSG.Quasithin.EmptyFaithful.R3c3Base
 public import CFSG.Quasithin.EmptyFaithful.S146yBorelBender
 public import CFSG.Quasithin.EmptyFaithful.S146yBorelL3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -72,7 +73,7 @@ theorem cent_projUnitriangular_three [Finite K] [CharP K 2] :
       rw [map_mul, map_mul, map_inv, h1]
       group
     have h3 : A * u * A⁻¹ = u :=
-      proj_injOn_unitriangular 3 (conj_mem_unitriangular hA hu) hu h2
+      proj_injOn_unitriangular 3 (H13.conj_mem_unitriangular_ch615 hA hu) hu h2
     calc A * u = (A * u * A⁻¹) * A := by group
       _ = u * A := by rw [h3]
   have h01 : (0 : Fin 3) < 1 := by decide
@@ -153,7 +154,7 @@ theorem sylowCent_of_one {Y : Type} [Group Y] [Finite Y] {S₀ : Subgroup Y}
     (h₀ : IsSylowTwoOf S₀ ⊤)
     (h : ∀ x : Y, (∀ s ∈ S₀, x * s = s * x) → x ∈ S₀) : SylowCent Y := by
   intro S hS x hx
-  obtain ⟨g, hg⟩ := exists_conj_of_isSylowTwoOf_top h₀ hS
+  obtain ⟨g, hg⟩ := H13.L32A.C.SkPf.exists_map_conj_eq h₀ hS
   have h1 : g⁻¹ * x * g ∈ S₀ := by
     apply h
     intro s hs
@@ -203,7 +204,7 @@ theorem center_eq_bot_of_simple {Y : Type} [Group Y] [Finite Y] (hs : IsSimpleGr
 theorem sylowCent_of_isBenderOf {n : ℕ} {Y : Type} [Group Y] [Finite Y]
     (hs : IsSimpleGroup Y) (h : E2.IsBenderOf n Y) : SylowCent Y := by
   intro S hS x hx
-  obtain ⟨Q, rfl⟩ := exists_sylow_of_isSylowTwoOf_top hS
+  obtain ⟨Q, rfl⟩ := QA24.exists_sylow_two_of_top hS
   have facts := benderBorelFactsHold Y (isBenderGroup_of_isBenderOf h) Q
   have hfix : ∀ q ∈ (Q : Subgroup Y), (MulAut.conj x) q = q := by
     intro q hq
@@ -278,7 +279,7 @@ theorem borelLift_of_pkg {L Q : Subgroup G} (hq : CFSG.IsQuasisimple ↥L)
   have hPL : Q ≤ L := hQ.1
   have hZP : ∀ z ∈ Subgroup.center ↥L, (z : G) ∈ Q := by
     intro z hz
-    have h1 : (z : G) ∈ centerOf L := SBc2.mem_centerOf_iff_center.mpr hz
+    have h1 : (z : G) ∈ centerOf L := C35Pf.mem_centerOf_iff.mpr hz
     rw [hZ] at h1
     exact QuasithinUnique.EscapingLocal.pCoreOf_le_of_isSylowTwoOf hQ h1
   have hchar : (Subgroup.center ↥L).Characteristic := inferInstance
@@ -308,7 +309,7 @@ theorem borelLift_of_pkg {L Q : Subgroup G} (hq : CFSG.IsQuasisimple ↥L)
       obtain ⟨p', hp', rfl⟩ := ht
       have hc : (⟨x, hx⟩ * p' * ⟨x, hx⟩⁻¹ * p'⁻¹ : ↥L) ∈ Z := by
         have := hcomm (p' : G) (Subgroup.mem_subgroupOf.mp hp')
-        exact SBc2.mem_centerOf_iff_center.mp this
+        exact C35Pf.mem_centerOf_iff.mp this
       have hπc : π (⟨x, hx⟩ * p' * ⟨x, hx⟩⁻¹ * p'⁻¹) = 1 := by
         rw [← MonoidHom.mem_ker, hker]
         exact hc
@@ -342,7 +343,7 @@ theorem borelLift_of_pkg {L Q : Subgroup G} (hq : CFSG.IsQuasisimple ↥L)
       obtain ⟨l, rfl⟩ := hsurj b
       have hl : l ∈ Subgroup.normalizer (P' : Set ↥L) := by rw [← hNcomap]; exact hb
       have hlN : (l : G) ∈ Subgroup.normalizer (Q : Set G) :=
-        (SBc2.mem_normalizer_subgroupOf_iff hPL l).mp hl
+        (kg7One_mem_normalizer_iff hPL l).mp hl
       have hlB : (l : G) ∈ L ⊓ Subgroup.normalizer (Q : Set G) := ⟨l.2, hlN⟩
       have hcomm := hvc _ hlB
       rw [hαl]
@@ -431,7 +432,7 @@ theorem borelPkg_of_family {L : Subgroup G}
         omega
       have h9 := nine_dvd_card_of_pRank_two hr
       have hcardL := Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center ↥L)
-      obtain ⟨a, ha⟩ := (R3c3.isPGroup_two_center hZ).exists_card_eq
+      obtain ⟨a, ha⟩ := (S153H.isPGroup_two_center_szn hZ).exists_card_eq
       rw [hcardL, h168, ha] at h9
       have hcop : Nat.Coprime 9 (2 ^ a) := Nat.Coprime.pow_right a (by norm_num)
       have : 9 ∣ 168 := hcop.dvd_of_dvd_mul_right h9

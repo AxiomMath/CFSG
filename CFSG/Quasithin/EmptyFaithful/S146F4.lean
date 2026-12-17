@@ -125,7 +125,7 @@ theorem stage14620_of_named_inputs
         have h1 : pCoreOf 2 K ≤ pCoreOf 2 (K ⊔ T) :=
           le_pCoreOf_of_le_normalizer 2 ((pCoreOf_le 2 K).trans le_sup_left) hKT
             (pCoreOf_isPGroup 2 K)
-        exact h1.trans (pCoreOf_two_le_of_isSylowTwoOf hsylK)
+        exact h1.trans (F53Push.pCoreOf_le_of_sylow hsylK)
       have hYH : oTwoUpper (solvGen T (K ⊔ T)) ⊔ pCoreOf 2 K ≤ K ⊔ T :=
         sup_le (hY.trans solvGen_le_right) (hQ.trans le_sup_right)
       have hYM : oTwoUpper (solvGen T (K ⊔ T)) ⊔ pCoreOf 2 K ≤ M :=

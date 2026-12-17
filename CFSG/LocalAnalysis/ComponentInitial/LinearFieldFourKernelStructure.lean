@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverRoots
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagOrder
 public import CFSG.LocalAnalysis.ComponentInitial.CentralCoverAbelian
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public noncomputable section
 
@@ -169,34 +171,27 @@ include hu in
 theorem map_conj_lift_wP (c : k) : η (u * lift η hη (wP c) * u⁻¹) = wP (ω * ω * c) := by
   rw [map_mul, map_mul, map_inv, map_lift, hu, hP_conj_wP]
 
-theorem conj_commutatorElement (x y : E) : u * ⁅x, y⁆ * u⁻¹ = ⁅u * x * u⁻¹, u * y * u⁻¹⁆ := by
-  simp only [commutatorElement_def]
-  group
-
-theorem conj_of_mem_center {z : E} (hz : z ∈ center E) : u * z * u⁻¹ = z := by
-  rw [mem_center_iff.mp hz u, mul_inv_cancel_right]
-
 include hker hu in
 theorem rootComm_conj (a b : k) :
     u * rootComm η hη a b * u⁻¹ = rootComm η hη (ω * a) (ω * b) := by
-  rw [rootComm, conj_commutatorElement]
+  rw [rootComm, conj_commutatorElement_eq]
   exact comm_eq η hker (by rw [map_conj_lift_xP η hη hω3 u hu, map_lift])
     (by rw [map_conj_lift_yP η hη hω3 u hu, map_lift])
 
 include hker hu in
 theorem wxComm_conj (c a : k) : wxComm η hη (ω * ω * c) (ω * a) = wxComm η hη c a := by
-  have h := conj_commutatorElement u (lift η hη (wP c)) (lift η hη (xP a))
+  have h := conj_commutatorElement_eq u (lift η hη (wP c)) (lift η hη (xP a))
   change u * wxComm η hη c a * u⁻¹ = _ at h
-  rw [conj_of_mem_center u (wxComm_mem_center η hη hker c a)] at h
+  rw [conj_eq_self_of_mem_center u (wxComm_mem_center η hη hker c a)] at h
   rw [h]
   exact comm_eq η hker (by rw [map_lift, map_conj_lift_wP η hη hω3 u hu])
     (by rw [map_lift, map_conj_lift_xP η hη hω3 u hu])
 
 include hker hu in
 theorem wyComm_conj (c b : k) : wyComm η hη (ω * ω * c) (ω * b) = wyComm η hη c b := by
-  have h := conj_commutatorElement u (lift η hη (wP c)) (lift η hη (yP b))
+  have h := conj_commutatorElement_eq u (lift η hη (wP c)) (lift η hη (yP b))
   change u * wyComm η hη c b * u⁻¹ = _ at h
-  rw [conj_of_mem_center u (wyComm_mem_center η hη hker c b)] at h
+  rw [conj_eq_self_of_mem_center u (wyComm_mem_center η hη hker c b)] at h
   rw [h]
   exact comm_eq η hker (by rw [map_lift, map_conj_lift_wP η hη hω3 u hu])
     (by rw [map_lift, map_conj_lift_yP η hη hω3 u hu])
@@ -242,13 +237,8 @@ theorem inv_mul_inv_mul_inv {G : Type*} [Group G] {a b c : G} (h1 : Commute a b)
     _ = b⁻¹ * c⁻¹ * a⁻¹ := by rw [mul_assoc]
     _ = c⁻¹ * b⁻¹ * a⁻¹ := by rw [e3]
 
-theorem conj_eq_commutatorElement_mul {G : Type*} [Group G] (g z : G) :
-    g * z * g⁻¹ = ⁅g, z⁆ * z := by
-  rw [commutatorElement_def]
-  group
-
 theorem mul_self_mul_mul_self (hk : Nat.card k = 4) (z : k) : z * z * (z * z) = z := by
-  linear_combination pow_four_eq_self hk z
+  linear_combination four_pow_four hk z
 
 variable (hk : Nat.card k = 4) (hω0 : ω ≠ 0) (hω1 : ω ≠ 1)
 
@@ -301,9 +291,9 @@ theorem rootComm_add_left [CharP k 2] (a a' b : k) :
     rw [wxComm, commutatorElement_inv]
     exact comm_eq η hker rfl (by rw [map_rootComm, map_lift])
   have hc := inv_mem (wxComm_mem_center η hη hker (a' * b) a)
-  rw [h1, commutatorElement_mul_left_eq]
+  rw [h1, commutatorElement_mul_left_eq_conj_mul]
   change lift η hη (xP a) * rootComm η hη a' b * (lift η hη (xP a))⁻¹ * rootComm η hη a b = _
-  rw [conj_eq_commutatorElement_mul, h3]
+  rw [conj_eq_commutator_mul, h3]
   calc (wxComm η hη (a' * b) a)⁻¹ * rootComm η hη a' b * rootComm η hη a b
       = (wxComm η hη (a' * b) a)⁻¹ * (rootComm η hη a' b * rootComm η hη a b) := mul_assoc _ _ _
     _ = rootComm η hη a' b * rootComm η hη a b * (wxComm η hη (a' * b) a)⁻¹ :=
@@ -321,9 +311,9 @@ theorem rootComm_add_right (a b b' : k) :
     rw [wyComm, commutatorElement_inv]
     exact comm_eq η hker rfl (by rw [map_rootComm, map_lift])
   have hc := inv_mem (wyComm_mem_center η hη hker (a * b') b)
-  rw [h1, commutatorElement_mul_right_eq]
+  rw [h1, commutatorElement_mul_right']
   change rootComm η hη a b * (lift η hη (yP b) * rootComm η hη a b' * (lift η hη (yP b))⁻¹) = _
-  rw [conj_eq_commutatorElement_mul, h3, ← mem_center_iff.mp hc (rootComm η hη a b'),
+  rw [conj_eq_commutator_mul, h3, ← mem_center_iff.mp hc (rootComm η hη a b'),
     mul_assoc]
 
 include hω3 in
@@ -501,7 +491,7 @@ theorem normConj_rootComm (a b : k) : normConj u (rootComm η hη a b) = normCom
 
 theorem normConj_of_mem_center {z : E} (hz : z ∈ center E) : normConj u z = z * z * z := by
   simp only [normConj]
-  rw [conj_of_mem_center u hz, conj_of_mem_center u hz]
+  rw [conj_eq_self_of_mem_center u hz, conj_eq_self_of_mem_center u hz]
 
 theorem pow_three_pow_eq_self {z : E} {n : ℕ} (hz : z ^ 2 ^ n = 1) :
     (z ^ 3) ^ 3 ^ (Nat.totient (2 ^ n) - 1) = z := by
@@ -548,13 +538,13 @@ theorem twoPart_le_closure_normComm [CharP k 2] [Finite E] [Group.IsPerfect E] (
         exact one_mem _
     | one => rw [commutatorElement_one_left]; exact one_mem _
     | mul g₁ g₂ _ _ ih₁ ih₂ =>
-      rw [commutatorElement_mul_left_eq, conj_of_mem_center g₁ (hΛc ih₂)]
+      rw [commutatorElement_mul_left_eq_conj_mul, conj_eq_self_of_mem_center g₁ (hΛc ih₂)]
       exact mul_mem ih₂ ih₁
     | inv g _ ih =>
       have h' : ⁅g⁻¹, r⁆ = g⁻¹ * ⁅g, r⁆⁻¹ * g⁻¹⁻¹ := by
         simp only [commutatorElement_def]
         group
-      rw [h', conj_of_mem_center g⁻¹ (inv_mem (hΛc ih))]
+      rw [h', conj_eq_self_of_mem_center g⁻¹ (inv_mem (hΛc ih))]
       exact inv_mem ih
   have hRW : ∀ r ∈ R, ∃ c, η r = wP c := by
     intro r hr
@@ -607,7 +597,7 @@ theorem twoPart_le_closure_normComm [CharP k 2] [Finite E] [Group.IsPerfect E] (
       · exact absurd (Or.inr ⟨c', rfl⟩) hs'W
     · exact absurd (Or.inr ⟨c, rfl⟩) hsW
   have hnorm : ∀ g ∈ closure X, ∀ r ∈ R, g * r * g⁻¹ ∈ R := fun g hg r hr => by
-    rw [conj_eq_commutatorElement_mul]
+    rw [conj_eq_commutator_mul]
     exact mul_mem (hΛR (hN g hg r (hRW r hr))) hr
   have hTX : (projRoots (K := k)).S.comap η ≤ closure X :=
     (projRoots (K := k)).comap_S_le_closure η lx ly lw (fun _ => map_lift η hη _)

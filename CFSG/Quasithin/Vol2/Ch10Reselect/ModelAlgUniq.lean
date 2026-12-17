@@ -49,12 +49,6 @@ private lemma uniq_phi_ne_zero (g : Matrix.SpecialLinearGroup (Fin 2) K) (σ : R
   simp at h3
 
 omit [CharP K 2] in
-private lemma uniq_bPerm_one : bPerm K (1 : GL (Fin 2) K) = 1 := by
-  apply Equiv.ext
-  intro v
-  simp [bPerm_apply]
-
-omit [CharP K 2] in
 private lemma uniq_bPerm_inv (B : GL (Fin 2) K) : bPerm K B⁻¹ = (bPerm K B)⁻¹ := by
   apply eq_inv_of_mul_eq_one_right
   rw [← bPerm_mul, mul_inv_cancel, uniq_bPerm_one]

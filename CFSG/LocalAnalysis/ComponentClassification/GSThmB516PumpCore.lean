@@ -15,22 +15,9 @@ open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer CFSG.Assembly.Lo
   CFSG.LocalAnalysis.ComponentInitial
 open scoped commutatorElement
 
-theorem centralizer_subgroupOf_eq {G : Type*} [Group G] {X : Subgroup G} {g : G} (hg : g ∈ X) :
-    (centralizer ({g} : Set G)).subgroupOf X = centralizer ({(⟨g, hg⟩ : X)} : Set X) := by
-  ext x
-  rw [mem_subgroupOf, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
-  exact ⟨fun h1 => Subtype.ext h1, fun h1 => congrArg Subtype.val h1⟩
-
 variable {X : Type} [Group X] [Finite X]
 
 local notation "π" => QuotientGroup.mk' (pPrimeCore 2 X)
-
-theorem map_ne_one_of_orderOf_eq_two {u : X} (hu : orderOf u = 2) : π u ≠ 1 := by
-  intro h1
-  rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
-  have h2 := orderOf_dvd_natCard (⟨u, h1⟩ : ↥(pPrimeCore 2 X))
-  rw [Subgroup.orderOf_mk, hu] at h2
-  exact Nat.not_even_iff_odd.mpr OddQuot.odd_card_pPrimeCore (even_iff_two_dvd.mpr h2)
 
 theorem exists_pComponent_of_pumpUp (hX : LBalance.SchreierSections X) {β a b : X}
     (hPump : ∀ L₀ : Subgroup (X ⧸ pPrimeCore 2 X), IsComponent L₀ →
@@ -70,7 +57,7 @@ theorem exists_pComponent_of_pumpUp (hX : LBalance.SchreierSections X) {β a b :
   have haN : ∀ L : Subgroup Xb, IsComponent L → π a ∈ normalizer (L : Set Xb) := by
     intro L hL
     have h1 : π (a * b) ∈ normalizer (L : Set Xb) :=
-      layer_le_normalizer hL (hKE (mem_map_of_mem π habK))
+      LocalCores.layer_le_normalizer hL (hKE (mem_map_of_mem π habK))
     have h2 : π a = π (a * b) * (π b)⁻¹ := by rw [map_mul, mul_inv_cancel_right]
     rw [h2]
     exact mul_mem h1 (inv_mem (hbN L))
@@ -81,10 +68,10 @@ theorem exists_pComponent_of_pumpUp (hX : LBalance.SchreierSections X) {β a b :
     intro hle
     have hodd : Odd (Nat.card ↥((pPrimeCore 2 ↥(K.map π)).map (K.map π).subtype)) := by
       rw [card_map_of_injective (K.map π).subtype_injective]
-      exact OddQuot.odd_card_pPrimeCore
+      exact Burgoyne.C.odd_card_pPrimeCore
     have h1 := eq_bot_of_perfect_of_le_odd (by rw [← map_commutator, hJBp]) hle hodd
     rw [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at h1
-    exact hJB1 (eq_bot_of_perfect_of_le_odd hJBp h1 OddQuot.odd_card_pPrimeCore)
+    exact hJB1 (eq_bot_of_perfect_of_le_odd hJBp h1 Burgoyne.C.odd_card_pPrimeCore)
   have hKL₀ : K.map π ≤ L₀ :=
     le_of_isPComponent_of_perfect hKbC hKb hL₀.2 (map_mono hJBK)
       ((map_mono hJBJ).trans hJL₀) (by rw [← map_commutator, hJBp]) hJBb
@@ -108,7 +95,7 @@ theorem exists_pComponent_of_pumpUp (hX : LBalance.SchreierSections X) {β a b :
     · exact Or.inr ⟨h4, F, i1, hF, ⟨e.symm.trans eF⟩⟩
   have hJt' : Blueprint.LieModel (↥(J.map π) ⧸ pPrimeCore 2 ↥(J.map π)) .PSL 2 p (2 * f) := by
     obtain ⟨e⟩ := OddQuot.nonempty_quotient_pPrimeCore_equiv π hker J
-    exact OddQuot.lieModel_of_equiv e hJt
+    exact Blueprint.LieModel.of_mulEquiv e hJt
   have htK : π (a * b) ∈ K.map π := mem_map_of_mem π habK
   have ht2 : orderOf (π (a * b)) = 2 := by
     refine orderOf_eq_prime ?_ (map_ne_one_of_orderOf_eq_two hab2)

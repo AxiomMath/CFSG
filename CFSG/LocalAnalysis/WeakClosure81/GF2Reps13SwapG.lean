@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13SwapCost
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13SwapIrr
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13SwapNat
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -12,15 +13,6 @@ open CFSG.LocalAnalysis.UniquenessCase.PartTwo CFSG.Quasithin CFSG.Open Subgroup
 open scoped commutatorElement
 
 variable {W : Type} [CommGroup W] [Finite W]
-
-omit [Finite W] in
-private theorem w16f_commutator_sup_sup_self {A B : Subgroup (MulAut W)}
-    (hA : ⁅A, A⁆ = A) (hB : ⁅B, B⁆ = B) : ⁅A ⊔ B, A ⊔ B⁆ = A ⊔ B := by
-  refine le_antisymm (Subgroup.commutator_le_of_le le_rfl le_rfl) (sup_le ?_ ?_)
-  · calc A = ⁅A, A⁆ := hA.symm
-      _ ≤ ⁅A ⊔ B, A ⊔ B⁆ := Subgroup.commutator_mono le_sup_left le_sup_left
-  · calc B = ⁅B, B⁆ := hB.symm
-      _ ≤ ⁅A ⊔ B, A ⊔ B⁆ := Subgroup.commutator_mono le_sup_right le_sup_right
 
 theorem swap_section_cost_ge_two (hW : ∀ w : W, w ^ 2 = 1)
     {K : Subgroup (MulAut W)} {t : MulAut W} (hK : IsQuasisimple ↥K) (ht2 : orderOf t = 2)

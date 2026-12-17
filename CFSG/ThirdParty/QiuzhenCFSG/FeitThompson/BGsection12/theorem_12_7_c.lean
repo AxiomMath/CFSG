@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection12.theorem_12_7_a
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 namespace CFSG
 end CFSG
@@ -11,53 +12,6 @@ open scoped Pointwise
 section Section12
 
 variable {G : Type*} [Group G] [Finite G] [IsMinCE G]
-
-omit [IsMinCE G] in
-public theorem CFSG.section12_exists_nontrivial_zpowers_fixedPoint_nonbot_pre
-    {A H : Type*} [Group A] [Finite A] [Group H] [Finite H] [MulDistribMulAction A H]
-    [Nontrivial H]
-    (hSup : (⨆ (a : A) (_ : a ≠ 1), fixedPointSubgroup (↥(Subgroup.zpowers a)) H) = ⊤) :
-    ∃ a : A, a ≠ 1 ∧ fixedPointSubgroup (↥(Subgroup.zpowers a)) H ≠ ⊥ := by
-  by_contra h
-  have hall :
-      ∀ (a : A) (_ : a ≠ 1), fixedPointSubgroup (↥(Subgroup.zpowers a)) H = ⊥ := by
-    intro a ha
-    by_contra hi
-    exact h ⟨a, ha, hi⟩
-  have hle_bot :
-      (⨆ (a : A) (_ : a ≠ 1), fixedPointSubgroup (↥(Subgroup.zpowers a)) H) ≤ ⊥ := by
-    refine iSup_le ?_
-    intro a
-    refine iSup_le ?_
-    intro ha
-    simp [hall a ha]
-  have hbot :
-      (⨆ (a : A) (_ : a ≠ 1), fixedPointSubgroup (↥(Subgroup.zpowers a)) H) = ⊥ :=
-    le_antisymm hle_bot bot_le
-  exact top_ne_bot (hSup.symm.trans hbot)
-
-omit [Finite G] [IsMinCE G] in
-public theorem CFSG.section12_subgroupCentralizerIn_zpowers_eq_elementCentralizerIn_pre
-    {Q : Subgroup G} (a : G) :
-    subgroupCentralizerIn Q (Subgroup.zpowers a) = elementCentralizerIn Q a := by
-  ext x
-  constructor
-  · intro hx
-    refine ⟨hx.1, ?_⟩
-    exact Subgroup.mem_centralizer_singleton_iff.mpr <| by
-      have hxcent : x ∈ Subgroup.centralizer ((Subgroup.zpowers a) : Set G) := hx.2
-      have hcomm : a * x = x * a :=
-        Subgroup.mem_centralizer_iff.mp hxcent a (Subgroup.mem_zpowers a)
-      exact hcomm.symm
-  · intro hx
-    refine ⟨hx.1, ?_⟩
-    change x ∈ Subgroup.centralizer ((Subgroup.zpowers a : Subgroup G) : Set G)
-    rw [Subgroup.mem_centralizer_iff]
-    intro y hy
-    rcases Subgroup.mem_zpowers_iff.mp hy with ⟨n, rfl⟩
-    have hcomm : Commute a x :=
-      (Subgroup.mem_centralizer_singleton_iff.mp hx.2).symm
-    simpa using (hcomm.zpow_left n).eq
 
 public theorem CFSG.section12_exists_primeOrder_centralizer_ne_bot_of_tau2_pre
     {M E E₁₂ E₁ E₂ E₃ A : Subgroup G} {p : Nat.Primes}
@@ -91,11 +45,11 @@ public theorem CFSG.section12_exists_primeOrder_centralizer_ne_bot_of_tau2_pre
   have hsup :
       (⨆ (a : A) (_ : a ≠ 1),
           fixedPointSubgroup (↥(Subgroup.zpowers a)) (section10Msigma M)) = ⊤ :=
-    proposition_1_16_a (G := section10Msigma M) (A := A) p.val hcop
+    CFSG.iSup_fixedPointSubgroup_zpowers_eq_top_of_noncyclic_abelian_pGroup_action (G := section10Msigma M) (A := A) p.val hcop
       (section12_rankTwo_not_isCyclic_pre hA_M)
   obtain ⟨a, ha_ne, hfix_ne_bot⟩ :=
-    section12_exists_nontrivial_zpowers_fixedPoint_nonbot_pre
-      (A := A) (H := section10Msigma M) hsup
+    CFSG.exists_nontrivial_zpowers_fixedPoint_nonbot
+      (A := A) (G := section10Msigma M) hsup
   have hfix_eq :
       fixedPointSubgroup (↥(Subgroup.zpowers a)) (section10Msigma M) =
         (elementCentralizerIn (section10Msigma M) (a : G)).subgroupOf (section10Msigma M) := by
@@ -115,25 +69,8 @@ public theorem CFSG.section12_exists_primeOrder_centralizer_ne_bot_of_tau2_pre
             (section10Msigma M) = ⊥ := by
       simp [hbot]
     exact hcent_sub_ne_bot hsub_bot
-  simpa [section12_subgroupCentralizerIn_zpowers_eq_elementCentralizerIn_pre]
+  simpa [CFSG.section11_subgroupCentralizerIn_zpowers_eq_elementCentralizerIn]
     using hcent_ne_bot
-
-omit [Finite G] [IsMinCE G] in
-public theorem CFSG.section12_le_fittingSubgroupOf_of_normalIn_nilpotent
-    {H N : Subgroup G} (hHN : N ≤ H)
-    (hN_norm : (N.subgroupOf H).Normal) (hN_nil : Group.IsNilpotent N) :
-    N ≤ fittingSubgroupOf (G := G) H := by
-  classical
-  have : Group.IsNilpotent (N.subgroupOf H) := by
-    let e := (Subgroup.subgroupOfEquivOfLe (G := G) (H := N) (K := H) hHN).symm
-    have : Group.IsNilpotent N := hN_nil
-    exact Group.nilpotent_of_mulEquiv (G := N) (G' := N.subgroupOf H) e
-  have hle_in_H : N.subgroupOf H ≤ fittingSubgroup H :=
-    le_sSup ⟨hN_norm, (inferInstance : Group.IsNilpotent (N.subgroupOf H))⟩
-  have hmap_le : (N.subgroupOf H).map H.subtype ≤ fittingSubgroupOf (G := G) H :=
-    Subgroup.map_mono hle_in_H
-  simpa [fittingSubgroupOf, Subgroup.subgroupOf_map_subtype, inf_eq_left.2 hHN]
-    using hmap_le
 
 public theorem CFSG.section12_msigma_le_fitting_of_tau2_pre
     {M A : Subgroup G} {p : Nat.Primes}
@@ -152,7 +89,7 @@ public theorem CFSG.section12_msigma_le_fitting_of_tau2_pre
   have hσnil : Group.IsNilpotent (section10Msigma M) :=
     theorem_12_5_a hM hp hA
   simpa [section8FittingSubgroup] using
-    section12_le_fittingSubgroupOf_of_normalIn_nilpotent
+    SignalizerFunctorTheorem.McBride.FrameItems.le_fittingSubgroupOf_of_normal_subgroupOf
       (G := G) (H := M) (N := section10Msigma M) hσM hσnorm hσnil
 
 omit [Finite G] [IsMinCE G] in
@@ -264,7 +201,7 @@ public theorem CFSG.section12_subgroupCentralizerIn_le_fitting_of_card_prime_pre
   have hC_nil : Group.IsNilpotent C :=
     IsPGroup.isNilpotent (p := p.val) (G := C) hCp
   simpa [C, section8FittingSubgroup] using
-    section12_le_fittingSubgroupOf_of_normalIn_nilpotent
+    SignalizerFunctorTheorem.McBride.FrameItems.le_fittingSubgroupOf_of_normal_subgroupOf
       (G := G) (H := M) (N := C) hC_le_M hC_norm_M hC_nil
 
 
@@ -288,10 +225,10 @@ public theorem CFSG.section12_centralizer_le_M_of_msigma_fixed_primeOrder_tau2_p
     have htop_le_norm :
         (⊤ : Subgroup G) ≤ Subgroup.normalizer (X : Set G) := by
       simpa [hCtop] using (centralizer_le_normalizer X)
-    exact section12_normalizer_ne_top_of_ne_bot_ne_top_pre
+    exact CFSG.section10_normalizer_ne_top_of_ne_bot_ne_top_for_10_10
       (section12_primeOrder_ne_bot hX) (section12_primeOrder_ne_top_pre hX)
       (top_le_iff.mp htop_le_norm)
-  exact section12_le_unique_maximal_of_le_pre (Y := Subgroup.centralizer (X : Set G))
+  exact CFSG.section9_c92_le_unique_maximal_of_le (Y := Subgroup.centralizer (X : Set G))
     (X := Subgroup.centralizer (X : Set G)) (M := M) le_rfl hCproper huniq
 
 public theorem CFSG.section12_msigma_fixed_eq_bot_of_not_centralizer_le_M_pre
@@ -317,67 +254,6 @@ public theorem CFSG.section12_msigma_fixed_eq_bot_of_not_centralizer_le_M_pre
       (E₂ := E₂) (E₃ := E₃) (A := A) (X := X) (p := p)
       hM hE hp hA hX_A hCne
 
-omit [Finite G] [IsMinCE G] in
-public theorem CFSG.section12_mem_normalizer_of_conjBy_eq_pre
-    {H : Subgroup G} {g : G} (hg : H.conjBy g = H) :
-    g ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have hx' : g * x * g⁻¹ ∈ H.conjBy g :=
-      Subgroup.mem_map.mpr ⟨x, hx, by simp [MulAut.conj_apply]⟩
-    simpa [hg] using hx'
-  · intro hx
-    have hx' : g * x * g⁻¹ ∈ H.conjBy g := by simpa [hg] using hx
-    rcases Subgroup.mem_map.mp hx' with ⟨y, hy, hyx⟩
-    have hxy : x = y := by
-      calc
-        x = g⁻¹ * (g * x * g⁻¹) * g := by group
-        _ = g⁻¹ * (g * y * g⁻¹) * g := by
-          rw [show g * x * g⁻¹ = g * y * g⁻¹ by
-            simpa [MulAut.conj_apply] using hyx.symm]
-        _ = y := by group
-    simpa [hxy] using hy
-
-
-omit [Finite G] [IsMinCE G] in
-public theorem CFSG.section12_le_conjBy_inv_of_conjBy_le_pre
-    {H K : Subgroup G} {g : G} (hHK : H.conjBy g ≤ K) :
-    H ≤ K.conjBy g⁻¹ := by
-  intro x hx
-  rw [Subgroup.conjBy, Subgroup.mem_map]
-  refine ⟨g * x * g⁻¹, ?_, ?_⟩
-  · apply hHK
-    rw [Subgroup.conjBy, Subgroup.mem_map]
-    exact ⟨x, hx, by simp [MulAut.conj_apply]⟩
-  · simp
-    group
-
-omit [Finite G] [IsMinCE G] in
-public theorem CFSG.section12_conjBy_le_centralizer_conjBy_pre
-    {C B : Subgroup G} (hCB : C ≤ Subgroup.centralizer (B : Set G)) (g : G) :
-    C.conjBy g ≤ Subgroup.centralizer ((B.conjBy g) : Set G) := by
-  intro x hx
-  rw [Subgroup.mem_centralizer_iff]
-  intro y hy
-  rw [Subgroup.conjBy, Subgroup.mem_map] at hx
-  rcases hx with ⟨c, hc, hcx⟩
-  change y ∈ B.conjBy g at hy
-  rw [Subgroup.conjBy, Subgroup.mem_map] at hy
-  rcases hy with ⟨b, hb, hby⟩
-  have hcomm : b * c = c * b :=
-    (Subgroup.mem_centralizer_iff.mp (hCB hc)) b hb
-  rw [← hcx, ← hby]
-  simpa [mul_assoc] using congrArg (fun t : G => t * g⁻¹) hcomm
-
-omit [Finite G] [IsMinCE G] in
-public theorem CFSG.section12_maximal_conjBy_pre
-    {M : Subgroup G} (hM : M ∈ section9MaximalSubgroups G) (g : G) :
-    M.conjBy g ∈ section9MaximalSubgroups G := by
-  have h_map : M.conjBy g = Subgroup.map ((MulAut.conj g : G ≃* G) : G →* G) M := rfl
-  rw [h_map]
-  exact ((MulAut.conj g : G ≃* G).mapSubgroup.isCoatom_iff M).mpr hM
 
 public theorem CFSG.section12_normalizer_le_self_of_maximal_pre
     {M : Subgroup G} (hM : M ∈ section9MaximalSubgroups G) :
@@ -570,7 +446,7 @@ public theorem CFSG.section12_not_centralizer_le_M_of_ne_fixed_primeOrder_tau2_p
     rw [Subgroup.mem_centralizer_iff]
     intro z hz
     exact ((Subgroup.mem_centralizer_iff.mp
-      (section12_omegaOneCenter_centralizes_pre (p := p) (S : Subgroup G)
+      (CFSG.section10_omegaOneCenter_le_centralizer (p := p) (S : Subgroup G)
         (by simpa [Z] using hz))) s hs).symm
   have hA₀neZ : A₀ ≠ Z := by
     intro hA₀Z
@@ -631,12 +507,12 @@ public theorem CFSG.section12_not_centralizer_le_M_of_ne_fixed_primeOrder_tau2_p
         (Subgroup.centralizer (A₀ : Set G)).conjBy (k : G) ≤
           Subgroup.centralizer (X : Set G) := by
       simpa [hkX] using
-        section12_conjBy_le_centralizer_conjBy_pre
+        CFSG.section9_c93_conjBy_le_centralizer_conjBy
           (G := G) (C := Subgroup.centralizer (A₀ : Set G)) (B := A₀)
           (by intro y hy; exact hy) (k : G)
     have hCentA₀_le_Mconj :
         Subgroup.centralizer (A₀ : Set G) ≤ M.conjBy ((k : G)⁻¹) :=
-      section12_le_conjBy_inv_of_conjBy_le_pre (G := G)
+      CFSG.section9_c93_le_conjBy_inv_of_conjBy_le (G := G)
         (H := Subgroup.centralizer (A₀ : Set G)) (K := M) (g := (k : G))
         (hCentA₀_conj_le.trans hCentX_M)
     have huniqA₀ :
@@ -647,14 +523,14 @@ public theorem CFSG.section12_not_centralizer_le_M_of_ne_fixed_primeOrder_tau2_p
     have hMconj_mem :
         M.conjBy ((k : G)⁻¹) ∈
           section9MaximalSubgroupsContaining (Subgroup.centralizer (A₀ : Set G)) :=
-      ⟨section12_maximal_conjBy_pre (G := G) hM ((k : G)⁻¹), hCentA₀_le_Mconj⟩
+      ⟨CFSG.section10_maximal_conjBy (G := G) hM ((k : G)⁻¹), hCentA₀_le_Mconj⟩
     have hMconj_eq_M : M.conjBy ((k : G)⁻¹) = M := by
       have hsingle :
           M.conjBy ((k : G)⁻¹) ∈ ({M} : Set (Subgroup G)) := by
         simpa [huniqA₀] using hMconj_mem
       simpa using hsingle
     have hkinv_norm : (k : G)⁻¹ ∈ Subgroup.normalizer (M : Set G) :=
-      section12_mem_normalizer_of_conjBy_eq_pre (G := G) hMconj_eq_M
+      CFSG.mem_normalizer_of_conjBy_eq_local (G := G) hMconj_eq_M
     have hk_norm : (k : G) ∈ Subgroup.normalizer (M : Set G) :=
       by simpa using (Subgroup.normalizer (M : Set G)).inv_mem hkinv_norm
     have hkM : (k : G) ∈ M :=
@@ -692,7 +568,7 @@ public theorem CFSG.section12_CA_msigma_eq_fixed_primeOrder_of_tau2_pre
   have hsup :
       (⨆ (a : A) (_ : a ≠ 1),
           fixedPointSubgroup (↥(Subgroup.zpowers a)) K) = ⊤ :=
-    proposition_1_16_a (G := K) (A := A) p.val hcop
+    CFSG.iSup_fixedPointSubgroup_zpowers_eq_top_of_noncyclic_abelian_pGroup_action (G := K) (A := A) p.val hcop
       (section12_rankTwo_not_isCyclic_pre hA_M)
   have hfixed_map_le :
       ∀ a : A, ∀ ha_ne : a ≠ 1,
@@ -725,7 +601,7 @@ public theorem CFSG.section12_CA_msigma_eq_fixed_primeOrder_of_tau2_pre
     · rw [hfix_map]
       intro x hx
       rw [← hXA₀]
-      exact section12_centralizer_singleton_le_centralizer_zpowers_pre (G := G)
+      exact CFSG.centralizer_singleton_le_zpowers (Q := G)
         (a : G) hx.2
     · have hnot :
           ¬ Subgroup.centralizer (X : Set G) ≤ M :=
@@ -740,7 +616,7 @@ public theorem CFSG.section12_CA_msigma_eq_fixed_primeOrder_of_tau2_pre
             (G := G) (M := M) (E := E) (E₁₂ := E₁₂) (E₁ := E₁)
             (E₂ := E₂) (E₃ := E₃) (A := A) (X := X) (p := p)
             hM hE hp hA hX_E hnot
-        simpa [K, X, section12_subgroupCentralizerIn_zpowers_eq_elementCentralizerIn_pre]
+        simpa [K, X, CFSG.section11_subgroupCentralizerIn_zpowers_eq_elementCentralizerIn]
           using hbot
       rw [hfix_map, hcent_bot]
       intro x hx

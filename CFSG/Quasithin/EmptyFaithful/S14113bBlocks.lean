@@ -4,6 +4,8 @@ public import CFSG.Quasithin.EmptyFaithful.S14110AuxCases2
 public import CFSG.Quasithin.EmptyFaithful.S14110AuxCommute
 public import CFSG.Quasithin.EmptyFaithful.S14113Layer
 public import CFSG.Quasithin.EmptyFaithful.QTKELocal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -284,7 +286,7 @@ theorem IsA4Blk.centralizes_of_odd (h : quasithinQTFE14Cat G T Mc) (hM : InM T M
       hA.center u (hA.le hu) fun l hl => (hXY l hl u (hW'.le hu')).symm
     have hzset : z ∈ (W : Set G) * (S14110.cj t W : Set G) := by
       rw [← Subgroup.coe_mul_of_left_le_normalizer_right W (S14110.cj t W)
-        (le_normalizer_of_comm hWW')]
+        (CFSG.q_normalizes_of_comm hWW')]
       exact hzU
     obtain ⟨w, hw, w', hw', hzeq⟩ := hzset
     have hzeq' : w * w' = z := hzeq

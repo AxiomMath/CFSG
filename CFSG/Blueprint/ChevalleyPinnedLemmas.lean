@@ -19,14 +19,6 @@ theorem single_eq_single_iff {i j : Fin τ.rank} :
   have := congrFun h i
   simp [Pi.single_eq_of_ne hij] at this
 
-theorem single_ne_neg_single' (i j : Fin τ.rank) :
-    (Pi.single i 1 : Fin τ.rank → ℤ) ≠ -Pi.single j 1 := by
-  intro h
-  have := congrFun h i
-  by_cases hij : i = j
-  · subst hij; simp at this
-  · simp [Pi.single_eq_of_ne hij] at this
-
 theorem pinnedData_single (i : Fin τ.rank) :
     pinnedData τ (Pi.single i 1) = (i, [], 1) := by
   have h : ∃ j, (Pi.single i 1 : Fin τ.rank → ℤ) = Pi.single j 1 := ⟨i, rfl⟩
@@ -35,7 +27,7 @@ theorem pinnedData_single (i : Fin τ.rank) :
 theorem pinnedData_neg_single (i : Fin τ.rank) :
     pinnedData τ (-Pi.single i 1) = (i, [(i : ℕ)], -1) := by
   have h : ¬ ∃ j, (-Pi.single i 1 : Fin τ.rank → ℤ) = Pi.single j 1 :=
-    fun ⟨j, hj⟩ => single_ne_neg_single' j i hj.symm
+    fun ⟨j, hj⟩ => LieType.Steinberg.Adjoint.single_ne_neg_single_of j i hj.symm
   have h' : ∃ j, (-Pi.single i 1 : Fin τ.rank → ℤ) = -Pi.single j 1 := ⟨i, rfl⟩
   have hj : h'.choose = i := (single_eq_single_iff.1 (neg_injective h'.choose_spec)).symm
   rw [pinnedData, dite_eq_right_of_eq_false (eq_false h), dite_eq_left_of_eq_true (eq_true h'), hj]
@@ -59,11 +51,6 @@ theorem pinnedX_zero (α : Fin τ.rank → ℤ) : pinnedX τ R α 0 = 1 := by
 
 theorem pinnedX_neg (α : Fin τ.rank → ℤ) (c : R) : (pinnedX τ R α c)⁻¹ = pinnedX τ R α (-c) := by
   rw [eq_comm, ← mul_eq_one_iff_eq_inv, ← pinnedX_add, neg_add_cancel, pinnedX_zero]
-
-theorem pinnedSign_eq (α : Fin τ.rank → ℤ) :
-    (pinnedData τ α).2.2 = 1 ∨ (pinnedData τ α).2.2 = -1 := by
-  unfold pinnedData
-  split_ifs <;> simp
 
 theorem pinnedX_injective (α : Fin τ.rank → ℤ) : Function.Injective (pinnedX τ R α) := by
   intro c d h
@@ -151,3 +138,94 @@ theorem pinnedX_eq_sum_pow {R : Type*} [CommRing R] [Algebra ℚ R] (α : Fin τ
     one_smul]
 
 end CFSG.Blueprint.Chevalley
+
+end
+
+namespace CFSG.HardMathSupport.Seitz.G2Anisotropic.ExceptionsTransport
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open scoped commutatorElement
+set_option linter.unusedSectionVars false
+variable {K : Type} [Field K]
+
+public theorem commute_same (γ : Fin Tag.G2.rank → ℤ) (s t : K) :
+    Commute (pinnedX .G2 K γ s) (pinnedX .G2 K γ t) := by
+  show pinnedX .G2 K γ s * pinnedX .G2 K γ t = pinnedX .G2 K γ t * pinnedX .G2 K γ s
+  rw [← pinnedX_add .G2 K γ s t, ← pinnedX_add .G2 K γ t s, add_comm]
+
+end CFSG.HardMathSupport.Seitz.G2Anisotropic.ExceptionsTransport
+
+namespace CFSG.QuasithinUnique.Lin2.D4Exam
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open scoped commutatorElement
+variable {K : Type} [Field K] [Finite K] [CharP K 2]
+
+omit [Finite K] in
+public theorem d4_mul_self
+    (α : Fin TwistTag.D4.tag.rank → ℤ) (x : K) :
+    pinnedX TwistTag.D4.tag K α x * pinnedX TwistTag.D4.tag K α x = 1 := by
+  rw [← pinnedX_add, ← two_mul, CharTwo.two_eq_zero, zero_mul, pinnedX_zero]
+
+end CFSG.QuasithinUnique.Lin2.D4Exam
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.Star2313InAux
+open CFSG.Blueprint.Chevalley
+set_option linter.unusedSectionVars false
+variable {τ : Tag} {K : Type} [Field K]
+
+public theorem pinnedX_one_sq [CharP K 2] (γ : Fin τ.rank → ℤ) : pinnedX τ K γ 1 ^ 2 = 1 := by
+  have h2 : (1 : K) + 1 = 0 := by
+    rw [← two_mul, mul_one]
+    exact CharTwo.two_eq_zero
+  rw [sq, ← pinnedX_add, h2, pinnedX_zero]
+
+end CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.Star2313InAux
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.Star2313InAux
+open CFSG.Blueprint.Chevalley
+set_option linter.unusedSectionVars false
+variable {τ : Tag} {K : Type} [Field K]
+
+public theorem pinnedX_one_ne_one (γ : Fin τ.rank → ℤ) : pinnedX τ K γ 1 ≠ 1 := by
+  intro h
+  rw [← pinnedX_zero τ K γ] at h
+  exact one_ne_zero (pinnedX_injective τ K γ h)
+
+end CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.Star2313InAux
+
+namespace CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Heis
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+set_option linter.unusedSectionVars false
+variable {τ : Tag} {K : Type} [Field K]
+
+public theorem rootSpan_mono_of_subset {A B : Set (Fin τ.rank → ℤ)} (h : A ⊆ B) :
+    rootSpan τ K A ≤ rootSpan τ K B :=
+  iSup₂_le fun α hα => le_iSup₂_of_le α (h hα) le_rfl
+
+end CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Heis
+
+namespace CFSG.SeitzReduction.EPilot
+open CFSG.Blueprint.Chevalley
+variable {τ : Tag} {K : Type} [Field K]
+
+public theorem pinnedX_mul_self [CharP K 2] (v : Fin τ.rank → ℤ) :
+    pinnedX τ K v 1 * pinnedX τ K v 1 = 1 := by
+  rw [← pinnedX_add, CharTwo.add_self_eq_zero, pinnedX_zero]
+
+end CFSG.SeitzReduction.EPilot
+
+namespace CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.KD291DC
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open scoped commutatorElement
+variable {τ : Tag} {K : Type} [Field K]
+
+public theorem pinnedX_pow
+    (α : Fin τ.rank → ℤ) (c : K) (n : ℕ) : pinnedX τ K α c ^ n = pinnedX τ K α (n • c) := by
+  induction n with
+  | zero => rw [pow_zero, zero_smul, pinnedX_zero]
+  | succ n ih => rw [pow_succ, ih, ← pinnedX_add, succ_nsmul]
+
+end CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.KD291DC

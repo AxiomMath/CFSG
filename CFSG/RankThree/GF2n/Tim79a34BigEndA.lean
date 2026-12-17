@@ -3,6 +3,11 @@ module
 public import CFSG.RankThree.GF2n.Tim79a34BigEpsTwo
 public import CFSG.RankThree.GF2n.Tim79a34BigData
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicOddCore
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Open.StandardComponentRecognitionMilestoneDefs
 
 public section
 
@@ -98,7 +103,7 @@ theorem BigEpsCfg.kappa_eq_one_of_fix_A [CharP F 2] (h : BigEpsCfg φ a M P Q B)
     rw [← h2]
     module
   have h4 : κ * κ = 1 := smul_left_injective F h.ha h3
-  exact charTwo_pow_two_pow_eq_one (k := 1) (by rw [pow_one, pow_two]; exact h4)
+  exact eq_one_of_pow_two_pow (n := 1) (by rw [pow_one, pow_two]; exact h4)
 
 end BigEpsA
 
@@ -153,7 +158,7 @@ theorem bigEpsilonFaithfulAStatement_of_natural (hZ : Sec34CentreTrivialStatemen
   have hβmem : psiElt ψ β ∈ (P ⊓ wOf V H) ⊔ B := by
     rw [hPB]
     exact psiElt_mem ψ β
-  obtain ⟨f', hf', b, hb, hfb⟩ := exists_mul_of_mem_sup hcomm hβmem
+  obtain ⟨f', hf', b, hb, hfb⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hβmem
   obtain ⟨x, hx'⟩ := exists_psiElt ψ (Subgroup.mem_inf.mp hf').2
   have hxa : spForm a x = 0 :=
     (hcfg.mem_P x).mp (by rw [hx']; exact (Subgroup.mem_inf.mp hf').1)
@@ -236,7 +241,7 @@ theorem aschbacherSeitz_of_inf_oddCore (hAS : AschbacherSeitzStatement) (A : Sub
           NativeSporadic.IsSporadic ↥(Subgroup.normalClosure (A : Set G)) .M12 ∨
           NativeSporadic.IsSporadic ↥(Subgroup.normalClosure (A : Set G)) .J2)) := by
   set N := standardComponentOddCore G with hNdef
-  have hodd : Odd (Nat.card N) := odd_card_standardComponentOddCore
+  have hodd : Odd (Nat.card N) := ComponentClassification.GMS78.odd_card_standardComponentOddCore'
   have hNA : N ≤ Subgroup.centralizer (A : Set G) :=
     standardComponentOddCore_le_centralizer hstd hrank
   have hAp : commutator ↥A = ⊤ := hstd.1.1
@@ -300,7 +305,7 @@ theorem big_normalClosure_inf_oddCore (hFA : BigEpsilonFaithfulAStatement) [Fini
   have hLCA : Subgroup.normalClosure (RbarM M V H : Set (Mbar M)) ≤ CA :=
     Subgroup.normalClosure_le_normal fun x hx => hRCA hx
   set O := standardComponentOddCore (Mbar M) with hO
-  have hOodd : Odd (Nat.card O) := odd_card_standardComponentOddCore
+  have hOodd : Odd (Nat.card O) := ComponentClassification.GMS78.odd_card_standardComponentOddCore'
   have hOR : O ≤ Subgroup.centralizer (RbarM M V H : Set (Mbar M)) :=
     standardComponentOddCore_le_centralizer hstd hrank
   have hOW : O ≤ Subgroup.centralizer (WbarM M V H : Set (Mbar M)) :=
@@ -315,7 +320,7 @@ theorem big_normalClosure_inf_oddCore (hFA : BigEpsilonFaithfulAStatement) [Fini
     have h2 : x * (t : G) = (t : G) * x := congrArg Subtype.val h1
     rw [← h2, mul_inv_cancel_right]
   have hW := hFA G M V Q P H hH t ⟨hOR hzO, hOW hzO⟩ hfix
-  exact Subgroup.mem_bot.mpr (eq_one_of_odd_card_of_sq_eq_one hOodd hzO (hWe.2 _ hW))
+  exact Subgroup.mem_bot.mpr (secTwo_eq_one_of_sq hOodd hzO (hWe.2 _ hW))
 
 end BigLift
 

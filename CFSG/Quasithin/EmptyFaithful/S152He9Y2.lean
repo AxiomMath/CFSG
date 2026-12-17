@@ -30,7 +30,7 @@ theorem oTwoQuot_sup_iso {Y R : Subgroup G} (hR2 : IsPGroup 2 R)
   have hIY : I ≤ Y := inf_le_left
   have hIR : I ≤ R := inf_le_right
   have hPI : P ≤ I := le_inf hPY hOR
-  have h1 : Y.relIndex (R ⊔ Y) = Y.relIndex R := F1.relIndex_sup_eq_of_le_normalizer hRY
+  have h1 : Y.relIndex (R ⊔ Y) = Y.relIndex R := Lin2.relIndex_sup_of_le_normalizer hRY
   rw [sup_comm] at h1
   have h2 : I.relIndex R = Y.relIndex R := Subgroup.inf_relIndex_right Y R
   have hm1 := Subgroup.relIndex_mul_relIndex I R Q hIR hRQ
@@ -81,10 +81,10 @@ theorem oTwoQuot_sup_iso {Y R : Subgroup G} (hR2 : IsPGroup 2 R)
   refine ⟨hsyl, h5, ?_⟩
   rcases nonempty_mulEquiv_dihedralGroup_five_or_card_twenty hX2 hS hS1 hSi with hD | hc
   · exact Or.inl hD
-  · have : Finite ↥(CFSG.Open.Sz 0) := Nat.finite_of_card_ne_zero (by rw [card_sz_zero_eq_twenty]; norm_num)
+  · have : Finite ↥(CFSG.Open.Sz 0) := Nat.finite_of_card_ne_zero (by rw [CFSG.Quasithin.card_sz_zero]; norm_num)
     obtain ⟨e⟩ := nonempty_mulEquiv_of_card_twenty hX2
       (fun N hN hp => le_bot_iff.mp (pCore_two_sz_zero_eq_bot ▸ CFSG.LieType.BorelTits.le_pCore 2 hN hp))
-      hc card_sz_zero_eq_twenty
+      hc CFSG.Quasithin.card_sz_zero
     exact Or.inr ⟨e⟩
 
 end CFSG.Quasithin.He9

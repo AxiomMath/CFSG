@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.SP.Local.SPLC2
 public import CFSG.GH74.GLS.SP.Local.SPLADiag
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -16,14 +18,9 @@ section L33a
 
 variable {G : Type} [Group G] [Finite G] (D : SPLNot3 G)
 
-omit [Finite G] in
-theorem orderOf_conj' (a x : G) : orderOf (a * x * a⁻¹) = orderOf x := by
-  have := (MulAut.conj a).orderOf_eq x
-  simpa [MulAut.conj_apply] using this
-
 theorem X_exp (hs : SPLSetup D.toSPLNot0) (h3 : SPL3X D) : ∀ x ∈ D.X, x ^ D.p = 1 := by
   intro x hx
-  obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute (X₁_X₂_comm D hs h3) hx
+  obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (X₁_X₂_comm D hs h3) hx
   rw [Commute.mul_pow (X₁_X₂_comm D hs h3 a ha b hb), h3.X₁_eab.2 a ha,
     (isEAb_conjBy h3.X₁_eab D.t).2 b hb, mul_one]
 
@@ -192,7 +189,7 @@ theorem cen_z_of_normalizes (hs : SPLSetup D.toSPLNot0) (h1 : SPL2Set D.toSPLNot
       _ = k * c' := by rw [this]
   have hc'K : ∀ k ∈ D.K, c' * k = k * c' := by
     intro k hk
-    obtain ⟨a, ha, b, hb, hab⟩ := mem_sup_of_commute hs.comps.comm hk
+    obtain ⟨a, ha, b, hb, hab⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hs.comps.comm hk
     rw [hab]
     calc c' * (a * b) = (c' * a) * b := by group
       _ = (a * c') * b := by rw [hc'K₁ a ha]

@@ -65,6 +65,7 @@ import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2RowUnitaryCover
 import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotInvolutionTwoPartEvenInner
 import CFSG.RankThree.PartOne.KEXC.Basic
 import CFSG.RankThree.PartOne.TCX.Ree.Perm
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -108,10 +109,10 @@ theorem t158E6Marking_untw
       cases tag <;> simp [markChar] at h2
       · have h : CFSG.Blueprint.LieModel R .PSL 2 3 2 := hM
         exact ⟨.PSL, 2, 3, 2, Nat.prime_three, by norm_num,
-          CFSG.SeitzReduction.F4Pilot.statedLieAdmissible_of_lieModel h, h⟩
+          Blueprint.LieModel.admissible h, h⟩
       · have h : CFSG.Blueprint.LieModel R .PSU 3 3 1 := hM
         exact ⟨.PSU, 3, 3, 1, Nat.prime_three, by norm_num,
-          CFSG.SeitzReduction.F4Pilot.statedLieAdmissible_of_lieModel h, h⟩
+          Blueprint.LieModel.admissible h, h⟩
     exact CFSG.SeitzReduction.CrossChar.not_oddLieType_of_lieModel_two_of_ne_Tits hLieR
       (by decide) (by simp) (by simp) (by simp) hodd
   obtain ⟨hlabE6, hlabn⟩ := NbrInnerMore.eq_of_markedModel_E6 hn1 hLieR hlab hc hM
@@ -171,7 +172,7 @@ theorem exists_langSetup_of_hatE6_conj_g0
       congr 1
       rw [← hf]
       exact FiniteField.pow_card c
-    rw [entrywiseFrobGL, CFSG.LieType.Chevalley.units_map_entrywiseHom_eq_baseChangeGL,
+    rw [entrywiseFrobGL, HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
       CFSG.LieType.Chevalley.baseChangeGL_baseChangeGL, hcomp]
   have hℓp : ℓ ≠ p := by
     intro h'
@@ -182,14 +183,14 @@ theorem exists_langSetup_of_hatE6_conj_g0
   have hbcG : ∀ x ∈ TableBExc.E6Three.hatGroup Tag.E6 K,
       baseChangeGL ι₁ x ∈ adjointGroup Tag.E6 L := by
     rintro _ ⟨g, hg, a, rfl⟩
-    rw [map_mul, CFSG.LieType.Chevalley.baseChangeGL_rootDiagUnit]
+    rw [map_mul, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
     exact mul_mem (CFSG.LieType.Chevalley.baseChangeGL_mem_adjointGroup ι₁ hg)
       (CFSG.RankThree.Classical2.torusGroup_le_adjointGroup_E6 (rootDiagUnit_mem_torusGroup _))
   set u : ModGL Tag.E6 L := baseChangeGL ι₁ h with hu
   have hup : u ^ p = 1 := by rw [hu, ← map_pow, hp1, map_one]
   have hu1 : u ≠ 1 := fun h' => hh1 (baseChangeGL_injective ι₁ (by rw [map_one]; exact h'))
   have hconj := exists_conj_torusGroup_of_pow_eq_one hp hmon hℓp
-    (isAlgebraic_zmod_algebraicClosure_of_finite K ℓ) (hbcG h hh) hup
+    (OddE6AllInvolution.isAlgebraic_zmod_algebraicClosure K ℓ) (hbcG h hh) hup
   obtain ⟨D, hΦ, hDq, hmem⟩ := exists_langDatum_of_toral_untw (f : ℕ) hf1 hpq hup (hFix h) hconj
   set ι₀ : ↥(adjointGroup Tag.E6 K) →* ModGL Tag.E6 L :=
     (baseChangeGL ι₁).comp (adjointGroup Tag.E6 K).subtype

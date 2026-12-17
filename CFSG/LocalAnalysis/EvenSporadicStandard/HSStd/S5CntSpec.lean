@@ -1,7 +1,8 @@
 module
 
 public import CFSG.RankThree.Native.HSMcLAut
-public import Certificates.Certificate26960
+import Certificates.Kernel.HS100.S5KGlue
+public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.S5CntData
 
 public section
 
@@ -55,7 +56,7 @@ theorem s5_sylow_spec :
       Nat.card {y : S₀ // y.1 ∉ hs100P ∧ y.1 * y.1 = 1} = 104 ∧
       Nat.card {y : S₀ // y.1 ∉ hs100P ∧ y.1 * y.1 = z₀} = 40 := by
   classical
-  have h : s5SylowOK = true := Certificates.certificate26960
+  have h : s5SylowOK = true := CertificateChecks.KernelHS100.S5K.s5SylowOK_true
   simp only [s5SylowOK, Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨henum, hsize⟩, hsift⟩, hvz⟩, hinz⟩, hnez⟩, hz2⟩, hcen⟩, hc1⟩, hcZ⟩ := h
   have hps : ∀ p ∈ s5Keys, p < 100 := by

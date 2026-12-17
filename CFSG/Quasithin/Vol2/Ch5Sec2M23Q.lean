@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeThree
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdRank
 public import CFSG.LieType.SteinbergBRLieModelRankOneClassifier
 public import CFSG.Quasithin.Vol2.Ch5Sec2M23L34
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -68,7 +69,7 @@ theorem le_normalizer_of_isLocal_of_excA7 [Finite G]
     have h1 := CFSG.QuasithinUnique.Id2519.lemma122Rank _ hA 3 Nat.prime_three (by norm_num)
     have h2 := C1GN.two_le_pRank_alt7
     rw [← CFSG.SectionRank.pRank_eq_open_pRank_top] at h1 h2
-    rw [CFSG.LieType.SteinbergBR.RankOneClassifier.pRank_eq_of_mulEquiv e 3] at h1
+    rw [AGLEmbeddingD2.Tits.OrdinaryProofs.pRank_congr_transport e 3] at h1
     omega
 
 theorem pCoreOf_le_of_card_eq [Finite G]
@@ -117,7 +118,7 @@ theorem pCoreOf_le_of_card_eq [Finite G]
     exact Nat.eq_of_mul_eq_mul_right hb0 h3
   have hAdvd : Nat.card A ∣ 2520 := by
     have := Subgroup.card_dvd_of_le (hmapA K)
-    rwa [card_alternatingGroup_seven] at this
+    rwa [card_alt7] at this
   rcases card_cases_of_dvd_card_A7 hn haA hAdvd with ⟨rfl, hi01⟩ | h504
   · rcases hi01 with rfl | rfl
     ·
@@ -275,14 +276,14 @@ theorem stmt5_2_8_Q_of
     norm_num
   have hcardW : Nat.card W = 16 := by rw [hWQ, hcardQ]
   have hUW : blockU K' = W :=
-    Subgroup.eq_of_le_of_card_ge (CFSG.QuasithinUnique.C1.blockU_le_blockQ hsh)
+    Subgroup.eq_of_le_of_card_ge (Ch4.G2Ru.blockU_le_blockQ hsh)
       (by rw [hcardW, hcardU'])
   have hWab : IsElemAbelian 2 W := by
     refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, fun x hx => ?_⟩
     · have ha' : (a : G) ∈ blockU K' := by rw [hUW]; exact a.2
       have hb' : (b : G) ∈ blockU K' := by rw [hUW]; exact b.2
       exact CFSG.QuasithinUnique.C1.blockU_comm hsh a ha' b
-        (CFSG.QuasithinUnique.C1.blockU_le_blockQ hsh hb')
+        (Ch4.G2Ru.blockU_le_blockQ hsh hb')
     · have hx' : x ∈ blockU K' := by rw [hUW]; exact hx
       exact CFSG.QuasithinUnique.C1.blockU_sq hsh x hx'
   refine ⟨hWab, hcardW, ?_⟩
@@ -335,7 +336,7 @@ theorem stmt5_2_8_Q_of
   have hcardK' : Nat.card K' = 2520 * 16 := by
     have h1 := card_eq_card_modO2_mul K'
     have h2 : Nat.card (↥K' ⧸ CFSG.pCore 2 ↥K') = 2520 := by
-      rw [← card_alternatingGroup_seven]
+      rw [← card_alt7]
       exact Nat.card_congr ((QuotientGroup.quotientMulEquivOfEq hαker.symm).trans
         (QuotientGroup.quotientKerEquivOfSurjective α hα)).toEquiv
     have hW16 : Nat.card ↥(pCoreOf 2 K') = 16 := hcardW

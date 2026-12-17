@@ -95,7 +95,7 @@ theorem centralizer_le_sup_twoCore :
       obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective y
       obtain ⟨e, he⟩ := exists_pow_mem_sup_subgroupOf hS2 hSL y
       exact ⟨e, ⟨y ^ 2 ^ e, he, by simp⟩⟩)
-    StarAux.pCore_quotient_pCore_eq_bot
+    RankThree.PartTwo.Sec15.SimsBaumann.sbl2cyc_pCore_quotient
     (by
       intro d hd hψd
       obtain ⟨y, hy, rfl⟩ := hd

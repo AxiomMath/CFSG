@@ -23,6 +23,9 @@ import Mathlib.Tactic.NormNum.Parity
 import Mathlib.Tactic.NormNum.Prime
 import Mathlib.Tactic.NormNum.RealSqrt
 import Mathlib.Tactic.ReduceModChar
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -36,14 +39,14 @@ theorem allG_eq {α : Type} (f : α → Bool) (l : List α) : allG f l = l.all f
   | nil => rfl
   | cons x l ih =>
     change andB (f x) (allG f l) = _
-    rw [andB_eq, ih, List.all_cons]
+    rw [C7213.andB_eq, ih, List.all_cons]
 
 theorem anyG_eq {α : Type} (f : α → Bool) (l : List α) : anyG f l = l.any f := by
   induction l with
   | nil => rfl
   | cons x l ih =>
     change orB (f x) (anyG f l) = _
-    rw [orB_eq, ih, List.any_cons]
+    rw [C7213.orB_eq, ih, List.any_cons]
 
 theorem cntG_eq {α : Type} (f : α → Bool) (l : List α) : cntG f l = l.countP f := by
   induction l with
@@ -84,11 +87,11 @@ theorem anyL_true {f : ℕ → Bool} {l : List ℕ} (h : anyL f l = true) : ∃ 
   exact h
 
 theorem andB_true {a b : Bool} (h : andB a b = true) : a = true ∧ b = true := by
-  rw [andB_eq, Bool.and_eq_true] at h
+  rw [C7213.andB_eq, Bool.and_eq_true] at h
   exact h
 
 theorem orB_true {a b : Bool} (h : orB a b = true) : a = true ∨ b = true := by
-  rw [orB_eq, Bool.or_eq_true] at h
+  rw [C7213.orB_eq, Bool.or_eq_true] at h
   exact h
 
 theorem imp_of_orB {a b : Bool} (h : orB (notB a) b = true) (ha : a = true) : b = true := by
@@ -99,14 +102,6 @@ theorem right_of_orB {a b : Bool} (h : orB a b = true) (ha : a = false) : b = tr
   rw [ha] at h
   exact h
 
-theorem nbeq (a b : ℕ) : Nat.beq a b = (a == b) := by
-  rw [Bool.eq_iff_iff, Nat.beq_eq, beq_iff_eq]
-
-theorem beq_false_of_ne {a b : ℕ} (h : a ≠ b) : Nat.beq a b = false := by
-  cases e : Nat.beq a b
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true e) h
-
 theorem memN_iff (c : ℕ) (l : List ℕ) : memN c l = true ↔ c ∈ l := by
   unfold memN
   rw [anyL_eq, List.any_eq_true]
@@ -114,7 +109,7 @@ theorem memN_iff (c : ℕ) (l : List ℕ) : memN c l = true ↔ c ∈ l := by
 
 theorem appK_eq (B : B6) (v : ℕ) : appK B v = B.app v := by
   unfold appK B6.app
-  rw [land1, bit1_eq, bit1_eq, bit1_eq, bit1_eq, bit1_eq, ← bit_mul0, ← bit_mul, ← bit_mul,
+  rw [land_one, bit1_eq, bit1_eq, bit1_eq, bit1_eq, bit1_eq, ← bit_mul0, ← bit_mul, ← bit_mul,
     ← bit_mul, ← bit_mul, ← bit_mul]
   rfl
 
@@ -134,7 +129,7 @@ theorem powK_eq (B : B6) (n : ℕ) : powK B n = B.pow n := by
 theorem beqB_iff (B C : B6) : beqB B C = true ↔ B = C := by
   obtain ⟨b0, b1, b2, b3, b4, b5⟩ := B
   obtain ⟨c0, c1, c2, c3, c4, c5⟩ := C
-  simp only [beqB, andB_eq, Bool.and_eq_true, Nat.beq_eq, B6.mk.injEq]
+  simp only [beqB, C7213.andB_eq, Bool.and_eq_true, Nat.beq_eq, B6.mk.injEq]
 
 theorem beqB_true {B C : B6} (h : beqB B C = true) : B = C := (beqB_iff B C).1 h
 
@@ -170,14 +165,14 @@ theorem fixK_eq (B : B6) : fixK B = fixCount B := by
   refine e.trans ?_
   congr 2
   funext c
-  rw [nbeq, appK_eq]
+  rw [nbeq_eq, appK_eq]
 
 theorem testBit_fixMK (B : B6) {c : ℕ} (hc : c < 64) :
     (fixMK B).testBit c = (B.app c == c) := by
   unfold fixMK
   rw [testBit_maskBelow]
   change (decide (c < 64) && _) = _
-  rw [decide_eq_true hc, Bool.true_and, nbeq, appK_eq]
+  rw [decide_eq_true hc, Bool.true_and, nbeq_eq, appK_eq]
 
 theorem presvK_eq (l : List ℕ) (B : B6) : presvK l B = presv l B := by
   unfold presvK presv
@@ -196,29 +191,6 @@ theorem prodK_eq (l : List B6) : prodK l = l.flatMap fun a => s0p.map fun s => a
 theorem ofW_lt (w s : ℕ) : fldN w s < 64 := by
   rw [fldN_eq]
   exact Nat.mod_lt _ (by norm_num)
-
-theorem bitV_xor (a b i x : ℕ) : bitV (a ^^^ b) i x = bitV a i x ^^^ bitV b i x := by
-  unfold bitV
-  rw [Nat.testBit_xor]
-  cases a.testBit i <;> cases b.testBit i <;> simp
-
-theorem app_xor (B : B6) (a b : ℕ) : B.app (a ^^^ b) = B.app a ^^^ B.app b := by
-  unfold B6.app
-  rw [bitV_xor, bitV_xor, bitV_xor, bitV_xor, bitV_xor, bitV_xor]
-  ac_rfl
-
-theorem app_zero (B : B6) : B.app 0 = 0 := by simp [B6.app, bitV]
-
-theorem app_bitV (B : B6) (v i x : ℕ) : B.app (bitV v i x) = bitV v i (B.app x) := by
-  unfold bitV
-  by_cases h : v.testBit i = true <;> simp [h, app_zero]
-
-theorem app_comp (B C : B6) (v : ℕ) : (B.comp C).app v = B.app (C.app v) := by
-  have e : C.app v = bitV v 0 C.c0 ^^^ bitV v 1 C.c1 ^^^ bitV v 2 C.c2 ^^^ bitV v 3 C.c3 ^^^
-      bitV v 4 C.c4 ^^^ bitV v 5 C.c5 := rfl
-  rw [e, app_xor, app_xor, app_xor, app_xor, app_xor, app_bitV, app_bitV, app_bitV, app_bitV,
-    app_bitV, app_bitV]
-  rfl
 
 theorem comp_assoc (A B C : B6) : (A.comp B).comp C = A.comp (B.comp C) := by
   rw [B6.comp.eq_1 (A.comp B) C]
@@ -240,12 +212,10 @@ theorem valid_app {B : B6} (hB : B.Valid) (v : ℕ) : B.app v < 64 := by
 theorem valid_comp {B : B6} (hB : B.Valid) (C : B6) : (B.comp C).Valid :=
   ⟨valid_app hB _, valid_app hB _, valid_app hB _, valid_app hB _, valid_app hB _, valid_app hB _⟩
 
-theorem id_app : ∀ x < 64, B6.id.app x = x := by decide +kernel
-
 theorem id_comp {X : B6} (hX : X.Valid) : B6.id.comp X = X := by
   obtain ⟨c0, c1, c2, c3, c4, c5⟩ := X
   obtain ⟨h0, h1, h2, h3, h4, h5⟩ := hX
-  simp only [B6.comp, id_app _ h0, id_app _ h1, id_app _ h2, id_app _ h3, id_app _ h4, id_app _ h5]
+  simp only [B6.comp, S1277Q.id_app _ h0, S1277Q.id_app _ h1, S1277Q.id_app _ h2, S1277Q.id_app _ h3, S1277Q.id_app _ h4, S1277Q.id_app _ h5]
 
 theorem pow_valid {B : B6} (hB : B.Valid) (n : ℕ) : (B.pow n).Valid := by
   cases n with
@@ -264,11 +234,11 @@ theorem pow_add {B : B6} (hB : B.Valid) (m n : ℕ) : B.pow (m + n) = (B.pow m).
 
 theorem forceB_eq (X : B6) (k : B6 → Bool) : forceB X k = k X := by
   unfold forceB
-  simp only [strictB_ml]
+  simp only [C7213.strictB_eq]
 
 theorem validB_valid {B : B6} (h : validB B = true) : B.Valid := by
   obtain ⟨b0, b1, b2, b3, b4, b5⟩ := B
-  simp only [validB, andB_eq, Bool.and_eq_true, Nat.blt_eq] at h
+  simp only [validB, C7213.andB_eq, Bool.and_eq_true, Nat.blt_eq] at h
   obtain ⟨h0, h1, h2, h3, h4, h5⟩ := h
   exact ⟨h0, h1, h2, h3, h4, h5⟩
 
@@ -354,7 +324,7 @@ theorem spanChk_aux (ds : List ℕ) (hds : ∀ d ∈ ds, d < 64) : ∀ (l acc : 
     intro acc m hi h
     change andB (Nat.blt g 64) (strictB (addSp m g) _) = true at h
     obtain ⟨hg, h⟩ := andB_true h
-    rw [strictB_ml] at h
+    rw [C7213.strictB_eq] at h
     rw [List.foldl_cons]
     exact ih _ _ (hi.step (by simpa only [Nat.blt_eq] using hg)) h
 
@@ -378,12 +348,12 @@ theorem sound1 (G : List B6) (h : chk1 G = true) : ∀ c ∈ oVecL, ∃ g ∈ G,
 theorem sound2 (G : List B6) (h : chk2 G = true) :
     ∀ c ∈ List.range 64, c ≠ 0 → c ∉ oVecL → ∀ d ∈ p1c, d ≠ 0 → ∃ g ∈ G, g.app c = d := by
   intro c hc h0 ho d hd hd0
-  have h1 := right_of_orB (allL_true h c hc) (beq_false_of_ne h0)
+  have h1 := right_of_orB (allL_true h c hc) (nbeqF h0)
   have h2 := right_of_orB h1 (by
     cases e : memN c oVecL
     · rfl
     · exact absurd ((memN_iff _ _).1 e) ho)
-  have h3 := right_of_orB (allL_true h2 d hd) (beq_false_of_ne hd0)
+  have h3 := right_of_orB (allL_true h2 d hd) (nbeqF hd0)
   obtain ⟨g, hg, e⟩ := anyG_true h3
   exact ⟨g, hg, by rw [← appK_eq]; exact Nat.eq_of_beq_eq_true e⟩
 
@@ -481,7 +451,7 @@ theorem sound14 (G : List B6) (h : chk14 G = true) : ∀ B ∈ G, B.comp B = B6.
     ∃ g ∈ G, ∀ c ∈ List.range 64, (B.app c = c ↔ g.app c ∈ l2c) := by
   intro B hB h1 h2
   have e := imp_of_orB (allG_true h B hB) (invoB_of h1 h2)
-  rw [strictB_ml] at e
+  rw [C7213.strictB_eq] at e
   obtain ⟨g, hg, e⟩ := anyG_true e
   refine ⟨g, hg, fun c hc => ?_⟩
   have hc' := List.mem_range.1 hc
@@ -498,7 +468,7 @@ theorem sound15 (N : List B6) (h : chk15 N = true) :
   rw [cntL_eq, List.countP_eq_length_filter]
   have e : (fun c => Nat.beq (appK B c) c) = fun c => B.app c == c := by
     funext c
-    rw [nbeq, appK_eq]
+    rw [nbeq_eq, appK_eq]
   rw [e]
   cases e : Nat.blt _ 8
   · rfl
@@ -514,7 +484,7 @@ theorem sound16 (S N : List B6) (Y : List ℕ) (h : chk16 S N Y = true) :
   obtain ⟨w, hw, ew⟩ := anyL_true e
   have hyw := beqB_true ew
   have e := allL_true h3 w hw
-  simp only [strictB_ml] at e
+  simp only [C7213.strictB_eq] at e
   obtain ⟨f1, e⟩ := andB_true e
   obtain ⟨f2, e⟩ := andB_true e
   obtain ⟨f3, e⟩ := andB_true e
@@ -602,7 +572,7 @@ theorem sound26 (G N : List B6) (h : chk26 G N = true) : i1 ∈ N ∧ i1 ∉ G �
   obtain ⟨h1, h⟩ := andB_true h
   obtain ⟨h2, h⟩ := andB_true h
   obtain ⟨h3, h4⟩ := andB_true h
-  rw [notB_eq, Bool.not_eq_true'] at h2 h4
+  rw [C7213.notB_eq, Bool.not_eq_true'] at h2 h4
   refine ⟨(memB_iff _ _).1 h1, fun e => ?_, (memB_iff _ _).1 h3, fun e => ?_⟩
   · rw [(memB_iff _ _).2 e] at h2
     exact absurd h2 (by decide)

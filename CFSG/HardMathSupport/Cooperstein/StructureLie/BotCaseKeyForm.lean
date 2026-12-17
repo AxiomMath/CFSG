@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Cooperstein.StructureLie.ShapeData
 public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalMcLForm
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -32,7 +33,7 @@ theorem eq_form_of_tv_mem_bilin (hcomm : ∀ u v, f u v = f v u)
     generalize φ x = p at h1 ⊢
     revert α β γ p
     decide
-  rcases zmod2_eq_zero_or_one (f a y) with h0 | h1
+  rcases zmod2_cases (f a y) with h0 | h1
   · exfalso
     apply ha
     refine hnd a fun v => ?_
@@ -116,7 +117,7 @@ theorem eq_polar_of_tv_mem_orthGL (Q : QuadraticForm (ZMod 2) V)
     decide
   have key : ∀ x, QuadraticMap.polar Q x a = φ x * Q a := by
     intro x
-    rcases zmod2_eq_zero_or_one (φ x) with h0 | h1
+    rcases zmod2_cases (φ x) with h0 | h1
     · rw [h0, zero_mul]
       have h2 := hone y hy
       have h3 : φ (x + y) = 1 := by rw [map_add, h0, hy, zero_add]
@@ -128,7 +129,7 @@ theorem eq_polar_of_tv_mem_orthGL (Q : QuadraticForm (ZMod 2) V)
       decide
     · rw [h1, one_mul]; exact hone x h1
   have hQa : Q a = 1 := by
-    rcases zmod2_eq_zero_or_one (Q a) with h0 | h1
+    rcases zmod2_cases (Q a) with h0 | h1
     · exfalso
       apply ha
       refine hnd a fun v => ?_
@@ -214,9 +215,9 @@ theorem mem_orthGL_of_mem_normalizer [Finite V] (Q : QuadraticForm (ZMod 2) V)
     TauCeti.QuadraticMap.mem_orthogonalGroup_iff]
   intro x
   rw [LinearMap.GeneralLinearGroup.coeFn_generalLinearEquiv]
-  rcases zmod2_eq_zero_or_one (Q x) with h0 | h1
+  rcases zmod2_cases (Q x) with h0 | h1
   · rw [h0]
-    rcases zmod2_eq_zero_or_one (Q ((g : V →ₗ[ZMod 2] V) x)) with h0' | h1'
+    rcases zmod2_cases (Q ((g : V →ₗ[ZMod 2] V) x)) with h0' | h1'
     · exact h0'
     · exact absurd (hboth x h1') (by rw [h0]; exact zero_ne_one)
   · rw [h1]; exact hone x h1

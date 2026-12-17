@@ -7,6 +7,7 @@ public import CFSG.ClassicalGroups.SpecialLinear.SLnThreeLocalBlock
 public import CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.Aut
 public import CFSG.Blueprint.LieModelAPI
 public import CFSG.LocalAnalysis.UniquenessCase.UC22Defs
+import CFSG.Shared.GroupTheory.PGroup.ElemAbelianSq
 
 public section
 

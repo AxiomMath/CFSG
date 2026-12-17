@@ -3,6 +3,14 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGK1DDefs
 public import CFSG.LocalAnalysis.StandardType.GGSpNonsplitFrameTorusField
 public import CFSG.LocalAnalysis.StandardType.GGSixOrderPAutPSLNonsplitLinear
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Order.BigOperators.Ring.Multiset
+import CFSG.Mathlib.Algebra.Polynomial.Basic
+import CFSG.Mathlib.Algebra.Polynomial.Degree.Defs
+import CFSG.Mathlib.Algebra.Polynomial.UnitTrinomial
+import CFSG.Mathlib.RingTheory.Polynomial.Cyclotomic.Basic
+import CFSG.Shared.LocalAnalysis.StandardType.GGSpNonsplitFrameTorusField
+import CFSG.Shared.Mathlib.Algebra.Module.Equiv.Basic
 
 public section
 
@@ -16,21 +24,7 @@ open CFSG.RankThree.PartOne.KCOrthogonal (OddOrderIsometry reciprocalPolynomial 
   irreducible_reciprocalPolynomial aeval_reciprocalPolynomial_of_unit
   reciprocalPolynomial_reciprocalPolynomial)
 open CFSG.RankThree.Classical (IsReciprocalTransversal AltPrimaryData orderOf_root_of_mem
-  primaryComponent_eq_bot_of_not_mem irreducible_X_sub_one monic_X_sub_one
-  reciprocalPolynomial_X_sub_one)
-
-private theorem ggK1Dm_charP_two {K : Type} [Field K] [Finite K] {nf : ℕ}
-    (hK : Nat.card K = 2 ^ nf) : CharP K 2 := by
-  have : Fintype K := Fintype.ofFinite K
-  exact charP_of_card_eq_prime_pow (p := 2) (f := nf)
-    (by rw [← Nat.card_eq_fintype_card]; exact hK)
-
-private theorem ggK1Dm_prime_cast_ne_zero {K : Type} [Field K] [Finite K] {p nf : ℕ}
-    (hp : p.Prime) (hp2 : p ≠ 2) (hK : Nat.card K = 2 ^ nf) : (p : K) ≠ 0 := by
-  have : CharP K 2 := ggK1Dm_charP_two hK
-  intro h
-  rw [CharP.cast_eq_zero_iff K 2] at h
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq Nat.prime_two hp).mp h).symm
+  primaryComponent_eq_bot_of_not_mem reciprocalPolynomial_X_sub_one)
 
 private lemma ggK1Dm_lin_apply {ι K : Type*} [Fintype ι] [DecidableEq ι] [Field K]
     (x : GL ι K) (v : ι → K) : ggK1DLin x v = (x : Matrix ι ι K) *ᵥ v := by
@@ -64,7 +58,7 @@ private theorem ggK1Dm_omegaLift_plus {p nf r : ℕ} {K : Type} [Field K] [Finit
     exact TableBOrth.isometry_of_mem_orthGroup (TableBOrth.omega_le_orth _ x.2) v
   · rw [← ggK1Dm_lin_pow, hxp]
     ext v; rw [ggK1Dm_lin_apply]; simp
-  · exact ggK1Dm_prime_cast_ne_zero hp hp2 hK
+  · exact ggK1Dw_prime_cast_ne_zero hp hp2 hK
   · intro v hv
     exact (TableBOrth.nondegenerate_qPlusForm (K := K) r).1 v (fun w => by
       rw [QuadraticMap.polarBilin_apply_apply]
@@ -86,7 +80,7 @@ private theorem ggK1Dm_omegaLift_minus {p nf r : ℕ} {K : Type} [Field K] [Fini
     exact TableBOrth.isometry_of_mem_orthGroup (TableBOrth.omega_le_orth _ x.2) v
   · rw [← ggK1Dm_lin_pow, hxp]
     ext v; rw [ggK1Dm_lin_apply]; simp
-  · exact ggK1Dm_prime_cast_ne_zero hp hp2 hK
+  · exact ggK1Dw_prime_cast_ne_zero hp hp2 hK
   · intro v hv
     exact (TableBOrth.nondegenerate_qMinusForm (K := K) (r - 1) hirr).1 v (fun w => by
       rw [QuadraticMap.polarBilin_apply_apply]
@@ -126,150 +120,6 @@ private theorem ggK1Dm_dvd_X_pow_sub_one {K ι : Type} [Field K] [Fintype ι] [D
     (minpoly.dvd K (ggK1DOrthEnd x)
       (by rw [map_sub, map_pow, aeval_X, map_one, hX, sub_self]))
 
-private theorem ggK1Dm_dvd_cyclotomic {K : Type} [Field K] {p : ℕ} (hp : p.Prime) {c : K[X]}
-    (hc : Irreducible c) (hcm : c.Monic) (hcd : c ∣ X ^ p - 1) (hc1 : c ≠ X - 1) :
-    c ∣ cyclotomic p K := by
-  have : Fact p.Prime := ⟨hp⟩
-  rw [← cyclotomic_prime_mul_X_sub_one K p] at hcd
-  rcases hc.prime.dvd_or_dvd hcd with h1 | h1
-  · exact h1
-  · exfalso
-    have heq : c = X - 1 :=
-      (eq_of_monic_of_associated hcm (monic_X_sub_C 1)
-        (hc.associated_of_dvd (irreducible_X_sub_C 1) h1)).trans (by rw [C_1])
-    exact hc1 heq
-
-private theorem ggK1Dm_ordQ_eq_one {K : Type} [Field K] [Finite K] {p nf : ℕ} (_hp : p.Prime)
-    (h1 : p ∣ 2 ^ nf - 1) (hK : Nat.card K = 2 ^ nf) : OrdPNS.ordQ K p = 1 := by
-  have hle : 1 ≤ 2 ^ nf := Nat.one_le_two_pow
-  have hcast : ((Nat.card K : ℕ) : ZMod p) = 1 := by
-    rw [hK]
-    have hz : ((2 ^ nf - 1 : ℕ) : ZMod p) = 0 := (ZMod.natCast_eq_zero_iff _ p).mpr h1
-    rw [Nat.cast_sub hle, Nat.cast_one] at hz
-    exact sub_eq_zero.mp hz
-  rw [OrdPNS.ordQ_def, hcast, orderOf_one]
-
-private theorem ggK1Dm_natDegree_eq_one {K : Type} [Field K] [Finite K] {p nf : ℕ} (hp : p.Prime)
-    (hpK : (p : K) ≠ 0) (h1 : p ∣ 2 ^ nf - 1) (hK : Nat.card K = 2 ^ nf) {h : K[X]}
-    (hirr : Irreducible h) (hgd : h ∣ cyclotomic p K) : h.natDegree = 1 := by
-  rw [OrdPNS.natDegree_eq_ordQ hp hpK hirr hgd, ggK1Dm_ordQ_eq_one hp h1 hK]
-
-private theorem ggK1Dm_not_selfDual_of_degree_one {K : Type} [Field K] {p : ℕ}
-    (hp : p.Prime) (hp2 : p ≠ 2)
-    {h : K[X]} [Fact (Irreducible h)] (hmon : h.Monic) (hdeg : h.natDegree = 1)
-    (hord : orderOf (AdjoinRoot.root h) = p) : reciprocalPolynomial h ≠ h := by
-  intro hself
-  set rho := AdjoinRoot.root h with hrho
-  have hrhop : rho ^ p = 1 := by rw [← hord]; exact pow_orderOf_eq_one rho
-  have hrho0 : rho ≠ 0 := by
-    intro h0
-    rw [h0, zero_pow hp.ne_zero] at hrhop
-    exact zero_ne_one hrhop
-  have hrhoinv : rho ^ (p - 1) = rho⁻¹ := by
-    have hmul : rho ^ (p - 1) * rho = 1 := by
-      rw [← pow_succ, Nat.sub_add_cancel hp.one_le, hrhop]
-    exact eq_inv_of_mul_eq_one_left hmul
-  have hrhoroot : aeval rho h = 0 := by
-    rw [AdjoinRoot.aeval_eq, AdjoinRoot.mk_self]
-  have hstar : aeval rho⁻¹ (reciprocalPolynomial h) = 0 := by
-    have hrhoinv0 : rho⁻¹ ≠ 0 := inv_ne_zero hrho0
-    have := aeval_reciprocalPolynomial_of_unit (Units.mk0 (rho⁻¹) hrhoinv0) h
-    rw [Units.val_mk0, Units.val_inv_eq_inv_val, Units.val_mk0, inv_inv] at this
-    rw [this, hrhoroot, mul_zero, smul_zero]
-  have hrhoinvh : aeval rho⁻¹ h = 0 := by
-    have := hstar
-    rwa [hself] at this
-  have hc1 : h.coeff 1 = 1 := by
-    have hlead : h.coeff h.natDegree = 1 := hmon.leadingCoeff
-    rwa [hdeg] at hlead
-  have hXc : h = X + C (h.coeff 0) := by
-    conv_lhs => rw [eq_X_add_C_of_natDegree_le_one (le_of_eq hdeg)]
-    rw [hc1, C_1, one_mul]
-  have hdecomp : aeval rho h = rho + algebraMap K (AdjoinRoot h) (h.coeff 0) := by
-    calc aeval rho h = aeval rho (X + C (h.coeff 0)) :=
-          congrArg (fun p : K[X] => aeval rho p) hXc
-      _ = rho + algebraMap K (AdjoinRoot h) (h.coeff 0) := by simp
-  have hdecomp' : aeval rho⁻¹ h = rho⁻¹ + algebraMap K (AdjoinRoot h) (h.coeff 0) := by
-    calc aeval rho⁻¹ h = aeval rho⁻¹ (X + C (h.coeff 0)) :=
-          congrArg (fun p : K[X] => aeval rho⁻¹ p) hXc
-      _ = rho⁻¹ + algebraMap K (AdjoinRoot h) (h.coeff 0) := by simp
-  have hval : rho = - algebraMap K (AdjoinRoot h) (h.coeff 0) := by
-    have h1 : rho + algebraMap K (AdjoinRoot h) (h.coeff 0) = 0 := by
-      rw [← hdecomp]; exact hrhoroot
-    exact eq_neg_of_add_eq_zero_left h1
-  have hvalinv : rho⁻¹ = - algebraMap K (AdjoinRoot h) (h.coeff 0) := by
-    have h1 : rho⁻¹ + algebraMap K (AdjoinRoot h) (h.coeff 0) = 0 := by
-      rw [← hdecomp']; exact hrhoinvh
-    exact eq_neg_of_add_eq_zero_left h1
-  have hrhoeq : rho = rho⁻¹ := hval.trans hvalinv.symm
-  have hsq : rho ^ 2 = 1 := by
-    have hmul : rho * rho⁻¹ = 1 := mul_inv_cancel₀ hrho0
-    rw [← hrhoeq] at hmul
-    simpa [sq] using hmul
-  have hpdvd : p ∣ 2 := by rw [← hord]; exact orderOf_dvd_of_pow_eq_one hsq
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp hpdvd)
-
-private theorem ggK1Dm_selfDual_of_degree_two {K : Type} [Field K] [Finite K] {p : ℕ}
-    (hp : p.Prime)
-    (_hp2 : p ≠ 2) (hpK : (p : K) ≠ 0) (hpq : p ∣ Nat.card K + 1) {h : K[X]}
-    [Fact (Irreducible h)] (hirr : Irreducible h) (hmon : h.Monic) (h0 : h.coeff 0 ≠ 0)
-    (hgd : h ∣ cyclotomic p K) (hord : orderOf (AdjoinRoot.root h) = p) :
-    reciprocalPolynomial h = h := by
-  set rho := AdjoinRoot.root h with hrho
-  have hrhop : rho ^ p = 1 := by rw [← hord]; exact pow_orderOf_eq_one rho
-  have hrho0 : rho ≠ 0 := by
-    intro hzero
-    rw [hzero, zero_pow hp.ne_zero] at hrhop
-    exact zero_ne_one hrhop
-  have hrhoinv : rho ^ (p - 1) = rho⁻¹ := by
-    have hmul : rho ^ (p - 1) * rho = 1 := by
-      rw [← pow_succ, Nat.sub_add_cancel hp.one_le, hrhop]
-    exact eq_inv_of_mul_eq_one_left hmul
-  have hrhoinvroot : aeval rho⁻¹ h = 0 := by
-    have := SpNS.aeval_root_pow_pred hp hpK hgd hpq
-    rw [← hrho] at this
-    rwa [hrhoinv] at this
-  have hstarlam : aeval rho (reciprocalPolynomial h) = 0 := by
-    have := aeval_reciprocalPolynomial_of_unit (Units.mk0 rho hrho0) h
-    rw [Units.val_mk0, Units.val_inv_eq_inv_val, Units.val_mk0] at this
-    rw [this, hrhoinvroot, mul_zero, smul_zero]
-  have hk : AdjoinRoot.mk h (reciprocalPolynomial h) = 0 := by
-    rw [← AdjoinRoot.aeval_eq]; exact hstarlam
-  have hdiv : h ∣ reciprocalPolynomial h := AdjoinRoot.mk_eq_zero.mp hk
-  have hassoc := hirr.associated_of_dvd (irreducible_reciprocalPolynomial hirr h0) hdiv
-  exact (eq_of_monic_of_associated hmon (monic_reciprocalPolynomial h0) hassoc).symm
-
-private theorem ggK1Dm_primaryMultiplicity_pos {K V : Type} [Field K] [AddCommGroup V]
-    [Module K V] [FiniteDimensional K V] {x : Module.End K V}
-    (hsq : Squarefree (minpoly K x)) {h : K[X]} (hh : h ∈ primaryFactors x) :
-    0 < primaryMultiplicity x h := by
-  have : Fact (Irreducible h) := ⟨irreducible_of_mem_primaryFactors hh⟩
-  have : Nontrivial (primaryComponent x h) :=
-    Submodule.nontrivial_iff_ne_bot.mpr (primaryComponent_ne_bot hsq hh)
-  exact Module.finrank_pos
-
-private theorem ggK1Dm_sum_natDegree_le {K : Type} [Field K] {S : Finset K[X]} {Q : K[X]}
-    (hpair : (↑S : Set K[X]).Pairwise IsCoprime) (hmon : ∀ h ∈ S, h.Monic)
-    (hdvd : ∀ h ∈ S, h ∣ Q) (hQ : Q ≠ 0) :
-    ∑ h ∈ S, h.natDegree ≤ Q.natDegree := by
-  have hprod : (∏ h ∈ S, h) ∣ Q := Finset.prod_dvd_of_coprime (s := id) hpair hdvd
-  have hnd : (∏ h ∈ S, h).natDegree = ∑ h ∈ S, h.natDegree :=
-    natDegree_prod_of_monic S id hmon
-  have hle := natDegree_le_of_dvd hprod hQ
-  rwa [hnd] at hle
-
-private theorem ggK1Dm_exists_tail {H : ℕ} {l : List ℕ} (hlen : l.length ≤ H)
-    (hpos : ∀ j ∈ l, j ≠ 0) :
-    ∃ tail : List ℕ, tail.length = H ∧ tail.sum = l.sum ∧
-      Multiset.ofList (tail.filter (fun j => decide (j ≠ 0))) = (l : Multiset ℕ) := by
-  refine ⟨l ++ List.replicate (H - l.length) 0, ?_, ?_, ?_⟩
-  · rw [List.length_append, List.length_replicate]; omega
-  · rw [List.sum_append, List.sum_replicate]; simp
-  · have hfl : l.filter (fun j => decide (j ≠ 0)) = l :=
-      List.filter_eq_self.mpr (fun a ha => by simp [hpos a ha])
-    rw [List.filter_append, List.filter_replicate, hfl]
-    simp
-
 private theorem ggK1Dm_even_finrank_fixed {K V : Type*} [Field K] [CharP K 2] [AddCommGroup V]
     [Module K V] [FiniteDimensional K V] {Q : QuadraticForm K V} {p : ℕ} {x : V ≃ₗ[K] V}
     (hx : OddOrderIsometry Q p x) :
@@ -299,8 +149,8 @@ private theorem ggK1Dm_even_finrank_fixed {K V : Type*} [Field K] [CharP K 2] [A
       simp [h2K]
     exact LinearMap.BilinForm.IsAlt.even_finrank halt hfixed_nd
   · rw [CFSG.RankThree.Classical.primaryComponent_eq_bot_of_not_mem
-      CFSG.RankThree.Classical.irreducible_X_sub_one
-      CFSG.RankThree.Classical.monic_X_sub_one h1, finrank_bot]
+      irreducible_X_sub_one
+      monic_X_sub_one h1, finrank_bot]
     exact ⟨0, by simp⟩
 
 private theorem ggK1Dm_exists_split {p nf r : ℕ} {K ι : Type} [Field K] [Finite K]
@@ -310,8 +160,8 @@ private theorem ggK1Dm_exists_split {p nf r : ℕ} {K ι : Type} [Field K] [Fini
     ∃ m : List ℕ, GGK1DMultOf p nf 1 r K x m := by
   classical
   have : Fintype K := Fintype.ofFinite K
-  have : CharP K 2 := ggK1Dm_charP_two hK
-  have hpK : (p : K) ≠ 0 := ggK1Dm_prime_cast_ne_zero hp hp2 hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
+  have hpK : (p : K) ≠ 0 := ggK1Dw_prime_cast_ne_zero hp hp2 hK
   have H : AltPrimaryData (QuadraticMap.polarBilin Q) (isometryUnit (ggK1DLin x)) :=
     ggK1Dm_altData hiso
   have hX : ggK1DOrthEnd x ^ p = 1 := ggK1Dm_orthEnd_pow hiso
@@ -329,7 +179,7 @@ private theorem ggK1Dm_exists_split {p nf r : ℕ} {K ι : Type} [Field K] [Fini
     have hh' := (hmemT h).mp hh
     have hirr := irreducible_of_mem_primaryFactors hh'.1
     have hmon := monic_of_mem_primaryFactors hh'.1
-    have hgd := ggK1Dm_dvd_cyclotomic hp hirr hmon
+    have hgd := ggK1Df_dvd_cyclotomic hp hirr hmon
       (ggK1Dm_dvd_X_pow_sub_one hX hh'.1) hh'.2
     exact ggK1Dm_natDegree_eq_one hp hpK h1 hK hirr hgd
   have hnot : ∀ h ∈ primaryFactors (ggK1DOrthEnd x), h ≠ X - 1 → reciprocalPolynomial h ≠ h := by
@@ -337,7 +187,7 @@ private theorem ggK1Dm_exists_split {p nf r : ℕ} {K ι : Type} [Field K] [Fini
     have hhT : h ∈ T := (hmemT h).mpr ⟨hh, hne⟩
     have hirr := irreducible_of_mem_primaryFactors hh
     have : Fact (Irreducible h) := ⟨hirr⟩
-    exact ggK1Dm_not_selfDual_of_degree_one hp hp2 (monic_of_mem_primaryFactors hh)
+    exact ggK1CMu_not_selfDual_of_degree_one hp hp2 (monic_of_mem_primaryFactors hh)
       (hdeg1 h hhT) (orderOf_root_of_mem hp hX hh hne)
   have hsd_zero : (primaryFactors (ggK1DOrthEnd x)).filter
       (fun h => reciprocalPolynomial h = h ∧ h ≠ X - 1) = ∅ := by
@@ -368,7 +218,7 @@ private theorem ggK1Dm_exists_split {p nf r : ℕ} {K ι : Type} [Field K] [Fini
   have hdvdPS : ∀ h ∈ P ∪ P.image reciprocalPolynomial, h ∣ cyclotomic p K := by
     intro h hh
     have hh' := Finset.mem_filter.mp (hPS hh)
-    exact ggK1Dm_dvd_cyclotomic hp (irreducible_of_mem_primaryFactors hh'.1)
+    exact ggK1Df_dvd_cyclotomic hp (irreducible_of_mem_primaryFactors hh'.1)
       (monic_of_mem_primaryFactors hh'.1) (ggK1Dm_dvd_X_pow_sub_one hX hh'.1) hh'.2
   have hdegsum := ggK1Dm_sum_natDegree_le hpairPS hmonPS hdvdPS (cyclotomic_ne_zero p K)
   rw [natDegree_cyclotomic, Nat.totient_prime hp] at hdegsum
@@ -451,8 +301,8 @@ private theorem ggK1Dm_exists_nonsplit {p nf r : ℕ} {K ι : Type} [Field K] [F
     ∃ m : List ℕ, GGK1DMultOf p nf 2 r K x m := by
   classical
   have : Fintype K := Fintype.ofFinite K
-  have : CharP K 2 := ggK1Dm_charP_two hK
-  have hpK : (p : K) ≠ 0 := ggK1Dm_prime_cast_ne_zero hp hp2 hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
+  have hpK : (p : K) ≠ 0 := ggK1Dw_prime_cast_ne_zero hp hp2 hK
   have hpq : p ∣ Nat.card K + 1 := by rw [hK]; exact h2
   have H : AltPrimaryData (QuadraticMap.polarBilin Q) (isometryUnit (ggK1DLin x)) :=
     ggK1Dm_altData hiso
@@ -475,7 +325,7 @@ private theorem ggK1Dm_exists_nonsplit {p nf r : ℕ} {K ι : Type} [Field K] [F
     have hirr := irreducible_of_mem_primaryFactors hh'.1
     have : Fact (Irreducible h) := ⟨hirr⟩
     have hmon := monic_of_mem_primaryFactors hh'.1
-    have hgd := ggK1Dm_dvd_cyclotomic hp hirr hmon
+    have hgd := ggK1Df_dvd_cyclotomic hp hirr hmon
       (ggK1Dm_dvd_X_pow_sub_one hX hh'.1) hh'.2
     exact SpNS.natDegree_eq_two hp hp2 hpK hgd hpq
   have hselfdual : ∀ h ∈ primaryFactors (ggK1DOrthEnd x), h ≠ X - 1 →
@@ -484,9 +334,9 @@ private theorem ggK1Dm_exists_nonsplit {p nf r : ℕ} {K ι : Type} [Field K] [F
     have hhT : h ∈ T := (hmemT h).mpr ⟨hh, hne⟩
     have hirr := irreducible_of_mem_primaryFactors hh
     have : Fact (Irreducible h) := ⟨hirr⟩
-    have hgd := ggK1Dm_dvd_cyclotomic hp hirr (monic_of_mem_primaryFactors hh)
+    have hgd := ggK1Df_dvd_cyclotomic hp hirr (monic_of_mem_primaryFactors hh)
       (ggK1Dm_dvd_X_pow_sub_one hX hh) hne
-    exact ggK1Dm_selfDual_of_degree_two hp hp2 hpK hpq hirr
+    exact ggK1CMu_selfDual_of_degree_two hp hp2 hpK hpq hirr
       (monic_of_mem_primaryFactors hh) (H.coeff_zero_ne hh) hgd
       (orderOf_root_of_mem hp hX hh hne)
   have hP0 : IsReciprocalTransversal (ggK1DOrthEnd x) (∅ : Finset K[X]) := by
@@ -515,7 +365,7 @@ private theorem ggK1Dm_exists_nonsplit {p nf r : ℕ} {K ι : Type} [Field K] [F
   have hdvdT : ∀ h ∈ T, h ∣ cyclotomic p K := by
     intro h hh
     have hh' := (hmemT h).mp hh
-    exact ggK1Dm_dvd_cyclotomic hp (irreducible_of_mem_primaryFactors hh'.1)
+    exact ggK1Df_dvd_cyclotomic hp (irreducible_of_mem_primaryFactors hh'.1)
       (monic_of_mem_primaryFactors hh'.1) (ggK1Dm_dvd_X_pow_sub_one hX hh'.1) hh'.2
   have hdegsum := ggK1Dm_sum_natDegree_le hpairT hmonT hdvdT (cyclotomic_ne_zero p K)
   rw [natDegree_cyclotomic, Nat.totient_prime hp] at hdegsum

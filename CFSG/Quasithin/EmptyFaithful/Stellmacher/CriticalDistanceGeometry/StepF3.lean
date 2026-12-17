@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.CriticalDistanceGeometry.StepF1
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.CriticalDistanceGeometry.StepE
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -30,10 +31,6 @@ theorem tabF3_orth_stab_That : ∀ σ : Perm (Fin 5),
       σ ∈ S5ThatF := by
   decide +kernel
 
-theorem tabF3_T_sub : ∀ x ∈ S5TF, x ∈ S5SylF := by decide +kernel
-
-theorem tabF3_That_sub : ∀ x ∈ S5ThatF, x ∈ S5SylF := by decide +kernel
-
 open Equiv in
 def tabF3_C (t : Perm (Fin 5)) : Finset (Perm (Fin 5)) :=
   Finset.univ.filter fun σ => σ ^ 8 = 1 ∧
@@ -57,7 +54,7 @@ theorem relIndex_inf_le_two_of_three {A N : Subgroup G}
     (h : ∀ x ∈ A, ∀ y ∈ A, x ∈ N ∨ y ∈ N ∨ x * y ∈ N) : (A ⊓ N).relIndex A ≤ 2 := by
   by_cases hAN : A ≤ N
   · rw [inf_eq_left.mpr hAN, Subgroup.relIndex_self]; norm_num
-  · obtain ⟨x, hxA, hxN⟩ := IsConcreteLE.not_le_iff_exists.mp hAN
+  · obtain ⟨x, hxA, hxN⟩ := not_le_iff_exists_mem_notMem.mp hAN
     let f : Bool → ↥A ⧸ (A ⊓ N).subgroupOf A := fun b =>
       if b then QuotientGroup.mk (⟨x⁻¹, A.inv_mem hxA⟩ : ↥A) else QuotientGroup.mk 1
     have hsurj : Function.Surjective f := by
@@ -82,7 +79,7 @@ theorem pow_eight_of_pow_two_pow {K : Type*} [Group K] (φ : K →* Perm (Fin 5)
     (h : x ^ (2 ^ k) = 1) : φ x ^ 8 = 1 := by
   have h1 : φ x ^ (2 ^ k) = 1 := by rw [← map_pow, h, map_one]
   have h2 : orderOf (φ x) ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one h1
-  have h3 : orderOf (φ x) ∣ 120 := F53.card_perm5 ▸ orderOf_dvd_natCard (φ x)
+  have h3 : orderOf (φ x) ∣ 120 := card_perm_five ▸ orderOf_dvd_natCard (φ x)
   obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h2
   have hj3 : j ≤ 3 := by
     by_contra hcon
@@ -154,7 +151,7 @@ theorem stab_of_case_nat {M5 : Model 5} (hM : M5 = nat) {σ : Perm (Fin 5)}
     σ ∈ S5Syl := by
   subst hM
   rw [mem_S5Syl_iff]
-  exact tabF3_T_sub σ (tabF3_nat_stab σ fun b hb w => h b ((mem_S5T_iff b).mpr hb) w)
+  exact S43.Even.E17.S5TF_le σ (tabF3_nat_stab σ fun b hb w => h b ((mem_S5T_iff b).mpr hb) w)
 
 theorem stab_of_case_That {M5 : Model 5} (hM : M5 = orth) {σ : Perm (Fin 5)}
     (h : ∀ b ∈ S5That, ∀ w : M5.W, M5.act σ (M5.act b w * w⁻¹) = M5.act b w * w⁻¹) :

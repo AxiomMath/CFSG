@@ -20,7 +20,7 @@ theorem inFSqAS_of_cfShape {Q : Type} [Group Q] [Finite Q] {H T M : Subgroup Q} 
   have hE : E1.InE j (⊤ : Subgroup (Bar2 H)) := inE_of_cfShape hj hTb hCFb hS
   exact inFAS_top_of_inE j hE
     ⟨barImage H T, isSylowOf_two_iff_isSylowIn.mpr hTb, hasUniqueMaxOver_barImage hT hU⟩
-    (pCore_two_bar2_eq_bot H)
+    (UniquenessCase.PartTwo.s13_pCore_bar_eq_bot H)
 
 theorem inFSqAS_of_isSolvable {Q : Type} [Group Q] [Finite Q] {H T M : Subgroup Q}
     (hT : IsSylowIn 2 T H) (hU : calNIn H T = {M}) (hH : Group.IsSolvable ↥H) :

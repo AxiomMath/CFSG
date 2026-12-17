@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115AltSix
 public import CFSG.Permutation.AlternatingAutomorphism.Conjugation
 public import Certificates.Certificate7131
 public import Certificates.Certificate7132
+import CFSG.Mathlib.Algebra.Group.End.Certificate7132
 
 public section
 
@@ -177,7 +178,7 @@ theorem alt6_aut_fix
   have hc' := congrArg Subtype.val hc
   have hd' := congrArg Subtype.val hd
   rw [Ch1.AltSix.autOf_apply] at hc' hd'
-  obtain ⟨rfl, hσ⟩ := Certificates.certificate7131 σ b hc' hd'
+  obtain ⟨rfl, hσ⟩ := CertificateChecks.Batch7131.fix_check σ b hc' hd'
   have e : ∀ τ : Perm (Fin 6), Ch1.AltSix.autOf τ false = MulAut.conjNormal τ := fun _ => rfl
   rw [e]
   rcases hσ with rfl | rfl | rfl | rfl
@@ -201,7 +202,7 @@ theorem alt7_aut_fix (β : MulAut (alternatingGroup (Fin 7)))
     calc σ * (x : Perm (Fin 7)) = (σ * x * σ⁻¹) * σ := by group
       _ = x * σ := by rw [← h1]
   rw [hβ]
-  rcases Certificates.certificate7132 σ (hcomm _ hc) (hcomm _ hd) with rfl | rfl | rfl | rfl
+  rcases certificate7132 σ (hcomm _ hc) (hcomm _ hd) with rfl | rfl | rfl | rfl
   · exact Or.inl (map_one _)
   · exact Or.inr (Or.inl rfl)
   · exact Or.inr (Or.inr (Or.inl rfl))

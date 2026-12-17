@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7L710YBasic
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7L710Tools
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7L710CoverA
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7L710CoverB
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -50,25 +51,6 @@ theorem map_subtype_tripleOf_subgroupOf (h : Setup710 B T I) (i : Fin 3) :
   rw [Subgroup.map_subgroupOf_eq_of_le hT] at this
   exact this.symm
 
-omit [Finite G] in
-theorem coe_mem_normalizer_map {W : Subgroup G} {K : Subgroup W} {n : W}
-    (hn : n ∈ Subgroup.normalizer (K : Set W)) :
-    (n : G) ∈ Subgroup.normalizer ((K.map W.subtype : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · rintro ⟨k, hk, rfl⟩
-    exact ⟨n * k * n⁻¹, (Subgroup.mem_normalizer_iff.1 hn k).1 hk, rfl⟩
-  · rintro ⟨k', hk', hk'x⟩
-    refine ⟨n⁻¹ * k' * n, ?_, ?_⟩
-    · have h3 : n * (n⁻¹ * k' * n) * n⁻¹ ∈ K := by
-        have : n * (n⁻¹ * k' * n) * n⁻¹ = k' := by group
-        rw [this]; exact hk'
-      exact (Subgroup.mem_normalizer_iff.1 hn (n⁻¹ * k' * n)).2 h3
-    · have h1 : ((k' : W) : G) = (n : G) * x * (n : G)⁻¹ := hk'x
-      calc (((n⁻¹ * k' * n : W)) : G) = (n : G)⁻¹ * ((k' : W) : G) * (n : G) := by simp
-        _ = x := by rw [h1]; group
-
 theorem preQ_normalizer_decomp (h : Setup710 B T I) (i : Fin 3) {g : G}
     (hg : g ∈ preQ B T I
       (Subgroup.normalizer (tripleOf (tX B T I) i : Set (XQ B T I)))) :
@@ -95,7 +77,7 @@ theorem preQ_normalizer_decomp (h : Setup710 B T I) (i : Fin 3) {g : G}
   obtain ⟨z, hz, n, hn, hzn⟩ := frattini_odd_normal hZcard hU₁2 hwM
   refine ⟨z, hz, n, ⟨?_, n.2⟩, by rw [hzn]; rfl⟩
   rw [← map_subtype_tripleOf_subgroupOf h i]
-  exact coe_mem_normalizer_map hn
+  exact Quasithin.H13.Ch4.E443.coe_mem_normalizer_map hn
 
 theorem cover_of_subset {B T I : Subgroup G} (h : Setup710 B T I) (hf : YFacts B T I) (i : Fin 3)
     (hsub : (I : Set G) ⊆

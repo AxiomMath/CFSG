@@ -25,6 +25,9 @@ public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS3
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3323
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3329
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3330
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -39,7 +42,7 @@ theorem ggCompFieldAt_of_lieModel
     (hq : CFSG.Open.IsQuasisimple ↥X) {t : StatedLieTag} {n f : ℕ}
     (h : LieModel (↥X ⧸ Subgroup.center ↥X) t n 2 f)
     (ht : t ≠ .twistedB2 ∧ t ≠ .twistedF4 ∧ t ≠ .Tits) : GGCompFieldAt (2 ^ f) X := by
-  have hZ := CFSG.HardMathSupport.Timmesfeld.SporadicRank.center_quotient_center_eq_bot hq
+  have hZ := LocalAnalysis.GLTheoremA.Y10F.center_centerQuot_eq_bot hq
   obtain ⟨lab, hlab, htag, hrank, hchar, hdeg, hraw⟩ := exists_label_rawDatum_of_lieModel hZ h
   have hmk : MarkedModel lab (↥X ⧸ Subgroup.center ↥X) := by
     unfold MarkedModel
@@ -188,11 +191,6 @@ private theorem two_pow_ne_of_odd_ne_one {n c : ℕ} (hc : c % 2 = 1) (h1 : c �
     rw [pow_succ] at h
     omega
 
-private theorem primePower_eq_of_card_prime {q : PrimePower} {c : ℕ} (hc : c.Prime)
-    (h : q.card = c) : q.p = c ∧ q.exponent = 1 := by
-  rw [PrimePower.card_def] at h
-  exact (Nat.Prime.pow_eq_iff hc).mp h
-
 theorem ggCompFieldDataQ_of_compRelC
     {G : Type} [Group G] {X : Subgroup G}
     (hq : CFSG.Open.IsQuasisimple ↥X) {d : LieTypeIndex} (hd : d.characteristic = 2)
@@ -211,7 +209,7 @@ theorem ggCompFieldDataQ_of_compRelC
       rw [← hfj, hf]
       exact ggCompFieldAt_of_lieModel hq hm (hnsr (fun h => hdsr (hsr h)))
     ·
-      obtain ⟨hp, hex⟩ := primePower_eq_of_card_prime (by norm_num) h7
+      obtain ⟨hp, hex⟩ := primePower_eq_of_card (by norm_num) h7
       have hm := CFSG.Models.lieModel_A 1 q' hv φ
       have hs := (CFSG.StandardType.ChevTwo.blueprintLieModel_of_modelsLieModel
         (by simp [classicalTags]) hm).statedClassicalModel (by simp [classicalTags])
@@ -223,7 +221,7 @@ theorem ggCompFieldDataQ_of_compRelC
       rw [h2, pow_one, show (2 : ℕ) = 2 ^ 1 from rfl]
       exact ggCompFieldAt_of_lieModel hq hL ⟨by decide, by decide, by decide⟩
     ·
-      obtain ⟨hp, hex⟩ := primePower_eq_of_card_prime (by norm_num) h3
+      obtain ⟨hp, hex⟩ := primePower_eq_of_card (by norm_num) h3
       have hm := CFSG.Models.lieModel_twistedA 2 q' hv φ
       have hs := (CFSG.StandardType.ChevTwo.blueprintLieModel_of_modelsLieModel
         (by simp [classicalTags]) hm).statedClassicalModel (by simp [classicalTags])
@@ -234,12 +232,12 @@ theorem ggCompFieldDataQ_of_compRelC
         rw [show ValidLieTypeIndex.fieldExponent ⟨.twistedA 2 q', hv⟩ = q'.exponent from
           LieTypeIndex.fieldExponent_twistedA 2 q', hex]
       rw [hc, hf] at hs
-      exact Or.inr ⟨h2, Or.inr (CFSG.Quasithin.H13.card_of_statedClassicalModel_psu_three_three hs)⟩
+      exact Or.inr ⟨h2, Or.inr (StatedAPI.card_of_statedClassicalModel_psu_three_three hs)⟩
     · exact absurd (hk.symm.trans h3) (two_pow_ne_of_odd_ne_one (by norm_num) (by norm_num))
   | alternating n hn =>
     rcases hi with ⟨rfl, h5⟩ | ⟨rfl, h6⟩ | ⟨rfl, h8⟩
     ·
-      have hL := CFSG.Quasithin.H13.Obs3324.lieModel_of_alt5 (X := ↥X ⧸ Subgroup.center ↥X) φ
+      have hL := OddStandard.Seitz77.lieModel_of_alt (Y := ↥X ⧸ Subgroup.center ↥X) φ
       have hA := ggCompFieldAt_of_lieModel hq hL ⟨by decide, by decide, by decide⟩
       rcases h5 with h | h | h
       · exact Or.inl ⟨2, by norm_num, by rw [h]; exact hA⟩
@@ -250,12 +248,12 @@ theorem ggCompFieldDataQ_of_compRelC
       · refine Or.inr ⟨h, Or.inl ?_⟩
         rw [Nat.card_congr φ.toEquiv]
         show Nat.card (alternatingGroup (Fin 6)) = 360
-        rw [CFSG.Quasithin.H13.card_alternatingGroup_fin 6 (by norm_num)]
+        rw [Quasithin.Vol2.Ch10.SecA.card_alt 6 (by norm_num)]
         decide
       · exact absurd (hk.symm.trans h) (two_pow_ne_of_odd_ne_one (by norm_num) (by norm_num))
       · exact absurd (hk.symm.trans h) (two_pow_ne_of_odd_ne_one (by norm_num) (by norm_num))
     ·
-      have hs := CFSG.HardMathSupport.Cooperstein.Coordinator.EightFive.statedClassicalModel_of_alt8
+      have hs := RankThree.PartTwo.Sec19.Census194.RonanC194.statedPSL_four_two_of_eight
         (X := ↥X ⧸ Subgroup.center ↥X) φ
       have hL : LieModel (↥X ⧸ Subgroup.center ↥X) .PSL 4 2 1 :=
         Or.inl ⟨by simp [classicalTags], hs⟩

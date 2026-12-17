@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbZ4Stmt
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbZ4SD
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -64,7 +65,7 @@ theorem mem_Q_decomp (hp : Z4Pre t L S x₁ x₂ lam rho tau) {a : G}
   simpa using hb
 
 theorem comm_v₁ (hp : Z4Pre t L S x₁ x₂ lam rho tau) : z4Comm t v₁ = x₁ ^ 2 := by
-  have hy : x₁ ^ 2 ∈ ctxYq t tau x₁ x₂ rho := hp.V_le_Y CFSG.OddStandard.SmallF3.HarrisU33.Ctx4Q.y_mem_V
+  have hy : x₁ ^ 2 ∈ ctxYq t tau x₁ x₂ rho := hp.V_le_Y FritzII.x1sq_mem
   have hc : v₁ * x₁ ^ 2 = x₁ ^ 2 * v₁ :=
     hp.Y_comm _ (hV.V'_le_Y hV.v₁_mem) _ hy
   unfold z4Comm

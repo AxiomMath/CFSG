@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Milestones.ASVolI.A3Aut.SBL3
+import CFSG.Mathlib.LinearAlgebra.Matrix.Transvection
 
 public section
 

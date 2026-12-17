@@ -3,6 +3,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsSylowPositionBase
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsFrattini
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 @[expose] public section
 

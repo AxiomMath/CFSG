@@ -9,6 +9,7 @@ public import CFSG.RankThree.PartTwo.Census.Classical.EvenPrimes
 public import CFSG.Assembly.GL83LieDefs
 public import CFSG.Monster.B.TwoA.Census.PermClasses
 public import CFSG.RankThree.PartTwo.Census.Classical.EvenUnitary
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -67,7 +68,7 @@ theorem exists_cover_psu
     QuotientGroup.ker_mk' _
   have hπc : π.ker ≤ Subgroup.center (StatedSU n (2 ^ f) K) := by
     rw [hπk]
-    exact CFSG.RankThree.PartTwo.Census.statedScalars_subgroupOf_le_center _
+    exact LieType.SemisimpleCentralizers.HeldLang.suScalars_le_center _
   have hcard : Nat.card (hopfMultiplier (StatedProj (StatedSU n (2 ^ f) K))) =
       Nat.card π.ker := by
     rw [hcardM, hπk, (CFSG.LinearGroups.unitary_scalar_kernel Nat.prime_two hK (by omega)).2.2]
@@ -96,8 +97,8 @@ theorem psu_large_false {G : Type} [Group G] [Finite G] {p : ℕ} {L A₀ F : Su
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     exact charP_of_card_eq_prime_pow (p := 2) (f := f * 2)
       (by rw [Fintype.card_eq_nat_card, hK, pow_mul])
-  have hU : UnitaryFieldData 2 f K := unitaryFieldData_two hK hf1
-  obtain ⟨r, hr, hr2, hrq⟩ := CFSG.RankThree.PartTwo.Census.exists_odd_prime_dvd_two_pow_add_one hf1
+  have hU : UnitaryFieldData 2 f K := SeitzReduction.SymplecticPilot.ctua_unitaryFieldData hK hf1
+  obtain ⟨r, hr, hr2, hrq⟩ := StandardType.ggK1Dl_odd_prime_dvd hf1
   have h4 := CFSG.RankThree.PartOne.KFU.le_localRank_of_surjective_statedSU_torus (k := 3) hU hr
     hrq (by omega) (Or.inl (by omega)) ρ hρs hρk
   have h3 := (CFSG.RankThree.OddKernel.localRank_le_evenRank hr hr2).trans h.evenRank_le

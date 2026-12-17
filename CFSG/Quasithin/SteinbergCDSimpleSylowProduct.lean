@@ -45,8 +45,8 @@ theorem simple_order_two_power_three_prime_sylow_product_rigidity {G : Type*} [G
       omega
   have hS : Nat.card S = 2 ^ a := by
     rw [Sylow.card_eq_multiplicity, hcard, mul_assoc,
-      Nat.factorization_mul (by positivity) (by have := hr.pos; positivity), Finsupp.add_apply,
-      Nat.factorization_eq_zero_of_not_dvd hr2, Nat.factorization_pow, Finsupp.smul_apply,
+      Nat.factorization_mul (by positivity) (by have := hr.pos; positivity), add_apply,
+      Nat.factorization_eq_zero_of_not_dvd hr2, Nat.factorization_pow, smul_apply,
       Nat.Prime.factorization_self Nat.prime_two, smul_eq_mul, mul_one, add_zero]
   set d := Nat.card ((QuotientGroup.mk : G → G ⧸ (S : Subgroup G)) '' (A : Set G)) with hd
   have hBcard : Nat.card B = 2 ^ a * d := by

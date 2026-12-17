@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.OneLieMSideDefsAux
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GenericLayerReductionDefs
 import CFSG.LocalAnalysis.RankThreeTheoremC.D1BetaRank3
 public import CFSG.LocalAnalysis.AGLEmbedding.SporadicBeta
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -29,7 +30,7 @@ theorem betaLieCyclic_of_outCyclic (hOut : LocalAnalysis.RankThreeTheoremC.KFact
   intro K _ _ hs hnab d he p hp hp2 T _ hTc
   obtain ⟨e⟩ := he
   exact LocalAnalysis.RankThreeTheoremC.pRank_mulAut_le_two_of_isCyclic_sylow hp
-    (center_eq_bot_of_isSimpleGroup_of_nonabelian hs hnab) T hTc
+    (center_eq_bot_of_simple' hs hnab) T hTc
     (hOut K hs hnab ⟨.lie d, ⟨e⟩⟩ p hp hp2 T hTc)
 
 theorem kFactBetaLie_of_rankOneFamilies (hId : KFactOneLieIdent) (hC : BetaLieCyclic)

@@ -42,7 +42,7 @@ include s
 
 theorem oTwoFstarIn_M_not_le : ¬ oTwoFstarIn M ≤ H := fun hFs => by
   apply s.ne
-  refine a4_4_3 (pCoreOf_le_oTwoFstarIn H) (le_inf (oTwoFstarIn_le H) s.le)
+  refine a4_4_3 (pCoreOf_le_oTwoFstarIn H) (le_inf (C2ThirteenStep.oTwoFstarIn_le H) s.le)
     (a44Hyp_oTwoFstarIn H) s.inM.1 s.hyp.maxTwoLocal ?_
   rwa [map_O2Fstar_eq_oTwoFstarIn]
 

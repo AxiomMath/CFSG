@@ -15,12 +15,6 @@ section Transport
 
 variable {G : Type*} [Group G]
 
-theorem charTwo_subgroupOf {X L : Subgroup G} (hXL : X ≤ L) (h : CharTwo X) :
-    CharTwo (X.subgroupOf L) := by
-  rw [charTwo_iff_internal] at h ⊢
-  exact CFSG.RankThreeCoreUniqueness.Helpers.self_centralizing_pCore_of_mulEquiv 2
-    (Subgroup.subgroupOfEquivOfLe hXL).symm h
-
 theorem eq_commutator_of_central_aux {z a d : G} (hzz : z * z = 1)
     (hd : d = (a⁻¹ * (z⁻¹ * a * z))⁻¹) (hcen : a * d = d * a) : d = ⁅a, z⁆ := by
   have hzinv : z⁻¹ = z := inv_eq_of_mul_eq_one_right hzz
@@ -152,7 +146,7 @@ theorem lemma115_exists_invDatum {H S M : Subgroup G} {z : G} (h : Lemma115Hyp H
         calc z⁻¹ * (x : G) * z = z⁻¹ * (z * x) := by rw [mul_assoc, hx]
           _ = x := by group
     rw [hfix]
-    exact charTwo_subgroupOf inf_le_left hchar
+    exact Quasithin.EmptyFaithfulMultiple.L15422.charTwo_subgroupOf inf_le_left hchar
 
 end Local
 

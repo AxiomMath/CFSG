@@ -6,6 +6,8 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Msd3R27Card
 import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.S3AmalgamBound.FFSolvable
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Msd3R27Escape
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -235,7 +237,7 @@ theorem center3_of_factorization_cyclic27
       ((S : Subgroup ↥(ffC M T)).map (ffC M T).subtype) (MulAut.conj g).toMonoidHom
       (MulAut.conj g).injective)).mp hS
   have hDN : W ≤ Subgroup.normalizer ((W ⊓ ffC M T : Subgroup G) : Set G) := fun w hw =>
-    mem_normalizer_inf_of_mem_normalizers (Subgroup.le_normalizer hw) (hCnM (hWM hw))
+    WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hw) (hCnM (hWM hw))
   have hcon : CFSG.ABGLocalTools.IsPConstrained 3 ↥M :=
     CFSG.ABGLocalTools.isPConstrained_of_isSolvable c.solvable
   obtain ⟨P₀, hP₀D₀, hP₀3, hP₀n⟩ :=
@@ -282,7 +284,7 @@ theorem center3_of_thompson_cyclic27
     intro h
     apply twoLocal_pCoreOf_ne_bot hc.esc.maxTwoLocal_M.1
     rw [eq_bot_iff, ← h]
-    exact CFSG.Quasithin.B6.pCoreOf_two_le_of_isSylowTwoOf hT
+    exact Quasithin.pCoreOf_le_of_isSylowTwoOf hT
   have hJ1 : thompsonJ T ≠ ⊥ := Setup.thompsonJ_ne_bot hT.2.1 hT1
   have hJ2 : IsPGroup 2 (thompsonJ T) := hT.2.1.to_le (B6.thompsonJ_le T)
   obtain ⟨-, hfac⟩ := CFSG.Quasithin.B2_7_of_le_factor hMV hT hJ

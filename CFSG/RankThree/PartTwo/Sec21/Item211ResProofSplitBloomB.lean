@@ -4,7 +4,6 @@ public import CFSG.RankThree.PartTwo.Sec21.Item211ResProofSplitNine
 public import CFSG.RankThree.PartTwo.Toolkit.Split
 import CFSG.RankThree.SubgroupLists.DicksonGL2
 public import CFSG.Assembly.QuasithinDefs
-public import CFSG.Foundations
 public import CFSG.GroupTheory.BaerSuzuki
 public import CFSG.GroupTheory.HallHigmanPiCore
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
@@ -178,7 +177,7 @@ theorem SplitHyp.concl_of_statedSL [Finite G] (h : SplitHyp A B N)
       rcases hy with rfl | rfl
       · exact hA
       · exact hB
-    rw [Toolkit.closure_slA_slB] at hle
+    rw [Certificates.certificate8173] at hle
     intro y
     exact hle (Subgroup.mem_top y)
   have htriv : ∀ (y : SL33) (d : Fin 4 → ZMod 3), ρ y d - d ∈ W := by

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGExcElemToralCyclic
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwFieldCube
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.Stroth.HeisD4.HoldsTw
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.TwE6RegularInputs
+import CFSG.Mathlib.SetTheory.Cardinal.ENNReal
 
 public section
 
@@ -14,7 +15,7 @@ open CFSG.Open CFSG.LocalAnalysis.GLTheoremB
 open CFSG.LieType.Chevalley CFSG.Blueprint.Chevalley CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 open CFSG.LieType.SeitzGeneration.ExcWideThree (TwLangData twPlanePre mem_twPlanePre_iff card_twPlanePre
   diagG diagG_apply twistedTorus_le ringChar_eq_of_card_pow)
-open CFSG.LieType.SeitzGeneration.ExcHighThree (rootCharHom exists_rootDiagUnit_of_mem_torusGroup)
+open CFSG.LieType.SeitzGeneration.ExcHighThree (rootCharHom)
 open CFSG.HardMathSupport.Timmesfeld.CrossChar (twistedE6InndiagGL twistedE6InndiagConj
   twistedE6InndiagConj_apply twistedE6InndiagConj_injective range_twistedE6InndiagConj)
 
@@ -89,11 +90,11 @@ theorem not_isToralTwE6 {S : Type} [Group S] [Finite S] {A : Subgroup (MulAut S)
       change D.g0⁻¹ * baseChangeGL (algebraMap K (AlgebraicClosure K)) (D.c * x * D.c⁻¹) * D.g0 = t
       rw [← hte']
       group
-    obtain ⟨a, ha⟩ := exists_rootDiagUnit_of_mem_torusGroup (twistedTorus_le _ _ ht)
+    obtain ⟨a, ha⟩ := StandardType.ggKGEc_exists_rootDiagUnit_of_mem_torusGroup (twistedTorus_le _ _ ht)
     exact ⟨a, by rw [hdt, ← ha]; rfl⟩
   let φ : ↥P →* ↥T₀ := ((diagG D.g0 D.c).comp P.subtype).codRestrict T₀ fun x => hdiagT x x.2
   have hrinj : Function.Injective (rootDiagUnitHom Tag.E6 (AlgebraicClosure K)) :=
-    fun a b h => CFSG.HardMathSupport.Timmesfeld.CrossChar.rootDiagUnit_injective h
+    fun a b h => HardMathSupport.C14W1.rootDiagUnit_injective' h
   let ι : (Fin Tag.E6.rank → (AlgebraicClosure K)ˣ) ≃* ↥T₀ := MonoidHom.ofInjective hrinj
   set α : Fin TwistTag.E6.tag.rank → ℤ := Pi.single 0 1 with hα
   have hαr : IsRoot TwistTag.E6.tag α := isRoot_single _ _
@@ -289,7 +290,7 @@ theorem exists_fixed_two_elem_of_two {K₀ : Type} [Field K₀] [Finite K₀] (h
   obtain ⟨t, ht, hte⟩ := Subgroup.mem_map.1 (hin _ (Subgroup.mem_zpowers (baseChangeGL ι gm)))
   have hte' : g0 * t * g0⁻¹ = baseChangeGL ι gm := hte
   have htd : g0⁻¹ * baseChangeGL ι gm * g0 = t := by rw [← hte']; group
-  obtain ⟨a, ha⟩ := exists_rootDiagUnit_of_mem_torusGroup (twistedTorus_le _ _ ht)
+  obtain ⟨a, ha⟩ := StandardType.ggKGEc_exists_rootDiagUnit_of_mem_torusGroup (twistedTorus_le _ _ ht)
   have ha3 : a ^ 3 = 1 := by
     have h1 : rootDiagUnit TwistTag.E6.tag (a ^ 3) = rootDiagUnit TwistTag.E6.tag 1 := by
       have e1 : rootDiagUnit TwistTag.E6.tag (a ^ 3) = (rootDiagUnit TwistTag.E6.tag a) ^ 3 :=
@@ -300,9 +301,9 @@ theorem exists_fixed_two_elem_of_two {K₀ : Type} [Field K₀] [Finite K₀] (h
       calc (g0⁻¹ * baseChangeGL ι gm * g0) ^ 3 = g0⁻¹ * (baseChangeGL ι gm) ^ 3 * g0⁻¹⁻¹ := by
             rw [← conj_pow, inv_inv]
         _ = 1 := by rw [← map_pow, hgm3, map_one, mul_one, inv_inv, inv_mul_cancel]
-    exact CFSG.HardMathSupport.Timmesfeld.CrossChar.rootDiagUnit_injective h1
+    exact HardMathSupport.C14W1.rootDiagUnit_injective' h1
   have hne3 : ((3 : ℕ) : L) ≠ 0 :=
-    CFSG.LieType.SeitzGeneration.ExcHighThree.natCast_three_ne_zero_of_not_dvd (K := K₀) h3K
+    natCast_three_ne_zero (K := K₀) h3K
   have : NeZero ((3 : ℕ) : L) := ⟨hne3⟩
   obtain ⟨ζ, hζ⟩ := HasEnoughRootsOfUnity.exists_isPrimitiveRoot L 3
   have hζu : IsUnit ζ := hζ.isUnit (by norm_num)
@@ -538,12 +539,6 @@ open CFSG.LieType.SeitzGeneration.ExcWideThree (TwE6NormalizesR exists_twLangDat
 open CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross (TwistedE6DiagIsotropic)
 open CFSG.HardMathSupport.Timmesfeld.CrossChar (exists_cubeExt twistedE6PlaneToralLang_proved)
 
-theorem isElementaryAbelian_of_isElemAbelian' {G : Type*} [Group G] {E : Subgroup G}
-    (hE : IsElemAbelian 3 E) : CFSG.IsElementaryAbelian 3 ↥E :=
-  { toIsMulCommutative := hE.1
-    exponent_dvd_p := Monoid.exponent_dvd_of_forall_pow_eq_one fun g =>
-      Subtype.ext (by rw [Subgroup.coe_pow, hE.2 g g.2, Subgroup.coe_one]) }
-
 theorem outerPlane_regular {S : Type} [Group S] [Finite S] {A : Subgroup (MulAut S)}
     (hno : Claims1310r.NoPlaneTwoSub A) {f : ℕ} (hf : 1 ≤ f) {K : Type} [Field K] [Finite K]
     (σ : K ≃+* K) (hσ : ∀ c, σ c = c ^ (2 ^ f)) (hK : Nat.card K = (2 ^ f) ^ 2)
@@ -557,7 +552,7 @@ theorem outerPlane_regular {S : Type} [Group S] [Finite S] {A : Subgroup (MulAut
   have h2K : ringChar K = 2 :=
     ringChar_eq_of_card_pow Nat.prime_two hf K (by rw [hK, ← pow_mul, mul_comm])
   have h3K : ringChar K ≠ 3 := by rw [h2K]; norm_num
-  have hEi : CFSG.IsElementaryAbelian 3 ↥E := isElementaryAbelian_of_isElemAbelian' hEel
+  have hEi : CFSG.IsElementaryAbelian 3 ↥E := HardMathSupport.Solomon.Coordinator.i253_isElementaryAbelian hEel
   have hE9' : 9 ≤ Nat.card E := by rw [hE9]; norm_num
   have hinj := twistedE6InndiagConj_injective Nat.prime_two hf hK σ hσ
   refine ⟨?_, ?_⟩

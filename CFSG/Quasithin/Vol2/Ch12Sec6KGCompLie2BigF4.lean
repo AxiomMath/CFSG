@@ -63,7 +63,7 @@ theorem exists_inv_tOne (hm : 1 ≤ m) (hK : Nat.card K = 2 ^ (2 * m + 1))
     ∃ y : F4.reeGamma K m, Odd (orderOf y) ∧ w * y * w⁻¹ = y⁻¹ ∧ ¬ (y ^ 3 = 1 ∨ y ^ 5 = 1) := by
   have : CharP K 2 := ‹CharP K F4.prime›
   have hΓ : ∀ g : SL2 K, largeReeA1Hom K m g ∈ F4.reeGamma K m := fun g =>
-    rankOneGroupOne_le_reeGamma hK (by rw [rankOneGroupOne_eq_range hK]; exact ⟨g, rfl⟩)
+    RankThree.PartOne.SEITZ7.rankOneGroupOne_le_reeGamma' hK (by rw [rankOneGroupOne_eq_range hK]; exact ⟨g, rfl⟩)
   set n : F4.reeGamma K m := ⟨weylTwo K * weylOne K * weylTwo K,
     mul_mem (mul_mem weylTwo_mem weylOne_mem) weylTwo_mem⟩
   set φ : SL2 K →* F4.reeGamma K m :=
@@ -81,7 +81,7 @@ theorem exists_inv_zOne (hm : 1 ≤ m) (hK : Nat.card K = 2 ^ (2 * m + 1))
     {w : F4.reeGamma K m} (hw : (w : ModGL F4.tag K) = sylowH m K 0 1) :
     ∃ y : F4.reeGamma K m, Odd (orderOf y) ∧ w * y * w⁻¹ = y⁻¹ ∧ ¬ (y ^ 3 = 1 ∨ y ^ 5 = 1) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hR := rankOneGroupTwo_le_reeGamma hK
+  have hR := RankThree.PartOne.SEITZ7.rankOneGroupTwo_le_reeGamma' hK
   have hSz : SuzukiModel (rankOneGroupTwo K m) 2 (2 * m + 1) :=
     ⟨rfl, m, hm, K, inferInstance, inferInstance, rfl, hK, ⟨rankOneEquivSuzuki K m hm hK⟩⟩
   have : Finite (rankOneGroupTwo K m) :=

@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.IVK.Defs
 public import CFSG.CharacterTheory.PSL2Table.Tori
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -54,27 +56,19 @@ theorem normalizer_unipotent_eq (h2 : (2 : F) ≠ 0) :
     have := borel_conj_mem_unipotent ((borel F).inv_mem hg) hh
     simpa [mul_assoc] using this
 
-theorem unipotent_le_borel : unipotent F ≤ borel F := by
-  rintro x ⟨A, hA, rfl⟩
-  exact ⟨A, ((mem_unipSL_iff A).1 hA).1, rfl⟩
-
-theorem splitTorus_le_borel : splitTorus F ≤ borel F := by
-  rintro x ⟨A, hA, rfl⟩
-  exact ⟨A, ((mem_splitSL_iff A).1 hA).2, rfl⟩
-
 theorem unipotent_sup_splitTorus : unipotent F ⊔ splitTorus F = borel F := by
   apply le_antisymm
   · exact sup_le unipotent_le_borel splitTorus_le_borel
   · rintro x ⟨A, hA, rfl⟩
     have h10 : (A : Matrix (Fin 2) (Fin 2) F) 1 0 = 0 := hA
-    have hdet := det_entries A
+    have hdet := det_two A
     rw [h10, mul_zero, sub_zero] at hdet
     have h0 : (A : Matrix (Fin 2) (Fin 2) F) 0 0 ≠ 0 := left_ne_zero_of_mul_eq_one hdet
     have h11 : (A : Matrix (Fin 2) (Fin 2) F) 1 1 = ((A : Matrix (Fin 2) (Fin 2) F) 0 0)⁻¹ :=
       eq_inv_of_mul_eq_one_right hdet
     have hA' : A = unip ((A : Matrix (Fin 2) (Fin 2) F) 0 1 * (A : Matrix (Fin 2) (Fin 2) F) 0 0) *
         diag (Units.mk0 _ h0) := by
-      apply SL_ext <;> simp [mul_apply_SL, h10, h11]
+      apply SL_ext_entries <;> simp [sl_mul_apply, h10, h11]
       field_simp
     rw [hA', map_mul]
     exact Subgroup.mul_mem_sup (mk_unip_mem_unipotent _) (mk_diag_mem_splitTorus _)
@@ -118,15 +112,6 @@ theorem card_splitTorus_eq [Finite F] (h2 : (2 : F) ≠ 0) :
   have h := card_splitTorus h2 (F := F)
   rw [Nat.card_eq_fintype_card (α := F)]
   omega
-
-theorem normalizer_map_equiv {G H : Type*} [Group G] [Group H] (ψ : G ≃* H) (S : Subgroup G) :
-    Subgroup.normalizer ((S.map ψ.toMonoidHom : Subgroup H) : Set H) =
-      (Subgroup.normalizer (S : Set G)).map ψ.toMonoidHom := by
-  ext x
-  obtain ⟨y, rfl⟩ := ψ.surjective x
-  simp only [Subgroup.mem_normalizer_iff, Subgroup.mem_map_equiv, MulEquiv.symm_apply_apply,
-    map_mul, map_inv]
-  exact ⟨fun h g => by simpa using h (ψ g), fun h h' => h (ψ.symm h')⟩
 
 theorem IsFrobeniusSplit.map_equiv {G H : Type} [Group G] [Group H] (ψ : G ≃* H)
     {W D N : Subgroup G} (h : IsFrobeniusSplit W D N) :

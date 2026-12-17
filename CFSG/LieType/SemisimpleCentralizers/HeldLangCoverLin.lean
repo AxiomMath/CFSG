@@ -40,7 +40,7 @@ theorem isI5UniversalCover_SL (n : ℕ) (q : TauCeti.PrimePower) (hd : (TauCeti.
     IsI5UniversalCover ⟨.A n q, hd⟩ (Matrix.SpecialLinearGroup (Fin (n + 1)) (GaloisField q.p q.exponent)) := by
   have hcardF : Nat.card (GaloisField q.p q.exponent) = q.card := by
     rw [GaloisField.card q.p q.exponent q.exponent_pos.ne', TauCeti.PrimePower.card_def]
-  refine ⟨⟨(CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect hN).commutator_eq_top, hsimple⟩,
+  refine ⟨⟨(ClassicalModels.specialLinear_isPerfect_of_three_le hN).commutator_eq_top, hsimple⟩,
     ⟨(CFSG.ClassicalModels.linearCatalogCandidateEquivPSL n q hd).symm⟩, isCyclic_center_SL, ?_⟩
   rw [card_center_SL_eq, hcardF]
   rfl
@@ -96,7 +96,7 @@ theorem kd264I5CoverLift_linear (n : ℕ) (q : TauCeti.PrimePower) (hd : (TauCet
         Subgroup.center (Matrix.SpecialLinearGroup (Fin (n + 1)) (GaloisField q.p q.exponent)) ≃*
         K ⧸ Subgroup.center K := eP.trans eK.symm
     have hperf : Group.IsPerfect (Matrix.SpecialLinearGroup (Fin (n + 1)) (GaloisField q.p q.exponent)) :=
-      CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect hN
+      ClassicalModels.specialLinear_isPerfect_of_three_le hN
     have hsec : ∀ (E : Type) [Group E] [Finite E]
         (π : E →* Matrix.SpecialLinearGroup (Fin (n + 1)) (GaloisField q.p q.exponent)),
         Function.Surjective π → π.ker ≤ Subgroup.center E →

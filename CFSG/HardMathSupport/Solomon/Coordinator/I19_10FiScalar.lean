@@ -43,9 +43,6 @@ theorem fi22FiveQGenArrs_zero : fi22FiveQGenArrs[0]! = fi22FiveQ1Arr := by
 theorem fi22FiveQGenArrs_one : fi22FiveQGenArrs[1]! = fi22FiveQ2Arr := by
   simp [fi22FiveQGenArrs]
 
-theorem fi22FiveQGenArrs_size : fi22FiveQGenArrs.size = 2 := by
-  simp [fi22FiveQGenArrs]
-
 theorem fi22ScalarPerm_conj_gen
     {x : Equiv.Perm (Fin 3510)} (hx : x ∈ permsA 3510 fi22FiveQGenArrs) :
     fi22ScalarPerm * x * fi22ScalarPerm⁻¹ = x ^ 2 := by
@@ -54,7 +51,7 @@ theorem fi22ScalarPerm_conj_gen
   subst hx'
   have hk2 : k < 2 := fi22FiveQGenArrs_size ▸ hk
   have hq := rep_qgen hk
-  have hc := Certificates.certificate13522
+  have hc := CertificateChecks.Batch13522.check
   simp only [fi22ScalarCheck, Bool.and_eq_true] at hc
   have key : fi22ScalarPerm * permOfArr 3510 fi22FiveQGenArrs[k]! =
       permOfArr 3510 fi22FiveQGenArrs[k]! ^ 2 * fi22ScalarPerm := by

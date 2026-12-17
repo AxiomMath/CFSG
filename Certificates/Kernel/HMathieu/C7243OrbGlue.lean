@@ -5,6 +5,7 @@ public import Certificates.Kernel.HMathieu.T24Glue
 public import CFSG.Certificates.Kernel.HMathieu.RepSound
 public import CFSG.Certificates.Kernel.HMathieu.MatSearch
 import CFSG.Certificates.Kernel.HMathieu.FixTabSound
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -79,7 +80,7 @@ theorem mkF_eq_mkT {x : Nat} (hx : x < 191) (t : Nat) : mkF (mkD T24.rows) 191 x
   by_cases ht : t = 191
   · subst ht
     rfl
-  · rw [ite_eq_right ht, CFSG.KC.HMathieu.beq_false_of_ne ht]
+  · rw [ite_eq_right ht, CFSG.nbeqF ht]
     rfl
 
 @[expose] noncomputable def memsE (i : Nat) : List T24s2.Elem :=
@@ -92,6 +93,8 @@ theorem el_mem_inv24 {x : Nat} (hx : x < 191) : el inv24s2 x ∈ inv24s2 := by
 theorem idxOf_el' {x : Nat} (hx : x ≤ 191) : inv24s2.idxOf (el inv24s2 x) = x :=
   idxOf_el T24.gtabs (by rw [T24.len]; exact hx)
 
+set_option maxRecDepth 100000 in
+set_option shiftLeft.threshold 75000 in
 theorem struct_sound : ∀ i < 752, (∀ y ∈ mems (repRank i) i, y < 191) ∧ IndepList (memsE i) ∧
     CMask inv24s2 (memsE i) (cmOf (repRank i) i) ∧
     ∀ s, (mask i).testBit s = true ↔ ∃ z ∈ subprods (memsE i), inv24s2.idxOf z = s := by
@@ -114,7 +117,7 @@ theorem struct_sound : ∀ i < 752, (∀ y ∈ mems (repRank i) i, y < 191) ∧ 
     · simp only [mems, List.map_nil, subprods, List.mem_singleton, exists_eq_left,
         List.idxOf_eq_length (one_notMem T24.gtabs), T24.len, Nat.testBit_two_pow,
         decide_eq_true_eq]
-  · simp only [structOK, CFSG.KC.HMathieu.beq_false_of_ne hi0, Bool.cond_false,
+  · simp only [structOK, CFSG.nbeqF hi0, Bool.cond_false,
       Bool.and_eq_true, Nat.blt_eq, strictBo_eq_app,
       Bool.not_eq_true'] at hs
     obtain ⟨⟨⟨⟨hp, hr⟩, hx⟩, hc⟩, hn, hm⟩ := hs
@@ -162,7 +165,7 @@ theorem struct_sound : ∀ i < 752, (∀ y ∈ mems (repRank i) i, y < 191) ∧ 
         · obtain ⟨z, hz, rfl⟩ := (hsp t).1 hb
           refine ⟨_, mem_subprods_cons.2 (Or.inr ⟨z, hz, rfl⟩), ?_⟩
           rw [idxOf_mul T24.gtabs hxR (mem_or_one_of_subprods T24.gtabs hci hz)
-            (commute_subprods hcomm z hz), hxi, T24.len, mkF_eq_mkT hx]
+            (CFSG.KC.LQT.Syl.Pf.commute_subprods hcomm z hz), hxi, T24.len, mkF_eq_mkT hx]
       · rintro ⟨z, hz, rfl⟩
         rcases mem_subprods_cons.1 hz with hz | ⟨w, hw, rfl⟩
         · exact Or.inl ((hsp _).2 ⟨z, hz, rfl⟩)
@@ -171,7 +174,7 @@ theorem struct_sound : ∀ i < 752, (∀ y ∈ mems (repRank i) i, y < 191) ∧ 
             rw [T24.len] at this
             omega
           · rw [idxOf_mul T24.gtabs hxR (mem_or_one_of_subprods T24.gtabs hci hw)
-              (commute_subprods hcomm w hw), hxi, T24.len, mkF_eq_mkT hx]
+              (CFSG.KC.LQT.Syl.Pf.commute_subprods hcomm w hw), hxi, T24.len, mkF_eq_mkT hx]
 
 theorem scan_rec {j : Nat} {l : List Nat} {c S : Nat} : ∀ (xs : List Nat) (k : Nat),
     scan j l c S xs k = true → ∀ x ∈ xs, c.testBit x = true → S.testBit x = false →
@@ -233,7 +236,7 @@ theorem ext_of_rep {i : Nat} (hi : i < 752) (h6 : repRank i < 6) {x : T24s2.Elem
   obtain ⟨hpos, hind, hcm, hsp⟩ := struct_sound i hi
   have hrep := repOK_of_lt i hi
   simp only [repOK, Bool.and_eq_true, Bool.or_eq_true, strictBo_eq_app,
-    CFSG.KC.HMathieu.beq_false_of_ne (Nat.ne_of_lt h6),
+    CFSG.nbeqF (Nat.ne_of_lt h6),
     Bool.false_eq_true, false_or] at hrep
   have hxl : inv24s2.idxOf x < 191 := by
     rw [← T24.len]

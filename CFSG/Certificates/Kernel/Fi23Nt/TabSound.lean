@@ -2,6 +2,10 @@ module
 
 public import Certificates.Data.Kernel.Fi23Nt.TabDefs
 public import CFSG.Certificates.Kernel.E27Lie.Sound
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Data.Array
+import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Init.Prelude
 
 public section
 
@@ -16,15 +20,6 @@ noncomputable abbrev pjK (PAR i : ℕ) : ℕ := Nat.land (lnK 16 PAR i) 3
 noncomputable abbrev parT (n PAR : ℕ) : Array (ℕ × ℕ) := parOf n (ppK PAR) (pjK PAR)
 
 noncomputable abbrev ltT (n : ℕ) (LT : List ℕ) : Array (Array ℕ) := ltOf 3 n (ltK LT)
-
-theorem sN_eq (y : ℕ) (k : ℕ → ℕ) : strictN y k = k y := by
-  cases y <;> rfl
-
-theorem beq_true {a b : ℕ} (h : a = b) : Nat.beq a b = true := Eq.mpr Nat.beq_eq h
-
-theorem nRec_eq (c : Bool) (t e : ℕ) :
-    Bool.rec (motive := fun _ => ℕ) e t c = if c = true then t else e := by
-  cases c <;> rfl
 
 theorem allN3_intro {f : ℕ → Bool} (h : ∀ i < 3, f i = true) : allN 3 f = true := by
   have e : allN 3 f = Bool.rec (motive := fun _ => Bool) false true
@@ -57,16 +52,16 @@ theorem eqLK_eq : ∀ u v : List ℕ, eqLK u v = true → u = v
   | x :: u, y :: v, h => by
     change Bool.rec (motive := fun _ => Bool) false (eqLK u v) (Nat.beq x y) = true at h
     obtain ⟨h1, h2⟩ := (CFSG.KS.bAnd_iff _ _).1 h
-    rw [beq_of h1, eqLK_eq u v h2]
+    rw [Nat.eq_of_beq_eq_true h1, eqLK_eq u v h2]
 
 variable {G : Type*} [Group G] {g : ℕ → G} {PAR n : ℕ} {LT : List ℕ}
 
 theorem par_eq {i : ℕ} (hi : i < n) : (parT n PAR)[i]! = (ppK PAR i, pjK PAR i) :=
-  ofFnG (fun i => (ppK PAR i, pjK PAR i)) hi
+  SporSch.LyLoop.ofFn_getP (fun i => (ppK PAR i, pjK PAR i)) hi
 
 theorem lt_eq {j i : ℕ} (hj : j < 3) (hi : i < n) : ((ltT n LT)[j]!)[i]! = ltK LT j i := by
-  rw [ofFnG (fun j => Array.ofFn (n := n) fun i => ltK LT j i.val) hj,
-    ofFnG (fun i => ltK LT j i) hi]
+  rw [SporSch.LyLoop.ofFn_getP (fun j => Array.ofFn (n := n) fun i => ltK LT j i.val) hj,
+    SporSch.LyLoop.ofFn_getP (fun i => ltK LT j i) hi]
 
 theorem tree_of (hT : TabData g (parT n PAR) (ltT n LT) n 3) {i : ℕ} (h0 : i ≠ 0) (hi : i < n) :
     ppK PAR i < i ∧ pjK PAR i < 3 ∧
@@ -90,7 +85,7 @@ theorem tmK_succ_ne {f a : ℕ} (b : ℕ) (h : a ≠ 0) :
     tmK PAR LT (f + 1) a b = ltK LT (pjK PAR a) (tmK PAR LT f (ppK PAR a) b) := by
   change Bool.rec (motive := fun _ => ℕ) (strictN (lnK 16 PAR a) fun q =>
     strictN (tmK PAR LT f (Nat.shiftRight q 2) b) (ltK LT (Nat.land q 3))) b (Nat.beq a 0) = _
-  rw [nRec_eq, ite_eq_right (by rw [Nat.beq_eq]; exact h), sN_eq, sN_eq]
+  rw [nIf_eq, ite_eq_right (by rw [Nat.beq_eq]; exact h), QMdlK.strictN_q, QMdlK.strictN_q]
 
 theorem tmK_spec (hT : TabData g (parT n PAR) (ltT n LT) n 3) :
     ∀ f a b, a ≤ f → a < n → b < n → tmK PAR LT f a b < n ∧
@@ -128,7 +123,7 @@ theorem testBit_foldMsk (A x : ℕ) : ∀ (len s : ℕ),
   | len + 1, s => by
     change (strictN (Nat.lor s (Nat.shiftLeft 1 (aK A (Nat.add 0 len))))
       (foldBlk 0 (fun k s => Nat.lor s (Nat.shiftLeft 1 (aK A k))) len)).testBit x = true ↔ _
-    rw [sN_eq, testBit_foldMsk A x len]
+    rw [QMdlK.strictN_q, testBit_foldMsk A x len]
     change (s ||| 1 <<< aK A (0 + len)).testBit x = true ∨ _ ↔ _
     rw [Nat.testBit_or, Bool.or_eq_true, Nat.one_shiftLeft, Nat.testBit_two_pow,
       decide_eq_true_eq, Nat.zero_add]
@@ -166,28 +161,28 @@ theorem subHK_spec {A : ℕ} (h : subHK n A = true) :
     induction l with
     | zero => omega
     | succ l ih =>
-      have := blt_of (hs l (by omega))
+      have := lt_of_blt (hs l (by omega))
       rcases Nat.lt_succ_iff_lt_or_eq.1 hkl with h' | rfl
       · exact (ih h' (by omega)).trans this
       · exact this
-  refine ⟨beq_of h1, fun k hk => ?_, hmono⟩
+  refine ⟨Nat.eq_of_beq_eq_true h1, fun k hk => ?_, hmono⟩
   rcases Nat.lt_or_ge k 80 with hk' | hk'
-  · exact (hmono k 80 hk' (by norm_num)).trans (blt_of h2)
+  · exact (hmono k 80 hk' (by norm_num)).trans (lt_of_blt h2)
   · obtain rfl : k = 80 := by omega
-    exact blt_of h2
+    exact lt_of_blt h2
 
 theorem subIK_spec {A M k : ℕ} (h : subIK n PAR LT A M k = true) :
     tmK PAR LT n (aK A k) (tmK PAR LT n (aK A k) (aK A k)) = 0 ∧ ∀ l < 81,
       bitK M (tmK PAR LT n (aK A k) (aK A l)) = true ∧
         tmK PAR LT n (aK A k) (aK A l) = tmK PAR LT n (aK A l) (aK A k) := by
   unfold subIK at h
-  rw [sB_eq] at h
+  rw [PackFld.strictB_eqP] at h
   obtain ⟨h1, h2⟩ := (CFSG.KS.bAnd_iff _ _).1 h
-  refine ⟨beq_of h1, fun l hl => ?_⟩
+  refine ⟨Nat.eq_of_beq_eq_true h1, fun l hl => ?_⟩
   have h3 := CFSG.KS.allN_spec h2 l hl
-  rw [sB_eq, sB_eq] at h3
+  rw [PackFld.strictB_eqP, PackFld.strictB_eqP] at h3
   obtain ⟨h4, h5⟩ := (CFSG.KS.bAnd_iff _ _).1 h3
-  exact ⟨h4, beq_of h5⟩
+  exact ⟨h4, Nat.eq_of_beq_eq_true h5⟩
 
 theorem sub_group (hT : TabData g (parT n PAR) (ltT n LT) n 3) {A : ℕ} (hh : subHK n A = true)
     (hs : ∀ k < 81, subIK n PAR LT A (mskK A) k = true) :
@@ -249,7 +244,7 @@ theorem foldCnt (c : ℕ → Bool) : ∀ len s : ℕ,
     change strictN (nIf(c (Nat.add 0 len), Nat.succ s, s))
       (foldBlk 0 (fun l s => nIf(c l, Nat.succ s, s)) len) = _
     have e0 : Nat.add 0 len = len := Nat.zero_add len
-    rw [sN_eq, foldCnt c len, Finset.range_add_one, Finset.filter_insert, e0, nRec_eq]
+    rw [QMdlK.strictN_q, foldCnt c len, Finset.range_add_one, Finset.filter_insert, e0, nIf_eq]
     by_cases hc : c len = true
     · rw [ite_eq_left hc, ite_eq_left hc, Finset.card_insert_of_notMem (by simp)]
       omega
@@ -290,7 +285,7 @@ theorem centCK_eq (A r : ℕ) : centCK n PAR LT A r = ((Finset.range 81).filter 
       nIf(Nat.beq (tmK PAR LT n r b) (tmK PAR LT n b r), Nat.succ s, s)) =
       fun l s => nIf(Nat.beq (tmK PAR LT n r (aK A l)) (tmK PAR LT n (aK A l) r), Nat.succ s, s) := by
     funext l s
-    rw [sN_eq]
+    rw [QMdlK.strictN_q]
   rw [e, foldCnt, Nat.zero_add]
 
 theorem cent_card (hT : TabData g (parT n PAR) (ltT n LT) n 3) {A : ℕ}
@@ -302,7 +297,7 @@ theorem cent_card (hT : TabData g (parT n PAR) (ltT n LT) n 3) {A : ℕ}
   rw [card_filter_eq hT hh hA _ (fun l => Nat.beq (tmK PAR LT n r (aK A l))
     (tmK PAR LT n (aK A l) r))]
   · rw [← centCK_eq]
-    exact blt_of hc
+    exact lt_of_blt hc
   · intro l hl
     obtain ⟨m1, e1⟩ := tm_spec hT hr (hlt l hl)
     obtain ⟨m2, e2⟩ := tm_spec hT (hlt l hl) hr
@@ -312,11 +307,11 @@ theorem cent_card (hT : TabData g (parT n PAR) (ltT n LT) n 3) {A : ℕ}
 theorem cosIK_spec {A R nr D x : ℕ} (h : cosIK n PAR LT A R nr D x = true) :
     ∃ c ≤ nr, ∃ k < 81, repK R c < n ∧ tmK PAR LT n (repK R c) (aK A k) = x := by
   unfold cosIK at h
-  rw [sB_eq, sB_eq, sB_eq] at h
+  rw [PackFld.strictB_eqP, PackFld.strictB_eqP, PackFld.strictB_eqP] at h
   obtain ⟨h1, h⟩ := (CFSG.KS.bAnd_iff _ _).1 h
   obtain ⟨h2, h⟩ := (CFSG.KS.bAnd_iff _ _).1 h
   obtain ⟨h3, h4⟩ := (CFSG.KS.bAnd_iff _ _).1 h
-  exact ⟨_, Nat.le_of_ble_eq_true h2, _, blt_of h1, blt_of h3, beq_of h4⟩
+  exact ⟨_, Nat.le_of_ble_eq_true h2, _, lt_of_blt h1, lt_of_blt h3, Nat.eq_of_beq_eq_true h4⟩
 
 theorem cent_lt (hT : TabData g (parT n PAR) (ltT n LT) n 3) {A : ℕ}
     (hh : subHK n A = true) (hs : ∀ k < 81, subIK n PAR LT A (mskK A) k = true)
@@ -374,10 +369,10 @@ theorem z_lt (hT : TabData g (parT n PAR) (ltT n LT) n 3) (hn : 0 < n) {A : ℕ}
           nIf(allN 3 (fun j => Nat.beq (ltK LT j b) (tmK PAR LT n b (ltK LT j 0))),
             Nat.succ s, s)) = fun l s => nIf(c l, Nat.succ s, s) := by
         funext l s
-        rw [sN_eq]
+        rw [QMdlK.strictN_q]
       rw [e, foldCnt, Nat.zero_add]
     rw [← e]
-    exact blt_of hz
+    exact lt_of_blt hz
   · intro l hl
     have key : ∀ j < 3, (Nat.beq (ltK LT j (aK A l)) (tmK PAR LT n (aK A l) (ltK LT j 0)) = true ↔
         g j * tabElt g (parT n PAR) (aK A l) = tabElt g (parT n PAR) (aK A l) * g j) := by
@@ -400,7 +395,7 @@ theorem wdK_succ_ne {W : List (List ℕ)} {f i : ℕ} (h : i ≠ 0) :
     wdK W PAR (f + 1) i = W.getD (pjK PAR i) [] ++ wdK W PAR f (ppK PAR i) := by
   change Bool.rec (motive := fun _ => List ℕ) (appK (W.getD (pjK PAR i) [])
     (wdK W PAR f (ppK PAR i))) [] (Nat.beq i 0) = _
-  have hb : Nat.beq i 0 = false := Bool.eq_false_iff.2 fun e => h (beq_of e)
+  have hb : Nat.beq i 0 = false := Bool.eq_false_iff.2 fun e => h (Nat.eq_of_beq_eq_true e)
   rw [hb, appK_eq]
 
 theorem wd_prod {M : Type*} [Group M] {g : ℕ → M}
@@ -437,7 +432,7 @@ theorem lnk_spec {W : List (List ℕ)} {A : ℕ} {u : List ℕ → List ℕ} :
     obtain ⟨h1, h⟩ := (CFSG.KS.bAnd_iff _ _).1 h
     obtain ⟨h2, h⟩ := (CFSG.KS.bAnd_iff _ _).1 h
     obtain ⟨h3, h4⟩ := (CFSG.KS.bAnd_iff _ _).1 h
-    exact List.Forall₂.cons ⟨blt_of h1, (bitK_msk A i).1 h2, eqLK_eq _ _ h3⟩
+    exact List.Forall₂.cons ⟨lt_of_blt h1, (bitK_msk A i).1 h2, eqLK_eq _ _ h3⟩
       (lnk_spec I Ws h4)
 
 theorem pwK_spec (hT : TabData g (parT n PAR) (ltT n LT) n 3) (hn : 0 < n) {a : ℕ} (ha : a < n) :
@@ -471,8 +466,8 @@ theorem gen_closure (hT : TabData g (parT n PAR) (ltT n LT) n 3) (hn : 0 < n) {A
     obtain ⟨k, hk, rfl⟩ := (hA x).1 hx
     have hk' := CFSG.KS.allN_spec h2 k hk
     unfold genIK at hk'
-    rw [sB_eq] at hk'
-    have e := beq_of hk'
+    rw [PackFld.strictB_eqP] at hk'
+    have e := Nat.eq_of_beq_eq_true hk'
     set ex := lnK 8 Ex k
     have hC : ∀ i < 4, ∀ m, tabElt g (parT n PAR) (pwK n PAR LT (a.getD i 0) m) ∈
         closure (Set.range fun i : Fin 4 => tabElt g (parT n PAR) (a.getD i 0)) := by

@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GS82PumpP4Lift
 public import CFSG.LieType.Steinberg.CentralExt.GriessClassicalSmall
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.RankThree.PerfectCover.HopfCentralCoversLift
 
 public section
 
@@ -27,7 +31,7 @@ theorem exists_scalar_cover {m : ℕ} {K : Type} [Field K] [Finite K]
       Nat.card ↥((StatedScalars (Fin m) K).subgroupOf H) * o) :
     ∃ π : ↥H →* Y, Function.Surjective π ∧
       ∀ g, g ∈ (StatedScalars (Fin m) K).subgroupOf H ↔ π g ∈ center Y := by
-  obtain ⟨α, hαs, hαc⟩ := GH74.Generic.exists_lift_of_odd_index hH hY.1
+  obtain ⟨α, hαs, hαc⟩ := RankThree.PerfectCover.exists_lift_of_odd_index hH hY.1
     (QuotientGroup.mk' ((StatedScalars (Fin m) K).subgroupOf H)) (QuotientGroup.mk'_surjective _)
     (by rw [QuotientGroup.ker_mk']; exact Open.StatedAPI.statedScalars_subgroupOf_le_center H)
     (GH74.Generic.centralQuotientMap e) (GH74.Generic.centralQuotientMap_surjective e)
@@ -54,7 +58,7 @@ theorem exists_psl_cover
   have h4 : 3 ≤ m ∨ ∃ s : Finset K, s.card = 4 := by
     rcases (show m = 2 ∨ 3 ≤ m by omega) with rfl | h3
     · right
-      apply SL2Closed.exists_four_of_five_le
+      apply exists_card_eq_four
       have hq2 : p ^ f ≠ 2 := fun h => h22 (by rw [h])
       have hq3 : p ^ f ≠ 3 := fun h => h23 (by rw [h])
       have hq1 : 2 ≤ p ^ f := hp.two_le.trans (Nat.le_self_pow (by omega) p)
@@ -110,7 +114,7 @@ theorem exists_psu_cover
       generic .PSU m p f × exceptional .PSU m p f) := by
     by_cases h3 : p ^ f = 3 ∧ m = 4
     · obtain ⟨h3, rfl⟩ := h3
-      obtain ⟨rfl, rfl⟩ := GriessClassical.GriessExceptionalPow.eq_three_one_of_pow_eq_three hp
+      obtain ⟨rfl, rfl⟩ := prime_pow_eq_three hp
         (by omega) h3
       exact (GriessClassical.psu_four_three_row ⟨hcl'.1, .inl hcl'⟩).2
     · refine (GriessClassical.psu_row hcl' hm ?_).2
@@ -138,28 +142,6 @@ theorem exists_psu_cover
   rw [Nat.card_congr (griessHopfMultiplierCongr e).toEquiv,
     Nat.card_congr (RankThree.PerfectCover.hopfMultiplierEquivGriess _).toEquiv, hMcard,
     ordProj_two_mul_odd Nat.card_pos.ne' hexc]
-
-theorem eq_of_mem_statedScalars {n : ℕ} [NeZero n] {F : Type} [Field F]
-    {H : Subgroup (GL (Fin n) F)} {x y : ↥H} (hx : x ∈ (StatedScalars (Fin n) F).subgroupOf H)
-    (hy : y ∈ (StatedScalars (Fin n) F).subgroupOf H) (hxx : x * x = 1) (hyy : y * y = 1)
-    (hx1 : x ≠ 1) (hy1 : y ≠ 1) : x = y := by
-  have key : ∀ u : ↥H, u ∈ (StatedScalars (Fin n) F).subgroupOf H → u * u = 1 → u ≠ 1 →
-      (u : GL (Fin n) F) = Matrix.GeneralLinearGroup.scalar (Fin n) (-1) := by
-    intro u hu huu hu1
-    obtain ⟨c, hc⟩ := Subgroup.mem_subgroupOf.mp hu
-    have hc' : (c : F) * (c : F) = 1 := by
-      have h1 : ((Matrix.GeneralLinearGroup.scalar (Fin n) (c * c) : GL (Fin n) F) :
-          Matrix (Fin n) (Fin n) F) 0 0 = 1 := by
-        rw [map_mul, hc, ← Subgroup.coe_mul, huu, Subgroup.coe_one, Units.val_one,
-          Matrix.one_apply_eq]
-      simpa [Matrix.GeneralLinearGroup.coe_scalar] using h1
-    rcases mul_self_eq_one_iff.mp hc' with h1 | h1
-    · exfalso
-      apply hu1
-      apply Subtype.ext
-      rw [← hc, Subgroup.coe_one, show c = 1 from Units.ext h1, map_one]
-    · rw [← hc, show c = -1 from Units.ext (by simpa using h1)]
-  exact Subtype.ext ((key x hx hxx hx1).trans (key y hy hyy hy1).symm)
 
 theorem card_center_eq_of_scalar_cover
     {Y : Type} [Group Y] [Finite Y] (h2 : IsPGroup 2 ↥(center Y))

@@ -18,7 +18,7 @@ theorem POmegaBlock.pPrimeCore_eq_bot {X : Type} [Group X] [Finite X] (h : POmeg
 
 theorem POmegaBlock.fusionZStar_eq {X : Type} [Group X] [Finite X] (h : POmegaBlock X) :
     Open.fusionZStar X = center X :=
-  fusionZStar_eq_center_of_pPrimeCore_eq_bot h.pPrimeCore_eq_bot
+  N36.fusionZStar_eq_center h.pPrimeCore_eq_bot
 
 theorem POmegaBlock.isMTypeSchur (hC4 : POmegaPlusNotLinUnit) {X : Type} [Group X] [Finite X]
     (h : POmegaBlock X) (hev : Even (Nat.card ↥(center X))) : IsMTypeSchur 3 X := by
@@ -28,7 +28,7 @@ theorem POmegaBlock.isMTypeSchur (hC4 : POmegaPlusNotLinUnit) {X : Type} [Group 
         (QuotientGroup.quotientMulEquivOfEq h.pPrimeCore_eq_bot.symm)) h.quasisimple
   obtain ⟨n, hn, hm⟩ := h.shape
   have hm' : CFSG.Blueprint.LieModel (X ⧸ Open.fusionZStar X) .POmegaPlus n 3 1 :=
-    ComponentClassification.GSThmB.OddQuot.lieModel_of_equiv
+    Blueprint.LieModel.of_mulEquiv
       (QuotientGroup.quotientMulEquivOfEq h.fusionZStar_eq).symm hm
   refine Or.inl ⟨⟨h.quasisimple.1, hq⟩, ⟨.POmegaPlus, n, 1, hm'⟩, ?_, ?_⟩
   · rw [h.fusionZStar_eq]
@@ -53,7 +53,7 @@ theorem HasPOmegaMember.hasPOmegaClassBMember (hC4 : POmegaPlusNotLinUnit) {L : 
   refine ⟨J, u, ⟨hJ.orderOf_eq_two, hJ.mem, hJ.not_mem_center, hJ.block.quasisimple.1,
     hJ.subnormal, hJ.block.isMTypeSchur hC4 hev⟩, ?_⟩
   obtain ⟨n, hn, hm⟩ := hJ.block.shape
-  exact ⟨n, hn, ComponentClassification.GSThmB.OddQuot.lieModel_of_equiv
+  exact ⟨n, hn, Blueprint.LieModel.of_mulEquiv
     (QuotientGroup.quotientMulEquivOfEq hJ.block.fusionZStar_eq).symm hm⟩
 
 end CFSG.OddStandard.HigherRank.F3

@@ -30,7 +30,6 @@ public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6DInputs
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6FInputs
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7Interface
 public import CFSG.LargeExtraspecial.BridgeSetting
-public import CFSG.LargeExtraspecial.OrthoF2
 public import CFSG.LargeExtraspecial.S5Three
 public import CFSG.LargeExtraspecial.S6Four
 public import CFSG.LargeExtraspecial.S6SevenC
@@ -50,6 +49,10 @@ public import CFSG.LocalAnalysis.GLTheoremB.Lemma911Defs
 public import CFSG.LocalAnalysis.GLTheoremB.SchreierTools
 public import CFSG.Models.Transport
 public import CFSG.Sporadic.Suz.W64Spec
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -75,8 +78,8 @@ theorem su52_exists_order3_normalizes_two : ∃ y : SU52, orderOf y = 3 ∧
     rw [h, orderOf_one] at this
     omega
   have hc : Commute e₂SU vSU := ext_mat (by rw [mat_mul, mat_mul, mat_e₂SU, mat_vSU]; decide)
-  refine ⟨e₂SU, orderOf_e₂SU, Subgroup.zpowers vSU, isPGroup_zpowers_of_pow_eq_one hv2, ?_,
-    mem_normalizer_zpowers_of_commute hc⟩
+  refine ⟨e₂SU, orderOf_e₂SU, Subgroup.zpowers vSU, isPGroup_zpowers_four hv2, ?_,
+    zElement_mem_normalizer_zpowers_of_commute hc⟩
   intro h
   have : vSU ∈ (⊥ : Subgroup SU52) := h ▸ Subgroup.mem_zpowers vSU
   exact hv1 (Subgroup.mem_bot.1 this)
@@ -227,7 +230,6 @@ theorem x₄SU_mem_A₁ (t s : F4) (h : t * bar t = s + bar s) : x₄SU t s h �
 theorem F4_aux₁ : ∀ c : F4, (∀ t : F4, t * bar c + bar t * c = 0) → c = 0 := by decide
 theorem F4_aux₂ : ∀ a : F4, (∀ t : F4, a * bar t + bar a * t = 0) → a = 0 := by decide
 theorem F4_aux₃ : ∀ d : F4, (∀ t : F4, bar d * t + bar t * d = 0) → d = 0 := by decide
-theorem F4_aux₄ : ∀ t : F4, ∃ s : F4, t * bar t = s + bar s := by decide
 theorem F4_pow_two (w : Multiplicative (F4 × F4 × F4)) : w ^ 2 = 1 := by
   revert w
   decide
@@ -278,7 +280,7 @@ theorem isExtraspecial_A₁ : CFSG.IsExtraspecialPGroup 2 ↥A₁sub := by
       linear_combination (-1 : F4) * h4
     have t4 : ∀ t : F4, bar d * t + bar t * d = 0 := by
       intro t
-      obtain ⟨s, hs⟩ := F4_aux₄ t
+      obtain ⟨s, hs⟩ := EvenBN.UnitaryFiveTwo.exists_valid t
       have h := key (x₄SU t s hs) (x₄SU_mem_A₁ t s hs) 0 0 t s (by rw [mat_x₄SU, Acoord_x₄'])
       rw [Acoord_mul, Acoord_mul] at h
       obtain ⟨-, -, -, h4⟩ := Acoord_inj h
@@ -292,7 +294,7 @@ theorem isExtraspecial_A₁ : CFSG.IsExtraspecialPGroup 2 ↥A₁sub := by
     refine ⟨e, ?_, ?_⟩
     · simpa using hrel.symm
     · rw [hxm, Acoord_x₄]
-  exact CFSG.LargeExtraspecial.S9.isExtraspecialPGroup_of_center hP card_ZA hZc hcomm hsq hcent
+  exact Quasithin.RonanF95.isExtraspecial_of_pairing hP card_ZA hZc hcomm hsq hcent
     hnab
 
 theorem A₁_central_mem_ZA : ∀ x : ↥A₁sub, (∀ y : ↥A₁sub, x * y = y * x) → x ∈ ZA := by
@@ -319,7 +321,7 @@ theorem A₁_central_mem_ZA : ∀ x : ↥A₁sub, (∀ y : ↥A₁sub, x * y = y
     linear_combination (-1 : F4) * h4
   have t4 : ∀ t : F4, bar d * t + bar t * d = 0 := by
     intro t
-    obtain ⟨s, hs⟩ := F4_aux₄ t
+    obtain ⟨s, hs⟩ := EvenBN.UnitaryFiveTwo.exists_valid t
     have h := key (x₄SU t s hs) (x₄SU_mem_A₁ t s hs) 0 0 t s (by rw [mat_x₄SU, Acoord_x₄'])
     rw [Acoord_mul, Acoord_mul] at h
     obtain ⟨-, -, -, h4⟩ := Acoord_inj h
@@ -346,8 +348,6 @@ theorem X₂sub_isElemAbelian : IsElemAbelian 2 X₂sub := by
     apply ext_mat
     rw [mat_pow_two, hs, x₂Mat_mul, CharTwo.add_self_eq_zero, x₂Mat_zero, mat_one]
 
-theorem X₂sub_le_A₁sub : X₂sub ≤ A₁sub := le_sup_left.trans le_sup_left
-
 theorem X₂sub_inf_center :
     X₂sub ⊓ (A₁sub ⊓ Subgroup.centralizer (A₁sub : Set SU52)) = ⊥ := by
   rw [eq_bot_iff]
@@ -364,7 +364,7 @@ theorem X₂sub_inf_center :
 theorem su52_exists_extraspecial_four : ∃ T U : Subgroup SU52,
     CFSG.IsExtraspecialPGroup 2 ↥T ∧ Nat.card T = 2 ^ (2 * 3 + 1) ∧ U ≤ T ∧ IsElemAbelian 2 U ∧
       Nat.card U = 4 ∧ U ⊓ (T ⊓ Subgroup.centralizer (T : Set SU52)) = ⊥ :=
-  ⟨A₁sub, X₂sub, isExtraspecial_A₁, by rw [card_A₁sub], X₂sub_le_A₁sub, X₂sub_isElemAbelian,
+  ⟨A₁sub, X₂sub, isExtraspecial_A₁, by rw [card_A₁sub], EvenBN.UnitaryFiveTwo.X₂sub_le_A₁sub, X₂sub_isElemAbelian,
     card_X₂sub, X₂sub_inf_center⟩
 
 end U52
@@ -379,16 +379,16 @@ theorem center_pQuot_eq_bot_u5two (hGA : CFSG.Open.GriessAllModelsStatement) {J 
     (hq : CFSG.Open.IsQuasisimple (PQuot 3 J)) (h : catalogIs (PSimple 3 J) S9.isU5two) :
     Subgroup.center (PQuot 3 J) = ⊥ := by
   obtain ⟨q, hv, hq2, ⟨e⟩⟩ := lieIndex_isU5two h
-  obtain ⟨h1, h2⟩ := primePower_eq_of_card_eq Nat.prime_two (s := 1) (by norm_num)
+  obtain ⟨h1, h2⟩ := primePower_eq_of_card_pow Nat.prime_two (s := 1) (by norm_num)
     (hq2.trans (by norm_num))
-  have hm := lieModel_twistedA' 4 q hv e
+  have hm := lieModel_twistedA_pp 4 q hv e
   rw [h1, h2] at hm
   have hdvd := card_center_dvd_of_table hGA hq hm (a := 1) (b := 1) (c := 1) (d := 1)
     (by decide) (by decide) (by norm_num)
   by_contra hne
   have : Nontrivial (Subgroup.center (PQuot 3 J)) := (Subgroup.nontrivial_iff_ne_bot _).2 hne
   exact false_of_pGroup_dvd Nat.prime_three
-    (CFSG.LocalAnalysis.GLTheoremA.I2611.isPGroup_center_pQuot' Nat.prime_three J) hdvd
+    (l227_isPGroup_center_pQuot Nat.prime_three J) hdvd
     (by norm_num)
 
 end Centre
@@ -508,8 +508,8 @@ theorem exists_component_of_layer_lift {G : Type} [Group G] [Finite G] {X L : Su
     (Kt.equivMapOfInjective θ.symm.toMonoidHom θ.symm.injective).symm.trans
       (Subgroup.subgroupOfEquivOfLe hKr)
   have hqs : CFSG.Open.IsQuasisimple ↥K :=
-    CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv eKb.symm
-      (isQuasisimple_of_simple_nonabelian hKn)
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv eKb.symm
+      (RankThree.GF2n.Tim79a.bar_isQuasisimple hKn)
   have hcomp : IsComponentOf K ⊤ :=
     ⟨le_top, IsSubnormal.step le_top (Subgroup.normal_subgroupOf) (IsSubnormal.refl _), hqs⟩
   obtain ⟨J, hJ, hJbar⟩ := exists_glaPComponent_barX_eq H hcomp
@@ -519,7 +519,7 @@ theorem exists_component_of_layer_lift {G : Type} [Group G] [Finite G] {X L : Su
     ((quotEquivBarX Nat.prime_three hJH hJsn).trans (MulEquiv.subgroupCongr hJbar)).trans eKb
   refine ⟨J, hJ, ⟨?_⟩, ?_⟩
   · exact (QuotientGroup.congr _ _ eP (Subgroup.map_center_eq eP)).trans
-      ((QuotientGroup.quotientMulEquivOfEq (center_eq_bot_of_simple hKn)).trans
+      ((QuotientGroup.quotientMulEquivOfEq (TauCeti.IsSimpleGroup.center_eq_bot_of_not_isMulCommutative hKn)).trans
         QuotientGroup.quotientBot)
   · intro x hx
     have h1 : x ∈ J ⊓ GLAPPrimeCoreOf 3 H := by

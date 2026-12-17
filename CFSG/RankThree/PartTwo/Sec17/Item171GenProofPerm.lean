@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.KFacts.KP2Alternating10
 import CFSG.RankThree.PartTwo.KFacts.KS14Orders
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -10,22 +11,6 @@ namespace CFSG.RankThree.PartTwo.Sec17.Proof171Gen
 open Equiv Equiv.Perm
 open CFSG.RankThree.PartTwo.KFacts.KP2
 open scoped commutatorElement
-
-theorem commutatorElement_mul_of_commute {M : Type*} [Group M] {z₁ z₂ a b : M}
-    (h1a : Commute z₁ a) (h1b : Commute z₁ b) (h2a : Commute z₂ a) (h2b : Commute z₂ b)
-    (h12 : Commute z₁ z₂) : ⁅z₁ * a, z₂ * b⁆ = ⁅a, b⁆ := by
-  have hc1 : Commute z₁ (a * z₂ * b * a⁻¹) :=
-    ((h1a.mul_right h12).mul_right h1b).mul_right h1a.inv_right
-  have hc2 : Commute z₂ (a * b * a⁻¹ * b⁻¹) :=
-    ((h2a.mul_right h2b).mul_right h2a.inv_right).mul_right h2b.inv_right
-  have h3 : a * z₂ * a⁻¹ = z₂ := by rw [← h2a.eq, mul_inv_cancel_right]
-  calc ⁅z₁ * a, z₂ * b⁆ = (z₁ * (a * z₂ * b * a⁻¹) * z₁⁻¹) * b⁻¹ * z₂⁻¹ := by
-        rw [commutatorElement_def]
-        group
-    _ = (a * z₂ * b * a⁻¹) * b⁻¹ * z₂⁻¹ := by rw [hc1.eq, mul_inv_cancel_right]
-    _ = (a * z₂ * a⁻¹) * (a * b * a⁻¹ * b⁻¹) * z₂⁻¹ := by group
-    _ = z₂ * (a * b * a⁻¹ * b⁻¹) * z₂⁻¹ := by rw [h3]
-    _ = ⁅a, b⁆ := by rw [hc2.eq, mul_inv_cancel_right, commutatorElement_def]
 
 theorem card_centralizer_replicate :
     ((Fintype.card (Fin 10) - (Multiset.replicate 2 3).sum).factorial *
@@ -56,9 +41,6 @@ theorem isThreeCycle_of_card_centralizer {x : Perm (Fin 10)} (h3 : x ^ 3 = 1) (h
   · rw [card_centralizer_replicate.2] at hc
     omega
 
-theorem isThreeCycle_dThree : dThree.IsThreeCycle :=
-  card_support_eq_three_iff.mp (by decide +kernel)
-
 theorem card_map_embedSeven :
     Nat.card ((alternatingGroup (Fin 7)).map embedSeven) = 2520 := by
   rw [Subgroup.card_map_of_injective embedSeven_injective,
@@ -78,7 +60,7 @@ theorem le_of_le_centralizer_dThree {H R : Subgroup (Perm (Fin 10))}
       (Subgroup.mem_centralizer_singleton_iff.mp (hH hu).1) (hH hu).2
     obtain ⟨j, τ, hτ, rfl⟩ := exists_eq_of_commute_dThree_of_mem
       (Subgroup.mem_centralizer_singleton_iff.mp (hH hv).1) (hH hv).2
-    rw [commutatorElement_mul_of_commute ((hc σ).pow_right _).symm ((hc τ).pow_right _).symm
+    rw [commutatorElement_mul_mul_of_commute ((hc σ).pow_right _).symm ((hc τ).pow_right _).symm
       ((hc σ).pow_right _).symm ((hc τ).pow_right _).symm (Commute.pow_pow_self dThree _ _),
       ← map_commutatorElement]
     refine ⟨⁅σ, τ⁆, ?_, rfl⟩
@@ -100,7 +82,7 @@ theorem le_of_le_centralizer_of_isThreeCycle {x : Perm (Fin 10)} (hx : x.IsThree
     (hR : R ≤ Subgroup.centralizer ({x} : Set (Perm (Fin 10))) ⊓ alternatingGroup (Fin 10))
     (hR3 : ¬ 3 ∣ Nat.card R) : R ≤ H := by
   obtain ⟨h, hh⟩ := isConj_iff.mp (isConj_iff_cycleType_eq.mpr
-    (hx.trans isThreeCycle_dThree.symm))
+    (hx.trans Sec4.RonanK429.isThreeCycle_dThree.symm))
   have hconj : ∀ K : Subgroup (Perm (Fin 10)),
       K ≤ Subgroup.centralizer ({x} : Set (Perm (Fin 10))) ⊓ alternatingGroup (Fin 10) →
       K.map (MulAut.conj h).toMonoidHom ≤

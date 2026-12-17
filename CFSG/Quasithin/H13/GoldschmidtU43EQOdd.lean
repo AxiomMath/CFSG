@@ -39,7 +39,7 @@ theorem conj_mem_Vg {c v : G} (hc : c ∈ S.Cg1) (hv : v ∈ S.Vg) : c * v * c�
 
 theorem odd_orderOf_Vg {x : G} (hx : x ∈ S.Vg) : Odd (orderOf x) := by
   obtain ⟨hxC, hx'⟩ := S.mem_Vg.mp hx
-  have := CFSG.Adapters.odd_orderOf_of_mem_oddCore hx'
+  have := OddStandard.AltStdSec.orderOf_odd_of_mem_oddCore hx'
   rwa [Subgroup.orderOf_mk] at this
 
 omit [Finite G] in

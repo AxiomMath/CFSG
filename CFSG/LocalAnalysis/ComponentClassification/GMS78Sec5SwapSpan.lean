@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5KeySpanU0
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5KeySpanC0
+import CFSG.Mathlib.Algebra.Quandle
+import CFSG.Mathlib.FieldTheory.Finite.Trace
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Trace
 
 public section
 
@@ -15,13 +19,6 @@ omit [Fintype K] in
 theorem add_self_eq_zero_prod (z : K × K × K) : z + z = 0 :=
   Prod.ext (CharTwo.add_self_eq_zero _)
     (Prod.ext (CharTwo.add_self_eq_zero _) (CharTwo.add_self_eq_zero _))
-
-omit [Field K] [Fintype K] [CharP K 2] in
-theorem finrank_span_singleton_le_one {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
-    (v : V) : Module.finrank K (Submodule.span K ({v} : Set V)) ≤ 1 := by
-  by_cases hv : v = 0
-  · rw [hv, Submodule.span_singleton_eq_bot.mpr rfl, finrank_bot]; exact Nat.zero_le _
-  · exact (finrank_span_singleton hv).le
 
 
 theorem exists_polar_eq (ha : 1 ≤ a) (hK : Fintype.card K = 2 ^ (2 * a + 1)) (w : K) :

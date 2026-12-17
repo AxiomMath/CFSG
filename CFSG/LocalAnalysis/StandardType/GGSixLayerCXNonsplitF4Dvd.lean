@@ -13,6 +13,8 @@ public import CFSG.Quasithin.Background.A3Structure36BPrime
 public import CFSG.RankThree.Lattice.SteinbergBIOrbitQuotFull
 public import CFSG.RankThree.PartOne.KLR.Master
 public import CFSG.RankThree.PartOne.KLR.SectorAssembly
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -41,13 +43,6 @@ theorem not_isComponentOf_of_conj_centralizer_cyclic {G : Type*} [Group G] {a g 
     _ = g⁻¹ * ((g * c * g⁻¹) * (g * b * g⁻¹)) * g := by rw [h2]
     _ = c * b := by group
 
-theorem not_dvd_card_of_ne_two {K : Type} [Field K] [Finite K] [CharP K 2] {p : ℕ}
-    (hp : p.Prime) (hp2 : p ≠ 2) : ¬ p ∣ Nat.card K := by
-  obtain ⟨f, -, hK⟩ := exists_card_eq_two_pow K
-  rw [hK]
-  intro h
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (hp.dvd_of_dvd_pow h))
-
 end F4Nonsplit
 
 section Holds
@@ -70,7 +65,7 @@ theorem ggF4NonsplitDvdInput_holds : GGF4NonsplitDvdInput := by
       CFSG.LocalCores.isQuasisimple_of_mulEquiv Subgroup.topEquiv.symm
         (CFSG.LieType.Steinberg.Adjoint.isQuasisimple_f4 K)
     have hc : ⁅(⊤ : Subgroup ↥(adjointGroup .F4 K)), ⊤⁆ = ⊤ :=
-      CFSG.RankThree.Chevalley.commutator_eq_self_of_isPerfect hQ.1
+      RankThree.PartTwo.Sec6.commutator_self_eq_of_isPerfect hQ.1
     have hQ' : CFSG.IsQuasisimple ↥(⁅(⊤ : Subgroup ↥(adjointGroup .F4 K)), ⊤⁆ :
         Subgroup ↥(adjointGroup .F4 K)) := by
       rw [hc]
@@ -78,7 +73,7 @@ theorem ggF4NonsplitDvdInput_holds : GGF4NonsplitDvdInput := by
     rw [F4Nonsplit.eq_commutator_of_isComponentOf hQ' hX, hc, Subgroup.card_top]
     exact hdvd
   ·
-    have hpK := F4Nonsplit.not_dvd_card_of_ne_two (K := K) hp hp2
+    have hpK := not_dvd_card_of_charTwo (L := K) hp hp2
     have hq1' : 1 ≤ Nat.card K := Nat.card_pos
     have hqq : Nat.card K ≤ Nat.card K ^ 2 := by nlinarith
     obtain ⟨m, hm, hpm⟩ := CFSG.LieType.SeitzGeneration.exists_dvd_phi_of_dvd_card_F4 hp hpK hdvd

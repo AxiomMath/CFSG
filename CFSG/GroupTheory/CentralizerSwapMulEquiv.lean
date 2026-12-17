@@ -94,17 +94,17 @@ private theorem commute_ofSubtype_pairPermHom {m : ℕ} (i j : Fin m) (hij : i �
     (σ : Equiv.Perm {x : Fin m // x ≠ i ∧ x ≠ j}) (u : Equiv.Perm (Fin 2)) :
     Commute (Equiv.Perm.ofSubtype σ) (pairPermHom i j hij u) := by
   apply Equiv.Perm.Disjoint.commute
-  rw [Equiv.Perm.disjoint_iff_disjoint_support, Finset.disjoint_left]
+  rw [Equiv.Perm.disjoint_iff_disjoint_supportFinset, Finset.disjoint_left]
   intro x hx
-  rw [Equiv.Perm.notMem_support]
+  rw [Equiv.Perm.notMem_supportFinset_iff]
   have hxi : x ≠ i := by
     intro h
     rw [h] at hx
-    exact (Equiv.Perm.mem_support.mp hx) (complementPermHom_fixes_left i j σ)
+    exact (Equiv.Perm.mem_supportFinset_iff.mp hx) (complementPermHom_fixes_left i j σ)
   have hxj : x ≠ j := by
     intro h
     rw [h] at hx
-    exact (Equiv.Perm.mem_support.mp hx) (complementPermHom_fixes_right i j σ)
+    exact (Equiv.Perm.mem_supportFinset_iff.mp hx) (complementPermHom_fixes_right i j σ)
   exact pairPermHom_apply_of_ne i j hij u hxi hxj
 
 private noncomputable def centralizerSwapHom {m : ℕ} (i j : Fin m) (hij : i ≠ j) :
@@ -211,7 +211,7 @@ theorem nonempty_centralizer_swap_mulEquiv {m : ℕ} (i j : Fin m) (hij : i ≠ 
         Nat.card ↥(Subgroup.centralizer ({Equiv.swap i j} : Set (Equiv.Perm (Fin m)))) := by
     rw [nat_card_centralizerSwapHom_domain hij]
     have hcyc : (Equiv.swap i j).cycleType = {2} := by
-      rw [(Equiv.Perm.isCycle_swap hij).cycleType, Equiv.Perm.card_support_swap hij]
+      rw [(Equiv.Perm.isCycle_swap hij).cycleType, Equiv.Perm.card_supportFinset_swap hij]
     rw [Equiv.Perm.nat_card_centralizer, hcyc]
     simp [Nat.mul_comm]
   have hbij : Function.Bijective φ :=

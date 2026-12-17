@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.M12.Statements
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -21,66 +24,6 @@ structure ExtraspecialAt {G : Type*} [Group G] (Q : Subgroup G) (z : G) : Prop w
 section
 
 variable {G : Type*} [Group G]
-
-theorem card_le_two_mul_card_centralizer [Finite G] {z : G} (hz : z * z = 1) {A : Subgroup G}
-    (q : G) (hcomm : ∀ a ∈ A, a * q * a⁻¹ * q⁻¹ = 1 ∨ a * q * a⁻¹ * q⁻¹ = z)
-    (hcentral : ∀ a ∈ A, a * z = z * a) :
-    Nat.card A ≤ 2 * Nat.card ↥(A ⊓ Subgroup.centralizer ({q} : Set G)) := by
-  classical
-  by_cases hA : A ≤ Subgroup.centralizer ({q} : Set G)
-  · rw [inf_eq_left.2 hA]; omega
-  · obtain ⟨a₀, ha₀, ha₀C⟩ := IsConcreteLE.not_le_iff_exists.1 hA
-    have hmem : ∀ a ∈ A, a ∈ Subgroup.centralizer ({q} : Set G) ↔ a * q = q * a := by
-      intro a _
-      exact Subgroup.mem_centralizer_singleton_iff
-    have hz0 : ∀ a ∈ A, a * q ≠ q * a → a * q = z * (q * a) := by
-      intro a ha hne
-      rcases hcomm a ha with h | h
-      · exact absurd (by
-          calc a * q = (a * q * a⁻¹ * q⁻¹) * (q * a) := by group
-            _ = q * a := by rw [h, one_mul]) hne
-      · calc a * q = (a * q * a⁻¹ * q⁻¹) * (q * a) := by group
-          _ = z * (q * a) := by rw [h]
-    have hsub : (A : Set G) ⊆ ↑(A ⊓ Subgroup.centralizer ({q} : Set G)) ∪
-        (fun c => a₀ * c) '' ↑(A ⊓ Subgroup.centralizer ({q} : Set G)) := by
-      intro a ha
-      by_cases haC : a ∈ Subgroup.centralizer ({q} : Set G)
-      · exact Or.inl ⟨ha, haC⟩
-      · refine Or.inr ⟨a₀⁻¹ * a, ⟨A.mul_mem (A.inv_mem ha₀) ha, ?_⟩, by group⟩
-        show a₀⁻¹ * a ∈ Subgroup.centralizer ({q} : Set G)
-        rw [hmem _ (A.mul_mem (A.inv_mem ha₀) ha)]
-        have hne : a * q ≠ q * a := fun h => haC ((hmem a ha).2 h)
-        have hne₀ : a₀ * q ≠ q * a₀ := fun h => ha₀C ((hmem a₀ ha₀).2 h)
-        have h1 := hz0 a ha hne
-        have h2 := hz0 a₀ ha₀ hne₀
-        have hza : a₀⁻¹ * z = z * a₀⁻¹ := hcentral _ (A.inv_mem ha₀)
-        have hq0 : a₀⁻¹ * q = z * (q * a₀⁻¹) := by
-          calc a₀⁻¹ * q = a₀⁻¹ * (q * a₀) * a₀⁻¹ := by group
-            _ = a₀⁻¹ * (z * (a₀ * q)) * a₀⁻¹ := by
-              rw [show q * a₀ = z * (a₀ * q) from by
-                calc q * a₀ = z * (z * (q * a₀)) := by rw [← mul_assoc, hz, one_mul]
-                  _ = z * (a₀ * q) := by rw [h2]]
-            _ = z * (q * a₀⁻¹) := by
-              calc a₀⁻¹ * (z * (a₀ * q)) * a₀⁻¹ = (a₀⁻¹ * z) * (a₀ * q) * a₀⁻¹ := by group
-                _ = (z * a₀⁻¹) * (a₀ * q) * a₀⁻¹ := by rw [hza]
-                _ = z * q * a₀⁻¹ := by group
-                _ = z * (q * a₀⁻¹) := by group
-        calc a₀⁻¹ * a * q = a₀⁻¹ * (a * q) := by group
-          _ = a₀⁻¹ * (z * (q * a)) := by rw [h1]
-          _ = (a₀⁻¹ * z) * (q * a) := by group
-          _ = (z * a₀⁻¹) * (q * a) := by rw [hza]
-          _ = z * ((a₀⁻¹ * q) * a) := by group
-          _ = z * ((z * (q * a₀⁻¹)) * a) := by rw [hq0]
-          _ = (z * z) * (q * (a₀⁻¹ * a)) := by group
-          _ = q * (a₀⁻¹ * a) := by rw [hz, one_mul]
-    have h1 := Set.ncard_le_ncard hsub (Set.toFinite _)
-    have h2 := Set.ncard_union_le (↑(A ⊓ Subgroup.centralizer ({q} : Set G)) : Set G)
-      ((fun c => a₀ * c) '' ↑(A ⊓ Subgroup.centralizer ({q} : Set G)))
-    rw [Set.ncard_image_of_injective _ (mul_right_injective a₀)] at h2
-    have e1 : Nat.card ↥A = (A : Set G).ncard := Nat.card_coe_set_eq _
-    have e2 : Nat.card ↥(A ⊓ Subgroup.centralizer ({q} : Set G)) =
-        (↑(A ⊓ Subgroup.centralizer ({q} : Set G)) : Set G).ncard := Nat.card_coe_set_eq _
-    omega
 
 theorem card_le_two_of_forall {z : G} {C : Subgroup G} (hC : ∀ c ∈ C, c = 1 ∨ c = z) :
     Nat.card C ≤ 2 := by
@@ -112,7 +55,7 @@ theorem card_abelian_le [Finite G] (h : ExtraspecialAt Q z) {A : Subgroup G} (hA
   rcases h16 with h16 | h32
   · have hne : A ≠ Q := by
       intro e; rw [e, h.card_eq] at h16; omega
-    obtain ⟨q, hqQ, hqA⟩ := IsConcreteLE.not_le_iff_exists.1 (show ¬ Q ≤ A from fun hh =>
+    obtain ⟨q, hqQ, hqA⟩ := not_le_iff_exists_mem_notMem.1 (show ¬ Q ≤ A from fun hh =>
       hne (le_antisymm hA hh))
     set B : Subgroup G := A ⊔ Subgroup.zpowers q with hB
     have hBQ : B ≤ Q := sup_le hA ((Subgroup.zpowers_le).2 hqQ)
@@ -201,15 +144,6 @@ section Conj
 
 variable {Q : Subgroup G} {z : G}
 
-theorem mem_map_conj_iff (Q : Subgroup G) (g x : G) :
-    x ∈ Q.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * x * g ∈ Q := by
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨q, hq, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hq
-  · intro hx
-    exact ⟨g⁻¹ * x * g, hx, by simp [MulAut.conj_apply, mul_assoc]⟩
-
 theorem ExtraspecialAt.conj (h : ExtraspecialAt Q z) (g : G) :
     ExtraspecialAt (Q.map (MulAut.conj g).toMonoidHom) (g * z * g⁻¹) where
   card_eq := by
@@ -217,7 +151,7 @@ theorem ExtraspecialAt.conj (h : ExtraspecialAt Q z) (g : G) :
     exact Nat.card_congr (Subgroup.equivMapOfInjective Q (MulAut.conj g).toMonoidHom
       (MulAut.conj g).injective).symm
   mem := by
-    rw [mem_map_conj_iff]
+    rw [ffTorus_mem_map_conj_iff]
     simpa [mul_assoc] using h.mem
   ne_one := by
     intro e
@@ -229,16 +163,16 @@ theorem ExtraspecialAt.conj (h : ExtraspecialAt Q z) (g : G) :
     simpa [mul_assoc] using this
   central := by
     intro q hq
-    rw [mem_map_conj_iff] at hq
+    rw [ffTorus_mem_map_conj_iff] at hq
     have := h.central _ hq
     have h2 := congrArg (fun y => g * y * g⁻¹) this
     simpa [mul_assoc] using h2
   center_le := by
     intro q hq hc
-    rw [mem_map_conj_iff] at hq
+    rw [ffTorus_mem_map_conj_iff] at hq
     have := h.center_le _ hq (fun y hy => by
       have hy' : g * y * g⁻¹ ∈ Q.map (MulAut.conj g).toMonoidHom := by
-        rw [mem_map_conj_iff]; simpa [mul_assoc] using hy
+        rw [ffTorus_mem_map_conj_iff]; simpa [mul_assoc] using hy
       have := hc _ hy'
       have h2 := congrArg (fun w => g⁻¹ * w * g) this
       simpa [mul_assoc] using h2)
@@ -251,7 +185,7 @@ theorem ExtraspecialAt.conj (h : ExtraspecialAt Q z) (g : G) :
       simpa [mul_assoc] using this
   sq_mem := by
     intro q hq
-    rw [mem_map_conj_iff] at hq
+    rw [ffTorus_mem_map_conj_iff] at hq
     rcases h.sq_mem _ hq with h1 | h1
     · left
       have := congrArg (fun w => g * w * g⁻¹) h1
@@ -261,7 +195,7 @@ theorem ExtraspecialAt.conj (h : ExtraspecialAt Q z) (g : G) :
       simpa [mul_assoc] using this
   comm_mem := by
     intro q hq y hy
-    rw [mem_map_conj_iff] at hq hy
+    rw [ffTorus_mem_map_conj_iff] at hq hy
     rcases h.comm_mem _ hq _ hy with h1 | h1
     · left
       have := congrArg (fun w => g * w * g⁻¹) h1
@@ -310,19 +244,6 @@ theorem isExtraspecial_facts {K : Type*} [Group K] (hK : CFSG.IsExtraspecial 2 K
       group
     exact (QuotientGroup.eq_one_iff _).1 this
 
-theorem eq_one_or_eq_of_card_two {K : Type*} [Group K] (hK : Nat.card K = 2) {a : K} (ha : a ≠ 1)
-    (x : K) : x = 1 ∨ x = a := by
-  have : Finite K := Nat.finite_of_card_ne_zero (by omega)
-  by_contra hcon
-  push Not at hcon
-  have h3 : ({1, a, x} : Set K).ncard = 3 := by
-    rw [Set.ncard_insert_of_notMem, Set.ncard_pair (Ne.symm hcon.2)]
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff, not_or]
-    exact ⟨Ne.symm ha, Ne.symm hcon.1⟩
-  have h4 := Set.ncard_le_ncard (Set.subset_univ ({1, a, x} : Set K)) (Set.toFinite _)
-  rw [Set.ncard_univ] at h4
-  omega
-
 theorem z_mem_ascH (z : G) : z ∈ ascH z := Subgroup.mem_centralizer_singleton_iff.2 rfl
 
 theorem z_mem_pCore (hyp : CFSG.GH74.M12.Asc03Hyp G z) :
@@ -369,7 +290,7 @@ theorem extraspecialAt_ascQ (hyp : CFSG.GH74.M12.Asc03Hyp G z) : ExtraspecialAt 
     simpa [zP, zH] using this)
   have hcen : ∀ w ∈ Subgroup.center ↥P, w = 1 ∨ w = zP := by
     intro w hw
-    have := eq_one_or_eq_of_card_two hcard (a := (⟨zP, hzPc⟩ : ↥(Subgroup.center ↥P)))
+    have := two_elems_of_card_two hcard (a := (⟨zP, hzPc⟩ : ↥(Subgroup.center ↥P)))
       (by intro h; exact hzP1 (congrArg Subtype.val h)) ⟨w, hw⟩
     rcases this with h | h
     · left; exact congrArg Subtype.val h
@@ -508,7 +429,7 @@ theorem config_of_conj [Finite G] (hyp : CFSG.GH74.M12.Asc03Hyp G z) {g : G}
           rw [show (4 : ℕ) = 2 + 2 from rfl, pow_add, pow_two]
       _ = 1 := by rw [hhh]; calc g⁻¹ * z * g * (g⁻¹ * z * g) = g⁻¹ * (z * z) * g := by group
                                     _ = 1 := by rw [hE.sq_eq]; group
-  have hzQg : z ∈ (ascQ z).map (MulAut.conj g).toMonoidHom := (mem_map_conj_iff _ g z).2 hzQ
+  have hzQg : z ∈ (ascQ z).map (MulAut.conj g).toMonoidHom := (ffTorus_mem_map_conj_iff _ g z).2 hzQ
   have hC16 : Nat.card ↥(ascH z ⊓ (ascQ z).map (MulAut.conj g).toMonoidHom) = 16 := by
     have := (hEg.exists_sq_eq_of_noncentral hzQg hE.ne_one (Ne.symm hgz)).1
     rw [inf_comm]
@@ -562,7 +483,7 @@ theorem config_of_conj [Finite G] (hyp : CFSG.GH74.M12.Asc03Hyp G z) {g : G}
       intro hle
       have := Subgroup.card_le_of_le hle
       omega
-    obtain ⟨c, hcC, hcE⟩ := IsConcreteLE.not_le_iff_exists.1 hnle
+    obtain ⟨c, hcC, hcE⟩ := not_le_iff_exists_mem_notMem.1 hnle
     have hsq : ∀ y ∈ ascH z ⊓ (ascQ z).map (MulAut.conj g).toMonoidHom,
         y ∉ ascQ z ⊓ (ascQ z).map (MulAut.conj g).toMonoidHom → y * y = g * z * g⁻¹ := by
       intro y hyC hyE

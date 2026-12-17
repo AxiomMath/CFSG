@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneUPairCore
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneUSlice
+import CFSG.Mathlib.Data.Finset.Insert
 
 public noncomputable section
 
@@ -13,7 +14,7 @@ open CFSG.ClassicalGroups.UnitaryFlag CFSG.LinearGroups
 open CFSG.ComponentClassification.TBLit
 open CFSG.ComponentClassification.Burgoyne.Proj
 open CFSG.ComponentClassification.Burgoyne.PSL (compInd commute_compInd_iff signMat
-  commute_signMat_iff exists_not_mem_pair)
+  commute_signMat_iff)
 open scoped MatrixGroups
 
 variable {K : Type} [Field K] {m : ℕ}

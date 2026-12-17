@@ -6,6 +6,8 @@ public import CFSG.Quasithin.H13.KG14726CU33
 public import CFSG.Quasithin.Background.SmithC27Setup
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherEvenSymplecticNormalForm
 public import CFSG.Quasithin.H13.KG14726Elim
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.Theory.AutAlternating_2
 
 public noncomputable section
 
@@ -20,13 +22,9 @@ section AutOn
 
 variable {G : Type} [Group G] {K V : Subgroup G}
 
-theorem conjAct_mem_autOn {H : Subgroup G} (hHN : H ≤ normalizer (V : Set G)) {h : G}
-    (hh : h ∈ H) : conjAct V ⟨h, hHN hh⟩ ∈ autOn H V :=
-  ⟨⟨h, hHN hh⟩, mem_subgroupOf.mpr hh, rfl⟩
-
 @[expose] def autOnHom (hKN : K ≤ normalizer (V : Set G)) : ↥K →* ↥(autOn K V) :=
   ((conjAct V).comp (inclusion hKN)).codRestrict (autOn K V) fun k =>
-    conjAct_mem_autOn hKN k.2
+    InternalSec.conjAct_mem_autOn hKN k.2
 
 theorem autOnHom_apply (hKN : K ≤ normalizer (V : Set G)) (k : ↥K) :
     ((autOnHom hKN k : ↥(autOn K V)) : MulAut ↥V) = conjAct V ⟨k, hKN k.2⟩ := rfl
@@ -58,7 +56,7 @@ theorem quotAutOn_surjective (hKN : K ≤ normalizer (V : Set G))
 
 theorem nontrivial_autOn (hKN : K ≤ normalizer (V : Set G))
     (hKV : ¬ K ≤ centralizer (V : Set G)) : Nontrivial ↥(autOn K V) := by
-  rw [IsConcreteLE.not_le_iff_exists] at hKV
+  rw [not_le_iff_exists_mem_notMem] at hKV
   obtain ⟨k, hkK, hkV⟩ := hKV
   rw [mem_centralizer_iff] at hkV
   push Not at hkV
@@ -129,21 +127,6 @@ theorem false_of_autOn_prime (hKN : K ≤ normalizer (V : Set G))
 
 end PrimeTest
 
-theorem center_specialLinear_two_eq_bot {F : Type} [Field F] [CharP F 2] :
-    center (Matrix.SpecialLinearGroup (Fin 2) F) = ⊥ := by
-  rw [← CFSG.LocalAnalysis.ComponentInitial.LinearFlag.scalars_eq_center, scalars_two_eq_bot]
-
-theorem pow_three_of_mem_center_specialLinear_three {F : Type} [Field F]
-    {A : Matrix.SpecialLinearGroup (Fin 3) F}
-    (hA : A ∈ center (Matrix.SpecialLinearGroup (Fin 3) F)) :
-    A ^ 3 = 1 := by
-  rw [← CFSG.LocalAnalysis.ComponentInitial.LinearFlag.scalars_eq_center,
-    CFSG.LocalAnalysis.ComponentInitial.LinearFlag.mem_scalars] at hA
-  obtain ⟨c, hc, hAc⟩ := hA
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_pow, hAc, Matrix.SpecialLinearGroup.coe_one, ← map_pow,
-    ← Units.val_pow_eq_pow_val, hc, Units.val_one, map_one]
-
 theorem pow_three_of_mem_center_of_mulEquiv {W W' : Type*} [Group W] [Group W'] (e : W ≃* W')
     (h : ∀ w ∈ center W', w ^ 3 = 1) : ∀ w ∈ center W, w ^ 3 = 1 := by
   intro w hw
@@ -157,12 +140,12 @@ theorem pow_three_of_mem_center_of_mulEquiv {W W' : Type*} [Group W] [Group W'] 
 
 theorem card_mulAut_dvd_factorial_of_mulEquiv {X : Type*} [Group X] {n : ℕ} (hn : 5 ≤ n)
     (hn6 : n ≠ 6) (e : X ≃* alternatingGroup (Fin n)) : Nat.card (MulAut X) ∣ n.factorial := by
-  rw [card_mulAut_congr e, card_mulAut_alternatingGroup hn hn6]
+  rw [card_mulAut_congr e, LocalAnalysis.GLTheoremB.MovingAround.Input236gt.card_mulAut_alt hn hn6]
 
 theorem card_mulAut_dvd_of_mulEquiv_alternatingGroup_six
     {X : Type*} [Group X] (e : X ≃* alternatingGroup (Fin 6)) : Nat.card (MulAut X) ∣ 1440 := by
   rw [card_mulAut_congr e]
-  exact card_mulAut_alternatingGroup_six_dvd
+  exact LocalAnalysis.RankThreeUC.AGL81C.NineSixKFact.card_mulAut_alt_six_dvd
 
 end KG14726
 
@@ -193,7 +176,7 @@ theorem kg14726C27C_of (hC27 : ∀ (G : Type) [Group G] [Finite G], ASC27Stateme
     false_of_card_mulAut_dvd hn h27 hB
   have hinj : center X = ⊥ → Function.Injective ψ := fun hc => by
     rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff, ← hc]
-    exact ker_le_center_of_surjective hqs ψ hψ
+    exact GH74.GLS.TwoThin.ker_le_center_of_surjective hqs ψ hψ
   rcases h3 with ⟨-, h⟩ | h | h | h | h | h | h | h
   ·
     rcases h with ⟨⟨n, hn, F, _, _, hF, α, hα, hker, -⟩, -, hBor⟩ | ⟨⟨α, hα, hker, -⟩, -⟩ |
@@ -212,7 +195,7 @@ theorem kg14726C27C_of (hC27 : ∀ (G : Type) [Group G] [Finite G], ASC27Stateme
           intro y
           obtain ⟨z, rfl⟩ := eX.surjective y
           rw [← map_mul, ← map_mul, (mem_center_iff.mp hx) z]
-        rw [center_specialLinear_two_eq_bot, mem_bot] at hex
+        rw [center_SL2_eq_bot', mem_bot] at hex
         rw [mem_bot]
         exact eX.injective (by rw [hex, map_one])
       rcases (by omega : n = 2 ∨ 3 ≤ n) with rfl | hn3
@@ -226,7 +209,7 @@ theorem kg14726C27C_of (hC27 : ∀ (G : Type) [Group G] [Finite G], ASC27Stateme
         obtain ⟨y, hy, hyp⟩ := exists_orderOf_mem_of_mem_map eW hy'
         have hZ : ∀ w ∈ center ↥(autOn K V), w ^ 3 = 1 :=
           pow_three_of_mem_center_of_mulEquiv eW fun w hw => by
-            rw [center_specialLinear_two_eq_bot, mem_bot] at hw
+            rw [center_SL2_eq_bot', mem_bot] at hw
             rw [hw, one_pow]
         exact false_of_autOn_prime hKN hO hB hF4 hZ hp hp5 hy (hyp.trans hy'p)
     · exact hord _ (card_mulAut_dvd_factorial_of_mulEquiv (by norm_num) (by norm_num)
@@ -309,7 +292,7 @@ theorem kg14726C27C_of (hC27 : ∀ (G : Type) [Group G] [Finite G], ASC27Stateme
       obtain ⟨y, hy, hyp⟩ := exists_orderOf_mem_of_mem_map eW hy'
       exact false_of_autOn_prime hKN hO hB hF4
         (pow_three_of_mem_center_of_mulEquiv eW fun _ hw =>
-          pow_three_of_mem_center_specialLinear_three hw) hp hp5 hy (hyp.trans hy'p)
+          Setup.Family.center_cube hw) hp hp5 hy (hyp.trans hy'p)
   ·
     obtain ⟨he, -⟩ := h
     rcases he with he | he

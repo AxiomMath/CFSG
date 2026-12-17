@@ -1,31 +1,13 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecAKE11
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
 namespace CFSG.Quasithin.Vol2.Ch11.SecE.C10KH
 
 open CFSG.Open CFSG.Blueprint
-
-theorem cube_sub_lt {y z : ℕ} (hy : 1 ≤ y) (h : y < z) : y * (y ^ 2 - 1) < z * (z ^ 2 - 1) := by
-  have h1 : y ^ 2 < z ^ 2 := Nat.pow_lt_pow_left h (by norm_num)
-  have h2 : 1 ≤ y ^ 2 := Nat.one_le_pow _ _ hy
-  have h3 : y ^ 2 - 1 < z ^ 2 - 1 := by omega
-  calc y * (y ^ 2 - 1) ≤ y * (z ^ 2 - 1) := Nat.mul_le_mul_left _ h3.le
-    _ < z * (z ^ 2 - 1) := Nat.mul_lt_mul_of_pos_right h (by omega)
-
-theorem cube_sub_le {y z : ℕ} (hy : 1 ≤ y) (h : y ≤ z) : y * (y ^ 2 - 1) ≤ z * (z ^ 2 - 1) := by
-  rcases h.lt_or_eq with h | rfl
-  · exact (cube_sub_lt hy h).le
-  · exact le_rfl
-
-theorem eq_of_cube_sub {y z : ℕ} (hy : 1 ≤ y) (hz : 1 ≤ z)
-    (h : y * (y ^ 2 - 1) = z * (z ^ 2 - 1)) : y = z := by
-  rcases lt_trichotomy y z with hlt | heq | hgt
-  · exact absurd h (cube_sub_lt hy hlt).ne
-  · exact heq
-  · exact absurd h (cube_sub_lt hz hgt).ne'
 
 theorem cube_sub_ne {p k N : ℕ} (hk : 1 ≤ k) (h1 : k * (k ^ 2 - 1) < N)
     (h2 : N < (k + 1) * ((k + 1) ^ 2 - 1)) : p * (p ^ 2 - 1) ≠ N := by
@@ -34,9 +16,9 @@ theorem cube_sub_ne {p k N : ℕ} (hk : 1 ≤ k) (h1 : k * (k ^ 2 - 1) < N)
   · rcases Nat.eq_zero_or_pos p with rfl | hp0
     · simp at hp
       omega
-    · have := cube_sub_le hp0 (show p ≤ k by omega)
+    · have := ComponentClassification.UnbalancingLocal.cubeSub_le_cubeSub hp0 (show p ≤ k by omega)
       omega
-  · have := cube_sub_le (by omega : 1 ≤ k + 1) hge
+  · have := ComponentClassification.UnbalancingLocal.cubeSub_le_cubeSub (by omega : 1 ≤ k + 1) hge
     omega
 
 theorem psl2_ne_two_pow {p n : ℕ} (hp : p.Prime) (hp11 : 11 ≤ p) :
@@ -70,11 +52,11 @@ theorem psl2_ne_two_pow {p n : ℕ} (hp : p.Prime) (hp11 : 11 ≤ p) :
       · have := Nat.le_of_dvd ha0 h'
         omega
     · exact Nat.le_of_dvd (by omega) h'
-  have h4 := cube_sub_le (by omega : 1 ≤ p) h3
+  have h4 := ComponentClassification.UnbalancingLocal.cubeSub_le_cubeSub (by omega : 1 ≤ p) h3
   have hsq2 : (a + 2) ^ 2 - 1 = (a + 1) * (a + 3) := Nat.sub_eq_of_eq_add (by ring)
   rw [hsq2, h] at h4
   have ha3 : a ≤ 3 := by nlinarith
-  have h5 : 11 * (11 ^ 2 - 1) ≤ p * (p ^ 2 - 1) := cube_sub_le (by norm_num) hp11
+  have h5 : 11 * (11 ^ 2 - 1) ≤ p * (p ^ 2 - 1) := ComponentClassification.UnbalancingLocal.cubeSub_le_cubeSub (by norm_num) hp11
   rw [h] at h5
   interval_cases a <;> omega
 
@@ -90,11 +72,6 @@ theorem isSimpleGroup_of_psl2 {B : Type} [Group B] {p : ℕ} [Fact p.Prime] (hp5
     (e : B ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 2) (ZMod p)) : IsSimpleGroup B :=
   @MulEquiv.isSimpleGroup _ _ _ _
     (Matrix.ProjectiveSpecialLinearGroup.rank_two_simple (by rw [Nat.card_zmod]; omega)) e
-
-theorem center_eq_bot_of_simple {B : Type} [Group B] [Finite B] [IsSimpleGroup B]
-    (h : ¬ (Nat.card B).Prime) : Subgroup.center B = ⊥ :=
-  (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup
-    (SecA.C10KH.nonabelian_of_simple (X := B) h)).2
 
 theorem pCore_eq_bot_of_simple {B : Type} [Group B] [Finite B] [IsSimpleGroup B] {q : ℕ}
     (hq : q.Prime) (hq2 : q ≠ 2) (hdvd : q ∣ Nat.card B) : CFSG.pCore 2 B = ⊥ := by

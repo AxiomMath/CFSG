@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.J4Std.FusionInterface
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitSylowTools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -10,18 +12,6 @@ namespace CFSG.EvenSporadicStandard.J4Std
 open Subgroup CFSG.ABGLocalTools CFSG.ComponentClassification.FooteLit
 
 variable {G : Type} [Group G] {L U T0 : Subgroup G} {z : G}
-
-theorem mem_conjSub {g x : G} {A : Subgroup G} : x ∈ conjSub g A ↔ g⁻¹ * x * g ∈ A := by
-  unfold conjSub
-  rw [mem_map]
-  constructor
-  · rintro ⟨a, ha, rfl⟩
-    simpa [mul_assoc] using ha
-  · intro h
-    exact ⟨g⁻¹ * x * g, h, by simp [MulAut.conj_apply, mul_assoc]⟩
-
-theorem card_conjSub (g : G) (A : Subgroup G) : Nat.card (conjSub g A) = Nat.card A :=
-  Subgroup.card_map_of_injective (MulAut.conj g).injective
 
 theorem conjSub_conjSub_inv (g : G) (A : Subgroup G) : conjSub g (conjSub g⁻¹ A) = A := by
   ext x
@@ -32,17 +22,11 @@ theorem isSylowOf_T0 [Finite G] (hD : LocalData L U T0) : IsSylowOf 2 T0 L := by
   have := Fact.mk Nat.prime_two
   exact isSylowOf_iff.2 ⟨hD.T0_le_L, hD.T0_pGroup, hD.T0_index_odd⟩
 
-theorem isPGroup_of_sq {A : Subgroup G} (h : ∀ a ∈ A, a * a = 1) : IsPGroup 2 A := by
-  intro a
-  refine ⟨1, Subtype.ext ?_⟩
-  have := h a a.2
-  simpa [pow_two] using this
-
 theorem exists_conj_eq_U [Finite G] (hD : LocalData L U T0) {A : Subgroup G} (hAL : A ≤ L)
     (hA2 : ∀ a ∈ A, a * a = 1) (hAc : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a)
     (hcard : 2 ^ 11 ≤ Nat.card A) : ∃ l ∈ L, A = conjSub l U := by
   have := Fact.mk Nat.prime_two
-  obtain ⟨k, hkL, hk⟩ := exists_conj_le_of_isSylowOf (isSylowOf_T0 hD) hAL (isPGroup_of_sq hA2)
+  obtain ⟨k, hkL, hk⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 (isSylowOf_T0 hD) hAL (isPGroup_two_of_sq hA2)
   have hAT : conjSub k⁻¹ A ≤ T0 := by
     intro x hx
     rw [mem_conjSub, inv_inv] at hx
@@ -67,7 +51,7 @@ theorem exists_conj_eq_U [Finite G] (hD : LocalData L U T0) {A : Subgroup G} (hA
       calc a * b = k⁻¹ * (k * a * k⁻¹ * (k * b * k⁻¹)) * k := by group
         _ = k⁻¹ * (k * b * k⁻¹ * (k * a * k⁻¹)) * k := by rw [this]
         _ = b * a := by group
-    · rw [card_conjSub]; exact hcard
+    · rw [MFusion.card_conjSub]; exact hcard
   refine ⟨k, hkL, ?_⟩
   rw [← hU, conjSub_conjSub_inv]
 
@@ -77,23 +61,7 @@ theorem card_le_of_elem_abelian [Finite G] (hD : LocalData L U T0) {A : Subgroup
   by_contra h
   have h' : 2 ^ 11 < Nat.card A := not_le.1 h
   obtain ⟨l, -, hAe⟩ := exists_conj_eq_U hD hAL hA2 hAc h'.le
-  have : Nat.card A = 2 ^ 11 := by rw [hAe, card_conjSub, hD.card_U]
-  omega
-
-theorem card_le_two_mul_of_split [Finite G] {B B' : Subgroup G} {b₀ : G}
-    (h : ∀ b ∈ B, b ∈ B' ∨ b₀⁻¹ * b ∈ B') : Nat.card B ≤ 2 * Nat.card B' := by
-  have hsub : (B : Set G) ⊆ (B' : Set G) ∪ (fun x => b₀ * x) '' (B' : Set G) := by
-    intro b hb
-    rcases h b hb with h1 | h1
-    · exact Or.inl h1
-    · exact Or.inr ⟨b₀⁻¹ * b, h1, by group⟩
-  have h1 : Nat.card B ≤ ((B' : Set G) ∪ (fun x => b₀ * x) '' (B' : Set G)).ncard := by
-    rw [show Nat.card B = (B : Set G).ncard from Nat.card_coe_set_eq (B : Set G)]
-    exact Set.ncard_le_ncard hsub (Set.toFinite _)
-  have h2 := Set.ncard_union_le (B' : Set G) ((fun x => b₀ * x) '' (B' : Set G))
-  have h3 : ((fun x => b₀ * x) '' (B' : Set G)).ncard ≤ (B' : Set G).ncard :=
-    Set.ncard_image_le (Set.toFinite _)
-  have h4 : Nat.card B' = (B' : Set G).ncard := Nat.card_coe_set_eq (B' : Set G)
+  have : Nat.card A = 2 ^ 11 := by rw [hAe, MFusion.card_conjSub, hD.card_U]
   omega
 
 section Rank
@@ -134,9 +102,9 @@ theorem rankData_of : RankData L U z := by
     · have := card_le_of_elem_abelian hD hBL hB2 hBa
       calc Nat.card B ≤ 2 ^ 11 := this
         _ ≤ 2 ^ 12 := by norm_num
-    · obtain ⟨b₀, hb₀, hb₀L⟩ := IsConcreteLE.not_le_iff_exists.1 hBL
+    · obtain ⟨b₀, hb₀, hb₀L⟩ := not_le_iff_exists_mem_notMem.1 hBL
       have hsplit := cent_split hS hBc hb₀ hb₀L
-      have h1 := card_le_two_mul_of_split hsplit
+      have h1 := ClassicalInvolution.Q3.TC.Thin.card_le_two_mul_of_mem_or hsplit
       have h2 : Nat.card (B ⊓ L : Subgroup G) ≤ 2 ^ 11 :=
         card_le_of_elem_abelian hD inf_le_right (fun a ha => hB2 a ha.1)
           (fun a ha b hb => hBa a ha.1 b hb.1)
@@ -144,7 +112,7 @@ theorem rankData_of : RankData L U z := by
   · intro B hzB hBc hB2 hBa hcard
     have hzL : z ∉ L := hS.z_not_mem
     have hsplit := cent_split hS hBc hzB hzL
-    have h1 := card_le_two_mul_of_split hsplit
+    have h1 := ClassicalInvolution.Q3.TC.Thin.card_le_two_mul_of_mem_or hsplit
     have h2 : 2 ^ 11 ≤ Nat.card (B ⊓ L : Subgroup G) := by omega
     obtain ⟨l, hl, hB'⟩ := exists_conj_eq_U hD inf_le_right (fun a ha => hB2 a ha.1)
       (fun a ha b hb => hBa a ha.1 b hb.1) h2

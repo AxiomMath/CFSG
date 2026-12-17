@@ -17,7 +17,7 @@ open CFSG.Adapters.RankTwoModelTransports (glCongr glCongr_statedScalars statedP
 noncomputable def typeB2GroupEquivProjSp (q : PrimePower) (hv : (LieTypeIndex.B 2 q).Valid)
     [Fact q.p.Prime] :
     ValidLieTypeIndex.Group ⟨.B 2 q, hv⟩ ≃* projSp 2 (GaloisField q.p q.exponent) :=
-  haveI := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField ⟨.B 2 q, hv⟩
+  haveI := ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField ⟨.B 2 q, hv⟩
   let φ : ↥(ValidLieTypeIndex.fixedField ⟨.B 2 q, hv⟩) ≃+* GaloisField q.p q.exponent :=
     CFSG.ClassicalModels.finiteFieldEquivGaloisField _ q.p q.exponent q.exponent_pos (by
       rw [ValidLieTypeIndex.card_fixedField, ValidLieTypeIndex.fieldOrder_eq_characteristic_pow,

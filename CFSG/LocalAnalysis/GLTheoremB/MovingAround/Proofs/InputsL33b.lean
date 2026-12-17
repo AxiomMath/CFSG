@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Claims1116c
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.InputsL33
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -38,20 +42,6 @@ end Statements
 
 section General
 
-theorem fixSubgroup_one {K : Type*} [Group K] : fixSubgroup (1 : MulAut K) = ⊤ := by
-  ext x
-  rw [mem_fixSubgroup]
-  simp
-
-theorem fixSub_eq_fixSubgroup {K : Type} [Group K] (x : MulAut K) :
-    Lemma1314.fixSub x = fixSubgroup x := by
-  ext y
-  exact Iff.rfl
-
-theorem lieIndexChar_eq_characteristic (d : TauCeti.LieTypeIndex) :
-    CFSG.HardMathSupport.Solomon.Coordinator.lieIndexChar d = d.characteristic := by
-  cases d <;> simp [CFSG.HardMathSupport.Solomon.Coordinator.lieIndexChar]
-
 theorem card_pSimple_dvd {S : Type} [Group S] (p : ℕ) (I : Subgroup S) :
     Nat.card (PSimple p I) ∣ Nat.card S :=
   (Subgroup.card_quotient_dvd_card _).trans
@@ -86,7 +76,7 @@ theorem component_of_glaPComponent {p : ℕ} (hp : p.Prime) {S : Type} [Group S]
   have hO : GLAPPrimeCore p ↥J ≤ Subgroup.center ↥J := by
     by_cases htop : GLAPPrimeCore p ↥J = ⊤
     · exfalso
-      have := CFSG.LocalAnalysis.GLTheoremA.isQuasisimple_nontrivial hq
+      have := ComponentClassification.Quasisimple.nontrivial hq
       obtain ⟨a, b, hab⟩ := exists_pair_ne (PQuot p J)
       obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective a
       obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective b
@@ -120,23 +110,6 @@ end General
 
 section Schur
 
-theorem natCard_center_dvd {L X : Type} [Group L] [Group X] (hL : CFSG.IsQuasisimple L)
-    (e : L ⧸ Subgroup.center L ≃* X) :
-    Nat.card ↥(Subgroup.center L) ∣ Nat.card (CFSG.Open.griessHopfMultiplier X) := by
-  let q := CFSG.RankThree.PerfectCover.centralQuotientMap e
-  have hq : Function.Surjective q := CFSG.RankThree.PerfectCover.centralQuotientMap_surjective e
-  have hk : q.ker = Subgroup.center L := CFSG.RankThree.PerfectCover.centralQuotientMap_ker e
-  let : Group.IsPerfect L := hL.1
-  let ψ : CFSG.Open.griessHopfMultiplier X →* q.ker :=
-    (CFSG.RankThree.PerfectCover.hopfMultiplierToKer q hq hk.le).comp
-      (CFSG.RankThree.PerfectCover.hopfMultiplierEquivGriess X).toMonoidHom
-  have hψ : Function.Surjective ψ :=
-    (CFSG.RankThree.PerfectCover.hopfMultiplierToKer_surjective q hq hk.le).comp
-      (CFSG.RankThree.PerfectCover.hopfMultiplierEquivGriess X).surjective
-  have h := Subgroup.card_dvd_of_surjective hψ
-  rw [hk] at h
-  exact h
-
 theorem center_eq_bot_of_l3 {Y : Type} [Group Y] (hq : CFSG.Open.IsQuasisimple Y)
     {F : Type} [Field F] [Finite F] (hF : Nat.card F = 3 ^ 13)
     (e : Y ⧸ Subgroup.center Y ≃* StatedProj (StatedSL 3 F)) : Subgroup.center Y = ⊥ := by
@@ -151,7 +124,7 @@ theorem center_eq_bot_of_l3 {Y : Type} [Group Y] (hq : CFSG.Open.IsQuasisimple Y
     e.trans (CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 3 F).symm
   have hq' : CFSG.IsQuasisimple Y :=
     ⟨⟨hq.1⟩, hq.2, Prop1116Design.not_isCommutative_barQuot Y hq⟩
-  have hdvd := natCard_center_dvd hq' e'
+  have hdvd := ClassicalInvolution.Q3.TL4.E3S3M.natCard_center_dvd hq' e'
   have hM : Nat.card (CFSG.Open.griessHopfMultiplier
       (Matrix.ProjectiveSpecialLinearGroup (Fin 3) F)) = 1 := by
     rw [Nat.card_congr eM.toEquiv, Nat.card_congr Multiplicative.toAdd, Nat.card_zmod,
@@ -190,10 +163,10 @@ theorem inputL33DownThree_of_simple (h : SimpleL33DownThree) : Claims1116c.Input
         (SemidirectProduct.inl_injective (φ := MonoidHom.id (MulAut Y))), inf_bot_eq,
         Subgroup.card_bot]
       exact Nat.coprime_one_right 13
-    · rw [fixSub_eq_fixSubgroup]
+    · rw [PumpDefChar.fixSub_eq_fixSubgroup]
       exact hI
   have hap' : IsPGroup 13 (Subgroup.zpowers a) :=
-    CFSG.LocalAnalysis.GLTheoremA.isPGroup_zpowers_of_pow_eq_one hap
+    ggIsPGroup_zpowers hap
   obtain ⟨hsS, hnaS⟩ := CFSG.LocalAnalysis.GLTheoremA.chev_pSimple_simple_nonabelian hp13 hKc
   have hchevS : IsChevSimple 3 (PSimple 13 (Inputs1315.Kin Y)) :=
     Lemma1315b.isChevSimple_of_equiv eS hchev
@@ -217,7 +190,7 @@ theorem inputL33DownThree_of_simple (h : SimpleL33DownThree) : Claims1116c.Input
   · right
     obtain ⟨idx, ⟨g⟩, hfo⟩ := hS
     have := hsS
-    have hZS := CFSG.LocalAnalysis.GLTheoremA.chev_center_eq_bot_of_simple_nonabelian hnaS
+    have hZS := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnaS
     exact ⟨idx, ⟨(eS.symm.trans (Prop1116Design.mulEquivQuotCenterOfEqBot hZS)).trans g⟩, hfo⟩
 
 end Reduction
@@ -230,7 +203,7 @@ theorem false_of_ambig {S : Type} [Group S] [Finite S] (h : catalogIs S (ambiguo
   rcases CrossCharOdd.ambig_cases (r := 3) (by norm_num) h with ⟨-, h35⟩ | ⟨⟨e⟩, -⟩ |
     ⟨-, -, -, hM | hM⟩
   · norm_num at h35
-  · rw [Nat.card_congr e.toEquiv, Claims1116c.card_alt 6 (by norm_num)] at h5616
+  · rw [Nat.card_congr e.toEquiv, Quasithin.Vol2.Ch10.SecA.card_alt 6 (by norm_num)] at h5616
     revert h5616
     decide
   · have h1 := (hO S _ _ _ _ (CFSG.Blueprint.LieModel.admissible hM) hM).2.1
@@ -252,15 +225,15 @@ theorem simpleL33DownThree_of_residual (hSO : NoL33CompSympOrth) (hE : NoL33Comp
   intro S _ _ hs hna hchev α hα I hI hL
   have hp13 : (13 : ℕ).Prime := by norm_num
   have hZ : Subgroup.center S = ⊥ :=
-    CFSG.LocalAnalysis.GLTheoremA.chev_center_eq_bot_of_simple_nonabelian hna
+    GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hna
   have h5616 : 5616 ∣ Nat.card S := by
     rw [← card_of_isLpType_three_three hL]
     exact card_pSimple_dvd 13 I
   by_cases hα1 : α = 1
   · subst hα1
     have hI' : GLAPComponent 13 (⊤ : Subgroup S) I := by
-      rwa [fixSubgroup_one] at hI
-    obtain ⟨e⟩ := CFSG.LocalAnalysis.GLTheoremA.chevQ_pSimple_top_equiv hp13 hna hI'
+      rwa [GLTheoremA.rtd_fixSubgroup_one] at hI
+    obtain ⟨e⟩ := GLTheoremA.rtd_nonempty_pSimple_equiv_top hp13 hna hI'
     exact Or.inr (isLieOverField_three_of_isLpType hZ (isLpType_of_mulEquiv e.symm hL))
   rcases hchev with ⟨i, hi, ⟨e⟩⟩ | ⟨i, hi, ⟨e⟩⟩
   · cases i with
@@ -273,7 +246,7 @@ theorem simpleL33DownThree_of_residual (hSO : NoL33CompSympOrth) (hE : NoL33Comp
       · exact Or.inr ⟨idx, ⟨(Prop1116Design.mulEquivQuotCenterOfEqBot hZ).symm.trans e⟩, hfo⟩
       have hexp := CFSG.LocalAnalysis.GLTheoremA.lieCompsOn_holds hp13 (by norm_num)
         (CFSG.Yardstones.Md42047359a2a.lieFamily idx.1) S hs hna idx rfl ⟨e⟩ α hα hα1
-        (Or.inl (by rw [lieIndexChar_eq_characteristic, hc3]; norm_num))
+        (Or.inl (by rw [CFSG.HardMathSupport.Solomon.Coordinator.YS08.LieQ.lieIndexChar_eq_characteristic, hc3]; norm_num))
       obtain ⟨hK, ⟨eK⟩⟩ := component_of_glaPComponent hp13 hexp.layer hI
       have hLK : IsLpType 3 3 (↥I ⧸ Subgroup.center ↥I) := isLpType_of_mulEquiv eK hL
       obtain ⟨d, hv⟩ := idx

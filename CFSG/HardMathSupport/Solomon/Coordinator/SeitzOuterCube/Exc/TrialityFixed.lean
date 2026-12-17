@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.SeitzOuterCube.Exc.FixPlaneTwBase
 public import CFSG.RankThree.Chevalley.SteinbergCBTrialityTransposition
 public import CFSG.RankThree.Chevalley.SteinbergBTTrialityCanonicalField
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public section
 
@@ -60,7 +61,7 @@ theorem trialityD4_fixedSubgroup_equiv_cat {q q₀ : PrimePower} {p : ℕ}
   obtain ⟨δc, hδcdef⟩ : ∃ δc, φ ^ (3 * q₀.exponent) = δc := ⟨_, rfl⟩
   have hδc : ∀ c, δc c = c ^ q₀.p ^ (3 * q₀.exponent) := fun c => by
     rw [← hδcdef]
-    exact ringAut_pow_apply_of_frobenius hφ _ c
+    exact pow_apply_eq_pow_of_frobenius hφ _ c
   have hδcord : orderOf δc = p := by
     rw [← hδcdef, orderOf_pow_of_dvd (by omega) (by rw [hφord]; exact Dvd.intro p rfl), hφord,
       Nat.mul_div_cancel_left p (by omega)]

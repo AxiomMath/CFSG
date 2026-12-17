@@ -37,6 +37,6 @@ theorem c61A3Double {G : Type} [Group G] [Finite G]
     (hne : conjJoin S L ≠ L) : C61Concl T H S L := by
   obtain ⟨s, h⟩ := exists_A3A3 hcs h3 hne
   obtain ⟨C⟩ := exists_gcfg h
-  exact c61_gen C (A3x.hU0 h) (fun hj _ => hne hj) (Or.inr ⟨h3, hne⟩) (fun _ hj => hne hj)
+  exact c61_gen C (C56.blockU0_eq_pCoreOf h) (fun hj _ => hne hj) (Or.inr ⟨h3, hne⟩) (fun _ hj => hne hj)
 
 end CFSG.QuasithinUnique.burnsideC56_P.AppD

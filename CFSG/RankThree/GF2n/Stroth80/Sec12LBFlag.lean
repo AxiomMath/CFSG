@@ -21,10 +21,10 @@ theorem Ctx.LB_hom_inj_of_card (hc : Ctx M Q Z B) {n : ℕ} (hw : Width Q Z n)
   obtain ⟨K, _, _, _, γ, M₀, hGM⟩ := stroth_globalModelData hc.hyp
   have hK2 : (2 : K) = 0 := by simpa using CharP.cast_eq_zero K 2
   have hKV : Nat.card K = Nat.card (conjSubgroup g Z) := by
-    rw [card_conjSubgroup, hGM.card]
+    rw [natCard_conjSubgroup, hGM.card]
   have hw' : Nat.card Q = Nat.card Z ^ (2 * n + 1) := hw
   have hQF : Nat.card (conjSubgroup g Q) = Nat.card (conjSubgroup g Z) ^ (2 * n + 1) := by
-    rw [card_conjSubgroup, card_conjSubgroup, hw']
+    rw [natCard_conjSubgroup, natCard_conjSubgroup, hw']
   have R' := Tim79.GammaReg.conj hGM.reg g
   have hE := Stroth57D.finrank_of_card (M₀.conj g) R' hKV hQF
   have hDQF : Q ⊓ QB B ≤ conjSubgroup g Q := fun x hx => by

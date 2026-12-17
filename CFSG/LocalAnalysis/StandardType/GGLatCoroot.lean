@@ -11,25 +11,6 @@ namespace CFSG.StandardType
 open CFSG.Assembly CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Universal
   CFSG.LieType.RootSystem CFSG.Assembly.LowTwoRank
 
-private lemma latGram_smul {N : ℕ} (k : ℤ) (S : Matrix (Fin N) (Fin N) ℤ) (α β : Fin N → ℤ) :
-    latGram (k • S) α β = k * latGram S α β := by
-  simp only [latGram, Matrix.smul_apply, smul_eq_mul]
-  rw [Finset.mul_sum]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [Finset.mul_sum]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  ring
-
-private lemma latGram_single {N : ℕ} (S : Matrix (Fin N) (Fin N) ℤ) (i : Fin N) (α : Fin N → ℤ) :
-    latGram S (Pi.single i 1) α = ∑ j, S i j * α j := by
-  simp only [latGram]
-  rw [Finset.sum_eq_single i]
-  · simp
-  · intro b _ hb
-    have hb' : (Pi.single i (1 : ℤ) : Fin N → ℤ) b = 0 := Pi.single_eq_of_ne hb 1
-    simp [hb']
-  · intro hi; exact absurd (Finset.mem_univ i) hi
-
 private lemma latLinked_mem_iff {N : ℕ} (S : Matrix (Fin N) (Fin N) ℤ) (Φ : Set (Fin N → ℤ))
     {a b : Fin N → ℤ} (h : latLinked S Φ a b) : a ∈ Φ ↔ b ∈ Φ := by
   induction h with
@@ -135,7 +116,7 @@ private lemma corootCoord_ne_zero {N : ℕ} (S : Matrix (Fin N) (Fin N) ℤ)
 private lemma latGram_self_ne_zero_of_smul {N : ℕ} (M : Matrix (Fin N) (Fin N) ℤ)
     (S : Matrix (Fin N) (Fin N) ℤ) (k : ℕ) (hk : 0 < k) (hkS : S = (k : ℤ) • M)
     {α : Fin N → ℤ} (hpos : 0 < latGram M α α) : latGram S α α ≠ 0 := by
-  rw [hkS, latGram_smul]
+  rw [hkS, StepTwoToralSmall.latGram_smul]
   have hkz : (0 : ℤ) < (k : ℤ) := by exact_mod_cast hk
   exact ne_of_gt (mul_pos hkz hpos)
 
@@ -156,7 +137,7 @@ private lemma exists_compOrbit_ann_le {N : ℕ} (S : Matrix (Fin N) (Fin N) ℤ)
   refine ⟨perp R S α, ?_, ?_, ?_⟩
   · rw [hPhi]
     exact isCompOrbit_perp S π R (by
-      rw [Set.nonempty_iff_ne_empty]
+      rw [← Set.ne_empty_iff_nonempty]
       intro hempty
       rw [hempty, Set.ncard_empty] at h7
       omega) hlink (fun β hβ => perp_latPerm_mem hGram hRstable hαfix hβ)
@@ -178,13 +159,6 @@ private theorem latGram_symCartan_pos_E8 :
 private theorem latGram_cartan_E6_two :
     ∀ α ∈ rootFinset Tag.E6, latGram (Tag.cartan .E6) α α = 2 := by
   decide +kernel
-
-private theorem cartan_E6_symm (i j : Fin 6) : Tag.cartan .E6 i j = Tag.cartan .E6 j i := by
-  fin_cases i <;> fin_cases j <;> decide +kernel
-
-private theorem symmetrizedCartan_E6 :
-    Tag.symmetrizedCartan .E6 = (Tag.cartan .E6 : Matrix (Fin 6) (Fin 6) ℤ) := by
-  rw [Tag.symmetrizedCartan, Tag.symmetrizer, Matrix.one_mul]
 
 private lemma excFive_F4 : GGExcFive .F4 := Or.inl rfl
 
@@ -220,7 +194,7 @@ private lemma corootCoord_mem_latCorootSpan_E6_three (f : ℕ)
     have hkz : (0 : ℤ) < (k : ℤ) := by exact_mod_cast hkpos
     exact mul_ne_zero (ne_of_gt hkz) (by norm_num)
   have hME : Tag.symmetrizedCartan .E6 = (Tag.cartan .E6 : Matrix (Fin 6) (Fin 6) ℤ) :=
-    symmetrizedCartan_E6
+    ClassicalInvolution.Q3.e6_symmetrizedCartan
   refine ⟨α, ?_⟩
   intro i
   have hsingle : latGram (Tag.cartan .E6) (Pi.single i 1) α
@@ -230,14 +204,14 @@ private lemma corootCoord_mem_latCorootSpan_E6_three (f : ℕ)
     rw [hkS]
     calc latGram ((k : ℤ) • Tag.symmetrizedCartan .E6) (Pi.single i 1) α
         = (k : ℤ) * latGram (Tag.symmetrizedCartan .E6) (Pi.single i 1) α :=
-          latGram_smul (k : ℤ) (Tag.symmetrizedCartan .E6) (Pi.single i 1) α
+          StepTwoToralSmall.latGram_smul (k : ℤ) (Tag.symmetrizedCartan .E6) (Pi.single i 1) α
       _ = (k : ℤ) * latGram (Tag.cartan .E6) (Pi.single i 1) α := by rw [hME]
       _ = (k : ℤ) * ∑ j, Tag.cartan .E6 i j * α j := by rw [hsingle]
   have hr : latGram S α α = (k : ℤ) * 2 := by
     rw [hkS]
     calc latGram ((k : ℤ) • Tag.symmetrizedCartan .E6) α α
         = (k : ℤ) * latGram (Tag.symmetrizedCartan .E6) α α :=
-          latGram_smul (k : ℤ) (Tag.symmetrizedCartan .E6) α α
+          StepTwoToralSmall.latGram_smul (k : ℤ) (Tag.symmetrizedCartan .E6) α α
       _ = (k : ℤ) * latGram (Tag.cartan .E6) α α := by rw [hME]
       _ = (k : ℤ) * 2 := by rw [hquad]
   have hq : 2 * latGram S (Pi.single i 1) α / latGram S α α
@@ -277,7 +251,7 @@ private lemma coroot_F4 (f : ℕ)
   have hspan : corootCoord p S α ∈ LatCorootSpan (ggU .F4 6 f).D p := by
     refine latCorootSpan_eq_top (ggU .F4 6 f).D p hp ?_ (corootCoord p S α)
     change ¬ (p : ℤ) ∣ (Tag.cartan .F4).det
-    rw [det_cartan_F4]
+    rw [CFSG.LieType.Chevalley.det_cartan_F4]
     intro h
     have h1 : (p : ℤ) = 1 := Int.eq_one_of_dvd_one (by positivity) h
     have hp2' : (2 : ℤ) ≤ (p : ℤ) := by exact_mod_cast hp.two_le
@@ -306,14 +280,14 @@ private lemma coroot_E6 (f : ℕ)
   have hroot : α ∈ rootFinset Tag.E6 := (mem_roots_E6 6 f α).mp hα
   have hself : latGram S α α ≠ 0 :=
     latGram_self_ne_zero_of_smul (Tag.symmetrizedCartan .E6) S k hkpos hkS
-      (by rw [symmetrizedCartan_E6, latGram_cartan_E6_two α hroot]; norm_num)
+      (by rw [ClassicalInvolution.Q3.e6_symmetrizedCartan, latGram_cartan_E6_two α hroot]; norm_num)
   have hspan : corootCoord p S α ∈ LatCorootSpan (ggU .E6 6 f).D p := by
     by_cases hp3 : p = 3
     · subst hp3
       exact corootCoord_mem_latCorootSpan_E6_three f S hS α hα
     · refine latCorootSpan_eq_top (ggU .E6 6 f).D p hp ?_ (corootCoord p S α)
       change ¬ (p : ℤ) ∣ (Tag.cartan .E6).det
-      rw [det_cartan_E6]
+      rw [CFSG.LieType.Chevalley.det_cartan_E6]
       intro h
       have h' : p ∣ 3 := by exact_mod_cast h
       exact hp3 ((Nat.prime_dvd_prime_iff_eq hp (by norm_num : Nat.Prime 3)).mp h')
@@ -344,7 +318,7 @@ private lemma coroot_E7 (f : ℕ)
   have hspan : corootCoord p S α ∈ LatCorootSpan (ggU .E7 6 f).D p := by
     refine latCorootSpan_eq_top (ggU .E7 6 f).D p hp ?_ (corootCoord p S α)
     change ¬ (p : ℤ) ∣ (Tag.cartan .E7).det
-    rw [det_cartan_E7]
+    rw [CFSG.LieType.Chevalley.det_cartan_E7]
     intro h
     have h' : p ∣ 2 := by exact_mod_cast h
     exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h')
@@ -375,7 +349,7 @@ private lemma coroot_E8 (f : ℕ)
   have hspan : corootCoord p S α ∈ LatCorootSpan (ggU .E8 6 f).D p := by
     refine latCorootSpan_eq_top (ggU .E8 6 f).D p hp ?_ (corootCoord p S α)
     change ¬ (p : ℤ) ∣ (Tag.cartan .E8).det
-    rw [det_cartan_E8]
+    rw [CFSG.LieType.Chevalley.det_cartan_E8]
     intro h
     have h1 : (p : ℤ) = 1 := Int.eq_one_of_dvd_one (by positivity) h
     have hp2' : (2 : ℤ) ≤ (p : ℤ) := by exact_mod_cast hp.two_le

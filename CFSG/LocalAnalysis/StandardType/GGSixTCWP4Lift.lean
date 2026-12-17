@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixTCWP4E6Two
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I142NLift
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -116,7 +117,7 @@ theorem GGTCUFrame.exists_tcComponent_lift {d : X} (hd : d ∈ B) {Kt : Subgroup
   refine ⟨K, hKG, ⟨le_inf hKG hKd, ?_, ?_⟩, hJL⟩
   · have h := CFSG.Open.IsSubnormal.map G₀.subtype hsub
     rwa [hmapC₂] at h
-  · exact CFSG.ComponentClassification.Components.quasisimple_of_equiv
+  · exact Open.IsQuasisimple.of_mulEquiv
       (Subgroup.equivMapOfInjective K₀ G₀.subtype Subtype.val_injective).symm hq
 
 @[expose] noncomputable def GGTCUFrame.tcLangRestrict {K : Subgroup X} (hKG : K ≤ G₀) :
@@ -220,27 +221,6 @@ theorem GGTCUFrame.ggInnerDiagOn_of_lang [Finite X] (fr : GGTCUFrame Γ G₀ B) 
   rw [GGTCUFrame.tcLangRestrict_apply, GGTCUFrame.tcLangRestrict_apply, hconj, hlang]
 
 open scoped commutatorElement in
-theorem perfect_le_of_le_sup_center {G : Type*} [Group G] {P Q : Subgroup G} (hP : ⁅P, P⁆ = P)
-    (h : P ≤ Q ⊔ Subgroup.center G) : P ≤ Q := by
-  rw [← hP, Subgroup.commutator_le]
-  intro g₁ hg₁ g₂ hg₂
-  obtain ⟨y, hy, z, hz, rfl⟩ := Subgroup.mem_sup_of_normal_right.1 (h hg₁)
-  obtain ⟨y', hy', z', hz', rfl⟩ := Subgroup.mem_sup_of_normal_right.1 (h hg₂)
-  have hzc : ∀ a : G, a * z = z * a := fun a => Subgroup.mem_center_iff.1 hz a
-  have hzc' : ∀ a : G, a * z' = z' * a := fun a => Subgroup.mem_center_iff.1 hz' a
-  have e : ⁅y * z, y' * z'⁆ = ⁅y, y'⁆ := by
-    rw [commutatorElement_def, commutatorElement_def]
-    calc y * z * (y' * z') * (y * z)⁻¹ * (y' * z')⁻¹
-        = y * (z * (y' * z')) * z⁻¹ * y⁻¹ * (z'⁻¹ * y'⁻¹) := by group
-      _ = y * ((y' * z') * z) * z⁻¹ * y⁻¹ * (z'⁻¹ * y'⁻¹) := by rw [← hzc (y' * z')]
-      _ = y * (y' * z') * y⁻¹ * (z'⁻¹ * y'⁻¹) := by group
-      _ = y * y' * (z' * y⁻¹) * (z'⁻¹ * y'⁻¹) := by group
-      _ = y * y' * (y⁻¹ * z') * (z'⁻¹ * y'⁻¹) := by rw [← hzc' y⁻¹]
-      _ = y * y' * y⁻¹ * y'⁻¹ := by group
-  rw [e, commutatorElement_def]
-  exact Q.mul_mem (Q.mul_mem (Q.mul_mem hy hy') (Q.inv_mem hy)) (Q.inv_mem hy')
-
-open scoped commutatorElement in
 theorem GGTCUFrame.tcZpowers_le_normalizer {x : X} (hx : x ∈ B) {K : Subgroup X} (hKG : K ≤ G₀)
     (hKperf : commutator ↥K = ⊤)
     (hnorm : Subgroup.zpowers (fr.toLang ⟨x, hx⟩) ≤
@@ -277,7 +257,7 @@ theorem GGTCUFrame.tcZpowers_le_normalizer {x : X} (hx : x ∈ B) {K : Subgroup 
       rw [map_mul, map_inv]
       have hq' : fr.tcLangHom k₀ = fr.tcLangHom ((MulAut.conj n).toMonoidHom k') := hq
       rw [hq', inv_mul_cancel]
-    have hPK := perfect_le_of_le_sup_center hP hle
+    have hPK := ggTBJsudB_le_of_le_sup_center hP hle
     have hk₁ : n * (⟨k, hKG hk⟩ : ↥G₀) * n⁻¹ ∈ K₀ :=
       hPK ⟨⟨k, hKG hk⟩, Subgroup.mem_subgroupOf.2 hk, rfl⟩
     have h4 := hn2 ⟨k, hKG hk⟩

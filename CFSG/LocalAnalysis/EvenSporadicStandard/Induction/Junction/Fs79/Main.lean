@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Junction.Fs79.In
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Junction.Fs79.Layer
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Junction.Induct
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Sol78LitHered
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -51,13 +53,13 @@ theorem cor23SAt_of_balance_at {H : Type} [Group H] [Finite H] (h13 : FS79Thm13U
       fun i h1 h2 => by omega⟩, rfl⟩
   have hT₀ne : T₀ ≠ ⊥ := fun h => hKN (hN.eq_of_isCompIn_bot (h ▸ hK))
   obtain ⟨t, ht2, htmem, htc⟩ := exists_involution_center hT₀ hT₀ne
-  have hts : IsPGroup 2 ↥(zpowers t) := isPGroup_zpowers_of_orderOf_two ht2
+  have hts : IsPGroup 2 ↥(zpowers t) := isPGroup_zpowers_of_two ht2
   have hT : zpowers t ≠ ⊥ := fun h => by
     rw [Subgroup.zpowers_eq_bot] at h
     rw [h, orderOf_one] at ht2
     omega
   have hWT : T₀ ≤ normalizer ((zpowers t : Subgroup H) : Set H) := fun x hx =>
-    mem_normalizer_zpowers_of_commute (htc x hx)
+    CGT.Hall82.Setting.normalizer_zpowers_of_commute (htc x hx)
   have hK' : IsCompIn K (centralizer ((T₀ ⊔ zpowers t : Subgroup H) : Set H)) := by
     rw [sup_eq_left.2 (zpowers_le.2 htmem)]
     exact hK
@@ -67,7 +69,7 @@ theorem cor23SAt_of_balance_at {H : Type} [Group H] [Finite H] (h13 : FS79Thm13U
   obtain ⟨M, hM, hKM⟩ := exists_isCompIn_le_conjClosure hWT hK' hKL
   have hJ := junction_conn ih hkp (Nat.card T₀) rfl hT hts hT₀ hWT hM hK' hKM hexc
   have hM' : IsCompIn M (centralizer ({t} : Set H)) := by
-    rw [← centralizer_zpowers_eq]
+    rw [← centralizer_zpowers']
     exact hM
   have hconn : LConn K N :=
     hJ.toLConn.trans

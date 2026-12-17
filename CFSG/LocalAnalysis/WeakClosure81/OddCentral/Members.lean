@@ -2,6 +2,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.SevenKFactsBar
 public import CFSG.LocalAnalysis.WeakClosure81.SevenSix
 public import CFSG.LocalAnalysis.WeakClosure81.SevenThirteen
+import CFSG.Shared.LocalAnalysis.WeakClosure81.SevenKDefs
 public section
 namespace CFSG.LocalAnalysis.WeakClosure81.OddCentral
 open CFSG.Quasithin CFSG.Open CFSG.CGT.Timmesfeld75 Subgroup
@@ -18,7 +19,7 @@ theorem hyp711_of_mem (h : Hyp711 V H E) {U : Subgroup G} (hU : U ∈ omegaSet V
   have hI := iSub_eq_of_mem hU
   obtain ⟨k₀, hk₀, hk₀e⟩ := h.transitive U hU
   refine
-    { elemAbelian := isElemAbelian_of_mem_omegaSet h.elemAbelian hU
+    { elemAbelian := nineTwoA_isElemAbelian_of_mem_omegaSet h.elemAbelian hU
       ti := isTI_of_mem_omegaSet hU h.ti
       noncyclic := by rw [hk₀e, card_conjSubgroup']; exact h.noncyclic
       abelian := h.abelian
@@ -37,28 +38,6 @@ theorem hyp711_of_mem (h : Hyp711 V H E) {U : Subgroup G} (hU : U ∈ omegaSet V
   refine ⟨k₀⁻¹ * k, ?_, ?_⟩
   · rw [hK]; exact (kSub V H E).mul_mem ((kSub V H E).inv_mem hk₀) hk
   · rw [hk₀e, CFSG.Quasithin.conjSubgroup_conjSubgroup, mul_inv_cancel_left]
-
-theorem eq_zpowers_of_card_two {X : Type} [Group X] {S : Subgroup X} (hS : Nat.card S = 2)
-    {a : X} (ha : a ∈ S) (ha1 : a ≠ 1) : S = zpowers a := by
-  have : Finite S := Nat.finite_of_card_ne_zero (by rw [hS]; norm_num)
-  have hle : zpowers a ≤ S := (zpowers_le).mpr ha
-  have hdvd : orderOf a ∣ 2 := hS ▸ Subgroup.orderOf_dvd_natCard S ha
-  have hne : orderOf a ≠ 1 := fun h => ha1 (orderOf_eq_one_iff.mp h)
-  have ho : orderOf a = 2 := by
-    rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h | h
-    · exact absurd h hne
-    · exact h
-  exact (Subgroup.eq_of_le_of_card_ge hle (by rw [hS, Nat.card_zpowers, ho])).symm
-
-theorem eq_one_or_eq_of_mem_zpowers {X : Type} [Group X] {e x : X} (he : e * e = 1)
-    (hx : x ∈ zpowers e) : x = 1 ∨ x = e := by
-  obtain ⟨n, rfl⟩ := mem_zpowers_iff.mp hx
-  have he2 : e ^ (2 : ℤ) = 1 := by rw [zpow_two, he]
-  obtain ⟨k, hk | hk⟩ := Int.even_or_odd' n
-  · left
-    rw [hk, zpow_mul, he2, one_zpow]
-  · right
-    rw [hk, zpow_add, zpow_mul, he2, one_zpow, one_mul, zpow_one]
 
 theorem inf_eq_bot_of_ne (h : Hyp711 V H E) {U U' : Subgroup G} (hU : U ∈ omegaSet V H E)
     (hU' : U' ∈ omegaSet V H E) (hne : U ≠ U') : U ⊓ U' = ⊥ := by
@@ -125,7 +104,7 @@ theorem commute_of_isPGroup (h : Hyp711 V H E) {X : Type} [Group X]
   have hOm : ∀ W ∈ omegaSet (conjSubgroup V k₁) H E, W ≤ H := by
     rw [omegaSet_eq_of_mem hU]; exact h.omega_le
   have hcomm := seven_three_one (V := conjSubgroup V k₁) (H := H) (E := E) (J := pCoreOf 2 (kSub V H E))
-    (isElemAbelian_of_mem_omegaSet h.elemAbelian hU) (isTI_of_mem_omegaSet hU h.ti)
+    (nineTwoA_isElemAbelian_of_mem_omegaSet h.elemAbelian hU) (isTI_of_mem_omegaSet hU h.ti)
     h.abelian h.le h.normal (by rw [omegaSet_eq_of_mem hU]; exact hU) hOm h.pcore_le h.jnormal
     (h := k₁⁻¹ * k₂) (H.mul_mem (H.inv_mem (hKH hk₁)) (hKH hk₂)) (by rw [hconj]; exact hPJ)
   intro u hu u' hu'
@@ -137,7 +116,7 @@ theorem card_barSub_of_mem (h : Hyp711 V H E) {X : Type} [Group X]
     (hU : U ∈ omegaSet V H E) : Nat.card (barSub (kSub V H E) φ U) = 2 := by
   obtain ⟨k, hk, rfl⟩ := h.transitive U hU
   rw [show conjSubgroup V k = conjSubgroup V ((⟨k, hk⟩ : ↥(kSub V H E)) : G) from rfl,
-    barSub_conjSubgroup φ V ⟨k, hk⟩]
+    DichCfg.w16q_barSub_conjSubgroup φ V ⟨k, hk⟩]
   rw [CFSG.Quasithin.conjSubgroup, Subgroup.card_map_of_injective (MulAut.conj _).injective]
   exact hS
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremB.PiGenDefs
 public import CFSG.LocalAnalysis.GL83PartI.I_27_9
+import CFSG.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -19,7 +20,7 @@ theorem inputPiGenOrth_of_orthCentGen (h : OrthCentGen) : InputPiGenOrth := by
   intro X _ _ p hp hp2 K hK hPi hO hA B hB _
   have : Fact p.Prime := ⟨hp⟩
   exact GL83.PiGen.le_glbCore_of_centGenI hB hK
-    (h X p hp hp2 K hK hPi hO hA (GL83.CompFam.stab B K) (GL83.CompFam.elem_mono hB inf_le_left)
+    (h X p hp hp2 K hK hPi hO hA (GL83.CompFam.stab B K) (IsElemAbelian.mono hB inf_le_left)
       (GL83.PiGen.stab_le_normalizer B K))
 
 end CFSG.HardMathSupport.Timmesfeld.Coordinator

@@ -9,6 +9,7 @@ import CFSG.HardMathSupport.Meierfrankenfeld.GeneralFF.RGroupExclusionGL
 import CFSG.RankThree.FFModules.FixSubConj
 import CFSG.Quasithin.Background.G119Group2
 public import CFSG.LocalAnalysis.UniquenessCase.UC22K148Red
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -28,7 +29,7 @@ theorem card_mul_card_fixSub_le_cenOn [Finite V] {X : Subgroup G} {N W : Submodu
   have hfixN : fixOn ρ (cenOn ρ X N) N = N :=
     inf_eq_left.2 fun n hn => mem_fixSub.2 fun x hx => hx.2 n hn
   have hcmono : Nat.card (fixOn ρ X W) ≤ Nat.card (fixOn ρ (cenOn ρ X N) W) := by
-    rw [card_eq_two_pow_finrank, card_eq_two_pow_finrank]
+    rw [Quasithin.H13.L14323.card_submodule, Quasithin.H13.L14323.card_submodule]
     exact Nat.pow_le_pow_right (by norm_num)
       (Submodule.finrank_mono (inf_le_inf_left W (fixSub_antitone hX'X)))
   have hE' : Nat.card X * Nat.card (fixOn ρ X N) ≤ Nat.card N * Nat.card (cenOn ρ X N) := hE
@@ -109,7 +110,7 @@ theorem injective_subRep_sup_zpowers (hρ : Function.Injective ρ) {N : Subgroup
   have hK : K.Normal := cenOn_commOn_normal hN
   have hsq : ∀ c ∈ K₀, (∀ w ∈ fixSub ρ N, ρ c w = w) → c * c = 1 := fun c hc hcE => by
     have hcK : c * c ∈ K := by
-      rcases CFSG.Quasithin.G11.g119_mem_or_mul_mem_of_sup_zpowers ha2
+      rcases g119_mem_or_mul_mem_of_sup_zpowers ha2
         (fun k hk => hK.conj_mem k hk a) hc with h | h
       · exact K.mul_mem h h
       · have e : c * c = c * a * (a * (c * a) * a⁻¹) := by

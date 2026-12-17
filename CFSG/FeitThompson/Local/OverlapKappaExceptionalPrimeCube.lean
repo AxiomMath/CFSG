@@ -27,6 +27,9 @@ public import CFSG.FeitThompson.Representations.AlgebraicIntegersRing
 public import CFSG.FeitThompson.Representations.NormalInducedSupportBasis
 public import CFSG.FeitThompson.Representations.SchurLemmaIntertwiningMaps
 public import Mathlib
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.FeitThompson.Local.ControlledPlaneCentralizersPrimeCore
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer
 
 namespace CFSG.FeitThompson
 
@@ -38,37 +41,6 @@ set_option maxSynthPendingDepth 3
 open Subgroup
 
 variable {G : Type*} [Group G]
-
-theorem fittingIn_eq_mixedFitting [Finite G] (M : Subgroup G) :
-    CFSG.FeitThompson.fittingIn M = mixedFitting M := (mixedFitting_eq M).symm
-
-theorem conj_mem_centreIn_of_mem_normalizer {P : Subgroup G} {k : G}
-    (hk : k ∈ Subgroup.normalizer (P : Set G)) {x : G}
-    (hx : x ∈ P ⊓ Subgroup.centralizer (P : Set G)) :
-    k * x * k⁻¹ ∈ P ⊓ Subgroup.centralizer (P : Set G) := by
-  obtain ⟨hxP, hxc⟩ := Subgroup.mem_inf.mp hx
-  refine Subgroup.mem_inf.mpr ⟨(Subgroup.mem_normalizer_iff.mp hk x).mp hxP, ?_⟩
-  rw [Subgroup.mem_centralizer_iff]
-  intro y hy
-  have hy' : k⁻¹ * y * k ∈ P := by
-    have h2 : k * (k⁻¹ * y * k) * k⁻¹ = y := by group
-    exact (Subgroup.mem_normalizer_iff.mp hk (k⁻¹ * y * k)).mpr (by rw [h2]; exact hy)
-  have hcomm := (Subgroup.mem_centralizer_iff.mp hxc) (k⁻¹ * y * k) hy'
-  calc y * (k * x * k⁻¹) = k * ((k⁻¹ * y * k) * x) * k⁻¹ := by group
-    _ = k * (x * (k⁻¹ * y * k)) * k⁻¹ := by rw [hcomm]
-    _ = (k * x * k⁻¹) * y := by group
-
-theorem le_normalizer_centreIn_of_le_normalizer {P L : Subgroup G}
-    (h : L ≤ Subgroup.normalizer (P : Set G)) :
-    L ≤ Subgroup.normalizer ((P ⊓ Subgroup.centralizer (P : Set G) : Subgroup G) : Set G) := by
-  intro k hk
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => conj_mem_centreIn_of_mem_normalizer (h hk) hx, fun hx => ?_⟩
-  have h3 := conj_mem_centreIn_of_mem_normalizer (inv_mem (h hk)) hx
-  have h4 : k⁻¹ * (k * x * k⁻¹) * k⁻¹⁻¹ = x := by group
-  rw [h4] at h3
-  exact h3
 
 end
 
@@ -106,7 +78,7 @@ theorem FBG_overlap_kappa_exceptional_prime_cube
     rw [hPP]; exact le_normalizer_pCoreIn (G := G) p (X := H) (L := K) hKnH
   have hKnZc : K ≤ Subgroup.normalizer
       ((P ⊓ Subgroup.centralizer (P : Set G) : Subgroup G) : Set G) :=
-    le_normalizer_centreIn_of_le_normalizer hKnP
+    RankThree.PartTwo.Sec15.Sylow155T.le_normalizer_inf_centralizer hKnP
   have hZ₀sub : Z₀ ⊆ ((P ⊓ Subgroup.centralizer (P : Set G) : Subgroup G) : Set G) := by
     rw [hZ₀]; intro z hz; exact hz.1
   have hamb : CFSG.FeitThompson.IsFBGAmbient G :=

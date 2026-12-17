@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.GoldschmidtC137U33Blk1
 public import CFSG.Quasithin.Background.C124BlkTransfer
 public import CFSG.Quasithin.Vol2.Ch12Sec4G2Off
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 set_option linter.unusedSectionVars false
 set_option linter.style.haveILetI false
@@ -26,13 +27,13 @@ theorem isG2Block_h13 (hG : CFSG.Quasithin.IsG2Block L)
     (hnat : G2NaturalDerived (autI h.hVe L) ⊤ (fixV (autI h.hVe L)) 1)
     (hcomm : commV (autI h.hVe L) = ⊤) : H13.IsG2Block L := by
   have hshort : IsShort2 L := hG.1
-  have hLU := le_normalizer_blockU L
+  have hLU := C1GN.le_normalizer_blockU' L
   have hQ : blockU L ≤ blockQ L ⊓ centralizer (blockQ L : Set G) := hshort.2.2.1.1
   have hcomm' : IsMulCommutative ↥(blockU L) := ⟨⟨fun a b => Subtype.ext
     ((Subgroup.mem_centralizer_iff.1 (hQ a.2).2 b (hQ b.2).1).symm)⟩⟩
   obtain ⟨K, hKf, hKfin, hK, hR⟩ := hnat
   have hK2 : Nat.card K = 2 := by rw [hK, pow_one]
-  have : CharP K 2 := charP_two_of_natCard_two hK2
+  have : CharP K 2 := charP_two_of_card_two hK2
   obtain ⟨π, hπ⟩ := hR
   have hπ' : (FFModel.zornQ ⁅quasithinG2 K, quasithinG2 K⁆).RealizesVia (autI h.hVe L)
       (commV (autI h.hVe L)) (fixV (autI h.hVe L) ⊓ commV (autI h.hVe L)) π := by
@@ -46,7 +47,7 @@ theorem isG2Block_h13 (hG : CFSG.Quasithin.IsG2Block L)
     exact h.blockU_eq_sup hshort
   obtain ⟨β, hβs, hβk, hβe⟩ := C124.exists_blockHom h.hVe h.hLN hVU hU _ π hπ'
   have hinj : Function.Injective π :=
-    FFC.injective_of_faithful_sec (FFC.zornQ_faithful _ (Subgroup.commutator_le_self _)) hπ
+    FFModel.RealizesVia.injective_of_faithful_on (FFC.zornQ_faithful _ (Subgroup.commutator_le_self _)) hπ
   have hσs := C124.starHom_surjective h.hVe h.hLN
   have hker := C124.ker_starHom_eq_pCore h.hVe h.hLN h.hkerL
   refine ⟨hshort, ⟨K, hKf, hKfin, hK2, ⟨?_⟩⟩, hcomm', K, hKf, hKfin, hK, ?_⟩
@@ -57,7 +58,7 @@ theorem isG2Block_h13 (hG : CFSG.Quasithin.IsG2Block L)
     have hφs : Function.Surjective φ := A6.autOnHom_surjective hLU
     have hφv : ∀ (l : ↥L) (u : ↥(blockU L)),
         (((φ l : ↥(autOn L (blockU L))) : MulAut ↥(blockU L)) u : G) = l * u * (l : G)⁻¹ :=
-      fun l u => conjAct_val _ _ _
+      fun l u => M22F.conjAct_apply_m22f _ _ _
     have hφk : (C124.starHom h.hVe L h.hLN).ker ≤ φ.ker := by
       intro l hl
       rw [hker] at hl

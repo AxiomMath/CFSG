@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeUC.Assembly
 public import CFSG.LocalAnalysis.RankThreeUC.WitnessGen
 import CFSG.LocalAnalysis.RankThreeUC.ModuleRank
 import CFSG.GroupTheory.Gorenstein.MaxOrderThompson
+import CFSG.Shared.RankThree.PartOne.S12.PushingUp
 
 public section
 
@@ -15,13 +16,9 @@ open CFSG.LocalAnalysis.AGL81TheoremCD (StandingGen)
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem thompsonSubgroup_le' (S : Subgroup G) : Open.thompsonSubgroup S ≤ S :=
-  CFSG.ambientMaxCardThompson_le S
-
-omit [Finite G] in
 theorem normalizer_le_normalizer_thompsonSubgroup [Finite G] (S : Subgroup G) :
     normalizer (S : Set G) ≤ normalizer (Open.thompsonSubgroup S : Set G) :=
-  CFSG.Open.normalizer_le_normalizer_thompsonSubgroup S
+  AGLEmbedding.normalizer_le_normalizer_thompsonSubgroup S
 
 theorem exists_isMulCommutative_card_max (T : Subgroup G) :
     ∃ A : Subgroup G, A ≤ T ∧ IsMulCommutative A ∧
@@ -67,8 +64,8 @@ theorem normalizer_le_normalizer_omegaOneCenterIn (T : Subgroup G) :
   have key : ∀ g ∈ normalizer (T : Set G), ∀ z ∈ CFSG.RankThree.PartOne.omegaOneCenterIn T,
       g * z * g⁻¹ ∈ CFSG.RankThree.PartOne.omegaOneCenterIn T := by
     intro g hg z hz
-    obtain ⟨hzT, hzc, hz2⟩ := CFSG.RankThree.PartOne.Sec15Final.mem_omegaOneCenterIn_iff.mp hz
-    refine CFSG.RankThree.PartOne.Sec15Final.mem_omegaOneCenterIn_iff.mpr
+    obtain ⟨hzT, hzc, hz2⟩ := CGT.PushingUp.mem_omegaOneCenterIn_iff.mp hz
+    refine CGT.PushingUp.mem_omegaOneCenterIn_iff.mpr
       ⟨(mem_normalizer_iff.mp hg z).mp hzT, fun k hk => ?_, ?_⟩
     · have hk' : g⁻¹ * k * g ∈ T := by
         have := (mem_normalizer_iff.mp (inv_mem hg) k).mp hk

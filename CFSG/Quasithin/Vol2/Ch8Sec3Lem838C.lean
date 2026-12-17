@@ -3,6 +3,11 @@ module
 public import CFSG.Quasithin.Vol2.Ch8Sec3Lem838A
 public import CFSG.Quasithin.Vol2.Ch8Sec3Lem838B
 public import CFSG.Quasithin.Background.F420Orders
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -74,7 +79,7 @@ theorem exists_isHStar_twoResidual_le {T M U : Subgroup G} (hT2 : IsPGroup 2 T) 
   refine ⟨H, ⟨hHmin.1.1, hHmin.1.2.1, fun Y hY hYH hYM => le_antisymm hYH
     (hHmin.2 ⟨hY, hYM, hYH.trans hHK⟩ hYH)⟩, ?_⟩
   have hKC : K ≤ Subgroup.normalizer (C : Set G) :=
-    sup_le Subgroup.le_normalizer (hTU.trans (normalizer_le_normalizer_centralizer U))
+    sup_le Subgroup.le_normalizer (hTU.trans (normalizer_le_centralizer_normalizer U))
   have h2 := B6.isTwoQuotient_of_sup_eq hT2 hKC (sup_comm T C)
   refine (twoResidual_le_of_isTwoQuotient (N := C ⊓ H) inf_le_right ?_ ?_).trans inf_le_left
   · intro h hh
@@ -93,14 +98,14 @@ theorem le_normalizer_of_cComp_pair {Y K₁ K₂ I : Subgroup G} (h₁ : K₁ �
     intro g hg K hK hKle
     refine SBc13.eq_or_eq_of_mem_cComp_of_le_sup h₁ h₂ (conjSub_mem_cComp_of_mem hK hg) ?_
     calc conjSub g K ≤ conjSub g (K₁ ⊔ K₂) := CFSG.Quasithin.conjSub_mono g hKle
-      _ = K₁ ⊔ K₂ := F7.conjSub_eq_of_mem_normalizer (hYN hg)
+      _ = K₁ ⊔ K₂ := SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hYN hg)
   have hp₁ := fun g (hg : g ∈ Y) => hperm g hg h₁ le_sup_left
   have hp₂ := fun g (hg : g ∈ Y) => hperm g hg h₂ le_sup_right
   set N := Subgroup.normalizer (K₁ : Set G) ⊓ Subgroup.normalizer (K₂ : Set G) with hN
   have hfix : ∀ x ∈ N, conjSub x K₁ = K₁ ∧ conjSub x K₂ = K₂ := fun x hx =>
-    ⟨F7.conjSub_eq_of_mem_normalizer hx.1, F7.conjSub_eq_of_mem_normalizer hx.2⟩
+    ⟨SzVB.OddAux.conjSub_eq_of_mem_normalizer' hx.1, SzVB.OddAux.conjSub_eq_of_mem_normalizer' hx.2⟩
   have hmemN : ∀ x : G, conjSub x K₁ = K₁ → conjSub x K₂ = K₂ → x ∈ N := fun x h1 h2 =>
-    ⟨CosetGeom.mem_normalizer_of_conjSub_eq h1, CosetGeom.mem_normalizer_of_conjSub_eq h2⟩
+    ⟨SBc13.mem_normalizer_of_conjSub_eq_self h1, SBc13.mem_normalizer_of_conjSub_eq_self h2⟩
   have hYNN : Y ≤ Subgroup.normalizer (N : Set G) := by
     have key : ∀ h ∈ Y, ∀ x ∈ N, h * x * h⁻¹ ∈ N := by
       intro h hh x hx
@@ -141,31 +146,6 @@ theorem le_normalizer_of_cComp_pair {Y K₁ K₂ I : Subgroup G} (h₁ : K₁ �
     refine ⟨1, hmemN _ ?_ ?_⟩
     · rw [pow_one, pow_two, SBc13.conjSub_mul', h1, h2]
     · rw [pow_one, pow_two, SBc13.conjSub_mul', h2, h1]
-
-omit [Finite G] in
-theorem commutator_mem_of_sup {D₁ D₂ N : Subgroup G} {t : G}
-    (hN : D₁ ⊔ D₂ ≤ Subgroup.normalizer (N : Set G))
-    (h₁ : ∀ d ∈ D₁, t * d * t⁻¹ * d⁻¹ ∈ N) (h₂ : ∀ d ∈ D₂, t * d * t⁻¹ * d⁻¹ ∈ N) :
-    ∀ d ∈ D₁ ⊔ D₂, t * d * t⁻¹ * d⁻¹ ∈ N := by
-  let D' : Subgroup G :=
-    { carrier := {d | d ∈ Subgroup.normalizer (N : Set G) ∧ t * d * t⁻¹ * d⁻¹ ∈ N}
-      mul_mem' := by
-        rintro a b ⟨ha, ha'⟩ ⟨hb, hb'⟩
-        refine ⟨Subgroup.mul_mem _ ha hb, ?_⟩
-        have e : t * (a * b) * t⁻¹ * (a * b)⁻¹ =
-            (t * a * t⁻¹ * a⁻¹) * (a * (t * b * t⁻¹ * b⁻¹) * a⁻¹) := by group
-        rw [e]
-        exact N.mul_mem ha' ((Subgroup.mem_normalizer_iff.mp ha _).mp hb')
-      one_mem' := ⟨Subgroup.one_mem _, by simp⟩
-      inv_mem' := by
-        rintro a ⟨ha, ha'⟩
-        refine ⟨Subgroup.inv_mem _ ha, ?_⟩
-        have e : t * a⁻¹ * t⁻¹ * a⁻¹⁻¹ = a⁻¹ * (t * a * t⁻¹ * a⁻¹)⁻¹ * a⁻¹⁻¹ := by group
-        rw [e]
-        exact (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ ha) _).mp (N.inv_mem ha') }
-  have hle : D₁ ⊔ D₂ ≤ D' := sup_le (fun d hd => ⟨hN (Subgroup.mem_sup_left hd), h₁ d hd⟩)
-    (fun d hd => ⟨hN (Subgroup.mem_sup_right hd), h₂ d hd⟩)
-  exact fun d hd => (hle hd).2
 
 theorem inf_le_pCoreOf_of_cases
     (hOut : KG838Out) (hPar : KG838Par) {Gz Kz T I : Subgroup G} (hTGz : T ≤ Gz)
@@ -211,9 +191,9 @@ theorem inf_le_pCoreOf_of_cases
         t * k * t⁻¹ * k⁻¹ ∈ pCoreOf 2 (CFSG.conjugate K s) := by
       intro t ht k hk
       have ht' : s * t * s⁻¹ ∈ T ⊓ I := (Subgroup.mem_normalizer_iff.mp (hTW hsT) t).mp ht
-      have hk' : s * k * s⁻¹ ∈ K := Vol2.Ch10.SecA.mem_conjugate_iff.mp hk
+      have hk' : s * k * s⁻¹ ∈ K := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hk
       have h1 := hCK _ ht' _ hk'
-      rw [Vol2.Ch10.SecA.pCoreOf_conjugate, Vol2.Ch10.SecA.mem_conjugate_iff]
+      rw [Vol2.Ch10.SecA.pCoreOf_conjugate, ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
       have e : s * (t * k * t⁻¹ * k⁻¹) * s⁻¹ =
           s * t * s⁻¹ * (s * k * s⁻¹) * (s * t * s⁻¹)⁻¹ * (s * k * s⁻¹)⁻¹ := by group
       rw [e]
@@ -227,7 +207,7 @@ theorem inf_le_pCoreOf_of_cases
         (sup_comm K (CFSG.conjugate K s) ▸ SBc16.sup_le_normalizer_of_mem_cComp hK₂ hK)]
       exact inf_le_right
     intro t ht d hd
-    exact commutator_mem_of_sup (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _)
+    exact comm_mem_sup (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _)
       (fun k hk => hO₁ (hCK t ht k hk)) (fun k hk => hO₂ (hCK₂ t ht k hk)) d hd
   ·
     have hIK : I ≤ Subgroup.normalizer (Kz : Set G) := hIGz.trans hKzN
@@ -294,7 +274,7 @@ theorem false_of_inf_le_ch83S (h836 : Stmt8_3_6) {T L I : Subgroup G} (hyp : Hyp
   have hSyl : IsSylowIn 2 S (Ir ⊔ S) := by
     refine ⟨le_sup_right, CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _, ?_⟩
     rw [sup_comm,
-      CFSG.ShultStronglyClosedTI.LinearChain.RootQuotientClasses.relIndex_sup_eq_relIndex hSIr,
+      relIndex_sup_eq_relIndex hSIr,
       ← Subgroup.inf_relIndex_right]
     have heq : S ⊓ Ir = T ⊓ Ir :=
       le_antisymm (inf_le_inf_right _ hST) (le_inf hIS inf_le_right)
@@ -404,7 +384,7 @@ theorem stmt8_3_8_of
   have hzS : z ∈ ch83S T L z := by
     have hzn : Subgroup.centralizer ({z} : Set G) ≤
         Subgroup.normalizer ((Subgroup.zpowers z : Subgroup G) : Set G) :=
-      Ch8310.le_normalizer_of_comm fun a ha b hb => by
+      le_normalizer_of_elementwise_commute fun a ha b hb => by
         obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
         have hb' : Commute z b := Subgroup.mem_centralizer_iff.1 hb z rfl
         exact (hb'.zpow_left k).eq

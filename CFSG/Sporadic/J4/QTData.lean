@@ -409,3 +409,33 @@ open CFSG.Sporadic.J4.Native
 @[expose] def w0Hi : Nat := 100917737537689
 
 end CFSG.Sporadic.J4.QT
+
+end
+
+namespace CertificateChecks.KernelJ4Q
+open CFSG.Sporadic.J4.Native
+
+public theorem rootV_wf : rootV.wf = true := by decide
+
+end CertificateChecks.KernelJ4Q
+
+namespace CFSG.ASVolI
+open CFSG.Sporadic.J4
+open CFSG.Sporadic.J4.QT
+
+public theorem burnsideJ4NP_orbit_root_zero : (orbits.getD 0 (1, [], [])).1 = 1 := rfl
+
+end CFSG.ASVolI
+
+namespace CFSG.EvenSporadicStandard.J4Std.DataMod
+open CFSG.Sporadic.J4
+open CFSG.Sporadic.J4.QT
+
+public theorem orbit_root_cases : ∀ o ∈ orbits, o.1 = 1 ∨ o.1 = 3 := by
+  intro o ho
+  have h : orbits.map Prod.fst = [1, 3] := rfl
+  have h1 : o.1 ∈ orbits.map Prod.fst := List.mem_map_of_mem ho
+  rw [h] at h1
+  simpa using h1
+
+end CFSG.EvenSporadicStandard.J4Std.DataMod

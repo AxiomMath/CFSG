@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeBadPlaneToralClass
 public import CFSG.LieType.Steinberg.CentralExt.AdjointCentrallyClosed
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -22,7 +23,7 @@ open CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three
 
 theorem rootChar_e6FourToralParam (β : Fin Tag.E6.rank → ℤ) :
     rootChar e6FourToralParam β = omegaUnit ^ ∑ k, e6FourToralExponent k * cartanCoord β k := by
-  rw [e6FourToralParam, rootChar_cartanChar_prod, zpow_sum_eq_prod]
+  rw [e6FourToralParam, rootChar_cartanChar_prod, zpow_finset_sum]
   refine Finset.prod_congr rfl fun j _ => ?_
   change (omegaUnit ^ e6FourToralExponent j) ^ cartanCoord β j = _
   rw [← zpow_mul]

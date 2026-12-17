@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneBInputsU
 public import CFSG.LieType.Steinberg.CentralExt.UnitaryHigher
 public import CFSG.LieType.Universal.Unitary.Comparison
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.Data.Finset.Insert
 
 public noncomputable section
 
@@ -88,8 +89,8 @@ theorem burgoynePropB_PSU4 (hcov : BurgoynePropBSU4CoverInput) (hexc : BurgoyneP
     with heK
   obtain ⟨e₁⟩ := nonempty_uBlock_pair_equiv h hab
   obtain ⟨e₂⟩ := nonempty_uBlock_pair_equiv h hcd
-  obtain ⟨k₁, hk₁⟩ := PSL.exists_not_mem_pair (by norm_num : 3 ≤ 4) a b
-  obtain ⟨k₂, hk₂⟩ := PSL.exists_not_mem_pair (by norm_num : 3 ≤ 4) c' d
+  obtain ⟨k₁, hk₁⟩ := exists_not_mem_pair (by norm_num : 3 ≤ 4) a b
+  obtain ⟨k₂, hk₂⟩ := exists_not_mem_pair (by norm_num : 3 ≤ 4) c' d
   have hLZ₁ : ∀ g ∈ uBlock p' f' K₀ {a, b}, g ∈ (StatedScalars (Fin 4) K₀).subgroupOf
       (StatedSU 4 (p' ^ f') K₀) → g = 1 := fun g hg hz => eq_one_of_mem_uBlock_scalars hk₁ hg hz
   have hLZ₂ : ∀ g ∈ uBlock p' f' K₀ {c', d}, g ∈ (StatedScalars (Fin 4) K₀).subgroupOf
@@ -150,7 +151,7 @@ theorem burgoynePropB_PSU4 (hcov : BurgoynePropBSU4CoverInput) (hexc : BurgoyneP
     (S₂ := (slice (uBlock p' f' K₀ {c', d})).comap ψ')
     (fun g hg => mem_comap_of_factorHom hψ' _ _ ⟨g, hg, rfl⟩)
     (fun g hg => mem_comap_of_factorHom hψ' _ _ ⟨g, hg, rfl⟩)
-    (mul_mem (mem_sup_left (uPairSign_mem h hab)) (mem_sup_right (uPairSign_mem h hcd)) :
+    (mul_mem (Subgroup.mem_sup_left (uPairSign_mem h hab)) (Subgroup.mem_sup_right (uPairSign_mem h hcd)) :
       g₀ ∈ uBlock p' f' K₀ {a, b} ⊔ uBlock p' f' K₀ {c', d})
   rw [← hcg] at hcT
   have hc1 : c ≠ 1 := by

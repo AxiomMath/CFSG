@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.OrthDim
 public import CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.OrthArith
 public import CFSG.HardMathSupport.Meierfrankenfeld.FFToolkit.OffenderBound
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFReduction
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -42,7 +43,7 @@ theorem noIrrFFOffender_lie_B {r : ℕ} {q : PrimePower} (hv : (LieTypeIndex.B r
       h73 e
   have : Fintype K := Fintype.ofFinite K
   have : CharP K q.p := charP_of_card_eq_prime_pow (by rw [← Nat.card_eq_fintype_card]; exact hK)
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_card q.prime_p hp2 hK
+  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_card_eq q.prime_p hp2 hK
   have hord := card_sup_le_of_pomegaOdd hW hq.1 hirr hcenter hEN hel q.prime_p hp2
     q.exponent_pos hK hr (n := 2 * r + 1) rfl θ
   have hdim := two_pow_le_card_of_pomega hW hp2 (coe_quadOdd r K)

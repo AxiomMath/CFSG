@@ -2,6 +2,8 @@ module
 
 public import CFSG.GF2Type.Aschbacher1976Full.HSPartCardBound
 public import CFSG.GF2Type.Aschbacher1976Full.HSBurnsideLayer
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -73,28 +75,13 @@ section Setting
 variable {G : Type} [Group G] [Finite G] {z : G} {Z A : Subgroup G} {T : Sylow 2 G} {k : G}
 
 omit [Finite G] in
-theorem conjugate_zpowers (x g : G) : conjugate (zpowers x) g = zpowers (g⁻¹ * x * g) := by
-  show (zpowers x).map (MulAut.conj g⁻¹).toMonoidHom = zpowers (g⁻¹ * x * g)
-  rw [MonoidHom.map_zpowers]
-  simp
-
-omit [Finite G] in
-theorem commute_of_sq_eq_one {a b : G} (ha : a ^ 2 = 1) (hb : b ^ 2 = 1) (hab : (a * b) ^ 2 = 1) :
-    a * b = b * a := by
-  have h1 : a⁻¹ = a := inv_eq_of_mul_eq_one_right (by rwa [← sq])
-  have h2 : b⁻¹ = b := inv_eq_of_mul_eq_one_right (by rwa [← sq])
-  have h3 : (a * b)⁻¹ = a * b := inv_eq_of_mul_eq_one_right (by rwa [← sq])
-  calc a * b = (a * b)⁻¹ := h3.symm
-    _ = b * a := by rw [mul_inv_rev, h1, h2]
-
-omit [Finite G] in
 theorem commute_k_of_mem_F (c : BL.Ctx z 2 Z A T) (hZk : Z = zpowers k) {x : G} (hx : x ∈ Fz z) :
     x * k = k * x :=
   (Width.Z_comm_F c.hD (hZk ▸ mem_zpowers k) hx).symm
 
 theorem ZF_conj_eq_zpowers (c : BL.Ctx z 2 Z A T) (hZk : Z = zpowers k) (g : G) :
     ZF (g⁻¹ * z * g) = zpowers (g⁻¹ * k * g) := by
-  rw [c.ZF_conj_eq g, hZk, conjugate_zpowers]
+  rw [c.ZF_conj_eq g, hZk, ComponentClassification.GSThmB.conjugate_zpowers']
 
 theorem odd_relIndex (c : BL.Ctx z 2 Z A T) : Odd ((T : Subgroup G).relIndex (Hz z)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -144,12 +131,12 @@ theorem sq_eq_one_of_commute (c : BL.Ctx z 2 Z A T) (hti : HSTI z) (hZk : Z = zp
 theorem eight_le_card_orbit (c : BL.Ctx z 2 Z A T) (hti : HSTI z) (hZk : Z = zpowers k)
     {u : G} (huT : u ∈ (T : Subgroup G)) (huz : IsConj z u) (huk : u * k ≠ k * u) :
     8 ≤ Nat.card (orbit (ConjAct (T : Subgroup G)) (⟨u, huT⟩ : (T : Subgroup G))) := by
-  obtain ⟨g, rfl⟩ := BL.exists_inv_conj huz
+  obtain ⟨g, rfl⟩ := exists_inv_conj huz
   have hsq : ∀ x ∈ Fz z ⊓ centralizer {g⁻¹ * z * g}, x ^ 2 = 1 := fun x hx =>
     sq_eq_one_of_commute c hti hZk huk hx.1 (Subgroup.mem_centralizer_singleton_iff.mp hx.2)
   have hU : CFSG.Open.IsElemAbelian 2 (Fz z ⊓ centralizer {g⁻¹ * z * g}) := by
     refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, hsq⟩
-    exact commute_of_sq_eq_one (hsq a a.2) (hsq b b.2) (hsq _ (Subgroup.mul_mem _ a.2 b.2))
+    exact EvenSporadicStandard.HNRecog.Section3.comm_of_sq_mul (hsq a a.2) (hsq b b.2) (hsq _ (Subgroup.mul_mem _ a.2 b.2))
   have hle8 : Nat.card (Fz z ⊓ centralizer {g⁻¹ * z * g} : Subgroup G) ≤ 8 := by
     have := Card.card_elemAbelian_le c.hD c.hz inf_le_left hU
     simpa using this

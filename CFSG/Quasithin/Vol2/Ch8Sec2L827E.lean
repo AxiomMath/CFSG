@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch8Sec2L828D
 public import CFSG.RankThree.PartTwo.Sec6.Item612Basic
 public import CFSG.Quasithin.Vol2.Ch8Sec2L8210C
 public import CFSG.Quasithin.Vol2.Ch8Sec2L8210E
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Basic.Finite.Prod
 
 public section
 
@@ -37,15 +39,6 @@ theorem mem_pCoreOf_of_two_827 {X : Subgroup G} {p : ℕ} (hp : p.Prime) (hp2 : 
       _ = (b ^ p) ^ Nat.gcdA p (2 ^ k) := by rw [hbk, one_zpow, mul_one]
   rw [e]
   exact zpow_mem (hXp b hb) _
-
-omit [Finite G] in
-theorem eq_one_of_odd_of_two_827 {H : Type*} [Group H] {g : H} {m k : ℕ} (hm : Odd m)
-    (hgm : g ^ m = 1) (hgk : g ^ 2 ^ k = 1) : g = 1 := by
-  have hcop : Nat.Coprime m (2 ^ k) := Nat.Coprime.pow_right k (Nat.coprime_two_right.mpr hm)
-  have h1 : orderOf g ∣ Nat.gcd m (2 ^ k) :=
-    Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one hgm) (orderOf_dvd_of_pow_eq_one hgk)
-  rw [hcop.gcd_eq_one, Nat.dvd_one, orderOf_eq_one_iff] at h1
-  exact h1
 
 theorem mem_of_odd_two_827 {C : Subgroup G} {y : G}
     (h1 : ∀ k : ℕ, Odd (orderOf (y ^ k)) → y ^ k ∈ C)
@@ -81,7 +74,7 @@ theorem commutator_le_pCoreOf_827 {B X V P : Subgroup G} (hBp : ⁅B, B⁆ = B)
     (hXs : Group.IsSolvable ↥X) : ⁅B, X⁆ ≤ pCoreOf 2 X := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have := finite_mulAut_82 (W := ↥V)
+  have := finite_mulAut_82 (G := ↥V)
   set O := pCoreOf 2 X with hOdef
   have hXO : X ≤ Subgroup.normalizer (O : Set G) :=
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 X
@@ -165,7 +158,7 @@ theorem commutator_le_pCoreOf_827 {B X V P : Subgroup G} (hBp : ⁅B, B⁆ = B)
     obtain ⟨y', hy', rfl⟩ := hRS hy
     have hy1 : φ y' = 1 := by
       obtain ⟨k, hk⟩ := (CFSG.pCore_isPGroup (p := 2) (G := ↥Λ)) ⟨φ y', hy'⟩
-      refine eq_one_of_odd_of_two_827 (m := orderOf y') ?_ ?_ (k := k) ?_
+      refine eq_one_of_odd_of_two (m := orderOf y') ?_ ?_ (j := k) ?_
       · rwa [← Subgroup.orderOf_coe]
       · rw [← map_pow, pow_orderOf_eq_one, map_one]
       · exact congrArg Subtype.val hk

@@ -11,26 +11,6 @@ open CFSG.Assembly CFSG.Open
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem isPGroup_torU {K : Type} [Field K] [Finite K] (hK : Nat.card K = 4) :
-    IsPGroup 3 (USixTwo.torU K) := by
-  obtain ⟨ω, hω⟩ := USixTwo.exists_root_omega hK
-  rw [isPGroup_iff_pow_pow_eq_one]
-  intro x
-  exact ⟨1, Subtype.ext (by
-    simpa using congrArg Subtype.val (USixTwo.ModuleProof.torU_pow_three hK hω x))⟩
-
-private theorem not_isCyclic_torU {K : Type} [Field K] [Finite K] (hK : Nat.card K = 4) :
-    ¬ IsCyclic (USixTwo.torU K) := by
-  intro hcyc
-  have := hcyc
-  obtain ⟨ω, hω⟩ := USixTwo.exists_root_omega hK
-  have hdvd : Monoid.exponent ↥(USixTwo.torU K) ∣ 3 :=
-    Monoid.exponent_dvd_of_forall_pow_eq_one fun g =>
-      USixTwo.ModuleProof.torU_pow_three hK hω g
-  rw [IsCyclic.exponent_eq_card, USixTwo.card_torU hK] at hdvd
-  have hle : 3 ^ 4 ≤ 3 := Nat.le_of_dvd (by norm_num) hdvd
-  norm_num at hle
-
 theorem exists_noncyclic_of_marking_twA5 {L : Subgroup G}
     (hlab : LargeEvenMarking L (fun lab _ _ _ _ _ => lab.tag = .twA ∧ lab.rank = 5 ∧ lab.n = 1)) :
     ∃ S : Subgroup G, S ≤ L ∧ IsPGroup 3 S ∧ ¬ IsCyclic S := by

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec13.K135OutTwoBase
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -73,11 +74,6 @@ theorem outTwoGen_of_card_dvd {X : Type} [Group X] [Finite X] {m : ℕ} (hm : Od
   obtain ⟨α, hα, β, hβ, hle⟩ :=
     ot_two_gen_of_card_le_four (V.map (QuotientGroup.mk' (inner X))) hle4
   exact ot_lift_two_gen V α β hα hβ hle
-
-theorem ot_pow_two_eq_one_of_isPGroup {Y : Type*} [Group Y] (V : Subgroup Y)
-    (hV : IsPGroup 2 V) {α : Y} (hα : α ∈ V) : ∃ k : ℕ, α ^ (2 ^ k) = 1 := by
-  obtain ⟨k, hk⟩ := hV ⟨α, hα⟩
-  exact ⟨k, by simpa using congrArg Subtype.val hk⟩
 
 theorem outTwoGen_of_outPNice_two {X : Type} [Group X] [Finite X]
     (h : CFSG.RankThree.PartOne.OutStructure.OutPNice 2 X) : OutTwoGen X := by

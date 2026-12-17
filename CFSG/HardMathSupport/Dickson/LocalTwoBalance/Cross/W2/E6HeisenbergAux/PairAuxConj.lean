@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.E6ThreeBlock
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public noncomputable section
 
@@ -11,25 +13,10 @@ namespace CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.E6Heis.PairAux
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LocalAnalysis.ComponentInitial
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley CFSG.HardMathSupport.Timmesfeld.CrossChar
 
-theorem closure_pair_commute {G : Type*} [Group G] {X Y : G} (hXY : X * Y = Y * X) :
-    ∀ g ∈ Subgroup.closure ({X, Y} : Set G), ∀ h ∈ Subgroup.closure ({X, Y} : Set G),
-      g * h = h * g := by
-  have hpair : ({X, Y} : Set G).Pairwise Commute := by
-    intro p hp q hq _
-    rcases hp with rfl | rfl <;> rcases hq with rfl | rfl
-    · exact Commute.refl _
-    · exact hXY
-    · exact hXY.symm
-    · exact Commute.refl _
-  intro g hg h hh
-  exact Set.centralizer_centralizer_comm_of_comm hpair _
-    (Subgroup.closure_le_centralizer_centralizer _ hg) _
-    (Subgroup.closure_le_centralizer_centralizer _ hh)
-
 theorem closure_pair_pow_eq_one {G : Type*} [Group G] {X Y : G} (hXY : X * Y = Y * X) {n : ℕ}
     (hX : X ^ n = 1) (hY : Y ^ n = 1) :
     ∀ g ∈ Subgroup.closure ({X, Y} : Set G), g ^ n = 1 := by
-  have hc := closure_pair_commute hXY
+  have hc := closure_pair_comm hXY
   intro g hg
   induction hg using Subgroup.closure_induction with
   | mem x hx =>
@@ -68,7 +55,7 @@ theorem exists_conj_pair_normal_form_bar {K : Type} [Field K] [Finite K] (h3 : �
     apply h3
     rw [Nat.card_eq_fintype_card, hn]
     exact dvd_pow_self 3 n.ne_zero
-  have halg := isAlgebraic_zmod_algebraicClosure_of_finite K ℓ
+  have halg := OddE6AllInvolution.isAlgebraic_zmod_algebraicClosure K ℓ
   have hLp : ringChar (AlgebraicClosure K) ≠ 3 := by
     rw [ringChar.eq (AlgebraicClosure K) ℓ]
     exact hℓ
@@ -84,7 +71,7 @@ theorem exists_conj_pair_normal_form_bar {K : Type} [Field K] [Finite K] (h3 : �
     group
   have hap : ∀ i, a i ^ 3 = 1 := by
     have h : rootDiagUnit Tag.E6 (a ^ 3) = rootDiagUnit Tag.E6 1 := by
-      rw [rootDiagUnit_pow', rootDiagUnit_one, ← hda, conj_pow_eq_one' c (hexp x₀ hx₀A)]
+      rw [StandardType.SmallExcC12.rootDiagUnit_pow_eq, rootDiagUnit_one, ← hda, conj_pow_eq_one' c (hexp x₀ hx₀A)]
     intro i
     have := congrFun (CFSG.LieType.Chevalley.rootDiagUnit_injective h) i
     simpa using this

@@ -30,7 +30,7 @@ theorem commutator_U_le_pCoreOf (hZU : ⁅m.Z, m.U⁆ ≤ CFSG.Open.pCoreOf 2 m.
     ∀ k ∈ m.K, ∀ u ∈ m.U, k * u * k⁻¹ * u⁻¹ ∈ CFSG.Open.pCoreOf 2 m.K := by
   have hnorm : ∀ g ∈ m.M, ∀ c ∈ CFSG.Open.pCoreOf 2 m.K, g * c * g⁻¹ ∈ CFSG.Open.pCoreOf 2 m.K := by
     intro g hg c hc
-    have := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+    have := Holt.General.NoRelevant.normalizer_le_normalizer_map
       (CFSG.pCore 2 ↥m.K) (m.mem_normalizer_K hg)
     exact (mem_normalizer_iff.1 this c).1 hc
   intro k hk

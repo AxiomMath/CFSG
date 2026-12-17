@@ -49,7 +49,7 @@ theorem conjSub_eq_of_twin {L V T W : Subgroup G} {t l : G} (hlL : l ∈ L)
     conjSub t (conjSub l⁻¹ W) = conjSub l⁻¹ W := by
   have hd := hLT (commutator_mem_inf_centralizer hlL htL hLV htV)
   have e : t * l⁻¹ = l⁻¹ * (l * t * l⁻¹ * t⁻¹) * t := by group
-  rw [← conjSub_mul, e, conjSub_mul, conjSub_mul, F7.conjSub_eq_of_mem_normalizer htW,
-    F7.conjSub_eq_of_mem_normalizer (hTW hd)]
+  rw [← conjSub_mul, e, conjSub_mul, conjSub_mul, OddAux.conjSub_eq_of_mem_normalizer' htW,
+    OddAux.conjSub_eq_of_mem_normalizer' (hTW hd)]
 
 end CFSG.Quasithin.SzVB

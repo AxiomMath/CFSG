@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87L4SvCls2Frame
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87L4SvConj
+import CFSG.Mathlib.Order.Filter.AtTopBot.Field
 
 public section
 
@@ -20,7 +21,7 @@ theorem irr_step_up {c : F} (hc : ¬ IsSquare c) (W : Submodule F (Fin 4 → F))
     (hU : ∀ a b : F, ∀ w ∈ W, uMat c a b *ᵥ w ∈ W) {w : Fin 4 → F} (hw : w ∈ W)
     (hne : w 2 ≠ 0 ∨ w 3 ≠ 0) :
     (Pi.single 0 1 : Fin 4 → F) ∈ W ∧ (Pi.single 1 1 : Fin 4 → F) ∈ W := by
-  have hD : w 2 ^ 2 - w 3 ^ 2 * c ≠ 0 := sq_sub_mul_ne_zero hc hne
+  have hD : w 2 ^ 2 - w 3 ^ 2 * c ≠ 0 := sq_sub_ne_zero hc hne
   have t1 : uMat c 1 0 *ᵥ w - w ∈ W := W.sub_mem (hU 1 0 w hw) hw
   have t2 : uMat c 0 1 *ᵥ w - w ∈ W := W.sub_mem (hU 0 1 w hw) hw
   constructor
@@ -46,7 +47,7 @@ theorem irr_step_low {c : F} (hc : ¬ IsSquare c) (W : Submodule F (Fin 4 → F)
     (hL : ∀ a b : F, ∀ w ∈ W, lMat c a b *ᵥ w ∈ W) {w : Fin 4 → F} (hw : w ∈ W)
     (hne : w 0 ≠ 0 ∨ w 1 ≠ 0) :
     (Pi.single 2 1 : Fin 4 → F) ∈ W ∧ (Pi.single 3 1 : Fin 4 → F) ∈ W := by
-  have hD : w 0 ^ 2 - w 1 ^ 2 * c ≠ 0 := sq_sub_mul_ne_zero hc hne
+  have hD : w 0 ^ 2 - w 1 ^ 2 * c ≠ 0 := sq_sub_ne_zero hc hne
   have t1 : lMat c 1 0 *ᵥ w - w ∈ W := W.sub_mem (hL 1 0 w hw) hw
   have t2 : lMat c 0 1 *ᵥ w - w ∈ W := W.sub_mem (hL 0 1 w hw) hw
   constructor

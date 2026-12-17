@@ -10,6 +10,10 @@ import CFSG.RankThree.PartTwo.Sec16.Item16Tail15
 import CFSG.RankThree.PartTwo.Sec16.Item16Tail17
 public import CFSG.RankThree.PartTwo.Sec13.Item13Models
 public import CFSG.RankThree.PartTwo.Sec16.Item164Proof
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.RankThree.PartTwo.Sec13.Item13Models
 
 public section
 
@@ -28,12 +32,12 @@ theorem not_modNine_of_inner {A : Subgroup G} {c : G} {L : Subgroup G} (h : Sec1
     ¬ (p ^ e % 9 = 1 ∨ p ^ e % 9 = 8) := by
   intro h9
   have hp : p.Prime := Fact.out
-  obtain ⟨π, K, _, hKf, hq, ⟨φ⟩⟩ := exists_projImage_model he hiso
+  obtain ⟨π, K, _, hKf, hq, ⟨φ⟩⟩ := L3Proof.exists_model_of_isoLThreePi he hiso
   have hq2 : 2 < p ^ e := by
     have : 2 ≤ p ^ e := le_trans hp.two_le (Nat.le_self_pow (by omega) _)
     omega
   have hZ : Subgroup.center (↥L ⧸ aschbacherSolvableCore 3 ↥L) = ⊥ :=
-    center_eq_bot_of_mulEquiv φ (center_projImage_slPi hKf hq hq2)
+    GorensteinWalter.center_eq_bot_of_mulEquiv φ (center_projImage_slPi hKf hq hq2)
   have hcL : c ∉ L := not_mem_of_center_eq_bot h.toSec13Data hZ
   have h9AL : Nat.card (A ⊓ L : Subgroup G) = 9 :=
     card_inf_eq_nine h.toSec13Data (isPerfect_lBar h.toSec13Data) hprod.some
@@ -99,16 +103,6 @@ theorem step1519U38_of (h138 : Item138N) (hK : KFacts.KSL3PiOrder3TypeC) : Step1
   intro G _ _ A c L h Y hctx hiso
   obtain ⟨-, -, -, -, -, hprod, -, -, -⟩ := hctx.concl1515
   exact not_modNine_of_inner h h138 hK (p := 2) (e := 3) (by norm_num) hiso hprod (by norm_num)
-
-theorem two_pow_mod_nine_of_three_dvd {m : ℕ} (hm : 3 ∣ m) : 2 ^ m % 9 = 1 ∨ 2 ^ m % 9 = 8 := by
-  obtain ⟨k, rfl⟩ := hm
-  rw [pow_mul]
-  norm_num
-  induction k with
-  | zero => norm_num
-  | succ k ih =>
-    rw [pow_succ, Nat.mul_mod]
-    rcases ih with h | h <;> rw [h] <;> norm_num
 
 theorem not_three_dvd_of_concl1515 {A : Subgroup G} {c : G} {L Y : Subgroup G}
     (h : Sec15R G A c L) (h138 : Item138N) (hK : KFacts.KSL3PiOrder3TypeC)

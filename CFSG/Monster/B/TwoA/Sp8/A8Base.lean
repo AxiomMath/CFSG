@@ -29,11 +29,6 @@ open CFSG.Monster CFSG.Monster.Code CFSG.Monster.Spin CFSG.Monster.SpinLattice
   CFSG.Monster.B CFSG.Monster.B.TwoA CFSG.Monster.B.TwoA.Co2Inv CFSG.Monster.B.Rep4371
   CFSG.Monster.B.TwoA.Census CFSG.Monster.Lifts CFSG.Monster.VisQuot CFSG.Monster.B.Co2
 
-theorem zmod2_cases (x : ZMod 2) : x = 0 ∨ x = 1 := by
-  fin_cases x
-  · exact Or.inl rfl
-  · exact Or.inr rfl
-
 def slPair : Pvis := signLiftPair ⟨dC, 0⟩
 
 theorem slPair_eq : slPair = ⟨(YU ⟨toC 3, 0⟩, gO (toC 3)), YU_gO_mem_Pvis _⟩ := by
@@ -51,7 +46,7 @@ theorem pvis_comm_of_conj {p x : Pvis} (h : p⁻¹ * x * p = x) : x * p = p * x 
 
 theorem thetaEquiv_comm_rhoEquiv {p : Pvis} {r : Q} (h : conjQ p r = r) :
     thetaEquiv p * rhoEquiv r = rhoEquiv r * thetaEquiv p := by
-  have h1 := Census.inv_mul_rhoPair_mul p r
+  have h1 := CFSG.Monster.B.Short.inv_mul_rhoPair_mul p r
   rw [h] at h1
   have h2 := pvis_comm_of_conj h1
   show thetaEquiv p * thetaEquiv (rhoPair r) = thetaEquiv (rhoPair r) * thetaEquiv p

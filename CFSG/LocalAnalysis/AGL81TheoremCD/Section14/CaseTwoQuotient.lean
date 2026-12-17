@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.AGL81TheoremCD.Section14.FourteenThirteenI
 import CFSG.LocalAnalysis.RankThreeUC.AGL81CNineTenG1
 import CFSG.GroupTheory.PCore.PrimeSetCore
 import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpSmAltPerm
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -37,7 +38,7 @@ theorem centralizer_oPPrimeHull_three_eq_bot {X : Type} [Group X] [Finite X] {n 
     apply Subgroup.eq_bot_of_card_eq
     rw [Nat.card_congr (Subgroup.centerCongr e).toEquiv, hAncenter, Subgroup.card_bot]
   have hCO : C ⊓ O = ⊥ := by
-    have h := CFSG.GroupTheory.inf_centralizer_eq_map_center O
+    have h := inf_centralizer_self_eq O
     rw [hcenter, Subgroup.map_bot] at h
     rw [inf_comm]
     exact h

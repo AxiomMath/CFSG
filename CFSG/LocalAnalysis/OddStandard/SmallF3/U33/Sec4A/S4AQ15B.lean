@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AQ14C
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AQ15A
 public import CFSG.GH74.GLS.Bg.TwoGroups.L27C
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -28,7 +30,7 @@ private lemma q15_pi_commutator_rho_gen (hρQ : ρ ∈ normalizer (Q : Set G))
     (QuotientGroup.mk' (Y.subgroupOf Q) q)⁻¹ *
         quotConj Q Y ρ hρQ hρY (QuotientGroup.mk' (Y.subgroupOf Q) q) =
       QuotientGroup.mk' (Y.subgroupOf Q)
-        ⟨⁅(q : G)⁻¹, ρ⁆, q15_commutator_le hρQ
+        ⟨⁅(q : G)⁻¹, ρ⁆, commutator_zpowers_le_self hρQ
           (Subgroup.commutator_mem_commutator (inv_mem q.2) (Subgroup.mem_zpowers ρ))⟩ := by
   have hqmem : ρ * (q : G) * ρ⁻¹ ∈ Q :=
     (Subgroup.mem_normalizer_iff.mp hρQ (q : G)).mp q.2
@@ -45,7 +47,7 @@ omit [Finite G] in
 private lemma q15_pi_commutator_rho (hρQ : ρ ∈ normalizer (Q : Set G))
     (hρY : ρ ∈ normalizer (Y : Set G)) {g₁ : G} (hg₁ : g₁ ∈ Q) :
     (QuotientGroup.mk' (Y.subgroupOf Q))
-        ⟨⁅g₁, ρ⁆, q15_commutator_le hρQ
+        ⟨⁅g₁, ρ⁆, commutator_zpowers_le_self hρQ
           (Subgroup.commutator_mem_commutator hg₁ (Subgroup.mem_zpowers ρ))⟩ =
       (QuotientGroup.mk' (Y.subgroupOf Q) ⟨g₁, hg₁⟩) *
         ((QuotientGroup.mk' (Y.subgroupOf Q) ⟨g₁, hg₁⟩)⁻¹ *
@@ -53,7 +55,7 @@ private lemma q15_pi_commutator_rho (hρQ : ρ ∈ normalizer (Q : Set G))
             (QuotientGroup.mk' (Y.subgroupOf Q) ⟨g₁, hg₁⟩))⁻¹ *
         (QuotientGroup.mk' (Y.subgroupOf Q) ⟨g₁, hg₁⟩)⁻¹ := by
   have hqmem : ρ * g₁ * ρ⁻¹ ∈ Q := (Subgroup.mem_normalizer_iff.mp hρQ g₁).mp hg₁
-  have hq : (⟨⁅g₁, ρ⁆, q15_commutator_le hρQ
+  have hq : (⟨⁅g₁, ρ⁆, commutator_zpowers_le_self hρQ
         (Subgroup.commutator_mem_commutator hg₁ (Subgroup.mem_zpowers ρ))⟩ : ↥Q) =
       (⟨g₁, hg₁⟩ : ↥Q) * (⟨ρ * g₁ * ρ⁻¹, hqmem⟩ : ↥Q)⁻¹ := by
     apply Subtype.ext
@@ -68,7 +70,7 @@ omit [Finite G] in
 private lemma q15_pi_comm_rho_mem (hρQ : ρ ∈ normalizer (Q : Set G))
     (hρY : ρ ∈ normalizer (Y : Set G)) {g₁ : G} (hg₁ : g₁ ∈ Q) :
     (QuotientGroup.mk' (Y.subgroupOf Q))
-        ⟨⁅g₁, ρ⁆, q15_commutator_le hρQ
+        ⟨⁅g₁, ρ⁆, commutator_zpowers_le_self hρQ
           (Subgroup.commutator_mem_commutator hg₁ (Subgroup.mem_zpowers ρ))⟩ ∈
       commAut (quotConj Q Y ρ hρQ hρY) := by
   rw [q15_pi_commutator_rho hρQ hρY hg₁]
@@ -78,21 +80,21 @@ omit [Finite G] in
 private lemma q15_pi_commutator_rho2 (hρQ : ρ ∈ normalizer (Q : Set G))
     (hρY : ρ ∈ normalizer (Y : Set G)) {g₁ : G} (hg₁ : g₁ ∈ Q) :
     (QuotientGroup.mk' (Y.subgroupOf Q))
-        ⟨⁅g₁, ρ * ρ⁆, q15_commutator_le hρQ
+        ⟨⁅g₁, ρ * ρ⁆, commutator_zpowers_le_self hρQ
           (Subgroup.commutator_mem_commutator hg₁ q15_mem_zpowers_sq)⟩ =
       (QuotientGroup.mk' (Y.subgroupOf Q))
-          ⟨⁅g₁, ρ⁆, q15_commutator_le hρQ
+          ⟨⁅g₁, ρ⁆, commutator_zpowers_le_self hρQ
             (Subgroup.commutator_mem_commutator hg₁ (Subgroup.mem_zpowers ρ))⟩ *
         quotConj Q Y ρ hρQ hρY
           ((QuotientGroup.mk' (Y.subgroupOf Q))
-            ⟨⁅g₁, ρ⁆, q15_commutator_le hρQ
+            ⟨⁅g₁, ρ⁆, commutator_zpowers_le_self hρQ
               (Subgroup.commutator_mem_commutator hg₁ (Subgroup.mem_zpowers ρ))⟩) := by
   have h₁ : (⁅g₁, ρ⁆ : G) ∈ Q :=
-    q15_commutator_le hρQ
+    commutator_zpowers_le_self hρQ
       (Subgroup.commutator_mem_commutator hg₁ (Subgroup.mem_zpowers ρ))
   have hmem : ρ * ⁅g₁, ρ⁆ * ρ⁻¹ ∈ Q :=
     (Subgroup.mem_normalizer_iff.mp hρQ ⁅g₁, ρ⁆).mp h₁
-  have hq : (⟨⁅g₁, ρ * ρ⁆, q15_commutator_le hρQ
+  have hq : (⟨⁅g₁, ρ * ρ⁆, commutator_zpowers_le_self hρQ
         (Subgroup.commutator_mem_commutator hg₁ q15_mem_zpowers_sq)⟩ : ↥Q) =
       (⟨⁅g₁, ρ⁆, h₁⟩ : ↥Q) * ⟨ρ * ⁅g₁, ρ⁆ * ρ⁻¹, hmem⟩ := by
     apply Subtype.ext
@@ -108,7 +110,7 @@ private lemma q15_pi_commutator_mem (hρ3 : ρ ^ 3 = 1)
     (hρQ : ρ ∈ normalizer (Q : Set G)) (hρY : ρ ∈ normalizer (Y : Set G))
     {g₁ : G} (hg₁ : g₁ ∈ Q) {g₂ : G} (hg₂ : g₂ ∈ zpowers ρ) :
     (QuotientGroup.mk' (Y.subgroupOf Q))
-        ⟨⁅g₁, g₂⁆, q15_commutator_le hρQ
+        ⟨⁅g₁, g₂⁆, commutator_zpowers_le_self hρQ
           (Subgroup.commutator_mem_commutator hg₁ hg₂)⟩ ∈
       commAut (quotConj Q Y ρ hρQ hρY) := by
   rw [Subgroup.mem_zpowers_iff] at hg₂
@@ -128,7 +130,7 @@ private lemma q15_pi_commutator_mem (hρ3 : ρ ^ 3 = 1)
       rw [hk', h2, show (2 : ℤ) = ((2 : ℕ) : ℤ) from rfl, zpow_natCast, pow_two]
   clear hk
   rcases hz with h1 | h1 | h1 <;> subst g₂
-  · have hz1 : (⟨⁅g₁, (1 : G)⁆, q15_commutator_le hρQ
+  · have hz1 : (⟨⁅g₁, (1 : G)⁆, commutator_zpowers_le_self hρQ
           (Subgroup.commutator_mem_commutator hg₁ hg₂)⟩ : ↥Q) = 1 := by
       apply Subtype.ext
       change (⁅g₁, (1 : G)⁆ : G) = (1 : G)
@@ -149,7 +151,7 @@ theorem q15_map_commutator_eq (hρ3 : ρ ^ 3 = 1) (hρQ : ρ ∈ normalizer (Q :
         (QuotientGroup.mk' (Y.subgroupOf Q))).map Q.subtype := by
     rw [Subgroup.commutator_le]
     intro g₁ hg₁ g₂ hg₂
-    exact ⟨⟨⁅g₁, g₂⁆, q15_commutator_le hρQ
+    exact ⟨⟨⁅g₁, g₂⁆, commutator_zpowers_le_self hρQ
           (Subgroup.commutator_mem_commutator hg₁ hg₂)⟩,
         q15_pi_commutator_mem hρ3 hρQ hρY hg₁ hg₂, rfl⟩
   apply le_antisymm
@@ -160,7 +162,7 @@ theorem q15_map_commutator_eq (hρ3 : ρ ^ 3 = 1) (hρQ : ρ ∈ normalizer (Q :
   · rw [commAut, Subgroup.closure_le]
     rintro _ ⟨g, rfl⟩
     obtain ⟨q, rfl⟩ := QuotientGroup.mk'_surjective (Y.subgroupOf Q) g
-    refine ⟨⟨⁅(q : G)⁻¹, ρ⁆, q15_commutator_le hρQ
+    refine ⟨⟨⁅(q : G)⁻¹, ρ⁆, commutator_zpowers_le_self hρQ
         (Subgroup.commutator_mem_commutator (inv_mem q.2) (Subgroup.mem_zpowers ρ))⟩,
       Subgroup.mem_subgroupOf.mpr
         (Subgroup.commutator_mem_commutator (inv_mem q.2) (Subgroup.mem_zpowers ρ)),
@@ -196,7 +198,7 @@ theorem q15_sectionIso_commutator (hρ3 : ρ ^ 3 = 1) (hρQ : ρ ∈ normalizer 
     (hρY : ρ ∈ normalizer (Y : Set G)) (hY : Y ≤ ⁅Q, zpowers ρ⁆) {K : Type} [Group K]
     (e : ↥(commAut (quotConj Q Y ρ hρQ hρY)) ≃* K) :
     Sec4SectionIso (⁅Q, zpowers ρ⁆ : Subgroup G) Y K := by
-  have hle : (⁅Q, zpowers ρ⁆ : Subgroup G) ≤ Q := q15_commutator_le hρQ
+  have hle : (⁅Q, zpowers ρ⁆ : Subgroup G) ≤ Q := commutator_zpowers_le_self hρQ
   let ψ : ↥(⁅Q, zpowers ρ⁆ : Subgroup G) →* ↥(commAut (quotConj Q Y ρ hρQ hρY)) :=
     ((QuotientGroup.mk' (Y.subgroupOf Q)).comp (Subgroup.inclusion hle)).codRestrict
       (commAut (quotConj Q Y ρ hρQ hρY))
@@ -314,7 +316,7 @@ theorem q15_Q_eq_sup (hρ3 : ρ ^ 3 = 1) (hρQ : ρ ∈ normalizer (Q : Set G))
       rw [hH]
       exact Subgroup.mem_top _
     exact Subgroup.mem_subgroupOf.mp hxH
-  · exact sup_le (q15_commutator_le hρQ) (Subgroup.zpowers_le.mpr htQ)
+  · exact sup_le (commutator_zpowers_le_self hρQ) (Subgroup.zpowers_le.mpr htQ)
 
 end Q15B
 end CFSG.OddStandard.SmallF3.HarrisU33.S4A

@@ -6,6 +6,8 @@ public import CFSG.LieType.AlgebraicGroups.KernelRootDescent
 public import CFSG.LieType.Chevalley.ParabolicRootFactorData
 public import CFSG.LieType.Chevalley.C2E6SubsystemBruhatDefs
 public import CFSG.LieType.Chevalley.E7SupportedBruhat
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal_2
 
 public section
 
@@ -212,19 +214,12 @@ theorem commute_rootSpan_D6_theta
   obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.mp hb
   exact ((commute_rootPairE7_theta_of_mem_e7D6Group hy hx).symm).map (adjointGroup .E7 K).subtype
 
-private lemma exists_sq_of_finite_charTwo {K : Type} [Field K] [Finite K] [CharP K 2] :
-    ∀ x : K, ∃ z : K, z ^ 2 = x := by
-  have : ExpChar K 2 := ExpChar.prime Nat.prime_two
-  intro x
-  obtain ⟨z, hz⟩ := Finite.surjective_of_injective (frobenius_inj K 2) x
-  exact ⟨z, by simpa [frobenius_def] using hz⟩
-
 theorem phiTwoA1D6Subgroup_eq_e7A1D6
     {K : Type} [Field K] [Finite K] [CharP K 2] :
     phiTwoA1D6Subgroup K = (e7A1D6 K).map (adjointGroup .E7 K).subtype := by
   obtain ⟨hD, hA, -⟩ := ggPhiTwoD0_structural (K := K)
   rw [phiTwoA1D6Subgroup,
-    sup_eq_right.mpr (ggPhiTwoD0_torus_le_rootSpan (exists_sq_of_finite_charTwo (K := K))),
+    sup_eq_right.mpr (ggPhiTwoD0_torus_le_rootSpan (exists_sq_eq (K := K))),
     rootSpan_e7A1D6Roots_eq_sup, hD, hA, ← Subgroup.map_sup]
   rfl
 

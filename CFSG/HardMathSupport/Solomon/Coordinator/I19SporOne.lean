@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.B3SporOpen
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -19,7 +20,7 @@ theorem sporadicOneParts_of_open
     (hM7cl : MonsterSevenClasses CFSG.AGLEmbedding.Norton.MON5_7.dG
       CFSG.AGLEmbedding.Norton.MON5_7.zG) : SporadicOneParts := by
   have hO := sporadicOnePairOPrime_of_open hBRc hBRd hB5A hM3K hM5K hM7cl
-  have hbr : SporadicBridges := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+  have hbr : SporadicBridges := RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
   exact
     { J3_three := sporadicOnePairHolds_J3 (hbr .J3)
       McL_three := sporadicOnePairHolds_McL

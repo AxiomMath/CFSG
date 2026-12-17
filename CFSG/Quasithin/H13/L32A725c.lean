@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.L32A725b
 public import CFSG.Quasithin.H13.L32A724c
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -25,14 +26,14 @@ theorem lemma14_7_25_case_ii (C : Ctx722 G T L V H γ γ' g k) (D : Data T L V �
     SM.exists_core_fix hρ hiso hcLl D.theta_c3 D.theta_c
   have hlH : (l : G) ∈ H := mem_h_of_mem_normalizer C D ((D.ll l).mp hl)
   have hc'L1 : ((l * ⟨c, D.c_L⟩ * l⁻¹ : ↥L) : G) ∈ L32A.l1 T L V := by
-    have := conj_mem_of_mem_normalizer (C.l1_normal hlH) D.c_mem
+    have := conj_mem_of_mem_normalizer' (C.l1_normal hlH) D.c_mem
     simpa using this
   have hcomm : ∀ {x r : G}, x ∈ L32A.l1 T L V → r ∈ conjClosure ⁅fsuU T V, pCoreOf 2 (L ⊔ T)⁆ L →
       x * r * x⁻¹ * r⁻¹ ∈ conjClosure ⁅fsuU T V, pCoreOf 2 (L ⊔ T)⁆ L ⊓
         pCoreOf 2 (oTwoUpper H) ⊓ W₁ := by
     intro x r hx hr
     refine Subgroup.mem_inf.mpr ⟨Subgroup.mem_inf.mpr ⟨mul_mem
-      (conj_mem_of_mem_normalizer (le_normalizer_r (l1_le_l D hx)) hr) (inv_mem hr),
+      (conj_mem_of_mem_normalizer' (le_normalizer_r (l1_le_l D hx)) hr) (inv_mem hr),
       (Subgroup.mem_inf.mp (comm_mem_p_of_mem_l1 C D hx (r_le_s C D hr))).2⟩, ?_⟩
     have h1 := h.comm₁ (Subgroup.commutator_mem_commutator
       (Subgroup.mem_inf.mpr ⟨s_le_h C D (r_le_s C D hr), r_le_centralizer_u C hr⟩) (l1_le_k C hx))

@@ -3,6 +3,7 @@ module
 
 public import CFSG.Monster.B.TwoA.Base.GeomResBase
 public import CFSG.Monster.B.TwoA.Base.PetersenB
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 @[expose] public noncomputable section
 
@@ -16,8 +17,6 @@ open CFSG.Monster CFSG.Monster.B.Short CFSG.Monster.B Module
 open CFSG.Monster.B.Co2 (v0)
 
 attribute [local instance] parAction
-
-private theorem zmod2_cases : ∀ t : ZMod 2, t = 0 ∨ t = 1 := by decide
 
 def natStd :
     ℕ → Submodule (ZMod 2) (Wv v0)

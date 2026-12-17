@@ -131,12 +131,6 @@ theorem exists_normalizer_conj_of_unique {G : Type*} [Group G] [Finite G] {p : �
     calc a = (c : G) * a * (c : G)⁻¹ := by rw [hcC, mul_inv_cancel_right]
       _ = n⁻¹ * w * n := by rw [hk, hn]; group
 
-theorem odd_natCard_oddCore_stroth (X : Type*) [Group X] [Finite X] :
-    Odd (Nat.card (CFSG.oddCore X)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [CFSG.oddCore_eq_piCore (G := X), ← CFSG.pPrimeCore_eq_piCore X 2]
-  exact Nat.coprime_two_left.mp CFSG.pPrimeCore_coprime_card
-
 theorem exists_lift_of_sylow {M H : Type*} [Group M] [Group H] [Finite H]
     (e : M ≃* H ⧸ CFSG.oddCore H) (T : Sylow 2 M) :
     ∃ l : ↥(T : Subgroup M) →* H, Function.Injective l ∧
@@ -157,7 +151,7 @@ theorem exists_lift_of_sylow {M H : Type*} [Group M] [Group H] [Finite H]
   have hcop : Nat.Coprime (Nat.card (P : Subgroup H)) (Nat.card (CFSG.oddCore H)) := by
     obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp P.isPGroup
     rw [hk]
-    exact Nat.Coprime.pow_left _ (Nat.coprime_two_left.mpr (odd_natCard_oddCore_stroth H))
+    exact Nat.Coprime.pow_left _ (Nat.coprime_two_left.mpr (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore H))
   have hinf : (P : Subgroup H) ⊓ CFSG.oddCore H = ⊥ := (Disjoint.eq_bot (_root_.Subgroup.disjoint_of_coprime_natCard hcop))
   have hinj : Function.Injective
       ((QuotientGroup.mk' (CFSG.oddCore H)).comp (P : Subgroup H).subtype) := by

@@ -3,6 +3,7 @@ module
 public import CFSG.GroupTheory.SmallFixedTwoGroup.LemmaA
 public import CFSG.GroupTheory.SmallFixedTwoGroup.PropBTransfer
 public import CFSG.LargeExtraspecial.GLRTransfer
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 

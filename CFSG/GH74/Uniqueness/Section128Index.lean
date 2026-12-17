@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.Uniqueness.Section123
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -126,7 +127,7 @@ theorem ZDSetup.ncard_omega_sub_one_mul_card
       have hMg : conjugate M g⁻¹ = M :=
         (S.prodDisc.conjugate_eq_iff_mem (self_mem_omega M)).mpr (M.inv_mem hg)
       calc conjugate M t = conjugate (conjugate (conjugate M t) g) g⁻¹ := by
-            rw [conjugate_conjugate, mul_inv_cancel, conjugate_one]
+            rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel, ComponentClassification.LiteratureLocal.conjugate_one']
         _ = M := by rw [hγ', hMg]
     · rintro ⟨hγ, hγM⟩
       obtain ⟨g, hg1, hg2⟩ := S.theorem4.1 M (self_mem_omega M) (conjugate M t) hβ hβM.symm M
@@ -134,35 +135,6 @@ theorem ZDSetup.ncard_omega_sub_one_mul_card
       exact ⟨g, (S.prodDisc.conjugate_eq_iff_mem (self_mem_omega M)).mp hg1, hg2⟩
   rw [horb, Set.ncard_sdiff_singleton_of_mem (self_mem_omega M)] at h1
   exact h1
-
-omit [Finite X] in
-theorem Sec128.card_sup_mul_card_inf_of_normal (A B : Subgroup X) [A.Normal] :
-    Nat.card (A ⊔ B : Subgroup X) * Nat.card (A ⊓ B : Subgroup X) = Nat.card A * Nat.card B := by
-  have h1 := Subgroup.relIndex_mul_card (H := A) (K := A ⊔ B)
-  rw [Subgroup.relIndex_sup_left, inf_eq_left.mpr le_sup_left] at h1
-  have h2 := Subgroup.relIndex_mul_card (H := A) (K := B)
-  rw [← h1, ← h2]
-  ring
-
-omit [Finite X] in
-theorem Sec128.card_sup_mul_card_inf_of_le_normalizer {A B : Subgroup X}
-    (hB : B ≤ Subgroup.normalizer (A : Set X)) :
-    Nat.card (A ⊔ B : Subgroup X) * Nat.card (A ⊓ B : Subgroup X) = Nat.card A * Nat.card B := by
-  set N := Subgroup.normalizer (A : Set X)
-  have hAN : A ≤ N := Subgroup.le_normalizer
-  have : (A.subgroupOf N).Normal := Subgroup.normal_in_normalizer
-  have h := Sec128.card_sup_mul_card_inf_of_normal (A.subgroupOf N) (B.subgroupOf N)
-  have hc : ∀ Y : Subgroup X, Y ≤ N → Nat.card (Y.subgroupOf N) = Nat.card Y := fun Y hY =>
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hY).toEquiv
-  have hsup : A.subgroupOf N ⊔ B.subgroupOf N = (A ⊔ B).subgroupOf N := by
-    apply Subgroup.map_injective N.subtype_injective
-    rw [Subgroup.map_sup, Subgroup.subgroupOf_map_subtype, Subgroup.subgroupOf_map_subtype,
-      Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hAN, inf_eq_left.mpr hB,
-      inf_eq_left.mpr (sup_le hAN hB)]
-  have hinf : A.subgroupOf N ⊓ B.subgroupOf N = (A ⊓ B).subgroupOf N :=
-    Subgroup.ext fun _ => Iff.rfl
-  rw [hsup, hinf, hc _ (sup_le hAN hB), hc _ (inf_le_left.trans hAN), hc A hAN, hc B hB] at h
-  exact h
 
 theorem ZDSetup.omegaFix_eq_orbit (S : ZDSetup X Z M) {u : X} (hu2 : orderOf u = 2)
     (huM : u ∈ M) (hFM : ¬ centralizer ({u} : Set X) ≤ M)
@@ -181,7 +153,7 @@ theorem ZDSetup.omegaFix_eq_orbit (S : ZDSetup X Z M) {u : X} (hu2 : orderOf u =
       rw [Set.mem_singleton_iff] at hy
       rw [hy]
       have hgy : g * u = u * g := mem_centralizer_singleton_iff.mp hg
-      rw [conjugate_conjugate, hgy, ← conjugate_conjugate, hMu]
+      rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hgy, ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hMu]
   refine ⟨h1, ?_⟩
   rw [h1]
   exact S.cor713_alphaOrbit_eq hFM hne
@@ -239,18 +211,6 @@ theorem card_centralizer_z (S : ZDSetup X Z M) {c : Ctx12 Z M} {n i : ℕ} (h : 
     inf_eq_left.mpr (S.prodDisc.centralizer_le_of_mem c.hz c.hzM)
   rw [horb, A2.ncard_zM h, hCM] at h1
   exact h1.symm
-
-omit [Finite X] in
-theorem isPGroup_zpowers_of_two {u : X} (hu : orderOf u = 2) : IsPGroup 2 (zpowers u) := by
-  refine IsPGroup.of_card (n := 1) ?_
-  rw [Nat.card_zpowers, hu, pow_one]
-
-theorem exists_conj_of_isConj (S : ZDSetup X Z M) {u v : X} (huM : u ∈ M) (hu2 : orderOf u = 2)
-    (hvM : v ∈ M) (h : IsConj u v) : ∃ g ∈ M, g⁻¹ * u * g = v := by
-  obtain ⟨g, hg⟩ := isConj_iff.mp h
-  have hg' : g⁻¹⁻¹ * u * g⁻¹ ∈ M := by rw [inv_inv, hg]; exact hvM
-  obtain ⟨m, hm, hmu⟩ := S.exists_mem_conj_of_isPGroup huM (isPGroup_zpowers_of_two hu2) hg'
-  exact ⟨m, hm, by rw [hmu, inv_inv, hg]⟩
 
 theorem qU_conj {c : Ctx12 Z M} {n i : ℕ} (h : LData c n i) {g : X} (hg : g ∈ M) (u : X) :
     qU Z M (g⁻¹ * u * g) = qU Z M u := by

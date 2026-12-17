@@ -23,6 +23,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.ResidualTools
 public import CFSG.LocalAnalysis.GLTheoremB.Lemma911Defs
 public import CFSG.LocalAnalysis.GLTheoremB.SchreierTools
 public import CFSG.RankThree.PartOne.KC.LinearCommutantFactors
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -34,26 +35,6 @@ open CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple CFSG.RankThree.CALin
 
 private theorem mem_fixSubgroup_iff {G : Type*} [Group G] (α : MulAut G) (x : G) :
     x ∈ CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup α ↔ α x = x := Iff.rfl
-
-private theorem map_fixSubgroup_eq {G H : Type*} [Group G] [Group H] (e : G ≃* H)
-    (α : MulAut G) (β : MulAut H) (h : MulAut.congr e α = β) :
-    (CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup α).map e.toMonoidHom =
-      CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup β := by
-  ext y
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    rw [mem_fixSubgroup_iff] at hx ⊢
-    rw [← h]
-    change e (α (e.symm (e x))) = e x
-    rw [MulEquiv.symm_apply_apply, hx]
-  · intro hy
-    rw [mem_fixSubgroup_iff] at hy
-    refine ⟨e.symm y, ?_, by simp⟩
-    rw [mem_fixSubgroup_iff]
-    apply e.injective
-    change MulAut.congr e α y = e (e.symm y)
-    rw [h, hy, MulEquiv.apply_symm_apply]
 
 private theorem ggAutFixedSubgroup_eq_fixSubgroup {G : Type*} [Group G] (α : MulAut G) :
     ggAutFixedSubgroup α = CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup α := by
@@ -71,45 +52,6 @@ private theorem eq_linConjAut_of_graphAut {N : ℕ} {K : Type} [Field K]
   | H h =>
     rw [CFSG.StandardType.TableB.linConjAut_mk]
     exact hd h (MulAut.conjNormal d h) (MulAut.conjNormal_apply d h)
-
-private theorem congr_recipeEquiv_linConjAut {N : ℕ} {K : Type} [Field K] (d : GL (Fin N) K) :
-    MulAut.congr (CFSG.StandardType.TypeA.recipeEquiv N K)
-        (CFSG.StandardType.TableB.linConjAut (Fin N) K d) =
-      LinearFlag.conjAut N K d := by
-  ext x
-  obtain ⟨g, rfl⟩ := LinearFlag.proj_surjective N K x
-  set h : ↥(LargeEvenSLGroup (Fin N) K) :=
-    (CFSG.StandardType.TypeA.slKerEquiv N K).symm g with hh
-  have h1 : (CFSG.StandardType.TypeA.slKerEquiv N K) h = g := by
-    rw [hh, MulEquiv.apply_symm_apply]
-  have hx : CFSG.StandardType.TypeA.recipeEquiv N K
-      (LargeEvenProjMk (LargeEvenSLGroup (Fin N) K) h) = LinearFlag.proj N K g := by
-    rw [CFSG.StandardType.TypeA.recipeEquiv_mk, h1]
-  have hsymm : (CFSG.StandardType.TypeA.recipeEquiv N K).symm (LinearFlag.proj N K g) =
-      LargeEvenProjMk (LargeEvenSLGroup (Fin N) K) h := by
-    rw [MulEquiv.symm_apply_eq]
-    exact hx.symm
-  have hlin : (CFSG.StandardType.TableB.linConjAut (Fin N) K d)
-      (LargeEvenProjMk (LargeEvenSLGroup (Fin N) K) h) =
-      LargeEvenProjMk (LargeEvenSLGroup (Fin N) K) (MulAut.conjNormal d h) := by
-    change (CFSG.StandardType.TableB.linConjAut (Fin N) K d) (h : PSLg N K) =
-      (MulAut.conjNormal d h : PSLg N K)
-    exact CFSG.StandardType.TableB.linConjAut_mk d h
-  rw [MulAut.congr_apply, MulEquiv.trans_apply, hsymm, MulEquiv.trans_apply, hlin,
-    CFSG.StandardType.TypeA.recipeEquiv_mk,
-    CFSG.LocalAnalysis.ComponentInitial.LinearFlag.conjAut_proj]
-  apply congrArg (LinearFlag.proj N K)
-  apply Matrix.SpecialLinearGroup.toGL_injective
-  have htoGL : Matrix.SpecialLinearGroup.toGL
-      ((CFSG.StandardType.TypeA.slKerEquiv N K) (MulAut.conjNormal d h)) =
-      (MulAut.conjNormal d h : GL (Fin N) K) := by
-    apply Units.ext
-    exact CFSG.StandardType.TypeA.coe_slKerEquiv (MulAut.conjNormal d h)
-  have hg : Matrix.SpecialLinearGroup.toGL g = (h : GL (Fin N) K) := by
-    rw [← h1]
-    rfl
-  rw [htoGL, CFSG.ComponentClassification.CatalogueBHigherLinearAction.toGL_slConjugation,
-    hg, MulAut.conjNormal_apply]
 
 private theorem natDegree_mul_primaryMultiplicity_le {K : Type} [Field K] {N : ℕ}
     {x : Module.End K (Fin N → K)} {a : K[X]} [Fact (Irreducible a)] :
@@ -160,7 +102,7 @@ private theorem three_dvd_card_sub_one_of_natDegree_eq_three {K : Type} [Field K
   by_contra h3
   have : Fintype K := Fintype.ofFinite K
   obtain ⟨ν, hν⟩ :=
-    CFSG.RankThree.PartTwo.Sec6.BThreeCensus.exists_pow_three_eq_of_not_three_dvd h3 c
+    exists_pow_three_eq_of_not_dvd h3 c
   have hcν : (ν : K) ^ 3 = (c : K) := by
     have h := congrArg (fun u : Kˣ => (u : K)) hν
     simpa only [Units.val_pow_eq_pow_val] using h
@@ -252,12 +194,12 @@ theorem linShape_setup
   let e : PSLg N K ≃* LinearFlag.projectiveSL N K :=
     CFSG.StandardType.TypeA.recipeEquiv N K
   have hδ : MulAut.congr e δ' = LinearFlag.conjAut N K d := by
-    rw [eq_linConjAut_of_graphAut hd, congr_recipeEquiv_linConjAut]
+    rw [eq_linConjAut_of_graphAut hd, q1CentLin_congr_linConjAut]
   have hcomp : Assembly.IsComponentOf (J'.map e.toMonoidHom)
       (CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup (LinearFlag.conjAut N K d)) := by
-    have h1 := isComponentOf_map_mulEquiv' e hcomp
+    have h1 := SporadicShape.gk1_isComponentOf_map_mulEquiv e hcomp
     rwa [ggAutFixedSubgroup_eq_fixSubgroup,
-      map_fixSubgroup_eq e δ' (LinearFlag.conjAut N K d) hδ] at h1
+      tptd_map_fixSubgroup_eq e δ' (LinearFlag.conjAut N K d) hδ] at h1
   have hcompO : Open.IsComponentOf (J'.map e.toMonoidHom)
       (CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup (LinearFlag.conjAut N K d)) :=
     isComponentOf_iff_open.mp hcomp

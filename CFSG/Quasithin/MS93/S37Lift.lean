@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.MS93.S37Loc
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -31,7 +33,7 @@ theorem exists_piL (hVU : Vq M L = Uq M T L) :
   have hLU : L ≤ Subgroup.normalizer (Uq M T L : Set G) := hnat.1
   let χ : ↥L →* ↥(autOn L (Uq M T L)) :=
     ((conjAct (Uq M T L)).comp (Subgroup.inclusion hLU)).codRestrict (autOn L (Uq M T L))
-      (fun m => Setup.mem_autOn_iff.2 ⟨Subgroup.inclusion hLU m, m.2, rfl⟩)
+      (fun m => CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨Subgroup.inclusion hLU m, m.2, rfl⟩)
   have hker : α.ker ≤ χ.ker := by
     intro m hm
     rw [MonoidHom.mem_ker]
@@ -51,7 +53,7 @@ theorem exists_piL (hVU : Vq M L = Uq M T L) :
       ((QuotientGroup.quotientKerEquivOfSurjective α hsurj).symm (α m)) = χ m
     rw [e, QuotientGroup.lift_mk]
   refine ⟨π, fun x => ?_, fun m => by rw [hπa]; rfl⟩
-  obtain ⟨g, hgL, hgx⟩ := Setup.mem_autOn_iff.1 x.2
+  obtain ⟨g, hgL, hgx⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 x.2
   refine ⟨α ⟨g, hgL⟩, ?_⟩
   rw [hπa]
   apply Subtype.ext
@@ -100,7 +102,7 @@ theorem realizesVia_natL [IsMulCommutative ↥(Uq M T L)]
     simp [moduleAct]
   have hY : L ≤ Subgroup.normalizer
       ((Uq M T L ⊓ Subgroup.centralizer (L : Set G) : Subgroup G) : Set G) :=
-    le_normalizer_inf hLU (le_normalizer_centralizer Subgroup.le_normalizer)
+    le_normalizer_inf' hLU (le_normalizer_centralizer_of_le_normalizer Subgroup.le_normalizer)
   have hstab := InternalSec.autOn_le_stabSub hY
   refine ⟨hπs, le_top, bot_le, fun _ _ _ => Subgroup.mem_top _, fun x z hz => (hstab x.2 z).2 hz,
     (FFModel.nat_isActionModel _).sec_inv, (FFModel.nat_isActionModel _).ker_inv, ?_⟩
@@ -128,7 +130,7 @@ theorem realizesVia_natL [IsMulCommutative ↥(Uq M T L)]
         (u : ↥(Uq M T L)) : ↥(Uq M T L)) : G) =
           (m₀ : G) * ((u : ↥(Uq M T L)) : G) * (m₀ : G)⁻¹ := by
       rw [hπa]
-      exact InternalSec.coe_conjAct_apply _ _
+      exact H13.Ch4.G2Ru.conjAct_apply_coe _ _
     exact hβ₁e m₀ (u : ↥(Uq M T L)) _ hval
 
 theorem lift_L [Fintype F] (hVU : Vq M L = Uq M T L) {k : ℕ} (hk : 1 ≤ k)
@@ -158,9 +160,9 @@ theorem lift_L [Fintype F] (hVU : Vq M L = Uq M T L) {k : ℕ} (hk : 1 ≤ k)
     exact hcardC
   · intro m hm u hu hmu
     have hx : conjAct (Uq M T L) ⟨m, hLU hm⟩ ∈ autOn L (Uq M T L) :=
-      Setup.mem_autOn_iff.2 ⟨⟨m, hLU hm⟩, hm, rfl⟩
+      CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨m, hLU hm⟩, hm, rfl⟩
     have hval : ((conjAct (Uq M T L) ⟨m, hLU hm⟩ ⟨u, hu⟩ : ↥(Uq M T L)) : G) = m * u * m⁻¹ :=
-      InternalSec.coe_conjAct_apply _ _
+      H13.Ch4.G2Ru.conjAct_apply_coe _ _
     have hxw : conjAct (Uq M T L) ⟨m, hLU hm⟩ ⟨u, hu⟩ * (⟨u, hu⟩ : ↥(Uq M T L))⁻¹ ∈
         (Subgroup.centralizer (L : Set G)).subgroupOf (Uq M T L) := by
       rw [Subgroup.mem_subgroupOf]

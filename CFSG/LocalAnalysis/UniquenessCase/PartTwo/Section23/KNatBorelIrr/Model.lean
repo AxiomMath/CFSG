@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KNatBorelIrr.F
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S20
 import CFSG.RankThree.PartTwo.Sec18.Components
 public import CFSG.Adapters.SpecialLinearPerfect
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -33,11 +34,6 @@ variable {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K]
     ∀ c : Kˣ, ρ (torusSL c) ∈ Subgroup.normalizer (U : Set ↥Γ) ∧
       (((ρ (torusSL c) : ↥Γ) : GL ι K) : Matrix ι ι K) *ᵥ e₀ = (c : K) • e₀
 
-private lemma commutator_range_eq_self_L04 {G H : Type} [Group G] [Group H] (f : G →* H)
-    (hG : Group.IsPerfect G) : ⁅f.range, f.range⁆ = f.range := by
-  have : Group.IsPerfect G := hG
-  exact Subgroup.isPerfect_iff.mp (Group.IsPerfect.range f)
-
 theorem borelScalars_of_roots {Γ : Subgroup (GL ι K)} {U : Subgroup ↥Γ} {e₀ : ι → K}
     (𝒳 : Set (Subgroup ↥Γ)) (hperf : ∀ X ∈ 𝒳, ⁅X, X⁆ = X)
     (hleast : ∀ P : Subgroup ↥Γ, Subgroup.normalizer (U : Set ↥Γ) ≤ P →
@@ -65,7 +61,7 @@ theorem borelScalars_of_rootHom [Finite K] (hK : 4 ≤ Nat.card K) {Γ : Subgrou
   · intro X hX
     rw [Set.mem_singleton_iff] at hX
     subst hX
-    exact commutator_range_eq_self_L04 ρ hSLperf
+    exact commutator_range_eq_self_E07 ρ hSLperf
   · intro P hNP hnot
     exact ⟨ρ.range, Set.mem_singleton _, hleast P hNP hnot⟩
   · intro X hX c hc

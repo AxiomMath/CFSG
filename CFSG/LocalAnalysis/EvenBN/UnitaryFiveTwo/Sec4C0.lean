@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec4C0Prelim
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec4C0Two
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaDBasic
 public import CFSG.Monster.B.TwoA.Base.ElemAut
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -95,7 +96,7 @@ theorem relIndex_H_normalizer
     · rintro ⟨x, hx, rfl⟩
       have hmem : x⁻¹ * d.t * x ∈ d.withT d.F := by
         have := (mem_normalizer_iff.1 (inv_mem (h.normalizer_A₂t_le hx)) d.t).1
-          (mem_sup_right (mem_zpowers _))
+          (Subgroup.mem_sup_right (mem_zpowers _))
         simpa using this
       obtain ⟨a, ha, e⟩ := h.conj_mem_F_mul_t hmem
       exact ⟨a, ha, e.symm⟩
@@ -121,7 +122,7 @@ theorem dvd_card_normalizer_inf_H
     2 ^ 11 * 9 * 5 ∣ Nat.card (normalizer ((d.withT d.A₂ : Subgroup G) : Set G) ⊓ d.H :
       Subgroup G) := by
   set M := normalizer ((d.withT d.A₂ : Subgroup G) : Set G) ⊓ d.H with hM
-  have htM : d.t ∈ M := ⟨(d.withT d.A₂).le_normalizer (mem_sup_right (mem_zpowers _)), h.t_mem_H⟩
+  have htM : d.t ∈ M := ⟨(d.withT d.A₂).le_normalizer (Subgroup.mem_sup_right (mem_zpowers _)), h.t_mem_H⟩
   have hSM : d.withT d.S ≤ M := by
     refine sup_le ?_ (zpowers_le.2 htM)
     rintro _ ⟨σ, hσ, rfl⟩
@@ -182,7 +183,7 @@ theorem not_forall_comm_t
   obtain ⟨hcomm, hsq⟩ := h.section_hyps
   obtain ⟨hc, hs⟩ := innSub_comm_sq P (fun z => (h.mem_center_A₂t_iff).symm) hcomm hsq
   have hcard := card_innSub P (fun z => (h.mem_center_A₂t_iff).symm) h.card_withT_A₂
-  have hAut := card_mulAut_of_elemAb_sixteen hc hs hcard
+  have hAut := card_mulAut_sixteen hc hs hcard
   have : IsSimpleGroup (MulAut (innSub P)) := isSimpleGroup_mulAut_of_elemAb_sixteen hc hs hcard
   have hker : (secHom P).ker.index = 2880 := by
     rw [← hr, relIndex, X₀, subgroupOf, comap_map_eq_self_of_injective (subtype_injective _)]
@@ -235,7 +236,7 @@ theorem C₀_inf_H_le_X₀
   have hcen : ∀ z ∈ Z, ∀ p ∈ P, z * p = p * z := fun z hz => ((h.mem_center_A₂t_iff).2 hz).2
   have hZn : ∀ x ∈ normalizer (P : Set G), ∀ z ∈ Z, x * z * x⁻¹ ∈ Z := fun x hx z hz =>
     (mem_normalizer_iff.1 (h.normalizer_A₂t_le hx) z).1 hz
-  have hιP : ∀ α ∈ A₂sub, d.ι α ∈ P := fun α hα => mem_sup_left (d.ι_mem_pull_iff.2 hα)
+  have hιP : ∀ α ∈ A₂sub, d.ι α ∈ P := fun α hα => Subgroup.mem_sup_left (d.ι_mem_pull_iff.2 hα)
   have hQM : ∀ m ∈ normalizer (P : Set G), m ∈ d.H → ∀ q ∈ Q, m⁻¹ * q * m ∈ Q := by
     intro m hmX hmH q hq
     obtain ⟨hqC, hqH⟩ := Subgroup.mem_inf.1 hq
@@ -276,8 +277,8 @@ theorem C₀_inf_H_le_X₀
         exact hz }
   have hWA : W ≤ A₂sub := fun _ hα => hα.1
   have hFW : Fsub ≤ W := fun α hα => ⟨Fsub_le_A₂sub hα, fun q hq =>
-    mul_mem (hZn q (hQP hq) _ (mem_sup_left (d.ι_mem_pull_iff.2 hα)))
-      (inv_mem (mem_sup_left (d.ι_mem_pull_iff.2 hα)))⟩
+    mul_mem (hZn q (hQP hq) _ (Subgroup.mem_sup_left (d.ι_mem_pull_iff.2 hα)))
+      (inv_mem (Subgroup.mem_sup_left (d.ι_mem_pull_iff.2 hα)))⟩
   have hWL : ∀ (A : Matrix (Fin 2) (Fin 2) F4) (hA : IsUnit A.det), ∀ r ∈ W,
       levSU A hA * r * (levSU A hA)⁻¹ ∈ W := by
     rintro A hA α ⟨hα, hαQ⟩
@@ -305,7 +306,7 @@ theorem C₀_inf_H_le_X₀
       obtain ⟨_, ⟨α, hα, rfl⟩, c, hc, rfl⟩ := h.exists_eq_mul_of_mem_withT_A₂ hp₀
       have hαW : α ∈ W := ⟨hα, fun q hq => by
         have hw : q * c⁻¹ * q⁻¹ * c ∈ Z :=
-          mul_mem (hZn q (hQP hq) _ (inv_mem (mem_sup_right hc))) (mem_sup_right hc)
+          mul_mem (hZn q (hQP hq) _ (inv_mem (Subgroup.mem_sup_right hc))) (Subgroup.mem_sup_right hc)
         have e : d.ι α * c * (q * c⁻¹ * q⁻¹ * c) * (d.ι α * c)⁻¹ = q * c⁻¹ * q⁻¹ * c := by
           rw [mul_inv_eq_iff_eq_mul]
           exact (hcen _ hw _ hp₀).symm
@@ -314,7 +315,7 @@ theorem C₀_inf_H_le_X₀
               (d.ι α * c * (q * c⁻¹ * q⁻¹ * c) * (d.ι α * c)⁻¹) by group, e]
         exact mul_mem (hp₀Q q hq) hw⟩
       rw [hF] at hαW
-      exact hp₀Z (mul_mem (mem_sup_left (d.ι_mem_pull_iff.2 hαW)) (mem_sup_right hc))
+      exact hp₀Z (mul_mem (Subgroup.mem_sup_left (d.ι_mem_pull_iff.2 hαW)) (Subgroup.mem_sup_right hc))
     · exact hA
   intro q hq
   have hqX := hQP hq
@@ -326,7 +327,7 @@ theorem C₀_inf_H_le_X₀
   have hαW : α ∈ W := hW ▸ hα
   have hz₁ := hαW.2 q hq
   have hz₂ : q * c * q⁻¹ * c⁻¹ ∈ Z :=
-    mul_mem (hZn q hqX _ (mem_sup_right hc)) (inv_mem (mem_sup_right hc))
+    mul_mem (hZn q hqX _ (Subgroup.mem_sup_right hc)) (inv_mem (Subgroup.mem_sup_right hc))
   have e : d.ι α * (q * c * q⁻¹ * c⁻¹) * (d.ι α)⁻¹ = q * c * q⁻¹ * c⁻¹ := by
     rw [mul_inv_eq_iff_eq_mul]
     exact (hcen _ hz₂ _ (hιP α hα)).symm
@@ -342,7 +343,7 @@ theorem C₀_eq_X₀
   have hcX := h.C₀_le_normalizer hc
   have hmem : c⁻¹ * d.t * c ∈ d.withT d.F := by
     have := (mem_normalizer_iff.1 (inv_mem (h.normalizer_A₂t_le hcX)) d.t).1
-      (mem_sup_right (mem_zpowers _))
+      (Subgroup.mem_sup_right (mem_zpowers _))
     simpa using this
   obtain ⟨a, ha, e⟩ := h.conj_mem_F_mul_t hmem
   obtain ⟨y, hy, ey⟩ := h.exists_crossed_eq ha
@@ -365,7 +366,7 @@ theorem normalizer_withT_A₂_eq
     (sup_le (h.normalizer_inf_H_eq ▸ inf_le_left) h.C₀_le_normalizer)
   have hmem : n⁻¹ * d.t * n ∈ d.withT d.F := by
     have := (mem_normalizer_iff.1 (inv_mem (h.normalizer_A₂t_le hn)) d.t).1
-      (mem_sup_right (mem_zpowers _))
+      (Subgroup.mem_sup_right (mem_zpowers _))
     simpa using this
   obtain ⟨a, ha, e⟩ := h.conj_mem_F_mul_t hmem
   obtain ⟨y, hy, ey⟩ := h.exists_crossed_eq ha
@@ -378,8 +379,8 @@ theorem normalizer_withT_A₂_eq
     calc n * y⁻¹ * d.t = n * (y⁻¹ * d.t * y) * y⁻¹ := by group
       _ = n * (n⁻¹ * d.t * n) * y⁻¹ := by rw [e2]
       _ = d.t * (n * y⁻¹) := by group
-  have := mul_mem (mem_sup_left hm : n * y⁻¹ ∈ (normalizer (d.A₂ : Set G) ⊓ d.H) ⊔ d.C₀)
-    (mem_sup_right ((h.C₀_eq_X₀).symm ▸ hy))
+  have := mul_mem (Subgroup.mem_sup_left hm : n * y⁻¹ ∈ (normalizer (d.A₂ : Set G) ⊓ d.H) ⊔ d.C₀)
+    (Subgroup.mem_sup_right ((h.C₀_eq_X₀).symm ▸ hy))
   rwa [inv_mul_cancel_right] at this
 
 theorem H_inf_C₀

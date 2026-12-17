@@ -7,6 +7,7 @@ import CFSG.FeitThompson.Local.OutsideSigmaSylowCentralPrimeElement
 import CFSG.FeitThompson.Local.PrimeFixedMinimalQuotient
 public import Mathlib.Tactic.Monotonicity.Lemmas
 public import Mathlib.Topology.Sheaves.Presheaf
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 namespace CFSG.FeitThompson
 
@@ -47,7 +48,7 @@ theorem exists_mem_orderOf_eq_isCyclic_of_notMem_sigmaPrimes
     two_le_elementaryAbelianPRank_of_not_isCyclic hr hrodd hPp hnc
   have hrank2 : 2 ≤ elementaryAbelianPRank r
       ↥((alphaCore ↥M).map M.subtype ⊓ centralizer ((zpowers x : Subgroup G) : Set G)) := by
-    rw [centralizer_coe_zpowers]
+    rw [centralizer_zpowers_om]
     exact hrank.trans (elementaryAbelianPRank_le_of_le hr.one_lt hPle)
   have hxM : (zpowers x : Subgroup G) ≤ M := zpowers_le_of_mem (hQM hxQ)
   have hXα : ∀ p ∈ (Nat.card ↥(zpowers x : Subgroup G)).primeFactors, p ∉ alphaPrimes ↥M := by
@@ -59,7 +60,7 @@ theorem exists_mem_orderOf_eq_isCyclic_of_notMem_sigmaPrimes
     isUniqueMaximalOvergroup_inf_centralizer_of_two_le_elementaryAbelianPRank_inf_alphaCore
       hna hodd hsolv hM hxM hXα hr hrank2
   refine hxu (huniq.mono (le_trans inf_le_right ?_) hxlt.ne)
-  rw [centralizer_coe_zpowers]
+  rw [centralizer_zpowers_om]
 
 end
 

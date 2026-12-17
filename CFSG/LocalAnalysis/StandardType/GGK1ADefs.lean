@@ -130,3 +130,40 @@ structure ggK1ACo_Family (p : ℕ) (R : Type) [Group R] (x : R) (D : GGKacDatum)
 end CFSG.StandardType
 
 end
+
+namespace CFSG.StandardType
+
+public lemma ggK1A_glEnd_mul {N : ℕ} {K : Type} [Field K] (a b : GL (Fin N) K) :
+    ggK1A_glEnd (a * b) = ggK1A_glEnd a * ggK1A_glEnd b := by
+  simp only [ggK1A_glEnd, Units.val_mul, Matrix.toLin'_apply', Matrix.mulVecLin_mul, Module.End.mul_eq_comp]
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+
+public lemma ggK1A_glEnd_one {N : ℕ} {K : Type} [Field K] :
+    ggK1A_glEnd (1 : GL (Fin N) K) = 1 := by
+  simp [ggK1A_glEnd, Module.End.one_eq_id]
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+
+public lemma ggK1A_glEnd_pow {N : ℕ} {K : Type} [Field K] (g : GL (Fin N) K) (k : ℕ) :
+    ggK1A_glEnd (g ^ k) = ggK1A_glEnd g ^ k := by
+  induction k with
+  | zero => rw [pow_zero, pow_zero, ggK1A_glEnd_one]
+  | succ k ih => rw [pow_succ, pow_succ, ggK1A_glEnd_mul, ih]
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+
+public theorem cenLA_glEnd_pow_eq_one {p N : ℕ} {K : Type} [Field K] {x : GL (Fin N) K}
+    (hxp : x ^ p = 1) : ggK1A_glEnd x ^ p = 1 := by
+  have hcoe : ((x : GL (Fin N) K) : Matrix (Fin N) (Fin N) K) ^ p = 1 := by
+    rw [← Units.val_pow_eq_pow_val, hxp, Units.val_one]
+  rw [ggK1A_glEnd, Matrix.toLin'_apply', ← Matrix.mulVecLin_pow, hcoe, Matrix.mulVecLin_one]
+  rfl
+
+end CFSG.StandardType

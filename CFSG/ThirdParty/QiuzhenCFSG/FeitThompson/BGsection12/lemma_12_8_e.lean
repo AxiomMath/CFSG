@@ -57,7 +57,7 @@ public theorem CFSG.lemma_12_8_e
     exact hHallE1.p_in_pi_of_p_dvd_card q
       (by simpa [section12_card_subgroupOf_eq hE1E12] using hqX)
   have h8c :=
-    lemma_12_8_c (G := G) (M := M) (E := E) (E₁₂ := E₁₂) (E₁ := E₁)
+    CFSG.section12_lemma_12_8_c_core_pre (G := G) (M := M) (E := E) (E₁₂ := E₁₂) (E₁ := E₁)
       (E₂ := E₂) (E₃ := E₃) (A := A) (p := p) (S := S)
       hM hE hp hA hAS hScomm
   have h8a :=
@@ -98,7 +98,7 @@ public theorem CFSG.lemma_12_8_e
       let : CommGroup E₂ := IsMulCommutative.instCommGroup
       have hE2nil : Group.IsNilpotent E₂ := by infer_instance
       simpa [section8FittingSubgroup] using
-        section12_le_fittingSubgroupOf_of_normalIn_nilpotent
+        SignalizerFunctorTheorem.McBride.FrameItems.le_fittingSubgroupOf_of_normal_subgroupOf
           (G := G) (H := E) (N := E₂)
           h8a.2.1 h8a.2.2 hE2nil
     have hE3_le_F : E₃ ≤ section8FittingSubgroup E := by
@@ -106,7 +106,7 @@ public theorem CFSG.lemma_12_8_e
         section12_normalIn_ambientDerivedSubgroup (G := G) (E := E)
       have hDer_le_F : ambientDerivedSubgroup E ≤ section8FittingSubgroup E := by
         simpa [section8FittingSubgroup] using
-          section12_le_fittingSubgroupOf_of_normalIn_nilpotent
+          SignalizerFunctorTheorem.McBride.FrameItems.le_fittingSubgroupOf_of_normal_subgroupOf
             (G := G) (H := E) (N := ambientDerivedSubgroup E)
             hDerNorm.1 hDerNorm.2
             (lemma_12_1_a (G := G) (M := M) (E := E) (E₁₂ := E₁₂)

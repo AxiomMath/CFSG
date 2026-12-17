@@ -23,7 +23,7 @@ theorem le_oddCore_normalizer (W : Subgroup G) (hWodd : Odd (Nat.card W)) :
       CFSG.oddCore (Subgroup.normalizer (W : Set G)) := by
     apply le_sSup
     refine ⟨Subgroup.normal_in_normalizer, ?_⟩
-    rw [CFSG.natCard_subgroupOf_eq _ _ Subgroup.le_normalizer]
+    rw [rankThree_card_subgroupOf_eq _ _ Subgroup.le_normalizer]
     exact hWodd
   exact ⟨⟨w, Subgroup.le_normalizer hw⟩, hle hw, rfl⟩
 
@@ -113,7 +113,7 @@ theorem odd_card_of_le_oddCore (n : ℕ) (S : Sylow 2 G) (e : S ≃* Wreath (2 ^
   have hR : Odd (Nat.card ((centralizerOddCore n S e).map
       (involutionCentralizer n S e).subtype)) := by
     rw [Subgroup.card_subtype]
-    exact CFSG.Wreathed.weakClosure_oddCore_card _
+    exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore _
   exact Odd.of_dvd_nat hR (Subgroup.card_dvd_of_le hW)
 
 theorem normalizerFactorization_of_cover

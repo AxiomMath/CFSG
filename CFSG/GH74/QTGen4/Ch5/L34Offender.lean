@@ -5,6 +5,7 @@ public import CFSG.GH74.QTGen4.GL4.Singer
 public import CFSG.GH74.QTGen4.OrderOverH
 public import CFSG.Quasithin.Vol2.Ch5StatementsB
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -22,7 +23,7 @@ theorem exists_embedding_of_card_eq (hG : Gen4 G)
     ∃ ψ : ↥K ⧸ CFSG.pCore 2 ↥K →* GL (Fin 4) (ZMod 2), Function.Injective ψ := by
   have hchar := CFSG.Quasithin.charTwo_of_inH hEven T hH
   obtain ⟨ψH, hψH⟩ := exists_injective_quotient_pCore_to_GL4
-    (isCharacteristicP_of_charTwo hchar) (Gen4.subgroup H hG)
+    (U42.VertexGen4.isCharP_of_charTwo hchar) (Gen4.subgroup H hG)
   let f : ↥K →* ↥H ⧸ CFSG.pCore 2 ↥H := (QuotientGroup.mk' _).comp (Subgroup.inclusion hKH)
   let g : ↥K →* GL (Fin 4) (ZMod 2) := ψH.comp f
   have hgker : g.ker = f.ker := by
@@ -50,7 +51,7 @@ theorem exists_embedding_of_card_eq (hG : Gen4 G)
     exact ⟨QuotientGroup.mk k, rfl⟩
   have hle : Nat.card (↥K ⧸ g.ker) ∣ 20160 := by
     rw [Nat.card_congr (QuotientGroup.quotientKerEquivRange g).toEquiv]
-    exact (Subgroup.card_subgroup_dvd_card g.range).trans (by rw [card_GL4_two])
+    exact (Subgroup.card_subgroup_dvd_card g.range).trans (by rw [card_GL_four_two])
   have hge : 20160 ∣ Nat.card (↥K ⧸ g.ker) := hK ▸ Subgroup.card_dvd_of_surjective hπsurj
   have hcard : Nat.card (↥K ⧸ g.ker) = Nat.card (↥K ⧸ CFSG.pCore 2 ↥K) := by
     rw [hK]; exact Nat.dvd_antisymm hle hge
@@ -71,7 +72,7 @@ theorem no_L34_modO2_of_inH (hG : Gen4 G)
     (hEven : quasithinEvenCharacteristic G) (T : Sylow 2 G)
     {H K : Subgroup G} (hH : CFSG.Quasithin.InH (T : Subgroup G) H) (hKH : K ≤ H)
     (hK : LieModel (↥K ⧸ CFSG.pCore 2 ↥K) .PSL 3 2 2) : False := by
-  have hst := CFSG.LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) hK
+  have hst := ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) hK
   have hq : CFSG.Quasithin.IsPSLEps3q true 4 (↥K ⧸ CFSG.pCore 2 ↥K) :=
     ⟨2, 2, Nat.prime_two, by norm_num, by norm_num, hst⟩
   obtain ⟨-, hcard⟩ := CFSG.Quasithin.H13.L34.card_of_isPSLEps3q hq

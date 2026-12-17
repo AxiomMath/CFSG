@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.GLS.IVK.Prod32.LangFixedAux
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -47,7 +50,7 @@ theorem commutator_mem_cen₁ {k₁ l₁ u v : H} (hk₁ : k₁ ∈ K₁) (hl₁
       have := map_commutatorElement (MulAut.conj a) k₁ l₁
       simp only [MulAut.conj_apply] at this
       rw [this, hku, hlv]
-      exact commutatorElement_mul_mul
+      exact commutatorElement_mul_eq
         (Commute.symm (h.comm l₁ hl₁ u hu.2))
         (Commute.symm (h.comm k₁ hk₁ v hv.2))
         (h.comm u hu.1 v hv.2)
@@ -63,9 +66,9 @@ theorem commutator_mem_sup {c d : H} (hc : c ∈ cen (K₁ ⊔ K₂) a) (hd : d 
   obtain ⟨v, hv, hv₁, hv₂⟩ := exists_twist_of_fixed h hl₁ hl₂ hda
   obtain ⟨hu₁', hu₂'⟩ := Subgroup.mem_inf.1 hu
   obtain ⟨hv₁', hv₂'⟩ := Subgroup.mem_inf.1 hv
-  rw [commutator_split h.comm hk₁ hl₁ hk₂ hl₂]
-  exact mul_mem (mem_sup_left (commutator_mem_cen₁ h hk₁ hl₁ hu hv hu₁ hv₁))
-    (mem_sup_right (commutator_mem_cen₁ (symm h) hk₂ hl₂ (u := u⁻¹) (v := v⁻¹)
+  rw [comm_prod h.comm hk₁ hl₁ hk₂ hl₂]
+  exact mul_mem (Subgroup.mem_sup_left (commutator_mem_cen₁ h hk₁ hl₁ hu hv hu₁ hv₁))
+    (Subgroup.mem_sup_right (commutator_mem_cen₁ (symm h) hk₂ hl₂ (u := u⁻¹) (v := v⁻¹)
       (Subgroup.mem_inf.2 ⟨inv_mem hu₂', inv_mem hu₁'⟩)
       (Subgroup.mem_inf.2 ⟨inv_mem hv₂', inv_mem hv₁'⟩) hu₂ hv₂))
 

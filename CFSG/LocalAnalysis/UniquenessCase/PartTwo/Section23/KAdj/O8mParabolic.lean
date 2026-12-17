@@ -26,7 +26,7 @@ theorem omegaMinusTailQZero_eq_t3Pℓ0 (K : Type) [Field K] (b c : K) :
 
 theorem t3P0_le_omegaMinusTailQAlpha {K : Type} [Field K] [Finite K] [CharP K 2] {b c : K}
     (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) : t3P0 K b c ≤ omegaMinusTailQAlpha K b c := by
-  have hani := t3q_anisotropic hirr
+  have hani := OmegaMinus6Tail.t2q_anisotropic hirr
   have ha0 := t3a0_ne_zero K
   intro x hx
   have hx' : (x : T3V K ≃ₗ[K] T3V K) ∈
@@ -60,7 +60,7 @@ theorem t3P0_le_omegaMinusTailQAlpha {K : Type} [Field K] [Finite K] [CharP K 2]
 
 theorem omegaMinusTailQAlpha_le_t3P0 {K : Type} [Field K] [Finite K] [CharP K 2] {b c : K}
     (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) : omegaMinusTailQAlpha K b c ≤ t3P0 K b c := by
-  have hani := t3q_anisotropic hirr
+  have hani := OmegaMinus6Tail.t2q_anisotropic hirr
   have ha0 := t3a0_ne_zero K
   have hfix : ∀ i : Fin 3, ∀ g ∈ (omegaMinusTailQAlpha K b c).map (T3G K b c).subtype,
       g • tailFlag K (Fin 2 → K) 3 ((![0, 2, 3] : Fin 3 → ℕ) i) =
@@ -105,7 +105,7 @@ theorem t3U_le_omegaMinusTailQZero {K : Type} [Field K] [Finite K] [CharP K 2] {
   rw [omegaMinusTailQZero_eq_t3Pℓ0]
   intro x hx
   exact tailBorel_le_stabilizer_t3F1 hirr
-    (tailUnipotent_le_tailBorel (t3q_anisotropic hirr) (Subgroup.mem_subgroupOf.mp hx))
+    (tailUnipotent_le_tailBorel (OmegaMinus6Tail.t2q_anisotropic hirr) (Subgroup.mem_subgroupOf.mp hx))
 
 theorem isParabolicTwo_omegaMinusTailQAlpha {K : Type} [Field K] [Finite K] [CharP K 2] {b c : K}
     (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) :

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.BinaryBilinearExtension
 public import CFSG.LocalAnalysis.ComponentInitial.BasicFacts
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -11,10 +12,6 @@ namespace CFSG.LocalAnalysis.ComponentInitial
 open BinExt
 
 variable (K : Type*) [Field K] [Module (ZMod 2) K]
-
-theorem zmod2_cases (c : ZMod 2) : c = 0 ∨ c = 1 := by
-  revert c
-  decide
 
 @[expose] noncomputable def suzukiTwistBilin (φ : K ≃+* K) : K →ₗ[ZMod 2] K →ₗ[ZMod 2] K :=
   LinearMap.mk₂ (ZMod 2) (fun x y => x * φ y) (fun x x' y => add_mul _ _ _)
@@ -189,9 +186,9 @@ theorem suzuki_two_A_model_structure [Finite K] {n : ℕ} (hn : 1 ≤ n) (hK : N
       refine Multiplicative.toAdd.injective (funext fun i => ?_)
       have hi := congrArg (fun v => e.repr v i) hfst0
       simp only [map_sum, map_smul, Module.Basis.repr_self, Finsupp.smul_single, smul_eq_mul,
-        mul_one, Finsupp.coe_finsetSum, Finset.sum_apply, Finsupp.single_apply] at hi
-      rw [Finset.sum_ite_eq' Finset.univ i] at hi
-      simp only [Finset.mem_univ, ite_true, map_zero, Finsupp.coe_zero, Pi.zero_apply] at hi
+        mul_one, FunLike.coe_sum, Finset.sum_apply, Finsupp.single_apply] at hi
+      rw [Finset.sum_ite_eq Finset.univ i] at hi
+      simp only [Finset.mem_univ, ite_true, map_zero, FunLike.coe_zero, Pi.zero_apply] at hi
       have hci := hev i
       simp only [d, toAdd_ofAdd] at hi
       change c.toAdd i = 0

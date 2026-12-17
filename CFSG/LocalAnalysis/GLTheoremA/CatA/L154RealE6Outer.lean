@@ -288,7 +288,7 @@ theorem l154_outer_hI (hf : 1 ≤ f)
   have hc' : ((e6AdT L f hf y₀ : ↥(twistedE6RootGroup (K2 L 2 f) (theta2Equiv L f))) :
       ModGL TwistTag.E6.tag (K2 L 2 f)) = c := by rw [hy₀]
   have hdinv : (rootDiagUnit τ (e6DiagExt (τ := τ) b))⁻¹ = rootDiagUnit τ (e6DiagExt b⁻¹) := by
-    rw [rootDiagUnit_inv_eq, ← e6DiagExt_inv]
+    rw [LieType.Chevalley.rootDiagUnit_inv, ← e6DiagExt_inv]
   refine ⟨twConj (K2 L 2 f) (theta2Equiv L f) w,
     rootDiagUnit τ (e6DiagExt b) * e6Iota τ L f y₀, ?_, ?_, ?_, ?_⟩
   · intro c'

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.KC.OrthogonalD4WitnessNorm
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -79,9 +80,9 @@ theorem exists_conj_of_unit_plane_actions
       dsimp only [b]
       exact div_mul_cancel₀ _ h2
     have huu : polar Q u' u' = 2 := by
-      rw [polar_self_eq_two_mul, hu', mul_one]
+      rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, hu', mul_one]
     have hvv : polar Q v' v' = 2 := by
-      rw [polar_self_eq_two_mul, hv', mul_one]
+      rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, hv', mul_one]
     let r : V := x - a • u' - b • v'
     have hru : polar Q u' r = 0 := by
       dsimp only [r]

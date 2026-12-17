@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec20.Contra
 import CFSG.RankThree.PartTwo.Sec18.Item181b
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -140,7 +141,7 @@ theorem rank3II_20_5_2_core {A M L N : Subgroup G} {c : G} {T : Subgroup G}
     exact hM'
   have hTC : Subgroup.normalizer (T : Set G) ≤ Subgroup.normalizer (C' : Set G) := by
     intro g hg
-    have hTg : T.map (MulAut.conj g).toMonoidHom = T := map_conj_eq_of_mem_normalizer hg
+    have hTg : T.map (MulAut.conj g).toMonoidHom = T := LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hg
     rw [Subgroup.mem_normalizer_iff_map_conj_eq]
     set φ : T ≃* T := ((MulAut.conj g).subgroupMap T).trans (MulEquiv.subgroupCongr hTg)
       with hφ

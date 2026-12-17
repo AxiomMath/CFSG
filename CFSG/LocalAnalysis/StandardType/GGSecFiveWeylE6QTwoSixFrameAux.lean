@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveWeylE6QTwoInnerQ
 public import CFSG.LocalAnalysis.StandardType.GGBstarDeltaUnitaryDvdField
 public import CFSG.GroupTheory.Frattini.PSubgroupLift
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -36,7 +37,7 @@ theorem e6QTwoSixFrameAction_apply {Bs L : Subgroup G}
     e6QTwoSixFrameAction hNL θ b (θ (QuotientGroup.mk' (Subgroup.center L) l)) =
       θ (QuotientGroup.mk' (Subgroup.center L) ⟨(b : G) * (l : G) * (b : G)⁻¹,
         (Subgroup.mem_normalizer_iff.mp (hNL b.2) (l : G)).mp l.2⟩) := by
-  rw [e6QTwoSixFrameAction_eq, e6QTwoMulAutCongrApply, e6QTwoQuotCenterAutHom_mk]
+  rw [e6QTwoSixFrameAction_eq, CFSG.mulAut_congr_apply_apply, e6QTwoQuotCenterAutHom_mk]
   exact congrArg θ (congrArg (QuotientGroup.mk' (Subgroup.center L))
     (Subtype.ext (e6QTwoBstarConjAction_apply hNL b l)))
 

@@ -219,7 +219,7 @@ theorem ggTW_pattern_abs {L : ℕ} (hL : 2 ≤ L)
       · exact h
       · exact absurd h (by norm_num)
       · exact absurd h (by norm_num)
-    rcases l05nDP4_neg_pair_of_mul (Or.inl rfl) hprod.2.1 hprod.2.2 hprod.1 with
+    rcases CFSG.StandardType.int_neg_pair_of_mul_eq (Or.inl rfl) hprod.2.1 hprod.2.2 hprod.1 with
       ⟨hm1, hn2⟩ | ⟨hm2, hn1⟩
     · refine ⟨k, -1, -2, Or.inl ⟨hend, Or.inr (Or.inl ⟨rfl, rfl⟩)⟩, ?_⟩
       intro i

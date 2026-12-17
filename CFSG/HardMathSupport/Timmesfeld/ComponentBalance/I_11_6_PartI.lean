@@ -7,15 +7,15 @@ import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.I_6_9_1
 import CFSG.LocalAnalysis.GLTheoremB.PCompBasics
 import CFSG.Quasithin.Background.F918V5GComp
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
 namespace CFSG.HardMathSupport.Timmesfeld.ComponentBalance
 
 open CFSG.Open CFSG.LocalAnalysis.GLTheoremB
-
-theorem i116pI_comm {X : Type*} [Group X] {p : ℕ} {B : Subgroup X} (hB : IsElemAbelian p B)
-    {a b : X} (ha : a ∈ B) (hb : b ∈ B) : a * b = b * a := CFSG.Open.IsElemAbelian.comm hB ha hb
 
 theorem i116pI_isComponentOf {X : Type*} [Group X] {p : ℕ}
     (hO : GLAPPrimeCore p X = ⊥) {L : Subgroup X} (hL : GLAPComponent p ⊤ L) :
@@ -79,21 +79,6 @@ theorem i116pI_isComponentOf_conj (hL : IsComponentOf L ⊤) {M : Subgroup X}
   obtain ⟨g, _, rfl⟩ := hM
   exact isComponentOf_gLBConj hL g
 
-theorem i116pI_mem_normalizer_of_commute {J : Subgroup X} {e : X}
-    (h : ∀ j ∈ J, e * j = j * e) : e ∈ Subgroup.normalizer (J : Set X) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro j
-  constructor
-  · intro hj
-    have : e * j * e⁻¹ = j := by rw [h j hj]; group
-    rw [this]; exact hj
-  · intro hj
-    have h1 := h _ hj
-    have h2 : e * j * e⁻¹ = j := by
-      have : e * (e * j * e⁻¹) = e * j := by rw [h1]; group
-      exact mul_left_cancel this
-    rwa [h2] at hj
-
 theorem i116pI_centralizes_J [Finite X] (hL : IsComponentOf L ⊤) {E : Subgroup X}
     (hE : IsComponentOf E ⊤) (h : ¬ i116pI_Conj B L E) {e : X} (he : e ∈ E) {j : X}
     (hj : j ∈ i116pI_J B L) : e * j = j * e := by
@@ -112,7 +97,7 @@ theorem i116pI_comp_le_normalizer_J [Finite X] (hL : IsComponentOf L ⊤) {E : S
   · obtain ⟨g, hg, rfl⟩ := h
     exact (i116pI_le_J hg).trans Subgroup.le_normalizer
   · intro e he
-    exact i116pI_mem_normalizer_of_commute fun j hj => i116pI_centralizes_J hL hE h he hj
+    exact mem_normalizer_of_commutes fun j hj => i116pI_centralizes_J hL hE h he hj
 
 theorem i116pI_conj_mem_normalizer_J [Finite X] (hL : IsComponentOf L ⊤) {x : X}
     (hx : x ∈ i116pI_J B L) (y : X) : y * x * y⁻¹ ∈ Subgroup.normalizer (i116pI_J B L : Set X) := by
@@ -198,7 +183,7 @@ theorem i116pI_not_commute_conj {p : ℕ} (hB : IsElemAbelian p B) {x : X} (hxB 
       rw [mem_gLBConj, show g0 * (g0⁻¹ * (g * m * g⁻¹) * g0) * g0⁻¹ = g * m * g⁻¹ by group]
       exact mem_gLBConj.1 hm
     have hxw : Commute x (g0⁻¹ * (g * m * g⁻¹) * g0) := hcon _ hw
-    have hc : Commute x (g0⁻¹ * g) := i116pI_comm hB hxB (B.mul_mem (B.inv_mem hg0) hg)
+    have hc : Commute x (g0⁻¹ * g) := IsElemAbelian.comm hB hxB (B.mul_mem (B.inv_mem hg0) hg)
     have hfin : Commute x ((g0⁻¹ * g)⁻¹ * (g0⁻¹ * (g * m * g⁻¹) * g0) * (g0⁻¹ * g)) :=
       (hc.inv_right.mul_right hxw).mul_right hc
     rw [show (g0⁻¹ * g)⁻¹ * (g0⁻¹ * (g * m * g⁻¹) * g0) * (g0⁻¹ * g) = m by group] at hfin
@@ -252,9 +237,6 @@ theorem i116pI_pcomp_card_dvd [Finite X] {p : ℕ} (hp : p.Prime) {C K : Subgrou
   have hnt : Nontrivial (barX p C K) := CFSG.ComponentClassification.Quasisimple.nontrivial hK.2.2.1.2.2
   exact (Subgroup.nontrivial_iff_ne_bot _).1 hnt h2
 
-theorem i116pI_layer_le (p : ℕ) (C : Subgroup X) : GLAPLayer p C ≤ C :=
-  sSup_le fun _ hK => hK.1
-
 theorem i116pI_layer_facts [Finite X] {p : ℕ} (hp : p.Prime) {C : Subgroup X}
     (hne : GLAPLayer p C ≠ ⊥) :
     p ∣ Nat.card (GLAPLayer p C) ∧ ∃ a ∈ GLAPLayer p C, ∃ b ∈ GLAPLayer p C, a * b ≠ b * a := by
@@ -299,13 +281,6 @@ theorem i116pI_mem_normalizer_layer (p : ℕ) {C : Subgroup X} {g : X}
   rw [mem_normalizer_iff_gLBConj_eq]
   exact i116pI_gLBConj_eq_of_le (key g hg) (key g⁻¹ ((Subgroup.normalizer _).inv_mem hg))
 
-theorem i116pI_mem_normalizer_inf {A A' : Subgroup X} {g : X}
-    (h : g ∈ Subgroup.normalizer (A : Set X)) (h' : g ∈ Subgroup.normalizer (A' : Set X)) :
-    g ∈ Subgroup.normalizer ((A ⊓ A' : Subgroup X) : Set X) := by
-  rw [Subgroup.mem_normalizer_iff] at h h' ⊢
-  intro z
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, h z, h' z]
-
 theorem i116pI_exists_x [Finite X] {p : ℕ} (hp : p.Prime) {B L : Subgroup X}
     (hB : IsSCp p ⊤ B) {b : X} (hb : b ∈ B)
     (hs : IsSimpleGroup ↥(GLAPLayer p (Subgroup.centralizer ({b} : Set X) ⊓ i116pI_J B L))) :
@@ -316,9 +291,9 @@ theorem i116pI_exists_x [Finite X] {p : ℕ} (hp : p.Prime) {B L : Subgroup X}
   set Jo : Subgroup X := GLAPLayer p C with hJo
   have hBC : ∀ g ∈ B, g ∈ Subgroup.normalizer (C : Set X) := by
     intro g hg
-    refine i116pI_mem_normalizer_inf (Subgroup.le_normalizer ?_) (i116pI_mem_normalizer_J hg)
+    refine mem_normalizer_inf_of_mem (Subgroup.le_normalizer ?_) (i116pI_mem_normalizer_J hg)
     rw [Subgroup.mem_centralizer_singleton_iff]
-    exact (commute_iff_eq g b).mpr (i116pI_comm hB.2.1 hg hb)
+    exact (commute_iff_eq g b).mpr (IsElemAbelian.comm hB.2.1 hg hb)
   have hBJo : B ≤ Subgroup.normalizer (Jo : Set X) :=
     fun g hg => i116pI_mem_normalizer_layer p (hBC g hg)
   have hne : Jo ≠ ⊥ := by
@@ -326,14 +301,14 @@ theorem i116pI_exists_x [Finite X] {p : ℕ} (hp : p.Prime) {B L : Subgroup X}
     exact (Subgroup.nontrivial_iff_ne_bot _).1 this
   obtain ⟨hdvd, a, ha, c, hc, hac⟩ := i116pI_layer_facts hp hne
   obtain ⟨x, hx, hx1⟩ := exists_ne_one_mem_inf_of_isSCp hB hBJo hdvd
-  have hxJ : x ∈ i116pI_J B L := ((i116pI_layer_le p C) hx.2).2
+  have hxJ : x ∈ i116pI_J B L := ((Solomon.LocalBalance.Lemma210Ns.K1a_layer_le p C) hx.2).2
   refine ⟨x, hx.1, hx1, hB.2.1.2 x hx.1, hxJ, ?_⟩
   by_contra hcon
   have hcomm : ∀ j ∈ i116pI_J B L, x * j = j * x := by
     intro j hj
     by_contra h
     exact hcon ⟨j, hj, h⟩
-  have hJoJ : Jo ≤ i116pI_J B L := (i116pI_layer_le p C).trans inf_le_right
+  have hJoJ : Jo ≤ i116pI_J B L := (Solomon.LocalBalance.Lemma210Ns.K1a_layer_le p C).trans inf_le_right
   let xo : ↥Jo := ⟨x, hx.2⟩
   have hxo : xo ∈ Subgroup.center ↥Jo := by
     rw [Subgroup.mem_center_iff]
@@ -462,7 +437,7 @@ theorem partI (hK : Kernel11_2) {X : Type} [Group X] [Finite X] (hX : IsKGroup X
     Y ≤ Subgroup.normalizer (L : Set X) := by
   obtain ⟨hidx, hsimple⟩ := hK X hX p hp hodd hO B hB.2.1 hrank L hL hnL
   have hLc : IsComponentOf L ⊤ := i116pI_isComponentOf hO hL
-  obtain ⟨b, hb, hbn⟩ := IsConcreteLE.not_le_iff_exists.1 hnL
+  obtain ⟨b, hb, hbn⟩ := not_le_iff_exists_mem_notMem.1 hnL
   obtain ⟨x, hxB, hx1, hxp, hxJ, hnz⟩ := i116pI_exists_x hp hB hb (hsimple b hb hbn)
   have h4 : ∀ M, i116pI_Conj B L M → ∃ m ∈ M, x * m ≠ m * x :=
     fun M hM => i116pI_not_commute_conj hB.2.1 hxB hnz hM

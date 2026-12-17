@@ -4,7 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTwoNodeSmallClosed
 public import CFSG.LocalAnalysis.StandardType.GGTwoNodeSmallTransport
 public import CFSG.LocalAnalysis.StandardType.GGTwoNodeSmallNineDepK
 public import CFSG.LocalAnalysis.StandardType.GGTwoNodeSmallNineDepCoord
-public import Certificates.Certificate708603
+import Certificates.Kernel.TwoNodeSmall.Assembly
 
 public section
 
@@ -62,6 +62,6 @@ theorem lr6NineDepPos_of_closed (hcl : ∀ P ∈ pts8 () ++ pts9 () ++ pts9m (),
 
 theorem lr6NineDepPos_of_certificate :
     LR6NineDepPos :=
-  lr6NineDepPos_of_closed Certificates.certificate708603
+  lr6NineDepPos_of_closed KD.TNS708603.closed_all
 
 end CFSG.StandardType

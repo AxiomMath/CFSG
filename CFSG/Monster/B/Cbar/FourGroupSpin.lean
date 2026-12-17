@@ -45,7 +45,7 @@ theorem phi_wQ :
     rw [ite_eq_left (show P ((ΩC : C) : Fin 24 → ZMod 2) = 0 from P_Ω)]
     rfl
   have h2 : lamX ΩC = classOf (fun _ : Fin 24 => (2 : ℤ)) := by
-    rw [lamX_eq, cls_congr _ e, classOf_of_mem' two_omega_mem]
+    rw [lamX_eq, cls_congr _ e, ScalarKernel.classOf_of_mem two_omega_mem]
     rfl
   exact (congrArg Multiplicative.toAdd h1).trans h2
 
@@ -53,7 +53,7 @@ theorem symm_conj_wQ (t : Q) : spinEquiv.symm (wQ⁻¹ * t * wQ) =
     ⟨(spinEquiv.symm t).s + pair ΩC (spinEquiv.symm t).δ, (spinEquiv.symm t).a,
       (spinEquiv.symm t).δ⟩ :=
   (symm_conj wQ t).trans (by
-    rw [symm_wQ, spinCoord_conj]
+    rw [symm_wQ, Rep4371.spinCoord_conj]
     simp only [pair_zero_right, add_zero])
 
 theorem xlift_conj_wQ (t : Q) :
@@ -82,14 +82,6 @@ theorem rhoEquiv_wQ_tensorE (s : ℚ) (η : ZMod 2) (c : C₀) (v : Fin 24 → �
   rw [h, map_smul, rhoEquiv_tensor, E_vecMul_wQ, smul_comm]
   congr 1
   rw [Prod.smul_mk, Prod.smul_mk, smul_zero, smul_zero, tensor, tensor, smul_vecMulVec]
-
-theorem pair_ΩC_mk (x : Fin 24 → ZMod 2) :
-    pair ΩC (Submodule.Quotient.mk x) = ∑ i, x i := by
-  rw [pair_mk]
-  simp only [dotProduct]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  change (1 : ZMod 2) * x i = x i
-  rw [one_mul]
 
 theorem pair_ΩC_deltaPair (i j : Fin 24) : pair ΩC (deltaPair i j) = 0 := by
   rw [deltaPair, pair_ΩC_mk]
@@ -206,5 +198,19 @@ theorem triality_four_group_spin_identification :
           rw [← conj_tauB_xB, ← conj_tauB_zB]
           group
       _ = rhoEquiv (zQ * wQ) := rhoEquiv_zQ_wQ.symm
+
+end CFSG.Monster.B
+
+end
+
+namespace CFSG.Monster.B
+open CFSG.Monster
+open CFSG.Monster.Code
+open CFSG.Monster.Spin
+open CFSG.Monster.Griess
+
+public theorem coordOf_wQ_fst : (coordOf wQ).1 = Spin.ΩC := by
+  change (spinEquiv.symm wQ).a = Spin.ΩC
+  rw [symm_wQ]
 
 end CFSG.Monster.B

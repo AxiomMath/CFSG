@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisEnd413L34c
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma43
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEnd413
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndGroups
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -42,8 +43,8 @@ theorem le_omegaCenter_sup {G : Type*} [Group G] {a b : G} (ha : a ^ 2 = 1) (hb 
     rintro c (rfl | rfl) r hr
     · exact (mem_centralizer_singleton_iff.mp (mem_inf.mp (h1 hr)).1)
     · exact (mem_centralizer_singleton_iff.mp (mem_inf.mp (h1 hr)).2)
-  exact sup_le (zpowers_le.mpr ⟨mem_sup_left (mem_zpowers a), hcen a (by simp), ha⟩)
-    (zpowers_le.mpr ⟨mem_sup_right (mem_zpowers b), hcen b (by simp), hb⟩)
+  exact sup_le (zpowers_le.mpr ⟨Subgroup.mem_sup_left (mem_zpowers a), hcen a (by simp), ha⟩)
+    (zpowers_le.mpr ⟨Subgroup.mem_sup_right (mem_zpowers b), hcen b (by simp), hb⟩)
 
 end HarrisEnd
 
@@ -76,10 +77,10 @@ theorem card_closure_xt_z_beta (hs : Setting46e t L p f S w z V i j) {x : X} (hx
   have hd1 : Disjoint (zpowers (x * t)) (zpowers z) := by
     rw [disjoint_iff, eq_bot_iff]
     intro g hg
-    rcases eq_one_or_eq_of_mem_zpowers hoxt (mem_inf.mp hg).1 with rfl | rfl
+    rcases eq_one_or_eq_of_mem_zpowers_two hoxt (mem_inf.mp hg).1 with rfl | rfl
     · exact one_mem _
     · exfalso
-      rcases eq_one_or_eq_of_mem_zpowers hs.setup.z_order (mem_inf.mp hg).2 with h1 | h1
+      rcases eq_one_or_eq_of_mem_zpowers_two hs.setup.z_order (mem_inf.mp hg).2 with h1 | h1
       · exact hxt1 h1
       · apply htL
         rw [show t = x⁻¹ * (x * t) by group, h1]
@@ -92,12 +93,12 @@ theorem card_closure_xt_z_beta (hs : Setting46e t L p f S w z V i j) {x : X} (hx
   have hc1 := GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer _ _ hn1 hd1
   rw [Nat.card_zpowers, Nat.card_zpowers, hoxt, hs.setup.z_order] at hc1
   have hle : zpowers (x * t) ⊔ zpowers z ≤ zpowers t ⊔ L :=
-    sup_le (zpowers_le.mpr (mul_mem (mem_sup_right hxD.2) (mem_sup_left (mem_zpowers t))))
-      (zpowers_le.mpr (mem_sup_right hzL))
+    sup_le (zpowers_le.mpr (mul_mem (Subgroup.mem_sup_right hxD.2) (Subgroup.mem_sup_left (mem_zpowers t))))
+      (zpowers_le.mpr (Subgroup.mem_sup_right hzL))
   have hd2 : Disjoint (zpowers (x * t) ⊔ zpowers z) (zpowers β) := by
     rw [disjoint_iff, eq_bot_iff]
     intro g hg
-    rcases eq_one_or_eq_of_mem_zpowers hoβ (mem_inf.mp hg).2 with rfl | rfl
+    rcases eq_one_or_eq_of_mem_zpowers_two hoβ (mem_inf.mp hg).2 with rfl | rfl
     · exact one_mem _
     · exfalso
       exact hs.setup.rho_beta_not_mem_inn i j
@@ -159,7 +160,7 @@ theorem l34_false (hFC : AutPSL2FieldCentralizerInput) (hKC : AutPSL2Centralizer
     rintro _ ⟨r, hr, rfl⟩
     have := hRt r hr
     simpa [MulAut.conj_apply] using this
-  obtain ⟨S', hS', hPS'⟩ := exists_isSylowOf_ge (hRp.map _) hPH
+  obtain ⟨S', hS', hPS'⟩ := RankThree.PartTwo.Sec13.F135Last.exists_sylowOf_ge (hRp.map _) hPH
   obtain ⟨h₁, hh₁H, hh₁S⟩ := hs.sylow.exists_mem_conj hS'
   have hdS : ∀ r ∈ R, (c * h₁)⁻¹ * r * (c * h₁) ∈ S := by
     intro r hr

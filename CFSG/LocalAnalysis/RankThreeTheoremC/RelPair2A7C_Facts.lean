@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.RelPair2A7C_Defs
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246C123Alt7Base
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -10,28 +12,19 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC
 open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers Subgroup Equiv
   CFSG.RankThree.PartTwo.KFacts.KP2
 
-theorem a7m_isThreeCycle_cOne : cOne.IsThreeCycle := by
-  have h : cOne = swap 1 0 * swap 1 2 := by decide
-  rw [h]
-  exact Perm.isThreeCycle_swap_mul_swap_same (by decide) (by decide) (by decide)
-
 theorem a7m_cOne_mem : cOne ∈ alternatingGroup (Fin 7) :=
   eNine_le_alternatingGroup cOne_mem_eNine
-
-theorem a7m_vOne_le : vOne ≤ alternatingGroup (Fin 7) := by
-  rintro _ ⟨m, rfl⟩
-  exact Perm.mem_alternatingGroup.2 (vOneF_spec m).2
 
 theorem a7m_isPretransitive {L : Subgroup (Perm (Fin 7))} {g : Perm (Fin 7)} (hg : g ∈ L)
     (h7 : orderOf g = 7) : MulAction.IsPretransitive L (Fin 7) := by
   have hcyc : g.IsCycle := Perm.isCycle_of_prime_order'' (by simp; norm_num) (by simpa using h7)
-  have hsupp : g.support = Finset.univ := by
+  have hsupp : g.supportFinset = Finset.univ := by
     apply Finset.eq_univ_of_card
     rw [← hcyc.orderOf, h7]
     simp
   refine ⟨fun x y => ?_⟩
-  have hx : g x ≠ x := Perm.mem_support.1 (hsupp ▸ Finset.mem_univ x)
-  have hy : g y ≠ y := Perm.mem_support.1 (hsupp ▸ Finset.mem_univ y)
+  have hx : g x ≠ x := Perm.mem_supportFinset_iff.1 (hsupp ▸ Finset.mem_univ x)
+  have hy : g y ≠ y := Perm.mem_supportFinset_iff.1 (hsupp ▸ Finset.mem_univ y)
   obtain ⟨i, hi⟩ := hcyc.exists_pow_eq hx hy
   exact ⟨⟨g ^ i, L.pow_mem hg i⟩, hi⟩
 
@@ -74,36 +67,6 @@ theorem a7m_eq_one_of_fix_cOne {U : Type} [CommGroup U] (hcard : Nat.card U = 16
   have : y = x := Subtype.ext hyx
   exact this ▸ hy
 
-theorem a7m_card_mod_three {U : Type} [Group U] [Finite U] (f : MulAut U) (hf : f ^ 3 = 1)
-    (hfix : ∀ u, f u = u → u = 1) (X : Subgroup U) (hX : ∀ x ∈ X, f x ∈ X) :
-    Nat.card X % 3 = 1 := by
-  classical
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have := Fintype.ofFinite X
-  have hf3 : ∀ u, f (f (f u)) = u := fun u => by
-    have := congrArg (fun φ : MulAut U => φ u) hf
-    simpa [pow_succ, MulAut.mul_apply] using this
-  let σ : Perm X := Equiv.subtypeEquiv f.toEquiv (fun u => ⟨fun h => hX u h, fun h => by
-      have := hX _ (hX _ h)
-      rwa [MulEquiv.toEquiv_eq_coe, MulEquiv.coe_toEquiv, hf3] at this⟩)
-  have hσ : σ ^ 3 ^ 1 = 1 := by
-    ext x
-    simp [σ, pow_succ, hf3]
-  have hmod := Equiv.Perm.card_compl_support_modEq hσ
-  have hsupp : σ.supportᶜ = {1} := by
-    ext x
-    simp only [Finset.mem_compl, Perm.mem_support, not_not, Finset.mem_singleton]
-    constructor
-    · intro h
-      apply Subtype.ext
-      exact hfix _ (congrArg Subtype.val h)
-    · rintro rfl
-      apply Subtype.ext
-      simp [σ]
-  rw [hsupp, Finset.card_singleton] at hmod
-  rw [Nat.card_eq_fintype_card]
-  exact hmod.symm
-
 open CFSG.QuasithinUnique.L246.C123 in
 theorem a7m_fix_vOne {U : Type} [Group U] (hcomm : ∀ a b : U, a * b = b * a)
     (hcard : Nat.card U = 16) (hU2 : ∀ u : U, u ^ 2 = 1)
@@ -121,14 +84,14 @@ theorem a7m_fix_vOne {U : Type} [Group U] (hcomm : ∀ a b : U, a * b = b * a)
   have hclass : ∀ X : Subgroup U, (∀ x ∈ X, ρ e x ∈ X) →
       Nat.card X = 1 ∨ Nat.card X = 4 ∨ Nat.card X = 16 := by
     intro X hX
-    have h3 := a7m_card_mod_three (ρ e) he3 hefix X hX
+    have h3 := card_mod_three_of_fpf (ρ e) he3 hefix X hX
     have hd : Nat.card X ∣ 16 := hcard ▸ Subgroup.card_subgroup_dvd_card X
     have hmem : Nat.card X ∈ Nat.divisors 16 := by simpa using hd
     have e16 : Nat.divisors 16 = {1, 2, 4, 8, 16} := by decide
     rw [e16] at hmem
     simp only [Finset.mem_insert, Finset.mem_singleton] at hmem
     omega
-  let v : Fin 4 → ↥(alternatingGroup (Fin 7)) := fun m => ⟨vOneF m, a7m_vOne_le ⟨m, rfl⟩⟩
+  let v : Fin 4 → ↥(alternatingGroup (Fin 7)) := fun m => ⟨vOneF m, vOne_le_alternatingGroup ⟨m, rfl⟩⟩
   have hve : ∀ m, v m * e = e * v m := fun m => Subtype.ext (vOneF_spec m).1
   have hvv : ∀ m n, v m * v n = v n * v m := fun m n => Subtype.ext (vOneF_comm m n)
   have hv2 : ∀ m, v m * v m = 1 := fun m => Subtype.ext (by
@@ -204,22 +167,6 @@ theorem a7m_fix_vOne {U : Type} [Group U] (hcomm : ∀ a b : U, a * b = b * a)
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem a7m_mem_normalizer {U : Subgroup G} {j : G}
-    (h : U.map (MulAut.conj j).toMonoidHom = U) : j ∈ normalizer (U : Set G) := by
-  rw [mem_normalizer_iff]
-  intro u
-  constructor
-  · intro hu
-    have : j * u * j⁻¹ ∈ U.map (MulAut.conj j).toMonoidHom := ⟨u, hu, rfl⟩
-    rwa [h] at this
-  · intro hu
-    rw [← h] at hu
-    obtain ⟨w, hw, hwu⟩ := hu
-    have : w = u := by
-      simpa [MulAut.conj_apply] using hwu
-    exact this ▸ hw
-
-omit [Finite G] in
 theorem a7m_exists_rho {H J U : Subgroup G} {ι : ↥H →* Perm (Fin 7)} (hJH : J ≤ H)
     (hJι : (J.subgroupOf H).map ι = alternatingGroup (Fin 7))
     (hUJ : ∀ j ∈ J, U.map (MulAut.conj j).toMonoidHom = U)
@@ -227,7 +174,7 @@ theorem a7m_exists_rho {H J U : Subgroup G} {ι : ↥H →* Perm (Fin 7)} (hJH :
     ∃ ρ : ↥(alternatingGroup (Fin 7)) →* MulAut ↥U, ∀ j : ↥H, (j : G) ∈ J →
       ∀ (hj : ι j ∈ alternatingGroup (Fin 7)) (u : ↥U),
         ((ρ ⟨ι j, hj⟩ u : ↥U) : G) = (j : G) * u * (j : G)⁻¹ := by
-  have hJN : J ≤ normalizer (U : Set G) := fun j hj => a7m_mem_normalizer (hUJ j hj)
+  have hJN : J ≤ normalizer (U : Set G) := fun j hj => mem_normalizer_of_map_conj_eq_self (hUJ j hj)
   let c : ↥J →* MulAut ↥U := U.normalizerMonoidHom.comp (Subgroup.inclusion hJN)
   have hmem : ∀ j : ↥J, ι (Subgroup.inclusion hJH j) ∈ alternatingGroup (Fin 7) := fun j => by
     rw [← hJι]
@@ -250,24 +197,6 @@ theorem a7m_exists_rho {H J U : Subgroup G} {ι : ↥H →* Perm (Fin 7)} (hJH :
   have hfj : f ⟨j, hjJ⟩ = ⟨ι j, hj⟩ := rfl
   rw [← hfj, MonoidHom.liftOfRightInverse_comp_apply]
   rfl
-
-theorem a7m_le_of_isSylowOf {p : ℕ} [Fact p.Prime] {P K T : Subgroup G}
-    (hP : CFSG.ABGLocalTools.IsSylowOf p P K) (hKP : K ≤ normalizer (P : Set G)) (hTK : T ≤ K)
-    (hT : IsPGroup p T) : T ≤ P := by
-  obtain ⟨Q, hQ⟩ := hP.exists_sylow_eq_subgroupOf
-  have hQn : (Q : Subgroup K).Normal := by
-    rw [hQ]
-    exact (Subgroup.normal_subgroupOf_iff_le_normalizer hP.le).mpr hKP
-  have hT' : IsPGroup p (T.subgroupOf K) := hT.comap_subtype
-  obtain ⟨Q', hTQ'⟩ := hT'.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq K Q Q'
-  have hQQ' : Q' = Q := by
-    rw [← hg]
-    exact Sylow.smul_eq_of_normal
-  intro x hx
-  have h2 := hTQ' (show (⟨x, hTK hx⟩ : K) ∈ T.subgroupOf K from hx)
-  rw [hQQ', hQ] at h2
-  exact h2
 
 theorem A7Frame.module_facts {D H V : Subgroup G} {ι : ↥H →* Perm (Fin 7)}
     (hF : A7Frame D H V ι) {J U : Subgroup G} (hJH : J ≤ H)
@@ -313,7 +242,7 @@ theorem A7Frame.module_facts {D H V : Subgroup G} {ι : ↥H →* Perm (Fin 7)}
     have : k ∈ ι.ker := hF.ker_eq ▸ hk
     exact this
   have hVK : V ⊓ a7K H ≤ pCoreOf 2 H :=
-    a7m_le_of_isSylowOf hF.sylow ((a7K_le H).trans hF.H_norm.ge) inf_le_right
+    le_of_isSylowOf_of_normalizer hF.sylow ((a7K_le H).trans hF.H_norm.ge) inf_le_right
       (hF.V_two.to_le inf_le_left)
   have hact : ∀ v (hv : v ∈ V), ∃ σ : ↥(alternatingGroup (Fin 7)),
       (σ : Perm (Fin 7)) = ι ⟨v, hF.V_le hv⟩ ∧

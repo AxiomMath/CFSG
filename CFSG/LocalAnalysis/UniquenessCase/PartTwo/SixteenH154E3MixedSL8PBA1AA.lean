@@ -27,7 +27,7 @@ theorem s16h_H5_row_SL2_eight_seven_rank {A L : Subgroup (MulAut W)} {t : MulAut
   have hEN : E ≤ normalizer (L : Set (MulAut W)) := fun e he => (mem_inf.mp (hE he)).2
   have hN : autSub E (commSub ⊤ L) ≤
       Subgroup.normalizer (autSub L (commSub ⊤ L) : Set (MulAut ↥(commSub ⊤ L))) :=
-    CFSG.CGT.PushingUpLit.BHS.autSub_le_normalizer (E := L) (A := E)
+    s15_T7_autSub_le_normalizer (E := L) (A := E)
       (U := commSub ⊤ L) hEN
   let φ : autSub E (commSub ⊤ L) →* MulAut ↥(autSub L (commSub ⊤ L)) :=
     (Subgroup.normalizerMonoidHom (autSub L (commSub ⊤ L))).comp

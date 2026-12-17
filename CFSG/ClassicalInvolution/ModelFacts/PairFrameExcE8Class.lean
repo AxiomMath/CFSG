@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.ModelFacts.PairFrameExcE8Levi
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -61,13 +62,9 @@ theorem exists_root_of_conj_thetaDiag (hk : ringChar k ≠ 2) {a : Fin (Tag.rank
   congr 1
   rw [ht (Pi.single i 1)]
   simp only [e8SignChar, MonoidHom.coe_mk, OneHom.coe_mk, toAdd_ofAdd]
-  have := iform_smul_smul t thetaE8 (t⁻¹ • (Pi.single i 1 : Fin (Tag.rank .E8) → ℤ))
+  have := CFSG.LieType.Chevalley.iform_smul t thetaE8 (t⁻¹ • (Pi.single i 1 : Fin (Tag.rank .E8) → ℤ))
   rw [smul_inv_smul] at this
   rw [this]
-
-theorem uSL_injective_of_field {F : Type} [Field F] : Function.Injective (uSL : F → SL2 F) := fun a b h => by
-  have := congrArg (fun M : SL2 F => (M : Matrix (Fin 2) (Fin 2) F) 0 1) h
-  simpa [uSL] using this
 
 end Class
 
@@ -106,7 +103,7 @@ theorem exists_levi_fixed_conj_or_eq_thetaDiag
     have h2 := (rootDiagUnit_conj_rootSL2 (thetaDiag δ (-1 : kˣ)) isRoot_thetaE8
       ((l : k) * 1)).1
     rw [mul_inv_eq_iff_eq_mul.2 h1] at h2
-    have h3 := uSL_injective_of_field (hinj h2)
+    have h3 := LeviE6.uSL_injective_E6 (hinj h2)
     have hl : (l : k) * 1 ≠ 0 := by simp
     have h4 : ((rootChar (thetaDiag δ (-1 : kˣ)) thetaE8 : kˣ) : k) = 1 := by
       have := mul_right_cancel₀ hl (h3.symm.trans (one_mul _).symm)

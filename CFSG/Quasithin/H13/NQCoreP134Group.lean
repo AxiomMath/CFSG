@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch1Sec3E9Group
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConjAction
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -10,10 +13,6 @@ namespace CFSG.Quasithin.H13.NQCore
 open CFSG.Open CFSG.Quasithin CFSG.Quasithin.Ch1Sec3
 
 variable {G : Type*} [Group G]
-
-theorem mem_zpowers_pow_of_coprime {g : G} {n : ℕ} (h : Nat.Coprime n (orderOf g)) :
-    g ∈ Subgroup.zpowers (g ^ n) :=
-  mem_zpowers_pow_iff.mpr h
 
 section Finite
 
@@ -123,8 +122,8 @@ theorem mem_of_mem_sup_of_coprime {p : ℕ} [hp : Fact p.Prime] {M M' : Subgroup
     (hMM' : M' ≤ Subgroup.centralizer (M : Set G)) (hpM : ¬ p ∣ Nat.card M) {x : G}
     (hx : x ∈ M ⊔ M') (hxp : x ^ p = 1) : x ∈ M' := by
   have hCN : M' ≤ Subgroup.normalizer (M : Set G) :=
-    hMM'.trans (P134.centralizer_le_normalizer_self M)
-  obtain ⟨m, hm, c, hc, rfl⟩ := (mem_sup_iff_of_le_normalizer hCN).1 hx
+    hMM'.trans (centralizer_le_normalizer_set M)
+  obtain ⟨m, hm, c, hc, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hCN).1 hx
   have hmc : m * c = c * m := (Subgroup.mem_centralizer_iff.mp (hMM' hc)) m hm
   have h1 : m ^ p * c ^ p = 1 := by rw [← Commute.mul_pow hmc, hxp]
   have h2 : m ^ p ∈ M' := by
@@ -136,14 +135,14 @@ theorem mem_of_mem_sup_of_coprime {p : ℕ} [hp : Fact p.Prime] {M M' : Subgroup
     rwa [← Subgroup.orderOf_coe] at h
   have hcop : Nat.Coprime p (orderOf m) :=
     Nat.Coprime.coprime_dvd_right hdvd ((Nat.Prime.coprime_iff_not_dvd hp.out).mpr hpM)
-  have hm' : m ∈ M' := (Subgroup.zpowers_le.mpr h2) (mem_zpowers_pow_of_coprime hcop)
+  have hm' : m ∈ M' := (Subgroup.zpowers_le.mpr h2) (A4.mem_zpowers_pow_of_coprime hcop)
   exact M'.mul_mem hm' hc
 
 omit [Finite G] in
 theorem mem_of_mem_sup_of_pow_eq_one {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2)
     {L O : Subgroup G} (hO : IsPGroup 2 O) (hOL : O ≤ Subgroup.normalizer (L : Set G)) {x : G}
     (hx : x ∈ L ⊔ O) (hxp : x ^ p = 1) : x ∈ L := by
-  obtain ⟨l, hl, o, ho, rfl⟩ := (mem_sup_iff_of_le_normalizer hOL).1 hx
+  obtain ⟨l, hl, o, ho, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hOL).1 hx
   have hpow : ∀ n : ℕ, ∃ l' ∈ L, (l * o) ^ n = l' * o ^ n := by
     intro n
     induction n with
@@ -162,7 +161,7 @@ theorem mem_of_mem_sup_of_pow_eq_one {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 
   have hcop : Nat.Coprime (2 ^ k) (orderOf (l * o)) := by
     refine Nat.Coprime.coprime_dvd_right (orderOf_dvd_of_pow_eq_one hxp) ?_
     exact Nat.Coprime.pow_left k ((Nat.coprime_primes Nat.prime_two hp.out).mpr (Ne.symm hp2))
-  have h := mem_zpowers_pow_of_coprime hcop
+  have h := A4.mem_zpowers_pow_of_coprime hcop
   rw [he] at h
   exact (Subgroup.zpowers_le.mpr hl') h
 

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.Stages
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
 
 public section
 
@@ -13,30 +14,6 @@ set_option linter.unusedSectionVars false
 section Basic
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {t : G} {E W : Subgroup G} {z : G}
-
-theorem s11_exists_mul_of_mem_sup {A B : Subgroup G}
-    (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {g : G} (hg : g ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, g = a * b := by
-  rw [Subgroup.sup_eq_closure] at hg
-  induction hg using Subgroup.closure_induction with
-  | mem x hx =>
-    rcases hx with hx | hx
-    · exact ⟨x, hx, 1, B.one_mem, (mul_one x).symm⟩
-    · exact ⟨1, A.one_mem, x, hx, (one_mul x).symm⟩
-  | one => exact ⟨1, A.one_mem, 1, B.one_mem, (mul_one 1).symm⟩
-  | mul x y _ _ hx hy =>
-    obtain ⟨a, ha, b, hb, rfl⟩ := hx
-    obtain ⟨a', ha', b', hb', rfl⟩ := hy
-    refine ⟨a * a', A.mul_mem ha ha', b * b', B.mul_mem hb hb', ?_⟩
-    calc a * b * (a' * b') = a * (b * a') * b' := by group
-      _ = a * (a' * b) * b' := by rw [← hc a' ha' b hb]
-      _ = a * a' * (b * b') := by group
-  | inv x _ hx =>
-    obtain ⟨a, ha, b, hb, rfl⟩ := hx
-    refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-    have := hc a ha b hb
-    calc (a * b)⁻¹ = (b * a)⁻¹ := by rw [this]
-      _ = a⁻¹ * b⁻¹ := by group
 
 theorem s11_oddCoreOf_conj (H : Subgroup G) {g o : G} (hg : g ∈ H)
     (ho : o ∈ Open.fusionOddCoreOf H) : g * o * g⁻¹ ∈ Open.fusionOddCoreOf H := by
@@ -107,7 +84,7 @@ theorem S11_exists_x : ∃ x ∈ a.L₁, orderOf x = 3 ∧ a.y = x * (t * x * t�
   have ht' : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht
   have hu := S11_u_sq hb a
   obtain ⟨a₀, ha₀, b₁, hb₁, hy⟩ :=
-    s11_exists_mul_of_mem_sup (S11_comm_L₁t hb a) (a.J_le a.y_J)
+    y_mem_sup_of_commute (S11_comm_L₁t hb a) (a.J_le a.y_J)
   obtain ⟨b₀, hb₀, rfl⟩ := hb₁
   have hB' : (MulAut.conj t).toMonoidHom b₀ = t * b₀ * t⁻¹ := rfl
   rw [hB'] at hy

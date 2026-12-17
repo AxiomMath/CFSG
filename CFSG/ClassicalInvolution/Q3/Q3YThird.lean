@@ -126,7 +126,7 @@ theorem exists_third_of_commuting_nbr {K : Subgroup G} {z : G} (hz : IsClassical
   ·
     have hwb2 := hsqρ w hwX hw2
     have hzb2 := hsqρ z₂ hz₂X hz2sq
-    have hFe := isElemAbelian_closure_pair hwb2 hzb2 hcommw
+    have hFe := Asc77.S28B.isElemAbelian_closure_pair hwb2 hzb2 hcommw
     obtain ⟨H, hH, hHF, -⟩ := Balance.GoodData.exists_isElemAbelian_lift_map
       (classicalInvolutionOddCore ↥X) (CFSG.ComponentClassification.OddCore.odd_card ↥X)
       (Subgroup.closure ({ρ ⟨w, hwX⟩, ρ ⟨z₂, hz₂X⟩} : Set _)) hFe

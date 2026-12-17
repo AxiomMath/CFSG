@@ -96,7 +96,7 @@ theorem s16t3_normalizer_index_le_two (h : ThreeNat A L T) {J₀ : Subgroup W}
       subst n
       exact finish
         (s16t3_normIdx_of_realizes_nat hK2 (s16t3_normIdx_omminus_four hK2 hpoly) hR gL hgL)
-  · have hn5 : 5 ≤ n := s16k_five_le_of_isAlt hq hIs
+  · have hn5 : 5 ≤ n := s16h_five_le_of_isAlt hq hIs
     obtain ⟨π, hR⟩ := (show (FFModel.altDn n).Realizes L J₀ (J₀ ⊓ fixV L) from
       s16t3_sumOfNat_one hsum)
     have hgL : ∀ (γ : ↥(alternatingGroup (Fin n))) (u : ↥J₀),

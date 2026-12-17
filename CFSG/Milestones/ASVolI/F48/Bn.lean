@@ -143,15 +143,6 @@ theorem burnsideF48_w₀_not_mem_five' {X : Type*} [Group X] {n : ℕ} (D : Rank
     exact key)
 
 open CFSG.GH74.BNPair CFSG.Quasithin.H13.F431.BN in
-theorem burnsideF48_bn_mi_not_mem {X : Type*} [Group X] {n : ℕ} (D : RankTwoSystem X n)
-    (i : Bool) : mi D i ∉ P D (!i) := by
-  intro h
-  have hB : mi D i ∈ D.B := D.rank2.pgen_inter i (mi_mem_P D i) h
-  have h1 : dc D.B D.N (gen D.w₁ D.w₂ i) = dc D.B D.N 1 :=
-    dc_eq_of_mem (mi_mem_dc D i) (mem_dc_one.2 hB)
-  exact D.rank2.tits.gen_ne_one (D.rank2.gen_mem i) (D.rank2.tits.dc_injective h1)
-
-open CFSG.GH74.BNPair CFSG.Quasithin.H13.F431.BN in
 theorem burnsideF48_bn_cartan_data {X : Type*} [Group X] {n : ℕ} (D : RankTwoSystem X n)
     (hn : 6 ≤ n) {h : X} (hh : h ∈ D.B ⊓ D.N) (b : Bool) :
     ∃ m w : X, m ∈ P D b ∧ m ∉ P D (!b) ∧ h ∈ P D b ∧ h ∈ P D (!b) ∧
@@ -163,7 +154,7 @@ theorem burnsideF48_bn_cartan_data {X : Type*} [Group X] {n : ℕ} (D : RankTwoS
   refine ⟨(mi D b)⁻¹, ((D.lift D.w₀ : D.N) : X), (P D b).inv_mem (mi_mem_P D b), ?_,
     B_le_P D b hh.1, B_le_P D (!b) hh.1, ?_, ?_, ?_⟩
   · intro hm
-    exact burnsideF48_bn_mi_not_mem D b (by simpa using (P D (!b)).inv_mem hm)
+    exact Quasithin.H13.F431.BN.mi_not_mem_P_not D b (by simpa using (P D (!b)).inv_mem hm)
   · rw [inv_inv]
     exact B_le_P D (!b) (burnsideF48_bn_conj_mem_B D hmiN hh)
   · have := burnsideF48_bn_conj_mem_B D (D.N.inv_mem hwN) hh

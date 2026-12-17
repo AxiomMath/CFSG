@@ -4,6 +4,7 @@ public import Certificates.Kernel.Fi23M.Data
 public import Certificates.Data.CFSGNative.Fi23.Data
 public import CFSG.Certificates.Kernel.Spor.F3LaneSepSound
 public import CFSG.Certificates.Kernel.Spor.F3R
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -62,7 +63,7 @@ theorem sprR_testBit {e : Nat} (he : 1 ≤ e) {r : Nat} (hr : r < 2 ^ (e + 1)) (
       have e1 : (e + 1) * a = e * a + a := by ring
       have h' : a < e + 1 := by omega
       have hA : (spreadE e (e + 1) * (r &&& mk e)).testBit ((e + 1) * a) = r.testBit a := by
-        rw [e1, testBit_spread he hy a h a _ hS, spreadE_testBit he, Nat.testBit_and, mk_eq,
+        rw [e1, CFSG.testBit_spread he hy a h a _ hS, spreadE_testBit he, Nat.testBit_and, mk_eq,
           Nat.testBit_two_pow_sub_one]
         simp [h, h', Nat.mul_div_cancel_left _ he]
       have h4 : a ≤ e := h.le
@@ -70,7 +71,7 @@ theorem sprR_testBit {e : Nat} (he : 1 ≤ e) {r : Nat} (hr : r < 2 ^ (e + 1)) (
     · rw [h]
       have e1 : (e + 1) * e = e * (e + 1) + 0 := by ring
       have hB : (spreadE e (e + 1) * (r &&& mk e)).testBit ((e + 1) * e) = false := by
-        rw [e1, testBit_spread he hy 0 (by omega) (e + 1) _ hS, spreadE_testBit he]
+        rw [e1, CFSG.testBit_spread he hy 0 (by omega) (e + 1) _ hS, spreadE_testBit he]
         simp [Nat.mul_div_cancel_left _ he]
       simp [hB]
     · have h1 : (e + 1) * e ≤ (e + 1) * a := Nat.mul_le_mul_left _ (by omega)

@@ -18,17 +18,13 @@ theorem three_dvd_two_pow_add_one_or_sub_one (n : ℕ) : 3 ∣ 2 ^ n + 1 ∨ 3 �
       rcases ih with h | h <;> rw [h] <;> omega
   omega
 
-private theorem largeEvenLabelAll_trivial (lab : LargeEvenLabel) :
-    LargeEvenLabelAll lab fun _ _ _ _ => True := fun _ h =>
-  largeEvenRawDatum_mono (fun _ _ _ _ hq => ⟨hq, trivial⟩) h
-
 theorem ggTwE6OfOutsideAt_twE6 {lab : LargeEvenLabel} (htag : lab.tag = .twE6)
     (h3 : 3 ∣ 2 ^ lab.n + 1) : GGTwE6OfOutsideAt lab :=
-  (largeEvenLabelAll_trivial lab).mono fun _ _ _ _ _ => by intros; exact Or.inl ⟨htag, h3⟩
+  (largeEvenLabelAll_true lab).mono fun _ _ _ _ _ => by intros; exact Or.inl ⟨htag, h3⟩
 
 theorem ggTwE6A5LAt_twE6 {lab : LargeEvenLabel} (htag : lab.tag = .twE6)
     (h3 : 3 ∣ 2 ^ lab.n + 1) : GGTwE6A5LAt lab :=
-  (largeEvenLabelAll_trivial lab).mono fun _ _ _ _ _ => by
+  (largeEvenLabelAll_true lab).mono fun _ _ _ _ _ => by
     intros; exact Or.inr (Or.inl ⟨htag, h3⟩)
 
 end CFSG.StandardType.SCFourCover

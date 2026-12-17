@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.W19EightMod
 public import CFSG.LocalAnalysis.WeakClosure81.W19EightAbs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -11,34 +12,6 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.SignalizerFunctorTheorem.Quadratic
 open scoped Pointwise commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem normalizer_le_normalizer_centralizer {D : Type} [Group D] {S : Subgroup D} :
-    Subgroup.normalizer (S : Set D) ≤
-      Subgroup.normalizer ((Subgroup.centralizer (S : Set D) : Subgroup D) : Set D) := by
-  intro t ht
-  rw [Subgroup.mem_normalizer_iff] at ht ⊢
-  intro c
-  constructor
-  · intro hc
-    rw [Subgroup.mem_centralizer_iff] at hc ⊢
-    intro s hs
-    have hts : t⁻¹ * s * t ∈ S := by
-      refine (ht (t⁻¹ * s * t)).2 ?_
-      have : t * (t⁻¹ * s * t) * t⁻¹ = s := by group
-      rwa [this]
-    have key := hc (t⁻¹ * s * t) hts
-    calc s * (t * c * t⁻¹) = t * ((t⁻¹ * s * t) * c) * t⁻¹ := by group
-      _ = t * (c * (t⁻¹ * s * t)) * t⁻¹ := by rw [key]
-      _ = (t * c * t⁻¹) * s := by group
-  · intro hc
-    rw [Subgroup.mem_centralizer_iff] at hc ⊢
-    intro s hs
-    have hts : t * s * t⁻¹ ∈ S := (ht s).1 hs
-    have key := hc (t * s * t⁻¹) hts
-    calc s * c = t⁻¹ * (t * s * t⁻¹) * (t * c * t⁻¹) * t := by group
-      _ = t⁻¹ * ((t * s * t⁻¹) * (t * c * t⁻¹)) * t := by group
-      _ = t⁻¹ * ((t * c * t⁻¹) * (t * s * t⁻¹)) * t := by rw [key]
-      _ = c * s := by group
 
 namespace ModData
 
@@ -146,7 +119,7 @@ theorem img_inf_centralizer_eq_bot {X T : Subgroup G} (hFE : F < E) (hTH : T ≤
     · refine (le_inf Subgroup.le_normalizer ?_).trans
         (Subgroup.inf_normalizer_le_normalizer_inf (H := M.img T) (K := C))
       exact (Subgroup.map_le_range M.ρ (T.subgroupOf H)).trans
-        (hn.trans normalizer_le_normalizer_centralizer)
+        (hn.trans normalizer_le_normalizer_centralizer_self)
   exact eq_bot_of_normal_isPGroup_irreducible (K := M.ρ.range) hirr
     (inf_le_left.trans (Subgroup.map_le_range M.ρ (T.subgroupOf H))) hnorm hN
 

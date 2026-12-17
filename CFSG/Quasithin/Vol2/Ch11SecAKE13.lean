@@ -21,13 +21,13 @@ public import CFSG.Quasithin.Vol2.Ch11StatementsB
 public import CFSG.Quasithin.Vol2.Ch11StatementsC
 public import CFSG.RankThree.GroupTheory.SteinbergBYSectionNineResidual
 public import CFSG.RankThree.LocalRank.SelectorCases
-public import CFSG.RankThree.PartOne.KD4T.Certs
 public import CFSG.RankThree.PartOne.KF.G2Sylow
 public import CFSG.RankThree.PartOne.KLC.Assembly
 public import CFSG.RankThree.PartOne.S11c.Sec66Exc
 public import CFSG.RankThree.PartOne.S9.Sylow.ExclusionBasic
 public import CFSG.RankThree.Theta.ThreeComponentOrbitCover
 public import CFSG.Sporadic.Schreier.J4SNoCompCover
+import CFSG.Shared.LocalAnalysis.SectionRank.CentralLift
 
 public section
 
@@ -89,7 +89,7 @@ theorem two_le_pRank_reeFixed (hK : Nat.card K = ReeTag.F4.prime ^ (2 * a + 1)) 
   set T₀ := reeTorusHom a hK fi_zero_mem_longSet
   set T₁ := reeTorusHom a hK fi_one_mem_longSet
   have hch := simpleChar_reeTorusHom hK
-  refine CFSG.QuasithinUnique.Lin2.OddRank.two_le_pRank_of_gens (x := T₀ ζ) (y := T₁ ζ) ?_ ?_ ?_
+  refine SectionRank.two_le_pRank_top_of_commute (x := T₀ ζ) (y := T₁ ζ) ?_ ?_ ?_
     ?_ ?_
   · rw [← map_pow, hζp, map_one]
   · rw [← map_pow, hζp, map_one]

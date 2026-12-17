@@ -67,7 +67,7 @@ theorem exists_pair_frame {p f : ℕ} [Finite K] (hp : p.Prime) (hp2 : p ≠ 2) 
   have htr := trace_eq_zero_of_anticomm h2 x y hy2 hxy
   obtain ⟨P₀, hP₀, hxP⟩ := GenLocU4ExtFrame.exists_frame hp hp2 hK x hxU hx2 htr
   have : Fact p.Prime := ⟨hp⟩
-  have : CharP K p := GenLocDiagU.charP_of_card hp hK
+  have : CharP K p := AGLEmbedding.UnitaryModel.charP_of_card hp hK
   have h := GenLocDiagU.unitaryFieldData_of_card hp hK
   have hq0 : p ^ f ≠ 0 := pow_ne_zero _ hp.ne_zero
   have hinv : ((P₀⁻¹ : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K) =

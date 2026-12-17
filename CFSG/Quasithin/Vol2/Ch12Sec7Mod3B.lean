@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Vol2.Ch12Sec7Mod3A
 import all CFSG.Quasithin.Vol2.Ch12Sec7ModData
 import all CFSG.Quasithin.Vol2.Ch12Sec7ModData2
 public import CFSG.Quasithin.Vol2.Ch12Sec7ModL
+import CFSG.Mathlib.Data.Nat.PadicValNat
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -44,12 +46,6 @@ theorem card_le_of_codes {W : Type} [CommGroup W] (C : Coding W) {A : Subgroup (
   rw [Nat.card_congr e2, Nat.card_eq_finsetCard, List.toFinset_card_of_nodup hl] at hle
   exact hle
 
-theorem padicValNat_lt_two {n : ℕ} (h0 : n ≠ 0) (h2 : n ≤ 2) : padicValNat 2 n < 2 := by
-  interval_cases n
-  · exact absurd rfl h0
-  · rw [Nat.padicValNat_def]; norm_num
-  · rw [Nat.padicValNat_def]; norm_num
-
 variable {G : Type} [Group G] [Finite G] {T L V : Subgroup G} [IsMulCommutative ↥V]
 
 omit [IsMulCommutative ↥V] in
@@ -68,7 +64,7 @@ theorem autOn_T_inf_L (h1222 : Stmt12_2_2) (h : Hyp1271 G T L V) :
     (isPGroup_autOn_T h1222 h).to_le inf_le_left
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 hpK
   have hd : Nat.card ↥(autOn T V ⊓ autOn L V) ∣ 1080 := by
-    rw [← card_autOn_L h.hatA6 (L_le_normalizer h)]
+    rw [← card_autOn_L h.hatA6 (L5.le_normalizer_V h)]
     exact Subgroup.card_dvd_of_le inf_le_right
   have h8 : Nat.card ↥(autOn (T ⊓ L) V) = 8 := card_autOn_inf h
   have hd8 : 8 ∣ Nat.card ↥(autOn T V ⊓ autOn L V) := h8 ▸ Subgroup.card_dvd_of_le hle
@@ -100,7 +96,7 @@ theorem mQuot_inf_L_lt
       norm_num
     · have hc := card_MVbar_of_ne h hC hne
       have e := Subgroup.relIndex_mul_card (autOn L V) h.hyp.MVbar
-      rw [inf_eq_left.2 hLM, card_autOn_L h.hatA6 (L_le_normalizer h), hc] at e
+      rw [inf_eq_left.2 hLM, card_autOn_L h.hatA6 (L5.le_normalizer_V h), hc] at e
       omega
   have h0 : (autOn L V).relIndex h.hyp.MVbar ≠ 0 := E3.relIndex_ne_zero' _ _
   rw [Subgroup.inf_relIndex_left]
@@ -208,7 +204,7 @@ theorem eq_R2_of_mem_aSet
     have hfix := hAc _ hB hm
     obtain ⟨c, hc, hcx, hcp⟩ := r1_bad _ (hAr1 x hxA) hcx1
     have hv : C.dc c ∈ fixV (Subgroup.zpowers x) := by
-      rw [mem_fixV_zpowers]
+      rw [Vol2.Ch10.SecB.KL7.mem_fixV_zp]
       apply C.cd_injective
       rw [C.cd_apply, C.cd_dc c hc]
       exact hcx
@@ -271,7 +267,7 @@ theorem aParam_MVbar
   have hR2 := R2_mem_aSet h1222 h
   have hTM : autOn T V ≤ h.hyp.MVbar := A4.autOn_mono (T_le_MV h1222 h)
   have hR2M : autOn (R2 T L V) V ∈ E3.aSet 2 h.hyp.MVbar := E3.aSet_mono hTM hR2
-  have hev := E3.even_card_of_isPGroup hR2M.1 (E3.isPGroup_of_isElemAbelian2 hR2M.2.2.1)
+  have hev := E3.even_card_of_isPGroup hR2M.1 (IsElemAbelian2.isPGroup hR2M.2.2.1)
     hR2M.2.1
   have h4 : Nat.card ↥(autOn (R2 T L V) V) = 4 := (lemma12_7_2_four h1222 h).2.2.1
   simp only [E3.aParam, hev, ↓reduceIte]
@@ -282,11 +278,11 @@ theorem aParam_MVbar
     push Not at hk2
     have hA3 : A ∈ E3.aSet 3 h.hyp.MVbar := E3.aSet_anti (by omega) _ hA
     obtain ⟨m, -, hm⟩ := exists_conj_le hTM (isPGroup_autOn_T h1222 h) (odd_index_T h1222 h)
-      hA3.1 (E3.isPGroup_of_isElemAbelian2 hA3.2.2.1)
+      hA3.1 (IsElemAbelian2.isPGroup hA3.2.2.1)
     have hA' : A.map (MulAut.congr m).toMonoidHom ∈ E3.aSet 3 (autOn T V) := by
       refine aSet_map_congr hA3 m ?_
       rintro _ ⟨a, ha, rfl⟩
-      rw [MulEquiv.coe_toMonoidHom, congr_eq]
+      rw [MulEquiv.coe_toMonoidHom, congr_eq_conj]
       exact hm a ha
     have heq := eq_R2_of_mem_aSet h1222 h (E3.aSet_anti (by norm_num) _ hA')
     have h3 := E3.le_mQuot_bot_of_mem_aSet hA'

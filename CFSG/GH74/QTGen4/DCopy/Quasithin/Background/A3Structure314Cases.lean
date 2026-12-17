@@ -56,7 +56,7 @@ theorem case8_F4 (hF : A314Facts_F4) (c : Ctx T B L) (h : A312C8 B L) : A314Stat
   rcases h with ⟨p, hp, hp3, hBp, hLp⟩ | ⟨hB5, p, hp, hLp, h5, h8⟩
   · obtain ⟨hs, hna, hcard⟩ := hF.model.2.2 p hp hp3 ↥B hBp
     have hB5 : IsAlt 5 ↥B := isAlt_of_simple hs hna c.hA
-    have hp5 : p = 5 := p_eq_five_of_div hp hp3 (by rw [← hcard]; exact card_isAlt_five hB5)
+    have hp5 : p = 5 := p_eq_five_of_div hp hp3 (by rw [← hcard]; exact H13.L32A.C.card_of_isAlt_five hB5)
     subst hp5
     unfold A314Statement
     exact Or.inr (Or.inr (Or.inl ⟨hB5, Or.inl hLp⟩))

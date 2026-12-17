@@ -110,10 +110,6 @@ theorem invTabT_get (E : Array (Array ℕ)) (idx : Std.HashMap (Array ℕ) ℕ) 
   · rw [getElem!_neg _ a (by omega), ite_eq_right ha]
     rfl
 
-theorem unpack_lt {p : ℕ} (hp : PP n w p) {x : ℕ} (hx : x < n) : (unpack n w p)[x]! < n := by
-  rw [unpack_getElem!, ite_eq_left hx]
-  exact hp.2.1 x hx
-
 theorem compA_assoc {t u v : Array ℕ} (_ht : t.size = n) (hv : ∀ x < n, v[x]! < n) :
     compA n t (compA n u v) = compA n (compA n t u) v := by
   apply Array.ext
@@ -130,7 +126,7 @@ theorem pcomp_assoc {p q r : ℕ} (hp : PP n w p) (hq : PP n w q) (hr : PP n w r
       pcomp n w (mask w) (pcomp n w (mask w) p q) r := by
   apply unpack_inj (hp.mul (hq.mul hr)) ((hp.mul hq).mul hr)
   rw [← compA_PP hp (hq.mul hr), ← compA_PP hq hr, ← compA_PP (hp.mul hq) hr, ← compA_PP hp hq]
-  exact compA_assoc (by simp [unpack]) (fun x hx => unpack_lt hr hx)
+  exact compA_assoc (by simp [unpack]) (fun x hx => B0SuzK.PP_get_lt hr hx)
 
 theorem pcomp_id {p : ℕ} (hsz : szOK n w = true) (hp : PP n w p) :
     pcomp n w (mask w) p (pidn n w) = p := by
@@ -151,7 +147,7 @@ theorem mtK_parts {MT : ℕ → ℕ → ℕ} (h : mtK MT W Pa La ng = true) :
   unfold mtK at h
   intro a ha
   have h1 := MatL.allN_iff.1 h a ha
-  rw [MatL.bAnd_eq, Bool.and_eq_true] at h1
+  rw [C690.gcBA, Bool.and_eq_true] at h1
   refine ⟨Nat.eq_of_beq_eq_true h1.1, fun b hb0 hb => ?_⟩
   obtain ⟨b', rfl⟩ : ∃ b', b = b' + 1 := ⟨b - 1, by omega⟩
   exact Nat.eq_of_beq_eq_true (MatL.allN_iff.1 h1.2 b' (by omega))

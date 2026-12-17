@@ -34,18 +34,6 @@ theorem uc22s2112r34_exists_sylow_mem_funSet {X : Type} [Group X] [Finite X]
   rw [hinf]
   exact ⟨hK, hQS⟩
 
-private theorem uc22s2112r34_g2fun_centralizer_map {A X : Type} [Group A] [Group X]
-    (ψ : A ≃* X) (s : Set A) :
-    centralizer (ψ '' s) = (centralizer s).map ψ.toMonoidHom := by
-  refine le_antisymm ?_ (Subgroup.map_centralizer_le_centralizer_image s ψ.toMonoidHom)
-  intro x hx
-  rw [Subgroup.mem_map]
-  refine ⟨ψ.symm x, ?_, ψ.apply_symm_apply x⟩
-  rw [Subgroup.mem_centralizer_iff] at hx ⊢
-  intro a ha
-  exact ψ.injective (by
-    simpa only [map_mul, ψ.apply_symm_apply] using hx (ψ a) (Set.mem_image_of_mem ψ ha))
-
 theorem uc22s2112r34_centralizer_commutator_centralizer_map {A X : Type} [Group A] [Group X]
     (ψ : A ≃* X) (y : A) :
     centralizer ((⁅centralizer ({ψ y} : Set X), centralizer ({ψ y} : Set X)⁆ : Subgroup X) :

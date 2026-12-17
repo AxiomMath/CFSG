@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Background.G64RealizeSec
 public import CFSG.Quasithin.Background.G64C512Ext
 public import CFSG.Quasithin.Background.B4ModelsAction
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -16,29 +19,6 @@ theorem permModel_faithful {n : ℕ} (hn : 5 ≤ n) {Z' : Subgroup (G6.PermMod n
     (hZ' : Z' ≤ Subgroup.zpowers (G6.allOnes n) ⊓ G6.coreMod n) : (permModel n Z').Faithful := by
   intro (σ : Perm (Fin n)) hσ
   exact symDn_faithful hn σ fun m hm => hZ' (hσ m hm)
-
-theorem altDn_faithful {n : ℕ} (hn : 5 ≤ n) : (FFModel.altDn n).Faithful := by
-  intro (σ : ↥(alternatingGroup (Fin n))) hσ
-  have := symDn_faithful hn (σ : Perm (Fin n)) fun m hm => hσ m hm
-  exact Subtype.ext this
-
-theorem a7Four_faithful
-    (α : ↥(alternatingGroup (Fin 8)) ≃* Matrix.GeneralLinearGroup (Fin 4) (ZMod 2)) :
-    (FFModel.a7Four α).Faithful := by
-  intro (σ : ↥(alternatingGroup (Fin 7))) hσ
-  have hmat : α (altLift7 σ) = 1 := by
-    apply Units.ext
-    refine Matrix.ext_of_mulVec_single fun j => ?_
-    have h3 := Subgroup.mem_bot.mp (hσ (Multiplicative.ofAdd (Pi.single j 1)) trivial)
-    have h3' : a7Act α σ (Multiplicative.ofAdd (Pi.single j 1)) =
-        Multiplicative.ofAdd (Pi.single j 1) := mul_inv_eq_one.1 h3
-    rw [Units.val_one, Matrix.one_mulVec]
-    exact congrArg Multiplicative.toAdd h3'
-  have h1 : altLift7 σ = 1 := α.injective (by rw [hmat, map_one])
-  have h2 : (Perm.viaEmbeddingHom (Fin.castSuccEmb : Fin 7 ↪ Fin 8)) (σ : Perm (Fin 7)) = 1 := by
-    have := congrArg Subtype.val h1
-    exact this
-  exact Subtype.ext (Perm.viaEmbeddingHom_injective _ (h2.trans (map_one _).symm))
 
 theorem permModel_isActionModel {n : ℕ} {Z' : Subgroup (G6.PermMod n)}
     (hZ'c : Z' ≤ G6.coreMod n) (hZ'i : ∀ σ : Perm (Fin n), ∀ m ∈ Z', G6.permAct n σ m ∈ Z') :
@@ -62,24 +42,6 @@ theorem realizesVia_modAct {D : FFModel} (hD : D.IsActionModel) :
     show hD.modAct γ (u : D.Mod) = QuotientGroup.mk ⟨D.act γ (m : D.Amb), hm⟩
     rw [hu', FFModel.IsActionModel.modAct_apply, FFModel.IsActionModel.modEnd_mk]
     rfl
-
-theorem modAct_injective {D : FFModel} (hD : D.IsActionModel) (hf : D.Faithful) :
-    Function.Injective hD.modAct := by
-  rw [injective_iff_map_eq_one]
-  intro γ hγ
-  apply hf
-  intro m hm
-  have h1 := congrArg (fun f : MulAut D.Mod => f (QuotientGroup.mk ⟨m, hm⟩)) hγ
-  simp only [MulAut.one_apply] at h1
-  rw [FFModel.IsActionModel.modAct_apply, FFModel.IsActionModel.modEnd_mk] at h1
-  have h2 := QuotientGroup.eq.mp h1
-  have h3 : (⟨D.act γ m, hD.sec_inv γ m hm⟩ : ↥D.sec)⁻¹ * ⟨m, hm⟩ ∈
-      D.ker.subgroupOf D.sec := h2
-  rw [Subgroup.mem_subgroupOf] at h3
-  have h4 := D.ker.inv_mem h3
-  simp only [Subgroup.coe_mul, Subgroup.coe_inv, mul_inv_rev, inv_inv] at h4
-  rw [mul_comm]
-  exact h4
 
 theorem isSwap_of_section (hV2 : ∀ v : V, v ^ 2 = 1) {n : ℕ} (hn : 5 ≤ n)
     {Z' : Subgroup (G6.PermMod n)} (hZ' : Z' ≤ Subgroup.zpowers (G6.allOnes n) ⊓ G6.coreMod n)
@@ -134,14 +96,14 @@ theorem isSwap_of_section (hV2 : ∀ v : V, v ^ 2 = 1) {n : ℕ} (hn : 5 ≤ n)
     rw [← hβc u]
     obtain ⟨z, hz, x, hx, hzx⟩ := Subgroup.mem_sup.1 (hw u u.2)
     obtain ⟨z₁, hz₁, x₁, hx₁, hzx₁⟩ := Subgroup.mem_sup.1 (hw u₁ hu₁)
-    rcases eq_one_or_eq_of_mem_zpowers' (hV2 w) hx with hx' | hx'
+    rcases mem_zpowers_of_sq (hV2 w) hx with hx' | hx'
     · left
       rw [hβk]
       show ((π σ : ↥H) : MulAut V) u * (u : V)⁻¹ ∈ Z
       rw [← hzx, hx', mul_one]
       exact hz
     · right
-      rcases eq_one_or_eq_of_mem_zpowers' (hV2 w) hx₁ with hx₁' | hx₁'
+      rcases mem_zpowers_of_sq (hV2 w) hx₁ with hx₁' | hx₁'
       · exfalso
         apply hmv
         rw [← hzx₁, hx₁', mul_one]
@@ -161,9 +123,9 @@ theorem isSwap_of_section (hV2 : ∀ v : V, v ^ 2 = 1) {n : ℕ} (hn : 5 ≤ n)
   have hσρ : ∀ k : ℤ, ρ σ ^ k = 1 ∨ ρ σ ^ k = ρ σ := by
     intro k
     have h2 : ρ σ ^ 2 = 1 := by rw [← map_pow, hσ2, map_one]
-    exact eq_one_or_eq_of_mem_zpowers' h2 (Subgroup.zpow_mem_zpowers _ k)
+    exact mem_zpowers_of_sq h2 (Subgroup.zpow_mem_zpowers _ k)
   have hle : commV (Subgroup.zpowers (ρ σ)) ≤ Subgroup.zpowers y₀ := by
-    rw [G6.commV_le_iff]
+    rw [FixVLat.commV_le_iff]
     intro x hx q
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
     obtain ⟨u, rfl⟩ := hβs q
@@ -176,7 +138,7 @@ theorem isSwap_of_section (hV2 : ∀ v : V, v ^ 2 = 1) {n : ℕ} (hn : 5 ≤ n)
     rw [Subgroup.zpowers_le]
     have h1 : y₀ = ρ σ (β ⟨u₁, hu₁⟩) * (β ⟨u₁, hu₁⟩)⁻¹ := hβc ⟨u₁, hu₁⟩
     rw [h1]
-    exact G6.mem_commV_of_mem (Subgroup.mem_zpowers _) _
+    exact AGLEmbeddingD2.GN.mem_commV_gen' (Subgroup.mem_zpowers _) _
   have hcard : Nat.card (commV (Subgroup.zpowers (ρ σ))) = 2 := by
     rw [le_antisymm hle hge, Nat.card_zpowers]
     exact orderOf_eq_prime hy₀2 hy₀1
@@ -229,11 +191,11 @@ theorem card_commV_le_of_swap [Finite V] {n : ℕ} {H : Subgroup (MulAut V)}
     exact hcl h1
   have hle : commV H ≤ ⨆ i ∈ (Finset.univ : Finset (Fin n)),
       commV (Subgroup.zpowers (g i)) := by
-    refine (G6.commV_mono hH).trans (G6.commV_closure_le ?_)
+    refine (H13.Mat.commV_mono_mat hH).trans (FixVLat.commV_closure_le ?_)
     rintro _ ⟨i, rfl⟩ v
     exact (le_iSup₂ (f := fun i (_ : i ∈ (Finset.univ : Finset (Fin n))) =>
       commV (Subgroup.zpowers (g i))) i (Finset.mem_univ i))
-      (G6.mem_commV_of_mem (Subgroup.mem_zpowers _) v)
+      (AGLEmbeddingD2.GN.mem_commV_gen' (Subgroup.mem_zpowers _) v)
   calc Nat.card (commV H)
       ≤ Nat.card ↥(⨆ i ∈ (Finset.univ : Finset (Fin n)), commV (Subgroup.zpowers (g i))) :=
         Subgroup.card_le_of_le hle

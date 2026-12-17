@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Vol2.KGFactC31Hex
 public import CFSG.Quasithin.Vol2.KGFactC31J4Gen
 public import CFSG.Adapters.LieModelSmallOrders
 public import CFSG.LocalAnalysis.SectionRank.QTK.Insp443.KConfig
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -12,48 +15,6 @@ namespace CFSG.SectionRank.QTK.Insp443
 open Subgroup CFSG.Open CFSG.Quasithin CFSG.Quasithin.KGC31 CFSG.Blueprint CFSG.QuasithinUnique
   CFSG.Quasithin.H13.Ch4.E443
 open scoped IsMulCommutative
-
-theorem isQuasisimple_of_simple_nonab {X : Type*} [Group X] [IsSimpleGroup X]
-    (hnc : ∃ a b : X, a * b ≠ b * a) : CFSG.IsQuasisimple X := by
-  obtain ⟨a, b, hab⟩ := hnc
-  have hZ : Subgroup.center X = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center X) with h | h
-    · exact h
-    · exfalso
-      apply hab
-      exact (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b) a)
-  have hcomm : commutator X = ⊤ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator X) with h | h
-    · exfalso
-      apply hab
-      have h' : ⁅(⊤ : Subgroup X), (⊤ : Subgroup X)⁆ = ⊥ := by
-        rw [← _root_.commutator_def]; exact h
-      rw [Subgroup.commutator_eq_bot_iff_le_centralizer] at h'
-      exact (Subgroup.mem_centralizer_iff.mp (h' (Subgroup.mem_top b)) a (Subgroup.mem_top a))
-    · exact h
-  let e : X ⧸ Subgroup.center X ≃* X :=
-    (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
-  refine ⟨⟨hcomm⟩, MulEquiv.isSimpleGroup e, e.symm a, e.symm b, fun h => hab ?_⟩
-  have := congrArg e h
-  simpa using this
-
-theorem alt6_nonab : ∃ a b : ↥(alternatingGroup (Fin 6)), a * b ≠ b * a := by
-  have h1 : (Equiv.swap (0 : Fin 6) 1 * Equiv.swap 1 2) ∈ alternatingGroup (Fin 6) := by
-    rw [Equiv.Perm.mem_alternatingGroup, Equiv.Perm.sign_mul, Equiv.Perm.sign_swap (by decide),
-      Equiv.Perm.sign_swap (by decide)]
-    rfl
-  have h2 : (Equiv.swap (1 : Fin 6) 2 * Equiv.swap 2 3) ∈ alternatingGroup (Fin 6) := by
-    rw [Equiv.Perm.mem_alternatingGroup, Equiv.Perm.sign_mul, Equiv.Perm.sign_swap (by decide),
-      Equiv.Perm.sign_swap (by decide)]
-    rfl
-  have h3 : (Equiv.swap (0 : Fin 6) 1 * Equiv.swap 1 2) * (Equiv.swap 1 2 * Equiv.swap 2 3) ≠
-      (Equiv.swap 1 2 * Equiv.swap 2 3) * (Equiv.swap (0 : Fin 6) 1 * Equiv.swap 1 2) := by
-    decide
-  exact ⟨⟨_, h1⟩, ⟨_, h2⟩, fun h => h3 (congrArg Subtype.val h)⟩
-
-theorem card_alt6 : Nat.card ↥(alternatingGroup (Fin 6)) = 360 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-  rfl
 
 theorem isFFModule_autOn_of_involution {G : Type} [Group G] [Finite G] {V : Subgroup G}
     [IsMulCommutative ↥V] {a : G} (ha : a ∈ Subgroup.normalizer (V : Set G)) (ha2 : a * a = 1)
@@ -134,7 +95,7 @@ theorem KConfig.conclK_of_a6 {G : Type} [Group G] [Finite G] {L V MK : Subgroup 
     exact hker _
   have hperf : ⁅φ.range, φ.range⁆ = φ.range := by
     rw [MonoidHom.range_eq_map, ← Subgroup.map_commutator, ← _root_.commutator_def,
-      commutator_eq_top_of_perfect h.perfect]
+      commutator_top_of_perfect h.perfect]
   have hnorm : φ.range.Normal := by
     refine ⟨fun x hx σ => ?_⟩
     obtain ⟨l, rfl⟩ := hx
@@ -193,13 +154,13 @@ theorem KConfig.conclK_of_a6 {G : Type} [Group G] [Finite G] {L V MK : Subgroup 
       ((QuotientGroup.quotientKerEquivRange φ).trans (MulEquiv.subgroupCongr hrange))
   have : IsSimpleGroup (↥L ⧸ CFSG.pCore 2 ↥L) := MulEquiv.isSimpleGroup eQ
   have hnc : ∃ x y : ↥L ⧸ CFSG.pCore 2 ↥L, x * y ≠ y * x := by
-    obtain ⟨x, y, hxy⟩ := alt6_nonab
+    obtain ⟨x, y, hxy⟩ := LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian
     refine ⟨eQ.symm x, eQ.symm y, fun h' => hxy ?_⟩
     have := congrArg eQ h'
     simpa using this
-  have hq : CFSG.IsQuasisimple (↥L ⧸ CFSG.pCore 2 ↥L) := isQuasisimple_of_simple_nonab hnc
+  have hq : CFSG.IsQuasisimple (↥L ⧸ CFSG.pCore 2 ↥L) := LocalAnalysis.RankThreeTheoremC.zja_isQuasisimple_of_simple hnc
   have hcardX : Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = 360 := by
-    rw [Nat.card_congr eQ.toEquiv, card_alt6]
+    rw [Nat.card_congr eQ.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   have hZ : Subgroup.center (↥L ⧸ CFSG.pCore 2 ↥L) = ⊥ := by
     obtain ⟨x, y, hxy⟩ := hnc
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center (↥L ⧸ CFSG.pCore 2 ↥L))

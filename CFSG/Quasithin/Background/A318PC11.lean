@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.A318PC9
 public import CFSG.Quasithin.Background.A318PL3Lin
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -180,7 +182,7 @@ theorem false_of_pure_field
   have hword : orderOf w = 3 := orderOf_eq_prime hw3 hw1
   obtain ⟨u', a₀, b₀, hu'τ, ha₀, hb₀, ha3, hb3, hab, ha1, hb1, hba, hba2⟩ :=
     exists_E9_slPi hK hq hτ hτ1 (g := 1) (one_mem _)
-  have hjn : IsPGLAt e (j ^ n) (diagE (Units.mk0 τ hτ0) ^ n) := isPGLAt_pow hj n
+  have hjn : IsPGLAt e (j ^ n) (diagE (Units.mk0 τ hτ0) ^ n) := RankThree.PartTwo.Sec4.isPGLAt_pow hj n
   have hστu' : σ (u' : K) = u' := by rw [hu'τ]; exact hστ
   have hDcomm : Commute (diagE (Units.mk0 τ hτ0)) (diagTau hτ) :=
     commute_of_coe_diagonal (coe_diagE _) (coe_diagTau_eq_diagonal hτ)
@@ -189,7 +191,7 @@ theorem false_of_pure_field
     rw [coe_slAct_mul_of_field hg hjn a₀, ha₀, frobGL_scalar hστu',
       (CFSG.ClassicalGroups.UnitaryFlag.commute_scalar u' _).eq, mul_inv_cancel_right]
   · apply Subtype.ext
-    rw [coe_slAct_mul_of_field hg hjn b₀, hb₀, one_mul, inv_one, mul_one, frobGL_diagTau hτ hστ,
+    rw [coe_slAct_mul_of_field hg hjn b₀, hb₀, one_mul, inv_one, mul_one, LocalAnalysis.RankThreeTheoremC.SL3E27.frobGL_diagTau_eq hτ hστ,
       (hDcomm.pow_left n).eq, mul_inv_cancel_right]
 
 end PureField

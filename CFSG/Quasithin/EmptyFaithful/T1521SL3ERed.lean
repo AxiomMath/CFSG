@@ -10,26 +10,6 @@ namespace CFSG.Quasithin
 open CFSG.Open CFSG.QuasithinUnique CFSG.QuasithinUnique.Fin257
 open scoped commutatorElement
 
-theorem isQuasisimple_of_open1521 {Q : Type*} [Group Q] (h : CFSG.Open.IsQuasisimple Q) :
-    CFSG.IsQuasisimple Q := by
-  obtain ⟨h1, h2⟩ := h
-  refine ⟨⟨h1⟩, h2, ?_⟩
-  by_contra hc
-  push Not at hc
-  have hZ : commutator Q ≤ Subgroup.center Q := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro x _ y _
-    rw [← QuotientGroup.eq_one_iff]
-    change QuotientGroup.mk' (Subgroup.center Q) ⁅x, y⁆ = 1
-    rw [map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
-    exact hc _ _
-  rw [h1] at hZ
-  have hall : ∀ q : Q ⧸ Subgroup.center Q, q = 1 := fun q => by
-    obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective q
-    exact (QuotientGroup.eq_one_iff x).mpr (hZ (Subgroup.mem_top x))
-  obtain ⟨a, b, hab⟩ := exists_pair_ne (Q ⧸ Subgroup.center Q)
-  exact hab ((hall a).trans (hall b).symm)
-
 section Pre
 
 variable {G : Type} [Group G] {L : Subgroup G} {M : Type} [Group M] {π : ↥L →* M}

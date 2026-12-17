@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.Fi22FiveCoreStar
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.Fi22FiveGen
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.Fi22FiveMaxOrbits
 public import CFSG.Sporadic.Bridge.Fi22Surj
+import Certificates.Kernel.Sporadic.Fi22.C9554Sound
 
 public section
 
@@ -210,12 +211,6 @@ theorem stabilizer_card_le_of_orbit_ncard
   rw [hnum] at hmul
   exact Nat.le_of_mul_le_mul_left hmul (by norm_num)
 
-theorem closure_le_stabilizer {G₁ G₂ : fi22P}
-    (h₁ : Rep 3510 g1A G₁.1) (h₂ : Rep 3510 g2A G₂.1) :
-    Subgroup.closure ({G₁, G₂} : Set fi22P) ≤
-      MulAction.stabilizer fi22P (finSet 3510 s0Arr.toList) :=
-  closure_le_stab h₁ h₂
-
 theorem closure_card_eq
     {G₁ G₂ : fi22P}
     (h₁ : Rep 3510 g1A G₁.1) (h₂ : Rep 3510 g2A G₂.1) :
@@ -223,13 +218,13 @@ theorem closure_card_eq
   have hP := orbitPieces_exists h₁ h₂
   have hsum := hP.orbit_ncard_ge
   have hMle := stabilizer_card_le_of_orbit_ncard hsum
-  have hΓstab := closure_le_stabilizer h₁ h₂
+  have hΓstab := CFSG.AGLEmbedding.KFactProofs.Fi22Five.closure_le_stab h₁ h₂
   set Γ : Subgroup fi22P := Subgroup.closure ({G₁, G₂} : Set fi22P) with hΓ
   rcases closure_maximal h₁ h₂ (MulAction.stabilizer fi22P (finSet 3510 s0Arr.toList))
     hΓstab with hM | hM
   · have hupper : Nat.card Γ ≤ 1045094400 := by rw [hΓ, ← hM]; exact hMle
     have hlower : 1045094400 ≤ Nat.card Γ := by
-      have h1 := card_closure_ge h₁ h₂
+      have h1 := CertificateChecks.KernelSpor.Fi22C9554.card_ge h₁ h₂
       have h2 : Γ.map fi22P.subtype =
           Subgroup.closure ({G₁.1, G₂.1} : Set (Equiv.Perm (Fin 3510))) := by
         rw [hΓ, MonoidHom.map_closure, Set.image_pair]; rfl

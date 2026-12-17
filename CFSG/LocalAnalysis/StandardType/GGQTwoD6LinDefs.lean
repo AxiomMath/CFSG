@@ -19,7 +19,7 @@ abbrev V7 : Type := Fin 7 → ZMod 3
   !![2, -1, 0, 0, 0, 0; -1, 2, -1, 0, 0, 0; 0, -1, 2, -1, 0, 0;
      0, 0, -1, 2, -1, -1; 0, 0, 0, -1, 2, 0; 0, 0, 0, -1, 0, 2]
 
-theorem cartanD6_eq : cartanD6 = CartanMatrix.D 6 := by
+theorem cartanD6_eq : cartanD6 = (CartanMatrix.D 6).submatrix Fin.rev Fin.rev := by
   decide +kernel
 
 @[expose] def hvec (i : Fin 6) : V7 := Pi.single i.succ 1

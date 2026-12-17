@@ -3,45 +3,25 @@ module
 public import Mathlib.Data.ZMod.Basic
 import Mathlib.Data.Nat.BitIndices
 import CFSG.RepresentationTheory.SL2NatSum.ChooseTwo
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
 namespace CFSG.LocalAnalysis.WeakClosure81
 
-private lemma c2slomqmea_mul_mh (f : ℕ) :
-    (2 ^ f - 1) * (2 ^ f + 1) = 2 ^ (2 * f) - 1 := by
-  rw [mul_comm, ← Nat.mul_self_sub_mul_self_eq (2 ^ f) 1]
-  norm_num
-  rw [← pow_add, ← two_mul]
-
 private lemma c2slomqmea_lt_two_pow {f C : ℕ}
     (hCQ : C < (2 ^ f - 1) * (2 ^ f + 1)) : C < 2 ^ (2 * f) := by
-  rw [c2slomqmea_mul_mh] at hCQ
+  rw [two_pow_sub_one_mul] at hCQ
   exact hCQ.trans_le (Nat.sub_one_lt (Nat.two_pow_pos (2 * f)).ne').le
-
-private lemma c2slomqmea_m_odd {f : ℕ} (hf : 1 ≤ f) : Odd (2 ^ f - 1) := by
-  have heven : Even (2 ^ f) := Nat.even_pow.mpr ⟨even_two, by omega⟩
-  exact Nat.Even.sub_odd Nat.one_le_two_pow heven odd_one
-
-private lemma c2slomqmea_h_odd {f : ℕ} (hf : 1 ≤ f) : Odd (2 ^ f + 1) := by
-  have heven : Even (2 ^ f) := Nat.even_pow.mpr ⟨even_two, by omega⟩
-  exact heven.add_one
 
 private lemma c2slomqmea_m_coprime_pow {f : ℕ} (hf : 1 ≤ f) (r : ℕ) :
     Nat.Coprime (2 ^ f - 1) (2 ^ r) :=
-  (Nat.coprime_two_right.mpr (c2slomqmea_m_odd hf)).pow_right r
+  (Nat.coprime_two_right.mpr (odd_two_pow_sub_one' hf)).pow_right r
 
 private lemma c2slomqmea_h_coprime_pow {f : ℕ} (hf : 1 ≤ f) (r : ℕ) :
     Nat.Coprime (2 ^ f + 1) (2 ^ r) :=
-  (Nat.coprime_two_right.mpr (c2slomqmea_h_odd hf)).pow_right r
-
-private lemma c2slomqmea_m_h_coprime {f : ℕ} (hf : 1 ≤ f) :
-    Nat.Coprime (2 ^ f - 1) (2 ^ f + 1) := by
-  have h : 2 ^ f + 1 = 2 + (2 ^ f - 1) := by
-    have := Nat.two_pow_pos f
-    omega
-  rw [h, Nat.coprime_add_self_right]
-  exact Nat.coprime_two_right.mpr (c2slomqmea_m_odd hf)
+  (Nat.coprime_two_right.mpr (odd_two_pow_add_one_of_pos hf)).pow_right r
 
 private lemma c2slomqmea_bits_lt {f C : ℕ} (hC : C < 2 ^ (2 * f)) :
     ∀ u ∈ C.bitIndices, u < 2 * f := by
@@ -370,7 +350,7 @@ theorem omq_minus_not_pow_two {f κ : ℕ} (hf : 2 ≤ f) (hκ1 : 1 ≤ κ) (hκ
     rw [hC] at hdivh
     exact (c2slomqmea_h_coprime_pow (by omega : 1 ≤ f) u).dvd_of_dvd_mul_right hdivh
   have hprod : (2 ^ f - 1) * (2 ^ f + 1) ∣ 2 ^ κ - 1 :=
-    (c2slomqmea_m_h_coprime (by omega : 1 ≤ f)).mul_dvd_of_dvd_of_dvd hdm hdh
+    (uc22pwsu3_coprime_two_pow (by omega : 1 ≤ f)).mul_dvd_of_dvd_of_dvd hdm hdh
   have hKpos : 0 < 2 ^ κ - 1 := by
     have : 1 < 2 ^ κ := Nat.one_lt_two_pow (by omega)
     omega

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.HSFiveOverModel
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.HSFiveOverU35
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.HSFiveOvergroups
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.HSFiveU35
+import Certificates.Kernel.MaxD2.HSU35E.Glue
 
 public section
 
@@ -28,14 +29,14 @@ theorem hsU35Facts :
   W_mem := hsOW_mem
   W_conj := hsOW_conj_mem
   closure_W := closure_insert_hsOW
-  centralizer_T := hsOUA_inf_centralizer_T
+  centralizer_T := CertificateChecks.KernelMaxD2.HSU35E.hsU35E_cent
   simple := hsOUA_isSimpleGroup
   E9 := hsOUA_E9
 
 theorem kFactHSFiveOver_holds :
     KFactHSFiveOver := by
   have hA := overGood_hsOUA2_of hsU35Facts
-  refine kFactHSFiveOver_of_model hsOR0_le_hs100P ?_ hs100R_normalizer_maximal
+  refine kFactHSFiveOver_of_model StandardType.SporadicShape.sporKRest_hsOR0_le_hs100P ?_ hs100R_normalizer_maximal
     hs100P_normalizer_overgroups hA (overGood_hsOUB2_of hA hsOW0_mem_normalizer hsOUB2_eq_map)
   rw [card_hsOR0]
   norm_num

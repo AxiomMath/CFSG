@@ -19,13 +19,6 @@ open CFSG CFSG.Assembly CFSG.Blueprint TableB CFSG.Blueprint.Chevalley CFSG.LieT
   CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three
   CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSNotAll24
 
-private theorem ggTwE6BigD5_ringChar_eq_two_of_card_four {K : Type} [Field K] [Finite K]
-    (hK : Nat.card K = 4) : ringChar K = 2 := by
-  have : Fintype K := Fintype.ofFinite K
-  have : CharP K 2 := charP_of_card_eq_prime_pow (f := 2)
-    (by rw [← Nat.card_eq_fintype_card, hK]; norm_num)
-  exact ringChar.eq K 2
-
 private theorem ggTwE6BigD5_eq_twD_of_dict {lab : LargeEvenLabel}
     (ht : markTag lab = .POmegaMinus) (hr : markRank lab = 5) (hd : markDeg lab = 1) :
     lab = ⟨.twD, 5, 1⟩ := by
@@ -50,7 +43,7 @@ private theorem ggTwE6BigD5_eq_twD_of_dict {lab : LargeEvenLabel}
 theorem ggTwE6BigD5_holds :
     GGTwE6BigD5 := by
   intro K _ _ σ hK hσ h hh1 hh3 hdim J hJ
-  have hchar : ringChar K = 2 := ggTwE6BigD5_ringChar_eq_two_of_card_four hK
+  have hchar : ringChar K = 2 := ringChar_eq_two_of_card_four hK
   have hK3 : ringChar K ≠ 3 := by rw [hchar]; decide
   obtain ⟨D⟩ := nonempty_twE6LineLang K σ 2 hK3 hσ (by rw [hK]; norm_num) le_rfl h hh1 hh3
   have he : D.e = 1 := by

@@ -5,6 +5,7 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5SitBridge6
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A6S1514
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A6S1514Obl
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A6S1515Inputs
+import CFSG.Shared.Mathlib.Algebra.Group.End_2
 
 public section
 
@@ -94,7 +95,7 @@ theorem isSylowTwoOf_T_inf_K_F4
       S.frame.ρ ⟨x, hx⟩ ^ 4 = 1 := by
     intro x hxR hx
     obtain ⟨k, hk⟩ := hR ⟨x, hxR⟩
-    refine pow_four_of_pow_two_pow (k := k) ?_
+    refine RankThree.Native.ONTriple.perm_six_pow_four_of (n := k) ?_
     rw [← map_pow]
     have : (⟨x, hx⟩ : ↥(Subgroup.normalizer (V : Set G))) ^ 2 ^ k = 1 :=
       Subtype.ext (by simpa using congrArg Subtype.val hk)
@@ -137,7 +138,7 @@ theorem pCoreOf_LT_six_F4
   have hTm2 : IsPGroup 2 Tm := S.h13.sylow.1.to_le inf_le_left
   have hTmN : Tm ≤ Subgroup.normalizer (K : Set G) := inf_le_right
   have hsyl : IsSylowTwoOf Tm (K ⊔ Tm) := by
-    refine isSylowTwoOf_sup_of_inf hTm2 hTmN ?_
+    refine A5.S2.isSylow_sup_of_inf hTm2 hTmN ?_
     have e : Tm ⊓ K = T ⊓ K := by
       rw [hTm, inf_assoc, inf_eq_right.2 (Subgroup.le_normalizer (H := K))]
     rw [e]

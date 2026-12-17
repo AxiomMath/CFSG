@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R166TwE6Eight
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R166TwE6B7
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R166TwE6A2
 public import CFSG.Quasithin.H13.NQCatCartanL3
+import CFSG.Mathlib.Algebra.Field.Opposite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -33,11 +35,6 @@ theorem twE6QVec_zmod_smul (ζ : Ωˣ) (hζ : ζ ^ q = 1) (c : ZMod q) (v : Fin 
     simp only [Pi.smul_apply, nsmul_eq_mul, smul_eq_mul, ZMod.natCast_zmod_val]
   rw [hcv, twE6QVec_nsmul]
 
-theorem zpow_eq_zpow_val_zmod_three {u : Ωˣ} (hu : u ^ 3 = 1) (m : ℤ) :
-    u ^ ((m : ZMod 3).val) = u ^ m := by
-  rw [← zpow_natCast, ZMod.val_intCast]
-  exact (zpow_eq_zpow_emod' m hu).symm
-
 end Helpers
 
 section Certs
@@ -64,15 +61,6 @@ theorem torusElt_eq_commutator_weylElt (i : Fin Tag.E6.rank) {t : Ωˣ} (ht : t 
       weylElt Tag.E6 Ω i 1 * torusElt Tag.E6 Ω i t *
         (weylElt Tag.E6 Ω i 1)⁻¹ * (torusElt Tag.E6 Ω i t)⁻¹ from rfl, h]
   group
-
-theorem weylElt_one_sq_eq_one (i : Fin Tag.E6.rank) :
-    weylElt Tag.E6 Ω i 1 * weylElt Tag.E6 Ω i 1 = 1 := by
-  rw [weylElt_one_mul_self]
-  have h : (-1 : Ωˣ) = 1 := by
-    ext
-    rw [Units.val_neg, Units.val_one]
-    exact CharTwo.neg_eq 1
-  rw [h, torusElt_one]
 
 omit [CharP Ω 2] in
 theorem torusElt_mem_twE6C {Fr : Ω →+* Ω} {n : ℕ} (hFr : ∀ c, Fr c = c ^ (2 ^ n))
@@ -127,7 +115,7 @@ private theorem torusElt_eq_twE6QVec_cartan (i : Fin Tag.E6.rank) {ω : Ωˣ}
   have hcast : twE6Cast (q := 3) (fun j : Fin 6 => (Tag.E6.cartan i j : ZMod 3)) j
       = (Tag.E6.cartan i j : ZMod 3) := rfl
   rw [hcast]
-  exact zpow_eq_zpow_val_zmod_three hω3 (Tag.E6.cartan i j)
+  exact zeta_pow_val_intCast hω3 (Tag.E6.cartan i j)
 
 private theorem twE6B0Vec_zero_eq :
     twE6B0Vec (q := 3) 0 = fun j : Fin 6 => (Tag.E6.cartan 1 j : ZMod 3) := by

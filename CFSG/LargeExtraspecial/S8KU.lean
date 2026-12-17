@@ -76,7 +76,7 @@ theorem false (hS : SimpleCaseStmt) (h215 : Lemma215Stmt) : False := by
   have htE : t ∈ E := subset_closure (Set.mem_insert_of_mem _ t_mem_N1bar)
   have hτE : τ ∈ E := subset_closure (Set.mem_insert τ _)
   have htτE : t * τ ∈ E := mul_mem htE hτE
-  have htN := self_mem_Nbar H ht
+  have htN := S5.mem_Nbar_self H ht
   have htτ1 : t * τ ≠ 1 := fun h => B.not_mem (by
     have e : τ = t⁻¹ * (t * τ) := by group
     rw [e, h, mul_one]

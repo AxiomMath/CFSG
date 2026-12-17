@@ -14,7 +14,7 @@ theorem lemma312 : Lemma312Stmt := by
   intro G _ _ _ _ T T₁ hWC hglob hiso hS a haD hN F _ _ _ e σ hσ hind
   obtain ⟨g, t, htT, ht1, hat⟩ := haD
   have haa : a * a = 1 := by
-    have htt : t * t = 1 := elemAbelian_mul_self hWC.1 htT
+    have htt : t * t = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hWC.1 htT
     calc a * a = g⁻¹ * (t * t) * g := by rw [hat]; group
       _ = 1 := by rw [htt]; group
   obtain ⟨x₀, hx₀, hT₁⟩ := hS.conj
@@ -36,7 +36,7 @@ theorem lemma312 : Lemma312Stmt := by
     · rw [hat]
       group
   obtain ⟨hT16, hF4⟩ := D.core haD' (hglob.conj x) (hiso.conj x)
-  rw [card_conjSubgroup] at hT16
+  rw [RankThree.GF2n.Stroth80.natCard_conjSubgroup] at hT16
   exact ⟨hT16, hF4⟩
 
 end CFSG.CGT.Timmesfeld75

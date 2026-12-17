@@ -383,3 +383,108 @@ theorem rootCertificate_length (τ : Tag) : τ.rootCertificate.roots.length = τ
 end Tag
 
 end CFSG.Blueprint.Chevalley
+
+end
+
+namespace CFSG.KC.E6WK
+open CFSG.Blueprint.Chevalley
+open CFSG.Blueprint.Chevalley.RootCertificate
+
+public theorem _root_.CFSG.LieType.Chevalley.C2E6Std.length_e6Certificate : e6Certificate.roots.length = 72 := by decide
+
+end CFSG.KC.E6WK
+
+namespace CFSG.ClassicalInvolution.ModelFacts.Levi
+open CFSG.Blueprint.Chevalley
+
+public theorem e8_roots_length : (Tag.rootCertificate .E8).roots.length = 240 :=
+  Tag.rootCertificate_length .E8
+
+end CFSG.ClassicalInvolution.ModelFacts.Levi
+
+namespace CFSG.StandardType
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+
+public theorem f4_height_le_rootFinset :
+    ∀ v ∈ rootFinset Tag.F4, (∑ i, v i) ≤ 11 := by decide +kernel
+
+end CFSG.StandardType
+
+namespace CFSG.KC.E7Plane
+open CFSG.Blueprint.Chevalley
+
+public theorem _root_.CFSG.RankThree.PartOne.KE.length_e7Certificate_roots : e7Certificate.roots.length = 126 := rfl
+
+end CFSG.KC.E7Plane
+
+namespace CFSG.LieType.Steinberg.RankTwo
+open CFSG.Blueprint.Chevalley
+open scoped commutatorElement
+
+public theorem g2CommRoot_length : (Tag.rootCertificate .G2).roots.length = 12 :=
+  rfl
+
+end CFSG.LieType.Steinberg.RankTwo
+
+namespace CFSG.AGLEmbeddingD2.Tits.MsideParabolicEscape.F4Adjoint
+open CFSG.Blueprint.Chevalley
+
+public theorem certRoots_length : Tag.F4.rootCertificate.roots.length = 48 := by
+  rw [Tag.rootCertificate_length]; rfl
+
+end CFSG.AGLEmbeddingD2.Tits.MsideParabolicEscape.F4Adjoint
+
+namespace CFSG.StandardType.LangRat
+open CFSG.Blueprint.Chevalley
+
+public theorem _root_.CFSG.StandardType.ggTBJTwE6RootsAux_e6_rootCertificate_length : Tag.E6.rootCertificate.roots.length = 72 := by
+  decide +kernel
+
+end CFSG.StandardType.LangRat
+
+namespace CFSG.AGLEmbedding.E6Two
+open CFSG.Blueprint.Chevalley
+
+public theorem certRoot_neg_simple :
+    ∀ i : Fin Tag.E6.rank, e6Certificate.root (6 + 2 * i) = -Pi.single i 1 := by
+  decide
+
+end CFSG.AGLEmbedding.E6Two
+
+namespace CFSG.StandardType.GGK0LQ
+open CFSG
+open CFSG.Blueprint.Chevalley
+
+public lemma lqKindA_symm_one {τ : Tag} (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8) (j : Fin τ.rank) :
+    τ.symmetrizer j j = 1 := by
+  rcases hτ with rfl | rfl | rfl <;> simp [Tag.symmetrizer]
+
+end CFSG.StandardType.GGK0LQ
+
+namespace CFSG.KC.TcRes
+open CFSG.Blueprint.Chevalley
+
+public theorem e6_sym : ∀ i j : Fin Tag.E6.rank, Tag.E6.symmetrizedCartan i j = Tag.E6.cartan i j := by
+  intro i j
+  change ((1 : Matrix (Fin Tag.E6.rank) (Fin Tag.E6.rank) ℤ) * Tag.E6.cartan) i j = _
+  rw [one_mul]
+
+end CFSG.KC.TcRes
+
+namespace CFSG.ClassicalInvolution.Q3
+open CFSG.Blueprint.Chevalley
+
+public theorem e6_symmetrizedCartan : Tag.E6.symmetrizedCartan = Tag.E6.cartan := by
+  change Tag.E6.symmetrizer * Tag.E6.cartan = Tag.E6.cartan
+  rw [show Tag.E6.symmetrizer = 1 from rfl, one_mul]
+
+end CFSG.ClassicalInvolution.Q3
+
+namespace CFSG.Monster.B.E6.StdF4
+open CFSG.Blueprint.Chevalley
+
+public theorem certRoot_simple : ∀ i : Fin Tag.E6.rank, e6Certificate.root i = Pi.single i 1 := by
+  decide
+
+end CFSG.Monster.B.E6.StdF4

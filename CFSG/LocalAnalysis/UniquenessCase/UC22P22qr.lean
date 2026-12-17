@@ -11,22 +11,11 @@ open CFSG.Open Subgroup
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem uc22p22q_mem_ctilde {M V₀ V : Subgroup G} {c : G} :
-    c ∈ F11.CTilde M V₀ V ↔ c ∈ M ∧ c ∈ normalizer (V₀ : Set G) ∧
-      ∀ v ∈ V, c * v * c⁻¹ * v⁻¹ ∈ V₀ := by
-  simp only [F11.CTilde, Subgroup.mem_iInf, F11.CElt, Subgroup.mem_mk]
-  constructor
-  · intro h
-    exact ⟨(h 1 V.one_mem).1, (h 1 V.one_mem).2.1, fun v hv => (h v hv).2.2⟩
-  · rintro ⟨h1, h2, h3⟩ v hv
-    exact ⟨h1, h2, h3 v hv⟩
-
-omit [Finite G] in
 theorem uc22p22q_ctilde_conj_mem {M V₀ V : Subgroup G} (hV : M ≤ normalizer (V : Set G))
     (hV₀ : M ≤ normalizer (V₀ : Set G)) {m c : G} (hm : m ∈ M) (hc : c ∈ F11.CTilde M V₀ V) :
     m * c * m⁻¹ ∈ F11.CTilde M V₀ V := by
-  obtain ⟨hcM, hcN, hcv⟩ := uc22p22q_mem_ctilde.1 hc
-  refine uc22p22q_mem_ctilde.2 ⟨M.mul_mem (M.mul_mem hm hcM) (M.inv_mem hm),
+  obtain ⟨hcM, hcN, hcv⟩ := PartTwo.c23ne_mem_cTilde_iff.1 hc
+  refine PartTwo.c23ne_mem_cTilde_iff.2 ⟨M.mul_mem (M.mul_mem hm hcM) (M.inv_mem hm),
     Subgroup.mul_mem _ (Subgroup.mul_mem _ (hV₀ hm) hcN) (Subgroup.inv_mem _ (hV₀ hm)), fun v hv => ?_⟩
   have hw : m⁻¹ * v * m ∈ V := by
     have := (mem_normalizer_iff.1 (hV (M.inv_mem hm)) v).1 hv
@@ -137,12 +126,12 @@ theorem uc22p22q_pRank_sub_one_le {p : ℕ} (hp : p.Prime) {M C : Subgroup G}
   have hrel : IsElemAbelian p ρ.range := by
     rw [hrange]
     exact CFSG.SectionRank.isElemAbelian_map hE' π
-  obtain ⟨k, hk'⟩ := IsPGroup.iff_card.mp (uc22p22e_isPGroup_of_elem hrel)
+  obtain ⟨k, hk'⟩ := IsPGroup.iff_card.mp (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hrel)
   have hkle : k ≤ CFSG.Open.pRank p (⊤ : Subgroup (↥M ⧸ C.subgroupOf M)) :=
     CFSG.SectionRank.le_pRank hp.one_lt le_top hrel hk'
   have hker : Nat.card ρ.ker ≤ p := by
-    have hEC : IsElemAbelian p (E ⊓ C) := uc22p22n_isElemAbelian_of_le inf_le_left hE
-    obtain ⟨j, hj⟩ := IsPGroup.iff_card.mp (uc22p22e_isPGroup_of_elem hEC)
+    have hEC : IsElemAbelian p (E ⊓ C) := RankFourTheoremC.PPointFrobenius.ms_isElemAbelian_mono inf_le_left hE
+    obtain ⟨j, hj⟩ := IsPGroup.iff_card.mp (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hEC)
     have hj1 : j ≤ 1 := (CFSG.SectionRank.le_pRank hp.one_lt inf_le_right hEC hj).trans hC
     have hmem : ∀ e : ↥ρ.ker, (((e.1 : ↥(E.subgroupOf M)) : ↥M) : G) ∈ E ⊓ C := by
       intro e

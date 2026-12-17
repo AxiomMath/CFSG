@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.HSubTSp8
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.HSubTD4
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -37,7 +38,7 @@ theorem omega_comp_om8 (GU : GUBlockFacts) (OC : OmegaCentDecomp) (s : ↥CFSG.A
       exact hLC
     have hcompA1 := isComponentOf_of_le_factor hLC' hLA₁
     obtain ⟨E, _, hE, W, _, _, _, Hf, hsymm, hsep, hfr, ⟨eA1⟩⟩ := hunit
-    have hK1 : IsComponentOf (L.subgroupOf A₁) ⊤ := isComponentOf_top_subgroupOf hcompA1
+    have hK1 : IsComponentOf (L.subgroupOf A₁) ⊤ := RankThree.GF2n.Tim77.cor2Beta_b4_isComponentOf_top hcompA1
     have hK2 := isComponentOf_map_mulEquiv hK1 eA1
     rw [Subgroup.map_top_of_surjective _ eA1.surjective] at hK2
     have hGU := GU E hE W Hf hsymm hsep
@@ -52,22 +53,13 @@ theorem omega_comp_om8 (GU : GUBlockFacts) (OC : OmegaCentDecomp) (s : ↥CFSG.A
       let eQ : (↥L ⧸ Subgroup.center ↥L) ≃* (↥K2 ⧸ Subgroup.center ↥K2) :=
         QuotientGroup.congr (Subgroup.center ↥L) (Subgroup.center ↥K2) eLK2
           (Subgroup.map_center_eq eLK2)
-      exact catalogIs_of_mulEquiv eQ.symm hcat
+      exact I2018.catalogIs_congr' eQ.symm hcat
 
 theorem transport_conj {T S : Type} [Group T] [Group S] (e : T ≃* S) (s : T) :
     e.symm.trans ((MulAut.conj s).trans e) = MulAut.conj (e s) := by
   apply MulEquiv.ext
   intro x
   simp [MulAut.conj_apply]
-
-theorem conj_pow_apply' {T S : Type} [Group T] [Group S] (e : T ≃* S) (α : MulAut T) (n : ℕ) (x : S) :
-    ((e.symm.trans (α.trans e)) ^ n) x = e ((α ^ n) (e.symm x)) := by
-  induction n generalizing x with
-  | zero => simp
-  | succ n ih =>
-    rw [pow_succ, MulAut.mul_apply, ih, pow_succ, MulAut.mul_apply]
-    congr 1
-    simp
 
 theorem omegaPlusCompRes_of_residuals (OC : OmegaCentDecomp) (GU : GUBlockFacts) : OmegaPlusCompRes := by
   intro T _ hT α h3 h1 hs L hL
@@ -78,7 +70,7 @@ theorem omegaPlusCompRes_of_residuals (OC : OmegaCentDecomp) (GU : GUBlockFacts)
     rw [← hα]
     apply MulEquiv.ext
     intro x
-    rw [conj_pow_apply', h3, MulAut.one_apply, MulAut.one_apply, MulEquiv.apply_symm_apply]
+    rw [conj_pow_apply, h3, MulAut.one_apply, MulAut.one_apply, MulEquiv.apply_symm_apply]
   have h1' : MulAut.conj (e s) ≠ 1 := by
     intro h
     apply h1
@@ -92,13 +84,13 @@ theorem omegaPlusCompRes_of_residuals (OC : OmegaCentDecomp) (GU : GUBlockFacts)
   have hL' : IsComponentOf (L.map e.toMonoidHom)
       (Subgroup.centralizer ({e s} : Set ↥CFSG.AGLEmbedding.Om8)) := by
     have h := isComponentOf_map_mulEquiv hL0 e
-    rwa [map_centralizer_singleton e s] at h
+    rwa [t1428_map_centralizer e s] at h
   have hres := omega_comp_om8 GU OC (e s) h3' h1' hL'
   let eL : ↥L ≃* ↥(L.map e.toMonoidHom) := Subgroup.equivMapOfInjective L e.toMonoidHom e.injective
   let eQ : (↥L ⧸ Subgroup.center ↥L) ≃* (↥(L.map e.toMonoidHom) ⧸ Subgroup.center ↥(L.map e.toMonoidHom)) :=
     QuotientGroup.congr (Subgroup.center ↥L) (Subgroup.center ↥(L.map e.toMonoidHom)) eL
       (Subgroup.map_center_eq eL)
-  exact catalogIs_of_mulEquiv eQ.symm hres
+  exact I2018.catalogIs_congr' eQ.symm hres
 
 end CFSG.LocalAnalysis.GLTheoremA.HSubT
 

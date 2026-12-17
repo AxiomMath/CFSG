@@ -3,7 +3,8 @@ module
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81I.Section9.NineSevenOneFi22Cent
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.Fi22GuestRank
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434AltPerm
-public import Certificates.Certificate9462
+import Certificates.Kernel.Fi22E9.Final
+public import CFSG.LocalAnalysis.RankThreeUC.AGL81I.Section9.NineSevenOneFi22CentData
 
 public section
 
@@ -301,14 +302,11 @@ end Soundness
 
 open CFSG.Sporadic.Fi22 (J rep_alpha rep_beta actionChecks_parts)
 
-theorem cent_check : fi22CentCheck = true :=
-  Certificates.certificate9462
-
 theorem centData_J :
     ∃ X Y Qi Qj U V : J, CentData X Y Qi Qj U V :=
   centData_of_check (n := 3510) (by norm_num) rep_alpha
     CFSG.Sporadic.Bridge.Fi22.rep_alpha_inv rep_beta
-    (CFSG.Sporadic.Th.Rep.inv_of_invOK rep_beta actionChecks_parts.2.2.2.2.1) cent_check
+    (CFSG.Sporadic.Th.Rep.inv_of_invOK rep_beta actionChecks_parts.2.2.2.2.1) CertificateChecks.KernelFi22E9.cent_check
 
 end CFSG.LocalAnalysis.RankThreeUC.AGL81C.Fi22Cent
 

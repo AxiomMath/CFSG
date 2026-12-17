@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.FrattiniFoundations
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.CharacteristicQuotientActions
+import CFSG.Mathlib.GroupTheory.Frattini
 
 public section
 

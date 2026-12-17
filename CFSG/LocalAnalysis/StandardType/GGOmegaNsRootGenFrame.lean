@@ -210,7 +210,7 @@ theorem exists_planeFrame_of_selfCentralizing (hQ : (QuadraticMap.polarBilin Q).
   let rj : Fin r → ↥(orthDerived Q) := fun j => ⟨rfun j, hrfunΩ j⟩
   have hrfun_pow_apply : ∀ (j : Fin r) (n : ℕ) (x : U j),
       ((rfun j) ^ n) (x : V) = ((g j : V ≃ₗ[F] V) ^ n) (x : V) := fun j n x =>
-    pow_apply_eq_of_apply_eq (fun y hy => hU.maps_to (g j) (hgE j) j y hy)
+    CFSG.LocalAnalysis.GLTheoremA.S172C.Cent.pow_apply_eq_of_apply_eq (fun y hy => hU.maps_to (g j) (hgE j) j y hy)
       (fun y hy => hrfun_apply j ⟨y, hy⟩) n (x : V) x.2
   have hrfun_comm : ∀ (j : Fin r) (b : ↥(orthDerived Q)), b ∈ E →
       rfun j * (b : V ≃ₗ[F] V) = (b : V ≃ₗ[F] V) * rfun j := by

@@ -37,7 +37,7 @@ theorem psu_graph_card_fixed_le {K : Type} [Field K] (h : UnitaryFieldData 3 2 K
   have h2k : (2 : h.fixedField) ≠ 0 := fun h0 => by
     have h1 := congrArg h.fixedField.subtype h0
     rw [map_ofNat, map_zero] at h1
-    exact two_ne_zero_of_odd h (by norm_num) h1
+    exact GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h (by norm_num) h1
   have hroots : Nat.card (rootsOfUnity 2 h.fixedField) = 2 := by
     rw [Nat.card_eq_two_iff' (1 : rootsOfUnity 2 h.fixedField)]
     refine ⟨traceZeroNegSign h.fixedField, ?_, fun y hy => ?_⟩
@@ -175,7 +175,7 @@ theorem psu_graph_card_fixed_le {K : Type} [Field K] (h : UnitaryFieldData 3 2 K
       exact hd
     have h20 : (2 : K) = 0 := by
       rw [show (2 : K) = 1 - (-1) from by ring, hneg1]; ring
-    exact two_ne_zero_of_odd h (by norm_num) h20
+    exact GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h (by norm_num) h20
   have hidx : 2 ≤ Csu.index := by
     have h1 : Csu.index ≠ 1 := fun h1 =>
       hzmem (Subgroup.index_eq_one.mp h1 ▸ Subgroup.mem_top _)

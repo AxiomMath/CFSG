@@ -70,7 +70,7 @@ theorem FF81Basis.inf_cenS_eq (hB : FF81Basis b L B b₁ b₂ b₃) :
     rw [← hB.inf_cenS_self]
     exact ⟨hB₁L hx.2, hx.1.2⟩
   have hN : B ⊓ CenS L ≤ Subgroup.normalizer (B₁ : Set G) := fun g hg =>
-    mem_normalizer_of_comm (comm_of_isElemAb hB.mono.1) hB₁B hg.1
+    mem_normalizer_of_comm (S59.comm_elemAb hB.mono.1) hB₁B hg.1
   have e := card_sup_mul_card_inf (B ⊓ CenS L) B₁ hN
   rw [hinf, Subgroup.card_bot, mul_one, hB.elem.2] at e
   have hsup : Nat.card ↥((B ⊓ CenS L) ⊔ B₁) ≤ 81 := by
@@ -109,7 +109,7 @@ theorem FF81Basis.cen_inf_cenS_eq (hB : FF81Basis b L B b₁ b₂ b₃) (h0 : Op
   obtain ⟨P⟩ : Nonempty (Sylow 3 D) := inferInstance
   have hpow : ∀ z : D, (∃ k : ℕ, z ^ (3 ^ k) = 1) → IsPGroup 3 (Subgroup.zpowers (z : G)) := by
     rintro z ⟨k, hk⟩
-    exact isPGroup_zpowers_of_pow (e := k) (by rw [← Subgroup.coe_pow, hk, Subgroup.coe_one])
+    exact a6vi_isPGroup_zpowers (e := k) (by rw [← Subgroup.coe_pow, hk, Subgroup.coe_one])
   have hPc : Subgroup.normalizer (P : Set D) ≤ Subgroup.centralizer (P : Set D) := by
     intro g _
     refine Subgroup.mem_centralizer_iff.mpr fun h hh => ?_
@@ -180,7 +180,7 @@ theorem FF81Basis.cen_inf_cenS_eq (hB : FF81Basis b L B b₁ b₂ b₃) (h0 : Op
 
 theorem FF81Basis.cenS_eq (hB : FF81Basis b L B b₁ b₂ b₃) (h0 : Opp 3 (Cen b) = ⊥) :
     CenS B = B := by
-  have hcomm := comm_of_isElemAb hB.mono.1
+  have hcomm := S59.comm_elemAb hB.mono.1
   have hBC : B ≤ CenS B := fun x hx => Subgroup.mem_centralizer_iff.mpr fun y hy =>
     hcomm y hy x hx
   refine le_antisymm (fun x hx => ?_) hBC

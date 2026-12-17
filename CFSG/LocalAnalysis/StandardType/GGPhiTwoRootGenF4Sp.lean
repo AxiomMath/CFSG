@@ -22,9 +22,6 @@ open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley Multiplicative
 open CFSG.HardMathSupport.Lang.AnisoF4 CFSG.ClassicalGroups.Symplectic
 
 
-private theorem inv_mul_conj_mul {G : Type*} [Group G] (a x : G) :
-    a⁻¹ * (a * x * a⁻¹) * a = x := by group
-
 private theorem exists_psi_injective_of_card
     {K : Type} [Field K] [Finite K] [CharP K 2] {f : ℕ} (hfK : Nat.card K = 2 ^ f)
     (hK4 : 4 ≤ Nat.card K) :
@@ -36,7 +33,7 @@ private theorem exists_psi_injective_of_card
   have hΨinj : Function.Injective Ψ := by
     rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
     intro s hs
-    rw [← center_statedSp_eq_bot_of_charP_two (m := 4) (by norm_num)]
+    rw [← Timmesfeld.Transvection.center_statedSp_eq_bot (n := 4) (by norm_num)]
     exact hΨker hs
   refine ⟨Ψ, hΨinj, ?_⟩
   rw [hΨrange, CFSG.ComponentClassification.CatLeafProof.map_subtype_iSup_b4Chain,
@@ -139,12 +136,12 @@ theorem mem_iSup_phiTwoComp_of_mem_phiTwoB4
     intro t
     refine (hmem_range _).mpr ((mem_phiTwoB4_iff hd hg0d (T (ofAdd t))).mp ?_)
     rw [hTcoe t]
-    rw [inv_mul_conj_mul g0 (rootDiagUnit .F4 (TableBExc.E6Three.zetaVec ζ hζ t))]
+    rw [conj_id_one g0 (rootDiagUnit .F4 (TableBExc.E6Three.zetaVec ζ hζ t))]
     exact Subgroup.mem_sup_left (rootDiagUnit_mem_torusGroup _)
   have hTle : T.range ≤ Ψ'.range := by
     rintro - ⟨t, rfl⟩
     exact hTmem t
-  have hdim : Module.finrank K (Fin 4 ⊕ Fin 4 → K) = 2 * 4 := finrank_spSpace
+  have hdim : Module.finrank K (Fin 4 ⊕ Fin 4 → K) = 2 * 4 := LocalAnalysis.ComponentInitial.OrthogonalSplit.finrank_split
   have hmodel : CFSG.Open.IsElemAbelian p (T.range.comap Ψ') →
       (∀ g : CFSG.ClassicalGroups.Alternating.Gsp (spForm 4 K),
         (∀ x ∈ T.range.comap Ψ', g * x = x * g) → g ^ p = 1 → g ∈ T.range.comap Ψ') →

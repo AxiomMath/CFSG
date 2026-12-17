@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Fi24InLift
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.F24LLocal
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.Fi22FinalK
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -99,7 +100,7 @@ theorem fi24in_base_pinned :
     fi24in_LE_le_JR fi24in_tRxb_mem_LE tR_mul_xb_sq (mul_ne_one_edge pair_R xb_mem_D24 tR_ne_xb)
     (fun k hk => (mem_centralizer_R.1 (Subgroup.mem_inf.1 (Subgroup.mem_inf.1 hk).1).1))
     (card_eq_two_mul_of_index (inf_le_left : Fi24.LE ≤ CE) (index_LE edgeSwap_a hW))
-    (Cover.commutator_eq_self_of_isPerfect (Group.isPerfect_def.2 commutator_LE))
+    (commutator_eq_self_of_perfect (Group.isPerfect_def.2 commutator_LE))
     (fun z hz hc => fi24in_cent_LE hz hc) fi24in_outTwo_quot fi24_outTwo_P
 
 end CFSG.EvenSporadicStandard.Induction

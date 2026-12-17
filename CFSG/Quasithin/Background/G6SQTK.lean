@@ -9,10 +9,6 @@ namespace CFSG.Quasithin
 
 namespace G6
 
-theorem isKGroup_subgroup {S : Type} [Group S] (hS : CFSG.SectionRank.IsKGroupCat S)
-    (Y : Subgroup S) : CFSG.SectionRank.IsKGroupCat Y :=
-  hS.subgroup Y
-
 private theorem isElementaryAbelian_map {S : Type*} [Group S] (Y : Subgroup S) (p : ℕ)
     (A : Subgroup Y) [hA : CFSG.IsElementaryAbelian p A] :
     CFSG.IsElementaryAbelian p (A.map Y.subtype) :=
@@ -49,7 +45,7 @@ theorem _root_.CFSG.Quasithin.IsQuotientOfSQTK.of_le {G : Type*} [Group G] {K X 
     intro k
     obtain ⟨s, hs⟩ := hφ ⟨(k : G), hKX k.2⟩
     exact ⟨⟨s, Subgroup.mem_subgroupOf.2 (by rw [hs]; exact k.2)⟩, Subtype.ext (by simp [ψ, hs])⟩
-  refine ⟨S', inferInstance, inferInstance, ⟨?_, isKGroup_subgroup hkg S'⟩, ψ, hψ⟩
+  refine ⟨S', inferInstance, inferInstance, ⟨?_, SectionRank.IsKGroupCat.subgroup hkg S'⟩, ψ, hψ⟩
   intro p hp hp2
   exact (pRank_subgroup_le S' hp).trans (hst p hp hp2)
 

@@ -1,7 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BSevenB
-public import Certificates.Certificate17104
+import Certificates.Kernel.StdOdd.Cent7.C0
+public import CFSG.Monster.Existence.StdOdd.Defs
 
 public section
 
@@ -14,7 +15,7 @@ namespace CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BSeven
 
 theorem c0Seven_of_certificate :
     C0Seven := by
-  have h := Certificates.certificate17104
+  have h := KD.StdOdd.Cent7.c0Facts_K
   exact ⟨h.1, h.2⟩
 
 end CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BSeven

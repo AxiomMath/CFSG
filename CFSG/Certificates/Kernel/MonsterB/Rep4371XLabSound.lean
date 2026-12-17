@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.MonsterB.Rep4371XLab
 public import CFSG.Certificates.Kernel.MonsterB.Rep4371XNf
 public import Certificates.Data.CFSGNative.MonsterB.PacketCheck
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -46,7 +47,7 @@ theorem hexNum_eq {b : ByteArray} {N M : Nat} (hb : ∀ k < M, b.get! k = UInt8.
     rfl
   | o, w + 1, h => by
     rw [CFSG.Monster.B.Native.hexNum, hexNum_eq hb o w (by omega), hb (o + w) (by omega),
-      hexD_tab _ (chAt_lt _ _)]
+      hexD_tab _ (BM.B64.chAt_lt _ _)]
     rfl
 
 theorem labT_spec {N t c c' : Nat} (h : labT N t c c' = true) :
@@ -55,13 +56,13 @@ theorem labT_spec {N t c c' : Nat} (h : labT N t c c' = true) :
       hexT N (14 * t + 8) 3 = kx c' ∧ hexT N (14 * t + 11) 3 = ky c' := by
   unfold labT at h
   dsimp only at h
-  obtain ⟨h1, h⟩ := bAnd_true h
-  obtain ⟨h2, h⟩ := bAnd_true h
-  obtain ⟨h3, h⟩ := bAnd_true h
-  obtain ⟨h4, h⟩ := bAnd_true h
-  obtain ⟨h5, h⟩ := bAnd_true h
-  obtain ⟨h6, h⟩ := bAnd_true h
-  obtain ⟨h7, h8⟩ := bAnd_true h
+  obtain ⟨h1, h⟩ := Benes.andB_true h
+  obtain ⟨h2, h⟩ := Benes.andB_true h
+  obtain ⟨h3, h⟩ := Benes.andB_true h
+  obtain ⟨h4, h⟩ := Benes.andB_true h
+  obtain ⟨h5, h⟩ := Benes.andB_true h
+  obtain ⟨h6, h⟩ := Benes.andB_true h
+  obtain ⟨h7, h8⟩ := Benes.andB_true h
   exact ⟨Nat.eq_of_beq_eq_true h1, Nat.eq_of_beq_eq_true h2, Nat.eq_of_beq_eq_true h3,
     Nat.eq_of_beq_eq_true h4, Nat.eq_of_beq_eq_true h5, Nat.eq_of_beq_eq_true h6,
     Nat.eq_of_beq_eq_true h7, Nat.eq_of_beq_eq_true h8⟩
@@ -84,9 +85,9 @@ theorem labels_true {CH : List (Nat × Nat)}
     CFSG.Monster.B.Rep4371.Native.labelsCheck = true ∧
       CFSG.Monster.B.Rep4371.Native.spinIndexCheck = true := by
   unfold labText at hT
-  obtain ⟨hlen, hT⟩ := bAnd_true hT
-  obtain ⟨hasc, hT⟩ := bAnd_true hT
-  obtain ⟨hlab, hspin⟩ := bAnd_true hT
+  obtain ⟨hlen, hT⟩ := Benes.andB_true hT
+  obtain ⟨hasc, hT⟩ := Benes.andB_true hT
+  obtain ⟨hlab, hspin⟩ := Benes.andB_true hT
   have hlen' : (joinP CH 0 151).2 = 38346 := Nat.eq_of_beq_eq_true hlen
   have ha : ∀ k < (joinP CH 0 151).2, chAt (joinP CH 0 151).1 k < 128 := by
     intro k hk
@@ -114,7 +115,7 @@ theorem labels_true {CH : List (Nat × Nat)}
     · change false = true at hl
       exact Bool.noConfusion hl
     · change bAnd(nilB r, labT T.1 t e.1 e'.1) = true at hl
-      obtain ⟨hr, hl⟩ := bAnd_true hl
+      obtain ⟨hr, hl⟩ := Benes.andB_true hl
       obtain rfl := nilB_eq hr
       obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩ := labT_spec hl
       have hpl : (CFSG.Monster.B.Native.packetLabels ())[t]! =
@@ -136,7 +137,7 @@ theorem labels_true {CH : List (Nat × Nat)}
     have hif : nIf(Nat.ble 1024 t, 2048, 0) = (if 1024 ≤ t then 2048 else 0) := by
       by_cases h : 1024 ≤ t
       · rw [ite_eq_left h, Nat.ble_eq_true_of_le h]
-      · rw [ite_eq_right h, ble_false h]
+      · rw [ite_eq_right h, ble_ne h]
     rw [packetSpin_get ht', hhex _ _ (by omega), CFSG.Monster.B.Rep4371.native_oddCodes,
       oddCodes_get (Nat.mod_lt _ (by decide)), beq_iff_eq, ← hif,
       show 2300 * 14 + 1 + 3 * t = 32201 + 3 * t by omega]

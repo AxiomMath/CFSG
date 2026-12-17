@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Fin81Cfg
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Fin81Amalgam
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Fin81AutSL2
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Fin81AutCoprime
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -29,7 +30,7 @@ theorem isSylowOf_imgSL [Finite F] (hmod : Nat.card F % 8 = 3 ∨ Nat.card F % 8
     CFSG.ABGLocalTools.IsSylowOf 2 (imgSL K H e) ⊤ := by
   apply CFSG.ABGLocalTools.isSylowOf_of_card le_top
   rw [Subgroup.card_top, CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two,
-    factorization_two_card_sl2 _ hmod]
+    factorization_two_mul_sq_sub_one _ hmod]
   unfold imgSL
   rw [Subgroup.card_map_of_injective e.injective, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hHK).toEquiv,
     hcard]

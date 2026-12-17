@@ -187,3 +187,11 @@ theorem row_addition_diagonalization (A : GL (Fin n) K) :
     hinv, Matrix.one_mul, Matrix.mul_assoc, hL', Matrix.mul_one]
 
 end CFSG.LinearGroups
+
+end
+
+namespace CFSG.LocalAnalysis.EvenBN.Common
+open scoped commutatorElement
+variable {k : Type*} [Field k] [Finite k]
+
+end CFSG.LocalAnalysis.EvenBN.Common

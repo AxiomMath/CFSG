@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.S4.PGroupCover
 public import CFSG.LocalAnalysis.GLTheoremA.S4.Lemma49i
 public import CFSG.LocalAnalysis.GLTheoremA.S4.Assembly
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -22,8 +25,8 @@ theorem exists_ne_one_mem_inf_of_hyperplane {p : ℕ} (hp : p.Prime) {A B₀ E :
   have hbot : E ⊓ B₀ = ⊥ := (Subgroup.eq_bot_iff_forall _).2 h
   have hN : B₀ ≤ Subgroup.normalizer (E : Set G) := fun b hb =>
     Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.2 fun e he =>
-      isElemAbelian_commute hA (hEA he) (hB₀ hb))
-  have h1 := card_sup_mul_card_inf_of_le_normalizer hN
+      RankThreeUC.S15.tiPair_comm hA (hEA he) (hB₀ hb))
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hN
   rw [hbot, Subgroup.card_bot, mul_one] at h1
   have h2 : Nat.card (E ⊔ B₀ : Subgroup G) ≤ Nat.card A := Subgroup.card_le_of_le (sup_le hEA hB₀)
   rw [h1, hE, ← hB₀c] at h2
@@ -49,7 +52,7 @@ theorem lemma43 {p : ℕ} (hp : p.Prime) (hS3 : Stage3 G p) (h183 : Input18_3_4)
   have hEZ : E ≤ centModSubgroup p L := hE.trans inf_le_right
   set Cx := Subgroup.centralizer ({x} : Set G)
   have hxL : CentMod p L x :=
-    centMod_of_mem_centralizer (IsSTriple.mem_centralizer ⟨hB, hx, hLc⟩)
+    Yardstones.Md0ec50421ce4.centMod_of_mem_centralizer (IsSTriple.mem_centralizer ⟨hB, hx, hLc⟩)
   have hxA : x ∈ A := hBA ⟨hx.1, centMod_iff.1 hxL⟩
   obtain ⟨B₀, hB₀A, hB₀c, hB₀e⟩ := hS3.2.1 A hA
   obtain ⟨x', ⟨hx'E, hx'B₀⟩, hx'1⟩ :=
@@ -60,7 +63,7 @@ theorem lemma43 {p : ℕ} (hp : p.Prime) (hS3 : Stage3 G p) (h183 : Input18_3_4)
   set Cx' := Subgroup.centralizer ({x'} : Set G)
   have hACx' : A ≤ Cx' := isElemAbelian_le_centralizer hA.1 hx'A
   have hx'p : IsPGroup p (Subgroup.zpowers x') := isPGroup_zpowers_of_mem hA.1 hx'A
-  have hCx'ne : Cx' ≠ ⊤ := centralizer_ne_top_of_ne_one hsimple hnonab hx'.2.1
+  have hCx'ne : Cx' ≠ ⊤ := asm_centralizer_ne_top hsimple hnonab hx'.2.1
   obtain ⟨hIc, -, -, -, hIsup, ⟨eIL⟩⟩ := glaPLayer_inf_centralizer hp hLc hx'p hx'L
   set I := GLAPLayer p (L ⊓ Cx')
   have hIL : I ≤ L := hIc.1.trans inf_le_left
@@ -83,7 +86,7 @@ theorem lemma43 {p : ℕ} (hp : p.Prime) (hS3 : Stage3 G p) (h183 : Input18_3_4)
   have hJ : J = ⨆ K ∈ 𝒞, K := (closureIn_eq_iSup_gLBConj I _).trans h𝒞sup.symm
   have hKJ : ∀ K ∈ 𝒞, K ≤ J := fun K hK => hJ ▸ le_biSup (fun K => K) hK
   have hJCx' : J ≤ Cx' := hJ ▸ iSup₂_le fun K hK => (h𝒞c K hK).1
-  have hIJ : I ≤ J := le_closureIn_self I _
+  have hIJ : I ≤ J := T173S.le_closureIn_self I _
   obtain ⟨L', hL'𝒞⟩ : 𝒞.Nonempty := by
     by_contra h
     rw [Set.not_nonempty_iff_eq_empty] at h
@@ -108,7 +111,7 @@ theorem lemma43 {p : ℕ} (hp : p.Prime) (hS3 : Stage3 G p) (h183 : Input18_3_4)
         rwa [mem_normalizer_iff_gLBConj_eq.1 (Subgroup.le_normalizer (hACx' hb))] at this
       intro k hk
       rw [hJ, ← sSup_eq_iSup]
-      refine mem_normalizer_sSup fun K hK => ?_
+      refine sk_mem_normalizer_sSup fun K hK => ?_
       by_cases hKb : K = GLBConj b L'
       · rw [hKb]
         exact Subgroup.le_normalizer hk
@@ -147,18 +150,18 @@ theorem lemma43 {p : ℕ} (hp : p.Prime) (hS3 : Stage3 G p) (h183 : Input18_3_4)
     rw [hCzx]
     exact inf_le_inf_right _ hL'c.1
   have hAI : ∀ a ∈ A, a ∈ Subgroup.normalizer (I : Set G) := fun a ha =>
-    mem_normalizer_glaPLayer (hALCx' a ha)
+    Sec7.mem_normalizer_glaPLayer (hALCx' a ha)
   have hAL' : A ≤ Subgroup.normalizer (L' : Set G) := by
     intro a ha
     rw [← hJL']
     exact mem_normalizer_closureIn (hAI a ha)
-      (mem_normalizer_glaPLayer (Subgroup.le_normalizer (hACx' ha)))
+      (Sec7.mem_normalizer_glaPLayer (Subgroup.le_normalizer (hACx' ha)))
   refine ⟨A, x', L', Relation.ReflTransGen.single ⟨⟨hB, hx, hLc⟩, ⟨hA, hx', hL'c⟩, hxA,
     fun b hb => ?_, hx'A, hx'L, glaPComponent_of_le hp hL'c (hKJ L' hL'𝒞) hJCx'⟩, hAL',
     E, hEA, hEe, hEcard, hEA.trans hAL', ?_⟩
   · obtain ⟨u, hu, v, hv, rfl⟩ := hdec b hb
     exact ⟨u, ⟨hu.2, hu.1⟩, v, hv.1, centMod_iff.2 hv.2, rfl⟩
-  have hEp : IsPGroup p E := isPGroup_of_isElemAbelian hEe
+  have hEp : IsPGroup p E := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hEe
   have hOI : GLAPPrimeCoreOf p I = I ⊓ GLAPPrimeCoreOf p L := (cover_facts hp hIL hIsup).1
   have hEI : E ≤ centModSubgroup p I := by
     intro e he
@@ -179,7 +182,7 @@ theorem lemma43 {p : ℕ} (hp : p.Prime) (hS3 : Stage3 G p) (h183 : Input18_3_4)
   have hxE : x ∈ Subgroup.normalizer
       ((L' ⊓ Subgroup.centralizer (E : Set G) : Subgroup G) : Set G) := by
     have hxCE : x ∈ Subgroup.centralizer (E : Set G) := Subgroup.mem_centralizer_iff.2 fun e he =>
-      isElemAbelian_commute hA.1 (hEA he) hxA
+      RankThreeUC.S15.tiPair_comm hA.1 (hEA he) hxA
     have h2 : GLBConj x (Subgroup.centralizer (E : Set G)) = Subgroup.centralizer (E : Set G) :=
       mem_normalizer_iff_gLBConj_eq.1 (Subgroup.le_normalizer hxCE)
     rw [mem_normalizer_iff_gLBConj_eq, gLBConj_inf, mem_normalizer_iff_gLBConj_eq.1 hxN, h2]

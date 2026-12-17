@@ -63,7 +63,7 @@ variable {G : Type} [Group G] [Finite G] {z : G}
 theorem lemma23_d (hV : Prop21h z) : 2 ≤ pRank 2 ↥(⁅Cen z, Cen z⁆ : Subgroup G) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨V, hVL, hV4, hAut⟩ := hV
-  have hVC : V ≤ Cen z := hVL.trans (LC_le_Cen z)
+  have hVC : V ≤ Cen z := hVL.trans (Stage1.Main.lc_le_cen z)
   have hEA : IsElementaryAbelian 2 ↥V := hV4.1
   have hcardV : Nat.card ↥V = 4 := hV4.2
   have : IsKleinFour ↥V := by
@@ -130,7 +130,7 @@ theorem lemma23_d (hV : Prop21h z) : 2 ≤ pRank 2 ↥(⁅Cen z, Cen z⁆ : Subg
   have hcardE : Nat.card ↥(V.subgroupOf ⁅Cen z, Cen z⁆) = 2 ^ 2 := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hVle).toEquiv, hcardV]
     norm_num
-  exact CFSG.LieType.SteinbergBR.le_pRank_of_card one_lt_two _ hE hcardE
+  exact RankThree.PartOne.le_pRank_of_elementaryAbelian one_lt_two _ hE hcardE
 
 end D
 

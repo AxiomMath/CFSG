@@ -5,6 +5,7 @@ public import Certificates.Data.Kernel.M1F2
 import Mathlib.Algebra.Order.Ring.Nat
 import Mathlib.Tactic.NormNum.Inv
 import Mathlib.Tactic.NormNum.Pow
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -22,13 +23,11 @@ theorem maskN_eq (w : Nat) : maskN w = 2 ^ w - 1 := by
 
 theorem orN_succ (n : Nat) (f : Nat → Nat) : orN (n + 1) f = f n ||| orN n f := rfl
 
-theorem orN_zero (f : Nat → Nat) : orN 0 f = 0 := rfl
-
 theorem testBit_orN_fields {d n : Nat} {f : Nat → Nat} (hf : ∀ i < n, f i < 2 ^ d) (p : Nat) :
     (orN n fun i => f i <<< (d * i)).testBit p =
       (decide (p < d * n) && (f (p / d)).testBit (p % d)) := by
   induction n with
-  | zero => simp [orN_zero]
+  | zero => simp [CFSG.KC.U62P.Snd.orN0_eq]
   | succ n ih =>
     rw [orN_succ, Nat.testBit_or, Nat.testBit_shiftLeft, ih fun i hi => hf i (by omega),
       Nat.mul_succ]
@@ -59,18 +58,13 @@ theorem orN_fields_mul {d n c : Nat} {f : Nat → Nat} (hf : ∀ i < n, f i < 2 
     (hfc : ∀ i < n, f i * c < 2 ^ d) :
     (orN n fun i => f i <<< (d * i)) * c = orN n fun i => (f i * c) <<< (d * i) := by
   induction n with
-  | zero => simp [orN_zero]
+  | zero => simp [CFSG.KC.U62P.Snd.orN0_eq]
   | succ n ih =>
     have h1 := orN_fields_lt (n := n) (d := d) (f := f) fun i hi => hf i (by omega)
     have h2 := orN_fields_lt (n := n) (d := d) (f := fun i => f i * c) fun i hi => hfc i (by omega)
     rw [orN_succ, orN_succ, ← Nat.shiftLeft_add_eq_or_of_lt h1, ← Nat.shiftLeft_add_eq_or_of_lt h2,
       ← ih (fun i hi => hf i (by omega)) (fun i hi => hfc i (by omega)), Nat.add_mul,
       Nat.shiftLeft_eq, Nat.shiftLeft_eq, Nat.mul_right_comm]
-
-theorem testBit_one_eq (j : Nat) : (1 : Nat).testBit j = decide (j = 0) := by
-  cases j with
-  | zero => rfl
-  | succ j => simp [Nat.testBit_succ]
 
 theorem rep_eq {d : Nat} (hd : 0 < d) :
     Nat.div (maskN (Nat.mul d d)) (maskN d) = orN d fun i => 1 <<< (d * i) := by
@@ -100,7 +94,7 @@ theorem col_eq {d : Nat} (hd : 0 < d) (A k : Nat) :
   apply Nat.eq_of_testBit_eq
   intro p
   rw [Nat.testBit_and, testBit_orN_fields h1, testBit_orN_fields h2, Nat.testBit_shiftRight,
-    testBit_one_eq, Nat.add_comm k p]
+    testBit_one', Nat.add_comm k p]
   by_cases hp : p % d = 0
   · have hpd : d * (p / d) = p := by have := Nat.div_add_mod p d; omega
     rw [hp, hpd]
@@ -138,14 +132,6 @@ theorem testBit_term {d : Nat} (hd : 0 < d) (A B k p : Nat) :
   rw [hF, Nat.testBit_and, Nat.testBit_shiftRight, Nat.testBit_two_pow_sub_one]
   cases decide (p < d * d) <;> simp [hm]
 
-theorem testBit_xorRec (T : Nat → Nat) (p : Nat) : ∀ n : Nat,
-    (Nat.rec (motive := fun _ => Nat) 0 (fun k acc => acc ^^^ T k) n : Nat).testBit p =
-      Nat.rec (motive := fun _ => Bool) false (fun k b => b ^^ (T k).testBit p) n
-  | 0 => by simp
-  | n + 1 => by
-    change (Nat.rec (motive := fun _ => Nat) 0 (fun k acc => acc ^^^ T k) n ^^^ T n).testBit p = _
-    rw [Nat.testBit_xor, testBit_xorRec T p n]
-
 theorem mulW_eq_rec (d A B : Nat) : mulW d A B =
     Nat.rec (motive := fun _ => Nat) 0 (fun k acc => acc ^^^
       ((((A >>> k) &&& (Nat.div (maskN (Nat.mul d d)) (maskN d))) * maskN d) &&&
@@ -169,14 +155,6 @@ theorem rec_congr {F G : Nat → Bool → Bool} (x : Bool) : ∀ n : Nat, (∀ k
   | n + 1, h => by
     change F n (Nat.rec (motive := fun _ => Bool) x F n) = G n (Nat.rec (motive := fun _ => Bool) x G n)
     rw [rec_congr x n fun k hk => h k (by omega), h n (by omega)]
-
-theorem rec_xor_false : ∀ n : Nat,
-    (Nat.rec (motive := fun _ => Bool) false (fun _ b => b ^^ false) n : Bool) = false
-  | 0 => rfl
-  | n + 1 => by
-    change (Nat.rec (motive := fun _ => Bool) false (fun _ b => b ^^ false) n ^^ false) = false
-    rw [rec_xor_false n]
-    rfl
 
 theorem condRec_lt {d : Nat} (g : Nat → Nat) (c : Nat → Bool) (hg : ∀ k, g k < 2 ^ d) : ∀ n : Nat,
     (Nat.rec (motive := fun _ => Nat) 0 (fun k acc => if c k then g k ^^^ acc else acc) n : Nat) <
@@ -252,3 +230,46 @@ theorem mulW_eq (d A B : Nat) : mulW d A B = mulF d A B := by
 end CFSG.KC.F2W
 
 end
+
+namespace CFSG.KC.FixScan
+open CFSG.KC.M1F2
+
+public theorem vmF_xorT (d M a b : Nat) : vmF d M (a ^^^ b) = vmF d M a ^^^ vmF d M b := by
+  rw [CFSG.KC.F2W.vmF_rec, CFSG.KC.F2W.vmF_rec, CFSG.KC.F2W.vmF_rec]
+  suffices h : ∀ n, (Nat.rec (motive := fun _ => Nat) 0
+      (fun k acc => if (a ^^^ b).testBit k then rowF d M k ^^^ acc else acc) n : Nat) =
+      (Nat.rec (motive := fun _ => Nat) 0
+        (fun k acc => if a.testBit k then rowF d M k ^^^ acc else acc) n : Nat) ^^^
+      (Nat.rec (motive := fun _ => Nat) 0
+        (fun k acc => if b.testBit k then rowF d M k ^^^ acc else acc) n : Nat) from h d
+  have hl : ∀ r A B : Nat, r ^^^ (A ^^^ B) = A ^^^ (r ^^^ B) := by
+    intro r A B
+    apply Nat.eq_of_testBit_eq
+    intro i
+    simp only [Nat.testBit_xor]
+    cases r.testBit i <;> cases A.testBit i <;> cases B.testBit i <;> rfl
+  have hc : ∀ r A B : Nat, A ^^^ B = r ^^^ A ^^^ (r ^^^ B) := by
+    intro r A B
+    apply Nat.eq_of_testBit_eq
+    intro i
+    simp only [Nat.testBit_xor]
+    cases r.testBit i <;> cases A.testBit i <;> cases B.testBit i <;> rfl
+  intro n
+  induction n with
+  | zero => exact (Nat.xor_self 0).symm
+  | succ k ih =>
+    have e : ∀ c : Nat → Bool, (Nat.rec (motive := fun _ => Nat) 0
+        (fun k acc => if c k then rowF d M k ^^^ acc else acc) (k + 1) : Nat) =
+        if c k then rowF d M k ^^^ (Nat.rec (motive := fun _ => Nat) 0
+          (fun k acc => if c k then rowF d M k ^^^ acc else acc) k : Nat)
+        else (Nat.rec (motive := fun _ => Nat) 0
+          (fun k acc => if c k then rowF d M k ^^^ acc else acc) k : Nat) := fun _ => rfl
+    rw [e (Nat.testBit (a ^^^ b)), e (Nat.testBit a), e (Nat.testBit b), ih, Nat.testBit_xor]
+    cases a.testBit k <;> cases b.testBit k <;> simp only [Bool.false_xor, Bool.true_xor,
+      Bool.not_false, Bool.false_eq_true, ↓reduceIte, Bool.xor_self] <;>
+      first
+      | exact (Nat.xor_assoc _ _ _).symm
+      | exact hl _ _ _
+      | exact hc _ _ _
+
+end CFSG.KC.FixScan

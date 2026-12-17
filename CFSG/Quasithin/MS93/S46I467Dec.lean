@@ -39,7 +39,6 @@ public import CFSG.Open.MonsterY443Defs
 public import CFSG.Quasithin.Background.A1cA132Action
 public import CFSG.Quasithin.Background.A1cA133Three
 public import CFSG.Quasithin.Background.A3Structure319
-public import CFSG.Quasithin.Background.B1
 public import CFSG.Quasithin.Background.B216Quotient
 public import CFSG.Quasithin.Background.C124AsmClassify
 public import CFSG.Quasithin.Background.C124L2PClass
@@ -50,9 +49,7 @@ public import CFSG.Quasithin.Background.C126Defs
 public import CFSG.Quasithin.Background.C1GNC124
 public import CFSG.Quasithin.Background.C1GNSolvConnect
 public import CFSG.Quasithin.Background.C1PackS1531Top
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.E2Statements
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F6Amalgams
@@ -94,6 +91,7 @@ public import CFSG.Sporadic.Schreier.J4SProfileNode
 public import CFSG.Sporadic.Schreier.TitsOther
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
+import CFSG.Shared.Quasithin.MS93.SkHyp
 
 public section
 
@@ -104,13 +102,6 @@ open CFSG.Open hiding StatedSL StatedSp StatedSU StatedOmega StatedQuadMinus Sta
   StatedQuadOdd StatedScalars StatedClassicalModel StatedLieAdmissible
 open CFSG.Quasithin.MS93.S4A CFSG.Quasithin.MS93.S46.I464 CFSG.Quasithin.MS93.S46.I466b
 open scoped Matrix commutatorElement
-
-theorem commutator_biSup_le_of {𝔾 : Type*} [Group 𝔾] {ι : Type*} {p : ι → Prop}
-    {A : ι → Subgroup 𝔾} {H N : Subgroup 𝔾} (hA : ∀ i, p i → ⁅A i, H⁆ ≤ N)
-    (hN : ∀ i, p i → A i ≤ Subgroup.normalizer (N : Set 𝔾)) :
-    ⁅⨆ i, ⨆ (_ : p i), A i, H⁆ ≤ N := by
-  rw [iSup_subtype']
-  exact commutator_iSup_le_of (fun i => hA i.1 i.2) (iSup_le fun i => hN i.1 i.2)
 
 section Axis
 
@@ -201,12 +192,6 @@ include h
 
 local notation "𝔛" => puAmalgam h.le
 local notation "𝔘" => GoldAmalgam.Universal (puAmalgam h.le)
-
-theorem vv_adj_le_vv {x ρ : Vtx (puAmalgam h.le)} (hx : IsMVtx _ x)
-    (hxρ : (puAmalgam h.le).treeGraph.Adj x ρ) : Vv (puAmalgam h.le) ρ ≤ Vv _ x := by
-  rw [vv_eq_iSup_vv hx]
-  exact le_iSup₂_of_le (f := fun ρ (_ : ρ ∈ (puAmalgam h.le).treeGraph.neighborSet x) =>
-    Vv (puAmalgam h.le) ρ) ρ hxρ le_rfl
 
 theorem vv_le_centralizer_vv (hb4 : critDist (puAmalgam h.le) = 4) {β : Vtx (puAmalgam h.le)}
     (hβ : ¬ IsMVtx (puAmalgam h.le) β) :
@@ -315,7 +300,7 @@ theorem bloc_le_vv_of_isC1 (hb4 : critDist (puAmalgam h.le) = 4) {δ β : Vtx (p
     ext g
     rw [MonoidHom.mem_ker, hQdef, Subgroup.mem_subgroupOf]
     exact toSL3_eq_one_iff_mem_qv h hφ hδ hψ₀ g
-  have : Finite ↥(stab 𝔛 δ) := finite_stab h hδ
+  have : Finite ↥(stab 𝔛 δ) := S310.finite_stab_of_isMVtx h hδ
   have hker : (toSL3 ψ').ker = Q := by
     have hle : Q ≤ (toSL3 ψ').ker := fun q hq => hQ' q (Subgroup.mem_subgroupOf.mp hq)
     have h1 := Subgroup.card_ker_mul_card_range (toSL3 ψ₀)
@@ -366,7 +351,7 @@ theorem bloc_le_vv_of_isC1 (hb4 : critDist (puAmalgam h.le) = 4) {δ β : Vtx (p
     rw [e1, card_natImage_eq_relIndex h hφ hδ hψ₀ hTs, h466 δ β hδ hδβ,
       Nat.card_eq_fintype_card (α := F'), hFF']
   obtain ⟨n₀, hn₀⟩ := hφ.1
-  have : CharP F' 2 := FFC.charP_two_of_card_pow (n := n₀)
+  have : CharP F' 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := n₀)
     (by rw [Nat.card_eq_fintype_card, hFF', hn₀])
   have hfc := commN_eq_fixN_of_elemAb_card hA2 hAc hAcard
   have hVβn : ∀ k ∈ Subgroup.normalizer (Vv 𝔛 β : Set 𝔘), ∀ w ∈ Vv 𝔛 β, k * w * k⁻¹ ∈ Vv 𝔛 β :=

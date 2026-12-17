@@ -17,7 +17,7 @@ theorem eq_smul_of_mulVec_eq_zero_of_rank {A : Matrix (Fin d) (Fin d) k}
   have hker : Module.finrank k (LinearMap.ker A.mulVecLin) = 1 := by
     have h := LinearMap.finrank_range_add_finrank_ker A.mulVecLin
     rw [Module.finrank_fin_fun] at h
-    change A.rank + _ = d at h
+    rw [Matrix.finrank_range_mulVecLin] at h
     omega
   have hw' : (⟨w, hw⟩ : LinearMap.ker A.mulVecLin) ≠ 0 := fun h => hw0 (congrArg Subtype.val h)
   obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_ne_zero' _ hw').1 hker ⟨x, hx⟩

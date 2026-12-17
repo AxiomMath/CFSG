@@ -14,6 +14,7 @@ import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcThreeSplit
 import CFSG.HardMathSupport.Timmesfeld.CrossChar.TitsP3NoElemAbelian
 public import CFSG.LocalAnalysis.UniquenessCase.UCKInputs2
 import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKD291DefCharXfer
+import CFSG.Shared.LieType.Ree.SuzukiOrder
 
 public section
 

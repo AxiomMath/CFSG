@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1HeDim
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.ThreeCoverBase
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Native
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B113Native
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Milestones.CL_LIT_SQTK_simple_listBase
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -20,7 +23,7 @@ theorem exists_generator_of_alt7 {L : Type} [Group L] [Finite L] (hq : CFSG.IsQu
     ∃ z : L, z ∈ Subgroup.center L ∧ z ^ 3 = 1 ∧ z ≠ 1 ∧
       ∀ c ∈ Subgroup.center L, ∃ k : ℕ, c = z ^ k := by
   have : Group.IsPerfect L := hq.1
-  have hker := CFSG.QuasithinUnique.Ch1.ker_comp_mk'_center_eq e7
+  have hker := ker_comp_mk'_center e7
   have hZ3 : Nat.card (Subgroup.center L) = 3 := by
     have hcov := (CFSG.SectionRank.alternating_small_odd_cover_bound (n := 7) (by norm_num)
       (by norm_num) (e7.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center L)))
@@ -165,7 +168,7 @@ theorem center_eq_bot_of_alt7 (hD : AsB42DichotomyNat) (hV : ∀ v : V, v ^ 2 = 
     exact hzUne (Subgroup.mem_bot.1 this)
   have hV' : ∀ v : ↥U, v ^ 2 = 1 := B1.sq_eq_one_sub hV U
   have hU2 : ∀ u : ↥U, u * u = 1 := fun u => by simpa [pow_two] using hV' u
-  have hLo : CFSG.Open.IsQuasisimple ↥L := B1Red.isQuasisimple_to_open hLq
+  have hLo : CFSG.Open.IsQuasisimple ↥L := LocalAnalysis.GLTheoremA.T263.DX.open_of_native hLq
   have hLq' : CFSG.IsQuasisimple ↥(autSub L U) :=
     B1Red.isQuasisimple_of_open (B1Red.isQuasisimple_autSub hLU hLo hLnc)
   have hAU' : ∀ a ∈ A, ∀ w ∈ U, a w ∈ U := fun a ha w hw => (hAU ha w).2 hw
@@ -225,7 +228,7 @@ theorem center_eq_bot_of_alt7 (hD : AsB42DichotomyNat) (hV : ∀ v : V, v ^ 2 = 
   obtain ⟨e2⟩ := e2'
   let eLb : (↥Lb ⧸ Subgroup.center ↥Lb) ≃* (↥L ⧸ Subgroup.center ↥L) := (e2.trans e1).symm
   have hlistLb : CFSG.Milestones.SQTKSimpleList (↥Lb ⧸ Subgroup.center ↥Lb) :=
-    CFSG.QuasithinUnique.Ch1.sqtkSimpleList_of_mulEquiv eLb hlist
+    F6.sqtkSimpleList_of_mulEquiv eLb hlist
   have hres := hD W hW Lb hLbq hirr hlistLb E hEN hE0 hel hoff
   exact hZb (hres.2 ⟨eLb.trans e7⟩)
 

@@ -12,6 +12,10 @@ public import CFSG.HardMathSupport.Dickson.BMRows.Co2Eleven
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.FixedFreeRank
 public import CFSG.LocalAnalysis.ComponentInitial.Finkelstein1977Commuting
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.WeylData
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import Certificates.Kernel.Co1B.Iota
+import CFSG.Mathlib.GroupTheory.Exponent
 
 public section
 
@@ -23,12 +27,6 @@ namespace CFSG.KC.Co1ElevenGlue
 open CFSG.Sporadic.Co1Schreier CFSG.Sporadic.Co1Block CFSG.Sporadic.SmallF2 CFSG.KC.Co1B
   CFSG.KC.Co1F2 CFSG.KC.M1F2 CFSG.KD.Co1ElevenFix CFSG.HardMathSupport.Timmesfeld.SporadicBalance
   Matrix
-
-theorem getD_map_unpack (x : Nat) : ∀ (l : List Nat) (i : Nat),
-    (l.map (unpackR 24)).getD i (unpackR 24 x) = unpackR 24 (getL x l i)
-  | [], _ => rfl
-  | _ :: _, 0 => rfl
-  | _ :: l, i + 1 => getD_map_unpack x l i
 
 theorem powB_unpack (Y : Nat) : ∀ n,
     unpackR 24 (powB Y n) = CFSG.Sporadic.Co1Schreier.Native.pow (unpackR 24 Y) n
@@ -77,7 +75,7 @@ theorem fix_le_of_piv {M : ℕ} {W : List ℕ} {k : ℕ} (hk : W.length = k)
       rw [hL, List.getD_eq_getElem _ _ (by rw [List.length_map]; exact hi),
         List.getD_eq_getElem _ _ hi, List.getElem_map]
     rw [e, CFSG.KC.Co1M.mulVec_unpack, CFSG.KC.Co1Fix.vecOf, toVecD_xor,
-      CFSG.KC.Co1M.sub_eq_add2]
+      sub_eq_add2]
   exact CFSG.KC.FixRank.ncard_fix_le_of_indep (k := k) _
     (fun g hg => CFSG.KC.Co1Fix.piv_indep (n := k) (by omega) (fun v hv => (hlow v hv).1) hnd g hg)
     fun i => ⟨_, himg i⟩
@@ -112,7 +110,7 @@ theorem elevenFix_sound
   have hrepAt : ∀ i, MRep (unpackR 24 (getL oneK RS i)) ((dagG [A₁, A₂] ds).getD i 1) := by
     intro i
     have h1 := getD_rep hrep MRep.one i
-    rwa [CFSG.KC.Co1B.one_eq, getD_map_unpack] at h1
+    rwa [CFSG.KC.Co1B.one_eq, Co1BSpin.getD_map_unpack] at h1
   set Y := (dagG [A₁, A₂] ds).getD iy 1
   set E := (dagG [A₁, A₂] ds).getD ie 1
   have hRY : MRep (unpackR 24 (getL oneK RS iy)) Y := hrepAt iy
@@ -178,9 +176,6 @@ section Orbit
 
 attribute [local instance] glAct16954
 
-theorem smul_def16954 (g : GL24) (v : Vec24) :
-    g • v = ((g : GL24) : Matrix (Fin 24) (Fin 24) (ZMod 2)) *ᵥ v := rfl
-
 
 theorem card_cent_le_of_fix {Y : GL24} (hY : Y ∈ GA) (ho : orderOf Y = 11) {u : Vec24}
     (hu : u ∈ xFix Y) :
@@ -191,7 +186,7 @@ theorem card_cent_le_of_fix {Y : GL24} (hY : Y ∈ GA) (ho : orderOf Y = 11) {u 
   have horb : MulAction.orbit C u ⊆ xFix Y := by
     rintro _ ⟨⟨c, hc⟩, rfl⟩
     beta_reduce
-    rw [Subgroup.mk_smul, smul_def16954]
+    rw [Subgroup.mk_smul, CFSG.Sporadic.Co1Schreier.vecAct_smul]
     obtain ⟨hcA, hcY⟩ := Subgroup.mem_inf.1 hc
     rw [Subgroup.mem_centralizer_singleton_iff] at hcY
     refine ⟨mulVec_mem_certX hcA hu1, ?_⟩
@@ -207,7 +202,7 @@ theorem card_cent_le_of_fix {Y : GL24} (hY : Y ∈ GA) (ho : orderOf Y = 11) {u 
   have hmemH : ∀ s : MulAction.stabilizer C u, g⁻¹ * ((s : C) : GL24) * g ∈ stabH := by
     intro s
     have h := s.2
-    rw [MulAction.mem_stabilizer_iff, Subgroup.smul_def, smul_def16954] at h
+    rw [MulAction.mem_stabilizer_iff, Subgroup.smul_def, CFSG.Sporadic.Co1Schreier.vecAct_smul] at h
     exact (fix_iff_stabH ⟨_, hcA _ (Subgroup.mem_inf.1 (s : C).2).1⟩).1
       (hfix0 ((s : C) : GL24) h)
   have hcomm : ∀ s : MulAction.stabilizer C u,
@@ -232,7 +227,7 @@ theorem card_cent_le_of_fix {Y : GL24} (hY : Y ∈ GA) (ho : orderOf Y = 11) {u 
       rw [MulAut.conj_apply, inv_inv], MulEquiv.orderOf_eq, ho]
   have h11 := CFSG.HardMathSupport.Dickson.BMRows.Co2Eleven.co2_eleven_card_centralizer
     (stabCo2Equiv c0) (by rw [MulEquiv.orderOf_eq, hoc])
-  rw [card_centralizer_mulEquiv_apply] at h11
+  rw [card_centralizer_equiv] at h11
   have h1 := Subgroup.card_mul_index (MulAction.stabilizer C u)
   rw [MulAction.index_stabilizer] at h1
   have h2 : (MulAction.orbit C u).ncard ≤ (xFix Y).ncard :=
@@ -251,15 +246,15 @@ theorem co1_of_GA {Y E : GL24} (hY : Y ∈ GA) (hE : E ∈ GA) (hoY : orderOf Y 
   have : Fact (Nat.Prime 11) := ⟨by norm_num⟩
   have : Finite CFSG.Blueprint.NativeSporadic.Co1 :=
     Nat.finite_of_card_ne_zero (by rw [CFSG.Sporadic.Co1.card_Co1]; norm_num)
-  have : Finite GA := Nat.finite_of_card_ne_zero (by rw [card_GA_eq]; norm_num)
+  have : Finite GA := Nat.finite_of_card_ne_zero (by rw [Sporadic.Co1Schreier.card_GA]; norm_num)
   have hy' : orderOf (co1MatEquiv.symm (⟨Y, hY⟩ : GA)) = 11 := by
     rw [MulEquiv.orderOf_eq, Subgroup.orderOf_mk, hoY]
   have hfac : (Nat.card CFSG.Blueprint.NativeSporadic.Co1).factorization 11 = 1 := by
     rw [CFSG.Sporadic.Co1.card_Co1,
       show (4157776806543360000 : ℕ) = 11 * 377979709685760000 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_self (by norm_num), Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
-  obtain ⟨g, k, hxk⟩ := exists_conj_pow_of_factorization_eq_one hfac hy' hx
+  obtain ⟨g, k, hxk⟩ := exists_conj_pow_of_card hfac hy' hx
   have hk1 : (co1MatEquiv.symm (⟨Y, hY⟩ : GA)) ^ k ≠ 1 := by
     intro h1
     rw [h1, mul_one, mul_inv_cancel] at hxk
@@ -267,8 +262,8 @@ theorem co1_of_GA {Y E : GL24} (hY : Y ∈ GA) (hE : E ∈ GA) (hoY : orderOf Y 
     norm_num at hx
   have hCx : Nat.card (Subgroup.centralizer ({x} : Set CFSG.Blueprint.NativeSporadic.Co1)) =
       Nat.card (Subgroup.centralizer ({(⟨Y, hY⟩ : GA)} : Set GA)) := by
-    rw [hxk, card_centralizer_conj_eq, centralizer_pow_eq_of_prime hy' hk1,
-      card_centralizer_mulEquiv_apply]
+    rw [hxk, natCard_centralizer_conj, centralizer_pow_eq_of_prime hy' hk1,
+      card_centralizer_equiv]
   rw [hCx]
   refine ⟨le_trans ?_ hC, ?_⟩
   · have hz : ∀ z : Subgroup.centralizer ({(⟨Y, hY⟩ : GA)} : Set GA),

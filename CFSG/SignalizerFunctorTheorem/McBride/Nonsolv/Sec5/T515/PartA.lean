@@ -3,6 +3,8 @@ module
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec5.L514
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec5.T515.Core
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.SolQuot.Sol
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.GroupTheory.Solvable_2
 
 public section
 
@@ -25,7 +27,7 @@ theorem le_kDown_of_sol_eq_bot
       have hle : CFSG.inSubgroup CFSG.generalizedFitting (smear J A) ≤
           X ⊓ Subgroup.centralizer (A : Set Γ) :=
         le_inf hF ((Subgroup.map_subtype_le _).trans (smear_le_centralizer J A))
-      exact not_isSolvable_of_not_isMulCommutative hnc (isSolvable_of_le hle hsolv)
+      exact not_isSolvable_of_isSimpleGroup hnc (isSolvable_of_le_of_isSolvable hle hsolv)
     · exact hC
   intro x hx
   refine mem_kDown_iff.mpr ⟨hX.1 hx, fun k hk => ?_⟩

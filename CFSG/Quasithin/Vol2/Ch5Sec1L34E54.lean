@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Vol2.KGFactL34Aut
 public import CFSG.Quasithin.Background.VolIE54
 import CFSG.GroupTheory.PCore.OpenTransport
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34InputsVolI
+import CFSG.Shared.LieType.Simplicity.Classical
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -18,36 +20,6 @@ section Core
 
 variable {H : Type} [Group H]
 
-theorem pCore_subgroupOf_le_pCore (N : Subgroup H) [N.Normal] :
-    (CFSG.pCore 2 H).subgroupOf N ≤ CFSG.pCore 2 ↥N :=
-  le_sSup ⟨inferInstance, (CFSG.pCore_isPGroup (p := 2) (G := H)).comap_subtype⟩
-
-theorem pCore_quotient_pCore_eq_bot : CFSG.pCore 2 (H ⧸ CFSG.pCore 2 H) = ⊥ := by
-  set Q := CFSG.pCore 2 H with hQ
-  set O := CFSG.pCore 2 (H ⧸ Q) with hO
-  set π := QuotientGroup.mk' Q with hπ
-  have hπs : Function.Surjective π := QuotientGroup.mk'_surjective Q
-  have hK : IsPGroup 2 ↥(O.comap π) := by
-    refine (CFSG.pCore_isPGroup (p := 2) (G := H ⧸ Q)).comap_of_ker_isPGroup π ?_
-    rw [hπ, QuotientGroup.ker_mk']
-    exact CFSG.pCore_isPGroup (p := 2) (G := H)
-  have hKn : (O.comap π).Normal := (inferInstance : O.Normal).comap π
-  have hKQ : O.comap π ≤ Q := le_sSup ⟨hKn, hK⟩
-  rw [eq_bot_iff]
-  calc O = (O.comap π).map π := (Subgroup.map_comap_eq_self_of_surjective hπs O).symm
-    _ ≤ Q.map π := Subgroup.map_mono hKQ
-    _ = ⊥ := QuotientGroup.map_mk'_self Q
-
-theorem pCoreOf_top : pCoreOf 2 (⊤ : Subgroup H) = CFSG.pCore 2 H := by
-  unfold pCoreOf
-  rw [← CFSG.LieType.BorelTits.map_pCore_mulEquiv 2 (Subgroup.topEquiv (G := H)).symm,
-    Subgroup.map_map]
-  have : (Subgroup.subtype ⊤).comp (Subgroup.topEquiv (G := H)).symm.toMonoidHom =
-      MonoidHom.id H := by
-    ext x
-    rfl
-  rw [this, Subgroup.map_id]
-
 end Core
 
 section Main
@@ -55,16 +27,12 @@ section Main
 variable {Γ : Type} [Group Γ] [Finite Γ] {X K P : Subgroup Γ}
 
 omit [Finite Γ] in
-theorem mem_pCore_iff (x : ↥X) : x ∈ CFSG.pCore 2 ↥X ↔ (x : Γ) ∈ pCoreOf 2 X :=
-  (CFSG.mem_openPCoreOf_iff x).symm
-
-omit [Finite Γ] in
 theorem lieModel_subgroupOf (hKX : K ≤ X) (hK : LieModel (O2Q K) .PSL 3 2 2) :
     LieModel (↥(K.subgroupOf X) ⧸ CFSG.pCore 2 ↥(K.subgroupOf X)) .PSL 3 2 2 := by
   set e : ↥(K.subgroupOf X) ≃* ↥K := Subgroup.subgroupOfEquivOfLe hKX
   have hmap : (CFSG.pCore 2 ↥(K.subgroupOf X)).map e.toMonoidHom = CFSG.pCore 2 ↥K := by
     exact CFSG.LieType.BorelTits.map_pCore_mulEquiv 2 e
-  exact CFSG.LieType.CurtisTits.lieModel_of_mulEquiv (QuotientGroup.congr _ _ e hmap).symm hK
+  exact LieModel.of_mulEquiv (QuotientGroup.congr _ _ e hmap).symm hK
 
 omit [Finite Γ] in
 theorem exists_two_pow_mem (hKX : K ≤ X) (hXK : X ≤ Subgroup.normalizer (K : Set Γ))
@@ -97,13 +65,6 @@ theorem exists_two_pow_mem (hKX : K ≤ X) (hXK : X ≤ Subgroup.normalizer (K :
   rw [h3]
   exact Subgroup.one_mem _
 
-theorem inf_pCoreOf_le (hKX : K ≤ X) : K ⊓ pCoreOf 2 X ≤ pCoreOf 2 K := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left
-    (fun _j hj => Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer hj,
-      CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 X (hKX hj)⟩)
-    ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 X).to_le inf_le_right)
-
 theorem solvRad_inf_le (hKX : K ≤ X) (hK : LieModel (O2Q K) .PSL 3 2 2) :
     solvRad X ⊓ K ≤ pCoreOf 2 K := by
   set M : Subgroup ↥K := (solvRad X ⊓ K).subgroupOf K with hM
@@ -125,7 +86,7 @@ theorem solvRad_inf_le (hKX : K ≤ X) (hK : LieModel (O2Q K) .PSL 3 2 2) :
     have h := congrArg Subtype.val hab
     exact Subtype.ext (Subtype.ext h)
   set π := QuotientGroup.mk' (CFSG.pCore 2 ↥K) with hπ
-  have hs : IsSimpleGroup (O2Q K) := isSimpleGroup_of_lieModel hK
+  have hs : IsSimpleGroup (O2Q K) := OddStandard.Seitz77.CaseB45.isSimpleGroup_of_lieModel_psl_three_four hK
   have hMb : (M.map π).Normal := Subgroup.Normal.map hMn π (QuotientGroup.mk'_surjective _)
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (M.map π) with hbot | htop
   · intro c hc
@@ -136,7 +97,7 @@ theorem solvRad_inf_le (hKX : K ≤ X) (hK : LieModel (O2Q K) .PSL 3 2 2) :
       have := Subgroup.mem_map_of_mem π hcM
       rw [hbot] at this
       exact this
-    rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, mem_pCore_iff] at h1
+    rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, szN4_mem_pCore_iff] at h1
     exact h1
   · exfalso
     let g : ↥M →* O2Q K := π.comp M.subtype
@@ -180,7 +141,7 @@ variable {Γ : Type} [Group Γ] [Finite Γ] {X K P : Subgroup Γ}
 
 theorem isQuasisimple_of_lieModel {L : Type} [Group L] (h : LieModel L .PSL 3 2 2) :
     CFSG.IsQuasisimple L := by
-  have hs : IsSimpleGroup L := isSimpleGroup_of_lieModel h
+  have hs : IsSimpleGroup L := OddStandard.Seitz77.CaseB45.isSimpleGroup_of_lieModel_psl_three_four h
   have hnc : ∃ a b : L, a * b ≠ b * a := by
     by_contra hc
     push Not at hc
@@ -236,8 +197,8 @@ theorem lieModel_kBar (hKX : K ≤ X) (hXK : X ≤ Subgroup.normalizer (K : Set 
     | H k =>
       have h1 : f k = 1 := hq
       rw [QuotientGroup.eq_one_iff]
-      exact pCore_subgroupOf_le_pCore Kx ((hfk k).mp h1)
-  exact CFSG.LieType.CurtisTits.lieModel_of_mulEquiv (MulEquiv.ofBijective θ ⟨hθi, hθs⟩)
+      exact S153M.pCore_subgroupOf_le Kx ((hfk k).mp h1)
+  exact LieModel.of_mulEquiv (MulEquiv.ofBijective θ ⟨hθi, hθs⟩)
     (lieModel_subgroupOf hKX hK)
 
 omit [Finite Γ] in
@@ -255,7 +216,7 @@ theorem centralizer_kBar_eq_bot (hKX : K ≤ X) (hXK : X ≤ Subgroup.normalizer
   intro q hq
   induction q using QuotientGroup.induction_on with
   | H x =>
-    rw [Subgroup.mem_bot, QuotientGroup.eq_one_iff, mem_pCore_iff]
+    rw [Subgroup.mem_bot, QuotientGroup.eq_one_iff, szN4_mem_pCore_iff]
     refine hXC ⟨x.2, hXK x.2,
       CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 K (hXK x.2), fun u hu => ?_⟩
     have huK : (⟨u, hKX hu⟩ : ↥X) ∈ K.subgroupOf X := by
@@ -263,7 +224,7 @@ theorem centralizer_kBar_eq_bot (hKX : K ≤ X) (hXK : X ≤ Subgroup.normalizer
       exact hu
     have h1 := Subgroup.mem_centralizer_iff.mp hq _ ⟨_, huK, rfl⟩
     rw [QuotientGroup.mk'_apply, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul,
-      QuotientGroup.eq, mem_pCore_iff] at h1
+      QuotientGroup.eq, szN4_mem_pCore_iff] at h1
     have h2 : (x : Γ) * u * (x : Γ)⁻¹ * u⁻¹ ∈ pCoreOf 2 X := by
       have h3 := CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 X (X.mul_mem x.2 (hKX hu))
       have h4 := (Subgroup.mem_normalizer_iff.mp h3 _).mp h1
@@ -274,7 +235,7 @@ theorem centralizer_kBar_eq_bot (hKX : K ≤ X) (hXK : X ≤ Subgroup.normalizer
       rwa [e] at h4
     have h5 : (x : Γ) * u * (x : Γ)⁻¹ * u⁻¹ ∈ K :=
       K.mul_mem ((Subgroup.mem_normalizer_iff.mp (hXK x.2) u).mp hu) (K.inv_mem hu)
-    exact inf_pCoreOf_le hKX ⟨h5, h2⟩
+    exact C24Pf.inf_pCoreOf_le hKX ⟨h5, h2⟩
 
 theorem genFitting_eq_kBar (hKX : K ≤ X) (hXK : X ≤ Subgroup.normalizer (K : Set Γ))
     (hK : LieModel (O2Q K) .PSL 3 2 2) (hP : IsPGroup 2 P) (hX : X = K ⊔ P) :
@@ -282,11 +243,11 @@ theorem genFitting_eq_kBar (hKX : K ≤ X) (hXK : X ≤ Subgroup.normalizer (K :
   have hn := kBar_normal hKX hXK
   have hq := isQuasisimple_of_lieModel (lieModel_kBar hKX hXK hK)
   have hO2 : pCoreOf 2 (⊤ : Subgroup (O2Q X)) = ⊥ := by
-    rw [pCoreOf_top]
-    exact pCore_quotient_pCore_eq_bot
+    rw [LocalAnalysis.UniquenessCase.UC22.pCoreOf_top_eq_pCore_two]
+    exact GH74.QTGen4.pCore_two_quotient_eq_bot_1317
   exact InternalSec.quasithinGenFitting_eq_of_two_pow (Y := (⊤ : Subgroup (O2Q X)))
     (L := kBar X K) le_top (fun y _ l hl => hn.conj_mem l hl y)
-    (CFSG.Quasithin.B1Red.isQuasisimple_to_open hq)
+    (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hq)
     (fun y _ => exists_two_pow_mem_kBar hKX hXK hP hX y) hO2
 
 theorem isQuasisimple_genFitting (hKX : K ≤ X) (hXK : X ≤ Subgroup.normalizer (K : Set Γ))
@@ -332,7 +293,7 @@ theorem hasNoFaithfulFFModulesMod_pCoreOf (h51 : AsB51) (hS : SQTKGroup ↥X) (h
   have : (K.subgroupOf X).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hKX).mpr hXK
   have hker : ρ.ker = CFSG.pCore 2 ↥X := by
     ext x
-    rw [MonoidHom.mem_ker, hρ, mem_pCore_iff]
+    rw [MonoidHom.mem_ker, hρ, szN4_mem_pCore_iff]
   have hKl := lieModel_subgroupOf hKX hK
   have hnt : ¬ K.subgroupOf X ≤ ρ.ker := by
     rw [hker]

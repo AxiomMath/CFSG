@@ -65,7 +65,7 @@ theorem rck_rootChar_closure
     have hxS : x ∈ S := hS ▸ hx
     have hyS : y ∈ S := hS ▸ hy
     have h1 : g0⁻¹ * (x * y) * g0 = (g0⁻¹ * x * g0) * (g0⁻¹ * y * g0) := by group
-    rw [h1, rck_coord_mul (hSt x hxS) (hSt y hyS), CTTorus.rootChar_mul, ihx, ihy, mul_one]
+    rw [h1, rck_coord_mul (hSt x hxS) (hSt y hyS), ClassicalInvolution.ModelFacts.Levi.rootChar_mul, ihx, ihy, mul_one]
   | inv x hx ih =>
     have hxS : x ∈ S := hS ▸ hx
     have h1 : g0⁻¹ * x⁻¹ * g0 = (g0⁻¹ * x * g0)⁻¹ := by group
@@ -81,7 +81,7 @@ theorem rck_rootChar_closure
     rw [h1, hinv]
     have h3 : rootChar (rckTorusCoord (g0⁻¹ * x * g0))⁻¹ γ =
         (rootChar (rckTorusCoord (g0⁻¹ * x * g0)) γ)⁻¹ := by
-      have hm := CTTorus.rootChar_mul (rckTorusCoord (g0⁻¹ * x * g0))⁻¹ (rckTorusCoord (g0⁻¹ * x * g0)) γ
+      have hm := ClassicalInvolution.ModelFacts.Levi.rootChar_mul (rckTorusCoord (g0⁻¹ * x * g0))⁻¹ (rckTorusCoord (g0⁻¹ * x * g0)) γ
       rw [inv_mul_cancel, CTTorus.rootChar_one] at hm
       exact eq_inv_of_mul_eq_one_left hm.symm
     rw [h3, h2, inv_one]
@@ -189,7 +189,7 @@ theorem rckRelOneUse_holds :
         have h1 : rootChar a γ = 1 := h
         show rootChar b γ = 1
         rw [hbk, rck_rootChar_zpow, h1, one_zpow]
-    obtain ⟨j, hj⟩ := rck_component_transfer hker iJ
+    obtain ⟨j, hj⟩ := TableCRes.exists_componentRoots_eq hker iJ
     obtain ⟨α, hα⟩ : (componentRoots ((rootCharHom a).prod (rootCharHom b)) iJ).Nonempty := by
       induction iJ using Quotient.inductionOn with
       | h α => exact ⟨α.1, α.2, rfl⟩
@@ -240,8 +240,8 @@ theorem rckRelOneUse_holds :
       sup_le (Subgroup.zpowers_le.2 hxaA) (Subgroup.zpowers_le.2 hxbA)
     have hker2 := rck_fam_zpowers_kernel (g0 := S.D.g0) hxa
     have hker1 := rck_fam_pair_kernel (g0 := S.D.g0) hxa hxb
-    obtain ⟨iK, hiK⟩ := rck_component_transfer hker2.symm i
-    obtain ⟨iJ', hiJ⟩ := rck_component_transfer hker1.symm iJ
+    obtain ⟨iK, hiK⟩ := TableCRes.exists_componentRoots_eq hker2.symm i
+    obtain ⟨iJ', hiJ⟩ := TableCRes.exists_componentRoots_eq hker1.symm iJ
     have hres := hR1 X t n f ψ p G₀ A B₁ D J L R Rm K e ht hcfg hKJ θ A' hframe htoral S.D S.ρ hΦ
       S.frob hA'T (Subgroup.zpowers xa ⊔ Subgroup.zpowers xb) (Subgroup.zpowers xa) le_sup_left hle
       h1card h2card iJ' iK (by rw [← hiJ, ← hiK]; exact hsub) (by rw [← hiK]; exact hshape)

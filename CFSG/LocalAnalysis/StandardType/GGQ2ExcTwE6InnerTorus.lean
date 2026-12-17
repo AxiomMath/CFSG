@@ -29,16 +29,6 @@ private theorem twIn_zmodPowHom_pow_three {M : Type*} [Group M] {ζ : M} (hζ : 
       show ((3 : ℕ) : ZMod 3) = 0 by decide, zero_mul]
   rw [hz, map_one]
 
-private theorem twIn_zetaVec_pow_three {L : Type} [Field L] {ζ : Lˣ} (hζ : ζ ^ 3 = 1)
-    (x : Fin Tag.E6.rank → ZMod 3) (i : Fin Tag.E6.rank) :
-    zetaVec ζ hζ x i ^ 3 = 1 := by
-  rw [zetaVec_apply, ← pow_mul, Nat.mul_comm, pow_mul, hζ, one_pow]
-
-private theorem twIn_rootChar_neg {τ : Tag} {L : Type} [Field L]
-    (a : Fin τ.rank → Lˣ) (v : Fin τ.rank → ℤ) :
-    rootChar a (-v) = (rootChar a v)⁻¹ := by
-  simp only [rootChar, Pi.neg_apply, zpow_neg, Finset.prod_inv_distrib]
-
 
 private theorem twIn_corootPair_single_single (j l : Fin Tag.E6.rank) :
     corootPair (Pi.single j 1 : Fin Tag.E6.rank → ℤ) (Pi.single l 1) =
@@ -84,7 +74,7 @@ private theorem twIn_zetaTorus_subset_top {L : Type} [Field L] [IsAlgClosed L] {
           _ = rootChar (zetaVec ζ hζ x) γ ^ 3 := by norm_num
           _ = 1 := h3
       exact eq_inv_of_mul_eq_one_left h3'
-    rw [hS.2.2 γ hγ, twIn_rootChar_neg]
+    rw [hS.2.2 γ hγ, ClassicalInvolution.G2D4Models.rootChar_neg_inv]
     simpa [hS.1] using h2.symm
   · rw [rootDiagUnit_pow, ← rootDiagUnit_one]
     congr 1
@@ -167,7 +157,7 @@ theorem fullThreeTorus_inf_Γ_eq_zetaTorus {L : Type} [Field L] [IsAlgClosed L] 
     (S : LangSetup Tag.E6 L p) (hS : NegLangTwo S) {ζ : Lˣ} (hζ : ζ ^ 3 = 1)
     (hζo : orderOf ζ = 3) : fullThreeTorus S ⊓ S.Γ = zetaTorus ζ hζ hypE6 := by
   have : CharP L 2 :=
-    CFSG.StandardType.LangRat.charP_two_of_langSetup_q_eq_two_pow (f := 1) S
+    LangRat.orbitTwo_charP_two (f := 1) S
       (by rw [hS.1]; norm_num)
   obtain ⟨Fr, hFr, hΦ⟩ := twIn_twisted_frobenius_form S hS.1 hS.2.2
   have halg : ∀ c : L, ∃ n : ℕ, 0 < n ∧ c ^ (2 ^ n) = c := by

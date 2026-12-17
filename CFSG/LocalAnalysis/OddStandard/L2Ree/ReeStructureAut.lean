@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.Generic.S45.Defs
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HypOne.Generic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -9,12 +12,6 @@ namespace CFSG.OddStandard.L2Ree
 
 open Subgroup CFSG.GH74.Generic.S45 CFSG.LocalAnalysis.ComponentInitial.Finkelstein1977
   CFSG.EvenSporadicStandard.HypOne CFSG.ComponentClassification.PerfectAutomorphisms
-
-theorem isPGroup_zpowers_of_pow_four {X : Type*} [Group X] {x : X} (hx : x ^ 4 = 1) :
-    IsPGroup 2 (zpowers x) := by
-  have h : orderOf x ∣ 2 ^ 2 := orderOf_dvd_of_pow_eq_one (by simpa using hx)
-  obtain ⟨m, -, hm⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 h
-  exact IsPGroup.of_card (n := m) (by rw [Nat.card_zpowers, hm])
 
 section KBase
 
@@ -27,7 +24,7 @@ theorem kBase_center_eq_bot (h : KBase Y) : center Y = ⊥ := by
   have h8 : 8 ∣ Nat.card Y := by
     rw [← (hR R).2.2.1]
     exact Subgroup.card_subgroup_dvd_card (R : Subgroup Y)
-  refine center_eq_bot_of_isSimpleGroup (fun hp => ?_)
+  refine ComponentClassification.StandardRecognition.center_eq_bot_of_not_prime (fun hp => ?_)
   rcases hp.eq_one_or_self_of_dvd 8 h8 with h1 | h1
   · omega
   · rw [← h1] at hp
@@ -43,7 +40,7 @@ theorem kBase_pow_two_eq_one (h : KBase Y) {x : Y} (hx : x ^ 4 = 1) : x ^ 2 = 1 
 theorem kBase_mulAut_pow_two_eq_one (h : KBase Y) {α : MulAut Y} (hα : α ^ 4 = 1) :
     α ^ 2 = 1 := by
   obtain ⟨g, rfl⟩ := h.2.1 α (isPGroup_zpowers_of_pow_four hα)
-  have hinj := conj_injective_of_center_eq_bot (kBase_center_eq_bot h)
+  have hinj := conj_injective_of_center_bot (kBase_center_eq_bot h)
   have h4 : g ^ 4 = 1 := hinj (by rw [map_pow, hα, map_one])
   rw [← map_pow, kBase_pow_two_eq_one h h4, map_one]
 

@@ -60,7 +60,7 @@ private theorem huppert611_center_mem_projective_perm_ker
       rw [Matrix.SpecialLinearGroup.toLin'_apply]
       funext i
       rw [← hscalar]
-      simp [Matrix.toLin'_apply]
+      simp
 
 private theorem huppert611_mem_center_of_projective_trivial
     {K : Type u} [Field K] (n : ℕ)
@@ -87,7 +87,7 @@ private theorem huppert611_mem_center_of_projective_trivial
   refine ⟨c, ?_, ?_⟩
   · have hdet :
         LinearMap.det (Matrix.SpecialLinearGroup.toLin' A).toLinearMap = 1 := by
-      rw [Matrix.SpecialLinearGroup.toLin'_to_linearMap, LinearMap.det_toLin']
+      rw [Matrix.SpecialLinearGroup.toLin'_to_linearMap, Matrix.det_mulVecLin]
       exact A.property
     rw [hc] at hdet
     simpa using hdet
@@ -308,10 +308,10 @@ public theorem huppert_II_6_11_projective_action
   let S : SL := ⟨M, hMdet⟩
   have hSlin : Matrix.SpecialLinearGroup.toLin' S = gLin := by
     apply (LinearEquiv.toLinearMap_injective.eq_iff).mp
-    change Matrix.toLin' (LinearMap.toMatrix'
-      (gLin : (Fin n → K) →ₗ[K] (Fin n → K))) =
+    change (LinearMap.toMatrix'
+      (gLin : (Fin n → K) →ₗ[K] (Fin n → K))).mulVecLin =
       (gLin : (Fin n → K) →ₗ[K] (Fin n → K))
-    exact Matrix.toLin'_toMatrix' _
+    exact LinearMap.mulVecLin_toMatrix' _
   let q : PSL := QuotientGroup.mk' (Subgroup.center SL) S
   refine ⟨q, ?_, ?_⟩
   · change S • a = c
@@ -336,3 +336,7 @@ public theorem huppert_II_6_11_projective_action
 
 end External
 end CFSG.BenderSuzuki
+
+namespace CFSG.Quasithin.Vol2.Ch11.SecB
+
+end CFSG.Quasithin.Vol2.Ch11.SecB

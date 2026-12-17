@@ -65,7 +65,7 @@ theorem lineConfig_of_linesAt (h : Hyp G D) (hsing : ∀ x ∈ D, rootSet D x = 
   have hD := h.root
   have hd2 := hD.mul_self_eq_one hd
   have hdc : ¬ Commute d c := fun hdc => by
-    have := orderOf_dvd_of_pow_eq_one ((commute_iff_mul_sq_eq_one hd2
+    have := orderOf_dvd_of_pow_eq_one ((commute_iff_sq_eq_one hd2
       (hD.mul_self_eq_one hc)).1 hdc)
     rw [h5] at this
     exact absurd this (by norm_num)

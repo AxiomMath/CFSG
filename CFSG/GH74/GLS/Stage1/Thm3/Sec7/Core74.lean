@@ -2,6 +2,13 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec7.GrpA
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec7.Basic
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -97,11 +104,11 @@ theorem K4_elems : ∀ a ∈ K4 z t, a = 1 ∨ a = z ∨ a = t ∨ a = z * t := 
     obtain ⟨j, rfl⟩ := mem_zpowers_iff.1 hy
     exact (hc.zpow_zpow i j).eq
   obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ :=
-    A.mem_sup_of_commute hcomm (show a ∈ zpowers z ⊔ zpowers t from ha)
+    HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm (show a ∈ zpowers z ⊔ zpowers t from ha)
   obtain ⟨i, rfl⟩ := mem_zpowers_iff.1 ha₁
   obtain ⟨j, rfl⟩ := mem_zpowers_iff.1 ha₂
-  rcases B.zpow_of_sq_eq_one c.z_sq i with h1 | h1 <;>
-    rcases B.zpow_of_sq_eq_one c.t_sq j with h2 | h2
+  rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq c.z_sq i with h1 | h1 <;>
+    rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq c.t_sq j with h2 | h2
   · left; rw [h1, h2, one_mul]
   · right; right; left; rw [h1, h2, one_mul]
   · right; left; rw [h1, h2, mul_one]
@@ -128,13 +135,13 @@ theorem E_le_KD : E ≤ K4 z t ⊔ Dsub E S₁ E₂ := by
   have hzE := c.z_mem_E
   have htE := c.t_mem_E
   have p1 : ∀ x ∈ E, ∀ y ∈ E, x ∈ S₁ ∨ y ∈ S₁ ∨ x⁻¹ * y ∈ S₁ := fun x hx y hy =>
-    A.relIndex_two_pigeon c.S₁idx (c.E_le_S hx) (c.E_le_S hy)
+    relIndex_two_pigeon c.S₁idx (c.E_le_S hx) (c.E_le_S hy)
   have p2 := c.E₂idx
-  have hK4z : z ∈ K4 z t := mem_sup_left (mem_zpowers z)
-  have hK4t : t ∈ K4 z t := mem_sup_right (mem_zpowers t)
+  have hK4z : z ∈ K4 z t := Subgroup.mem_sup_left (mem_zpowers z)
+  have hK4t : t ∈ K4 z t := Subgroup.mem_sup_right (mem_zpowers t)
   by_cases h1 : e ∈ S₁ <;> by_cases h2 : e ∈ E₂
   · have : e ∈ Dsub E S₁ E₂ := ⟨⟨he, h1⟩, h2⟩
-    exact mem_sup_right this
+    exact Subgroup.mem_sup_right this
   · have hz2 : z⁻¹ * e ∈ E₂ := by
       rcases p2 z hzE e he with h | h | h
       · exact absurd h c.zE₂
@@ -144,7 +151,7 @@ theorem E_le_KD : E ≤ K4 z t ⊔ Dsub E S₁ E₂ := by
     have hD : z⁻¹ * e ∈ Dsub E S₁ E₂ := ⟨⟨E.mul_mem (E.inv_mem hzE) he, hz1⟩, hz2⟩
     have e' : e = z * (z⁻¹ * e) := by group
     rw [e']
-    exact mul_mem (mem_sup_left hK4z) (mem_sup_right hD)
+    exact mul_mem (Subgroup.mem_sup_left hK4z) (Subgroup.mem_sup_right hD)
   · have ht1 : t⁻¹ * e ∈ S₁ := by
       rcases p1 t htE e he with h | h | h
       · exact absurd h c.t_nS₁
@@ -154,7 +161,7 @@ theorem E_le_KD : E ≤ K4 z t ⊔ Dsub E S₁ E₂ := by
     have hD : t⁻¹ * e ∈ Dsub E S₁ E₂ := ⟨⟨E.mul_mem (E.inv_mem htE) he, ht1⟩, ht2⟩
     have e' : e = t * (t⁻¹ * e) := by group
     rw [e']
-    exact mul_mem (mem_sup_left hK4t) (mem_sup_right hD)
+    exact mul_mem (Subgroup.mem_sup_left hK4t) (Subgroup.mem_sup_right hD)
   · have hztE : z * t ∈ E := E.mul_mem hzE htE
     have hzt1 : z * t ∉ S₁ := by
       intro h
@@ -179,7 +186,7 @@ theorem E_le_KD : E ≤ K4 z t ⊔ Dsub E S₁ E₂ := by
     have hD : (z * t)⁻¹ * e ∈ Dsub E S₁ E₂ := ⟨⟨E.mul_mem (E.inv_mem hztE) he, ht1⟩, ht2⟩
     have e' : e = (z * t) * ((z * t)⁻¹ * e) := by group
     rw [e']
-    exact mul_mem (mem_sup_left ((K4 z t).mul_mem hK4z hK4t)) (mem_sup_right hD)
+    exact mul_mem (Subgroup.mem_sup_left ((K4 z t).mul_mem hK4z hK4t)) (Subgroup.mem_sup_right hD)
 
 theorem prod_eq : K4 z t ⊔ Dsub E S₁ E₂ = E :=
   le_antisymm (sup_le c.K4_le_E (Dsub_le_E E S₁ E₂)) c.E_le_KD
@@ -199,14 +206,14 @@ theorem P_le_S₁ : P₁ ⊔ P₂ ≤ S₁ := sup_le c.P₁S₁ c.P₂S₁
 theorem E₁_le {e : G} (he : e ∈ E) (heS₁ : e ∈ S₁) : e ∈ P₁ ⊔ Dsub E S₁ E₂ := by
   have h1 : e ∈ K4 z t ⊔ Dsub E S₁ E₂ := by rw [c.prod_eq]; exact he
   obtain ⟨a, ha, d, hd, rfl⟩ :=
-    A.mem_sup_of_commute (A := K4 z t) (B := Dsub E S₁ E₂)
+    HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (V := K4 z t) (R := Dsub E S₁ E₂)
       (fun a ha b hb => c.K4_central a ha b hb.1.1) h1
   have haS₁ : a ∈ S₁ := by
     have := S₁.mul_mem heS₁ (S₁.inv_mem hd.1.2)
     simpa using this
   rcases c.K4_elems a ha with h | h | h | h
-  · rw [h, one_mul]; exact mem_sup_right hd
-  · rw [h]; exact mul_mem (mem_sup_left c.zP₁) (mem_sup_right hd)
+  · rw [h, one_mul]; exact Subgroup.mem_sup_right hd
+  · rw [h]; exact mul_mem (Subgroup.mem_sup_left c.zP₁) (Subgroup.mem_sup_right hd)
   · rw [h] at haS₁; exact absurd haS₁ c.t_nS₁
   · exfalso
     apply c.t_nS₁
@@ -230,7 +237,7 @@ theorem P₂_le : P₂ ≤ P₁ ⊔ Dsub E S₁ E₂ := by
   have h1 := c.E₁_le he heS₁
   have e' : p = (p * (t * p * t⁻¹)) * (t * p * t⁻¹)⁻¹ := by group
   rw [e']
-  exact mul_mem h1 ((P₁ ⊔ Dsub E S₁ E₂).inv_mem (mem_sup_left hp'))
+  exact mul_mem h1 ((P₁ ⊔ Dsub E S₁ E₂).inv_mem (Subgroup.mem_sup_left hp'))
 
 theorem S₁_le : S₁ ≤ P₁ ⊔ Dsub E S₁ E₂ := by
   intro s hs
@@ -258,7 +265,7 @@ theorem P₁_inf_D : P₁ ⊓ Dsub E S₁ E₂ = ⊥ := by
     rwa [e] at this
   have hz : x ∈ zpowers z := c.P₁₂ ⟨hxP, hx2⟩
   obtain ⟨k, hk⟩ := mem_zpowers_iff.1 hz
-  rcases B.zpow_of_sq_eq_one c.z_sq k with h | h
+  rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq c.z_sq k with h | h
   · rw [← hk, h]
   · exfalso
     have hxz : x = z := hk.symm.trans h
@@ -288,7 +295,7 @@ theorem quot_equiv :
     intro y
     obtain ⟨s, rfl⟩ := QuotientGroup.mk_surjective y
     have hs : (s : G) ∈ Dsub E S₁ E₂ ⊔ P₁ := by rw [sup_comm, ← c.S₁_eq]; exact s.2
-    obtain ⟨d, hd, p, hp, hdp⟩ := A.mem_sup_of_le_normalizer c.D_norm_P₁ hs
+    obtain ⟨d, hd, p, hp, hdp⟩ := mem_sup_of_normalizer c.D_norm_P₁ hs
     refine ⟨⟨d, hd⟩, ?_⟩
     simp only [φ, MonoidHom.comp_apply, QuotientGroup.mk'_apply]
     rw [QuotientGroup.eq, Subgroup.mem_subgroupOf]
@@ -301,23 +308,23 @@ theorem P_eq_sup : P₁ ⊔ P₂ = P₁ ⊔ (Dsub E S₁ E₂ ⊓ (P₁ ⊔ P₂
   · intro y hy
     have hyS₁ : y ∈ S₁ := c.P_le_S₁ hy
     have hy' : y ∈ Dsub E S₁ E₂ ⊔ P₁ := by rw [sup_comm, ← c.S₁_eq]; exact hyS₁
-    obtain ⟨d, hd, p, hp, rfl⟩ := A.mem_sup_of_le_normalizer c.D_norm_P₁ hy'
+    obtain ⟨d, hd, p, hp, rfl⟩ := mem_sup_of_normalizer c.D_norm_P₁ hy'
     have hdP : d ∈ P₁ ⊔ P₂ := by
-      have := (P₁ ⊔ P₂).mul_mem hy ((P₁ ⊔ P₂).inv_mem (mem_sup_left hp))
+      have := (P₁ ⊔ P₂).mul_mem hy ((P₁ ⊔ P₂).inv_mem (Subgroup.mem_sup_left hp))
       simpa using this
-    exact mul_mem (mem_sup_right ⟨hd, hdP⟩) (mem_sup_left hp)
+    exact mul_mem (Subgroup.mem_sup_right ⟨hd, hdP⟩) (Subgroup.mem_sup_left hp)
   · exact sup_le le_sup_left inf_le_right
 
 theorem card_S₁ [Finite G] :
     Nat.card ↥S₁ = Nat.card ↥P₁ * Nat.card ↥(Dsub E S₁ E₂) := by
-  have h1 := A.card_sup_mul_card_inf c.D_norm_P₁
+  have h1 := Sec4.M.card_sup_mul_card_inf c.D_norm_P₁
   rw [← c.S₁_eq, c.P₁_inf_D, Subgroup.card_bot] at h1
   simpa using h1
 
 theorem card_P [Finite G] :
     Nat.card ↥(P₁ ⊔ P₂) = Nat.card ↥P₁ * Nat.card ↥(Dsub E S₁ E₂ ⊓ (P₁ ⊔ P₂)) := by
   have hn : (Dsub E S₁ E₂ ⊓ (P₁ ⊔ P₂)) ≤ normalizer (P₁ : Set G) := inf_le_left.trans c.D_norm_P₁
-  have h1 := A.card_sup_mul_card_inf hn
+  have h1 := Sec4.M.card_sup_mul_card_inf hn
   have hbot : P₁ ⊓ (Dsub E S₁ E₂ ⊓ (P₁ ⊔ P₂)) = ⊥ := by
     rw [eq_bot_iff]
     rintro x ⟨hx1, hx2⟩
@@ -365,7 +372,7 @@ theorem inter_iso :
     have hs : (s : G) ∈ (Dsub E S₁ E₂ ⊓ (P₁ ⊔ P₂)) ⊔ P₁ := by
       rw [sup_comm, ← c.P_eq_sup]; exact s.2
     have hn : (Dsub E S₁ E₂ ⊓ (P₁ ⊔ P₂)) ≤ normalizer (P₁ : Set G) := inf_le_left.trans c.D_norm_P₁
-    obtain ⟨d, hd, p, hp, hdp⟩ := A.mem_sup_of_le_normalizer hn hs
+    obtain ⟨d, hd, p, hp, hdp⟩ := mem_sup_of_normalizer hn hs
     refine ⟨⟨d, hd⟩, ?_⟩
     simp only [ψ, MonoidHom.comp_apply, QuotientGroup.mk'_apply]
     rw [QuotientGroup.eq, Subgroup.mem_subgroupOf]
@@ -376,7 +383,7 @@ theorem inter_iso :
   have hχsurj : Function.Surjective χ := by
     intro y
     obtain ⟨s, rfl⟩ := QuotientGroup.mk_surjective y
-    obtain ⟨a, ha, b, hb, hab⟩ := A.mem_sup_of_commute c.P₁P₂ (s.2 : (s : G) ∈ P₁ ⊔ P₂)
+    obtain ⟨a, ha, b, hb, hab⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm c.P₁P₂ (s.2 : (s : G) ∈ P₁ ⊔ P₂)
     refine ⟨⟨b, hb⟩, ?_⟩
     simp only [χ, MonoidHom.comp_apply, QuotientGroup.mk'_apply]
     rw [QuotientGroup.eq, Subgroup.mem_subgroupOf]

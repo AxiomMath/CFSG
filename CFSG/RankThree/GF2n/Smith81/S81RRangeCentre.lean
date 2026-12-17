@@ -12,34 +12,9 @@ variable {K : Type*} [Field K]
 
 open exteriorPower Matrix
 
-private theorem m5p_rho_one : rho K (1 : GL (Fin 6) K) = 1 :=
-  map_one (TauCeti.extPowerRep K 6 3)
-
-private theorem m5p_rho_mul_apply (g h : GL (Fin 6) K) (ξ : Cube K) :
-    rho K (g * h) ξ = rho K g (rho K h ξ) := by
-  rw [rho, map_mul, mul_apply_eq_comp]
-
-private theorem m5p_rho_inv_cancel (c : GL (Fin 6) K) (η : Cube K) :
-    rho K c⁻¹ (rho K c η) = η := by
-  rw [← m5p_rho_mul_apply, inv_mul_cancel, m5p_rho_one, one_apply_eq_self]
-
-private theorem m5p_rho_conj_apply (c x : GL (Fin 6) K) (η : Cube K) :
-    rho K (c * x * c⁻¹) (rho K c η) = rho K c (rho K x η) := by
-  rw [m5p_rho_mul_apply, m5p_rho_inv_cancel, m5p_rho_mul_apply]
-
 private theorem m5p_rho_sub_one_conj (c x : GL (Fin 6) K) (η : Cube K) :
     rho K c ((rho K x - 1) η) = (rho K (c * x * c⁻¹) - 1) (rho K c η) := by
-  simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub, m5p_rho_conj_apply]
-
-private theorem m5p_cfm_zero_of_range [CharP K 2] (i j : Fin 6) (hij : i ≠ j) (c : K)
-    {η : Cube K} (hη : η ∈ LinearMap.range (rho K (transvGL K i j hij c) - 1))
-    {m : ℕ} (hm : m < 64)
-    (hsupp : ¬(m.testBit i.val = true ∧ m.testBit j.val = false)) :
-    cfm K η m = 0 := by
-  obtain ⟨ξ, rfl⟩ := LinearMap.mem_range.mp hη
-  rw [LinearMap.sub_apply, one_apply_eq_self, cfm_sub,
-    cfm_rho_transv i j hij c ξ m hm, ite_eq_right hsupp]
-  simp
+  simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub, rho_conj_apply]
 
 private theorem m5p_three_masks : ∀ k : Fin 64, k.val.testBit 0 = true →
     k.val.testBit 1 = false → k.val.testBit 2 = false → (mset k.val).card = 3 →
@@ -79,8 +54,8 @@ theorem pure_of_range_inf_range_std [CharP K 2] (α β : K) :
           · exact absurd h h25
           · exact absurd h h41
           · exact absurd h h49
-        · exact m5p_cfm_zero_of_range 0 2 (by decide) β h2 hm hB
-      · exact m5p_cfm_zero_of_range 0 1 (by decide) α h1 hm hA
+        · exact cfm_eq_zero_of_mem_range_transv 0 2 (by decide) β h2 hm hB
+      · exact cfm_eq_zero_of_mem_range_transv 0 1 (by decide) α h1 hm hA
     · exact cf_of_card_ne _ hc
   have hdec : ξ = cfm K ξ 25 • ub K 0 3 4 (by decide) (by decide) +
       cfm K ξ 41 • ub K 0 3 5 (by decide) (by decide) +
@@ -152,6 +127,6 @@ theorem pure_of_range_inf_range_centre [CharP K 2] {x y : GL (Fin 6) K} {a f g :
     rw [← hcy, ← m5p_rho_sub_one_conj, hη2]
   have hp := pure_of_range_inf_range_std α β (rho K cG ξ) (Submodule.mem_inf.mpr ⟨hT1, hT2⟩)
   have hq := hp.rho cG⁻¹
-  rwa [m5p_rho_inv_cancel] at hq
+  rwa [rho_inv_cancel_apply] at hq
 
 end CFSG.RankThree.GF2n.Smith81.A5Cube

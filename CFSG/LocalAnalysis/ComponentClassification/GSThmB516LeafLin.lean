@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmB516LeafOdd
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB516LeafOrd
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB516LeafInner
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofX10LinRecog
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LieType.Simplicity.Classical
 
 public section
 
@@ -16,13 +19,6 @@ open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 open Pump516
 
 namespace Pump516
-
-theorem center_eq_bot_of_nonabelian {S : Type} [Group S] [IsSimpleGroup S]
-    (hna : ∃ x y : S, x * y ≠ y * x) : center S = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center S) with h | h
-  · exact h
-  · obtain ⟨x, y, hxy⟩ := hna
-    exact absurd (mem_center_iff.mp (h ▸ mem_top y) x) hxy
 
 theorem eq_of_two_lieModels_psl_two {X : Type} [Group X] {p e e' : ℕ} (hp2 : p ≠ 2)
     (h : Blueprint.LieModel X .PSL 2 p e) (h' : Blueprint.LieModel X .PSL 2 p e') : e = e' := by
@@ -77,13 +73,13 @@ theorem cf516LinRow :
     rw [h, orderOf_one] at hct
     omega
   have hJα : J ≤ fixedSubgroup (MulAut.conj t) := by
-    rw [fixedSubgroup_conj]
+    rw [AschbacherComponentInvolution.fixed_conjugation_eq_centralizer]
     exact hJC
   have hJα' : IsPComponent 2 (J.subgroupOf (fixedSubgroup (MulAut.conj t))) := by
-    rw [fixedSubgroup_conj]
+    rw [AschbacherComponentInvolution.fixed_conjugation_eq_centralizer]
     exact hJ
   have hJs : IsSimpleGroup (J ⧸ pPrimeCore 2 J) :=
-    Pump516.isSimpleGroup_of_lieModel_psl (by norm_num) hJm
+    CatLeafProof.X10Sp.isSimpleGroup_of_lieModel_psl (by norm_num) hJm
   obtain ⟨hJc, hJZ, ⟨eJ⟩⟩ := fixed_component_data hQ hc2 hc1 hJα hJα' hJs
   have hJm' := lieModel_center_of_fixed eJ hJm
   have hcases : ComponentCases r (linInnerTuples n e) (J.subgroupOf (fixedSubgroup

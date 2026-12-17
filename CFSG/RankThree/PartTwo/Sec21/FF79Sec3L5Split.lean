@@ -7,6 +7,8 @@ import CFSG.Adapters.StatedClassicalSmallOrders
 import CFSG.LieType.Simplicity.Classical
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Proving.QuasisimpleOfCentralKer
 public import CFSG.GroupTheory.Fitting.LayerTopBot
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Shared.Adapters.StatedClassicalOrders
 
 public section
 
@@ -15,18 +17,6 @@ namespace CFSG.RankThree.PartTwo.Sec21.FF79
 open CFSG CFSG.RankThree.PartTwo.Sec21
 open CFSG.Assembly.LowTwoRank (StatedClassicalModel)
 open scoped commutatorElement
-
-theorem s35_layer_normal {H : Type*} [Group H] : (layer H).Normal := by
-  refine ⟨fun n hn g => ?_⟩
-  have h := WholeGroup.layer_map_mulEquiv (MulAut.conj g)
-  rw [← h]
-  exact Subgroup.mem_map.mpr ⟨n, hn, by simp [mul_assoc]⟩
-
-theorem s35_factorization_20160 : (20160 : ℕ).factorization 3 = 2 := by
-  have h : (20160 : ℕ) = 3 ^ 2 * 2240 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
 theorem s35_card_sylow_inf {H : Type} [Group H] [Finite H] {S L : Subgroup H} [L.Normal]
     (hS : IsSylowOf 3 S ⊤) (hL : Nat.card L = 20160) : Nat.card ↥(S ⊓ L) = 9 := by
@@ -37,7 +27,7 @@ theorem s35_card_sylow_inf {H : Type} [Group H] [Finite H] {S L : Subgroup H} [L
     exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp hS.2.2
   have h1 := hS'.inf_of_le_normalizer (N := L) le_top (by
     rw [Subgroup.normalizer_eq_top_iff.mpr inferInstance])
-  rw [CFSG.ABGLocalTools.IsSylowOf.card_eq h1, hL, s35_factorization_20160]
+  rw [CFSG.ABGLocalTools.IsSylowOf.card_eq h1, hL, factorization_20160_three]
   norm_num
 
 theorem s35_layer_card {H : Type} [Group H]

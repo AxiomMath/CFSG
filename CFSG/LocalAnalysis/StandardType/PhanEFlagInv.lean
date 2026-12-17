@@ -30,7 +30,7 @@ private lemma q2cFI_adjSwap_eq (i : Fin m) :
   simp only [adjSwap]
   congr 1
 
-private lemma q2cFI_invCount_inv {n : ℕ} (σ : Equiv.Perm (Fin n)) :
+public lemma q2cFI_invCount_inv {n : ℕ} (σ : Equiv.Perm (Fin n)) :
     invCount σ⁻¹ = invCount σ := by
   classical
   refine Finset.card_bij (fun p _ => (σ⁻¹ p.2, σ⁻¹ p.1)) ?_ ?_ ?_
@@ -75,9 +75,6 @@ theorem invCount_adjSwap_mul_of_gt (σ : Equiv.Perm (Fin (m + 1))) (i : Fin m)
   have hleft := (LinearFlag.inversionCount_adjSwap_mul (n := m + 1) (i := i.val + 1)
       (by omega) (by omega) σ).1 (show σ⁻¹ ⟨i.val + 1, by omega⟩ < σ⁻¹ ⟨i.val, by omega⟩ from h)
   simpa [← q2cFI_adjSwap_eq i, q2cFI_invCount_eq_inversionCount] using hleft
-
-theorem invCount_inv {n : ℕ} (σ : Equiv.Perm (Fin n)) : invCount σ⁻¹ = invCount σ :=
-  q2cFI_invCount_inv σ
 
 theorem invCount_revPerm (n : ℕ) :
     invCount (Fin.revPerm : Equiv.Perm (Fin n)) = n * (n - 1) / 2 := by

@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.Q3.TA3LeafQ5L3U3
 public import CFSG.ClassicalInvolution.Q3.TA3LeafQ5U3Frame
 public import CFSG.RankThree.PartOne.AUTSL.Interface
 public import CFSG.GH74.Generic.Context
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -42,7 +43,7 @@ theorem false_of_l3_ne_three {X : Type} [Group X] [Finite X] {R : Subgroup X} {S
     {z : X} (hD : TightDatum R S z) {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hL : LieModel X .PSL 3 p f) (h3 : p ^ f ≠ 3) : False := by
   obtain ⟨K, _, _, hK, ⟨e₀⟩⟩ :=
-    CFSG.RankThree.PartOne.AUTSL.exists_projectiveSL_equiv_of_lieModel hL
+    LocalAnalysis.ComponentInitial.LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hL
   have hodd : Odd (Nat.card K) := by rw [hK]; exact (hp.odd_of_ne_two hp2).pow
   have h5 : 4 ≤ Nat.card K := by
     have h1 : 1 < Nat.card K := Finite.one_lt_card

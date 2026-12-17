@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.P4GLAut
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBXBinaryIndexThreeParabolics
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyLinearBinary
 public import CFSG.RankThree.GroupTheory.SteinbergBYAlphaTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -12,17 +13,10 @@ namespace CFSG.Quasithin.SteinbergCD
 open CFSG Subgroup Matrix
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.LinearFlag
   CFSG.LocalAnalysis.ComponentInitial.LinearFlag.BinaryParabolic
-open CFSG.RankThree.GroupTheory.SteinbergBY (map_conj_eq_of_mem_normalizer
-  mem_normalizer_of_map_conj_eq)
 
 section General
 
 variable {G : Type*} [Group G]
-
-theorem mulAut_mul_conj_mul_inv (α : MulAut G) (g : G) :
-    α * MulAut.conj g * α⁻¹ = MulAut.conj (α g) := by
-  ext x
-  simp [MulAut.conj_apply]
 
 end General
 
@@ -43,7 +37,7 @@ theorem injective_conj_binarySL (n : ℕ) :
     simp only [MulAut.conj_apply, MulAut.one_apply] at h1
     calc h * g = g * h * g⁻¹ * g := by rw [h1]
       _ = g * h := by group
-  rwa [← scalars_eq_center, QuasithinUnique.Setup.Family.scalars_zmod_two] at hc
+  rwa [← scalars_eq_center, G11.P4GL.scalars_trivial] at hc
 
 theorem graphAut_eq_conj_mul_slGraphAut (n : ℕ) :
     ∃ w : SpecialLinearGroup (Fin n) (ZMod 2),
@@ -101,11 +95,11 @@ theorem graphAut_ne_conj (hn : 3 ≤ n) (g : SpecialLinearGroup (Fin n) (ZMod 2)
     rw [← h]
     exact map_graphAut_unitriangular
   have hgU : g ∈ unitriangular n (ZMod 2) := by
-    have hg := mem_normalizer_of_map_conj_eq hU
+    have hg := mem_normalizer_of_map_conj_eq' hU
     rwa [normalizer_unitriangular, upperTriangular_eq_unitriangular] at hg
   have hM := map_graphAut_parabolic (n := n) (j := 1) le_rfl (by omega)
-  rw [h, map_conj_eq_of_mem_normalizer
-    (le_normalizer (unitriangular_le_flagStabilizer _ hgU))] at hM
+  rw [h, map_conj_eq_of_mem_normalizer'
+    (le_normalizer (H13.KG1297.unitriangular_le_flag _ hgU))] at hM
   have hr := reflection_mem_parabolic (n := n) (j := n - 1) (by omega) (by omega)
   rw [← hM] at hr
   have := eq_of_reflection_mem_parabolic (j := 1) (by omega) (by omega) hr
@@ -118,6 +112,5 @@ end SteinbergCD
 open Subgroup Matrix SteinbergCD
 open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
   CFSG.LocalAnalysis.ComponentInitial.LinearFlag.BinaryParabolic
-open CFSG.RankThree.GroupTheory.SteinbergBY (map_conj_eq_of_mem_normalizer)
 
 end CFSG.Quasithin

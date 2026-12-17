@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6FCore69
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -12,21 +14,6 @@ open scoped commutatorElement
 set_option linter.unusedSectionVars false
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem mem_normalizer_of_comm {S : Subgroup G} {g : G} (h : ∀ s ∈ S, g * s = s * g) :
-    g ∈ Subgroup.normalizer (S : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [h x hx, mul_inv_cancel_right]
-    exact hx
-  · intro hx
-    have h1 := h _ hx
-    have h2 : g * (g * x * g⁻¹) = g * x := by
-      rw [h1]; group
-    have h3 : g * x * g⁻¹ = x := mul_left_cancel h2
-    rwa [h3] at hx
 
 theorem core610_Z_le {B R₁ R₂ Z : Subgroup G} (hBel : IsElemAbelian 3 B)
     (hSC : ∀ E : Subgroup G, IsElemAbelian 3 E → B ≤ E → E = B)
@@ -46,9 +33,9 @@ theorem core610_R₁_le {B R₁ R₂ Z : Subgroup G}
     (hBR₂ : B ≤ Subgroup.normalizer (R₂ : Set G))
     (hBcard : Nat.card ↥(B ⊓ R₂) = 9) : R₁ ≤ R₂ ⊔ B := by
   have hR₁N : R₁ ≤ Subgroup.normalizer (R₂ : Set G) := fun r hr =>
-    mem_normalizer_of_comm fun s hs => hR₂ r hr s hs
-  have h1 := card_sup_mul_card_inf hBR₂
-  have h2 := card_sup_mul_card_inf hR₁N
+    sec8t84g3b_norm_of_cent fun s hs => hR₂ r hr s hs
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hBR₂
+  have h2 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hR₁N
   have hinf1 : Nat.card ↥(R₂ ⊓ B) = 9 := by rw [inf_comm]; exact hBcard
   have hinf2 : Nat.card ↥(R₂ ⊓ R₁) = 3 := by rw [inf_comm, hR₁R₂]; exact hZc
   rw [hinf1, hBc] at h1
@@ -165,9 +152,9 @@ theorem core610 {B A R₁ R₂ Z : Subgroup G}
         exact hR₂ h (hUR hh) x hx.2
     have hsup : A ⊔ (B ⊓ R₂) ≤ B ⊓ Subgroup.centralizer (U : Set G) := sup_le hAD hB2D
     have hN : B ⊓ R₂ ≤ Subgroup.normalizer (A : Set G) := fun x hx =>
-      mem_normalizer_of_comm fun s hs =>
+      sec8t84g3b_norm_of_cent fun s hs =>
         comm_of_isMulCommutative hBel.1 x hx.1 s (hAB hs)
-    have h1 := card_sup_mul_card_inf hN
+    have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hN
     rw [hAB0, Subgroup.card_bot, hAc, hBcard] at h1
     have h2 := Subgroup.card_le_of_le hsup
     omega

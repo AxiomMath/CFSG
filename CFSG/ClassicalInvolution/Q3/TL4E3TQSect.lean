@@ -62,7 +62,7 @@ theorem lieModel_quot_center_of_surj {K : Type} [Group K] (hK : CFSG.Open.IsQuas
         exact (MonoidHom.mem_ker).mp (htop k)
       rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at ha
       exact (Subgroup.mem_center_iff.mp ha b).symm
-  exact CFSG.LieType.CurtisTits.lieModel_of_mulEquiv
+  exact LieModel.of_mulEquiv
     ((QuotientGroup.quotientMulEquivOfEq hker.symm).trans
       (QuotientGroup.quotientKerEquivOfSurjective φ hφ)) hL
 

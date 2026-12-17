@@ -50,7 +50,7 @@ theorem linto_isSylowOf_map {M Λ : Type} [Group M] [Group Λ] [Finite M] [Finit
   have hne₁ : Nat.card π.ker ≠ 0 := Nat.card_pos.ne'
   have hne₂ : Nat.card Λ ≠ 0 := Nat.card_pos.ne'
   have hfac : (Nat.card M).factorization 2 = (Nat.card Λ).factorization 2 := by
-    rw [hMfac, Nat.factorization_mul hne₁ hne₂, Finsupp.add_apply,
+    rw [hMfac, Nat.factorization_mul hne₁ hne₂, add_apply,
       Nat.factorization_eq_zero_of_not_dvd hker.not_two_dvd_nat, zero_add]
   have hcardΛ : Nat.card (R.map π) = 2 ^ (Nat.card Λ).factorization 2 := by
     rw [hcardRmap, hRcard, hfac]

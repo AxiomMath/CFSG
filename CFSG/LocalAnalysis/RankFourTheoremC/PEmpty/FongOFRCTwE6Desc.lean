@@ -8,6 +8,8 @@ import CFSG.HardMathSupport.Lang.Coordinator.OuterFixedOrderTwistedE6Diag
 import CFSG.RankThree.Chevalley.SteinbergBTTwistedE6OddField
 import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.TableGeneric
 import CFSG.Blueprint.LieModelAPI
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public section
 
@@ -39,7 +41,7 @@ theorem two_le_pRank_fixed_twistedE6_cross {ℓ f p : ℕ} (hℓ : ℓ.Prime) (h
   have hp2 : p ≠ 2 := by omega
   have hβp : (MulAut.congr e' β) ^ p = 1 := by rw [← map_pow, hβ, map_one]
   have hout' : MulAut.congr e' β ∉ twistedE6Inn K σ := fun hin =>
-    hβin ((congr_mem_inner_iff e' β).mp hin)
+    hβin ((HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv e' β).mp hin)
   obtain ⟨-, -, -, -, -, -, -, -, ⟨Θ, hΘ, -, hker, -, hcube, -⟩, -, -, -, -, -⟩ :=
     twisted_E6_all_characteristic_exact_automorphism_normal_form hℓ hf K hcard σ hσ
   have hη1 : Θ (MulAut.congr e' β) ≠ 1 := by
@@ -56,7 +58,7 @@ theorem two_le_pRank_fixed_twistedE6_cross {ℓ f p : ℕ} (hℓ : ℓ.Prime) (h
     CFSG.LocalAnalysis.ComponentInitial.finite_field_automorphism_fixed_field_cardinality
       hℓ (by omega : 1 ≤ 2 * f) hK2f
   obtain ⟨κ, hκ⟩ : ∃ κ : K ≃+* K, ∀ c, κ c = c ^ ℓ ^ (2 * d) :=
-    ⟨fr ^ (2 * d), fun c => ringAut_pow_apply_of_frobenius hfr (2 * d) c⟩
+    ⟨fr ^ (2 * d), fun c => pow_apply_eq_pow_of_frobenius hfr (2 * d) c⟩
   have hKdp : Nat.card K = ℓ ^ (2 * d * p) := by rw [hK2f, mul_assoc, hdp]
   have hσdp : ∀ c, σ c = c ^ ℓ ^ (d * p) := fun c => by rw [hσ c, hdp]
   have hσ₀ : ∀ c : fixSubfield κ, (fixSubfieldRestrict T κ c : K) = (c : K) ^ ℓ ^ d :=
@@ -98,11 +100,11 @@ theorem two_le_pRank_fixed_twistedE6_cross {ℓ f p : ℕ} (hℓ : ℓ.Prime) (h
       (CFSG.SectionRank.pRank_top_eq_of_mulEquiv hp1 eJC.symm)
   have h6 : CFSG.Open.pRank p (J.subgroupOf (twistedE6RootGroup K σ)) =
       CFSG.Open.pRank p (⊤ : Subgroup ↥(J.subgroupOf (twistedE6RootGroup K σ))) :=
-    CFSG.HardMathSupport.Timmesfeld.ComponentBalance.open_pRank_eq_pRank_top _
+    SectionRank.pRank_eq_pRank_top_subgroup _
   have h7 := CFSG.SectionRank.pRank_mono (p := p) hp1 hJΓ
   have h8 : CFSG.Open.pRank p (fixedSubgroup δ) ≤
       CFSG.Open.pRank p (fixedSubgroup (MulAut.congr e' β ^ r)) :=
-    pRank_fixed_le_of_intertwine hp1 ψ (MulAut.congr e' β ^ r) δ (intertwine_of_conj' hψ)
+    pRank_fixed_le_of_intertwine hp1 ψ (MulAut.congr e' β ^ r) δ (intertwine_of_conj hψ)
   have h9 : fixedSubgroup (MulAut.congr e' β ^ r) ≤ fixedSubgroup (MulAut.congr e' β) := by
     have := fixedSubgroup_le_pow' (MulAut.congr e' β ^ r) s
     rwa [hrs] at this

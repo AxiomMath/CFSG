@@ -281,7 +281,7 @@ theorem pairCrossing_of_perfectResidual {G : Type} [Group G] [Finite G] {n p : �
         ∀ z ∈ P, ∀ w ∈ ggBlockComm Bs eta {i', j'}, Commute z w := by
   intro i j i' j' h1 h2 h3 h4 h5 h6 P hP hPM hPC z hz w hw
   exact hZ i j i' j' h1 h2 h3 h4 h5 h6 z
-    (CFSG.RankThree.PartOne.EmbeddingTransport.le_inSubgroup_perfectResidual_of_isPerfect
+    (RankThree.PartOne.U4F.le_inSubgroup_perfectResidual_of_perfect
       (le_inf hPM hPC) hP hz) w hw
 
 end Label

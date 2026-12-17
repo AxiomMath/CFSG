@@ -42,9 +42,6 @@ lemma aux_polar {p : OGroup Q} (hp : p * p = piOrth Q) (v : V) :
     exact eq_neg_iff_add_eq_zero.mp h'
   exact (mul_eq_zero.mp h2).resolve_left (by decide : (2 : ZMod 3) ≠ 0)
 
-private lemma aux_unit_mul_self (u : ℤˣ) : u * u = 1 := by
-  rcases Int.units_eq_one_or u with h | h <;> rw [h] <;> decide
-
 omit [FiniteDimensional (ZMod 3) V] in
 private lemma aux_plane_sign {x y : V} {a b : (ZMod 3)ˣ} (hx : Q x = a) (hy : Q y = b)
     (hxy : polar Q x y = 0) :
@@ -96,7 +93,7 @@ theorem aux_complex_forward :
         aux_plane_nd (x := v) hQv hQpv (aux_polar hp v)
       have hWsign : quadSign (Q.restrict W) = -1 := by
         rw [aux_plane_sign (x := v) (b := a) hQv hQpv (aux_polar hp v)]
-        rw [aux_unit_mul_self (toSign a), one_mul]
+        rw [Int.units_mul_self (toSign a), one_mul]
       have hcompl : IsCompl W Wc := by rw [hWc]; exact hWnd.isCompl_orthogonal
       have hWcnd : (Q.restrict Wc).Nondegenerate := by
         rw [hWc]; exact hQ.nondegenerate_restrict_orthogonal hWnd
@@ -316,7 +313,7 @@ private theorem aux_complex_exists {V : Type} [AddCommGroup V] [Module (ZMod 3) 
       QuadraticMap.IsometryEquiv.orthogonalGroupCongr e (pM * pM) from (map_mul _ _ _).symm,
     aux_modelO_sq m, aux_congr_piOrth e]
 
-private theorem aux_exists_mul_self_eq_piOrth_iff {V : Type} [AddCommGroup V]
+public theorem aux_exists_mul_self_eq_piOrth_iff {V : Type} [AddCommGroup V]
     [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V] {Q : QuadraticForm (ZMod 3) V}
     (hQ : Q.Nondegenerate) :
     (∃ p : OGroup Q, p * p = piOrth Q) ↔
@@ -327,11 +324,5 @@ private theorem aux_exists_mul_self_eq_piOrth_iff {V : Type} [AddCommGroup V]
     exact aux_complex_forward (Module.finrank (ZMod 3) V) Q rfl hQ p hp
   · rintro ⟨hEven, hs⟩
     exact aux_complex_exists hQ hEven hs
-
-theorem exists_mul_self_eq_piOrth_iff (hQ : Q.Nondegenerate) :
-    (∃ p : OGroup Q, p * p = piOrth Q) ↔
-      Even (Module.finrank (ZMod 3) V) ∧
-        quadSign Q = (-1) ^ (Module.finrank (ZMod 3) V / 2) := by
-  exact aux_exists_mul_self_eq_piOrth_iff hQ
 
 end CFSG.OddStandard.SmallF3.Omega

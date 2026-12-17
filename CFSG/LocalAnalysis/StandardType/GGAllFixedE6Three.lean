@@ -14,7 +14,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.A6FactsModel2
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.A6FactsNormal
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2pFacts
 public import CFSG.LocalAnalysis.StandardType.GGTwE6E4bFrame
-public import CFSG.Mathlib.GroupTheory.FiniteCentralizerImage
 public import CFSG.Quasithin.H13.GoldschmidtC137H6Alg
 
 public section

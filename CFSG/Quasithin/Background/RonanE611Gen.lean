@@ -13,23 +13,12 @@ section Sylow
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem isSylowTwoOf_of_le {S P L : Subgroup G} (hS : IsSylowTwoOf S L) (hSP : S ≤ P)
-    (hPL : P ≤ L) : IsSylowTwoOf S P := by
-  refine ⟨hSP, hS.2.1, fun h => hS.2.2 ?_⟩
-  have h1 := Subgroup.relIndex_mul_relIndex S P L hSP hPL
-  have h2 : (S.subgroupOf P).index = S.relIndex P := rfl
-  have h3 : (S.subgroupOf L).index = S.relIndex L := rfl
-  rw [h3, ← h1]
-  rw [h2] at h
-  exact Dvd.dvd.mul_right h _
-
 theorem exists_conj_mem_of_two_element {P S : Subgroup G} (hS : IsSylowTwoOf S P) {y : G}
     (hyP : y ∈ P) (hy : ∃ k : ℕ, y ^ 2 ^ k = 1) : ∃ p ∈ P, p * y * p⁻¹ ∈ S := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨k, hk⟩ := hy
-  have hS0 := isSylowTwoOf_subgroupOf_top_of hS
+  have hS0 := isSylowTwoOf_top_subgroupOf hS
   have hS02 : IsPGroup 2 (S.subgroupOf P) := hS0.2.1
   have hS0i : ¬ 2 ∣ (S.subgroupOf P).index := by
     have := hS0.2.2

@@ -4,6 +4,8 @@ public import Certificates.Data.Kernel.Spor.RawSchU
 public import Certificates.Data.Kernel.Spor.RawSch3F
 public import CFSG.Certificates.Kernel.Spor.RawSchPSound
 public import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Init.Prelude
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -52,11 +54,6 @@ theorem schWalkK_two (n w m nw : Nat) (LR TR TRI : Nat → Nat) (BP P l : Nat) (
               (Nat.blt k2 (rcnt R2))))))))))
         (Nat.blt k (rcnt R)))))) := rfl
 
-theorem bIf_true_of {c x : Bool} (hc : c = true) (hx : x = true) :
-    Bool.rec (motive := fun _ => Bool) false x c = true := by
-  subst hc
-  exact hx
-
 theorem bIf_false_mono {c x y : Bool} (h : x = true → y = true)
     (hx : Bool.rec (motive := fun _ => Bool) false x c = true) :
     Bool.rec (motive := fun _ => Bool) false y c = true := by
@@ -88,10 +85,10 @@ theorem schWalkK_of_U {n w BP D P L : Nat} {LR TR TRI U : Nat → Nat} (hn : n <
     obtain ⟨hsz, hP⟩ := (bAnd_iff _ _).1 h
     rw [schWalkK_two]
     simp only [strictB_eq]
-    have hk' := schP_ofBlt hk
-    have hk2' := schP_ofBlt hk2
-    refine (bAnd_iff _ _).2 ⟨hb, bIf_true_of hk ((bAnd_iff _ _).2 ⟨hb2, bIf_true_of hk2
-      ((bAnd_iff _ _).2 ⟨hsz, schP_beq ?_⟩)⟩)⟩
+    have hk' := lt_of_blt hk
+    have hk2' := lt_of_blt hk2
+    refine (bAnd_iff _ _).2 ⟨hb, oBandI hk ((bAnd_iff _ _).2 ⟨hb2, oBandI hk2
+      ((bAnd_iff _ _).2 ⟨hsz, beq_t ?_⟩)⟩)⟩
     simp only [Nat.add_eq, Nat.mul_eq, Nat.succ_eq_add_one] at hP hk2' ⊢
     refine (Nat.eq_of_beq_eq_true hP).trans ?_
     rw [hU _ hk' _ hk2']

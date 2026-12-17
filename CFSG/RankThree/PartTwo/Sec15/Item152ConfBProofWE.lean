@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.SignalizerFunctor.Maximality
 import CFSG.RankThree.PartTwo.Sec13.Item136Pair
 import CFSG.RankThree.PartTwo.Sec14.Item1417
 import CFSG.GroupTheory.QuasisimpleCommutingProductBound
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -129,7 +130,7 @@ theorem not_le_centralizer_of_mem_omegaA
   ·
     have hzeq : Subgroup.zpowers e = Subgroup.zpowers c' :=
       Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr hec) (by rw [hc3, he3])
-    rw [centralizer_singleton_eq_of_zpowers_eq hzeq] at hPe
+    rw [centralizer_eq_of_zpowers_eq hzeq] at hPe
     exact false_of_le_frattini hP (le_inf le_rfl hPe |>.trans hfr)
   · obtain ⟨Le, hLe, hJe⟩ := exists_hj_of_hj_point h134 h48 h415 h hpt.omega hpt.mem_lA hpt.hj
       hd.mem_d hd.ne_d hd.central_d heΩ
@@ -231,7 +232,7 @@ theorem exists_le_centralizer
   have hzeq : Subgroup.zpowers e = Subgroup.zpowers c' :=
     Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr hec)
       (by rw [hc3, card_zpowers_eq_three hA heA he1])
-  rw [centralizer_singleton_eq_of_zpowers_eq hzeq] at hPe
+  rw [centralizer_eq_of_zpowers_eq hzeq] at hPe
   exact false_of_le_frattini hP ((le_inf le_rfl hPe).trans hfr)
 
 end CFSG.RankThree.PartTwo.Sec15

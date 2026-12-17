@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.F7TwoInvSporOut
 public import CFSG.LocalAnalysis.ComponentClassification.M12CoverExternalOuter
 public import CFSG.Quasithin.Background.F7TwoInvSporGen
+import Certificates.Kernel.SporSch.Mathieu.M12Facts
+import Certificates.Kernel.Sporadic.M12Count
 
 public section
 
@@ -18,8 +20,8 @@ theorem m12_involution_conj
     ∃ r ∈ ({m12Rep1, m12Rep2} : Set (Equiv.Perm (Fin 12))),
       ∃ c ∈ NativeSporadic.M12, u = c * r * c⁻¹ := by
   have hn : (12 : ℕ) < 2 ^ 32 := by norm_num
-  have hQ : ValidSchreier m12Certificate := m12Certificate_check
-  obtain ⟨hok, -, -⟩ := m12_oddcore_cover
+  have hQ : ValidSchreier m12Certificate := CertificateChecks.KernelSpor.M12Count.check
+  obtain ⟨hok, -, -⟩ := CertificateChecks.KernelSporSch.M12OC.cover
   obtain ⟨hr1, hro1, -, -, -⟩ := m12_rep_data1
   obtain ⟨hr2, hro2, -, -, -⟩ := m12_rep_data2
   have hA : m12gA ∈ m12Certificate.originalSubgroup := m12_gens_mem _ (by simp)

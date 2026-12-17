@@ -41,6 +41,11 @@ import CFSG.Quasithin.Recognition.CertTriality
 import CFSG.Quasithin.Recognition.CertTrialityCheckInputs
 import CFSG.Quasithin.Recognition.CertTrialityFaithful
 import CFSG.RankThree.PartOne.S11b.OuterPrimeTwoSporadicOpen
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -61,14 +66,10 @@ section Geom
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [FiniteDimensional (ZMod 2) V]
   {Q : QuadraticForm (ZMod 2) V}
 
-theorem zmodTwo_eq_zero_or_one_orthF2 (x : ZMod 2) : x = 0 ∨ x = 1 := by
-  revert x
-  decide
-
 theorem map_add_eq_zero_orthF2 {a c : V} (ha : Q a ≠ 0) (hc : Q c ≠ 0) (hac : polar Q a c = 0) :
     Q (a + c) = 0 := by
-  rw [QuadraticMap.map_add Q a c, (zmodTwo_eq_zero_or_one_orthF2 _).resolve_left ha,
-    (zmodTwo_eq_zero_or_one_orthF2 _).resolve_left hc, hac]
+  rw [QuadraticMap.map_add Q a c, (zmod2_cases _).resolve_left ha,
+    (zmod2_cases _).resolve_left hc, hac]
   decide
 
 theorem exists_hypPair_fixed_orthF2 (hQ : (polarBilin Q).Nondegenerate) {F : Subgroup (V ≃ₗ[ZMod 2] V)}
@@ -78,7 +79,7 @@ theorem exists_hypPair_fixed_orthF2 (hQ : (polarBilin Q).Nondegenerate) {F : Sub
   have hW := polarNondegOn_fixSub hQ hFO hodd
   obtain ⟨h, hhW, hh⟩ := hW.exists_polar_ne_zero
     (CFSG.HardMathSupport.Timmesfeld.OrthogonalGeneration.mem_fixSub.2 heF) he0
-  have h1 : polar Q e h = 1 := (zmodTwo_eq_zero_or_one_orthF2 _).resolve_left hh
+  have h1 : polar Q e h = 1 := (zmod2_cases _).resolve_left hh
   refine ⟨HypPair.ofPolarEqOne heQ h1, fun g hg => ⟨heF g hg, ?_⟩⟩
   rw [HypPair.ofPolarEqOne_f, map_sub, map_smul, heF g hg,
     CFSG.HardMathSupport.Timmesfeld.OrthogonalGeneration.mem_fixSub.1 hhW g hg]
@@ -92,7 +93,7 @@ theorem neg_eq_self_orthF2 (x : V) : -x = x :=
   neg_eq_of_add_eq_zero_left (add_self_orthF2 x)
 
 theorem polar_self_orthF2 (x : V) : polar Q x x = 0 := by
-  rw [polar_self_eq_two_mul]
+  rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq]
   have : (2 : ZMod 2) = 0 := rfl
   rw [this, zero_mul]
 
@@ -111,7 +112,7 @@ theorem block_eq_span_pair_orthF2 {b : V ≃ₗ[ZMod 2] V} (hbO : b ∈ TauCeti.
     W = Submodule.span (ZMod 2) {a, b a} := by
   obtain ⟨-, -, hbW, -, hfpf, hmin⟩ := hW
   have hb2 := sq_apply_orthF2 hb3 hbW hfpf haW
-  have hQa : Q a = 1 := (zmodTwo_eq_zero_or_one_orthF2 _).resolve_left (haniso a haW ha0)
+  have hQa : Q a = 1 := (zmod2_cases _).resolve_left (haniso a haW ha0)
   have hpol : polar Q a (b a) = 1 := by
     have h1 : polar Q a (b a) = Q ((b ^ 2) a) - Q a - Q (b a) := by
       rw [hb2]
@@ -152,25 +153,12 @@ theorem block_eq_span_pair_orthF2 {b : V ≃ₗ[ZMod 2] V} (hbO : b ∈ TauCeti.
           (Submodule.subset_span (Set.mem_insert_of_mem _ rfl))
     exact fun w hw => hle hw
 
-theorem card_sup_le_mul_orthF2 {G : Type*} [Group G] [Finite G] {A C : Subgroup G}
-    (hAC : ∀ a ∈ A, ∀ c ∈ C, a * c = c * a) : Nat.card ↥(A ⊔ C) ≤ Nat.card A * Nat.card C := by
-  have h := (CFSG.GroupTheory.card_sup_mul_card_inf_of_commute A C hAC).1
-  have h1 : 1 ≤ Nat.card ↥(A ⊓ C) := Nat.card_pos
-  calc Nat.card ↥(A ⊔ C) = Nat.card ↥(A ⊔ C) * 1 := (mul_one _).symm
-    _ ≤ Nat.card ↥(A ⊔ C) * Nat.card ↥(A ⊓ C) := Nat.mul_le_mul_left _ h1
-    _ = Nat.card A * Nat.card C := h
-
-theorem card_zpowers_le_three_orthF2 {G : Type*} [Group G] {g : G} (hg : g ^ 3 = 1) :
-    Nat.card (Subgroup.zpowers g) ≤ 3 := by
-  rw [Nat.card_zpowers]
-  exact Nat.le_of_dvd (by norm_num) (orderOf_dvd_of_pow_eq_one hg)
-
 theorem polar_apply_eq_one_orthF2 {b : V ≃ₗ[ZMod 2] V} (hbO : b ∈ TauCeti.QuadraticMap.orthogonalGroup Q)
     (hb3 : b ^ 3 = 1) {W : Submodule (ZMod 2) V} (hbW : ∀ w ∈ W, b w ∈ W)
     (hfpf : ∀ w ∈ W, b w = w → w = 0) (haniso : ∀ w ∈ W, w ≠ 0 → Q w ≠ 0) {a : V} (haW : a ∈ W)
     (ha0 : a ≠ 0) : polar Q a (b a) = 1 := by
   have hb2 := sq_apply_orthF2 hb3 hbW hfpf haW
-  have hQa : Q a = 1 := (zmodTwo_eq_zero_or_one_orthF2 _).resolve_left (haniso a haW ha0)
+  have hQa : Q a = 1 := (zmod2_cases _).resolve_left (haniso a haW ha0)
   have h1 : polar Q a (b a) = Q ((b ^ 2) a) - Q a - Q (b a) := by
     rw [hb2]
     rfl
@@ -194,8 +182,8 @@ theorem exists_swap_eichler_orthF2 {b₀ b₁ : V ≃ₗ[ZMod 2] V}
   clear_value e w
   have hba₀ : b₀ a₀ ∈ W₀ := hb₀W _ ha₀W
   have hba₁ : b₁ a₁ ∈ W₁ := hb₁W _ ha₁W
-  have hQa₀ : Q a₀ = 1 := (zmodTwo_eq_zero_or_one_orthF2 _).resolve_left (haniso₀ a₀ ha₀W ha₀0)
-  have hQa₁ : Q a₁ = 1 := (zmodTwo_eq_zero_or_one_orthF2 _).resolve_left (haniso₁ a₁ ha₁W ha₁0)
+  have hQa₀ : Q a₀ = 1 := (zmod2_cases _).resolve_left (haniso₀ a₀ ha₀W ha₀0)
+  have hQa₁ : Q a₁ = 1 := (zmod2_cases _).resolve_left (haniso₁ a₁ ha₁W ha₁0)
   have hp₀ := polar_apply_eq_one_orthF2 hb₀O hb₀3 hb₀W hfpf₀ haniso₀ ha₀W ha₀0
   have hp₁ := polar_apply_eq_one_orthF2 hb₁O hb₁3 hb₁W hfpf₁ haniso₁ ha₁W ha₁0
   have hp₀' : polar Q (b₀ a₀) a₀ = 1 := by rw [polar_comm, hp₀]
@@ -326,9 +314,9 @@ theorem exists_fixed_hypPair_or_swap_of_maxEA_orthF2 (hQ : (polarBilin Q).Nondeg
       · subst hji
         exact Subgroup.mem_sup_right (Subgroup.mem_zpowers _)
       · exact Subgroup.mem_sup_left (Subgroup.subset_closure ⟨j, hji, rfl⟩)
-    have h1 := (Subgroup.card_le_of_le hle).trans (card_sup_le_mul_orthF2 fun x hx y hy =>
+    have h1 := (Subgroup.card_le_of_le hle).trans (natCard_sup_le_mul_of_commute fun x hx y hy =>
       hcommD x (hFSD _ hx) y (Subgroup.zpowers_le.2 (hbD i) hy))
-    have h2 := card_zpowers_le_three_orthF2 (hb3 i)
+    have h2 := card_zpowers_le_three (hb3 i)
     have h3 : 3 ^ r' ≤ Nat.card (FS {j | j ≠ i}) * 3 :=
       hDc3 ▸ h1.trans (Nat.mul_le_mul_left _ h2)
     have h4 : 3 ^ r' = 3 ^ (r' - 1) * 3 := by
@@ -351,12 +339,12 @@ theorem exists_fixed_hypPair_or_swap_of_maxEA_orthF2 (hQ : (polarBilin Q).Nondeg
         · exact Subgroup.mem_sup_left (Subgroup.subset_closure ⟨k, ⟨hki, hkj⟩, rfl⟩)
     have hzle : Subgroup.zpowers (b i) ⊔ Subgroup.zpowers (b j) ≤ D :=
       sup_le (Subgroup.zpowers_le.2 (hbD i)) (Subgroup.zpowers_le.2 (hbD j))
-    have h1 := (Subgroup.card_le_of_le hle).trans (card_sup_le_mul_orthF2 fun x hx y hy =>
+    have h1 := (Subgroup.card_le_of_le hle).trans (natCard_sup_le_mul_of_commute fun x hx y hy =>
       hcommD x (hFSD _ hx) y (hzle hy))
     have h2 : Nat.card ↥(Subgroup.zpowers (b i) ⊔ Subgroup.zpowers (b j)) ≤ 9 :=
-      (card_sup_le_mul_orthF2 fun x hx y hy =>
+      (natCard_sup_le_mul_of_commute fun x hx y hy =>
         hcommD x (Subgroup.zpowers_le.2 (hbD i) hx) y (Subgroup.zpowers_le.2 (hbD j) hy)).trans
-        (Nat.mul_le_mul (card_zpowers_le_three_orthF2 (hb3 i)) (card_zpowers_le_three_orthF2 (hb3 j)))
+        (Nat.mul_le_mul (card_zpowers_le_three (hb3 i)) (card_zpowers_le_three (hb3 j)))
     have h3 : 3 ^ r' ≤ Nat.card (FS {k | k ≠ i ∧ k ≠ j}) * 9 :=
       hDc3 ▸ h1.trans (Nat.mul_le_mul_left _ h2)
     have h4 : 3 ^ r' = 3 ^ (r' - 2) * 9 := by
@@ -397,7 +385,7 @@ theorem exists_fixed_hypPair_or_swap_of_maxEA_orthF2 (hQ : (polarBilin Q).Nondeg
         rw [Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_one, polar_add_left,
           polar_add_left]
         have hk : ∀ k : ℕ, polar Q ((b i₀ ^ k) a) c = polar Q a c := fun k => by
-          conv_lhs => rw [← ClassicalEA.pow_apply_eq_self (hcD _ (hbD i₀)) k]
+          conv_lhs => rw [← s12_mem_fixSpace_pow (hcD _ (hbD i₀)) k]
           exact polar_map_of_mem (pow_mem (hbO i₀) k) a c
         rw [hk, hk, hk]
         have : ∀ x : ZMod 2, x + x + x = x := by decide
@@ -507,9 +495,9 @@ theorem exists_fixed_hypPair_or_swap_of_maxEA_orthF2 (hQ : (polarBilin Q).Nondeg
         (Subgroup.mem_sup_left (Subgroup.subset_closure (Or.inl rfl)))
     · exact Subgroup.mem_sup_left (Subgroup.subset_closure (Or.inr ⟨k, ⟨hk0, hk1⟩, rfl⟩))
   have hF27 : 27 ≤ Nat.card F := by
-    have h1 := (Subgroup.card_le_of_le hleD).trans (card_sup_le_mul_orthF2 fun x hx y hy =>
+    have h1 := (Subgroup.card_le_of_le hleD).trans (natCard_sup_le_mul_of_commute fun x hx y hy =>
       hcommD x (hFD hx) y (Subgroup.zpowers_le.2 (hbD i₀) hy))
-    have h2 := card_zpowers_le_three_orthF2 (hb3 i₀)
+    have h2 := card_zpowers_le_three (hb3 i₀)
     have h3 : 3 ^ r' ≤ Nat.card F * 3 := hDc3 ▸ h1.trans (Nat.mul_le_mul_left _ h2)
     have h4 : 81 ≤ 3 ^ r' := (show 81 = 3 ^ 4 by norm_num) ▸ Nat.pow_le_pow_right (by norm_num) hr'
     omega
@@ -812,7 +800,7 @@ theorem le_glbCore_of_orthF2 {X : Type} [Group X] [Finite X]
   have hE'c : Nat.card E' = Nat.card F := by
     rw [hE', Subgroup.card_map_of_injective B.subtype_injective, ← Subgroup.card_map_of_injective hρinj,
       Subgroup.map_comap_eq_self hFr]
-  have hE'el : IsElemAbelian 3 E' := GL83.CompFam.elem_mono hB hE'B
+  have hE'el : IsElemAbelian 3 E' := IsElemAbelian.mono hB hE'B
   have hmemE' : ∀ a : ↥E', ρ (Subgroup.inclusion hE'B a) ∈ F := by
     rintro ⟨_, ⟨b, hb, rfl⟩⟩
     have : Subgroup.inclusion hE'B ⟨B.subtype b, ⟨b, hb, rfl⟩⟩ = b := Subtype.ext rfl
@@ -847,7 +835,7 @@ theorem nonempty_equiv_elementaryGroup_plus_orthF2 {n : ℕ} (hn : 3 ≤ n) {q :
   obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ :=
     CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeD_even n q hv hqp eS
   rw [hqp, hqe, pow_one] at hF
-  obtain ⟨φ⟩ := CFSG.LocalAnalysis.GLTheoremA.CatB.exists_ringEquiv_zmod_two hF
+  obtain ⟨φ⟩ := exists_ringEquiv_zmod_two hF
   exact ⟨(e.trans (CFSG.LocalAnalysis.GLTheoremA.CatB.statedProjEquivZMod2 φ
     (CFSG.LocalAnalysis.GLTheoremA.CatB.glCongr_statedOmega_plus φ n))).trans (statedOmegaPlusEquiv hn)⟩
 
@@ -858,8 +846,8 @@ theorem nonempty_equiv_elementaryGroup_minus_orthF2 {n : ℕ} (hn : 2 ≤ n) {q 
   obtain ⟨-, F, _, _, hF, b, c, hbc, ⟨e⟩⟩ :=
     CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeTwistedD_even n q hv hqp eS
   rw [hqp, hqe, pow_one] at hF
-  obtain ⟨φ⟩ := CFSG.LocalAnalysis.GLTheoremA.CatB.exists_ringEquiv_zmod_two hF
-  have h01 : ∀ x : ZMod 2, x = 0 ∨ x = 1 := zmodTwo_eq_zero_or_one_orthF2
+  obtain ⟨φ⟩ := exists_ringEquiv_zmod_two hF
+  have h01 : ∀ x : ZMod 2, x = 0 ∨ x = 1 := zmod2_cases
   have hc : φ c = 1 := by
     rcases h01 (φ c) with h | h
     · exfalso
@@ -915,7 +903,7 @@ theorem le_glbCore_of_orthTwoIndex {X : Type} [Group X] [Finite X] (hcore : GLAP
         CFSG.HardMathSupport.Timmesfeld.OrthogonalGeneration.mem_elementaryGroup_of_odd_pow_of_isPlusSpace
           hm hstd hg (by decide) h3)
       hperf hZ ((InputsSeitz3.equivCenterQuot hZ).symm.trans ψ) hB hB4 hrk hBN hC
-    rw [CFSG.HardMathSupport.Timmesfeld.OrthogonalGeneration.finrank_plus]
+    rw [GroupTheory.WeirSylow.finrank_quadPlus_space]
     omega
   · obtain ⟨d0, hv⟩ := d
     simp only at hdq
@@ -1109,7 +1097,7 @@ theorem le_glbCore_of_omegaEightTwo {X : Type} [Group X] [Finite X] (hcore : GLA
   ·
     obtain ⟨hE'B, hE'c, hmemE'⟩ := hpre F hFD
     set E' := (F.comap ρ).map B.subtype
-    have hE'el : IsElemAbelian 3 E' := GL83.CompFam.elem_mono hB hE'B
+    have hE'el : IsElemAbelian 3 E' := IsElemAbelian.mono hB hE'B
     let eZ : ↥K ≃* (↥K ⧸ Subgroup.center ↥K) :=
       QuotientGroup.quotientBot.symm.trans (QuotientGroup.quotientMulEquivOfEq hZ.symm)
     let φ : (↥K ⧸ Subgroup.center ↥K) ≃* ↥E := eZ.symm.trans ψ
@@ -1196,9 +1184,9 @@ theorem card_le_27_of_rank_out_orthF2 {S : Type} [Group S] [Finite S] (hZ : Subg
     Subgroup.map_comap_eq_self inf_le_right
   have hc : Nat.card (D₀.comap (MulAut.conj : S →* MulAut S)) = Nat.card D₀ := by
     rw [← Subgroup.card_map_of_injective hconj, hmap]
-  have hD₀el : IsElemAbelian 3 D₀ := GL83.CompFam.elem_mono hD inf_le_left
+  have hD₀el : IsElemAbelian 3 D₀ := IsElemAbelian.mono hD inf_le_left
   have h2 := hrk (D₀.comap (MulAut.conj : S →* MulAut S))
-    (InputsSeitz7.isElemAbelian_comap_of_injective hconj hD₀el)
+    (UniquenessCase.PartTwo.s16g_isElemAbelian_comap hconj hD₀el)
   rw [hc] at h2
   norm_num at h2
   omega

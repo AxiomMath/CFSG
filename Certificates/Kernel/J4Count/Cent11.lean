@@ -5,6 +5,10 @@ module
 public import Certificates.Kernel.J4Count.KFacts
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J4CentralizerH11Base1
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J4CentralizerH11Base
+import CFSG.Mathlib.Data.Array
+import Certificates.Kernel.SporSch.J4S.H11P
+import CFSG.Shared.Certificates.Kernel.J4Count.KFacts
+import CFSG.Shared.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J4CentralizerH11Base1
 
 public section
 
@@ -14,44 +18,6 @@ namespace CertificateChecks.KernelJ4Count.Cent11
 
 open CFSG.Sporadic.J4 CFSG.Sporadic.J4Schreier CFSG.Sporadic.SmallF2.Native
 open CFSG.AGLEmbeddingD2.Wilson.NormalizerAction CertificateChecks.KernelJ4Count
-
-theorem pow_1024_of_commute {k : J} (hk : k ∈ K) (hc : k * a276 = a276 * k) : k ^ 1024 = k := by
-  obtain ⟨w, hw, hA⟩ := exists_actsBy_h11X hk hc
-  have h1 := actsBy_pow 1024 hA
-  rw [h11_cert.2.2.1 w hw] at h1
-  exact eq_of_actsBy' (K.pow_mem hk 1024) hk h1 hA
-
-theorem eq_one_or_card_lt_of_pow_three {k : J} (hk : k ∈ K) (hc : k * a276 = a276 * k)
-    (h3 : k ^ 3 = 1) :
-    k = 1 ∨ Nat.card (Subgroup.centralizer {k} ⊓ N : Subgroup J) < 4 := by
-  obtain ⟨w, hw, hA⟩ := exists_actsBy_h11X hk hc
-  have hXb := bounded_h11X hw
-  have h1 := actsBy_pow 3 hA
-  rw [h3] at h1
-  have hp : powCols (h11X w) 3 = idRows 11 :=
-    eq_of_actsBy_bounded h1 actsBy_one (bounded_powCols_h11 3 hXb)
-      h11_cert.2.2.2.2.2
-  rcases h11_cert.2.2.2.1 w hw hp with hid | hlt
-  · left
-    rw [hid] at hA
-    exact eq_one_of_actsBy_id' hk hA
-  · right
-    rw [card_centralizer_N_of_actsBy hA (bounded_getD hXb)]
-    exact hlt
-
-theorem four_le_card_centralizer_three {h : J} (hh : h ∈ H) (ho : orderOf h = 3) :
-    4 ≤ Nat.card (Subgroup.centralizer {h} ⊓ N : Subgroup J) := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  refine le_card_centralizer_of_sylow (Q3_le_K.trans K_le_H) card_Q3_sylow'
-    conj_mem_N_of_mem_H (fun q hq h1 => ?_) hh ho
-  obtain ⟨k, hk, rfl⟩ := mem_Q3_iff'.1 hq
-  have hk0 : 0 < k := by
-    rcases Nat.eq_zero_or_pos k with rfl | h
-    · exact absurd q3Elt_zero' h1
-    · exact h
-  rw [card_centralizer_N_of_actsBy (q3Elt_spec hk).2 (fun j hj => by
-    rw [← getElem!_eq_getD']; exact (q3_all k hk).2.1 j hj)]
-  exact h11_cert.2.2.2.2.1 k hk hk0
 
 theorem orderOf_a276 : orderOf a276 = 11 := by
   have : Fact (Nat.Prime 11) := ⟨by norm_num⟩
@@ -78,13 +44,13 @@ theorem card_centralizer_K_a276_le :
       exact h2
     have ho : orderOf (c : J) = p := by rw [← hc]; exact (Subgroup.orderOf_coe c)
     have h1023 : (c : J) ^ 1023 = 1 := by
-      have h := pow_1024_of_commute hcK hcc
+      have h := CFSG.AGLEmbeddingD2.Wilson.NormalizerAction.pow_1024_of_commute hcK hcc
       have e : (c : J) ^ 1024 = (c : J) * (c : J) ^ 1023 := by rw [← pow_succ']
       rw [e] at h
       exact (mul_eq_left.1 h)
     have hp1023 : p ∣ 1023 := ho ▸ orderOf_dvd_of_pow_eq_one h1023
     have hpK : p ∣ Nat.card K := (hdvd.trans (Subgroup.card_dvd_of_le hDK))
-    rw [card_K_eq'] at hpK
+    rw [CFSG.Sporadic.J4Schreier.card_K_eq] at hpK
     have h1023' : p ∣ 3 * 11 * 31 := by norm_num; exact hp1023
     rcases (Nat.Prime.dvd_mul hpp).1 h1023' with h | h
     · rcases (Nat.Prime.dvd_mul hpp).1 h with h | h
@@ -92,10 +58,10 @@ theorem card_centralizer_K_a276_le :
         subst h3
         exfalso
         have hk3 : (c : J) ^ 3 = 1 := by rw [← ho]; exact pow_orderOf_eq_one _
-        rcases eq_one_or_card_lt_of_pow_three hcK hcc hk3 with h1 | hlt
+        rcases CFSG.AGLEmbeddingD2.Wilson.NormalizerAction.eq_one_or_card_lt_of_pow_three hcK hcc hk3 with h1 | hlt
         · rw [h1, orderOf_one] at ho
           omega
-        · have := four_le_card_centralizer_three (K_le_H hcK) ho
+        · have := CFSG.AGLEmbeddingD2.Wilson.NormalizerAction.four_le_card_centralizer_three (K_le_H hcK) ho
           omega
       · exact (Nat.prime_dvd_prime_iff_eq hpp (by norm_num)).1 h
     · exfalso
@@ -116,7 +82,7 @@ theorem card_centralizer_K_a276_le :
     refine (pow_dvd_pow 11 hm2).trans ?_
     rw [← hm]
     exact Subgroup.card_dvd_of_le hDK
-  rw [card_K_eq'] at h1
+  rw [CFSG.Sporadic.J4Schreier.card_K_eq] at h1
   revert h1
   norm_num
 
@@ -169,27 +135,13 @@ theorem card_centralizer_H_a276_le :
         h1
     _ ≤ 2 * 11 := Nat.mul_le_mul h2 h3
 
-theorem factorization_H_eleven : (Nat.card H).factorization 11 = 1 := by
-  have h2 : Nat.Prime 2 := Nat.prime_two
-  have h3 : Nat.Prime 3 := by norm_num
-  have h5 : Nat.Prime 5 := by norm_num
-  have h7 : Nat.Prime 7 := by norm_num
-  have h11 : Nat.Prime 11 := by norm_num
-  have h23 : Nat.Prime 23 := by norm_num
-  rw [card_H_eq']
-  repeat rw [Nat.factorization_mul (by positivity) (by positivity)]
-  simp only [Finsupp.add_apply, Nat.Prime.factorization_pow h2, Nat.Prime.factorization_pow h3,
-    Nat.Prime.factorization h5, Nat.Prime.factorization h7, Nat.Prime.factorization h11,
-    Nat.Prime.factorization h23, Finsupp.single_apply]
-  norm_num
-
 theorem card_centralizer_H_eleven_le :
     ∀ h ∈ Hj, orderOf h = 11 →
       Nat.card ↥(Subgroup.centralizer ({h} : Set J) ⊓ Hj) ≤ 22 := by
   intro h hh ho
   rw [← H_eq_Hj'] at hh ⊢
   have : Fact (Nat.Prime 11) := ⟨by norm_num⟩
-  have e := card_centralizer_inf_eq (K := H) (N := H) factorization_H_eleven
+  have e := card_centralizer_inf_eq (K := H) (N := H) CFSG.AGLEmbeddingD2.Wilson.NormalizerAction.factorization_H_eleven
     (fun g hg n hn => H.mul_mem (H.mul_mem hg hn) (H.inv_mem hg)) hh a276_mem_H ho orderOf_a276
   rw [e]
   exact card_centralizer_H_a276_le

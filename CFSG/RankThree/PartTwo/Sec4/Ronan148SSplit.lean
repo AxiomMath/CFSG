@@ -15,16 +15,6 @@ namespace CFSG.RankThree.PartTwo.Sec4.Ronan148S
 
 open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec4
 
-private theorem split148_eq_one {G : Type} [Group G] {L : Subgroup G}
-    (hZ : Subgroup.center L = ⊥) {x : G} (hx : x ∈ L) (hc : ∀ g ∈ L, g * x = x * g) :
-    x = 1 := by
-  have hmem : (⟨x, hx⟩ : L) ∈ Subgroup.center L := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    exact Subtype.ext (hc g.1 g.2)
-  rw [hZ, Subgroup.mem_bot] at hmem
-  exact congrArg Subtype.val hmem
-
 private theorem split148_isElemAbelian_of_le {G : Type} [Group G] {A : Subgroup G}
     (hAc : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a) (hA3 : ∀ a ∈ A, a ^ 3 = 1) (H : Subgroup G)
     (hH : H ≤ A) : CFSG.Assembly.IsElemAbelian 3 H :=
@@ -51,7 +41,7 @@ theorem inner_split {G : Type} [Group G] [Finite G] {L A : Subgroup G}
   have hpow3 : ∀ a : A, a ^ 3 = 1 := fun a => Subtype.ext (by simpa using hA3 a a.2)
   have hLC : ∀ x : G, x ∈ L → x ∈ Subgroup.centralizer (L : Set G) → x = 1 :=
     fun x hxL hxC =>
-      split148_eq_one hZ hxL (fun g hg => (Subgroup.mem_centralizer_iff.mp hxC) g hg)
+      eq_one_of_center_eq_bot hZ hxL (fun g hg => (Subgroup.mem_centralizer_iff.mp hxC) g hg)
   have hinf_bot : ∀ H K : Subgroup G, H ≤ L → K ≤ Subgroup.centralizer (L : Set G) →
       H ⊓ K = ⊥ := by
     intro H K hHL hKC
@@ -71,7 +61,7 @@ theorem inner_split {G : Type} [Group G] [Finite G] {L A : Subgroup G}
   have hcinj : Function.Injective (MulAut.conj : L →* MulAut L) := by
     rw [injective_iff_map_eq_one]
     intro x hx
-    refine Subtype.ext (split148_eq_one hZ x.2 (fun g hg => ?_))
+    refine Subtype.ext (eq_one_of_center_eq_bot hZ x.2 (fun g hg => ?_))
     have h := congrArg (fun τ : MulAut L => τ ⟨g, hg⟩) hx
     have h' : (x : G) * g * (x : G)⁻¹ = g := congrArg Subtype.val h
     exact (mul_inv_eq_iff_eq_mul.mp h').symm

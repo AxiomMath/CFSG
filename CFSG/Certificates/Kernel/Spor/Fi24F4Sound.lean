@@ -14,27 +14,14 @@ namespace CFSG.KS.Fi24F4
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Prim CFSG.KC.Fi24F4 CFSG.Sporadic.Th
 open CFSG.KS.Raw.Orb (PRep)
 
-theorem strictN_eq' (y : Nat) (k : Nat → Nat) : CFSG.KC.Enum.strictN y k = k y := by
-  cases y <;> rfl
-
 theorem wPt_nil {w m : Nat} {S SI : Nat → Nat} (x : Nat) : wPt w m S SI [] x = x := rfl
 
 theorem wPt_cons {w m : Nat} {S SI : Nat → Nat} (z : Int) (wd : List Int) (x : Nat) :
     wPt w m S SI (z :: wd) x = pg w m (letP S SI z) (wPt w m S SI wd x) := by
   change CFSG.KC.Enum.strictN (wPt w m S SI wd x) (fun y => pg w m (letP S SI z) y) = _
-  rw [strictN_eq']
-
-theorem wordG_cons' {G : Type*} [Group G] (L : ℤ → G) (z : ℤ) (wd : List ℤ) :
-    wordG L (z :: wd) = L z * wordG L wd := by
-  unfold wordG
-  rw [List.map_cons, List.prod_cons]
+  rw [CFSG.KS.PF.strictN_eqP]
 
 theorem wordG_nil' {G : Type*} [Group G] (L : ℤ → G) : wordG L [] = 1 := rfl
-
-theorem wordG_append' {G : Type*} [Group G] (L : ℤ → G) (u v : List ℤ) :
-    wordG L (u ++ v) = wordG L u * wordG L v := by
-  unfold wordG
-  rw [List.map_append, List.prod_append]
 
 theorem wPt_wordG {n w : Nat} {S SI : Nat → Nat} {L : ℤ → Equiv.Perm (Fin n)} :
     ∀ wd : List Int, (∀ z ∈ wd, PRep n w (letP S SI z) (L z)) →
@@ -54,19 +41,14 @@ theorem prep_of_recOK {n w P : Nat} {S SI : Nat → Nat} {wd : List Int}
   rw [Nat.eq_of_beq_eq_true (allN_spec h.2 x.val x.isLt)]
   exact wPt_wordG wd hL x
 
-theorem prep_mul {n w P Q : Nat} {g h : Equiv.Perm (Fin n)} (hn : n < 2 ^ 32)
-    (hP : PRep n w P g) (hQ : PRep n w Q h) : PRep n w (pcomp n w (mask w) P Q) (g * h) :=
-  fun x => by
-    rw [PackFld.pg_pcomp hn x.isLt, hQ x, hP (h x), Equiv.Perm.mul_apply]
-
 theorem pcomp_shr' {n w P Q : Nat} (hn : n < 2 ^ 32) (hw : 0 < w) :
     pcomp n w (mask w) P Q >>> (n * w) = 0 := PackFld.pcomp_shr hn hw
 
 theorem comm_iff {n w P Q : Nat} {g h : Equiv.Perm (Fin n)} (hn : n < 2 ^ 32) (hw : 0 < w)
     (hP : PRep n w P g) (hQ : PRep n w Q h) :
     g * h = h * g ↔ pcomp n w (mask w) P Q = pcomp n w (mask w) Q P := by
-  have h1 := prep_mul hn hP hQ
-  have h2 := prep_mul hn hQ hP
+  have h1 := CFSG.KS.Raw.Orb.prep_pcomp hn hP hQ
+  have h2 := CFSG.KS.Raw.Orb.prep_pcomp hn hQ hP
   constructor
   · intro e
     refine CFSG.KS.PF.eq_of_fields hw (pcomp_shr' hn hw) (pcomp_shr' hn hw) fun i hi => ?_
@@ -82,7 +64,7 @@ theorem cntComm_succ {n w m : Nat} {T : Nat → Nat} {Y lo d : Nat} :
   change CFSG.KC.Enum.strictN (cntComm n w m T Y lo d) (fun c =>
     CFSG.KC.Enum.strictN (T (Nat.add lo d)) (fun t =>
       nIf(Nat.beq (pcomp n w m t Y) (pcomp n w m Y t), Nat.succ c, c))) = _
-  rw [strictN_eq', strictN_eq']
+  rw [CFSG.KS.PF.strictN_eqP, CFSG.KS.PF.strictN_eqP]
   by_cases e : pcomp n w m (T (lo + d)) Y = pcomp n w m Y (T (lo + d))
   · rw [ite_eq_left e]
     have : Nat.beq (pcomp n w m (T (Nat.add lo d)) Y) (pcomp n w m Y (T (Nat.add lo d))) = true :=

@@ -2,37 +2,13 @@ module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42F45Poly
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42F45Lay
+import CFSG.Mathlib.Combinatorics.SimpleGraph.Finite
 
 public section
 
 namespace CFSG.Quasithin.H13.F431.U42
 
 open CFSG.Quasithin U42F431 CFSG.Quasithin.H13.F45Ru
-
-theorem encard_neighborSet_smul' {V : Type*} {H : Type*} [Group H] [MulAction H V]
-    {Γ : SimpleGraph V} [GraphAction H Γ] (g : H) (v : V) :
-    (Γ.neighborSet (g • v)).encard = (Γ.neighborSet v).encard := by
-  have : Γ.neighborSet (g • v) = (fun w : V => g • w) '' Γ.neighborSet v := by
-    ext w
-    constructor
-    · intro h
-      refine ⟨g⁻¹ • w, ?_, smul_inv_smul g w⟩
-      have := (GraphAction.adj_smul g⁻¹ (g • v) w).mpr h
-      simpa using this
-    · rintro ⟨w', hw', rfl⟩
-      exact (GraphAction.adj_smul g v w').mpr hw'
-  rw [this]
-  exact Function.Injective.encard_image (f := fun w : V => g • w) (MulAction.injective g) _
-
-theorem two_le_encard_of_adj {V : Type*} {Γ : SimpleGraph V} {a w₀ w₁ : V} (h0 : Γ.Adj a w₀)
-    (h1 : Γ.Adj a w₁) (hne : w₀ ≠ w₁) : 2 ≤ (Γ.neighborSet a).encard := by
-  have : ({w₀, w₁} : Set V) ⊆ Γ.neighborSet a := by
-    intro x hx
-    rcases hx with rfl | rfl
-    · exact h0
-    · exact h1
-  have h2 := Set.encard_le_encard this
-  rwa [Set.encard_pair hne] at h2
 
 theorem zero_mem_lnF_one : (0 : Fin 45) ∈ lnF 1 := by
   have h := p_spec.2.2.1
@@ -45,16 +21,16 @@ theorem zero_mem_lnF_one : (0 : Fin 45) ∈ lnF 1 := by
 theorem valence (v : Vtx) :
     2 ≤ (incGraph.neighborSet v).encard := by
   obtain ⟨g, hg | hg⟩ := cover v
-  · rw [← hg, encard_neighborSet_smul']
-    refine two_le_encard_of_adj (w₀ := Sum.inr 0) (w₁ := Sum.inr 1) ?_ ?_ (by simp)
+  · rw [← hg, F45Ru.encard_neighborSet_smul]
+    refine two_le_encard (w₀ := Sum.inr 0) (w₁ := Sum.inr 1) ?_ ?_ (by simp)
     · rw [adj_inl_inr]
       show (0 : Fin 45) ∈ lnS 0
       rw [lnS_zero]
       exact zero_mem_L0S
     · rw [adj_inl_inr]
       exact zero_mem_lnF_one
-  · rw [← hg, encard_neighborSet_smul']
-    refine two_le_encard_of_adj (w₀ := Sum.inl 0) (w₁ := Sum.inl 15) ?_ ?_ (by simp)
+  · rw [← hg, F45Ru.encard_neighborSet_smul]
+    refine two_le_encard (w₀ := Sum.inl 0) (w₁ := Sum.inl 15) ?_ ?_ (by simp)
     · rw [adj_inr_inl]
       show (0 : Fin 45) ∈ lnS 0
       rw [lnS_zero]

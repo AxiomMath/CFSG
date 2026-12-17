@@ -13,6 +13,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section18.Table137OmegaP
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section18.Table138OmegaSixMinus
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section18.Table137OmegaSixMinus
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.StatementsD
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22P22d
 
 public section
 
@@ -46,27 +48,6 @@ theorem sumOfNat_one {W : Type} [CommGroup W] {H : Subgroup (MulAut W)} {U Z : S
   · rw [show (⨆ i : Fin 1, U) = U from iSup_const]
     exact sup_eq_right.2 hZU
 
-theorem isL2_of_isOmegaMinus_four {X : Type} [Group X] {k : ℕ} (hk : 1 ≤ k)
-    (h : IsOmegaMinus X 4 k) : IsL2 X (2 * k) := by
-  obtain ⟨-, K, hKf, hKfin, b, c, hcard, hbc, ⟨e⟩⟩ := h
-  let := hKf
-  have := hKfin
-  have hchar : CharP K 2 := uc22p22d_charP_two hk hcard
-  let Q : QuadraticForm K (Fin (4 / 2 - 1) ⊕ Fin (4 / 2 - 1) ⊕ Fin 2 → K) :=
-    CFSG.LieType.Universal.Spin.quadMinus (4 / 2) K b c
-  have hQ : ⇑Q = StatedQuadMinus (4 / 2) K b c :=
-    CFSG.LieType.Universal.Spin.coe_quadMinus (n := 4 / 2) (K := K) b c
-  have hv : ∃ v, Q v ≠ 0 := by
-    refine ⟨Pi.single (Sum.inr (Sum.inr 0)) 1, ?_⟩
-    rw [show Q = CFSG.LieType.Universal.Spin.quadMinus (4 / 2) K b c from rfl,
-      CFSG.LieType.Universal.Spin.quadMinus_apply]
-    simp [Pi.single_eq_same, Pi.single_eq_of_ne]
-  let eΩ : StatedProj (StatedOmega (StatedQuadMinus (4 / 2) K b c)) ≃*
-      ↥(StatedOmega (StatedQuadMinus (4 / 2) K b c)) :=
-    CFSG.SeitzReduction.SymplecticPilot.statedProjOmegaEquiv (Q := Q)
-      (Q₀ := StatedQuadMinus (4 / 2) K b c) hQ (by rwa [← hQ])
-  exact uc22p22d_isL2_of_omegaMinus4 (k := k) hk hcard b c hbc (e.trans eΩ)
-
 theorem not_omega4minus_of_isL2 {X : Type} [Group X]
     (h12 : ¬ ∃ n : ℕ, IsL2 X n) {f : ℕ} (hf : Even f)
     (hOm : IsOmegaMinus X 4 (f / 2)) : False := by
@@ -74,11 +55,11 @@ theorem not_omega4minus_of_isL2 {X : Type} [Group X]
     obtain ⟨-, K, hKf, hKfin, b, c, hcard, -, -⟩ := hOm
     let := hKf
     have := hKfin
-    exact CFSG.ComponentClassification.CatLeafProof.one_le_of_card_eq_pow hcard
+    exact one_le_of_card_eq_pow hcard
   have h2f : 2 * (f / 2) = f := by
     rcases hf with ⟨m, hm⟩
     omega
-  exact h12 ⟨2 * (f / 2), by simpa [h2f] using isL2_of_isOmegaMinus_four hk hOm⟩
+  exact h12 ⟨2 * (f / 2), by simpa [h2f] using KOB.isL2_of_isOmegaMinus_four hk hOm⟩
 
 theorem not_omega4minus_sum {D : Data G} {V₀ V : Subgroup G} {p : ℕ} {L : Subgroup G}
     {h : Hyp18 D V₀ V p L} (h12 : R18_12At D V₀ V p L h) :
@@ -379,3 +360,14 @@ theorem eighteen_thirteen_b
   · exact absurd h6 h9b
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo.S18
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+public theorem _root_.CFSG.LocalAnalysis.UniquenessCase.PartTwo.s16fh_pRank_le_one_of_isOmegaMinus_four {X : Type} [Group X] [Finite X]
+    {H : Subgroup X} {k q : ℕ} (hk : 1 ≤ k) (hq : q.Prime) (hq2 : q ≠ 2)
+    (h : IsOmegaMinus ↥H 4 k) : CFSG.Open.pRank q H ≤ 1 :=
+  s16fh_pRank_le_one_of_isL2 hq hq2 (UC22.KOB.isL2_of_isOmegaMinus_four hk h)
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo

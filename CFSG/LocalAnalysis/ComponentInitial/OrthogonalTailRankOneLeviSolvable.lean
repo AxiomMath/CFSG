@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalTailRankOneLeviSL2
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBGeneralLinearSmall
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
 
 public section
 
@@ -16,18 +17,11 @@ open scoped Pointwise commutatorElement
 variable {K : Type} [Field K] {A : Type} [AddCommGroup A] [Module K A] {r : ℕ}
   {qA : QuadraticForm K A} {a₀ : A}
 
-private theorem isSolvable_sl2_card_two_H11 [Finite K] (hK : Nat.card K = 2) :
-    Group.IsSolvable (SpecialLinearGroup (Fin 2) K) := by
-  have : Group.IsSolvable (GL (Fin 2) K) :=
-    CFSG.ComponentClassification.CatalogueBGeneralLinear.generalLinear_two_small_solvable K
-      (Or.inl hK)
-  exact Group.isSolvable_of_isSolvable_injective Matrix.SpecialLinearGroup.toGL_injective
-
 private theorem isSolvable_sl2Embed_range_H11 [Finite K] (hK : Nat.card K = 2) {i : Fin r} :
     Group.IsSolvable ↥(tailLeviSL2Embed K A r i).range := by
   let e : SpecialLinearGroup (Fin 2) K ≃* ↥(tailLeviSL2Embed K A r i).range :=
     MonoidHom.ofInjective (tailLeviSL2Embed_injective i)
-  have : Group.IsSolvable (SpecialLinearGroup (Fin 2) K) := isSolvable_sl2_card_two_H11 hK
+  have : Group.IsSolvable (SpecialLinearGroup (Fin 2) K) := isSolvable_SL_two hK
   exact Group.isSolvable_of_isSolvable_injective
     (f := e.symm.toMonoidHom) e.symm.injective
 

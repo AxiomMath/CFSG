@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SectionRank.AmbientRank
 public import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.G2Three.FrameDefs
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -50,24 +51,6 @@ private lemma isElemAbelian_inf_left {E W' : Subgroup Γ} (hE : IsElemAbelian 2 
   · intro x hx
     exact hE.2 x hx.1
 
-omit [Finite Γ] in
-private lemma isElemAbelian_sup_of_le_centralizer {A B : Subgroup Γ}
-    (hA : IsElemAbelian 2 A) (hB : IsElemAbelian 2 B)
-    (hle : B ≤ Subgroup.centralizer (A : Set Γ)) : IsElemAbelian 2 (A ⊔ B) := by
-  have hAc : IsElementaryAbelian 2 ↥A :=
-    { toIsMulCommutative := hA.1
-      exponent_dvd_p := Monoid.exponent_dvd_iff_forall_pow_eq_one.mpr
-        (fun x => Subtype.ext (hA.2 x.1 x.2)) }
-  have hBc : IsElementaryAbelian 2 ↥B :=
-    { toIsMulCommutative := hB.1
-      exponent_dvd_p := Monoid.exponent_dvd_iff_forall_pow_eq_one.mpr
-        (fun x => Subtype.ext (hB.2 x.1 x.2)) }
-  have h : IsElementaryAbelian 2 ↥(A ⊔ B) :=
-    IsElementaryAbelian.sup_of_le_centralizer (p := 2) (E := A) (C := B) hle
-  exact ⟨h.toIsMulCommutative,
-    fun x hx => congrArg Subtype.val
-      (Monoid.exponent_dvd_iff_forall_pow_eq_one.mp h.exponent_dvd_p ⟨x, hx⟩)⟩
-
 private lemma openPRank_eq_of_isElemAbelian_card {E : Subgroup Γ} (hE : IsElemAbelian 2 E)
     {k : ℕ} (hk : Nat.card ↥E = 2 ^ k) : CFSG.Open.pRank 2 E = k := by
   apply le_antisymm
@@ -75,17 +58,6 @@ private lemma openPRank_eq_of_isElemAbelian_card {E : Subgroup Γ} (hE : IsElemA
     rw [← hk]
     exact Subgroup.card_le_of_le hF
   · exact CFSG.SectionRank.le_pRank (p := 2) (H := E) (E := E) one_lt_two le_rfl hE hk
-
-private lemma card_eq_two_pow_pRank {E : Subgroup Γ} (hE : IsElemAbelian 2 E) :
-    Nat.card ↥E = 2 ^ CFSG.Open.pRank 2 E := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hEc : IsElementaryAbelian 2 ↥E :=
-    { toIsMulCommutative := hE.1
-      exponent_dvd_p := Monoid.exponent_dvd_iff_forall_pow_eq_one.mpr
-        (fun x => Subtype.ext (hE.2 x.1 x.2)) }
-  obtain ⟨k, hk⟩ := (IsElementaryAbelian.isPGroup 2 ↥E).exists_card_eq
-  rw [hk]
-  exact congrArg (fun j => 2 ^ j) (openPRank_eq_of_isElemAbelian_card hE hk).symm
 
 theorem y53_jr_abs {W Ab K : Subgroup Γ} (hWn : W.Normal) (hWK : W ⊔ K = ⊤) (hAW : Ab ≤ W)
     (hAb : IsE 4 ↥Ab) (hK : IsE 2 ↥K) (hKA : ∀ k ∈ K, ∀ a ∈ Ab, k * a = a * k)
@@ -155,7 +127,7 @@ theorem y53_jr_abs {W Ab K : Subgroup Γ} (hWn : W.Normal) (hWK : W ⊔ K = ⊤)
     have he_ea : IsElemAbelian 2 (E ⊓ W) := isElemAbelian_inf_left (W' := W) hEea
     have he_le : CFSG.Open.pRank 2 (E ⊓ W) ≤ 4 := hD (E ⊓ W) inf_le_right he_ea.1
     have he_card : Nat.card ↥(E ⊓ W) ≤ 16 := by
-      calc Nat.card ↥(E ⊓ W) = 2 ^ CFSG.Open.pRank 2 (E ⊓ W) := card_eq_two_pow_pRank he_ea
+      calc Nat.card ↥(E ⊓ W) = 2 ^ CFSG.Open.pRank 2 (E ⊓ W) := ComponentClassification.AschbacherTheorem3.card_eq_two_pow_pRank he_ea
         _ ≤ 2 ^ 4 := Nat.pow_le_pow_right (by norm_num) he_le
         _ = 16 := by norm_num
     have hrel : Nat.card ↥E = W.relIndex E * Nat.card ↥(E ⊓ W) := by
@@ -174,7 +146,7 @@ theorem y53_jr_abs {W Ab K : Subgroup Γ} (hWn : W.Normal) (hWK : W ⊔ K = ⊤)
     have he_ea : IsElemAbelian 2 (E ⊓ W) := isElemAbelian_inf_left (W' := W) hEea
     have he_le : CFSG.Open.pRank 2 (E ⊓ W) ≤ 4 := hD (E ⊓ W) inf_le_right he_ea.1
     have he_card : Nat.card ↥(E ⊓ W) ≤ 16 := by
-      calc Nat.card ↥(E ⊓ W) = 2 ^ CFSG.Open.pRank 2 (E ⊓ W) := card_eq_two_pow_pRank he_ea
+      calc Nat.card ↥(E ⊓ W) = 2 ^ CFSG.Open.pRank 2 (E ⊓ W) := ComponentClassification.AschbacherTheorem3.card_eq_two_pow_pRank he_ea
         _ ≤ 2 ^ 4 := Nat.pow_le_pow_right (by norm_num) he_le
         _ = 16 := by norm_num
     have hrel : Nat.card ↥E = W.relIndex E * Nat.card ↥(E ⊓ W) := by
@@ -212,7 +184,7 @@ theorem y53_jr_abs {W Ab K : Subgroup Γ} (hWn : W.Normal) (hWK : W ⊔ K = ⊤)
     intro a ha
     exact (hKA k hk a ha).symm
   have hAbK_ea : IsElemAbelian 2 (Ab ⊔ K) :=
-    isElemAbelian_sup_of_le_centralizer hAb_ea hK_ea hKcent
+    LocalAnalysis.WeakClosure81.b15_S4A_isElemAbelian_sup hAb_ea hK_ea hKcent
   have hAbK_rank : CFSG.Open.pRank 2 (Ab ⊔ K) = 6 := by
     apply le_antisymm
     · refine CFSG.SectionRank.pRank_le (p := 2) one_lt_two (H := Ab ⊔ K) (k := 6) fun F _ hFea => ?_

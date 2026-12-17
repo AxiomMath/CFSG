@@ -56,8 +56,8 @@ theorem leviInnAt_of_oneNodeP (p : ℕ) [OddPrime p] (hPL : P ≤ L) (π : K →
     exact (Subgroup.mem_bot).2 (Subtype.ext hx)
   obtain ⟨eΛ⟩ := nonempty_mulEquiv_oneBlock U Λ hΛU
   have e : ↥(rankOne D.rootGroup i) ≃* ↥S := (Subgroup.subgroupOfEquivOfLe hLA).symm.trans eΛ
-  have hqS : CFSG.Open.IsQuasisimple ↥S := isQuasisimple_of_mulEquiv e hq
-  have hZS : Subgroup.center ↥S = ⊥ := by rw [← map_center_mulEquiv e, hZ, Subgroup.map_bot]
+  have hqS : CFSG.Open.IsQuasisimple ↥S := GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv e hq
+  have hZS : Subgroup.center ↥S = ⊥ := by rw [← center_map_mulEquiv e, hZ, Subgroup.map_bot]
   refine leviInnAt_of_levi_dataP (OddPrime.ne_two p) hPL π h.surj
     (fun z hz => h.ker_central z hz) A rfl
     (G := fun _ : Fin 1 => ↥A ⧸ U) (fun _ => S) (fun _ => innerActOn S)
@@ -106,7 +106,7 @@ theorem leviInnOnP_g2 (p : ℕ) [OddPrime p]
       _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
   obtain ⟨eL⟩ := nonempty_sl2_mulEquiv_rankOne_g2 (F := GaloisField 2 f) i
   have : IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 f)) :=
-    sl2_isSimpleGroup h4
+    Quasithin.H.Om4.sl2_isSimple h4
   have : IsSimpleGroup ↥(rankOne (g2Datum (GaloisField 2 f)).rootGroup i) :=
     eL.symm.isSimpleGroup
   have hnc : ∃ a b : ↥(rankOne (g2Datum (GaloisField 2 f)).rootGroup i), a * b ≠ b * a :=

@@ -4,6 +4,10 @@ public import CFSG.Quasithin.EmptyFaithful.R3c23Def
 import CFSG.Quasithin.EmptyFaithful.SzN15Nat
 import CFSG.LocalAnalysis.ComponentInitial.LinearFlagOrder
 import CFSG.Open.MatrixFixedVectors
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Combinatorics.SimpleGraph.IncMatrix
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Quasithin.Background.B4Models_3
 
 public section
 
@@ -14,12 +18,6 @@ namespace R3c23
 open CFSG.Assembly.LowTwoRank
 
 section Natural
-
-private theorem card_fixed_le_field {K : Type} [Field K] [Finite K] (g : ↥(StatedSL 2 K))
-    (hg : g ≠ 1) :
-    Nat.card {x : Multiplicative (Fin 2 → K) // natAct (StatedSL 2 K) g x = x} ≤ Nat.card K :=
-  (Nat.card_congr (Equiv.subtypeEquiv Multiplicative.toAdd fun _ => Iff.rfl)).le.trans
-    (CFSG.Open.StatedAPI.card_mulVec_fixed_le fun h => hg (Subtype.ext (Units.ext h)))
 
 private theorem exists_natAct_upper (K : Type) [Field K] :
     ∃ g : ↥(StatedSL 2 K), ∀ v : Fin 2 → K,
@@ -47,10 +45,6 @@ private theorem exists_natAct_lower (K : Type) [Field K] :
   ext i
   fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
 
-private theorem odd_two_pow_sub_one {k : ℕ} (hk : 0 < k) : Odd (2 ^ k - 1) := by
-  have h : Even (2 ^ k) := (Nat.even_pow' hk.ne').mpr even_two
-  exact Nat.Even.sub_odd Nat.one_le_two_pow h odd_one
-
 private theorem card_elemAbelian_le_field {V : Type} [CommGroup V] [Finite V]
     {L : Subgroup (MulAut V)} {K : Type} [Field K] [Finite K] {m : ℕ} (hK : Nat.card K = 2 ^ m)
     {π : ↥(StatedSL 2 K) →* ↥L} (hπ : Function.Surjective π) {B : Subgroup (MulAut V)}
@@ -71,7 +65,7 @@ private theorem card_elemAbelian_le_field {V : Type} [CommGroup V] [Finite V]
     omega
   have hodd : Odd (Nat.card K ^ 2 - 1) := by
     rw [hK, ← pow_mul]
-    exact odd_two_pow_sub_one (by omega)
+    exact Timmesfeld.Orders.odd_two_pow_sub_one (by omega)
   have hcop : Nat.Coprime (2 ^ k) (Nat.card K ^ 2 - 1) :=
     Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr hodd)
   rw [hk, hcard] at hdvd

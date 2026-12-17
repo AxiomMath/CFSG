@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.HSide.Dict
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -47,11 +48,6 @@ end Congr
 
 variable {G : Type} [Group G]
 
-private lemma xOrderOf_eq_of_isConj {x y : G} (h : IsConj x y) : orderOf x = orderOf y := by
-  obtain ⟨c, rfl⟩ := isConj_iff.1 h
-  exact (MulEquiv.orderOf_eq (MulAut.conj c) x).symm.trans
-    (congrArg orderOf (MulAut.conj_apply c x))
-
 private lemma xData_of_cross {p w : G} {x : ↥(Gx p)} (hp2 : p ^ 2 = 1) (hw2 : w ^ 2 = 1)
     (hpx : IsConj p (p * (x : G))) {c : G} (hpc : IsConj p c) (hppc : IsConj p (p * c))
     (hcross : IsConj p ((p * (x : G)) * c) ∨ IsConj w ((p * (x : G)) * c)) :
@@ -86,7 +82,7 @@ theorem orb2A_inter_orb2A_eq {a p w : G} {z₀ b₀ u₀ x : ↥(Gx p)} (L : HLa
   have hw2 : w ^ 2 = 1 := by
     have hz0 : orderOf (z₀ : G) = 2 := by
       simpa [GxSelf] using (Subgroup.orderOf_coe z₀).trans L.facts.orderOf_z
-    have ho : orderOf w = 2 := (xOrderOf_eq_of_isConj L.z₀_B).trans hz0
+    have ho : orderOf w = 2 := (orderOf_eq_of_isConj_class L.z₀_B).trans hz0
     have h := pow_orderOf_eq_one w
     rw [ho] at h
     exact h
@@ -135,7 +131,7 @@ theorem orb2A_inter_orb2B_eq {a p w : G} {z₀ b₀ u₀ x : ↥(Gx p)} (L : HLa
   have hw2 : w ^ 2 = 1 := by
     have hz0 : orderOf (z₀ : G) = 2 := by
       simpa [GxSelf] using (Subgroup.orderOf_coe z₀).trans L.facts.orderOf_z
-    have ho : orderOf w = 2 := (xOrderOf_eq_of_isConj L.z₀_B).trans hz0
+    have ho : orderOf w = 2 := (orderOf_eq_of_isConj_class L.z₀_B).trans hz0
     have h := pow_orderOf_eq_one w
     rw [ho] at h
     exact h

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListAlt7
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple
 
 public section
 
@@ -32,7 +33,7 @@ theorem pow_360_eq_one {R : Subgroup ↥A7s} (hR : R ≠ ⊥) (h2 : IsPGroup 2 R
   obtain ⟨i, hi, hZ⟩ := overgroup_Z hT
   have hcard : Nat.card ↥N = [8, 24, 24, 24, 24, 24, 72, 120, 168, 168, 360, 2520].getD i 0 := by
     rw [← card_map_subtype, hZ]
-    exact card_Z hi
+    exact H23P4.card_lat_a7 hi
   have hpow : Nat.card ↥N ∣ 360 → g ^ 360 = 1 := fun h =>
     orderOf_dvd_iff_pow_eq_one.mp ((Subgroup.orderOf_dvd_natCard _ hg).trans h)
   have hnp : ∀ c, Nat.card ↥N = c → 7 ∣ c → ¬ ∃ k : ℕ, Nat.card ↥N = 2 ^ k := by
@@ -44,7 +45,7 @@ theorem pow_360_eq_one {R : Subgroup ↥A7s} (hR : R ≠ ⊥) (h2 : IsPGroup 2 R
     omega
   have hL3 : ∀ e : ↥N ≃* Matrix.SpecialLinearGroup (Fin 3) (ZMod 2),
       Nat.card ↥N = 168 → False := fun e h168 => by
-    have := slThree_isSimple
+    have := ClassicalInvolution.Q3.TL4.isSimpleGroup_sl3Two
     exact hR (eq_bot_of_isSimpleGroup h2 e.isSimpleGroup (hnp 168 h168 (by norm_num)))
   have hmap : ↥N ≃* ↥(N.map A7s.subtype) := N.equivMapOfInjective A7s.subtype A7s.subtype_injective
   interval_cases i
@@ -98,7 +99,7 @@ theorem mul_inv_mem_center {Y : Type} [Group Y] [Finite Y]
     (hm : Nat.Coprime m 360) (hφm : φ ^ m = 1) (y : Y) : φ y * y⁻¹ ∈ Subgroup.center Y := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨ρ₀, hρ₀s, hρ₀k, hc3⟩ := exists_hom_A7s hY
-  obtain ⟨g, hg⟩ := CFSG.QuasithinUnique.Vol2Native.A312L.exists_conj_of_isSylowTwoOf
+  obtain ⟨g, hg⟩ := H13.L32A.C.SkPf.exists_map_conj_eq
     (A312.isSylowTwoOf_top_map ρ₀ hρ₀s hP) isSylowTwoOf_T7
   set ρ : Y →* ↥A7s := (MulAut.conj g).toMonoidHom.comp ρ₀ with hρ
   have hρs : Function.Surjective ρ := (MulAut.conj g).surjective.comp hρ₀s

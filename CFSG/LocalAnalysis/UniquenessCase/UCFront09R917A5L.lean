@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVL34FFBasic
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Fourteen4Aux
 import CFSG.LocalAnalysis.UniquenessCase.UCFront09R912A5
 import CFSG.LocalAnalysis.UniquenessCase.UCFront09l
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs
 
 public section
 
@@ -14,36 +15,6 @@ open CFSG.Open CFSG.LocalAnalysis.RankThreeUC Subgroup
 open CFSG.ABGLocalTools (IsSylowOf)
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem L9_le_of_le {Y H : Subgroup G} (hYH : Y ≤ H) : L9 Y H ≤ H :=
-  iSup_le fun h => by
-    rintro _ ⟨x, hx, rfl⟩
-    exact H.mul_mem (H.mul_mem h.2 (hYH (opp_le_self 3 Y hx))) (H.inv_mem h.2)
-
-omit [Finite G] in
-theorem le_normalizer_L9 (Y H : Subgroup G) : H ≤ normalizer (L9 Y H : Set G) := by
-  have key : ∀ g : ↥H, (L9 Y H).map (MulAut.conj (g : G)).toMonoidHom ≤ L9 Y H := by
-    intro g
-    unfold L9
-    rw [Subgroup.map_iSup]
-    refine iSup_le fun h => ?_
-    rw [Subgroup.map_map]
-    have e : (MulAut.conj (g : G)).toMonoidHom.comp (MulAut.conj (h : G)).toMonoidHom =
-        (MulAut.conj ((g * h : ↥H) : G)).toMonoidHom := by
-      ext x
-      simp [MulAut.conj_apply, mul_assoc]
-    rw [e]
-    exact le_iSup (fun h : ↥H => (Opp 3 Y).map (MulAut.conj (h : G)).toMonoidHom) (g * h)
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    exact key ⟨g, hg⟩ (Subgroup.mem_map.2 ⟨x, hx, rfl⟩)
-  · intro hx
-    have := key ⟨g⁻¹, H.inv_mem hg⟩ (Subgroup.mem_map.2 ⟨g * x * g⁻¹, hx, rfl⟩)
-    simpa [MulAut.conj_apply, mul_assoc] using this
 
 omit [Finite G] in
 theorem L9_le_of_forall {Y H K : Subgroup G}
@@ -63,7 +34,7 @@ omit [Finite G] in
 theorem exists_surjective_Lbar9 {Y H : Subgroup G} (hYH : Y ≤ H) :
     ∃ φ : ↥(L9 Y H) →* Lbar9 Y H, Function.Surjective φ ∧
       ∀ l : ↥(L9 Y H), φ l = 1 ↔ (l : G) ∈ I9 H := by
-  have hLH := L9_le_of_le hYH
+  have hLH := PartOne.Section9.L9_le_of_le hYH
   let π : ↥H →* Hbar9 H := QuotientGroup.mk' (CFSG.pPrimeCore 3 ↥H)
   refine ⟨(π.comp (inclusion hLH)).codRestrict (img9 H (L9 Y H))
     fun l => ⟨inclusion hLH l, l.2, rfl⟩, ?_, fun l => ⟨fun h => ?_, fun h => ?_⟩⟩
@@ -95,7 +66,7 @@ theorem le_I9_or_le_of_isSimpleGroup {Y H N : Subgroup G} (hYH : Y ≤ H) (hNL :
     rw [h, mem_bot] at hm
     exact (hker _).1 hm
   · right
-    have hNI : N ≤ normalizer (I9 H : Set G) := (hNL.trans (L9_le_of_le hYH)).trans
+    have hNI : N ≤ normalizer (I9 H : Set G) := (hNL.trans (PartOne.Section9.L9_le_of_le hYH)).trans
       (le_normalizer_I9 H)
     refine L9_le_of_forall fun l hl ⟨k, hk⟩ => ?_
     have hlN : φ ⟨l, hl⟩ ∈ (N.subgroupOf (L9 Y H)).map φ := h ▸ mem_top _

@@ -24,12 +24,6 @@ theorem twoPrimeResidual_le (M : Subgroup G) : twoPrimeResidual M ≤ M :=
   twoPrimeResidual_le_of_odd le_rfl Subgroup.le_normalizer
     (by rw [Subgroup.relIndex_self]; norm_num)
 
-theorem le_twoPrimeResidual_of_isPGroup [Finite G] {M S : Subgroup G} (hSM : S ≤ M)
-    (hS : IsPGroup 2 S) : S ≤ twoPrimeResidual M := by
-  intro x hx
-  refine Subgroup.mem_iInf.mpr fun N => Subgroup.mem_iInf.mpr fun hN => ?_
-  exact B6.le_of_isPGroup_of_odd_relIndex hSM hS hN.1 hN.2.1 hN.2.2 hx
-
 theorem mem_twoPrimeResidual_of_orderOf [Finite G] {M : Subgroup G} {s : G} (hs : s ∈ M)
     (ho : ∃ k : ℕ, orderOf s = 2 ^ k) : s ∈ twoPrimeResidual M := by
   obtain ⟨k, hk⟩ := ho

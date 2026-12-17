@@ -11,27 +11,6 @@ namespace CFSG.StandardType.TableCRes
 
 open CFSG.Open
 
-theorem isSubnormal_of_normal_trans {G : Type*} [Group G] {H N T : Subgroup G}
-    (hH : IsSubnormal H N) (hNT : N ≤ T) (hN : (N.subgroupOf T).Normal) :
-    IsSubnormal H T := by
-  revert hNT hN
-  induction hH with
-  | refl _ => exact fun hNT hN => IsSubnormal.step hNT hN (IsSubnormal.refl T)
-  | step hHM hNorm _ ih => exact fun hNT hN => IsSubnormal.step hHM hNorm (ih hNT hN)
-
-theorem isComponentOf_subgroupOf_of_le {Γ : Type*} [Group Γ] {Q H G : Subgroup Γ}
-    (hQ : IsComponentOf Q H) (hQG : Q ≤ G) :
-    IsComponentOf (Q.subgroupOf G) (H.subgroupOf G) :=
-  ⟨Subgroup.comap_mono hQ.1, hQ.2.1.comap G.subtype,
-    CFSG.Open.IsQuasisimple.of_mulEquiv (Subgroup.subgroupOfEquivOfLe hQG) hQ.2.2⟩
-
-theorem isComponentOf_map_injective {X Y : Type*} [Group X] [Group Y] (f : X →* Y)
-    (hf : Function.Injective f) {L K : Subgroup X} (h : IsComponentOf L K) :
-    IsComponentOf (L.map f) (K.map f) :=
-  ⟨Subgroup.map_mono h.1, h.2.1.map f,
-    CFSG.Open.IsQuasisimple.of_mulEquiv (L.equivMapOfInjective f hf).symm
-    h.2.2⟩
-
 @[expose] noncomputable def centerQuotMulEquivOfEquiv {A A' : Type*} [Group A] [Group A']
     (a : A ≃* A') :
     A ⧸ Subgroup.center A ≃* A' ⧸ Subgroup.center A' :=
@@ -111,36 +90,6 @@ theorem isComponentOf_map_centralizer_central {G : Type*} [Group G] {Z : Subgrou
       _ = z * (y * (z⁻¹ * n * z)) * z⁻¹ := by rw [key]
       _ = z * y * z⁻¹ * n := by group
   · simp [map_mul, map_inv]
-
-theorem map_centralizer_of_injective_range {G H : Type*} [Group G] [Group H] (φ : G →* H)
-    (hφ : Function.Injective φ) (S : Subgroup G) :
-    (Subgroup.centralizer (S : Set G)).map φ =
-      φ.range ⊓ Subgroup.centralizer ((S.map φ : Subgroup H) : Set H) := by
-  ext x
-  rw [Subgroup.mem_map, Subgroup.mem_inf, Subgroup.mem_centralizer_iff]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    refine ⟨⟨y, rfl⟩, ?_⟩
-    rintro _ ⟨s, hs, rfl⟩
-    rw [← map_mul, ← map_mul]
-    exact congrArg φ ((Subgroup.mem_centralizer_iff.1 hy) s hs)
-  · rintro ⟨⟨y, rfl⟩, h⟩
-    refine ⟨y, Subgroup.mem_centralizer_iff.2 fun s hs => hφ ?_, rfl⟩
-    rw [map_mul, map_mul]
-    exact h (φ s) ⟨s, hs, rfl⟩
-
-private theorem eq_of_conj_eq_of_center_eq_bot {Q : Type*} [Group Q]
-    (hc : Subgroup.center Q = ⊥) {u v : Q} (h : ∀ w : Q, u * w * u⁻¹ = v * w * v⁻¹) :
-    u = v := by
-  have key : ∀ g : Q, v⁻¹ * u * g = g * (v⁻¹ * u) := by
-    intro g
-    calc v⁻¹ * u * g = v⁻¹ * (u * g * u⁻¹) * u := by group
-      _ = v⁻¹ * (v * g * v⁻¹) * u := by rw [h g]
-      _ = g * (v⁻¹ * u) := by group
-  have hz : v⁻¹ * u ∈ Subgroup.center Q :=
-    Subgroup.mem_center_iff.mpr (fun g => (key g).symm)
-  rw [hc, Subgroup.mem_bot, inv_mul_eq_one] at hz
-  exact hz.symm
 
 theorem exists_inner_hom_of_faithful_inner {X : Type*} [Group X] {G₀ B : Subgroup X}
     (hBN : B ≤ Subgroup.normalizer (G₀ : Set X))

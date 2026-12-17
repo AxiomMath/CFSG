@@ -11,26 +11,6 @@ namespace CFSG.StandardType
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private theorem e6C_card_coxeterE6 :
-    Nat.card (CoxeterMatrix.E₆).Group = 51840 := by
-  have hc : CFSG.Blueprint.Chevalley.Tag.cartan .E6 = CartanMatrix.E 6 :=
-    CFSG.LieType.Chevalley.cartanE_eq 6
-  have hmat : CoxeterMatrix.E₆ = CFSG.LieType.RootSystem.coxeterMatrix
-      (CFSG.LieType.Chevalley.isFiniteType_cartan .E6) := by
-    have h := coxeterMatrix_eq_of_ggIntCartan
-      (C := CFSG.Blueprint.Chevalley.Tag.cartan .E6)
-      (M := CoxeterMatrix.E₆)
-      (CFSG.LieType.Chevalley.isFiniteType_cartan .E6)
-      (hc.symm ▸ ggIntCartan_E₆)
-    exact h.symm
-  have hgroup : CFSG.LieType.Chevalley.WeylGroup .E6 = (CoxeterMatrix.E₆).Group :=
-    congrArg CoxeterMatrix.Group hmat.symm
-  have hcardW : Nat.card (CFSG.LieType.Chevalley.WeylGroup .E6) =
-      Nat.card (CoxeterMatrix.E₆).Group :=
-    Nat.card_congr (Equiv.cast hgroup)
-  rw [← hcardW]
-  exact NoOffExc.card_weyl_E6
-
 theorem ggTwoNodeIndepAtL_e6
     (hAll : LR6E6All) (hOrb : GGResCentBoundInput) (hFix : GGTBFixInput) (hFixK : GGTBFixNbrInput)
     {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime] (hp3 : p = 3)
@@ -56,7 +36,7 @@ theorem ggTwoNodeIndepAtL_e6
           (Nat.card_congr hfL.toEquiv).symm
       _ = Nat.card (CoxeterMatrix.E₆).Group :=
           Nat.card_congr ((CoxeterMatrix.E₆).reindexGroupEquiv e).toEquiv
-      _ = 51840 := e6C_card_coxeterE6
+      _ = 51840 := OrthF3.ct_od2_card_coxeterE6
   subst hp3
   have : Finite V := Finite.of_equiv (Additive ↥Bs) ι.toEquiv
   have : Module.Finite (ZMod 3) V := Module.Finite.of_finite

@@ -31,11 +31,11 @@ theorem finite_W₀ : Finite W₀ := Finite.of_equiv _ wEquiv
 
 theorem ncard_Lw_two :
     (Lw 2).ncard = 231 := by
-  rw [L2_eq, ncard_orbitW (by simp), wCert_size.2.2.1]
+  rw [L2_eq, ncard_orbitW (by simp), CertificateChecks.Batch3035.wCert_size_1.2.2.1]
 
 theorem ncard_Lw_three :
     (Lw 3).ncard = 770 := by
-  rw [L3_eq, ncard_orbitW (by simp), wCert_size.2.2.2]
+  rw [L3_eq, ncard_orbitW (by simp), CertificateChecks.Batch3035.wCert_size_1.2.2.2]
 
 theorem Lw_three_subset_of_inv
     {M : Set W₀}

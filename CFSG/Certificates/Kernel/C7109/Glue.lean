@@ -574,9 +574,6 @@ theorem certificate_of_table (ht : TableOK N mat row) (hw : WalkFacts N mat row)
 
 end Table
 
-theorem letB_eq (y : ℕ) (k : ℕ → Bool) : letB y k = k y := by
-  cases y <;> rfl
-
 theorem lane_lt (MT i : ℕ) : lane MT i < 2 ^ 25 := by
   have h : lane MT i = (MT >>> (25 * i)) &&& 33554431 := rfl
   rw [h]
@@ -689,7 +686,7 @@ theorem certificate_of_checks (hR : recsOK MT RL = true) (hC : complOK MT = true
       ∀ P : Matrix (Fin 5) (Fin 5) (ZMod 2), Pᵀ = P → P.det ≠ 0 →
       ∃ g ∈ S, (g : Matrix (Fin 5) (Fin 5) (ZMod 2)) * P *
         (g : Matrix (Fin 5) (Fin 5) (ZMod 2))ᵀ ≠ P) :=
-  certificate_of_table (tableOK hR hC) (walkFacts hR (by rwa [letB_eq] at hW))
+  certificate_of_table (tableOK hR hC) (walkFacts hR (by rwa [CFSG.KC.C7109.letB_eq] at hW))
 
 end Glue
 

@@ -4,6 +4,7 @@ public import CFSG.RankThree.GF2n.Tim81.Sec4.Sec42Cond
 public import CFSG.RankThree.GF2n.Tim81.Sec4.CentralQuot
 import CFSG.ClassicalInvolution.SubnormalCommutator
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.PGroupBasics
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -83,7 +84,7 @@ private theorem mem_normalizer_conj_V_of_mem_pCore (h : RootHyp M V) (hPH : Pc M
       Subgroup.normalizer (imgK V H (conjSubgroup g (Pc M V)) : Set (HBar V H)) := by
     have hOconj : conjSubgroup (piK V H ⟨g, hg⟩) (CFSG.pCore 2 (HBar V H)) =
         CFSG.pCore 2 (HBar V H) := by
-      rw [conjSubgroup_eq_self_iff, Subgroup.normalizer_eq_top]
+      rw [LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff, Subgroup.normalizer_eq_top]
       exact Subgroup.mem_top _
     have hSconj : conjSubgroup (piK V H ⟨g, hg⟩) (T : Subgroup (HBar V H)) =
         imgK V H (conjSubgroup g (Pc M V)) :=
@@ -93,7 +94,7 @@ private theorem mem_normalizer_conj_V_of_mem_pCore (h : RootHyp M V) (hPH : Pc M
       _ ≤ conjSubgroup (piK V H ⟨g, hg⟩)
             (Subgroup.normalizer (T : Set (HBar V H))) := Subgroup.map_mono hO_le_NT
       _ = Subgroup.normalizer (conjSubgroup (piK V H ⟨g, hg⟩) T : Set (HBar V H)) :=
-          (normalizer_conjSubgroup _ _).symm
+          (Stroth80.normalizer_conj_aux _ _).symm
       _ = Subgroup.normalizer (imgK V H (conjSubgroup g (Pc M V)) : Set (HBar V H)) := by
           rw [hSconj]
   have hpiO : piK V H ⟨o, hoH⟩ ∈
@@ -102,24 +103,24 @@ private theorem mem_normalizer_conj_V_of_mem_pCore (h : RootHyp M V) (hPH : Pc M
   have hconjImg : imgK V H (conjSubgroup o (conjSubgroup g (Pc M V))) =
       imgK V H (conjSubgroup g (Pc M V)) := by
     rw [imgK_conjSubgroup (V := V) (H := H) (S := conjSubgroup g (Pc M V)) hoH hPgH]
-    exact conjSubgroup_eq_self_iff.mpr hpiO
+    exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hpiO
   have hsup : conjSubgroup o (conjSubgroup g (Pc M V)) ⊔ kOf V H =
       conjSubgroup g (Pc M V) ⊔ kOf V H :=
     (imgK_eq_iff_sup_kOf_eq (V := V) (H := H)
       (conjSubgroup_le_of_le_of_mem hPgH hoH) hPgH).mp hconjImg
   have hPK : o ∈ Subgroup.normalizer
       ((conjSubgroup g (Pc M V) ⊔ kOf V H : Subgroup G) : Set G) := by
-    rw [← conjSubgroup_eq_self_iff]
+    rw [← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff]
     rw [show conjSubgroup o (conjSubgroup g (Pc M V) ⊔ kOf V H) =
       conjSubgroup o (conjSubgroup g (Pc M V)) ⊔ conjSubgroup o (kOf V H)
       from Subgroup.map_sup _ _ _,
-      conjSubgroup_eq_self_iff.mpr (le_normalizer_kOf V H hoH), hsup]
+      LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (le_normalizer_kOf V H hoH), hsup]
   have hW : o ∈ Subgroup.normalizer (Tim79a.xOf V H : Set G) :=
     Tim79a.H_le_normalizer_xOf V H hoH
   have hC : o ∈ Subgroup.normalizer
       (Subgroup.centralizer ((conjSubgroup g (Pc M V) ⊔ kOf V H : Subgroup G) : Set G)) :=
     mem_normalizer_centralizer hPK
-  have hinf := mem_normalizer_inf hW hC
+  have hinf := ABGLocalTools.mem_normalizer_inf hW hC
   rwa [RootHyp.xOf_inf_centralizer_sup_kOf_eq h hPH hg] at hinf
 
 
@@ -188,9 +189,9 @@ private theorem centralizes_conj_V_of_mem_pCore
   have hxd : (x : G) ∈ Pc M V := hxP
   have hcommVg : ⁅(x : G), v⁆ ∈ Vg := by
     rw [← commutatorElement_inv]
-    exact Vg.inv_mem (CFSG.ClassicalInvolution.commutatorElement_mem_of_mem_normalizer hv hxN)
+    exact Vg.inv_mem (commutator_mem_of_left hv hxN)
   have hcommP : ⁅(x : G), v⁆ ∈ Pc M V :=
-    CFSG.ClassicalInvolution.commutatorElement_mem_of_mem_normalizer hxd (hVgNP hv)
+    commutator_mem_of_left hxd (hVgNP hv)
   have hVgQ : Vg ⊓ inSubgroup (pCore 2) M ≠ ⊥ := by
     intro hbot
     have hmem : ⁅(x : G), v⁆ ∈ (⊥ : Subgroup G) := by
@@ -315,7 +316,7 @@ theorem RootHyp.not_normal_imgK (h : RootHyp M V) (hPH : Pc M V ≤ H)
   have hne := (imgK_ne_bot_and_ne_of_sup h hPH hH hnM).2
   have hconj : conjSubgroup (piK V H ⟨y, hyH⟩) (imgK V H (Pc M V)) =
       imgK V H (Pc M V) := by
-    rw [conjSubgroup_eq_self_iff, Subgroup.normalizer_eq_top]
+    rw [LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff, Subgroup.normalizer_eq_top]
     exact Subgroup.mem_top _
   have hEq : imgK V H (conjSubgroup y (Pc M V)) = imgK V H (Pc M V) := by
     rw [imgK_conjSubgroup hyH hPH]
@@ -399,7 +400,7 @@ theorem RootHyp.le_center_of_isSolvable_normal (h : RootHyp M V) (hPH : Pc M V �
   let Y := HBar V H
   let F : Subgroup Y := fittingSubgroupOf (G := Y) R
   have hF_normal : F.Normal := fittingSubgroupOf_normal R ‹R.Normal›
-  have hF_nil : Group.IsNilpotent ↥F := fittingSubgroupOf_isNilpotent R
+  have hF_nil : Group.IsNilpotent ↥F := OddStandard.HigherRank.YamadaG23.litFit_nilpotent R
   have : F.Normal := hF_normal
   have hF_center : F ≤ Subgroup.center Y :=
     le_center_of_isNilpotent_normal h hPH hVH hH hnM F hF_nil

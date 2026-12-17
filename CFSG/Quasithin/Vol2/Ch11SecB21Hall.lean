@@ -61,7 +61,7 @@ theorem isPGroup_inf_centralizer_of_hall {X B V : Subgroup G}
     have hxV : x⁻¹ ∈ Subgroup.normalizer (V : Set G) := inv_mem (hXV hx)
     have hcC : x⁻¹ * c * x ∈ Subgroup.centralizer (V : Set G) := by
       have := (Subgroup.mem_normalizer_iff.mp
-        (B2F.le_normalizer_centralizer (le_refl _) hxV) c).mp hc.2
+        (B6.le_normalizer_centralizer (le_refl _) hxV) c).mp hc.2
       simpa using this
     have h1 : x⁻¹ * c * x = 1 := by
       have : x⁻¹ * c * x ∈ B ⊓ Subgroup.centralizer (V : Set G) := ⟨hc', hcC⟩

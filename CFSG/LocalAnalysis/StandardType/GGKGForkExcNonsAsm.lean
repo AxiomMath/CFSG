@@ -13,15 +13,6 @@ namespace ExcNons
 open CFSG CFSG.Assembly CFSG.Open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.LieType.AlgebraicGroups CFSG.HardMathSupport.Timmesfeld.LangTorus CFSG.RankThree.PartOne.KE
 
-private theorem ggKGNa_torus_commute
-    {τ : Tag} {L : Type} [Field L] (n : ModGL τ L) (Φ : ModGL τ L →* ModGL τ L)
-    {h h' : ModGL τ L} (hh : h ∈ twistedTorusOf n Φ) (hh' : h' ∈ twistedTorusOf n Φ) :
-    Commute h h' := by
-  have h1 : h ∈ torusGroup τ L := (mem_twistedTorusOf.1 hh).1
-  have h2 : h' ∈ torusGroup τ L := (mem_twistedTorusOf.1 hh').1
-  exact mul_comm_of_mem_diagonalGroup (torusGroup_le_diagonalGroup h1)
-    (torusGroup_le_diagonalGroup h2)
-
 theorem excSCTorusInput_nons_of_toral {τ : Tag}
     {K : Type} [Field K] [Finite K] {p r₀ : ℕ} (hp5 : 5 ≤ p)
     (hpq : p ∣ Nat.card K + 1)

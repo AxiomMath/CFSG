@@ -21,7 +21,7 @@ theorem ggTBJSpC_spTorusSp_eq_diagSp (hζ : ζ ^ p = 1)
     TableBSymp.spTorusSp hζ f = diagSp K m (fun i => TableBSymp.zmodPowHom hζ (f i)) := by
   apply mat_injective (n := m) (F := K)
   rw [mat_apply, TableBSymp.spTorusSp_coe, TableBSymp.spTorusGL_apply, mat_diagSp,
-    TauCeti.diagGL_coe]
+    Matrix.GeneralLinearGroup.coe_diagonal_apply]
   congr 1
   funext i
   rcases i with i | i <;> rfl

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC1K45PairSpOrd3
 public import CFSG.LocalAnalysis.UniquenessCase.UC1K45PairSpRec
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -86,37 +87,6 @@ theorem zpowers_inf_eq_bot_of_perp (h : PairHyp B a b)
     rw [← heq] at haa
     exact not_mem_zpowers_of_perp h hperp haa.2
 
-open scoped Pointwise in
-theorem card_sup_eq_mul_of_commute {G : Type*} [Group G] {A B : Subgroup G}
-    (hcomm : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) (hinf : A ⊓ B = ⊥) :
-    Nat.card (A ⊔ B : Subgroup G) = Nat.card A * Nat.card B := by
-  have hA : A ≤ Subgroup.centralizer (B : Set G) := fun a ha =>
-    Subgroup.mem_centralizer_iff.2 fun b hb => (hcomm a ha b hb).symm
-  have hmul : ((A ⊔ B : Subgroup G) : Set G) = (A : Set G) * (B : Set G) :=
-    Subgroup.coe_mul_of_left_le_normalizer_right A B
-      (hA.trans (Subgroup.centralizer_le_normalizer _))
-  let f : A × B → ↥(A ⊔ B) := fun p => ⟨p.1 * p.2, Subgroup.mul_mem_sup p.1.2 p.2.2⟩
-  have hf : Function.Bijective f := by
-    constructor
-    · rintro ⟨a, b⟩ ⟨a', b'⟩ h
-      have h1 : (a : G) * b = a' * b' := congrArg Subtype.val h
-      have h2 : (a' : G)⁻¹ * a = b' * (b : G)⁻¹ := by
-        calc (a' : G)⁻¹ * a = (a' : G)⁻¹ * (a * b) * (b : G)⁻¹ := by group
-          _ = (a' : G)⁻¹ * (a' * b') * (b : G)⁻¹ := by rw [h1]
-          _ = b' * (b : G)⁻¹ := by group
-      have h3 : (a' : G)⁻¹ * a ∈ A ⊓ B := ⟨A.mul_mem (A.inv_mem a'.2) a.2, by
-        rw [h2]; exact B.mul_mem b'.2 (B.inv_mem b.2)⟩
-      rw [hinf, Subgroup.mem_bot] at h3
-      have hab : a = a' := Subtype.ext (inv_mul_eq_one.1 h3).symm
-      have h4 : (b' : G) * (b : G)⁻¹ = 1 := by rw [← h2, h3]
-      have hbb : b = b' := Subtype.ext (mul_inv_eq_one.1 h4).symm
-      rw [hab, hbb]
-    · rintro ⟨x, hx⟩
-      have hx' : x ∈ (A : Set G) * (B : Set G) := by rw [← hmul]; exact hx
-      obtain ⟨a, ha, b, hb, hab⟩ := Set.mem_mul.1 hx'
-      exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), Subtype.ext hab⟩
-  rw [Nat.card_congr (Equiv.ofBijective f hf).symm, Nat.card_prod]
-
 theorem card_closure_pair_eq_nine (h : PairHyp B a b)
     (hperp : ∀ p ∈ commSp a, ∀ q ∈ commSp b, B p q = 0) :
     Nat.card ↥(Subgroup.closure ({a, b} : Set (W ≃ₗ[ZMod 2] W))) = 9 := by
@@ -132,7 +102,7 @@ theorem card_closure_pair_eq_nine (h : PairHyp B a b)
     exact (hab.zpow_zpow m n).eq
   have hordA : Nat.card (Subgroup.zpowers a) = 3 := by rw [Nat.card_zpowers]; exact h.ha.ord
   have hordB : Nat.card (Subgroup.zpowers b) = 3 := by rw [Nat.card_zpowers]; exact h.hb.ord
-  rw [hcl, card_sup_eq_mul_of_commute hcomm (zpowers_inf_eq_bot_of_perp h hperp), hordA, hordB]
+  rw [hcl, card_sup_of_comm hcomm (zpowers_inf_eq_bot_of_perp h hperp), hordA, hordB]
 
 theorem pairShapeHom_e9 (h : PairHyp B a b)
     (hperp : ∀ p ∈ commSp a, ∀ q ∈ commSp b, B p q = 0) :

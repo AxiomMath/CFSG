@@ -89,7 +89,7 @@ theorem s16c167_card_vtil_le_of_case168_10 (D : Data G) {V L : Subgroup G}
           exact le_sup_left
         · rw [h]
           exact le_sup_right
-  have hsq : ∀ v : Vtil ⊥ V hV, v ^ 2 = 1 := fun v => s15_Infra_vtil_sq_eq_one ⊥ V hV v
+  have hsq : ∀ v : Vtil ⊥ V hV, v ^ 2 = 1 := fun v => s15_LP_vtil_sq_eq_one ⊥ V hV v
   have hp : IsPGroup 2 (Vtil ⊥ V hV) := isPGroup_two_of_sq_eq_one hsq
   have hr1 := rk_sup_add_rk_inf (commSub ⊤ (lBar ⊥ V hV L)) X₁
   rw [htop, rk_top, hrkS _ hX₀, hrkS _ hX₁] at hr1
@@ -101,7 +101,7 @@ theorem s16c167_rk_le_two_of_case168_10_seven (D : Data G) {V L : Subgroup G}
     {X : Subgroup (MulAut (Vtil ⊥ V hV))} (hXM : X ≤ Mbar D.M ⊥ V hV)
     (hX : IsElemAbelian2 X) : rk ↥X ≤ 2 := by
   have hsq : ∀ w : Vtil ⊥ V hV, w * w = 1 := fun w => by
-    have := s15_Infra_vtil_sq_eq_one ⊥ V hV w
+    have := s15_LP_vtil_sq_eq_one ⊥ V hV w
     rwa [pow_two] at this
   have hcard := s16c167_card_vtil_le_of_case168_10 D hV hc h10
   have hTn : ∀ g ∈ Mbar D.M ⊥ V hV, ∀ t ∈ fstarBar D.M ⊥ V hV,

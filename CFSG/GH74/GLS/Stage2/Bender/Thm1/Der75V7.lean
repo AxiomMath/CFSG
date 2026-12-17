@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.DerV7
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -33,7 +34,7 @@ theorem v7_of_swap {z : G} {k : Kind} {S : Subgroup G} (ctx : Stage2Ctx G z k S)
       rw [this]
       exact toBar_z_mem_center z
     exact (h1.symm.trans (conjugate_of_center hcen L₁)).symm
-  have hV₀C : V₀ ≤ Cen z := hV₀L.trans (LC_le_Cen z)
+  have hV₀C : V₀ ≤ Cen z := hV₀L.trans (Stage1.Main.lc_le_cen z)
   have htC : t ∈ Cen z := hSC htS
   have hWC : V₀ ⊔ zpowers t ≤ Cen z := sup_le hV₀C (Subgroup.zpowers_le.mpr htC)
   have hcomm : ∀ a ∈ V₀, ∀ b ∈ zpowers t, a * b = b * a := by
@@ -44,7 +45,7 @@ theorem v7_of_swap {z : G} {k : Kind} {S : Subgroup G} (ctx : Stage2Ctx G z k S)
     obtain ⟨a, ha⟩ := orderOf_mem_S ctx htS
     have : IsElementaryAbelian 2 ↥V₀ := hV₀4.1
     intro w
-    obtain ⟨v, hv, u, hu, hwvu⟩ := exists_mul_of_mem_sup_of_commute hcomm w.2
+    obtain ⟨v, hv, u, hu, hwvu⟩ := exists_mul_of_mem_sup_of_comm hcomm w.2
     refine ⟨a + 1, ?_⟩
     apply Subtype.ext
     have hv2 : v ^ 2 = 1 := elemPow_eq_one_of_isElementaryAbelian v hv
@@ -76,14 +77,14 @@ theorem v7_of_swap {z : G} {k : Kind} {S : Subgroup G} (ctx : Stage2Ctx G z k S)
   have hconjV := conj_of_three_dvd hV4 hV3
   have hcommV : ∀ v ∈ conjugate V₀ kk, (kk⁻¹ * t * kk) * v = v * (kk⁻¹ * t * kk) := by
     intro v hv
-    rw [mem_conjugate_iff] at hv
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hv
     have h1 := hV₀c _ hv
     calc kk⁻¹ * t * kk * v = kk⁻¹ * (t * (kk * v * kk⁻¹)) * kk := by group
       _ = kk⁻¹ * ((kk * v * kk⁻¹) * t) * kk := by rw [h1]
       _ = v * (kk⁻¹ * t * kk) := by group
   refine ⟨conjugate V₀ kk, kk, ⟨?_, hVL, hV4, hV3, hconjV, ?_⟩, hkk, hWP' t htW, hcommV⟩
   · intro v hv
-    rw [mem_conjugate_iff] at hv
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hv
     have h1 := hWP' (kk * v * kk⁻¹) (hV₀W hv)
     have e : kk⁻¹ * (kk * v * kk⁻¹) * kk = v := by group
     rwa [e] at h1

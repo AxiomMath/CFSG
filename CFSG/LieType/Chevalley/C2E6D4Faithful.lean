@@ -13,17 +13,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley.C2E6Overlap
   CFSG.LieType.Universal.Spin
 open scoped Pointwise
 
-theorem smul_eq_of_mem_parabolicWeylGroup
-    {J : Set (Fin Tag.E6.rank)} {w : WeylGroup Tag.E6}
-    (hw : w ∈ parabolicWeylGroup Tag.E6 J) {v : Fin Tag.E6.rank → ℤ}
-    (hv : ∀ j ∈ J, ∑ k, Tag.E6.cartan j k * v k = 0) : w • v = v := by
-  have hle : parabolicWeylGroup Tag.E6 J ≤ MulAction.stabilizer (WeylGroup Tag.E6) v := by
-    refine (Subgroup.closure_le _).2 ?_
-    rintro _ ⟨j, hj, rfl⟩
-    rw [SetLike.mem_coe, MulAction.mem_stabilizer_iff, simple_smul, reflect, hv j hj, zero_smul,
-      sub_zero]
-  exact hle hw
-
 @[expose] def invD : Fin Tag.E6.rank → ℤ := (![2, 1, 2, 2, 1, 0] : Fin 6 → ℤ)
 
 theorem pairing_invD : ∀ j : Fin Tag.E6.rank, j ≠ i6 0 → j ≠ i6 5 →
@@ -125,7 +114,7 @@ theorem borel_apply_vecD_eq_zero
     {j j' : Fin 8} (h : (labD j).Precedes (labD j')) :
     (c : Module.End K (RootModule Tag.E6 K)) (vecD j) (labD j') = 0 := by
   have := (triangular_borel_structure.{0, 0} Tag.E6 K).2.2.2.2.2.2.2.2.2.1 c hc (labD j') (labD j) h
-  rwa [vecD, rootVec_eq_single (isRoot_rootD j)]
+  rwa [vecD, Monster.B.Classical.E6Adjoint.rootVec_eq_single (isRoot_rootD j)]
 
 theorem eq_one_of_torusElt_mem_unipotent
     {a : Fin 4 → Kˣ} (h : torusElt 4 K a ∈ unipotent 4 K) :
@@ -168,7 +157,7 @@ theorem psiD_injective :
     intro j j' hj' hp
     obtain ⟨ε, hε, hne⟩ := canonicalRep_rootVec w (isRoot_rootD j)
     have h0 := borel_apply_vecD_eq_zero (mul_mem (inv_mem hbB) (inv_mem hvB)) hp
-    rw [← hn j, hne, ← hj', rootVec_eq_single (isRoot_rootD j'), Finsupp.smul_apply,
+    rw [← hn j, hne, ← hj', Monster.B.Classical.E6Adjoint.rootVec_eq_single (isRoot_rootD j'), smul_apply,
       Finsupp.single_eq_same, smul_eq_mul, mul_one] at h0
     exact hε h0
   have hw1 : w = 1 := eq_one_of_smul_rootD hw (smul_rootD_eq_of_not_precedes hw hprec)

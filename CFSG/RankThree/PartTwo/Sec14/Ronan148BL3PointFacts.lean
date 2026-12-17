@@ -135,7 +135,7 @@ theorem l3PointFacts_of_std
   have hD := h.toSec13Data
   have hspor := Sec13.sporadicModels131
   have hLq : CFSG.IsQuasisimple (↥L ⧸ aschbacherSolvableCore 3 ↥L) :=
-    Sec15.Proof1423.isQuasisimple_of_mem_thetaComponentsIn1423
+    Sec18.quasisimple_of_mem_thetaComponentsIn
       (M := Subgroup.centralizer ({c} : Set G)) hD.mem_thetaComponentsAt
   have hLp : Group.IsPerfect (↥L ⧸ aschbacherSolvableCore 3 ↥L) := hLq.1
   have : Nontrivial (↥L ⧸ aschbacherSolvableCore 3 ↥L) := LocalCores.isQuasisimple_nontrivial hLq

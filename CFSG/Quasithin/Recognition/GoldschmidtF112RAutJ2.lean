@@ -98,7 +98,7 @@ theorem exists_map_overgroup {A H : Type} [Group A] [Finite A] [Group H] [Finite
     (hS₀ : IsSylowTwoOf S₀ ⊤) {Z : Subgroup A} (hTZ : T₀ ≤ Z) :
     ∃ f : A ≃* H, S₀ ≤ Z.map f.toMonoidHom ∧ Nat.card (Z.map f.toMonoidHom) = Nat.card Z := by
   obtain ⟨ρ, hρ⟩ := exists_mulEquiv_map_sylow hS₀
-    (QuasithinUnique.Unc25K1.isSylowTwoOf_top_map ψ hT₀)
+    (GoldS146R.isSylowTwoOf_map_equiv' ψ hT₀)
   refine ⟨ψ.trans ρ, ?_, Subgroup.card_map_of_injective (ψ.trans ρ).injective⟩
   have hS : T₀.map (ψ.trans ρ).toMonoidHom = S₀ := by
     rw [← hρ, Subgroup.map_map]
@@ -209,8 +209,8 @@ theorem pCoreOf_y2Inf_eq :
   have hNn : N.Normal := y2Inf_normal
   have hnorm : (pCoreOf 2 N).Normal := by
     have : (pCore 2 ↥N).Characteristic := CFSG.LieType.BorelTits.pCore_characteristic 2
-    have h := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
-      (H := N) (pCore 2 ↥N)
+    have h := Holt.General.NoRelevant.normalizer_le_normalizer_map
+      (M := N) (pCore 2 ↥N)
     rw [Subgroup.normalizer_eq_top_iff.mpr hNn] at h
     exact Subgroup.normalizer_eq_top_iff.mp (top_le_iff.mp h)
   have hle : pCoreOf 2 N ≤ pCore 2 ↥(AJ2L.rCtx.Y 2) :=

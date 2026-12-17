@@ -6,6 +6,7 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Statements
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5StatementsBS331
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5StatementsC
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5StatementsS331
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -118,7 +119,7 @@ theorem stmt5_2_2_of_F4
       have hn2 : n / 2 = m := by omega
       have hm0 : m ≠ 0 := by have := h.two_le; omega
       have hcard' : Nat.card D = (2 ^ (n / 2) - 1) * (2 ^ (n / 2) + 1) := by
-        rw [hcard, hn2, two_pow_sub_one_mul_add_one, hm, two_mul]
+        rw [hcard, hn2, two_pow_sub_one_mul, hm, two_mul]
       have hpos1 : 0 < 2 ^ (n / 2) - 1 := by
         have : 2 ≤ 2 ^ (n / 2) := by
           rw [hn2]

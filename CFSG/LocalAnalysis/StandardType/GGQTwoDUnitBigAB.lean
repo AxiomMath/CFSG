@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.S172CCentTypeSum
 public import CFSG.LinearAlgebra.RestrictEquiv
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
 public import TauCeti.LinearAlgebra.BilinearForm.SymplecticBasis
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -64,7 +65,7 @@ theorem qtwoDB41_fixedSub_nondegenerate [FiniteDimensional (ZMod 2) V]
 
 theorem qtwoDB41_polarBilin_isAlt (Q : QuadraticForm (ZMod 2) V) :
     (QuadraticMap.polarBilin Q).IsAlt := fun x => by
-  rw [QuadraticMap.polarBilin_apply_apply, QuadraticMap.polar_self, two_nsmul, zmod2_vec_add_self]
+  rw [QuadraticMap.polarBilin_apply_apply, QuadraticMap.polar_self, two_nsmul, f2_add_self]
 
 theorem qtwoDB41_even_finrank_of_nondegenerate [FiniteDimensional (ZMod 2) V]
     {B : LinearMap.BilinForm (ZMod 2) V} (hB : B.IsAlt) (hnd : B.Nondegenerate) :

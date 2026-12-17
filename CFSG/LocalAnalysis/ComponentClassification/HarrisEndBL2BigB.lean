@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndBL2BigA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public noncomputable section
 
@@ -19,14 +22,14 @@ theorem Setting46e.card_sup_beta_z (hs : Setting46e t L p f S w z V i j) :
   have hβ2 : β₀ * β₀ = 1 := by rw [← sq]; exact hs.setup.sq_eq_one_of_mem_X (beta_mem_X i j)
   have hz2 : z * z = 1 := by rw [← sq, ← hs.setup.z_order, pow_orderOf_eq_one]
   have hzβ : z ∉ zpowers β₀ := fun h => by
-    rcases L415.mem_zpowers_two hβ2 h with h1 | h1
+    rcases mem_zpowers_involution hβ2 h with h1 | h1
     · exact hs.setup.z_ne_one h1
     · exact hs.setup.beta_ne_z hs.beta h1.symm
   have hβzc : β₀ * z = z * β₀ :=
     (mem_centralizer_singleton_iff.mp (K_le_centralizer_beta i j hs.lemma45.z_mem.2)).symm
   obtain ⟨-, -, h⟩ := L415.elem_sup (L415.elem_zpowers hβ2).1 (L415.elem_zpowers hβ2).2 hz2
     hzβ fun a ha => by
-      rcases L415.mem_zpowers_two hβ2 ha with rfl | rfl
+      rcases mem_zpowers_involution hβ2 ha with rfl | rfl
       · group
       · exact hβzc
   rw [h, L415.card_zpowers_two hβ2 hs.beta.ne_one]
@@ -46,10 +49,10 @@ theorem exists_normal_z (hKC : AutPSL2CentralizerInput) (hc : L2Ctx hs W) {Y : S
   by_cases hz : z ∈ Y
   · exact ⟨Y, hYW, hYn, hY2, hz, hY8⟩
   have hz2 : z * z = 1 := by rw [← sq, ← hs.setup.z_order, pow_orderOf_eq_one]
-  obtain ⟨-, h2, h3⟩ := L415.elem_sup (fun a ha b hb => EndB.comm_of_sq hY2 ha hb) hY2 hz2 hz
+  obtain ⟨-, h2, h3⟩ := L415.elem_sup (fun a ha b hb => comm_of_sq hY2 ha hb) hY2 hz2 hz
     (fun a ha => hc.z_comm hKC (hYW ha))
   refine ⟨Y ⊔ zpowers z, sup_le hYW (zpowers_le.mpr hc.z_mem_W), ?_, h2,
-    mem_sup_right (mem_zpowers z), by rw [h3]; omega⟩
+    Subgroup.mem_sup_right (mem_zpowers z), by rw [h3]; omega⟩
   intro g hg y hy
   have hle : (Y ⊔ zpowers z).map (MulAut.conj g).toMonoidHom ≤ Y ⊔ zpowers z := by
     rw [Subgroup.map_sup]
@@ -83,7 +86,7 @@ theorem qTilde_sq_of_normal (hKG : AutPSL2SylowInput) (hKC : AutPSL2CentralizerI
     have hqi : q⁻¹ = q := inv_eq_of_mul_eq_one_right hq2
     have hq'Y : t * q * t⁻¹ ∈ Y₀ := hY₀n t hc.t_mem_W q hqY
     have hcomm : q * (t * q * t) = (t * q * t) * q := by
-      have := EndB.comm_of_sq hY₀2 hqY hq'Y
+      have := comm_of_sq hY₀2 hqY hq'Y
       rwa [hti] at this
     have hcQ : t * q * t⁻¹ * q⁻¹ ∈ Q₀ := mul_mem (hc.qTilde_normal hc.t_mem_W hqQ) (inv_mem hqQ)
     have hcC : t * q * t⁻¹ * q⁻¹ ∈ centralizer ({t} : Set X) := by
@@ -110,12 +113,12 @@ theorem qTilde_sq_of_normal (hKG : AutPSL2SylowInput) (hKC : AutPSL2CentralizerI
     have hsub : Y₀ ≤ zpowers β₀ ⊔ zpowers z := fun a ha => by
       obtain ⟨q, hq, e | e⟩ := hc.mem_A_cases hKC (hle ha)
       · rw [e] at ha ⊢
-        exact mem_sup_left (hcase q ⟨ha, hq⟩)
+        exact Subgroup.mem_sup_left (hcase q ⟨ha, hq⟩)
       · rw [e] at ha ⊢
         have hqY : q ∈ Y₀ := by
           have := mul_mem ha (inv_mem hzY₀)
           rwa [mul_inv_cancel_right] at this
-        exact mul_mem (mem_sup_left (hcase q ⟨hqY, hq⟩)) (mem_sup_right (mem_zpowers z))
+        exact mul_mem (Subgroup.mem_sup_left (hcase q ⟨hqY, hq⟩)) (Subgroup.mem_sup_right (mem_zpowers z))
     have h1 := Subgroup.card_le_of_le hsub
     rw [hs.card_sup_beta_z] at h1
     omega

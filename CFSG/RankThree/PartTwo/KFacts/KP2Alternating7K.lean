@@ -8,8 +8,6 @@ namespace CFSG.RankThree.PartTwo.KFacts.KP2K
 
 open Equiv CFSG.Permutation.FinPack
 
-theorem h16 : 7 ≤ 16 := by norm_num
-
 @[expose] noncomputable def commK (c d : ℕ) : Bool := Nat.beq (mulK 7 c d) (mulK 7 d c)
 
 @[expose] noncomputable def qC (G₁ G₂ : ℕ) (L : List ℕ) (c : ℕ) : Bool :=
@@ -23,15 +21,15 @@ theorem cent_of {ι : Type} (f : ι → Perm (Fin 7)) (T : List (ι × ℕ)) {g�
   have h := walkK_sound hw x
   have e₁ : commK (enc x) G₁ = true := by
     rw [← h₁]
-    exact (comm_enc_iff h16).2 hx₁
+    exact (comm_enc_iff Quasithin.H13.VolI.A7WordsK.hn7).2 hx₁
   have e₂ : commK (enc x) G₂ = true := by
     rw [← h₂]
-    exact (comm_enc_iff h16).2 hx₂
+    exact (comm_enc_iff Quasithin.H13.VolI.A7WordsK.hn7).2 hx₂
   rw [qC.eq_1, e₁, e₂] at h
   simp only [Bool.not_true, Bool.false_or] at h
   rw [memK_iff, List.mem_map] at h
   obtain ⟨t, ht, he⟩ := h
-  exact ⟨t, ht, enc_inj h16 (by rw [hT t ht, he])⟩
+  exact ⟨t, ht, enc_inj Quasithin.H13.VolI.A7WordsK.hn7 (by rw [hT t ht, he])⟩
 
 @[expose] def TA : List ((Fin 3 × Fin 24) × ℕ) :=
   [((0, 0), 106181136), ((0, 1), 90452496), ((0, 2), 105198096), ((0, 3), 73740816),
@@ -120,7 +118,7 @@ theorem nB_of {e9 : Fin 3 → Fin 3 → Perm (Fin 7)}
     (hC : enc c = C) (h : ∃ i j : Fin 3, g * c = e9 i j * g) : nB C (enc g) = true := by
   obtain ⟨i, j, hij⟩ := h
   refine anyK_iff.2 ⟨enc (e9 i j), hc9 i j, ?_⟩
-  rw [← hC, ← enc_mul h16, ← enc_mul h16, hij]
+  rw [← hC, ← enc_mul Quasithin.H13.VolI.A7WordsK.hn7, ← enc_mul Quasithin.H13.VolI.A7WordsK.hn7, hij]
   exact Nat.beq_refl _
 
 @[expose] def TN : List ((Fin 8 × Fin 3 × Fin 3) × ℕ) :=
@@ -154,7 +152,7 @@ theorem norm_of {ι : Type} (f : ι → Perm (Fin 7)) (T : List (ι × ℕ))
       (∃ i j : Fin 3, g * g₂ = e9 i j * g) → ∃ t ∈ T, g = f t.1 := by
   intro g h6 hg₁ hg₂
   have h := walkK_sound hw g
-  have e6 : rd (enc g) 6 = (g 6 : ℕ) := rd_enc h16 g 6
+  have e6 : rd (enc g) 6 = (g 6 : ℕ) := rd_enc Quasithin.H13.VolI.A7WordsK.hn7 g 6
   have e0 : Nat.beq (rd (enc g) 6) 6 = true := by
     rw [e6, h6]
     rfl
@@ -162,6 +160,6 @@ theorem norm_of {ι : Type} (f : ι → Perm (Fin 7)) (T : List (ι × ℕ))
   simp only [Bool.not_true, Bool.false_or] at h
   rw [memK_iff, List.mem_map] at h
   obtain ⟨t, ht, he⟩ := h
-  exact ⟨t, ht, enc_inj h16 (by rw [hT t ht, he])⟩
+  exact ⟨t, ht, enc_inj Quasithin.H13.VolI.A7WordsK.hn7 (by rw [hT t ht, he])⟩
 
 end CFSG.RankThree.PartTwo.KFacts.KP2K

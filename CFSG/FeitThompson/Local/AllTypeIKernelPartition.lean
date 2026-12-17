@@ -185,7 +185,7 @@ theorem isTIWithNormalizer_hallCoreOf_sdiff [Finite G] {M : Subgroup G}
     simpa [MulAut.conj] using hz
 
 theorem conjSet_eq_image_conj (D : Set G) (g : G) : conjSet D g = MulAut.conj g⁻¹ '' D := by
-  refine Set.image_congr' fun x => ?_
+  refine Set.image_congr' rfl fun x => ?_
   simp [MulAut.conj]
 
 theorem conjSet_eq_or_disjoint {D : Set G} {L : Subgroup G} (hTI : IsTIWithNormalizer D L)

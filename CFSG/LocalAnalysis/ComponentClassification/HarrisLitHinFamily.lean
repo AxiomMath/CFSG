@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndInputs
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitHinBasic
+import CFSG.Shared.Adapters.StatedPSLTwo
 
 public section
 
@@ -23,7 +24,7 @@ theorem catalog_of_harrisF {p : ℕ} {Y : Type} [Group Y] (h : HarrisF p Y) :
   cases h with
   | base hY =>
     obtain ⟨n, -, hm⟩ := hY
-    exact ⟨isSimpleGroup_of_lieModel_psl2 hm, Blueprint.lieModel_catalog _ _ _ _ _ hm⟩
+    exact ⟨Blueprint.LieModel.isSimpleGroup_psl_two hm, Blueprint.lieModel_catalog _ _ _ _ _ hm⟩
   | blowup _ hX hb => exact ⟨hb.2.1, hX⟩
 
 theorem catalog_of_isOfType {p : ℕ} {Y : Type} [Group Y] [IsSimpleGroup Y]

@@ -106,10 +106,6 @@ theorem le_normalizer_starPre {T : Subgroup G} (hTM : T ≤ M) {W : Subgroup (OT
     rw [mk_conj_eq htM hxM hcM] at hcW
     exact (Subgroup.mem_normalizer_iff.mp hmt _).mpr hcW
 
-theorem oTwoUpper_eq_self_of_odd {B : Type*} [Group B] {X : Subgroup B}
-    (h : ∀ x ∈ X, Odd (orderOf x)) : oTwoUpper X = X :=
-  le_antisymm (oTwoUpper_le X) fun x hx => mem_oTwoUpper_of_odd hx (h x hx)
-
 theorem exists_Abar (h : Data T Mc M) (c3 : Lemma15203Concl T Mc M)
     (hThree : Case1517Three M (V154 T Mc M) (mBar0 T Mc M))
     (e : ↥(mBar0 T Mc M) ≃* D33) (sh : OmShape (mBar0 T Mc M))
@@ -203,8 +199,8 @@ theorem exists_Y1_of_line (hs : Setting152 T Mc M) (h : Data T Mc M) (h5 : Stage
       rw [← map_piStar_imageOTwoQuot h h.T_le]
       exact ⟨u, hu, rfl⟩
     exact hinvT _ hπu _ hw.2
-  have hT2G : IsPGroup 2 T := (isSylowTwoOf_of_le151 h.qtfe.sylow h.T_le).2.1
-  have hTs2 : IsPGroup 2 (imageOTwoQuot M T) := imageOTwoQuot_isPGroup h.T_le hT2G
+  have hT2G : IsPGroup 2 T := (isSylowTwoOf_of_isSylowTwo h.qtfe.sylow h.T_le).2.1
+  have hTs2 : IsPGroup 2 (imageOTwoQuot M T) := isPGroup_image_of_le h.T_le hT2G
   obtain ⟨W', -, hW'W, hTsW', hsup, hinf⟩ := B6.exists_isCompl_of_coprime_section (p := 3)
     (by norm_num) (K := Ws) (Φ := ⊥) (W := Ks) (T := imageOTwoQuot M T) bot_le hKW
     (fun x hx => by rw [hexp x (hWY hx)]; exact Subgroup.one_mem _)
@@ -229,7 +225,7 @@ theorem exists_Y1_of_line (hs : Setting152 T Mc M) (h : Data T Mc M) (h5 : Stage
     exact inf_eq_right.mpr hW'Ys
   have himg₁ : imageOTwoQuot M Y₁ = W' := by
     rw [hY₁, imageOTwoQuot_oTwoUpper hY₀M, himg₀]
-    exact oTwoUpper_eq_self_of_odd hW'odd
+    exact EmptyFaithfulMultiple.L15412.oTwoUpper_eq_self hW'odd
   have hTY₀ : T ≤ Subgroup.normalizer (Y₀ : Set G) := by
     rw [hY₀]
     intro t ht
@@ -287,7 +283,7 @@ theorem exists_Y1_of_line (hs : Setting152 T Mc M) (h : Data T Mc M) (h5 : Stage
   obtain ⟨d⟩ := S152N2.nonempty_d3_equiv_perm
   have hunique := isUniqueM_of_five h h5 hs hY₁M
     (not_le_Mc hRY₁ hodd (exists_nontrivial_action h hY₁M hactY₁))
-  exact ⟨Y₁, isY1_of_star h hY₁Y hTY₁ (by rw [hY₁]; exact (A4.oTwoUpper_oTwoUpper Y₀).symm)
+  exact ⟨Y₁, isY1_of_star h hY₁Y hTY₁ (by rw [hY₁]; exact (Vol2.Ch10.SecB.oTwoUpper_oTwoUpper' Y₀).symm)
     (Or.inl ⟨e.trans d⟩) hK hodd hunique⟩
 
 end S152Y

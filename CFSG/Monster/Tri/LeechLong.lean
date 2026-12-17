@@ -1,7 +1,10 @@
 module
 
 public import CFSG.Monster.Tri.LeechCover
-public import CFSG.Monster.Tri.LeechLongCheck
+import Certificates.Kernel.Tri.Leech10048
+public meta import CFSG.Monster.Tri.LeechCheckInputs
+public import CFSG.Monster.Tri.LeechLongCheckInputs
+public meta import CFSG.Monster.Tri.LeechLongData
 
 public noncomputable section
 
@@ -19,7 +22,7 @@ attribute [local instance] olqLeft
 @[expose] def longGraph (w : L2) : SimpleGraph L2 where
   Adj c c' := shortGraph.Adj c c' ∧ c' ≠ c + w
   symm := ⟨fun c c' ⟨h, hne⟩ =>
-    ⟨h.symm, fun e => hne (by rw [e, add_assoc, add_self_L2, add_zero])⟩⟩
+    ⟨h.symm, fun e => hne (by rw [e, add_assoc, SpinLattice.add_self', add_zero])⟩⟩
   loopless := ⟨fun _ h => shortGraph.irrefl h.1⟩
 
 theorem longGraph_adj {w c c' : L2} :
@@ -27,7 +30,7 @@ theorem longGraph_adj {w c c' : L2} :
 
 theorem longGraph_adj_kOp (K : OLq) {w c c' : L2} :
     (longGraph (kOp K w)).Adj (kOp K c) (kOp K c') ↔ (longGraph w).Adj c c' := by
-  rw [longGraph_adj, longGraph_adj, shortGraph_adj_kOp, ← map_add, (kOp_injective K).ne_iff]
+  rw [longGraph_adj, longGraph_adj, shortGraph_adj_kOp, ← map_add, (B.Co2.kOp_injective K).ne_iff]
 
 @[expose] def longHom (K : OLq) {w w' : L2} (h : kOp K w = w') : longGraph w →g longGraph w' where
   toFun c := kOp K c
@@ -48,7 +51,7 @@ theorem preconnected_longGraph_induce_of_image_kOp (K : OLq) {w : L2} {s : Set L
 theorem leechLongCheck_parts :
     treeOK shortKlev leechNbr leechLongPar leechLongLev = true ∧
       treeNeOK leechNbr leechLongPar 12288 = true := by
-  have h := leechLongCheck_eq_true
+  have h := CertificateChecks.KernelLeech.leechLong_ok
   simp only [leechLongCheck, Bool.and_eq_true] at h
   exact h
 

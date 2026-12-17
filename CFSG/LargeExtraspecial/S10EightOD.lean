@@ -3,6 +3,7 @@ module
 public import CFSG.LargeExtraspecial.S10EightOC
 public import CFSG.LargeExtraspecial.S10EightOB
 public import CFSG.LargeExtraspecial.S10FourN
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -13,7 +14,6 @@ namespace CFSG.LargeExtraspecial.S10
 
 open Subgroup Module QuadraticMap CFSG.RankThree.OrthogonalInvolutions
 open CFSG.LargeExtraspecial.S4 CFSG.LargeExtraspecial.S6
-open CFSG.RankThree.Literature.FSmith (zmod2_cases)
 
 universe u
 
@@ -119,7 +119,7 @@ theorem Dec108.exists_good_space (hCE : CentralExtInput.{u}) (hP : NoPGL25 S g)
     have hτfix := (mem_Nbar.mp hτA.2).2 _ htx
     have hcomm : (t : S.Qt ≃ₗ[ZMod 2] S.Qt) * (τ : S.Qt ≃ₗ[ZMod 2] S.Qt) =
         (τ : S.Qt ≃ₗ[ZMod 2] S.Qt) * (t : S.Qt ≃ₗ[ZMod 2] S.Qt) := by
-      rw [← Subgroup.coe_mul, ← Subgroup.coe_mul, Lbar_comm S haQ X.ht Y.ht]
+      rw [← Subgroup.coe_mul, ← Subgroup.coe_mul, Setting.Lbar_comm S haQ X.ht Y.ht]
     have key : (t : S.Qt ≃ₗ[ZMod 2] S.Qt) ((τ : S.Qt ≃ₗ[ZMod 2] S.Qt) x - x) -
         ((τ : S.Qt ≃ₗ[ZMod 2] S.Qt) x - x) = (τ : S.Qt ≃ₗ[ZMod 2] S.Qt)
           ((t : S.Qt ≃ₗ[ZMod 2] S.Qt) x - x) - ((t : S.Qt ≃ₗ[ZMod 2] S.Qt) x - x) := by

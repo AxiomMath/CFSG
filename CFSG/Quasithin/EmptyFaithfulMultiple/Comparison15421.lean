@@ -22,6 +22,6 @@ theorem componentComparison15421_of
     (le_conjClosure _ _) ?_
   intro z hz t ht
   rw [hT₀] at ht
-  exact Subgroup.mem_centralizer_iff.mp (L15420.omegaOneCenter_le_center T₀ hz).2 t ht
+  exact Subgroup.mem_centralizer_iff.mp (B2F.omegaOneCenter_le_inf_centralizer T₀ hz).2 t ht
 
 end CFSG.Quasithin.EmptyFaithfulMultiple

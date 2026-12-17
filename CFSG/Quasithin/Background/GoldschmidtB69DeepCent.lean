@@ -17,21 +17,21 @@ theorem commute_of_centSec {A L : Subgroup (MulAut V)} (hL : CFSG.Open.IsQuasisi
     (hW : W ∈ IrrPlus L (⊤ : Subgroup V)) {a : MulAut V} (ha : a ∈ A)
     (haTr : a ∈ centSec W (fixV L)) : ∀ l ∈ L, a * l = l * a := by
   obtain ⟨hinv, hcomm, hlt, -⟩ := mem_irrPlus_top_iff.1 hW
-  have hLW : L ≤ stabSub W := B1.le_stabSub_of_invariant hinv
-  have hLU : L ≤ stabSub (fixV L) := B1.le_stabSub_of_invariant (isInv_fixV L)
+  have hLW : L ≤ stabSub W := le_stabSub_of_forall hinv
+  have hLU : L ≤ stabSub (fixV L) := le_stabSub_of_forall (isInv_fixV L)
   have ha'Tr : a⁻¹ ∈ centSec W (fixV L) := (centSec W (fixV L)).inv_mem haTr
   have hc : ∀ l ∈ L, a * l * a⁻¹ * l⁻¹ ∈ L ⊓ centSec W (fixV L) := by
     intro l hl
     refine ⟨L.mul_mem (hAn a ha l hl) (L.inv_mem hl), ?_⟩
     have h1 : l * a⁻¹ * l⁻¹ ∈ centSec W (fixV L) :=
-      conj_mem_centSec (hLW hl) (hLU hl) ha'Tr
+      n1_conj_mem_centSec (hLW hl) (hLU hl) ha'Tr
     have h2 := (centSec W (fixV L)).mul_mem haTr h1
     simpa [mul_assoc] using h2
   set L₁ : Subgroup ↥L := (centSec W (fixV L)).subgroupOf L with hL₁
   have : L₁.Normal := by
     refine ⟨fun x hx g => ?_⟩
     rw [hL₁, Subgroup.mem_subgroupOf] at hx ⊢
-    have := conj_mem_centSec (h := (g : MulAut V)) (hLW g.2) (hLU g.2) hx
+    have := n1_conj_mem_centSec (h := (g : MulAut V)) (hLW g.2) (hLU g.2) hx
     simpa using this
   have hL₁ne : L₁ ≠ ⊤ := by
     intro htop
@@ -80,7 +80,7 @@ theorem mem_centSec_of_commute (hV : ∀ v : V, v ^ 2 = 1) {A L : Subgroup (MulA
     (hW : W ∈ IrrPlus L (⊤ : Subgroup V)) (hWA : ∀ b ∈ A, ∀ w ∈ W, b w ∈ W) {a : MulAut V}
     (ha : a ∈ A) (hal : ∀ l ∈ L, a * l = l * a) : a ∈ centSec W (fixV L) := by
   obtain ⟨hinv, -, hlt, hirr⟩ := mem_irrPlus_top_iff.1 hW
-  have haW : a ∈ stabSub W := B1.le_stabSub_of_invariant hWA ha
+  have haW : a ∈ stabSub W := le_stabSub_of_forall hWA ha
   have haU : ∀ w ∈ fixV L, a w ∈ fixV L := B1Red.fixV_inv_of_normalizes hAn a ha
   have haa : a * a = 1 := by rw [← sq]; exact hAel.2 a ha
   have ha2 : ∀ w : V, a (a w) = w := fun w => by
@@ -118,7 +118,7 @@ theorem mem_centSec_of_commute (hV : ∀ v : V, v ^ 2 = 1) {A L : Subgroup (MulA
   have hJW : J ≤ W := fun w hw => hw.1
   rcases hirr J hJinv hle hJW with hJ | hJ
   · exfalso
-    obtain ⟨w, hwW, hwU⟩ := IsConcreteLE.exists_of_lt hlt
+    obtain ⟨w, hwW, hwU⟩ := exists_mem_notMem_of_lt hlt
     have hwU' : w ∉ fixV L := fun h => hwU ⟨hwW, h⟩
     by_cases hcase : a w * w⁻¹ ∈ fixV L
     · have hwJ : w ∈ J := ⟨hwW, hcase⟩

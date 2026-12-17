@@ -22,7 +22,7 @@ theorem clause_five_J4
     (hFT : CFSG.generalizedFitting G ⊔ T = ⊤) :
     IsSporadic .J4 ↥(CFSG.generalizedFitting G) → E1.nParam (⊤ : Subgroup G) ≤ 2 := by
   intro hL
-  have : Finite ↥J := Nat.finite_of_card_ne_zero (by rw [card_J j4Facts]; norm_num)
+  have : Finite ↥J := Nat.finite_of_card_ne_zero (by rw [J4Facts.cardJ j4Facts]; norm_num)
   obtain ⟨e⟩ := equiv_J4_of_isSylowIn hT hFT hL
   obtain ⟨e'⟩ : Nonempty (G ≃* ↥J) := ⟨e.trans (seedEquiv j4Facts.mat)⟩
   have hn := E1.Eleven.nParam_top_mulEquiv (G := G) (G' := ↥J) e'

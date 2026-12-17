@@ -111,7 +111,7 @@ theorem choice86Partner_of_narrowU (h84 : Pair84PartnerU) (h85 : Pair85Exists)
             (Subgroup.map_subtype_le _).trans inf_le_left
           have hKM : inSubgroup perfectResidual (L ⊓ Subgroup.centralizer ({b} : Set G)) ≤
               inSubgroup perfectResidual (X ⊓ Subgroup.centralizer ({c} : Set G)) :=
-            KFacts.le_inSubgroup_perfectResidual (isPerfect_inSubgroup_perfectResidual' _)
+            KFacts.le_inSubgroup_perfectResidual (Item87Proof.isPerfect_residual _)
               (le_inf hrel.2.2.2.1 (hKL.trans hcL))
           exact false_of_isoSUThree_le_projSL hKL hKM
             ((Subgroup.map_subtype_le _).trans inf_le_left) hd.odd hSU hL2

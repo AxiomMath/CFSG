@@ -2,6 +2,8 @@ module
 
 public import CFSG.LargeExtraspecial.S12Defs
 public import CFSG.LargeExtraspecial.S12Six
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -267,7 +269,7 @@ theorem s12_isReducible12_of_fuse {g : G} (haQ : g * S.z * g⁻¹ ∈ S.QG)
       rw [← hxp]
       exact hxA.2.2.2.2 _ (sub_mem_commSpace _ _)
     have hpol1 : polar S.q p₁ ((t : S.Qt ≃ₗ[ZMod 2] S.Qt) p₂) = 0 := by
-      rw [OrthoF2.vec_sub] at hA
+      rw [e_sub] at hA
       rw [QuadraticMap.polar_comm, polar, hA, hq2', hqa]
       simp
     have hp₁ : p₁ ∈ commSpace (t : S.Qt ≃ₗ[ZMod 2] S.Qt) := (S.timmesfeld_12_6 haQ hne ht htA).1

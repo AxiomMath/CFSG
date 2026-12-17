@@ -3,6 +3,11 @@ module
 public import CFSG.RankThree.PartTwo.Sec15.F153L3C2Quot
 public import CFSG.RankThree.PartTwo.Sec14.Notation
 public import CFSG.RankThree.PartTwo.Sec15.F153L3C2Act
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.FreeGroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
 
 public section
 
@@ -13,21 +18,14 @@ open CFSG CFSG.GH74.GLS CFSG.RankThree.PartTwo.Sec14
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem normal_subgroupOf_of_le_normalizer {Y C : Subgroup G}
-    (hYC : Y ≤ Subgroup.normalizer (C : Set G)) : (C.subgroupOf Y).Normal :=
-  ⟨fun n hn g => by
-    rw [Subgroup.mem_subgroupOf] at hn ⊢
-    exact (Subgroup.mem_normalizer_iff.mp (hYC g.2) (n : G)).mp hn⟩
-
-omit [Finite G] in
 theorem rho_eq_one_of_mem {Y C : Subgroup G} (hY3 : Y = oPrimeResidualOf 3 Y)
     (hq : CFSG.IsQuasisimple (↥Y ⧸ CFSG.pCore 2 ↥Y)) (_hCY : C ≤ Subgroup.normalizer (Y : Set G))
     (hYC : Y ≤ Subgroup.normalizer (C : Set G)) (hnot : ¬ Y ≤ C)
     (c : ↥(Subgroup.normalizer (Y : Set G))) (hc : (c : G) ∈ C) : rho Y c = 1 := by
-  have : (C.subgroupOf Y).Normal := normal_subgroupOf_of_le_normalizer hYC
+  have : (C.subgroupOf Y).Normal := subgroupOf_normal_of_le hYC
   have : (Subgroup.map (QuotientGroup.mk' (CFSG.pCore 2 ↥Y)) (C.subgroupOf Y)).Normal :=
     Subgroup.Normal.map inferInstance _ (QuotientGroup.mk'_surjective _)
-  rcases quasi_normal_le_center_or_eq_top hq
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hq
       (Subgroup.map (QuotientGroup.mk' (CFSG.pCore 2 ↥Y)) (C.subgroupOf Y)) with hle | htop
   · refine mulAut_eq_one_of_central hq (rho Y c) ?_
     intro q
@@ -88,22 +86,6 @@ theorem rho_eq_one_of_mem {Y C : Subgroup G} (hY3 : Y = oPrimeResidualOf 3 Y)
     exact hY3.trans_le hmap
 
 omit [Finite G] in
-private theorem glue_pow_mul_mem {C : Subgroup G} {y c : G}
-    (hy : y ∈ Subgroup.normalizer (C : Set G)) (hc : c ∈ C) (j : ℕ) :
-    ∃ d ∈ C, (y * c) ^ j = y ^ j * d := by
-  induction j with
-  | zero => exact ⟨1, C.one_mem, by simp⟩
-  | succ k ih =>
-    obtain ⟨d, hd, hdk⟩ := ih
-    refine ⟨y⁻¹ * d * y * c, C.mul_mem ?_ hc, ?_⟩
-    · refine (Subgroup.mem_normalizer_iff.mp hy (y⁻¹ * d * y)).mpr ?_
-      have e : y * (y⁻¹ * d * y) * y⁻¹ = d := by group
-      rw [e]
-      exact hd
-    · rw [pow_succ (y * c) k, hdk, pow_succ y k]
-      simp only [mul_assoc, mul_inv_cancel_left]
-
-omit [Finite G] in
 private theorem glue_pow_mem_pCoreOf {Y : Subgroup G} {y : G} (hyY : y ∈ Y)
     (hcen : (QuotientGroup.mk (⟨y, hyY⟩ : ↥Y) : ↥Y ⧸ CFSG.pCore 2 ↥Y) ∈
       Subgroup.center (↥Y ⧸ CFSG.pCore 2 ↥Y)) :
@@ -117,16 +99,6 @@ private theorem glue_pow_mem_pCoreOf {Y : Subgroup G} {y : G} (hyY : y ∈ Y)
       CFSG.pCore 2 ↥Y :=
     (QuotientGroup.eq_one_iff _).mp (by rw [QuotientGroup.mk_pow]; exact hpow)
   exact Subgroup.mem_map_of_mem Y.subtype hq1
-
-omit [Finite G] in
-private theorem glue_mem_of_pow_mem {C : Subgroup G} {s : G} {m k : ℕ}
-    (hcop : Nat.Coprime m (2 ^ k)) (hk : s ^ 2 ^ k = 1) (hsm : s ^ m ∈ C) : s ∈ C := by
-  obtain ⟨u, v, huv⟩ := Nat.isCoprime_iff_coprime.mpr hcop
-  have h1 : s ^ (u * (m : ℤ) + v * ((2 ^ k : ℕ) : ℤ)) = s := by
-    rw [huv, zpow_one]
-  rw [zpow_add, zpow_mul', zpow_mul', zpow_natCast, zpow_natCast, hk, one_zpow, mul_one] at h1
-  rw [← h1]
-  exact zpow_mem hsm u
 
 theorem glue_G {Y S C : Subgroup G} (hSY : S ≤ Subgroup.normalizer (Y : Set G)) (hS2 : IsPGroup 2 S)
     (hY3 : Y = oPrimeResidualOf 3 Y) (hq : CFSG.IsQuasisimple (↥Y ⧸ CFSG.pCore 2 ↥Y))
@@ -154,11 +126,11 @@ theorem glue_G {Y S C : Subgroup G} (hSY : S ≤ Subgroup.normalizer (Y : Set G)
   have hconj : MulAut.conj (QuotientGroup.mk (⟨y, hyY⟩ : ↥Y) : ↥Y ⧸ CFSG.pCore 2 ↥Y) = 1 := by
     rw [← hrho_s]
     exact hInn ⟨s, hsN⟩ hsS hmem
-  have hcen := (conj_eq_one_iff _).mp hconj
+  have hcen := (HardMathSupport.Dickson.ElementCaseBp.conj_eq_one_iff_mem_center _).mp hconj
   have hymC : y ^ Nat.card (Subgroup.center (↥Y ⧸ CFSG.pCore 2 ↥Y)) ∈ C :=
     hO2 (glue_pow_mem_pCoreOf hyY hcen)
   obtain ⟨d, hd, hdk⟩ :=
-    glue_pow_mul_mem hyC hcC (Nat.card (Subgroup.center (↥Y ⧸ CFSG.pCore 2 ↥Y)))
+    exists_pow_mul_eq_pow_mul hyC hcC (Nat.card (Subgroup.center (↥Y ⧸ CFSG.pCore 2 ↥Y)))
   rw [← hsyc] at hdk
   have hsm : s ^ Nat.card (Subgroup.center (↥Y ⧸ CFSG.pCore 2 ↥Y)) ∈ C := by
     rw [hdk]

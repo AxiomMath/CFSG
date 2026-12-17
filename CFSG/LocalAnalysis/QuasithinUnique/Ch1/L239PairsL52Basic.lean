@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListFlag3
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -27,7 +29,7 @@ theorem det_eq_one_of_monoidHom (hK : Nat.card K = 2) {Γ : Type*} [Group Γ] {m
     (f : Γ →* Matrix (Fin m) (Fin m) K) (g : Γ) : (f g).det = 1 := by
   have h1 : (f g).det * (f g⁻¹).det = 1 := by
     rw [← Matrix.det_mul, ← map_mul, mul_inv_cancel, map_one, Matrix.det_one]
-  rcases eq_zero_or_eq_one_of_card_two hK (f g).det with h | h
+  rcases eq_zero_or_eq_one_of_natCard_two hK (f g).det with h | h
   · rw [h, zero_mul] at h1
     exact absurd h1 zero_ne_one
   · exact h
@@ -61,19 +63,9 @@ section Transvection
 
 variable {K : Type*} [Field K] {n : ℕ}
 
-theorem transvection_mem_upperTriangular {i j : Fin n} (hij : i < j) (c : K) :
-    SpecialLinearGroup.transvection hij.ne c ∈ upperTriangular n K := by
-  intro k l hlk
-  rw [SpecialLinearGroup.transvection_coe, Matrix.add_apply, Matrix.one_apply_ne (ne_of_gt hlk),
-    Matrix.single_apply, zero_add]
-  split_ifs with hc
-  · obtain ⟨rfl, rfl⟩ := hc
-    exact absurd (hij.trans hlk) (lt_irrefl _)
-  · rfl
-
 theorem transvection_mem_flagStabilizer {i j : Fin n} (hij : i < j) (c : K) (I : Set ℕ) :
     SpecialLinearGroup.transvection hij.ne c ∈ flagStabilizer n K I :=
-  upperTriangular_le_flagStabilizer I (transvection_mem_upperTriangular hij c)
+  upperTriangular_le_flagStabilizer I (LinearFlag.transvection_mem_upperTriangular hij c)
 
 theorem blkAt_transvection {i j : Fin n} (hij : i ≠ j) (c : K) (a m : ℕ) (h : a + m ≤ n)
     (hnot : ¬ (a ≤ (i : ℕ) ∧ (i : ℕ) < a + m ∧ a ≤ (j : ℕ) ∧ (j : ℕ) < a + m)) :

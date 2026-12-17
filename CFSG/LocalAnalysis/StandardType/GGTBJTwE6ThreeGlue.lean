@@ -38,7 +38,7 @@ theorem ggTwE6Three_tbGroup_of_label
         (ggGamma X hN).range := by
   obtain ⟨-, -, -, -, -, -, -, -, hN, -⟩ := largeEvenMarking_exists_hasLabel hInn
   obtain ⟨R, _, θ, I, F, hBsI, K, i1, i2, hK, e, hIe⟩ :=
-    exists_innerDiagDatum_of_labelAll hRig hInn hΛ hXl
+    exists_datum_of_label hRig hInn hΛ hXl
       (P := fun R _ I _ => ∃ (K : Type) (_ : Field K) (_ : Finite K),
         Nat.card K = (2 ^ n) ^ 2 ∧ ∃ e : R ≃* TwE6Delta.RecipeR K n,
           ∀ φ, φ ∈ I ↔ MulAut.congr e φ ∈ TwE6Delta.RecipeI K n)

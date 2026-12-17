@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15223P4BCard
 public import CFSG.RankThree.PartOne.K1214.Basic
 public import CFSG.Quasithin.Background.C2Defs
 public import CFSG.Quasithin.Background.F1Models
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_4
 
 public section
 
@@ -41,7 +42,7 @@ theorem center_le_of_index_fifteen {Xb : Type*} [Group Xb] [Finite Xb]
       have heq : U ⊓ Subgroup.center Xb = Subgroup.center Xb :=
         Subgroup.eq_of_le_of_card_ge inf_le_right (by rw [h3, hc])
       exact hnle (heq ▸ inf_le_left)
-  have hcard := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_normal U
+  have hcard := card_sup_mul_card_inf_of_normal' U
     (Subgroup.center Xb)
   rw [hinf, hc] at hcard
   have h1 : Nat.card (↥(⊥ : Subgroup Xb)) = 1 := by simp
@@ -81,7 +82,7 @@ theorem oTwoZIn_le_of_relIndex_fifteen {X U : Subgroup G}
     (hQU : pCoreOf 2 X ≤ U) (hidx : U.relIndex X = 15) : oTwoZIn X ≤ U := by
   have hN : (CFSG.pCore 2 ↥X).Normal := CFSG.pCore_normal
   obtain ⟨-, hQ⟩ := card_quot_of_isHat hHat
-  have hker : CFSG.pCore 2 ↥X ≤ U.subgroupOf X := fun x hx => hQU (mem_pCoreOf_of_mem_pCore hx)
+  have hker : CFSG.pCore 2 ↥X ≤ U.subgroupOf X := fun x hx => hQU (H13.Ch4.CentK.mem_pCoreOf_of_mem_pCore_lemma27 hx)
   have hidx' : ((U.subgroupOf X).map (QuotientGroup.mk' (CFSG.pCore 2 ↥X))).index = 15 := by
     rw [Subgroup.index_map_eq _ (QuotientGroup.mk'_surjective _) (by rwa [QuotientGroup.ker_mk'])]
     exact hidx

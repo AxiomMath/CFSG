@@ -31,7 +31,7 @@ theorem eq_or_eq_of_rnOmega (hCE : CentralExtInput.{0}) (hSt : Stage S g t) {m e
     (aV_ne_zero H ht) Dd.hQa Dd.Q_bV Dd.polar_aV_bV hRD (N' := nqSub S g t D)
     (fun e' _ hv => nqRep_mem_nqSub Dd.hX htD' hDR e' hv)
   have hfin := finrank_NQ_of_card ht1 (mul_self_of_mem_Lbar S H.conj_mem ht)
-    (self_mem_Nbar H ht) hcard
+    (S5.mem_Nbar_self H ht) hcard
   refine eq_zpowers_or_eq_Nbar_of_dvd htD hDN ?_
   rw [hfin]
   rcases he with rfl | ⟨hp, rfl⟩
@@ -59,7 +59,7 @@ theorem eq_or_eq_of_rnSp (hCE : CentralExtInput.{0}) (hSt : Stage S g t) {m : �
     (beta_aV_bV H C ht ht1 hVQ hh hb) hRD (U := nqSub S g t D)
     (fun x _ hu => nqRep_mem_nqSub hSpc.eq_sp htD' hDR x hu)
   have hfin := finrank_NQ_of_card ht1 (mul_self_of_mem_Lbar S H.conj_mem ht)
-    (self_mem_Nbar H ht) hcard
+    (S5.mem_Nbar_self H ht) hcard
   refine eq_zpowers_or_eq_Nbar_of_dvd htD hDN ?_
   rw [hfin]
   exact hdvd

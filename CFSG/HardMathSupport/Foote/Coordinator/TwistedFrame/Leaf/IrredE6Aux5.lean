@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.Leaf.IrredE6Aux4
 public import CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.Leaf.IrredE6Aux2
+import CFSG.Mathlib.Algebra.Algebra.NonUnitalSubalgebra
+import CFSG.Shared.HardMathSupport.Foote.Coordinator.SplitFrame.Detect.Heis.Coordinates
 
 public noncomputable section
 
@@ -89,7 +91,7 @@ theorem twIrred_core {K : Type} [Field K] [Finite K] (hK : 3 ≤ Nat.card K)
     obtain ⟨c, hc⟩ := hAf a ha
     have hu : pinnedX Tag.E6 D.L (highRoot Tag.E6) c * pinnedX Tag.E6 D.L a2 a *
         pinnedX Tag.E6 D.L b2 (e * a ^ Nat.card K) ∈ Qθ Tag.E6 D.L :=
-      mul_mem (mul_mem (pinnedX_highRoot_mem_Qθ c) (pinnedX_mem_Qθ_of_Deg1 a2_mem_Deg1 a))
+      mul_mem (mul_mem (IrredF4Aux.Aux5.Xθ_mem c) (pinnedX_mem_Qθ_of_Deg1 a2_mem_Deg1 a))
         (pinnedX_mem_Qθ_of_Deg1 b2_mem_Deg1 _)
     obtain ⟨r, hr, hre⟩ := exists_rational_Qθ_sig D hu hc
     have hgr : D.g⁻¹ * baseChangeGL (algebraMap K D.L) r * D.g =
@@ -103,7 +105,7 @@ theorem twIrred_core {K : Type} [Field K] [Finite K] (hK : 3 ≤ Nat.card K)
       mul_mem (mul_mem (pinnedX_mem_rootSpan (mem_S₁ (by simp)) c)
         (pinnedX_mem_rootSpan (mem_S₁ (by simp)) a)) (pinnedX_mem_rootSpan (mem_S₁ (by simp)) _)
     have hrX : r ∈ D.frame TwClass.e6Six.S₁ :=
-      (TwBasicAux.mem_frame_iff D _ r).2 ⟨Qθ_le_adjointGroup hr, by rw [hgr]; exact huS⟩
+      (LangLevi.frame_mem_iff D _ r).2 ⟨Qθ_le_adjointGroup hr, by rw [hgr]; exact huS⟩
     exact ⟨c, r, ⟨le_sup_left (a := D.frame TwClass.e6Six.S₁) hrX, hr⟩, hgr⟩
   obtain ⟨c₁, r₁, hr₁, hr₁e⟩ := hR a₁ ha₁
   obtain ⟨c₂, r₂, hr₂, hr₂e⟩ := hR a₂ ha₂
@@ -256,7 +258,7 @@ theorem twIrred_core {K : Type} [Field K] [Finite K] (hK : 3 ≤ Nat.card K)
   let Φ : (V6 → D.L) → (V6 → D.L) := fun v ν => ε (wE • ν) * D.Fr (v (wE • ν))
   have hDeg1w : ∀ ν, ν ∈ Deg1 Tag.E6 → wE • ν ∈ Deg1 Tag.E6 := fun ν hν =>
     CoordAux.mem_Deg1.2 ⟨IsRoot.smul (CoordAux.mem_Deg1.1 hν).1 wE, by
-      rw [degθ_smul_of_fix wE_theta]; exact (CoordAux.mem_Deg1.1 hν).2⟩
+      rw [CoordsAux.degθ_smul_of_fix wE_theta]; exact (CoordAux.mem_Deg1.1 hν).2⟩
   have hΦfix : ∀ w ∈ W, Φ (ι w) = ι w := by
     intro w hw
     obtain ⟨q₀, hq₀, rfl⟩ := hWq w hw

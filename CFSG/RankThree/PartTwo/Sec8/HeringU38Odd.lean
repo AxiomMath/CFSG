@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartTwo.Sec4.Notation
 import CFSG.RankThree.PartTwo.KFacts.K71Coprime
 import CFSG.RankThree.PartTwo.Sec6.Item612Basic
 import CFSG.Goldschmidt.Steps.G310Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -31,7 +32,7 @@ theorem not_three_dvd_card_sylow_two {R : Type*} [Group R] [Finite R] (Θ : Subg
     Sec6.not_dvd_card_sup_of_isPGroup Nat.prime_three (by norm_num) P₀.isPGroup
       Subgroup.le_normalizer_of_normal hΘ
   have hSW : (S : Subgroup R) ≤ Subgroup.normalizer (W : Set R) := by
-    refine Sec6.le_normalizer_sup_of_conj (fun a ha x hx => ?_) (fun a ha x hx => ?_)
+    refine LocalAnalysis.RankThreeTheoremC.TenThirteen.le_normalizer_sup (fun a ha x hx => ?_) (fun a ha x hx => ?_)
     · have h1 : a * x * a⁻¹ * x⁻¹ ∈ Θ := by
         rw [show a * x * a⁻¹ * x⁻¹ = a * x * a⁻¹ * x⁻¹ from rfl]
         refine hc a x ?_
@@ -98,11 +99,11 @@ theorem u38_two_elt_mem (hloc : CFSG.Assembly.RankThreeEven.localRank 3 G ≤ 3)
   have hRN : R ≤ Subgroup.normalizer (Y : Set G) := hRCy.trans hCyN
   have hΘR : Θ ≤ R := le_inf (Sec6.theta_le_thetaQuotCentralizer Y) (hΘY.trans le_sup_right)
   have hAsup : A ≤ Subgroup.normalizer ((I ⊔ Y : Subgroup G) : Set G) :=
-    Sec6.le_normalizer_sup_of_conj
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.le_normalizer_sup
       (fun a ha z hz => Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.mp (hAI ha) z).mp hz))
       (fun a ha z hz => Subgroup.mem_sup_right ((Subgroup.mem_normalizer_iff.mp (hAY ha) z).mp hz))
   have hAR : A ≤ Subgroup.normalizer (R : Set G) := by
-    refine HeringU38.le_normalizer_of_conj_mem fun g hg x hx => ?_
+    refine le_normalizer_of_forall_conj fun g hg x hx => ?_
     obtain ⟨hxC, hxIY⟩ := Subgroup.mem_inf.mp hx
     exact Subgroup.mem_inf.mpr ⟨Sec6.conj_mem_thetaQuotCentralizer hxC (hAY hg),
       (Subgroup.mem_normalizer_iff.mp (hAsup hg) x).mp hxIY⟩
@@ -154,7 +155,7 @@ theorem u38_two_elt_mem (hloc : CFSG.Assembly.RankThreeEven.localRank 3 G ≤ 3)
   have hX3 : ¬ 3 ∣ Nat.card (PG ⊔ Θ : Subgroup G) :=
     Sec6.not_dvd_card_sup_of_isPGroup Nat.prime_three (by norm_num) hPG2 hPGΘ hΘ3
   have hAX : A ≤ Subgroup.normalizer ((PG ⊔ Θ : Subgroup G) : Set G) :=
-    Sec6.le_normalizer_sup_of_conj
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.le_normalizer_sup
       (fun a ha z hz => Subgroup.mem_sup_left (hconjPG a ha z hz))
       (fun a ha z hz => Subgroup.mem_sup_right
         ((Subgroup.mem_normalizer_iff.mp (hNΘ (hAY ha)) z).mp hz))

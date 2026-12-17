@@ -49,9 +49,9 @@ private theorem largeEvenMarking_of_mulEquiv_om12 {G : Type} [Group G] {X : Subg
     rw [CFSG.LieType.Universal.Spin.center_statedOmega_quadPlus (K := ZMod 2) (n := 6)
       (by norm_num), hbot]
   have hZO : Subgroup.center ↥D6M.Om12 = ⊥ :=
-    CFSG.StandardType.center_eq_bot_of_mulEquiv_of_center_eq_bot eOrth hZD
+    center_eq_bot_congr eOrth hZD
   have hZX : Subgroup.center ↥X = ⊥ :=
-    CFSG.StandardType.center_eq_bot_of_mulEquiv_of_center_eq_bot e.symm hZO
+    center_eq_bot_congr e.symm hZO
   have hDperf : Group.IsPerfect ↥Om12Mat :=
     CFSG.LieType.Universal.Spin.isPerfect_statedOmega_quadPlus (K := ZMod 2) (n := 6)
       (by norm_num)
@@ -65,8 +65,8 @@ private theorem largeEvenMarking_of_mulEquiv_om12 {G : Type} [Group G] {X : Subg
     CFSG.ClassicalGroups.Orthogonal.isSimpleGroup_statedProj_statedOmega_quadPlus
       (K := ZMod 2) (n := 6) (by norm_num)
   have hZR : Subgroup.center Om12Proj = ⊥ :=
-    CFSG.StandardType.center_eq_bot_of_mulEquiv_of_center_eq_bot
-      (S := ↥Om12Mat) (T := Om12Proj) isoR.symm hZD
+    center_eq_bot_congr
+      (G := ↥Om12Mat) (H := Om12Proj) isoR.symm hZD
   have hRnab : ∃ a b : Om12Proj, a * b ≠ b * a := by
     by_contra h
     have hcomm : ∀ a b : Om12Proj, a * b = b * a := by

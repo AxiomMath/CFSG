@@ -3,6 +3,7 @@ module
 public import CFSG.CharacterTheory.Semidihedral.Local.DerivedInvolutionsConjugate
 public import CFSG.CharacterTheory.Semidihedral.Local.FourSubgroupCentralizerSplit
 public import CFSG.CharacterTheory.Semidihedral.CentralQuotients
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -17,12 +18,6 @@ theorem sylow_semidihedral_equiv [Finite G] (n : ℕ) (S : Sylow 2 G)
     (f : SemidihedralGroup n ≃* S) (S' : Sylow 2 G) : Nonempty (SemidihedralGroup n ≃* S') := by
   obtain ⟨g, rfl⟩ := MulAction.exists_smul_eq G S S'
   exact ⟨f.trans (S.equivSMul g)⟩
-
-theorem self_mem_center_centralizer (t : G) :
-    (⟨t, Subgroup.mem_centralizer_singleton_iff.mpr rfl⟩ : Subgroup.centralizer {t}) ∈
-      Subgroup.center (Subgroup.centralizer {t}) :=
-  Subgroup.mem_center_iff.mpr fun x =>
-    Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp x.2)
 
 theorem exists_sylow_centralizer_inf [Finite G] (t : G) (ht : orderOf t = 2) :
     ∃ S_t : Sylow 2 G, t ∈ S_t ∧ ∃ P : Sylow 2 (Subgroup.centralizer {t}),

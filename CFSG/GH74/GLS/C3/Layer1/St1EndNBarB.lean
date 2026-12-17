@@ -82,7 +82,7 @@ theorem unbal_Mb
   intro hX
   apply hW
   rintro w ⟨hwO, hwC⟩
-  have hwH : w ∈ centralizer ({y} : Set G) ⊓ M := TwoThin.pPrimeCoreOf_le _ hwO
+  have hwH : w ∈ centralizer ({y} : Set G) ⊓ M := Stage2.Bender.Thm2.L128.pPrimeCoreOf_le _ hwO
   have hwM : w ∈ M := hwH.2
   have hwb1 : barMk ↥M ⟨w, hwM⟩ ∈ pPrimeCoreOf 2 (centralizer ({eb M hyM} : Set (Mb M))) :=
     barMk_mem_pPrimeCoreOf_centralizer hyM hy2 hwO hwM
@@ -130,7 +130,7 @@ theorem rank_facts {S : Subgroup G} {x : G} (hr4 : pRank 2 G = 4) (hxM : x ∈ M
     exact IsElementaryAbelian.isPGroup 2 ↥A
   constructor
   · obtain ⟨e⟩ := equiv_imgM hAM hAp
-    have hel : CFSG.IsElementaryAbelian 2 ↥(imgM M A) := isElementaryAbelian_of_mulEquiv' e.symm hA.1
+    have hel : CFSG.IsElementaryAbelian 2 ↥(imgM M A) := Quasithin.H13.NQBlock.isElementaryAbelian_of_mulEquiv_symm e.symm hA.1
     have hcardb : Nat.card ↥(imgM M A) = 2 ^ 4 := by rw [← Nat.card_congr e.toEquiv]; exact hcard
     have hle : imgM M A ≤ centralizer ({eb M hxM} : Set (Mb M)) := by
       intro v hv
@@ -157,7 +157,7 @@ theorem isTerminalSub_of_unique_involution {X : Type} [Group X] [Finite X] {K : 
   have hxD : x ∈ centralizer (K : Set X) := Subgroup.mem_centralizer_iff.2 fun k hk => (hxK k hk).symm
   have hxp : IsPGroup 2 ↥(zpowers x) := IsPGroup.of_card (n := 1) (by
     rw [Nat.card_zpowers, hx2]; norm_num)
-  obtain ⟨Q, hQ, hxQ⟩ := C3.Layer1.Iv251.exists_isSylowOf_ge (zpowers_le.2 hxD) hxp
+  obtain ⟨Q, hQ, hxQ⟩ := Stage2.Local.P27.exists_isSylowOf_ge_of_le' (zpowers_le.2 hxD) hxp
   have hQp : IsPGroup 2 ↥Q := hQ.isPGroup
   have hxQ' : x ∈ Q := hxQ (mem_zpowers x)
   have hQ0 : Q ≠ ⊥ := by

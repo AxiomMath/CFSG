@@ -64,7 +64,7 @@ theorem r1_false3 (hMFZ : Gaps.FundNoncentral 3) (hB8 : TypeE8.E7FrameRelations 
     hmem hN₃.mem_Ω (hN₃.commutes_of_orth hB8 hNγ hl₃ hγ ((iform_comm (τ := .E7) l₃ γ).trans oγ₃))
   have hKL := ETCtx3.IsLayerMember.of_not_commutes cx hKx hβx hKne hnKβ
   have hβL := ETCtx3.IsLayerMember.of_not_commutes cx hβx hKx hKne.symm
-    (fun h => hnKβ (commutes_symm h))
+    (fun h => hnKβ (Commutes.symm h))
   obtain ⟨RK, hRK, hKR⟩ := hKL.exists_fund
   obtain ⟨Rβ, hRβ, hβR⟩ := hβL.exists_fund
   have hadj : Gaps.ModelAdj (Subgroup.center (modelUniv .E7 0 3 1 Nat.prime_three).K) RK Rβ :=
@@ -82,7 +82,7 @@ theorem r1_false3 (hMFZ : Gaps.FundNoncentral 3) (hB8 : TypeE8.E7FrameRelations 
     exact ⟨ETCtx3.IsLayerMember.of_not_commutes cx hL hL' (ne_of_linearBlockStandardPair hW₀)
       (not_commutes_of_linearBlockStandardPair hW₀),
       ETCtx3.IsLayerMember.of_not_commutes cx hL' hL (ne_of_linearBlockStandardPair hW₀).symm
-        (fun h => not_commutes_of_linearBlockStandardPair hW₀ (commutes_symm h))⟩
+        (fun h => not_commutes_of_linearBlockStandardPair hW₀ (Commutes.symm h))⟩
   obtain ⟨hcL, h1L⟩ := hlay hcx h1x hstd₁
   obtain ⟨-, h2L⟩ := hlay hcx h2x hstd₂
   obtain ⟨-, h3L⟩ := hlay hcx h3x hstd₃

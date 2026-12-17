@@ -340,8 +340,8 @@ theorem centralizer_zAS_inf_eq [CharP K 2] :
     obtain ⟨-, -, -, -, -, -, huniq, -⟩ := parabolic_root_radical_Levi_factors .E6 K zNodes
     obtain ⟨⟨q, m⟩, ⟨hq, hm, rfl⟩, -⟩ := huniq g hgP
     obtain ⟨hmz, hqz⟩ := commute_of_mul_commute_zAS hq hm hgz
-    exact mul_mem (mem_sup_left (mem_inf.2 ⟨hq, mem_centralizer_singleton_iff.2 hqz⟩))
-      (mem_sup_right (mem_inf.2 ⟨hm, mem_centralizer_singleton_iff.2 hmz⟩))
+    exact mul_mem (Subgroup.mem_sup_left (mem_inf.2 ⟨hq, mem_centralizer_singleton_iff.2 hqz⟩))
+      (Subgroup.mem_sup_right (mem_inf.2 ⟨hm, mem_centralizer_singleton_iff.2 hmz⟩))
   · exact mem_inf.2 ⟨(mem_inf.1 hq).2, posUnipotent_le_adjointGroup
       (parabolicRadical_le_posUnipotent _ (mem_inf.1 hq).1)⟩
   · exact mem_inf.2 ⟨(mem_inf.1 hm).2, parabolicLevi_le_adjointGroup .E6 K zNodes (mem_inf.1 hm).1⟩

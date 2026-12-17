@@ -32,7 +32,7 @@ theorem rightConjugate_eSub (J : Subgroup G) (g h : G) :
     rightConjugate (eSub (rightConjugate J g) h) g⁻¹ = eSub J (g * h * g⁻¹) := by
   unfold eSub
   rw [CFSG.ComponentClassification.AschbacherTheorem3.rightConjugate_inf, rightConjugate_mul,
-    rightConjugate_mul, ← CFSG.ComponentClassification.AschbacherTheorem3.rightConjugate_normalizer,
+    rightConjugate_mul, ← ComponentClassification.AS81.rightConjugate_normalizer,
     rightConjugate_mul, mul_inv_cancel, rightConjugate_one, mul_assoc]
 
 theorem blockU_le_of_sylowFrame {J T S : Subgroup G} (hJ : QBlock J) (hS : SylowFrame J T S) :
@@ -95,7 +95,7 @@ theorem le_blockU_conj (hA : FooteTheoremA) {z₀ : G} (hz : ZData J z₀) {g : 
   have h4T : 4 ≤ Nat.card T := by
     obtain ⟨W, hWle, hW2, hW4⟩ := hgood.2
     have hWp : IsPGroup 2 W := IsPGroup.of_card (n := 2) (by rw [hW4]; norm_num)
-    have := card_le_of_isSylowOf hT hWle hWp
+    have := ComponentClassification.Asc76.Sec5.card_le_of_isSylowOf hT hWle hWp
     omega
   have hQ4 : 4 ≤ Nat.card Q := by rw [hQT]; exact h4T
   have hQbot : Q ≠ ⊥ := by
@@ -186,7 +186,7 @@ theorem false_of_blockU_conj_le (hA : FooteTheoremA) {z₀ : G} (hz : ZData J z�
   have hVE : blockU (rightConjugate J g) ≤ eSub J g := fun a ha =>
     Subgroup.mem_inf.2 ⟨blockU_le _ ha, hVN ha⟩
   have h1 : Nat.card ↥(blockU (rightConjugate J g)) ≤ Nat.card T :=
-    card_le_of_isSylowOf hT hVE hB.isPGroup_blockU
+    ComponentClassification.Asc76.Sec5.card_le_of_isSylowOf hT hVE hB.isPGroup_blockU
   have h2 : Nat.card ↥(blockU (rightConjugate J g)) = Nat.card ↥(blockU J) := by
     rw [blockU_rightConjugate, rightConjugate_card]
   have hVQ : blockU J ≤ S ⊓ Subgroup.normalizer (T : Set G) ⊓ J :=

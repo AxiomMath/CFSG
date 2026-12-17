@@ -24,7 +24,7 @@ variable {ι : Type} [Fintype ι] [DecidableEq ι] {B : ι → Type} [∀ i, Gro
   [∀ i, Finite (B i)]
 
 omit [Fintype ι] [DecidableEq ι] [∀ i, Finite (B i)] in
-private lemma a210pi_prodSub_mono {F G : Finset ι} (h : F ⊆ G) :
+public lemma a210pi_prodSub_mono {F G : Finset ι} (h : F ⊆ G) :
     prodSub B F ≤ prodSub B G := by
   intro s hs j hj
   exact hs j fun hjF => hj (h hjF)

@@ -18,14 +18,6 @@ private theorem ggLieRatFin_frobenius_pow {L : Type} [Semiring L] {Fr : L →+* 
   | succ k ih =>
     rw [pow_succ', RingHom.mul_def, RingHom.comp_apply, ih, hFr, ← pow_mul, pow_succ]
 
-private theorem ggLieRatFin_units_map_entrywiseHom_comp {τ : Tag} {L : Type} [Field L]
-    (σ σ' : L →+* L) (g : ModGL τ L) :
-    Units.map (entrywiseHom σ) (Units.map (entrywiseHom σ') g) =
-      Units.map (entrywiseHom (σ.comp σ')) g := by
-  refine Units.ext ?_
-  simp only [Units.coe_map]
-  exact entrywise_entrywise σ σ' (g : Module.End L (RootModule τ L))
-
 private theorem ggLieRatFin_entrywise_eq_self {τ : Tag} {L : Type} [Field L] (σ : L →+* L)
     {P : ModGL τ L} (hP : IsDiagramTwistMatrix τ L P) :
     Units.map (entrywiseHom σ) P = P := by
@@ -56,7 +48,7 @@ private theorem ggLieRatFin_iterate {τ : Tag} {L : Type} [Field L] (σ : L →+
     exact (Units.ext (entrywise_id (g : Module.End L (RootModule τ L)))).symm
   | succ k ih =>
     rw [Function.iterate_succ_apply', ih]
-    simp only [map_mul, map_inv, map_pow, hP, ggLieRatFin_units_map_entrywiseHom_comp,
+    simp only [map_mul, map_inv, map_pow, hP, HardMathSupport.Foote.Coordinator.TwistedFrame.TwCardAux.units_map_comp,
       pow_succ', RingHom.mul_def]
     group
 
@@ -75,7 +67,7 @@ theorem finite_ratPoints
   let R : Set L := {c | c ^ (q ^ m) = c}
   have hRfin : R.Finite := by
     have hNpos : 0 < q ^ m - 1 := by
-      have hN : 1 < q ^ m := one_lt_pow' hq (Nat.pos_iff_ne_zero.mp hmpos)
+      have hN : 1 < q ^ m := one_lt_pow hq (Nat.pos_iff_ne_zero.mp hmpos)
       omega
     refine (Set.finite_singleton (0 : L)).union
       (Finset.finite_toSet (Polynomial.nthRootsFinset (q ^ m - 1) (1 : L))) |>.subset ?_

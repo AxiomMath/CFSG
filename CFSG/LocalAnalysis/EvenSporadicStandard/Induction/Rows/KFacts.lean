@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Stage3Commo
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Stage3Parts
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.SuzONAut
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.OddCoreFree
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -61,7 +63,7 @@ theorem kNeL_of_oddCentralExt {D : Type} [Group D] {s : TauCeti.SporadicName} {c
   obtain ⟨hWq, π, hπs, hπk, -⟩ := hY
   obtain ⟨e₁⟩ := quotientCenterEquiv_of_centralCover ρ hρs hρk hWq.1
   obtain ⟨e₂⟩ := quotientCenterEquiv_of_centralCover π hπs hπk hWq.1
-  have hZ : center (Y ⧸ center Y) = ⊥ := center_eq_bot_of_isSimpleGroup_nonabelian hncY
+  have hZ : center (Y ⧸ center Y) = ⊥ := center_eq_bot_of_nonabelian hncY
   have h1 : Nat.card ((Y ⧸ center Y) ⧸ center (Y ⧸ center Y)) = cardS := by
     rw [Nat.card_congr ((QuotientGroup.quotientMulEquivOfEq hZ).trans
       QuotientGroup.quotientBot).toEquiv, hcardY]
@@ -69,17 +71,10 @@ theorem kNeL_of_oddCentralExt {D : Type} [Group D] {s : TauCeti.SporadicName} {c
   have h3 := Nat.card_congr e₂.toEquiv
   omega
 
-theorem nonabelian_of_isSimpleGroup_of_not_prime {G : Type} [Group G] [IsSimpleGroup G]
-    (h : ¬ (Nat.card G).Prime) : ∃ a b : G, a * b ≠ b * a := by
-  by_contra hc
-  push Not at hc
-  have : IsMulCommutative G := ⟨⟨fun a b => hc a b⟩⟩
-  exact h ((Group.is_simple_iff_prime_card).1 inferInstance)
-
 theorem card_quotient_center_of_isSimpleGroup {G : Type} [Group G] [IsSimpleGroup G]
     (h : ¬ (Nat.card G).Prime) : Nat.card (G ⧸ center G) = Nat.card G := by
   have hZ : center G = ⊥ :=
-    center_eq_bot_of_isSimpleGroup_nonabelian (nonabelian_of_isSimpleGroup_of_not_prime h)
+    center_eq_bot_of_nonabelian (exists_noncomm_of_simple_not_prime h)
   rw [Nat.card_congr ((QuotientGroup.quotientMulEquivOfEq hZ).trans
     QuotientGroup.quotientBot).toEquiv]
 

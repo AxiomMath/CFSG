@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.ExcSelectorComponents
 public import CFSG.LocalAnalysis.ComponentClassification.ExcSelectorEvenOrders
 public import CFSG.LieType.Ree.LargeReeFixedGroupOddCore
 public import CFSG.RankThree.SteinbergR3ELargeReeOrder
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public noncomputable section
 
@@ -101,65 +102,11 @@ section Tits
 variable (hK2 : Nat.card K = 2)
 include hK2
 
-theorem isSimpleGroup_commutator_reeFixed_tits :
-    IsSimpleGroup (commutator (reeFixed F4 K 0)) := by
-  set T := titsData K hK2
-  have hnt : Nontrivial (commutator (reeFixed F4 K 0)) :=
-    ⟨⟨⟨T.g₀, T.g₀_mem⟩, 1, fun h => T.g₀_ne_one (congrArg Subtype.val h)⟩⟩
-  refine ⟨fun N hN => ?_⟩
-  rcases T.eq_bot_or_eq_of_le hK2 (N.map (commutator (reeFixed F4 K 0)).subtype)
-      (Subgroup.map_subtype_le N)
-      (by
-        rintro d hd _ ⟨n, hn, rfl⟩
-        exact ⟨⟨d, hd⟩ * n * ⟨d, hd⟩⁻¹, hN.conj_mem n hn ⟨d, hd⟩, rfl⟩) with h | h
-  · left
-    rw [eq_bot_iff]
-    intro x hx
-    have : (x : reeFixed F4 K 0) ∈ N.map (commutator (reeFixed F4 K 0)).subtype := ⟨x, hx, rfl⟩
-    rw [h, Subgroup.mem_bot] at this
-    exact Subgroup.mem_bot.2 (Subtype.ext this)
-  · right
-    rw [eq_top_iff]
-    intro x _
-    have : (x : reeFixed F4 K 0) ∈ N.map (commutator (reeFixed F4 K 0)).subtype := by
-      rw [h]
-      exact x.2
-    obtain ⟨y, hy, hyx⟩ := this
-    rw [← Subtype.ext hyx]
-    exact hy
-
-theorem index_commutator_reeFixed_tits_le :
-    (commutator (reeFixed F4 K 0)).index ≤ 2 := by
-  set T := titsData K hK2
-  set D := commutator (reeFixed F4 K 0)
-  have htop := T.commutator_sup_zpowers_eq_top hK2
-  set π := QuotientGroup.mk' D
-  have hsurj : ∀ y : reeFixed F4 K 0 ⧸ D, y ∈ zpowers (π T.g₁) := by
-    intro y
-    obtain ⟨g, rfl⟩ := QuotientGroup.mk'_surjective D y
-    have hg : g ∈ D ⊔ zpowers T.g₁ := htop ▸ Subgroup.mem_top g
-    obtain ⟨d, hd, z, hz, rfl⟩ := Subgroup.mem_sup_of_normal_left.1 hg
-    obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hz
-    refine ⟨n, ?_⟩
-    have hπd : π d = 1 := (QuotientGroup.eq_one_iff d).2 hd
-    show π T.g₁ ^ n = π (d * T.g₁ ^ n)
-    rw [map_mul, hπd, one_mul, map_zpow]
-  have hsq : π T.g₁ ^ 2 = 1 := by
-    rw [← map_pow]
-    exact (QuotientGroup.eq_one_iff _).2 T.g₁_sq_mem
-  have hord : orderOf (π T.g₁) ≤ 2 := orderOf_le_of_pow_eq_one (by norm_num) hsq
-  have htop' : zpowers (π T.g₁) = ⊤ := eq_top_iff.2 fun y _ => hsurj y
-  calc D.index = Nat.card (reeFixed F4 K 0 ⧸ D) := rfl
-    _ = Nat.card (⊤ : Subgroup (reeFixed F4 K 0 ⧸ D)) := Subgroup.card_top.symm
-    _ = Nat.card (zpowers (π T.g₁)) := by rw [htop']
-    _ = orderOf (π T.g₁) := Nat.card_zpowers _
-    _ ≤ 2 := hord
-
 theorem not_smallType_of_isComponentOf_reeFixed_tits {L : Subgroup (adjointGroup F4.tag K)}
     (hL : Assembly.IsComponentOf L (reeFixed F4 K 0)) : ¬ SmallType L := by
   set D := commutator (reeFixed F4 K 0)
   set J := D.map (reeFixed F4 K 0).subtype with hJ
-  have hDs := isSimpleGroup_commutator_reeFixed_tits hK2
+  have hDs := Sporadic.Schreier.Tits.commutator_reeFixed_simple hK2
   have eJ : D ≃* J := D.equivMapOfInjective _ Subtype.val_injective
   have : IsSimpleGroup J := (MulEquiv.isSimpleGroup_congr eJ.symm).2 hDs
   have hJF : J ≤ reeFixed F4 K 0 := Subgroup.map_subtype_le D
@@ -174,10 +121,10 @@ theorem not_smallType_of_isComponentOf_reeFixed_tits {L : Subgroup (adjointGroup
       (f := (QuotientGroup.quotientMulEquivOfEq hJsub.symm).toMonoidHom)
       (QuotientGroup.quotientMulEquivOfEq hJsub.symm).surjective
   rw [eq_of_isComponentOf_of_normal_simple hJF hJn hsolv hL, ← smallType_congr eJ]
-  have hZ : center D = ⊥ := center_eq_bot_of_isSimpleGroup' (by
+  have hZ : center D = ⊥ := HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot (by
     obtain ⟨x, hx, y, hy, hxy⟩ := (titsData K hK2).nonabelian
     exact ⟨⟨x, hx⟩, ⟨y, hy⟩, fun h => hxy (congrArg Subtype.val h)⟩)
-  have hidx := index_commutator_reeFixed_tits_le hK2
+  have hidx := RankThree.PartTwo.Sec8.Item8KFacts2Proof.index_commutator_tits_le hK2
   have hcard := card_reeFixed_F4 (K := K) (m := 0) (by rw [hK2]; norm_num)
   norm_num at hcard
   have hmul := D.card_mul_index

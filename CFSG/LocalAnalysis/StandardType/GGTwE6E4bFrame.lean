@@ -31,12 +31,9 @@ public import CFSG.LocalAnalysis.SeitzReduction.E6PilotUniqueField
 public import CFSG.Monster.GMS.Fi23Gen
 public import CFSG.Monster.GMS.Fi23GenIso
 public import CFSG.Monster.GMS.Fi23GenSix
-public import CFSG.Monster.GMS.LeechCoh
 public import CFSG.Monster.GMS.LeechCohGroup
 public import CFSG.Monster.GMS.S365Center
-public import CFSG.Monster.GMS.S37
 public import CFSG.Monster.GMS.S4Assembly
-public import CFSG.Monster.GMS.S4CohB
 public import CFSG.Monster.GMS.S5Inputs
 public import CFSG.Quasithin.Vol2.GoldschmidtSec53FactsBorLie
 public import CFSG.Quasithin.Vol2.GoldschmidtSec53FactsThree
@@ -77,6 +74,9 @@ public import Certificates.Certificate3136
 public import Certificates.Certificate3137
 public import Certificates.Certificate3179
 public import Certificates.Certificate8160
+public import CFSG.LocalAnalysis.ComponentClassification.AschbacherShapeExclusionTools
+public import CFSG.Monster.GMS.S46A12
+public import CFSG.Monster.GMS.S4FamilyTwoB
 
 public noncomputable section
 
@@ -251,7 +251,7 @@ set_option maxRecDepth 1000000 in
 theorem frameFixedA2V_inv_smul_single (j : Fin Tag.E6.rank) :
     (fixedA2V⁻¹ • (Pi.single j (1 : ℤ) : Fin Tag.E6.rank → ℤ) :
       Fin Tag.E6.rank → ℤ) = frameFixedA2ActionVec j := by
-  rw [fixedA2V, ← CoxeterSystem.wordProd_reverse, CFSG.LieType.Chevalley.wordProd_smul]
+  rw [fixedA2V, ← CoxeterSystem.wordProd_reverse, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   revert j
   decide +kernel
 
@@ -383,7 +383,7 @@ theorem frameV1_inv_smul_single (i : Fin Tag.E6.rank) :
       Fin Tag.E6.rank → ℤ) = frameV1InvSingle i := by
   have h1 : frameV1⁻¹ = (coxeterSystem .E6).wordProd frameWord1.reverse := by
     rw [frameV1, CoxeterSystem.wordProd_reverse]
-  rw [h1, CFSG.LieType.Chevalley.wordProd_smul]
+  rw [h1, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   funext j
   fin_cases i <;> fin_cases j <;> decide +kernel
 
@@ -392,7 +392,7 @@ theorem frameV2_inv_smul_single (i : Fin Tag.E6.rank) :
       Fin Tag.E6.rank → ℤ) = frameV2InvSingle i := by
   have h1 : frameV2⁻¹ = (coxeterSystem .E6).wordProd frameWord2.reverse := by
     rw [frameV2, CoxeterSystem.wordProd_reverse]
-  rw [h1, CFSG.LieType.Chevalley.wordProd_smul]
+  rw [h1, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   funext j
   fin_cases i <;> fin_cases j <;> decide +kernel
 
@@ -476,7 +476,7 @@ theorem cE6_inv_smul_single (i : Fin Tag.E6.rank) :
       Fin Tag.E6.rank → ℤ) = frameCInvSingle i := by
   have h : cE6⁻¹ = (coxeterSystem .E6).wordProd wordE6C.reverse := by
     rw [cE6, CoxeterSystem.wordProd_reverse]
-  rw [h, CFSG.LieType.Chevalley.wordProd_smul]
+  rw [h, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   funext j
   fin_cases i <;> fin_cases j <;> decide +kernel
 
@@ -495,13 +495,13 @@ theorem weylTuple_cE6_eq_imp (b : Fin Tag.E6.rank → Lˣ)
   have h5 := congrFun h 5
   rw [weylTuple_cE6_apply] at h1 h2 h4 h5
   rw [show frameCInvSingle 1 = (Pi.single 4 (1:ℤ) : Fin Tag.E6.rank → ℤ) by decide,
-    rootChar_single] at h1
+    RankThree.PartOne.KE.CTTorus.rootChar_single] at h1
   rw [show frameCInvSingle 2 = (Pi.single 1 (1:ℤ) : Fin Tag.E6.rank → ℤ) by decide,
-    rootChar_single] at h2
+    RankThree.PartOne.KE.CTTorus.rootChar_single] at h2
   rw [show frameCInvSingle 4 = (Pi.single 2 (1:ℤ) : Fin Tag.E6.rank → ℤ) by decide,
-    rootChar_single] at h4
+    RankThree.PartOne.KE.CTTorus.rootChar_single] at h4
   rw [show frameCInvSingle 5 = (Pi.single 0 (1:ℤ) : Fin Tag.E6.rank → ℤ) by decide,
-    rootChar_single] at h5
+    RankThree.PartOne.KE.CTTorus.rootChar_single] at h5
   exact ⟨h5, h2, h4⟩
 
 theorem exists_fin3_eq_frameOmega_zpow (x : Lˣ) (hx : x ^ 3 = 1) :
@@ -1006,18 +1006,6 @@ theorem frameD_card : Nat.card (frameD (L := L)) = 27 := by
   rw [frameD_eq_sup_zpowers]
   simpa using h.2
 
-omit [IsAlgClosed L] [CharP L 2] in
-theorem weylTuple_mul (w : WeylGroup Tag.E6) (a b : Fin Tag.E6.rank → Lˣ) :
-    weylTuple w (a * b) = weylTuple w a * weylTuple w b := by
-  funext i
-  simp only [weylTuple, Pi.mul_apply, rootChar, mul_zpow, Finset.prod_mul_distrib]
-
-omit [IsAlgClosed L] [CharP L 2] in
-theorem weylTuple_inv (w : WeylGroup Tag.E6) (a : Fin Tag.E6.rank → Lˣ) :
-    weylTuple w a⁻¹ = (weylTuple w a)⁻¹ := by
-  funext i
-  simp only [weylTuple, Pi.inv_apply, rootChar, inv_zpow, Finset.prod_inv_distrib]
-
 theorem frameTorusTuple_pow_three_apply (e : Fin Tag.E6.rank → ℤ) :
     ∀ i, (frameTorusTuple (L := L) e) i ^ 3 = 1 := by
   intro i
@@ -1060,7 +1048,7 @@ theorem frameX_mem_frameCToralSet : frameX (L := L) ∈ frameCToralSet (L := L) 
     refine ⟨a⁻¹, ⟨?_, ?_⟩, rootDiagUnit_inv a⟩
     · intro i
       rw [Pi.inv_apply, inv_pow, ha3 i, inv_one]
-    · rw [weylTuple_inv, hafix]
+    · rw [TwE6Tori.l10mp2a_weylTuple_inv, hafix]
 
 theorem frameD_le_frameCToralSubgroup : frameD (L := L) ≤ frameCToralSubgroup (L := L) := by
   rw [frameD]

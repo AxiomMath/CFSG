@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcTwoFusionKey
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -55,14 +58,6 @@ theorem rootPairing_eq_zero_of_fixed {τ : Tag} (ω : List (Fin τ.rank)) (α : 
   simpa using this
 
 section Words
-
-theorem wordProd_smul_foldr {τ : Tag} (ω : List (Fin τ.rank)) (v : Fin τ.rank → ℤ) :
-    (coxeterSystem τ).wordProd ω • v = ω.foldr (fun i v => reflect τ i v) v := by
-  induction ω with
-  | nil => simp
-  | cons i ω ih =>
-    rw [CoxeterSystem.wordProd_cons, mul_smul, ih, simple_smul]
-    rfl
 
 theorem palindrome_mem_closure {τ : Tag} {C : Set (Fin τ.rank → ZMod 3)} (u : List (Fin τ.rank))
     (j : Fin τ.rank)
@@ -260,7 +255,7 @@ theorem card_mul_fixAllCard_lt_or_zpowers {T B₁ B₅ m : ℕ}
           rw [toAdd_pow, toAdd_ofAdd, toAdd_ofAdd, nsmul_single, h1]
           rfl
       have hg3 : g ^ 3 = 1 := by
-        rw [hg, ← map_pow, CFSG.RankThree.CentralCover.pow_eq_one_of_zmod, map_one]
+        rw [hg, ← map_pow, pow_eq_one_zmod, map_one]
       have hgA : g ∈ A := by
         rcases hyg with h | h
         · exact h ▸ hyA

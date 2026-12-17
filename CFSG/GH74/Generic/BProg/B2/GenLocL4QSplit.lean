@@ -17,8 +17,6 @@ public import CFSG.GH74.GLS.IVK.L2.Lemma13fc
 public import CFSG.GH74.GLS.IVK.L2.Lemma14f
 public import CFSG.GH74.GLS.IVK.L2.Lemma19b
 public import CFSG.GH74.GLS.IVK.Prod.Lemma31
-public import CFSG.GH74.GLS.IVK.Proofs
-public import CFSG.GH74.GLS.IVK.Statements
 public import CFSG.GH74.GLS.LU.Ident
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec4.Equiv
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
@@ -57,6 +55,9 @@ public import CFSG.Sporadic.Th.Simple
 public import CFSG.Sporadic.ThSchreier.AutCore
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ConjugatedInvertedSubgroup
 public import CFSG.Walter.W67.Section5.Lemma57
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+public import CFSG.GH74.GLS.IVK.Statements.Sec11
+public import CFSG.GH74.GLS.IVK.Statements.Sec9
 
 public section
 
@@ -75,19 +76,19 @@ theorem top_of_offblock (Γ : Subgroup (Matrix.SpecialLinearGroup (Fin 4) F))
     (e20 : ∀ t : F, tv 2 0 (by decide) t ∈ Γ) (e21 : ∀ t : F, tv 2 1 (by decide) t ∈ Γ)
     (e30 : ∀ t : F, tv 3 0 (by decide) t ∈ Γ) (e31 : ∀ t : F, tv 3 1 (by decide) t ∈ Γ) : Γ = ⊤ := by
   have e01 : ∀ t : F, tv 0 1 (by decide) t ∈ Γ := fun t => by
-    have key := comm_mem Γ (e02 t) (e21 1)
+    have key := commutator_mem_of_mem Γ (e02 t) (e21 1)
     rw [comm_tv (by decide) (by decide) (by decide), mul_one] at key
     exact key
   have e10 : ∀ t : F, tv 1 0 (by decide) t ∈ Γ := fun t => by
-    have key := comm_mem Γ (e12 t) (e20 1)
+    have key := commutator_mem_of_mem Γ (e12 t) (e20 1)
     rw [comm_tv (by decide) (by decide) (by decide), mul_one] at key
     exact key
   have e23 : ∀ t : F, tv 2 3 (by decide) t ∈ Γ := fun t => by
-    have key := comm_mem Γ (e20 t) (e03 1)
+    have key := commutator_mem_of_mem Γ (e20 t) (e03 1)
     rw [comm_tv (by decide) (by decide) (by decide), mul_one] at key
     exact key
   have e32 : ∀ t : F, tv 3 2 (by decide) t ∈ Γ := fun t => by
-    have key := comm_mem Γ (e31 t) (e12 1)
+    have key := commutator_mem_of_mem Γ (e31 t) (e12 1)
     rw [comm_tv (by decide) (by decide) (by decide), mul_one] at key
     exact key
   rw [eq_top_iff, ← CFSG.LinearGroups.special_linear_elementary_generation (K := F) (n := 4),

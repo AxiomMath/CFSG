@@ -4,6 +4,8 @@ public import CFSG.OddTranspositions.QHypTransvection
 public import CFSG.Fischer.Classification.Basic.Reduced
 public import CFSG.Fischer.Classification.Symplectic.OrthoGenSymplectic
 public import CFSG.Fischer.Classification.PartIII.Symp.Exact
+import CFSG.Mathlib.MeasureTheory.Constructions.SubmoduleQuotient
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 namespace CFSG.OddTranspositions
@@ -69,21 +71,21 @@ theorem qHyp_symp {G : Type} [Group G] {D : Set G}
     have hvw : v + w ≠ 0 := by
       intro h0
       have hwv : w = v :=
-        (CFSG.Fischer.Classification.Symplectic.zmod_two_eq_of_add_eq_zero h0).symm
+        (eq_of_add_eq_zero_V h0).symm
       exact hef (hinj (by rw [he_tv, hf_tv, hwv]))
     let T : GL (Fin (2 * m)) (ZMod 2) := sympTransvectionGL b hskew (v + w)
     have hTmem : T ∈ fischerMatrixGroup (fun A : Matrix (Fin (2 * m)) (Fin (2 * m))
         (ZMod 2) => ∀ x y, b (A *ᵥ x) (A *ᵥ y) = b x y) :=
-      sympTransvectionGL_mem_fischerMatrixGroup (v + w)
+      Fischer.Classification.sympTransvectionGL_mem_fischerMatrixGroup_aux (v + w)
     have hTfischer : T ∈ fischerTransvections (fun x y => b x y) (fun v => v ≠ 0) :=
-      sympTransvectionGL_mem_fischerTransvections hvw
+      Fischer.Classification.sympTransvectionGL_mem_fischerTransvections_aux hvw
     let g : G := φ.symm ⟨T, hTmem⟩
     have hφg : φ g = ⟨T, hTmem⟩ := φ.apply_symm_apply _
     have hgD : g ∈ D := (hφ g).2 (by simpa only [hφg] using hTfischer)
     have hg_tv : act g = tv b (v + w) := by
       funext x
       simpa only [act, tv_apply, hφg] using
-        sympTransvectionGL_mulVec (b := b) (halt := hskew) (v + w) x
+        Fischer.Classification.sympTransvectionGL_mulVec_aux (b := b) (halt := hskew) (v + w) x
     have hge : g ≠ e := by
       intro h
       have hact : tv b (v + w) = tv b v := by

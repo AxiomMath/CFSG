@@ -15,15 +15,8 @@ open scoped commutatorElement
 
 variable {f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K) [CharP K 2]
 
-theorem tfc_card_sg {M : Subgroup (GL (Fin 4) K)} (hM : M ≤ gramSU h (miyamotoJ4 K)) :
-    Nat.card (sg h M) = Nat.card M :=
-  Nat.card_congr (Subgroup.subgroupOfEquivOfLe hM).toEquiv
-
 theorem tfc_card_Psy : Nat.card (Psy h) = (2 ^ f) ^ 6 := by
-  rw [Psy, tfc_card_sg h (miyamotoUnipotent_le_SU h false false), card_miyamotoP]
-
-theorem tfc_card_A1X : Nat.card (A1X h) = (2 ^ f) ^ 4 := by
-  rw [A1X, tfc_card_sg h (miyamotoUnipotent_le_SU h true false), card_miyamotoA1]
+  rw [Psy, LL.card_sg h (miyamotoUnipotent_le_SU h false false), card_miyamotoP]
 
 theorem tfc_mem_P (a b c d : h.fixedField) : miyamotoXGL h a b c d ∈ miyamotoP h := by
   have ha : h.bar (a : K) = a := a.2
@@ -74,12 +67,6 @@ theorem tfc_card_Pfx : Nat.card (Pfx h) = (2 ^ f) ^ 4 := by
     (fun _ => tfc_mem_Pfx_iff h)
   rw [key, Nat.card_prod, Nat.card_prod, Nat.card_prod, h.card_fixedField]
   ring
-
-theorem tfc_comm_z1X {s : Xg h} (hs : s ∈ Psy h) : s * z1X h = z1X h * s := by
-  have hz : (z1X h : GL (Fin 4) K) ∈ CFSG.centerIn (miyamotoP h) := by
-    rw [centerIn_miyamotoP]
-    exact z1X_mem_ZX h
-  exact Subtype.ext (Subgroup.mem_centralizer_iff.1 hz.2 _ (Subgroup.mem_subgroupOf.1 hs))
 
 theorem tfc_comm_z2X_A1X {s : Xg h} (hs : s ∈ A1X h) : s * z2X h = z2X h * s := by
   obtain ⟨b, c, d, hb, hd, e⟩ := (mem_A1 h).1 (Subgroup.mem_subgroupOf.1 hs)

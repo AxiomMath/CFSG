@@ -352,12 +352,6 @@ theorem principal_degree_zero_gram_common_constituents_coordinates
   rw [heform j x hx, hyc₁ j, (hεj j).1]
   ring
 
-theorem principal_mem_blocksIrr (G : Type) [Group G] : (1 : G → ℂ) ∈ BlocksIrr G := by
-  rw [blocksIrr_eq_irreducible_characters]
-  exact ⟨principalFiniteComplexRepresentation G,
-    principalFiniteComplexRepresentation_isIrreducible G,
-    principalFiniteComplexRepresentation_character G⟩
-
 theorem blocksIrr_degree_eq_natCast {G : Type} [Group G] (χ : BlocksIrr G) :
     ∃ d : ℕ, 0 < d ∧ (χ : G → ℂ) 1 = d := by
   obtain ⟨ρ, hρ, hρχ⟩ :=
@@ -395,7 +389,7 @@ theorem blocksVChar_principal_degree_zero_gram_common_constituents
   classical
   obtain ⟨nΘ, hnΘ, -⟩ := blocksVChar_exists_unique_expansion hΘ
   choose nE hnE _ using fun j => blocksVChar_exists_unique_expansion (hE j)
-  let p : BlocksIrr G := ⟨1, principal_mem_blocksIrr G⟩
+  let p : BlocksIrr G := ⟨1, DirectProduct.one_mem_blocksIrr G⟩
   choose d hdpos hdval using fun χ : BlocksIrr G => blocksIrr_degree_eq_natCast χ
   let S : Finset (BlocksIrr G) :=
     insert p (nΘ.support ∪ Finset.univ.biUnion fun j => (nE j).support)
@@ -473,15 +467,15 @@ theorem blocksVChar_principal_degree_zero_gram_common_constituents
     intro a x b
     rw [Finsupp.single_apply]
     by_cases h : x = a
-    · rw [ite_eq_left h.symm, ite_eq_left h, mul_one]
-    · rw [ite_eq_right (Ne.symm h), ite_eq_right h, mul_zero]
+    · rw [ite_eq_left h, ite_eq_left h, mul_one]
+    · rw [ite_eq_right h, ite_eq_right h, mul_zero]
   have hnotS : ∀ x, x ∉ S → x ≠ p ∧ x ≠ c₁ ∧ x ≠ c₂ ∧ x ≠ c₃ := fun x hx =>
     ⟨fun h => hx (h ▸ hpS), fun h => hx (h ▸ hc₁S), fun h => hx (h ▸ hc₂S),
       fun h => hx (h ▸ hc₃S)⟩
   have hnΘform : nΘ = Finsupp.single p 1 + Finsupp.single c₁ δ₁ + Finsupp.single c₂ δ₂ +
       Finsupp.single c₃ δ₃ := by
     ext x
-    simp only [Finsupp.add_apply, hsingle]
+    simp only [add_apply, hsingle]
     by_cases hx : x ∈ S
     · rw [hθform x hx]
       ring
@@ -493,7 +487,7 @@ theorem blocksVChar_principal_degree_zero_gram_common_constituents
       Finsupp.single (s j) ε := by
     intro j
     ext x
-    simp only [Finsupp.add_apply, hsingle]
+    simp only [add_apply, hsingle]
     by_cases hx : x ∈ S
     · rw [heform j x hx]
       ring

@@ -34,7 +34,7 @@ private theorem s16t3_alt_factorial_valuations {n N : ℕ} (hn5 : 5 ≤ n) (hn :
 theorem s16t3_val_card_alt {X : Type} [Group X] [Finite X] (hq : CFSG.Open.IsQuasisimple X)
     {n : ℕ} (hX : UC22.IsAlt X n) (hn : n < 12) :
     (∀ p : ℕ, p.Prime → 5 ≤ p → ¬ p ^ 3 ∣ Nat.card X) ∧ ¬ 7 ^ 2 ∣ Nat.card X := by
-  have hn5 : 5 ≤ n := s16k_five_le_of_isAlt hq hX
+  have hn5 : 5 ≤ n := s16h_five_le_of_isAlt hq hX
   have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.mpr (by omega)
   obtain ⟨e⟩ := hX
   have hcard : Nat.card X = n.factorial / 2 := by

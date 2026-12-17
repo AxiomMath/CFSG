@@ -18,6 +18,10 @@ public import CFSG.LocalAnalysis.StandardType.GGKGPosTagWeyl
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveKGPosBridge
 public import CFSG.LocalAnalysis.StandardType.GGSimplyLacedWeyl
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveL1CitedDefs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic
 
 public section
 
@@ -60,7 +64,7 @@ theorem centralizer_le_normalizer_J (ha₀ : GGLNoncyclicInput)
   have hDJ : LargeEvenStdSubPre p B x L D J := hcfg.1.1.2.2.1
   rw [hDJ.2.2.2.2.1]
   exact le_normalizer_of_map_conj_le fun g hg =>
-    map_conj_largeEvenLayer_le (mem_normalizer_inf_centralizer
+    map_conj_largeEvenLayer_le (l94_normalizes_inf
       (centralizer_le_normalizer_L ha₀ hcfg hg) hg)
 
 theorem centralizer_le_normalizer_nbr (ha₀ : GGLNoncyclicInput) (hL : GGLBalanceInput)
@@ -200,7 +204,7 @@ theorem card_centralizer_inf_map_conj {X H : Subgroup G} {g : G} (hg : g ∈ X) 
     Nat.card ↥(Subgroup.centralizer (X : Set G) ⊓
         Subgroup.centralizer ((H.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G)) =
       Nat.card ↥(Subgroup.centralizer (X : Set G) ⊓ Subgroup.centralizer (H : Set G)) := by
-  have hX : X.map (MulAut.conj g).toMonoidHom = X := map_conj_eq_of_mem hg
+  have hX : X.map (MulAut.conj g).toMonoidHom = X := ggRCS_map_conj_eq_of_mem hg
   have h1 : Subgroup.centralizer (X : Set G) ⊓
       Subgroup.centralizer ((H.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G) =
       (Subgroup.centralizer (X : Set G) ⊓ Subgroup.centralizer (H : Set G)).map
@@ -249,11 +253,6 @@ theorem commutator_eq_bot_of_perfect {J R : Subgroup G} (hJ : ⁅J, J⁆ = J)
   have h2 : ⁅⁅J, R⁆, J⁆ = ⊥ := by rw [Subgroup.commutator_comm J R]; exact h
   have := Subgroup.commutator_commutator_eq_bot_of_rotate (H₁ := J) (H₂ := J) (H₃ := R) h2 h
   rwa [hJ] at this
-
-omit [Finite G] in
-theorem commutator_self_of_isComponentOf {H K : Subgroup G} (hK : CFSG.Assembly.IsComponentOf K H) :
-    ⁅K, K⁆ = K := by
-  rw [← Subgroup.map_subtype_commutator, hK.2.2.1, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
 
 omit [Finite G] in
 theorem le_centralizer_of_commute {X T : Subgroup G} (hX : ⁅X, X⁆ = X)
@@ -593,7 +592,7 @@ theorem exists_commutator_ne_bot (hcfg : GGSecFiveRouteCfg p B Bs x L D J 𝒦)
   have hJq : CFSG.Assembly.IsQuasisimple J := hDJ.2.2.2.2.2.1.2.2
   set N : Subgroup G := Subgroup.normalizer (T : Set G) with hN
   set Q : Subgroup G := pCoreOf 2 N with hQ
-  have hQ2 : IsPGroup 2 ↥Q := ggIsPGroup_pCoreOf 2 N
+  have hQ2 : IsPGroup 2 ↥Q := RankThreeEvenClassification.Helpers.pCoreOf_isPGroup 2 N
   have hTN : IsTwoLocal N := ⟨T, hT1, hT2, rfl⟩
   have hCN : Subgroup.centralizer (T : Set G) ≤ N := Subgroup.centralizer_le_normalizer _
   have hJC : J ≤ Subgroup.centralizer (T : Set G) := by
@@ -635,7 +634,7 @@ theorem commutator_eq_bot_of_component {T K : Subgroup G} {d : G}
     ⁅J, pCoreOf 2 (Subgroup.normalizer (T : Set G)) ⊓ Subgroup.centralizer ({d} : Set G)⁆ = ⊥ := by
   have hR2 : IsPGroup 2 ↥(pCoreOf 2 (Subgroup.normalizer (T : Set G)) ⊓
       Subgroup.centralizer ({d} : Set G)) :=
-    (ggIsPGroup_pCoreOf 2 (Subgroup.normalizer (T : Set G))).to_le inf_le_left
+    (RankThreeEvenClassification.Helpers.pCoreOf_isPGroup 2 (Subgroup.normalizer (T : Set G))).to_le inf_le_left
   have hKN : K ≤ Subgroup.normalizer
       ((pCoreOf 2 (Subgroup.normalizer (T : Set G)) ⊓ Subgroup.centralizer ({d} : Set G) :
         Subgroup G) : Set G) := by
@@ -677,7 +676,7 @@ theorem comm_le_pPrimeCoreOf_of_cover {p : ℕ} [Fact p.Prime] {Y X J V : Subgro
     hVq
   rw [← Subgroup.map_commutator, ← ggSubgroupOf_commutator hJY hVY] at hc
   exact ggLe_pPrimeCoreOf_of_map_eq_bot p (Subgroup.commutator_le.mpr fun a ha b hb =>
-    commutatorElement_mem_of_mem (hJY ha) (hVY hb)) hc
+    comm_mem_T (hJY ha) (hVY hb)) hc
 
 theorem commutator_eq_bot_of_cover (_ha₀ : GGLNoncyclicInput) (hL : GGLBalanceInput)
     (hcfg : GGSecFiveRouteCfg p B Bs x L D J 𝒦) (hpJ : p ∣ Nat.card J) {d : G}
@@ -698,7 +697,7 @@ theorem commutator_eq_bot_of_cover (_ha₀ : GGLNoncyclicInput) (hL : GGLBalance
   set N : Subgroup G := Subgroup.normalizer (T : Set G) with hN
   set Q : Subgroup G := pCoreOf 2 N with hQ
   set R : Subgroup G := Q ⊓ Y with hR
-  have hQ2 : IsPGroup 2 ↥Q := ggIsPGroup_pCoreOf 2 N
+  have hQ2 : IsPGroup 2 ↥Q := RankThreeEvenClassification.Helpers.pCoreOf_isPGroup 2 N
   have hR2 : IsPGroup 2 ↥R := hQ2.to_le inf_le_left
   have hCN : Subgroup.centralizer (T : Set G) ≤ N := Subgroup.centralizer_le_normalizer _
   have hJC : J ≤ Subgroup.centralizer (T : Set G) := by

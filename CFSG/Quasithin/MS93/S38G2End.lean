@@ -1,6 +1,12 @@
 module
 
 public import CFSG.Quasithin.MS93.S38G2Rigid
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -107,7 +113,7 @@ theorem false_of_isCritical {α α' : Vtx X} (hc : IsCritical X α α') : False 
     rw [this, mul_inv_cancel_right]
   set Zc := V ⊓ Subgroup.centralizer (V : Set X.Universal) with hZcdef
   have hZcn : G₀ ≤ Subgroup.normalizer (Zc : Set X.Universal) :=
-    le_normalizer_inf' hVs (le_normalizer_centralizer' hVs)
+    le_normalizer_inf_of_le hVs (le_normalizer_centralizer_of hVs)
   have hcommZc : ∀ a ∈ V, ∀ b ∈ V, ⁅a, b⁆ ∈ Zc := by
     intro a ha b hb
     refine Subgroup.mem_inf.mpr ⟨?_, ?_⟩
@@ -131,7 +137,7 @@ theorem false_of_isCritical {α α' : Vtx X} (hc : IsCritical X α α') : False 
   have hVQZ : ∀ v ∈ V, ∀ q ∈ Q, ⁅v, q⁆ ∈ Zc := by
     intro v hv q hq
     have hm := Subgroup.commutator_mem_commutator hv hq
-    refine Subgroup.mem_inf.mpr ⟨commutator_le_self_of ((qv_le_stab X α).trans hVs) hm, ?_⟩
+    refine Subgroup.mem_inf.mpr ⟨comm_le_of_le_normalizer ((qv_le_stab X α).trans hVs) hm, ?_⟩
     rw [Subgroup.mem_centralizer_iff]
     intro w hw
     have := Subgroup.commutator_mem_commutator hm hw
@@ -139,7 +145,7 @@ theorem false_of_isCritical {α α' : Vtx X} (hc : IsCritical X α α') : False 
     exact this.symm
   set Bs := cRel L Zc ⊓ V with hBsdef
   have hBn : G₀ ≤ Subgroup.normalizer (Bs : Set X.Universal) :=
-    le_normalizer_inf' (le_normalizer_cRel hLn hZcn) hVs
+    le_normalizer_inf_of_le (le_normalizer_cRel hLn hZcn) hVs
   have hZcB : Zc ≤ Bs := by
     intro z hz
     refine ⟨⟨hZcn (hVG hz.1), fun l hl => ?_⟩, hz.1⟩
@@ -284,9 +290,9 @@ theorem false_of_isCritical {α α' : Vtx X} (hc : IsCritical X α α') : False 
   obtain ⟨hirr, y₀, hy₀, hidx⟩ :=
     hG.nat α hc.1 (↥V ⧸ Bs.subgroupOf V) hsqY hcardY ρ hρQ hρL
   set Vo := ⁅V, L⁆ with hVodef
-  have hVoV : Vo ≤ V := commutator_le_self_of (hLG.trans hVs)
+  have hVoV : Vo ≤ V := comm_le_of_le_normalizer (hLG.trans hVs)
   have hVon : G₀ ≤ Subgroup.normalizer (Vo : Set X.Universal) :=
-    S38E.le_normalizer_commutator' hVs hLn
+    LocalAnalysis.GLTheoremB.Prop95Iv.I2810.BlocksAux.le_normalizer_commutator hVs hLn
   have hVoconj : ∀ g ∈ G₀, ∀ v ∈ Vo, g * v * g⁻¹ ∈ Vo := fun g hg v hv =>
     (Subgroup.mem_normalizer_iff.mp (hVon hg) v).mp hv
   have hVoB : Vo ≤ Subgroup.centralizer (Bs : Set X.Universal) := by
@@ -406,7 +412,7 @@ theorem false_of_isCritical {α α' : Vtx X} (hc : IsCritical X α α') : False 
     exact (Subgroup.mem_centralizer_iff.mp (hle (hVVoB hw)) x (Set.mem_singleton x)).symm
   obtain ⟨w₀, rfl⟩ := QuotientGroup.mk_surjective y₀
   have hVoBn : Vo ≤ Subgroup.normalizer (Bs : Set X.Universal) := (hVoV.trans hVG).trans hBn
-  obtain ⟨x₀, hx₀, b₀, hb₀, hxb⟩ := exists_mul_of_mem_sup hVoBn (hVVoB w₀.2)
+  obtain ⟨x₀, hx₀, b₀, hb₀, hxb⟩ := gmh_exists_mul_of_mem_sup hVoBn (hVVoB w₀.2)
   have hx₀V : x₀ ∈ V := hVoV hx₀
   have hy₀eq : (QuotientGroup.mk w₀ : ↥V ⧸ Bs.subgroupOf V) = QuotientGroup.mk ⟨x₀, hx₀V⟩ := by
     rw [QuotientGroup.eq, Subgroup.mem_subgroupOf]
@@ -598,8 +604,8 @@ theorem false_of_isCritical {α α' : Vtx X} (hc : IsCritical X α α') : False 
     have hKn : G₀ ≤ Subgroup.normalizer ((Vo ⊔ Vβ : Subgroup X.Universal) :
         Set X.Universal) := by
       rw [hG₀def, hG.lt_sup α β hc.1 hαβ]
-      refine sup_le ?_ (le_normalizer_sup (hTs.trans hVon) hTVβ)
-      exact le_normalizer_of_conj fun l hl x hx => conj_mem_of_commutator_mem hx
+      refine sup_le ?_ (A1a.le_normalizer_sup (hTs.trans hVon) hTVβ)
+      exact le_normalizer_of_forall_conj fun l hl x hx => conj_mem_of_commutator_mem'' hx
         (Subgroup.mem_sup_left (Subgroup.commutator_mem_commutator
           (sup_le hVoV hVβV hx) hl))
     exact S38E.vv_le_of_vi_le X hαβ hKn le_sup_right
@@ -613,7 +619,7 @@ theorem false_of_isCritical {α α' : Vtx X} (hc : IsCritical X α α') : False 
   have hRle : ⁅ZM X δ, ZM X μ⁆ ≤ S₀ := by
     rw [Subgroup.commutator_le]
     intro z hz z' hz'
-    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup hVoVβn (hVoVβ (hZδ hz))
+    obtain ⟨a, ha, b, hb, rfl⟩ := gmh_exists_mul_of_mem_sup hVoVβn (hVoVβ (hZδ hz))
     rw [commutatorElement_mul_left_of (hcen b (hVβV hb) z' (hVβV (hZμ hz')) a
       (hVG (hVoV ha)))]
     have : ⁅b, z'⁆ = 1 := by

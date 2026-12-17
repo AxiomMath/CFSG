@@ -2,7 +2,6 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TC3HCheck
 import Certificates.Kernel.Sporadic.OddCore.Outer26100F
-import Certificates.Certificate2233
 import Certificates.Certificate2234
 import Certificates.Certificate24600
 import Certificates.Certificate24601

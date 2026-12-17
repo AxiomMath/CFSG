@@ -3,6 +3,8 @@ module
 public import CFSG.LargeExtraspecial.S4CEOmegaFlag
 public import CFSG.LargeExtraspecial.S4CEOmegaFrame
 public import CFSG.LargeExtraspecial.S4CEOmegaModel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
 
 public section
 
@@ -13,21 +15,6 @@ namespace CFSG.LargeExtraspecial.S4
 
 open Subgroup Module QuadraticMap CFSG.ClassicalGroups.Orthogonal
   CFSG.RankThree.OrthogonalInvolutions
-
-theorem card_map_of_inf_ker_eq_bot {G H : Type*} [Group G] [Group H] (f : G →* H)
-    {U : Subgroup G} (hU : U ⊓ f.ker = ⊥) : Nat.card (U.map f) = Nat.card U := by
-  have hinj : Function.Injective (f.comp U.subtype) := by
-    intro x y hxy
-    have hmem : (x : G) * (y : G)⁻¹ ∈ U ⊓ f.ker := by
-      refine mem_inf.mpr ⟨mul_mem x.2 (inv_mem y.2), ?_⟩
-      rw [MonoidHom.mem_ker, map_mul, map_inv]
-      exact mul_inv_eq_one.mpr hxy
-    rw [hU, mem_bot, mul_inv_eq_one] at hmem
-    exact Subtype.ext hmem
-  have hr : U.map f = (f.comp U.subtype).range := by
-    rw [MonoidHom.range_comp, Subgroup.range_subtype]
-  rw [hr]
-  exact (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm
 
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] {Q : QuadraticForm (ZMod 2) V}
 
@@ -47,7 +34,7 @@ theorem pointRadical_le_map_conj [FiniteDimensional (ZMod 2) V]
   have hmb0 : m b ≠ 0 := fun h0 => hb0 (m.map_eq_zero_iff.mp h0)
   have hmb : Q (m b) = 0 := by rw [map_of_mem hm, hb]
   have h1 := conj_mem_pointRadical_of_mem hQ (inv_mem hm) hmb0 hmb hx
-  rw [inv_apply_self', inv_inv] at h1
+  rw [inv_mul_apply, inv_inv] at h1
   exact ⟨m⁻¹ * x * m, h1, by simp [mul_assoc]⟩
 
 @[expose] noncomputable def flagLift {K : Type*} [Group K] (π : K →* (V ≃ₗ[ZMod 2] V))
@@ -95,7 +82,7 @@ theorem flagLift_inf_ker (i : ℕ) : flagLift π E a F.P i ⊓ π.ker = ⊥ := b
   rw [h.Ept_inf_ker (h.exists_apply_eq_frame hQ h5 F i)]
 
 theorem card_flagLift (i : ℕ) : Nat.card (flagLift π E a F.P i) = Nat.card (flagRoot F.P i) := by
-  rw [← h.map_flagLift hQ h5 F i, card_map_of_inf_ker_eq_bot π (h.flagLift_inf_ker hQ h5 F i)]
+  rw [← h.map_flagLift hQ h5 F i, LocalAnalysis.UniquenessCase.PartTwo.card_map_eq_of_inf_ker_eq_bot π (h.flagLift_inf_ker hQ h5 F i)]
 
 theorem flagLift_le_normalizer {i j : ℕ} (hij : i < j) (hj : j < r) :
     flagLift π E a F.P j ≤ normalizer (flagLift π E a F.P i : Set K) := by
@@ -125,7 +112,7 @@ theorem exists_sylow_lift [Finite K] (hdim : finrank (ZMod 2) V = 2 * (r + 1)) :
     rw [hmap]
     exact card_iSup_flagRoot F.orth hdim
   have hU : U ⊓ π.ker = ⊥ := inf_ker_eq_bot_of_card_le π (hle.trans hcardmap.ge)
-  exact ⟨U, hU, by rw [← card_map_of_inf_ker_eq_bot π hU, hcardmap]⟩
+  exact ⟨U, hU, by rw [← LocalAnalysis.UniquenessCase.PartTwo.card_map_eq_of_inf_ker_eq_bot π hU, hcardmap]⟩
 
 end Lift
 

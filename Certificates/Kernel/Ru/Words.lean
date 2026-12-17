@@ -4,6 +4,7 @@ public import Certificates.Kernel.He.Words
 public import CFSG.Certificates.Kernel.Ru.Bound.RelsTC
 public import CFSG.Certificates.Kernel.Common.LceSRange
 import Mathlib.Tactic.IntervalCases
+import CFSG.Certificates.Kernel.LceSP.Base
 
 public section
 
@@ -54,16 +55,13 @@ theorem rel_ok (r : ℕ) :
     (andB (Nat.blt (wLet W i) (nat_lit 4))
       (Nat.beq (wLet W' i) (Nat.add (wLet W i) (Nat.land (wLet W i) (nat_lit 2)))))) n
 
-theorem andB_true_iff (a b : Bool) : andB a b = true ↔ a = true ∧ b = true := by
-  cases a <;> cases b <;> simp [andB]
-
 theorem qlet_sound {W' W : Nat} : ∀ {n}, qlet W' W n = true → ∀ i < n,
     wLet W i < 4 ∧ wLet W' i = wLet W i + (wLet W i &&& 2)
   | 0, _, i, hi => absurd hi (Nat.not_lt_zero i)
   | n + 1, h, i, hi => by
     have h' : andB (qlet W' W n) (andB (Nat.blt (wLet W n) 4)
         (Nat.beq (wLet W' n) (Nat.add (wLet W n) (Nat.land (wLet W n) 2)))) = true := h
-    rw [andB_true_iff, andB_true_iff, Nat.blt_eq, Nat.beq_eq] at h'
+    rw [Co1D.andB_iff, Co1D.andB_iff, Nat.blt_eq, Nat.beq_eq] at h'
     rcases Nat.lt_or_ge i n with hin | hin
     · exact qlet_sound h'.1 i hin
     · have : i = n := by omega
@@ -77,7 +75,7 @@ theorem rec_andB_sound (f : Nat → Bool) : ∀ {n},
   | n + 1, hr, h, hh => by
     have hr' : andB (f n) (Nat.rec (motive := fun _ => Bool) true (fun h ih => andB (f h) ih) n) =
       true := hr
-    rw [andB_true_iff] at hr'
+    rw [Co1D.andB_iff] at hr'
     rcases Nat.lt_or_ge h n with hn | hn
     · exact rec_andB_sound f hr'.2 h hn
     · have : h = n := by omega
@@ -110,7 +108,7 @@ theorem wtPer0_sound {WT : Nat → Nat} {m P : Nat} (h : LceSR.wtPer0 WT m P = t
   cases hb : Nat.beq (WT k) 0
   · rw [hb] at h4
     have h5 : andB (Nat.blt (Nat.mod k P) m) (Nat.beq (WT k) (WT (Nat.mod k P))) = true := h4
-    rw [andB_true_iff, Nat.blt_eq, Nat.beq_eq] at h5
+    rw [Co1D.andB_iff, Nat.blt_eq, Nat.beq_eq] at h5
     exact Or.inr ⟨k % P, h5.1, h5.2⟩
   · exact Or.inl (Nat.eq_of_beq_eq_true hb)
 
@@ -121,18 +119,6 @@ theorem bval_congr {G : Type*} [Group G] (g h : ℕ → G) {W V n : ℕ}
   apply List.map_congr_left
   intro i hi
   exact e i (List.mem_range.mp hi)
-
-theorem card_le_step' {G : Type*} [Group G] {H K : Subgroup G} {N M : ℕ}
-    (h : H.relIndex K ≠ 0 ∧ H.relIndex K ≤ N) (hH : Nat.card H ≠ 0 ∧ Nat.card H ≤ M) :
-    Nat.card K ≠ 0 ∧ Nat.card K ≤ N * M := by
-  have hfin : Finite H := Nat.finite_of_card_ne_zero hH.1
-  have hle : Nat.card (H ⊓ K : Subgroup G) ≤ Nat.card H := Subgroup.card_le_of_le inf_le_left
-  have h0 : Nat.card (H ⊓ K : Subgroup G) ≠ 0 := by
-    have : Finite (H ⊓ K : Subgroup G) := Finite.of_injective _
-      (Subgroup.inclusion_injective (inf_le_left : H ⊓ K ≤ H))
-    exact Nat.card_pos.ne'
-  rw [← Subgroup.inf_relIndex_right] at h
-  exact KB.card_le_step ⟨inf_le_right, h⟩ ⟨h0, hle.trans hH.2⟩
 
 theorem card_klein_le {G : Type*} [Group G] {x y : G} (hx : x * x = 1) (hy : y * y = 1)
     (hxy : x * y * (x * y) = 1) :

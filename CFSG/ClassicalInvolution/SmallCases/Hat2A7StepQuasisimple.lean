@@ -127,10 +127,10 @@ theorem IsClassical2A7.map_centerQuotient (hO : classicalInvolutionOddCore Y = �
       have h1 := h.subnormal
       rwa [top_inf_eq] at h1
     have hsub : IsSubnormal L Ct :=
-      isSubnormal_trans hsub0
+      IsSubnormal.trans hsub0
         (IsSubnormal.step hCC (centralizer_subgroupOf_normal_comap_center z)
           (IsSubnormal.refl Ct))
-    have := CFSG.ComponentClassification.Components.chain_map π hsub
+    have := LocalAnalysis.GLTheoremA.I142N.isSubnormal_map π hsub
     rw [top_inf_eq]
     rwa [hCt, Subgroup.map_comap_eq_self_of_surjective (QuotientGroup.mk'_surjective _)]
       at this

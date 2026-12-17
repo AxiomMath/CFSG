@@ -106,7 +106,7 @@ theorem spModel165At_holds : SpModel165At := by
   classical
   have : Fact p.Prime := ⟨hp⟩
   have hdimV : Module.finrank F (Fin ℓ ⊕ Fin ℓ → F) = 2 * ℓ :=
-    CFSG.ClassicalGroups.Symplectic.finrank_spSpace
+    OrthogonalSplit.finrank_split
   have hn1 : 1 ≤ n := by
     rcases Nat.eq_zero_or_pos n with h0 | h0
     · exfalso

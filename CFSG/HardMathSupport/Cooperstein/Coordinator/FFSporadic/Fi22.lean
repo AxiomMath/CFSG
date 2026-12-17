@@ -4,11 +4,13 @@ public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic.Split
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic.RouteBGlue
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.CarrierFactsProof
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Proving.BigPrimes
-public import Certificates.Certificate129040
 public import CFSG.HardMathSupport.Meierfrankenfeld.FFToolkit.OffenderBound
 public import CFSG.LocalAnalysis.EvenSporadicStandard.CentralTwoFischer
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.Fi22DoubleCover
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.Fi22TripleCover
+import CFSG.Mathlib.Algebra.Ring.Parity
+import Certificates.Kernel.SlpRelC.Fi22Glue
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -37,11 +39,6 @@ theorem noIrrFFOffenderCenterThree_transfer {Y Y' : Type} [Group Y] [Group Y']
   intro W _ _ hW L E hq hirr ⟨e⟩ hZ hE hEne hEel hquad
   obtain ⟨f⟩ := f
   exact h W hW L E hq hirr ⟨e.trans f.symm⟩ hZ hE hEne hEel hquad
-
-theorem fi22_heisCfg :
-    ∃ (x y : Fin 3 → NativeSporadic.Fi22) (z : NativeSporadic.Fi22),
-      HeisCfg 3 3 x y z ∧ ∀ i, y i ^ 3 = 1 :=
-  Certificates.certificate129040
 
 theorem fi22_index_inner :
     (inner NativeSporadic.Fi22).index = 2 := by
@@ -72,30 +69,13 @@ theorem fi22_center_dvd
   have h := CFSG.GH74.Generic.card_center_dvd_hopfMultiplier hq (e.trans fi22CarrierEquiv)
   rwa [fi22_hopf_card] at h
 
-private theorem orderOf_two_zmod_three : orderOf (2 : ZMod 3) = 2 := by
-  rw [orderOf_eq_iff (by norm_num)]
-  refine ⟨by decide, fun m hm hm0 => ?_⟩
-  interval_cases m
-  decide
-
-theorem eq_one_or_three_of_odd_dvd_six {n : ℕ} (hodd : Odd n) (hn : n ∣ 6) : n = 1 ∨ n = 3 := by
-  have : n ∈ Nat.divisors 6 := by simp [hn]
-  have h6 : Nat.divisors 6 = {1, 2, 3, 6} := by decide
-  rw [h6] at this
-  simp only [Finset.mem_insert, Finset.mem_singleton] at this
-  rcases this with rfl | rfl | rfl | rfl
-  · exact Or.inl rfl
-  · exact absurd hodd (by decide)
-  · exact Or.inr rfl
-  · exact absurd hodd (by decide)
-
 theorem noIrrFFOffender_Fi22_native_of_three
     (h3 : NoIrrFFOffenderCenterThree NativeSporadic.Fi22) :
     NoIrrFFOffender NativeSporadic.Fi22 := by
   intro W _ _ hW L E hq hirr ⟨e⟩ hEN hE hel hquad
   rcases eq_one_or_three_of_odd_dvd_six (odd_card_center_of_isIrrOn hW hirr)
     (fi22_center_dvd ↥L hq ⟨e⟩) with h1 | hZ3
-  · obtain ⟨x, y, z, h, hy⟩ := fi22_heisCfg
+  · obtain ⟨x, y, z, h, hy⟩ := CertificateChecks.KernelSlpRel.fi22_heisCfg_exists
     refine exclusion_of_heisCfg_of_outer hW hq hirr hEN hE hel e
       (fun B _ _ => card_le_two_mul_inf_inner_of_index fi22_index_inner B)
       (by norm_num) (by rw [h1]; norm_num) h hy ?_

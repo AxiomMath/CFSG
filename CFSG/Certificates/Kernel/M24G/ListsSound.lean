@@ -3,6 +3,8 @@ module
 public import Certificates.Data.Kernel.M24G.Lists
 public import Certificates.Data.CFSGNative.AS91.M24Geom
 public import Mathlib.Data.List.Sort
+import CFSG.Init.Data.List.Basic
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -21,10 +23,6 @@ theorem sortN_eq : ∀ l : List Nat, sortN l = l.insertionSort (· ≤ ·)
 theorem sortL_eq_sortN (l : List Nat) : Native.sortL l = sortN l := by
   rw [sortN_eq]
   exact List.mergeSort_eq_insertionSort (r := (· ≤ ·)) l
-
-theorem toArray_getElem!_eq_getD {α : Type} [Inhabited α] (L : List α) (i : Nat) :
-    L.toArray[i]! = L.getD i default := by
-  rw [List.getElem!_toArray, List.getElem!_eq_getElem?_getD, List.getD_eq_getElem?_getD]
 
 theorem allIdx_iff {α : Type} [Inhabited α] (g : Nat → α → Bool) :
     ∀ (L : List α) (i : Nat), allIdx g L i = true ↔ ∀ p < L.length, g (i + p) (L.getD p default) = true
@@ -48,14 +46,10 @@ theorem allIdx_iff {α : Type} [Inhabited α] (g : Nat → α → Bool) :
       rw [e]
       exact this
 
-theorem range_all_iff (n : Nat) (f : Nat → Bool) :
-    (List.range n).all f = true ↔ ∀ p < n, f p = true := by
-  simp [List.all_eq_true, List.mem_range]
-
 theorem range_all_eq_allIdx {α : Type} [Inhabited α] (L : List α) (g : Nat → α → Bool) :
     (List.range L.length).all (fun p => g p L.toArray[p]!) = allIdx g L 0 := by
   rw [Bool.eq_iff_iff, range_all_iff, allIdx_iff]
-  simp only [toArray_getElem!_eq_getD, Nat.zero_add]
+  simp only [toArray_get!, Nat.zero_add]
 
 theorem ascL_pairwise : ∀ l : List Nat, ascL l = true → l.Pairwise (· < ·)
   | [], _ => List.Pairwise.nil

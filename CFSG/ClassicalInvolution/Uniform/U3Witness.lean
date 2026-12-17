@@ -118,3 +118,28 @@ theorem not_aEmpty_of_centralizer_witnessU (hΩ : HypOmegaModU (.sl2 p f) Ω)
 end AEmpty
 
 end CFSG.ClassicalInvolution.Uniform
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.Q3T7E9
+open CFSG.ClassicalInvolution.Generic
+open CFSG.ClassicalInvolution.Uniform
+open scoped commutatorElement
+set_option linter.unusedSectionVars false
+variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
+
+public theorem commutes_of_twin3 (hΩ : HypOmegaModU (.sl2 3 1) Ω) (hex : ExactMembers Ω)
+    {K J : Subgroup G} (hK : K ∈ Ω) (hJ : J ∈ Ω) (hKJ : K ≠ J) {z : G}
+    (hzK : IsUniqueInvolution K z) (hzJ : IsUniqueInvolution J z) : Commutes K J := by
+  have hz2 : orderOf z = 2 := orderOf_eq_prime (by rw [pow_two]; exact hzK.sq) hzK.ne_one
+  have hdvd : 2 ∣ Nat.card ↥(K ⊓ J) := by
+    have := Subgroup.orderOf_dvd_natCard (K ⊓ J) (x := z) ⟨hzK.mem, hzJ.mem⟩
+    rwa [hz2] at this
+  have hN : Nat.card ↥(K ⊓ J) ≠ 0 := Nat.card_pos.ne'
+  have h1 : 1 ≤ padicValNat 2 (Nat.card ↥(K ⊓ J)) := by
+    rw [Nat.padicValNat_def]
+    exact one_le_multiplicity_of_dvd hN hdvd
+  obtain ⟨h2, h3⟩ := hΩ.omega4_commutes hex hK hJ hKJ
+  exact h3 (le_antisymm h2 h1)
+
+end CFSG.ClassicalInvolution.Q3.Q3T7E9

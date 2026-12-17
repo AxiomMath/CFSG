@@ -22,7 +22,7 @@ theorem sortDK_inj {P S : ℕ → ℕ} {N : ℕ} (h : sortDK P S N = true) :
   have h' : ∀ k < N, S k < N ∧ (k + 1 = N ∨ P (S k) < P (S (k + 1))) := by
     intro k hk
     have := h k hk
-    rw [MatL.bAnd_eq, Bool.and_eq_true, Nat.blt_eq] at this
+    rw [C690.gcBA, Bool.and_eq_true, Nat.blt_eq] at this
     refine ⟨this.1, ?_⟩
     by_cases hk1 : k + 1 = N
     · exact Or.inl hk1
@@ -61,12 +61,6 @@ theorem sortDK_inj {P S : ℕ → ℕ} {N : ℕ} (h : sortDK P S N = true) :
   · have := hst _ _ hab b'.2; rw [ea, eb] at this; omega
   · rw [← ea, ← eb, hab]
   · have := hst _ _ hab a'.2; rw [ea, eb] at this; omega
-
-theorem isInvA_PP {p : ℕ} (hp : PP n w p) : isInvA n (unpack n w p) (invCand n (unpack n w p)) = true := by
-  apply CFSG.KC.Co2Mem.isInvA_invCand (fun i hi => unpack_lt hp hi)
-  intro i j hi hj e
-  rw [unpack_getElem!, ite_eq_left hi, unpack_getElem!, ite_eq_left hj] at e
-  exact hp.2.2 i hi j hj e
 
 theorem PP_of_permOKq {p q : ℕ} (hsz : szOK n w = true)
     (h : permOK n w (mask w) (n * w) p q = true) : PP n w p := by
@@ -170,19 +164,19 @@ theorem checkEA16_of_K {PA PB PU : ℕ} {ws : List (List ℕ)} (hsz : szOK n w =
   unfold checkEA16 checkD8 chainFreeCheck
   simp only [hG, hE]
   simp only [Bool.and_eq_true, Bool.not_eq_true']
-  refine ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨isInvA_PP hA, isInvA_PP hB⟩, isInvA_PP hU⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩,
+  refine ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨Fi22RkS.isInvA_PP hA, Fi22RkS.isInvA_PP hB⟩, Fi22RkS.isInvA_PP hU⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩,
     ?_⟩, ?_⟩, ?_⟩
   · unfold sizeOKT
     rw [e1]
     rfl
   · unfold idOKT
     rw [e2 0 (by norm_num), h0, idA_eq hsz]
-    exact eqA_self _
+    exact Raw.eqA_self _
   · unfold permOKT
     rw [allLt_iff]
     intro a ha
     rw [e2 a ha]
-    exact isInvA_PP (hPP a ha)
+    exact Fi22RkS.isInvA_PP (hPP a ha)
   · unfold distinctOKT
     rw [allLt_iff]
     intro a ha
@@ -204,7 +198,7 @@ theorem checkEA16_of_K {PA PB PU : ℕ} {ws : List (List ℕ)} (hsz : szOK n w =
       rfl
     · obtain ⟨t1, t2, t3⟩ := ht a (by omega) ha
       rw [e4 a ha, e6 a ha, hgs, e2 a ha, e2 (Pa a) (by omega), hg (La a) t2,
-        compA_PP (hPP (Pa a) (by omega)) (hGW (La a) t2), t3, eqA_self]
+        compA_PP (hPP (Pa a) (by omega)) (hGW (La a) t2), t3, Raw.eqA_self]
       simp [t1, t2]
   · unfold mulOKT
     rw [allLt_iff]
@@ -214,14 +208,14 @@ theorem checkEA16_of_K {PA PB PU : ℕ} {ws : List (List ℕ)} (hsz : szOK n w =
     rw [hM]
     unfold mF
     rw [ite_eq_left ⟨ha, hb⟩, e2 a ha, e2 b hb, compA_PP (hPP a ha) (hPP b hb),
-      (hMT' b hb a ha).2, e2 _ (hMT' b hb a ha).1, eqA_self]
+      (hMT' b hb a ha).2, e2 _ (hMT' b hb a ha).1, Raw.eqA_self]
     simp [(hMT' b hb a ha).1]
   · unfold invOKT
     rw [allLt_iff]
     intro a ha
     rw [hI]
     unfold iF
-    rw [ite_eq_left ha, e2 a ha, invCand_PP (hPP a ha), (hit a ha).2, e2 _ (hit a ha).1, eqA_self]
+    rw [ite_eq_left ha, e2 a ha, invCand_PP (hPP a ha), (hit a ha).2, e2 _ (hit a ha).1, Raw.eqA_self]
     simp [(hit a ha).1]
   · unfold searchD8 ord4Ix involInvIx commIx mulIx invIx
     simp only [hM, hI, allLt_eq_allN]

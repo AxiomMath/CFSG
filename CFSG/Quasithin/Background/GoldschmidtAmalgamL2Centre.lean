@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL2Label
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL1Bound
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -97,7 +99,7 @@ theorem centre_unique (h : GoldHyp G₁ G₂) (h32 : 32 ≤ Nat.card ↥(G₁ �
     rw [h1, haz']; group
   rw [hcw'] at hcw
   obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hcw
-  rcases zpow_eq_one_or_self hn.z_sq k with h2 | h2
+  rcases zpow_sq_eq hn.z_sq k with h2 | h2
   · exact absurd (hk.symm.trans h2) hn'.z_ne
   · exact hk.symm.trans h2
 
@@ -115,9 +117,9 @@ theorem Vertex.centralizes_norm {H T : Subgroup D} (hv : Vertex H T) {ω x z' : 
   obtain ⟨w₁, hw₁⟩ : ∃ w : D, w = x * ω * x⁻¹ := ⟨_, rfl⟩
   obtain ⟨w₂, hw₂⟩ : ∃ w : D, w = x * x * ω * (x * x)⁻¹ := ⟨_, rfl⟩
   have hw₁Q : w₁ ∈ centerOf (pCoreOf 2 H) := by
-    rw [hw₁]; exact conj_mem_centerOf' (hQN hxH) hωQ
+    rw [hw₁]; exact F112R.St84.conj_mem_centerOf_tor (hQN hxH) hωQ
   have hw₂Q : w₂ ∈ centerOf (pCoreOf 2 H) := by
-    rw [hw₂]; exact conj_mem_centerOf' (hQN (H.mul_mem hxH hxH)) hωQ
+    rw [hw₂]; exact F112R.St84.conj_mem_centerOf_tor (hQN (H.mul_mem hxH hxH)) hωQ
   have hz'e : z' = w₁ * w₂ := by rw [hz', hw₁, hw₂]
   have hxN : x * (ω * z') * x⁻¹ = ω * z' := by
     have hx₁ : x * w₁ * x⁻¹ = w₂ := by rw [hw₁, hw₂]; group
@@ -144,7 +146,7 @@ theorem Vertex.centralizes_norm {H T : Subgroup D} (hv : Vertex H T) {ω x z' : 
       rw [hy]; exact (Subgroup.mem_centralizer_iff.mp hNZ.2 t ht).symm⟩
   have hxC : x ∈ C := ⟨hxH, Subgroup.mem_centralizer_iff.mpr fun y hy => by
     rw [Set.mem_singleton_iff] at hy
-    rw [hy]; exact (mul_eq_of_conj_eq hxN).symm⟩
+    rw [hy]; exact (CFSG.commute_of_conj_eq hxN).symm⟩
   have hHC : H ≤ C := hv.le_of_not_mem hTC inf_le_left hxC hxT
   intro y hy
   exact (Subgroup.mem_centralizer_iff.mp (hHC hy).2 (ω * z') rfl).symm
@@ -156,7 +158,7 @@ theorem omega_involution_mem_mul (h : GoldHyp G₁ G₂) (h32 : 32 ≤ Nat.card 
     ∃ ε ∈ centerOf (G₁ ⊓ G₂), ε * ε = 1 ∧ (∀ y ∈ G₁, y * ε = ε * y) ∧
       ∃ e ∈ Subgroup.zpowers z, ω = ε * e := by
   by_cases hfix : ∀ g ∈ G₁, g * ω * g⁻¹ = ω
-  · exact ⟨ω, hωZ, by rw [← pow_two]; exact hω2, fun y hy => mul_eq_of_conj_eq (hfix y hy), 1,
+  · exact ⟨ω, hωZ, by rw [← pow_two]; exact hω2, fun y hy => CFSG.commute_of_conj_eq (hfix y hy), 1,
       Subgroup.one_mem _, by simp⟩
   · push Not at hfix
     obtain ⟨g, hg, hgω⟩ := hfix
@@ -182,7 +184,7 @@ theorem eq_one_or_eq_of_trivial_central (h : GoldHyp G₁ G₂) (h32 : 32 ≤ Na
   obtain ⟨ε, hεZ, hε2, hεc, e, he, rfl⟩ := omega_involution_mem_mul h h32 hn hb hωZ hω2
   rw [hA ε hεZ hε2 hεc, one_mul]
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp he
-  exact zpow_eq_one_or_self hn.z_sq k
+  exact zpow_sq_eq hn.z_sq k
 
 theorem V_le_of_normal (h : GoldHyp G₁ G₂) (h32 : 32 ≤ Nat.card ↥(G₁ ⊓ G₂)) {z : D}
     {V : Subgroup D} (hn : IsNaturalAt G₁ (G₁ ⊓ G₂) z V)

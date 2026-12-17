@@ -51,7 +51,7 @@ theorem neg_rt_mem : ∀ p < 12, ∃ q < 12, rt q = -rt p := by decide +kernel
 theorem isRoot_neg {γ : Fin (Tag.rank .G2) → ℤ} (hγ : IsRoot .G2 γ) :
     IsRoot .G2 (-γ) := by
   obtain ⟨p, hp, rfl⟩ := RootCertificate.exists_root_eq (Tag.rootCertificate_check .G2) hγ
-  rw [len_roots] at hp
+  rw [LieType.Steinberg.RankTwo.g2CommRoot_length] at hp
   obtain ⟨q, hq, h⟩ := neg_rt_mem p hp
   exact h ▸ isRoot_rt hq
 
@@ -92,9 +92,9 @@ theorem jForm_hVec_left (i j : Fin (Tag.rank .G2)) (hij : i ≠ j) (x : RootModu
     jForm K (hVec .G2 K i) x = x (Sum.inl j) := by
   induction x using Finsupp.induction_linear with
   | zero => simp
-  | add x y hx hy => rw [map_add, hx, hy, Finsupp.add_apply]
+  | add x y hx hy => rw [map_add, hx, hy, add_apply]
   | single b r =>
-    rw [← Finsupp.smul_single_one b r, map_smul, Finsupp.smul_apply]
+    rw [← Finsupp.smul_single_one b r, map_smul, smul_apply]
     congr 1
     have : hVec .G2 K i = Finsupp.single (Sum.inl i : Label .G2) 1 := rfl
     rw [this, jForm_single]

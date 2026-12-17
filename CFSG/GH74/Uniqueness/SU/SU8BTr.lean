@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Uniqueness.SU.SU8Act
 public import CFSG.GH74.Uniqueness.SU.SU8BK2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -33,7 +34,7 @@ theorem CaseB.of_subgroupOf {z : G} (hLH : L ≤ H) (hAH : A ≤ H) (hVH : V₀ 
         L.subgroupOf H ⊓ normalizer ((A.subgroupOf H : Subgroup ↥H) : Set ↥H) := by
     intro g hg
     exact Subgroup.mem_inf.mpr ⟨Subgroup.mem_subgroupOf.mpr hg.1,
-      (mem_normalizer_subgroupOf hAH _).mpr hg.2⟩
+      (kg7One_mem_normalizer_iff hAH _).mpr hg.2⟩
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro a ha
     have := cb.A_exp ⟨a, hAH ha⟩ (hmemA a ha)
@@ -62,7 +63,7 @@ theorem CaseB.of_subgroupOf {z : G} (hLH : L ≤ H) (hAH : A ≤ H) (hVH : V₀ 
     have hg₀' := Subgroup.mem_inf.mp hg₀
     have hg₀L : (g₀ : G) ∈ L := Subgroup.mem_subgroupOf.mp hg₀'.1
     have hg₀N : (g₀ : G) ∈ normalizer (A : Set G) :=
-      (mem_normalizer_subgroupOf hAH g₀).mp hg₀'.2
+      (kg7One_mem_normalizer_iff hAH g₀).mp hg₀'.2
     refine ⟨(g₀ : G), ⟨hg₀L, hg₀N⟩, ⟨e, ?_⟩, ?_, ?_, ?_, ?_⟩
     · have := congrArg Subtype.val he
       simpa using this
@@ -88,7 +89,7 @@ theorem CaseB.of_subgroupOf {z : G} (hLH : L ≤ H) (hAH : A ≤ H) (hVH : V₀ 
     obtain ⟨t, ht, ⟨k, hk⟩, a, ha, hta⟩ := cb.two_elt hV'
     have ht' := Subgroup.mem_inf.mp ht
     refine ⟨(t : G), ⟨Subgroup.mem_subgroupOf.mp ht'.1,
-      (mem_normalizer_subgroupOf hAH t).mp ht'.2⟩, ⟨k, ?_⟩, (a : G),
+      (kg7One_mem_normalizer_iff hAH t).mp ht'.2⟩, ⟨k, ?_⟩, (a : G),
       Subgroup.mem_subgroupOf.mp ha, fun h => hta (Subtype.ext ?_)⟩
     · have := congrArg Subtype.val hk
       simpa using this
@@ -98,11 +99,11 @@ theorem CaseB.of_subgroupOf {z : G} (hLH : L ≤ H) (hAH : A ≤ H) (hVH : V₀ 
       rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hVH).toEquiv]
       exact hV
     have hgH : g ∈ H := hcent g hgz
-    obtain ⟨m, hm, hma⟩ := cb.cent hV' ⟨g, hgH⟩ ((mem_normalizer_subgroupOf hAH _).mpr hg)
+    obtain ⟨m, hm, hma⟩ := cb.cent hV' ⟨g, hgH⟩ ((kg7One_mem_normalizer_iff hAH _).mpr hg)
       (Subtype.ext (by simpa using hgz))
     have hm' := Subgroup.mem_inf.mp hm
     refine ⟨(m : G), ⟨Subgroup.mem_subgroupOf.mp hm'.1,
-      (mem_normalizer_subgroupOf hAH m).mp hm'.2⟩, fun a ha => ?_⟩
+      (kg7One_mem_normalizer_iff hAH m).mp hm'.2⟩, fun a ha => ?_⟩
     have := hma ⟨a, hAH ha⟩ (hmemA a ha)
     simpa using congrArg Subtype.val this
 
@@ -115,7 +116,7 @@ variable {G : Type} [Group G] [Finite G] {z : G} {S L A : Subgroup G}
 theorem Hyp20A.preHyp (hyp : Hyp20A z S L A) [(L.subgroupOf (Hz z)).Normal] :
     BK.PreHyp (pPrimeCore 2 ↥(Hz z)) (L.subgroupOf (Hz z)) (A.subgroupOf (Hz z)) := by
   have hAH := hyp.A_le_H
-  refine ⟨odd_card_core (Hz z), ?_, ?_, ?_, ?_⟩
+  refine ⟨SU7.Bar.odd_pPrimeCore (Hz z), ?_, ?_, ?_, ?_⟩
   · intro a ha
     have := hyp.A_elem.2 (a : G) (Subgroup.mem_subgroupOf.mp ha)
     exact Subtype.ext (by simpa [sq] using this)

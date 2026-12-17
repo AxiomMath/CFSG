@@ -36,8 +36,8 @@ theorem s16h_e3_CycTwoP7M6AA2AAA2BAA_isPGroup_zpowers
   obtain ⟨P', hP'M, -, -, hP'p, hP'rk, hP'cent⟩ :=
     s16h_e3_CycTwoSevenAssembly_exists D S hr3 hσ hV h hc hp hLp hχ hs2 hres hp7 hm hbad
   have hP'leP : P' ≤ P := hmax P' hP'M hP'p
-  have hcardP : Nat.card ↥P = 7 ^ 3 := s16h_dc_card_of_elem hrk
-  have hcardP' : Nat.card ↥P' = 7 ^ 3 := s16h_dc_card_of_elem hP'rk
+  have hcardP : Nat.card ↥P = 7 ^ 3 := He16.card_isElemAbelianOfRank hrk
+  have hcardP' : Nat.card ↥P' = 7 ^ 3 := He16.card_isElemAbelianOfRank hP'rk
   have hP'eqP : P' = P :=
     Subgroup.eq_of_le_of_card_ge hP'leP (le_of_eq (by rw [hcardP, hcardP']))
   have hxcent' : x ∈ Subgroup.centralizer (P' : Set (MulAut (Vtil V₀ V hV))) := by

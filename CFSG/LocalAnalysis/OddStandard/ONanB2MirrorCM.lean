@@ -54,10 +54,6 @@ theorem mirrorFacts_cert :
     Subtype.ext F.y_d, Subtype.ext F.x5_pow, fun he => F.x5_ne (congrArg Subtype.val he),
     Subtype.ext F.g_z, Subtype.ext F.g_d⟩
 
-theorem lift_gen2_relsM :
-    ∀ r ∈ relsM, FreeGroup.lift gen2Perm r = 1 :=
-  Certificates.certificate6150.2.1
-
 theorem gen2Perm_eq (i : Fin 6) :
     gen2Perm i = if i = 5 then (g2M : Equiv.Perm (Fin 480)) else genPerm i := by
   unfold gen2Perm

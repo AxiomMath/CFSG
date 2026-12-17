@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec21.Item2110Res2ProofNormal
 public import CFSG.RankThree.PartTwo.Sec21.Item2113Res3ProofRank
 public import CFSG.RankThree.PartTwo.Sec21.Item2113Res3ProofU4KFinal
 public import CFSG.RankThree.PartTwo.Sec21.Item218Res2ProofAssembly
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -50,7 +51,7 @@ theorem item218Final_of_W (h211 : Item211) (h45 : Sec4.Item4_5)
     have hℓ'N := Item2113Res2Proof.mem_normalizer_of_inv hD'.ℓc hD'.ℓd
     have hℓ'D : ℓ' ∈ normalizer (closure ({c, d} : Set G) : Set G) := hDD ▸ hℓ'N.1
     have hℓ'c : ℓ' ∈ normalizer ((zpowers c : Subgroup G) : Set G) :=
-      Item2113Res2Proof.mem_normalizer_zpowers (hD.conj_mem_of_noFusion
+      mem_normalizer_zpowers (hD.conj_mem_of_noFusion
         (fun y hy hyd => hD.conj_mem_of_twoGroup hTG' hy hyd) hNF₁ hNF₂ hℓ'D)
     have hle : zpowers c ≤ closure ({b, d'} : Set G) := by
       rw [hDK, zpowers_le]

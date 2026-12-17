@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.KInputs811CoordsSigned
 import CFSG.GroupTheory.SignedPermFThree
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -31,7 +33,7 @@ variable {Y : Type} [Group Y] {A A₀ : Subgroup Y}
 private theorem mem_normalizer_of_realizes (h : IsSignedCoords A c) {n : Y}
     (hn : ∀ v, ∃ w, n * c v * n⁻¹ = c w) : n ∈ Subgroup.normalizer (A : Set Y) := by
   have : Finite A := Nat.finite_of_card_ne_zero (by rw [h.card_eq]; norm_num)
-  refine Coords.mem_normalizer_of_conj_mem fun a ha => ?_
+  refine StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem fun a ha => ?_
   rw [← h.2.1] at ha ⊢
   obtain ⟨v, rfl⟩ := ha
   obtain ⟨w, hw⟩ := hn v

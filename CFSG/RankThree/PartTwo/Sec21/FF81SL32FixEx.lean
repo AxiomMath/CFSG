@@ -90,7 +90,7 @@ theorem exists_mem_omegaZ_not_mem [Finite X] (hU2 : IsPGroup 2 U) (hWU : W < U) 
   have hN : (W.subgroupOf U).Normal := ⟨fun n hn g => hWn g g.2 n hn⟩
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hQ2 : IsPGroup 2 (U ⧸ W.subgroupOf U) := hU2.to_quotient _
-  obtain ⟨u₀, hu₀U, hu₀W⟩ := _root_.IsConcreteLE.exists_of_lt hWU
+  obtain ⟨u₀, hu₀U, hu₀W⟩ := _root_.exists_mem_notMem_of_lt hWU
   have : Nontrivial (U ⧸ W.subgroupOf U) :=
     ⟨⟨((⟨u₀, hu₀U⟩ : U) : U ⧸ W.subgroupOf U), 1, fun h => hu₀W (by
       have h' := (QuotientGroup.eq_one_iff _).1 h

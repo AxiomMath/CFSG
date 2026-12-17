@@ -2,13 +2,12 @@ module
 
 public import Mathlib.Algebra.Group.Subgroup.Defs
 public import Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_3
 
 public section
 
 namespace CFSG.OddStandard.SmallF3.FritzII
-
-private lemma fzrAux_inv_self {G : Type} [Group G] {a : G} (ha2 : a * a = 1) : a⁻¹ = a :=
-  inv_eq_of_mul_eq_one_right ha2
 
 private lemma fzrAux_mul_mem {G : Type} [Group G] {X : Subgroup G} {a : G}
     (ha2 : a * a = 1) (hax : ∀ x ∈ X, a * x = x * a) {g h : G}
@@ -31,7 +30,7 @@ private lemma fzrAux_inv_mem {G : Type} [Group G] {X : Subgroup G} {a : G}
   obtain ⟨x, hx, hgx | hgx⟩ := hg
   · exact ⟨x⁻¹, X.inv_mem hx, Or.inl (by rw [hgx])⟩
   · refine ⟨x⁻¹, X.inv_mem hx, Or.inr ?_⟩
-    rw [hgx, mul_inv_rev, fzrAux_inv_self ha2, hax x⁻¹ (X.inv_mem hx)]
+    rw [hgx, mul_inv_rev, CGT.PushingUpLit.T2KR.Model613.Struct613Rel.inv_eq_self ha2, hax x⁻¹ (X.inv_mem hx)]
 
 private lemma fzrAux_comm {G : Type} [Group G] {X : Subgroup G} {a : G}
     (hXc : ∀ x ∈ X, ∀ y ∈ X, x * y = y * x) (ha2 : a * a = 1)

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryNotSylowSplit
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -129,7 +130,7 @@ theorem weakClosed_of_outer_of_card_sylow (h : U3Start G L f t T)
     have h1 : e ∈ u3R₁ L T t := by rw [← hR₁]; exact he
     exact h.sq_mem_szA₁_of_mem_u3R₁_of_card_sylow hS2 h1
   set F := R₁.map (MulAut.conj k⁻¹).toMonoidHom with hFdef
-  have hmemF : ∀ y, y ∈ F ↔ k * y * k⁻¹ ∈ R₁ := fun y => mem_map_conj_inv_iff'
+  have hmemF : ∀ y, y ∈ F ↔ k * y * k⁻¹ ∈ R₁ := fun y => mem_conjMap
   have hFS : ∀ y ∈ F, y ∈ T ⊔ R₂ := by
     intro y hy
     have := hkS _ ((hmemF y).mp hy)
@@ -150,11 +151,11 @@ theorem weakClosed_of_outer_of_card_sylow (h : U3Start G L f t T)
   have hvF : ∀ y ∈ F, y ∉ R₁ → v⁻¹ * y ∈ R₁ := by
     intro y hy hyR
     obtain ⟨s, hs, r, hr, hsr, hs2⟩ := h.exists_sq_mem_szT₁_of_card_sylow hS2 hR (hFS y hy)
-      (mem_sup_left (szA₁_le _ (hsqF y hy)))
+      (Subgroup.mem_sup_left (szA₁_le _ (hsqF y hy)))
     have hsS : s ∉ szT₁ L T ⊔ zpowers t := fun hsS => hyR (hsr ▸ mul_mem (hT₁tR₁ hsS) hr)
-    have hsv := h.mul_inv_mem_of_sq_mem_of_card_sylow hS2 hs hvT (mem_sup_left hs2)
+    have hsv := h.mul_inv_mem_of_sq_mem_of_card_sylow hS2 hs hvT (Subgroup.mem_sup_left hs2)
       (by rw [hv2]; exact one_mem _) hsS hvS
-    have hvN : v⁻¹ ∈ normalizer (R₁ : Set G) := inv_mem (hS₁N (mem_sup_left hvT))
+    have hvN : v⁻¹ ∈ normalizer (R₁ : Set G) := inv_mem (hS₁N (Subgroup.mem_sup_left hvT))
     rw [← hsr, show v⁻¹ * (s * r) = v⁻¹ * (s * v⁻¹) * v⁻¹⁻¹ * r by group]
     exact mul_mem ((mem_normalizer_iff.mp hvN _).mp (hT₁tR₁ hsv)) hr
   set x := k⁻¹ * r₀ * k with hxdef
@@ -219,7 +220,7 @@ theorem weakClosed_of_outer_of_card_sylow (h : U3Start G L f t T)
       rw [e3, mul_assoc, hb'y, inv_mul_cancel_left]
       exact inv_mem hyv
     rw [← hwz, ← hyr]
-    exact mul_mem (mem_sup_left (mul_mem (mem_sup_left hyW) (mem_sup_right hr))) (mem_sup_right hz)
+    exact mul_mem (Subgroup.mem_sup_left (mul_mem (Subgroup.mem_sup_left hyW) (Subgroup.mem_sup_right hr))) (Subgroup.mem_sup_right hz)
   have hcardF : Nat.card F = 2 * (2 ^ f) ^ 4 := by
     rw [hFdef, card_map_of_injective (MulAut.conj k⁻¹).injective, hR₁,
       h.card_u3R₁_of_card_sylow hS2]
@@ -253,7 +254,7 @@ theorem weakClosed_of_outer_of_card_sylow (h : U3Start G L f t T)
     have htW : t ∈ normalizer (W : Set G) :=
       centralizer_le_normalizer _ (mem_centralizer_iff.mpr fun w hw => hR.t_comm w (hWT₁ hw))
     have htN : zpowers t ≤ normalizer ((W ⊔ R₂ : Subgroup G) : Set G) :=
-      zpowers_le.mpr (mem_normalizer_sup_of_mem_inf htW hR.t_mem_normalizer)
+      zpowers_le.mpr (mem_normalizer_sup' htW hR.t_mem_normalizer)
     have hprod := CFSG.QuasithinUnique.C5.card_sup_mul_card_inf_of_le_normalizer htN
     rw [sup_comm] at hprod
     have hzt : Nat.card (zpowers t) ≤ 2 := by
@@ -317,7 +318,7 @@ theorem _root_.CFSG.SeitzReduction.RankOne.u3ClosureInput_of_strong
       rw [hR₁] at hr
       exact h.sq_mem_szA₁_of_mem_u3R₁_of_card_sylow hS2 hr
     rw [show (k⁻¹ * r * k) ^ 2 = k⁻¹ * r ^ 2 * k by rw [sq, sq]; group]
-    exact mem_sup_left (szA₁_le _ ((mem_normalizer_iff''.mp hk _).mp hr2))
+    exact Subgroup.mem_sup_left (szA₁_le _ ((mem_normalizer_iff''.mp hk _).mp hr2))
   · obtain ⟨v, hvT, hv2, hvS⟩ := u3SplitInput G L f t T h hS2 hcyc
     exact h.weakClosed_of_outer_of_card_sylow hS2 hR hvT hv2 hvS
 

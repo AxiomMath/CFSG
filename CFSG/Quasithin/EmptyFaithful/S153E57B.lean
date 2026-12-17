@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S153E57A
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -45,7 +46,7 @@ theorem card_map_phi_sup {v : MulAut Q} {B₁ B₂ : Subgroup Q} (h₁ : ∀ x �
     Nat.card ↥((B₁ ⊔ B₂).map (phi v)) =
       Nat.card ↥(B₁.map (phi v)) * Nat.card ↥(B₂.map (phi v)) := by
   rw [Subgroup.map_sup]
-  apply card_sup_of_inf_eq_bot
+  apply card_sup_of_inf
   rw [eq_bot_iff, ← hdis]
   exact inf_le_inf (map_phi_le h₁) (map_phi_le h₂)
 

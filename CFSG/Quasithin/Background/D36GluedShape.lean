@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.F918Q1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -99,7 +100,7 @@ private theorem rk_eq_add_rk_map (ψ : Y →* Y) (K : Subgroup Y) :
   set φ : ↥K →* Y := ψ.comp K.subtype with hφ
   have hrange : φ.range = K.map ψ := by
     ext y
-    simp [hφ, MonoidHom.mem_range, Subgroup.mem_map]
+    simp [hφ, Subgroup.mem_map]
   have hker : φ.ker = (K ⊓ ψ.ker).subgroupOf K := by
     ext x
     simp [hφ, MonoidHom.mem_ker, Subgroup.mem_subgroupOf]
@@ -131,7 +132,7 @@ theorem glued_swap_shape {X A : Subgroup (MulAut Y)} {U U' : Subgroup Y}
   have hsum' : U ⊔ U.map a.toMonoidHom = ⊤ := by rw [ha1]; exact hP.sup_eq
   have hDeq : U ⊓ U.map a.toMonoidHom = U ⊓ U' := by rw [ha1]
   have hFeq : fixV A = fixV B ⊓ fixV (Subgroup.zpowers a) := by
-    rw [← fixV_sup_eq_inf_fixV, ← hAeq]
+    rw [← RankThree.S4Free.Stell.fixV_sup_eq_inf, ← hAeq]
   have hrA : rkIdx (fixV A) ≤ 2 * rk ↥A := by
     have h1 := hA2.rAV_mul
     have h2 : (rkIdx (fixV A) : ℚ) ≤ 2 * (rk ↥A : ℚ) := by

@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcInnerLan
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcInnerLang.TriD4
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcTamePrime
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.D4Graph.DualOuterFull
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public section
 
@@ -15,23 +17,11 @@ open CFSG.RankThree.Chevalley
   (twisted_E6_canonical_odd_field_derived_subgroup_and_pointwise_centralizer subfieldRootGroupImage)
 open scoped commutatorElement
 
-private theorem perfectInLayer_of_fixSubgroup_eq {G : Type*} [Group G] {α γ : MulAut G}
-    (h : fixSubgroup α = fixSubgroup γ) (hα : PerfectInLayer α) : PerfectInLayer γ := by
-  intro P hP hPP
-  rw [← h] at hP ⊢
-  exact hα P hP hPP
-
-private theorem pow_apply_eq_of_fix {G : Type*} [Group G] {α : MulAut G} {x : G}
-    (h : α x = x) (n : ℕ) : (α ^ n) x = x := by
-  induction n with
-  | zero => simp
-  | succ n ih => rw [pow_succ', MulAut.mul_apply, ih, h]
-
 private theorem fixSubgroup_pow_eq_of_pow_pow {G : Type*} [Group G] {α : MulAut G} {r s : ℕ}
     (h : (α ^ r) ^ s = α) : fixSubgroup (α ^ r) = fixSubgroup α := by
   ext x
   rw [mem_fixSubgroup, mem_fixSubgroup]
-  exact ⟨fun hx => by rw [← h]; exact pow_apply_eq_of_fix hx s, fun hx => pow_apply_eq_of_fix hx r⟩
+  exact ⟨fun hx => by rw [← h]; exact Quasithin.F112Crit.autPow_apply_eq hx s, fun hx => Quasithin.F112Crit.autPow_apply_eq hx r⟩
 
 private theorem perfectInLayer_of_derived_eq_simple {S : Type*} [Group S] {δ : MulAut S}
     {J : Subgroup S} (hder : ⁅fixSubgroup δ, fixSubgroup δ⁆ = J) (hs : IsSimpleGroup J)
@@ -57,7 +47,7 @@ private theorem perfectInLayer_of_derived_eq_simple {S : Type*} [Group S] {δ : 
       simp [commutatorElement_def, mul_assoc]
     rw [e]
     exact Subgroup.commutator_mem_commutator (y⁻¹).2 (x⁻¹).2
-  exact perfectInLayer_of_normal_quasisimple hJΓ (isQuasisimple_of_isSimpleGroup hs hnc) hsol
+  exact perfectInLayer_of_normal_quasisimple hJΓ (Quasithin.H13.S126T2.isQuasisimple_of_simple_nc hs hnc) hsol
 
 section Certs
 
@@ -78,7 +68,7 @@ private theorem perfectInLayer_twE6_field {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf :
     CFSG.LocalAnalysis.ComponentInitial.finite_field_automorphism_fixed_field_cardinality hℓ
       (by omega : 1 ≤ 2 * f) hK
   obtain ⟨κ, hκ⟩ : ∃ κ : K ≃+* K, ∀ c, κ c = c ^ ℓ ^ (2 * d) :=
-    ⟨fr ^ (2 * d), fun c => ringAut_pow_apply_of_frobenius hfr (2 * d) c⟩
+    ⟨fr ^ (2 * d), fun c => pow_apply_eq_pow_of_frobenius hfr (2 * d) c⟩
   have hKdp : Nat.card K = ℓ ^ (2 * d * p) := by rw [hK, mul_assoc, hdp]
   have hσdp : ∀ c, σ c = c ^ ℓ ^ (d * p) := fun c => by rw [hσ, hdp]
   have hσ₀ : ∀ c : fixSubfield κ, (fixSubfieldRestrict T κ c : K) = (c : K) ^ ℓ ^ d :=
@@ -104,7 +94,7 @@ private theorem perfectInLayer_twE6_field {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf :
   have hrβ : PerfectInLayer (β ^ r) := by
     have h := perfectInLayer_conj ψ⁻¹ δ hδPIL
     rwa [← hψ, show ψ⁻¹ * (ψ * β ^ r * ψ⁻¹) * ψ⁻¹⁻¹ = β ^ r by group] at h
-  exact perfectInLayer_of_fixSubgroup_eq (fixSubgroup_pow_eq_of_pow_pow hrs) hrβ
+  exact perfectInLayer_of_fix_eq (fixSubgroup_pow_eq_of_pow_pow hrs) hrβ
 
 private theorem perfectInLayer_triD4_field {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f) {K : Type}
     [Field K] [Finite K] (hK : Nat.card K = (ℓ ^ f) ^ 3) (σ : K ≃+* K)
@@ -136,7 +126,7 @@ private theorem perfectInLayer_triD4_field {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf 
   obtain ⟨δc, hδcdef⟩ : ∃ δc, φ ^ (3 * f') = δc := ⟨_, rfl⟩
   have hδc : ∀ c, δc c = c ^ ℓ ^ (3 * f') := fun c => by
     rw [← hδcdef]
-    exact ringAut_pow_apply_of_frobenius hφ _ c
+    exact pow_apply_eq_pow_of_frobenius hφ _ c
   have hδcord : orderOf δc = p := by
     rw [← hδcdef, orderOf_pow_of_dvd (by omega)
       (by rw [hφord, hff']; exact ⟨p, by ring⟩), hφord, hff',
@@ -175,7 +165,7 @@ private theorem perfectInLayer_triD4_field {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf 
   have hPfix : PerfectInLayer (fieldActor (t := TwistTag.D4) σ δc) :=
     perfectInLayer_of_isSimpleGroup _ hsimE hncE
   have hPΘ : PerfectInLayer (fieldActor (t := TwistTag.D4) σ (Θ β)) :=
-    perfectInLayer_of_fixSubgroup_eq hfix_eq.symm hPfix
+    perfectInLayer_of_fix_eq hfix_eq.symm hPfix
   have h := perfectInLayer_conj (MulAut.conj h₀)⁻¹ _ hPΘ
   rw [← hh₀'] at h
   rwa [show (MulAut.conj h₀)⁻¹ * (MulAut.conj h₀ * β * (MulAut.conj h₀)⁻¹) *
@@ -259,7 +249,7 @@ theorem perfectInLayer_exc_twE6 {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f) 
         (twistedE6InndiagConj_apply h) (by rw [← Subgroup.coe_pow, hp1]; rfl)
         (fun h' => hh1 (Subtype.ext h'))
     exact perfectInLayer_of_langSetup_of_prime S hp ι hinj hrange _ hconj hT hap h1
-      (langSetup_hTame_of_prime S hp (natCast_ne_zero_algebraicClosure_of_ne hℓ hp hK hpℓ)
+      (langSetup_tame_of_prime S hp (natCast_ne_zero_algebraicClosure_of_ne hℓ hp hK hpℓ)
         (fun h => absurd h (by decide)) hT hap h1)
   ·
     exact perfectInLayer_twE6_field hℓ hf (by rw [hK, ← pow_mul, mul_comm]) σ hσ hp hp2 Θ hΘ β hβ
@@ -294,7 +284,7 @@ theorem perfectInLayer_exc_triD4 {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f)
     obtain ⟨S, a, ι, -, -, hT, hap, h1, hinj, hrange, hconj⟩ :=
       exists_langSetup_of_inner_triD4_of_prime hℓ hf hK σ hσ hp hpℓ hp₀ hp₀ℓ hq₀ hmon x hxp hx1
     exact perfectInLayer_of_langSetup_of_prime S hp ι hinj hrange _ hconj hT hap h1
-      (langSetup_hTame_of_prime S hp (natCast_ne_zero_algebraicClosure_of_ne hℓ hp hK hpℓ)
+      (langSetup_tame_of_prime S hp (natCast_ne_zero_algebraicClosure_of_ne hℓ hp hK hpℓ)
         (fun h => absurd h (by decide)) hT hap h1)
   ·
     have hβout : β ∉ (MulAut.conj : graphFixedRootGroup TwistTag.D4 K σ.toRingHom →*

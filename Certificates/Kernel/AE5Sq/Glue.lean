@@ -2,6 +2,7 @@ module
 
 public import Certificates.Kernel.AE5Sq.Checks
 public import CFSG.Certificates.Kernel.WrPackSound
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -26,8 +27,6 @@ theorem pins2 : P60lit = P60W.map lvl ∧ V16lit = Veven 5 ∧ M10lit = M10W.map
   simp only [Bool.and_eq_true, beq_iff_eq, Nat.beq_eq] at h
   exact ⟨h.1.1.1, h.1.1.2, h.1.2, h.2⟩
 
-theorem hn5 : 5 ≤ 8 := by norm_num
-
 theorem he5 : enc (1 : Wr 5) = 654820258320 := pins2.2.2.2
 
 theorem hp5 : enc (allOnes 5) = pilit := pins.2.2.2.2.symm
@@ -45,7 +44,7 @@ theorem mem_chain (σ : Equiv.Perm (Fin 5)) : σ ∈ chainProds chain5 := by
 
 theorem mem_P120 (σ : Equiv.Perm (Fin 5)) : lvl σ ∈ P120 := by
   unfold P120
-  rw [prods_eq (e := e10) hn5 rfl]
+  rw [prods_eq (e := e10) alt5_le8 rfl]
   exact List.mem_map_of_mem (mem_chain σ)
 
 theorem mem_P60 {σ : Equiv.Perm (Fin 5)} (hσ : Equiv.Perm.sign σ = 1) : lvl σ ∈ P60lit := by
@@ -139,7 +138,7 @@ theorem pairsOK_k : pairsOK (a5Fin ()) (evenFin5 ()) = true := by
   · rfl
   rw [Bool.not_true, Bool.false_or]
   obtain ⟨m, hm, ⟨a, ha, hax⟩, ⟨a', ha', hay⟩⟩ :=
-    q8OK_sound hn5 he5 hp5 hq8 ⟨vx, τx⟩ ⟨vy, τy⟩ (mem_P60 hτx) (mem_V16 hvx) (mem_P60 hτy)
+    q8OK_sound alt5_le8 he5 hp5 hq8 ⟨vx, τx⟩ ⟨vy, τy⟩ (mem_P60 hτx) (mem_V16 hvx) (mem_P60 hτy)
       (mem_V16 hvy) hq
   obtain ⟨r, hr, hmr⟩ := List.mem_flatMap.1 hm
   obtain ⟨b, hb, rfl⟩ := List.mem_map.1 hmr
@@ -172,7 +171,7 @@ theorem sqOK_k : sqOK Finset.univ Finset.univ = true := by
       rcases hs with rfl | rfl
       · exact hcond.1
       · exact hcond.2
-    obtain ⟨y, hy, hyc⟩ := sqOK_sound hn5 hp5 hsq c (mem_P120 c.perm) (mem_Vlit c.vec) hc
+    obtain ⟨y, hy, hyc⟩ := sqOK_sound alt5_le8 hp5 hsq c (mem_P120 c.perm) (mem_Vlit c.vec) hc
     obtain ⟨r, hr, hyr⟩ := List.mem_flatMap.1 hy
     obtain ⟨b, hb, hyb⟩ := List.mem_flatMap.1 hyr
     obtain ⟨α, hα, hαm⟩ := memAtL_of_alphaQ hr

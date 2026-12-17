@@ -58,7 +58,7 @@ theorem pa450010_perm (b : Bool) :
   · exact pa450010_perm2
 
 theorem pa450010_prepSI (b : Bool) : ∀ j < 4, PRep 28 5 (pa450010SI b j) (pa450010gK b j)⁻¹ :=
-  fun j hj => CFSG.KC.OrbGroup.prep_inv (pa450010_prepS b j hj) (allN_iff.1 (pa450010_perm b) j hj)
+  fun j hj => SporSch.MOC.prep_inv_of_permOK (pa450010_prepS b j hj) (allN_iff.1 (pa450010_perm b) j hj)
 
 end CertificateChecks.KernelPropA
 

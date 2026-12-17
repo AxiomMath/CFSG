@@ -96,7 +96,7 @@ theorem odd_E6_rational_inner_diagonal_graph_field_automorphism_structure {ℓ f
     exact ⟨hy, hFix y⟩
   have hlift : ∀ a : Fin Tag.E6.rank → Kˣ, baseChangeGL ι (rootDiagUnit Tag.E6 a) ∈ G₀ := by
     intro a
-    rw [baseChangeGL_rootDiagUnit]
+    rw [SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
     exact (exceptional_Lang_adjoint_diagonal_lift Tag.E6 L _).1
   have hCG : ∀ c ∈ C, baseChangeGL ι c ∈ G₀ := fun c hc => baseChangeGL_mem_adjointGroup ι hc
   have hdec : ∀ z ∈ R, ∃ a : Fin Tag.E6.rank → Kˣ, ∃ c ∈ C,
@@ -187,7 +187,7 @@ theorem odd_E6_rational_inner_diagonal_graph_field_automorphism_structure {ℓ f
   have hγfix : ∀ (γ : K ≃+* K) (y : ModGL Tag.E6 (ZMod ℓ)),
       Units.map (entrywiseHom γ.toRingHom) (baseChangeGL c₀ y) = baseChangeGL c₀ y := by
     intro γ y
-    rw [units_map_entrywiseHom_eq_baseChangeGL, baseChangeGL_baseChangeGL,
+    rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, baseChangeGL_baseChangeGL,
       RingHom.ext_zmod (γ.toRingHom.comp c₀) c₀]
   have hJ₀C : ∀ y ∈ adjointGroup Tag.E6 (ZMod ℓ), baseChangeGL c₀ y ∈ C :=
     fun y hy => baseChangeGL_mem_adjointGroup c₀ hy
@@ -477,7 +477,7 @@ theorem odd_E6_rational_inner_diagonal_graph_field_automorphism_structure {ℓ f
   have hfixJ : ∀ σ : K ≃ₐ[k] K, ∀ j ∈ Jk, entrywiseAdjointAut Tag.E6 σ.toRingEquiv j = j := by
     rintro σ j ⟨y, -, hyj⟩
     apply Subtype.ext
-    rw [coe_entrywiseAdjointAut, ← hyj, units_map_entrywiseHom_eq_baseChangeGL,
+    rw [coe_entrywiseAdjointAut, ← hyj, HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
       baseChangeGL_baseChangeGL]
     rw [show σ.toRingEquiv.toRingHom.comp k.subtype = k.subtype from
       RingHom.ext fun x => σ.commutes x]
@@ -525,7 +525,7 @@ theorem odd_E6_rational_inner_diagonal_graph_field_automorphism_structure {ℓ f
           Subtype.ext (units_map_entrywiseHom_xUnit γ.toRingHom _ _)
         rw [h2] at h1
         exact adjX_injective _ h1
-      exact ⟨AlgEquiv.ofRingEquiv (f := γ) fun x => hγk x, rfl⟩
+      exact ⟨AlgEquiv.ofCommutes (e := γ) fun x => hγk x, rfl⟩
     · rintro ⟨σ, rfl⟩ j hj
       exact hfixJ σ j hj
   let φ : (K ≃ₐ[k] K) →* MulAut C :=

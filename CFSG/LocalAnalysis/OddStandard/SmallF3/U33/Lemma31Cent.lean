@@ -21,7 +21,7 @@ private def zp1 : Finset M12Mod := {1, m1, m1 ^ 2, m1 ^ 3}
 private def zpy : Finset M12Mod := {1, y}
 private def zpz : Finset M12Mod := {1, z}
 
-private lemma isOfFinOrder_of_orderOf_eq {g : M12Mod} {n : ℕ} (hn : 0 < n)
+public lemma isOfFinOrder_of_orderOf_eq {g : M12Mod} {n : ℕ} (hn : 0 < n)
     (h : orderOf g = n) : IsOfFinOrder g :=
   isOfFinOrder_iff_pow_eq_one.mpr ⟨n, hn, by rw [← h]; exact pow_orderOf_eq_one g⟩
 

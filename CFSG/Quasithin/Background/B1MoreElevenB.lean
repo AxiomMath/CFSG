@@ -32,7 +32,7 @@ theorem fixV_pCoreOf_inv {H : Subgroup (MulAut V)} :
 
 theorem le_stabSub_fixV_pCoreOf (H : Subgroup (MulAut V)) :
     H ≤ stabSub (fixV (pCoreOf 2 H)) :=
-  B1.le_stabSub_of_invariant fixV_pCoreOf_inv
+  le_stabSub_of_forall fixV_pCoreOf_inv
 
 theorem eq_one_of_odd_of_centSub [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {Q : Subgroup (MulAut V)}
     (hQ : IsPGroup 2 ↥Q) {x : MulAut V} (hxo : Odd (orderOf x))
@@ -62,9 +62,9 @@ theorem kernel_eq_pCoreOf [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {H D : Subgroup
   apply le_antisymm
   · set C := H ⊓ centSub (fixV (pCoreOf 2 H)) with hC
     have hCn : H ≤ Subgroup.normalizer (C : Set (MulAut V)) :=
-      le_normalizer_of_conj fun x hx y hy =>
+      LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem fun x hx y hy =>
         ⟨H.mul_mem (H.mul_mem hx hy.1) (H.inv_mem hx),
-          conj_mem_centSub (le_stabSub_fixV_pCoreOf H hx) hy.2⟩
+          B15P4.conj_mem_centSub (le_stabSub_fixV_pCoreOf H hx) hy.2⟩
     have hC2 : IsPGroup 2 ↥C := by
       rw [IsPGroup.iff_orderOf]
       intro c
@@ -110,7 +110,7 @@ theorem pCoreOf_autSub_eq_bot [Finite V] {H : Subgroup (MulAut V)}
       exact ⟨⟨⟨g, hg⟩, hmem, rfl⟩, hgH⟩
   have hNH : N ≤ H := inf_le_right
   have hNn : H ≤ Subgroup.normalizer (N : Set (MulAut V)) := by
-    refine le_normalizer_of_conj fun x hx n hn => ?_
+    refine LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem fun x hx n hn => ?_
     obtain ⟨hnH, hns, hnm⟩ := (hmemN n).1 hn
     have hgn : x * n * x⁻¹ ∈ stabSub U :=
       (stabSub U).mul_mem ((stabSub U).mul_mem (hst hx) hns) ((stabSub U).inv_mem (hst hx))

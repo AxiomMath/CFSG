@@ -85,3 +85,51 @@ theorem isSylowTwoOf_autOn [Finite G] {S L V : Subgroup G}
   CFSG.Quasithin.AutOn.isSylowTwoOf_autOn hS hL
 
 end CFSG.Quasithin.Vol2.Ch11.SecA
+
+end
+
+namespace CFSG.Quasithin.Vol2.Ch11.SecF.O3CX
+open CFSG.Quasithin
+open scoped IsMulCommutative
+variable {G : Type} [Group G]
+
+public theorem mem_centralizer_of_conjV_eq_one {V : Subgroup G} {h : G}
+    (hh : h ∈ Subgroup.normalizer (V : Set G)) (h1 : SecA.conjV V h hh = 1) :
+    h ∈ Subgroup.centralizer (V : Set G) := by
+  rw [Subgroup.mem_centralizer_iff]
+  intro v hv
+  have e1 := congrArg (fun φ : MulAut ↥V => ((φ ⟨v, hv⟩ : ↥V) : G)) h1
+  simp only [SecA.conjV_apply_coe, MulAut.one_apply] at e1
+  exact (mul_inv_eq_iff_eq_mul.mp e1).symm
+
+end CFSG.Quasithin.Vol2.Ch11.SecF.O3CX
+
+namespace CFSG.Quasithin.Vol2.Ch11.SecB.K7
+open CFSG.Quasithin
+open scoped IsMulCommutative
+variable {G : Type} [Group G] {L : Subgroup G} {V : Subgroup G}
+
+public theorem fix_of_autOn : ∀ h ∈ autOn L V,
+    ∀ z ∈ (Subgroup.centralizer (L : Set G)).subgroupOf V, h z = z := by
+  intro h hh z hz
+  obtain ⟨y, hyL, hyV, rfl⟩ := SecA.mem_autOn_iff.mp hh
+  rw [Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_iff] at hz
+  apply Subtype.ext
+  rw [SecA.conjV_apply_coe, hz y hyL, mul_inv_cancel_right]
+
+end CFSG.Quasithin.Vol2.Ch11.SecB.K7
+
+namespace CFSG.Quasithin.Vol2.Ch11.SecB.BK4
+open CFSG.Quasithin
+open scoped IsMulCommutative
+variable {G : Type} [Group G] {V : Subgroup G}
+
+omit [Group G] in
+public theorem conjV_eq_one_of_mem {G : Type} [Group G] {V : Subgroup G} {x : G}
+    (hxV : x ∈ Subgroup.normalizer (V : Set G)) (hx : x ∈ Subgroup.centralizer (V : Set G)) :
+    SecA.conjV V x hxV = 1 := by
+  ext v
+  rw [SecA.conjV_apply_coe, MulAut.one_apply, ← (Subgroup.mem_centralizer_iff.mp hx v v.2),
+    mul_inv_cancel_right]
+
+end CFSG.Quasithin.Vol2.Ch11.SecB.BK4

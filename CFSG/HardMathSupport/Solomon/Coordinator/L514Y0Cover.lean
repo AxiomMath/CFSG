@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.L514Y0Mat
 public import CFSG.HardMathSupport.Solomon.Coordinator.L514Y0Comp
 public import CFSG.HardMathSupport.Solomon.Coordinator.L514VInnL2
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -276,18 +277,12 @@ theorem l514y0_det_commutator_eq_one {K : Type} [Field K] (a b : GL (Fin 2) K) :
   rw [map_commutatorElement]
   exact commutatorElement_eq_one_iff_mul_comm.2 (mul_comm _ _)
 
-theorem l514y0_blockHom_entry {K : Type} [Field K] (B : GL (Fin 2) K) :
-    ((blockHom B : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) 0 0 =
-      (((GeneralLinearGroup.det B)⁻¹ : Kˣ) : K) := by
-  rw [coe_blockHom]
-  simp [blockMat]
-
 theorem l514y0_entry_commutator {K : Type} [Field K] {s₁ s₂ : GL (Fin 3) K}
     (h₁ : ∃ B : GL (Fin 2) K, blockHom B = s₁) (h₂ : ∃ B : GL (Fin 2) K, blockHom B = s₂) :
     ((⁅s₁, s₂⁆ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) 0 0 = 1 := by
   obtain ⟨B₁, rfl⟩ := h₁
   obtain ⟨B₂, rfl⟩ := h₂
-  rw [← map_commutatorElement, l514y0_blockHom_entry, l514y0_det_commutator_eq_one]
+  rw [← map_commutatorElement, RankThree.PartTwo.Sec21.Item21LateProof.blockHom_zero_zero, l514y0_det_commutator_eq_one]
   simp
 
 include hker in
@@ -483,7 +478,7 @@ theorem Y0Data.range_quasisimple (hq : ModThree π (p ^ f)) {d : FrobData hK σ}
   have h2 := l514y0_two_lt hq d hq₂
   have hW := isQuasisimple_slPi_two d.hP hq₀ h2
   obtain ⟨A, hA3, hA1⟩ := D.exists_order_three ν hker hq
-  refine ⟨isQuasisimple_open (CFSG.LieType.CurtisTits.isQuasisimple_of_surjective hW
+  refine ⟨LocalAnalysis.GLTheoremA.T263.DX.open_of_native (CFSG.LieType.CurtisTits.isQuasisimple_of_surjective hW
     (MonoidHom.rangeRestrict_surjective _) ⟨A, fun h => hA1 (by simpa using congrArg Subtype.val h)⟩),
     ?_⟩
   have hmem : l514y0_Φ d ν A ∈ (l514y0_Φ d ν).range := ⟨A, rfl⟩

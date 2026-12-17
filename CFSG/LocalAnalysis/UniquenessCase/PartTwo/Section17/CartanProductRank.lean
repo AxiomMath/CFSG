@@ -166,7 +166,7 @@ theorem Ctx17_42.ncard_mul_pRank_le_pRank_Dc {D : Data G} {V₀ V L X : Subgroup
     fun γ hγ => mem_calC_of_mem_conjSetOf ctx (hmemConj γ hγ)
   have hcomp : ∀ γ ∈ s, CFSG.IsComponent (K γ) := by
     intro γ hγ
-    exact s13_barImage_isComponent (hcalC γ ((hs γ).mp hγ))
+    exact UC22.uc22p22l_barImage_isComponent (hcalC γ ((hs γ).mp hγ))
   let A : G → Subgroup (Bar2 X) := fun γ =>
     (CFSG.SectionRank.exists_pRank hr.one_lt
       (barImage X (CFSG.Quasithin.conjSubgroup C γ))).choose

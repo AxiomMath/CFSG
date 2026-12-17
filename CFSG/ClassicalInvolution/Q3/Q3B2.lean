@@ -16,16 +16,10 @@ section Comp
 variable {Y : Type} [Group Y] [Finite Y]
 
 omit [Finite Y] in
-theorem nontrivial_of_isQuasisimple {G : Type} [Group G] (h : CFSG.Open.IsQuasisimple G) :
-    Nontrivial G := by
-  have : Nontrivial (G ⧸ Subgroup.center G) := h.2.toNontrivial
-  exact (QuotientGroup.mk_surjective (s := Subgroup.center G)).nontrivial
-
-omit [Finite Y] in
 theorem not_isSolvable_of_isComponentOf {T : Subgroup Y} (hT : IsComponentOf T ⊤) :
     ¬ Group.IsSolvable T := by
   intro hs
-  have := nontrivial_of_isQuasisimple hT.2.2
+  have := LocalAnalysis.UniquenessCase.PartTwo.s16h_nontrivial_of_isQuasisimple hT.2.2
   exact (Group.IsSolvable.commutator_lt_top_of_nontrivial T).ne hT.2.2.1
 
 theorem isComponentOf_le_centralizer_pCore_not_le {T : Subgroup Y} (hT : IsComponentOf T ⊤) :
@@ -44,7 +38,7 @@ theorem eq_top_of_isComponentOf_of_isQuasisimple {T : Subgroup Y} (hT : IsCompon
     (hY : CFSG.Open.IsQuasisimple Y) : T = ⊤ := by
   have hTop : IsComponent (⊤ : Subgroup Y) :=
     (isComponent_iff_open ⊤).mpr ⟨le_top, IsSubnormal.refl ⊤,
-      Components.quasisimple_of_equiv Subgroup.topEquiv hY⟩
+      Open.IsQuasisimple.of_mulEquiv Subgroup.topEquiv hY⟩
   rcases distinct_components_commute ((isComponent_iff_open T).mpr hT) hTop with h | h
   · exact h
   · exfalso

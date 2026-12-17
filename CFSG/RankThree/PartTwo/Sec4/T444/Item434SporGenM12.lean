@@ -1,9 +1,15 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SporGen
-public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SporGenMathieuCheck
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SporProof
 import CFSG.RankThree.PartTwo.Sec5.Tools
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import Certificates.Kernel.Item434.M12Facts
+public import Certificates.Certificate8035
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -15,7 +21,7 @@ open CFSG.GH74.M12.Hyp (tbl tmul tid tpow tinv wordT tA tB letterP wordP letterP
 open CFSG.RankThree.PartTwo.Toolkit.M12 (x y P0 basisE basisF basisA basisA' wE tbl_wE eq_iff_tbl
   tblG_mul tblG_one tblG_pow tblG_comm tbl_x tbl_y tbl_z tbl_a tbl_a' Enum)
 open CFSG.ComponentClassification.M12Cover (beta beta_m12a beta_m12b exists_conj_or_conj_mul_beta
-  m12_center conj_injective)
+  conj_injective)
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer equivalence)
 open scoped commutatorElement
 
@@ -75,7 +81,7 @@ theorem eq_bot_of_le_normalizer_of_cent {X : Type*} [Group X] [Finite X] {B Y : 
       apply ht1
       calc t = c⁻¹ * (c * t * c⁻¹) * c := by group
         _ = 1 := by rw [h1]; group
-    have heq := Item434SporM11.eq_of_mem_of_card_eq_two hWc hctc htW hne1 ht1
+    have heq := LieType.Multipliers.L34Upper.eq_of_card_two hWc hctc htW hne1 ht1
     calc t * c = c * t * c⁻¹ * c := by rw [heq]
       _ = c * t := by group
   have ht3 : t ^ 3 = 1 := hB.2 t (hCB t htB)
@@ -86,11 +92,6 @@ theorem eq_bot_of_le_normalizer_of_cent {X : Type*} [Group X] [Finite X] {B Y : 
   calc t = t ^ 3 * (t ^ 2)⁻¹ := by group
     _ = 1 := by rw [ht3, ht2, inv_one, mul_one]
 
-theorem mul_conj_mul_inv {X : Type*} [Group X] (α : MulAut X) (g : X) :
-    α * MulAut.conj g * α⁻¹ = MulAut.conj (α g) := by
-  ext u
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, MulAut.apply_inv_self]
-
 theorem noSignalizer_of_inner {X : Type*} [Group X] [Finite X] (hZ : Subgroup.center X = ⊥)
     {B : Subgroup X}
     (hin : ∀ W : Subgroup X, ¬ 3 ∣ Nat.card W → B ≤ Subgroup.normalizer (W : Set X) → W = ⊥)
@@ -98,7 +99,7 @@ theorem noSignalizer_of_inner {X : Type*} [Group X] [Finite X] (hZ : Subgroup.ce
     NoSignalizer B := by
   intro Y hY3 hBY
   set ι := (MulAut.conj : X →* MulAut X) with hι
-  have hinj : Function.Injective ι := Item434Kit.conj_injective_of_center_eq_bot hZ
+  have hinj : Function.Injective ι := conj_injective_of_center_bot hZ
   set W := Y.comap ι with hW
   have hW3 : ¬ 3 ∣ Nat.card W := by
     intro h3
@@ -127,7 +128,7 @@ theorem noSignalizer_of_inner {X : Type*} [Group X] [Finite X] (hZ : Subgroup.ce
       Y.mul_mem ((Subgroup.mem_normalizer_iff.mp hfN α).mp hα) (Y.inv_mem hα)
     have heq : ι f * α * (ι f)⁻¹ * α⁻¹ = ι (f * (α f)⁻¹) := by
       have h1 : α * (ι f)⁻¹ * α⁻¹ = (ι (α f))⁻¹ := by
-        rw [← map_inv ι f, hι, mul_conj_mul_inv, map_inv α, map_inv]
+        rw [← map_inv ι f, hι, Fischer.mul_conj_mul_inv, map_inv α, map_inv]
       calc ι f * α * (ι f)⁻¹ * α⁻¹ = ι f * (α * (ι f)⁻¹ * α⁻¹) := by group
         _ = ι (f * (α f)⁻¹) := by rw [h1, map_mul, map_inv]
     rw [heq] at hc
@@ -239,7 +240,7 @@ theorem m12_fix :
       (∀ i : Fin 12, ¬ ((beta ⁅x, y⁆).1 i = i ∧ (beta x).1 i = i)) ∧
       (beta ⁅x, y⁆).1 2 = 2 ∧ (beta y).1 2 = 2 ∧
       ∀ i : Fin 12, ¬ ((⁅x, y⁆ : G12).1 i = i ∧ y.1 i = i) := by
-  have h := m12_fix_check
+  have h := CertificateChecks.KernelItem434.m12_fix
   simp only [m12FixCheck, Bool.and_eq_true, beq_iff_eq, List.all_eq_true, List.mem_range,
     Bool.or_eq_true, Bool.not_eq_true', beq_eq_false_iff_ne, ne_eq] at h
   obtain ⟨⟨⟨⟨⟨hz0, hx0⟩, hzx⟩, hz2⟩, hy2⟩, hzy⟩ := h
@@ -305,13 +306,13 @@ theorem inner_of_fix_F
 theorem card_centralizer_E
     {v : G12} (hv : v ∈ basisE.sub) (hv1 : v ≠ 1) :
     Nat.card (Subgroup.centralizer ({v} : Set G12)) = 54 :=
-  m12_cent_check v (List.mem_append_left _
+  CertificateChecks.KernelItem434.m12_cent v (List.mem_append_left _
     ((CFSG.RankThree.PartTwo.Toolkit.M12.mem_E_iff v).1 hv)) hv1
 
 theorem card_centralizer_F
     {v : G12} (hv : v ∈ basisF.sub) (hv1 : v ≠ 1) :
     Nat.card (Subgroup.centralizer ({v} : Set G12)) = 54 :=
-  m12_cent_check v (List.mem_append_right _
+  CertificateChecks.KernelItem434.m12_cent v (List.mem_append_right _
     ((CFSG.RankThree.PartTwo.Toolkit.M12.mem_F_iff v).1 hv)) hv1
 
 theorem mem_of_commute_of_card {B : Subgroup G12} (hBc : Nat.card B = 9)
@@ -331,7 +332,7 @@ theorem noSignalizer_E
     CFSG.RankThree.PartTwo.Toolkit.M12.card_centralizer_basisE
   have hab : ∀ a ∈ basisE.sub, ∀ b ∈ basisE.sub, a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val (hE.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
-  refine noSignalizer_of_inner m12_center (fun W hW3 hEW => ?_) inner_of_fix_E
+  refine noSignalizer_of_inner CFSG.Sporadic.Schreier.m12_center_eq_bot' (fun W hW3 hEW => ?_) inner_of_fix_E
   exact eq_bot_of_le_normalizer_of_cent hE basisE.card hW3 hEW
     (fun v hv hv1 => card_centralizer_E hv hv1)
     (mem_of_commute_of_card basisE.card hCE hab)
@@ -342,7 +343,7 @@ theorem noSignalizer_F
     CFSG.RankThree.PartTwo.Toolkit.M12.card_centralizer_basisF
   have hab : ∀ a ∈ basisF.sub, ∀ b ∈ basisF.sub, a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val (hF.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
-  refine noSignalizer_of_inner m12_center (fun W hW3 hFW => ?_) inner_of_fix_F
+  refine noSignalizer_of_inner CFSG.Sporadic.Schreier.m12_center_eq_bot' (fun W hW3 hFW => ?_) inner_of_fix_F
   exact eq_bot_of_le_normalizer_of_cent hF basisF.card hW3 hFW
     (fun v hv hv1 => card_centralizer_F hv hv1)
     (mem_of_commute_of_card basisF.card hCF hab)
@@ -412,7 +413,7 @@ theorem fixGen_of_m12GenCheck {B : Subgroup G12} {ws : List (List ℤ)} {ps : Li
 @[expose] noncomputable def pA2 (i : ℕ) : G12 := if i = 3 then x * y ^ 2 else ⁅x, y⁆
 
 theorem fixGen_A : FixGen basisA.sub := by
-  refine fixGen_of_m12GenCheck m12_genA_check pA fun i hi => ?_
+  refine fixGen_of_m12GenCheck CertificateChecks.KernelItem434.m12_genA pA fun i hi => ?_
   have hz : ⁅x, y⁆ ∈ basisA.sub := Subgroup.subset_closure (Set.mem_insert _ _)
   have ha : x * y ∈ basisA.sub := Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl)
   have hlen : sigAW.length = 4 := rfl
@@ -427,7 +428,7 @@ theorem fixGen_A : FixGen basisA.sub := by
       by rw [pA, ite_eq_right (by decide)]; exact hz⟩
 
 theorem fixGen_A' : FixGen basisA'.sub := by
-  refine fixGen_of_m12GenCheck m12_genA2_check pA2 fun i hi => ?_
+  refine fixGen_of_m12GenCheck CertificateChecks.KernelItem434.m12_genA2 pA2 fun i hi => ?_
   have hz : ⁅x, y⁆ ∈ basisA'.sub := Subgroup.subset_closure (Set.mem_insert _ _)
   have ha : x * y ^ 2 ∈ basisA'.sub := Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl)
   have hlen : sigA2W.length = 4 := rfl

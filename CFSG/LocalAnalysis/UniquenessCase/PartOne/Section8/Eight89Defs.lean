@@ -157,3 +157,28 @@ structure Y889 {G : Type} [Group G] [Finite G] (D : Data G) (L P Y : Subgroup G)
     5 ∣ Nat.card Y → 2 ≤ CFSG.Open.pRank 5 (⊤ : Subgroup Y)
 
 end CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8
+open Subgroup
+open CFSG.LocalAnalysis.UniquenessCase.UC22
+open CFSG.LocalAnalysis.UniquenessCase.UC22.F08
+
+public theorem k89oc_card_Bar2_K
+    {G : Type} [Group G] [Finite G] {D : Data G} {L P : Subgroup G} {ω : G}
+    (hFacts : AllFacts889 D) (hω : Set889 D L P ω) :
+    Nat.card (Bar2 (K889 L ω)) = 1080 := by
+  obtain ⟨-, hZ, hAlt⟩ := (hFacts L P ω hω).alt6
+  have hcard_quot :
+      Nat.card (Bar2 (K889 L ω) ⧸ Subgroup.center (Bar2 (K889 L ω))) = 360 := by
+    obtain ⟨e⟩ := hAlt
+    rw [Nat.card_congr e.toEquiv, nat_card_alternatingGroup]
+    norm_num
+  have h := Subgroup.card_eq_card_quotient_mul_card_subgroup
+    (Subgroup.center (Bar2 (K889 L ω)))
+  rw [hZ, hcard_quot] at h
+  norm_num at h
+  exact h
+
+end CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8

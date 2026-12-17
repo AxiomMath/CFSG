@@ -24,7 +24,7 @@ theorem a6fus_le_centralizer_of_wc {P : Sylow 3 G} {x : G} (hxP : x ∈ (P : Sub
     rw [subgroupOf_eq_top] at htop
     exact htop.trans inf_le_right
   obtain ⟨n, hnN, hnQ⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
+    exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
   have hxQ : x ∈ Q := ⟨hxP, mem_centralizer_singleton_iff.mpr rfl⟩
   have hconj : (n : G) * x * (n : G)⁻¹ ∈ Q := by
     have h := (mem_normalizer_iff.mp hnN ⟨x, hxP⟩).mp (mem_subgroupOf.mpr hxQ)

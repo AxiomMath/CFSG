@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.HFCode24
 public import Certificates.Certificate490031
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -9,20 +10,16 @@ namespace CFSG.Quasithin.H.Mathieu
 
 open CFSG.Monster.Code CFSG.QuasithinUnique.Setup.X1
 
-theorem h165All :
-    forallGreedyAll pos24s2 inv24s2 predH165 6 [] = true :=
-  Certificates.certificate490031
-
 theorem h165Greedy {k : ℕ}
     (hk : k ≤ 6) : forallGreedy T24s2.invols predH165 k [] = true :=
-  (forallGreedyP_eq pos24s2_eq predH165 k []).symm.trans (forallGreedyAll_le 6 [] h165All k hk)
+  (forallGreedyP_eq pos24s2_eq predH165 k []).symm.trans (forallGreedyAll_le 6 [] Certificates.certificate490031 k hk)
 
 theorem predH165_spec {l : List T24s2.Elem} (hl : IndepList l)
     (h : predH165 l = true) (hlen : l.length = 6)
     (hd : 11 - Nat.log 2 (fixMasks 11 codeAct24 l).length ≤ 7) :
     ∀ x ∈ subprods l, T24s2.arr x ∈ ksRefArrs := by
   have hinv : ∀ a ∈ l, a * a = 1 := (isCommInvol_of_indepList hl).1
-  rw [predH165, Bool.and_eq_true, codeFixMasks24_eq hinv] at h
+  rw [predH165, Bool.and_eq_true, CertificateChecks.KernelHMathieu.T24.codeFixMasks_eq hinv] at h
   obtain ⟨-, h⟩ := h
   simp only [Bool.or_eq_true, bne_iff_ne, ne_eq, decide_eq_true_eq, List.all_eq_true,
     List.contains_iff_mem] at h
@@ -111,12 +108,9 @@ theorem chainH165
   obtain ⟨g, l, hind, hpred, hchain⟩ := exists_chainModel psiC24 (rhoC11_injective _ _) phi24
     (T24s2.toSub_injective _ _) card_T24s2 (fun _ h1 h2 => T24s2.mem_invols h1 h2)
     (h165Greedy hk) e (map_le_rangeC24 hLM he hA) hAe hcard
-  have hcl := card_of_chainSub hchain (chainAutC24_injective e g) hind
+  have hcl := ASVolI.AppH.chain_card hchain (chainAutC24_injective e g) hind
   rw [hcard] at hcl
   exact ⟨g, l, hind, hpred, hchain, (Nat.pow_right_injective (le_refl 2) hcl).symm⟩
-
-private theorem congrHom_apply24 {V W : Type*} [CommGroup V] [CommGroup W] (e : V ≃* W)
-    (x : MulAut V) (w : W) : congrHom e x w = e (x (e.symm w)) := rfl
 
 private theorem chainAut_apply24 {V : Type*} [CommGroup V] {n : ℕ} {K P : Type*} [Group K]
     [Finite K] [Group P] (e : V ≃* Wn n) (ψ : K →* MulAut (Wn n)) (φ : P →* K) (g : K)
@@ -140,7 +134,7 @@ theorem chain_conj_of_subprods_eq {e : V ≃* W11}
     intro w
     have h : (congrHom e c) w = (psiC24 (g'⁻¹ * g)) w :=
       congrArg (fun f : MulAut W11 => f w) hc
-    rw [congrHom_apply24 e c w] at h
+    rw [congrHom_apply e c w] at h
     exact h.symm
   have hkeyC : ∀ w : W11, (psiC24 g')⁻¹ (psiC24 g w) = e (c (e.symm w)) := by
     intro w
@@ -190,7 +184,7 @@ theorem h165_offender_chain
     ∃ (g : ↥AutPerm) (l : List T24s2.Elem), IndepList l ∧ l.length = 6 ∧
       IsChainSub (chainAut e psiC24 phi24 g) l A ∧ ∀ x ∈ subprods l, T24s2.arr x ∈ ksRefArrs := by
   obtain ⟨⟨hAM, hA1, hAe⟩, hoff⟩ := hA
-  have : Finite (MulAut V) := finite_mulAut V
+  have : Finite (MulAut V) := finite_mulAut_of_finite V
   obtain ⟨k, hk⟩ := exists_card_eq_two_pow_of_isElemAbelian (isElemAbelian2_iff.mp hAe)
   have hk6 : k ≤ 6 := code24_card_le hLM h hAM hAe hk
   have hk1 : 1 ≤ k := by

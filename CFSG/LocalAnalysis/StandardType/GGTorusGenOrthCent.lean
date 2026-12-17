@@ -13,6 +13,7 @@ public import CFSG.RankThree.PartOne.CTP.SeitzThree
 public import CFSG.RankThree.PartOne.CTP.SeitzTransfer
 public import CFSG.RankThree.PartOne.CTP.StrongPFinal
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
+import CFSG.Mathlib.LinearAlgebra.DFinsupp
 
 public section
 
@@ -260,7 +261,7 @@ private theorem exists_piece_full_order (hp : p.Prime) (F : SevOm.Frame Q p E r)
       Submodule.mem_sup.mp (hcompl.sup_eq_top ▸ Submodule.mem_top (x := v))
     have h2 := Submodule.iSup_induction (motive := fun x => (y ^ p ^ (e - 1)) x = x) F.U hu
       (fun j x hx => h j x hx) (by simp) (fun x y hx hy => by simp only [map_add, hx, hy])
-    rw [map_add, pow_apply_of_fixed (hyW w ((hWfix w).mp hw)) (p ^ (e - 1)), h2]
+    rw [map_add, pow_apply_of_mem_fixSub (hyW w ((hWfix w).mp hw)) (p ^ (e - 1)), h2]
     rfl
   have hdvd : orderOf y ∣ p ^ (e - 1) := orderOf_dvd_iff_pow_eq_one.mpr h1
   rw [hy] at hdvd
@@ -308,7 +309,7 @@ private theorem piece_extension (hQ : (polarBilin Q).Nondegenerate)
     rw [toAdd_ofAdd, Pi.single_eq_same]; exact one_ne_zero
   have hmove : ∃ s ∈ F.U j0, y s ≠ s := by
     by_contra h; push Not at h
-    exact hu0ne (pow_apply_of_fixed (h u0 hu0) (p ^ (e - 1)))
+    exact hu0ne (pow_apply_of_mem_fixSub (h u0 hu0) (p ^ (e - 1)))
   have hypow : y ^ p ^ e = 1 := by rw [← hy]; exact pow_orderOf_eq_one y
   have hblock := extendId_isBlock hUj hyO hypow (hU j0) (hU' j0) hmove
   set Y : V ≃ₗ[K] V := extendId hUj y (hU j0) (hU' j0) with hY

@@ -49,9 +49,10 @@ public import CFSG.RankThree.PartTwo.Sec6.Statements
 public import CFSG.RankThree.S4Free.SuzukiEight
 public import CFSG.Sporadic.HeldB.Common
 public import Certificates.Certificate14953
-public import Certificates.Certificate7233Base
 public import Certificates.Certificate8166
 import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GU64Pieces
+import CFSG.Mathlib.Algebra.Group.Pi.Lemmas
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -59,18 +60,6 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly CFSG.Open
 open scoped Matrix
-
-private theorem lblk_mulSingle_conj {r : ℕ} {G : Fin r → Type} [∀ j, Group (G j)]
-    (i : Fin r) (w : ∀ j, G j) (x : G i) :
-    w * MonoidHom.mulSingle G i x * w⁻¹ =
-      MonoidHom.mulSingle G i (w i * x * (w i)⁻¹) := by
-  ext j
-  by_cases hj : j = i
-  · subst hj
-    simp [MonoidHom.mulSingle_apply]
-  · simp only [Pi.mul_apply, Pi.inv_apply, MonoidHom.mulSingle_apply]
-    rw [Pi.mulSingle_eq_of_ne hj, Pi.mulSingle_eq_of_ne hj]
-    simp
 
 private theorem lblk_pi_mul_single {r : ℕ} {M : Fin r → Type} [∀ j, NonUnitalNonAssocSemiring (M j)]
     (i : Fin r) (W : ∀ j, M j) (Y : M i) :
@@ -89,30 +78,6 @@ private theorem lblk_pi_single_smul {K : Type} [Field K] {r : ℕ} {M : Fin r �
   · subst hj; simp
   · simp [Pi.single_eq_of_ne hj]
 
-private theorem lblk_scalar_eq_smul_one {K : Type} [Field K] {a : ℕ} (c : K) :
-    Matrix.scalar (Fin a) c = c • (1 : Matrix (Fin a) (Fin a) K) := by
-  ext p q
-  by_cases hpq : p = q <;> simp [Matrix.scalar_apply, hpq]
-
-private theorem lblk_mulVec_inv_mul {K : Type} [Field K] {n : ℕ} (B : GL (Fin n) K)
-    (u : Fin n → K) :
-    (((B⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K)) *ᵥ
-      ((B : Matrix (Fin n) (Fin n) K) *ᵥ u) = u := by
-  rw [Matrix.mulVec_mulVec]
-  have h : ((B⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) *
-      (B : Matrix (Fin n) (Fin n) K) = 1 := Units.inv_mul B
-  rw [h, Matrix.one_mulVec]
-
-private theorem lblk_exists_mulVec_ne_zero {K : Type} [Field K] {n : ℕ}
-    {M : Matrix (Fin n) (Fin n) K} (hM : M ≠ 0) : ∃ v : Fin n → K, M *ᵥ v ≠ 0 := by
-  by_contra h
-  push Not at h
-  apply hM
-  ext i j
-  have h1 := congrFun (h (Pi.single j 1)) i
-  rw [Matrix.mulVec_single_one] at h1
-  simpa using h1
-
 private theorem lblk_mu_eq_one_of_eigen {K : Type} [Field K] {n : ℕ} {A B : GL (Fin n) K}
     {μ γ : K}
     (hAB : (A : Matrix (Fin n) (Fin n) K) * (B : Matrix (Fin n) (Fin n) K) =
@@ -125,13 +90,13 @@ private theorem lblk_mu_eq_one_of_eigen {K : Type} [Field K] {n : ℕ} {A B : GL
   have hB_ne : ((B : Matrix (Fin n) (Fin n) K) *ᵥ u) ≠ 0 := by
     intro h0
     apply hu
-    have h := lblk_mulVec_inv_mul B u
+    have h := gl_inv_mulVec_mulVec B u
     rw [h0, Matrix.mulVec_zero] at h
     exact h.symm
   have hA_ne : ((A : Matrix (Fin n) (Fin n) K) *ᵥ u) ≠ 0 := by
     intro h0
     apply hu
-    have h := lblk_mulVec_inv_mul A u
+    have h := gl_inv_mulVec_mulVec A u
     rw [h0, Matrix.mulVec_zero] at h
     exact h.symm
   have hγ : γ ≠ 0 := by
@@ -240,7 +205,7 @@ theorem ggNbrLSideLin_block {K : Type} [Field K] [Finite K] (h2 : (2 : K) = 0) {
       apply Units.ext
       funext i j
       exact (IsEmpty.false i).elim
-    exact CFSG.LieType.SemisimpleCentralizers.Held.not_isQuasisimple_of_comm hcomm hM.2.2
+    exact Quasithin.Background.Harris.CaseClassificationAndDescent.TwoComp.TensorAux.not_isQuasisimple_of_comm hcomm hM.2.2
   have hA3copy := hA3
   obtain ⟨c, hc⟩ := hA3
   have hodd : Odd (orderOf A) :=
@@ -348,7 +313,7 @@ theorem ggNbrLSideLin_block {K : Type} [Field K] [Finite K] (h2 : (2 : K) = 0) {
       rw [hmrepr, ← hw]
       rw [← map_inv, ← map_mul, ← map_mul]
       rw [show w * mS (eJ m) * w⁻¹ = mS (w i * eJ m * (w i)⁻¹) from
-        lblk_mulSingle_conj i w (eJ m)]
+        uni_mulSingle_conj i w (eJ m)]
     have hz'mem : w i * ((eJ m : ↥(StatedSL (blk i) (D i))) : GL (Fin (blk i)) (D i)) *
         (w i)⁻¹ ∈ StatedSL (blk i) (D i) := by
       have hmem : θ (mS (w i * ((eJ m : ↥(StatedSL (blk i) (D i))) : GL (Fin (blk i)) (D i)) *
@@ -440,7 +405,7 @@ theorem ggNbrLSideLin_block {K : Type} [Field K] [Finite K] (h2 : (2 : K) = 0) {
       obtain ⟨m, hm_ne⟩ : ∃ m : ↥M, m ≠ 1 := by
         by_contra h
         push Not at h
-        exact CFSG.LieType.SemisimpleCentralizers.Held.not_isQuasisimple_of_comm
+        exact Quasithin.Background.Harris.CaseClassificationAndDescent.TwoComp.TensorAux.not_isQuasisimple_of_comm
           (fun a b : ↥M => by rw [h a, h b]) hM.2.2
       have hm1 : ((m : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) - 1 ≠ 0 := by
         intro h0

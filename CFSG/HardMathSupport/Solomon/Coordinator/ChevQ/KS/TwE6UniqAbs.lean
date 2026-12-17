@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Dickson.I271.Support.OuterKData
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.Bal209TwoIn
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -19,44 +20,6 @@ namespace TwE6UniqAbs
     ∀ β : MulAut (twistedE6RootGroup K σ), β ^ 3 = 1 → β ≠ 1 →
       ∀ J J' : Subgroup (twistedE6RootGroup K σ), GLAPComponent 3 (fixSubgroup β) J →
         GLAPComponent 3 (fixSubgroup β) J' → J = J'
-
-theorem eq_of_map_eq_of_perfect {K Q : Type*} [Group K] [Group Q] (π : K →* Q)
-    (hker : π.ker ≤ Subgroup.center K) {J₁ J₂ : Subgroup K} (h₁ : ⁅J₁, J₁⁆ = J₁)
-    (h₂ : ⁅J₂, J₂⁆ = J₂) (h : J₁.map π = J₂.map π) : J₁ = J₂ := by
-  have key : ∀ {A B : Subgroup K}, ⁅A, A⁆ = A → ⁅B, B⁆ = B → A.map π ≤ B.map π → A ≤ B := by
-    intro A B hA hB hle
-    conv_lhs => rw [← hA]
-    rw [Subgroup.commutator_le]
-    intro x hx y hy
-    obtain ⟨xb, hxb, hxe⟩ := hle ⟨x, hx, rfl⟩
-    obtain ⟨yb, hyb, hye⟩ := hle ⟨y, hy, rfl⟩
-    have hz₁ : xb⁻¹ * x ∈ Subgroup.center K := hker (by
-      rw [MonoidHom.mem_ker, map_mul, map_inv, hxe, inv_mul_cancel])
-    have hz₂ : yb⁻¹ * y ∈ Subgroup.center K := hker (by
-      rw [MonoidHom.mem_ker, map_mul, map_inv, hye, inv_mul_cancel])
-    have hx' : x = xb * (xb⁻¹ * x) := by group
-    have hy' : y = yb * (yb⁻¹ * y) := by group
-    have hc := commutatorElement_mul_mul' (a := xb) (b := yb) (z₁ := xb⁻¹ * x) (z₂ := yb⁻¹ * y)
-      (Commute.symm (Subgroup.mem_center_iff.1 hz₁ yb))
-      (Commute.symm (Subgroup.mem_center_iff.1 hz₁ _))
-      (Commute.symm (Subgroup.mem_center_iff.1 hz₂ xb))
-    rw [← hx', ← hy'] at hc
-    rw [hc]
-    have : ⁅xb, yb⁆ ∈ ⁅B, B⁆ := Subgroup.commutator_mem_commutator hxb hyb
-    rwa [hB] at this
-  exact le_antisymm (key h₁ h₂ h.le) (key h₂ h₁ h.ge)
-
-theorem alpha_eq_one_of_beta_eq_one {K Q : Type*} [Group K] [Group Q] (π : K →* Q)
-    (hker : π.ker ≤ Subgroup.center K) (α : MulAut K) (β : MulAut Q)
-    (hαβ : ∀ k, π (α k) = β (π k)) (hperf : commutator K = ⊤) (hβ : β = 1) : α = 1 := by
-  have hfix : ⁅(⊤ : Subgroup K), (⊤ : Subgroup K)⁆ ≤ fixSubgroup α := by
-    rw [Subgroup.commutator_le]
-    intro k₁ _ k₂ _
-    exact comm_mem_fixSubgroup π hker α β hαβ (by rw [mem_fixSubgroup, hβ]; rfl)
-      (by rw [mem_fixSubgroup, hβ]; rfl)
-  rw [← _root_.commutator_def, hperf] at hfix
-  refine MulEquiv.ext fun k => ?_
-  exact mem_fixSubgroup.1 (hfix (Subgroup.mem_top k))
 
 section Main
 
@@ -98,7 +61,7 @@ theorem bal209TwoUniq_of_model (hM : TwE6UniqModel) : Bal209TwoUniq := by
         rw [pow_succ, pow_succ, MulAut.mul_apply, MulAut.mul_apply, ← hαβ, ih]
     rw [h1 3 k, hα3]
     rfl
-  have hβ1 : β ≠ 1 := fun h => hα1 (alpha_eq_one_of_beta_eq_one π hker α β hαβ hKq.1 h)
+  have hβ1 : β ≠ 1 := fun h => hα1 (KSF4SU3.alpha_eq_one_of_beta_eq_one π hker α β hαβ hKq.1 h)
   have hJ₁ := glaPComponent_fixSubgroup Nat.prime_three haN hJ
   have hJ₁' := glaPComponent_fixSubgroup Nat.prime_three haN hJ'
   rw [← hαdef] at hJ₁ hJ₁'
@@ -126,14 +89,14 @@ theorem bal209TwoUniq_of_model (hM : TwE6UniqModel) : Bal209TwoUniq := by
           GLAPComponent 3 (fixSubgroup (MulAut.congr e β)) ((J₀.map π).map e.toMonoidHom) := by
       intro J₀ hJ₀
       have h1 := glaPComponent_map Nat.prime_three e.toMonoidHom (coprime_ker_mulEquiv e _) hJ₀
-      rwa [← fixSubgroup_congr e β] at h1
+      rwa [← LocalAnalysis.GLTheoremA.kdc_fixSubgroup_congr e β] at h1
     have heq := hM K' hcard4 σ hσ2 (MulAut.congr e β) hβ' hβ1' _ _ (hmap hJ₂) (hmap hJ₂')
     have heq' : (J.subgroupOf K).map π = (J'.subgroupOf K).map π :=
       Subgroup.map_injective e.injective heq
     have hperf := fun {J₀ : Subgroup ↥K} (h : GLAPComponent 3 (fixSubgroup α) J₀) =>
       glaPComponent_perfect h
     have hsub : J.subgroupOf K = J'.subgroupOf K :=
-      eq_of_map_eq_of_perfect π hker (hperf hJ₁) (hperf hJ₁') heq'
+      StandardType.TableCRes.tcPerfect_eq_of_map_eq π hker (hperf hJ₁) (hperf hJ₁') heq'
     have hJK : J ≤ K := hJ.1.trans inf_le_left
     have hJ'K : J' ≤ K := hJ'.1.trans inf_le_left
     have := (Subgroup.subgroupOf_inj).1 hsub

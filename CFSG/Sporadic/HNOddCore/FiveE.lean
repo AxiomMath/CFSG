@@ -5,7 +5,6 @@ public import Certificates.Certificate2085
 public import Certificates.Certificate2096
 public import Certificates.Certificate2097
 public import Certificates.Certificate2100
-public import Certificates.Certificate2102
 public import Certificates.Certificate2104
 public import Certificates.Certificate16041
 public import Certificates.Certificate2107
@@ -16,12 +15,6 @@ namespace CFSG.Sporadic.HNOddCore
 
 open CFSG.Sporadic.HNSchreier CFSG.Sporadic.HNSchreier.Native CFSG.ONSchreier
 open CFSG.ONSchreier.Native CFSG.Sporadic.HNOddCore.Native Equiv Equiv.Perm
-
-theorem range_pt_univ {M : ℕ} {L : Array ℕ} (hL : PtList M L) (h : L.size = M) :
-    Set.range hL.pt = Set.univ := by
-  have hb : Function.Bijective hL.pt :=
-    (Fintype.bijective_iff_injective_and_card hL.pt).2 ⟨hL.pt_injective, by simp [h]⟩
-  exact Set.range_eq_univ.2 hb.2
 
 theorem card_sup_of_comm {G0 : Type*} [Group G0] {J : Subgroup G0} [Finite J] {A B : Subgroup J}
     (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) (hi : A ⊓ B = ⊥) :
@@ -98,7 +91,7 @@ theorem orbit_IJ :
   obtain ⟨hc, hsz⟩ := iOrbit_parts
   have h := orbit_eq_of_cert omList hactI hc
   dsimp only at h
-  rw [closure_iSm_eq, range_pt_univ _ (by rw [hsz, fFixed_size]), Set.image_univ] at h
+  rw [closure_iSm_eq, PtList.range_eq_univ _ (by rw [hsz, fFixed_size]), Set.image_univ] at h
   have hx0 : x0 ∈ MulAction.orbit IJ (omList.pt ((ptList_of_pointsOK
       (orbitCertOK_spec hc).2.1).pt ⟨0, (orbitCertOK_spec hc).1⟩)) := by
     rw [h, ← x0_eq_pt0]

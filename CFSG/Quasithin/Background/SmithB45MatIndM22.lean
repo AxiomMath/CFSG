@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.SmithB45MatM22
 public import CFSG.Quasithin.Background.SmithB45MatIndFlag
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -14,9 +15,9 @@ theorem lin_matOf_eq {n : ℕ} {F : MulAut (Multiplicative (Fin n → ZMod 2))} 
     (hF : ∀ m, F (toW n m) = toW n (f m)) :
     lin n (matOf n f) = Matrix.toLin' (mulAutMat n F) := by
   refine lin_eq_of_toVec fun k => ?_
-  rw [matOf, getD_map_range _ _ k.isLt, Matrix.toLin'_apply, mulAutMat_mulVec]
+  rw [matOf, getD_map_range _ _ k.isLt, Matrix.toLin'_apply', Matrix.mulVecLin_apply, M12.mulAutMat_mulVec]
   have h1 : (Multiplicative.ofAdd (Pi.single k 1 : Fin n → ZMod 2)) = toW n (2 ^ k.val) := by
-    rw [toW, bvec_two_pow]
+    rw [toW, M12.bvec_two_pow]
   rw [h1, hF]
   rfl
 

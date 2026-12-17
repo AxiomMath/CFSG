@@ -18,9 +18,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalReflectionSplitting
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListA7Iso
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L122AProved
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsSporSimpleTop
-public import CFSG.Permutation.AlternatingAutomorphism
 public import CFSG.Quasithin.Background.B5FinOut
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Dihedral
 public import CFSG.Quasithin.Background.E3OffenderB
 public import CFSG.Quasithin.Background.F1VertexCore
@@ -65,13 +63,14 @@ public import CFSG.Sporadic.Schreier.M11
 public import CFSG.Sporadic.Schreier.M22
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CPrime
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.DihedralAut
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Transvection.Statement
-public import CFSG.Walter.J1
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
+import CFSG.Mathlib.GroupTheory.PGroup
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
 
 public section
 
@@ -89,7 +88,7 @@ theorem pCoreOf_eq_of_parabolicFacts {G : Type*} [Group G] [Finite G] {P Q : Sub
   · exfalso
     apply hne
     have h0 : perfectCore P = ⊥ :=
-      G24Split.eq_bot_of_perfect_of_isPGroup (perfectCore_perfect P) (hF.pGroup.to_le h)
+      eq_bot_of_perfect_of_isPGroup (perfectCore_perfect P) (hF.pGroup.to_le h)
     rw [h0]
     exact le_bot_iff.1 (pCoreOf_le 2 ⊥)
   · exact G2Rad.pCoreOf_perfectCore_eq hF.le hF.normalizes hF.pGroup h
@@ -533,7 +532,7 @@ theorem d4ParabolicIrred
     rw [map_perfectCore, hM]
   have hO : (pCoreOf 2 (perfectCore M)).map ι =
       pCoreOf 2 (perfectCore (graphFixedParabolic TwistTag.D4 K σ.toRingHom {a})) := by
-    rw [← G24X3.pCoreOf_map_of_inj ι hι, hK']
+    rw [← ASVolI.burnsideB46_pCoreOf_map ι hι, hK']
   have hcardQ : Nat.card ↥((pCoreOf 2 (perfectCore M)).map ι) = (2 ^ n) ^ (1 + 2 * 4) := by
     rw [Subgroup.card_map_of_injective hι]
     exact hsp.2.1

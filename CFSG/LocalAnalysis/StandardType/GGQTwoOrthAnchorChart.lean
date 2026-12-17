@@ -20,6 +20,7 @@ import CFSG.LocalAnalysis.StandardType.GGQTwoOrthogonalMarking
 import CFSG.LocalAnalysis.StandardType.GGSpJoinBstarSplit
 import CFSG.ClassicalInvolution.Phan.PhanDn.NormForm
 import Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -262,36 +263,6 @@ theorem exists_omKFrame_calibrated {G : Type} [Group G] [Finite G] {L Bs : Subgr
     π χ hχ
   exact ⟨π', hπ', _, _, hframe⟩
 
-private theorem oaH_exists_zeta_of_card_four {K : Type} [Field K] [Finite K]
-    (hK : Nat.card K = 4) :
-    ∃ ζ : K, ζ ^ 2 + ζ + 1 = 0 := by
-  classical
-  let : Fintype K := Fintype.ofFinite K
-  have hcard : ({0, 1} : Finset K).card < (Finset.univ : Finset K).card := by
-    rw [Finset.card_univ, ← Nat.card_eq_fintype_card, hK]
-    simp
-  obtain ⟨ζ, -, hζnotmem⟩ := Finset.exists_mem_notMem_of_card_lt_card hcard
-  have hζ0 : ζ ≠ 0 := by
-    intro h
-    apply hζnotmem
-    simp [h]
-  have hζ1 : ζ ≠ 1 := by
-    intro h
-    apply hζnotmem
-    simp [h]
-  have hζ3 : ζ ^ 3 = 1 := by
-    have h := FiniteField.pow_card_sub_one_eq_one ζ hζ0
-    rw [← Nat.card_eq_fintype_card] at h
-    rw [hK] at h
-    norm_num at h
-    exact h
-  have hprod : (ζ - 1) * (ζ ^ 2 + ζ + 1) = 0 := by
-    calc
-      (ζ - 1) * (ζ ^ 2 + ζ + 1) = ζ ^ 3 - 1 := by ring
-      _ = 0 := by rw [hζ3]; ring
-  have hζm1 : ζ - 1 ≠ 0 := sub_ne_zero.mpr hζ1
-  exact ⟨ζ, (mul_eq_zero.mp hprod).resolve_left hζm1⟩
-
 section Context
 
 
@@ -394,7 +365,7 @@ theorem exists_omKFrame_of_qTwoOrth_over {G : Type} [Group G] [Finite G] {p : �
   have hK' : Nat.card K = (2 ^ 1) ^ 2 := by rw [hK]; norm_num
   let E : QuadExt F₀ K (unitaryInvolution K 2 1) :=
     CFSG.ClassicalInvolution.PhanDn.quadExt_of_card_of_char_two 1 hF2_1 hK'
-  obtain ⟨ζ, hζeq⟩ := oaH_exists_zeta_of_card_four hK
+  obtain ⟨ζ, hζeq⟩ := LocalAnalysis.GLTheoremA.u42_exists_cube_root hK
   have hdim' : Module.finrank F₀ V = 2 * n := by
     rw [hdim, hrank]
   obtain ⟨π', hπ', κ, χ, hframe⟩ :=

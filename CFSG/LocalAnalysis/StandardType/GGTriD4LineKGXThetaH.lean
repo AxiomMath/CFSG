@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTriD4LineKGXFix
 public import CFSG.LocalAnalysis.StandardType.GGTriD4LineModel
 import CFSG.RankThree.PartOne.KGD.D4T36Core
+import CFSG.Mathlib.Algebra.Star.Rat
 
 public section
 
@@ -43,11 +44,6 @@ private lemma card_trialityFixedField {K : Type} [Field K] {n : ℕ}
     (hK : Nat.card K = (2 ^ n) ^ 3) (σ : K ≃+* K) (hσ : ∀ c, σ c = c ^ 2 ^ n)
     (hn : 1 ≤ n) : Nat.card (trialityFixedField K σ.toRingHom) = 2 ^ n :=
   card_fixSubfield_cube Nat.prime_two hn hK σ hσ
-
-private lemma trialityFixedUnit_injective {K : Type} [Field K] (σ : K ≃+* K) :
-    Function.Injective (trialityFixedUnit K σ) := by
-  intro u v h
-  exact Units.ext (Subtype.ext (congrArg (fun w : Kˣ => (w : K)) h))
 
 private noncomputable def diagGL {k : Type} [Field k] (v : Fin 3 → kˣ) : GL (Fin 3) k :=
   Matrix.GeneralLinearGroup.mkOfDetNeZero (Matrix.diagonal fun i => (v i : k))
@@ -95,7 +91,7 @@ private lemma thetaDiag_det {K k : Type} [Field K] [Field k] [Algebra k K]
   rw [map_mul, Algebra.norm_algebraMap, hdeg]
   ring
 
-private lemma triD4LineMk_congr {K k : Type} [Field K] [Field k] [Algebra k K]
+public lemma triD4LineMk_congr {K k : Type} [Field K] [Field k] [Algebra k K]
     {g g' : GL (Fin 3) k} {c c' : Kˣ} (hg : g = g') (hc : c = c')
     (h : Matrix.GeneralLinearGroup.det g = Units.map (Algebra.norm k (S := K)) c)
     (h' : Matrix.GeneralLinearGroup.det g' = Units.map (Algebra.norm k (S := K)) c') :
@@ -193,7 +189,7 @@ theorem triD4Line_exists_thetaH
       (by rw [← Nat.card_eq_fintype_card, hK, pow_mul])
   have hσ3 : σ ^ 3 = 1 := by
     refine RingEquiv.ext fun c => ?_
-    rw [ringEquiv_pow_three_apply]
+    rw [iter_three]
     exact ringEquiv_cube_apply_eq hK hσ c
   have : Finite k := Nat.finite_of_card_ne_zero (by rw [hk]; positivity)
   have hdeg : Module.finrank k K = 3 := by
@@ -235,7 +231,7 @@ theorem triD4Line_exists_thetaH
       rw [he, ← trialityTorusHom_apply]
       exact hcy
     have hψc : ψ c = b := by
-      apply trialityFixedUnit_injective σ
+      apply TrialityCover.fu_injective σ
       rw [hb]
       exact Units.ext rfl
     have h2 : iso b = c := by

@@ -3,33 +3,15 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H301BGenHypAux
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H301BGenCop
 public import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
 
 public section
 
 namespace CFSG.LocalAnalysis.GLTheoremA.H301B
 
 open CFSG.Open
-
-private theorem le_normalizer_centralizer {G : Type*} [Group G] {A T : Subgroup G}
-    (hAT : A ≤ Subgroup.normalizer (T : Set G)) :
-    A ≤ Subgroup.normalizer (Subgroup.centralizer (T : Set G) : Set G) := by
-  intro a ha
-  have hT := Subgroup.mem_normalizer_iff.1 (hAT ha)
-  refine Subgroup.mem_normalizer_iff.2 fun x => ?_
-  simp only [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro hx t ht
-    have h1 := hx _ ((hT _).2 (by rwa [show a * (a⁻¹ * t * a) * a⁻¹ = t by group]))
-    calc t * (a * x * a⁻¹) = a * (a⁻¹ * t * a * x) * a⁻¹ := by group
-      _ = a * (x * (a⁻¹ * t * a)) * a⁻¹ := by rw [h1]
-      _ = a * x * a⁻¹ * t := by group
-  · intro hx t ht
-    have h1 := hx _ ((hT t).1 ht)
-    have h2 : a * (t * x) * a⁻¹ = a * (x * t) * a⁻¹ := by
-      calc a * (t * x) * a⁻¹ = a * t * a⁻¹ * (a * x * a⁻¹) := by group
-        _ = a * x * a⁻¹ * (a * t * a⁻¹) := h1
-        _ = a * (x * t) * a⁻¹ := by group
-    exact mul_left_cancel (mul_right_cancel h2)
 
 theorem eq_or_eq_of_hyperplane {G : Type*} [Group G] [Finite G] {p k : ℕ} [Fact p.Prime]
     (hp2 : p ≠ 2) (hk : ∀ j, 0 < j → j < k → ¬ 2 ^ j ≡ 1 [MOD p])
@@ -58,11 +40,11 @@ theorem eq_or_eq_of_hyperplane {G : Type*} [Group G] [Finite G] {p k : ℕ} [Fac
     exact hCB (Subgroup.mem_inf.2 ⟨hwR, mem_centralizer_of_hyperplane hp hHB hHc hbB hbH hwH
       (Subgroup.mem_centralizer_iff.1 hwb b (Subgroup.mem_zpowers b))⟩)
   have hbp : IsPGroup p (Subgroup.zpowers b) :=
-    (CFSG.SignalizerFunctor.Helpers.elementary_abelian_isPGroup p B hB).to_le
+    (RankThreeCoreUniqueness.Helpers.elementary_isPGroup p B hB).to_le
       (Subgroup.zpowers_le.2 hbB)
   have hmod := CFSG.SignalizerFunctor.Helpers.centralizer_card_modEq p hp (Subgroup.zpowers b) W
     hbp (Subgroup.zpowers_le.2 (hBW hbB))
-  have hZc := card_center_map_eq_two hR hZ
+  have hZc := card_center_map hR hZ
   rw [hfix, hZc] at hmod
   obtain ⟨n, hn⟩ := (hR.1.to_le (hWR.trans inf_le_left)).exists_card_eq
   obtain ⟨j, rfl⟩ : ∃ j, n = j + 1 := by
@@ -106,8 +88,8 @@ private theorem le_of_comm_hyperplane {G : Type*} [Group G] [Finite G] {p : ℕ}
     nlinarith
   have hNC := normalizer_le_centralizer_center hR hZ
   have hZc : ∀ z ∈ Z, ∀ r ∈ R, r * z = z * r := fun z hz r hr =>
-    (mem_center_map_iff.1 (hZ ▸ hz)).2 r hr
-  have hBp := CFSG.SignalizerFunctor.Helpers.elementary_abelian_isPGroup p B hB
+    (Quasithin.SteinbergBQ.mem_map_center_subtype.1 (hZ ▸ hz)).2 r hr
+  have hBp := RankThreeCoreUniqueness.Helpers.elementary_isPGroup p B hB
   intro x hx
   obtain ⟨hxR, hxH⟩ := Subgroup.mem_inf.1 hx
   have hRx : R ≤ Subgroup.centralizer ({x} : Set G) := by
@@ -127,7 +109,7 @@ private theorem le_of_comm_hyperplane {G : Type*} [Group G] [Finite G] {p : ℕ}
     have hbQ : b ∈ Subgroup.normalizer ((R ⊓ Subgroup.centralizer (H' : Set G) :
         Subgroup G) : Set G) :=
       Subgroup.inf_normalizer_le_normalizer_inf ⟨hBR hbB,
-        le_normalizer_centralizer (hBC.trans (Subgroup.centralizer_le_normalizer _)) hbB⟩
+        le_normalizer_centralizer_of (hBC.trans (Subgroup.centralizer_le_normalizer _)) hbB⟩
     refine (commute_of_trivial_free (P := R ⊓ Subgroup.centralizer (H : Set G)) (Z := Z)
       (hBp.to_le (Subgroup.zpowers_le.2 hbB)) hbQ
       (coprime_card_of_le_isPGroup_two hp hp2 hR.1 inf_le_left) (fun q hq hbq => ?_)
@@ -142,7 +124,7 @@ private theorem le_of_comm_hyperplane {G : Type*} [Group G] [Finite G] {p : ℕ}
     · rw [hZ]
       exact comm_mem_center_map hR (Subgroup.mem_inf.1 hw).1 (Subgroup.mem_inf.1 hq).1
   rw [hZ]
-  exact mem_center_map_iff.2
+  exact Quasithin.SteinbergBQ.mem_map_center_subtype.2
     ⟨hxR, fun r hr => Subgroup.mem_centralizer_singleton_iff.1 (hRx hr)⟩
 
 theorem radical_le_of_hyperplane_bound {G : Type*} [Group G] [Finite G] {p k : ℕ}
@@ -162,10 +144,10 @@ theorem radical_le_of_hyperplane_bound {G : Type*} [Group G] [Finite G] {p k : �
     rw [hB1, SetLike.mem_coe, Subgroup.mem_bot] at hc
     rw [hc, one_mul, mul_one]
   have hZc : ∀ z ∈ Z, ∀ r ∈ R, r * z = z * r := fun z hz r hr =>
-    (mem_center_map_iff.1 (hZ ▸ hz)).2 r hr
+    (Quasithin.SteinbergBQ.mem_map_center_subtype.1 (hZ ▸ hz)).2 r hr
   have hBZT : B ≤ Subgroup.normalizer ((T ⊓ Subgroup.centralizer (T : Set G) : Subgroup G) :
       Set G) :=
-    (le_inf hBT (le_normalizer_centralizer hBT)).trans Subgroup.inf_normalizer_le_normalizer_inf
+    (le_inf hBT (le_normalizer_centralizer_of hBT)).trans Subgroup.inf_normalizer_le_normalizer_inf
   have hsZT : s ∈ T ⊓ Subgroup.centralizer (T : Set G) :=
     Subgroup.mem_inf.2 ⟨hs, Subgroup.mem_centralizer_iff.2 fun t ht => (hsc t ht).symm⟩
   refine le_of_hyperplane_centralizers hp hB hB1 hBZT
@@ -173,7 +155,7 @@ theorem radical_le_of_hyperplane_bound {G : Type*} [Group G] [Finite G] {p k : �
     (fun H hHB hHc => ?_) hsZT
   have hBC : B ≤ Subgroup.centralizer (H : Set G) := fun c hc =>
     Subgroup.mem_centralizer_iff.2 fun h hh => hB.comm (hHB hh) hc
-  have hBN := le_normalizer_centralizer (hBC.trans (Subgroup.centralizer_le_normalizer _))
+  have hBN := le_normalizer_centralizer_of (hBC.trans (Subgroup.centralizer_le_normalizer _))
   have hZT' : Z ≤ T ⊓ Subgroup.centralizer (T : Set G) := le_inf hZT fun z hz =>
     Subgroup.mem_centralizer_iff.2 fun t ht => hZc z hz t (hTR ht)
   have hZH : Z ≤ Subgroup.centralizer (H : Set G) := Subgroup.le_centralizer_iff.1

@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432RowL3OuterLin
 import CFSG.RankThree.PartTwo.KFacts.AutPSUScalar
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -94,7 +95,7 @@ theorem rowOf_seven_SU3_of_odd_of_not_three_dvd : ∀ n : ℕ, 1 ≤ n → n % 2
       Group.isSolvable_of_surjective (f := eS.symm.toMonoidHom) eS.symm.surjective
     obtain ⟨a, b, hab⟩ := hna
     exact hab (IsSimpleGroup.comm_iff_isSolvable.mpr ‹_› a b)
-  · have hmod : 2 ^ n % 3 = 2 := two_pow_mod_three_of_odd (Nat.odd_iff.mpr hodd)
+  · have hmod : 2 ^ n % 3 = 2 := two_pow_mod_three_odd (Nat.odd_iff.mpr hodd)
     have h4 : 2 ^ 2 ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) (by omega)
     exact GoodRow.of_mulEquiv eS.symm
       ⟨listRow_projSU_three_of_mod_two (by omega) hmod,

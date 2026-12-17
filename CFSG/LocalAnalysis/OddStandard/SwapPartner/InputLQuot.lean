@@ -115,23 +115,6 @@ theorem conj_mem_map_centralizer {t : X} {f m : K ⧸ center K}
 
 end QuotConj
 
-theorem isSubnormal_subgroupOf_of_chain {G : Type*} [Group G] {N M F : Subgroup G}
-    (hNM : N ≤ M) (hMF : M ≤ F) (hN : ∀ m ∈ M, ∀ n ∈ N, m * n * m⁻¹ ∈ N)
-    (hM : ∀ f ∈ F, ∀ m ∈ M, f * m * f⁻¹ ∈ M) : (N.subgroupOf F).IsSubnormal := by
-  have hNMF : N.subgroupOf F ≤ M.subgroupOf F := by
-    intro x hx
-    rw [Subgroup.mem_subgroupOf] at hx ⊢
-    exact hNM hx
-  have hMnorm : (M.subgroupOf F).Normal := by
-    rw [Subgroup.normal_subgroupOf_iff_le_normalizer hMF]
-    exact Subgroup.le_normalizer_iff.mpr (fun f hf m hm => hM f hf m hm)
-  have hNnorm : ((N.subgroupOf F).subgroupOf (M.subgroupOf F)).Normal := by
-    rw [Subgroup.normal_subgroupOf_iff_le_normalizer hNMF, Subgroup.le_normalizer_iff]
-    intro m hm n hn
-    rw [Subgroup.mem_subgroupOf] at hn ⊢
-    exact hN (m : G) (Subgroup.mem_subgroupOf.mp hm) (n : G) (Subgroup.mem_subgroupOf.mp hn)
-  exact Subgroup.IsSubnormal.step _ _ hNMF hMnorm.isSubnormal hNnorm
-
 variable {X : Type*} [Group X] {K : Subgroup X} [K.Normal]
 
 theorem isSubnormal_map_subgroupOf_fixedSubgroup {t : X} {A : Subgroup X} (hAK : A ≤ K)
@@ -139,7 +122,7 @@ theorem isSubnormal_map_subgroupOf_fixedSubgroup {t : X} {A : Subgroup X} (hAK :
     (hAn : K ⊓ centralizer ({t} : Set X) ≤ normalizer (A : Set X)) :
     (((A.subgroupOf K).map (QuotientGroup.mk' (center K))).subgroupOf
       (fixedSubgroup (quotConj K t))).IsSubnormal := by
-  refine isSubnormal_subgroupOf_of_chain (G := K ⧸ center K)
+  refine subnormal_of_chain (G := K ⧸ center K)
     (N := (A.subgroupOf K).map (QuotientGroup.mk' (center K)))
     (M := ((K ⊓ centralizer ({t} : Set X)).subgroupOf K).map
       (QuotientGroup.mk' (center K)))

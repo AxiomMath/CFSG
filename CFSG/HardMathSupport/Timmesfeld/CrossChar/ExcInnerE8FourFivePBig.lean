@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerTwBigAnyClasses
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.BigAnyClassTriQuad
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.BigAnyQuad
+import CFSG.Shared.HardMathSupport.Timmesfeld.LangTorus.BigAnyClassTriQuad
 
 public section
 
@@ -43,11 +44,6 @@ theorem model_le_Γ_ofFrobenius_E8 (w : WeylGroup Tag.E8) (K : Type) [Field K] [
     exact Subgroup.relIndex_eq_one.1 h
   rw [LangDescent.model_eq, hd.Γ_eq]
   exact Subgroup.map_mono hfixle
-
-theorem e8PhiFourWeyl_sq_smul (δ : Fin Tag.E8.rank → ℤ) :
-    e8PhiFourWeyl • e8PhiFourWeyl • δ = -δ := by
-  rw [wordProd_smul_eq_wordMat_mulVec, wordProd_smul_eq_wordMat_mulVec, Matrix.mulVec_mulVec,
-    e8FourMat_rel, Matrix.neg_mulVec, Matrix.one_mulVec]
 
 theorem bigAnyPBigAtFrobenius_E8_four_five :
     BigAnyPBigAtFrobenius .E8 e8PhiFourWeyl 5 fun q => 5 ∣ q ^ 2 + 1 ∧ 4 ≤ q := by

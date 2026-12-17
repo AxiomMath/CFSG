@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Sporadic.Schreier.MathieuOddCoreOuter
+import CFSG.Batteries.Data.List.Basic
 
 public noncomputable section
 
@@ -88,7 +89,7 @@ variable (hn : n < 2 ^ 32) (Q : RawSchreierDatum n) (hQ : ValidSchreier Q)
 include hn hQ in
 theorem mem_allTables_rep {T : Table} (hT : T ∈ allTables Q) :
     ∃ x ∈ Q.originalSubgroup, Rep n T x := by
-  obtain ⟨x, hx, hTx⟩ := exists_mem_of_forall₂_right (forall₂_allTables hn Q) T hT
+  obtain ⟨x, hx, hTx⟩ := forall₂_mem_left (forall₂_allTables hn Q) T hT
   rw [List.mem_reverse, mem_enumeration_iff Q hQ] at hx
   exact ⟨x, hx, hTx⟩
 
@@ -145,8 +146,8 @@ theorem card_centralizerIn_eq_countP {T : Table} {x : Equiv.Perm (Fin n)} (hT : 
   have h1 : (allTables Q).countP (commT n T) =
       (enumeration Q).reverse.countP fun y => decide (x * y = y * x) :=
     countP_eq_of_forall₂ (forall₂_allTables hn Q) fun T' y hT' _ =>
-      ⟨fun h => decide_eq_true ((commT_iff hT hT').1 h),
-        fun h => (commT_iff hT hT').2 (of_decide_eq_true h)⟩
+      ⟨fun h => decide_eq_true ((OddStandard.commT_iff hT hT').1 h),
+        fun h => (OddStandard.commT_iff hT hT').2 (of_decide_eq_true h)⟩
   rw [h1, List.countP_reverse, ← card_subtype_eq_countP Q.originalSubgroup (enumeration Q)
     (enumeration_nodup Q hQ) (mem_enumeration_iff Q hQ)]
   refine Nat.card_congr ⟨fun y => ⟨⟨y, y.2.1⟩, (mem_centralizerIn.1 y.2).2.symm⟩,
@@ -198,7 +199,7 @@ theorem conjClasses_equiv_of_classOK (hok : classOK n gens gensInv (allTables Q)
     refine List.forall₂_same.2 fun T hT => ?_
     obtain ⟨c, hc, hTc⟩ := List.mem_flatMap.1 hT
     obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hc
-    obtain ⟨y, -, hTy⟩ := exists_mem_of_forall₂_right ((hLspec ⟨i, hi⟩).1) T hTc
+    obtain ⟨y, -, hTy⟩ := forall₂_mem_left ((hLspec ⟨i, hi⟩).1) T hTc
     rw [tablePerm_eq hTy]
     exact hTy
   have hnodup : (tableElems n FT).Nodup := nodup_of_keysDistinct hFT2 hkeys

@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Background.D36GluedL3Fin
 import CFSG.ClassicalInvolution.Q3.TL4D1ML32B
 public import Mathlib.Algebra.Order.Ring.Star
 public import Mathlib.Order.CompletePartialOrder
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple
+import Mathlib.GroupTheory.IndexNormal
 
 public section
 

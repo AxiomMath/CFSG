@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Fusion3.C
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.GzClass.InvGa
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.PerpProof.PerpBasic
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.StructGz
+import CFSG.Shared.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Classes
 
 public section
 
@@ -101,7 +102,7 @@ theorem tableV_cover_four_B_six (hI : TwoHSInterface) {a z : G} (h : IsF5Type a 
     have hm_eq : m = 2 := by omega
     have hxeq : x = (a * c) ^ 2 := by rw [hx, hm_eq]
     have hzx : IsConj z x := by rw [hxeq]; exact hi.2
-    exact absurd (hxa.trans hzx.symm) (not_isConj_of_isF5Type hI h)
+    exact absurd (hxa.trans hzx.symm) (not_isConj_of_isF5Type' hI h)
   · exfalso
     rw [hm] at hi
     omega

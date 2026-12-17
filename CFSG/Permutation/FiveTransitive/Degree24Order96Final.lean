@@ -19,7 +19,7 @@ open scoped Pointwise
 private theorem card_support_eq_of_isConj
     {Y : Type} [Fintype Y] [DecidableEq Y]
     {a b : Equiv.Perm Y} (h : IsConj a b) :
-    a.support.card = b.support.card := by
+    a.supportFinset.card = b.supportFinset.card := by
   rw [← a.sum_cycleType, ← b.sum_cycleType]
   exact congrArg Multiset.sum
     (Equiv.Perm.isConj_iff_cycleType_eq.mp h)
@@ -28,9 +28,9 @@ private theorem perm_six_order_two_support_cases
     (Y : Type) [Fintype Y] [DecidableEq Y]
     (hYcard : Fintype.card Y = 6)
     (a : Equiv.Perm Y) (haOrder : orderOf a = 2) :
-    a.support.card = 2 ∨
-      a.support.card = 4 ∨
-      a.support.card = 6 := by
+    a.supportFinset.card = 2 ∨
+      a.supportFinset.card = 4 ∨
+      a.supportFinset.card = 6 := by
   have haPrime : (orderOf a).Prime := by
     rw [haOrder]
     norm_num
@@ -39,10 +39,10 @@ private theorem perm_six_order_two_support_cases
   have hsum := a.sum_cycleType
   rw [hm, Multiset.sum_replicate, nsmul_eq_mul,
     Nat.cast_id, haOrder] at hsum
-  have hsupportLe : a.support.card ≤ 6 := by
+  have hsupportLe : a.supportFinset.card ≤ 6 := by
     calc
-      a.support.card ≤ Fintype.card Y :=
-        Finset.card_le_univ a.support
+      a.supportFinset.card ≤ Fintype.card Y :=
+        Finset.card_le_univ a.supportFinset
       _ = 6 := hYcard
   omega
 
@@ -53,7 +53,7 @@ private theorem image_swaps_have_equal_support
     (α : Equiv.Perm F →* Equiv.Perm B)
     (τ σ : Equiv.Perm F)
     (hτ : τ.IsSwap) (hσ : σ.IsSwap) :
-    (α τ).support.card = (α σ).support.card := by
+    (α τ).supportFinset.card = (α σ).supportFinset.card := by
   have hconj : IsConj τ σ := by
     rw [Equiv.Perm.isConj_iff_cycleType_eq,
       Equiv.Perm.isSwap_iff_cycleType] at *
@@ -67,7 +67,7 @@ private theorem perm_six_centralizer_card_of_order_two_support_four
     (hYcard : Fintype.card Y = 6)
     (a : Equiv.Perm Y)
     (haOrder : orderOf a = 2)
-    (haSupport : a.support.card = 4) :
+    (haSupport : a.supportFinset.card = 4) :
     Nat.card
         (Subgroup.centralizer
           ({a} : Set (Equiv.Perm Y))) = 16 := by
@@ -93,10 +93,10 @@ private theorem preimage_swap_support_six_of_swap_image_support_six
     (α : Equiv.Perm F →* Equiv.Perm B)
     (hα : Function.Bijective α)
     (τ : Equiv.Perm F) (hτ : τ.IsSwap)
-    (hατ : (α τ).support.card = 6)
+    (hατ : (α τ).supportFinset.card = 6)
     (β : Equiv.Perm B) (hβ : β.IsSwap) :
     ∃ δ : Equiv.Perm F,
-      α δ = β ∧ δ.support.card = 6 := by
+      α δ = β ∧ δ.supportFinset.card = 6 := by
   classical
   obtain ⟨δ, hαδ⟩ := hα.2 β
   have hδOrder : orderOf δ = 2 := by
@@ -107,12 +107,12 @@ private theorem preimage_swap_support_six_of_swap_image_support_six
         F hFcard δ hδOrder with
     hδTwo | hδFour | hδSix
   · have hδSwap : δ.IsSwap :=
-      Equiv.Perm.card_support_eq_two.mp hδTwo
+      Equiv.Perm.card_supportFinset_eq_two.mp hδTwo
     have heq :=
       image_swaps_have_equal_support
         F B α δ τ hδSwap hτ
     rw [hαδ,
-      Equiv.Perm.card_support_eq_two.mpr hβ,
+      Equiv.Perm.card_supportFinset_eq_two.mpr hβ,
       hατ] at heq
     norm_num at heq
   · let e : Equiv.Perm F ≃* Equiv.Perm B :=
@@ -158,9 +158,9 @@ private theorem cycleSupport_eq_of_common_mem
     Finset.mem_image.mp b.2
   obtain ⟨e, he, hed⟩ :=
     Finset.mem_image.mp d.2
-  have hxc : x ∈ c.support := by
+  have hxc : x ∈ c.supportFinset := by
     rwa [hcb]
-  have hxe : x ∈ e.support := by
+  have hxe : x ∈ e.supportFinset := by
     rwa [hed]
   have hcEq :
       c = g.cycleOf x :=
@@ -183,15 +183,15 @@ private theorem order_three_support_eq_eighteen_of_support_le_nineteen
     (hHcard : Nat.card (fixingSubgroup P s) = 96)
     (w : P) (hwOrder : orderOf w = 3)
     (hwSupportLe :
-      (w : Equiv.Perm X).support.card ≤ 19) :
-    (w : Equiv.Perm X).support.card = 18 := by
+      (w : Equiv.Perm X).supportFinset.card ≤ 19) :
+    (w : Equiv.Perm X).supportFinset.card = 18 := by
   classical
   let g : Equiv.Perm X := w
   have hfixedCard :
       5 ≤ Fintype.card (Function.fixedPoints g) := by
     rw [Equiv.Perm.card_fixedPoints,
       Equiv.Perm.sum_cycleType, hcard]
-    change 5 ≤ 24 - (w : Equiv.Perm X).support.card
+    change 5 ≤ 24 - (w : Equiv.Perm X).supportFinset.card
     omega
   let e : Fin 5 ↪ Function.fixedPoints g :=
     Classical.choice
@@ -273,7 +273,7 @@ theorem five_point_stabilizer_card_ne_ninety_six
     rw [← Subgroup.orderOf_coe r]
     simpa only [r, uP] using u.2.1
   have hrSupport :
-      ((r : P) : Equiv.Perm X).support.card = 18 := by
+      ((r : P) : Equiv.Perm X).supportFinset.card = 18 := by
     simpa only [r, uP] using u.2.2
   let B :=
     cycleSupportFinset
@@ -284,7 +284,7 @@ theorem five_point_stabilizer_card_ne_ninety_six
   let t₀ : ρ.ker := t
   have htSupport :
       (((((t₀ : ρ.ker) : N) : P) :
-          Equiv.Perm X).support.card = 12) := by
+          Equiv.Perm X).supportFinset.card = 12) := by
     by_contra hne
     exact hnotAlt
       (alternatingGroup_le_of_order96_inverting_kernel_support_ne_twelve
@@ -411,9 +411,9 @@ theorem five_point_stabilizer_card_ne_ninety_six
           ρ q = a ∧
           ψ q = α a ∧
           ((((q : N) : P) :
-              Equiv.Perm X).support.card =
-            a.support.card +
-              3 * (α a).support.card) := by
+              Equiv.Perm X).supportFinset.card =
+            a.supportFinset.card +
+              3 * (α a).supportFinset.card) := by
     obtain ⟨n, hnρ⟩ := hρ a
     have hnNormalizer :
         (n : P) ∈
@@ -471,9 +471,9 @@ theorem five_point_stabilizer_card_ne_ninety_six
     refine ⟨q, hqOrder, hqComm, hρq, hψq, ?_⟩
     change
       ((((q : N) : P) :
-          Equiv.Perm X).support.card =
-        (ρ q).support.card +
-          3 * (ψ q).support.card) at hformula
+          Equiv.Perm X).supportFinset.card =
+        (ρ q).supportFinset.card +
+          3 * (ψ q).supportFinset.card) at hformula
     rw [hρq, hψq] at hformula
     exact hformula
   let eF : Fin 3 ↪ F :=
@@ -499,12 +499,12 @@ theorem five_point_stabilizer_card_ne_ninety_six
       Equiv.Perm.isThreeCycle_swap_mul_swap_same
         hxy.symm hyz hxz
   have hατCases :
-      (α τ).support.card = 2 ∨
-        (α τ).support.card = 6 :=
+      (α τ).supportFinset.card = 2 ∨
+        (α τ).supportFinset.card = 6 :=
     perm_six_bijectiveHom_swap_support
       F B hFcard hBcard α hα τ hτSwap
   rcases hατCases with hατTwo | hατSix
-  · have hασTwo : (α σ).support.card = 2 := by
+  · have hασTwo : (α σ).supportFinset.card = 2 := by
       rw [← hατTwo]
       exact
         image_swaps_have_equal_support
@@ -519,23 +519,23 @@ theorem five_point_stabilizer_card_ne_ninety_six
       hlift σ hσSwap.orderOf
     have hq₁Support :
         ((((q₁ : N) : P) :
-          Equiv.Perm X).support.card = 8) := by
-      rw [Equiv.Perm.card_support_eq_two.mpr hτSwap,
+          Equiv.Perm X).supportFinset.card = 8) := by
+      rw [Equiv.Perm.card_supportFinset_eq_two.mpr hτSwap,
         hατTwo] at hq₁SupportFormula
       norm_num at hq₁SupportFormula ⊢
       exact hq₁SupportFormula
     have hq₂Support :
         ((((q₂ : N) : P) :
-          Equiv.Perm X).support.card = 8) := by
-      rw [Equiv.Perm.card_support_eq_two.mpr hσSwap,
+          Equiv.Perm X).supportFinset.card = 8) := by
+      rw [Equiv.Perm.card_supportFinset_eq_two.mpr hσSwap,
         hασTwo] at hq₂SupportFormula
       norm_num at hq₂SupportFormula ⊢
       exact hq₂SupportFormula
     let p₁ : Equiv.Perm X := ((q₁ : N) : P)
     let p₂ : Equiv.Perm X := ((q₂ : N) : P)
-    have hp₁Support : p₁.support.card = 8 := by
+    have hp₁Support : p₁.supportFinset.card = 8 := by
       simpa only [p₁] using hq₁Support
-    have hp₂Support : p₂.support.card = 8 := by
+    have hp₂Support : p₂.supportFinset.card = 8 := by
       simpa only [p₂] using hq₂Support
     let c : N := q₁ * q₂
     let cPerm : Equiv.Perm X := ((c : N) : P)
@@ -558,29 +558,29 @@ theorem five_point_stabilizer_card_ne_ninety_six
         _ = 3 := by
           simpa only [wN] using hkOrder
     have hcSupport :
-        cPerm.support.card ≤ 16 := by
+        cPerm.supportFinset.card ≤ 16 := by
       calc
-        cPerm.support.card ≤
-            (p₁.support ∪ p₂.support).card := by
+        cPerm.supportFinset.card ≤
+            (p₁.supportFinset ∪ p₂.supportFinset).card := by
           apply Finset.card_le_card
           rw [hcPermEq]
-          exact Equiv.Perm.support_mul_le p₁ p₂
+          exact Equiv.Perm.supportFinset_mul_subset p₁ p₂
         _ ≤
-            p₁.support.card + p₂.support.card :=
-          Finset.card_union_le p₁.support p₂.support
+            p₁.supportFinset.card + p₂.supportFinset.card :=
+          Finset.card_union_le p₁.supportFinset p₂.supportFinset
         _ = 16 := by rw [hp₁Support, hp₂Support]
     have hwSupport :
-        (wP : Equiv.Perm X).support.card ≤ 16 := by
+        (wP : Equiv.Perm X).supportFinset.card ≤ 16 := by
       have hpowPerm :
           (wP : Equiv.Perm X) = cPerm ^ k := by
         simp only [wP, wN, cPerm, Subgroup.coe_pow]
       calc
-        (wP : Equiv.Perm X).support.card ≤
-            cPerm.support.card := by
+        (wP : Equiv.Perm X).supportFinset.card ≤
+            cPerm.supportFinset.card := by
           apply Finset.card_le_card
           rw [hpowPerm]
           exact
-            Equiv.Perm.support_pow_le cPerm k
+            Equiv.Perm.supportFinset_pow_subset cPerm k
         _ ≤ 16 := hcSupport
     have hwEighteen :=
       order_three_support_eq_eighteen_of_support_le_nineteen
@@ -637,35 +637,35 @@ theorem five_point_stabilizer_card_ne_ninety_six
       hlift δ₂ hδ₂Order
     have hq₁Support :
         ((((q₁ : N) : P) :
-          Equiv.Perm X).support.card = 12) := by
+          Equiv.Perm X).supportFinset.card = 12) := by
       rw [hδ₁Support, hαδ₁,
-        Equiv.Perm.card_support_eq_two.mpr hβ₁Swap]
+        Equiv.Perm.card_supportFinset_eq_two.mpr hβ₁Swap]
           at hq₁SupportFormula
       norm_num at hq₁SupportFormula ⊢
       exact hq₁SupportFormula
     have hq₂Support :
         ((((q₂ : N) : P) :
-          Equiv.Perm X).support.card = 12) := by
+          Equiv.Perm X).supportFinset.card = 12) := by
       rw [hδ₂Support, hαδ₂,
-        Equiv.Perm.card_support_eq_two.mpr hβ₂Swap]
+        Equiv.Perm.card_supportFinset_eq_two.mpr hβ₂Swap]
           at hq₂SupportFormula
       norm_num at hq₂SupportFormula ⊢
       exact hq₂SupportFormula
     let p₁ : Equiv.Perm X := ((q₁ : N) : P)
     let p₂ : Equiv.Perm X := ((q₂ : N) : P)
-    have hp₁Support : p₁.support.card = 12 := by
+    have hp₁Support : p₁.supportFinset.card = 12 := by
       simpa only [p₁] using hq₁Support
-    have hp₂Support : p₂.support.card = 12 := by
+    have hp₂Support : p₂.supportFinset.card = 12 := by
       simpa only [p₂] using hq₂Support
     have hδ₁SupportUniv :
-        δ₁.support = Finset.univ := by
+        δ₁.supportFinset = Finset.univ := by
       apply Finset.eq_of_subset_of_card_le
-        (Finset.subset_univ δ₁.support)
+        (Finset.subset_univ δ₁.supportFinset)
       rw [hδ₁Support, Finset.card_univ, hFcard]
     have hδ₂SupportUniv :
-        δ₂.support = Finset.univ := by
+        δ₂.supportFinset = Finset.univ := by
       apply Finset.eq_of_subset_of_card_le
-        (Finset.subset_univ δ₂.support)
+        (Finset.subset_univ δ₂.supportFinset)
       rw [hδ₂Support, Finset.card_univ, hFcard]
     let g : Equiv.Perm X := (r : P)
     have hgOrder : orderOf g = 3 := by
@@ -675,15 +675,15 @@ theorem five_point_stabilizer_card_ne_ninety_six
         _ = orderOf r :=
           Subgroup.orderOf_coe _
         _ = 3 := hrOrder
-    have hgSupport : g.support.card = 18 := by
+    have hgSupport : g.supportFinset.card = 18 := by
       simpa only [g] using hrSupport
     have hblockSubset :
-        b₁.1 ⊆ g.support := by
+        b₁.1 ⊆ g.supportFinset := by
       obtain ⟨d, hd, hdb⟩ :=
         Finset.mem_image.mp b₁.2
       rw [← hdb]
       exact
-        Equiv.Perm.mem_cycleFactorsFinset_support_le
+        Equiv.Perm.mem_cycleFactorsFinset_supportFinset_le
           hd
     have hFBlockDisjoint :
         Disjoint F.toFinset b₁.1 := by
@@ -693,7 +693,7 @@ theorem five_point_stabilizer_card_ne_ninety_six
         MulAction.mem_fixedPoints.mp
           (Set.mem_toFinset.mp haF) r
       exact
-        Equiv.Perm.mem_support.mp
+        Equiv.Perm.mem_supportFinset_iff.mp
           (hblockSubset hab)
           (by
             simpa [g, Subgroup.smul_def,
@@ -724,11 +724,11 @@ theorem five_point_stabilizer_card_ne_ninety_six
         (hρq : ρ q = δ)
         (hψq : ψ q = β)
         (hδSupportUniv :
-          δ.support = Finset.univ)
+          δ.supportFinset = Finset.univ)
         (hβMoves : β b₁ ≠ b₁) :
         F.toFinset ∪ b₁.1 ⊆
           ((((q : N) : P) :
-            Equiv.Perm X).support) := by
+            Equiv.Perm X).supportFinset) := by
       intro a ha
       rw [Finset.mem_union] at ha
       rcases ha with haF | hab
@@ -736,16 +736,16 @@ theorem five_point_stabilizer_card_ne_ninety_six
           Set.mem_toFinset.mp haF
         have haMoved :
             δ ⟨a, haF'⟩ ≠ ⟨a, haF'⟩ := by
-          apply Equiv.Perm.mem_support.mp
+          apply Equiv.Perm.mem_supportFinset_iff.mp
           rw [hδSupportUniv]
           exact Finset.mem_univ _
-        rw [Equiv.Perm.mem_support]
+        rw [Equiv.Perm.mem_supportFinset_iff]
         intro haFixed
         apply haMoved
         rw [← hρq]
         apply Subtype.ext
         exact haFixed
-      · rw [Equiv.Perm.mem_support]
+      · rw [Equiv.Perm.mem_supportFinset_iff]
         intro haFixed
         have haImage :
             a ∈ ((ψ q) b₁).1 := by
@@ -767,31 +767,31 @@ theorem five_point_stabilizer_card_ne_ninety_six
         rw [← hψq]
         exact heq
     have hcommonLe₁ :
-        F.toFinset ∪ b₁.1 ⊆ p₁.support := by
+        F.toFinset ∪ b₁.1 ⊆ p₁.supportFinset := by
       have hψq₁' : ψ q₁ = β₁ :=
         hψq₁.trans hαδ₁
       simpa only [p₁] using
         hmovedSubset q₁ δ₁ β₁ hρq₁ hψq₁'
           hδ₁SupportUniv hβ₁Moves
     have hcommonLe₂ :
-        F.toFinset ∪ b₁.1 ⊆ p₂.support := by
+        F.toFinset ∪ b₁.1 ⊆ p₂.supportFinset := by
       have hψq₂' : ψ q₂ = β₂ :=
         hψq₂.trans hαδ₂
       simpa only [p₂] using
         hmovedSubset q₂ δ₂ β₂ hρq₂ hψq₂'
           hδ₂SupportUniv hβ₂Moves
     have hinterCard :
-        9 ≤ (p₁.support ∩ p₂.support).card := by
+        9 ≤ (p₁.supportFinset ∩ p₂.supportFinset).card := by
       rw [← hcommonCard]
       apply Finset.card_le_card
       intro a ha
       rw [Finset.mem_inter]
       exact ⟨hcommonLe₁ ha, hcommonLe₂ ha⟩
     have hunionCard :
-        (p₁.support ∪ p₂.support).card ≤ 15 := by
+        (p₁.supportFinset ∪ p₂.supportFinset).card ≤ 15 := by
       have hsum :=
         Finset.card_union_add_card_inter
-          p₁.support p₂.support
+          p₁.supportFinset p₂.supportFinset
       rw [hp₁Support, hp₂Support] at hsum
       omega
     let c : N := q₁ * q₂
@@ -820,26 +820,26 @@ theorem five_point_stabilizer_card_ne_ninety_six
         _ = 3 := by
           simpa only [wN] using hkOrder
     have hcSupport :
-        cPerm.support.card ≤ 15 := by
+        cPerm.supportFinset.card ≤ 15 := by
       calc
-        cPerm.support.card ≤
-            (p₁.support ∪ p₂.support).card := by
+        cPerm.supportFinset.card ≤
+            (p₁.supportFinset ∪ p₂.supportFinset).card := by
           apply Finset.card_le_card
           rw [hcPermEq]
-          exact Equiv.Perm.support_mul_le p₁ p₂
+          exact Equiv.Perm.supportFinset_mul_subset p₁ p₂
         _ ≤ 15 := hunionCard
     have hwSupport :
-        (wP : Equiv.Perm X).support.card ≤ 15 := by
+        (wP : Equiv.Perm X).supportFinset.card ≤ 15 := by
       have hpowPerm :
           (wP : Equiv.Perm X) = cPerm ^ k := by
         simp only [wP, wN, cPerm, Subgroup.coe_pow]
       calc
-        (wP : Equiv.Perm X).support.card ≤
-            cPerm.support.card := by
+        (wP : Equiv.Perm X).supportFinset.card ≤
+            cPerm.supportFinset.card := by
           apply Finset.card_le_card
           rw [hpowPerm]
           exact
-            Equiv.Perm.support_pow_le cPerm k
+            Equiv.Perm.supportFinset_pow_subset cPerm k
         _ ≤ 15 := hcSupport
     have hwEighteen :=
       order_three_support_eq_eighteen_of_support_le_nineteen

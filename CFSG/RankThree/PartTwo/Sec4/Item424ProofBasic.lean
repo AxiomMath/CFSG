@@ -7,6 +7,7 @@ public import CFSG.RankThree.PartTwo.Sec13.Item13SetupAt
 import CFSG.RankThree.PartTwo.Sec4.Item413Setup
 import CFSG.RankThree.PartTwo.Sec5.Tools
 import CFSG.RankThree.PartTwo.Sec11.FieldCentRigid82
+import CFSG.Shared.RankThree.PartTwo.Setup
 
 public section
 
@@ -19,14 +20,6 @@ namespace Item424Proof
 
 variable {G : Type} [Group G]
 
-theorem eq_one_of_pow_three_of_not_dvd {H : Subgroup G} (h3 : ¬ 3 ∣ Nat.card H) {x : G}
-    (hx : x ∈ H) (hx3 : x ^ 3 = 1) : x = 1 := by
-  have h1 : orderOf x ∣ 3 := orderOf_dvd_of_pow_eq_one hx3
-  have h2 : orderOf x ∣ Nat.card H := Subgroup.orderOf_dvd_natCard H hx
-  rcases (Nat.dvd_prime Nat.prime_three).mp h1 with h | h
-  · exact orderOf_eq_one_iff.mp h
-  · exact absurd (h ▸ h2) h3
-
 theorem three_dvd_card_of_isType424 {X : Type} [Group X] (hX : Sec11.IsType424 X) :
     3 ∣ Nat.card X := by
   rcases hX with ⟨n, -, ⟨e⟩⟩ | ⟨p, n, hp, -, -, ⟨e⟩⟩ | ⟨n, hn, h⟩
@@ -35,10 +28,6 @@ theorem three_dvd_card_of_isType424 {X : Type} [Group X] (hX : Sec11.IsType424 X
   · rw [Nat.card_congr (e.trans (projSLEquivPSL _)).toEquiv]
     exact KFacts.three_dvd_card_psl2 _
   · exact KFacts.three_dvd_card_of_isoLThreeMinusPi_of_ne_zero (by omega) h
-
-theorem not_three_dvd_card_theta [Finite G] (K : Subgroup G) :
-    ¬ 3 ∣ Nat.card (inSubgroup (aschbacherSolvableCore 3) K) :=
-  (Sec6.theta_solvable_and_not_dvd K).2
 
 theorem eq_one_of_mem_of_commute [Finite G] {K : Subgroup G}
     (hZ : Subgroup.center (K ⧸ aschbacherSolvableCore 3 K) = ⊥) {z : G} (hzK : z ∈ K)
@@ -53,15 +42,7 @@ theorem eq_one_of_mem_of_commute [Finite G] {K : Subgroup G}
       congr 1
       exact Subtype.ext (hz y y.2).symm
   rw [hZ, Subgroup.mem_bot, QuotientGroup.eq_one_iff] at hmem
-  exact eq_one_of_pow_three_of_not_dvd (not_three_dvd_card_theta K) ⟨_, hmem, rfl⟩ hz3
-
-theorem isQuasisimple_of_mem_thetaComponentsIn [Finite G] {M K : Subgroup G}
-    (hK : K ∈ thetaComponentsIn M) : IsQuasisimple (K ⧸ aschbacherSolvableCore 3 K) := by
-  obtain ⟨hKM, hK'⟩ := mem_thetaComponentsIn_iff.mp hK
-  set e := Subgroup.subgroupOfEquivOfLe hKM
-  exact CFSG.LocalCores.isQuasisimple_of_mulEquiv
-    (QuotientGroup.congr _ _ e (CFSG.RankThree.aschbacherSolvableCore_map_mulEquiv
-      Nat.prime_three e)) hK'.2.2
+  exact StandardType.GGQ2Frame.UnitPlacement.ura_eq_one_of_pow_three (Sec11.not_three_dvd_card_inSubgroup_theta K) ⟨_, hmem, rfl⟩ hz3
 
 theorem card_closure_pair_eq_nine {A : Subgroup G} [Finite G]
     (hA : CFSG.Assembly.IsElemAbelian 3 A) (h27 : Nat.card A = 27) {y z : G} (hyA : y ∈ A)
@@ -146,7 +127,7 @@ theorem comm (h : Config424 G A L a c K) : ∀ x ∈ A, ∀ y ∈ A, x * y = y *
   congrArg Subtype.val (h.isElemAbelian.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
 
 theorem isPGroup (h : Config424 G A L a c K) : IsPGroup 3 A :=
-  Sec5.isPGroup_of_isElemAbelian h.isElemAbelian
+  LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' h.isElemAbelian
 
 theorem a_mem (h : Config424 G A L a c K) : a ∈ A := by
   have ha : a ∈ (Subgroup.zpowers a : Set G) := Subgroup.mem_zpowers a
@@ -201,7 +182,7 @@ theorem isPerfect_K (h : Config424 G A L a c K) : Group.IsPerfect K :=
 
 theorem isQuasisimple_K (h : Config424 G A L a c K) :
     IsQuasisimple (K ⧸ aschbacherSolvableCore 3 K) :=
-  isQuasisimple_of_mem_thetaComponentsIn h.mem_thetaComponentsIn
+  Sec18.quasisimple_of_mem_thetaComponentsIn h.mem_thetaComponentsIn
 
 theorem mem_thetaComponentsIn_centralizer (h : Config424 G A L a c K) :
     K ∈ thetaComponentsIn (Subgroup.centralizer ({c} : Set G)) := by
@@ -232,7 +213,7 @@ theorem mem_thetaComponentsIn_centralizer (h : Config424 G A L a c K) :
 theorem le_normalizer_K (h45 : Item4_5) (h : Config424 G A L a c K) :
     A ≤ Subgroup.normalizer (K : Set G) :=
   Sec6.le_normalizer_of_mem_thetaComponentsIn_of_item4_5 h45
-    (sectionFourHyp_subgroup h.sectionFourHyp _) h.le_centralizer_c h.isElemAbelian
+    (Census.sectionFourHyp_subgroup h.sectionFourHyp _) h.le_centralizer_c h.isElemAbelian
     ⟨3, le_rfl, by rw [h.card_eq]; norm_num⟩ K h.mem_thetaComponentsIn_centralizer
 
 theorem center_K (h : Config424 G A L a c K) :

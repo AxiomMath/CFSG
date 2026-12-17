@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Basic
 import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.LayerSimple
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -31,7 +32,7 @@ theorem of_congr (e : S ≃* S') {β : MulAut S} (h : FixCompsEquiv (MulAut.cong
     FixCompsEquiv β T := by
   intro J hJ
   have hJ' : IsComponentOf (J.map (e : S →* S')) (fixSubgroup (MulAut.congr e β)) := by
-    rw [CFSG.HardMathSupport.Solomon.Coordinator.LieComp.fixSubgroup_congr]
+    rw [GLTheoremB.MovingAround.Inputs256k.fixSubgroup_congr_k]
     exact CFSG.SignalizerFunctorTheorem.TransportA.isComponentOf_map e hJ
   obtain ⟨f⟩ := h _ hJ'
   exact ⟨(J.equivMapOfInjective (e : S →* S') e.injective).trans f⟩
@@ -63,7 +64,7 @@ theorem fixCompsEquiv_of_normal_quasisimple {β : MulAut S} {N : Subgroup S}
     (e : ↥N ≃* T) : FixCompsEquiv β T := by
   have hNc : IsComponentOf N (fixSubgroup β) :=
     ⟨hNC, CFSG.Open.IsSubnormal.step hNC inferInstance (CFSG.Open.IsSubnormal.refl _),
-      CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.open_isQuasisimple hNq⟩
+      T263.DX.open_of_native hNq⟩
   intro J hJ
   obtain rfl := CFSG.HardMathSupport.Solomon.Coordinator.LieComp.eq_of_isComponentOf_of_perfect_le
     hNc (fun P hPC hP =>
@@ -77,7 +78,7 @@ theorem fixCompsEquiv_of_normal_simple {β : MulAut S} {N : Subgroup S}
     (hsol : Group.IsSolvable (↥(fixSubgroup β) ⧸ N.subgroupOf (fixSubgroup β)))
     (e : ↥N ≃* T) : FixCompsEquiv β T :=
   fixCompsEquiv_of_normal_quasisimple hNC
-    (CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.isQuasisimple_of_isSimpleGroup hs hnc)
+    (Quasithin.H13.S126T2.isQuasisimple_of_simple_nc hs hnc)
     hsol e
 
 theorem fixCompsEquiv_of_derived_eq_simple {β : MulAut S} {N : Subgroup S}

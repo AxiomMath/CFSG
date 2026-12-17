@@ -71,24 +71,6 @@ theorem exists_pElement_of_nodes {L S₀ : Subgroup W} (hL : Open.IsQuasisimple 
   rw [Subgroup.orderOf_coe]
   exact orderOf_pow_orderOf_div (orderOf_pos a).ne' hpa
 
-omit [Finite W] in
-theorem psSet_of_nodes {S₀ L : Subgroup W} {m : ℕ} {Q : Subgroup W → Prop}
-    {P : Fin m → Subgroup W} (hmin : ∀ i, IsMinOverBorel L S₀ (P i))
-    (hgen : L = ⨆ i, pElementSubgroup 2 (P i)) (hQ : ∀ i, Q (P i)) :
-    ∃ Ps : Set (Subgroup W), (∀ P ∈ Ps, IsMinOverBorel L S₀ P) ∧
-      L = ⨆ P ∈ Ps, pElementSubgroup 2 P ∧ ∀ P ∈ Ps, Q P := by
-  refine ⟨Set.range P, ?_, ?_, ?_⟩
-  · rintro _ ⟨i, rfl⟩
-    exact hmin i
-  · rw [hgen]
-    refine le_antisymm (iSup_le fun i => ?_) (iSup₂_le fun Q hQ => ?_)
-    · exact le_iSup₂ (f := fun (Q : Subgroup W) (_ : Q ∈ Set.range P) => pElementSubgroup 2 Q)
-        (P i) ⟨i, rfl⟩
-    · obtain ⟨i, rfl⟩ := hQ
-      exact le_iSup (fun i => pElementSubgroup 2 (P i)) i
-  · rintro _ ⟨i, rfl⟩
-    exact hQ i
-
 theorem chevGenQ_of_hasQModel {L S₀ : Subgroup W} (hL : Open.IsQuasisimple ↥L)
     (hS : IsSylowTwoOf S₀ L) {N : ℕ} (hN : ¬ 2 ∣ N)
     (h : HasQModel (↥L ⧸ Subgroup.center ↥L) N) :

@@ -90,7 +90,7 @@ theorem runLabM_append (WT LB MB : Nat → Nat) (Hs : Nat) : ∀ (l1 l2 : List N
   | C :: l1, l2, x => by
     change strictN (labChunkM WT LB MB Hs C x) (runLabM WT LB MB Hs (List.append l1 l2)) =
       runLabM WT LB MB Hs l2 (strictN (labChunkM WT LB MB Hs C x) (runLabM WT LB MB Hs l1))
-    rw [strictN_eq, strictN_eq]
+    rw [KS.Ord.strictN_eqO, KS.Ord.strictN_eqO]
     exact runLabM_append WT LB MB Hs l1 l2 _
 
 section Run

@@ -3,6 +3,7 @@ module
 public import CFSG.LinearAlgebra.FrobeniusIsometryNormalizer
 public import CFSG.Assembly.LowTwoRankDefs
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.Basic
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -48,7 +49,7 @@ theorem exists_mem_orthogonalGroup_conj_eq_pow_card (Q : QuadraticForm K V)
   have hsum : ∀ v, (∑ x : E, (x : V ≃ₗ[K] V) v) + ∑ x : E, (v - (x : V ≃ₗ[K] V) v) = v := by
     intro v
     rw [Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, ← Nat.card_eq_fintype_card,
-      ← Nat.cast_smul_eq_nsmul K, FrobeniusIsometry.natCast_eq_one_of_odd hodd, one_smul,
+      ← Nat.cast_smul_eq_nsmul K, natCast_eq_one_of_odd hodd, one_smul,
       add_sub_cancel]
   have hfixsum : ∀ v, ∀ y ∈ E, y (∑ x : E, (x : V ≃ₗ[K] V) v) = ∑ x : E, (x : V ≃ₗ[K] V) v :=
     fun v y hy => by

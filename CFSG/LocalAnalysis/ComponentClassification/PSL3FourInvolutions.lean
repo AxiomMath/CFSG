@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourInvolutionsBase
 import all CFSG.LocalAnalysis.ComponentClassification.PSL3FourInvolutionsBase
 
 public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourCertificate
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -36,9 +39,9 @@ theorem R_le_normalizer : R ≤ Subgroup.normalizer (S : Set (Equiv.Perm (Fin 42
   rw [SetLike.mem_coe, Subgroup.mem_normalizer_iff]
   intro h
   constructor
-  · exact conj_mem_closure fun s hs => (key s hs).1
+  · exact conj_mem_closure_of fun s hs => (key s hs).1
   · intro hh
-    have := conj_mem_closure (a := a⁻¹) (fun s hs => by rw [inv_inv]; exact (key s hs).2) hh
+    have := conj_mem_closure_of (a := a⁻¹) (fun s hs => by rw [inv_inv]; exact (key s hs).2) hh
     rwa [show a⁻¹ * (a * h * a⁻¹) * a⁻¹⁻¹ = h by group] at this
 
 theorem S_normal : (S.subgroupOf R).Normal :=
@@ -97,9 +100,9 @@ theorem notIn_orbit {i j : ℕ} (hi : i < 4) (hj : j < 4) (hij : i ≠ j) :
     notInOK (#[(orbitR r₁T).tabs, (orbitR r₂T).tabs, (orbitR r₃T).tabs,
       (orbitR r₄T).tabs])[i]! rTabs[j]! = true := by
   have h := certFacts.disjoint
-  rw [allBelow_eq_true] at h
+  rw [KS.BfsReplay.allBelow_iff] at h
   have h' := h i hi
-  rw [allBelow_eq_true] at h'
+  rw [KS.BfsReplay.allBelow_iff] at h'
   have h'' := h' j hj
   simp only [Bool.or_eq_true, beq_iff_eq] at h''
   exact h''.resolve_left hij
@@ -137,7 +140,7 @@ theorem not_isConj₃₄ : ¬ IsConj r₃R r₄R := fun h =>
 theorem involution_rTabs {i : ℕ} (hi : i < 4) : comp 42 rTabs[i]! rTabs[i]! = idTab 42 ∧
     rTabs[i]! ≠ idTab 42 := by
   have h := certFacts.involution
-  rw [allBelow_eq_true] at h
+  rw [KS.BfsReplay.allBelow_iff] at h
   have := h i hi
   simp only [Bool.and_eq_true, beq_iff_eq, Bool.not_eq_true', beq_eq_false_iff_ne] at this
   exact this
@@ -179,10 +182,10 @@ theorem orderOf_eq_two_iff (x : R) :
     · exact Or.inr (Or.inr (Or.inl ((conjClass₃.1 x).2 ⟨t, ht, hr⟩)))
     · exact Or.inr (Or.inr (Or.inr ((conjClass₄.1 x).2 ⟨t, ht, hr⟩)))
   · rintro (h | h | h | h)
-    · rw [orderOf_eq_of_isConj h, orderOf_r₁R]
-    · rw [orderOf_eq_of_isConj h, orderOf_r₂R]
-    · rw [orderOf_eq_of_isConj h, orderOf_r₃R]
-    · rw [orderOf_eq_of_isConj h, orderOf_r₄R]
+    · rw [EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five h, orderOf_r₁R]
+    · rw [EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five h, orderOf_r₂R]
+    · rw [EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five h, orderOf_r₃R]
+    · rw [EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five h, orderOf_r₄R]
 
 theorem mem_S_of_isConj₁ {x : R} (h : IsConj x r₁R) : (x : Equiv.Perm (Fin 42)) ∈ S := by
   obtain ⟨c, hc, he⟩ := eq_conj_of_isConj h
@@ -326,3 +329,97 @@ theorem involution_enumeration :
   · exact not_mem_S_of_isConj hx not_mem_S_r₄
 
 end CFSG.ComponentClassification.PSL3Four
+
+end
+
+namespace CFSG.EvenSporadicStandard.L34Q8
+open CFSG.ComponentClassification.PSL3Four
+open Subgroup
+
+public theorem center_S_eq_bot : center ↥S = ⊥ := by
+  rw [eq_bot_iff]
+  intro x hx
+  have h1 : (x : Equiv.Perm (Fin 42)) ∈ Subgroup.centralizer (S : Set (Equiv.Perm (Fin 42))) ⊓ R :=
+    ⟨Subgroup.mem_centralizer_iff.2 fun s hs => by
+      have := mem_center_iff.1 hx ⟨s, hs⟩
+      exact congrArg Subtype.val this, S_le_R x.2⟩
+  rw [centralizer_S_inf_R, Subgroup.mem_bot] at h1
+  exact Subgroup.mem_bot.2 (Subtype.ext h1)
+
+end CFSG.EvenSporadicStandard.L34Q8
+
+namespace CFSG.ComponentClassification.GrSLit.L34Facts
+open CFSG.ComponentClassification.PSL3Four
+open Subgroup
+
+public theorem r₂_mul_self : r₂ * r₂ = 1 := by
+  have h := pow_orderOf_eq_one r₂R
+  rw [orderOf_r₂R, pow_two] at h
+  exact congrArg Subtype.val h
+
+end CFSG.ComponentClassification.GrSLit.L34Facts
+
+namespace CFSG.ComponentClassification.GrSLit.L34Facts
+open CFSG.ComponentClassification.PSL3Four
+open Subgroup
+
+public theorem r₃_mul_self : r₃ * r₃ = 1 := by
+  have h := pow_orderOf_eq_one r₃R
+  rw [orderOf_r₃R, pow_two] at h
+  exact congrArg Subtype.val h
+
+end CFSG.ComponentClassification.GrSLit.L34Facts
+
+namespace CFSG.ComponentClassification.GrSLit.L34Facts
+open CFSG.ComponentClassification.PSL3Four
+open Subgroup
+
+public theorem r₄_mul_self : r₄ * r₄ = 1 := by
+  have h := pow_orderOf_eq_one r₄R
+  rw [orderOf_r₄R, pow_two] at h
+  exact congrArg Subtype.val h
+
+end CFSG.ComponentClassification.GrSLit.L34Facts
+
+namespace CFSG.ComponentClassification.GrSLit.L34Tw.Q8
+open CFSG
+open Subgroup
+open CFSG.ComponentClassification.PSL3Four
+
+public theorem r₁_mul_self : r₁ * r₁ = 1 := by
+  have h := pow_orderOf_eq_one r₁R
+  rw [orderOf_r₁R, pow_two] at h
+  exact congrArg Subtype.val h
+
+end CFSG.ComponentClassification.GrSLit.L34Tw.Q8
+
+namespace CFSG.ComponentClassification.GrSLit.L34Tw.Q8
+open CFSG
+open Subgroup
+open CFSG.ComponentClassification.PSL3Four
+
+public theorem r₁_ne_one : r₁ ≠ 1 := by
+  intro h
+  have h1 : r₁R = 1 := Subtype.ext h
+  have h2 := orderOf_r₁R
+  rw [h1, orderOf_one] at h2
+  exact absurd h2 (by norm_num)
+
+end CFSG.ComponentClassification.GrSLit.L34Tw.Q8
+
+namespace CFSG.ComponentClassification.Foote5.L34Group
+open CFSG
+open Subgroup
+open CFSG.ComponentClassification.PSL3Four
+open scoped commutatorElement
+
+public theorem commute_of_mem_derived {a b : Equiv.Perm (Fin 42)}
+    (ha : a ∈ ambientDerived C₄ 2) (hb : b ∈ ambientDerived C₄ 2) : a * b = b * a := by
+  have h3 : ambientDerived C₄ 3 = ⊥ := by
+    rw [← card_eq_one, ← card_derivedSeries]
+    exact card_derivedSeries_C₄.2.2.2
+  have hc : ⁅a, b⁆ ∈ ambientDerived C₄ 3 := commutator_mem_commutator ha hb
+  rw [h3, mem_bot, commutatorElement_eq_one_iff_mul_comm] at hc
+  exact hc
+
+end CFSG.ComponentClassification.Foote5.L34Group

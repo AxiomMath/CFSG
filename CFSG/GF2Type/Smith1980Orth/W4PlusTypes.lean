@@ -10,6 +10,8 @@ public import CFSG.GF2Type.Smith1980Orth.S3ThmAW4
 public import CFSG.LargeExtraspecial.S14SMFOne
 public import CFSG.LargeExtraspecial.S14SMKTransLift
 public import CFSG.LargeExtraspecial.S3bThirteen
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
 
 public section
 
@@ -65,7 +67,7 @@ theorem types_base_of_card (hw : S.width = 4) {k : G}
     have hyx : Commute (k * S.z * k⁻¹) y := by
       have h := (S.conjBy k).mem_M_iff.mp ((S.conjBy k).QG_le_M hy.2)
       exact h.symm
-    rcases S14.SMF.isConj_of_mem_J S hxM hxQ hy1 (S14.SMK.Dl_le_commutator S hxM hxQ hxz hy) hyx
+    rcases S14.SMF.isConj_of_mem_J S hxM hxQ hy1 (SmithTypeE.E7.Dl_le_commutator S hxM hxQ hxz hy) hyx
       hy.2 with h | h
     · exact absurd h hyc
     · exact h
@@ -129,7 +131,7 @@ theorem types_base_of_card (hw : S.width = 4) {k : G}
     · left
       rw [h, hc1, mul_one]
       exact Or.inl rfl
-  rcases OrthoF2.zmod2_eq_zero_or_eq_one (D.QV d) with hd0 | hd1
+  rcases A2Mod.zmodTwo_eq_zero_or_one (D.QV d) with hd0 | hd1
   · rcases hxc with h | h
     ·
       right
@@ -197,7 +199,7 @@ theorem types_base_of_card (hw : S.width = 4) {k : G}
         rw [hcomm, h]
         exact hy
       have hfix := S.commQt_le_fixQt hxM hx2 hy'
-      rw [S14.SMK.fixQt_eq_of_not_isConj S hxM hxz] at hfix
+      rw [SmithTypeE.E7.fixQt_eq_of_not_isConj S hxM hxz] at hfix
       exact hyq (q_eq_zero_of_mem_commQt_of_mem_clSub hxM hx2 hy' hfix)
 
 theorem types_of_base

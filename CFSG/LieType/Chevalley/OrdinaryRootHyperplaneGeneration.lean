@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.Chevalley.OrdinaryRootCentralizerGeneration
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -164,7 +165,7 @@ theorem exists_radicals_of_parabolicLevi
   have hCX : C ≤ Q ⊔ Q' := by
     have hN : C ≤ Subgroup.normalizer ((Q ⊔ Q' : Subgroup (ModGL τ k)) : Set (ModGL τ k)) :=
       hgen.trans (sup_le Subgroup.le_normalizer fun m hm =>
-        mem_normalizer_sup_of_mem (hMQ hm) (hMQ' hm))
+        mem_normalizer_sup' (hMQ hm) (hMQ' hm))
     have : ((Q ⊔ Q').subgroupOf C).Normal :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer hXC).2 hN
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal ((Q ⊔ Q').subgroupOf C) with h | h
@@ -214,7 +215,7 @@ theorem ordinary_root_invariant_prime_subgroup_hyperplane_generation
     exact not_dvd_card_of_isPGroup hrp (hfin r).2.1
   have hA1p : IsPGroup p (A.map (MulAut.conj g'⁻¹).toMonoidHom) :=
     (IsElementaryAbelian.isPGroup p A).map _
-  obtain ⟨y, hy, hyA⟩ := exists_conj_le_of_not_dvd_index hA1' hA1p hindex
+  obtain ⟨y, hy, hyA⟩ := EvenSmallLie.OmegaEight.Stage2.exists_conj_le_of_not_dvd hA1' hA1p hindex
   have hyC : y ∈ adjointGroup τ k := parabolicSubgroup_le_adjointGroup τ k J hy
   have hxC : y * g'⁻¹ ∈ adjointGroup τ k := mul_mem hyC (inv_mem hgC)
   have hmap : A.map (MulAut.conj (y * g'⁻¹)).toMonoidHom =

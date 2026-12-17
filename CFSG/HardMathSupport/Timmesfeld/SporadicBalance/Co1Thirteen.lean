@@ -1,7 +1,8 @@
 module
 
-public import Certificates.Certificate16956
 public import CFSG.Assembly.Defs
+import Certificates.Kernel.Co1M.G16956
+public import CFSG.Blueprint.NativeSporadic
 
 public section
 
@@ -18,6 +19,6 @@ theorem co1_thirteen_facts
     (x : CFSG.Blueprint.NativeSporadic.Co1) (hx : orderOf x = 13) :
     Nat.card (Subgroup.centralizer ({x} : Set CFSG.Blueprint.NativeSporadic.Co1)) = 156 ∧
       NoEvenNormalizer x :=
-  Certificates.certificate16956 x hx
+  CertificateChecks.KernelCo1M.co1_thirteen_k x hx
 
 end CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co1Thirteen

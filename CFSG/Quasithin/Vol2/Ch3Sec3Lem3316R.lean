@@ -4,6 +4,10 @@ public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3316M
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3316O
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3316P
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3316Q
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.LocalAnalysis.ComponentInitial.SymplecticFlagOrder
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -16,22 +20,6 @@ open CFSG.QuasithinUnique.Setup.X7a CFSG.QuasithinUnique.Vol2Native.A312L
 open CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag (unipotent)
 
 namespace L3316
-
-theorem card_comap_of_surjective {A B : Type*} [Group A] [Group B] [Finite A] {f : A →* B}
-    (hf : Function.Surjective f) (H : Subgroup B) :
-    Nat.card ↥(H.comap f) = Nat.card ↥f.ker * Nat.card ↥H := by
-  have : Finite B := Finite.of_surjective f hf
-  have h1 := (H.comap f).card_mul_index
-  rw [H.index_comap_of_surjective hf] at h1
-  have h2 := H.card_mul_index
-  have h3 : Nat.card A = Nat.card B * Nat.card ↥f.ker := by
-    rw [Subgroup.card_eq_card_quotient_mul_card_subgroup f.ker,
-      Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective f hf).toEquiv]
-  have hi : H.index ≠ 0 := Subgroup.index_ne_zero_of_finite
-  have h4 : Nat.card ↥(H.comap f) * H.index = (Nat.card ↥f.ker * Nat.card ↥H) * H.index := by
-    rw [h1, h3, ← h2]
-    ring
-  exact Nat.eq_of_mul_eq_mul_right (Nat.pos_of_ne_zero hi) h4
 
 theorem mem_unipotent_of_normalizes {F : Type} [Field F] [Finite F] [CharP F 2]
     {g : StatedSp 2 F} (hgU : ∀ u ∈ unipotent 2 F, g * u * g⁻¹ ∈ unipotent 2 F) {k : ℕ}
@@ -46,7 +34,7 @@ theorem mem_unipotent_of_normalizes {F : Type} [Field F] [Finite F] [CharP F 2]
     refine ⟨k, Subtype.ext ?_⟩
     simp only [SubgroupClass.coe_pow, OneMemClass.coe_one]
     rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hk, one_zpow]
-  have hU₀ : IsSylowTwoOf (unipotent 2 F) ⊤ := SzN2.isSylowTwoOf_unipotent
+  have hU₀ : IsSylowTwoOf (unipotent 2 F) ⊤ := LocalAnalysis.RankThreeUC.S15.unipotent_isSylowTwoOf_top
   have hsup : IsPGroup 2 ↥(Subgroup.zpowers g ⊔ unipotent 2 F) :=
     IsPGroup.to_sup_of_normal_right' hZ hU₀.2.1 ((Subgroup.zpowers_le).mpr hN)
   have heq := CFSG.QuasithinUnique.IsSylowTwoOf.eq_of_le hU₀ le_sup_right le_top hsup
@@ -143,7 +131,7 @@ theorem sp4_levi_data {T M L D : Subgroup G} (h : Hyp331 G T M L D) (h14 : Stmt3
   have hFn : Nat.card F = 4 := by rw [Nat.card_eq_fintype_card, hF]
   have hF4 : ∃ s : Finset F, s.card = 4 := ⟨Finset.univ, by rw [Finset.card_univ, hF]⟩
   have hF4' : 4 ≤ Nat.card F := hFn.ge
-  have : CharP F 2 := SzN15.charP_two_of_card (m := 2) (by rw [hFn]; norm_num)
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 2) (by rw [hFn]; norm_num)
   have hTY : T ≤ Subgroup.normalizer (Y : Set G) := fun t ht =>
     mem_normalizer_perfectCore (hTP ht)
   have hYL : Y ≤ L := liftCore_le α (Q2 F j)
@@ -410,7 +398,7 @@ theorem sp4_endgame {T M L D : Subgroup G}
   have hTL : T ≤ Subgroup.normalizer (L : Set G) := h.TM.trans hMN
   have hFn : Nat.card F = 4 := by rw [Nat.card_eq_fintype_card, hF]
   have hF4 : ∃ s : Finset F, s.card = 4 := ⟨Finset.univ, by rw [Finset.card_univ, hF]⟩
-  have : CharP F 2 := SzN15.charP_two_of_card (m := 2) (by rw [hFn]; norm_num)
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 2) (by rw [hFn]; norm_num)
   have hTY : T ≤ Subgroup.normalizer (Y : Set G) := fun t ht =>
     mem_normalizer_perfectCore (hTP ht)
   obtain ⟨hTin, x₀, hx₀3, ⟨lam, hlam1, hx₀⟩, hxT, hxy⟩ :=
@@ -446,7 +434,7 @@ theorem sp4_endgame {T M L D : Subgroup G}
   have hcardQ : Nat.card ↥Q ≤ 2 ^ 17 := by
     have h1 : Nat.card ↥Q ≤ Nat.card ↥(((Sp4Aut.radSp F j).comap α).map L.subtype) :=
       Subgroup.card_le_of_le hQR
-    rw [Subgroup.card_map_of_injective L.subtype_injective, card_comap_of_surjective hα,
+    rw [Subgroup.card_map_of_injective L.subtype_injective, natCard_comap_of_surjective hα,
       hker] at h1
     have h2 : Nat.card ↥(CFSG.pCore 2 ↥L) = Nat.card ↥(pCoreOf 2 L) := by
       rw [pCoreOf, Subgroup.card_map_of_injective L.subtype_injective]

@@ -6,7 +6,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourInvolutions
 public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourAutomorphisms
 public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourExactModel
 public import Certificates.Certificate5158
-public import Certificates.Certificate2022
 public import CFSG.GH74.GLS.C3.Layer1.BkIvk73Q
 public import CFSG.GH74.GLS.C3.Layer2.L5C19
 public import CFSG.GH74.GLS.C3.Layer2.L5C5c
@@ -18,7 +17,7 @@ public import CFSG.GH74.KGroups.L34Aut
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Basic
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Generation
 public import CFSG.Sporadic.Co1.Module.TwoBCert
-public import CFSG.Sporadic.Co1.Module.TwoBCertBase
+import CFSG.Shared.LocalAnalysis.ComponentClassification.PSL3FourAutomorphisms
 
 public section
 
@@ -34,26 +33,6 @@ open CFSG.ComponentClassification.PSL3Four (TabRep Enumerates enumerates_R enume
 local notation "S42" => CFSG.ComponentClassification.PSL3Four.S
 local notation "R42" => CFSG.ComponentClassification.PSL3Four.R
 open scoped commutatorElement
-
-theorem l34_autModel :
-    AutModel CFSG.ComponentClassification.PSL3Four.S CFSG.ComponentClassification.PSL3Four.R := by
-  obtain ⟨E, hE, -⟩ := full_automorphism_action
-  refine
-    { le := S_le_R
-      conj_mem := fun x hx p hp => conj_mem_S hx hp
-      surj := fun α => ?_
-      inj := fun x hx hc => ?_ }
-  · refine ⟨((E.symm α : ↥CFSG.ComponentClassification.PSL3Four.R) : Equiv.Perm (Fin 42)),
-      (E.symm α).2, fun p => ?_⟩
-    have := hE (E.symm α) p
-    rw [MulEquiv.apply_symm_apply] at this
-    exact this
-  · have hx' : x ∈ Subgroup.centralizer
-        (CFSG.ComponentClassification.PSL3Four.S : Set (Equiv.Perm (Fin 42))) ⊓
-        CFSG.ComponentClassification.PSL3Four.R :=
-      ⟨Subgroup.mem_centralizer_iff.2 (fun p hp => (hc p hp).symm), hx⟩
-    rw [centralizer_S_inf_R, Subgroup.mem_bot] at hx'
-    exact hx'
 
 theorem l34_cent_table :
     (∀ x ∈ CFSG.ComponentClassification.PSL3Four.R, x * CFSG.ComponentClassification.PSL3Four.r₂ =
@@ -195,7 +174,7 @@ theorem l34_inv_cases {x : Equiv.Perm (Fin 42)} (hx : x ∈ R42)
 theorem ivk73_l34 :
     Ivk73Empty (fun X _ => LieModel X .PSL 3 2 2) := by
   intro N _ _ L K Q h hL
-  have hst := CFSG.GH74.Generic.stated_of_lieModel_PSL hL
+  have hst := Generic.BProg.B2.T4.T4OutCore.stated_PSL hL
   obtain ⟨θ⟩ := nonempty_equiv_of_stated ↥L hst
   have hA := l34_autModel
   have := h.normal

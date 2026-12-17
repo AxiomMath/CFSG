@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalGroups.Orthogonal.Derived
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -55,7 +56,7 @@ theorem reflect_mul_reflect_apply_of_polar_eq_zero {a b u : V} (ha : polar Q a u
 
 theorem reflect_mul_reflect_apply_ne [CharP F 2] {x y : V} (hx : Q x ≠ 0) (hy : Q y ≠ 0)
     (hxy : polar Q x y ≠ 0) : (reflect Q x * reflect Q y) x ≠ x := by
-  have hxx : polar Q x x = 0 := by rw [polar_self_eq_two_mul, CharTwo.two_eq_zero, zero_mul]
+  have hxx : polar Q x x = 0 := by rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, CharTwo.two_eq_zero, zero_mul]
   intro h
   rw [mul_apply_eq_comp, reflect_apply hy, map_sub, map_smul, reflect_apply hx x,
     reflect_apply hx y, hxx, zero_div, zero_smul, sub_zero] at h

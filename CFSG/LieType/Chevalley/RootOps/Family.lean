@@ -28,3 +28,59 @@ structure RootOperatorFamily (τ : Tag) where
         (weylElt τ R i 1 : Module.End R (RootModule τ R)))
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.LieType.Chevalley.E6A5Cube
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open scoped Pointwise
+variable {K : Type} [Field K]
+
+public theorem _root_.CFSG.RankThree.E6.list_prod_weylElt_rootVec_E6
+    (ω : List (Fin Tag.E6.rank)) {β : Fin Tag.E6.rank → ℤ}
+    (hβ : IsRoot Tag.E6 β) : ∃ ε : K, ε ≠ 0 ∧
+      (((ω.map fun i => weylElt Tag.E6 K i 1).prod : ModGL Tag.E6 K) :
+        Module.End K (RootModule Tag.E6 K)) (rootVec Tag.E6 K β) =
+      ε • rootVec Tag.E6 K ((coxeterSystem Tag.E6).wordProd ω • β) := by
+  induction ω with
+  | nil => exact ⟨1, one_ne_zero, by simp⟩
+  | cons i ω ih =>
+    obtain ⟨ε, hε, h⟩ := ih
+    refine ⟨ε * ((-1) ^ stringDown Tag.E6 i ((coxeterSystem Tag.E6).wordProd ω • β) *
+      (((1 : Kˣ) ^ (-∑ j, Tag.E6.cartan i j * ((coxeterSystem Tag.E6).wordProd ω • β) j) : Kˣ) :
+        K)), mul_ne_zero hε (by simp), ?_⟩
+    have e : (coxeterSystem Tag.E6).wordProd (i :: ω) • β =
+        reflect Tag.E6 i ((coxeterSystem Tag.E6).wordProd ω • β) := by
+      rw [CoxeterSystem.wordProd_cons, mul_smul]
+      exact simple_smul i _
+    rw [e, List.map_cons, List.prod_cons, Units.val_mul, mul_apply_eq_comp, h, map_smul,
+      weylElt_rootVec i 1 (IsRoot.smul hβ _), smul_smul]
+
+end CFSG.LieType.Chevalley.E6A5Cube
+
+namespace CFSG.RankThree.Chevalley
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+
+public theorem _root_.CFSG.RankThree.Chevalley.SteinbergBN.list_prod_weylElt_rootVec_unit {τ : Tag} {K : Type} [Field K] (ω : List (Fin τ.rank))
+    {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β) : ∃ ε : K, ε ≠ 0 ∧
+      (((ω.map fun i => weylElt τ K i 1).prod : ModGL τ K) :
+        Module.End K (RootModule τ K)) (rootVec τ K β) =
+      ε • rootVec τ K ((coxeterSystem τ).wordProd ω • β) := by
+  induction ω with
+  | nil => exact ⟨1, one_ne_zero, by simp⟩
+  | cons i ω ih =>
+    obtain ⟨ε, hε, h⟩ := ih
+    refine ⟨ε * ((-1) ^ stringDown τ i ((coxeterSystem τ).wordProd ω • β) *
+      (((1 : Kˣ) ^ (-∑ j, τ.cartan i j * ((coxeterSystem τ).wordProd ω • β) j) : Kˣ) :
+        K)), mul_ne_zero hε (by simp), ?_⟩
+    have e : (coxeterSystem τ).wordProd (i :: ω) • β =
+        reflect τ i ((coxeterSystem τ).wordProd ω • β) := by
+      rw [CoxeterSystem.wordProd_cons, mul_smul]
+      exact simple_smul i _
+    rw [e, List.map_cons, List.prod_cons, Units.val_mul, mul_apply_eq_comp, h, map_smul,
+      weylElt_rootVec i 1 (IsRoot.smul hβ _), smul_smul]
+
+end CFSG.RankThree.Chevalley

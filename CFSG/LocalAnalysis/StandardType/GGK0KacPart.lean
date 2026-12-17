@@ -265,9 +265,9 @@ theorem k0_lang_normal_transport_of
           (canonicalRep (coxeterSystem τ) L (θ v))⁻¹ := by rw [hgw]
       _ = canonicalRep (coxeterSystem τ) L (v * w * (θ v)⁻¹) := by
         rw [hnvdef,
-          ← CFSG.RankThree.Chevalley.EvenF4QPlus.canonicalRep_mul_of_charTwo v w,
+          ← KG87B.canonicalRep_mul_two v w,
           CFSG.RankThree.Chevalley.EvenF4QPlus.canonicalRep_inv_of_charTwo (θ v),
-          ← CFSG.RankThree.Chevalley.EvenF4QPlus.canonicalRep_mul_of_charTwo (v * w) (θ v)⁻¹]
+          ← KG87B.canonicalRep_mul_two (v * w) (θ v)⁻¹]
   · exact smul_perm_extRoot K θ hf hε hσ hv
   · exact alcoveValue_perm_stable K ha hσv
 

@@ -38,7 +38,7 @@ theorem exists_perfect_isElemAbelian_of_surjective {J : Subgroup Y} {X : Type*} 
   refine ⟨R₀.map J.subtype, Subgroup.map_subtype_le _, by
       rw [← Subgroup.map_commutator, hR₀p], (E₀.map R₀.subtype).map J.subtype,
     Subgroup.map_mono (Subgroup.map_subtype_le _),
-    BlockCyc.isElemAbelian_map _ (BlockCyc.isElemAbelian_map _ hE₀), ?_⟩
+    StandardType.ExcFrames.isElemAbelian_map_frame _ (StandardType.ExcFrames.isElemAbelian_map_frame _ hE₀), ?_⟩
   rw [Subgroup.card_map_of_injective J.subtype_injective,
     Subgroup.card_map_of_injective R₀.subtype_injective, hc]
 

@@ -46,7 +46,7 @@ theorem tableZ_cover
     CFSG.StandardType.charP_two_of_card (m := n * 2) (by rw [hK, pow_mul])
   have hθθ : ∀ c, σ.toRingHom (σ.toRingHom c) = c :=
     CFSG.LieType.Steinberg.CentralExt.TwistedE6Closed.theta_theta_of_card
-      (k := K) (θ := σ.toRingHom) (q := 2 ^ n) hK hσ
+      (K := K) (σ := σ.toRingHom) (q := 2 ^ n) hK hσ
   have hk4 : 4 ≤ Nat.card K := by
     rw [hK]
     have h2 : 2 ≤ 2 ^ n := by

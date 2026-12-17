@@ -24,15 +24,10 @@ theorem le_normalizer_inf_of_le {X : Type*} [Group X] {E K V : Subgroup X} (hEV 
     have := V.mul_mem (V.mul_mem (V.inv_mem heV) hxV) heV
     simpa [mul_assoc] using this
 
-theorem normal_subgroupOf_sup_of_le_normalizer {X : Type*} [Group X] {E N : Subgroup X}
-    (hEN : E ≤ Subgroup.normalizer (N : Set X)) : (N.subgroupOf (E ⊔ N)).Normal := by
-  rw [Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_right]
-  exact sup_le hEN Subgroup.le_normalizer
-
 theorem normal_pCoreOf_subgroupOf_sup {X : Type} [Group X] {E N : Subgroup X}
     (hEN : E ≤ Subgroup.normalizer (N : Set X)) :
     ((pCoreOf 2 N).subgroupOf (E ⊔ N)).Normal := by
-  have hle : pCoreOf 2 N ≤ E ⊔ N := (pCoreOf_le' 2 N).trans le_sup_right
+  have hle : pCoreOf 2 N ≤ E ⊔ N := (LocalAnalysis.RankThreeUC.Section5.uc59_pCoreOf_le 2 N).trans le_sup_right
   rw [Subgroup.normal_subgroupOf_iff_le_normalizer hle]
   refine sup_le ?_ ?_
   · intro e he
@@ -65,16 +60,10 @@ theorem normal_pCoreOf_subgroupOf_sup {X : Type} [Group X] {E N : Subgroup X}
     intro x
     constructor
     · intro hx
-      exact conj_mem_pCoreOf' 2 hn hx
+      exact ASVolI.burnsideI25b_pCoreOf_conj_mem 2 hn hx
     · intro hx
-      have := conj_mem_pCoreOf' 2 (N.inv_mem hn) hx
+      have := ASVolI.burnsideI25b_pCoreOf_conj_mem 2 (N.inv_mem hn) hx
       simpa [mul_assoc] using this
-
-theorem pCoreOf_normal_subgroupOf' {X : Type} [Group X] (p : ℕ) (H : Subgroup X) :
-    ((pCoreOf p H).subgroupOf H).Normal := by
-  rw [Subgroup.normal_subgroupOf_iff (pCoreOf_le' p H)]
-  intro q h hq hh
-  exact conj_mem_pCoreOf' p hh hq
 
 theorem ggSum_normal_subgroupOf_Q {X : Type} [Group X] [Finite X] {E K V Q : Subgroup X}
     {𝒞 : Set (Subgroup X)} (hS : GGSummandStruct E K V Q 𝒞) {S : Subgroup X} (hS𝒞 : S ∈ 𝒞) :

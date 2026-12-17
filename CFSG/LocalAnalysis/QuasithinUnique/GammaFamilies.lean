@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesConfining
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -15,12 +20,12 @@ variable {G : Type*} [Group G] {M : Subgroup G} {f : G ≃* G}
 theorem map_equiv_le_iff_of_fixes (hf : M.map f.toMonoidHom = M) {X : Subgroup G} :
     X.map f.toMonoidHom ≤ M ↔ X ≤ M := by
   conv_lhs => rw [← hf]
-  exact map_equiv_le_map_equiv_iff f
+  exact map_le_map_mulEquiv_iff f
 
 theorem map_symm_eq_self_of_map_eq_self (hf : M.map f.toMonoidHom = M) :
     M.map f.symm.toMonoidHom = M := by
   conv_lhs => rw [← hf]
-  exact map_equiv_symm_map_equiv f M
+  exact SignalizerFunctorTheorem.Glauberman.map_map_symm f M
 
 theorem pCoreOf_map_equiv_ne_bot_iff (p : ℕ) (f : G ≃* G) (H : Subgroup G) :
     pCoreOf p (H.map f.toMonoidHom) ≠ ⊥ ↔ pCoreOf p H ≠ ⊥ := by
@@ -36,23 +41,23 @@ theorem IsConfining.map_equiv (hf : M.map f.toMonoidHom = M) {U : Subgroup G}
     have hV' : V.map f.symm.toMonoidHom ≤ M := (map_equiv_le_iff_of_fixes hf').mpr hVM
     have hUV' : U ≤ V.map f.symm.toMonoidHom := by
       have := Subgroup.map_mono (f := f.symm.toMonoidHom) hUV
-      rwa [map_equiv_symm_map_equiv] at this
+      rwa [SignalizerFunctorTheorem.Glauberman.map_map_symm] at this
     have h1 := hUN _ ((isPGroup_map_equiv_iff 2 f.symm V).mpr hV) hUV' hV'
     have h2 := Subgroup.map_mono (f := f.toMonoidHom) h1
-    rw [← normalizer_map_equiv, map_equiv_map_equiv_symm, hf] at h2
+    rw [← Quasithin.HSType.normalizer_map_mulEquiv, map_equiv_map_equiv_symm, hf] at h2
     exact h2
-  · rw [centralizer_map_equiv]
+  · rw [Quasithin.H13.NQCore.L3Odd.centralizer_map_equiv]
     have hM : pCoreOf 2 M = (pCoreOf 2 M).map f.toMonoidHom := by
       conv_lhs => rw [← hf]
       exact pCoreOf_map_equiv 2 f M
-    rw [hM, ← map_equiv_inf]
+    rw [hM, ← Literature.GL52.map_inf_equiv]
     exact Subgroup.map_mono hUC
 
 theorem isConfining_map_equiv_iff (hf : M.map f.toMonoidHom = M) {U : Subgroup G} :
     IsConfining M (U.map f.toMonoidHom) ↔ IsConfining M U := by
   refine ⟨fun h => ?_, IsConfining.map_equiv hf⟩
   have := IsConfining.map_equiv (map_symm_eq_self_of_map_eq_self hf) h
-  rwa [map_equiv_symm_map_equiv] at this
+  rwa [SignalizerFunctorTheorem.Glauberman.map_map_symm] at this
 
 theorem IsWitnessPair.map_equiv (hf : M.map f.toMonoidHom = M) {U HU : Subgroup G}
     (h : IsWitnessPair M U HU) :
@@ -65,7 +70,7 @@ theorem isWitnessPair_map_equiv_iff (hf : M.map f.toMonoidHom = M) {U HU : Subgr
     IsWitnessPair M (U.map f.toMonoidHom) (HU.map f.toMonoidHom) ↔ IsWitnessPair M U HU := by
   refine ⟨fun h => ?_, IsWitnessPair.map_equiv hf⟩
   have := IsWitnessPair.map_equiv (map_symm_eq_self_of_map_eq_self hf) h
-  rwa [map_equiv_symm_map_equiv, map_equiv_symm_map_equiv] at this
+  rwa [SignalizerFunctorTheorem.Glauberman.map_map_symm, SignalizerFunctorTheorem.Glauberman.map_map_symm] at this
 
 theorem IsWitness.map_equiv (hf : M.map f.toMonoidHom = M) {U : Subgroup G}
     (h : IsWitness M U) : IsWitness M (U.map f.toMonoidHom) := by
@@ -76,7 +81,7 @@ theorem isWitness_map_equiv_iff (hf : M.map f.toMonoidHom = M) {U : Subgroup G} 
     IsWitness M (U.map f.toMonoidHom) ↔ IsWitness M U := by
   refine ⟨fun h => ?_, IsWitness.map_equiv hf⟩
   have := IsWitness.map_equiv (map_symm_eq_self_of_map_eq_self hf) h
-  rwa [map_equiv_symm_map_equiv] at this
+  rwa [SignalizerFunctorTheorem.Glauberman.map_map_symm] at this
 
 theorem IsGamma.map_equiv (hf : M.map f.toMonoidHom = M) {H : Subgroup G} (h : IsGamma M H) :
     IsGamma M (H.map f.toMonoidHom) := by
@@ -88,7 +93,7 @@ theorem isGamma_map_equiv_iff (hf : M.map f.toMonoidHom = M) {H : Subgroup G} :
     IsGamma M (H.map f.toMonoidHom) ↔ IsGamma M H := by
   refine ⟨fun h => ?_, IsGamma.map_equiv hf⟩
   have := IsGamma.map_equiv (map_symm_eq_self_of_map_eq_self hf) h
-  rwa [map_equiv_symm_map_equiv] at this
+  rwa [SignalizerFunctorTheorem.Glauberman.map_map_symm] at this
 
 theorem IsGammaTop.map_equiv (hf : M.map f.toMonoidHom = M) {H : Subgroup G}
     (h : IsGammaTop M H) : IsGammaTop M (H.map f.toMonoidHom) := by
@@ -104,7 +109,7 @@ theorem isGammaTop_map_equiv_iff (hf : M.map f.toMonoidHom = M) {H : Subgroup G}
     IsGammaTop M (H.map f.toMonoidHom) ↔ IsGammaTop M H := by
   refine ⟨fun h => ?_, IsGammaTop.map_equiv hf⟩
   have := IsGammaTop.map_equiv (map_symm_eq_self_of_map_eq_self hf) h
-  rwa [map_equiv_symm_map_equiv] at this
+  rwa [SignalizerFunctorTheorem.Glauberman.map_map_symm] at this
 
 theorem IsGammaU.map_equiv (hf : M.map f.toMonoidHom = M) {H : Subgroup G} (h : IsGammaU M H) :
     IsGammaU M (H.map f.toMonoidHom) := by
@@ -118,7 +123,7 @@ theorem isGammaU_map_equiv_iff (hf : M.map f.toMonoidHom = M) {H : Subgroup G} :
     IsGammaU M (H.map f.toMonoidHom) ↔ IsGammaU M H := by
   refine ⟨fun h => ?_, IsGammaU.map_equiv hf⟩
   have := IsGammaU.map_equiv (map_symm_eq_self_of_map_eq_self hf) h
-  rwa [map_equiv_symm_map_equiv] at this
+  rwa [SignalizerFunctorTheorem.Glauberman.map_map_symm] at this
 
 theorem IsGamma2.map_equiv (hf : M.map f.toMonoidHom = M) {H : Subgroup G} (h : IsGamma2 M H) :
     IsGamma2 M (H.map f.toMonoidHom) := by
@@ -132,7 +137,7 @@ theorem isGamma2_map_equiv_iff (hf : M.map f.toMonoidHom = M) {H : Subgroup G} :
     IsGamma2 M (H.map f.toMonoidHom) ↔ IsGamma2 M H := by
   refine ⟨fun h => ?_, IsGamma2.map_equiv hf⟩
   have := IsGamma2.map_equiv (map_symm_eq_self_of_map_eq_self hf) h
-  rwa [map_equiv_symm_map_equiv] at this
+  rwa [SignalizerFunctorTheorem.Glauberman.map_map_symm] at this
 
 theorem IsGamma0.map_equiv (hf : M.map f.toMonoidHom = M) {H : Subgroup G} (h : IsGamma0 M H) :
     IsGamma0 M (H.map f.toMonoidHom) :=
@@ -147,16 +152,16 @@ theorem IsEscaping.map_equiv (hf : M.map f.toMonoidHom = M) {D : Subgroup G}
   obtain ⟨hDM, hD1, hD2, hDchar, hDnot⟩ := h
   refine ⟨(map_equiv_le_iff_of_fixes hf).mpr hDM, fun h => hD1 ((map_equiv_eq_bot_iff f D).mp h),
     (isPGroup_map_equiv_iff 2 f D).mpr hD2, ?_, ?_⟩
-  · rw [normalizer_map_equiv]
+  · rw [Quasithin.HSType.normalizer_map_mulEquiv]
     exact (charTwo_map_equiv_iff f _).mpr hDchar
-  · rw [normalizer_map_equiv]
+  · rw [Quasithin.HSType.normalizer_map_mulEquiv]
     exact fun hle => hDnot ((map_equiv_le_iff_of_fixes hf).mp hle)
 
 theorem isEscaping_map_equiv_iff (hf : M.map f.toMonoidHom = M) {D : Subgroup G} :
     IsEscaping M (D.map f.toMonoidHom) ↔ IsEscaping M D := by
   refine ⟨fun h => ?_, IsEscaping.map_equiv hf⟩
   have := IsEscaping.map_equiv (map_symm_eq_self_of_map_eq_self hf) h
-  rwa [map_equiv_symm_map_equiv] at this
+  rwa [SignalizerFunctorTheorem.Glauberman.map_map_symm] at this
 
 theorem maximal_isEscaping_map_equiv_iff (hf : M.map f.toMonoidHom = M) {D : Subgroup G} :
     Maximal (IsEscaping M) (D.map f.toMonoidHom) ↔ Maximal (IsEscaping M) D := by
@@ -168,12 +173,12 @@ theorem maximal_isEscaping_map_equiv_iff (hf : M.map f.toMonoidHom = M) {D : Sub
       IsEscaping.map_equiv (map_symm_eq_self_of_map_eq_self hg) hy
     have hDy : D ≤ y.map g.symm.toMonoidHom := by
       have := Subgroup.map_mono (f := g.symm.toMonoidHom) hle
-      rwa [map_equiv_symm_map_equiv] at this
+      rwa [SignalizerFunctorTheorem.Glauberman.map_map_symm] at this
     have := Subgroup.map_mono (f := g.toMonoidHom) (hD.2 hy' hDy)
     rwa [map_equiv_map_equiv_symm] at this
   refine ⟨fun h => ?_, key f hf D⟩
   have := key f.symm (map_symm_eq_self_of_map_eq_self hf) _ h
-  rwa [map_equiv_symm_map_equiv] at this
+  rwa [SignalizerFunctorTheorem.Glauberman.map_map_symm] at this
 
 end Invariance
 
@@ -259,35 +264,6 @@ section Tools
 
 variable {G : Type*} [Group G]
 
-theorem le_pCoreOf_of_normalizes {p : ℕ} {N K : Subgroup G} (hNK : N ≤ K)
-    (hK : K ≤ Subgroup.normalizer (N : Set G)) (hN : IsPGroup p N) : N ≤ pCoreOf p K :=
-  CFSG.RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf p N K hNK
-    ((Subgroup.normal_subgroupOf_iff_le_normalizer hNK).mpr hK) hN
-
-theorem normalizer_le_normalizer_of_characteristic {S R : Subgroup G} (hRS : R ≤ S)
-    (hchar : (R.subgroupOf S).Characteristic) :
-    Subgroup.normalizer (S : Set G) ≤ Subgroup.normalizer (R : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  have hfix := hchar.fixed (S.normalizerMonoidHom ⟨g, hg⟩)
-  have key : ∀ x : G, x ∈ S → (x ∈ R ↔ g * x * g⁻¹ ∈ R) := by
-    intro x hxS
-    have hmem : (⟨x, hxS⟩ : S) ∈ R.subgroupOf S ↔
-        (S.normalizerMonoidHom ⟨g, hg⟩ ⟨x, hxS⟩ : S) ∈ R.subgroupOf S := by
-      have h1 : (⟨x, hxS⟩ : S) ∈ (R.subgroupOf S).comap
-          (S.normalizerMonoidHom ⟨g, hg⟩).toMonoidHom ↔ (⟨x, hxS⟩ : S) ∈ R.subgroupOf S := by
-        rw [hfix]
-      rw [Subgroup.mem_comap] at h1
-      exact h1.symm
-    simpa [Subgroup.mem_subgroupOf, Subgroup.normalizerMonoidHom_apply_apply_coe] using hmem
-  intro x
-  have hSx : x ∈ S ↔ g * x * g⁻¹ ∈ S := Subgroup.mem_normalizer_iff.mp hg x
-  constructor
-  · intro hx
-    exact (key x (hRS hx)).mp hx
-  · intro hx
-    exact (key x (hSx.mpr (hRS hx))).mpr hx
-
 end Tools
 
 
@@ -309,7 +285,7 @@ theorem witness_local_families_conj_invariant {G : Type*} [Group G] {M : Subgrou
     (∀ H : Subgroup G, IsGammaU M H ↔ IsGammaU M (H.map (MulAut.conj m).toMonoidHom)) ∧
     (∀ H : Subgroup G, IsGamma2 M H ↔ IsGamma2 M (H.map (MulAut.conj m).toMonoidHom)) ∧
     (∀ H : Subgroup G, IsGamma0 M H ↔ IsGamma0 M (H.map (MulAut.conj m).toMonoidHom)) := by
-  have hf := map_conj_eq_self_of_mem hm
+  have hf := map_conj_self_of_mem hm
   exact ⟨fun D => (isEscaping_map_equiv_iff hf).symm,
     fun D => (maximal_isEscaping_map_equiv_iff hf).symm,
     fun U => (isConfining_map_equiv_iff hf).symm,
@@ -336,7 +312,7 @@ theorem IsGamma.sylow_properties (h : UniqueSetting G T M) {H S : Subgroup G} (h
   obtain ⟨x, hx, hxS⟩ := hS₀'.exists_conj hS
   have hSc : IsConfining M S := by
     rw [hxS]
-    exact hS₀c.map_equiv (map_conj_eq_self_of_mem hx.2)
+    exact hS₀c.map_equiv (map_conj_self_of_mem hx.2)
   have hSH : IsSylowTwoOf S H :=
     isSylowTwoOf_of_card_eq (hS.le.trans inf_le_left) hS.isPGroup (by rw [hS.card_eq, hpart])
   refine ⟨hSH, hSc, lt_of_le_of_ne (h.card_le_of_isPGroup hS.isPGroup) fun hcard => ?_⟩
@@ -465,7 +441,7 @@ theorem IsGamma0.core_normalizer (h : UniqueSetting G T M) {H S : Subgroup G}
     obtain ⟨-, U, HU, hp, hle⟩ := hH.isGamma
     refine ⟨fun hbot => hcore (le_bot_iff.mp ?_), U, HU, hp, hle.trans hHN⟩
     have : pCoreOf 2 H ≤ pCoreOf 2 (Subgroup.normalizer (pCoreOf 2 H : Set G)) :=
-      le_pCoreOf_of_normalizes Subgroup.le_normalizer le_rfl
+      GroupTheory.le_pCoreOf_of_le_normalizer' Subgroup.le_normalizer le_rfl
         (CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 H)
     rwa [hbot] at this
   obtain ⟨hN0, hSN, hSNM, hUN, h2N⟩ := hH.overgroup_of_le h hS hNΓ hHN
@@ -483,7 +459,7 @@ theorem IsGamma0.core_centralizer_le (h : UniqueSetting G T M) {H S : Subgroup G
   have hKE : M ⊓ Subgroup.normalizer (pCoreOf 2 H : Set G) ≤
       Subgroup.normalizer ((pCoreOf 2 M ⊓ Subgroup.centralizer (pCoreOf 2 H : Set G) :
         Subgroup G) : Set G) :=
-    CFSG.RankThreeCoreUniqueness.Helpers.common_normalizer_le_normalizer_inf _ _ _
+    SignalizerFunctor.Helpers.normalizer_inf_of_le _ _ _
       (inf_le_left.trans
         (CFSG.RankThreeCoreUniqueness.Helpers.localGroup_le_normalizer_pCoreOf 2 M))
       (inf_le_right.trans
@@ -541,14 +517,14 @@ theorem IsGamma0.charTwo_core_normalizer (h : UniqueSetting G T M) {H S : Subgro
   have hHN : H ≤ Subgroup.normalizer (pCoreOf 2 H : Set G) :=
     CFSG.RankThreeCoreUniqueness.Helpers.localGroup_le_normalizer_pCoreOf 2 H
   have hQR : pCoreOf 2 H ≤ pCoreOf 2 (Subgroup.normalizer (pCoreOf 2 H : Set G)) :=
-    le_pCoreOf_of_normalizes Subgroup.le_normalizer le_rfl
+    GroupTheory.le_pCoreOf_of_le_normalizer' Subgroup.le_normalizer le_rfl
       (CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 H)
   have hRS : pCoreOf 2 (Subgroup.normalizer (pCoreOf 2 H : Set G)) ≤ S :=
     hSN.le_of_normalizes (CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 _)
       (CFSG.RankThreeCoreUniqueness.Helpers.localGroup_le_normalizer_pCoreOf 2 _)
       (CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 _)
   have hRH : pCoreOf 2 (Subgroup.normalizer (pCoreOf 2 H : Set G)) ≤ pCoreOf 2 H :=
-    le_pCoreOf_of_normalizes (hRS.trans hSH.le)
+    GroupTheory.le_pCoreOf_of_le_normalizer' (hRS.trans hSH.le)
       (hHN.trans (CFSG.RankThreeCoreUniqueness.Helpers.localGroup_le_normalizer_pCoreOf 2 _))
       (CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 _)
   exact le_antisymm hRH hQR
@@ -571,14 +547,14 @@ theorem IsGamma0.normalizer_inf_le_of_characteristic (h : UniqueSetting G T M) {
     have := hRchar
     exact (Subgroup.normal_subgroupOf_iff_le_normalizer hRS).mp inferInstance
   have hSNS : Subgroup.normalizer (S : Set G) ≤ Subgroup.normalizer (R : Set G) :=
-    normalizer_le_normalizer_of_characteristic hRS hRchar
+    normalizer_le_normalizer_of_characteristic_subgroupOf hRS hRchar
   refine le_inf inf_le_left ?_
   by_contra hnot
   have hnotM : ¬ H ⊓ Subgroup.normalizer (R : Set G) ≤ M := hnot
   have hcoreHR : pCoreOf 2 (H ⊓ Subgroup.normalizer (R : Set G)) ≠ ⊥ := by
     intro hbot
     have : R ≤ pCoreOf 2 (H ⊓ Subgroup.normalizer (R : Set G)) :=
-      le_pCoreOf_of_normalizes (le_inf hRH Subgroup.le_normalizer) inf_le_right hR2
+      GroupTheory.le_pCoreOf_of_le_normalizer' (le_inf hRH Subgroup.le_normalizer) inf_le_right hR2
     rw [hbot] at this
     exact hR1 (le_bot_iff.mp this)
   have hpair : IsWitnessPair M S (H ⊓ Subgroup.normalizer (R : Set G)) :=
@@ -586,7 +562,7 @@ theorem IsGamma0.normalizer_inf_le_of_characteristic (h : UniqueSetting G T M) {
   have hcoreN : pCoreOf 2 (Subgroup.normalizer (R : Set G)) ≠ ⊥ := by
     intro hbot
     have : R ≤ pCoreOf 2 (Subgroup.normalizer (R : Set G)) :=
-      le_pCoreOf_of_normalizes Subgroup.le_normalizer le_rfl hR2
+      GroupTheory.le_pCoreOf_of_le_normalizer' Subgroup.le_normalizer le_rfl hR2
     rw [hbot] at this
     exact hR1 (le_bot_iff.mp this)
   have hKΓ : IsGamma M (Subgroup.normalizer (R : Set G)) :=
@@ -693,7 +669,7 @@ theorem exists_unconstrained_normalizer_configuration (h : UniqueSetting G T M)
   obtain ⟨hS₁H, hS₁c, -⟩ := IsGamma.sylow_properties h hH₁.isGamma hS₁
   obtain ⟨T', hS₁T', hT'⟩ := exists_isSylowTwoOf_of_le hS₁c.1 hS₁H.isPGroup
   obtain ⟨m, hmM, hmT⟩ := hT'.exists_conj h.isSylowTwoOf_M
-  have hf := map_conj_eq_self_of_mem hmM
+  have hf := map_conj_self_of_mem hmM
   have hST : S₁.map (MulAut.conj m).toMonoidHom ≤ T := by
     rw [hmT]
     exact Subgroup.map_mono hS₁T'
@@ -702,7 +678,7 @@ theorem exists_unconstrained_normalizer_configuration (h : UniqueSetting G T M)
   have hSyl : IsSylowTwoOf (S₁.map (MulAut.conj m).toMonoidHom)
       ((Subgroup.normalizer (pCoreOf 2 H₀ : Set G)).map (MulAut.conj m).toMonoidHom ⊓ M) := by
     have := hS₁.map_equiv (MulAut.conj m)
-    rwa [map_equiv_inf, hf] at this
+    rwa [Literature.GL52.map_inf_equiv, hf] at this
   have hSH := hS₁H.map_equiv (MulAut.conj m)
   have hSc := hS₁c.map_equiv hf
   have hH0 : IsGamma0 M ((Subgroup.normalizer (pCoreOf 2 H₀ : Set G)).map
@@ -717,7 +693,7 @@ theorem exists_unconstrained_normalizer_configuration (h : UniqueSetting G T M)
   · exact fun hb => hB₀ ((map_equiv_eq_bot_iff _ _).mp hb)
   · exact (isPGroup_map_equiv_iff 2 _ _).mpr
       (CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 H₀)
-  · exact (normalizer_map_equiv _ _).symm
+  · exact (Quasithin.HSType.normalizer_map_mulEquiv _ _).symm
   · exact (hH0.core_normalizer h hSyl).1
 
 end UnconstrainedConfiguration

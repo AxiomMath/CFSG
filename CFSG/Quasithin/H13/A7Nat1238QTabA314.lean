@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.H13.A7Nat1238QTabOrd
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyP2Cover
 public import CFSG.Quasithin.Background.A3Structure314Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.FeitThompson.OddOrderTheorem_10
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -10,16 +14,6 @@ namespace CFSG.Quasithin.H13.A7
 
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique Subgroup
 open scoped commutatorElement
-
-theorem not_isSolvable_of_isQuasisimple_qtab {Q : Type*} [Group Q] (hQ : CFSG.IsQuasisimple Q) :
-    ¬ Group.IsSolvable Q := by
-  obtain ⟨hperf, -, a, b, hab⟩ := hQ
-  have : Nontrivial Q := by
-    by_contra hnt
-    rw [not_nontrivial_iff_subsingleton] at hnt
-    have : Subsingleton (Q ⧸ center Q) := (QuotientGroup.mk'_surjective (center Q)).subsingleton
-    exact hab (Subsingleton.elim _ _)
-  exact Group.IsPerfect.not_isSolvable Q
 
 theorem oddCore_eq_center_of_quasisimple {L : Type} [Group L] [Finite L]
     (hq : CFSG.IsQuasisimple L) (hZ : Odd (Nat.card (center L))) :
@@ -30,7 +24,7 @@ theorem oddCore_eq_center_of_quasisimple {L : Type} [Group L] [Finite L]
     · exfalso
       have hs := A312.oddCore_isSolvable L
       rw [h] at hs
-      exact not_isSolvable_of_isQuasisimple_qtab hq
+      exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hq
         (Group.isSolvable_of_surjective
           (f := (Subgroup.topEquiv : ↥(⊤ : Subgroup L) ≃* L).toMonoidHom)
           Subgroup.topEquiv.surjective)
@@ -72,21 +66,6 @@ theorem not_isSimpleGroup_SL_two {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) :
       (!![1, 1; 0, 1] * !![1, 0; 1, 1] : Matrix (Fin 2) (Fin 2) (ZMod p)) 0 0 at h00
     simp [Matrix.mul_apply, Fin.sum_univ_two] at h00
 
-theorem commutatorElement_mul_center {Q : Type*} [Group Q] {b b' z z' : Q} (hz : z ∈ center Q)
-    (hz' : z' ∈ center Q) : ⁅b * z, b' * z'⁆ = ⁅b, b'⁆ := by
-  have h1 : ∀ y : Q, ⁅b * z, y⁆ = ⁅b, y⁆ := fun y => by
-    have hzy : z * y = y * z := (Subgroup.mem_center_iff.1 hz y).symm
-    simp only [commutatorElement_def, mul_inv_rev]
-    calc b * z * y * (z⁻¹ * b⁻¹) * y⁻¹ = b * (z * y) * z⁻¹ * b⁻¹ * y⁻¹ := by group
-      _ = b * (y * z) * z⁻¹ * b⁻¹ * y⁻¹ := by rw [hzy]
-      _ = b * y * b⁻¹ * y⁻¹ := by group
-  have hzb : z' * b⁻¹ = b⁻¹ * z' := (Subgroup.mem_center_iff.1 hz' b⁻¹).symm
-  rw [h1]
-  simp only [commutatorElement_def, mul_inv_rev]
-  calc b * (b' * z') * b⁻¹ * (z'⁻¹ * b'⁻¹) = b * b' * (z' * b⁻¹) * z'⁻¹ * b'⁻¹ := by group
-    _ = b * b' * (b⁻¹ * z') * z'⁻¹ * b'⁻¹ := by rw [hzb]
-    _ = b * b' * b⁻¹ * b'⁻¹ := by group
-
 theorem not_a314_nonquasi {Q : Type} [Group Q] [Finite Q] {B L : Subgroup Q} (hBL : B < L)
     (hq : CFSG.IsQuasisimple ↥L) (hZ : Odd (Nat.card (center ↥L))) :
     ¬ (L = B ⊔ oddCoreSub L) ∧ ∀ p : ℕ, p.Prime → p ≠ 2 → ¬ IsSL2 p (↥L ⧸ CFSG.oddCore ↥L) := by
@@ -97,7 +76,7 @@ theorem not_a314_nonquasi {Q : Type} [Group Q] [Finite Q] {B L : Subgroup Q} (hB
     have htop : (⊤ : Subgroup ↥L) = B' ⊔ center ↥L := by
       have h1 := congrArg (fun H : Subgroup Q => H.subgroupOf L) h
       rw [Subgroup.subgroupOf_self, Subgroup.subgroupOf_sup hBL' (Subgroup.map_subtype_le _),
-        A4.subgroupOf_map_subtype', hO] at h1
+        subgroupOf_subtype_map, hO] at h1
       exact h1
     have hZN : center ↥L ≤ normalizer (B' : Set ↥L) := by
       intro z hz
@@ -108,9 +87,9 @@ theorem not_a314_nonquasi {Q : Type} [Group Q] [Finite Q] {B L : Subgroup Q} (hB
       rw [Subgroup.commutator_le]
       intro x hx y hy
       rw [htop] at hx hy
-      obtain ⟨b, hb, z, hz, rfl⟩ := Setup.Family.mem_sup_of_le_normalizer hZN hx
-      obtain ⟨b', hb', z', hz', rfl⟩ := Setup.Family.mem_sup_of_le_normalizer hZN hy
-      rw [commutatorElement_mul_center hz hz']
+      obtain ⟨b, hb, z, hz, rfl⟩ := exists_mul_of_sup hZN hx
+      obtain ⟨b', hb', z', hz', rfl⟩ := exists_mul_of_sup hZN hy
+      rw [CFSG.commutatorElement_mul_center hz hz']
       exact B'.mul_mem (B'.mul_mem (B'.mul_mem hb hb') (B'.inv_mem hb)) (B'.inv_mem hb')
     have hperf : ⁅(⊤ : Subgroup ↥L), (⊤ : Subgroup ↥L)⁆ = ⊤ := hq.1.commutator_eq_top
     rw [hperf] at hcomm

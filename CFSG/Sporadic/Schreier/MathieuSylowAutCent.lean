@@ -3,6 +3,7 @@ module
 public import CFSG.Sporadic.Schreier.MathieuSylowAutMain
 public import CFSG.Sporadic.Schreier.MathieuOddCoreAssembly
 public import CFSG.Sporadic.Schreier.MathieuOddCoreOuter
+import CFSG.Batteries.Data.List.Basic
 
 public section
 
@@ -113,21 +114,21 @@ theorem sylow_core_of_cent (hn : n < 2 ^ 32) (G : Subgroup (Equiv.Perm (Fin n)))
     have hcE : c ∈ (enumeration C).reverse := by
       rw [List.mem_reverse, mem_enumeration_iff C hC]
       exact hcC
-    obtain ⟨D, hD, hDc⟩ := exists_mem_of_forall₂_left (forall₂_allTables hn C) c hcE
+    obtain ⟨D, hD, hDc⟩ := forall₂_mem_right (forall₂_allTables hn C) c hcE
     have hall : (pT.all fun p => commT n D p) = true := by
       rw [Array.all_eq_true_iff_forall_mem]
       intro p hp
       obtain ⟨l, hl, rfl⟩ := Array.getElem_of_mem hp
       have hr := hpT l hl
       rw [getElem!_pos pT l hl] at hr
-      exact (commT_iff hDc hr).2 (hc l hl)
+      exact (OddStandard.commT_iff hDc hr).2 (hc l hl)
     have hD' := List.all_eq_true.1 hL D hD
     simp only [hall, Bool.not_true, Bool.false_or, Bool.or_eq_true] at hD'
     rcases hD' with h | h
     · exact Or.inl (eq_one_of_tblEq_idT hn hDc h)
-    · exact Or.inr (rep_unique hDc (rep_of_tblEq hz0rep h))
+    · exact Or.inr (EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique hDc (rep_of_tblEq hz0rep h))
   have hz0b : g0 * b ≠ b * g0 := fun h => by
-    rw [(commT_iff hz0rep hrb).2 h] at hzb
+    rw [(OddStandard.commT_iff hz0rep hrb).2 h] at hzb
     exact Bool.false_ne_true hzb.symm
   have hpG : ∀ l, pPerm l ∈ G := fun l => slpExpr_mem G haG hbG ds _
   have hcenter : Subgroup.center G = ⊥ := by

@@ -64,29 +64,29 @@ private theorem sylow_seven_thirteen_fixed_pair_bound
     have hsum := g.sum_cycleType
     rw [hm, Multiset.sum_replicate, nsmul_eq_mul,
       Nat.cast_id, hgorder] at hsum
-    have hsupportLe : g.support.card ≤ 16 := by
+    have hsupportLe : g.supportFinset.card ≤ 16 := by
       calc
-        g.support.card ≤ Fintype.card X :=
-          Finset.card_le_univ g.support
+        g.supportFinset.card ≤ Fintype.card X :=
+          Finset.card_le_univ g.supportFinset
         _ = 16 := hcard
     have hmTwo : m + 1 = 2 := by
       have hmLe : m + 1 ≤ 2 := by
         nlinarith
       rcases (show m + 1 = 1 ∨ m + 1 = 2 by omega) with
         hmOne | hmTwo
-      · have hsupport : g.support.card ≤ 7 := by
+      · have hsupport : g.supportFinset.card ≤ 7 := by
           omega
         exact (hnotAlt
           (alternatingGroup_le_of_prime_order_support_le_seven
             X P hcard h5 (val7 a).prop (by norm_num)
               hgorder hsupport)).elim
       · exact hmTwo
-    have hgsupport : g.support.card = 14 := by
+    have hgsupport : g.supportFinset.card = 14 := by
       omega
     have hfixedPoints :
         Fintype.card (MulAction.fixedBy X (val7 a)) = 2 := by
       rw [Degree15.card_fixedBy_subgroup_perm, hcard]
-      change 16 - g.support.card = 2
+      change 16 - g.supportFinset.card = 2
       rw [hgsupport]
     calc
       Fintype.card
@@ -112,12 +112,12 @@ private theorem sylow_seven_thirteen_fixed_pair_bound
         norm_num) (by
           rw [hcard, hgorder]
           norm_num)
-    have hgsupport : g.support.card = 13 := by
+    have hgsupport : g.supportFinset.card = 13 := by
       rw [← hgcycle.orderOf, hgorder]
     have hfixedPoints :
         Fintype.card (MulAction.fixedBy X (val13 a)) = 3 := by
       rw [Degree15.card_fixedBy_subgroup_perm, hcard]
-      change 16 - g.support.card = 3
+      change 16 - g.supportFinset.card = 3
       rw [hgsupport]
     calc
       Fintype.card
@@ -283,10 +283,10 @@ theorem sylow_seven_reduction
     rw [show 524160 = 7 * 74880 by norm_num, Nat.mul_assoc,
       Nat.factorization_mul (by norm_num)
         (Nat.mul_ne_zero (by norm_num) hkne),
-      Finsupp.add_apply, (show Nat.Prime 7 by norm_num).factorization,
+      add_apply, (show Nat.Prime 7 by norm_num).factorization,
       Finsupp.single_eq_same,
       Nat.factorization_mul (by norm_num) hkne,
-      Finsupp.add_apply,
+      add_apply,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num),
       Nat.factorization_eq_zero_of_not_dvd hkNot7]
     norm_num
@@ -309,17 +309,17 @@ theorem sylow_seven_reduction
   have hsum := g.sum_cycleType
   rw [hm, Multiset.sum_replicate, nsmul_eq_mul,
     Nat.cast_id, hgorder] at hsum
-  have hsupportLe : g.support.card ≤ 16 := by
+  have hsupportLe : g.supportFinset.card ≤ 16 := by
     calc
-      g.support.card ≤ Fintype.card X :=
-        Finset.card_le_univ g.support
+      g.supportFinset.card ≤ Fintype.card X :=
+        Finset.card_le_univ g.supportFinset
       _ = 16 := hcard
   have hmTwo : m + 1 = 2 := by
     have hmLe : m + 1 ≤ 2 := by
       nlinarith
     rcases (show m + 1 = 1 ∨ m + 1 = 2 by omega) with
       hmOne | hmTwo
-    · have hsupport : g.support.card ≤ 7 := by
+    · have hsupport : g.supportFinset.card ≤ 7 := by
         omega
       exact (hnotAlt
         (alternatingGroup_le_of_prime_order_support_le_seven
@@ -450,10 +450,10 @@ theorem sylow_seven_reduction
     rw [show 524160 = 13 * 40320 by norm_num, Nat.mul_assoc,
       Nat.factorization_mul (by norm_num)
         (Nat.mul_ne_zero (by norm_num) hkne),
-      Finsupp.add_apply, (show Nat.Prime 13 by norm_num).factorization,
+      add_apply, (show Nat.Prime 13 by norm_num).factorization,
       Finsupp.single_eq_same,
       Nat.factorization_mul (by norm_num) hkne,
-      Finsupp.add_apply,
+      add_apply,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num),
       Nat.factorization_eq_zero_of_not_dvd hkNot13]
     norm_num

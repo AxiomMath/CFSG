@@ -48,7 +48,7 @@ theorem conjSub_layer_member3 (c : TCtx3 tY nY Ω K z) {t : G} (htz : t * z * t�
     conjSub t N ∈ centralizingMembers Ω {z} ∧ conjSub t N ≠ K ∧
       ¬ locImg Ω z (conjSub t N) ≤ c.d.Q₁ := by
   have hΩ := c.hΩ.conjInvariant
-  have hNz := conjSub_mem_centralizingMembers3 hΩ htz hN
+  have hNz := TypeEPattern.conjSub_mem_centralizingMembers hΩ htz hN
   refine ⟨hNz, fun h => hNK ?_, fun h => ?_⟩
   · have := congrArg (conjSub t) h
     rwa [conjSub_conjSub_self h2t, hKt] at this
@@ -86,18 +86,6 @@ end Layer
 section Model
 
 variable {V : Type} [AddCommGroup V] [Module 𝔽₃ V] {Q : QuadraticForm 𝔽₃ V}
-
-theorem commute_of_fixed3 {X : Type} [Group X] (θ : spinGroup Q →* X)
-    (hker : θ.ker ≤ Subgroup.center (spinGroup Q)) (hcop : ∀ z ∈ θ.ker, ¬ 3 ∣ orderOf z)
-    (σ : X ≃* X) (α : spinGroup Q ≃* spinGroup Q) (hαθ : ∀ y, θ (α y) = σ (θ y))
-    {R : Subgroup (spinGroup Q)} (hR : Pow3 R) (hfix : ∀ r ∈ R, σ (θ r) = θ r)
-    {g₀ : V ≃ₗ[𝔽₃] V}
-    (hconj : ∀ y v, spinAction Q (α y) (g₀ v) = g₀ (spinAction Q y v)) :
-    ∀ l ∈ R.map (spinAction Q), g₀ * l = l * g₀ := by
-  rintro _ ⟨r, hr, rfl⟩
-  have hαr : α r = r := eq_of_fixed_of_pow3 θ hker hcop α σ hαθ hR hfix r hr
-  refine LinearEquiv.ext fun v => ?_
-  rw [mul_apply_eq_comp, mul_apply_eq_comp, ← hconj r v, hαr]
 
 end Model
 

@@ -62,7 +62,7 @@ theorem exists_sec19DataT3 :
       have h1 := Subgroup.relIndex_mul_card (H := U) (K := R')
       rw [inf_eq_left.mpr hUR', hidx] at h1
       exact h1.symm
-    exact S1911.mem_of_le_member hu hUJ ((isPGroup_of_mem_rSet hR').to_le hUR') (by omega)
+    exact AscL62.mem_of_uniqueInvolution_of_pGroup hu hUJ ((isPGroup_of_mem_rSet hR').to_le hUR') (by omega)
   obtain ⟨η, ⟨S', hηS', hinvη⟩, rfl⟩ := hd.hW
   have hex : ∃ U ∈ η, ¬ U ≤ K := by
     by_contra hcon

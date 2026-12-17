@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22P22ra
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22rb
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22rd
 import CFSG.LocalAnalysis.UniquenessCase.UC22P21c
+import CFSG.Shared.RankThree.PartOne.S12.PushingUp
 
 public section
 
@@ -24,7 +25,7 @@ theorem uc22p22r_centralizer_mem_hSet (D : Data G) {z : G} (hzZ : z ∈ D.Z) (hz
   intro w hw
   rw [Set.mem_singleton_iff] at hw
   rw [hw]
-  exact ((CFSG.RankThree.PartOne.Sec15Final.mem_omegaOneCenterIn_iff.1 hzZ).2.1 t ht).symm
+  exact ((CGT.PushingUp.mem_omegaOneCenterIn_iff.1 hzZ).2.1 t ht).symm
 
 theorem uc22p22r_s22_10_of_parts (D : Data G) (Ch : Choice2011 G) (h63 : UC6.R6_3 D)
     (h77 : F07.R77Eq D)
@@ -38,7 +39,7 @@ theorem uc22p22r_s22_10_of_parts (D : Data G) (Ch : Choice2011 G) (h63 : UC6.R6_
   by_contra hne'
   have : Fact q.Prime := ⟨hq⟩
   obtain ⟨P, hPQ, hPq, hPexp, hPcl, hPnc, hPY, hPA⟩ := hP h1930 c q hq hq2 Q hQ hrank hne'
-  have hQM : Q ≤ D.M := hQ.le.trans (uc22p21c_barPreimage_le _ _)
+  have hQM : Q ≤ D.M := hQ.le.trans (PartTwo.s13_barPreimage_le _ _)
   have hPM : P ≤ D.M := hPQ.trans hQM
   have hPcard : q ^ 2 ≤ Nat.card ↥P := by
     obtain ⟨k, hk⟩ := hPq.exists_card_eq
@@ -86,13 +87,13 @@ theorem uc22p22r_s22_10_of_parts (D : Data G) (Ch : Choice2011 G) (h63 : UC6.R6_
   have hk₁M : k₁ ∈ D.M := Subgroup.map_subtype_le _ hk₁
   have hk₂M : k₂ ∈ D.M := Subgroup.map_subtype_le _ hk₂
   have hPkM : ∀ k ∈ D.M, uniqueFourConj k P ≤ D.M := fun k hk =>
-    (uc22p22r_conj_mono hPM k).trans (uc22p22r_conj_self_of_mem D.M hk).le
+    (UC6.uniqueFourConj_mono hPM k).trans (uc22p22r_conj_self_of_mem D.M hk).le
   have hzA' : ∀ a ∈ P ⊓ centralizer (c.V : Set G), a * z = z * a := fun a ha =>
     (Subgroup.mem_centralizer_iff.1 ha.2 z hzV).symm
   exact hFin q hq hq2 (uniqueFourConj k₁ P) (uniqueFourConj k₂ P) _ g z (hPkM k₁ hk₁M) (hPkM k₂ hk₂M)
-    (uc22p22r_isPGroup_conj hPq k₁) (uc22p22r_isPGroup_conj hPq k₂) (uc22p22r_pow_conj hPexp k₁)
-    (uc22p22r_pow_conj hPexp k₂) ((uc22p22r_card_conj P k₁).symm ▸ hPcard)
-    ((uc22p22r_card_conj P k₂).symm ▸ hPcard) (uc22p22r_gamma_conj hq hk₁M hΓP)
+    (UC6.isPGroup_uniqueFourConj hPq k₁) (UC6.isPGroup_uniqueFourConj hPq k₂) (uc22p22r_pow_conj hPexp k₁)
+    (uc22p22r_pow_conj hPexp k₂) ((UC6.card_uniqueFourConj P k₁).symm ▸ hPcard)
+    ((UC6.card_uniqueFourConj P k₂).symm ▸ hPcard) (uc22p22r_gamma_conj hq hk₁M hΓP)
     (uc22p22r_gamma_conj hq hk₂M hΓP) hAcard hAP₁ hAP₂ hz1 (uc22p22f_V_le_pCoreOf c hzV) hzA' hgz hgM
     hneA hcomm hAgM hAMg hDN hAN
 

@@ -9,6 +9,7 @@ public import CFSG.Sporadic.FischerOddCore.Fi22ExtSylow
 public import CFSG.Certificates.Kernel.Fi22Twist.Q01Sound
 public import CFSG.Certificates.Kernel.Common.ForallTree
 import Mathlib.Tactic.IntervalCases
+import CFSG.Shared.Certificates.Data.Fi22Twist
 
 public section
 
@@ -46,7 +47,7 @@ theorem q01_gens {k F : ℕ} {R : ℕ → ℕ}
     (hr : rowsK 3510 12 3 F R = true) :
     (∀ t < 3, PP 3510 12 (R t)) ∧
       permsA 3510 (qGens k) = Set.range fun t : Fin 3 => permOfArr 3510 (unpack 3510 12 (R t)) := by
-  obtain ⟨hsz, hget⟩ := CFSG.KC.Fi22RkS.rows_of (m := 3510) (K := 3) (w := 12) (by norm_num) szA
+  obtain ⟨hsz, hget⟩ := CFSG.KC.Fi22RkS.rows_of (m := 3510) (K := 3) (w := 12) (by norm_num) szTX
     hr
   refine ⟨fun t ht => (hget t ht).2, ?_⟩
   ext x
@@ -72,8 +73,8 @@ theorem q01_gens {k F : ℕ} {R : ℕ → ℕ}
 theorem q01H_PP {k : ℕ} (hk : k < 2) : PP 3510 12 (KQ (108 + k)) := by
   have h := qp431009All k hk
   unfold ch431009qp at h
-  rw [sB_eq] at h
-  exact PP_of_permOK szA h
+  rw [PackFld.strictB_eqP] at h
+  exact PP_of_permOK szTX h
 
 theorem q0_facts : Nat.card (Subgroup.closure (permsA 3510 (qGens 0))) = 27 ∧
     ∀ A ≤ Subgroup.closure (permsA 3510 (qGens 0)), Nat.card A = 27 →
@@ -88,7 +89,7 @@ theorem q0_facts : Nat.card (Subgroup.closure (permsA 3510 (qGens 0))) = 27 ∧
   have hi' : i < 108 := by omega
   have h := q431009All i hi'
   unfold ch431009q at h
-  rw [bRec_eq, ite_eq_left (Eq.mpr Nat.blt_eq hi)] at h
+  rw [ON.bIfE, ite_eq_left (Eq.mpr Nat.blt_eq hi)] at h
   exact h
 
 theorem q1_facts : Nat.card (Subgroup.closure (permsA 3510 (qGens 1))) = 81 ∧
@@ -108,7 +109,7 @@ theorem q1_facts : Nat.card (Subgroup.closure (permsA 3510 (qGens 1))) = 81 ∧
     rw [Nat.blt_eq]
     omega
   have e : Nat.sub (27 + i) 27 = i := Nat.add_sub_cancel_left 27 i
-  rw [bRec_eq, ite_eq_right hb, e] at h
+  rw [ON.bIfE, ite_eq_right hb, e] at h
   exact h
 
 theorem sfG_hq {k : ℕ} (hk : k < 2) : sfG (21 + k) = KQ (108 + k) := by
@@ -137,12 +138,12 @@ theorem sf_mem {u p : ℕ} (hu : u < 49) (hp : sfG u = p) (hP : PP 3510 12 p) :
     permOfArr 3510 (unpack 3510 12 p) ∈ fi22P := by
   have h := sf431009All u hu
   unfold ch431009sf at h
-  rw [sB_eq, hp] at h
+  rw [PackFld.strictB_eqP, hp] at h
   obtain ⟨hc, hs⟩ := (bAnd_iff _ _).1 h
   exact mem_P_of_PP hP hc hs
 
 theorem cj_memP {r : ℕ} (hr : r < 21) : permOfArr 3510 (unpack 3510 12 (CJ r)) ∈ fi22P := by
-  refine sf_mem (u := r) (by omega) ?_ (PP_of_permOK szA (cj431009cpAll r hr))
+  refine sf_mem (u := r) (by omega) ?_ (PP_of_permOK szTX (cj431009cpAll r hr))
   have hb : Nat.blt r 21 = true := Eq.mpr Nat.blt_eq hr
   unfold sfG
   rw [hb]
@@ -161,7 +162,7 @@ theorem qk_le_P {k : ℕ} (hk : k < 3) : Subgroup.closure (permsA 3510 (qGens k)
     rintro _ ⟨⟨t, ht⟩, rfl⟩
     exact sf_mem (u := 26 + t) (by omega) (sfG_q1 ht) (hPP t ht)
   · obtain ⟨hsz, hget⟩ := CFSG.KC.Fi22RkS.rows_of (m := 3510) (K := 5) (w := 12) (by norm_num)
-      szA rowsT
+      szTX rowsT
     rw [Subgroup.closure_le]
     rintro _ ⟨k, hk, rfl⟩
     have hk' : k < 5 := by

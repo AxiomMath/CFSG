@@ -62,12 +62,6 @@ public theorem le_normalizer
 
 end Proposition84NormalizerFactor
 
-public theorem centralizerTwoPrimeResidual_le_centralizer
-    {X : Type u} [Group X] (Y : Subgroup X) :
-    centralizerTwoPrimeResidual Y ≤ Subgroup.centralizer (Y : Set X) := by
-  dsimp [centralizerTwoPrimeResidual]
-  exact Subgroup.map_subtype_le _
-
 namespace Proposition84Statement
 
 /-- Apply the full Proposition 8.4 statement using the

@@ -13,19 +13,19 @@ open CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.GH74.Generic CFSG.GH74.Generic.BProg CFSG
 theorem puL5_of_mulEquiv {A B : Type} [Group A] [Group B] (e : A ≃* B) (h : PuL5 A) :
     PuL5 B := by
   obtain ⟨p, f, hp, hp2, hf, ⟨h4, hm⟩ | ⟨h4, hm⟩⟩ := h
-  · exact ⟨p, f, hp, hp2, hf, Or.inl ⟨h4, CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e hm⟩⟩
-  · exact ⟨p, f, hp, hp2, hf, Or.inr ⟨h4, CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e hm⟩⟩
+  · exact ⟨p, f, hp, hp2, hf, Or.inl ⟨h4, LieModel.of_mulEquiv e hm⟩⟩
+  · exact ⟨p, f, hp, hp2, hf, Or.inr ⟨h4, LieModel.of_mulEquiv e hm⟩⟩
 
 theorem puL3sq_of_mulEquiv {A B : Type} [Group A] [Group B] (e : A ≃* B) (h : PuL3sq A) :
     PuL3sq B := by
   obtain ⟨p, f, hp, hp2, hf, hm⟩ := h
-  exact ⟨p, f, hp, hp2, hf, CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e hm⟩
+  exact ⟨p, f, hp, hp2, hf, LieModel.of_mulEquiv e hm⟩
 
 theorem puL4Any_of_mulEquiv {A B : Type} [Group A] [Group B] (e : A ≃* B) (h : PuL4Any A) :
     PuL4Any B := by
   obtain ⟨p, f, hp, hp2, hf, hm | hm⟩ := h
-  · exact ⟨p, f, hp, hp2, hf, Or.inl (CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e hm)⟩
-  · exact ⟨p, f, hp, hp2, hf, Or.inr (CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e hm)⟩
+  · exact ⟨p, f, hp, hp2, hf, Or.inl (LieModel.of_mulEquiv e hm)⟩
+  · exact ⟨p, f, hp, hp2, hf, Or.inr (LieModel.of_mulEquiv e hm)⟩
 
 theorem vertQ3_of_table (hGA : CFSG.ComponentClassification.TBLit.GriessMultipliersAllModels)
     (hT : Q3Table) :

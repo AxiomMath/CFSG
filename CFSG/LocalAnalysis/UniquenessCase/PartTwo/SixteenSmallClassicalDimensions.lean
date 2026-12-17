@@ -15,13 +15,10 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Reduce
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeBasic
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.Quasithin.Background.A1cModuleCoprime
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3Structure312
 public import CFSG.Quasithin.Background.B1Restrict
 public import CFSG.Quasithin.Background.B4Statement
 public import CFSG.Quasithin.Vol2.Ch1Local
-public import CFSG.Sporadic.J4Base
-public import Certificates.Certificate8026Base
 
 public section
 
@@ -30,37 +27,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 open CFSG.Open Subgroup
 open CFSG.LieType.BorelTits (orthGroup statedOmega_le_orthGroup)
 open CFSG.ClassicalGroups.Orthogonal (toLinEquiv closure_isometries_eq_comap)
-
-private theorem s16low_isSolvable_statedProj_statedOmega_le_two
-    {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K] [CharP K 2]
-    (Q₀ : (ι → K) → K) (Q : QuadraticForm K (ι → K)) (hQ : ⇑Q = Q₀)
-    (hnd : (QuadraticMap.polarBilin Q).Nondegenerate)
-    (hdim : Module.finrank K (ι → K) ≤ 2) :
-    Group.IsSolvable (StatedProj (StatedOmega Q₀)) := by
-  have : Group.IsSolvable (TauCeti.QuadraticMap.orthogonalGroup Q) :=
-    CFSG.StandardType.LayerCores.OrthRegular.isSolvable_orthogonalGroup_of_finrank_le_two
-      hnd hdim
-  have hEq : orthGroup Q₀ =
-      (TauCeti.QuadraticMap.orthogonalGroup Q).comap (toLinEquiv ι K).toMonoidHom :=
-    closure_isometries_eq_comap (Q := Q) (Q₀ := Q₀) hQ
-  have hOrth : Group.IsSolvable ↥(orthGroup Q₀) := by
-    have hmap : (orthGroup Q₀).map (toLinEquiv ι K).toMonoidHom =
-        TauCeti.QuadraticMap.orthogonalGroup Q := by
-      rw [hEq]
-      exact Subgroup.map_comap_eq_self_of_surjective
-        (toLinEquiv ι K).surjective _
-    let e := ((orthGroup Q₀).equivMapOfInjective
-      (toLinEquiv ι K).toMonoidHom (toLinEquiv ι K).injective).trans
-        (MulEquiv.subgroupCongr hmap)
-    exact Group.isSolvable_of_isSolvable_injective
-      (f := e.toMonoidHom) e.injective
-  have := hOrth
-  have : Group.IsSolvable ↥(StatedOmega Q₀) :=
-    Group.isSolvable_of_isSolvable_injective
-      (f := Subgroup.inclusion (statedOmega_le_orthGroup Q₀))
-      (Subgroup.inclusion_injective _)
-  exact Group.isSolvable_of_surjective
-    (QuotientGroup.mk'_surjective ((StatedScalars ι K).subgroupOf (StatedOmega Q₀)))
 
 theorem s16low_two_le_of_isSLn
     {X : Type} [Group X] {n a : ℕ}

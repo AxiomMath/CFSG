@@ -29,10 +29,6 @@ theorem fam_PSL_simplicity (G : Type) [Group G] (n p f : ℕ)
     (e.trans (projectiveSpecialLinearGroupEquivStatedProj n K).symm).isSimpleGroup
   exact ⟨hG.toNontrivial, hG⟩
 
-theorem finite_statedProj {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K]
-    [Finite K] (H : Subgroup (GL ι K)) : Finite (StatedProj H) :=
-  inferInstance
-
 theorem finite_of_statedClassicalModel {G : Type} [Group G] {t : StatedLieTag} {n p f : ℕ}
     (h : StatedClassicalModel G t n p f) : Finite G :=
   CFSG.HardMathSupport.Foote.Proving.finite_of_statedClassicalModel _ _ _ _ _ h
@@ -63,3 +59,34 @@ theorem fam_classical_converse (G : Type) [Group G] (h : Milestones.ClassicalRep
     exact h.2.elim
 
 end CFSG.LieType.Simplicity
+
+end
+
+namespace CFSG.Quasithin.Vol2.Ch10.A312A
+
+public theorem _root_.CFSG.OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple {Y : Type} [Group Y] {t : CFSG.Assembly.LowTwoRank.StatedLieTag}
+    {n p f : ℕ} (h : CFSG.Assembly.LowTwoRank.StatedClassicalModel Y t n p f) : IsSimpleGroup Y :=
+  (CFSG.LieType.Simplicity.fam_classical_converse Y
+    ((CFSG.Milestones.fam_classical_model_membership_alltags Y).2 ⟨t, n, p, f, h⟩)).2.2
+
+end CFSG.Quasithin.Vol2.Ch10.A312A
+
+namespace CFSG.LocalAnalysis.GLTheoremA.I137C3
+open CFSG.Open
+open TauCeti
+
+public theorem finite_isSimpleGroup_of_lieModel {G : Type} [Group G] {t : StatedLieTag} {n p f : ℕ}
+    (hn : n ≠ 0) (h : CFSG.Models.LieModel G t n p f) : Finite G ∧ IsSimpleGroup G := by
+  have hm : StatedClassicalModel G t n p f := h.2.resolve_right fun h' => hn h'.1
+  obtain ⟨hfin, -, hs⟩ := CFSG.LieType.Simplicity.fam_classical_converse G ⟨t, n, p, f, hm⟩
+  exact ⟨hfin, hs⟩
+
+end CFSG.LocalAnalysis.GLTheoremA.I137C3
+
+namespace CFSG.Quasithin.H13.L32A
+
+public theorem isSimpleGroup_of_psl {X : Type} [Group X] {n p f : ℕ}
+    (h : CFSG.Assembly.LowTwoRank.StatedClassicalModel X .PSL n p f) : IsSimpleGroup X :=
+  (CFSG.LieType.Simplicity.fam_PSL_simplicity _ _ _ _ h).2
+
+end CFSG.Quasithin.H13.L32A

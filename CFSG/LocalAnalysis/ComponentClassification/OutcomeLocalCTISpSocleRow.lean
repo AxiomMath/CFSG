@@ -60,8 +60,8 @@ theorem sp_socle_row {K : Type} [Field K] [Finite K] [CharP K 2] (hK : Nat.card 
     obtain ⟨⟨g, j⟩, hgj, -⟩ := huniq α
     have hgj' : α = spInner 2 K g * γ ^ (j : ℕ) := hgj
     rw [hgj']
-    exact mul_mem (mem_sup_left (hfac α hα g j hgj'))
-      (mem_sup_right (pow_mem (mem_zpowers γ) _))
+    exact mul_mem (Subgroup.mem_sup_left (hfac α hα g j hgj'))
+      (Subgroup.mem_sup_right (pow_mem (mem_zpowers γ) _))
   · rw [eq_bot_iff, ← hinf]
     exact inf_le_inf_right _ hNI
   · intro n hn

@@ -28,7 +28,7 @@ theorem srchAK1_shift (w kS NR NL : Nat) (LT PT QT LR : Nat → Nat) (bs : List 
       ∀ s, foldUp m f s = s + foldUp m f 0 := fun m f h s => by
     rw [foldUp_sum h, foldUp_sum h m 0, Nat.zero_add]
   unfold srchAK1
-  simp only [strictN_eq]
+  simp only [QMdlK.strictN_q]
   cases Nat.blt _ _
   · rfl
   · refine hf _ _ (fun k3 s => ?_) s
@@ -44,7 +44,7 @@ theorem srchAK_eq (w kS NR NL : Nat) (LT PT QT LR : Nat → Nat) (bs : List Nat)
         ((List.range len).map (fun j => nIf(Nat.blt (lo + j) (rcnt (LR 1)),
           srchAK1 w kS NR NL LT PT QT LR bs X Y k0 (lo + j) 0, 0))).sum, 0) := by
   unfold srchAK
-  rw [strictN_eq]
+  rw [QMdlK.strictN_q]
   cases Nat.beq _ _
   · rfl
   · refine (foldUp_sum (fun j s => ?_) len 0).trans (Nat.zero_add _)
@@ -76,7 +76,7 @@ theorem srchAK_sumN (w kS NR NL : Nat) (LT PT QT LR : Nat → Nat) (bs : List Na
     cases Nat.beq _ _ <;> rfl
   | m + 1 => by
     change _ = strictN (sumN m _) (fun a => Nat.add _ a)
-    rw [strictN_eq, Nat.succ_mul, srchAK_add, srchAK_sumN w kS NR NL LT PT QT LR bs b0 X Y k0 lo c m,
+    rw [QMdlK.strictN_q, Nat.succ_mul, srchAK_add, srchAK_sumN w kS NR NL LT PT QT LR bs b0 X Y k0 lo c m,
       Nat.add_eq, Nat.add_comm]
 
 theorem srchAAt_eq_K (w kS NR NL : Nat) (LT PT QT LR : Nat → Nat) (bs : List Nat) (b0 : Nat)
@@ -85,7 +85,7 @@ theorem srchAAt_eq_K (w kS NR NL : Nat) (LT PT QT LR : Nat → Nat) (bs : List N
       srchAK w kS NR NL LT PT QT LR bs b0 X Y k0 0 (rcnt (LR 1)) := by
   rw [srchAK_eq]
   unfold srchAAt
-  rw [strictN_eq]
+  rw [QMdlK.strictN_q]
   cases Nat.beq _ _
   · rfl
   · change foldUp _ (fun k1 s => srchAK1 w kS NR NL LT PT QT LR bs X Y k0 k1 s) 0 = _
@@ -109,7 +109,7 @@ theorem sumN_zero {f : Nat → Nat} : ∀ {m}, (∀ i < m, f i = 0) → sumN m f
   | 0, _ => rfl
   | m + 1, h => by
     change strictN (sumN m f) (fun a => Nat.add (f m) a) = 0
-    rw [strictN_eq, sumN_zero (fun i hi => h i (by omega)), h m (by omega)]
+    rw [QMdlK.strictN_q, sumN_zero (fun i hi => h i (by omega)), h m (by omega)]
 
 theorem srchAAt_eq_zero {w kS NR NL : Nat} {LT PT QT LR : Nat → Nat} {bs : List Nat} {b0 : Nat}
     {X Y : Nat → Nat} {k0 m c : Nat} (h : rcnt (LR 1) = m * c)

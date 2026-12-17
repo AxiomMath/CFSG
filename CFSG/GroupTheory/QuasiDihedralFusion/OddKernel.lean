@@ -2,6 +2,7 @@ module
 
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.GroupTheory.QuasiDihedralFusion.Transport
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_6
 
 public section
 
@@ -82,31 +83,6 @@ theorem eq_of_mem_of_map_eq (hker : Odd (Nat.card φ.ker)) {P : Subgroup A} (hP 
 theorem equivMapOfIsPGroup_coe (hker : Odd (Nat.card φ.ker)) (P : Subgroup A)
     (hP : IsPGroup 2 P) (x : P) : (equivMapOfIsPGroup φ hker P hP x : B) = φ x := rfl
 
-theorem exists_sylow_map_eq (hφ : Function.Surjective φ) (S' : Sylow 2 B) :
-    ∃ S : Sylow 2 A, (S : Subgroup A).map φ = S' := by
-  have : Finite B := Finite.of_surjective φ hφ
-  obtain ⟨S⟩ : Nonempty (Sylow 2 A) := inferInstance
-  let T : Sylow 2 B := S.mapSurjective hφ
-  obtain ⟨b, hb⟩ := MulAction.exists_smul_eq B T S'
-  obtain ⟨g, rfl⟩ := hφ b
-  refine ⟨g • S, ?_⟩
-  rw [← hb, Sylow.coe_subgroup_smul, Sylow.coe_subgroup_smul, Sylow.coe_mapSurjective]
-  ext x
-  rw [Subgroup.mem_map, Subgroup.mem_smul_pointwise_iff_exists]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    obtain ⟨c, hc, rfl⟩ := (Subgroup.mem_smul_pointwise_iff_exists _ _ _).mp hy
-    exact ⟨φ c, ⟨c, hc, rfl⟩, by simp [MulAut.smul_def]⟩
-  · rintro ⟨y, ⟨c, hc, rfl⟩, rfl⟩
-    refine ⟨MulAut.conj g • c, (Subgroup.mem_smul_pointwise_iff_exists _ _ _).mpr ⟨c, hc, rfl⟩, ?_⟩
-    simp [MulAut.smul_def]
-
-theorem nonempty_sylow_equiv_map (hφ : Function.Surjective φ) (hker : Odd (Nat.card φ.ker))
-    (S : Sylow 2 A) : Nonempty ((S : Subgroup A) ≃* (S.mapSurjective hφ : Sylow 2 B)) := by
-  have : Finite B := Finite.of_surjective φ hφ
-  exact ⟨(equivMapOfIsPGroup φ hker S S.isPGroup).trans
-    (MulEquiv.subgroupCongr (Sylow.coe_mapSurjective hφ S).symm)⟩
-
 theorem sylow_types_iff (hφ : Function.Surjective φ) (hker : Odd (Nat.card φ.ker))
     (X : Type*) [Group X] :
     (∀ S' : Sylow 2 B, Nonempty ((S' : Subgroup B) ≃* X)) ↔
@@ -115,7 +91,7 @@ theorem sylow_types_iff (hφ : Function.Surjective φ) (hker : Odd (Nat.card φ.
   constructor
   · intro h S
     obtain ⟨e⟩ := h (S.mapSurjective hφ)
-    obtain ⟨e'⟩ := nonempty_sylow_equiv_map φ hφ hker S
+    obtain ⟨e'⟩ := DisconnectedInvolutionGraph.Helpers.odd_kernel_sylow_equiv φ hφ hker S
     exact ⟨e'.trans e⟩
   · intro h S'
     obtain ⟨S, hS⟩ := exists_sylow_map_eq φ hφ S'
@@ -161,7 +137,7 @@ theorem hasDihedralSylowTwo_iff_of_oddKernel (hφ : Function.Surjective φ)
   constructor
   · intro hB S
     obtain ⟨m, hm, ⟨e⟩⟩ := hB (S.mapSurjective hφ)
-    obtain ⟨e'⟩ := nonempty_sylow_equiv_map φ hφ hker S
+    obtain ⟨e'⟩ := DisconnectedInvolutionGraph.Helpers.odd_kernel_sylow_equiv φ hφ hker S
     exact ⟨m, hm, ⟨e'.trans e⟩⟩
   · intro hA S'
     obtain ⟨S, hS⟩ := exists_sylow_map_eq φ hφ S'
@@ -176,7 +152,7 @@ theorem hasGeneralizedQuaternionSylow_iff_of_oddKernel (hφ : Function.Surjectiv
   constructor
   · intro hB S
     obtain ⟨k, hk, ⟨e⟩⟩ := hB (S.mapSurjective hφ)
-    obtain ⟨e'⟩ := nonempty_sylow_equiv_map φ hφ hker S
+    obtain ⟨e'⟩ := DisconnectedInvolutionGraph.Helpers.odd_kernel_sylow_equiv φ hφ hker S
     exact ⟨k, hk, ⟨e'.trans e⟩⟩
   · intro hA S'
     obtain ⟨S, hS⟩ := exists_sylow_map_eq φ hφ S'
@@ -190,11 +166,11 @@ theorem abelianSylow_iff_of_oddKernel (hφ : Function.Surjective φ)
   have : Finite B := Finite.of_surjective φ hφ
   constructor
   · intro hB S
-    obtain ⟨e'⟩ := nonempty_sylow_equiv_map φ hφ hker S
-    exact isMulCommutative_of_mulEquiv e'.symm (hB _)
+    obtain ⟨e'⟩ := DisconnectedInvolutionGraph.Helpers.odd_kernel_sylow_equiv φ hφ hker S
+    exact LocalAnalysis.WeakClosure81.fourFive_isMulCommutative_of_mulEquiv e'.symm (hB _)
   · intro hA S'
     obtain ⟨S, hS⟩ := exists_sylow_map_eq φ hφ S'
-    exact isMulCommutative_of_mulEquiv ((equivMapOfIsPGroup φ hker S S.isPGroup).trans
+    exact LocalAnalysis.WeakClosure81.fourFive_isMulCommutative_of_mulEquiv ((equivMapOfIsPGroup φ hker S S.isPGroup).trans
       (MulEquiv.subgroupCongr hS)) (hA S)
 
 theorem noIndexTwo_iff_of_oddKernel (hφ : Function.Surjective φ)

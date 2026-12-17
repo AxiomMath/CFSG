@@ -3,6 +3,12 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Statements
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Aut6
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesBasic
+import CFSG.Mathlib.GroupTheory.Frattini
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -13,91 +19,11 @@ open scoped MatrixGroups
 
 section Tools
 
-theorem sq_mem_frattini {P : Type*} [Group P] [Finite P] (hP : IsPGroup 2 P) (x : P) :
-    x ^ 2 ∈ frattini P := by
-  have hnil : Group.IsNilpotent P := hP.isNilpotent
-  unfold frattini Order.radical
-  rw [Subgroup.mem_iInf]
-  intro N
-  rw [Subgroup.mem_iInf]
-  intro hN
-  have hcoat : IsCoatom N := hN
-  have hnorm : N.Normal := by
-    have hlt : N < ⊤ := lt_top_iff_ne_top.mpr hcoat.1
-    have h2 := Group.normalizerCondition_of_isNilpotent N hlt
-    have h3 : Subgroup.normalizer (N : Set P) = ⊤ := hcoat.2 _ h2
-    exact Subgroup.normalizer_eq_top_iff.1 h3
-  by_cases hx : x ∈ N
-  · exact N.pow_mem hx 2
-  · by_contra hx2
-    have hlt : N < N ⊔ Subgroup.zpowers (x ^ 2) := by
-      refine lt_of_le_of_ne le_sup_left fun h => hx2 ?_
-      have : x ^ 2 ∈ N ⊔ Subgroup.zpowers (x ^ 2) :=
-        Subgroup.mem_sup_right (Subgroup.mem_zpowers _)
-      rwa [← h] at this
-    have htop : N ⊔ Subgroup.zpowers (x ^ 2) = ⊤ := hcoat.2 _ hlt
-    have hxmem : x ∈ N ⊔ Subgroup.zpowers (x ^ 2) := htop ▸ Subgroup.mem_top x
-    obtain ⟨n, hn, y, hy, hny⟩ := Subgroup.mem_sup_of_normal_left.1 hxmem
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-    obtain ⟨e, he⟩ := (IsPGroup.iff_orderOf.1 hP) x
-    have hcop : IsCoprime (1 - 2 * k) (2 ^ e : ℤ) := by
-      have h2 : IsCoprime (1 - 2 * k) (2 : ℤ) := ⟨1, k, by ring⟩
-      exact h2.pow_right
-    obtain ⟨s, t, hst⟩ := hcop
-    have hxn : x ^ (1 - 2 * k) ∈ N := by
-      have h3 : n = x * ((x ^ 2) ^ k)⁻¹ := eq_mul_inv_of_mul_eq hny
-      have h4 : x ^ (1 - 2 * k) = x * ((x ^ 2) ^ k)⁻¹ := by
-        rw [show (1 - 2 * k : ℤ) = 1 + 2 * (-k) by ring, zpow_add, zpow_mul, zpow_one,
-          zpow_neg]
-        norm_cast
-      rw [h4, ← h3]; exact hn
-    have hxN : x ∈ N := by
-      have hxo : x ^ ((2 ^ e : ℕ) : ℤ) = 1 := by
-        rw [zpow_natCast, ← he]; exact pow_orderOf_eq_one x
-      have : x = (x ^ (1 - 2 * k)) ^ s := by
-        calc x = x ^ (1 : ℤ) := (zpow_one x).symm
-          _ = x ^ ((1 - 2 * k) * s + ((2 ^ e : ℕ) : ℤ) * t) := by
-            congr 1; push_cast; linarith [hst]
-          _ = (x ^ (1 - 2 * k)) ^ s := by
-            rw [zpow_add, zpow_mul, zpow_mul, hxo, one_zpow, mul_one]
-      rw [this]
-      exact N.zpow_mem hxn s
-    exact hx hxN
-
 variable {G : Type*} [Group G]
 
 theorem sq_mem_frattiniOf [Finite G] {S : Subgroup G} (hS : IsPGroup 2 S) {x : G} (hx : x ∈ S) :
     x ^ 2 ∈ frattiniOf S :=
-  ⟨(⟨x, hx⟩ : S) ^ 2, sq_mem_frattini hS _, by simp⟩
-
-theorem mul_mem_of_index_two_of_not_mem {T S : Subgroup G} (hidx : S.relIndex T = 2) {x y : G}
-    (hx : x ∈ T) (hy : y ∈ T) (hxS : x ∉ S) (hyS : y ∉ S) : x⁻¹ * y ∈ S := by
-  have h2 : (S.subgroupOf T).index = 2 := hidx
-  have key := (Subgroup.mul_mem_iff_of_index_two h2 (a := (⟨x⁻¹, T.inv_mem hx⟩ : T))
-    (b := (⟨y, hy⟩ : T)))
-  have h1 : (⟨x⁻¹, T.inv_mem hx⟩ : T) ∉ S.subgroupOf T := by
-    intro h
-    exact hxS (by simpa using S.inv_mem (Subgroup.mem_subgroupOf.1 h))
-  have h3 : (⟨y, hy⟩ : T) ∉ S.subgroupOf T := fun h => hyS (Subgroup.mem_subgroupOf.1 h)
-  have : (⟨x⁻¹, T.inv_mem hx⟩ : T) * ⟨y, hy⟩ ∈ S.subgroupOf T := key.2 (iff_of_false h1 h3)
-  exact Subgroup.mem_subgroupOf.1 this
-
-theorem commutator_le_of_index_two {T S : Subgroup G} (hidx : S.relIndex T = 2) : ⁅T, T⁆ ≤ S := by
-  have h2 : (S.subgroupOf T).index = 2 := hidx
-  have hnorm : (S.subgroupOf T).Normal := Subgroup.normal_of_index_eq_two h2
-  have hcard : Nat.card (T ⧸ S.subgroupOf T) = 2 := by rw [← Subgroup.index_eq_card]; exact h2
-  have : IsCyclic (T ⧸ S.subgroupOf T) := isCyclic_of_prime_card hcard
-  have hcomm : IsMulCommutative (T ⧸ S.subgroupOf T) := inferInstance
-  have hle :=
-    (Subgroup.Normal.quotient_commutative_iff_commutator_le (N := S.subgroupOf T)).1 hcomm
-  rw [Subgroup.commutator_le]
-  intro x hx y hy
-  have hmem : ((⟨x, hx⟩ : T) * ⟨y, hy⟩ * (⟨x, hx⟩ : T)⁻¹ * (⟨y, hy⟩ : T)⁻¹ : T) ∈
-      commutator T := by
-    rw [commutator_def]
-    exact Subgroup.commutator_mem_commutator (Subgroup.mem_top _) (Subgroup.mem_top _)
-  have := Subgroup.mem_subgroupOf.1 (hle hmem)
-  simpa [commutatorElement_def] using this
+  ⟨(⟨x, hx⟩ : S) ^ 2, LocalAnalysis.GLTheoremA.S2019.Three.sq_mem_frattini hS _, by simp⟩
 
 theorem exists_conj_sq_mem_sdiff [Finite G] (hperf : commutator G = ⊤) {T S : Subgroup G}
     (hT : Nat.Coprime 2 T.index) (hST : S ≤ T) (hidx : S.relIndex T = 2) {j z : G} (hjT : j ∈ T)
@@ -111,7 +37,7 @@ theorem exists_conj_sq_mem_sdiff [Finite G] (hperf : commutator G = ⊤) {T S : 
     exact hcon ⟨g, hg, hgS⟩
   have h2 : (S.subgroupOf T).index = 2 := hidx
   have hnorm : (S.subgroupOf T).Normal := Subgroup.normal_of_index_eq_two h2
-  have habel : ⁅T, T⁆ ≤ S := commutator_le_of_index_two hidx
+  have habel : ⁅T, T⁆ ≤ S := Sporadic.HeldB.commutator_le_of_relIndex_two hidx
   have hj4 : j ^ 4 = 1 := by
     have : j ^ 4 = (j ^ 2) ^ 2 := by rw [← pow_mul]
     rw [this, hj2, hz2]
@@ -134,7 +60,7 @@ theorem exists_conj_sq_mem_sdiff [Finite G] (hperf : commutator G = ⊤) {T S : 
   · rw [hr]; simp
   · rw [hr] at ha ⊢
     simp only [zpow_one] at ha ⊢
-    exact mul_mem_of_index_two_of_not_mem hidx hjT ha hjS (hconj a)
+    exact inv_mul_mem_of_not_mem hidx hjT ha hjS (hconj a)
   · rw [hr] at ha ⊢
     have hz : j ^ (2 : ℤ) = z := by exact_mod_cast hj2
     rw [hz] at ha ⊢
@@ -164,26 +90,7 @@ theorem exists_conj_sq_mem_sdiff [Finite G] (hperf : commutator G = ⊤) {T S : 
           rw [this, hj8, one_mul]
         rw [this]
       rwa [this] at h9
-    exact mul_mem_of_index_two_of_not_mem hidx hj3T ha hj3S hynS
-
-theorem commutator_eq_top_of_simple [IsSimpleGroup G] (hnc : ∃ a b : G, a * b ≠ b * a) :
-    commutator G = ⊤ := by
-  rcases (inferInstance : (commutator G).Normal).eq_bot_or_eq_top with h | h
-  · exfalso
-    have hc : IsMulCommutative G := (commutator_eq_bot_iff G).1 h
-    obtain ⟨a, b, hab⟩ := hnc
-    exact hab (Std.Commutative.comm a b)
-  · exact h
-
-theorem eq_one_or_eq_of_mem_zpowers {z : G} (hz : orderOf z = 2) {w : G}
-    (hw : w ∈ Subgroup.zpowers z) : w = 1 ∨ w = z := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hw
-  have h := zpow_mod_orderOf z k
-  rw [hz] at h
-  have hk : k % ((2 : ℕ) : ℤ) = 0 ∨ k % ((2 : ℕ) : ℤ) = 1 := by omega
-  rcases hk with hk | hk
-  · left; rw [← h, hk]; simp
-  · right; rw [← h, hk]; simp
+    exact inv_mul_mem_of_not_mem hidx hj3T ha hj3S hynS
 
 theorem zpowers_card_two_facts {z : G} (h : Nat.card (Subgroup.zpowers z) = 2) :
     z ≠ 1 ∧ z ^ 2 = 1 ∧ orderOf z = 2 := by
@@ -196,13 +103,6 @@ end Tools
 section Induces
 
 variable {G : Type*} [Group G] {K : Subgroup G}
-
-theorem inducesPerm_of_mem (e : ↥K ≃* alternatingGroup (Fin 6)) (k₀ : K) :
-    InducesPerm e (k₀ : G) ((e k₀ : alternatingGroup (Fin 6)) : Equiv.Perm (Fin 6)) := by
-  intro k k' hk
-  have : k' = k₀⁻¹ * k * k₀ := Subtype.ext (by simpa using hk)
-  rw [this]
-  simp [map_mul, map_inv]
 
 theorem InducesPerm.mul' {e : ↥K ≃* alternatingGroup (Fin 6)} {g₁ g₂ : G}
     {σ₁ σ₂ : Equiv.Perm (Fin 6)} (h₁ : InducesPerm e g₁ σ₁) (h₂ : InducesPerm e g₂ σ₂)
@@ -245,7 +145,7 @@ theorem A5Step10.conj_mem_P (s : A5Step10 T M H S L z u K) (hu2 : u ^ 2 = 1) (hz
   have hwZ : g⁻¹ * z * g ∉ centerOf (borelP M L) := by
     intro hmem
     rw [s.z_gen] at hmem
-    rcases eq_one_or_eq_of_mem_zpowers hz2 hmem with h | h
+    rcases GH72.eq_one_or_eq_of_mem_zpowers hz2 hmem with h | h
     · exact hw1 h
     · exact hne h
   obtain ⟨m, -, hmw⟩ := s.trans_P _ hg u s.u_mem_P hwZ s.u_not hw2 hu2

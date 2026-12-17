@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.B2Factorization
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -35,65 +36,16 @@ section TwoReduced
 
 variable [Finite G] {H V : Subgroup G}
 
-theorem pCoreOf_le_centralizer_of_isTwoReducedIn (h : IsTwoReducedIn H V) :
-    pCoreOf 2 H ≤ Subgroup.centralizer (V : Set G) := by
-  refine h.2.2.2 (pCoreOf 2 H) (pCoreOf_le 2 H) (le_normalizer_pCoreOf 2 H) fun d hd => ?_
-  obtain ⟨k, hk⟩ := pCoreOf_isPGroup 2 H ⟨d, hd⟩
-  refine ⟨k, ?_⟩
-  have : d ^ 2 ^ k = 1 := congrArg Subtype.val hk
-  rw [this]
-  exact Subgroup.one_mem _
-
-omit [Finite G] in
-theorem le_pCoreOf_of_isTwoReducedIn (h : IsTwoReducedIn H V) : V ≤ pCoreOf 2 H :=
-  le_pCoreOf_of_le_normalizer 2 h.1 h.2.1 (B2F.isPGroup_of_isElemAbelian h.2.2.1)
-
 theorem commute_of_isTwoReducedIn (h : IsTwoReducedIn H V) {v w : G} (hv : v ∈ V)
     (hw : w ∈ pCoreOf 2 H) : v * w = w * v :=
-  Subgroup.mem_centralizer_iff.1 (pCoreOf_le_centralizer_of_isTwoReducedIn h hw) v hv
-
-omit [Finite G] in
-theorem isTwoReducedIn_bot (H : Subgroup G) : IsTwoReducedIn H (⊥ : Subgroup G) := by
-  refine ⟨bot_le, ?_, ⟨inferInstance, fun x hx => ?_⟩, fun D _ _ _ => ?_⟩
-  · intro g _
-    rw [Subgroup.mem_normalizer_iff]
-    intro x
-    constructor
-    · intro hx
-      have : x = 1 := hx
-      simp [this]
-    · intro hx
-      have : g * x * g⁻¹ = 1 := hx
-      have hx1 : x = 1 := by simpa using this
-      simp [hx1]
-  · have : x = 1 := hx
-    simp [this]
-  · intro x _
-    rw [Subgroup.mem_centralizer_iff]
-    intro h hh
-    have : h = 1 := hh
-    simp [this]
-
-theorem isTwoReducedIn_sup {V₁ V₂ : Subgroup G} (h₁ : IsTwoReducedIn H V₁)
-    (h₂ : IsTwoReducedIn H V₂) : IsTwoReducedIn H (V₁ ⊔ V₂) := by
-  refine ⟨sup_le h₁.1 h₂.1, B2F.le_normalizer_sup h₁.2.1 h₂.2.1, ?_, ?_⟩
-  · exact B2F.isElemAbelian_sup_of_commute h₁.2.2.1 h₂.2.2.1 fun a ha b hb =>
-      commute_of_isTwoReducedIn h₁ ha (le_pCoreOf_of_isTwoReducedIn h₂ hb)
-  · intro D hDH hDN hD
-    have hD₁ : D ≤ Subgroup.centralizer (V₁ : Set G) :=
-      h₁.2.2.2 D hDH hDN fun d hd =>
-        (hD d hd).imp fun _ hk => Subgroup.centralizer_le (le_sup_left : V₁ ≤ V₁ ⊔ V₂) hk
-    have hD₂ : D ≤ Subgroup.centralizer (V₂ : Set G) :=
-      h₂.2.2.2 D hDH hDN fun d hd =>
-        (hD d hd).imp fun _ hk => Subgroup.centralizer_le (le_sup_right : V₂ ≤ V₁ ⊔ V₂) hk
-    exact B2F.le_centralizer_sup hD₁ hD₂
+  Subgroup.mem_centralizer_iff.1 (A4.pCoreOf_le_centralizer_of_isTwoReducedIn h hw) v hv
 
 theorem exists_isTwoReducedIn_max (H : Subgroup G) :
     ∃ M : Subgroup G, IsTwoReducedIn H M ∧ ∀ V : Subgroup G, IsTwoReducedIn H V → V ≤ M := by
   obtain ⟨M, hM, hmax⟩ := Set.exists_max_image {V : Subgroup G | IsTwoReducedIn H V}
-    (fun V => Nat.card V) (Set.toFinite _) ⟨⊥, isTwoReducedIn_bot H⟩
+    (fun V => Nat.card V) (Set.toFinite _) ⟨⊥, A4.isTwoReducedIn_bot H⟩
   refine ⟨M, hM, fun V hV => ?_⟩
-  have h := isTwoReducedIn_sup hM hV
+  have h := A4.isTwoReducedIn_sup hM hV
   have : M = M ⊔ V := Subgroup.eq_of_le_of_card_ge le_sup_left (hmax _ h)
   rw [this]
   exact le_sup_right
@@ -117,28 +69,11 @@ end TwoReduced
 
 namespace B2F
 
-theorem omegaOneCenter_le_inf_centralizer (T : Subgroup G) :
-    quasithinOmegaOneCenter T ≤ T ⊓ Subgroup.centralizer (T : Set G) := by
-  unfold quasithinOmegaOneCenter
-  rw [Subgroup.closure_le]
-  exact fun x hx => hx.1
-
 end B2F
 
 section Thompson
 
 variable [Finite G] {H T : Subgroup G}
-
-theorem pCoreOf_le_of_isSylowTwoOf (hT : IsSylowTwoOf T H) : pCoreOf 2 H ≤ T := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  let T' : Sylow 2 H :=
-    (hT.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hT.1).symm).toSylow hT.2.2
-  have hn : (pCore 2 H).Normal := pCore_normal 2
-  have hle : pCore 2 H ≤ (T' : Subgroup H) := (pCore_isPGroup 2).le_sylow_of_normal T'
-  rintro _ ⟨y, hy, rfl⟩
-  have := hle hy
-  simp only [T', IsPGroup.toSylow_coe] at this
-  exact Subgroup.mem_subgroupOf.1 this
 
 theorem conjClosure_le_of_isSylowTwoOf (hT : IsSylowTwoOf T H) {Z : Subgroup G}
     (hZT : Z ≤ quasithinOmegaOneCenter T) (hZO : Z ≤ pCoreOf 2 H) :
@@ -167,7 +102,7 @@ theorem conjClosure_le_of_isSylowTwoOf (hT : IsSylowTwoOf T H) {Z : Subgroup G}
   have h2 : ∀ a ∈ {x | ∃ h ∈ H, ∃ z ∈ Z, h * z * h⁻¹ = x}, a ^ 2 = 1 := by
     rintro _ ⟨h, -, z, hz, rfl⟩
     rw [conj_pow, sq_eq_one_of_mem_omegaOneCenter T (hZT hz), mul_one, mul_inv_cancel]
-  exact B2F.isElemAbelian_closure hS h2
+  exact Sporadic.Th.Max3.Rank.isElemAbelian_closure hS h2
 
 theorem le_sup_inf_of_two_power (hT : IsSylowTwoOf T H) {K D : Subgroup G} (hDH : D ≤ H)
     (hTD : T ≤ Subgroup.normalizer (D : Set G)) (hDK : D ≤ Subgroup.normalizer (K : Set G))

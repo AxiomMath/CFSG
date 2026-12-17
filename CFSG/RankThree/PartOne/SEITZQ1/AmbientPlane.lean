@@ -88,17 +88,6 @@ section Center
 variable {L : Type} [Field L] [CharP L 2] {a : ℕ}
   {F : MulAut (adjointGroup ReeTag.F4.tag L)}
 
-theorem q1_mem_center_of_psi0 (hF : IsReeFrob a F) {g : SL(3, L)} (hg : q1Psi0 hF g = 1) :
-    g ∈ Subgroup.center SL(3, L) := by
-  rw [Subgroup.mem_center_iff]
-  intro k
-  apply q1Rho_injective
-  have h1 : q1Rho L g = (q1PsiRho F a g)⁻¹ :=
-    eq_inv_of_mul_eq_one_left (by rw [← q1Psi0_apply]; exact hg)
-  have h2 : Commute (q1Rho L k) (q1PsiRho F a g) := q1PsiRho_commute hF k g
-  rw [map_mul, map_mul, h1]
-  exact h2.inv_right.eq
-
 end Center
 
 section Main

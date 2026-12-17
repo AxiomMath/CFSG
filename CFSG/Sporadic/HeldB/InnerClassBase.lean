@@ -1,7 +1,6 @@
 
 module
 
-public import CFSG.Sporadic.HeldB.InnerClassCheckBase
 public import CFSG.Sporadic.HeldB.OuterClassBase
 public import CFSG.Sporadic.HeldB.InnerRestrict
 public import CFSG.Sporadic.HeldB.CertPBridge
@@ -28,6 +27,8 @@ public meta import CFSG.Sporadic.HeldB.OuterArithCheck
 public import Certificates.Data.CFSGNative.He.Certificate
 public import CFSG.Sporadic.He
 public import CFSG.Sporadic.Th.F2Spec
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 @[expose] public noncomputable section
 
@@ -58,7 +59,7 @@ def heInvs : Set (Equiv.Perm (Fin 8330)) := {x | x ∈ heP ∧ orderOf x = 2}
 
 theorem heInvs_conj {x : Equiv.Perm (Fin 8330)} (hx : x ∈ heInvs) {h : Equiv.Perm (Fin 8330)}
     (hh : h ∈ heP) : h * x * h⁻¹ ∈ heInvs :=
-  ⟨heP.mul_mem (heP.mul_mem hh hx.1) (heP.inv_mem hh), by rw [orderOf_conj_eq, hx.2]⟩
+  ⟨heP.mul_mem (heP.mul_mem hh hx.1) (heP.inv_mem hh), by rw [Monster.GMS.orderOf_conj_aux, hx.2]⟩
 
 theorem conjClass_subset_heInvs {t : Equiv.Perm (Fin 8330)} (ht : t ∈ heP)
     (ht2 : orderOf t = 2) : conjClass heP t ⊆ heInvs := by

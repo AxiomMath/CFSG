@@ -14,15 +14,6 @@ open Subgroup
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ lam rho : G}
 
 omit [Finite G] in
-theorem pt_elem_of_le {E D : Subgroup G} (hE : CFSG.Open.IsElemAbelian 2 E) (hDE : D ≤ E) :
-    CFSG.Open.IsElemAbelian 2 D := by
-  have : IsMulCommutative E := hE.1
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => hE.2 x (hDE hx)⟩
-  have hab : (a : G) * b = b * a :=
-    congrArg Subtype.val (mul_comm' (⟨(a : G), hDE a.2⟩ : E) ⟨(b : G), hDE b.2⟩)
-  exact Subtype.ext hab
-
-omit [Finite G] in
 theorem pt_conj_x₁ (hw : WreathRel x₁ x₂ lam) (a b : ℕ) :
     (x₁ ^ a * x₂ ^ b * lam) * x₁ * (x₁ ^ a * x₂ ^ b * lam)⁻¹ = x₂ := by
   have hc : Commute x₁ x₂ := hw.comm
@@ -50,7 +41,7 @@ theorem pt_m2 (h : Ctx0 t L S x₁ x₂ lam rho) :
   by_cases hET : E ≤ wreathGrp x₁ x₂ lam
   · have := card_le_four_of_elemAbelian_wreathGrp h.wreath hET hEe
     omega
-  · obtain ⟨a, haE, haT⟩ := IsConcreteLE.not_le_iff_exists.mp hET
+  · obtain ⟨a, haE, haT⟩ := not_le_iff_exists_mem_notMem.mp hET
     have hD : CFSG.Open.IsElemAbelian 2 (E ⊓ wreathGrp x₁ x₂ lam) :=
       pt_elem_of_le hEe inf_le_left
     have hD4 : Nat.card ↥(E ⊓ wreathGrp x₁ x₂ lam) ≤ 4 :=
@@ -105,7 +96,7 @@ theorem pt_normal_elem_le (h : Ctx0 t L S x₁ x₂ lam rho) {E : Subgroup G}
   have hee : e * e = 1 := by
     rw [← pow_two]
     exact hEe.2 e he
-  have ht2 : t * t = 1 := t_mul_self h.hyp
+  have ht2 : t * t = 1 := S4B.p12a_hyp_t_sq h.hyp
   have hx₁ : x₁ ∈ wreathGrp x₁ x₂ lam := Subgroup.subset_closure (by simp)
   have hx₁PT : x₁ ∈ twoCore t ⊔ wreathGrp x₁ x₂ lam := Subgroup.mem_sup_right hx₁
   have hFA : fourGrp x₁ x₂ ≤ ctxE t x₁ x₂ := by

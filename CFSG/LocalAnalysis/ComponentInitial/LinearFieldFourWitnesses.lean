@@ -5,6 +5,7 @@ public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Foundations.Basic
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFieldFourConjugacy
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public noncomputable section
 
@@ -31,10 +32,6 @@ theorem pslModel_eq_range_toPGL (n p f : ℕ) [Fact p.Prime] :
           SpecialLinearGroup (Fin n) (GaloisField p f) →* ProjGenLinGroup (Fin n) _).ker)).trans
     ((QuotientGroup.quotientKerEquivRange _).trans
       (MulEquiv.subgroupCongr (pslModel_eq_range_toPGL n p f).symm))).symm
-
-theorem card_galoisField_two_two : Nat.card (GaloisField 2 2) = 4 := by
-  rw [GaloisField.card 2 2 (by norm_num)]
-  norm_num
 
 
 theorem field_four_linear_three_full_cover_inner_involution_fixed_witnesses (A : Type) [Group A]
@@ -94,7 +91,7 @@ theorem field_four_linear_three_full_cover_inner_involution_fixed_witnesses (A :
     apply (MulAut.conj (proj 3 (GaloisField 2 2) g)).injective
     rw [← hη_apply, hηt, ← hg, MulAut.conj_apply]
   have hγt : MulAut.conj t = γ := PerfectAutomorphisms.centerQuotientHom_injective A (by
-    rw [OuterAutomorphisms.centerQuotient_conj, hmk, hy₀])
+    rw [PerfectAutomorphisms.centerQuotientHom_conj, hmk, hy₀])
   have hγa : ∀ a, γ a = t * a * t⁻¹ := fun a => by rw [← hγt, MulAut.conj_apply]
   have ht1 : t ∉ center A := fun h => by
     have h' := (hηker t).mpr h

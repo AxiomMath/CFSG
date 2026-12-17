@@ -57,3 +57,15 @@ theorem twoB_cent_check : centCheckOf aR twoBD1 twoBBray twoBD2 twoBVBase twoBVG
 end CertificateChecks.KernelCo1B.Cent2045
 
 end
+
+namespace CertificateChecks.KernelCo1B.Comm25170
+open CFSG.KS.Raw
+open CFSG.Sporadic.Co1Schreier.Native
+open CertificateChecks.KernelCo1B
+open CertificateChecks.KernelSporSch.Co1Packed
+set_option maxRecDepth 400000
+
+public theorem aR_D1 : aR = unpack 24 24 (Cent2045.D1.M 0) := by
+  rw [aR_u, Nat.eq_of_beq_eq_true Cent2045.kb0]
+
+end CertificateChecks.KernelCo1B.Comm25170

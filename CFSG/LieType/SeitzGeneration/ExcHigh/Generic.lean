@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartOne.CTP.SeitzToral
 public import CFSG.RankThree.PartOne.K133H.SylowTorus
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -28,24 +31,6 @@ theorem closure_centralizers_map_conj {G : Type*} [Group G] (g : G) (E : Subgrou
       refine ⟨φ x, ⟨x, hx, rfl⟩, fun h => hx1 ?_, hkx.map φ⟩
       exact (MulAut.conj g).injective (h.trans (map_one φ).symm)
   rw [himg, ← MonoidHom.map_closure]
-
-theorem map_conj_map_conj_inv {G : Type*} [Group G] (n : G) (X : Subgroup G) :
-    (X.map (MulAut.conj n).toMonoidHom).map (MulAut.conj n⁻¹).toMonoidHom = X := by
-  ext x
-  simp only [Subgroup.mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  constructor
-  · rintro ⟨_, ⟨y, hy, rfl⟩, rfl⟩
-    simpa [mul_assoc] using hy
-  · intro hx
-    exact ⟨n * x * n⁻¹, ⟨x, hx, rfl⟩, by simp [mul_assoc]⟩
-
-theorem closure_centralizers_eq_top_of_map_conj_eq_top {G : Type*} [Group G] (g : G)
-    (E : Subgroup G)
-    (h : Subgroup.closure {k | ∃ x ∈ E.map (MulAut.conj g).toMonoidHom, x ≠ 1 ∧ Commute k x} = ⊤) :
-    Subgroup.closure {k | ∃ x ∈ E, x ≠ 1 ∧ Commute k x} = ⊤ := by
-  rw [closure_centralizers_map_conj] at h
-  apply Subgroup.map_injective (f := (MulAut.conj g).toMonoidHom) (MulAut.conj g).injective
-  rw [h, Subgroup.map_top, MonoidHom.range_eq_top.mpr (MulAut.conj g).surjective]
 
 theorem closure_centralizers_eq_top_of_two_conj {G : Type*} [Group G] {p : ℕ} (X P : Subgroup G)
     (n : G) (hPX : P ≤ X) (hPXn : P ≤ X.map (MulAut.conj n).toMonoidHom)
@@ -73,7 +58,7 @@ theorem closure_centralizers_eq_top_of_two_conj {G : Type*} [Group G] {p : ℕ} 
     have h : E₁ ≤ X.map (MulAut.conj n).toMonoidHom := hg.trans hPXn
     calc E₂ ≤ (X.map (MulAut.conj n).toMonoidHom).map (MulAut.conj n⁻¹).toMonoidHom :=
           Subgroup.map_mono h
-      _ = X := map_conj_map_conj_inv n X
+      _ = X := map_conj_inv_map_conj_eq n X
   have hM1 : X ≤ Subgroup.closure {k | ∃ x ∈ E₁, x ≠ 1 ∧ Commute k x} :=
     hX E₁ hE₁X hE₁p hE₁c
   have hM2 : X ≤ Subgroup.closure {k | ∃ x ∈ E₂, x ≠ 1 ∧ Commute k x} :=
@@ -82,34 +67,20 @@ theorem closure_centralizers_eq_top_of_two_conj {G : Type*} [Group G] {p : ℕ} 
       Subgroup.closure {k | ∃ x ∈ E₁, x ≠ 1 ∧ Commute k x} := by
     rw [hE₂, closure_centralizers_map_conj] at hM2
     have h3 := Subgroup.map_mono (f := (MulAut.conj n).toMonoidHom) hM2
-    have h4 := map_conj_map_conj_inv n⁻¹ (Subgroup.closure {k | ∃ x ∈ E₁, x ≠ 1 ∧ Commute k x})
+    have h4 := map_conj_inv_map_conj_eq n⁻¹ (Subgroup.closure {k | ∃ x ∈ E₁, x ≠ 1 ∧ Commute k x})
     rw [inv_inv] at h4
     rwa [h4] at h3
   have htop : Subgroup.closure {k | ∃ x ∈ E₁, x ≠ 1 ∧ Commute k x} = ⊤ := hclose _ hM1 hM2'
-  exact closure_centralizers_eq_top_of_map_conj_eq_top g E₀ htop
+  exact closure_centralizers_eq_top_of_map_conj g E₀ htop
 
 section SylowFrame
 
 variable {K : Type} [Field K] [Finite K]
 
-theorem card_specialLinear_fin_two :
-    Nat.card SL(2, K) = Nat.card K * (Nat.card K ^ 2 - 1) := by
-  let : Fintype K := Fintype.ofFinite K
-  let q := Nat.card K
-  have hq : 2 ≤ q := Finite.one_lt_card
-  have hsq : q ^ 2 - q = q * (q - 1) := by
-    rw [pow_two, Nat.mul_sub_left_distrib, mul_one]
-  rw [Matrix.card_SL_field 2, Fin.prod_univ_two]
-  rw [← Nat.card_eq_fintype_card]
-  change ((q ^ 2 - q ^ 0) * (q ^ 2 - q ^ 1)) / (q - 1) = q * (q ^ 2 - 1)
-  rw [pow_zero, pow_one, hsq, ← mul_assoc, Nat.mul_div_cancel]
-  · exact Nat.mul_comm _ _
-  · omega
-
 theorem factorization_card_SL2_of_dvd_add_one {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
     (hpq : p ∣ Nat.card K + 1) :
     (Nat.card SL(2, K)).factorization p = (Nat.card K + 1).factorization p := by
-  rw [card_specialLinear_fin_two (K := K)]
+  rw [card_specialLinearGroup_two (K := K)]
   have hq1 : 1 ≤ Nat.card K := Nat.card_pos
   have hpK : ¬ p ∣ Nat.card K := by
     intro hd
@@ -135,8 +106,8 @@ theorem factorization_card_SL2_of_dvd_add_one {p : ℕ} (hp : p.Prime) (hp5 : 5 
     rw [h]
     exact dvd_zero p
   have hq22 : Nat.card K + 1 ≠ 0 := by omega
-  rw [e, Nat.factorization_mul hq0 (mul_ne_zero hq21 hq22), Finsupp.add_apply,
-    Nat.factorization_mul hq21 hq22, Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hpK,
+  rw [e, Nat.factorization_mul hq0 (mul_ne_zero hq21 hq22), add_apply,
+    Nat.factorization_mul hq21 hq22, add_apply, Nat.factorization_eq_zero_of_not_dvd hpK,
     Nat.factorization_eq_zero_of_not_dvd hpq1]
   simp
 
@@ -221,7 +192,7 @@ theorem exists_conj_le_frame_sylow {G : Type*} [Group G] [Finite G] {k : ℕ}
         k * (Nat.card K + 1).factorization p := by
       rw [h1, Sylow.card_eq_multiplicity Q, Nat.Prime.factorization_pow hpF.out,
         Finsupp.single_eq_same, Nat.card_pi, Finset.prod_const, Finset.card_univ, Fintype.card_fin,
-        Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul,
+        Nat.factorization_pow, smul_apply, smul_eq_mul,
         factorization_card_SL2_of_dvd_add_one hpF.out hp5 hpq]
     have h3 : (Nat.card ((Q : Subgroup _).map μ)).factorization p ≤
         (Nat.card G).factorization p :=
@@ -247,18 +218,6 @@ end SylowFrame
 section Cover
 
 variable {G H : Type*} [Group G] [Group H] {p : ℕ} [hpF : Fact p.Prime]
-
-theorem card_map_eq_of_disjoint_ker {A B : Type*} [Group A] [Group B] (φ : A →* B)
-    {E : Subgroup A} (h : Disjoint E φ.ker) : Nat.card (E.map φ) = Nat.card E := by
-  have hinj : Function.Injective (φ.comp E.subtype) := by
-    rw [injective_iff_map_eq_one]
-    intro x hx
-    have hx' : (x : A) ∈ φ.ker := hx
-    exact Subtype.ext (Subgroup.disjoint_def.mp h x.2 hx')
-  have hrange : (φ.comp E.subtype).range = E.map φ := by
-    rw [MonoidHom.range_comp, Subgroup.range_subtype]
-  rw [← hrange]
-  exact (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm
 
 theorem exists_lift_elemAbelian_of_coprime_ker [Finite H] {Q : Type*} [Group Q] (π : H →* Q)
     (hπ : Function.Surjective π) (hcop : ¬ p ∣ Nat.card π.ker) {F : Subgroup Q}
@@ -313,7 +272,7 @@ theorem closure_in_range_of_cover [Finite H] (ψ : H →* G) (hker : ¬ p ∣ Na
     rw [← hFc]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hF).toEquiv
   have hcardE' : Nat.card E' = p ^ 2 := by
-    rw [← hcardF1, ← hmapE', card_map_eq_of_disjoint_ker ψ' hdisE']
+    rw [← hcardF1, ← hmapE', card_map_of_disjoint_ker ψ' hdisE']
   have htop := hH E' hE'ea hcardE'
   intro g hg
   obtain ⟨h, rfl⟩ := hg

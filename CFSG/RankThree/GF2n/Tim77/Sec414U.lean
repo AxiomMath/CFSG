@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.GF2n.Tim77.Sec414d
 public import CFSG.Timmesfeld.Bridge.OddLocalCommonBasic
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -49,7 +51,7 @@ theorem sec414t_odd_of_not_commute {K : Type} [Group K] [Finite K]
       orderOf_eq_prime (by rw [pow_two]; exact hw2) hw1
     have hxw : Commute x ((x * y) ^ l) := by
       show x * (x * y) ^ l = (x * y) ^ l * x
-      rw [sec414_dihedral_mul_pow hx (sec414_dihedral_left_inv hx hy) l,
+      rw [sec414_dihedral_mul_pow hx (EvenSporadicStandard.HNRecog.Section3.fiveE_conj_inv_of_mul_self_eq_one hx hy) l,
         inv_eq_of_mul_eq_one_right hw2]
     have hwy : Commute ((x * y) ^ l) y := by
       show (x * y) ^ l * y = y * (x * y) ^ l
@@ -83,7 +85,7 @@ theorem sec414t_dihedral_two_odd {x y : Γ} (hx : x * x = 1) (hy : y * y = 1) {j
     rw [← pow_add, ← two_mul, ← hN, pow_orderOf_eq_one]
   have hzinv : ((x * y) ^ (2 * j + 1))⁻¹ = (x * y) ^ (2 * j + 1) := inv_eq_of_mul_eq_one_right hzz
   refine ⟨hzz, ?_, ?_, sec414_dihedral_pow_odd hx hy j, ?_⟩
-  · rw [sec414_dihedral_mul_pow hx (sec414_dihedral_left_inv hx hy), hzinv]
+  · rw [sec414_dihedral_mul_pow hx (EvenSporadicStandard.HNRecog.Section3.fiveE_conj_inv_of_mul_self_eq_one hx hy), hzinv]
   · rw [sec414_dihedral_mul_pow hy (sec414_dihedral_right_inv hx hy), hzinv]
   · have h := sec414_dihedral_pow_even hx hy (j + 1)
     have hxy : x * (x * y) = y := by rw [← mul_assoc, hx, one_mul]
@@ -111,7 +113,7 @@ theorem sec414t_comm_of_commute_ne_one {A A0 : Subgroup G} (S : Sec414Sys A A0) 
       unfold normalizerIn
       exact Subgroup.mem_inf.mpr ⟨ha, haN⟩
     rw [hfree, Subgroup.mem_bot] at this
-    exact CFSG.RankThree.GF2n.Tim77.Sec414Sys.ne_one_of_not_mem ha0 this
+    exact ne_one_of_not_mem ha0 this
 
 theorem sec414t_conj_false {A A0 : Subgroup G} (S : Sec414Sys A A0) {x a g c : G} (hx : x ∈ A0)
     (hx1 : x ≠ 1) (ha : a ∈ A) (ha0 : a ∉ A0) (h : g * a * g⁻¹ = c * x * c⁻¹) : False := by
@@ -126,7 +128,7 @@ theorem sec414t_conj_false {A A0 : Subgroup G} (S : Sec414Sys A A0) {x a g c : G
     rw [hbot, Subgroup.mem_bot] at this
     exact hx1 this
   have hN : m ∈ normalizer (A : Set G) :=
-    conjSubgroup_eq_self_iff.1 (conjSubgroup_eq_of_isTI S.ti hne)
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.1 (conjSubgroup_eq_of_isTI S.ti hne)
   have := S.a0_norm m⁻¹ (Subgroup.inv_mem _ hN) x hx
   apply ha0
   rwa [hx', show m⁻¹ * (m * a * m⁻¹) * m⁻¹⁻¹ = a by group] at this
@@ -257,8 +259,8 @@ theorem sec414t_central_aux {A A0 : Subgroup G} (S : Sec414Sys A A0) {g k₁ k�
       ∀ y ∈ conjSubgroup g A, z * y = y * z := by
   have h1 : Sec414Comm (conjSubgroup k₁ A) (conjSubgroup k₁⁻¹ (conjSubgroup k₁ A)) :=
     sec414t_comm_of_commute_ne_one (S.conj k₁) hc hc0 k₁⁻¹ (e := a₀)
-      (by rw [conjSubgroup_inv_conj_cancel]; exact S.a0_le ha₀) ha₀1 (by rw [mul_assoc, hza])
-  rw [conjSubgroup_inv_conj_cancel] at h1
+      (by rw [Tim78.EndHelp.conj_inv_conj]; exact S.a0_le ha₀) ha₀1 (by rw [mul_assoc, hza])
+  rw [Tim78.EndHelp.conj_inv_conj] at h1
   have hcomm : Sec414Comm A (conjSubgroup k₁ A) := fun a ha c hc' => (h1 c hc' a ha).symm
   refine ⟨hcomm, fun a ha => ?_, fun y hy => ?_⟩
   · have h2 := hcomm a ha (a₀ * z) hc
@@ -357,7 +359,7 @@ theorem sec414t_central {A A0 : Subgroup G} {g : G} (S : Sec414Sys A A0)
     exact (mem_conjSubgroup_conj_t77 _ _ A).2 hxA
   have hd1 : (y : G) * (zV : G) ≠ 1 := by
     rw [hdeq]
-    exact fun h => hx1G ((conj_eq_one_iff_t77 _ _).1 h)
+    exact fun h => hx1G ((conj_eq_one_iff' _ _).1 h)
   obtain ⟨hcomm, hzA, hzB⟩ := sec414t_central_aux S (g := g) hxA0 hx1G hyB hyB0
     (hxzG.symm) (hyzG.symm) hc hc0 hd hd1
   have hcent : A ⊔ conjSubgroup g A ≤ Subgroup.centralizer ({(zV : G)} : Set G) := by

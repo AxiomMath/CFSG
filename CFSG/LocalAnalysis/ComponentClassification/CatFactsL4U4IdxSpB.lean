@@ -18,7 +18,7 @@ theorem two_mul_card_le_of_inner [Finite K] (hodd : Odd (Nat.card K))
     {u : StatedProj (StatedSp 2 K)} (hu : orderOf u = 2)
     {X : Subgroup (StatedProj (StatedSp 2 K))} (hXC : X ≤ centralizer {u}) (hXp : ⁅X, X⁆ = X) :
     2 * Nat.card X ≤ (Nat.card (Matrix.SpecialLinearGroup (Fin 2) K)) ^ 2 := by
-  have h2 := two_ne_zero_of_odd_card hodd
+  have h2 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   obtain ⟨g, hg⟩ := exists_conj_of_orderOf_eq_two hodd hu
   set c : MulAut (StatedProj (StatedSp 2 K)) := MulAut.conj g⁻¹ with hc
   set X' := X.map c.toMonoidHom with hX'

@@ -49,3 +49,37 @@ open CFSG.F3.Native CFSG.Monster.B.Co2.Native
       decide (40 ≤ (b.get! (752 * r + m)).toNat) && decide ((b.get! (752 * r + m)).toNat < 121)
 
 end CFSG.Monster.B.Fischer.Native
+
+end
+
+namespace CFSG.KS.F3152
+open CFSG.F3.Native
+open CFSG.Monster.B.Fischer.Native
+
+public theorem formRows_get (b : ByteArray) (off : Nat) {i : Nat} (hi : i < 77) :
+    (formRows b off)[i]! = V.ofFn 77 fun j => if i ≤ j then trit b off (pairIdx i j) else 0 := by
+  unfold formRows
+  rw [getElem!_pos _ i (by rw [Array.size_ofFn]; exact hi), Array.getElem_ofFn]
+
+end CFSG.KS.F3152
+
+namespace CFSG.KS.F3152
+open CFSG.F3.Native
+open CFSG.Monster.B.Fischer.Native
+
+public theorem formRows_size (b : ByteArray) (off : Nat) : (formRows b off).size = 77 := by
+  unfold formRows
+  rw [Array.size_ofFn]
+
+end CFSG.KS.F3152
+
+namespace CFSG.KS.F3152
+open CFSG.F3.Native
+open CFSG.Monster.B.Fischer.Native
+
+public theorem polarRows_get (b : ByteArray) (off : Nat) {i : Nat} (hi : i < 77) :
+    (polarRows b off)[i]! = (formRows b off)[i]!.add (transpose 77 (formRows b off))[i]! := by
+  unfold polarRows
+  rw [getElem!_pos _ i (by rw [Array.size_ofFn]; exact hi), Array.getElem_ofFn]
+
+end CFSG.KS.F3152

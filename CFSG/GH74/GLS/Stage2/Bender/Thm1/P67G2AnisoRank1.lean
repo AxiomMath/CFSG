@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.Chevalley.SteinbergCFOddG2QPlusCentralizers
 import CFSG.GH74.Filter.Lie.TwistedE6Odd
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_6
 
 public section
 
@@ -132,24 +135,6 @@ theorem eq_scalar_of_conjSL_eq' {L : Type} [Field L] {A : GL (Fin 2) L}
 
 
 
-theorem sl2_map_injective {K K₂ : Type} [Field K] [Field K₂] (ι : K →+* K₂) :
-    Function.Injective (Matrix.SpecialLinearGroup.map (n := Fin 2) ι) :=
-  CFSG.GH74.Filter.Lie.sl2_map_injective ι
-
-theorem conjSL_injective (P : GL (Fin 2) L) : Function.Injective (conjSL P) := fun A B h => by
-  have h1 := congrArg (conjSL P⁻¹) h
-  rwa [← conjSL_mul, ← conjSL_mul, inv_mul_cancel, conjSL_one, conjSL_one] at h1
-
-theorem natCard_specialLinear_two {F : Type} [Field F] [Finite F] :
-    Nat.card (Matrix.SpecialLinearGroup (Fin 2) F) = Nat.card F * (Nat.card F ^ 2 - 1) := by
-  classical
-  have := Fintype.ofFinite F
-  have hq : 1 < Fintype.card F := Fintype.one_lt_card
-  rw [Matrix.card_SL_field, Fin.prod_univ_two, Fin.val_zero, Fin.val_one, pow_zero, pow_one,
-    Nat.card_eq_fintype_card, show Fintype.card F ^ 2 - Fintype.card F =
-      Fintype.card F * (Fintype.card F - 1) by rw [Nat.mul_sub_one, sq], ← mul_assoc,
-    Nat.mul_div_cancel _ (by omega), mul_comm]
-
 end Pure
 
 section Rank1
@@ -244,7 +229,7 @@ theorem exists_fixedRankOne_eq_map (hK : Odd (Nat.card K)) (hdeg : Module.finran
         (⊤ : Subgroup (SL2 K)).map φ := by
   obtain ⟨P, hP, -⟩ := rootSL2_comap_fixed_eq hK hdeg σ hσ hg hzdef hz hw hα
   refine ⟨(conjSL P).comp (Matrix.SpecialLinearGroup.map (algebraMap K K₂)),
-    (conjSL_injective P).comp (sl2_map_injective (algebraMap K K₂)), ?_⟩
+    (EvenF4QPlus.conjSL_injective P).comp (sl2_map_injective (algebraMap K K₂)), ?_⟩
   rw [hP, MonoidHom.range_eq_map, Subgroup.map_map]
 
 theorem rootChar_eq_one_of_conj_mem_torus_fixed (hK : Odd (Nat.card K)) (hK4 : 4 ≤ Nat.card K)
@@ -261,13 +246,13 @@ theorem rootChar_eq_one_of_conj_mem_torus_fixed (hK : Odd (Nat.card K)) (hK4 : 4
   set S : Subgroup (SL2 K₂) :=
     (rootRankOneGroup .G2 K₂ α ⊓ conjEntrywiseImage K g).comap (rootSL2 .G2 K₂ α) with hSdef
   have hperfK : ⁅(⊤ : Subgroup (SL2 K)), (⊤ : Subgroup (SL2 K))⁆ = (⊤ : Subgroup (SL2 K)) := by
-    have h := (isQuasisimple_SL2 (exists_finset_card_four hK4)).1
+    have h := (isQuasisimple_SL2 (exists_finset_card_four_of_le hK4)).1
     rw [Group.isPerfect_def] at h
     rwa [commutator_def] at h
   have hperf : ⁅S, S⁆ = S := by
     rw [hS, ← Subgroup.map_commutator, hperfK]
   have hnab : ∃ A ∈ S, ∃ B ∈ S, A * B ≠ B * A := by
-    refine ⟨φ (uSL 1), ?_, φ (vSL 1), ?_, fun h => uSL_mul_vSL_ne (K := K) (hφ ?_)⟩
+    refine ⟨φ (uSL 1), ?_, φ (vSL 1), ?_, fun h => HardMathSupport.Timmesfeld.Tables.Census.u_mul_v_ne (K := K) (hφ ?_)⟩
     · rw [hS]
       exact Subgroup.mem_map.2 ⟨_, Subgroup.mem_top _, rfl⟩
     · rw [hS]
@@ -294,7 +279,7 @@ theorem natCard_rootRankOne_inf_conjEntrywiseImage (hK : Odd (Nat.card K))
     exact inf_of_le_right inf_le_left
   rw [← hmap, Subgroup.card_map_of_injective hinj, hS, Subgroup.card_map_of_injective hφ,
     Subgroup.card_top]
-  exact natCard_specialLinear_two
+  exact card_specialLinearGroup_two
 
 end Fixed
 

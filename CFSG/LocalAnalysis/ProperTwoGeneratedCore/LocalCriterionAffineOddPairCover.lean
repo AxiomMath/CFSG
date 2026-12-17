@@ -25,7 +25,7 @@ theorem elementary_binary_quotient_card_le_four [Finite Y] [Finite K]
     rw [CFSG.generatorRank_eq_group_rank]
     exact (Group.rank_le_of_surjective f hf).trans hrank
   rw [CFSG.elementaryAbelian_card_eq_pow_generatorRank (p := 2) K]
-  exact (pow_le_pow_right' (by omega : 1 ≤ (2 : ℕ)) hKrank).trans (by norm_num)
+  exact (pow_le_pow_right (by omega : 1 ≤ (2 : ℕ)) hKrank).trans (by norm_num)
 
 theorem normal_binary_image_has_actual_two_group_cover [Finite Y]
     (π : Y →* F) (hπ : Function.Surjective π)

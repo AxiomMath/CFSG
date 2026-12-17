@@ -69,66 +69,6 @@ open CFSG.ComponentClassification.PerfectAutomorphisms (centerQuotientHom onCent
 open CFSG.ComponentClassification.OuterAutomorphisms (innAutDerived Outer inner
   mem_innAutDerived_congr inner_map_congr)
 
-private theorem fixSubgroup_conj_eq_centralizer {R : Type} [Group R] (x : R) :
-    CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup (MulAut.conj x) =
-      Subgroup.centralizer ({x} : Set R) := by
-  ext g
-  rw [mem_fixSubgroup, MulAut.conj_apply, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    calc g * x = x * g * x⁻¹ * x := by rw [h]
-      _ = x * g := by group
-  · intro h
-    rw [← h]
-    group
-
-private theorem indAut_pow_eq_one {G : Type} [Group G] {q k : ℕ} {L : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (L : Set G)) (hgp : g ^ k = 1) :
-    indAut q L g hg ^ k = 1 := by
-  have e : (⟨g⁻¹, Subgroup.inv_mem _ hg⟩ : ↥(Subgroup.normalizer (L : Set G))) ^ k = 1 :=
-    Subtype.ext (by simp [inv_pow, hgp])
-  show chevAut q L ⟨g⁻¹, Subgroup.inv_mem _ hg⟩ ^ k = 1
-  rw [← map_pow, e, map_one]
-
-private theorem isChevSimple_of_mulEquiv' {r : ℕ} {S S' : Type} [Group S] [Group S']
-    (e : S ≃* S') (h : IsChevSimple r S) : IsChevSimple r S' := by
-  rcases h with ⟨i, hi, ⟨e'⟩⟩ | ⟨i, hi, ⟨e'⟩⟩
-  · exact Or.inl ⟨i, hi, ⟨e.symm.trans e'⟩⟩
-  · exact Or.inr ⟨i, hi, ⟨e.symm.trans e'⟩⟩
-
-private theorem exists_congr_indAut_eq_centerQuotientHom {G : Type} [Group G] [Finite G]
-    {p : ℕ} (hp : p.Prime) {J : Subgroup G}
-    (hqP : CFSG.Open.IsQuasisimple (PQuot p J)) (hqJ : CFSG.Open.IsQuasisimple ↥J)
-    {y : G} (hy : y ∈ Subgroup.normalizer (J : Set G)) :
-    ∃ (ι : PSimple p J ≃* (↥J ⧸ Subgroup.center ↥J))
-      (hstab : MulAut.conj y⁻¹ ∈ subgroupStabAut J),
-      MulAut.congr ι (indAut p J y hy) =
-        centerQuotientHom ↥J (subgroupStabRestrict J ⟨MulAut.conj y⁻¹, hstab⟩) := by
-  classical
-  have hN' : y⁻¹ ∈ Subgroup.normalizer (J : Set G) := Subgroup.inv_mem _ hy
-  have hstab : MulAut.conj y⁻¹ ∈ subgroupStabAut J := by
-    show J.map (MulAut.conj y⁻¹).toMonoidHom = J
-    exact (Subgroup.mem_normalizer_iff_map_conj_eq).1 hN'
-  obtain ⟨ι, hι⟩ := CFSG.LocalAnalysis.GLTheoremA.I141F.u9_exists_pSimple_equiv_centerQuot
-    hp hqP hqJ (CFSG.LocalAnalysis.GLTheoremA.isQuasisimple_nontrivial hqP)
-    (MonoidHom.id ↥J) Function.surjective_id
-  have hι' : ∀ a : ↥J, ι (chevQuotHom p J a) = QuotientGroup.mk a := fun a => hι a
-  refine ⟨ι, hstab, ?_⟩
-  ext z
-  obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective z
-  rw [MulAut.congr_apply, MulEquiv.trans_apply, MulEquiv.trans_apply]
-  have hsymm : ι.symm (QuotientGroup.mk a) = chevQuotHom p J a := by
-    rw [← hι' a, MulEquiv.symm_apply_apply]
-  rw [hsymm]
-  rw [show indAut p J y hy = chevAut p J ⟨y⁻¹, Subgroup.inv_mem _ hy⟩ from rfl]
-  rw [chevAut_chevQuotHom]
-  rw [hι' (J.normalizerMonoidHom ⟨y⁻¹, Subgroup.inv_mem _ hy⟩ a)]
-  rw [show centerQuotientHom ↥J (subgroupStabRestrict J ⟨MulAut.conj y⁻¹, hstab⟩) =
-      onCenterQuotient (subgroupStabRestrict J ⟨MulAut.conj y⁻¹, hstab⟩) from rfl]
-  rw [show (QuotientGroup.mk a : ↥J ⧸ Subgroup.center ↥J) =
-      QuotientGroup.mk' (Subgroup.center ↥J) a from rfl, onCenterQuotient_apply_mk]
-  congr 1
-
 theorem ggE0_twE6_innDiagOn
     {f : ℕ} (hf : 1 ≤ f) {K : Type} [Field K] [Finite K]
     (hK : Nat.card K = (2 ^ f) ^ 2) {σ : K ≃+* K} (hσ : ∀ c, σ c = c ^ 2 ^ f)
@@ -152,7 +92,7 @@ theorem ggE0_twE6_innDiagOn
     exact hsh ⟨h3, by rwa [hq2, hqexp] at hd⟩
   have hfix : CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup (MulAut.conj s) =
       Subgroup.centralizer ({s} : Set ↥(twistedE6RootGroup K σ)) :=
-    fixSubgroup_conj_eq_centralizer s
+    LocalAnalysis.GLTheoremA.u42_fix_conj s
   have hfixEq : CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup (MulAut.conj s) =
       CFSG.ComponentClassification.FixedCommutingProduct.fixedSubgroup (MulAut.conj s) :=
     Subgroup.ext fun _ => Iff.rfl
@@ -177,7 +117,7 @@ theorem ggE0_twE6_innDiagOn
   have hqOpen : CFSG.Open.IsQuasisimple (PQuot 2 X) :=
     CFSG.LocalAnalysis.GLTheoremA.isQuasisimple_pQuot_of_glaPComponent Nat.prime_two hJcompFix
   have hqNat : CFSG.IsQuasisimple (PQuot 2 X) :=
-    CFSG.LocalAnalysis.GLTheoremA.S172X.isQuasisimple_of_open hqOpen
+    Quasithin.B1Red.isQuasisimple_of_open hqOpen
   have hchevTwo : CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.IsChevTwo
       (↥X ⧸ Subgroup.center ↥X) := isChevTwo_of_largeEvenMarking hm
   have hchevCenter : IsChevSimple 2 (↥X ⧸ Subgroup.center ↥X) :=
@@ -186,7 +126,7 @@ theorem ggE0_twE6_innDiagOn
     CFSG.LocalAnalysis.GLTheoremA.T263.DX.nonempty_pSimple_equiv_of_dvd
       Nat.prime_two hqX_nat hdvd
   have hchevJ : IsChevSimple 2 (PSimple 2 X) :=
-    isChevSimple_of_mulEquiv' (MulEquiv.symm ePS) hchevCenter
+    LocalAnalysis.GLTheoremA.I141F.isChevSimple_congr' (MulEquiv.symm ePS) hchevCenter
   have hpOdd : Odd p := hp.odd_of_ne_two hp2
   have hpow : indAut 2 X w hN ^ p = 1 := indAut_pow_eq_one hN hwp
   have hconclInner (hmem : indAut 2 X w hN ∈ inner (PSimple 2 X)) :
@@ -207,7 +147,7 @@ theorem ggE0_twE6_innDiagOn
       excKernelCompAction_holds twE6CentralizerConnOdd_holds
     have hD4 := twE6D4Inner_holds q hq2 K σ hKcard hσ' p hp hp2 hnot3
     obtain ⟨ι, hstab, hbridge⟩ :=
-      exists_congr_indAut_eq_centerQuotientHom Nat.prime_two hqOpen hqX_open hN
+      LocalAnalysis.GLTheoremA.F151.exists_congr_indAut_eq_centerQuotientHom Nat.prime_two hqOpen hqX_open hN
     have hcard' : Nat.card (↥X ⧸ Subgroup.center ↥X) ≠ 360 := by
       intro h
       exact h360 (by rw [Nat.card_congr ι.toEquiv]; exact h)

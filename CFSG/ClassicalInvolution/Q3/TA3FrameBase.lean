@@ -96,11 +96,6 @@ theorem exists_three_element [T.Normal] (hL : IsClassicalMember3 L z)
     rw [memberIndex, ← hMdef, hM, Subgroup.index_top]
   omega
 
-omit [Finite Y] in
-theorem isSubnormal_trans {A B C : Subgroup Y} (h₁ : IsSubnormal A B) (h₂ : IsSubnormal B C) :
-    IsSubnormal A C :=
-  h₁.trans h₂
-
 theorem commute_of_isComponentOf [T.Normal] (hL : IsClassicalMember3 L z) {K : Subgroup Y}
     (hK : IsComponentOf K (T ⊓ Subgroup.centralizer ({z} : Set Y))) :
     ∀ l ∈ L, ∀ k ∈ K, l * k = k * l := by
@@ -113,12 +108,12 @@ theorem commute_of_isComponentOf [T.Normal] (hL : IsClassicalMember3 L z) {K : S
     · exact (inferInstance : T.Normal).conj_mem _ (Subgroup.mem_inf.mp hn).1 g
     · exact mul_mem (mul_mem g.2 (Subgroup.mem_inf.mp hn).2) (inv_mem g.2)
   have hKC : IsSubnormal K C :=
-    isSubnormal_trans hK.2.1 (IsSubnormal.step hCT hnT (IsSubnormal.refl C))
+    LocalAnalysis.RankThreeUC.S15.perfect_le_layer_sup_centralizer_aux1 hK.2.1 (IsSubnormal.step hCT hnT (IsSubnormal.refl C))
   have hKle : K ≤ C := hK.1.trans hCT
   have hLle : L ≤ C := hL.le_centralizer
   have hKc : IsComponentOf (K.subgroupOf C) ⊤ :=
     ⟨le_top, (ComponentClassification.LBalance.subnormal_subgroupOf_iff hKle).mpr hKC,
-      ComponentClassification.Components.quasisimple_of_equiv
+      Open.IsQuasisimple.of_mulEquiv
         (Subgroup.subgroupOfEquivOfLe hKle) hK.2.2⟩
   have hLs : IsSubnormal (L.subgroupOf C) ⊤ :=
     (ComponentClassification.LBalance.subnormal_subgroupOf_iff hLle).mpr hL.subnormal

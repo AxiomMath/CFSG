@@ -39,7 +39,7 @@ theorem component_le_of_noncomm {X : Type*} [Group X] [Finite X] {K₀ Z : Subgr
     rw [map_mul, map_mul, map_inv, hkg, hdn]
     rfl
   have hQ : IsQuasisimple ↥(K₀.map π) := hKbc.1
-  rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_normal_subgroups hQ hNnorm with
+  rcases LocalCores.quasisimple_normal_subgroups hQ hNnorm with
     htop | hcen
   · have hle : K₀.map π ≤ D.map π := fun a ha => by
       have : (⟨a, ha⟩ : ↥(K₀.map π)) ∈ (D.map π).subgroupOf (K₀.map π) := by
@@ -158,7 +158,7 @@ theorem lemma22_gen (hB : B_B2_g4) {G : Type} [Group G] [Finite G]
     have h1 := CFSG.GH74.GLS.Stage2.Signalizer.Odd87.l31_inf_pPrimeCoreOf_le
       (H := centralizer ({d} : Set G)) (J := M ⊓ centralizer ({d} : Set G)) inf_le_right
     intro g hg
-    have hgd : g ∈ centralizer ({d} : Set G) := CFSG.GH74.GLS.TwoThin.pPrimeCoreOf_le _ hg.1
+    have hgd : g ∈ centralizer ({d} : Set G) := Stage2.Bender.Thm2.L128.pPrimeCoreOf_le _ hg.1
     exact h1 (Subgroup.mem_inf.2 ⟨Subgroup.mem_inf.2 ⟨hg.2, hgd⟩, hg.1⟩)
   exact (Subgroup.commutator_mono hbal hO).trans hb2
 

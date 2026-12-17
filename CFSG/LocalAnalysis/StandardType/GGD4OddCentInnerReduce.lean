@@ -5,7 +5,6 @@ import CFSG.LocalAnalysis.StandardType.GGD4OddCentA2NotInnDiag
 public import Certificates.Certificate3006
 public import Certificates.Certificate3008
 public import Certificates.Certificate3009
-public import Certificates.Certificate12041
 import CFSG.LocalAnalysis.StandardType.GGD4OddCentFieldSchur
 import CFSG.LocalAnalysis.StandardType.GGD4OddCentFieldMark
 import CFSG.LocalAnalysis.StandardType.GGD4OddCentFieldFixed
@@ -20,7 +19,6 @@ import CFSG.LocalAnalysis.ComponentClassification.AssemblyBPredicates
 import CFSG.LocalAnalysis.GLTheoremA.CatA.I142NBase
 import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotTorusLayer
 import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67D4UnCount
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeModel
 public import CFSG.LocalAnalysis.EvenSmallLie.Sp6JCondition
 public import CFSG.Sporadic.SmallOddCore.CheckSpec
@@ -30,6 +28,7 @@ import CFSG.GH74.GLS.SP.Local.SPLRestrict
 import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.WeylFrame
 import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.WeylT
 import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.NativeClasses
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -45,29 +44,25 @@ section Transport
 
 variable {X Y : Type*} [Group X] [Group Y]
 
-private theorem congr_apply_apply (e : X ≃* Y) (a : MulAut X) (x : X) :
-    MulAut.congr e a (e x) = e (a x) := by
-  simp [MulAut.congr_apply]
-
 theorem ggKLocal_map (e : X ≃* Y) {A : Subgroup (MulAut X)} {σ : MulAut X} {J : Subgroup X}
     (h : GGKLocal A σ J) :
     GGKLocal (A.map (MulAut.congr e).toMonoidHom) (MulAut.congr e σ) (J.map e.toMonoidHom) := by
   obtain ⟨⟨hEA, hσA, hσ1, hcomp, hinv⟩, hker⟩ := h
-  refine ⟨⟨D4Rank.isElemAbelian_map _ hEA, Subgroup.mem_map_of_mem _ hσA, ?_, ?_, ?_⟩, ?_⟩
+  refine ⟨⟨ExcFrames.isElemAbelian_map_frame _ hEA, Subgroup.mem_map_of_mem _ hσA, ?_, ?_, ?_⟩, ?_⟩
   · intro h1
     exact hσ1 ((MulAut.congr e).injective (h1.trans (map_one _).symm))
   · rw [gdf_fixed_congr]
-    exact isComponentOf_map_mulEquiv e hcomp
+    exact SporadicShape.gk1_isComponentOf_map_mulEquiv e hcomp
   · rintro _ ⟨a, ha, rfl⟩ _ ⟨j, hj, rfl⟩
     refine ⟨a j, hinv a ha j hj, ?_⟩
     change e (a j) = MulAut.congr e a (e j)
-    rw [congr_apply_apply]
+    rw [CFSG.mulAut_congr_apply_apply]
   · rintro _ ⟨a, ha, rfl⟩ htriv
     have ha' : ∀ j ∈ J, a j = j := by
       intro j hj
       have h1 := htriv (e j) ⟨j, hj, rfl⟩
       change MulAut.congr e a (e j) = e j at h1
-      rw [congr_apply_apply] at h1
+      rw [CFSG.mulAut_congr_apply_apply] at h1
       exact e.injective h1
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp (hker a ha ha')
     refine Subgroup.mem_zpowers_iff.mpr ⟨k, ?_⟩
@@ -83,7 +78,7 @@ theorem ggAutsFixedInCenter_of_map (e : X ≃* Y) {A : Subgroup (MulAut X)} {J :
       a' ((eJ j : ↥(J.map e.toMonoidHom)) : Y) = (eJ j : Y) := by
     rintro _ ⟨a, ha, rfl⟩
     change MulAut.congr e a (e (j : X)) = e (j : X)
-    rw [congr_apply_apply, hj a ha]
+    rw [CFSG.mulAut_congr_apply_apply, hj a ha]
   have hc := h (eJ j) hfix
   have hc' := (MulEquivClass.apply_mem_center_iff eJ.symm).2 hc
   rwa [MulEquiv.symm_apply_apply] at hc'
@@ -102,7 +97,7 @@ theorem ggAutsInduceOn_map_of (e : X ≃* Y) {A : Subgroup (MulAut X)} {J : Subg
     (fun y y' : ↥(J.map e.toMonoidHom) => MulAut.congr e a (y : Y) = (y' : Y)) ?_ φ).1 hind
   intro j j'
   change a (j : X) = (j' : X) ↔ MulAut.congr e a (e (j : X)) = e (j' : X)
-  rw [congr_apply_apply]
+  rw [CFSG.mulAut_congr_apply_apply]
   exact ⟨fun h' => by rw [h'], fun h' => e.injective h'⟩
 
 end Transport
@@ -133,7 +128,7 @@ private theorem ggD4OddCentInner_core
   obtain ⟨r, hr⟩ := hσ
   set s : Om8 F₁ := Θ r with hs_def
   have hs_conj : MulAut.congr Θ (ggInducedAut θ σ) = MulAut.conj s := by
-    rw [← hr, mulAut_congr_conj]
+    rw [← hr, congr_conj_eq]
   have hσ3 : σ ^ 3 = 1 := hEA.2 σ hσA
   have hs3 : s ^ 3 = 1 := by
     apply NbrGraphD4.conj_injective
@@ -158,7 +153,7 @@ private theorem ggD4OddCentInner_core
     apply NbrGraphD4.conj_injective
     have h' : α * MulAut.conj s = MulAut.conj s * α := by
       rw [← hs_conj, hα_def, ← map_mul, ← map_mul, ← map_mul, ← map_mul, hcomm]
-    rw [D4Rank.mulAut_mul_conj α s] at h'
+    rw [aut_mul_conj α s] at h'
     exact mul_right_cancel h'
   have hd : D4Rank.omFixDim s = 2 ∨ D4Rank.omFixDim s = 4 :=
     L613KG.omFixDim_two_or_four hα3
@@ -171,7 +166,7 @@ private theorem ggD4OddCentInner_core
       intro a
       refine MulEquiv.ext fun y => ?_
       obtain ⟨x, rfl⟩ := e.surjective y
-      rw [congr_apply_apply, he, MulEquiv.trans_apply, MulEquiv.trans_apply, congr_apply_apply,
+      rw [CFSG.mulAut_congr_apply_apply, he, MulEquiv.trans_apply, MulEquiv.trans_apply, CFSG.mulAut_congr_apply_apply,
         ggInducedAut_mulEquivOfCenterBot]
     have hloc' := ggKLocal_map e hloc0
     rw [hcongr σ, hs_conj] at hloc'
@@ -211,8 +206,8 @@ private theorem ggD4OddCentInner_core
           · refine Or.inr fun hind => hnot ?_
             refine ggAutsInduceOn_map_of e _ I ?_
             rwa [centerQuotCongr_symm, centerQuotCongr_trans_symm_trans]
-        · exact ggMarkingAll_mono (fun lab R _ I F θ' h hl => Or.inr (h hl))
-            (ggD4OddCentA2NotInnDiagInput_holds K hK A σ J hloc0 h81)
+        · exact NbrLangTypeA.ggMarkingAll_mono (fun lab R _ I F θ' h hl => Or.inr (h hl))
+            (CFSG.StandardType.ggD4OddCentA2NotInnDiagInput_of_rank K hK A σ J hloc0 h81)
       exact largeEvenMarking_mono (fun lab R _ I F θ' h =>
         Or.inl ⟨h.1.1, h.1.2.1, h.1.2.2, h.2 ⟨h.1.1, h.1.2.1⟩⟩) (ggMarkingAll_apply hdich hmarkJ)
     ·
@@ -306,7 +301,7 @@ private theorem ggD4OddCentInner_core
     have hfixΘ : ggAutFixedSubgroup (MulAut.conj s) =
         (ggAutFixedSubgroup s₁).map Θ.toMonoidHom := by
       rw [← hs_conj, gdf_fixed_congr]
-    have hJΓ := isComponentOf_map_mulEquiv Θ hJmap
+    have hJΓ := SporadicShape.gk1_isComponentOf_map_mulEquiv Θ hJmap
     rw [← hfixΘ] at hJΓ
     exact (h1 F₁ hF₂ s hs3 hd _ hJΓ).elim
 

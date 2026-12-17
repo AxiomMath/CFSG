@@ -5,6 +5,7 @@ public import CFSG.GH74.GLS.C3.Prop121.G67
 public import CFSG.GH74.GLS.C3.Prop121.FnFacts
 public import CFSG.GH74.GLS.C3.Prop121.PatternFacts
 public import CFSG.GH74.GLS.C3.Prop121.MooreBasic
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 

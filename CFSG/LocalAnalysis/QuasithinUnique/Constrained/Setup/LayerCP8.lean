@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerCP7
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -66,7 +68,7 @@ theorem central_product_transfer {H : Type*} [Group H] [Finite H] {p : ℕ} (hp 
       fun Y _ hSY hlt => hS.le_actImg_maxL i₀ hSY hlt⟩, hS.actImg_maxL_inf_inn i₀,
     comap_actImg_maxL T M (L i₀), hS.normT_not_normal_locL i₀ hEp hEn hEc,
     ⟨normT_le_maxL, hS.maxL_lt_locL i₀, fun Y hYH hTY hlt => hS.maxL_unique i₀ hYH hTY hlt⟩⟩
-  rw [center_map_eq]
+  rw [center_map_subtype_eq_inf_centralizer]
   exact hS.center_le_M
 
 end CFSG.QuasithinUnique.Setup.Layer

@@ -6,6 +6,8 @@ public import CFSG.HardMathSupport.Timmesfeld.Tables.Census.L2Even
 public import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.I_11_3_TablesB
 public import CFSG.RankThree.PartOne.FOC.PSLTwoOuter
 public import CFSG.HardMathSupport.Timmesfeld.Tables.Census.Models
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -28,7 +30,7 @@ theorem not_threeTwoWitness_psl_two_odd_pow {K : Type} [Field K] [Finite K] {f :
     rw [← Nat.card_eq_fintype_card, hK])
   have hmod : Nat.card K % 3 = 2 := by
     rw [hK]
-    exact ComponentBalance.two_pow_odd_mod_three hf
+    exact two_pow_mod_three_odd hf
   let e' : X ≃* SL(2, K) :=
     (e.trans (LinearCover.projectiveSpecialLinearEquivProjectiveSL 2 K).symm).trans
       (ComponentBalance.SL2Char2.mulEquivPSL K).symm
@@ -81,7 +83,7 @@ theorem outerFixedWitness_psl_two {X : Type} [Group X] {K : Type} [Field K] [Fin
         rw [hkcard]
         exact Nat.odd_iff.1 ((hℓ.odd_of_ne_two h2).pow)
       have hneg : (-1 : k) ≠ 1 :=
-        CFSG.HardMathSupport.Timmesfeld.Tables.Census.neg_one_ne_one_of_card hℓ h2 hkcard
+        LocalAnalysis.GLTheoremA.S267.Gen.neg_one_ne_one_of_card_pow hℓ h2 hkcard
       refine threeTwoWitness_psl_two_odd (fun h0 => hneg ?_) hodd
       have : (1 : k) + 1 = 0 := by simpa [one_add_one_eq_two] using h0
       exact neg_eq_of_add_eq_zero_left this

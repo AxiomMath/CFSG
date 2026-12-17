@@ -23,10 +23,6 @@ theorem map_conj_eq_of_twist {G : Type*} [Group G] (ψ : G →* G) {M h : G}
 
 variable {K : Type} [Group K]
 
-theorem congr_apply_apply {P : Type} [Group P] (e₁ : K ≃* P) (α : MulAut K) (k : K) :
-    MulAut.congr e₁ α (e₁ k) = e₁ (α k) := by
-  simp [MulAut.congr_apply]
-
 variable [Finite K]
 
 theorem involutionOddCore_eq_bot_of_model {P : Type} [Group P] [Finite P] (e₁ : K ≃* P)

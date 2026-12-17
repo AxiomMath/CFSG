@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGHypSixD4RankClass
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -47,7 +48,7 @@ theorem IsTriPart.mul {k l : ℕ} {α α' : MulAut (Om8 K)} (h : IsTriPart k α)
       = MulAut.conj γ * (t * MulAut.conj γ') * (theta ^ l * AutOm.fieldAutP 4 τ) := by
         simp only [mul_assoc]
     _ = MulAut.conj γ * (MulAut.conj (t γ') * t) * (theta ^ l * AutOm.fieldAutP 4 τ) := by
-        rw [mulAut_mul_conj]
+        rw [aut_mul_conj]
     _ = MulAut.conj (γ * t γ') * (t * (theta ^ l * AutOm.fieldAutP 4 τ)) := by
         rw [map_mul MulAut.conj]
         simp only [mul_assoc]

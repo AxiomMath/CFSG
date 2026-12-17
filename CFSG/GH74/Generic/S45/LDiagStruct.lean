@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Generic.S45.LKCent
 public import CFSG.GH74.Generic.S45.LDiagCore
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -38,8 +39,8 @@ theorem KData.commutator_sup_le (h : KData X K z) :
         _ = k₂ * (d₁ * d₂) := by group
         _ = k₂ * (d₂ * d₁) := by rw [hdd]
         _ = (k₂ * d₂) * d₁ := by group
-    rw [e1, comm_mul_left_of_commute e1.symm h1, e2,
-      comm_mul_right_of_commute (hkd k₁ hk₁ d₂ hd₂).symm e2.symm]
+    rw [e1, comm_mul_left_central e1.symm h1, e2,
+      b15_S4C_commutator_mul_right (hkd k₁ hk₁ d₂ hd₂).symm e2.symm]
   rw [hc]
   exact mul_mem (mul_mem (mul_mem hk₁ hk₂) (inv_mem hk₁)) (inv_mem hk₂)
 

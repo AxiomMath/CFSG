@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalFamilyLemmasTwo
 public import Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 

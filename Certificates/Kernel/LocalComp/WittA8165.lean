@@ -4,6 +4,7 @@ public import Certificates.Kernel.LocalComp.WittA2034
 public import Certificates.Kernel.LocalComp.WittK8165
 public import CFSG.Certificates.Kernel.WittFixSound
 public import CFSG.RankThree.PartTwo.KFacts.KP4Data
+import CFSG.Certificates.Kernel.Spor.RawOrbEval
 
 public section
 
@@ -121,17 +122,11 @@ theorem fix7T_pkw {e : List Nat} (he : ∀ i ∈ e, i < 22) (τ : Perm (Fin 22))
   rw [e1, Bool.eq_iff_iff, Bool.and_eq_true, Bool.and_eq_true, Bool.not_eq_true', fixL_pkw τ he,
     Nat.ble_eq, fixC_pkw, decide_eq_true_iff, Bool.eq_false_iff, ne_eq, e2]
 
-theorem strictB_eq' (y : Nat) (k : Nat → Bool) : CFSG.KC.Enum.strictB y k = k y := by
-  cases y <;> rfl
-
-theorem bAnd_eq (a b : Bool) : Bool.rec (motive := fun _ => Bool) false b a = (a && b) := by
-  cases a <;> rfl
-
 theorem trAll_sound : ∀ L : List (List Nat × List Bool), trAll L = true →
     ∀ p ∈ L, trOK p.1 p.2 = true
   | [], _ => by simp
   | q :: L, h => by
-    have h' : trAll (q :: L) = (trOK q.1 q.2 && trAll L) := bAnd_eq _ _
+    have h' : trAll (q :: L) = (trOK q.1 q.2 && trAll L) := CFSG.KS.Raw.Orb.bAnd_eq _ _
     rw [h', Bool.and_eq_true] at h
     intro p hp
     rcases List.mem_cons.1 hp with rfl | hp
@@ -149,7 +144,7 @@ theorem no_Q7 {p : List Nat × List Bool} (hp : p ∈ trW) :
   have l1 : e.getD 1 0 < 22 := hlt _ (by rw [hl]; simp)
   have l2 : e.getD 2 0 < 22 := hlt _ (by rw [hl]; simp)
   unfold trOK at hok
-  rw [strictB_eq', bAnd_eq, bAnd_eq, bAnd_eq] at hok
+  rw [CFSG.KS.PK.strictB_eq, CFSG.KS.Raw.Orb.bAnd_eq, CFSG.KS.Raw.Orb.bAnd_eq, CFSG.KS.Raw.Orb.bAnd_eq] at hok
   simp only [Bool.and_eq_true] at hok
   obtain ⟨h0, h1, h2, hz⟩ := hok
   have hc := count_tr (Q7 e) (fix7T e) (fix7T_pkw hlt) p.2 ⟨_, l0⟩ ⟨_, l1⟩ ⟨_, l2⟩

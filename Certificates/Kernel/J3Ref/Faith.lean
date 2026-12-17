@@ -21,8 +21,6 @@ open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.KS.Raw.Orb
   canonK 6156 13 (mask 13) (6156 * 13) X = true ∧
     ∃ A ∈ KernelK426J3.GJ, ∀ x : Fin 6156, pg 13 (mask 13) X x = (A x : Nat)
 
-theorem szOK_j3 : szOK 6156 13 = true := by decide
-
 theorem mj_faith : BaseFaith 6156 13 bsJ MJ where
   n_lt := by norm_num
   bs_lt := by decide
@@ -45,7 +43,7 @@ theorem mj_faith : BaseFaith 6156 13 bsJ MJ where
       fun x => ?_⟩
     rw [PF.pg_pcomp (by norm_num) x.2, hYB x, hXA (B x), Equiv.Perm.mul_apply]
   id := by
-    refine ⟨(CFSG.KC.BfsPin.PP.id szOK_j3).1, 1, KernelK426J3.GJ.one_mem, fun x => ?_⟩
+    refine ⟨(CFSG.KC.BfsPin.PP.id CertificateChecks.KernelSporSch.J3KT.szOK').1, 1, KernelK426J3.GJ.one_mem, fun x => ?_⟩
     rw [PF.pg_pidn (by norm_num) (by norm_num) x.2]
     rfl
 

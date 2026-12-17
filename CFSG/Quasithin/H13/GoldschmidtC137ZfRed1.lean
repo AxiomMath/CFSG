@@ -4,6 +4,10 @@ public import CFSG.Quasithin.H13.GoldschmidtC137Inner
 public import CFSG.Quasithin.Background.C124AsmEntry
 public import CFSG.Quasithin.EmptyFaithful.SBd5Perf
 public import CFSG.Quasithin.Background.C124AsmNormal
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 set_option linter.unusedSectionVars false
 set_option linter.style.haveILetI false
@@ -59,7 +63,7 @@ theorem zf_center_eq_bot_of_equiv_alt6 {Q : Type} [Group Q]
       have ha : a ∈ Subgroup.center Q := by rw [h]; trivial
       exact ((Subgroup.mem_center_iff.1 ha) b).symm⟩⟩
     have hnp : ¬ (Nat.card Q).Prime := by
-      rw [← Nat.card_congr e.toEquiv, card_alt6]
+      rw [← Nat.card_congr e.toEquiv, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
       norm_num
     letI : CommGroup Q := { (inferInstance : Group Q) with
       mul_comm := fun a b => hc.is_comm.comm a b }
@@ -83,10 +87,10 @@ theorem zf_inf_centralizer_le {L V : Subgroup G} (hV : IsElemAbelian 2 V)
   obtain ⟨ρ, hρs, hρ⟩ := zf_exists_rho hV hLN
   have hUV : ⁅V, L⁆ ≤ V := Subgroup.le_normalizer_iff_commutator_le_left.mp hLN
   have hLU : L ≤ normalizer ((⁅V, L⁆ : Subgroup G) : Set G) := fun g hg =>
-    SBd5.mem_normalizer_commutator_of (hLN hg) (Subgroup.le_normalizer hg)
+    mem_normalizer_commutator_of_mem (hLN hg) (Subgroup.le_normalizer hg)
   have hUU : ⁅⁅V, L⁆, L⁆ = ⁅V, L⁆ :=
     SBd5.commutator_commutator_eq_self hperf hLN
-      (fun x hx y hy => B2F.isElemAbelian_comm hV hx hy)
+      (fun x hx y hy => LocalAnalysis.RankThreeTheoremC.parity_comm hV hx hy)
   have hker : ∀ l : ↥L, ρ l = 1 ↔ (l : G) ∈ centralizer (V : Set G) := fun l => by
     rw [← OneMemClass.coe_eq_one, hρ, convI_eq_one_iff]
   set D' : Subgroup ↥L :=
@@ -95,7 +99,7 @@ theorem zf_inf_centralizer_le {L V : Subgroup G} (hV : IsElemAbelian 2 V)
     refine ⟨fun n hn g => ?_⟩
     rw [hD', Subgroup.mem_subgroupOf] at hn ⊢
     refine ⟨L.mul_mem (L.mul_mem g.2 hn.1) (L.inv_mem g.2), ?_⟩
-    exact C124.conj_mem_centralizer_of_le hLU g.2 hn.2
+    exact conj_mem_centralizer_of_le hLU g.2 hn.2
   have hN1 : (D'.map ρ).Normal := Subgroup.Normal.map hD'n ρ hρs
   rcases hs.eq_bot_or_eq_top_of_normal (D'.map ρ) with h1 | h1
   · intro k hk
@@ -129,7 +133,7 @@ theorem zf_centralizer_U_le {X L V : Subgroup G} (hV : IsElemAbelian 2 V)
     (hZ : Subgroup.center ↥(autI hV L) = ⊥) :
     X ⊓ centralizer ((⁅V, L⁆ : Subgroup G) : Set G) ≤ centralizer (V : Set G) := by
   have hXU : X ≤ normalizer ((⁅V, L⁆ : Subgroup G) : Set G) := fun g hg =>
-    SBd5.mem_normalizer_commutator_of (hXN hg) (hn hg)
+    mem_normalizer_commutator_of_mem (hXN hg) (hn hg)
   have hLU : L ≤ normalizer ((⁅V, L⁆ : Subgroup G) : Set G) := hLX.trans hXU
   intro x hx
   have hxX : x ∈ X := hx.1
@@ -208,12 +212,12 @@ theorem zf_reduce {X T V L : Subgroup G} (hred : IsTwoReducedIn X V) (hT : IsSyl
   have hLN : L ≤ normalizer (V : Set G) := hLX.trans hXN
   have hperf : ⁅L, L⁆ = L := perfect_of_mem_cComp hcomp
   have hUV : ⁅V, L⁆ ≤ V := Subgroup.le_normalizer_iff_commutator_le_left.mp hLN
-  have hUe : IsElemAbelian 2 ⁅V, L⁆ := B2F.isElemAbelian_mono hUV hV
+  have hUe : IsElemAbelian 2 ⁅V, L⁆ := Fan86.Sigma3.elem_mono hUV hV
   have hXU : X ≤ normalizer ((⁅V, L⁆ : Subgroup G) : Set G) := fun g hg =>
-    SBd5.mem_normalizer_commutator_of (hXN hg) (hn hg)
+    mem_normalizer_commutator_of_mem (hXN hg) (hn hg)
   have hUU : ⁅⁅V, L⁆, L⁆ = ⁅V, L⁆ :=
     SBd5.commutator_commutator_eq_self hperf hLN
-      (fun x hx y hy => B2F.isElemAbelian_comm hV hx hy)
+      (fun x hx y hy => LocalAnalysis.RankThreeTheoremC.parity_comm hV hx hy)
   have halt : IsAltQuotient L (oTwoZIn L) 6 :=
     htype.elim isAltQuotient_of_a6 isAltQuotient_of_hatA6
   have hLq : CFSG.IsQuasisimple (↥L ⧸ CFSG.pCore 2 ↥L) :=

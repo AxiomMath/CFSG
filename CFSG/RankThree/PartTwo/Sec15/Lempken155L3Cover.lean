@@ -21,7 +21,7 @@ theorem step1520R_of_item316
     (h316 : Sec19.Item316) : Step1520R :=
   step1520R_of_kfacts
     (item14_23R_of Sec4.rank3II_4_5 KFacts.kpSz (Sec14.item142R_of_wired item142AllS14_holds))
-    (step1517R_of_item316 h316) Ronan138S.item138N_holds Y4Core.step1520CoreComp_holds
+    (step1517R_of_item316 h316) CFSG.RankThree.PartTwo.Sec13.Ronan138S.item138_of_frontier Y4Core.step1520CoreComp_holds
 
 theorem step1521R_of_item316
 
@@ -37,7 +37,7 @@ theorem step1521R_of_item316
         item1411_1R_holds Proof148FourK.item146S14_holds
         (step1517Q0_of Ronan149.item1444S14_holds Proof148FourK.item146S14_holds
           Ronan149.item145BotS14_holds Ronan148M.concl142S14_holds)
-        (step1521T_of (step1520R_of_item316 h316) h1517 Ronan138S.item138N_holds
+        (step1521T_of (step1520R_of_item316 h316) h1517 CFSG.RankThree.PartTwo.Sec13.Ronan138S.item138_of_frontier
           Proof148FourK.item146S14_holds Ronan149.item1444S14_holds
           (⟨S4Free.Stell34.stellmacherSzAll_proved.{0, 0}, KFacts.kpSz⟩ : StellmacherKP))
         (step1521CY_of_step1517R h1517))
@@ -59,8 +59,8 @@ theorem step1522R_of_item316
       (step1424E_of Ronan148M.concl142S14_holds ks1424NonToral ks1424Torus)
       (step1424Core_of ks1424Core) G A c L h)
     (item153Main_of_ctx1514 h316 h hctx) (h1517 G A c L h)
-    (step1522Hyp_of_item138N h1517 (step1518R_of_item316 h316) Ronan138S.item138N_holds)
-    (step1522Conj_of_item138N h1517 Ronan138S.item138N_holds) Y hctx
+    (step1522Hyp_of_item138N h1517 (step1518R_of_item316 h316) CFSG.RankThree.PartTwo.Sec13.Ronan138S.item138_of_frontier)
+    (step1522Conj_of_item138N h1517 CFSG.RankThree.PartTwo.Sec13.Ronan138S.item138_of_frontier) Y hctx
 
 theorem item1514_at_two
     (h316 : Sec19.Item316) {A : Subgroup G} {c : G} {L : Subgroup G}

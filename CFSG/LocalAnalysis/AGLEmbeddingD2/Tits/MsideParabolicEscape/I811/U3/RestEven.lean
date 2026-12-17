@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.I811.U
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.I811.U3.RestEvenRoot
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OddIndex.U3OddNormalizer
 public import CFSG.Open.BenderStronglyEmbeddedMilestoneDefs
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -89,7 +90,7 @@ theorem eq_top_of_not_two_dvd_index (hF : Nat.card F = (2 ^ f) ^ 2) (hq3 : 2 ^ f
   let f' : G →* G := (MulAut.conj (g0SU (unitaryInvolution F 2 f))⁻¹).toMonoidHom
   have hf'inj : Function.Injective f' :=
     (MulAut.conj (g0SU (unitaryInvolution F 2 f))⁻¹ : G ≃* G).injective
-  have hf1 : 1 ≤ f := one_le_f hF
+  have hf1 : 1 ≤ f := StandardType.ClassicalPosition.fePSU_f_pos hF
   have h2q : 2 ≤ 2 ^ f := by
     simpa using Nat.pow_le_pow_right (by norm_num : 1 ≤ (2 : ℕ)) hf1
   obtain ⟨hUW', hZW'⟩ := rootU_le_conj_of_not_two_dvd_index hF hq3 hω hNW hodd
@@ -160,7 +161,7 @@ theorem eq_top_of_not_two_dvd_index (hF : Nat.card F = (2 ^ f) ^ 2) (hq3 : 2 ^ f
         _ = ((2 ^ f) ^ 3 * ((2 ^ f) ^ 2 - 1)) * ((2 ^ f) ^ 3 + 1) := by
               rw [hcardG]; ac_rfl
     exact Nat.eq_of_mul_eq_mul_left (Nat.mul_pos (pow_pos (by norm_num) _)
-      (Nat.sub_pos_of_lt (one_lt_pow' (by omega : 1 < 2 ^ f) (by norm_num : (2 : ℕ) ≠ 0)))) h1
+      (Nat.sub_pos_of_lt (one_lt_pow (by omega : 1 < 2 ^ f) (by norm_num : (2 : ℕ) ≠ 0)))) h1
   have hkpos : 0 < k := Nat.pos_of_ne_zero fun hk0 => by
     rw [hk0, mul_zero] at hk
     exact (Nat.card_pos (α := ↥B)).ne' hk

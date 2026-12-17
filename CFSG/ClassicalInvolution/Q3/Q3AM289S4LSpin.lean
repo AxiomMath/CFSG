@@ -28,8 +28,8 @@ theorem modelPkg_of_spin {ι : Type} [Fintype ι] [DecidableEq ι] (Q : Quadrati
     (hsl2 : ∀ R ∈ 𝓕, Nonempty (R ≃* SL(2, 𝔽₃)))
     (hopp : ∀ F₁ F₂ : Frame Q, F₂.La (-1) = LinearEquiv.neg 𝔽₃ * F₁.La (-1) → False) :
     ModelPkg (⟨spinGroup Q, 𝓕⟩ : CompData) := by
-  have hodd := CFSG.ClassicalInvolution.ModelFacts.TG3.odd_natCard_galoisField_three
-  have h2 : (2 : 𝔽₃) ≠ 0 := CFSG.ClassicalInvolution.ModelFacts.TG3.two_ne_zero_three
+  have hodd := Quasithin.Ch3E213M.OLB.odd_card_gf3
+  have h2 : (2 : 𝔽₃) ≠ 0 := two_ne_zero_gf3
   have h3 : (3 : 𝔽₃) = 0 := by
     have := CharP.cast_eq_zero 𝔽₃ 3
     simpa using this

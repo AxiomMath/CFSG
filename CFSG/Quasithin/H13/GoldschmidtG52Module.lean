@@ -230,7 +230,7 @@ theorem natCard_range_sub_one (σ : Perm (Fin 6)) :
     · rintro ⟨_, ⟨y, rfl⟩, rfl⟩
       exact ⟨e.toLinearEquiv y, key y⟩
   have hrank : Module.finrank (ZMod 2) (LinearMap.range (τ σ - 1)) = (kronHom σ - 1).rank := by
-    rw [Matrix.rank, h1]
+    rw [← Matrix.finrank_range_mulVecLin, h1]
     exact (e.toLinearEquiv.submoduleMap _).finrank_eq.symm
   have : Finite V := Finite.of_equiv _ e.toLinearEquiv.toEquiv
   have : Module.Finite (ZMod 2) (LinearMap.range (τ σ - 1)) := Module.Finite.of_finite

@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartOne.SEITZ7.D4Close
 public import CFSG.RankThree.PartOne.SEITZ7.D4MaxGold
 public import CFSG.RankThree.PartOne.SEITZ6.G2Core
 public import CFSG.RankThree.PartOne.SEITZ7.D4BrN
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -61,7 +64,7 @@ theorem xA_add [CharP K 2] (σ : K →+* K) (a b : K) : xA σ (a + b) = xA σ a 
   have e : ∀ c : K, xA σ c = xOrbit σ (d4Root 0) c := fun c =>
     (xOrbit_eq σ rho_dict.2.2.2.1 rho_dict.2.2.2.2.1 c).symm
   rw [e, e, e]
-  exact xOrbit_add σ (isRoot_d4 (by norm_num : 0 < 24)) rho_ne_dict.1 a b
+  exact xOrbit_add σ (SEITZ8.isRoot_d4 (by norm_num : 0 < 24)) rho_ne_dict.1 a b
 
 theorem xA_mul_self [CharP K 2] (σ : K →+* K) (a : K) : xA σ a * xA σ a = 1 := by
   rw [← xA_add, CharTwo.add_self_eq_zero, xA_zero]
@@ -122,18 +125,15 @@ theorem Tt_odd_order [CharP K 2] [Finite K] {t : twistedGroup σ} (ht : t ∈ �
   have h : t ^ (Nat.card K - 1) = 1 := by
     apply Subtype.ext
     rw [Subgroup.coe_pow, hsu, hc.mul_pow, torusElement_pow_d4, ← map_pow,
-      SEITZ6.unit_pow_card_sub_one, SEITZ6.unit_pow_card_sub_one, torusElement_one_d4, map_one,
+      GroupTheory.WeirSylow.units_pow_card_sub_one, GroupTheory.WeirSylow.units_pow_card_sub_one, torusElement_one_d4, map_one,
       mul_one]
     rfl
-  exact Odd.of_dvd_nat SEITZ6.card_sub_one_odd (orderOf_dvd_of_pow_eq_one h)
+  exact Odd.of_dvd_nat odd_card_sub_one (orderOf_dvd_of_pow_eq_one h)
 
 @[expose] noncomputable def Tt (σ : K →+* K) : Subgroup (twistedGroup σ) := ⨆ i, hHat σ i
 
 @[expose] noncomputable def UptG (σ : K →+* K) : Subgroup (twistedGroup σ) :=
   (Upt σ).subgroupOf (twistedGroup σ)
-
-theorem sl2Upper_eq_u2 {k : Type} [Field k] (c : k) : sl2Upper c = u2 c :=
-  Subtype.ext (by rw [u2_coe]; rfl)
 
 theorem Tt_le_Lsub [CharP K 2] [Finite K] (hσ : ∀ c, σ (σ (σ c)) = c) : Tt σ ≤ Lsub σ hσ :=
   iSup_le fun i => hHat_le_Lsub σ hσ i
@@ -192,7 +192,7 @@ theorem map_Uup_eq_UptG [CharP K 2] (hσ : ∀ c, σ (σ (σ c)) = c) :
   · rintro ⟨⟨x, y⟩, hxy, rfl⟩
     obtain ⟨a, rfl⟩ := SEITZ6.mem_Uup_iff.1 (Subgroup.mem_prod.1 hxy).1
     obtain ⟨b, rfl⟩ := SEITZ6.mem_Uup_iff.1 (Subgroup.mem_prod.1 hxy).2
-    rw [phiAB_apply, ← sl2Upper_eq_u2, ← sl2Upper_eq_u2]
+    rw [phiAB_apply, ← SEITZ6.sl2Upper_eq_u2, ← SEITZ6.sl2Upper_eq_u2]
     refine Subgroup.mem_subgroupOf.2 ?_
     rw [Subgroup.coe_mul, slShort_upper_xA, psiB_upper]
     refine (mem_Upt_iff hσ).2 ⟨b, a, b.2, ?_⟩
@@ -200,7 +200,7 @@ theorem map_Uup_eq_UptG [CharP K 2] (hσ : ∀ c, σ (σ (σ c)) = c) :
   · intro hg
     obtain ⟨a, b, rfl⟩ := UptG_eq hσ hg
     exact ⟨(u2 b, u2 a), Subgroup.mem_prod.2 ⟨SEITZ6.u2_mem_Uup b, SEITZ6.u2_mem_Uup a⟩, by
-      rw [phiAB_apply, ← sl2Upper_eq_u2, ← sl2Upper_eq_u2]⟩
+      rw [phiAB_apply, ← SEITZ6.sl2Upper_eq_u2, ← SEITZ6.sl2Upper_eq_u2]⟩
 
 theorem odd_normal_trivial_of_sub {G : Type*} [Group G] (H : Subgroup G)
     (hOdd : ∀ R : Subgroup G, R ≤ H → (∀ h ∈ H, ∀ r ∈ R, h * r * h⁻¹ ∈ R) → Odd (Nat.card R) →
@@ -231,7 +231,7 @@ theorem core_max_tw (hgold : CFSG.Goldschmidt.TopStatement)
   left
   have : CharP (fixedField σ) 2 :=
     (RingHom.charP_iff (fixedField σ).subtype (fixedField σ).subtype.injective 2).2 inferInstance
-  have hq4 : 4 ≤ 2 ^ n := SEITZ6.four_le_two_pow hn
+  have hq4 : 4 ≤ 2 ^ n := four_le_two_pow hn
   have hne : ∃ a, σ a ≠ a := by
     by_contra h
     push Not at h

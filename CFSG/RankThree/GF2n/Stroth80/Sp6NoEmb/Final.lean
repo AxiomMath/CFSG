@@ -5,6 +5,7 @@ public import CFSG.RankThree.GF2n.Stroth80.Sp6NoEmb.Reduce
 public import CFSG.RankThree.GF2n.Stroth80.Sp6NoEmb.HalfCase
 public import CFSG.RankThree.GF2n.Stroth80.Sec84InputStmt
 public import CFSG.RankThree.GF2n.Stroth80.Sp6NoEmb.Quotient
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -206,11 +207,11 @@ theorem no_embedding_core [Algebra (ZMod 2) K] (hK : Fintype.card K = 2 ^ n) (hn
             intro h
             have := congrFun h l'
             rw [Function.update_self, slotLabel_of_ne hl'] at this
-            exact Finset.singleton_ne_empty 0 this.symm
+            exact (Finset.singleton_nonempty 0).ne_empty this.symm
           · intro h
             have := h l (Ne.symm hl')
             rw [slotLabel_self] at this
-            exact Finset.singleton_ne_empty 1 this
+            exact (Finset.singleton_nonempty 1).ne_empty this
         · intro h
           exact absurd (Finset.mem_univ l) h
       by_cases hall : ∀ l, pat (ρY.comp block) (slotLabel l {1}) = 0

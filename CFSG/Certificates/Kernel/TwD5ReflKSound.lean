@@ -1,6 +1,8 @@
 module
 
 public import Certificates.Data.Kernel.TwD5ReflK
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
@@ -39,9 +41,6 @@ theorem badOK_sound {fx : Bool} {gens : List Nat} {bad : List (Nat × List Nat)}
   rcases e with ⟨k, w⟩
   exact h1
 
-theorem blt_true {a b : Nat} (h : Nat.blt a b = true) : a < b := by
-  simpa [Nat.blt_eq] using h
-
 theorem lenN_eq {α : Type} (l : List α) : lenN l = l.length := by
   induction l with
   | nil => rfl
@@ -66,16 +65,6 @@ theorem testBit_packTab {l : List Nat} (hl : ∀ k ∈ l, k < 2 ^ 20) :
       rw [e, ht r i hi]
       simp [e']
 
-theorem getD_lt {l : List Nat} {B : Nat} (hl : ∀ k ∈ l, k < B) (hB : 0 < B) :
-    ∀ r, l.getD r 0 < B := by
-  induction l with
-  | nil => intro r; simpa using hB
-  | cons k t ih =>
-    intro r
-    cases r with
-    | zero => simpa using hl k (List.mem_cons_self ..)
-    | succ r => simpa using ih (fun k hk => hl k (List.mem_cons_of_mem _ hk)) r
-
 theorem repAt_packTab {l : List Nat} (hl : ∀ k ∈ l, k < 2 ^ 20) (r : Nat) :
     repAt (packTab l) r = l.getD r 0 := by
   apply Nat.eq_of_testBit_eq
@@ -85,7 +74,7 @@ theorem repAt_packTab {l : List Nat} (hl : ∀ k ∈ l, k < 2 ^ 20) (r : Nat) :
   by_cases hi : i < 20
   · simp [hi, testBit_packTab hl r i hi]
   · simp only [hi, decide_false, Bool.and_false]
-    exact (Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le (getD_lt hl (by omega) r)
+    exact (Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le (getD_lt_of hl (by omega) r)
       (Nat.pow_le_pow_right (by omega) (by omega)))).symm
 
 theorem tabOK_sound {reps : List Nat} {repTab nrep : Nat} (h : tabOK reps repTab nrep = true) :
@@ -100,7 +89,7 @@ theorem tabOK_sound {reps : List Nat} {repTab nrep : Nat} (h : tabOK reps repTab
   rw [lenN_eq] at e2
   refine ⟨e2.symm, fun r _ => ?_⟩
   rw [← e1]
-  exact repAt_packTab (fun k hk => by have := blt_true (allL_eq_true.mp h4 k hk); omega) r
+  exact repAt_packTab (fun k hk => by have := lt_of_blt (allL_eq_true.mp h4 k hk); omega) r
 
 theorem eqL_eq_true {l₁ l₂ : List Nat} (h : eqL l₁ l₂ = true) : l₁ = l₂ := by
   induction l₁ generalizing l₂ with
@@ -235,7 +224,7 @@ theorem k1OK_sound {fx : Bool} {repTab nrep lo n : Nat} {recs : List Nat}
         (repAt repTab (rec &&& 511)))) = true at hr
     obtain ⟨hr1, hr⟩ := andB_eq_true.mp hr
     obtain ⟨hr2, hr3⟩ := andB_eq_true.mp hr
-    exact ⟨rec &&& 511, rec >>> 9, blt_true hr1, hr2, Nat.eq_of_beq_eq_true hr3⟩
+    exact ⟨rec &&& 511, rec >>> 9, lt_of_blt hr1, hr2, Nat.eq_of_beq_eq_true hr3⟩
 
 noncomputable def k12S (fx : Bool) (gens goods : List Nat) (ws : List (List Nat)) (m i : Nat) :
     Option (List (List Nat)) :=
@@ -381,7 +370,7 @@ theorem incrS_sound : ∀ (l : List (Nat × Nat)) {m : Nat}, incrS l = some m �
       | true =>
         rw [hb] at h
         cases h
-        have hk : k < nx := blt_true hb
+        have hk : k < nx := lt_of_blt hb
         change (k :: t.map Prod.fst).Pairwise (· < ·) ∧ ∀ a ∈ k :: t.map Prod.fst, k ≤ a
         refine ⟨List.Pairwise.cons (fun a ha => by have := hle a ha; omega) hp, fun a ha => ?_⟩
         rcases List.mem_cons.mp ha with rfl | ha
@@ -781,7 +770,7 @@ theorem applyL_negV {fx : Bool} {gens : List Nat} {gk : Nat}
       (act (getN gens g) y) (Nat.blt g (lenN gens)))
   cases hb : Nat.blt g (lenN gens)
   · exact reflV_negV _ _
-  · have := blt_true hb
+  · have := lt_of_blt hb
     rw [lenN_eq] at this
     exact act_negV (hg _ (getN_mem gens g this)) y
 
@@ -821,7 +810,7 @@ theorem reachF_inv {gens refls : List Nat} {nl : Nat}
       obtain ⟨c1, c⟩ := andB_eq_true.mp hc
       obtain ⟨c2, c⟩ := andB_eq_true.mp c
       obtain ⟨c3, c4⟩ := andB_eq_true.mp c
-      have hx : x < 729 := blt_true c3
+      have hx : x < 729 := lt_of_blt c3
       obtain ⟨w, hw, hu⟩ := hR y (inM_iff.mp c1)
       have hz : applyL gens refls g y = x ∨ applyL gens refls g y = negV x := by
         rcases orB_eq_true.mp c4 with h | h
@@ -840,7 +829,7 @@ theorem reachF_inv {gens refls : List Nat} {nl : Nat}
       have hw' : ∀ g' ∈ g :: w, g' < nl := by
         intro g' hg'
         rcases List.mem_cons.mp hg' with rfl | hg'
-        · exact blt_true c2
+        · exact lt_of_blt c2
         · exact hw g' hg'
       intro y' hy'
       rw [Nat.testBit_or, Nat.testBit_or, Nat.one_shiftLeft, Nat.one_shiftLeft, Nat.testBit_two_pow,
@@ -1217,7 +1206,7 @@ theorem k3OK_sound {fx : Bool} {gens : List Nat} {gk : Nat} {lh lg : List (Nat �
     (Nat.beq ((eqE0 (countL planes lg (countL planes lh [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])) &&&
       (ALL - 1)) &&& (ALL ^^^ reachM gens [gk] (Nat.succ (lenN gens)) ow)) 0) = true at h
   obtain ⟨h1, h2⟩ := andB_eq_true.mp h
-  have hlen := blt_true h1
+  have hlen := lt_of_blt h1
   rw [lenN_eq, lenN_eq] at hlen
   have hz := Nat.eq_of_beq_eq_true h2
   have hEx : (eqE0 (countL planes lg (countL planes lh [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]))).testBit

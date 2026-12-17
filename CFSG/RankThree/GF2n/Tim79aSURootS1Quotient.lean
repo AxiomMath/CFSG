@@ -22,7 +22,7 @@ theorem rootS1Model_su_of_involutive {F : Type} [Field F] [CharP F 2] {σ : F �
     RootS1Model K (T.map Φ) := by
   intro g' hg' x' hx' hx'1
   obtain ⟨g, rfl⟩ := hΦ g'
-  rw [conjSub_map] at hx'
+  rw [CaseH.conjSub_map] at hx'
   obtain ⟨x, hx, rfl⟩ := hx'
   have hx1 : x ≠ 1 := by
     rintro rfl
@@ -31,7 +31,7 @@ theorem rootS1Model_su_of_involutive {F : Type} [Field F] [CharP F 2] {σ : F �
     intro h
     apply hg'
     have h' := commuting_map Φ h
-    rw [← conjSub_map] at h'
+    rw [← CaseH.conjSub_map] at h'
     exact fun y hy z hz => (h' y hy z hz).eq
   have htop : (uRad σ a).map Φ ⊔ Subgroup.zpowers (Φ x) = ⊤ := by
     rw [← MonoidHom.map_zpowers, ← Subgroup.map_sup, hS hnc hx hx1,

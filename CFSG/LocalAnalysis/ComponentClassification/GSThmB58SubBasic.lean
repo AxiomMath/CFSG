@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB58SubDefs
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5aSecHyp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -14,21 +16,6 @@ open scoped commutatorElement
 namespace Sub58
 
 variable {G : Type*} [Group G]
-
-theorem centralizer_singleton_subgroupOf {H : Subgroup G} (t : ↥H) :
-    centralizer ({t} : Set ↥H) = (centralizer ({(t : G)} : Set G)).subgroupOf H := by
-  ext z
-  rw [mem_centralizer_singleton_iff, mem_subgroupOf, mem_centralizer_singleton_iff]
-  exact ⟨fun h1 => congrArg Subtype.val h1, fun h1 => Subtype.ext h1⟩
-
-theorem inf_subgroupOf (A C H : Subgroup G) :
-    (A ⊓ C).subgroupOf H = A.subgroupOf H ⊓ C.subgroupOf H :=
-  Subgroup.comap_inf _ _ _
-
-theorem subgroupOf_injective_of_le {H A C : Subgroup G} (hA : A ≤ H) (hC : C ≤ H)
-    (heq : A.subgroupOf H = C.subgroupOf H) : A = C := by
-  rw [subgroupOf_inj, inf_of_le_left hA, inf_of_le_left hC] at heq
-  exact heq
 
 theorem isPComponent_subgroupOf_restrict [Finite G] {L C H : Subgroup G} (hLC : L ≤ C)
     (hLH : L ≤ H) (hL : IsPComponent 2 (L.subgroupOf C)) :
@@ -95,12 +82,12 @@ theorem orderOf_subA : orderOf hc.subA = 2 := by
 
 theorem subJ_le : h.subJ y ≤ centralizer ({hc.subA} : Set ↥(h.secSubImg y)) := by
   intro z hz
-  rw [Sub58.centralizer_singleton_subgroupOf, mem_subgroupOf]
+  rw [centralizer_subtype_eq, mem_subgroupOf]
   exact hc.secJ_le (mem_subgroupOf.mp hz)
 
 theorem isPComponent_subJ :
     IsPComponent 2 ((h.subJ y).subgroupOf (centralizer ({hc.subA} : Set ↥(h.secSubImg y)))) := by
-  rw [Sub58.centralizer_singleton_subgroupOf]
+  rw [centralizer_subtype_eq]
   exact Sub58.isPComponent_subgroupOf_restrict hc.secJ_le (h.secImage_secJ0_le y)
     hc.isPComponent_secJ
 
@@ -109,7 +96,7 @@ theorem subS_le : h.subS y ≤ centralizer ({hc.subA} : Set ↥(h.secSubImg y)) 
   intro z hz
   obtain ⟨h1, h2⟩ := mem_inf.mp (hc.secS_le (mem_subgroupOf.mp hz))
   refine mem_inf.mpr ⟨?_, ?_⟩
-  · rw [Sub58.centralizer_singleton_subgroupOf, mem_subgroupOf]
+  · rw [centralizer_subtype_eq, mem_subgroupOf]
     exact h1
   · rw [normalizer_subJ, mem_subgroupOf]
     exact h2
@@ -126,7 +113,7 @@ theorem subB_ne_bot : h.subB y ≠ ⊥ := by
 theorem subX_mem : hc.subX ∈ h.subS y := hc.secX_mem
 
 theorem subB_inf_conjugate : h.subB y ⊓ conjugate (h.subB y) hc.subX = ⊥ := by
-  rw [conjugate_subgroupOf_eq, ← Sub58.inf_subgroupOf]
+  rw [conjugate_subgroupOf_eq, ← inf_subgroupOf]
   have h1 : h.secImage y h.B ⊓ conjugate (h.secImage y h.B) (hc.subX : h.secBar y) = ⊥ :=
     hc.secB_inf_conjugate
   rw [h1, bot_subgroupOf]
@@ -149,12 +136,12 @@ theorem subX_sq_mem : hc.subX ^ 2 ∈ h.subS y ⊓ coreActionKernel (h.subJ y) �
 omit hc in
 theorem subS_inf_coreActionKernel : h.subS y ⊓ coreActionKernel (h.subJ y) =
     (h.secImage y h.P).subgroupOf (h.secSubImg y) := by
-  rw [coreActionKernel_subJ, ← Sub58.inf_subgroupOf, secImage_P]
+  rw [coreActionKernel_subJ, ← inf_subgroupOf, secImage_P]
 
 theorem subS_inf_normalizer : h.subS y ⊓
     normalizer ((h.subB y : Subgroup ↥(h.secSubImg y)) : Set ↥(h.secSubImg y)) =
       (h.secImage y h.Q).subgroupOf (h.secSubImg y) := by
-  rw [normalizer_subB, ← Sub58.inf_subgroupOf, hc.secImage_Q]
+  rw [normalizer_subB, ← inf_subgroupOf, hc.secImage_Q]
 
 end SecCond
 
@@ -174,8 +161,8 @@ theorem smallType_subJ : SmallType (h.subJ y) := by
   obtain ⟨e₃⟩ := TwoQuot.nonempty_fusionZStar_equiv_of_pPrimeCore_equiv e₂
   rcases SecCond.smallType_secJ (h := h) (y := y) with ⟨⟨e⟩⟩ | ⟨p, f, hp, hp2, hf, hpf, hm⟩ | hm
   · exact Or.inl ⟨e₂.trans e⟩
-  · exact Or.inr (Or.inl ⟨p, f, hp, hp2, hf, hpf, OddQuot.lieModel_of_equiv e₂.symm hm⟩)
-  · exact Or.inr (Or.inr (OddQuot.lieModel_of_equiv e₃.symm hm))
+  · exact Or.inr (Or.inl ⟨p, f, hp, hp2, hf, hpf, Blueprint.LieModel.of_mulEquiv e₂.symm hm⟩)
+  · exact Or.inr (Or.inr (Blueprint.LieModel.of_mulEquiv e₃.symm hm))
 
 theorem subB_le : h.subB y ≤ h.subS y ⊓ coreActionKernel (h.subJ y) := by
   intro z hz

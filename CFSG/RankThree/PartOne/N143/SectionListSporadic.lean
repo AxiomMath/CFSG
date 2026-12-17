@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.N143.SectionListProof
 public import CFSG.RankThree.PartOne.S11d.OutPCyclicThetaClosed
 public import CFSG.RankThree.PartOne.S11c.Co1Cover
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 

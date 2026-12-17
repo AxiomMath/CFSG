@@ -9,9 +9,10 @@ public import CFSG.LocalAnalysis.OddStandard.HigherRank.G2Three.Sec1Proof.SylowC
 import CFSG.Certificates.Kernel.Common.Harness
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.G2Three.FactsL
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.G2Three.Sec1Proof.CountE
-public import CFSG.LocalAnalysis.OddStandard.HigherRank.G2Three.Sec1Proof.TabHom
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.G2Three.Sec1Proof.TabPred2
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.G2Three.Sec1Proof.TabPred4
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -228,15 +229,7 @@ theorem enc_uE {i : ℕ} (hi : i < 34) : Enc m.ρ (Q5U i) (uE m i) := by
     exact q5U_defs j (by rw [hl] at hj; exact hj)
 
 omit [Finite G] in
-private theorem getD_mem {K : Subgroup G} {acc : List G} (h : ∀ x ∈ acc, x ∈ K) (i : ℕ) :
-    acc.getD i 1 ∈ K := by
-  rw [List.getD_eq_getElem?_getD]
-  cases hx : acc[i]? with
-  | none => exact K.one_mem
-  | some x => exact h x (List.mem_of_getElem? hx)
-
-omit [Finite G] in
-private theorem mem_fold (K : Subgroup G) :
+public theorem mem_fold (K : Subgroup G) :
     ∀ (ds : List (ℕ × ℕ)) (acc : List G), (∀ x ∈ acc, x ∈ K) → ∀ x ∈ ds.foldl stepU acc, x ∈ K
   | [], _, h => h
   | d :: ds, acc, h => mem_fold K ds _ (by
@@ -244,10 +237,10 @@ private theorem mem_fold (K : Subgroup G) :
       simp only [stepU, List.mem_append, List.mem_singleton] at hx
       rcases hx with hx | rfl
       · exact h x hx
-      · exact K.mul_mem (getD_mem h d.1) (getD_mem h d.2))
+      · exact K.mul_mem (getD_one_mem h d.1) (getD_one_mem h d.2))
 
 theorem uE_mem (i : ℕ) : uE m i ∈ g23T5 m := by
-  refine getD_mem (mem_fold _ defs5 _ ?_) i
+  refine getD_one_mem (mem_fold _ defs5 _ ?_) i
   intro x hx
   simp only [List.mem_append, List.mem_map, List.mem_range, List.mem_singleton] at hx
   rcases hx with ⟨s, hs, rfl⟩ | rfl
@@ -1142,8 +1135,6 @@ theorem a1_mem_P : uE m 0 ∈ normIn (g23T5 m) (frameOf m).B := by
   rw [← P_eq]
   exact subset_closure ⟨0, by norm_num, by rw [gP, q5PG_eq.1]⟩
 
-theorem perm_three : ∀ σ : Equiv.Perm (Fin 3), (∀ i, σ i ≠ i) → σ ^ 3 = 1 ∧ σ ≠ 1 := by decide
-
 theorem perm_two : ∀ σ : Equiv.Perm (Fin 3), σ 0 = 2 → σ 1 = 1 → σ ^ 2 = 1 ∧ σ ≠ 1 := by decide
 
 theorem B_le_P : (frameOf m).B ≤ normIn (g23T5 m) (frameOf m).B := by
@@ -1602,14 +1593,11 @@ theorem cw_lt (i : Fin 3) : cw i < 8 := by fin_cases i <;> decide
 theorem cw_inv_mul (i j : Fin 3) : (pF m (cw j))⁻¹ * pF m (cw i) = pF m (cw j ^^^ cw i) := by
   rw [pF_inv, pF_mul]
 
-theorem xor_lt {a b : ℕ} (ha : a < 8) (hb : b < 8) : a ^^^ b < 8 := by
-  interval_cases a <;> interval_cases b <;> decide
-
 theorem point_of {x : G} (i : Fin 3) {c : ℕ} (hc : c < 8) (hxc : x * pF m (cw i) * x⁻¹ = pF m c)
     (j : Fin 3) (hj : (pF m (cw j))⁻¹ * (x * pF m (cw i) * x⁻¹) ∈ (frameOf m).Z) :
     cw j ^^^ c = 0 ∨ cw j ^^^ c = 4 := by
   rw [hxc, pF_inv, pF_mul] at hj
-  exact (pF_mem_Z_iff m (xor_lt (cw_lt j) hc)).mp hj
+  exact (pF_mem_Z_iff m (OddStandard.AltStdSmall4.xor_lt_eight (cw_lt j) hc)).mp hj
 
 theorem cw_unique : ∀ c < 8, ∀ j j' : Fin 3, (cw j ^^^ c = 0 ∨ cw j ^^^ c = 4) →
     (cw j' ^^^ c = 0 ∨ cw j' ^^^ c = 4) → j = j' := by decide
@@ -1745,7 +1733,7 @@ theorem F_S3_aux : SecProp (centEl (g23T5 m) (frameOf m).z) (frameOf m).A
   let w : Fin 3 → G := fun i => pF m (cw i)
   have hw : ∀ i j : Fin 3, (w j)⁻¹ * w i ∈ (frameOf m).Z → i = j := by
     intro i j h
-    have h' := (pF_mem_Z_iff m (xor_lt (cw_lt j) (cw_lt i))).mp (by rw [← cw_inv_mul]; exact h)
+    have h' := (pF_mem_Z_iff m (OddStandard.AltStdSmall4.xor_lt_eight (cw_lt j) (cw_lt i))).mp (by rw [← cw_inv_mul]; exact h)
     have hi : cw i ^^^ cw i = 0 := Nat.xor_self _
     exact (cw_unique (cw i) (cw_lt i) j i h' (Or.inl hi)).symm
   have hCF : ∀ x ∈ C, x ∈ normalizer ((frameOf m).F : Set G) := fun x hx => T5_le_norm_F m hx.1
@@ -1781,7 +1769,7 @@ theorem F_S3_aux : SecProp (centEl (g23T5 m) (frameOf m).z) (frameOf m).A
     rw [hyc]
     change (pF m (cw j))⁻¹ * pF m c ∈ _
     rw [pF_inv, pF_mul]
-    exact (pF_mem_Z_iff m (xor_lt (cw_lt j) hc)).mpr hj
+    exact (pF_mem_Z_iff m (OddStandard.AltStdSmall4.xor_lt_eight (cw_lt j) hc)).mpr hj
   obtain ⟨φ, hφ⟩ := exists_perm3 w hw hCZ hP
   have hval : ∀ (x : C) (i : Fin 3) {c : ℕ}, c < 8 → (x : G) * pF m (cw i) * (x : G)⁻¹ = pF m c →
       ∀ j : Fin 3, (cw j ^^^ c = 0 ∨ cw j ^^^ c = 4) → φ x i = j := by
@@ -1932,7 +1920,7 @@ theorem F_reg : ActsRegularly (zpowers (uE m 5)) (frameOf m).F (frameOf m).Z := 
     (by change pF m 0 ∈ _; rw [pF_zero]; exact one_mem _) (fun i j h => ?_) ![0, 3, 1, 2] hT
     (fun i => ?_)
   · rw [pF_inv, pF_mul] at h
-    exact hxor i j ((pF_mem_Z_iff m (xor_lt (by omega) (by omega))).mp h)
+    exact hxor i j ((pF_mem_Z_iff m (OddStandard.AltStdSmall4.xor_lt_eight (by omega) (by omega))).mp h)
   · fin_cases i
     · change (pF m 0)⁻¹ * (uE m 5 * pF m 0 * (uE m 5)⁻¹) ∈ _
       rw [pF_zero]

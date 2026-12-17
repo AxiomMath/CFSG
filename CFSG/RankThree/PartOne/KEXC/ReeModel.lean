@@ -29,41 +29,6 @@ theorem exists_gamma_of_model {X : Type} [Group X] {f : ℕ}
   obtain ⟨e'⟩ := hmodel a' K hfa' hKcard ⟨e⟩
   exact ⟨a', K, inferInstance, inferInstance, hchar, ha, hfa', hKcard, ⟨e'⟩⟩
 
-theorem exists_conj_le_of_card_dvd {Γ : Type*} [Group Γ] [Finite Γ] {p : ℕ} [Fact p.Prime]
-    (T : Subgroup Γ) (hT : p ^ (Nat.card Γ).factorization p ∣ Nat.card T) {A : Subgroup Γ}
-    (hA : IsPGroup p A) : ∃ c : Γ, ∀ x ∈ A, c * x * c⁻¹ ∈ T := by
-  classical
-  have hTΓ : Nat.card T ∣ Nat.card Γ := Subgroup.card_subgroup_dvd_card T
-  have hfac : (Nat.card T).factorization p = (Nat.card Γ).factorization p := by
-    have h1 : (Nat.card T).factorization p ≤ (Nat.card Γ).factorization p :=
-      ((Nat.factorization_le_iff_dvd (Nat.card_pos.ne') (Nat.card_pos.ne')).2 hTΓ) p
-    have h2 : (Nat.card Γ).factorization p ≤ (Nat.card T).factorization p := by
-      have := (Nat.Prime.pow_dvd_iff_le_factorization Fact.out (Nat.card_pos.ne')).1 hT
-      exact this
-    exact le_antisymm h1 h2
-  obtain ⟨P⟩ : Nonempty (Sylow p T) := inferInstance
-  set P' : Subgroup Γ := (P : Subgroup T).map T.subtype with hP'
-  have hP'card : Nat.card P' = p ^ (Nat.card Γ).factorization p := by
-    have h1 : Nat.card P' = Nat.card (P : Subgroup T) :=
-      Nat.card_congr (Subgroup.equivMapOfInjective _ _ T.subtype_injective).symm.toEquiv
-    rw [h1, P.card_eq_multiplicity, hfac]
-  let Q₀ : Sylow p Γ := Sylow.ofCard P' hP'card
-  obtain ⟨Q, hQ⟩ := hA.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq Γ Q₀ Q
-  refine ⟨g⁻¹, fun x hx => ?_⟩
-  have hxQ : x ∈ (Q : Subgroup Γ) := hQ hx
-  rw [← hg, Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem] at hxQ
-  have hQ₀ : ((Q₀ : Subgroup Γ)) = P' := rfl
-  rw [hQ₀] at hxQ
-  obtain ⟨t, -, ht⟩ := hxQ
-  have h2 : g⁻¹ * x * g = (t : Γ) := by
-    have : (MulAut.conj g)⁻¹ • x = g⁻¹ * x * g := by
-      simp [MulAut.smul_def]
-    rw [← this, ← ht]
-    rfl
-  rw [inv_inv, h2]
-  exact t.2
-
 section Embedding
 
 variable {K : Type} [Field K] [Finite K] [CharP K ReeTag.F4.prime] {a : ℕ}

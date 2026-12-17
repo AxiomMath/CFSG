@@ -11,16 +11,6 @@ open CFSG.Quasithin CFSG.Quasithin.G6 CFSG.Open
 
 variable {n : ℕ}
 
-private theorem s1614_ae_sq_eq_one (v : PermMod n) : v * v = 1 := by
-  apply Multiplicative.toAdd.injective
-  funext i
-  show Multiplicative.toAdd v i + Multiplicative.toAdd v i = 0
-  exact CharTwo.add_self_eq_zero _
-
-private theorem s1614_ae_pow_two_eq_one (v : PermMod n) : v ^ 2 = 1 := by
-  rw [pow_two]
-  exact s1614_ae_sq_eq_one v
-
 private theorem s1614_ae_altPair_toAdd_self {i j : Fin n} (hij : i ≠ j) :
     Multiplicative.toAdd (s1614_altPair n i j) i = 1 := by
   simp [s1614_altPair, hij]
@@ -113,8 +103,8 @@ theorem s1614_altKlein_card {a b c : Fin n} (hab : a ≠ b) (hac : a ≠ c) (hbc
   have hx1 : s1614_altPair n a b ≠ 1 := s1614_ae_altPair_ne_one hab
   have hy1 : s1614_altPair n a c ≠ 1 := s1614_ae_altPair_ne_one hac
   have hxy : s1614_altPair n a b ≠ s1614_altPair n a c := s1614_ae_altPair_ne hab hbc
-  have hx2 : (s1614_altPair n a b) ^ 2 = 1 := s1614_ae_pow_two_eq_one _
-  have hy2 : (s1614_altPair n a c) ^ 2 = 1 := s1614_ae_pow_two_eq_one _
+  have hx2 : (s1614_altPair n a b) ^ 2 = 1 := GH74.QTGen4.Leaves.Hyp126Vac.sq_eq_one_permMod _
+  have hy2 : (s1614_altPair n a c) ^ 2 = 1 := GH74.QTGen4.Leaves.Hyp126Vac.sq_eq_one_permMod _
   have hxcard : Nat.card ↥U = 2 := by
     change Nat.card ↥(Subgroup.zpowers (s1614_altPair n a b)) = 2
     rw [Nat.card_zpowers, orderOf_eq_prime (p := 2) hx2 hx1]
@@ -161,7 +151,7 @@ theorem s1614_altKlein_inf_ker (hn : 6 ≤ n) {a b c : Fin n} (_hab : a ≠ b) (
       inv_mem' := by
         intro v hv
         have hv' : Multiplicative.toAdd v d = 0 := hv
-        have hinv : v⁻¹ = v := inv_eq_of_mul_eq_one_right (s1614_ae_sq_eq_one v)
+        have hinv : v⁻¹ = v := inv_eq_of_mul_eq_one_right (CGT.PushingUpLit.CGT6.fx_mul_self v)
         show Multiplicative.toAdd v⁻¹ d = 0
         rw [hinv]
         exact hv' }
@@ -186,7 +176,7 @@ theorem s1614_altKlein_inf_ker (hn : 6 ≤ n) {a b c : Fin n} (_hab : a ≠ b) (
   intro z hz
   obtain ⟨hzK, hzZc⟩ := Subgroup.mem_inf.1 hz
   obtain ⟨hzZ, _⟩ := Subgroup.mem_inf.1 hzZc
-  obtain h | h := s1614_ae_zpow_eq_one_or_self (s1614_ae_pow_two_eq_one (allOnes n)) hzZ
+  obtain h | h := s1614_ae_zpow_eq_one_or_self (GH74.QTGen4.Leaves.Hyp126Vac.sq_eq_one_permMod (allOnes n)) hzZ
   · exact h
   · exfalso
     exact hallOnesS (hKle (h ▸ hzK))

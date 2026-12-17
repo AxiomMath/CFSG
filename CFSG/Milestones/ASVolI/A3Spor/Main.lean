@@ -5,6 +5,7 @@ public import CFSG.Milestones.ASVolI.A3Spor.Spor
 public import CFSG.Milestones.ASVolI.A3Spor.J4
 public import CFSG.Milestones.ASVolI.A3Spor.J1
 public import CFSG.Milestones.ASVolI.A3Spor.Out
+import CFSG.Shared.Walter.J1Props.Aut
 
 public section
 
@@ -74,7 +75,7 @@ theorem burnsideA315s_case4_J1
     (e : ↥L ≃* NativeSporadic.Carrier .J1) : CFSG.Quasithin.A315Case4 L T B := by
   have := h.sqtk.finite
   have := burnsideA315x_normal h
-  have hall := burnsideA315s_allInner_J1 e
+  have hall := Quasithin.H13.exists_eq_conj_of_j1 e
   have hGL : ∀ g : G, g ∈ L := burnsideA315s_mem_of_allInner h hall
   obtain ⟨hBL, hcfg⟩ := burnsideA315x_config_of_hyp h fun α _ => hall α
   have e₂ : NativeSporadic.Carrier .J1 ≃* ↥CFSG.Sporadic.J1.J := CFSG.Sporadic.J1.nativeEquiv

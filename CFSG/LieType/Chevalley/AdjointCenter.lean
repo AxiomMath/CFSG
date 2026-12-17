@@ -93,8 +93,8 @@ theorem eq_one_of_mem_H_of_commute_xOp
     simp [simpleRoot] at this
   have hk₁ := congrArg (fun x : RootModule τ K => x (Sum.inl i)) key
   have hk₂ := congrArg (fun x : RootModule τ K => x (Sum.inr (simpleRoot τ i))) key
-  simp only [e₁, e₂, hVec_eq_single, Finsupp.add_apply, Finsupp.smul_apply, smul_eq_mul,
-    Finsupp.single_apply, reduceCtorEq, ite_false, ite_true, Sum.inr.injEq, hne, mul_zero,
+  simp only [e₁, e₂, hVec_eq_single, add_apply, smul_apply, smul_eq_mul,
+    Finsupp.single_apply, reduceCtorEq, ite_false, ite_true, Sum.inr.injEq, hne.symm, mul_zero,
     mul_one, zero_add, add_zero] at hk₁ hk₂
   linear_combination hk₂ - hk₁
 
@@ -133,3 +133,93 @@ theorem center_adjointGroup_eq_bot :
   · exact hroot α
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.RankThree.PartOne.K128
+open CFSG
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+set_option linter.unusedSectionVars false
+
+public theorem exists_equiv_adjoint_G2 {X : Type} [Group X] {q : ℕ}
+    (h : UntwistedChevalleyModel X .G2 q) :
+    ∃ (K : Type) (_ : Field K) (_ : Finite K), Nat.card K = q ∧
+      Nonempty (X ≃* adjointGroup .G2 K) := by
+  obtain ⟨K, hKf, hKfin, hK, ⟨e⟩⟩ := h
+  have hC : Subgroup.center (adjointGroup .G2 K) = ⊥ := center_adjointGroup_eq_bot
+  exact ⟨K, hKf, hKfin, hK,
+    ⟨e.trans ((QuotientGroup.quotientMulEquivOfEq hC).trans QuotientGroup.quotientBot)⟩⟩
+
+end CFSG.RankThree.PartOne.K128
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.I1434Exc
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+
+public theorem exists_mulEquiv_adjointGroup {X : Type} [Group X] {τ : Tag} {q : ℕ}
+    (h : UntwistedChevalleyModel X τ q) :
+    ∃ (F : Type) (_ : Field F) (_ : Finite F), Nat.card F = q ∧
+      Nonempty (X ≃* ↥(adjointGroup τ F)) := by
+  obtain ⟨F, _, _, hF, ⟨e⟩⟩ := h
+  have hZ : Subgroup.center ↥(adjointGroup τ F) = ⊥ := center_adjointGroup_eq_bot
+  exact ⟨F, inferInstance, inferInstance, hF,
+    ⟨e.trans ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot)⟩⟩
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.I1434Exc
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf
+
+public theorem center_eq_bot_of_lieModel_g2 {X : Type} [Group X] {p f : ℕ}
+    (hm : CFSG.Blueprint.LieModel X .G2 0 p f) : Subgroup.center X = ⊥ := by
+  obtain ⟨-, K, _, _, -, ⟨e⟩⟩ := hm.chevalleyExceptionalModel (by decide)
+  let e' : X ≃* ↥(CFSG.Blueprint.Chevalley.adjointGroup .G2 K) :=
+    e.trans ((QuotientGroup.quotientMulEquivOfEq
+      (CFSG.LieType.Chevalley.center_adjointGroup_eq_bot (τ := .G2) (K := K))).trans
+      QuotientGroup.quotientBot)
+  refine (Subgroup.eq_bot_iff_forall _).mpr fun x hx => ?_
+  have hx' : e' x ∈ Subgroup.center ↥(CFSG.Blueprint.Chevalley.adjointGroup .G2 K) := by
+    rw [Subgroup.mem_center_iff]
+    intro g
+    obtain ⟨y, rfl⟩ := e'.surjective g
+    rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hx y]
+  rw [CFSG.LieType.Chevalley.center_adjointGroup_eq_bot (τ := .G2) (K := K),
+    Subgroup.mem_bot] at hx'
+  exact e'.injective (hx'.trans (map_one e').symm)
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf
+
+namespace CFSG.HardMathSupport.Dickson.Sec6.I923
+open CFSG
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open scoped commutatorElement
+
+public theorem untwisted_adjointGroup
+    {τ : Tag} {k : Type} [Field k] [Finite k] {q : ℕ} (hk : Nat.card k = q) :
+    UntwistedChevalleyModel ↥(adjointGroup τ k) τ q :=
+  ⟨k, inferInstance, inferInstance, hk, ⟨((QuotientGroup.quotientMulEquivOfEq
+    center_adjointGroup_eq_bot).trans QuotientGroup.quotientBot).symm⟩⟩
+
+end CFSG.HardMathSupport.Dickson.Sec6.I923
+
+namespace CFSG.SeitzReduction
+open Subgroup
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+variable {K : Type} [Field K]
+
+public theorem conj_injective_adjointGroup_tail [Finite K] {τ : Tag} :
+    Function.Injective (MulAut.conj : adjointGroup τ K →* MulAut (adjointGroup τ K)) := by
+  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
+  intro c hc
+  rw [← center_adjointGroup_eq_bot (τ := τ) (K := K), Subgroup.mem_center_iff]
+  intro x
+  have h := DFunLike.congr_fun (MonoidHom.mem_ker.mp hc) x
+  rw [MulAut.conj_apply, MulAut.one_apply] at h
+  exact (mul_inv_eq_iff_eq_mul.mp h).symm
+
+end CFSG.SeitzReduction

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch8Sec2HCoc
 public import CFSG.Quasithin.Vol2.Ch8Sec2L8211F
 public import CFSG.Quasithin.Vol2.Ch8Sec2L8212D
 public import CFSG.Quasithin.Vol2.Ch8Sec2L8212E
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -50,7 +51,7 @@ theorem isTypeJ4Core_of_82 {C : Subgroup G} {z : G} (hzC : z ∈ C)
   refine ⟨?_, J4.isExtraspecialPGroup_of_mulEquiv' e.symm hext, ?_, ?_, ?_⟩
   ·
     have h1 : CFSG.IsCharacteristicP 2 ↥C := by
-      have h2 := CFSG.Quasithin.CT.charTwo_iff_internal.mp hchar
+      have h2 := F6.charTwo_iff_centralizer_le.mp hchar
       exact h2
     exact ((CFSG.isCharacteristicP_iff_generalizedFitting_eq_pCore ↥C 2).mp h1).symm
   · rw [Nat.card_congr e.toEquiv, hcard]
@@ -58,7 +59,7 @@ theorem isTypeJ4Core_of_82 {C : Subgroup G} {z : G} (hzC : z ∈ C)
     have h1 : (Subgroup.zpowers (⟨z, hzC⟩ : ↥C)).map C.subtype = Subgroup.zpowers z := by
       rw [MonoidHom.map_zpowers]
       rfl
-    rw [h1, ← hcen, ← J4.center_map_mulEquiv' e, Subgroup.map_map, Subgroup.map_map]
+    rw [h1, ← hcen, ← center_map_mulEquiv e, Subgroup.map_map, Subgroup.map_map]
     congr 1
   · exact ⟨e.trans (Classical.choice hiso)⟩
 
@@ -132,7 +133,7 @@ theorem stmt8_2_12_of
     rintro _ ⟨t, ht, rfl⟩
     have ht' : (t : G) ∈ T := ht.1
     apply Subtype.ext
-    rw [CFSG.QuasithinUnique.Setup.coe_conjAct_apply,
+    rw [F95gens_conjAct_apply,
       Subgroup.mem_centralizer_iff.mp hzT t ht', mul_inv_cancel_right]
   have hSH : autOn (T ⊓ L) V ≤ autOn L V := Subgroup.map_mono fun x hx => hx.2
   have hSV : IsSylowVec82 (autOn L V) z' := ⟨_, hSH, hSc, hSz⟩
@@ -146,7 +147,7 @@ theorem stmt8_2_12_of
   have hAe : IsElemAbelian 2 A := isElemAbelian_of_le_conjSub_82 hV fun x hx => hx.1
   have hUV : U ≤ V := inf_le_left
   have hUT : U ≤ T := hUV.trans hVT
-  have hUp : IsPGroup 2 ↥U := (isPGroup_of_isElemAbelian_two hV).to_le hUV
+  have hUp : IsPGroup 2 ↥U := (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hV).to_le hUV
   have hfixX : fixV (autOn A V) = U.subgroupOf V := fixV_autOn_82 hAN
   have hXc : Nat.card ↥(autOn A V) = 2 ^ mQuot A (A ⊓ Subgroup.centralizer (V : Set G)) :=
     card_autOn_82 hAN hAp
@@ -160,7 +161,7 @@ theorem stmt8_2_12_of
     rw [mem_stabSub]
     intro u
     rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf,
-      CFSG.QuasithinUnique.Setup.coe_conjAct_apply]
+      F95gens_conjAct_apply]
     exact (Subgroup.mem_normalizer_iff.mp (hTU ht') u).symm
   have hLUbar : perfectCore (autOn L V ⊓ stabSub (fixV (autOn A V))) = autOn LU V := by
     rw [hfixX, ← autOn_inf_normalizer_82 hUV, ← autOn_perfectCore_82 (inf_le_left.trans hLN)]
@@ -169,7 +170,7 @@ theorem stmt8_2_12_of
     ((perfectCore_le _).trans inf_le_left).trans hLN
   have hCLp : IsPGroup 2 ↥(L ⊓ Subgroup.centralizer (V : Set G)) := by
     rw [hCLV]
-    exact isPGroup_of_isElemAbelian_two hV
+    exact LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hV
   have hWbar : vz82 (autOn L V) z' = (ch8Vz V L z).subgroupOf V := vz82_eq_82 hzV' hLN hCLp
   have hrkU : 1 ≤ rk ↥U := by
     rcases hrow with ⟨n, hn⟩ | h' | h' | h'

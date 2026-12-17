@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofX10LinDispatch
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherPrimeFormRealization
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -14,24 +15,6 @@ open CFSG.ComponentClassification.CatalogueBHigherLinearAction
 open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
 open CFSG.RankThree.PartOne.KCUnitaryModel (idGram)
 
-theorem congr_conj {J J' : Type} [Group J] [Group J'] (e : J ≃* J') (t : J) :
-    MulAut.congr e (MulAut.conj t) = MulAut.conj (e t) := by
-  ext x
-  simp [MulAut.congr_apply]
-
-theorem conj_mk_eq_innerDiagonalAction {n : ℕ} {K : Type} [Field K]
-    (g : SpecialLinearGroup (Fin n) K) :
-    MulAut.conj ((QuotientGroup.mk' (center (SpecialLinearGroup (Fin n) K)) g :
-        ProjectiveSpecialLinearGroup (Fin n) K)) =
-      innerDiagonalAction n K (SpecialLinearGroup.toGL g) := by
-  ext y
-  obtain ⟨h, rfl⟩ := QuotientGroup.mk'_surjective (center (SpecialLinearGroup (Fin n) K)) y
-  rw [innerDiagonalAction_mk, MulAut.conj_apply, ← map_mul, ← map_inv, ← map_mul]
-  congr 1
-  apply Subtype.ext
-  rw [slConjugation_matrix]
-  simp [Matrix.inv_def, g.2]
-
 theorem psl_inner_component_cases {J : Type} [Group J] {n p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hadm : StatedLieAdmissible .PSL n p f) (hm : Blueprint.LieModel J .PSL n p f) {t : J}
     (ht : orderOf (MulAut.conj t) = 2) {Kc : Subgroup (fixedSubgroup (MulAut.conj t))}
@@ -40,7 +23,7 @@ theorem psl_inner_component_cases {J : Type} [Group J] {n p f : ℕ} (hp : p.Pri
   obtain ⟨g, hg⟩ := QuotientGroup.mk'_surjective (center (SpecialLinearGroup (Fin n) K)) (e t)
   have hγ : MulAut.congr e (MulAut.conj t) =
       innerDiagonalAction n K (SpecialLinearGroup.toGL g) := by
-    rw [← conj_mk_eq_innerDiagonalAction, hg, congr_conj]
+    rw [← OddStandard.HigherRank.LinUnit.lu_conj_mk_eq_innerDiagonalAction, hg, congr_conj']
   have hβ : orderOf (innerDiagonalAction n K (SpecialLinearGroup.toGL g)) = 2 := by
     rw [← hγ]
     exact (orderOf_injective (MulAut.congr e).toMonoidHom (MulAut.congr e).injective _).trans ht
@@ -59,7 +42,7 @@ theorem psu_inner_component_cases {J : Type} [Group J] {n p f : ℕ} (hp2 : p �
       MulAut.conj (s : primeFormP h (idGram K n)) :=
     primeFormConjHom_eq_conj h (idGram K n) s
   have hγ : MulAut.congr ψ (MulAut.conj t) = primeFormConjHom h (idGram K n) A := by
-    rw [hc, congr_conj, hs]
+    rw [hc, congr_conj', hs]
   have hβ : orderOf (primeFormConjHom h (idGram K n) A) = 2 := by
     rw [← hγ]
     exact (orderOf_injective (MulAut.congr ψ).toMonoidHom (MulAut.congr ψ).injective _).trans ht

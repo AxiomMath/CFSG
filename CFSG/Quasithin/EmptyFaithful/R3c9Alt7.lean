@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.R3c9Four
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -61,16 +63,6 @@ theorem exists_noncomm_two_subgroup_alt7 :
   rw [Nat.card_congr d.toEquiv, DihedralGroup.nat_card, Nat.card_zpowers, hρ4]
   norm_num
 
-theorem mem_smul_sylow_iff_conj {H : Type*} [Group H] {p : ℕ} (P : Sylow p H) (g d : H) :
-    d ∈ ((g • P : Sylow p H) : Subgroup H) ↔ g⁻¹ * d * g ∈ (P : Subgroup H) := by
-  rw [Sylow.coe_subgroup_smul, Subgroup.mem_smul_pointwise_iff_exists]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    rw [MulAut.smul_def, MulAut.conj_apply, show g⁻¹ * (g * y * g⁻¹) * g = y by group]
-    exact hy
-  · intro h
-    exact ⟨_, h, by rw [MulAut.smul_def, MulAut.conj_apply]; group⟩
-
 theorem a7_sylow_two_not_comm (P : Sylow 2 (alternatingGroup (Fin 7))) :
     ∃ x ∈ (P : Subgroup (alternatingGroup (Fin 7))), ∃ y ∈ (P : Subgroup (alternatingGroup (Fin 7))),
       x * y ≠ y * x := by
@@ -80,16 +72,12 @@ theorem a7_sylow_two_not_comm (P : Sylow 2 (alternatingGroup (Fin 7))) :
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq (alternatingGroup (Fin 7)) Q P
   have hmem : ∀ z ∈ H, g * z * g⁻¹ ∈ (P : Subgroup (alternatingGroup (Fin 7))) := by
     intro z hz
-    rw [← hg, mem_smul_sylow_iff_conj, show g⁻¹ * (g * z * g⁻¹) * g = z by group]
+    rw [← hg, mem_sylow_smul_iff, show g⁻¹ * (g * z * g⁻¹) * g = z by group]
     exact hQ hz
   refine ⟨_, hmem x hx, _, hmem y hy, fun h => hxy ?_⟩
   calc x * y = g⁻¹ * (g * x * g⁻¹ * (g * y * g⁻¹)) * g := by group
     _ = g⁻¹ * (g * y * g⁻¹ * (g * x * g⁻¹)) * g := by rw [h]
     _ = y * x := by group
-
-theorem card_a7 : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  decide
 
 theorem fourSelfCentTwo_alt7 : FourSelfCentTwo (alternatingGroup (Fin 7)) := by
   classical
@@ -125,7 +113,7 @@ theorem fourSelfCentTwo_alt7 : FourSelfCentTwo (alternatingGroup (Fin 7)) := by
     have := Subgroup.eq_of_le_of_card_ge hVW (by rw [hV4]; exact hle)
     exact hcV (this ▸ hcW)
   have hdvd : Nat.card W ∣ 2520 := by
-    rw [← card_a7]
+    rw [← card_alt7]
     exact Subgroup.card_subgroup_dvd_card W
   have hj3 : j = 3 := by
     rw [hjW] at hgt hdvd
@@ -153,8 +141,8 @@ theorem fourSelfCentTwo_alt7 : FourSelfCentTwo (alternatingGroup (Fin 7)) := by
     rw [← hm, ← hn]
     exact (Commute.zpow_zpow_self c m n).eq
   let P : Sylow 2 (alternatingGroup (Fin 7)) := Sylow.ofCard W (by
-    rw [hW8, card_a7, show (2520 : ℕ) = 2 ^ 3 * 315 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    rw [hW8, card_alt7, show (2520 : ℕ) = 2 ^ 3 * 315 by norm_num,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
     norm_num)

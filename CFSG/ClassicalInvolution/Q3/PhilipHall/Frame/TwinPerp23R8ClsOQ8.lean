@@ -6,6 +6,7 @@ public import Mathlib.Tactic.Group
 
 public import Mathlib.Data.Sym.Sym2.Init
 public import Mathlib.Tactic.NormNum.GCD
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -71,19 +72,6 @@ theorem eq_one_or_eq_of_central (h8 : Nat.card K = 8) (hnc : ∃ x ∈ K, ∃ y 
   let := commGroupOfCyclicCenterQuotient (QuotientGroup.mk' N) (by rw [QuotientGroup.ker_mk']; exact hNle)
   obtain ⟨x, hx, y, hy, hxy⟩ := hnc
   exact hxy (congrArg Subtype.val (mul_comm (⟨x, hx⟩ : ↥K) ⟨y, hy⟩))
-
-theorem iter_conj {a x z : G} (h : a * x * a⁻¹ = x * z) (hz : a * z = z * a) (j : ℕ) :
-    a ^ j * x * (a ^ j)⁻¹ = x * z ^ j := by
-  induction j with
-  | zero => simp
-  | succ j ih =>
-    have hzj : a * z ^ j * a⁻¹ = z ^ j := by
-      rw [mul_inv_eq_iff_eq_mul]
-      exact ((Commute.pow_right (show Commute a z from hz) j).eq)
-    calc a ^ (j + 1) * x * (a ^ (j + 1))⁻¹ = a * (a ^ j * x * (a ^ j)⁻¹) * a⁻¹ := by
-          rw [pow_succ', mul_inv_rev]; group
-      _ = (a * x * a⁻¹) * (a * z ^ j * a⁻¹) := by rw [ih]; group
-      _ = x * z ^ (j + 1) := by rw [h, hzj, pow_succ']; group
 
 theorem commute_of_fix (h8 : Nat.card K = 8) {b : G} (hb : b ∈ K) (h4 : orderOf b = 4) {a : G} {N : ℕ}
     (hN : Odd N) (haN : a ^ N = 1) (haK : ∀ x ∈ K, a * x * a⁻¹ ∈ K) (hab : a * b = b * a) {c : G}

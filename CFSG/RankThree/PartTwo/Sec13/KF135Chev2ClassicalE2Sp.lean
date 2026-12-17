@@ -37,7 +37,6 @@ public import CFSG.Quasithin.Background.B69Core
 public import CFSG.Quasithin.Background.C1GNSolvConnect
 public import CFSG.Quasithin.Background.C1PackS1531Top
 public import CFSG.Quasithin.Background.E2Statements
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F918C6
@@ -90,7 +89,6 @@ public import CFSG.RankThree.PartOne.KF.ClsSUQuot
 public import CFSG.RankThree.PartOne.KF.SU5Model
 public import CFSG.RankThree.PartOne.S11b.OuterPrimeTwoSporadicOpen
 public import CFSG.RankThree.PartOne.S11c.Sec66Sp
-public import CFSG.RankThree.PartTwo.Sec11.Inverter1118Proof
 public import CFSG.RankThree.PartTwo.Sec11.Inverter1118ProofSteps
 public import CFSG.RankThree.PartTwo.Sec11.Item1121Proof
 public import CFSG.RankThree.PartTwo.Sec11.Item119K
@@ -111,10 +109,12 @@ public import CFSG.RankThree.PartTwo.Sec4.RonanEpsCfgForward
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowVTools
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowsS
 public import CFSG.RankThree.S4Free.SuzukiEight
-public import CFSG.Walter.J1Props
 public import Certificates.Certificate14953
 public import Certificates.Certificate8166
 public import Certificates.Kernel.J4Count.Prim
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -228,22 +228,10 @@ theorem vecMulVec_mul_vecMulVec_eq {ι : Type*} [Fintype ι] (a b c d : ι → k
 
 local notation "Jm" => (fromBlocks 0 1 (-1) 0 : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) k)
 
-theorem matrix_neg_eq_char_two {ι ι' : Type*} (M : Matrix ι ι' k) : -M = M := by
-  ext i j
-  rw [Matrix.neg_apply, CharTwo.neg_eq]
-
-theorem matrix_add_self_char_two {ι ι' : Type*} (M : Matrix ι ι' k) : M + M = 0 := by
-  ext i j
-  rw [Matrix.add_apply, CharTwo.add_self_eq_zero, Matrix.zero_apply]
-
-theorem sympJ_transpose : (Jm)ᵀ = (Jm : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) k) := by
-  rw [fromBlocks_transpose, transpose_zero, transpose_one, transpose_neg, transpose_one,
-    matrix_neg_eq_char_two]
-
 theorem sympJ_mul_self : (Jm : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) k) * Jm = 1 := by
   rw [fromBlocks_multiply]
   simp only [Matrix.mul_zero, zero_add, add_zero, Matrix.mul_one, Matrix.mul_neg, neg_zero]
-  rw [matrix_neg_eq_char_two, fromBlocks_one]
+  rw [lag_neg_eq, fromBlocks_one]
 
 omit [CharP k 2] in
 theorem sympJ_alt (v : Fin m ⊕ Fin m → k) : (v ᵥ* Jm) ⬝ᵥ v = 0 := by
@@ -263,7 +251,7 @@ theorem spTransv_transpose_mul (v : Fin m ⊕ Fin m → k) :
     (spTransv v)ᵀ * Jm * spTransv v = Jm := by
   set u := v ᵥ* Jm with hu
   have hJv : Jm *ᵥ v = u := by
-    rw [hu, ← Matrix.vecMul_transpose, sympJ_transpose]
+    rw [hu, ← Matrix.vecMul_transpose, ClassicalGroups.Symplectic.InvolutionInverts.fromBlocks_transpose_eq]
   rw [spTransv, ← hu, transpose_add, transpose_one, transpose_vecMulVec, add_mul, Matrix.one_mul,
     vecMulVec_mul_eq, ← hu, add_mul, mul_add, mul_add, Matrix.mul_one, mul_vecMulVec_eq, hJv,
     Matrix.mul_one, vecMulVec_mul_vecMulVec_eq, hu, sympJ_alt, zero_smul, add_zero, ← hu]
@@ -571,12 +559,12 @@ theorem false_of_kF135Hyp_projSp_two_e2 {n : ℕ} (hn : 1 ≤ n)
       ((rankLE2_projSp_two hp hp2 (natCast_ne_zero_galoisField hp hp2)).of_mulEquiv e.symm)
       (fun Q => CFSG.LocalAnalysis.RankFourTheoremC.isMulCommutative_sylow_of_mulEquiv e
         (isMulCommutative_sylow_projSp_two hn2 hp hp2 hx) Q)
-  obtain ⟨φ, hφP, hφI⟩ := IsConcreteLE.not_le_iff_exists.1 hinn
+  obtain ⟨φ, hφP, hφI⟩ := not_le_iff_exists_mem_notMem.1 hinn
   set K := GaloisField 2 n
   set eT : CFSG.Open.StatedProj (CFSG.Open.StatedSp 2 K) ≃* projSp 2 K :=
     (CFSG.PGLModel.projSpEquivStatedProj 2 K).symm with heT
   set ε : S ≃* CFSG.Open.StatedProj (CFSG.Open.StatedSp 2 K) := e.trans eT.symm with hε
-  have hne := CFSG.RankThree.PartTwo.Sec13.F135Last.two_pow_ne_of_two_le' hn2
+  have hne := two_pow_ne_of_two_le hn2
   have hlie := CFSG.RankThree.PartTwo.Sec4.Census.lieModel_projSp (n := 2) (p := 2) (e := n)
     ⟨Nat.prime_two, by omega, le_refl 2, fun h => hne.1 (Prod.mk.inj h).2⟩
   have hout : OutPChain p (CFSG.Open.StatedProj (CFSG.Open.StatedSp 2 K)) :=

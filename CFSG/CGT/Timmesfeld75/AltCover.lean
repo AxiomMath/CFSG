@@ -4,6 +4,8 @@ public import CFSG.CGT.Timmesfeld75.MultPrime
 public import CFSG.CGT.Timmesfeld75.Sec5Ten
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7Cover
 public import CFSG.LocalAnalysis.ComponentInitial.GroupAlternatingCover
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import Certificates.Kernel.Hat2A7.Facts
 
 public section
 
@@ -11,7 +13,6 @@ namespace CFSG.CGT.Timmesfeld75
 
 open Equiv Equiv.Perm
 open CFSG.ClassicalInvolution.Hat2A7 (not_isPerfect_of_split_over_sylow card_closure_pair_le_eight)
-open CFSG.ClassicalInvolution.QuaternionStructure (natCard_comap_eq)
 
 section Generic
 
@@ -157,7 +158,7 @@ theorem involution_mem_ker_of_double_cover {π : E →* G} (hπ : Function.Surje
     rcases (hker u).1 hu with rfl | rfl
     · left; rfl
     · right; rfl
-  have hPcard : Nat.card P = 2 * 8 := by rw [hP, natCard_comap_eq π hπ D, hkerc, hD8]
+  have hPcard : Nat.card P = 2 * 8 := by rw [hP, natCard_comap_eq_card_ker_mul π hπ D, hkerc, hD8]
   have hCP : C ≤ P := Subgroup.map_le_iff_le_comap.mp hmap.le
   have hzP : z ∈ P := by
     show π z ∈ D
@@ -228,7 +229,7 @@ theorem involution_mem_ker_of_double_cover_seven {E : Type*}
     (hperf : Group.IsPerfect E) : ∀ w : E, w * w = 1 → w = 1 ∨ w = z := by
   obtain ⟨h1, h2, h3, h4⟩ := dihedral_rel
   exact involution_mem_ker_of_double_cover hπ hzne hz2 hcen hker hperf h1 h2 h3 h4
-    odd_index_closure_seven CFSG.ClassicalInvolution.Hat2A7.a7_involution_conj
+    odd_index_closure_seven Certificates.Kernel.Hat2A7.a7_involution_conj
 
 end Seven
 

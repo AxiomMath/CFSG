@@ -6,6 +6,9 @@ public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LieType.Steinberg.Bruhat
 public import CFSG.LieType.Steinberg.CentralExt.Unipotent
+import CFSG.Mathlib.Basic.Finite.Defs
+import CFSG.Mathlib.RingTheory.Ideal.Defs
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -196,7 +199,7 @@ theorem sum_le_pRank_posUnipotentExcept (hext : SteinbergExtras D n H) {p : ℕ}
     (hcomm : ∀ γ ∈ S, ∀ δ ∈ S, γ ≠ δ → CommRoots D γ δ) :
     ∑ γ ∈ S, w γ ≤ Open.pRank p (posUnipotentExcept D i) := by
   classical
-  obtain ⟨L, hnd, hmem, hs⟩ := exists_sorted_list
+  obtain ⟨L, hnd, hmem, hs⟩ := exists_nodup_sorted
     (S := {γ | γ ∈ D.roots ∧ 0 < ht γ ∧ ∀ δ ∈ D.roots, γ ≠ 2 • δ})
     ((RootSystem.ofCartan D.isFiniteType D.divisible).finite_roots.subset fun _ h => h.1) ht
   have hinj : ProdInjectiveFor D.rootGroup L :=
@@ -370,18 +373,6 @@ section Cover
 
 variable {K X : Type*} [Group K] [Finite K] [Group X] [Finite X] {D : UniversalRootDatum K}
   {n : Fin D.rank → K} {H : Fin D.rank → Subgroup K}
-
-omit [Finite K] in
-theorem eq_one_of_mem_center_of_pow_prime_pow {p : ℕ}
-    (hcen : ∀ z ∈ Subgroup.center K, z ^ p = 1 → z = 1) {x : K} {k : ℕ} :
-    x ∈ Subgroup.center K → x ^ p ^ k = 1 → x = 1 := by
-  induction k generalizing x with
-  | zero => intro _ h; simpa using h
-  | succ k ih =>
-    intro hx hk
-    refine hcen x hx (ih (pow_mem hx p) ?_)
-    rw [← pow_mul, ← pow_succ']
-    exact hk
 
 theorem exists_pGroup_weakCore_of_central_cover {p : ℕ} (hp : p.Prime)
     (hct : IsCTGroupDatum (coxeterMatrix D.isFiniteType).toCoxeterSystem

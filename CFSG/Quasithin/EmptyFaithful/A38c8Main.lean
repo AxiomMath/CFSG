@@ -5,22 +5,15 @@ public import CFSG.Quasithin.EmptyFaithful.A38c8Outer
 public import CFSG.Quasithin.Vol2.Ch11SecA11Exists
 public import CFSG.Quasithin.Vol2.Ch11SecA11Bar
 public import CFSG.Quasithin.Vol2.Ch11SecSPGL2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_4
+import CFSG.Shared.Quasithin.EmptyFaithful.S153D25Defs
 
 public section
 
 namespace CFSG.Quasithin.A38c8
 
 open CFSG.Open CFSG.QuasithinUnique CFSG.LieType.BorelTits CFSG.Assembly.LowTwoRank
-
-private theorem le_normalizer_of_conj_mem' {A : Type*} [Group A] {X L : Subgroup A}
-    (h : ∀ x ∈ X, ∀ l ∈ L, x * l * x⁻¹ ∈ L) : X ≤ Subgroup.normalizer (L : Set A) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro l
-  refine ⟨h x hx l, fun hl => ?_⟩
-  have := h x⁻¹ (X.inv_mem hx) _ hl
-  have e : x⁻¹ * (x * l * x⁻¹) * x⁻¹⁻¹ = l := by group
-  rwa [e] at this
 
 @[expose] def L4Rows : Prop :=
   ∀ (Y : Type) [Group Y] [Finite Y] (N T B : Subgroup Y), N.Normal → IsSylowTwoOf T ⊤ → B ≤ N →
@@ -58,9 +51,9 @@ theorem input32ThreeComp_of_rows (h11 : StageLemma14111) (h113 : StageLemma14113
   have hZ₁I₁ : (ZS153 T M V₁ ⊓ V₁ : Subgroup G) ≤
       Subgroup.centralizer ((ZS153 T M V₁ ⊓ V₁ : Subgroup G) : Set G) := fun x hx =>
     Subgroup.mem_centralizer_iff.mpr fun y hy =>
-      B2F.isElemAbelian_comm hh.elemAbelian (hZ₁V hy) (hZ₁V hx)
+      LocalAnalysis.RankThreeTheoremC.parity_comm hh.elemAbelian (hZ₁V hy) (hZ₁V hx)
   have hZ₁2 : IsPGroup 2 ↥(ZS153 T M V₁ ⊓ V₁) :=
-    (B2F.isPGroup_of_isElemAbelian hh.elemAbelian).to_le hZ₁V
+    (G92.isPGroup_two_of_elem hh.elemAbelian).to_le hZ₁V
   have hZ₁N : Subgroup.centralizer ((ZS153 T M V₁ ⊓ V₁ : Subgroup G) : Set G) ≤
       Subgroup.normalizer ((ZS153 T M V₁ ⊓ V₁ : Subgroup G) : Set G) :=
     Subgroup.centralizer_le_normalizer _
@@ -109,7 +102,7 @@ theorem input32ThreeComp_of_rows (h11 : StageLemma14111) (h113 : StageLemma14113
       modO2Image_mem_lFamily hS₁ hLI₁ hB
     have hTB : ((Sgp153 T V₁).subgroupOf I₁).map π ≤
         Subgroup.normalizer (modO2Image I₁ L : Set (↥I₁ ⧸ CFSG.pCore 2 ↥I₁)) := by
-      refine le_normalizer_of_conj_mem' fun ss hss bb hbb => ?_
+      refine le_normalizer_of_forall_conj fun ss hss bb hbb => ?_
       obtain ⟨s', hs', rfl⟩ := hss
       obtain ⟨l', hl', rfl⟩ := hbb
       have hs'' : (s' : G) ∈ Sgp153 T V₁ := hs'
@@ -122,7 +115,7 @@ theorem input32ThreeComp_of_rows (h11 : StageLemma14111) (h113 : StageLemma14113
       obtain ⟨e⟩ := c.c31
       obtain ⟨eA⟩ := SBc5.starL_equiv_alt8 hLI hIL hStarQ e
       have hPSL : IsPSL 4 2 1 ↥(Star153 T I L) :=
-        SBc5.isPSL_two_of_statedSL (by norm_num) (eA.trans SBc5.alt8EquivStatedSL)
+        R3c2.isPSL_two_of_statedSL (by norm_num) (eA.trans SBc5.alt8EquivStatedSL)
       have hker : pCoreOf 2 L ≤ Subgroup.centralizer (UI153 T I : Set G) := fun y hy =>
         (hpre'.1 ▸ hy : y ∈ L ⊓ Subgroup.centralizer (UI153 T I : Set G)).2
       have hLN : L ≤ Subgroup.normalizer (UI153 T I : Set G) :=
@@ -133,7 +126,7 @@ theorem input32ThreeComp_of_rows (h11 : StageLemma14111) (h113 : StageLemma14113
         obtain ⟨l, rfl⟩ := QuotientGroup.mk_surjective q
         rw [S153D.autOnQuot_mk, S153D.autOnHom_eq_one_iff] at hq
         have hmem : (l : G) ∈ pCoreOf 2 L := hpre'.1 ▸ ⟨l.2, hq⟩
-        exact (QuotientGroup.eq_one_iff l).2 ((S153D.mem_pCore_iff l).2 hmem)
+        exact (QuotientGroup.eq_one_iff l).2 ((szN4_mem_pCore_iff l).2 hmem)
       let eM : ModO2 L ≃* ↥(Star153 T I L) :=
         MulEquiv.ofBijective (S153D.autOnQuot hLN hker) ⟨hinj, S153D.autOnQuot_surjective hLN hker⟩
       obtain ⟨e₂⟩ := Vol2.Ch11.SecA.modO2Image_quotEquiv hLI₁

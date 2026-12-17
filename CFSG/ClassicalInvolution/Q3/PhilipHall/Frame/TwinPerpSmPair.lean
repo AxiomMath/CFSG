@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpSmBase
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -87,7 +88,7 @@ theorem exists_twinPair_of_u1 (h : PerpHypS n Y R S t) {u₁ : Y} (hu₁K : u₁
     (hu₁T : u₁ ∈ genFittingFStar Y) (hu₁4 : orderOf u₁ = 4) :
     TwinPair ↥(genFittingFStar Y) := by
   have hsimple := h.core.simple
-  have hTn : (genFittingFStar Y).Normal := genFittingFStar_normal Y
+  have hTn : (genFittingFStar Y).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal Y
   have hΩ : HypOmegaGen (CoreAssembly.conjClass (tightCore R)) := h.core.hyp
   have hz : IsUniqueInvolution (tightCore R) t := uniqueInv_core h
   obtain ⟨g, hgc, hne, ⟨hK'Ω⟩, hz'⟩ := exists_twin h
@@ -176,9 +177,9 @@ theorem false_of_outTwoCyclic_of_noTwinPair (h : PerpHypS n Y R S t)
     (hO : Nobq.OutTwoCyclic ↥(genFittingFStar Y))
     (hno : ¬ TwinPair ↥(genFittingFStar Y)) : False := by
   have := h.core.simple
-  have hTn : (genFittingFStar Y).Normal := genFittingFStar_normal Y
+  have hTn : (genFittingFStar Y).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal Y
   have hC : Subgroup.centralizer ((genFittingFStar Y : Subgroup Y) : Set Y) = ⊥ :=
-    Nobq.centralizer_genFittingFStar_eq_bot h.core.nonab
+    centralizer_genFittingFStar_eq_bot h.core.nonab
   obtain ⟨-, s, hsK, hsT, hs4⟩ := exists_u1_of_outTwoCyclic h hC hO
   exact hno (exists_twinPair_of_u1 h hsK hsT hs4)
 

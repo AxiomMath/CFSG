@@ -21,32 +21,18 @@ namespace A8
 
 open Equiv CFSG.QuasithinUnique.Unc25G2.Tbl
 
-theorem a8_facts :
-    List.range 8 ∈ P0tabs ∧
-    (∀ a ∈ P0tabs, ∀ b ∈ P0tabs, mulT a b ∈ P0tabs) ∧
-    (∀ a ∈ P0tabs, invT 8 a ∈ P0tabs) ∧
-    (∀ σ ∈ P0perm, Perm.sign σ = 1) ∧
-    P0perm.toFinset.card = 64 ∧
-    (∀ x ∈ allTabs, (∀ v ∈ V0, mulT x v = mulT v x) → x ∈ V0) ∧
-    (∀ x ∈ allTabs, x ≠ List.range 8 → (∀ p ∈ P0tabs, mulT x p = mulT p x) → x = tbl t0) ∧
-    ((∀ v ∈ V0, mulT (mulT (tbl g0) v) (invT 8 (tbl g0)) ∈ V0) ∧
-      (∀ v ∈ V0, mulT (mulT (invT 8 (tbl g0)) v) (tbl g0) ∈ V0) ∧
-      mulT (tbl g0) (tbl t0) ≠ mulT (tbl t0) (tbl g0)) ∧
-    Perm.sign g0 = 1 :=
-  Certificates.certificate4046
-
-theorem P0_even : ∀ σ ∈ P0perm, Perm.sign σ = 1 := a8_facts.2.2.2.1
-theorem P0_card : P0perm.toFinset.card = 64 := a8_facts.2.2.2.2.1
+theorem P0_even : ∀ σ ∈ P0perm, Perm.sign σ = 1 := Certificates.certificate4046.2.2.2.1
+theorem P0_card : P0perm.toFinset.card = 64 := Certificates.certificate4046.2.2.2.2.1
 theorem V0_selfCentralizing : ∀ x ∈ allTabs, (∀ v ∈ V0, mulT x v = mulT v x) → x ∈ V0 :=
-  a8_facts.2.2.2.2.2.1
+  Certificates.certificate4046.2.2.2.2.2.1
 theorem centralizer_P0 : ∀ x ∈ allTabs, x ≠ List.range 8 → (∀ p ∈ P0tabs, mulT x p = mulT p x) →
-    x = tbl t0 := a8_facts.2.2.2.2.2.2.1
+    x = tbl t0 := Certificates.certificate4046.2.2.2.2.2.2.1
 theorem g0_witness : (∀ v ∈ V0, mulT (mulT (tbl g0) v) (invT 8 (tbl g0)) ∈ V0) ∧
     (∀ v ∈ V0, mulT (mulT (invT 8 (tbl g0)) v) (tbl g0) ∈ V0) ∧
-    mulT (tbl g0) (tbl t0) ≠ mulT (tbl t0) (tbl g0) := a8_facts.2.2.2.2.2.2.2.1
-theorem g0_even : Perm.sign g0 = 1 := a8_facts.2.2.2.2.2.2.2.2
+    mulT (tbl g0) (tbl t0) ≠ mulT (tbl t0) (tbl g0) := Certificates.certificate4046.2.2.2.2.2.2.2.1
+theorem g0_even : Perm.sign g0 = 1 := Certificates.certificate4046.2.2.2.2.2.2.2.2
 
-@[expose] def P0 : TabGroup 8 := ⟨P0perm, a8_facts.1, a8_facts.2.1, a8_facts.2.2.1⟩
+@[expose] def P0 : TabGroup 8 := ⟨P0perm, Certificates.certificate4046.1, Certificates.certificate4046.2.1, Certificates.certificate4046.2.2.1⟩
 
 abbrev A := alternatingGroup (Fin 8)
 

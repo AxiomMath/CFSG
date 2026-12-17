@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.FixedComponentCorrespondence
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -11,12 +12,6 @@ open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 open scoped commutatorElement
 
 variable {M : Type*} [Group M] {ι : Type*} [Fintype ι] [DecidableEq ι]
-
-theorem commute_of_commutator_eq_bot {H K : Subgroup M} (h : ⁅H, K⁆ = ⊥) {x y : M} (hx : x ∈ H)
-    (hy : y ∈ K) : x * y = y * x := by
-  have := Subgroup.commutator_mem_commutator hx hy
-  rw [h, mem_bot, commutatorElement_eq_one_iff_mul_comm] at this
-  exact this
 
 omit [Fintype ι] [DecidableEq ι] in
 theorem coordMul_comm {A : ι → Subgroup M} (hc : ∀ i j, i ≠ j → ⁅A i, A j⁆ = ⊥) :
@@ -105,7 +100,7 @@ theorem coordAut_coordAut (ha : ∀ x, a (a x) = x) (x : ∀ i, A i) :
 omit [Fintype ι] [DecidableEq ι] in
 theorem mem_fixed_coordAut {x : ∀ i, A i} :
     x ∈ fixedSubgroup (coordAut a A hA) ↔ ∀ i, ((x i : A i) : M) ∈ fixedSubgroup a := by
-  rw [mem_fixedSubgroup_iff]
+  rw [CatFC.nfdc_mem_fixedSubgroup]
   constructor
   · intro hx i
     exact congrArg Subtype.val (congrFun hx i)
@@ -192,10 +187,10 @@ theorem factorwise_involution_central_product_fixed_layer [Finite M] (A : ι →
     constructor
     · intro hR
       have hRB : R ≤ B := by
-        calc R = ⁅R, R⁆ := (commutator_self_of_isQuasisimple hR.2.2).symm
+        calc R = ⁅R, R⁆ := (StandardType.commutator_self_eq_of_isQuasisimple hR.2.2).symm
           _ ≤ ⁅X, X⁆ := commutator_mono hR.1 hR.1
           _ ≤ B := hXB
-      have hRBc : CFSG.Assembly.IsComponentOf R B := isComponentOf_of_le hR hRB hBX
+      have hRBc : CFSG.Assembly.IsComponentOf R B := Assembly.IsComponentOf.of_le_of_le hR hRB hBX
       have hRn := (isComponentOf_iff_isComponent_subgroupOf hRB).1 hRBc
       by_contra hnone
       push Not at hnone
@@ -207,7 +202,7 @@ theorem factorwise_involution_central_product_fixed_layer [Finite M] (A : ι →
             intro x hx
             have := h (show (⟨x, hRB hx⟩ : B) ∈ R.subgroupOf B from hx)
             exact this
-          exact hnone i (isComponentOf_of_le hR hRi inf_le_right)
+          exact hnone i (Assembly.IsComponentOf.of_le_of_le hR hRi inf_le_right)
         · have h' := congrArg (Subgroup.map B.subtype) h
           rwa [Subgroup.map_commutator, Subgroup.subgroupOf_map_subtype,
             Subgroup.subgroupOf_map_subtype, inf_eq_left.2 hRB, inf_eq_left.2 (hBiB i),
@@ -223,7 +218,7 @@ theorem factorwise_involution_central_product_fixed_layer [Finite M] (A : ι →
       exact (mem_centralizer_iff.1 (hxB (hRB hy)) x rfl).symm
     · rintro ⟨i, hR⟩
       refine ⟨hR.1.trans ((hBiB i).trans hBX), ?_, hR.2.2⟩
-      exact assembly_isSubnormal_trans hR.2.1 (CFSG.Assembly.IsSubnormal.step (hBiB i) (hBin i)
+      exact Assembly.IsSubnormal.trans hR.2.1 (CFSG.Assembly.IsSubnormal.step (hBiB i) (hBin i)
         (CFSG.Assembly.IsSubnormal.step hBX hBn (CFSG.Assembly.IsSubnormal.refl _)))
   have hdisj : Pairwise fun i j => Disjoint {Q : Subgroup M | CFSG.Assembly.IsComponentOf Q (Bi i)}
       {Q | CFSG.Assembly.IsComponentOf Q (Bi j)} := by

@@ -3,18 +3,15 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.SeitzQ2OddSplit
 public import CFSG.CharacterTheory.Semidihedral.DihedralQuaternion
 public import CFSG.GroupTheory.LocalCores.Fitting
-public import CFSG.LieType.Steinberg.Classical.SpinFrame
 public import CFSG.LieType.Steinberg.Exceptional.E6E7
 public import CFSG.LieType.Steinberg.Families
-public import CFSG.LieType.Steinberg.G2
-public import CFSG.LieType.Universal.Spin.Generation
-public import CFSG.LieType.Universal.Spin.OddCT
-public import CFSG.LieType.Universal.Spin.PlusCT
-public import CFSG.LieType.Universal.Spin.Structure
-public import CFSG.LieType.Universal.SpinOmega
-public import CFSG.LieType.Universal.Unitary
 public import CFSG.Open.QuasithinDefs
 public import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
+public import CFSG.LieType.Steinberg.G2.Perfect
+public import CFSG.LieType.Universal.Spin.Structure.Entries
+public import CFSG.LieType.Universal.Spin.Structure.Levels
+public import CFSG.LieType.Universal.Spin.Structure.Spinor
+public import CFSG.LieType.Universal.Unitary.Clause0
 
 public section
 
@@ -47,25 +44,6 @@ theorem rck_comm_mul {P : Type*} [Group P] (x y z : P) (hz : ⁅x, z⁆ ∈ cent
   have h2 : ⁅x, y * z⁆ = ⁅x, y⁆ * (y * ⁅x, z⁆ * y⁻¹) := by
     simp only [commutatorElement_def]; group
   rw [h2, h]; group
-
-theorem rck_ker_comp_le_center {P Q Y : Type*} [Group P] [Group Q] [Group Y] [Group.IsPerfect P]
-    (f : P →* Q) (g : Q →* Y) (hf : f.ker ≤ center P) (hg : g.ker ≤ center Q) :
-    (g.comp f).ker ≤ center P := by
-  intro x hx
-  have hfx : f x ∈ center Q := hg hx
-  have hcomm : ∀ y : P, ⁅x, y⁆ ∈ center P := fun y => by
-    apply hf
-    rw [MonoidHom.mem_ker, map_commutatorElement]
-    have h := Subgroup.mem_center_iff.mp hfx (f y)
-    simp only [commutatorElement_def]
-    rw [mul_inv_eq_one, mul_inv_eq_iff_eq_mul]
-    exact h.symm
-  have hmul : ∀ y z : P, ⁅x, y * z⁆ = ⁅x, y⁆ * ⁅x, z⁆ := fun y z => rck_comm_mul x y z (hcomm z)
-  refine Subgroup.mem_center_iff.mpr fun y => ?_
-  have h1 := rck_eq_one_of_perfect_of_central (fun y => ⁅x, y⁆) hcomm hmul y
-  simp only [commutatorElement_def] at h1
-  rw [mul_inv_eq_one, mul_inv_eq_iff_eq_mul] at h1
-  exact h1.symm
 
 theorem rck_conj_commutes_of_central {X : Type*} [Group X] (K : Subgroup X) [Group.IsPerfect ↥K]
     (d : X) (hd : d ∈ Subgroup.normalizer (K : Set X))

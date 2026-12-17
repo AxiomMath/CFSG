@@ -60,7 +60,7 @@ theorem scan16956 :
   have hs : ∀ (y : Nat) (k : Nat → Bool), CFSG.KC.M1F2.strictB y k = k y := fun y k => by
     cases y <;> rfl
   rw [e, hs] at h
-  rw [ht, CFSG.KC.Co1ThirteenGlue.orB_eq, CFSG.KC.Co1ThirteenGlue.notB_eq] at h
+  rw [ht, CFSG.KC.HeAutK.oB_eq, CFSG.KC.O8.PA.ctNotB_eq] at h
   exact (CFSG.KC.Co1ThirteenGlue.memL_iff w Q16956).1 h
 
 theorem rep_M0_16956 :

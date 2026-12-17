@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneSuzukiRTwoSetup
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneGMS28Elem
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneSuzukiRTwoBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Data.Set.Card
 
 public section
 
@@ -48,7 +50,7 @@ theorem sq_mem_szA (h34 : NoStronglyClosedAbelianTwo G) {r : G} (hr : r ∈ R) :
     r ^ 2 ∈ szA₁ T₁ ⊔ zpowers t := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hTsq : ∀ z ∈ T₁ ⊔ zpowers t, z ^ 2 ∈ szA₁ T₁ ⊔ zpowers t := fun z hz =>
-    mem_sup_left (h.sq_mem_szA₁_of_mem_T hz)
+    Subgroup.mem_sup_left (h.sq_mem_szA₁_of_mem_T hz)
   by_cases hA : ∃ r₀ ∈ R, r₀ ∉ T₁ ⊔ zpowers t ∧ r₀ ^ 2 ∈ szA₁ T₁ ⊔ zpowers t
   · obtain ⟨r₀, hr₀, hr₀T, hr₀A⟩ := hA
     by_cases hrT : r ∈ T₁ ⊔ zpowers t
@@ -87,7 +89,7 @@ theorem sq_mem_szA (h34 : NoStronglyClosedAbelianTwo G) {r : G} (hr : r ∈ R) :
     have hRG : IsSylowOf 2 R ⊤ := by
       by_contra hnot
       obtain ⟨S, hRS, z, hzS, hzN, hzR⟩ :=
-        GMS28.exists_mem_normalizer_of_not_isSylowOf h.isPGroup hnot
+        ComponentClassification.GMS78.exists_mem_normalizer_of_not_isSylowOf h.isPGroup hnot
       have hP : IsPGroup 2 (R ⊔ zpowers z : Subgroup G) :=
         S.isPGroup.to_le (sup_le hRS (zpowers_le.mpr hzS))
       exact hzR (h.mem_of_isPGroup z (hNR hzN) hP)
@@ -96,7 +98,7 @@ theorem sq_mem_szA (h34 : NoStronglyClosedAbelianTwo G) {r : G} (hr : r ∈ R) :
     let S : Sylow 2 G := hR2.toSylow hRidx
     have hSc : (S : Subgroup G) = R := IsPGroup.toSylow_coe hR2 hRidx
     have hA1 : szA₁ T₁ ⊔ zpowers t ≠ ⊥ := fun hb => h.t_ne_one (by
-      have ht := mem_sup_right (S := szA₁ T₁) (mem_zpowers t)
+      have ht := Subgroup.mem_sup_right (S := szA₁ T₁) (mem_zpowers t)
       rw [hb, mem_bot] at ht
       exact ht)
     refine h34 S (szA₁ T₁ ⊔ zpowers t) (hSc ▸ h.szA_le_R) h.isMulCommutative_szA hA1
@@ -127,11 +129,11 @@ theorem comm_mem_szA₁_of_mem_T₁ (h34 : NoStronglyClosedAbelianTwo G) {y : G}
     exact h.coords.comm_mem_szA₁ h.one_le h.card hy hy'
   set b := x⁻¹ * y * x * y⁻¹ with hb
   have hbA : b ∈ szA₁ T₁ ⊔ zpowers t := by
-    have := h.conj_mul_inv_mem_szA (inv_mem hx) (mem_sup_left hy)
+    have := h.conj_mul_inv_mem_szA (inv_mem hx) (Subgroup.mem_sup_left hy)
     simpa [hb] using this
   have hx2 := h.sq_mem_szA h34 hx
   have hyx2 : y * x ^ 2 * y⁻¹ = x ^ 2 := by
-    rw [h.commute_of_mem_szA hx2 (mem_sup_left hy)]
+    rw [h.commute_of_mem_szA hx2 (Subgroup.mem_sup_left hy)]
     group
   have hb2 : b * b = 1 := by rw [← sq]; exact h.sq_eq_one_of_mem_szA hbA
   have hxb : x * b = b * x := by
@@ -173,7 +175,7 @@ theorem conj_mul_inv_mem_szA₁ (h34 : NoStronglyClosedAbelianTwo G) {x : G} (hx
     rw [e]
     exact inv_mem (h.comm_mem_szA₁_of_mem_T₁ h34 hy hx)
   have h2 : x * s * x⁻¹ * s⁻¹ ∈ szA₁ T₁ := by
-    rcases mem_zpowers_involution_eq_one_or_eq h.t_sq hs with rfl | rfl
+    rcases mem_zpowers_of_sq h.t_sq hs with rfl | rfl
     · rw [show x * 1 * x⁻¹ * 1⁻¹ = 1 by group]
       exact one_mem _
     · exact h.rho_mem x hx
@@ -233,10 +235,10 @@ theorem sq_mem_szA₁ (h34 : NoStronglyClosedAbelianTwo G) {x : G} (hx : x ∈ R
     exact ⟨y, hy, by rw [hye]; group⟩
   obtain ⟨b₁, hb₁, hb₁S⟩ := exists_mem_not_mem_of_ncard_lt (H := szA₁ T₁)
     (S := ({1, b₀, 1, 1} : Set G)) (Set.toFinite _)
-    ((ncard_insert_four_le _ _ _ _).trans_lt hq)
+    ((ncard_four_le _ _ _ _).trans_lt hq)
   obtain ⟨b₂, hb₂, hb₂S⟩ := exists_mem_not_mem_of_ncard_lt (H := szA₁ T₁)
     (S := ({1, b₀, b₁, b₀ * b₁} : Set G)) (Set.toFinite _)
-    ((ncard_insert_four_le _ _ _ _).trans_lt hq)
+    ((ncard_four_le _ _ _ _).trans_lt hq)
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff, not_or] at hb₁S hb₂S
   obtain ⟨y₁, hy₁, hρ₁⟩ := hρ b₁ hb₁
   obtain ⟨y₂, hy₂, hρ₂⟩ := hρ b₂ hb₂

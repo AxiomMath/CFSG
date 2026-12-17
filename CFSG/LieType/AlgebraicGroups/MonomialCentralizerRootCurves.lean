@@ -4,6 +4,7 @@ public import CFSG.LieType.AlgebraicGroups.IdentityComponentLang
 import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneClassD4
 import CFSG.LieType.SeitzGeneration.ExcHighThree.RootDegreeInj
 import CFSG.LieType.Chevalley.SimplyLacedFieldTwoCoverRoots
+import CFSG.LieType.Chevalley.EvenOddCentralizerRadicalRoots
 
 public noncomputable section
 
@@ -294,13 +295,13 @@ theorem exists_additive_curve_of_good_root (hτ : τ = .D4 ∨ τ = .E6 ∨ τ =
         have hφα : 0 < φ α := by
           change 0 < CFSG.LieType.Steinberg.Adjoint.iform α (α + β)
           rw [CFSG.LieType.Steinberg.Adjoint.iform_add_right,
-            CFSG.SeitzReduction.classD4_iform_self hτ hα]
+            HardMathSupport.Dickson.Sec6.I1431.excOth_iform_self hτ hα]
           linarith
         have hφβ : 0 < φ β := by
           change 0 < CFSG.LieType.Steinberg.Adjoint.iform β (α + β)
           rw [CFSG.LieType.Steinberg.Adjoint.iform_add_right,
             CFSG.LieType.Steinberg.Adjoint.iform_comm β α,
-            CFSG.SeitzReduction.classD4_iform_self hτ hβroot]
+            HardMathSupport.Dickson.Sec6.I1431.excOth_iform_self hτ hβroot]
           linarith
         have hnt : pinnedX τ k α 1 * pinnedX τ k β (μ : k) ≠ 1 := by
           intro h1
@@ -362,12 +363,12 @@ theorem exists_additive_curve_of_good_root (hτ : τ = .D4 ∨ τ = .E6 ∨ τ =
         (CFSG.SeitzReduction.classD4_isRoot_add hτ hα hβroot hm).1
       have hformαγ : CFSG.LieType.Steinberg.Adjoint.iform α (α + β) = 1 := by
         rw [CFSG.LieType.Steinberg.Adjoint.iform_add_right,
-          CFSG.SeitzReduction.classD4_iform_self hτ hα, hm]
+          HardMathSupport.Dickson.Sec6.I1431.excOth_iform_self hτ hα, hm]
         norm_num
       have hformβγ : CFSG.LieType.Steinberg.Adjoint.iform β (α + β) = 1 := by
         rw [CFSG.LieType.Steinberg.Adjoint.iform_add_right,
           CFSG.LieType.Steinberg.Adjoint.iform_comm β α,
-          CFSG.SeitzReduction.classD4_iform_self hτ hβroot, hm]
+          HardMathSupport.Dickson.Sec6.I1431.excOth_iform_self hτ hβroot, hm]
         norm_num
       have hαγ : α ≠ α + β := by
         intro h
@@ -639,7 +640,7 @@ theorem exists_additive_curve_of_good_root (hτ : τ = .D4 ∨ τ = .E6 ∨ τ =
           norm_num
         have hφγ : 0 < φ (α + β) := by
           change 0 < CFSG.LieType.Steinberg.Adjoint.iform (α + β) (α + β)
-          rw [CFSG.SeitzReduction.classD4_iform_self hτ hγroot]
+          rw [HardMathSupport.Dickson.Sec6.I1431.excOth_iform_self hτ hγroot]
           norm_num
         let c : (Fin τ.rank → ℤ) → k := fun x =>
           if x = α then 1 else if x = β then (μ : k) else

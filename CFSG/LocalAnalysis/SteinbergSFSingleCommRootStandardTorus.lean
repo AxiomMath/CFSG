@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.SteinbergSFSingleCommNextTwoCoresComplement
 public import CFSG.LocalAnalysis.ComponentInitial.CoprimeCommutatorFactorization
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -57,32 +60,6 @@ theorem conj_mem_inf_centralizer {M J : Subgroup G} {g : G} (hgM : g ∈ normali
   ⟨(mem_normalizer_iff.mp hgM x).mp hx.1, mem_centralizer_iff.mpr fun b hb =>
     (((hgJ b hb).mul_right (mem_centralizer_iff.mp hx.2 b hb)).mul_right
       (hgJ b hb).inv_right).eq⟩
-
-theorem exists_quotient_equiv_of_hom {V W U : Subgroup G} (f : G → G) (hf : ∀ x ∈ V, f x ∈ U)
-    (hmul : ∀ x ∈ V, ∀ y ∈ V, f (x * y) = f x * f y) (hker : ∀ x ∈ V, f x = 1 ↔ x ∈ W)
-    (hsurj : ∀ u ∈ U, ∃ x ∈ V, f x = u) :
-    ∃ _ : (W.subgroupOf V).Normal, ∃ e : (↥V ⧸ W.subgroupOf V) ≃* ↥U,
-      ∀ x : V, (e (x : ↥V ⧸ W.subgroupOf V) : G) = f x := by
-  have h1 : f 1 = 1 := by
-    have h := hmul 1 (one_mem V) 1 (one_mem V)
-    rw [mul_one] at h
-    exact mul_eq_left.mp h.symm
-  let θ : V →* U :=
-    { toFun := fun x => ⟨f x, hf x x.2⟩
-      map_one' := Subtype.ext h1
-      map_mul' := fun x y => Subtype.ext (hmul x x.2 y y.2) }
-  have hkerEq : W.subgroupOf V = θ.ker := by
-    ext x
-    rw [mem_subgroupOf, MonoidHom.mem_ker]
-    change (x : G) ∈ W ↔ (⟨f x, hf x x.2⟩ : U) = 1
-    rw [← Subtype.coe_inj]
-    exact (hker x x.2).symm
-  have hθs : Function.Surjective θ := fun u => by
-    obtain ⟨x, hx, hxu⟩ := hsurj u u.2
-    exact ⟨⟨x, hx⟩, Subtype.ext hxu⟩
-  have hN : (W.subgroupOf V).Normal := hkerEq ▸ θ.normal_ker
-  exact ⟨hN, (QuotientGroup.quotientMulEquivOfEq hkerEq).trans
-    (QuotientGroup.quotientKerEquivOfSurjective θ hθs), fun x => rfl⟩
 
 end General
 
@@ -160,7 +137,7 @@ theorem F_eq_W_sup_W (h : FCHyp L K n φ t) (i : Axis) : 𝐅 = 𝐖[i] ⊔ 𝐖
     refine le_antisymm (fun f hf => ?_) (sup_le (W_le_F _) (W_le_F _))
     rw [← SetLike.mem_coe, ← W_mul_W h] at hf
     obtain ⟨a, ha, b, hb, rfl⟩ := hf
-    exact mul_mem (mem_sup_left ha) (mem_sup_right hb)
+    exact mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right hb)
   cases i
   · exact h1
   · exact h1.trans (sup_comm _ _)
@@ -191,10 +168,10 @@ theorem eq_one_of_mem_W_of_fix (h : FCHyp L K n φ t) {j₀ : G} (hj₀ : GoodTo
     {w : G} (hw : w ∈ 𝐖[k]) (hfix : j₀⁻¹ * w * j₀ = w) : w = 1 := by
   have hκU : t⁻¹ * (w⁻¹ * t * w) ∈ 𝐔[k] := kappa_mem_U h k (mem_inf.mp (W_le_Fi h k hw)).2
   have hκ1 : t⁻¹ * (w⁻¹ * t * w) = 1 := by
-    refine hj₀.fpf _ (pull_mono φ (rootU_le_center k) hκU) ?_
+    refine hj₀.fpf _ (pull_mono φ (OneAxisRadical.rootU_le_center k) hκU) ?_
     rw [← kappa_conj_torus h hj₀.mem, hfix]
   have hwU : w ∈ 𝐔[k] := (W_inf_C h k).le ⟨hw, kappa_eq_one_iff.mp hκ1⟩
-  exact hj₀.fpf _ (pull_mono φ (rootU_le_center k) hwU) hfix
+  exact hj₀.fpf _ (pull_mono φ (OneAxisRadical.rootU_le_center k) hwU) hfix
 
 theorem eq_one_of_mem_F_of_fix (h : FCHyp L K n φ t) {j₀ : G} (hj₀ : GoodTorus φ j₀) {f : G}
     (hf : f ∈ 𝐅) (hfix : j₀⁻¹ * f * j₀ = f) : f = 1 := by
@@ -232,7 +209,7 @@ theorem eq_one_of_mem_M_of_fix (h : FCHyp L K n φ t) (i : Axis)
   have hxP : x ∈ 𝐏₁[i] := (mem_inf.mp (M_le_P₀ h i hx)).1
   have hκU := sq_kappa_mem_U h i hne hbot hxP
   have hκ1 : (t⁻¹ * (x⁻¹ * t * x)) * (t⁻¹ * (x⁻¹ * t * x)) = 1 := by
-    refine hj₀.fpf _ (pull_mono φ (rootU_le_center i) hκU) ?_
+    refine hj₀.fpf _ (pull_mono φ (OneAxisRadical.rootU_le_center i) hκU) ?_
     have := sq_kappa_conj_torus h (inv_mem hj₀.mem) x
     rw [inv_inv, hfix] at this
     exact this.symm
@@ -300,7 +277,7 @@ theorem exists_V_mul_W (h : FCHyp L K n φ t) (i : Axis) (hne : ⁅𝐀[i], 𝐅
   have hfW : a⁻¹ * f * a ∈ 𝐖[i] ⊔ 𝐖[i.swap] := by
     rw [← F_eq_W_sup_W h i]
     exact hf'
-  obtain ⟨w₁, hw₁, w₂, hw₂, hw⟩ := (mem_sup_of_commute fun x hx y hy =>
+  obtain ⟨w₁, hw₁, w₂, hw₂, hw⟩ := (mem_sup_iff_of_comm fun x hx y hy =>
     F_comm h (W_le_F _ hx) (W_le_F _ hy)).mp hfW
   refine ⟨a * w₁, mul_mem ha (W_le_V h i hne hbot i hw₁), w₂, hw₂, ?_⟩
   rw [mul_assoc, hw]
@@ -317,7 +294,7 @@ theorem W_swap_le_closure (h : FCHyp L K n φ t) (i : Axis) :
     𝐖[i.swap] ≤ closure {y : G | ∃ q ∈ 𝐖[i.swap], ∃ b ∈ 𝐉[i], y = q⁻¹ * (b * q * b⁻¹)} := by
   intro w hw
   have hJW : 𝐉[i] ≤ normalizer (𝐖[i.swap] : Set G) := fun b hb =>
-    mem_normalizer_of_conj_le fun _ hx => by
+    mem_normalizer_of_forall fun _ hx => by
       have hc : _ ∈ 𝐖[i.swap] := conj_torus_mem_W h i.swap (inv_mem (axisTorus_le_J0 i hb)) hx
       simpa using hc
   obtain ⟨d, hd, c, hc, rfl⟩ := exists_mul_of_coprime Nat.prime_two hJW (isPGroup_W h i.swap)
@@ -333,7 +310,7 @@ theorem inv_mul_conj_mem_W_swap (h : FCHyp L K n φ t) (i : Axis) {f : G} (hf : 
   have hfW : f ∈ 𝐖[i] ⊔ 𝐖[i.swap] := by
     rw [← F_eq_W_sup_W h i]
     exact hf
-  obtain ⟨w₁, hw₁, w₂, hw₂, rfl⟩ := (mem_sup_of_commute fun x hx y hy =>
+  obtain ⟨w₁, hw₁, w₂, hw₂, rfl⟩ := (mem_sup_iff_of_comm fun x hx y hy =>
     F_comm h (W_le_F _ hx) (W_le_F _ hy)).mp hfW
   have hc : b * w₁ = w₁ * b := mem_centralizer_iff.mp (mem_inf.mp hw₁).2 b hb
   have hb' : b * w₂ * b⁻¹ ∈ 𝐖[i.swap] := by
@@ -382,7 +359,7 @@ theorem V_le_closure (h : FCHyp L K n φ t) (i : Axis) (hne : ⁅𝐀[i], 𝐅 �
     𝐕[i, i] ≤ closure {y : G | ∃ q ∈ 𝐕[i, i], ∃ c ∈ 𝐉[i.swap], y = q⁻¹ * (c * q * c⁻¹)} := by
   intro a ha
   have hJV : 𝐉[i.swap] ≤ normalizer (𝐕[i, i] : Set G) := fun c hc =>
-    mem_normalizer_of_conj_le fun _ hx => conj_mem_inf_centralizer
+    mem_normalizer_of_forall fun _ hx => conj_mem_inf_centralizer
       (J_le_normalizer_M h i hne hbot (axisTorus_le_J0 _ hc))
       (fun b hb => torus_comm (axisTorus_le_J0 _ hb) (axisTorus_le_J0 _ hc)) hx
   obtain ⟨d, hd, c, hc, rfl⟩ := exists_mul_of_coprime Nat.prime_two hJV
@@ -426,7 +403,7 @@ theorem V_sup_W_swap (h : FCHyp L K n φ t) (i : Axis) (hne : ⁅𝐀[i], 𝐅 �
     (hbot : ⁅𝐀[i.swap], 𝐅 ⊓ 𝐃[i]⁆ = ⊥) : 𝐕[i, i] ⊔ 𝐖[i.swap] = 𝐌₀[i] := by
   refine le_antisymm (sup_le inf_le_left (W_le_M h i hne hbot _)) fun x hx => ?_
   obtain ⟨a, ha, w, hw, rfl⟩ := exists_V_mul_W h i hne hbot hx
-  exact mul_mem (mem_sup_left ha) (mem_sup_right hw)
+  exact mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right hw)
 
 theorem V_swap_eq (h : FCHyp L K n φ t) (i : Axis) (hne : ⁅𝐀[i], 𝐅 ⊓ 𝐃[i.swap]⁆ ≠ ⊥)
     (hbot : ⁅𝐀[i.swap], 𝐅 ⊓ 𝐃[i]⁆ = ⊥) : 𝐕[i, i.swap] = 𝐖[i.swap] := by
@@ -448,7 +425,7 @@ theorem V_swap_eq (h : FCHyp L K n φ t) (i : Axis) (hne : ⁅𝐀[i], 𝐅 ⊓ 
 
 theorem card_V (h : FCHyp L K n φ t) (i : Axis) (hne : ⁅𝐀[i], 𝐅 ⊓ 𝐃[i.swap]⁆ ≠ ⊥)
     (hbot : ⁅𝐀[i.swap], 𝐅 ⊓ 𝐃[i]⁆ = ⊥) : Nat.card 𝐕[i, i] = Nat.card K ^ 3 := by
-  have h1 := card_sup_of_commute (fun x hx y hy => V_comm_W_swap h i hne hbot hx hy)
+  have h1 := Quasithin.H13.S126L26.card_sup_of_comm (fun x hx y hy => V_comm_W_swap h i hne hbot hx hy)
     (V_inf_W_swap h i hne hbot)
   rw [V_sup_W_swap h i hne hbot, card_M h i hne hbot, card_W h i.swap] at h1
   have hq : 0 < Nat.card K ^ 2 := pow_pos Nat.card_pos 2
@@ -465,12 +442,12 @@ theorem closure_sq_V_le (h : FCHyp L K n φ t) (i : Axis) (hne : ⁅𝐀[i], �
 
 theorem t_mem_normalizer_V (h : FCHyp L K n φ t) (i : Axis) (hne : ⁅𝐀[i], 𝐅 ⊓ 𝐃[i.swap]⁆ ≠ ⊥)
     (hbot : ⁅𝐀[i.swap], 𝐅 ⊓ 𝐃[i]⁆ = ⊥) (k : Axis) : t ∈ normalizer (𝐕[i, k] : Set G) :=
-  mem_normalizer_of_conj_le fun _ hx => conj_mem_inf_centralizer
+  mem_normalizer_of_forall fun _ hx => conj_mem_inf_centralizer
     (t_mem_normalizer_M h i hne hbot) (fun _ hb => (h.twoCore.comm (pull_le φ _ hb)).symm) hx
 
 theorem J_le_normalizer_V (h : FCHyp L K n φ t) (i : Axis) (hne : ⁅𝐀[i], 𝐅 ⊓ 𝐃[i.swap]⁆ ≠ ⊥)
     (hbot : ⁅𝐀[i.swap], 𝐅 ⊓ 𝐃[i]⁆ = ⊥) (k : Axis) : 𝐉 ≤ normalizer (𝐕[i, k] : Set G) :=
-  fun _ hj => mem_normalizer_of_conj_le fun _ hx => conj_mem_inf_centralizer
+  fun _ hj => mem_normalizer_of_forall fun _ hx => conj_mem_inf_centralizer
     (J_le_normalizer_M h i hne hbot hj) (fun _ hb => torus_comm (axisTorus_le_J0 k hb) hj) hx
 
 omit [Finite G] [Finite K] in

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.ONanSylowPres
 public import CFSG.LocalAnalysis.OddStandard.ChengHeldON
 public import Certificates.Data.ONanF2Img
 import CFSG.Sporadic.ON
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
@@ -79,7 +80,7 @@ theorem exists_alpPerm :
     dsimp only
     have h1 := lrep_alpWordL hp alpGenWords[j]!
     rw [hp.gens j hj] at h1
-    rw [permOfArr_eq_of_prep (prep_of_lrep h1)]
+    rw [KC.G23F48.onPermOfArr_eq (prep_of_lrep h1)]
     have hmem : ∀ i, alpPerm i ∈ Subgroup.closure (Set.range alpPerm) := fun i =>
       Subgroup.subset_closure ⟨i, rfl⟩
     clear h1

@@ -74,7 +74,7 @@ theorem uc22s218_l3_cover_pair_data {X : Type} [Group X] [Finite K]
     intro hyc
     have hmem : dg3 (ω, 1) ∈ Subgroup.center (Matrix.SpecialLinearGroup (Fin 3) K) := by
       rw [← CFSG.LocalCores.comap_center_eq_of_perfect
-        (CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (by norm_num)) α hα hker]
+        (ClassicalModels.specialLinear_isPerfect_of_three_le (by norm_num)) α hα hker]
       exact hyc
     have h1 : orderOf ω = 1 := orderOf_eq_one_iff.2 (dg3_mem_center_aux hmem).1
     rw [hω] at h1

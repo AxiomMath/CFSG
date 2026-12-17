@@ -138,7 +138,7 @@ theorem lemma12_7_23_three (h1222 : Stmt12_2_2)
       ⟨le_sup_right, hy.sylow.1,
         fun h2' => hy.sylow.2 (h2'.trans (Subgroup.relIndex_dvd_index_of_le le_sup_right))⟩
     refine (le_pCoreOf_of_le_normalizer 2 (pCoreOf_le 2 _ |>.trans le_sup_left) ?_
-      (pCoreOf_isPGroup 2 _)).trans (pCoreOf_two_le_of_isSylowTwoOf hSyl)
+      (pCoreOf_isPGroup 2 _)).trans (F53Push.pCoreOf_le_of_sylow hSyl)
     exact sup_le (le_normalizer_pCoreOf 2 _)
       (hTL1.trans (normalizer_le_normalizer_pCoreOf 2 _))
   have hyO : y ∉ pCoreOf 2 (L1 T L V) := by

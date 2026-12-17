@@ -1,6 +1,10 @@
 module
 
 public import CFSG.CharacterTheory.Wreathed.ConditionalOddFourierCore
+import CFSG.Mathlib.Data.Int.Init
+import CFSG.Init.Data.Fin.Basic
+import CFSG.Mathlib.Algebra.Group.Even
+import CFSG.Mathlib.Algebra.Ring.Int.Parity
 
 public section
 
@@ -11,32 +15,6 @@ namespace CFSG.Wreathed.ConditionalFiveFixed
 open CFSG.Wreathed.ConditionalFourier CFSG.Wreathed.ConditionalOddFourier
 
 variable {ι : Type*} [DecidableEq ι] {B : Finset ι} {p : ι}
-
-theorem sign_mul {a b : ℤ} (ha : a = 1 ∨ a = -1) (hb : b = 1 ∨ b = -1) :
-    a * b = 1 ∨ a * b = -1 := by
-  rcases ha with rfl | rfl <;> rcases hb with rfl | rfl <;> norm_num
-
-theorem one_le_mul_self_of_odd {a : ℤ} (ha : Odd a) : 1 ≤ a * a := by
-  have hne : a ≠ 0 := by
-    rintro rfl
-    rw [Int.odd_iff] at ha
-    norm_num at ha
-  rcases lt_or_gt_of_ne hne with h | h <;> nlinarith
-
-theorem four_le_mul_self_of_even {a : ℤ} (ha : Even a) (hne : a ≠ 0) : 4 ≤ a * a := by
-  obtain ⟨k, rfl⟩ := ha
-  have hk : k ≠ 0 := by
-    rintro rfl
-    exact hne (by ring)
-  rcases lt_or_gt_of_ne hk with h | h <;> nlinarith
-
-theorem fin_three_add_one_ne (e : Fin 3) : e + 1 ≠ e := by
-  revert e
-  decide
-
-theorem fin_three_add_two_ne (e : Fin 3) : e + 2 ≠ e := by
-  revert e
-  decide
 
 theorem fin_three_add_one_ne_add_two (e : Fin 3) : e + 1 ≠ e + 2 := by
   revert e
@@ -105,12 +83,12 @@ theorem sum_core_add_rest {α : Fin 3 → ι} (hp : p ∈ B) (hα : ∀ i, α i 
 theorem exists_pair_of_sum_eq {h : Fin 3 → ℤ} (hs : ∀ i, h i = 1 ∨ h i = -1) {e : Fin 3}
     (he : h e = -1) (hsum : ∑ i, h i = -1) :
     ∃ f g : Fin 3, f ≠ e ∧ g ≠ e ∧ f ≠ g ∧ h f = 1 ∧ h g = -1 := by
-  rw [sum_fin_three_eq (fin_three_add_one_ne e) (fin_three_add_two_ne e)
+  rw [sum_fin_three_eq (fin3_add1_ne e) (fin_three_add_two_ne e)
     (fin_three_add_one_ne_add_two e)] at hsum
   rcases hs (e + 1) with h1 | h1
-  · exact ⟨e + 1, e + 2, fin_three_add_one_ne e, fin_three_add_two_ne e,
+  · exact ⟨e + 1, e + 2, fin3_add1_ne e, fin_three_add_two_ne e,
       fin_three_add_one_ne_add_two e, h1, by omega⟩
-  · exact ⟨e + 2, e + 1, fin_three_add_two_ne e, fin_three_add_one_ne e,
+  · exact ⟨e + 2, e + 1, fin_three_add_two_ne e, fin3_add1_ne e,
       (fin_three_add_one_ne_add_two e).symm, by omega, h1⟩
 
 theorem five_core {κ : Type*} {J : Finset κ} {α : Fin 3 → ι} {β η : Fin 3 → ℤ} {σ : ℤ}
@@ -239,10 +217,10 @@ theorem five_core {κ : Type*} {J : Finset κ} {α : Fin 3 → ι} {β η : Fin 
     rw [Finset.sum_congr rfl fun φ hφ => by rw [hx j hj φ hφ],
       sum_mul_neg_unit_add_sum_add hp hα (hχ j hj), hdp, ← hωj, Fin.sum_univ_three] at h3
     have hdω := hd ω hωB
-    have hP0 := sign_mul (hη 0) (hCα 0)
-    have hP1 := sign_mul (hη 1) (hCα 1)
-    have hP2 := sign_mul (hη 2) (hCα 2)
-    have hQ := sign_mul hσ hτ₀
+    have hP0 := sign_mul_sign (hη 0) (hCα 0)
+    have hP1 := sign_mul_sign (hη 1) (hCα 1)
+    have hP2 := sign_mul_sign (hη 2) (hCα 2)
+    have hQ := sign_mul_sign hσ hτ₀
     have h1' : -1 + (η 0 * C (α 0) + η 1 * C (α 1) + η 2 * C (α 2)) + 4 * (σ * τ₀) = 0 := by
       linear_combination h1
     have hQ1 : σ * τ₀ = 1 := by omega
@@ -271,7 +249,7 @@ theorem five_core {κ : Type*} {J : Finset κ} {α : Fin 3 → ι} {β η : Fin 
       Finset.sum_congr rfl fun i hi => by rw [hηi i (Finset.ne_of_mem_erase hi)]]
     ring
   have hhe : β e * C (α e) = -1 := by linarith
-  have hsign : ∀ i, β i * C (α i) = 1 ∨ β i * C (α i) = -1 := fun i => sign_mul (hβ i) (hCα i)
+  have hsign : ∀ i, β i * C (α i) = 1 ∨ β i * C (α i) = -1 := fun i => sign_mul_sign (hβ i) (hCα i)
   obtain ⟨f, g, hfe, hge, hfg, hf1, hg1⟩ := exists_pair_of_sum_eq hsign hhe (by linarith)
   have hval : ∀ i, β i * C (α i) = 1 → C (α i) = β i := fun i h => by
     rcases hβ i with hi | hi <;> rw [hi] at h ⊢ <;> linarith

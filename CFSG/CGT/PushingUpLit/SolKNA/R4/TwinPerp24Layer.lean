@@ -4,6 +4,7 @@ public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinPerp24Triangle
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinPerp22RestLayer
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinPerp24LayerTq
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.Count
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -52,7 +53,7 @@ theorem triangleHyp51R_of_vertexEdgeless (hNo : NoQ16E4) (hV : VertexEdgelessExc
   intro hr Y _ _ R S t h h2 W hW htW hS4 hnc _hK K' hK' hne D
   classical
   have hΩ : HypOmegaGen (CoreAssembly.conjClass (tightCore R)) := h.core.hyp
-  have hc : ∀ x ∈ W, ∀ y ∈ W, x * y = y * x := WTool.comm_of_mem_wSet hΩ hW
+  have hc : ∀ x ∈ W, ∀ y ∈ W, x * y = y * x := Q3CL.Thompson.commutes_of_mem_WSet hΩ hW
   have hju := frame_ju h hW hnc D
   have hm : Even D.m := twoFrame_m_even hr h hW D
   have hz : IsUniqueInvolution (tightCore R) t := D.hzK
@@ -103,7 +104,7 @@ theorem triangleHyp51R_of_vertexEdgeless (hNo : NoQ16E4) (hV : VertexEdgelessExc
     by_cases hxW : x ∈ W
     · exact hc _ hvW _ hxW
     · have hw : D.F.ρ'.r⁻¹ * x ∈ W := by
-        have hmem := inv_mul_mem_of_relIndex_two hiR' D.F.ρ'.hr hx
+        have hmem := index_two_inv_mul_mem hiR' D.F.ρ'.hr hx
           (fun hh => D.F.ρ'.hrW hh.2) (fun hh => hxW hh.2)
         exact hmem.2
       obtain ⟨w, hwW, rfl⟩ : ∃ w ∈ W, x = D.F.ρ'.r * w := ⟨D.F.ρ'.r⁻¹ * x, hw, by group⟩
@@ -179,7 +180,7 @@ theorem triangleHyp51R_of_vertexEdgeless (hNo : NoQ16E4) (hV : VertexEdgelessExc
     · exact hE2 h2'
     · exact hV hr Y R S t h h2 W hW htW hS4 hnc K' hK' hne D htC ht' S₀' hdt hcls' hE2 he
     · exact hV hr Y R S t h h2 W hW htW hS4 hnc K' hK' hne D htC ht' S₀' hdt hcls' hE2 he
-    · exact hE2 (tightInO2_of_twinE4' hr hNo hdc hq8c (Perp22Rest.twinE4_of_tightE4 h4))
+    · exact hE2 (tightInO2_of_twinE4' hr hNo hdc hq8c (TightE4.twinE4 h4))
 
 end Main
 

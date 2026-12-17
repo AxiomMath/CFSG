@@ -10,22 +10,14 @@ public import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.LocalAnalysis.StandardType.GGNbrFieldOtherExcTriD4Weyl
 public import CFSG.LocalAnalysis.StandardType.GGTriD4SchurHolds
 public import CFSG.LocalAnalysis.StandardType.GGTorusFieldTransferSh
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
 namespace CFSG.StandardType.TriD4TwoRow
 
 open CFSG CFSG.Assembly CFSG.StandardType
-
-theorem center_eq_bot_of_simple {R : Type} [Group R] (hs : IsSimpleGroup R)
-    (hna : ∃ a b : R, a * b ≠ b * a) : Subgroup.center R = ⊥ := by
-  have := hs
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center R) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hna
-    have ha : a ∈ Subgroup.center R := h ▸ Subgroup.mem_top a
-    exact hab (Subgroup.mem_center_iff.mp ha b).symm
 
 theorem ggTorusNoLineComp_of_inn_rank {R : Type} [Group R] {I : Set (MulAut R)} (r : ℕ)
     (hZ : Subgroup.center R = ⊥) (hI : I = Set.range (MulAut.conj : R →* MulAut R))
@@ -74,7 +66,7 @@ theorem ggTorusLiftFix_zero_of_fixedInv {R : Type} [Group R] {I F : Set (MulAut 
   have hφ3 : φ ^ 3 = 1 := by
     ext r
     obtain ⟨l, rfl⟩ := hψ r
-    rw [ggInduced_pow ψ hφψ 3 l, hf3]
+    rw [induced_pow ψ hφψ 3 l, hf3]
     rfl
   obtain ⟨t, ht1, ht2, htφ⟩ := hinv φ hφ hφI hφ3
   have hfix := Line63.H5.map_ggFix_eq_of_lift ψ hψ hker (hker2 L' ψ hψ hker hperf) hf3 hφψ
@@ -93,7 +85,7 @@ theorem ggTorusLiftFix_zero_of_fixedInv {R : Type} [Group R] {I F : Set (MulAut 
   have hfl₂ : ∀ j : ℤ, f (l₂ ^ j) = l₂ ^ j := by
     intro j
     rw [map_zpow, hl₂, map_pow, hfl]
-  refine ⟨Subgroup.zpowers l₂, ⊥, ?_, ?_, bot_le, CFSG.Open.isElemAbelian_bot 3, ?_, bot_inf_eq _,
+  refine ⟨Subgroup.zpowers l₂, ⊥, ?_, ?_, bot_le, LocalAnalysis.UniquenessCase.PartOne.Section8.isElemAbelian_bot_aux 3, ?_, bot_inf_eq _,
     ?_, ?_⟩
   · rw [Ne, Subgroup.zpowers_eq_bot]
     exact hl₂1
@@ -121,7 +113,7 @@ theorem ggTorusLift_zero_of_inv {R : Type} [Group R] {t : R} (ht1 : t ≠ 1) (ht
     obtain ⟨j, rfl⟩ := hm
     rw [hl₂, map_pow, hlt, pow_succ, pow_mul, ht2, one_pow, one_mul]
   have hl₂1 : l₂ ≠ 1 := fun h => ht1 (by rw [← hψl₂, h, map_one])
-  refine ⟨Subgroup.zpowers l₂, ⊥, ?_, ?_, bot_le, CFSG.Open.isElemAbelian_bot 3, ?_, bot_inf_eq _⟩
+  refine ⟨Subgroup.zpowers l₂, ⊥, ?_, ?_, bot_le, LocalAnalysis.UniquenessCase.PartOne.Section8.isElemAbelian_bot_aux 3, ?_, bot_inf_eq _⟩
   · rw [Ne, Subgroup.zpowers_eq_bot]
     exact hl₂1
   · rintro ⟨_, j, rfl⟩
@@ -136,7 +128,7 @@ theorem ker_eq_bot_triD4
     (hZ : Subgroup.center (GGTriD4R n K) = ⊥) {L' : Type} [Group L'] [Finite L']
     (ψ : L' →* GGTriD4R n K) (hψ : Function.Surjective ψ) (hker : ψ.ker ≤ Subgroup.center L')
     (hperf : commutator L' = ⊤) : ψ.ker = ⊥ := by
-  have hkc : ψ.ker = Subgroup.center L' := TableBUR.ker_eq_center_of_surjective hψ hker hZ
+  have hkc : ψ.ker = Subgroup.center L' := ker_eq_center_of_surjective_of_center_eq_bot hψ hker hZ
   let θ : L' ⧸ Subgroup.center L' ≃* GGTriD4R n K :=
     (QuotientGroup.quotientMulEquivOfEq hkc.symm).trans
       (QuotientGroup.quotientKerEquivOfSurjective ψ hψ)
@@ -310,10 +302,10 @@ theorem ggNbrKGFieldTriD4Two_of_model
   intro Q hQ
   refine recipeTwisted_and (P := GGNbrWeylFieldKLevelComp 3) (fun K _ _ hK hs hna => ?_) hQ
   obtain ⟨⟨t, ht1, ht2⟩, hinv, hlines⟩ := h K hK hs hna
-  have hZ := center_eq_bot_of_simple hs hna
+  have hZ := center_eq_bot_of_simple' hs hna
   have hI : GGTriD4ID 1 K = Set.range (MulAut.conj : GGTriD4R 1 K →* MulAut (GGTriD4R 1 K)) :=
     ggTriD4InnDiagInput_holds 1 le_rfl K hK hs
-  have hrk := ggTriD4_card_le_of_isElemAbelian 1 le_rfl K hK hs
+  have hrk := ggTriD4_card_le_of_isElemAbelian_aux 1 le_rfl K hK hs
   have hkerb : ∀ (L' : Type) [Group L'] [Finite L'] (ψ : L' →* GGTriD4R 1 K),
       Function.Surjective ψ → ψ.ker ≤ Subgroup.center L' → commutator L' = ⊤ → ψ.ker = ⊥ :=
     fun L' _ _ ψ hψ hker hperf => ker_eq_bot_triD4 le_rfl hK hs hZ ψ hψ hker hperf

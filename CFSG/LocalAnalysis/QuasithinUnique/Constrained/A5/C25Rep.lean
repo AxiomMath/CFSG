@@ -36,7 +36,7 @@ theorem false_of_central_odd
     intro g
     exact Subtype.ext (hyc g g.2).symm
   have hyO : y ∈ oddCoreIn Gi :=
-    mem_oddCoreIn_of_central hKGi (subgroupOf_isSubnormal_of_open (subnormal_of_mem_cComp hK))
+    mem_oddCoreIn_of_central hKGi (ClassicalInvolution.Q3.M.isSubnormal_subgroupOf_top' (subnormal_of_mem_cComp hK))
       hycen hyodd
   have hzy : z⁻¹ * y * z = y⁻¹ := hinv y hyO
   obtain ⟨zb, hzb⟩ : ∃ zb : Quo Gi, zb = mkO2 Gi ⟨z, hzGi⟩ := ⟨_, rfl⟩
@@ -149,7 +149,7 @@ theorem isQuasisimple_of_inv
       CFSG.pCore 2 ↥K := by
     intro h
     apply hnc
-    rw [charTwo_iff_internal]
+    rw [F6.charTwo_iff_centralizer_le]
     assumption
   rcases quasisimple_or_central_odd (CFSG.pCore 2 ↥K) hR hRmax hperf hbar hqm.2.1 hqm.2.2 hnc' with
     ⟨hs, hnab⟩ | ⟨y, hycen, hyp, hy2⟩

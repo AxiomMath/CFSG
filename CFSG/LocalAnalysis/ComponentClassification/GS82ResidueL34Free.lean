@@ -44,7 +44,7 @@ theorem typQ_of_gs82HConfig' (hP10 : KGSLTwoSmallInput)
     simp only [Finset.mem_insert, Finset.mem_singleton] at hq₀
     omega
   have hdvd : q₀ * (q₀ ^ 2 - 1) ∣ Nat.card (↥K ⧸ pPrimeCore 2 ↥K) := by
-    rw [← card_of_isSLTwoOver hSL]
+    rw [← OddStandard.SmallF3.HypA2.card_of_isSLTwoOver' hSL]
     exact card_quot_dvd_of_le hTK
   set C := centralizer ({t} : Set X) with hC
   have hB : IsPGroup 2 (R.subgroupOf C) := hR2.of_equiv (subgroupOfEquivOfLe hRt).symm
@@ -88,11 +88,11 @@ theorem typQ_of_gs82HConfig' (hP10 : KGSLTwoSmallInput)
   rcases hP10 _ hKg _ hKc _ hB hBM _ hTM hTc' q₀ hq₀ hSL' ⟨w, hwC⟩ hwC2
       (mem_subgroupOf.mpr hwT) hwM with ⟨q₂, hq₂, hq₀₂, hSL₂⟩ | hodd | ⟨n, hn, h2A⟩ | ⟨hL, -⟩
   ·
-    refine ⟨Or.inl (oddLieType_of_mulEquiv (Sol78.coreQuotientCenterEquiv ↥K) ?_), hdvd⟩
+    refine ⟨Or.inl (RankTwoOddLie.oddLieType_of_equiv (Sol78.coreQuotientCenterEquiv ↥K) ?_), hdvd⟩
     exact oddLieType_center_quot_of_isSLTwoOver (DPrime.isSLTwoOver_of_mulEquiv eK hSL₂) hq₂
       (hq5.trans hq₀₂)
-  · exact ⟨Or.inl (oddLieType_of_mulEquiv (Sol78.fusionZStarQuotCongr eK) hodd), hdvd⟩
-  · exact ⟨Or.inr ⟨n, hn, isDoubleCoverOfAlt_of_mulEquiv (Sol78.coreQuotCongr eK) h2A⟩, hdvd⟩
+  · exact ⟨Or.inl (RankTwoOddLie.oddLieType_of_equiv (Sol78.fusionZStarQuotCongr eK) hodd), hdvd⟩
+  · exact ⟨Or.inr ⟨n, hn, GH74.GLS.IVK.Lifted32.Hyp.isDoubleCoverOfAlt_of_equiv (Sol78.coreQuotCongr eK) h2A⟩, hdvd⟩
   exfalso
   have hL' : GH74.GLS.IsL34Quotient (↥K ⧸ pPrimeCore 2 ↥K) :=
     Blueprint.LieModel.of_mulEquiv (Sol78.centerQuotCongr (Sol78.coreQuotCongr eK)) hL
@@ -182,7 +182,7 @@ theorem gs82ResidueStatement'_of
   obtain ⟨hsimple, hnonab, hKP, hcat, hz, hU⟩ := id hamb
   have := hsimple
   have hKg : ∀ v : X, orderOf v = 2 → SectionRank.IsKGroupCat ↥(centralizer ({v} : Set X)) :=
-    fun v hv => GSThmB.isKGroupCat_of_ne_top' hKP
+    fun v hv => EvenSporadicStandard.HSStd.Zassenhaus.isKGroupCat_of_kProper_aux hKP
       (Helpers.centralizer_ne_top_of_involution X hnonab v hv)
   have hq5 : 5 ≤ q₀ := by
     simp only [Finset.mem_insert, Finset.mem_singleton] at hq₀

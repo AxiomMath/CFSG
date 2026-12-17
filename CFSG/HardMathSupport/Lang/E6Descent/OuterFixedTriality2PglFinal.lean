@@ -58,7 +58,7 @@ theorem conj_class_dichotomy_even
   set σ₀ := fieldActor (t := TwistTag.D4) σ σ with hσ₀def
   have hσ₀3 : σ₀ ^ 3 = 1 := fieldActor_pow_three hK hσ
   have hg3 : (MulAut.conj y * σ₀) ^ 3 = 1 := by
-    rw [conj_mul_pow_three σ₀ hσ₀3, hyσ, hyσ, ← pow_three', hy3, map_one]
+    rw [triD4Line_conj_alpha_cube σ₀ hσ₀3, hyσ, hyσ, ← pow_three', hy3, map_one]
   obtain ⟨h, y', hy', hyy⟩ := exists_conj_eq_of_geom d4TrialityGeomClasses_holds
     d4DiagramCentIrred_holds d4SecondCentIrred_holds hK hσ y hg3
   rcases hy' with hy1 | hy0

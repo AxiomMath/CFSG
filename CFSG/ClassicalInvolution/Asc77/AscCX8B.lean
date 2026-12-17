@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscCX6
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -146,7 +147,7 @@ theorem mem_trivialOnQuot_of_good (h6 : Layer6Twin p f) (hyp : Hyp25 p f Ω K K'
     intro g hg
     exact hzS g ((hEA (hFE hg)).1)
   have hgoodF : z ∈ zStarOf (Subgroup.centralizer (F : Set G)) := by
-    rw [hF, centralizer_zpowers_eq_singleton']
+    rw [hF, centralizer_zpowers']
     exact hgood
   have hlamF : ∀ g (hg : g ∈ F), ∃ k : ℤ,
       C25Y.layerAut (exactLayer Ω b) (conjSub_exactLayer hΩ.conjInvariant (hFb hg)) =

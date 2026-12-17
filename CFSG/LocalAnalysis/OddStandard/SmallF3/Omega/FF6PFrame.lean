@@ -58,7 +58,7 @@ private theorem PFrame.repr_signChange_aux (fr : PFrame Q ι c) (J : Finset ι)
     rw [hσ j]
     by_cases hj : j ∈ J <;> by_cases hi : i ∈ J <;> by_cases hij : i = j <;>
       simp [hj, hi, hij, Module.Basis.repr_self, Finsupp.single_eq_same, Finsupp.single_eq_of_ne,
-        Finsupp.neg_apply, neg_zero]
+        neg_zero]
   exact congrFun (congrArg (fun F : V →ₗ[ZMod 3] (ι → ZMod 3) => F x) hgh) i
 
 omit [FiniteDimensional (ZMod 3) V] in

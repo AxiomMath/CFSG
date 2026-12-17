@@ -2,6 +2,8 @@ module
 
 public import CFSG.Alternating.Multipliers.OddKernel
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.SmallSylowCentralCover
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -69,17 +71,6 @@ theorem isPGroup_two_center_of_eight_le {L : Type} [Group L] [Finite L] [Group.I
   rw [hK1, one_mul] at hM
   exact IsPGroup.of_card hM
 
-theorem pow_prime_eq_one_of_card_eq_sq {Q : Type*} [Group Q] {p : ℕ} [hp : Fact p.Prime]
-    (hQ : Nat.card Q = p ^ 2) (hcyc : ¬ IsCyclic Q) (x : Q) : x ^ p = 1 := by
-  have : Finite Q := Nat.finite_of_card_ne_zero (by rw [hQ]; exact pow_ne_zero 2 hp.out.ne_zero)
-  obtain ⟨m, hm, hx⟩ := (Nat.dvd_prime_pow hp.out).1 (hQ ▸ orderOf_dvd_natCard x)
-  interval_cases m
-  · rw [pow_zero, orderOf_eq_one_iff] at hx
-    rw [hx, one_pow]
-  · rw [pow_one] at hx
-    rw [← hx, pow_orderOf_eq_one]
-  · exact absurd (isCyclic_of_orderOf_eq_card x (hx.trans hQ.symm)) hcyc
-
 theorem factorization_center_le {L : Type*} [Group L] [Finite L] [Group.IsPerfect L] (p : ℕ)
     [hp : Fact p.Prime] (hfac : (Nat.card (L ⧸ Subgroup.center L)).factorization p ≤ 2) :
     (Nat.card (Subgroup.center L)).factorization p ≤ 1 ∧
@@ -134,10 +125,6 @@ theorem card_alternating_dvd {n : ℕ} (h5 : 5 ≤ n) (h7 : n ≤ 7) :
   rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
   interval_cases n <;> decide
 
-theorem card_alternating_five : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-  decide
-
 theorem factorization_alternating_le_two {n : ℕ} (h5 : 5 ≤ n) (h7 : n ≤ 7) {p : ℕ}
     (hp : p.Prime) (hp2 : p ≠ 2) :
     (Nat.card (alternatingGroup (Fin n))).factorization p ≤ 2 := by
@@ -174,7 +161,7 @@ theorem factorization_alternating_le_one {n : ℕ} (h5 : 5 ≤ n) (h7 : n ≤ 7)
       have : 51 ^ 2 ≤ p ^ 2 := Nat.pow_le_pow_left hc 2
       omega
     interval_cases p <;> first | omega | exact absurd hp (by norm_num)
-  · rw [card_alternating_five] at h4
+  · rw [card_alternatingGroup_fin_five] at h4
     have hp3 : 3 ≤ p := by have := hp.two_le; omega
     have h6 : p ^ 2 ≤ 60 := Nat.le_of_dvd (by norm_num) h4
     have hp8 : p ≤ 7 := by

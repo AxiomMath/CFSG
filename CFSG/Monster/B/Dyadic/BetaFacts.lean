@@ -45,13 +45,6 @@ theorem coordQ_mk_bb (k : Fin 4370) :
 
 variable (hΛ : ∀ s, ∀ x ∈ Lam R, ρ s x ∈ Lam R)
 
-theorem modRep_gens_bb
-    (gens : Fin 26 → G)
-    (hact : ∀ g t, (ρ (gens g) : V →ₗ[ℚ] V) (R t) =
-      ∑ u : Fin 4371, ((numer g t u : ℚ) / 8) • R u) (g : Fin 26) (k : Fin 4371) :
-    modRep R ρ hΛ (gens g) (bb R k) = ∑ l, Cmat g k l • bb R l :=
-  modRep_gen_basis R ρ hΛ gens hact g k
-
 theorem coords_modRep_gens
     (gens : Fin 26 → G)
     (hact : ∀ g t, (ρ (gens g) : V →ₗ[ℚ] V) (R t) =
@@ -61,7 +54,7 @@ theorem coords_modRep_gens
       modRep R ρ hΛ (gens g) (∑ k, y k • bb R k) = ∑ l, (y ᵥ* Cmat g) l • bb R l := by
     intro y
     rw [map_sum]
-    simp_rw [map_smul, modRep_gens_bb R ρ hΛ gens hact, Finset.smul_sum, smul_smul]
+    simp_rw [map_smul, modRep_gen_basis R ρ hΛ gens hact, Finset.smul_sum, smul_smul]
     rw [Finset.sum_comm]
     refine Finset.sum_congr rfl fun l _ => ?_
     rw [← Finset.sum_smul]
@@ -101,7 +94,7 @@ theorem modRep_cofixed_iff
       intro g
       funext k
       have h := LinearMap.congr_fun (hφ (gens g)) (bb R k)
-      rw [LinearMap.comp_apply, modRep_gens_bb R ρ hΛ gens hact, map_sum] at h
+      rw [LinearMap.comp_apply, modRep_gen_basis R ρ hΛ gens hact, map_sum] at h
       rw [← h]
       simp only [map_smul, smul_eq_mul, Matrix.mulVec, dotProduct]
     have h0 := (fixed_covectors _).1 hx

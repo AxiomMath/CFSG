@@ -54,7 +54,7 @@ private lemma rot_mem_zpowers_of_centralizes {Bb : Subgroup ↥(orthDerived Q)} 
     exact (hcomm g hg).eq
   rw [hcd] at hrc
   rw [← hr]
-  exact coe_mem_zpowers_of_mem hrc
+  exact Wreathed.AdaptedBaseFusion.coe_mem_zpowers hrc
 
 private lemma rot_mem_zpowers_of_specialBlock (hQ : (QuadraticMap.polarBilin Q).Nondegenerate)
     {Bb : Subgroup ↥(orthDerived Q)} {l : List (V × V)} {m : ℕ} (hF : FrameOf Q Bb m l)

@@ -8,7 +8,7 @@ public section
 namespace CFSG.Quasithin.SzN27.Sp4
 
 open CFSG.ComponentClassification.UnbalancedCatalog.SpChain
-open CFSG.QuasithinUnique.Setup.X7b (uElt_inj uElt_zero_eq_one radA1 radA2 mem_antiUnipotentCenter_iff_central)
+open CFSG.QuasithinUnique.Setup.X7b (uElt_inj radA1 radA2 mem_antiUnipotentCenter_iff_central)
 open CFSG.QuasithinUnique.Fin257
 open CFSG.QuasithinUnique.Fin257.Sp4
 open Matrix

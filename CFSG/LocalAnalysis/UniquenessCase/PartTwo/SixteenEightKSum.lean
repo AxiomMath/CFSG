@@ -79,7 +79,7 @@ theorem s16k_concl163_of_sum_two (h : S16kBase D V₀ V L hV)
     · exact s16k_case162_2_of_omegaMinus_six h hΩ hS
     · exact s16k_case162_2_of_omegaMinus_eight h hΩ hS
     · exact (s16k_false_of_sum_two_omegaMinus h hGA hSchur hq h10 hΩ hS).elim
-  · have h5 := s16k_five_le_of_isAlt hq hA
+  · have h5 := s16h_five_le_of_isAlt hq hA
     by_cases h11 : n ≤ 11
     · exact s16k_case162_2_of_alt h h5 h11 hA hS
     · exact (s16k_false_of_sum_two_alt h hGA hSchur hq (by omega) hA hS).elim

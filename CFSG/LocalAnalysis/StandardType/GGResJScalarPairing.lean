@@ -977,12 +977,6 @@ variable [Finite G] {hJleL : J ≤ L} {hE : IsElemAbelian 3 Bs}
   {hlin : ∀ b : ↥Bs, a3XHom (L := L) θ hN b ∈ linearAutGroup d F}
   {hd : 0 < d}
 
-theorem a3AddEquiv_smul {A : Type} [AddCommGroup A] [Module (ZMod 3) A]
-    {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
-    (ι : A ≃+ V) (c : ZMod 3) (x : A) : ι (c • x) = c • ι x := by
-  have hc : c = ((c.val : ℕ) : ZMod 3) := (ZMod.natCast_zmod_val c).symm
-  rw [hc, Nat.cast_smul_eq_nsmul, Nat.cast_smul_eq_nsmul, map_nsmul]
-
 @[expose] noncomputable def a3PairV
     [Module (ZMod 3) (Additive ↥Bs)]
     [Module (ZMod 3) (Additive (rootsOfUnity 3 F))]
@@ -1021,7 +1015,7 @@ theorem a3AddEquiv_smul {A : Type} [AddCommGroup A] [Module (ZMod 3) A]
         rw [map_add, map_add]
       map_smul' := by
         intro c v
-        rw [a3AddEquiv_smul ι.symm c v]
+        rw [actorAddEquiv_smul ι.symm c v]
         exact map_smul (pairA (ι.symm u)) c (ι.symm v) }
   have hzero : pairRight 0 = 0 := by
     ext v
@@ -2470,12 +2464,6 @@ section PairingV
 
 variable [Module (ZMod 3) (Additive ↥Bs)]
   [Module (ZMod 3) (Additive (rootsOfUnity 3 F))]
-
-theorem actorAddEquiv_smul {A : Type} [AddCommGroup A] [Module (ZMod 3) A]
-    {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
-    (ι : A ≃+ V) (c : ZMod 3) (x : A) : ι (c • x) = c • ι x := by
-  have hc : c = ((c.val : ℕ) : ZMod 3) := (ZMod.natCast_zmod_val c).symm
-  rw [hc, Nat.cast_smul_eq_nsmul, Nat.cast_smul_eq_nsmul, map_nsmul]
 
 @[expose] noncomputable def actorPairV
     (ρ : ↥Bs →* ProjGenLinGroup (Fin 6) F) (hE : IsElemAbelian 3 Bs)

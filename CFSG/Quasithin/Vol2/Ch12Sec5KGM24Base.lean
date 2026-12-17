@@ -12,7 +12,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Reduce
 public import CFSG.LocalAnalysis.SectionRank.SQT
 public import CFSG.Sporadic.Schreier.MathieuOddCore
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.FinalTheorem
-public import CFSG.Walter.J1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Sporadic.Mathieu.M24
 
 @[expose] public section
 
@@ -66,11 +67,6 @@ theorem card_modEq_one_of_fixedPointFree {X : Type} [Group X] [Finite X] {E : Su
     rw [Nat.card_eq_one_iff_unique]
     exact ⟨⟨fun a b => Subtype.ext ((h1 a a.2).trans (h1 b b.2).symm)⟩, ⟨⟨1, hone⟩⟩⟩
   rwa [hfp] at h
-
-theorem card_comap_mulEquiv {X Y : Type} [Group X] [Group Y] (ψ : X ≃* Y) (Z : Subgroup Y) :
-    Nat.card (Z.comap ψ.toMonoidHom) = Nat.card Z := by
-  conv_rhs => rw [← Subgroup.map_comap_eq_self_of_surjective (f := ψ.toMonoidHom) ψ.surjective Z]
-  exact (Subgroup.card_map_of_injective (f := ψ.toMonoidHom) ψ.injective).symm
 
 end CFSG.Quasithin.H13.S125KG
 
@@ -291,7 +287,7 @@ theorem exists_equiv (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat)
     (hS : IsSylowTwoOf S ⊤) : ∃ ψ : X ≃* Γ, S.map ψ.toMonoidHom = (kgCtx hM24Lat).S := by
   obtain ⟨e⟩ := hX
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨hp, hi⟩ := K1.isSylowTwoOf_top_iff.mp (isSylowTwoOf_map e hS)
+  obtain ⟨hp, hi⟩ := K1.isSylowTwoOf_top_iff.mp (AGLEmbeddingD2.Tits.MsideParabolicEscape.ChevGen.isSylowTwoOf_top_map_equiv e hS)
   obtain ⟨hp₀, hi₀⟩ := K1.isSylowTwoOf_top_iff.mp (kgCtx_S_sylow hM24Lat)
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq Γ (hp.toSylow hi) (hp₀.toSylow hi₀)
   have hST : (kgCtx hM24Lat).S = (S.map e.toMonoidHom).map (MulAut.conj g).toMonoidHom :=
@@ -338,7 +334,7 @@ theorem pCoreOf_eq (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat)
   have hSN : S ≤ N := hc.1.trans hc.2.1
   have hNc : Nat.card N = 64512 := by rw [hc.2.2.1, card_S hM24Lat ψ hψ]
   have hcard : Nat.card (Q.comap ψ.toMonoidHom) = 64 := by
-    rw [card_comap_mulEquiv, hQc]
+    rw [card_comap_equiv, hQc]
   have hQN' : Q.comap ψ.toMonoidHom ≤ N := by
     intro x hx
     have h1 : ψ x ∈ (kgCtx hM24Lat).Y 2 := hQY hx

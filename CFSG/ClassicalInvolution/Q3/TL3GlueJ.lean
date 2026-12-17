@@ -33,7 +33,7 @@ theorem IsClassicalMember3.map_mk_odd {N : Subgroup X} [N.Normal] (hN : Odd (Nat
   subnormal := by
     have hz2 : z * z = 1 := by rw [← sq, ← h.orderOf_eq_two, pow_orderOf_eq_one]
     rw [OddQ.centralizer_mk_eq hN hz2]
-    exact CFSG.ComponentClassification.Components.chain_map _ h.subnormal
+    exact LocalAnalysis.GLTheoremA.I142N.isSubnormal_map _ h.subnormal
   nonempty_equiv := by
     obtain ⟨e⟩ := h.nonempty_equiv
     have hk : Odd (Nat.card ((QuotientGroup.mk' N).subgroupMap L).ker) := by
@@ -78,24 +78,6 @@ theorem isSylow2In_of_isSylow2In_tightCore {P : Subgroup G} (hP : IsSylow2In P (
     IsSylow2In P R :=
   ⟨hP.1.trans (tightCore_le R), hP.2.1, fun V hVR hV2 hPV =>
     hP.2.2 V (le_tightCore_of_isPGroup hVR hV2) hV2 hPV⟩
-
-omit [Finite G] in
-theorem TightDatum.mem_oddCoreImg_of_odd (hd : TightDatum R S t) {w : G} (hw : w ∈ R)
-    (hodd : Odd (orderOf w)) : w ∈ oddCoreImg R := by
-  set π : R →* R ⧸ classicalInvolutionOddCore R := QuotientGroup.mk' _ with hπ
-  have h1 : orderOf (π ⟨w, hw⟩) ∣ orderOf w := by
-    have := orderOf_map_dvd π ⟨w, hw⟩
-    rwa [Subgroup.orderOf_mk] at this
-  obtain ⟨m, hm⟩ := hd.twoGroup (π ⟨w, hw⟩)
-  have h2 : orderOf (π ⟨w, hw⟩) ∣ 2 ^ m := orderOf_dvd_of_pow_eq_one hm
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h2
-  have hj0 : j = 0 := by
-    by_contra hj0
-    have h3 : Odd (2 ^ j) := hj ▸ hodd.of_dvd_nat h1
-    exact (Nat.not_even_iff_odd.mpr h3) ((Nat.even_pow' hj0).mpr even_two)
-  rw [hj0, pow_zero] at hj
-  have h4 : π ⟨w, hw⟩ = 1 := orderOf_eq_one_iff.mp hj
-  exact ⟨⟨w, hw⟩, (QuotientGroup.eq_one_iff _).mp h4, rfl⟩
 
 theorem TightDatum.mem_ker_act_of_isSylow2In (hd : TightDatum R S t) {P : Subgroup G}
     (hP : IsSylow2In P R) {g : G} (hg : g ∈ Subgroup.centralizer ({t} : Set G))

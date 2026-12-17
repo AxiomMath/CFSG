@@ -32,29 +32,11 @@ section Subtype
 
 variable {G : Type*} [Group G]
 
-theorem map_commutator_subtype (D : Subgroup G) :
-    (commutator ↥D).map D.subtype = ⁅D, D⁆ := by
-  rw [commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-
-theorem map_center_subtype (D : Subgroup G) :
-    (Subgroup.center ↥D).map D.subtype = D ⊓ Subgroup.centralizer (D : Set G) := by
-  ext x
-  simp only [Subgroup.mem_map, Subgroup.coe_subtype, Subgroup.mem_inf, Subgroup.mem_centralizer_iff,
-    SetLike.mem_coe]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    refine ⟨y.2, fun g hg => ?_⟩
-    have := Subgroup.mem_center_iff.1 hy ⟨g, hg⟩
-    exact congrArg Subtype.val this
-  · rintro ⟨hxD, hx⟩
-    refine ⟨⟨x, hxD⟩, Subgroup.mem_center_iff.2 fun g => ?_, rfl⟩
-    exact Subtype.ext (hx g g.2)
-
 theorem commutator_le_center_of_commutator_eq_bot (D : Subgroup G) (h : ⁅⁅D, D⁆, D⁆ = ⊥) :
     commutator ↥D ≤ Subgroup.center ↥D := by
   intro x hx
   have hx' : (x : G) ∈ ⁅D, D⁆ := by
-    rw [← map_commutator_subtype]
+    rw [← Subgroup.map_subtype_commutator]
     exact Subgroup.mem_map_of_mem _ hx
   rw [Subgroup.commutator_eq_bot_iff_le_centralizer] at h
   have hc := h hx'
@@ -82,7 +64,7 @@ theorem pRank_le_of_injective {q : ℕ} [Fact q.Prime] {H K : Type*} [Group H] [
     have : IsElementaryAbelian q (E.map f) := IsElementaryAbelian.map f
     have hcard : Nat.card (E.map f) = q ^ r := by
       rw [Subgroup.card_map_of_injective hf, hr]
-    exact le_pRank_of_elem (Fact.out : q.Prime).one_lt this hcard
+    exact GroupTheory.SteinbergBY.le_pRank_of_elementaryAbelian_card (Fact.out : q.Prime).one_lt this hcard
 
 variable {G : Type*} [Group G] [Finite G]
 

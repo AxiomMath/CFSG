@@ -3,14 +3,14 @@ module
 public import CFSG.HardMathSupport.Curtis.Proving.SmallOvergroupOrder
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockToralCensusDefs
 import CFSG.HardMathSupport.Curtis.Proving.PerfectTwoThree
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
 namespace CFSG.HardMathSupport.Curtis.Proving
 
 open CFSG.AGLEmbedding CFSG.Open CFSG.QuasithinUnique
-open CFSG.AGLEmbedding.ParabPrime (perfectJoin perfectJoin_le perfectJoin_perfect
-  commutatorElement_mul_central commutator_self_le)
+open CFSG.AGLEmbedding.ParabPrime (perfectJoin perfectJoin_le perfectJoin_perfect)
 
 theorem isSmallTwoOrG2_iff (X : Type) [Group X] :
     IsSmallTwoOrG2 X ↔ IsSmallFourTwo X ∨ Nonempty (X ≃* alternatingGroup (Fin 8)) := by
@@ -59,8 +59,8 @@ theorem top_of_mul_central_of_perfect {G : Type*} [Group G] (Z H : Subgroup G)
   refine Subgroup.commutator_le.2 fun a _ b _ => ?_
   obtain ⟨h₁, hh₁, z₁, hz₁, rfl⟩ := hHZ a
   obtain ⟨h₂, hh₂, z₂, hz₂, rfl⟩ := hHZ b
-  rw [commutatorElement_mul_central (hZ hz₁) (hZ hz₂)]
-  exact commutator_self_le H (Subgroup.commutator_mem_commutator hh₁ hh₂)
+  rw [commutatorElement_mul_center (hZ hz₁) (hZ hz₂)]
+  exact Subgroup.commutator_le_self H (Subgroup.commutator_mem_commutator hh₁ hh₂)
 
 theorem fixThreeVoid_smallFour :
     FixThreeVoid IsSmallFourTwo := by

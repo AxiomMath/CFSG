@@ -3,7 +3,6 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.OddClassicalFusion
 public import CFSG.Open.StatedDefs
 public import CFSG.Open.StatedAPI
-public import CFSG.Foundations
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.LayerMultiplication
@@ -16,6 +15,7 @@ public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
 public import Certificates.Certificate113
+public import CFSG.Foundations.Catalog
 
 public section
 
@@ -26,12 +26,6 @@ open CFSG.Open Matrix
 section Projective
 
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K]
-
-theorem statedProj_mk_eq_iff (Hg : Subgroup (GL ι K)) (x y : Hg) :
-    (QuotientGroup.mk x : StatedProj Hg) = QuotientGroup.mk y ↔
-      ∃ u : Kˣ, ((y : GL ι K) : Matrix ι ι K) =
-        ((x : GL ι K) : Matrix ι ι K) * ((u : K) • (1 : Matrix ι ι K)) :=
-  CFSG.Open.StatedAPI.statedProj_mk_eq_iff Hg x y
 
 end Projective
 
@@ -222,7 +216,7 @@ theorem noStrongAb_statedProj_deg3 (h2 : (2 : K) ≠ 0) (Hg : Subgroup (GL (Fin 
       QuotientGroup.mk B * QuotientGroup.mk A := by
     intro h
     rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul] at h
-    obtain ⟨u, hu⟩ := (statedProj_mk_eq_iff Hg (A * B) (B * A)).mp h
+    obtain ⟨u, hu⟩ := (StatedAPI.statedProj_mk_eq_iff Hg (A * B) (B * A)).mp h
     rw [hmat, hmat, hAm, hBm] at hu
     have e22 := congrFun (congrFun hu 2) 2
     have e01 := congrFun (congrFun hu 0) 1
@@ -246,10 +240,10 @@ theorem noStrongAb_statedProj_deg3 (h2 : (2 : K) ≠ 0) (Hg : Subgroup (GL (Fin 
       obtain ⟨Z, rfl⟩ := QuotientGroup.mk_surjective z
       have hZdet := hdet Z.1 Z.2
       rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_one] at hz2
-      obtain ⟨μ', hμ'⟩ := (statedProj_mk_eq_iff Hg (Z * Z) 1).mp hz2
+      obtain ⟨μ', hμ'⟩ := (StatedAPI.statedProj_mk_eq_iff Hg (Z * Z) 1).mp hz2
       rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul] at hza hzb
-      obtain ⟨u, hu⟩ := (statedProj_mk_eq_iff Hg (Z * A) (A * Z)).mp hza
-      obtain ⟨v, hv⟩ := (statedProj_mk_eq_iff Hg (Z * B) (B * Z)).mp hzb
+      obtain ⟨u, hu⟩ := (StatedAPI.statedProj_mk_eq_iff Hg (Z * A) (A * Z)).mp hza
+      obtain ⟨v, hv⟩ := (StatedAPI.statedProj_mk_eq_iff Hg (Z * B) (B * Z)).mp hzb
       rw [hmat, hmat, hAm] at hu
       rw [hmat, hmat, hBm] at hv
       rw [hone, hmat] at hμ'
@@ -276,12 +270,12 @@ theorem noStrongAb_statedProj_deg3 (h2 : (2 : K) ≠ 0) (Hg : Subgroup (GL (Fin 
           rw [hw] at hZdet
           simp at hZdet
         apply hz1'
-        refine (statedProj_mk_eq_iff Hg Z 1).mpr ⟨Units.mk0 w⁻¹ (inv_ne_zero hw0), ?_⟩
+        refine (StatedAPI.statedProj_mk_eq_iff Hg Z 1).mpr ⟨Units.mk0 w⁻¹ (inv_ne_zero hw0), ?_⟩
         rw [hone, hw, Units.val_mk0, Matrix.smul_mul, Matrix.one_mul, smul_smul,
           mul_inv_cancel₀ hw0, one_smul]
       obtain ⟨w, hw0, hw⟩ := deg3_centralizer h2 _ hZdet u v _ hu hv hZZ hns
       rw [← hCm] at hw
-      exact (statedProj_mk_eq_iff Hg Z C).mpr ⟨Units.mk0 w hw0, hw⟩
+      exact (StatedAPI.statedProj_mk_eq_iff Hg Z C).mpr ⟨Units.mk0 w hw0, hw⟩
   · have hA1 : (QuotientGroup.mk A : StatedProj Hg) ≠ 1 := by
       intro h
       apply hnc

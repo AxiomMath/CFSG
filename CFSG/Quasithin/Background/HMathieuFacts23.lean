@@ -5,7 +5,6 @@ public import CFSG.Quasithin.Background.HMathieuFacts23Base
 
 public import CFSG.Quasithin.Background.HMathieuFacts22
 public import CFSG.Quasithin.Background.HMathieuSyl23Greedy
-public import CFSG.Quasithin.Background.HMathieuSyl23Odd
 public import CFSG.Sporadic.Schreier.M23Data
 public import CFSG.Sporadic.Schreier.M23PinnedInputs
 public import CFSG.Sporadic.Schreier.MathieuOddCoreM23Data
@@ -27,6 +26,8 @@ public import CFSG.Quasithin.Background.HMathieuSyl23Inputs
 public import CFSG.Quasithin.Background.HMathieuPT24
 public import CFSG.Quasithin.Background.HMathieuPred
 public import CFSG.Quasithin.Background.HMathieuSyl23
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -70,15 +71,15 @@ theorem cocode23_card_le
 theorem cocode23_pRank
     [Finite V] (hLM : IsOver L M) (h : MathieuCocode23 L ⊤ ⊥) :
     CFSG.Open.pRank 2 M ≤ 4 := by
-  have : Finite (MulAut V) := finite_mulAut V
-  obtain ⟨E, hEM, hE, hEc⟩ := exists_isElemAbelian_card_pRank M
+  have : Finite (MulAut V) := finite_mulAut_of_finite V
+  obtain ⟨E, hEM, hE, hEc⟩ := ComponentClassification.TwoRankTransport.witness M
   exact cocode23_card_le hLM h hEM (isElemAbelian2_iff.2 hE) hEc
 
 theorem cocode23_rk_mem
     [Finite V] (hLM : IsOver L M) (h : MathieuCocode23 L ⊤ ⊥)
     {A : Subgroup (MulAut V)} (hA : A ≤ M) (hA1 : A ≠ ⊥) (hAe : IsElemAbelian2 A) :
     Nat.card A = 2 ^ rk A ∧ rk A ∈ [1, 2, 3, 4, 5] := by
-  have : Finite (MulAut V) := finite_mulAut V
+  have : Finite (MulAut V) := finite_mulAut_of_finite V
   have hpg : IsPGroup 2 A := isPGroup_two_of_sq_eq_one fun a => Subtype.ext (hAe.2 a a.2)
   have hc := card_eq_two_pow_of_isPGroup hpg
   have hle := cocode23_card_le hLM h hA hAe hc

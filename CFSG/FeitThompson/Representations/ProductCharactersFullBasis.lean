@@ -8,6 +8,7 @@ public import CFSG.FeitThompson.Representations.OddCyclicFactorOrders
 public import
   CFSG.FeitThompson.Definitions.CoherentExtensionOfACharacterFamilyMap
 public import CFSG.FeitThompson.OddOrder.CommutingSubgroupsJoinProduct
+import CFSG.Shared.Mathlib.Analysis.Complex.Polynomial.Basic
 
 public section
 
@@ -30,10 +31,6 @@ theorem exists_monoidHom_coe_eq_of_mem_Irr {χ : A → ℂ} (hχ : χ ∈ Irr A)
   let _ : CommGroup A := IsMulCommutative.instCommGroup
   obtain ⟨ψ, hψ⟩ := exists_linearCharFun_eq_of_mem_Irr (A := A) hχ
   exact ⟨ψ, by rw [← hψ]; exact funext fun a => (linearCharFun_apply ψ a).symm⟩
-
-theorem apply_one_eq_one_of_mem_Irr {χ : A → ℂ} (hχ : χ ∈ Irr A) : χ 1 = 1 := by
-  let _ : CommGroup A := IsMulCommutative.instCommGroup
-  exact Irr.apply_one_eq_one (A := A) hχ
 
 theorem card_Irr_eq_card_of_isMulCommutative [Finite A] : Nat.card (Irr A) = Nat.card A := by
   let _ : CommGroup A := IsMulCommutative.instCommGroup
@@ -164,7 +161,7 @@ theorem prodChar_one_eq_one (h : IsCyclicTIPair W W1 W2) {lam : ↥W1 → ℂ} {
     (hlam : lam ∈ Irr ↥W1) (hmu : mu ∈ Irr ↥W2) : h.prodChar lam mu 1 = 1 := by
   have := h.isMulCommutative_left
   have := h.isMulCommutative_right
-  rw [h.prodChar_one, apply_one_eq_one_of_mem_Irr hlam, apply_one_eq_one_of_mem_Irr hmu, one_mul]
+  rw [h.prodChar_one, Irr.apply_one_eq_one_of_isMulCommutative hlam, Irr.apply_one_eq_one_of_isMulCommutative hmu, one_mul]
 
 theorem prodChar_injective (h : IsCyclicTIPair W W1 W2) {lam lam' : ↥W1 → ℂ}
     {mu mu' : ↥W2 → ℂ} (hlam : lam ∈ Irr ↥W1) (hlam' : lam' ∈ Irr ↥W1) (hmu : mu ∈ Irr ↥W2)
@@ -176,11 +173,11 @@ theorem prodChar_injective (h : IsCyclicTIPair W W1 W2) {lam lam' : ↥W1 → �
   · funext x
     have hx := congrFun he ⟨(x : G), h.left_le x.2⟩
     rwa [h.prodChar_apply_coe_left, h.prodChar_apply_coe_left,
-      apply_one_eq_one_of_mem_Irr hmu, apply_one_eq_one_of_mem_Irr hmu', mul_one, mul_one] at hx
+      Irr.apply_one_eq_one_of_isMulCommutative hmu, Irr.apply_one_eq_one_of_isMulCommutative hmu', mul_one, mul_one] at hx
   · funext y
     have hy := congrFun he ⟨(y : G), h.right_le y.2⟩
     rwa [h.prodChar_apply_coe_right, h.prodChar_apply_coe_right,
-      apply_one_eq_one_of_mem_Irr hlam, apply_one_eq_one_of_mem_Irr hlam', one_mul, one_mul] at hy
+      Irr.apply_one_eq_one_of_isMulCommutative hlam, Irr.apply_one_eq_one_of_isMulCommutative hlam', one_mul, one_mul] at hy
 
 theorem exists_prodChar_eq_of_mem_Irr (h : IsCyclicTIPair W W1 W2) {χ : ↥W → ℂ}
     (hχ : χ ∈ Irr ↥W) : ∃ lam ∈ Irr ↥W1, ∃ mu ∈ Irr ↥W2, h.prodChar lam mu = χ := by

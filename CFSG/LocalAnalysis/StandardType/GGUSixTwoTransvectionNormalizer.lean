@@ -103,7 +103,7 @@ theorem centralizer_inf_pCoreOf_centralizer_eq_zpowers (hK : Nat.card K = 4)
           Set (LargeEvenProj (LargeEvenSUGroup (Fin 6) K (2 ^ 1)))) ⊓
         pCoreOf 2 (Subgroup.centralizer {u})) =
       Subgroup.map φ (Subgroup.zpowers u) := by
-    rw [hmap_lhs, hmap_zp, centralizer_inf_pCoreOf_centralizer_tZero hK]
+    rw [hmap_lhs, hmap_zp, TvCore.centralizer_inf_pCoreOf_centralizer_tZero hK]
   exact Subgroup.map_injective hφinj hEq
 
 end CFSG.StandardType.USixTwo

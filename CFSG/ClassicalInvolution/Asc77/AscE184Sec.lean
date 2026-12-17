@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscE184Graph
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -10,9 +11,6 @@ open CFSG.Open CFSG.ClassicalInvolution.Generic
 
 variable {G : Type} [Group G] [Finite G] {p f : ℕ} [Fact p.Prime] {Ω : Set (Subgroup G)}
   {K : Subgroup G} {S : Sylow 2 G} {R W H : Subgroup G}
-
-theorem natCard_lt_of_ne_top {Y : Subgroup G} (hY : Y ≠ ⊤) : Nat.card ↥Y < Nat.card G :=
-  not_le.mp fun h => hY (Subgroup.eq_top_of_le_card Y h)
 
 theorem MinCex.le_of_section (c : MinCex p f Ω K S R W H) {Y : Subgroup G} (hY : Y ≠ ⊤)
     {K' R' : Subgroup G} (hK'tw : K' ∈ twinSet Ω K) (hK'ne : K' ≠ K) (hR' : R' ∈ RSet Ω)
@@ -43,7 +41,7 @@ theorem MinCex.le_of_section (c : MinCex p f Ω K S R W H) {Y : Subgroup G} (hY 
       hR := ⟨mem_RSet_restrict hK hKY (hΩ.isSylow2In_of_mem_RSet_of_le hp hK hRR hRK),
         Subgroup.subgroupOf_mono Y hRK, hRS⟩
       hW := ⟨hW₁, hW₁S, hW₁n⟩ }
-  have key := c.minimal ↥Y (natCard_lt_of_ne_top hY) (restrictFamily Ω Y) (K.subgroupOf Y) S₁
+  have key := c.minimal ↥Y (card_lt_of_ne_top hY) (restrictFamily Ω Y) (K.subgroupOf Y) S₁
     (R.subgroupOf Y) W₁ (H.subgroupOf Y) hEStand ⟨h1, h2⟩
   exact Subgroup.subgroupOf_eq_top.mp key
 

@@ -7,6 +7,7 @@ public import CFSG.LieType.SeitzGeneration.ExcParabolicReeF4Levi
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6ReeRankOne
 public import CFSG.RankThree.SteinbergR3ELargeReeOrder
 public import CFSG.GroupTheory.PGroup.CardCoprime
+import CFSG.Shared.LieType.Ree.LocalBlockSylowAction
 
 public section
 

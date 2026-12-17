@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGExcKGSFDefs
 public import CFSG.LocalAnalysis.StandardType.GGExcKGSFCoreAbstract
 public import CFSG.LocalAnalysis.StandardType.GGExcKGFixSpan
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -12,17 +13,6 @@ open CFSG.Assembly CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Universa
   CFSG.LieType.RootSystem CFSG.Assembly.LowTwoRank
 
 namespace GGSFCore
-
-private lemma mulAut_conj_mul_conj_inv {Q : Type*} [Group Q] (φ : MulAut Q) (q : Q) :
-    φ * MulAut.conj q * φ⁻¹ = MulAut.conj (φ q) := by
-  ext r
-  simp [MulAut.conj_apply, mul_assoc]
-
-private lemma normal_range_mulAut_conj {Q : Type*} [Group Q] :
-    ((MulAut.conj : Q →* MulAut Q).range).Normal := by
-  refine ⟨fun n hn g => ?_⟩
-  obtain ⟨q, rfl⟩ := hn
-  exact ⟨g q, (mulAut_conj_mul_conj_inv g q).symm⟩
 
 theorem finite_ggAutU
     {t : StatedLieTag} {n f : ℕ} [Finite (ggU t n f).K] :
@@ -42,7 +32,7 @@ theorem normal_range_ggPsiU
         (QuotientGroup.mk'_surjective (Subgroup.center (ggU t n f).K)),
       Subgroup.map_top]
   rw [hrange]
-  exact normal_range_mulAut_conj
+  exact mulAut_conj_range_normal
 
 theorem ggInnDiagU_of_mem_range
     {t : StatedLieTag} {n f : ℕ} {x : GGAutU t n f}

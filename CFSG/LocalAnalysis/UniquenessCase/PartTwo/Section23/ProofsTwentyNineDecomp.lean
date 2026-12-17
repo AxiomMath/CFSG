@@ -46,7 +46,7 @@ theorem pCoreOf_L_eq (D : Data G) (Ch : Choice2011 G)
       (CFSG.Open.pRank 2 D.Z)) :
     CFSG.Open.pCoreOf 2 c.L = c.L ⊓ Subgroup.centralizer (c.V : Set G) := by
   have h := κ.blockQ_eq (isPGroup_inf_centralizer_L D Ch h4 h23 h1930 c)
-  rwa [CFSG.AGLEmbedding.NoXBlock.blockQ_eq_map] at h
+  rwa [QuasithinUnique.C56.blockQ_eq_map] at h
 
 end Ctx23L
 

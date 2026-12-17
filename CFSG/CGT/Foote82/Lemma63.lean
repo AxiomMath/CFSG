@@ -8,9 +8,12 @@ import CFSG.FeitThompson.OddOrderTheorem
 import CFSG.Quasithin.Background.G11Basic
 import CFSG.Quasithin.Background.VolII31
 public import CFSG.Assembly.QuasithinDefs
-public import CFSG.Foundations
 public import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.LocalAnalysis.SectionRank.SQT
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+public import CFSG.Foundations.Catalog
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -34,7 +37,7 @@ section Sections
 variable {H : Subgroup (GLV V)} {W₀ W₁ : Submodule (ZMod 2) V}
 
 omit [Finite V] in
-private theorem mk_eq_mk_iff {v v' : V} (hv : v ∈ W₁) (hv' : v' ∈ W₁) :
+public theorem mk_eq_mk_iff {v v' : V} (hv : v ∈ W₁) (hv' : v' ∈ W₁) :
     (Submodule.Quotient.mk ⟨v, hv⟩ : Sect W₀ W₁) = Submodule.Quotient.mk ⟨v', hv'⟩ ↔
       v - v' ∈ W₀ := by
   rw [Submodule.Quotient.eq]
@@ -95,7 +98,7 @@ private theorem pull_injective :
   le_antisymm (pull_le_pull_iff.1 h.le) (pull_le_pull_iff.1 h.ge)
 
 omit [Finite V] in
-private theorem sectHom_eq_one_iff (h₀ : Invariant H W₀) (h₁ : Invariant H W₁) (y : ↥H) :
+public theorem sectHom_eq_one_iff (h₀ : Invariant H W₀) (h₁ : Invariant H W₁) (y : ↥H) :
     sectHom H h₀ h₁ y = 1 ↔ ∀ w ∈ W₁, (y : GLV V) w - w ∈ W₀ := by
   constructor
   · intro h w hw
@@ -122,7 +125,7 @@ omit [Finite V] in
 theorem isIrr_range_sectHom (h₀ : Invariant H W₀) (h₁ : Invariant H W₁)
     (hirr : IrrSec H W₀ W₁) : IsIrr (sectHom H h₀ h₁).range ⊤ := by
   refine ⟨invariant_top _, ?_, ?_⟩
-  · obtain ⟨w, hw₁, hw₀⟩ := _root_.IsConcreteLE.exists_of_lt hirr.1
+  · obtain ⟨w, hw₁, hw₀⟩ := _root_.exists_mem_notMem_of_lt hirr.1
     refine lt_of_le_of_ne bot_le fun h => hw₀ ?_
     have hmem : (Submodule.Quotient.mk ⟨w, hw₁⟩ : Sect W₀ W₁) ∈
         (⊥ : Submodule (ZMod 2) (Sect W₀ W₁)) := by
@@ -146,7 +149,7 @@ private theorem false_of_isPGroup (h₀ : Invariant H W₀) (h₁ : Invariant H 
     (hTr : ∀ y : ↥H, ∃ t ∈ T, sectHom H h₀ h₁ y = sectHom H h₀ h₁ t) : False := by
   set φ := sectHom H h₀ h₁ with hφ
   have : Nontrivial (Sect W₀ W₁) := by
-    obtain ⟨w, hw₁, hw₀⟩ := _root_.IsConcreteLE.exists_of_lt hirr.1
+    obtain ⟨w, hw₁, hw₀⟩ := _root_.exists_mem_notMem_of_lt hirr.1
     refine ⟨⟨Submodule.Quotient.mk ⟨w, hw₁⟩, 0, fun h => hw₀ ?_⟩⟩
     have h' : (Submodule.Quotient.mk ⟨w, hw₁⟩ : Sect W₀ W₁) = 0 := h
     rwa [Submodule.Quotient.mk_eq_zero] at h'
@@ -342,27 +345,10 @@ instance instNormalLayer (Y : Type*) [Group Y] : (CFSG.layer Y).Normal :=
   inferInstance
 
 omit [Finite Y] in
-private theorem mem_conjugate_iff {K : Subgroup Y} {g x : Y} :
-    x ∈ CFSG.conjugate K g ↔ g * x * g⁻¹ ∈ K := by
-  unfold CFSG.conjugate
-  constructor
-  · rintro ⟨k, hk, rfl⟩
-    show g * (g⁻¹ * k * g⁻¹⁻¹) * g⁻¹ ∈ K
-    rw [show g * (g⁻¹ * k * g⁻¹⁻¹) * g⁻¹ = k by group]
-    exact hk
-  · intro h
-    exact ⟨g * x * g⁻¹, h, by simp [mul_assoc]⟩
-
-omit [Finite Y] in
-private theorem isComponent_conjugate {K : Subgroup Y} (hK : CFSG.IsComponent K) (g : Y) :
-    CFSG.IsComponent (CFSG.conjugate K g) :=
-  CFSG.LocalCores.isComponent_map_mulEquiv (MulAut.conj g⁻¹) hK
-
-omit [Finite Y] in
 private theorem conjugate_le_of_normal {K N : Subgroup Y} [N.Normal] (hK : K ≤ N) (g : Y) :
     CFSG.conjugate K g ≤ N := by
   intro x hx
-  rw [mem_conjugate_iff] at hx
+  rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj] at hx
   have h2 := Subgroup.Normal.conj_mem _ (hK hx) g⁻¹
   simpa [mul_assoc] using h2
 
@@ -371,7 +357,7 @@ private theorem le_of_conjugate_le {K N : Subgroup Y} [N.Normal] {g : Y}
     (h : CFSG.conjugate K g ≤ N) : K ≤ N := by
   intro k hk
   have hk' : g⁻¹ * k * g ∈ CFSG.conjugate K g := by
-    rw [mem_conjugate_iff, show g * (g⁻¹ * k * g) * g⁻¹ = k by group]
+    rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj, show g * (g⁻¹ * k * g) * g⁻¹ = k by group]
     exact hk
   have h2 := Subgroup.Normal.conj_mem _ (h hk') g
   simpa [mul_assoc] using h2
@@ -406,7 +392,7 @@ include hO in
 omit [Finite Y] in
 theorem OrbitData.A_le_layer : A ≤ CFSG.layer Y := by
   refine hO.A_le.trans (iSup₂_le fun s _ => ?_)
-  exact CFSG.LocalCores.component_le_layer (isComponent_conjugate hO.comp s)
+  exact CFSG.LocalCores.component_le_layer (ComponentClassification.UnbalancedLayer.isComponent_conjugate hO.comp s)
 
 include hO in
 theorem OrbitData.isSolvable_quotient {N : Subgroup Y} [N.Normal] (hAN : A ≤ N) :
@@ -438,7 +424,7 @@ theorem OrbitData.exists_conjugate_eq {J : Subgroup Y} (hJ : CFSG.IsComponent J)
   have hJA : J ≤ A := hO.layer_eq ▸ CFSG.LocalCores.component_le_layer hJ
   have hcomm : ∀ s ∈ S, ⁅J, CFSG.conjugate K s⁆ = ⊥ := fun s hs =>
     (CFSG.LocalCores.distinct_components_commute hJ
-      (isComponent_conjugate hO.comp s)).resolve_left (hne s hs)
+      (ComponentClassification.UnbalancedLayer.isComponent_conjugate hO.comp s)).resolve_left (hne s hs)
   have hAc : A ≤ Subgroup.centralizer (J : Set Y) := by
     refine hO.A_le.trans (iSup₂_le fun s hs => ?_)
     rw [← Subgroup.commutator_eq_bot_iff_le_centralizer, Subgroup.commutator_comm]
@@ -531,16 +517,6 @@ private theorem mem_layerIn_iff {H : Subgroup (GLV V)} {x : GLV V} :
   · rintro ⟨hx, hx'⟩
     exact ⟨⟨x, hx⟩, hx', rfl⟩
 
-omit [Finite V] in
-private theorem layerIn_le (H : Subgroup (GLV V)) : layerIn H ≤ H := Subgroup.map_subtype_le _
-
-omit [Finite V] in
-private theorem conj_mem_layerIn {H : Subgroup (GLV V)} {g x : GLV V} (hg : g ∈ H)
-    (hx : x ∈ layerIn H) : g * x * g⁻¹ ∈ layerIn H := by
-  obtain ⟨hxH, hx'⟩ := mem_layerIn_iff.1 hx
-  refine mem_layerIn_iff.2 ⟨H.mul_mem (H.mul_mem hg hxH) (H.inv_mem hg), ?_⟩
-  exact (instNormalLayer ↥H).conj_mem _ hx' ⟨g, hg⟩
-
 private theorem layerIn_le_normalizer {H K : Subgroup (GLV V)} (hKH : K ≤ H)
     (hK : CFSG.IsComponent (K.subgroupOf H)) :
     layerIn H ≤ Subgroup.normalizer (K : Set (GLV V)) := by
@@ -562,7 +538,7 @@ omit [Finite V] in
 private theorem conjugate_le_of_mem {H K : Subgroup (GLV V)} (hKH : K ≤ H) {p : GLV V}
     (hp : p ∈ H) : CFSG.conjugate K p ≤ H := by
   intro x hx
-  rw [mem_conjugate_iff] at hx
+  rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj] at hx
   have := H.mul_mem (H.mul_mem (H.inv_mem hp) (hKH hx)) hp
   rwa [show p⁻¹ * (p * x * p⁻¹) * p = x by group] at this
 
@@ -570,10 +546,10 @@ omit [Finite V] in
 private theorem isComponent_conjugate_subgroupOf {H K : Subgroup (GLV V)}
     (hK : CFSG.IsComponent (K.subgroupOf H)) {p : GLV V} (hp : p ∈ H) :
     CFSG.IsComponent ((CFSG.conjugate K p).subgroupOf H) := by
-  have h := isComponent_conjugate hK ⟨p, hp⟩
+  have h := ComponentClassification.UnbalancedLayer.isComponent_conjugate hK ⟨p, hp⟩
   convert h using 1
   ext x
-  simp only [Subgroup.mem_subgroupOf, mem_conjugate_iff]
+  simp only [Subgroup.mem_subgroupOf, ComponentClassification.SolAltLit.mem_conjugate_iff_conj]
   rfl
 
 omit [Finite V] in
@@ -597,21 +573,6 @@ private theorem odd_card_oddCoreIn (H : Subgroup (GLV V)) :
     Odd (Nat.card (CFSG.QuasithinUnique.oddCoreIn H)) := by
   rw [CFSG.QuasithinUnique.oddCoreIn, Subgroup.card_map_of_injective H.subtype_injective]
   exact CFSG.ComponentClassification.OddCore.odd_card H
-
-private theorem nontrivial_of_isQuasisimple_open {Q : Type*} [Group Q]
-    (hQ : CFSG.Open.IsQuasisimple Q) : Nontrivial Q := by
-  have hsimple : IsSimpleGroup (Q ⧸ Subgroup.center Q) := hQ.2
-  obtain ⟨x, y, hxy⟩ := hsimple.exists_pair_ne
-  obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective x
-  obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective y
-  exact ⟨a, b, fun hab => hxy (by rw [hab])⟩
-
-omit [Finite V] in
-private theorem perfect_ne_bot_of_isQuasisimple {L : Subgroup (GLV V)}
-    (hq : CFSG.Open.IsQuasisimple ↥L) : ⁅L, L⁆ = L ∧ L ≠ ⊥ := by
-  have : Nontrivial ↥L := nontrivial_of_isQuasisimple_open hq
-  have : Group.IsPerfect ↥L := Group.isPerfect_def.2 hq.1
-  exact ⟨Subgroup.isPerfect_iff.1 inferInstance, (Subgroup.nontrivial_iff_ne_bot L).1 inferInstance⟩
 
 omit [Finite V] in
 private theorem conj_mem_normalClosure_of_centralizes {E L : Subgroup (GLV V)} {s : GLV V}
@@ -648,7 +609,7 @@ theorem exists_orbit_aux {S L H₀ : Subgroup (GLV V)} (h0 : Setup6 H₀ S L) :
   obtain ⟨hLperf, hLne⟩ := perfect_ne_bot_of_isQuasisimple hq
   have heven : 2 ∣ Nat.card L := by
     by_contra h2
-    have : Nontrivial ↥L := nontrivial_of_isQuasisimple_open hq
+    have : Nontrivial ↥L := ComponentClassification.Quasisimple.nontrivial hq
     have : Group.IsPerfect ↥L := Group.isPerfect_def.2 hq.1
     exact Group.IsPerfect.not_isSolvable ↥L
       (CFSG.FeitThompson.isSolvable_of_odd_natCard _ (Nat.odd_iff.2 (Nat.two_dvd_ne_zero.1 h2)))
@@ -681,8 +642,8 @@ theorem exists_orbit_aux {S L H₀ : Subgroup (GLV V)} (h0 : Setup6 H₀ S L) :
   have hE₀D : ∀ x ∈ layerIn H₀, x ∈ Subgroup.normalizer
       ((⨆ p ∈ S, CFSG.conjugate K p : Subgroup (GLV V)) : Set (GLV V)) := by
     intro x hx
-    refine CFSG.Quasithin.VolI.I31.mem_normalizer_iSup fun p =>
-      CFSG.Quasithin.VolI.I31.mem_normalizer_iSup fun hp => ?_
+    refine mem_normalizer_iSup fun p =>
+      mem_normalizer_iSup fun hp => ?_
     exact layerIn_le_normalizer (hconjH p hp) (hconjc p hp) hx
   have hAD : normalClosure (layerIn H₀) L ≤ ⨆ p ∈ S, CFSG.conjugate K p := by
     refine (Subgroup.closure_le _).2 ?_
@@ -690,9 +651,9 @@ theorem exists_orbit_aux {S L H₀ : Subgroup (GLV V)} (h0 : Setup6 H₀ S L) :
     exact (Subgroup.mem_normalizer_iff.1 (hE₀D x hx) l).1 (hLK hl)
   have hSA : ∀ s ∈ S, ∀ a ∈ normalClosure (layerIn H₀) L,
       s * a * s⁻¹ ∈ normalClosure (layerIn H₀) L := fun s hs a ha =>
-    conj_mem_normalClosure_of_centralizes (fun x hx => conj_mem_layerIn (hSH₀ hs) hx)
+    conj_mem_normalClosure_of_centralizes (fun x hx => CaseII.conj_mem_layerIn' (hSH₀ hs) hx)
       (fun l hl => by rw [hLcS s hs l hl]; group) ha
-  have hAle : normalClosure (layerIn H₀) L ≤ layerIn H₀ := normalClosure_le hLE
+  have hAle : normalClosure (layerIn H₀) L ≤ layerIn H₀ := BridgeG.normalClosure_le hLE
   refine ⟨K, hKH₀, hKc, ?_, hAD⟩
   have hA₀le : (normalClosure (layerIn H₀) L).subgroupOf H₀ ≤ CFSG.layer ↥H₀ := by
     intro y hy
@@ -713,14 +674,14 @@ theorem exists_orbit_aux {S L H₀ : Subgroup (GLV V)} (h0 : Setup6 H₀ S L) :
       have h2 := Subgroup.mem_centralizer_iff.1
         ((Subgroup.commutator_eq_bot_iff_le_centralizer.1 h1)
           (show (⟨k, hKH₀ hk⟩ : ↥H₀) ∈ K.subgroupOf H₀ from hk))
-        ⟨a, (hAle.trans (layerIn_le H₀)) ha⟩ ha
+        ⟨a, (hAle.trans (BranchB.layerIn_le H₀)) ha⟩ ha
       exact (congrArg Subtype.val h2).symm
     have hDc : (⨆ p ∈ S, CFSG.conjugate K p) ≤
         Subgroup.centralizer ((normalClosure (layerIn H₀) L : Subgroup (GLV V)) : Set (GLV V)) := by
       refine iSup₂_le fun p hp x hx => ?_
       rw [Subgroup.mem_centralizer_iff]
       intro a ha
-      have hx' : p * x * p⁻¹ ∈ K := (mem_conjugate_iff).1 hx
+      have hx' : p * x * p⁻¹ ∈ K := (ComponentClassification.SolAltLit.mem_conjugate_iff_conj).1 hx
       have h3 := hKcomm _ hx' _ (hSA p hp a ha)
       have e1 : p * x * p⁻¹ * (p * a * p⁻¹) = p * (x * a) * p⁻¹ := by group
       have e2 : p * a * p⁻¹ * (p * x * p⁻¹) = p * (a * x) * p⁻¹ := by group
@@ -738,7 +699,7 @@ private theorem conj_mem_normalClosure_layerIn {S L H₀ : Subgroup (GLV V)} (h0
     {s : GLV V} (hs : s ∈ S) {a : GLV V} (ha : a ∈ normalClosure (layerIn H₀) L) :
     s * a * s⁻¹ ∈ normalClosure (layerIn H₀) L := by
   have hLX : L ≤ H₀ ⊓ Subgroup.centralizer (S : Set (GLV V)) := h0.component.1
-  refine conj_mem_normalClosure_of_centralizes (fun x hx => conj_mem_layerIn (h0.S_le hs) hx)
+  refine conj_mem_normalClosure_of_centralizes (fun x hx => CaseII.conj_mem_layerIn' (h0.S_le hs) hx)
     (fun l hl => ?_) ha
   have := (Subgroup.mem_centralizer_iff.1 (hLX hl).2) s hs
   rw [this]
@@ -749,7 +710,7 @@ private theorem normalClosure_layerIn_le {L H₀ : Subgroup (GLV V)} (hL : L ≤
     normalClosure (layerIn H₀) L ≤ H₀ := by
   refine (Subgroup.closure_le _).2 ?_
   rintro _ ⟨x, hx, l, hl, rfl⟩
-  exact H₀.mul_mem (H₀.mul_mem (layerIn_le _ hx) (hL hl)) (H₀.inv_mem (layerIn_le _ hx))
+  exact H₀.mul_mem (H₀.mul_mem (BranchB.layerIn_le _ hx) (hL hl)) (H₀.inv_mem (BranchB.layerIn_le _ hx))
 
 omit [Finite V] in
 theorem orbitData_subgroupOf {H A S K : Subgroup (GLV V)} (hAH : A ≤ H) (hSH : S ≤ H)
@@ -771,8 +732,8 @@ theorem orbitData_subgroupOf {H A S K : Subgroup (GLV V)} (hAH : A ≤ H) (hSH :
       (show (⟨p, hp'⟩ : ↥H) ∈ S.subgroupOf H from hp) le_rfl))
     intro x hx
     have hxH : x ∈ H := conjugate_le_of_mem (hKA.trans hAH) hp' hx
-    rw [mem_conjugate_iff] at hx
-    exact ⟨⟨x, hxH⟩, (mem_conjugate_iff).2 hx, rfl⟩
+    rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj] at hx
+    exact ⟨⟨x, hxH⟩, (ComponentClassification.SolAltLit.mem_conjugate_iff_conj).2 hx, rfl⟩
 
 
 omit [Finite V] in
@@ -821,14 +782,6 @@ section Images
 
 variable {V' : Type} [AddCommGroup V'] [Module (ZMod 2) V']
 
-private theorem isQuasisimple_native {Q : Type*} [Group Q] (h : CFSG.Open.IsQuasisimple Q) :
-    CFSG.IsQuasisimple Q :=
-  ⟨⟨h.1⟩, h.2, CFSG.ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian Q h⟩
-
-private theorem isQuasisimple_open {Q : Type*} [Group Q] (h : CFSG.IsQuasisimple Q) :
-    CFSG.Open.IsQuasisimple Q :=
-  ⟨h.1.commutator_eq_top, h.2.1⟩
-
 omit [Finite V] in
 private theorem map_mem_normalClosure {H L : Subgroup (GLV V)} (hLH : L ≤ H)
     (φ : ↥H →* GLV V') :
@@ -850,14 +803,14 @@ private theorem map_mem_normalClosure {H L : Subgroup (GLV V)} (hLH : L ≤ H)
     exact (normalClosure φ.range ((L.subgroupOf H).map φ)).one_mem
   | mul y z hy hz ihy ihz =>
     intro hg
-    have hyH : y ∈ H := normalClosure_le hLH hy
-    have hzH : z ∈ H := normalClosure_le hLH hz
+    have hyH : y ∈ H := BridgeG.normalClosure_le hLH hy
+    have hzH : z ∈ H := BridgeG.normalClosure_le hLH hz
     have := (normalClosure φ.range ((L.subgroupOf H).map φ)).mul_mem (ihy hyH) (ihz hzH)
     rw [← map_mul] at this
     exact this
   | inv y hy ihy =>
     intro hg
-    have hyH : y ∈ H := normalClosure_le hLH hy
+    have hyH : y ∈ H := BridgeG.normalClosure_le hLH hy
     have := (normalClosure φ.range ((L.subgroupOf H).map φ)).inv_mem (ihy hyH)
     rw [← map_inv] at this
     exact this
@@ -904,13 +857,13 @@ theorem gen_map {H : Subgroup (GLV V)} {A S K : Subgroup ↥H} (hO : OrbitData A
     {L : Subgroup (GLV V)} (hLH : L ≤ H) (hLperf : ⁅L, L⁆ = L) (hLne : L ≠ ⊥)
     (hLA : L.subgroupOf H ≤ A) (φ : ↥H →* GLV V') :
     φ.range = normalClosure φ.range ((L.subgroupOf H).map φ) ⊔ S.map φ := by
-  refine le_antisymm ?_ (sup_le (normalClosure_le (Subgroup.map_le_range φ _))
+  refine le_antisymm ?_ (sup_le (BridgeG.normalClosure_le (Subgroup.map_le_range φ _))
     (Subgroup.map_le_range φ _))
   have hrange : φ.range = A.map φ ⊔ S.map φ := by
     rw [MonoidHom.range_eq_map, ← hO.sup_eq, Subgroup.map_sup]
   refine hrange.le.trans (sup_le_sup_right ?_ _)
   have hMn : ((normalClosure H L).subgroupOf H).Normal := by
-    refine (Subgroup.normal_subgroupOf_iff_le_normalizer (normalClosure_le hLH)).2 fun g hg => ?_
+    refine (Subgroup.normal_subgroupOf_iff_le_normalizer (BridgeG.normalClosure_le hLH)).2 fun g hg => ?_
     rw [Subgroup.mem_normalizer_iff]
     intro a
     refine ⟨fun ha => normalClosure_conj hg ha, fun ha => ?_⟩
@@ -1009,8 +962,8 @@ theorem component_map {H S L : Subgroup (GLV V)} (hSH : S ≤ H)
     rwa [hmapY₁] at this
   · have hLyq : CFSG.IsQuasisimple ↥(L.subgroupOf H) :=
       CFSG.LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hLH).symm
-        (isQuasisimple_native hcomp.2.2)
-    exact isQuasisimple_open (CFSG.LocalCores.isQuasisimple_map hLyq φ hLN)
+        (ClassicalInvolution.ModelFacts.native_isQuasisimple hcomp.2.2)
+    exact LocalAnalysis.GLTheoremA.T263.DX.open_of_native (CFSG.LocalCores.isQuasisimple_map hLyq φ hLN)
 
 end Images
 
@@ -1037,7 +990,7 @@ theorem lemma63 {G S L H₀ H : Subgroup (GLV V)} (h : Setup6 G S L) (hH₀ : H�
     exact sup_le (normalClosure_layerIn_le (hLS.trans' le_sup_left)) h0.S_le
   have hH' : Setup6 H S L := setup6_of_le h (hHH₀.trans hH₀) (sup_le hLH hSH)
   set φ := sectHom H h₀ h₁ with hφ
-  obtain ⟨hLperf, hLne⟩ := perfect_ne_bot_of_isQuasisimple h.component.2.2
+  obtain ⟨hLperf, hLne⟩ := Lemma63.perfect_ne_bot_of_isQuasisimple h.component.2.2
   have hLyA : L.subgroupOf H ≤ (normalClosure (layerIn H₀) L).subgroupOf H :=
     Subgroup.comap_mono hLA
   have hLyperf := commutator_subgroupOf_self hLH hLperf
@@ -1047,7 +1000,7 @@ theorem lemma63 {G S L H₀ H : Subgroup (GLV V)} (h : Setup6 G S L) (hH₀ : H�
     hnA (hO.le_of_normal hLyperf hLyne hLyA hle)
   have hNL := hO.commutator_ker_eq_bot hLyperf hLyA φ hnA
   have hnt' : ∃ l ∈ L, ∃ w ∈ W₁, l w - w ∉ W₀ := by
-    obtain ⟨y, hyL, hy⟩ := IsConcreteLE.not_le_iff_exists.1 hLyN
+    obtain ⟨y, hyL, hy⟩ := not_le_iff_exists_mem_notMem.1 hLyN
     refine ⟨y, hyL, ?_⟩
     by_contra hcon
     push Not at hcon
@@ -1062,3 +1015,50 @@ theorem lemma63 {G S L H₀ H : Subgroup (GLV V)} (h : Setup6 G S L) (hH₀ : H�
       gen := gen_map hO hLH hLperf hLne hLyA φ }
 
 end CFSG.CGT.Foote82
+
+end
+
+namespace CFSG.CGT.Foote82.CaseIClimbAux
+open CFSG.Quasithin.G11
+open scoped commutatorElement
+variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
+
+omit [Finite V] in
+public theorem tildeVWitness_of_sect {L₀ H : Subgroup (GLV V)} {W₀ W₁ : Submodule (ZMod 2) V}
+    (hL₀H : L₀ ≤ H) (h₀ : Invariant H W₀) (h₁ : Invariant H W₁)
+    (hUW₁ : commSpace L₀ ⊤ ≤ W₁) (hUW₀ : ∀ u ∈ commSpace L₀ ⊤, u ∈ W₀ ↔ u ∈ fixedSpace L₀)
+    (hsurj : ∀ w ∈ W₁, ∃ u ∈ commSpace L₀ ⊤, w - u ∈ W₀)
+    {X M : Type} [Group X] [AddGroup M] (Rel : X → M → M → Prop)
+    (α : ↥L₀ →* X) (hα : Function.Surjective α) (ψ : Sect W₀ W₁ →+ M)
+    (hψ : Function.Bijective ψ)
+    (hRel : ∀ (ℓ : ↥L₀) (q : Sect W₀ W₁),
+      Rel (α ℓ) (ψ q) (ψ (sectHom H h₀ h₁ (Subgroup.inclusion hL₀H ℓ) q))) :
+    TildeVWitness L₀ X M Rel := by
+  let β₀ : ↥(commSpace L₀ ⊤) →ₗ[ZMod 2] Sect W₀ W₁ :=
+    (W₀.comap W₁.subtype).mkQ ∘ₗ Submodule.inclusion hUW₁
+  have hβ₀ : ∀ u : ↥(commSpace L₀ ⊤), β₀ u = Submodule.Quotient.mk ⟨u, hUW₁ u.2⟩ :=
+    fun u => rfl
+  refine ⟨α, hα, ψ.comp β₀.toAddMonoidHom, ?_, ?_, ?_⟩
+  · refine hψ.2.comp fun q => ?_
+    obtain ⟨w, rfl⟩ := Submodule.Quotient.mk_surjective _ q
+    obtain ⟨u, hu, hwu⟩ := hsurj w w.2
+    refine ⟨⟨u, hu⟩, ?_⟩
+    show β₀ ⟨u, hu⟩ = _
+    rw [hβ₀]
+    exact (Lemma63.mk_eq_mk_iff _ _).2 (by rw [← neg_sub]; exact W₀.neg_mem hwu)
+  · ext u
+    simp only [AddMonoidHom.mem_ker, AddMonoidHom.comp_apply, Submodule.mem_toAddSubgroup,
+      Submodule.mem_comap, Submodule.subtype_apply]
+    rw [map_eq_zero_iff ψ hψ.1]
+    rw [show (β₀.toAddMonoidHom u) = β₀ u from rfl, hβ₀, Submodule.Quotient.mk_eq_zero]
+    exact hUW₀ u u.2
+  · intro ℓ w w' hw'
+    have e : β₀ w' = sectHom H h₀ h₁ (Subgroup.inclusion hL₀H ℓ) (β₀ w) := by
+      rw [hβ₀, hβ₀, sectHom_mk]
+      congr 1
+      exact Subtype.ext hw'
+    show Rel (α ℓ) (ψ (β₀ w)) (ψ (β₀ w'))
+    rw [e]
+    exact hRel ℓ (β₀ w)
+
+end CFSG.CGT.Foote82.CaseIClimbAux

@@ -143,7 +143,7 @@ theorem rho_J_eq_T0 (ht : h.IsT0 t) : (thompsonJ R).map h.rho = h.T0 := by
   set K := (thompsonJ R).map h.rho with hK
   apply le_antisymm (h.rho_J_le_T0 ht)
   have hAK : ∀ A, IsMaxElemAbelian R A → A.map h.rho ≤ K := fun A hA =>
-    Subgroup.map_mono (maxElem_le_thompsonJ hA)
+    Subgroup.map_mono (B6.le_thompsonJ hA)
   have hex : ∃ i, h.eElt t i ∈ K := by
     by_contra hcon
     push Not at hcon
@@ -156,7 +156,7 @@ theorem rho_J_eq_T0 (ht : h.IsT0 t) : (thompsonJ R).map h.rho = h.T0 := by
     obtain ⟨-, J, hC⟩ := h.maxElem_structure ht hA
     have hJ : J = ∅ := by
       by_contra hne
-      obtain ⟨i, hi⟩ := Finset.nonempty_iff_ne_empty.mpr hne
+      obtain ⟨i, hi⟩ := Finset.ne_empty_iff_nonempty.mp hne
       apply hcon i
       have hmem : h.eElt t i ∈ A.map h.rho :=
         (hC.mem_iff _).mpr (CoordCond.mono (Finset.singleton_subset_iff.mpr hi)

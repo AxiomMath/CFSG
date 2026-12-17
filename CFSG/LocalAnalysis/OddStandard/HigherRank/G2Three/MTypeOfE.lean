@@ -24,11 +24,11 @@ theorem isMTypeSchur_three_of_lieChar {E : Type} [Group E] [Finite E] (hq : CFSG
   let e := QuotientGroup.quotientMulEquivOfEq hZ
   refine Or.inl ⟨h2q, ?_, ?_, ?_⟩
   · rcases hL with ⟨τ, n, f, hm⟩
-    exact ⟨τ, n, f, CFSG.ComponentClassification.GSThmB.OddQuot.lieModel_of_equiv e.symm hm⟩
+    exact ⟨τ, n, f, Blueprint.LieModel.of_mulEquiv e.symm hm⟩
   · rw [hZ]; exact hev
   · intro n r hn hr h
     exact (hc n r hn hr (h.elim
-      (fun hh => Or.inl (CFSG.ComponentClassification.GSThmB.OddQuot.lieModel_of_equiv e hh))
-      (fun hh => Or.inr (CFSG.ComponentClassification.GSThmB.OddQuot.lieModel_of_equiv e hh)))).elim
+      (fun hh => Or.inl (Blueprint.LieModel.of_mulEquiv e hh))
+      (fun hh => Or.inr (Blueprint.LieModel.of_mulEquiv e hh)))).elim
 
 end CFSG.OddStandard.HigherRank.G2Three

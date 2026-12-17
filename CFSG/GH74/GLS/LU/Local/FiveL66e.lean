@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.LU.Local.FiveL66d
+import CFSG.Mathlib.Algebra.Group.Subgroup.Even
 
 public section
 
@@ -34,7 +35,7 @@ theorem pull_centralizer_inf (ψ : ↥X ≃* ↥X') {E' : Subgroup Gs} (hE : E' 
   · rintro ⟨h1, hxX⟩
     refine (mem_pull ψ _ hxX).mpr (Subgroup.mem_inf.mpr ⟨Subgroup.mem_centralizer_iff.mpr ?_, (ψ ⟨x, hxX⟩).2⟩)
     intro e he
-    obtain ⟨y, hyX, hye⟩ := exists_psi_eq ψ (hE he)
+    obtain ⟨y, hyX, hye⟩ := exists_elt ψ (hE he)
     have hy : y ∈ pull ψ E' := (mem_pull ψ _ hyX).mpr (by rw [hye]; exact he)
     have h2 := Subgroup.mem_centralizer_iff.mp h1 y hy
     have h3 := (pe_comm_iff ψ hyX hxX).mp h2
@@ -392,7 +393,7 @@ theorem ModelPic.five82_core (pic : ModelPic z t u K₁ K₂ ht hu z' S' K₁' K
       (Cz z').mul_mem ((Cz z').mul_mem ht'C hw'C) ((Cz z').inv_mem ht'C)
     have hW'C : zpowers (pe ψ w₁ hw₁C) ⊔ zpowers (t' * pe ψ w₁ hw₁C * t'⁻¹) ≤ Cz z' :=
       sup_le (Subgroup.zpowers_le.mpr hw'C) (Subgroup.zpowers_le.mpr hw2'C)
-    obtain ⟨w₀, hw₀C, hψw₀⟩ := exists_psi_eq ψ (hW'C hwW)
+    obtain ⟨w₀, hw₀C, hψw₀⟩ := exists_elt ψ (hW'C hwW)
     have hwtC : t * w₁ * t⁻¹ ∈ Cz z := (Cz z).mul_mem ((Cz z).mul_mem ht hw₁C) ((Cz z).inv_mem ht)
     have hpe2 : pe ψ (t * w₁ * t⁻¹) hwtC = t' * pe ψ w₁ hw₁C * t'⁻¹ := by
       have h := pe_conj ψ ht hw₁C

@@ -4,24 +4,13 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.I292CaseAAut
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
 namespace CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.I292CaseB
 
 open CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.I292CaseA Subgroup
-
-theorem eq_one_of_two_elt_p_elt {G : Type*} [Group G] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    {z : G} (h2 : ∃ k : ℕ, z ^ (2 ^ k) = 1) (hp' : ∃ k : ℕ, z ^ (p ^ k) = 1) : z = 1 := by
-  obtain ⟨i, hi⟩ := h2
-  obtain ⟨j, hj⟩ := hp'
-  have hcop : Nat.Coprime (2 ^ i) (p ^ j) :=
-    Nat.Coprime.pow _ _ ((Nat.coprime_primes Nat.prime_two hp).2 (Ne.symm hp2))
-  have h3 : orderOf z ∣ 2 ^ i := orderOf_dvd_of_pow_eq_one hi
-  have h4 : orderOf z ∣ p ^ j := orderOf_dvd_of_pow_eq_one hj
-  have h5 := Nat.dvd_gcd h3 h4
-  rw [hcop.gcd_eq_one] at h5
-  exact orderOf_eq_one_iff.1 (Nat.dvd_one.1 h5)
 
 theorem two_elt_mul {G : Type*} [Group G] {a b : G} (hab : Commute a b)
     (ha : ∃ k : ℕ, a ^ (2 ^ k) = 1) (hb : ∃ k : ℕ, b ^ (2 ^ k) = 1) :

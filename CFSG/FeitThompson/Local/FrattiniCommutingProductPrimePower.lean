@@ -4,6 +4,8 @@ public import CFSG.FeitThompson.Local.FrattiniQuotientPPowerElementaryAbelian
 import CFSG.FeitThompson.Foundations.ProductSubgroupsCardinality
 import CFSG.FeitThompson.Local.SolvableDerivedKernelCommutators
 import CFSG.FeitThompson.OddOrder.CommutingSubgroupsJoinProduct
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Coset.Card
 
 namespace CFSG.FeitThompson
 
@@ -62,13 +64,6 @@ theorem map_subtype_commutatorSupPowClosure (p : ℕ) (H : Subgroup G) :
           (Subgroup.commutator_mem_commutator (mem_top _) (mem_top _)), rfl⟩
     · exact ⟨(⟨x, hx⟩ : H) ^ p, pow_mem_commutatorSupPowClosure _, rfl⟩
 
-theorem exists_mul_eq_of_mem_sup_of_commute (hcomm : ∀ x ∈ U, ∀ y ∈ V, Commute x y) {g : G}
-    (hg : g ∈ U ⊔ V) : ∃ u ∈ U, ∃ v ∈ V, u * v = g := by
-  have hg' : g ∈ ((U ⊔ V : Subgroup G) : Set G) := hg
-  rw [coe_sup_eq_mul_of_commute hcomm] at hg'
-  obtain ⟨u, hu, v, hv, huv⟩ := Set.mem_mul.1 hg'
-  exact ⟨u, hu, v, hv, huv⟩
-
 theorem commutatorSupPowClosureIn_sup_of_commute (hcomm : ∀ x ∈ U, ∀ y ∈ V, Commute x y) :
     commutatorSupPowClosureIn p (U ⊔ V)
       = commutatorSupPowClosureIn p U ⊔ commutatorSupPowClosureIn p V := by
@@ -89,7 +84,7 @@ theorem natCard_sup_mul_natCard_inf_of_commute (hcomm : ∀ x ∈ U, ∀ y ∈ V
     Nat.card (U ⊔ V : Subgroup G) * Nat.card (U ⊓ V : Subgroup G) = Nat.card U * Nat.card V := by
   have h : Nat.card (U ⊔ V : Subgroup G) = Nat.card ((U : Set G) * (V : Set G)) := by
     rw [← coe_sup_eq_mul_of_commute hcomm]; rfl
-  rw [h, natCard_mul_mul_natCard_inf U V]
+  rw [h, card_setMul_mul_card_inf U V]
 
 theorem exists_natCard_sup_eq_pow (hp : p.Prime) (hU : Nat.card U = p ^ a)
     (hV : Nat.card V = p ^ b) (hcomm : ∀ x ∈ U, ∀ y ∈ V, Commute x y) :

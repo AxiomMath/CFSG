@@ -51,16 +51,6 @@ theorem twoPrimeResidualOf_map_equiv {A B : Type} [Group A] [Group B]
     Subgroup.map_id] at h3
   exact h3
 
-private theorem isSylowTwoOf_top_map_equiv' {G G₀ : Type} [Group G] [Group G₀]
-    (e : G ≃* G₀) {U : Subgroup G} (hU : IsSylowTwoOf U ⊤) :
-    IsSylowTwoOf (U.map e.toMonoidHom) ⊤ := by
-  refine ⟨le_top, hU.2.1.map e.toMonoidHom, ?_⟩
-  rw [show ((U.map e.toMonoidHom).subgroupOf ⊤).index =
-      (U.map e.toMonoidHom).index from Subgroup.relIndex_top_right _,
-    Subgroup.index_map_of_bijective e.bijective U]
-  have := hU.2.2
-  rwa [show (U.subgroupOf ⊤).index = U.index from Subgroup.relIndex_top_right _] at this
-
 theorem exists_mulEquiv_map_eq_of_isSylowTwoOf_top
     {G G₀ : Type} [Group G] [Group G₀] [Finite G]
     (e : G ≃* G₀) {U : Subgroup G} {U₀ : Subgroup G₀}
@@ -69,7 +59,7 @@ theorem exists_mulEquiv_map_eq_of_isSylowTwoOf_top
   classical
   have : Finite G₀ := Finite.of_equiv G e.toEquiv
   have hUmap : IsSylowTwoOf (U.map e.toMonoidHom) ⊤ :=
-    isSylowTwoOf_top_map_equiv' e hU
+    AGLEmbeddingD2.Tits.MsideParabolicEscape.ChevGen.isSylowTwoOf_top_map_equiv e hU
   have hidx : ∀ S : Subgroup G₀, IsSylowTwoOf S ⊤ → ¬ 2 ∣ S.index := by
     intro S hS
     have := hS.2.2

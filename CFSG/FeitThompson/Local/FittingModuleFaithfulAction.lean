@@ -5,6 +5,8 @@ import CFSG.FeitThompson.Local.FixedOrderElementaryAbelianCover
 import CFSG.FeitThompson.Local.FittingMonoNormal
 import CFSG.FeitThompson.Local.PrimeCentralizerMinimalFittingAbelian
 import CFSG.FeitThompson.Foundations.LiftHallByNormalComplement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -21,11 +23,6 @@ open scoped commutatorElement
 universe u
 
 variable {G : Type u} [Group G]
-
-theorem natCard_sup_eq_mul_of_le_normalizer {K T : Subgroup G} (hT : T ≤ normalizer (K : Set G))
-    (hdisj : K ⊓ T = ⊥) : Nat.card ↥(K ⊔ T) = Nat.card ↥K * Nat.card ↥T :=
-  natCard_eq_mul_of_mul_eq_of_inf_eq_bot
-    (Subgroup.coe_mul_of_right_le_normalizer_left K T hT).symm hdisj
 
 variable [Finite G] {p : ℕ} {H R R0 V K U N P : Subgroup G}
   (hc : IsPrimeCentralizerKernelSetup p H R R0 V K U N P)
@@ -91,9 +88,9 @@ theorem inf_sup_centralizer_V_eq_bot : (K ⊔ R0) ⊓ centralizer (V : Set G) = 
     eq_bot_iff.2 ((inf_le_inf_left K (inf_le_right (a := K ⊔ R0))).trans
       hc.inf_K_centralizer_V.le)
   have hcard1 : Nat.card ↥(K ⊔ C) = Nat.card ↥K * Nat.card ↥C :=
-    natCard_sup_eq_mul_of_le_normalizer hCnorm hdisjC
+    inv_card_sup hCnorm hdisjC
   have hcard2 : Nat.card ↥(K ⊔ R0) = Nat.card ↥K * Nat.card ↥R0 :=
-    natCard_sup_eq_mul_of_le_normalizer (hc.admissible.le.trans hc.R_le_normalizer_K) hc.inf_K_R0
+    inv_card_sup (hc.admissible.le.trans hc.R_le_normalizer_K) hc.inf_K_R0
   have hle : K ⊔ C ≤ K ⊔ R0 := sup_le le_sup_left inf_le_left
   have hdvd : Nat.card ↥C ∣ Nat.card ↥R0 := by
     have hd := Subgroup.card_dvd_of_le hle

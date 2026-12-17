@@ -52,7 +52,7 @@ theorem exists_fixed_sec_of_isPGroup [Finite G] {D P I : Subgroup G} (hD : IsPGr
   obtain ⟨Md, iA, iD, κ, hκ⟩ := exists_sectionModule hsec
   have : Finite Md := hκ.finite
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨p, hpP, hpI⟩ := _root_.IsConcreteLE.exists_of_lt hIP
+  obtain ⟨p, hpP, hpI⟩ := _root_.exists_mem_notMem_of_lt hIP
   have ha0 : Multiplicative.toAdd (κ ⟨p, hpP⟩) ≠ 0 := by
     intro h
     apply hpI

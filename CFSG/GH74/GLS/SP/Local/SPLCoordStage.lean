@@ -353,7 +353,7 @@ theorem coords_of_stage (hNM : NatModStmt) (D : SPLNot3 G) (hs : SPLSetup D.toSP
       dg_X₁ := fun u s => by
         have e : ε.symm (sl2D u) * ε.symm (sl2U s) =
             ε.symm (sl2U ((u : F) ^ 2 * s)) * ε.symm (sl2D u) := by
-          rw [← map_mul, ← map_mul, sl2D_mul_sl2U_eq]
+          rw [← map_mul, ← map_mul, Stage4.Hex.sl2D_mul_sl2U]
         have e' := congrArg (fun z : ↥D.K₁ => (z : G)) e
         simp only [Subgroup.coe_mul] at e'
         show ((ε.symm (sl2D u) : ↥D.K₁) : G) * ((ε.symm (sl2U s) : ↥D.K₁) : G) *

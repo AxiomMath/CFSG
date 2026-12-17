@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Tim77.Cor2BetaBasic
 public import CFSG.RankThree.GF2n.Stroth80.Sec7TailSimpleFactorsAut
 public import CFSG.LocalAnalysis.LargeEvenClassification.ProperSections
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -78,27 +79,6 @@ theorem cor2Beta_shape_of_family {Y : Subgroup G} {ι : Type} [Fintype ι] (X : 
     exact e.symm.iSup_comp (g := X)
 
 omit [Finite G] in
-theorem cor2Beta_le_normalizer_of_commute {A B : Subgroup G}
-    (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) : B ≤ normalizer (A : Set G) := by
-  intro q hq
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have h2 : q * x * q⁻¹ = x := by
-      calc q * x * q⁻¹ = (x * q) * q⁻¹ := by rw [← h x hx q hq]
-        _ = x := by group
-    rwa [h2]
-  · intro hx
-    have h1 := h _ hx q hq
-    have h3 : q * x = q * (q * x * q⁻¹) := by
-      calc q * x = (q * x * q⁻¹) * q := by group
-        _ = q * (q * x * q⁻¹) := h1
-    have h2 : x = q * x * q⁻¹ := mul_left_cancel h3
-    rw [h2]
-    exact hx
-
-omit [Finite G] in
 theorem cor2Beta_shape_of_decomp_mul {H E Y Q Gs : Subgroup G} (hd : Cor2BetaDecomp H E Y)
     (hQ : ∀ q ∈ Q, ∀ h ∈ H, q * h = h * q) (hGs : Gs = H ⊔ Q)
     (hQc : HasNormalTwoComplement ↥Q) : Cor2BetaShape Gs := by
@@ -108,9 +88,9 @@ theorem cor2Beta_shape_of_decomp_mul {H E Y Q Gs : Subgroup G} (hd : Cor2BetaDec
   have hHnK : ∀ i, H ≤ normalizer (K i : Set G) := fun i =>
     (Subgroup.normal_subgroupOf_iff_le_normalizer (hKH i)).mp (hKn i)
   have hQnK : ∀ i, Q ≤ normalizer (K i : Set G) := fun i =>
-    cor2Beta_le_normalizer_of_commute fun a ha b hb => (hQ b hb a (hKH i ha)).symm
+    LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm fun a ha b hb => (hQ b hb a (hKH i ha)).symm
   have hHnQ : H ≤ normalizer (Q : Set G) :=
-    cor2Beta_le_normalizer_of_commute fun a ha b hb => hQ a ha b hb
+    LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm fun a ha b hb => hQ a ha b hb
   let X : Fin r ⊕ Bool → Subgroup G := fun i => Sum.elim K (fun b => bif b then Y else Q) i
   have hXle : ∀ i, X i ≤ Gs := by
     rintro (i | b)

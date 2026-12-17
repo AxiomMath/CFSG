@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecKIb
 public import CFSG.Quasithin.Vol2.Ch10SecQ1G2
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -57,8 +60,8 @@ theorem sl3_hom_trivial [CharP K 2] [Finite K] {n : ℕ} (hn : Nat.card K = 2 ^ 
     rw [hn]
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn2
-  obtain ⟨c, hc0, hc1⟩ := exists_ne_zero_one h4
-  have hperf : commutator (SL3 K) = ⊤ := sl3_commutator_eq_top hc0 (sq_ne_one hc1)
+  obtain ⟨c, hc0, hc1⟩ := LocalAnalysis.RankThreeUC.S15.sp4e0_exists_ne_zero_one h4
+  have hperf : commutator (SL3 K) = ⊤ := sl3_commutator_eq_top hc0 (sq_ne_one_of_ne_one hc1)
   have hsimple : IsSimpleGroup (ProjectiveSpecialLinearGroup (Fin 3) K) :=
     (CFSG.LinearGroups.linear_projective_simple (n := 3) (K := K) (by norm_num)
       (Or.inl le_rfl)).2.1

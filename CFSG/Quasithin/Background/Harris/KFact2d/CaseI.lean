@@ -13,17 +13,8 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin E2P
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem isElemAbelian_mono {p : ℕ} {E W : Subgroup G} (hW : IsElemAbelian p W) (hle : E ≤ W) :
-    IsElemAbelian p E := CFSG.Open.IsElemAbelian.mono hW hle
-
-omit [Finite G] in
 theorem isElemAbelian_map_hom {p : ℕ} {W : Subgroup G} {Y : Type*} [Group Y] (f : G →* Y)
     (hW : IsElemAbelian p W) : IsElemAbelian p (W.map f) := CFSG.Open.IsElemAbelian.map hW _
-
-omit [Finite G] in
-theorem isElemAbelian_subgroupOf {p : ℕ} {W : Subgroup G} (K : Subgroup G)
-    (hW : IsElemAbelian p W) : IsElemAbelian p (W.subgroupOf K) :=
-  CFSG.Open.IsElemAbelian.subgroupOf hW K
 
 omit [Finite G] in
 theorem isElemAbelian_star {M H V : Subgroup G} (hV : IsElemAbelian 2 V) :
@@ -67,13 +58,13 @@ theorem caseI {T N K K0 V : Subgroup G} (hS : StarStmt) (hmp : MinParabolic K T 
       intro h
       apply hnV
       rw [← hstarA]
-      exact (star_mono h).trans (Ch3E213M.OS.star_le_normalizer (T := Subgroup.normalizer (V : Set G))
+      exact (E2.E22N.plumb_star_mono h).trans (Ch3E213M.OS.star_le_normalizer (T := Subgroup.normalizer (V : Set G))
         (V := V) le_rfl)
     have hcovA : ∀ B : Subgroup G, T ≤ B → B ≤ A → B = T ∨ B = A := by
       intro B hTB hBA
       have hBK : B ≤ K := hBA.trans hAK
       have hJB : kerIn N K ≤ B := hJT.trans hTB
-      have h1 := hcov (E2.star N K B) (star_mono hTB) (hstarA ▸ star_mono hBA)
+      have h1 := hcov (E2.star N K B) (E2.E22N.plumb_star_mono hTB) (hstarA ▸ E2.E22N.plumb_star_mono hBA)
       rcases h1 with h | h
       · left
         rw [← pre_star hBK hJB, h, pre_star hTK hJT]
@@ -93,10 +84,10 @@ theorem caseI {T N K K0 V : Subgroup G} (hS : StarStmt) (hmp : MinParabolic K T 
       refine ⟨hk * zk * hk⁻¹, ?_, by simp [map_mul, map_inv]⟩
       exact Subgroup.mem_subgroupOf.mpr
         (Subgroup.subset_closure ⟨(hk : G), hhkA, (zk : G), Subgroup.mem_subgroupOf.mp hzk, by simp⟩)
-    exact isElemAbelian_mono (isElemAbelian_map_hom (starMap N K)
-      (isElemAbelian_subgroupOf K hW)) hsub
+    exact S153D.isElemAbelian_mono_152 (isElemAbelian_map_hom (starMap N K)
+      (LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614.P614B1.isElemAbelian_subgroupOf K hW)) hsub
   have hVs := hS (E2.StarQuot N K) (E2.star N K K0) (E2.star N K T) (E2.star N K N)
-    (E2.star N K V) p trivial hX (isElemAbelian_star hV) (star_mono hVT)
+    (E2.star N K V) p trivial hX (isElemAbelian_star hV) (E2.E22N.plumb_star_mono hVT)
     (Ch3E213M.OS.star_le_normalizer hTV) hAtom
   set P := pCoreOf 2 (E2.star N K N) with hP
   set R := pre N K P with hR

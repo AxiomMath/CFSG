@@ -6,6 +6,8 @@ public import CFSG.Quasithin.H13.NQBlockOddRankOneBridge
 public import CFSG.Quasithin.H13.QTESylowStmt
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyL3Top
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyU3Top
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.LocalCore
 
 public section
 
@@ -124,7 +126,7 @@ theorem originalXTNormalComponent_of
   have hTY : T ≤ Y := le_sup_right.trans hXTY
   have hYK : Y ≤ normalizer (K : Set G) := (normal_subgroupOf_iff_le_normalizer hKY).mp hKn
   have hLN : normalizer (L : Set G) ≤ normalizer (X : Set G) :=
-    NQSetup.normalizer_le_normalizer_of_characteristic hXL hXc
+    normalizer_le_normalizer_of_characteristic hXL hXc
   have hTN : T ≤ normalizer (X : Set G) := (h.t_le.trans h.eq_normalizer.le).trans hLN
   have hTtop : IsSylowOf 2 T ⊤ := by
     rw [CFSG.ABGLocalTools.isSylowOf_iff, relIndex_top_right]
@@ -137,7 +139,7 @@ theorem originalXTNormalComponent_of
     exact mem_map_iff_mem (subtype_injective X)
   have hNAX : normalizer (X : Set G) ≤ normalizer (AX : Set G) := by
     rw [hAXdef]
-    exact LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _
+    exact Holt.General.NoRelevant.normalizer_le_normalizer_map _
   have hNA : ∀ g ∈ normalizer (X : Set G), ∀ a ∈ AX, g * a * g⁻¹ ∈ AX := fun g hg a ha =>
     (mem_normalizer_iff.mp (hNAX hg) a).mp ha
   have hAXT : AX ≤ T := by
@@ -202,7 +204,7 @@ theorem originalXTNormalComponent_of
   have : IsSimpleGroup G := h.simple
   have hYsqtk : CFSG.SectionRank.IsSQTKCat Y :=
     ⟨QuasithinUnique.isStronglyQuasithin_of_pCoreOf_ne_bot_of_evenRank h.qtke.2.2 hY2,
-      QuasithinUnique.isKGroupCat_of_kProper h.qtke.1
+      EvenSporadicStandard.HSStd.Zassenhaus.isKGroupCat_of_kProper_aux h.qtke.1
         (QuasithinUnique.ne_top_of_pCoreOf_ne_bot_of_simple h.nonabelian hY2)⟩
   obtain ⟨-, hSs, hSnab⟩ := id hJq
   have hσs : Function.Surjective ((QuotientGroup.mk' (center (K ⧸ CFSG.pCore 2 K))).comp
@@ -228,11 +230,11 @@ theorem originalXTNormalComponent_of
         rcases hmod with hmod | hmod
         · exact CFSG.QuasithinUnique.Setup.Family.primeLinearThreeExclusion ℓ hℓ (by omega)
             (Multiplicative W₁) multiplicative_mul_self L' hL'p ⟨inferInstance, hL'irr⟩
-            (CFSG.QuasithinUnique.Setup.Family.statedClassicalModel_of_mulEquiv
+            (StatedAPI.statedClassicalModel_of_mulEquiv
               (e'.trans eS).symm hmod) A hAN hA1 hAe
         · exact CFSG.QuasithinUnique.Setup.Family.primeUnitaryThreeExclusion ℓ hℓ hℓ5
             (Multiplicative W₁) multiplicative_mul_self L' hL'p ⟨inferInstance, hL'irr⟩
-            (CFSG.QuasithinUnique.Setup.Family.statedClassicalModel_of_mulEquiv
+            (StatedAPI.statedClassicalModel_of_mulEquiv
               (e'.trans eS).symm hmod) A hAN hA1 hAe
     omega
   · refine ⟨K, hKc, hKloc, hKY, hKn, hXK, hKM, hKF, hKX, hRXK, hJq, hZ13, hJrk, hScat, hSsqt,

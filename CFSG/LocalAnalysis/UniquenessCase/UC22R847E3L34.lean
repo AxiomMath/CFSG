@@ -95,7 +95,7 @@ theorem R847E3.two_le_pRank_centE_of_l34 (hG3 : Gls3StronglyThreeEmbeddedPlus)
     have hc : b * y * b⁻¹ * y⁻¹ ∈ k.M := k.M.mul_mem (k.M.mul_mem (k.M.mul_mem (hB₁M hb) hyM)
       (k.M.inv_mem (hB₁M hb))) (k.M.inv_mem hyM)
     have h1 : uc22p21cPi k.M ⟨b * y * b⁻¹ * y⁻¹, hc⟩ = 1 :=
-      (QuotientGroup.eq_one_iff _).2 ((CFSG.mem_openPCoreOf_iff ⟨_, hc⟩).1 (hB₁Y b hb y hy))
+      (QuotientGroup.eq_one_iff _).2 ((RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff ⟨_, hc⟩).1 (hB₁Y b hb y hy))
     have h2 : (⟨b * y * b⁻¹ * y⁻¹, hc⟩ : ↥k.M) =
         ⟨b, hB₁M hb⟩ * ⟨y, hyM⟩ * ⟨b, hB₁M hb⟩⁻¹ * ⟨y, hyM⟩⁻¹ := rfl
     rw [h2, map_mul, map_mul, map_mul, map_inv, map_inv] at h1

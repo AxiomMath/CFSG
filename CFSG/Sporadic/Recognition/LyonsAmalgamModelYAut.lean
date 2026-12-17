@@ -132,7 +132,7 @@ theorem filter_tablePerm_orderOf {E : Array Table}
   exact (ordTest_iff_perm (rep_of_mem_toList hE hT) hm).symm
 
 theorem tp_uTabs_eq_ug (h : tablesOK = true) {i : ℕ} (hi : i < 4) : tp deg uTabs[i]! = ug i :=
-  rep_unique (rep_tp (tablesOK_perm h _ (uTabs_mem_tables h hi)).1) (rep_u h hi)
+  EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique (rep_tp (tablesOK_perm h _ (uTabs_mem_tables h hi)).1) (rep_u h hi)
 
 theorem Y0_eq_closure_pair (h : YOK) :
     Subgroup.closure ({ug 0, ug 3} : Set (Perm (Fin deg))) = Y0 := by

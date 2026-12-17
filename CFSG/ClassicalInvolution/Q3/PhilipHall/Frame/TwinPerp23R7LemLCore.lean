@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinADescent3Fam
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -108,9 +110,9 @@ theorem clauses_coreFam {Ω : Set (Subgroup G)} (hΩ : HypOmegaGen Ω) (C : Subg
     { omega1 := ?_, omega2 := ?_, omega3 := ?_, omega4 := ?_, omega5 := ?_ }
   · rintro _ ⟨J, hJ, ⟨P, hP, hPC⟩, rfl⟩
     obtain ⟨z, hz, hzm, hS, hnc⟩ := TwinEdge.Fam.member_data hΩ hJ hP hPC
-    exact ⟨⟨z, isUniqueInvolution_mono hz ((tightCore_le _).trans inf_le_left) hzm⟩, P, hS, hnc⟩
+    exact ⟨⟨z, AscL62.isUniqueInvolution_of_le hz ((tightCore_le _).trans inf_le_left) hzm⟩, P, hS, hnc⟩
   · rintro _ ⟨J, hJ, -, rfl⟩
-    exact Or.inl (tightCore_tightCore _)
+    exact Or.inl (TwinEdge.tightCore_idem _)
   · rintro _ ⟨J₁, hJ₁, ⟨P₁, hP₁, hP₁C⟩, rfl⟩ _ ⟨J₂, hJ₂, ⟨P₂, hP₂, hP₂C⟩, rfl⟩ Q Q' hQ hQ'
     obtain ⟨-, -, -, hS₁, -⟩ := TwinEdge.Fam.member_data hΩ hJ₁ hP₁ hP₁C
     obtain ⟨-, -, -, hS₂, -⟩ := TwinEdge.Fam.member_data hΩ hJ₂ hP₂ hP₂C
@@ -170,7 +172,7 @@ theorem clauses_coreFam {Ω : Set (Subgroup G)} (hΩ : HypOmegaGen Ω) (C : Subg
     have hJJ : J₁ ≠ J₂ := fun h => hne (by rw [h])
     obtain ⟨z₀, hz₀, hz₀m, -, -⟩ := TwinEdge.Fam.member_data hΩ hJ₁ hP₁ hP₁C
     have hle₁ : tightCore (J₁ ⊓ C) ≤ J₁ := (tightCore_le _).trans inf_le_left
-    have hzz : z = z₀ := hz.eq (isUniqueInvolution_mono hz₀ hle₁ hz₀m)
+    have hzz : z = z₀ := hz.eq (AscL62.isUniqueInvolution_of_le hz₀ hle₁ hz₀m)
     subst hzz
     have hvJ₂C : v ∈ J₂ ⊓ C := tightCore_le _ hv
     have hnc' : ¬ ∀ w ∈ J₂, v * w = w * v := fun h =>
@@ -178,7 +180,7 @@ theorem clauses_coreFam {Ω : Set (Subgroup G)} (hΩ : HypOmegaGen Ω) (C : Subg
     have hn := hΩ.omega5 J₁ hJ₁ J₂ hJ₂ hJJ z hz₀ v hvJ₂C.1 hnc' hv2 hvz
     have hvC : v ∈ C := hvJ₂C.2
     have hconj : conjSub v (J₁ ⊓ C) = J₁ ⊓ C := by
-      rw [conjSub_inf, tl3_conjSub_eq_of_mem_normalizer hn, conjSub_eq_self_of_mem hvC]
+      rw [conjSub_inf, RouteD.conjSub_eq_of_mem_normalizer hn, conjSub_eq_self_of_mem hvC]
     exact mem_normalizer_of_conjSub_eq
       (conjSub_tightCore_of_mem_normalizer (mem_normalizer_of_conjSub_eq hconj))
 
@@ -201,7 +203,7 @@ theorem not_mem_omegaNbr_of_core (hΩ : HypOmegaGen Ω) (hA2 : IsPGroup 2 ↥A)
   rintro ⟨-, -, R', hR', hR'J, hR'N⟩
   have hR'syl : IsSylow2In R' J := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hJ hR' hR'J
   have hR'z : R' ≤ Subgroup.centralizer ({z} : Set G) :=
-    Sec6Gen.le_centralizer_of_le_normalizer' hz hR'N
+    T3.le_centralizer_of_le_normalizer' hz hR'N
   have hzA : ∀ a ∈ A, a * z = z * a := fun a ha =>
     ((Subgroup.mem_centralizer_iff.mp ((tightCore_le _).trans inf_le_right hzK)) a ha)
   have hAJ := le_trivialOnQuot_of_sylCent hΩ h2 hJ hJC
@@ -222,7 +224,7 @@ theorem not_mem_omegaNbr_of_core (hΩ : HypOmegaGen Ω) (hA2 : IsPGroup 2 ↥A)
     intro b hb
     have hb' : b ∈ Subgroup.normalizer
         ((K ⊓ Subgroup.centralizer (A : Set G) : Subgroup G) : Set G) :=
-      mem_normalizer_inf' (hPK hb) (Subgroup.le_normalizer (hPc hb))
+      LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hPK hb) (Subgroup.le_normalizer (hPc hb))
     exact mem_normalizer_of_conjSub_eq (conjSub_tightCore_of_mem_normalizer hb')
   exact h ⟨P, hPJc, hPKc⟩
 
@@ -333,10 +335,10 @@ theorem cfg64_of_core (hΩ : HypOmegaGen Ω) (hN : NbrCore Ω C)
         exact Subgroup.map_mono h.hvT
       hRN := by
         rw [← hUVmap]
-        exact map_le_normalizer_map h.hRN
+        exact normalizer_map_subtype h.hRN
       hTN := by
         rw [← hUVmap]
-        exact map_le_normalizer_map h.hTN }
+        exact normalizer_map_subtype h.hTN }
 
 theorem aEmpty_restrict_coreFam (hΩ : HypOmegaGen Ω) (hA : ∀ M ∈ Ω, AEmpty Ω M)
     (hN : NbrCore Ω C) (hXC : X ≤ C)

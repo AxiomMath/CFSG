@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec2Statements
 public import CFSG.Quasithin.SteinbergBSConjugateOrbits
 public import CFSG.Quasithin.Vol2.Ch12Sec7L24
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Adapters.StatedClassicalOrders
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -28,7 +31,7 @@ theorem mem_L_of_orderOf_three (h128 : Stmt12_2_8) {T L V : Subgroup G} (h : Hyp
   · exfalso
     have h135 := dvd_card_quot_pCore h.hatA6 (MulEquiv.refl _)
     rcases hL32 with ⟨-, hM⟩ | ⟨h0, -⟩ | ⟨h0, -⟩ | ⟨h0, -⟩
-    · rw [card_of_statedPSL (by norm_num) hM] at h135
+    · rw [StatedAPI.card_of_statedClassicalModel_psl (by norm_num) hM] at h135
       exact absurd h135 (by decide)
     all_goals exact absurd h0 (by norm_num)
   · rw [h3]
@@ -122,11 +125,11 @@ theorem card_le_three (h1222 : Stmt12_2_2) (h2 : Lemma12_7_2) (h128 : Stmt12_2_8
     obtain ⟨-, -, hall⟩ := ((h1222 G T hy.simple hy.nonabelian hy.qtke hy.sylow).resolve_left
       hy.notAlt) L hy.maximal hy.faithful hy.quasisimple
     rcases (hall V hy.irrPlus).2.1 p (hPM hp).1 with h | h
-    · exact SteinbergBS.mem_normalizer_of_conjugate_eq h
+    · exact LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq h
     · exfalso
       have hz' : z ∈ V ⊓ CFSG.conjugate V p := by
         refine Subgroup.mem_inf.2 ⟨hzV, ?_⟩
-        rw [SteinbergBS.mem_conjugate_iff,
+        rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv,
           Subgroup.mem_centralizer_singleton_iff.1 (hPM hp).2, mul_inv_cancel_right]
         exact hzV
       rw [h, Subgroup.mem_bot] at hz'
@@ -165,7 +168,7 @@ theorem card_le_three (h1222 : Stmt12_2_2) (h2 : Lemma12_7_2) (h128 : Stmt12_2_8
       · rw [h1] at hpMV
         exact hpMV
       · rw [h1] at hpMV
-        obtain ⟨k, hk⟩ := exists_pow_mem_of_mem_sup hT2
+        obtain ⟨k, hk⟩ := exists_two_pow_mem_of_mem_sup hT2
           (autOn_le_normalizer_autOn hy.normalizes hTV hLV) hpMV
         obtain ⟨m, hm⟩ := hP3 p
         have hpm : φ p ^ 3 ^ m = 1 := by rw [← map_pow, hm, map_one]

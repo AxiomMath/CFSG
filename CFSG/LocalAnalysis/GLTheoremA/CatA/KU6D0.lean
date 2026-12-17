@@ -10,23 +10,16 @@ public section
 namespace CFSG.LocalAnalysis.GLTheoremA
 
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremB CFSG.HardMathSupport.Solomon.Coordinator
-open CFSG.LocalAnalysis.GLTheoremA.I142N (GLALayer_eq_sSup le_GLALayer GLALayer_le_of GLALayer_le)
+open CFSG.LocalAnalysis.GLTheoremA.I142N (GLALayer_eq_sSup le_GLALayer GLALayer_le_of)
 open scoped commutatorElement
 
 namespace KU6D0
 
 variable {G : Type} [Group G]
 
-theorem not_dvd_card_O [Finite G] (J : Subgroup G) : ¬ 3 ∣ Nat.card (GLAPPrimeCoreOf 3 J) :=
-  not_dvd_card_glaPPrimeCoreOf Nat.prime_three J
-
 theorem O_conj_mem [Finite G] (J : Subgroup G) {g x : G} (hg : g ∈ Subgroup.normalizer (J : Set G))
     (hx : x ∈ GLAPPrimeCoreOf 3 J) : g * x * g⁻¹ ∈ GLAPPrimeCoreOf 3 J :=
   (Subgroup.mem_normalizer_iff.1 (normalizer_le_normalizer_glaPPrimeCoreOf 3 J hg) x).1 hx
-
-theorem O_le (J : Subgroup G) : GLAPPrimeCoreOf 3 J ≤ J := by
-  unfold GLAPPrimeCoreOf
-  exact Subgroup.map_subtype_le _
 
 theorem exists_cover [Finite G] {J D : Subgroup G} (hD : D ≤ Subgroup.normalizer (J : Set G))
     (hDe : IsElemAbelian 3 D) (hcomm : ∀ d ∈ D, ∀ j ∈ J, ⁅j, d⁆ ∈ GLAPPrimeCoreOf 3 J)
@@ -41,7 +34,7 @@ theorem exists_cover [Finite G] {J D : Subgroup G} (hD : D ≤ Subgroup.normaliz
     rw [Subgroup.mem_subgroupOf] at hn ⊢
     simpa using hOn g g.2 _ hn⟩
   have hOle : GLAPPrimeCoreOf 3 J ≤ Subgroup.normalizer (J : Set G) :=
-    (O_le J).trans Subgroup.le_normalizer
+    (HardMathSupport.Solomon.UniquenessMaximal.core_le_self J).trans Subgroup.le_normalizer
   have hNcard : ¬ 3 ∣ Nat.card Nn := by
     have e : Nat.card Nn = Nat.card ↥(GLAPPrimeCoreOf 3 J) :=
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hOle).toEquiv
@@ -80,7 +73,7 @@ theorem exists_cover [Finite G] {J D : Subgroup G} (hD : D ≤ Subgroup.normaliz
     simpa [γ] using hcO
   have hcJ : ((c : ↥(Subgroup.normalizer (J : Set G))) : G) ∈ J := by
     have h1 : j * (((c : ↥(Subgroup.normalizer (J : Set G))) : G)⁻¹ * j)⁻¹ ∈ J :=
-      J.mul_mem hj (J.inv_mem ((O_le J) hcj))
+      J.mul_mem hj (J.inv_mem ((HardMathSupport.Solomon.UniquenessMaximal.core_le_self J) hcj))
     simpa using h1
   refine ⟨((c : ↥(Subgroup.normalizer (J : Set G))) : G), ⟨hcJ, ?_⟩, hcj⟩
   refine Subgroup.mem_centralizer_iff.2 fun d hd => ?_
@@ -161,7 +154,7 @@ theorem exists_nontrivial [Finite G] (hb : CatDistinct.OrderBridge) {X J D K : S
   by_contra hall
   push Not at hall
   set H : Subgroup G := J ⊓ Subgroup.centralizer (D : Set G) with hHdef
-  have hKH : K ≤ H := by rw [hK]; exact GLALayer_le _
+  have hKH : K ≤ H := by rw [hK]; exact HardMathSupport.Solomon.Coordinator.i25_layer_le _
   have hKJ : K ≤ J := hKH.trans inf_le_left
   have hcm : ∀ d ∈ D, ∀ j ∈ J, ⁅j, d⁆ ∈ GLAPPrimeCoreOf 3 J := by
     intro d hd j hj
@@ -260,7 +253,7 @@ theorem u6d0_of_facts (hF : KU6CentL2eightFact) (hb : CatDistinct.OrderBridge) (
   obtain ⟨X, hX⟩ := hJX
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨d₀, hd₀, hα1⟩ := exists_nontrivial hb hX hJ6 hD0N hD0 hK hKL2
-  have hKH : K ≤ J ⊓ Subgroup.centralizer (D₀ : Set G) := by rw [hK]; exact GLALayer_le _
+  have hKH : K ≤ J ⊓ Subgroup.centralizer (D₀ : Set G) := by rw [hK]; exact HardMathSupport.Solomon.Coordinator.i25_layer_le _
   have hKJ : K ≤ J := hKH.trans inf_le_left
   have hKC : ∀ k ∈ K, ∀ d ∈ D₀, d * k = k * d := fun k hk d hd =>
     Subgroup.mem_centralizer_iff.1 (Subgroup.mem_inf.1 (hKH hk)).2 d hd
@@ -303,7 +296,7 @@ theorem u6d0_of_facts (hF : KU6CentL2eightFact) (hb : CatDistinct.OrderBridge) (
     rw [hk]
     rfl
   have hcatM : catalogIs (↥ρ.range ⧸ f.ker) S10.isL2eight :=
-    KU6T9.catalogIs_of_mulEquiv hKL2 (QuotientGroup.quotientKerEquivOfSurjective f hf)
+    catalogIs_of_mulEquiv_src hKL2 (QuotientGroup.quotientKerEquivOfSurjective f hf)
   let AN : ↥A →* MulAut (PSimple 3 J) := (chevAut 3 J).comp (Subgroup.inclusion hAN)
   have hcommA : ∀ a b : ↥A, a * b = b * a := fun a b =>
     Subtype.ext (congrArg Subtype.val (hA.1.is_comm.comm a b))

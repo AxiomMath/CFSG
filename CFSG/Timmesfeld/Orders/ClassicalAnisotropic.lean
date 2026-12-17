@@ -2,6 +2,8 @@ module
 
 public import CFSG.Timmesfeld.Orders.ClassicalTransitive
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalAnisotropicPlaneRegular
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -11,10 +13,6 @@ open QuadraticMap CFSG.ClassicalGroups.Orthogonal Module
 
 variable {K A : Type*} [Field K] [Finite K] [CharP K 2] [AddCommGroup A] [Module K A]
   {Q : QuadraticForm K A}
-
-theorem exists_sq_eq_of_charTwo (a : K) : ∃ c : K, c ^ 2 = a := by
-  obtain ⟨c, hc⟩ := FiniteField.isSquare_of_char_two (ringChar.eq K 2) a
-  exact ⟨c, by rw [hc, pow_two]⟩
 
 theorem card_norm_eq_one [FiniteDimensional K A] (hA : finrank K A = 2)
     (hani : ∀ x, x ≠ 0 → Q x ≠ 0) : Nat.card {x : A // Q x = 1} = Nat.card K + 1 := by
@@ -36,7 +34,7 @@ theorem card_norm_eq_one [FiniteDimensional K A] (hA : finrank K A = 2)
       subst hcc
       exact Prod.ext rfl (Subtype.ext (smul_right_injective A c.ne_zero h'))
     · rintro ⟨y, hy⟩
-      obtain ⟨c, hc⟩ := exists_sq_eq_of_charTwo (Q y)
+      obtain ⟨c, hc⟩ := exists_sq_eq_charTwo (Q y)
       have hc0 : c ≠ 0 := by
         rintro rfl
         exact hani y hy (by rw [← hc, zero_pow two_ne_zero])
@@ -74,7 +72,7 @@ theorem card_orthogonalGroup_of_anisotropic [FiniteDimensional K A] (hA : finran
     rw [QuadraticMap.map_zero] at hx₀
     exact zero_ne_one hx₀
   have hQx₀ : Q x₀ ≠ 0 := by rw [hx₀]; exact one_ne_zero
-  have hxx : polar Q x₀ x₀ = 0 := by rw [polar_self_eq_two_mul, h2, zero_mul]
+  have hxx : polar Q x₀ x₀ = 0 := by rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, h2, zero_mul]
   obtain ⟨y, hy⟩ := exists_polar_ne_zero hQ hx₀0
   set y₀ := (polar Q x₀ y)⁻¹ • y
   have hxy : polar Q x₀ y₀ = 1 := by rw [polar_smul_right_eq, inv_mul_cancel₀ hy]

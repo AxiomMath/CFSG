@@ -44,3 +44,26 @@ open CFSG.Sporadic.Th.Native
   X.foldl (fun c x => c + Y.countP (r x)) 0
 
 end CFSG.Sporadic.Schreier.Native
+
+end
+
+namespace CertificateChecks.KernelRuTwoB
+open CFSG.Sporadic.Schreier.Native
+set_option maxRecDepth 400000
+
+public theorem divParts_five : divParts 5 = [1] := by decide
+
+end CertificateChecks.KernelRuTwoB
+
+namespace CFSG.KC.LQT.A6
+
+public theorem _root_.CertificateChecks.KernelSpor.B24603.divParts3 : CFSG.Sporadic.Schreier.Native.divParts 3 = [1] := by decide
+
+end CFSG.KC.LQT.A6
+
+namespace CFSG.KC.Child3
+open CFSG.Sporadic.Schreier.Native
+
+public theorem divParts_two : divParts 2 = [1] := by decide
+
+end CFSG.KC.Child3

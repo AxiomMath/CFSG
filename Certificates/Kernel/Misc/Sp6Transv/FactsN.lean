@@ -2,6 +2,7 @@ module
 
 public import Certificates.Kernel.Misc.Sp6Transv.FactsQ
 import CFSG.Certificates.Kernel.Misc.PermClosProof
+import CFSG.Certificates.Kernel.LocalQTPermSound
 
 public section
 
@@ -77,11 +78,11 @@ theorem Hyp.le_Q (H : Hyp z t s f0 f2 q) {R : Subgroup H6}
   rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at hyx
   obtain ⟨k', hk', ek'⟩ := T1_facts.2.2 y hy
   have h := inter_at k hk
-  simp only [interAt, letB_eq] at h
+  simp only [interAt, CFSG.KC.Misc.E6Std.letB_eq'] at h
   cases hb : Nat.ble 1048576 (NB k)
   · rw [hb] at h
-    obtain ⟨hr, h⟩ := andB_eq_true h
-    obtain ⟨hlo, hhi⟩ := andB_eq_true h
+    obtain ⟨hr, h⟩ := CFSG.KS.Mat3.andB_true3 h
+    obtain ⟨hlo, hhi⟩ := CFSG.KS.Mat3.andB_true3 h
     have hr' : NB k ≤ 512 := Nat.ble_eq.mp hr
     have hy' : MULF (MULF (MULF (KS 7) (KS 7)) (E k)) (MULF (KS 5) (KS 5)) = enc6 y := by
       rw [← ek, ← enc_cs0.1, ← enc_cs0.2, ← emul, ← emul, ← emul, ← emul, ← hyx, hc]
@@ -89,12 +90,12 @@ theorem Hyp.le_Q (H : Hyp z t s f0 f2 q) {R : Subgroup H6}
     have hne := not_mem_of_gap
       (y := MULF (MULF (MULF (KS 7) (KS 7)) (E k)) (MULF (KS 5) (KS 5))) sort_T1 hr'
       (fun h0 => by
-        have h' := Nat.blt_eq.mp (impB_eq_true hlo (Nat.blt_eq.mpr h0))
+        have h' := Nat.blt_eq.mp (CFSG.KC.LQT.PH.impB_true hlo (Nat.blt_eq.mpr h0))
         rwa [Nat.pred_eq_sub_one] at h')
-      (fun h1 => Nat.blt_eq.mp (impB_eq_true hhi (Nat.blt_eq.mpr h1))) k' hk'
+      (fun h1 => Nat.blt_eq.mp (CFSG.KC.LQT.PH.impB_true hhi (Nat.blt_eq.mpr h1))) k' hk'
     exact absurd (ek'.symm.trans hy'.symm) hne
   · rw [hb] at h
-    obtain ⟨hj, he⟩ := andB_eq_true h
+    obtain ⟨hj, he⟩ := CFSG.KS.Mat3.andB_true3 h
     obtain ⟨g, hg, eg⟩ := H.Q_facts.1 _ (Nat.blt_eq.mp hj)
     rw [Nat.eq_of_beq_eq_true he, ← ek] at eg
     rwa [← eq_of_enc eg]
@@ -102,20 +103,15 @@ theorem Hyp.le_Q (H : Hyp z t s f0 f2 q) {R : Subgroup H6}
 theorem letN_eq (y : ℕ) (k : ℕ → ℕ) : letN y k = k y := by
   cases y <;> rfl
 
-theorem orB_true {a b : Bool} (h : CFSG.KC.Ord.orB a b = true) : a = true ∨ b = true := by
-  cases a
-  · exact Or.inr h
-  · exact Or.inl rfl
-
 theorem sp_parts :
     (∀ k < 12, treeAt MULF ONE (fun l => KS (Nat.add 5 l)) 2 K KP k = true) ∧
     (∀ k < 12, invAt K KI k = true) ∧ (∀ m < 30, spanAt EQ SQ SKI K KI SE SPP SS m = true) ∧
     coverQ EQ SQ (KS 0) = true := by
   have h : spB 0 = true := PK.all 0 (by norm_num)
   unfold spB at h
-  obtain ⟨h1, h⟩ := andB_eq_true h
-  obtain ⟨h2, h⟩ := andB_eq_true h
-  obtain ⟨h3, h4⟩ := andB_eq_true h
+  obtain ⟨h1, h⟩ := CFSG.KS.Mat3.andB_true3 h
+  obtain ⟨h2, h⟩ := CFSG.KS.Mat3.andB_true3 h
+  obtain ⟨h3, h4⟩ := CFSG.KS.Mat3.andB_true3 h
   have r : ∀ {n : ℕ} {f : ℕ → Bool}, allR 0 n f = true → ∀ i < n, f i = true :=
     fun h i hi => (allR_iff _ _ _).1 h i (Nat.zero_le _) (by omega)
   exact ⟨r h1, r h2, r h3, h4⟩
@@ -137,9 +133,9 @@ theorem tree_mem (gens : List H6) {G : ℕ → ℕ} (hG : ∀ j < gens.length, G
       exact ⟨1, one_mem _, by rw [enc_one]; exact (Nat.eq_of_beq_eq_true h).symm⟩
     | succ k =>
       have h := ht (k + 1) hk
-      simp only [treeAt, letB_eq] at h
-      obtain ⟨hp, h⟩ := andB_eq_true h
-      obtain ⟨hl, he⟩ := andB_eq_true h
+      simp only [treeAt, CFSG.KC.Misc.E6Std.letB_eq'] at h
+      obtain ⟨hp, h⟩ := CFSG.KS.Mat3.andB_true3 h
+      obtain ⟨hl, he⟩ := CFSG.KS.Mat3.andB_true3 h
       obtain ⟨g, hg, hge⟩ := ih _ (Nat.blt_eq.mp hp) (by have := Nat.blt_eq.mp hp; omega)
       refine ⟨g * gens.getD _ 1, mul_mem hg (hmem _ (Nat.blt_eq.mp hl)), ?_⟩
       rw [emul, hge, ← hG _ (Nat.blt_eq.mp hl)]
@@ -165,7 +161,7 @@ theorem Hyp.K_mem (H : Hyp z t s f0 f2 q) :
   obtain ⟨g, hg, eg⟩ := tree_mem [cs0, cs1] hG sp_parts.1 k hk
   have hi := sp_parts.2.1 k hk
   unfold invAt at hi
-  obtain ⟨h1, h2⟩ := andB_eq_true hi
+  obtain ⟨h1, h2⟩ := CFSG.KS.Mat3.andB_true3 hi
   exact ⟨g, hle hg, eg, by rw [eg]; exact Nat.eq_of_beq_eq_true h2, Nat.blt_eq.mp h1⟩
 
 theorem Hyp.normal_cases (H : Hyp z t s f0 f2 q) {R : Subgroup H6}
@@ -178,17 +174,17 @@ theorem Hyp.normal_cases (H : Hyp z t s f0 f2 q) {R : Subgroup H6}
     have hRQ := H.le_Q hR h2 hN
     obtain ⟨i, hi, ei⟩ := H.Q_facts.2.2 x (hRQ hxR)
     have hc := (allN_iff _ _).1 sp_parts.2.2.2 i hi
-    rcases orB_true hc with h | h
+    rcases CFSG.KC.Hall82K.orB_eq_true82 hc with h | h
     · exact absurd (eq_of_enc (by rw [ei, enc_one]; exact Nat.eq_of_beq_eq_true h)) hx1
-    rcases orB_true h with h | h
+    rcases CFSG.KC.Hall82K.orB_eq_true82 h with h | h
     · exact absurd (eq_of_enc (by rw [ei, H.es]; exact Nat.eq_of_beq_eq_true h)) hxs
     obtain ⟨m, hm, hmi⟩ := (anyN_iff _ _).1 h
     have hsq : SQ m = i := Nat.eq_of_beq_eq_true hmi
     have hsp := sp_parts.2.2.1 m hm
     unfold spanAt at hsp
-    obtain ⟨-, hsp⟩ := andB_eq_true hsp
-    obtain ⟨hk, hsp⟩ := andB_eq_true hsp
-    obtain ⟨htr, hso⟩ := andB_eq_true hsp
+    obtain ⟨-, hsp⟩ := CFSG.KS.Mat3.andB_true3 hsp
+    obtain ⟨hk, hsp⟩ := CFSG.KS.Mat3.andB_true3 hsp
+    obtain ⟨htr, hso⟩ := CFSG.KS.Mat3.andB_true3 hsp
     have hkl : ∀ l < 5, SKI (Nat.add (Nat.mul 5 m) l) < 12 := fun l hl =>
       Nat.blt_eq.mp ((allN_iff _ _).1 hk l hl)
     choose! kg hkgC hkgK hkgI _ using H.K_mem
@@ -207,7 +203,7 @@ theorem Hyp.normal_cases (H : Hyp z t s f0 f2 q) {R : Subgroup H6}
           true := by
       rw [hlen]
       exact fun k hk => (allR_iff _ _ _).1 htr k (Nat.zero_le _) (by omega)
-    obtain ⟨-, h32, -⟩ := clos_card_proved enc6_enc gens hG (N := 32) (by norm_num) ht
+    obtain ⟨-, h32, -⟩ := CFSG.KC.Misc.Clos.clos_card enc6_enc gens hG (N := 32) (by norm_num) ht
       (fun k hk => (allR_iff _ _ _).1 hso k (Nat.zero_le _) (by omega))
     have hle : Subgroup.closure {g | g ∈ gens} ≤ R := by
       rw [Subgroup.closure_le]

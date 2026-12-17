@@ -17,19 +17,12 @@ section Perm
 
 variable {α : Type*} [DecidableEq α] [Fintype α]
 
-theorem sign_eq_one_of_odd_orderOf {σ : Perm α} (h : Odd (orderOf σ)) : sign σ = 1 := by
-  have h1 : sign σ ^ orderOf σ = 1 := by rw [← map_pow, pow_orderOf_eq_one, map_one]
-  rcases Int.units_eq_one_or (sign σ) with h2 | h2
-  · exact h2
-  · rw [h2, h.neg_one_pow] at h1
-    exact absurd h1 (by decide)
-
 theorem closure_odd_eq_alternatingGroup :
     Subgroup.closure {σ : Perm α | Odd (orderOf σ)} = alternatingGroup α := by
   apply le_antisymm
   · rw [Subgroup.closure_le]
     intro σ hσ
-    exact mem_alternatingGroup.2 (sign_eq_one_of_odd_orderOf hσ)
+    exact mem_alternatingGroup.2 (ComponentClassification.FooteLit.AltCore.sign_eq_one_of_odd hσ)
   · rw [← closure_three_cycles_eq_alternating]
     refine Subgroup.closure_mono fun σ hσ => ?_
     show Odd (orderOf σ)
@@ -71,7 +64,7 @@ theorem factOddB2LeviTwo [Finite K] [CharP K 2] (hK : Nat.card K = 2) : FactOddB
   have E : B2Levi K ≃* sympFour :=
     (b2LeviEquiv K).symm.trans
       ((CFSG.Monster.Existence.Compat.statedProjEquivOfBot (CFSG.Assembly.LowTwoRank.StatedSp 2 K)
-        (CFSG.Monster.Existence.Compat.statedScalars_eq_bot hK)).symm.trans
+        (LocalAnalysis.RankThreeTheoremC.KFactProofs.statedScalars_eq_bot_of_card_two hK)).symm.trans
         (CFSG.RankThree.PartOne.KCSpComm.statedProjEquivSympFour hK))
   set H : Subgroup sympFour := commutator sympFour with hHdef
   have hHperf : ⁅H, H⁆ = H := by

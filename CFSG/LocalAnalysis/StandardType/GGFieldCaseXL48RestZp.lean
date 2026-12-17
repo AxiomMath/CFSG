@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseXL48Rest
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseL4546Homocyclic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -33,7 +35,7 @@ theorem exists_conj_eq_mul_of_mem_normalizer {p : ℕ} {B Bs : Subgroup G} {x : 
   set N₀ : Subgroup G := Subgroup.normalizer (U₁ : Set G) with hN₀
   have hU₁C : U₁ ≤ C₀ := Subgroup.le_centralizer_iff_isMulCommutative.mpr hab
   have hCN : C₀ ≤ N₀ := Subgroup.centralizer_le_normalizer _
-  have hNC : N₀ ≤ Subgroup.normalizer (C₀ : Set G) := ggNormalizer_le_normalizer_centralizer U₁
+  have hNC : N₀ ≤ Subgroup.normalizer (C₀ : Set G) := normalizer_le_centralizer_normalizer U₁
   have hx'mem : x' ∈ Subgroup.zpowers x := hx'x ▸ Subgroup.mem_zpowers x'
   have hx'p : x' ^ p = 1 := by
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx'mem
@@ -138,7 +140,7 @@ theorem relIndex_le_of_not_homocyclic {p : ℕ} {B Bs : Subgroup G} {x : G}
     congrArg Subtype.val (hab.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
   have hU₁C : U₁ ≤ C₀ := Subgroup.le_centralizer_iff_isMulCommutative.mpr hab
   have hCN : C₀ ≤ N₀ := Subgroup.centralizer_le_normalizer _
-  have hNC : N₀ ≤ Subgroup.normalizer (C₀ : Set G) := ggNormalizer_le_normalizer_centralizer U₁
+  have hNC : N₀ ≤ Subgroup.normalizer (C₀ : Set G) := normalizer_le_centralizer_normalizer U₁
   have hx'mem : x' ∈ Subgroup.zpowers x := hx'x ▸ Subgroup.mem_zpowers x'
   have hxmem : x ∈ Subgroup.zpowers x' := hx'x.symm ▸ Subgroup.mem_zpowers x
   have hx'N : x' ∈ N₀ := (Subgroup.zpowers_le.mpr hxN) hx'mem
@@ -206,7 +208,7 @@ theorem relIndex_le_of_not_homocyclic {p : ℕ} {B Bs : Subgroup G} {x : G}
     exact (Subgroup.zpowers_le.mpr hw2) hbw
   have hEB : Subgroup.zpowers b₁ ⊔ Z = B₁ := by
     refine Subgroup.eq_of_le_of_card_ge (sup_le (Subgroup.zpowers_le.mpr hb₁B) hZB) ?_
-    rw [card_sup_eq_mul_of_inf_eq_bot hbN hinf, Nat.card_zpowers, hordb]
+    rw [card_sup_mul hbN hinf, Nat.card_zpowers, hordb]
     exact hBZ
   have hdec : ∀ u ∈ B₁, ∃ i < p, ∃ w ∈ Z, u = b₁ ^ i * w := by
     intro u hu

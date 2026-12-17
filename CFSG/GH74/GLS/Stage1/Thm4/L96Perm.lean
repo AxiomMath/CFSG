@@ -1,6 +1,8 @@
 module
 
 public import Mathlib.GroupTheory.Perm.Cycle.Type
+import CFSG.Mathlib.Logic.Equiv.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -73,22 +75,12 @@ theorem no_order_fourteen_alt9 (σ : Perm (Fin 9)) (hs : Perm.sign σ = 1) : ord
   revert hs
   decide
 
-theorem exists_perm_apply_eq_of_ne {α : Type*} [DecidableEq α] {a b i j : α} (hab : a ≠ b)
-    (hij : i ≠ j) : ∃ τ : Perm α, τ a = i ∧ τ b = j := by
-  have hb : swap a i b ≠ i := fun h =>
-    hab ((swap a i).injective (h.trans (swap_apply_left a i).symm)).symm
-  refine ⟨swap (swap a i b) j * swap a i, ?_, ?_⟩
-  · rw [Perm.mul_apply, swap_apply_left]
-    exact swap_apply_of_ne_of_ne hb.symm hij
-  · rw [Perm.mul_apply]
-    exact swap_apply_left _ _
-
 theorem exists_conj_pair_fixing {α : Type*} [DecidableEq α] {a b : α} (hab : a ≠ b)
     (g₁ g₂ : Perm α) (h₁a : g₁ a = a) (h₁b : g₁ b = b) (h₂a : g₂ a = a) (h₂b : g₂ b = b)
     {i j : α} (hij : i ≠ j) :
     ∃ γ₁ γ₂ : Perm α, orderOf γ₁ = orderOf g₁ ∧ orderOf γ₂ = orderOf g₂ ∧ γ₁ i = i ∧
       γ₁ j = j ∧ γ₂ i = i ∧ γ₂ j = j ∧ orderOf (γ₁ * γ₂) = orderOf (g₁ * g₂) := by
-  obtain ⟨τ, hτa, hτb⟩ := exists_perm_apply_eq_of_ne hab hij
+  obtain ⟨τ, hτa, hτb⟩ := exists_perm_two hab hij
   have hia : τ⁻¹ i = a := by rw [Perm.inv_eq_iff_eq, hτa]
   have hjb : τ⁻¹ j = b := by rw [Perm.inv_eq_iff_eq, hτb]
   refine ⟨τ * g₁ * τ⁻¹, τ * g₂ * τ⁻¹, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
@@ -106,7 +98,7 @@ theorem exists_two_threeCycles {n : ℕ} (hn : 6 ≤ n) (i j : Fin n) (hij : i �
     ∃ γ₁ γ₂ : Perm (Fin n), orderOf γ₁ = 3 ∧ orderOf γ₂ = 3 ∧ γ₁ i = i ∧ γ₁ j = j ∧
       γ₂ i = i ∧ γ₂ j = j ∧ (γ₁ * γ₂).cycleType = {2, 2} := by
   have hinj : Function.Injective (Fin.castLE hn) := Fin.castLE_injective hn
-  obtain ⟨τ, hτ0, hτ1⟩ := exists_perm_apply_eq_of_ne (a := Fin.castLE hn 0) (b := Fin.castLE hn 1)
+  obtain ⟨τ, hτ0, hτ1⟩ := exists_perm_two (i := Fin.castLE hn 0) (j := Fin.castLE hn 1)
     (hinj.ne (by decide)) hij
   have hpinj : Function.Injective fun k : Fin 6 => τ (Fin.castLE hn k) :=
     τ.injective.comp hinj

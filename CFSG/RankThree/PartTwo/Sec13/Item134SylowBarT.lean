@@ -8,6 +8,10 @@ import CFSG.RankThree.PartTwo.Sec12.Item123Inputs
 import CFSG.RankThree.PartTwo.KFacts.KS14HJSignalizer
 import CFSG.RankThree.PartTwo.KFacts.KS14HJTwentySeven
 import CFSG.RankThree.PartTwo.Sec13.Item134Residual
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -49,7 +53,7 @@ theorem j2_exists_conj_eq_inv (h415 : Sec4.Item4_15) {X : Type} [Group X] [Finit
   obtain ⟨⟨hHeis, -⟩, -, ⟨-, hext, ⟨eN⟩⟩, -⟩ := h415 X hX P _ rfl _ rfl
   set Z := (P : Subgroup X) ⊓ Subgroup.centralizer ((P : Subgroup X) : Set X) with hZdef
   have hZ3 : Nat.card Z = 3 := by
-    rw [hZdef, ← Sec14.map_subtype_center_eq,
+    rw [hZdef, ← map_center,
       Subgroup.card_map_of_injective (Subgroup.subtype_injective _)]
     exact hHeis.1.2.2.2
   have hC : Nat.card (Subgroup.centralizer (Z : Set X)) = 1080 :=
@@ -216,17 +220,9 @@ end Base
 section Tools
 
 omit [Finite G] in
-theorem exists_isSylowOf_le {P K : Subgroup G} (hPK : P ≤ K) (hP : IsPGroup 3 P) :
-    ∃ Q : Subgroup G, IsSylowOf 3 Q K ∧ P ≤ Q := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨Q, hQ⟩ := (hP.comap_subtype (K := K)).exists_le_sylow
-  refine ⟨(Q : Subgroup K).map K.subtype, ⟨Q, rfl⟩, fun x hx => ?_⟩
-  exact ⟨⟨x, hPK hx⟩, hQ (Subgroup.mem_subgroupOf.mpr hx), rfl⟩
-
-omit [Finite G] in
 theorem isSylowOf_of_maximal {P K : Subgroup G} (hPK : P ≤ K) (hP : IsPGroup 3 P)
     (hmax : ∀ Q : Subgroup G, P ≤ Q → Q ≤ K → IsPGroup 3 Q → Q = P) : IsSylowOf 3 P K := by
-  obtain ⟨Q, hQ, hPQ⟩ := exists_isSylowOf_le hPK hP
+  obtain ⟨Q, hQ, hPQ⟩ := Sec14.Ronan148D.exists_isSylowOf_ge hPK hP
   rw [← hmax Q hPQ hQ.le hQ.isPGroup]
   exact hQ
 
@@ -244,17 +240,8 @@ theorem exists_conj_of_isSylowOf {P Q K : Subgroup G} (hP : IsSylowOf 3 P K)
   obtain ⟨Q', rfl⟩ := hQ
   obtain ⟨m, hm⟩ := MulAction.exists_smul_eq K P' Q'
   refine ⟨m, m.2, ?_⟩
-  rw [← hm, Sec14.coe_sylow_smul_eq_map, Subgroup.map_map, Subgroup.map_map]
+  rw [← hm, coe_sylow_smul_eq_map, Subgroup.map_map, Subgroup.map_map]
   congr 1
-
-theorem mem_normalizer_zpowers_of_mem_centralizer {c x : G}
-    (hx : x ∈ Subgroup.centralizer ({c} : Set G)) :
-    x ∈ Subgroup.normalizer (Subgroup.zpowers c : Set G) := by
-  refine Subgroup.mem_normalizer_fintype fun y hy => ?_
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  rw [SetLike.mem_coe, ← conj_zpow,
-    show x * c * x⁻¹ = c by rw [Subgroup.mem_centralizer_singleton_iff.mp hx, mul_inv_cancel_right]]
-  exact Subgroup.zpow_mem_zpowers c k
 
 end Tools
 
@@ -309,14 +296,6 @@ theorem S_le_normalizer (H : Base A c L d K) {S : Subgroup G} (hSD : SylowData A
 
 end Base
 
-omit [Finite G] in
-theorem le_centralizer_of_mem_center_map {P : Subgroup G} {x : G}
-    (hx : x ∈ (Subgroup.center P).map P.subtype) : P ≤ Subgroup.centralizer ({x} : Set G) := by
-  obtain ⟨z, hz, rfl⟩ := hx
-  intro y hy
-  rw [Subgroup.mem_centralizer_singleton_iff]
-  exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hz ⟨y, hy⟩)
-
 structure TData (A : Subgroup G) (c : G) (L : Subgroup G) (d : G) (S T : Subgroup G) : Prop where
   isSylowOf : IsSylowOf 3 T
     (Subgroup.normalizer (A : Set G) ⊓ Subgroup.normalizer (Subgroup.zpowers d : Set G))
@@ -342,7 +321,7 @@ theorem exists_mem_S_commute
   have hRL : R ≤ Subgroup.normalizer (L : Set G) :=
     Sec12.le_normalizer_of_mem_thetaComponentsAt H.h45 H.data.toTheoremFourHyp
       H.data.orderOf_eq H.data.mem_thetaComponentsAt hR
-      (fun x hx => mem_normalizer_zpowers_of_mem_centralizer (hRc hx))
+      (fun x hx => mem_normalizer_zpowers_uc6b (hRc hx))
   have hRLS : R ⊓ L = S :=
     hSD.isSylowOf.eq_of_le (le_inf hSR hSD.isSylowOf.le) inf_le_right (hR.to_le inf_le_left)
   have hρS : ρ ∈ Subgroup.normalizer (S : Set G) := by
@@ -382,8 +361,8 @@ theorem exists_tData
   have hSN : S ≤ Subgroup.normalizer (A : Set G) ⊓
       Subgroup.normalizer (Subgroup.zpowers d : Set G) :=
     le_inf (H.S_le_normalizer hSD)
-      (fun x hx => mem_normalizer_zpowers_of_mem_centralizer (hSD.le_centralizer hx))
-  obtain ⟨T, hT, hST⟩ := exists_isSylowOf_le hSN hSp
+      (fun x hx => mem_normalizer_zpowers_uc6b (hSD.le_centralizer hx))
+  obtain ⟨T, hT, hST⟩ := Sec14.Ronan148D.exists_isSylowOf_ge hSN hSp
   have hB := H.le_center T hT
   have hTc : T ≤ Subgroup.centralizer ({c} : Set G) :=
     le_centralizer_of_mem_center_map (hB (Subgroup.mem_sup_left (Subgroup.mem_zpowers c)))
@@ -395,7 +374,7 @@ theorem exists_tData
     Subgroup.mem_centralizer_singleton_iff.mpr (H.data.commute ha H.mem_A)
   have hAT : A ≤ T := le_of_isSylowOf_of_le_normalizer hT hAp
     (le_inf Subgroup.le_normalizer
-      (fun x hx => mem_normalizer_zpowers_of_mem_centralizer (hAd hx))) inf_le_left
+      (fun x hx => mem_normalizer_zpowers_uc6b (hAd hx))) inf_le_left
   refine ⟨T, hT, hST, hAT, hTc, hTd, ?_, ?_, ?_⟩
   ·
     intro τ hτ a ha
@@ -410,14 +389,14 @@ theorem exists_tData
     have hRA := H.le_normalizer_of_le_centralizer hSD hR (hST.trans hTR)
       (hRcd.trans inf_le_left)
     exact hT.eq_of_le hTR (le_inf hRA
-      (fun x hx => mem_normalizer_zpowers_of_mem_centralizer (hRcd hx).2)) hR
+      (fun x hx => mem_normalizer_zpowers_uc6b (hRcd hx).2)) hR
   ·
     intro z hzT hzc hz3
     have hcomm : ∀ x ∈ A, ∀ y ∈ Subgroup.zpowers z, x * y = y * x := by
       intro x hx y hy
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
       exact (Commute.zpow_right (show Commute x z from (hzc x (hAT hx)).symm) k).eq
-    have hEA := isElemAbelian_sup H.data.isElemAbelian (isElemAbelian_zpowers hz3) hcomm
+    have hEA := isElemAbelian_sup H.data.isElemAbelian (Quasithin.SBd19F.isElemAbelian_zpowers_of_cube hz3) hcomm
     have heq := H.data.eq_of_le hEA le_sup_left
     have hzA : z ∈ A := heq ▸ Subgroup.mem_sup_right (Subgroup.mem_zpowers z)
     obtain ⟨k, e, he, rfl⟩ := H.exists_decomp hzA

@@ -6,6 +6,9 @@ public import CFSG.Certificates.Kernel.Spor.PrimSound
 public import CFSG.Certificates.Kernel.Spor.PackWord
 public import CFSG.Monster.B.Co2.PermArr
 public import CFSG.LocalAnalysis.UniquenessCase.UCFront10SporCo3CheckInputs
+import CFSG.Init.Data.Nat.Fold
+import CFSG.Init.Prelude
+import CFSG.Shared.Init.Data.Nat.Package
 
 public section
 
@@ -47,22 +50,6 @@ theorem anyNK_spec {n : Nat} {f : Nat → Bool} (h : anyNK n f = true) : ∃ i <
       obtain ⟨i, hi, hfi⟩ := ih h
       exact ⟨i, by omega, hfi⟩
     · exact ⟨n, by omega, hf⟩
-
-private theorem bif_true {c t e : Bool} (h : Bool.rec (motive := fun _ => Bool) e t c = true) :
-    (c = true ∧ t = true) ∨ (c = false ∧ e = true) := by
-  cases c
-  · exact Or.inr ⟨rfl, h⟩
-  · exact Or.inl ⟨rfl, h⟩
-
-theorem nat_all_iff {n : Nat} {f : (i : Nat) → i < n → Bool} :
-    Nat.all n f = true ↔ ∀ i (h : i < n), f i h = true := by
-  rw [Nat.all_eq_finRange_all, List.all_eq_true]
-  exact ⟨fun H i h => H ⟨i, h⟩ (List.mem_finRange _), fun H x _ => H x.1 x.2⟩
-
-theorem nat_any_iff {n : Nat} {f : (i : Nat) → i < n → Bool} :
-    Nat.any n f = true ↔ ∃ i, ∃ h : i < n, f i h = true := by
-  rw [Nat.any_eq_finRange_any, List.any_eq_true]
-  exact ⟨fun ⟨x, _, hx⟩ => ⟨x.1, x.2, hx⟩, fun ⟨i, h, hf⟩ => ⟨⟨i, h⟩, List.mem_finRange _, hf⟩⟩
 
 private theorem ofFn_ext {n : Nat} {f h : Fin n → Nat} {g : Equiv.Perm (Fin n)}
     (hf : Rep n (Array.ofFn f) g) (hh : Rep n (Array.ofFn h) g) : Array.ofFn f = Array.ofFn h := by
@@ -134,7 +121,7 @@ theorem eK_of {E Z G : Nat} (hE : Cn E) (hZ : Cn Z) (hG : Cn G) (h : eK E (pk E 
     eqU (cnPk hG hE) (cnPk (cnPk hE hZ) hG)]
   unfold eK at h
   rw [Raw.Orb.strictB_eq] at h
-  rcases bif_true h with ⟨h1, _⟩ | ⟨_, h2⟩
+  rcases bIf_cases h with ⟨h1, _⟩ | ⟨_, h2⟩
   · rw [h1, Bool.true_or]
   · rw [h2, Bool.or_true]
 
@@ -239,13 +226,6 @@ theorem k5RowK_spec {D : Nat → Nat} {T Z i : Nat} (h : k5RowK D T Z i = true) 
   have := Raw.Orb.allN_iff.1 h j hj
   rwa [Raw.Orb.strictB_eq] at this
 
-private theorem beq_nat (a b : Nat) : (a == b) = Nat.beq a b := by
-  cases h : Nat.beq a b
-  · have hne : a ≠ b := fun e => by rw [e, Nat.beq_refl] at h; exact absurd h (by decide)
-    simpa using hne
-  · rw [Nat.eq_of_beq_eq_true h]
-    simp
-
 theorem fix1K_of {K : Nat} (h : fix1K K = true) : co3KFix1 (unpack 36 6 K) = true := by
   unfold fix1K at h
   obtain ⟨p, hp, hpa⟩ := anyNK_spec h
@@ -256,7 +236,7 @@ theorem fix1K_of {K : Nat} (h : fix1K K = true) : co3KFix1 (unpack 36 6 K) = tru
   intro i hi
   have hk := Raw.Orb.allN_iff.1 hpa i hi
   beta_reduce
-  rw [Raw.Orb.unpack_get hi, beq_nat, beq_nat i p]
+  rw [SporSch.unpack_getT hi, NatBuckets.beqN, NatBuckets.beqN i p]
   cases e1 : Nat.beq (pg 6 (mask 6) K i) i <;> cases e2 : Nat.beq i p <;> rw [e1, e2] at hk <;>
     first | rfl | exact absurd hk (by decide)
 

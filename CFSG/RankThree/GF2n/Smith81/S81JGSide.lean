@@ -20,19 +20,6 @@ open scoped commutatorElement
 
 section Basic
 
-theorem charP_two_of_card_eq {K : Type} [Field K] [Finite K] {n : ℕ} (_hn : 1 ≤ n)
-    (h : Nat.card K = 2 ^ n) : CharP K 2 := by
-  let : Fintype K := Fintype.ofFinite K
-  obtain ⟨p, hcp, m, hpp, hm⟩ := FiniteField.card' K
-  rw [← Nat.card_eq_fintype_card, h] at hm
-  have hdvd : p ∣ 2 ^ n := by
-    rw [hm]
-    exact dvd_pow_self p (PNat.ne_zero m)
-  have hpeq : p = 2 :=
-    (Nat.prime_dvd_prime_iff_eq hpp Nat.prime_two).mp (hpp.dvd_of_dvd_pow hdvd)
-  subst hpeq
-  exact hcp
-
 variable {G : Type} [Group G] [Finite G] {M Q Z : Subgroup G}
   {K : Type} [Field K] [Finite K] {γ : G → K} {M₀ : Tim79.QuadModel Q Z K γ}
 
@@ -253,7 +240,7 @@ theorem fixed_iff_mem_img {A' S : Subgroup G} {Lg : Subgroup G} (_hctx : Ctx M Q
       have hcQ : ⁅t, x⁆ ∈ Q := by
         rw [hcomm]; exact Q.mul_mem htxQ (Q.inv_mem hxQ)
       have hπc : M₀.π ⁅t, x⁆ = 0 := by
-        rw [hcomm, M₀.π_mul _ htxQ x⁻¹ (Q.inv_mem hxQ), quadModel_pi_inv M₀ hxQ, hconj,
+        rw [hcomm, M₀.π_mul _ htxQ x⁻¹ (Q.inv_mem hxQ), Tim79.QuadModel.pi_inv M₀ hxQ, hconj,
           add_neg_cancel]
       exact (M₀.π_ker _ hcQ).mp hπc
     have hxAZ : x ∈ ((A' ⊔ Z : Subgroup G) : Set G) := by

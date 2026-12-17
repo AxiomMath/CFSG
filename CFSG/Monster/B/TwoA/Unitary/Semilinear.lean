@@ -19,7 +19,6 @@ public import Certificates.Data.CFSGNative.MonsterB.Co2Chain
 public import Certificates.Data.CFSGNative.MonsterB.Co2Matrix
 public import CFSG.Monster.B.TwoA.Unitary.Bridge
 public import CFSG.Monster.B.TwoA.Unitary.ActionInputs
-public import Certificates.Certificate3175Base
 public import CFSG.Monster.B.TwoA.Unitary.Planes
 
 public noncomputable section
@@ -357,7 +356,7 @@ theorem native_unitary_six_semilinear_isomorphism :
     Nat.card (unitaryPSU hF4 6) = 9196830720 ∧ Nat.card SigmaU6 = 18393661440 :=
   ⟨isMaxIso_plane, plane_injective, fun _ hP => exists_plane_of_isMaxIso hP,
     fun _ x hP => isMaxIso_sigmaAct hP x, eq_one_of_sigmaAct_plane, b6Iso_bijective,
-    fun k => ⟨b6Mat_det k, b6Mat_gram k⟩, b6Frob_eq, sigmaAct_slElt,
+    fun k => ⟨CertificateChecks.Batch3175.b6Mat_det k, CertificateChecks.Batch3175.b6Mat_gram k⟩, b6Frob_eq, sigmaAct_slElt,
     fun k j => (sigmaAct_slElt_plane k j).symm, ⟨phiU, plane_natIdx, phiU_genU⟩,
     ⟨thetaEquiv, thetaEquiv_inl, thetaEquiv_frob⟩, isSimpleGroup_unitaryPSU, natCard_unitaryPSU,
     natCard_SigmaU6⟩

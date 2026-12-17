@@ -4,6 +4,11 @@ public import CFSG.LocalAnalysis.ComponentClassification.FooteLitFusionZStar
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitSylowTools
 public import CFSG.Quasithin.Background.A1cTransferVariants
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitFusion
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -13,37 +18,9 @@ open CFSG Subgroup CFSG.ABGLocalTools CFSG.ComponentClassification.FooteLit
 
 variable {H : Type} [Group H]
 
-theorem conj_mul' (g a b : H) : g * (a * b) * g⁻¹ = (g * a * g⁻¹) * (g * b * g⁻¹) := by group
-
-theorem conj_mul_self {x : H} (hx : x * x = 1) (g : H) :
-    (g * x * g⁻¹) * (g * x * g⁻¹) = 1 := by
-  calc (g * x * g⁻¹) * (g * x * g⁻¹) = g * (x * x) * g⁻¹ := by group
-    _ = 1 := by rw [hx]; group
-
-theorem mul_self_of_isConj {x y : H} (hx : x * x = 1) (h : IsConj x y) : y * y = 1 := by
-  obtain ⟨g, rfl⟩ := isConj_iff.mp h
-  exact conj_mul_self hx g
-
-theorem isConj_conj (x g : H) : IsConj x (g * x * g⁻¹) := isConj_iff.mpr ⟨g, rfl⟩
-
 theorem eq_one_of_isConj_one {y : H} (h : IsConj (1 : H) y) : y = 1 := by
   obtain ⟨g, rfl⟩ := isConj_iff.mp h
   group
-
-theorem isPGroup_zpowers_of_mul_self {x : H} (hx : x * x = 1) : IsPGroup 2 (zpowers x) := by
-  have hx2 : x ^ 2 ^ 1 = 1 := by rw [pow_one, sq]; exact hx
-  obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one hx2)
-  exact IsPGroup.of_card (n := k) (by rw [Nat.card_zpowers, hk])
-
-theorem orderOf_eq_two_of_mul_self {x : H} (hx : x * x = 1) (h1 : x ≠ 1) : orderOf x = 2 :=
-  orderOf_eq_prime (p := 2) (by rw [sq]; exact hx) h1
-
-theorem mul_mul_self_of_comm {x y : H} (hx : x * x = 1) (hy : y * y = 1) (hxy : x * y = y * x) :
-    (x * y) * (x * y) = 1 := by
-  calc (x * y) * (x * y) = x * (y * x) * y := by group
-    _ = x * (x * y) * y := by rw [hxy]
-    _ = (x * x) * (y * y) := by group
-    _ = 1 := by rw [hx, hy, one_mul]
 
 theorem eq_one_of_two_pow_mul {j a b c : ℕ} (ha : ¬ 2 ∣ a) (hb : ¬ 2 ∣ b) (hc2 : 2 ∣ c)
     (hc4 : ¬ 4 ∣ c) (h : 2 ^ j * a = b * c) : j = 1 := by
@@ -95,13 +72,13 @@ theorem isConj_t' (h : Resid t t' P S) : IsConj t t' := ((h.hP t').mpr (Or.inr r
 
 theorem hPC (h : Resid t t' P S) : P ≤ centralizer ({t} : Set H) := h.hSyl.le
 
-theorem t'_sq (h : Resid t t' P S) : t' * t' = 1 := mul_self_of_isConj h.t_sq h.isConj_t'
+theorem t'_sq (h : Resid t t' P S) : t' * t' = 1 := mul_self_eq_one_of_isConj h.t_sq h.isConj_t'
 
 theorem comm_t' (h : Resid t t' P S) : t * t' = t' * t :=
   (mem_centralizer_singleton_iff.mp (h.hPC h.t'_mem)).symm
 
 theorem z_sq (h : Resid t t' P S) : (t * t') * (t * t') = 1 :=
-  mul_mul_self_of_comm h.t_sq h.t'_sq h.comm_t'
+  mul_self_of_commute h.t_sq h.t'_sq h.comm_t'
 
 theorem z_ne_one (h : Resid t t' P S) : t * t' ≠ 1 := by
   intro h1
@@ -152,7 +129,7 @@ theorem conj_t_of_not_mem [Finite H] (h : Resid t t' P S) {s : H} (hs : s ∈ (S
 
 theorem conj_z (h : Resid t t' P S) {s : H} (hs : s ∈ (S : Subgroup H)) :
     s * (t * t') * s⁻¹ = t * t' := by
-  rw [conj_mul']
+  rw [conj_mul_eq_mul_conj]
   have h1 := h.conj_t_cases hs
   have h2 : s * t' * s⁻¹ = t ∨ s * t' * s⁻¹ = t' :=
     (h.hP _).mp ⟨h.conj_mem_P hs h.t'_mem, h.isConj_t'.trans (isConj_conj t' s)⟩
@@ -223,8 +200,8 @@ theorem eq_of_comm_t_t' [Finite H] (h : Resid t t' P S) {y : H} (hy : IsConj t y
   have hSD : IsSylowOf 2 P D := h.hSyl.of_le hPD inf_le_left
   have hyD : zpowers y ≤ D := zpowers_le.mpr
     ⟨mem_centralizer_singleton_iff.mpr hyt, mem_centralizer_singleton_iff.mpr hyt'⟩
-  obtain ⟨k, hkD, hk⟩ := exists_conj_le_of_isSylowOf hSD hyD
-    (isPGroup_zpowers_of_mul_self (mul_self_of_isConj h.t_sq hy))
+  obtain ⟨k, hkD, hk⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 hSD hyD
+    (isPGroup_zpowers_of_mul_self (mul_self_eq_one_of_isConj h.t_sq hy))
   have hky := hk y (mem_zpowers y)
   have hkt : k * t = t * k := mem_centralizer_singleton_iff.mp hkD.1
   have hkt' : k * t' = t' * k := mem_centralizer_singleton_iff.mp hkD.2
@@ -275,13 +252,13 @@ theorem conj_of_comm_z [Finite H] (h : Resid t t' P S) {x : H} (hx : IsConj t x)
     (hxz : x * (t * t') = (t * t') * x) :
     ∃ m ∈ centralizer ({t * t'} : Set H), x = m * t * m⁻¹ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hx2 : x * x = 1 := mul_self_of_isConj h.t_sq hx
-  obtain ⟨k, hkC, hk⟩ := exists_conj_le_of_isSylowOf h.isSylowOf_S
+  have hx2 : x * x = 1 := mul_self_eq_one_of_isConj h.t_sq hx
+  obtain ⟨k, hkC, hk⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 h.isSylowOf_S
     (zpowers_le.mpr (mem_centralizer_singleton_iff.mpr hxz)) (isPGroup_zpowers_of_mul_self hx2)
   set x₀ := k⁻¹ * x * k with hx₀
   have hx₀S : x₀ ∈ (S : Subgroup H) := hk x (mem_zpowers x)
   have hx₀c : IsConj t x₀ := hx.trans (isConj_iff.mpr ⟨k⁻¹, by rw [hx₀]; group⟩)
-  have hx₀2 : x₀ * x₀ = 1 := mul_self_of_isConj h.t_sq hx₀c
+  have hx₀2 : x₀ * x₀ = 1 := mul_self_eq_one_of_isConj h.t_sq hx₀c
   have hkx : x = k * x₀ * k⁻¹ := by rw [hx₀]; group
   suffices hsuff : ∃ m ∈ centralizer ({t * t'} : Set H), x₀ = m * t * m⁻¹ by
     obtain ⟨m, hm, hmx⟩ := hsuff
@@ -334,7 +311,7 @@ theorem conj_of_comm_z [Finite H] (h : Resid t t' P S) {x : H} (hx : IsConj t x)
           _ = a * (a⁻¹ * x₁ * a) * a⁻¹ := by rw [← hc']
           _ = x₁ := by group
       have e5 : (a * c) * (t * t') * (a * c)⁻¹ = t * t' := by
-        rw [conj_mul', e3, e4, hx₁]
+        rw [conj_mul_eq_mul_conj, e3, e4, hx₁]
         calc x₀ * (t * t' * x₀) = (x₀ * (t * t')) * x₀ := by group
           _ = (t * t') * x₀ * x₀ := by rw [hx₀z]
           _ = t * t' := by rw [mul_assoc, hx₀2, mul_one]
@@ -364,7 +341,7 @@ theorem isConj_t_mul [Finite H] (h : Resid t t' P S) {w : H} (hw : IsConj (t * t
       _ = g * (t * t') * g⁻¹ := by rw [hmz]
   have e3 : (g * m) * t' * (g * m)⁻¹ = t * (g * (t * t') * g⁻¹) := by
     conv_lhs => rw [h.t'_eq]
-    rw [conj_mul', e1, e2]
+    rw [conj_mul_eq_mul_conj, e1, e2]
   rw [← e3]
   exact h.isConj_t'.trans (isConj_conj t' (g * m))
 
@@ -450,7 +427,7 @@ theorem sq_t_mul [Finite H] (h : Resid t t' P S) {w : H} (hwS : w ∈ (S : Subgr
   rw [h.t_inv] at e
   calc (t * w) ^ 2 = (t * w * t) * w := by rw [sq]; group
     _ = (t * t') * (w * w) := by rw [e]; group
-    _ = t * t' := by rw [mul_self_of_isConj h.z_sq hw, mul_one]
+    _ = t * t' := by rw [mul_self_eq_one_of_isConj h.z_sq hw, mul_one]
 
 theorem exists_conj_sylow [Finite H] (h : Resid t t' P S) {w : H} (hw : IsConj (t * t') w) :
     ∃ g₁ : H, g₁ * (t * t') * g₁⁻¹ = w ∧
@@ -474,7 +451,7 @@ theorem exists_conj_sylow [Finite H] (h : Resid t t' P S) {w : H} (hw : IsConj (
     rw [isSylowOf_iff]
     exact ⟨hle, (g • S).isPGroup, fun hd =>
       (g • S).not_dvd_index (hd.trans (relIndex_dvd_index_of_le hle))⟩
-  obtain ⟨c, hcC, hc⟩ := exists_conj_le_of_isSylowOf hsyl
+  obtain ⟨c, hcC, hc⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 hsyl
     (inf_le_right : (S : Subgroup H) ⊓ centralizer ({g * (t * t') * g⁻¹} : Set H) ≤ _)
     (S.isPGroup.to_le inf_le_left)
   refine ⟨c * g, ?_, ?_⟩
@@ -516,9 +493,9 @@ theorem comm_of_mem [Finite H] (h : Resid t t' P S) {w₁ w₂ : H}
     w₁ * w₂ = w₂ * w₁ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   by_contra hnc
-  have hw₁2 : w₁ * w₁ = 1 := mul_self_of_isConj h.z_sq hw₁
+  have hw₁2 : w₁ * w₁ = 1 := mul_self_eq_one_of_isConj h.z_sq hw₁
   have hw₁inv : w₁⁻¹ = w₁ := inv_eq_of_mul_eq_one_right hw₁2
-  have hw₂inv : w₂⁻¹ = w₂ := inv_eq_of_mul_eq_one_right (mul_self_of_isConj h.z_sq hw₂)
+  have hw₂inv : w₂⁻¹ = w₂ := inv_eq_of_mul_eq_one_right (mul_self_eq_one_of_isConj h.z_sq hw₂)
   obtain ⟨u, hu⟩ : ∃ u, u = w₁ * w₂ := ⟨_, rfl⟩
   have huP : u ∈ P := by
     rw [hu]
@@ -693,23 +670,6 @@ theorem not_mem_of_conj [Finite H] (h : Resid t t' P S) {w : H} (hwS : w ∈ (S 
 
 end Resid
 
-omit [Group H] in
-theorem zpow_eq_one_or_self {G : Type*} [Group G] {x : G} (hx : x * x = 1) (k : ℤ) :
-    x ^ k = 1 ∨ x ^ k = x := by
-  have h2 : x ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hx
-  rcases Int.emod_two_eq_zero_or_one k with hk | hk
-  · left
-    rw [← Int.emod_add_mul_ediv k 2, hk, zero_add, zpow_mul, h2, one_zpow]
-  · right
-    rw [← Int.emod_add_mul_ediv k 2, hk, zpow_add, zpow_mul, h2, one_zpow, mul_one, zpow_one]
-
-theorem eq_one_of_mem_odd {N : Subgroup H} (hN : Odd (Nat.card N)) {x : H} (hxN : x ∈ N)
-    (hx : x * x = 1) : x = 1 := by
-  by_contra hx1
-  have hd := N.orderOf_dvd_natCard hxN
-  rw [orderOf_eq_two_of_mul_self hx hx1] at hd
-  exact Nat.not_even_iff_odd.mpr hN (even_iff_two_dvd.mpr hd)
-
 namespace Resid
 
 variable {t t' : H} {P : Subgroup H} {S : Sylow 2 H}
@@ -723,9 +683,9 @@ theorem not_mem_of_isolated [Finite H] (h : Resid t t' P S)
   have hiso : ∀ g : H, (g * (t * t') * g⁻¹) * (t * t') = (t * t') * (g * (t * t') * g⁻¹) →
       g * (t * t') * g⁻¹ = t * t' := by
     intro g hg
-    obtain ⟨k, hkC, hk⟩ := exists_conj_le_of_isSylowOf h.isSylowOf_S
+    obtain ⟨k, hkC, hk⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 h.isSylowOf_S
       (zpowers_le.mpr (mem_centralizer_singleton_iff.mpr hg))
-      (isPGroup_zpowers_of_mul_self (conj_mul_self h.z_sq g))
+      (isPGroup_zpowers_of_mul_self (Quasithin.S1421QA17.conj_mul_self h.z_sq g))
     have hmem := hk _ (mem_zpowers _)
     have he := hY _ hmem ((isConj_conj (t * t') g).trans (isConj_iff.mpr ⟨k⁻¹, by group⟩))
     have hkz : k * (t * t') = (t * t') * k := mem_centralizer_singleton_iff.mp hkC
@@ -762,14 +722,14 @@ theorem not_mem_of_isolated [Finite H] (h : Resid t t' P S)
   obtain ⟨k, hk⟩ := mem_zpowers_iff.mp htK
   have hzz : QuotientGroup.mk' N (t * t') * QuotientGroup.mk' N (t * t') = 1 := by
     rw [← map_mul, h.z_sq, map_one]
-  rcases zpow_eq_one_or_self hzz k with h1 | h1 <;> rw [h1] at hk
+  rcases HarrisLit.Hin.zpow_eq_one_or_eq hzz k with h1 | h1 <;> rw [h1] at hk
   ·
     have htN : t ∈ N := (QuotientGroup.eq_one_iff t).mp hk.symm
-    exact h.t_ne_one (eq_one_of_mem_odd hNodd htN h.t_sq)
+    exact h.t_ne_one (eq_one_of_mul_self_of_odd hNodd htN h.t_sq)
   ·
     have ht'N : t⁻¹ * (t * t') ∈ N := QuotientGroup.eq.mp hk.symm
     rw [← mul_assoc, inv_mul_cancel, one_mul] at ht'N
-    have h1 : t' = 1 := eq_one_of_mem_odd hNodd ht'N h.t'_sq
+    have h1 : t' = 1 := eq_one_of_mul_self_of_odd hNodd ht'N h.t'_sq
     have h2 := h.isConj_t'
     rw [h1] at h2
     exact h.t_ne_one (eq_one_of_isConj_one h2.symm)
@@ -814,7 +774,7 @@ theorem mem_of_isSylowOf [Finite H] {t : H} {P : Subgroup H} (ht2 : t * t = 1)
   have hle : P ⊔ zpowers t ≤ centralizer ({t} : Set H) :=
     sup_le hSyl.le (zpowers_le.mpr (mem_centralizer_singleton_iff.mpr rfl))
   rw [← hSyl.eq_of_le le_sup_left hle hp]
-  exact mem_sup_right (mem_zpowers t)
+  exact Subgroup.mem_sup_right (mem_zpowers t)
 
 theorem exists_sylow_relIndex_two [Finite H] {t t' : H} {P : Subgroup H} (ht : orderOf t = 2)
     (htt' : t ≠ t') (hSyl : IsSylowOf 2 P (centralizer ({t} : Set H)))

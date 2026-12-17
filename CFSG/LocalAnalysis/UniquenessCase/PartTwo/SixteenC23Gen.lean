@@ -50,7 +50,7 @@ theorem c23_uniqueMax_generic (D : Data G) (hx : DataExt D) (h115 : F11.R115 D)
   obtain ⟨g₁, hg₁M, rfl⟩ := (mem_barSub ⊥ V hV D.M a₁).1 (hcore.le₁ ha₁)
   obtain ⟨g₂, hg₂M, rfl⟩ := (mem_barSub ⊥ V hV D.M b₁).1 (hcore.le₂ hb₁)
   rw [actTil_mk, actTil_mk] at hab
-  have hval := congrArg IntMod.val (s16c7_mkTil_injective V hV hab)
+  have hval := congrArg IntMod.val (c23a_bridgep_mkTil_bot_injective V hV hab)
   rw [actStab_apply_val, actStab_apply_val] at hval
   have hval' : (g₁ : G) * ((g₂ : G) * z.val * (g₂ : G)⁻¹) * (g₁ : G)⁻¹ = w := hval
   have hconj : ((g₁ : G) * g₂)⁻¹ * w * (((g₁ : G) * g₂)⁻¹)⁻¹ = z.val := by

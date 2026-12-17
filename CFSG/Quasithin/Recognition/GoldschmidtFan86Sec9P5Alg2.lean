@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec9P5Ids
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -30,7 +31,7 @@ theorem p2c_cy2 (_hwc : fcomm w c = 1) : fcomm c (ym 1) = za' 2 := by idcc h hR 
 theorem p2c_cy3 (_hwc : fcomm w c = 1) : fcomm c (ym 2) = za' 2 := by idcc h hR hC _hwc
 
 theorem p2c_cza (_hwc : fcomm w c = 1) : ∀ i, fcomm c (za' i) = 1 := by
-  refine fin3_forall ?_ ?_ ?_ <;> idcc h hR hC _hwc
+  refine forall_fin_three ?_ ?_ ?_ <;> idcc h hR hC _hwc
 
 theorem p2cRel912 (hwc : fcomm w c = 1) : P2cRel912 ub c zm ym za' where
   c2 := by rw [h.za0]; exact hC.c2

@@ -11,6 +11,7 @@ public import CFSG.LocalAnalysis.StandardType.GGResKnownGroup
 public import CFSG.LocalAnalysis.StandardType.GGCoxeterLabelAut
 public import CFSG.LocalAnalysis.StandardType.GGTBFix
 public import CFSG.LocalAnalysis.StandardType.GGRCKoneKerConn
+import CFSG.Mathlib.Logic.Relation
 
 public section
 
@@ -20,47 +21,11 @@ open CFSG.Assembly
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-theorem l05nDK1_x_ne_one {G : Type} [Group G] [Finite G] {p : ℕ}
-    {B Bs L D J : Subgroup G} {x : G} {y : G} {K : Subgroup G}
-    (hH : GGResHyp p B Bs x L D J y K) : x ≠ 1 := by
-  intro hx1
-  have hp : p.Prime := hH.1.tableB_facts.1
-  have hpre := hH.1.2.2.1
-  have hDcard : Nat.card D = p ^ 2 := hpre.2.2.1
-  have hDea := hpre.2.1
-  have hxD : x ∈ D := hpre.2.2.2.1
-  have hDgen : D = Subgroup.closure ({x, y} : Set G) := hH.2.2.2.2.1.2.1
-  have hyD : y ∈ D := by rw [hDgen]; exact Subgroup.subset_closure (by simp)
-  have hyp : y ^ p = 1 := hDea.2 y hyD
-  have hDle : D ≤ Subgroup.zpowers y := by
-    rw [hDgen, hx1, Subgroup.closure_le]
-    intro a ha
-    have ha' : a = 1 ∨ a = y := by simpa using ha
-    rcases ha' with h | h
-    · rw [h]; exact Subgroup.one_mem _
-    · rw [h]; exact Subgroup.mem_zpowers y
-  have hyle : Nat.card (Subgroup.zpowers y) ≤ p := by
-    rw [Nat.card_zpowers]
-    exact orderOf_le_of_pow_eq_one hp.pos hyp
-  have hcon : p ^ 2 ≤ p := by
-    calc p ^ 2 = Nat.card D := hDcard.symm
-      _ ≤ Nat.card (Subgroup.zpowers y) := Subgroup.card_le_of_le hDle
-      _ ≤ p := hyle
-  nlinarith [hcon, hp.two_le]
-
-private theorem l05nDK1_reflTransGen_symm {α : Type*} {r : α → α → Prop}
-    (hsymm : ∀ a b, r a b → r b a) :
-    ∀ a b, Relation.ReflTransGen r a b → Relation.ReflTransGen r b a := by
-  intro a b h
-  induction h with
-  | refl => exact Relation.ReflTransGen.refl
-  | tail hab hbc ih => exact (Relation.ReflTransGen.single (hsymm _ _ hbc)).trans ih
-
 theorem l05nDK1_first_step {Λ : Type} {R : Option Λ → Option Λ → Prop}
     (hsymm : ∀ a c, R a c → R c a) {b : Option Λ}
     (h : Relation.ReflTransGen R none b) (hb : b ≠ none) :
     ∃ c : Λ, R none (some c) := by
-  have h' : Relation.ReflTransGen R b none := l05nDK1_reflTransGen_symm hsymm _ _ h
+  have h' : Relation.ReflTransGen R b none := l05nC2c_reflTransGen_symm hsymm _ _ h
   have hgoal : b = none ∨ ∃ c : Λ, R none (some c) :=
     Relation.ReflTransGen.head_induction_on (r := R) (b := none) h'
       (motive := fun x _ => x = none ∨ ∃ c : Λ, R none (some c))
@@ -168,7 +133,7 @@ private theorem l05nDK_hw
     hFixK.1 G p B Bs x L D J hH.1 hH.2.1 hH.2.2.1 hH.2.2.2.1 y K hH.2.2.2.2.1
       hH.2.2.2.2.2.1 hH.2.2.2.2.2.2 bb hxmem hfixK
   have hx1 : x = 1 := by simpa [bb] using hbb1
-  exact l05nDK1_x_ne_one hH hx1
+  exact l6aF_x_ne_one hH hx1
 
 private theorem l05nDK_join
     (hFix : GGTBFixInput) (hFixK : GGTBFixNbrInput) (_hOrb : GGResCentBoundInput)
@@ -206,24 +171,12 @@ private theorem l05nDK_join
   rw [Equiv.apply_symm_apply]
   exact hc.1
 
-private theorem l05nDK2_inv_mem_ggInduced {G : Type} [Group G] {H Bs : Subgroup G}
-    {φ : MulAut ↥Bs} (hφ : φ ∈ ggInduced H Bs) : φ⁻¹ ∈ ggInduced H Bs := by
-  obtain ⟨g, hgH, hgN, hg⟩ := hφ
-  refine ⟨g⁻¹, H.inv_mem hgH, Subgroup.inv_mem _ hgN, fun b => ?_⟩
-  have h : ((b : ↥Bs) : G) = g * ((φ⁻¹ b : ↥Bs) : G) * g⁻¹ := by
-    have h1 := hg (φ⁻¹ b)
-    have h2 : φ (φ⁻¹ b) = b := by simp
-    rw [h2] at h1
-    exact h1
-  rw [h]
-  group
-
 private noncomputable def l05nDK2_inducedSubgroup {G : Type} [Group G] (H Bs : Subgroup G) :
     Subgroup (MulAut ↥Bs) where
   carrier := ggInduced H Bs
   one_mem' := one_mem_ggInduced H Bs
   mul_mem' := fun ha hb => mul_mem_ggInduced ha hb
-  inv_mem' := fun ha => l05nDK2_inv_mem_ggInduced ha
+  inv_mem' := fun ha => inv_mem_ggInduced ha
 
 private theorem l05nDK2_inducedSubgroup_eq {G : Type} [Group G] (H Bs : Subgroup G) :
     l05nDK2_inducedSubgroup H Bs = ggAutomizer H Bs := by
@@ -236,24 +189,6 @@ private theorem l05nDK2_inducedSubgroup_eq {G : Type} [Group G] (H Bs : Subgroup
     intro x hx
     change x ∈ ggInduced H Bs
     exact hx
-
-theorem l05nDK2_mem_ggInduced_top_of_mem_sup {G : Type} [Group G] {L Bs K : Subgroup G}
-    {ψ : MulAut ↥Bs} (h : ψ ∈ ggAutomizer L Bs ⊔ ggAutomizer K Bs) :
-    ψ ∈ ggInduced ⊤ Bs := by
-  have hsub : ggAutomizer L Bs ⊔ ggAutomizer K Bs ≤ l05nDK2_inducedSubgroup ⊤ Bs := by
-    apply sup_le
-    · rw [l05nDK2_inducedSubgroup_eq]
-      apply Subgroup.closure_mono
-      intro x hx
-      obtain ⟨g, hgL, hgN, hg⟩ := hx
-      exact ⟨g, Subgroup.mem_top g, hgN, hg⟩
-    · rw [l05nDK2_inducedSubgroup_eq]
-      apply Subgroup.closure_mono
-      intro x hx
-      obtain ⟨g, hgK, hgN, hg⟩ := hx
-      exact ⟨g, Subgroup.mem_top g, hgN, hg⟩
-  change ψ ∈ ggInduced ⊤ Bs
-  exact hsub h
 
 private theorem l05nDK_nt
     (_hFix : GGTBFixInput) (_hFixK : GGTBFixNbrInput) (_hOrb : GGResCentBoundInput)
@@ -302,7 +237,7 @@ private theorem l05nDK_nt
   obtain ⟨ψ, hψA, hψeq⟩ := Subgroup.mem_map.mp hgA
   have hψsup : ψ ∈ ggAutomizer L Bs ⊔ ggAutomizer K Bs := hψA
   have hψind : ψ ∈ ggInduced ⊤ Bs :=
-    l05nDK2_mem_ggInduced_top_of_mem_sup hψsup
+    ggResI_mem_ggInduced_top hψsup
   have hcond' : Module.finrank (ZMod p) (ggLinMove (ggLin (p := p) ι ψ)) = 1 ∧
       ∀ w, ggLin (p := p) ι ψ (ggLin (p := p) ι ψ w - w) =
         ggLin (p := p) ι ψ w - w := by
@@ -350,95 +285,6 @@ theorem l05nDK3_range_le {p : ℕ} [Fact p.Prime] {G : Type} [Group G] [Finite G
       | none => exact Or.inr rfl
       | some i => exact Or.inl ⟨e.symm i, by simp [g]⟩
   rw [hrange, ← hA]
-
-private theorem l05nDK3_finrank_U {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
-    [Module (ZMod p) V] [Module.Finite (ZMod p) V] {h : Fin (N - 1) → V}
-    {α : Fin (N - 1) → Module.Dual (ZMod p) V} {x : V} (F : GGDepAFrame p N h α x) (t : V) :
-    Module.finrank (ZMod p) ↥(Submodule.span (ZMod p) (Set.range h) ⊔
-      Submodule.span (ZMod p) ({t} : Set V)) ≤ N - 1 := by
-  obtain ⟨-, -, hfin⟩ := ggDepA_relation F
-  have hN2 : 2 ≤ N := by
-    by_contra h
-    have h0 : N - 1 = 0 := by omega
-    apply F.dep
-    rw [Fintype.linearIndependent_iff]
-    intro g hg i
-    have hi : (i : ℕ) < 0 := by omega
-    exact (Nat.not_lt_zero i.val hi).elim
-  have hle := Submodule.finrank_add_le_finrank_add_finrank
-    (Submodule.span (ZMod p) (Set.range h)) (Submodule.span (ZMod p) ({t} : Set V))
-  have hsingle : Module.finrank (ZMod p) ↥(Submodule.span (ZMod p) ({t} : Set V)) ≤ 1 :=
-    finrank_le_one ⟨t, Submodule.mem_span_singleton_self t⟩ (fun w => by
-      obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp w.2
-      exact ⟨c, Subtype.ext hc⟩)
-  calc Module.finrank (ZMod p) ↥(Submodule.span (ZMod p) (Set.range h) ⊔
-          Submodule.span (ZMod p) ({t} : Set V))
-      ≤ Module.finrank (ZMod p) ↥(Submodule.span (ZMod p) (Set.range h)) +
-        Module.finrank (ZMod p) ↥(Submodule.span (ZMod p) ({t} : Set V)) := hle
-    _ = (N - 2) + Module.finrank (ZMod p) ↥(Submodule.span (ZMod p) ({t} : Set V)) := by
-        rw [hfin]
-    _ ≤ (N - 2) + 1 := by omega
-    _ = N - 1 := by omega
-
-private theorem l05nDK3_moves {p : ℕ} [Fact p.Prime] {G : Type} [Group G] [Finite G]
-    {Bs : Subgroup G} {V : Type} [AddCommGroup V] [Module (ZMod p) V]
-    (ι : Additive ↥Bs ≃+ V) {Λ : Type} {φ : Option Λ → MulAut ↥Bs} {h : Option Λ → V}
-    {α : Option Λ → Module.Dual (ZMod p) V}
-    (hφ : ∀ o w, ggLin (p := p) ι (φ o) w = w - α o w • h o)
-    (U : Submodule (ZMod p) V) (hU : ∀ o, h o ∈ U)
-    (A' : Subgroup (MulAut ↥Bs)) (hA' : A' = Subgroup.closure (Set.range φ)) :
-    ∀ a ∈ A'.map (ggLin (p := p) ι), ∀ w, a w - w ∈ U := by
-  intro a ha
-  obtain ⟨ψ, hψ, rfl⟩ := Subgroup.mem_map.mp ha
-  rw [hA'] at hψ
-  let Q : MulAut ↥Bs → Prop := fun ψ => ∀ w, ggLin (p := p) ι ψ w - w ∈ U
-  have hgenQ : ∀ o : Option Λ, Q (φ o) := by
-    intro o w
-    have h1 := hφ o w
-    rw [h1]
-    have hsub : w - α o w • h o - w = -(α o w) • h o := by
-      rw [sub_sub_cancel_left, ← neg_smul]
-    rw [hsub]
-    exact U.smul_mem _ (hU o)
-  have honeQ : Q 1 := by
-    intro w
-    show ggLin (p := p) ι (1 : MulAut ↥Bs) w - w ∈ U
-    rw [map_one]
-    simp
-  have hmulQ : ∀ a b : MulAut ↥Bs, Q a → Q b → Q (a * b) := by
-    intro a b ha hb w
-    have h1 : ggLin (p := p) ι b w - w ∈ U := hb w
-    have h2 : ggLin (p := p) ι a (ggLin (p := p) ι b w - w) -
-        (ggLin (p := p) ι b w - w) ∈ U := ha (ggLin (p := p) ι b w - w)
-    have h3 : ggLin (p := p) ι a (ggLin (p := p) ι b w - w) ∈ U := by
-      have hsum : ggLin (p := p) ι a (ggLin (p := p) ι b w - w) =
-          (ggLin (p := p) ι a (ggLin (p := p) ι b w - w) -
-            (ggLin (p := p) ι b w - w)) + (ggLin (p := p) ι b w - w) := by abel_nf
-      rw [hsum]
-      exact Submodule.add_mem _ h2 h1
-    have h4 : ggLin (p := p) ι a w - w ∈ U := ha w
-    have hmul : ggLin (p := p) ι a (ggLin (p := p) ι b w) - w =
-        ggLin (p := p) ι a (ggLin (p := p) ι b w - w) + (ggLin (p := p) ι a w - w) := by
-      rw [map_sub]
-      abel_nf
-    rw [map_mul, mul_apply_eq_comp, hmul]
-    exact Submodule.add_mem _ h3 h4
-  have hinvQ : ∀ a : MulAut ↥Bs, Q a → Q a⁻¹ := by
-    intro a ha w
-    have h := ha ((ggLin (p := p) ι a)⁻¹ w)
-    have hw : w - (ggLin (p := p) ι a)⁻¹ w ∈ U := by simpa using h
-    have hneg : (ggLin (p := p) ι a)⁻¹ w - w =
-        -(w - (ggLin (p := p) ι a)⁻¹ w) := by abel_nf
-    rw [map_inv, hneg]
-    exact Submodule.neg_mem _ hw
-  refine Subgroup.closure_induction (k := Set.range φ) (p := fun a _ => Q a) ?_ ?_ ?_ ?_ hψ
-  · rintro x ⟨o, rfl⟩
-    exact hgenQ o
-  · exact honeQ
-  · intro x y _ _ hx hy
-    exact hmulQ x y hx hy
-  · intro x _ hx
-    exact hinvQ x hx
 
 private theorem l05nDK3_cardS {p : ℕ} [Fact p.Prime] {G : Type} [Group G] {Bs : Subgroup G}
     {V : Type} [AddCommGroup V] [Module (ZMod p) V] (ι : Additive ↥Bs ≃+ V) (x' : V)
@@ -578,7 +424,7 @@ private theorem l05nDK_card
     | some i =>
       exact Submodule.mem_sup_left (Submodule.subset_span ⟨e.symm i, by simp [h']⟩)
   have hmoves : ∀ a ∈ A_V, ∀ w, a w - w ∈ U :=
-    l05nDK3_moves (p := p) ι hφ U hUmem A' hA'
+    l05nTK3_moves (p := p) ι hφ U hUmem A' hA'
   let S : Set ↥Bs := {bb | ι (Additive.ofMul bb) - x' ∈ U}
   have hOrbSet : ∀ a ∈ A', a ⟨x, hx⟩ ∈ S := by
     intro a ha

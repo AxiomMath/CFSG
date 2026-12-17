@@ -5,6 +5,8 @@ public import CFSG.HardMathSupport.Meierfrankenfeld.FFToolkit.FixedFreeThree
 import CFSG.GroupTheory.PGroup.ElemAbelianSq
 import CFSG.GroupTheory.OrderThreeActionTwoGroup
 import CFSG.LocalAnalysis.EvenSmallLie.SympSix.Child3SelK3ClassicalSylow
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -49,21 +51,6 @@ private theorem mul_sq_mul_inv_eq {G : Type} [Group G] {a b : G} (hab : a * b = 
   calc a * b ^ 2 * (b⁻¹ * a⁻¹) = a * b * a⁻¹ := by group
     _ = b * a * a⁻¹ := by rw [hab]
     _ = b := by group
-
-private theorem b_not_mem_zpowers_a {G : Type} [Group G] [Finite G] {a b : G}
-    (ha : a ^ 3 = 1) (ha1 : a ≠ 1) (hba : ∀ j < 3, b ≠ a ^ j) :
-    b ∉ Subgroup.zpowers a := by
-  classical
-  have hb1 : b ≠ 1 := by
-    have := hba 0 (by norm_num)
-    simpa using this
-  have hao : orderOf a = 3 := orderOf_eq_prime ha ha1
-  intro hbA
-  rw [CFSG.EvenSmallLie.Child3.SelK3Classical.mem_zpowers_of_orderOf_eq_three hao] at hbA
-  rcases hbA with h | h | h
-  · exact hb1 h
-  · exact hba 1 (by norm_num) (by simpa using h)
-  · exact hba 2 (by norm_num) h
 
 private theorem a_not_mem_zpowers_b {G : Type} [Group G] [Finite G] {a b : G}
     (hb : b ^ 3 = 1) (ha1 : a ≠ 1) (hba : ∀ j < 3, b ≠ a ^ j) :
@@ -189,9 +176,9 @@ private theorem fixV_zpowers_eq_sup_inf_ker {W : Type} [CommGroup W] [Finite W]
     have hw' : w ∈ fixV A ⊔ (normHom A).ker := by rw [hsup]; exact Subgroup.mem_top w
     obtain ⟨u, hu, k, hk, huk⟩ := Subgroup.mem_sup.1 hw'
     have hgu : g u = u := mem_fixV.1 hu g hgA
-    have hgw : g w = w := mem_fixV_zpowers.1 hw
+    have hgw : g w = w := Vol2.Ch10.SecB.KL7.mem_fixV_zp.1 hw
     have hkD : k ∈ fixV (Subgroup.zpowers g) := by
-      rw [mem_fixV_zpowers]
+      rw [Vol2.Ch10.SecB.KL7.mem_fixV_zp]
       calc g k = g (u⁻¹ * w) := by rw [← huk, inv_mul_cancel_left]
         _ = (g u)⁻¹ * g w := by rw [map_mul, map_inv]
         _ = u⁻¹ * w := by rw [hgu, hgw]
@@ -199,7 +186,7 @@ private theorem fixV_zpowers_eq_sup_inf_ker {W : Type} [CommGroup W] [Finite W]
     rw [← huk]
     exact Subgroup.mem_sup.2 ⟨u, hu, k, Subgroup.mem_inf.2 ⟨hkD, hk⟩, rfl⟩
   · refine sup_le ?_ ?_
-    · exact fun u hu => CFSG.QuasithinUnique.Setup.X1.fixV_anti
+    · exact fun u hu => s16t_blk_fixV_anti
         (Subgroup.zpowers_le.mpr hgA) hu
     · exact fun v hv => hv.1
 
@@ -424,14 +411,6 @@ theorem e9_hyperplane_card {W : Type} [CommGroup W] [Finite W]
     Finset.prod_singleton]
   ring
 
-private theorem eq_of_mul_eq_of_index_eq {i j d e K : ℕ} (hi : 0 < i)
-    (h1 : i * d = K) (h2 : j * e = K) (hij : i = j) : d = e := by
-  have h : i * d = i * e := by
-    calc i * d = K := h1
-      _ = j * e := h2.symm
-      _ = i * e := by rw [hij]
-  exact Nat.mul_left_cancel hi h
-
 private theorem e9_cube_of_prod {i0 i1 i2 i3 c0 c1 c2 c3 K : ℕ}
     (hpos1 : 0 < i1) (hpos2 : 0 < i2) (hpos3 : 0 < i3)
     (hposc : 0 < c0)
@@ -503,20 +482,20 @@ private theorem b_mem_stab_fixV_inf_ker {W : Type} [CommGroup W] [Finite W]
     intro v hv
     obtain ⟨hvD, hvK⟩ := Subgroup.mem_inf.1 hv
     refine Subgroup.mem_inf.2 ⟨?_, ?_⟩
-    · rw [mem_fixV_zpowers]
+    · rw [Vol2.Ch10.SecB.KL7.mem_fixV_zp]
       have habv : a (b v) = b (a v) := by
         simpa [MulAut.mul_apply] using congrArg (fun f : MulAut W => f v) hab
-      rw [habv, mem_fixV_zpowers.1 hvD]
+      rw [habv, Vol2.Ch10.SecB.KL7.mem_fixV_zp.1 hvD]
     · exact hKinv b hbA v hvK
   have hforward_binv : ∀ v : W, v ∈ fixV (Subgroup.zpowers a) ⊓ (normHom A).ker →
       b⁻¹ v ∈ fixV (Subgroup.zpowers a) ⊓ (normHom A).ker := by
     intro v hv
     obtain ⟨hvD, hvK⟩ := Subgroup.mem_inf.1 hv
     refine Subgroup.mem_inf.2 ⟨?_, ?_⟩
-    · rw [mem_fixV_zpowers]
+    · rw [Vol2.Ch10.SecB.KL7.mem_fixV_zp]
       have habv : a (b⁻¹ v) = b⁻¹ (a v) := by
         simpa [MulAut.mul_apply] using congrArg (fun f : MulAut W => f v) hcomm_inv.eq
-      rw [habv, mem_fixV_zpowers.1 hvD]
+      rw [habv, Vol2.Ch10.SecB.KL7.mem_fixV_zp.1 hvD]
     · exact hKinv b⁻¹ hbinvA v hvK
   rw [CFSG.Quasithin.mem_stabSub]
   intro v
@@ -550,10 +529,10 @@ private theorem c_four_pow {W : Type} [CommGroup W] [Finite W]
       simpa [bV, CFSG.Quasithin.resHom_apply] using this
     obtain ⟨hvD, hvK⟩ := Subgroup.mem_inf.1 v.2
     have hvDb : (v : W) ∈ fixV (Subgroup.zpowers b) := by
-      rw [mem_fixV_zpowers]
+      rw [Vol2.Ch10.SecB.KL7.mem_fixV_zp]
       exact hbv
     have hvA : (v : W) ∈ fixV A := by
-      rw [hA, fixV_sup]
+      rw [hA, RankThreeUC.fixV_sup_RT]
       exact Subgroup.mem_inf.2 ⟨hvD, hvDb⟩
     have hmem : (v : W) ∈ fixV A ⊓ (normHom A).ker := Subgroup.mem_inf.2 ⟨hvA, hvK⟩
     rw [hfix, Subgroup.mem_bot] at hmem

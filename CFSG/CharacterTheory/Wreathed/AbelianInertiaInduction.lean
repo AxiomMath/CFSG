@@ -40,7 +40,7 @@ theorem blocksInnerProduct_sum_blocksIrr_left {m : ℕ} (μ : Fin m → BlocksIr
     simp only [Finset.sum_apply, Finset.sum_mul, Finset.mul_sum]
     rw [Finset.sum_comm]
   rw [hsum]
-  simp_rw [blocksInnerProduct_of_mem_blocksIrr (μ _).2 hξ]
+  simp_rw [SmallDefect.blocksInnerProduct_irr (μ _).2 hξ]
   rw [Finset.sum_boole]
 
 theorem blocksInnerProduct_sum_blocksIrr_right {m : ℕ} (μ : Fin m → BlocksIrr K) {ξ : K → ℂ}
@@ -53,15 +53,8 @@ theorem blocksInnerProduct_sum_blocksIrr_right {m : ℕ} (μ : Fin m → BlocksI
     simp only [Finset.sum_apply, map_sum, Finset.mul_sum]
     rw [Finset.sum_comm]
   rw [hsum]
-  simp_rw [blocksInnerProduct_of_mem_blocksIrr hξ (μ _).2]
+  simp_rw [SmallDefect.blocksInnerProduct_irr hξ (μ _).2]
   rw [Finset.sum_boole]
-
-theorem blocksInnerProduct_finset_sum_left {ι : Type*} (s : Finset ι) (f : ι → K → ℂ)
-    (g : K → ℂ) :
-    BlocksInnerProduct (∑ i ∈ s, f i) g = ∑ i ∈ s, BlocksInnerProduct (f i) g := by
-  unfold BlocksInnerProduct
-  simp only [Finset.sum_apply, Finset.sum_mul, Finset.mul_sum]
-  rw [Finset.sum_comm]
 
 theorem blocksInnerProduct_sum_blocksIrr_self {m : ℕ} (μ : Fin m → BlocksIrr K) :
     BlocksInnerProduct (∑ j, (μ j : K → ℂ)) (∑ j, (μ j : K → ℂ)) =
@@ -122,7 +115,7 @@ theorem isIrreducible_of_equiv {K W W' : Type*} [Group K] [AddCommGroup W] [Modu
         rw [h]
         exact S.apply_mem_toSubmodule g hv⟩
       invFun := fun T => ⟨T.toSubmodule.comap e.toLinearEquiv.symm.toLinearMap, fun g w hw => by
-        simp only [Submodule.mem_comap, LinearEquiv.coe_coe] at hw ⊢
+        simp only [Submodule.mem_comap, LinearEquiv.coe_toLinearMap] at hw ⊢
         rw [hcomm']
         exact T.apply_mem_toSubmodule g hw⟩
       left_inv := fun S => by
@@ -335,13 +328,6 @@ private theorem comp_blocksIrr {K L : Type} [Group K] [Group L] (f : K →* L)
   exact ⟨W, i₁, i₂, i₃, τ.comp f, CFSG.LyonsUnitaryFour.isIrreducible_comp_surjective f hf τ hτ,
     rfl⟩
 
-omit [Fintype H] [N.Normal] in
-private theorem classFunction_of_mem_blocksIrr {K : Type} [Group K] {χ : K → ℂ}
-    (hχ : χ ∈ BlocksIrr K) : BlocksIsClassFunction χ := by
-  obtain ⟨W, _, _, _, σ, _, rfl⟩ := hχ
-  intro g h
-  exact Representation.char_conj σ g h
-
 omit [Fintype H] in
 theorem conjugateNormalCharacter_mem_blocksIrr {θ : N → ℂ} (hθ : θ ∈ BlocksIrr N) (h : H) :
     conjugateNormalCharacter N θ h ∈ BlocksIrr N := by
@@ -423,7 +409,7 @@ theorem inducedFunction_norm_one_of_restrict (I : Subgroup H) (P : Subgroup I) {
   have hc1 : ∀ j, ((ν j : I → ℂ) = ψ ∨ (ν j : I → ℂ) = ψ') → 1 ≤ c j := by
     intro j hj
     have hθθ : BlocksInnerProduct θ' θ' = 1 := by
-      rw [blocksInnerProduct_of_mem_blocksIrr hθ' hθ', ite_eq_left rfl]
+      rw [SmallDefect.blocksInnerProduct_irr hθ' hθ', ite_eq_left rfl]
     have h1 : BlocksInnerProduct (fun p : P => (ν j : I → ℂ) p) θ' = 1 := by
       rcases hj with hj | hj <;> rw [hj]
       · rw [hψres, hθθ]
@@ -543,7 +529,7 @@ theorem abelian_inertia_extension_induction_character_family {θ : N → ℂ}
       ∀ g ∉ characterInertiaSubgroup N θ, inertiaInducedCharacter N ρ σ g = 0) := by
   unfold inertiaInducedCharacter
   have hNI : N ≤ characterInertiaSubgroup N θ :=
-    le_characterInertiaSubgroup N (classFunction_of_mem_blocksIrr hθ)
+    le_characterInertiaSubgroup N (blocksIrr_classFunction hθ)
   let e : N.subgroupOf (characterInertiaSubgroup N θ) ≃* N := Subgroup.subgroupOfEquivOfLe hNI
   have hθ' : (fun n : N.subgroupOf (characterInertiaSubgroup N θ) => ρ.character n) = θ ∘ e := by
     funext n
@@ -592,7 +578,7 @@ theorem abelian_inertia_extension_induction_character_family {θ : N → ℂ}
         (conjugateNormalCharacter N θ h) = 1 := by
     intro C hC σ h hh
     rw [hres C hC σ, blocksInnerProduct_finset_sum_left]
-    simp_rw [blocksInnerProduct_of_mem_blocksIrr (conjugateNormalCharacter_mem_blocksIrr N hθ _)
+    simp_rw [SmallDefect.blocksInnerProduct_irr (conjugateNormalCharacter_mem_blocksIrr N hθ _)
       (conjugateNormalCharacter_mem_blocksIrr N hθ h)]
     rw [Finset.sum_congr rfl fun k hk => if_congr
       (show (conjugateNormalCharacter N θ k = conjugateNormalCharacter N θ h) ↔ k = h from
@@ -736,7 +722,7 @@ theorem abelian_inertia_extension_induction_character_family {θ : N → ℂ}
       have hmem : (Finset.univ.filter fun k =>
           quotientTwist (N.subgroupOf (characterInertiaSubgroup N θ)) ρ.character σ =
             (ν k : _ → ℂ)).Nonempty := ⟨j, by simp [hσ]⟩
-      rw [blocksInnerProduct_of_mem_blocksIrr (hirr σ) hξ] at hfrob
+      rw [SmallDefect.blocksInnerProduct_irr (hirr σ) hξ] at hfrob
       by_contra hne
       rw [ite_eq_right (fun h => hne h.symm)] at hfrob
       have := Finset.card_pos.mpr hmem

@@ -40,6 +40,8 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -51,9 +53,6 @@ open scoped commutatorElement
 variable {G : Type*} [Group G]
 
 section Calculus
-
-theorem mul_eq_commutator_mul (s g : G) : s * g = ⁅s, g⁆ * g * s := by
-  rw [commutatorElement_def]; group
 
 theorem commutator_mul_left_of_commute {g g' s : G} (h : Commute ⁅g', s⁆ g) :
     ⁅g * g', s⁆ = ⁅g', s⁆ * ⁅g, s⁆ := by
@@ -73,39 +72,12 @@ theorem commutator_mul_right_of_commute {g h h' : G} (hc : Commute ⁅g, h'⁆ h
     simp only [commutatorElement_def]; group
   rw [e, mul_assoc (⁅g, h⁆ * h), (hc.inv_right).eq]; group
 
-theorem commutator_inv_right_of_commute {g h : G} (hc : Commute ⁅g, h⁆ h) :
-    ⁅g, h⁻¹⁆ = ⁅g, h⁆⁻¹ := by
-  have e : ⁅g, h⁻¹⁆ = h⁻¹ * ⁅g, h⁆⁻¹ * h := by
-    simp only [commutatorElement_def]; group
-  rw [e, mul_assoc, (hc.inv_left).eq, ← mul_assoc, inv_mul_cancel, one_mul]
-
-theorem commutator_pow_left_of_commute {g s : G} (h : Commute ⁅g, s⁆ g) (n : ℕ) :
-    ⁅g ^ n, s⁆ = ⁅g, s⁆ ^ n := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [pow_succ', commutator_mul_left_of_commute (by rw [ih]; exact h.pow_left n), ih, pow_succ]
-
 theorem commutator_pow_right_of_commute {g h : G} (hc : Commute ⁅g, h⁆ h) (n : ℕ) :
     ⁅g, h ^ n⁆ = ⁅g, h⁆ ^ n := by
   induction n with
   | zero => simp
   | succ n ih =>
     rw [pow_succ, commutator_mul_right_of_commute (hc.pow_right n), ih, pow_succ]
-
-theorem pow_mul_eq_of_commute {g h : G} (hh : Commute ⁅h, g⁆ h) (m : ℕ) :
-    h ^ m * g = ⁅h, g⁆ ^ m * g * h ^ m := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    have e1 : h ^ (m + 1) * g = h ^ m * (⁅h, g⁆ * g * h) := by
-      rw [pow_succ, mul_assoc, ← mul_eq_commutator_mul h g]
-    have e2 : h ^ m * (⁅h, g⁆ * g * h) = ⁅h, g⁆ * (h ^ m * g) * h := by
-      rw [show h ^ m * (⁅h, g⁆ * g * h) = (h ^ m * ⁅h, g⁆) * g * h by simp only [mul_assoc],
-        ← (hh.pow_right m).eq]
-      simp only [mul_assoc]
-    rw [e1, e2, ih, pow_succ', pow_succ]
-    simp only [mul_assoc]
 
 theorem mul_pow_of_commute {g h : G} (hg : Commute ⁅h, g⁆ g) (hh : Commute ⁅h, g⁆ h) (n : ℕ) :
     (g * h) ^ n = g ^ n * h ^ n * ⁅h, g⁆ ^ n.choose 2 := by
@@ -297,7 +269,7 @@ theorem xpow_mul_nf (m : ℕ) (c : ZMod 5) (e : Fin 4 → ZMod 5) :
 
 theorem v_mul_vpow (i j : Fin 4) (a : ℕ) :
     v i * v j ^ a = x ^ ((ω i j).val * a) * v j ^ a * v i := by
-  rw [mul_eq_commutator_mul, commutator_pow_right_of_commute
+  rw [mul_eq_commutatorElement_mul, commutator_pow_right_of_commute
     (h.comm_comm (v_mem (x := x) i) (v_mem j) (v_mem j)), h.comm, ← pow_mul]
 
 @[expose] def fiveBump (e : Fin 4 → ZMod 5) (i : Fin 4) : Fin 4 → ZMod 5 :=

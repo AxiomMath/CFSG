@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.ModelFacts.ChevAutLift
 public import CFSG.LieType.Chevalley.OddF4G2AutomorphismNormalForm
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -34,7 +35,7 @@ theorem excAut_core (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8)
         α (x (-Pi.single i 1) c) = g * x (-Pi.single (exactPerm τ ε i) 1)
           ((((a (exactPerm τ ε i))⁻¹ : Fˣ) : F) * φ c) * g⁻¹ := by
   have hZC : Subgroup.center (adjointGroup τ F) = ⊥ := center_adjointGroup_eq_bot
-  have hkerπ : θ.ker ≤ π.ker := hker.trans (center_le_ker_of_surjective hπ hZC)
+  have hkerπ : θ.ker ≤ π.ker := hker.trans (SeitzReduction.E7Pilot.center_le_ker_of_surjective_of_center_eq_bot hπ hZC)
   obtain ⟨α, σ', hαθ, hαπ⟩ := exists_mulEquiv_lift_of_centralQuotient θ hθ π hπ hcen hC hlift hZC
     hkerπ hgen σ
   obtain ⟨-, -, hnf⟩ := ordinary_E_exact_automorphism_normal_form τ hτ F

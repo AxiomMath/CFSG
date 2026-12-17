@@ -27,16 +27,11 @@ private theorem bmul_idm_comm {x y : Nat} (h : bmul x y = idm) : bmul y x = idm 
   rw [toM_bmul, toM_idm]
   exact mul_eq_one_comm.mp this
 
-private theorem conj_mul {K : Type} [Field K] {B B' X Y : Matrix (Fin 3) (Fin 3) K} (h : B * B' = 1) :
-    (B' * X * B) * (B' * Y * B) = B' * (X * Y) * B := by
-  calc (B' * X * B) * (B' * Y * B) = B' * X * (B * B') * Y * B := by simp only [Matrix.mul_assoc]
-    _ = B' * (X * Y) * B := by rw [h, Matrix.mul_one, Matrix.mul_assoc B' X Y]
-
 private theorem conj_pow {K : Type} [Field K] {B B' X : Matrix (Fin 3) (Fin 3) K} (h1 : B * B' = 1)
     (h2 : B' * B = 1) (n : ℕ) : (B' * X * B) ^ n = B' * X ^ n * B := by
   induction n with
   | zero => rw [pow_zero, pow_zero, Matrix.mul_one, h2]
-  | succ n ih => rw [pow_succ, ih, pow_succ, conj_mul h1]
+  | succ n ih => rw [pow_succ, ih, pow_succ, F134.LieOdd.conj_mul_conj h1]
 
 private theorem scalar_ne_zero {K : Type} [Field K] (g : Matrix.GeneralLinearGroup (Fin 3) K) {c : K}
     (h : ((g : Matrix.GeneralLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) = c • (1 : Matrix (Fin 3) (Fin 3) K)) :
@@ -104,7 +99,7 @@ private theorem exists_normalization_matrix (hF : D35Facts) {K : Type} [Field K]
   obtain ⟨Bk, B'k, U, hBB, hB'B, hU, hY1, hBlt, hB'lt⟩ := exists_conj_u0 hF C h11 h1
   have hconj_sq : ∀ X : Matrix (Fin 3) (Fin 3) K, X * X = 1 → (B'k * X * Bk) * (B'k * X * Bk) = 1 := by
     intro X hX
-    rw [conj_mul hBB, hX, Matrix.mul_one, hB'B]
+    rw [F134.LieOdd.conj_mul_conj hBB, hX, Matrix.mul_one, hB'B]
   have hconj_ne : ∀ X : Matrix (Fin 3) (Fin 3) K, X ≠ 1 → B'k * X * Bk ≠ 1 := by
     intro X hX h
     apply hX
@@ -129,10 +124,10 @@ private theorem exists_normalization_matrix (hF : D35Facts) {K : Type} [Field K]
   have hU' : C.mc U = u0 := hU
   have e12 : U * Y₂ = B'k * (X₁ * X₂) * Bk := by
     rw [← hY1, hY₂]
-    exact conj_mul hBB
+    exact F134.LieOdd.conj_mul_conj hBB
   have e123 : U * Y₂ * Y₃ = B'k * (X₁ * X₂ * X₃) * Bk := by
     rw [e12, hY₃]
-    exact conj_mul hBB
+    exact F134.LieOdd.conj_mul_conj hBB
   obtain ⟨c12, hc12, hr12⟩ := r12
   obtain ⟨c13, hc13, hr13⟩ := r13
   obtain ⟨c23, hc23, hr23⟩ := r23
@@ -142,13 +137,13 @@ private theorem exists_normalization_matrix (hF : D35Facts) {K : Type} [Field K]
     exact hrel _ _ hc12 hr12
   have e13 : U * Y₃ = B'k * (X₁ * X₃) * Bk := by
     rw [← hY1, hY₃]
-    exact conj_mul hBB
+    exact F134.LieOdd.conj_mul_conj hBB
   have s13 : isScalK (kpow3 (kmul u0 (C.mc Y₃))) = true := by
     rw [← hU', ← C.mc_mul, ← mc_pow3, e13, conj_pow hBB hB'B]
     exact hrel _ _ hc13 hr13
   have e23 : Y₂ * Y₃ = B'k * (X₂ * X₃) * Bk := by
     rw [hY₂, hY₃]
-    exact conj_mul hBB
+    exact F134.LieOdd.conj_mul_conj hBB
   have s23 : isScalK (kpow4 (kmul (C.mc Y₂) (C.mc Y₃))) = true := by
     rw [← C.mc_mul, ← mc_pow4, e23, conj_pow hBB hB'B]
     exact hrel _ _ hc23 hr23
@@ -202,7 +197,7 @@ theorem exists_normalization (hF : D35Facts) {K : Type} [Field K] [Finite K] (hK
         expand (refA s) ∧
       bmul (bmul Ψ (expand (C.mc ((x₃ : Matrix.GeneralLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K)))) Ψ' =
         expand (refB s) := by
-  have : CharP K 2 := charP_two_of_card_four K hK
+  have : CharP K 2 := charTwo_of_card_four K hK
   have hsq : ∀ x : ↥Γ, x * x = 1 →
       ((x : Matrix.GeneralLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *
         ((x : Matrix.GeneralLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) = 1 := fun x h => by

@@ -9,6 +9,8 @@ import Mathlib.Tactic.NormNum.DivMod
 import Mathlib.Tactic.NormNum.OfScientific
 import Mathlib.Tactic.Positivity.Finset
 import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.Data.Rat.Cast.Order
 
 public section
 
@@ -24,15 +26,13 @@ theorem sW_eq (v : ℕ) (k : ℕ → WS) : sW v k = k v := by cases v <;> rfl
 
 theorem andB_iff {a b : Bool} : andB a b = true ↔ a = true ∧ b = true := by
   cases a <;> cases b <;> decide
-private theorem two_pow4 (p : ℕ) : 2 ^ (4 * p) = 16 ^ p := by
-  rw [pow_mul]; norm_num
 
-private theorem fld15 (x j : ℕ) : fld x (4 * j) 15 = x / 16 ^ j % 16 := by
+public theorem fld15 (x j : ℕ) : fld x (4 * j) 15 = x / 16 ^ j % 16 := by
   unfold fld
   show (x >>> (4 * j)) &&& (2 ^ 4 - 1) = _
-  rw [Nat.and_two_pow_sub_one_eq_mod, Nat.shiftRight_eq_div_pow, two_pow4]
+  rw [Nat.and_two_pow_sub_one_eq_mod, Nat.shiftRight_eq_div_pow, stL_two_pow_four_mul]
 
-private theorem fld_or (a b o m : ℕ) : fld (a ||| b) o m = fld a o m ||| fld b o m := by
+public theorem fld_or (a b o m : ℕ) : fld (a ||| b) o m = fld a o m ||| fld b o m := by
   unfold fld
   apply Nat.eq_of_testBit_eq
   intro i
@@ -40,43 +40,43 @@ private theorem fld_or (a b o m : ℕ) : fld (a ||| b) o m = fld a o m ||| fld b
   simp only [Nat.testBit_and, Nat.testBit_or, Nat.testBit_shiftRight]
   cases (a.testBit (o + i)) <;> cases (b.testBit (o + i)) <;> cases m.testBit i <;> rfl
 
-private theorem wAt_eq (w i : ℕ) : wAt w i = wStr w / 16 ^ i % 16 := by
+public theorem wAt_eq (w i : ℕ) : wAt w i = wStr w / 16 ^ i % 16 := by
   unfold wAt
   exact fld15 (wStr w) i
 
 private theorem wAt_lt (w i : ℕ) : wAt w i < 16 := by
   rw [wAt_eq]; exact Nat.mod_lt _ (by norm_num)
 
-private theorem lst_eq (w : ℕ) : lst w = (List.range (wLen w)).map (fun i => wStr w / 16 ^ i % 16) := by
+public theorem lst_eq (w : ℕ) : lst w = (List.range (wLen w)).map (fun i => wStr w / 16 ^ i % 16) := by
   unfold lst
   exact List.map_congr_left fun i _ => wAt_eq w i
 
-private theorem wLen_eq (w : ℕ) : wLen w = w % 2 ^ 32 := by
+public theorem wLen_eq (w : ℕ) : wLen w = w % 2 ^ 32 := by
   unfold wLen
   show w &&& (2 ^ 32 - 1) = _
   rw [Nat.and_two_pow_sub_one_eq_mod]
 
-private theorem wStr_eq (w : ℕ) : wStr w = w / 2 ^ 32 := by
+public theorem wStr_eq (w : ℕ) : wStr w = w / 2 ^ 32 := by
   unfold wStr
   exact Nat.shiftRight_eq_div_pow w 32
 
-private theorem wMk_eq {n s : ℕ} (hn : n < 2 ^ 32) : wMk n s = n + s * 2 ^ 32 := by
+public theorem wMk_eq {n s : ℕ} (hn : n < 2 ^ 32) : wMk n s = n + s * 2 ^ 32 := by
   unfold wMk
   show n ||| (s <<< 32) = _
   rw [Nat.or_comm, ← Nat.shiftLeft_add_eq_or_of_lt hn s, Nat.shiftLeft_eq, Nat.add_comm]
 
-private theorem wLen_wMk {n s : ℕ} (hn : n < 2 ^ 32) : wLen (wMk n s) = n := by
+public theorem wLen_wMk {n s : ℕ} (hn : n < 2 ^ 32) : wLen (wMk n s) = n := by
   rw [wLen_eq, wMk_eq hn, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hn]
 
-private theorem wStr_wMk {n s : ℕ} (hn : n < 2 ^ 32) : wStr (wMk n s) = s := by
+public theorem wStr_wMk {n s : ℕ} (hn : n < 2 ^ 32) : wStr (wMk n s) = s := by
   rw [wStr_eq, wMk_eq hn, Nat.add_mul_div_right _ _ (by positivity), Nat.div_eq_of_lt hn, Nat.zero_add]
 
-private theorem wOK_iff (w : ℕ) : wOK w = true ↔ wStr w < 16 ^ wLen w := by
+public theorem wOK_iff (w : ℕ) : wOK w = true ↔ wStr w < 16 ^ wLen w := by
   unfold wOK
   show Nat.blt _ (1 <<< (4 * wLen w)) = true ↔ _
-  rw [Nat.blt_eq, Nat.shiftLeft_eq, Nat.one_mul, two_pow4]
+  rw [Nat.blt_eq, Nat.shiftLeft_eq, Nat.one_mul, stL_two_pow_four_mul]
 
-private theorem lst_wMk {n s : ℕ} (hn : n < 2 ^ 32) :
+public theorem lst_wMk {n s : ℕ} (hn : n < 2 ^ 32) :
     lst (wMk n s) = (List.range n).map (fun i => s / 16 ^ i % 16) := by
   rw [lst_eq, wLen_wMk hn, wStr_wMk hn]
 
@@ -85,15 +85,7 @@ private theorem wMk_spec {n s : ℕ} (hn : n < 2 ^ 32) (hs : s < 16 ^ n) :
       lst (wMk n s) = (List.range n).map (fun i => s / 16 ^ i % 16) :=
   ⟨wLen_wMk hn, (wOK_iff _).2 (by rw [wStr_wMk hn, wLen_wMk hn]; exact hs), lst_wMk hn⟩
 
-private theorem shl_div_le {j a : ℕ} (s : ℕ) (h : j ≤ a) : s * 16 ^ a / 16 ^ j = s * 16 ^ (a - j) := by
-  obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le h
-  rw [pow_add, Nat.add_sub_cancel_left, Nat.mul_left_comm, Nat.mul_div_cancel_left _ (by positivity)]
-
-private theorem shl_div_ge {j a : ℕ} (s : ℕ) (h : a ≤ j) : s * 16 ^ a / 16 ^ j = s / 16 ^ (j - a) := by
-  obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le h
-  rw [pow_add, Nat.add_sub_cancel_left, mul_comm (16 ^ a), Nat.mul_div_mul_right _ _ (by positivity)]
-
-private theorem term_field {c : ℕ} (hc : c < 16) (i j : ℕ) :
+public theorem term_field {c : ℕ} (hc : c < 16) (i j : ℕ) :
     c * 16 ^ i / 16 ^ j % 16 = if i = j then c else 0 := by
   split_ifs with h
   · subst h
@@ -106,25 +98,22 @@ private theorem term_field {c : ℕ} (hc : c < 16) (i j : ℕ) :
       obtain ⟨d, hd⟩ : ∃ d, i - j = d + 1 := ⟨i - j - 1, by omega⟩
       rw [hd, pow_succ, ← mul_assoc, Nat.mul_mod_left]
 
-private theorem fld_or' (a b j : ℕ) :
+public theorem fld_or' (a b j : ℕ) :
     (a ||| b) / 16 ^ j % 16 = a / 16 ^ j % 16 ||| b / 16 ^ j % 16 := by
   rw [← fld15, ← fld15, ← fld15, fld_or]
 
-private theorem or_lt16 {x y n : ℕ} (hx : x < 16 ^ n) (hy : y < 16 ^ n) : x ||| y < 16 ^ n := by
-  rw [← two_pow4] at hx hy ⊢
+public theorem or_lt16 {x y n : ℕ} (hx : x < 16 ^ n) (hy : y < 16 ^ n) : x ||| y < 16 ^ n := by
+  rw [← stL_two_pow_four_mul] at hx hy ⊢
   exact Nat.or_lt_two_pow hx hy
 
-private theorem term_lt {c p n : ℕ} (hc : c < 16) (hp : p < n) : c * 16 ^ p < 16 ^ n :=
+public theorem term_lt {c p n : ℕ} (hc : c < 16) (hp : p < n) : c * 16 ^ p < 16 ^ n :=
   calc c * 16 ^ p < 16 * 16 ^ p := Nat.mul_lt_mul_of_pos_right hc (by positivity)
     _ = 16 ^ (p + 1) := by rw [pow_succ, mul_comm]
     _ ≤ 16 ^ n := Nat.pow_le_pow_right (by norm_num) hp
 
-private theorem land15 (s : ℕ) : Nat.land s 15 = s % 16 := by
+public theorem land15 (s : ℕ) : Nat.land s 15 = s % 16 := by
   show s &&& (2 ^ 4 - 1) = _
   rw [Nat.and_two_pow_sub_one_eq_mod]
-
-private theorem shr4 (s : ℕ) : Nat.shiftRight s 4 = s / 16 := by
-  rw [show Nat.shiftRight s 4 = s >>> 4 from rfl, Nat.shiftRight_eq_div_pow]
 
 private theorem fld_ones (x o m : ℕ) : fld x o (ones m) = x >>> o % 2 ^ m := by
   unfold fld ones
@@ -138,7 +127,7 @@ private noncomputable def revLoop (w n m : ℕ) : ℕ :=
 private theorem revLoop_succ (w n m : ℕ) :
     revLoop w n (m + 1) = revLoop w n m ||| wAt w m * 16 ^ (n - 1 - m) := by
   show revLoop w n m ||| (wAt w m <<< (4 * (n - 1 - m))) = _
-  rw [Nat.shiftLeft_eq, two_pow4]
+  rw [Nat.shiftLeft_eq, stL_two_pow_four_mul]
 
 private theorem revLoop_prop (w n : ℕ) : ∀ m, m ≤ n → revLoop w n m < 16 ^ n ∧
     ∀ j, revLoop w n m / 16 ^ j % 16 = if j < n ∧ n - 1 - j < m then wAt w (n - 1 - j) else 0 := by
@@ -178,7 +167,7 @@ private theorem thL_lt (THM c : ℕ) : thL THM c < 16 := by
 private theorem thLoop_succ (THM w n m : ℕ) :
     thLoop THM w n (m + 1) = thLoop THM w n m ||| thL THM (wAt w m) * 16 ^ m := by
   show thLoop THM w n m ||| (thL THM (wAt w m) <<< (4 * m)) = _
-  rw [Nat.shiftLeft_eq, two_pow4]
+  rw [Nat.shiftLeft_eq, stL_two_pow_four_mul]
 
 private theorem thLoop_prop (THM w n : ℕ) : ∀ m, m ≤ n → thLoop THM w n m < 16 ^ n ∧
     ∀ j, thLoop THM w n m / 16 ^ j % 16 = if j < m then thL THM (wAt w j) else 0 := by
@@ -237,16 +226,6 @@ private theorem inT_loop (THM w n : ℕ) :
       · exact h2
     · intro h
       exact ⟨fun i hi => h i (by omega), h n (by omega)⟩
-
-private theorem digs_succ (s n : ℕ) : (List.range (n + 1)).map (fun i => s / 16 ^ i % 16) =
-    s % 16 :: (List.range n).map (fun i => (s / 16) / 16 ^ i % 16) := by
-  rw [List.range_succ_eq_map, List.map_cons, List.map_map]
-  congr 1
-  · simp
-  · apply List.map_congr_left
-    intro i _
-    show s / 16 ^ (i + 1) % 16 = _
-    rw [pow_succ, Nat.div_div_eq_div_mul, Nat.mul_comm]
 
 private theorem evP_loop (F : ℕ → ℕ) : ∀ (n s x : ℕ),
     (Nat.rec (motive := fun _ => ℕ → ℕ → ℕ) (fun _ x => x)
@@ -311,7 +290,7 @@ theorem wCat_spec {a b : ℕ} (ha : wOK a = true) (hb : wOK b = true) (h : wLen 
   have ha' := (wOK_iff a).1 ha
   have hb' := (wOK_iff b).1 hb
   have hsh : wStr b <<< (4 * wLen a) = wStr b * 16 ^ wLen a := by
-    rw [Nat.shiftLeft_eq, two_pow4]
+    rw [Nat.shiftLeft_eq, stL_two_pow_four_mul]
   have hlt2 : wStr a ||| (wStr b <<< (4 * wLen a)) < 16 ^ (wLen a + wLen b) := by
     apply or_lt16
     · exact lt_of_lt_of_le ha' (Nat.pow_le_pow_right (by norm_num) (by omega))
@@ -394,7 +373,7 @@ theorem hWord_spec (J : ℕ) : wLen (hWord J) < 2 ^ 16 ∧ wOK (hWord J) = true 
     rfl
   have hn32 : Nat.land J 65535 < 2 ^ 32 := lt_trans hn (by norm_num)
   have hb : fld J 16 (ones (4 * Nat.land J 65535)) < 16 ^ Nat.land J 65535 := by
-    rw [fld_ones, ← two_pow4]
+    rw [fld_ones, ← stL_two_pow_four_mul]
     exact Nat.mod_lt _ (by positivity)
   obtain ⟨h1, h2, _⟩ := wMk_spec hn32 hb
   rw [hw]
@@ -469,3 +448,47 @@ theorem dN2_lt (d : ℕ) : dN2 d < 256 := fld_lt_succ d 12 255
 end CFSG.Certificates.TwDce.Words
 
 end
+
+namespace CFSG.Certificates.TwDce2
+
+public theorem fld_one_iff (m p : ℕ) : CFSG.KC.TwDce.fld m p 1 = 1 ↔ m.testBit p = true := by
+  unfold CFSG.KC.TwDce.fld
+  change (m >>> p) &&& 1 = 1 ↔ _
+  rw [Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow, Nat.testBit_eq_decide_div_mod_eq,
+    decide_eq_true_iff]
+
+end CFSG.Certificates.TwDce2
+
+namespace CFSG.Certificates.TwDce2.Words
+open CFSG.KC.TwDce hiding evP isOne pathW wsK wsFail wsJ wsMk wsBad dKind dN1 dN2 isFact walkRun walkOK recOK nodesOK foldStep foldRange andB
+open CFSG.KC.YModel
+open CFSG.Certificates.TwDce.Words hiding evP_eq isOne_spec wsMk_spec wsFail_lt dN1_lt dN2_lt andB_iff
+
+public theorem _root_.CFSG.Certificates.TwDce2.Rels.evP_loop' (F : ℕ → ℕ) : ∀ (n s x : ℕ),
+    (Nat.rec (motive := fun _ => ℕ → ℕ → ℕ) (fun _ x => x)
+      (fun _ ih s x => sN (fieldAt 11 (F (Nat.land s 15)) x) (fun y =>
+        sN (Nat.shiftRight s 4) (fun s' => ih s' y))) n) s x =
+    ((List.range n).map (fun i => s / 16 ^ i % 16)).foldl
+      (fun p c => fieldAt 11 (F c) p) x := by
+  intro n
+  induction n with
+  | zero => intro s x; rfl
+  | succ n ih =>
+    intro s x
+    rw [digs_succ, List.foldl_cons]
+    simp only [sN_eq] at ih ⊢
+    rw [ih, TwDce.Words.land15, TwDce.Words.shr4]
+
+end CFSG.Certificates.TwDce2.Words
+
+namespace CertificateChecks.KernelY442
+open CFSG.KC
+open CFSG.KC.TwDce
+open CFSG.Certificates.TwDce
+variable {F : ℕ → ℕ} {RD : ℕ → ℕ} {RW : ℕ → ℕ} {RA : ℕ → ℕ} {RJ : ℕ → ℕ} {THM : ℕ} {E : ℕ} {BS : ℕ} {NB : ℕ}
+
+public theorem foldRange_succ (a n S : ℕ) : foldRange F THM E BS NB RD RW RA RJ a (n + 1) S =
+    foldRange F THM E BS NB RD RW RA RJ (a + 1) n (foldStep F THM E BS NB RD RW RA RJ a S) :=
+  Words.sN_eq _ _
+
+end CertificateChecks.KernelY442

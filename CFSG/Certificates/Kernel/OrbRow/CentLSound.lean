@@ -5,6 +5,7 @@ public import CFSG.Certificates.Kernel.OrbRow.PRepFacts
 public import CFSG.RankThree.PartTwo.Sec4.Census.CoverCenterThreeRestCover
 public import CFSG.Certificates.Kernel.OrbRow.WordRep
 public import CFSG.Certificates.Kernel.Spor.RawOrbGrp
+import CFSG.Init.Prelude
 
 public section
 
@@ -12,12 +13,6 @@ namespace CFSG.KC.OrbRow
 
 open CFSG.KC.Enum CFSG.KC.PGrp CFSG.KS CFSG.KS.Raw.Orb
 open CFSG.RankThree.PartTwo.Sec4.Census.CoverCenterThreeRest (evalW)
-
-theorem bRec_cases {c t e : Bool} (h : Bool.rec (motive := fun _ => Bool) e t c = true) :
-    (c = true ∧ t = true) ∨ (c = false ∧ e = true) := by
-  cases c
-  · exact Or.inr ⟨rfl, h⟩
-  · exact Or.inl ⟨rfl, h⟩
 
 theorem movLvK_sound {w m : ℕ} {S : List ℕ} {k lv lo : ℕ} :
     ∀ {F : List ℕ}, movLvK w m S k lv lo F = true → ∀ p ∈ F, lo ≤ p →
@@ -30,10 +25,10 @@ theorem movLvK_sound {w m : ℕ} {S : List ℕ} {k lv lo : ℕ} :
             Nat.beq (pg w m (getS S j) q) q, true)), false, true))) = true := h
     obtain ⟨h1, h2⟩ := (bAnd_iff _ _).1 h'
     rcases List.mem_cons.1 hp with rfl | hp
-    · rcases bRec_cases h1 with ⟨hb, -⟩ | ⟨-, h3⟩
+    · rcases bIf_cases h1 with ⟨hb, -⟩ | ⟨-, h3⟩
       · have := Nat.le_of_ble_eq_true hb
         omega
-      · rcases bRec_cases h3 with ⟨-, h4⟩ | ⟨ha, -⟩
+      · rcases bIf_cases h3 with ⟨-, h4⟩ | ⟨ha, -⟩
         · exact absurd h4 Bool.false_ne_true
         · have : ¬ ∀ j < k, (bIf(Nat.beq fld(lv, j, nat_lit 1) (nat_lit 1),
               Nat.beq (pg w m (getS S j) p) p, true)) = true := fun hall => by

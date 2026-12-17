@@ -18,7 +18,7 @@ theorem core_of_equiv {L : Type} [Group L] [Finite L] {m : ℕ} (hm : 3 ≤ m) (
       pElementSubgroup 2 P ≤ A₁ ∨ pElementSubgroup 2 P ≤ A₂)
     (h1 : CFSG.Open.pRank 3 A₁ ≤ 1) (h2 : CFSG.Open.pRank 3 A₂ ≤ 1) :
     IsL3TwoModO2 A₁ ∨ IsL3TwoModO2 A₂ := by
-  obtain ⟨g, -, hg⟩ := (sylowTwo_map e₀ hS).exists_conj (isSylowTwoOf_bor m)
+  obtain ⟨g, -, hg⟩ := (AGLEmbeddingD2.Tits.MsideParabolicEscape.ChevGen.isSylowTwoOf_top_map_equiv e₀ hS).exists_conj (isSylowTwoOf_bor m)
   let e : L ≃* SLF2 m := e₀.trans (MulAut.conj g)
   have hS0 : S₀.map e.toMonoidHom = bor m := by
     rw [hg, Subgroup.map_map]

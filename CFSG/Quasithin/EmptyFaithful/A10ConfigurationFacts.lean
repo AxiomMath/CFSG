@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.A10ConfigurationModel
 import all CFSG.Quasithin.EmptyFaithful.A10ConfigurationModel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -181,7 +182,7 @@ theorem baseSub_inf (X Y X' Y' : Subgroup S4) :
   tauto
 
 theorem card_V_inf_V' : Nat.card ↥(V ⊓ V') = 2 := by
-  rw [card_eq_finset_card]
+  rw [natCard_eq_filter]
   decide +kernel
 
 theorem card_A1_inf_A2 : Nat.card ↥(A1 ⊓ A2) = 4 := by

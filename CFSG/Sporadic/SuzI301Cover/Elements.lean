@@ -18,9 +18,6 @@ theorem noAltForm : ∀ C : Matrix (Fin 3) (Fin 3) (ZMod 3), (∀ i, C i i = 0) 
     (∀ i j, C j i = -C i j) → (∀ k : Fin 2, nMat k * C * (nMat k).transpose = C) → C = 0 :=
   Certificates.certificate810308.1
 
-theorem noLinForm : ∀ q : Fin 3 → ZMod 3, (∀ k : Fin 2, (nMat k).mulVec q = q) → q = 0 :=
-  Certificates.certificate810308.2.1
-
 theorem suzhCheck_parts : (∀ i < 3, validA 1782 (bArr i) = true) ∧
     (∀ k < 2, validA 1782 (nArr k) = true ∧ inP (levels ()) (nArr k) = true) ∧
     ∀ k < 2, ∀ i < 3, conjOK k i = true := by

@@ -15,32 +15,10 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G]
 
-theorem sec5b_mem_conjugate_iff {H : Subgroup G} {g x : G} :
-    x ∈ CFSG.conjugate H g ↔ g * x * g⁻¹ ∈ H := by
-  rw [CFSG.conjugate, Subgroup.mem_map]
-  constructor
-  · rintro ⟨a, ha, rfl⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
-    have h : g * (g⁻¹ * a * g) * g⁻¹ = a := by group
-    rwa [h]
-  · intro hx
-    refine ⟨g * x * g⁻¹, hx, ?_⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
-    group
-
-theorem sec5b_conjugate_sup (H H' : Subgroup G) (g : G) :
-    CFSG.conjugate (H ⊔ H') g = CFSG.conjugate H g ⊔ CFSG.conjugate H' g := by
-  unfold CFSG.conjugate
-  exact Subgroup.map_sup _ _ _
-
-theorem sec5b_mem_of_conjugate_eq {H : Subgroup G} {x : G} (hx : CFSG.conjugate H x = H)
-    {a : G} (ha : a ∈ H) : x * a * x⁻¹ ∈ H :=
-  sec5b_mem_conjugate_iff.mp (hx.symm ▸ ha)
-
 theorem sec5b_mem_of_conjugate_eq' {H : Subgroup G} {x : G} (hx : CFSG.conjugate H x = H)
     {a : G} (ha : a ∈ H) : x⁻¹ * a * x ∈ H := by
   rw [← hx]
-  refine sec5b_mem_conjugate_iff.mpr ?_
+  refine ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mpr ?_
   have h : x * (x⁻¹ * a * x) * x⁻¹ = a := by group
   rw [h]
   exact ha
@@ -139,7 +117,7 @@ theorem Sec5HCtx.comm₁₂ (c : Sec5HCtx G t L S z r B A K₁ K₂ h) :
 
 theorem Sec5HCtx.z_mem_K₃ (c : Sec5HCtx G t L S z r B A K₁ K₂ h) :
     z ∈ CFSG.conjugate K₁ h := by
-  rw [sec5b_mem_conjugate_iff]
+  rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
   have hhz : h * z = z * h := Subgroup.mem_centralizer_singleton_iff.mp c.h_z
   have hz' : h * z * h⁻¹ = z := by rw [hhz]; group
   rw [hz']
@@ -147,7 +125,7 @@ theorem Sec5HCtx.z_mem_K₃ (c : Sec5HCtx G t L S z r B A K₁ K₂ h) :
 
 theorem Sec5HCtx.z_mem_K₄ (c : Sec5HCtx G t L S z r B A K₁ K₂ h) :
     z ∈ CFSG.conjugate K₂ h := by
-  rw [sec5b_mem_conjugate_iff]
+  rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
   have hhz : h * z = z * h := Subgroup.mem_centralizer_singleton_iff.mp c.h_z
   have hz' : h * z * h⁻¹ = z := by rw [hhz]; group
   rw [hz']
@@ -156,7 +134,7 @@ theorem Sec5HCtx.z_mem_K₄ (c : Sec5HCtx G t L S z r B A K₁ K₂ h) :
 theorem Sec5HCtx.K₃_le_centralizer (c : Sec5HCtx G t L S z r B A K₁ K₂ h) :
     CFSG.conjugate K₁ h ≤ centralizer ({z} : Set G) := by
   intro x hx
-  have hxK : h * x * h⁻¹ ∈ K₁ := sec5b_mem_conjugate_iff.mp hx
+  have hxK : h * x * h⁻¹ ∈ K₁ := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hx
   have hxKc : h * x * h⁻¹ ∈ centralizer ({z} : Set G) :=
     (le_trans c.pocket₁.2.1 inf_le_right) hxK
   have hconj : h⁻¹ * (h * x * h⁻¹) * h ∈ centralizer ({z} : Set G) :=
@@ -166,7 +144,7 @@ theorem Sec5HCtx.K₃_le_centralizer (c : Sec5HCtx G t L S z r B A K₁ K₂ h) 
 theorem Sec5HCtx.K₄_le_centralizer (c : Sec5HCtx G t L S z r B A K₁ K₂ h) :
     CFSG.conjugate K₂ h ≤ centralizer ({z} : Set G) := by
   intro x hx
-  have hxK : h * x * h⁻¹ ∈ K₂ := sec5b_mem_conjugate_iff.mp hx
+  have hxK : h * x * h⁻¹ ∈ K₂ := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hx
   have hxKc : h * x * h⁻¹ ∈ centralizer ({z} : Set G) :=
     (le_trans c.pocket₂.2.1 inf_le_right) hxK
   have hconj : h⁻¹ * (h * x * h⁻¹) * h ∈ centralizer ({z} : Set G) :=
@@ -176,8 +154,8 @@ theorem Sec5HCtx.K₄_le_centralizer (c : Sec5HCtx G t L S z r B A K₁ K₂ h) 
 theorem Sec5HCtx.comm₃₄ (c : Sec5HCtx G t L S z r B A K₁ K₂ h) :
     ∀ a ∈ CFSG.conjugate K₁ h, ∀ b ∈ CFSG.conjugate K₂ h, a * b = b * a := by
   intro a ha b hb
-  have ha' : h * a * h⁻¹ ∈ K₁ := sec5b_mem_conjugate_iff.mp ha
-  have hb' : h * b * h⁻¹ ∈ K₂ := sec5b_mem_conjugate_iff.mp hb
+  have ha' : h * a * h⁻¹ ∈ K₁ := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp ha
+  have hb' : h * b * h⁻¹ ∈ K₂ := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hb
   have hcomm := c.comm₁₂ (h * a * h⁻¹) ha' (h * b * h⁻¹) hb'
   have hall : h * (a * b) * h⁻¹ = h * (b * a) * h⁻¹ := by
     calc h * (a * b) * h⁻¹ = (h * a * h⁻¹) * (h * b * h⁻¹) := by group
@@ -208,7 +186,7 @@ theorem Sec5HCtx.t_mem_sup₃₄ (c : Sec5HCtx G t L S z r B A K₁ K₂ h) :
     calc h * t * h⁻¹ = h⁻¹ * ((h * h) * t * (h * h)⁻¹) * h := by group
       _ = h⁻¹ * t * h := by rw [hsq]; group
   rw [← sec5b_conjugate_sup K₁ K₂ h]
-  exact sec5b_mem_conjugate_iff.mpr (ht.symm ▸ c.h_t)
+  exact ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mpr (ht.symm ▸ c.h_t)
 
 end Ctx
 

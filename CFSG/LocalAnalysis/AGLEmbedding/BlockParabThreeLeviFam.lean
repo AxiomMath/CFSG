@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabPrimeTwoSU
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabPrimeTwoSpin
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabPrimeTwoSpinMinus
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanLieOutDiagBadAux
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -24,7 +26,7 @@ theorem card_rankOne_dvd_six_of_sl2 {K : Type*} [Group K] {D : UniversalRootDatu
     (hL : ∀ c, ρ (sl2Lower c) = x (-Pi.single i 1) c) :
     Nat.card (rankOne D.rootGroup i) ∣ 6 := by
   rw [rankOne_eq_range_of_sl2 hx hU hL]
-  exact (Subgroup.card_range_dvd ρ).trans (by rw [card_sl2, hk]; norm_num)
+  exact (Subgroup.card_range_dvd ρ).trans (by rw [card_specialLinearGroup_two, hk]; norm_num)
 
 section Tail
 
@@ -194,7 +196,7 @@ theorem isElemAbelian_of_su_even {F : Type} [Field F] [Finite F] [CharP F 2]
   refine hB.isElemAbelian_of_threePerfect (by rw [hF]; norm_num) (twoLevi_su hF)
     (fun _ _ h => h.elim) (fun i => hasOrderThree_su hF i) (fun i => ?_) T J hNJ hJ hperf
   by_cases hk : i.val + 1 < n / 2
-  · exact Or.inl (commutator_eq_self_of_isPerfect (su_short_isPerfect hF hk))
+  · exact Or.inl (RankThree.PartTwo.Sec6.commutator_self_eq_of_isPerfect (su_short_isPerfect hF hk))
   · exact Or.inr (dvd_of_eq (su_last_even_card hF he hk))
 
 end Families

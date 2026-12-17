@@ -159,7 +159,7 @@ private theorem exists_mem_P_commute_of_mem_Q_aux [Finite G] (h : BigEndHyp M V 
       (by rwa [conjSubgroup_one])
     rwa [conjSubgroup_one] at h
   have hyN : r⁻¹ * x ∈ Subgroup.normalizer (B : Set G) :=
-    conjSubgroup_eq_self_iff.mp hyB
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hyB
   have hmemB : ⁅r⁻¹ * x, b⁆ ∈ B := by
     rw [commutatorElement_def]
     exact B.mul_mem ((Subgroup.mem_normalizer_iff.mp hyN b).mp hbB) (B.inv_mem hbB)
@@ -217,13 +217,13 @@ theorem BigEndHyp.conjSubgroup_wOf_eq_of_mem_Q [Finite G] (h : BigEndHyp M V Q P
   have hPM : P ≤ M := hc.P_le_Q.trans hQM
   have hyM : r⁻¹ * x ∈ M := M.mul_mem (M.inv_mem (hPM hr)) (hQM hx)
   have hyB : conjSubgroup (r⁻¹ * x) B = B := by
-    rw [conjSubgroup_eq_self_iff]
+    rw [LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff]
     exact Subgroup.centralizer_le_normalizer (B : Set G)
       (Subgroup.mem_centralizer_iff.mpr fun b hb => (hcomm b hb).symm)
   have hyW := bigGe_conj_W hc hBW hBP hPB hBne hcov hyM hyB
   have hx_eq : x = r * (r⁻¹ * x) := by group
   rw [hx_eq, conjSubgroup_mul, hyW]
-  exact conjSubgroup_eq_self_iff.mpr (H_le_normalizer_wOf V H (hc.PleH hr))
+  exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (H_le_normalizer_wOf V H (hc.PleH hr))
 
 theorem BigEndHyp.conjSubgroup_xOf_eq_of_mem_Q [Finite G] (h : BigEndHyp M V Q P H)
     (hZ : Subgroup.center (Xbar V H) = ⊥)

@@ -4,17 +4,17 @@ import CFSG.LocalAnalysis.StandardType.GGHdRo7SUSmallRulesAxisA
 import CFSG.LocalAnalysis.StandardType.GGHdRo7SUAJPerm
 public import CFSG.LocalAnalysis.StandardType.GGHdRo7SUDefs
 public import Certificates.Data.SUSmallBase
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Certificates.Data.SUSmallBase
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
+import CFSG.Shared.Mathlib.LinearAlgebra.Reflection
 
 public section
 
 namespace CFSG.StandardType.HdRo7SU.Small
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-private lemma hdRo7SmAxis_eq_one_or_eq_neg_one (c : ZMod 3) (hc : c * c = 1) :
-    c = 1 ∨ c = -1 := by
-  have h := (sq_eq_one_iff (a := c)).mp (by rwa [pow_two])
-  exact h
 
 private lemma hdRo7SmAxis_case_perm {m : ℕ} {r : SMGL m} {u w : SMV m}
     (hr : SMRefl r u (smDual w)) {σ : Equiv.Perm (Fin m)}
@@ -76,7 +76,7 @@ private lemma hdRo7SmAxis_case_perm {m : ℕ} {r : SMGL m} {u w : SMV m}
     intro h0
     rw [h0, zero_smul] at hc
     exact hd_ne hc.symm
-  have hc_sq : c * c = 1 := hdRo7SmAxis_sq_eq_one_of_ne_zero c hc_ne
+  have hc_sq : c * c = 1 := zmod3_sq_eq_one c hc_ne
   have hu : u = c • d := by
     have h := congrArg (fun x => c • x) hc
     rw [← mul_smul, hc_sq, one_smul] at h
@@ -92,7 +92,7 @@ private lemma hdRo7SmAxis_case_perm {m : ℕ} {r : SMGL m} {u w : SMV m}
     apply hdRo7SmAxis_smDual_injective
     apply LinearMap.ext
     intro y
-    rw [hdRo7SmAxis_smDual_apply, hdRo7SmAxis_smDual_apply]
+    rw [hdRo7SmAAux_smDual_apply, hdRo7SmAAux_smDual_apply]
     have hru : r u = -u := by
       have h1 : r = Module.reflection hr.1 := LinearEquiv.ext fun v => by
         rw [hr.2 v, Module.reflection_apply]
@@ -103,14 +103,14 @@ private lemma hdRo7SmAxis_case_perm {m : ℕ} {r : SMGL m} {u w : SMV m}
     rw [hdRo7SmAxis_smDot_sub_right, hdRo7SmAxis_smDot_smul_right,
       hdRo7SmAxis_smDot_neg_left] at h1
     rw [hdRo7SmAxis_smDot_neg_left u u, hdu] at h1
-    rw [hdRo7SmAxis_smDual_apply] at h1
+    rw [hdRo7SmAAux_smDual_apply] at h1
     have h2 : (2 : ZMod 3) * smDot w y = 2 * smDot u y := by
       linear_combination h1
     have h22 : (2 : ZMod 3) * 2 = 1 := by decide
     have := congrArg (fun x : ZMod 3 => (2 : ZMod 3) * x) h2
     simpa only [← mul_assoc, h22, one_mul] using this
   refine ⟨a, b', c, hab, ?_, ?_, ?_⟩
-  · exact hdRo7SmAxis_eq_one_or_eq_neg_one c hc_sq
+  · exact zmod_sq_eq_one c hc_sq
   · change u = c • (Pi.single a 1 - Pi.single b' 1)
     rw [hu, hd_def, hb_apply, hb_apply]
   · change w = c • (Pi.single a 1 - Pi.single b' 1)
@@ -226,7 +226,7 @@ private lemma hdRo7SmAxis_case_neg_false {m : ℕ} (hm : m = 7 ∨ m = 8)
   set c : ZMod 3 := 2 / (m : ZMod 3) with hc_def
   have hc_ne : c ≠ 0 := by
     rw [hc_def]
-    exact div_ne_zero hdRo7SmAxis_two_ne_zero (by rcases hm with h | h <;> (rw [h]; decide))
+    exact div_ne_zero two_ne_zero_z3 (by rcases hm with h | h <;> (rw [h]; decide))
   have hσb : ∀ i, r (b i) = -b (σ i) + c • smOnes m := by
     intro i
     rw [hc_def, ← hones]
@@ -357,7 +357,7 @@ private lemma hdRo7SmAxis_case_neg_false {m : ℕ} (hm : m = 7 ∨ m = 8)
       exact ⟨hi_eq, neg_eq_zero.mp hk_eq⟩
     exact hdRo7SmAxis_span_contra hv1_span hv2_span hind
 
-private lemma hdRo7SmAxis_axis_raw {m : ℕ} (hN : SUNormalizerLeaf) (hm : m = 7 ∨ m = 8)
+public lemma hdRo7SmAxis_axis_raw {m : ℕ} (hN : SUNormalizerLeaf) (hm : m = 7 ∨ m = 8)
     {H : Subgroup (SMGL m)} (_hP : ∀ g, SMIsPerm g → g ∈ H)
     (hS : ∀ g ∈ H, g (smOnes m) = smOnes m → ∀ s, SMIsPerm s → SMIsPerm (g * s * g⁻¹)) :
     ∀ p ∈ smRefSet H, (∑ i, p.2 i) = 0 → SMTClass p := by
@@ -366,7 +366,7 @@ private lemma hdRo7SmAxis_axis_raw {m : ℕ} (hN : SUNormalizerLeaf) (hm : m = 7
   have hrx : r (smOnes m) = smOnes m := by
     rw [hr.2 (smOnes m)]
     have h0 : (smDual w) (smOnes m) = 0 := by
-      rw [hdRo7SmAxis_smDual_apply]
+      rw [hdRo7SmAAux_smDual_apply]
       simpa only [smDot, smOnes, mul_one] using hsum
     rw [h0, zero_smul, sub_zero]
   set b : Module.Basis (Fin m) (ZMod 3) (SMV m) := Pi.basisFun (ZMod 3) (Fin m) with hb_def
@@ -417,12 +417,6 @@ private lemma hdRo7SmAxis_axis_raw {m : ℕ} (hN : SUNormalizerLeaf) (hm : m = 7
   · obtain ⟨τ, hτ⟩ := hsup
     exact hdRo7SmAxis_case_perm hr hτ
   · exact absurd (hdRo7SmAxis_case_neg_false hm hr hrx hb_def hσ) not_false
-
-theorem hdRo7SmAxis_axis {m : ℕ} (hN : SUNormalizerLeaf) (hm : m = 7 ∨ m = 8)
-    {H : Subgroup (SMGL m)} (hP : ∀ g, SMIsPerm g → g ∈ H)
-    (hS : ∀ g ∈ H, g (smOnes m) = smOnes m → ∀ s, SMIsPerm s → SMIsPerm (g * s * g⁻¹)) :
-    ∀ p ∈ smRefSet H, (∑ i, p.2 i) = 0 → SMTClass p :=
-  hdRo7SmAxis_axis_raw hN hm hP hS
 
 end CFSG.StandardType.HdRo7SU.Small
 

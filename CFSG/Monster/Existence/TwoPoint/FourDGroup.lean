@@ -1,6 +1,8 @@
 module
 
 public import Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.IndexNormal
 
 public section
 
@@ -48,42 +50,13 @@ theorem fd_not_map_le_of_dvd {E Q : Type*} [Group E] [Group Q] (φ : E →* Q) {
   · rw [h2] at h
     exact hC (h.trans (Subgroup.card_dvd_of_le hle))
 
-theorem fd_commutator_le_of_index_two {A : Type*} [Group A] {H : Subgroup A} (h : H.index = 2) :
-    commutator A ≤ H := by
-  rw [commutator_def, Subgroup.commutator_le]
-  intro g₁ _ g₂ _
-  rw [commutatorElement_def, Subgroup.mul_mem_iff_of_index_two h,
-    Subgroup.mul_mem_iff_of_index_two h, Subgroup.mul_mem_iff_of_index_two h, inv_mem_iff,
-    inv_mem_iff]
-  tauto
-
 theorem fd_eq_commutator_of_index_two {A : Type*} [Group A] {H : Subgroup A} (h : H.index = 2)
     (hc : (commutator A).index = 2) : H = commutator A := by
-  have hle := fd_commutator_le_of_index_two h
+  have hle := Wreathed.BrauerWong.commutator_le_of_index_two h
   have h1 := Subgroup.relIndex_mul_index hle
   rw [h, hc] at h1
   have h2 : (commutator A).relIndex H = 1 := by omega
   exact le_antisymm (Subgroup.relIndex_eq_one.1 h2) hle
-
-theorem fd_card_isConj_mul_card_centralizer {G : Type*} [Group G] [Finite G] (p : G) :
-    Nat.card {x | IsConj p x} * Nat.card (Subgroup.centralizer {p}) = Nat.card G := by
-  classical
-  have := Fintype.ofFinite G
-  have h := MulAction.card_orbit_mul_card_stabilizer_eq_card_group (ConjAct G) p
-  have e1 : Nat.card (MulAction.orbit (ConjAct G) p) = Nat.card {x | IsConj p x} := by
-    refine Nat.card_congr (Equiv.subtypeEquivRight fun x => ?_)
-    rw [ConjAct.mem_orbit_conjAct, isConj_comm]
-    exact Iff.rfl
-  have e2 : Nat.card (MulAction.stabilizer (ConjAct G) p) =
-      Nat.card (Subgroup.centralizer {p}) := by
-    refine Nat.card_congr (Equiv.subtypeEquiv ConjAct.toConjAct.symm.toEquiv fun a => ?_)
-    show a ∈ MulAction.stabilizer (ConjAct G) p ↔ ConjAct.ofConjAct a ∈ Subgroup.centralizer {p}
-    rw [MulAction.mem_stabilizer_iff, ConjAct.smul_def, mul_inv_eq_iff_eq_mul,
-      Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
-  have e3 : Nat.card (ConjAct G) = Nat.card G := Nat.card_congr ConjAct.toConjAct.toEquiv.symm
-  rw [← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card] at h
-  rw [e1, e2, e3] at h
-  exact h
 
 theorem fd_natCard_eq_two_of_mem_iff {X : Type*} [Group X] (K : Subgroup X) (a : X)
     (ha : orderOf a = 2) (h : ∀ y, y ∈ K ↔ y = 1 ∨ y = a) : Nat.card K = 2 := by

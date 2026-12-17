@@ -3,34 +3,13 @@ module
 public import Mathlib.GroupTheory.SpecificGroups.Dihedral
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
 public import Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.Kronecker
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_3
 
 public section
 
 namespace CFSG.Quasithin.H13.L828SGL2
-
-private lemma l828_two_eq_zero (K : Type) [Field K] [Finite K] (hK : Nat.card K = 4) :
-    (2 : K) = 0 := by
-  have : Fintype K := Fintype.ofFinite K
-  have hc : Fintype.card K = 4 := by rw [← Nat.card_eq_fintype_card]; exact hK
-  have h4 : ((Fintype.card K : ℕ) : K) = 0 := FiniteField.cast_card_eq_zero K
-  rw [hc] at h4
-  have h4' : (4 : K) = 0 := by exact_mod_cast h4
-  have h22 : (2 : K) * 2 = 0 := by linear_combination h4'
-  rcases mul_eq_zero.mp h22 with h | h <;> exact h
-
-private lemma l828_pow_four (K : Type) [Field K] [Finite K] (hK : Nat.card K = 4) (t : K) :
-    t ^ 4 = t := by
-  have : Fintype K := Fintype.ofFinite K
-  have hc : Fintype.card K = 4 := by rw [← Nat.card_eq_fintype_card]; exact hK
-  have h := FiniteField.pow_card t
-  rw [hc] at h
-  exact h
-
-private lemma l828_cayley_hamilton {K : Type} [CommRing K] (g : Matrix (Fin 2) (Fin 2) K) :
-    g * g = g.trace • g - g.det • (1 : Matrix (Fin 2) (Fin 2) K) := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.trace_fin_two, Matrix.det_fin_two] <;> ring
 
 private lemma l828_pow_cases {K : Type} [Field K] (h2 : (2 : K) = 0)
     (g : Matrix (Fin 2) (Fin 2) K) (t : K) (ht4 : t ^ 4 = t) (hCH : g * g = t • g - 1) :
@@ -75,10 +54,10 @@ private lemma l828_pow_cases {K : Type} [Field K] (h2 : (2 : K) = 0)
 theorem stmt_a (K : Type) [Field K] [Finite K] (hK : Nat.card K = 4)
     (g : Matrix (Fin 2) (Fin 2) K) (hg : g.det = 1) : g ^ 2 = 1 ∨ g ^ 3 = 1 ∨ g ^ 5 = 1 := by
   have hCH : g * g = g.trace • g - 1 := by
-    have h := l828_cayley_hamilton g
+    have h := gl2t_cayley_hamilton g
     rw [hg, one_smul] at h
     exact h
-  exact l828_pow_cases (l828_two_eq_zero K hK) g g.trace (l828_pow_four K hK g.trace) hCH
+  exact l828_pow_cases (gl2t_two_eq_zero K hK) g g.trace (HardMathSupport.Solomon.Proving.pow_four_eq_self K hK g.trace) hCH
 
 private lemma l828_pow_eq_one_of_val {K : Type} [Field K]
     (x : Matrix.GeneralLinearGroup (Fin 2) K) (k : ℕ)
@@ -114,7 +93,7 @@ private lemma l828_det_eq_one {K : Type} [Field K] (h2 : (2 : K) = 0)
 theorem stmt_b (K : Type) [Field K] [Finite K] (hK : Nat.card K = 4) (m : ℕ) (hm : Odd m)
     (hm1 : 1 < m) (f : DihedralGroup m →* Matrix.GeneralLinearGroup (Fin 2) K)
     (hf : Function.Injective f) : m = 3 ∨ m = 5 := by
-  have h2 : (2 : K) = 0 := l828_two_eq_zero K hK
+  have h2 : (2 : K) = 0 := gl2t_two_eq_zero K hK
   have hord : orderOf (f (DihedralGroup.r 1)) = m := by
     rw [orderOf_injective f hf, DihedralGroup.orderOf_r_one]
   have h1 : (DihedralGroup.sr 0 : DihedralGroup m) * DihedralGroup.r 1 * DihedralGroup.sr 0

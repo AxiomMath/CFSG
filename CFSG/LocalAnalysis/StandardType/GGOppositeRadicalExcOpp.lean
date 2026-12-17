@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGOppositeRadicalExcCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -68,7 +70,7 @@ theorem oppRadical_eq_map_conj (hinj : Function.Injective δ)
     rw [oppRadical, (canonical_weyl_root_transport τ K).1 w₀ (oppRadicalRoots τ J)
       fun α hα => isRoot_of_mem_oppRadicalRoots hα, longest_image_oppRadicalRoots hinj hδ hsq h₀ J]
     rfl
-  rw [← hmap, ← GGTwoSig.map_conj_mul, inv_mul_cancel, GGTwoSig.map_conj_one]
+  rw [← hmap, ← map_conj_mul_eq, inv_mul_cancel, map_conj_one']
 
 theorem card_oppRadical [Finite K] (hinj : Function.Injective δ)
     (hδ : ∀ i, w₀ • (Pi.single i 1 : Fin τ.rank → ℤ) = -Pi.single (δ i) 1) (hsq : w₀ * w₀ = 1)
@@ -140,7 +142,7 @@ theorem parabolicRadical_sup_oppRadical [IsSimpleGroup (adjointGroup τ K)]
   refine le_antisymm hXC ?_
   have hN : C ≤ Subgroup.normalizer ((Q ⊔ Q' : Subgroup (ModGL τ K)) : Set (ModGL τ K)) :=
     hgen.trans (sup_le Subgroup.le_normalizer fun m hm =>
-      mem_normalizer_sup_of_mem (hMQ hm) (hMQ' hm))
+      mem_normalizer_sup' (hMQ hm) (hMQ' hm))
   have : ((Q ⊔ Q').subgroupOf C).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hXC).2 hN
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal ((Q ⊔ Q').subgroupOf C) with h | h
@@ -190,7 +192,7 @@ theorem exists_eq_map_conj_oppRadical_prime [Finite K] (r : ℕ) [Fact r.Prime] 
     parabolicSubgroup_le_normalizer_parabolicRadical K' (borelGroup_le_parabolicSubgroup K' hb')
   have hVeq : (parabolicRadical τ K K').map (MulAut.conj (b * n * b')).toMonoidHom =
       (rootSpan τ K S).map (MulAut.conj b).toMonoidHom := by
-    rw [GGTwoSig.map_conj_mul, GGTwoSig.map_conj_mul, GGTwoSig.map_conj_eq hb'N, parabolicRadical,
+    rw [map_conj_mul_eq, map_conj_mul_eq, map_conj_eq_of_mem_normalizer' hb'N, parabolicRadical,
       (canonical_weyl_root_transport τ K).1 w (parabolicRadicalRoots τ K')
         (fun α hα => hα.1.1)]
   rw [hVeq] at hVinf ⊢
@@ -201,7 +203,7 @@ theorem exists_eq_map_conj_oppRadical_prime [Finite K] (r : ℕ) [Fact r.Prime] 
     have hr : IsRoot τ (w • α) := IsRoot.smul hα.1.1 w
     have hle : rootSubgroup τ K (w • α) ≤ parabolicSubgroup τ K J := by
       rcases IsRoot.height_pos_or_neg hr with hpos | hneg
-      · exact (rootSubgroup_le_posUnipotent hr hpos).trans (posUnipotent_le_parabolicSubgroup J)
+      · exact (Quasithin.SmithCurtis.Chev.rootSubgroup_le_posUnipotent' hr hpos).trans (posUnipotent_le_parabolicSubgroup J)
       · refine rootSubgroup_le_parabolicSubgroup_of_neg ?_
         have hmem : -(w • α) ∈ {β | IsRoot τ β ∧ 0 < height β} :=
           ⟨IsRoot.neg hr, by rw [height_neg]; omega⟩
@@ -232,7 +234,7 @@ theorem exists_eq_map_conj_oppRadical_prime [Finite K] (r : ℕ) [Fact r.Prime] 
   have htM : h * v ∈ parabolicLevi τ K J :=
     mul_mem (torusGroup_le_parabolicLevi J hh) (parabolicLeviUnipotent_le_parabolicLevi J hv)
   refine ⟨u, hu, ?_⟩
-  rw [GGTwoSig.map_conj_mul, GGTwoSig.map_conj_eq
+  rw [map_conj_mul_eq, map_conj_eq_of_mem_normalizer'
     (parabolicLevi_le_normalizer_oppRadical hinj hδ hsq h₀ J htM)]
 
 theorem hasGoodOppositePRadicals_parabolicRadical_prime [Finite K] (r : ℕ) [Fact r.Prime]

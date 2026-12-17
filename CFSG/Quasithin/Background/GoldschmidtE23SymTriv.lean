@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.GoldschmidtE23SymJ
+import CFSG.Shared.Assembly.Subnormal
 
 public section
 
@@ -102,7 +103,7 @@ theorem trivial_action :
       have hxz : x (β H y0) = β H y0 := hxcent _ hzJ
       have hH'I : B6.conjSub x H ∈ I := by
         obtain ⟨L, hL, rfl⟩ := B69.mem_blkFamily.1 hH
-        have hc : CFSG.Open.IsComponentOf (B6.conjSub x L) X := B113.isComponentOf_conj hL hxX
+        have hc : CFSG.Open.IsComponentOf (B6.conjSub x L) X := CGT.Foote82.BranchAAux.isComponentOf_conj hL hxX
         exact B69.mem_blkFamily.2 ⟨_, hc, B69.conjSub_blk hxX⟩
       have hzH' : β H y0 ∈ commV (B6.conjSub x H) := by
         rw [show B6.conjSub x H = H.map (MulAut.conj x).toMonoidHom from rfl,

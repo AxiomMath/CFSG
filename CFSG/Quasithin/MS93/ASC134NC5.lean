@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.MS93.ASC134NC5Pt
 public import CFSG.Quasithin.MS93.ASC134NC
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -16,7 +20,7 @@ theorem c134NotCentralizer5_holds : C134NotCentralizer5 := by
   intro G _ _ G₀ R L hMS hL hG h hX h5
   obtain ⟨n, F, _, _, α, hF, hmod, hW⟩ := isModO2Surj_of_case5 h h5
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : CharP F 2 := charP_two_of_card_eq hF
+  have : CharP F 2 := SBc17.charP_two_of_card_eq_pow hF
   have hF' : Nat.card F = 2 ^ n := by rw [Nat.card_eq_fintype_card, hF]
   set V := Vq G₀ L with hVdef
   intro S hS hRS hRO
@@ -85,13 +89,13 @@ theorem c134NotCentralizer5_holds : C134NotCentralizer5 := by
   have hKQ : G₀ ⊓ Subgroup.centralizer (V : Set G) ≤ pCoreOf 2 G₀ := by
     refine CFSG.LieType.BorelTits.le_pCoreOf 2 inf_le_left ?_ hK2
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left]
-    exact le_normalizer_inf Subgroup.le_normalizer (le_normalizer_centralizer hGV)
+    exact le_normalizer_inf' Subgroup.le_normalizer (le_normalizer_centralizer_of_le_normalizer hGV)
   have hKR : G₀ ⊓ Subgroup.centralizer (V : Set G) ≤ R := hKQ.trans h.pCore_le
   by_cases hJ : thompsonJ R ≤ Subgroup.centralizer (V : Set G)
   · have hJQ : thompsonJ R ≤ pCoreOf 2 G₀ :=
       (le_inf ((thompsonJ_le_self R).trans h.le) hJ).trans hKQ
     have hJeq : thompsonJ R = thompsonJ (pCoreOf 2 G₀) := thompsonJ_eq_of_le hJQ h.pCore_le
-    exact absurd ((le_normalizer_pCoreOf G₀).trans
+    exact absurd ((AGLEmbeddingD2.le_normalizer_twoCore G₀).trans
       (hJeq ▸ normalizer_le_normalizer_thompsonJ (pCoreOf 2 G₀)))
       (h.noChar (thompsonJ R) (thompsonJ_le_self R) (Setup.thompsonJ_ne_bot h.isPGroup h.ne_bot)
         (Setup.characteristic_thompsonJ R))
@@ -163,7 +167,7 @@ theorem c134NotCentralizer5_holds : C134NotCentralizer5 := by
       obtain ⟨t, ht, rfl⟩ := hy
       have hℓR : (ℓ : G) ∈ Subgroup.normalizer (R : Set G) := by
         rw [hRO]
-        exact le_normalizer_pCoreOf C (hstabC ℓ hg)
+        exact AGLEmbeddingD2.le_normalizer_twoCore C (hstabC ℓ hg)
       refine ⟨ℓ * t * ℓ⁻¹, ?_, by simp only [map_mul, map_inv]⟩
       rw [SetLike.mem_coe, Subgroup.mem_subgroupOf]
       have := (Subgroup.mem_normalizer_iff.mp hℓR t).mp (Subgroup.mem_subgroupOf.mp ht)

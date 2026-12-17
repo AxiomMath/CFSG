@@ -27,7 +27,7 @@ theorem isPGroup_sup_zpowers {q : ℕ} {g h : S} (hgh : g * h = h * g) (hg : g ^
     rintro _ ⟨i, rfl⟩ _ ⟨j, rfl⟩
     exact ((hcomm i j).eq).symm
   intro z
-  obtain ⟨_, ⟨i, rfl⟩, _, ⟨j, rfl⟩, hz⟩ := exists_mul_of_mem_sup hc z.2
+  obtain ⟨_, ⟨i, rfl⟩, _, ⟨j, rfl⟩, hz⟩ := exists_mul_of_mem_sup_of_le_centralizer' hc z.2
   refine ⟨1, ?_⟩
   apply Subtype.ext
   show (z : S) ^ (q ^ 1) = 1

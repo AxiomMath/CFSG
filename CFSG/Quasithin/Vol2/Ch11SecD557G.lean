@@ -4,6 +4,10 @@ public import CFSG.Quasithin.Vol2.Ch11SecD557F
 public import CFSG.Quasithin.Vol2.Ch11SecD556B
 public import CFSG.Quasithin.Vol2.Ch11SecD557E
 public import CFSG.Quasithin.Vol2.Ch11SecDFacts6
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.GroupTheory.Nilpotent
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConj
 
 public section
 
@@ -54,9 +58,9 @@ theorem pCoreOf_le_pCoreOf_normalizer {V₁ : Subgroup G}
         (Subgroup.normalizer (V₁ : Set G))) x y) := fun z hz =>
     mem_S₂_of_forall_conj_eq St hx hy hV hXL hXodd hfix hz.1 fun a ha => by
       rw [Subgroup.mem_centralizer_iff.mp hz.2 a ha, mul_inv_cancel_right]
-  have hb := (le_commutator_sup_centralizer hXS (isSolvable_of_isPGroup_two hS2)
+  have hb := (S126Cop.le_comm_sup_inf hXS (isSolvable_of_isPGroup_two hS2)
     (coprime_card_of_odd hXodd hS2)).trans (sup_le_sup_left hCS _)
-  have hb₃ := (le_commutator_sup_centralizer hXS₃ (isSolvable_of_isPGroup_two hS₃2)
+  have hb₃ := (S126Cop.le_comm_sup_inf hXS₃ (isSolvable_of_isPGroup_two hS₃2)
     (coprime_card_of_odd hXodd hS₃2)).trans
     (sup_le_sup_left ((inf_le_inf_right _ (S₃_le _ _)).trans hCS) _)
   have hS₂U : TripleGrp.S₂ (tripleU (conjClosure (fsuV T I) (Subgroup.normalizer (V₁ : Set G)))
@@ -88,7 +92,7 @@ theorem pCoreOf_le_pCoreOf_normalizer {V₁ : Subgroup G}
         (pCoreOf 2 (Subgroup.centralizer (V₁ : Set G) ⊓
           sectionCentralizer (KOf L V₁ V₁) (pCoreOf 2 (KOf L V₁ V₁)))) := by
     have hPT := hPS₃.trans ((S₃_le _ _).trans hST)
-    have hPY := h6four _ (commutator_commutator_eq hXS₃ (coprime_card_of_odd hXodd hS₃2)).symm
+    have hPY := h6four _ (H13.coprime_commutator_commutator_eq hXS₃ (coprime_card_of_odd hXodd hS₃2)).symm
       hPT ((frattini_le_S₂ St hx hy hV hPS₃).trans (hS₂U.trans h5one))
     intro p hp
     have hpN := hG₁Y (hTG₁ (hPT hp))
@@ -116,7 +120,7 @@ theorem pCoreOf_le_pCoreOf_normalizer {V₁ : Subgroup G}
       Subgroup.normalizer (pCoreOf 2 (L ⊔ conjClosure (fsuV T I)
         (Subgroup.normalizer (V₁ : Set G))) : Set G) := fun m hm =>
     CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _
-      (mem_normalizer_sup' hm.1 (le_normalizer_conjClosure _ _ hm.2))
+      (mem_normalizer_sup_of hm.1 (le_normalizer_conjClosure _ _ hm.2))
   exact le_pCoreOf_of_mul hdec hKG₁ hYG₁ inf_le_right hSG₁ hG₁K hG₁Y hS2 hSK hSY hMS
 
 end CFSG.Quasithin.Vol2.Ch11.SecD

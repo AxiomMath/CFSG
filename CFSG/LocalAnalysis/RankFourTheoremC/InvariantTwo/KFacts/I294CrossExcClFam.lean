@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.I294CrossExcClOrth
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.I294CrossExcE
 import CFSG.ClassicalInvolution.Orders.Basic
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -24,7 +25,7 @@ theorem crossExcCl_card_orthogonalGroup_quadMinus {K : Type} [Field K] [Finite K
     have : CharP K 2 := charP_of_card_eq_prime_pow (by rw [← Nat.card_eq_fintype_card, hK])
     exact (CFSG.Timmesfeld.ClassicalOrders.card_quadMinus m hirr).2
   · exact CFSG.ClassicalInvolution.card_orthogonalGroup_quadMinus_of_two_ne_zero
-      (CFSG.ClassicalInvolution.two_ne_zero_of_card_eq_prime_pow hℓ h2 hK) hirr m
+      (two_ne_zero_of_card_eq hℓ h2 hK) hirr m
 
 theorem crossAtPrime_B_odd_of_lt {r : ℕ} {q : TauCeti.PrimePower}
     (hv : (TauCeti.LieTypeIndex.B r q).Valid) (hq : q.p ≠ 2) (hr : 3 ≤ r) {p : ℕ} (hrp : r < p) :
@@ -36,9 +37,9 @@ theorem crossAtPrime_B_odd_of_lt {r : ℕ} {q : TauCeti.PrimePower}
   have hdp' : q.p ≠ p := by simpa using hdp
   have hpK : ¬ p ∣ Nat.card K := by
     rw [hK]
-    exact crossExc_not_dvd_pow_of_ne hp q.prime_p hdp'
+    exact not_dvd_pow hp q.prime_p hdp'
   have h2 : (2 : K) ≠ 0 :=
-    CFSG.ClassicalInvolution.two_ne_zero_of_card_eq_prime_pow q.prime_p hq hK
+    two_ne_zero_of_card_eq q.prime_p hq hK
   exact isMulCommutative_sylow_of_mulEquiv e'
     (fun R => crossExcCl_sylow_statedOmega_odd hp (by omega) hpK h2 hrp R) P
 
@@ -54,7 +55,7 @@ theorem crossAtPrime_D_of_lt {r : ℕ} {q : TauCeti.PrimePower}
   have hdp' : q.p ≠ p := by simpa using hdp
   have hpK : ¬ p ∣ Nat.card K := by
     rw [hK]
-    exact crossExc_not_dvd_pow_of_ne hp q.prime_p hdp'
+    exact not_dvd_pow hp q.prime_p hdp'
   obtain ⟨m, rfl⟩ : ∃ m, r = m + 1 := ⟨r - 1, by omega⟩
   exact isMulCommutative_sylow_of_mulEquiv e'
     (fun R => crossExcCl_sylow_statedOmega_plus hp (by omega) hpK hrp R) P
@@ -71,7 +72,7 @@ theorem crossAtPrime_twistedD_of_lt {r : ℕ} {q : TauCeti.PrimePower}
   have hdp' : q.p ≠ p := by simpa using hdp
   have hpK : ¬ p ∣ Nat.card K := by
     rw [hK]
-    exact crossExc_not_dvd_pow_of_ne hp q.prime_p hdp'
+    exact not_dvd_pow hp q.prime_p hdp'
   obtain ⟨m, rfl⟩ : ∃ m, r = m + 1 := ⟨r - 1, by omega⟩
   exact isMulCommutative_sylow_of_mulEquiv e'
     (fun R => crossExcCl_sylow_statedOmega_minus hp (by omega) hpK

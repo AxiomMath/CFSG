@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartOne.CTP.StdMatrix
 public import CFSG.RankThree.Classical.SteinbergBTUnitarySubfield
 public import CFSG.RankThree.PartOne.KF.UnitaryModel
+import CFSG.Init.Core
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -146,9 +148,6 @@ theorem block_of_comm_betaVec {ζ : Fˣ} (hζ : ζ ^ 3 ≠ 1) (e' : Fin 3) {g : 
     exact (mul_eq_zero.mp this).resolve_right hne
   · exact Or.inl ⟨fun h' => absurd h' hi, fun h' => absurd h' hj⟩
 
-theorem fin_three_cases : ∀ a b e i : Fin 3, a ≠ b → a ≠ e → b ≠ e → i = a ∨ i = b ∨ i = e := by
-  decide
-
 end Std
 
 section StdM
@@ -162,7 +161,7 @@ theorem residual_centralizer_Sab [Finite F] (h5 : 5 ∣ 2 ^ e + 1) (hq : 4 ≤ 2
     inSubgroup perfectResidual (unitarySU 2 f F 3 ⊓ Subgroup.centralizer
       ((Bst K₀ ⊓ Subgroup.centralizer (Jst K₀ h₀ hab : Set (GL (Fin 3) F)) :
         Subgroup (GL (Fin 3) F)) : Set (GL (Fin 3) F))) = blk hF hab := by
-  obtain ⟨e', hea, heb⟩ := CFSG.RankThree.Classical.exists_fin_ne_ne (by norm_num : 3 ≤ 3) a b
+  obtain ⟨e', hea, heb⟩ := exists_ne_ne (by norm_num : 3 ≤ 3) a b
   obtain ⟨z, hz⟩ := exists_isPrimitiveRoot h₀ Nat.prime_five h5
   have hz0 : z ≠ 0 := hz.ne_zero (by norm_num)
   obtain ⟨ζ₀, hζ₀⟩ : ∃ ζ₀ : K₀ˣ, IsPrimitiveRoot ζ₀ 5 :=
@@ -218,12 +217,12 @@ theorem residual_centralizer_Sab [Finite F] (h5 : 5 ∣ 2 ^ e + 1) (hq : 4 ≤ 2
           · have : j = e' := hij.mp hee
             rw [hee, this]
           · have hje : j ≠ e' := fun h' => hee (hij.mpr h')
-            rcases fin_three_cases a b e' i hab hea.symm heb.symm with rfl | rfl | h'
-            · rcases fin_three_cases i b e' j hab hea.symm heb.symm with rfl | rfl | h''
+            rcases eq_or_eq_or_eq_of_distinct a b e' i hab hea.symm heb.symm with rfl | rfl | h'
+            · rcases eq_or_eq_or_eq_of_distinct i b e' j hab hea.symm heb.symm with rfl | rfl | h''
               · rfl
               · exact hd'
               · exact absurd h'' hje
-            · rcases fin_three_cases a i e' j hab hea.symm heb.symm with rfl | rfl | h''
+            · rcases eq_or_eq_or_eq_of_distinct a i e' j hab hea.symm heb.symm with rfl | rfl | h''
               · exact hd'.symm
               · rfl
               · exact absurd h'' hje

@@ -3,6 +3,12 @@ module
 public import CFSG.Walter.W67.Section5.Sylow52
 public import CFSG.Walter.W67.Section5.Lemma54
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Hall.theorem_14_4_2
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -22,42 +28,14 @@ theorem unip_comm {a b : PSL(2, F)} (ha : a ∈ unip F) (hb : b ∈ unip F) : a 
   obtain ⟨z, rfl⟩ := (mem_psl2UpperUnipotentSubgroup_iff b).mp hb
   rw [← map_mul, ← map_mul, sl2UpperUnipotent_mul, sl2UpperUnipotent_mul, add_comm]
 
-theorem sl2UpperUnipotent_pow (y : F) (n : ℕ) :
-    sl2UpperUnipotent y ^ n = sl2UpperUnipotent ((n : F) * y) := by
-  induction n with
-  | zero => rw [pow_zero, Nat.cast_zero, zero_mul, sl2UpperUnipotent_zero]
-  | succ n ih => rw [pow_succ, ih, sl2UpperUnipotent_mul, Nat.cast_succ, add_mul, one_mul]
-
 theorem unip_pow_char {p : ℕ} [CharP F p] {a : PSL(2, F)} (ha : a ∈ unip F) : a ^ p = 1 := by
   obtain ⟨y, rfl⟩ := (mem_psl2UpperUnipotentSubgroup_iff a).mp ha
-  rw [← map_pow, sl2UpperUnipotent_pow, CharP.cast_eq_zero, zero_mul, sl2UpperUnipotent_zero,
+  rw [← map_pow, LocalAnalysis.RankFourTheoremC.PEmpty.P64Asm.sl2UpperUnipotent_pow, CharP.cast_eq_zero, zero_mul, sl2UpperUnipotent_zero,
     map_one]
 
 end Borel5
 
 namespace Sec52
-
-theorem mem_normalizer_sup {A C : Subgroup G} {g : G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hC : g ∈ Subgroup.normalizer (C : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊔ C : Subgroup G) : Set G) := by
-  apply Sec53.mem_normalizer_of_conj_le
-  have hle : A ⊔ C ≤ (A ⊔ C).comap (MulAut.conj g).toMonoidHom := sup_le
-    (fun a ha => Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.mp hA a).mp ha))
-    (fun c hc => Subgroup.mem_sup_right ((Subgroup.mem_normalizer_iff.mp hC c).mp hc))
-  exact fun y hy => hle hy
-
-omit [Finite G] in
-theorem centralizer_zpowers_eq (x : G) :
-    Subgroup.centralizer ((Subgroup.zpowers x : Subgroup G) : Set G) =
-      Subgroup.centralizer ({x} : Set G) := by
-  ext y
-  rw [Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    exact (h x (Subgroup.mem_zpowers x)).symm
-  · intro h z hz
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
-    exact (Commute.zpow_left (h.symm : Commute x y) k).eq
 
 end Sec52
 
@@ -95,7 +73,7 @@ theorem K_inf_centralizer_le
   have hBN : f5.B ≤ Subgroup.normalizer (f5.P₁ : Set G) :=
     fun b hb => f5.B_le_normalizer (Subgroup.mem_sup_left hb)
   have hEN : s.fr.E ≤ Subgroup.normalizer ((f5.P₁ ⊔ f5.B : Subgroup G) : Set G) :=
-    fun e he => Sec52.mem_normalizer_sup (f5.B_le_normalizer (Subgroup.mem_sup_right he))
+    fun e he => mem_normalizer_sup_of (f5.B_le_normalizer (Subgroup.mem_sup_right he))
       (f5.E_le_normalizer_B he)
   have hk : k ∈ Subgroup.normalizer (f5.P₁ : Set G) ⊓ (s.K ⊔ s.fr.E) :=
     Subgroup.mem_inf.mpr ⟨Subgroup.centralizer_le_normalizer _ hkC, Subgroup.mem_sup_left hkK⟩
@@ -145,7 +123,7 @@ theorem prop_5_2_of
     rw [h, Subgroup.card_bot] at hXcard
     norm_num at hXcard
   have hCX' : Subgroup.centralizer (X : Set G) = Subgroup.centralizer ({x} : Set G) :=
-    centralizer_zpowers_eq x
+    centralizer_zpowers' x
   have heX : ∀ Y : Subgroup G, s.eX Y = Nat.card Y := fun Y => by
     rw [Hyp.eX, s.F_eq_bot, sup_bot_eq, Subgroup.card_bot, Nat.div_one]
   obtain ⟨hediv, ⟨eKX⟩, -⟩ := h26i G s.toHyp s.fr hXE hX1
@@ -220,7 +198,7 @@ theorem prop_5_2_of
   have hDN : Subgroup.centralizer (X : Set G) ⊓ s.fr.E ≤
       Subgroup.normalizer ((s.L X : Subgroup G) : Set G) := by
     intro d hd
-    apply Sec53.mem_normalizer_of_conj_le
+    apply mem_normalizer_of_forall_conj_mem
     intro y hy
     have hdN : d ∈ Subgroup.normalizer (X : Set G) :=
       Subgroup.centralizer_le_normalizer _ (Subgroup.mem_inf.mp hd).1
@@ -271,7 +249,7 @@ theorem prop_5_2_of
   have hBN : f5.B ≤ H := fun b hb => f5.B_le_normalizer (Subgroup.mem_sup_left hb)
   have hEN : s.fr.E ≤ H := fun e he => f5.B_le_normalizer (Subgroup.mem_sup_right he)
   have hEM : s.fr.E ≤ Subgroup.normalizer (M : Set G) := fun e he =>
-    mem_normalizer_sup (Sec54.mem_normalizer_centralizer (hEN he)) (f5.E_le_normalizer_B he)
+    mem_normalizer_sup_of (mem_normalizer_centralizer_of (hEN he)) (f5.E_le_normalizer_B he)
   have hP₁1 : f5.P₁ ≠ ⊥ := by
     intro h
     rw [h, Subgroup.card_bot] at hP₁card
@@ -290,7 +268,7 @@ theorem prop_5_2_of
   have hMcard : Nat.card M =
       Nat.card (Subgroup.centralizer (f5.P₁ : Set G)) * Nat.card f5.B := by
     have h1 := card_sup_mul_card_inf (A := Subgroup.centralizer (f5.P₁ : Set G)) (C := f5.B)
-      (fun b hb => Sec54.mem_normalizer_centralizer (hBN hb))
+      (fun b hb => mem_normalizer_centralizer_of (hBN hb))
     rw [hCB, Subgroup.card_bot, mul_one, sup_comm] at h1
     exact h1
   have hBcard : Nat.card f5.B = 1562 := by
@@ -344,7 +322,7 @@ theorem prop_5_2_of
     obtain ⟨j, hj, m, hm, rfl⟩ := s.fr.exists_decomp_H_JM hwH
     have hjc : ∀ y ∈ s.K ⊔ s.fr.E, j * y = y * j := fun y hy => s.fr.commute_of_mem_KE hj hy
     have hjj : j * j = 1 := by
-      rcases eq_one_or_eq_of_mem_zpowers s.orderOf_J hj with rfl | rfl
+      rcases ProperTwoGeneratedCore.involution_zpowers_elements s.orderOf_J hj with rfl | rfl
       · exact mul_one 1
       · exact s.J_mul_J
     have hmm : m * m = 1 := by
@@ -371,7 +349,7 @@ theorem prop_5_2_of
   have hHME : H ≤ M ⊔ s.fr.E := by
     intro h hh
     have hhJ : h * s.J * h⁻¹ ∈ Subgroup.centralizer (f5.P₁ : Set G) :=
-      (Subgroup.mem_normalizer_iff.mp (Sec54.mem_normalizer_centralizer hh) s.J).mp hJC
+      (Subgroup.mem_normalizer_iff.mp (mem_normalizer_centralizer_of hh) s.J).mp hJC
     obtain ⟨c, hc, hcJ⟩ := Sec54.exists_conj hJC s.orderOf_J hD hhJ
     set n := c⁻¹ * h with hndef
     have hnH : n ∈ s.H := by

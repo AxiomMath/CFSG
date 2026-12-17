@@ -54,7 +54,7 @@ theorem not_commute_of_orderOf_four (hs : Hyp23Setting p f Ω K K' z) {W₀ : Su
   have hΩ : HypOmegaMod p f Ω := hst.hyp
   have hK : K ∈ Ω := hst.mem
   obtain ⟨tJ, htJ⟩ := hΩ.exists_uniqueInvolution hp hq hJ
-  have hxx : x * x = tJ := T7A.sq_eq_of_orderOf_four htJ hx hx4
+  have hxx : x * x = tJ := Uniform.U4.mul_self_eq_of_orderOf_four htJ hx hx4
   have hxC : x ∈ J ⊓ Subgroup.centralizer ({z} : Set G) :=
     ⟨hx, Subgroup.mem_centralizer_singleton_iff.mpr hxz.symm⟩
   have hx2 : IsPGroup 2 (Subgroup.zpowers x) := by

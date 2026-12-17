@@ -5,6 +5,9 @@ import CFSG.RankThree.PartTwo.Sec11.Item1119Proof
 import CFSG.RankThree.PartTwo.Sec4.LThreePiCaseI
 import CFSG.RankThree.CentralCover.FourGroupWitness
 public import CFSG.RankThree.PartTwo.Sec11.Item1117Res7Proof
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -72,7 +75,7 @@ theorem false_of_cyclic (h45 : Sec4.Item4_5) (h118 : Item118) (hK : AutThree1129
   have hQY : Q ≤ Subgroup.normalizer (Y' : Set G) :=
     Item1117Res4Proof.le_normalizer_of_isPGroup h45 h.toTheoremFourHyp he1 he3 hQ3 hQ.le Y' hY'
   have hAQ : A ≤ Q := fun z hz =>
-    hTQ ⟨Item1119Proof.R_le_P R g (Item1115Proof.A_le_R h.toHyp91 hz), hAC hz⟩
+    hTQ ⟨Item1119Proof.R_le_P R g (le_R_of_hyp91 h.toHyp91 hz), hAC hz⟩
   have hdY : d ∈ Y' := hKY' (hstdE.d_mem_sec11K h.inf_eq)
   have hpow : ∀ z ∈ Q, ∃ k : ℕ, z ^ 3 ^ k = 1 := fun z hz => by
     obtain ⟨k, hk⟩ := hQ3 ⟨z, hz⟩
@@ -133,7 +136,7 @@ theorem false_of_cyclic (h45 : Sec4.Item4_5) (h118 : Item118) (hK : AutThree1129
     intro z hz
     exact Subgroup.mem_centralizer_singleton_iff.mp (hle hz)
   have hv3e : v ^ 3 ∈ Subgroup.zpowers e := hVA _ hv3V (hcentral _ hv3V hv3c)
-  have hev3 : e ∈ Subgroup.zpowers (v ^ 3) := mem_zpowers_of_mem_zpowers he3 hv3e hv3
+  have hev3 : e ∈ Subgroup.zpowers (v ^ 3) := mem_zpowers_of_mem_zpowers_ne_one he3 hv3e hv3
   have hv9 : orderOf v = 9 := by
     have hv9' : v ^ 3 ^ 2 = 1 := by
       obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hv3e
@@ -153,7 +156,7 @@ theorem false_of_cyclic (h45 : Sec4.Item4_5) (h118 : Item118) (hK : AutThree1129
   have hVv : ∀ y ∈ V, y ∈ Subgroup.zpowers v := by
     intro y hy
     have hκy := hVa y hy c hcA
-    have heκ : e ∈ Subgroup.zpowers κ := mem_zpowers_of_mem_zpowers he3 hκe hκ1
+    have heκ : e ∈ Subgroup.zpowers κ := mem_zpowers_of_mem_zpowers_ne_one he3 hκe hκ1
     obtain ⟨m, hm⟩ : ∃ m : ℕ, κ ^ m = y * c * y⁻¹ * c⁻¹ :=
       (mem_powers_iff_mem_zpowers).mpr ((Subgroup.zpowers_le.mpr heκ) hκy)
     have hyv : y * v ^ (2 * m) ∈ V := V.mul_mem hy (V.pow_mem hv _)
@@ -230,7 +233,7 @@ theorem false_of_cyclic (h45 : Sec4.Item4_5) (h118 : Item118) (hK : AutThree1129
     exact ht
   set B := S₀ ⊔ Subgroup.zpowers v with hBdef
   have hBcard : Nat.card B = Nat.card S₀ * 9 := by
-    rw [hBdef, CentralCover.card_sup_eq_mul_of_le_normalizer hvN hdisj, Nat.card_zpowers, hv9]
+    rw [hBdef, inv_card_sup hvN hdisj, Nat.card_zpowers, hv9]
   have hBv : B ≤ Subgroup.centralizer ({v} : Set G) := by
     refine sup_le (fun t ht => Subgroup.mem_centralizer_singleton_iff.mpr (hvS t ht).symm) ?_
     rw [Subgroup.zpowers_le]
@@ -238,7 +241,7 @@ theorem false_of_cyclic (h45 : Sec4.Item4_5) (h118 : Item118) (hK : AutThree1129
   have hcS : c ∈ Subgroup.normalizer (S₀ : Set G) :=
     Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer (hAQ hcA), hAY hcA⟩
   have hcV : c ∈ Subgroup.normalizer (Subgroup.zpowers v : Set G) := by
-    refine Sec10.mem_normalizer_zpowers_of_conj_mem (hVv _ ⟨⟨?_, ?_⟩, ?_⟩)
+    refine mem_normalizer_zpowers (hVv _ ⟨⟨?_, ?_⟩, ?_⟩)
     · exact Q.mul_mem (Q.mul_mem (hAQ hcA) hv.1.1) (Q.inv_mem (hAQ hcA))
     · exact (Subgroup.mem_normalizer_iff.mp hcT v).mp hv.1.2
     · exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.le_normalizer hcA) hv.2)
@@ -248,7 +251,7 @@ theorem false_of_cyclic (h45 : Sec4.Item4_5) (h118 : Item118) (hK : AutThree1129
   have hcnB : c ∉ B := fun hc => hvc (Subgroup.mem_centralizer_singleton_iff.mp (hBv hc)).symm
   set T := B ⊔ Subgroup.zpowers c with hTdef
   have hTcard : Nat.card T = Nat.card S₀ * 27 := by
-    rw [hTdef, CentralCover.card_sup_eq_mul_of_le_normalizer (Subgroup.zpowers_le.mpr hcB)
+    rw [hTdef, inv_card_sup (Subgroup.zpowers_le.mpr hcB)
       (Sec12.inf_zpowers_eq_bot_of_not_mem hc3o hcnB), hBcard, Nat.card_zpowers, hc3o]
     ring
   have hTQ' : T ≤ Q :=
@@ -404,7 +407,7 @@ theorem step1129PGLNotZ9_of_autThree (h45 : Sec4.Item4_5) (h118 : Item118)
     · exact conj_mul_inv_mem_of_commutator_eq h heA hecd hPP
     · have hxP : x ∈ sec11P R g := Item1119Proof.R_le_P R g (Item1116Proof.mem_R h).2.1
       have heP : e ∈ sec11P R g :=
-        Item1119Proof.R_le_P R g (Item1115Proof.A_le_R h.toHyp91 heA)
+        Item1119Proof.R_le_P R g (le_R_of_hyp91 h.toHyp91 heA)
       have hc : ⁅x, e⁆ ∈ Subgroup.zpowers d := hPP ▸ Subgroup.commutator_mem_commutator hxP heP
       rwa [commutatorElement_def] at hc
   exact false_of_cyclic h45 h118 hK h hx9 heA hecd hxe (conj_mul_inv_ne_one h45 h heA hecd hY' hKY')

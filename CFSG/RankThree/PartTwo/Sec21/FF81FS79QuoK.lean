@@ -53,7 +53,7 @@ theorem QData.conclusionP (P : ∀ (G : Type) [Group G] [Finite G], Prop)
     have e : (⟨g * o * g⁻¹, Γ.mul_mem (Γ.mul_mem hg hoΓ) (Γ.inv_mem hg)⟩ : ↥Γ) =
         ⟨g, hg⟩ * ⟨o, hoΓ⟩ * ⟨g, hg⟩⁻¹ := rfl
     rw [e, map_mul, map_mul, map_inv]
-    exact L14.Opp_conj_mem (Subgroup.mem_top _) hoO
+    exact FF79.m42_Opp_conj_mem (Subgroup.mem_top _) hoO
   · intro o ho
     obtain ⟨hoΓ, hoO⟩ := (Q.mem_pre_iff _).mp ho
     have h2 : Nat.Coprime 2 (Nat.card (Opp 3 (⊤ : Subgroup (↥Γ ⧸ Z.subgroupOf Γ)))) :=

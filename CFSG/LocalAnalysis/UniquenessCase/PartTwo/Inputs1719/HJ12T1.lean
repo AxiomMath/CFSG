@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.HJ12Spec
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.HJ12Objects
 public import CFSG.Quasithin.Background.B6Basic
+import CFSG.Shared.Open.LocalVocabulary
 
 @[expose] public section
 

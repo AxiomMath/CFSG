@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.BlockToralReduceGlue
 import CFSG.LocalAnalysis.AGLEmbedding.ParabolicTwoTransport
 import CFSG.LocalAnalysis.AGLEmbedding.BlockToralReduceOddQuot
 import CFSG.LocalAnalysis.AGLEmbedding.BlockFactReductionsII
+import CFSG.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
 
 public section
 
@@ -40,11 +41,11 @@ theorem not_dvd_card_outer_of_isOrthogonalTwo_or_alternating {L : Type} [Group L
     · obtain ⟨e⟩ := hm
       rw [Nat.card_congr (CFSG.ComponentClassification.OuterAutomorphisms.equivalence e).toEquiv]
       exact CFSG.AGLEmbedding.not_dvd_card_outer_alternatingGroup m
-        (CFSG.AGLEmbedding.five_le_of_isPerfect_mulEquiv_alternatingGroup e) d hd hd2
+        (five_le_of_perfect_mulEquiv_alternatingGroup e) d hd hd2
     · obtain ⟨e⟩ := hm
       intro hdvd
       refine CFSG.AGLEmbedding.not_dvd_card_outer_alternatingGroup m
-        (CFSG.AGLEmbedding.five_le_of_isPerfect_mulEquiv_alternatingGroup e) d hd hd2 ?_
+        (five_le_of_perfect_mulEquiv_alternatingGroup e) d hd hd2 ?_
       rw [← Nat.card_congr
         (CFSG.ComponentClassification.OuterAutomorphisms.equivalence e).toEquiv]
       exact hdvd.trans (CFSG.AGLEmbedding.card_outer_dvd_card_outer_centerQuotient L)

@@ -23,7 +23,7 @@ theorem sq_mul_sq_of_sq_eq_half {p : ℕ} [Fact p.Prime] (hp5 : 5 ≤ p)
     (d₁ * e₁) ^ 2 * (d₂ * e₂) ^ 2 = (d₂ * e₂) ^ 2 * (d₁ * e₁) ^ 2 ∨
       (d₁ * e₁) ^ 2 * (d₂ * e₂) ^ 2 = -((d₂ * e₂) ^ 2 * (d₁ * e₁) ^ 2) := by
   have hp2 : p ≠ 2 := by omega
-  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_charP hp2
+  have h2 : (2 : ZMod p) ≠ 0 := PartOne.Census3.two_ne_zero_of_charP hp2
   obtain ⟨v, hvM, hv0, hxv, hyv⟩ := exists_commute_of_isNCInv_four h2 hd₁ he₁ hd₂ he₂
   have hx4 := pow_four_eq_neg_one_of_sq_eq_half h2 hd₁ he₁ hβ₁
   have hy4 := pow_four_eq_neg_one_of_sq_eq_half h2 hd₂ he₂ hβ₂
@@ -44,7 +44,7 @@ theorem mitchellNoFourPair_holds :
         cliffB ((t : GL V₄ (ZMod p)) : Matrix V₄ V₄ (ZMod p))
           (((g * t * g⁻¹ : G) : GL V₄ (ZMod p)) : Matrix V₄ V₄ (ZMod p)) ^ 2 ≠ 2⁻¹ := by
   intro p _ hp5 G hGS hq _ _ hZ hneg hU0 t ht g hβ
-  exact false_of_forall_sq_mul_sq (two_ne_zero_of_charP (p := p) (by omega)) hGS hq hZ hneg
+  exact false_of_forall_sq_mul_sq (PartOne.Census3.two_ne_zero_of_charP (p := p) (by omega)) hGS hq hZ hneg
     (sq_mul_sq_of_sq_eq_half hp5 hGS hq hZ hneg hU0) ht g hβ
 
 end CFSG.RankThree.SubgroupLists

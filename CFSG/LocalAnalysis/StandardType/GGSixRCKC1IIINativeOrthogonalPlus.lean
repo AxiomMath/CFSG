@@ -12,6 +12,7 @@ import CFSG.LocalAnalysis.StandardType.ClassicalPosition.FEPOmegaPlus
 import CFSG.LocalAnalysis.StandardType.ClassicalPosition.BlockDegreeOneGFTwo
 import CFSG.LocalAnalysis.StandardType.GGSixRCKC1IIpBlockFixed
 import CFSG.LocalAnalysis.StandardType.GGSixRCKC1IIpFPOmegaPlusFixed
+import CFSG.Shared.LieType.Universal.SpinOmega.Center
 
 public section
 
@@ -202,7 +203,7 @@ theorem fixedOrthBlockAt_of_binary_plus_selfDualTwo
           Subgroup (ggU .POmegaPlus (k + 3) 1).K)⁆)
     (hJmap : J'.map φ = J) : FixedOrthBlockAt K J := by
   have hcenter : Subgroup.center (ggU .POmegaPlus (k + 3) 1).K = ⊥ :=
-    CFSG.SeitzReduction.OmegaPilot.center_spinGroup_quadPlus_eq_bot' (by omega)
+    SeitzReduction.SymplecticPilot.q2Omega_center_spinGroup_quadPlus_eq_bot (by omega)
   have hφinj : Function.Injective φ := (MonoidHom.ker_eq_bot_iff φ).mp
     (le_bot_iff.mp (hφk.trans (le_of_eq hcenter)))
   have hφK : ∀ u, φ u ∈ K := by
@@ -662,7 +663,7 @@ theorem k2At_of_row_III_of_plus_modelID :
     e heD hene K hKcomp hJK hOddK hKJ hNoPure hNoOm hNoSp hNoSU hNoOrth hB1K hJd
     hModel hPlus
   obtain ⟨d, hdD, _, hJcomp⟩ := hJd
-  have hBab : IsElemAbelian p B₁ := isElemAbelian_of_le hA hB1A
+  have hBab : IsElemAbelian p B₁ := Open.IsElemAbelian.mono hA hB1A
   have hrank : p ^ 2 * Nat.card ↥(B₁ ⊓ Subgroup.centralizer (J : Set X)) ≤ Nat.card B₁ := by
     rw [hB1cap, hDcard, ← pow_add]
     exact hB1card

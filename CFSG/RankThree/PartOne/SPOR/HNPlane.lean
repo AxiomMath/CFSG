@@ -27,6 +27,7 @@ public import CFSG.RankThree.LocalRank.SelectorCases
 public import CFSG.RankThree.PartOne.Assembly
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Basic
+import CFSG.Shared.Sporadic.HNSchreier.FullAut
 
 public section
 
@@ -162,15 +163,6 @@ theorem conjWitness_HN :
       hnEquivJ conjWitness_JH
   exact h
 
-theorem hn_card_outer :
-    Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.Outer
-      (CFSG.Blueprint.NativeSporadic.Carrier .HN)) = 2 :=
-  CFSG.Sporadic.HNSchreier.card_outer_HN
-
-theorem hn_card :
-    Nat.card (CFSG.Blueprint.NativeSporadic.Carrier .HN) = 273030912000000 :=
-  CFSG.Sporadic.HNSchreier.card_HN
-
 theorem sporadicPlaneOdd_HN :
     SporadicPlaneOdd (CFSG.Blueprint.NativeSporadic.Carrier .HN) := by
   have hW := conjWitness_HN
@@ -183,13 +175,13 @@ theorem sporadicPlaneOdd_HN :
     obtain ⟨e⟩ := he
     simp only [Finset.mem_singleton] at hq
     rw [hq, Nat.card_congr (CFSG.ComponentClassification.OuterAutomorphisms.equivalence e).toEquiv,
-      hn_card_outer]
+      card_outer_HN]
     norm_num
   · intro T _ _ _ hnab he p hp hp3 hpS
     obtain ⟨e⟩ := he
     simp only [Finset.mem_singleton] at hpS
     refine not_sq_dvd_card_mulAut_of_outer_le hnab e (N := 273030912000000) (k := 2)
-      hn_card hn_card_outer.le hp (by omega) ?_
+      hn_card card_outer_HN.le hp (by omega) ?_
     have hs : Nat.Coprime p (2 ^ 14 * 3 ^ 6 * 5 ^ 6) := coprime_two_three_five_pow hp hp3 hpS 14 6 6
     have hN : (273030912000000 : ℕ) = (2 ^ 14 * 3 ^ 6 * 5 ^ 6) * 1463 := by norm_num
     rw [hN]

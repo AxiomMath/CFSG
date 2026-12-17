@@ -2,22 +2,15 @@ module
 
 public import CFSG.Quasithin.Recognition.HSTypeOutS5
 public import CFSG.Quasithin.Recognition.HSType129e
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
 namespace CFSG.Quasithin.HSType
 
 open CFSG.Open CFSG.QuasithinUnique
-
-theorem perm_five_center : ∀ ρ : Equiv.Perm (Fin 5), ρ * Equiv.swap 0 1 = Equiv.swap 0 1 * ρ →
-    ρ * Equiv.swap 1 2 = Equiv.swap 1 2 * ρ → ρ * Equiv.swap 2 3 = Equiv.swap 2 3 * ρ →
-    ρ * Equiv.swap 3 4 = Equiv.swap 3 4 * ρ → ρ = 1 := by
-  decide +kernel
-
-theorem perm_four_center : ∀ ρ : Equiv.Perm (Fin 4), ρ * Equiv.swap 0 1 = Equiv.swap 0 1 * ρ →
-    ρ * Equiv.swap 1 2 = Equiv.swap 1 2 * ρ → ρ * Equiv.swap 2 3 = Equiv.swap 2 3 * ρ →
-    ρ = 1 := by
-  decide +kernel
 
 theorem perm_four_even_invol_conj : ∀ σ : Equiv.Perm (Fin 4), Equiv.Perm.sign σ = 1 →
     σ * σ = 1 → σ ≠ 1 →
@@ -53,7 +46,7 @@ theorem permFacts_five : PermFacts 5 where
   odd := perm_five_odd_mul_le_three
 
 theorem permFacts_four : PermFacts 4 where
-  center ρ hρ := perm_four_center ρ (hρ _) (hρ _) (hρ _)
+  center ρ hρ := perm4_center ρ (hρ _) (hρ _) (hρ _)
   inner := perm_four_aut_inner
   even σ τ hσ hσ2 hσ1 hτ hτ2 hτ1 := by
     obtain ⟨a, ha⟩ := perm_four_even_invol_conj σ hσ hσ2 hσ1
@@ -179,7 +172,7 @@ theorem not_fix_mk_d [Finite G] (h : HSSetting z V) {x : G} (hxH : x ∈ hsH z)
     refine ⟨htH, Subgroup.mem_centralizer_iff.mpr fun v hv => ?_⟩
     rw [← h.zpowers_eq_ZQ huZ (by
       intro hz
-      rcases eq_one_or_eq_of_mem_zpowers h.orderOf_z hz with h1 | h1
+      rcases ProperTwoGeneratedCore.involution_zpowers_elements h.orderOf_z hz with h1 | h1
       · rw [h1, one_mul] at huu
         exact h.z_ne_one huu.symm
       · rw [h1, h.z_mul_z] at huu

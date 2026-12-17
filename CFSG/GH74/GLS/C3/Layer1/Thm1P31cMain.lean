@@ -20,7 +20,7 @@ theorem b_thm1_P31c_rel_proved
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hx2 : orderOf x = 2 := hu2.1.1.1
   have hKC : K ≤ centralizer ({x} : Set G) := hu2.1.1.2.1
-  have hxmem : x ∈ CxK x K := mem_CxK_self' hKC
+  have hxmem : x ∈ CxK x K := BProg.mem_CxK_self hKC
   rcases lt_or_ge 2 (twoPartCard (CxK x K)) with hbig | hsmall
   swap
   ·

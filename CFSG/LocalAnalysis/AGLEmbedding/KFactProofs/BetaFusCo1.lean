@@ -15,23 +15,13 @@ open CFSG.ComponentClassification.OuterAutomorphisms CFSG.RankThree.PartOne.Stro
 open CFSG.RankThree.PartOne.CTP CFSG.RankThree.PartOne.CTP.Fus CFSG.SectionRank
 open CFSG.SectionRank.Native CFSG.Blueprint
 
-theorem co1_beta_fus3_check :
-    fusCheck (ops2 24) NativeSporadic.Co1Seed1 NativeSporadic.Co1Seed2
-      betaCo1P3N betaCo1P3Prog betaCo1P3 = true :=
-  Certificates.certificate9476
-
 theorem fusionGenerationOf_Co1_three :
     FusionGenerationOf NativeSporadic.Co1 3 :=
-  fusionGenerationOf_of_check (spec2 24) (D := betaCo1P3) Nat.prime_three co1_beta_fus3_check
-
-theorem co1_beta_fus5_check :
-    fusCheck (ops2 24) NativeSporadic.Co1Seed1 NativeSporadic.Co1Seed2
-      betaCo1P5N betaCo1P5Prog betaCo1P5 = true :=
-  Certificates.certificate9477
+  fusionGenerationOf_of_check (spec2 24) (D := betaCo1P3) Nat.prime_three Certificates.certificate9476
 
 theorem fusionGenerationOf_Co1_five :
     FusionGenerationOf NativeSporadic.Co1 5 :=
-  fusionGenerationOf_of_check (spec2 24) (D := betaCo1P5) Nat.prime_five co1_beta_fus5_check
+  fusionGenerationOf_of_check (spec2 24) (D := betaCo1P5) Nat.prime_five Certificates.certificate9477
 
 theorem sporadicBetaData_Co1 :
     SporadicBetaData (NativeSporadic.Carrier .Co1) := by

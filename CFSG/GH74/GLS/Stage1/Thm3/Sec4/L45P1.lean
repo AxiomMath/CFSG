@@ -3,6 +3,12 @@ module
 public import CFSG.GH74.GLS.Stage1.Thm2.Recip.L285
 public import CFSG.GH74.GLS.IVK.Lifted.Lem31c
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec4.Lem45
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -16,13 +22,6 @@ open scoped commutatorElement
 namespace L45Bal
 
 variable {G : Type} [Group G]
-
-theorem not_mem_odd_of_sq {N : Subgroup G} (hN : Odd (Nat.card ↥N)) {x : G}
-    (hx2 : x * x = 1) (hx1 : x ≠ 1) : x ∉ N := by
-  intro hx
-  have h1 := Subgroup.orderOf_dvd_natCard N hx
-  rw [orderOf_eq_prime (by rw [pow_two]; exact hx2) hx1] at h1
-  exact (Nat.not_even_iff_odd.2 hN) (even_iff_two_dvd.2 h1)
 
 theorem conjSub_conjSub_of_sq {H : Type*} [Group H] {a : H} (ha : a * a = 1) (A : Subgroup H) :
     conjSub a⁻¹ (conjSub a⁻¹ A) = A := by
@@ -54,7 +53,7 @@ theorem pumpup_step {z w : G} (hw2 : orderOf w = 2) (hwC : w ∈ centralizer ({z
   have hΛ2 := TwoThin.isTwoComponent_centralizer_mk hI hwC
   obtain ⟨hΛE, hJsub, L₀, hL₀, hcases, hLJ, hLsJ, hiff⟩ :=
     TwoThin.pumpupY_structure hso hΛC hΛ2
-  have hss : s * s = 1 := Subtype.ext (mul_self_eq_one_of_orderOf_eq_two hw2)
+  have hss : s * s = 1 := Subtype.ext (mul_self_of_orderOf_eq_two hw2)
   have hπss : π s * π s = 1 := by rw [← map_mul, hss, map_one]
   have hΛT : (I.subgroupOf C).map π ≤ L₀ ⊔ conjSub (π s)⁻¹ L₀ := by
     rcases hcases with ⟨-, hPL⟩ | ⟨-, hAB, hPD⟩
@@ -170,7 +169,7 @@ theorem lift_involution {N K : Subgroup G} (hN : Odd (Nat.card ↥N)) {w : G} (h
     (hw1 : w ≠ 1) (hwN : ∀ n ∈ N, w * n * w⁻¹ ∈ N) {k : G} (hk : k ∈ K) (hkN : k⁻¹ * w ∈ N) :
     ∃ v ∈ K, v * v = 1 ∧ v ≠ 1 ∧ v * w⁻¹ ∈ N ∧ ∃ g : G, g * w * g⁻¹ = v := by
   classical
-  have hwnot : w ∉ N := not_mem_odd_of_sq hN hw2 hw1
+  have hwnot : w ∉ N := not_mem_of_odd hN hw2 hw1
   set n : G := k⁻¹ * w with hn
   have hkw : k = w * n⁻¹ := by
     rw [hn]; group
@@ -214,7 +213,7 @@ theorem fusion_mod_core {z u₀ k : G} {K₁ K₂ : Subgroup G} (hz2 : z * z = 1
     IsConj u₀ (z * u₀) := by
   classical
   set N := pPrimeCoreOf 2 (centralizer ({z} : Set G)) with hN
-  have hNodd : Odd (Nat.card ↥N) := TwoThin.card_pPrimeCoreOf_odd _
+  have hNodd : Odd (Nat.card ↥N) := Stage2.Signalizer.L52Two.odd_card_O _
   have hNnorm : ∀ x ∈ centralizer ({z} : Set G), ∀ n ∈ N, x * n * x⁻¹ ∈ N :=
     fun x hx n hn => TwoThin.pPrimeCoreOf_normalized _ hx hn
   have hzC : z ∈ centralizer ({z} : Set G) := Subgroup.mem_centralizer_singleton_iff.2 rfl
@@ -243,7 +242,7 @@ theorem fusion_mod_core {z u₀ k : G} {K₁ K₂ : Subgroup G} (hz2 : z * z = 1
   have hv₁z : v₁ ≠ z := by
     intro h1
     rw [h1, hu₀inv] at hv₁N
-    exact not_mem_odd_of_sq hNodd hzu2 hzu1 hv₁N
+    exact not_mem_of_odd hNodd hzu2 hzu1 hv₁N
   have hv₂z : v₂ ≠ z := by
     intro h1
     rw [h1] at hv₂N
@@ -254,7 +253,7 @@ theorem fusion_mod_core {z u₀ k : G} {K₁ K₂ : Subgroup G} (hz2 : z * z = 1
         _ = (z * z) * u₀ := by group
         _ = u₀ := by rw [hz2, one_mul]
     rw [e] at hv₂N
-    exact not_mem_odd_of_sq hNodd hu₀2 hu₀1 hv₂N
+    exact not_mem_of_odd hNodd hu₀2 hu₀1 hv₂N
   obtain ⟨k₃, -, hk₃⟩ := h31 v₁ v₂ hv₁K hv₂K hv₁2 hv₂2 hv₁1 hv₂1 hv₁z hv₂z
   refine isConj_iff.2 ⟨g₂⁻¹ * k₃ * g₁, ?_⟩
   calc g₂⁻¹ * k₃ * g₁ * u₀ * (g₂⁻¹ * k₃ * g₁)⁻¹
@@ -273,10 +272,10 @@ theorem l45_balance_step_thm (hII : II4_4_4_center) (h31 : IVK_3_1a_lifted)
   have hzord : orderOf z = 2 := h.orderOf_z
   obtain ⟨g, hg⟩ := M.exists_conj_inv htz
   have htord : orderOf t = 2 := orderOf_conj_z h hg
-  have ht2 : t * t = 1 := mul_self_eq_one_of_orderOf_eq_two htord
+  have ht2 : t * t = 1 := mul_self_of_orderOf_eq_two htord
   have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht2
   have htC : t ∈ centralizer ({z} : Set G) := hM.S_syl.1 htS
-  have htz' : t * z = z * t := M.centralizer_comm htC
+  have htz' : t * z = z * t := commute_t_of_mem_C htC
   have hIch' : M.Intch t K₁ K₂ := (interchanges_iff t).1 hIch
   have hA' : M.H4A (pPrimeCoreOf 2) z S K₁ K₂ := (hyp4A_iff h).1 hA
   obtain ⟨u₂, hu₂def⟩ : ∃ u₂ : G, u₂ = t * u₁ * t := ⟨_, rfl⟩
@@ -296,7 +295,7 @@ theorem l45_balance_step_thm (hII : II4_4_4_center) (h31 : IVK_3_1a_lifted)
       _ = z := by rw [mul_assoc, ht2, mul_one]
   obtain ⟨hu2, hu1, huz⟩ := hM.prod_facts hu₁S hu₂S hu₁K hu₂K hu₁2 hu₂2
   have huP : u₁ * u₂ ∈ M.Pm S K₁ K₂ :=
-    ⟨mul_mem hu₁S hu₂S, mul_mem (mem_sup_left hu₁K) (mem_sup_right hu₂K)⟩
+    ⟨mul_mem hu₁S hu₂S, mul_mem (Subgroup.mem_sup_left hu₁K) (Subgroup.mem_sup_right hu₂K)⟩
   have hut : u₁ * u₂ ≠ t := by
     intro e
     exact huz (hA' (u₁ * u₂) ((le_sup_left : M.Pm S K₁ K₂ ≤ M.Rm (pPrimeCoreOf 2) S K₁ K₂) huP)
@@ -314,13 +313,13 @@ theorem l45_balance_step_thm (hII : II4_4_4_center) (h31 : IVK_3_1a_lifted)
   have htT : t ∈ normalizer ((M.Pm S K₁ K₂ : Subgroup G) : Set G) := by
     have hnS : t ∈ normalizer (S : Set G) := Subgroup.le_normalizer htS
     have hnK : t ∈ normalizer ((K₁ ⊔ K₂ : Subgroup G) : Set G) :=
-      M.mem_normalizer_of_both (fun x hx => hM.C_norm_K htC hx) (fun x hx => hM.C_norm_K' htC hx)
-    exact TwoThin.mem_normalizer_inf hnS hnK
+      mem_normalizer_of_both (fun x hx => hM.C_norm_K htC hx) (fun x hx => hM.C_norm_K' htC hx)
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hnS hnK
   obtain ⟨S₀, hS₀, hS₀eq⟩ := hIsyl (M.Pm S K₁ K₂) hTsyl htT
   have huI : u₁ * u₂ ∈ IDiag t K₁ := by
     have hmem : u₁ * u₂ ∈ (S₀ : Set G) := by
       rw [hS₀eq]
-      refine ⟨u₁, ⟨⟨hu₁S, mem_sup_left hu₁K⟩, hu₁K⟩, ?_⟩
+      refine ⟨u₁, ⟨⟨hu₁S, Subgroup.mem_sup_left hu₁K⟩, hu₁K⟩, ?_⟩
       show u₁ * (t⁻¹ * u₁ * t) = u₁ * u₂
       rw [htinv, hu₂def]
     exact hS₀.1 hmem
@@ -381,12 +380,12 @@ theorem l45_balance_step_thm (hII : II4_4_4_center) (h31 : IVK_3_1a_lifted)
         centralizer ({z, w} : Set G) ⊓ centralizerSection K (pPrimeCoreOf 2 K) := by
     intro K hK hle
     obtain ⟨a, b, ha, hb, ha2, hb2, hab, hne⟩ := exists_two_involutions_of_two_le_pRank hI₀rk
-    rcases hRk K hK a (hle ha) b (hle hb) (mul_self_eq_one_of_orderOf_eq_two ha2)
-        (mul_self_eq_one_of_orderOf_eq_two hb2) hab with h1 | h1 | h1
-    · exact ne_one_of_orderOf_eq_two ha2 h1
-    · exact ne_one_of_orderOf_eq_two hb2 h1
+    rcases hRk K hK a (hle ha) b (hle hb) (mul_self_of_orderOf_eq_two ha2)
+        (mul_self_of_orderOf_eq_two hb2) hab with h1 | h1 | h1
+    · exact fendel_ne_one ha2 h1
+    · exact fendel_ne_one hb2 h1
     · exact hne h1
-  have hw2' : orderOf w = 2 := M.orderOf_two_iff.2 ⟨hw2, hw1⟩
+  have hw2' : orderOf w = 2 := orderOf_two_iff.2 ⟨hw2, hw1⟩
   have hstep := L45Bal.pumpup_step hw2' hwC hK₁ hK₂ hperm hI₀comp hrk
   have hu₀I : g * (u₁ * u₂) * g⁻¹ ∈ cmap g (IDiag t K₁) := by
     rw [mem_cmap]
@@ -409,7 +408,7 @@ theorem l45_balance_step_thm (hII : II4_4_4_center) (h31 : IVK_3_1a_lifted)
     calc u₁ * u₂ = g⁻¹ * (g * (u₁ * u₂) * g⁻¹) * g := by group
       _ = g⁻¹ * z * g := by rw [e]
       _ = t := hg
-  have hzK : z ∈ K₁ ⊔ K₂ := mem_sup_left (hM.z_mem_comp (Or.inl rfl))
+  have hzK : z ∈ K₁ ⊔ K₂ := Subgroup.mem_sup_left (hM.z_mem_comp (Or.inl rfl))
   have hfus := L45Bal.fusion_mod_core hz2 hzK
     (fun u v hu hv hu2 hv2 hu1 hv1 huz hvz => h31 G z S K₁ K₂ h u v hu hv hu2 hv2 hu1 hv1 huz hvz)
     hu₀C hu₀2 hu₀1 hu₀z hkK hkN

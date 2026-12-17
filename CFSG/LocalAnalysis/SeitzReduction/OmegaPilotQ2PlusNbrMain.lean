@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotQ2PlusNbrPos
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotMain
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotHR8Tori
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,14 +15,6 @@ open Subgroup QuadraticMap CFSG.Blueprint CFSG.Assembly.LowTwoRank
 open CFSG.ComponentClassification.CatalogueBOrthogonalSemilinear (matrixProjectiveDerived)
 open CFSG.ComponentClassification.CatalogueBOrthogonalPointData (coordinateQuadPlus)
 open CFSG.SeitzReduction.UnitaryPilot (modelToG)
-
-theorem sq_add_one_mul_add_one_ne_zero_of_card_two {K : Type} [Field K] [Finite K] [CharP K 2]
-    (hK : Nat.card K = 2) (s : K) : s ^ 2 + 1 * s + 1 ≠ 0 := by
-  have := Fintype.ofFinite K
-  have h := FiniteField.pow_card s
-  rw [Fintype.card_eq_nat_card, hK] at h
-  rw [h, one_mul, CharTwo.add_self_eq_zero, zero_add]
-  exact one_ne_zero
 
 section HR8
 
@@ -131,8 +125,8 @@ theorem omegaPlusTwoInput_of_inputs (h10 : OmegaPlusTwoTenInput)
     OmegaPlusTwoInput := by
   intro G _ _ L hset n K _ _ _ hK2 hn e t ht hKt
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 2 := ⟨n - 2, by omega⟩
-  have hirr := sq_add_one_mul_add_one_ne_zero_of_card_two (K := K) hK2
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have hirr := omHirr (K := K) hK2
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have hnn := omegaPlusTwoPositionInput_holds G L hset m (by omega) K 1 1 hirr hK2 e t htC ht
   rcases (show m = 3 ∨ 4 ≤ m by omega) with rfl | h4
   · exact h10 G L hset K 1 1 hirr hK2 e t ht hKt hnn

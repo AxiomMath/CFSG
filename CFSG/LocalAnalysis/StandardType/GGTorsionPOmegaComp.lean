@@ -119,7 +119,7 @@ theorem ggTorsion_pomega_components {G : Type} [Group G] {t : CFSG.Open.StatedLi
       CFSG.Open.StatedClassicalModel (↥J ⧸ Subgroup.center ↥J) t' n' 2 f' := by
   obtain ⟨a, rfl⟩ := hδ
   have hinj : Function.Injective (MulAut.conj : G →* MulAut G) :=
-    CFSG.mulAutConj_injective_of_center_eq_bot hZ
+    conj_injective_of_center_bot hZ
   have ha : a ^ p = 1 := hinj (by rw [map_pow, hδp, map_one])
   obtain ⟨X, inst, -, hXLie, hfac, -, g, hg, hker⟩ :=
     CFSG.HardMathSupport.Solomon.Coordinator.LieComp.exists_lieFactor_of_component_conj_omega_card

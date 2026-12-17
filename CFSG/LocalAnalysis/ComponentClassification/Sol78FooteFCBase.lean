@@ -2,19 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5AutFour
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitElemAb
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
 namespace CFSG.ComponentClassification.Sol78
 
 open CFSG Subgroup CFSG.ComponentClassification.Foote5
-
-theorem isKleinFour_map_of_injective {K K' : Type*} [Group K] [Group K'] {f : K →* K'}
-    (hf : Function.Injective f) {V : Subgroup K} (hV : IsKleinFour V) : IsKleinFour (V.map f) := by
-  refine FooteLit.isKleinFour_of_card_eq_four ?_ fun x hx => ?_
-  · rw [Subgroup.card_map_of_injective hf, hV.card_four]
-  · obtain ⟨v, hv, rfl⟩ := hx
-    rw [← map_pow, FooteLit.sq_eq_one_of_isKleinFour hV hv, map_one]
 
 theorem not_isKleinFour_of_centralizer {Y : Type} [Group Y] [Finite Y] (hY : FooteSimpleType Y)
     (hconj : Function.Injective (MulAut.conj : Y →* MulAut Y)) {W : Subgroup Y}
@@ -23,7 +17,7 @@ theorem not_isKleinFour_of_centralizer {Y : Type} [Group Y] [Finite Y] (hY : Foo
     (hE : ∀ α ∈ E, α * γ = γ * α ∧ ∀ w ∈ W, α w = w) : ¬ IsKleinFour E := by
   intro hE4
   have hV2 : ∀ α ∈ E, α * α = 1 := fun α hα => by
-    have h := FooteLit.sq_eq_one_of_isKleinFour hE4 hα
+    have h := kleinFour_sq hE4 hα
     rwa [sq] at h
   have hne := fourgroup_inf_innAut_ne_bot hY hE4.card_four hV2
   obtain ⟨⟨α, hαE, a, ha⟩, hα1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).mp hne

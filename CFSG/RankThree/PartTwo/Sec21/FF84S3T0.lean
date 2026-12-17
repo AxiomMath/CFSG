@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.FF84S3B
 public import CFSG.RankThree.PartTwo.Sec21.FF84S3Model
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_26ClaimTheta
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -96,11 +97,6 @@ private theorem T0Theta_conj (L : Subgroup G)
     MulAut.conjNormal (T0Theta L e n) = T0Hom L e n :=
   conjEquiv8.apply_symm_apply _
 
-private theorem conjNormal_val (σ : Equiv.Perm (Fin 8)) (h : alternatingGroup (Fin 8)) :
-    ((MulAut.conjNormal σ h : alternatingGroup (Fin 8)) : Equiv.Perm (Fin 8)) =
-      σ * (h : Equiv.Perm (Fin 8)) * σ⁻¹ := by
-  simp [MulAut.conjNormal_apply]
-
 omit [Finite G] in
 private theorem T0Quot_mk_conj (L : Subgroup G) (x w : ↥L) (hx : (x : G) ∈ Nor L) :
     T0Quot L ⟨(x : G), hx⟩ (QuotientGroup.mk w) =
@@ -181,7 +177,7 @@ theorem T0_thetaBar (L : Subgroup G) (hL : ⁅L, L⁆ = L)
         (T0Theta L e n)⁻¹ =
         ((MulAut.conjNormal (T0Theta L e n) (e (QuotientGroup.mk x)) :
           alternatingGroup (Fin 8)) : P8) := by
-      rw [conjNormal_val]
+      rw [M0_conjNormal_val]
     rw [h1, T0Theta_conj, T0Hom_apply, T0Aut_apply, MulEquiv.symm_apply_apply, T0Quot_mk]
   · intro x
     apply conjNormal_bijective8.1
@@ -191,7 +187,7 @@ theorem T0_thetaBar (L : Subgroup G) (hL : ⁅L, L⁆ = L)
     obtain ⟨q, rfl⟩ := e.surjective y
     obtain ⟨w, rfl⟩ := QuotientGroup.mk_surjective q
     apply Subtype.ext
-    rw [conjNormal_val, T0Hom_apply, T0Aut_apply, MulEquiv.symm_apply_apply, T0Quot_mk_conj]
+    rw [M0_conjNormal_val, T0Hom_apply, T0Aut_apply, MulEquiv.symm_apply_apply, T0Quot_mk_conj]
     simp
   · intro n
     have key : T0Theta L e n = 1 ↔ T0Hom L e n = 1 := by

@@ -54,10 +54,10 @@ theorem gh23_clos {nG N : ℕ} {G E PA SG CT : ℕ → ℕ} {cs : List ℕ}
     · rintro ⟨j, hj, hgj⟩
       exact ⟨G j, ⟨j, hj, rfl⟩, gh23_code_injective (by rw [code_dec8 (hvG j hj), hgj])⟩
   rw [← hl] at ht hc
-  have h := clos_card_proved gh23_enc gens hG hN ht hs
+  have h := Clos.clos_card gh23_enc gens hG hN ht hs
   obtain ⟨hcard, hall⟩ := h.2.2 hc
   rw [hcl] at h hcard hall
-  exact ⟨hcard, h.1, hall, sort_distinct_proved hs⟩
+  exact ⟨hcard, h.1, hall, CFSG.KC.Misc.Clos.sort_distinct hs⟩
 
 end CFSG.KC.Misc.GH23
 

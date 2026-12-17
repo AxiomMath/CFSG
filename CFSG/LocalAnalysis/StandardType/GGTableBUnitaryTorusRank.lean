@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerUnitaryDvdAct
 public import CFSG.LocalAnalysis.StandardType.GGTBJSuDefs
 public import CFSG.LocalAnalysis.StandardType.GGTBRowPermFrameAux
 public import CFSG.LinearAlgebra.LinearGroups.UnitaryScalarKernel
+import CFSG.Mathlib.RingTheory.RootsOfUnity.Basic
 
 public section
 
@@ -63,7 +64,7 @@ theorem false_of_diagonal_frame_card_twentyseven
   let τ : ↥(sumZero 6 3) →* A :=
     { toFun := fun f =>
         ⟨MulAut.conj (φ (D f)),
-          LineU.conj_mem_of_selfCent_U (p := 3) (φ := φ) hsc hdiag
+          UnitTB.conj_mem_of_selfCent (p := 3) (φ := φ) hsc hdiag
             (D := D f) (u := fun i => ((uvec hu f i : Kˣ) : K)) (hDdiag f)
             (fun i => by
               simpa using congrArg (fun x : Kˣ => (x : K)) (uvec_pow_eq_one hu f i))⟩
@@ -128,7 +129,7 @@ theorem false_of_diagonal_frame_card_twentyseven
     calc Nat.card τ.ker ≤ Nat.card (rootsOfUnity 3 K) :=
           Nat.card_le_card_of_injective toRoots htoRoots_inj
       _ = 3 := by
-          rw [CFSG.Timmesfeld.ClassicalOrders.card_rootsOfUnity_eq_gcd]
+          rw [natCard_rootsOfUnity_eq_gcd]
           have h3 : 3 ∣ Nat.card K - 1 := by
             rw [hK]
             have h : (2 ^ n) ^ 2 - 1 = (2 ^ n + 1) * (2 ^ n - 1) := by

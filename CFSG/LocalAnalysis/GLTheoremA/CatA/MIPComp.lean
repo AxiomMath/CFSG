@@ -9,26 +9,11 @@ namespace CFSG.LocalAnalysis.GLTheoremA
 namespace MI
 
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremB
-open CFSG.ComponentClassification.OuterAutomorphisms (inner centerQuotient_conj)
+open CFSG.ComponentClassification.OuterAutomorphisms (inner)
 
 section PCore
 
 variable {G : Type*} [Group G] [Finite G]
-
-theorem pPrimeCore_coprime_card_any (p : ℕ) (Y : Type*) [Group Y] [Finite Y] :
-    Nat.Coprime p (Nat.card (CFSG.pPrimeCore p Y)) := by
-  refine Nat.coprime_of_dvd fun q hq hqp hqn => ?_
-  have : Fact q.Prime := ⟨hq⟩
-  have hle : CFSG.pPrimeCore p Y ≤ CFSG.pPrimeCore q Y :=
-    sSup_le_sSup fun K hK => ⟨hK.1, Nat.Coprime.coprime_dvd_left hqp hK.2⟩
-  exact (Nat.Prime.coprime_iff_not_dvd hq).1 CFSG.pPrimeCore_coprime_card
-    (hqn.trans (Subgroup.card_dvd_of_le hle))
-
-theorem coprime_card_pPrimeCoreOf (p : ℕ) (X : Subgroup G) :
-    Nat.Coprime p (Nat.card (GLAPPrimeCoreOf p X)) := by
-  unfold GLAPPrimeCoreOf
-  rw [Subgroup.card_map_of_injective X.subtype_injective]
-  exact pPrimeCore_coprime_card_any p _
 
 theorem pPrimeCoreOf_le_of_normal_any {p : ℕ} {H M : Subgroup G} (hHM : H ≤ M)
     (hn : (H.subgroupOf M).Normal) : GLAPPrimeCoreOf p H ≤ GLAPPrimeCoreOf p M := by
@@ -45,7 +30,7 @@ theorem pPrimeCoreOf_le_of_normal_any {p : ℕ} {H M : Subgroup G} (hHM : H ≤ 
     (Subgroup.normal_subgroupOf_iff_le_normalizer (hOH.trans hHM)).2 hOM
   have hcop : Nat.Coprime p (Nat.card (O.subgroupOf M)) := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe (hOH.trans hHM)).toEquiv]
-    exact coprime_card_pPrimeCoreOf p H
+    exact HardMathSupport.Solomon.LocalBalance.Lemma512Ns.card_gLAPPrimeCoreOf_coprime p H
   have hle : O.subgroupOf M ≤ GLAPPrimeCore p ↥M := le_sSup ⟨hOn, hcop⟩
   calc O = (O.subgroupOf M).map M.subtype :=
         (Subgroup.map_subgroupOf_eq_of_le (hOH.trans hHM)).symm
@@ -73,7 +58,7 @@ theorem ker_barMap_eq_any {p : ℕ} {C L : Subgroup G} (hLC : L ≤ C)
         (le_normalizer_glaPPrimeCoreOf p C (hLC g.2)) (n : G)).1 ((Subgroup.mem_subgroupOf).1 hn)
       exact (Subgroup.mem_subgroupOf).2 (by simpa using h2)
     have hcop : Nat.Coprime p (Nat.card K) := by
-      refine Nat.Coprime.coprime_dvd_right ?_ (coprime_card_pPrimeCoreOf p C)
+      refine Nat.Coprime.coprime_dvd_right ?_ (HardMathSupport.Solomon.LocalBalance.Lemma512Ns.card_gLAPPrimeCoreOf_coprime p C)
       have hc : Nat.card (K.map L.subtype) = Nat.card K :=
         Subgroup.card_map_of_injective L.subtype_injective
       rw [← hc]
@@ -99,7 +84,7 @@ variable {G : Type} [Group G] [Finite G]
 
 theorem isQuasisimple_pQuot_any {p : ℕ} {X L : Subgroup G} (hL : GLAPComponent p X L) :
     CFSG.Open.IsQuasisimple (PQuot p L) :=
-  CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv
+  RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv
     ((QuotientGroup.quotientMulEquivOfEq (ker_barMap_eq_any hL.1 hL.2.1).symm).trans
       (QuotientGroup.quotientKerEquivOfSurjective (barMap p hL.1)
         (barMap_surjective hL.1))).symm hL.2.2.1.2.2
@@ -114,7 +99,7 @@ theorem pQuot_one_subsingleton (L : Subgroup G) : Subsingleton (PQuot 1 L) := by
 
 theorem not_glaPComponent_one {X L : Subgroup G} : ¬ GLAPComponent 1 X L := fun hL => by
   have := pQuot_one_subsingleton L
-  have := isQuasisimple_nontrivial (isQuasisimple_pQuot_any hL)
+  have := ComponentClassification.Quasisimple.nontrivial (isQuasisimple_pQuot_any hL)
   exact not_subsingleton _ ‹_›
 
 omit [Finite G] in
@@ -130,7 +115,7 @@ theorem indAut_mem_inner_iff_any {p : ℕ} {L : Subgroup G}
       exact mem_inner_of_centerQuotientHom_mem h
     · rintro ⟨k, hk⟩
       refine ⟨QuotientGroup.mk' (Subgroup.center (PQuot p L)) k, ?_⟩
-      rw [← centerQuotient_conj, hk]
+      rw [← ComponentClassification.PerfectAutomorphisms.centerQuotientHom_conj, hk]
       rfl
   rw [← key]
   have : indAut p L g hg = (chevAut p L ⟨g, hg⟩)⁻¹ := by

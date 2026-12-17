@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15F1L3Neg
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15F1L3Syl
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15F1L3Gl2
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.I811.L3.Main
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -41,14 +42,6 @@ theorem fY_surjective {Y₁ : Subgroup (SL3 F)} (hYP : Y₁ ≤ P1)
   obtain ⟨g, hg, hgX⟩ := hX
   exact ⟨⟨g.1, Subgroup.mem_subgroupOf.mp hg⟩, hgX⟩
 
-omit [Finite F] in
-theorem neg_one_ne_one (h2 : (2 : F) ≠ 0) : (-1 : GL (Fin 2) F) ≠ 1 := by
-  intro h
-  have := congrArg (fun g : GL (Fin 2) F => ((g : Matrix (Fin 2) (Fin 2) F)) 0 0) h
-  simp at this
-  apply h2
-  linear_combination -this
-
 theorem normalizer_le_of_complement {W Y₁ : Subgroup (SL3 F)} (h2 : (2 : F) ≠ 0) (hYW : Y₁ ≤ W)
     (hYP : Y₁ ≤ P1) (hb : Y₁ ⊓ Q1 = ⊥) (htop : (Y₁.subgroupOf P1).map rho1 = ⊤)
     (hodd : ¬ 2 ∣ Y₁.relIndex W) {S : Subgroup (SL3 F)} (hS : IsSylowOf 2 S W) :
@@ -68,7 +61,7 @@ theorem normalizer_le_of_complement {W Y₁ : Subgroup (SL3 F)} (h2 : (2 : F) �
   have hz1 : z ≠ 1 := by
     intro h
     rw [h, map_one] at hz
-    exact neg_one_ne_one h2 hz.symm
+    exact neg_one_ne_one_gl2 h2 hz.symm
   refine normalizer_le_of_central_involution (z := (z : SL3 F)) hYW hodd z.2
     (congrArg Subtype.val hz2) (fun h => hz1 (Subtype.ext h))
     (fun y hy => congrArg Subtype.val (hzcen ⟨y, hy⟩)) ?_ ?_ hS

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.K32TableBenderSyl
 public import CFSG.GH74.Uniqueness.Bender.Out
+import CFSG.Shared.Open.Catalog
 
 public section
 

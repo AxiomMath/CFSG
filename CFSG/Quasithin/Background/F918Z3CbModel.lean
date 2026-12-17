@@ -14,14 +14,10 @@ namespace OrthMinus
 
 section Aux
 
-theorem statedScalars_subgroupOf_eq_bot {K : Type} [Field K] [CharP K 2] :
-    (StatedScalars (Fin 2) K).subgroupOf (StatedSL 2 K) = ⊥ :=
-  CFSG.Open.StatedAPI.statedScalars_subgroupOf_statedSL_two_eq_bot
-
 @[expose] def projEquiv (K : Type) [Field K] [CharP K 2] :
     ↥(StatedSL 2 K) ≃* StatedProj (StatedSL 2 K) :=
   (QuotientGroup.quotientBot (G := ↥(StatedSL 2 K))).symm.trans
-    (QuotientGroup.quotientMulEquivOfEq statedScalars_subgroupOf_eq_bot.symm)
+    (QuotientGroup.quotientMulEquivOfEq StatedAPI.statedScalars_subgroupOf_statedSL_two_eq_bot.symm)
 
 theorem card_inf_fixV_eq {V : Type} [CommGroup V] {I : Subgroup V} {j : MulAut V}
     (hj : j ∈ stabSub I) :
@@ -49,7 +45,7 @@ theorem orthMinusData_of_binaryOrthogonalFour {V : Type} [CommGroup V] [Finite V
     (h : BinaryOrthogonalFour (autSub D I) ⊤ ⊥ a) : OrthMinusData D I a := by
   obtain ⟨K, hKf, hKfin, hKchar, hK, π, hπ⟩ := h
   obtain ⟨R⟩ := nonempty_hermReal hπ
-  have hDs : D ≤ stabSub I := le_stabSub_of_forall_mem hI
+  have hDs : D ≤ stabSub I := RonanD34.leStab_of_inv hI
   have hDc : D ⊓ centSub I = ⊥ := by
     rw [eq_bot_iff]
     rintro y ⟨hyD, hyc⟩

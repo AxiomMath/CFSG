@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Recognition.Stroth.Str86OddModuleTransport
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -45,7 +46,7 @@ theorem str86_orth_le_q2_of_isMaxElemAbelian
     hEmax.1 hEQ
   have hmono : (Subgroup.centralizer (E : Set G)).relIndex W ≤
       (Subgroup.centralizer (E : Set G)).relIndex (Z2 L1 L2 S) :=
-    Subgroup.relIndex_le_of_le_right hWZ2 (D15Proof.relIndex_ne_zero _ _)
+    Subgroup.relIndex_le_of_le_right hWZ2 (relIndex_ne_zero_of_finite' _ _)
   have hasm : (Subgroup.centralizer (E : Set G)).relIndex (Z2 L1 L2 S) ≤
       (Subgroup.centralizer (Z2 L1 L2 S : Set G)).relIndex E :=
     Ch3g316.relIndex_centralizer_le hEmax hZ2S hZ2e
@@ -62,7 +63,7 @@ theorem str86_orth_le_q2_of_isMaxElemAbelian
       (Subgroup.inf_relIndex_right _ _).symm, hCZ, Subgroup.inf_relIndex_right]
   have hchain : 2 ^ l * (Q2 L1 L2 S).relIndex E ≤ (Q2 L1 L2 S).relIndex E :=
     hT1.trans (hmono.trans (hasm.trans (le_of_eq hidx3)))
-  have hn : (Q2 L1 L2 S).relIndex E ≠ 0 := D15Proof.relIndex_ne_zero _ _
+  have hn : (Q2 L1 L2 S).relIndex E ≠ 0 := relIndex_ne_zero_of_finite' _ _
   have hle1 : 2 ^ l ≤ 1 := by
     have h' : 2 ^ l * (Q2 L1 L2 S).relIndex E ≤ 1 * (Q2 L1 L2 S).relIndex E := by
       simpa using hchain

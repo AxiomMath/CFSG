@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.PPointExoticSigBase
 public import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.LocalAnalysis.RankFourTheoremC.PPointExoticDefs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -77,16 +79,6 @@ theorem signalizerAutAt_of_signalizerInnAt {p : ℕ} (hp : p.Prime) {i : TauCeti
   fun K _ _ e _ _ hB hBc hY hBY hin =>
     centralizes_of_inner hp (hZ K e) (h K e) hB hBc hY hBY (hin.resolve_right hout)
 
-theorem center_eq_bot_of_mulEquiv {K X : Type*} [Group K] [Group X] (e : K ≃* X)
-    (hX : center X = ⊥) : center K = ⊥ := by
-  rw [eq_bot_iff]
-  intro k hk
-  have h : e k ∈ center X := Subgroup.mem_center_iff.mpr fun g => by
-    obtain ⟨g, rfl⟩ := e.surjective g
-    rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hk g]
-  rw [hX, Subgroup.mem_bot] at h
-  exact Subgroup.mem_bot.mpr (e.injective (by rw [h, map_one]))
-
 theorem signalizerInnAt_of_model_weakTI {p : ℕ} (hp : p.Prime) {i : TauCeti.CFSGIndex}
     {X : Type*} [Group X] [Finite X] (eX : X ≃* i.Group) {R : Subgroup X}
     (hR : Nat.card R = p ^ (Nat.card X).factorization p) (hTI : WeakTI R) :
@@ -99,7 +91,7 @@ theorem signalizerAutAt_of_model_weakTI {p : ℕ} (hp : p.Prime) {i : TauCeti.CF
     (hZ : center X = ⊥) {R : Subgroup X} (hR : Nat.card R = p ^ (Nat.card X).factorization p)
     (hTI : WeakTI R) : SignalizerAutAt p i :=
   signalizerAutAt_of_signalizerInnAt hp
-    (fun _ _ _ ⟨e⟩ => center_eq_bot_of_mulEquiv (e.trans eX.symm) hZ) hout
+    (fun _ _ _ ⟨e⟩ => GorensteinWalter.center_eq_bot_of_mulEquiv (e.trans eX.symm) hZ) hout
     (signalizerInnAt_of_model_weakTI hp eX hR hTI)
 
 end CFSG.LocalAnalysis.RankFourTheoremC

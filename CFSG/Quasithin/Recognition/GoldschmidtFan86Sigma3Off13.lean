@@ -1,14 +1,11 @@
 module
 
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sigma3Off1
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
 namespace CFSG.Quasithin.Fan86.Sigma3
-
-theorem perm3_conj : ∀ σ ρ : Equiv.Perm (Fin 3), ρ ^ 3 = 1 → ρ ≠ 1 →
-    σ * ρ * σ⁻¹ = ρ ∨ σ * ρ * σ⁻¹ = ρ⁻¹ := by
-  decide
 
 variable {H : Type*} [Group H] [Finite H] {S : Subgroup H}
 

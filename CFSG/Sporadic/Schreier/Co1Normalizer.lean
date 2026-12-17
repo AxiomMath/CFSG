@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.Schreier.Co1OuterImage
 public import CFSG.RepresentationTheory.UniqueVectorOrbitTwisting
+import Certificates.Kernel.SporSch.Co1.Full2135Base
 
 public section
 
@@ -83,10 +84,6 @@ attribute [local instance] xAct
 
 noncomputable abbrev linNorm : Subgroup GL24 := Subgroup.normalizer (GA : Set GL24)
 
-theorem finite_GL24 : Finite GL24 :=
-  Finite.of_injective (fun u : GL24 => ((u : Matrix (Fin 24) (Fin 24) (ZMod 2)) :
-    Fin 24 → Fin 24 → ZMod 2)) fun _ _ h => Units.ext h
-
 theorem nMH_val (B : linNorm) (x : GA) :
     ((GA.normalizerMonoidHom B x : GA) : GL24) = (B : GL24) * x * (B : GL24)⁻¹ := rfl
 
@@ -94,7 +91,7 @@ theorem mulVec_injective (A : GL24) :
     Function.Injective fun v : Vec24 => (A : Matrix (Fin 24) (Fin 24) (ZMod 2)) *ᵥ v :=
   fun v w h => by
     have := congrArg (fun u => ((A⁻¹ : GL24) : Matrix (Fin 24) (Fin 24) (ZMod 2)) *ᵥ u) h
-    simpa only [inv_mulVec_mulVec] using this
+    simpa only [CertificateChecks.KernelSporSch.Co1Full2135.inv_left] using this
 
 theorem kOrbit_GA_mulVec {A : GL24} (hA : A ∈ linNorm) (v : Vec24) :
     kOrbit GA ((A : Matrix (Fin 24) (Fin 24) (ZMod 2)) *ᵥ v) =
@@ -216,7 +213,7 @@ theorem normalizerMonoidHom_mem_subgroupStabAut
   have hBz' : (((B : GL24)⁻¹ : GL24) : Matrix (Fin 24) (Fin 24) (ZMod 2)) *ᵥ stabVecOf 0 =
       stabVecOf 0 := by
     conv_lhs => rw [← hBz]
-    exact inv_mulVec_mulVec (B : GL24) _
+    exact CertificateChecks.KernelSporSch.Co1Full2135.inv_left (B : GL24) _
   refine mem_subgroupStabAut_of_iff fun x => ?_
   rw [mem_stabSub_iff_fix, mem_stabSub_iff_fix, nMH_val, Units.val_mul, Units.val_mul,
     ← mulVec_mulVec, ← mulVec_mulVec, hBz']
@@ -225,7 +222,7 @@ theorem normalizerMonoidHom_mem_subgroupStabAut
     rw [hx, hBz]
   · intro hx
     have := congrArg (fun v => (((B : GL24)⁻¹ : GL24) : Matrix (Fin 24) (Fin 24) (ZMod 2)) *ᵥ v) hx
-    simp only [inv_mulVec_mulVec] at this
+    simp only [CertificateChecks.KernelSporSch.Co1Full2135.inv_left] at this
     rw [this, hBz']
 
 theorem normOuter_GA_range_le :
@@ -261,7 +258,7 @@ theorem classInvariant_of_module_uniqueness
     (huniq : ∀ ρ : GA →* GL (Fin 24) (ZMod 2), Function.Injective ρ →
       IsIrreducibleMatrixRep ρ → ∃ P : GL (Fin 24) (ZMod 2), ∀ g, ρ g = P * GA.subtype g * P⁻¹) :
     ClassInvariant stabSub := by
-  have hfin := finite_GA
+  have hfin := HardMathSupport.Foote.E27.Co1S0.finite_GA
   have hirr : IsIrreducibleMatrixRep GA.subtype := fun W hW =>
     full_binary_vector_orbits.2.2.2.2.2.2 W fun g hg v hv => hW ⟨g, hg⟩ v hv
   have horbit : ∀ w : Vec24, Nat.card (matrixOrbit GA.subtype w) =
@@ -292,7 +289,7 @@ theorem linear_normalizer_and_module_uniqueness_reduction_of_inputs
   obtain ⟨⟨-, -, hN⟩, -, hcls⟩ := co2_stabilizing_outer_image_two_group_of_inputs hCo2
   obtain ⟨n, hn⟩ := exists_card_outer_stabSub hCo2
   have hOutH : Nat.card (Outer stabSub) = Nat.card (Outer Blueprint.NativeSporadic.Co2) :=
-    card_outer_congr stabSubEquiv
+    RankThree.PartOne.card_outer_eq_of_mulEquiv stabSubEquiv
   have hdiv : Nat.card (linNorm ⧸ GA.subgroupOf linNorm) ∣
       Nat.card (Outer Blueprint.NativeSporadic.Co2) := by
     rw [card_normalizer_quotient GA centralizer_GA]
@@ -300,8 +297,8 @@ theorem linear_normalizer_and_module_uniqueness_reduction_of_inputs
   have hdiv2 : Nat.card (linNorm ⧸ GA.subgroupOf linNorm) ∣ 2 ^ n := by
     rw [← hn, hOutH]
     exact hdiv
-  have hGL := finite_GL24
-  refine ⟨centralizer_GA, hdiv, inferInstance, isPGroup_two_of_card_dvd hdiv2, fun huniq => ?_⟩
+  have hGL := OddAC.finite_GL24
+  refine ⟨centralizer_GA, hdiv, inferInstance, Quasithin.H13.NQRigid.isPGroup_two_of_card_dvd hdiv2, fun huniq => ?_⟩
   obtain ⟨h1, h2, -⟩ := hcls (classInvariant_of_module_uniqueness huniq)
   exact ⟨h1, h2⟩
 

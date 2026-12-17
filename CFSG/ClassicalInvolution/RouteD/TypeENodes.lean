@@ -19,11 +19,6 @@ open CFSG.ClassicalInvolution.WeakCT (LinearBlockStandardPair)
 
 variable {p f : ℕ} [Fact p.Prime]
 
-theorem oddCoverSL3_of_five_le (hq : 5 ≤ p ^ f) : OddCoverSL3 (GaloisField p f) := by
-  have hf : f ≠ 0 := by rintro rfl; simp at hq
-  exact CFSG.ClassicalInvolution.ModelFacts.OddCover.noCover_odd_sl3.{0} (GaloisField.card p f hf)
-    hq
-
 section YData
 
 theorem central_of_stdPair {t : StatedLieTag} {Y : LieUniversal}
@@ -34,7 +29,7 @@ theorem central_of_stdPair {t : StatedLieTag} {Y : LieUniversal}
   intro R hR r hr hrc
   obtain ⟨g, rfl⟩ := hsc R₀ hR₀ R hR
   exact (eq_one_of_mem_center_of_stdPair
-    (ModelFacts.linearBlockStandardPair_map_conj hW g)).1 r hr hrc
+    (StandardType.ggLinearBlockPair_map_conj hW g)).1 r hr hrc
 
 theorem std_of_stdPair {t : StatedLieTag} {Y : LieUniversal}
     (hsc : FundamentalSingleClass t Y.D) {R₀ R₀' W : Subgroup Y.K}
@@ -45,7 +40,7 @@ theorem std_of_stdPair {t : StatedLieTag} {Y : LieUniversal}
   intro R hR
   obtain ⟨g, rfl⟩ := hsc R₀ hR₀ R hR
   exact ⟨conjSub g R₀', conjSub_mem_fundamentalSubgroups hR₀' g, _,
-    ModelFacts.linearBlockStandardPair_map_conj hW g⟩
+    StandardType.ggLinearBlockPair_map_conj hW g⟩
 
 theorem perfectK_of_admissible {t : StatedLieTag} {n : ℕ} (hp : p.Prime)
     (hfund : ModelFacts.IsFundTag t) (hadm : StatedLieAdmissible t n p f) :

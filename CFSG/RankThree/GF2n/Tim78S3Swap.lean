@@ -21,11 +21,6 @@ variable {y a x : G} (hy2 : y * y = 1) (hy1 : y ≠ 1) (hyV : conjSubgroup y U =
   (hya : y ∈ PartTwo.omegaOneSub (conjSubgroup a U)) (hx : x ∈ U ⊔ V)
   (hyC : conjSubgroup y (conjSubgroup x U) = conjSubgroup x U)
 
-include hy2 hyV in
-omit [Finite G] in
-theorem conj_V_of_swap : conjSubgroup y V = U := by
-  rw [← hyV, ← conjSubgroup_mul, hy2, conjSubgroup_one]
-
 include P hy2 hyV in
 omit [Finite G] in
 theorem conj_omega_of_swap {u : G} :
@@ -37,7 +32,7 @@ theorem conj_omega_of_swap {u : G} :
     rw [← hW, omegaOneSub_conj hWc, mem_conjSubgroup,
       show y⁻¹ * (y * u * y⁻¹) * y = u by group]
     exact hu
-  exact ⟨hmem P.setup.comm hyV, hmem P.setup.comm₁ (conj_V_of_swap hy2 hyV)⟩
+  exact ⟨hmem P.setup.comm hyV, hmem P.setup.comm₁ (CGT.Timmesfeld75.conjSubgroup_swap_symm hy2 hyV)⟩
 
 include P hCen hU hy2 hyV in
 theorem conj_N_of_swap {n : G} (hn : n ∈ PartTwo.omegaOneSub U ⊔ PartTwo.omegaOneSub V) :
@@ -70,7 +65,7 @@ theorem comm_omega_of_swap {c : G} (hc : c ∈ PartTwo.omegaOneSub (conjSubgroup
       ne_bot := by
         intro hbot
         have hyN : y ∈ conjSubgroup a U ⊓ Subgroup.normalizer (conjSubgroup x U : Set G) :=
-          Subgroup.mem_inf.mpr ⟨PartTwo.omegaOneSub_le _ hya, conjSubgroup_eq_self_iff.mp hyC⟩
+          Subgroup.mem_inf.mpr ⟨PartTwo.omegaOneSub_le _ hya, LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hyC⟩
         rw [hbot, Subgroup.mem_bot] at hyN
         exact hy1 hyN }
   exact (tim78_2_10_a hCen hU T).1 y hya c hc
@@ -130,7 +125,7 @@ theorem mem_omega_of_swap {n : G} (hn : n ∈ PartTwo.omegaOneSub U ⊔ PartTwo.
     exact ⟨⟨u, hu⟩, Subtype.ext hk.symm⟩
   have hKeq : PartTwo.omegaOneSub (conjSubgroup x U) = K := by
     refine Subgroup.eq_of_le_of_card_ge hCK ?_
-    rw [omegaOneSub_conj P.setup.comm, card_conjSubgroup]
+    rw [omegaOneSub_conj P.setup.comm, Stroth80.natCard_conjSubgroup]
     exact hcard
   rw [hKeq]
   exact Subgroup.mem_inf.mpr ⟨hn, Subgroup.mem_centralizer_singleton_iff.mpr hc.symm⟩

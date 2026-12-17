@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Final.ModelLUSyl
 public import CFSG.GH74.GLS.Stage2.Final.ModelLUMap
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -57,7 +59,7 @@ theorem luModelData_transfer {Gs : Type} [Group Gs] [Finite Gs] {F : Type} [Fiel
   have hS : (S₀ : Subgroup (PG M)) = (S' : Subgroup Gs).map Φ.toMonoidHom := hΦ.symm
   have key := ModelLUT.luModelData_map Φ.symm
     (S := S₀) (S' := S') (by
-      rw [hS, ModelLUT.map_symm_map]) hdata
+      rw [hS, map_symm_map_mulEquiv]) hdata
   rw [show Φ.symm (yP M) = z' by rw [← hΦz]; simp] at key
   exact ⟨_, _, _, _, key⟩
 
@@ -75,13 +77,11 @@ theorem spModelData_transfer {Gs : Type} [Group Gs] [Finite Gs] {F : Type} [Fiel
   have hS : (S₀ : Subgroup (PG M)) = (S' : Subgroup Gs).map Φ.toMonoidHom := hΦ.symm
   have key := ModelLUT.spModelData_map Φ.symm
     (S := S₀) (S' := S') (by
-      rw [hS, ModelLUT.map_symm_map]) hdata
+      rw [hS, map_symm_map_mulEquiv]) hdata
   rw [show Φ.symm (yP M) = z' by rw [← hΦz]; simp] at key
   exact ⟨_, _, _, key⟩
 
 variable {F : Type} [Field F]
-
-theorem units_sq_eq_one_unit {c : Fˣ} (h : c * c = 1) : c = 1 ∨ c = -1 := units_sq_eq_one h
 
 theorem two_power_ratio (l m : Fˣ) {N : ℕ} (hN : ¬ 8 ∣ N) (hl : l ^ N = 1)
     (hlm : l * m * (l * m) = 1) {i : ℕ} (hi : (l * m⁻¹) ^ 2 ^ i = 1) : l = m ∨ l = -m := by

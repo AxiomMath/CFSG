@@ -6,6 +6,9 @@ import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.IG1114
 import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 import CFSG.RankThree.PartTwo.Sec13.Item13GL
 public import CFSG.Sporadic.Suz.Simple
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Order.Star.Int
 
 public section
 
@@ -24,7 +27,7 @@ theorem commutator_zpowers_le_closure {V : Subgroup G} {c : G} (hc3 : c ^ 3 = 1)
     ⁅V, Subgroup.zpowers c⁆ ≤ Subgroup.closure {x | ∃ v ∈ V, x = ⁅v, c⁆} := by
   rw [Subgroup.commutator_le]
   intro v hv g hg
-  rcases eq_of_mem_zpowers_of_pow_three hc3 hg with rfl | rfl | rfl
+  rcases mem_zpowers_cube hc3 hg with rfl | rfl | rfl
   · rw [commutatorElement_one_right]
     exact one_mem _
   · exact Subgroup.subset_closure ⟨v, hv, rfl⟩
@@ -102,22 +105,6 @@ theorem inf_centralizer_le_map_commutator {V : Subgroup G} {c : G} (hc3 : c ^ 3 
     simp [hcv]
   exact ⟨⟨v, hv.1⟩, mem_commutator_of_fixed φ hgen hfix, rfl⟩
 
-omit [Finite G] in
-theorem centralizer_sq_eq {x : G} (hx : x ^ 3 = 1) :
-    Subgroup.centralizer ({x ^ 2} : Set G) = Subgroup.centralizer ({x} : Set G) := by
-  ext g
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    have e : x = (x ^ 2) ^ 2 := by
-      rw [← pow_mul]
-      calc x = x ^ 3 * x := by rw [hx, one_mul]
-        _ = x ^ (2 * 2) := by rw [← pow_succ]
-    rw [e]
-    exact (Commute.pow_right h 2).eq
-  · intro h
-    exact (Commute.pow_right h 2).eq
-
 theorem le_sup_of_generation {V : Subgroup G} {c d : G} (hcd : c * d = d * c)
     (hc3 : c ^ 3 = 1) (hd3 : d ^ 3 = 1) (hc1 : c ≠ 1) (hdc : d ∉ Subgroup.zpowers c)
     (hcV : c ∈ Subgroup.normalizer (V : Set G)) (hdV : d ∈ Subgroup.normalizer (V : Set G))
@@ -193,7 +180,7 @@ theorem le_sup_of_generation {V : Subgroup G} {c d : G} (hcd : c * d = d * c)
   have hsq : ∀ x : G, x ^ 3 = 1 → V ⊓ Subgroup.centralizer ({x} : Set G) ≤ J →
       V ⊓ Subgroup.centralizer ({x ^ 2} : Set G) ≤ J := by
     intro x hx hle
-    rw [centralizer_sq_eq hx]
+    rw [cen_sq_eq hx]
     exact hle
   have hcd3 : (c * d) ^ 3 = 1 := by
     rw [(show Commute c d from hcd).mul_pow, hc3, hd3, one_mul]
@@ -204,8 +191,8 @@ theorem le_sup_of_generation {V : Subgroup G} {c d : G} (hcd : c * d = d * c)
   change V ⊓ Subgroup.centralizer ({(b.val : G)} : Set G) ≤ J
   rw [← huv']
   have hb1' : u * v ≠ 1 := huv' ▸ hb1
-  rcases eq_of_mem_zpowers_of_pow_three hc3 hu with hu' | hu' | hu' <;>
-    rcases eq_of_mem_zpowers_of_pow_three hd3 hv with hv' | hv' | hv' <;>
+  rcases mem_zpowers_cube hc3 hu with hu' | hu' | hu' <;>
+    rcases mem_zpowers_cube hd3 hv with hv' | hv' | hv' <;>
     rw [hu', hv'] at hb1' ⊢
   · exact absurd (mul_one 1) hb1'
   · rw [one_mul]; exact hdJ
@@ -223,15 +210,6 @@ theorem le_sup_of_generation {V : Subgroup G} {c d : G} (hcd : c * d = d * c)
     have e : c ^ 2 * d ^ 2 = (c * d) ^ 2 := ((show Commute c d from hcd).mul_pow 2).symm
     rw [e]
     exact hsq _ hcd3 hcdJ
-
-omit [Finite G] in
-theorem mem_normalizer_commutator {Q : Subgroup G} {c g : G}
-    (hgQ : g ∈ Subgroup.normalizer (Q : Set G))
-    (hgc : g ∈ Subgroup.normalizer (Subgroup.zpowers c : Set G)) :
-    g ∈ Subgroup.normalizer ((⁅Q, Subgroup.zpowers c⁆ : Subgroup G) : Set G) := by
-  refine Subgroup.mem_normalizer_iff_map_conj_eq.mpr ?_
-  rw [Subgroup.map_commutator, Subgroup.mem_normalizer_iff_map_conj_eq.mp hgQ,
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp hgc]
 
 theorem passage1515 : Passage1515 := by
   intro G _ _ Q hQ c d hcd hc3 hd3 hcQ hdQ h1 h2
@@ -254,7 +232,7 @@ theorem passage1515 : Passage1515 := by
   ·
     have hcen1 : ∀ x : G, x ∈ Subgroup.centralizer ({(1 : G)} : Set G) := fun x =>
       Subgroup.mem_centralizer_singleton_iff.mpr (Commute.one_right x)
-    rcases eq_of_mem_zpowers_of_pow_three hc3 hdc with hd' | hd' | hd'
+    rcases mem_zpowers_cube hc3 hdc with hd' | hd' | hd'
     · intro x _
       rw [hd']
       exact hcen1 x
@@ -277,10 +255,10 @@ theorem passage1515 : Passage1515 := by
     Subgroup.le_normalizer (Subgroup.mem_zpowers c)
   have hdc' : d ∈ Subgroup.normalizer (Subgroup.zpowers c : Set G) := by
     refine Subgroup.zpowers_le.mpr ?_ (Subgroup.mem_zpowers d)
-    exact Sec14.centralizer_singleton_le_normalizer_zpowers c
+    exact ggCentralizer_le_normalizer_zpowers c
       (Subgroup.mem_centralizer_singleton_iff.mpr hcd.symm)
-  have hcV : c ∈ Subgroup.normalizer (V : Set G) := mem_normalizer_commutator hcQ hcc
-  have hdV : d ∈ Subgroup.normalizer (V : Set G) := mem_normalizer_commutator hdQ hdc'
+  have hcV : c ∈ Subgroup.normalizer (V : Set G) := q15_mem_normalizer_commutator hcQ hcc
+  have hdV : d ∈ Subgroup.normalizer (V : Set G) := q15_mem_normalizer_commutator hdQ hdc'
   have hV3 : ¬ 3 ∣ Nat.card V := by
     obtain ⟨k, hk⟩ := hV2.exists_card_eq
     rw [hk]

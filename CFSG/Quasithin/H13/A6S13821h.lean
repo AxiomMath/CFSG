@@ -4,6 +4,8 @@ public import CFSG.Quasithin.H13.A6S13821f
 public import CFSG.Quasithin.H13.A6S13816m
 public import CFSG.Quasithin.H13.A6S13825o
 public import CFSG.Quasithin.Vol2.Ch11SecA02Quot
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -13,16 +15,6 @@ open Equiv CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.Quasithin CFSG.Lie
 open CFSG.Quasithin.F7
 
 namespace A6Hat7
-
-theorem not_isSolvable_of_quasisimple {Q : Type*} [Group Q] (hq : CFSG.IsQuasisimple Q) :
-    ¬ Group.IsSolvable Q := by
-  obtain ⟨hperf, -, a, b, hab⟩ := hq
-  have : Nontrivial Q := by
-    by_contra hnt
-    rw [not_nontrivial_iff_subsingleton] at hnt
-    have : Subsingleton (Q ⧸ Subgroup.center Q) := Quotient.instSubsingletonQuotient _
-    exact hab (Subsingleton.elim _ _)
-  exact Group.IsPerfect.not_isSolvable Q
 
 theorem le_of_center_three {K : Type} [Group K] [Finite K] {P C : Subgroup K} [P.Normal]
     [hC : C.Normal] (hq : CFSG.IsQuasisimple (K ⧸ P))
@@ -39,7 +31,7 @@ theorem le_of_center_three {K : Type} [Group K] [Finite K] {P C : Subgroup K} [P
   have hcM : π c ∉ C.map π := fun h => hcC (hmem c h)
   have hMn : (C.map π).Normal := hC.map π (QuotientGroup.mk'_surjective P)
   have hMt : C.map π ≠ ⊤ := fun h => hcM (h ▸ Subgroup.mem_top _)
-  have hle := Vol2.Ch11.SecA.le_center_of_normal_ne_top hq hMt
+  have hle := RankThree.PartTwo.Sec14.Proof1413Res2.le_center_of_isQuasisimple' hq hMt
   have hdvd : Nat.card ↥(C.map π) ∣ 3 := hZ ▸ Subgroup.card_dvd_of_le hle
   rcases (Nat.dvd_prime Nat.prime_three).mp hdvd with h1 | h3
   · intro x hx
@@ -80,7 +72,7 @@ theorem oTwoRes_solvRad_ne_bot {H K : Subgroup G} (hK : K ∈ cComp H)
   have hZhR : Zh ≤ solvRad H := by
     refine (le_solvRad hZhK ?_ ?_).trans
       (solvRad_le_solvRad_of_subnormal (subnormal_of_mem_cComp hK))
-    · rw [hZh, map_subtype_subgroupOf']
+    · rw [hZh, map_subtype_subgroupOf_eq]
       exact hZ'n
     · exact Group.isSolvable_of_surjective (f := (Subgroup.equivMapOfInjective Z' K.subtype
         K.subtype_injective).toMonoidHom) (MulEquiv.surjective _)
@@ -134,8 +126,8 @@ theorem mem_center_of_mem_solvRad {H K : Subgroup G} (hKH : K ≤ H)
       obtain ⟨n, hn, hnq⟩ := (htop ▸ Subgroup.mem_top q : q ∈ N.map π)
       exact ⟨⟨n, hn⟩, hnq⟩
     have : Group.IsSolvable (↥K ⧸ CFSG.pCore 2 ↥K) := Group.isSolvable_of_surjective hsurj
-    exact not_isSolvable_of_quasisimple hq this
-  exact Vol2.Ch11.SecA.le_center_of_normal_ne_top hq hMt ⟨x, Subgroup.mem_subgroupOf.mpr hx, rfl⟩
+    exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hq this
+  exact RankThree.PartTwo.Sec14.Proof1413Res2.le_center_of_isQuasisimple' hq hMt ⟨x, Subgroup.mem_subgroupOf.mpr hx, rfl⟩
 
 attribute [local instance] commGroupOfFact in
 theorem nonempty_mulEquiv_autIH_of {T V L V₁ Vp H K I : Subgroup G}
@@ -149,14 +141,14 @@ theorem nonempty_mulEquiv_autIH_of {T V L V₁ Vp H K I : Subgroup G}
   have hKH : K ≤ H := le_of_mem_cComp h.K_cComp
   have hq : CFSG.IsQuasisimple (↥K ⧸ CFSG.pCore 2 ↥K) :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv
-      (QuotientGroup.quotientMulEquivOfEq (Setting4.pCoreOf_subgroupOf_eq K)) h.K_quasisimple
+      (QuotientGroup.quotientMulEquivOfEq (subgroupOf_pCoreOf_eq K)) h.K_quasisimple
   have hIHN := h.conjClosure_le_normalizer_V₁ hIU
   set C := (toAutI h I).ker with hC
   have hPC : CFSG.pCore 2 ↥K ≤ C := by
     intro x hx
     rw [hC, MonoidHom.mem_ker, toAutI_eq_one_iff]
     have hxO : (x : G) ∈ pCoreOf 2 K := by
-      rw [← Setting4.pCoreOf_subgroupOf_eq K] at hx
+      rw [← subgroupOf_pCoreOf_eq K] at hx
       exact hx
     exact h.actH_eq_one_of_mem_pCoreOf hIU
       (A4.pCoreOf_le_of_subnormal 2 (subnormal_of_mem_cComp h.K_cComp) hxO)

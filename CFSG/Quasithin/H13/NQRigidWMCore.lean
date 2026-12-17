@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Background.S1549DL3N
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -9,9 +12,6 @@ namespace CFSG.Quasithin.H13.NQRigid
 open CFSG.Quasithin CFSG.Assembly.LowTwoRank CFSG.QuasithinUnique
 
 section Arith
-
-theorem psl_mono {s t : ℕ} (h : s ≤ t) : s * (s ^ 2 - 1) ≤ t * (t ^ 2 - 1) :=
-  Nat.mul_le_mul h (Nat.sub_le_sub_right (Nat.pow_le_pow_left h 2) 1)
 
 theorem psl_strict {s t : ℕ} (h : s < t) (ht : 2 ≤ t) : s * (s ^ 2 - 1) < t * (t ^ 2 - 1) := by
   have h1 : s * (s ^ 2 - 1) ≤ s * (t ^ 2 - 1) :=
@@ -26,9 +26,9 @@ theorem psl_ne_of_between {s a c : ℕ} (h1 : a * (a ^ 2 - 1) < c)
     (h2 : c < (a + 1) * ((a + 1) ^ 2 - 1)) : s * (s ^ 2 - 1) ≠ c := by
   intro h
   rcases le_or_gt s a with hs | hs
-  · have := psl_mono hs
+  · have := mul_sq_sub_one_mono hs
     omega
-  · have := psl_mono (show a + 1 ≤ s from hs)
+  · have := mul_sq_sub_one_mono (show a + 1 ≤ s from hs)
     omega
 
 theorem psl_eq_of_eq {s a : ℕ} (h : s * (s ^ 2 - 1) = a * (a ^ 2 - 1)) (ha : 2 ≤ a) : s = a := by
@@ -39,20 +39,6 @@ theorem psl_eq_of_eq {s a : ℕ} (h : s * (s ^ 2 - 1) = a * (a ^ 2 - 1)) (ha : 2
   · have := psl_strict hs (by omega)
     omega
 
-theorem sq_sub_one_eq (q : ℕ) : q ^ 2 - 1 = (q - 1) * (q + 1) := by
-  rcases q with _ | q
-  · simp
-  · simp only [Nat.add_sub_cancel]
-    apply Nat.sub_eq_of_eq_add
-    ring
-
-theorem cube_sub_one_eq (q : ℕ) : q ^ 3 - 1 = (q - 1) * (q ^ 2 + q + 1) := by
-  rcases q with _ | q
-  · simp
-  · simp only [Nat.add_sub_cancel]
-    apply Nat.sub_eq_of_eq_add
-    ring
-
 theorem fourth_sub_one_eq (q : ℕ) : q ^ 4 - 1 = (q ^ 2 - 1) * (q ^ 2 + 1) := by
   rcases Nat.eq_zero_or_pos q with rfl | hq
   · simp
@@ -61,18 +47,6 @@ theorem fourth_sub_one_eq (q : ℕ) : q ^ 4 - 1 = (q ^ 2 - 1) * (q ^ 2 + 1) := b
       omega⟩
     have h4 : q ^ 4 = (q ^ 2) ^ 2 := by ring
     rw [h4, hr, Nat.add_sub_cancel]
-    apply Nat.sub_eq_of_eq_add
-    ring
-
-theorem sixth_sub_one_eq (q : ℕ) : q ^ 6 - 1 = (q ^ 2 - 1) * (q ^ 4 + q ^ 2 + 1) := by
-  rcases Nat.eq_zero_or_pos q with rfl | hq
-  · simp
-  · obtain ⟨r, hr⟩ : ∃ r, q ^ 2 = r + 1 := ⟨q ^ 2 - 1, by
-      have : 1 ≤ q ^ 2 := Nat.one_le_pow _ _ hq
-      omega⟩
-    have h6 : q ^ 6 = (q ^ 2) ^ 3 := by ring
-    have h4 : q ^ 4 = (q ^ 2) ^ 2 := by ring
-    rw [h6, h4, hr, Nat.add_sub_cancel]
     apply Nat.sub_eq_of_eq_add
     ring
 
@@ -100,13 +74,13 @@ theorem psl2_eq_sl2 (hs : s.Prime) (hs5 : 5 ≤ s) {q : ℕ} (hq : 2 ≤ q) (hsq
     (h : s * (s ^ 2 - 1) = 2 * (q * (q ^ 2 - 1))) : q = 4 ∧ s = 5 := by
   have hdvd : s ∣ 2 * (q * (q ^ 2 - 1)) := ⟨s ^ 2 - 1, h.symm⟩
   have h1 := prime_dvd_of_dvd_two_mul hs hs5 hsq hdvd
-  rw [sq_sub_one_eq] at h1
+  rw [sq_sub_one'] at h1
   have hsle : s ≤ q + 1 := le_of_prime_dvd (by omega) h1
     (fun h2 => (Nat.le_of_dvd (by omega) h2).trans (by omega)) hs
   have hq4 : q ≤ 4 := by
     by_contra hq4
     push Not at hq4
-    have h2 := psl_mono hsle
+    have h2 := mul_sq_sub_one_mono hsle
     have h3 : (q + 1) * ((q + 1) ^ 2 - 1) < 2 * (q * (q ^ 2 - 1)) := by
       obtain ⟨r, rfl⟩ : ∃ r, q = r + 5 := ⟨q - 5, by omega⟩
       have e1 : (r + 5 + 1) ^ 2 - 1 = (r + 5) * (r + 7) := by
@@ -119,7 +93,7 @@ theorem psl2_eq_sl2 (hs : s.Prime) (hs5 : 5 ≤ s) {q : ℕ} (hq : 2 ≤ q) (hsq
       ring_nf
       nlinarith
     omega
-  have h5 := psl_mono hs5
+  have h5 := mul_sq_sub_one_mono hs5
   have hcases : q = 2 ∨ q = 3 ∨ q = 4 := by omega
   rcases hcases with rfl | rfl | rfl
   · norm_num at h h5
@@ -135,7 +109,7 @@ theorem psl2_eq_sl3 (hs : s.Prime) (hs5 : 5 ≤ s) {q : ℕ} (hq : 2 ≤ q) (hsq
   have h1 := prime_dvd_of_dvd_two_mul hs hs5 hsq3 hdvd
   have hsle : s ≤ q ^ 2 + q + 1 := by
     rcases (Nat.Prime.dvd_mul hs).mp h1 with h2 | h2
-    · rw [sq_sub_one_eq] at h2
+    · rw [sq_sub_one'] at h2
       have := le_of_prime_dvd (by omega) h2
         (fun h3 => (Nat.le_of_dvd (by omega) h3).trans (by omega)) hs
       nlinarith
@@ -144,7 +118,7 @@ theorem psl2_eq_sl3 (hs : s.Prime) (hs5 : 5 ≤ s) {q : ℕ} (hq : 2 ≤ q) (hsq
         ((Nat.sub_le q 1).trans ((Nat.le_add_left q (q ^ 2)).trans (Nat.le_succ _)))) hs
   have hq2 : q = 2 := by
     by_contra hq2
-    have h2 := psl_mono hsle
+    have h2 := mul_sq_sub_one_mono hsle
     have h3 : (q ^ 2 + q + 1) * ((q ^ 2 + q + 1) ^ 2 - 1) <
         2 * (q ^ 3 * ((q ^ 2 - 1) * (q ^ 3 - 1))) := by
       obtain ⟨r, rfl⟩ : ∃ r, q = r + 3 := ⟨q - 3, by omega⟩
@@ -177,7 +151,7 @@ theorem psl2_ne_sp4 (hs : s.Prime) (hs5 : 5 ≤ s) {q : ℕ} (hq : 2 ≤ q) (hsq
     · exact h3 h2
     · rw [fourth_sub_one_eq] at h2
       exact le_of_prime_dvd (by positivity) h2 h3 hs
-  have h2 := psl_mono hsle
+  have h2 := mul_sq_sub_one_mono hsle
   have h4 : (q ^ 2 + 1) * ((q ^ 2 + 1) ^ 2 - 1) < 2 * (q ^ 4 * ((q ^ 2 - 1) * (q ^ 4 - 1))) := by
     obtain ⟨r, rfl⟩ : ∃ r, q = r + 2 := ⟨q - 2, by omega⟩
     have e1 : (r + 2) ^ 2 - 1 = r ^ 2 + 4 * r + 3 := by
@@ -204,10 +178,10 @@ theorem psl2_ne_g2 (hs : s.Prime) (hs5 : 5 ≤ s) {q : ℕ} (hq : 2 ≤ q) (hsq 
     (Nat.le_of_dvd (by omega) h3).trans (by omega)
   have hsle : s ≤ q ^ 4 + q ^ 2 + 1 := by
     rcases (Nat.Prime.dvd_mul hs).mp h1 with h2 | h2
-    · rw [sixth_sub_one_eq] at h2
+    · rw [pow_six_sub_one] at h2
       exact le_of_prime_dvd (by positivity) h2 h3' hs
     · exact h3' h2
-  have h2 := psl_mono hsle
+  have h2 := mul_sq_sub_one_mono hsle
   have h4 : (q ^ 4 + q ^ 2 + 1) * ((q ^ 4 + q ^ 2 + 1) ^ 2 - 1) <
       2 * (q ^ 6 * ((q ^ 6 - 1) * (q ^ 2 - 1))) := by
     obtain ⟨r, rfl⟩ : ∃ r, q = r + 2 := ⟨q - 2, by omega⟩
@@ -215,7 +189,7 @@ theorem psl2_ne_g2 (hs : s.Prime) (hs5 : 5 ≤ s) {q : ℕ} (hq : 2 ≤ q) (hsq 
       apply Nat.sub_eq_of_eq_add
       ring
     have e2 : (r + 2) ^ 6 - 1 = (r ^ 2 + 4 * r + 3) * ((r + 2) ^ 4 + (r + 2) ^ 2 + 1) := by
-      rw [sixth_sub_one_eq, e1]
+      rw [pow_six_sub_one, e1]
     rw [e1, e2]
     refine lt_of_le_of_lt (Nat.mul_le_mul_left _ (Nat.sub_le _ _)) ?_
     ring_nf
@@ -247,7 +221,7 @@ theorem binaryNaturalSL_two_two (hs : s.Prime) (hs5 : 5 ≤ s)
     BinaryNaturalSL K U Z 2 2 := by
   obtain ⟨F, hF1, hF2, hF, π, hπ⟩ := h
   have h1 := card_eq_of_nat_realizes1527d hπ
-  rw [card_statedSL_two1527d, hF] at h1
+  rw [GH74.GLS.Stage4.Rest.ng_card_statedSL, hF] at h1
   rw [h1] at hK
   obtain ⟨h4, -⟩ := psl2_eq_sl2 hs hs5 (two_le_two_pow_of_field hF) (not_dvd_two_pow hs hs5 n) hK
   exact ⟨F, hF1, hF2, by rw [hF, h4]; norm_num, π, hπ⟩
@@ -278,9 +252,9 @@ theorem not_g2_psl2 (hs : s.Prime) (hs5 : 5 ≤ s) (hK : s * (s ^ 2 - 1) = 2 * N
     {n : ℕ} (h : G2Natural K U Z n) : False := by
   obtain ⟨F, _, _, hF, π, hπ⟩ := h
   have hcard : Nat.card ↥K = Nat.card ↥(CFSG.Open.quasithinG2 F) := by
-    have := FFC.charP_two_of_card_pow hF
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
     exact (Nat.card_congr (Equiv.ofBijective π
-      ⟨FFC.injective_of_faithful_sec (FFC.zornQ_faithful _ le_rfl) hπ, hπ.1⟩)).symm
+      ⟨FFModel.RealizesVia.injective_of_faithful_on (FFC.zornQ_faithful _ le_rfl) hπ, hπ.1⟩)).symm
   rw [card_quasithinG2_1527d hF, hF] at hcard
   rw [hcard] at hK
   exact psl2_ne_g2 hs hs5 (two_le_two_pow_of_field hF) (not_dvd_two_pow hs hs5 n) hK
@@ -288,7 +262,7 @@ theorem not_g2_psl2 (hs : s.Prime) (hs5 : 5 ≤ s) (hK : s * (s ^ 2 - 1) = 2 * N
 theorem not_g2d_psl2
     (hK : s * (s ^ 2 - 1) = 2 * Nat.card ↥K) (h : G2NaturalDerived K U Z 1) : False := by
   obtain ⟨F, _, _, hF, π, hπ⟩ := h
-  have hcP := FFC.charP_two_of_card_pow hF
+  have hcP := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
   have hΓ : ⁅CFSG.Open.quasithinG2 F, CFSG.Open.quasithinG2 F⁆ ≤ CFSG.Open.quasithinG2 F := by
     rw [Subgroup.commutator_le]
     intro a ha b hb
@@ -297,7 +271,7 @@ theorem not_g2d_psl2
         ((CFSG.Open.quasithinG2 F).inv_mem ha)) ((CFSG.Open.quasithinG2 F).inv_mem hb)
   have hcard : Nat.card ↥K = Nat.card ↥⁅CFSG.Open.quasithinG2 F, CFSG.Open.quasithinG2 F⁆ :=
     (Nat.card_congr (Equiv.ofBijective π
-      ⟨FFC.injective_of_faithful_sec (FFC.zornQ_faithful _ hΓ) hπ, hπ.1⟩)).symm
+      ⟨FFModel.RealizesVia.injective_of_faithful_on (FFC.zornQ_faithful _ hΓ) hπ, hπ.1⟩)).symm
   rw [S1549D.card_commutator_quasithinG2_two (by simpa using hF)] at hcard
   rw [hcard] at hK
   exact psl_ne_of_between (a := 22) (by norm_num) (by norm_num) hK
@@ -307,7 +281,7 @@ theorem card_eq_of_alternatingNatural {m : ℕ} (hm : 5 ≤ m) (h : AlternatingN
   obtain ⟨π, hπ⟩ := h
   have hcard : Nat.card ↥K = Nat.card ↥(alternatingGroup (Fin m)) :=
     (Nat.card_congr (FFC.equivOfRealizes (FFC.altDn_faithful hm) hπ).toEquiv).symm
-  rw [hcard, card_alternatingGroup1527d m (by omega)]
+  rw [hcard, Vol2.Ch10.SecA.card_alt m (by omega)]
 
 theorem not_alt6_psl2 (hs : s.Prime) (hK : s * (s ^ 2 - 1) = 2 * Nat.card ↥K)
     (h : AlternatingNatural K U Z 6) : False := by
@@ -328,7 +302,7 @@ theorem not_a7Four_psl2 (hK : s * (s ^ 2 - 1) = 2 * Nat.card ↥K) (h : A7Four K
   obtain ⟨α, π, hπ⟩ := h
   have hcard : Nat.card ↥K = Nat.card ↥(alternatingGroup (Fin 7)) :=
     (Nat.card_congr (FFC.equivOfRealizes (FFC.a7Four_faithful α) hπ).toEquiv).symm
-  rw [card_alternatingGroup1527d 7 (by norm_num)] at hcard
+  rw [Vol2.Ch10.SecA.card_alt 7 (by norm_num)] at hcard
   rw [hcard] at hK
   exact psl_ne_of_between (a := 17) (by norm_num [Nat.factorial]) (by norm_num [Nat.factorial]) hK
 
@@ -339,7 +313,7 @@ theorem not_tripleA6_psl2 (hK : s * (s ^ 2 - 1) = 2 * Nat.card ↥K) (h : Triple
     (Nat.card_congr (FFC.equivOfRealizes (FFModel.nat_faithful Γ₀) hπ).toEquiv).symm
   have h2 : Nat.card ↥Γ₀ = 1080 :=
     card_of_isHat1527d hhat (by
-      rw [card_alternatingGroup1527d 6 (by norm_num)]
+      rw [Vol2.Ch10.SecA.card_alt 6 (by norm_num)]
       norm_num [Nat.factorial])
   rw [hcard, h2] at hK
   exact psl_ne_of_between (a := 12) (by norm_num) (by norm_num) hK
@@ -349,10 +323,10 @@ theorem not_sl_two_psl2 (hK : s * (s ^ 2 - 1) = 2 * Nat.card ↥K) {d : ℕ} (hd
     (hπ : (FFModel.nat (StatedSL d (ZMod 2))).RealizesVia K U Z π) : False := by
   have h1 := card_eq_of_nat_realizes1527d hπ
   rcases hd with rfl | rfl
-  · rw [card_statedSL_four_zmod1527d] at h1
+  · rw [Open.StatedAPI.card_statedSL_four_zmod_two] at h1
     rw [h1] at hK
     exact psl_ne_of_between (a := 34) (by norm_num) (by norm_num) hK
-  · rw [card_statedSL_five_zmod1527d] at h1
+  · rw [Open.StatedAPI.card_statedSL_five_zmod_two] at h1
     rw [h1] at hK
     exact psl_ne_of_between (a := 271) (by norm_num) (by norm_num) hK
 
@@ -362,10 +336,10 @@ theorem not_extSq_psl2 (hK : s * (s ^ 2 - 1) = 2 * Nat.card ↥K) {d : ℕ} (hd 
   have hcard : Nat.card ↥K = Nat.card ↥(StatedSL d (ZMod 2)) :=
     (Nat.card_congr (FFC.equivOfRealizes (FFC.extSq_faithful (by omega)) hπ).toEquiv).symm
   rcases hd with rfl | rfl
-  · rw [card_statedSL_four_zmod1527d] at hcard
+  · rw [Open.StatedAPI.card_statedSL_four_zmod_two] at hcard
     rw [hcard] at hK
     exact psl_ne_of_between (a := 34) (by norm_num) (by norm_num) hK
-  · rw [card_statedSL_five_zmod1527d] at hcard
+  · rw [Open.StatedAPI.card_statedSL_five_zmod_two] at hcard
     rw [hcard] at hK
     exact psl_ne_of_between (a := 271) (by norm_num) (by norm_num) hK
 

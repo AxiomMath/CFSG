@@ -8,6 +8,7 @@ import Mathlib.Tactic.NormNum.Abs
 import Mathlib.Tactic.NormNum.DivMod
 import Mathlib.Tactic.NormNum.OfScientific
 import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 public section
 
@@ -73,20 +74,14 @@ def PackedModel.uA (P : PackedModel M α) : RightAct Mˣ α where
   act_one a := by simp [P.A.act_one]
   act_mul a x y := by simp [P.A.act_mul]
 
-theorem andB_iff {a b : Bool} : andB a b = true ↔ a = true ∧ b = true := by
-  cases a <;> cases b <;> decide
-
 theorem orB_iff {a b : Bool} : orB a b = true ↔ a = true ∨ b = true := by
   cases a <;> cases b <;> decide
 
 theorem letB_eq (v : ℕ) (k : ℕ → Bool) : letB v k = k v := by
   cases v <;> rfl
 
-theorem strictN_eq (y : ℕ) (k : ℕ → ℕ) : strictN y k = k y := by
-  cases y <;> rfl
-
 theorem mulF_eq (A B : ℕ) : mulF A B = mul12 A B := by
-  simp only [mulF, strictN_eq]
+  simp only [mulF, KS.Ord.strictN_eqO]
 
 theorem boolRec_cases {Q : ℕ → Prop} {c : Bool} {x y : ℕ} (hx : Q x) (hy : c = true → Q y) :
     Q (Bool.rec (motive := fun _ => ℕ) x y c) := by
@@ -233,13 +228,6 @@ theorem stMk_B {p nb B : ℕ} (hp : p < 2 ^ 64) (hnb : nb < 2 ^ 8) :
 theorem popcount_4096 (x : ℕ) : CFSG.KJ4.popcount x 4096 = ∑ j ∈ range 4096, x / 2 ^ j % 2 :=
   CFSG.Certificates.LceP.pc4096_eq x
 
-theorem sum_bits_eq (x N : ℕ) :
-    ∑ j ∈ range N, x / 2 ^ j % 2 = #((range N).filter (fun j => x.testBit j = true)) := by
-  rw [card_filter]
-  refine sum_congr rfl fun j _ => ?_
-  rw [Nat.testBit_eq_decide_div_mod_eq]
-  rcases Nat.mod_two_eq_zero_or_one (x / 2 ^ j) with h | h <;> simp [h]
-
 theorem orAll_testBit (L : ℕ) : ∀ n j, (orAll L n).testBit j = true ↔ ∃ k < n, lv L k = j
   | 0, j => by
     change (0 : ℕ).testBit j = true ↔ _
@@ -261,7 +249,7 @@ theorem orAll_testBit (L : ℕ) : ∀ n j, (orAll L n).testBit j = true ↔ ∃ 
 
 theorem orAll_injOn {L n : ℕ} (h : CFSG.KJ4.popcount (orAll L n) 4096 = n) :
     Set.InjOn (lv L) (range n : Set ℕ) := by
-  rw [popcount_4096, sum_bits_eq] at h
+  rw [popcount_4096, sum_bits] at h
   have himg : (range 4096).filter (fun j => (orAll L n).testBit j = true) = (range n).image (lv L) := by
     ext j
     simp only [mem_filter, mem_range, mem_image, orAll_testBit]
@@ -351,7 +339,7 @@ theorem tree_orbit (P : PackedModel M α) (K : Subgroup Mˣ) {L PG G ng n : ℕ}
   | _ k ih =>
   intro hk
   have hk' := recAllR _ _ h k hk
-  simp only [orB_iff, andB_iff, Nat.beq_eq, Nat.blt_eq, strictN_eq] at hk'
+  simp only [orB_iff, andB_iff, Nat.beq_eq, Nat.blt_eq, KS.Ord.strictN_eqO] at hk'
   rcases hk' with h0 | ⟨hpar, hgen, -, hv⟩
   · subst h0
     exact ⟨1, K.one_mem, (P.uA.act_one _).symm⟩
@@ -388,7 +376,7 @@ theorem chLevel_inv [Finite Mˣ] (P : PackedModel M α) {H : Subgroup Mˣ} {ET :
     ChainInv P H (chLevel ET ne R st) := by
   obtain ⟨p, nb, bs, hp, hnb, hbs, rfl, hcard⟩ := h
   unfold chLevel
-  simp only [strictN_eq]
+  simp only [KS.Ord.strictN_eqO]
   rw [stMk_prod hp hnb, stMk_nb hp hnb, stMk_B hp hnb]
   refine boolRec_cases (Q := ChainInv P H) (chainInv_zero P H) ?_
   intro hc
@@ -478,7 +466,7 @@ theorem listRec_strict (F : ℕ → ℕ → ℕ) (Q : ℕ → Prop) (hF : ∀ R 
   | R :: l, st, h => by
     change Q (strictN (F R st) (List.rec (motive := fun _ => ℕ → ℕ) (fun st => st)
       (fun R _ ih st => strictN (F R st) ih) l))
-    rw [strictN_eq]
+    rw [KS.Ord.strictN_eqO]
     exact listRec_strict F Q hF l _ (hF R st h)
 
 theorem chainRun_etOK {FT ET : ℕ → ℕ} {LET W0 TR Dc GM ne : ℕ} {lvls : List ℕ}
@@ -523,3 +511,34 @@ theorem chainRun_le [Finite Mˣ] (P : PackedModel M α) {S : Set Mˣ} {FT ET : �
 end CFSG.Certificates.J4Chain
 
 end
+
+namespace CFSG.KJ4.KRoute
+open CFSG.KJ4
+open CFSG.KJ4.S
+set_option exponentiation.threshold 400
+
+public theorem strictT_eq {α : Type} (y : ℕ) (k : ℕ → α) : strictT y k = k y := by
+  cases y <;> rfl
+
+end CFSG.KJ4.KRoute
+
+namespace CFSG.KJ4.KRoute
+open CFSG.KJ4
+open CFSG.KJ4.S
+set_option exponentiation.threshold 400
+
+public theorem chkOmF_eq (TH O H h : ℕ) : chkOmF TH O H h = chkOm TH O H h := by
+  cases O <;> cases H <;> rfl
+
+end CFSG.KJ4.KRoute
+
+namespace CFSG.KJ4.KRoute
+open CFSG.KJ4
+open CFSG.KJ4.S
+set_option exponentiation.threshold 400
+
+public theorem oBase_eq (O : ℕ) : oBase O = O % 2 ^ 340 := by
+  change O &&& (1 <<< 340 - 1) = _
+  rw [Nat.one_shiftLeft, Nat.and_two_pow_sub_one_eq_mod]
+
+end CFSG.KJ4.KRoute

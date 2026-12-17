@@ -10,6 +10,7 @@ import CFSG.Adapters.LieModelSimple
 import CFSG.Adapters.StatedClassicalSmallOrders
 import CFSG.GH74.Generic.Context
 import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent.Radical
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.PerfectResiduals
 
 public section
 
@@ -19,25 +20,6 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem n924x_isPerfect_iSup {ι : Sort*} (A : ι → Subgroup G)
-    (hA : ∀ i, Group.IsPerfect (A i)) : Group.IsPerfect (⨆ i, A i : Subgroup G) := by
-  rw [Subgroup.isPerfect_iff]
-  refine le_antisymm ?_ ?_
-  · rw [Subgroup.commutator_le]
-    intro g₁ hg₁ g₂ hg₂
-    have h : ⁅g₁, g₂⁆ ∈ (⨆ i, A i : Subgroup G) := by
-      rw [commutatorElement_def]
-      exact (⨆ i, A i).mul_mem
-        ((⨆ i, A i).mul_mem ((⨆ i, A i).mul_mem hg₁ hg₂) ((⨆ i, A i).inv_mem hg₁))
-        ((⨆ i, A i).inv_mem hg₂)
-    exact h
-  · rw [iSup_le_iff]
-    intro i
-    have h : ⁅A i, A i⁆ ≤ ⁅(⨆ i, A i : Subgroup G), (⨆ i, A i : Subgroup G)⁆ :=
-      Subgroup.commutator_mono (le_iSup A i) (le_iSup A i)
-    rwa [Subgroup.isPerfect_iff.mp (hA i)] at h
 
 theorem normal_subgroupOf_inf_of_pRank_le_one (D : Data G) {L P X H : Subgroup G} {n : ℕ}
     (hL : L ∈ calC D.M) (hLN : D.M ≤ normalizer (L : Set G)) (hn : 1 < n)
@@ -59,7 +41,7 @@ theorem normal_subgroupOf_inf_of_pRank_le_one (D : Data G) {L P X H : Subgroup G
     CFSG.Blueprint.LieModel.isSimpleGroup_of_mem_classicalTags (by decide) hL2
   have h3dvd : 3 ∣ Nat.card (Bar2 X) :=
     CFSG.Open.StatedAPI.three_dvd_card_of_statedClassicalModel_psl_two_two
-      (CFSG.GH74.Generic.stated_of_lieModel_PSL hL2)
+      (GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSL hL2)
   have hOpp : Opp 3 X = X :=
     s16c6_opp3_eq_self (Subgroup.isPerfect_iff.mp hXperf) hsimple h3dvd
   set J : Subgroup G := F09.L9 X K with hJ
@@ -67,7 +49,7 @@ theorem normal_subgroupOf_inf_of_pRank_le_one (D : Data G) {L P X H : Subgroup G
     simp only [hJ, F09.L9, hOpp]
   have hJperf : Group.IsPerfect ↥J := by
     rw [hJeq]
-    exact n924x_isPerfect_iSup _
+    exact RankThree.PartTwo.Sec14.Res9Fix.isPerfect_iSup _
       fun w => hXperf.map (MulAut.conj (w : G)).toMonoidHom
   have hXJ : X ≤ J := by
     rw [hJeq]
@@ -86,7 +68,7 @@ theorem normal_subgroupOf_inf_of_pRank_le_one (D : Data G) {L P X H : Subgroup G
   have hJP : J ≤ P := le_parabolic_of_pRank_le_one hn hU hP hX hL2 hXJ hJL h3J
   have hJX : J ≤ X := by
     rw [hX]
-    exact CFSG.SignalizerFunctorTheorem.Nonsolvable.le_perfectResidual_map_of_isPerfect
+    exact RankThree.Classical2.le_map_perfectResidual
       hJperf hJP
   refine (Subgroup.normal_subgroupOf_iff_le_normalizer hXK).mpr ?_
   rw [Subgroup.le_normalizer_iff]

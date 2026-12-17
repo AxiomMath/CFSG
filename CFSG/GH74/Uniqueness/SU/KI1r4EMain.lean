@@ -4,6 +4,7 @@ public import CFSG.GH74.Uniqueness.SU.KI1r4EFix
 public import CFSG.GH74.Uniqueness.SU.KI1r4TG2a
 public import CFSG.GH74.Uniqueness.SU.KI1r4EMov
 public import CFSG.GH74.Uniqueness.SU.KI1r4ESimple
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.CoprimeQuotientRank
 
 public section
 
@@ -20,7 +21,7 @@ theorem lemma85_main
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   by_contra hne
-  have hEn : (layer H).Normal := layer_normal H
+  have hEn : (layer H).Normal := LocalAnalysis.RankFourTheoremC.PEmpty.L6KD.layer_normal_of_group H
   have hlayer : layer H ≠ ⊥ := by
     intro hl
     apply hne
@@ -52,7 +53,7 @@ theorem lemma85_main
   have hEz : ∀ z ∈ layer H, (∀ g ∈ layer H, z * g = g * z) → z ∈ (T : Subgroup H) := by
     intro z hz hzc
     have hzF : z ∈ fittingSubgroup H := by
-      apply CFSG.ComponentClassification.UnbalancedLayer.center_layer_le_fittingSubgroup
+      apply WholeGroup.center_layer_le_fittingSubgroup
       exact ⟨⟨z, hz⟩, Subgroup.mem_center_iff.mpr fun g => Subtype.ext (hzc g g.2).symm, rfl⟩
     have hzQ : z ∈ pCore 2 H := hFQ ▸ hzF
     exact (hQ2.le_sylow_of_normal T) hzQ
@@ -95,7 +96,7 @@ theorem lemma85_main
     obtain ⟨K₀, hK₀⟩ := hcomp
     obtain ⟨z, hzK, hzc, hz1⟩ := hK1 K₀ hK₀
     have hzE : ∀ g ∈ layer H, z * g = g * z := center_of_component_central hK₀ hzK hzc
-    have hzL : z ∈ layer H := component_le_layer hK₀ hzK
+    have hzL : z ∈ layer H := OddStandard.AltStdSec.le_layer_of_isComponent hK₀ hzK
     have hzT : z ∈ (T : Subgroup H) := hEz z hzL hzE
     obtain ⟨n, hn⟩ := T.isPGroup ⟨z, hzT⟩
     obtain ⟨j, hj⟩ := exists_pow_orderOf_eq_two hz1 ⟨n, congrArg Subtype.val hn⟩

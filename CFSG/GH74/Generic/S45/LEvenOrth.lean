@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.Generic.S45.LEvenClassical
 public import CFSG.LocalAnalysis.SteinbergBTEvenOrthogonalFixedNoSL2
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogOmegaInvolutionConjugacy
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -113,7 +114,7 @@ theorem orthogonal_false {S : Type} [Group S] (hSs : IsSimpleGroup S)
     (hSnab : ∃ a b : S, a * b ≠ b * a) {t : StatedLieTag} (ht : t = .POmegaPlus ∨ t = .POmegaMinus)
     {r f : ℕ} (hmodel : StatedClassicalModel S t r 2 f) {ya : MulAut S} {Lb : Subgroup S} {q : ℕ}
     (hQ : QData S ya Lb q) : False := by
-  have hZ : Subgroup.center S = ⊥ := center_eq_bot_of_simple_nonab hSs hSnab
+  have hZ : Subgroup.center S = ⊥ := center_eq_bot_of_simple' hSs hSnab
   have hconjE := (even_orthogonal_involutions_conjugate_into_semilinear_image S t ht r f hmodel).1
   rcases ht with rfl | rfl
   · obtain ⟨⟨-, hf, hr⟩, F, _, _, hF, ⟨θ₀⟩⟩ := id hmodel

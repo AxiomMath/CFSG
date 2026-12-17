@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedLayerOrbitLoc
 public import CFSG.Quasithin.Background.D2Z9
 public import CFSG.Walter.Bender1970.S2.Components
 public import CFSG.Adapters.GeneralizedFitting
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.GroupTheory.LocalCores.Layer
 
 public section
 
@@ -14,44 +16,6 @@ open scoped Pointwise
 namespace CFSG.EvenSporadicStandard.TwoHS.GH312
 
 variable {X : Type*} [Group X] [Finite X]
-
-omit [Finite X] in
-private theorem center_layer_le_fitting' :
-    (Subgroup.center ↥(CFSG.layer X)).map (CFSG.layer X).subtype ≤ CFSG.fittingSubgroup X := by
-  set Z := (Subgroup.center ↥(CFSG.layer X)).map (CFSG.layer X).subtype with hZ
-  have hchar : (CFSG.layer X).Characteristic := CFSG.LocalCores.layer_characteristic
-  have : (CFSG.layer X).Characteristic := hchar
-  have hn : (CFSG.layer X).Normal := inferInstance
-  have hZmem : ∀ g ∈ Z, g ∈ CFSG.layer X ∧ ∀ l ∈ CFSG.layer X, l * g = g * l := by
-    rintro _ ⟨c, hc, rfl⟩
-    refine ⟨c.2, fun l hl => ?_⟩
-    have := Subgroup.mem_center_iff.1 hc ⟨l, hl⟩
-    exact congrArg Subtype.val this
-  have hZn : Z.Normal := ⟨fun n hn' g => by
-    obtain ⟨hnL, hnc⟩ := hZmem n hn'
-    refine ⟨⟨g * n * g⁻¹, hn.conj_mem n hnL g⟩, ?_, rfl⟩
-    show _ ∈ Subgroup.center ↥(CFSG.layer X)
-    rw [Subgroup.mem_center_iff]
-    intro l
-    apply Subtype.ext
-    have hl' : g⁻¹ * (l : X) * g ∈ CFSG.layer X := by
-      simpa using hn.conj_mem (l : X) l.2 g⁻¹
-    have := hnc _ hl'
-    calc (l : X) * (g * n * g⁻¹) = g * ((g⁻¹ * (l : X) * g) * n) * g⁻¹ := by group
-      _ = g * (n * (g⁻¹ * (l : X) * g)) * g⁻¹ := by rw [this]
-      _ = g * n * g⁻¹ * (l : X) := by group⟩
-  have hcomm : IsMulCommutative ↥Z :=
-    ⟨⟨fun a b => Subtype.ext ((hZmem b b.2).2 a (hZmem a a.2).1)⟩⟩
-  have hnil : Group.IsNilpotent ↥Z := inferInstance
-  exact le_sSup ⟨hZn, hnil⟩
-
-private theorem center_component_eq_bot' (hF : CFSG.fittingSubgroup X = ⊥) {K : Subgroup X}
-    (hK : CFSG.IsComponent K) : Subgroup.center ↥K = ⊥ := by
-  have h1 := (CFSG.LocalCores.center_component_le_center_layer hK).trans
-    center_layer_le_fitting'
-  rw [hF, le_bot_iff, Subgroup.map_eq_bot_iff] at h1
-  rw [Subgroup.ker_subtype] at h1
-  exact le_bot_iff.1 h1
 
 private theorem component_isSimple' (hF : CFSG.fittingSubgroup X = ⊥) {K : Subgroup X}
     (hK : CFSG.IsComponent K) :
@@ -138,7 +102,7 @@ private theorem central_involution_mem_orbitJoin (hF : CFSG.fittingSubgroup X = 
       have hcl : ∀ N ∈ S, CFSG.conjugate N p⁻¹ ∈ S := by
         rintro N ⟨g, rfl⟩
         exact ⟨⟨(g : X) * p⁻¹, P.mul_mem g.2 (P.inv_mem hp)⟩,
-          (CFSG.ComponentClassification.UnbalancedLayer.conjugate_conjugate M (g : X) p⁻¹).symm⟩
+          (Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul M (g : X) p⁻¹).symm⟩
       have h2 := CFSG.ComponentClassification.UnbalancedLayer.conj_mem_sSup hcl ha'
       rw [hEdef]
       simpa using h2
@@ -147,7 +111,7 @@ private theorem central_involution_mem_orbitJoin (hF : CFSG.fittingSubgroup X = 
       have hcl : ∀ N ∈ S, CFSG.conjugate N p ∈ S := by
         rintro N ⟨g, rfl⟩
         exact ⟨⟨(g : X) * p, P.mul_mem g.2 hp⟩,
-          (CFSG.ComponentClassification.UnbalancedLayer.conjugate_conjugate M (g : X) p).symm⟩
+          (Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul M (g : X) p).symm⟩
       have h2 := CFSG.ComponentClassification.UnbalancedLayer.conj_mem_sSup hcl ha'
       have h3 : p⁻¹ * (p * a * p⁻¹) * p = a := by group
       rw [hEdef, ← h3]
@@ -159,7 +123,7 @@ private theorem central_involution_mem_orbitJoin (hF : CFSG.fittingSubgroup X = 
     have hmem := Set.mem_range_self
       (f := fun g : ↥(P : Subgroup X) => CFSG.conjugate M (g : X))
       (⟨1, P.one_mem⟩ : ↥(P : Subgroup X))
-    simpa [CFSG.ComponentClassification.UnbalancedLayer.conjugate_one] using hmem
+    simpa [ComponentClassification.LiteratureLocal.conjugate_one'] using hmem
   have hM4 : 4 ∣ Nat.card ↥M := by
     obtain ⟨hsimple, hna⟩ := component_isSimple' hF hM
     have : IsSimpleGroup ↥M := hsimple
@@ -281,7 +245,7 @@ theorem exists_mem_sylow_conjugate_eq_of_isComponent (hF : CFSG.fittingSubgroup 
         rw [horbK]
         refine ⟨⟨g * h⁻¹, P.mul_mem g.2 (P.inv_mem h.2)⟩, ?_⟩
         simp only [Subgroup.coe_inv]
-        rw [← CFSG.ComponentClassification.UnbalancedLayer.conjugate_conjugate, hg, ← hh,
+        rw [← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hg, ← hh,
           CFSG.ComponentClassification.UnbalancedLayer.conjugate_conjugate_inv]
       have hEL_le : sSup orbL ≤ Subgroup.centralizer (M : Set X) := by
         have h := CFSG.ComponentClassification.UnbalancedLayer.sSup_le_centralizer_sSup
@@ -323,7 +287,7 @@ theorem exists_mem_sylow_conjugate_eq_of_isComponent (hF : CFSG.fittingSubgroup 
     rw [CFSG.LocalCores.mem_map_center_iff]
     exact ⟨hz_layer, hz_center_layer⟩
   have hz_fitting : (zP : X) ∈ CFSG.fittingSubgroup X :=
-    center_layer_le_fitting' hz_center
+    WholeGroup.center_layer_le_fittingSubgroup hz_center
   rw [hF, Subgroup.mem_bot] at hz_fitting
   have hzP1 : zP = 1 := Subtype.ext hz_fitting
   rw [hzP1, orderOf_one] at hzP2
@@ -341,7 +305,7 @@ theorem ncard_setOf_isComponent_le_two (hF : CFSG.fittingSubgroup X = ⊥) (P : 
   by_contra hle
   push Not at hle
   have hne : 𝒞.Nonempty := by
-    rw [Set.nonempty_iff_ne_empty]
+    rw [← Set.ne_empty_iff_nonempty]
     intro hempty
     rw [hempty] at hle
     simp at hle
@@ -431,7 +395,7 @@ theorem nonempty_mulEquiv_prod_of_components_eq_pair (hF : CFSG.fittingSubgroup 
     rw [CFSG.Walter.componentLayerOf_top_eq_layer X, CFSG.layer.eq_sSup, hall, sSup_pair]
   rw [hE]
   obtain ⟨hcomm, hinf⟩ := components_commute_inf' hF hK hL hKL
-  exact CFSG.Quasithin.sup_mulEquiv_prod hcomm hinf
+  exact nonempty_mulEquiv_prod hcomm hinf
 
 theorem componentLayerOf_top_eq_of_components_eq_singleton
     (hF : CFSG.fittingSubgroup X = ⊥) {K : Subgroup X}

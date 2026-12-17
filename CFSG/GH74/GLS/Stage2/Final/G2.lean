@@ -25,7 +25,7 @@ theorem isTwoCentralG2Type_of_stage1Out (hmain : Stage2Main) {G : Type} [Group G
     cases h with
     | g2 _ t => exact t
   have hSsyl : CFSG.ABGLocalTools.IsSylowOf 2 S ⊤ := sylow_top_of_central hctx.central hctx.sylow
-  obtain ⟨P, hP⟩ := sylow_of_sylowTop hSsyl
+  obtain ⟨P, hP⟩ := LocalAnalysis.RankThreeUC.Section5.NotIsPrimePowTwoPowSubOne.exists_sylow_coe hSsyl
   obtain ⟨e⟩ := hS'
   have hC : HasSL2ProductOfIndexTwoCh6 (oPrimeResidual 2 ↥(Cen z)) (p ^ f) := by
     let eqv := toBarEquiv z hO

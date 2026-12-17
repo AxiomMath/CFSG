@@ -57,6 +57,13 @@ public import CFSG.RankThree.GF2n.Tim79CentL
 public import CFSG.RankThree.GF2n.Tim79Mod
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Gaschutz
 public import Certificates.Certificate9530
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
+import CFSG.Mathlib.LinearAlgebra.FiniteDimensional.Defs
+import CFSG.Mathlib.LinearAlgebra.FreeModule.PID
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.Rank
+import CFSG.Shared.LocalAnalysis.StandardType.GGClassicalBlockDict
+import CFSG.Shared.Mathlib.Data.Matrix.Mul_3
 
 public section
 
@@ -79,202 +86,16 @@ private abbrev ggOmW2_GramIso {ι K : Type} [Fintype ι] [DecidableEq ι] [Field
     (G : Matrix ι ι K) (s : GL ι K) : Prop :=
   Matrix.transpose ((s : Matrix ι ι K).map (RingHom.id K)) * G * (s : Matrix ι ι K) = G
 
-private lemma ggOmW2_eigDimOn_add {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
-    {b e e' : Matrix ι ι K} (he : IsIdempotentElem e) (he' : IsIdempotentElem e')
-    (hbe : b * e = e * b) (hbe' : b * e' = e' * b)
-    (horth : e * e' = 0) (horth' : e' * e = 0) (l : AlgebraicClosure K) :
-    eigDimOn b (e + e') l = eigDimOn b e l + eigDimOn b e' l := by
-  classical
-  let k := AlgebraicClosure K
-  let φ : K →+* k := algebraMap K k
-  let T : Module.End k (ι → k) := Matrix.toLin' (b.map φ)
-  let E : Submodule k (ι → k) := Module.End.eigenspace T l
-  let p : Module.End k (ι → k) := Matrix.toLin' (e.map φ)
-  let q : Module.End k (ι → k) := Matrix.toLin' (e'.map φ)
-  have hp : p * p = p := by
-    show Matrix.toLin' (e.map φ) * Matrix.toLin' (e.map φ) = Matrix.toLin' (e.map φ)
-    rw [Module.End.mul_eq_comp, ← Matrix.toLin'_mul, ← Matrix.map_mul, he.eq]
-  have hq : q * q = q := by
-    show Matrix.toLin' (e'.map φ) * Matrix.toLin' (e'.map φ) = Matrix.toLin' (e'.map φ)
-    rw [Module.End.mul_eq_comp, ← Matrix.toLin'_mul, ← Matrix.map_mul, he'.eq]
-  have hpq : p * q = 0 := by
-    show Matrix.toLin' (e.map φ) * Matrix.toLin' (e'.map φ) = 0
-    rw [Module.End.mul_eq_comp, ← Matrix.toLin'_mul, ← Matrix.map_mul, horth,
-      Matrix.map_zero φ (map_zero φ)]
-    simp
-  have hqp : q * p = 0 := by
-    show Matrix.toLin' (e'.map φ) * Matrix.toLin' (e.map φ) = 0
-    rw [Module.End.mul_eq_comp, ← Matrix.toLin'_mul, ← Matrix.map_mul, horth',
-      Matrix.map_zero φ (map_zero φ)]
-    simp
-  have hpT : p * T = T * p := by
-    show Matrix.toLin' (e.map φ) * Matrix.toLin' (b.map φ) =
-      Matrix.toLin' (b.map φ) * Matrix.toLin' (e.map φ)
-    rw [Module.End.mul_eq_comp, Module.End.mul_eq_comp, ← Matrix.toLin'_mul, ← Matrix.toLin'_mul,
-      ← Matrix.map_mul, ← Matrix.map_mul, hbe]
-  have hqT : q * T = T * q := by
-    show Matrix.toLin' (e'.map φ) * Matrix.toLin' (b.map φ) =
-      Matrix.toLin' (b.map φ) * Matrix.toLin' (e'.map φ)
-    rw [Module.End.mul_eq_comp, Module.End.mul_eq_comp, ← Matrix.toLin'_mul, ← Matrix.toLin'_mul,
-      ← Matrix.map_mul, ← Matrix.map_mul, hbe']
-  have hpmap : ∀ v ∈ E, p v ∈ E := by
-    intro v hv
-    rw [Module.End.mem_eigenspace_iff] at hv ⊢
-    calc T (p v) = (T * p) v := (mul_apply_eq_comp T p v).symm
-      _ = (p * T) v := by rw [hpT]
-      _ = p (T v) := mul_apply_eq_comp p T v
-      _ = p (l • v) := by rw [hv]
-      _ = l • p v := p.map_smul l v
-  have hqmap : ∀ v ∈ E, q v ∈ E := by
-    intro v hv
-    rw [Module.End.mem_eigenspace_iff] at hv ⊢
-    calc T (q v) = (T * q) v := (mul_apply_eq_comp T q v).symm
-      _ = (q * T) v := by rw [hqT]
-      _ = q (T v) := mul_apply_eq_comp q T v
-      _ = q (l • v) := by rw [hv]
-      _ = l • q v := q.map_smul l v
-  have hmain : E ⊓ LinearMap.range (p + q) =
-      (E ⊓ LinearMap.range p) ⊔ (E ⊓ LinearMap.range q) := by
-    apply le_antisymm
-    · intro v hv
-      obtain ⟨hvE, hvr⟩ := hv
-      obtain ⟨w, rfl⟩ := hvr
-      have hpw : p ((p + q) w) = p w := by
-        rw [← mul_apply_eq_comp, mul_add, hp, hpq, add_zero]
-      have hqw : q ((p + q) w) = q w := by
-        rw [← mul_apply_eq_comp, mul_add, hqp, hq, zero_add]
-      have hsplit : (p + q) w = p ((p + q) w) + q ((p + q) w) := by
-        rw [hpw, hqw, LinearMap.add_apply]
-      rw [hsplit]
-      refine Submodule.add_mem _ (Submodule.mem_sup_left ⟨hpmap _ hvE, ⟨(p + q) w, ?_⟩⟩)
-        (Submodule.mem_sup_right ⟨hqmap _ hvE, ⟨(p + q) w, ?_⟩⟩)
-      · rfl
-      · rfl
-    · have hrp : LinearMap.range p ≤ LinearMap.range (p + q) := by
-        rintro v ⟨w, rfl⟩
-        exact ⟨p w, by
-          rw [LinearMap.add_apply, ← mul_apply_eq_comp q p w, hqp, LinearMap.zero_apply,
-            add_zero, ← mul_apply_eq_comp p p w, hp]⟩
-      have hrq : LinearMap.range q ≤ LinearMap.range (p + q) := by
-        rintro v ⟨w, rfl⟩
-        exact ⟨q w, by
-          rw [LinearMap.add_apply, ← mul_apply_eq_comp p q w, hpq, LinearMap.zero_apply,
-            zero_add, ← mul_apply_eq_comp q q w, hq]⟩
-      exact sup_le (le_inf inf_le_left (inf_le_right.trans hrp))
-        (le_inf inf_le_left (inf_le_right.trans hrq))
-  have hdisj : Disjoint (E ⊓ LinearMap.range p) (E ⊓ LinearMap.range q) := by
-    rw [disjoint_iff_inf_le]
-    intro v hv
-    have hvp : v ∈ LinearMap.range p := hv.1.2
-    have hvq : v ∈ LinearMap.range q := hv.2.2
-    obtain ⟨x, hx⟩ := hvp
-    obtain ⟨y, hy⟩ := hvq
-    rw [Submodule.mem_bot, ← hx]
-    have h1 : q (p x) = p x := by
-      have hpx : p x = q y := by rw [hx, ← hy]
-      rw [hpx, ← mul_apply_eq_comp, hq]
-    have h2 : q (p x) = 0 := by
-      rw [← mul_apply_eq_comp, hqp, LinearMap.zero_apply]
-    rw [← h1, h2]
-  have hsup := Submodule.finrank_sup_add_finrank_inf_eq (E ⊓ LinearMap.range p)
-    (E ⊓ LinearMap.range q)
-  rw [hdisj.eq_bot, finrank_bot, add_zero] at hsup
-  have hmap : (e + e').map φ = e.map φ + e'.map φ := Matrix.map_add φ φ.map_add e e'
-  have hlin : Matrix.toLin' ((e + e').map φ) = p + q := by
-    rw [hmap]
-    exact map_add Matrix.toLin' _ _
-  unfold eigDimOn
-  rw [hlin, hmain]
-  exact hsup
-
-private lemma ggOmW2_finrank_range_add {k V : Type} [Field k] [AddCommGroup V] [Module k V]
-    [FiniteDimensional k V] (p q : Module.End k V) (hp : p * p = p) (hq : q * q = q)
-    (hpq : p * q = 0) (hqp : q * p = 0) :
-    Module.finrank k (LinearMap.range (p + q)) =
-      Module.finrank k (LinearMap.range p) + Module.finrank k (LinearMap.range q) := by
-  have hrange : LinearMap.range (p + q) = LinearMap.range p ⊔ LinearMap.range q := by
-    apply le_antisymm
-    · rintro v ⟨w, rfl⟩
-      rw [LinearMap.add_apply]
-      exact Submodule.add_mem _
-        (Submodule.mem_sup_left (show p w ∈ LinearMap.range p from ⟨w, rfl⟩))
-        (Submodule.mem_sup_right (show q w ∈ LinearMap.range q from ⟨w, rfl⟩))
-    · apply sup_le
-      · rintro v ⟨w, rfl⟩
-        refine ⟨p w, ?_⟩
-        rw [LinearMap.add_apply, ← mul_apply_eq_comp q p w, hqp, LinearMap.zero_apply,
-          add_zero, ← mul_apply_eq_comp p p w, hp]
-      · rintro v ⟨w, rfl⟩
-        refine ⟨q w, ?_⟩
-        rw [LinearMap.add_apply, ← mul_apply_eq_comp p q w, hpq, LinearMap.zero_apply,
-          zero_add, ← mul_apply_eq_comp q q w, hq]
-  have hbot : LinearMap.range p ⊓ LinearMap.range q = ⊥ := by
-    rw [eq_bot_iff]
-    intro v hv
-    rw [Submodule.mem_bot]
-    obtain ⟨x, hx⟩ := hv.1
-    obtain ⟨y, hy⟩ := hv.2
-    have h1 : q (p x) = p x := by
-      have hpx : p x = q y := by rw [hx, ← hy]
-      rw [hpx, ← mul_apply_eq_comp, hq]
-    have h2 : q (p x) = 0 := by
-      rw [← mul_apply_eq_comp, hqp, LinearMap.zero_apply]
-    rw [← hx, ← h1, h2]
-  rw [hrange]
-  have h := Submodule.finrank_sup_add_finrank_inf_eq (LinearMap.range p) (LinearMap.range q)
-  rw [hbot, finrank_bot, add_zero] at h
-  exact h
-
-private lemma ggOmW2_finrank_range_add_matrix {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
-    {e e' : Matrix ι ι K} (he : IsIdempotentElem e) (he' : IsIdempotentElem e')
-    (horth : e * e' = 0) (horth' : e' * e = 0) :
-    Module.finrank K (LinearMap.range (Matrix.toLin' (e + e'))) =
-      Module.finrank K (LinearMap.range (Matrix.toLin' e)) +
-        Module.finrank K (LinearMap.range (Matrix.toLin' e')) := by
-  have hp : Matrix.toLin' e * Matrix.toLin' e = Matrix.toLin' e := by
-    rw [Module.End.mul_eq_comp, ← Matrix.toLin'_mul, he.eq]
-  have hq : Matrix.toLin' e' * Matrix.toLin' e' = Matrix.toLin' e' := by
-    rw [Module.End.mul_eq_comp, ← Matrix.toLin'_mul, he'.eq]
-  have hpq : Matrix.toLin' e * Matrix.toLin' e' = 0 := by
-    rw [Module.End.mul_eq_comp, ← Matrix.toLin'_mul, horth]
-    exact map_zero Matrix.toLin'
-  have hqp : Matrix.toLin' e' * Matrix.toLin' e = 0 := by
-    rw [Module.End.mul_eq_comp, ← Matrix.toLin'_mul, horth']
-    exact map_zero Matrix.toLin'
-  have hsum : Matrix.toLin' (e + e') = Matrix.toLin' e + Matrix.toLin' e' := map_add _ _ _
-  rw [hsum]
-  exact ggOmW2_finrank_range_add _ _ hp hq hpq hqp
-
-private lemma ggOmW2_map_pow {ι K L : Type} [Fintype ι] [DecidableEq ι] [Semiring K]
-    [Semiring L] (φ : K →+* L) (M : Matrix ι ι K) (n : ℕ) :
-    (M ^ n).map φ = (M.map φ) ^ n := by
-  have h := map_pow (RingHom.mapMatrix φ) M n
-  simpa only [RingHom.mapMatrix_apply] using h
-
-private lemma ggOmW2_isSemisimple {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
-    (M : Matrix ι ι K) (n : ℕ) (hn : (n : AlgebraicClosure K) ≠ 0) (hM : M ^ n = 1) :
-    Module.End.IsSemisimple (Matrix.toLin' (M.map (algebraMap K (AlgebraicClosure K)))) := by
-  have hfpow : (Matrix.toLin' (M.map (algebraMap K (AlgebraicClosure K)))) ^ n = 1 := by
-    have h1 : (M ^ n).map (algebraMap K (AlgebraicClosure K)) = 1 := by
-      rw [hM]
-      exact map_one (RingHom.mapMatrix (algebraMap K (AlgebraicClosure K)))
-    rw [← Matrix.toLin'_pow, ← ggOmW2_map_pow, h1]
-    exact map_one (Matrix.toLinAlgEquiv' (R := AlgebraicClosure K) (n := ι))
-  refine Module.End.isSemisimple_of_squarefree_aeval_eq_zero
-    (p := (Polynomial.X : Polynomial (AlgebraicClosure K)) ^ n - 1) ?_ ?_
-  · exact (Polynomial.X_pow_sub_one_separable_iff.mpr hn).squarefree
-  · simp [Polynomial.aeval_X, hfpow]
-
 private lemma ggOmW2_eigDim_eq_rootMultiplicity {ι K : Type} [Fintype ι] [DecidableEq ι]
     [Field K] (M : Matrix ι ι K) (n : ℕ) (hn : (n : AlgebraicClosure K) ≠ 0)
     (hM : M ^ n = 1) (l : AlgebraicClosure K) :
     eigDim M l = ((M.charpoly).map (algebraMap K (AlgebraicClosure K))).rootMultiplicity l := by
   have hf : Module.End.IsSemisimple
       (Matrix.toLin' (M.map (algebraMap K (AlgebraicClosure K)))) :=
-    ggOmW2_isSemisimple M n hn hM
+    ggOmW3_isSemisimple M n hn hM
   have hchar : (Matrix.toLin' (M.map (algebraMap K (AlgebraicClosure K)))).charpoly =
       (M.charpoly).map (algebraMap K (AlgebraicClosure K)) := by
-    rw [Matrix.charpoly_toLin', Matrix.charpoly_map]
+    rw [Matrix.toLin'_apply', Matrix.charpoly_mulVecLin, Matrix.charpoly_map]
   unfold eigDim
   rw [← hchar, ← LinearMap.finrank_maxGenEigenspace_eq,
     Module.End.IsFinitelySemisimple.maxGenEigenspace_eq_eigenspace
@@ -291,82 +112,6 @@ private lemma ggOmW2_eigDim_ne_zero_iff_mem_roots {ι K : Type} [Fintype ι] [De
   exact ⟨fun h => (Polynomial.rootMultiplicity_pos hp).mp (Nat.pos_of_ne_zero h),
     fun h => (Polynomial.rootMultiplicity_pos hp).mpr h |>.ne'⟩
 
-private lemma ggOmW2_eigDimOn_le_eigDim {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
-    (b e : Matrix ι ι K) (l : AlgebraicClosure K) : eigDimOn b e l ≤ eigDim b l := by
-  unfold eigDimOn eigDim
-  exact Submodule.finrank_mono inf_le_left
-
-private lemma ggOmW2_matrix_pow_orderOf {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
-    (b : GL ι K) : (b : Matrix ι ι K) ^ orderOf b = 1 := by
-  rw [← Units.val_pow_eq_pow_val, pow_orderOf_eq_one, Units.val_one]
-
-private lemma ggOmW2_cast_orderOf_ne_zero {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
-    [CharP K 2] {b : GL ι K} (hodd : Odd (orderOf b)) :
-    (orderOf b : AlgebraicClosure K) ≠ 0 := by
-  have : CharP (AlgebraicClosure K) 2 :=
-    charP_of_injective_algebraMap (algebraMap K (AlgebraicClosure K)).injective 2
-  intro h0
-  have h2 : (2 : ℕ) ∣ orderOf b :=
-    (CharP.cast_eq_zero_iff (AlgebraicClosure K) 2 (orderOf b)).mp h0
-  exact (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr h2)
-
-private lemma ggOmW2_finrank_range_toLin'_ne_zero {K : Type} [Field K] {m : Type}
-    [Fintype m] [DecidableEq m] {e : Matrix m m K} (he : e ≠ 0) :
-    Module.finrank K (LinearMap.range (Matrix.toLin' e)) ≠ 0 := by
-  intro h0
-  have : Subsingleton ↥(LinearMap.range (Matrix.toLin' e)) := (Module.finrank_zero_iff).mp h0
-  have hbot : LinearMap.range (Matrix.toLin' e) = ⊥ := by
-    rw [Submodule.eq_bot_iff]
-    intro v hv
-    exact congrArg Subtype.val (Subsingleton.elim
-      (⟨v, hv⟩ : ↥(LinearMap.range (Matrix.toLin' e))) ⟨0, Submodule.zero_mem _⟩)
-  rw [LinearMap.range_eq_bot] at hbot
-  exact he (Matrix.toLin'.injective (hbot.trans (map_zero Matrix.toLin').symm))
-
-private lemma ggOmW2_rank_eq_finrank_range_toLin' {F : Type} [Field F] {m n : Type}
-    [Fintype m] [Fintype n] [DecidableEq n] (M : Matrix m n F) :
-    M.rank = Module.finrank F (LinearMap.range (Matrix.toLin' M)) := by
-  rw [Matrix.rank_eq_finrank_range_toLin M (Pi.basisFun F m) (Pi.basisFun F n),
-    Matrix.toLin_eq_toLin']
-
-private lemma ggOmW2_rank_fromBlocks_one_zero {F : Type} [Field F] {r s : ℕ} :
-    (Matrix.fromBlocks (1 : Matrix (Fin r) (Fin r) F) 0 0
-      (0 : Matrix (Fin s) (Fin s) F)).rank = r := by
-  classical
-  have h : (Matrix.fromBlocks (1 : Matrix (Fin r) (Fin r) F) 0 0
-      (0 : Matrix (Fin s) (Fin s) F)) =
-      diagonal (Sum.elim (fun _ : Fin r => (1 : F)) (fun _ : Fin s => (0 : F))) := by
-    rw [← Matrix.fromBlocks_diagonal, Matrix.diagonal_one, Matrix.diagonal_zero]
-  rw [h, Matrix.rank_diagonal, Fintype.card_subtype, Finset.card_filter, Fintype.sum_sum_type]
-  simp
-
-private lemma ggOmW2_rank_map_eq {F E : Type} [Field F] [Field E] {m : Type} [Fintype m]
-    [DecidableEq m] (f : F →+* E) (M : Matrix m m F) : (M.map f).rank = M.rank := by
-  classical
-  obtain ⟨V, U, e, hV, hU, h⟩ := Matrix.exists_rank_normal_form M
-  have hVf : IsUnit (V.map f).det := (isUnit_iff_isUnit_det _).mp (hV.map f.mapMatrix)
-  have hUf : IsUnit (U.map f).det := (isUnit_iff_isUnit_det _).mp (hU.map f.mapMatrix)
-  have hE : (M.map f).rank = ((V.map f) * (M.map f) * (U.map f)).rank := by
-    rw [Matrix.rank_mul_eq_left_of_isUnit_det _ _ hUf,
-      Matrix.rank_mul_eq_right_of_isUnit_det _ _ hVf]
-  have h1 : (V * M * U).map f = ((Matrix.fromBlocks
-      (1 : Matrix (Fin M.rank) (Fin M.rank) F) 0 0
-      (0 : Matrix (Fin (Fintype.card m - M.rank)) (Fin (Fintype.card m - M.rank)) F)).submatrix
-        e e).map f := by rw [h]
-  simp only [Matrix.map_mul, ← Matrix.submatrix_map, Matrix.fromBlocks_map,
-    Matrix.map_one _ (map_zero f) (map_one f), Matrix.map_zero _ (map_zero f)] at h1
-  rw [hE, h1, Matrix.rank_submatrix]
-  exact ggOmW2_rank_fromBlocks_one_zero
-
-private lemma ggOmW2_finrank_range_map {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
-    (e : Matrix ι ι K) :
-    Module.finrank (AlgebraicClosure K)
-        (LinearMap.range (Matrix.toLin' (e.map (algebraMap K (AlgebraicClosure K))))) =
-      Module.finrank K (LinearMap.range (Matrix.toLin' e)) := by
-  rw [← ggOmW2_rank_eq_finrank_range_toLin' (e.map (algebraMap K (AlgebraicClosure K))),
-    ← ggOmW2_rank_eq_finrank_range_toLin' e]
-  exact ggOmW2_rank_map_eq (algebraMap K (AlgebraicClosure K)) e
-
 private noncomputable def ggOmW2_R {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
     (b : Matrix ι ι K) : Finset (AlgebraicClosure K) :=
   haveI := Classical.decEq (AlgebraicClosure K)
@@ -379,51 +124,6 @@ private lemma ggOmW2_blockExp_true_eq {ι K : Type} [Fintype ι] [DecidableEq ι
   classical
   simp only [blockExp, ggOmW2_R]
   simp
-
-private lemma ggOmW2_eigDimOn_eq_zero_of_b_mul_eq {ι K : Type} [Fintype ι] [DecidableEq ι]
-    [Field K] [Finite K] [CharP K 2] {b : GL ι K} (hodd : Odd (orderOf b))
-    {e : Matrix ι ι K}
-    (he : IsPrimIdemIn (Algebra.adjoin K (Units.val '' ({b} : Set (GL ι K)))) e)
-    (h1 : (b : Matrix ι ι K) * e = e) {l : AlgebraicClosure K} (hl : l ≠ 1) :
-    eigDimOn (b : Matrix ι ι K) e l = 0 := by
-  classical
-  have hd := (eigDimOn_one_of_isPrimIdemIn (K := K) hodd he).1 h1
-  have hd' : Module.finrank (AlgebraicClosure K)
-        ↥(Module.End.eigenspace
-          (Matrix.toLin' ((b : Matrix ι ι K).map (algebraMap K (AlgebraicClosure K)))) 1 ⊓
-          LinearMap.range (Matrix.toLin' (e.map (algebraMap K (AlgebraicClosure K))))) =
-      Module.finrank (AlgebraicClosure K)
-        ↥(LinearMap.range (Matrix.toLin' (e.map (algebraMap K (AlgebraicClosure K))))) := by
-    unfold eigDimOn at hd
-    rw [hd, ggOmW2_finrank_range_map e]
-  have hrange : LinearMap.range (Matrix.toLin' (e.map (algebraMap K (AlgebraicClosure K)))) ≤
-      Module.End.eigenspace
-        (Matrix.toLin' ((b : Matrix ι ι K).map (algebraMap K (AlgebraicClosure K)))) 1 := by
-    have heq : Module.End.eigenspace
-          (Matrix.toLin' ((b : Matrix ι ι K).map (algebraMap K (AlgebraicClosure K)))) 1 ⊓
-          LinearMap.range (Matrix.toLin' (e.map (algebraMap K (AlgebraicClosure K)))) =
-        LinearMap.range (Matrix.toLin' (e.map (algebraMap K (AlgebraicClosure K)))) :=
-      Submodule.eq_of_le_of_finrank_eq inf_le_right hd'
-    exact heq ▸ inf_le_left
-  unfold eigDimOn
-  have hbot : Module.End.eigenspace
-        (Matrix.toLin' ((b : Matrix ι ι K).map (algebraMap K (AlgebraicClosure K)))) l ⊓
-        LinearMap.range (Matrix.toLin' (e.map (algebraMap K (AlgebraicClosure K)))) = ⊥ := by
-    rw [Submodule.eq_bot_iff]
-    intro v hv
-    obtain ⟨hvE, hvR⟩ := hv
-    have hv1 : v ∈ Module.End.eigenspace
-        (Matrix.toLin' ((b : Matrix ι ι K).map (algebraMap K (AlgebraicClosure K)))) 1 :=
-      hrange hvR
-    rw [Module.End.mem_eigenspace_iff] at hv1
-    have hvE' : Matrix.toLin' ((b : Matrix ι ι K).map (algebraMap K (AlgebraicClosure K))) v =
-        l • v := Module.End.mem_eigenspace_iff.mp hvE
-    have h0 : (l - 1) • v = 0 := by
-      rw [sub_smul, one_smul, ← hvE', hv1, one_smul, sub_self]
-    rcases smul_eq_zero.mp h0 with h | h
-    · exact absurd (sub_eq_zero.mp h) hl
-    · exact h
-  rw [hbot, finrank_bot]
 
 private lemma ggOmW2_G_isUnit {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
     (Φ : QuadraticForm K (ι → K))
@@ -462,7 +162,7 @@ private lemma ggOmW2_gram {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
     (Φ : QuadraticForm K (ι → K)) {b : GL ι K} (hb : b ∈ StatedOmega ⇑Φ) :
     ggOmW2_GramIso (ggOmW2_G Φ) b := by
   have hg : ∀ v : ι → K, Φ ((b : Matrix ι ι K) *ᵥ v) = Φ v :=
-    fun v => CFSG.RankThree.GF2n.Smith81.Smith23E1.KFLin.isometry_of_mem_statedOmega hb v
+    fun v => LieType.Steinberg.preserves_of_mem_statedOmega hb v
   have h := CFSG.RankThree.GF2n.Smith81.Smith23E1.KFLin.gram_invariant (Q := Φ) hg
   simpa [ggOmW2_GramIso, ggOmW2_G,
     CFSG.RankThree.GF2n.Smith81.Smith23E1.KFLin.polarGram_eq_toMatrix₂',
@@ -505,10 +205,6 @@ private lemma ggOmW2_formAdj_idem {ι K : Type} [Fintype ι] [DecidableEq ι] [F
   rw [he] at h
   exact h.symm
 
-private lemma ggOmW2_formAdj_zero {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
-    (G : Matrix ι ι K) : formAdj (RingHom.id K) G 0 = 0 := by
-  simp [formAdj]
-
 private lemma ggOmW2_formAdj_invol {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
     {G : Matrix ι ι K} (hG : IsUnit G.det)
     (hgsym : Matrix.transpose (G.map (RingHom.id K)) = G) (a : Matrix ι ι K) :
@@ -525,7 +221,7 @@ private lemma ggOmW2_formAdj_prim {ι K : Type} [Fintype ι] [DecidableEq ι] [F
   have hne : formAdj (RingHom.id K) G e ≠ 0 := by
     intro h0
     have h := congrArg (formAdj (RingHom.id K) G) h0
-    rw [ggOmW2_formAdj_invol hG hgsym e, ggOmW2_formAdj_zero] at h
+    rw [ggOmW2_formAdj_invol hG hgsym e, TableC.gbd_formAdj_zero] at h
     exact he.2.2.1 h
   refine ⟨hmem, hidem, hne, ?_⟩
   intro f hfA hfid hfe
@@ -542,7 +238,7 @@ private lemma ggOmW2_formAdj_prim {ι K : Type} [Fintype ι] [DecidableEq ι] [F
   rcases he.2.2.2 (formAdj (RingHom.id K) G f) hfmem hfidem hkey with h0 | hee
   · left
     have h := congrArg (formAdj (RingHom.id K) G) h0
-    rw [ggOmW2_formAdj_invol hG hgsym f, ggOmW2_formAdj_zero] at h
+    rw [ggOmW2_formAdj_invol hG hgsym f, TableC.gbd_formAdj_zero] at h
     exact h
   · right
     have h := congrArg (formAdj (RingHom.id K) G) hee
@@ -894,10 +590,10 @@ private lemma ggOmW2_unique_one_block {ι K : Type} [Fintype ι] [DecidableEq ι
   have horth : e * e' = 0 := ggOmW2_prim_orthogonal b he he' hee'
   have hpos : eigDimOn (b : Matrix ι ι K) e 1 ≠ 0 := by
     rw [(eigDimOn_one_of_isPrimIdemIn (K := K) hodd he).1 he1]
-    exact ggOmW2_finrank_range_toLin'_ne_zero he.2.2.1
+    exact ggJSt1_finrank_range_toLin'_ne_zero he.2.2.1
   have hpos' : eigDimOn (b : Matrix ι ι K) e' 1 ≠ 0 := by
     rw [(eigDimOn_one_of_isPrimIdemIn (K := K) hodd he').1 he1']
-    exact ggOmW2_finrank_range_toLin'_ne_zero he'.2.2.1
+    exact ggJSt1_finrank_range_toLin'_ne_zero he'.2.2.1
   rcases eigDimOn_eq_zero_or_of_mul_eq_zero he he' horth 1 with h0 | h0
   · exact hpos h0
   · exact hpos' h0
@@ -983,7 +679,7 @@ private lemma ggOmW2_block_data {ι K : Type} [Fintype ι] [DecidableEq ι] [Fie
     have hm0 : m = 0 := Nat.eq_zero_of_not_pos h
     have h2 : Module.finrank K (LinearMap.range (Matrix.toLin' e)) = 0 := by
       rw [← hRm, hm0, mul_zero]
-    exact ggOmW2_finrank_range_toLin'_ne_zero he.2.2.1 h2
+    exact ggJSt1_finrank_range_toLin'_ne_zero he.2.2.1 h2
   have hcombine : ∀ (e₀ : Matrix ι ι K)
       (S : Finset (AlgebraicClosure K)) (t : ℕ),
       (∀ l ∈ S, eigDimOn (b : Matrix ι ι K) e₀ l = t) →
@@ -1094,72 +790,16 @@ private lemma ggOmW2_one_block_prim {ι K : Type} [Fintype ι] [DecidableEq ι] 
       (ggOmW2_b_mul_formAdj_iff hG hgram he.1).2 hbe
     have hpos : eigDimOn (b : Matrix ι ι K) e 1 ≠ 0 := by
       rw [(eigDimOn_one_of_isPrimIdemIn (K := K) hodd he).1 hbe]
-      exact ggOmW2_finrank_range_toLin'_ne_zero he.2.2.1
+      exact ggJSt1_finrank_range_toLin'_ne_zero he.2.2.1
     have hpos' : eigDimOn (b : Matrix ι ι K)
         (formAdj (RingHom.id K) G e) 1 ≠ 0 := by
       rw [(eigDimOn_one_of_isPrimIdemIn (K := K) hodd heAdj).1 hbeAdj]
-      exact ggOmW2_finrank_range_toLin'_ne_zero heAdj.2.2.1
+      exact ggJSt1_finrank_range_toLin'_ne_zero heAdj.2.2.1
     have horth : e * formAdj (RingHom.id K) G e = 0 :=
       ggOmW2_prim_orthogonal b he heAdj (Ne.symm hneadj)
     rcases eigDimOn_eq_zero_or_of_mul_eq_zero he heAdj horth 1 with h0 | h0
     · exact hpos h0
     · exact hpos' h0
-
-private theorem ggOmW2_factorization_two_card_GL {E : Type} [Field E] [Fintype E] {m g : ℕ}
-    (hE : Fintype.card E = 2 ^ g) :
-    (Nat.card (GL (Fin m) E)).factorization 2 = g * (m * (m - 1) / 2) := by
-  have hg : 1 ≤ g := by
-    have h2 : 1 < Fintype.card E := Fintype.one_lt_card
-    rw [hE] at h2
-    by_contra hg0
-    have : g = 0 := by omega
-    rw [this] at h2
-    simp at h2
-  exact CFSG.LocalAnalysis.EvenBN.U5.CaseBParts.l3ao_v2_card_GL (F := E) (e := g)
-    (by rw [Nat.card_eq_fintype_card, hE]) hg m
-
-private lemma ggOmW2b_factorization_two_of_eq {N a u : ℕ} (hN : N = 2 ^ a * u) (hu : Odd u) :
-    N.factorization 2 = a := by
-  subst hN
-  have hu0 : u ≠ 0 := fun h => by
-    rw [h] at hu
-    exact (by decide : ¬ Odd 0) hu
-  rw [Nat.factorization_mul (pow_ne_zero _ two_ne_zero) hu0, Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd hu.not_two_dvd_nat, add_zero]
-
-private lemma ggOmW2b_finite_linearEquiv {K W : Type} [Field K] [Finite K] [AddCommGroup W]
-    [Module K W] [FiniteDimensional K W] : Finite (W ≃ₗ[K] W) := by
-  have : Finite W := Module.finite_of_finite K
-  exact Finite.of_injective (fun e : W ≃ₗ[K] W => (e : W → W))
-    fun _ _ h => LinearEquiv.ext (congrFun h)
-
-private lemma ggOmW2b_odd_orderOf_of_dicksonHom_eq_one {K W : Type} [Field K] [Finite K]
-    [CharP K 2] [AddCommGroup W] [Module K W] [FiniteDimensional K W] (R : QuadraticForm K W)
-    (hR : (QuadraticMap.polarBilin R).Nondegenerate) (hle : Module.finrank K W ≤ 2)
-    {g : ↥(TauCeti.QuadraticMap.orthogonalGroup R)}
-    (hδ : CFSG.RankThree.OrthogonalInvolutions.dicksonHom R hR g = 1) :
-    Odd (orderOf g) := by
-  by_contra h
-  have heven : Even (orderOf g) := Nat.not_odd_iff_even.mp h
-  obtain ⟨k, hk⟩ := heven
-  have hk2 : orderOf g = 2 * k := by omega
-  have : Finite (W ≃ₗ[K] W) := ggOmW2b_finite_linearEquiv
-  have : Finite ↥(TauCeti.QuadraticMap.orthogonalGroup R) :=
-    Finite.of_injective (fun x => (x : W ≃ₗ[K] W)) fun _ _ h => Subtype.ext h
-  have hpos : 0 < orderOf g := orderOf_pos_iff.mpr (isOfFinOrder_of_finite g)
-  have hkne : k ≠ 0 := by omega
-  have hlt : k < orderOf g := by omega
-  have hgn : g ^ k ≠ 1 := pow_ne_one_of_lt_orderOf hkne hlt
-  have hδk : CFSG.RankThree.OrthogonalInvolutions.dicksonHom R hR (g ^ k) = 1 := by
-    rw [map_pow, hδ, one_pow]
-  have hg2 : (g ^ k) ^ 2 = 1 := by
-    rw [← pow_mul, show k * 2 = 2 * k by omega, ← hk2]
-    exact pow_orderOf_eq_one g
-  have h1 : g ^ k = 1 :=
-    CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs256q.twoElt_eq_one_of_dickson_of_finrank_le_two
-      hR hle hδk 1 (by simpa using hg2)
-  exact hgn h1
 
 private theorem ggOmW2_factorization_two_card_statedOmega {ι K : Type} [Fintype ι] [DecidableEq ι]
     [Field K] [Fintype K] [CharP K 2] {f n : ℕ} (hf : Fintype.card K = 2 ^ f)
@@ -1203,7 +843,7 @@ private theorem ggOmW2_factorization_two_card_statedOmega {ι K : Type} [Fintype
         have hδ : CFSG.RankThree.OrthogonalInvolutions.dicksonHom Q hQ
             ⟨(g : (ι → K) ≃ₗ[K] (ι → K)), hgO⟩ = 1 := MonoidHom.mem_ker.mpr hgoker
         have hle : Module.finrank K (ι → K) ≤ 2 := by rw [hfin]; omega
-        have hoddO := ggOmW2b_odd_orderOf_of_dicksonHom_eq_one Q hQ hle hδ
+        have hoddO := ggJSo2_odd_orderOf_of_dicksonHom_eq_one Q hQ hle hδ
         have hord : orderOf (⟨(g : (ι → K) ≃ₗ[K] (ι → K)), hgO⟩ :
             ↥(TauCeti.QuadraticMap.orthogonalGroup Q)) = orderOf g := by
           rw [← Subgroup.orderOf_coe (⟨(g : (ι → K) ≃ₗ[K] (ι → K)), hgO⟩ :
@@ -1231,7 +871,7 @@ private theorem ggOmW2_factorization_two_card_statedOmega {ι K : Type} [Fintype
             rw [hfin] at h4dim
             omega
           exact hne ⟨by rw [← Nat.card_eq_fintype_card]; exact hq2, hn2', hS⟩
-        · have h2 := FiniteField.cast_card_eq_zero K
+        · have h2 := Nat.cast_card_eq_zero K
           rw [Fintype.card_eq_nat_card, hq3] at h2
           have h3' : ((3 : ℕ) : K) = 1 := by
             have : ((2 : ℕ) : K) = 0 := CharP.cast_eq_zero K 2
@@ -1252,12 +892,12 @@ private theorem ggOmW2_factorization_two_card_statedOmega {ι K : Type} [Fintype
         (CFSG.Timmesfeld.Orders.profile_ordD (n := n) (f := f) hn1 hf1).two
       have hcard := CFSG.StandardType.card_orthDerived_eq_ordD Q hQ hdim' hΩ hplus
       rw [hcard, hnm, hK]
-      exact ggOmW2b_factorization_two_of_eq hrd hr
+      exact RankThree.GF2n.Smith81.factorization_two_eq_of_odd hrd hr
     · obtain ⟨r, hr, hrd⟩ :=
         (CFSG.Timmesfeld.Orders.profile_ordTwistedD (n := n) (f := f) hn1 hf1).two
       have hcard := CFSG.StandardType.card_orthDerived_eq_ordTwistedD Q hQ hdim' hΩ hplus
       rw [hcard, hnm, hK]
-      exact ggOmW2b_factorization_two_of_eq hrd hr
+      exact RankThree.GF2n.Smith81.factorization_two_eq_of_odd hrd hr
 
 private lemma ggOmW2_selfDual_blockDegree_even {ι K : Type} [Fintype ι] [DecidableEq ι]
     [Field K] [Fintype K] [CharP K 2] {G : Matrix ι ι K} {b : GL ι K}
@@ -1394,7 +1034,7 @@ private theorem ggOmW2_blockExp_eq_true {ι K : Type} [Fintype ι] [DecidableEq 
       obtain ⟨hl1, hlroot⟩ := hl
       have hd : eigDim (b : Matrix ι ι K) l ≠ 0 :=
         (ggOmW2_eigDim_ne_zero_iff_mem_roots (b : Matrix ι ι K)
-          (ggOmW2_cast_orderOf_ne_zero hodd) (ggOmW2_matrix_pow_orderOf b)).mpr hlroot
+          (ggJSt1_cast_orderOf_ne_zero hodd) (ggJSt1_matrix_pow_orderOf b)).mpr hlroot
       have hPcomm : ∀ ε ∈ P, IsIdempotentElem ε ∧
           Commute (b : Matrix ι ι K) ε := by
         intro ε hε
@@ -1424,7 +1064,7 @@ private theorem ggOmW2_blockExp_eq_true {ι K : Type} [Fintype ι] [DecidableEq 
           (Nat.zero_le _))
       rw [ggOmW2_R, Finset.mem_erase, Multiset.mem_toFinset]
       refine ⟨?_, (ggOmW2_eigDim_ne_zero_iff_mem_roots (b : Matrix ι ι K)
-        (ggOmW2_cast_orderOf_ne_zero hodd) (ggOmW2_matrix_pow_orderOf b)).mp hd⟩
+        (ggJSt1_cast_orderOf_ne_zero hodd) (ggJSt1_matrix_pow_orderOf b)).mp hd⟩
       intro hl1
       exact hOf_one ε hεP hbne (hl1 ▸ hlR)
   have hpiece : ∀ ε (hε : ε ∈ P) (h1 : (b : Matrix ι ι K) * ε ≠ ε)
@@ -1728,7 +1368,7 @@ private theorem ggOmW2f_mOf_eq_one {ι K : Type} [Fintype ι] [DecidableEq ι] [
     have h0c : (ROf ε).card = 0 := by rw [hOf_even ε hε h1, hc, mul_zero]
     have hm := hOf_mul ε hε h1
     rw [h0c, zero_mul] at hm
-    exact ggOmW2_finrank_range_toLin'_ne_zero (hPprim ε hε).2.2.1 hm.symm
+    exact ggJSt1_finrank_range_toLin'_ne_zero (hPprim ε hε).2.2.1 hm.symm
   have hmul0 : mOf ε * (mOf ε - 1) / 2 = 0 := by
     rcases Nat.mul_eq_zero.mp hterm with h | h
     · exact absurd h hhalf
@@ -1863,7 +1503,7 @@ private theorem ggOmW2_blocks_abelian {ι K : Type} [Fintype ι] [DecidableEq ι
         intro hc
         have hm := hRm
         rw [hc, zero_mul] at hm
-        exact ggOmW2_finrank_range_toLin'_ne_zero (hPprim ε hε).2.2.1 hm.symm
+        exact ggJSt1_finrank_range_toLin'_ne_zero (hPprim ε hε).2.2.1 hm.symm
       obtain ⟨l, hl⟩ := Finset.card_pos.mp (Nat.pos_of_ne_zero hcard_ne)
       have h1l : eigDimOn (b : Matrix ι ι K) ε l = m := by rw [hOfR l, ite_eq_left hl]
       have h2l : eigDimOn (b : Matrix ι ι K) ε l = mOf ε := by
@@ -2018,7 +1658,7 @@ theorem two_part_centralizer_Omega {ι K : Type} [Fintype ι] [DecidableEq ι] [
         have : Nonempty ↥(glBlockCentralizer (StatedOmega ⇑Φ).subtype {b} ε) :=
           ⟨⟨1, (glBlockCentralizer (StatedOmega ⇑Φ).subtype {b} ε).one_mem⟩⟩
         exact Nat.card_pos.ne')]
-      simp only [_root_.Finsupp.coe_finsetSum, Finset.sum_apply]
+      simp only [FunLike.coe_sum, Finset.sum_apply]
     have hsum : ∑ ε ∈ P, (if (b : Matrix ι ι K) * ε = ε then
             (Module.finrank K (LinearMap.range (Matrix.toLin' ε)) / 2) *
               (Module.finrank K (LinearMap.range (Matrix.toLin' ε)) / 2 - 1)

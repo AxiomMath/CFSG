@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer1.Thm1P33d
 public import CFSG.GH74.GLS.C3.Layer1.Thm1G35Model
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -12,18 +13,6 @@ namespace CFSG.GH74.GLS.C3.Layer1.Thm1G35
 section Aux
 
 variable {G : Type} [Group G]
-
-omit [Group G] in
-theorem no_normal_index_two' {H : Type} [Group H] (hs : IsSimpleGroup H)
-    (hnab : ∃ a b : H, a * b ≠ b * a) : ∀ M : Subgroup H, M.Normal → M.index ≠ 2 := by
-  intro M hM hidx
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal M with rfl | rfl
-  · have hcard : Nat.card H = 2 := by simpa [Subgroup.index_bot] using hidx
-    obtain ⟨a, b, hab⟩ := hnab
-    have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    have : IsCyclic H := isCyclic_of_prime_card hcard
-    exact hab ((IsCyclic.commGroup (α := H)).mul_comm a b)
-  · simp at hidx
 
 theorem card_Vsub : Nat.card ↥Vsub = 64 := by
   have h1 : Nat.card ↥(SemidirectProduct.inl : D8 × D8 →* M35).range = Nat.card (D8 × D8) :=
@@ -123,7 +112,7 @@ theorem exists_involution_coset {D D' V : Subgroup G} {b₁ : G}
     calc (b₁ * w' * b₁⁻¹) * (b₁ * w * b₁⁻¹) = b₁ * (w' * w) * b₁⁻¹ := by group
       _ = b₁ * (w * w') * b₁⁻¹ := by rw [hcomm w hw w' hw']
       _ = w * w' := hcentral
-  obtain ⟨-, hτweq⟩ := Thm1G33.unique_decomp hinf hτw' hw hτw hw' h1
+  obtain ⟨-, hτweq⟩ := eq_of_mul_eq_of_inf_eq_bot hinf hτw' hw hτw hw' h1
   refine ⟨w', hw', ?_⟩
   have hwinv : b₁⁻¹ * w'⁻¹ * b₁ = w⁻¹ := by
     calc b₁⁻¹ * w'⁻¹ * b₁ = b₁⁻¹ * (b₁ * w * b₁⁻¹)⁻¹ * b₁ := by rw [hτweq]

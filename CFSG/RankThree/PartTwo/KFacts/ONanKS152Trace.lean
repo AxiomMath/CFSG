@@ -2,24 +2,16 @@ module
 
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 import Mathlib.Tactic.LinearCombination
+import CFSG.Mathlib.LinearAlgebra.Matrix.Kronecker
 
 public section
 
 namespace CFSG.RankThree.PartTwo.KFacts.KS152
 
-theorem ch_fin_two {F : Type*} [CommRing F] (A : Matrix (Fin 2) (Fin 2) F) :
-    A * A = A.trace • A - A.det • (1 : Matrix (Fin 2) (Fin 2) F) := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp only [Fin.zero_eta, Fin.isValue, Fin.mk_one, Matrix.mul_apply, Fin.sum_univ_two,
-      Matrix.trace_fin_two, Matrix.det_fin_two, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul,
-      Nat.reduceAdd, ne_eq, zero_ne_one, one_ne_zero, not_false_eq_true, Matrix.one_apply_ne,
-      Matrix.one_apply_eq, mul_one, mul_zero, sub_zero] <;> ring
-
 theorem trace_eq_neg_one_of_cube {F : Type*} [Field F] (g : Matrix (Fin 2) (Fin 2) F)
     (hdet : g.det = 1) (h3 : g * g * g = 1) (hne : g ≠ 1) : g.trace = -1 := by
   by_contra ht
-  have hch := ch_fin_two g
+  have hch := mul_self_fin_two g
   rw [hdet, one_smul] at hch
   set t := g.trace with htdef
   have h1 : t + 1 ≠ 0 := fun h => ht (by linear_combination h)
@@ -100,7 +92,7 @@ theorem false_of_nine_in_sl_two {F : Type*} [Field F] (h3 : (3 : F) ≠ 0) {E : 
   have ty := trace_eq_neg_one_of_gl (f y) (hdet y) (hpow y) (hne y hy1)
   have txy := trace_eq_neg_one_of_gl (f (x * y)) (hdet _) (hpow _) (hne _ hxy)
   have txxy := trace_eq_neg_one_of_gl (f (x * x * y)) (hdet _) (hpow _) (hne _ hxxy)
-  have hch := ch_fin_two ((f x : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F)
+  have hch := mul_self_fin_two ((f x : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F)
   rw [hdet x, one_smul] at hch
   have hm : ((f (x * x * y) : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) =
       (f x : Matrix (Fin 2) (Fin 2) F) * (f x) * (f y) := by simp

@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Background.ThreePrimeGroup
 public import CFSG.Quasithin.EmptyFaithful.S153Cases
 public import CFSG.Quasithin.EmptyFaithful.T1531Defs
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.Quasithin.Background.A4Four_3
 
 public section
 
@@ -68,23 +70,6 @@ theorem exists_elemAbelian_nine {P : Type*} [Group P] [Finite P] (hexp : ∀ x :
 section Quot
 
 variable {G : Type} [Group G] [Finite G] {T Mc M : Subgroup G}
-
-theorem pRank_three_quot_le (h : Hyp153 G T Mc M) :
-    CFSG.Open.pRank 3 (⊤ : Subgroup (OTwoQuot M)) ≤ 2 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  set N : Subgroup ↥M := CFSG.Open.pCore 2 ↥M with hN
-  have hnd : ¬ 3 ∣ Nat.card N := by
-    intro hd
-    obtain ⟨k, hk⟩ := (CFSG.LieType.BorelTits.pCore_isPGroup (G := ↥M) 2).exists_card_eq
-    rw [hk] at hd
-    exact absurd ((Nat.prime_dvd_prime_iff_eq Nat.prime_three Nat.prime_two).mp
-      (Nat.prime_three.dvd_of_dvd_pow hd)) (by norm_num)
-  have h1 := CFSG.SectionRank.pRank_quotient_eq (p := 3) N hnd
-  have h2 := pRank_top_subtype (p := 3) M
-  have h3 := pRank_le_two_of_isTwoLocal h.qtfe.qtke h.inM.1.1 Nat.prime_three (by norm_num)
-  calc CFSG.Open.pRank 3 (⊤ : Subgroup (OTwoQuot M)) = CFSG.Open.pRank 3 (⊤ : Subgroup ↥M) := h1
-    _ = CFSG.Open.pRank 3 M := h2
-    _ ≤ 2 := h3
 
 theorem nine_dvd_card_Ystar (h113 : StageLemma14113) (h : Hyp153 G T Mc M) :
     9 ∣ Nat.card ↥(imageOTwoQuot M (Y153 Mc M)) := by
@@ -153,9 +138,9 @@ theorem mem_Y153_of_orderOf_three (h113 : StageLemma14113) (h : Hyp153 G T Mc M)
     have hxE : xs ∉ E := fun hx => hnot (hEY hx)
     obtain ⟨hE3, hc3⟩ := exists_elemAbelian_sup_zpowers (p := 3) hEab hxso
       (fun e he => (hcomm e (hEY he))) hxE
-    have hle := le_pRank Nat.prime_three (X := (⊤ : Subgroup (OTwoQuot M))) le_top hE3
+    have hle := HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.le_pRank Nat.prime_three (H := (⊤ : Subgroup (OTwoQuot M))) le_top hE3
       (k := 3) (by rw [hc3, hEcard]; norm_num)
-    have := pRank_three_quot_le h
+    have := S153D.pRank_OTwoQuot_le h
     omega
   obtain ⟨y, hyM, hyY, hyx⟩ := mem_imageOTwoQuot_iff.mp hxsY
   have hmem : (⟨y, hyM⟩ : ↥M)⁻¹ * ⟨x, hxM⟩ ∈ CFSG.Open.pCore 2 ↥M := by
@@ -184,17 +169,6 @@ theorem mem_Y153_of_orderOf_three (h113 : StageLemma14113) (h : Hyp153 G T Mc M)
   have h4 : orderOf (φ ⟨x, hxM⟩) = 1 := Nat.eq_one_of_dvd_coprimes hcop h1 h2
   have h5 : φ ⟨x, hxM⟩ = 1 := orderOf_eq_one_iff.mp h4
   exact Subgroup.mem_subgroupOf.mp ((QuotientGroup.eq_one_iff _).mp h5)
-
-theorem pow_three_eq_one_of_odd (h113 : StageLemma14113) (h : Hyp153 G T Mc M) {y : G}
-    (hy : y ∈ Y153 Mc M) (ho : Odd (orderOf y)) : y ^ 3 = 1 := by
-  have h3 := h.pow_three_mem_pCoreOf_Y153 h113 hy
-  obtain ⟨k, hk⟩ := pCoreOf_isPGroup 2 (Y153 Mc M) ⟨y ^ 3, h3⟩
-  have hk' : (y ^ 3) ^ 2 ^ k = 1 := congrArg Subtype.val hk
-  have hd1 : orderOf (y ^ 3) ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk'
-  have hd2 : orderOf (y ^ 3) ∣ orderOf y := orderOf_pow_dvd 3
-  have hcop : Nat.Coprime (2 ^ k) (orderOf y) :=
-    Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr ho)
-  exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hcop hd1 hd2)
 
 theorem threePrime_of_case_one (h113 : StageLemma14113) (h : Hyp153 G T Mc M)
     (h1 : Case157One T Mc M) :

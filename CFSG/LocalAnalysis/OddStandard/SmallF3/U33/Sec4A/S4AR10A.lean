@@ -52,26 +52,14 @@ theorem r10_cent_Y (x s : UT3 F4c) (hxb : x.b = 0) (hxa : x.a ≠ 0) (h : s * x 
   revert x s
   decide +kernel
 
-theorem r10_comm_iff (x y : UT3 F4c) : x * y = y * x ↔ x.a * y.b = y.a * x.b := by
-  constructor
-  · intro h
-    have h3 := congrArg UT3.c h
-    simp only [UT3.mul_def] at h3
-    linear_combination h3
-  · intro h
-    refine UT3.ext ?_ ?_ ?_ <;> simp only [UT3.mul_def]
-    · ring
-    · ring
-    · linear_combination h
-
 theorem r10_cent_pair_F4 : ∀ a₁ b₁ a₂ b₂ a b : F4c, a₁ * b₂ ≠ a₂ * b₁ → a * b₁ = a₁ * b →
     a * b₂ = a₂ * b → a = 0 ∧ b = 0 := by
   decide +kernel
 
 theorem r10_cent_pair (d₁ d₂ c : UT3 F4c) (h : d₁ * d₂ ≠ d₂ * d₁) (h1 : c * d₁ = d₁ * c)
     (h2 : c * d₂ = d₂ * c) : c.a = 0 ∧ c.b = 0 := by
-  rw [Ne, r10_comm_iff] at h
-  rw [r10_comm_iff] at h1 h2
+  rw [Ne, ComponentClassification.GHarris.ThmC.ut_mul_comm_iff] at h
+  rw [ComponentClassification.GHarris.ThmC.ut_mul_comm_iff] at h1 h2
   exact r10_cent_pair_F4 d₁.a d₁.b d₂.a d₂.b c.a c.b h h1 h2
 
 theorem r10_card_a : Nat.card {u : UT3 F4c // u.a = 0} = 16 := by

@@ -13,25 +13,6 @@ namespace PFchapter1section1
 # Peterfalvi, Part II, Chapter I, Section 1, Proposition 1(d)
 -/
 
-private theorem rightConjugate_eq_self_of_mem_normalizer
-    {G : Type*} [Group G] {H : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (H : Set G)) :
-    rightConjugate H g = H := by
-  ext x
-  constructor
-  · intro hx
-    rcases hx with ⟨y, hy, rfl⟩
-    have hg_inv : g⁻¹ ∈ Subgroup.normalizer (H : Set G) :=
-      (Subgroup.normalizer (H : Set G)).inv_mem hg
-    exact (Subgroup.mem_normalizer_iff.mp hg_inv y).1 hy
-  · intro hx
-    refine ⟨g * x * g⁻¹, ?_, ?_⟩
-    · exact (Subgroup.mem_normalizer_iff.mp hg x).1 hx
-    · calc
-        (MulAut.conj g⁻¹) (g * x * g⁻¹) =
-            g⁻¹ * (g * x * g⁻¹) * (g⁻¹)⁻¹ := rfl
-        _ = x := by group
-
 public theorem proposition_1_d
     {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [Finite Ω]
     (H D Q : Subgroup G) (t : G)

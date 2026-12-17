@@ -4,6 +4,9 @@ public import CFSG.CharacterTheory.SteinbergBSExceptionalCharacterTools
 public import CFSG.CharacterTheory.DirectProductCharacters
 public import CFSG.GH74.QTGen4.Recog.G23.HK2
 public import CFSG.GH74.QTGen4.Recog.G23.P7.OpenLeaves
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.CharacterTheory.Wreathed.CentralSL2.CuspidalIrreducible
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -17,19 +20,6 @@ open CFSG.Open CFSG.Quasithin.G23Type CFSG.GH74.QTGen4.Recog.G23 CFSG.CosetTable
 open scoped Classical
 
 variable {G : Type} [Group G]
-
-theorem suzI_orderOf_conj (c x : G) : orderOf (c * x * c⁻¹) = orderOf x := by
-  have h := orderOf_injective (MulAut.conj c).toMonoidHom (MulAut.conj c).injective x
-  simpa [MulAut.conj_apply] using h
-
-theorem suzI_orderOf_of_isConj {a b : G} (h : IsConj a b) : orderOf b = orderOf a := by
-  obtain ⟨c, rfl⟩ := isConj_iff.mp h
-  exact suzI_orderOf_conj c a
-
-theorem suzI_classFn_eq {f : G → ℂ} (hf : CFSG.BlocksIsClassFunction f) {a b : G}
-    (h : IsConj a b) : f a = f b := by
-  obtain ⟨c, rfl⟩ := isConj_iff.mp h
-  exact (hf a c).symm
 
 theorem suzI_one_not_mem_specialD (z : G) (H : Subgroup G) : (1 : G) ∉ specialD z H := by
   rintro ⟨-, h | ⟨k, hk, ho, -⟩⟩
@@ -76,7 +66,7 @@ theorem suzI_order4_conj {z : G} {H : Subgroup G} [Finite G]
       _ = c⁻¹ * (c * z * c⁻¹) * c := by rw [hc]
       _ = z := by group
   have hy'4 : orderOf y' = 4 := by
-    have h := suzI_orderOf_conj c⁻¹ y
+    have h := ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq c⁻¹ y
     rw [inv_inv] at h
     rw [hy', h, hy4]
   have hy'H : y' ∈ H := by
@@ -204,8 +194,8 @@ theorem suzI_card_pairs {H : Subgroup G} [Fintype G] {z σ : G}
     obtain ⟨hp1, hp2⟩ := Finset.mem_product.mp hpmem
     have hpa : IsConj p.1 z := (Finset.mem_filter.mp hp1).2
     have hpb : IsConj p.2 z := (Finset.mem_filter.mp hp2).2
-    have ha2 : orderOf p.1 = 2 := (suzI_orderOf_of_isConj hpa).symm.trans hz2
-    have hb2 : orderOf p.2 = 2 := (suzI_orderOf_of_isConj hpb).symm.trans hz2
+    have ha2 : orderOf p.1 = 2 := (orderOf_isConj hpa).symm.trans hz2
+    have hb2 : orderOf p.2 = 2 := (orderOf_isConj hpb).symm.trans hz2
     have haa : p.1 * p.1 = 1 := by
       have := pow_orderOf_eq_one p.1
       rw [ha2, sq] at this
@@ -257,26 +247,6 @@ theorem suzI_sum_subgroup_int [Fintype G] (H : Subgroup G) {θ : G → ℂ}
     rw [← hn, ← mul_assoc, mul_inv_cancel₀ hne, one_mul]
   have h5 := congrArg (starRingEnd ℂ) h4
   simpa only [map_sum, map_mul, Complex.conj_natCast, map_intCast, Complex.conj_conj] using h5
-
-theorem suzI_bip_add [Fintype G] (f g θ : G → ℂ) :
-    CFSG.BlocksInnerProduct (f + g) θ = CFSG.BlocksInnerProduct f θ + CFSG.BlocksInnerProduct g θ := by
-  unfold CFSG.BlocksInnerProduct
-  rw [← mul_add, ← Finset.sum_add_distrib]
-  congr 1
-  refine Finset.sum_congr rfl fun x _ => ?_
-  simp only [Pi.add_apply]
-  ring
-
-theorem suzI_bip_smul [Fintype G] (c : ℂ) (f θ : G → ℂ) :
-    CFSG.BlocksInnerProduct (c • f) θ = c * CFSG.BlocksInnerProduct f θ := by
-  unfold CFSG.BlocksInnerProduct
-  have key : ∑ x : G, (c • f) x * starRingEnd ℂ (θ x) = c * ∑ x : G, f x * starRingEnd ℂ (θ x) := by
-    rw [Finset.mul_sum]
-    refine Finset.sum_congr rfl fun x _ => ?_
-    simp only [Pi.smul_apply, smul_eq_mul]
-    ring
-  rw [key]
-  ring
 
 theorem suzI_sum_H_split {H : Subgroup G} [Fintype G] {z : G}
     (hcard : Nat.card H = 576)
@@ -430,7 +400,7 @@ theorem leafSuzukiIntegers : LeafSuzukiIntegers := by
       refine Finset.sum_congr rfl fun y hy => ?_
       obtain ⟨-, hy2, -⟩ := Finset.mem_filter.mp hy
       have hy2' : orderOf (y : G) = 2 := by rw [Subgroup.orderOf_coe]; exact hy2
-      exact (suzI_classFn_eq hcl₂ (hOC _ hy2')).symm.trans hX₂z
+      exact (Wreathed.CentralSL2.classFunction_isConj hcl₂ (hOC _ hy2')).symm.trans hX₂z
     rw [h1, Finset.sum_const, hχ.count_invol, nsmul_eq_mul]
     push_cast
     ring
@@ -447,7 +417,7 @@ theorem leafSuzukiIntegers : LeafSuzukiIntegers := by
       have hval := hc.val₂ ⟨y', hy'H⟩ hy'D
       rw [hχ.chi9_order4 ⟨y', hy'H⟩ hy'D hy'4H] at hval
       have hval' : X₂ y' = -(ε₂ : ℂ) * (-3) := hval
-      rw [suzI_classFn_eq hcl₂ hconj, hval']
+      rw [Wreathed.CentralSL2.classFunction_isConj hcl₂ hconj, hval']
       ring
     rw [h1, Finset.sum_const, hχ.count_order4, nsmul_eq_mul]
     push_cast
@@ -532,12 +502,12 @@ theorem leafSuzukiIntegers : LeafSuzukiIntegers := by
     rw [hc.ind] at hfrob
     have hone : CFSG.BlocksInnerProduct (fun _ : G => (1 : ℂ)) θ =
         if (fun _ : G => (1 : ℂ)) = θ then 1 else 0 :=
-      CFSG.DirectProduct.blocksInnerProduct_of_mem (CFSG.DirectProduct.one_mem_blocksIrr G) hθ
+      SmallDefect.blocksInnerProduct_irr (CFSG.DirectProduct.one_mem_blocksIrr G) hθ
     have hb1 : CFSG.BlocksInnerProduct X₁ θ = if X₁ = θ then 1 else 0 :=
-      CFSG.DirectProduct.blocksInnerProduct_of_mem hc.irr₁ hθ
+      SmallDefect.blocksInnerProduct_irr hc.irr₁ hθ
     have hb2 : CFSG.BlocksInnerProduct X₂ θ = if X₂ = θ then 1 else 0 :=
-      CFSG.DirectProduct.blocksInnerProduct_of_mem hc.irr₂ hθ
-    rw [suzI_bip_add, suzI_bip_add, suzI_bip_smul, suzI_bip_smul, hone, hb1, hb2] at hfrob
+      SmallDefect.blocksInnerProduct_irr hc.irr₂ hθ
+    rw [Semidihedral.Principal.GL2OddKernel.ip_add_left, Semidihedral.Principal.GL2OddKernel.ip_add_left, Semidihedral.Principal.blocksInnerProduct_left_smul, Semidihedral.Principal.blocksInnerProduct_left_smul, hone, hb1, hb2] at hfrob
     rw [hsub, hsumBIP, hcardH, ← hfrob]
     push_cast
     ring

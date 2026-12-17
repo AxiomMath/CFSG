@@ -2,6 +2,9 @@ module
 
 public import CFSG.HardMathSupport.Meierfrankenfeld.FFToolkit.Heisenberg
 public import CFSG.HardMathSupport.Meierfrankenfeld.AGL81.I542.Bridge
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.NumberTheory.LucasPrimality
 
 public section
 
@@ -10,10 +13,6 @@ namespace CFSG.HardMathSupport.Meierfrankenfeld.FFToolkit
 open Polynomial
 
 section Poly
-
-private theorem two_eq_zero_poly : (2 : (ZMod 2)[X]) = 0 := by
-  have := CharP.cast_eq_zero ((ZMod 2)[X]) 2
-  simpa using this
 
 private theorem bezout_poly :
     X * (X ^ 3 + X + 1) + (X + 1) * (X ^ 3 + X ^ 2 + 1) = (1 : (ZMod 2)[X]) := by
@@ -48,9 +47,6 @@ theorem F1_apply (Z : Module.End (ZMod 2) V) (a : V) : F1 Z a = Z (Z (Z a)) + Z 
 theorem F2_apply (Z : Module.End (ZMod 2) V) (a : V) : F2 Z a = Z (Z (Z a)) + Z (Z a) + a := by
   simp [F2, pow_succ]
 
-theorem add_self_eq_zero_of_zmod2 (u : V) : u + u = 0 := by
-  rw [← two_smul (ZMod 2) u, show (2 : ZMod 2) = 0 from rfl, zero_smul]
-
 theorem exists_decomp {Z : Module.End (ZMod 2) V} (hZ : Z ^ 7 = 1) (S : AddSubgroup V)
     (hS : ∀ a ∈ S, Z a ∈ S) (hfp : ∀ a ∈ S, Z a = a → a = 0) {a : V} (ha : a ∈ S) :
     ∃ b c : V, b ∈ S ∧ c ∈ S ∧ F2 Z b = 0 ∧ F1 Z c = 0 ∧ a = b + c := by
@@ -68,7 +64,7 @@ theorem exists_decomp {Z : Module.End (ZMod 2) V} (hZ : Z ^ 7 = 1) (S : AddSubgr
     refine hfp _ (hF1 _ (hF2 _ ha)) ?_
     have h := hphi a
     rw [LinearMap.add_apply, one_apply_eq_self] at h
-    exact add_right_cancel (h.trans (add_self_eq_zero_of_zmod2 _).symm)
+    exact add_right_cancel (h.trans (f2_add_self _).symm)
   have e' : F1 Z ((Z + 1) (F2 Z a)) = (Z + 1) (F1 Z (F2 Z a)) := by
     simp only [F1_apply, F2_apply, LinearMap.add_apply, one_apply_eq_self, map_add]
     abel
@@ -186,11 +182,6 @@ open CFSG.Quasithin CFSG.QuasithinUnique.Setup.X1
 open CFSG.HardMathSupport.Meierfrankenfeld.AGL81.I542 (binRep binModule)
 
 variable {W : Type} [CommGroup W] [Finite W]
-
-theorem orderOf_two_zmod_seven : orderOf (2 : ZMod 7) = 3 := by
-  rw [orderOf_eq_iff (by norm_num)]
-  refine ⟨by decide, fun m hm hm0 => ?_⟩
-  interval_cases m <;> decide
 
 theorem two_pow_le_card_of_stab (hW : ∀ w : W, w * w = 1) {n : ℕ} {x y : Fin n → MulAut W}
     {z : MulAut W} (h : HeisCfg 7 n x y z) (U : Subgroup W) (hU1 : U ≠ ⊥) (hUT : U ≤ imgT z)

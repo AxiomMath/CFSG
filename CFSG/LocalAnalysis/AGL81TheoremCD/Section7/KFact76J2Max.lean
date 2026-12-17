@@ -1,8 +1,10 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.Sporadic.J2Local3
-public import Certificates.Certificate76001
 import CFSG.GH74.GLS.Stage2.Signalizer.Odd87G2ThreeCrit
+import Certificates.Kernel.J2Max76
+public import Certificates.Data.K76J2MaxCheck
+import CFSG.Mathlib.GroupTheory.GroupAction.SubMulAction
 
 public section
 
@@ -53,16 +55,6 @@ private theorem setOfCode_inj {a b : ℕ} (ha : a < 2 ^ 315) (hb : b < 2 ^ 315)
   · exact Bool.eq_iff_iff.2 (Set.ext_iff.1 h ⟨j, hj⟩)
   · have h2 : 2 ^ 315 ≤ 2 ^ j := Nat.pow_le_pow_right (by norm_num) (by omega)
     rw [Nat.testBit_lt_two_pow (ha.trans_le h2), Nat.testBit_lt_two_pow (hb.trans_le h2)]
-
-private theorem orbit_closure_eq_orbit {G X : Type*} [Group G] [MulAction G X] {S : Set G}
-    (hS : Subgroup.closure S = ⊤) (x : X) :
-    MulAction.orbit (Subgroup.closure S) x = MulAction.orbit G x := by
-  ext y
-  constructor
-  · rintro ⟨s, rfl⟩
-    exact ⟨s.1, rfl⟩
-  · rintro ⟨g, rfl⟩
-    exact ⟨⟨g, by rw [hS]; exact Subgroup.mem_top g⟩, rfl⟩
 
 private theorem k76NTabs_get (c : NatCert) {s : ℕ} (hs : s < 3) :
     (nTabs c)[s]! = permArr c [s + 2] := by
@@ -213,8 +205,6 @@ private noncomputable def j2Gens :
   | 1 => pb
   | k + 2 => if hk : k < J2.gensNZArr.size then J2.gElt J2.gensNZArr J2.gensNZ_spec k hk else 1
 
-private theorem gensNZArr_size : J2.gensNZArr.size = 3 := rfl
-
 private theorem gensArr_get_add_two {k : ℕ} (hk : k < 3) : gensArr[k + 2]! = J2.gensNZArr[k]! := by
   interval_cases k <;> rfl
 
@@ -237,7 +227,7 @@ private theorem closure_j2Gens :
 
 theorem isCoatom_normalizer_zJ :
     IsCoatom (Subgroup.normalizer ((Subgroup.zpowers J2.zJ : Subgroup J2.GJ) : Set J2.GJ)) := by
-  have hcheck : check () = true := Certificates.certificate76001
+  have hcheck : check () = true := CertificateChecks.J2Max76.check_true
   obtain ⟨hc, hsz, hfix⟩ := k76Check_parts hcheck
   have hact : ∀ k < 5, ∀ a, setOfCode (act k a) = j2Gens k • setOfCode a :=
     fun k hk a => setOfCode_imgSet (rep_j2Gens hk) a
@@ -245,7 +235,7 @@ theorem isCoatom_normalizer_zJ :
   have hcard : (MulAction.orbit J2.GJ x₀).ncard = 280 := by
     have h := ncard_orbit_of_natCertOK hc (fun k hk a _ => hact k hk a)
       (fun a b ha hb e => setOfCode_inj (of_decide_eq_true ha) (of_decide_eq_true hb) e)
-    rwa [hsz, orbit_closure_eq_orbit closure_j2Gens] at h
+    rwa [hsz, orbit_closure_eq closure_j2Gens] at h
   have hidx : (MulAction.stabilizer J2.GJ x₀).index = 280 := by
     rw [MulAction.index_stabilizer, hcard]
   have hstab : Nat.card (MulAction.stabilizer J2.GJ x₀) = 2160 := by

@@ -113,7 +113,7 @@ theorem mem_centralizer_of_isPGroup_two_of_lieModel_odd {p f r : ℕ} (hp : p.Pr
     let : Finite K := hfinite
     have : CharP K p :=
       CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic hp hf hcard
-    have h2K : (2 : K) ≠ 0 := CFSG.ClassicalInvolution.Models.two_ne_zero_of_charP_ne_two hp2
+    have h2K : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP hp2
     exact mem_centralizer_of_isPGroup_two_of_quotient h2K (d := 2) (r := r) (by norm_num) hr
       (by omega) (Subgroup.subtype (StatedSL 2 K)) (Subgroup.subtype_injective _)
       (isPGroup_two_scalars_statedSL_two (K := K)) e ha hQ haQ
@@ -124,7 +124,7 @@ theorem mem_centralizer_of_isPGroup_two_of_lieModel_odd {p f r : ℕ} (hp : p.Pr
     let : Finite K := hfinite
     have : CharP K p :=
       CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic hp hf hcard
-    have h2K : (2 : K) ≠ 0 := CFSG.ClassicalInvolution.Models.two_ne_zero_of_charP_ne_two hp2
+    have h2K : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP hp2
     have hN : IsPGroup 2 ((StatedScalars (Fin 3) K).subgroupOf (StatedSL 3 K)) := by
       have hsub : Subsingleton ↥((StatedScalars (Fin 3) K).subgroupOf (StatedSL 3 K)) := by
         constructor
@@ -145,7 +145,7 @@ theorem mem_centralizer_of_isPGroup_two_of_lieModel_odd {p f r : ℕ} (hp : p.Pr
     have : CharP K p :=
       CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic hp
         (by omega) hcard'
-    have h2K : (2 : K) ≠ 0 := CFSG.ClassicalInvolution.Models.two_ne_zero_of_charP_ne_two hp2
+    have h2K : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP hp2
     have hN : IsPGroup 2 ((StatedScalars (Fin 3) K).subgroupOf (StatedSU 3 (p ^ f) K)) := by
       have hsub : Subsingleton ↥((StatedScalars (Fin 3) K).subgroupOf (StatedSU 3 (p ^ f) K)) := by
         constructor
@@ -183,8 +183,8 @@ theorem barTwo_of_lieModel_odd [IsSimpleGroup X] {p f r : ℕ} (hp : p.Prime) (h
         · exfalso
           have h9' : 9 ≤ p ^ f := by
             calc (9 : ℕ) = 3 ^ 2 := by norm_num
-              _ ≤ p ^ 2 := pow_le_pow_left' hpge 2
-              _ ≤ p ^ f := pow_le_pow_right' (by omega : 1 ≤ p) hfge
+              _ ≤ p ^ 2 := pow_le_pow_left hpge 2
+              _ ≤ p ^ f := pow_le_pow_right (by omega : 1 ≤ p) hfge
           omega
       have hcardX : Nat.card X = 12 ∨ Nat.card X = 60 := by
         have hc := h2.card_eq_lieOrd (by norm_num : (2 : ℕ) ≠ 0)

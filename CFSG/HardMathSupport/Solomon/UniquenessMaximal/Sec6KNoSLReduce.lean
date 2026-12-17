@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdAux
 public import CFSG.GH74.Generic.S1.CompArith
 public import CFSG.GH74.L5U5.ModelsBasic
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdBasic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -62,19 +64,6 @@ theorem uHom_injective : Function.Injective (uHom (K := K)) := by
 
 end Unipotent
 
-theorem two_eq_zero_of_card_four {K : Type} [Field K] [Finite K] (hK : Nat.card K = 4) :
-    (2 : K) = 0 := by
-  obtain ⟨p, hp⟩ := CharP.exists K
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨n, hpp, hcard⟩ := FiniteField.card (K := K) p
-  have h4 : p ^ (n : ℕ) = 2 ^ 2 := by
-    rw [← hcard, ← Nat.card_eq_fintype_card, hK]; norm_num
-  have hd : p ∣ 2 ^ 2 := h4 ▸ dvd_pow_self p n.ne_zero
-  have hp2 : p = 2 :=
-    (Nat.prime_dvd_prime_iff_eq hpp Nat.prime_two).1 (hpp.dvd_of_dvd_pow hd)
-  subst hp2
-  exact_mod_cast CharP.cast_eq_zero K 2
-
 theorem hasElemAb_sixteen_statedSL {K : Type} [Field K] [Finite K] (hK : Nat.card K = 4) :
     HasElemAb 2 16 ↥(StatedSL 3 K) := by
   have h2 := two_eq_zero_of_card_four hK
@@ -121,11 +110,6 @@ theorem hasElemAb_sixteen_of_isSLThreeFour {X : Type} [Group X] (h : IsSLThreeFo
 @[expose] def InputPSL3EvenNoSL : Prop :=
   ∀ (Y : Type) [Group Y] [Finite Y], IsPSLThreeEven Y →
     ∀ (H : Subgroup Y) (N : Subgroup ↥H) [N.Normal], ¬ IsSLThreeFour (↥H ⧸ N)
-
-theorem four_pow_mod_five (m : ℕ) : 4 ^ m % 5 = 1 ∨ 4 ^ m % 5 = 4 := by
-  induction m with
-  | zero => simp
-  | succ m ih => rw [pow_succ]; omega
 
 theorem not_five_dvd_psuCard_two_pow {f : ℕ} (hf : f % 2 = 1) :
     ¬ 5 ∣ CFSG.GH74.Generic.S1.psuCard (2 ^ f) := by

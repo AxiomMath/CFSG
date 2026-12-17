@@ -13,33 +13,15 @@ open Subgroup CFSG CFSG.LocalCores
 
 variable {H : Type} [Group H]
 
-theorem layer_normal (H : Type) [Group H] : (layer H).Normal := by
-  have : (layer H).Characteristic := layer_characteristic
-  infer_instance
-
-theorem component_le_layer {K : Subgroup H} (hK : IsComponent K) : K ≤ layer H :=
-  le_sSup (show K ∈ {K : Subgroup H | IsComponent K} from hK)
-
 theorem layer_perfect : ⁅layer H, layer H⁆ = layer H := by
-  have : (layer H).Normal := layer_normal H
+  have : (layer H).Normal := LocalAnalysis.RankFourTheoremC.PEmpty.L6KD.layer_normal_of_group H
   refine le_antisymm (Subgroup.commutator_le_left _ _) (sSup_le fun K hK => ?_)
   have hKK : ⁅K, K⁆ = K := Subgroup.isPerfect_iff.mp hK.1.1
   calc K = ⁅K, K⁆ := hKK.symm
     _ ≤ ⁅layer H, layer H⁆ :=
-      Subgroup.commutator_mono (component_le_layer hK) (component_le_layer hK)
+      Subgroup.commutator_mono (OddStandard.AltStdSec.le_layer_of_isComponent hK) (OddStandard.AltStdSec.le_layer_of_isComponent hK)
 
 variable [Finite H]
-
-theorem layer_le_normalizer_component {K : Subgroup H} (hK : IsComponent K) :
-    layer H ≤ normalizer (K : Set H) := by
-  refine sSup_le fun L hL => ?_
-  rcases distinct_components_commute hK hL with h | h
-  · rw [← h]
-    exact Subgroup.le_normalizer
-  · have hL' : L ≤ centralizer (K : Set H) := by
-      rw [Subgroup.commutator_comm] at h
-      exact Subgroup.commutator_eq_bot_iff_le_centralizer.mp h
-    exact hL'.trans (Subgroup.centralizer_le_normalizer (K : Set H))
 
 theorem center_of_component_central {K : Subgroup H} (hK : IsComponent K) {z : H} (hzK : z ∈ K)
     (hzc : ∀ k ∈ K, z * k = k * z) : ∀ g ∈ layer H, z * g = g * z := by
@@ -61,7 +43,7 @@ theorem card_two_subgroup_le_inf (T : Sylow 2 H) (X : Subgroup H) (hX : IsPGroup
     (hXL : X ≤ layer H) : Nat.card X ≤ Nat.card ↥((T : Subgroup H) ⊓ layer H) := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hN : (layer H).Normal := layer_normal H
+  have hN : (layer H).Normal := LocalAnalysis.RankFourTheoremC.PEmpty.L6KD.layer_normal_of_group H
   obtain ⟨S₀, hS₀⟩ := CFSG.Glauberman.sylow_inf_normal (p := 2) T (N := layer H)
   have hX' : IsPGroup 2 (X.subgroupOf (layer H)) :=
     hX.of_equiv (Subgroup.subgroupOfEquivOfLe hXL).symm
@@ -84,8 +66,8 @@ theorem exists_noncomm_inf_of_component (T : Sylow 2 H) {K : Subgroup H} (hK : I
       a * b ≠ b * a := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hN : (layer H).Normal := layer_normal H
-  have hKN : K ≤ layer H := component_le_layer hK
+  have hN : (layer H).Normal := LocalAnalysis.RankFourTheoremC.PEmpty.L6KD.layer_normal_of_group H
+  have hKN : K ≤ layer H := OddStandard.AltStdSec.le_layer_of_isComponent hK
   obtain ⟨S₀, hS₀⟩ := CFSG.Glauberman.sylow_inf_normal (p := 2) T (N := layer H)
   obtain ⟨P⟩ := (inferInstance : Nonempty (Sylow 2 ↥K))
   set z' : ↥K := ⟨z, hzK⟩ with hz'

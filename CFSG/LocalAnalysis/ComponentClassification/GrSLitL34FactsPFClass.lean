@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsPFBase
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotCatEvenOuterOmega
+import CFSG.Shared.LieType.Simplicity.Classical
 
 public section
 
@@ -84,7 +85,7 @@ theorem isSimpleGroup_of_classical_outer {S : Type} [Group S]
   simp only [Blueprint.classicalTags, Finset.mem_insert, Finset.mem_singleton] at hτ
   rcases hτ with rfl | rfl | rfl | rfl | rfl | rfl
   · rcases psl_outer_fixed_exact hadm hm σ hσ2 hout with h | h | h | h
-    · exact isSimpleGroup_of_lieModel_PSL (h P hP).2.1
+    · exact OddStandard.ONanRec.isSimpleGroup_of_lieModel_PSL (h P hP).2.1
     · exact isSimpleGroup_of_lieModel_PSU (h P hP).2
     · exact isSimpleGroup_of_spFixedOrNoPComponent (Or.inl h) hP hd
     · exact absurd hP (h P)

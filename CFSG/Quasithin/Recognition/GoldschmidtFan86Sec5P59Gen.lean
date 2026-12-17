@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec5PCen
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec5P55Shift
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -25,49 +26,8 @@ theorem cen_conj_stab {g z : G} {u w : V}
   simp only [SetLike.mem_coe, Subgroup.mem_inf, MulAction.mem_stabilizer_iff]
   rw [hst, hst]
 
-theorem adj_two (ℓ : Line Γ) (i : ℤ) : Γ.Adj (ℓ.vert (i + 1)) (ℓ.vert (i + 2)) := by
-  have := ℓ.adj (i + 1)
-  rwa [show i + 1 + 1 = i + 2 by ring] at this
-
 variable (F : FanTree Γ G)
 include F
-
-theorem stab_le_closure_two (ℓ : Line Γ) (i : ℤ) :
-    MulAction.stabilizer G (ℓ.vert (i + 1)) ≤ Subgroup.closure
-      ((ℓ.edgeStab (G := G) i : Set G) ∪ (ℓ.edgeStab (G := G) (i + 1) : Set G)) := by
-  set M := Subgroup.closure ((ℓ.edgeStab (G := G) i : Set G) ∪
-    (ℓ.edgeStab (G := G) (i + 1) : Set G)) with hM
-  have hEi : ℓ.edgeStab (G := G) i ≤ M := fun g hg => Subgroup.subset_closure (Or.inl hg)
-  have hEi1 : ℓ.edgeStab (G := G) (i + 1) ≤ M := fun g hg => Subgroup.subset_closure (Or.inr hg)
-  have hu : Γ.Adj (ℓ.vert (i + 1)) (ℓ.vert i) := (ℓ.adj i).symm
-  have hw : Γ.Adj (ℓ.vert (i + 1)) (ℓ.vert (i + 2)) := adj_two ℓ i
-  have huw : ℓ.vert i ≠ ℓ.vert (i + 2) := ℓ.nb i
-  obtain ⟨g₁, hg₁, hg₁u, c₁, hc₁, hg₁c⟩ := F.frobenius_nonreg _ _ hu
-  obtain ⟨g₂, hg₂, hg₂w, c₂, hc₂, hg₂c⟩ := F.frobenius_nonreg _ _ hw
-  have h₁w : g₁ • ℓ.vert (i + 2) ≠ ℓ.vert (i + 2) := fun h =>
-    hg₁c (F.frobenius_two _ _ _ hu hw huw g₁ hg₁ hg₁u h c₁ hc₁)
-  have h₂u : g₂ • ℓ.vert i ≠ ℓ.vert i := fun h =>
-    hg₂c (F.frobenius_two _ _ _ hw hu huw.symm g₂ hg₂ hg₂w h c₂ hc₂)
-  have hg₁M : g₁ ∈ M := hEi ⟨MulAction.mem_stabilizer_iff.2 hg₁u, hg₁⟩
-  have hg₂M : g₂ ∈ M := hEi1 ⟨hg₂, MulAction.mem_stabilizer_iff.2 (by
-    rw [show i + 1 + 1 = i + 2 by ring]; exact hg₂w)⟩
-  intro h hh
-  obtain ⟨m, hm, hmα, hmu⟩ := F.transitive_of_two_fixers hu hw huw hg₁ hg₂ hg₁u h₁w hg₂w h₂u hu
-    (F.adj_smul_of_mem_stabilizer hh hu)
-  have hmM : m ∈ M := by
-    have : Subgroup.closure ({g₁, g₂} : Set G) ≤ M := by
-      rw [Subgroup.closure_le]
-      rintro g (rfl | rfl)
-      · exact hg₁M
-      · exact hg₂M
-    exact this hm
-  have hmh : m⁻¹ * h ∈ ℓ.edgeStab (G := G) i :=
-    ⟨MulAction.mem_stabilizer_iff.2 (by rw [mul_smul, ← hmu, inv_smul_smul]),
-      MulAction.mem_stabilizer_iff.2 (by
-        rw [mul_smul, MulAction.mem_stabilizer_iff.1 hh, inv_smul_eq_iff]
-        exact hmα.symm)⟩
-  have : m * (m⁻¹ * h) ∈ M := M.mul_mem hmM (hEi hmh)
-  simpa using this
 
 theorem cen_stab_of_edges (ℓ : Line Γ) (i : ℤ) {z : G}
     (h1 : z ∈ Cen (ℓ.edgeStab (G := G) i : Set G))
@@ -80,7 +40,7 @@ theorem cen_stab_of_edges (ℓ : Line Γ) (i : ℤ) {z : G}
       rcases hs with hs | hs
       · exact h1.2 s hs
       · exact h2.2 s hs
-  have := (Subgroup.mem_centralizer_iff.1 (hle (stab_le_closure_two F ℓ i hh))) z rfl
+  have := (Subgroup.mem_centralizer_iff.1 (hle (P512.stab_le_closure_edges F ℓ i hh))) z rfl
   exact this.symm
 
 omit F in

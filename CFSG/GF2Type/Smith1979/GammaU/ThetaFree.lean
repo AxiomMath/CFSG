@@ -1,8 +1,10 @@
 module
 
 public import CFSG.GF2Type.Smith1979.GammaU.FpfThree
-public import Certificates.Certificate16973
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import Certificates.Kernel.GammaU.SylowFacts
+public import CFSG.GF2Type.Smith1979.GammaU.SylowFacts
 
 public section
 
@@ -14,7 +16,7 @@ open CFSG.GF2Type.Smith1979.GammaU.Viol CFSG.GF2Type.Smith1979.GammaU.Enum Subgr
 variable {i : ℕ}
 
 theorem sylow_facts (hi : i = 0 ∨ i = 1) : SylowFacts i :=
-  Certificates.certificate16973 i hi
+  KD.GUY.sylowFacts i hi
 
 section
 
@@ -35,15 +37,8 @@ end
 
 theorem factorization_17280_three : (17280 : ℕ).factorization 3 = 3 := by
   rw [show (17280 : ℕ) = 3 ^ 3 * 640 by norm_num, Nat.factorization_mul (by norm_num)
-    (by norm_num), Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_three,
+    (by norm_num), add_apply, Nat.Prime.factorization_pow Nat.prime_three,
     Finsupp.single_eq_same, Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
-
-theorem factorization_five_eq_one {n m : ℕ} (h : n = 5 * m) (hm : ¬ 5 ∣ m) :
-    n.factorization 5 = 1 := by
-  have hm0 : m ≠ 0 := by rintro rfl; exact hm (dvd_zero 5)
-  rw [h, show 5 * m = 5 ^ 1 * m by ring, Nat.factorization_mul (by norm_num) hm0,
-    Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_five, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd hm]
 
 section
 
@@ -127,7 +122,7 @@ theorem not_nine_dvd (S : Subgroup (p2 i)) {θ' : p2 i} (hθ' : (θ' : V12 ≃�
     norm_num
   have hAcard : Nat.card A = 27 := by
     have hlt : T' < A := lt_of_le_of_ne le_sup_left fun h =>
-      hθT (h ▸ mem_sup_right (mem_zpowers θ'))
+      hθT (h ▸ Subgroup.mem_sup_right (mem_zpowers θ'))
     have h1 := Subgroup.card_lt_of_lt hlt
     have h2 := Subgroup.card_dvd_of_le hAT3
     rw [hT'] at h1

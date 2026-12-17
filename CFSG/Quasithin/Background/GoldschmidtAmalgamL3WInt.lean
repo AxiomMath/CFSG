@@ -25,7 +25,7 @@ omit [Finite D] in
 theorem card_Vv_B_of_card {n : ℕ} (hU : Nat.card (conjClosure V B) = n)
     {v : CosetGeom (A ⊔ B) A B} (hv : vtype v = true) : Nat.card (Vv V v) = n := by
   obtain ⟨g, rfl⟩ := exists_smul_eq_γ₁ hv
-  rw [Vv_smul h.natural.reduced.2.1, Vv_γ₁ le_sup_right h.natural.reduced.2.1, card_conjSub]
+  rw [Vv_smul h.natural.reduced.2.1, Vv_γ₁ le_sup_right h.natural.reduced.2.1, Loc442Q.card_conjSub_eq]
   exact hU
 
 theorem inf_Zv_eq_bot {u β β' : CosetGeom (A ⊔ B) A B} (hu : vtype u = false)

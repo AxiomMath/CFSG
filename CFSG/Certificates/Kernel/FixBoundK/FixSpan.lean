@@ -2,6 +2,9 @@ module
 
 public import CFSG.Certificates.Kernel.FixBoundK.FixMath
 public import CFSG.Certificates.Kernel.FixBoundK.TrivSound
+import CFSG.Init.Core
+import CFSG.Init.Prelude
+import CFSG.Certificates.Kernel.Spor.PK.Basic
 
 public noncomputable section
 
@@ -99,16 +102,13 @@ theorem dot_Ω_of_par24 {f : Nat} (h : par24 f = 0) : bvec 24 f ⬝ᵥ Ω = 0 :=
   rw [← bvec_omK, ← par24_and_cast, par24_and_omK, h]
   rfl
 
-theorem beqT (a b : Nat) : Nat.beq a b = true ↔ a = b :=
-  ⟨Nat.eq_of_beq_eq_true, fun h => h ▸ Nat.beq_refl a⟩
-
 theorem rowS_iff (f i : Nat) : ∀ (ws : List Nat) (j₀ : Nat), rowS f i ws j₀ = true ↔
     ∀ j < ws.length, par24 (f &&& ws.getD j 0) = if i = j₀ + j then 1 else 0
   | [], _ => iff_of_true rfl fun j hj => absurd hj (Nat.not_lt_zero j)
   | w :: ws, j₀ => by
     change Bool.rec (motive := fun _ => Bool) false (rowS f i ws (Nat.succ j₀))
       (Nat.beq (par24 (f &&& w)) (Bool.rec (motive := fun _ => Nat) 0 1 (Nat.beq i j₀))) = true ↔ _
-    rw [TrivSound.bAnd_eq, Bool.and_eq_true, TrivSound.nIf_beq, beqT, rowS_iff f i ws]
+    rw [KS.PK.bAnd_eq, Bool.and_eq_true, nIf_beq, nat_beq_iff, rowS_iff f i ws]
     constructor
     · rintro ⟨h0, h1⟩ j hj
       cases j with
@@ -132,12 +132,12 @@ theorem dualS_iff (ws : List Nat) : ∀ (fs : List Nat) (i₀ : Nat), dualS ws f
     i₀ + fs.length = ws.length ∧ ∀ i < fs.length, rowS (fs.getD i 0) (i₀ + i) ws 0 = true
   | [], i₀ => by
     change Nat.beq i₀ (lenS ws) = true ↔ _
-    rw [beqT, TrivSound.lenS_eq]
+    rw [nat_beq_iff, TrivSound.lenS_eq]
     simp
   | f :: fs, i₀ => by
     change Bool.rec (motive := fun _ => Bool) false (dualS ws fs (Nat.succ i₀))
       (rowS f i₀ ws 0) = true ↔ _
-    rw [TrivSound.bAnd_eq, Bool.and_eq_true, dualS_iff ws fs]
+    rw [KS.PK.bAnd_eq, Bool.and_eq_true, dualS_iff ws fs]
     constructor
     · rintro ⟨h0, h1, h2⟩
       refine ⟨by simp only [List.length_cons]; omega, fun i hi => ?_⟩
@@ -315,7 +315,7 @@ theorem ysChk_iff (gens : List (List Nat)) (yfT : List (List Nat)) : ∀ (ys : L
   | y :: ys, t₀ => by
     change Bool.rec (motive := fun _ => Bool) false (ysChk gens yfT ys (Nat.succ t₀))
       (Nat.beq (ycolS gens yfT y) (Nat.shiftLeft 1 t₀)) = true ↔ _
-    rw [TrivSound.bAnd_eq, Bool.and_eq_true, beqT, ysChk_iff gens yfT ys]
+    rw [KS.PK.bAnd_eq, Bool.and_eq_true, nat_beq_iff, ysChk_iff gens yfT ys]
     have e : Nat.shiftLeft 1 t₀ = 2 ^ t₀ := Nat.one_shiftLeft t₀
     rw [e]
     constructor
@@ -352,7 +352,7 @@ theorem ysFun_apply (σ : Nat → AutPerm) (n : Nat) (yfT : List (List Nat)) (m 
   simp only [ysFun, LinearMap.pi_apply]
   rw [LinearMap.sum_apply]
   refine Finset.sum_congr rfl fun i _ => ?_
-  simp only [LinearMap.comp_apply, LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_coe,
+  simp only [LinearMap.comp_apply, LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_toLinearMap,
     Submodule.coe_subtype, dotProductEquiv_apply_apply]
 
 theorem fixModΩ_cover {gens : List (List Nat)} {B gs ys : List Nat} {yfT : List (List Nat)}

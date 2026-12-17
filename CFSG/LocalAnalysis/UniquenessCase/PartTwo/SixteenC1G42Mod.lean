@@ -12,14 +12,6 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
 section Mod
 
-theorem s16c1G_quad_one {W : Type*} [CommGroup W] {Q : W → ZMod 2} (hQ : IsQuadF2 Q) :
-    Q 1 = 0 := by
-  have h := hQ.1 1 1 1
-  simp only [polarQ, mul_one] at h
-  have key : ∀ a : ZMod 2, a - a - a = (a - a - a) + (a - a - a) → a = 0 := by
-    decide
-  exact key (Q 1) h
-
 theorem s16c1G_exists_const_of_fixed {W : Type*} [CommGroup W] [Finite W] (φ : MulAut W)
     {A : Subgroup W} (hA : Nat.card W ≤ 2 * Nat.card A) (hfix : ∀ a ∈ A, φ a = a) :
     ∃ c : W, ∀ w : W, φ w = w ∨ φ w = w * c := by
@@ -98,7 +90,7 @@ theorem s16c1G_card_le_of_singular_commutator {W : Type} [CommGroup W] [Finite W
     rcases hc x with h | h
     · apply hx
       rw [h, mul_inv_cancel]
-      exact s16c1G_quad_one hQ.1.1
+      exact quadF2_one hQ.1.1
     · apply hx
       have hxc : g x * x⁻¹ = c := by
         rw [h, mul_assoc, mul_comm c x⁻¹, ← mul_assoc, mul_inv_cancel, one_mul]

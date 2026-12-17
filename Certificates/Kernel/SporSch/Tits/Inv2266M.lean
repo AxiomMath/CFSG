@@ -54,8 +54,6 @@ theorem kTN : siftK 1755 11 (mask 11) (1755 * 11) (pidn 1755 11) TitsN.LR TitsN.
     true := by quickRfl
 theorem kKN : allN 7 (fun j => siftK 1755 11 (mask 11) (1755 * 11) (pidn 1755 11) TitsN.LR TitsN.TRI
     TitsN.BP 5 0 (TitsK.S j)) = true := by quickRfl
-theorem canK : allN 7 (fun j => canonK 1755 11 (mask 11) (1755 * 11) (TitsK.S j)) = true := by
-  quickRfl
 theorem kTree : qtreeK TitsN.BP TitsN.LR TitsN.TR TitsMN.GC TitsMN.CK TitsMN.W = true := by quickRfl
 
 theorem canTRH : allN 5 (fun i => allN (rcnt (TitsH.LR i)) (fun a =>

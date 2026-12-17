@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.Filter.Small.Eigenbasis
 public import CFSG.LinearAlgebra.LinearGroups.Perfect
 public import Mathlib.RingTheory.PiTensorProduct
+import Mathlib.LinearAlgebra.Matrix.SchurComplement
 
 public section
 
@@ -202,8 +203,8 @@ theorem kl3cl_diagonalize {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [
     have h : (y : Matrix ι ι K) * (y : Matrix ι ι K) = 1 := by
       rw [← Units.val_mul, hy, Units.val_one]
     have h' : Matrix.toLin' ((y : Matrix ι ι K) * (y : Matrix ι ι K)) = LinearMap.id := by
-      rw [h, Matrix.toLin'_one]
-    rw [Matrix.toLin'_mul] at h'
+      rw [h, Matrix.toLin'_apply', Matrix.mulVecLin_one]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_mul] at h'
     exact h'
   have hT2' : T ^ 2 = 1 := by rw [sq, hT2]
   obtain ⟨b, μ, hb⟩ := CFSG.GH74.Filter.exists_basis_common_eigenvectors_of_sq_eq_one h2

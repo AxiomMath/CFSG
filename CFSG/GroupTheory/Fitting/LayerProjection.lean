@@ -6,6 +6,9 @@ public import CFSG.GroupTheory.Commutator.SubgroupOf
 public import CFSG.GH74.GLS.Stage2.Local.P34NS12Grp
 public import CFSG.Assembly.Defs
 public import CFSG.GroupTheory.LocalCores.PrimeSetCore
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -89,7 +92,7 @@ theorem componentProjection_eq_of_conj_eq {C : Subgroup H} (hC : CFSG.IsComponen
     (h : ∀ m ∈ C, (y : H) * m * (y : H)⁻¹ = (c : H) * m * (c : H)⁻¹) :
     componentProjection hC hY hZ y = c := by
   have hinj : Function.Injective (MulAut.conj : ↥C →* MulAut ↥C) := by
-    rw [← MonoidHom.ker_eq_bot_iff, CFSG.GroupTheory.ker_conj_eq_center, hZ]
+    rw [← MonoidHom.ker_eq_bot_iff, LocalAnalysis.UniquenessCase.PartOne.Section8.ker_conj, hZ]
   apply_fun (fun z : ↥C => MulAut.conj z) using hinj
   ext m
   exact (componentProjection_conj hC hY hZ y m.2).symm.trans (h m m.2)
@@ -114,13 +117,6 @@ theorem componentProjection_eq_one_of_le_centralizer {C : Subgroup H}
   calc
     (y : H) * m * (y : H)⁻¹ = m := by rw [hc.symm]; group
     _ = ((1 : ↥C) : H) * m * (((1 : ↥C) : H))⁻¹ := by simp
-
-omit [Finite H] in
-theorem eq_bot_of_commutator_eq_self_of_le_centralizer {P : Subgroup H}
-    (hP : ⁅P, P⁆ = P) (h : P ≤ Subgroup.centralizer (P : Set H)) : P = ⊥ := by
-  have hbot : ⁅P, P⁆ = ⊥ := Subgroup.commutator_eq_bot_iff_le_centralizer.mpr h
-  rw [← hP]
-  exact hbot
 
 theorem eq_bot_of_perfect_le_layer_of_centralizes_components {Y : Subgroup H}
     (hY : Y ≤ layer H) (hYp : ⁅Y, Y⁆ = Y)
@@ -219,7 +215,7 @@ theorem eq_bot_of_perfect_of_centralizes_sylow_two {C : Subgroup H}
     change Odd (Tsub.relIndex N)
     exact hrelOdd
   have hPnperf : ⁅Pn, Pn⁆ = Pn := by
-    rw [CFSG.GroupTheory.commutator_subgroupOf_eq (show P ≤ N from le_sup_left)
+    rw [qd46_commutator_subgroupOf (show P ≤ N from le_sup_left)
       (show P ≤ N from le_sup_left), hPp]
   have hPnle : Pn ≤ Tn :=
     CFSG.GH74.GLS.Stage2.Local.P34NS.perfect_le_of_odd_quot hodd hPnperf
@@ -234,16 +230,6 @@ theorem eq_bot_of_perfect_of_centralizes_sylow_two {C : Subgroup H}
     have hqT : q ∈ Tsub := hPleT hq
     exact (hcent p hp ⟨q, hqT⟩).symm
   exact eq_bot_of_commutator_eq_self_of_le_centralizer hPp hPcent
-
-theorem commutator_eq_self_of_isPerfect_subgroup {X : Type*} [Group X] {P : Subgroup X}
-    [Group.IsPerfect ↥P] : ⁅P, P⁆ = P := by
-  rw [← Subgroup.map_subtype_commutator P, Group.IsPerfect.commutator_eq_top]
-  ext x
-  constructor
-  · rintro ⟨y, -, rfl⟩
-    exact y.2
-  · intro hx
-    exact ⟨⟨x, hx⟩, Subgroup.mem_top _, rfl⟩
 
 theorem componentProjection_conj_normalizer {C : Subgroup H} (hC : CFSG.IsComponent C)
     {Y : Subgroup H} (hY : Y ≤ CFSG.layer H) (hZ : Subgroup.center C = ⊥)
@@ -384,7 +370,7 @@ private theorem false_of_two_components {Y R : Subgroup H} (hY : Y ≤ layer H)
   let P : Subgroup ↥C₀ := (componentProjection hC₀ hY (hZ C₀ hC₀)).range
   have : Group.IsPerfect ↥Y := Subgroup.isPerfect_iff.mpr hYp
   have : Group.IsPerfect ↥P := Group.IsPerfect.range _
-  have hPperf : ⁅P, P⁆ = P := commutator_eq_self_of_isPerfect_subgroup
+  have hPperf : ⁅P, P⁆ = P := Subgroup.commutator_eq_self
   have hPcent : ∀ p ∈ P, ∀ t : T₀, p * (t : ↥C₀) = (t : ↥C₀) * p := by
     intro p hp t
     obtain ⟨y, rfl⟩ := hp

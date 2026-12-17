@@ -11,22 +11,22 @@ open Equiv MulAction
 theorem odd_card_fixedPoints {t : Perm (Fin 9)} (ht : t * t = 1) :
     Odd (Fintype.card (fixedBy (Fin 9) t)) := by
   classical
-  have h2 : 2 ∣ t.support.card := Perm.two_dvd_card_support (by rw [sq]; exact ht)
-  have hle : t.support.card ≤ 9 := by
-    calc t.support.card ≤ (Finset.univ : Finset (Fin 9)).card := Finset.card_le_univ _
+  have h2 : 2 ∣ t.supportFinset.card := Perm.two_dvd_card_supportFinset (by rw [sq]; exact ht)
+  have hle : t.supportFinset.card ≤ 9 := by
+    calc t.supportFinset.card ≤ (Finset.univ : Finset (Fin 9)).card := Finset.card_le_univ _
       _ = 9 := by simp
-  have hfix : Fintype.card (fixedBy (Fin 9) t) + t.support.card = 9 := by
+  have hfix : Fintype.card (fixedBy (Fin 9) t) + t.supportFinset.card = 9 := by
     have e : Fintype.card (fixedBy (Fin 9) t) = (Finset.univ.filter fun x => t x = x).card := by
       rw [← Fintype.card_subtype]
       rfl
     rw [e, ← Finset.card_union_of_disjoint]
-    · rw [show (Finset.univ.filter fun x => t x = x) ∪ t.support = Finset.univ by
-        ext x; simp [Perm.mem_support, em]]
+    · rw [show (Finset.univ.filter fun x => t x = x) ∪ t.supportFinset = Finset.univ by
+        ext x; simp [Perm.mem_supportFinset_iff, em]]
       simp
     · rw [Finset.disjoint_left]
       intro x hx hs
       simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hx
-      exact (Perm.mem_support.mp hs) hx
+      exact (Perm.mem_supportFinset_iff.mp hs) hx
   obtain ⟨k, hk⟩ := h2
   refine ⟨4 - k, ?_⟩
   omega

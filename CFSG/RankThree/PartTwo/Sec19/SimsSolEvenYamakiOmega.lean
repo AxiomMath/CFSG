@@ -182,13 +182,10 @@ theorem gens_mem_Lc : (s7Mu ∈ Lc s7c1 ∧ s7Mu' ∈ Lc s7c1 ∧ s7Tau ∈ Lc s
   simp only [mem_Lc]
   decide
 
-theorem s7Check_holds : s7Check () = true :=
-  Certificates.certificate550881
-
 theorem s7Check_spec (g : Perm (Fin 7)) (hg : g 0 ≠ 0) :
     InL32 (s7c1 * g * s7c1⁻¹) ∨ InL32 (s7c2 * g * s7c2⁻¹) ∨
       ∃ w ∈ s7Words (), IsOrd5 (evalWord (s7Letters g) w) := by
-  have h : s7CheckW (s7Words ()) (s7Perms ()) = true := s7Check_holds
+  have h : s7CheckW (s7Words ()) (s7Perms ()) = true := Certificates.certificate550881
   have hmem : g ∈ s7Perms () := mem_permsOfList_of_mem fun x _ => List.mem_finRange x
   have h1 : s7Ok (s7Words ()) g = true := List.all_eq_true.mp h g hmem
   simp only [s7Ok, Bool.or_eq_true, decide_eq_true_eq, List.any_eq_true] at h1

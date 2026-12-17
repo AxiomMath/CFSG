@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.CatTw
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcVacuousTriality
 import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.CompsPTriD4
 import CFSG.HardMathSupport.Dickson.DefCharOuter.Export.ExcTrialityOrient
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public section
 
@@ -63,7 +64,7 @@ theorem s2019OuterComp_trialityD4 {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
   obtain ⟨δc, hδcdef⟩ : ∃ δc, φ' ^ (3 * f') = δc := ⟨_, rfl⟩
   have hδc : ∀ c, δc c = c ^ ℓ ^ (3 * f') := fun c => by
     rw [← hδcdef]
-    exact ringAut_pow_apply_of_frobenius hφ' _ c
+    exact pow_apply_eq_pow_of_frobenius hφ' _ c
   have hδcord : orderOf δc = p := by
     rw [← hδcdef, orderOf_pow_of_dvd (by omega)
       (by rw [hφord', hff']; exact ⟨p, by ring⟩), hφord', hff',

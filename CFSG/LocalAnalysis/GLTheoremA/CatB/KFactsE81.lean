@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.KFactsAbs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_2
 
 public section
 
@@ -20,10 +23,10 @@ theorem exists_normalizing_of_profile {K : Subgroup G} (hp : KProfile (PQuot 3 K
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   set π := piK K with hπ
   let F' : Subgroup ↥K := F.subgroupOf K
-  have hF'e : IsElemAbelian 3 F' := isElemAbelian_subgroupOf hF
+  have hF'e : IsElemAbelian 3 F' := RankThreeTheoremC.thg_isElemAbelian_subgroupOf hF
   have hF'c : Nat.card F' = 3 ^ 4 :=
     (Nat.card_congr (Subgroup.subgroupOfEquivOfLe hFK).toEquiv).trans hF4
-  obtain ⟨P, hFP⟩ := (isPGroup_of_isElemAbelian hF'e).exists_le_sylow
+  obtain ⟨P, hFP⟩ := (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hF'e).exists_le_sylow
   set P' : Subgroup ↥K := (P : Subgroup ↥K) with hP'
   have hPb : (Sylow.mapSurjective (QuotientGroup.mk'_surjective (GLAPPrimeCore 3 ↥K)) P :
       Subgroup (PQuot 3 K)) = P'.map π := Sylow.coe_mapSurjective _ P
@@ -44,7 +47,7 @@ theorem exists_normalizing_of_profile {K : Subgroup G} (hp : KProfile (PQuot 3 K
   have hnormal : (F'.subgroupOf P').Normal :=
     Subgroup.normal_of_index_eq_minFac_card (by rw [hrel, hPc]; norm_num)
   have hPN : ∀ x : ↥P', (x : ↥K) ∈ Subgroup.normalizer (F' : Set ↥K) := fun x =>
-    S8.L84.mem_normalizer_of_subgroupOf hFP (by
+    OddStandard.Solomon75.ec_mem_normalizer_of_subgroupOf hFP (by
       rw [Subgroup.normalizer_eq_top_iff.2 hnormal]
       exact Subgroup.mem_top x)
   have hex : ∃ x : ↥P', (x : ↥K) ∉ Subgroup.centralizer (F' : Set ↥K) := by
@@ -63,7 +66,7 @@ theorem exists_normalizing_of_profile {K : Subgroup G} (hp : KProfile (PQuot 3 K
       exact Subtype.ext (Subgroup.mem_centralizer_iff.1 (hcon z) (h : ↥K) hh).symm
     exact hnc (congrArg Subtype.val (hcomm.is_comm.comm ⟨a', ha'⟩ ⟨b', hb'⟩))
   obtain ⟨x, hxc⟩ := hex
-  refine ⟨((x : ↥K) : G), (x : ↥K).2, S8.L84.mem_normalizer_of_subgroupOf hFK (hPN x), ?_, ?_⟩
+  refine ⟨((x : ↥K) : G), (x : ↥K).2, OddStandard.Solomon75.ec_mem_normalizer_of_subgroupOf hFK (hPN x), ?_, ?_⟩
   · obtain ⟨k, hk⟩ := P.isPGroup x
     exact ⟨k, by simpa using congrArg (fun y : ↥P' => ((y : ↥K) : G)) hk⟩
   · intro hcen
@@ -81,14 +84,14 @@ theorem relIndex_le_of_profile {K : Subgroup G} (hp : KProfile (PQuot 3 K))
   set Y := PQuot 3 K
   set π := piK K with hπ
   let F' : Subgroup ↥K := F.subgroupOf K
-  have hF'e : IsElemAbelian 3 F' := isElemAbelian_subgroupOf hF
+  have hF'e : IsElemAbelian 3 F' := RankThreeTheoremC.thg_isElemAbelian_subgroupOf hF
   have hF'c : Nat.card F' = 3 ^ 4 :=
     (Nat.card_congr (Subgroup.subgroupOfEquivOfLe hFK).toEquiv).trans hF4
-  have hinjF := piK_injective K (isPGroup_of_isElemAbelian hF'e)
+  have hinjF := piK_injective K (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hF'e)
   let Fb : Subgroup Y := F'.map π
   have hFbc : Nat.card Fb = 3 ^ 4 := by
     rw [← card_eq_of_injective_comp_subtype π hinjF, hF'c]
-  have hFbe : IsElemAbelian 3 Fb := S8.L84.isElemAbelian_map π hF'e
+  have hFbe : IsElemAbelian 3 Fb := SignalizerFunctorTheorem.Quadratic.lift_elem_map π hF'e
   let β : ↥Q →* MulAut Y :=
     (CFSG.HardMathSupport.Solomon.LocalBalance.barAut 3 K).comp (Subgroup.inclusion hQK)
   have hβ : ∀ q : ↥Q, β q ∈ (MulAut.conj : Y →* MulAut Y).range := by
@@ -136,11 +139,11 @@ theorem relIndex_le_of_profile {K : Subgroup G} (hp : KProfile (PQuot 3 K))
     simpa [map_inv, mul_assoc] using h1
   have hD3 : IsPGroup 3 D := hQ.of_surjective θ.rangeRestrict θ.rangeRestrict_surjective
   have hsup3 : IsPGroup 3 ↥(Fb ⊔ D) :=
-    IsPGroup.to_sup_of_normal_left' (isPGroup_of_isElemAbelian hFbe) hD3 hDN
+    IsPGroup.to_sup_of_normal_left' (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hFbe) hD3 hDN
   have hle : Nat.card ↥(Fb ⊔ D) ≤ 3 ^ 5 := by
     have h1 := CFSG.RankThree.PartTwo.Sec4.Item434AltPerm.card_le_of_isPGroup hsup3
     rwa [hp.card3] at h1
-  have hprod := card_sup_mul_card_inf_of_le_normalizer hDN
+  have hprod := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hDN
   have hrel := Subgroup.relIndex_mul_card (H := Fb) (K := D)
   have hpos : 0 < Nat.card ↥(Fb ⊓ D) := Nat.card_pos
   have hrelD : Fb.relIndex D ≤ 3 := by
@@ -162,7 +165,7 @@ theorem relIndex_le_of_profile {K : Subgroup G} (hp : KProfile (PQuot 3 K))
     have hmem : (K.normalizerMonoidHom ⟨(q : G), hQK q.2⟩ : MulAut ↥K) ⟨f, hfK⟩ ∈ F' :=
       Subgroup.mem_subgroupOf.2 ((Subgroup.mem_normalizer_iff.1 (hQF q.2) f).1 hf)
     have h1 : θ q * π ⟨f, hfK⟩ * (θ q)⁻¹ = π ⟨f, hfK⟩ := by
-      have hcomm := isElemAbelian_commute hFbe (a := θ q) (b := π ⟨f, hfK⟩) hq
+      have hcomm := RankThreeUC.S15.tiPair_comm hFbe (a := θ q) (b := π ⟨f, hfK⟩) hq
         ⟨_, hfF', rfl⟩
       rw [hcomm]
       group

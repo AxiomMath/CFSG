@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1WCBase
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.TwelveTen
 import TauCeti.RepresentationTheory.CharacterTable.Solvable
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Bridge4
+import CFSG.Shared.Mathlib.Algebra.Pointwise.Stabilizer
 
 public section
 
@@ -47,7 +49,7 @@ theorem S16gRowCtx.factor_permuting_three (h : S16gRowCtx D V₀ V L hV) (hV₀ 
   have hdisj : Y ⊓ D.T = ⊥ :=
     disjoint_iff.mp (IsPGroup.disjoint_of_ne 3 2 (by norm_num) Y D.T hY3 hT2)
   have hcard : Nat.card ↥(Y ⊔ D.T) = 3 ^ a * 2 ^ b := by
-    rw [CFSG.ABGTheoremB.V56.card_sup_of_permutable hperm hdisj, ha, hb]
+    rw [AGLEmbeddingD2.Tits.S3AmalgamBound.card_sup_of_permutable hperm hdisj, ha, hb]
   have hsolv : Group.IsSolvable ↥(Y ⊔ D.T) :=
     TauCeti.isSolvable_of_card_eq_prime_pow_mul_prime_pow Nat.prime_three Nat.prime_two hcard
   have hInE : E1.InE 1 (Y ⊔ D.T) :=
@@ -89,7 +91,7 @@ theorem S16gRowCtx.false_of_permuting_three_good (h : S16gRowCtx D V₀ V L hV)
   have hdisj : Y ⊓ D.T = ⊥ :=
     disjoint_iff.mp (IsPGroup.disjoint_of_ne 3 2 (by norm_num) Y D.T hY3 hT2)
   have hcardH : Nat.card ↥(Y ⊔ D.T) = 3 ^ a * 2 ^ b := by
-    rw [CFSG.ABGTheoremB.V56.card_sup_of_permutable hperm hdisj, ha, hb]
+    rw [AGLEmbeddingD2.Tits.S3AmalgamBound.card_sup_of_permutable hperm hdisj, ha, hb]
   have hm1 : MBarGT D.M V₀ V (D.k + 1) := by rw [hk]; exact hm
   have hm0 : MBarGT D.M V₀ V (D.k + 0) := by
     rw [hk]

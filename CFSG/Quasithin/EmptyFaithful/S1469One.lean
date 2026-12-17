@@ -31,7 +31,7 @@ theorem Setting146.card_pCoreOf_ge (S : Setting146 G T M) {H : Subgroup G} (hH :
   have hZB : quasithinOmegaOneCenter T ≤ B :=
     le_inf (Z_le_conjClosure_VZ T M H)
       (Subgroup.le_centralizer_iff.mp
-        ((S.pCoreOf_le_T hH).trans (le_centralizer_quasithinOmegaOneCenter T)))
+        ((S.pCoreOf_le_T hH).trans (H13.A5.T_le_centralizer_omegaOneCenter T)))
   have h2B : 2 ≤ Nat.card B := by
     have := Subgroup.card_le_of_le hZB
     rwa [S.card_Z] at this

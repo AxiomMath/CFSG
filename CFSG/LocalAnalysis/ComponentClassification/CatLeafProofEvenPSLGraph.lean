@@ -9,6 +9,8 @@ public import CFSG.RankThree.PartOne.KF.U4Model
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofEvenE6
 public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalCTIUnitarySocleForms
 public import CFSG.LocalAnalysis.ComponentClassification.SymmetricLocalEvenSymplecticSource
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -28,11 +30,11 @@ theorem conj_map_fixedSubgroup_eq_inner {P : Type*} [Group P]
   · rintro ⟨x, hx, rfl⟩
     refine ⟨⟨x, rfl⟩, mem_centralizer_singleton_iff.mpr ?_⟩
     have hx' : β x = x := hx
-    rw [commute_iff_eq, RankThree.CASymplecticSubfield.mul_conj_eq β x, hx']
+    rw [commute_iff_eq, aut_mul_conj β x, hx']
   · rintro ⟨⟨x, rfl⟩, hx⟩
     refine ⟨x, ?_, rfl⟩
     have h := mem_centralizer_singleton_iff.mp hx
-    rw [commute_iff_eq, RankThree.CASymplecticSubfield.mul_conj_eq β x] at h
+    rw [commute_iff_eq, aut_mul_conj β x] at h
     exact (hcj (mul_right_cancel h)).symm
 
 @[expose] def fixedInnerEquiv {P : Type*} [Group P]
@@ -112,9 +114,9 @@ theorem evenLieConclusion_of_simple {X Y : Type} [Group X] [Finite X] [Group Y]
   obtain ⟨eZ⟩ := GrSLit.nonempty_fusionZStar_equiv_of_simple hP
     (((MulEquiv.subgroupCongr htop).trans Subgroup.topEquiv).trans e)
   rcases hY with ⟨τ', n', f', hadm, hm⟩ | ⟨⟨eA⟩⟩ | hm
-  · exact Or.inl ⟨τ', n', f', hadm, LieType.CurtisTits.lieModel_of_mulEquiv eZ.symm hm⟩
+  · exact Or.inl ⟨τ', n', f', hadm, Blueprint.LieModel.of_mulEquiv eZ.symm hm⟩
   · exact Or.inr (Or.inl ⟨eZ.trans eA⟩)
-  · exact Or.inr (Or.inr (LieType.CurtisTits.lieModel_of_mulEquiv eZ.symm hm))
+  · exact Or.inr (Or.inr (Blueprint.LieModel.of_mulEquiv eZ.symm hm))
 
 theorem evenLieConclusion_statedSp [Finite K] {f r : ℕ} (hf : 1 ≤ f) (hK : Nat.card K = 2 ^ f)
     (hr : 1 ≤ r) (M : Subgroup (StatedSp r K)) (hM : IsPComponent 2 M) : EvenLieConclusion M := by
@@ -210,7 +212,7 @@ theorem evenPSLGraphInput_holds : EvenPSLGraphInput := by
     have hch : IsCharacteristicP 2 (fixedSubgroup (conjAut n K C * dualAut n K)) := by
       rw [hβ]
       exact isCharacteristicP_fixed_dualAut hf hK (by obtain ⟨r, hr⟩ := hev; omega) hev
-    exact not_isPComponent_of_isCharacteristicP
+    exact Foote5.OddLieCore.Exc.not_isPComponent_two_of_isCharacteristicP
       (LocalAnalysis.ComponentInitial.isCharacteristicP_of_mulEquiv Ψ.symm hch) P hP
   obtain ⟨r, hr1, ⟨eSp⟩⟩ : ∃ r, 1 ≤ r ∧
       Nonempty (matrixIsometryGroup (C : Matrix (Fin n) (Fin n) K) ≃* StatedSp r K) := by

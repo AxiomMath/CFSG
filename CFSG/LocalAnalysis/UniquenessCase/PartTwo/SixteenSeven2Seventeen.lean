@@ -18,7 +18,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesBor
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -31,7 +30,6 @@ public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.A3Structure37Base
 public import CFSG.Quasithin.Background.A3Structure37Comm
 public import CFSG.Quasithin.Background.A3Structure37Frattini
-public import CFSG.Quasithin.Background.A3Structure37KeyBase
 public import CFSG.Quasithin.Background.A3Structure37Schur
 public import CFSG.Quasithin.Background.A3Structure38Part3
 public import CFSG.Quasithin.Background.B1More13A
@@ -40,7 +38,6 @@ public import CFSG.Quasithin.Background.B1MoreEleven
 public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B5CompA
 public import CFSG.Quasithin.Background.B5CompB
-public import CFSG.Quasithin.Background.B6
 public import CFSG.Quasithin.Background.B6Example
 public import CFSG.Quasithin.Background.C124B51Hyp
 public import CFSG.Quasithin.Background.C124BlkTransfer
@@ -57,8 +54,6 @@ public import CFSG.Quasithin.Vol2.Ch1Local
 public import CFSG.RankThree.OrthogonalInvolutions.Witt
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
 
 public section
 
@@ -190,13 +185,13 @@ theorem s16c167_v1Sub_eq_bot_of_inf_fixV (D : Data G) {V₀ V L : Subgroup G}
     have h2 := (mkTil_eq_iff (⊥ : Subgroup G) V hV x 1).1 h1
     simpa using h2
   rw [v1Sub_of_eq_bot D.M (⊥ : Subgroup G) V hV L rfl]
-  exact iSup_eq_bot.2 fun m => conjSubgroup_eq_bot_iff.2 hwSub
+  exact iSup_eq_bot.2 fun m => Vol2.Ch11.SecB.conjSubgroup_eq_bot_iff.2 hwSub
 
 omit [Finite G] in
 theorem s16c167_wTil_inf_fixV_eq_bot_of_odd {V₀ V : Subgroup G} (hV : IsElemAbelian 2 V)
     (L : Subgroup G) (hodd : Odd (Nat.card ↥(lBar V₀ V hV L))) :
     wTil V₀ V hV L ⊓ fixV (lBar V₀ V hV L) = ⊥ := by
-  have h := commV_inf_fixV_eq_bot_of_odd_card (s15_Infra_vtil_sq_eq_one V₀ V hV)
+  have h := commV_inf_fixV_eq_bot_of_odd_card (s15_LP_vtil_sq_eq_one V₀ V hV)
     (barSub V₀ V hV L) hodd
   rwa [commV_eq_commSub] at h
 
@@ -399,5 +394,25 @@ theorem sixteen_seven2_seventeen (D : Data G) (h1217 : R1217 D) (h12 : R16_12 D)
     exact ⟨wConj D.M V₀ V hV L, hn, hle, hind, hsup,
       fun h2 => absurd h9 (s16c167_exclusive_two D hC h2).2.1,
       fun h4 => absurd h9 (s16c167_exclusive_four D h4).1, fun _ => rfl⟩
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.Quasithin
+open CFSG.Open
+open Subgroup
+open CFSG.LocalAnalysis.UniquenessCase.UC22
+variable {G : Type} [Group G] [Finite G]
+
+public theorem s16h_v1Sub_eq_of_odd_card_Z3 (D : Data G) {V₀ V L : Subgroup G}
+    (hV : IsElemAbelian 2 V) (hodd : Odd (Nat.card ↥(lBar V₀ V hV L))) :
+    v1Sub D.M V₀ V hV L = V₀ := by
+  by_cases h0 : V₀ = ⊥
+  · subst h0
+    exact s16c167_v1Sub_eq_bot_of_inf_fixV D hV rfl
+      (s16c167_wTil_inf_fixV_eq_bot_of_odd hV L hodd)
+  · exact v1Sub_of_ne_bot D.M V₀ V hV L h0
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

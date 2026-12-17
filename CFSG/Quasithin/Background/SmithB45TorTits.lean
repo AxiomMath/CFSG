@@ -2,15 +2,11 @@ module
 
 public import CFSG.Quasithin.Background.SmithB45TorLift
 public import CFSG.Quasithin.Background.SmithB42Tits
-public import Certificates.Certificate2263
 public import Certificates.Certificate2264
 public import Certificates.Certificate2266
 public import Certificates.Certificate2268
-public import Certificates.Certificate260140
-public import Certificates.Certificate260420
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
-public import CFSG.Foundations
 public import CFSG.LieType.Chevalley.RootCommutator
 public import CFSG.LieType.Ree.SuzukiSimple
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
@@ -28,14 +24,12 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureProper
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureSylowAssemblyData
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureSylowAssemblyProper
 public import CFSG.Milestones.CL_LIT_SQTK_simple_list
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.A3Structure312Iso
 public import CFSG.Quasithin.Background.B1MoreElevenD
 public import CFSG.Quasithin.Background.B1MoreElevenF
 public import CFSG.Quasithin.Background.B1MoreNineG
 public import CFSG.Quasithin.Background.C2Basic
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -47,9 +41,10 @@ public import CFSG.Quasithin.Background.F9Geometry
 public import CFSG.Quasithin.Background.SmithB45TorCrit
 public import CFSG.Quasithin.EmptyFaithfulMultiple.InputB19Proof
 public import CFSG.RankThree.PartOne.KC.UnitaryPlaneOrthogonal
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Schreier.TitsOther
-public import Certificates.Certificate8026Base
+import Certificates.Kernel.TitsW.P260420
+public import Certificates.Data.SmithB45TitsTor
+public import CFSG.Foundations.Catalog
 
 public noncomputable section
 
@@ -58,11 +53,6 @@ namespace CFSG.Quasithin.B45Tor
 open CFSG.Sporadic.Schreier.Tits CFSG.Certificates CFSG.Certificates.Native CFSG.Monster.B.Co2
   CFSG.Monster.B.Co2.Native CFSG.Quasithin.B42Disp CFSG.Quasithin.B42Tits
 open scoped commutatorElement
-
-theorem titsTor_check :
-    titsTorWordsCheck = true ∧ titsTorPlaneCheck = true ∧ titsTorNormCheck = true ∧
-      titsTorRelCheck = true ∧ titsTorClassCheck = true :=
-  Certificates.certificate260420
 
 theorem rep_titsTorPow {x : Array ℕ} {σ : Equiv.Perm (Fin 1755)} (hx : Rep 1755 x σ) (k : ℕ) :
     Rep 1755 (titsTorPow x k) (σ ^ k) := by
@@ -86,7 +76,7 @@ section Elements
 
 theorem titsTor_words {w : List ℤ} (hw : w ∈ titsTorWords) :
     lettersOK 13 w = true ∧ isInvA 1755 (titsTorArr w) (invCand 1755 (titsTorArr w)) = true := by
-  have h := titsTor_check.1
+  have h := CertificateChecks.KernelTitsW.P260420.facts.1
   simp only [titsTorWordsCheck, List.all_eq_true, Bool.and_eq_true] at h
   exact h w hw
 
@@ -111,7 +101,7 @@ theorem rep_titsTorR (a b : ℕ) : Rep 1755 (titsTorR a b) (Rr₁ ^ a * Rr₂ ^ 
 theorem titsTor_plane :
     Rr₁ ^ 5 = 1 ∧ Rr₂ ^ 5 = 1 ∧ Rr₁ * Rr₂ = Rr₂ * Rr₁ ∧
       ∀ a < 5, ∀ b < 5, Rr₁ ^ a * Rr₂ ^ b = 1 → a = 0 ∧ b = 0 := by
-  have h := titsTor_check.2.1
+  have h := CertificateChecks.KernelTitsW.P260420.facts.2.1
   simp only [titsTorPlaneCheck, Bool.and_eq_true] at h
   obtain ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ := h
   refine ⟨eq_of_eqA (rep_titsTorPow (rep_titsTorArr mem_r₁) 5) rep_idA h1,
@@ -128,7 +118,7 @@ theorem titsTor_norm :
     Ri * Rr₁ * Ri⁻¹ = Rr₁ ^ 4 * Rr₂ ^ 2 ∧ Ri * Rr₂ * Ri⁻¹ = Rr₁ ^ 4 * Rr₂ ^ 1 ∧
       Rj * Rr₁ * Rj⁻¹ = Rr₁ ^ 2 * Rr₂ ^ 0 ∧ Rj * Rr₂ * Rj⁻¹ = Rr₁ ^ 2 * Rr₂ ^ 3 ∧
       Rh * Rr₁ * Rh⁻¹ = Rr₁ ^ 0 * Rr₂ ^ 2 ∧ Rh * Rr₂ * Rh⁻¹ = Rr₁ ^ 2 * Rr₂ ^ 4 := by
-  have h := titsTor_check.2.2.1
+  have h := CertificateChecks.KernelTitsW.P260420.facts.2.2.1
   simp only [titsTorNormCheck, Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩ := h
   exact ⟨eq_of_eqA (rep_conj_titsTor mem_i (rep_titsTorArr mem_r₁)) (rep_titsTorR 4 2) h1,
@@ -142,7 +132,7 @@ theorem titsTor_rel :
     Ri * Ri = Rj * Rj ∧ Ri * Rj * Ri⁻¹ * Rj⁻¹ = Ri * Ri ∧ Rh * Ri * Rh⁻¹ = Rj ∧
       Rh * Rj * Rh⁻¹ = Ri * Rj ∧ Ri * (Ri * Rr₁ * Ri⁻¹) * Ri⁻¹ * Rr₁ = 1 ∧
       Ri * (Ri * Rr₂ * Ri⁻¹) * Ri⁻¹ * Rr₂ = 1 ∧ Ri * Ri * (Ri * Ri) = 1 := by
-  have h := titsTor_check.2.2.2.1
+  have h := CertificateChecks.KernelTitsW.P260420.facts.2.2.2.1
   simp only [titsTorRelCheck, Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩ := h
   have rI := rep_titsTorArr mem_i
@@ -163,7 +153,7 @@ theorem titsTor_class :
     wordIn 13 titsT titsWordGy * (Ri * Ri) * (wordIn 13 titsT titsWordGy)⁻¹ = titsTInv ∧
       wordIn 13 titsT titsWordG₁ * titsZ * (wordIn 13 titsT titsWordG₁)⁻¹ *
         (wordIn 13 titsT titsWordG₂ * titsZ * (wordIn 13 titsT titsWordG₂)⁻¹) = titsTInv := by
-  have h := titsTor_check.2.2.2.2
+  have h := CertificateChecks.KernelTitsW.P260420.facts.2.2.2.2
   simp only [titsTorClassCheck, Bool.and_eq_true] at h
   obtain ⟨h1, h2⟩ := h
   have rI := rep_titsTorArr mem_i
@@ -398,8 +388,8 @@ theorem two_pow_le_index_titsZ {x : L} (hx : IsConj titsZD (modelProj L e x)) :
         ((l₂ : MulAut V) * x * (l₂ : MulAut V)⁻¹) := rfl
     rw [hxtV, sq]
     refine (CFSG.QuasithinUnique.Setup.X5.index_fixV_mul_le _ _).trans ?_
-    rw [CFSG.QuasithinUnique.Setup.X5.index_fixV_conj,
-      CFSG.QuasithinUnique.Setup.X5.index_fixV_conj]
+    rw [FixVLat.index_fixV_zpowers_conj,
+      FixVLat.index_fixV_zpowers_conj]
   by_contra hlt
   push Not at hlt
   have h3 : (fixV (Subgroup.zpowers (x : MulAut V))).index ^ 2 < (2 ^ 6) ^ 2 :=

@@ -66,8 +66,8 @@ theorem e8_toral_E7_quat
   obtain ⟨-, ⟨eQ⟩, -, -⟩ := odd_arbitrary_root_pair_SL2_p_components .E8 K hK2 isRoot_hiE8
   have hQmap : (rootGroup (rootOperatorFamily .E8) K hiE8 ⊔
       rootGroup (rootOperatorFamily .E8) K (-hiE8)).map (adjointGroup .E8 K).subtype = Q := by
-    rw [Subgroup.map_sup, map_subtype_rootGroup _ isRoot_hiE8,
-      map_subtype_rootGroup _ (IsRoot.neg isRoot_hiE8)]
+    rw [Subgroup.map_sup, StandardType.LieKnownR2.TriD4.Bridge.tbridge_map_subtype_rootGroup _ isRoot_hiE8,
+      StandardType.LieKnownR2.TriD4.Bridge.tbridge_map_subtype_rootGroup _ (IsRoot.neg isRoot_hiE8)]
   have hcomm' : Commutes (⨆ k, rankOne (adjDatum (rootOperatorFamily .E8) K).rootGroup
       (e8E7Node k)) (rootGroup (rootOperatorFamily .E8) K hiE8 ⊔
         rootGroup (rootOperatorFamily .E8) K (-hiE8)) :=
@@ -98,7 +98,7 @@ theorem oddExcInnerDiagQuatForm_E8
   obtain ⟨hf, -⟩ := one_le_and_three_le_of_card hp hp2 hKp
   have : CharP K p := finite_field_prime_power_characteristic hp hf hKp
   have hK2 : ringChar K ≠ 2 := by rw [ringChar.eq K p]; exact hp2
-  refine toralCentralizer_quat_of_orbitCheck hK2 e8SignOrbit_check (fun ρ hρ hne => ?_) hb hb1
+  refine toralCentralizer_quat_of_orbitCheck hK2 CertificateChecks.Batch3952.e8SignOrbit_check_0 (fun ρ hρ hne => ?_) hb hb1
   have hlen : e8SignReps.length = 3 := rfl
   rw [hlen] at hρ
   interval_cases ρ

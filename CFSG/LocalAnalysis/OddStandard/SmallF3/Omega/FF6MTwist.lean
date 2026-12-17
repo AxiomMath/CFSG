@@ -82,19 +82,6 @@ private theorem piOrth_conj_mul (a b : OGroup Q) :
     ← mul_assoc a (b * a⁻¹) (piOrth Q), mul_piOrth_comm (a * (b * a⁻¹))]
   exact piOrth_cancel_left (a * (b * a⁻¹))
 
-omit [FiniteDimensional (ZMod 3) V] in
-theorem fixSub_simAct_orthToSim (t : OGroup Q) :
-    fixSub (simAct Q (orthToSim Q t)) = Subgroup.centralizer ({t} : Set (OGroup Q)) := by
-  ext g
-  rw [mem_fixSub_iff, simAct_orthToSim, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    calc g * t = (t * g * t⁻¹) * t := by rw [h]
-      _ = t * g := by group
-  · intro h
-    calc t * g * t⁻¹ = (g * t) * t⁻¹ := by rw [h]
-      _ = g := by group
-
 variable (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 3) V = 6) (hsgn : quadSign Q = -1)
   (ρ : ↥(simGroup Q))
 

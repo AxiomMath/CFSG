@@ -28,7 +28,7 @@ theorem geodUnique_of_iso {V W : Type*} {Γ : SimpleGraph V} {Δ : SimpleGraph W
     intro r hr
     show Γ.dist ((r.map e.symm hmap) 0) ((r.map e.symm hmap) m) = m
     simp only [GPath.map_apply]
-    rw [iso_dist e.symm]
+    rw [SimpleGraph.Iso.dist_eq e.symm]
     exact hr
   have h' := h (p.map e.symm hmap) (q.map e.symm hmap) (hgeo p hp) (hgeo q hq) (by simp [h0])
     (by simp [hm])

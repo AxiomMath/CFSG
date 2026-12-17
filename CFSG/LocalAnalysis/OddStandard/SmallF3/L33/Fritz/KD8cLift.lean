@@ -17,10 +17,6 @@ open KD7 KD8ab Sec8
 variable {X : Type} [Group X] [Finite X] {t : X} {L : Subgroup X} {A : SDData t L}
   {C : A.CaseKD} {S : KDBase A C} {T₁ : Subgroup X}
 
-theorem MC_hom_ext {Y : Type*} [Group Y] {f g : MC →* Y} (h : ∀ x ∈ MC.gens, f x = g x)
-    (x : MC) : f x = g x := by
-  rw [MC.nf_spec x, map_nfProd, map_nfProd, List.map_congr_left h]
-
 namespace Conf
 
 variable (K : Conf S T₁)
@@ -100,7 +96,7 @@ theorem exists_j : ∃ m : MC, inR1 m = true ∧ ∃ j : Fin 8, ∀ b : MC,
   refine ⟨m, hm, j, fun b => ?_⟩
   let F₁ : MC →* X := (MulAut.conj (K.ι m * T.q)).toMonoidHom.comp K.ι
   let F₂ : MC →* X := K.ι.comp (MonoidHom.mk' (phiR j) (phiR_mul j))
-  have := MC_hom_ext (f := F₁) (g := F₂) (fun g hg => by
+  have := KD8c.MC_hom_ext (f := F₁) (g := F₂) (fun g hg => by
     simp only [F₁, F₂, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply,
       MonoidHom.mk'_apply]
     rw [← hj g hg, map_mul, map_mul, map_inv, T.ι_phi]

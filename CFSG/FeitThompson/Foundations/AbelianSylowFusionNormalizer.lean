@@ -3,6 +3,8 @@ module
 public import Mathlib.GroupTheory.Sylow
 import CFSG.FeitThompson.Foundations.SylowNormalizerSelfNormalizing
 import CFSG.FeitThompson.Local.FrattiniArgumentNormalSylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.FeitThompson.Local.FrattiniArgumentNormalSylow
 
 open Pointwise
 
@@ -14,30 +16,6 @@ set_option autoImplicit true
 set_option maxSynthPendingDepth 3
 
 variable {G : Type*} [Group G] {p : ℕ}
-
-private theorem conj_smul_eq_of_subgroupOf {K A B : Subgroup G} (hA : A ≤ K) (hB : B ≤ K) {c : K}
-    (h : MulAut.conj c • A.subgroupOf K = B.subgroupOf K) :
-    MulAut.conj (c : G) • A = B := by
-  ext z
-  constructor
-  · intro hz
-    rw [Subgroup.mem_pointwise_smul_iff_inv_smul_mem] at hz
-    have hzA : (c : G)⁻¹ * z * (c : G) ∈ A := by simpa [MulAut.conj, mul_assoc] using hz
-    have hzK : z ∈ K := by
-      have hrw : z = (c : G) * ((c : G)⁻¹ * z * (c : G)) * (c : G)⁻¹ := by group
-      rw [hrw]
-      exact K.mul_mem (K.mul_mem c.2 (hA hzA)) (K.inv_mem c.2)
-    have hmem : (⟨z, hzK⟩ : K) ∈ MulAut.conj c • A.subgroupOf K := by
-      rw [Subgroup.mem_pointwise_smul_iff_inv_smul_mem, Subgroup.mem_subgroupOf]
-      simpa [MulAut.conj, mul_assoc] using hzA
-    rw [h, Subgroup.mem_subgroupOf] at hmem
-    exact hmem
-  · intro hz
-    have hmem : (⟨z, hB hz⟩ : K) ∈ MulAut.conj c • A.subgroupOf K := by
-      rw [h, Subgroup.mem_subgroupOf]; exact hz
-    rw [Subgroup.mem_pointwise_smul_iff_inv_smul_mem, Subgroup.mem_subgroupOf] at hmem
-    rw [Subgroup.mem_pointwise_smul_iff_inv_smul_mem]
-    simpa [MulAut.conj, mul_assoc] using hmem
 
 variable [Finite G] [Fact p.Prime]
 

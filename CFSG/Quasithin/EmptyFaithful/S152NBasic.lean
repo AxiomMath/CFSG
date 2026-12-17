@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.S151Basic
 public import CFSG.Quasithin.EmptyFaithful.S152NQuot
 public import CFSG.Quasithin.EmptyFaithful.S152NTrans
 public import CFSG.Quasithin.Background.B2FactorizationResidual
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -17,19 +18,19 @@ namespace S152N
 
 theorem isElemAbelian_V154 {T Mc M : Subgroup G} (hs : Setting152 T Mc M) :
     IsElemAbelian 2 (V154 T Mc M) :=
-  isElemAbelian_mono151 (V154_le_VZ T Mc M) (isElemAbelian_VZ hs.qtfe hs.mf.1.1)
+  HardMathSupport.Solomon.Proving.isElemAbelian_two_of_le (V154_le_VZ T Mc M) (isElemAbelian_VZ hs.qtfe hs.mf.1.1)
 
 theorem V154_le_T {T Mc M : Subgroup G} (hs : Setting152 T Mc M) : V154 T Mc M ≤ T :=
-  (V154_le_VZ T Mc M).trans (isTwoReducedIn_VZ hs.qtfe hs.mf.1.1).2
+  (V154_le_VZ T Mc M).trans (s14118_isTwoReducedIn hs.qtfe hs.mf.1.1).2
 
 theorem normalizer_V154_eq {T Mc M : Subgroup G} (hs : Setting152 T Mc M) :
     Subgroup.normalizer (V154 T Mc M : Set G) = M :=
   hs.mf.1.1.1.2 _ ⟨V154 T Mc M, V154_ne_bot hs.qtfe,
-    B2F.isPGroup_of_isElemAbelian (isElemAbelian_V154 hs), rfl⟩ (le_normalizer_V154 T Mc M)
+    G92.isPGroup_two_of_elem (isElemAbelian_V154 hs), rfl⟩ (le_normalizer_V154 T Mc M)
 
 theorem isSylowTwoOf_hStar {T Mc M H : Subgroup G} (hs : Setting152 T Mc M)
     (hH : IsHStar T M H) : IsSylowTwoOf T H :=
-  isSylowTwoOf_of_le151 hs.qtfe.sylow hH.1.1
+  isSylowTwoOf_of_isSylowTwo hs.qtfe.sylow hH.1.1
 
 theorem inf_eq_of_W3 {T Mc M H : Subgroup G} (hs : Setting152 T Mc M) (hH : IsHStar T M H)
     (φ : OTwoQuot H ≃* W3) : M ⊓ H = T := by

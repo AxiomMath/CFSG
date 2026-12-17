@@ -4,7 +4,7 @@ public import CFSG.ClassicalInvolution.Solomon73
 public import CFSG.ClassicalInvolution.Sp62Rec.ModelCR1
 public import CFSG.ClassicalInvolution.Solomon73.YamakiTables
 public import CFSG.ClassicalInvolution.Solomon73.YamakiZRig
-public import Certificates.Certificate550821
+import CFSG.Shared.ClassicalInvolution.Solomon73.YamakiEnum
 
 public section
 
@@ -15,14 +15,14 @@ open CFSG.ClassicalInvolution.Solomon73 CFSG.ClassicalInvolution.Solomon73.Yamak
 section Checks
 
 
-theorem a0EnumCheck_holds : a0EnumCheck () = true := Certificates.certificate550821.1
+theorem a0EnumCheck_holds : a0EnumCheck () = true := CFSG.KD.YamakiA0.cert550821_ok.1
 
-theorem a0AbelCheck_holds : a0AbelCheck () = true := Certificates.certificate550821.2.1
+theorem a0AbelCheck_holds : a0AbelCheck () = true := CFSG.KD.YamakiA0.cert550821_ok.2.1
 
 theorem hhatAlphaCheck_holds : hhatAlphaCheck () = true :=
-  Certificates.certificate550821.2.2.1
+  CFSG.KD.YamakiA0.cert550821_ok.2.2.1
 
-theorem fourCheck_holds : fourCheck () = true := Certificates.certificate550821.2.2.2
+theorem fourCheck_holds : fourCheck () = true := CFSG.KD.YamakiA0.cert550821_ok.2.2.2
 
 theorem a0EnumCheck_spec :
     enumOK (enumA0 ()) (gA0 ()) = true ∧ (enumA0 ()).elems.size = 64 ∧
@@ -85,32 +85,22 @@ theorem yword_pi3 : yword [5, 4] = pi3 := by
   rw [yword_cons, yword_pi12]
   exact congrArg (· * pi12) (ysp_eq 5)
 
-theorem code_alpha : code alpha = (genA ())[5]! := code_yamakiSp 5
-
 end Words
 
 section Enum
 
-theorem exists_lt_of_lookup {E : Enum} {x : StatedSp 3 (ZMod 2)}
-    (h : (E.lookup (code x)).isSome) : ∃ i < E.elems.size, E.elems[i]! = code x := by
-  obtain ⟨i, hi⟩ := Option.isSome_iff_exists.mp h
-  exact ⟨i, (Enum.lookup_spec hi).1, (Enum.lookup_spec hi).2⟩
-
 
 @[expose] def a0Gen (j : ℕ) : StatedSp 3 (ZMod 2) := ysp (j + 3)
 
-theorem size_gA0 : (gA0 ()).size = 6 := by
-  simp only [gA0, Array.size_ofFn]
-
 theorem gA0_get : ∀ j < (gA0 ()).size, (gA0 ())[j]! = code (a0Gen j) := by
   intro j hj
-  rw [size_gA0] at hj
+  rw [CFSG.KC.YamakiA0.size_gA0] at hj
   rw [a0Gen, code_ysp (show j + 3 < 12 by omega)]
   simp only [gA0]
   rw [getElem!_ofFn_nat _ hj]
 
 theorem A0_eq_closure : A0 = Subgroup.closure (a0Gen '' Set.Iio (gA0 ()).size) := by
-  rw [size_gA0, A0]
+  rw [CFSG.KC.YamakiA0.size_gA0, A0]
   congr 1
   ext g
   simp only [Set.mem_image, Set.mem_ofPred_eq, Set.mem_Iio]
@@ -135,7 +125,7 @@ theorem mem_A0_iff_isSome (x : StatedSp 3 (ZMod 2)) :
 
 theorem exists_lt_of_mem_A0 {x : StatedSp 3 (ZMod 2)} (hx : x ∈ A0) :
     ∃ i < (enumA0 ()).elems.size, (enumA0 ()).elems[i]! = code x :=
-  exists_lt_of_lookup ((mem_A0_iff_isSome x).mp hx)
+  CFSG.ClassicalInvolution.Solomon73.Yamaki.exists_lt_of_isSome ((mem_A0_iff_isSome x).mp hx)
 
 theorem card_A0 : Nat.card A0 = 64 := by
   rw [A0_eq_closure, card_closure_eq gA0_get a0EnumCheck_spec.1, a0EnumCheck_spec.2.1]
@@ -166,7 +156,7 @@ theorem mem_S0_iff_isSome (x : StatedSp 3 (ZMod 2)) :
 
 theorem exists_lt_of_mem_S0 {x : StatedSp 3 (ZMod 2)} (hx : x ∈ S0) :
     ∃ i < (enumS0 ()).elems.size, (enumS0 ()).elems[i]! = code x :=
-  exists_lt_of_lookup ((mem_S0_iff_isSome x).mp hx)
+  CFSG.ClassicalInvolution.Solomon73.Yamaki.exists_lt_of_isSome ((mem_S0_iff_isSome x).mp hx)
 
 theorem card_S0 : Nat.card S0 = 512 := by
   rw [S0_eq_closure, card_closure_eq gS0_get enumS0_ok_holds, a0EnumCheck_spec.2.2]
@@ -184,7 +174,7 @@ theorem Hhat_le_centralizer_alpha :
   rintro _ ⟨i, hi, rfl⟩
   rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
   apply code_injective
-  rw [code_mul, code_mul, code_alpha, code_yamakiSp]
+  rw [code_mul, code_mul, Yamaki.code_alpha, code_yamakiSp]
   exact h i.val (mem_idxHhat hi)
 
 end Centralizer

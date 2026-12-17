@@ -2,6 +2,8 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderGlauberman.Section2.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderGlauberman.ClassFunction
+import CFSG.Mathlib.Algebra.Group.ConjFinite
+import CFSG.Mathlib.Algebra.Group.Conj
 
 namespace CFSG
 end CFSG
@@ -70,51 +72,6 @@ public theorem prodChar_isCharacter (χ : ClassFunction G) (ψ : ClassFunction H
   rw [← hτchar p]
   exact congrFun (Representation.char_iso (equiv_charTrans e τ)) p
 
-/-- A character transported along a group isomorphism is a character. -/
-public theorem isCharacter_congr {G : Type u} {H : Type v} [Group G] [Group H]
-    (e : H ≃* G) {χ : ClassFunction G} (hχ : IsCharacter χ) :
-    IsCharacter (fun h : H => χ (e h)) := by
-  rcases hχ with ⟨n, ρ, hχeq⟩
-  refine ⟨n, ρ.comp e, ?_⟩
-  ext h
-  rw [hχeq]
-  rfl
-
-/-- The `g⁻¹`-form scalar product of two product characters factors as the
-product of the scalar products of its factors. -/
-public theorem scalarProductInv_prod_mul' (α α' : ClassFunction G) (β β' : ClassFunction H) :
-    scalarProductInv (G × H) (fun p : G × H => α p.1 * β p.2)
-      (fun p : G × H => α' p.1 * β' p.2) =
-    scalarProductInv G α α' * scalarProductInv H β β' := by
-  classical
-  unfold scalarProductInv
-  have hsum : (∑ p : G × H, (α p.1 * β p.2) * (α' p.1⁻¹ * β' p.2⁻¹)) =
-      (∑ g : G, α g * α' g⁻¹) * (∑ h : H, β h * β' h⁻¹) := by
-    rw [Fintype.sum_prod_type]
-    calc
-      (∑ g : G, ∑ h : H, (α g * β h) * (α' g⁻¹ * β' h⁻¹))
-          = ∑ g : G, (α g * α' g⁻¹) * (∑ h : H, β h * β' h⁻¹) := by
-              refine Finset.sum_congr rfl ?_
-              intro g hg
-              rw [Finset.mul_sum]
-              refine Finset.sum_congr rfl ?_
-              intro h hh
-              ring
-      _ = (∑ g : G, α g * α' g⁻¹) * (∑ h : H, β h * β' h⁻¹) := by
-              rw [Finset.sum_mul]
-  rw [Nat.card_prod]
-  change (↑(Nat.card G * Nat.card H))⁻¹ *
-      (∑ p : G × H, (α p.1 * β p.2) * (α' p.1⁻¹ * β' p.2⁻¹)) =
-    ((↑(Nat.card G))⁻¹ * (∑ g : G, α g * α' g⁻¹)) *
-      ((↑(Nat.card H))⁻¹ * (∑ h : H, β h * β' h⁻¹))
-  rw [hsum]
-  have hG0 : (Nat.card G : ℂ) ≠ 0 := by
-    exact_mod_cast (Nat.card_pos (α := G)).ne'
-  have hH0 : (Nat.card H : ℂ) ≠ 0 := by
-    exact_mod_cast (Nat.card_pos (α := H)).ne'
-  rw [Nat.cast_mul]
-  field_simp [hG0, hH0]
-
 /-- The product of irreducible characters is irreducible. -/
 public theorem prodChar_isIrreducible (χ : ClassFunction G) (ψ : ClassFunction H)
     (hχ : IsIrreducibleCharacter χ) (hψ : IsIrreducibleCharacter ψ) :
@@ -129,36 +86,6 @@ public theorem prodChar_isIrreducible (χ : ClassFunction G) (ψ : ClassFunction
     _ = 1 := by
           rw [isIrreducible_norm_inv_one hχ, isIrreducible_norm_inv_one hψ]
           norm_num
-
-/-- An irreducible character is an irreducible conj-class character. -/
-public theorem isIrreducibleConjCharacter_of_isIrreducibleCharacter {G : Type u} [Group G] [Finite G]
-    {φ : ClassFunction G} (hφ : IsIrreducibleCharacter φ) :
-    IsIrreducibleConjCharacter (toConjClassFunction φ (irreducibleCharacter_isClassFunction hφ)) := by
-  classical
-  let : Fintype G := Fintype.ofFinite G
-  rcases hφ with ⟨n, ρ, hρ, hφeq⟩
-  constructor
-  · refine ⟨n, ρ, ?_⟩
-    cases hφeq
-    exact toConjClassFunction_eq_of_apply (phi := ρ.character)
-      (hphi := irreducibleCharacter_isClassFunction (φ := ρ.character) ⟨n, ρ, hρ, rfl⟩)
-      (Phi := characterClassFunction ρ) (by intro g; rfl)
-  · rw [classFunctionInner_toConjClassFunction]
-    exact irreducible_scalarProduct_self ⟨n, ρ, hρ, hφeq⟩
-
-/-- An irreducible conj-class character is an irreducible character. -/
-public theorem isIrreducibleCharacter_ofConjClassFunction {G : Type u} [Group G] [Finite G]
-    {χ : ConjClassFunction G} (hχ : IsIrreducibleConjCharacter χ) :
-    IsIrreducibleCharacter (ofConjClassFunction χ) := by
-  classical
-  let : Fintype G := Fintype.ofFinite G
-  rcases hχ.1 with ⟨n, ρ, hρ⟩
-  have : Representation.IsIrreducible ρ := by
-    apply (irreducible_iff_character_norm_one (ρ := ρ)).2
-    simpa [hρ] using hχ.2
-  refine ⟨n, ρ, inferInstance, ?_⟩
-  rw [hρ]
-  exact ofConjClassFunction_characterClassFunction (G := G) (V := Fin n → ℂ) (rho := ρ)
 
 /-- The number of irreducible characters equals the number of conjugacy classes. -/
 public theorem fintype_card_irr_eq_conjClasses (G : Type u) [Group G] [Fintype G] :
@@ -194,29 +121,6 @@ public theorem fintype_card_irr_eq_conjClasses (G : Type u) [Group G] [Fintype G
     Fintype.card (Irr G) = Fintype.card ι :=
       Fintype.card_congr (Equiv.ofBijective f hbij).symm
     _ = Nat.card (ConjClasses G) := hcard
-
-/-- In a commutative finite group, the number of conjugacy classes is the group
-order. -/
-public theorem nat_card_conjClasses_eq_card_of_isMulCommutative (G : Type u) [Group G]
-    [IsMulCommutative G] [Fintype G] :
-    Nat.card (ConjClasses G) = Nat.card G := by
-  classical
-  let : Finite G := Finite.of_fintype G
-  have h := card_comm_eq_card_conjClasses_mul_card G
-  have hcomm : Nat.card {p : G × G // Commute p.1 p.2} = Nat.card G * Nat.card G := by
-    let e : G × G ≃ {p : G × G // Commute p.1 p.2} := Equiv.ofBijective
-      (fun p : G × G => ⟨p, (isMulCommutative_iff.mp (inferInstance : IsMulCommutative G)) p.1 p.2⟩)
-      (by
-        constructor
-        · intro p q hEq
-          exact Prod.ext (congrArg (fun x : {p : G × G // Commute p.1 p.2} => x.1.1) hEq)
-            (congrArg (fun x : {p : G × G // Commute p.1 p.2} => x.1.2) hEq)
-        · intro q
-          exact ⟨(q.1.1, q.1.2), rfl⟩)
-    exact (Nat.card_congr e).symm.trans (Nat.card_prod G G)
-  have h' : Nat.card (ConjClasses G) * Nat.card G = Nat.card G * Nat.card G := by
-    rw [← h, hcomm]
-  exact Nat.eq_of_mul_eq_mul_left (Nat.card_pos (α := G)) (by simpa [mul_comm] using h')
 
 /-- For a finite cyclic group, the number of irreducible characters is the group
 order. -/
@@ -302,21 +206,6 @@ public theorem exists_irr_constituent_of_character {G : Type u} [Group G] [Finty
       _ = (ms i₀ : ℂ) := by simp
   rw [hsp]
   exact_mod_cast hms
-
-omit [Fintype G] [Fintype H] in
-private theorem isConj_prod_iff (x y : G × H) :
-    IsConj x y ↔ IsConj x.1 y.1 ∧ IsConj x.2 y.2 := by
-  constructor
-  · intro h
-    exact ⟨(MonoidHom.fst G H).map_isConj h, (MonoidHom.snd G H).map_isConj h⟩
-  · rintro ⟨hx, hy⟩
-    rw [isConj_iff] at hx hy ⊢
-    rcases hx with ⟨a, ha⟩
-    rcases hy with ⟨b, hb⟩
-    refine ⟨(a, b), ?_⟩
-    ext
-    · exact ha
-    · exact hb
 
 private noncomputable def conjClassesProdEquiv : ConjClasses (G × H) ≃
     ConjClasses G × ConjClasses H :=

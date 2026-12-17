@@ -55,12 +55,12 @@ theorem nonempty_mulEquiv_of_cayleyOK {T : Type} [Group T] [DecidableEq T] {cap 
     intro a b hab
     by_contra hne
     have hne' : a.val ≠ b.val := fun h => hne (Fin.ext h)
-    have hall := allIn_eq_true.1 hdist
+    have hall := KS.PK.mth_allIn_iff.1 hdist
     rcases Nat.lt_or_gt_of_ne hne' with hlt | hlt
-    · have := allIn_eq_true.1 (hall a.val (Nat.zero_le _) (by omega)) b.val (by omega)
+    · have := KS.PK.mth_allIn_iff.1 (hall a.val (Nat.zero_le _) (by omega)) b.val (by omega)
         (by omega)
       exact (of_decide_eq_true this) hab
-    · have := allIn_eq_true.1 (hall b.val (Nat.zero_le _) (by omega)) a.val (by omega)
+    · have := KS.PK.mth_allIn_iff.1 (hall b.val (Nat.zero_le _) (by omega)) a.val (by omega)
         (by omega)
       exact (of_decide_eq_true this) hab.symm
   have hlen' : (ws.map elemW).length = ts.length := by simpa using hlen
@@ -68,13 +68,13 @@ theorem nonempty_mulEquiv_of_cayleyOK {T : Type} [Group T] [DecidableEq T] {cap 
   refine TwoHSData.nonempty_mulEquiv_of_cayley_enum X (ws.map elemW) ts hlen'
     (by rw [hX, mem_map_elemW_set]) (n := L.size) (fun k => tablePerm 1408 L[k.val]!)
     (fun k => fv.getD k.val 1) hinjE (fun k => (hrepk k).2) hcov ⟨0, hpos⟩
-    ((tblEq_iff_eq (hrepk ⟨0, hpos⟩).1 (Rep.idT (by norm_num))).1 h0) hf0 ?_ hinjF
+    ((KS.Tbl.tblEq_iff_eq (hrepk ⟨0, hpos⟩).1 (Rep.idT (by norm_num))).1 h0) hf0 ?_ hinjF
     (hinjF.bijective_of_nat_card_le (by rw [hT, Nat.card_fin, hsizeL])).2
   intro k i
   have hiw : i.val < ws.length := by simpa using i.2
   have hgs : (tabsW ws).toArray.size = ws.length := by simp [tabsW]
-  have h1 := allIn_eq_true.1 hstep k.val (Nat.zero_le _) k.2
-  have h2 := allIn_eq_true.1 h1 i.val (Nat.zero_le _) (by rw [hgs]; exact hiw)
+  have h1 := KS.PK.mth_allIn_iff.1 hstep k.val (Nat.zero_le _) k.2
+  have h2 := KS.PK.mth_allIn_iff.1 h1 i.val (Nat.zero_le _) (by rw [hgs]; exact hiw)
   simp only [List.any_eq_true, Bool.and_eq_true, decide_eq_true_eq, List.mem_range] at h2
   obtain ⟨j, hj, hy, hfj⟩ := h2
   have hwi : wordOK (ws.get ⟨i.val, hiw⟩) = true :=
@@ -86,7 +86,7 @@ theorem nonempty_mulEquiv_of_cayleyOK {T : Type} [Group T] [DecidableEq T] {cap 
   have hprod := Rep.compT (hrepk k).1 hrw
   rw [← htab] at hprod
   refine ⟨⟨j, hj⟩, ?_, ?_⟩
-  · have := (tblEq_iff_eq hprod (hrepk ⟨j, hj⟩).1).1 hy
+  · have := (KS.Tbl.tblEq_iff_eq hprod (hrepk ⟨j, hj⟩).1).1 hy
     simpa [List.getElem_map] using this.symm
   · have hit : i.val < ts.length := by omega
     have e1 : ts.toArray.getD i.val 1 = ts.get (Fin.cast hlen' i) := by

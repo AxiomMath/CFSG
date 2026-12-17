@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.C1PackS15212A
 public import CFSG.Quasithin.EmptyFaithful.S152Y22
 public import CFSG.Quasithin.Background.C1PackS15348
+import CFSG.Mathlib.Algebra.Group.Int.Units
 
 public section
 
@@ -126,15 +127,6 @@ theorem relIndex_pCoreOf_oTwoUpper (φ : OTwoQuot H ≃* S152N.W3) :
   rw [S152Y.pCoreOf_eq_inf_of_normalizer hKH (le_normalizer_oTwoUpper H),
     relIndex_inf_pCoreOf_eq_card hKH, hcard]
 
-omit [Finite G] in
-theorem eq_one_of_pow_two_pow_of_pow_three' {A : Type*} [Group A] {z : A} {k : ℕ}
-    (h2 : z ^ 2 ^ k = 1) (h3 : z ^ 3 = 1) : z = 1 := by
-  have h : orderOf z ∣ Nat.gcd (2 ^ k) 3 :=
-    Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one h2) (orderOf_dvd_of_pow_eq_one h3)
-  have hc : Nat.gcd (2 ^ k) 3 = 1 := Nat.Coprime.pow_left k (by norm_num : Nat.Coprime 2 3)
-  rw [hc] at h
-  exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp h)
-
 namespace St12
 
 variable (s : St12 T Mc M H B)
@@ -154,14 +146,14 @@ theorem inf_le_pCoreOf (φ : OTwoQuot H ≃* S152N.W3) {y : G} (hyK : y ∈ oTwo
   have h3 : (QuotientGroup.mk ⟨y, hyH⟩ : OTwoQuot H) ^ 3 = 1 := by
     rw [← QuotientGroup.mk_pow]
     exact (mk_eq_one_iff_mem_pCoreOf (⟨y, hyH⟩ ^ 3 : ↥H)).mpr (pow_three_mem_pCoreOf φ hyK)
-  exact (mk_eq_one_iff_mem_pCoreOf ⟨y, hyH⟩).mp (eq_one_of_pow_two_pow_of_pow_three' h2 h3)
+  exact (mk_eq_one_iff_mem_pCoreOf ⟨y, hyH⟩).mp (eq_one_of_pow_two_pow_of_pow_three h2 h3)
 
 theorem xi : IsXi T (oTwoUpper H) := by
   obtain ⟨φ⟩ := s.iso
   have hKH : oTwoUpper H ≤ H := oTwoUpper_le H
   have hpK : pCoreOf 2 (oTwoUpper H) = oTwoUpper H ⊓ pCoreOf 2 H :=
     S152Y.pCoreOf_eq_inf_of_normalizer hKH (le_normalizer_oTwoUpper H)
-  refine ⟨(C1Pack153.oTwoUpper_idem' H).symm, s.T_le_H.trans (le_normalizer_oTwoUpper H), ?_, 3,
+  refine ⟨(S15221.oTwoUpper_idem_eq H).symm, s.T_le_H.trans (le_normalizer_oTwoUpper H), ?_, 3,
     Nat.prime_three, by norm_num, ?_, Or.inl ?_, ?_⟩
   · rw [s.sup_eq]
     exact s.hH.1.2

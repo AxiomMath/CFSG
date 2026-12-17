@@ -10,6 +10,7 @@ public import Mathlib.Tactic.ENatToNat
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -126,17 +127,6 @@ theorem unitSignedSwapMatrix_mem {i j : Fin m} (hij : i ≠ j) :
         Equiv.sum_comp (Equiv.swap i j) fun r => h.bar (x r) * y r
 
 omit h in
-theorem exists_fin_ne_ne (hm : 3 ≤ m) (i r : Fin m) : ∃ l : Fin m, l ≠ i ∧ l ≠ r := by
-  have key : ∀ a : ℕ, a < 3 → a ≠ (i : ℕ) → a ≠ (r : ℕ) → ∃ l : Fin m, l ≠ i ∧ l ≠ r :=
-    fun a ha hai har => ⟨⟨a, by omega⟩, fun h0 => hai (congrArg Fin.val h0),
-      fun h0 => har (congrArg Fin.val h0)⟩
-  by_cases h0 : (0 : ℕ) ≠ i ∧ (0 : ℕ) ≠ r
-  · exact key 0 (by norm_num) h0.1 h0.2
-  by_cases h1 : (1 : ℕ) ≠ i ∧ (1 : ℕ) ≠ r
-  · exact key 1 (by norm_num) h1.1 h1.2
-  exact key 2 (by norm_num) (by omega) (by omega)
-
-omit h in
 theorem unitSignedSwap_single {i j : Fin m} (hij : i ≠ j) (a : E) :
     unitSignedSwap i j (Pi.single i a) = Pi.single j a := by
   funext r
@@ -161,7 +151,7 @@ theorem coordinate_commutant_scalar (h2 : (2 : E) ≠ 0) (hm : 3 ≤ m) {c : E}
     ∃ a : E, ∀ u, X u = a • u := by
   have hsupp : ∀ (i : Fin m) (a : E) (r : Fin m), r ≠ i → X (Pi.single i a) r = 0 := by
     intro i a r hri
-    obtain ⟨l, hli, hlr⟩ := exists_fin_ne_ne hm i r
+    obtain ⟨l, hli, hlr⟩ := exists_ne_ne hm i r
     have h1 := congrFun (hs i l (Ne.symm hli) (Pi.single i a)) r
     have h3 : diagonal (unitSignDiag i l) *ᵥ Pi.single i a = -Pi.single i a := by
       funext r'
@@ -180,7 +170,7 @@ theorem coordinate_commutant_scalar (h2 : (2 : E) ≠ 0) (hm : 3 ≤ m) {c : E}
     exact zero_ne_one hcN
   have hlam : ∀ (i : Fin m) (a : E), X (Pi.single i (c * a)) = c • X (Pi.single i a) := by
     intro i a
-    obtain ⟨j, hji, -⟩ := exists_fin_ne_ne hm i i
+    obtain ⟨j, hji, -⟩ := exists_ne_ne hm i i
     have h1 := hd i j (Ne.symm hji) (Pi.single i a)
     have h3 : diagonal (unitLambdaDiag c i j) *ᵥ Pi.single i a = Pi.single i (c * a) := by
       funext r

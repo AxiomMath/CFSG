@@ -4,6 +4,11 @@ public import CFSG.HardMathSupport.Meierfrankenfeld.AGL81.I542.A6Section
 public import CFSG.HardMathSupport.Meierfrankenfeld.AGL81.I542.MS24
 public import CFSG.HardMathSupport.Meierfrankenfeld.GeneralFF.ComponentSection
 public import CFSG.HardMathSupport.Meierfrankenfeld.AGL81.I542.L32Tools
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -14,20 +19,6 @@ open scoped commutatorElement IsMulCommutative
 
 variable {G : Type*} [Group G]
 
-theorem isPerfect_of_isSimpleGroup {K : Type*} [Group K] [IsSimpleGroup K]
-    (h : ∃ a b : K, a * b ≠ b * a) : Group.IsPerfect K := by
-  refine ⟨?_⟩
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator K) with h1 | h1
-  · exfalso
-    obtain ⟨a, b, hab⟩ := h
-    apply hab
-    have h2 : ⁅a, b⁆ ∈ commutator K := by
-      rw [commutator_def]
-      exact Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-    rw [h1, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at h2
-    exact h2
-  · exact h1
-
 theorem isQuasisimple_of_mulEquiv {K : Type*} [Group K] [IsSimpleGroup K]
     (hK : Subgroup.center K = ⊥) (hnab : ∃ a b : K, a * b ≠ b * a) {L : Subgroup G}
     (eL : ↥L ≃* K) :
@@ -36,7 +27,7 @@ theorem isQuasisimple_of_mulEquiv {K : Type*} [Group K] [IsSimpleGroup K]
   have hLnab : ∃ a b : ↥L, a * b ≠ b * a := by
     obtain ⟨a, b, hab⟩ := hnab
     exact ⟨eL.symm a, eL.symm b, fun h => hab (by simpa using congrArg eL h)⟩
-  have hperf : Group.IsPerfect ↥L := isPerfect_of_isSimpleGroup hLnab
+  have hperf : Group.IsPerfect ↥L := Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hLnab
   have hcenL : Subgroup.center ↥L = ⊥ := by
     rw [eq_bot_iff]
     intro z hz
@@ -63,16 +54,6 @@ theorem isQuasisimple_of_mulEquiv {K : Type*} [Group K] [IsSimpleGroup K]
     simpa [Subgroup.map_top, Subgroup.range_subtype] using h1.symm
   exact ⟨hq, hLL, hcenL, hLnab⟩
 
-theorem center_alt6 : Subgroup.center (alternatingGroup (Fin 6)) = ⊥ :=
-  alternatingGroup.center_eq_bot (by rw [Nat.card_eq_fintype_card, Fintype.card_fin]; norm_num)
-
-theorem isSimpleGroup_alt6 : IsSimpleGroup (alternatingGroup (Fin 6)) :=
-  alternatingGroup.isSimpleGroup (by rw [Nat.card_eq_fintype_card, Fintype.card_fin]; norm_num)
-
-theorem exists_ne_comm_alt6 : ∃ a b : alternatingGroup (Fin 6), a * b ≠ b * a :=
-  ⟨c3A6, ⟨Equiv.swap 0 1 * Equiv.swap 2 3, by rw [Equiv.Perm.mem_alternatingGroup]; decide⟩,
-    by decide⟩
-
 variable {W : Type} [AddCommGroup W] [Module (ZMod 2) W]
 
 theorem a6_core [Finite G] [Finite W] (ρ : Representation (ZMod 2) G W)
@@ -85,7 +66,7 @@ theorem a6_core [Finite G] [Finite W] (ρ : Representation (ZMod 2) G W)
   classical
   have : Module.Finite (ZMod 2) W := Module.Finite.of_finite
   have := isSimpleGroup_alt6
-  obtain ⟨hq, hLL, -, hLnab⟩ := isQuasisimple_of_mulEquiv center_alt6 exists_ne_comm_alt6 eL
+  obtain ⟨hq, hLL, -, hLnab⟩ := isQuasisimple_of_mulEquiv center_alternatingGroup_six LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian eL
   have hKnt : ¬ L ≤ cenOn ρ L ⊤ := by
     intro h
     obtain ⟨a, b, hab⟩ := hLnab
@@ -107,7 +88,7 @@ theorem a6_core [Finite G] [Finite W] (ρ : Representation (ZMod 2) G W)
     CFSG.elemPow_eq_one_of_isElementaryAbelian (A := A) b (hBA hb)
   have hBN : B ≤ Subgroup.normalizer (L : Set G) := hBA.trans hAN
   have hLB : ⁅L, B⁆ = L := by
-    refine commutator_eq_of_ne_bot hq hBN fun hbot => ?_
+    refine QuasithinUnique.Setup.Layer.comm_eq_of_quasisimple hq hBN fun hbot => ?_
     obtain ⟨b, hb, hbc⟩ := Set.not_subset.mp hBU
     obtain ⟨k, hk, u, -, hne⟩ := hmove b hb hbc
     apply hne

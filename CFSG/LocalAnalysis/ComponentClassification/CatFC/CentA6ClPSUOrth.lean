@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentA6ClPSUBase
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofA6Orth2
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -29,7 +30,7 @@ variable {k W : Type} [Field k] [Finite k] [AddCommGroup W] [Module k W] [Finite
   {e : ℕ}
 
 theorem psu_three_pow_facts (he : 1 ≤ e) : 3 ≤ 3 ^ e ∧ (2 ≤ e → 9 ≤ 3 ^ e) := by
-  refine ⟨OddInner.three_le_pow Nat.prime_three (by norm_num) he, fun h2 => ?_⟩
+  refine ⟨three_le_prime_pow Nat.prime_three (by norm_num) he, fun h2 => ?_⟩
   calc 9 = 3 ^ 2 := by norm_num
     _ ≤ 3 ^ e := Nat.pow_le_pow_right (by norm_num) h2
 
@@ -212,7 +213,7 @@ theorem psu_orth_six_nonsplit_has27 (hO : LieOrderFormulasInput) (he : 1 ≤ e)
   have hadm : StatedLieAdmissible .PSU 4 3 e := ⟨Nat.prime_three, he, by norm_num, hnq⟩
   have hmod : LieModel (commutator (TauCeti.QuadraticMap.orthogonalGroup Q) ⧸
       Subgroup.center (commutator (TauCeti.QuadraticMap.orthogonalGroup Q))) .PSU 4 3 e :=
-    LieType.CurtisTits.lieModel_of_mulEquiv eTot.symm
+    LieModel.of_mulEquiv eTot.symm
       (Or.inl ⟨by decide, ⟨hadm, extension (δ : k), inferInstance, inferInstance, hF,
         ⟨MulEquiv.refl _⟩⟩⟩)
   exact PSUHas27Sub.of_lieModel hO _ hq.1 hadm hmod (by simp [lieSylowExponent]; omega)
@@ -239,7 +240,7 @@ theorem psu_orth_quadPlus_has27 (hO : LieOrderFormulasInput) (he : 1 ≤ e) (hk 
     (Or.inl (by norm_num)) (Or.inl (by norm_num))
   have hrq : CFSG.IsQuasisimple (rhoGL (K := k)).range :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv eD hq
-  obtain ⟨eS⟩ := nonempty_centerQuotient_equiv_range hSL rhoGL (ne_bot_of_isQuasisimple hrq)
+  obtain ⟨eS⟩ := HarrisLit.T1.P51e.Orth.nonempty_centerQuotient_range hSL rhoGL (LocalAnalysis.RankThreeTheoremC.Generic41Spor.a10t1_sub_quasi_ne_bot hrq)
   let eTot : commutator (TauCeti.QuadraticMap.orthogonalGroup (quadPlus 3 k)) ⧸
       Subgroup.center (commutator (TauCeti.QuadraticMap.orthogonalGroup (quadPlus 3 k))) ≃*
       Matrix.ProjectiveSpecialLinearGroup (Fin 4) k :=
@@ -250,7 +251,7 @@ theorem psu_orth_quadPlus_has27 (hO : LieOrderFormulasInput) (he : 1 ≤ e) (hk 
       fun h => by have := (Prod.mk.inj h).1; omega⟩
   have hmod : LieModel (commutator (TauCeti.QuadraticMap.orthogonalGroup (quadPlus 3 k)) ⧸
       Subgroup.center (commutator (TauCeti.QuadraticMap.orthogonalGroup (quadPlus 3 k)))) .PSL 4 3 e :=
-    CFSG.LieType.CurtisTits.lieModel_of_mulEquiv eTot.symm
+    LieModel.of_mulEquiv eTot.symm
       (Or.inl ⟨by decide, ⟨hadm, k, inferInstance, inferInstance, hk,
         ⟨projectiveSpecialLinearGroupEquivStatedProj 4 k⟩⟩⟩)
   exact PSUHas27Sub.of_lieModel hO _ hq.1 hadm hmod (by simp [lieSylowExponent]; omega)

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Chevalley.GraphFixedRankOneImage
 public import CFSG.LieType.Chevalley.LangStronglyOrthogonalCommute
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public noncomputable section
 
@@ -21,7 +22,7 @@ theorem e6_fold_roots :
     [⟨1, by decide⟩, ⟨0, by decide⟩, ⟨3, by decide⟩, ⟨2, by decide⟩, ⟨1, by decide⟩,
         ⟨2, by decide⟩, ⟨3, by decide⟩].foldl (fun v a => TwistTag.E6.orbitReflection a • v)
         (e6Vec ![0, 0, 0, 1, 0, 0]) = e6Vec ![1, 2, 2, 3, 2, 1] := by
-  simp only [TwistTag.orbitReflection, wordProd_smul]
+  simp only [TwistTag.orbitReflection, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   decide +kernel
 
 theorem map_conj_orbitN_rootPair (t : TwistTag) (σ : K →+* K) (a : Fin t.foldedTag.rank)

@@ -88,7 +88,7 @@ theorem oddPCoreInClosure_E6_four (K : Type) [Field K] [Finite K] {f : ℕ} [Cha
     have hy1 : y = 1 := hψinj (by rw [h1, map_one])
     rw [hy1, orderOf_one] at hy
     omega
-  · obtain ⟨Pt, hPtq, hcomm, hcent, Y₀, hY₀, hY₀o⟩ := hnon (Set.nonempty_iff_ne_empty.2 hSig)
+  · obtain ⟨Pt, hPtq, hcomm, hcent, Y₀, hY₀, hY₀o⟩ := hnon (Set.ne_empty_iff_nonempty.1 hSig)
     have hQD : Pt ≤ ψ.range := by
       rw [← hcomm, Subgroup.commutator_le]
       intro u hu v hv

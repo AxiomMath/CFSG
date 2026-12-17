@@ -7,6 +7,9 @@ import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsLieSub
 import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35K6bA
 public import CFSG.Quasithin.Background.AutOnBasics
 public import CFSG.Quasithin.Background.Equivariance
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -86,26 +89,6 @@ theorem IsGomiCharPairGN.map_mulEquiv {S S₁ S₂ : Subgroup Ω} (h : IsGomiCha
   rcases hall Ω' G (ι.comp ψ.toMonoidHom) (hι.comp ψ.injective) (hrange ▸ hQ) with h1 | h2
   · exact Or.inl (hmap S₁ ▸ h1)
   · exact Or.inr (hmap S₂ ▸ h2)
-
-private theorem charPair_le_normalizer_commutator {H₁ H₂ K : Subgroup Ω}
-    (h₁ : K ≤ Subgroup.normalizer (H₁ : Set Ω)) (h₂ : K ≤ Subgroup.normalizer (H₂ : Set Ω)) :
-    K ≤ Subgroup.normalizer ((⁅H₁, H₂⁆ : Subgroup Ω) : Set Ω) := by
-  have key : ∀ g ∈ K, ∀ x ∈ ⁅H₁, H₂⁆, g * x * g⁻¹ ∈ ⁅H₁, H₂⁆ := by
-    intro g hg x hx
-    have : (⁅H₁, H₂⁆).map (MulAut.conj g).toMonoidHom ≤ ⁅H₁, H₂⁆ := by
-      rw [Subgroup.map_commutator]
-      apply Subgroup.commutator_mono
-      · rintro _ ⟨y, hy, rfl⟩
-        exact (Subgroup.mem_normalizer_iff.1 (h₁ hg) y).1 hy
-      · rintro _ ⟨y, hy, rfl⟩
-        exact (Subgroup.mem_normalizer_iff.1 (h₂ hg) y).1 hy
-    exact this ⟨x, hx, rfl⟩
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨key g hg x, fun hx => ?_⟩
-  have := key g⁻¹ (K.inv_mem hg) _ hx
-  simpa [mul_assoc] using this
 
 section Parabolic
 
@@ -201,12 +184,7 @@ section Centralizer
 variable [Finite Ω]
 
 omit [Finite Ω] in
-private theorem charPair_omegaOneCenterOf_le_centerOf (X : Subgroup Ω) :
-    omegaOneCenterOf X ≤ centerOf X :=
-  (Subgroup.closure_le _).mpr fun _ hx => hx.1
-
-omit [Finite Ω] in
-private theorem charPair_le_normalizer_gomiV (G : Subgroup Ω) :
+public theorem charPair_le_normalizer_gomiV (G : Subgroup Ω) :
     G ≤ Subgroup.normalizer (gomiV G : Set Ω) := by
   have hGQ : G ≤ Subgroup.normalizer (pCoreOf 2 G : Set Ω) :=
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 G
@@ -238,30 +216,9 @@ private theorem charPair_le_normalizer_gomiV (G : Subgroup Ω) :
   have := key g⁻¹ (G.inv_mem hg) _ hx
   simpa [mul_assoc] using this
 
-omit [Finite Ω] in
-private theorem charPair_le_normalizer_vZ (S G : Subgroup Ω) :
-    G ≤ Subgroup.normalizer (VZ S G : Set Ω) := by
-  have key : ∀ g ∈ G, ∀ x ∈ VZ S G, g * x * g⁻¹ ∈ VZ S G := by
-    intro g hg x hx
-    have hsub : (VZ S G).map (MulAut.conj g).toMonoidHom ≤ VZ S G := by
-      show (Subgroup.closure _).map _ ≤ _
-      rw [MonoidHom.map_closure]
-      apply Subgroup.closure_mono
-      rintro _ ⟨y, ⟨h', hh', z, hz, rfl⟩, rfl⟩
-      exact ⟨g * h', G.mul_mem hg hh', z, hz, by
-        show g * h' * z * (g * h')⁻¹ = g * (h' * z * h'⁻¹) * g⁻¹
-        group⟩
-    exact hsub ⟨x, hx, rfl⟩
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨key g hg x, fun hx => ?_⟩
-  have := key g⁻¹ (G.inv_mem hg) _ hx
-  simpa [mul_assoc] using this
-
 theorem IsGomiQ.omegaOneCenterOf_le_gomiV {S G : Subgroup Ω} (h : IsGomiQ S G) :
     omegaOneCenterOf S ≤ gomiV G := by
-  have hQS : pCoreOf 2 G ≤ S := B6.pCoreOf_two_le_of_isSylowTwoOf h.sylow
+  have hQS : pCoreOf 2 G ≤ S := Quasithin.pCoreOf_le_of_isSylowTwoOf h.sylow
   apply Subgroup.closure_mono
   rintro x ⟨⟨hxS, hxC⟩, hx2⟩
   exact ⟨⟨h.charTwo ⟨h.sylow.1 hxS, Subgroup.centralizer_le hQS hxC⟩,
@@ -370,7 +327,7 @@ theorem IsGomiQ.inf_centralizer_vZ_le {S G : Subgroup Ω} (h : IsGomiQ S G)
   set K := G ⊓ Subgroup.centralizer (VZ S G : Set Ω) with hKdef
   have hKG : K ≤ G := inf_le_left
   have hVV : VZ S G ≤ gomiV G := h.vZ_le_gomiV
-  have hGV0 := charPair_le_normalizer_vZ S G
+  have hGV0 := Quasithin.le_normalizer_VZ S G
   have hkerK : ∀ g : G, α g = 1 → (g : Ω) ∈ K := fun g hg => by
     have h1 : g ∈ α.ker := hg
     rw [hαk, Subgroup.mem_subgroupOf] at h1
@@ -388,7 +345,7 @@ theorem IsGomiQ.inf_centralizer_vZ_le {S G : Subgroup Ω} (h : IsGomiQ S G)
       _ = g * (k * (g⁻¹ * v * g)) * g⁻¹ := by rw [hc]
       _ = g * k * g⁻¹ * v := by group
   by_contra hne
-  obtain ⟨k, hkK, hkC⟩ := IsConcreteLE.not_le_iff_exists.mp hne
+  obtain ⟨k, hkK, hkC⟩ := not_le_iff_exists_mem_notMem.mp hne
   have hAne : (K.subgroupOf G).map α ≠ ⊥ := by
     intro hbot
     have hm : α ⟨k, hkK.1⟩ ∈ (K.subgroupOf G).map α := ⟨⟨k, hkK.1⟩, hkK, rfl⟩
@@ -440,7 +397,7 @@ theorem IsGomiQ.inf_centralizer_vZ_le {S G : Subgroup Ω} (h : IsGomiQ S G)
   have hzV : z ∈ VZ S G := Subgroup.subset_closure ⟨1, G.one_mem, z, hz, by group⟩
   have hk : z * (s⁻¹ * g) = (s⁻¹ * g) * z := Subgroup.mem_centralizer_iff.mp hsg.2 z hzV
   have hs' : s * z = z * s :=
-    Subgroup.mem_centralizer_iff.mp (charPair_omegaOneCenterOf_le_centerOf S hz).2 s hs
+    Subgroup.mem_centralizer_iff.mp (H13.U3.GC137.omegaOneCenterOf_le_gc S hz).2 s hs
   calc z * g = z * s * (s⁻¹ * g) := by group
     _ = s * (z * (s⁻¹ * g)) := by rw [← hs', mul_assoc]
     _ = s * ((s⁻¹ * g) * z) := by rw [hk]
@@ -451,26 +408,6 @@ end Centralizer
 section Natural
 
 variable [Finite Ω]
-
-private theorem charPair_exists_sl2_mulVec_eq {F : Type} [Field F] {w t : Fin 2 → F}
-    (hw : w ≠ 0) (ht : t ≠ 0) :
-    ∃ A : Matrix.SpecialLinearGroup (Fin 2) F, (A : Matrix (Fin 2) (Fin 2) F) *ᵥ w = t := by
-  have key : ∀ v : Fin 2 → F, v ≠ 0 → ∃ B : Matrix.SpecialLinearGroup (Fin 2) F,
-      (B : Matrix (Fin 2) (Fin 2) F) *ᵥ ![1, 0] = v := by
-    intro v hv
-    by_cases h0 : v 0 = 0
-    · have h1 : v 1 ≠ 0 := fun h1 => hv (funext fun i => by fin_cases i <;> simp [h0, h1])
-      refine ⟨⟨!![0, -(v 1)⁻¹; v 1, 0], by simp [Matrix.det_fin_two, h1]⟩, ?_⟩
-      funext i
-      fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two, h0]
-    · refine ⟨⟨!![v 0, 0; v 1, (v 0)⁻¹], by simp [Matrix.det_fin_two, h0]⟩, ?_⟩
-      funext i
-      fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-  obtain ⟨B, hB⟩ := key w hw
-  obtain ⟨C, hC⟩ := key t ht
-  refine ⟨C * B⁻¹, ?_⟩
-  rw [← hB, Matrix.mulVec_mulVec, ← Matrix.SpecialLinearGroup.coe_mul, mul_assoc,
-    inv_mul_cancel, mul_one, hC]
 
 omit [Finite Ω] in
 private theorem charPair_exists_autOn_equiv {X : Type*} [Group X] {G V : Subgroup Ω}
@@ -533,7 +470,7 @@ private theorem IsGomiQ.hasNaturalFstar_of_four_le {S G : Subgroup Ω} (h : IsGo
       Multiplicative.toAdd (β v) =
         (α g : Matrix (Fin 2) (Fin 2) F).mulVec (Multiplicative.toAdd (β u))) :
     HasNaturalFstar G (VZ S G) := by
-  have hGV0 := charPair_le_normalizer_vZ S G
+  have hGV0 := Quasithin.le_normalizer_VZ S G
   have hVV := h.vZ_le_gomiV
   have hαk0 : α.ker = (Subgroup.centralizer (VZ S G : Set Ω)).subgroupOf G := by
     rw [hαk]
@@ -555,7 +492,7 @@ private theorem IsGomiQ.hasNaturalFstar_of_four_le {S G : Subgroup Ω} (h : IsGo
   rw [hK]
   have hWW : (⁅VZ S G, G⁆ : Subgroup Ω) ≤ ⁅gomiV G, G⁆ := Subgroup.commutator_mono hVV le_rfl
   have hWn : G ≤ Subgroup.normalizer ((⁅VZ S G, G⁆ : Subgroup Ω) : Set Ω) :=
-    charPair_le_normalizer_commutator hGV0 Subgroup.le_normalizer
+    H13.A5.le_normalizer_commutator hGV0 Subgroup.le_normalizer
   obtain ⟨β', hβ'⟩ : ∃ β' : ↥(⁅VZ S G, G⁆ : Subgroup Ω) →* Multiplicative (Fin 2 → F),
       ∀ u, β' u = β (Subgroup.inclusion hWW u) :=
     ⟨β.comp (Subgroup.inclusion hWW), MonoidHom.comp_apply β (Subgroup.inclusion hWW)⟩
@@ -571,7 +508,7 @@ private theorem IsGomiQ.hasNaturalFstar_of_four_le {S G : Subgroup Ω} (h : IsGo
     rw [hβ', hβ']
     exact hβe g _ _ (by rw [Subgroup.coe_inclusion, Subgroup.coe_inclusion]; exact huv)
   refine charPair_isNatL2Section_of hF α hαk0 ?_ β' ?_ ?_ hβ'e
-  · rw [MonoidHom.range_eq_top.mpr hαs, CFSG.Quasithin.C126.Nat.commutator_sl2_eq_top h4]
+  · rw [MonoidHom.range_eq_top.mpr hαs, Vol2.KGNat.commutator_SL2_eq_top h4]
   ·
     have hne : ∃ u : ↥(⁅VZ S G, G⁆ : Subgroup Ω), β' u ≠ 1 := by
       by_contra hall
@@ -596,12 +533,12 @@ private theorem IsGomiQ.hasNaturalFstar_of_four_le {S G : Subgroup Ω} (h : IsGo
           Subgroup.range_subtype] at this
       have htop : (commutator ↥G).map α = ⊤ := by
         rw [commutator_def, Subgroup.map_commutator, Subgroup.map_top_of_surjective α hαs,
-          ← commutator_def, CFSG.Quasithin.C126.Nat.commutator_sl2_eq_top h4]
+          ← commutator_def, Vol2.KGNat.commutator_SL2_eq_top h4]
       have hbot : (commutator ↥G).map α = ⊥ := by
         rw [eq_bot_iff]
         rintro _ ⟨x, hx, rfl⟩
         exact hcomm hx
-      obtain ⟨u, hu⟩ := charPair_exists_sl2_mulVec_eq (F := F) (w := ![1, 0]) (t := ![0, 1])
+      obtain ⟨u, hu⟩ := exists_sl2_mulVec_eq (F := F) (a₀ := ![1, 0]) (a₁ := ![0, 1])
         (by simp [funext_iff, Fin.forall_fin_two]) (by simp [funext_iff, Fin.forall_fin_two])
       have h1 : u ∈ (commutator ↥G).map α := htop ▸ Subgroup.mem_top u
       rw [hbot, Subgroup.mem_bot] at h1
@@ -615,7 +552,7 @@ private theorem IsGomiQ.hasNaturalFstar_of_four_le {S G : Subgroup Ω} (h : IsGo
         rw [← ofAdd_toAdd (β' u), h0, ofAdd_zero])
       have ht' : Multiplicative.toAdd t ≠ 0 := fun h0 => ht (by
         rw [← ofAdd_toAdd t, h0, ofAdd_zero])
-      obtain ⟨A, hA⟩ := charPair_exists_sl2_mulVec_eq hu' ht'
+      obtain ⟨A, hA⟩ := exists_sl2_mulVec_eq hu' ht'
       obtain ⟨g, hg⟩ := hαs A
       have hmem : (g : Ω) * u * (g : Ω)⁻¹ ∈ (⁅VZ S G, G⁆ : Subgroup Ω) :=
         (Subgroup.mem_normalizer_iff.mp (hWn g.2) u).mp u.2
@@ -629,8 +566,8 @@ private theorem IsGomiQ.hasNaturalFstar_of_four_le {S G : Subgroup Ω} (h : IsGo
 omit [Finite Ω] in
 private theorem charPair_gomiV_comm {G : Subgroup Ω} {a b : Ω} (ha : a ∈ gomiV G)
     (hb : b ∈ gomiV G) : a * b = b * a :=
-  Subgroup.mem_centralizer_iff.mp (charPair_omegaOneCenterOf_le_centerOf _ hb).2 a
-    (charPair_omegaOneCenterOf_le_centerOf _ ha).1
+  Subgroup.mem_centralizer_iff.mp (H13.U3.GC137.omegaOneCenterOf_le_gc _ hb).2 a
+    (H13.U3.GC137.omegaOneCenterOf_le_gc _ ha).1
 
 omit [Finite Ω] in
 private theorem charPair_gomiV_inv {G : Subgroup Ω} {x : Ω} (hx : x ∈ gomiV G) : x⁻¹ = x := by
@@ -705,7 +642,7 @@ private theorem IsGomiQ.hasNaturalFstar_of_sl2F2 {S G : Subgroup Ω} (h : IsGomi
       Multiplicative.toAdd (β v) =
         (α g : Matrix (Fin 2) (Fin 2) (ZMod 2)).mulVec (Multiplicative.toAdd (β u))) :
     HasNaturalFstar G (VZ S G) := by
-  have hGV0 := charPair_le_normalizer_vZ S G
+  have hGV0 := Quasithin.le_normalizer_VZ S G
   have hVV := h.vZ_le_gomiV
   have hαk0 : α.ker = (Subgroup.centralizer (VZ S G : Set Ω)).subgroupOf G := by
     rw [hαk]
@@ -744,7 +681,7 @@ private theorem IsGomiQ.hasNaturalFstar_of_sl2F2 {S G : Subgroup Ω} (h : IsGomi
     Subgroup.commutator_mono hVV hKG
   have hWn : fstarPre G (VZ S G) ≤
       Subgroup.normalizer ((⁅VZ S G, fstarPre G (VZ S G)⁆ : Subgroup Ω) : Set Ω) :=
-    charPair_le_normalizer_commutator (hKG.trans hGV0) Subgroup.le_normalizer
+    H13.A5.le_normalizer_commutator (hKG.trans hGV0) Subgroup.le_normalizer
   obtain ⟨βK, hβK⟩ : ∃ βK : ↥(⁅VZ S G, fstarPre G (VZ S G)⁆ : Subgroup Ω) →*
       Multiplicative (Fin 2 → ZMod 2), ∀ u, βK u = β (Subgroup.inclusion hWW u) :=
     ⟨β.comp (Subgroup.inclusion hWW), MonoidHom.comp_apply β (Subgroup.inclusion hWW)⟩
@@ -948,7 +885,7 @@ theorem commutator_pCoreOf_twoResidual_le_gomiV [Finite Ω] {G : Subgroup Ω}
   have hLU : L ≤ Subgroup.normalizer (blockU L : Set Ω) :=
     Subgroup.normalizer_commutator_ge_right _ _
   have hQU : Q ≤ Subgroup.normalizer (blockU L : Set Ω) :=
-    charPair_le_normalizer_commutator (hQG.trans hGQL) (hQG.trans hGL)
+    H13.A5.le_normalizer_commutator (hQG.trans hGQL) (hQG.trans hGL)
   have hUL : blockU L ≤ ⁅blockU L, L⁆ := charPair_commutator_le hQL2 hLQL h1
   have hconjZL : ∀ l ∈ L, ∀ z ∈ blockZ L, l * z * l⁻¹ = z := fun l hl z hz => by
     rw [hZL z hz l hl, mul_inv_cancel_right]
@@ -1032,7 +969,7 @@ theorem commutator_pCoreOf_twoResidual_le_gomiV [Finite Ω] {G : Subgroup Ω}
       have : (((blockU L).subgroupOf Q).map π).Normal :=
         hUn.map π (QuotientGroup.mk'_surjective _)
       have hne : ((blockU L).subgroupOf Q).map π ≠ ⊥ := by
-        obtain ⟨u, hu, huZ⟩ := _root_.IsConcreteLE.exists_of_lt hZU
+        obtain ⟨u, hu, huZ⟩ := _root_.exists_mem_notMem_of_lt hZU
         intro hbot
         have hmem : π ⟨u, hUQ' hu⟩ ∈ ((blockU L).subgroupOf Q).map π :=
           ⟨⟨u, hUQ' hu⟩, hu, rfl⟩
@@ -1128,3 +1065,15 @@ end Block
 end CFSG.GroupTheory
 
 end
+
+namespace CFSG.GroupTheory
+open CFSG.Open
+open CFSG.Quasithin
+open scoped IsMulCommutative
+variable {Ω : Type} [Group Ω] [Finite Ω] {G : Subgroup Ω}
+
+omit [Finite Ω] in
+public theorem gomiV_le_pCoreOf_eoff (G : Subgroup Ω) : gomiV G ≤ pCoreOf 2 G :=
+  (Subgroup.closure_le _).mpr fun _ hx => hx.1.1
+
+end CFSG.GroupTheory

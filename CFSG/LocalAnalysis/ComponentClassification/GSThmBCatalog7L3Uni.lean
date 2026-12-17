@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.OddClassSelectorU
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7L3Lin
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -44,7 +46,7 @@ theorem su_linear_false3 (h : UnitaryFieldData p f E) (hp : p ≠ 2) (hn : finra
     obtain ⟨-, hsepP, hsepM, e, he⟩ := hsplit hN
     have hsymm : ∀ P : Submodule E V, (B.domRestrict₁₂ P P).IsSymm := fun P =>
       ⟨fun x y => hB.eq (x : V) (y : V)⟩
-    rcases fst_eq_or_snd_eq_of_isComponent_prod (isComponent_map_of_isComponent e hY₁) with
+    rcases fst_eq_or_snd_eq_of_isComponent_prod (LocalCores.isComponent_map_mulEquiv e hY₁) with
       h2 | h1
     ·
       have h2' : ∀ x ∈ Y.subgroupOf (centralizer ({T} : Set (sesqUnitaryGroup B))),
@@ -100,7 +102,7 @@ theorem su_field_iso3 (h : UnitaryFieldData p f E) (hp : p ≠ 2) (hn : finrank 
     have h2 : (2 : h.fixedField) ≠ 0 := fun h0 => by
       have h1 := congrArg h.fixedField.subtype h0
       rw [map_ofNat, map_zero] at h1
-      exact two_ne_zero_of_odd h hp h1
+      exact GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp h1
     have hQ : (CatalogueBOrthogonalDescent.originalQuadratic B').polarBilin.Nondegenerate := by
       rw [CatalogueBOrthogonalDescent.originalQuadratic_polarBilin B' hsym h2]
       exact hnd
@@ -147,7 +149,7 @@ theorem psu3_component_iso {A : Type} [Group A] {W : Subgroup A} [W.Normal]
     obtain ⟨x, y, hxy⟩ := hWnab
     refine ⟨θ x, θ y, fun h => hxy (θ.injective ?_)⟩
     rw [map_mul, map_mul, h]
-  have hZ := OutcomeLocal.center_eq_bot_of_isSimpleGroup hnab
+  have hZ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab
   obtain ⟨ρ, X, hinj, -, hX, -, ⟨eLX⟩⟩ := fixed_component_of_socle hCW θ hZ hLCW
   have hsX : SmallSource X := smallSource_of_mulEquiv eLX hs
   have hβ : orderOf (ρ a) = 2 := (orderOf_injective ρ hinj a).trans ha
@@ -183,7 +185,7 @@ theorem psu3_component_iso {A : Type} [Group A] {W : Subgroup A} [W.Normal]
         apply hι
         rw [he, hyz]
         exact hzψ
-    have h1 := SymmetricLocal.isComponentOf_map_of_injective ι hι hX
+    have h1 := StandardType.E6ThreeModel.isComponentOf_map_of_injective ι hι hX
     rw [hmap] at h1
     refine isComponentOf_of_normal_le h1 inf_le_right ?_
     constructor
@@ -226,7 +228,7 @@ theorem psu3_component_iso {A : Type} [Group A] {W : Subgroup A} [W.Normal]
       calc T * (T * g * T⁻¹) * T⁻¹ = (T * T) * g * (T * T)⁻¹ := by group
         _ = g := by rw [← h1, mul_inv_cancel_right]
     obtain ⟨Y, hY, ⟨σY, hσYs, hσYk, hσYv⟩, -⟩ := central_lift _ hZc _ hφZ hφφ hX₂
-    rw [fixedSubgroup_conj] at hY
+    rw [AschbacherComponentInvolution.fixed_conjugation_eq_centralizer] at hY
     refine su_linear_false3 hud hp2 (by rw [hdim]; omega) (hypForm_isSymm hud)
       (hypForm_separatingLeft hud) hT hY σY hσYs hσYk (fun y hy => ?_) hsX₂
     have h1 := hσYv y

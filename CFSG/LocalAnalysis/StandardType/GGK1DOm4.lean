@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartOne.KC.OrthogonalFixedDickson
 public import CFSG.LocalAnalysis.StandardType.GGTableBOrthRestTailBlock
 public import CFSG.GroupTheory.WeirSylow.OrthogonalOrders
 public import CFSG.CharacterTheory.Wreathed.CentralSL2.Basic
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_2
 
 public section
 
@@ -353,7 +354,7 @@ private theorem ggK1Do4_card_T {K : Type} [Field K] [CharP K 2] :
 private theorem ggK1Do4_card_SL2_prod {K : Type} [Field K] [Finite K] :
     Nat.card (Matrix.SpecialLinearGroup (Fin 2) K × Matrix.SpecialLinearGroup (Fin 2) K) =
       (Nat.card K * (Nat.card K ^ 2 - 1)) ^ 2 := by
-  rw [Nat.card_prod, CFSG.Wreathed.CentralSL2.card_SL_two K]
+  rw [Nat.card_prod, LocalAnalysis.WeakClosure81.CfgLemmaQ.card_specialLinearGroup_two K]
   ring
 
 private theorem ggK1Do4_card_omega {K : Type} [Field K] [Finite K] [CharP K 2] :

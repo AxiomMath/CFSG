@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixAutKFinerTagsFactors
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerPDivOmegaRegular
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -145,7 +147,7 @@ theorem ggNotExcThree_orthDerived {K : Type} [Field K] [Finite K] [CharP K 2] {W
     obtain ⟨j, hj⟩ := CFSG.ComponentClassification.UnbalancedCatalog.even_finrank_of_charTwo Q hQ
     exact ⟨j - 1, by omega⟩
   have hm1 : 1 ≤ m := by omega
-  obtain ⟨a, -, ha⟩ := exists_card_eq_two_pow K
+  obtain ⟨a, -, ha⟩ := spHomTriv_card K
   have ha2 : 2 ≤ a := by
     by_contra hlt
     have : 2 ^ a ≤ 2 ^ 1 := Nat.pow_le_pow_right (by norm_num) (by omega)
@@ -164,25 +166,6 @@ theorem ggNotExcThree_orthDerived {K : Type} [Field K] [Finite K] [CharP K 2] {W
     rw [hk, heq, ha] at hcard
     exact ggAKFG_orth_ne ha2 hm1 (fun _ => rfl) hN₀ hcard
 
-theorem injective_specialRho_inl (K : Type*) [Field K] :
-    Function.Injective ((specialRho (K := K)).comp (MonoidHom.inl _ _)) := by
-  rw [injective_iff_map_eq_one]
-  intro A hA
-  have h := congrArg (fun g : DeterminantIsometries K => g.val (1 : Matrix (Fin 2) (Fin 2) K)) hA
-  simp only [MonoidHom.comp_apply, MonoidHom.inl_apply] at h
-  rw [specialRho_apply] at h
-  exact Subtype.ext (by simpa using h)
-
-theorem injective_specialRho_inr (K : Type*) [Field K] :
-    Function.Injective ((specialRho (K := K)).comp (MonoidHom.inr _ _)) := by
-  rw [injective_iff_map_eq_one]
-  intro B hB
-  have h := congrArg (fun g : DeterminantIsometries K => g.val (1 : Matrix (Fin 2) (Fin 2) K)) hB
-  simp only [MonoidHom.comp_apply, MonoidHom.inr_apply] at h
-  rw [specialRho_apply] at h
-  have h1 : B⁻¹ = 1 := Subtype.ext (by simpa using h)
-  rw [← inv_inv B, h1, inv_one]
-
 theorem exists_subCoreFamily_orthRegular_excThree {K : Type} [Field K] [Finite K] [CharP K 2]
     {W : Type} [AddCommGroup W] [Module K W] [FiniteDimensional K W] (Q : QuadraticForm K W)
     (hQ : (polarBilin Q).Nondegenerate) (hK4 : 4 ≤ Nat.card K) :
@@ -199,7 +182,7 @@ theorem exists_subCoreFamily_orthRegular_excThree {K : Type} [Field K] [Finite K
         (isSolvable_of_no_prime_gt_three' (hexc hsmall)), fun c => c.elim⟩
     have hZ : ∀ z ∈ ⁅O, O⁆, (∀ y ∈ ⁅O, O⁆, z * y = y * z) → z ^ 2 = 1 → z = 1 :=
       fun z hz hzc _ => eq_one_of_commute_orthDerived hQ h3 hsmall
-        (LayerFacts.ggCommutator_self_le O hz) hzc
+        (Subgroup.commutator_le_self O hz) hzc
     have hder : LayerFacts.ggDer O 1 = ⁅O, O⁆ := by
       rw [LayerFacts.ggDer_succ, LayerFacts.ggDer_zero]
     by_cases hsplit : finrank K W = 4 ∧ ∃ S : Submodule K W, finrank K S = 2 ∧ ∀ x ∈ S, Q x = 0
@@ -260,9 +243,9 @@ theorem exists_subCoreFamily_orthRegular_excThree {K : Type} [Field K] [Finite K
         exact hLgood b
     ·
       obtain ⟨hq, hodd⟩ := LayerPDiv.isQuasisimple_commutator_of_not_split hQ h3 hsplit
-      refine ⟨Unit, fun _ => ⁅O, O⁆, ⟨fun _ => LayerFacts.ggCommutator_self_le O,
-        fun _ => ggSubnormal_of_normal (LayerFacts.ggCommutator_self_le O)
-          fun u hu s hs => LayerPDiv.conj_mem_commutator_self O hu hs, fun _ => hq, ⟨1, ?_⟩,
+      refine ⟨Unit, fun _ => ⁅O, O⁆, ⟨fun _ => Subgroup.commutator_le_self O,
+        fun _ => ggSubnormal_of_normal (Subgroup.commutator_le_self O)
+          fun u hu s hs => layer_conj_mem O hu hs, fun _ => hq, ⟨1, ?_⟩,
         fun z hz hzc hz2 => ?_⟩, fun _ => ?_⟩
       · rw [hder, iSup_const]
       · rw [iSup_const] at hz hzc
@@ -272,7 +255,7 @@ theorem exists_subCoreFamily_orthRegular_excThree {K : Type} [Field K] [Finite K
           intro x hx
           rw [Subgroup.mem_bot]
           exact Subtype.ext (eq_one_of_commute_orthDerived hQ h3 hsmall
-            (LayerFacts.ggCommutator_self_le O x.2) fun y hy =>
+            (Subgroup.commutator_le_self O x.2) fun y hy =>
               (congrArg Subtype.val (Subgroup.mem_center_iff.mp hx ⟨y, hy⟩)).symm)
         exact ggNotExcThree_orthDerived hQ hK4 h3 hsplit hodd hZbot
   · exact ⟨Empty, _, isSubCoreFamily_of_isSolvable

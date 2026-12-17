@@ -44,6 +44,10 @@ public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Init.Data.Array.Basic
+import CFSG.Init.Data.List.Control
+import CFSG.Init.Prelude
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -75,7 +79,7 @@ theorem rec_eq_foldl (step : Nat → Nat → Nat) (N : Nat) :
         (Nat.rec (motive := fun _ => Nat → Nat) (fun c => c)
           (fun r ih c => strictN (step (Nat.sub (Nat.sub N r) 1) c) ih) r) =
         (List.range' (N - (r + 1)) (r + 1)).foldl (fun c j => step j c) c
-    rw [strictN_app, ih (by omega) (step (Nat.sub (Nat.sub N r) 1) c), e, List.foldl_cons]
+    rw [QMdlK.strictN_q, ih (by omega) (step (Nat.sub (Nat.sub N r) 1) c), e, List.foldl_cons]
 
 theorem loop_eq_foldl (step : Nat → Nat → Nat) (N c : Nat) :
     Nat.rec (motive := fun _ => Nat → Nat) (fun c => c)
@@ -111,7 +115,7 @@ theorem cPoint_eq (n w m ng : Nat) (G GI T E : Nat → Nat) (i c : Nat) :
     cPoint n w m ng G GI T E i c =
       (List.range ng).foldl (fun c k => cStep n w m T (T i) (E i) (G k) (GI k) k c) c := by
   unfold cPoint
-  rw [strictN_app, strictN_app]
+  rw [QMdlK.strictN_q, QMdlK.strictN_q]
   exact loop_eq_foldl (fun k c => cStep n w m T (T i) (E i) (G k) (GI k) k c) ng c
 
 @[expose] noncomputable def rstK (n w m ng : Nat) (G GI T E : Nat → Nat) (i c : Nat) : Nat :=
@@ -121,7 +125,7 @@ theorem runCK_eq (n w m ng : Nat) (G GI T E : Nat → Nat) (N : Nat) :
     runCK n w m ng G GI T E N =
       (List.range N).foldl (fun c i => rstK n w m ng G GI T E i c) 1 := by
   unfold runCK
-  simp only [nIf_ite, Nat.blt_eq]
+  simp only [nIf_eq, Nat.blt_eq]
   exact loop_eq_foldl (fun i c => rstK n w m ng G GI T E i c) N 1
 
 open CFSG.KS.BfsReplay CFSG.KS.PEnum
@@ -147,10 +151,6 @@ structure PinFC (n w ng N : Nat) (G GI T : Nat → Nat) (gens ginv : Array Tab) 
   canT : ∀ i < N, canonK n w (mask w) (n * w) (T i) = true
   inj : ∀ a < N, ∀ b < N, T a = T b → a = b
 
-theorem getElem!_ofFn_of_lt {α : Type} [Inhabited α] {m : Nat} (f : Fin m → α) {k : Nat}
-    (hk : k < m) : (Array.ofFn f)[k]! = f ⟨k, hk⟩ := by
-  rw [getElem!_pos _ k (by simpa using hk), Array.getElem_ofFn]
-
 theorem comp_assoc_of_lt {p q r : Tab} (hr : ∀ i < n, r[i]! < n) :
     comp n (comp n p q) r = comp n p (comp n q r) := by
   unfold comp
@@ -159,8 +159,8 @@ theorem comp_assoc_of_lt {p q r : Tab} (hr : ∀ i < n, r[i]! < n) :
   · intro i h1 h2
     have hi : i < n := by simpa using h1
     rw [Array.getElem_ofFn, Array.getElem_ofFn]
-    rw [getElem!_ofFn_of_lt _ (hr i hi)]
-    rw [getElem!_ofFn_of_lt _ hi]
+    rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ (hr i hi)]
+    rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hi]
 
 theorem PinFC.step (P : PinFC n w ng N G GI T gens ginv) {j h : Nat} (hj : j < ng) (hh : h < N) :
     conjStep n gens ginv j (unpack n w (T h)) =
@@ -168,14 +168,14 @@ theorem PinFC.step (P : PinFC n w ng N G GI T gens ginv) {j h : Nat} (hj : j < n
   unfold conjStep conjTab
   rw [P.bind j hj, P.bindi j hj]
   have hGI : ∀ i < n, (unpack n w (GI j))[i]! < n := fun i hi => by
-    rw [CFSG.KS.Raw.Orb.unpack_get hi]
+    rw [SporSch.unpack_getT hi]
     exact (CFSG.KS.PF.canon_facts (P.canGI j hj)).2.2.2 i hi
-  rw [comp_assoc_of_lt hGI, comp_unpack (P.canT h hh) (P.canGI j hj),
-    comp_unpack (P.canG j hj) (CFSG.KC.BfsPin.canonK_pcomp (P.canT h hh) (P.canGI j hj))]
+  rw [comp_assoc_of_lt hGI, KD.LQT.HO.comp_unp (P.canT h hh) (P.canGI j hj),
+    KD.LQT.HO.comp_unp (P.canG j hj) (CFSG.KC.BfsPin.canonK_pcomp (P.canT h hh) (P.canGI j hj))]
 
 theorem PinFC.uinj (P : PinFC n w ng N G GI T gens ginv) {a b : Nat} (ha : a < N) (hb : b < N)
     (e : unpack n w (T a) = unpack n w (T b)) : a = b :=
-  P.inj a ha b hb (unpack_inj (P.canT a ha) (P.canT b hb) e)
+  P.inj a ha b hb (L34KSnd.unpack_inj' (P.canT a ha) (P.canT b hb) e)
 
 theorem pin_innerC (P : PinFC n w ng N G GI T gens ginv) {h j c : Nat} (hh : h < c) (hj : j < ng)
     {s : St} (hI : PInvC n w ng gens ginv T c s)

@@ -4,6 +4,11 @@ public import CFSG.ClassicalInvolution.Q3.Sec13End15G
 public import CFSG.ClassicalInvolution.Q3.Sec13EndSp4
 import CFSG.ClassicalInvolution.Q3.Sec13EndS3E8
 import CFSG.ClassicalInvolution.Q3.Sec13PerpPair
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -26,18 +31,6 @@ private theorem e15h1_zi {K : Subgroup G} {z i j : G} (hQ : Q8Data K z i j) : z 
 omit [Finite G] in
 private theorem e15h1_zj {K : Subgroup G} {z i j : G} (hQ : Q8Data K z i j) : z * j = j * z := by
   rw [← hQ.sq_j, mul_assoc]
-
-omit [Finite G] in
-private theorem e15h1_ij_sq {K : Subgroup G} {z i j : G} (hQ : Q8Data K z i j) :
-    (i * j) * (i * j) = z := by
-  have hiz : i * z = z * i := (e15h1_zi hQ).symm
-  calc (i * j) * (i * j) = i * (j * i) * j := by group
-    _ = i * (z * (i * j)) * j := by rw [hQ.comm]
-    _ = (i * z) * (i * j) * j := by group
-    _ = (z * i) * (i * j) * j := by rw [hiz]
-    _ = z * (i * i) * (j * j) := by group
-    _ = z * z * z := by rw [hQ.sq_i, hQ.sq_j]
-    _ = z := by rw [hQ.inv.sq, one_mul]
 
 omit [Finite G] in
 private theorem e15h1_inv_i {K : Subgroup G} {z i j : G} (hQ : Q8Data K z i j) :
@@ -64,7 +57,7 @@ omit [Finite G] in
 private theorem e15h1_inv_ij {K : Subgroup G} {z i j : G} (hQ : Q8Data K z i j) :
     (i * j)⁻¹ = z * (i * j) := by
   apply inv_eq_of_mul_eq_one_right
-  rw [e15h1_zij hQ, ← mul_assoc, e15h1_ij_sq hQ, hQ.inv.sq]
+  rw [e15h1_zij hQ, ← mul_assoc, e8f_ij_sq hQ, hQ.inv.sq]
 
 omit [Finite G] in
 private theorem e15h1_sq_one {K : Subgroup G} {z i j : G} (hQ : Q8Data K z i j) {c b : G}
@@ -94,7 +87,7 @@ omit [Finite G] in
 private theorem e15h1_conj_sq {K : Subgroup G} {z i j g u : G} (hQ : Q8Data K z i j)
     (hgN : g ∈ Subgroup.normalizer (K : Set G))
     (hu : g * u * g⁻¹ = u ∨ g * u * g⁻¹ = z * u) : g * (g * u * g⁻¹) * g⁻¹ = u := by
-  have hgz : g * z * g⁻¹ = z := conj_eq_self_of_normalizer hQ.inv hgN
+  have hgz : g * z * g⁻¹ = z := Uniform.conj_eq_of_mem_normalizer hQ.inv hgN
   rcases hu with h1 | h1
   · rw [h1]
     exact h1
@@ -133,7 +126,7 @@ private theorem e15h1_sq_comm {K : Subgroup G} {z i j g : G} (hQ : Q8Data K z i 
   apply e15h1_comm_of_gens hQ
   · exact e15h1_commute_sq hQ hgN hgi
   · exact e15h1_commute_sq hQ hgN hgj
-  · exact e15h1_commute_sq hQ hgN (Or.inl (conj_eq_self_of_normalizer hQ.inv hgN))
+  · exact e15h1_commute_sq hQ hgN (Or.inl (Uniform.conj_eq_of_mem_normalizer hQ.inv hgN))
 
 omit [Finite G] in
 private theorem e15h1_comm_of_sq {y g : G} {m : ℕ} (hm : Odd m) (hym : y ^ m = 1)
@@ -226,7 +219,7 @@ omit [Finite G] in
 private theorem e15h1_centralize {K : Subgroup G} {z i j y : G} (hQ : Q8Data K z i j)
     (hyN : y ∈ Subgroup.normalizer (K : Set G)) {m : ℕ} (hm : Odd m) (hym : y ^ m = 1)
     (hyi : y * i * y⁻¹ = i ∨ y * i * y⁻¹ = z * i) : ∀ k ∈ K, Commute y k := by
-  have hyz : y * z * y⁻¹ = z := conj_eq_self_of_normalizer hQ.inv hyN
+  have hyz : y * z * y⁻¹ = z := Uniform.conj_eq_of_mem_normalizer hQ.inv hyN
   have hbK : y * j * y⁻¹ ∈ K := (Subgroup.mem_normalizer_iff.mp hyN j).mp hQ.mem_j
   have hbb : (y * j * y⁻¹) * (y * j * y⁻¹) = z := by
     calc (y * j * y⁻¹) * (y * j * y⁻¹) = y * (j * j) * y⁻¹ := by group
@@ -251,7 +244,7 @@ private theorem e15h1_centralize {K : Subgroup G} {z i j y : G} (hQ : Q8Data K z
     have hw2 : (y * (i * j) * y⁻¹) * (y * (i * j) * y⁻¹) = z := by
       calc (y * (i * j) * y⁻¹) * (y * (i * j) * y⁻¹) = y * ((i * j) * (i * j)) * y⁻¹ := by
             group
-        _ = y * z * y⁻¹ := by rw [e15h1_ij_sq hQ]
+        _ = y * z * y⁻¹ := by rw [e8f_ij_sq hQ]
         _ = z := hyz
     rw [hw, hb] at hw2
     rw [e15h1_sq_one hQ hyi (Or.inl rfl)] at hw2
@@ -262,7 +255,7 @@ private theorem e15h1_centralize {K : Subgroup G} {z i j y : G} (hQ : Q8Data K z
     have hw2 : (y * (i * j) * y⁻¹) * (y * (i * j) * y⁻¹) = z := by
       calc (y * (i * j) * y⁻¹) * (y * (i * j) * y⁻¹) = y * ((i * j) * (i * j)) * y⁻¹ := by
             group
-        _ = y * z * y⁻¹ := by rw [e15h1_ij_sq hQ]
+        _ = y * z * y⁻¹ := by rw [e8f_ij_sq hQ]
         _ = z := hyz
     rw [hw, hb] at hw2
     rw [e15h1_sq_one hQ hyi (Or.inr rfl)] at hw2
@@ -293,7 +286,7 @@ theorem le_commutator_of_three_element (h : EndHyp Ω) (s : TwinSit Ω K K' z) {
     fun hc => hnotc (e15h1_centralize hQ hxN hodd ha3 hc)
   have hB : ¬ (x * j * x⁻¹ = j ∨ x * j * x⁻¹ = z * j) :=
     fun hc => hnotc (e15h1_centralize hQ' hxN hodd ha3 hc)
-  have hxz : x * z * x⁻¹ = z := conj_eq_self_of_normalizer s.isInv hxN
+  have hxz : x * z * x⁻¹ = z := Uniform.conj_eq_of_mem_normalizer s.isInv hxN
   have hsqa : (x * i * x⁻¹) * (x * i * x⁻¹) = z := by
     calc (x * i * x⁻¹) * (x * i * x⁻¹) = x * (i * i) * x⁻¹ := by group
       _ = z := by rw [hii, hxz]
@@ -316,7 +309,7 @@ theorem le_commutator_of_three_element (h : EndHyp Ω) (s : TwinSit Ω K K' z) {
         _ = (i * j) * i * (z * z) * j := by group
         _ = (i * j) * i * j := by rw [hQ.inv.sq, mul_one]
         _ = (i * j) * (i * j) := by group
-        _ = z := e15h1_ij_sq hQ
+        _ = z := e8f_ij_sq hQ
     rwa [he] at h'
   have hdiv : ∀ w : G, z * w ∈ commutator G → w ∈ commutator G := fun w hw => by
     have := mul_mem hzG hw
@@ -388,7 +381,7 @@ theorem le_commutator_of_three_element (h : EndHyp Ω) (s : TwinSit Ω K K' z) {
     · rw [h1] at hua
       have e : i * (z * (i * j))⁻¹ = z * j := by
         rw [inv_eq_of_mul_eq_one_right (show (z * (i * j)) * (i * j) = 1 by
-          rw [mul_assoc, e15h1_ij_sq hQ, hQ.inv.sq])]
+          rw [mul_assoc, e8f_ij_sq hQ, hQ.inv.sq])]
         calc i * (i * j) = (i * i) * j := by group
           _ = z * j := by rw [hii]
       rw [e] at hua
@@ -430,7 +423,7 @@ theorem le_commutator_of_three_element (h : EndHyp Ω) (s : TwinSit Ω K K' z) {
     · rw [h1] at hvb
       have e : j * (z * (i * j))⁻¹ = i := by
         rw [inv_eq_of_mul_eq_one_right (show (z * (i * j)) * (i * j) = 1 by
-          rw [mul_assoc, e15h1_ij_sq hQ, hQ.inv.sq])]
+          rw [mul_assoc, e8f_ij_sq hQ, hQ.inv.sq])]
         calc j * (i * j) = (j * i) * j := by group
           _ = (z * (i * j)) * j := by rw [hji]
           _ = z * (i * (j * j)) := by group
@@ -589,7 +582,7 @@ theorem exists_sixPoint (h : EndHyp Ω) (h9 : Perp9 Ω) (s : TwinSit Ω K K' z)
       ∀ a b : zGroup Ω, Sp4.symp (Multiplicative.toAdd (θ a)) (Multiplicative.toAdd (θ b)) =
         bf a b :=
     ⟨{ θ0 with map_mul' := fun a b => θ0.map_mul a b }, hθ0⟩
-  have hD : (zGroup Ω).Normal := zGroup_normal_of_conjInvariant h.thmD.hyp.conjInvariant
+  have hD : (zGroup Ω).Normal := deb_zGroup_normal_of h.thmD.hyp.conjInvariant
   obtain ⟨ψ, hψ⟩ : ∃ ψ : G → Sp4.V4 ≃+ Sp4.V4, ∀ g v, ψ g v =
       Multiplicative.toAdd (θ (e15h1_conj hD g (θ.symm (Multiplicative.ofAdd v)))) :=
     ⟨fun g => e15h1_psi θ hD g, fun g v => rfl⟩
@@ -731,7 +724,7 @@ theorem exists_sixPoint (h : EndHyp Ω) (h9 : Perp9 Ω) (s : TwinSit Ω K K' z)
       rw [h0, map_one, toAdd_one]
     obtain ⟨a0, b0, hab0, hz0⟩ := Sp4.dv_surj _ hne
     have hx3z : e15h1_conj hD x3 ⟨z, hzD⟩ = ⟨z, hzD⟩ :=
-      Subtype.ext (by rw [e15h1_conj_val]; exact conj_eq_self_of_normalizer s.isInv hN3)
+      Subtype.ext (by rw [e15h1_conj_val]; exact Uniform.conj_eq_of_mem_normalizer s.isInv hN3)
     have hfixz : ψ x3 (Sp4.dv a0 b0) = Sp4.dv a0 b0 := by
       rw [← hz0, hψθ, hx3z]
     have hx3ne : σ x3 ≠ 1 := by
@@ -956,11 +949,6 @@ theorem eq_of_transfer {D Q T : Subgroup G} [D.Normal] [Q.Normal] (hDQ : D ≤ Q
     exact (QuotientGroup.eq_one_iff q).mp hm
   exact le_antisymm hQD hDQ
 
-private theorem e15h2_eq_zpowers {U : Subgroup G} {u : G} (hu : u ∈ U) (hu4 : orderOf u = 4)
-    (hU4 : Nat.card ↥U = 4) : U = Subgroup.zpowers u := by
-  refine (Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr hu) ?_).symm
-  rw [Nat.card_zpowers, hu4, hU4]
-
 omit [Finite G] in
 private theorem e15h2_coset {K U : Subgroup G} (hUK : U ≤ K) (hK8 : Nat.card ↥K = 8)
     (hU4 : Nat.card ↥U = 4) {w x : G} (hw : w ∈ K) (hwU : w ∉ U) (hx : x ∈ K) (hxU : x ∉ U) :
@@ -1036,27 +1024,10 @@ private theorem e15h2_sq_zpow (x : G) (s : ℤ) : (x ^ 2) ^ s = x ^ (2 * s) := b
   norm_num
 
 omit [Finite G] in
-private theorem e15h2_sq_eq {K : Subgroup G} {z u : G} (hz : IsUniqueInvolution K z)
-    (huK : u ∈ K) (hu4 : orderOf u = 4) : u ^ 2 = z := by
-  have hmem : u ^ 2 ∈ K := K.pow_mem huK 2
-  have h4 : u ^ 4 = 1 := by
-    rw [← hu4]
-    exact pow_orderOf_eq_one u
-  have hsq : u ^ 2 * u ^ 2 = 1 := by
-    rw [← pow_add]
-    exact h4
-  have hne : u ^ 2 ≠ 1 := by
-    intro e1
-    have h3 := orderOf_dvd_of_pow_eq_one e1
-    rw [hu4] at h3
-    norm_num at h3
-  exact (hz.unique (u ^ 2) hmem hsq).resolve_left hne
-
-omit [Finite G] in
 private theorem e15h2_sup_mem {K J U V : Subgroup G} (hUK : U ≤ K) (hVJ : V ≤ J)
     (hbot : K ⊓ J = ⊥) (hcomm : ∀ a ∈ U, ∀ b ∈ V, a * b = b * a) {x : G} (hx : x ∈ U ⊔ V)
     (hxK : x ∈ K) : x ∈ U := by
-  obtain ⟨a, ha, b, hb, rfl⟩ := perpP_mem_sup hcomm hx
+  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup' hcomm hx
   have hbK : b ∈ K := by
     simpa using K.mul_mem (K.inv_mem (hUK ha)) hxK
   have hb1 : b ∈ K ⊓ J := ⟨hbK, hVJ hb⟩
@@ -1093,13 +1064,6 @@ private theorem e15h2_sylow_card8 {Γ : Type} [Group Γ] [Finite Γ] (hΓ : Nat.
       rw [← hmul]
       exact Dvd.dvd.mul_right h16 _
     norm_num at h360
-
-private theorem e15h2_card_A6 : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  have h := two_mul_nat_card_alternatingGroup (α := Fin 6)
-  have hp : Nat.card (Equiv.Perm (Fin 6)) = 720 := by
-    rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
-    rfl
-  omega
 
 namespace EndHyp
 
@@ -1222,7 +1186,7 @@ theorem natCard_sup_pair (h : EndHyp Ω) (hK : K ∈ Ω) {J : Subgroup G} (hJ : 
   have hK8 : Nat.card ↥K = 8 := h.card_eq_eight hK
   have hVN : J ⊓ Subgroup.normalizer (K : Set G) ≤ Subgroup.normalizer (K : Set G) :=
     inf_le_right
-  have hprod := Sec6Gen.card_sup_mul_card_inf_of_le_normalizer hVN
+  have hprod := nfCard_sup_mul_card_inf hVN
   have hVK : (J ⊓ Subgroup.normalizer (K : Set G)) ⊓ K = ⊥ := by
     rw [eq_bot_iff]
     intro x hx
@@ -1441,7 +1405,7 @@ theorem pair_transfer_data (h : EndHyp Ω) (h9 : Perp9 Ω) (s : TwinSit Ω K K' 
   have hJΩ : J ∈ Ω := hJ.1
   have hKJ : K ≠ J := fun e => hJ.2.1 e.symm
   have hbot : K ⊓ J = ⊥ := perpP_inf_bot h s.mem hJΩ hKJ hJn
-  have hD : (zGroup Ω).Normal := zGroup_normal_of_conjInvariant h.thmD.hyp.conjInvariant
+  have hD : (zGroup Ω).Normal := deb_zGroup_normal_of h.thmD.hyp.conjInvariant
   have hQn : (pCore 2 G).Normal := CFSG.pCore_normal
   have hDQ : zGroup Ω ≤ pCore 2 G := h.zGroup_le_pCore
   obtain ⟨j, hj⟩ := Sec6Gen.exists_uniqueInvolution h.thmD.hyp hJΩ
@@ -1495,7 +1459,7 @@ theorem pair_transfer_data (h : EndHyp Ω) (h9 : Perp9 Ω) (s : TwinSit Ω K K' 
         ⟨(Subgroup.zpowers_le.mpr s.isInv.mem) hx.1, (Subgroup.zpowers_le.mpr hj.mem) hx.2⟩
       rw [hbot] at hx1
       exact hx1
-    have hprodZ := Sec6Gen.card_sup_mul_card_inf_of_le_normalizer hzN
+    have hprodZ := nfCard_sup_mul_card_inf hzN
     rw [hinter, Subgroup.card_bot, Nat.card_zpowers, Nat.card_zpowers, hzord, hjord] at hprodZ
     have hcl : Subgroup.zpowers z ⊔ Subgroup.zpowers j = Subgroup.closure ({z, j} : Set G) := by
       apply le_antisymm
@@ -1513,7 +1477,7 @@ theorem pair_transfer_data (h : EndHyp Ω) (h9 : Perp9 Ω) (s : TwinSit Ω K K' 
     omega
   have hXN : (K ⊔ J ⊓ Subgroup.normalizer (K : Set G)) ≤ Subgroup.normalizer
       ((pCore 2 G : Subgroup G) : Set G) := Subgroup.le_normalizer_of_normal
-  have hprod := Sec6Gen.card_sup_mul_card_inf_of_le_normalizer hXN
+  have hprod := nfCard_sup_mul_card_inf hXN
   rw [hX, hZcard, natCard_sup_pair h s.mem hJ hJn] at hprod
   have hA : Nat.card ↥((K ⊔ J ⊓ Subgroup.normalizer (K : Set G)) ⊔ pCore 2 G) =
       8 * Nat.card ↥(pCore 2 G) := by
@@ -1548,7 +1512,7 @@ theorem pCore_eq_zGroup_of_perfect (h : EndHyp Ω) (h9 : Perp9 Ω) (s : TwinSit 
     (hsyl : ∀ P : Sylow 2 (G ⧸ pCore 2 G), Nat.card P = 8) : pCore 2 G = zGroup Ω := by
   obtain ⟨-, -, -, -, J, hJΩ, -, hJ, hJt, -⟩ := exists_choice h h9 s
   have hJn : J ∉ omegaNbr Ω K := h.notMem_omegaNbr_of_notMem_twinSet h9 s.mem hJt
-  have hD : (zGroup Ω).Normal := zGroup_normal_of_conjInvariant h.thmD.hyp.conjInvariant
+  have hD : (zGroup Ω).Normal := deb_zGroup_normal_of h.thmD.hyp.conjInvariant
   have hQn : (pCore 2 G).Normal := CFSG.pCore_normal
   have hpt := pair_transfer_data h h9 s h13 hJ hJn hsyl
   exact eq_of_transfer h.zGroup_le_pCore hperf
@@ -1560,9 +1524,33 @@ theorem pCore_eq_zGroup_of_local (h : EndHyp Ω) (h9 : Perp9 Ω) (s : TwinSit Ω
   have hperf : commutator G = ⊤ := commutator_eq_top_local h h9 s h13 hE
   obtain ⟨e⟩ := exists_mulEquiv_quotient_pCore_six_of_local h h9 s h13 hE
   have hA : Nat.card (G ⧸ pCore 2 G) = 360 := by
-    rw [Nat.card_congr e.toEquiv, e15h2_card_A6]
+    rw [Nat.card_congr e.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   exact pCore_eq_zGroup_of_perfect h h9 s h13 hperf (fun P => e15h2_sylow_card8 hA P)
 
 end EndHyp
 
 end CFSG.ClassicalInvolution.Q3.Sec13
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.Sec13.EndHyp
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Disconnected.AschTight
+open CFSG.ClassicalInvolution.Q3.TC.Thin
+variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {K : Subgroup G} {K' : Subgroup G} {z : G}
+
+public theorem _root_.CFSG.ClassicalInvolution.Q3.Sec13.EndHyp.exists_transitive_pair (h : EndHyp Ω) (h9 : Perp9 Ω) (s : TwinSit Ω K K' z)
+    (h13 : zGroup Ω ≠ eGroup Ω K) (hE : eGroup Ω K ≤ K ⊔ K') :
+    ∃ A : Subgroup G, A ≤ zGroup Ω ∧ eGroup Ω K ≤ A ∧ Nat.card A = 16 ∧
+      ∃ Λ : Subgroup G, Λ ≤ Subgroup.normalizer (A : Set G) ∧
+        ∀ a ∈ A, a ≠ 1 → ∃ l ∈ Λ, a = l * z * l⁻¹ := by
+  obtain ⟨h16, hpts, -⟩ := h.natCard_zGroup_eq_sixteen_local h9 s h13 hE
+  have : (zGroup Ω).Normal := deb_zGroup_normal_of h.thmD.hyp.conjInvariant
+  refine ⟨zGroup Ω, le_rfl, CFSG.ClassicalInvolution.Q3.Sec13.EndHyp.eGroup_le_zGroup s.mem, h16, ⊤, ?_, ?_⟩
+  · exact le_of_eq (Subgroup.normalizer_eq_top (zGroup Ω : Subgroup G)).symm
+  · intro a ha ha1
+    obtain ⟨g, hg⟩ := hpts a ha ha1
+    exact ⟨g, Subgroup.mem_top g, hg⟩
+
+end CFSG.ClassicalInvolution.Q3.Sec13.EndHyp

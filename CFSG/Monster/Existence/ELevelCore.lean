@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Monster.Existence.ELevelDef
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Monster.B.Cbar.LocalE
 
 public section
 
@@ -39,38 +41,9 @@ theorem eq_of_pow_mul_pow_mul {G : Type*} [Group G] {z : G} (hz : z ≠ 1) (e c 
     exact absurd h1 hz
   · rfl
 
-theorem inv_mul_mul_eq_pow_val {G : Type*} [Group G] {a b z : G} {β : ZMod 2}
-    (hβ : a * b = b * a ↔ β = 0) (hc : a⁻¹ * b * a * b⁻¹ = 1 ∨ a⁻¹ * b * a * b⁻¹ = z) :
-    a⁻¹ * b * a = z ^ β.val * b := by
-  have h2 : ∀ t : ZMod 2, t = 0 ∨ t = 1 := by decide
-  rcases h2 β with rfl | rfl
-  · rw [ZMod.val_zero, pow_zero, one_mul, mul_assoc, ← hβ.2 rfl, inv_mul_cancel_left]
-  · rw [ZMod.val_one, pow_one]
-    rcases hc with h | h
-    · have e : a⁻¹ * b * a = b := mul_inv_eq_one.1 h
-      have hab : a * b = b * a :=
-        calc a * b = a * (a⁻¹ * b * a) := by rw [e]
-          _ = b * a := by rw [mul_assoc, mul_inv_cancel_left]
-      exact absurd (hβ.1 hab) one_ne_zero
-    · exact mul_inv_eq_iff_eq_mul.1 h
-
-theorem zQ_ne_one : zQ ≠ 1 := fun h =>
-  absurd ((orderOf_zQ.symm.trans (congrArg orderOf h)).trans orderOf_one) (by norm_num)
-
 theorem phi0_coordOf_mul_mul (a b c : Q) :
     phi0 (coordOf (a * b * c)) = phi0 (coordOf a) + phi0 (coordOf b) + phi0 (coordOf c) :=
   (phi0_coordOf_mul (a * b) c).trans (congrArg (· + phi0 (coordOf c)) (phi0_coordOf_mul a b))
-
-theorem phi0_coordOf_conj_mul_inv (a b : Q) : phi0 (coordOf (a⁻¹ * b * a * b⁻¹)) = 0 :=
-  ((phi0_coordOf_mul (a⁻¹ * b * a) b⁻¹).trans
-    (congrArg₂ (· + ·) (phi0_coordOf_mul_mul a⁻¹ b a) (phi0_coordOf_inv b))).trans
-    ((congrArg (fun x => x + phi0 (coordOf b) + phi0 (coordOf a) + phi0 (coordOf b))
-      (phi0_coordOf_inv a)).trans (add_add_add_self_eq_zero _ _))
-
-theorem inv_mul_mul_eq_zQ_pow (a b : Q) :
-    a⁻¹ * b * a = zQ ^ (bL (phi0 (coordOf a)) (phi0 (coordOf b))).val * b :=
-  inv_mul_mul_eq_pow_val (commute_iff_bL a b)
-    ((phi0_coordOf_eq_zero_iff _).1 (phi0_coordOf_conj_mul_inv a b))
 
 theorem modTwoEnd_phi0_eq_of_conjQ_eq {p : Pvis} {q q' : Q} (h : conjQ p (q⁻¹ * q' * q) = q') :
     modTwoEnd p.1.2 (phi0 (coordOf q')) = phi0 (coordOf q') :=
@@ -86,7 +59,7 @@ theorem bL_phi0_eq_of_conjQ_eq {p : Pvis} {q q' : Q} {c : ZMod 2}
     bL (phi0 (coordOf q)) (phi0 (coordOf q')) = c :=
   eq_of_pow_mul_pow_mul zQ_ne_one _ _ q'
     (((conjQ_zQ_pow_mul p _ q').trans (congrArg (_ * ·) hc)).symm.trans
-      ((congrArg (conjQ p) (inv_mul_mul_eq_zQ_pow q q')).symm.trans h))
+      ((congrArg (conjQ p) (CTIB.conj_eq_zQ_pow q q')).symm.trans h))
 
 theorem phi0_coordOf_mul_conjQ_add (p : Pvis) (q w : Q) :
     phi0 (coordOf (q * w * conjQ p q)) + phi0 (coordOf w) =

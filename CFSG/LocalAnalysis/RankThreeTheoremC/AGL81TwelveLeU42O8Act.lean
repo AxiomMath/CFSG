@@ -3,25 +3,13 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.WeakBlockDefs
 import CFSG.Quasithin.Vol2.Ch10SecDFrattini
 import CFSG.LocalAnalysis.SectionRank.CentralLift
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
 namespace CFSG.LocalAnalysis.RankThreeTheoremC.TwelveLe.U42O8
 
 open CFSG.Open CFSG.AGLEmbedding CFSG.QuasithinUnique Subgroup
-
-theorem conj_injective_of_center_eq_bot {Y : Type} [Group Y] (hcen : Subgroup.center Y = ⊥) :
-    Function.Injective (MulAut.conj : Y →* MulAut Y) := by
-  rw [injective_iff_map_eq_one]
-  intro z hz
-  have hzc : z ∈ Subgroup.center Y := by
-    rw [Subgroup.mem_center_iff]
-    intro x
-    have h1 := congrArg (fun σ : MulAut Y => σ x) hz
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h1
-    calc x * z = (z * x * z⁻¹) * z := by rw [h1]
-      _ = z * x := by group
-  rwa [hcen, Subgroup.mem_bot] at hzc
 
 theorem exists_mem_of_normalizer_of_inner {A : Type} [Group A] [Finite A] {Y P : Subgroup A}
     (hcen : Subgroup.center ↥Y = ⊥)
@@ -40,7 +28,7 @@ theorem exists_mem_of_normalizer_of_inner {A : Type} [Group A] [Finite A] {Y P :
     rwa [Subgroup.orderOf_mk] at h
   obtain ⟨g, hg⟩ := hinner α hαodd
   have hker : ∀ z : ↥Y, MulAut.conj z = 1 → z = 1 := fun z hz =>
-    conj_injective_of_center_eq_bot hcen (hz.trans (map_one MulAut.conj).symm)
+    conj_inj_of_center_bot hcen (hz.trans (map_one MulAut.conj).symm)
   have hgodd : Odd (orderOf g) := by
     have h1 : MulAut.conj (g ^ orderOf α) = 1 := by
       rw [map_pow, ← hg, pow_orderOf_eq_one]
@@ -96,7 +84,7 @@ theorem exists_centralizing_of_card_le_nine {A : Type} [Group A] [Finite A] {Y P
     ∃ c ∈ E, c ≠ 1 ∧ ∀ w ∈ Y, c * w = w * c := by
   classical
   have hPY : P ≤ Y := hP.1
-  have hinj := conj_injective_of_center_eq_bot hcen
+  have hinj := conj_inj_of_center_bot hcen
   let ψ : ↥E →* MulAut ↥Y := Y.normalizerMonoidHom.comp (Subgroup.inclusion hEY)
   have hψ : ∀ (e : ↥E) (w : ↥Y), ((ψ e w : ↥Y) : A) = (e : A) * w * (e : A)⁻¹ := fun e w =>
     Subgroup.normalizerMonoidHom_apply_apply_coe Y ⟨(e : A), hEY e.2⟩ w

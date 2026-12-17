@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.IVK.Proofs2.PglKGamma
 public import CFSG.GH74.GLS.IVK.Proofs2.PglKCoatom
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -23,7 +24,7 @@ theorem false_of_centralizer_le_of_not_mem (hD4 : HasD4Centralizers K) (hs : IsS
   have hVord : ∀ u ∈ V₀, u ≠ 1 → orderOf u = 2 := fun u hu hu1 =>
     orderOf_eq_prime (hVsq u hu) hu1
   obtain ⟨u₁, hu₁, u₂, hu₂, hu₁1, hu₂1, hu₁₂⟩ :=
-    CFSG.QuasithinUnique.Unc25Small.exists_two_nonid hV4
+    exists_two_nonid hV4
   have h₁ := hVord u₁ hu₁ hu₁1
   have h₂ := hVord u₂ hu₂ hu₂1
   have hcomm12 := hVcomm u₁ hu₁ u₂ hu₂

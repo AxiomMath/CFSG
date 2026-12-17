@@ -4,28 +4,15 @@ public import CFSG.LocalAnalysis.LyonsUnitaryFour.Fusion
 public import CFSG.LocalAnalysis.LyonsUnitaryFour.CentralHall
 public import CFSG.LocalAnalysis.RankTwoShapes.OrderSixtyFour
 public import CFSG.Milestones.LR_Glauberman_Z_star_central_Sylow_involution
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
 namespace CFSG.LyonsUnitaryFour
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem exists_third_mem_four {Z : Subgroup G} (hZcard : Nat.card Z = 4) (z : G) :
-    ∃ u ∈ Z, u ≠ 1 ∧ u ≠ z := by
-  by_contra h
-  push Not at h
-  have hsub : (Z : Set G) ⊆ {1, z} := by
-    intro w hw
-    by_cases hw1 : w = 1
-    · simp [hw1]
-    · simp [h w hw hw1]
-  have hle := Set.ncard_le_ncard hsub (Set.toFinite _)
-  have hZ' : (Z : Set G).ncard = 4 := by rw [← Nat.card_coe_set_eq]; exact hZcard
-  rw [hZ'] at hle
-  have h2 : ({1, z} : Set G).ncard ≤ 2 := (Set.ncard_insert_le _ _).trans (by simp)
-  omega
 
 theorem mem_four_cases {Z : Subgroup G} (hZcard : Nat.card Z = 4) (hZexp : ∀ w ∈ Z, w ^ 2 = 1)
     {z u : G} (hzZ : z ∈ Z) (hz1 : z ≠ 1) (huZ : u ∈ Z) (hu1 : u ≠ 1) (huz : u ≠ z) :
@@ -48,7 +35,7 @@ theorem sq_conj_eq_of_fix_four {Z : Subgroup G} (hZcard : Nat.card Z = 4)
     (hzZ : z ∈ Z) (hz1 : z ≠ 1) (hn : ∀ w ∈ Z, n * w * n⁻¹ ∈ Z) (hnz : n * z * n⁻¹ = z) :
     ∀ w ∈ Z, n ^ 2 * w * (n ^ 2)⁻¹ = w := by
   classical
-  obtain ⟨u, huZ, hu1, huz⟩ := exists_third_mem_four hZcard z
+  obtain ⟨u, huZ, hu1, huz⟩ := exists_mem_ne_ne hZcard z
   have hmem := mem_four_cases hZcard hZexp hzZ hz1 huZ hu1 huz
   have hconj_mul : ∀ a b : G, n * (a * b) * n⁻¹ = (n * a * n⁻¹) * (n * b * n⁻¹) := by
     intro a b; group
@@ -84,32 +71,6 @@ theorem sq_conj_eq_of_fix_four {Z : Subgroup G} (hZcard : Nat.card Z = 4)
   · rw [show n ^ 2 * (u * z) * (n ^ 2)⁻¹ = (n ^ 2 * u * (n ^ 2)⁻¹) * (n ^ 2 * z * (n ^ 2)⁻¹) by
       group, hsq2, hsqz]
 
-omit [Finite G] in
-theorem mem_map_center_iff {S : Subgroup G} {x : G} :
-    x ∈ (Subgroup.center S).map S.subtype ↔ x ∈ S ∧ ∀ s ∈ S, s * x = x * s := by
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    refine ⟨y.2, fun s hs => ?_⟩
-    have := Subgroup.mem_center_iff.mp hy ⟨s, hs⟩
-    exact congrArg Subtype.val this
-  · rintro ⟨hxS, hx⟩
-    refine ⟨⟨x, hxS⟩, Subgroup.mem_center_iff.mpr fun s => Subtype.ext (hx s s.2), rfl⟩
-
-omit [Finite G] in
-theorem conj_mem_map_center {S : Subgroup G} {n : G} (hn : n ∈ Subgroup.normalizer (S : Set G))
-    {w : G} (hw : w ∈ (Subgroup.center S).map S.subtype) :
-    n * w * n⁻¹ ∈ (Subgroup.center S).map S.subtype := by
-  rw [mem_map_center_iff] at hw ⊢
-  obtain ⟨hwS, hw⟩ := hw
-  refine ⟨(Subgroup.mem_normalizer_iff.mp hn w).mp hwS, fun s hs => ?_⟩
-  have hs' : n⁻¹ * s * n ∈ S := by
-    have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hn) s).mp hs
-    simpa using this
-  have h := hw _ hs'
-  calc s * (n * w * n⁻¹) = n * ((n⁻¹ * s * n) * w) * n⁻¹ := by group
-    _ = n * (w * (n⁻¹ * s * n)) * n⁻¹ := by rw [h]
-    _ = n * w * n⁻¹ * s := by group
-
 theorem normalizer_fix_centralizes_center_four (S : Sylow 2 G)
     (hZcard : Nat.card ((Subgroup.center (S : Subgroup G)).map (S : Subgroup G).subtype) = 4)
     (hZexp : ∀ w ∈ (Subgroup.center (S : Subgroup G)).map (S : Subgroup G).subtype, w ^ 2 = 1)
@@ -121,7 +82,7 @@ theorem normalizer_fix_centralizes_center_four (S : Sylow 2 G)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set Z := (Subgroup.center (S : Subgroup G)).map (S : Subgroup G).subtype with hZ
   have hsq := sq_conj_eq_of_fix_four hZcard hZexp hzZ hz1
-    (fun w hw => conj_mem_map_center hn hw) hnz
+    (fun w hw => conj_mem_center_map hn hw) hnz
   obtain ⟨a, m, hm, hord⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos n).ne'
   have hxS : n ^ m ∈ (S : Subgroup G) := by
     have hp : IsPGroup 2 (Subgroup.zpowers (n ^ m)) := by
@@ -215,7 +176,7 @@ theorem conj_eq_of_mem_center_four (S : Sylow 2 G)
       group
     · rw [Subgroup.card_map_of_injective (MulAut.conj n).injective]
   have hnN : n ∈ Subgroup.normalizer ((S : Subgroup G) : Set G) :=
-    mem_normalizer_of_map_conj_eq hnS
+    mem_normalizer_of_map_conj_eq' hnS
   have hhv : h * v = v * h := Subgroup.mem_centralizer_singleton_iff.mp hhH.1
   have hhz : h * z = z * h := Subgroup.mem_centralizer_singleton_iff.mp hhH.2
   have hnz : n * z * n⁻¹ = z := by
@@ -227,14 +188,6 @@ theorem conj_eq_of_mem_center_four (S : Sylow 2 G)
       _ = v := by rw [hhv]; group
   rw [← hnu]
   exact normalizer_fix_centralizes_center_four S hZcard hZexp hzZ hz1 hnN hnz u hu
-theorem odd_card_oddCore (X : Type*) [Group X] [Finite X] : Odd (Nat.card (CFSG.oddCore X)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hle : CFSG.oddCore X ≤ CFSG.pPrimeCore 2 X :=
-    sSup_le fun N hN => le_sSup ⟨hN.1, Nat.coprime_two_left.mpr hN.2⟩
-  have hge : CFSG.pPrimeCore 2 X ≤ CFSG.oddCore X :=
-    sSup_le fun N hN => le_sSup ⟨hN.1, Nat.coprime_two_left.mp hN.2⟩
-  rw [le_antisymm hle hge]
-  exact Nat.coprime_two_left.mp (CFSG.pPrimeCore_coprime_card (p := 2) (G := X))
 
 theorem oddCore_quotient_central_two {X : Type*} [Group X] [Finite X] (N : Subgroup X) [N.Normal]
     (hNc : N ≤ Subgroup.center X) (hN2 : IsPGroup 2 N) :
@@ -260,7 +213,7 @@ theorem oddCore_quotient_central_two {X : Type*} [Group X] [Finite X] (N : Subgr
   have hKL : CFSG.oddCore X ≤ L := by
     rw [hL, ← Subgroup.map_le_iff_le_comap]
     refine le_sSup ⟨(CFSG.oddCore_normal X).map π hπs, ?_⟩
-    exact Odd.of_dvd_nat (odd_card_oddCore X) (Subgroup.card_map_dvd _ _)
+    exact Odd.of_dvd_nat (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore X) (Subgroup.card_map_dvd _ _)
   set A := N.subgroupOf L with hA
   have hAc : A ≤ Subgroup.center L := by
     intro x hx
@@ -282,7 +235,7 @@ theorem oddCore_quotient_central_two {X : Type*} [Group X] [Finite X] (N : Subgr
     exact x.2
   have hidx_odd : Odd A.index := by
     rw [← hker, Subgroup.index_ker]
-    exact Odd.of_dvd_nat (odd_card_oddCore _) (Subgroup.card_dvd_of_le hrange)
+    exact Odd.of_dvd_nat (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore _) (Subgroup.card_dvd_of_le hrange)
   have hcop : Nat.Coprime (Nat.card A) A.index := by
     rw [hAcard]
     exact (hodd_coprime _ hidx_odd).symm
@@ -310,7 +263,7 @@ theorem oddCore_quotient_central_two {X : Type*} [Group X] [Finite X] (N : Subgr
     set ℓ : L := ⟨k, hKL hk⟩ with hℓ
     have hord : Odd (orderOf ℓ) := by
       rw [hℓ, Subgroup.orderOf_mk]
-      exact CFSG.Adapters.odd_orderOf_of_mem_oddCore hk
+      exact OddStandard.AltStdSec.orderOf_odd_of_mem_oddCore hk
     have hdvd : orderOf ℓ ∣ Nat.card A * n := by
       rw [Subgroup.card_mul_index]
       exact orderOf_dvd_natCard ℓ
@@ -351,7 +304,7 @@ theorem oddCore_quotient_central_two {X : Type*} [Group X] [Finite X] (N : Subgr
   · rw [eq_bot_iff]
     intro x ⟨hxN, hxK⟩
     rw [Subgroup.mem_bot]
-    have hord : Odd (orderOf x) := CFSG.Adapters.odd_orderOf_of_mem_oddCore hxK
+    have hord : Odd (orderOf x) := OddStandard.AltStdSec.orderOf_odd_of_mem_oddCore hxK
     have hdvd : orderOf x ∣ Nat.card N := by
       have := orderOf_dvd_natCard (⟨x, hxN⟩ : N)
       rwa [Subgroup.orderOf_mk] at this
@@ -428,7 +381,7 @@ theorem central_four_involution_centralizer_oddCore (S : Sylow 2 G)
   have hZcomm : ∀ w ∈ Z, ∀ s ∈ (S : Subgroup G), s * w = w * s := fun w hw =>
     (mem_map_center_iff.mp hw).2
   have hZS : ∀ w ∈ Z, w ∈ (S : Subgroup G) := fun w hw => (mem_map_center_iff.mp hw).1
-  obtain ⟨u, huZ, hu1, huz⟩ := exists_third_mem_four hZcardG (z : G)
+  obtain ⟨u, huZ, hu1, huz⟩ := exists_mem_ne_ne hZcardG (z : G)
   have hcases := mem_four_cases hZcardG hZexpG hzZG hz1G huZ hu1 huz
   have hZD : Z ≤ Subgroup.centralizer (Z : Set G) := by
     intro w hw
@@ -541,7 +494,7 @@ theorem central_four_involution_centralizer_oddCore (S : Sylow 2 G)
     congr 1
     exact Subtype.ext heq
   obtain ⟨hfac, -⟩ :=
-    CFSG.Milestones.glauberman_zStar_central_sylow_involution Sbar ubar hubarZ hubar2 hwc
+    Adapters.glauberman_zStar Sbar ubar hubarZ hubar2 hwc
   have hNle : N ≤ (CFSG.oddCore (C ⧸ N)).comap π := by
     rw [hcomapK]; exact le_sup_left
   have hDK : ∀ c : C, ∃ d : C, (d : G) ∈ Subgroup.centralizer (Z : Set G) ∧

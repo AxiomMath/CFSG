@@ -22,7 +22,7 @@ theorem exists_lift_of_commute {u t : Y} (htu : t ∈ Subgroup.centralizer ({u} 
   obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective N c
   set τ : Subgroup.centralizer ({u} : Set Y) := ⟨t, htu⟩ with hτ
   have hA : IsPGroup 2 (Subgroup.zpowers τ) :=
-    isPGroup_zpowers_of_mul_self_eq_one (Subtype.ext ht2)
+    RankThree.GF2n.Stroth80.isPGroup_two_zpowers_of_sq (Subtype.ext ht2)
   have hc' : QuotientGroup.mk' N x * QuotientGroup.mk' N τ =
       QuotientGroup.mk' N τ * QuotientGroup.mk' N x := hc
   have hx : ∀ a ∈ Subgroup.zpowers τ, x⁻¹ * (a * x * a⁻¹) ∈ N := by
@@ -178,7 +178,7 @@ theorem movedOddFree_quot_of_subnormal {H : Subgroup G} (hH : IsSubnormal H ⊤)
   set x : ↥H ⧸ M := QuotientGroup.mk' M ⟨τ, hτ⟩ with hx
   have hχx : χ x = QuotientGroup.mk' N τ := hχmk ⟨τ, hτ⟩
   have hHm : H.IsSubnormal :=
-    CFSG.ComponentClassification.Components.mathlib_subnormal_of_chain hH
+    IsSubnormal.mathlib hH
       Subgroup.IsSubnormal.top
   have hRm : χ.range.IsSubnormal := by
     rw [hχR]
@@ -219,7 +219,7 @@ theorem movedOddFree_quot_of_subnormal {H : Subgroup G} (hH : IsSubnormal H ⊤)
     have h2 := congrArg χ h
     rwa [map_mul, map_mul, hχx] at h2
   have hfree := hsec L₂ hL₂ hxN hxmv
-  refine (autOddFreeOn_of_mulEquiv' e _ hfree).mono fun f' hf' y => ?_
+  refine (Q3T8.Asc77.autOddFreeOn_of_mulEquiv e _ hfree).mono fun f' hf' y => ?_
   apply hχ
   have h1 : (MulAut.congr e).symm f' y = e.symm (f' (e y)) := rfl
   have h2 : χ (((MulAut.congr e).symm f' y : ↥L₂) : ↥H ⧸ M) = ((f' (e y) : ↥L) : G ⧸ N) := by
@@ -254,18 +254,18 @@ theorem movedOddFree_sub_of_quot {H : Subgroup G} (hH : IsSubnormal H ⊤) {τ :
       CFSG.LocalCores.isComponent_map_mulEquiv χ' hL
     have hHR : IsSubnormal χ.range ⊤ := by
       rw [hχR]
-      have := CFSG.ComponentClassification.Components.chain_map
+      have := LocalAnalysis.GLTheoremA.I142N.isSubnormal_map
         (QuotientGroup.mk' N) hH
       rwa [Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective N)] at this
     have h2 : IsSubnormal ((L.map χ'.toMonoidHom).map χ.range.subtype) ⊤ :=
       isSubnormal_top_map_subtype hHR
-        (CFSG.ComponentClassification.Components.chain_of_mathlib_subnormal h1.2)
+        (IsSubnormal.of_mathlib h1.2)
     have h3 : (L.map χ'.toMonoidHom).map χ.range.subtype = L.map χ := by
       rw [Subgroup.map_map]
       rfl
     rw [h3] at h2
     exact ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv e hL.1,
-      CFSG.ComponentClassification.Components.mathlib_subnormal_of_chain h2
+      IsSubnormal.mathlib h2
         Subgroup.IsSubnormal.top⟩
   have hτN : QuotientGroup.mk' N τ ∈ Subgroup.normalizer ((L.map χ) : Set (G ⧸ N)) := by
     rw [← hχx]
@@ -276,7 +276,7 @@ theorem movedOddFree_sub_of_quot {H : Subgroup G} (hH : IsSubnormal H ⊤) {τ :
     rw [map_mul, map_mul, hχx]
     exact h
   have hfree := hq (L.map χ) hLb hτN hτL
-  refine (autOddFreeOn_of_mulEquiv' e.symm _ hfree).mono fun f hf z => ?_
+  refine (Q3T8.Asc77.autOddFreeOn_of_mulEquiv e.symm _ hfree).mono fun f hf z => ?_
   have h1 : (MulAut.congr e.symm).symm f z = e (f (e.symm z)) := rfl
   rw [h1, he', hf (e.symm z), map_mul, map_mul, map_inv, hχx, ← he', MulEquiv.apply_symm_apply]
 

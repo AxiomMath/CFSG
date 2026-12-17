@@ -88,7 +88,7 @@ theorem comm_mem_V (hF1 : F1 T V V₂) (hF2 : F2 T V V₂ g) {d : G}
     rw [F.Ug₁]
     intro x hx
     refine ⟨?_, ?_⟩
-    · have h1 := hUN (mem_conj.mp hx)
+    · have h1 := hUN (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hx)
       have := mul_mem (mul_mem (inv_mem C.gV) h1) C.gV
       simpa [mul_assoc] using this
     · have := Subgroup.mem_centralizer_iff.mp hd.2 x hx

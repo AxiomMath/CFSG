@@ -18,6 +18,9 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.SwapSp4InFHolds
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.SwapL3InFHolds
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Thm14_5.ParNAllShapes
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Assembly.Subnormal
 
 public section
 
@@ -57,7 +60,7 @@ theorem isSubnormal_sup_of_le_of_isComponentOf {Y L K T : Subgroup (MulAut W)}
     · rw [hinv t ht htN]
       exact Subgroup.le_normalizer
     · have hLt : IsComponentOf (L.map (MulAut.conj t).toMonoidHom) Y :=
-        CFSG.LargeExtraspecial.S5.isComponentOf_map_conj hcomp (hTY ht)
+        CGT.Foote82.BranchAAux.isComponentOf_conj hcomp (hTY ht)
       have hne : L ≠ L.map (MulAut.conj t).toMonoidHom := fun h =>
         htN (Subgroup.mem_normalizer_iff_map_conj_eq.mpr h.symm)
       have hc : ⁅L.map (MulAut.conj t).toMonoidHom, L⁆ = ⊥ := by
@@ -105,16 +108,16 @@ theorem inFSq_sup_of_isSubnormal_rankOne
   let Tbar : Subgroup (Bar2 (K ⊔ T)) :=
     (T.subgroupOf (K ⊔ T)).map (QuotientGroup.mk' (CFSG.pCore 2 ↥(K ⊔ T)))
   have hKbar : CFSG.IsComponent Kbar :=
-    s13_barImage_isComponent (M := K ⊔ T) (L := K) ⟨hsub, hperf, hq⟩
+    UC22.uc22p22l_barImage_isComponent (L := K ⊔ T) (K := K) ⟨hsub, hperf, hq⟩
   have hTbar : IsSylowIn 2 Tbar ⊤ := isSylowIn_barImage hsyl
   have hgen : Kbar ⊔ Tbar = ⊤ := by
-    have h := s13_barImage_sup (M := K ⊔ T) (A := K) (B := T) hKH hTH
+    have h := UC22.u4x_barImage_sup (M := K ⊔ T) (L := K) (K := T) hKH hTH
     rw [s13_barImage_self] at h
     exact h.symm
   obtain ⟨e, -⟩ := uc22p20d_bar2Equiv hKH hsub
   have hO2K : CFSG.pCore 2 ↥Kbar = ⊥ := by
     have hmap := CFSG.pCore_map_iso 2 e
-    rw [pCore_two_bar2_eq_bot, Subgroup.map_bot] at hmap
+    rw [s13_pCore_bar_eq_bot, Subgroup.map_bot] at hmap
     exact hmap.symm
   have hshapeK : IsL2 ↥Kbar n ∨ IsSz ↥Kbar n ∨ IsSU3 ↥Kbar n := by
     rcases hshape with h | h
@@ -125,18 +128,8 @@ theorem inFSq_sup_of_isSubnormal_rankOne
   have hsq : InFSq n (⊤ : Subgroup (Bar2 (K ⊔ T))) :=
     inFSq_sup_of_rankOne h43c k_L2SzAutRank_holds hU3 ((CFSG.isComponent_iff_open Kbar).1 hKbar)
       hO2K hTbar hgen hshapeK
-  obtain ⟨e2⟩ := nonempty_bar2_top_mulEquiv_of_pCore_eq_bot (pCore_two_bar2_eq_bot (K ⊔ T))
+  obtain ⟨e2⟩ := nonempty_bar2_top_mulEquiv_of_pCore_eq_bot (s13_pCore_bar_eq_bot (K ⊔ T))
   exact (inFSq_iff_bar2_inF_mulEquiv e2 n).1 hsq
-
-theorem isSL3_of_isL3_of_isQuasisimple {X : Type} [Group X] {n : ℕ}
-    (hq : CFSG.Open.IsQuasisimple X) (h : IsL3 X n) : UC22.IsSL3 X n := by
-  have hs := CFSG.Blueprint.LieModel.isSimpleGroup_of_mem_classicalTags (by decide) h
-  have := hs
-  have := uc22p22a_qs_nontrivial hq
-  have hc : Subgroup.center X = ⊥ :=
-    uc22p22a_center_eq_bot (uc22p22d_noncomm_of_perfect hq.1)
-  exact ⟨hq, CFSG.Blueprint.LieModel.of_mulEquiv
-    ((QuotientGroup.quotientMulEquivOfEq hc).trans QuotientGroup.quotientBot).symm h⟩
 
 theorem isSL3_of_isSLn_of_isQuasisimple {X : Type} [Group X] {n : ℕ}
     (hq : CFSG.Open.IsQuasisimple X) (h : IsSLn X 3 n) : UC22.IsSL3 X n := by

@@ -29,3 +29,12 @@ theorem tt_eq : co3TtArr = unpack 276 9 Co3Tt :=
 end CertificateChecks.KernelSpor.Co3Single
 
 end
+
+namespace CertificateChecks.KernelSpor.Co3Sylow
+open CFSG.KS
+open CFSG.KS.Prim
+set_option maxRecDepth 400000
+
+public theorem zcan : canonK 276 9 (mask 9) (276 * 9) Co3Z = true := by quickRfl
+
+end CertificateChecks.KernelSpor.Co3Sylow

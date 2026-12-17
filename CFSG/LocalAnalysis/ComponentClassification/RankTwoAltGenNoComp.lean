@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81GoldschmidtQ
 import CFSG.Adapters.WholeGroupLayer
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.GroupTheory.PCore.Defs_2
 
 public section
 
@@ -12,14 +16,6 @@ open Subgroup CFSG.Open CFSG.ABGLocalTools CFSG.LocalCores
 section Transfer
 
 variable {X : Type*} [Group X] [Finite X]
-
-omit [Finite X] in
-theorem eq_one_of_pow_odd {g : X} (hg : g * g = 1) {m : ℕ} (hm : Odd m) (h : g ^ m = 1) :
-    g = 1 := by
-  obtain ⟨k, rfl⟩ := hm
-  have h2 : g ^ 2 = 1 := by rw [sq, hg]
-  rw [pow_succ, pow_mul, h2, one_pow, one_mul] at h
-  exact h
 
 open scoped IsMulCommutative in
 theorem notMem_commutator_of_mem_center {H : Subgroup X} (hH : IsMulCommutative H)
@@ -34,7 +30,7 @@ theorem notMem_commutator_of_mem_center {H : Subgroup X} (hH : IsMulCommutative 
   have hker : z ∈ (MonoidHom.transfer ϕ).ker :=
     Group.Abelianization.commutator_le_ker (MonoidHom.transfer ϕ) hzX
   rw [MonoidHom.mem_ker, htr] at hker
-  exact hz1 (eq_one_of_pow_odd hz2 hodd (congrArg Subtype.val hker))
+  exact hz1 (eq_one_of_sq_of_odd hz2 hodd (congrArg Subtype.val hker))
 
 open scoped IsMulCommutative in
 omit [Finite X] in
@@ -126,35 +122,7 @@ theorem le_of_index_two_of_perfect (hX : commutator X = ⊤) {H W : Subgroup X} 
   have hm2 : ((h : X) ^ 2) ^ m ∈ W := pow_mem (by rw [sq]; exact hsq ⟨h, hh⟩) m
   simpa using W.mul_mem (W.inv_mem hm2) hpow
 
-omit [Finite X] in
-theorem eq_one_of_mem_odd_of_isPGroup {O P : Subgroup X} (hO : Odd (Nat.card O))
-    (hP : IsPGroup 2 P) {x : X} (hxO : x ∈ O) (hxP : x ∈ P) : x = 1 := by
-  obtain ⟨k, hk⟩ := hP ⟨x, hxP⟩
-  have h1 : orderOf x ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one (by simpa using congrArg Subtype.val hk)
-  have h2 : Odd (orderOf x) := hO.of_dvd_nat (Subgroup.orderOf_dvd_natCard O hxO)
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h1
-  rcases j with _ | j
-  · exact orderOf_eq_one_iff.mp (by simpa using hj)
-  · rw [hj, pow_succ] at h2
-    exact absurd (Nat.even_mul.mpr (Or.inr even_two)) (Nat.not_even_iff_odd.mpr h2)
-
 end Transfer
-
-theorem mem_zpowers_iff_of_mul_self {X : Type*} [Group X] {e x : X} (he : e * e = 1) :
-    x ∈ zpowers e ↔ x = 1 ∨ x = e := by
-  constructor
-  · rintro ⟨k, rfl⟩
-    have h2 : e ^ (2 : ℤ) = 1 := by rw [zpow_two, he]
-    obtain ⟨m, hm | hm⟩ := Int.even_or_odd' k
-    · left
-      show e ^ k = 1
-      rw [hm, zpow_mul, h2, one_zpow]
-    · right
-      show e ^ k = e
-      rw [hm, zpow_add, zpow_mul, h2, one_zpow, one_mul, zpow_one]
-  · rintro (rfl | rfl)
-    · exact one_mem _
-    · exact mem_zpowers _
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -361,7 +329,7 @@ theorem qbarNoComponent_of (hGA : Asc76X.GoldschmidtTheoremA) {z : G} {S Q : Sub
       have hk : m'⁻¹ * m ∈ goldschmidtOddCore ↥M := by
         rw [← QuotientGroup.ker_mk' (goldschmidtOddCore ↥M), MonoidHom.mem_ker, map_mul, map_inv,
           ← hπdef, hmm', inv_mul_cancel]
-      have h1 : m'⁻¹ * m = 1 := eq_one_of_mem_odd_of_isPGroup
+      have h1 : m'⁻¹ * m = 1 := eq_one_of_mem_odd_of_mem_isPGroup
         (CFSG.ComponentClassification.OddCore.odd_card ↥M) QM.isPGroup hk
         (mul_mem (inv_mem hm') hm)
       exact (inv_mul_eq_one.mp h1).symm
@@ -550,7 +518,7 @@ theorem qbarNoComponent_of (hGA : Asc76X.GoldschmidtTheoremA) {z : G} {S Q : Sub
     have hLbot : L = ⊥ := by
       rw [eq_bot_iff]
       calc L ≤ CFSG.oddCore (↥M ⧸ goldschmidtOddCore ↥M) := le_sSup ⟨hLn, hLodd⟩
-        _ = ⊥ := Asc76X.oddCore_quotient_oddCore ↥M
+        _ = ⊥ := ClassicalInvolution.QuaternionStructure.oddCore_quotient_oddCore_eq_bot ↥M
     intro a b
     obtain ⟨x, rfl⟩ := hψs a
     obtain ⟨y, rfl⟩ := hψs b

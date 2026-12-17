@@ -6,6 +6,10 @@ import all CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.OutTab47Check
 public import Mathlib.RingTheory.WittVector.IsPoly
 public import Std.Data.HashSet.Lemmas
 public import Std.Tactic.BVDecide.Normalize.BitVec
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Prelude
+import CFSG.Shared.Init.Data.List.Lemmas_2
+import CFSG.Shared.Mathlib.Data.List.GetD_2
 
 public section
 
@@ -14,15 +18,6 @@ namespace CFSG.KC.M22Out
 open CFSG.EvenSporadicStandard.M22Std.TabCheck CFSG.EvenSporadicStandard.M22Std.OutCheck
 
 @[expose] def ValidT (t : Tab) : Prop := t.length = 22 ∧ ∀ a ∈ t, a < 22
-
-private theorem getD_of_lt {α : Type} {l : List α} {d : α} {i : Nat} (h : i < l.length) :
-    l.getD i d = l[i] := by
-  simp [List.getD_eq_getElem?_getD, h]
-
-private theorem getD_mem {α : Type} {l : List α} {d : α} {i : Nat} (h : i < l.length) :
-    l.getD i d ∈ l := by
-  rw [getD_of_lt h]
-  exact List.getElem_mem h
 
 theorem strictK_eq {β : Sort _} (y : Nat) (k : Nat → β) : strictK y k = k y := by
   cases y <;> rfl
@@ -319,12 +314,6 @@ theorem tmul_valid {g t : Tab} (hg : ValidT g) (ht : ValidT t) : ValidT (tmul g 
   rw [getD_of_lt hj']
   exact hg.2 _ (List.getElem_mem hj')
 
-private theorem blt_dec (a b : Nat) : Nat.blt a b = decide (a < b) := by
-  rw [Bool.eq_iff_iff, Nat.blt_eq, decide_eq_true_iff]
-
-private theorem beq_dec (a b : Nat) : Nat.beq a b = decide (a = b) := by
-  rw [Bool.eq_iff_iff, Nat.beq_eq, decide_eq_true_iff]
-
 private theorem stepK_eq (TP WP : Nat) (g t : Tab) (i e k q c : Nat) :
     stepK TP WP g t i e k q c =
       if q < c ∧ packT (tmul g t) = tabAt TP k then
@@ -335,7 +324,7 @@ private theorem stepK_eq (TP WP : Nat) (g t : Tab) (i e k q c : Nat) :
   rw [tmulK_eq]
   have hw2 : Nat.add i (Nat.mul (nat_lit 2) e) = i + 2 * e := rfl
   rw [hw2]
-  simp only [blt_dec, beq_dec]
+  simp only [blt_eq_decide, cen_beq]
   by_cases h1 : q < c <;> by_cases h2 : packT (tmul g t) = tabAt TP k <;> simp [h1, h2]
   by_cases h3 : k = c
   · by_cases h4 : wordAt WP c = i + 2 * e <;> simp [h3, h4]
@@ -505,8 +494,8 @@ private theorem closed_aux (hs : Setup gens T W) :
     · have hjq : j = q := by omega
       rw [hjq]
       have hil : i < gens.length := by rw [hs.g2]; exact hi
-      have hp := tmul_valid (hs.gv _ (getD_mem (d := idTab) hil))
-        (hs.tv _ (getD_mem (d := []) hqN))
+      have hp := tmul_valid (hs.gv _ (q125m_mem_getD (d := idTab) hil))
+        (hs.tv _ (q125m_mem_getD (d := []) hqN))
       rcases (by omega : i = 0 ∨ i = 1) with hi0 | hi1
       · rw [hi0] at hp ⊢
         have e₁ : stepK (packTs T) (packW W) (gens.getD 0 idTab) (T.getD q []) 0
@@ -539,8 +528,8 @@ private theorem inner_step (hs : Setup gens T W) {b c d q i : Nat} (hi : i < 2) 
   have hil : i < gens.length := by rw [hs.g2]; exact hi
   have hG : gens.toArray[i]! = gens.getD i idTab := by
     rw [getElem!_pos gens.toArray i (by simpa using hil), List.getElem_toArray, getD_of_lt hil]
-  have hgv : ValidT (gens.getD i idTab) := hs.gv _ (getD_mem hil)
-  have htq : ValidT (T.getD q []) := hs.tv _ (getD_mem hqN)
+  have hgv : ValidT (gens.getD i idTab) := hs.gv _ (q125m_mem_getD hil)
+  have htq : ValidT (T.getD q []) := hs.tv _ (q125m_mem_getD hqN)
   have hpv := tmul_valid hgv htq
   generalize hk : kAt KK q i = k at hne hle ⊢
   rw [stepK_eq] at hne hle ⊢
@@ -564,17 +553,17 @@ private theorem inner_step (hs : Setup gens T W) {b c d q i : Nat} (hi : i < 2) 
       rw [← hkc]
       exact hcond.2
     have ht : tmul (gens.getD i idTab) (T.getD q []) = T.getD c [] := by
-      apply packT_inj hpv (hs.tv _ (getD_mem hcN'))
+      apply packT_inj hpv (hs.tv _ (q125m_mem_getD hcN'))
       rw [hpk, tabAt_packTs hs.tv hcN', getD_of_lt hcN']
     have hwbin : ∀ w ∈ W, encW w < 2 ^ 17 := fun w hw' => by
       have := encW_lt w (hs.wb w hw').2
       exact Nat.lt_of_lt_of_le this (Nat.pow_le_pow_right (by decide) (by have := (hs.wb w hw').1; omega))
     have hwk : W.getD c [] = i :: W.getD q [] := by
-      apply encW_inj _ _ (hs.wb _ (getD_mem (l := W) (d := []) (i := c) hcW)).2
+      apply encW_inj _ _ (hs.wb _ (q125m_mem_getD (l := W) (d := []) (k := c) hcW)).2
       · intro x hx
         rcases List.mem_cons.1 hx with rfl | hx
         · exact hi
-        · exact (hs.wb _ (getD_mem (l := W) (d := []) (i := q) hqW)).2 x hx
+        · exact (hs.wb _ (q125m_mem_getD (l := W) (d := []) (k := q) hqW)).2 x hx
       rw [encW_cons, ← hw, wordAt_packW hwbin hcW, getD_of_lt hcW]
     have hnot : st.1.contains (T.getD c []) = false := by
       cases e : st.1.contains (T.getD c [])
@@ -618,7 +607,7 @@ private theorem inner_step (hs : Setup gens T W) {b c d q i : Nat} (hi : i < 2) 
     rw [ite_eq_left hkl]
     have hkN : k < T.length := Nat.lt_of_lt_of_le hkl hcN
     have ht : tmul (gens.getD i idTab) (T.getD q []) = T.getD k [] := by
-      apply packT_inj hpv (hs.tv _ (getD_mem hkN))
+      apply packT_inj hpv (hs.tv _ (q125m_mem_getD hkN))
       rw [hcond.2, tabAt_packTs hs.tv hkN, getD_of_lt hkN]
     rw [ht, ite_eq_left ((hm.seen _).2 ⟨k, hkl, rfl⟩)]
     exact hm
@@ -727,7 +716,7 @@ private theorem aux (hs : Setup gens T W) (hN : 0 < T.length) :
     obtain rfl : a = b := by
       rcases Nat.lt_or_ge a b with h | h
       · have := hlen a (Nat.le_refl a) h
-        have hW := (hs.wb _ (getD_mem (l := W) (d := []) (i := a) (by rw [hs.wl]; omega))).1
+        have hW := (hs.wb _ (q125m_mem_getD (l := W) (d := []) (k := a) (by rw [hs.wl]; omega))).1
         omega
       · omega
     have hb := empty_end hs hN hr

@@ -9,6 +9,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimpleBInne
 import CFSG.HardMathSupport.Solomon.Proving.GLBCoreNormalizer
 import CFSG.RankThree.PartOne.S11d.OutCentral
 import CFSG.LocalAnalysis.SectionRank.AmbientRank
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -39,7 +40,7 @@ theorem relPPrimeCore_le_of_AA_le_of_gamma_two_le
         omega
       exact hBcyc (CFSG.RankThree.PartOne.isCyclic_of_pRank_le_one Nat.prime_three
         (by norm_num) le_rfl hBp hle)
-    exact (CFSG.HardMathSupport.Solomon.Proving.normalizer_le_glbCore
+    exact (GLTheoremB.MovingAround.Lemma1210.normalizer_le_GLBCore'
       (p := 3) (k := 2) (P := d.AA) (Q := B) hBA hrank).trans hΓ
   · refine hAH.trans ?_
     exact (Subgroup.normal_subgroupOf_iff_le_normalizer

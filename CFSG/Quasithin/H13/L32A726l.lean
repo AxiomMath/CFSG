@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.H13.L32A726k
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -19,12 +21,6 @@ theorem actComp_of_mem_726 {G0 L0 : Subgroup G} (hn : G0 ≤ Subgroup.normalizer
     {g : ↥G0} (hg : (g : G) ∈ L0) : actComp_726 hn g = MulAut.conj (⟨g, hg⟩ : ↥L0) := by
   ext ℓ
   rfl
-
-omit [Finite G] in
-theorem mul_conj_mul_inv_726 {A : Type*} [Group A] (σ : MulAut A) (m : A) :
-    σ * MulAut.conj m * σ⁻¹ = MulAut.conj (σ m) := by
-  ext a
-  simp [MulAut.mul_apply, MulAut.conj_apply]
 
 theorem center_le_pCoreOf_726 {G0 L0 : Subgroup G} (hodd : OddCoreModTwoTrivial G0)
     (hL0 : L0 ∈ cComp G0) : (Subgroup.center ↥L0).map L0.subtype ≤ pCoreOf 2 L0 := by
@@ -79,7 +75,7 @@ theorem f5_726 (hc : Ctx726 G T L V H D) {d : G} {Ld : Subgroup G}
     have key : ∀ g : ↥(Subgroup.centralizer ({d} : Set G)), (g : G) ∈ H → ∀ a ∈ N,
         actComp_726 hn g * a * (actComp_726 hn g)⁻¹ ∈ N := by
       rintro g hgH _ ⟨m, hm, rfl⟩
-      rw [mul_conj_mul_inv_726]
+      rw [Fischer.mul_conj_mul_inv]
       exact ⟨actComp_726 hn g m, (Subgroup.mem_normalizer_iff.mp (hc.l1_normal hgH) m).mp hm,
         rfl⟩
     rintro _ ⟨h, rfl⟩
@@ -102,10 +98,10 @@ theorem f5_726 (hc : Ctx726 G T L V H D) {d : G} {Ld : Subgroup G}
       hZC.trans (Subgroup.centralizer_le_normalizer _)
     have hl1 : oTwoUpper L₁ = L₁ := by
       rw [hL₁, hc.l1_eq]
-      exact A4.oTwoUpper_oTwoUpper _
+      exact Vol2.Ch10.SecB.oTwoUpper_oTwoUpper' _
     have hO2 : oTwoUpper (L₁ ⊔ Z) = L₁ := by
       apply le_antisymm
-      · exact oTwoUpper_le_of_pow_mem fun g hg => E1.exists_pow_mem_of_mem_sup hZ2 hZN hg
+      · exact oTwoUpper_le_of_pow_mem fun g hg => RankThree.PartTwo.Sec3.Sims321.exists_pow_mem_of_sup hZ2 hZN hg
       · calc L₁ = oTwoUpper L₁ := hl1.symm
           _ ≤ oTwoUpper (L₁ ⊔ Z) := oTwoUpper_mono le_sup_left
     have key : ∀ ℓ : ↥Ld, MulAut.conj ℓ ∈ Subgroup.normalizer (N : Set (MulAut ↥Ld)) →
@@ -115,7 +111,7 @@ theorem f5_726 (hc : Ctx726 G T L V H D) {d : G} {Ld : Subgroup G}
         refine sup_le (fun m hm => ?_) (fun c hcZ => ?_)
         · have hmN : MulAut.conj (⟨m, hL1Ld hm⟩ : ↥Ld) ∈ N := ⟨⟨m, hL1Ld hm⟩, hm, rfl⟩
           have h1 := (Subgroup.mem_normalizer_iff.mp hℓ _).mp hmN
-          rw [mul_conj_mul_inv_726] at h1
+          rw [Fischer.mul_conj_mul_inv] at h1
           obtain ⟨m', hm', hm'eq⟩ := h1
           set w : ↥Ld := MulAut.conj ℓ ⟨m, hL1Ld hm⟩ with hw
           have hcen : m'⁻¹ * w ∈ Subgroup.center ↥Ld := by
@@ -183,7 +179,7 @@ theorem centralizer_le_726 (hC129 : ASC129Statement G) (h121 : Id2519.Prop121Thr
   set ψ : ↥(H ⊓ Subgroup.centralizer ({d} : Set G)) →* MulAut ↥Ld :=
     φ.comp (Subgroup.inclusion inf_le_right) with hψ
   have hψx : ∀ hx : x ∈ H ⊓ Subgroup.centralizer ({d} : Set G), ψ ⟨x, hx⟩ ≠ 1 := fun hx' =>
-    actComp_ne_one_726 hn hZ (g := ⟨x, hx'.2⟩) hxLd (not_mem_pCoreOf_726 hX.x_order)
+    actComp_ne_one_726 hn hZ (g := ⟨x, hx'.2⟩) hxLd (SBc.orderOf_three_not_mem_pCore hX.x_order)
   have hInn : (MulAut.conj : ↥Ld →* MulAut ↥Ld).range ≤ φ.range := by
     rintro _ ⟨ℓ, rfl⟩
     exact ⟨⟨ℓ, hLdGd ℓ.2⟩, actComp_of_mem_726 hn (g := ⟨ℓ, hLdGd ℓ.2⟩) ℓ.2⟩

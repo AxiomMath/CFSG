@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec9P5Alg1a
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec9P5Alg1b
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -42,7 +43,7 @@ theorem p2_zaw2 : ∀ i, fcomm w2 (za' i) = 1 := by
     rw [h.w2_eq, mul_assoc (y 3 * y 4 * z 3)]
   have hw1 : Commute w2 (z 2) := by rw [e]; exact hB1.mul_left hP1
   have hw2 : Commute w2 za := by rw [e]; exact hB2.mul_left hP2
-  refine fin3_forall ?_ ?_ ?_
+  refine forall_fin_three ?_ ?_ ?_
   · rw [h.za0]; exact fcomm_eq_one_iff.2 hw2.symm
   · rw [h.za1]; exact fcomm_eq_one_iff.2 (hw1.mul_right hw2).symm
   · rw [h.za2]; exact fcomm_eq_one_iff.2 hw1.symm

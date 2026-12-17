@@ -4,6 +4,11 @@ public import CFSG.Quasithin.Vol2.Ch6Sec1Lem25PerfInputs
 public import CFSG.Timmesfeld.Orders.Exceptional
 public import CFSG.LieType.Ree.LargeReeModelSchreier
 public import CFSG.RankThree.SteinbergR3ELargeReeOrder
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_9
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 public section
 
@@ -93,7 +98,7 @@ theorem card_shape_of_mul_odd {k c d r : ℕ} (hk : 1 ≤ k) (hr : Odd r)
     ∃ a b : ℕ, padicValNat 2 (Nat.card X) = a ∧ 6 ≤ a ∧ Nat.card X < 2 ^ b ∧
       3 * b ≤ 8 * a ∧ b + 2 ≤ 3 * a := by
   obtain ⟨hν, hb⟩ := E2.padicValNat_and_lt_of_mul_odd (N := Nat.card X) (g := 1) odd_one hr
-    (a := k * c) (b := k * (c + d)) (by rw [mul_one, hN]) (E2.two_pow_mul_lt_two_pow hlt)
+    (a := k * c) (b := k * (c + d)) (by rw [mul_one, hN]) (two_pow_mul_lt hlt)
   refine ⟨k * c, k * (c + d), hν, ?_, hb, ?_, ?_⟩
   · calc 6 ≤ c := hc
       _ = 1 * c := (one_mul c).symm
@@ -107,14 +112,6 @@ theorem card_shape_of_mul_odd {k c d r : ℕ} (hk : 1 ≤ k) (hr : Odd r)
       _ = k * (c + d + 2) := by ring
       _ ≤ k * (3 * c) := h3
       _ = 3 * (k * c) := by ring
-
-theorem odd_pow_sub_one' {k n : ℕ} (hk : 1 ≤ k) (hn : 1 ≤ n) : Odd ((2 ^ k) ^ n - 1) := by
-  rw [← pow_mul]
-  exact CFSG.Timmesfeld.Orders.odd_two_pow_sub_one (by positivity)
-
-theorem odd_pow_add_one' {k n : ℕ} (hk : 1 ≤ k) (hn : 1 ≤ n) : Odd ((2 ^ k) ^ n + 1) := by
-  rw [← pow_mul]
-  exact (Nat.even_pow.mpr ⟨even_two, by positivity⟩).add_one
 
 theorem pow_sub_one_lt (k n : ℕ) : (2 ^ k) ^ n - 1 < (2 ^ k) ^ n :=
   Nat.sub_lt (by positivity) one_pos
@@ -133,7 +130,7 @@ theorem card_shape_g2 {X : Type} [Group X] {k : ℕ} (hk : 1 ≤ k)
       3 * b ≤ 8 * a ∧ b + 2 ≤ 3 * a := by
   have e6 : (2 ^ k) ^ 6 = 2 ^ (k * 6) := (pow_mul 2 k 6).symm
   refine card_shape_of_mul_odd (c := 6) (d := 10) (r := ((2 ^ k) ^ 6 - 1) * ((2 ^ k) ^ 2 - 1)) hk
-    ((odd_pow_sub_one' (n := 6) hk (by norm_num)).mul (odd_pow_sub_one' (n := 2) hk (by norm_num)))
+    ((odd_pow_sub_one_two_pow (j := 6) hk (by norm_num)).mul (odd_pow_sub_one_two_pow (j := 2) hk (by norm_num)))
     (by rw [hN, ordG2, e6, mul_assoc]) ?_ le_rfl (by norm_num) (by norm_num)
   calc ((2 ^ k) ^ 6 - 1) * ((2 ^ k) ^ 2 - 1) < (2 ^ k) ^ 6 * (2 ^ k) ^ 2 :=
         Nat.mul_lt_mul'' (pow_sub_one_lt k 6) (pow_sub_one_lt k 2)
@@ -168,8 +165,8 @@ theorem card_shape_d4 {X : Type} [Group X] {k : ℕ} (hk : 1 ≤ k)
   have e12 : (2 ^ k) ^ 12 = 2 ^ (k * 12) := (pow_mul 2 k 12).symm
   refine card_shape_of_mul_odd (c := 12) (d := 20)
     (r := ((2 ^ k) ^ 8 + (2 ^ k) ^ 4 + 1) * ((2 ^ k) ^ 6 - 1) * ((2 ^ k) ^ 2 - 1)) hk
-    ((hodd.mul (odd_pow_sub_one' (n := 6) hk (by norm_num))).mul
-      (odd_pow_sub_one' (n := 2) hk (by norm_num)))
+    ((hodd.mul (odd_pow_sub_one_two_pow (j := 6) hk (by norm_num))).mul
+      (odd_pow_sub_one_two_pow (j := 2) hk (by norm_num)))
     (by rw [hN, ordTrialityD4, e12]; ring) ?_ (by norm_num) (by norm_num) (by norm_num)
   calc ((2 ^ k) ^ 8 + (2 ^ k) ^ 4 + 1) * ((2 ^ k) ^ 6 - 1) * ((2 ^ k) ^ 2 - 1) <
         (2 ^ k) ^ 9 * (2 ^ k) ^ 6 * (2 ^ k) ^ 2 :=
@@ -187,9 +184,9 @@ theorem card_shape_f4 {X : Type} [Group X] {k : ℕ} (hk : 1 ≤ k)
   have e12 : (2 ^ k) ^ 12 = 2 ^ (k * 12) := (pow_mul 2 k 12).symm
   refine card_shape_of_mul_odd (c := 12) (d := 20)
     (r := ((2 ^ k) ^ 6 + 1) * ((2 ^ k) ^ 4 - 1) * ((2 ^ k) ^ 3 + 1) * (2 ^ k - 1)) hk
-    ((((odd_pow_add_one' (n := 6) hk (by norm_num)).mul
-      (odd_pow_sub_one' (n := 4) hk (by norm_num))).mul
-      (odd_pow_add_one' (n := 3) hk (by norm_num))).mul hodd1)
+    ((((LocalAnalysis.GLTheoremA.CatDistinct.odd_pow_two_pow_add_one (j := 6) hk (by norm_num)).mul
+      (odd_pow_sub_one_two_pow (j := 4) hk (by norm_num))).mul
+      (LocalAnalysis.GLTheoremA.CatDistinct.odd_pow_two_pow_add_one (j := 3) hk (by norm_num))).mul hodd1)
     (by rw [hN, ordTwistedF4, e12]; ring) ?_ (by norm_num) (by norm_num) (by norm_num)
   calc ((2 ^ k) ^ 6 + 1) * ((2 ^ k) ^ 4 - 1) * ((2 ^ k) ^ 3 + 1) * (2 ^ k - 1) <
         (2 ^ k) ^ 7 * (2 ^ k) ^ 4 * (2 ^ k) ^ 4 * 2 ^ k :=

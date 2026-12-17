@@ -77,22 +77,6 @@ end Aut
 
 variable {G : Type} [Group G] [Finite G] {T M L : Subgroup G}
 
-omit [Finite G] in
-private theorem c1283_conjAct_coe (V : Subgroup G) (g : Subgroup.normalizer (V : Set G)) (x : V) :
-    ((conjAct V g x : V) : G) = g * x * (g : G)⁻¹ :=
-  CFSG.Quasithin.AutOn.coe_conjAct_apply V g x
-
-omit [Finite G] in
-private theorem c1283_mem_centralizer_of_conjAct_eq_one {V : Subgroup G}
-    {g : Subgroup.normalizer (V : Set G)} (hg : conjAct V g = 1) :
-    (g : G) ∈ Subgroup.centralizer (V : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro x hx
-  have := congrArg (fun φ : MulAut V => ((φ ⟨x, hx⟩ : V) : G)) hg
-  simp only [c1283_conjAct_coe, MulAut.one_apply] at this
-  calc x * (g : G) = ((g : G) * x * (g : G)⁻¹) * g := by rw [this]
-    _ = g * x := by group
-
 @[expose] def IsHz (T M L H : Subgroup G) : Prop :=
   InH (lOne L (quasithinOmegaOneCenter T) ⊔ T) H ∧
     H ≤ Subgroup.normalizer (quasithinOmegaOneCenter T : Set G) ∧ ¬ H ≤ M
@@ -121,7 +105,7 @@ theorem omegaOneCenter_ne_bot (h : Hyp1281Two G T M L) : quasithinOmegaOneCenter
     exfalso
     have hZ : quasithinOmegaOneCenter T = ⊥ := by
       rw [eq_bot_iff]
-      exact (quasithinOmegaOneCenter_le_center T).trans (inf_le_left.trans hT.le)
+      exact (SzF53B2.B2Base.zb_le_S T).trans (inf_le_left.trans hT.le)
     have hV : VZ T M = ⊥ := by
       rw [eq_bot_iff]
       refine conjClosure_le fun x _ z hz => ?_
@@ -144,7 +128,7 @@ theorem not_le_centralizer (h : Hyp1281Two G T M L) :
     exact ((Subgroup.mem_centralizer_iff.mp (hTV ht)) v hv).symm
   have hVeq : VZ T M = quasithinOmegaOneCenter T := le_antisymm hVZ (le_conjClosure _ _)
   have hZ2 : IsPGroup 2 (quasithinOmegaOneCenter T) :=
-    h.sylow.1.to_le ((quasithinOmegaOneCenter_le_center T).trans inf_le_left)
+    h.sylow.1.to_le ((SzF53B2.B2Base.zb_le_S T).trans inf_le_left)
   have hMN : M ≤ Subgroup.normalizer (quasithinOmegaOneCenter T : Set G) := hVeq ▸ hVred.2.1
   have hNM : Subgroup.normalizer (quasithinOmegaOneCenter T : Set G) = M :=
     h.inM.1.2 _ ⟨_, h.omegaOneCenter_ne_bot, hZ2, rfl⟩ hMN
@@ -153,7 +137,7 @@ theorem not_le_centralizer (h : Hyp1281Two G T M L) :
 theorem card_omegaOneCenter (h : Hyp1281Two G T M L) :
     Nat.card (quasithinOmegaOneCenter T) = 2 := by
   have hZW : quasithinOmegaOneCenter T ≤ VZ T M ⊓ Subgroup.centralizer (T : Set G) :=
-    le_inf (le_conjClosure _ _) ((quasithinOmegaOneCenter_le_center T).trans inf_le_right)
+    le_inf (le_conjClosure _ _) ((SzF53B2.B2Base.zb_le_S T).trans inf_le_right)
   have hWne : VZ T M ⊓ Subgroup.centralizer (T : Set G) ≠ VZ T M := by
     intro hWV
     apply h.not_le_centralizer
@@ -197,7 +181,7 @@ theorem lOne_eq_bot (h : Hyp1281Two G T M L) : lOne L (quasithinOmegaOneCenter T
   set σ : MulAut (VZ T M) := conjAct (VZ T M) ⟨x, hxNV⟩ with hσ
   have hσz : σ ⟨z, hzV⟩ = ⟨z, hzV⟩ := by
     apply Subtype.ext
-    rw [hσ, c1283_conjAct_coe]
+    rw [hσ, H13.M22F.conjAct_apply_m22f]
     show x * (z : G) * x⁻¹ = z
     have := (Subgroup.mem_centralizer_iff.mp hxC) z z.2
     rw [← this, mul_inv_cancel_right]
@@ -237,10 +221,10 @@ theorem isHz_normalizer (h : Hyp1281Two G T M L) :
     IsHz T M L (Subgroup.normalizer (quasithinOmegaOneCenter T : Set G)) := by
   rw [h.isHz_iff]
   have hZ2 : IsPGroup 2 (quasithinOmegaOneCenter T) :=
-    h.sylow.1.to_le ((quasithinOmegaOneCenter_le_center T).trans inf_le_left)
+    h.sylow.1.to_le ((SzF53B2.B2Base.zb_le_S T).trans inf_le_left)
   have hTN : T ≤ Subgroup.normalizer (quasithinOmegaOneCenter T : Set G) :=
     (Subgroup.le_centralizer_iff.mp
-      ((quasithinOmegaOneCenter_le_center T).trans inf_le_right)).trans
+      ((SzF53B2.B2Base.zb_le_S T).trans inf_le_right)).trans
       (Subgroup.centralizer_le_normalizer _)
   refine ⟨⟨hTN, ?_⟩, le_rfl, fun hle => h.not_le
     ((Subgroup.centralizer_le_normalizer _).trans hle)⟩
@@ -257,7 +241,7 @@ theorem almostSpecialHyp (h : Hyp1281Two G T M L) {H : Subgroup G} (hH : IsHz T 
   have hTM : T ≤ M := h.inM.2
   have hTN : T ≤ Subgroup.normalizer (quasithinOmegaOneCenter T : Set G) :=
     (Subgroup.le_centralizer_iff.mp
-      ((quasithinOmegaOneCenter_le_center T).trans inf_le_right)).trans
+      ((SzF53B2.B2Base.zb_le_S T).trans inf_le_right)).trans
       (Subgroup.centralizer_le_normalizer _)
   have hlOne : lOne L (quasithinOmegaOneCenter T) = ⊥ := h.lOne_eq_bot
   refine
@@ -310,3 +294,17 @@ theorem lemma_12_8_4_three (h : Hyp1281Two G T M L) {H : Subgroup G} (hH : IsHz 
 end Hyp1281Two
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.Hyp1281Two
+open CFSG.Open
+variable {G : Type} [Group G] [Finite G] {T : Subgroup G} {M : Subgroup G} {L : Subgroup G}
+
+public theorem normalizer_omegaOneCenter (h : Hyp1281Two G T M L) :
+    Subgroup.normalizer (quasithinOmegaOneCenter T : Set G) =
+      Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) :=
+  le_antisymm (normalizer_le_centralizer_of_card_two h.card_omegaOneCenter)
+    (Subgroup.centralizer_le_normalizer _)
+
+end CFSG.Quasithin.Hyp1281Two

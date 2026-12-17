@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieClOSplit
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneOSplitCore
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.CharacterTheory.Semidihedral.Principal.FieldFactorOneFixedCoreSupport
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -71,7 +75,7 @@ theorem ClO.split_eq_one (hK : ringChar K ≠ 2) {w : Fin d → K} (hw : ∀ i, 
     by_cases hx : x ∈ J
     · exact (hisoI J (Or.inl rfl) hJ x hx y (Ne.symm hxy)).1
     · exact (hisoI Jᶜ (Or.inr rfl) hJc x (Finset.mem_compl.2 hx) y (Ne.symm hxy)).1
-  exact eq_one_of_odd_of_sq (ClSp.odd_orderOf_of_mem hRodd hy)
+  exact OddStandard.AltStdSec.eq_one_of_odd_of_sq (ABGTheoremB.odd_orderOf_of_mem hRodd hy)
     (kappa_sq_eq_one_of_diag h2 hw hτ hdiag)
 
 theorem ClO.split_two_core (hK : ringChar K ≠ 2) {w : Fin d → K} (hw : ∀ i, w i ≠ 0)
@@ -109,7 +113,7 @@ theorem ClO.split_two_core (hK : ringChar K ≠ 2) {w : Fin d → K} (hw : ∀ i
       diagonal_apply_eq, smul_eq_mul] at e
     have : w x * (D x x * D x x - μ) = 0 := by linear_combination e
     exact sub_eq_zero.1 ((mul_eq_zero.1 this).resolve_left (hw x))
-  have hm := ClSp.odd_orderOf_of_mem hRodd hy
+  have hm := ABGTheoremB.odd_orderOf_of_mem hRodd hy
   obtain ⟨-, c, hc⟩ := hker _ (by rw [map_pow]; exact pow_orderOf_eq_one (oκ _ g))
   obtain ⟨hlm, -⟩ := pow_left_of_right_eq_one hτ (orderOf (oκ _ g))
   have hpow : ∀ x ∈ Jᶜ, D x x ^ orderOf (oκ _ g) = c := by

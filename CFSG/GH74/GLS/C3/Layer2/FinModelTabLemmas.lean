@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer2.FinModelClaim
 public import CFSG.GH74.GLS.C3.Layer2.FinModelCard
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -58,11 +59,6 @@ theorem Tab.valid_of_validB {n : ℕ} [NeZero n] (t : Tab n) (h : t.validB = tru
   · simpa using h14
   · simpa [List.all_eq_true] using h15
   · rw [(by simpa using h16 : t.useW = decide (n = 7))]; exact decide_eq_true_iff
-
-theorem vget_ofFn {α : Type*} {m : ℕ} (f : Fin m → α) (i : Fin m) :
-    (Vector.ofFn f).get i = f i := by
-  simp [Vector.get]
-  rfl
 
 theorem vec_ext {α : Type*} {m : ℕ} {a b : Vector α m} (h : ∀ i : Fin m, a.get i = b.get i) :
     a = b := Vector.ext fun i hi => h ⟨i, hi⟩
@@ -274,8 +270,8 @@ theorem exists_conj (t : Tab n) (hv : t.Valid) {i j : Fin 64}
   obtain ⟨σ₁, hσ₁, d₁, hd₁, hd₁', hs₁⟩ := hv.cls_spec i hi
   obtain ⟨σ₂, hσ₂, d₂, hd₂, hd₂', hs₂⟩ := hv.cls_spec j hj
   rw [hr] at hσ₁ hd₁'
-  have hg₁ : ((σ₁, d₁) : Amb n) ∈ Fgrp n := ⟨(Dl_spec d₁).2 hd₁, hs₁⟩
-  have hg₂ : ((σ₂, d₂) : Amb n) ∈ Fgrp n := ⟨(Dl_spec d₂).2 hd₂, hs₂⟩
+  have hg₁ : ((σ₁, d₁) : Amb n) ∈ Fgrp n := ⟨(CertificateChecks.Batch5039.Dl_spec_0 d₁).2 hd₁, hs₁⟩
+  have hg₂ : ((σ₂, d₂) : Amb n) ∈ Fgrp n := ⟨(CertificateChecks.Batch5039.Dl_spec_0 d₂).2 hd₂, hs₂⟩
   refine ⟨(σ₂, d₂) * (σ₁, d₁)⁻¹, mul_mem hg₂ (inv_mem hg₁), ?_⟩
   apply Prod.ext
   · show σ₂ * σ₁⁻¹ * (t.el.get i).1 * (σ₂ * σ₁⁻¹)⁻¹ = (t.el.get j).1

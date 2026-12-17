@@ -71,7 +71,6 @@ public import CFSG.LieType.SteinbergBROddSylowCore
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.AltThreeRank
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.HSFiveCaseTwo
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.ScalarTorus
-public import CFSG.LocalAnalysis.AGLEmbeddingD2.Survivor
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.ThreeStrong
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitThm47Statement
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofOAut
@@ -103,10 +102,8 @@ public import CFSG.Quasithin.Background.B15P4LayerDict
 public import CFSG.Quasithin.Background.C1GNSolvConnect
 public import CFSG.Quasithin.Background.C1PackS15212C
 public import CFSG.Quasithin.Background.C1PackS1531Top
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Cyclic
 public import CFSG.Quasithin.Background.E2Statements
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F6CatRecogL2
@@ -136,7 +133,6 @@ public import CFSG.Quasithin.EmptyFaithful.T1531Final
 public import CFSG.Quasithin.H13.A5S136b
 public import CFSG.Quasithin.H13.A5S136c
 public import CFSG.Quasithin.H13.A5Y1367c
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.Quasithin.Recognition.ModelBridges
 public import CFSG.Quasithin.Vol2.Ch10SecA1011
 public import CFSG.Quasithin.Vol2.Ch10SecB5Easy
@@ -177,7 +173,6 @@ public import CFSG.RankThree.Native.Fi22FiveCheckInputs
 public import CFSG.RankThree.Native.FiveLocalAction
 public import CFSG.RankThree.Native.FiveLocalForms
 public import CFSG.RankThree.Native.FiveLocalInterface
-public import CFSG.RankThree.PartOne.KS.HeSevenCheck
 public import CFSG.RankThree.PartOne.KS.Plane
 public import CFSG.RankThree.PartOne.Mult.Sec68
 public import CFSG.RankThree.PartOne.S11d.OddOutPSL2
@@ -213,25 +208,23 @@ public import CFSG.RankThree.PartTwo.Sec8.Item83ProofDefs
 public import CFSG.RankThree.PartTwo.Sec8.Standing
 public import CFSG.RankThree.PartTwo.Toolkit.M12Local
 public import CFSG.RankThree.S4Free.SuzukiEight
-public import CFSG.Sporadic.Fi24
 public import CFSG.Sporadic.HeldB.Common
 public import CFSG.Sporadic.Recognition.HNMultiplier
 public import CFSG.Sporadic.Recognition.LyonsAmalgamModelYAut
 public import CFSG.Sporadic.Recognition.LyonsFinalDist2
-public import CFSG.Sporadic.Suz
-public import CFSG.Walter.J1Props
 public import Certificates.Certificate14953
 public import Certificates.Certificate5133
-public import Certificates.Certificate7233Base
 public import Certificates.Certificate8137
 public import Certificates.Certificate8138
 public import Certificates.Certificate8140
 public import Certificates.Certificate8141
-public import Certificates.Certificate8145
 public import Certificates.Certificate8146
 public import Certificates.Certificate8166
 public import Certificates.Certificate8169
 public import Certificates.Kernel.J4Count.Prim
+public import Certificates.Certificate7014
+import CFSG.Shared.RankThree.PartTwo.Sec4.Census.Item44TwoCoverList
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -298,7 +291,7 @@ theorem census_M_five_of_noComp
     CFSG.Milestones.cl_lit_monster_existence_griess_conway
   have : Finite MGriess := (twoA_data_of_existence hE).1
   have : Finite (NativeSporadic.Carrier .M) := Finite.of_equiv MGriess e.toEquiv
-  have hBr : SporadicBridges := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+  have hBr : SporadicBridges := RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
   have hA : CentFiveA MGriess := TabMFive.centFiveA_MGriess_res
     ⟨TabBFiveCent.tabBFiveACard_holds, TabMFive.not_seven_dvd_card_centralizer_zFive⟩
     TabMFive.co1FiveInputs

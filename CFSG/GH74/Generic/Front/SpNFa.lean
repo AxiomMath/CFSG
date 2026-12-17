@@ -12,61 +12,6 @@ section SpNFa
 
 variable {F : Type} [Field F]
 
-private theorem tensorNF_of_basis (A : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F)
-    (p q : Fin 2 → Fin 2 ⊕ Fin 2 → F) (a G : Matrix (Fin 2) (Fin 2) F)
-    (hG : IsUnit G.det) (hGs : ∀ i j, G j i = G i j)
-    (hp : ∀ j, A *ᵥ p j = ∑ i, a i j • p i) (hq : ∀ j, A *ᵥ q j = ∑ i, a i j • q i)
-    (hpp : ∀ i j, sp2Form (p i) (p j) = 0) (hqq : ∀ i j, sp2Form (q i) (q j) = 0)
-    (hpq : ∀ i j, sp2Form (p i) (q j) = G i j) : TensorNF A := by
-  classical
-  have hqp : ∀ i j, sp2Form (q i) (p j) = -G i j := fun i j => by
-    rw [sp2Form_comm, hpq, hGs]
-  have hgram : (sp2ColMat p q)ᵀ * sp2Gram F * sp2ColMat p q = fromBlocks 0 G (-G) 0 := by
-    ext x y
-    rw [sp2_gram_apply]
-    rcases x with i | i <;> rcases y with j | j
-    · rw [sp2ColMat_mulVec_inl, sp2ColMat_mulVec_inl, hpp]
-      simp
-    · rw [sp2ColMat_mulVec_inl, sp2ColMat_mulVec_inr, hpq]
-      simp
-    · rw [sp2ColMat_mulVec_inr, sp2ColMat_mulVec_inl, hqp]
-      simp
-    · rw [sp2ColMat_mulVec_inr, sp2ColMat_mulVec_inr, hqq]
-      simp
-  refine ⟨sp2ColMat p q, a, G, ?_, ?_, hgram⟩
-  · have hG2 : G⁻¹ * G = 1 := Matrix.nonsing_inv_mul G hG
-    have hT : (fromBlocks 0 (-G⁻¹) G⁻¹ 0 : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F) *
-        fromBlocks 0 G (-G) 0 = 1 := by
-      rw [fromBlocks_multiply]
-      simp [hG2, ← fromBlocks_one]
-    have hinv : ((fromBlocks 0 (-G⁻¹) G⁻¹ 0 : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F) *
-        ((sp2ColMat p q)ᵀ * sp2Gram F)) * sp2ColMat p q = 1 := by
-      rw [Matrix.mul_assoc, hgram, hT]
-    exact isUnit_det_of_left_inverse hinv
-  · ext x y
-    rcases y with j | j
-    · have h := congrFun (hp j) x
-      simp only [mulVec, dotProduct, Finset.sum_apply, Pi.smul_apply, smul_eq_mul] at h
-      simp [Matrix.mul_apply, Fintype.sum_sum_type, sp2ColMat, h, mul_comm]
-    · have h := congrFun (hq j) x
-      simp only [mulVec, dotProduct, Finset.sum_apply, Pi.smul_apply, smul_eq_mul] at h
-      simp [Matrix.mul_apply, Fintype.sum_sum_type, sp2ColMat, h, mul_comm]
-
-private theorem sp2Form_mulVec_similitude {A : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F} {μ : F}
-    (hs : Aᵀ * sp2Gram F * A = μ • sp2Gram F) (a b : Fin 2 ⊕ Fin 2 → F) :
-    sp2Form (A *ᵥ a) (A *ᵥ b) = μ * sp2Form a b := by
-  have h1 : ∀ x : Fin 2 ⊕ Fin 2 → F, (A *ᵥ a) ⬝ᵥ x = a ⬝ᵥ (Aᵀ *ᵥ x) := by
-    intro x
-    rw [dotProduct_comm, dotProduct_mulVec, ← Matrix.mulVec_transpose, dotProduct_comm]
-  rw [sp2Form, h1, mulVec_mulVec, mulVec_mulVec, hs, smul_mulVec, dotProduct_smul, smul_eq_mul]
-
-private theorem sp2Form_adj {A : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F} {c μ : F}
-    (hAA : A * A = c • 1) (hs : Aᵀ * sp2Gram F * A = μ • sp2Gram F) (u v : Fin 2 ⊕ Fin 2 → F) :
-    c * sp2Form (A *ᵥ u) v = μ * sp2Form u (A *ᵥ v) := by
-  have h := sp2Form_mulVec_similitude hs u (A *ᵥ v)
-  rw [mulVec_mulVec, hAA, smul_mulVec, one_mulVec, sp2Form_smul_right] at h
-  exact h
-
 private theorem exists_dual_pair {W₁ W₂ : Submodule F (Fin 2 ⊕ Fin 2 → F)} (hc : IsCompl W₁ W₂)
     (h11 : ∀ u ∈ W₁, ∀ u' ∈ W₁, sp2Form u u' = 0) (h22 : ∀ w ∈ W₂, ∀ w' ∈ W₂, sp2Form w w' = 0) :
     ∃ e f : Fin 2 → Fin 2 ⊕ Fin 2 → F, (∀ i, e i ∈ W₁) ∧ (∀ i, f i ∈ W₂) ∧

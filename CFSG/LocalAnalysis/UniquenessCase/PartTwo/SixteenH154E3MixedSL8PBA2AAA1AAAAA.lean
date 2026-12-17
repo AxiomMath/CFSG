@@ -51,7 +51,7 @@ theorem s16h_sl28_seven_rank_lbar_sup_kbar {X : Type} [Group X] [Finite X]
     norm_num
   have hLge : 1 ≤ CFSG.Open.pRank 7 L := by
     rw [CFSG.SectionRank.pRank_eq_pRank_top_subgroup L]
-    exact CFSG.one_le_pRank_of_dvd_card (G := ↥L) Nat.prime_seven h7dvd
+    exact s15_Three_one_le_pRank_of_dvd (X := ↥L) Nat.prime_seven h7dvd
   have hmono : CFSG.Open.pRank 7 ((E ⊓ Subgroup.centralizer (L : Set X)) ⊔ L) ≤
       CFSG.Open.pRank 7 (L ⊔ (M ⊓ Subgroup.centralizer (L : Set X))) := by
     apply CFSG.SectionRank.pRank_mono (by norm_num : 1 < 7)

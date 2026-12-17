@@ -46,10 +46,10 @@ private theorem five_not_dvd_mulAut_card_of_card_nine
   have hsum := g.sum_cycleType
   rw [hk, Multiset.sum_replicate, nsmul_eq_mul,
     Nat.cast_id, hgorder] at hsum
-  have hsupportLe : g.support.card ≤ 9 := by
+  have hsupportLe : g.supportFinset.card ≤ 9 := by
     calc
-      g.support.card ≤ Fintype.card G :=
-        Finset.card_le_univ g.support
+      g.supportFinset.card ≤ Fintype.card G :=
+        Finset.card_le_univ g.supportFinset
       _ = Nat.card G := by
         rw [Nat.card_eq_fintype_card]
       _ = 9 := hGcard
@@ -112,7 +112,7 @@ theorem five_point_stabilizer_card_ne_one_thousand_one_hundred_fifty_two
       show 1152 = 3 ^ 2 * 128 by norm_num,
       Nat.factorization_mul (by norm_num)
         (by norm_num),
-      Finsupp.add_apply,
+      add_apply,
       (show Nat.Prime 3 by norm_num).factorization_pow,
       Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd

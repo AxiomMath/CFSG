@@ -68,7 +68,7 @@ theorem card_pCoreOf_inf_le_two {M H : Subgroup G} {p : ℕ} (hp : p.Prime) (hp2
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hRbar_le_Nbar).toEquiv
   have hcop : Nat.Coprime p (Nat.card (Rbar.subgroupOf Nbar)) := hcardSub ▸ hcopRbar
   have hle : Rbar.subgroupOf Nbar ≤ CFSG.pPrimeCore p ↥Nbar :=
-    CFSG.le_pPrimeCore_of_normal_coprime hRbarSubNorm hcop
+    ComponentInitial.le_pPrimeCore hRbarSubNorm hcop
   have hRbar_card : Nat.card Rbar ≤ 2 :=
     calc Nat.card Rbar = Nat.card (Rbar.subgroupOf Nbar) := hcardSub.symm
       _ ≤ Nat.card (CFSG.pPrimeCore p ↥Nbar) := Subgroup.card_le_of_le hle

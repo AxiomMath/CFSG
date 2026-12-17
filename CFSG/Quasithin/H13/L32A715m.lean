@@ -25,7 +25,7 @@ theorem eq_of_modO2Image_eq {H K A W : Subgroup G} (hKH : K ≤ H)
   have hqK : (a : G)⁻¹ * w ∈ K := K.mul_mem (K.inv_mem (hWK (hAW haA))) (hWK hw)
   have hqA : (a : G)⁻¹ * w ∈ A := by
     apply hQA
-    rw [pCoreOf_eq_inf_pCoreOf hKH hHK]
+    rw [S152Y.pCoreOf_eq_inf_of_normalizer hKH hHK]
     exact ⟨hqK, hq⟩
   have e : w = a * ((a : G)⁻¹ * w) := by group
   rw [e]
@@ -61,7 +61,7 @@ theorem r1_irred : ∀ W : Subgroup G, l1 T L V ⊔ pCoreOf 2 (oTwoUpper H) ≤ 
   have hWH : W ≤ H := hWK.trans hKH
   have hA : modO2Image H (l1 T L V ⊔ pCoreOf 2 (oTwoUpper H)) = modO2Image H (l1 T L V) :=
     modO2Image_sup_of_le_pCoreOf (hL1K.trans hKH)
-      (by rw [pCoreOf_eq_inf_pCoreOf hKH hHK]; exact inf_le_right)
+      (by rw [S152Y.pCoreOf_eq_inf_of_normalizer hKH hHK]; exact inf_le_right)
   have hinv : ∀ w ∈ modO2Image H W, QuotientGroup.mk' (CFSG.pCore 2 ↥H) r * w *
       (QuotientGroup.mk' (CFSG.pCore 2 ↥H) r)⁻¹ ∈ modO2Image H W := by
     intro w hw

@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.A78Sp4.AuxLemmas
 public import CFSG.LieType.BorelTits.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -46,14 +47,6 @@ theorem exists_fully_centralized [Finite G] {S : Subgroup G} (hS : IsSylowOf 2 S
     Subgroup.eq_of_le_of_card_ge hUR hcard
   exact ⟨g₀.1, g₀.2, hEq ▸ hR⟩
 
-theorem isPGroup_zpowers_of_mul_self {f : G} (hf : f * f = 1) :
-    IsPGroup 2 (Subgroup.zpowers f) := by
-  intro x
-  obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.1 x.2
-  refine ⟨1, Subtype.ext ?_⟩
-  show (x : G) ^ 2 ^ 1 = 1
-  rw [← hn, pow_one, pow_two, ← (Commute.refl f).mul_zpow n, hf, one_zpow]
-
 theorem isTwoLocal_centralizer {f : G} (hf : f * f = 1) (hf1 : f ≠ 1) :
     IsTwoLocal (Subgroup.centralizer ({f} : Set G)) := by
   refine ⟨Subgroup.zpowers f, ?_, isPGroup_zpowers_of_mul_self hf, ?_⟩
@@ -93,17 +86,6 @@ theorem isTwoLocal_centralizer {f : G} (hf : f * f = 1) (hf1 : f ≠ 1) :
       · have : g * f * g⁻¹ = f := by rw [← hn, h3]
         calc g * f = g * f * g⁻¹ * g := by group
           _ = f * g := by rw [this]
-
-theorem pCoreOf_le_of_isSylowOf [Finite G] {R C : Subgroup G} (hR : IsSylowOf 2 R C) :
-    CFSG.Open.pCoreOf 2 C ≤ R := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨Q, hQ⟩ := hR.exists_sylow_eq_subgroupOf
-  have : (CFSG.Open.pCore 2 C).Normal := CFSG.LieType.BorelTits.pCore_normal 2
-  have h1 : CFSG.Open.pCore 2 C ≤ (Q : Subgroup C) :=
-    IsPGroup.le_sylow_of_normal (CFSG.LieType.BorelTits.pCore_isPGroup 2) Q
-  have h2 := Subgroup.map_mono (f := C.subtype) h1
-  rw [hQ, Subgroup.map_subgroupOf_eq_of_le hR.le] at h2
-  exact h2
 
 theorem cent_le_pCoreOf (hc : IsCharTwoType G) {f : G} (hf : f * f = 1) (hf1 : f ≠ 1) :
     Subgroup.centralizer ({f} : Set G) ⊓

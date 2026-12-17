@@ -12,6 +12,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aPr
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofOKlein
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofOPlusLevi
 public import CFSG.RankThree.PartOne.KC.OrthogonalAutSemilinearBridge
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -32,16 +33,9 @@ theorem omegaTwoAutInduced :
     · exact omegaTwoAutInduced_plus_two
     · exact omegaTwoAutInduced_plus_of_four_le h
 
-theorem isPGroup_two_zpowers_of_sq_eq_one {G : Type*} [Group G] {a : G} (h : a ^ 2 = 1) :
-    IsPGroup 2 (Subgroup.zpowers a) := by
-  have hd : orderOf a ∣ 2 := orderOf_dvd_of_pow_eq_one h
-  rcases (Nat.dvd_prime Nat.prime_two).1 hd with h1 | h2
-  · exact IsPGroup.of_card (n := 0) (by rw [Nat.card_zpowers, h1]; rfl)
-  · exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, h2]; rfl)
-
 theorem omegaPlusEightInvolutions : OmegaPlusEightInvolutions := by
   intro α hα
-  obtain ⟨τ, hτ⟩ := fix_plusEight (Subgroup.zpowers α) (isPGroup_two_zpowers_of_sq_eq_one hα)
+  obtain ⟨τ, hτ⟩ := fix_plusEight (Subgroup.zpowers α) (GroupTheory.isPGroup_zpowers_of_sq_eq_one hα)
   exact ⟨τ, hτ α (Subgroup.mem_zpowers α)⟩
 
 section L1
@@ -100,7 +94,7 @@ theorem omegaTwoAutTwoPart : OmegaTwoAutTwoPart := by
   ·
     obtain ⟨e⟩ := hK
     rcases (by omega : n = 1 ∨ n = 3 ∨ (2 ≤ n ∧ n ≠ 3)) with rfl | rfl | ⟨h2, h3⟩
-    · exact absurd (e.symm.isSimpleGroup) not_isSimpleGroup_statedOmega_plus_two
+    · exact absurd (e.symm.isSimpleGroup) CFSG.LieType.ChevTwo.not_isSimpleGroup_statedOmega_plus_two'
     · exact card_le_two_of_fix (goodQ_plus (n := 3) (by norm_num))
         (fun T hT => fix_plusEight T hT) e T hT hTi
     · exact card_le_two_of_fix (goodQ_plus h2)

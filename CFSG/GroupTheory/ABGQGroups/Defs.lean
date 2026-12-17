@@ -22,3 +22,17 @@ universe u
   IsQDGroup K ∧ ∀ y : K, orderOf y = 2 → HasQCharPower (Subgroup.centralizer ({y} : Set K)) q
 
 end CFSG.ABGQGroups
+
+end
+
+namespace CFSG.Wreathed.OriginalAllPrime.LocalQD
+universe u v
+open CFSG.ABGQGroups
+
+public theorem hasNormalSL2_of_mulEquiv {X : Type u} {Y : Type v} [Group X] [Group Y] (e : X ≃* Y)
+    {q : ℕ} (h : HasNormalSL2 X q) : HasNormalSL2 Y q := by
+  obtain ⟨L, F, hF, hfin, hLn, hcard, ⟨eL⟩⟩ := h
+  exact ⟨L.map e.toMonoidHom, F, hF, hfin, hLn.map _ e.surjective, hcard,
+    ⟨(L.equivMapOfInjective e.toMonoidHom e.injective).symm.trans eL⟩⟩
+
+end CFSG.Wreathed.OriginalAllPrime.LocalQD

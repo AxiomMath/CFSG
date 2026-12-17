@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTwAutDefs
 public import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerLinearNonsplit
 public import CFSG.RankThree.PartOne.KC.CommonEigenbasis
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.Algebra.Polynomial.AlgebraMap
 
 public section
 
@@ -126,7 +128,7 @@ private theorem twslr_exists_card_ge_pow_ordQ_family {K V : Type} [Field K] [Fin
       obtain ⟨P, rfl⟩ := AdjoinRoot.mk_surjective l
       have hφmk : φ (AdjoinRoot.mk g P) = aeval e₁ P := rfl
       rw [hφmk]
-      exact (OrdPNS.commute_aeval hx.symm P).symm
+      exact (GH74.GLS.Stage2.OddAut.commute_aeval hx.symm P).symm
     let toL : ∀ x : Module.End K V₁, Commute x e₁ → Module.End (AdjoinRoot g) V₁ :=
       fun x hx =>
         { toFun := x
@@ -290,12 +292,6 @@ private theorem twslr_ordQ_eq_two {K : Type} [Field K]
   have : Fact (Nat.Prime 2) := ⟨by norm_num⟩
   exact orderOf_eq_prime (by decide) (by decide)
 
-private theorem twslr_three_ne_zero {K : Type} [Field K] [CharP K 2] : (3 : K) ≠ 0 := by
-  intro hzero
-  have h23 : 2 = 3 := (Nat.prime_dvd_prime_iff_eq Nat.prime_two (by norm_num : (3 : ℕ).Prime)).mp
-    ((CharP.cast_eq_zero_iff K 2 3).mp hzero)
-  norm_num at h23
-
 private theorem twslr_exists_section {K : Type} [Field K] [Finite K] [CharP K 2]
     {d : ℕ} (hd0 : 0 < d) (h3 : 3 ∣ Nat.card K + 1)
     (E : Subgroup (projectiveSL d K)) (hE : IsElemAbelian 3 E) :
@@ -303,7 +299,7 @@ private theorem twslr_exists_section {K : Type} [Field K] [Finite K] [CharP K 2]
       (∀ e, proj d K (s e) = e) ∧ ∀ e, (s e) ^ 3 = 1 := by
   classical
   have hp3 : (3 : ℕ).Prime := by norm_num
-  have h3K : (3 : K) ≠ 0 := twslr_three_ne_zero
+  have h3K : (3 : K) ≠ 0 := three_ne_zero_char_two
   have h3K' : ¬ 3 ∣ Nat.card K - 1 := SpNS.not_dvd_card_sub_one hp3 (by norm_num) h3
   have hker : (proj d K).ker ≤ Subgroup.center (Matrix.SpecialLinearGroup (Fin d) K) := by
     intro x hx
@@ -326,7 +322,7 @@ private theorem twslr_card_le_psl {K : Type} [Field K] [Finite K] [CharP K 2] {d
     Nat.card E ≤ 3 ^ r := by
   classical
   have hp3 : (3 : ℕ).Prime := by norm_num
-  have h3K : (3 : K) ≠ 0 := twslr_three_ne_zero
+  have h3K : (3 : K) ≠ 0 := three_ne_zero_char_two
   obtain ⟨s, hs, hsp⟩ := twslr_exists_section (by omega) h3 E hE
   set S : Set (Matrix (Fin d) (Fin d) K) :=
     Set.range fun e : ↥E => ((s e : Matrix.SpecialLinearGroup (Fin d) K) :
@@ -365,7 +361,7 @@ private theorem twslr_selfCent_psl {K : Type} [Field K] [Finite K] [CharP K 2] {
     3 ^ r ≤ Nat.card E := by
   classical
   have hp3 : (3 : ℕ).Prime := by norm_num
-  have h3K : (3 : K) ≠ 0 := twslr_three_ne_zero
+  have h3K : (3 : K) ≠ 0 := three_ne_zero_char_two
   have h3K' : ¬ 3 ∣ Nat.card K - 1 := SpNS.not_dvd_card_sub_one hp3 (by norm_num) h3
   have hker : (proj d K).ker ≤ Subgroup.center (Matrix.SpecialLinearGroup (Fin d) K) := by
     intro x hx

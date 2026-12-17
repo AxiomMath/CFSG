@@ -2,6 +2,9 @@ module
 
 public import CFSG.Walter.Ree.Thompson2.BaseFin.Iso
 public import CFSG.Walter.Ree.Thompson2.BaseGrp.S
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.CharP.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -9,14 +12,9 @@ namespace CFSG.Walter.Ree.T2.BaseGrp
 
 open CFSG.Walter.Ward
 
-theorem conj_inv_pow {G : Type*} [Group G] (g x : G) (m : ℕ) :
-    (g⁻¹ * x * g) ^ m = g⁻¹ * x ^ m * g := by
-  have := conj_pow (a := g⁻¹) (b := x) (i := m)
-  rwa [inv_inv] at this
-
 theorem conj_pow_of_conj {G : Type*} [Group G] {t c : G} {a : ℕ} (h : t⁻¹ * c * t = c ^ a)
     (m : ℕ) : t⁻¹ * c ^ m * t = c ^ (a * m) := by
-  rw [← conj_inv_pow, h, ← pow_mul]
+  rw [← Wreathed.BrauerWong.inv_conj_pow, h, ← pow_mul]
 
 namespace Ctx
 
@@ -330,7 +328,7 @@ theorem J_conj_w (γ : k) : C.J * C.ι (pp σ 0 0 γ) * C.J⁻¹ = (C.ι (pp σ 
 
 theorem w_pow_three (γ : k) : C.ι (pp σ 0 0 γ) ^ 3 = 1 := by
   rw [← map_pow, pp_center_pow]
-  have h3 : ((3 : ℕ) : k) = 0 := by exact_mod_cast ThompsonN.three_eq_zero (K := k)
+  have h3 : ((3 : ℕ) : k) = 0 := by exact_mod_cast HardMathSupport.Foote.SPLScalar.three_eq_zero (K := k)
   rw [h3, zero_mul, pp_zero, map_one]
 
 theorem w_comm_T (γ : k) : C.ι (pp σ 0 0 γ) * C.T = C.T * C.ι (pp σ 0 0 γ) := by
@@ -377,7 +375,7 @@ theorem exists_hatRels
   refine ⟨?_, ?_, hT'3, hJT', ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · rw [sq, C.J_mul_J]
   · rw [← pow_mul, mul_comm, pow_mul, h7, one_pow]
-  · rw [← conj_inv_pow, hTc2, ← pow_mul, ← pow_mul, mul_comm]
+  · rw [← Wreathed.BrauerWong.inv_conj_pow, hTc2, ← pow_mul, ← pow_mul, mul_comm]
   · exact C.S_comm S hJS (hmem i)
   · rw [← pow_mul]; exact C.S_comm S hJS (hmem (i * 3))
   · rw [← pow_mul]

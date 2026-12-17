@@ -5,6 +5,7 @@ public import CFSG.GroupTheory.QuasiDihedralFusion.OddKernel
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.LocalCore
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Thm11Defs
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -15,22 +16,6 @@ open Subgroup CFSG CFSG.GH74.GLS CFSG.Open CFSG.Goldschmidt
 section Gold
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem pCore_open_eq_bot_of_simple [IsSimpleGroup G] (hnonab : ∃ a b : G, a * b ≠ b * a) :
-    CFSG.Open.pCore 2 G = ⊥ := by
-  have hn : (CFSG.Open.pCore 2 G).Normal := CFSG.RankThreeCoreUniqueness.Helpers.pCore_normal 2
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (CFSG.Open.pCore 2 G) with h | h
-  · exact h
-  · exfalso
-    have hp : IsPGroup 2 G := by
-      have := CFSG.RankThreeCoreUniqueness.Helpers.pCore_isPGroup (G := G) 2
-      rw [h] at this
-      exact this.of_equiv Subgroup.topEquiv
-    have hs : Group.IsSolvable G := by
-      have := hp.isNilpotent
-      infer_instance
-    obtain ⟨a, b, hab⟩ := hnonab
-    exact hab (IsSimpleGroup.comm_iff_isSolvable.2 hs a b)
 
 theorem mem_of_involution_of_fusionStronglyClosed (hGold : CoreStatement) [IsSimpleGroup G]
     (hnonab : ∃ a b : G, a * b ≠ b * a) (S : Sylow 2 G) {A : Subgroup G}
@@ -45,7 +30,7 @@ theorem mem_of_involution_of_fusionStronglyClosed (hGold : CoreStatement) [IsSim
       exact hAne (le_bot_iff.mp (h ▸ Subgroup.subset_normalClosure))
     · exact h
   have hO : goldschmidtOddCore G = ⊥ := by
-    rw [goldschmidtOddCore_eq_pPrimeCore]
+    rw [EvenSporadicStandard.HNRecog.Harada.goldschmidtOddCore_eq_pPrimeCore_local]
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (pPrimeCore 2 G) with h | h
     · exact h
     · exfalso
@@ -63,7 +48,7 @@ theorem mem_of_involution_of_fusionStronglyClosed (hGold : CoreStatement) [IsSim
         exact this.trans (Subgroup.card_subgroup_dvd_card A)
       exact absurd (Nat.Coprime.eq_one_of_dvd h2 h3) (by norm_num)
   obtain ⟨h1, h2, -⟩ := hGold G S A hAS hAab hclosed hnc hO
-  have hp : CFSG.Open.pCore 2 G = ⊥ := pCore_open_eq_bot_of_simple hnonab
+  have hp : CFSG.Open.pCore 2 G = ⊥ := CGT.PushingUpLit.SolKAb.pCore_two_eq_bot_of_simple_of_nonabelian hnonab
   rw [hp, bot_sup_eq] at h1 h2
   have hmem : s ∈ Subgroup.closure
       {t | t ∈ (S : Subgroup G) ⊓ goldschmidtLayer G ∧ t ^ 2 = 1} :=
@@ -75,65 +60,6 @@ theorem mem_of_involution_of_fusionStronglyClosed (hGold : CoreStatement) [IsSim
 @[expose] def AhatNoncommutingInvolutions : Prop :=
   ∀ (Q : Type) [Group Q] [Finite Q] (n : ℕ), 8 ≤ n → IsDoubleCoverOfAlt Q n →
     ∃ u v : Q, u * u = 1 ∧ v * v = 1 ∧ u * v ≠ v * u ∧ (u * v) ^ 4 = 1
-
-theorem isPGroup_closure_pair {Q : Type} [Group Q] {u v : Q} (hu : u * u = 1) (hv : v * v = 1)
-    (huv : (u * v) ^ 4 = 1) : IsPGroup 2 ↥(Subgroup.closure ({u, v} : Set Q)) := by
-  set r : Q := u * v with hr
-  have hui : u⁻¹ = u := inv_eq_of_mul_eq_one_right hu
-  have hvi : v⁻¹ = v := inv_eq_of_mul_eq_one_right hv
-  have hur1 : u * r * u⁻¹ = r⁻¹ := by
-    rw [hr, mul_inv_rev, hui, hvi]
-    calc u * (u * v) * u = (u * u) * v * u := by group
-      _ = v * u := by rw [hu, one_mul]
-  have hur : ∀ k : ℤ, u * r ^ k * u = r ^ (-k) := by
-    intro k
-    have h2 : u * r ^ k * u⁻¹ = (u * r * u⁻¹) ^ k := by
-      simp
-    rw [hui] at h2 hur1
-    rw [h2, hur1, inv_zpow, zpow_neg]
-  have hur' : ∀ k : ℤ, u * r ^ k = r ^ (-k) * u := by
-    intro k
-    calc u * r ^ k = (u * r ^ k * u) * u := by rw [mul_assoc, mul_assoc, hu, mul_one]
-      _ = r ^ (-k) * u := by rw [hur]
-  let W : Subgroup Q :=
-    { carrier := {g | ∃ k : ℤ, g = r ^ k ∨ g = r ^ k * u}
-      one_mem' := ⟨0, Or.inl (by simp)⟩
-      mul_mem' := by
-        rintro a b ⟨ka, ha | ha⟩ ⟨kb, hb | hb⟩
-        · exact ⟨ka + kb, Or.inl (by rw [ha, hb, zpow_add])⟩
-        · exact ⟨ka + kb, Or.inr (by rw [ha, hb, zpow_add, mul_assoc])⟩
-        · refine ⟨ka - kb, Or.inr ?_⟩
-          rw [ha, hb, mul_assoc, hur', ← mul_assoc, ← zpow_add, sub_eq_add_neg]
-        · refine ⟨ka - kb, Or.inl ?_⟩
-          rw [ha, hb, mul_assoc, ← mul_assoc u, hur, ← zpow_add, sub_eq_add_neg]
-      inv_mem' := by
-        rintro a ⟨k, ha | ha⟩
-        · exact ⟨-k, Or.inl (by rw [ha, zpow_neg])⟩
-        · refine ⟨k, Or.inr ?_⟩
-          rw [ha, mul_inv_rev, hui, ← zpow_neg, hur', neg_neg] }
-  have hv' : v = r ^ (-1 : ℤ) * u := by
-    have h1 : u * r = r ^ (-1 : ℤ) * u := by simpa using hur' 1
-    calc v = u * r := by rw [hr, ← mul_assoc, hu, one_mul]
-      _ = r ^ (-1 : ℤ) * u := h1
-  have hD : Subgroup.closure ({u, v} : Set Q) ≤ W := by
-    rw [Subgroup.closure_le]
-    rintro x (rfl | rfl)
-    · exact ⟨0, Or.inr (by simp)⟩
-    · exact ⟨-1, Or.inr hv'⟩
-  intro x
-  obtain ⟨k, hk | hk⟩ := hD x.2
-  · refine ⟨2, ?_⟩
-    apply Subtype.ext
-    rw [Subgroup.coe_pow, Subgroup.coe_one, hk]
-    norm_num
-    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, huv, one_zpow]
-  · refine ⟨2, ?_⟩
-    apply Subtype.ext
-    rw [Subgroup.coe_pow, Subgroup.coe_one, hk]
-    have h2 : (r ^ k * u) ^ 2 = 1 := by
-      rw [sq, mul_assoc, ← mul_assoc u, hur, ← zpow_add, add_neg_cancel, zpow_zero]
-    norm_num
-    rw [show (4 : ℕ) = 2 * 2 from rfl, pow_mul, h2, one_pow]
 
 
 theorem eq_one_of_mem_pPrimeCore_of_isPGroup {Y : Type} [Group Y] [Finite Y] {x : Y}
@@ -157,7 +83,7 @@ theorem false_of_isAhatIntr_of_fusionStronglyClosed (hGold : CoreStatement)
   have hfact : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨-, -, -, n, hn, hcov⟩ := hL
   obtain ⟨u, v, hu, hv, huv, h4⟩ := hInv _ n hn hcov
-  have hD := isPGroup_closure_pair hu hv h4
+  have hD := isPGroup_two_closure_dihedral hu hv h4
   obtain ⟨PQ, hPQ⟩ := hD.exists_le_sylow
   let π : ↥L →* ↥L ⧸ pPrimeCore 2 ↥L := QuotientGroup.mk' _
   have hπs : Function.Surjective π := QuotientGroup.mk'_surjective _

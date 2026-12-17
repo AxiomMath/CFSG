@@ -91,9 +91,9 @@ theorem coe_conj_uE6Two_zero :
     ((E6Pilot.e6RepConj K 2 * uE6Two 0 * (E6Pilot.e6RepConj K 2)⁻¹ : adjointGroup .E6 K) :
         ModGL .E6 K) =
       pinnedX .E6 K (highRoot .E6) 1 * pinnedX .E6 K (-highRoot .E6) 1 := by
-  have h1 := E6Pilot.canonicalRep_mul_pinnedX_mul_inv_of_charTwo (E6Pilot.e6RepWeyl 2)
+  have h1 := QuasithinUnique.K1.canonicalRep_conj_charTwo (E6Pilot.e6RepWeyl 2)
     (isRoot_bE6 0) (1 : K)
-  have h2 := E6Pilot.canonicalRep_mul_pinnedX_mul_inv_of_charTwo (E6Pilot.e6RepWeyl 2)
+  have h2 := QuasithinUnique.K1.canonicalRep_conj_charTwo (E6Pilot.e6RepWeyl 2)
     (isRoot_neg_bE6 0) (1 : K)
   rw [e6RepWeyl_two_smul_bE6] at h1
   rw [smul_neg, e6RepWeyl_two_smul_bE6] at h2

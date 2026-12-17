@@ -2,6 +2,9 @@ module
 
 public import CFSG.CharacterTheory.Semidihedral.CentralPrimeExtensions
 public import CFSG.CharacterTheory.Semidihedral.QuaternionAutomorphismLifting
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
@@ -193,18 +196,6 @@ theorem involutionEmbedding_range (z : E) (hz : orderOf z = 2) :
     refine ⟨(involutionEquiv z hz).symm ⟨x, hx⟩, ?_⟩
     exact congrArg Subtype.val ((involutionEquiv z hz).apply_symm_apply ⟨x, hx⟩)
 
-theorem cyclic_two_card : Nat.card (Multiplicative (ZMod 2)) = 2 := by
-  rw [Nat.card_eq_fintype_card]
-  decide
-
-theorem cyclic_two_eq_one_or_generator (a : Multiplicative (ZMod 2)) :
-    a = 1 ∨ a = Multiplicative.ofAdd 1 := by
-  by_cases ha : a = 1
-  · exact Or.inl ha
-  · right
-    obtain ⟨b, _, hb⟩ := (Nat.card_eq_two_iff' (1 : Multiplicative (ZMod 2))).mp cyclic_two_card
-    exact (hb a ha).trans (hb (Multiplicative.ofAdd 1) (by decide)).symm
-
 theorem quaternion_sylow_central_double_cover_uniqueness
     {E₁ : Type u} {E₂ : Type v} {G : Type w}
     [Group E₁] [Group E₂] [Group G] [Finite E₁] [Finite E₂] [Finite G]
@@ -266,7 +257,7 @@ theorem quaternion_sylow_central_double_cover_uniqueness
   have halphai : ∀ a : Multiplicative (ZMod 2),
       (alpha (CentralPrimeExtensions.kernelInto pi₁ i₁ hk₁ P a) : E₂) = i₂ a := by
     intro a
-    rcases cyclic_two_eq_one_or_generator a with rfl | rfl
+    rcases zmodTwo_cases a with rfl | rfl
     · rw [map_one, map_one, map_one]
       rfl
     · have ht : CentralPrimeExtensions.kernelInto pi₁ i₁ hk₁ P
@@ -276,7 +267,7 @@ theorem quaternion_sylow_central_double_cover_uniqueness
       rw [ht, halphaz]
       exact (involutionEmbedding_generator z₂ hz₂).symm
   obtain ⟨F, hFpi, hFi⟩ := CentralPrimeExtensions.central_prime_extensions_determined_on_sylow
-    2 Nat.prime_two cyclic_two_card
+    2 Nat.prime_two card_multiplicative_zmod_two
     i₁ (involutionEmbedding_injective z₁ hz₁) hi₁ pi₁ hpi₁ hk₁
     i₂ (involutionEmbedding_injective z₂ hz₂) hi₂ pi₂ hpi₂ hk₂
     P alpha halphapi halphai

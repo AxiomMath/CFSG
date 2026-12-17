@@ -1,6 +1,16 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.SzN17Perm
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Equiv.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -17,18 +27,18 @@ theorem goodFactor_of_sl2 {H P G : Subgroup Ω} (hP : IsSylowTwoOf P H) (hGH : G
     (hF : Nat.card F = 2 ^ n) (e : ↥G ≃* ↥(StatedSL 2 F)) :
     (∃ Z, GoodFactor H P G Z) ∧ CenterTrivial G := by
   have hcard : Nat.card ↥G = 2 ^ n * (4 ^ n - 1) := by
-    rw [Nat.card_congr e.toEquiv, R3c.card_statedSL_two_pow hF]
+    rw [Nat.card_congr e.toEquiv, SmithD321.card_statedSL_two hF]
   rcases Nat.lt_or_ge 1 n with h2 | h1
-  · have hchar : CharP F 2 := R3c.charP_two_of_natCard_eq_two_pow hF
+  · have hchar : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
     have h4 : 4 ≤ Nat.card F := by
       rw [hF]
       calc 4 = 2 ^ 2 := by norm_num
         _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) h2
     have hs : IsSimpleGroup ↥G := by
-      have := CFSG.Quasithin.H13.NQRigid.isSimpleGroup_statedSL_two_charTwo h4
+      have := H13.Ch4.CentK.isSimpleGroup_statedSL2_S3 h4
       exact e.isSimpleGroup
     have hnp : ¬ (Nat.card ↥G).Prime := by
-      refine comp_not_prime_of_four_dvd ?_
+      refine not_prime_of_four_dvd ?_
       rw [hcard]
       exact Dvd.dvd.mul_right ((pow_dvd_pow 2 h2 : 2 ^ 2 ∣ 2 ^ n)) _
     have := goodFactor_of_simple (H := H) (P := P) hs hnp
@@ -37,7 +47,7 @@ theorem goodFactor_of_sl2 {H P G : Subgroup Ω} (hP : IsSylowTwoOf P H) (hGH : G
     subst hn1
     have h6 : Nat.card ↥G = 6 := by rw [hcard]; norm_num
     exact ⟨goodFactor_of_small hP hGH hGn (by rw [h6]),
-      centerTrivial_of_card_six h6 (comp_noncomm_of_equiv e (comp_noncomm_sl2 F))⟩
+      centerTrivial_of_card_six h6 (nonabelian_of_mulEquiv e (GroupTheory.GomiThm45Counterexample.exists_not_commute_statedSL_two_g45f1 F))⟩
 
 theorem goodFactor_of_sl3 {H P G : Subgroup Ω} {m : ℕ} {F : Type} [Field F] [Finite F]
     (hm1 : 1 ≤ m) (hm : Odd m) (hF : Nat.card F = 2 ^ m) (e : ↥G ≃* ↥(StatedSL 3 F)) :
@@ -46,7 +56,7 @@ theorem goodFactor_of_sl3 {H P G : Subgroup Ω} {m : ℕ} {F : Type} [Field F] [
     have := CFSG.Quasithin.H13.NQRigid.isSimpleGroup_statedSL_three_odd hF hm
     exact e.isSimpleGroup
   have hnp : ¬ (Nat.card ↥G).Prime := by
-    refine comp_not_prime_of_four_dvd ?_
+    refine not_prime_of_four_dvd ?_
     rw [Nat.card_congr e.toEquiv, card_statedSL_three1527d, hF, ← pow_mul]
     have h4 : 2 ^ 2 ∣ 2 ^ (m * 3) := pow_dvd_pow 2 (by omega)
     exact Dvd.dvd.mul_right h4 _
@@ -62,15 +72,15 @@ theorem goodFactor_of_image_sl2 {H P G : Subgroup Ω} (hP : IsSylowTwoOf P H) (h
     · have := Finite.one_lt_card_iff_nontrivial.2 (inferInstance : Nontrivial F)
       simp [hF] at this
     · exact hn
-  have hcard : Nat.card ↥(StatedSL 2 F) = 2 ^ n * (4 ^ n - 1) := R3c.card_statedSL_two_pow hF
+  have hcard : Nat.card ↥(StatedSL 2 F) = 2 ^ n * (4 ^ n - 1) := SmithD321.card_statedSL_two hF
   rcases Nat.lt_or_ge 1 n with h2 | h1
-  · have hchar : CharP F 2 := R3c.charP_two_of_natCard_eq_two_pow hF
+  · have hchar : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
     have h4 : 4 ≤ Nat.card F := by
       rw [hF]
       calc 4 = 2 ^ 2 := by norm_num
         _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) h2
     have hsimple : IsSimpleGroup ↥(StatedSL 2 F) :=
-      CFSG.Quasithin.H13.NQRigid.isSimpleGroup_statedSL_two_charTwo h4
+      H13.Ch4.CentK.isSimpleGroup_statedSL2_S3 h4
     rcases hsimple.eq_bot_or_eq_top_of_normal π.ker with hker | hker
     · have hinj : Function.Injective π := (MonoidHom.ker_eq_bot_iff π).1 hker
       let e : ↥(StatedSL 2 F) ≃* ↥G := MulEquiv.ofBijective π ⟨hinj, hπ⟩
@@ -78,7 +88,7 @@ theorem goodFactor_of_image_sl2 {H P G : Subgroup Ω} (hP : IsSylowTwoOf P H) (h
       have hcardG : Nat.card ↥G = 2 ^ n * (4 ^ n - 1) := by
         rw [← Nat.card_congr e.toEquiv, hcard]
       have hnp : ¬ (Nat.card ↥G).Prime := by
-        refine comp_not_prime_of_four_dvd ?_
+        refine not_prime_of_four_dvd ?_
         rw [hcardG]
         exact Dvd.dvd.mul_right ((pow_dvd_pow 2 h2 : 2 ^ 2 ∣ 2 ^ n)) _
       exact ⟨_, (goodFactor_of_simple (H := H) (P := P) hs hnp).1⟩
@@ -111,37 +121,6 @@ theorem goodFactor_of_factorList {V : Type} [CommGroup V] [Finite V] {H P G : Su
 
 
 omit [Finite Ω] in
-theorem mem_sup_iff_of_right_le_normalizer {K E : Subgroup Ω} (hE : E ≤ Subgroup.normalizer (K : Set Ω))
-    {x : Ω} : x ∈ K ⊔ E ↔ ∃ k ∈ K, ∃ e ∈ E, k * e = x := by
-  rw [← SetLike.mem_coe, Subgroup.coe_mul_of_right_le_normalizer_left K E hE]
-  exact Set.mem_mul
-
-omit [Finite Ω] in
-theorem mem_of_pow_mem_of_coprime' {C : Subgroup Ω} {x : Ω} {m n : ℕ} (hmn : Nat.Coprime m n)
-    (h1 : x ^ m ∈ C) (h2 : x ^ n ∈ C) : x ∈ C := by
-  obtain ⟨a, b, hab⟩ := Nat.isCoprime_iff_coprime.2 hmn
-  have hx : x = (x ^ m) ^ a * (x ^ n) ^ b := by
-    calc x = x ^ (a * m + b * n) := by rw [hab, zpow_one]
-      _ = (x ^ m) ^ a * (x ^ n) ^ b := by
-        rw [zpow_add, mul_comm a, zpow_mul, mul_comm b, zpow_mul, zpow_natCast, zpow_natCast]
-  rw [hx]
-  exact C.mul_mem (C.zpow_mem h1 a) (C.zpow_mem h2 b)
-
-omit [Finite Ω] in
-theorem pow_mul_mem {K : Subgroup Ω} {k p : Ω} (hk : k ∈ K) (hp : p ∈ Subgroup.normalizer (K : Set Ω))
-    (n : ℕ) : ∃ k' ∈ K, (k * p) ^ n = k' * p ^ n := by
-  induction n with
-  | zero => exact ⟨1, K.one_mem, by simp⟩
-  | succ n ih =>
-    obtain ⟨k', hk', h⟩ := ih
-    have hpn : p ^ n ∈ Subgroup.normalizer (K : Set Ω) := Subgroup.pow_mem _ hp n
-    have hconj : p ^ n * k * (p ^ n)⁻¹ ∈ K := (Subgroup.mem_normalizer_iff.1 hpn k).1 hk
-    refine ⟨k' * (p ^ n * k * (p ^ n)⁻¹), K.mul_mem hk' hconj, ?_⟩
-    calc (k * p) ^ (n + 1) = (k * p) ^ n * (k * p) := pow_succ _ _
-      _ = k' * p ^ n * (k * p) := by rw [h]
-      _ = k' * (p ^ n * k * (p ^ n)⁻¹) * p ^ (n + 1) := by group
-
-omit [Finite Ω] in
 theorem digest_of_good_self {H P Z : Subgroup Ω} (hZ : GoodFactor H P H Z) :
     Z ≤ H ∧ Fixed3 H Z ∧ H ≤ perfectCore H ⊔ Z ⊔ P := by
   refine ⟨hZ.le, ?_, hZ.decomp⟩
@@ -155,7 +134,7 @@ theorem normal_of_commuting {A B H : Subgroup Ω} (hsup : A ⊔ B = H)
     (∀ h ∈ H, ∀ g ∈ A, h * g * h⁻¹ ∈ A) ∧ (∀ h ∈ H, ∀ g ∈ B, h * g * h⁻¹ ∈ B) := by
   constructor
   · intro h hh g hg
-    obtain ⟨a, ha, b, hb, rfl⟩ := S153L.comp_exists_mul hc (hsup ▸ hh)
+    obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc (hsup ▸ hh)
     have e : a * b * g * (a * b)⁻¹ = a * g * a⁻¹ := by
       have h1 : g * b = b * g := hc g hg b hb
       calc a * b * g * (a * b)⁻¹ = a * (b * g) * b⁻¹ * a⁻¹ := by group
@@ -164,7 +143,7 @@ theorem normal_of_commuting {A B H : Subgroup Ω} (hsup : A ⊔ B = H)
     rw [e]
     exact A.mul_mem (A.mul_mem ha hg) (A.inv_mem ha)
   · intro h hh g hg
-    obtain ⟨a, ha, b, hb, rfl⟩ := S153L.comp_exists_mul hc (hsup ▸ hh)
+    obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc (hsup ▸ hh)
     have e : a * b * g * (a * b)⁻¹ = b * g * b⁻¹ := by
       have h1 : a * (b * g * b⁻¹) = (b * g * b⁻¹) * a :=
         hc a ha _ (B.mul_mem (B.mul_mem hb hg) (B.inv_mem hb))
@@ -180,7 +159,7 @@ theorem normal_sup_of_zpowers {K₀ P H : Subgroup Ω} {t : Ω} (hH : H = K₀ �
     ∀ h ∈ H, ∀ y ∈ K₀ ⊔ P, h * y * h⁻¹ ∈ K₀ ⊔ P := by
   have hzN : Subgroup.zpowers t ≤ Subgroup.normalizer (K₀ : Set Ω) := Subgroup.zpowers_le.2 ht
   have hHdec : ∀ x ∈ H, ∃ k ∈ K₀, ∃ s ∈ Subgroup.zpowers t, k * s = x := fun x hx =>
-    (mem_sup_iff_of_right_le_normalizer hzN).1 (by rw [← hH]; exact hx)
+    (mem_sup_of_le_normalizer_he_kz hzN).1 (by rw [← hH]; exact hx)
   have hPN : P ≤ Subgroup.normalizer (K₀ : Set Ω) := by
     intro p hp
     obtain ⟨k, hk, s, hs, rfl⟩ := hHdec p (hPH hp)
@@ -188,7 +167,7 @@ theorem normal_sup_of_zpowers {K₀ P H : Subgroup Ω} {t : Ω} (hH : H = K₀ �
   have hK₀H' : K₀ ≤ K₀ ⊔ P := le_sup_left
   have hzH' : ∀ u ∈ Subgroup.zpowers t, ∀ y ∈ K₀ ⊔ P, u * y * u⁻¹ ∈ K₀ ⊔ P := by
     intro u hu y hy
-    obtain ⟨k, hk, p, hp, rfl⟩ := (mem_sup_iff_of_right_le_normalizer hPN).1 hy
+    obtain ⟨k, hk, p, hp, rfl⟩ := (mem_sup_of_le_normalizer_he_kz hPN).1 hy
     obtain ⟨k₂, hk₂, s, hs, hps⟩ := hHdec p (hPH hp)
     have huK : u * k * u⁻¹ ∈ K₀ := (Subgroup.mem_normalizer_iff.1 (hzN hu) k).1 hk
     have huK₂ : u * k₂ * u⁻¹ ∈ K₀ := (Subgroup.mem_normalizer_iff.1 (hzN hu) k₂).1 hk₂
@@ -234,7 +213,7 @@ theorem digest_case1 {H P : Subgroup (MulAut V)} (hP : IsSylowTwoOf P H) (h : B5
   obtain ⟨hq, ⟨⟨-, hcase⟩, -⟩, -⟩ := h
   have hE : quasithinGenFitting H ≤ H := quasithinGenFitting_le H
   have hper : ⁅quasithinGenFitting H, quasithinGenFitting H⁆ = quasithinGenFitting H :=
-    comp_perfect_of_isQuasisimple hq
+    LocalAnalysis.RankThreeTheoremC.KFactProofs.K3.perfect_of_quasisimple hq
   have hEc : quasithinGenFitting H ≤ perfectCore H := le_perfectCore_of_perfect hE hper
   have hHE : H ≤ quasithinGenFitting H ⊔ P := by
     rcases hcase with ⟨-, -, hT⟩ | ⟨hGL, -⟩ | ⟨n, hGL, -⟩ | ⟨hGL, -⟩
@@ -289,7 +268,7 @@ theorem digest_case4 {H P : Subgroup (MulAut V)} (hP : IsSylowTwoOf P H) (hffJ :
     (h : B56Case4 H) : ∃ Z, Z ≤ H ∧ Fixed3 H Z ∧ H ≤ perfectCore H ⊔ Z ⊔ P := by
   obtain ⟨G₁, G₂, t, hJt, hinf, hc, ⟨e₁⟩, hc₂, -, -, -, -, -, ht₁, ht₂, -⟩ := h
   have htK₀ : t ∈ Subgroup.normalizer ((G₁ ⊔ G₂ : Subgroup (MulAut V)) : Set (MulAut V)) :=
-    InternalSec.mem_normalizer_sup ht₁ ht₂
+    mem_normalizer_sup_of_mem ht₁ ht₂
   have hK₀H : G₁ ⊔ G₂ ≤ H := by rw [hJt]; exact le_sup_left
   have hG₁H : G₁ ≤ H := le_sup_left.trans hK₀H
   have hG₂H : G₂ ≤ H := le_sup_right.trans hK₀H
@@ -299,16 +278,16 @@ theorem digest_case4 {H P : Subgroup (MulAut V)} (hP : IsSylowTwoOf P H) (hffJ :
     calc H = ffJ H := hffJ
       _ ≤ (G₁ ⊔ G₂) ⊔ P := iSup₂_le fun A hA =>
         le_of_isPGroup_of_normal hP le_sup_right hnormH' hA.1
-          (B6.isPGroup_two_of_isElemAbelian2 hA.2.2.1)
+          (IsElemAbelian2.isPGroup hA.2.2.1)
   have hs₁ : IsSimpleGroup ↥G₁ := by
     have : IsSimpleGroup ↥(alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)
     exact e₁.isSimpleGroup
   have hnp₁ : ¬ (Nat.card ↥G₁).Prime := by
-    rw [Nat.card_congr e₁.toEquiv, card_alternatingGroup1527d 6 (by norm_num)]
+    rw [Nat.card_congr e₁.toEquiv, Vol2.Ch10.SecA.card_alt 6 (by norm_num)]
     norm_num [Nat.factorial]
   obtain ⟨hgood₁, hcen₁⟩ := goodFactor_of_simple (H := H) (P := P) hs₁ hnp₁
   have hq₁ : CFSG.IsQuasisimple ↥G₁ := comp_quasisimple_of_simple hs₁ hnp₁
-  have hperf₁ : ⁅G₁, G₁⁆ = G₁ := comp_perfect_of_isQuasisimple hq₁
+  have hperf₁ : ⁅G₁, G₁⁆ = G₁ := LocalAnalysis.RankThreeTheoremC.KFactProofs.K3.perfect_of_quasisimple hq₁
   have hG₁core : G₁ ≤ perfectCore H := le_perfectCore_of_perfect hG₁H hperf₁
   have hHN₂ : H ≤ Subgroup.normalizer (G₂ : Set (MulAut V)) := by
     rw [hJt]
@@ -329,17 +308,17 @@ theorem digest_case4 {H P : Subgroup (MulAut V)} (hP : IsSylowTwoOf P H) (hffJ :
     obtain ⟨hQH, hQn, hQc⟩ := hQ
     have hQK : Q ≤ G₁ ⊔ G₂ := by
       intro q hq
-      obtain ⟨k, hk, p, hp, hkp⟩ := (mem_sup_iff_of_right_le_normalizer hPN).1 (hH2 (hQH hq))
+      obtain ⟨k, hk, p, hp, hkp⟩ := (mem_sup_of_le_normalizer_he_kz hPN).1 (hH2 (hQH hq))
       obtain ⟨m, hm⟩ := hP.2.1 ⟨p, hp⟩
       have hpm : p ^ 2 ^ m = 1 := by simpa using congrArg Subtype.val hm
-      obtain ⟨k', hk', hpow⟩ := pow_mul_mem hk (hPN hp) (2 ^ m)
+      obtain ⟨k', hk', hpow⟩ := exists_pow_eq_mul hk (hPN hp) (2 ^ m)
       have hq2 : q ^ 2 ^ m ∈ G₁ ⊔ G₂ := by
         rw [← hkp, hpow, hpm, mul_one]; exact hk'
       have hq3 : q ^ 3 = 1 := by
         have h1 : (⟨q, hq⟩ : ↥Q) ^ Nat.card ↥Q = 1 := pow_card_eq_one'
         rw [hQc] at h1
         simpa using congrArg Subtype.val h1
-      exact mem_of_pow_mem_of_coprime' (Nat.Coprime.pow_right m (by norm_num : Nat.Coprime 3 2))
+      exact mem_of_pow_mem_of_coprime_GB1 (Nat.Coprime.pow_right m (by norm_num : Nat.Coprime 3 2))
         (by rw [hq3]; exact one_mem _) hq2
     have hQ' : IsNormalThree (G₁ ⊔ G₂) Q :=
       ⟨hQK, fun x hx q hq => hQn x (hK₀H hx) q hq, hQc⟩

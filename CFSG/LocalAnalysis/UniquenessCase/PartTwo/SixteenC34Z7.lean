@@ -27,7 +27,7 @@ theorem s16c34_four_le_rk_vtil (D : Data G) (hx : DataExt D) (h61 : UC6.R6_1 D)
   obtain ⟨p, hp⟩ := hx.sig_nonempty
   obtain ⟨hpP, hp2⟩ := D.sig_prime p hp
   have hprank : CFSG.Open.pRank p (⊤ : Subgroup ↥(Mbar D.M V₀ V hV)) ≤ 1 :=
-    s16c34_pRank_le_one (s15_Infra_vtil_sq_eq_one V₀ V hV) hrk3 hpP hp2
+    s16c34_pRank_le_one (s15_LP_vtil_sq_eq_one V₀ V hV) hrk3 hpP hp2
   have hcardV₀ : Nat.card V₀ ≤ 4 := by
     have h2 : Nat.card V₀ = 2 ^ mSub V₀ := card_eq_two_pow_mSub hpf.elemAbelian₀.isPGroup
     rw [h2, show (4 : ℕ) = 2 ^ 2 by norm_num]

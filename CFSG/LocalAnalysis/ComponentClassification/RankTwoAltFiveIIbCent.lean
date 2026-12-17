@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltFiveEps
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltFiveIIbIso
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -61,8 +62,6 @@ theorem c1_sq : c1 * c1 = 1 := by decide
 theorem c2_sq : c2 * c2 = 1 := by decide
 
 theorem c3_sq : c3 * c3 = 1 := by decide
-
-theorem mem_P_c1 : c1 ∈ P := ⟨⟨Multiplicative.ofAdd (1, 0), Multiplicative.ofAdd (1, 0)⟩, rfl⟩
 
 theorem mem_P_c2 : c2 ∈ P := ⟨⟨Multiplicative.ofAdd (0, 1), Multiplicative.ofAdd (1, 0)⟩, by
   decide⟩
@@ -132,7 +131,7 @@ theorem mem_normalizer_R_of_le {q : G} (hqV : q ∈ normalizer ((R ⊔ T : Subgr
       u ∈ normalizer (centralizer (A : Set G) : Set G) → ∀ r ∈ R, u * r * u⁻¹ ∈ R := by
     intro u huV huK r hr
     have h1 : u * r * u⁻¹ ∈ (R ⊔ T) ⊓ centralizer (A : Set G) :=
-      mem_inf.mpr ⟨(mem_normalizer_iff.mp huV r).mp (mem_sup_left hr),
+      mem_inf.mpr ⟨(mem_normalizer_iff.mp huV r).mp (Subgroup.mem_sup_left hr),
         (mem_normalizer_iff.mp huK r).mp (h.sylowR.le hr)⟩
     rwa [h.inf_K] at h1
   rw [mem_normalizer_iff]
@@ -154,7 +153,7 @@ theorem inf_sup_eq_of_le_centralizer {σ : G} (hσ : σ ∈ R) (hσ1 : σ ≠ 1)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨eA⟩ := h.equiv
   have hσK : σ ∈ centralizer (A : Set G) := h.sylowR.le hσ
-  have hσ2 : σ * σ = 1 := h.mul_self (mem_sup_left hσ)
+  have hσ2 : σ * σ = 1 := h.mul_self (Subgroup.mem_sup_left hσ)
   have hCN : centralizer ({σ} : Set G) ≤ normalizer (A : Set G) := by
     have := centralizer_le_normalizer_conj h.hyp.standard 1
       (by rw [rightConjugate_one]; exact hσK) hσ1 hσ2
@@ -172,10 +171,10 @@ theorem inf_sup_eq_of_le_centralizer {σ : G} (hσ : σ ∈ R) (hσ1 : σ ≠ 1)
   have hlt : R ⊔ T < Q ⊓ (A ⊔ centralizer (A : Set G)) :=
     lt_of_le_of_ne (le_inf hVQ hVAK) (Ne.symm hne)
   obtain ⟨q, hq, hqV⟩ :=
-    IsConcreteLE.exists_of_lt (lt_inf_normalizer (hQ.to_le inf_le_left) hlt)
+    exists_mem_notMem_of_lt (CGT.PushingUpLit.T2KSW.WeakCl.lt_inf_normalizer_aux (hQ.to_le inf_le_left) hlt)
   obtain ⟨hq₀, hqN⟩ := mem_inf.mp hq
   obtain ⟨hqQ, hqAK⟩ := mem_inf.mp hq₀
-  obtain ⟨a, ha, k, hk, hak⟩ := exists_mul_of_mem_sup hqAK
+  obtain ⟨a, ha, k, hk, hak⟩ := exists_mul_eq_of_mem_sup_centralizer hqAK
   apply hqV
   rw [← hak] at hqQ hqN ⊢
   obtain ⟨n, hn⟩ := hQ ⟨a * k, hqQ⟩
@@ -202,11 +201,11 @@ theorem inf_sup_eq_of_le_centralizer {σ : G} (hσ : σ ∈ R) (hσ1 : σ ≠ 1)
     rwa [mul_inv_cancel_right] at this
   have haV₀ : a ∈ V₀ := by
     have hp : IsPGroup 2 (zpowers a ⊔ V₀ : Subgroup G) :=
-      (isPGroup_zpowers_of_pow_eq_one ha1).to_sup_of_normal_right' h.loc.sylowV₀.isPGroup
+      (HSFLit.Sec8.isPGroup_zpowers_of_pow ha1).to_sup_of_normal_right' h.loc.sylowV₀.isPGroup
         (zpowers_le.mpr haN)
     have heq := h.loc.sylowV₀.eq_of_le le_sup_right
       (sup_le (zpowers_le.mpr ha) h.loc.sylowV₀.le) hp
-    exact heq ▸ mem_sup_left (mem_zpowers a)
+    exact heq ▸ Subgroup.mem_sup_left (mem_zpowers a)
   have haR : a ∈ centralizer (R : Set G) := le_centralizer_iff.mp h.sylowR.le ha
   have hkN : k ∈ normalizer (R : Set G) := by
     have := mul_mem (inv_mem (centralizer_le_normalizer _ haR)) (hNR hqQ hqN)
@@ -214,11 +213,11 @@ theorem inf_sup_eq_of_le_centralizer {σ : G} (hσ : σ ∈ R) (hσ1 : σ ≠ 1)
   have hkC : k ∈ centralizer (R : Set G) := hIIb (mem_inf.mpr ⟨hk, hkN⟩)
   have hkR : k ∈ R := by
     have hp : IsPGroup 2 (R ⊔ zpowers k : Subgroup G) :=
-      h.sylowR.isPGroup.to_sup_of_normal_left' (isPGroup_zpowers_of_pow_eq_one hk1)
+      h.sylowR.isPGroup.to_sup_of_normal_left' (HSFLit.Sec8.isPGroup_zpowers_of_pow hk1)
         (zpowers_le.mpr (centralizer_le_normalizer _ hkC))
     have heq := h.sylowR.eq_of_le le_sup_left (sup_le h.sylowR.le (zpowers_le.mpr hk)) hp
-    exact heq ▸ mem_sup_right (mem_zpowers k)
-  exact mul_mem (h.V₀_le haV₀) (mem_sup_left hkR)
+    exact heq ▸ Subgroup.mem_sup_right (mem_zpowers k)
+  exact mul_mem (h.V₀_le haV₀) (Subgroup.mem_sup_left hkR)
 
 end IIb
 
@@ -229,7 +228,7 @@ include hx
 
 theorem outer_not_mem_sup : x ∉ A ⊔ centralizer (A : Set G) := by
   intro hxA
-  obtain ⟨a, ha, k, hk, hak⟩ := exists_mul_of_mem_sup hxA
+  obtain ⟨a, ha, k, hk, hak⟩ := exists_mul_eq_of_mem_sup_centralizer hxA
   apply h.outer_not_inner hx
   refine ⟨a, ha, fun y hy => ?_⟩
   have hky : k * y = y * k := (mem_centralizer_iff.mp hk y hy).symm
@@ -246,7 +245,7 @@ theorem eq_of_le_centralizer_sigma {σ : G} (hσ : σ ∈ R) (hσ1 : σ ≠ 1) (
     (hVQ : R ⊔ T ≤ Q) : Q = R ⊔ T := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hσK : σ ∈ centralizer (A : Set G) := h.sylowR.le hσ
-  have hσ2 : σ * σ = 1 := h.mul_self (mem_sup_left hσ)
+  have hσ2 : σ * σ = 1 := h.mul_self (Subgroup.mem_sup_left hσ)
   have hCN : centralizer ({σ} : Set G) ≤ normalizer (A : Set G) := by
     have := centralizer_le_normalizer_conj h.hyp.standard 1
       (by rw [rightConjugate_one]; exact hσK) hσ1 hσ2
@@ -257,7 +256,7 @@ theorem eq_of_le_centralizer_sigma {σ : G} (hσ : σ ∈ R) (hσ1 : σ ≠ 1) (
   have hQ₀ := h.inf_sup_eq_of_le_centralizer hIIb hσ hσ1 hQ hQC hVQ
   by_contra hne
   have hlt : R ⊔ T < Q := lt_of_le_of_ne hVQ (Ne.symm hne)
-  obtain ⟨q, hq, hqV⟩ := IsConcreteLE.exists_of_lt (lt_inf_normalizer hQ hlt)
+  obtain ⟨q, hq, hqV⟩ := exists_mem_notMem_of_lt (CGT.PushingUpLit.T2KSW.WeakCl.lt_inf_normalizer_aux hQ hlt)
   obtain ⟨hqQ, hqN⟩ := mem_inf.mp hq
   have hqA : q ∉ A ⊔ centralizer (A : Set G) := fun h1 =>
     hqV (hQ₀ ▸ mem_inf.mpr ⟨hqQ, h1⟩)
@@ -275,9 +274,9 @@ theorem eq_of_le_centralizer_sigma {σ : G} (hσ : σ ∈ R) (hσ1 : σ ≠ 1) (
 theorem isSylowOf_centralizer_sigma {σ : G} (hσ : σ ∈ R) (hσ1 : σ ≠ 1) (hσr : σ ≠ r₁) :
     IsSylowOf 2 (R ⊔ T) (centralizer ({σ} : Set G)) := by
   have hVC : R ⊔ T ≤ centralizer ({σ} : Set G) := fun v hv =>
-    mem_centralizer_singleton_iff.mpr (h.comm hv (mem_sup_left hσ))
+    mem_centralizer_singleton_iff.mpr (h.comm hv (Subgroup.mem_sup_left hσ))
   have hV2 : IsPGroup 2 (R ⊔ T : Subgroup G) := IsPGroup.of_card (n := 4) (by rw [h.loc.card]; rfl)
-  obtain ⟨S, hS, hVS⟩ := exists_isSylowOf_le hVC hV2
+  obtain ⟨S, hS, hVS⟩ := RankThree.GF2n.Parrott.lemma34_exists_isSylowOf_ge hVC hV2
   rwa [← h.eq_of_le_centralizer_sigma hx hIIb hσ hσ1 hσr hS.isPGroup hS.le hVS]
 
 theorem mul_self_eq_one_of_conj {σ : G} (hσ : σ ∈ R) (hσ1 : σ ≠ 1) (hσr : σ ≠ r₁) (y : G)
@@ -294,7 +293,7 @@ theorem mul_self_eq_one_of_conj {σ : G} (hσ : σ ∈ R) (hσ1 : σ ≠ 1) (hσ
       _ = y * ((y⁻¹ * σ * y) * u) * y⁻¹ := by rw [h1]
       _ = σ * (y * u * y⁻¹) := by group
   have hu'2 : IsPGroup 2 (zpowers (y * u * y⁻¹)) := by
-    apply isPGroup_zpowers_of_pow_eq_one (n := n)
+    apply HSFLit.Sec8.isPGroup_zpowers_of_pow (a := n)
     rw [conj_pow, hn']
     group
   have h1 := mul_self_eq_one_of_isSylowOf (h.isSylowOf_centralizer_sigma hx hIIb hσ hσ1 hσr)
@@ -309,7 +308,7 @@ theorem sigma_conj_of_hom {f : IIbSyl →* G} (hfinj : Function.Injective f)
     y⁻¹ * f IIbSyl.sigma * y ∈ R ⊔ T ∧ y⁻¹ * f IIbSyl.sigma * y ∉ IIbSyl.S0.map f := by
   rw [← hfrange] at hy
   obtain ⟨s, hs⟩ := hy
-  have hσ2 : f IIbSyl.sigma * f IIbSyl.sigma = 1 := h.mul_self (mem_sup_left hσ)
+  have hσ2 : f IIbSyl.sigma * f IIbSyl.sigma = 1 := h.mul_self (Subgroup.mem_sup_left hσ)
   have hs2 : s * s = 1 := by
     apply hfinj
     rw [map_mul, hs, map_one]
@@ -322,7 +321,7 @@ theorem sigma_conj_of_hom {f : IIbSyl →* G} (hfinj : Function.Injective f)
     rw [map_mul, map_one]
     refine h.mul_self_eq_one_of_conj hx hIIb hσ hσ1 hσr y ?_ ?_
     · rw [mem_centralizer_singleton_iff, commute_iff_eq, ← hs, ← map_mul, ← map_mul, hus]
-    · apply isPGroup_zpowers_of_pow_eq_one (n := 7)
+    · apply HSFLit.Sec8.isPGroup_zpowers_of_pow (a := 7)
       rw [← map_pow, IIbSyl.pow_128, map_one]
   obtain ⟨hsV, hsχ⟩ := IIbSyl.mem_V_of_cent s hs2 (fun u _ => hcent u)
   rw [← hs]

@@ -9,17 +9,6 @@ namespace CFSG.ClassicalGroups.Alternating
 
 open LinearMap (BilinForm)
 
-theorem siegel_add_smul_self_eq {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
-    {B : BilinForm K V} (h2 : (2 : K) = 0) (hB : B.IsAlt) {v w : V} (hvw : B v w = 0)
-    (s c : K) : siegel B hB v (w + s • v) c = siegel B hB v w c := by
-  have hvw' : B v (w + s • v) = 0 := by
-    rw [map_add, hvw, map_smul, hB.self_eq_zero, smul_zero, add_zero]
-  refine Units.ext (LinearMap.ext fun x => ?_)
-  rw [siegel_apply hB hvw', siegel_apply hB hvw]
-  have key : (2 * (s * B x v)) • v = 0 := by rw [h2, zero_mul, zero_smul]
-  simp only [map_add, map_smul, smul_eq_mul]
-  linear_combination (norm := module) key
-
 theorem siegel_apply_sub {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
     {B : BilinForm K V} (hB : B.IsAlt) {v w : V} (hvw : B v w = 0) (c : K) (x : V) :
     (siegel B hB v w c : V →ₗ[K] V) x - x = B x v • w + (B x w + c * B x v) • v := by

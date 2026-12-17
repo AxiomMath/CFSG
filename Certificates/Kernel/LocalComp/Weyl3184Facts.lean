@@ -4,6 +4,7 @@ public import Certificates.Kernel.LocalComp.Weyl3184
 public import CFSG.Certificates.Kernel.Spor.SiftRSound
 import CFSG.Certificates.Kernel.Common.Harness
 public import CFSG.Certificates.Kernel.Spor.RawSlSound
+import CFSG.Certificates.Kernel.Spor.RawOrbHead
 
 public section
 
@@ -12,9 +13,6 @@ namespace CertificateChecks.KernelLC.W3184
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KLC.E8 CFSG.EvenSmallLie.OmegaEight.Weyl
 open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Certificates.Native
 open CertificateChecks.KernelLC.Weyl (wBaseArr nilD)
-
-theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
 
 theorem bindList_aux (n P : Nat) : ∀ (L : List Nat) (j0 : Nat),
     List.rec (motive := fun _ => Nat → Bool) (fun j => Nat.beq j n)
@@ -88,28 +86,28 @@ theorem wChain : wChainCheck = true := by
   simp only [wChainCheck, Bool.and_eq_true, beq_iff_eq, allLt_iff]
   exact ⟨⟨hc, ho⟩, hs⟩
 
-theorem unpack_get {n w P i : Nat} (hi : i < n) : (unpack n w P)[i]! = pg w (mask w) P i := by
-  simp only [unpack]
-  rw [getElem!_pos _ i (by simpa using hi)]
-  simp
-
 theorem reflCheck_ok : reflCheck = true := by
   have hR := E8.refl_eq
   have hN := E8.neg_eq
   have kr := allN_spec kRefl
   have kn := kNeg
-  simp only [negFacts, bAnd_iff] at kn
-  obtain ⟨kn1, kn2, kn3⟩ := kn
+  unfold negFacts at kn
+  have h1 := (bAnd_iff (permOK (nat_lit 240) (nat_lit 8) (nat_lit 255) (nat_lit 1920) E8.NEG E8.NEG) _).1 kn
+  have kn1 := h1.1
+  have h2 := (bAnd_iff (Nat.beq (fixCntK (nat_lit 240) (nat_lit 8) E8.NEG) (nat_lit 0)) _).1 h1.2
+  have kn2 := h2.1
+  have kn3 := h2.2
   have kn3 := allN_spec kn3
   simp only [reflCheck, Bool.and_eq_true, allLt_iff, beq_iff_eq, decide_eq_true_eq,
     List.any_eq_true, List.mem_range]
   refine ⟨⟨⟨fun r hr => ?_, ?_⟩, ?_⟩, fun r hr => ?_⟩
   · have k := kr r hr
-    rw [strictB_eq] at k
-    simp only [reflFactAt, negAt, witAt, bAnd_iff] at k
+    rw [CFSG.KS.Raw.strictB_eq] at k
+    unfold reflFactAt negAt witAt at k
+    rw [bAnd_iff, bAnd_iff, bAnd_iff, bAnd_iff, bAnd_iff] at k
     obtain ⟨k1, k2, ⟨k3, k4⟩, k5, k6⟩ := k
     have hlt : pg 8 255 E8.NEG r < 240 := by simpa [Nat.blt_eq] using k3
-    have hng : negArr[r]! = pg 8 255 E8.NEG r := by rw [hN, unpack_get hr]; rfl
+    have hng : negArr[r]! = pg 8 255 E8.NEG r := by rw [hN, SporSch.unpack_getT hr]; rfl
     refine ⟨⟨⟨⟨?_, ?_⟩, ?_⟩, ?_⟩, ?_⟩
     · rw [hR r hr]
       exact (invEqK_sound (by exact k1)).2

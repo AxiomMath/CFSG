@@ -205,3 +205,36 @@ theorem gWMat_mul_self : gWMat * gWMat = 1 := by decide
       (X = MS ∧ Nat.card X = 120960) ∨ (X = MG ∧ Nat.card X = 362880)
 
 end CFSG.OddStandard.AltStdSmall4.GL62
+
+end
+
+namespace CFSG.OddStandard.AltStdSmall4.GL62
+
+public theorem z0_mem_B₀ : z₀ ∈ B₀ := Subgroup.mem_sup_right (Subgroup.mem_zpowers z₀)
+
+end CFSG.OddStandard.AltStdSmall4.GL62
+
+namespace CFSG.OddStandard.HigherRank.YamadaG23
+open Matrix
+open CFSG.OddStandard.AltStdSmall4.GL62
+
+public theorem n24_z0_mem_MS : z₀ ∈ MS :=
+  Subgroup.mem_sup_left (Subgroup.mem_sup_right (Subgroup.mem_zpowers z₀))
+
+end CFSG.OddStandard.HigherRank.YamadaG23
+
+namespace CFSG.OddStandard.AltStdSmall4.GL62
+
+public theorem dg_mem_B₀ (A : GL (Fin 3) (ZMod 2)) : dg A ∈ B₀ :=
+  Subgroup.mem_sup_left (MonoidHom.mem_range.2 ⟨A, rfl⟩)
+
+end CFSG.OddStandard.AltStdSmall4.GL62
+
+namespace CFSG.OddStandard.HigherRank.YamadaG23
+open Matrix
+open CFSG.OddStandard.AltStdSmall4.GL62
+
+public theorem n24_dg_mem_MS (A : GL (Fin 3) (ZMod 2)) : dg A ∈ MS :=
+  Subgroup.mem_sup_left (Subgroup.mem_sup_left ⟨A, rfl⟩)
+
+end CFSG.OddStandard.HigherRank.YamadaG23

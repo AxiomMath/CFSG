@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CharacterTheory.Wreathed.SquareRootSmallCharacterRigiditySignedCore
+import CFSG.Shared.CharacterTheory.TwoRankLowerBound.NormalComplementBlock
 
 public noncomputable section
 namespace CFSG.Wreathed.SquareRootSmallCharacterRigidity
@@ -30,7 +31,7 @@ theorem irreducible_actual_finite_representation (χ : BlocksIrr G) :
     ∃ θ : FiniteComplexRepresentation.{0, 0} G,
       θ.character = (χ : G → ℂ) ∧ Module.finrank ℂ θ.vector = irreducibleDegree χ := by
   obtain ⟨basis⟩ := finiteIrreducibleCharacterBasis_exists (G := G)
-  obtain ⟨label, hlabel⟩ := CFSG.BlockBasics.exists_label_of_mem_irr basis χ.property
+  obtain ⟨label, hlabel⟩ := Walter.WardLocal.mem_range_basis basis χ.property
   refine ⟨basis.representation label, hlabel, ?_⟩
   have h := congrFun hlabel 1
   change (basis.representation label).representation.character 1 = (χ : G → ℂ) 1 at h
@@ -82,7 +83,7 @@ theorem actual_root_intrinsic_irreducible_passing_characters
       have hχA : χ ≠ A := fun h => hnone (Or.inl h)
       have hχB : χ ≠ B := fun h => hnone (Or.inr (Or.inl h))
       have hχD : χ ≠ D := fun h => hnone (Or.inr (Or.inr h))
-      let P : BlocksIrr G := ⟨1, principal_mem_blocksIrr G⟩
+      let P : BlocksIrr G := ⟨1, DirectProduct.one_mem_blocksIrr G⟩
       have hχP : χ ≠ P := by
         intro hχeq
         have heq : (χ : G → ℂ) = 1 := congrArg Subtype.val hχeq

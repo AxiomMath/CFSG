@@ -40,7 +40,7 @@ theorem component_of_rankOneCentralizers {τ : Tag} {X K₂ : Type} [Field X] [F
   intro β hβ a hdE hd1 hχ
   obtain ⟨-, hdp⟩ := (hEmem _).1 hdE
   have hord : orderOf (rootDiagUnit τ a) = p := orderOf_eq_prime hdp hd1
-  have hker : rootCharKernel a ≠ ∅ := Set.nonempty_iff_ne_empty.1 ⟨β, hβ, hχ⟩
+  have hker : rootCharKernel a ≠ ∅ := Set.ne_empty_iff_nonempty.2 ⟨β, hβ, hχ⟩
   obtain ⟨α, hα, hkerα, hcomm⟩ := hcent a (hEle hdE) hord hker
   have hβα : β = α ∨ β = -α := by
     have : β ∈ rootCharKernel a := ⟨hβ, hχ⟩
@@ -53,7 +53,7 @@ theorem component_of_rankOneCentralizers {τ : Tag} {X K₂ : Type} [Field X] [F
   obtain ⟨P, hP, hq⟩ := hρ α hα
   refine ⟨rootRankOneGroup τ K₂ α ⊓ Γ, by rw [hRβ], ?_, hq, ?_, ?_⟩
   · rw [← hcomm]
-    exact commutator_self_le _
+    exact Subgroup.commutator_le_self _
   · rw [← hcomm]
     exact isSubnormal_commutator_subgroupOf _
   · rw [← Nat.Prime.dvd_iff_not_coprime hp]

@@ -7,10 +7,11 @@ import CFSG.LocalAnalysis.StandardType.ZS.ImpExtF4WeylMem
 import CFSG.LocalAnalysis.StandardType.ZS.MonomialCard
 import CFSG.LocalAnalysis.StandardType.ZS.ExcMatricesRefl
 import CFSG.LocalAnalysis.StandardType.ZS.PrimExtEta
-import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.BlockSucc
+import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Block.Succ
 public import CFSG.LocalAnalysis.StandardType.ZS.PrimExtMatrices
 import CFSG.LocalAnalysis.StandardType.ZS.MonomialBasic
 import CFSG.LocalAnalysis.StandardType.ZS.MonomialStab
+import CFSG.Mathlib.LinearAlgebra.Matrix.ToLin
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
@@ -95,7 +96,7 @@ private theorem tfwe_toMatrix_reflection_cartanF4 {u : Fin 4 → V}
   rw [toMatrix_reflection b (hφ i), tfwe_f4M]
   congr 2
   · funext a
-    rw [← hb i, Module.Basis.repr_self, Finsupp.single_eq_pi_single]
+    rw [← hb i, Module.Basis.repr_self, Finsupp.coe_single]
   · funext j
     rw [hb j, hK i j]
 
@@ -666,7 +667,7 @@ private theorem tfwe_toMatrix_permMap_swap01 (f : Module.Basis (Fin 4) (ZMod p) 
   ext a b
   rw [LinearMap.toMatrix_apply]
   change f.repr (permMap p f (Equiv.swap 0 1) (f b)) a = pijMat 0 1 1 a b
-  rw [permMap_apply_basis]
+  rw [HdRo7C.hdRo7CGenAux_permMap_apply]
   fin_cases a <;> fin_cases b <;>
     simp [Module.Basis.repr_self, pijMat, Equiv.swap_apply_def, Finsupp.single_eq_same,
       Finsupp.single_eq_of_ne]
@@ -677,7 +678,7 @@ private theorem tfwe_toMatrix_permMap_swap12 (f : Module.Basis (Fin 4) (ZMod p) 
   ext a b
   rw [LinearMap.toMatrix_apply]
   change f.repr (permMap p f (Equiv.swap 1 2) (f b)) a = pijMat 1 2 1 a b
-  rw [permMap_apply_basis]
+  rw [HdRo7C.hdRo7CGenAux_permMap_apply]
   fin_cases a <;> fin_cases b <;>
     simp [Module.Basis.repr_self, pijMat, Equiv.swap_apply_def, Finsupp.single_eq_same,
       Finsupp.single_eq_of_ne]
@@ -689,7 +690,7 @@ private theorem tfwe_toMatrix_diagMap_sign (f : Module.Basis (Fin 4) (ZMod p) V)
   rw [LinearMap.toMatrix_apply]
   change f.repr (diagMap p f (fun i : Fin 4 => if i = 0 then -1 else 1) (f b)) a =
     diagSignMat 0 a b
-  rw [diagMap_apply_basis, map_smul]
+  rw [wMon_diagMap_apply, map_smul]
   fin_cases a <;> fin_cases b <;>
     simp [Module.Basis.repr_self, diagSignMat, Finsupp.single_eq_same,
       Finsupp.single_eq_of_ne]
@@ -706,7 +707,7 @@ private theorem tfwe_permMap_swap23_mem (hp : p ≠ 2) (f : Module.Basis (Fin 4)
         Pi.single (3 : Fin 4) 1) (Pi.single (Fin.castSucc (2 : Fin 3)) 1 -
         Pi.single (3 : Fin 4) 1) : Matrix (Fin 4) (Fin 4) (ZMod p)) a b =
       f.repr (permMap p f (Equiv.swap 2 3) (f b)) a
-    rw [permMap_apply_basis, Matrix.sub_apply, Matrix.one_apply, Matrix.vecMulVec_apply]
+    rw [HdRo7C.hdRo7CGenAux_permMap_apply, Matrix.sub_apply, Matrix.one_apply, Matrix.vecMulVec_apply]
     fin_cases a <;> fin_cases b <;>
       simp [Module.Basis.repr_self, Pi.single_eq_same, Pi.single_eq_of_ne, Equiv.swap_apply_def,
         Finsupp.single_eq_same, Finsupp.single_eq_of_ne]
@@ -791,8 +792,8 @@ private theorem tfwe_mapsTo_frame0_of_mem_g2mmn (f : Module.Basis (Fin 4) (ZMod 
   have hcol (j : Fin 4) : (LinearMap.toMatrix f f
       ((diagMap p f d * permMap p f σ : V ≃ₗ[ZMod p] V) : V →ₗ[ZMod p] V)).mulVec
         (Pi.single j 1) ∈ (weylF4Frame 0 : Set (Fin 4 → ZMod p)) := by
-    rw [tfwe_mulVec_single, LinearEquiv.coe_coe, mul_apply_eq_comp, permMap_apply_basis,
-      diagMap_apply_basis, map_smul, f.repr_self, Finsupp.coe_smul, Finsupp.single_eq_pi_single]
+    rw [tfwe_mulVec_single, LinearEquiv.coe_toLinearMap, mul_apply_eq_comp, HdRo7C.hdRo7CGenAux_permMap_apply,
+      wMon_diagMap_apply, map_smul, f.repr_self, FunLike.coe_smul, Finsupp.coe_single]
     rcases tfwe_sign_of_mem_closure (hd (σ j)) with h | h <;> rw [h]
     · exact tfwe_mem_frame0_iff.mpr ⟨σ j, Or.inl (by simp)⟩
     · exact tfwe_mem_frame0_iff.mpr ⟨σ j, Or.inr (by simp)⟩

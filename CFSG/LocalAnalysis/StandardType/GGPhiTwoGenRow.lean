@@ -8,24 +8,6 @@ namespace CFSG.StandardType
 
 open CFSG.Assembly
 
-private theorem ggPhiTwoRow_conj_injective {X : Type} [Group X]
-    (hZ : ∀ z : X, (∀ x : X, z * x = x * z) → z = 1) :
-    Function.Injective (MulAut.conj : X →* MulAut X) := by
-  intro x y hxy
-  have h : ∀ z : X, x * z * x⁻¹ = y * z * y⁻¹ := by
-    intro z
-    have := congrArg (fun f : MulAut X => f z) hxy
-    simpa only [MulAut.conj_apply] using this
-  have hc : ∀ z : X, (y⁻¹ * x) * z = z * (y⁻¹ * x) := by
-    intro z
-    calc (y⁻¹ * x) * z = y⁻¹ * (x * z * x⁻¹) * x := by group
-      _ = y⁻¹ * (y * z * y⁻¹) * x := by rw [h z]
-      _ = z * (y⁻¹ * x) := by group
-  have h1 : y⁻¹ * x = 1 := hZ _ hc
-  calc x = y * (y⁻¹ * x) := by group
-    _ = y * 1 := by rw [h1]
-    _ = y := by group
-
 theorem exists_hyperplane_family_of_rootGenAvoidKG {p r : ℕ} (_hp : p.Prime) (_hp2 : p ≠ 2)
     {R : Type} [Group R] {I : Set (MulAut R)} (hrow : GGTorusRootGenAvoidKG p r R I)
     {X : Type} [Group X] [Finite X] (θ : X ≃* R) (hX : commutator X = ⊤)
@@ -39,7 +21,7 @@ theorem exists_hyperplane_family_of_rootGenAvoidKG {p r : ℕ} (_hp : p.Prime) (
       (⨆ i, J i) = ⊤ := by
   classical
   let conjHom : X →* MulAut X := MulAut.conj
-  have hconj_inj : Function.Injective conjHom := ggPhiTwoRow_conj_injective hZ
+  have hconj_inj : Function.Injective conjHom := conj_injective_of hZ
   set A : Subgroup (MulAut X) := E.map conjHom with hAdef
   have hcardA : Nat.card ↥A = Nat.card ↥E := by
     rw [hAdef]

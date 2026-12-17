@@ -17,12 +17,11 @@ public import Certificates.Certificate121
 public import Certificates.Certificate122
 public import Certificates.Certificate1952
 public import Certificates.Certificate2264
-public import Certificates.Certificate2267
 public import Certificates.Certificate3951
 public import Certificates.Certificate8033
-public import Certificates.Certificate8064
 public import Certificates.Certificate13659
 public import Certificates.Certificate13660
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -32,16 +31,12 @@ open CFSG.Assembly CFSG.Blueprint CFSG.LieType.Universal CFSG.LieType.RootSystem
   CFSG.Assembly.LowTwoRank CFSG.StandardType
 open CFSG.Blueprint.Chevalley (adjointGroup Tag)
 
-private lemma rckCL_center_a6_eq_bot :
-    Subgroup.center (alternatingGroup (Fin 6)) = ⊥ :=
-  alternatingGroup.center_eq_bot (by rw [Nat.card_fin]; norm_num)
-
 private lemma rckCL_quot_a6_of_quot {G H : Type} [Group G] [Group H]
     (e : G ⧸ Subgroup.center G ≃* alternatingGroup (Fin 6))
     (hJJ : G ⧸ Subgroup.center G ≃* H ⧸ Subgroup.center H) :
     Nonempty (alternatingGroup (Fin 6) ⧸ Subgroup.center (alternatingGroup (Fin 6)) ≃*
       H ⧸ Subgroup.center H) :=
-  ⟨(QuotientGroup.quotientMulEquivOfEq rckCL_center_a6_eq_bot).trans
+  ⟨(QuotientGroup.quotientMulEquivOfEq center_alternatingGroup_six).trans
     (QuotientGroup.quotientBot.trans (e.symm.trans hJJ))⟩
 
 theorem rck_A6_classical_noQuot

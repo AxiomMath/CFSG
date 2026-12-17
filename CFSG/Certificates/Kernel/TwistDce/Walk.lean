@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Certificates.Kernel.TwistDce.Core
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
+import CFSG.Shared.Init.Prelude
 
 public section
 
@@ -20,7 +23,7 @@ variable {F RD RW RA : ℕ → ℕ} {THM E BS NB : ℕ} {H : Subgroup G} {x : �
 theorem stepRun_mk (r s a : ℕ) : stepRun F THM BS NB RD RW RA r (s, a) =
     if Nat.beq (wsFail s) 1 = true then wsBad a
     else stepCore F THM BS NB RD RW RA r (wsK s) a (wsJ s) := by
-  rw [← brec_eq]; rfl
+  rw [← bool_rec_eq]; rfl
 
 theorem stepRun_fail (r : ℕ) {st : WS} (h : wsFail st.1 = 1) :
     wsFail (stepRun F THM BS NB RD RW RA r st).1 = 1 := by
@@ -34,7 +37,7 @@ theorem walkStep_mk (r rot pos s a : ℕ) : walkStep F THM E BS NB RD RW RA r ro
   have e : walkStep F THM E BS NB RD RW RA r rot pos (s, a) =
       if Nat.beq (Nat.land (pos + rot) 1) 0 = true then (s, wCat a (wOne E))
       else stepRun F THM BS NB RD RW RA r (s, a) := by
-    rw [← brec_eq]; rfl
+    rw [← bool_rec_eq]; rfl
   rw [e]
   have : Nat.land (pos + rot) 1 = (pos + rot) % 2 := Nat.and_one_is_mod _
   simp only [this, Nat.beq_eq]
@@ -134,9 +137,6 @@ theorem walk_list (hx : ∀ c, x c * x c = 1) (hu : u * u = 1)
     rw [← mul_assoc]
     exact (c1.mul_right _).trans c2
 
-theorem prod_rec_eq {β : Sort*} (f : ℕ → ℕ → β) (p : WS) :
-    Prod.rec (motive := fun _ => β) f p = f p.1 p.2 := rfl
-
 @[expose] noncomputable def wR (r rot a n : ℕ) (down : Bool) (j : ℕ) : WS → WS :=
   Nat.rec (motive := fun _ => WS → WS) (fun st => st)
     (fun j ih st => Prod.rec (motive := fun _ => WS) (fun s x => sW s (fun s' => sW x (fun x' =>
@@ -172,7 +172,7 @@ theorem walkRun_eq (r rot a n : ℕ) (down : Bool) (st : WS) :
                 (RA := RA) r rot a n down j (walkStep F THM E BS NB RD RW RA r rot
                   (Bool.rec (motive := fun _ => Nat) (Nat.add a (Nat.sub (Nat.sub n 1) j))
                     (Nat.sub a (Nat.sub (Nat.sub n 1) j)) down) (s', x')))) := rfl
-        rw [e0, sW_eq, sW_eq, brec_eq]
+        rw [e0, sW_eq, sW_eq, bool_rec_eq]
         rfl
       rw [e, ih (by omega), show n - (j + 1) = n - 1 - j by omega,
         show n - j = n - 1 - j + 1 by omega, List.range'_succ]
@@ -247,8 +247,6 @@ theorem val_eq_of_isOne (hx : ∀ c, x c * x c = 1)
   rw [val_cat e, val_rev hx] at this
   exact inv_mul_eq_one.mp this
 
-theorem land_one (n : ℕ) : Nat.land n 1 = n % 2 := Nat.and_one_is_mod n
-
 theorem wsK_wsMk {k : ℕ} (hk : k < 256) (J : ℕ) : wsK (wsMk k 0 J) = k :=
   (wsMk_spec hk (by norm_num) J).1
 
@@ -269,11 +267,11 @@ theorem walkOK_spec (hx : ∀ c, x c * x c = 1) (hu : u * u = 1)
   replace hfb := Nat.eq_of_beq_eq_true hfb
   have hE10' : E < 10 := Nat.blt_eq.mp hE10
   have hrot : Nat.land (hAfterWord (hDrop J 8)) 1 < 2 := by
-    rw [land_one]; omega
+    rw [KC.SlpM.chk_land]; omega
   have hg : fld (hAfterWord (hDrop J 8)) 1 7 < 8 := fld_lt_succ _ _ _
   have hgr' : (fld (hAfterWord (hDrop J 8)) 1 7 + Nat.land (hAfterWord (hDrop J 8)) 1) % 2 = 1 := by
     have := Nat.eq_of_beq_eq_true hgr
-    rw [land_one] at this
+    rw [KC.SlpM.chk_land] at this
     exact this
   have hi : Nat.land J 255 < 256 := by
     have : Nat.land J 255 ≤ 255 := Nat.and_le_right

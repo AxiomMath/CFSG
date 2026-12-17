@@ -19,31 +19,6 @@ structure Sec5B517Quad (K : Fin 4 → Subgroup G) (z : G) : Prop where
 
 abbrev Sec5B517All (K : Fin 4 → Subgroup G) : Subgroup G := K 0 ⊔ K 1 ⊔ K 2 ⊔ K 3
 
-private lemma sec5b517_zeta_sq {K : Subgroup G} (e : ↥K ≃* SL23) {z : G} (hz : z ∈ K)
-    (hz2 : z * z = 1) : e ⟨z, hz⟩ * e ⟨z, hz⟩ = 1 := by
-  rw [← map_mul, ← map_one e]
-  congr 1
-  apply Subtype.ext
-  simpa using hz2
-
-private lemma sec5b517_zeta_ne_one {K : Subgroup G} (e : ↥K ≃* SL23) {z : G} (hz : z ∈ K)
-    (hz1 : z ≠ 1) : e ⟨z, hz⟩ ≠ 1 := by
-  intro hc
-  have hsub : (⟨z, hz⟩ : ↥K) = 1 := e.injective (by rw [hc, map_one])
-  exact hz1 (congrArg Subtype.val hsub)
-
-private lemma sec5b517_map_pow4_eq_one {K : Subgroup G} (e : ↥K ≃* SL23) {u : G} (hu : u ∈ K) :
-    (e ⟨u, hu⟩) ^ 4 = 1 ↔ u ^ 4 = 1 := by
-  constructor
-  · intro h
-    have hsub : (⟨u, hu⟩ : ↥K) ^ 4 = 1 := e.injective (by rw [map_pow, h, map_one])
-    simpa using congrArg Subtype.val hsub
-  · intro h
-    rw [← map_pow, ← map_one e]
-    congr 1
-    apply Subtype.ext
-    simpa using h
-
 private lemma sec5b517_sl23_q8_central {ζ w : SL23} (hζ : ζ * ζ = 1) (hζ1 : ζ ≠ 1)
     (hw4 : w ^ 4 = 1) (h : ∀ v : SL23, v ^ 4 = 1 → w * v = v * w) :
     w = 1 ∨ w = ζ := by
@@ -58,30 +33,11 @@ private lemma sec5b517_sl23_exists_sq {ζ : SL23} (hζ : ζ * ζ = 1) (hζ1 : ζ
   rw [hζneg]
   exact (by decide : ∃ a : SL23, a * a = -1)
 
-private lemma sec5b517_sup_comm {A B C : Subgroup G}
-    (hA : ∀ a ∈ A, ∀ c ∈ C, a * c = c * a)
-    (hB : ∀ b ∈ B, ∀ c ∈ C, b * c = c * b) :
-    ∀ x ∈ A ⊔ B, ∀ c ∈ C, x * c = c * x := by
-  intro x hx c hc
-  have hmem : A ⊔ B ≤ Subgroup.centralizer (C : Set G) := by
-    apply sup_le
-    · intro a ha
-      rw [Subgroup.mem_centralizer_iff]
-      intro c' hc'
-      exact (hA a ha c' hc').symm
-    · intro b hb
-      rw [Subgroup.mem_centralizer_iff]
-      intro c' hc'
-      exact (hB b hb c' hc').symm
-  have hx' : x ∈ Subgroup.centralizer (C : Set G) := hmem hx
-  rw [Subgroup.mem_centralizer_iff] at hx'
-  exact (hx' c hc).symm
-
 theorem sec5b517_central {K : Subgroup G} (e : ↥K ≃* SL23) {z u : G} (hz : z ∈ K)
     (hz2 : z * z = 1) (hz1 : z ≠ 1) (hu : u ∈ K) (h : ∀ v ∈ K, u * v = v * u) :
     u = 1 ∨ u = z := by
-  have hζ : e ⟨z, hz⟩ * e ⟨z, hz⟩ = 1 := sec5b517_zeta_sq e hz hz2
-  have hζ1 : e ⟨z, hz⟩ ≠ 1 := sec5b517_zeta_ne_one e hz hz1
+  have hζ : e ⟨z, hz⟩ * e ⟨z, hz⟩ = 1 := sec5b513_zeta_sq e hz hz2
+  have hζ1 : e ⟨z, hz⟩ ≠ 1 := sec5b513_zeta_ne_one e hz hz1
   have hcent : ∀ c : SL23, e ⟨u, hu⟩ * c = c * e ⟨u, hu⟩ := by
     intro c
     obtain ⟨v, rfl⟩ := e.surjective c
@@ -100,8 +56,8 @@ theorem sec5b517_central {K : Subgroup G} (e : ↥K ≃* SL23) {z u : G} (hz : z
 
 theorem sec5b517_sq {K : Subgroup G} (e : ↥K ≃* SL23) {z u : G} (hz : z ∈ K)
     (hz2 : z * z = 1) (hz1 : z ≠ 1) (hu : u ∈ K) (h : u * u = 1) : u = 1 ∨ u = z := by
-  have hζ : e ⟨z, hz⟩ * e ⟨z, hz⟩ = 1 := sec5b517_zeta_sq e hz hz2
-  have hζ1 : e ⟨z, hz⟩ ≠ 1 := sec5b517_zeta_ne_one e hz hz1
+  have hζ : e ⟨z, hz⟩ * e ⟨z, hz⟩ = 1 := sec5b513_zeta_sq e hz hz2
+  have hζ1 : e ⟨z, hz⟩ ≠ 1 := sec5b513_zeta_ne_one e hz hz1
   have hsq : e ⟨u, hu⟩ * e ⟨u, hu⟩ = 1 := by
     rw [← map_mul, ← map_one e]
     congr 1
@@ -141,18 +97,18 @@ theorem sec5b517_pow4 {K : Subgroup G} (e : ↥K ≃* SL23) {u : G} (hu : u ∈ 
     have h : 2 ^ j ∣ 2 ^ 3 := pow_dvd_pow 2 hj3
     simpa using h
   have hy4 : y ^ 4 = 1 := (by decide : ∀ y : SL23, y ^ 8 = 1 → y ^ 4 = 1) y hy8
-  exact (sec5b517_map_pow4_eq_one e hu).1 (by simpa [y] using hy4)
+  exact (sec5b513_map_pow4_eq_one e hu).1 (by simpa [y] using hy4)
 
 theorem sec5b517_q8_central {K : Subgroup G} (e : ↥K ≃* SL23) {z u : G} (hz : z ∈ K)
     (hz2 : z * z = 1) (hz1 : z ≠ 1) (hu : u ∈ K) (h4 : u ^ 4 = 1)
     (h : ∀ v ∈ K, v ^ 4 = 1 → u * v = v * u) : u = 1 ∨ u = z := by
-  have hζ : e ⟨z, hz⟩ * e ⟨z, hz⟩ = 1 := sec5b517_zeta_sq e hz hz2
-  have hζ1 : e ⟨z, hz⟩ ≠ 1 := sec5b517_zeta_ne_one e hz hz1
-  have hu4' : (e ⟨u, hu⟩) ^ 4 = 1 := (sec5b517_map_pow4_eq_one e hu).2 h4
+  have hζ : e ⟨z, hz⟩ * e ⟨z, hz⟩ = 1 := sec5b513_zeta_sq e hz hz2
+  have hζ1 : e ⟨z, hz⟩ ≠ 1 := sec5b513_zeta_ne_one e hz hz1
+  have hu4' : (e ⟨u, hu⟩) ^ 4 = 1 := (sec5b513_map_pow4_eq_one e hu).2 h4
   have hcomm : ∀ v : SL23, v ^ 4 = 1 → e ⟨u, hu⟩ * v = v * e ⟨u, hu⟩ := by
     intro v hv
     obtain ⟨v', rfl⟩ := e.surjective v
-    have hv4 : v'.1 ^ 4 = 1 := (sec5b517_map_pow4_eq_one e v'.2).1 hv
+    have hv4 : v'.1 ^ 4 = 1 := (sec5b513_map_pow4_eq_one e v'.2).1 hv
     have hh : u * v'.1 = v'.1 * u := h v'.1 v'.2 hv4
     rw [← map_mul, ← map_mul]
     congr 1
@@ -169,17 +125,17 @@ theorem sec5b517_q8_central {K : Subgroup G} (e : ↥K ≃* SL23) {z u : G} (hz 
 
 theorem sec5b517_pow4_mul {K : Subgroup G} (e : ↥K ≃* SL23) {u v : G} (hu : u ∈ K) (hv : v ∈ K)
     (hu4 : u ^ 4 = 1) (hv4 : v ^ 4 = 1) : (u * v) ^ 4 = 1 := by
-  have hu4' : (e ⟨u, hu⟩) ^ 4 = 1 := (sec5b517_map_pow4_eq_one e hu).2 hu4
-  have hv4' : (e ⟨v, hv⟩) ^ 4 = 1 := (sec5b517_map_pow4_eq_one e hv).2 hv4
+  have hu4' : (e ⟨u, hu⟩) ^ 4 = 1 := (sec5b513_map_pow4_eq_one e hu).2 hu4
+  have hv4' : (e ⟨v, hv⟩) ^ 4 = 1 := (sec5b513_map_pow4_eq_one e hv).2 hv4
   have hmem : e ⟨u, hu⟩ * e ⟨v, hv⟩ ∈ sl23Q8 :=
     sl23Q8.mul_mem ((mem_sl23Q8 _).2 hu4') ((mem_sl23Q8 _).2 hv4')
   have h4' : (e (⟨u, hu⟩ * ⟨v, hv⟩)) ^ 4 = 1 := by rw [map_mul]; exact hmem
-  exact (sec5b517_map_pow4_eq_one e (K.mul_mem hu hv)).1 (by simpa using h4')
+  exact (sec5b513_map_pow4_eq_one e (K.mul_mem hu hv)).1 (by simpa using h4')
 
 theorem sec5b517_exists_sq {K : Subgroup G} (e : ↥K ≃* SL23) {z : G} (hz : z ∈ K)
     (hz2 : z * z = 1) (hz1 : z ≠ 1) : ∃ a ∈ K, a * a = z := by
-  have hζ : e ⟨z, hz⟩ * e ⟨z, hz⟩ = 1 := sec5b517_zeta_sq e hz hz2
-  have hζ1 : e ⟨z, hz⟩ ≠ 1 := sec5b517_zeta_ne_one e hz hz1
+  have hζ : e ⟨z, hz⟩ * e ⟨z, hz⟩ = 1 := sec5b513_zeta_sq e hz hz2
+  have hζ1 : e ⟨z, hz⟩ ≠ 1 := sec5b513_zeta_ne_one e hz hz1
   obtain ⟨a, ha⟩ := sec5b517_sl23_exists_sq hζ hζ1
   refine ⟨(e.symm a : G), (e.symm a).2, ?_⟩
   have h1 : (e.symm a : ↥K) * (e.symm a : ↥K) = ⟨z, hz⟩ := by
@@ -253,17 +209,106 @@ theorem Sec5B517Quad.decomp (hq : Sec5B517Quad K z) {x : G} (hx : x ∈ Sec5B517
   have h13 : ∀ a ∈ K 1, ∀ b ∈ K 3, a * b = b * a := hq.comm 1 3 (by decide)
   have h23 : ∀ a ∈ K 2, ∀ b ∈ K 3, a * b = b * a := hq.comm 2 3 (by decide)
   have hA3 : ∀ a ∈ K 0 ⊔ K 1 ⊔ K 2, ∀ b ∈ K 3, a * b = b * a :=
-    sec5b517_sup_comm (A := K 0 ⊔ K 1) (B := K 2) (C := K 3)
-      (sec5b517_sup_comm (A := K 0) (B := K 1) (C := K 3) h03 h13) h23
+    comm_sup_left (A₁ := K 0 ⊔ K 1) (A₂ := K 2) (B := K 3)
+      (comm_sup_left (A₁ := K 0) (A₂ := K 1) (B := K 3) h03 h13) h23
   have hA2 : ∀ a ∈ K 0 ⊔ K 1, ∀ b ∈ K 2, a * b = b * a :=
-    sec5b517_sup_comm (A := K 0) (B := K 1) (C := K 2) h02 h12
-  obtain ⟨a, ha, k3, hk3, hx3⟩ := sec5b_mem_sup_of_comm hA3 hx
-  obtain ⟨a', ha', k2, hk2, ha3⟩ := sec5b_mem_sup_of_comm hA2 ha
-  obtain ⟨k0, hk0, k1, hk1, ha'3⟩ := sec5b_mem_sup_of_comm h01 ha'
+    comm_sup_left (A₁ := K 0) (A₂ := K 1) (B := K 2) h02 h12
+  obtain ⟨a, ha, k3, hk3, hx3⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hA3 hx
+  obtain ⟨a', ha', k2, hk2, ha3⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hA2 ha
+  obtain ⟨k0, hk0, k1, hk1, ha'3⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp h01 ha'
   refine ⟨![k0, k1, k2, k3], ?_, ?_⟩
   · intro i
     fin_cases i <;> simp [hk0, hk1, hk2, hk3]
   · rw [hx3, ha3, ha'3]
     simp
+
+end CFSG.OddStandard.SmallF3.Omega
+
+end
+
+namespace CFSG.OddStandard.SmallF3.Omega
+variable {G : Type} [Group G] {K : Fin 4 → Subgroup G} {z : G}
+
+public lemma par_s2_iso_z_eq_neg_one (hq : Sec5B517Quad K z) {i : Fin 4}
+    (e : ↥(K i) ≃* SL23) : e ⟨z, hq.z_mem i⟩ = -1 := by
+  have hsq : e ⟨z, hq.z_mem i⟩ * e ⟨z, hq.z_mem i⟩ = 1 := by
+    rw [← map_mul]
+    have hsub : (⟨z, hq.z_mem i⟩ : ↥(K i)) * ⟨z, hq.z_mem i⟩ = 1 :=
+      Subtype.ext (by simpa using hq.z_sq)
+    rw [hsub, map_one]
+  rcases sl23_unique_involution _ hsq with h1 | hneg
+  · exfalso
+    have hsub : (⟨z, hq.z_mem i⟩ : ↥(K i)) = 1 := e.injective (by rw [h1, map_one])
+    exact hq.z_ne (congrArg Subtype.val hsub)
+  · exact hneg
+
+end CFSG.OddStandard.SmallF3.Omega
+
+namespace CFSG.OddStandard.SmallF3.Omega
+open Subgroup
+variable {H : Type} [Group H] {z : H} {K : Fin 4 → Subgroup H}
+
+public lemma s888_iso_z_eq_neg_one (hq : Sec5B517Quad K z) {i : Fin 4}
+    (e : ↥(K i) ≃* SL23) : e ⟨z, hq.z_mem i⟩ = -1 := by
+  have hsq : e ⟨z, hq.z_mem i⟩ * e ⟨z, hq.z_mem i⟩ = 1 := by
+    rw [← map_mul]
+    have hsub : (⟨z, hq.z_mem i⟩ : ↥(K i)) * ⟨z, hq.z_mem i⟩ = 1 :=
+      Subtype.ext (by simpa using hq.z_sq)
+    rw [hsub, map_one]
+  rcases sl23_unique_involution _ hsq with h1 | hneg
+  · exfalso
+    have hsub : (⟨z, hq.z_mem i⟩ : ↥(K i)) = 1 := e.injective (by rw [h1, map_one])
+    exact hq.z_ne (congrArg Subtype.val hsub)
+  · exact hneg
+
+end CFSG.OddStandard.SmallF3.Omega
+
+namespace CFSG.OddStandard.SmallF3.Omega
+open Subgroup
+variable {G : Type} [Group G] {K : Fin 4 → Subgroup G}
+
+public theorem s888b3a_mem_all_of_mem {i : Fin 4} {x : G} (hx : x ∈ K i) :
+    x ∈ Sec5B517All K := by
+  fin_cases i
+  · exact Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_left hx))
+  · exact Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_right hx))
+  · exact Subgroup.mem_sup_left (Subgroup.mem_sup_right hx)
+  · exact Subgroup.mem_sup_right hx
+
+end CFSG.OddStandard.SmallF3.Omega
+
+namespace CFSG.OddStandard.SmallF3.Omega
+open Subgroup
+variable {H : Type} [Group H] {z : H} {K : Fin 4 → Subgroup H}
+
+public lemma s888_comm_mem_zpowers (hq : Sec5B517Quad K z) {i : Fin 4} {u v : H}
+    (hu : u ∈ K i) (hu4 : u ^ 4 = 1) (hv : v ∈ K i) (hv4 : v ^ 4 = 1) :
+    u * v * u⁻¹ * v⁻¹ ∈ zpowers z := by
+  obtain ⟨e⟩ := hq.iso i
+  have hzu : e ⟨z, hq.z_mem i⟩ = -1 := s888_iso_z_eq_neg_one hq e
+  have hu4' : (e ⟨u, hu⟩) ^ 4 = 1 := by
+    have hsub : (⟨u, hu⟩ : ↥(K i)) ^ 4 = 1 := Subtype.ext (by simpa using hu4)
+    rw [← map_pow, hsub, map_one]
+  have hv4' : (e ⟨v, hv⟩) ^ 4 = 1 := by
+    have hsub : (⟨v, hv⟩ : ↥(K i)) ^ 4 = 1 := Subtype.ext (by simpa using hv4)
+    rw [← map_pow, hsub, map_one]
+  have hmap : e (⟨u, hu⟩ * ⟨v, hv⟩ * ⟨u, hu⟩⁻¹ * ⟨v, hv⟩⁻¹) =
+      e ⟨u, hu⟩ * e ⟨v, hv⟩ * (e ⟨u, hu⟩)⁻¹ * (e ⟨v, hv⟩)⁻¹ := by
+    simp only [map_mul, map_inv]
+  rcases (sl23_q8_comm_sq (e ⟨u, hu⟩) (e ⟨v, hv⟩) hu4' hv4').1 with hc | hc
+  · have hsub : (⟨u, hu⟩ * ⟨v, hv⟩ * ⟨u, hu⟩⁻¹ * ⟨v, hv⟩⁻¹ : ↥(K i)) = 1 := by
+      apply e.injective
+      rw [hmap, hc]
+      exact (map_one e).symm
+    have hG : u * v * u⁻¹ * v⁻¹ = 1 := by simpa using congrArg Subtype.val hsub
+    rw [hG]
+    exact (zpowers z).one_mem
+  · have hsub : (⟨u, hu⟩ * ⟨v, hv⟩ * ⟨u, hu⟩⁻¹ * ⟨v, hv⟩⁻¹ : ↥(K i)) = ⟨z, hq.z_mem i⟩ := by
+      apply e.injective
+      rw [hmap, hc]
+      exact hzu.symm
+    have hG : u * v * u⁻¹ * v⁻¹ = z := by simpa using congrArg Subtype.val hsub
+    rw [hG]
+    exact Subgroup.mem_zpowers z
 
 end CFSG.OddStandard.SmallF3.Omega

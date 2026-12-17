@@ -3,6 +3,9 @@ module
 public import Mathlib.GroupTheory.PGroup
 import CFSG.Quasithin.Background.A1bPGroups
 import CFSG.Assembly.OrderReductions.InvariantSylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -106,7 +109,7 @@ private lemma w162_grp_invariant_sylow_image {Γ : Type*} [Group Γ] [Finite Γ]
     ∃ Y : Subgroup Γ, Y ≤ N ∧ P ≤ Subgroup.normalizer (Y : Set Γ) ∧
       Nat.card Y = q ^ (Nat.card N).factorization q ∧ (Y = N → IsPGroup q N) := by
   have : Fact q.Prime := ⟨hq⟩
-  obtain ⟨R, hR⟩ := CFSG.OrderReductions.InvariantSylow.exists_invariant_sylow_of_coprime
+  obtain ⟨R, hR⟩ := exists_invariant
     (actor := ↥P) (group := ↥N) 2 q hP hodd.not_two_dvd_nat
     ((MulAut.conjNormal (H := N)).comp P.subtype)
   refine ⟨(R : Subgroup ↥N).map N.subtype, Subgroup.map_subtype_le _, ?_, ?_, ?_⟩
@@ -129,16 +132,6 @@ private lemma w162_grp_invariant_sylow_image {Γ : Type*} [Group Γ] [Finite Γ]
     have hq' : IsPGroup q ((R : Subgroup ↥N).map N.subtype) :=
       R.isPGroup.map N.subtype
     rwa [hY] at hq'
-
-private lemma w162_grp_zpowers_eq_one_or {Γ : Type*} [Group Γ] {t : Γ} (ht : t * t = 1)
-    {s : Γ} (hs : s ∈ Subgroup.zpowers t) : s = 1 ∨ s = t := by
-  rw [Subgroup.mem_zpowers_iff] at hs
-  obtain ⟨m, rfl⟩ := hs
-  have htwo : t ^ (2 : ℕ) = 1 := by rw [pow_two, ht]
-  have hmeq : t ^ m = t ^ (m % 2) := zpow_eq_zpow_emod' m htwo
-  rcases Int.emod_two_eq_zero_or_one m with hm | hm
-  · left; rw [hmeq, hm, zpow_zero]
-  · right; rw [hmeq, hm, zpow_one]
 
 private lemma w162_grp_pow_closure_ne_top {N : Type*} [Group N] [Finite N] {p : ℕ}
     [Fact p.Prime] (_hp2 : p ≠ 2) (hN : IsPGroup p N) [Nontrivial N] :
@@ -358,7 +351,7 @@ theorem w162_exp_class_of_min {Γ : Type*} [Group Γ] [Finite Γ] {N P : Subgrou
     have hcommT : ⁅N, Subgroup.zpowers t⁆ ≤ T := by
       rw [Subgroup.commutator_le]
       intro n hn s hs
-      rcases w162_grp_zpowers_eq_one_or ht hs with h1 | h1
+      rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases ht hs with h1 | h1
       · rw [h1, commutatorElement_one_right]; exact T.one_mem
       · rw [h1]
         have hxS : (⟨n⁻¹, N.inv_mem hn⟩ : ↥N)⁻¹ * α ⟨n⁻¹, N.inv_mem hn⟩ ∈

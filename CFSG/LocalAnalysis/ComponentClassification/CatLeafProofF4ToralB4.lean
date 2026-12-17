@@ -123,8 +123,8 @@ theorem b4Chain_map_subtype
         (adjointGroup .F4 K).subtype = rootSubgroup .F4 K γ ⊔ rootSubgroup .F4 K (-γ) :=
     fun γ hγ => by
       rw [Subgroup.map_sup]
-      exact congrArg₂ (· ⊔ ·) (map_subtype_rootGroup _ hγ)
-        (map_subtype_rootGroup _ (IsRoot.neg hγ))
+      exact congrArg₂ (· ⊔ ·) (StandardType.LieKnownR2.TriD4.Bridge.tbridge_map_subtype_rootGroup _ hγ)
+        (StandardType.LieKnownR2.TriD4.Bridge.tbridge_map_subtype_rootGroup _ (IsRoot.neg hγ))
   fin_cases k
   · exact key _ isRoot_b4Root
   · exact key _ (isRoot_single _ _)
@@ -191,7 +191,7 @@ theorem f4_toral_B4_component
   have hq := LocalCores.isQuasisimple_of_mulEquiv (e₂.trans e₁.symm).symm hqs
   have hMeq := eq_of_isComponent_of_normal_quasisimple hq hsolv hM
   let e : M ≃* ↥(⨆ k, b4Chain K k) := (MulEquiv.subgroupCongr hMeq).trans (e₂.trans e₁.symm)
-  exact ⟨.POmegaOdd, 4, f, hadm, lieModel_of_mulEquiv
+  exact ⟨.POmegaOdd, 4, f, hadm, Blueprint.LieModel.of_mulEquiv
     (QuotientGroup.congr _ _ e.symm (Subgroup.map_center_eq e.symm)) hlie⟩
 
 end CFSG.ComponentClassification.CatLeafProof

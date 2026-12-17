@@ -20,7 +20,6 @@ public import CFSG.Quasithin.Background.B4ModelsIso
 public import CFSG.Quasithin.Background.C2Basic
 public import CFSG.Quasithin.Background.C2Inputs
 public import CFSG.Quasithin.Background.C2Seven
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -31,6 +30,8 @@ public import CFSG.Quasithin.EmptyFaithful.S153E59A
 public import CFSG.Quasithin.EmptyFaithfulMultiple.InputB19Proof
 public import CFSG.Quasithin.H13.KG14726Corr
 public import CFSG.Quasithin.H13.KG14726Elim
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Quasithin.Background.F6CatRecogOut
 
 public section
 
@@ -108,14 +109,6 @@ theorem sq_dvd_card_mulAut_of_normalizing {X : Type} [Group X] [Finite X] {J B�
     exact pow_dvd_pow p hj2
   exact hp2r.trans (Subgroup.card_subgroup_dvd_card ψ.range)
 
-private theorem lr2d1_not_sq_336 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h : p ^ 2 ∣ 336) :
-    False := by
-  have hle : p ≤ 18 := by
-    have : p ^ 2 ≤ 336 := Nat.le_of_dvd (by norm_num) h
-    nlinarith [hp.two_le]
-  interval_cases p <;>
-    first | omega | (norm_num at hp)
-
 theorem three_le_of_not_isSolvable_psl_two {k : ℕ} {X : Type} [Group X] [Finite X]
     (φ : Matrix.SpecialLinearGroup (Fin (k + 1)) (GaloisField 2 1) →* X)
     (hker : φ.ker ≤ Subgroup.center (Matrix.SpecialLinearGroup (Fin (k + 1)) (GaloisField 2 1)))
@@ -161,15 +154,7 @@ theorem three_le_of_not_isSolvable_psl_two {k : ℕ} {X : Type} [Group X] [Finit
       sq_dvd_card_mulAut_of_normalizing (J := φ.range) (B₁ := B₁) (D := D)
         hp hB₁p hB₁ hBD hcard hD
     rw [hcardAut] at hp2dvd
-    exact lr2d1_not_sq_336 hp hp2 hp2dvd
-
-private theorem lr2d2_small_not_sq_120 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    (h : p ^ 2 ∣ 120) : False := by
-  have hle : p ≤ 11 := by
-    have : p ^ 2 ≤ 120 := Nat.le_of_dvd (by norm_num) h
-    nlinarith [hp.two_le]
-  interval_cases p <;>
-    first | omega | (norm_num at hp)
+    exact small_not_sq_336 hp hp2 hp2dvd
 
 theorem two_le_of_not_isSolvable_psl_four {k : ℕ} {X : Type} [Group X] [Finite X]
     (φ : Matrix.SpecialLinearGroup (Fin (k + 1)) (GaloisField 2 2) →* X)
@@ -204,13 +189,13 @@ theorem two_le_of_not_isSolvable_psl_four {k : ℕ} {X : Type} [Group X] [Finite
     have hφinj : Function.Injective φ := (MonoidHom.ker_eq_bot_iff φ).mp hkerbot
     have hSLq : CFSG.IsQuasisimple
         (Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 2)) :=
-      CFSG.LieType.HighestRoot.isQuasisimple_SL2_of_four_le (K := GaloisField 2 2)
+      LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.weightThree_isQuasisimple_sl2 (F := GaloisField 2 2)
         (by rw [hF])
     have hqs : CFSG.IsQuasisimple ↥φ.range :=
       CFSG.LocalCores.isQuasisimple_of_mulEquiv (MonoidHom.ofInjective hφinj) hSLq
     exact CFSG.Quasithin.H13.KG14726.card_mulAut_dvd_of_mulEquiv_sl2_four hqs hF
       (MonoidHom.ofInjective hφinj).symm
-  exact lr2d2_small_not_sq_120 hp hp2 (hp2dvd.trans h120)
+  exact small_not_sq_120 hp hp2 (hp2dvd.trans h120)
 
 theorem jDim_psl {f k : ℕ} (hf : 1 ≤ f) {X : Type} [Group X] [Finite X]
     (φ : Matrix.SpecialLinearGroup (Fin (k + 1)) (GaloisField 2 f) →* X)

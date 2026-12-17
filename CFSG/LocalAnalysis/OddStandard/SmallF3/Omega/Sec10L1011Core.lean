@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10L1011Mod
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4Comb
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -34,7 +36,7 @@ private instance instDecidableIsEvenVec5 (v : Fin 5 → ZMod 2) : Decidable (IsE
   unfold IsEvenVec
   infer_instance
 
-private lemma sec1011_wfour_ne_zero (i : Fin 5) : sec1011_wfour i ≠ 0 := by
+public lemma sec1011_wfour_ne_zero (i : Fin 5) : sec1011_wfour i ≠ 0 := by
   intro h
   have hw := sec1011_wfour_weight i
   rw [h] at hw
@@ -58,7 +60,7 @@ theorem Sec1011Core.mem (h : Sec1011Core B t K φ) {v : Fin 5 → ZMod 2} (hv : 
 
 theorem Sec1011Core.sq (h : Sec1011Core B t K φ) {v : Fin 5 → ZMod 2} (hv : IsEvenVec v) :
     φ v * φ v = 1 := by
-  rw [← h.hom v v hv hv, sec1011_vec_add_self v, h.map_zero]
+  rw [← h.hom v v hv hv, inv_add_self_fin v, h.map_zero]
 
 theorem Sec1011Core.ne_one (h : Sec1011Core B t K φ) {v : Fin 5 → ZMod 2} (hv : IsEvenVec v)
     (hv0 : v ≠ 0) : φ v ≠ 1 := by
@@ -108,7 +110,7 @@ theorem sec1011_core_dichotomy (h : Sec1011Core B t K φ) :
     intro σ hσ v hvD
     obtain ⟨hv, htv⟩ := hvD
     obtain ⟨n, hnK, hnt, hn⟩ := h.N_act σ hσ
-    refine ⟨isEvenVec_permVec σ hv, ?_⟩
+    refine ⟨permVec_even σ hv, ?_⟩
     have heq : n (t * φ v) = t * φ (permVec σ v) := by
       rw [map_mul, hnt, hn v hv]
     rw [← heq]

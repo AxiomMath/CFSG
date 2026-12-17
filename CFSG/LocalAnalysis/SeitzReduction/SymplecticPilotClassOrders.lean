@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotCentralizerA2
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -24,13 +27,8 @@ omit [Field K] [Finite K] [CharP K 2] in
 theorem ordCompl_two_of_odd {x : ℕ} (hx : ¬ 2 ∣ x) : ordCompl[2] x = x :=
   (Nat.ordCompl_eq_self_iff_zero_or_not_dvd x Nat.prime_two).2 (Or.inr hx)
 
-theorem exists_card_eq_two_pow : ∃ f : ℕ, 1 ≤ f ∧ Nat.card K = 2 ^ f := by
-  have := Fintype.ofFinite K
-  obtain ⟨f, -, hf⟩ := FiniteField.card K 2
-  exact ⟨f, f.pos, by rw [Nat.card_eq_fintype_card, hf]⟩
-
 theorem not_two_dvd_card_pow_sub_one {j : ℕ} (hj : 1 ≤ j) : ¬ 2 ∣ Nat.card K ^ (2 * j) - 1 := by
-  obtain ⟨f, hf, hK⟩ := exists_card_eq_two_pow (K := K)
+  obtain ⟨f, hf, hK⟩ := spFlag_card_eq_two_pow (K := K)
   rw [hK, ← pow_mul]
   have hpos : 1 ≤ 2 ^ (f * (2 * j)) := Nat.one_le_two_pow
   have heven : 2 ∣ 2 ^ (f * (2 * j)) := dvd_pow_self 2 (by positivity)
@@ -44,7 +42,7 @@ theorem not_two_dvd_prod (m : ℕ) :
 
 theorem ordCompl_card_statedSp (m : ℕ) :
     ordCompl[2] (Nat.card (StatedSp m K)) = ∏ j ∈ Finset.Icc 1 m, (Nat.card K ^ (2 * j) - 1) := by
-  obtain ⟨f, -, hK⟩ := exists_card_eq_two_pow (K := K)
+  obtain ⟨f, -, hK⟩ := spFlag_card_eq_two_pow (K := K)
   rw [CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_statedSp]
   conv_lhs => rw [hK, ← pow_mul]
   rw [ordCompl_two_pow_mul, ← hK, ordCompl_two_of_odd (not_two_dvd_prod m)]
@@ -250,20 +248,6 @@ theorem card_perfectCore_centralizer_spRep_injective (hK : 4 ≤ Nat.card K)
         ({spRep (K := K) n κ'} : Set (StatedSp (n + 3) K))))) : κ = κ' :=
   ordCompl_card_perfectCore_injective n hK (by rw [h])
 
-omit [Field K] [Finite K] [CharP K 2] in
-theorem map_centralizer_singleton_mulEquiv {X Y : Type*} [Group X] [Group Y] (f : X ≃* Y) (z : X) :
-    (centralizer ({z} : Set X)).map f.toMonoidHom = centralizer ({f z} : Set Y) := by
-  ext y
-  rw [Subgroup.mem_map_equiv, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    show y * f z = f z * y
-    simpa using congrArg f h
-  · intro h
-    have h' : y * f z = f z * y := h
-    apply f.injective
-    simpa using h'
-
 omit [CharP K 2] in
 theorem card_perfectCore_centralizer_eq_of_conj {X : Type*} [Group X] [Finite X]
     (e : X ≃* StatedSp (n + 3) K) {z c : X} {κ : SpTwoCentral}
@@ -273,7 +257,7 @@ theorem card_perfectCore_centralizer_eq_of_conj {X : Type*} [Group X] [Finite X]
   set f : X ≃* StatedSp (n + 3) K := (MulAut.conj c).trans e with hf
   have hfz : f z = spRep n κ := by
     simp only [hf, MulEquiv.trans_apply, MulAut.conj_apply, hc, MulEquiv.apply_symm_apply]
-  rw [← hfz, ← map_centralizer_singleton_mulEquiv f z, ← CFSG.Quasithin.map_perfectCore,
+  rw [← hfz, ← map_centralizer_singleton_eq f z, ← CFSG.Quasithin.map_perfectCore,
     Subgroup.card_map_of_injective f.injective]
 
 theorem eq_of_card_perfectCore_centralizer_eq (hK : 4 ≤ Nat.card K) {X X' : Type*} [Group X]

@@ -14,8 +14,8 @@ public import CFSG.CGT.Timmesfeld75.Sec5ElevenIso
 public import CFSG.CGT.Timmesfeld75.Sec5FiveEng
 public import CFSG.CGT.Timmesfeld75.Sec6One
 public import CFSG.CGT.Timmesfeld75.Step57Reduction
-public import CFSG.Sporadic.M23.M23Group
 public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.DicksonSplitTorus
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -86,24 +86,6 @@ theorem inv_hc (hcomm : ∀ h ∈ H, ∀ c ∈ C, h * c = c * h) {h c : G} (hh :
     (h * c)⁻¹ = h⁻¹ * c⁻¹ := by
   have := hcomm h⁻¹ (H.inv_mem hh) c⁻¹ (C.inv_mem hc)
   rw [mul_inv_rev, this]
-
-theorem comm_hc (hcomm : ∀ h ∈ H, ∀ c ∈ C, h * c = c * h) {h₁ h₂ c₁ c₂ : G}
-    (hh₁ : h₁ ∈ H) (hh₂ : h₂ ∈ H) (hc₁ : c₁ ∈ C) (hc₂ : c₂ ∈ C) :
-    (h₁ * c₁) * (h₂ * c₂) * (h₁ * c₁)⁻¹ * (h₂ * c₂)⁻¹ =
-      (h₁ * h₂ * h₁⁻¹ * h₂⁻¹) * (c₁ * c₂ * c₁⁻¹ * c₂⁻¹) := by
-  rw [inv_hc hcomm hh₁ hc₁, inv_hc hcomm hh₂ hc₂]
-  have e1 := mul_hc_mul_hc hcomm (h₁ := h₁) (h₂ := h₂) (c₁ := c₁) (c₂ := c₂) hh₂ hc₁
-  have e2 : (h₁ * h₂) * (c₁ * c₂) * (h₁⁻¹ * c₁⁻¹) =
-      (h₁ * h₂ * h₁⁻¹) * (c₁ * c₂ * c₁⁻¹) := by
-    have := mul_hc_mul_hc hcomm (h₁ := h₁ * h₂) (h₂ := h₁⁻¹) (c₁ := c₁ * c₂) (c₂ := c₁⁻¹)
-      (H.inv_mem hh₁) (C.mul_mem hc₁ hc₂)
-    exact this
-  have e3 : (h₁ * h₂ * h₁⁻¹) * (c₁ * c₂ * c₁⁻¹) * (h₂⁻¹ * c₂⁻¹) =
-      (h₁ * h₂ * h₁⁻¹ * h₂⁻¹) * (c₁ * c₂ * c₁⁻¹ * c₂⁻¹) := by
-    have := mul_hc_mul_hc hcomm (h₁ := h₁ * h₂ * h₁⁻¹) (h₂ := h₂⁻¹) (c₁ := c₁ * c₂ * c₁⁻¹)
-      (c₂ := c₂⁻¹) (H.inv_mem hh₂) (C.mul_mem (C.mul_mem hc₁ hc₂) (C.inv_mem hc₁))
-    exact this
-  rw [e1, e2, e3]
 
 theorem comp_comm_of_abelian {H C : Subgroup G} (hcomm : ∀ h ∈ H, ∀ c ∈ C, h * c = c * h)
     (hHC : H ⊓ C = ⊥) {h₀ w hy cy : G} (hh₀ : h₀ ∈ H) (hw : w ∈ C) (hhy : hy ∈ H)

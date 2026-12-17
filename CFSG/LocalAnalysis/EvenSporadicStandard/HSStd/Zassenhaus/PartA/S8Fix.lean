@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S8Layer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -61,14 +62,6 @@ theorem centralizes_of_fixed {K K' : Subgroup Γ} (hKp : commutator ↥K = ⊤)
     exact this
   have h2 : k⁻¹ * (g * k * g⁻¹) = 1 := congrArg (fun x : ↥(center ↥K) => ((x : ↥K) : Γ)) h1
   exact (inv_mul_eq_one.1 h2).symm
-
-theorem list_length_le_card {G : Type*} [Group G] (F : Subgroup G) [Finite F] (l : List G)
-    (hl : l.Nodup) (hF : ∀ x ∈ l, x ∈ F) : l.length ≤ Nat.card F := by
-  let f : Fin l.length → F := fun i => ⟨l.get i, hF _ (List.get_mem l i)⟩
-  have hf : Function.Injective f := by
-    intro i j hij
-    exact (List.nodup_iff_injective_get.1 hl) (congrArg Subtype.val hij)
-  simpa using Nat.card_le_card_of_injective f hf
 
 theorem four_elements {G : Type*} [Group G] (F : Subgroup G) [Finite F] (hF4 : Nat.card F ≤ 4)
     {ub g : G} (hub : ub ∈ F) (hg : g ∈ F) (hub1 : ub ≠ 1) (hubsq : ub * ub = 1) (hg1 : g ≠ 1)

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5SWIsoReal
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndBL34Inputs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 

@@ -2,6 +2,9 @@ module
 
 public import CFSG.Timmesfeld.Exceptional.Coxeter
 public import CFSG.Timmesfeld.Exceptional.TotallyOpposite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -21,9 +24,6 @@ variable {G : Type*} [Group G] {D : Set G}
   ∀ d ∈ D, ∀ c ∈ D, ¬ Commute d c → Odd (orderOf (d * c)) → ∀ y ∈ D, Commute d y →
     d * y ∈ D → orderOf (y * c) = 4 → orderOf (d * c) = 3
 
-private theorem mul_mul_cancel_left' {a b : G} (ha : a * a = 1) : a * (a * b) = b := by
-  rw [← mul_assoc, ha, one_mul]
-
 theorem ll5_of_orderBound (hD : IsRootInvolutionSet D) (hconj : ∀ g : G, ∀ x ∈ D, g * x * g⁻¹ ∈ D)
     (hOB : ExcOrderBound D) : LL5 D := by
   intro d hd z hz c hc hdz hdzD n1 o1 n2 o2 n3 o3
@@ -38,7 +38,7 @@ theorem ll5_of_orderBound (hD : IsRootInvolutionSet D) (hconj : ∀ g : G, ∀ x
   ·
     exfalso
     refine false_of_orderOf_three_three_of_line hd2 hdz2 hc2 ((Commute.refl d).mul_right hdz) a e ?_
-    rwa [mul_mul_cancel_left' hd2]
+    rwa [mul_mul_cancel_of_mul_self hd2]
   · exact .inl ⟨a, b, e⟩
   ·
     exfalso
@@ -61,7 +61,7 @@ theorem plane_of_ne (hD : IsRootInvolutionSet D) (hconj : ∀ g : G, ∀ x ∈ D
   have hyt : Commute y t := by rw [ht]; exact ((hyx₁.mul_right hyx₂).pow_right 2)
   have hnc : ¬ Commute x₁ x₂ := by
     intro h
-    have := orderOf_dvd_of_pow_eq_one ((commute_iff_mul_sq_eq_one (hD.mul_self_eq_one hx₁)
+    have := orderOf_dvd_of_pow_eq_one ((commute_iff_sq_eq_one (hD.mul_self_eq_one hx₁)
       (hD.mul_self_eq_one hx₂)).1 h)
     rw [h4] at this
     exact absurd this (by norm_num)

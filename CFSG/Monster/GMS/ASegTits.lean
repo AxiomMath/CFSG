@@ -1,38 +1,28 @@
 module
 
 public import CFSG.Monster.GMS.S4FamilyIso
-public import CFSG.Monster.GMS.S4FamilyAdjust
-public import CFSG.Monster.GMS.S4FamilyModify
-public import CFSG.Monster.GMS.S4FamilyAssemble
 public import CFSG.Monster.GMS.S4FamilyGroup
 public import CFSG.Monster.GMS.S4FamilyTwoB
-public import CFSG.Monster.GMS.S4FamilyCases
 public import Certificates.Certificate3015
 public import Certificates.Certificate3016
-public import Certificates.Certificate3017
 public import Certificates.Certificate3018
 public import Certificates.Certificate3019
 public import Certificates.Certificate3020
 public import Certificates.Certificate3021
 public import Certificates.Certificate10070
 public import Certificates.Certificate10073
-public import Certificates.Certificate10074
 public import Certificates.Certificate10077
 public import Certificates.Certificate8955
 public import CFSG.Monster.GMS.S365
 public import CFSG.Monster.GMS.TwoAGraph
 public import CFSG.Monster.GMS.ASegDefs
-public import Certificates.Certificate3024
 public import Certificates.Certificate10032
 public import Certificates.Certificate10033
 public import Certificates.Certificate10034
 public import Certificates.Certificate10035
-public import Certificates.Certificate10043
-public import Certificates.Certificate10069
 public import Certificates.Certificate10075
-public import Certificates.Certificate10076
-public import CFSG.Monster.GMS.S365Coset
-public import Certificates.Certificate10042Base
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+public import CFSG.Monster.GMS.S4FamilyDefs
 
 public section
 
@@ -95,13 +85,13 @@ structure ASegData (a z₀ y z : G) : Prop where
 variable {d₀ : B} {a z₀ y z : G}
 
 theorem ASegData.comm3 (hG : GMSF1Type d₀ a z₀) (D : ASegData a z₀ y z) : Comm3 a y z := by
-  have haa : a * a = 1 := mul_self_eq_one_of_orderOf hG.1.1
+  have haa : a * a = 1 := mul_self_of_orderOf_eq_two hG.1.1
   have hyy : y * y = 1 :=
-    mul_self_eq_one_of_orderOf (orderOf_eq_two_of_isConj_a hG D.isConj_y)
+    mul_self_of_orderOf_eq_two (orderOf_eq_two_of_isConj_a hG D.isConj_y)
   have hzz : z * z = 1 :=
-    mul_self_eq_one_of_orderOf (orderOf_eq_two_of_isConj_z₀ hG D.isConj_z)
+    mul_self_of_orderOf_eq_two (orderOf_eq_two_of_isConj_z₀ hG D.isConj_z)
   have hay : a * y * (a * y) = 1 :=
-    mul_self_eq_one_of_orderOf (orderOf_eq_two_of_isConj_a hG D.isConj_ay)
+    mul_self_of_orderOf_eq_two (orderOf_eq_two_of_isConj_a hG D.isConj_ay)
   exact ⟨haa, hyy, hzz, mul_comm_of_mul_self_eq_one haa hyy hay, D.comm_az, D.comm_yz⟩
 
 end Data
@@ -118,11 +108,11 @@ theorem exists_conj_fixing_z (EL : EightGroupLines a z₀) (hG : GMSF1Type d₀ 
     (h3' : IsConj a (z * p' * q')) :
     ∃ g : G, g * p * g⁻¹ = p' ∧ g * q * g⁻¹ = q' ∧ g * z * g⁻¹ = z := by
   have hz2 : orderOf z = 2 := orderOf_eq_two_of_isConj_z₀ hG hz
-  have hzz : z * z = 1 := mul_self_eq_one_of_orderOf hz2
+  have hzz : z * z = 1 := mul_self_of_orderOf_eq_two hz2
   have hn : ∀ {w : G}, IsConj a w → ¬ IsConj z₀ w := fun hw h => not_isConj_of_isConj hG hw h
-  have he : IsEightExt p q z := ⟨hzz, hzp, hzq, ne_one_of_orderOf hz2,
+  have he : IsEightExt p q z := ⟨hzz, hzp, hzq, fendel_ne_one hz2,
     fun h => hn hl.1 (h ▸ hz), fun h => hn hl.2.1 (h ▸ hz), fun h => hn hl.2.2 (h ▸ hz)⟩
-  have he' : IsEightExt p' q' z := ⟨hzz, hzp', hzq', ne_one_of_orderOf hz2,
+  have he' : IsEightExt p' q' z := ⟨hzz, hzp', hzq', fendel_ne_one hz2,
     fun h => hn hl'.1 (h ▸ hz), fun h => hn hl'.2.1 (h ▸ hz), fun h => hn hl'.2.2 (h ▸ hz)⟩
   have hc : twoBCount z₀ p q z = 1 := by
     rw [S365.twoBCount_eq_ite]
@@ -225,8 +215,8 @@ theorem exists_asegData
   have hyA : IsConj a y := hT.isConj_b
   have ha2 : orderOf a = 2 := hG.1.1
   have hy2 : orderOf y = 2 := orderOf_eq_two_of_isConj_a hG hyA
-  have haa : a * a = 1 := mul_self_eq_one_of_orderOf ha2
-  have hyy : y * y = 1 := mul_self_eq_one_of_orderOf hy2
+  have haa : a * a = 1 := mul_self_of_orderOf_eq_two ha2
+  have hyy : y * y = 1 := mul_self_of_orderOf_eq_two hy2
   have hay2 : orderOf (a * y) = 2 := orderOf_eq_two_of_isConj_a hG hay
   have hl : IsLineTriple a a y := ⟨IsConj.refl a, hyA, hay⟩
   obtain ⟨t, he, hcount⟩ := eightGroupExists_of I hG a y hl 1 (Or.inl rfl)
@@ -243,11 +233,11 @@ theorem exists_asegData
     isConj_a_of_not_isConj_z₀ I hG hw hn
   refine ⟨y, z, hyA, hay, hzB, hza.symm, hzy.symm, ?_, ?_, ?_⟩
   · rw [← hza]
-    exact hA (orderOf_mul_eq_two hz2 ha2 hza (hne (IsConj.refl a))) hna
+    exact hA (orderOf_mul_of_commute hz2 ha2 hza (hne (IsConj.refl a))) hna
   · rw [← hzy]
-    exact hA (orderOf_mul_eq_two hz2 hy2 hzy (hne hyA)) hny
+    exact hA (orderOf_mul_of_commute hz2 hy2 hzy (hne hyA)) hny
   · rw [← hzay, ← mul_assoc]
-    exact hA (by rw [mul_assoc]; exact orderOf_mul_eq_two hz2 hay2 hzay (hne hay)) hnay
+    exact hA (by rw [mul_assoc]; exact orderOf_mul_of_commute hz2 hay2 hzay (hne hay)) hnay
 
 end Exists
 

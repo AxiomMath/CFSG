@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2FieldCT
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotUniqueField
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotParamMain
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -26,7 +27,7 @@ theorem conjugate_eq_of_nsFieldRow (hset : SeitzSetting G L) {n : ℕ} (hn : 3 �
     (htM : t ∈ normalizer (CFSG.conjugate (nsGlobal e) h : Set G)) :
     CFSG.conjugate (nsGlobal e) h = nsGlobal e := by
   have : CharP F 2 := charP_of_injective_ringHom ι.injective 2
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have hσσ : σ * σ = 1 := by rw [← sq, ← hσ, pow_orderOf_eq_one]
   have hσ1 : σ ≠ 1 := by
     rintro rfl
@@ -85,7 +86,7 @@ theorem false_of_nsFieldRow (hset : SeitzSetting G L) (hn : 3 ≤ n) (e : L ≃*
   have : CharP F 2 := charP_of_injective_ringHom ι.injective 2
   have : IsSimpleGroup G := hset.1
   have : NeZero n := ⟨by omega⟩
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have htN := mem_normalizer_nsGlobal e htC
   have hσ1 : σ ≠ 1 := fun h => by
     rw [h, orderOf_one] at hσ
@@ -112,7 +113,7 @@ theorem false_of_forall_nsKindSp_field (hset : SeitzSetting G L) {n : ℕ} [Fini
     (hK : Nat.card K = 2) (hn : 4 ≤ n) (e : L ≃* StatedSp (n + 1) K) {t : G}
     (ht : orderOf t = 2) (hKt : centralizer (L : Set G) ⊓ centralizer ({t} : Set G) = zpowers t)
     (hfield : ∀ k : Fin (n + 1), NsKindSp e t k .field) : False := by
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   obtain ⟨F, _, _, ι, σ, hσ, hfix⟩ := exists_quadraticExtension K
   have : CharP F 2 := charP_of_injective_ringHom ι.injective 2
   have hσσ : σ * σ = 1 := by rw [← sq, ← hσ, pow_orderOf_eq_one]

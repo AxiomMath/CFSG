@@ -23,7 +23,7 @@ theorem facts14987 : co1ScalCheck = true := by
   simp only [Bool.and_eq_true] at hk
   obtain ⟨⟨h2, h3⟩, hk⟩ := hk
   rw [powN_eq _ _ _ _ (by norm_num)] at h2 h3
-  rw [forceB_eq, powN_eq _ _ _ _ (by norm_num), runK_eq] at hk
+  rw [CFSG.KC.J3Rec.forceB_eq, powN_eq _ _ _ _ (by norm_num), runK_eq] at hk
   have hlt : co1Data.prog.all (Instr.lt co1Data.nreg) = true := by decide +kernel
   have eA : (ops2 24).decode NativeSporadic.Co1Seed1 = H2.U C1A.M := c1A
   have eB : (ops2 24).decode NativeSporadic.Co1Seed2 = H2.U C1B.M := c1B

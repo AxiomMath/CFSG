@@ -31,18 +31,6 @@ section Core
 
 variable {G : Type} [Group G]
 
-theorem isElemAbelian_range_of_comm {X Y : Type*} [Group X] [Group Y]
-    (hcomm : ∀ a b : X, a * b = b * a) (hexp : ∀ a : X, a ^ 3 = 1) (f : X →* Y) :
-    IsElemAbelian 3 f.range := by
-  refine ⟨⟨⟨fun u v => ?_⟩⟩, ?_⟩
-  · obtain ⟨_, ⟨a, rfl⟩⟩ := u
-    obtain ⟨_, ⟨b, rfl⟩⟩ := v
-    apply Subtype.ext
-    change f a * f b = f b * f a
-    rw [← map_mul, ← map_mul, hcomm a b]
-  · rintro _ ⟨a, rfl⟩
-    rw [← map_pow, hexp a, map_one]
-
 noncomputable abbrev ggBstarAut {Bs K : Subgroup G} (hN : Bs ≤ Subgroup.normalizer (K : Set G))
     {R : Type} [Group R] (θ : K ⧸ Subgroup.center K ≃* R) : ↥Bs →* MulAut R :=
   (ggLAut K θ).comp (Subgroup.inclusion hN)
@@ -91,7 +79,7 @@ theorem exists_inner_mul_field_of_bstarRank [Finite G] {Bs K : Subgroup G}
     rintro _ ⟨k, rfl⟩
     have hk : K.normalizerMonoidHom ⟨b, hN hb⟩ ⟨k, k.2.2⟩ = ⟨k, k.2.2⟩ := by
       apply Subtype.ext
-      rw [normalizerMonoidHom_coe]
+      rw [nmh_coe]
       change b * (k : G) * b⁻¹ = k
       rw [hcommB b hb k k.2.1, mul_inv_cancel_right]
     rw [hπ, ggLAut_apply, hk]

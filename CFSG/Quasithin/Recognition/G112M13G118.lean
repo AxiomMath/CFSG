@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Recognition.G112M13Main
 public import CFSG.Quasithin.Background.G118CanonFinal
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -53,7 +55,7 @@ theorem f4_false_SL_cM {Q : ConclPred} (hQ : QContainsM Q) (hC9 : G118NineContai
     · rw [hmap]
       intro hXle
       obtain ⟨x₀, hx₀X, hx₀nc⟩ := exists_not_comm_kappa_c hs.conf D hF hB
-      obtain ⟨h, hh, c, hc, hx₀hc⟩ := mem_sup_of_commute' hcomm (hXle hx₀X)
+      obtain ⟨h, hh, c, hc, hx₀hc⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm (hXle hx₀X)
       apply hx₀nc
       intro f
       have hcc := centralizer_comm_kappa D (centΓ_le_centralizer hc) f
@@ -127,7 +129,7 @@ theorem k2_false_cM {Q : ConclPred} (hQ : QContainsM Q) (hC9 : G118NineContains 
         (fun h => hq ((endTrivial_iff_card_two D hI0).1 h))
   obtain ⟨m, hKI, hHI, hXcard, hdI, hconc, A, hAX, hAsup, hAfaith, hAcard⟩ :=
     g118_apply_c hs.conf hI hApply hY2 hd
-  have hsd := selfDual_restrictRange_top hHI hI.selfDual
+  have hsd := G117.selfDual_restrictRange hHI hI.selfDual
   have hscan := g118_scan_nat hconc hsd hdI h3
   have hfix : Nat.card D.F ≠ 2 → fixedSpace X = Submodule.span (ZMod 2) {v₁} := by
     intro hq

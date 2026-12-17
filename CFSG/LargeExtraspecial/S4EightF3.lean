@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LargeExtraspecial.S4FiveMain
+import CFSG.Mathlib.FieldTheory.PrimeField
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.BilinearForm.Properties_2
 
 public section
 
@@ -49,13 +53,13 @@ theorem orbV_ne_aV {f₁ f₂ : S.O} (hf₁ : f₁ ∈ F) (hf₂ : f₂ ∈ F)
       (f₂ : S.Qt ≃ₗ[ZMod 2] S.Qt) (S.cl (g * S.z * g⁻¹))) :
     orbV H.conj_mem ht (hFR (mul_mem (inv_mem hf₁) hf₂)) ∉ (ZMod 2) ∙ aV ht := by
   intro hmem
-  rw [mem_span_singleton_subtype, coe_orbV, mem_span_cl_iff, coe_mul_apply] at hmem
+  rw [mem_span_singleton_subtype, coe_orbV, mem_span_singleton_iff, coe_mul_apply] at hmem
   rcases hmem with h0 | h1
   · have := congrArg (f₁ : S.Qt ≃ₗ[ZMod 2] S.Qt) h0
     rw [apply_inv_apply_O, map_zero] at this
     have h3 := congrArg ((f₂⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) this
     rw [inv_apply_apply_O, map_zero] at h3
-    exact cl_conj_z_ne_zero S H.conj_mem H.conj_ne h3
+    exact Setting.cl_conj_z_ne_zero S H.conj_mem H.conj_ne h3
   · apply hne
     have := congrArg (f₁ : S.Qt ≃ₗ[ZMod 2] S.Qt) h1
     rw [apply_inv_apply_O] at this
@@ -71,7 +75,7 @@ theorem exists_move_lin (hL : LinCase S g ht) {f₁ f₂ : S.O} (hf₁ : f₁ �
   have hc := orbV_ne_aV H ht hFR hf₁ hf₂ hne
   obtain ⟨φ, hφc, hφa⟩ := Submodule.exists_le_ker_of_notMem hc
   have hφa' : φ (aV ht) = 0 := hφa (Submodule.mem_span_singleton_self _)
-  have hφ1 := zmod2_eq_one_of_ne_zero hφc
+  have hφ1 := zmod_two_eq_one hφc
   have he : LinearEquiv.transvection hφa' ∈ LmodN S g t := by
     rw [hL.LmodN_eq]
     exact transvection_mem_centreGroup hφa'
@@ -121,13 +125,13 @@ theorem exists_move_perp
       (y : S.Qt ≃ₗ[ZMod 2] S.Qt) ((f₂ : S.Qt ≃ₗ[ZMod 2] S.Qt) (S.cl (g * S.z * g⁻¹))) =
         (f₂ : S.Qt ≃ₗ[ZMod 2] S.Qt) (S.cl (g * S.z * g⁻¹)) +
           (f₁ : S.Qt ≃ₗ[ZMod 2] S.Qt) (S.cl (g * S.z * g⁻¹)) := by
-  have : Finite (Vt S g t ≃ₗ[ZMod 2] Vt S g t) := finite_linearEquiv_of_finite
+  have : Finite (Vt S g t ≃ₗ[ZMod 2] Vt S g t) := finite_linEquiv
   have hβ := beta_isAlt H C ht ht1 hVQ
   set c := orbV H.conj_mem ht (hFR (mul_mem (inv_mem hf₁) hf₂)) with hcdef
   have hc := orbV_ne_aV H ht hFR hf₁ hf₂ hne
   have hac : beta H C ht ht1 hVQ (aV ht) c = 0 := by
     rw [hcdef, beta_aV_orbV_mul H ht hFR C ht1 hVQ hf₁ hf₂, hperp]
-  have hca : beta H C ht ht1 hVQ c (aV ht) = 0 := by rw [isAlt_symm hβ, hac]
+  have hca : beta H C ht ht1 hVQ c (aV ht) = 0 := by rw [alt_comm hβ, hac]
   obtain ⟨d, had, -, hcd⟩ := exists_dual_triple hβ (beta_nondegenerate H C ht ht1 hVQ)
     (b := aV ht) (c := aV ht) (e := c) (by rwa [Set.pair_eq_singleton])
   have hρ : spRho hβ had 0 c = c + aV ht := by
@@ -136,7 +140,7 @@ theorem exists_move_perp
     rcases hτ with hU | hτ
     · exact ⟨_, hU ▸ spRho_mem_spPointRadical hβ had 0, hρ⟩
     · rcases mem_or_mul_mem_of_card (LmodN_le_spPointRadical H C ht ht1 hVQ)
-          (card_spPointRadical_le_two_mul H C ht ht1 hVQ) (spTransvection_mem_U hβ _) hτ
+          (card_spPointRadical_le_two_mul H C ht ht1 hVQ) (spTransvection_mem_spPointRadical hβ _) hτ
           (spRho_mem_spPointRadical hβ had 0) with h | h
       · exact ⟨_, h, hρ⟩
       · refine ⟨_, h, ?_⟩

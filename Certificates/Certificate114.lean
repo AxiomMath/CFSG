@@ -39,17 +39,17 @@ private theorem check_of {τ : Tag} {S : StringData τ} {C : RootCertificate τ}
 
 open CertificateChecks.ChevStr
 
-private theorem g2StringData_check : g2StringData.check g2Certificate = true :=
+public theorem g2StringData_check : g2StringData.check g2Certificate = true :=
   check_of ch114_g2_buckets ch114_g2_bounds ch114_g2_coords ch114_g2_top
-private theorem f4StringData_check : f4StringData.check f4Certificate = true :=
+public theorem f4StringData_check : f4StringData.check f4Certificate = true :=
   check_of ch114_f4_buckets ch114_f4_bounds ch114_f4_coords ch114_f4_top
-private theorem d4StringData_check : d4StringData.check d4Certificate = true :=
+public theorem d4StringData_check : d4StringData.check d4Certificate = true :=
   check_of ch114_d4_buckets ch114_d4_bounds ch114_d4_coords ch114_d4_top
-private theorem e6StringData_check : e6StringData.check e6Certificate = true :=
+public theorem e6StringData_check : e6StringData.check e6Certificate = true :=
   check_of ch114_e6_buckets ch114_e6_bounds ch114_e6_coords ch114_e6_top
-private theorem e7StringData_check : e7StringData.check e7Certificate = true :=
+public theorem e7StringData_check : e7StringData.check e7Certificate = true :=
   check_of ch114_e7_buckets ch114_e7_bounds ch114_e7_coords ch114_e7_top
-private theorem e8StringData_check : e8StringData.check e8Certificate = true :=
+public theorem e8StringData_check : e8StringData.check e8Certificate = true :=
   check_of ch114_e8_buckets ch114_e8_bounds ch114_e8_coords ch114_e8_top
 
 end CertificateChecks.Batch114

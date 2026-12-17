@@ -54,7 +54,7 @@ theorem p79_of_cbar_of_lift {J B V Hc : Subgroup G} {b x : G} (hperf : Group.IsP
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hxO : x ∉ pPrimeCoreOf 2 J := by
     intro hxO
-    obtain ⟨hxJ', hmem⟩ := C3.Layer1.Back.Setup91.mem_pPrimeCoreOf_iff.1 hxO
+    obtain ⟨hxJ', hmem⟩ := Bg.Iii2.mem_pPrimeCoreOf_iff.1 hxO
     have h1 : (QuotientGroup.mk (⟨x, hxJ⟩ : ↥J) : kBar J) = 1 :=
       (QuotientGroup.eq_one_iff _).2 hmem
     rw [hxc] at h1
@@ -77,7 +77,7 @@ theorem p79_of_cbar_of_lift {J B V Hc : Subgroup G} {b x : G} (hperf : Group.IsP
   have hOodd : Odd (Nat.card (pPrimeCore 2 ↥J)) := Nat.coprime_two_left.1 pPrimeCore_coprime_card
   have hxO' : (⟨x, hxJ⟩ : ↥J)⁻¹ ∉ pPrimeCore 2 ↥J := by
     intro h
-    exact hxO (C3.Layer1.Back.Setup91.mem_pPrimeCoreOf_iff.2 ⟨hxJ, by simpa using h⟩)
+    exact hxO (Bg.Iii2.mem_pPrimeCoreOf_iff.2 ⟨hxJ, by simpa using h⟩)
   have hx1 : ρ (⟨x, hxJ⟩ : ↥J)⁻¹ ≠ 1 := by
     intro h
     apply hxw

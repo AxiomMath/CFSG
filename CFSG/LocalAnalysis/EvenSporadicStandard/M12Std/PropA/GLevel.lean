@@ -14,31 +14,24 @@ variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
 @[expose] def tC (t : G) : ↥(centralizer ({t} : Set G)) :=
   ⟨t, Subgroup.mem_centralizer_singleton_iff.2 rfl⟩
 
-omit [Finite G] in
-theorem le_centralizer_singleton {t : G} (ht : t ∈ centralizer (L : Set G)) :
-    L ≤ centralizer ({t} : Set G) := by
-  intro l hl
-  rw [Subgroup.mem_centralizer_singleton_iff]
-  exact Subgroup.mem_centralizer_iff.1 ht l hl
-
 theorem normal_subgroupOf_centralizer (h : StdHyp G L) {t : G}
     (ht : t ∈ centralizer (L : Set G)) (ht2 : orderOf t = 2) :
     (L.subgroupOf (centralizer ({t} : Set G))).Normal :=
-  (Subgroup.normal_subgroupOf_iff_le_normalizer (le_centralizer_singleton (t := t) ht)).2
+  (Subgroup.normal_subgroupOf_iff_le_normalizer (le_centralizer_of_mem_centralizer (z := t) ht)).2
     (h.centralizer_le_normalizer ht ht2)
 
 omit [Finite G] in
 theorem card_of_isSporadic_m12 (hL : IsSporadic L .M12) :
     Nat.card ↥L = 95040 := by
   obtain ⟨e⟩ := hL
-  exact (Nat.card_congr e.toEquiv).trans m12_card
+  exact (Nat.card_congr e.toEquiv).trans CFSG.Sporadic.Mathieu.card_M12
 
 omit [Finite G] in
 theorem exists_equiv_D24
     (hL : IsSporadic L .M12) {t : G} (ht : t ∈ centralizer (L : Set G)) :
     Nonempty (↥(L.subgroupOf (centralizer ({t} : Set G))) ≃* ↥D24) := by
   obtain ⟨e⟩ := hL
-  exact ⟨(Subgroup.subgroupOfEquivOfLe (le_centralizer_singleton (t := t) ht)).trans
+  exact ⟨(Subgroup.subgroupOfEquivOfLe (le_centralizer_of_mem_centralizer (z := t) ht)).trans
     (e.trans m12EquivD)⟩
 
 omit [Finite G] in
@@ -82,7 +75,7 @@ theorem centralizes_iff_mem_zpowers (h : StdHyp G L) (hL : IsSporadic L .M12) {t
       rw [Subgroup.mem_centralizer_iff]
       intro l hl
       let n : ↥(L.subgroupOf C) :=
-        ⟨⟨l, le_centralizer_singleton (t := t) ht hl⟩, by
+        ⟨⟨l, le_centralizer_of_mem_centralizer (z := t) ht hl⟩, by
           rw [Subgroup.mem_subgroupOf]; exact hl⟩
       have hval : (c : G) * l * (c : G)⁻¹ = l := by
         have := congrArg (fun x : C => (x : G)) (hc n)
@@ -118,7 +111,7 @@ theorem card_centralizer_singleton (h : StdHyp G L) (hL : IsSporadic L .M12) {t 
     Nat.card ↥(centralizer ({t} : Set G)) = 4 * Nat.card ↥L := by
   let C := centralizer ({t} : Set G)
   let K := L ⊔ zpowers t
-  have hLC : L ≤ C := le_centralizer_singleton (t := t) ht
+  have hLC : L ≤ C := le_centralizer_of_mem_centralizer (z := t) ht
   have hKC : K ≤ C :=
     sup_le hLC (zpowers_le.2 (Subgroup.mem_centralizer_singleton_iff.2 rfl))
   have hKcard : Nat.card ↥K = 2 * Nat.card ↥L :=

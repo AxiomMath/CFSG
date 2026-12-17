@@ -16,13 +16,10 @@ open CertificateChecks.KernelTh.DModel (codeW codeW_lett codeW_lt wRows_spec)
 open CertificateChecks.KernelTh.Fam (thK thCtx)
 open CFSG.KC.Th.Expr (TE pk_sound lay_pk wf_rows wf_A)
 
-theorem strictN_eq (y : ℕ) (k : ℕ → ℕ) : CFSG.KC.Loop.strictN y k = k y := by
-  cases y <;> rfl
-
 theorem wordV_cons (RB : ℕ → ℕ) (x : ℕ) (w : List ℕ) (acc : ℕ) :
     wordV RB c rm (x :: w) acc = wordV RB c rm w (mulB c rm acc (BigS.letV RB GR IR x)) := by
   change CFSG.KC.Loop.strictN _ _ = _
-  rw [strictN_eq]
+  rw [CFSG.KC.F2W.strictN_eq]
   rfl
 
 theorem lay_wordV (RB : ℕ → ℕ) : ∀ (w : List ℕ) (acc : ℕ), InLayout acc →

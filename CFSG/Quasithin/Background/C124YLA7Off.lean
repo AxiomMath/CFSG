@@ -118,7 +118,7 @@ theorem klein_of_woff (hcard : Nat.card U = 16)
   have hBR : B.map ρ ≤ ρ.range := Subgroup.map_le_range ρ B
   have hA2 : IsA2 ρ.range (B.map ρ) :=
     ⟨hBR, by rwa [Ne, Subgroup.map_eq_bot_iff_of_injective B hinj],
-      (isElemAbelian2_map_iff' hinj).2 ⟨hc, hs⟩⟩
+      (FixVLat.isElemAbelian2_map_iff hinj).2 ⟨hc, hs⟩⟩
   have hfix : fixV (B.map ρ) = fixU ρ B := by
     ext u
     rw [mem_fixV, mem_fixU]

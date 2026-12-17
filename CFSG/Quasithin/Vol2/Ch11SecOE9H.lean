@@ -47,7 +47,7 @@ theorem exists_rank2Pkg (hK : Nat.card K = 2 ^ n) (hn : 2 ≤ n) :
     (K := K) 2 (r := 2) (by norm_num)
   have hU₀ : CFSG.QuasithinUnique.IsSylowTwoOf
       (CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.projUnipotent 2 K) ⊤ :=
-    hP ▸ CFSG.QuasithinUnique.B113Lie.isSylowTwoOf_top_of_sylow P
+    hP ▸ HardMathSupport.Curtis.NaturalModuleCensus.isSylowTwoOf_top_of_sylow' P
   have hU₀' := CFSG.QuasithinUnique.B113Lie.isSylowTwoOf_map_top (antiProjEquiv K).symm hU₀
   obtain ⟨k, -, hk⟩ := (isSylowTwoOf_iff_isSylowOf.1 hU₀').exists_mem_conj
     (isSylowTwoOf_iff_isSylowOf.1 (card_and_isSylowTwoOf_antiUnipotent (K := K)).2)

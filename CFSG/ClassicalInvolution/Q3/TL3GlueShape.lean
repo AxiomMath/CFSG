@@ -151,26 +151,6 @@ theorem component_inf_oddCoreIn_eq_bot {ub : d.Dbar} {K : Subgroup d.Dbar}
   have := h2 (h1 ⟨hyK, hyO⟩)
   exact (Subgroup.mem_bot.mp this)
 
-theorem not_comm_of_isQuasisimple {X : Type*} [Group X] {K : Subgroup X}
-    (hK : CFSG.Open.IsQuasisimple K) : ¬ ∀ a ∈ K, ∀ b ∈ K, a * b = b * a := by
-  intro hcomm
-  obtain ⟨h1, h2⟩ := hK
-  have hbot : commutator K = ⊥ := by
-    rw [commutator_def, eq_bot_iff, Subgroup.commutator_le]
-    intro a _ b _
-    rw [Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm]
-    exact Subtype.ext (hcomm a a.2 b b.2)
-  rw [hbot] at h1
-  have htriv : Subsingleton K := by
-    refine ⟨fun a b => ?_⟩
-    have ha : a ∈ (⊥ : Subgroup K) := h1 ▸ Subgroup.mem_top a
-    have hb : b ∈ (⊥ : Subgroup K) := h1 ▸ Subgroup.mem_top b
-    rw [Subgroup.mem_bot] at ha hb
-    rw [ha, hb]
-  have hq : Subsingleton (K ⧸ Subgroup.center K) := Quot.Subsingleton
-  exact (IsSimpleGroup.toNontrivial (G := K ⧸ Subgroup.center K)).exists_pair_ne.elim
-    fun a ha => ha.elim fun b hab => hab (Subsingleton.elim a b)
-
 theorem dbarAct_fixes_component_of_commute {x : Subgroup.centralizer ({t} : Set G)}
     {ub : d.Dbar}
     (hC : ∀ c ∈ Subgroup.centralizer ({ub} : Set d.Dbar),
@@ -208,7 +188,7 @@ theorem dbarAct_fixes_component_of_commute {x : Subgroup.centralizer ({t} : Set 
       rw [Subgroup.mem_centralizer_iff]
       intro a ha
       exact ((Subgroup.mem_centralizer_iff.mp (this ha)) z hz).symm
-    refine not_comm_of_isQuasisimple hK.2.2 fun a ha b hb => ?_
+    refine Balance.Bootstrap.not_commutes_self_of_isQuasisimple hK.2.2 fun a ha b hb => ?_
     have hab : a * δ b = δ b * a :=
       (Subgroup.mem_centralizer_iff.mp (hcen ⟨b, hb, rfl⟩)) a ha
     set o := b⁻¹ * δ b with ho'

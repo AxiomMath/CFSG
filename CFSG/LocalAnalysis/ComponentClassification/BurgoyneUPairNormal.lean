@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneUPairBasic
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneUNormal
+import CFSG.Mathlib.Algebra.Module.Submodule.Ker
 
 public noncomputable section
 
@@ -10,7 +11,6 @@ namespace CFSG.ComponentClassification.Burgoyne.U
 open Matrix CFSG Subgroup CFSG.Assembly.LowTwoRank Module
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
 open CFSG.ClassicalGroups.UnitaryFlag CFSG.LinearGroups
-open CFSG.ComponentClassification.Burgoyne.PSL (isCompl_ker_of_sq_one)
 
 variable {p f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData p f K) {n : ℕ}
 
@@ -79,11 +79,11 @@ theorem antiunitary_eigen (h2 : (2 : K) ≠ 0) {A : Matrix (Fin n) (Fin n) K}
       (∀ v ∈ LinearMap.ker (Matrix.toLin' A + 1), stdHermForm h n w v = 0) → w = 0) := by
   set T := Matrix.toLin' A with hT
   have hTT : T * T = 1 := by
-    rw [hT, Module.End.mul_eq_comp, ← Matrix.toLin'_mul, hAA, Matrix.toLin'_one]
+    rw [hT, Module.End.mul_eq_comp, Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, hAA, Matrix.mulVecLin_one]
     rfl
   set Vp := LinearMap.ker (T - 1) with hVp
   set Vm := LinearMap.ker (T + 1) with hVm
-  have hc : IsCompl Vp Vm := isCompl_ker_of_sq_one h2 hTT
+  have hc : IsCompl Vp Vm := isCompl_ker_sq_one h2 hTT
   have hp : ∀ v ∈ Vp, A *ᵥ v = v := by
     intro v hv
     rw [hVp, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hv
@@ -149,8 +149,8 @@ theorem exists_paired_unitary_normal_form (h2 : (2 : K) ≠ 0) {m : ℕ}
     hisoP _ (b i).2 _ (b j).2
   have hdd : ∀ i j, B (d i) (d j) = 0 := fun i j => hisoM _ (hdmem i) _ (hdmem j)
   have hdb : ∀ i j, B (d i) (b j : Fin (m + m) → K) = if i = j then 1 else 0 := fun i j => by
-    rw [hdB i (b j), Basis.coord_apply, Basis.repr_self, Finsupp.single_apply]
-    exact if_congr eq_comm rfl rfl
+    rewrite [hdB i (b j), Basis.coord_apply, Basis.repr_self, Finsupp.single_apply]
+    exact rfl
   have hbd : ∀ i j, B (b i : Fin (m + m) → K) (d j) = if i = j then 1 else 0 := fun i j => by
     rw [← (stdHermForm_isSymm h _).eq, hdb j i]
     by_cases hij : i = j

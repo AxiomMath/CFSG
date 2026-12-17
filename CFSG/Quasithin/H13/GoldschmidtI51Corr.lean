@@ -135,7 +135,7 @@ theorem relIndex_le_two_of_hord {Q M : Subgroup H}
     (h : ∀ m₁ ∈ M, ∀ m₂ ∈ M, m₁ ∈ Q ∨ m₂ ∈ Q ∨ m₁ * m₂⁻¹ ∈ Q) : Q.relIndex M ≤ 2 := by
   by_cases hM : M ≤ Q
   · rw [Subgroup.relIndex_eq_one.2 hM]; norm_num
-  obtain ⟨a, haM, haQ⟩ := IsConcreteLE.not_le_iff_exists.1 hM
+  obtain ⟨a, haM, haQ⟩ := not_le_iff_exists_mem_notMem.1 hM
   have h2 : Q.relIndex M = 2 := by
     rw [Subgroup.relIndex, Subgroup.index_eq_two_iff]
     refine ⟨⟨a, haM⟩, fun b => ?_⟩

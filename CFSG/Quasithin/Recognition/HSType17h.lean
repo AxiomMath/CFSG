@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Recognition.HSType17g
 public import CFSG.Quasithin.Recognition.HSType17b
 public import CFSG.Quasithin.Recognition.HSType17e
 public import CFSG.Quasithin.Recognition.HSType17f
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -14,23 +17,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin CFSG.GorensteinWalter CFSG.Qu
 section General
 
 variable {G : Type} [Group G]
-
-theorem nat_card_centralizer_conj (g t : G) :
-    Nat.card (Subgroup.centralizer ({g * t * g⁻¹} : Set G)) =
-      Nat.card (Subgroup.centralizer ({t} : Set G)) := by
-  refine Nat.card_congr
-    { toFun := fun x => ⟨g⁻¹ * x * g, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
-      invFun := fun x => ⟨g * x * g⁻¹, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
-      left_inv := fun x => Subtype.ext (by simp [mul_assoc])
-      right_inv := fun x => Subtype.ext (by simp [mul_assoc]) }
-  · have hx := Subgroup.mem_centralizer_singleton_iff.mp x.2
-    calc g⁻¹ * x * g * t = g⁻¹ * (x * (g * t * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * t * g⁻¹) * x) * g := by rw [hx]
-      _ = t * (g⁻¹ * x * g) := by group
-  · have hx := Subgroup.mem_centralizer_singleton_iff.mp x.2
-    calc g * x * g⁻¹ * (g * t * g⁻¹) = g * (x * t) * g⁻¹ := by group
-      _ = g * (t * x) * g⁻¹ := by rw [hx]
-      _ = g * t * g⁻¹ * (g * x * g⁻¹) := by group
 
 theorem exists_conj_mem_of_odd_index {X : Type*} [Group X] [Finite X] {P : Subgroup X}
     (hP : IsPGroup 2 P) (hodd : ¬ 2 ∣ P.index) {u : X} (hu : u * u = 1) :
@@ -44,7 +30,7 @@ theorem exists_conj_mem_of_odd_index {X : Type*} [Group X] [Finite X] {P : Subgr
   obtain ⟨x, hx⟩ := MulAction.exists_smul_eq X S (hP.toSylow hodd)
   refine ⟨x, ?_⟩
   have hmem : x * u * x⁻¹ ∈ x • S := by
-    rw [HSSetting.mem_smul_sylow', show x⁻¹ * (x * u * x⁻¹) * x = u by group]
+    rw [mem_smul_sylow_iff_inv_mul_mul_mem, show x⁻¹ * (x * u * x⁻¹) * x = u by group]
     exact hS (Subgroup.mem_zpowers u)
   rw [hx] at hmem
   exact hmem
@@ -64,7 +50,7 @@ theorem card_opResidual_le_360
   have hDX : D ≤ X := by rw [← hD]; exact inf_le_left
   have hDT : D ≤ T := by rw [← hD]; exact inf_le_right
   have hprod : Nat.card C * Nat.card D = Nat.card X * Nat.card T := by
-    have := card_sup_mul_card_inf_of_le_normalizer hTnorm
+    have := card_sup_mul_card_inf_of_normalizes hTnorm
     rw [sup_comm, hXT, inf_comm, hD] at this
     rw [this, mul_comm]
   have hDodd : ¬ 2 ∣ (D.subgroupOf X).index := by

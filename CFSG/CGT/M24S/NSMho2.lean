@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.M24S.NSMho
 public import CFSG.CGT.M24S.NSTypeA
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -15,11 +17,11 @@ theorem card_row_zero : Fintype.card {u : Fin 3 → ZMod 2 // u 0 = 0} = 4 := by
   decide
 
 theorem add_swap_of_eq {a b p q : Fin 3 → ZMod 2} (h : b + p = a + q) : a + p = b + q := by
-  calc a + p = a + p + (b + b) := by rw [vec_add_self, add_zero]
+  calc a + p = a + p + (b + b) := by rw [inv_add_self_fin, add_zero]
     _ = (b + p) + (a + b) := by abel
     _ = (a + q) + (a + b) := by rw [h]
     _ = (a + a) + (b + q) := by abel
-    _ = b + q := by rw [vec_add_self, zero_add]
+    _ = b + q := by rw [inv_add_self_fin, zero_add]
 
 theorem IsCaseB.top_apply_zero {x e : G} (hx : IsCaseB c x) (he : e ∈ c.E)
     (hex : e * x = x * e) : top (c.mat e) 0 = 0 := by

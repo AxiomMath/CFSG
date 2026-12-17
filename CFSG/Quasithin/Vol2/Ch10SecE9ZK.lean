@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.SmithB51SL3Coord
 public import CFSG.Quasithin.Vol2.Ch10SecBL32
 public import CFSG.Quasithin.Vol2.Ch10SecE9ZG
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -12,22 +14,6 @@ open CFSG.Quasithin CFSG.QuasithinUnique CFSG.Assembly.LowTwoRank
 open CFSG.Quasithin.EmptyFaithfulMultiple CFSG.Quasithin.B5
 
 variable {V : Type} [CommGroup V] [Finite V]
-
-omit [Finite V] in
-theorem card_sup_mul_card_inf (A B : Subgroup V) :
-    Nat.card ↥(A ⊔ B) * Nat.card ↥(A ⊓ B) = Nat.card ↥A * Nat.card ↥B := by
-  have e := Nat.card_congr (QuotientGroup.quotientInfEquivProdNormalQuotient A B).toEquiv
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (B.subgroupOf A)
-  have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup (B.subgroupOf (A ⊔ B))
-  have h3 : Nat.card ↥(B.subgroupOf A) = Nat.card ↥(A ⊓ B) := by
-    rw [← Subgroup.card_map_of_injective (f := A.subtype) A.subtype_injective,
-      Subgroup.subgroupOf_map_subtype, inf_comm]
-  have h4 : Nat.card ↥(B.subgroupOf (A ⊔ B)) = Nat.card ↥B :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe le_sup_right).toEquiv
-  rw [h3] at h1
-  rw [h4] at h2
-  rw [h1, h2, e]
-  ring
 
 omit [Finite V] in
 theorem mul_inv_mem_of_independent {A B C : Subgroup V} (hAB : A ⊓ (C ⊔ B) = C) {g : MulAut V}
@@ -111,7 +97,7 @@ theorem two_copies_fix {L : Subgroup (MulAut V)} {W Z : Subgroup V}
     refine ⟨mul_inv_mem_of_independent hI01 (hh 0) (hh 1) ha hb hab,
       mul_inv_mem_of_independent hI10 (hh 1) (hh 0) hb ha (by rwa [mul_comm b a])⟩
   have hinj : Function.Injective π :=
-    FFC.injective_of_faithful_sec (FFModel.nat_faithful _) (hreal 0)
+    FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) (hreal 0)
   obtain ⟨γ, hγ⟩ : ∃ γ : ↥(StatedSL 3 (ZMod 2)), π γ = ⟨g, hgL⟩ := (hreal 0).1 _
   obtain ⟨η, hη⟩ : ∃ η : ↥(StatedSL 3 (ZMod 2)), π η = ⟨y, hyL⟩ := (hreal 0).1 _
   choose f hfs hfk hfe using fun j => FFC.exists_natMap (hreal j)
@@ -226,7 +212,7 @@ theorem exists_mul_inv_eq_of_mem_sup {L₁ L₂ : Subgroup (MulAut V)} {W C : Su
     (hc : ∀ a ∈ L₁, ∀ b ∈ L₂, a * b = b * a) (hfixC : ∀ g ∈ L₁ ⊔ L₂, ∀ c ∈ C, g c = c)
     (hL₂W : ∀ b ∈ L₂, ∀ w ∈ W, b w * w⁻¹ ∈ C) {x : MulAut V} (hx : x ∈ L₁ ⊔ L₂) :
     ∃ y ∈ L₁, ∀ w ∈ W, (x w * w⁻¹ ∈ C ↔ y w * w⁻¹ ∈ C) := by
-  obtain ⟨y, hy, b, hb, rfl⟩ := LRed4.exists_mul_of_mem_sup_comm hc hx
+  obtain ⟨y, hy, b, hb, rfl⟩ := mem_sup_of_comm hc hx
   refine ⟨y, hy, fun w hw => ?_⟩
   have hbw := hL₂W b hb w hw
   have e : (y * b) w * w⁻¹ = y w * w⁻¹ * (b w * w⁻¹) := by

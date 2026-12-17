@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Recognition.Stroth.Str86OddModuleConj
 public import CFSG.Quasithin.Recognition.Stroth.Str86OddModuleTransport
 public import CFSG.Quasithin.Recognition.Stroth.Str86ZTwoProp
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -48,7 +50,7 @@ private theorem q1s_mem_image_and_ne_one
     exact h
   have hmem : (⟨s, hsH⟩ : ↥(u3H L1 L2 S)) ∈ pCore 2 ↥(u3H L1 L2 S) :=
     (QuotientGroup.eq_one_iff _).mp hmk1
-  have := (F1.mem_pCore_iff_coe (⟨s, hsH⟩ : ↥(u3H L1 L2 S))).mp hmem
+  have := (A38c8.mem_pCore_iff_coe' (⟨s, hsH⟩ : ↥(u3H L1 L2 S))).mp hmem
   rwa [str86_pCoreOf_u3H hF.toW] at this
 
 private theorem q1s_fixedSub_zpowers_eq
@@ -211,7 +213,7 @@ private theorem q2s_mem_image_and_ne_one
       exact h
     have hmem : (⟨x, hxH⟩ : ↥(u3H L1 L2 S)) ∈ pCore 2 ↥(u3H L1 L2 S) :=
       (QuotientGroup.eq_one_iff _).mp hmk1
-    have := (F1.mem_pCore_iff_coe (⟨x, hxH⟩ : ↥(u3H L1 L2 S))).mp hmem
+    have := (A38c8.mem_pCore_iff_coe' (⟨x, hxH⟩ : ↥(u3H L1 L2 S))).mp hmem
     rwa [str86_pCoreOf_u3H hF.toW] at this
   have hPsub : (Subgroup.zpowers x).subgroupOf (u3H L1 L2 S) =
       Subgroup.zpowers (⟨x, hxH⟩ : ↥(u3H L1 L2 S)) := by
@@ -422,8 +424,8 @@ private theorem n1s_bigB_normalizer_W {L1 L2 S W : Subgroup G}
     (le_sup_right : bigB L1 L2 S ≤ P2 L1 L2 S).trans
       (le_normalizer_pCoreOf 2 (P2 L1 L2 S))
   have hBH : bigB L1 L2 S ≤ Subgroup.normalizer (u3H L1 L2 S : Set G) :=
-    D14.le_normalizer_sup hBL2 hBQ2
-  have h := D14.le_normalizer_commutator hBZ2 hBH
+    le_normalizer_sup' hBL2 hBQ2
+  have h := LocalAnalysis.GLTheoremB.Prop95Iv.I2810.BlocksAux.le_normalizer_commutator hBZ2 hBH
   rwa [hcomm] at h
 
 omit [Finite G] in

@@ -135,3 +135,15 @@ theorem isEmpty_mulEquiv_stabilizer (σ : A5 × A5 →* (V ≃ₗ[ZMod 2] V))
   · exact hK1neTop h
 
 end CFSG.EvenSporadicStandard.HNRecog.Fpf
+
+end
+
+namespace CFSG.EvenSporadicStandard.HNRecog.ML1
+open Module
+open CFSG.EvenSporadicStandard.HNRecog.Fpf
+variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] (σ : A5 × A5 →* (V ≃ₗ[ZMod 2] V)) (v : V)
+
+public lemma σ_mul_w (a b : A5) : σ (a, 1) (σ (b, 1) v) = σ (a * b, 1) v := by
+  rw [← mul_apply_eq_comp, ← map_mul, Prod.mk_mul_mk, one_mul]
+
+end CFSG.EvenSporadicStandard.HNRecog.ML1

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.BorelTits.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -9,29 +10,6 @@ namespace CFSG.GH74.GLS.Stage2.Signalizer.Ivk8
 open Subgroup CFSG.LieType.BorelTits CFSG.Open
 
 variable {Y : Type} [Group Y]
-
-theorem exists_mem_normalizer_not_mem [Finite Y] {r : ℕ} [Fact r.Prime] {V W : Subgroup Y}
-    (hV : IsPGroup r ↥V) (hWV : W ≤ V) (hne : W ≠ V) :
-    ∃ x ∈ V, x ∈ normalizer (W : Set Y) ∧ x ∉ W := by
-  have : Group.IsNilpotent ↥V := hV.isNilpotent
-  have hlt : W.subgroupOf V < ⊤ := by
-    refine lt_top_iff_ne_top.mpr fun htop => hne (le_antisymm hWV ?_)
-    exact Subgroup.subgroupOf_eq_top.mp htop
-  obtain ⟨x, hx, hxW⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent (W.subgroupOf V) hlt)
-  refine ⟨x, x.2, ?_, fun h => hxW h⟩
-  rw [Subgroup.mem_normalizer_iff] at hx ⊢
-  intro h
-  constructor
-  · intro hh
-    have hhV : h ∈ V := hWV hh
-    exact ((hx ⟨h, hhV⟩).mp hh : _)
-  · intro hh
-    have hhV : (x : Y) * h * (x : Y)⁻¹ ∈ V := hWV hh
-    have h1 : h ∈ V := by
-      have := V.mul_mem (V.mul_mem (V.inv_mem x.2) hhV) x.2
-      simpa [mul_assoc] using this
-    exact (hx ⟨h, h1⟩).mpr hh
 
 theorem e1_engine [Finite Y] {r : ℕ} [Fact r.Prime] (hBT : Holds Y r) (b : MulAut Y)
     (hHH : ∀ E : Subgroup Y, IsPGroup r ↥E → (∀ x ∈ E, b x ∈ E) → ∀ x ∈ E, b x = x)
@@ -88,7 +66,7 @@ theorem e1_engine [Finite Y] {r : ℕ} [Fact r.Prime] (hBT : Holds Y r) (b : Mul
   obtain ⟨S, P, hP, hNP, -, hWP, hSP⟩ := hBT W hWne hWp
   have hV : pCoreOf r P = W := by
     by_contra hVW
-    obtain ⟨x, hxV, hxN, hxW⟩ := exists_mem_normalizer_not_mem (pCoreOf_isPGroup r P) hWP
+    obtain ⟨x, hxV, hxN, hxW⟩ := k891hgammao3_exists_normalizer_grows (pCoreOf_isPGroup r P) hWP
       (Ne.symm hVW)
     apply hxW
     rw [← hQ]

@@ -34,7 +34,6 @@ public import CFSG.RankThree.PartOne.KC.OrthogonalD4WitnessOdd
 public import CFSG.RankThree.PartOne.KC.SymplecticSubfieldRadical
 public import CFSG.RankThree.PartOne.KC.UnitaryHigherCrossPrimeTorus
 public import CFSG.RankThree.PartOne.KC.UnitaryPlaneEndpoints
-public import CFSG.RankThree.PartOne.KD4T.Certs
 public import CFSG.RankThree.PartOne.KE.StabGeneral
 public import CFSG.RankThree.PartOne.N143.Weyl613Defs
 public import CFSG.RankThree.PartOne.N143X.KF64WSimple
@@ -43,10 +42,9 @@ public import CFSG.RankThree.PartOne.S11d.OutLinear
 public import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 public import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
-public import Certificates.Certificate1
-public import Certificates.Certificate2
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -90,7 +88,7 @@ theorem centralizer_spFixedGroup_eq_zpowers {ℓ f p : ℕ} (hℓ : ℓ.Prime) (
       intro x hx
       have h1 := Subgroup.mem_centralizer_iff.mp hβ (MulAut.conj x) ⟨x, hx, rfl⟩
       have h2 : β * MulAut.conj x * β⁻¹ = MulAut.conj (β x) :=
-        CFSG.RankThree.PartOne.KCSpComm.mulAut_conj_apply_conj β x
+        Fischer.mul_conj_mul_inv β x
       have h3 : MulAut.conj (β x) = (MulAut.conj x : MulAut (StatedProj (StatedSp r K))) := by
         rw [← h2, ← h1]
         group
@@ -111,7 +109,7 @@ theorem centralizer_spFixedGroup_eq_zpowers {ℓ f p : ℕ} (hℓ : ℓ.Prime) (
     exact Subgroup.mem_zpowers_iff.mpr ⟨n, by rw [map_zpow]⟩
   · rw [Subgroup.zpowers_le, Subgroup.mem_centralizer_iff]
     rintro _ ⟨x, hx, rfl⟩
-    have h1 := CFSG.RankThree.PartOne.KCSpComm.mulAut_conj_apply_conj (fieldAut r K σ) x
+    have h1 := Fischer.mul_conj_mul_inv (fieldAut r K σ) x
     rw [(hx : fieldAut r K σ x = x)] at h1
     show MulAut.conj x * fieldAut r K σ = fieldAut r K σ * MulAut.conj x
     calc MulAut.conj x * fieldAut r K σ
@@ -252,7 +250,7 @@ theorem isLocallyBalancedAbs_two_sp_two_exc {p : ℕ} (hp : p = 3 ∨ p = 5)
       { toIsMulCommutative := hD.1
         exponent_dvd_p := Monoid.exponent_dvd_iff_forall_pow_eq_one.2 fun x =>
           Subtype.ext (hD.2 x x.2) }
-    obtain ⟨x, hxD, hxin⟩ := IsConcreteLE.not_le_iff_exists.1 hDin
+    obtain ⟨x, hxD, hxin⟩ := not_le_iff_exists_mem_notMem.1 hDin
     obtain ⟨-, σ, hσ, h, -, hxh⟩ :=
       CFSG.RankThree.PartOne.KCSpComm.noninner_element_data O hpp hp2 (A := D) hxD hxin
     refine ⟨x, hxD, hxin, Or.inr ?_⟩

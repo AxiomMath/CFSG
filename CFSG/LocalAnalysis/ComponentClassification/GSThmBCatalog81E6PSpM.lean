@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4TCClass
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public noncomputable section
 
@@ -26,7 +27,7 @@ theorem derivedSeries_two_le_PSp [Finite K] (hodd : ringChar K ≠ 2) :
 
 theorem card_PSL2_dvd [Finite K] :
     Nat.card (ProjectiveSpecialLinearGroup (Fin 2) K) ∣ Nat.card K * (Nat.card K ^ 2 - 1) := by
-  rw [← card_SL2]
+  rw [← card_specialLinearGroup_two]
   exact Subgroup.card_quotient_dvd_card _
 
 theorem card_dvd_of_pComponent {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) [Finite K]
@@ -39,7 +40,7 @@ theorem card_dvd_of_pComponent {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 
       Nat.card J ∣ (p ^ f) ^ 2 * (((p ^ f) ^ 2) ^ 2 - 1) ∨
       ∃ k : ℕ, k ^ 2 = p ^ f ∧ Nat.card J ∣ k ^ 4 * ((k ^ 2 - 1) * (k ^ 4 - 1)) := by
   have hodd : Odd (Nat.card K) := odd_card_of_card_eq hp hp2 hK
-  have h2 := two_ne_zero_of_odd_card hodd
+  have h2 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   have h4 : 4 ≤ Nat.card K := by omega
   have hchar : ringChar K ≠ 2 := by
     intro h
@@ -124,8 +125,8 @@ theorem card_dvd_of_pComponent {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 
         obtain ⟨hE, -⟩ := pComponent_centralizer_u1 hodd hJ0X hJ0
         rw [← hK]
         rcases hE with hE | hE
-        · rw [← hcardJ, hE, ← Nat.card_congr (E1Equiv h2).toEquiv, card_SL2]
-        · rw [← hcardJ, hE, ← Nat.card_congr (E2Equiv h2).toEquiv, card_SL2]
+        · rw [← hcardJ, hE, ← Nat.card_congr (E1Equiv h2).toEquiv, card_specialLinearGroup_two]
+        · rw [← hcardJ, hE, ← Nat.card_congr (E2Equiv h2).toEquiv, card_specialLinearGroup_two]
       · rw [h] at hJ0X hJ0
         obtain ⟨hL, -⟩ := pComponent_centralizer_u2 hodd hJ0X hJ0
         rw [← hK, ← hcardJ, hL, ← Nat.card_congr (LEquiv K).toEquiv]

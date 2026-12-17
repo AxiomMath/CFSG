@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecU1Crit
 public import CFSG.Quasithin.Vol2.Ch11SecU1Defs
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -43,7 +44,7 @@ theorem member_of_oddTorus (hTor : TorusMember) {L : Subgroup G}
     ∃ K : Subgroup G, IsE 1 ⊤ T A K ∧ ¬ K ≤ Subgroup.centralizer {z} := by
   obtain ⟨P, -, hPp, hP2, hPn, hPc⟩ := hb
   have hzc : z ∈ L ⊓ Subgroup.centralizer {b} :=
-    ⟨hzL, le_centralizer_of_isElemAbelian hA hbA hzA⟩
+    ⟨hzL, ClassicalInvolution.Asc77.Lemma52Proof.le_centralizer_of_mem hA hbA hzA⟩
   have hPz := hPc z hzc hz2 hzb
   exact ⟨P ⊔ tauOf ⊤ T A, hTor G T A P hT hAT hA hPp hP2
     ((tauOf_le_centralizer hO2 hbA).trans hPn) ⟨z, hzA, hPz⟩,
@@ -70,7 +71,7 @@ theorem member_of_sigma (hComp : ComponentMember) {L : Subgroup G} (h : Setting 
     have h1 : v ∈ L ⊓ Subgroup.centralizer (L₀ : Set G) := ⟨hvL, hv⟩
     rw [hcent] at h1
     exact Subgroup.mem_bot.mp h1)
-  have hcomm : v * b = b * v := le_centralizer_of_isElemAbelian hA hbA hvA |>
+  have hcomm : v * b = b * v := ClassicalInvolution.Asc77.Lemma52Proof.le_centralizer_of_mem hA hbA hvA |>
     Subgroup.mem_centralizer_singleton_iff.mp
   have hvv : v * v = 1 := by rw [← sq]; exact hA.2 v hvA
   have hrel : (A ⊓ Subgroup.centralizer (L₀ : Set G)).relIndex A = 2 := by
@@ -91,6 +92,6 @@ theorem member_of_sigma (hComp : ComponentMember) {L : Subgroup G} (h : Setting 
   have := h.inner_solvable z hzL hz2
   have : Group.IsSolvable ↥L₀ :=
     Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hL₀z)
-  exact not_isSolvable_of_simple hnab this
+  exact q_not_solvable_of_simple hnab this
 
 end CFSG.Quasithin.Vol2.Ch11.SecU1

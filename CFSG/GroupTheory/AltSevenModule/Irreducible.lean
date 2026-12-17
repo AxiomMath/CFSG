@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.RelPair2A7C_Facts
 public import CFSG.Quasithin.Background.A1cModuleDefs
 public import CFSG.CGT.PushingUpLit.CGT6.EmbFourSevenRes
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Bal3Lemma2_1PlaneAlg
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -41,7 +42,7 @@ theorem isIrrSec_of_card_sixteen {U : Type} [CommGroup U] (hcard : Nat.card U = 
     intro x hx
     have h := hJ (π c) x hx
     simpa [ρ, Subgroup.smul_def, MulAut.smul_def] using h
-  have h3 := a7m_card_mod_three (ρ c) hf3 hfix J hJinv
+  have h3 := card_mod_three_of_fpf (ρ c) hf3 hfix J hJinv
   have hdvd : Nat.card J ∣ 16 := hcard ▸ Subgroup.card_subgroup_dvd_card J
   have hmem : Nat.card J ∈ Nat.divisors 16 := by simpa using hdvd
   have e16 : Nat.divisors 16 = {1, 2, 4, 8, 16} := by decide

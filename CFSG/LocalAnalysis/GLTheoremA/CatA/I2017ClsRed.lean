@@ -9,6 +9,9 @@ import CFSG.LocalAnalysis.GLTheoremA.CatA.S171Basic
 import CFSG.HardMathSupport.Solomon.Coordinator.YS08.GenNormality
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Up7A8Cent
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.LieCompHolds
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.LieComp.Exc.TriA2Minus
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -35,32 +38,6 @@ open CFSG.LocalAnalysis.GLTheoremA (I2017LieA8Shape I2017LieClassification)
     ∀ β : MulAut (TauCeti.CFSGIndex.lie d).Group, β ∉ innAutDerived _ → β ^ 3 = 1 →
       HasA8Comp β → I2017LieA8Shape d.1
 
-private theorem eq_one_of_central_diff {K : Type} [Group K] (hK : commutator K = ⊤)
-    (φ : MulAut K) (h : ∀ k : K, φ k * k⁻¹ ∈ Subgroup.center K) : φ = 1 := by
-  let lam : K →* Subgroup.center K :=
-    { toFun := fun k => ⟨φ k * k⁻¹, h k⟩
-      map_one' := by
-        apply Subtype.ext
-        simp
-      map_mul' := fun a b => by
-        apply Subtype.ext
-        have hb := Subgroup.mem_center_iff.1 (h b)
-        show φ (a * b) * (a * b)⁻¹ = (φ a * a⁻¹) * (φ b * b⁻¹)
-        calc φ (a * b) * (a * b)⁻¹ = φ a * ((φ b * b⁻¹) * a⁻¹) := by rw [map_mul]; group
-          _ = φ a * (a⁻¹ * (φ b * b⁻¹)) := by rw [← hb a⁻¹]
-          _ = (φ a * a⁻¹) * (φ b * b⁻¹) := by group }
-  have hker : commutator K ≤ lam.ker := Group.Abelianization.commutator_le_ker lam
-  rw [hK] at hker
-  ext k
-  have h1 : lam k = 1 := hker (Subgroup.mem_top k)
-  have h2 : φ k * k⁻¹ = 1 := congrArg Subtype.val h1
-  show φ k = k
-  exact mul_inv_eq_one.1 h2
-
-private theorem characteristic_prime (d : TauCeti.LieTypeIndex) : d.characteristic.Prime := by
-  cases d <;> simp <;>
-    first | exact ‹TauCeti.PrimePower›.prime_p | exact Nat.prime_two | exact Nat.prime_three
-
 private theorem nonempty_quotCenter_alt8 {X : Type} [Group X]
     (f : X ≃* ↥(alternatingGroup (Fin 8))) :
     Nonempty (X ⧸ Subgroup.center X ≃* ↥(alternatingGroup (Fin 8))) := by
@@ -78,11 +55,6 @@ private theorem nonempty_quotCenter_alt8 {X : Type} [Group X]
     rw [Subgroup.mem_bot]
     exact f.injective (by rw [hfx, map_one])
   exact ⟨((QuotientGroup.quotientMulEquivOfEq hX).trans QuotientGroup.quotientBot).trans f⟩
-
-private theorem card_alt (n : ℕ) (hn : 2 ≤ n) :
-    Nat.card ↥(alternatingGroup (Fin n)) = n.factorial / 2 := by
-  have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.2 hn
-  rw [nat_card_alternatingGroup, Nat.card_fin]
 
 section Cert
 
@@ -125,7 +97,7 @@ theorem i2017LieClassification_of (hI : InnA8) (hO : OutA8) : I2017LieClassifica
   have hβ1 : β ≠ 1 := by
     intro hb
     apply hα1
-    refine eq_one_of_central_diff hQ.1 α fun k => (hψker _).1 ?_
+    refine mulAut_eq_one_of_central_diff hQ.1 α fun k => (hψker _).1 ?_
     rw [map_mul, map_inv, hαβ, hb, MulAut.one_apply, mul_inv_cancel]
   set J' : Subgroup T := J.map ψ with hJ'def
   have hJ' : GLAPComponent 3 (fixSubgroup β) J' :=
@@ -143,9 +115,9 @@ theorem i2017LieClassification_of (hI : InnA8) (hO : OutA8) : I2017LieClassifica
   have hchar : idx.1.characteristic = 2 := by
     have hLC := (CFSG.LocalAnalysis.GLTheoremA.lieComp_holds T hsimp hna idx ⟨MulEquiv.refl _⟩ β hβ3
       J' (hfix ▸ hJ')).1.chev
-    rw [CFSG.HardMathSupport.Solomon.Coordinator.YS08.lieIndexChar_eq_characteristic] at hLC
+    rw [HardMathSupport.Solomon.Coordinator.YS08.LieQ.lieIndexChar_eq_characteristic] at hLC
     by_contra h2
-    exact CFSG.LocalAnalysis.GLTheoremA.up7a8_not_chev_alt8_odd (characteristic_prime idx.1) h2 eS hLC
+    exact CFSG.LocalAnalysis.GLTheoremA.up7a8_not_chev_alt8_odd (TauCeti.LieTypeIndex.characteristic_prime idx.1) h2 eS hLC
   have hpil := CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.lieSemisimpleCent T hsimp hna
     idx ⟨MulEquiv.refl _⟩ 3 Nat.prime_three (by norm_num) (by rw [hchar]; norm_num) β hβ3 hβ1
   have hJle : J' ≤ GLALayer (fixSubgroup β) := hpil J' hJ'.1 (glaPComponent_perfect hJ')
@@ -170,11 +142,11 @@ theorem i2017LieClassification_of (hI : InnA8) (hO : OutA8) : I2017LieClassifica
       rcases hrel with ⟨rfl, -⟩ | ⟨rfl, -⟩ | ⟨-, h2⟩
       · have hcard : Nat.card ↥(alternatingGroup (Fin 8)) = Nat.card ↥(alternatingGroup (Fin 5)) :=
           Nat.card_congr g8.toEquiv
-        rw [card_alt 8 (by norm_num), card_alt 5 (by norm_num)] at hcard
+        rw [Quasithin.Vol2.Ch10.SecA.card_alt 8 (by norm_num), Quasithin.Vol2.Ch10.SecA.card_alt 5 (by norm_num)] at hcard
         exact absurd hcard (by norm_num [Nat.factorial])
       · have hcard : Nat.card ↥(alternatingGroup (Fin 8)) = Nat.card ↥(alternatingGroup (Fin 6)) :=
           Nat.card_congr g8.toEquiv
-        rw [card_alt 8 (by norm_num), card_alt 6 (by norm_num)] at hcard
+        rw [Quasithin.Vol2.Ch10.SecA.card_alt 8 (by norm_num), Quasithin.Vol2.Ch10.SecA.card_alt 6 (by norm_num)] at hcard
         exact absurd hcard (by norm_num [Nat.factorial])
       · exact h2
     all_goals exact (hrel : False).elim

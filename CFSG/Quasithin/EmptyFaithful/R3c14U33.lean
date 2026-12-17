@@ -31,9 +31,7 @@ public import CFSG.Quasithin.Background.B1More13Defs
 public import CFSG.Quasithin.Background.B1MoreEleven
 public import CFSG.Quasithin.Background.B5CompA
 public import CFSG.Quasithin.Background.B5CompB
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Dihedral
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3OffenderB
 public import CFSG.Quasithin.Background.E3Uniq
@@ -55,8 +53,8 @@ public import CFSG.Sporadic.Schreier.J4SSylow
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
 public import CFSG.Timmesfeld.Moufang.Three
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Special.TwoCore
+import CFSG.Shared.Certificates.Kernel.Misc.Coset.C8081
 
 public section
 
@@ -83,15 +81,6 @@ theorem tel_central_comm_y : ∀ i : ℕ, i < 32 →
     compL (u33TelTab.getD i []) (u33GenTab.getD 4 []) =
       compL (u33GenTab.getD 4 []) (u33TelTab.getD i []) := by
   decide +kernel
-
-theorem permL_gen (k : ℕ) (hk : k < 5) :
-    permL (u33PresHom (u33GenPG k)) = u33GenTab.getD k [] := by
-  rw [u33PresHom_genPG, u33_genTab_eq k hk]
-
-theorem permL_comm_of_comm {g h : U33G} (hc : g * h = h * g) :
-    compL (permL (u33PresHom g)) (permL (u33PresHom h)) =
-      compL (permL (u33PresHom h)) (permL (u33PresHom g)) := by
-  rw [compL_permL, compL_permL, ← map_mul, ← map_mul, hc]
 
 theorem comm_of_permL_comm
     {g h : U33G}
@@ -168,7 +157,7 @@ theorem not_elData
     {V H : Subgroup U33G} {ζ : MulAut U33G}
     (h : ElData u33Data.T V H ζ) : False := by
   classical
-  have : Finite U33G := u33Pres_finite_card_le.1
+  have : Finite U33G := CertificateChecks.KernelMiscCoset.C8081.card_le.1
   have hfixK : ∀ k ∈ u33Data.T ⊔ H, ζ k = k := by
     have hle : u33Data.T ⊔ H ≤ MonoidHom.eqLocus ζ.toMonoidHom (MonoidHom.id U33G) :=
       sup_le (fun t ht => h.fixT t ht) (fun k hk => h.fixH k hk)
@@ -236,7 +225,7 @@ section Main
 theorem not_elConfig_u33G :
     ¬ ElConfig U33G := by
   intro hc
-  have : Finite U33G := u33Pres_finite_card_le.1
+  have : Finite U33G := CertificateChecks.KernelMiscCoset.C8081.card_le.1
   have hsyl : IsSylowTwoOf u33Data.T ⊤ := K1.isSylowTwoOf_top_iff.mpr u33_syl
   obtain ⟨V, H, ζ, hd⟩ := ElConfig.of_sylow hsyl hc
   exact not_elData hd

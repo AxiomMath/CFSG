@@ -6,6 +6,10 @@ public import Mathlib.GroupTheory.Solvable
 public import Mathlib.LinearAlgebra.Eigenspace.Pi
 public import Mathlib.LinearAlgebra.Eigenspace.Semisimple
 public import CFSG.FeitThompson.Representations.CyclicPermutedSummandsFixedSpace
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.RepresentationTheory.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -19,29 +23,11 @@ open Module
 variable {k G V : Type*} [Field k] [Group G] [AddCommGroup V] [Module k V]
 variable {K R : Subgroup G}
 
-theorem normalizer_le_normalizer_commutator_self (D : Subgroup G) :
-    Subgroup.normalizer (D : Set G) ≤ Subgroup.normalizer ((⁅D, D⁆ : Subgroup G) : Set G) := by
-  intro g hg
-  have h := (Subgroup.mem_normalizer_iff_map_conj_eq).1 hg
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, Subgroup.map_commutator, h]
-
-theorem commutator_self_eq_map_commutator (D : Subgroup G) :
-    (⁅D, D⁆ : Subgroup G) = (_root_.commutator ↥D).map D.subtype := by
-  rw [_root_.commutator, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
-    Subgroup.range_subtype]
-
-theorem isSolvable_commutator_self {D : Subgroup G} (hsol : Group.IsSolvable ↥D) :
-    Group.IsSolvable ↥(⁅D, D⁆ : Subgroup G) :=
-  have : Group.IsSolvable ↥((⁅D, D⁆).subgroupOf D) := inferInstance
-  Group.isSolvable_of_surjective
-    (f := (Subgroup.subgroupOfEquivOfLe (Subgroup.commutator_le_self D)).toMonoidHom)
-    (Subgroup.subgroupOfEquivOfLe (Subgroup.commutator_le_self D)).surjective
-
 theorem commutator_self_lt_of_isSolvable {D : Subgroup G} (hsol : Group.IsSolvable ↥D)
     (hne : D ≠ ⊥) : ⁅D, D⁆ < D := by
   have : Nontrivial ↥D := (Subgroup.nontrivial_iff_ne_bot D).2 hne
   have h1 : _root_.commutator ↥D < ⊤ := Group.IsSolvable.commutator_lt_top_of_nontrivial ↥D
-  rw [commutator_self_eq_map_commutator D]
+  rw [commutator_eq_map D]
   calc (_root_.commutator ↥D).map D.subtype < (⊤ : Subgroup ↥D).map D.subtype :=
         (Subgroup.map_lt_map_iff_of_injective D.subtype_injective).2 h1
     _ = D := by rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
@@ -138,12 +124,6 @@ private theorem ne_zero_of_weightSpace_ne_bot (h : weightSpace ρ N χ ≠ ⊥) 
   have := map_mul_of_weightSpace_ne_bot h y y⁻¹
   rw [mul_inv_cancel, map_one_of_weightSpace_ne_bot h, h0, zero_mul] at this
   exact one_ne_zero this
-
-private theorem injective_rho (ρ : Representation k G V) (g : G) : Function.Injective (ρ g) := by
-  intro a b hab
-  have h := congrArg (ρ g⁻¹) hab
-  rwa [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
-    one_apply_eq_self, one_apply_eq_self] at h
 
 private def conjChar (N : Subgroup G) (v : ↥(Subgroup.normalizer (N : Set G)))
     (χ : ↥N → k) : ↥N → k :=
@@ -629,7 +609,7 @@ private theorem weight_eq_one [Finite G] [IsAlgClosed k] [FiniteDimensional k V]
   have hbD : (b : G) ∈ D := hND b.2
   have hbc : (⟨(b : G), hbD⟩ : ↥D) ∈ _root_.commutator ↥D := by
     have h1 : (b : G) ∈ (⁅D, D⁆ : Subgroup G) := hNc b.2
-    rw [commutator_self_eq_map_commutator D] at h1
+    rw [commutator_eq_map D] at h1
     obtain ⟨x, hx, hxv⟩ := h1
     have hxe : x = (⟨(b : G), hbD⟩ : ↥D) := Subtype.ext hxv
     rwa [hxe] at hx
@@ -700,9 +680,9 @@ private theorem eq_one_of_mem_commutator_of_card_le [Finite G] [IsAlgClosed k] [
       have hcardlt : Nat.card ↥(⁅D, D⁆ : Subgroup G) < Nat.card ↥D :=
         Set.card_strictMono (SetLike.coe_ssubset_coe.2 hlt)
       have hRN : R ≤ Subgroup.normalizer ((⁅D, D⁆ : Subgroup G) : Set G) :=
-        hRD.trans (normalizer_le_normalizer_commutator_self D)
+        hRD.trans (normalizer_commutator_le_normalizer D)
       have hDN : D ≤ Subgroup.normalizer ((⁅D, D⁆ : Subgroup G) : Set G) :=
-        Subgroup.le_normalizer.trans (normalizer_le_normalizer_commutator_self D)
+        Subgroup.le_normalizer.trans (normalizer_commutator_le_normalizer D)
       have hCN : ∀ x ∈ R, x ≠ 1 →
           (⁅D, D⁆ : Subgroup G) ⊓ Subgroup.centralizer {x} = ⊥ := fun x hx hx1 =>
         le_antisymm ((inf_le_inf_right _ hND).trans (hCD x hx hx1).le) bot_le

@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.Sylow
 public import CFSG.ClassicalInvolution.Q3.Q3T6AutConj
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -14,10 +15,6 @@ section Inn
 
 theorem Aut.sl2Three_natCard : Nat.card SL(2, ZMod 3) = 24 := by
   rw [Nat.card_eq_fintype_card]
-  decide +kernel
-
-private theorem center_aux : ∀ g : SL(2, ZMod 3), (∀ h : SL(2, ZMod 3), g * h = h * g) →
-    g = 1 ∨ g = -1 := by
   decide +kernel
 
 private theorem neg_one_central_aux : ∀ h : SL(2, ZMod 3), (-1 : SL(2, ZMod 3)) * h = h * (-1) := by
@@ -188,18 +185,11 @@ private theorem commute_quat_aux : ∀ g : Matrix (Fin 2) (Fin 2) (ZMod 3),
       (autQuatR : Matrix (Fin 2) (Fin 2) (ZMod 3)) * g → g = 1 ∨ g = -1 := by
   decide +kernel
 
-private theorem exponent_aux : ∀ x : SL(2, ZMod 3), x ^ 8 = 1 → x ^ 4 = 1 := by
-  decide +kernel
-
-private theorem q8_card_aux :
-    (Finset.univ.filter fun x : SL(2, ZMod 3) => x ^ 4 = 1).card = 8 := by
-  decide +kernel
-
-private theorem factorization_two_card :
+public theorem factorization_two_card :
     (Nat.card SL(2, ZMod 3)).factorization 2 = 3 := by
   rw [Aut.sl2Three_natCard]
   have h : (24 : ℕ) = 2 ^ 3 * 3 := by norm_num
-  rw [h, Nat.factorization_mul (by positivity) (by positivity), Finsupp.add_apply,
+  rw [h, Nat.factorization_mul (by positivity) (by positivity), add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 

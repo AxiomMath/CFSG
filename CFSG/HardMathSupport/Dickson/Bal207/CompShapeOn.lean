@@ -4,6 +4,9 @@ public import CFSG.HardMathSupport.Dickson.Bal207.CompShapeW
 import all CFSG.HardMathSupport.Dickson.Bal207.CompShapeW
 import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Export
 public import CFSG.HardMathSupport.Dickson.I271.Support.AmbBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_3
 
 public section
 
@@ -54,10 +57,10 @@ theorem CompShapeOn.of_congr {p : ℕ} {T : ∀ (Q : Type) [Group Q], Prop} (hT 
     exact hT _ _ (centerQuotientCongr g).symm (h.type _ (hmapc hL))
   · have h1 := h.norm (MulAut.congr e ω) hωH (hcomm hω) (by rw [← map_pow, hωp, map_one]) _
       (hmapc hL)
-    rw [map_map_congr] at h1
+    rw [t1428_map_congr] at h1
     exact Subgroup.map_injective e.injective h1
   · have hne' : (L.map (e : S →* G)).map (MulAut.congr e ω).toMonoidHom ≠ L.map (e : S →* G) := by
-      rw [map_map_congr]
+      rw [t1428_map_congr]
       exact fun h1 => hne (Subgroup.map_injective e.injective h1)
     have hZ := h.moved _ (hcomm hω) _ (hmapc hL) hne'
     let g : ↥L ≃* ↥(L.map (e : S →* G)) := L.equivMapOfInjective (e : S →* G) e.injective
@@ -77,7 +80,7 @@ theorem actHom_ne_one {K : Subgroup X} (hK : CFSG.Open.IsQuasisimple ↥K) {a : 
   intro h1
   apply haK
   have hα1 : K.normalizerMonoidHom ⟨a, ha⟩ = 1 := by
-    refine mulAut_eq_one_of_forall_mem_center hK.1 _ fun k => ?_
+    refine AGLEmbedding.KFactProofs.CoverThree.SL3FourGen.eq_one_of_central_deviation hK.1 _ fun k => ?_
     have h2 : (QuotientGroup.mk (K.normalizerMonoidHom ⟨a, ha⟩ k) : ↥K ⧸ Subgroup.center ↥K) =
         QuotientGroup.mk k := by
       rw [← actHom_mk, h1, MulAut.one_apply]
@@ -197,7 +200,7 @@ theorem compShapeOn_lift {T : ∀ (Q : Type) [Group Q], Prop} (hT : IsoInvariant
     have h5 : J₁.map γ₀.toMonoidHom = J₁ := by
       refine Subgroup.eq_of_le_of_card_ge h4 ?_
       exact (Subgroup.card_map_of_injective (f := γ₀.toMonoidHom) γ₀.injective).ge
-    apply mem_normalizer_of_map_conj_eq
+    apply mem_normalizer_of_map_conj_eq'
     have hcomp : (MulAut.conj g).toMonoidHom.comp K.subtype = K.subtype.comp γ₀.toMonoidHom := by
       ext k
       rfl
@@ -214,7 +217,7 @@ theorem compShapeOn_lift {T : ∀ (Q : Type) [Group Q], Prop} (hT : IsoInvariant
     simp only [MulAut.mul_apply] at h1
     rw [MulAut.mul_apply, MulAut.mul_apply, ← hbar, ← hbar, ← hbar, ← hbar]
     exact h1
-  refine ⟨⟨hJ.1, hJ.2.1, CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv e₂
+  refine ⟨⟨hJ.1, hJ.2.1, RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e₂
     hQ1'⟩, ?_, fun g hg hga hgp hgH => ?_, fun g hg hga hgJ => ?_⟩
   ·
     obtain ⟨e₃⟩ := LieComp.nonempty_centralQuotient_mulEquiv hQ1'.1 (π.subgroupMap J₁)
@@ -224,7 +227,7 @@ theorem compShapeOn_lift {T : ∀ (Q : Type) [Group Q], Prop} (hT : IsoInvariant
     exact hnorm_of g hg (hS.norm _ hgH (hcommβ g hg hga) (hapow _ (hpow1 g hg hgp)) _ hJc)
   ·
     have hZ := hS.moved _ (hcommβ g hg hga) _ hJc fun h1 => hgJ (hnorm_of g hg h1)
-    refine ⟨?_, dvd_card_of_glaPComponent hp hJ⟩
+    refine ⟨?_, Timmesfeld.ComponentBalance.i116pI_pcomp_card_dvd hp hJ⟩
     have hZJ : ∀ z ∈ Subgroup.center ↥J₁, ((z : ↥K) : ↥K) ∈ Subgroup.center ↥K := by
       intro z hz
       have hz' : π.subgroupMap J₁ z ∈ Subgroup.center ↥(J₁.map π) := by
@@ -280,7 +283,7 @@ theorem bal207PlusFamClauses_of_compShapeOn_b2 [Finite X]
     have hβ : actHom K ⟨a, ctx.norm haB⟩ ∈ autImage B K :=
       mem_autImage.2 ⟨a, ctx.norm haB, haB, rfl⟩
     have hβ1 : actHom K ⟨a, ctx.norm haB⟩ ≠ 1 :=
-      actHom_ne_one ctx.comp.2.2 (ctx.norm haB) (not_mem_centralizer_of_inf_eq_bot ctx.disj haA ha1)
+      actHom_ne_one ctx.comp.2.2 (ctx.norm haB) (not_mem_centralizer_of_faithful ctx.disj haA ha1)
     exact compShapeOn_lift hT ctx.prime (ctx.norm haB) (hS _ hβ hβ1) hJ
   have hcommB : ∀ a ∈ A, ∀ b ∈ B, ⁅b, a⁆ ∈ Subgroup.centralizer (K : Set X) := by
     intro a haA b hb

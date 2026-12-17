@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3Sylow
 public import CFSG.LocalAnalysis.SignalizerFunctor.RelativeWeakClosure
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
 
 public section
 
@@ -208,9 +210,9 @@ theorem lemma_4_5_two [Finite X] {G T S Q H : Subgroup X} {g : X} (h : Hyp45 G T
       (h43K.le_normalizer_of_le h.isPGroup_S.to_inf_right (le_inf h43K.le_H hKS) inf_le_left))
   have hL : rightConjugate ((G ⊔ T) ⊓ Subgroup.normalizer (T : Set X)) g =
       (G ⊔ T) ⊓ Subgroup.normalizer (K : Set X) := by
-    rw [rightConjugate_inf, rightConjugate_normalizer,
+    rw [rightConjugate_inf, AS81.rightConjugate_normalizer,
       rightConjugate_eq_of_mem (Subgroup.mem_sup_left h.mem)]
-  have hsyl := isSylowOf_rightConjugate h.sylowFrame.sylow_normalizer g
+  have hsyl := RankTwoSporadic.J2End.isSylowOf_conj h.sylowFrame.sylow_normalizer g
   rw [hL] at hsyl
   have hcard : Nat.card (S ⊓ Subgroup.normalizer (K : Set X) : Subgroup X) ≤
       Nat.card (H ⊓ S : Subgroup X) := by
@@ -247,7 +249,7 @@ theorem normalizer_W_le [Finite X] (h : Hyp45 G T S Q H g) :
   rw [h.inf_eq_centralizer_W]
   intro x hx
   exact Subgroup.inf_normalizer_le_normalizer_inf
-    ⟨Subgroup.le_normalizer hx.1, normalizer_le_normalizer_centralizer _ hx.2⟩
+    ⟨Subgroup.le_normalizer hx.1, normalizer_le_normalizer_CE _ hx.2⟩
 
 theorem commutator_map [Finite X] (h : Hyp45 G T S Q H g) {x : X} (hxS : x ∈ S)
     (hxN : x ∈ Subgroup.normalizer ((H ⊓ S : Subgroup X) : Set X)) (hxH : x ∉ H)
@@ -637,5 +639,26 @@ theorem lemma_4_5_five_weakClosure [Finite X] {G T S Q H : Subgroup X} {g : X}
       refine rightConjugate_le_relativeWeakClosure h.mem ?_ hbΩ
       rw [rightConjugate_omegaOne]
       exact (omegaOne_le _).trans (h.conj_le.trans inf_le_right)
+
+end CFSG.ComponentClassification.AschbacherTheorem3
+
+end
+
+namespace CFSG.ComponentClassification.AschbacherTheorem3
+open CFSG.ComponentClassification.AschbacherTightEmbedding
+open CFSG.ABGLocalTools
+open CFSG.Open
+variable {X : Type} [Group X] [Finite X]
+
+public theorem pRank_le_of_isSylowOf {T Q : Subgroup X} (h : IsSylowOf 2 T Q) :
+    pRank 2 Q ≤ pRank 2 T := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  obtain ⟨E, hEQ, hE, hcard⟩ := CFSG.SectionRank.exists_pRank one_lt_two Q
+  have hE2 : IsPGroup 2 E := fun x => ⟨1, Subtype.ext (by
+    rw [Subgroup.coe_pow, pow_one, Subgroup.coe_one]; exact hE.2 _ x.2)⟩
+  obtain ⟨c, -, hle⟩ := exists_rightConjugate_le_of_isSylowOf h hE2 hEQ
+  refine CFSG.SectionRank.le_pRank one_lt_two hle
+    (CFSG.SectionRank.isElemAbelian_map hE (MulAut.conj c⁻¹).toMonoidHom) ?_
+  rw [rightConjugate_card, hcard]
 
 end CFSG.ComponentClassification.AschbacherTheorem3

@@ -3,6 +3,10 @@ module
 import CFSG.GroupTheory.Fitting.SelfCentralizingComponent
 public import CFSG.GroupTheory.LocalCores.Layer.CentralExtension
 public import CFSG.GroupTheory.LocalCores.PrimeSetCore
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -12,24 +16,6 @@ open Subgroup CFSG.LocalCores
 
 variable {S : Type*} [Group S]
 
-theorem mulAut_mul_conj_mul_inv (β : MulAut S) (s : S) :
-    β * MulAut.conj s * β⁻¹ = MulAut.conj (β s) := by
-  ext x
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, MulAut.apply_inv_self]
-
-theorem mulAut_conj_injective (hZ : center S = ⊥) :
-    Function.Injective (MulAut.conj : S →* MulAut S) := by
-  refine (MonoidHom.ker_eq_bot_iff _).mp (eq_bot_iff.mpr fun s hs => ?_)
-  have hsZ : s ∈ center S := mem_center_iff.mpr fun x => by
-    have h := congrArg (fun f : MulAut S => f x) (MonoidHom.mem_ker.mp hs)
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h
-    calc x * s = s * x * s⁻¹ * s := by rw [h]
-      _ = s * x := by group
-  rwa [hZ] at hsZ
-
-theorem mulAut_conj_range_normal : (MulAut.conj : S →* MulAut S).range.Normal :=
-  ⟨fun _ ⟨s, hs⟩ β => ⟨β s, by rw [← hs, mulAut_mul_conj_mul_inv]⟩⟩
-
 theorem almost_simple_inner_generalized_fitting [Finite S] [IsSimpleGroup S]
     (hS : ∃ a b : S, a * b ≠ b * a) (B : Subgroup (MulAut S))
     (hB : (MulAut.conj : S →* MulAut S).range ≤ B) :
@@ -38,7 +24,7 @@ theorem almost_simple_inner_generalized_fitting [Finite S] [IsSimpleGroup S]
       generalizedFitting B = (MulAut.conj : S →* MulAut S).range.subgroupOf B ∧
       Nonempty ((MulAut.conj : S →* MulAut S).range.subgroupOf B ≃* S) := by
   obtain ⟨hQ, hZ⟩ := isQuasisimple_of_isSimpleGroup hS
-  have hinj := mulAut_conj_injective hZ
+  have hinj := conj_injective_of_center_bot hZ
   have : Finite (MulAut S) :=
     Finite.of_injective (fun f : MulAut S => (f : S → S)) fun f g h => MulEquiv.ext (congrFun h)
   set I := (MulAut.conj : S →* MulAut S).range.subgroupOf B with hI
@@ -50,7 +36,7 @@ theorem almost_simple_inner_generalized_fitting [Finite S] [IsSimpleGroup S]
     have h1 : (β : MulAut S) * MulAut.conj s * (β : MulAut S)⁻¹ = MulAut.conj s := by
       change MulAut.conj s * (β : MulAut S) = (β : MulAut S) * MulAut.conj s at hcomm
       rw [← hcomm, mul_inv_cancel_right]
-    rw [mulAut_mul_conj_mul_inv] at h1
+    rw [Fischer.mul_conj_mul_inv] at h1
     exact hinj h1
   have hIn : I.Normal := mulAut_conj_range_normal.subgroupOf B
   have hIc : IsComponent I := ⟨isQuasisimple_of_mulEquiv e.symm hQ, hIn.isSubnormal⟩
@@ -59,3 +45,18 @@ theorem almost_simple_inner_generalized_fitting [Finite S] [IsSimpleGroup S]
     generalizedFitting_eq_of_isComponent_of_centralizer_eq_bot I hIc hcent, ⟨e⟩⟩
 
 end CFSG.ComponentClassification.SmallLocal
+
+end
+
+namespace CFSG.ComponentClassification.FooteLit
+
+public theorem pRank_le_one_of_card_le_two {Y : Type*} [Group Y] [Finite Y] (h : Nat.card Y ≤ 2) :
+    CFSG.pRank 2 Y ≤ 1 := by
+  apply csSup_le'
+  rintro r ⟨E, -, hcard⟩
+  have h1 : 2 ^ r ≤ 2 ^ 1 := by
+    rw [← hcard, pow_one]
+    exact (Subgroup.card_le_card_group E).trans h
+  exact (Nat.pow_le_pow_iff_right (by norm_num)).1 h1
+
+end CFSG.ComponentClassification.FooteLit

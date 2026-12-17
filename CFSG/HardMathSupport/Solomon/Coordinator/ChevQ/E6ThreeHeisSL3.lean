@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeHeisOuter
 public import CFSG.LieType.SeitzGeneration.Basic
 public import Mathlib.Algebra.Order.Ring.Star
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -291,7 +292,7 @@ theorem mul_pow_three_gl {x y : GL (Fin 3) K} {c : K} (hc : c ^ 3 = 1)
     exact h
   have hw3 : (Matrix.GeneralLinearGroup.scalar (Fin 3) (Units.mk0 c hc0)) ^ 3 = 1 := by
     rw [← map_pow, hcu, map_one]
-  have h3 := mul_pow_prime_eq Nat.prime_three (by norm_num) (fun g => commute_scalarGL _ g) hGL hw3
+  have h3 := mul_pow_prime_eq Nat.prime_three (by norm_num) (fun g => scalar_commute_n _ g) hGL hw3
   have h4 := congrArg (fun g : GL (Fin 3) K => (g : Matrix (Fin 3) (Fin 3) K)) h3
   simpa [Units.val_mul, Units.val_pow_eq_pow_val] using h4
 

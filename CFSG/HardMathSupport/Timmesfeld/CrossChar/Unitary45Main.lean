@@ -16,10 +16,6 @@ open Polynomial Module Matrix CFSG.Open CFSG.HardMathSupport.Solomon.LocalBalanc
   CFSG.HardMathSupport.Timmesfeld.Balance CFSG.HardMathSupport.Timmesfeld.Proving
   CFSG.RankThree.PartOne.KCUnitaryOne
 
-private theorem isElemAbelian_comap' {M N : Type*} [Group M] [Group N] (φ : M →* N)
-    (hφ : Function.Injective φ) {p : ℕ} {E : Subgroup N} (hE : IsElemAbelian p E) :
-    IsElemAbelian p (E.comap φ) := CFSG.Open.IsElemAbelian.comap hE hφ
-
 section Delta
 
 variable {M : Type*} [Group M] {p : ℕ}
@@ -71,7 +67,7 @@ theorem pow_three_eq_one_of_eigen (b : Module.Basis (Fin n) K (Fin n → K)) (A 
     (hA : ∀ l, ∃ a : K, a ^ 3 = 1 ∧ ((A : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) *ᵥ b l =
       a • b l) : A ^ 3 = 1 := by
   apply Units.ext
-  apply Matrix.toLin'.injective
+  apply Matrix.mulVecLin_injective
   apply b.ext
   intro k
   obtain ⟨a, ha3, hk⟩ := hA k
@@ -84,7 +80,7 @@ theorem pow_three_eq_one_of_eigen (b : Module.Basis (Fin n) K (Fin n → K)) (A 
     congr 1
     ring
   have e2 := key _ hk
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply, Units.val_pow_eq_pow_val, pow_three',
+  rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Units.val_pow_eq_pow_val, pow_three',
     ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, e2, ha3, one_smul]
   simp
 
@@ -109,10 +105,10 @@ theorem torusSU_comm {Dh : Subgroup (gramSU h (idGram K n))} (E : EigData h n Dh
     (((x : gramSU h (idGram K n)) : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) =
     (((x : gramSU h (idGram K n)) : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) *
       torusMat h (E.b i) (E.b j) c
-  apply Matrix.toLin'.injective
+  apply Matrix.mulVecLin_injective
   apply E.b.ext
   intro k
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
+  rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
     E.hc, torusMat_mulVec_basis h E.hb hij, Matrix.mulVec_smul, Matrix.mulVec_smul,
     torusMat_mulVec_basis h E.hb hij, E.hc, smul_smul, smul_smul, mul_comm]
 
@@ -256,10 +252,10 @@ theorem localDeltaIn_eq_bot_three_two_small (h : UnitaryFieldData ℓ f K) (hq :
     apply Subtype.ext
     apply Subtype.ext
     apply Units.ext
-    apply Matrix.toLin'.injective
+    apply Matrix.mulVecLin_injective
     apply b.ext
     intro k
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, hX k x, hx k]
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, hX k x, hx k]
     simp
   have hdet : ∀ x : ↥Dh, ∏ k, c k x = 1 := by
     intro x
@@ -269,15 +265,15 @@ theorem localDeltaIn_eq_bot_three_two_small (h : UnitaryFieldData ℓ f K) (hq :
         (((x : gramSU h (idGram K n)) : GL (Fin n) K) : Matrix (Fin n) (Fin n) K)) =
           Matrix.diagonal (fun k => (c k x : K)) := by
       ext i j
-      rw [LinearMap.toMatrix_apply, Matrix.toLin'_apply, hX j x, map_smul, Module.Basis.repr_self,
-        Finsupp.smul_apply, Finsupp.single_apply, Matrix.diagonal_apply]
+      rw [LinearMap.toMatrix_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, hX j x, map_smul, Module.Basis.repr_self,
+        _root_.smul_apply, Finsupp.single_apply, Matrix.diagonal_apply]
       by_cases hij : i = j
       · subst hij
         simp
-      · simp [hij, Ne.symm hij]
+      · simp [hij]
     have h3 := LinearMap.det_toMatrix b (Matrix.toLin'
         (((x : gramSU h (idGram K n)) : GL (Fin n) K) : Matrix (Fin n) (Fin n) K))
-    rw [h2, Matrix.det_diagonal, LinearMap.det_toLin', h1] at h3
+    rw [h2, Matrix.det_diagonal, Matrix.toLin'_apply', Matrix.det_mulVecLin, h1] at h3
     apply Units.ext
     rw [Units.coe_prod, h3, Units.val_one]
   have hcls : ∀ i j l : Fin n, i ≠ j → i ≠ l → j ≠ l → ¬ (c i = c j ∧ c i = c l) :=

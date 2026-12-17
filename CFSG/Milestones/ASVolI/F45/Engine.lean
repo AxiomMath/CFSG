@@ -42,14 +42,6 @@ theorem burnsideF45_toE_bijective (hgen : M₁ ⊔ M₂ = ⊤) :
   exact ⟨⟨⟨e, by rw [hgen]; exact Subgroup.mem_top e⟩, by
     rw [(incl M₁ M₂).gen]; exact Subgroup.mem_top _⟩, rfl⟩
 
-theorem burnsideF45_mem_stv_lv_iff {α : RankTwoAmalgam.{0}} {Y : Type} [Group Y]
-    (c : α.Completion Y) (g : c.G0) : g ∈ stv c c.lv ↔ g ∈ (f2 (c := c)).range := by
-  constructor
-  · intro hg
-    exact stv_lv_le_range_f2 c hg
-  · rintro ⟨a, rfl⟩
-    exact MulAction.mem_stabilizer_iff.mpr (f2_smul_lv a)
-
 theorem burnsideF45_mem_stv_xv_iff (x : (incl M₁ M₂).G0) :
     x ∈ stv (incl M₁ M₂) (incl M₁ M₂).xv ↔ toE (incl M₁ M₂) x ∈ M₁ := by
   rw [stv_xv_eq_range]
@@ -153,24 +145,6 @@ theorem burnsideF45_Ql_eq_Qbar (hyp : HypF_4_4 κ p f Gp M₁ M₂) (hp : p.Prim
     rw [burnsideF45_mem_stv_lv_iff] at hx'
     obtain ⟨a, rfl⟩ := hx'
     exact ⟨a, Subgroup.mem_subgroupOf.mpr hx, rfl⟩
-
-theorem burnsideF45_Qvert_eq_of_equivariant {α : RankTwoAmalgam.{0}} {Y : Type} [Group Y]
-    (c : α.Completion Y) (Q : c.Γ → Subgroup c.G0)
-    (hQ : ∀ (g : c.G0) (v : c.Γ), Q (g • v) = conjSub g (Q v)) (u : c.Γ) :
-    c.Qvert (Q c.xv) (Q c.lv) u = Q u := by
-  have hb : ∀ b : Bool, cond b (Q c.lv) (Q c.xv) = Q (c.baseVert b) := by
-    intro b
-    cases b <;> rfl
-  have hterm : ∀ g : c.G0, g • c.baseVert (CosetGeom.vtype u) = u →
-      conjSub g (cond (CosetGeom.vtype u) (Q c.lv) (Q c.xv)) = Q u := by
-    intro g hg
-    rw [hb, ← hQ, hg]
-  obtain ⟨g0, hg0⟩ := exists_smul_eq_baseVert c u
-  unfold Completion.Qvert
-  exact le_antisymm (iSup₂_le fun g hg => (hterm g hg).le)
-    ((hterm g0 hg0).ge.trans (le_iSup₂ (f := fun (g : c.G0)
-      (_ : g • c.baseVert (CosetGeom.vtype u) = u) =>
-        conjSub g (cond (CosetGeom.vtype u) (Q c.lv) (Q c.xv))) g0 hg0))
 
 theorem burnsideF45_Qu_eq_Qbar (hyp : HypF_4_4 κ p f Gp M₁ M₂) (hp : p.Prime) (hm : 3 ≤ κ.m)
     (u : (burnsideF45_setting hyp hp hm).ι.Γ) :
@@ -444,5 +418,29 @@ theorem burnsideF45_facts45L_of_system (hyp : HypF_4_4 κ p f Gp M₁ M₂) (hp 
     (MB (!b))
 
 end System
+
+end CFSG.ASVolI
+
+end
+
+namespace CFSG.ASVolI
+open CFSG.Open
+open CFSG.Quasithin
+open CFSG.ASVolI.ChF
+open CFSG.Quasithin.RankTwoAmalgam
+open CFSG.Quasithin.RankTwoAmalgam.Completion
+open scoped Pointwise
+variable {E : Type} [Group E] {M₁ : Subgroup E} {M₂ : Subgroup E}
+
+public theorem burnsideF4nC_iota_Qu (hyp : HypF_4_4 .Tits 2 1 ⊤ M₁ M₂) (u : (incl M₁ M₂).Γ) :
+    Qu 2 ⊤ (incl M₁ M₂) u = pCoreOf 2 (stv (incl M₁ M₂) u) := by
+  have hp : Nat.Prime 2 := Nat.prime_two
+  have hm : 3 ≤ GLKind.Tits.m := burnsideF45_three_le_m _
+  have hN : (burnsideF45_setting hyp hp hm).N = ⊤ := by
+    show (⊤ : Subgroup E).comap (toE (incl M₁ M₂)) = ⊤
+    rw [Subgroup.comap_top]
+  refine (burnsideF45_Qu_eq_Qbar hyp hp hm u).trans ?_
+  show pCoreOf 2 ((burnsideF45_setting hyp hp hm).N ⊓ stv (incl M₁ M₂) u) = _
+  rw [hN, top_inf_eq]
 
 end CFSG.ASVolI

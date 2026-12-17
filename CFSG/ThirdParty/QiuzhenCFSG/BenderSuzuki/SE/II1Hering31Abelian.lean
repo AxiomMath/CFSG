@@ -3,6 +3,9 @@ module
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Higman.lemma_1
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Compat
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Wielandt.SubgroupRectangular
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 namespace CFSG
 end CFSG
@@ -597,7 +600,7 @@ public noncomputable def II1Hering31AbelianExtensionData.quotient
   letI : Qbar.Normal := hQbarNormal
   letI : Wbar.Characteristic := by
     simpa [Wbar] using
-      Wielandt.powMonoidHom_ker_characteristic (H := Qbar) 2
+      power_kernel_characteristic (H := Qbar) 2
   have hVbarNormal : Vbar.Normal := by
     simpa [Vbar] using
       (ConjAct.normal_of_characteristic_of_normal (H := Qbar) (K := Wbar))
@@ -888,7 +891,7 @@ public theorem
       rw [hV] at hcard
       norm_num at hcard
     have hcardLt : Nat.card (X ⧸ d.V) < Nat.card X :=
-      natCard_quotient_lt_natCard_of_ne_bot d.V hVneBot
+      normal_quotient_card_strict d.V hVneBot
     obtain ⟨y, hyInv, hyQ⟩ := ih hcardLt dbar
     obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective d.V y
     have hxQ : x ∉ d.Q := by
@@ -1630,31 +1633,6 @@ private theorem ii1Hering31_disjoint_zpowers_of_independent_top
         c ^ 2 ^ (m - 1) = c ^ (nc : ℕ) := by rw [hncTop]
         _ = q := hcEq
         _ = v := hqv
-
-private theorem ii1Hering31_card_sup_eq_mul_of_disjoint_of_commutative
-    {Q : Type*} [Group Q] [Finite Q] [IsMulCommutative Q]
-    (A B : Subgroup Q) (hdisj : Disjoint A B) :
-    Nat.card (A ⊔ B : Subgroup Q) = Nat.card A * Nat.card B := by
-  let toSup : A × B → ↑(A ⊔ B) := fun z =>
-    ⟨(z.1 : Q) * (z.2 : Q),
-      Subgroup.mul_mem_sup z.1.property z.2.property⟩
-  have hinj : Function.Injective toSup := by
-    intro x y hxy
-    apply Subgroup.mul_injective_of_disjoint hdisj
-    exact congrArg Subtype.val hxy
-  have hsurj : Function.Surjective toSup := by
-    intro z
-    have hz : (z : Q) ∈ (A : Set Q) * (B : Set Q) := by
-      rw [← Subgroup.coe_mul_of_right_le_normalizer_left A B]
-      · exact z.property
-      · rw [Subgroup.normalizer_eq_top]
-        exact le_top
-    rcases hz with ⟨a, ha, b, hb, hab⟩
-    exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), Subtype.ext hab⟩
-  calc
-    Nat.card (A ⊔ B : Subgroup Q) = Nat.card (A × B) :=
-      Nat.card_congr (Equiv.ofBijective toSup ⟨hinj, hsurj⟩).symm
-    _ = Nat.card A * Nat.card B := Nat.card_prod A B
 
 /-- The normalized elements and cyclic generator produced by Peterfalvi
 IV.3, steps 3--4. -/

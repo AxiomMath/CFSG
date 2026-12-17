@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Vol2.Ch11SecAFacts12c
 public import CFSG.Quasithin.Vol2.Ch11SecQ9aL34B
 public import CFSG.Timmesfeld.Orders.Classical
 import CFSG.Adapters.StatedClassicalSmallOrders
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Adapters.StatedClassicalOrders
 
 public section
 
@@ -12,9 +15,6 @@ namespace CFSG.Quasithin.Vol2.Ch11.SecA
 open CFSG.Open CFSG.Assembly.LowTwoRank
 
 namespace C11P9B
-
-theorem mul_sq_sub_one_mono {a b : ℕ} (h : a ≤ b) : a * (a ^ 2 - 1) ≤ b * (b ^ 2 - 1) :=
-  Nat.mul_le_mul h (Nat.sub_le_sub_right (Nat.pow_le_pow_left h 2) 1)
 
 theorem mul_sq_sub_one_ne {p a N : ℕ} (h1 : a * (a ^ 2 - 1) < N)
     (h2 : N < (a + 1) * ((a + 1) ^ 2 - 1)) : p * (p ^ 2 - 1) ≠ N := by
@@ -31,33 +31,10 @@ theorem ordSL3_mono {a b : ℕ} (h : a ≤ b) :
     (Nat.sub_le_sub_right (Nat.pow_le_pow_left h 2) 1)
     (Nat.sub_le_sub_right (Nat.pow_le_pow_left h 3) 1))
 
-theorem ordSp4_mono {a b : ℕ} (h : a ≤ b) :
-    a ^ 4 * ((a ^ 2 - 1) * (a ^ 4 - 1)) ≤ b ^ 4 * ((b ^ 2 - 1) * (b ^ 4 - 1)) :=
-  Nat.mul_le_mul (Nat.pow_le_pow_left h 4) (Nat.mul_le_mul
-    (Nat.sub_le_sub_right (Nat.pow_le_pow_left h 2) 1)
-    (Nat.sub_le_sub_right (Nat.pow_le_pow_left h 4) 1))
-
-theorem pow_three_sub_one (r : ℕ) (hr : 1 ≤ r) : r ^ 3 - 1 = (r - 1) * (r ^ 2 + r + 1) := by
-  obtain ⟨s, rfl⟩ : ∃ s, r = s + 1 := ⟨r - 1, by omega⟩
-  rw [Nat.add_sub_cancel]
-  exact Nat.sub_eq_of_eq_add (by ring)
-
-theorem pow_four_sub_one (q : ℕ) : q ^ 4 - 1 = (q ^ 2 + 1) * (q ^ 2 - 1) := by
-  rw [show q ^ 4 = (q ^ 2) ^ 2 by ring]
-  have h := Nat.sq_sub_sq (q ^ 2) 1
-  rwa [one_pow] at h
-
-theorem eq_three_or_five_le {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) : r = 3 ∨ 5 ≤ r := by
-  have := hr.two_le
-  rcases (show r = 3 ∨ r = 4 ∨ 5 ≤ r by omega) with h | h | h
-  · exact Or.inl h
-  · exact absurd (h ▸ hr) (by norm_num)
-  · exact Or.inr h
-
 theorem ordSL3_cases {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) :
     (r = 3 ∧ r ^ 3 * ((r ^ 2 - 1) * (r ^ 3 - 1)) = 5616) ∨
       372000 ≤ r ^ 3 * ((r ^ 2 - 1) * (r ^ 3 - 1)) := by
-  rcases eq_three_or_five_le hr hr2 with rfl | h
+  rcases StandardType.tw3f_prime_three_or_five_le hr hr2 with rfl | h
   · exact Or.inl ⟨rfl, by norm_num⟩
   · exact Or.inr ((by norm_num : (372000 : ℕ) ≤ 5 ^ 3 * ((5 ^ 2 - 1) * (5 ^ 3 - 1))).trans
       (ordSL3_mono h))
@@ -127,7 +104,7 @@ theorem false_of_L2p_SL3 {p r N d : ℕ} (hp : p.Prime) (hp11 : 11 ≤ p) (hr : 
     · have h9 : 9 ≤ r ^ 2 := by nlinarith
       have := Nat.le_of_dvd (by omega) h
       omega
-    · rw [pow_three_sub_one r (by omega)] at h
+    · rw [cube_sub_one r (by omega)] at h
       rcases (Nat.Prime.dvd_mul hp).mp h with h | h
       · have := Nat.le_of_dvd (by omega) h
         omega
@@ -200,14 +177,6 @@ theorem two_mul_card_of_isPSL2 {X : Type} [Group X] {p : ℕ} (hp2 : p ≠ 2)
     show (2 * (2 - 1) / 2 : ℕ) = 1 from rfl, pow_one]
   exact Nat.mul_div_cancel' h2
 
-theorem card_of_isSL3 {X : Type} [Group X] {r : ℕ} (h : IsSL3 r X) :
-    Nat.card X = r ^ 3 * ((r ^ 2 - 1) * (r ^ 3 - 1)) := by
-  obtain ⟨K, _, _, hK, ⟨e⟩⟩ := h
-  rw [Nat.card_congr (e.trans (specialLinearGroupEquivStatedSL 3 K).symm).toEquiv,
-    CFSG.LocalAnalysis.ComponentInitial.LinearFlag.card_SL_eq (n := 3) (by norm_num), hK,
-    show Finset.Icc 2 3 = ({2, 3} : Finset ℕ) by decide, Finset.prod_pair (by norm_num),
-    show (3 * (3 - 1) / 2 : ℕ) = 3 from rfl]
-
 theorem card_mul_gcd_of_isPSL3 {X : Type} [Group X] {r : ℕ} (h : IsPSL 3 r 1 X) :
     Nat.card X * Nat.gcd 3 (r - 1) = r ^ 3 * ((r ^ 2 - 1) * (r ^ 3 - 1)) := by
   obtain ⟨⟨hr, -⟩, K, _, _, hK, ⟨e⟩⟩ := h
@@ -217,7 +186,7 @@ theorem card_mul_gcd_of_isPSL3 {X : Type} [Group X] {r : ℕ} (h : IsPSL 3 r 1 X
     Finset.prod_pair (by norm_num), show (3 * (3 - 1) / 2 : ℕ) = 3 from rfl]
   refine Nat.div_mul_cancel ((Nat.gcd_dvd_right 3 (r - 1)).trans ?_)
   refine Dvd.dvd.mul_left (Dvd.dvd.mul_left ?_ _) _
-  rw [pow_three_sub_one r hr.one_le]
+  rw [cube_sub_one r hr.one_le]
   exact Dvd.intro _ rfl
 
 theorem card_of_isPSp4 {X : Type} [Group X] {m : ℕ} (h : IsPSp4 2 m X) :

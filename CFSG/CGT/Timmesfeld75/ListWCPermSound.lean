@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.Timmesfeld75.ListWCPermMask
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -78,7 +79,7 @@ theorem core_of_facts {T : Subgroup M} (hT : IsWC T) (h4 : 4 ≤ Nat.card T)
       have := eltG_inj hn hgen hF (hbd i hi) (Nat.two_pow_pos _)
         (hi1.trans (eltG_zero _).symm)
       rwa [this] at hi
-    rw [card_eq_length_of_mem_iff hl fun x => by rw [hmemT, List.mem_cons, List.mem_map]]
+    rw [card_of_list hl fun x => by rw [hmemT, List.mem_cons, List.mem_map]]
     simp
   have hmemU : ∀ {t : Table} {x : M}, Rep D.n t x → t.size = D.n →
       (memU D J t = true ↔ x ∈ T) := by
@@ -104,7 +105,7 @@ theorem core_of_facts {T : Subgroup M} (hT : IsWC T) (h4 : 4 ≤ Nat.card T)
     simp only [verdictOK, Bool.and_eq_true, Bool.not_eq_true'] at hok
     obtain ⟨⟨hi, hj⟩, hU⟩ := hok
     have hprod := T.mul_mem (hcontains hi) (hcontains hj)
-    have := (hmemU (Rep.compT (rep_el hn hgen i) (rep_el hn hgen j)) (size_compT' _ _)).2 hprod
+    have := (hmemU (Rep.compT (rep_el hn hgen i) (rep_el hn hgen j)) (RankThree.Asc83Table.size_compT _ _)).2 hprod
     rw [hU] at this
     exact absurd this (by decide)
   | bad t y g =>
@@ -124,7 +125,7 @@ theorem core_of_facts {T : Subgroup M} (hT : IsWC T) (h4 : 4 ≤ Nat.card T)
     have hgN := hT.centralizer_le_normalizer htT ht1'
       (Subgroup.mem_centralizer_singleton_iff.2 hgt)
     have hcT := conj_mem hgN (hcontains hy)
-    have := (hmemU (Rep.compT (Rep.compT hrg (rep_el hn hgen y)) hrgi) (size_compT' _ _)).2 hcT
+    have := (hmemU (Rep.compT (Rep.compT hrg (rep_el hn hgen y)) hrgi) (RankThree.Asc83Table.size_compT _ _)).2 hcT
     unfold conjT at hU
     rw [hU] at this
     exact absurd this (by decide)
@@ -171,7 +172,7 @@ theorem wcOrderConj_of_facts (hM : ∃ m : ℕ, Odd m ∧ Nat.card M = 2 ^ D.pc.
     rw [this]
     exact hm.not_two_dvd_nat
   let P : Sylow 2 M := hp.toSylow hidx
-  obtain ⟨Q, hTQ⟩ := (isPGroup_two_of_isElemAbelian hT.1).exists_le_sylow
+  obtain ⟨Q, hTQ⟩ := (Quasithin.G92.isPGroup_two_of_elem hT.1).exists_le_sylow
   obtain ⟨c, hc⟩ := MulAction.exists_smul_eq M Q P
   have hT'S : conjSubgroup c T ≤ S0 D genG := by
     intro x hx
@@ -181,7 +182,7 @@ theorem wcOrderConj_of_facts (hM : ∃ m : ℕ, Odd m ∧ Nat.card M = 2 ^ D.pc.
       exact h1
     rw [hc] at h2
     exact h2
-  have hcard : Nat.card (conjSubgroup c T) = Nat.card T := card_conjSubgroup c T
+  have hcard : Nat.card (conjSubgroup c T) = Nat.card T := RankThree.GF2n.Stroth80.natCard_conjSubgroup c T
   obtain ⟨h16, hconj⟩ := core_of_facts hn hgen hinv hF (hT.conj c) (hcard ▸ h4) hT'S
   refine ⟨hcard ▸ h16, fun x hx hx1 y hy hy1 => ?_⟩
   have hmem : ∀ w ∈ T, c * w * c⁻¹ ∈ conjSubgroup c T := fun w hw => by

@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.KGLieTwSp4
 public import CFSG.Quasithin.H13.KGLieTwRank
 public import CFSG.Quasithin.H13.KGLieSL3Four
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -52,9 +54,9 @@ theorem soc_usp [Finite F] (hF : Nat.card F = 2 ^ (2 * 1))
     · rfl
     · have e : ¬ (ie0 = i ∧ ie0 = j) := fun h' => hij ⟨h'.1.symm, h'.2.symm⟩
       simp [unitM, e]
-  have hq := fun t i j hij => hoff _ (qSp_mem_Usp' (F := F) t 0 0) i j hij
-  have hz := fun t i j hij => hoff _ (qSp_mem_Usp' (F := F) 0 0 t) i j hij
-  have hn := fun t i j hij => hoff _ (nSp_mem_Usp' (F := F) t) i j hij
+  have hq := fun t i j hij => hoff _ (Vol2.KGNat.qSp_mem_Usp (K := F) t 0 0) i j hij
+  have hz := fun t i j hij => hoff _ (Vol2.KGNat.qSp_mem_Usp (K := F) 0 0 t) i j hij
+  have hn := fun t i j hij => hoff _ (Vol2.KGNat.nSp_mem_Usp (K := F) t) i j hij
   have q1 := hq 1 ie0 ie1 (by decide)
   have q2 := hq 1 ie0 if0 (by decide)
   have q3 := hq 1 ie0 if1 (by decide)
@@ -80,7 +82,7 @@ theorem soc_usp [Finite F] (hF : Nat.card F = 2 ^ (2 * 1))
   have y31 : Y if1 ie1 = 0 := by
     have h1 : Y if1 ie1 * (θ + θ ^ 2) = 0 := by
       linear_combination z0 - θ * θ ^ 2 * z3 - θ ^ 2 * hyy
-    exact (mul_eq_zero.mp h1).resolve_right (trc_ne_zero (a := 1) hθ)
+    exact (mul_eq_zero.mp h1).resolve_right (B45Sp4.add_frob_ne_zero (a := 1) hθ)
   have y20 : Y if0 ie0 = 0 := by linear_combination n1 - q1 - y31
   have e02 : Y ie0 if0 = 0 := by rw [← hH ie0 if0, y20]; ring
   have e03 : Y ie0 if1 = 0 := by rw [← hH ie0 if1, z1]; ring
@@ -207,12 +209,9 @@ variable {ω : F} (hω : ω ^ 2 + ω + 1 = 0)
 include hω
 
 omit [CharP F 2] in
-theorem omega_cube4 : ω ^ 3 = 1 := by linear_combination (ω - 1) * hω
-
-omit [CharP F 2] in
 theorem tor4_symp : (tor4m ω)ᵀ * CFSG.ClassicalInvolution.Models.SymplecticPairs.gram F 2 *
     tor4m ω = CFSG.ClassicalInvolution.Models.SymplecticPairs.gram F 2 := by
-  have h3 := omega_cube4 hω
+  have h3 := omega_cube hω
   ext i j
   rcases i with i | i <;> rcases j with j | j <;> fin_cases i <;> fin_cases j <;>
     simp [Matrix.mul_apply,
@@ -221,8 +220,8 @@ theorem tor4_symp : (tor4m ω)ᵀ * CFSG.ClassicalInvolution.Models.SymplecticPa
 
 @[expose] def tor4 : ↥(StatedSp 2 F) :=
   ⟨⟨tor4m ω, Matrix.fromBlocks (Matrix.diagonal ![ω ^ 2, 1]) 0 0 (Matrix.diagonal ![ω, 1]),
-    tor4m_mul ω (ω ^ 2) (by linear_combination omega_cube4 hω),
-    tor4m_mul (ω ^ 2) ω (by linear_combination omega_cube4 hω)⟩,
+    tor4m_mul ω (ω ^ 2) (by linear_combination omega_cube hω),
+    tor4m_mul (ω ^ 2) ω (by linear_combination omega_cube hω)⟩,
     CFSG.ClassicalInvolution.Models.SymplecticPairs.mem_statedSp_iff.2 (tor4_symp hω)⟩
 
 omit [CharP F 2] in
@@ -230,7 +229,7 @@ theorem twist_tor4 (c b : F) :
     twist 1 (((tor4 hω : ↥(StatedSp 2 F)) : Matrix.GeneralLinearGroup (Fin 2 ⊕ Fin 2) F) :
       Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F) (c • unitM ie0 + hermOff 1 ie0 ie1 b) =
       c • unitM ie0 + hermOff 1 ie0 ie1 (ω * b) := by
-  have h3 := omega_cube4 hω
+  have h3 := omega_cube hω
   show twist 1 (tor4m ω) _ = _
   ext i j
   rcases i with i | i <;> rcases j with j | j <;> fin_cases i <;> fin_cases j <;>
@@ -312,7 +311,7 @@ theorem factLieTwistTwoRow1321_holds : A5.FactLieTwistTwoRow1321 := by
   obtain ⟨F, _, _, _, hF, hr⟩ := h
   have hF' : Nat.card F = 2 ^ (2 * 1) := hF
   have hK4 : Nat.card F = 4 := by rw [hF']; norm_num
-  obtain ⟨ω, hω⟩ := exists_omega hK4
+  obtain ⟨ω, hω⟩ := LocalAnalysis.GLTheoremA.u42_exists_cube_root hK4
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨T, hT⟩ := exists_twData hV2 hB4 hc hF' (Usp F) (isPGroup_Usp hF')
     (not_dvd_index_Usp hF' (by norm_num)) (Or.inl rfl) hr

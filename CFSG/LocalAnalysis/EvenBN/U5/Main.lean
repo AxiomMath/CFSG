@@ -22,7 +22,7 @@ theorem bnFamily_PSU5_of_exclusion (h : CenterlessExclusion) :
     · exact (hodd (by rw [hk]; exact Nat.even_pow.2 ⟨even_two, by omega⟩)).elim
   let e : L ≃* L ⧸ center L :=
     QuotientGroup.quotientBot.symm.trans (QuotientGroup.quotientMulEquivOfEq hZ.symm)
-  have hmL : LieModel L .PSU 5 2 f := CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e.symm hm
+  have hmL : LieModel L .PSU 5 2 f := LieModel.of_mulEquiv e.symm hm
   exact h G L f ⟨⟨inferInstance, hnonab, hK, hL, hcore, ⟨S, hS⟩⟩, hf, hZ, hmL⟩
 
 end CFSG.LocalAnalysis.EvenBN.U5

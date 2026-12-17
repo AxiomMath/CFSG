@@ -36,7 +36,7 @@ theorem false_of_twinFrame_twinE4 (hO8 : E4O8TwinModel) (hSp : E4Sp6FrameModel)
   have hΩ := hS.hyp
   have hgen := hS.gen
   have hq8 : ∀ J ∈ Φ, Nonempty (↥J ≃* QuaternionGroup 2) := fun J hJ =>
-    hS.q8 J hJ J (TL4.Vtx.isSylow2In_self (h2 J hJ))
+    hS.q8 J hJ J (Sec13.e15b_isSylow2In_self (h2 J hJ))
   obtain ⟨Q, hQ, f, hfs, hker2, hM⟩ := hE
   have hzN : ∀ J ∈ Φ, ∀ u : X, IsUniqueInvolution J u → u ∉ f.ker := fun J hJ u hu huN =>
     hno J hJ u hu ⟨f.ker, inferInstance, hker2, huN⟩
@@ -45,8 +45,8 @@ theorem false_of_twinFrame_twinE4 (hO8 : E4O8TwinModel) (hSp : E4Sp6FrameModel)
   have hc : CentQuotGen Φ f.ker := centQuotGen hΩ h2 hNc hmeet
   let e : (X ⧸ f.ker) ≃* Q := QuotientGroup.quotientKerEquivOfSurjective f hfs
   have hMq : ExLie (X ⧸ f.ker) :=
-    hM.imp (fun h => CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e.symm h)
-      (fun h => CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e.symm h)
+    hM.imp (fun h => Blueprint.LieModel.of_mulEquiv e.symm h)
+      (fun h => Blueprint.LieModel.of_mulEquiv e.symm h)
   obtain ⟨hq8A, hinvA, htwA⟩ := twinDatum_quot hΩ h2 hq8 hNc hmeet F.hA F.hzA
   have hΦ : Φ = CoreAssembly.conjClass A := by
     ext J

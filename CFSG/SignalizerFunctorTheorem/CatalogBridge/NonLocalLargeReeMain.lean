@@ -15,24 +15,6 @@ open CFSG.LieType.Simplicity (isSimpleGroup_quotient_center_reeFixed_F4)
 
 namespace CFSG.SignalizerFunctorTheorem.CatalogBridge
 
-theorem isSimpleGroup_reeGamma_F4
-    {b : ℕ} (hb : 1 ≤ b) {k : Type} [Field k] [Finite k]
-    [CharP k ReeTag.F4.prime] (hk : Nat.card k = 2 ^ (2 * b + 1)) :
-    IsSimpleGroup (ReeTag.F4.reeGamma k b) := by
-  set e := ReeTag.reeFixedEquivReeGamma k b
-  have hZ : Subgroup.center (reeFixed ReeTag.F4 k b) = ⊥ := by
-    rw [eq_bot_iff]
-    intro z hz
-    have hz' : e z ∈ Subgroup.center (ReeTag.F4.reeGamma k b) :=
-      (MulEquivClass.apply_mem_center_iff e).2 hz
-    rw [ReeTag.large_Ree_fixed_group_center_trivial b k hk, Subgroup.mem_bot] at hz'
-    exact Subgroup.mem_bot.2 (e.injective (hz'.trans (map_one e).symm))
-  have : IsSimpleGroup (reeFixed ReeTag.F4 k b ⧸ Subgroup.center (reeFixed ReeTag.F4 k b)) :=
-    isSimpleGroup_quotient_center_reeFixed_F4 b hb hk
-  have hs : IsSimpleGroup (reeFixed ReeTag.F4 k b) :=
-    ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm.isSimpleGroup
-  exact e.symm.isSimpleGroup
-
 theorem nonLocalized_largeRee_of_ne
     {a : ℕ} (_ha : 1 ≤ a) {K : Type} [Field K] [Finite K]
     [CharP K ReeTag.F4.prime] (hK : Nat.card K = 2 ^ (2 * a + 1)) {p : ℕ} (hp : p.Prime)
@@ -62,7 +44,7 @@ theorem nonLocalized_largeRee_of_ne
     ((ReeTag.F4.reeGamma (fixSubfield σ) b).equivMapOfInjective _
       (baseChangeGL_injective (τ := ReeTag.F4.tag) (fixSubfield σ).subtype)).symm
   have : IsSimpleGroup (ReeTag.F4.reeGamma (fixSubfield σ) b) :=
-    isSimpleGroup_reeGamma_F4 hb1 hkcard
+    StandardType.gff_isSimpleGroup_reeGamma hb1 hkcard
   have hsC : IsSimpleGroup (signalizerFixedSubgroup (ReeTag.F4.reeGammaFieldAut K a σ)) :=
     eC.isSimpleGroup
   have hcardC : 2 ^ 36 ∣ Nat.card (signalizerFixedSubgroup (ReeTag.F4.reeGammaFieldAut K a σ)) := by

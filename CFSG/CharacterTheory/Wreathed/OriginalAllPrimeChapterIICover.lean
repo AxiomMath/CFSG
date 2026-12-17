@@ -110,7 +110,7 @@ theorem wreathedSetting_cover_qgroup
       rw [hh, map_mul, ha1, one_mul]
     have hφker : Odd (Nat.card φ.ker) := by
       rw [← MonoidHom.comap_ker, QuotientGroup.ker_mk']
-      exact (odd_card_oddCore H).of_dvd_nat (Subgroup.card_comap_dvd_of_injective _ ψ hψ)
+      exact (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore H).of_dvd_nat (Subgroup.card_comap_dvd_of_injective _ ψ hψ)
     exact isQGroup_quotient_oddCore_iff.mp ((isQGroup_iff_of_oddKernel φ hφ hφker).mpr hQJ)
   ·
     obtain ⟨F, hF, hFfin, hFcard, ψ₀, hψ₀, hker₀⟩ := hσ.L₀_quotient

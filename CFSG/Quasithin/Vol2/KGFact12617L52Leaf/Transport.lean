@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.BorelTits.Basic
 public import CFSG.Open.QuasithinDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -13,16 +14,9 @@ section Transport
 
 variable {Γ S : Type*} [Group Γ] [Group S]
 
-private theorem pCoreOf_map_of_injective (r : ℕ) (f : Γ →* S) (hf : Function.Injective f)
-    (H : Subgroup Γ) : pCoreOf r (H.map f) = (pCoreOf r H).map f := by
-  unfold pCoreOf
-  let φ : H ≃* H.map f := Subgroup.equivMapOfInjective H f hf
-  rw [← map_pCore_mulEquiv r φ, Subgroup.map_map, Subgroup.map_map]
-  congr 1
-
 private theorem pCoreOf_subgroupOf {K B : Subgroup Γ} (r : ℕ) (hBK : B ≤ K) :
     pCoreOf r (B.subgroupOf K) = (pCoreOf r B).subgroupOf K := by
-  have h := pCoreOf_map_of_injective r K.subtype K.subtype_injective (B.subgroupOf K)
+  have h := LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLevi.pCoreOf_map_injective r K.subtype K.subtype_injective (B.subgroupOf K)
   rw [Subgroup.map_subgroupOf_eq_of_le hBK] at h
   rw [h]
   exact (Subgroup.comap_map_eq_self_of_injective K.subtype_injective _).symm
@@ -58,35 +52,13 @@ theorem quasithinO2QuotientIso_map {K B : Subgroup Γ} (e : ↥K ≃* S) (hBK : 
   exact ⟨φ.comp ψ.symm.toMonoidHom, hφs.comp ψ.symm.surjective,
     by rw [hker, map_pCore_mulEquiv 2 ψ]⟩
 
-private theorem mem_normalizer_subgroupOf_iff {K Z : Subgroup Γ} (hZ : Z ≤ K) (k : ↥K) :
-    k ∈ Subgroup.normalizer ((Z.subgroupOf K : Subgroup ↥K) : Set ↥K) ↔
-      (k : Γ) ∈ Subgroup.normalizer (Z : Set Γ) := by
-  rw [Subgroup.mem_normalizer_iff, Subgroup.mem_normalizer_iff]
-  constructor
-  · intro h g
-    by_cases hg : g ∈ K
-    · have := h ⟨g, hg⟩
-      simpa [Subgroup.mem_subgroupOf] using this
-    · constructor
-      · intro hgZ
-        exact absurd (hZ hgZ) hg
-      · intro hkgk
-        exfalso
-        apply hg
-        have h1 : (k : Γ) * g * (k : Γ)⁻¹ ∈ K := hZ hkgk
-        have h2 := K.mul_mem (K.mul_mem (K.inv_mem k.2) h1) k.2
-        simpa [mul_assoc] using h2
-  · intro h x
-    have := h (x : Γ)
-    simpa [Subgroup.mem_subgroupOf] using this
-
 theorem mem_normalizer_map_iff {K Z : Subgroup Γ} (e : ↥K ≃* S) (hZ : Z ≤ K) (g : S) :
     g ∈ Subgroup.normalizer (((Z.subgroupOf K).map e.toMonoidHom : Subgroup S) : Set S) ↔
       ((e.symm g : ↥K) : Γ) ∈ Subgroup.normalizer (Z : Set Γ) := by
   have h1 : Subgroup.normalizer (((Z.subgroupOf K).map e.toMonoidHom : Subgroup S) : Set S) =
       (Subgroup.normalizer ((Z.subgroupOf K : Subgroup ↥K) : Set ↥K)).map e.toMonoidHom :=
     (Subgroup.map_equiv_normalizer_eq _ e).symm
-  rw [h1, Subgroup.mem_map_equiv, mem_normalizer_subgroupOf_iff hZ]
+  rw [h1, Subgroup.mem_map_equiv, mem_normalizer_subgroupOf_iff_coe_mem hZ]
 
 end Transport
 

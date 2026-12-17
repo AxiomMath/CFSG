@@ -9,6 +9,7 @@ public import CFSG.Blueprint.SourceClassicalTransport
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Shared.GH74.Generic.S3.L3Class
 
 public section
 
@@ -150,7 +151,7 @@ theorem l33_theta_norm {Q : Type} [Group Q] {L : Subgroup Q} (θ₀ : Q →* Mul
     apply hz1
     apply hθ
     rw [← hh, h1, map_one, map_one]
-  obtain ⟨g, hg⟩ := CFSG.GH74.GLS.Stage2.Signalizer.Odd87.singleInv_projectiveSL_fl3
+  obtain ⟨g, hg⟩ := GH74.Generic.BProg.B3.LocBalL3Lin.singleInv_proj
     (F := ZMod 3) (by decide) h tInv hhsq hhne tInv_mul_self (tInv_ne_one (by decide))
   let cg : MulAut L33P := MulAut.conj g
   let θ : Q →* MulAut L33P := (MulAut.conj cg).toMonoidHom.comp θ₀

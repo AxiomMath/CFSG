@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5TWGen
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -90,7 +91,7 @@ theorem exists_central_eight {K S : Subgroup G} {hSN : S ≤ normalizer (K : Set
     intro p hp k hk hk0 hψp h1
     subst h1
     have h0 : D.ψ ⟨1, hp⟩ = 1 := map_one D.ψ
-    rw [hψp, ← wordPerm_tg_zero'] at h0
+    rw [hψp, ← CFSG.ComponentClassification.GrSLit.L34Facts.wordPerm_tg_zero] at h0
     exact hk0 (tg_injective hk (by norm_num) h0)
   have hz₄1 : z₄ ≠ 1 := hne1 _ hz₄S 4 (by norm_num) (by norm_num) hz₄
   have hz₈1 : z₈ ≠ 1 := hne1 _ hz₈S 8 (by norm_num) (by norm_num) hz₈
@@ -99,9 +100,9 @@ theorem exists_central_eight {K S : Subgroup G} {hSN : S ≤ normalizer (K : Set
     rw [hz₄] at hz₈
     exact absurd (tg_injective (by norm_num) (by norm_num) hz₈) (by norm_num)
   have hz₄₈ : z₄ * z₈ = z₈ * z₄ :=
-    hcomm _ hz₄S hz₄K hc₄ z₈ (mem_inf.mpr ⟨hz₈S, mem_sup_left hz₈K⟩)
+    hcomm _ hz₄S hz₄K hc₄ z₈ (mem_inf.mpr ⟨hz₈S, Subgroup.mem_sup_left hz₈K⟩)
   have hz₈B : z₈ ∉ zpowers z₄ := fun h =>
-    (GrS4.eq_one_or_eq_of_mem_zpowers hq₄ h).elim hz₈1 hz₈₄
+    (eq_one_or_eq_of_mem_zpowers_of_mul_self hq₄ h).elim hz₈1 hz₈₄
   obtain ⟨hB, hBc⟩ := GrS4.isElemTwo_sup_zpowers (isElemTwo_zpowers hq₄) hq₈ hz₈B
     (fun e he => by
       obtain ⟨n, rfl⟩ := mem_zpowers_iff.mp he
@@ -117,7 +118,7 @@ theorem exists_central_eight {K S : Subgroup G} {hSN : S ≤ normalizer (K : Set
     rw [Nat.card_zpowers, orderOf_eq_prime (by rw [pow_two]; exact hq₄) hz₄1]
   have hAS : zpowers z₄ ⊔ zpowers z₈ ⊔ zpowers a ≤ S ⊓ withKernel K :=
     sup_le (hBSK.trans (inf_le_inf_left _ le_sup_left))
-      (zpowers_le.mpr (mem_inf.mpr ⟨haS, mem_sup_right haK⟩))
+      (zpowers_le.mpr (mem_inf.mpr ⟨haS, Subgroup.mem_sup_right haK⟩))
   refine ⟨_, hAS, ⟨hA, by rw [hAc, hBc, hcard4]⟩, fun x hx b hb => ?_⟩
   have hle : zpowers z₄ ⊔ zpowers z₈ ⊔ zpowers a ≤ centralizer ({b} : Set G) :=
     sup_le (sup_le

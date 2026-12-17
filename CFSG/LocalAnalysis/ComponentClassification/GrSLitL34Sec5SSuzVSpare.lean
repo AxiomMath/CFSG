@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5SWConfig
 public import CFSG.GroupTheory.CoprimeActionSupport.NormalPSubgroupMeetsCenter
 public import CFSG.GroupTheory.ConjTransport
 public import CFSG.Adapters.QiuzhenLegacy.Glauberman.RelIndexSup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -12,40 +13,6 @@ namespace CFSG.ComponentClassification.GrSLit.L34Sec5S
 open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
 open CFSG.Blueprint.NativeSporadic (IsSporadic)
 open scoped commutatorElement
-
-theorem map_conj_one_eq_self {X : Type*} [Group X] (K : Subgroup X) :
-    K.map (MulAut.conj (1 : X)).toMonoidHom = K := by
-  ext x
-  simp [Subgroup.mem_map]
-
-theorem exists_involution_mem_of_normal_two_pgroup
-    {H : Type*} [Group H] [Finite H] {P N : Subgroup H} (hP : IsPGroup 2 P)
-    (hNP : N ≤ P) (hNn : P ≤ Subgroup.normalizer (N : Set H)) (hNne : N ≠ ⊥) :
-    ∃ z ∈ N, orderOf z = 2 ∧ ∀ x ∈ P, z * x = x * z := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hPn : (N.subgroupOf P).Normal := Subgroup.normal_subgroupOf_of_le_normalizer hNn
-  have hN'ne : N.subgroupOf P ≠ ⊥ := by
-    intro h
-    apply hNne
-    rw [← Subgroup.map_subgroupOf_eq_of_le hNP, h, Subgroup.map_bot]
-  have hLne : N.subgroupOf P ⊓ Subgroup.center ↥P ≠ ⊥ :=
-    CFSG.GroupTheory.CoprimeActionSupport.NormalPSubgroupMeetsCenter.inf_center_ne_bot hP
-      (N.subgroupOf P) hN'ne
-  set L : Subgroup ↥P := N.subgroupOf P ⊓ Subgroup.center ↥P with hL
-  have hLP : IsPGroup 2 L := hP.to_subgroup L
-  have hLnt : Nontrivial ↥L := (Subgroup.nontrivial_iff_ne_bot L).mpr hLne
-  obtain ⟨n, hnpos, hncard⟩ := (hLP.nontrivial_iff_card).mp hLnt
-  have h2dvd : 2 ∣ Nat.card ↥L := by
-    rw [hncard]
-    exact dvd_pow_self 2 (Nat.pos_iff_ne_zero.mp hnpos)
-  obtain ⟨x, hxord⟩ := exists_prime_orderOf_dvd_card' (G := ↥L) 2 h2dvd
-  refine ⟨((((x : ↥L).val : ↥P)) : H), ?_, ?_, ?_⟩
-  · exact Subgroup.mem_subgroupOf.mp (Subgroup.mem_inf.mp x.2).1
-  · rw [Subgroup.orderOf_coe, Subgroup.orderOf_coe, hxord]
-  · intro y hy
-    have hxcent : ((x : ↥L).val : ↥P) ∈ Subgroup.center ↥P := (Subgroup.mem_inf.mp x.2).2
-    have := (Subgroup.mem_center_iff.mp hxcent) ⟨y, hy⟩
-    exact (congrArg Subtype.val this).symm
 
 
 theorem exists_involution_centralizing_pair_suz
@@ -80,7 +47,7 @@ theorem exists_involution_centralizing_pair_suz
     apply hne
     rw [show L.map (MulAut.conj tbar).toMonoidHom =
       L.map (MulAut.conj (1 : ↥M ⧸ pPrimeCore 2 ↥M)).toMonoidHom from by rw [h]]
-    exact map_conj_one_eq_self L
+    exact map_conj_one' L
   have htbord : orderOf tbar = 2 := by
     have hdvd : orderOf tbar ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact htbar2)
     rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h | h
@@ -95,12 +62,12 @@ theorem exists_involution_centralizing_pair_suz
   have hL'_ne_Lt : L' ≠ L.map (MulAut.conj tbar).toMonoidHom := hxLt
   have hL''_map : L''.map (MulAut.conj tbar).toMonoidHom = L' := by
     show (L'.map (MulAut.conj tbar).toMonoidHom).map (MulAut.conj tbar).toMonoidHom = L'
-    rw [CFSG.GroupTheory.map_conj_map_conj, htbar2]
-    exact map_conj_one_eq_self L'
+    rw [ct2_map_map, htbar2]
+    exact map_conj_one' L'
   have hL_twice : (L.map (MulAut.conj tbar).toMonoidHom).map
       (MulAut.conj tbar).toMonoidHom = L := by
-    rw [CFSG.GroupTheory.map_conj_map_conj, htbar2]
-    exact map_conj_one_eq_self L
+    rw [ct2_map_map, htbar2]
+    exact map_conj_one' L
   have hL''_ne_L : L'' ≠ L := by
     intro h
     apply hL'_ne_Lt
@@ -225,7 +192,7 @@ theorem exists_involution_centralizing_pair_suz
       rw [← hsubeq]
       exact hDHnorm.subgroupOf (Q : Subgroup H)
     exact (Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_right).mp hAn
-  obtain ⟨z, hzN, hzord, hzcomm⟩ := exists_involution_mem_of_normal_two_pgroup
+  obtain ⟨z, hzN, hzord, hzcomm⟩ := exists_involution_mem_of_normal_two
     (P := (Q : Subgroup H)) (N := D.subgroupOf H ⊓ (Q : Subgroup H)) Q.isPGroup
     inf_le_right hNn hNne
   have hzD : (z : ↥M ⧸ pPrimeCore 2 ↥M) ∈ D :=
@@ -270,7 +237,7 @@ theorem exists_involution_centralizing_pair_suz
     · rw [Subgroup.map_top,
         MonoidHom.range_eq_top.mpr (QuotientGroup.mk'_surjective (pPrimeCore 2 ↥M))]
       exact Subgroup.mem_top _
-    · rw [MonoidHom.map_zpowers, CFSG.GroupTheory.centralizer_zpowers_eq]
+    · rw [MonoidHom.map_zpowers, UnbalancedLayer.centralizer_zpowers_eq]
       have hπs : π s = tbar := rfl
       rw [hπs]
       exact Subgroup.mem_centralizer_iff.mpr (fun y hy => by
@@ -280,7 +247,7 @@ theorem exists_involution_centralizing_pair_suz
   rw [← hmap] at hw_mem
   obtain ⟨h, hh, hπh⟩ := Subgroup.mem_map.mp hw_mem
   have hhcent : h ∈ Subgroup.centralizer ({s} : Set ↥M) := by
-    rw [← CFSG.GroupTheory.centralizer_zpowers_eq]
+    rw [← UnbalancedLayer.centralizer_zpowers_eq]
     exact (Subgroup.mem_inf.mp hh).2
   have hhc : h * s = s * h := Subgroup.mem_centralizer_singleton_iff.mp hhcent
   have hhG : (h : G) * t = t * (h : G) := by

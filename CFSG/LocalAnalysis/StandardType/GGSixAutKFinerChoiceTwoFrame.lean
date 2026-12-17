@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSpNonsplitFrameTorus
+import CFSG.Mathlib.Data.ZMod.Basic
 
 public section
 
@@ -28,9 +29,6 @@ theorem spEnd_mul_apply (Y Z : StatedSp n K) (v : Fin n ⊕ Fin n → K) :
 theorem spEnd_one_apply (v : Fin n ⊕ Fin n → K) : spEnd (1 : StatedSp n K) v = v := by
   rw [spEnd_apply, OneMemClass.coe_one, Units.val_one, Matrix.one_mulVec]
 
-theorem eq_of_spEnd_eq' {Y Z : StatedSp n K} (h : ∀ v, spEnd Y v = spEnd Z v) : Y = Z :=
-  spLin_injective (Units.ext (LinearMap.ext h))
-
 theorem ActsAs.mul {Y Z : StatedSp n K} {M N : X → X} (hY : ActsAs Φ Y M) (hZ : ActsAs Φ Z N) :
     ActsAs Φ (Y * Z) (M ∘ N) := fun x => by
   rw [spEnd_mul_apply, hZ, hY]
@@ -45,7 +43,7 @@ theorem ActsAs.inv {Y : StatedSp n K} {M N : X → X} (hY : ActsAs Φ Y M)
 
 theorem ActsAs.eq {Y Z : StatedSp n K} {M : X → X} (hY : ActsAs Φ Y M) (hZ : ActsAs Φ Z M) :
     Y = Z :=
-  eq_of_spEnd_eq' fun v => by
+  LocalAnalysis.GLTheoremA.T173O.eq_of_spEnd_eq_of_apply fun v => by
     obtain ⟨x, rfl⟩ := Φ.surjective v
     rw [hY, hZ]
 
@@ -92,7 +90,7 @@ theorem torE_add (hζ : ζ ^ 3 = 1) (f f' : Fin s → ZMod 3) (d : Fin s → L) 
     torE ζ (f + f') d = torE ζ f (torE ζ f' d) := by
   funext i
   simp only [torE_apply, Pi.add_apply]
-  rw [CoordSL.pow_val_add hζ, mul_assoc]
+  rw [pow_val_add_of_pow_eq_one hζ, mul_assoc]
 
 theorem torE_zero (d : Fin s → L) : torE ζ (0 : Fin s → ZMod 3) d = d := by
   funext i
@@ -219,15 +217,7 @@ structure SpFrame (K : Type) [Field K] (n : ℕ) {L : Type} [Field L] [Algebra K
 
 variable {K : Type} [Field K] {n : ℕ}
 
-theorem spEnd_mul (Y Z : StatedSp n K) : spEnd (Y * Z) = spEnd Y * spEnd Z :=
-  LinearMap.ext fun v => (spEnd_mul_apply Y Z v).trans (mul_apply_eq_comp _ _ _).symm
-
 theorem spEnd_one : spEnd (1 : StatedSp n K) = 1 := LinearMap.ext fun v => spEnd_one_apply v
-
-theorem spEnd_pow (Y : StatedSp n K) (m : ℕ) : spEnd (Y ^ m) = spEnd Y ^ m := by
-  induction m with
-  | zero => rw [pow_zero, pow_zero, spEnd_one]
-  | succ m ih => rw [pow_succ, pow_succ, spEnd_mul, ih]
 
 theorem bilin_pow_mul {L : Type} [Field L] [Algebra K L] {β : LinearMap.BilinForm K L} {ζ : L}
     (hζβ : ∀ u v, β (ζ * u) (ζ * v) = β u v) (m : ℕ) (u v : L) :

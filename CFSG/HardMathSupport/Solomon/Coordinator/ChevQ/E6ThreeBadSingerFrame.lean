@@ -33,13 +33,6 @@ theorem rootChar_e6D0Char (ω : Kˣ) (v : Fin Tag.E6.rank → ℤ) :
   show 1 ^ v 0 * ω ^ v 1 * 1 ^ v 2 * 1 ^ v 3 * ω ^ v 4 * ω ^ v 5 = _
   simp only [_root_.one_zpow, one_mul, mul_one, _root_.zpow_add]
 
-theorem zpow_eq_zpow_of_three_dvd {G : Type*} [Group G] {g : G} (hg : g ^ 3 = 1) {n m : ℤ}
-    (h : (3 : ℤ) ∣ n - m) : g ^ n = g ^ m := by
-  obtain ⟨k, hk⟩ := h
-  have hg' : g ^ (3 : ℤ) = 1 := by exact_mod_cast hg
-  rw [show n = m + 3 * k by omega, _root_.zpow_add, _root_.zpow_mul, hg', _root_.one_zpow,
-    mul_one]
-
 theorem e6LineRoots_zero_subset_rootCharKernel (ω : Kˣ) :
     (e6LineRoots 0 : Set (Fin Tag.E6.rank → ℤ)) ⊆ rootCharKernel (e6D0Char ω) := by
   intro α hα
@@ -139,14 +132,14 @@ theorem rootChar_e6D0Char_frame {ω : Kˣ} (hw3 : ω ^ 3 = 1)
     rw [hfr.neg 0 2, ← hfr.add 0 1 2, h01, h12]
   have e1 : rootChar (e6D0Char ω) (σ 1 0) = ω ^ ((2 : ℕ) : ℤ) := by
     rw [h10, rootChar_e6D0Char]
-    apply zpow_eq_zpow_of_three_dvd hw3
+    apply zpow_eq_zpow_of_dvd hw3
     fin_cases i
     · exact absurd rfl hi
     · decide
     · decide
   have e2 : rootChar (e6D0Char ω) (σ 2 0) = ω ^ (1 : ℤ) := by
     rw [h20, rootChar_e6D0Char]
-    apply zpow_eq_zpow_of_three_dvd hw3
+    apply zpow_eq_zpow_of_dvd hw3
     fin_cases i
     · exact absurd rfl hi
     · decide

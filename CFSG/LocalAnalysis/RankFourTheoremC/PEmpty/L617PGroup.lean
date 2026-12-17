@@ -35,7 +35,7 @@ theorem exists_abelian_normalized {B N Y T : Subgroup G}
   have hblock : ∀ b ∈ B, IsBlockOfInX N (cj Y b) := by
     intro b hb
     have := isBlockOfInX_conjugate_of_normalizes hY (g := b⁻¹) (Subgroup.inv_mem _ (hBN hb))
-    rwa [ThreeFromEight.conjugate_inv_eq_map] at this
+    rwa [OddStandard.SmallF3.Omega.conjugate_inv_eq_map_conj] at this
   have hdiff : ∀ b ∈ B, ∀ b' ∈ B, cj Y b ≠ cj Y b' → ∀ u ∈ cj Y b, ∀ v ∈ cj Y b',
       u * v = v * u := by
     intro b hb b' hb' hne u hu v hv

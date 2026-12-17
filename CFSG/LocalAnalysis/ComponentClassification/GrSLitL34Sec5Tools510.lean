@@ -3,6 +3,7 @@ module
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Steps
 public import CFSG.LocalAnalysis.ComponentClassification.Sol78Basic
+import CFSG.Shared.Open.FusionDefs
 
 public section
 
@@ -89,41 +90,20 @@ theorem le_of_conj_eq_inv {K D : Subgroup G} {z : G} (hz : z ∈ K)
   exact pow_mem h2 _
 
 omit [Finite G] in
-theorem normal_le_center_or_eq_top_of_isQuasisimple {Q : Type*} [Group Q] (hQ : IsQuasisimple Q)
-    (N : Subgroup Q) [N.Normal] : N ≤ center Q ∨ N = ⊤ := by
-  let π := QuotientGroup.mk' (center Q)
-  have : IsSimpleGroup (Q ⧸ center Q) := hQ.2.1
-  have hnormal : (N.map π).Normal :=
-    Subgroup.Normal.map inferInstance π (QuotientGroup.mk'_surjective _)
-  rcases hnormal.eq_bot_or_eq_top with hbot | htop
-  · left
-    have hker : N ≤ π.ker := N.map_eq_bot_iff.mp hbot
-    simpa only [π, QuotientGroup.ker_mk'] using hker
-  · right
-    have hsup : N ⊔ center Q = ⊤ := by
-      have hcomap := Subgroup.comap_map_eq π N
-      rw [htop, Subgroup.comap_top, QuotientGroup.ker_mk'] at hcomap
-      exact hcomap.symm
-    have hderived : commutator Q ≤ N :=
-      Subgroup.Normal.commutator_le_of_self_sup_commutative_eq_top hsup
-    rw [hQ.1.commutator_eq_top] at hderived
-    exact top_unique hderived
-
-omit [Finite G] in
 theorem le_sup_oddIn_of_normal {L N : Subgroup G} (hq : IsQuasisimple (L ⧸ pPrimeCore 2 L))
     (hNL : N ≤ L) (hLN : L ≤ normalizer (N : Set G)) (hNZ : ¬ N ≤ zStarIn L) :
     L ≤ N ⊔ oddIn L := by
   have hNn : (N.subgroupOf L).Normal := (normal_subgroupOf_iff_le_normalizer hNL).mpr hLN
   set M := (N.subgroupOf L).map (QuotientGroup.mk' (pPrimeCore 2 L)) with hM
   have hMn : M.Normal := hNn.map _ (QuotientGroup.mk'_surjective _)
-  rcases normal_le_center_or_eq_top_of_isQuasisimple hq M with h | h
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hq M with h | h
   · exfalso
     apply hNZ
     intro n hn
     have h1 : QuotientGroup.mk' (pPrimeCore 2 L) (⟨n, hNL hn⟩ : L) ∈ M :=
       mem_map_of_mem _ (mem_subgroupOf.mpr hn)
     refine ⟨⟨n, hNL hn⟩, ?_, rfl⟩
-    rw [SetLike.mem_coe, Sol78.fusionZStar_eq_comap, mem_comap]
+    rw [SetLike.mem_coe, GrS4.fusionZStar_eq_comap_pPrimeCore, mem_comap]
     exact h h1
   · intro l hl
     have h1 : QuotientGroup.mk' (pPrimeCore 2 L) (⟨l, hl⟩ : L) ∈ M := h ▸ mem_top _
@@ -131,7 +111,7 @@ theorem le_sup_oddIn_of_normal {L N : Subgroup G} (hq : IsQuasisimple (L ⧸ pPr
     rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq] at hn'l
     have h2 : (l : G) = (n' : G) * ((n'⁻¹ * ⟨l, hl⟩ : L) : G) := by simp
     rw [h2]
-    exact mul_mem (mem_sup_left (mem_subgroupOf.mp hn')) (mem_sup_right ⟨_, hn'l, rfl⟩)
+    exact mul_mem (Subgroup.mem_sup_left (mem_subgroupOf.mp hn')) (Subgroup.mem_sup_right ⟨_, hn'l, rfl⟩)
 
 theorem oddIn_le_center_of_le_sup {L : Subgroup G} (hperf : ⁅L, L⁆ = L)
     (hle : L ≤ (L ⊓ centralizer (oddIn L : Set G)) ⊔ oddIn L) :
@@ -147,7 +127,7 @@ theorem oddIn_le_center_of_le_sup {L : Subgroup G} (hperf : ⁅L, L⁆ = L)
     refine mem_inf.mpr ⟨mul_mem (mul_mem g.2 hnL) (inv_mem g.2),
       mem_centralizer_iff.mpr fun x hx => ?_⟩
     have hx' : (g : G)⁻¹ * x * (g : G) ∈ oddIn L := by
-      have h := CFSG.Walter.conj_mem_map_of_characteristic (inv_mem (le_normalizer g.2)) hx
+      have h := conj_mem_map_of_characteristic' (inv_mem (le_normalizer g.2)) hx
       rwa [inv_inv] at h
     have h1 := mem_centralizer_iff.mp hnC _ hx'
     simp only [coe_mul, coe_inv]
@@ -199,7 +179,7 @@ theorem oddIn_le_center_of_le_sup {L : Subgroup G} (hperf : ⁅L, L⁆ = L)
     have hbL : b ∈ L := map_subtype_le _ hb
     have hl' : l = ⟨a, haL⟩ * ⟨b, hbL⟩ := Subtype.ext hab.symm
     rw [hl']
-    exact mul_mem (mem_sup_left (mem_subgroupOf.mpr ha)) (mem_sup_right (mem_subgroupOf.mpr hb))
+    exact mul_mem (Subgroup.mem_sup_left (mem_subgroupOf.mpr ha)) (Subgroup.mem_sup_right (mem_subgroupOf.mpr hb))
   have hLN := ClassicalInvolution.LBalanceProof.perfect_le_of_le_sup_solvable ⊤ N X htop
   rintro _ ⟨x, hx, rfl⟩
   refine ⟨x, mem_center_iff.mpr fun g => Subtype.ext ?_, rfl⟩

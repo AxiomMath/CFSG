@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGBstarLIDUnitFieldIso
+import CFSG.Mathlib.LinearAlgebra.AffineSpace.MidpointZero
 
 public section
 
@@ -160,7 +161,7 @@ theorem exists_orbit_family (h : UnitaryFieldData 2 n K) [CharP K 2] {p : ℕ} (
   set φr : K →+* K := (φ : K →+* K) with hφr
   have hφb' : ∀ x, φr (h.bar x) = h.bar (φr x) := hφb
   have hfix : ∀ ζ : K, ζ ^ p = 1 → φ ζ = ζ := fun ζ hζ =>
-    TableBUF.ringEquiv_apply_eq_of_pow_eq_one hp hφp hζ
+    ringEquiv_fixes_rootsOfUnity hp hφp hζ
   have hnorm1 : ∀ ζ : K, ζ ^ p = 1 → ζ * h.bar ζ = 1 := by
     intro ζ hζ
     obtain ⟨t, ht⟩ := hpq

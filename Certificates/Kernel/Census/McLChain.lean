@@ -51,3 +51,28 @@ set_option maxRecDepth 400000
   CFSG.Sporadic.Schreier.mclStrongArrs
   CFSG.Sporadic.Schreier.PairMcL.baseArr 2
   CertificateChecks.KernelCensus.McLK.mclDW
+
+namespace CertificateChecks.KernelThFamC.K19766
+open CFSG.KC.Misc.HexFlat
+open CFSG.KS.Raw
+
+public theorem strong_eq (j : Nat) (hj : j < 13) :
+    CFSG.Sporadic.Schreier.mclStrongArrs[j]! =
+      unpack 275 9 (CertificateChecks.KernelCensus.McLS.F j) := by
+  have h := hexTable_sound CertificateChecks.KernelCensus.McLS.all j hj
+  rw [← CertificateChecks.KernelCensus.McLS.eq] at h
+  rw [← h, CFSG.Sporadic.Schreier.mclStrongArrs, getElem!_pos _ _ (by simp; omega),
+    Array.getElem_ofFn]
+
+end CertificateChecks.KernelThFamC.K19766
+
+namespace CertificateChecks.KernelCensus.McLK
+open CFSG.KC.Enum
+open CFSG.KS
+set_option maxRecDepth 1000000
+
+public theorem hperm : allN 13 (fun j => permOK 275 9 (mask 9) (275 * 9) (McLC.S j) (McLC.SI j)) =
+    true := by
+  quickRfl
+
+end CertificateChecks.KernelCensus.McLK

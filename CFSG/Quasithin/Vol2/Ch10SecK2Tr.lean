@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecK2Tl
 public import CFSG.Quasithin.Vol2.Ch10SecK2Tm
 public import CFSG.Quasithin.Vol2.Ch11SecCB51Cases
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -18,7 +19,7 @@ variable {Γ : Type} [Group Γ] {J W : Subgroup Γ} (hJW : J ≤ Subgroup.normal
 
 @[expose] noncomputable def psiW : ↥J ⧸ CFSG.pCore 2 ↥J →* ↥(autOn J W) :=
   QuotientGroup.lift (CFSG.pCore 2 ↥J) (InternalSec.autOnHom hJW) fun j hj =>
-    (InternalSec.mem_ker_autOnHom hJW j).2 (hO ((C1Pack.coe_mem_pCoreOf_iff J j).mpr hj))
+    (InternalSec.mem_ker_autOnHom hJW j).2 (hO ((H13.U3.GC137.mem_pCoreOf_iff_gc J j).mpr hj))
 
 theorem psiW_surjective : Function.Surjective (psiW hJW hO) := by
   intro x
@@ -32,9 +33,9 @@ theorem map_psiW {A : Subgroup Γ} (hAJ : A ≤ J) :
   simp only [Subgroup.mem_map, Subgroup.mem_subgroupOf]
   constructor
   · rintro ⟨_, ⟨_, ⟨j, hj, rfl⟩, rfl⟩, rfl⟩
-    exact Setup.mem_autOn_iff.mpr ⟨⟨j, hJW j.2⟩, hj, rfl⟩
+    exact CGT.PushingUpLit.BHS.mem_autOn_iff.mpr ⟨⟨j, hJW j.2⟩, hj, rfl⟩
   · intro h
-    obtain ⟨g, hgA, rfl⟩ := Setup.mem_autOn_iff.mp h
+    obtain ⟨g, hgA, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.mp h
     exact ⟨_, ⟨_, ⟨⟨g, hAJ hgA⟩, hgA, rfl⟩, rfl⟩, rfl⟩
 
 theorem ker_psiW_le_center (hq : CFSG.IsQuasisimple (↥J ⧸ CFSG.pCore 2 ↥J))
@@ -75,7 +76,7 @@ theorem pCore_autOn_fix {L : Subgroup Γ} (hLW : L ≤ Subgroup.normalizer (W : 
   rw [(pCore_eq_map_of_levi (InternalSec.autOnHom_surjective hLW) h4 e hnot).2] at hx
   obtain ⟨l, hl, rfl⟩ := hx
   have hlc : (l : Γ) ∈ Subgroup.centralizer (X : Set Γ) :=
-    hOX ((C1Pack.coe_mem_pCoreOf_iff L l).mpr hl)
+    hOX ((H13.U3.GC137.mem_pCoreOf_iff_gc L l).mpr hl)
   apply Subtype.ext
   rw [Ch11.SecC.B51.coe_autOnHom_apply]
   have := Subgroup.mem_centralizer_iff.mp hlc (m : Γ) hm
@@ -94,8 +95,8 @@ theorem validM_of {J A L X : Subgroup Γ} (hJW : J ≤ Subgroup.normalizer (W : 
   have hinv : ∀ {B : Subgroup Γ}, B ≤ Subgroup.normalizer (X : Set Γ) →
       ∀ s ∈ autOn B W, ∀ x ∈ X.subgroupOf W, s x ∈ X.subgroupOf W := by
     intro B hBX s hs x hx
-    obtain ⟨g, hgB, rfl⟩ := Setup.mem_autOn_iff.mp hs
-    rw [Subgroup.mem_subgroupOf, Setup.coe_conjAct_apply]
+    obtain ⟨g, hgB, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.mp hs
+    rw [Subgroup.mem_subgroupOf, F95gens_conjAct_apply]
     exact (Subgroup.mem_normalizer_iff.mp (hBX hgB) _).mp hx
   refine ⟨hinv hAX, hinv hLX, ?_, hO, ?_⟩
   ·
@@ -110,14 +111,14 @@ theorem validM_of {J A L X : Subgroup Γ} (hJW : J ≤ Subgroup.normalizer (W : 
       have hc : (conjAct W ⟨l, hLW hl⟩ (⟨a, haW⟩ : ↥W)⁻¹ * ((⟨a, haW⟩ : ↥W)⁻¹)⁻¹ : ↥W) =
           (⟨a, haW⟩ : ↥W) * conjAct W ⟨l, hLW hl⟩ (⟨a, haW⟩ : ↥W)⁻¹ := by
         rw [inv_inv, mul_comm]
-      rw [Subgroup.coe_subtype, hc, Subgroup.coe_mul, Setup.coe_conjAct_apply,
+      rw [Subgroup.coe_subtype, hc, Subgroup.coe_mul, F95gens_conjAct_apply,
         commutatorElement_def]
       simp [mul_assoc]
     have hw' : (w : Γ) ∈ (commS (autOn L W) (X.subgroupOf W)).map W.subtype :=
       hle (by rw [hcomm]; exact hw)
     obtain ⟨y, hy, hyw⟩ := hw'
     rwa [show y = w from Subtype.ext hyw] at hy
-  · rw [Ch11.SecC.B51.fixV_autOn hLW, Ch11.SecC.B51.inf_subgroupOf_eq,
+  · rw [Ch11.SecA.fixV_autOn_eq_subgroupOf hLW, subgroupOf_inf_subgroupOf,
       Subgroup.relIndex_subgroupOf hXW]
     exact hcard
 

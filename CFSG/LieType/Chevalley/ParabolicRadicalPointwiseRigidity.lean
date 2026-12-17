@@ -138,10 +138,6 @@ theorem eq_of_conj_pinnedX_eq
     ⟨hγ, hγp⟩ hne h3
   exact absurd hmem.2.2 (by omega)
 
-theorem rootChar_mul_tuple (a b : Fin τ.rank → Kˣ) (v : Fin τ.rank → ℤ) :
-    rootChar (a * b) v = rootChar a v * rootChar b v := by
-  simp only [rootChar, Pi.mul_apply, mul_zpow, Finset.prod_mul_distrib]
-
 theorem exists_mem_parabolicRadicalRoots
     {J : Set (Fin τ.rank)} (hJ : J ≠ Set.univ) :
     ∃ γ, γ ∈ parabolicRadicalRoots τ J := by
@@ -205,7 +201,7 @@ theorem Chevalley_parabolic_radical_diagonal_field_pointwise_rigidity
       have h2 : u * pinnedX τ K γ ((rootChar c γ : K) * δ s) * u⁻¹ = pinnedX τ K γ s := by
         have e : pinnedX τ K γ ((rootChar c γ : K) * δ s) = rootDiagUnit τ b *
             pinnedX τ K γ ((rootChar a γ : K) * δ s) * (rootDiagUnit τ b)⁻¹ := by
-          rw [rootDiagUnit_conj_pinnedX b hγr, hc, rootChar_mul_tuple, Units.val_mul, mul_assoc]
+          rw [rootDiagUnit_conj_pinnedX b hγr, hc, ClassicalInvolution.ModelFacts.Levi.rootChar_mul, Units.val_mul, mul_assoc]
         rw [e]
         conv_rhs => rw [← h1]
         group
@@ -227,7 +223,7 @@ theorem Chevalley_parabolic_radical_diagonal_field_pointwise_rigidity
     have hc1 : c = 1 := funext fun i => by
       have h1 : φ (Pi.single i 1) = 0 := hle (Submodule.mem_top (x := Pi.single i 1))
       change Additive.ofMul (rootChar c (Pi.single i 1)) = 0 at h1
-      rw [rootChar_single] at h1
+      rw [RankThree.PartOne.KE.CTTorus.rootChar_single] at h1
       exact h1
     have hδ : δ = 1 := by
       obtain ⟨γ₀, hγ₀⟩ := exists_mem_parabolicRadicalRoots hJ

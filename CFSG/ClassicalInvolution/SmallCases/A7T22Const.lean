@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.SmallCases.A7T22Alpha
 public import CFSG.ClassicalInvolution.Asc77.AscT7BConst
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -51,9 +53,9 @@ theorem exists_sylow_triple (h : Hyp22G Ω K K' K₃ z u₁ u₂ u₃) :
   set Z₁ := Subgroup.zpowers u₁ with hZ₁
   set Z₂ := Subgroup.zpowers u₂ with hZ₂
   set Z₃ := Subgroup.zpowers u₃ with hZ₃
-  have p₁ : IsPGroup 2 ↥Z₁ := T7A.isPGroup_zpowers_of_orderOf_four h.hu₁.2
-  have p₂ : IsPGroup 2 ↥Z₂ := T7A.isPGroup_zpowers_of_orderOf_four h.hu₂.2
-  have p₃ : IsPGroup 2 ↥Z₃ := T7A.isPGroup_zpowers_of_orderOf_four h.hu₃.2
+  have p₁ : IsPGroup 2 ↥Z₁ := isPGroup_zpowers_of_orderOf_four h.hu₁.2
+  have p₂ : IsPGroup 2 ↥Z₂ := isPGroup_zpowers_of_orderOf_four h.hu₂.2
+  have p₃ : IsPGroup 2 ↥Z₃ := isPGroup_zpowers_of_orderOf_four h.hu₃.2
   have cm : ∀ {a b : G}, a * b = b * a → Commutes (Subgroup.zpowers a) (Subgroup.zpowers b) := by
     intro a b hab x hx y hy
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
@@ -246,7 +248,7 @@ theorem alpha_eq_of_datum (hα : AlphaConst Ω z) {L L' L₃ : Subgroup G} {x₁
   have hαg : alphaOf (Subgroup.closure ({(g * x₁ * g⁻¹) * (g * x₂ * g⁻¹), z} : Set G)) =
       alphaOf (Subgroup.closure ({x₁ * x₂, z} : Set G)) := by
     have e : (g * x₁ * g⁻¹) * (g * x₂ * g⁻¹) = g * (x₁ * x₂) * g⁻¹ := by group
-    have e2 := T7A.conjSub_closure_pair g (x₁ * x₂) z
+    have e2 := Asc77.conjSub_closure_pair g (x₁ * x₂) z
     rw [hgz] at e2
     rw [e, ← e2, alphaOf_conjSub]
     exact mem_normalizer_iff_conjSub_eq.mp (hXα' hgX)
@@ -302,8 +304,8 @@ theorem alpha_eq_of_datum (hα : AlphaConst Ω z) {L L' L₃ : Subgroup G} {x₁
   have hconj₂ : g * x₂ * g⁻¹ ∈ Q ⊓ L' := (hSylL hL'V hS' hSL').2 (conj_mem_conjSub k₂)
   have hu₁ : u₁ ∈ Q ⊓ K := ⟨hRK h₁, hR.1 h₁⟩
   have hu₂ : u₂ ∈ Q ⊓ K' := ⟨hRK' h₂, hR'.1 h₂⟩
-  have ho₁ : orderOf (g * x₁ * g⁻¹) = 4 := by rw [T7B.orderOf_conj']; exact h'.hu₁.2
-  have ho₂ : orderOf (g * x₂ * g⁻¹) = 4 := by rw [T7B.orderOf_conj']; exact h'.hu₂.2
+  have ho₁ : orderOf (g * x₁ * g⁻¹) = 4 := by rw [Asc77.orderOf_conj_mul_inv_eq]; exact h'.hu₁.2
+  have ho₂ : orderOf (g * x₂ * g⁻¹) = 4 := by rw [Asc77.orderOf_conj_mul_inv_eq]; exact h'.hu₂.2
   have hmain := h.const_on_family hα hM₀V (by simp [hM₀]) (by simp [hM₀]) (by simp [hM₀]) hQ2
     hSyl K (by simp [hM₀]) K' (by simp [hM₀]) L (by simp [hM₀]) L' (by simp [hM₀]) h.hne.symm
     h'.hne.symm u₁ hu₁ u₂ hu₂ _ hconj₁ _ hconj₂ h.hu₁.2 h.hu₂.2 ho₁ ho₂
@@ -321,7 +323,7 @@ theorem centralizer_le_normalizer_alpha (hα : AlphaConst Ω z)
   have hd := h.conj hcz
   have heq := alpha_eq_of_datum hα hd h
   have e : (c * u₁ * c⁻¹) * (c * u₂ * c⁻¹) = c * (u₁ * u₂) * c⁻¹ := by group
-  have e2 := T7A.conjSub_closure_pair c (u₁ * u₂) z
+  have e2 := Asc77.conjSub_closure_pair c (u₁ * u₂) z
   rw [hcz] at e2
   rw [e, ← e2, alphaOf_conjSub] at heq
   exact mem_normalizer_iff_conjSub_eq.mpr heq

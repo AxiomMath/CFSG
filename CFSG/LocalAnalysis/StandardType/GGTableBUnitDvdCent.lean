@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTableBUnitDvdAct
 public import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerTypeADvdCent
 public import CFSG.LocalAnalysis.StandardType.GGTDCentFour
+import CFSG.Mathlib.Logic.Equiv.Defs
+import CFSG.Shared.Mathlib.Logic.Equiv.Basic
 
 public section
 
@@ -51,22 +53,6 @@ theorem isDiag_of_conj_comm [Finite K] (hM : Model φ) (hK : Nat.card K = (2 ^ n
   simp only [Subgroup.coe_mul, Units.val_mul] at h5
   rw [hDm] at h5
   rw [h5, hc, ← smul_one_eq_diagonal, Matrix.mul_smul, Matrix.mul_one]
-
-theorem conj_mem_of_selfCent {A : Subgroup (MulAut L')} (hsc : GGTorusSelfCent p A)
-    (hdiag : ∀ a ∈ A, ∃ t : Fin d → K, ActsDiagU φ a t) {D : ↥(unitarySU 2 n K d)}
-    {u : Fin d → K} (hD : ((D : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) = diagonal u)
-    (hu : ∀ i, u i ^ p = 1) : MulAut.conj (φ D) ∈ A := by
-  refine hsc (φ D) (fun a ha => ?_) ?_
-  · obtain ⟨t, hat⟩ := hdiag a ha
-    exact hat.fix_of_diagonal D hD
-  · rw [← map_pow]
-    have hDp : D ^ p = 1 := by
-      apply Subtype.ext
-      apply Units.ext
-      have e : u ^ p = fun _ => (1 : K) := funext hu
-      simp only [Subgroup.coe_pow, Units.val_pow_eq_pow_val, Subgroup.coe_one, Units.val_one]
-      rw [hD, diagonal_pow, e, diagonal_one]
-    rw [hDp, map_one]
 
 theorem exists_actsDiagU_of_gen {A : Subgroup (MulAut L')}
     (hfull : ∀ t : Fin d → K, (∀ i, t i ^ p = 1) → ∏ i, t i = 1 →
@@ -166,11 +152,11 @@ theorem conj_mem_of_invariant [Finite K] (hM : Model φ) (hp : p.Prime) (hpq : p
       ∃ a ∈ A, ActsDiagU φ a v := by
     intro v hv hvp
     obtain ⟨E, hE⟩ := exists_diagSU hM.field hpq hv hvp
-    exact ⟨_, conj_mem_of_selfCent hsc hdiag hE hv, actsDiagU_conj hE⟩
+    exact ⟨_, conj_mem_of_selfCent hsc hdiag hE hv, LineU.actsDiagU_conj hE⟩
   have hPv : ∀ k l : Fin d, k ≠ l → ∀ m : ℕ, ∀ c ∈ A,
       ActsDiagU φ c (TypeA.ggPairVec k l (lam ^ m)) → c ∈ A' := by
     intro k l hkl m c _ hcE
-    obtain ⟨ρ, hρk, hρl⟩ := TypeA.exists_perm_pair hkl hij'
+    obtain ⟨ρ, hρk, hρl⟩ := exists_perm_pair hkl hij'
     have hbm : ActsDiagU φ (b ^ m) (TypeA.ggPairVec i j (lam ^ m)) := by
       have h1 := hbt.pow m
       rwa [TypeA.ggPairVec_pow] at h1
@@ -184,7 +170,7 @@ theorem conj_mem_of_invariant [Finite K] (hM : Model φ) (hp : p.Prime) (hpq : p
     rwa [hD, det_diagonal] at h1
   obtain ⟨c', -, hc'A', hc'E⟩ := exists_actsDiagU_of_gen hfull hlamprim hp (by omega)
     (fun c => c ∈ A') A'.one_mem (fun a _ b _ ha hb => A'.mul_mem ha hb) hPv hu hDprod
-  rw [actsDiagU_unique hM.surj (actsDiagU_conj hD) hc'E]
+  rw [actsDiagU_unique hM.surj (LineU.actsDiagU_conj hD) hc'E]
   exact hc'A'
 
 end CFSG.StandardType.UnitTB

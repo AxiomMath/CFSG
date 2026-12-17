@@ -287,7 +287,7 @@ theorem exists_triple_of_threeOrth (hp2 : p ≠ 2) (hq : 5 ≤ p ^ e) (hfund : G
     ∃ R₁ ∈ ModelFund p t k e, ∃ R₂ ∈ ModelFund p t k e, ∃ R₃ ∈ ModelFund p t k e,
       R₁ ≠ R₂ ∧ R₁ ≠ R₃ ∧ R₂ ≠ R₃ ∧ Commutes R₁ R₂ ∧ Commutes R₁ R₃ ∧ Commutes R₂ R₃ := by
   obtain ⟨γ, δ, ε, hγ, hδ, hε, h12, h13, h23⟩ := h
-  obtain ⟨_, _, _, hext⟩ := ModelFacts.hasBruhatDatum t k p e Fact.out (ih8_isFundTag_mf hfund) hadm
+  obtain ⟨_, _, _, hext⟩ := ModelFacts.hasBruhatDatum t k p e Fact.out (isFundTag_modelFacts hfund) hadm
   have hmem : ∀ {γ : Fin (modelUniv t k p e Fact.out).D.rank → ℤ},
       ModelFacts.IsLongestRoot (modelUniv t k p e Fact.out).D γ →
       ((modelUniv t k p e Fact.out).D.rootGroup γ ⊔
@@ -326,7 +326,7 @@ theorem shapeTriple_of_datum (M : Ih8Model p f Ω t k e) (hp2 : p ≠ 2) (hq : 5
   have hcls := M.fund_subset_cls hne hG2 hD4
   have key : ∀ {R S : Subgroup (modelUniv t k p e Fact.out).K}, R ∈ ModelFund p t k e →
       S ∈ ModelFund p t k e → R ≠ S → R.map M.ψ ≠ S.map M.ψ := fun hR hS hRS h =>
-    hRS (ih8_eq_of_map_eq M.ψ M.ker_le_center (M.fund_perfect hp2 hD4 hq _ hR)
+    hRS (RouteD.eq_of_map_eq_of_perfect M.ψ M.ker_le_center (M.fund_perfect hp2 hD4 hq _ hR)
       (M.fund_perfect hp2 hD4 hq _ hS) h)
   refine ⟨![R₁.map M.ψ, R₂.map M.ψ, R₃.map M.ψ], ?_, ?_, ?_⟩
   · intro i
@@ -348,13 +348,13 @@ theorem shapeTriple_of_datum (M : Ih8Model p f Ω t k e) (hp2 : p ≠ 2) (hq : 5
   · intro i j hij a ha b hb
     fin_cases i <;> fin_cases j
     · exact absurd rfl hij
-    · exact ih8_commutes_map M.ψ c12 a ha b hb
-    · exact ih8_commutes_map M.ψ c13 a ha b hb
-    · exact (ih8_commutes_map M.ψ c12).symm a ha b hb
+    · exact RouteD.commutes_map M.ψ c12 a ha b hb
+    · exact RouteD.commutes_map M.ψ c13 a ha b hb
+    · exact (RouteD.commutes_map M.ψ c12).symm a ha b hb
     · exact absurd rfl hij
-    · exact ih8_commutes_map M.ψ c23 a ha b hb
-    · exact (ih8_commutes_map M.ψ c13).symm a ha b hb
-    · exact (ih8_commutes_map M.ψ c23).symm a ha b hb
+    · exact RouteD.commutes_map M.ψ c23 a ha b hb
+    · exact (RouteD.commutes_map M.ψ c13).symm a ha b hb
+    · exact (RouteD.commutes_map M.ψ c23).symm a ha b hb
     · exact absurd rfl hij
 
 theorem shapeTriple_of_large {π : Bool} (M : Ih8Model p f Ω t k e) (hp2 : p ≠ 2)

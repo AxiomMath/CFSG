@@ -6,6 +6,7 @@ public import CFSG.LargeExtraspecial.S12DWCount
 public import CFSG.LargeExtraspecial.A2ModOrdCard
 public import CFSG.GroupTheory.WeirSylow.OrthogonalOrders
 import all CFSG.Timmesfeld.Orders.Distinct
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -96,13 +97,7 @@ theorem not_twentythree_dvd_card_M_of_E8
   rw [card_M_of_E8 S hw hE]
   norm_num
 
-theorem isPrimitivePrimeDivisor_seventeen : Timmesfeld.IsPrimitivePrimeDivisor 17 8 :=
-  ⟨by norm_num, by norm_num, fun j hj0 hj => by interval_cases j <;> norm_num⟩
-
 theorem isPrimitivePrimeDivisor_127 : Timmesfeld.IsPrimitivePrimeDivisor 127 7 :=
-  ⟨by norm_num, by norm_num, fun j hj0 hj => by interval_cases j <;> norm_num⟩
-
-theorem isPrimitivePrimeDivisor_nineteen : Timmesfeld.IsPrimitivePrimeDivisor 19 18 :=
   ⟨by norm_num, by norm_num, fun j hj0 hj => by interval_cases j <;> norm_num⟩
 
 theorem profile_facts {m N N₀ p k : ℕ} {Z : ℕ → Prop}
@@ -170,48 +165,48 @@ theorem outcome_E7
   ·
     exfalso
     obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
-    have hc := LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) h
+    have hc := ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h
     have hm : Nat.card H = ordA k (2 ^ f) := by
       simpa using (Timmesfeld.card_statedClassicalModel_two hc).1 rfl
     rw [hm] at h2 h17
     obtain ⟨hN, hZ⟩ := profile_facts (Timmesfeld.Orders.profile_ordA (by omega) hf) h2
-      isPrimitivePrimeDivisor_seventeen (by norm_num) h17
+      CGT.Timmesfeld75.isPrimitivePrimeDivisor_seventeen (by norm_num) h17
     exact not_profile_A_17 (by omega) hN hZ
   ·
     exfalso
-    have hc := LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) h
+    have hc := ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h
     rw [(Timmesfeld.card_statedClassicalModel_two hc).2.2.1 rfl] at h2 h17
     obtain ⟨hN, hZ⟩ := profile_facts (Timmesfeld.Orders.profile_ordBC hf) h2
-      isPrimitivePrimeDivisor_seventeen (by norm_num) h17
+      CGT.Timmesfeld75.isPrimitivePrimeDivisor_seventeen (by norm_num) h17
     exact not_profile_BC_17 hn hN hZ
   ·
     exfalso
-    have hc := LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) h
+    have hc := ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h
     rw [(Timmesfeld.card_statedClassicalModel_two hc).2.2.2.1 rfl] at h2
     obtain ⟨hN, -⟩ := profile_facts (Timmesfeld.Orders.profile_ordD (by omega) hf) h2
-      isPrimitivePrimeDivisor_seventeen (by norm_num) (by
+      CGT.Timmesfeld75.isPrimitivePrimeDivisor_seventeen (by norm_num) (by
         rw [(Timmesfeld.card_statedClassicalModel_two hc).2.2.2.1 rfl] at h17; exact h17)
     exact not_profile_D_63 hN
   ·
     exfalso
-    have hc := LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) h
+    have hc := ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h
     rw [(Timmesfeld.card_statedClassicalModel_two hc).2.2.2.2 rfl] at h2
     obtain ⟨hN, -⟩ := profile_facts (Timmesfeld.Orders.profile_ordTwistedD (by omega) hf) h2
-      isPrimitivePrimeDivisor_seventeen (by norm_num) (by
+      CGT.Timmesfeld75.isPrimitivePrimeDivisor_seventeen (by norm_num) (by
         rw [(Timmesfeld.card_statedClassicalModel_two hc).2.2.2.2 rfl] at h17; exact h17)
     exact not_profile_D_63 hN
   ·
     exfalso
-    have hc := Timmesfeld.Final.chevalleyExceptionalModel_of_lieModel (by decide) h
+    have hc := ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional (by decide) h
     rw [Timmesfeld.ExceptionalOrders.card_of_untwistedChevalleyModel_G2 hc.2] at h2 h17
     obtain ⟨hN, -⟩ := profile_facts (Timmesfeld.Orders.profile_ordG2 (by omega)) h2
-      isPrimitivePrimeDivisor_seventeen (by norm_num) h17
+      CGT.Timmesfeld75.isPrimitivePrimeDivisor_seventeen (by norm_num) h17
     omega
   ·
     have hct : t ∈ chevalleyExceptionalTags := by
       simp only [Finset.mem_insert, Finset.mem_singleton] at ht
       rcases ht with rfl | rfl | rfl | rfl | rfl | rfl <;> decide
-    have hc := Timmesfeld.Final.chevalleyExceptionalModel_of_lieModel hct h
+    have hc := ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional hct h
     simp only [Finset.mem_insert, Finset.mem_singleton] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl | rfl
     · exfalso
@@ -219,43 +214,43 @@ theorem outcome_E7
         Timmesfeld.card_chevalleyExceptionalModel_two hc
       rw [hm] at h2 h17
       obtain ⟨hN, -⟩ := profile_facts (Timmesfeld.Orders.profile_ordTrialityD4 hf) h2
-        isPrimitivePrimeDivisor_seventeen (by norm_num) h17
+        CGT.Timmesfeld75.isPrimitivePrimeDivisor_seventeen (by norm_num) h17
       omega
     · exfalso
       have hm : Nat.card H = ordF4 (2 ^ f) := Timmesfeld.card_chevalleyExceptionalModel_two hc
       rw [hm] at h2 h17
       obtain ⟨hN, -⟩ := profile_facts (Timmesfeld.Orders.profile_ordF4 hf) h2
-        isPrimitivePrimeDivisor_seventeen (by norm_num) h17
+        CGT.Timmesfeld75.isPrimitivePrimeDivisor_seventeen (by norm_num) h17
       omega
     · exfalso
       have hm : Nat.card H = ordE6 (2 ^ f) := Timmesfeld.card_chevalleyExceptionalModel_two hc
       rw [hm] at h2 h17
       obtain ⟨hN, -⟩ := profile_facts (Timmesfeld.Orders.profile_ordE6 hf) h2
-        isPrimitivePrimeDivisor_seventeen (by norm_num) h17
+        CGT.Timmesfeld75.isPrimitivePrimeDivisor_seventeen (by norm_num) h17
       omega
     · exfalso
       have hm : Nat.card H = ordTwistedE6 (2 ^ f) :=
         Timmesfeld.card_chevalleyExceptionalModel_two hc
       rw [hm] at h2 h17
       obtain ⟨hN, -⟩ := profile_facts (Timmesfeld.Orders.profile_ordTwistedE6 hf) h2
-        isPrimitivePrimeDivisor_seventeen (by norm_num) h17
+        CGT.Timmesfeld75.isPrimitivePrimeDivisor_seventeen (by norm_num) h17
       omega
     · have hm : Nat.card H = ordE7 (2 ^ f) := Timmesfeld.card_chevalleyExceptionalModel_two hc
       rw [hm] at h2 h17
       obtain ⟨hN, -⟩ := profile_facts (Timmesfeld.Orders.profile_ordE7 hf) h2
-        isPrimitivePrimeDivisor_seventeen (by norm_num) h17
+        CGT.Timmesfeld75.isPrimitivePrimeDivisor_seventeen (by norm_num) h17
       obtain rfl : f = 1 := by omega
       exact h
     · exfalso
       have hm : Nat.card H = ordE8 (2 ^ f) := Timmesfeld.card_chevalleyExceptionalModel_two hc
       rw [hm] at h2 h17
       obtain ⟨hN, -⟩ := profile_facts (Timmesfeld.Orders.profile_ordE8 hf) h2
-        isPrimitivePrimeDivisor_seventeen (by norm_num) h17
+        CGT.Timmesfeld75.isPrimitivePrimeDivisor_seventeen (by norm_num) h17
       omega
   ·
     exfalso
     obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ :=
-      LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) h
+      ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h
     rw [Nat.card_congr e.toEquiv, Timmesfeld.ClassicalOrders.card_statedProj_statedSU
       Nat.prime_three le_rfl hK (by norm_num)] at h17
     revert h17
@@ -279,7 +274,7 @@ theorem chevalleyExceptionalModel_E7_of_outcome
     {H : Type} [Group H]
     (h : Timmesfeld.Outcome H) (h2 : (Nat.card H).factorization 2 = 63) (h17 : 17 ∣ Nat.card H) :
     ChevalleyExceptionalModel H .E7 2 1 :=
-  Timmesfeld.Final.chevalleyExceptionalModel_of_lieModel (by decide) (outcome_E7 h h2 h17)
+  ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional (by decide) (outcome_E7 h h2 h17)
 
 theorem not_profile_A_E8 {k f : ℕ} (hk : 2 ≤ k) (hN : f * (k * (k + 1) / 2) = 120)
     (h127 : Timmesfeld.Orders.zA k f 7) (h19 : Timmesfeld.Orders.zA k f 18) : False := by
@@ -343,7 +338,7 @@ theorem outcome_E8
   ·
     exfalso
     obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
-    have hc := LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) h
+    have hc := ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h
     have hm : Nat.card H = ordA k (2 ^ f) := by
       simpa using (Timmesfeld.card_statedClassicalModel_two hc).1 rfl
     rw [hm] at h2 h19 h127
@@ -354,7 +349,7 @@ theorem outcome_E8
     exact not_profile_A_E8 (by omega) hN hZ7 hZ18
   ·
     exfalso
-    have hc := LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) h
+    have hc := ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h
     rw [(Timmesfeld.card_statedClassicalModel_two hc).2.2.1 rfl] at h2
     obtain ⟨hN, -⟩ := profile_facts (Timmesfeld.Orders.profile_ordBC hf) h2
       isPrimitivePrimeDivisor_127 (by norm_num) (by
@@ -362,21 +357,21 @@ theorem outcome_E8
     exact not_profile_BC_E8 hn hN
   ·
     exfalso
-    have hc := LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) h
+    have hc := ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h
     rw [(Timmesfeld.card_statedClassicalModel_two hc).2.2.2.1 rfl] at h2 h127
     obtain ⟨hN, hZ⟩ := profile_facts (Timmesfeld.Orders.profile_ordD (by omega) hf) h2
       isPrimitivePrimeDivisor_127 (by norm_num) h127
     exact not_profile_D_E8 hn hN (.inl hZ)
   ·
     exfalso
-    have hc := LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) h
+    have hc := ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h
     rw [(Timmesfeld.card_statedClassicalModel_two hc).2.2.2.2 rfl] at h2 h127
     obtain ⟨hN, hZ⟩ := profile_facts (Timmesfeld.Orders.profile_ordTwistedD (by omega) hf) h2
       isPrimitivePrimeDivisor_127 (by norm_num) h127
     exact not_profile_D_E8 hn hN (.inr hZ)
   ·
     exfalso
-    have hc := Timmesfeld.Final.chevalleyExceptionalModel_of_lieModel (by decide) h
+    have hc := ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional (by decide) h
     rw [Timmesfeld.ExceptionalOrders.card_of_untwistedChevalleyModel_G2 hc.2] at h2 h127
     obtain ⟨hN, hZ⟩ := profile_facts (Timmesfeld.Orders.profile_ordG2 (by omega)) h2
       isPrimitivePrimeDivisor_127 (by norm_num) h127
@@ -388,7 +383,7 @@ theorem outcome_E8
     have hct : t ∈ chevalleyExceptionalTags := by
       simp only [Finset.mem_insert, Finset.mem_singleton] at ht
       rcases ht with rfl | rfl | rfl | rfl | rfl | rfl <;> decide
-    have hc := Timmesfeld.Final.chevalleyExceptionalModel_of_lieModel hct h
+    have hc := ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional hct h
     simp only [Finset.mem_insert, Finset.mem_singleton] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl | rfl
     · exfalso
@@ -438,7 +433,7 @@ theorem outcome_E8
   ·
     exfalso
     obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ :=
-      LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) h
+      ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h
     rw [Nat.card_congr e.toEquiv, Timmesfeld.ClassicalOrders.card_statedProj_statedSU
       Nat.prime_three le_rfl hK (by norm_num)] at h127
     revert h127
@@ -463,6 +458,6 @@ theorem chevalleyExceptionalModel_E8_of_outcome
     (h : Timmesfeld.Outcome H) (h2 : (Nat.card H).factorization 2 = 120)
     (h19 : 19 ∣ Nat.card H) (h127 : 127 ∣ Nat.card H) :
     ChevalleyExceptionalModel H .E8 2 1 :=
-  Timmesfeld.Final.chevalleyExceptionalModel_of_lieModel (by decide) (outcome_E8 h h2 h19 h127)
+  ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional (by decide) (outcome_E8 h h2 h19 h127)
 
 end CFSG.GF2Type.SmithTypeE

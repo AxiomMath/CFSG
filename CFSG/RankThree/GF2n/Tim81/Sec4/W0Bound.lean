@@ -7,6 +7,7 @@ public import CFSG.RankThree.GF2n.Tim81.Sec2.NaturalFixed
 public import CFSG.RankThree.GF2n.Tim81.Sec2.SzCor23
 public import CFSG.RankThree.GF2n.Tim81.Sec2.SL2Small
 public import CFSG.GroupTheory.CommutingProductFixedSubgroup
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -397,7 +398,7 @@ private theorem inf_centralizer_conj_eq_conj {W₀ : Subgroup G} {g t : G}
     W₀ ⊓ Subgroup.centralizer ({g * t * g⁻¹} : Set G) =
       conjSubgroup g (W₀ ⊓ Subgroup.centralizer ({t} : Set G)) := by
   rw [centralizer_conj_singleton, CFSG.RankThree.GF2n.conjSubgroup_inf,
-    conjSubgroup_eq_self_iff.mpr (hN hg)]
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hN hg)]
 
 private theorem commute_of_le_xOf (h : RootHyp M V) (hPH : Pc M V ≤ H)
     (hVH : V ≤ inSubgroup (pCore 2) H) {W₀ : Subgroup G} (hW₀ : W₀ ≤ Tim79a.xOf V H)
@@ -636,7 +637,7 @@ private theorem card_inf_centralizer_le_of_mem_Pc_not_kOf
     have h1 : g⁻¹ * t * (g⁻¹)⁻¹ = y := by rw [inv_inv]
     rw [h1] at hconj
     rw [hconj]
-    exact card_conjSubgroup g⁻¹ (W₀ ⊓ Subgroup.centralizer ({t} : Set G))
+    exact Stroth80.natCard_conjSubgroup g⁻¹ (W₀ ⊓ Subgroup.centralizer ({t} : Set G))
   rw [hcardCx, hcardY]
   exact hcardCt
 
@@ -693,10 +694,10 @@ private theorem inf_Pc_conj_Pc_inf_W0_setup
   obtain ⟨t, htH, htK, ht2, htP, htP'⟩ := exists_swap_of_isL2OrSz h hPH hVH hH hnM hL
   have htA : conjSubgroup t A = B := by
     rw [hA, hB, CFSG.RankThree.GF2n.conjSubgroup_inf, htP,
-      conjSubgroup_eq_self_iff.mpr (hN htH)]
+      LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hN htH)]
   have htB : conjSubgroup t B = A := by
     rw [hA, hB, CFSG.RankThree.GF2n.conjSubgroup_inf, htP',
-      conjSubgroup_eq_self_iff.mpr (hN htH)]
+      LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hN htH)]
   have hcardCt : Nat.card ↥(W₀ ⊓ Subgroup.centralizer ({t} : Set G)) ≤ Nat.card A :=
     card_inf_centralizer_le_of_swap (X := G) hWsup hAB hcomm htA htB
   exact ⟨A, t, hA, hcardW, htH, htK, ht2, hcardCt⟩

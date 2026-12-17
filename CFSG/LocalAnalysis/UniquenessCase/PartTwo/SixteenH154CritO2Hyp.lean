@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154CritO2
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -16,19 +17,6 @@ theorem s16h_preTil_mono (V₀ V : Subgroup G) (hV : IsElemAbelian 2 V)
   intro g hg
   obtain ⟨x, hx, hxS⟩ := (mem_preTil V₀ V hV S).1 hg
   exact (mem_preTil V₀ V hV T).2 ⟨x, hx, h hxS⟩
-
-omit [Finite G] in
-theorem s16h_isPGroup_two_of_le {V U : Subgroup G} (hV : IsElemAbelian 2 V) (hUV : U ≤ V) :
-    IsPGroup 2 U := by
-  intro g
-  refine ⟨1, Subtype.ext ?_⟩
-  simpa using hV.2 g.1 (hUV g.2)
-
-theorem s16h_wConj_le_v (D : Data G) {V₀ V L : Subgroup G} (h : Hyp151 D V₀ V L)
-    {X : Subgroup G} (hX : X ∈ wConj D.M V₀ V h.isElemAbelian L) : X ≤ V := by
-  obtain ⟨m, hm, rfl⟩ := hX
-  rw [← s15_Infra_wSub_conjSubgroup V₀ V L h.isElemAbelian (s16h_le_stabTil h hm)]
-  exact preTil_le V₀ V h.isElemAbelian _
 
 theorem s16h_sup_le_preTil (D : Data G) {V₀ V L : Subgroup G} (h : Hyp151 D V₀ V L)
     (hv1 : v1Sub D.M V₀ V h.isElemAbelian L ≤ V₀) {x y : G} (hx : x ∈ D.M) (hy : y ∈ D.M) :
@@ -59,7 +47,7 @@ theorem s16h_uniqueMax_of_blockBound_one (D : Data G) (h61 : UC6.R6_1 D) (h127 :
     omega
   obtain ⟨E, hEM, hE, hEcard⟩ :=
     c23_exists_elemAbelian_card_pow (p := q) (M := D.M) (k := 4) hpp.1
-      (by rw [UC6.groupPRank_eq_pRank]; exact h4)
+      (by rw [UniqueFourCatalog.groupPRank_eq_pRank]; exact h4)
   set E₁ := E ⊓ nBar D.M V₀ V hV L with hE₁
   have h3 := s16h_card_le_three_mul_card_inf_nBar D h.hyp151 hs hEM
   have hcard := s16h_card_le_pow_mul_card_inf_preBarSub D h.hyp151 hBB (E := E₁)
@@ -101,7 +89,7 @@ theorem s16h_uniqueMax_or_dvd_of_blockBound_one (D : Data G) (h61 : UC6.R6_1 D)
     have huV : u ∈ V := preTil_le V₀ V hV _ hu'
     obtain ⟨E, hEM, hE, hEcard⟩ :=
       c23_exists_elemAbelian_card_pow (p := q) (M := D.M) (k := 4) hpp.1
-        (by rw [UC6.groupPRank_eq_pRank]; exact h4)
+        (by rw [UniqueFourCatalog.groupPRank_eq_pRank]; exact h4)
     have hcard := s16h_card_le_sq_mul_card_inf_preBarSub_sup D h.hyp151 hs hpp.1 hpp.2 hBB hEM hE
       hx hy
     set P := (E ⊓ nBar D.M V₀ V hV L) ⊓ preBarSub D.M V₀ V hV (centSub (wTil V₀ V hV
@@ -168,7 +156,7 @@ theorem s16h_unique₂_of_unique₁_three (D : Data G) {V₀ V L : Subgroup G} (
     · exact absurd h' (fun e => hZ (Or.inl e))
     · exact absurd h' (fun e => hZ (Or.inr e))
   have hv1z : conjSubgroup (v1Sub D.M V₀ V hV L) z = v1Sub D.M V₀ V hV L :=
-    conjSubgroup_eq_iff_mem_normalizer.2 (s15_Infra_le_normalizer_v1Sub h.hyp125 hV hz)
+    conjSubgroup_eq_iff_mem_normalizer.2 (s15_LP_le_normalizer_v1Sub h.hyp125 hV hz)
   have hV1z : v1Sub D.M V₀ V hV L ≤ conjSubgroup (wSub V₀ V hV L ⊔ v1Sub D.M V₀ V hV L) z :=
     calc v1Sub D.M V₀ V hV L = conjSubgroup (v1Sub D.M V₀ V hV L) z := hv1z.symm
       _ ≤ conjSubgroup (wSub V₀ V hV L ⊔ v1Sub D.M V₀ V hV L) z :=
@@ -194,13 +182,13 @@ theorem s16h_inf_eq_bot_of_blockBound_one (D : Data G) (h61 : UC6.R6_1 D) (h127 
       conjSubgroup (wSub V₀ V h.hyp151.isElemAbelian L ⊔
         v1Sub D.M V₀ V h.hyp151.isElemAbelian L) g = ⊥ := by
   have hV := h.hyp151.isElemAbelian
-  have hV1 := s15_Infra_v1Sub_le (L := L) h.hyp151.hyp125 hV
+  have hV1 := s15_LP_v1Sub_le (L := L) h.hyp151.hyp125 hV
   have h1 := s16h_uniqueMax_of_blockBound_one D h61 h127 h hs.le hq h4 hBB
   exact s16h_inf_conjSubgroup_eq_bot_of_strong D.maxLocal
     (fun _ hg' => s16h_not_dvd_inf_conjSubgroup hsp hg')
-    (s16h_isPGroup_two_of_le hV (sup_le (sup_le (s16h_wConj_le_v D h.hyp151 hX)
-      (s16h_wConj_le_v D h.hyp151 hY)) hV1))
-    (s16h_isPGroup_two_of_le hV (sup_le (preTil_le V₀ V hV _) hV1))
+    (RankThree.GF2n.Tim77.notation_isPGroup_two_of_le hV (sup_le (sup_le (s16c34_wConj_le_v D h.hyp151 hX)
+      (s16c34_wConj_le_v D h.hyp151 hY)) hV1))
+    (RankThree.GF2n.Tim77.notation_isPGroup_two_of_le hV (sup_le (preTil_le V₀ V hV _) hV1))
     (s16h_uniqueMax_or_dvd_of_blockBound_one D h61 h127 h hs hq h4 hv1 hBB hX hY)
     (s16h_unique₁_of_wSub D h.hyp151 hv1 h1) hg
 

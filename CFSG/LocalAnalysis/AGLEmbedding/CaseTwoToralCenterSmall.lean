@@ -12,6 +12,9 @@ public import CFSG.LocalAnalysis.AGLEmbedding.WeakBlockInputs
 import CFSG.Assembly.ComponentTypeDefs
 import CFSG.Assembly.RankThreeEvenDefs
 import CFSG.LocalAnalysis.AGLEmbedding.ResidualFiveOddCore
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_2
 
 public section
 
@@ -85,7 +88,7 @@ theorem D1PhaseThree.false_of_center_small (h : D1PhaseThree 3 P M H R)
   have hPbN : Pb ≤ Subgroup.normalizer (A₀ : Set (↥M ⧸ CFSG.pCore 2 ↥M)) := by
     intro x hx
     obtain ⟨g, hg, rfl⟩ := hPbmem x hx
-    exact mem_normalizer_barM (hPM hg) (hPN g hg)
+    exact LocalAnalysis.RankThreeTheoremC.TenThreeThree.mem_normalizer_barM (hPM hg) (hPN g hg)
   set Pbs : Sylow 3 (↥M ⧸ CFSG.pCore 2 ↥M) :=
     (P.subtype hPM).mapSurjective (QuotientGroup.mk'_surjective _) with hPbsdef
   have hPbs : (Pbs : Subgroup (↥M ⧸ CFSG.pCore 2 ↥M)) = Pb := by
@@ -97,11 +100,11 @@ theorem D1PhaseThree.false_of_center_small (h : D1PhaseThree 3 P M H R)
     have hgN := hPbN hg
     have hgζ : g * ζ * g⁻¹ ∈ Subgroup.zpowers ζ := by
       refine hZζ _ ((Subgroup.mem_normalizer_iff.mp hgN ζ).mp hζA)
-        ((Subgroup.mem_normalizer_iff.mp (mem_normalizer_centralizer hgN) ζ).mp hζC) ?_
+        ((Subgroup.mem_normalizer_iff.mp (mem_normalizer_centralizer_of_mem hgN) ζ).mp hζC) ?_
       rw [conj_pow, hζ3, mul_one, mul_inv_cancel]
     obtain ⟨k, hk⟩ := hpe g hg
     exact commute_of_mem_normalizer_zpowers_of_pow_prime_pow hp hζo
-      (mem_normalizer_zpowers_of_mem_zpowers hgζ) hk
+      (mem_normalizer_zpowers_of_mem hgζ) hk
   have hζPb : ζ ∈ Pb := by
     have hζN : Subgroup.zpowers ζ ≤ Subgroup.normalizer (Pb : Set (↥M ⧸ CFSG.pCore 2 ↥M)) := by
       rw [Subgroup.zpowers_le]
@@ -155,7 +158,7 @@ theorem D1PhaseThree.false_of_center_small (h : D1PhaseThree 3 P M H R)
   have hXbS : Xb ≤ Subgroup.normalizer (barM M (pCoreOf 2 H) : Set (↥M ⧸ CFSG.pCore 2 ↥M)) := by
     intro x hx
     obtain ⟨r, hr, rfl⟩ := hXbmem x hx
-    exact mem_normalizer_barM (hR'M hr) (hR'S hr)
+    exact LocalAnalysis.RankThreeTheoremC.TenThreeThree.mem_normalizer_barM (hR'M hr) (hR'S hr)
   have hXbz : Xb ≤ Subgroup.centralizer ({zb} : Set (↥M ⧸ CFSG.pCore 2 ↥M)) := by
     intro x hx
     obtain ⟨r, hr, rfl⟩ := hXbmem x hx

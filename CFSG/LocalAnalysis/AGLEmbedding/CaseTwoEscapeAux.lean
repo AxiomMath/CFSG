@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.OneLieDefs
 import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoReducedBAux
 import CFSG.LocalAnalysis.AGLEmbedding.LinTwoCompetitorAux
 public import CFSG.LocalAnalysis.AGLEmbedding.ResidualTools
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -100,7 +101,7 @@ theorem mem_centralizer_of_forall_exists_zpow (hp : p.Prime) (hp2 : p ≠ 2) {P 
     ⟨P.mul_mem (P.inv_mem (P.zpow_mem heP k)) (P.mul_mem (P.mul_mem hx heP) (P.inv_mem hx)), hk⟩
   rw [hbot, Subgroup.mem_bot, inv_mul_eq_one] at hq
   have hxN : x ∈ Subgroup.normalizer (Subgroup.zpowers e : Set G) :=
-    mem_normalizer_zpowers_of_mem_zpowers (hq ▸ Subgroup.zpow_mem_zpowers e k)
+    mem_normalizer_zpowers_of_mem (hq ▸ Subgroup.zpow_mem_zpowers e k)
   obtain ⟨n, hn⟩ := hP ⟨x, hx⟩
   have hxn : x ^ p ^ n = 1 := by simpa using congrArg Subtype.val hn
   exact (commute_of_mem_normalizer_zpowers_of_pow_prime_pow hp hep hxN hxn).eq

@@ -14,6 +14,8 @@ public import CFSG.ClassicalInvolution.Q3.Q3TY1
 public import CFSG.ClassicalInvolution.Q3.Q3TY5
 public import CFSG.ClassicalInvolution.Q3.Q3WATwinDRow
 public import CFSG.Sporadic.Schreier.J4SProfileNode
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -50,7 +52,7 @@ theorem yData3S_psu4 : YData3S .PSU 4 := by
   obtain ⟨ε⟩ := ModelFacts.nonempty_equiv_sl2_of_mem_fundamentalSubgroups (p := 3) (t := .PSU)
     (n := 4) (by norm_num) trivial hadmU (by decide) (by decide) hR
   obtain ⟨i, hi⟩ := (he R).mp hR
-  have hodd : Odd (Nat.card (GaloisField 3 1)) := odd_gf3
+  have hodd : Odd (Nat.card (GaloisField 3 1)) := Quasithin.Ch3E213M.OLB.odd_card_gf3
   have hcR : (⟨r, hr⟩ : R) ∈ Subgroup.center R := by
     rw [Subgroup.mem_center_iff]
     intro s
@@ -67,7 +69,7 @@ theorem yData3S_psu4 : YData3S .PSU 4 := by
     have hrL : e r ∈ R.map e.toMonoidHom := ⟨r, hr, rfl⟩
     have hord : orderOf (e r) = 2 := by rw [MulEquiv.orderOf_eq]; exact hr2
     have hei := hi.eq_of_orderOf_eq_two hK hp2 hrL hord
-    have hz : e r ∈ Subgroup.center (Su (GaloisField 3 2) 3 1 4) := Q3TS.equiv_mem_center e hc
+    have hz : e r ∈ Subgroup.center (Su (GaloisField 3 2) 3 1 4) := mem_center_map e hc
     rw [hei] at hz
     exact ModelFacts.TG3.not_mem_center_of_isLongRootSU2 hK hp2 le_rfl (by norm_num) hi hz
 
@@ -81,7 +83,7 @@ theorem exists_noncommuting_fund_psu4 :
   have hK : Nat.card (GaloisField 3 2) = (3 ^ 1) ^ 2 := by
     rw [GaloisField.card 3 2 (by norm_num)]
     norm_num
-  have h2 : (2 : GaloisField 3 2) ≠ 0 := two_ne_zero_of_charP_ne_two (p := 3) hp2
+  have h2 : (2 : GaloisField 3 2) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP (p := 3) hp2
   obtain ⟨e, he⟩ := psu_model_equiv (p := 3) (f := 1) hp2 hadmU
   let T₁ : Pair 4 := ⟨{(0 : Fin 4), 1}, Finset.card_pair (by decide)⟩
   let T₂ : Pair 4 := ⟨{(1 : Fin 4), 2}, Finset.card_pair (by decide)⟩
@@ -192,7 +194,7 @@ theorem chainPiece3TwinSU4_of_inputs (h3 : OddThreeFreeInput) (hP : Q3TC.Product
   have : Finite ι := hι
   have hD : Nat.card ι ≤ 4 := by omega
   have hNUs : Commutes N Us := commutes_partner_of_perfect3S c (Gaps.fundNoncentral 3) hsingle D hD
-    hN.1 ht (le_antisymm (commutator_self_le _) hUsp) hUst
+    hN.1 ht (le_antisymm (Subgroup.commutator_le_self _) hUsp) hUst
   refine ⟨![K, N, K₂, Us], ?_, ?_, ?_, ?_⟩
   · exact hKΩ
   · intro i j hij

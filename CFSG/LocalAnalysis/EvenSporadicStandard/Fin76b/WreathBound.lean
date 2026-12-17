@@ -3,6 +3,7 @@ module
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Common.Basic
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -11,23 +12,6 @@ namespace CFSG.EvenSporadicStandard.Fin76b
 open Subgroup
 
 variable {Y : Type*} [Group Y]
-
-theorem eq_of_mul_eq_mul {N₁ N₂ : Subgroup Y} (hd : Disjoint N₁ N₂) {a a' b b' : Y}
-    (ha : a ∈ N₁) (ha' : a' ∈ N₁) (hb : b ∈ N₂) (hb' : b' ∈ N₂) (h : a * b = a' * b') :
-    a = a' ∧ b = b' := by
-  have h1 : a'⁻¹ * a = b' * b⁻¹ := by
-    calc a'⁻¹ * a = a'⁻¹ * (a * b) * b⁻¹ := by group
-      _ = a'⁻¹ * (a' * b') * b⁻¹ := by rw [h]
-      _ = b' * b⁻¹ := by group
-  have hm1 : a'⁻¹ * a ∈ N₁ := N₁.mul_mem (N₁.inv_mem ha') ha
-  have hm2 : a'⁻¹ * a ∈ N₂ := by rw [h1]; exact N₂.mul_mem hb' (N₂.inv_mem hb)
-  have h0 : a'⁻¹ * a = 1 := Subgroup.disjoint_def.1 hd hm1 hm2
-  have haa : a = a' := by
-    calc a = a' * (a'⁻¹ * a) := by group
-      _ = a' := by rw [h0, mul_one]
-  refine ⟨haa, ?_⟩
-  rw [haa] at h
-  exact mul_left_cancel h
 
 theorem wreath_sq_eq_one {N₁ N₂ : Subgroup Y} {σ : Y}
     (hc : N₂ ≤ centralizer (N₁ : Set Y)) (hd : Disjoint N₁ N₂)
@@ -67,7 +51,7 @@ theorem wreath_sq_eq_one {N₁ N₂ : Subgroup Y} {σ : Y}
       calc σ * (x * y) * σ⁻¹ = (σ * x * σ⁻¹) * (σ * y * σ⁻¹) := by group
         _ = (σ * y * σ⁻¹) * (σ * x * σ⁻¹) := (hcomm _ (hσ1 y hy) _ (hσ2' x hx)).symm
     have h3 : (σ * y * σ⁻¹) * (σ * x * σ⁻¹) = x * y := by rw [← h2, h1, hxy]
-    obtain ⟨hxx, hyy⟩ := eq_of_mul_eq_mul hd (hσ1 y hy) hx (hσ2' x hx) hy h3
+    obtain ⟨hxx, hyy⟩ := wreath_uniq hd (hσ1 y hy) hx (hσ2' x hx) hy h3
     rw [hxy, ← hyy]
   let P : Subgroup Y :=
     { carrier := {x | x ∈ N₁ ∧ x * (σ * x * σ⁻¹) ∈ D}
@@ -104,7 +88,7 @@ theorem wreath_sq_eq_one {N₁ N₂ : Subgroup Y} {σ : Y}
     · intro x x' hxx'
       have h1 := congrArg Subtype.val hxx'
       simp only at h1
-      exact Subtype.ext (eq_of_mul_eq_mul hd x.2.1 x'.2.1 (hσ2' _ x.2.1) (hσ2' _ x'.2.1) h1).1
+      exact Subtype.ext (wreath_uniq hd x.2.1 x'.2.1 (hσ2' _ x.2.1) (hσ2' _ x'.2.1) h1).1
     · intro d
       obtain ⟨x, hx, hdx⟩ := hdiag d d.2
       refine ⟨⟨x, hx, by rw [← hdx]; exact d.2⟩, Subtype.ext hdx.symm⟩
@@ -129,7 +113,7 @@ theorem wreath_sq_eq_one {N₁ N₂ : Subgroup Y} {σ : Y}
         _ = x * ((σ * x * σ⁻¹) * a) * b := by group
         _ = x * (a * (σ * x * σ⁻¹)) * b := by rw [hcomm a ha _ hy]
         _ = (x * a) * ((σ * x * σ⁻¹) * b) := by group
-    exact eq_of_mul_eq_mul hd (N₁.mul_mem ha hx.1) (N₁.mul_mem hx.1 ha)
+    exact wreath_uniq hd (N₁.mul_mem ha hx.1) (N₁.mul_mem hx.1 ha)
       (N₂.mul_mem hb hy) (N₂.mul_mem hy hb) h2
   have haa : a * a = 1 := hF₁ P hPle hPcard a ha fun x hx => (hcomm_ab x hx).1
   have hbb : b * b = 1 := by

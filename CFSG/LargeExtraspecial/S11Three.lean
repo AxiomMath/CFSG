@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.S11ThreeA
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -94,7 +95,7 @@ theorem Conf.timmesfeld_11_3 (hy : Hyp S g) (K : Conf S g t τ u) :
   have hxα : ∀ {x : G}, S.cl x ∈ commSpace (t : S.Qt ≃ₗ[ZMod 2] S.Qt) →
       S.cl x ∉ Tt S g t → S.cl x ∉ (ZMod 2) ∙ S.cl α := by
     intro x hxU hxT hxs
-    rcases mem_span_cl_iff.mp hxs with h | h
+    rcases mem_span_singleton_iff.mp hxs with h | h
     · exact hxT (h ▸ zero_mem _)
     · exact hxT (h ▸ hαT (h ▸ hxU))
   obtain ⟨w₀, hw₀α, hw₀T⟩ := K.exists_sub_not_mem_Tt hy hα0
@@ -213,7 +214,7 @@ theorem Conf.timmesfeld_11_3 (hy : Hyp S g) (K : Conf S g t τ u) :
       have : α * x = 1 := by
         calc α * x = α * (x * (k * S.z * k⁻¹)) * (k * S.z * k⁻¹)⁻¹ := by group
           _ = 1 := by rw [← e, mul_inv_cancel]
-      exact conj_z_ne_one S j₁ (hj₁.trans this)
+      exact Setting.s12_conj_z_ne_one S j₁ (hj₁.trans this)
     have h3 := S.mem_Qa_symm hne' hbj₂
     rw [hj₂] at h3
     apply hτ'Q

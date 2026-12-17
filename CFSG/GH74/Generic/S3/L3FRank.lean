@@ -48,10 +48,10 @@ theorem fValue_le_of_model
   have hgen := gen4Model_of_lieModel hX h'
   cases t' with
   | PSL =>
-    obtain ⟨-, -, hn2, -, -⟩ := (stated_of_lieModel_PSL h').1
+    obtain ⟨-, -, hn2, -, -⟩ := (BProg.B2.T4.T4OutCore.stated_PSL h').1
     exact bound_PSL hq hp' hf' hn2 hgen (card_of_lieModel_PSL (by omega) h') hkey h3N
   | PSU =>
-    obtain ⟨-, -, hn3, -⟩ := (stated_of_lieModel_PSU h').1
+    obtain ⟨-, -, hn3, -⟩ := (BProg.B2.T4.T4OutCore.stated_PSU h').1
     rcases hgen with ⟨hn5, hp2'⟩ | ⟨hp2', hle⟩
     · exact bound_PSU_odd hq hp' hf' hn3 hn5 (card_of_lieModel_PSU (by omega) hp2' h') hkey h3N
     · subst hp2'

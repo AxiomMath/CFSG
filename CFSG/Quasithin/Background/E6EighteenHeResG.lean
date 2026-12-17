@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.E6EighteenHeAut
 public import CFSG.Quasithin.Background.E6EighteenHeCtx
 public import CFSG.Quasithin.Background.E6EighteenHeRes
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -18,13 +19,10 @@ section Counting
 
 variable {S : Type} [Group S] [Finite S]
 
-theorem finite_mulAut_e618 : Finite (MulAut S) :=
-  Finite.of_injective (fun f : MulAut S => (f : S → S)) DFunLike.coe_injective
-
 theorem exists_inner_involution_of_card_eight {V : Type} [Group V] (hV2 : ∀ v : V, v * v = 1)
     (ρ : V →* MulAut S) (hZ : Subgroup.center S = ⊥) (hOut : Nat.card (Outer S) = 2)
     (h8 : Nat.card ρ.range = 8) : ∃ v : V, ∃ x : S, orderOf x = 2 ∧ ρ v = MulAut.conj x := by
-  have := finite_mulAut_e618 (S := S)
+  have := ggIE_finite_mulAut (L := S)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hidx : (ρ.range ⊓ inner S).relIndex ρ.range ≤ 2 :=
     relIndex_inf_inner_le_two_of_card_outer hOut ρ.range
@@ -44,14 +42,14 @@ theorem exists_inner_involution_of_card_eight {V : Type} [Group V] (hV2 : ∀ v 
     rw [map_one] at hx
     exact hφ1 hx.symm
   have hxx : x * x = 1 := by
-    apply Id2519.conj_injective_of_center_bot hZ
+    apply conj_injective_of_center_bot hZ
     rw [map_mul, hx, ← hv, ← map_mul, hV2, map_one, map_one]
   exact ⟨v, x, orderOf_eq_prime (by rw [pow_two, hxx]) hx1, hv.trans hx.symm⟩
 
 theorem card_le_of_isPGroup_comm (hZ : Subgroup.center S = ⊥) (hOut : Nat.card (Outer S) = 2)
     {σ : MulAut S} (hfix : Nat.card (fixedSubgroup σ) = 15120) {P : Subgroup (MulAut S)}
     (hP : IsPGroup 2 P) (hPσ : ∀ τ ∈ P, τ * σ = σ * τ) : Nat.card P ≤ 32 := by
-  have := finite_mulAut_e618 (S := S)
+  have := ggIE_finite_mulAut (L := S)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hFσ : (P ⊓ inner S).comap (MulAut.conj : S →* MulAut S) ≤ fixedSubgroup σ := by
     intro y hy
@@ -66,7 +64,7 @@ theorem card_le_of_isPGroup_comm (hZ : Subgroup.center S = ⊥) (hOut : Nat.card
     have h : Nat.card ↥(((P ⊓ inner S).comap (MulAut.conj : S →* MulAut S)).map
         (MulAut.conj : S →* MulAut S)) =
         Nat.card ↥((P ⊓ inner S).comap (MulAut.conj : S →* MulAut S)) :=
-      Subgroup.card_map_of_injective (Id2519.conj_injective_of_center_bot hZ)
+      Subgroup.card_map_of_injective (conj_injective_of_center_bot hZ)
     rwa [hIF] at h
   obtain ⟨k, hk⟩ := (IsPGroup.iff_card).1 (hP.to_le (inf_le_left : P ⊓ inner S ≤ P))
   have hdvd : 2 ^ k ∣ 16 * 945 := by
@@ -90,7 +88,7 @@ theorem false_of_perfect_normalizing (hZ : Subgroup.center S = ⊥)
     (hσR : σ ∈ R) (hσout : σ ∉ inner S) (hfix : Nat.card (fixedSubgroup σ) = 15120)
     {D : Subgroup S} (hDp : ⁅D, D⁆ = D) (hD64 : 64 ∣ Nat.card D)
     (hDR : ∀ d ∈ D, ∀ τ ∈ R, MulAut.conj d * τ * (MulAut.conj d)⁻¹ ∈ R) : False := by
-  have := finite_mulAut_e618 (S := S)
+  have := ggIE_finite_mulAut (L := S)
   have hidx : (R ⊓ inner S).relIndex R ≤ 2 := relIndex_inf_inner_le_two_of_card_outer hOut R
   have hidx1 : (R ⊓ inner S).relIndex R ≠ 1 := fun h1 =>
     hσout ((inf_le_right : R ⊓ inner S ≤ inner S) (Subgroup.relIndex_eq_one.1 h1 hσR))
@@ -120,7 +118,7 @@ theorem false_of_perfect_normalizing (hZ : Subgroup.center S = ⊥)
     rwa [e] at h1
   have hXI : D.map (MulAut.conj : S →* MulAut S) ≤
       Subgroup.normalizer ((R ⊓ inner S : Subgroup (MulAut S)) : Set (MulAut S)) := by
-    refine B2F.le_normalizer_inf hXR fun g _ => ?_
+    refine LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hXR fun g _ => ?_
     rw [Subgroup.normalizer_eq_top]
     exact Subgroup.mem_top g
   have hXC := le_centralizer_of_perfect_of_index_le_two hRab
@@ -175,7 +173,7 @@ theorem e618HeResidual_of_invPerfect
   have hU'V : U' ≤ V := by rw [hU']; exact inf_le_left
   have hV2 : IsPGroup 2 V := h.isPGroup_V
   have hVc : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := fun a ha b hb =>
-    B2F.isElemAbelian_comm h.isElemAbelian ha hb
+    LocalAnalysis.RankThreeTheoremC.parity_comm h.isElemAbelian ha hb
   have hVsq : ∀ v ∈ V, v * v = 1 := fun v hv => by rw [← pow_two]; exact hV.2 v hv
   have hAV : A ≤ V := hAU'.trans hU'V
   have hA2 : IsPGroup 2 A := hV2.to_le hAV
@@ -188,7 +186,7 @@ theorem e618HeResidual_of_invPerfect
   obtain ⟨E9, hE9L, hE93, hE9c⟩ := exists_elemAbelian_nine_of_alt7 φ7 hZ7
   have hrank : CFSG.Open.pRank 3 (Subgroup.centralizer (A : Set G)) ≤ 2 :=
     (CFSG.SectionRank.pRank_mono (by norm_num) (Subgroup.centralizer_le_normalizer _)).trans
-      ((A1b.pRank_le_evenRank Nat.prime_three (by norm_num) ⟨A, hA1, hA2, rfl⟩).trans
+      ((RankThree.PartOne.Sec12Two.pRank_le_evenRank_of_isTwoLocal Nat.prime_three (by norm_num) ⟨A, hA1, hA2, rfl⟩).trans
         h.qtke.2.2)
   have hCAN := centralizer_le_normalizer_of_isHeQuot hK hHeK (hE9L.trans hLKle) hE93 hE9c hrank
   have hVCA : V ≤ Subgroup.centralizer (A : Set G) := fun v hv =>
@@ -246,14 +244,14 @@ theorem e618HeResidual_of_invPerfect
   have hOut := card_outer_qbar_of_isHeQuot hKq hHeK
   have hfix : Nat.card (fixedSubgroup σ) = 15120 :=
     CFSG.SeitzReduction.SporadicRefine.he_outer_card_fixedSubgroup φ hσ2 hσout
-  have := finite_mulAut_e618 (S := Bar.Qbar K)
+  have := ggIE_finite_mulAut (L := Bar.Qbar K)
   obtain ⟨⟨v, hvV⟩, x, hx2, hvx⟩ := exists_inner_involution_of_card_eight (S := Bar.Qbar K)
     (fun w : ↥V => Subtype.ext (hVsq w w.2)) (barHomOn hVN) hZ hOut h8
   have hvK : v ∉ Subgroup.centralizer (K : Set G) := by
     intro hvC
     have h1 : barHomOn hVN ⟨v, hvV⟩ = 1 := (barHomOn_eq_one_iff hKq hVN _).2 hvC
     rw [hvx] at h1
-    have hx1 : x = 1 := Id2519.conj_injective_of_center_bot hZ (h1.trans (map_one _).symm)
+    have hx1 : x = 1 := conj_injective_of_center_bot hZ (h1.trans (map_one _).symm)
     rw [hx1, orderOf_one] at hx2
     omega
   obtain ⟨D, hDx, hDp, hD64⟩ := hP (Bar.Qbar K) ⟨φ⟩ x hx2
@@ -327,7 +325,7 @@ theorem e618HeResidual_of_invPerfect
       rw [barHomOn_apply, QuotientGroup.mk'_apply]
       exact Bar.barHom_of_mem e
     have h1 := Subgroup.card_dvd_of_le hle
-    rw [Subgroup.card_map_of_injective (Id2519.conj_injective_of_center_bot hZ)] at h1
+    rw [Subgroup.card_map_of_injective (conj_injective_of_center_bot hZ)] at h1
     have h64 : (2 : ℕ) ^ 6 = 64 := by norm_num
     rw [h64]
     exact hD64.trans h1

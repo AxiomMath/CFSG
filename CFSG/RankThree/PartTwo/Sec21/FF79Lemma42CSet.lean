@@ -28,7 +28,7 @@ theorem solvable_C0 (hX : Odd (Nat.card (Opp 3 (Cen b)))) :
   have hnorm : X'.Normal := by
     refine ⟨fun n hn g => ?_⟩
     rw [hX', Subgroup.mem_subgroupOf] at hn ⊢
-    exact L14.Opp_conj_mem g.2.1 hn
+    exact m42_Opp_conj_mem g.2.1 hn
   have hsolv : Group.IsSolvable ↥X' := by
     have hodd : Odd (Nat.card ↥X') := by
       rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hXZ).toEquiv]

@@ -60,12 +60,6 @@ theorem sec4F_type_conj_norm [Finite G] {L : Subgroup G} (hL : IsOmega7Group L) 
     (MulAut.conj yn) hr hty
   rwa [MulAut.conj_apply] at hconj
 
-theorem sec4F_conjugate_conjugate (L : Subgroup G) (g h : G) :
-    CFSG.conjugate (CFSG.conjugate L g) h = CFSG.conjugate L (g * h) := by
-  ext x
-  simp only [mem_conjugate_iff]
-  rw [show g * (h * x * h⁻¹) * g⁻¹ = (g * h) * x * (g * h)⁻¹ by group]
-
 theorem sec4F_type_mul_cent_iff [Finite G] {L : Subgroup G} (hL : IsOmega7Group L) {s c : G}
     (hc : c ∈ centralizer (L : Set G)) {r : ℕ} {α : ℤˣ} (hr : r = 2 ∨ r = 4 ∨ r = 6) :
     InducesTypeSome L (s * c) 7 1 r α ↔ InducesTypeSome L s 7 1 r α := by

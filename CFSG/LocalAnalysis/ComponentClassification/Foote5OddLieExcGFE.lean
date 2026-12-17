@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieExcField
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public noncomputable section
 
@@ -20,7 +21,7 @@ theorem card_fixSubfield_of_sq_pow' {K : Type} [Field K] {p e : ℕ} (hp : p.Pri
     LocalAnalysis.ComponentInitial.finite_field_automorphism_fixed_field_cardinality hp
       (by omega) hK'
   have hδφ : δ = φ ^ e := RingEquiv.ext fun c => by
-    rw [hδ, ringAut_pow_apply_of_frobenius hφ e c]
+    rw [hδ, pow_apply_eq_pow_of_frobenius hφ e c]
   have hδord : orderOf δ = 2 := by
     rw [hδφ, orderOf_pow_of_dvd (by omega) (by rw [hord]; exact Dvd.intro_left 2 rfl), hord,
       Nat.mul_div_cancel _ (by omega : 0 < e)]

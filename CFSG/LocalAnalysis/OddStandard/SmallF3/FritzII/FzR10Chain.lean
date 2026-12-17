@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -9,32 +10,6 @@ namespace CFSG.OddStandard.SmallF3.FritzII
 open Subgroup
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem fzrAux_exists_relIndex_two_of_lt {N A : Subgroup G} (hA : IsPGroup 2 ↥A)
-    (hNA : N ≤ A) (hne : N ≠ A) :
-    ∃ D : Subgroup G, N ≤ D ∧ D ≤ A ∧ D.relIndex A = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨a, ha⟩ := (hA.to_le hNA).exists_card_eq
-  obtain ⟨b, hb⟩ := hA.exists_card_eq
-  have hab : a < b := by
-    have hle : a ≤ b := by
-      have := Subgroup.card_le_of_le hNA
-      rw [ha, hb] at this
-      exact (Nat.pow_le_pow_iff_right (by norm_num)).mp this
-    refine lt_of_le_of_ne hle fun h => hne ?_
-    refine Subgroup.eq_of_le_of_card_ge hNA ?_
-    rw [ha, hb, h]
-  obtain ⟨c, rfl⟩ : ∃ c, b = c + 1 := ⟨b - 1, by omega⟩
-  obtain ⟨K, hK, hNK, hKA⟩ := Sylow.exists_subgroup_card_pow_prime_le_le Nat.prime_two
-    (n := c) (H := N) (L := A) (by rw [ha]; exact pow_dvd_pow 2 (by omega))
-    (by rw [hb]; exact pow_dvd_pow 2 (Nat.le_succ c)) hNA
-  refine ⟨K, hNK, hKA, ?_⟩
-  have h : K.relIndex A * Nat.card ↥K = Nat.card ↥A := by
-    have := Subgroup.relIndex_mul_card (H := K) (K := A)
-    rwa [inf_eq_left.2 hKA] at this
-  rw [hK, hb] at h
-  have h' : K.relIndex A * 2 ^ c = 2 * 2 ^ c := by rw [h]; ring
-  exact Nat.eq_of_mul_eq_mul_right (by positivity) h'
 
 theorem fzr_chain {S H : Subgroup G} (hS : IsPGroup 2 S) (hHS : H ≤ S)
     (hidx : H.relIndex S ≤ 4) :
@@ -46,7 +21,7 @@ theorem fzr_chain {S H : Subgroup G} (hS : IsPGroup 2 S) (hHS : H ≤ S)
       intro hEq
       rw [hEq, Subgroup.relIndex_self] at h2
       omega
-    obtain ⟨M, hHM, hMS, hMrel⟩ := fzrAux_exists_relIndex_two_of_lt hS hHS hne
+    obtain ⟨M, hHM, hMS, hMrel⟩ := exists_relIndex_two_of_lt hS hHS hne
     refine ⟨M, hHM, hMS, by omega, ?_⟩
     have hmul := Subgroup.relIndex_mul_relIndex H M S hHM hMS
     rw [hMrel] at hmul

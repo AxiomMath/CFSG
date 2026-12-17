@@ -2,21 +2,12 @@ module
 
 public import CFSG.Quasithin.Background.Module
 public import Mathlib.Algebra.Order.Ring.Star
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
 namespace CFSG.Quasithin.CommVZ4
-
-theorem zpow_eq_one_or_self_of_sq {M : Type*} [Group M] {y : M} (hy : y ^ 2 = 1) (n : ℤ) :
-    y ^ n = 1 ∨ y ^ n = y := by
-  have h : y ^ n = y ^ (n % 2) := by
-    conv_lhs => rw [← Int.emod_add_mul_ediv n 2]
-    rw [zpow_add, zpow_mul, show y ^ (2 : ℤ) = 1 by exact_mod_cast hy, one_zpow, mul_one]
-  rcases Int.emod_two_eq_zero_or_one n with h0 | h1
-  · left
-    rw [h, h0, zpow_zero]
-  · right
-    rw [h, h1, zpow_one]
 
 theorem exists_mul_inv_apply_ne {K : Type} [CommGroup K] [Finite K]
     (hK : ∀ k : K, k ^ 2 = 1) {g : MulAut K} (hg : g ^ 4 = 1) {κ : K} (hκ : g κ = κ)
@@ -36,7 +27,7 @@ theorem exists_mul_inv_apply_ne {K : Type} [CommGroup K] [Finite K]
     rw [Subgroup.closure_le]
     rintro _ ⟨x, hx, k, rfl⟩
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-    rcases zpow_eq_one_or_self_of_sq (y := g ^ 2) (by rw [← pow_mul]; exact hg) n with h | h
+    rcases zpow_sq_eq (a := g ^ 2) (by rw [← pow_mul]; exact hg) n with h | h
     · rw [h]
       simp
     · rw [h]

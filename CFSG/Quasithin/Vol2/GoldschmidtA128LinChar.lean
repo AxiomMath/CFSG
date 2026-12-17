@@ -41,6 +41,8 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -57,20 +59,14 @@ def chi (l x : Fin n → ZMod 2) : F := sgn F (l ⬝ᵥ x)
 
 variable {F}
 
-theorem zmod_two_cases (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  revert a; decide
-
-theorem vec_add_self (y : Fin n → ZMod 2) : y + y = 0 := by
-  ext i; exact CharTwo.add_self_eq_zero _
-
 theorem vec_add_add_self (x y : Fin n → ZMod 2) : y + (y + x) = x := by
-  rw [← add_assoc, vec_add_self, zero_add]
+  rw [← add_assoc, inv_add_self_fin, zero_add]
 
 theorem vec_add_eq_zero_iff {a b : Fin n → ZMod 2} : a + b = 0 ↔ a = b :=
   ⟨fun h => calc a = b + (b + a) := (vec_add_add_self a b).symm
       _ = b + (a + b) := by rw [add_comm a b]
       _ = b := by rw [h, add_zero],
-    fun h => h ▸ vec_add_self a⟩
+    fun h => h ▸ inv_add_self_fin a⟩
 
 theorem sgn_zero : sgn F 0 = 1 := by simp [sgn]
 
@@ -80,7 +76,7 @@ theorem sgn_one : sgn F 1 = -1 := by
 
 theorem sgn_add (a b : ZMod 2) : sgn F (a + b) = sgn F a * sgn F b := by
   have h11 : (1 : ZMod 2) + 1 = 0 := by decide
-  rcases zmod_two_cases a with rfl | rfl <;> rcases zmod_two_cases b with rfl | rfl <;>
+  rcases zmod2_cases a with rfl | rfl <;> rcases zmod2_cases b with rfl | rfl <;>
     simp [sgn_zero, sgn_one, h11]
 
 theorem chi_zero_left (x : Fin n → ZMod 2) : chi F 0 x = 1 := by
@@ -110,7 +106,7 @@ theorem sum_chi_right (h2 : (2 : F) ≠ 0) (l : Fin n → ZMod 2) :
     obtain ⟨i, hi⟩ : ∃ i, l i ≠ 0 := by
       by_contra hcon
       exact hl (funext fun i => by simpa using not_exists.mp hcon i)
-    have hli : l i = 1 := (zmod_two_cases _).resolve_left hi
+    have hli : l i = 1 := (zmod2_cases _).resolve_left hi
     obtain ⟨x0, hx0⟩ : ∃ x0 : Fin n → ZMod 2, chi F l x0 = -1 :=
       ⟨Pi.single i 1, chi_eq_neg_one (by simp [dotProduct_single, hli])⟩
     have hS : ∑ x : Fin n → ZMod 2, chi F l x = -∑ x : Fin n → ZMod 2, chi F l x := by

@@ -5,7 +5,7 @@ public import CFSG.Sporadic.HNSchreier.ThreeCheckInputs
 public meta import CFSG.Sporadic.HNSchreier.LocalCheck
 public meta import CFSG.Sporadic.HNSchreier.FAData
 public import CFSG.Sporadic.HNSchreier.ThreeSpec
-public import Certificates.Certificate13602
+import Certificates.Kernel.SporCovLane.HNWitGlue
 
 public section
 
@@ -16,7 +16,7 @@ open CFSG.ONSchreier CFSG.ONSchreier.Native CFSG.Perm.Native
 
 theorem hnThreeWitness_of_certificate :
     HNThreeWitness := by
-  obtain ⟨hU5, hU1, hk⟩ := Certificates.certificate13602
+  obtain ⟨hU5, hU1, hk⟩ := KD.SporCovLane.HNWit.hn_witness
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   have hord : orderOf (g3J ^ 6) = 5 := orderOf_eq_prime hU5 hU1
   have hmem : g3J ^ 6 ∈ CJ (sJ 2) := pow_mem g3J_mem_CJ 6

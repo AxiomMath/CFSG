@@ -40,14 +40,12 @@ private theorem md_pHat_eq_one {x : WP} : pHat x = 1 ↔ x = 1 ∨ x = zPlus := 
   rw [map_one, one_mul] at h
   exact eq_comm.trans h
 
-private theorem md_pHat_zPlus : pHat zPlus = 1 := md_pHat_eq_one.2 (Or.inr rfl)
-
-private theorem md_zPlus_mul_self : zPlus * zPlus = 1 := Subtype.ext zPerm_mul_self
+public theorem md_pHat_zPlus : pHat zPlus = 1 := md_pHat_eq_one.2 (Or.inr rfl)
 
 private theorem md_sq {a : WP} (h : a = 1 ∨ a = zPlus) : a * a = 1 := by
   rcases h with rfl | rfl
   · exact mul_one 1
-  · exact md_zPlus_mul_self
+  · exact Sporadic.Co1Patterson.TwistNative.zPlus_mul_self
 
 private theorem md_comm {a : WP} (h : a = 1 ∨ a = zPlus) (g : WP) : g * a = a * g := by
   rcases h with rfl | rfl
@@ -159,7 +157,7 @@ theorem isPerfect_HY : Group.IsPerfect HY := by
           change yPlus * yPlus * 1 = zPlus
           rw [mul_one, yPlus_mul_self]) (by
           change v * v * zPlus = 1
-          rw [h, md_zPlus_mul_self]))
+          rw [h, Sporadic.Co1Patterson.TwistNative.zPlus_mul_self]))
       rw [← heq]
       exact mul_mem this he2
   have hker : ∀ k ∈ qY.ker, k ∈ commutator HY := by

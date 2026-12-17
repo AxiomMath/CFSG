@@ -43,6 +43,7 @@ public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -101,13 +102,6 @@ theorem bMat_unitary (σ : K →+* K) :
 theorem ne_zero_of_pow_three {ω : K} (hω : ω ^ 3 = 1) : ω ≠ 0 := by
   rintro rfl; norm_num at hω
 
-theorem sq_ne_one_of_pow_three {ω : K} (hω : ω ^ 3 = 1) (hω1 : ω ≠ 1) : ω ^ 2 ≠ 1 := by
-  intro h
-  apply hω1
-  have h0 := ne_zero_of_pow_three hω
-  have : ω = ω ^ 3 / ω ^ 2 := by field_simp
-  rw [this, hω, h]; simp
-
 theorem sq_ne_self_of_pow_three {ω : K} (hω : ω ^ 3 = 1) (hω1 : ω ≠ 1) : ω ^ 2 ≠ ω := by
   intro h
   apply hω1
@@ -119,7 +113,7 @@ theorem sq_ne_self_of_pow_three {ω : K} (hω : ω ^ 3 = 1) (hω1 : ω ≠ 1) : 
 
 theorem diag_of_commute {ω : K} (hω : ω ^ 3 = 1) (hω1 : ω ≠ 1) {X : Matrix (Fin 3) (Fin 3) K}
     (ha : X * aMat ω = aMat ω * X) : ∀ i j, i ≠ j → X i j = 0 := by
-  have h21 := sq_ne_one_of_pow_three hω hω1
+  have h21 := sq_ne_one_of_cube hω hω1
   have hωω := sq_ne_self_of_pow_three hω hω1
   have e : ∀ i j, X i j * (aMat ω) j j = (aMat ω) i i * X i j := by
     intro i j

@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Final.Thm6.L2011AdBarComp
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93Cfg
 import CFSG.GH74.GLS.IVK.Proofs2.Ivk93Lift
+import CFSG.Shared.FeitThompson.OddOrderTheorem_8
 
 public section
 
@@ -12,16 +13,6 @@ open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.GH74.GLS.Stage12 CFSG.GH74.GLS.S
   CFSG.GH74.GLS.Stage2.Local.P34 CFSG.LocalCores
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem isPComponent_two_of_isComponent {X : Type} [Group X] [Finite X] {L : Subgroup X}
-    (hL : IsComponent L) : IsPComponent 2 L := by
-  refine CFSG.LocalAnalysis.ComponentInitial.isPComponent_of_isComponent_of_not_le 2 hL ?_
-  intro hle
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hodd : Odd (Nat.card ↥(pPrimeCore 2 X)) :=
-    Nat.coprime_two_left.1 (pPrimeCore_coprime_card (p := 2) (G := X))
-  exact CFSG.LocalAnalysis.ComponentInitial.not_le_of_isComponent_of_isSolvable hL
-    (CFSG.FeitThompson.isSolvable_of_odd_natCard _ hodd) hle
 
 omit [Finite G] in
 noncomputable def toBarIn {H : Subgroup G} {K : Subgroup G} (hKH : K ≤ H) :
@@ -45,7 +36,7 @@ noncomputable def quotBarInEquiv {H K : Subgroup G} (hKH : K ≤ H) :
   have hodd : ∀ k ∈ ρ.ker, Odd (orderOf k) := by
     intro k hk
     have h1 : toBarIn hKH k ∈ pPrimeCore 2 ↥(barIn H K) := (QuotientGroup.eq_one_iff _).1 hk
-    have hm : Odd (orderOf (toBarIn hKH k)) := odd_orderOf_of_mem_pPrimeCore h1
+    have hm : Odd (orderOf (toBarIn hKH k)) := IVK.Proofs2.Ivk93M12.odd_orderOf_of_mem_pPrimeCore' h1
     set m := orderOf (toBarIn hKH k) with hmdef
     have h2 : toBarIn hKH (k ^ m) = 1 := by rw [map_pow, hmdef, pow_orderOf_eq_one]
     have h3 : Subgroup.inclusion hKH (k ^ m) ∈ pPrimeCore 2 ↥H := by
@@ -84,14 +75,14 @@ theorem cfg_of_components {J : Subgroup G} {z : G}
   have hle : ∀ {K : Subgroup G}, K ≤ Cen z →
       barIn J K ≤ centralizer ({mkH J ⟨z, hzJ⟩} : Set (HBar J)) := fun hKC => by
     rw [centralizer_mk_eq J hz2 hzJ]
-    exact barIn_mono' hKC
+    exact barIn_mono hKC
   have hcomm' : ∀ a ∈ barIn J K₁, ∀ b ∈ barIn J K₂, a * b = b * a := by
     rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
     rw [← map_mul, ← map_mul]
     exact congrArg (mkH J) (Subtype.ext (hcomm a (Subgroup.mem_subgroupOf.1 ha) b
       (Subgroup.mem_subgroupOf.1 hb)))
-  refine ⟨hx2, hq, h5, ?_, ⟨hle hK₁C, isPComponent_two_of_isComponent hcomp₁⟩,
-    ⟨hle hK₂C, isPComponent_two_of_isComponent hcomp₂⟩,
+  refine ⟨hx2, hq, h5, ?_, ⟨hle hK₁C, Signalizer.Odd87.subsec_isPComponent_two hcomp₁⟩,
+    ⟨hle hK₂C, Signalizer.Odd87.subsec_isPComponent_two hcomp₂⟩,
     ⟨⟨z, hzJ⟩, Subgroup.mem_subgroupOf.2 hzK₁, rfl⟩,
     ⟨⟨z, hzJ⟩, Subgroup.mem_subgroupOf.2 hzK₂, rfl⟩,
     hasSL2Model_barIn hK₁J hsl₁, hasSL2Model_barIn hK₂J hsl₂⟩

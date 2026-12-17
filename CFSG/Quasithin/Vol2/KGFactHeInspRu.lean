@@ -12,7 +12,6 @@ public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
 public import CFSG.Certificates.Kernel.LocalCompTits.Span
 public import CFSG.CharacterTheory.Semidihedral.ElementStructure
-public import CFSG.ClassicalGroups
 public import CFSG.Dihedral.FourgroupCycleControl
 public import CFSG.Dihedral.OriginalCentralizerOddCore
 public import CFSG.GH74.SmallRanks.AltM11
@@ -37,7 +36,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Containment
 public import CFSG.Quasithin.Background.A3Structure312
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BPrimeDataBase
 public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.A3Structure38Part3
@@ -48,9 +46,7 @@ public import CFSG.Quasithin.Background.B5Basic
 public import CFSG.Quasithin.Background.B5CompA
 public import CFSG.Quasithin.Background.B5CompB
 public import CFSG.Quasithin.Background.B5FinOut
-public import CFSG.Quasithin.Background.B6
 public import CFSG.Quasithin.Background.B6Example
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.E4Solv
@@ -58,7 +54,6 @@ public import CFSG.Quasithin.Background.FFC4Real
 public import CFSG.Quasithin.Background.HPairBridge
 public import CFSG.Quasithin.Background.InternalSecData
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4LocCheck
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.Quasithin.Vol2.Ch10StatementsE
 public import CFSG.Quasithin.Vol2.Ch11SecA02Setup
 public import CFSG.Quasithin.Vol2.Ch11StatementsC
@@ -68,11 +63,13 @@ public import CFSG.Quasithin.Vol2.Ch3Sec3Setup
 public import CFSG.Sporadic.Schreier.J4SNoCompCover
 public import CFSG.Sporadic.Schreier.MathieuOddCoreModel
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
-public import Certificates.Certificate8026Base
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
+import CFSG.Mathlib.Algebra.Group.End
+public import Certificates.Certificate7014
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.ClassicalGroups.Symplectic.Perfect
 
 public section
 
@@ -87,7 +84,7 @@ theorem heInspRu_holds :
   have : Finite (NativeSporadic.Carrier .Ru) :=
     Nat.finite_of_card_ne_zero (by rw [hcard]; norm_num)
   refine false_of_inner (X := NativeSporadic.Carrier .Ru) (by rw [hcard]; norm_num)
-    (KG3312.exists_conj_of_mulEquiv CFSG.Sporadic.RuSchreier.ruEquivP fun φ => by
+    (exists_conj_of_equiv CFSG.Sporadic.RuSchreier.ruEquivP fun φ => by
       obtain ⟨g, hg⟩ := CFSG.Sporadic.RuSchreier.conj_bijective.2 φ
       exact ⟨g, hg.symm⟩) ?_
   rintro Y ⟨R, hR, hRN⟩ h168 hNtop

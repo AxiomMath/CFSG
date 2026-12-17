@@ -36,18 +36,6 @@ theorem exists_sylow_of_card {D W : Subgroup G} (hWD : W ≤ D) (hW : Nat.card W
     omega
   exact ⟨hp.toSylow (by rw [hi]; norm_num), hp.toSylow_coe _⟩
 
-theorem fixSub_conj (α γ : MulAut G) :
-    fixSub (α * γ * α⁻¹) = (fixSub γ).map α.toMonoidHom := by
-  ext g
-  rw [Subgroup.mem_map_equiv, mem_fixSub, mem_fixSub]
-  simp only [MulAut.mul_apply, MulAut.inv_def]
-  constructor
-  · intro h
-    apply α.injective
-    rw [MulEquiv.apply_symm_apply, h]
-  · intro h
-    rw [h, MulEquiv.apply_symm_apply]
-
 theorem FusionData.map {γ : MulAut G} {D W : Subgroup G} {r s z h : G}
     (hF : FusionData γ D W r s z h) (α : MulAut G) :
     FusionData (α * γ * α⁻¹) (D.map α.toMonoidHom) (W.map α.toMonoidHom) (α r) (α s) (α z)
@@ -62,7 +50,7 @@ theorem FusionData.map {γ : MulAut G} {D W : Subgroup G} {r s z h : G}
   have hWD' : W.map α.toMonoidHom ≤ D.map α.toMonoidHom := Subgroup.map_mono hWD
   refine ⟨?_, ?_, hD60', ?_, ?_, ?_, ?_, hWD', hW4', ?_, ?_, ?_, ?_, ?_,
     exists_sylow_of_card hWD' hW4' hD60', ?_, ?_, ?_⟩
-  · rw [fixSub_conj, ← Subgroup.map_commutator, hD]
+  · rw [J2Cover.External.fixSub_conj, ← Subgroup.map_commutator, hD]
   · rw [← Subgroup.map_commutator, hDD]
   · rw [MulEquiv.orderOf_eq, hz2]
   · rw [Subgroup.mem_centralizer_iff]
@@ -93,12 +81,6 @@ theorem FusionData.map {γ : MulAut G} {D W : Subgroup G} {r s z h : G}
 
 end General
 
-theorem permR_apply : ∀ i, permR i = ![0, 1, 10, 5, 8, 3, 11, 7, 4, 9, 2, 6] i :=
-  Certificates.certificate11002.1
-
-theorem permS_apply : ∀ i, permS i = ![1, 0, 2, 3, 8, 5, 11, 9, 4, 7, 10, 6] i :=
-  Certificates.certificate11002.2.1
-
 theorem permR_mem : permR ∈ fixedDQ.originalSubgroup := fourGroupPerm_le 0
   (Subgroup.subset_closure (Set.mem_insert _ _))
 
@@ -109,19 +91,8 @@ theorem permS_mem : permS ∈ fixedDQ.originalSubgroup := fourGroupPerm_le 0
 
 @[expose] def elemS : NativeSporadic.M12 := ⟨permS, fixedDQ_le permS_mem⟩
 
-theorem permH_word : permH = m12gA * m12gB * m12gB * m12gA * m12gB * m12gA * m12gB * m12gB *
-    m12gA * m12gB * m12gA * m12gB * m12gA * m12gB * m12gA * m12gB :=
-  Certificates.certificate11002.2.2.1
-
-theorem permH_word_list : permH = ([1, 2, 2, 1, 2, 1, 2, 2, 1, 2, 1, 2, 1, 2, 1, 2].map
-    fun k : ℕ => if k = 1 then m12gA else m12gB).prod :=
-  Certificates.certificate11002.2.2.2.1
-
-theorem permH_apply : ∀ i, permH i = ![3, 6, 2, 5, 0, 7, 11, 4, 8, 10, 1, 9] i :=
-  Certificates.certificate11002.2.2.2.2.1
-
 theorem permH_mem : permH ∈ NativeSporadic.M12 := by
-  rw [permH_word_list]
+  rw [CertificateChecks.Batch11002.permH_word_list_3]
   apply Subgroup.list_prod_mem
   intro g hg
   obtain ⟨k, -, rfl⟩ := List.mem_map.1 hg
@@ -131,18 +102,11 @@ theorem permH_mem : permH ∈ NativeSporadic.M12 := by
 
 @[expose] def elemH : NativeSporadic.M12 := ⟨permH, permH_mem⟩
 
-theorem permH_word_pow : permH = m12gA * m12gB ^ 2 * m12gA * m12gB * m12gA * m12gB ^ 2 * m12gA *
-    m12gB * m12gA * m12gB * m12gA * m12gB * m12gA * m12gB :=
-  Certificates.certificate11002.2.2.2.2.2.1
-
 theorem elemH_word : elemH = m12a * m12b ^ 2 * m12a * m12b * m12a * m12b ^ 2 * m12a * m12b *
     m12a * m12b * m12a * m12b * m12a * m12b := by
   apply Subtype.ext
   simp only [Subgroup.coe_mul, SubgroupClass.coe_pow]
-  exact permH_word_pow
-
-theorem permH_conj : permH * permZ * permH⁻¹ = permZ * permR :=
-  Certificates.certificate11002.2.2.2.2.2.2
+  exact CertificateChecks.Batch11002.permH_word_pow_5
 
 @[expose] def fusionW : Subgroup NativeSporadic.M12 := Subgroup.closure {elemR, elemS}
 
@@ -208,7 +172,7 @@ theorem fusionData_pinned : FusionData beta fixedD fusionW elemR elemS elemZ ele
   obtain ⟨hr1, hs1, hrs⟩ := elemR_ne
   refine ⟨fixedD_eq_commutator, fixedD_perfect, card_fixedD, orderOf_elemZ, ?_, elemZ_not_mem,
     rfl, hWD, hW4, hr1, hs1, hrs, ?_, ?_, exists_sylow_of_card hWD hW4 card_fixedD,
-    fixedD_involution_conj, card_fixedD_involutions, Subtype.ext permH_conj⟩
+    fixedD_involution_conj, card_fixedD_involutions, Subtype.ext CertificateChecks.Batch11002.permH_conj_6⟩
   · rw [Subgroup.mem_centralizer_iff]
     intro d hd
     exact (elemZ_comm_fixedD d hd).symm
@@ -230,7 +194,7 @@ theorem ctss_m12_pinned_central_involution_fusion_for_fixed_section :
       FusionData (MulAut.conj g * beta * (MulAut.conj g)⁻¹)
         (fixedD.map (MulAut.conj g).toMonoidHom) (fusionW.map (MulAut.conj g).toMonoidHom)
         (g * elemR * g⁻¹) (g * elemS * g⁻¹) (g * elemZ * g⁻¹) (g * elemH * g⁻¹) :=
-  ⟨permR_apply, permS_apply, permH_apply, elemH_word, permH_word_list, fusionData_pinned,
+  ⟨CertificateChecks.Batch11002.permR_apply_0, CertificateChecks.Batch11002.permS_apply_1, CertificateChecks.Batch11002.permH_apply_4, elemH_word, CertificateChecks.Batch11002.permH_word_list_3, fusionData_pinned,
     fun g => fusionData_pinned.map (MulAut.conj g)⟩
 
 end CFSG.ComponentClassification.M12Cover

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.L32NItems143b
 public import CFSG.Quasithin.Vol2.Ch12Sec8OneAbsHat
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -54,35 +56,6 @@ theorem l32nH_le_normalizer_fsuU (T V : Subgroup G) :
     have := conj_mem_fsuU ((l32nH T V).inv_mem hh) hu
     rwa [show h⁻¹ * (h * u * h⁻¹) * h⁻¹⁻¹ = u by group] at this
 
-theorem normalizer_le_normalizer_centerOf (U : Subgroup G) :
-    Subgroup.normalizer (U : Set G) ≤ Subgroup.normalizer (centerOf U : Set G) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  have hU := Subgroup.mem_normalizer_iff.mp hx
-  have hUi := Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hx)
-  constructor
-  · intro hc
-    obtain ⟨hcU, hcc⟩ := Subgroup.mem_inf.mp hc
-    refine Subgroup.mem_inf.mpr ⟨(hU c).mp hcU, Subgroup.mem_centralizer_iff.mpr fun u hu => ?_⟩
-    have hu' : x⁻¹ * u * x⁻¹⁻¹ ∈ U := (hUi u).mp hu
-    have h1 := Subgroup.mem_centralizer_iff.mp hcc _ hu'
-    simp only [inv_inv] at h1
-    calc u * (x * c * x⁻¹) = x * ((x⁻¹ * u * x) * c) * x⁻¹ := by group
-      _ = x * (c * (x⁻¹ * u * x)) * x⁻¹ := by rw [h1]
-      _ = x * c * x⁻¹ * u := by group
-  · intro hc
-    obtain ⟨hcU, hcc⟩ := Subgroup.mem_inf.mp hc
-    have hcU' : c ∈ U := by
-      have := (hUi _).mp hcU
-      rwa [show x⁻¹ * (x * c * x⁻¹) * x⁻¹⁻¹ = c by group] at this
-    refine Subgroup.mem_inf.mpr ⟨hcU', Subgroup.mem_centralizer_iff.mpr fun u hu => ?_⟩
-    have hu' : x * u * x⁻¹ ∈ U := (hU u).mp hu
-    have h1 := Subgroup.mem_centralizer_iff.mp hcc _ hu'
-    calc u * c = x⁻¹ * ((x * u * x⁻¹) * (x * c * x⁻¹)) * x := by group
-      _ = x⁻¹ * ((x * c * x⁻¹) * (x * u * x⁻¹)) * x := by rw [h1]
-      _ = c * u := by group
-
 theorem conj_zU_le [Finite G] (h12813 : Lemma12_8_13) {T L V V₂ : Subgroup G} {g : G}
     (hs : Setting1282One G T L V 3 (fsuV1 T V) V₂) (hgP : g ∈ p128 T L V)
     (hgN : g ∉ l32nH T V) :
@@ -115,7 +88,7 @@ theorem card_img_conj_zU [Finite G] (h12810 : Lemma12_8_10) (h12813 : Lemma12_8_
     constructor
     · rintro ⟨hxN, h1⟩
       refine Subgroup.mem_inf.mpr ⟨hx, hle hx,
-        normalizer_le_normalizer_centerOf _ hxN, fun u hu => ?_⟩
+        normalizer_le_normalizer_centerOf_self _ hxN, fun u hu => ?_⟩
       exact (L128A.HatU.rho_eq_one_iff D ⟨x, hxN⟩).mp h1 u hu
     · intro h1
       obtain ⟨-, ⟨-, -, h2⟩⟩ := Subgroup.mem_inf.mp h1
@@ -208,15 +181,6 @@ theorem exists_odd_lift {K K' : Type*} [Group K] [Group K'] (f : K →* K') {x :
         pow_orderOf_eq_one, one_pow]
     exact Odd.of_dvd_nat hm' (orderOf_dvd_of_pow_eq_one h1)
 
-theorem eq_one_of_odd_of_pow_two {y : G} {e n : ℕ} (hy : y ^ (2 ^ e) = 1) (hn : y ^ n = 1)
-    (hodd : Odd n) : y = 1 := by
-  have hd1 : orderOf y ∣ 2 ^ e := orderOf_dvd_of_pow_eq_one hy
-  have hd2 : orderOf y ∣ n := orderOf_dvd_of_pow_eq_one hn
-  have hcop : Nat.Coprime (2 ^ e) n := Nat.Coprime.pow_left e (Nat.coprime_two_left.mpr hodd)
-  have hg := Nat.dvd_gcd hd1 hd2
-  rw [hcop.gcd_eq_one] at hg
-  exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp hg)
-
 section Stab
 
 variable [Finite G] {T V V₂ : Subgroup G} (D : HatModelU (fsuU T V)) {a : G}
@@ -242,7 +206,7 @@ theorem mem_img_normalizer_of_odd (haU : a ∈ fsuU T V)
   have hZ := hodd h hhH hhodd
   have hπ : D.π (h * a * h⁻¹) = D.π a := by
     rw [← D.ρ_π ⟨h, hhN⟩ a haU, hk, hγa]
-  have hhaU : h * a * h⁻¹ ∈ fsuU T V := L128A.HatU.conj_mem hhN haU
+  have hhaU : h * a * h⁻¹ ∈ fsuU T V := conj_mem_of_mem_normalizer' hhN haU
   have hyZ := (D.π_eq_iff _ hhaU _ haU).mp hπ
   set y := (h * a * h⁻¹)⁻¹ * a with hydef
   have hyU : y ∈ fsuU T V := (Subgroup.mem_inf.mp hyZ).1
@@ -263,7 +227,7 @@ theorem mem_img_normalizer_of_odd (haU : a ∈ fsuU T V)
   have he' : y⁻¹ ^ (2 ^ e) = 1 := by
     have := congrArg Subtype.val he
     simpa using this
-  have hy1 : y⁻¹ = 1 := eq_one_of_odd_of_pow_two he' hyn hhodd
+  have hy1 : y⁻¹ = 1 := eq_one_of_two_pow he' hyn hhodd
   have ha : h * a * h⁻¹ = a := by rw [hy', hy1, one_mul]
   have hhC : h ∈ Subgroup.centralizer (V₂ : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
@@ -408,7 +372,7 @@ theorem rho_mem_normalizer_img {X : Subgroup G} (hXH : X ≤ l32nH T V) {h : G}
   have := finite_linearEquiv D
   have hCN : X ≤ Subgroup.normalizer (l32nCHat T V : Set G) :=
     hXH.trans (le_normalizer_centralizerMod (l32nH_le_normalizer_fsuU T V)
-      ((l32nH_le_normalizer_fsuU T V).trans (normalizer_le_normalizer_centerOf _)))
+      ((l32nH_le_normalizer_fsuU T V).trans (normalizer_le_normalizer_centerOf_self _)))
   refine Subgroup.mem_normalizer_fintype fun γ hγ => ?_
   obtain ⟨x, hx, hxN, rfl⟩ := (L128A.HatU.mem_img D).mp hγ
   have hhx : h * x * h⁻¹ ∈ X ⊔ l32nCHat T V :=

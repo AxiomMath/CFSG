@@ -13,6 +13,7 @@ import CFSG.Fischer.Classification.Orthogonal2.SpModel
 import CFSG.RankThree.GF2n.Stroth78.Sec4Two
 import CFSG.Open.StatedZModTwo
 import CFSG.RankThree.GF2n.Stroth80.Sec1110TwoCenter
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -34,8 +35,8 @@ theorem allInner_of_mulEquiv_statedSp_zmod {Y : Type} [Group Y] {m : ℕ} (hm : 
       Subgroup.bot_subgroupOf]
   let eP : StatedProj (StatedSp m (ZMod 2)) ≃* StatedSp m (ZMod 2) :=
     (QuotientGroup.quotientMulEquivOfEq hsub).trans QuotientGroup.quotientBot
-  exact CFSG.SeitzReduction.SporadicRefine.allInner_of_mulEquiv e
-    (CFSG.SeitzReduction.SporadicRefine.allInner_of_mulEquiv eP.symm
+  exact allInner_of_mulEquiv e
+    (allInner_of_mulEquiv eP.symm
       (CFSG.SeitzReduction.SporadicRefine.allInner_statedProjSp_of_card_two hm
         (Nat.card_zmod 2)))
 
@@ -78,7 +79,7 @@ theorem threeResidualQuot_eq_top_of_sp (S : Setting z E F) {a : G} {w : ℕ} (h 
   obtain ⟨Φ, -⟩ := Orth2.exists_mulEquiv_isometryGroup_of_fischerLinearModel halt hsp
   have hb : b.IsAlt := halt
   have hbn := Orth2.nondegenerate_of_isAlt halt hnd
-  have : IsSimpleGroup (LinearMap.BilinForm.isometryGroup b) :=
+  have : IsSimpleGroup (LinearMap.isometryGroup b) :=
     Recognition.SymO.isSimpleGroup_isometryGroup b hb hbn (Module.finrank_fin_fun _) hm
   have : IsSimpleGroup ↥(threeResidualQuot d) := Φ.isSimpleGroup
   exact threeResidualQuot_eq_top_of_isSimpleGroup (pair_Xsub S h h217 h3) (twoCore_Xsub S)

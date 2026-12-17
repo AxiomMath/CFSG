@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.M
 public import CFSG.Open.StatedDefs
 public import Mathlib.Algebra.CharP.Defs
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -19,18 +21,16 @@ structure IsQuadWith (Q : (ι → K) → K) (M : Matrix ι ι K) : Prop where
   add : ∀ x y, Q (x + y) = Q x + Q y + x ⬝ᵥ (M *ᵥ y)
   smul : ∀ (s : K) x, Q (s • x) = s ^ 2 * Q x
 
-theorem two_eq_zero_K [CharP K 2] : (2 : K) = 0 := CharP.cast_eq_zero K 2
-
 theorem IsQuadWith.zero (h : IsQuadWith Q M) : Q 0 = 0 := by
   simpa using h.smul 0 0
 
 theorem IsQuadWith.self [CharP K 2] (h : IsQuadWith Q M) (x : ι → K) : x ⬝ᵥ (M *ᵥ x) = 0 := by
   have h1 := h.add x x
   have h2 : x + x = 0 := by
-    have : (2 : K) • x = 0 := by rw [two_eq_zero_K, zero_smul]
+    have : (2 : K) • x = 0 := by rw [RankThree.GF2n.Smith81.seg_two, zero_smul]
     rw [two_smul] at this; exact this
   rw [h2, h.zero] at h1
-  linear_combination -h1 - Q x * two_eq_zero_K (K := K)
+  linear_combination -h1 - Q x * RankThree.GF2n.Smith81.seg_two (K := K)
 
 theorem IsQuadWith.symm (h : IsQuadWith Q M) (x y : ι → K) :
     x ⬝ᵥ (M *ᵥ y) = y ⬝ᵥ (M *ᵥ x) := by
@@ -50,7 +50,7 @@ theorem transvFun_transvFun [CharP K 2] (h : IsQuadWith Q M) (a x : ι → K) :
     transvFun M a (transvFun M a x) = x := by
   have h1 : (x + (x ⬝ᵥ (M *ᵥ a)) • a) ⬝ᵥ (M *ᵥ a) = x ⬝ᵥ (M *ᵥ a) := by
     simp [add_dotProduct, smul_dotProduct, h.self]
-  have h2 : (2 : K) • ((x ⬝ᵥ (M *ᵥ a)) • a) = 0 := by rw [two_eq_zero_K, zero_smul]
+  have h2 : (2 : K) • ((x ⬝ᵥ (M *ᵥ a)) • a) = 0 := by rw [RankThree.GF2n.Smith81.seg_two, zero_smul]
   rw [two_smul] at h2
   show (x + (x ⬝ᵥ (M *ᵥ a)) • a) + ((x + (x ⬝ᵥ (M *ᵥ a)) • a) ⬝ᵥ (M *ᵥ a)) • a = x
   rw [h1, add_assoc, h2, add_zero]
@@ -59,7 +59,7 @@ theorem Q_transvFun [CharP K 2] (h : IsQuadWith Q M) {a : ι → K} (ha : Q a = 
     Q (transvFun M a x) = Q x := by
   have := h.add x ((x ⬝ᵥ (M *ᵥ a)) • a)
   rw [transvFun, this, h.smul, ha, Matrix.mulVec_smul, dotProduct_smul, smul_eq_mul]
-  have h2 := two_eq_zero_K (K := K)
+  have h2 := RankThree.GF2n.Smith81.seg_two (K := K)
   linear_combination (x ⬝ᵥ (M *ᵥ a)) * (x ⬝ᵥ (M *ᵥ a)) * h2
 
 theorem transvMat_mulVec [DecidableEq ι] (M : Matrix ι ι K) (a x : ι → K) :
@@ -86,14 +86,14 @@ theorem transvFun_braid [CharP K 2] (h : IsQuadWith Q M) {a b : ι → K}
       mul_one, mul_zero, add_zero]
     ext i
     simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-    linear_combination ((x ⬝ᵥ (M *ᵥ a)) * a i) * two_eq_zero_K (K := K)
+    linear_combination ((x ⬝ᵥ (M *ᵥ a)) * a i) * RankThree.GF2n.Smith81.seg_two (K := K)
   have e2 : transvFun M b (transvFun M a (transvFun M b x)) =
       x + ((x ⬝ᵥ (M *ᵥ a)) + (x ⬝ᵥ (M *ᵥ b))) • a + ((x ⬝ᵥ (M *ᵥ a)) + (x ⬝ᵥ (M *ᵥ b))) • b := by
     simp only [transvFun, add_dotProduct, smul_dotProduct, smul_eq_mul, hab, hba, h.self,
       mul_one, mul_zero, add_zero]
     ext i
     simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-    linear_combination ((x ⬝ᵥ (M *ᵥ b)) * b i) * two_eq_zero_K (K := K)
+    linear_combination ((x ⬝ᵥ (M *ᵥ b)) * b i) * RankThree.GF2n.Smith81.seg_two (K := K)
   rw [e1, e2]
 
 theorem exists_mem_statedOmega_orderOf_three [DecidableEq ι] [CharP K 2] (h : IsQuadWith Q M)
@@ -152,7 +152,7 @@ theorem exists_pair_of_singular [CharP K 2] (h : IsQuadWith Q M) {a₀ b₀ w v 
       v ⬝ᵥ (M *ᵥ a) = 0 ∧ v ⬝ᵥ (M *ᵥ b) = 0 := by
   have hwa' : a₀ ⬝ᵥ (M *ᵥ w) = 0 := (h.symm a₀ w).trans hwa
   have hwb' : b₀ ⬝ᵥ (M *ᵥ w) = 0 := (h.symm b₀ w).trans hwb
-  have h2 := two_eq_zero_K (K := K)
+  have h2 := RankThree.GF2n.Smith81.seg_two (K := K)
   set μ := (v ⬝ᵥ (M *ᵥ a₀)) / (v ⬝ᵥ (M *ᵥ w)) with hμ
   set μ' := (v ⬝ᵥ (M *ᵥ b₀)) / (v ⬝ᵥ (M *ᵥ w)) with hμ'
   have hμw : μ * (v ⬝ᵥ (M *ᵥ w)) = v ⬝ᵥ (M *ᵥ a₀) := div_mul_cancel₀ _ hvw
@@ -251,13 +251,6 @@ theorem dot_plusM_single (r : Fin n ⊕ Fin n) (v : Fin n ⊕ Fin n → K) :
   rw [plusM_mulVec, this]
   simp
 
-theorem exists_three_distinct (hn : 3 ≤ n) (c : Fin n) : ∃ i j : Fin n, i ≠ c ∧ j ≠ c ∧ i ≠ j := by
-  have hcard : 1 < (Finset.univ.erase c).card := by
-    rw [Finset.card_erase_of_mem (Finset.mem_univ c)]; simp only [Finset.card_univ]
-    simp; omega
-  obtain ⟨i, hi, j, hj, hij⟩ := Finset.one_lt_card.mp hcard
-  exact ⟨i, j, Finset.ne_of_mem_erase hi, Finset.ne_of_mem_erase hj, hij⟩
-
 theorem exists_pair_plus (hn : 3 ≤ n) [CharP K 2] (v : Fin n ⊕ Fin n → K) :
     ∃ a b : Fin n ⊕ Fin n → K, CFSG.Open.StatedQuadPlus n K a = 1 ∧
       CFSG.Open.StatedQuadPlus n K b = 1 ∧ a ⬝ᵥ (plusM n K *ᵥ b) = 1 ∧
@@ -339,7 +332,7 @@ theorem isQuadWith_minus [CharP K 2] (b c : K) :
       exact Finset.sum_congr rfl fun i _ => by ring
     simp only [CFSG.Open.StatedQuadMinus, Pi.add_apply, e]
     linear_combination (x (.inr (.inr 0)) * y (.inr (.inr 0)) +
-      c * (x (.inr (.inr 1)) * y (.inr (.inr 1)))) * two_eq_zero_K (K := K)
+      c * (x (.inr (.inr 1)) * y (.inr (.inr 1)))) * RankThree.GF2n.Smith81.seg_two (K := K)
   smul s x := by
     have e : ∑ i, (s • x) (.inl i) * (s • x) (.inr (.inl i)) =
         s ^ 2 * ∑ i, x (.inl i) * x (.inr (.inl i)) := by
@@ -447,3 +440,33 @@ theorem threeFixedModel_statedOmegaMinus {K : Type} [Field K] [Finite K] [CharP 
 end Minus
 
 end CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData
+open Matrix
+
+public theorem s16k_Q_add_smul {ι K : Type} [Fintype ι] [Field K]
+    {Q : (ι → K) → K} {M : Matrix ι ι K} (h : IsQuadWith Q M) {a w : ι → K}
+    (hQw : Q w = 0) (haw : a ⬝ᵥ (M *ᵥ w) = 0) (μ : K) :
+    Q (a + μ • w) = Q a := by
+  rw [h.add, h.smul, hQw, Matrix.mulVec_smul, dotProduct_smul, haw, smul_eq_mul]
+  ring
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData
+open Matrix
+
+public theorem s16k_v_add_smul {ι K : Type} [Fintype ι] [Field K] [CharP K 2]
+    {M : Matrix ι ι K} {a w v : ι → K} (hvw : v ⬝ᵥ (M *ᵥ w) ≠ 0) :
+    v ⬝ᵥ (M *ᵥ (a + (v ⬝ᵥ (M *ᵥ a) / (v ⬝ᵥ (M *ᵥ w))) • w)) = 0 := by
+  have hμ : (v ⬝ᵥ (M *ᵥ a) / (v ⬝ᵥ (M *ᵥ w))) * (v ⬝ᵥ (M *ᵥ w)) = v ⬝ᵥ (M *ᵥ a) :=
+    div_mul_cancel₀ _ hvw
+  simp only [Matrix.mulVec_add, Matrix.mulVec_smul, dotProduct_add, dotProduct_smul,
+    smul_eq_mul]
+  linear_combination (v ⬝ᵥ (M *ᵥ a)) * RankThree.GF2n.Smith81.seg_two (K := K) + hμ
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo

@@ -96,7 +96,7 @@ theorem block_qstar_eq_sylow (h : Setting151c X Tb Xc) {r : ℚ} (hr : qhatOf X 
   have hs := suppData_block h hI hL
   have hd := (block_d217 h hr hr2 hI hL).1
   refine qhatStar_eq_sylow2Of (block_qstar_nonempty hI hL) fun A hA => ?_
-  have hAL : A ≤ L := le_of_mem_QhatStar216 hA
+  have hAL : A ≤ L := QhatStar_le hA
   have hA' : autSub A (commV L) ∈ QhatStar (autSub L (commV L)) :=
     (hs.mem_QhatStar_iff hAL).mpr hA
   rw [hd] at hA'

@@ -2,6 +2,9 @@ module
 
 public import CFSG.LieType.Ree.FixedSubgroupData
 public import CFSG.LieType.Chevalley.ChevalleySplitBN
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public noncomputable section
 
@@ -13,28 +16,12 @@ section Generic
 
 variable {G : Type*} [Group G] {C : Subgroup G}
 
-theorem subgroupOf_closure_image (S : Set C) :
-    (Subgroup.closure (C.subtype '' S)).subgroupOf C = Subgroup.closure S := by
-  rw [← MonoidHom.map_closure]
-  exact Subgroup.comap_map_eq_self_of_injective C.subtype_injective _
-
-theorem subgroupOf_sup_of_le {A B : Subgroup G} (hA : A ≤ C) (hB : B ≤ C) :
-    (A ⊔ B).subgroupOf C = A.subgroupOf C ⊔ B.subgroupOf C := by
-  apply Subgroup.map_injective C.subtype_injective
-  rw [Subgroup.subgroupOf_map_subtype, Subgroup.map_sup, Subgroup.subgroupOf_map_subtype,
-    Subgroup.subgroupOf_map_subtype, inf_eq_left.2 (sup_le hA hB), inf_eq_left.2 hA,
-    inf_eq_left.2 hB]
-
 theorem subgroupOf_biSup_of_le {ι : Type*} {s : Set ι} {X : ι → Subgroup G}
     (h : ∀ i ∈ s, X i ≤ C) : (⨆ i ∈ s, X i).subgroupOf C = ⨆ i ∈ s, (X i).subgroupOf C := by
   apply Subgroup.map_injective C.subtype_injective
   rw [Subgroup.subgroupOf_map_subtype, inf_eq_left.2 (iSup₂_le h)]
   simp only [Subgroup.map_iSup, Subgroup.subgroupOf_map_subtype]
   exact iSup_congr fun i => iSup_congr fun hi => (inf_eq_left.2 (h i hi)).symm
-
-theorem map_eq_of_map_le [Finite G] (F : MulAut G) {X : Subgroup G}
-    (h : X.map F.toMonoidHom ≤ X) : X.map F.toMonoidHom = X :=
-  Subgroup.eq_of_le_of_card_ge h (by rw [Subgroup.card_map_of_injective F.injective])
 
 end Generic
 
@@ -149,7 +136,7 @@ theorem map_finiteReeAut_borelSub :
       (borelGroup t.tag K).subgroupOf (adjointGroup t.tag K) := by
   have hT : torusGroup t.tag K ≤ adjointGroup t.tag K :=
     le_sup_left.trans borelGroup_le_adjointGroup'
-  rw [borelGroup, subgroupOf_sup_of_le hT posUnipotent_le_adjointGroup, Subgroup.map_sup,
+  rw [borelGroup, sup_subgroupOf hT posUnipotent_le_adjointGroup, Subgroup.map_sup,
     map_finiteReeAut_torusSub, map_finiteReeAut_posUnipotentSub]
 
 end ReeTag

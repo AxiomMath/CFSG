@@ -2,8 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.OuterSwapCaseCloseSylow
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.OuterSwapCaseClose
-public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.OuterPumpSeitzAlt10
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.OuterPumpTKillSylow
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.OuterPumpLiftCore
 
 public section
 
@@ -47,7 +49,7 @@ theorem false_of_swapSingle_gen
   have : (M.subgroupOf (centralizer ({v} : Set G))).Normal := hM.normal
   have hg_norm : g' ∈ normalizer (M : Set G) :=
     le_normalizer_of_normal_subgroupOf hMC hgv
-  have ht_norm : t ∈ normalizer (M : Set G) := mem_normalizer_of_involution ht2 hM.inv
+  have ht_norm : t ∈ normalizer (M : Set G) := normalizer_of_stable ht2 hM.inv
   have ht_cent : t ∈ centralizer ((derivedCentralizerIn L v : Subgroup G) : Set G) := by
     rw [mem_centralizer_iff]
     intro l hl
@@ -68,10 +70,10 @@ theorem not_alt8_of_swapSingle
     ¬ Nonempty (↥M ⧸ center ↥M ≃* alternatingGroup (Fin 8)) := by
   rintro ⟨e8⟩
   have h8 := Nat.card_congr e8.toEquiv
-  rw [card_alt_eight_pump] at h8
+  rw [card_alt8] at h8
   rcases hM.types with ⟨⟨e⟩⟩ | ⟨⟨e⟩⟩ | e | e
   · have := Nat.card_congr e.toEquiv
-    rw [card_alt_ten_pump] at this
+    rw [card_alt_ten] at this
     omega
   · have := Nat.card_congr e.toEquiv
     rw [card_alt_twelve_pump] at this

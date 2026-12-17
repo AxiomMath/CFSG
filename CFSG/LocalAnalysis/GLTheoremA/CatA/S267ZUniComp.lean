@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.GLTheoremA.CatA.H81A3LinComp
 import CFSG.LocalAnalysis.GLTheoremA.CatA.H81Trans
 import CFSG.LocalAnalysis.GLTheoremA.S10.CaseGamma
 import CFSG.GroupTheory.PLayer.CentralQuotient
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -213,7 +214,7 @@ theorem dvd_card_blockU_blk : p ∣ Nat.card (↥(blockU h blk) ⧸ Subgroup.cen
 
 omit [Finite K] in
 theorem dvd_card_JU : p ∣ Nat.card (↥(JU h) ⧸ Subgroup.center ↥(JU h)) := by
-  rw [← CFSG.LocalAnalysis.GLTheoremA.H81.LinA3.natCard_quotient_center_congr
+  rw [← card_quotient_center_congr
     (mapProjUEquiv zero_not_mem_blk _ le_rfl)]
   exact dvd_card_blockU_blk hp hp2 hζ hζn
 
@@ -225,27 +226,17 @@ variable [Finite K] [Fact ℓ.Prime] [CharP K ℓ] (hK : Nat.card K = (ℓ ^ f) 
 include hK hq
 
 theorem isQuasisimple_JU : CFSG.Open.IsQuasisimple ↥(JU h) :=
-  CFSG.ComponentClassification.Components.quasisimple_of_equiv
+  Open.IsQuasisimple.of_mulEquiv
     (mapProjUEquiv zero_not_mem_blk _ le_rfl).symm (isQuasisimple_blockU hK hq (by decide))
 
 variable {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {ζ : K} (hζ : IsPrimitiveRoot ζ p)
   (hζn : h.bar ζ * ζ = 1) (h12 : d 1 = d 2) (hd01 : d 0 ≠ d 1)
 include hp hp2 hζ hζn h12 hd01
 
-omit hK hq hp hp2 hζ hζn in
-omit [Field K] [Finite K] in
-private theorem hd0_of (j : Fin 3) (hj : j ≠ 0) : d 0 ≠ d j := by
-  fin_cases j
-  · exact absurd rfl hj
-  · exact hd01
-  · show d 0 ≠ d 2
-    rw [← h12]
-    exact hd01
-
 theorem glaPComponent_cent_diagU :
     GLAPComponent p (Subgroup.centralizer ({diagU h d hn hd} : Set ↥(SG h))) (blockU h blk) :=
   CFSG.LocalAnalysis.GLTheoremA.S10.glaPComponent_of_quasisimple hp
-    (IsSubnormal.step (blockU_le_centralizer h12) (blockU_normal (hd0_of h12 hd01) h12)
+    (IsSubnormal.step (blockU_le_centralizer h12) (blockU_normal (SL3.he0_of h12 hd01) h12)
       (IsSubnormal.refl _))
     (isQuasisimple_blockU hK hq (by decide)) (dvd_card_blockU_blk hp hp2 hζ hζn)
 
@@ -255,7 +246,7 @@ theorem eq_of_glaPComponent_cent_diagU {L : Subgroup ↥(SG h)}
     L = blockU h blk :=
   CFSG.LocalAnalysis.GLTheoremA.H81.LinA3.eq_of_glaPComponent_of_commutator_le
     (blockU_le_centralizer h12) (isQuasisimple_blockU hK hq (by decide))
-    (commutator_centralizer_le_blockU (hd0_of h12 hd01)) hL
+    (commutator_centralizer_le_blockU (SL3.he0_of h12 hd01)) hL
 
 omit hK hq hp hp2 hζ hζn h12 hd01 in
 omit [Finite K] [Fact (Nat.Prime ℓ)] [CharP K ℓ] in
@@ -280,7 +271,7 @@ theorem eq_of_glaPComponent_centralizer_projU_diagU {L : Subgroup (PU h)}
 
 theorem glaPLayer_centralizer_projU_diagU :
     GLAPLayer p (Subgroup.centralizer ({projU h (diagU h d hn hd)} : Set (PU h))) = JU h :=
-  CFSG.LocalAnalysis.GLTheoremA.H81.layer_eq_of_unique
+  HardMathSupport.Solomon.UniquenessMaximal.ia_layer_eq
     (glaPComponent_centralizer_projU_diagU hK hq hp hp2 hζ hζn h12 hd01)
     (fun _ hL => eq_of_glaPComponent_centralizer_projU_diagU hK hq hp h12 hd01 hL)
 

@@ -6,6 +6,9 @@ import CFSG.GF2Type.Widths1112.Core
 import CFSG.Timmesfeld.Bridge.Asc72RootSet
 import CFSG.Timmesfeld.Bridge.RootClosureThree
 import CFSG.Timmesfeld.Bridge.RootSetsConn16
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -525,7 +528,7 @@ private theorem isPGroup_zpowers_sup_conjClosure {x : G}
     · exact ⟨0, by simp [h]⟩
     · exact ⟨1, by simp [h]⟩
   have h1 : IsPGroup 2 (Subgroup.zpowers x) :=
-    RootClosure.isPGroup_zpowers_of_mul_self_eq_one hx2
+    isPGroup_two_zpowers_of_mul_self hx2
   have hxN : x ∈ Subgroup.normalizer (N : Set G) := by
     rw [Subgroup.mem_set_normalizer_iff]
     intro q
@@ -633,7 +636,7 @@ private theorem secondKind_commutator_d_le (c : SzCfg G D d E e n) (hQ : szQ E =
   have hde_comm : Commute d e := (c.subset_commSet c.e_mem).2.1.symm
   rw [Subgroup.commutator_le]
   intro q hq k hk
-  rcases CFSG.Timmesfeld.Bridge.eq_one_or_eq_of_mem_zpowers hdd hk with hk1 | hkd
+  rcases mem_zpowers_involution hdd hk with hk1 | hkd
   · rw [hk1]
     simp [commutatorElement_def]
   · rw [hkd]
@@ -665,7 +668,7 @@ private theorem secondKind_commutator_x_le (c : SzCfg G D d E e n) (hQ : szQ E =
   have hbound := secondKind_commutator_d_le c hQ hxD hxd hxe hSK
   rw [Subgroup.commutator_le]
   intro q hq k hk
-  rcases CFSG.Timmesfeld.Bridge.eq_one_or_eq_of_mem_zpowers
+  rcases mem_zpowers_involution
     (c.hyp.setup.oddT.mul_self_eq_one hxD) hk with hk1 | hkx
   · rw [hk1]
     simp [commutatorElement_def]

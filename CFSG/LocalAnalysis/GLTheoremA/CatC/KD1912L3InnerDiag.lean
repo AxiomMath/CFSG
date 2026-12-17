@@ -11,6 +11,8 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.LThre
 public import CFSG.Walter.W67.W2Cor32A
 public import CFSG.Permutation.UnitaryThreeRecognition.ModelFinite
 public import CFSG.RankThree.PartTwo.Sec14.Item14Res8ProofTypeOne
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -28,12 +30,9 @@ open Matrix
 
 variable {K : Type} [Field K] {n : ℕ} {π : Bool}
 
-theorem modThree_two_pow_odd {n : ℕ} (hn : Odd n) : ModThree false (2 ^ n) := by
-  simpa [ModThree] using CFSG.two_pow_mod_three_of_odd hn
-
 theorem modThree_two_pow_even {F : Type} [Field F] {n : ℕ} (_hF : Nat.card F = 2 ^ n)
     (hn : Even n) : ModThree true (2 ^ n) := by
-  simpa [ModThree] using CFSG.two_pow_mod_three_of_even hn
+  simpa [ModThree] using two_pow_mod_three_even hn
 
 theorem odd_qSubPi_two_pow {ε : Bool} {n : ℕ} (hn0 : n ≠ 0) : Odd (qSubPi ε (2 ^ n)) := by
   have hEven : Even (2 ^ n) :=
@@ -484,7 +483,7 @@ theorem odd_card_core_map_centMod_of_singer (hK : PiField π 2 n K) (hq : ModThr
         simpa [Commute, SemiconjBy, mul_assoc] using h
   have hwPow : Subgroup.zpowers w ≤ Subgroup.normalizer (CL : Set (GL (Fin 3) K)) :=
     Subgroup.zpowers_le.mpr hwN
-  have hprod := CFSG.Walter.W67.card_sup_mul_card_inf_of_le_normalizer hwPow
+  have hprod := GroupTheory.card_sup_mul_card_inf_of_normalizes hwPow
   have hprod' : Nat.card ↥(CL ⊔ Subgroup.zpowers w) * Nat.card ↥(CL ⊓ Subgroup.zpowers w) =
       Nat.card ↥CL * 3 := by
     simpa [Nat.card_zpowers, hwo] using hprod

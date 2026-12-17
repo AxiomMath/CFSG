@@ -3,6 +3,8 @@ module
 public import Mathlib.GroupTheory.Sylow
 public import Mathlib.GroupTheory.Complement
 import CFSG.FeitThompson.Local.SplitKernelRemovalExponentAbelianSylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 namespace CFSG.FeitThompson
 
@@ -20,9 +22,6 @@ theorem isMulCommutative_of_natCard_eq_prime (hp : p.Prime) (hA : Nat.card A = p
   haveI : Fact p.Prime := ⟨hp⟩
   haveI : IsCyclic A := isCyclic_of_prime_card hA
   inferInstance
-
-theorem natCard_subgroupOf_eq (h : A ≤ U) : Nat.card (A.subgroupOf U) = Nat.card A :=
-  Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv
 
 structure IsSplitCentralizingPrimeKernel (p : ℕ) (H U A V : Subgroup G) : Prop where
   prime : p.Prime
@@ -93,9 +92,9 @@ theorem exponent_eq [Finite G] : Monoid.exponent V = Monoid.exponent U := by
   have : Fact p.Prime := ⟨hk.prime⟩
   obtain ⟨S, hS⟩ := hk.exists_sylow_isMulCommutative
   have hAcard : Nat.card (A.subgroupOf U) = p := by
-    rw [natCard_subgroupOf_eq hk.A_le_U, hk.natCard_A]
+    rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hk.A_le_U, hk.natCard_A]
   have hpV : p ∣ Nat.card (V.subgroupOf U) := by
-    rw [natCard_subgroupOf_eq hk.V_le_U]; exact hk.dvd_natCard_V
+    rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hk.V_le_U]; exact hk.dvd_natCard_V
   have key := exponent_eq_of_sylow_isMulCommutative S hAcard hk.subgroupOf_sup_eq_top
     hk.subgroupOf_inf_eq_bot hpV hS
   rwa [Monoid.exponent_eq_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hk.V_le_U)] at key

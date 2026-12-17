@@ -29,7 +29,7 @@ theorem oPPrimeP_le_centModSubgroup {p : ℕ} (hp : p.Prime) {X L : Subgroup G}
       have : Group.IsPerfect ↥(CFSG.LocalAnalysis.GLTheoremB.barX p X L) :=
         Group.isPerfect_def.2 hL.2.2.1.2.2.1
       have : Nontrivial ↥(CFSG.LocalAnalysis.GLTheoremB.barX p X L) :=
-        isQuasisimple_nontrivial hL.2.2.1.2.2
+        ComponentClassification.Quasisimple.nontrivial hL.2.2.1.2.2
       exact Group.IsPerfect.not_isNilpotent _ hnil
     · exact hc
   intro q hq

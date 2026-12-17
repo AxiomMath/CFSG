@@ -20,6 +20,7 @@ import CFSG.Quasithin.Vol2.GoldschmidtF134OddDickson
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846d
 public import CFSG.LocalAnalysis.UniquenessCase.UCR638
 public import CFSG.Quasithin.Background.B2FactorizationResidual
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -28,7 +29,7 @@ namespace CFSG.LocalAnalysis.UniquenessCase.UC22
 open CFSG.Open CFSG.LocalAnalysis.RankThreeUC Subgroup
 open CFSG.Blueprint (LieModel)
 open CFSG.RankThree.PartOne (IsStronglyPEmbedded)
-open CFSG.LocalAnalysis.UniquenessCase.UC6S846 (rhoL rhoL_fix_iff rhoL_mk_coe isPGroup_pCoreOf
+open CFSG.LocalAnalysis.UniquenessCase.UC6S846 (rhoL rhoL_fix_iff isPGroup_pCoreOf
   eq_one_of_mem_isPGroup_of_mem_isPGroup)
 
 variable {G : Type} [Group G] [Finite G]
@@ -78,7 +79,7 @@ theorem uc22s2112r2d_key {M L : Subgroup G} (hLM : L ≤ M) (hN : M ≤ normaliz
     rw [QuotientGroup.ker_mk']
     exact CFSG.pCore_isPGroup
   have hπsurj : Function.Surjective π := QuotientGroup.mk'_surjective _
-  have hNO : N ≤ normalizer (O : Set G) := UC6S846.normalizer_le_normalizer_pCoreOf L
+  have hNO : N ≤ normalizer (O : Set G) := RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf L
   have hLN : L ≤ N := Subgroup.le_normalizer
   have hOpg : IsPGroup 2 O := UC6S846.isPGroup_pCoreOf L
   have hOL : O ≤ L := Subgroup.map_subtype_le _
@@ -164,7 +165,7 @@ theorem uc22s2112r2d_key {M L : Subgroup G} (hLM : L ≤ M) (hN : M ≤ normaliz
       exact ⟨x, ⟨hxS, hy⟩, rfl⟩
   have hE'disj : Disjoint E' π.ker := hSLdisj.mono_left inf_le_left
   have hE'card : Nat.card E' = p ^ 2 := by
-    rw [← UC6S846.card_map_of_disjoint_ker π E' hE'disj, hE'map, hE₀card]
+    rw [← RankThree.PartTwo.Sec13.F135Last.lift_card_map_of_disjoint π E' hE'disj, hE'map, hE₀card]
   have hE'el : IsElemAbelian p E' :=
     UC6S846.isElemAbelian_of_disjoint_ker π E' hE'disj (by rw [hE'map]; exact hE₀el)
   let SG : Subgroup G := SL.map L.subtype
@@ -244,7 +245,7 @@ theorem uc22s2112r2d_isStronglyPEmbedded (hGA : GriessAllModelsStatement) {D : D
   obtain ⟨S, E, A, hSL, hSp, hSmax, hES, hEel, hEcard, hAM, hAC, hAel, hAcard, Sb, hSbp, hSbidx,
     hSbmap⟩ := uc22s2112r2d_key hLM hN hp2 eL hq hq2 hqp hOp (hσ.three_le q hqσ)
   have hAle : 2 ≤ Open.pRank q (D.M ⊓ centralizer (E : Set G)) :=
-    UC6S846.le_pRank' hq (le_inf hAM hAC) hAel hAcard
+    GLTheoremA.S11.y10xE_le_pRank hq (le_inf hAM hAC) hAel hAcard
   have hSM : S ≤ D.M := hSL.trans hLM
   have hEM : E ≤ D.M := hES.trans hSM
   have hG : rankThreeGamma 1 p E ≤ D.M := by
@@ -283,7 +284,7 @@ theorem uc22s2112r2d_isStronglyPEmbedded (hGA : GriessAllModelsStatement) {D : D
       refine ⟨Subgroup.normalizerMonoidHom L m y, ?_, rfl⟩
       show ((Subgroup.normalizerMonoidHom L m y : ↥L) : G) ∈ S
       have hmemR : ((Subgroup.normalizerMonoidHom L m y : ↥L) : G) ∈ R := by
-        rw [rhoL_mk_coe]
+        rw [actN_mk_coe]
         exact R.mul_mem (R.mul_mem hr (hSR hyS)) (R.inv_mem hr)
       have hboth : ((Subgroup.normalizerMonoidHom L m y : ↥L) : G) ∈ R ⊓ L :=
         ⟨hmemR, (Subgroup.normalizerMonoidHom L m y).2⟩

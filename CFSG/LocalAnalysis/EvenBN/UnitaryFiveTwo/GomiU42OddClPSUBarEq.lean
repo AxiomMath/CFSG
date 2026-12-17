@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.GomiU42OddClPSUDet
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentA6ClPSUTransfer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -37,16 +38,13 @@ theorem mem_u42CommU (h : UnitaryFieldData p f K) (A : GL (Fin n) K)
     exact hx v
 
 
-theorem u42_mem_fixedSubgroup'' {G : Type} [Group G] {σ : MulAut G} {x : G} :
-    x ∈ fixedSubgroup σ ↔ σ x = x := Iff.rfl
-
 theorem u42_fixed_iff_bar (h : UnitaryFieldData p f K) (A : ↥(primeFormUnitary h (idGram K n)))
     (φ : K ≃+* K) (hφ : ∀ x, φ x = h.bar x) (x : ↥(gramSU h (idGram K n))) :
     x ∈ fixedSubgroup (primeFormConjSU h (idGram K n) A *
       primeFormFieldSU h (isPrimeFormGram_one : IsPrimeFormGram (1 : GL (Fin n) K)) φ :
         MulAut ↥(gramSU h (idGram K n))) ↔
       (⟨(x : GL (Fin n) K), x.2.1⟩ : ↥(primeFormUnitary h (idGram K n))) ∈ u42CommU h n A := by
-  rw [mem_u42CommU, u42_mem_fixedSubgroup'', Subtype.ext_iff]
+  rw [mem_u42CommU, u42_mem_fixedSubgroup, Subtype.ext_iff]
   have hmap : ((x : GL (Fin n) K) : Matrix (Fin n) (Fin n) K).map φ =
       ((x : GL (Fin n) K) : Matrix (Fin n) (Fin n) K).map h.bar :=
     Matrix.ext fun i j => hφ _

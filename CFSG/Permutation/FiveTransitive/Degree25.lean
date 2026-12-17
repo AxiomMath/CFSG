@@ -4,6 +4,7 @@ public import CFSG.Permutation.FiveTransitive.LongPrimeArithmetic
 public import CFSG.Permutation.FiveTransitive.Degree19LongPrimeNormalizers
 public import CFSG.Permutation.FiveTransitive.OrbitBounds
 public import Mathlib.GroupTheory.Transfer
+import Mathlib.Data.Fintype.CardEmbedding
 
 public section
 

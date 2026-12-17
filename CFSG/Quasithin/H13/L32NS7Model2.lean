@@ -3,15 +3,13 @@ module
 public import CFSG.Quasithin.H13.L32NS7Model
 public import Mathlib.Tactic.ENatToNat
 public import Std.Tactic.BVDecide.Normalize.Bool
+import CFSG.Init.Prelude
 
 public section
 
 namespace CFSG.Quasithin.H13.S7Cert
 
 open Mat8Cert CFSG.Quasithin.H13.L1442M
-
-theorem bimp {a b : Bool} (h : (!a || b) = true) (ha : a = true) : b = true := by
-  cases a <;> cases b <;> simp_all
 
 @[expose] def N7 : Subgroup (GL (Fin 8) (ZMod 2)) := genSub n8G
 
@@ -27,7 +25,7 @@ theorem cvB_spec :
     List.contains_iff_mem] at h
   obtain ⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩ := h
   refine ⟨h1, h2, h3, h4, fun x hx hsq hcomm => ?_⟩
-  have := bimp (h5 x hx) (by
+  have := imp_of_or (h5 x hx) (by
     simp only [Bool.and_eq_true, beq_iff_eq, List.all_eq_true]
     exact ⟨hsq, hcomm⟩)
   simpa [Std.HashSet.contains_ofList, List.contains_iff_mem] using this

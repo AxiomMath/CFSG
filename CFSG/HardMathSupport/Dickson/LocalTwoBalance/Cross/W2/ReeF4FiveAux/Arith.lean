@@ -6,6 +6,7 @@ public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.Linarith.Frontend
 public import Mathlib.Tactic.Positivity.Finset
 public import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -15,26 +16,6 @@ namespace CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.ReeF4FiveAux
   x ^ 12 * (x - 1) ^ 2 * (x + 1) ^ 2 * (x ^ 2 + 1) ^ 2 * (x ^ 2 - x + 1) * (x ^ 4 - x ^ 2 + 1)
 
 @[expose] def orderSz (Q : ℕ) : ℕ := Q ^ 2 * (Q - 1) * (Q ^ 2 + 1)
-
-theorem odd_cofactor (b : ℕ) :
-    Odd ((2 ^ (2 * b + 1) - 1) ^ 2 * (2 ^ (2 * b + 1) + 1) ^ 2 *
-      ((2 ^ (2 * b + 1)) ^ 2 + 1) ^ 2 * ((2 ^ (2 * b + 1)) ^ 2 - 2 ^ (2 * b + 1) + 1) *
-      ((2 ^ (2 * b + 1)) ^ 4 - (2 ^ (2 * b + 1)) ^ 2 + 1)) := by
-  have hQe : Even (2 ^ (2 * b + 1)) := (Nat.even_pow.2 ⟨even_two, by omega⟩)
-  have hQ2 : 2 ≤ 2 ^ (2 * b + 1) := by
-    calc 2 = 2 ^ 1 := by norm_num
-      _ ≤ 2 ^ (2 * b + 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
-  generalize 2 ^ (2 * b + 1) = Q at hQe hQ2 ⊢
-  have hQ2e : Even (Q ^ 2) := Nat.even_pow.2 ⟨hQe, by norm_num⟩
-  have hQ4e : Even (Q ^ 4) := Nat.even_pow.2 ⟨hQe, by norm_num⟩
-  have h1 : Q ≤ Q ^ 2 := by nlinarith
-  have h2 : Q ^ 2 ≤ Q ^ 4 := by nlinarith
-  refine Odd.mul (Odd.mul (Odd.mul (Odd.mul ?_ ?_) ?_) ?_) ?_
-  · exact Odd.pow (Nat.Even.sub_odd (by omega) hQe odd_one)
-  · exact Odd.pow hQe.add_one
-  · exact Odd.pow hQ2e.add_one
-  · exact ((Nat.even_sub h1).2 (iff_of_true hQ2e hQe)).add_one
-  · exact ((Nat.even_sub h2).2 (iff_of_true hQ4e hQ2e)).add_one
 
 theorem le_of_two_pow_dvd_orderF {b n : ℕ} (h : 2 ^ n ∣ orderF (2 ^ (2 * b + 1))) :
     n ≤ 12 * (2 * b + 1) := by

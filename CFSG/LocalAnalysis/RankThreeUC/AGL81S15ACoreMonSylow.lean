@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15ACoreUnits
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15ACoreMonEmb
 public import CFSG.GroupTheory.WeirSylow.Unitary
 public import CFSG.Sporadic.J4.QT2LocHGen
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -23,7 +24,7 @@ theorem exists_conj_mem_of_factorization_eq {G : Type*} [Group G] {p : ℕ} [Fac
   have hH' : IsPGroup p (H.subgroupOf K) := by
     rw [← Subgroup.comap_subtype]
     exact hH.comap_subtype
-  obtain ⟨g, hg⟩ := CFSG.Sporadic.J4.QT2.exists_conj_le_of_card _ (H.subgroupOf K) hcard hH'
+  obtain ⟨g, hg⟩ := exists_conj_le_sylow_of_card _ (H.subgroupOf K) hcard hH'
   refine ⟨g, g.2, fun x hx => ?_⟩
   obtain ⟨y, -, hy⟩ := Subgroup.mem_map.1 (hg ⟨x, hHK hx⟩ (Subgroup.mem_subgroupOf.2 hx))
   have hy' : ((y : K) : G) = (g : G) * x * (g : G)⁻¹ := by

@@ -24,7 +24,7 @@ private theorem fg_aux {cA cB : ℕ} (hA : codeP ((m22a : _) : Perm (Fin 22)) = 
     rw [P.andB_iff] at h
     obtain ⟨h1, h2⟩ := h
     have ih := fg_aux hA hB FG h2
-    rw [P.letB_eq, zk_eq m22a m22b hn hA hB, P.andB_iff, getK_H, getK_H] at h1
+    rw [Misc.E6Std.letB_eq', zk_eq m22a m22b hn hA hB, P.andB_iff, getK_H, getK_H] at h1
     obtain ⟨h3, h4⟩ := h1
     rw [cH_conj hn, cH_conj hn] at h3 h4
     have hL : [cH NativeSporadic.M22 (m22rl.getD f.1 1), cH NativeSporadic.M22 (m22rl.getD f.2.1 1),

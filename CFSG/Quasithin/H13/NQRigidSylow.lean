@@ -233,7 +233,7 @@ omit [Finite G] in
 theorem conj_inv_smul_eq_conjugate (M : Subgroup G) (g : G) :
     MulAut.conj g⁻¹ • M = CFSG.conjugate M g := by
   ext x
-  rw [mem_pointwise_smul_iff_inv_smul_mem, mem_conjugate_iff, MulAut.smul_def, ← map_inv,
+  rw [mem_pointwise_smul_iff_inv_smul_mem, ComponentClassification.SolAltLit.mem_conjugate_iff_conj, MulAut.smul_def, ← map_inv,
     inv_inv, MulAut.conj_apply]
 
 theorem exists_conj_le_of_isPGroup {P M T : Subgroup G} (hPM : P ≤ M) (hP : IsPGroup 2 P)

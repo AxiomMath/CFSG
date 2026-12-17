@@ -4,6 +4,9 @@ public import Certificates.Kernel.HN1408.XInnerChk
 public import Certificates.Kernel.HN1408.XCentGlue
 public import Certificates.Kernel.HN1408.TabXRecFacts
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Init.Prelude
+import CFSG.Shared.Init.Data.Bool
 
 public section
 
@@ -160,23 +163,23 @@ theorem headG_parts {C₁ C₂ Ha U₁ U₂ Ec : Nat} {Cd Dc : Nat → Nat}
     eqB (fun x => pt Ec (pt U₂ (pt U₁ x))) (fun x => pt U₁ (pt U₂ x)) = true ∧
     (∀ k < 10, eqB (fun x => ev (Dc k) (pt C₁ x)) (fun x => pt C₁ (ev (Dc k) x)) = true) := by
   unfold xiHeadG at h
-  obtain ⟨h1, h⟩ := mkA h
-  obtain ⟨h2, h⟩ := mkA h
-  obtain ⟨h3, h⟩ := mkA h
-  obtain ⟨h4, h⟩ := mkA h
-  obtain ⟨h5, h⟩ := mkA h
-  obtain ⟨h6, h⟩ := mkA h
-  obtain ⟨h7, h⟩ := mkA h
-  obtain ⟨h8, h⟩ := mkA h
-  obtain ⟨h9, h⟩ := mkA h
-  obtain ⟨h10, h⟩ := mkA h
-  obtain ⟨h11, h⟩ := mkA h
-  obtain ⟨h12, h13⟩ := mkA h
+  obtain ⟨h1, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h2, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h3, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h4, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h5, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h6, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h7, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h8, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h9, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h10, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h11, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h12, h13⟩ := SporSch.Pf.band_t h
   refine ⟨fun k hk => Nat.blt_eq.mp (allN_spec h1 k hk),
     fun k hk => Nat.blt_eq.mp (allN_spec h2 k hk), h3, h4, h5, h6, h7, fun e => ?_, h9, h10, h11,
     h12, fun k hk => allN_spec h13 k hk⟩
   rw [e] at h8
-  exact absurd (mkNot h8) (by decide : ¬ (Nat.beq 0 0 = false))
+  exact absurd (MaxD2.bnot_e h8) (by decide : ¬ (Nat.beq 0 0 = false))
 
 theorem head_gen {C₁ C₂ Ha U₁ U₂ W : Nat} {Cd Dc : Nat → Nat}
     (h : (strictB C₁ fun C₁ => strictB C₂ fun C₂ => strictB Ha fun Ha =>
@@ -235,7 +238,7 @@ theorem a_central (hP : Nat.card ↥P1408 = 177408000) :
       ((pr_pt repC_a).comp (pr_pt repC_u2)) ((pr_pt repC_u2).comp (pr_pt repC_a)) e2
   intro x hx
   rw [← closure_u hP] at hx
-  refine Section4.XModel.commute_of_mem_closure ?_ hx
+  refine mul_comm_of_mem_closure ?_ hx
   intro y hy
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hy
   rcases hy with rfl | rfl

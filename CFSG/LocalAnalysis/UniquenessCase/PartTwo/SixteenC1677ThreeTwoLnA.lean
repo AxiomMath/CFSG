@@ -4,6 +4,7 @@ public import CFSG.Quasithin.AppendixH.H9.GLBasics
 public import CFSG.Quasithin.AppendixH.H9.ModelBasic
 public import CFSG.LargeExtraspecial.A2ModSLc
 public import CFSG.Sporadic.Schreier.J4SProfileNode
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 

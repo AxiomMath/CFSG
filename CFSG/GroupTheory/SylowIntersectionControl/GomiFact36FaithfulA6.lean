@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.Quasithin.Background.A1cModuleDefs
 public import CFSG.Quasithin.Background.B4Models
 public import CFSG.Quasithin.Background.Module
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -36,11 +37,6 @@ private theorem nontrivial_of_isIrrSec_fag {L : Subgroup (MulAut W)}
   · have : Subsingleton W := h
     exact absurd (Subgroup.ext fun x => by simp [Subsingleton.elim x 1]) (ne_of_lt hirr.1)
   · exact h
-
-private theorem card_eq_pow_finrank_fag [Finite W] [Module (ZMod 2) (Additive W)] :
-    Nat.card W = 2 ^ Module.finrank (ZMod 2) (Additive W) :=
-  ((FiniteField.pow_finrank_eq_natCard 2 (Additive W)).trans
-    (Nat.card_congr Additive.toMul)).symm
 
 private theorem card_fixV_eq_card_fixedSub_fag [Module (ZMod 2) (Additive W)]
     (A : Subgroup (MulAut W)) :
@@ -117,7 +113,7 @@ private theorem three_le_finrank_fag [Finite W] [Module (ZMod 2) (Additive W)]
     (h5 : 5 ≤ Nat.card W) : 3 ≤ Module.finrank (ZMod 2) (Additive W) := by
   by_contra h
   have h2 : Module.finrank (ZMod 2) (Additive W) ≤ 2 := by omega
-  have hcard := card_eq_pow_finrank_fag (W := W)
+  have hcard := card_eq_pow_finrank_fag (V := W)
   have hle : 2 ^ Module.finrank (ZMod 2) (Additive W) ≤ 4 :=
     (Nat.pow_le_pow_right (by norm_num) h2).trans (by norm_num)
   omega
@@ -136,7 +132,7 @@ private theorem cost_lt_fag [Finite W] [Module (ZMod 2) (Additive W)]
         (A.map (MatModel.autUnit (V := W)))) :=
     (FiniteField.pow_finrank_eq_natCard 2 ↥(CommutingFactor.fixedSub
       (A.map (MatModel.autUnit (V := W))))).symm
-  have hWc := card_eq_pow_finrank_fag (W := W)
+  have hWc := card_eq_pow_finrank_fag (V := W)
   have harith : r + Module.finrank (ZMod 2) ↥(CommutingFactor.fixedSub
       (A.map (MatModel.autUnit (V := W)))) ≤ Module.finrank (ZMod 2) (Additive W) + 1 :=
     add_le_of_shortGen_fag hn hr1 hr3 hmr hle
@@ -205,7 +201,7 @@ theorem card_mul_card_fixV_lt_of_alternatingNatural [Finite W] (hW : ∀ w : W, 
     (hAL : A ≤ Subgroup.normalizer (L : Set (MulAut W))) (hAe : IsElemAbelian2 A) (hA : A ≠ ⊥)
     (hnat : AlternatingNatural L ⊤ ⊥ 6) : Nat.card A * Nat.card ↥(fixV A) < 4 * Nat.card W := by
   have hne : Nonempty (↥L ≃* ↥(alternatingGroup (Fin 6))) :=
-    H13.A6.nonempty_mulEquiv_of_realizes (H13.A6.altDn_faithful (by norm_num)) hnat
+    H13.A6.nonempty_mulEquiv_of_realizes (H13.altDn_faithful_of_five_le (by norm_num)) hnat
   obtain ⟨eL⟩ := hne
   have : Module (ZMod 2) (Additive W) := MatModel.z2Mod hW
   have hΦ := autUnit_injective_fag (W := W)

@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Vol2.Ch12Sec6P31WNPLCLV
 public import CFSG.Quasithin.Vol2.Ch12Sec6P31WNPLSyl
 public import CFSG.Quasithin.Vol2.Ch12Sec6P31WNPLSound
 public import CFSG.Quasithin.Vol2.Ch12Sec6P31WNPLConj
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -26,7 +27,7 @@ theorem noPermL_w31_holds : NoPermL_w31 := by
   have : (CFSG.pCore 2 ↥L).Normal := CFSG.pCore_normal
   let ψ := psi F hH
   have hψ : Function.Surjective ψ := psi_surjective F hH
-  have hA : Nat.card ↥(alternatingGroup (Fin 8)) = 20160 := S126L1a.card_A8
+  have hA : Nat.card ↥(alternatingGroup (Fin 8)) = 20160 := card_alt8
   have hK : ¬ p ∣ Nat.card ψ.ker :=
     CFSG.Quasithin.H13.NPLCLV.not_dvd_card_ker (CFSG.pCore 2 ↥L) CFSG.pCore_isPGroup
       hH.hyp.quasisimple ψ hψ hA p hp5

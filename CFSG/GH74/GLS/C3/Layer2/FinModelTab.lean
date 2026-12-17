@@ -26,11 +26,5 @@ variable {n : ℕ} [NeZero n] (t : Tab n)
 
 end Tab
 
-theorem validB6 : (mkTab 6).validB = true :=
-  Certificates.certificate5041.1
-
-
-theorem validB7 : (mkTab 7).validB = true :=
-  Certificates.certificate5041.2
 
 end CFSG.GH74.GLS.C3.Layer2.Model

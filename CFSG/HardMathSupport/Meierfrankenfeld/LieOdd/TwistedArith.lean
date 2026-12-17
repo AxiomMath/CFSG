@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.SpArith
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 

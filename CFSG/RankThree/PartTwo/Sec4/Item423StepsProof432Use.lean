@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartTwo.Sec16.Item16Tail22
 public import CFSG.RankThree.PartTwo.Sec17.Item176ProofOne
 import CFSG.RankThree.PartTwo.Sec4.Item422Proof
 import CFSG.RankThree.PartTwo.Sec4.Census.Transfer
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank_3
 
 public section
 
@@ -60,7 +61,7 @@ theorem rank3II_16_22_of_comp
         _ = 1 := h1
     · exact (false_of_noncomm_quot h h1617 (hG2 _ h2)).elim
     · exact (false_of_noncomm_quot h h1617 (exists_noncomm_three_of_j2 h3)).elim
-  exact isCyclic_of_open_pRank_le_one hrank
+  exact LocalAnalysis.RankThreeUC.isCyclic_sylow_three_of_pRank_le_one hrank
 
 end CFSG.RankThree.PartTwo.Sec16.Proof1622
 

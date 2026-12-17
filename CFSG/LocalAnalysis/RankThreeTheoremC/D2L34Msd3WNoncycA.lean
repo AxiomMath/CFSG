@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Msd3WNormal
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.S3AmalgamBound.F5Baum
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsidePrelim.Factor81
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -13,14 +15,6 @@ open CFSG.PreuniquenessRankFour.Helpers
 open CFSG.AGLEmbeddingD2.Tits.S3AmalgamBound
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem mem_normalizer_inf_of_mem_normalizers {H K : Subgroup G} {g : G}
-    (hH : g ∈ Subgroup.normalizer (H : Set G)) (hK : g ∈ Subgroup.normalizer (K : Set G)) :
-    g ∈ Subgroup.normalizer ((H ⊓ K : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hH hK ⊢
-  intro x
-  exact ⟨fun hx => ⟨(hH x).1 hx.1, (hK x).1 hx.2⟩, fun hx => ⟨(hH x).2 hx.1, (hK x).2 hx.2⟩⟩
 
 theorem exists_E27_of_commuting_E9 {D R₀ : Subgroup G} (hD : IsElemAbelian 3 D)
     (hD9 : Nat.card D = 9) (hR : IsElemAbelian 3 R₀) (hR9 : Nat.card R₀ = 9) (hne : D ≠ R₀)
@@ -33,7 +27,7 @@ theorem exists_E27_of_commuting_E9 {D R₀ : Subgroup G} (hD : IsElemAbelian 3 D
     Subgroup.mem_centralizer_iff.mpr fun d hd => hcomm d hd r hr
   have hR₀N : R₀ ≤ Subgroup.normalizer (D : Set G) :=
     hR₀C.trans (Subgroup.centralizer_le_normalizer _)
-  have hcard := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hR₀N
+  have hcard := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hR₀N
   rw [hD9, hR9] at hcard
   have hinfd : Nat.card (D ⊓ R₀ : Subgroup G) ∣ 9 := hD9 ▸ Subgroup.card_dvd_of_le inf_le_left
   have hinfne : Nat.card (D ⊓ R₀ : Subgroup G) ≠ 9 := by
@@ -51,7 +45,7 @@ theorem exists_E27_of_commuting_E9 {D R₀ : Subgroup G} (hD : IsElemAbelian 3 D
     have hUnion : D ⊔ R₀ = Subgroup.closure ((D : Set G) ∪ (R₀ : Set G)) := by
       rw [Subgroup.closure_union, Subgroup.closure_eq, Subgroup.closure_eq]
     rw [hUnion]
-    refine CFSG.AGLEmbeddingD2.Tits.S3AmalgamBound.isElemAbelian_closure (p := 3) ?_ ?_
+    refine IsElemAbelian.closure_of_commute (p := 3) ?_ ?_
     · rintro a (ha | ha) b (hb | hb)
       · exact congrArg Subtype.val (isMulCommutative_iff.mp hD.1 ⟨a, ha⟩ ⟨b, hb⟩)
       · exact hcomm a ha b hb
@@ -106,7 +100,7 @@ theorem D2L34SideCtx3.hasGoodE9_inf_normal (h : D2L34SideCtx3 G d P M A H R Rbar
   have hCN : M ≤ Subgroup.normalizer (C : Set G) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hCM).1 hCn
   exact h.hasGoodE9_of_noncyclic_normal hWM hWp inf_le_left
-    (fun w hw => mem_normalizer_inf_of_mem_normalizers (Subgroup.le_normalizer hw)
+    (fun w hw => WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hw)
       (hCN (hWM hw))) hWC hFW hFel hF27
 
 theorem D2L34SideCtx3.card_le_nine_of_le_normal [D2Amb3 G]

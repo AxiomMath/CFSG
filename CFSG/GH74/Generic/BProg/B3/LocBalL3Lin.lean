@@ -5,6 +5,8 @@ public import CFSG.GH74.KGroups.L3EpsBlockLin
 public import CFSG.GH74.Generic.BProg.B2.FixFourS3
 public import CFSG.GH74.Generic.BProg.B2.GenLocL3Blk
 public import CFSG.GH74.Generic.S3.L3Class
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
+import CFSG.Shared.GH74.Generic.S3.L3Class
 
 public section
 
@@ -30,25 +32,9 @@ theorem layer_tInv [Finite F] (h2 : (2 : F) ≠ 0) (h4 : 4 ≤ Nat.card F) :
     exact blockSub_center (s := ⟨s, hs⟩)
       (Subgroup.mem_center_iff.mpr (fun g => Subtype.ext (hcen g g.2)))
 
-theorem singleInv_proj (h2 : (2 : F) ≠ 0) : S3.SingleInv (projectiveSL 3 F) :=
-  S3.SingleInv.of_mulEquiv
-    ((CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 3 F).symm.trans
-      (LinearCover.projectiveSpecialLinearEquivProjectiveSL 3 F))
-    (S3.singleInv_psl h2)
-
-theorem simple_proj : IsSimpleGroup (projectiveSL 3 F) := by
-  have := (CFSG.LinearGroups.linear_projective_simple (K := F) (n := 3) (by omega)
-    (Or.inl le_rfl)).2.1
-  exact (LinearCover.projectiveSpecialLinearEquivProjectiveSL 3 F).symm.isSimpleGroup
-
 section Gen
 
 open FixFourS3 GenLocL3Blk
-
-theorem neg_one_ne_one (h2 : (2 : F) ≠ 0) : (-1 : F) ≠ 1 := by
-  intro h
-  apply h2
-  linear_combination -h
 
 @[expose] def dd (a b c : F) (h : a * b * c = 1) : SL(3, F) :=
   ⟨Matrix.diagonal ![a, b, c], by rw [Matrix.det_diagonal, Fin.prod_univ_three]; simpa using h⟩
@@ -82,19 +68,19 @@ theorem s1_ne_one (h2 : (2 : F) ≠ 0) : (s1 : SL(3, F)) ≠ 1 := by
   intro h
   have := congrArg (fun m : SL(3, F) => (m : Matrix (Fin 3) (Fin 3) F) 0 0) h
   simp [s1, coe_dd] at this
-  exact neg_one_ne_one h2 this
+  exact neg_one_ne_one_of_two h2 this
 
 theorem s3_ne_one (h2 : (2 : F) ≠ 0) : (s3 : SL(3, F)) ≠ 1 := by
   intro h
   have := congrArg (fun m : SL(3, F) => (m : Matrix (Fin 3) (Fin 3) F) 1 1) h
   simp [s3, coe_dd] at this
-  exact neg_one_ne_one h2 this
+  exact neg_one_ne_one_of_two h2 this
 
 theorem s1_ne_s3 (h2 : (2 : F) ≠ 0) : (s1 : SL(3, F)) ≠ s3 := by
   intro h
   have := congrArg (fun m : SL(3, F) => (m : Matrix (Fin 3) (Fin 3) F) 0 0) h
   simp [s1, s3, coe_dd] at this
-  exact neg_one_ne_one h2 this
+  exact neg_one_ne_one_of_two h2 this
 
 theorem range_phi_perfect [Finite F] (h4 : 4 ≤ Nat.card F) (i : Fin 2) :
     ⁅(phi (K := F) i).range, (phi (K := F) i).range⁆ = (phi (K := F) i).range := by
@@ -149,7 +135,7 @@ theorem modelData_projectiveSL [Finite F] (h2 : (2 : F) ≠ 0) (h4 : 4 ≤ Nat.c
   ⟨simple_proj, ⟨tInv, blockSub, tInv_mul_self, tInv_ne_one h2, layer_tInv h2 h4⟩,
     singleInv_proj h2,
     FixFourS3.Vproj F,
-    (B2.WeakSigGen.forall_of_isElementaryAbelian FixFourS3.isElementaryAbelian_Vproj).2,
+    (GLS.C3.Layer1.Back.forall_of_isElementaryAbelian FixFourS3.isElementaryAbelian_Vproj).2,
     FixFourS3.card_Vproj h2, genPair_Vproj h2 h4⟩
 
 end LocBalL3Lin

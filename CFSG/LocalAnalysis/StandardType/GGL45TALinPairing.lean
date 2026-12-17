@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.StandardType.GGL45TALinSetting
 public import CFSG.LocalAnalysis.StandardType.GGSixLinearModelAut
 public import CFSG.LocalAnalysis.StandardType.GGTableBTypeALift
 public import CFSG.LocalAnalysis.StandardType.GGRecipeFieldDefs
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -141,10 +143,6 @@ theorem units_map_eq (S : LinSetting p q₀ d k K ψ E) {σ : k ≃+* k} {m : �
   exact LinModel.fieldAut_fixes_root S.hp hω hσ (by rw [← Units.val_pow_eq_pow_val, hc,
     Units.val_one])
 
-omit [Finite k] in
-theorem inv_pow_eq_one {σ : k ≃+* k} {n : ℕ} (hσ : σ ^ n = 1) : σ⁻¹ ^ n = 1 := by
-  rw [inv_pow, hσ, inv_one]
-
 theorem exists_semi_eq (S : LinSetting p q₀ d k K ψ E) {γ : MulAut K} {g : GL (Fin d) k}
     {σ : k ≃+* k} (hγ : SemilinImpl S.π γ g σ) {e' : MulAut K} (he' : γ * e' * γ⁻¹ = e')
     {y : GL (Fin d) k} (hy : y ^ p = 1) (hye : Implements S.π e' y) :
@@ -158,7 +156,7 @@ theorem exists_semi_eq (S : LinSetting p q₀ d k K ψ E) {γ : MulAut K} {g : G
   refine ⟨c, ?_, heq⟩
   have hd1 : 1 ≤ d := le_trans (by norm_num) S.three_le
   have hcomm : Commute (Matrix.GeneralLinearGroup.scalar (Fin d) c) y := (hcen y).symm
-  apply scalar_injective (k := k) hd1
+  apply scalar_injective_of_pos (k := k) hd1
   have h2 : (semi g σ y) ^ p = 1 := by rw [← map_pow, hy, map_one]
   rw [heq, hcomm.mul_pow, hy, mul_one] at h2
   rw [map_pow, h2, map_one]
@@ -174,7 +172,7 @@ theorem commute_of_mem_P (S : LinSetting p q₀ d k K ψ E) {γ : MulAut K} (hγ
   have hψ : SemilinImpl S.π ψ 1 τ := S.ψ_impl
   have hcomp := ((hγ.mul hψ.inv).mul hγ.inv).mul hψ
   have hsig : σ * τ⁻¹ * σ⁻¹ * τ = 1 := by
-    rw [ringEquiv_mul_comm_of_finite σ τ⁻¹, mul_assoc τ⁻¹, mul_inv_cancel, mul_one,
+    rw [ComponentClassification.UnbalancedCatalog.ringAut_commute σ τ⁻¹, mul_assoc τ⁻¹, mul_inv_cancel, mul_one,
       inv_mul_cancel]
   set W := g * Matrix.GeneralLinearGroup.map σ.toRingHom
       (Matrix.GeneralLinearGroup.map τ⁻¹.toRingHom 1⁻¹) *
@@ -222,7 +220,7 @@ theorem commute_of_mem_P (S : LinSetting p q₀ d k K ψ E) {γ : MulAut K} (hγ
     have h := semi_semi (Matrix.GeneralLinearGroup.map τ⁻¹.toRingHom 1⁻¹) 1 τ⁻¹ τ y
     rw [hc₁, hsemi_mul _ τ⁻¹ 1 (inv_pow_eq_one hτp) c₁ hc₁p, hc₃, inv_one, map_one, one_mul,
       inv_mul_cancel, semi_one_one, ← mul_assoc, ← map_mul] at h
-    apply scalar_injective (k := k) hd1
+    apply scalar_injective_of_pos (k := k) hd1
     rw [map_one]
     calc sc (c₁ * c₃) = sc (c₁ * c₃) * y * y⁻¹ := by group
       _ = 1 := by rw [h, mul_inv_cancel]
@@ -230,7 +228,7 @@ theorem commute_of_mem_P (S : LinSetting p q₀ d k K ψ E) {γ : MulAut K} (hγ
     have h := semi_semi g (Matrix.GeneralLinearGroup.map σ⁻¹.toRingHom g⁻¹) σ σ⁻¹ y
     rw [hc₂, hsemi_mul g σ m hσm c₂ hc₂p, hc₄, ← mul_assoc, ← map_mul, ← YS09Field.glMap_mul,
       mul_inv_cancel, YS09Field.glMap_one, mul_inv_cancel, semi_one_one] at h
-    apply scalar_injective (k := k) hd1
+    apply scalar_injective_of_pos (k := k) hd1
     rw [map_one]
     calc sc (c₂ * c₄) = sc (c₂ * c₄) * y * y⁻¹ := by group
       _ = 1 := by rw [h, mul_inv_cancel]

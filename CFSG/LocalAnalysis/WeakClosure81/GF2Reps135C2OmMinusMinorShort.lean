@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2OmMinusMinorTri
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -190,13 +191,6 @@ private theorem o8mMS_D_add
     o8mMS_D b c M (w + w') = o8mMS_D b c M w + o8mMS_D b c M w' := by
   rw [o8mMS_D, o8mMS_gRow_add, o8mMS_D, o8mMS_D, Matrix.det_updateRow_add]
 
-private theorem o8mMS_b_ne_zero (hirrQ : ∀ s : K, s ^ 2 + b * s + c ≠ 0) : b ≠ 0 := by
-  have h := discr_ne_zero_of_finite (K := K) hirrQ
-  have h4 : (4 : K) = 0 := by
-    rw [show (4 : K) = 2 * 2 by norm_num, CharTwo.two_eq_zero, zero_mul]
-  rw [h4, zero_mul, sub_zero] at h
-  exact fun hb => h (by rw [hb]; simp)
-
 private theorem o8mMS_shortRoot_mem (p : Fin 2 → K) :
     twShortRoot 4 hirrQ 2 true (.ofAdd p) ∈ (o8mDatum hirrQ).X 2 := by
   rw [o8mDatum_X, minusRootGroup_single_of_not_lt 4 hirrQ (k := 2) (by norm_num)]
@@ -274,6 +268,6 @@ theorem o8mMinor_mat_n_two_mul_eq_zero
     o8mMinor 2 (mat 4 ((o8mDatum hirrQ).n 2) * M) = 0 := by
   rw [o8mMS_minor_nTwo]
   exact (mul_eq_zero.mp (o8mMS_b_mul_Df_eq_zero hirrQ M hM)).resolve_left
-    (o8mMS_b_ne_zero hirrQ)
+    (ne_zero_of_irr hirrQ)
 
 end CFSG.LocalAnalysis.WeakClosure81

@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.KE.E7ThreePerX
 public import CFSG.RankThree.PartOne.KE.E7FourHI
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public noncomputable section
 
@@ -31,8 +33,8 @@ theorem e7ThreeY_mem {g0 : ModGL .E7 L} (hg0C : g0 ∈ adjointGroup .E7 L)
   have hg' : baseChangeGL (algebraMap K L) gK ∈ adjointGroup .E7 L :=
     adjEmb_mem (⟨gK, hg⟩ : adjointGroup .E7 K)
   have hd : baseChangeGL (algebraMap K L) (rootDiagUnit .E7 a) ∈ adjointGroup .E7 L := by
-    rw [baseChangeGL_rootDiagUnit]
-    exact torusGroup_le_adjointGroup' (rootDiagUnit_mem_torusGroup _)
+    rw [SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
+    exact LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (rootDiagUnit_mem_torusGroup _)
   unfold e7ThreeY
   rw [map_mul, map_mul, map_mul, map_inv]
   exact mul_mem (mul_mem (inv_mem hg0C) (mul_mem (mul_mem hc' (mul_mem hg' hd)) (inv_mem hc')))
@@ -123,7 +125,7 @@ theorem e7_three_hI (hLay : E7ThreeLayers) (F : E7ThreeFrame K L ℓ f p ε) (hf
   have hC : Subgroup.center (adjointGroup .E7 K) = ⊥ := center_adjointGroup_eq_bot
   have hIntinj : Function.Injective
       (MulAut.conj : adjointGroup .E7 K →* MulAut (adjointGroup .E7 K)) :=
-    conj_injective_of_center_eq_bot hC
+    conj_injective_of_center_bot hC
   set A₀ : Subgroup (adjointGroup .E7 K) :=
     A.comap (MulAut.conj : adjointGroup .E7 K →* MulAut (adjointGroup .E7 K)) with hA₀
   have hA₀map : A₀.map (MulAut.conj : adjointGroup .E7 K →* MulAut (adjointGroup .E7 K)) = A := by
@@ -193,12 +195,12 @@ theorem e7_three_hI (hLay : E7ThreeLayers) (F : E7ThreeFrame K L ℓ f p ε) (hf
     let χ : A₀ →* Lˣ :=
       { toFun := fun q => rootChar (β q) r.1
         map_one' := by rw [hβone]; exact CTTorus.rootChar_one r.1
-        map_mul' := fun q q' => by rw [hβmul, CTTorus.rootChar_mul] }
+        map_mul' := fun q q' => by rw [hβmul, ClassicalInvolution.ModelFacts.Levi.rootChar_mul] }
     have hχp : ∀ q : A₀, χ q ^ p = 1 := fun q => by
       rw [← map_pow]
       have h3 : q ^ p = 1 := Subtype.ext (hA₀exp q q.2)
       rw [h3, map_one]
-    obtain ⟨q₀, hq₀1, hq₀χ⟩ := exists_ne_one_ker_of_card_sq hp hA₀card χ hχp
+    obtain ⟨q₀, hq₀1, hq₀χ⟩ := exists_ne_one_ker hp hA₀card χ hχp
     exact ⟨q₀, hq₀1, ⟨r.2, hq₀χ⟩⟩
   choose xr hxr1 hxrk using hroot
   have hthetaT_le : ∀ a ∈ A, a ≠ 1 → autThetaT p B A ≤
@@ -285,7 +287,7 @@ theorem e7_three_hI (hLay : E7ThreeLayers) (F : E7ThreeFrame K L ℓ f p ε) (hf
       rw [← hbhr r] at hcx
       have hS : ∀ α ∈ rootCharKernel (β (xr r)), IsRoot .E7 α := fun α hα => hα.1
       have hSn : ∀ α ∈ rootCharKernel (β (xr r)), -α ∈ rootCharKernel (β (xr r)) :=
-        fun α hα => ⟨IsRoot.neg hα.1, by rw [rootChar_neg', hα.2, inv_one]⟩
+        fun α hα => ⟨IsRoot.neg hα.1, by rw [ClassicalInvolution.G2D4Models.rootChar_neg_inv, hα.2, inv_one]⟩
       have hstab' := hstab (β (xr r)) (hβp _) (hβne _ (hxr1 r)) (by rw [← hβ]; exact hφT _)
       have hmul := mem_torus_mul_rootSpan_of_commute_of_stab hstab' hS hSn (fun α hα => hα)
         hYmem hcx

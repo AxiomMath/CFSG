@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.TL3T45
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -16,7 +17,7 @@ theorem pow_two_mul_of_perm_pow {w : Wr n} {e : ℕ} (he : w.perm ^ e = 1) : w ^
     refine Wr.ext (funext fun i => ?_) ?_
     · show (w ^ e).vec i + (w ^ e).vec ((w ^ e).perm.symm i) = 0
       rw [hp]
-      exact zmod_two_add_self _
+      exact zmod2_add_self _
     · show (w ^ e).perm * (w ^ e).perm = 1
       rw [hp, mul_one]
   rw [two_mul, pow_add, h2]

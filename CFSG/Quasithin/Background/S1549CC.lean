@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.S1549CBasic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -10,32 +12,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.LieType.BorelTits CFSG.Quasithin.S1417
 open scoped commutatorElement Pointwise
 
 namespace S1549C
-
-theorem exists_mul_of_mem_sup_of_comm {K : Type*} [Group K] {A B : Subgroup K}
-    (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {g : K} (hg : g ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, g = a * b := by
-  let S : Subgroup K :=
-    { carrier := {g | ∃ a ∈ A, ∃ b ∈ B, g = a * b}
-      one_mem' := ⟨1, A.one_mem, 1, B.one_mem, by simp⟩
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        refine ⟨a * a', A.mul_mem ha ha', b * b', B.mul_mem hb hb', ?_⟩
-        have := hAB a' ha' b hb
-        calc a * b * (a' * b') = a * (b * a') * b' := by group
-          _ = a * (a' * b) * b' := by rw [← this]
-          _ = a * a' * (b * b') := by group
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-        have := hAB a ha b hb
-        calc (a * b)⁻¹ = b⁻¹ * a⁻¹ := by group
-          _ = a⁻¹ * b⁻¹ := by
-            have h2 : a⁻¹ * b⁻¹ = b⁻¹ * a⁻¹ := by
-              rw [← mul_inv_rev, ← mul_inv_rev, this]
-            exact h2.symm }
-  have hle : A ⊔ B ≤ S := sup_le (fun a ha => ⟨a, ha, 1, B.one_mem, by simp⟩)
-    (fun b hb => ⟨1, A.one_mem, b, hb, by simp⟩)
-  exact hle hg
 
 variable {G : Type} [Group G] [Finite G] {T Mc M V₁ V₂ : Subgroup G} {t : G}
 
@@ -148,7 +124,7 @@ theorem exists_decomp_Y153 (h113 : StageLemma14113) (h : Hyp153 G T Mc M)
   intro y hy
   have hyN := hYN hy
   have hyb : convI hV ⟨y, hyN⟩ ∈ A ⊔ B := hsupeq ▸ convI_mem_autI hV hy hyN
-  obtain ⟨u, hu, v, hv, huv⟩ := exists_mul_of_mem_sup_of_comm hAB hyb
+  obtain ⟨u, hu, v, hv, huv⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hAB hyb
   obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hu
   obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hv
   have haiN : a ^ i ∈ Subgroup.normalizer (VZ T M : Set G) := Subgroup.zpow_mem _ haN i
@@ -213,8 +189,8 @@ theorem exists_comm_not_mem_pCoreOf (h113 : StageLemma14113) (h : Hyp153 G T Mc 
     · exfalso
       refine hxS ⟨hxT, ?_⟩
       have hst : xb ∈ stabSub (commV L₁) := by
-        refine mem_stabSub_of_map_eq ?_
-        rw [commV_map_conjAut, h1]
+        refine LocalAnalysis.UniquenessCase.PartTwo.s16n9b_mem_stabSub_of_map_eq ?_
+        rw [AGLEmbeddingD2.Tits.S3AmalgamBound.map_commV_conjAut, h1]
       have := (mem_normalizer_map_inclMod_iff hV hxN (commV L₁)).2 hst
       rwa [← hV₁] at this
     · exact h2
@@ -286,7 +262,7 @@ theorem le_normalizer_Y0 (h : Hyp153 G T Mc M) : M ≤ Subgroup.normalizer (Y0 T
   have hK : g ∈ Subgroup.normalizer
       ((Y153 Mc M ⊓ Subgroup.centralizer (VZ T M : Set G) : Subgroup G) : Set G) :=
     Subgroup.inf_normalizer_le_normalizer_inf
-      ⟨le_normalizer_Y153 Mc M hg, B2F.le_normalizer_centralizer h.le_normalizer hg⟩
+      ⟨le_normalizer_Y153 Mc M hg, B6.le_normalizer_centralizer h.le_normalizer hg⟩
   exact normalizer_le_normalizer_oTwoUpper _ hK
 
 theorem inf_pCoreOf_Y0_le (h : Hyp153 G T Mc M) {H : Subgroup G} (hY0 : Y0 T Mc M ≤ H) :
@@ -309,7 +285,7 @@ theorem claim_c (h113 : StageLemma14113)
   have h := cx.c.hyp
   have hF := cx.hF91 h113 hH
   have hY0H : Y0 T Mc M ≤ H := le_sup_left.trans hH.hY0
-  have hQT : pCoreOf 2 H ≤ T := pCoreOf_two_le_of_isSylowTwoOf hF.sylow_H
+  have hQT : pCoreOf 2 H ≤ T := F53Push.pCoreOf_le_of_sylow hF.sylow_H
   have hΩS : omegaOneOf (pCoreOf 2 H) ≤ Sgp153 T V₁ := by
     refine (Subgroup.closure_le _).mpr fun x hx => ?_
     obtain ⟨hxQ, hx2⟩ := hx

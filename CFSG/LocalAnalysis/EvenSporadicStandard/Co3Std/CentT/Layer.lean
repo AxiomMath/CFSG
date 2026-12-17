@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.LBalance.Main
 public import CFSG.ClassicalInvolution.LocalComponent.Layer
 public import CFSG.LocalAnalysis.ComponentClassification.OrdinaryComponentTransport
 public import CFSG.LocalAnalysis.ComponentInitial.LocalBMaximalPropagation
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
 
 public section
 
@@ -36,7 +37,7 @@ theorem le_layer (h : CentConfig X a b E Fus) :
   have hnative : CFSG.IsComponent (E.subgroupOf C) :=
     (CFSG.isComponent_iff_open (E.subgroupOf C)).mpr hcomp
   have hp : CFSG.IsPComponent 2 (E.subgroupOf C) :=
-    CFSG.LocalAnalysis.ComponentInitial.isPComponent_two_of_isComponent hnative
+    GH74.E2.isPComponent_two_of_component hnative
   have h2 : CFSG.ComponentClassification.TwoComponents.IsTwoComponent (E.subgroupOf C) :=
     (CFSG.ComponentClassification.CatalogueBAlternating.pComponent_two_iff _).1 hp
   have hmain := CFSG.ClassicalInvolution.twoComponent_le_layer_of_l2PrimeBalance

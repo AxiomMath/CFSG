@@ -7,10 +7,10 @@ public section
 namespace CFSG.Quasithin.F112R.St84.Sp44
 
 open CFSG.ComponentClassification.UnbalancedCatalog.SpChain
-open CFSG.QuasithinUnique.Setup.X7b (radA1 radA2 uElt_inj uElt_mul_self uElt_zero_eq_one
-  card_radicals radA1_inf_radA2 mem_antiUnipotentCenter_iff_central radA1_le_antiUnipotent
-  radA2_le_antiUnipotent antiUnipotentCenter_le_radA1 antiUnipotentCenter_le_radA2
-  mul_self_of_mem_radA1 mul_self_of_mem_radA2 elementary_le_radA1_or_radA2)
+open CFSG.QuasithinUnique.Setup.X7b (radA1 radA2 uElt_inj uElt_mul_self card_radicals
+  radA1_inf_radA2 mem_antiUnipotentCenter_iff_central radA1_le_antiUnipotent radA2_le_antiUnipotent
+  antiUnipotentCenter_le_radA1 antiUnipotentCenter_le_radA2 mul_self_of_mem_radA1
+  mul_self_of_mem_radA2 elementary_le_radA1_or_radA2)
 open CFSG.RankThree.PartOne.KCRootAxis
 open CFSG.QuasithinUnique.Fin257.Sp4
 open Matrix
@@ -58,14 +58,6 @@ theorem Z0_le_B0 : antiUnipotentCenter F ≤ B0 F :=
   antiUnipotentCenter_le.trans Subgroup.le_normalizer
 
 omit [Finite F] in
-theorem U1_le_B0 : rootU₁ F ≤ B0 F :=
-  rootU₁_le_antiUnipotentCenter.trans Z0_le_B0
-
-omit [Finite F] in
-theorem U2_le_B0 : rootU₂ F ≤ B0 F :=
-  rootU₂_le_antiUnipotentCenter.trans Z0_le_B0
-
-omit [Finite F] in
 theorem Xa_le_B0 : rootXa F ≤ B0 F :=
   rootXa_le_antiUnipotent.trans Subgroup.le_normalizer
 
@@ -109,7 +101,7 @@ theorem XbB_le_T0B : XbB F ≤ T0B F :=
 omit [Finite F] in
 theorem U1B_ne_U2B : U1B F ≠ U2B F := by
   intro h
-  let x : ↥(B0 F) := ⟨uElt 0 1 0 0, U1_le_B0 ⟨1, rfl⟩⟩
+  let x : ↥(B0 F) := ⟨uElt 0 1 0 0, rootU₁_le_B0 ⟨1, rfl⟩⟩
   have hx1 : x ∈ U1B F := ⟨1, rfl⟩
   have hx2 : x ∈ U2B F := by rw [← h]; exact hx1
   obtain ⟨c, hc⟩ := hx2
@@ -156,7 +148,7 @@ theorem map_U1B (hF : Nat.card F = 2 ^ 2) (σ : MulAut ↥(B0 F))
   · apply Subgroup.map_injective (B0 F).subtype_injective
     calc ((U1B F).map σ.toMonoidHom).map (B0 F).subtype = W := rfl
       _ = rootU₁ F := hW
-      _ = (U1B F).map (B0 F).subtype := (Subgroup.map_subgroupOf_eq_of_le U1_le_B0).symm
+      _ = (U1B F).map (B0 F).subtype := (Subgroup.map_subgroupOf_eq_of_le rootU₁_le_B0).symm
   · exfalso
     obtain ⟨b, hbU1, hbnotU2⟩ := hU
     have hbmap : σ b ∈ (U1B F).map σ.toMonoidHom := ⟨b, hbU1, rfl⟩
@@ -207,14 +199,14 @@ theorem map_U2B (hF : Nat.card F = 2 ^ 2) (σ : MulAut ↥(B0 F))
       apply Subgroup.map_injective (B0 F).subtype_injective
       calc ((U2B F).map σ.toMonoidHom).map (B0 F).subtype = W := rfl
         _ = rootU₁ F := hW
-        _ = (U1B F).map (B0 F).subtype := (Subgroup.map_subgroupOf_eq_of_le U1_le_B0).symm
+        _ = (U1B F).map (B0 F).subtype := (Subgroup.map_subgroupOf_eq_of_le rootU₁_le_B0).symm
     have hEq : (U1B F).map σ.toMonoidHom = (U2B F).map σ.toMonoidHom :=
       (hsub.trans hU1.symm).symm
     exact U1B_ne_U2B (Subgroup.map_injective σ.injective hEq)
   · apply Subgroup.map_injective (B0 F).subtype_injective
     calc ((U2B F).map σ.toMonoidHom).map (B0 F).subtype = W := rfl
       _ = rootU₂ F := hW
-      _ = (U2B F).map (B0 F).subtype := (Subgroup.map_subgroupOf_eq_of_le U2_le_B0).symm
+      _ = (U2B F).map (B0 F).subtype := (Subgroup.map_subgroupOf_eq_of_le rootU₂_le_B0).symm
 
 theorem subgroup_map_eq_pointwise_smul {Y : Type} [Group Y] (a : MulAut Y) (H : Subgroup Y) :
     H.map a.toMonoidHom = a • H := by
@@ -621,10 +613,10 @@ theorem exists_scalar_Xa (hF : Nat.card F = 2 ^ 2) (σ : MulAut ↥(B0 F))
     have h := hfa 0
     have h1 : (⟨uElt (fa 0) 0 0 0, Xa_le_B0 ⟨fa 0, rfl⟩⟩ : ↥(B0 F)) = 1 := by
       rw [← h]
-      simp [ua, uElt_zero_eq_one]
+      simp [ua, LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one]
     have h2 : (uElt (fa 0) 0 0 0 : antiSp F) = 1 := Subtype.ext_iff.mp h1
     have h3 : (uElt (fa 0) 0 0 0 : antiSp F) = uElt 0 0 0 0 := by
-      simpa [uElt_zero_eq_one] using h2
+      simpa [LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one] using h2
     exact (uElt_inj h3).1
   have hfa_add : ∀ a b : F, fa (a + b) = fa a + fa b := by
     intro a b
@@ -644,11 +636,11 @@ theorem exists_scalar_Xa (hF : Nat.card F = 2 ^ 2) (σ : MulAut ↥(B0 F))
     intro h0
     have h : σ (ua 1) = 1 := by
       rw [hfa 1, h0]
-      simp [uElt_zero_eq_one]
+      simp [LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one]
     have hua1 : ua 1 = 1 := σ.injective (by simpa using h)
     have hv : (uElt 1 0 0 0 : antiSp F) = 1 := Subtype.ext_iff.mp hua1
     have hv' : (uElt 1 0 0 0 : antiSp F) = uElt 0 0 0 0 := by
-      simpa [uElt_zero_eq_one] using hv
+      simpa [LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one] using hv
     have h10 : (1 : F) = 0 := (uElt_inj hv').1
     exact one_ne_zero h10
   have hscale : ∀ (μ : Fˣ) (a : F), fa ((μ : F) * a) = (μ : F) * fa a := by
@@ -721,10 +713,10 @@ theorem exists_scalar_Xb (hF : Nat.card F = 2 ^ 2) (σ : MulAut ↥(B0 F))
     have h := hfb 0
     have h1 : (⟨uElt 0 0 0 (fb 0), Xb_le_B0 ⟨fb 0, rfl⟩⟩ : ↥(B0 F)) = 1 := by
       rw [← h]
-      simp [ub, uElt_zero_eq_one]
+      simp [ub, LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one]
     have h2 : (uElt 0 0 0 (fb 0) : antiSp F) = 1 := Subtype.ext_iff.mp h1
     have h3 : (uElt 0 0 0 (fb 0) : antiSp F) = uElt 0 0 0 0 := by
-      simpa [uElt_zero_eq_one] using h2
+      simpa [LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one] using h2
     exact (uElt_inj h3).2.2.2
   have hfb_add : ∀ a b : F, fb (a + b) = fb a + fb b := by
     intro a b
@@ -744,11 +736,11 @@ theorem exists_scalar_Xb (hF : Nat.card F = 2 ^ 2) (σ : MulAut ↥(B0 F))
     intro h0
     have h : σ (ub 1) = 1 := by
       rw [hfb 1, h0]
-      simp [uElt_zero_eq_one]
+      simp [LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one]
     have hub1 : ub 1 = 1 := σ.injective (by simpa using h)
     have hv : (uElt 0 0 0 1 : antiSp F) = 1 := Subtype.ext_iff.mp hub1
     have hv' : (uElt 0 0 0 1 : antiSp F) = uElt 0 0 0 0 := by
-      simpa [uElt_zero_eq_one] using hv
+      simpa [LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one] using hv
     have h10 : (1 : F) = 0 := (uElt_inj hv').2.2.2
     exact one_ne_zero h10
   have hsq_surj : ∀ μ : Fˣ, ∃ τ : Fˣ, τ ^ 2 = μ := by
@@ -998,7 +990,7 @@ theorem preserves_K2 {σ : MulAut ↥(B0 F)}
     ∀ x : antiSp F, x ∈ rootU₂ F →
       (σ h : antiSp F) * x * (σ h : antiSp F)⁻¹ = x := by
   intro x hx
-  let xB : ↥(B0 F) := ⟨x, U2_le_B0 hx⟩
+  let xB : ↥(B0 F) := ⟨x, rootU₂_le_B0 hx⟩
   have hx1 : xB ∈ U2B F := Subgroup.mem_subgroupOf.mpr hx
   have hxmap : xB ∈ (U2B F).map σ.toMonoidHom := by
     rw [hU2]

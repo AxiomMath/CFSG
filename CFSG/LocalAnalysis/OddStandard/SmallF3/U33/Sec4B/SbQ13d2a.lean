@@ -86,3 +86,18 @@ theorem q13d_mem_P (_h : Q13Om t L S x₁ x₂ lam rho tau om)
       (Subgroup.mem_sup_right (Subgroup.mem_zpowers_iff.mpr ⟨k, rfl⟩))
 
 end CFSG.OddStandard.SmallF3.HarrisU33.S4B
+
+end
+
+namespace CFSG.OddStandard.SmallF3.HarrisU33.S4B
+open Subgroup
+open scoped Pointwise
+variable {G : Type} [Group G] [Finite G] {t : G} {L : Subgroup G} {S : Subgroup G} {x₁ : G} {x₂ : G} {lam : G} {rho : G} {tau : G} {om : G}
+
+public theorem q13d_gam_comm (h : Q13Om t L S x₁ x₂ lam rho tau om)
+    (hII : closure ({t, om} : Set G) ⊓
+      centralizer ((q13A t tau x₁ x₂ rho : Subgroup G) : Set G) = zpowers (t * om))
+    (a : G) (ha : a ∈ q13A t tau x₁ x₂ rho) : Commute (t * om) a :=
+  q13d_gam_cent_A h hII a ha
+
+end CFSG.OddStandard.SmallF3.HarrisU33.S4B

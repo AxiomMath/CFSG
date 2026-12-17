@@ -7,6 +7,7 @@ public import CFSG.GH74.E2.SD16Cert
 public import CFSG.GH74.AS16.E2.ShapeCards
 public import CFSG.GH74.E2.Terminal
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Shared.GH74.Orders.Sporadic
 
 public section
 
@@ -19,7 +20,7 @@ theorem exists_two_comm_involutions_of_sd16
     (e : ↥P ≃* CFSG.Open.SemidihedralGroup 4) :
     ∃ u v : H, orderOf u = 2 ∧ orderOf v = 2 ∧ u ≠ v ∧ u * v = v * u := by
   let eM : ↥P ≃* SD16M := e.trans (CFSG.Semidihedral.presentationEquivModel 4 (by norm_num))
-  obtain ⟨x, y, hx2, hy2, hx1, hy1, hxy, hne⟩ := sd16_two_involutions
+  obtain ⟨x, y, hx2, hy2, hx1, hy1, hxy, hne⟩ := CertificateChecks.Batch5018.sd16_two_involutions_0
   have hx : orderOf (eM.symm x : H) = 2 := by
     rw [Subgroup.orderOf_coe, MulEquiv.orderOf_eq]
     exact orderOf_eq_prime (by rw [sq]; exact hx2) hx1

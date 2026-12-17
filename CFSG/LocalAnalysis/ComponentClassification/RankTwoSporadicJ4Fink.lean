@@ -119,7 +119,7 @@ theorem star_J :
       intro h
       rw [h, card_bot] at hP4
       omega
-    obtain ⟨a, ha, ha1⟩ := IsConcreteLE.not_le_iff_exists.mp fun h => hPne (le_bot_iff.mp h)
+    obtain ⟨a, ha, ha1⟩ := not_le_iff_exists_mem_notMem.mp fun h => hPne (le_bot_iff.mp h)
     have ha1' : a ≠ 1 := fun h => ha1 (mem_bot.mpr h)
     have h1 : IsConj (eta uJ 11 1) a :=
       (inv_conj_root j4Facts (hPsq a ha) ha1').resolve_right (h2A a ha ha1')
@@ -152,7 +152,7 @@ theorem sporadicCaseOdd_J4_of_noDoubleCover
       intro y
       obtain ⟨z, rfl⟩ := f.surjective y
       rw [← map_mul, ← map_mul, (mem_center_iff.mp hx) z]
-    rw [center_J, mem_bot] at hfx
+    rw [Quasithin.H13.KGT3J4.center_J_eq_bot, mem_bot] at hfx
     rw [mem_bot]
     exact f.injective (hfx.trans (map_one f).symm)
   let e : ↥A ⧸ center ↥A ≃* ↥J := e₀.trans (seedEquiv j4Facts.mat)

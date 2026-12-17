@@ -210,7 +210,7 @@ private theorem d4q_model_equivs {G : Type} [Group G] [Finite G] {L1 L2 S : Subg
     rw [hT', perfectCore_map_inj _ φ.symm.injective]
     refine Subgroup.map_mono ?_
     intro x hx
-    rw [TriD4.mem_perfectCore_subgroupOf (graphFixedParabolic_le (t := TwistTag.D4) (K := K)
+    rw [ReeF4.mem_perfectCore_subgroupOf (graphFixedParabolic_le (t := TwistTag.D4) (K := K)
       (σ := σ.toRingHom) {d4Index j})]
     rcases hdich (d4Index j) with h | h
     · rw [h]

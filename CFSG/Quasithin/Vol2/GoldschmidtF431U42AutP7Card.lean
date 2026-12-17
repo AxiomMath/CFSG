@@ -60,7 +60,7 @@ theorem closure_gensP2 :
   · exfalso
     have h1 : (⊤ : Subgroup Ah) ≤ P2h := h ▸ inf_le_right
     have := Subgroup.card_le_of_le h1
-    rw [Subgroup.card_top, card_A, card_P2h] at this
+    rw [Subgroup.card_top, RankThree.GF2n.Parrott.card_QA45, card_P2h] at this
     omega
 
 theorem card_C1 :

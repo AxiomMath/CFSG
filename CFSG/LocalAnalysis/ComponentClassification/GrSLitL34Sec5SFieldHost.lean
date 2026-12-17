@@ -38,7 +38,7 @@ theorem l34FieldHost_of_inputs (hcat : L3TwoPowProperFixedCatalog)
       exact (Nat.not_even_iff_odd.mpr hWodd) (even_iff_two_dvd.mpr h2)
   have hKM : SectionRank.IsKGroupCat ↥M :=
     UnbalancingLocal.kGroupOver_of_kProper (fun e h => SectionRank.catalog_of_mulEquiv e h)
-      (fun S _ _ _ hcomm => UnbalancingLocal.catalog_of_abelian_simple S hcomm) hbase.2.2.1 M hMtop
+      (fun S _ _ _ hcomm => QuasithinUnique.catalog_of_commutative S hcomm) hbase.2.2.1 M hMtop
   set s : ↥M := ⟨t, htM⟩ with hsdef
   have hs : orderOf s = 2 := by rw [Subgroup.orderOf_mk]; exact ht2
   set Λ := P.subgroupOf M with hΛdef

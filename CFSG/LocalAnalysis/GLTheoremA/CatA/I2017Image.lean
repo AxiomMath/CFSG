@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.Up7A8Cent
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Up7A8Spor
 public import CFSG.LocalAnalysis.GLTheoremA.S6.Lemma73AuxSetup
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCoreLinear
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -21,12 +22,6 @@ theorem barAut_eq_one_iff_centMod {K : Subgroup G} {g : G} (hg : g ∈ Subgroup.
     barAut 3 K ⟨g, hg⟩ = 1 ↔ CentMod 3 K g := by
   rw [CFSG.HardMathSupport.Solomon.LocalBalance.Lemma53Ns.barAut_eq_one_iff hg]
   exact ⟨fun h => ⟨hg, h⟩, fun h => h.2⟩
-
-theorem eq_one_of_pow_three_pow_two {H : Type*} [Group H] {a : H} (h3 : a ^ 3 = 1) (h2 : a ^ 2 = 1) :
-    a = 1 := by
-  have key : a = a ^ 3 * (a ^ 2)⁻¹ := by group
-  rw [key, h3, h2]
-  simp
 
 theorem fix_all_of_fix_x {K D : Subgroup G} (hDK : D ≤ Subgroup.normalizer (K : Set G))
     (hD : IsElemAbelian 3 D) (hD9 : Nat.card ↥D = 9) {d x : G} (hd : d ∈ D) (hx : x ∈ D)
@@ -71,7 +66,7 @@ theorem fix_all_of_fix_x {K D : Subgroup G} (hDK : D ≤ Subgroup.normalizer (K 
   have hx3' : (⟨x, hx⟩ : ↥D) ^ 3 = 1 := Subtype.ext (by simpa using hx3)
   have hx2ne1 : (⟨x, hx⟩ : ↥D) ^ 2 ≠ 1 := by
     intro h
-    exact hx1 (eq_one_of_pow_three_pow_two hx3' h)
+    exact hx1 (eq_one_of_cube_sq hx3' h)
   have hdx : (⟨d, hd⟩ : ↥D) ≠ (⟨x, hx⟩ : ↥D) := by
     intro h
     apply hψx
@@ -83,7 +78,7 @@ theorem fix_all_of_fix_x {K D : Subgroup G} (hDK : D ≤ Subgroup.normalizer (K 
       rw [← map_pow, ← h, hψd]
     have hcube : ψ ⟨x, hx⟩ ^ 3 = 1 := by
       rw [← map_pow, hx3', map_one]
-    exact eq_one_of_pow_three_pow_two hcube hsq
+    exact eq_one_of_cube_sq hcube hsq
   have hdne1 : (⟨d, hd⟩ : ↥D) ≠ 1 := fun h => hd1 (by simpa using congrArg Subtype.val h)
   have hx2x : (⟨x, hx⟩ : ↥D) ^ 2 ≠ (⟨x, hx⟩ : ↥D) := by
     intro h
@@ -177,7 +172,7 @@ theorem top_of_component_top {K : Subgroup G} {L : Subgroup (PQuot 3 K)}
     Subgroup.topEquiv.isSimpleGroup
   set π : PQuot 3 K →* PQuot 3 K ⧸ Subgroup.center (PQuot 3 K) := QuotientGroup.mk' _ with hπ
   have hπs : Function.Surjective π := QuotientGroup.mk'_surjective _
-  have hsn : IsSubnormal (L.map π) ((⊤ : Subgroup (PQuot 3 K)).map π) := isSubnormal_map' π hL.2.1
+  have hsn : IsSubnormal (L.map π) ((⊤ : Subgroup (PQuot 3 K)).map π) := IsSubnormal.map π hL.2.1
   rw [Subgroup.map_top_of_surjective π hπs] at hsn
   have hLne : L ≠ ⊥ := (Subgroup.nontrivial_iff_ne_bot L).1 (AltDown.nontrivial_of_glaPComponent Nat.prime_three hL)
   have hLbar : L.map π ≠ ⊥ := by

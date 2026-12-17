@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf44Block
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf23AViolA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -49,7 +50,7 @@ theorem map_mem_aStar_of_mem_aStar_omegaAFam (hΩ : HypOmegaGen Ω)
     exact hL'
   | @tail b c _ hbc ih =>
     obtain ⟨L₁, hL₁B, rfl⟩ : ∃ L₁ ∈ aStar Ω L, b = L₁.subgroupOf X :=
-      ⟨b.map X.subtype, ih, (subgroupOf_map_subtype' b).symm⟩
+      ⟨b.map X.subtype, ih, (EvenSporadicStandard.TwoFi22.DS81.Reifart.subgroupOf_map_subtype_eq b).symm⟩
     have hL₁X : L₁ ≤ X := hBX _ hL₁B
     obtain ⟨hcΦ, hA | hA | ⟨htw, -⟩⟩ := hbc
     ·
@@ -151,7 +152,7 @@ theorem comm_tightCore_inf_of_sylow_le (hΩ : TypeRHyp Ω) (hcore : ∀ P ∈ Ω
       (oddCoreOf (tightCore (Q ⊓ X)) ⊔ oddCoreOf X) ⊓ (oddCoreOf L' ⊔ oddCoreOf X) := by
   obtain ⟨hQ3, hΦ, hL'Φ, hnA, hQΦ, hQA⟩ :=
     omegaAFam_thm3_data hΩ hcore hb hL hXB hBX hX hL' hv hQ hQB hR hRX
-  exact commutator_le_oddCoreOf_sup_inf_of_subgroupOf ((tightCore_le _).trans inf_le_right)
+  exact commutator_le_sup_inf_of_subgroupOf_aux ((tightCore_le _).trans inf_le_right)
     (hBX _ hL') (Thm3A.thm3R_comm_mod hQ3 hΦ hL'Φ hnA hQΦ hQA Relation.ReflTransGen.refl)
 
 end Close

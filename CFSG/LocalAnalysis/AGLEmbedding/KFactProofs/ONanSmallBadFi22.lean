@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSmallBadCore
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSmallFi22
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.Fi22FiveOrbit
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSmallBasic
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import Certificates.Kernel.Sporadic.Fi22.FiveK
 
 public section
 
@@ -18,7 +20,7 @@ theorem fi22_norm_data :
     ∃ x y n₁ n₂ : fi22P, PlaneData x y ∧ n₁ * x * n₁⁻¹ = x ^ 2 * y ^ 3 ∧
       n₁ * y * n₁⁻¹ = x ^ 1 * y ^ 2 ∧ n₂ * x * n₂⁻¹ = x ^ 4 * y ^ 1 ∧
       n₂ * y * n₂⁻¹ = x ^ 1 * y ^ 1 := by
-  have h := orb_check
+  have h := CertificateChecks.KernelSpor.Fi22FiveK.orb
   unfold orbCheck at h
   simp only [Bool.and_eq_true, and_assoc] at h
   obtain ⟨hlx, hly, hl1, hl2, hx5, hy5, hcomm, hne, c1x, c1y, c2x, c2y, -⟩ := h
@@ -76,7 +78,7 @@ theorem not_normalizerQuotientComm_fi22P :
   have hP : Nat.card fi22P = 5 ^ 2 * 2582470066176 := by rw [card_fi22P]; norm_num
   have hfac : (Nat.card fi22P).factorization 5 = 2 := by
     rw [hP]
-    exact factorization_pow_mul (by norm_num) (by norm_num) (by norm_num)
+    exact factorization_pow_mul_of_not_dvd (by norm_num) (by norm_num) (by norm_num)
   let T : Sylow 5 fi22P := Sylow.ofCard (Subgroup.closure ({x, y} : Set fi22P))
     (by rw [hcard, hfac])
   have hT : (T : Subgroup fi22P) = Subgroup.closure ({x, y} : Set fi22P) := rfl

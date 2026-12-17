@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Background.SmithB45ExcBlocks
 public import CFSG.Quasithin.Background.SmithB45ExcL2
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyU3Top
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -76,7 +79,7 @@ theorem ord_mul_card_le_finrank_range_sub1_swap [Module.Finite (ZMod 2) E] {p : 
       have hvp : (ρ w) ^ p = 1 := by
         rw [← map_nsmul_eq_pow h, ← hpK]
         have : (Fintype.card K) • w = 0 := by
-          rw [← Nat.cast_smul_eq_nsmul K, FiniteField.cast_card_eq_zero, zero_smul]
+          rw [← Nat.cast_smul_eq_nsmul K, Nat.cast_card_eq_zero, zero_smul]
         rw [this, h.map_zero]
       have hvX : ∀ x ∈ X, (ρ w) x ∈ X := by
         rintro _ ⟨y, rfl⟩
@@ -105,7 +108,7 @@ theorem ord_mul_card_le_finrank_range_sub1_swap [Module.Finite (ZMod 2) E] {p : 
       have hsx : s (lineProj ρ u y) = lineProj ρ u y := by
         have := hx0
         simp only [LinearMap.domRestrict_apply, sub1_apply'] at this
-        exact e_eq_of_add_eq_zero this
+        exact eq_of_add_eq_zero_V this
       have h4 := lineProj_mul_of_indep h hodd (show det2 (τ u) u ≠ 0 by
         rw [det2_swap]; exact neg_ne_zero.2 (hself u hu))
       have h1 := lineProj_mul_self h hodd u
@@ -114,7 +117,7 @@ theorem ord_mul_card_le_finrank_range_sub1_swap [Module.Finite (ZMod 2) E] {p : 
       have hxa' : lineProj ρ (τ u) (lineProj ρ u y) = lineProj ρ u y := by
         have := lineProj_swap hs hτ2 hτk hsρ u
         have h5 := LinearMap.congr_fun this (lineProj ρ u y)
-        simp only [mul_apply_eq_comp, LinearEquiv.coe_coe] at h5
+        simp only [mul_apply_eq_comp, LinearEquiv.coe_toLinearMap] at h5
         have e1 : lineProj ρ u (s (lineProj ρ u y)) = lineProj ρ u y := by
           rw [hsx]
           rw [← mul_apply_eq_comp, h1]
@@ -134,16 +137,11 @@ theorem ord_mul_card_le_finrank_range_sub1_swap [Module.Finite (ZMod 2) E] {p : 
 
 end Swap
 
-theorem orderOf_two_zmod_5 : orderOf (2 : ZMod 5) = 4 := by
-  rw [orderOf_eq_iff (by norm_num)]
-  refine ⟨by decide, fun m hm hm0 => ?_⟩
-  interval_cases m <;> decide
-
 theorem seven_le_ord_mul {p : ℕ} [hp : Fact p.Prime] (hp5 : 5 ≤ p) :
     7 ≤ orderOf (2 : ZMod p) * ((p - 1) / 2) := by
   rcases eq_or_lt_of_le hp5 with h5 | h5
   · subst h5
-    rw [orderOf_two_zmod_5]
+    rw [orderOf_two_zmod_five]
     norm_num
   · have h3 := three_le_orderOf_two (p := p) hp5
     have h6 : p ≠ 6 := by
@@ -548,7 +546,7 @@ theorem primeUnitaryThreeExclusion2F (p : ℕ) (hp : p.Prime) (hp5 : 5 ≤ p) (W
     have hcT : Nat.card (T.subgroupOf Lb) ≤ 4 := by
       refine card_le_of_lifts φ hkerc hkerodd 4
         (fun T' hT' => card_le_four_of_det_one h2 (H := StatedSU 3 (p ^ 1) K)
-          (fun x hx => CFSG.LieType.Universal.Unitary.det_eq_one_of_mem_statedSU hx) T' hT')
+          (fun x hx => GF2Type.Smith1979.Case2.U43SU.det_eq_one_of_mem_stated hx) T' hT')
         (T.subgroupOf Lb) (fun x _ => MonoidHom.mem_range.2 (hφs x)) (fun x hx => ?_)
         (fun x hx y hy => ?_)
       · exact Subtype.ext (hB2' _ (hTB hx))
@@ -576,7 +574,7 @@ theorem primeUnitaryThreeExclusion2F (p : ℕ) (hp : p.Prime) (hp5 : 5 ≤ p) (W
       rw [CFSG.LieType.Steinberg.mem_fixedSubfield,
         CFSG.LieType.BorelTits.unitaryInvolution_apply, ← h.bar_apply]
       exact hm⟩, rfl⟩
-  have hFK : ∀ k : F, ∃ n : ℕ, (n : F) = k := natCast_surjective_of_card_prime hFcardN
+  have hFK : ∀ k : F, ∃ n : ℕ, (n : F) = k := Family.exists_natCast_of_card_prime hFcardN
   have hout : ∀ a ∈ B, a ∉ Lb →
       3 ≤ Module.finrank (ZMod 2) (LinearMap.range (sub1 (binaryLin a))) := by
     intro a haB haL

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1PermCheck
 public import CFSG.Sporadic.Schreier.MathieuOddCoreModel
+import CFSG.Mathlib.Algebra.Group.Hom.Basic
 
 public section
 
@@ -10,11 +11,6 @@ namespace CFSG.QuasithinUnique.Setup.X1
 open CFSG.Sporadic.Schreier CFSG.ComponentClassification.OuterAutomorphisms
 
 section EvalG
-
-theorem getD_map_one {G G' : Type*} [Group G] [Group G'] (f : G →* G') (S : List G) (i : ℕ) :
-    (S.map f).getD i 1 = f (S.getD i 1) := by
-  rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD, List.getElem?_map]
-  cases S[i]? <;> simp
 
 theorem evalG_map {G G' : Type*} [Group G] [Group G'] (f : G →* G') (S : List G) :
     ∀ w : List ℤ, f (evalG S w) = evalG (S.map f) w

@@ -1,7 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.MaximalityAmbient.KNormalizer
-public import Certificates.Certificate12633
+import Certificates.Kernel.J4M2.C12633
+public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.MaximalityAmbient.KCentralizerData
+public meta import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.MaximalityAmbient.KCentralizerData
 
 public section
 
@@ -17,7 +19,7 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 theorem chkComm_parts {n : ℕ} (hn : n < 24576) :
     wfR kTab[n]! = true ∧ wfR (rightC kTab[n]!) = true ∧ wfR (leftC kTab[n]!) = true ∧
       (eqRows (rightC kTab[n]!) (leftC kTab[n]!) = true → (decodeF n).2.1 = 0) := by
-  have h := Certificates.certificate12633
+  have h := CertificateChecks.KernelJ4M2.comm_ok
   unfold chkComm at h
   simp only [Bool.and_eq_true, List.all_eq_true, List.mem_range] at h
   obtain ⟨-, h⟩ := h
@@ -42,12 +44,12 @@ theorem Kgrp_centralizer_cE :
   obtain ⟨n, hn, rfl⟩ := Kgrp_le_Sform hM k hk
   obtain ⟨hw, hw1, hw2, himp⟩ := chkComm_parts hn
   have hg : Mx (kElt (decodeF n)) = rowsMatrix kTab[n]! := by
-    rw [Mx_kElt hM, kTab_getElem hn]
+    rw [Mx_kElt hM, CertificateChecks.KernelJ4M2.kTab_get hn]
   have h1 : rowsMatrix (rightC kTab[n]!) = rowsMatrix (leftC kTab[n]!) := by
     unfold rightC leftC
     rw [cTab, rowsMatrix_mulT_frTable, rowsMatrix_mulT_frTable, ← hg, ← Mx_cE hM, ← map_mul,
       ← map_mul, hcomm]
-  have hc : (decodeF n).2.1 = 0 := himp (eqRows_iff.2 (eq_of_rowsMatrix_eq' hw1 hw2 h1))
+  have hc : (decodeF n).2.1 = 0 := himp (eqRows_iff.2 (CFSG.Quasithin.J4M2.Om.eq_of_rowsMatrix_eq_of_wfR hw1 hw2 h1))
   refine ⟨(decodeF n).1, (decodeF n).2.2, ?_, ?_⟩
   · simp only [decodeF]
     omega

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.BlockPermutationAction
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -55,7 +56,7 @@ theorem stabilizer {G : Type*} [Group G] [Finite G]
   rw [MulAction.mem_stabilizer_iff]
   change (⟨UniversalOrbitBlock.conjugate factor.val actor.val, _⟩ : ↥(UniversalOrbitBlock.block component)) = factor ↔
     actor.val ∈ Subgroup.normalizer (factor.val : Set G)
-  exact Subtype.ext_iff.trans (CommutingComponentFamily.normalizer_iff_conjugate_eq factor.val actor.val).symm
+  exact Subtype.ext_iff.trans (mem_normalizer_iff_map_eq factor.val actor.val).symm
 
 theorem index {G : Type*} [Group G] [Finite G]
     (component : Subgroup G) (heven : Even (Nat.card component))

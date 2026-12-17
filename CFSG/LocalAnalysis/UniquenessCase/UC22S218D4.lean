@@ -10,6 +10,7 @@ public import CFSG.Quasithin.EmptyFaithful.S1414Defs
 public import CFSG.Quasithin.EmptyFaithful.S1417Sylow
 public import CFSG.Quasithin.EmptyFaithful.S141Statements
 public import CFSG.Quasithin.Vol2.GoldschmidtF431Datum
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -27,21 +28,6 @@ open CFSG.LieType.Chevalley (graphFixedRootGroup graphFixedPosUnipotent graphFix
 open CFSG.Quasithin.H13.Sec53F.TriD4 (borelAutData_d4 entry_rootDiagUnit d4_H_comm d4_H_le d4_sylow)
 
 set_option linter.unusedSectionVars false
-
-theorem uc22s218_d4_not_three_dvd {s : ℕ} (hs : Odd s) : ¬ 3 ∣ 2 ^ s - 1 := by
-  obtain ⟨k, rfl⟩ := hs
-  have h4 : 4 ^ k % 3 = 1 := by
-    rw [Nat.pow_mod]
-    norm_num
-  have h2 : 2 ^ (2 * k + 1) = 2 * 4 ^ k := by
-    rw [pow_succ, pow_mul]
-    norm_num
-    ring
-  have h3 : 2 ^ (2 * k + 1) % 3 = 2 := by
-    rw [h2]
-    omega
-  generalize 2 ^ (2 * k + 1) = X at h3 ⊢
-  omega
 
 theorem uc22s218_d4_not_dvd_index {q r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) (hr3 : r ≠ 3)
     (hrq : r ∣ q - 1) (hq : 1 ≤ q) :
@@ -133,7 +119,7 @@ theorem uc22s218_d4_exists_rootDiagUnit {h : ↥C₀} (hh : h ∈ ℋ) :
 theorem uc22s218_d4_fieldAut_pow {φ : MulAut ↥C₀} (hφ : φ ∈ 𝔽) :
     ∃ j : ℕ, ∀ h ∈ ℋ, φ h = h ^ 2 ^ j := by
   obtain ⟨δ, rfl⟩ := hφ
-  obtain ⟨j, hj⟩ := CFSG.RankThree.PartOne.AUTSL.exists_ringEquiv_eq_pow_two δ
+  obtain ⟨j, hj⟩ := Quasithin.RonanF13.ringEquiv_eq_frobenius δ
   refine ⟨j, fun h hh => ?_⟩
   obtain ⟨l, hl⟩ := uc22s218_d4_exists_rootDiagUnit σ hh
   have e1 : ∀ w : Kˣ, Units.map δ.toRingHom.toMonoidHom w = w ^ 2 ^ j := fun w => by
@@ -318,7 +304,7 @@ theorem uc22s218_d4_not_dvd_card_sylow {Y : Type} [Group Y] [Finite Y] {n : ℕ}
   have : Finite ↥(graphFixedRootGroup TwistTag.D4 K σ.toRingHom) := Finite.of_equiv Y e.toEquiv
   rw [CFSG.ComponentClassification.AschbacherToolkit.Bender.card_sylow_eq_of_mulEquiv e 2]
   exact uc22s218_d4_model_not_dvd_card_sylow σ hn hσ3 hK hσ hk hr
-    (uc22p218c_ne_two_of_dvd hs.pos hrs) (fun h => uc22s218_d4_not_three_dvd hs (h ▸ hrs))
+    (uc22p218c_ne_two_of_dvd hs.pos hrs) (fun h => not_three_dvd_two_pow_sub_one hs (h ▸ hrs))
     (hrs.trans (Nat.pow_sub_one_dvd_pow_sub_one 2 hsn))
 
 end Rank

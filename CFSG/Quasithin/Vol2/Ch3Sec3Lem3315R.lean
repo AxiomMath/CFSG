@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3312R
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -18,12 +20,6 @@ open CFSG.Open CFSG.QuasithinUnique
       ∃ K ∈ cComp (Y ⊔ T ⊔ D), Y ≤ K ∧ IsSporadic .J1 (↥K ⧸ CFSG.pCore 2 ↥K) ∧
         Y ⊔ T ⊔ D ≤ Subgroup.normalizer (K : Set G)
 
-theorem L3312.mem_normalizer_sup' {G : Type} [Group G] {H K : Subgroup G} {g : G}
-    (hH : g ∈ Subgroup.normalizer (H : Set G)) (hK : g ∈ Subgroup.normalizer (K : Set G)) :
-    g ∈ Subgroup.normalizer ((H ⊔ K : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hH hK ⊢
-  rw [Subgroup.map_sup, hH, hK]
-
 theorem step3_3_15R_of (h6 : Stmt3_3_6) (h14 : Stmt3_3_14) (h12 : Step3_3_12R) :
     Step3_3_15R := by
   intro G _ _ T M L D Y₁ Y₂ h hY₁ hY₂ hLT hO₁ hO₂ ht₁ ht₂
@@ -35,7 +31,7 @@ theorem step3_3_15R_of (h6 : Stmt3_3_6) (h14 : Stmt3_3_14) (h12 : Step3_3_12R) :
       Subgroup.le_normalizer)
     apply hb
     rw [hLT]
-    exact fun d hd => L3312.mem_normalizer_sup' (L3312.mem_normalizer_sup' (hD₁ hd) (hD₂ hd))
+    exact fun d hd => mem_normalizer_sup_of_mem (mem_normalizer_sup_of_mem (hD₁ hd) (hD₂ hd))
       (h.DN hd)
   have key : ∀ Y : Subgroup G, Y ∈ lFamilyOf L T → pCoreOf 2 (Y ⊔ T ⊔ D) ≠ ⊥ →
       L3312.Type3312R (↥Y ⧸ CFSG.pCore 2 ↥Y) → ¬ D ≤ Subgroup.normalizer (Y : Set G) →

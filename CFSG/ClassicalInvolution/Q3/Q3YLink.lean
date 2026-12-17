@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3YLie
 public import CFSG.ClassicalInvolution.Q3.Q3ANbhd
 public import CFSG.ClassicalInvolution.Q3.Q3TAxis
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -139,12 +140,12 @@ theorem involutionLink3_of_triangle {K : Subgroup G} {z : G} (hz : IsClassicalMe
         rw [← map_mul]
         have : (⟨z₂, hz₂X⟩ : ↥X) * ⟨z₂, hz₂X⟩ = 1 := Subtype.ext hz2sq
         rw [this, map_one]
-      have hFe := isElemAbelian_closure_pair hsqw hsq2 hcw
+      have hFe := Asc77.S28B.isElemAbelian_closure_pair hsqw hsq2 hcw
       have hF4 : Nat.card (Subgroup.closure ({ρ ⟨w, hwX⟩, ρ ⟨z₂, hz₂X⟩} : Set _)) = 4 :=
         Balance.Bootstrap.card_closure_pair_eq_four hsqw hsq2 hwb1 hz2b1 hwz2 hcw
       have hz1F := hF _ hFe hF4
       have h3 : ρ ⟨z₁ * z₂, hz₃X⟩ = ρ ⟨z₁, hz₁X⟩ * ρ ⟨z₂, hz₂X⟩ := by rw [hz1z2, map_mul]
-      rcases mem_closure_pair_cases hsqw hsq2 hcw hz1F with h | h | h | h
+      rcases mem_closure_pair_of_comm hsqw hsq2 hcw hz1F with h | h | h | h
       · exact absurd h hz1
       · exact finish K₁ z₁ (by simp) hA₁ hK₁ hz₁X hz1sq h.symm
       · exfalso

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.YS1011I1416Small
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.YS07I67
 public import CFSG.GH74.KGroups.L28
 public import CFSG.GH74.KGroups.A6
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -66,7 +67,7 @@ theorem chev23_holds : ∀ (S : Type) [Group S] [Finite S], IsChevSimple 2 S →
         rcases small_amb_lie (r := 3) (by norm_num) hv hi with
           ⟨q, rfl, hq8, -⟩ | ⟨q, rfl, hq2, -⟩
         · have hM := CFSG.Models.lieModel_A 1 q hv e
-          obtain ⟨hq2', hq3⟩ := primePower_eq_of_card_eq (r := 2) (s := 3) Nat.prime_two
+          obtain ⟨hq2', hq3⟩ := primePower_eq_of_card_pow (r := 2) (s := 3) Nat.prime_two
             (by norm_num) (hq8.trans (by norm_num))
           have hBP := CFSG.StandardType.ChevTwo.blueprintLieModel_of_modelsLieModel
             (t := .PSL) (by simp [CFSG.Blueprint.classicalTags]) hM

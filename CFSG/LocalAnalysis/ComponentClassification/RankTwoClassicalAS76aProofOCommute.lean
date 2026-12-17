@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofOBlocks
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_16
 
 public section
 
@@ -14,6 +16,7 @@ section Matrices
 variable {K : Type} [Field K] {ι₂ ι : Type} [Fintype ι₂] [DecidableEq ι₂] [Fintype ι]
   [DecidableEq ι] {oe : ι₂ ⊕ (Fin 2 ⊕ Fin 2) ≃ ι}
 
+omit [DecidableEq ι] in
 theorem eq_oblk_of_commute {M : Matrix ι ι K} {H : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K}
     (hH : IsUnit (H - 1).det) (h : M * oblk oe 1 H = oblk oe 1 H * M) :
     ∃ (Y : Matrix ι₂ ι₂ K) (X : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K), M = oblk oe Y X := by

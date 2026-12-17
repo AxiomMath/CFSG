@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec20.SimsAsc1411L2OddGroup
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -58,12 +59,6 @@ theorem mem_center_of_coe_eq_neg_one_or_one {N : SL(2, K)}
     ext i j
     fin_cases i <;> fin_cases j <;> simp
 
-theorem coe_apply_zero_one_eq_zero_of_mem_center {N : SL(2, K)}
-    (hN : N ∈ Subgroup.center SL(2, K)) : (N : Matrix (Fin 2) (Fin 2) K) 0 1 = 0 := by
-  obtain ⟨c, -, hc⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hN
-  rw [← hc]
-  simp
-
 theorem orderOf_mk_eq_prime {N : SL(2, K)} {r : ℕ} (hr : r.Prime)
     (hN : (N : Matrix (Fin 2) (Fin 2) K) ^ r = -1 ∨ (N : Matrix (Fin 2) (Fin 2) K) ^ r = 1)
     (h01 : (N : Matrix (Fin 2) (Fin 2) K) 0 1 ≠ 0) : orderOf (QuotientGroup.mk N : PSL2 K) = r := by
@@ -71,7 +66,7 @@ theorem orderOf_mk_eq_prime {N : SL(2, K)} {r : ℕ} (hr : r.Prime)
   refine orderOf_eq_prime ?_ fun h1 => h01 ?_
   · rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff]
     exact mem_center_of_coe_eq_neg_one_or_one (by rwa [Matrix.SpecialLinearGroup.coe_pow])
-  · exact coe_apply_zero_one_eq_zero_of_mem_center ((QuotientGroup.eq_one_iff N).mp h1)
+  · exact center_offDiag ((QuotientGroup.eq_one_iff N).mp h1)
 
 theorem orderOf_mk_eq_twentyFive {N : SL(2, K)}
     (hN : (N : Matrix (Fin 2) (Fin 2) K) ^ 25 = -1 ∨ (N : Matrix (Fin 2) (Fin 2) K) ^ 25 = 1)
@@ -89,7 +84,7 @@ theorem orderOf_mk_eq_twentyFive {N : SL(2, K)}
       rcases (show k = 0 ∨ k = 1 by omega) with rfl | rfl <;> norm_num
     apply h01
     rw [← Matrix.SpecialLinearGroup.coe_pow]
-    exact coe_apply_zero_one_eq_zero_of_mem_center
+    exact center_offDiag
       ((QuotientGroup.eq_one_iff _).mp (by rw [QuotientGroup.mk_pow]; exact h5))
   rw [hk', hk2]
   norm_num

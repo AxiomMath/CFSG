@@ -6,6 +6,8 @@ import CFSG.RankThree.CentralCover.FourGroupWitness
 import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
 import CFSG.RankThree.GroupTheory.ThetaQuotientTransport
 public import CFSG.RankThree.PartTwo.Sec12.Item125Act
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -47,20 +49,6 @@ theorem map_conj_mem_thetaComponentsAt {G : Type*} [Group G] [Finite G] {p : ℕ
   · rintro ⟨z, ⟨w, hw, rfl⟩, rfl⟩
     exact ⟨σ w, ⟨w, hw, rfl⟩, rfl⟩
 
-theorem zpow_eq_one_or_eq_or_eq_inv {G : Type*} [Group G] {a : G} (ha3 : a ^ 3 = 1) (i : ℤ) :
-    a ^ i = 1 ∨ a ^ i = a ∨ a ^ i = a⁻¹ := by
-  have h3 : a ^ (3 : ℤ) = 1 := by exact_mod_cast ha3
-  obtain ⟨q, r, hr0, hr3, rfl⟩ : ∃ q r : ℤ, 0 ≤ r ∧ r < 3 ∧ i = 3 * q + r :=
-    ⟨i / 3, i % 3, by omega, by omega, by omega⟩
-  rw [zpow_add, zpow_mul, h3, one_zpow, one_mul]
-  interval_cases r
-  · left
-    exact zpow_zero a
-  · right; left
-    exact zpow_one a
-  · right; right
-    rw [show (2 : ℤ) = 3 + -1 by norm_num, zpow_add, h3, one_mul, zpow_neg_one]
-
 theorem exists_conj_eq_of_moves {G : Type} [Group G] {E F : Subgroup G} {a c y : G}
     (hEc : ∀ x ∈ E, ∀ z ∈ E, x * z = z * x) (haE : a ∈ E) (ha3 : a ^ 3 = 1) (hFE : F ≤ E)
     (hcF : c ∈ F) (hc1 : c ≠ 1)
@@ -84,7 +72,7 @@ theorem exists_conj_eq_of_moves {G : Type} [Group G] {E F : Subgroup G} {a c y :
     have hyf : y * f₀ * y⁻¹ = a ^ i * c ^ j * f₀ := by
       rw [← hij]
       group
-    rcases zpow_eq_one_or_eq_or_eq_inv ha3 i with h0 | h1 | h2
+    rcases zpow_cases ha3 i with h0 | h1 | h2
     · exfalso
       apply hg2
       rw [hij, h0, one_mul]
@@ -189,14 +177,14 @@ theorem exists_lift_normalizer_of {L E W : Subgroup G} (hE : Late.IsE27 E)
       conj_mem_inSubgroup_theta (hEN he) hn
   have hdisj : T ⊓ E = ⊥ := by
     rw [inf_comm]
-    exact inf_inSubgroup_theta_eq_bot hE3
+    exact Sec6.Res611E81.inf_theta_eq_bot hE3
   have hT3 : ¬ 3 ∣ Nat.card T := by
     rw [hT, show Nat.card (inSubgroup (aschbacherSolvableCore 3) L) =
       Nat.card (aschbacherSolvableCore 3 L) from
         Subgroup.card_map_of_injective L.subtype_injective]
     exact three_not_dvd_card_aschbacherSolvableCore
   have hfac : (Nat.card (T ⊔ E : Subgroup G)).factorization 3 = 3 := by
-    rw [CentralCover.card_sup_eq_mul_of_le_normalizer hET hdisj, hE.2,
+    rw [inv_card_sup hET hdisj, hE.2,
       show Nat.card T * 27 = 3 * (9 * Nat.card T) by ring]
     exact KFacts.factorization_three_mul_nine_mul hT3
   have hSylE : IsSylowOf 3 E (T ⊔ E) :=
@@ -217,7 +205,7 @@ theorem exists_lift_normalizer_of {L E W : Subgroup G} (hE : Late.IsE27 E)
         thetaBarAct_mk _ _
       have h4 : (⟨_, hw⟩ : L) = x * (L.normalizerMonoidHom ⟨e, heN⟩ x)⁻¹ := by
         apply Subtype.ext
-        rw [Subgroup.coe_mul, Subgroup.coe_inv, Sec4.normalizerMonoidHom_apply_coe]
+        rw [Subgroup.coe_mul, Subgroup.coe_inv, StandardType.GGRootNorm.coe_normalizerMonoidHom]
         group
       rw [h4, map_mul, map_inv, ← h3]
       have h5 : QuotientGroup.mk' (aschbacherSolvableCore 3 L) x *

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtE217R4L27
 public import CFSG.Quasithin.Vol2.GoldschmidtE217R4L27Psl
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -50,7 +51,7 @@ theorem cent2_psl (hF7 : Fintype.card F = 7) {z : PSL(2, F)} (hz2 : z * z = 1) (
     rw [CFSG.PSL2Table.card_centralizer_nonsplitTorus hF2 hq hν hxS hx1]
     simp only [hx2, ↓reduceIte]
     rw [CFSG.Glauberman.Dickson.MaxStructure.card_nonsplitTorus_eq hF2 hν, hF7]
-  rw [← hcx, ← hc, card_centralizer_conj]
+  rw [← hcx, ← hc, CFSG.natCard_centralizer_conj]
 
 theorem inv3_psl (hF7 : Fintype.card F = 7) {z : PSL(2, F)} (hz2 : z * z = 1) (hz1 : z ≠ 1) :
     ∃ a : PSL(2, F), a ^ 3 = 1 ∧ a ≠ 1 ∧ z * a * z⁻¹ = a⁻¹ := by

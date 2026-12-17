@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.GoldschmidtL128Four3
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec8OneHat
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.GoldschmidtL128Four1
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -31,7 +32,7 @@ theorem le_conjClosure_u128_F4 (h1222 : Stmt12_2_2_F4) (h12213 : Stmt12_2_13_F4)
   have hLI : L ≤ Subgroup.normalizer (conjClosure (u128 V V₁) L : Set G) :=
     le_normalizer_conjClosure _ _
   have hTI : T ≤ Subgroup.normalizer (conjClosure (u128 V V₁) L : Set G) :=
-    le_normalizer_conjClosure_of (hA.T_le_normV₁.trans (le_normalizer_conjClosure V _))
+    le_normalizer_conjClosure_of_le15129 (hA.T_le_normV₁.trans (le_normalizer_conjClosure V _))
       hA.T_le_normL
   have hLT : autOn (L ⊔ T) V ≤ autOn L V := by
     rw [← (lemma12_8_3_F4 h12213 G T L V 3 hs.hyp).1.2]
@@ -56,8 +57,8 @@ theorem le_conjClosure_u128_F4 (h1222 : Stmt12_2_2_F4) (h12213 : Stmt12_2_13_F4)
       have e : x = y * (y⁻¹ * x) := by group
       rw [e]
       exact mul_mem (Subgroup.mem_sup_left hyI) (Subgroup.mem_sup_right hyxR)
-    exact L1286.exists_two_pow_mem_of_mem_sup (LieType.BorelTits.pCoreOf_isPGroup 2 (L ⊔ T))
-      ((pCoreOf_two_le_of_isSylowTwoOf hA.sylow_LT).trans hTI) hxIR
+    exact exists_two_pow_mem_of_mem_sup (LieType.BorelTits.pCoreOf_isPGroup 2 (L ⊔ T))
+      ((F53Push.pCoreOf_le_of_sylow hA.sylow_LT).trans hTI) hxIR
   calc L = oTwoUpper L := hA.oTwo_eq
     _ ≤ conjClosure (u128 V V₁) L := oTwoUpper_le_of_pow_mem hpow
 

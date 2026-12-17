@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveHRoot
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFivePRad
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveSAbs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -25,8 +26,8 @@ theorem modelToG_inf_centralizer_singleton (A : Subgroup (LinearFlag.projectiveS
     (x : LinearFlag.projectiveSL n K) :
     modelToG e A ⊓ centralizer ({((e.symm x : L) : G)} : Set G) =
       modelToG e (A ⊓ centralizer ({x} : Set (LinearFlag.projectiveSL n K))) := by
-  rw [← centralizer_zpowers_eq, ← modelToG_zpowers, modelToG_inf_centralizer_eq,
-    centralizer_zpowers_eq]
+  rw [← centralizer_zpowers_om, ← modelToG_zpowers, modelToG_inf_centralizer_eq,
+    centralizer_zpowers_om]
 
 theorem coe_symm_mul (x y : LinearFlag.projectiveSL n K) :
     ((e.symm (x * y) : L) : G) = ((e.symm x : L) : G) * ((e.symm y : L) : G) := by
@@ -115,7 +116,7 @@ theorem wZero_data_five {K : Type} [Field K] [CharP K 2] (hK : Nat.card K = 2)
   have hsurj := tcomm_surjective_of_card hW₁2 ht2 htW₁ (by rw [hW₁c, hV₁card]; norm_num)
   have hV₀ : W₁ ⊓ centralizer ({t} : Set G) ⊓ centralizer ({yG} : Set G) =
       modelToG e (pointRadOn c {r, s}) := by
-    rw [hW₁t, hyG, modelToG_inf_centralizer_singleton, ← centralizer_zpowers_eq, pointRadical,
+    rw [hW₁t, hyG, modelToG_inf_centralizer_singleton, ← centralizer_zpowers_om, pointRadical,
       pointRadOn_inf_centralizer hpq hcp hcq _ hX₀ hX₀c, hS]
   have hV₀card : Nat.card (modelToG e (pointRadOn (K := K) c {r, s})) = 2 ^ 2 := by
     rw [natCard_modelToG_eq, card_pointRadOn hK c (by simp [hcr, hcs]), Finset.card_pair hrs]
@@ -203,7 +204,7 @@ theorem root_data_five (hset : SeitzSetting G L) {K : Type} [Field K] [CharP K 2
   set yG : G := ((e.symm y : L) : G) with hyG
   set y'G : G := ((e.symm y' : L) : G) with hy'G
   have hCX : centralizer (modelToG e (zpowers y) : Set G) = centralizer ({yG} : Set G) := by
-    rw [modelToG_zpowers, centralizer_zpowers_eq]
+    rw [modelToG_zpowers, centralizer_zpowers_om]
   have hy'B : y' ∈ blockSL (K := K) ({c}ᶜ : Finset (Fin 5)) :=
     blockSL_mono hrsc (by rw [← rootSL2_eq]; exact hy'R)
   have hy'N : y'G ∈ normalizer (W₁ : Set G) := hLW (symm_mem_modelToG e hy'B)
@@ -215,12 +216,12 @@ theorem root_data_five (hset : SeitzSetting G L) {K : Type} [Field K] [CharP K 2
     have h' : e.symm y' * e.symm y = e.symm y * e.symm y' := by rw [← map_mul, h, map_mul]
     exact congrArg Subtype.val h'
   have hy'W₀ : y'G ∈ normalizer ((W₁ ⊓ centralizer ({yG} : Set G) : Subgroup G) : Set G) :=
-    mem_normalizer_inf_centralizer hy'N hyy'
+    h1b_mem_normalizer_inf_centralizer hy'N hyy'
   have hy'0 : W₁ ⊓ centralizer ({yG} : Set G) ⊓ centralizer ({y'G} : Set G) = ⊥ := by
     refine inf_centralizer_inf_eq_bot hW₁2 ht2 htW₁ hyt hy't ?_
     rw [show W₁ ⊓ centralizer ({t} : Set G) ⊓ centralizer ({yG} : Set G) =
         W₁ ⊓ centralizer ({yG} : Set G) ⊓ centralizer ({t} : Set G) from inf_right_comm _ _ _,
-      hV₀, hy'G, modelToG_inf_centralizer_singleton, ← centralizer_zpowers_eq,
+      hV₀, hy'G, modelToG_inf_centralizer_singleton, ← centralizer_zpowers_om,
       pointRadOn_inf_centralizer hrs hcr hcs _ hY₀ hY₀c, Finset.sdiff_self, pointRadOn_empty,
       modelToG, Subgroup.map_bot, Subgroup.map_bot]
   have htX : t ∈ centralizer (modelToG e (zpowers y) : Set G) :=
@@ -234,7 +235,7 @@ theorem root_data_five (hset : SeitzSetting G L) {K : Type} [Field K] [CharP K 2
     symm_mem_modelToG e (blockSL_mono hrspq (by rw [← rootSL2_eq]; exact hy'R))
   have hWc : ∀ v ∈ W₁ ⊓ centralizer ({yG} : Set G), ∀ w ∈ W₁ ⊓ centralizer ({yG} : Set G),
       v * w = w * v := fun v hv w hw =>
-    mul_comm_of_forall_mul_self_eq_one hW₁2 (Subgroup.mem_inf.1 hv).1 (Subgroup.mem_inf.1 hw).1
+    comm_of_sq hW₁2 (Subgroup.mem_inf.1 hv).1 (Subgroup.mem_inf.1 hw).1
   have hW₀X : W₁ ⊓ centralizer ({yG} : Set G) ≤ centralizer (modelToG e (zpowers y) : Set G) := by
     rw [hCX]; exact inf_le_right
   have hW₀E := le_centralizerPerfectCore_of_inf_centralizer_eq_bot hWc hW₀X (hDE hy'D) hy'W₀ hy'0

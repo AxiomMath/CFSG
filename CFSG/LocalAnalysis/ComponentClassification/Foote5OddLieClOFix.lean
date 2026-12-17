@@ -11,8 +11,8 @@ open Matrix CFSG Subgroup CFSG.Assembly.LowTwoRank
 open CFSG.ComponentClassification.CatalogueBOrthogonalSemilinear
 open CFSG.ComponentClassification.CatalogueBHigherLinearField (glFieldAut)
 open CFSG.ComponentClassification.Burgoyne.Proj CFSG.ComponentClassification.Burgoyne.O
-open CFSG.ComponentClassification.Burgoyne.PSL (compInd diagGL coe_diagGL signMat
-  signMat_mul_self commute_signMat_iff commute_compInd_compl mul_conj_mul_inv)
+open CFSG.ComponentClassification.Burgoyne.PSL (compInd diagGL coe_diagGL signMat signMat_mul_self
+  commute_signMat_iff commute_compInd_compl)
 open scoped commutatorElement
 
 variable {K : Type} [Field K] {d : ℕ} [Finite K]

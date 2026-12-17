@@ -15,6 +15,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81NineThreeNormalRank
 import CFSG.LocalAnalysis.RankThreeTheoremC.D1ConstrainedSolv3Normalizes
 import CFSG.Timmesfeld.Opposite.Moufang
 public import CFSG.Open.GriessAllModelsStatement
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -124,12 +125,12 @@ theorem agl81TenTwelveSolvSigma_of (hKP : KFactParabolicSymThreeNormal) (hU : Ou
   obtain ⟨hK8, hA, -, hconc, hX, hSyl⟩ := hblock
   have hxLbar : QuotientGroup.mk' (CFSG.pCore 2 ↥M) ⟨x, hxM⟩ ∈
       normalizer (barM M L : Set (↥M ⧸ CFSG.pCore 2 ↥M)) :=
-    CFSG.AGLEmbedding.mem_normalizer_barM hxM hxL
+    TenThreeThree.mem_normalizer_barM hxM hxL
   have hxP : QuotientGroup.mk' (CFSG.pCore 2 ↥M) ⟨x, hxM⟩ ∈
       normalizer (blockParabolic M (pCoreOf 2 H) L :
         Set (↥M ⧸ CFSG.pCore 2 ↥M)) := by
     rw [blockParabolic_eq_of_cfg h984 hS hd L]
-    exact CFSG.AGLEmbedding.mem_normalizer_barM hxM hxHL
+    exact TenThreeThree.mem_normalizer_barM hxM hxHL
   have hxM3 : ∃ k : ℕ, (QuotientGroup.mk' (CFSG.pCore 2 ↥M) ⟨x, hxM⟩) ^ 3 ^ k = 1 := by
     obtain ⟨k, hk⟩ := hx3
     refine ⟨k, ?_⟩

@@ -17,6 +17,9 @@ import CFSG.LocalAnalysis.AGLEmbedding.SeitzEqTwo.DescentE
 import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 import CFSG.Quasithin.Vol2.Ch10SecKGA318
 import CFSG.RankThree.PartTwo.KFacts.KS21Mult
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3RowO4bAD
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -26,92 +29,6 @@ open CFSG.Quasithin CFSG.Open CFSG.Quasithin.H Subgroup Polynomial
 open CFSG.LocalAnalysis.UniquenessCase.UC22
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
 open scoped Matrix Pointwise
-
-private theorem s16h_e3_centralizer_le_scalars {K : Type} [Field K] [Finite K] [CharP K 2]
-    {b c : K} (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) :
-    Subgroup.centralizer
-        (natImage (StatedOmega (StatedQuadMinus 2 K b c)) :
-          Set (MulAut (StdMod s16h_H5E3RkιA K))) ≤
-      natImage (StatedScalars s16h_H5E3RkιA K) := by
-  intro g hg
-  have hΓ : HasScalarCommutant (StatedOmega (StatedQuadMinus 2 K b c)) :=
-    S18.hasScalarCommutant_statedOmegaMinus2 hirr
-  let f : (s16h_H5E3RkιA → K) →+ (s16h_H5E3RkιA → K) :=
-    AddMonoidHom.mk' (toAddMap g) (fun v w => toAddMap_add g v w)
-  have hcomm : ∀ γ ∈ StatedOmega (StatedQuadMinus 2 K b c), ∀ v : s16h_H5E3RkιA → K,
-      f ((γ : Matrix s16h_H5E3RkιA s16h_H5E3RkιA K) *ᵥ v) =
-        (γ : Matrix s16h_H5E3RkιA s16h_H5E3RkιA K) *ᵥ f v := by
-    intro γ hγ v
-    have hmem : natAut (StatedOmega (StatedQuadMinus 2 K b c)) ⟨γ, hγ⟩ ∈
-        natImage (StatedOmega (StatedQuadMinus 2 K b c)) := ⟨_, rfl⟩
-    have hc : natAut (StatedOmega (StatedQuadMinus 2 K b c)) ⟨γ, hγ⟩ * g =
-        g * natAut (StatedOmega (StatedQuadMinus 2 K b c)) ⟨γ, hγ⟩ :=
-      (Subgroup.mem_centralizer_iff.mp hg) _ hmem
-    change toAddMap g ((γ : Matrix s16h_H5E3RkιA s16h_H5E3RkιA K) *ᵥ v) =
-        (γ : Matrix s16h_H5E3RkιA s16h_H5E3RkιA K) *ᵥ toAddMap g v
-    calc toAddMap g ((γ : Matrix s16h_H5E3RkιA s16h_H5E3RkιA K) *ᵥ v)
-        = toAddMap (g * natAut (StatedOmega (StatedQuadMinus 2 K b c)) ⟨γ, hγ⟩) v := by
-          rw [toAddMap_mul, toAddMap_natAut]
-      _ = toAddMap (natAut (StatedOmega (StatedQuadMinus 2 K b c)) ⟨γ, hγ⟩ * g) v := by
-          rw [← hc]
-      _ = (γ : Matrix s16h_H5E3RkιA s16h_H5E3RkιA K) *ᵥ toAddMap g v := by
-          rw [toAddMap_mul, toAddMap_natAut]
-  obtain ⟨μ, hμ⟩ := hΓ f hcomm
-  have hμ0 : μ ≠ 0 := by
-    intro h0
-    have hsingle : (Pi.single (Sum.inl (0 : Fin 1)) (1 : K) : s16h_H5E3RkιA → K) ≠ 0 := by
-      intro h
-      have := congrFun h (Sum.inl (0 : Fin 1))
-      simp at this
-    refine hsingle ((toAddMap_eq_zero_iff g).mp ?_)
-    have h1 : f (Pi.single (Sum.inl (0 : Fin 1)) (1 : K)) = 0 := by
-      rw [hμ, h0, zero_smul]
-    change toAddMap g (Pi.single (Sum.inl (0 : Fin 1)) (1 : K)) = 0
-    exact h1
-  let u : Kˣ := Units.mk0 μ hμ0
-  refine ⟨⟨Matrix.GeneralLinearGroup.scalar s16h_H5E3RkιA u, ⟨u, rfl⟩⟩, ?_⟩
-  apply toAddMap_injective
-  intro v
-  rw [toAddMap_natAut]
-  change ((Matrix.GeneralLinearGroup.scalar s16h_H5E3RkιA u :
-      GL s16h_H5E3RkιA K) : Matrix s16h_H5E3RkιA s16h_H5E3RkιA K) *ᵥ v =
-    toAddMap g v
-  rw [Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply]
-  ext x
-  rw [Matrix.mulVec_diagonal]
-  exact congrFun (hμ v).symm x
-
-private theorem s16h_e3_card_statedScalars_natImage {K : Type} [Field K] [Finite K] :
-    Nat.card (natImage (StatedScalars s16h_H5E3RkιA K)) = Nat.card K - 1 := by
-  have hInj : Function.Injective (natAut (StatedScalars s16h_H5E3RkιA K)) :=
-    matHom_injective.comp (Subgroup.subtype_injective (StatedScalars s16h_H5E3RkιA K))
-  calc Nat.card (natImage (StatedScalars s16h_H5E3RkιA K))
-      = Nat.card ↥(StatedScalars s16h_H5E3RkιA K) :=
-        (Nat.card_congr (MonoidHom.ofInjective hInj).toEquiv).symm
-    _ = Nat.card Kˣ :=
-        (Nat.card_congr (MonoidHom.ofInjective
-          (CFSG.LinearAlgebra.generalLinearGroup_scalar_injective
-            (ι := s16h_H5E3RkιA) (R := K))).toEquiv).symm
-    _ = Nat.card K - 1 := Nat.card_units K
-
-private theorem s16h_e3_scalars_commute_natImage {ι : Type} [Fintype ι] [DecidableEq ι]
-    {K : Type} [Field K] {Γ : Subgroup (GL ι K)} {mu g : MulAut (StdMod ι K)}
-    (hmu : mu ∈ natImage (StatedScalars ι K)) (hg : g ∈ natImage Γ) : mu * g = g * mu := by
-  obtain ⟨u, rfl⟩ := hmu
-  obtain ⟨γ, rfl⟩ := hg
-  obtain ⟨s, hs⟩ := u.2
-  change matHom u.1 * matHom γ.1 = matHom γ.1 * matHom u.1
-  rw [← map_mul, ← map_mul]
-  congr 1
-  rw [← hs]
-  exact Matrix.GeneralLinearGroup.scalar_commute s γ.1
-
-private theorem s16h_e3_normalizerMonoidHom_conj {G : Type} [Group G] (Ω : Subgroup G)
-    (y : ↥Ω) :
-    Ω.normalizerMonoidHom ⟨y.1, Subgroup.le_normalizer y.2⟩ = MulAut.conj y := by
-  ext z
-  rw [Subgroup.normalizerMonoidHom_apply_apply_coe, MulAut.conj_apply]
-  rfl
 
 private theorem s16h_e3_centralizer_eq_scalars {K : Type} [Field K] [Finite K] [CharP K 2]
     {b c : K} (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) :
@@ -328,9 +245,9 @@ private theorem s16h_e3_center_omega_eq_bot {K : Type} [Field K] [Finite K] [Cha
   have hL2 : IsL2 ↥Ω (2 * 3) :=
     uc22p22d_isL2_of_omegaMinus4 (by norm_num) hK b c hirr eImg.symm
   obtain ⟨hsimple, hnonab⟩ :=
-    CFSG.ComponentClassification.HarrisLit.L415.simple_nonabelian_of_lieModel hL2
+    ComponentClassification.GSThmB.Catalog7Std.Om8.simple_of_lieModel_psl_two hL2
   have : IsSimpleGroup ↥Ω := hsimple
-  exact GL83.I713.center_eq_bot_of_simple hnonab
+  exact GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnonab
 
 private theorem s16h_e3_inf_scalars_omega_eq_bot {K : Type} [Field K] [Finite K] [CharP K 2]
     (hK : Nat.card K = 2 ^ 3) {b c : K} (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) :
@@ -657,7 +574,7 @@ theorem s16h_H5_omegaMinusFour_singular_common_fix {K : Type} [Field K] [Finite 
   have hf_apply : ∀ v : s16h_H5E3RkιA → K, f v = toAddMap y v := by
     intro v
     rw [← hγ]
-    simp only [f, Matrix.toLin'_apply, toAddMap_natAut]
+    simp only [f, Matrix.toLin'_apply', Matrix.mulVecLin_apply, toAddMap_natAut]
   have hf7 : f ^ 7 = 1 := by
     apply LinearMap.ext
     intro v
@@ -691,7 +608,7 @@ theorem s16h_H5_omegaMinusFour_singular_common_fix {K : Type} [Field K] [Finite 
   have hQy : StatedQuadMinus 2 K b c (toAddMap y u) = StatedQuadMinus 2 K b c u := by
     have hmem : (γ : GL s16h_H5E3RkιA K) ∈
         CFSG.MatrixModel.isometryCore (StatedQuadMinus 2 K b c) :=
-      (CFSG.GroupTheory.WeirSylow.statedOmega_le_isometryCore
+      (RankFourTheoremC.crossExcCl_statedOmega_le
         (StatedQuadMinus 2 K b c)) γ.2
     have h := CFSG.GroupTheory.WeirSylow.apply_mulVec_of_mem_isometryCore
       (Q₀ := StatedQuadMinus 2 K b c) hmem u

@@ -3,7 +3,6 @@ module
 public import CFSG.LocalAnalysis.StandardType.FS81.RootE8Defs
 public import CFSG.LocalAnalysis.StandardType.FS81.S7Model
 public import CFSG.LocalAnalysis.SeitzReduction.E8PilotMainLift
-public import Certificates.Certificate8064
 public import CFSG.LocalAnalysis.StandardType.FS81.S7E7Incl
 import CFSG.LocalAnalysis.StandardType.FS81.S7E7InclRange
 import CFSG.LocalAnalysis.StandardType.FS81.Realized
@@ -53,12 +52,9 @@ import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotUniqueTypeGraph
 import CFSG.Monster.GMS.Fi23Gen
 import CFSG.Monster.GMS.Fi23GenIso
 import CFSG.Monster.GMS.Fi23GenSix
-import CFSG.Monster.GMS.LeechCoh
 import CFSG.Monster.GMS.LeechCohGroup
 import CFSG.Monster.GMS.S365Center
-import CFSG.Monster.GMS.S37
 import CFSG.Monster.GMS.S4Assembly
-import CFSG.Monster.GMS.S4CohB
 import CFSG.Monster.GMS.S5Inputs
 import CFSG.Quasithin.EmptyFaithful.S1414Defs
 import CFSG.Quasithin.EmptyFaithful.S1417Sylow
@@ -89,11 +85,7 @@ import CFSG.RankThree.PartTwo.Sec4.Item4Res6ProofSeitzOther
 import CFSG.RankThree.PartTwo.Sec4.Item4Res6ProofSeitzRest
 import CFSG.RankThree.PartTwo.Sec4.T444.Item434RowsProofSeitzSz
 import CFSG.Sporadic.Co1.Module.Co2Stab
-import CFSG.Sporadic.Presentation.Co2Base
-import CFSG.Sporadic.Presentation.Co2Cover
-import CFSG.Sporadic.Presentation.Co2Fusion
 import CFSG.Sporadic.Presentation.Co2FusionInputs
-import CFSG.Sporadic.Presentation.McLExactData
 import CFSG.Sporadic.Presentation.McLExactInputs
 import Certificates.Certificate16005
 import Certificates.Certificate3044
@@ -107,6 +99,14 @@ import Certificates.Certificate3137
 import Certificates.Certificate3179
 import Certificates.Certificate8160
 import Certificates.Certificate9124
+import Certificates.Certificate9102
+import Certificates.Certificate9103
+import CFSG.Certificates.KernelBound
+import CFSG.LocalAnalysis.ComponentClassification.AschbacherShapeExclusionTools
+import CFSG.Monster.GMS.S46A12
+import CFSG.Monster.GMS.S4FamilyTwoB
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -227,7 +227,7 @@ private theorem centralizer_e7Incl_eq_zpowers_sup_map_conj
   have hcyc : IsCyclic (Subgroup.zpowers ρθ) := Subgroup.isCyclic_zpowers ρθ
   have hX : Nat.card (Subgroup.zpowers ρθ) = Nat.card GF₂ + 1 := by
     rw [Nat.card_zpowers, hρθ3]
-    norm_num [natCard_galoisField_two_one]
+    norm_num [card_galoisField_two_one]
   obtain ⟨heq, -, -⟩ :=
     E6Pilot.centralizer_nonsplit_of_descent (K := GF₂) (Or.inr (Or.inr rfl))
       E8Pilot.perpLeviFrobDescent_E8 hXJ hcyc hX
@@ -239,7 +239,7 @@ private theorem centralizer_e7Incl_eq_zpowers_sup_map_conj
     have h1 : Subgroup.centralizer ({ρ} : Set (adjointGroup .E8 GF₂)) =
         (Subgroup.centralizer ({ρθ} : Set (adjointGroup .E8 GF₂))).map
           (MulAut.conj n).toMonoidHom := by
-      rw [Subgroup.map_conj_centralizer_singleton,
+      rw [LocalAnalysis.ComponentInitial.map_conj_centralizer_singleton,
         show n * ρθ * n⁻¹ = ρ by rw [hρθdef]; group]
     rw [h1, ← hcentX, heq, Subgroup.map_sup, MonoidHom.map_zpowers]
     rw [show (MulAut.conj n).toMonoidHom ρθ = ρ by
@@ -302,7 +302,7 @@ private theorem exists_inverting_e7Incl_in_perpLevi_map_conj
     have hρθeq : ρθ = rootThree .E8 GF₂ (highRoot .E8) ∨
         ρθ = (rootThree .E8 GF₂ (highRoot .E8))⁻¹ := by
       rcases CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.D4Graph.PlanesTwo.sl2_eq_uv_or_vu
-        (K := GF₂) natCard_galoisField_two_one A hA3 hA1 with hAuv | hAvu
+        (K := GF₂) card_galoisField_two_one A hA3 hA1 with hAuv | hAvu
       · left
         apply Subtype.ext
         rw [coe_rootThree (isRoot_highRoot .E8)]
@@ -312,7 +312,7 @@ private theorem exists_inverting_e7Incl_in_perpLevi_map_conj
         have huv_inv : (uSL (1 : GF₂) * vSL 1)⁻¹ = vSL 1 * uSL 1 := by
           rw [← inv_inv (vSL (1 : GF₂) * uSL 1),
             CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.D4Graph.PlanesTwo.vu_inv
-              (K := GF₂) natCard_galoisField_two_one]
+              (K := GF₂) card_galoisField_two_one]
         apply Subtype.ext
         show (ρθ : ModGL .E8 GF₂) =
           ((rootThree .E8 GF₂ (highRoot .E8))⁻¹ : adjointGroup .E8 GF₂)
@@ -476,12 +476,6 @@ private theorem weight_contradiction_four_five {G : Type} [Group G] [Finite G] {
   rw [wt_single_four_five] at h3
   norm_num at h3
 
-private theorem map_conj_eq {M N : Type*} [Group M] [Group N] (f : M →* N) (c a : M) :
-    f c * f a * (f c)⁻¹ = f (c * a * c⁻¹) := by
-  rw [← map_mul f c a]
-  rw [← map_inv f c]
-  rw [← map_mul f (c * a) c⁻¹]
-
 theorem s79A_centralizes_map_e7Incl_highRootSL2 {G : Type} [Group G] [Finite G] {b₀ : G}
     {K E : Subgroup G} {B : Basis3 G (Row.twD7.n + 1)} {Y : Subgroup G}
     (h : RootSetting Row.twD7 b₀ K E B Y) (ι : adjointGroup .E8 GF₂ →* G)
@@ -568,7 +562,7 @@ theorem s79A_centralizes_map_e7Incl_highRootSL2 {G : Type} [Group G] [Finite G] 
       have hgdecomp : g = ℓ ^ k * ι d := by rw [hgα, map_mul, map_zpow, hℓ]
       have hrel : ι t * g * (ι t)⁻¹ = ℓ ^ (-2*k) * g := by
         have h1 : ι t * g * (ι t)⁻¹ = ι ((e7Incl r) ^ (-k) * d) := by
-          rw [hgα, map_conj_eq, htα]
+          rw [hgα, TableBSymp.map_conj, htα]
         have hR : ι ((e7Incl r) ^ k * d) = ℓ ^ k * ι d := by
           rw [map_mul, map_zpow, hℓ]
         have hL : ι ((e7Incl r) ^ (-k) * d) = ℓ ^ (-k) * ι d := by

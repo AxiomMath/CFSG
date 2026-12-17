@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalElementary
 public import CFSG.ClassicalGroups.Orthogonal.Hyperbolic
 public import Mathlib.Tactic.Positivity.Finset
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import Mathlib.Tactic.LinearCombination
 
 public section
 

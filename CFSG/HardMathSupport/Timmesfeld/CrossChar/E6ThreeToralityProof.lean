@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.E6ThreeTorality
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.E6ThreeScLift
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.E6ThreeBlock
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public noncomputable section
 
@@ -58,7 +60,7 @@ theorem exists_e6RootParams_eq {L : Type} [Field L] [IsAlgClosed L]
   refine ⟨fun l => ∏ i, v i ^ e6CartanAdj i l, funext fun j => ?_⟩
   simp only [e6RootParams, ← Finset.prod_zpow, ← zpow_mul]
   rw [Finset.prod_comm]
-  simp_rw [← CFSG.LieType.Steinberg.CentralExt.AdjointClosed.zpow_sum_eq_prod, e6CartanAdj_mul]
+  simp_rw [← zpow_finset_sum, e6CartanAdj_mul]
   rw [Finset.prod_eq_single j (fun i _ hij => by rw [ite_eq_right hij, zpow_zero])
     (fun h => absurd (Finset.mem_univ j) h), ite_eq_left rfl, ← hv j]
   norm_cast
@@ -145,9 +147,9 @@ theorem rootChar_e6Shift_of_isotropic {K : Type} [Field K] [Finite K]
     apply units_map_subtype_injective K₃
     rw [hpar u'₃ u' hu'₃ j, hu', ← congrFun hb₃ j]
   have hda : bc (rootDiagUnit Tag.E6 a₃) = rootDiagUnit Tag.E6 a := by
-    rw [hbc, baseChangeGL_rootDiagUnit, ha₃]
+    rw [hbc, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map, ha₃]
   have hdb : bc (rootDiagUnit Tag.E6 b₃) = rootDiagUnit Tag.E6 b := by
-    rw [hbc, baseChangeGL_rootDiagUnit, hb₃]
+    rw [hbc, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map, hb₃]
   have hdw : bc (canonicalRep (coxeterSystem Tag.E6) K₃ w) =
       canonicalRep (coxeterSystem Tag.E6) (L) w := by
     rw [hbc, baseChangeGL_canonicalRep]
@@ -254,7 +256,7 @@ theorem exists_conj_le_torusGroup_of_isotropic_plane_E6
     apply h3
     rw [Nat.card_eq_fintype_card, hn]
     exact dvd_pow_self 3 n.ne_zero
-  have halg := isAlgebraic_zmod_algebraicClosure_of_finite K ℓ
+  have halg := OddE6AllInvolution.isAlgebraic_zmod_algebraicClosure K ℓ
   have hLp : ringChar (AlgebraicClosure K) ≠ 3 := by
     rw [ringChar.eq (AlgebraicClosure K) ℓ]
     exact hℓ
@@ -287,9 +289,9 @@ theorem exists_conj_le_torusGroup_of_isotropic_plane_E6
     group
   have hap : ∀ i, a i ^ 3 = 1 := by
     have h : rootDiagUnit Tag.E6 (a ^ 3) = rootDiagUnit Tag.E6 1 := by
-      rw [rootDiagUnit_pow', rootDiagUnit_one, ← hda, conj_pow_eq_one' c (hexp x₀ hx₀A)]
+      rw [StandardType.SmallExcC12.rootDiagUnit_pow_eq, rootDiagUnit_one, ← hda, conj_pow_eq_one' c (hexp x₀ hx₀A)]
     intro i
-    have := congrFun (rootDiagUnit_injective h) i
+    have := congrFun (C14W1.rootDiagUnit_injective' h) i
     simpa using this
   obtain ⟨A', hA'⟩ : ∃ A' : Subgroup (ModGL Tag.E6 (AlgebraicClosure K)),
       A' = A.map (MulAut.conj c).toMonoidHom := ⟨_, rfl⟩
@@ -510,3 +512,45 @@ theorem e6PlaneToralLang_proved :
     fun x hx => by rw [inv_inv]; exact hCA x hx
 
 end CFSG.HardMathSupport.Timmesfeld.CrossChar
+
+end
+
+namespace CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQ3
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Steinberg.Minuscule
+open CFSG.LieType.Steinberg.Isogeny
+open CFSG.LieType.Steinberg
+open scoped commutatorElement
+set_option linter.unusedSectionVars false
+
+public theorem sigma_minBC {k k' : Type} [Field k] [Field k'] (ι : k →+* k') (θ : k →+* k)
+    (θ' : k' →+* k') (h : θ'.comp ι = ι.comp θ) (g : e6Data_valid.minGroup k) :
+    TwistedE6.sigma k' θ' (minBC e6Data_valid ι g) =
+      minBC e6Data_valid ι (TwistedE6.sigma k θ g) := by
+  have hh : (TwistedE6.sigma k' θ').comp (minBC e6Data_valid ι) =
+      (minBC e6Data_valid ι).comp (TwistedE6.sigma k θ) := by
+    refine MonoidHom.eq_of_eqOn_dense (closure_xm_simple_eq_top e6Data_valid k) ?_
+    rintro _ ⟨i, c, rfl | rfl⟩
+    · simp only [MonoidHom.comp_apply]
+      rw [minBC_xm_single, TwistedE6.sigma_xm_single, TwistedE6.sigma_xm_single, minBC_xm_single]
+      exact congrArg _ (RingHom.congr_fun h c)
+    · simp only [MonoidHom.comp_apply]
+      rw [minBC_xm_neg_single, TwistedE6.sigma_xm_neg_single, TwistedE6.sigma_xm_neg_single,
+        minBC_xm_neg_single]
+      exact congrArg _ (RingHom.congr_fun h c)
+  exact DFunLike.congr_fun hh g
+
+end CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQ3
+
+namespace CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQ3
+open CFSG.Blueprint.Chevalley
+set_option linter.unusedSectionVars false
+
+public theorem e6RootParams_map {k k' : Type} [Field k] [Field k'] (ι : k →+* k')
+    (u : Fin Tag.E6.rank → kˣ) :
+    e6RootParams (fun l => Units.map ι.toMonoidHom (u l)) =
+      fun j => Units.map ι.toMonoidHom (e6RootParams u j) := by
+  funext j
+  simp only [e6RootParams, map_prod, map_zpow]
+
+end CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQ3

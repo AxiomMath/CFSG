@@ -2,6 +2,7 @@ module
 
 public import CFSG.Fischer.Classification.Recognition.SpUBasic
 public import CFSG.GH74.GLS.IVK.Proofs2.GHInvAltInv
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -18,12 +19,6 @@ open Equiv Equiv.Perm MulAction
 
 variable {m : ℕ}
 
-private theorem inv_apply_self' (f : Perm (Fin m)) (x : Fin m) : f⁻¹ (f x) = x :=
-  f.symm_apply_apply x
-
-private theorem apply_inv_self' (f : Perm (Fin m)) (x : Fin m) : f (f⁻¹ x) = x :=
-  f.apply_symm_apply x
-
 private theorem comm_apply {R : Subgroup (Perm (Fin m))} {g : Perm (Fin m)}
     (hg : g ∈ Subgroup.centralizer (R : Set (Perm (Fin m)))) {r : Perm (Fin m)} (hr : r ∈ R)
     (y : Fin m) : g (r y) = r (g y) :=
@@ -38,7 +33,7 @@ private theorem not_fixed_apply {R : Subgroup (Perm (Fin m))} {g : Perm (Fin m)}
     (hg : g ∈ Subgroup.centralizer (R : Set (Perm (Fin m)))) {y : Fin m}
     (hy : ¬ ∀ r ∈ R, r y = y) : ¬ ∀ r ∈ R, r (g y) = g y := fun h => hy (by
   have := fixed_apply (Subgroup.inv_mem _ hg) h
-  simpa only [inv_apply_self'] using this)
+  simpa only [bk_inv_apply] using this)
 
 private def orbB (R : Subgroup (Perm (Fin m))) : Subgroup (Perm (Fin m)) where
   carrier := {g | g ∈ Subgroup.centralizer (R : Set (Perm (Fin m))) ∧ ∀ i, ∃ r ∈ R, g i = r i}
@@ -55,7 +50,7 @@ private def orbB (R : Subgroup (Perm (Fin m))) : Subgroup (Perm (Fin m)) where
     refine ⟨Subgroup.inv_mem _ ha, fun i => ?_⟩
     obtain ⟨r, hr, hri⟩ := ha' (a⁻¹ i)
     refine ⟨r⁻¹, R.inv_mem hr, ?_⟩
-    rw [apply_inv_self'] at hri
+    rw [evenb_apply_inv_self] at hri
     exact (Perm.inv_eq_iff_eq.2 hri).symm
 
 private theorem orbB_le (R : Subgroup (Perm (Fin m))) :
@@ -68,7 +63,7 @@ private theorem orbB_conj {R : Subgroup (Perm (Fin m))} {c b : Perm (Fin m)}
   refine ⟨Subgroup.mul_mem _ (Subgroup.mul_mem _ hc hb) (Subgroup.inv_mem _ hc), fun i => ?_⟩
   obtain ⟨r, hr, hri⟩ := hb' (c⁻¹ i)
   refine ⟨r, hr, ?_⟩
-  rw [Perm.mul_apply, Perm.mul_apply, hri, comm_apply hc hr, apply_inv_self']
+  rw [Perm.mul_apply, Perm.mul_apply, hri, comm_apply hc hr, evenb_apply_inv_self]
 
 private theorem pow_apply_of_commute {g r : Perm (Fin m)} (hc : Commute g r) {x : Fin m}
     (h : g x = r x) (n : ℕ) : (g ^ n) x = (r ^ n) x := by
@@ -128,7 +123,7 @@ private theorem exists_orbB_ne_one {R : Subgroup (Perm (Fin m))} (hR : IsPGroup 
   have hnmem : ∀ (r : Perm (Fin m)) (hr : r ∈ R) {y : Fin m}, y ∉ orbit R x → r y ∉ orbit R x :=
     fun r hr y hy h => hy (by
       have := hmem r⁻¹ (R.inv_mem hr) h
-      rwa [inv_apply_self'] at this)
+      rwa [bk_inv_apply] at this)
   refine ⟨ofSubtype σ, ⟨Subgroup.mem_centralizer_iff.2 fun r hr => ?_, fun i => ?_⟩, ?_, ?_⟩
   · refine Perm.ext fun y => ?_
     rw [Perm.mul_apply, Perm.mul_apply]
@@ -166,7 +161,7 @@ private theorem exists_apply_eq {R : Subgroup (Perm (Fin m))} (hR : IsPGroup 2 R
   have hsy' : s x = y := hsy
   have hty' : t x = k y := hty
   refine ⟨s⁻¹ * t, R.mul_mem (R.inv_mem hs) ht, ?_⟩
-  rw [Perm.mul_apply, hty', ← hsy', comm_apply hkC hs, inv_apply_self']
+  rw [Perm.mul_apply, hty', ← hsy', comm_apply hkC hs, bk_inv_apply]
 
 private theorem eq_top_of_pow_mem {G : Type*} [Group G] [Finite G] [Group.IsPerfect G] {p : ℕ}
     [Fact p.Prime] {N : Subgroup G} [N.Normal] {n : ℕ} (h : ∀ g : G, g ^ p ^ n ∈ N) : N = ⊤ := by
@@ -205,7 +200,7 @@ private theorem le_alternatingGroup {K : Subgroup (Perm (Fin m))} (hK : commutat
   have h2 := MonoidHom.mem_ker.1 (h1 (Subgroup.mem_top ⟨k, hk⟩))
   exact Equiv.Perm.mem_alternatingGroup.2 h2
 
-private theorem altOn_eq_ghInv (S : Set (Fin m)) [DecidablePred (· ∈ S)] :
+public theorem altOn_eq_ghInv (S : Set (Fin m)) [DecidablePred (· ∈ S)] :
     altOn S = CFSG.GH74.GLS.IVK.GHInv.altOn (Finset.univ.filter (· ∈ S)) := by
   ext g
   rw [CFSG.GH74.GLS.IVK.GHInv.mem_altOn, altOn, Subgroup.mem_inf, mem_fixingSubgroup_iff,

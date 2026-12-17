@@ -41,18 +41,17 @@ public import Certificates.Certificate114
 public import Certificates.Certificate117
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
-public import CFSG.ClassicalGroups
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalIsogeny
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalTwistedE6Chain
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalTwistedE6Conj
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalTwistedE6Roots
 public import CFSG.ClassicalInvolution.ModelFacts.FundPerfectMain
 public import CFSG.ClassicalInvolution.Models.LinearFrames.Frame
-public import CFSG.ClassicalInvolution.Models.LinearPairs
-public import CFSG.ClassicalInvolution.Models.UnitaryPairs
 public import CFSG.ClassicalInvolution.Models.UnitaryPairs.Pairs
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofComponentLift
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofOddCentralFixed
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
 
 public noncomputable section
 
@@ -86,7 +85,7 @@ theorem cl24_triality_outer {J : Type} [Group J] {p f : ℕ} (hp : p.Prime) (hp2
     rw [hβdef, ← map_pow, ← hα, pow_orderOf_eq_one, map_one]
   have hβo : β ∉ (MulAut.conj : C →* MulAut C).range := by
     change MulAut.congr e α ∉ OuterAutomorphisms.inner C
-    rw [LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff]
+    rw [HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hαo
   obtain ⟨-, hex, ⟨Θ, hΘ, -, hker, hinv⟩, -⟩ :=
     odd_triality_exact_automorphism_normal_form hp hp2 hf M hM σ hσ
@@ -142,7 +141,7 @@ theorem cl24_triality_outer {J : Type} [Group J] {p f : ℕ} (hp : p.Prime) (hp2
       (fixSubfieldRestrict σ δ).toRingHom) ≃* ↥(trialityFieldImage σ δ) :=
     (graphFixedRootGroup TwistTag.D4 (fixSubfield δ)
       (fixSubfieldRestrict σ δ).toRingHom).equivMapOfInjective _ (baseChangeGL_injective _)
-  have hY := LieType.CurtisTits.lieModel_of_mulEquiv e₁
+  have hY := LieModel.of_mulEquiv e₁
     (lieModel_graphFixedRootGroup_trialityD4_odd hp hp2 he1 hk' (fixSubfieldRestrict σ δ)
       (Or.inr hσ₀))
   have hnab' : ∃ a b : trialityFieldImage σ δ, a * b ≠ b * a := by

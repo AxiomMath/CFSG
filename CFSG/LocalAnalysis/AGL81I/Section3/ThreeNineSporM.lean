@@ -10,6 +10,7 @@ import CFSG.LocalAnalysis.AGL81I.Section3.ThreeNineSporInner
 import CFSG.LocalAnalysis.AGL81I.Section3.ThreeNineSporKill
 import CFSG.LinearAlgebra.CoprimeActions.BinarySmallAutomorphismOddRank
 import CFSG.Sporadic.Bridge.MonsterModelsGriess
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -47,14 +48,6 @@ private theorem commute_of_mem_normalizer_of_pow_five {L : Type} [Group L] [Fini
   simp only [φ, Subgroup.normalizerMonoidHom_apply_apply_coe, MulAut.one_apply] at h
   calc f * v = f * v * f⁻¹ * f := by group
     _ = v * f := by rw [h]
-
-private theorem factorization_monster_seven' :
-    (808017424794512875886459904961710757005754368000000000 : ℕ).factorization 7 = 6 := by
-  rw [show (808017424794512875886459904961710757005754368000000000 : ℕ) =
-      7 ^ 6 * 6868034788179354485685895374900855570432000000000 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow (by norm_num), Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
 private theorem four_le_pRank_of_lieModel_PSL_four_seven {J : Type} [Group J] [Finite J]
     (h : CFSG.Blueprint.LieModel J .PSL 4 7 1) : 4 ≤ CFSG.Open.pRank 7 (⊤ : Subgroup J) := by
@@ -99,7 +92,7 @@ theorem op_eq_bot_M_nineteen {L : Type} [Group L] [Finite L] (e : L ≃* Carrier
     exists_elem_central_of_normal_pGroup h hRp hRY hRn hR
   have hL : Nat.card L = 808017424794512875886459904961710757005754368000000000 :=
     card_eq_monster_of_mulEquiv e
-  rw [hL, factorization_monster_seven'] at hzdvd
+  rw [hL, ordBM_factorization_M_seven] at hzdvd
   obtain ⟨f, hf, hfY⟩ := exists_orderOf_five_mem_of_data e h
   have hfV : f ∈ Subgroup.normalizer (V : Set L) := by
     refine Subgroup.mem_normalizer_iff.2 fun v => ⟨fun hv => ?_, fun hv => ?_⟩

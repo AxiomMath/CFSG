@@ -6,6 +6,10 @@ public import CFSG.Sporadic.ON
 public import CFSG.RankThree.PartOne.CTP.SporadicOrders
 public import CFSG.RankThree.PartOne.CTP.SporadicNoncommFi24
 public import CFSG.Sporadic.Bridge.Catalogue
+import Certificates.Kernel.LocalQT.SR.HeLocal
+import CFSG.Shared.Certificates.Kernel.LocalQT.SR.J2Local
+import CFSG.Shared.Certificates.Kernel.LocalQT.SR.RuLocal
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -62,7 +66,7 @@ theorem pair_M24_three :
 
 theorem pair_J2_three :
     HasNoncommPair 3 (NativeSporadic.Carrier .J2) := by
-  obtain ⟨x, y, -, hx, hy, hz, -, -, hc, -⟩ := CFSG.SectionRank.J2_sylow3_cubic_witness
+  obtain ⟨x, y, -, hx, hy, hz, -, -, hc, -⟩ := CertificateChecks.KernelLocalQT.j2_sylow3
   exact CFSG.RankThree.PartOne.CTP.hasNoncommPair_of_cubic Nat.prime_three hx hy hz hc
 
 theorem pair_J4_three :
@@ -72,12 +76,12 @@ theorem pair_J4_three :
 
 theorem pair_He_three :
     HasNoncommPair 3 (NativeSporadic.Carrier .He) := by
-  obtain ⟨x, y, -, hx, hy, hz, -, -, hc, -⟩ := CFSG.SectionRank.He_sylow3_cubic_witness
+  obtain ⟨x, y, -, hx, hy, hz, -, -, hc, -⟩ := CertificateChecks.KernelLocalQT.he_sylow3
   exact CFSG.RankThree.PartOne.CTP.hasNoncommPair_of_cubic Nat.prime_three hx hy hz hc
 
 theorem pair_Ru_three :
     HasNoncommPair 3 (NativeSporadic.Carrier .Ru) := by
-  obtain ⟨x, y, -, hx, hy, hz, -, -, hc, -⟩ := CFSG.SectionRank.Ru_sylow3_cubic_witness
+  obtain ⟨x, y, -, hx, hy, hz, -, -, hc, -⟩ := CertificateChecks.KernelLocalQT.ru_sylow3
   exact CFSG.RankThree.PartOne.CTP.hasNoncommPair_of_cubic Nat.prime_three hx hy hz hc
 
 end Pairs
@@ -275,7 +279,7 @@ theorem offPair_Suz :
 
 theorem offPair_ONan :
     OffPair .ONan (NativeSporadic.Carrier .ONan) := by
-  refine offPair_of_card CFSG.Sporadic.ON.card_ON (by norm_num) ?_
+  refine offPair_of_card CFSG.Sporadic.ON.card_ON_eq (by norm_num) ?_
   have hpf : Nat.primeFactors 460815505920 = {2, 3, 5, 7, 11, 19, 31} := by
     norm_num [Nat.primeFactors]
   rw [hpf]
@@ -410,7 +414,7 @@ theorem offPair_Ly :
 
 theorem offPair_Th :
     OffPair .Th (NativeSporadic.Carrier .Th) := by
-  refine offPair_of_card CFSG.RankThree.PartOne.CTP.card_Th (by norm_num) ?_
+  refine offPair_of_card CFSG.Sporadic.Th.card_nativeTh_kernel (by norm_num) ?_
   have hpf : Nat.primeFactors 90745943887872000 = {2, 3, 5, 7, 13, 19, 31} := by
     norm_num [Nat.primeFactors]
   rw [hpf]
@@ -523,6 +527,6 @@ theorem sporadicLocalOneData_of_pairs
 
 theorem sporadicLocalOneData_of_pairs_holds
     (hBM : SporadicBMData) (h : SporadicLocalOnePairs) : SporadicLocalOneData :=
-  sporadicLocalOneData_of_pairs (hB := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group) hBM h
+  sporadicLocalOneData_of_pairs (hB := RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group) hBM h
 
 end CFSG.HardMathSupport.Timmesfeld.Tables.Census

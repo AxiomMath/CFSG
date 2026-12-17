@@ -2,6 +2,8 @@ module
 
 public import CFSG.LargeExtraspecial.S111SJRee
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87TwoVacFix
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -62,7 +64,7 @@ theorem exists_eq_conj_of_sylow_eight {X : Type} [Group X] [Finite X] [IsSimpleG
   have hφ : ∀ (p : (P : Subgroup X)) (z : zpowers a),
       φ (p, z) = MulAut.conj (p : X) * (z : MulAut X) := fun _ _ => rfl
   have hz : ∀ z : zpowers a, (z : MulAut X) = 1 ∨ (z : MulAut X) = a := fun z =>
-    CFSG.Walter.eq_one_or_eq_of_mem_zpowers hao z.2
+    ProperTwoGeneratedCore.involution_zpowers_elements hao z.2
   have hφinj : Function.Injective φ := by
     rw [injective_iff_map_eq_one]
     rintro ⟨p, z⟩ h

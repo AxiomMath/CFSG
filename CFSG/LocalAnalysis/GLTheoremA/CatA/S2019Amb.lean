@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S2019Quot
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -72,12 +73,6 @@ theorem le_centralizer_of_actQuot_eq_one (S : Subgroup Ω) [S.Normal] (hS : ⁅S
   rw [hS, Subgroup.commutator_comm, Subgroup.commutator_eq_bot_iff_le_centralizer] at h4
   exact h4
 
-theorem commutator_self_eq_of_isQuasisimple {S : Subgroup Ω} (hSq : CFSG.Open.IsQuasisimple ↥S) :
-    ⁅S, S⁆ = S := by
-  have h := congrArg (Subgroup.map S.subtype) hSq.1
-  rw [commutator_def, Subgroup.map_commutator] at h
-  simpa only [Subgroup.map_top, Subgroup.range_subtype] using h
-
 end Act
 
 section Main
@@ -90,7 +85,7 @@ theorem exists_elemAbelian_aut_rank_ge_three {p : ℕ} (_hp : p.Prime) {S B D : 
     (hrel : (B ⊓ centModSubgroup p S).relIndex D = p) (hD : p ^ 2 * Nat.card D ≤ Nat.card B) :
     ∃ A : Subgroup (MulAut (↥S ⧸ Subgroup.center ↥S)), IsElemAbelian p A ∧ p ^ 3 ≤ Nat.card A := by
   have : Fact p.Prime := ⟨_hp⟩
-  have hSperf : ⁅S, S⁆ = S := commutator_self_eq_of_isQuasisimple hSq
+  have hSperf : ⁅S, S⁆ = S := QuasithinUnique.L246C127.MAbs.comm_eq_self hSq
   have hcore : GLAPPrimeCoreOf p S = ⊥ := glaPPrimeCoreOf_eq_bot hSp
   set φ : ↥B →* MulAut (↥S ⧸ Subgroup.center ↥S) := (actQuot S).comp B.subtype with hφ
   have hkerC : φ.ker ≤ (B ⊓ centModSubgroup p S).subgroupOf B := by
@@ -122,14 +117,14 @@ theorem exists_elemAbelian_aut_rank_ge_three {p : ℕ} (_hp : p.Prime) {S B D : 
     rw [Nat.card_congr (QuotientGroup.quotientKerEquivRange φ).toEquiv]
   have hrangeEl : IsElemAbelian p φ.range := by
     have h1 : IsElemAbelian p (⊤ : Subgroup ↥B) := by
-      have := isElemAbelian_subgroupOf hBel B
+      have := IsElemAbelian.subgroupOf hBel B
       rwa [Subgroup.subgroupOf_self] at this
     rw [MonoidHom.range_eq_map]
     exact CFSG.SectionRank.isElemAbelian_map h1 φ
   refine ⟨φ.range, hrangeEl, ?_⟩
   have hCpos : 0 < Nat.card ↥(B ⊓ centModSubgroup p S) := Nat.card_pos
   have hDcard : p * Nat.card ↥(B ⊓ centModSubgroup p S) = Nat.card D := by
-    have := relIndex_mul_card_of_le hCD
+    have := relIndex_mul_natCard hCD
     rw [hrel] at this
     exact this
   have h1 : p ^ 3 * Nat.card ↥(B ⊓ centModSubgroup p S) ≤

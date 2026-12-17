@@ -14,6 +14,8 @@ public import CFSG.RankThree.PartTwo.Sec4.RonanK432Final
 public import CFSG.RankThree.PartTwo.Sec4.T444.DiagGriess
 public import CFSG.RankThree.PartTwo.Sec17.Item17Res10ProofGTwoThree
 import CFSG.RankThree.PartTwo.Sec3.Sims321Count
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -29,7 +31,7 @@ theorem normalizer_inf_le_of_hyp201 {A M L N : Subgroup G} {c : G} (h : Hyp201 G
     (h9 : Nat.card (A ⊓ L : Subgroup G) = 9) :
     Subgroup.normalizer ((A ⊓ L : Subgroup G) : Set G) ≤ M := by
   have hA := isE27_of_mem_partTwoE h.mem_partTwoE
-  have hBE : CFSG.Assembly.IsElemAbelian 3 (A ⊓ L) := Late.isElemAbelian_of_le hA.1 inf_le_left
+  have hBE : CFSG.Assembly.IsElemAbelian 3 (A ⊓ L) := Sec5.isElemAbelian_of_le hA.1 inf_le_left
   exact (normalizer_le_gamma inf_le_left (two_le_pRank_of_elemAbelian hBE h9.ge)).trans
     h.mem_scriptM.2
 
@@ -38,7 +40,7 @@ theorem card_map_inf_of_card_nine {L B : Subgroup G} (hBL : B ≤ L) (hB9 : Nat.
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hB3 : IsPGroup 3 B := IsPGroup.of_card (n := 2) (hB9.trans (by norm_num))
   have hB3L : IsPGroup 3 (B.subgroupOf L) := hB3.comap_subtype
-  have h1 := card_eq_card_map_mul_inf_ker (QuotientGroup.mk' (CFSG.pCore 2 ↥L)) (B.subgroupOf L)
+  have h1 := LocalAnalysis.UniquenessCase.PartTwo.s15_Three_card_eq_card_map_mul_card_ker (QuotientGroup.mk' (CFSG.pCore 2 ↥L)) (B.subgroupOf L)
   rw [QuotientGroup.ker_mk', card_inf_eq_one_of_isPGroup hB3L CFSG.pCore_isPGroup, mul_one,
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hBL).toEquiv, hB9] at h1
   exact h1.symm
@@ -87,13 +89,13 @@ theorem map_autIn_le_of_normalizer_le {A M L : Subgroup G} (hAM : A ≤ M)
   rw [MulEquiv.coe_toMonoidHom, MulAut.congr_apply, MulEquiv.symm_symm, MulEquiv.trans_apply,
     MulEquiv.trans_apply, MulEquiv.apply_symm_apply]
   apply Subtype.ext
-  rw [Sec4.normalizerMonoidHom_apply_coe, quotientRestrictEquiv_apply,
+  rw [StandardType.GGRootNorm.coe_normalizerMonoidHom, quotientRestrictEquiv_apply,
     quotientRestrictEquiv_apply]
   have hval : (⟨((A ⊓ L).normalizerMonoidHom ⟨(b : G) * m, hnN⟩ w : G),
       hBL ((A ⊓ L).normalizerMonoidHom ⟨(b : G) * m, hnN⟩ w).2⟩ : ↥L) =
       b * m * ⟨w, hBL w.2⟩ * (b * m)⁻¹ := by
     apply Subtype.ext
-    rw [Sec4.normalizerMonoidHom_apply_coe]
+    rw [StandardType.GGRootNorm.coe_normalizerMonoidHom]
     simp only [Subgroup.coe_mul, Subgroup.coe_inv]
   rw [hval, map_mul, map_mul, map_mul, map_mul, map_mul, map_inv, map_mul, ho1, mul_one]
 
@@ -111,7 +113,7 @@ theorem exists_quaternion_le_autIn_of_facts {A M L : Subgroup G} (hAM : A ≤ M)
     rw [Subgroup.card_map_of_injective (f := e'.toMonoidHom) e'.injective,
       card_map_inf_of_card_nine inf_le_right h9]
   obtain ⟨q⟩ := KFacts.L34.nonempty_automizer_of_card_eq_nine
-    KFacts.L34.card_galoisField_two_two hBb'
+    card_galoisField_two_two hBb'
   let qB : Sec4.autIn ⊤ Bb ≃* QuaternionGroup 2 :=
     (KFacts.L34.automizerEquivAutIn Bb).symm.trans
       ((CFSG.RankThree.Asc83Table.automizerCongr e' Bb).trans q)

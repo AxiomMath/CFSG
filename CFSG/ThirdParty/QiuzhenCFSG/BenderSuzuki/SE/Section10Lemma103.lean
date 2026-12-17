@@ -7,6 +7,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.PermutationRegular
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.lemma_a
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition84Base
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.FinalTheorem
+import CFSG.Mathlib.Algebra.Group.Basic
 
 namespace CFSG
 end CFSG
@@ -168,7 +169,7 @@ public theorem lemma103_pointStabilizerCore_le_pairStabilizer
     have hnbaseStab : (n : X) ∈ MulAction.stabilizer X
         (QuotientGroup.mk 1 : conjugateCosetSpace M) :=
       MulAction.mem_stabilizer_iff.mpr hnbase
-    simpa [baseCoset_stabilizer] using hnbaseStab
+    simpa [MulAction.stabilizer_quotient] using hnbaseStab
   · have hnt : (n : X) •
         (QuotientGroup.mk t : conjugateCosetSpace M) = QuotientGroup.mk t :=
       congrArg Subtype.val hnbeta
@@ -291,23 +292,6 @@ public theorem Lemma101Conclusion.involution_eq_u_of_centralized
       (by simpa [D] using hkI) hcomm
   simpa [hkone, rightConjugateElem] using huk.symm
 
-private theorem lemma103_isMulCommutative_of_forall_sq_one
-    {A : Type*} [Group A] (hA : ∀ x : A, x ^ 2 = 1) :
-    IsMulCommutative A := by
-  refine IsMulCommutative.mk <| Std.Commutative.mk ?_
-  intro a b
-  have hinv : ∀ x : A, x⁻¹ = x := by
-    intro x
-    have hx : x * x = 1 := by simpa [pow_two] using hA x
-    calc
-      x⁻¹ = x⁻¹ * 1 := by simp
-      _ = x⁻¹ * (x * x) := by rw [hx]
-      _ = x := by simp
-  calc
-    a * b = (a * b)⁻¹ := (hinv (a * b)).symm
-    _ = b⁻¹ * a⁻¹ := by simp
-    _ = b * a := by rw [hinv a, hinv b]
-
 /-- A strongly embedded subgroup containing exactly one involution forces the
 ambient finite group to have 2-rank at most one. -/
 public theorem not_twoRankAtLeastTwo_of_unique_involution_in_stronglyEmbedded
@@ -354,7 +338,7 @@ public theorem not_twoRankAtLeastTwo_of_unique_involution_in_stronglyEmbedded
     refine ⟨(a : G), a.property, ?_⟩
     simpa [f, MulAut.conj_apply, rightConjugateElem] using hag
   let : IsMulCommutative E' :=
-    lemma103_isMulCommutative_of_forall_sq_one hE'sq
+    isMulCommutative_of_forall_sq_one hE'sq
   have hE'M : E' ≤ M := by
     intro x hxE
     let xE : E' := ⟨x, hxE⟩
@@ -562,26 +546,6 @@ private theorem lemma103_quotient_action_twoPretransitive
     pointStabilizerCoreQuotientAction] using
       pointStabilizerCoreQuotientAction_twoPretransitive htwoN
 
-/-- An involution remains nontrivial after quotienting by a normal subgroup
-of odd order. -/
-private theorem lemma103_quotient_involution_of_odd_kernel
-    {G : Type u} [Group G] [Finite G]
-    (N : Subgroup G) [N.Normal] (hNodd : Odd (Nat.card N))
-    {z : G} (hz : IsInvolution z) :
-    IsInvolution (QuotientGroup.mk' N z) := by
-  constructor
-  · intro hzq
-    have hzN : z ∈ N := (QuotientGroup.eq_one_iff z).mp hzq
-    let zN : N := ⟨z, hzN⟩
-    have hzNI : IsInvolution zN := IsInvolution.subtype hz hzN
-    have horder : orderOf zN = 2 :=
-      orderOf_eq_prime hzNI.sq_eq_one hzNI.ne_one
-    have hdvd : 2 ∣ Nat.card N := by
-      rw [← horder]
-      exact orderOf_dvd_natCard zN
-    exact hNodd.not_two_dvd_nat hdvd
-  · simpa using congrArg (QuotientGroup.mk' N) hz.sq_eq_one
-
 /-- The complete conclusions of source Lemma 10.3.  The package is
 Type-valued because Sections 10--11 reuse the chosen regular normal subgroup
 `Qbar`. -/
@@ -695,7 +659,7 @@ public theorem lemma_10_3
 
   let uBar : Nbar := QuotientGroup.mk' (pointStabilizerCore N Omega) uStar
   have huBar : IsInvolution uBar :=
-    lemma103_quotient_involution_of_odd_kernel
+    lemma312_quotient_involution_of_odd_kernel
       (pointStabilizerCore N Omega) hcoreOdd huStar
 
   let alpha : Omega :=
@@ -703,7 +667,7 @@ public theorem lemma_10_3
   have huBaseAmbient : d83.u •
       (QuotientGroup.mk 1 : conjugateCosetSpace M) = QuotientGroup.mk 1 := by
     apply MulAction.mem_stabilizer_iff.mp
-    simpa [baseCoset_stabilizer] using d83.u_mem_M
+    simpa [MulAction.stabilizer_quotient] using d83.u_mem_M
   have huAlpha : uBar • alpha = alpha := by
     have hrepresentative : uBar • alpha = uStar • alpha := by
       have hmk := @pointStabilizerCoreQuotientAction_mk_smul

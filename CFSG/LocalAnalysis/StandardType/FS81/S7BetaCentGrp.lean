@@ -62,7 +62,7 @@ theorem mem_sup_of_conj_of_betaData {G : Type} [Group G] {Y L : Subgroup G} {b�
     rw [h2]
     exact Y.mul_mem (Y.inv_mem hgY) (Y.inv_mem hβY)
   have hgYY : g ∈ Y :=
-    mem_of_conj_mem_of_centralizer_le hC hfus ⟨1, Y.one_mem, by simp⟩ hb
+    mem_of_conj_mem_of_centralizer_le_aux hC hfus ⟨1, Y.one_mem, by simp⟩ hb
   exact hY g hgYY hgβ
 
 end CFSG.StandardType.FrameRoute.FS81

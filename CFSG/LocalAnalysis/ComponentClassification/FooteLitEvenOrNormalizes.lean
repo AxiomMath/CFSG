@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.FooteLitLemma410Stateme
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitEndPair
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitSec4KnownInputs
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitLemma412Pair
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -47,7 +49,7 @@ theorem le_normalizer_conjugate_of_generation
     · intro B hBE hB
       refine inf_le_right.trans (le_trans ?_ (hNX B hBE (by omega)))
       intro x hx
-      exact mem_normalizer_of_forall_commute fun u hu => (mem_centralizer_iff.mp hx u hu)
+      exact sixH_mem_normalizer_of_comm fun u hu => (mem_centralizer_iff.mp hx u hu)
   set T := (⨆ (X : Subgroup G) (_ : X ≤ E) (_ : 4 ≤ Nat.card X), normalizer (X : Set G)) ⊔ O
     with hT
   have hTNg : T ≤ Ng := sup_le (iSup₂_le fun X hXE => iSup_le fun hX4 => hNX X hXE hX4) hOle
@@ -81,7 +83,7 @@ theorem le_normalizer_conjugate_of_generation
       ((QuotientGroup.quotientMulEquivOfEq hker).trans ε))
   obtain ⟨p, f, hp, hp2, hf, hpf, hpf9, hlie⟩ := htype
   have hlieS : Blueprint.LieModel ↥S .PSL 2 p f :=
-    LieType.CurtisTits.lieModel_of_mulEquiv eS.symm hlie
+    Blueprint.LieModel.of_mulEquiv eS.symm hlie
   have hqE : ∀ x : ↥N, (x : G) ∈ E → q x = 1 → x = 1 := by
     intro x hxE hx1
     have hxO : (x : G) ∈ O := (hqker x).mp hx1
@@ -157,7 +159,7 @@ theorem le_normalizer_conjugate_of_generation
     rw [← hX₀X]
     refine (le_of_eq hnorm).trans (map_mono fun n hn => ?_)
     show (n : G) ∈ T
-    apply mem_sup_left
+    apply Subgroup.mem_sup_left
     have hX₀E : X₀.map N.subtype ≤ E := by
       rintro _ ⟨x, hx, rfl⟩
       exact (mem_inf.mp hx).2
@@ -173,7 +175,7 @@ theorem le_normalizer_conjugate_of_generation
     rw [map_mul, map_inv, hqt, mul_inv_cancel]
   have h2 : m * (t : G)⁻¹ ∈ O := (hqker _).mp h1
   rw [show m = m * (t : G)⁻¹ * t by group]
-  exact mul_mem (mem_sup_right h2) htT
+  exact mul_mem (Subgroup.mem_sup_right h2) htT
 
 theorem footeEvenOrNormalizes
     (h : FooteSec4 G L) (h47 : FooteThm47Statement) (hST : GSThmB.SuzukiTausskyInput)

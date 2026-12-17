@@ -34,29 +34,13 @@ theorem latLinked_latPerm {S : Matrix (Fin N) (Fin N) ℤ} {π : Equiv.Perm (Fin
   | symm x y _ ih => exact Relation.EqvGen.symm _ _ ih
   | trans x y z _ _ ih1 ih2 => exact Relation.EqvGen.trans _ _ _ ih1 ih2
 
-theorem latLinked_mem_iff {S : Matrix (Fin N) (Fin N) ℤ} {Φ : Set (Fin N → ℤ)}
-    {a b : Fin N → ℤ} (h : latLinked S Φ a b) : a ∈ Φ ↔ b ∈ Φ := by
-  induction h with
-  | rel x y hxy => exact ⟨fun _ => hxy.2.1, fun _ => hxy.1⟩
-  | refl x => exact Iff.rfl
-  | symm x y _ ih => exact ih.symm
-  | trans x y z _ _ ih1 ih2 => exact ih1.trans ih2
-
-theorem latChar_latPerm {π : Equiv.Perm (Fin N)} {g : Fin N → ZMod p}
-    (hg : ∀ i, g (π i) = g i) (α : Fin N → ℤ) :
-    latChar p g (latPerm π α) = latChar p g α := by
-  simp only [latChar, latPerm]
-  rw [← Equiv.sum_comp π (fun i => (α (π.symm i) : ZMod p) * g i)]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  rw [Equiv.symm_apply_apply, hg j]
-
 theorem isCompOrbit_stable {S : Matrix (Fin N) (Fin N) ℤ} {π : Equiv.Perm (Fin N)}
     (hGram : ∀ α β, latGram S (latPerm π α) (latPerm π β) = latGram S α β)
     {R : Set (Fin N → ℤ)} (hR : ∀ β ∈ R, latPerm π β ∈ R) {g : Fin N → ZMod p}
     (hg : ∀ i, g (π i) = g i) {O : Set (Fin N → ℤ)}
     (h : IsCompOrbit S π (latPhi R p g) O) : O ⊆ R ∧ ∀ β ∈ O, latPerm π β ∈ O := by
   have hΦ : ∀ γ ∈ latPhi R p g, latPerm π γ ∈ latPhi R p g := fun γ hγ =>
-    ⟨hR γ hγ.1, by rw [latChar_latPerm hg]; exact hγ.2⟩
+    ⟨hR γ hγ.1, by rw [GGFinModel.G5.g5_latChar_latPerm_fixed hg]; exact hγ.2⟩
   obtain ⟨α, hα, rfl⟩ := h
   have hiter : ∀ k : ℕ, (latPerm π)^[k] α ∈ latPhi R p g := by
     intro k
@@ -67,7 +51,7 @@ theorem isCompOrbit_stable {S : Matrix (Fin N) (Fin N) ℤ} {π : Equiv.Perm (Fi
       exact hΦ _ ih
   refine ⟨?_, ?_⟩
   · rintro β ⟨k, hk⟩
-    exact ((latLinked_mem_iff hk).mp (hiter k)).1
+    exact ((latLinked_iff_mem hk).mp (hiter k)).1
   · rintro β ⟨k, hk⟩
     refine ⟨k + 1, ?_⟩
     rw [Function.iterate_succ_apply']
@@ -142,33 +126,24 @@ theorem not_dvd_det_cartan_exc {t : StatedLieTag} (ht : GGExcFive t) (f : ℕ) {
     have h' : p ∣ 1 := by exact_mod_cast h
     exact hp.one_lt.ne' (Nat.dvd_one.mp h')
   rcases ht with rfl | rfl | rfl | rfl | rfl
-  · rw [show (ggU (absTag .F4) 6 f).D.cartan.det = 1 from det_cartan_F4]
+  · rw [show (ggU (absTag .F4) 6 f).D.cartan.det = 1 from CFSG.LieType.Chevalley.det_cartan_F4]
     exact hone
-  · rw [show (ggU (absTag .E6) 6 f).D.cartan.det = 3 from det_cartan_E6]
+  · rw [show (ggU (absTag .E6) 6 f).D.cartan.det = 3 from CFSG.LieType.Chevalley.det_cartan_E6]
     intro h
     have h' : p ∣ 3 := by exact_mod_cast h
     obtain rfl := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).mp h'
     exact hW (by norm_num [ggExcWeylOrder])
-  · rw [show (ggU (absTag .E7) 6 f).D.cartan.det = 2 from det_cartan_E7]
+  · rw [show (ggU (absTag .E7) 6 f).D.cartan.det = 2 from CFSG.LieType.Chevalley.det_cartan_E7]
     intro h
     have h' : p ∣ 2 := by exact_mod_cast h
     exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h')
-  · rw [show (ggU (absTag .E8) 6 f).D.cartan.det = 1 from det_cartan_E8]
+  · rw [show (ggU (absTag .E8) 6 f).D.cartan.det = 1 from CFSG.LieType.Chevalley.det_cartan_E8]
     exact hone
-  · rw [show (ggU (absTag .twistedE6) 6 f).D.cartan.det = 3 from det_cartan_E6]
+  · rw [show (ggU (absTag .twistedE6) 6 f).D.cartan.det = 3 from CFSG.LieType.Chevalley.det_cartan_E6]
     intro h
     have h' : p ∣ 3 := by exact_mod_cast h
     obtain rfl := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).mp h'
     exact hW (by norm_num [ggExcWeylOrder])
-
-theorem four_le_card_B {G : Type} [Group G] [Finite G] {U : Type} [Group U] {p : ℕ}
-    {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} {Δ : UniversalRootDatum U}
-    {t : StatedLieTag} {n f : ℕ} {ψ : U →* G}
-    (hctx : GGSixCtxV2 p B Bs x L D J Δ t n f ψ) : p ^ 4 ≤ Nat.card B := by
-  have hB : Nat.card B = p ^ LargeEvenTwoLocalRank p G := hctx.sstar.1.2.1
-  have h4 : 4 ≤ LargeEvenTwoLocalRank p G := hctx.beta.2.2.2
-  rw [hB]
-  exact Nat.pow_le_pow_right hctx.prime.pos h4
 
 end Config
 
@@ -190,7 +165,7 @@ theorem index_of_frame (hF : GGExcKGToralFrame) (hR0 : GGExcRegimeInput) {t : St
   have hks : GGKnownSetting t n f ψ := ggKnownSetting_of_ctx hctx s1
   have hreg : GGExcRegime p f := hR0 G p B Bs x L D J t n f ψ ht hctx s1
   have hcard : p ^ 4 ≤ Nat.card Bs :=
-    (four_le_card_B hctx).trans (Subgroup.card_le_of_le hctx.bstar.1)
+    (pow_four_le_card_of_ctx hctx).trans (Subgroup.card_le_of_le hctx.bstar.1)
   have hBsN : Bs ≤ Subgroup.normalizer (ψ.range : Set G) := by
     rw [hctx.range_eq]; exact hctx.bstar_le_normalizer
   have hinn : ∀ b ∈ (Bs : Subgroup G), GGPsiInnerDiag (ggU t n f).D ψ b :=

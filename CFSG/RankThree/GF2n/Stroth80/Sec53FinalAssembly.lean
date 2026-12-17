@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Stroth80.Sec53aUncond
 public import CFSG.RankThree.GF2n.Stroth80.Sec53bcUncond
 public import CFSG.RankThree.GF2n.Stroth80.Sec53dIndecVoneProof
+import CFSG.Shared.RankThree.GF2n.Stroth80.Sec53cFixPair
 
 public section
 

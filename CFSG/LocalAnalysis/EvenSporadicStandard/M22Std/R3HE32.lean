@@ -12,7 +12,7 @@ open CFSG.EvenSporadicStandard.M22Std.TabCheck CFSG.EvenSporadicStandard.M22Std.
   CFSG.EvenSporadicStandard.M22Std.OutCheck
 
 
-theorem checkProp : CheckProp := of_decide_eq_true Certificates.certificate25930
+theorem checkProp : CheckProp := of_decide_eq_true CertificateChecks.Batch25930.check_0
 
 theorem stepOK : ∀ k < 5, StepOK s0Tabs k := checkProp.1
 

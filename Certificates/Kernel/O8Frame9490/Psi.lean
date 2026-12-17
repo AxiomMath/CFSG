@@ -11,7 +11,6 @@ namespace CertificateChecks.KernelO8F
 open CFSG.KC.Enum CFSG.KC.O8 CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CertificateChecks.KernelO8
 open CFSG.KC.O8F CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Omega8Frame
 open CFSG.EvenSmallLie.OmegaEightMinus CFSG.Monster.B.Co2.Native CFSG.Certificates.Native
-open CFSG.KC.Misc.PairCount (unpack_get)
 
 theorem testBit_fold (s : Fin 5 → Fin 5) (u j : Nat) : ∀ (l : List (Fin 5)) (a : Nat),
     (l.map s).Nodup →
@@ -102,11 +101,11 @@ theorem psi_facts (σ : Equiv.Perm (Fin 5)) :
       ∀ i < 136, rtK (tup σ) i = true := by
   have h := psi_ok σ
   unfold psiOK at h
-  rw [strictB_eq] at h
-  obtain ⟨h1, h2⟩ := band h
-  obtain ⟨h2, h3⟩ := band h2
-  obtain ⟨h3, h4⟩ := band h3
-  obtain ⟨h4, h5⟩ := band h4
+  rw [CFSG.KS.PF.strictB_eqP] at h
+  obtain ⟨h1, h2⟩ := SporSch.Pf.band_t h
+  obtain ⟨h2, h3⟩ := SporSch.Pf.band_t h2
+  obtain ⟨h3, h4⟩ := SporSch.Pf.band_t h3
+  obtain ⟨h4, h5⟩ := SporSch.Pf.band_t h4
   exact ⟨h1, h2, h3, h4, allN_spec h5⟩
 
 theorem psiArr_eq (σ : Equiv.Perm (Fin 5)) : psiArr σ = unpack 136 8 (psiK (tup σ)) :=
@@ -117,12 +116,12 @@ theorem rt_facts (σ : Equiv.Perm (Fin 5)) {i : Nat} (hi : i < 136) :
       psiCoord (psiCode σ nsArr[i]!) = permBits σ (psiCoord nsArr[i]!) := by
   have h := (psi_facts σ).2.2.2.2 i hi
   have hl : psiCodeT (tup σ) (pg 8 255 NSM i) < 256 := by
-    have := (CFSG.KC.O8.PA.ctAllN_iff).1 (psi_facts σ).1 i hi
+    have := (CFSG.KC.FixBoundK.Pair.fbkP_allN).1 (psi_facts σ).1 i hi
     rwa [Nat.blt_eq, fget_pg8] at this
   unfold rtK at h
-  rw [strictB_eq] at h
-  obtain ⟨h1, h2⟩ := band h
-  obtain ⟨h2, h3⟩ := band h2
+  rw [CFSG.KS.PF.strictB_eqP] at h
+  obtain ⟨h1, h2⟩ := SporSch.Pf.band_t h
+  obtain ⟨h2, h3⟩ := SporSch.Pf.band_t h2
   simp only [fget_pg8] at h1 h2 h3
   rw [← ns_bindM i hi] at h1 h2 h3 hl
   rw [← ni_bindM _ hl] at h1 h2
@@ -157,7 +156,7 @@ theorem psi_k : CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Omega8Frame.psi
   simp only [Bool.and_eq_true, decide_eq_true_eq, Bool.not_eq_true']
   refine ⟨⟨⟨⟨fun σ τ => ?_, fun σ => ?_⟩, fun σ => ?_⟩, fun σ hσ => ?_⟩, ?_⟩
   · rw [psiArr_mul]
-    exact eqA_refl136 _
+    exact KernelO8M434.eqA_refl136 _
   · rw [psiArr_eq]
     exact isInvA_ofM (okK_iff (psi_facts σ).2.1).2.1
   · have hp := (okK_iff (psi_facts σ).2.1).1
@@ -172,7 +171,7 @@ theorem psi_k : CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Omega8Frame.psi
     exact siftOm_sound (psi_facts σ).2.1 h
   · have e : tup (Equiv.swap 0 1 * Equiv.swap 1 2) = [1, 2, 0, 3, 4] := by decide
     have hp := (okK_iff (psi_facts (Equiv.swap 0 1 * Equiv.swap 1 2)).2.1).1
-    rw [psiArr_eq, idA_eq, eqA_pcM hp cn_id, e]
+    rw [psiArr_eq, CertificateChecks.KernelO8.idA_eqM, eqA_pcM hp cn_id, e]
     have := kSwap
     simpa using this
 

@@ -7,6 +7,8 @@ public import CFSG.ClassicalInvolution.Q3.Q3TLTDatum
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Shared.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -20,16 +22,6 @@ theorem quat_sq_center (n : ℕ) :
   rw [QuaternionGroup.a_mul_a, ← QuaternionGroup.a_zero, ← two_mul]
   congr 1
   exact_mod_cast ZMod.natCast_self (2 * n)
-
-theorem quat_center_ne {n : ℕ} [NeZero n] :
-    (QuaternionGroup.a n : QuaternionGroup n) ≠ 1 := by
-  rw [← QuaternionGroup.a_zero]
-  intro h
-  have h1 : ((n : ℕ) : ZMod (2 * n)) = 0 := QuaternionGroup.a.inj h
-  rw [ZMod.natCast_eq_zero_iff] at h1
-  have hn : 0 < n := Nat.pos_of_ne_zero (NeZero.ne n)
-  have := Nat.le_of_dvd hn h1
-  omega
 
 theorem quat_pair {n m : ℕ} (hnm : n = 2 * m) :
     (QuaternionGroup.a m : QuaternionGroup n) * QuaternionGroup.a m = QuaternionGroup.a n ∧
@@ -80,7 +72,7 @@ theorem quat_center_eq (hd : TightDatum R S t) {n : ℕ} [NeZero n]
   have hu1 : u ≠ 1 := by
     rw [hu]
     intro h
-    exact quat_center_ne (by simpa using congrArg e h)
+    exact LinkDisc.B2b.quat_a_n_ne_one (by simpa using congrArg e h)
   have hord : orderOf (((u : ↥R) : Y)) = 2 := by
     refine orderOf_eq_prime ?_ ?_
     · rw [pow_two]

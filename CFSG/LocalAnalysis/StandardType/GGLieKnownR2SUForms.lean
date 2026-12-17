@@ -9,6 +9,8 @@ public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2ItemThree
 public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2CoverNC
 public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2ShortSU
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindCTUnitaryMain
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -22,29 +24,6 @@ private theorem l10sbsu_ggRootSub_id {U : Type} [Group U] (Δ : UniversalRootDat
     ggRootSub Δ (MonoidHom.id U) γ u =
       (Δ.rootGroup γ).map (MulAut.conj u).toMonoidHom := by
   rw [ggRootSub, Subgroup.map_id]
-
-private theorem l10sbsu_false_of_mem_roots_trivialUniversal (L : LieUniversal)
-    (hL : L = trivialUniversal) {β : Fin L.D.rank → ℤ} (hβ : β ∈ L.D.roots) : False := by
-  subst hL
-  rcases hβ with ⟨w, i, -⟩ | ⟨w, i, -, -⟩ <;> exact i.elim0
-
-private theorem l10sbsu_pow_two_eq_two {f : ℕ} (h : 2 ^ f = 2) : f = 1 :=
-  Nat.pow_right_injective (le_refl 2) (h.trans (pow_one 2).symm)
-
-private theorem l10sbsu_pair_ne_of_not {f n : ℕ} (hnf : ¬ (n = 3 ∧ f = 1)) :
-    (n, 2 ^ f) ≠ (3, 2) := by
-  rintro h
-  exact hnf ⟨congrArg Prod.fst h, l10sbsu_pow_two_eq_two (congrArg Prod.snd h)⟩
-
-private theorem l10sbsu_one_le_of_card_eq_sq {F : Type} [Field F] [Finite F] {f : ℕ}
-    (hF : Nat.card F = (2 ^ f) ^ 2) : 1 ≤ f := by
-  by_contra h
-  have hf0 : f = 0 := by omega
-  have h1 : Nat.card F = 1 := by simpa [hf0] using hF
-  have : Fintype F := Fintype.ofFinite F
-  have h2 : 1 < Fintype.card F := Fintype.one_lt_card
-  rw [Nat.card_eq_fintype_card] at h1
-  omega
 
 private theorem l10sbsu_inner_range_of_eq {F : Type} [Field F] [Finite F] [CharP F 2]
     {f n : ℕ} (hF : Nat.card F = (2 ^ f) ^ 2) (hn : 3 ≤ n) (hnf : ¬ (n = 3 ∧ f = 1))
@@ -88,13 +67,13 @@ private theorem l10sbsu_noCentralAt_of_eq {F : Type} [Field F] [Finite F] [CharP
   subst hL
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Nonempty (Fin n) := ⟨⟨0, by omega⟩⟩
-  have hf1 : 1 ≤ f := l10sbsu_one_le_of_card_eq_sq hF
+  have hf1 : 1 ≤ f := ClassicalPosition.fePSU_f_pos hF
   have hodd : Odd (Nat.card φ.ker) := by
     have h1 : Nat.card φ.ker ∣ Nat.card (Subgroup.center
         ↥(Unitary.SU (unitaryInvolution F 2 f) n)) := Subgroup.card_dvd_of_le hker
     exact Odd.of_dvd_nat
       (CFSG.SeitzReduction.SymplecticPilot.odd_card_center_SU hF hf1 hn
-        (l10sbsu_pair_ne_of_not hnf)) h1
+        (l10sU3_pair_ne_of_not hnf)) h1
   have hR : IsPGroup 2 (ggRootSub (Unitary.rootDatum hF n) (MonoidHom.id _) β u) := by
     rw [l10sbsu_ggRootSub_id]
     exact (CFSG.LieType.Steinberg.isPGroup_rootGroup
@@ -125,7 +104,7 @@ private theorem l10sbsu_inner_range
     by_contra h
     have e : ggU .PSU n f = trivialUniversal := by
       simp only [ggU, lieUniversal, h, ↓reduceDIte]
-    exact l10sbsu_false_of_mem_roots_trivialUniversal _ e hβ
+    exact Short.false_of_mem_roots_trivialUniversal _ e hβ
   have e : ggU .PSU n f = ⟨Unitary.SU (unitaryInvolution (GaloisField 2 (2 * f)) 2 f) n,
       Unitary.rootDatum (card_galoisField_two_mul 2 f hf1) n⟩ := by
     simp only [ggU, lieUniversal, hf1, ↓reduceDIte]
@@ -176,7 +155,7 @@ theorem ggRootNoCentralAt_ggU_psu
     by_contra h
     have e0 : ggU .PSU n f = trivialUniversal := by
       simp only [ggU, lieUniversal, h, ↓reduceDIte]
-    exact l10sbsu_false_of_mem_roots_trivialUniversal _ e0 hβ
+    exact Short.false_of_mem_roots_trivialUniversal _ e0 hβ
   have e : ggU .PSU n f = ⟨Unitary.SU (unitaryInvolution (GaloisField 2 (2 * f)) 2 f) n,
       Unitary.rootDatum (card_galoisField_two_mul 2 f hf1) n⟩ := by
     simp only [ggU, lieUniversal, hf1, ↓reduceDIte]

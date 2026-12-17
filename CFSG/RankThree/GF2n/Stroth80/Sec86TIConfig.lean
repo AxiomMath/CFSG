@@ -72,20 +72,20 @@ theorem sec8_tiConfig (h34 : Stroth34Statement) (h51 : Stroth51Statement)
   · intro g x hx hx1 hgx
     obtain ⟨g', rfl⟩ := QuotientGroup.mk'_surjective (Q.subgroupOf M) g
     obtain ⟨x', rfl⟩ := QuotientGroup.mk'_surjective (Q.subgroupOf M) x
-    have hx'Z : (x' : G) ∈ Z0 := (mk_mem_bar_iff_sec4 hQZ0 x').mp hx
+    have hx'Z : (x' : G) ∈ Z0 := (mk_mem_bar_iff hQZ0 x').mp hx
     have hx'Q : (x' : G) ∉ Q := fun h => hx1 ((QuotientGroup.eq_one_iff x').mpr h)
-    rw [← map_inv, ← map_mul, ← map_mul, mk_mem_bar_iff_sec4 hQZ0] at hgx
+    rw [← map_inv, ← map_mul, ← map_mul, mk_mem_bar_iff hQZ0] at hgx
     exact mk_mem_normalizer_bar_of_normalizer hQZ0 g' (hTI g' g'.2 x' hx'Z hx'Q hgx)
   · rw [← hKbar]
     exact bar_mono' hNK
   · intro k hk
     rw [← hKbar] at hk
     obtain ⟨k', rfl⟩ := QuotientGroup.mk'_surjective (Q.subgroupOf M) k
-    have hk' : (k' : G) ∈ NormH0 M Z Z0 := (mk_mem_bar_iff_sec4 hQN k').mp hk
+    have hk' : (k' : G) ∈ NormH0 M Z Z0 := (mk_mem_bar_iff hQN k').mp hk
     obtain ⟨hR, hV⟩ := sec8_normalizes_of_zt hZt h51 hA hc hs hZ0 hk'
     have hcn : conjSubgroup (k' : G) (hc.CN t) = hc.CN t := conjSubgroup_CN_eq hc k'.2 hR hV
     have hQCN : Q ≤ hc.CN t := hc.Q_le_CN' ht
-    exact mk_mem_normalizer_bar_of_normalizer hQCN k' (conjSubgroup_eq_self_iff.mp hcn)
+    exact mk_mem_normalizer_bar_of_normalizer hQCN k' (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hcn)
   · intro P hP hPn hP2
     rw [← hKbar] at hP hPn
     have hPnorm : (P.subgroupOf (bar M Q (NormH0 M Z Z0))).Normal :=
@@ -121,12 +121,12 @@ theorem sec8_tiConfig (h34 : Stroth34Statement) (h51 : Stroth51Statement)
       have : QuotientGroup.mk' (Q.subgroupOf M) ⟨x, hZ0M hx⟩ ∈ A' := hVA
         (Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.mpr hx))
       rw [← hbarA] at this
-      exact (mk_mem_bar_iff_sec4 hQA _).mp this
+      exact (mk_mem_bar_iff hQA _).mp this
     have hAKe : A ≤ NormH0 M Z Z0 := by
       intro x hx
       have : QuotientGroup.mk' (Q.subgroupOf M) ⟨x, hAM hx⟩ ∈ bar M Q (NormH0 M Z Z0) :=
         hAK (hbarA ▸ Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.mpr hx))
-      exact (mk_mem_bar_iff_sec4 hQN _).mp this
+      exact (mk_mem_bar_iff hQN _).mp this
     have hAkn : ∀ k ∈ NormH0 M Z Z0, conjSubgroup k A = A := by
       intro k hk
       have hkM : k ∈ M := hk.1.1
@@ -134,8 +134,8 @@ theorem sec8_tiConfig (h34 : Stroth34Statement) (h51 : Stroth51Statement)
         Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.mpr hk)
       have hn := hAn _ hmk
       rw [← hbarA] at hn
-      exact conjSubgroup_eq_self_iff.mpr
-        (mem_normalizer_of_mk_mem_normalizer_bar hQA hAM ⟨k, hkM⟩ hn)
+      exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr
+        (mem_normalizer_of_mk_mem_normalizer hQA hAM ⟨k, hkM⟩ hn)
     have hAab' : ∀ x ∈ A, ∀ y ∈ A, ⁅x, y⁆ ∈ Q := by
       intro x hx y hy
       have hx' : QuotientGroup.mk' (Q.subgroupOf M) ⟨x, hAM hx⟩ ∈ A' :=

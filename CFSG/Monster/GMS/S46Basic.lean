@@ -3,6 +3,7 @@ module
 public import CFSG.Monster.GMS.S36LinesBasic
 public import CFSG.Monster.GMS.Facts.Section36
 public import CFSG.Monster.GMS.S36LinesA12
+import CFSG.Shared.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -23,14 +24,14 @@ variable {G : Type*} [Group G] {a z₀ : G}
 theorem cls_mul_self (ha : orderOf a = 2) (hz : orderOf z₀ = 2) {p : Bool} {w : G}
     (h : cls a z₀ p w) : w * w = 1 := by
   cases p
-  · exact sq_eq_one_of_isConj ha h
-  · exact sq_eq_one_of_isConj hz h
+  · exact S365.sq_of_isConj_a ha h
+  · exact S365.sq_of_isConj_a hz h
 
 theorem cls_ne_one (ha : orderOf a = 2) (hz : orderOf z₀ = 2) {p : Bool} {w : G}
     (h : cls a z₀ p w) : w ≠ 1 := by
   cases p
-  · exact ne_one_of_isConj ha h
-  · exact ne_one_of_isConj hz h
+  · exact S365.ne_one_of_isConj_a ha h
+  · exact S365.ne_one_of_isConj_a hz h
 
 theorem cls_conj {p : Bool} {w : G} (g : G) (h : cls a z₀ p w) : cls a z₀ p (g * w * g⁻¹) := by
   cases p
@@ -98,8 +99,8 @@ theorem isLineTriple (h : Cfg a z₀ b t t' p₀ p₁ p₂ p₃) : IsLineTriple 
 
 theorem comm (ha : orderOf a = 2) (hz : orderOf z₀ = 2) (h : Cfg a z₀ b t t' p₀ p₁ p₂ p₃) :
     b * t = t * b ∧ b * t' = t' * b ∧ t * t' = t' * t := by
-  have hbb : b * b = 1 := sq_eq_one_of_isConj ha h.isConj_b
-  have htt : t * t = 1 := sq_eq_one_of_isConj ha h.mem_t.1
+  have hbb : b * b = 1 := S365.sq_of_isConj_a ha h.isConj_b
+  have htt : t * t = 1 := S365.sq_of_isConj_a ha h.mem_t.1
   have ht't' : t' * t' = 1 := cls_mul_self ha hz h.cls₀
   exact ⟨mul_comm_of_isConj_mul ha h.isConj_b h.mem_t.1 h.mem_t.2,
     mul_comm_of_mul_self_eq_one hbb ht't' (cls_mul_self ha hz h.cls₁),
@@ -108,8 +109,8 @@ theorem comm (ha : orderOf a = 2) (hz : orderOf z₀ = 2) (h : Cfg a z₀ b t t'
 theorem eightExt (ha : orderOf a = 2) (hz : orderOf z₀ = 2) (h : Cfg a z₀ b t t' p₀ p₁ p₂ p₃) :
     IsEightExt b t t' := by
   obtain ⟨hbt, hbt', htt'⟩ := h.comm ha hz
-  have hbb : b * b = 1 := sq_eq_one_of_isConj ha h.isConj_b
-  have htt : t * t = 1 := sq_eq_one_of_isConj ha h.mem_t.1
+  have hbb : b * b = 1 := S365.sq_of_isConj_a ha h.isConj_b
+  have htt : t * t = 1 := S365.sq_of_isConj_a ha h.mem_t.1
   refine ⟨cls_mul_self ha hz h.cls₀, hbt'.symm, htt'.symm, cls_ne_one ha hz h.cls₀, ?_, ?_, ?_⟩
   · intro e
     refine cls_ne_one ha hz h.cls₁ ?_
@@ -147,23 +148,14 @@ theorem conj (g : G) (h : Cfg a z₀ b t t' p₀ p₁ p₂ p₃) :
 
 end Cfg
 
-open Classical in
-theorem twoBCount_eq_ite (z₀ x y t : G) :
-    twoBCount z₀ x y t = (if IsConj z₀ t then 1 else 0) + (if IsConj z₀ (t * x) then 1 else 0) +
-      (if IsConj z₀ (t * y) then 1 else 0) + (if IsConj z₀ (t * x * y) then 1 else 0) := by
-  unfold twoBCount
-  by_cases h0 : IsConj z₀ t <;> by_cases h1 : IsConj z₀ (t * x) <;>
-    by_cases h2 : IsConj z₀ (t * y) <;> by_cases h3 : IsConj z₀ (t * x * y) <;>
-    simp [h0, h1, h2, h3, -isConj_iff]
-
 theorem Cfg.twoBCount_eq (hnc : ¬ IsConj a z₀) (ha : orderOf a = 2) (hz : orderOf z₀ = 2)
     (h : Cfg a z₀ b t t' p₀ p₁ p₂ p₃) :
     twoBCount z₀ b t t' = p₀.toNat + p₁.toNat + p₂.toNat + p₃.toNat := by
   obtain ⟨hbt, hbt', htt'⟩ := h.comm ha hz
-  have hbb : b * b = 1 := sq_eq_one_of_isConj ha h.isConj_b
-  have htt : t * t = 1 := sq_eq_one_of_isConj ha h.mem_t.1
+  have hbb : b * b = 1 := S365.sq_of_isConj_a ha h.isConj_b
+  have htt : t * t = 1 := S365.sq_of_isConj_a ha h.mem_t.1
   obtain ⟨e1, e2, e3, -, -⟩ := coset_ids hbb hbt hbt' htt'
-  rw [twoBCount_eq_ite, e3, e1, e2, ite_cls hnc h.cls₀, ite_cls hnc h.cls₁, ite_cls hnc h.cls₂,
+  rw [S365.twoBCount_eq_ite, e3, e1, e2, ite_cls hnc h.cls₀, ite_cls hnc h.cls₁, ite_cls hnc h.cls₂,
     ite_cls hnc h.cls₃]
 
 theorem eq_of_cfg (ha : orderOf a = 2) (hz : orderOf z₀ = 2) (hnc : ¬ IsConj a z₀)
@@ -171,8 +163,8 @@ theorem eq_of_cfg (ha : orderOf a = 2) (hz : orderOf z₀ = 2) (hnc : ¬ IsConj 
     (h : Cfg a z₀ b t t' p₀ p₁ p₂ p₃) (h' : Cfg a z₀ b t s p₀ p₁ p₂ p₃)
     (hs : s ∈ ({t', t' * b, t' * t, t' * b * t} : Set G)) : s = t' := by
   obtain ⟨hbt, hbt', htt'⟩ := h.comm ha hz
-  have hbb : b * b = 1 := sq_eq_one_of_isConj ha h.isConj_b
-  have htt : t * t = 1 := sq_eq_one_of_isConj ha h.mem_t.1
+  have hbb : b * b = 1 := S365.sq_of_isConj_a ha h.isConj_b
+  have htt : t * t = 1 := S365.sq_of_isConj_a ha h.mem_t.1
   obtain ⟨e1, e2, e3, e4, e5⟩ := coset_ids hbb hbt hbt' htt'
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hs
   rcases hs with rfl | rfl | rfl | rfl

@@ -7,6 +7,7 @@ public import Certificates.Certificate753504
 public import CFSG.Certificates.CosetTableOrders
 public import CFSG.Certificates.NativeSchreierCard
 public import CFSG.ClassicalInvolution.Phan.Phan3PermModel
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -60,7 +61,7 @@ theorem sl3Gen7_closure : Subgroup.closure (Set.range (sl3Gen (ZMod 7))) = ⊤ :
   exact H.pow_mem (hall i j hij) _
 
 theorem card_SL3_zmod_seven : Nat.card SL(3, ZMod 7) = 5630688 := by
-  rw [CFSG.ClassicalInvolution.RouteD.Gaps.card_SL_three, Nat.card_zmod]
+  rw [card_SL_three, Nat.card_zmod]
   norm_num
 
 

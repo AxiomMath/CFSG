@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13SwapSec
 public import CFSG.RankThree.PartOne.S11d.OutAbstract
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -169,11 +170,6 @@ theorem swap_odd_pair_commSub (hW : ∀ w : W, w ^ 2 = 1) {K K' : Subgroup (MulA
       (fun hu => hK'M k hk u hu)
   exact ((sup_le hKM' hK'M' hg) m).mpr hm
 
-private theorem w16f_eq_zero_of_mul_eq_self {F : Type} [Field F] {c x : F} (hc : c ≠ 1)
-    (h : c * x = x) : x = 0 := by
-  have h1 : (c - 1) * x = 0 := by rw [sub_mul, one_mul, sub_eq_zero]; exact h
-  exact (mul_eq_zero.mp h1).resolve_left (sub_ne_zero_of_ne hc)
-
 private theorem w16f_diag2_mul_eq_self {F : Type} [Field F] {c : F} (hc : c ≠ 0) (hc1 : c ≠ 1)
     (X : Matrix (Fin 2) (Fin 2) F)
     (hX : (Matrix.SpecialLinearGroup.diag2 c hc : Matrix (Fin 2) (Fin 2) F) * X = X) :
@@ -185,8 +181,8 @@ private theorem w16f_diag2_mul_eq_self {F : Type} [Field F] {c : F} (hc : c ≠ 
   have h := congrFun (congrFun hX i) j
   rw [Matrix.diagonal_mul] at h
   fin_cases i
-  · exact w16f_eq_zero_of_mul_eq_self hc1 h
-  · exact w16f_eq_zero_of_mul_eq_self hc1' h
+  · exact EvenBN.Sp4.ProductModel.eq_zero_of_mul_eq_self_of_ne_one hc1 h
+  · exact EvenBN.Sp4.ProductModel.eq_zero_of_mul_eq_self_of_ne_one hc1' h
 
 private theorem w16f_diag2_pow_eq_one {F : Type} [Field F] {c : F} (hc : c ≠ 0) {n : ℕ}
     (h : c ^ n = 1) : (Matrix.SpecialLinearGroup.diag2 c hc) ^ n = 1 := by

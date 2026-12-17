@@ -137,34 +137,34 @@ theorem exists_sp_model_notTwoThree {d : TauCeti.ValidLieTypeIndex} (hd : IsSymp
   rcases hd with ⟨q, rfl⟩ | ⟨r, q, rfl, hr3, hq2⟩ | ⟨r, q, rfl⟩
   · have hq : p ≠ q.p := by simpa using hpd
     have hK := CFSG.RankThree.PartOne.CTP.card_fixedField_B 2 q hv
-    refine ⟨2, _, inferInstance, CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _,
+    refine ⟨2, _, inferInstance, TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _,
       ⟨CFSG.QuasithinUnique.SQTK.typeB2GroupEquivStatedProj q hv⟩, ?_, by norm_num,
       not_two_three_of_card h32 (Or.inl rfl) hK⟩
-    have := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField
+    have := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField
       ⟨TauCeti.LieTypeIndex.B 2 q, hv⟩
-    refine CFSG.RankThree.PartOne.CTP.natCast_ne_zero_of_not_dvd_card hp ?_
+    refine ExcHigh.natCast_ne_zero_of_not_dvd_card hp ?_
     rw [hK]
     exact fun h => hq ((Nat.prime_dvd_prime_iff_eq hp q.prime_p).1 (hp.dvd_of_dvd_pow h))
   · have hq : p ≠ q.p := by simpa using hpd
     have hK := CFSG.RankThree.PartOne.CTP.card_fixedField_B r q hv
-    refine ⟨r, _, inferInstance, CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _,
+    refine ⟨r, _, inferInstance, TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _,
       ⟨CFSG.RankThree.PartTwo.Census.Carrier.SpinB.typeBGroupEquivStatedProj r q hv hq2 hr3⟩,
       ?_, by omega, not_two_three_of_card h32 (Or.inl rfl) hK⟩
-    have := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField
+    have := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField
       ⟨TauCeti.LieTypeIndex.B r q, hv⟩
-    refine CFSG.RankThree.PartOne.CTP.natCast_ne_zero_of_not_dvd_card hp ?_
+    refine ExcHigh.natCast_ne_zero_of_not_dvd_card hp ?_
     rw [hK]
     exact fun h => hq ((Nat.prime_dvd_prime_iff_eq hp q.prime_p).1 (hp.dvd_of_dvd_pow h))
   · have hq : p ≠ q.p := by simpa using hpd
     have hr3 : 3 ≤ r := ((TauCeti.LieTypeIndex.inStandardRange_iff _).1
       ((TauCeti.LieTypeIndex.valid_iff _).1 hv).1).1
     have hK := card_fixedField_C r q hv
-    refine ⟨r, _, inferInstance, CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _,
+    refine ⟨r, _, inferInstance, TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _,
       ⟨CFSG.QuasithinUnique.SQTK.typeCGroupEquivStatedProj r q hv⟩, ?_, by omega,
       not_two_three_of_card h32 (Or.inr rfl) hK⟩
-    have := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField
+    have := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField
       ⟨TauCeti.LieTypeIndex.C r q, hv⟩
-    refine CFSG.RankThree.PartOne.CTP.natCast_ne_zero_of_not_dvd_card hp ?_
+    refine ExcHigh.natCast_ne_zero_of_not_dvd_card hp ?_
     rw [hK]
     exact fun h => hq ((Nat.prime_dvd_prime_iff_eq hp q.prime_p).1 (hp.dvd_of_dvd_pow h))
 

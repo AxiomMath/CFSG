@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGKGASp
 public import CFSG.LocalAnalysis.StandardType.GGTwAutHolds
 public import CFSG.LocalAnalysis.StandardType.GGTypeANbrTableBCard
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyU
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -19,7 +20,7 @@ theorem ggPumpLineAutNotDvd_C3
   have hpq : 3 ∣ (2 ^ f) ^ 2 - 1 := by
     have hfac : (2 ^ f) ^ 2 - 1 = (2 ^ f + 1) * (2 ^ f - 1) := by
       simpa using Nat.sq_sub_sq (2 ^ f) 1
-    rcases three_dvd_two_pow_pred_or_succ f with h | h
+    rcases ltqS1_three_dvd f with h | h
     · rw [hfac]
       exact dvd_mul_of_dvd_right h (2 ^ f + 1)
     · rw [hfac]
@@ -59,7 +60,7 @@ theorem ggPumpLineAutNotDvd_twD4
     {f : ℕ} (hf : 1 ≤ f) (labJ : LargeEvenLabel) :
     LargeEvenLabelAll ⟨.twD, 4, f⟩ fun R _ I _ =>
       GGTorusAutNotDvdSCJ 3 labJ R I 3 9 := by
-  rcases three_dvd_two_pow_pred_or_succ f with h3 | h3
+  rcases ltqS1_three_dvd f with h3 | h3
   · exact LargeEvenLabelAll.mono (fun _ _ _ _ h => h.notDvdSCJ (by norm_num))
       (ggTwOm_label (r := 3) (f := f) hf (by norm_num) (Or.inl h3))
   · exact LargeEvenLabelAll.mono (fun _ _ _ _ h => h.notDvdSCJ (by norm_num))

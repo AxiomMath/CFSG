@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.NineThreeSetup
 public import CFSG.LocalAnalysis.WeakClosure81.NineThreeFour
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Open.LocalVocabulary_4
 
 public section
 
@@ -11,25 +13,6 @@ open CFSG.Quasithin CFSG.Open CFSG.CGT.Timmesfeld75 Subgroup
 open scoped Pointwise commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {V T A K S X : Subgroup G} {p : ℕ} {g x : G}
-
-omit [Finite G] in
-private theorem nineThree_sq_mul {y₁ y₂ : G} (hc : y₁ * y₂ = y₂ * y₁) (h1 : y₁ ^ 2 = 1)
-    (h2 : y₂ ^ 2 = 1) : (y₁ * y₂) ^ 2 = 1 := by
-  calc (y₁ * y₂) ^ 2 = y₁ ^ 2 * y₂ ^ 2 := Commute.mul_pow hc 2
-    _ = 1 := by rw [h1, h2, one_mul]
-
-omit [Finite G] in
-private theorem nineThree_conjSubgroup_iSup {ι : Sort*} (B : ι → Subgroup G) (g : G) :
-    conjSubgroup (⨆ i, B i) g = ⨆ i, conjSubgroup (B i) g := by
-  simp only [CFSG.Quasithin.conjSubgroup]
-  exact Subgroup.map_iSup _ _
-
-omit [Finite G] in
-private theorem nineThree_conjSubgroup_eq_self {N : Subgroup G} {y : G}
-    (hy : y ∈ normalizer (N : Set G)) : conjSubgroup N y = N := by
-  ext z
-  rw [mem_conjSubgroup_iff]
-  exact (Subgroup.mem_normalizer_iff.mp hy z).symm
 
 namespace Nine3Core
 
@@ -41,7 +24,7 @@ theorem pCoreOf_le_S (h : Nine3Core V T A K S X p) : pCoreOf 2 K ≤ S :=
 
 theorem V_le_pCoreOf (h : Nine3Core V T A K S X p) : V ≤ pCoreOf 2 K :=
   CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 (h.V_le_S.trans h.S_le_K)
-    h.hyp.base.le (B2F.isPGroup_of_isElemAbelian h.hyp7.1)
+    h.hyp.base.le (G92.isPGroup_two_of_elem h.hyp7.1)
 
 theorem commutator_V (h : Nine3Core V T A K S X p) {U : Subgroup G}
     (hU : U ∈ omegaIn V K (nineE V K)) : ⁅U, V⁆ = ⊥ :=
@@ -145,7 +128,7 @@ theorem nineW_isElemAbelian (h : Nine3Core V T A K S X p) : IsElemAbelian 2 (nin
         have hle : B ≤ nineW V S := le_iSup₂_of_le B hB le_rfl
         refine ⟨hle hz, ?_⟩
         obtain ⟨g, rfl⟩ : IsGConj V B := hB.1
-        exact (isElemAbelian_conjSubgroup' h.hyp7.1 g).2 z hz
+        exact (Quasithin.conjSubgroup_isElemAbelian h.hyp7.1 g).2 z hz
       · rintro y₁ y₂ ⟨h1, h1'⟩ ⟨h2, h2'⟩
         exact ⟨(nineW V S).mul_mem h1 h2, nineThree_sq_mul (hmul y₁ h1 y₂ h2) h1' h2'⟩
     · rintro y₁ y₂ ⟨h1, h1'⟩ ⟨h2, h2'⟩
@@ -162,25 +145,20 @@ theorem nineZ_eq_iSup (h : Nine3Core V T A K S X p) :
     exact le_iSup₂_of_le (conjSubgroup A r) ((h.mem_nineOmegaIn_iff).mpr ⟨r, hr, rfl⟩) le_rfl
 
 omit [Finite G] in
-theorem conjSubgroup_pCoreOf (K : Subgroup G) {y : G} (hy : y ∈ K) :
-    conjSubgroup (pCoreOf 2 K) y = pCoreOf 2 K :=
-  nineThree_conjSubgroup_eq_self (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 K hy)
-
-omit [Finite G] in
 theorem mem_pCoreOf_conj_iff (K : Subgroup G) {y : G} (hy : y ∈ K) {r : G} :
     r ∈ pCoreOf 2 K ↔ y * r * y⁻¹ ∈ pCoreOf 2 K := by
-  rw [← mem_conjSubgroup_iff, conjSubgroup_pCoreOf K hy]
+  rw [← mem_conjSubgroup_iff, UniquenessCase.PartTwo.s16c1_conjSubgroup_pCoreOf_self K hy]
 
 theorem nineDp_eq (h : Nine3Core V T A K S X p) (hx : x ∈ X) :
     nineDp K A x = nineZ V K S ⊓ pCoreOf 2 K := by
   have hxK : x ∈ K := h.hyp.base.toTwoPTwo.sylowP.le hx
   have hR : ∀ y ∈ K, ∀ r, r ∈ pCoreOf 2 K ↔ y * r * y⁻¹ ∈ pCoreOf 2 K := fun y hy r => by
-    rw [← mem_conjSubgroup_iff, conjSubgroup_pCoreOf K hy]
+    rw [← mem_conjSubgroup_iff, UniquenessCase.PartTwo.s16c1_conjSubgroup_pCoreOf_self K hy]
   unfold nineDp nineD
-  rw [E3.conjSubgroup_inf, nineThree_conjSubgroup_iSup, conjSubgroup_pCoreOf K (K.inv_mem hxK),
+  rw [E3.conjSubgroup_inf, conjSubgroup_iSup, UniquenessCase.PartTwo.s16c1_conjSubgroup_pCoreOf_self K (K.inv_mem hxK),
     h.nineZ_eq_iSup]
   congr 1
-  simp only [nineThree_conjSubgroup_iSup, CFSG.Quasithin.conjSubgroup_conjSubgroup]
+  simp only [conjSubgroup_iSup, CFSG.Quasithin.conjSubgroup_conjSubgroup]
   apply le_antisymm
   · refine iSup_le fun r => iSup_le fun hr => ?_
     exact le_iSup₂_of_le (x * r * x⁻¹) ((hR x hxK r).mp hr) le_rfl
@@ -196,7 +174,7 @@ theorem nineD_eq (h : Nine3Core V T A K S X p) (hx : x ∈ X) :
   have h1 : nineD K A x = conjSubgroup (nineDp K A x) x := by
     unfold nineDp
     rw [CFSG.Quasithin.conjSubgroup_conjSubgroup, inv_mul_cancel, CFSG.Quasithin.conjSubgroup_one]
-  rw [h1, h.nineDp_eq hx, E3.conjSubgroup_inf, conjSubgroup_pCoreOf K hxK]
+  rw [h1, h.nineDp_eq hx, E3.conjSubgroup_inf, UniquenessCase.PartTwo.s16c1_conjSubgroup_pCoreOf_self K hxK]
 
 omit [Finite G] in
 theorem nineD_le_pCoreOf : nineD K A x ≤ pCoreOf 2 K :=
@@ -218,9 +196,9 @@ theorem nineD_le_centralizer (h : Nine3Core V T A K S X p) (hx : x ∈ X) :
   rw [h.nineD_eq hx]
   refine inf_le_left.trans ?_
   unfold nineZ
-  rw [nineThree_conjSubgroup_iSup]
+  rw [conjSubgroup_iSup]
   refine iSup_le fun B => ?_
-  rw [nineThree_conjSubgroup_iSup]
+  rw [conjSubgroup_iSup]
   refine iSup_le fun hB => ?_
   have hBK : conjSubgroup B x ≤ K := by
     intro y hy
@@ -233,5 +211,46 @@ theorem nineD_le_centralizer (h : Nine3Core V T A K S X p) (hx : x ∈ X) :
   exact Subgroup.commutator_eq_bot_iff_le_centralizer.mp (h.commutator_V hU)
 
 end Nine3Core
+
+end CFSG.LocalAnalysis.WeakClosure81
+
+end
+
+namespace CFSG.LocalAnalysis.WeakClosure81.Nine3Choice
+open Subgroup
+open scoped Pointwise commutatorElement
+variable {G : Type} [Group G] [Finite G] {V : Subgroup G} {T : Subgroup G} {A : Subgroup G} {K : Subgroup G} {S : Subgroup G} {X : Subgroup G} {p : ℕ} {g : G} {x : G}
+
+public theorem nineThree_A_mem_omegaIn (hc : Nine3Choice V T A K S X p g x) :
+    A ∈ omegaIn V K (nineE V K) :=
+  ⟨hc.core.A_mem_nineOmegaIn.1, hc.core.A_mem_nineOmegaIn.2.trans hc.core.S_le_K⟩
+
+end CFSG.LocalAnalysis.WeakClosure81.Nine3Choice
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open CFSG.Quasithin
+open CFSG.Open
+open Subgroup
+open scoped Pointwise commutatorElement IsMulCommutative
+variable {G : Type} [Group G] [Finite G] {V : Subgroup G} {T : Subgroup G} {A : Subgroup G} {K : Subgroup G} {S : Subgroup G} {X : Subgroup G} {p : ℕ} {g : G} {x : G}
+
+public theorem nine3_relIndex_of_mem_omega (hc : Nine3Choice V T A K S X p g x)
+    {U : Subgroup G} (hU : U ∈ omegaIn V K (nineE V K)) :
+    (U ⊓ pCoreOf 2 K).relIndex U = 2 := by
+  obtain ⟨k, hk, hUk⟩ :=
+    nine_two_transitive hc.core.hyp7 hc.core.rk_gt hc.core.hyp.base.toTwoPTwoIrred
+      A (Nine3Choice.nineThree_A_mem_omegaIn hc) U hU
+  have hbase : (pCoreOf 2 K).relIndex A = 2 :=
+    nine_two_relIndex hc.core.hyp7 hc.core.rk_gt hc.core.hyp hc.core.A_mem_nineOmegaIn
+  have hA : (A ⊓ pCoreOf 2 K).relIndex A = 2 := by
+    rw [inf_comm, Subgroup.inf_relIndex_right]
+    exact hbase
+  have hmap := Subgroup.relIndex_map_map_of_injective (H := A ⊓ pCoreOf 2 K) (K := A)
+    (f := (MulAut.conj k⁻¹).toMonoidHom) (MulAut.conj k⁻¹).injective
+  have hleft : (conjSubgroup (A ⊓ pCoreOf 2 K) k).relIndex (conjSubgroup A k) =
+      (A ⊓ pCoreOf 2 K).relIndex A := by
+    simpa only [CFSG.Quasithin.conjSubgroup] using hmap
+  rw [hUk, ← UniquenessCase.PartTwo.s16c1_conjSubgroup_pCoreOf_self K hk, ← E3.conjSubgroup_inf]
+  exact hleft.trans hA
 
 end CFSG.LocalAnalysis.WeakClosure81

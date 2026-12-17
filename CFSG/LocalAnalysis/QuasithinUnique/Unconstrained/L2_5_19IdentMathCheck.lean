@@ -11,11 +11,11 @@ public meta import CFSG.Sporadic.Schreier.MathieuOddCoreM22OuterData
 public meta import CFSG.Sporadic.Schreier.MathieuOddCoreM23Data
 public meta import CFSG.Sporadic.Schreier.MathieuOddCoreM24Data
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentMathCheckInputs
-public import Certificates.Certificate4149
 public import CFSG.Sporadic.Schreier.M24Base
 public meta import CFSG.Sporadic.Schreier.M24Base
 public import CFSG.Sporadic.Schreier.MathieuOddCoreM22
 public meta import CFSG.Sporadic.Schreier.MathieuOddCoreM22
+import Certificates.Kernel.SporSch.Mathieu.NoLayer4149
 
 public section
 
@@ -25,14 +25,14 @@ open CFSG.Sporadic.Th.Native CFSG.Sporadic.Schreier CFSG.Sporadic.Schreier.Nativ
 
 theorem m23_noLayer_check :
     noLayerOK 23 (toTabs m23E) (allTables m23CentQ1) = true :=
-  Certificates.certificate4149.1
+  CertificateChecks.KernelSporSch.NoLayer.facts.1
 
 theorem m22o_noLayer_check :
     noLayerOK 22 (toTabs m22oE) (allTables m22OutCentQ2) = true :=
-  Certificates.certificate4149.2.1
+  CertificateChecks.KernelSporSch.NoLayer.facts.2.1
 
 theorem m24_noLayer_check :
     noLayerOK 24 (toTabs m24E) (allTables m24CentQ2) = true :=
-  Certificates.certificate4149.2.2
+  CertificateChecks.KernelSporSch.NoLayer.facts.2.2
 
 end CFSG.QuasithinUnique.Id2519.MathNoLayer

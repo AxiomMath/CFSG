@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.InvCent.H2.Stable
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 

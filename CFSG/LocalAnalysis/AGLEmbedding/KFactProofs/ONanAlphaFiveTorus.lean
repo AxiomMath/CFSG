@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanAlphaFiveLift
 public import CFSG.RankThree.Classical2.UnitarySplitPrimeRank
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -115,11 +116,6 @@ theorem scalar_of_projH_eq_one {s : H} (hs : projH H s = 1) :
   obtain ⟨r, hr⟩ := this
   exact ⟨r, hr.symm⟩
 
-theorem scalar_eq_diagHom (r : Fˣ) :
-    Matrix.GeneralLinearGroup.scalar (Fin n) r = diagHom n (fun _ => r) := by
-  refine Units.ext ?_
-  rw [Matrix.GeneralLinearGroup.coe_scalar, coe_diagHom, Matrix.scalar_apply]
-
 theorem projH_conj_eq {x y z : H}
     (hxyz : (x : GL (Fin n) F) * (y : GL (Fin n) F) * (x : GL (Fin n) F)⁻¹ = z) :
     projH H x * projH H y * (projH H x)⁻¹ = projH H z := by
@@ -171,7 +167,7 @@ theorem famHom_injective (h : TorusHyp H p ζ) {J : Type} [Fintype J] [Decidable
     diagHom_expHom_mem h c hc hprod v⟩) hv
   have h1 : expHom c hc v = fun _ => r := by
     apply diagHom_injective n
-    rw [← scalar_eq_diagHom]
+    rw [← StandardType.ggQTUo_scalar_eq_diagHom]
     exact hr
   have h2 : r = 1 := by
     have := congrFun h1 d

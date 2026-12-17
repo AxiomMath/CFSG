@@ -17,6 +17,12 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416SporCo1ThreeTwo
 public import CFSG.Adapters.LieModelSmallOrders
 public import CFSG.HardMathSupport.Dickson.BMRows.CensusB3
 public import CFSG.HardMathSupport.Dickson.BMRows.CensusM3
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Shared.Certificates.Kernel.M3BIrr
+import CFSG.Shared.RankThree.PartTwo.Sec4.Census.Item44TwoCoverList
+import CFSG.Shared.Sporadic.Bridge.BBound
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -33,27 +39,15 @@ theorem isChevSimple_two_of_isGF4Type {X : Type} [Group X] (h : IsGF4Type X) : I
   obtain ⟨d', hd2, -, he⟩ := h
   exact Or.inl ⟨.lie d', hd2, he⟩
 
-theorem card_psl_two_two_pow {n : ℕ} (hn : n ≠ 0) :
-    Nat.card (Matrix.ProjectiveSpecialLinearGroup (Fin 2) (GaloisField 2 n)) = 2 ^ n * ((2 ^ n) ^ 2 - 1) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hE : Nat.card (GaloisField 2 n) = 2 ^ n := GaloisField.card 2 n hn
-  rw [CFSG.OrderReductions.LinearOrders.card_projectiveSpecialLinear (GaloisField 2 n) 2 (by norm_num), hE]
-  have hodd : Odd (2 ^ n - 1) := by
-    have he : Even (2 ^ n) := (by decide : Even 2).pow_of_ne_zero hn
-    exact Nat.Even.sub_odd (Nat.one_le_two_pow) he odd_one
-  have hg : Nat.gcd 2 (2 ^ n - 1) = 1 := Nat.coprime_two_left.mpr hodd
-  rw [hg, Nat.div_one, Finset.Icc_self, Finset.prod_singleton]
-  norm_num
-
 theorem not_isL2TwoPowOdd_of_card_20160 {X : Type} [Group X] (hX : Nat.card X = 20160) :
     ¬ CFSG.HardMathSupport.Timmesfeld.ComponentBalance.IsL2TwoPowOdd X := by
   rintro ⟨n, hn, hn1, ⟨f⟩⟩
   have hc := (Nat.card_congr f.toEquiv).symm.trans hX
-  rw [card_psl_two_two_pow (by omega)] at hc
+  rw [EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow (by omega)] at hc
   have hodd : Odd ((2 ^ n) ^ 2 - 1) := by
     have he : Even ((2 ^ n) ^ 2) := ((by decide : Even 2).pow_of_ne_zero (by omega)).pow_of_ne_zero (by norm_num)
     exact Nat.Even.sub_odd (Nat.one_le_pow _ _ (Nat.two_pow_pos n)) he odd_one
-  have h6 : n = 6 := CFSG.Timmesfeld.Orders.eq_of_two_pow_mul_odd (a := n) (b := 6) hodd
+  have h6 : n = 6 := eq_of_pow_mul_odd (a := n) (b := 6) hodd
     (by decide : Odd 315) (hc.trans (by norm_num))
   rw [h6] at hn
   exact absurd hn (by decide)
@@ -119,7 +113,7 @@ theorem chev2L34_of_isGF4Type {X : Type} [Group X] (h : IsGF4Type X) (hc : catal
           | zero =>
             have hq : q.card = 7 ∨ q.card = 8 := hi
             rcases hq with hq | hq
-            · obtain ⟨hp7, -⟩ := CFSG.LocalAnalysis.GLTheoremA.primePower_eq_of_card_eq (r := 7) (s := 1)
+            · obtain ⟨hp7, -⟩ := primePower_eq_of_card_pow (r := 7) (s := 1)
                 (by norm_num) (by norm_num) (hq.trans (by norm_num))
               exact not_isGF4Type_of_oddChar (r := 7) (by norm_num) (by norm_num)
                 (d := ⟨.A 1 q, hv⟩) (by simpa using hp7) e h
@@ -132,7 +126,7 @@ theorem chev2L34_of_isGF4Type {X : Type} [Group X] (h : IsGF4Type X) (hc : catal
           · exact absurd hi (by simp [chev2Small])
           · exact absurd hi (by simp [chev2Small])
           · have hq : q.card = 3 := hi
-            obtain ⟨hp3, -⟩ := CFSG.LocalAnalysis.GLTheoremA.primePower_eq_of_card_eq (r := 3) (s := 1)
+            obtain ⟨hp3, -⟩ := primePower_eq_of_card_pow (r := 3) (s := 1)
               Nat.prime_three (by norm_num) (hq.trans (by norm_num))
             exact not_isGF4Type_of_isChevSimple_three (Or.inl ⟨.lie ⟨.twistedA 2 q, hv⟩, by simpa [onLie] using hp3, ⟨e⟩⟩) h
           · have hq : q.card = 2 := hi
@@ -164,7 +158,7 @@ theorem false_of_chev2L34_of_typeOK {X : Type} [Group X] (hL : catalogIs X chev2
           | succ r => exact absurd hi (by simp [chev2L34])
           | zero =>
             have hq : q.card = 4 := hi
-            obtain ⟨hp2, he2⟩ := CFSG.LocalAnalysis.GLTheoremA.primePower_eq_of_card_eq (r := 2) (s := 2)
+            obtain ⟨hp2, he2⟩ := primePower_eq_of_card_pow (r := 2) (s := 2)
               Nat.prime_two (by norm_num) (hq.trans (by norm_num))
             have hGF4 : IsGF4Type X :=
               ⟨⟨.A 2 q, hv⟩, by simpa using hp2, ⟨1, le_rfl, by rw [pow_one]; exact hq⟩, ⟨e⟩⟩
@@ -211,7 +205,7 @@ theorem false_of_chev2L34_of_typeOK {X : Type} [Group X] (hL : catalogIs X chev2
                     · exact absurd hj (by simp [CFSG.LocalAnalysis.GLTheoremA.isG2der, onLie])
                     · exact absurd hj (by simp [CFSG.LocalAnalysis.GLTheoremA.isG2der, onLie])
                     · have hq' : q'.card = 3 := hj
-                      obtain ⟨hp3, -⟩ := CFSG.LocalAnalysis.GLTheoremA.primePower_eq_of_card_eq (r := 3) (s := 1)
+                      obtain ⟨hp3, -⟩ := primePower_eq_of_card_pow (r := 3) (s := 1)
                         Nat.prime_three (by norm_num) (hq'.trans (by norm_num))
                       exact not_isGF4Type_of_isChevSimple_three
                         (Or.inl ⟨.lie ⟨.twistedA 2 q', hv'⟩, by simpa [onLie] using hp3, ⟨f⟩⟩) hGF4
@@ -466,10 +460,10 @@ section MonsterThreeB
 theorem false_of_m3Beta1_of_lie {J : Subgroup CFSG.Monster.Generated.Gmat}
     (hJ : CFSG.HardMathSupport.Dickson.I271.M3Beta1 J) {d : TauCeti.ValidLieTypeIndex}
     (e : ↥J ⧸ Subgroup.center ↥J ≃* (TauCeti.CFSGIndex.lie d).Group) : False := by
-  have : Finite CFSG.Monster.Generated.Gmat := CFSG.HardMathSupport.Timmesfeld.SporadicBalance.ThreeBNF.finite_Gmat
+  have : Finite CFSG.Monster.Generated.Gmat := CFSG.Monster.Generated.instFiniteSubtypeLinearEquivRatIdSpaceBMemSubgroupGmat
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have S := CFSG.HardMathSupport.Dickson.I271.m3Setup Certificates.certificate136201
-    Certificates.certificate136207
+  have S := CFSG.HardMathSupport.Dickson.I271.m3Setup CFSG.KC.M3BS.m3bs_sylFact
+    CertificateChecks.KernelM3BIrr.irrCheck_true
   obtain ⟨hJc, -, hQN, hker, -⟩ := hJ
   have hQc : Nat.card CFSG.HardMathSupport.Timmesfeld.SporadicBalance.ThreeBNF.QQ = 3 ^ (12 + 1) := by
     rw [CFSG.HardMathSupport.Dickson.I271.LargeExtraspecialAll.card_eq_pow_mul_of_relIndex S.order_w S.hwQ S.hrel]
@@ -488,9 +482,9 @@ theorem false_of_m3Beta1_of_lie {J : Subgroup CFSG.Monster.Generated.Gmat}
 theorem false_of_m3Beta2a_of_lie {J : Subgroup CFSG.Monster.Generated.Gmat}
     (hJ : CFSG.HardMathSupport.Dickson.I271.M3Beta2a J) {d : TauCeti.ValidLieTypeIndex}
     (e : ↥J ⧸ Subgroup.center ↥J ≃* (TauCeti.CFSGIndex.lie d).Group) : False := by
-  have : Finite CFSG.Monster.Generated.Gmat := CFSG.HardMathSupport.Timmesfeld.SporadicBalance.ThreeBNF.finite_Gmat
-  have S := CFSG.HardMathSupport.Dickson.I271.m3Setup Certificates.certificate136201
-    Certificates.certificate136207
+  have : Finite CFSG.Monster.Generated.Gmat := CFSG.Monster.Generated.instFiniteSubtypeLinearEquivRatIdSpaceBMemSubgroupGmat
+  have S := CFSG.HardMathSupport.Dickson.I271.m3Setup CFSG.KC.M3BS.m3bs_sylFact
+    CertificateChecks.KernelM3BIrr.irrCheck_true
   obtain ⟨hJc, hQJ, -, -, -, hZ, -, -⟩ := hJ
   have hQc : Nat.card CFSG.HardMathSupport.Timmesfeld.SporadicBalance.ThreeBNF.QQ = 3 ^ (12 + 1) := by
     rw [CFSG.HardMathSupport.Dickson.I271.LargeExtraspecialAll.card_eq_pow_mul_of_relIndex S.order_w S.hwQ S.hrel]
@@ -513,7 +507,7 @@ theorem not_isGF4Type_of_comp_tbw
     (hM3 : CFSG.HardMathSupport.Timmesfeld.SporadicBalance.OPrimeCoreTrivialAt 3 CFSG.Monster.Generated.Gmat)
     {J : Subgroup CFSG.Monster.Generated.Gmat} (hJ : GLAPComponent 3 CFSG.HardMathSupport.Dickson.I271.M3X J) :
     ¬ IsGF4Type (PSimple 3 J) := by
-  have : Finite CFSG.Monster.Generated.Gmat := CFSG.HardMathSupport.Timmesfeld.SporadicBalance.ThreeBNF.finite_Gmat
+  have : Finite CFSG.Monster.Generated.Gmat := CFSG.Monster.Generated.instFiniteSubtypeLinearEquivRatIdSpaceBMemSubgroupGmat
   rintro ⟨d, -, -, ⟨e⟩⟩
   have hX : GLAPPrimeCoreOf 3 CFSG.HardMathSupport.Dickson.I271.M3X = ⊥ :=
     hM3 _ CFSG.HardMathSupport.Timmesfeld.SporadicBalance.ThreeBNF.orderOf_tbw
@@ -523,13 +517,13 @@ theorem not_isGF4Type_of_comp_tbw
       ((CFSG.HardMathSupport.Solomon.LocalBalance.glaPPrimeCoreOf_le_of_isSubnormal 3 hJc.2.1).trans hX.le)
     exact (Subgroup.map_eq_bot_iff_of_injective _ J.subtype_injective).1 h1
   have e' := (CFSG.HardMathSupport.Dickson.I271.pSimpleEquivCenterQuot J hcoreJ).symm.trans e
-  rcases CFSG.HardMathSupport.Dickson.I271.m3_component_cases Certificates.certificate136201
-      Certificates.certificate136207 hM3 hJc with h1 | h2
+  rcases CFSG.HardMathSupport.Dickson.I271.m3_component_cases CFSG.KC.M3BS.m3bs_sylFact
+      CertificateChecks.KernelM3BIrr.irrCheck_true hM3 hJc with h1 | h2
   · exact false_of_m3Beta1_of_lie h1 e'
   · exact false_of_m3Beta2a_of_lie h2 e'
 
 theorem centThreeBNoGF4_gmat : CentThreeBNoGF4 CFSG.Monster.Generated.Gmat := by
-  have : Finite CFSG.Monster.Generated.Gmat := CFSG.HardMathSupport.Timmesfeld.SporadicBalance.ThreeBNF.finite_Gmat
+  have : Finite CFSG.Monster.Generated.Gmat := CFSG.Monster.Generated.instFiniteSubtypeLinearEquivRatIdSpaceBMemSubgroupGmat
   have hB3 : CFSG.HardMathSupport.Timmesfeld.SporadicBalance.OPrimeCoreTrivialAt 3 CFSG.Blueprint.NativeSporadic.B :=
     CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BThreeFi23.oPrimeCoreTrivialAt_B_three
   have hM3 : CFSG.HardMathSupport.Timmesfeld.SporadicBalance.OPrimeCoreTrivialAt 3 CFSG.Monster.Generated.Gmat :=
@@ -540,7 +534,7 @@ theorem centThreeBNoGF4_gmat : CentThreeBNoGF4 CFSG.Monster.Generated.Gmat := by
   intro x hx hinv J hJ hG
   obtain ⟨c, hc⟩ := isConj_iff.1 (CFSG.HardMathSupport.Dickson.Sec6.BM2.m3bClass_holds x hx hinv)
   have h1 := CFSG.HardMathSupport.Dickson.I271.glaPComponent_map_equiv Nat.prime_three (MulAut.conj c) hJ
-  rw [CFSG.HardMathSupport.Dickson.I271.map_centralizer_singleton (MulAut.conj c) x] at h1
+  rw [lmap_centralizer (MulAut.conj c) x] at h1
   have h4 : (MulAut.conj c) x = CFSG.AGLEmbedding.Norton.MON5_7.tbw := by
     simpa [MulAut.conj_apply] using hc
   rw [h4] at h1
@@ -565,7 +559,7 @@ theorem gf4FreeAtThree_M : GF4FreeAtThree (CFSG.Blueprint.NativeSporadic.Carrier
   have hSpM := CFSG.HardMathSupport.Timmesfeld.Coordinator.sporadicMultipliers_of_census
     CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.sporadicMultipliers_holds
   have hBr : CFSG.HardMathSupport.Timmesfeld.Tables.Census.SporadicBridges :=
-    CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+    RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
   have hA : CFSG.HardMathSupport.Dickson.I271.CentThreeA CFSG.Monster.Existence.MGriess :=
     CFSG.HardMathSupport.Dickson.I271.CentThreeA.of_equiv e
       (CFSG.HardMathSupport.Dickson.I271.centThreeA_M CFSG.HardMathSupport.Dickson.I271.tabBThreeACard_thm)

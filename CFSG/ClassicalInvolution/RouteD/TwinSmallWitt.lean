@@ -6,13 +6,8 @@ public import CFSG.ClassicalInvolution.RouteD.TwinSmallModel
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
 public import CFSG.ClassicalInvolution.LBalance.Main
-public import CFSG.ClassicalInvolution.ModelFacts.OddCover
 public import CFSG.ClassicalInvolution.Models.LinearFrames
-public import CFSG.ClassicalInvolution.Models.LinearPairs
-public import CFSG.ClassicalInvolution.Models.OrthogonalPairs
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
-public import CFSG.ClassicalInvolution.Models.Transfer
-public import CFSG.ClassicalInvolution.Models.UnitaryPairs
 public import CFSG.ClassicalInvolution.RouteD.GapsFrMinusLift
 public import CFSG.ClassicalInvolution.RouteD.GapsOrthSpin
 public import CFSG.ClassicalInvolution.RouteD.LocalTwinChain
@@ -50,6 +45,10 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Anisotropic
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Standard
+public import CFSG.ClassicalInvolution.Models.Transfer.Unitary
+public import CFSG.ClassicalInvolution.Models.UnitaryPairs.Intrinsic
 
 public section
 
@@ -133,17 +132,6 @@ theorem frame_pairs_mem_span {K V : Type} [Field K] [AddCommGroup V] [Module K V
   · exact ⟨0, 0, 1, 0, by simp [Frame.e₂]⟩
   · exact ⟨0, 0, 0, 1, by simp [Frame.f₂]⟩
 
-theorem hypPair_orth_of_mem {K V : Type} [Field K] [AddCommGroup V] [Module K V]
-    {Q : QuadraticForm K V} {S T : Submodule K V}
-    (h : ∀ x ∈ S, ∀ y ∈ T, polar Q x y = 0) {A B : HypPair Q} (he : A.e ∈ S) (hf : A.f ∈ S)
-    (he' : B.e ∈ T) (hf' : B.f ∈ T) : A.Orth B :=
-  ⟨h _ he _ he', h _ he _ hf', h _ hf _ he', h _ hf _ hf'⟩
-
-theorem hypPair_orth_symm {K V : Type} [Field K] [AddCommGroup V] [Module K V]
-    {Q : QuadraticForm K V} {A B : HypPair Q} (h : A.Orth B) : B.Orth A :=
-  ⟨by rw [polar_comm]; exact h.ee, by rw [polar_comm]; exact h.fe,
-    by rw [polar_comm]; exact h.ef, by rw [polar_comm]; exact h.ff⟩
-
 include hirr in
 theorem false_of_three_frames_minus (hodd : Odd (Nat.card F))
     (F₁ F₂ F₃ : OPFrame (quadMinus 6 F b c))
@@ -161,13 +149,13 @@ theorem false_of_three_frames_minus (hodd : Odd (Nat.card F))
       | exact F₁.orth
       | exact F₂.orth
       | exact F₃.orth
-      | exact hypPair_orth_of_mem h12 ‹_› ‹_› ‹_› ‹_›
-      | exact hypPair_orth_of_mem h13 ‹_› ‹_› ‹_› ‹_›
-      | exact hypPair_orth_of_mem h23 ‹_› ‹_› ‹_› ‹_›
+      | exact Frame.orth_of_mem h12 ‹_› ‹_› ‹_› ‹_›
+      | exact Frame.orth_of_mem h13 ‹_› ‹_› ‹_› ‹_›
+      | exact Frame.orth_of_mem h23 ‹_› ‹_› ‹_› ‹_›
   refine false_of_pairs_minus hirr hodd (by norm_num : 1 ≤ 6) Pf fun i j hij => ?_
   rcases lt_or_gt_of_ne hij with h | h
   · exact hlt i j h
-  · exact hypPair_orth_symm (hlt j i h)
+  · exact hypOrth_symm (hlt j i h)
 
 end Minus
 

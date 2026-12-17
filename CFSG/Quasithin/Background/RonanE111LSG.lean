@@ -12,20 +12,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G]
 
-theorem ronanE111_isElemAbelian_subgroupOf {p : ℕ} {A : Subgroup G} (h : IsElemAbelian p A)
-    (K : Subgroup G) : IsElemAbelian p (A.subgroupOf K) := by
-  have := h.1
-  refine ⟨⟨⟨fun x y => ?_⟩⟩, fun x hx => ?_⟩
-  · have hc := congrArg Subtype.val (mul_comm'
-      (⟨((x : K) : G), Subgroup.mem_subgroupOf.mp x.2⟩ : ↥A)
-      ⟨((y : K) : G), Subgroup.mem_subgroupOf.mp y.2⟩)
-    apply Subtype.ext
-    apply Subtype.ext
-    simpa using hc
-  · apply Subtype.ext
-    rw [Subgroup.coe_pow, Subgroup.coe_one]
-    exact h.2 _ (Subgroup.mem_subgroupOf.mp hx)
-
 theorem SemisimpleMod.subgroupOf {T D Y : Subgroup G} {𝒟 : Set (Subgroup G)} {K : Subgroup G}
     (h : SemisimpleMod T D Y 𝒟) (hTK : T ≤ K) (hDK : D ≤ K) (hYK : Y ≤ K) :
     SemisimpleMod (T.subgroupOf K) (D.subgroupOf K) (Y.subgroupOf K)
@@ -120,11 +106,11 @@ theorem lift_semisimple_sub [Finite G] {n : ℕ} (hn : 1 ≤ n) {T T₀ N Y A : 
   have hT₀T' : T₀.subgroupOf K ≤ (T ⊓ K).subgroupOf K :=
     Subgroup.subgroupOf_mono K (le_inf hT₀T hT₀K)
   have hAT₀' : A.subgroupOf K ≤ T₀.subgroupOf K := Subgroup.subgroupOf_mono K hAT₀
-  have hAab' : IsElemAbelian 2 (A.subgroupOf K) := ronanE111_isElemAbelian_subgroupOf hAab K
+  have hAab' : IsElemAbelian 2 (A.subgroupOf K) := LocalAnalysis.GLTheoremB.MovingAround.l119_isElemAbelian_subgroupOf hAab K
   have hT₀A' : ∀ t ∈ T₀.subgroupOf K, ∀ a ∈ A.subgroupOf K, t * a = a * t := fun t ht a ha =>
     Subtype.ext (hT₀A _ (Subgroup.mem_subgroupOf.mp ht) _ (Subgroup.mem_subgroupOf.mp ha))
   have hDperf : ⁅N.subgroupOf K, N.subgroupOf K⁆ = N.subgroupOf K := by
-    rw [E111R.commutator_subgroupOf hNK hNK, hperf]
+    rw [c23ne_subgroupOf_commutator hNK hNK, hperf]
   have hDT₀' : N.subgroupOf K ⊔ T₀.subgroupOf K = ⊤ := by
     apply Subgroup.map_injective (f := K.subtype) K.subtype_injective
     rw [Subgroup.map_sup, Subgroup.map_subgroupOf_eq_of_le hNK,

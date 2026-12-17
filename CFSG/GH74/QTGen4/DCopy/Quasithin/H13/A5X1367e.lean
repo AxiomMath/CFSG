@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.A5X1367e
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5X1367d
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -59,7 +60,7 @@ theorem false_of_case2_F4 (h1222 : Stmt12_2_2_F4)
     apply hy₀1
     ext u
     obtain ⟨a, ha, w, hw, rfl⟩ := hdec u
-    rw [map_mul, hcon a ha, (fixV J).mem_carrier.mp hw y₀ (commutator_self_le J hy₀Y),
+    rw [map_mul, hcon a ha, (fixV J).mem_carrier.mp hw y₀ (sd_commutator_self_le J hy₀Y),
       MulAut.one_apply]
 
   have hsylJ := A4.isSylowTwoOf_inf_normal (S.isSylowTwoOf_TvS_F4 h1222 h517) hJG hGJ
@@ -81,18 +82,18 @@ theorem false_of_case2_F4 (h1222 : Stmt12_2_2_F4)
     obtain ⟨a, ha, w, hw, rfl⟩ := hdec u
     rw [map_mul, hcon a ha, (fixV J).mem_carrier.mp hw s hsTJ.2, MulAut.one_apply]
   apply hVv
-  refine S.le_normalizer_Vv_of_three hUe (Y := ⁅J, J⁆) ((commutator_self_le J).trans hJG)
+  refine S.le_normalizer_Vv_of_three hUe (Y := ⁅J, J⁆) ((sd_commutator_self_le J).trans hJG)
     (hGJ.trans (normalizer_le_normalizer_commutator J))
     (fun h => hy₀1 ((Subgroup.mem_bot).mp (h ▸ hy₀Y))) hcard hdec hinf
-    (fun y hy w hw => hw y (commutator_self_le J hy)) ?_
-    (fun g hg u hu => commV_apply_of_normalizer (hGJ hg) hu)
-    (fun g hg w hw => fixV_apply_of_normalizer (hGJ hg) hw) hsTJ.1
+    (fun y hy w hw => hw y (sd_commutator_self_le J hy)) ?_
+    (fun g hg u hu => LRed4.commV_invariant_of_normalizer (hGJ hg) hu)
+    (fun g hg w hw => RonanF918.apply_mem_fixV_of_mem_normalizer (hGJ hg) hw) hsTJ.1
     (fun w hw => hw s hsTJ.2) hsU
   intro u hu hfix
   by_contra hu1
   have hy₀odd : Odd (orderOf y₀) := by rw [hy₀3]; decide
   exact four_odd_nofix hcard (fun e _ => hsq e)
-    (fun x hx => commV_apply_of_normalizer (hGJ (hJG (commutator_self_le J hy₀Y))) hx)
+    (fun x hx => LRed4.commV_invariant_of_normalizer (hGJ (hJG (sd_commutator_self_le J hy₀Y))) hx)
     hy₀odd hy₀U hu hu1 (hfix y₀ hy₀Y)
 
 end Setting

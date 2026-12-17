@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Closing.Complement
 public import CFSG.Milestones.OO_odd_order_solvable
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -11,10 +14,6 @@ open Subgroup CFSG.EvenSporadicStandard CFSG.EvenSporadicStandard.Induction.Clos
 open scoped commutatorElement
 
 variable {H : Type} [Group H]
-
-theorem isPGroup_zpowers_two {X : Type*} [Group X] {u : X} (hu : orderOf u = 2) :
-    IsPGroup 2 ↥(zpowers u) :=
-  IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hu, pow_one])
 
 theorem mem_of_odd_orderOf [Finite H] {N : Subgroup H} [N.Normal] (hidx : N.index ≤ 2) {x : H}
     (hx : Odd (orderOf x)) : x ∈ N := by
@@ -31,15 +30,6 @@ theorem mem_of_odd_orderOf [Finite H] {N : Subgroup H} [N.Normal] (hidx : N.inde
     omega
   rw [orderOf_eq_one_iff] at h3
   exact (QuotientGroup.eq_one_iff x).1 h3
-
-theorem sq_mem_of_index_le_two [Finite H] {N : Subgroup H} [N.Normal] (hidx : N.index ≤ 2)
-    (x : H) : x ^ 2 ∈ N := by
-  have h := Subgroup.pow_index_mem N x
-  have hpos : 0 < N.index := Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite
-  rcases (by omega : N.index = 1 ∨ N.index = 2) with h1 | h1
-  · rw [h1, pow_one] at h
-    exact pow_mem h 2
-  · rwa [h1] at h
 
 theorem le_of_perfect_of_index_le_two [Finite H] {N P : Subgroup H} [N.Normal]
     (hi : N.index ≤ 2) [hp : Group.IsPerfect ↥P] : P ≤ N := by
@@ -74,7 +64,7 @@ theorem card_sylow_eq_two_of_not_mem [Finite H] {N L : Subgroup H} [N.Normal] (h
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   let t' : centralizer (L : Set H) := ⟨t, htC⟩
   have ht'2 : orderOf t' = 2 := by rw [Subgroup.orderOf_mk]; exact ht2
-  obtain ⟨P', hP'⟩ := (isPGroup_zpowers_two ht'2).exists_le_sylow
+  obtain ⟨P', hP'⟩ := (isPGroup_zpowers_of_orderOf_two ht'2).exists_le_sylow
   have ht'P : t' ∈ (P' : Subgroup (centralizer (L : Set H))) := hP' (mem_zpowers t')
   obtain ⟨S₀, hS₀⟩ := hcyc
   have hcycP' : IsCyclic ↥(P' : Subgroup (centralizer (L : Set H))) := by
@@ -106,7 +96,7 @@ theorem card_sylow_eq_two_of_not_mem [Finite H] {N L : Subgroup H} [N.Normal] (h
     rw [orderOf_pow_of_dvd (by norm_num) (by rw [hx4]; norm_num), hx4]
   have hy : (((x ^ 2 : ↥(P' : Subgroup (centralizer (L : Set H)))) :
       centralizer (L : Set H))) = t' := by
-    refine eq_of_orderOf_eq_two_of_cyclic hcycP' (Subtype.property _) ht'P ?_ ht'2
+    refine sec64_unique_inv hcycP' (Subtype.property _) ht'P ?_ ht'2
     rw [Subgroup.orderOf_coe]
     exact hy2
   have hteq : t = (((x : centralizer (L : Set H)) : H)) ^ 2 := by

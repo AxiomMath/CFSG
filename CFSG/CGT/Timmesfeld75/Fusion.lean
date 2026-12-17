@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.Timmesfeld75.WCBasic
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -9,10 +10,6 @@ namespace CFSG.CGT.Timmesfeld75
 section SylowConjugates
 
 variable {H : Type*} [Group H]
-
-theorem mem_sylow_smul_iff_inv_mul_mul_mem {p : ℕ} (P : Sylow p H) (b x : H) :
-    x ∈ (b • P : Sylow p H) ↔ b⁻¹ * x * b ∈ P :=
-  Subgroup.mem_pointwise_smul_iff_inv_smul_mem
 
 end SylowConjugates
 

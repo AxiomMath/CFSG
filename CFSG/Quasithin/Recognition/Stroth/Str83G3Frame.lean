@@ -6,6 +6,8 @@ public import CFSG.Quasithin.Recognition.St84.Gen.PerfectGen
 public import CFSG.Quasithin.EmptyFaithful.S1421QNSSurv
 public import CFSG.Quasithin.H13.A5W1618g
 public import TauCeti.Algebra.Group.Coprime
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -41,7 +43,7 @@ theorem eq_or_mem_pCoreOf_of_normal_of_isSimple {H K : Subgroup G}
     have hkR : (⟨k, hkH⟩ : ↥H) ∈ pCore 2 ↥H := by
       rw [← QuotientGroup.eq_one_iff]
       exact hz1
-    exact (CFSG.mem_openPCoreOf_iff (⟨k, hkH⟩ : ↥H)).mpr hkR
+    exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (⟨k, hkH⟩ : ↥H)).mpr hkR
   · left
     refine le_antisymm hKH ?_
     intro x hx
@@ -56,7 +58,7 @@ theorem eq_or_mem_pCoreOf_of_normal_of_isSimple {H K : Subgroup G}
           rw [map_mul, map_inv, hyx, inv_mul_cancel]
         exact (QuotientGroup.eq_one_iff (N := pCore 2 ↥H)
           (x := y⁻¹ * (⟨x, hx⟩ : ↥H))).mp hq
-      exact (CFSG.mem_openPCoreOf_iff (y⁻¹ * (⟨x, hx⟩ : ↥H))).mpr h1
+      exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (y⁻¹ * (⟨x, hx⟩ : ↥H))).mpr h1
     have hxeq : x = (y : G) * ((y : G)⁻¹ * x) := by group
     rw [hxeq]
     exact K.mul_mem hyK (hQK hdiff)
@@ -74,7 +76,7 @@ theorem eq_of_forall_pow_mem_of_isPerfect {H K : Subgroup G}
     Subgroup.Normal.map hKnorm _ (QuotientGroup.mk'_surjective _)
   have : Group.IsPerfect (oTwoQuot ↥H) := hperf
   have hKqtop : Kq = ⊤ := by
-    refine CFSG.Quasithin.MS93.S36.eq_top_of_perfect_of_pow_mem Kq ?_
+    refine eq_top_of_perfect_of_pow_mem Kq ?_
     intro z
     obtain ⟨h, rfl⟩ := QuotientGroup.mk_surjective z
     obtain ⟨n, hn⟩ := h2 h h.2
@@ -95,7 +97,7 @@ theorem eq_of_forall_pow_mem_of_isPerfect {H K : Subgroup G}
         rw [map_mul, map_inv, hyx, inv_mul_cancel]
       exact (QuotientGroup.eq_one_iff (N := pCore 2 ↥H)
         (x := y⁻¹ * (⟨x, hx⟩ : ↥H))).mp hq
-    exact (CFSG.mem_openPCoreOf_iff (y⁻¹ * (⟨x, hx⟩ : ↥H))).mpr h1
+    exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (y⁻¹ * (⟨x, hx⟩ : ↥H))).mpr h1
   have hxeq : x = (y : G) * ((y : G)⁻¹ * x) := by group
   rw [hxeq]
   exact K.mul_mem hyK (hQK hdiff)
@@ -191,7 +193,7 @@ theorem str83_caseI_basics {L1 L2 S : Subgroup G} {a : ℕ}
   · intro x hx
     have hxZ2 : x ∈ Z2 L1 L2 S := (Subgroup.mem_inf.mp hx).1
     have hxCS : x ∈ Subgroup.centralizer (S : Set G) := (Subgroup.mem_inf.mp hx).2
-    have hxQ2 : x ∈ Q2 L1 L2 S := (omegaOneCenterOf_le (Q2 L1 L2 S)) hxZ2
+    have hxQ2 : x ∈ Q2 L1 L2 S := (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le (Q2 L1 L2 S)) hxZ2
     have hxS : x ∈ S := hQ2S hxQ2
     have hx2 : x ^ 2 = 1 :=
       (SmithC27.isElemAbelian_omegaOneCenterOf (Q2 L1 L2 S)).2 x hxZ2
@@ -242,7 +244,7 @@ theorem isTwoReducedIn_z2_of_caseI {L1 L2 S : Subgroup G} {a : ℕ}
     obtain ⟨eL⟩ := hL2
     exact ⟨(oTwoQuotSupEquiv hF.1.symm).trans eL⟩
   have : IsSimpleGroup (oTwoQuot ↥(L2 ⊔ S)) :=
-    CFSG.Quasithin.S1421NS.isSimpleGroup_of_isL2Quot (by omega) hL2sup
+    Rq.Track.isSimpleGroup_oTwoQuot_of_isL2Quot (by omega) hL2sup
   have hperfect : Group.IsPerfect (oTwoQuot ↥(L2 ⊔ S)) :=
     CFSG.Quasithin.F112R.isPerfect_of_isL2Quot (by omega) hL2sup
   have hnotCentral : ¬ L2 ⊔ S ≤ Subgroup.centralizer (Z2 L1 L2 S : Set G) := by
@@ -258,7 +260,7 @@ theorem isTwoReducedIn_z2_of_caseI {L1 L2 S : Subgroup G} {a : ℕ}
       exact (Subgroup.mem_centralizer_iff.mp (hle' hx) z hz).symm
     exact hZ2ne (le_bot_iff.mp (hZ2le.trans (le_of_eq hZ2bot)))
   have hQ2H : Q2 L1 L2 S ≤ L2 ⊔ S := hQ2S.trans le_sup_right
-  have hVQ : Z2 L1 L2 S ≤ Q2 L1 L2 S := omegaOneCenterOf_le _
+  have hVQ : Z2 L1 L2 S ≤ Q2 L1 L2 S := RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _
   have hVH : Z2 L1 L2 S ≤ L2 ⊔ S := hVQ.trans hQ2H
   have hHleP2 : L2 ⊔ S ≤ P2 L1 L2 S :=
     sup_le le_sup_left ((le_sup_right : S ≤ bigB L1 L2 S).trans le_sup_right)
@@ -278,7 +280,7 @@ theorem isTwoReducedIn_z2_of_caseI {L1 L2 S : Subgroup G} {a : ℕ}
     exact le_inf hQ2H (SmithC27.pCoreOf_le_centralizer_omegaOneCenterOf (P2 L1 L2 S))
   have hKH : D ⊔ C ≤ L2 ⊔ S := sup_le hDH hCH
   have hKn : L2 ⊔ S ≤ Subgroup.normalizer ((D ⊔ C : Subgroup G) : Set G) :=
-    F1.le_normalizer_sup hDN hCn
+    A1a.le_normalizer_sup hDN hCn
   have hQ2K : pCoreOf 2 (L2 ⊔ S) ≤ D ⊔ C := by
     rw [hpCore2]
     exact hQ2C.trans le_sup_right
@@ -425,7 +427,7 @@ theorem z2_le_q1_of_rq
     exact IsSzU3Quot.of_mulEquiv (oTwoQuotSupEquiv hF.1) hqU3
   intro z hz
   by_contra hzQ1
-  have hzS : z ∈ S := hQ2S ((omegaOneCenterOf_le (Q2 L1 L2 S)) hz)
+  have hzS : z ∈ S := hQ2S ((RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le (Q2 L1 L2 S)) hz)
   have hz2 : z ^ 2 = 1 :=
     (SmithC27.isElemAbelian_omegaOneCenterOf (Q2 L1 L2 S)).2 z hz
   have hzsq : z * z ∈ Q1 L1 L2 S := by
@@ -467,7 +469,7 @@ theorem z2_le_q1_of_rq
   have hQ2X : (X ⊓ Q2 L1 L2 S).relIndex X ≤ q := by
     rw [Subgroup.inf_relIndex_left]
     calc (Q2 L1 L2 S).relIndex X ≤ (Q2 L1 L2 S).relIndex S :=
-          Subgroup.relIndex_le_of_le_right hXS (D15Proof.relIndex_ne_zero _ _)
+          Subgroup.relIndex_le_of_le_right hXS (relIndex_ne_zero_of_finite' _ _)
       _ = q := by
           have h := str86_relIndex_q2_s (n := 2 * a + 1) hF hB (by omega) hL2
           simpa [q] using h
@@ -475,7 +477,7 @@ theorem z2_le_q1_of_rq
       q := by
     rw [hcent, ← Subgroup.inf_relIndex_left (H := X)
       (K := Subgroup.centralizer ({z} : Set G))]
-    exact (Subgroup.relIndex_le_of_le_left hCQ (D15Proof.relIndex_ne_zero _ _)).trans hQ2X
+    exact (Subgroup.relIndex_le_of_le_left hCQ (relIndex_ne_zero_of_finite' _ _)).trans hQ2X
   have hin : (q ^ 2) ^ c ≤ q := hbig.trans hsmall
   have hq1 : 1 < q := by omega
   have hc0 : c = 0 := by

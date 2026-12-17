@@ -11,6 +11,8 @@ import CFSG.LieType.ChevTwo.OppCl.FormsSplitBasic
 import CFSG.LieType.ChevTwo.OppCl.FormsSplit
 import CFSG.LieType.ChevTwo.OppCl.FormsCases
 import CFSG.LieType.ChevTwo.OppCl.Toolkit
+import CFSG.LieType.ChevTwo.OppCl.ToolkitFlagIso
+import CFSG.LieType.ChevTwo.OppCl.ToolkitFlagSing
 
 public section
 
@@ -24,30 +26,9 @@ section Avail
 
 variable (r : ℕ) (F : Type) [Field F] [Finite F] [CharP F 2]
 
-theorem ea_Sp :
-    EA0 (spForm r F) (fun _ => True) (natRep (StatedSp r F)) ∧
-    EA1 (spForm r F) (fun _ => True) (natRep (StatedSp r F)) ∧
-    EA2 (spForm r F) (fun _ => True) (natRep (StatedSp r F)) := ea_Sp_aux r F
-
 variable (f : ℕ) (hK : Nat.card F = (2 ^ f) ^ 2) (n : ℕ)
 
-theorem ea_SU :
-    EA0 (unitaryForm 2 f hK n) (fun v => (unitaryForm 2 f hK n).β v v = 0)
-      (natRep (StatedSU n (2 ^ f) F)) ∧
-    EA1 (unitaryForm 2 f hK n) (fun v => (unitaryForm 2 f hK n).β v v = 0)
-      (natRep (StatedSU n (2 ^ f) F)) ∧
-    EA2 (unitaryForm 2 f hK n) (fun v => (unitaryForm 2 f hK n).β v v = 0)
-      (natRep (StatedSU n (2 ^ f) F)) := ea_SU_aux F f hK n
-
 variable {ι : Type} [Fintype ι] [DecidableEq ι] (Φ : QuadForm F (ι → F))
-
-omit [Finite F] [CharP F 2] in
-theorem ea_Omega (hι : 5 ≤ Fintype.card ι) :
-    EA0 Φ.polar (fun v => Φ.Q v = 0) (natRep (StatedOmega Φ.Q)) ∧
-    EA1 Φ.polar (fun v => Φ.Q v = 0) (natRep (StatedOmega Φ.Q)) ∧
-    ∀ (h : StatedOmega Φ.Q) (w : ι → F),
-      Φ.Q (natRep (StatedOmega Φ.Q) h w - w) = 0 →
-        Φ.polar.β w (natRep (StatedOmega Φ.Q) h w - w) = 0 := ea_Omega_aux F Φ hι
 
 end Avail
 
@@ -81,7 +62,7 @@ include hp2
 theorem raise_Sp (r : ℕ) :
     RaiseProp (SemiIso (spForm r F)) (natRep (StatedSp r F))
       (fun Q => isoFlag (spForm r F) (natRep (StatedSp r F)) Q) p := by
-  obtain ⟨hE0, hE1, hE2⟩ := ea_Sp r F
+  obtain ⟨hE0, hE1, hE2⟩ := ea_Sp_aux r F
   have hsymm : ∀ u v, (spForm r F).β v u = (spForm r F).σ ((spForm r F).β u v) := fun u v =>
     ((spForm r F).β_swap_of_alt (spForm_self r F) u v).trans (CharTwo.neg_eq _)
   exact raise_form (spForm r F) (fun _ => True) (spForm r F).IsTotallyIsotropic
@@ -92,13 +73,13 @@ theorem raise_Sp (r : ℕ) :
       (fun v => ⟨0, by rw [map_zero, add_zero, spForm_self]⟩) hp2 hs hP hR W hW hWinv)
     (fun Q => isoFlag (spForm r F) (natRep (StatedSp r F)) Q)
     (hflag_iso (spForm r F) (natRep (StatedSp r F)))
-    (fun Q _ g hg hΦ h1 h2 => isoFlag_inv (spForm r F) (natRep (StatedSp r F))
+    (fun Q _ g hg hΦ h1 h2 => TK.isoFlag_inv (spForm r F) (natRep (StatedSp r F))
       (isIsometric_natRep_statedSp r F) g hg hΦ Q h1 h2) hp2
 
 theorem raise_SU (f : ℕ) (hK : Nat.card F = (2 ^ f) ^ 2) (n : ℕ) :
     RaiseProp (SemiIso (unitaryForm 2 f hK n)) (natRep (StatedSU n (2 ^ f) F))
       (fun Q => isoFlag (unitaryForm 2 f hK n) (natRep (StatedSU n (2 ^ f) F)) Q) p := by
-  obtain ⟨hE0, hE1, hE2⟩ := ea_SU F f hK n
+  obtain ⟨hE0, hE1, hE2⟩ := ea_SU_aux F f hK n
   have hdiag : ∀ v, ∃ t, t + (unitaryForm 2 f hK n).σ t = (unitaryForm 2 f hK n).β v v := fun v =>
     exists_add_unitaryInvolution_eq hK (unitaryForm_symm hK v v).symm
   exact raise_form (unitaryForm 2 f hK n) (fun v => (unitaryForm 2 f hK n).β v v = 0)
@@ -112,14 +93,14 @@ theorem raise_SU (f : ℕ) (hK : Nat.card F = (2 ^ f) ^ 2) (n : ℕ) :
       hs hP hR W hW hWinv)
     (fun Q => isoFlag (unitaryForm 2 f hK n) (natRep (StatedSU n (2 ^ f) F)) Q)
     (hflag_iso (unitaryForm 2 f hK n) (natRep (StatedSU n (2 ^ f) F)))
-    (fun Q _ g hg hΦ h1 h2 => isoFlag_inv (unitaryForm 2 f hK n)
+    (fun Q _ g hg hΦ h1 h2 => TK.isoFlag_inv (unitaryForm 2 f hK n)
       (natRep (StatedSU n (2 ^ f) F)) (isIsometric_natRep_statedSU hK n) g hg hΦ Q h1 h2) hp2
 
 theorem raise_Omega_aux {ι : Type} [Fintype ι] [DecidableEq ι] (Φ : QuadForm F (ι → F))
     (hι : 5 ≤ Fintype.card ι) :
     RaiseProp (SemiIsoQ Φ) (natRep (StatedOmega Φ.Q))
       (fun Q => singFlag Φ (natRep (StatedOmega Φ.Q)) Q) p := by
-  obtain ⟨hE0, hE1, hE2⟩ := ea_Omega F Φ hι
+  obtain ⟨hE0, hE1, hE2⟩ := ea_Omega_aux F Φ hι
   have hQ : ∀ (h : StatedOmega Φ.Q) (v : ι → F), Φ.Q (natRep (StatedOmega Φ.Q) h v) = Φ.Q v :=
     fun h v => by
       rw [natRep_apply]
@@ -136,7 +117,7 @@ theorem raise_Omega_aux {ι : Type} [Fintype ι] [DecidableEq ι] (Φ : QuadForm
     (fun Rh hs hP hR W hW hWinv => split_quad p Rh Φ hp2 hs (fun g hg => (hP g hg).2) hR W hW
       hWinv)
     (fun Q => singFlag Φ (natRep (StatedOmega Φ.Q)) Q) (hflag_sing Φ (natRep (StatedOmega Φ.Q)))
-    (fun Q _ g hg hΦ h1 h2 => singFlag_inv Φ (natRep (StatedOmega Φ.Q)) hQ g hΦ.1 hΦ.2 Q h1 h2)
+    (fun Q _ g hg hΦ h1 h2 => TK.singFlag_inv Φ (natRep (StatedOmega Φ.Q)) hQ g hΦ.1 hΦ.2 Q h1 h2)
     hp2
   intro Rh hs hP hR hN Q hQ2 hNQ x hx hx1 hxc
   exact h Rh hs (fun g hg => ⟨hs hg, hP g hg⟩) hR hN Q hQ2 hNQ x hx hx1 hxc

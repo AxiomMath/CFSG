@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscAETSecViol
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf20OmegaA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -27,7 +29,7 @@ theorem isUniqueInvolution_core (hΩ : HypOmegaGen Ω) {J C P : Subgroup G} {z :
   obtain ⟨z', hz', hzm, -, -⟩ := member_data hΩ hJ hP hPC
   have : z = z' := hz.eq hz'
   subst this
-  exact isUniqueInvolution_mono hz ((tightCore_le _).trans inf_le_left) hzm
+  exact AscL62.isUniqueInvolution_of_le hz ((tightCore_le _).trans inf_le_left) hzm
 
 theorem isSylow2In_of_core (hΩ : HypOmegaGen Ω) {J C P₀ R : Subgroup G} (hJ : J ∈ Ω)
     (hP₀ : IsSylow2In P₀ J) (hP₀C : P₀ ≤ C) (hR : IsSylow2In R (tightCore (J ⊓ C))) :
@@ -98,7 +100,7 @@ theorem aViol_omegaAFam (hΩ : HypOmegaGen Ω) {c : G} (hc2 : IsPGroup 2 (Subgro
     rw [inf_eq_left.mpr hU₀R₀, hidx₀] at h1
     omega
   have hrel₁ : (conjSub x U₀).relIndex (conjSub x R₀) = 2 :=
-    AscAET.relIndex_eq_two_of_card hU₁R₁ hcard₁
+    relIndex_eq_two_of_card hU₁R₁ hcard₁
   have hcyc₁ : IsCyclic ↥(conjSub x U₀) :=
     (MulEquiv.isCyclic (Subgroup.equivMapOfInjective U₀ (MulAut.conj x).toMonoidHom
       (MulAut.conj x).injective)).mp hcyc₀
@@ -110,7 +112,7 @@ theorem aViol_omegaAFam (hΩ : HypOmegaGen Ω) {c : G} (hc2 : IsPGroup 2 (Subgro
   have hcardP : Nat.card P = 2 * Nat.card (conjSub x U₀) := by
     rw [hPJ'.natCard_eq hR₁]
     exact hcard₁
-  have hrelP : (conjSub x U₀).relIndex P = 2 := AscAET.relIndex_eq_two_of_card hU₁P hcardP
+  have hrelP : (conjSub x U₀).relIndex P = 2 := relIndex_eq_two_of_card hU₁P hcardP
   have hUΛ : (conjSub x U₀).subgroupOf C ∈ USet (omegaAFam Ω C) :=
     AscAET.mem_USet_restrict_of_sylow hJmem0 hJY hPJc hU₁P hcyc₁ hrelP
   have hUJ : (conjSub x U₀).subgroupOf C ≤ (tightCore (J ⊓ C)).subgroupOf C :=
@@ -168,7 +170,7 @@ theorem aViol_omegaAFam (hΩ : HypOmegaGen Ω) {c : G} (hc2 : IsPGroup 2 (Subgro
       have h1 := isSylow2In_map_subtype_iff.mpr hR'syl
       rwa [Subgroup.map_subgroupOf_eq_of_le hJY] at h1
     have hRN : R'.map C.subtype ≤ Subgroup.normalizer ((tightCore (M ⊓ C) : Subgroup G) : Set G) := by
-      have h1 := map_le_normalizer_map hR'N
+      have h1 := normalizer_map_subtype hR'N
       rwa [Subgroup.map_subgroupOf_eq_of_le hKY] at h1
     have hRz : R'.map C.subtype ≤ Subgroup.centralizer ({zM} : Set G) :=
       T3.le_centralizer_of_le_normalizer' hzM hRN
@@ -214,7 +216,7 @@ theorem aViol_omegaAFam (hΩ : HypOmegaGen Ω) {c : G} (hc2 : IsPGroup 2 (Subgro
     rw [conjSub_tightCore, hinf] at h2
     have hgM : conjSub (g : G) M ∈ Ω := hΩ.conjInvariant _ M hM
     have hgP : IsSylow2In (conjSub (g : G) PM) (conjSub (g : G) M) :=
-      Sec6Gen.isSylow2In_conjSub hPM _
+      IsSylow2In.conj hPM _
     have hgPC : conjSub (g : G) PM ≤ C := by
       have := conjSub_mono (n := (g : G)) hPMC
       rwa [hCn] at this

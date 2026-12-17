@@ -214,7 +214,7 @@ theorem Ctx.isA2_QB (hc : Ctx M Q Z B) {w : ℕ} (hw : Width Q Z w) (hw2 : 2 ≤
     rw [← hπr, ← M'.sq_eq _ hrQ, h3]
     exact h'.reg.one
   have hK : 1 < Nat.card (GaloisField 2 n) := by
-    rw [h'.card, card_conjSubgroup]
+    rw [h'.card, natCard_conjSubgroup]
     have := hc.hyp.q4
     omega
   have hiff := isA2_iff (M₀ := M') h'.reg h'.card hK T ha ha' hTπ

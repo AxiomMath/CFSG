@@ -3,6 +3,8 @@ module
 public import CFSG.CharacterTheory.Wreathed.OriginalCoordinates
 public import CFSG.CharacterTheory.Semidihedral.CenterAndOrders
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -15,15 +17,6 @@ structure FourFusionModel {M : Type*} [Group M] (Q : Subgroup M) (x : M) : Prop 
   four : ∀ u v : M, orderOf u = 2 → orderOf v = 2 → u * v = v * u → u ≠ v →
     u = x ∨ v = x ∨ u * v = x
   conj : ∀ t : M, orderOf t = 2 → t ≠ x → ∃ y ∈ Q, y * t * y⁻¹ = t * x
-
-theorem orderOf_mul_eq_two {M : Type*} [Group M] {u v : M} (hu : orderOf u = 2)
-    (hv : orderOf v = 2) (huv : u * v = v * u) (hne : u ≠ v) : orderOf (u * v) = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hu2 : u ^ 2 = 1 := hu ▸ pow_orderOf_eq_one u
-  have hv2 : v ^ 2 = 1 := hv ▸ pow_orderOf_eq_one v
-  rw [orderOf_eq_prime_iff]
-  refine ⟨by rw [Commute.mul_pow huv, hu2, hv2, one_mul], fun h => hne ?_⟩
-  rw [eq_inv_of_mul_eq_one_left h, inv_eq_of_mul_eq_one_right (by rw [← pow_two]; exact hv2)]
 
 theorem FourFusionModel.exists_central_four {M R : Type*} [Group M] [Group R]
     {Q : Subgroup M} {x : M} (hM : FourFusionModel Q x) (ι : R →* M)
@@ -75,13 +68,13 @@ theorem sd_fourFusionModel (n : ℕ) (hn : 4 ≤ n) :
     change Semidihedral.element n hn3 i e = Semidihedral.z n ∨
       Semidihedral.element n hn3 j f = Semidihedral.z n ∨
       Semidihedral.element n hn3 i e * Semidihedral.element n hn3 j f = Semidihedral.z n
-    rcases Semidihedral.exponent_cases e with rfl | rfl
+    rcases zmod2_cases e with rfl | rfl
     · obtain rfl := (Semidihedral.rotation_involution_iff n hn3 i).mp hu
       exact Or.inl (Semidihedral.z_eq_element n hn3).symm
-    rcases Semidihedral.exponent_cases f with rfl | rfl
+    rcases zmod2_cases f with rfl | rfl
     · obtain rfl := (Semidihedral.rotation_involution_iff n hn3 j).mp hv
       exact Or.inr (Or.inl (Semidihedral.z_eq_element n hn3).symm)
-    have h2 := orderOf_mul_eq_two hu hv huv hne
+    have h2 := GH74.GLS.IVK.orderOf_mul_of_commute hu hv huv hne
     rw [Semidihedral.element_reflection_mul, show (1 + 1 : ZMod 2) = 0 by decide] at h2 ⊢
     rw [(Semidihedral.rotation_involution_iff n hn3 _).mp h2]
     exact Or.inr (Or.inr (Semidihedral.z_eq_element n hn3).symm)
@@ -91,7 +84,7 @@ theorem sd_fourFusionModel (n : ℕ) (hn : 4 ≤ n) :
     obtain ⟨⟨i, e⟩, rfl⟩ := (Semidihedral.coordinateEquiv _ hn3).symm.surjective t
     change orderOf (Semidihedral.element _ hn3 i e) = 2 at ht
     change Semidihedral.element _ hn3 i e ≠ Semidihedral.z _ at htz
-    rcases Semidihedral.exponent_cases e with rfl | rfl
+    rcases zmod2_cases e with rfl | rfl
     · obtain rfl := (Semidihedral.rotation_involution_iff _ hn3 i).mp ht
       exact absurd (Semidihedral.z_eq_element _ hn3).symm htz
     refine ⟨Semidihedral.r (k + 4) ^ (2 ^ (k + 1)), ?_, ?_⟩
@@ -121,10 +114,6 @@ theorem sd_fourFusionModel (n : ℕ) (hn : 4 ≤ n) :
     push_cast
     linear_combination (1 - 3 * (2 : ZMod (Semidihedral.modulus (k + 4))) ^ k) * h8
 
-theorem wreath_half_add_half (k : ℕ) :
-    ((2 ^ k : ℕ) : ZMod (2 ^ (k + 1))) + ((2 ^ k : ℕ) : ZMod (2 ^ (k + 1))) = 0 := by
-  rw [← Nat.cast_add, ← two_mul, ← pow_succ', ZMod.natCast_self]
-
 theorem wreath_fourFusionModel (k : ℕ) (hk : 1 ≤ k) :
     FourFusionModel (Wreathed.Original.Y (2 ^ (k + 1)))
       (Wreathed.element (2 ^ (k + 1)) (2 ^ k : ℕ) (2 ^ k : ℕ) 0) where
@@ -143,8 +132,8 @@ theorem wreath_fourFusionModel (k : ℕ) (hk : 1 ≤ k) :
     change Wreathed.element _ a b e ≠ Wreathed.element _ c d f at hne
     change Wreathed.element _ a b e = _ ∨ Wreathed.element _ c d f = _ ∨
       Wreathed.element _ a b e * Wreathed.element _ c d f = _
-    rcases Wreathed.swap_exponent_cases e with rfl | rfl <;>
-      rcases Wreathed.swap_exponent_cases f with rfl | rfl
+    rcases zmod2_cases e with rfl | rfl <;>
+      rcases zmod2_cases f with rfl | rfl
     · rcases (Wreathed.element_base_involution_iff k a b).mp hu with
         ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
       · exact Or.inl rfl
@@ -162,7 +151,7 @@ theorem wreath_fourFusionModel (k : ℕ) (hk : 1 ≤ k) :
       obtain rfl : c = d := by linear_combination huv.2.1
       exact Or.inr (Or.inl (Wreathed.unique_central_involution k _ hv
         ((Wreathed.element_mem_center_iff _ hm c c 0).mpr ⟨rfl, rfl⟩)))
-    · have h2 := orderOf_mul_eq_two hu hv huv hne
+    · have h2 := GH74.GLS.IVK.orderOf_mul_of_commute hu hv huv hne
       have hab := (Wreathed.element_swap_involution_iff _ a b).mp hu
       have hcd := (Wreathed.element_swap_involution_iff _ c d).mp hv
       rw [Wreathed.element_swap_mul, show (1 + 1 : ZMod 2) = 0 by decide] at h2 ⊢
@@ -173,13 +162,13 @@ theorem wreath_fourFusionModel (k : ℕ) (hk : 1 ≤ k) :
       · exact absurd (by linear_combination -h1' + hab + hcd - h1) hne0
   conj t ht htx := by
     obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by omega⟩
-    have hhh := wreath_half_add_half (j + 1)
+    have hhh := two_pow_add_self (j + 1)
     obtain ⟨⟨a, b, e⟩, rfl⟩ := (Wreathed.coordinateEquiv (2 ^ (j + 1 + 1))).symm.surjective t
     change orderOf (Wreathed.element _ a b e) = 2 at ht
     change Wreathed.element _ a b e ≠ _ at htx
     change ∃ y ∈ Wreathed.Original.Y (2 ^ (j + 1 + 1)),
       y * Wreathed.element _ a b e * y⁻¹ = Wreathed.element _ a b e * _
-    rcases Wreathed.swap_exponent_cases e with rfl | rfl
+    rcases zmod2_cases e with rfl | rfl
     · refine ⟨Wreathed.Original.d _, Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl), ?_⟩
       rw [Wreathed.Original.d_eq, Wreathed.conjugate_base_by_swap, Wreathed.element_base_mul]
       rcases (Wreathed.element_base_involution_iff (j + 1) a b).mp ht with

@@ -195,7 +195,7 @@ theorem excluded433_B2_odd (q : TauCeti.PrimePower) (hv : (TauCeti.LieTypeIndex.
     ((TauCeti.LieTypeIndex.valid_iff _).1 hv).1
   have hdup := (TauCeti.LieTypeIndex.isDuplicateRepresentative_iff _).not.mp
     ((TauCeti.LieTypeIndex.valid_iff _).1 hv).2
-  have := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField ⟨.B 2 q, hv⟩
+  have := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField ⟨.B 2 q, hv⟩
   have hcard :
       Nat.card ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.B 2 q, hv⟩) = q.p ^ q.exponent := by
     rw [TauCeti.ValidLieTypeIndex.card_fixedField]

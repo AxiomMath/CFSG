@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.F48Small.G2dK
 public import CFSG.Certificates.Kernel.F48Small.PackSound
+import CFSG.Certificates.Kernel.Spor.PK.MiscBase
 
 public section
 
@@ -104,14 +105,14 @@ theorem walkC_sound (P : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → Bool) (
     have hrest : walkC P a₀ l (e + 1) = true := by
       cases hb : Nat.beq (e / 512) a₀ <;> rw [hb] at h
       · exact h
-      · rw [andB_eq, Bool.and_eq_true] at h
+      · rw [KS.PK.andB_eq, Bool.and_eq_true] at h
         exact h.2
     cases k with
     | zero =>
       have hb : Nat.beq (e / 512) a₀ = true := by
         rw [Nat.beq_eq]
         simpa using ha
-      rw [hb, andB_eq, Bool.and_eq_true] at h
+      rw [hb, KS.PK.andB_eq, Bool.and_eq_true] at h
       simpa using h.1
     | succ k =>
       have e1 : e + 1 + k = e + (k + 1) := by omega
@@ -123,6 +124,6 @@ theorem candAt_iff (CA CB VR : List (List ℕ)) (YR : List ℕ) (U a b c j t r :
     candAt CA CB VR YR U a b c j t r = true ↔
       j < 4 ∧ t < 32 ∧ r < 32 ∧ getK (getKL CA t) a = U ∧
       getK (getKL CB t) b = getK YR r ∧ getK (getKL CA t) c = getK (getKL VR r) j := by
-  simp only [candAt, andB_eq, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq]
+  simp only [candAt, KS.PK.andB_eq, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq]
 
 end CFSG.KC.F48S

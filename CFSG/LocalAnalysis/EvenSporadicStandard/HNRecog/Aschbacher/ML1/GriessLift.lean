@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Aschbacher.ML1.FibreSplit
 public import CFSG.RankThree.Literature.FSmithForm
 public import CFSG.Assembly.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Abelianization.Defs
 
 public section
 

@@ -1,7 +1,6 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ThreeFourTwoDefs
-public import Certificates.Certificate31064
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.MaxD2HeisSound
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ThreeFourTwoSporMax
 import CFSG.LocalAnalysis.RankThreeTheoremC.ConstrainedStructure3Aux
@@ -12,6 +11,9 @@ import CFSG.Sporadic.Bridge.HeSurj
 public import CFSG.RankThree.PartOne.KS.HeSevenData
 public import CFSG.Sporadic.He
 public import CFSG.Sporadic.HeldB.CertPChain
+import Certificates.Kernel.He31064.Final
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -19,19 +21,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.TenThirteen
 
 open CFSG.Open Subgroup
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
-
-private theorem card_inf_centralizer_eq_card_center {G : Type*} [Group G] (H : Subgroup G) :
-    Nat.card (H ⊓ centralizer (H : Set G) : Subgroup G) = Nat.card (center H) := by
-  have h : (center H).map H.subtype = H ⊓ centralizer (H : Set G) := by
-    ext x
-    constructor
-    · rintro ⟨y, hy, rfl⟩
-      exact ⟨y.2, mem_centralizer_iff.mpr fun t ht =>
-        congrArg Subtype.val (mem_center_iff.mp hy ⟨t, ht⟩)⟩
-    · rintro ⟨hxH, hxC⟩
-      exact ⟨⟨x, hxH⟩, mem_center_iff.mpr fun t =>
-        Subtype.ext (mem_centralizer_iff.mp hxC t t.2), rfl⟩
-  rw [← h, card_map_of_injective H.subtype_injective]
 
 theorem pRank_and_card_inf_centralizer_of_card_cube {G : Type*} [Group G] [Finite G] {p : ℕ}
     [Fact p.Prime] {T : Subgroup G} (hT : Nat.card T = p ^ 3) (hexp : ∀ x ∈ T, x ^ p = 1)
@@ -215,27 +204,6 @@ section HeNormalizer
 
 open CFSG.Sporadic.He (J card_J heEquivJ)
 
-private theorem exists_maximal_of_mulEquiv {A A' : Type*} [Group A] [Group A'] {n : ℕ}
-    (e : A ≃* A') (h : ∃ R : Subgroup A, Nat.card R = n ∧ ∀ Y : Subgroup A, R ≤ Y → Y = R ∨ Y = ⊤) :
-    ∃ R : Subgroup A', Nat.card R = n ∧ ∀ Y : Subgroup A', R ≤ Y → Y = R ∨ Y = ⊤ := by
-  obtain ⟨R, hRc, hRmax⟩ := h
-  refine ⟨R.map e.toMonoidHom, by rw [card_map_of_injective e.injective, hRc], fun Y hY => ?_⟩
-  have hle : R ≤ Y.map e.symm.toMonoidHom := by
-    intro r hr
-    exact ⟨e r, hY ⟨r, hr, rfl⟩, by simp⟩
-  rcases hRmax _ hle with h | h
-  · left
-    rw [← h, map_map]
-    convert (map_id Y).symm
-    ext x
-    simp
-  · right
-    rw [eq_top_iff]
-    intro x _
-    have : e.symm x ∈ Y.map e.symm.toMonoidHom := h ▸ mem_top _
-    obtain ⟨y, hy, hyx⟩ := this
-    rwa [show y = x from e.symm.injective hyx] at hy
-
 theorem heSeven_normalizer_facts_of
     (hmax : ∃ R : Subgroup J, Nat.card R = 6174 ∧ ∀ Y : Subgroup J, R ≤ Y → Y = R ∨ Y = ⊤)
     {K : Type} [Group K] [Finite K]
@@ -255,10 +223,6 @@ theorem heSeven_normalizer_facts_of
     rw [Nat.card_congr eK.toEquiv]
     exact CFSG.Sporadic.He.card_He
   exact sylow_seven_normalizer_of_maximal hKc hRc hRmax T
-
-theorem heSeven_maximal_J :
-    ∃ R : Subgroup J, Nat.card R = 6174 ∧ ∀ Y : Subgroup J, R ≤ Y → Y = R ∨ Y = ⊤ :=
-  Certificates.certificate31064
 
 end HeNormalizer
 
@@ -285,7 +249,7 @@ theorem threeFourTwoNoneAt_he :
   have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
   obtain ⟨hc, hexp, hnc⟩ := heSeven_sylow_shape hK T
   obtain ⟨h2, hZ⟩ := pRank_and_card_inf_centralizer_of_card_cube hc hexp hnc
-  obtain ⟨hsol, hmax⟩ := heSeven_normalizer_facts_of heSeven_maximal_J hK T
+  obtain ⟨hsol, hmax⟩ := heSeven_normalizer_facts_of KD.He31064.maximal hK T
   exact ⟨h2, hZ, hsol, hmax⟩
 
 end CFSG.LocalAnalysis.RankThreeTheoremC.TenThirteen

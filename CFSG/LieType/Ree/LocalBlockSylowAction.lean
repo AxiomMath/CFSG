@@ -4,6 +4,11 @@ public import CFSG.LieType.Ree.ReducedWordBorelExtraction
 public import CFSG.LieType.Chevalley.ParabolicDegreeIntersection
 public import CFSG.LocalAnalysis.ComponentInitial.RootPairRestriction
 public import CFSG.LieType.Chevalley.GraphFixedSylowOpposition
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public noncomputable section
 
@@ -90,7 +95,7 @@ theorem map_conj_reeFixedOrbitUnipotent
   rw [reeFixedOrbitUnipotent, reeFixedOrbitNegUnipotent,
     Subgroup.map_inf_eq _ _ _ (MulAut.conj _).injective,
     (canonical_weyl_root_transport t.tag K).1 _ _ fun α hα => (mem_fixedOrbitRoots_iff.1 hα).1,
-    image_fixedOrbitRoots, map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer hn)]
+    image_fixedOrbitRoots, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Subgroup.le_normalizer hn)]
 
 theorem map_conj_reeFixedOrbitNegUnipotent
     (j : Fin t.fixedOrbitCount) :
@@ -102,7 +107,7 @@ theorem map_conj_reeFixedOrbitNegUnipotent
   rw [reeFixedOrbitUnipotent, reeFixedOrbitNegUnipotent,
     Subgroup.map_inf_eq _ _ _ (MulAut.conj _).injective,
     (canonical_weyl_root_transport t.tag K).1 _ _ fun α hα => isRoot_of_mem_neg_fixedOrbitRoots hα,
-    image_neg_fixedOrbitRoots, map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer hn)]
+    image_neg_fixedOrbitRoots, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Subgroup.le_normalizer hn)]
 
 theorem conj_mem_reeFixedOrbitNegUnipotent
     {j : Fin t.fixedOrbitCount} {x : ModGL t.tag K}
@@ -498,7 +503,7 @@ theorem pow_card_sub_one_mem_reeFixedOrbitUnipotent
   have hN := reeFixedTorus_le_normalizer_reeFixedOrbitUnipotent j hh
   have hv' : h * v * h⁻¹ ∈ t.reeFixedOrbitUnipotent K a j :=
     (Subgroup.mem_normalizer_iff.1 hN v).1 hv
-  obtain ⟨u', hu', e⟩ := exists_mul_pow_eq_mul_pow hv' hN (Nat.card K - 1)
+  obtain ⟨u', hu', e⟩ := mul_pow_mem_of_normalizes hv' hN (Nat.card K - 1)
   rw [show h * v = h * v * h⁻¹ * h by group, e,
     pow_card_sub_one_eq_one_of_mem_diagonalGroup (torusGroup_le_diagonalGroup
       (Subgroup.mem_inf.1 hh).1), mul_one]
@@ -514,7 +519,7 @@ theorem not_dvd_index_reeFixedOrbitUnipotent
     (not_dvd_natCard_sub_one (K := K) t.prime) fun x hx => ?_
   rw [Subgroup.mem_subgroupOf]
   have hxB := mem_reeFixedBorel_of_mem_normalizer x.2
-    (mem_normalizer_of_mem_normalizer_subgroupOf hXM hx)
+    (AGLEmbedding.ParabHub.mem_normalizer_of_subgroupOf hXM hx)
   exact pow_card_sub_one_mem_reeFixedOrbitUnipotent (Subgroup.mem_inf.2 ⟨x.2, hxB⟩)
 
 theorem le_of_isPGroup_of_le_normalizer {G : Type*} [Group G] [Finite G] {p : ℕ}
@@ -540,10 +545,10 @@ theorem card_le_card_reeFixedOrbitUnipotent
     IsPGroup.toSylow_coe _ _
   obtain ⟨P, hP⟩ := (hQ.of_equiv (Subgroup.subgroupOfEquivOfLe hQM).symm).exists_le_sylow
   calc Nat.card Q = Nat.card (Q.subgroupOf (t.reeLocalBlock K a j)) :=
-        (card_subgroupOf_of_le hQM).symm
+        (natCard_subgroupOf_eq_natCard_of_le hQM).symm
     _ ≤ Nat.card P := Subgroup.card_le_of_le hP
     _ = Nat.card PX := by rw [Sylow.card_eq_multiplicity, Sylow.card_eq_multiplicity]
-    _ = Nat.card (t.reeFixedOrbitUnipotent K a j) := by rw [hPX, card_subgroupOf_of_le hXM]
+    _ = Nat.card (t.reeFixedOrbitUnipotent K a j) := by rw [hPX, natCard_subgroupOf_eq_natCard_of_le hXM]
 
 theorem mem_normalizer_map_conj
     {j : Fin t.fixedOrbitCount} {w : ModGL t.tag K}
@@ -752,10 +757,10 @@ theorem injective_pairAutRestrict_reeLocalBlock
   obtain ⟨hYeq, -⟩ := reeFixedOrbitNegUnipotent_eq_map_conj hm hmn
   have hmapU : (PX : Subgroup (t.reeLocalBlock K a j)).map (MulAut.conj w).toMonoidHom =
       (t.reeFixedOrbitNegUnipotent K a j).subgroupOf (t.reeLocalBlock K a j) := by
-    rw [hPX, map_conj_subgroupOf hXM, hYeq]
+    rw [hPX, Timmesfeld.Bridge.map_conj_subgroupOf_eq hXM, hYeq]
   have hgen : (PX : Subgroup (t.reeLocalBlock K a j)) ⊔
       (PX : Subgroup (t.reeLocalBlock K a j)).map (MulAut.conj w).toMonoidHom = ⊤ := by
-    rw [hmapU, hPX, ← subgroupOf_sup_of_le hXM hYM]
+    rw [hmapU, hPX, ← sup_subgroupOf hXM hYM]
     exact Subgroup.subgroupOf_self _
   have h := (large_Ree_root_pair_restriction (Ω := MulAction.orbit (t.reeLocalBlock K a j) ξ)
     (ξ := ξo) (U := PX) hΩ hUξ hUn hreg w hw hgen).1

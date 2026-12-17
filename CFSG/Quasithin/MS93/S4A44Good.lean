@@ -86,7 +86,7 @@ theorem commutator_uloc_le_usup_of_le_normalizer (hC : CentHyp (puAmalgam h.le))
   obtain ⟨ψ, -, hψ⟩ := exists_natural_Uloc h hφ hμ
   obtain ⟨n, hn⟩ := hφ.1
   have hFn : Nat.card F = 2 ^ n := by rw [Nat.card_eq_fintype_card, hn]
-  have : CharP F 2 := FFC.charP_two_of_card_pow hFn
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hFn
   have hk2 := finrank_commN_qv h hφ hC hb hμ hμσ hψ
   have hXU : X ≤ Subgroup.normalizer (Uloc h.le L μ : Set (puAmalgam h.le).Universal) :=
     hXs.trans (stab_le_normalizer_uloc h μ)
@@ -253,7 +253,7 @@ theorem IsGoodPathB.extend (hb4 : 4 < critDist (puAmalgam h.le))
       Qv (puAmalgam h.le) (p (N - critDist (puAmalgam h.le) + 2)) := by
     rw [zm_smul]; exact htZ
   have hMN2 : IsMVtx (puAmalgam h.le) (t • p (N - 2)) := by
-    rw [isMVtx_smul, hp'.isMVtx_iff (by omega)]
+    rw [PU.isMVtx_smul, hp'.isMVtx_iff (by omega)]
     exact ⟨fun _ => ⟨m - 1, by omega⟩, fun _ => hp.mvtx⟩
   have hadj1 : (puAmalgam h.le).treeGraph.Adj (p (N - 2)) (p (N - 1)) := by
     simpa [show N - 2 + 1 = N - 1 by omega] using hp.adj (N - 2) (by omega)

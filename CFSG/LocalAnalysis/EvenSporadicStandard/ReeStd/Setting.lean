@@ -48,7 +48,7 @@ theorem z_ne_one : H.z ≠ 1 := by
 theorem E_le_M : H.E ≤ H.M := H.E_le.trans H.L_le
 
 theorem comm_z {l : G} (hl : l ∈ H.M) : l * H.z = H.z * l := by
-  have h : l ∈ centralizer ({H.z} : Set G) := H.centralizer_eq ▸ mem_sup_left hl
+  have h : l ∈ centralizer ({H.z} : Set G) := H.centralizer_eq ▸ Subgroup.mem_sup_left hl
   exact mem_centralizer_singleton_iff.1 h
 
 theorem comm_z_L {l : G} (hl : l ∈ H.L) : l * H.z = H.z * l := H.comm_z (H.L_le hl)
@@ -79,10 +79,10 @@ theorem mem_centralizer_iff {x : G} :
     · left; rw [h, mul_one]; exact hl
     · right; rw [h, mul_assoc, H.z_mul_self, mul_one]; exact hl
   · rintro (h | h)
-    · exact H.centralizer_eq ▸ mem_sup_left h
+    · exact H.centralizer_eq ▸ Subgroup.mem_sup_left h
     · have : x = (x * H.z) * H.z⁻¹ := by group
       rw [this, H.centralizer_eq]
-      exact mul_mem (mem_sup_left h) (inv_mem (mem_sup_right (mem_zpowers _)))
+      exact mul_mem (Subgroup.mem_sup_left h) (inv_mem (Subgroup.mem_sup_right (mem_zpowers _)))
 
 theorem E_comm {a b : G} (ha : a ∈ H.E) (hb : b ∈ H.E) : a * b = b * a := by
   have h1 := H.sq_E _ (mul_mem ha hb)

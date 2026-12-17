@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -42,7 +43,7 @@ theorem not_weaklyClosed_of_commute_conj {G : Type} [Group G] {z g : G}
   have hle : (Subgroup.zpowers z).map (MulAut.conj g).toMonoidHom ≤
       Subgroup.normalizer ((Subgroup.zpowers z : Subgroup G) : Set G) := by
     rw [hmap, Subgroup.zpowers_le]
-    exact mem_normalizer_zpowers_of_commute hc
+    exact LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm hc
   have := h g hle
   rw [hmap] at this
   exact hnot (this ▸ Subgroup.mem_zpowers _)
@@ -52,7 +53,7 @@ theorem not_autWeaklyClosed_of_commute_conj {S : Type} [Group S] {σ : MulAut S}
     (hnot : MulAut.conj x * σ * (MulAut.conj x)⁻¹ ∉ Subgroup.zpowers σ) :
     ¬ AutWeaklyClosed σ := by
   intro h
-  exact hnot (h x (mem_normalizer_zpowers_of_commute hc))
+  exact hnot (h x (LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm hc))
 
 theorem outerRow_of_forall_pow_three_inner {S : Type} [Group S] [Finite S]
     (h : ∀ σ : MulAut S, σ ^ 3 = 1 → σ ∈ (MulAut.conj : S →* MulAut S).range) : OuterRow S :=

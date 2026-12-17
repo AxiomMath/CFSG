@@ -106,8 +106,8 @@ theorem sec11D8Hom_range {a b : G} (ha4 : a ^ 4 = 1) (hb2 : b * b = 1)
   apply le_antisymm
   · rintro _ ⟨x, rfl⟩
     rcases x with i | i
-    · exact mem_sup_left (pow_mem (mem_zpowers a) _)
-    · exact mul_mem (mem_sup_left (pow_mem (mem_zpowers a) _)) (mem_sup_right (mem_zpowers b))
+    · exact Subgroup.mem_sup_left (pow_mem (mem_zpowers a) _)
+    · exact mul_mem (Subgroup.mem_sup_left (pow_mem (mem_zpowers a) _)) (Subgroup.mem_sup_right (mem_zpowers b))
   · refine sup_le (zpowers_le.mpr ⟨DihedralGroup.r 1, ?_⟩) (zpowers_le.mpr ⟨DihedralGroup.sr 0, ?_⟩)
     · show sec11Pw a 1 = a
       have : (1 : ZMod 4).val = 1 := rfl
@@ -132,12 +132,12 @@ theorem sec11_isD8_of {t r : G} (ht : t * t = 1) (hr : r * r = 1) (h4 : (t * r) 
   have key := sec11_isD8_of_ab h4 ht hba h2
   have hsup : zpowers (t * r) ⊔ zpowers t = zpowers t ⊔ zpowers r := by
     apply le_antisymm
-    · refine sup_le (zpowers_le.mpr (mul_mem (mem_sup_left (mem_zpowers t))
-        (mem_sup_right (mem_zpowers r)))) (zpowers_le.mpr (mem_sup_left (mem_zpowers t)))
-    · refine sup_le (zpowers_le.mpr (mem_sup_right (mem_zpowers t))) (zpowers_le.mpr ?_)
+    · refine sup_le (zpowers_le.mpr (mul_mem (Subgroup.mem_sup_left (mem_zpowers t))
+        (Subgroup.mem_sup_right (mem_zpowers r)))) (zpowers_le.mpr (Subgroup.mem_sup_left (mem_zpowers t)))
+    · refine sup_le (zpowers_le.mpr (Subgroup.mem_sup_right (mem_zpowers t))) (zpowers_le.mpr ?_)
       have hr' : r = t * (t * r) := by rw [← mul_assoc, ht, one_mul]
       have hmem : t * (t * r) ∈ zpowers (t * r) ⊔ zpowers t :=
-        mul_mem (mem_sup_right (mem_zpowers t)) (mem_sup_left (mem_zpowers (t * r)))
+        mul_mem (Subgroup.mem_sup_right (mem_zpowers t)) (Subgroup.mem_sup_left (mem_zpowers (t * r)))
       rwa [← hr'] at hmem
   rw [hsup] at key
   exact key

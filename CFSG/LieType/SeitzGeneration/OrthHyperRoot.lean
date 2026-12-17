@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.SeitzGeneration.OrthHyperRad
 public import CFSG.ClassicalGroups.Orthogonal.RootCenters
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 

@@ -7,6 +7,7 @@ import all CFSG.Quasithin.EmptyFaithful.A10ConfigurationClasses
 import all CFSG.Quasithin.EmptyFaithful.A10ConfigurationNineModel
 import all CFSG.Quasithin.EmptyFaithful.A10ConfigurationTenModel
 import all CFSG.Quasithin.EmptyFaithful.A10ConfigurationElevenModel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -43,7 +44,7 @@ theorem fm_comm_M2 : ∀ y ∈ M2h, fm * y = y * fm := by decide +kernel
 theorem M2h_decomp : ∀ y ∈ M2h, ∃ a ∈ H1m, ∃ w ∈ T2h, y = a * w := by decide +kernel
 
 theorem card_M2h : Nat.card M2h = 24 := by
-  rw [card_eq_finset_card]
+  rw [natCard_eq_filter]
   decide +kernel
 
 theorem fm_pts : ∃ i : Fin 5, i ≠ 0 ∧ fm = ptm false 0 * ptm false i ∧

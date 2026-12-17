@@ -5,6 +5,7 @@ public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 public import Mathlib.Data.Rat.Floor
 public import Mathlib.GroupTheory.PGroup
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -111,7 +112,7 @@ theorem card_a7SylSub : Nat.card a7SylSub = 8 := by
 theorem not_two_dvd_index_a7SylSub : ¬ 2 ∣ a7SylSub.index := by
   have h := a7SylSub.card_mul_index
   rw [card_a7SylSub,
-    CFSG.AGLEmbeddingD2.McLaughlin.OrdinaryProofs.card_alternatingGroup_seven] at h
+    card_alt7] at h
   omega
 
 theorem mem_a7SylSub_of_normalizes {g : alternatingGroup (Fin 7)}

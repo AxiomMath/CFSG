@@ -20,7 +20,7 @@ theorem le_J (hb : IsTransvectionBlocks J 𝓗) (hH : H ∈ 𝓗) : H ≤ J := b
 
 theorem le_stabSub (hb : IsTransvectionBlocks J 𝓗) (hH : H ∈ 𝓗) :
     H ≤ stabSub (commSub (⊤ : Subgroup V) H) :=
-  B1.le_stabSub_of_invariant (hb.stab H hH)
+  le_stabSub_of_forall (hb.stab H hH)
 
 theorem le_centSub (hb : IsTransvectionBlocks J 𝓗) (hH : H ∈ 𝓗) (hH' : H' ∈ 𝓗) (hne : H ≠ H') :
     H ≤ centSub (commSub (⊤ : Subgroup V) H') :=
@@ -96,7 +96,7 @@ theorem card_autSub_le_two [Finite V] (hV : ∀ v : V, v ^ 2 = 1) (hb : IsTransv
     (hmov : ¬ commSub (⊤ : Subgroup V) H ≤ fixV B) :
     Nat.card (autSub B (commSub (⊤ : Subgroup V) H)) ≤ 2 := by
   have hB2 : IsA2 B B :=
-    ⟨le_rfl, fun h => hmov (by rw [h, B1.fixV_bot]; exact le_top), hB⟩
+    ⟨le_rfl, fun h => hmov (by rw [h, S146zU.UF0.fixV_bot]; exact le_top), hB⟩
   have hA2 := (B1.isA2_autSub hB2 hBst hmov).isElemAbelian2
   have hcard := B1.card_elemAbelian hA2
   have hdvd : Nat.card (autSub B (commSub (⊤ : Subgroup V) H)) ∣ 6 := by
@@ -116,9 +116,6 @@ theorem card_autSub_le_two [Finite V] (hV : ∀ v : V, v ^ 2 = 1) (hb : IsTransv
 end IsTransvectionBlocks
 
 namespace B1
-
-theorem fixV_sup (A D : Subgroup (MulAut V)) : fixV (A ⊔ D) = fixV A ⊓ fixV D :=
-  CFSG.Quasithin.FixVLat.fixV_sup_eq A D
 
 theorem card_sup_zpowers {t : MulAut V} (hsq : t * t = 1) {D : Subgroup (MulAut V)}
     (hcomm : ∀ d ∈ D, t * d = d * t) (htD : t ∉ D) :
@@ -242,7 +239,7 @@ theorem two_mul_card_fixV_sup [Finite V] {W C : Subgroup V} (hWC : W ⊓ C = ⊥
       Nat.card ↥(W ⊓ fixV (Subgroup.zpowers t)) * Nat.card ↥(fixV D ⊓ C) := by
     have := card_sup_mul_card_inf (W ⊓ fixV (Subgroup.zpowers t)) (fixV D ⊓ C)
     rwa [hinf2, Subgroup.card_bot, mul_one, ← hFM] at this
-  rw [fixV_sup]
+  rw [RankThree.S4Free.Stell.fixV_sup_eq_inf]
   calc 2 * Nat.card ↥(fixV (Subgroup.zpowers t) ⊓ fixV D)
       = 2 * (Nat.card ↥(W ⊓ fixV (Subgroup.zpowers t)) * Nat.card ↥(fixV D ⊓ C)) := by
         rw [hcardFM]

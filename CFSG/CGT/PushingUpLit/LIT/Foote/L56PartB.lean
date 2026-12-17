@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.PushingUpLit.LIT.Foote.L56Four
 public import CFSG.CGT.PushingUpLit.LIT.Foote.L56Comm
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -91,10 +93,10 @@ theorem commutator_le_blockU_of_centralizes {T : Subgroup G}
   have hTJ' : ⁅T, J⁆ = ⁅J, T⁆ := Subgroup.commutator_comm T J
   have hH : J ⊔ T ≤ Subgroup.normalizer (oTwoIn J : Set G) :=
     sup_le (SixThree.le_normalizer_oTwoIn J)
-      (hTN.trans (SixThree.normalizer_le_normalizer_oTwoIn J))
+      (hTN.trans (ThreeFromEight.normalizer_le_normalizer_oTwoIn J))
   have hO2 : ⁅J, T⁆ ≤ oTwoIn J := by
     have h := commutator_commutator_le_of_rotate (H := J ⊔ T) (H₁ := J) (H₂ := J) (H₃ := T)
-      (N := oTwoIn J) le_sup_left le_sup_left le_sup_right ((oTwoIn_le J).trans le_sup_left) hH
+      (N := oTwoIn J) le_sup_left le_sup_left le_sup_right ((SixThree.oTwoIn_le J).trans le_sup_left) hH
       hO (by rw [hTJ']; exact hO)
     rwa [hJ.perfect] at h
   exact c.commutator_le_blockU_of_le_oTwoIn hTN hO2
@@ -113,7 +115,7 @@ theorem not_centralizes_blockU (hA : FooteTheoremA) {z₀ : G} (hz : ZData J z�
     rw [h, Subgroup.card_bot] at hW4
     omega
   have hWp : IsPGroup 2 W := IsPGroup.of_card (n := 2) (by rw [hW4]; norm_num)
-  have hT1 : T ≠ ⊥ := ne_bot_of_isSylowOf_even hT (even_card_of_isPGroup hWp hW1 hWle)
+  have hT1 : T ≠ ⊥ := ComponentClassification.Asc76.Sec4.ne_bot_of_even hT (even_card_of_isPGroup hWp hW1 hWle)
   have hTE : T ≤ eSub J g := hT.le
   have hTJg : T ≤ rightConjugate J g := hTE.trans inf_le_left
   have hTN : T ≤ Subgroup.normalizer (J : Set G) := hTE.trans inf_le_right
@@ -161,7 +163,7 @@ theorem not_centralizes_blockU (hA : FooteTheoremA) {z₀ : G} (hz : ZData J z�
   have hVC : ∀ a ∈ blockU J, ∀ b ∈ C, a * b = b * a := fun a ha b hb =>
     (hCcen b hb a (blockU_le J ha)).symm
   have hmem : ∀ x ∈ blockU J ⊔ C, ∃ a ∈ blockU J, ∃ b ∈ C, x = a * b := fun x hx =>
-    (mem_sup_iff_of_commute hVC).1 hx
+    (reduce_mem_sup_of_commute hVC).1 hx
   have hVc : ∀ a ∈ blockU J, ∀ b ∈ blockU J, a * b = b * a := hJ.blockU_comm
   have hVs : ∀ a ∈ blockU J, a * a = 1 := hJ.blockU_sq_eq_one
   have hV'c : ∀ x ∈ blockU J ⊔ C, ∀ y ∈ blockU J ⊔ C, x * y = y * x := by

@@ -70,7 +70,7 @@ theorem exists_isSylowOf_seven_le_centralizer (h : Hyp141 D L₁ L₂ X) (h1422 
     disjoint_iff.mp (IsPGroup.disjoint_of_ne 2 3 (by norm_num) O X hO2 h.sylow.isPGroup)
   have hcardX : Nat.card X = 9 := card_X h
   have hcardR : Nat.card R = Nat.card O * 9 := by
-    have h := CFSG.GH74.Uniqueness.card_sup_mul_card_inf' (A := O) (C := X) hXnO
+    have h := Walter.W67.Sec52.card_sup_mul_card_inf (A := O) (C := X) hXnO
     rw [hOX, Subgroup.card_bot, mul_one, hcardX] at h
     rw [hR, sup_comm]
     exact h

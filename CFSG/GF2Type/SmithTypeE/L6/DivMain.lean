@@ -4,6 +4,8 @@ public import CFSG.GF2Type.SmithTypeE.L6.DivOrbit
 public import CFSG.GF2Type.SmithTypeE.L6.TrBase
 public import CFSG.LargeExtraspecial.S14SMKDeltaBasic
 public import CFSG.GF2Type.SmithTypeE.L6.IdMod
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -17,20 +19,6 @@ open Subgroup CFSG.Open CFSG.LargeExtraspecial CFSG.LargeExtraspecial.S14
 open CFSG.LargeExtraspecial.S14.SMK (Inputs10 z_not_mem_Qa mem_centralizer_of_mem_Qa mem_cMbar)
 open CFSG.LargeExtraspecial.SMod20 (V)
 open scoped MatrixGroups
-
-theorem card_range_eq_index {H X : Type*} [Group H] (f : H → X) (K : Subgroup H)
-    (hK : ∀ a b, f a = f b ↔ a⁻¹ * b ∈ K) : Nat.card (Set.range f) = K.index := by
-  rw [Subgroup.index]
-  refine Nat.card_congr (Equiv.ofBijective (fun q : H ⧸ K => (⟨Quotient.liftOn' q f
-    (fun a b hab => (hK a b).mpr (QuotientGroup.leftRel_apply.mp hab)), by
-      induction q using QuotientGroup.induction_on with | H a => exact ⟨a, rfl⟩⟩ :
-      Set.range f)) ⟨fun q q' hqq => ?_, fun y => ?_⟩).symm
-  · induction q using QuotientGroup.induction_on with | H a => ?_
-    induction q' using QuotientGroup.induction_on with | H b => ?_
-    have e : f a = f b := congrArg Subtype.val hqq
-    exact QuotientGroup.eq.mpr ((hK a b).mp e)
-  · obtain ⟨_, a, rfl⟩ := y
-    exact ⟨QuotientGroup.mk a, rfl⟩
 
 variable {G : Type} [Group G] [Finite G] {S : Setting G}
 
@@ -116,34 +104,6 @@ theorem isOm_conj (c : cMa S k) {b : G} (hb : IsOm S k b) :
 end Omega
 
 
-theorem card_conj_orbit {H P : Type*} [Group H] [Group P] (σ : H →* P) (F : P) :
-    Nat.card (Set.range fun c : H => σ c * F * (σ c)⁻¹) =
-      ((centralizer ({F} : Set P)).comap σ).index := by
-  refine card_range_eq_index _ _ fun a b => ?_
-  rw [mem_comap, mem_centralizer_singleton_iff, map_mul, map_inv]
-  constructor
-  · intro h
-    calc (σ a)⁻¹ * σ b * F = (σ a)⁻¹ * (σ b * F * (σ b)⁻¹) * σ b := by group
-      _ = (σ a)⁻¹ * (σ a * F * (σ a)⁻¹) * σ b := by rw [h]
-      _ = F * ((σ a)⁻¹ * σ b) := by group
-  · intro h
-    calc σ a * F * (σ a)⁻¹ = σ a * (F * ((σ a)⁻¹ * σ b)) * (σ b)⁻¹ := by group
-      _ = σ a * ((σ a)⁻¹ * σ b * F) * (σ b)⁻¹ := by rw [h]
-      _ = σ b * F * (σ b)⁻¹ := by group
-
-theorem card_perm_orbit {H X : Type*} [Group H] (τ : H →* Equiv.Perm X) (x : X) :
-    Nat.card (Set.range fun c : H => τ c x) =
-      ((MulAction.stabilizer (Equiv.Perm X) x).comap τ).index := by
-  refine card_range_eq_index _ _ fun a b => ?_
-  rw [mem_comap, MulAction.mem_stabilizer_iff, map_mul, map_inv, Equiv.Perm.smul_def,
-    Equiv.Perm.mul_apply]
-  constructor
-  · intro h
-    rw [← h, perm_inv_apply_self]
-  · intro h
-    calc τ a x = τ a ((τ a)⁻¹ (τ b x)) := by rw [h]
-      _ = τ b x := perm_apply_inv_self _ _
-
 section Main
 
 variable
@@ -203,7 +163,7 @@ theorem fK_mem_UA (hw : S.width = 10) {k : G} (hvQ : k * S.z * k⁻¹ ∈ S.QG)
     fK S k ψ b ∈ UA (planeOf S ψ k).val ∧ fK S k ψ b ≠ 1 := by
   have hbM := conj_mem_M_of_commute S k hb.2.2.1
   have hL : k * b * k⁻¹ ∈ S.L0 k :=
-    ⟨(SME.mem_Qa_iff S k _).mpr (by
+    ⟨(Quasithin.H13.AS91.mem_Qa_iff_conj S k _).mpr (by
       rw [show k⁻¹ * (k * b * k⁻¹) * k = b by group]
       exact hb.2.1), hbM⟩
   rw [fK_of_mem S k ψ hbM]
@@ -214,7 +174,7 @@ theorem fK_mem_UA (hw : S.width = 10) {k : G} (hvQ : k * S.z * k⁻¹ ∈ S.QG)
     have h2 := congrArg Subtype.val (piM_injective ψ hb1)
     have h3 : k * b * k⁻¹ ∈ S.QG := (S.ρ_eq_one_iff _).mp h2
     apply hb.2.2.2
-    rw [SME.mem_Qa_iff, inv_inv]
+    rw [Quasithin.H13.AS91.mem_Qa_iff_conj, inv_inv]
     exact h3
 
 include I in
@@ -290,7 +250,7 @@ theorem piM_eq_tvP_of_mem_Qa (hφ : IsModelPhi S ψ φ) (hw : S.width = 10) {g :
   have hka : k⁻¹ * S.z * k⁻¹⁻¹ = k⁻¹ * S.z * k := by rw [inv_inv]
   have haQ : k⁻¹ * S.z * k⁻¹⁻¹ ∈ S.QG := by
     rw [hka]
-    exact (SME.mem_Qa_iff S k S.z).mp hzQv
+    exact (Quasithin.H13.AS91.mem_Qa_iff_conj S k S.z).mp hzQv
   have hane : k⁻¹ * S.z * k⁻¹⁻¹ ≠ S.z := by
     intro h
     apply hvne
@@ -302,7 +262,7 @@ theorem piM_eq_tvP_of_mem_Qa (hφ : IsModelPhi S ψ φ) (hw : S.width = 10) {g :
   have hvx : k * S.z * k⁻¹ ≠ g * S.z * g⁻¹ := fun h => hxQ (h ▸ hvQ)
   have hx'Q : c₀ * S.z * c₀⁻¹ ∈ S.QG := by
     rw [hx']
-    exact SME.mem_Qa_symm S ((SME.mem_Qa_iff S g _).mp hv.2) hvx
+    exact SME.mem_Qa_symm S ((Quasithin.H13.AS91.mem_Qa_iff_conj S g _).mp hv.2) hvx
   have hzx : Commute (g * S.z * g⁻¹) S.z := mem_centralizer_singleton_iff.mp hxM
   have hx'a : Commute (c₀ * S.z * c₀⁻¹) (k⁻¹ * S.z * k) := by
     rw [hx']
@@ -310,7 +270,7 @@ theorem piM_eq_tvP_of_mem_Qa (hφ : IsModelPhi S ψ φ) (hw : S.width = 10) {g :
   have hx'Qa : c₀ * S.z * c₀⁻¹ ∉ S.Qa k⁻¹ := by
     intro h
     apply hxQ
-    have := (SME.mem_Qa_iff S k⁻¹ _).mp h
+    have := (Quasithin.H13.AS91.mem_Qa_iff_conj S k⁻¹ _).mp h
     rwa [hx', show k⁻¹⁻¹ * (k⁻¹ * (g * S.z * g⁻¹) * k) * k⁻¹ = g * S.z * g⁻¹ by group] at this
   have hx'ne : c₀ * S.z * c₀⁻¹ ≠ S.z := fun h => hx'Qa (by rw [h]; exact hzQa)
   have hx'Om : IsOm S k (c₀ * S.z * c₀⁻¹) := ⟨isConj_iff.mpr ⟨c₀, rfl⟩, hx'Q, hx'a, hx'Qa⟩
@@ -388,9 +348,9 @@ theorem piM_eq_tvP_of_mem_Qa (hφ : IsModelPhi S ψ φ) (hw : S.width = 10) {g :
       calc σ c * fK S k ψ (c₀ * S.z * c₀⁻¹) =
           (σ c * fK S k ψ (c₀ * S.z * c₀⁻¹) * (σ c)⁻¹) * σ c := by group
         _ = fK S k ψ (c₀ * S.z * c₀⁻¹) * σ c := by rw [← h]
-    have e1 := card_conj_orbit σ (fK S k ψ (c₀ * S.z * c₀⁻¹))
+    have e1 := OddStandard.SmallF3.HarrisU33.S4A.card_conj_orbit σ (fK S k ψ (c₀ * S.z * c₀⁻¹))
     rw [hr1] at e1
-    have e2 := card_perm_orbit τ (planeOf S ψ c₀)
+    have e2 := E7.card_perm_orbit τ (planeOf S ψ c₀)
     rw [hr2] at e2
     rw [← Nat.card_coe_set_eq, e1]
     have h336 := ncard_meetCard_one (planeOf S ψ k⁻¹).2

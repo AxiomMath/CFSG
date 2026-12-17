@@ -44,9 +44,6 @@ theorem normalizer_eq_of_normalized9 (hC : Ctx9 G z k S M p) {N B : Subgroup G} 
   · have : (⊤ : Subgroup G) ≤ N := h ▸ hBN
     exact hN.1 (top_le_iff.mp this)
 
-omit [Finite G] in
-theorem Fs_eq_sup (N : Subgroup G) : Fs N = Fm N ⊔ Em N := Subgroup.map_sup _ _ _
-
 theorem Op_le_pPrimeCoreOf {q : ℕ} (hq : q.Prime) (hp : p.Prime) (hqp : q ≠ p) (N : Subgroup G) :
     Op q N ≤ pPrimeCoreOf p N := by
   have : Fact q.Prime := ⟨hq⟩
@@ -155,7 +152,7 @@ theorem lemma9_6c (h512 : IG_5_12) (h19 : B_signalizer_19_9) (h118 : IG_11_8)
         (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr ha))
     have haFm : a ∈ Fm N := by
       refine mem_Fm_of_centralizes_Fs haN ?_
-      rw [Fs_eq_sup]
+      rw [Thm1.Fs_eq_sup]
       exact sup_le (hD.trans hDa) hEa
     have hmem : a ∈ A ⊓ pPrimeCoreOf p N :=
       ⟨ha, Dcore_le_pPrimeCoreOf hp N (hD haFm)⟩
@@ -190,9 +187,9 @@ theorem lemma9_6c (h512 : IG_5_12) (h19 : B_signalizer_19_9) (h118 : IG_11_8)
       have := Subgroup.mem_centralizer_iff.mp (hYcen hyG) (k : G) hkE
       exact Subtype.ext this.symm
     have hEm0 : Em N = ⊥ := by
-      rw [Em_def', hlayer, Subgroup.map_bot]
+      rw [Final.Thm4.Em_eq, hlayer, Subgroup.map_bot]
     refine le_antisymm ?_ hOpFs
-    rw [Fs_eq_sup, hEm0, sup_bot_eq]
+    rw [Thm1.Fs_eq_sup, hEm0, sup_bot_eq]
     calc Fm N ≤ Op p N ⊔ Dcore p N := hFmle
       _ = Op p N := by rw [hD0, sup_bot_eq]
 

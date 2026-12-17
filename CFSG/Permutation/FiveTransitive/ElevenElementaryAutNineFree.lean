@@ -32,7 +32,7 @@ theorem nine_not_dvd_card
   have hdim : Module.finrank (ZMod 11) A ≤ 3 := by
     by_contra hn
     have hb : 11 ^ 4 ≤ 11 ^ Module.finrank (ZMod 11) A :=
-      pow_le_pow_right' (by norm_num) (show 4 ≤ Module.finrank (ZMod 11) A by omega)
+      pow_le_pow_right (by norm_num) (show 4 ≤ Module.finrank (ZMod 11) A by omega)
     norm_num at hb
     omega
   let b := Module.finBasis (ZMod 11) A

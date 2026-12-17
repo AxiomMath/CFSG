@@ -4,6 +4,9 @@ public import CFSG.GH74.GLS.Stage2.Bender.Thm2.Proofs10
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.KInftyNat
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.Closed
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.Der10C2
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -17,12 +20,6 @@ open scoped commutatorElement
 section Helpers
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem mem_normalizer_sup {A B : Subgroup G} {g : G} (hA : g ∈ normalizer (A : Set G))
-    (hB : g ∈ normalizer (B : Set G)) : g ∈ normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  apply mem_normalizer_of_map_conj_eq
-  rw [Subgroup.map_sup, map_conj_eq_of_mem_normalizer hA, map_conj_eq_of_mem_normalizer hB]
 
 theorem kInfty_ne_bot (hk : KInfty_facts) {p : ℕ} (hp : p.Prime) {R : Subgroup G} (hR : IsPGroup p ↥R)
     (hne : R ≠ ⊥) : kInfty R ≠ ⊥ := by
@@ -94,7 +91,7 @@ theorem exists_NV (hk : KInfty_facts) (ctx : Ctx10 G z k S M p Q T U t g) {R : S
     exists_coatom_ge_normalizer ctx.ctx9.simple ctx.ctx9.coatom.1 (hR₀R.trans hRM) hR₀ne
   have hRN : R ≤ N := Subgroup.le_normalizer.trans (hNR.trans hNle)
   have hRnormNP : R ≤ normalizer ((Op p M ⊓ normalizer ((kInfty R : Subgroup G) : Set G) : Subgroup G) : Set G) :=
-    fun x hx => mem_normalizer_inf (le_normalizer_Op' p M (hRM hx))
+    fun x hx => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer_Op' p M (hRM hx))
       (Subgroup.le_normalizer (hNR (Subgroup.le_normalizer hx)))
   have hNPpg : IsPGroup p ↥(Op p M ⊓ normalizer ((kInfty R : Subgroup G) : Set G)) :=
     ctx.ctx9.P_pgroup.to_le inf_le_left
@@ -102,11 +99,11 @@ theorem exists_NV (hk : KInfty_facts) (ctx : Ctx10 G z k S M p Q T U t g) {R : S
     refine ⟨fun hb => hR.1.1 (le_bot_iff.mp (le_sup_left.trans hb.le)),
       hRp.to_sup_of_normal_right' hNPpg hRnormNP,
       sup_le (le_inf hRM hRN) (le_inf (inf_le_left.trans (Op_le' p M)) (inf_le_right.trans hNle)),
-      fun x hx => mem_normalizer_sup (hTR hx) (mem_normalizer_inf
+      fun x hx => mem_normalizer_sup_of_mem (hTR hx) (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf
         (le_normalizer_Op' p M (ctx.T_le_M hx)) (Subgroup.le_normalizer (hNR (hTR hx)))), ?_⟩
     refine Cov10.mono ?_ hR.1.2.2.2.2
-    exact fun x hx => ⟨⟨hx.1, hNle (hNR hx.2)⟩, mem_normalizer_sup hx.2
-      (mem_normalizer_inf (le_normalizer_Op' p M hx.1) (Subgroup.le_normalizer (hNR hx.2)))⟩
+    exact fun x hx => ⟨⟨hx.1, hNle (hNR hx.2)⟩, mem_normalizer_sup_of_mem hx.2
+      (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer_Op' p M hx.1) (Subgroup.le_normalizer (hNR hx.2)))⟩
   obtain ⟨V, hVmax, hRsV⟩ := exists_maxIn_above (𝒮 := {V' : Subgroup G | R0 k p T U (M ⊓ N) V'}) hRs0
   refine ⟨N, V, hN, hNle, hVmax, hRsV, R0_mono inf_le_left hVmax.1, ?_⟩
   have hNQ : Q ⊓ normalizer (R : Set G) ≤ Q ⊓ normalizer (V : Set G) := by

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.SBd8Rk2Abs
 public import CFSG.Quasithin.Background.GoldschmidtS146RLatG2
 public import CFSG.LieType.Chevalley.ExactG2FiniteOrder
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -91,7 +92,7 @@ theorem g2Std_normalizer_eq :
       (borelGroup Tag.G2 F).subgroupOf (adjointGroup Tag.G2 F) := by
   have hUC : posUnipotent Tag.G2 F ≤ adjointGroup Tag.G2 F := posUnipotent_le_adjointGroup
   ext x
-  rw [mem_normalizer_subgroupOf_iff hUC x, Subgroup.mem_subgroupOf,
+  rw [kg7One_mem_normalizer_iff hUC x, Subgroup.mem_subgroupOf,
     ← (borel_self_normalizers Tag.G2 F).1, Subgroup.mem_inf]
   exact ⟨fun h => ⟨x.2, h⟩, fun h => h.2⟩
 
@@ -116,12 +117,6 @@ theorem g2Std_normalizer_ne_top [Finite F] (hF4 : 4 ≤ Nat.card F) :
   obtain ⟨-, hC, -⟩ := exact_G2_finite_order F (rfl : Nat.card F = Nat.card F)
   rw [hC] at h1
   exact g2Std_card_ne hF4 h1.symm
-
-theorem g2Std_isSylowTwoOf [Finite F] [CharP F 2] :
-    IsSylowTwoOf ((posUnipotent Tag.G2 F).subgroupOf (adjointGroup Tag.G2 F)) ⊤ := by
-  have : Finite (ModGL Tag.G2 F) := finite_modGL
-  exact isSylowTwoOf_subgroupOf_top (isSylowTwoOf_iff_isSylowOf.2
-    (unique_Chevalley_positive_Sylow (τ := Tag.G2) (K := F) 2).1)
 
 theorem famG2_std [Finite ↥(adjointGroup Tag.G2 F)] [Finite F] [CharP F 2] {n : ℕ}
     (hF : Nat.card F = 2 ^ n) (hn : 2 ≤ n) {A : Subgroup (MulAut ↥(adjointGroup Tag.G2 F))}

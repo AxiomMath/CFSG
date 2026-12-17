@@ -22,10 +22,6 @@ include h
 
 theorem irrPlus : IrrPlus (normalClosure Γ L) I := h.1
 
-theorem invariant_X : Invariant X I := h.2.2.1
-
-theorem homogeneous : Homogeneous (normalClosure Γ L) := h.2.2.2.2.1
-
 theorem selfDual : SelfDual (normalClosure Γ L) I := h.2.2.2.2.2.2.1
 
 theorem faithful : FaithfulOn (normalClosure Γ L) I := h.2.2.2.2.2.2.2.1

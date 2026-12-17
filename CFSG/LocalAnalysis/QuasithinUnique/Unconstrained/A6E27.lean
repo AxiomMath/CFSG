@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_12Aux
+import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Group.End.PermSixPowNine
 
 public section
 
@@ -11,8 +13,6 @@ open CFSG.Open
 section E27
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem perm6_pow_nine : ∀ σ : Equiv.Perm (Fin 6), σ ^ 9 = 1 → σ ^ 3 = 1 := by decide +kernel
 
 theorem exists_elemAbelian_nine {K : Subgroup G} (eK : ↥K ≃* alternatingGroup (Fin 6)) :
     ∃ P : Subgroup G, P ≤ K ∧ IsElemAbelian 3 P ∧ Nat.card P = 9 := by
@@ -35,7 +35,7 @@ theorem exists_elemAbelian_nine {K : Subgroup G} (eK : ↥K ≃* alternatingGrou
     have h9'' : ((eK (x : ↥K) : alternatingGroup (Fin 6)) : Equiv.Perm (Fin 6)) ^ 9 = 1 := by
       have := congrArg (fun y : ↥K => ((eK y : alternatingGroup (Fin 6)) : Equiv.Perm (Fin 6))) h9'
       simpa using this
-    have h3'' := perm6_pow_nine _ h9''
+    have h3'' := perm_six_pow_nine _ h9''
     apply eK.injective
     apply Subtype.ext
     simpa using h3''
@@ -100,7 +100,7 @@ theorem exists_elemAbelian_27 {K : Subgroup G} (eK : ↥K ≃* alternatingGroup 
     have hucomm : ∀ u v : ↥P × ↥Q, u * v = v * u := by
       intro u v
       refine Prod.ext (Subtype.ext ?_) (Subtype.ext ?_)
-      · exact isElemAbelian_mul_comm hP u.1.2 v.1.2
+      · exact IsElemAbelian.comm hP u.1.2 v.1.2
       · exact hQcomm _ u.2.2 _ v.2.2
     refine ⟨⟨⟨fun x y => ?_⟩⟩, fun x hx => ?_⟩
     · obtain ⟨u, hu⟩ := x.2

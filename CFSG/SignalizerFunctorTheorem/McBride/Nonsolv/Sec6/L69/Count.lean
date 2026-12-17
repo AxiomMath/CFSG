@@ -1,6 +1,7 @@
 module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec6.L69.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -19,8 +20,8 @@ theorem card_orbit_mul_card_inf_normalizer (H V : Subgroup Γ)
   let _ : MulAction V (lcal H) :=
     { smul := fun v J => ⟨J.1.map (MulAut.conj (v : Γ)).toMonoidHom,
         map_conj_mem_lcal J.2 (hV v.2)⟩
-      one_smul := fun J => Subtype.ext (map_conj_one J.1)
-      mul_smul := fun v w J => Subtype.ext (L514.map_conj_map_conj J.1 (w : Γ) (v : Γ)).symm }
+      one_smul := fun J => Subtype.ext (map_conj_one' J.1)
+      mul_smul := fun v w J => Subtype.ext (Subgroup.map_conj_map_conj J.1 (w : Γ) (v : Γ)).symm }
   let x : lcal H := ⟨J₀, hJ₀⟩
   have h1 := Nat.card_congr (MulAction.orbitProdStabilizerEquivGroup V x)
   rw [Nat.card_prod] at h1
@@ -36,10 +37,10 @@ theorem card_orbit_mul_card_inf_normalizer (H V : Subgroup Γ)
       right_inv := fun J => rfl }
   let e2 : MulAction.stabilizer V x ≃ (V ⊓ Subgroup.normalizer (J₀ : Set Γ) : Subgroup Γ) :=
     { toFun := fun v => ⟨v.1, Subgroup.mem_inf.mpr ⟨v.1.2,
-        map_conj_eq_self_iff.mp (congrArg Subtype.val (MulAction.mem_stabilizer_iff.mp v.2))⟩⟩
+        map_conjHom_eq_iff_mem_normalizer.mp (congrArg Subtype.val (MulAction.mem_stabilizer_iff.mp v.2))⟩⟩
       invFun := fun g => ⟨⟨g.1, (Subgroup.mem_inf.mp g.2).1⟩,
         MulAction.mem_stabilizer_iff.mpr
-          (Subtype.ext (map_conj_eq_self_iff.mpr (Subgroup.mem_inf.mp g.2).2))⟩
+          (Subtype.ext (map_conjHom_eq_iff_mem_normalizer.mpr (Subgroup.mem_inf.mp g.2).2))⟩
       left_inv := fun v => rfl
       right_inv := fun g => rfl }
   rw [← Nat.card_congr e1, ← Nat.card_congr e2]

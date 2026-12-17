@@ -7,6 +7,7 @@ import CFSG.RankThree.GF2n.Stroth78.Sec4PlusFixedSq
 import CFSG.GroupTheory.Alt8InvolutionCentralizer
 import CFSG.LargeExtraspecial.AS35QCoLin
 import CFSG.RankThree.GF2n.Stroth78.Sec2Seventeen
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
   instCommGroupOfIsSimpleGroupOfIsNilpotent
@@ -74,7 +75,7 @@ theorem six_lt_finrank_commSpaceOf_Xsub_of_mulEquiv_alt8
   have hidx : K.index = (MulAction.orbit ↥(Xsub S a) ã).ncard :=
     MulAction.index_stabilizer ↥(Xsub S a) ã
   have hW64 : Nat.card ↥(commSpaceOf ρ ⊤) ≤ 64 := by
-    rw [CFSG.LargeExtraspecial.AS35QCo.natCard_submodule]
+    rw [natCard_submodule]
     calc 2 ^ finrank (ZMod 2) ↥(commSpaceOf ρ ⊤) ≤ 2 ^ 6 :=
           Nat.pow_le_pow_right (by norm_num) hle
       _ = 64 := by norm_num

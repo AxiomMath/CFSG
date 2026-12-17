@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoB.Branch55
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoB.Act55
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoB.XStruct
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoB.Normal55
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -103,7 +107,7 @@ theorem Level55.eq_O2K_of_sup_pair (d : Level55 G t z) {M : Subgroup G}
     refine d.z_mem_of_commutators fun a ha b hb => ?_
     obtain ⟨m, hm, p, hp, rfl⟩ := hdec a (d.R0_le_O2K ha)
     obtain ⟨m', hm', p', hp', rfl⟩ := hdec b (d.R0_le_O2K hb)
-    rw [commutatorElement_mul_left_eq (O2In_centPair_comm hp
+    rw [OddStandard.SmallF3.Omega.commutatorElement_mul_left_central (O2In_centPair_comm hp
         (mul_mem (hMY hm') (d.pair_le_O2K hp'))),
       commutatorElement_mul_right_eq (O2In_centPair_comm hp' (hMY hm))]
     simp only [commutatorElement_def]
@@ -135,7 +139,7 @@ theorem Level55.invariant_le_pair_or_eq (d : Level55 G t z) {M : Subgroup G}
     rw [← this, mul_inv_cancel_right]
     exact ha
   have hWK : ∀ k ∈ centPair z t, ∀ w ∈ M ⊔ pair z t, k * w * k⁻¹ ∈ M ⊔ pair z t := fun k hk =>
-    conj_mem_sup_of_invariant (hMK k hk) (hpairK k hk)
+    keyRR_fwd (hMK k hk) (hpairK k hk)
   rcases d.irred (M ⊔ pair z t) le_sup_right (sup_le hMY d.pair_le_O2K) hWK with h | h
   · left
     exact le_sup_left.trans h.le
@@ -214,12 +218,12 @@ theorem Level55.eq_K_of_sup_O2K (d : Level55 G t z) {N : Subgroup G} (hNK : N �
       exact Subgroup.mul_mem_sup (mul_mem hcn he) (mem_zpowers y)
     have hWinv : ∀ k' ∈ centPair z t, ∀ w ∈ pair z t ⊔ zpowers y,
         k' * w * k'⁻¹ ∈ pair z t ⊔ zpowers y := fun k' hk' =>
-      conj_mem_sup_of_conj_mem (fun a ha => mem_sup_left (d.conj_pair hk' a ha))
+      conj_mem_sup_of_conj_mem (fun a ha => Subgroup.mem_sup_left (d.conj_pair hk' a ha))
         (conj_mem_zpowers_of_conj_mem (hWK k' hk'))
     have hWY : pair z t ⊔ zpowers y ≤ O2In (centPair z t) :=
       sup_le d.pair_le_O2K (zpowers_le.2 hyY)
     rcases d.irred _ le_sup_left hWY hWinv with h | h
-    · exact hyp (h ▸ mem_sup_right (mem_zpowers y))
+    · exact hyp (h ▸ Subgroup.mem_sup_right (mem_zpowers y))
     · obtain ⟨a, ha, b, hb, hab⟩ := d.exists_noncomm_O2K
       have hcen : pair z t ≤ centralizer ((zpowers y : Subgroup G) : Set G) := by
         intro p hp

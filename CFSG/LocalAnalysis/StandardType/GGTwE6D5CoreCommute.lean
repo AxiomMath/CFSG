@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGTwE6D5CoreLang
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -113,7 +114,7 @@ private theorem rootChar_eq_one_of_split [CharP L 2]
       rootDiagUnit_one, ← hg_eq]
     exact hgpow
   have hcb : c⁻¹ * b = 1 := funext fun j =>
-    Units.ext (eq_one_of_pow_four_eq_one_of_charTwo (by
+    Units.ext (eq_one_of_pow_four_eq_one (by
       simpa using congrArg Units.val (congrFun hcb4 j)))
   intro γ hγ; exact (inv_mul_eq_one.1 hcb).symm ▸ hc γ hγ
 

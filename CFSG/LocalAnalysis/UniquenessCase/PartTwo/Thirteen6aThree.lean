@@ -44,14 +44,14 @@ theorem s136a_false_of_two_members_of_k_eq_one
   have hE₁ : ∃ E₁ ≤ L, IsElemAbelian 3 E₁ ∧ 1 ≤ CFSG.Open.pRank 3 E₁ ∧ Permutes E₁ D.T := by
     rcases hLshape with hL2 | hLU
     · exact S17.exists_elemAbelian_permutes_of_isL2_even hLM hLn
-        (s136a_even_of_isPowTwo hLpow (s13_two_le_of_isL2 hL2)) hL2
+        (s136a_even_of_isPowTwo hLpow (UC22.two_le_of_isL2 hL2)) hL2
     · exact S17.exists_elemAbelian_permutes_of_isSU3_even hLM hLn
         (s136a_even_of_isPowTwo hLpow (s13_two_le_of_isU3 hLU))
         (uc22p22d_isSU3_of_isU3 hL.2.2 hLU)
   have hE₂ : ∃ E₂ ≤ K, IsElemAbelian 3 E₂ ∧ 1 ≤ CFSG.Open.pRank 3 E₂ ∧ Permutes E₂ D.T := by
     rcases hKshape with hK2 | hKU
     · exact S17.exists_elemAbelian_permutes_of_isL2_even hKM hKn
-        (s136a_even_of_isPowTwo hKpow (s13_two_le_of_isL2 hK2)) hK2
+        (s136a_even_of_isPowTwo hKpow (UC22.two_le_of_isL2 hK2)) hK2
     · exact S17.exists_elemAbelian_permutes_of_isSU3_even hKM hKn
         (s136a_even_of_isPowTwo hKpow (s13_two_le_of_isU3 hKU))
         (uc22p22d_isSU3_of_isU3 hK.2.2 hKU)
@@ -72,7 +72,7 @@ theorem s136a_false_of_two_members_of_k_eq_one
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
     exact D.M.mul_mem (D.M.mul_mem (hO2M hnO) (hEKM hy)) (D.M.inv_mem (hO2M hnO))
   · intro hbot
-    rw [hbot, s13_Rank13_pRank_bot Nat.prime_three] at hXrank
+    rw [hbot, RankThreeUC.ProofSupport.ClauseBLayerAction.pRank_bot_eq Nat.prime_three] at hXrank
     omega
   · exact CFSG.Goldschmidt.Sec82.not_isCyclic_of_two_le_pRank Nat.prime_three hXrank
 
@@ -98,14 +98,14 @@ theorem s136a_three_not_mem
     (hshape : ∀ L ∈ calC D.M, ∃ n, IsPowTwo n ∧ (IsL2 (Bar2 L) n ∨ IsU3 (Bar2 L) n))
     {V₀ V : Subgroup G} {hV : Hyp125 D V₀ V} (h1 : S17.R17_1At D V₀ V hV) : 3 ∉ D.sig := by
   intro h3
-  have hk : D.k = 1 := Data.k_eq_one_of_three_mem D hSg hS.sig_eq h3
+  have hk : D.k = 1 := s16c13beta_main_k_eq_one D hSg hS.sig_eq h3
   have hsum := uc22s2121e3_pRank_eq_sum hThin hCyc hS hSg h3
   have hS3 : CFSG.Open.pRank 3 (F13.Sp D.M 3) ≤ 1 := hS.hyp131.smallS 3 h3
   have hM3 : 3 ≤ CFSG.Open.pRank 3 D.M := hx.three_le 3 h3
   have hterm : ∀ J ∈ s13_compsP (Bar2 D.M) 3, CFSG.Open.pRank 3 J ≤ 1 := by
     intro J hJ
     obtain ⟨hJc, -⟩ := s13_mem_compsP.mp hJ
-    obtain ⟨L, hL, rfl⟩ := s13_exists_calC_of_component D.M hJc
+    obtain ⟨L, hL, rfl⟩ := UC22.uc22p21c_exists_calC_of_component D.M hJc
     rw [s13_pRank_barImage Nat.prime_three (by norm_num) (s13_le_of_mem_calC hL)]
     rcases uc22s2121e3_pRank_le_of_mem_calC hS.hyp131 Nat.prime_three (by norm_num) hL with
       h1 | ⟨⟨m, hm, hU, hpm⟩, -⟩
@@ -130,8 +130,8 @@ theorem s136a_three_not_mem
     omega
   obtain ⟨J₁, hJ₁, J₂, hJ₂, hJne⟩ :=
     Finset.one_lt_card.mp (by omega : 1 < (s13_compsP (Bar2 D.M) 3).card)
-  obtain ⟨L₁, hL₁, hbar₁⟩ := s13_exists_calC_of_component D.M (s13_mem_compsP.mp hJ₁).1
-  obtain ⟨L₂, hL₂, hbar₂⟩ := s13_exists_calC_of_component D.M (s13_mem_compsP.mp hJ₂).1
+  obtain ⟨L₁, hL₁, hbar₁⟩ := UC22.uc22p21c_exists_calC_of_component D.M (s13_mem_compsP.mp hJ₁).1
+  obtain ⟨L₂, hL₂, hbar₂⟩ := UC22.uc22p21c_exists_calC_of_component D.M (s13_mem_compsP.mp hJ₂).1
   refine s136a_false_of_two_members_of_k_eq_one hThin hS h1 hk hL₁ hL₂ ?_
     (hshape L₁ hL₁) (hshape L₂ hL₂)
   intro h

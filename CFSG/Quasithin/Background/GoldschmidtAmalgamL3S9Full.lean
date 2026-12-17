@@ -124,7 +124,7 @@ theorem inf_Vv_le_Vv_of_involution {b : ℕ} (hb : critDist (A ⊔ B) A B V = b)
     rw [← mem_conjSub, hconj2] at this
     exact this
   by_contra hnle
-  obtain ⟨c, hcX, hcU⟩ := IsConcreteLE.not_le_iff_exists.1 hnle
+  obtain ⟨c, hcX, hcU⟩ := not_le_iff_exists_mem_notMem.1 hnle
   have hab : IsElemAbelian 2 (Vv V t) := h.isElemAbelian_Vv_B hs.type_one
   have hab' : IsElemAbelian 2 (Vv V t') := h.isElemAbelian_Vv_B ht'
   have hΘt : Theta z V a t ≤ Vv V t := h.Theta_le_Vv ha hs.adj01.symm
@@ -132,9 +132,9 @@ theorem inf_Vv_le_Vv_of_involution {b : ℕ} (hb : critDist (A ⊔ B) A B V = b)
   have hΘt' : Theta z V a' t' ≤ Vv V t' := h.Theta_le_Vv ha' hs.adj34
   have hVa't' : Vv V a' ≤ Vv V t' := Vv_le_Vv_of_adj hs.adj34 ha'
   obtain ⟨θ₁, hθ₁, v₁, hv₁, hc₁⟩ := exists_mul_of_mem_sup_of_commute (fun k hk w hw =>
-    isElemAbelian_comm hab (hΘt hk) (hVat hw)) (hXa hcX)
+    StandardType.a8nr_comm_of_mem hab (hΘt hk) (hVat hw)) (hXa hcX)
   obtain ⟨θ₂, hθ₂, v₂, hv₂, hc₂⟩ := exists_mul_of_mem_sup_of_commute (fun k hk w hw =>
-    isElemAbelian_comm hab' (hΘt' hk) (hVa't' hw)) (hXa' hcX)
+    StandardType.a8nr_comm_of_mem hab' (hΘt' hk) (hVa't' hw)) (hXa' hcX)
   have hv₁β : v₁ ∈ Vv V β := Vv_le_Vv_of_adj hs.adj12 ha hv₁
   have hv₂β : v₂ ∈ Vv V β := Vv_le_Vv_of_adj hs.adj23.symm ha' hv₂
   have hθ₁U : θ₁ ∉ Vv V β := fun hm => hcU (by
@@ -161,7 +161,7 @@ theorem inf_Vv_le_Vv_end {m : ℕ} {p : ℕ → CosetGeom (A ⊔ B) A B} (c : Od
   have hm := c.six_le
   have hb := c.crit_eq
   have h0 : vtype (p 0) = false := c.vtype_zero
-  obtain ⟨x₀, hx₀V, hx₀Q⟩ := IsConcreteLE.not_le_iff_exists.1 (c.crit' h)
+  obtain ⟨x₀, hx₀V, hx₀Q⟩ := not_le_iff_exists_mem_notMem.1 (c.crit' h)
   have hdm : CosetGeom.dist (p 0) (p m) + 1 ≤ m + 1 := by
     rw [c.dist_eq (Nat.zero_le _) (by omega)]
     omega

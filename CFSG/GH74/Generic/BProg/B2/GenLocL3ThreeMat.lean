@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Generic.BProg.B2.GenLocL3Pair
 public import CFSG.GH74.Generic.BProg.B2.GenLocL3Seven
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
 
 public section
 
@@ -21,7 +22,7 @@ abbrev K3 : Type := ZMod 3
 theorem card_K3 : Nat.card K3 = 3 := by simp
 
 theorem sigma_eq_one (σ : K3 ≃+* K3) : σ = 1 :=
-  GenLocL3Seven.eq_one_of_card_prime Nat.prime_three card_K3 σ
+  Quasithin.H13.S126C.ringAut_eq_one Nat.prime_three card_K3 σ
 
 theorem scalars_eq_bot : LinearFlag.scalars 3 K3 = ⊥ := by
   ext A

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatB.U4InnSp8b
 import CFSG.HardMathSupport.Solomon.Coordinator.LayerCentralFix
 import CFSG.LocalAnalysis.GLTheoremA.CatB.U4InnSp8c
 public import CFSG.RankThree.SteinbergR3ECASymplecticPrimeSubfield
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -12,8 +13,8 @@ namespace CFSG.LocalAnalysis.GLTheoremA.S265A
 open CFSG.Open
 open CFSG.RankThree.Classical (spEnd)
 open CFSG.LocalAnalysis.GLTheoremA.CatB.U4Sp8 (Sp8Class exists_class_spSupported dimension_count
-  sp8_blocks exists_mul_of_mem_sup isSimpleGroup_sp_three card_sp_three
-  not_comm_of_simple_of_card card_special_unitary_four)
+  sp8_blocks isSimpleGroup_sp_three card_sp_three not_comm_of_simple_of_card
+  card_special_unitary_four)
 
 private theorem layer_ne_bot_of_normal_factor {G : Type} [Group G] [Finite G]
     {Y P Q : Subgroup G} (hY : Y = P ⊔ Q) (hc : ∀ a ∈ P, ∀ b ∈ Q, a * b = b * a)
@@ -32,7 +33,7 @@ private theorem layer_ne_bot_of_normal_factor {G : Type} [Group G] [Finite G]
     refine ⟨fun k hk x => ?_⟩
     rw [Subgroup.mem_subgroupOf] at hk ⊢
     obtain ⟨m, hm, hmk⟩ := Subgroup.mem_map.1 hk
-    obtain ⟨a, ha, b, hb, hx⟩ := exists_mul_of_mem_sup hc x.2
+    obtain ⟨a, ha, b, hb, hx⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc x.2
     refine Subgroup.mem_map.2 ⟨⟨a, ha⟩ * m * ⟨a, ha⟩⁻¹, hM.conj_mem m hm ⟨a, ha⟩, ?_⟩
     have hbm : (m : G) * b = b * m := hc m m.2 b hb
     simp only [Subgroup.coe_subtype] at hmk

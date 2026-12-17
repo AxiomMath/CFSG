@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Background.G11Defs
 import CFSG.Quasithin.Background.G11Basic
 import CFSG.RankThree.GF2n.DihedralCompl
 import CFSG.CGT.Foote82.Lemma62Tools
+import CFSG.Mathlib.Algebra.Module.Submodule.Ker
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.LinearAlgebra.Dimension.Localization
 
 public section
 
@@ -13,30 +16,13 @@ open CFSG.Quasithin.G11
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
 
-private theorem mul_self_eq_one_of_orderOf_eq_two {G : Type*} [Group G] {g : G}
-    (hg : orderOf g = 2) : g * g = 1 := by
-  rw [← sq, ← hg]
-  exact pow_orderOf_eq_one g
-
-private theorem eq_one_or_eq_of_mem_zpowers {G : Type*} [Group G] {g k : G} (hg : orderOf g = 2)
-    (hk : k ∈ Subgroup.zpowers g) : k = 1 ∨ k = g := by
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hk
-  have h2 : (orderOf g : ℤ) = 2 := by rw [hg]; rfl
-  have h : g ^ n = g ^ (n % 2) := by rw [← h2, zpow_mod_orderOf]
-  rw [h]
-  rcases Int.emod_two_eq_zero_or_one n with h0 | h0
-  · left
-    rw [h0, zpow_zero]
-  · right
-    rw [h0, zpow_one]
-
 omit [Finite V] in
 private theorem commSpace_zpowers_eq_map {d : GLV V} (hd : orderOf d = 2)
     (U : Submodule (ZMod 2) V) :
     commSpace (Subgroup.zpowers d) U = U.map ((d : V →ₗ[ZMod 2] V) - 1) := by
   apply le_antisymm
   · refine commSpace_le_iff.2 fun k hk u hu => ?_
-    rcases eq_one_or_eq_of_mem_zpowers hd hk with rfl | rfl
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements hd hk with rfl | rfl
     · simp
     · exact ⟨u, hu, by simp⟩
   · rintro _ ⟨u, hu, rfl⟩
@@ -68,7 +54,7 @@ private theorem finrank_eq_two_mul_finrank_inf_ker {a b : Module.End (ZMod 2) V}
     rw [eq_bot_iff]
     rintro v ⟨⟨hvP, hva⟩, ⟨-, hvb⟩⟩
     exact (Submodule.mem_bot (ZMod 2)).2 (hfix v hvP
-      (CFSG.RankThree.GF2n.mem_ker_sub_one.1 hva) (CFSG.RankThree.GF2n.mem_ker_sub_one.1 hvb))
+      (lineFix_iff.1 hva) (lineFix_iff.1 hvb))
   have h3 := Submodule.finrank_sup_add_finrank_inf_eq (P ⊓ LinearMap.ker (a - 1))
     (P ⊓ LinearMap.ker (b - 1))
   rw [hdis, finrank_bot, add_zero] at h3
@@ -83,8 +69,8 @@ theorem s3_trick {d e : GLV V} (hd : orderOf d = 2) (he : orderOf e = 2)
     (∀ w ∈ fixedSpace (Subgroup.zpowers (d * e)), d w = w) ∧
       Module.finrank (ZMod 2) ↥(commSpace (Subgroup.zpowers (d * e)) ⊤) =
         2 * Module.finrank (ZMod 2) ↥(commSpace (Subgroup.zpowers d) ⊤) := by
-  have hdd : d * d = 1 := mul_self_eq_one_of_orderOf_eq_two hd
-  have hee : e * e = 1 := mul_self_eq_one_of_orderOf_eq_two he
+  have hdd : d * d = 1 := Wreathed.CompatibleFamilies.sq_eq_one_of_orderOf hd
+  have hee : e * e = 1 := Wreathed.CompatibleFamilies.sq_eq_one_of_orderOf he
   have hdinv : d⁻¹ = d := inv_eq_of_mul_eq_one_right hdd
   have heinv : e⁻¹ = e := inv_eq_of_mul_eq_one_right hee
   have hd' : ∀ v, d (d v) = v := fun v => by
@@ -147,7 +133,7 @@ theorem s3_trick {d e : GLV V} (hd : orderOf d = 2) (he : orderOf e = 2)
     obtain ⟨f, hf, w, hw, rfl⟩ := Submodule.mem_sup.1 hv
     refine ⟨w, hw, ?_⟩
     simp [hfix f hf]
-  have h1 := CFSG.RankThree.GF2n.finrank_map_add_finrank_inf_ker ((d : V →ₗ[ZMod 2] V) - 1) W
+  have h1 := HardMathSupport.Timmesfeld.DFour.finrank_map_add_finrank_inf_ker ((d : V →ₗ[ZMod 2] V) - 1) W
   have h2 := finrank_eq_two_mul_finrank_inf_ker ha hb hWd hWe hfixW
   rw [commSpace_zpowers_eq_map hd, hmap]
   omega
@@ -158,7 +144,7 @@ theorem exists_conj_eq_mul_of_unique_involution {G : Type*} [Group G] [Finite G]
     (hyN : y ∈ Subgroup.normalizer (S : Set G))
     (hnc : ∃ r ∈ S, r * y ≠ y * r) : ∃ d ∈ S, d⁻¹ * y * d = y * z := by
   obtain ⟨r, hrS, hr⟩ := hnc
-  have hyy : y * y = 1 := mul_self_eq_one_of_orderOf_eq_two hy
+  have hyy : y * y = 1 := Wreathed.CompatibleFamilies.sq_eq_one_of_orderOf hy
   have hyinv : y⁻¹ = y := inv_eq_of_mul_eq_one_right hyy
   obtain ⟨c, hc⟩ : ∃ c : G, c = y * r⁻¹ * y * r := ⟨_, rfl⟩
   have hcS : c ∈ S := by

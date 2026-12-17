@@ -259,28 +259,4 @@ theorem center_le [Finite G] {V₁ P Xg Yg : Subgroup G} {v i : G} (hcard : Nat.
     exact (core_bf_eq_zero_iff hP _ _).mpr (hcp (r : G) r.2)
   exact (core_mk_eq_one_iff _).mp hz
 
-theorem ggt_main [Finite G] {V₁ P Xg Yg : Subgroup G} {v i : G} (hcard : Nat.card V₁ = 2)
-    (hV₁P : V₁ ≤ P) (hcen : ∀ z ∈ V₁, ∀ p ∈ P, p * z = z * p)
-    (hsq : ∀ p ∈ P, p * p ∈ V₁) (hcomm : ∀ p ∈ P, ∀ r ∈ P, p * r * p⁻¹ * r⁻¹ ∈ V₁)
-    (hvN : ∀ p ∈ P, v * p * v⁻¹ ∈ P) (hvN' : ∀ p ∈ P, v⁻¹ * p * v ∈ P)
-    (hiN : ∀ p ∈ P, i * p * i⁻¹ ∈ P) (hiN' : ∀ p ∈ P, i⁻¹ * p * i ∈ P)
-    (hv₁ : ∀ z ∈ V₁, v * z * v⁻¹ = z) (hi₁ : ∀ z ∈ V₁, i * z * i⁻¹ = z)
-    (hv2 : v * v = 1) (hi2 : i * i = 1) (hXP : Xg ≤ P) (hYP : Yg ≤ P) (hV₁X : V₁ ≤ Xg)
-    (hV₁Y : V₁ ≤ Yg)
-    (hX1 : ∀ p ∈ P, v * p * v⁻¹ * p⁻¹ ∈ V₁ ↔ p ∈ Xg) (hX2 : ∀ p ∈ P, v * p * v⁻¹ * p⁻¹ ∈ Xg)
-    (hY1 : ∀ p ∈ P, i * p * i⁻¹ * p⁻¹ ∈ V₁ ↔ p ∈ Yg) (hY2 : ∀ p ∈ P, i * p * i⁻¹ * p⁻¹ ∈ Yg)
-    (hXY : Xg ⊓ Yg = V₁) (hXYs : Xg ⊔ Yg = P)
-    (hXe : ∀ x ∈ Xg, x * x = 1) (hXc : ∀ x ∈ Xg, ∀ x' ∈ Xg, x * x' = x' * x)
-    (hYe : ∀ y ∈ Yg, y * y = 1) (hYc : ∀ y ∈ Yg, ∀ y' ∈ Yg, y * y' = y' * y)
-    (hXYcard : Nat.card Xg = Nat.card Yg)
-    (hnd : ∀ p ∈ P, (∀ r ∈ P, p * r = r * p) → p ∈ V₁)
-    (hX : Nat.card Xg = 2 ^ 3 ∨ Nat.card Xg = 2 ^ 5) :
-    (∃ p ∈ P, (v * i) ^ 2 * p * ((v * i) ^ 2)⁻¹ * p⁻¹ ∉ V₁) ∧
-      ((∀ p ∈ P, (v * i) ^ 3 * p * ((v * i) ^ 3)⁻¹ * p⁻¹ ∈ V₁) ∨
-        (Nat.card Xg = 2 ^ 5 ∧
-          ((∀ p ∈ P, (v * i) ^ 5 * p * ((v * i) ^ 5)⁻¹ * p⁻¹ ∈ V₁) ∨
-            (∀ p ∈ P, (v * i) ^ 6 * p * ((v * i) ^ 6)⁻¹ * p⁻¹ ∈ V₁)))) := by
-  exact ggt_main_proof hcard hV₁P hcen hsq hcomm hvN hvN' hiN hiN' hv₁ hi₁ hv2 hi2 hXP hYP hV₁X
-    hV₁Y hX1 hX2 hY1 hY2 hXY hXYs hXe hXc hYe hYc hXYcard hnd hX
-
 end CFSG.Quasithin.RonanF95

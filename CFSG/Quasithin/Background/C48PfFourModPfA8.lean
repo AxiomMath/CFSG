@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Background.JonesParshallNatural
 public import CFSG.Quasithin.Background.C4Defs
 public import CFSG.Quasithin.Background.C48PfFourModPfGrp
 public import CFSG.Quasithin.Background.F918F2
+import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesFour
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -15,8 +17,6 @@ namespace CFSG.Quasithin.C48Pf.FMod
 
 open Matrix CFSG.Quasithin.JonesParshall CFSG.LocalAnalysis.ComponentInitial.LinearFlag
   CFSG.QuasithinUnique.Vol2Native.A312L
-
-theorem zmod2_cases : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
 
 theorem fix_ut_minors4 : ∀ x : Fin 6 → ZMod 2,
     (∀ a b : Fin 4, a < b → minors4 (1 + Matrix.single a b (1 : ZMod 2)) *ᵥ x = x) →
@@ -79,10 +79,10 @@ theorem eq_top_of_minors4_invariant (W : AddSubgroup (Fin 6 → ZMod 2)) (hW : W
       minors4 (1 + Matrix.single a c (1 : ZMod 2)) *ᵥ (b : Fin 6 → ZMod 2) = b := by
     intro a c hac
     have hT := hb ⟨SpecialLinearGroup.transvection (ne_of_lt hac) (1 : ZMod 2),
-      transvection_mem_unitriangular hac⟩
+      SLnTwo.transvection_mem_unitriangular hac⟩
     have := congrArg Subtype.val hT
     have e : ((⟨SpecialLinearGroup.transvection (ne_of_lt hac) (1 : ZMod 2),
-        transvection_mem_unitriangular hac⟩ : ↥(unitriangular 4 (ZMod 2))) • b : ↥W) =
+        SLnTwo.transvection_mem_unitriangular hac⟩ : ↥(unitriangular 4 (ZMod 2))) • b : ↥W) =
         ⟨minors4 (1 + Matrix.single a c (1 : ZMod 2)) *ᵥ (b : Fin 6 → ZMod 2), by
           rw [← CFSG.LinearGroups.coe_transvection (ne_of_lt hac)]
           exact hinv _ _ b.2⟩ := rfl
@@ -238,7 +238,7 @@ theorem isAltNaturalSection_of_minors4 {G : Type} [Group G] {A V : Subgroup G} {
         Matrix (Fin 4) (Fin 4) (ZMod 2)) *ᵥ Multiplicative.toAdd (Ψ u)) :
     IsAltNaturalSection A V ⊥ N 8 := by
   classical
-  obtain ⟨φ, hφ⟩ := exists_iso_alt8_carm
+  obtain ⟨φ, hφ⟩ := CGT.T75I.exists_iso_alt8_carm
   have hdet : ∀ g : GL (Fin 4) (ZMod 2), (g : Matrix (Fin 4) (Fin 4) (ZMod 2)).det = 1 := by
     intro g
     have hu : ∀ u : (ZMod 2)ˣ, u = 1 := by decide

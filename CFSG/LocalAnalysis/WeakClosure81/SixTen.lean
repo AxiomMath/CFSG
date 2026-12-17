@@ -13,15 +13,6 @@ open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem mQuot_inf_right (V U : Subgroup G) : E3.mQuot V (U ⊓ V) = E3.mQuot V U := by
-  unfold E3.mQuot
-  rw [Subgroup.inf_relIndex_right]
-
-omit [Finite G] in
-theorem mQuot_inf_left (V U : Subgroup G) : E3.mQuot V (V ⊓ U) = E3.mQuot V U := by
-  rw [inf_comm, mQuot_inf_right]
-
 theorem six_ten {M V₀ V : Subgroup G} (h : Hyp62 M V₀ V) {g : G} {k j : ℕ}
     (hj : 1 ≤ j) (hO : InCalO k M V₀ V g)
     (hmin : ((k + j : ℕ) : ℕ∞) ≤

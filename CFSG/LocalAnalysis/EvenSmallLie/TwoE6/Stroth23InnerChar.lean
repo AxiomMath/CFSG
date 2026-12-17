@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.TwoE6.Stroth23InnerTits
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -31,12 +32,6 @@ theorem mul_eq_mul_conj (a b a' b' : X) :
 theorem conj_conj_eq (g m : X) : g * (g * m * g⁻¹) * g⁻¹ = g * g * m * (g * g)⁻¹ := by
   group
 
-theorem conj_mul_eq (a b m : X) : a * b * m * (a * b)⁻¹ = a * (b * m * b⁻¹) * a⁻¹ := by
-  group
-
-theorem inv_conj_conj_eq (t m : X) : t⁻¹ * (t * m * t⁻¹) * t⁻¹⁻¹ = m := by
-  group
-
 end Generic
 
 theorem fix_of_mem_triKer {j : Fin 2} {k : Shat} (hk : k ∈ triKer j) {v : CVert}
@@ -65,7 +60,7 @@ theorem conj_mem_HS_iff_of_vStab {t x : Shat} (ht : t ∈ vStab cv0) (hx : x ∈
     coe_mem_HS_iff ((⟨t, ht⟩ : vStab cv0) * ⟨x, hx⟩ * (⟨t, ht⟩ : vStab cv0)⁻¹)
   refine h1.trans (Iff.trans ⟨fun h => ?_, fun h => hN.conj_mem _ h _⟩
     (coe_mem_HS_iff ⟨x, hx⟩).symm)
-  exact (congrArg (· ∈ commutator (vStab cv0)) (inv_conj_conj_eq _ _)).mp
+  exact (congrArg (· ∈ commutator (vStab cv0)) (conj_inv_conj_eq _ _)).mp
     (hN.conj_mem _ h (⟨t, ht⟩ : vStab cv0)⁻¹)
 
 theorem conj_mem_HS_iff_of_triKer {j : Fin 2} {t k : Shat}
@@ -91,7 +86,7 @@ theorem conj_mul_mem_triKer {j : Fin 2} {a b : Shat} (ha : IsTriA j a) (hb : IsT
     {k : Shat} (hk : k ∈ triKer j) :
     a * b * k * (a * b)⁻¹ ∈ triKer j ∧ (a * b * k * (a * b)⁻¹ ∈ HS ↔ k ∈ HS) := by
   have h1 := conj_mem_triKer (mem_triStab_of_isTriB hb) hk
-  have e := conj_mul_eq a b k
+  have e := conj_frob_eq a b k
   refine ⟨e ▸ conj_mem_triKer (mem_triStab_of_isTriA ha) h1, ?_⟩
   rw [e]
   exact (conj_mem_HS_iff_of_triKer (Or.inl (mem_vStab.2 ha.1)) h1).trans

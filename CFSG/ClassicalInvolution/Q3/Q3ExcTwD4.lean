@@ -6,6 +6,7 @@ public import CFSG.ClassicalInvolution.Q3.Q3ExcComp
 public import CFSG.ClassicalInvolution.Q3.Q3PlanTags
 public import CFSG.ClassicalInvolution.RouteD.G2D4TD4OddCore
 public import CFSG.LieType.HighestRoot.CentTrialityThree
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -32,11 +33,11 @@ theorem td4_subnormal_eq_range (hK : (-1 : K0ˣ) ≠ 1) [Finite K0] (h4 : 4 ≤ 
   set Q := (slB σ hσ).range with hQ
   have hBc : ∀ B : SL(2, K0), slB σ hσ B ∈ C := fun B => by
     rw [hC, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← slB_neg_one hσ, ← map_mul, ← map_mul,
-      ← neg_one_mul_comm_SL2]
+      ← neg_one_comm]
   have hQC : Q ≤ C := by
     rintro _ ⟨B, rfl⟩
     exact hBc B
-  have hLC : L ≤ C := isSubnormal_le hL
+  have hLC : L ≤ C := IsSubnormal.le hL
   have hSP : ∀ n ∈ C, n ∈ SProd σ hσ := fun n hn =>
     mem_SProd_of_centralizes hσ hK hC₀ hgF (Subgroup.mem_centralizer_singleton_iff.mp hn)
   have hQn : (Q.subgroupOf C).Normal := ⟨fun x hx g => by
@@ -48,7 +49,7 @@ theorem td4_subnormal_eq_range (hK : (-1 : K0ˣ) ≠ 1) [Finite K0] (h4 : 4 ≤ 
     exact hB'.symm⟩
   have hQqs : CFSG.IsQuasisimple Q :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv (MonoidHom.ofInjective (slB_injective hσ))
-      (CFSG.LieType.HighestRoot.isQuasisimple_SL2_of_four_le h4)
+      (LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.weightThree_isQuasisimple_sl2 h4)
   have hQqs' : CFSG.IsQuasisimple (Q.subgroupOf C) :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hQC).symm hQqs
   have eL' : SL(2, ZMod 3) ≃* L.subgroupOf C :=
@@ -131,7 +132,7 @@ theorem classicalMembersFundamental3Tag_trialityD4 :
   have hF3 := CFSG.LieType.HighestRoot.card_fixedField_eq_three hchar hσ3
   set σ := iterateFrobenius (GaloisField 3 (3 * 1)) 3 1 with hσdef
   have hτ2 : slLong σ hσ (-1) * slLong σ hσ (-1) = 1 := by
-    rw [← map_mul, neg_one_mul_neg_one_SL2, map_one]
+    rw [← map_mul, neg_one_mul_neg_one_sl2, map_one]
   have hτ1 : slLong σ hσ (-1) ≠ 1 := by
     intro h
     have h' := twistedIncl_slLong_neg_one hσ

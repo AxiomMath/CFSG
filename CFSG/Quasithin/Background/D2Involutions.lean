@@ -3,17 +3,13 @@ module
 public import CFSG.Quasithin.Background.CommVBasics
 public import CFSG.Quasithin.Background.D2Coprime
 public import CFSG.Quasithin.Background.D2Params
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
 namespace CFSG.Quasithin
 
 variable {V : Type*} [CommGroup V]
-
-theorem inv_eq_self_of_sq_eq_one (hV : ∀ v : V, v ^ 2 = 1) (v : V) : v⁻¹ = v := by
-  have := hV v
-  rw [pow_two, mul_eq_one_iff_eq_inv] at this
-  exact this.symm
 
 theorem commSub_zpowers_le_inf_fixV [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {t : MulAut V}
     (ht : t ^ 2 = 1) {W : Subgroup V} (hW : ∀ x ∈ Subgroup.zpowers t, ∀ w ∈ W, x w ∈ W) :
@@ -22,11 +18,11 @@ theorem commSub_zpowers_le_inf_fixV [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {t : 
   rintro _ ⟨w, hw, rfl⟩
   refine ⟨W.mul_mem (hW t (Subgroup.mem_zpowers t) w hw) (W.inv_mem hw), ?_⟩
   show commHom t w ∈ fixV (Subgroup.zpowers t)
-  rw [mem_fixV_zpowers_iff, commHom_apply, map_mul, map_inv]
+  rw [mem_fixV_zpowers_iff_apply, commHom_apply, map_mul, map_inv]
   have h2 : t (t w) = w := by
     have : (t ^ 2) w = w := by rw [ht]; rfl
     simpa [pow_two] using this
-  rw [h2, inv_eq_self_of_sq_eq_one hV w, inv_eq_self_of_sq_eq_one hV (t w), mul_comm]
+  rw [h2, inv_eq_self_of hV w, inv_eq_self_of hV (t w), mul_comm]
 
 theorem commV_zpowers_le_fixV [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {t : MulAut V}
     (ht : t ^ 2 = 1) : commV (Subgroup.zpowers t) ≤ fixV (Subgroup.zpowers t) := by
@@ -46,7 +42,7 @@ theorem fixV_eq_commV_of_inverts [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {x t : M
     fixV (Subgroup.zpowers t) = commV (Subgroup.zpowers t) := by
   refine le_antisymm ?_ (commV_zpowers_le_fixV hV ht2)
   intro w hw
-  have hwt : t w = w := mem_fixV_zpowers_iff.mp hw
+  have hwt : t w = w := mem_fixV_zpowers_iff_apply.mp hw
   have hinj : Function.Injective (commHom x) := by
     rw [← MonoidHom.ker_eq_bot_iff, ker_commHom, hfix]
   obtain ⟨u, hu⟩ := (Finite.injective_iff_surjective.mp hinj) w
@@ -66,7 +62,7 @@ theorem fixV_eq_commV_of_inverts [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {x t : M
     rw [commHom_apply, map_inv, hxz, inv_inv, ← h1, mul_comm]
   have h3 : u = (x⁻¹ (t u))⁻¹ := hinj (hu.trans h2.symm)
   have h4 : u = x⁻¹ (t u) := by
-    rw [inv_eq_self_of_sq_eq_one hV] at h3
+    rw [inv_eq_self_of hV] at h3
     exact h3
   have h5 : t u = x u := by
     calc t u = x (x⁻¹ (t u)) := hxz.symm
@@ -140,7 +136,7 @@ theorem two_le_rk_of_invariant [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {x : MulAu
       · intro h; exact hxc1 (congrArg Subtype.val h).symm
       · intro h; exact hne (congrArg Subtype.val h).symm
     omega
-  have : c ∈ fixV (Subgroup.zpowers x) := mem_fixV_zpowers_iff.mpr hxcc
+  have : c ∈ fixV (Subgroup.zpowers x) := mem_fixV_zpowers_iff_apply.mpr hxcc
   rw [hfix, Subgroup.mem_bot] at this
   exact hc1 this
 
@@ -179,7 +175,7 @@ theorem not_seven_dvd_orderOf [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {x : MulAut
     omega
   have hinv : ∀ w ∈ fixV (Subgroup.zpowers (x ^ m)), x w ∈ fixV (Subgroup.zpowers (x ^ m)) := by
     intro w hw
-    rw [mem_fixV_zpowers_iff] at hw ⊢
+    rw [mem_fixV_zpowers_iff_apply] at hw ⊢
     have hcomm : x ^ m * x = x * x ^ m := (Commute.pow_left (Commute.refl x) m).eq
     calc (x ^ m) (x w) = (x ^ m * x) w := rfl
       _ = (x * x ^ m) w := by rw [hcomm]
@@ -223,14 +219,14 @@ theorem fixV_pow_eq_bot_of_orderOf_fifteen [Finite V] (hV : ∀ v : V, v ^ 2 = 1
       g v ∈ ((F : Set V)ᶜ : Set V) := by
     intro g hg v hv hgv
     apply hv
-    have h1 : (x ^ 5) (g v) = g v := mem_fixV_zpowers_iff.mp hgv
+    have h1 : (x ^ 5) (g v) = g v := mem_fixV_zpowers_iff_apply.mp hgv
     have h2 : g ((x ^ 5) v) = g v := by
       have hc := hcomm g hg
       calc g ((x ^ 5) v) = (g * x ^ 5) v := rfl
         _ = (x ^ 5 * g) v := by rw [hc]
         _ = (x ^ 5) (g v) := rfl
         _ = g v := h1
-    exact mem_fixV_zpowers_iff.mpr (g.injective h2)
+    exact mem_fixV_zpowers_iff_apply.mpr (g.injective h2)
   have hfree : ∀ g ∈ Subgroup.zpowers x, ∀ v ∈ ((F : Set V)ᶜ : Set V), g v = v → g = 1 := by
     intro g hg v hv hgv
     by_contra hg1
@@ -247,17 +243,17 @@ theorem fixV_pow_eq_bot_of_orderOf_fifteen [Finite V] (hV : ∀ v : V, v ^ 2 = 1
       simpa using this
     rcases hcases with h | h | h | h
     · rw [h, pow_one] at hfix'
-      have : v ∈ fixV (Subgroup.zpowers x) := mem_fixV_zpowers_iff.mpr hfix'
+      have : v ∈ fixV (Subgroup.zpowers x) := mem_fixV_zpowers_iff_apply.mpr hfix'
       rw [hfix, Subgroup.mem_bot] at this
       subst this
       exact one_mem _
     · rw [h] at hfix'
-      have : v ∈ fixV (Subgroup.zpowers (x ^ 3)) := mem_fixV_zpowers_iff.mpr hfix'
+      have : v ∈ fixV (Subgroup.zpowers (x ^ 3)) := mem_fixV_zpowers_iff_apply.mpr hfix'
       rw [h3, Subgroup.mem_bot] at this
       subst this
       exact one_mem _
     · rw [h] at hfix'
-      exact mem_fixV_zpowers_iff.mpr hfix'
+      exact mem_fixV_zpowers_iff_apply.mpr hfix'
     · exfalso
       apply hg1
       have h15 : 15 ∣ j := by
@@ -297,17 +293,17 @@ theorem no_order_fifteen [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {x t : MulAut V}
     rcases hcases with h | h | h | h
     · exfalso
       rw [h, pow_one] at hfx
-      have : v ∈ fixV (Subgroup.zpowers x) := mem_fixV_zpowers_iff.mpr hfx
+      have : v ∈ fixV (Subgroup.zpowers x) := mem_fixV_zpowers_iff_apply.mpr hfx
       rw [hfix, Subgroup.mem_bot] at this
       exact hv this
     · exfalso
       rw [h] at hfx
-      have : v ∈ fixV (Subgroup.zpowers (x ^ 3)) := mem_fixV_zpowers_iff.mpr hfx
+      have : v ∈ fixV (Subgroup.zpowers (x ^ 3)) := mem_fixV_zpowers_iff_apply.mpr hfx
       rw [h3, Subgroup.mem_bot] at this
       exact hv this
     · exfalso
       rw [h] at hfx
-      have : v ∈ fixV (Subgroup.zpowers (x ^ 5)) := mem_fixV_zpowers_iff.mpr hfx
+      have : v ∈ fixV (Subgroup.zpowers (x ^ 5)) := mem_fixV_zpowers_iff_apply.mpr hfx
       rw [h5, Subgroup.mem_bot] at this
       exact hv this
     · have := Nat.gcd_dvd_left m 15
@@ -348,8 +344,8 @@ theorem no_order_fifteen [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {x t : MulAut V}
   have hinj : Function.Injective f := by
     rintro ⟨i, c, hc, hc1⟩ ⟨i', c', hc', hc1'⟩ hf
     have hA : (x ^ (i : ℕ)) c = (x ^ (i' : ℕ)) c' := congrArg Subtype.val hf
-    have hct : t c = c := mem_fixV_zpowers_iff.mp hc
-    have hct' : t c' = c' := mem_fixV_zpowers_iff.mp hc'
+    have hct : t c = c := mem_fixV_zpowers_iff_apply.mp hc
+    have hct' : t c' = c' := mem_fixV_zpowers_iff_apply.mp hc'
     have hB : (x ^ (14 * (i : ℕ))) c = (x ^ (14 * (i' : ℕ))) c' := by
       have := congrArg t hA
       rwa [ht', ht', hct, hct'] at this
@@ -469,29 +465,15 @@ theorem small_dihedral [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {x t : MulAut V}
 
 section Normalize
 
-theorem commV_smul_mem {P : Subgroup (MulAut V)} {g : MulAut V}
-    (hg : ∀ p ∈ P, g * p * g⁻¹ ∈ P) {c : V} (hc : c ∈ commV P) : g c ∈ commV P :=
-  CFSG.Quasithin.commV_apply_mem_of_normalizes hg hc
-
-theorem fixV_smul_mem {P : Subgroup (MulAut V)} {g : MulAut V}
-    (hg : ∀ p ∈ P, g⁻¹ * p * g ∈ P) {c : V} (hc : c ∈ fixV P) : g c ∈ fixV P := by
-  intro p hp
-  have h1 : (g⁻¹ * p * g) c = c := hc _ (hg p hp)
-  have : p (g c) = g c := by
-    calc p (g c) = g (g⁻¹ (p (g c))) := by simp
-      _ = g ((g⁻¹ * p * g) c) := rfl
-      _ = g c := by rw [h1]
-  exact this
-
 theorem mem_stabSub_commV {P : Subgroup (MulAut V)} {g : MulAut V}
     (hg : ∀ p ∈ P, g * p * g⁻¹ ∈ P) (hg' : ∀ p ∈ P, g⁻¹ * p * g ∈ P) :
     g ∈ stabSub (commV P) := by
   intro u
   constructor
   · intro h
-    have := commV_smul_mem (g := g⁻¹) (by simpa using hg') h
+    have := commV_apply_mem_of_normalizes (c := g⁻¹) (by simpa using hg') h
     simpa using this
-  · exact commV_smul_mem hg
+  · exact commV_apply_mem_of_normalizes hg
 
 theorem mem_stabSub_fixV {P : Subgroup (MulAut V)} {g : MulAut V}
     (hg : ∀ p ∈ P, g * p * g⁻¹ ∈ P) (hg' : ∀ p ∈ P, g⁻¹ * p * g ∈ P) :
@@ -499,9 +481,9 @@ theorem mem_stabSub_fixV {P : Subgroup (MulAut V)} {g : MulAut V}
   intro u
   constructor
   · intro h
-    have := fixV_smul_mem (g := g⁻¹) (by simpa using hg) h
+    have := B69.mem_fixV_of_conj (g := g⁻¹) (by simpa using hg) h
     simpa using this
-  · exact fixV_smul_mem hg'
+  · exact B69.mem_fixV_of_conj hg'
 
 
 theorem rk_fixV_resHom [Finite V] {W : Subgroup V} {g : MulAut V} (hg : g ∈ stabSub W) :
@@ -512,9 +494,9 @@ theorem rk_fixV_resHom [Finite V] {W : Subgroup V} {g : MulAut V} (hg : g ∈ st
     simp only [Subgroup.mem_map, Subgroup.subtype_apply, Subgroup.mem_inf]
     constructor
     · rintro ⟨w, hw, rfl⟩
-      exact ⟨w.2, mem_fixV_zpowers_iff.mpr (congrArg Subtype.val (mem_fixV_zpowers_iff.mp hw))⟩
+      exact ⟨w.2, mem_fixV_zpowers_iff_apply.mpr (congrArg Subtype.val (mem_fixV_zpowers_iff_apply.mp hw))⟩
     · rintro ⟨hvW, hv⟩
-      exact ⟨⟨v, hvW⟩, mem_fixV_zpowers_iff.mpr (Subtype.ext (mem_fixV_zpowers_iff.mp hv)), rfl⟩
+      exact ⟨⟨v, hvW⟩, mem_fixV_zpowers_iff_apply.mpr (Subtype.ext (mem_fixV_zpowers_iff_apply.mp hv)), rfl⟩
   unfold rk
   rw [← hmap, Subgroup.card_map_of_injective W.subtype_injective]
 
@@ -546,7 +528,7 @@ theorem orderOf_resHom_eq [Finite V] {W : Subgroup V} {x : MulAut V} (hx : x ∈
       rw [pow_orderOf_eq_one] at this
       exact this.symm
     have h2 : (x ^ orderOf (resHom W ⟨x, hx⟩)) c = c := by
-      have hs : x ∈ MulAction.stabilizer (MulAut V) c := mem_fixV_zpowers_iff.mp hc
+      have hs : x ∈ MulAction.stabilizer (MulAut V) c := mem_fixV_zpowers_iff_apply.mp hc
       exact Subgroup.pow_mem _ hs _
     rw [map_mul, h1, h2]
     rfl
@@ -600,9 +582,9 @@ theorem d2_11_core [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {t x : MulAut V} (ht2 
   have hVW : ∀ w : W, w ^ 2 = 1 := fun w => Subtype.ext (by simpa using hV w)
   have hfix' : fixV (Subgroup.zpowers (resHom W ⟨x, hxs⟩)) = ⊥ := by
     refine (Subgroup.eq_bot_iff_forall _).mpr fun w hw => ?_
-    have hxw : x (w : V) = w := congrArg Subtype.val (mem_fixV_zpowers_iff.mp hw)
+    have hxw : x (w : V) = w := congrArg Subtype.val (mem_fixV_zpowers_iff_apply.mp hw)
     have hmem : (w : V) ∈ W ⊓ fixV (Subgroup.zpowers x) :=
-      ⟨w.2, mem_fixV_zpowers_iff.mpr hxw⟩
+      ⟨w.2, mem_fixV_zpowers_iff_apply.mpr hxw⟩
     rw [hinf, Subgroup.mem_bot] at hmem
     exact Subtype.ext hmem
   have ht2' : resHom W ⟨t, hts⟩ ^ 2 = 1 := by
@@ -733,7 +715,7 @@ theorem D2_11_3 [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {X : Subgroup (MulAut V)}
   have htCfix : ∀ c ∈ C, t c = c := by
     intro c hc
     have : c ∈ fixV (Subgroup.zpowers t) := (commSub_eq_bot_iff.mp hCbot) hc
-    exact mem_fixV_zpowers_iff.mp this
+    exact mem_fixV_zpowers_iff_apply.mp this
   ext v
   have hv : v ∈ W ⊔ C := by rw [hsup]; exact Subgroup.mem_top v
   obtain ⟨w, hw, c, hc, rfl⟩ := Subgroup.mem_sup.mp hv

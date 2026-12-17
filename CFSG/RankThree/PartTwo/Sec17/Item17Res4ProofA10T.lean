@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec17.Item17Res4ProofA10S
 import CFSG.RankThree.PartTwo.Sec17.Item171ProofTools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -110,9 +112,9 @@ theorem le_sup_cQuot_of_a10 {Y₁ S : Subgroup G} {p : ℕ} {P : Subgroup G}
     intro h3
     have hd := Subgroup.card_map_dvd (S.subgroupOf M) ψ
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hSM).toEquiv] at hd
-    exact Proof171.not_three_dvd_of_isPGroup_two hS2 (h3.trans hd)
+    exact Sec21.FF84.S4.not_three_dvd_of_isPGroup_two hS2 (h3.trans hd)
   have hER' : eTwentySeven ≤ Subgroup.normalizer (R' : Set (Perm (Fin 10))) := by
-    refine le_normalizer_of_conj fun x hx z hz => ?_
+    refine le_normalizer_of_forall_conj fun x hx z hz => ?_
     obtain ⟨a, ha, rfl⟩ := hP.surj x hx
     obtain ⟨m, hm, rfl⟩ := (hmemR' z).mp hz
     have haM : (a : G) ∈ M := Y₀.le_normalizer a.2
@@ -338,7 +340,7 @@ theorem mem_normalizer_inf_L_of_a10 {Y₁ S : Subgroup G} {p : ℕ} {P : Subgrou
     exact Subgroup.mem_inf.mpr ⟨hSx, mul_mem (mul_mem htY hxY) (inv_mem htY)⟩
   have hSL : S ⊓ L = (S ⊓ Y₀) ⊓ L := by rw [inf_assoc, inf_eq_right.mpr hP.L_le]
   rw [hSL]
-  exact Late.le_normalizer_inf (Subgroup.zpowers_le.mpr htSY)
+  exact LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (Subgroup.zpowers_le.mpr htSY)
     (Subgroup.zpowers_le.mpr (Subgroup.le_normalizer htL)) (Subgroup.mem_zpowers t)
 
 theorem exists_w_of_a10 {Y₁ S : Subgroup G} {p : ℕ} {P : Subgroup G}
@@ -395,7 +397,7 @@ theorem exists_w_of_a10 {Y₁ S : Subgroup G} {p : ℕ} {P : Subgroup G}
       intro z hz
       have hez : e₀⁻¹ * z * e₀ ∈ cimg Y₀ φ g (S ⊓ Y₀) := by
         have hN := eTwentySeven_le_normalizer_cimg hP
-          (Late.le_normalizer_inf h.mem_qStar_two.prop.1.1.1.2.2 h.le_normalizer_y0)
+          (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf h.mem_qStar_two.prop.1.1.1.2.2 h.le_normalizer_y0)
           (inv_mem he₀E)
         have := (Subgroup.mem_normalizer_iff.mp hN z).mp hz
         simpa using this

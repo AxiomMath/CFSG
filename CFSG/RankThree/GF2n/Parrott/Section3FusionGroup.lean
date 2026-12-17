@@ -3,6 +3,7 @@ module
 public import Mathlib.GroupTheory.Transfer
 public import CFSG.Quasithin.Background.A3Structure36BAux
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.GzClass.DihedralInv
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -36,15 +37,6 @@ private lemma eq_of_normalizer_le {G : Type*} [Group G] [Finite G] {F P : Subgro
         rwa [e] at h3
   have htop : F.subgroupOf P = ⊤ := hNC _ hnorm
   exact le_antisymm hFP (Subgroup.subgroupOf_eq_top.mp htop)
-
-private lemma conj_pow_of_conj {G : Type*} [Group G] {x r : G}
-    (h : x * r * x⁻¹ = r⁻¹) (n : ℕ) : x * r ^ n * x⁻¹ = (r⁻¹) ^ n := by
-  have hxr : (MulAut.conj x) r = r⁻¹ := by
-    rw [MulAut.conj_apply]
-    exact h
-  have h' := map_pow (MulAut.conj x) r n
-  rw [hxr] at h'
-  rwa [MulAut.conj_apply] at h'
 
 private lemma conjNormal_eq_inv_of_disjoint_centralizer {G : Type*} [Group G] [Finite G]
     {Q : Subgroup G} [Q.Normal] {z : G} (hz : z * z = 1)
@@ -190,11 +182,11 @@ theorem exists_commute_of_not_isConj {G : Type*} [Group G] [Finite G] {x z : G}
     calc z * (x * z) * z = z * x * (z * z) := by group
       _ = z * x := by rw [hz, mul_one]
   have hxw : x * (x * z) ^ n * x⁻¹ = (x * z) ^ n := by
-    have h1 := conj_pow_of_conj hxr n
+    have h1 := dihedralInv_conj_pow hxr n
     rw [h1, inv_pow]
     exact inv_eq_of_mul_eq_one_right hww
   have hzw : z * (x * z) ^ n * z⁻¹ = (x * z) ^ n := by
-    have h1 := conj_pow_of_conj hzr n
+    have h1 := dihedralInv_conj_pow hzr n
     rw [h1, inv_pow]
     exact inv_eq_of_mul_eq_one_right hww
   refine ⟨(x * z) ^ n, hww, hwne, ?_, ?_⟩

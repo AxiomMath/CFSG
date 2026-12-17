@@ -37,7 +37,7 @@ theorem s16c167_rk_le_rkIdx_of_inf_map_eq_bot (t : MulAut W) {I : Subgroup W}
     rw [eq_bot_iff]
     intro x hx
     rw [Subgroup.mem_inf] at hx
-    have hx1 : t x = x := (mem_fixV_zpowers t x).mp hx.1
+    have hx1 : t x = x := (ASVolI.ChH.mem_fixV_zpowers t x).mp hx.1
     have hmem : x ∈ I ⊓ I.map t.toMonoidHom :=
       ⟨hx.2, Subgroup.mem_map.mpr ⟨x, hx.2, hx1⟩⟩
     rw [h, Subgroup.mem_bot] at hmem
@@ -83,7 +83,7 @@ theorem s16c167_rkIdx_fixV_split (hW : ∀ w : W, w ^ 2 = 1) (t : MulAut W) {I�
       (x₁ * x₂ ∈ fixV (Subgroup.zpowers t) ↔
         x₁ ∈ fixV (Subgroup.zpowers t) ∧ x₂ ∈ fixV (Subgroup.zpowers t)) := by
     intro x₁ hx₁ x₂ hx₂
-    rw [mem_fixV_zpowers, mem_fixV_zpowers, mem_fixV_zpowers]
+    rw [ASVolI.ChH.mem_fixV_zpowers, ASVolI.ChH.mem_fixV_zpowers, ASVolI.ChH.mem_fixV_zpowers]
     constructor
     · intro h
       have h' : t x₁ * t x₂ = x₁ * x₂ := by rw [← map_mul, h]
@@ -163,7 +163,7 @@ theorem s16c167_le_mParam_of_blocks (hW : ∀ w : W, w ^ 2 = 1) (X : Subgroup (M
             obtain ⟨y, hy, z, hz, hyz⟩ := hx'
             rw [← hyz]
             exact (fixV (Subgroup.zpowers t)).mul_mem (hc₁ hy) (hc₂ hz)
-          simpa using (mem_fixV_zpowers t x).mp hx
+          simpa using (ASVolI.ChH.mem_fixV_zpowers t x).mp hx
         · omega
       · omega
     · exact le_trans hn₂ (s16c167_rk_le_rkIdx_of_inf_map_eq_bot t h₂)

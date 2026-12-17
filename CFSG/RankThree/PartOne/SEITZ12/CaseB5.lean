@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartOne.SEITZ12.CaseB4
 public import Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -26,7 +29,7 @@ theorem S₁_isPGroup (h : phi4B_Ctx D X₂ S₂ Z₂ t q cls) : IsPGroup 2 (con
   apply phi4B_isPGroup_of_pow (k := 2)
   intro x hx
   have h1 := h.core.suz₁.sq_Z _ (h.core.suz₁.sq_mem x hx)
-  have e : x ^ (2 ^ 2) = (x * x) * (x * x) := phi4B_pow_four x
+  have e : x ^ (2 ^ 2) = (x * x) * (x * x) := pow_four_eq x
   rw [e]
   exact h1
 
@@ -48,7 +51,7 @@ theorem diag_comm (h : phi4B_Ctx D X₂ S₂ Z₂ t q cls) {s : G} (hs : s ∈ c
   have e1 : t * (s * (t * s * t)) * t = s * (t * s * t) := by
     calc t * (s * (t * s * t)) * t = (t * s * t) * (t * (t * s * t) * t) := by
           rw [← phi4B_tau_mul hc.t_sq]
-      _ = (t * s * t) * s := by rw [phi4B_tau_tau hc.t_sq]
+      _ = (t * s * t) * s := by rw [invol_conj_invol hc.t_sq]
       _ = s * (t * s * t) := hc.comm _ (phi4B_tau_mem' hc.t_sq hs) s hs
   calc s * (t * s * t) * t = t * (s * (t * s * t)) * t * t := by rw [e1]
     _ = t * (s * (t * s * t)) := by rw [mul_assoc, hc.t_sq, mul_one]
@@ -71,7 +74,7 @@ theorem B5 [Finite D] (h : phi4B_Ctx D X₂ S₂ Z₂ t q cls) : False := by
           d * (t * (s.1 * (t * s.1 * t))) * d⁻¹ := by group
       rw [e1, e2, h.diag_comm s.2]
     have hmem := h.B x hxZ hx1 _ hwD hwx
-    obtain ⟨a, ha, r, hr, e⟩ := (phi4B_mem_sup_iff (fun _ ha _ hb => hc.comm_SX ha hb)).1 hmem
+    obtain ⟨a, ha, r, hr, e⟩ := (reduce_mem_sup_of_commute (fun _ ha _ hb => hc.comm_SX ha hb)).1 hmem
     exact ⟨a, r, ha, hr, e⟩
   choose a r ha hr har using key
   have hmul : ∀ s s' : ↥(conjSub X₂ t), a (s * s') = a s * a s' := by
@@ -112,7 +115,7 @@ theorem B5 [Finite D] (h : phi4B_Ctx D X₂ S₂ Z₂ t q cls) : False := by
   have hρ := har ⟨z, hzX⟩
   rw [hatriv ⟨z, hzX⟩, one_mul] at hρ
   have hρX : r ⟨z, hzX⟩ ∈ X₂ := hr _
-  have hδΩ : z * (t * z * t) ∈ phi4B_Om Z₂ t := mul_mem (mem_sup_left hz) (mem_sup_right hτz)
+  have hδΩ : z * (t * z * t) ∈ phi4B_Om Z₂ t := mul_mem (Subgroup.mem_sup_left hz) (Subgroup.mem_sup_right hτz)
   have hδ2 : (z * (t * z * t)) * (z * (t * z * t)) = 1 := hc.Om_sq hδΩ
   have hδ1 : z * (t * z * t) ≠ 1 := fun e =>
     hz1 (hc.eq_one_of_mul hzX (hc.S₂_le (hc.suz.Z_le hτz)) e).1

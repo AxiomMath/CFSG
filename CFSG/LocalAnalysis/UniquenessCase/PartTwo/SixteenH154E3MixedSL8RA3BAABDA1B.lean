@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.YS1011I1416Small
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ProofsNineAdjRoot
+import CFSG.GH74.KGroups.L28
 
 public section
 
@@ -19,7 +20,7 @@ theorem s16h_sl28_card_of_isSLn {X : Type} [Group X]
 
 theorem s16h_sl28_card_mulAut_of_isSLn {X : Type} [Group X] [Finite X]
     (h : IsSLn X 2 3) : Nat.card (MulAut X) = 1512 :=
-  CFSG.LocalAnalysis.GLTheoremA.small_card_psl28
+  GH74.KGroups.L28.card_mulAut
     (CFSG.GroupTheory.isL2_of_isSLn_two (by norm_num) h)
 
 theorem s16h_sl28_center_eq_bot_of_isSLn {X : Type} [Group X] [Finite X]

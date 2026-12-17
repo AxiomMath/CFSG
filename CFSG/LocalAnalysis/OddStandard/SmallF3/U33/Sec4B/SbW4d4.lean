@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbW4d3
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -14,7 +15,7 @@ variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ l
 theorem w4_conj_mem_V_of_mem_X
     (hc : Ctx4 t L S x₁ x₂ lam rho tau) {a v : G}
     (ha : a ∈ ctxX t tau x₁ x₂) (hv : v ∈ fourGrp x₁ x₂) : a * v * a⁻¹ ∈ fourGrp x₁ x₂ := by
-  have hcomm : a * v = v * a := w4_X_comm hc ha (w4_V_le_X t tau x₁ x₂ hv)
+  have hcomm : a * v = v * a := w4_X_comm hc ha (p0b_fourGrp_le_ctxX t tau x₁ x₂ hv)
   rw [hcomm, mul_inv_cancel_right]
   exact hv
 
@@ -84,14 +85,6 @@ theorem w4_O_eq_R
     ctxO t tau x₁ x₂ = ctxR t tau x₁ x₂ :=
   le_antisymm (w4_O_le_R hc) (w4_R_le_O hc)
 
-omit [Finite G] in
-private theorem w4_comm_of_commutator {a b : G} (h : a * b * a⁻¹ * b⁻¹ = 1) : a * b = b * a := by
-  have h1 : a * b * a⁻¹ = b := by
-    have := congrArg (· * b) h
-    simpa [mul_assoc] using this
-  have := congrArg (· * a) h1
-  simpa [mul_assoc] using this
-
 theorem w4_mem_X_of_mem_R
     (hc : Ctx4 t L S x₁ x₂ lam rho tau) {g : G}
     (hgR : g ∈ ctxR t tau x₁ x₂) (hgt : g * t * g⁻¹ * t⁻¹ = 1)
@@ -107,8 +100,8 @@ theorem w4_mem_X_of_mem_R
       calc v * g = (g * v * g⁻¹) * g := by rw [h]
         _ = g * v := by group
     rcases hu with rfl | rfl | rfl | rfl
-    · exact (w4_comm_of_commutator hgt).symm
-    · exact (w4_comm_of_commutator hgtau).symm
+    · exact (Harada75.caseIa_comm_of_eq_one hgt).symm
+    · exact (Harada75.caseIa_comm_of_eq_one hgtau).symm
     · exact hgV _ (Subgroup.subset_closure (by simp))
     · exact hgV _ (Subgroup.subset_closure (by simp))
   intro x hx

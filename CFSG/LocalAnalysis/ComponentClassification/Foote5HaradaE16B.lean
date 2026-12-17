@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5HaradaE16A
 public import CFSG.LocalAnalysis.OddStandard.Harada75Rank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -14,7 +17,7 @@ variable {S : Type*} [Group S] [Finite S]
 
 theorem harE16_card_le_four {T U A : Subgroup S} (hT16 : Nat.card T = 16) (hUT : U ≤ T)
     (hU4 : Nat.card U = 4) (hAT : A ≤ T) (hAU : ∀ u ∈ A, u ∈ U → u = 1) : Nat.card A ≤ 4 := by
-  have h := harE16_card_mul_card_le hAT hUT
+  have h := gzNo_card_mul_le hAT hUT
   have hbot : A ⊓ U = ⊥ := eq_bot_iff.mpr fun u hu => (mem_bot).mpr (hAU u hu.1 hu.2)
   rw [hbot, card_bot, hT16, hU4] at h
   omega
@@ -90,7 +93,7 @@ theorem harE16_card_normalizer_le {T U : Subgroup S} (hS : IsPGroup 2 S)
     Nat.card (normalizer (T : Set S)) ≤ 64 := by
   by_cases hRT : normalizer (T : Set S) ≤ T
   · exact (card_le_of_le hRT).trans (by omega)
-  obtain ⟨r₀, hr₀, hr₀T⟩ := IsConcreteLE.not_le_iff_exists.mp hRT
+  obtain ⟨r₀, hr₀, hr₀T⟩ := not_le_iff_exists_mem_notMem.mp hRT
   obtain ⟨s, hsR, hsT, hss, hsc⟩ :=
     harE16_exists_central_mod (hS.to_subgroup (normalizer (T : Set S))) le_rfl hr₀ hr₀T
   have hmemC : ∀ x, x ∈ T ⊓ centralizer {s} ↔ x ∈ T ∧ s * x = x * s := fun x => by
@@ -134,11 +137,11 @@ theorem harE16_card_normalizer_le {T U : Subgroup S} (hS : IsPGroup 2 S)
       r * n * r⁻¹ ∈ T ⊓ centralizer {s} := by
     intro r hr n hn
     have hnT := ((hmemC n).mp hn).1
-    have hnc : s * n * s⁻¹ * n⁻¹ = 1 := harE16_comm_eq_one_iff.mpr ((hmemC n).mp hn).2
+    have hnc : s * n * s⁻¹ * n⁻¹ = 1 := cmt_eq_one_iff.mpr ((hmemC n).mp hn).2
     have h1 := hconj r hr n hnT
     rw [hnc, mul_one, mul_inv_cancel] at h1
     exact (hmemC _).mpr ⟨(mem_normalizer_iff.mp hr n).mp hnT,
-      harE16_comm_eq_one_iff.mp h1.symm⟩
+      cmt_eq_one_iff.mp h1.symm⟩
   have hRC : normalizer (T : Set S) ≤ normalizer ((T ⊓ centralizer {s} : Subgroup S) : Set S) := by
     intro r hr
     rw [mem_normalizer_iff]
@@ -185,9 +188,9 @@ theorem harE16_noE32 {S : Type} [Group S] [Finite S] {T U : Subgroup S}
       rw [hU'bot, mem_bot, commutatorElement_eq_one_iff_commute] at h3
       exact h3
     have h32 : Nat.card T' = 32 := by rw [hcard, h1]
-    have hKI1 := harE16_card_mul_card_le (le_top : T' ≤ ⊤) (le_top : T ≤ ⊤)
+    have hKI1 := gzNo_card_mul_le (le_top : T' ≤ ⊤) (le_top : T ≤ ⊤)
     rw [card_top, h32, hT16] at hKI1
-    have hKI2 := harE16_card_mul_card_le (inf_le_right : T' ⊓ T ≤ T) hUT
+    have hKI2 := gzNo_card_mul_le (inf_le_right : T' ⊓ T ≤ T) hUT
     rw [hT16, hU4] at hKI2
     have h8 : 8 ≤ Nat.card ↥(T' ⊓ T) := by nlinarith
     have hne : T' ⊓ T ⊓ U ≠ ⊥ := by

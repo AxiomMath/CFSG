@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3SporLineGreedy
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3SporPermCode
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3SporLineBasis
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -157,7 +158,7 @@ theorem hall_of_dfs_of_specs {R : Subgroup Γ} (M : ℕ) (elt : ℕ → Γ) (pr 
     obtain ⟨hib, heb⟩ := hnL b hb1 hb
     obtain ⟨hlt, hel⟩ := hpr _ hia _ hib (hnL_ne a b ha1 ha hb1 hb hab) (hcmL a b ha1 ha hb1 hb)
     have hc1 : 1 ≤ a ^^^ b := Nat.pos_of_ne_zero fun h0 => hab (Nat.eq_of_xor_eq_zero h0)
-    obtain ⟨hic, hec⟩ := hnL (a ^^^ b) hc1 (xor_lt_16 ha hb)
+    obtain ⟨hic, hec⟩ := hnL (a ^^^ b) hc1 (xor_lt_sixteen ha hb)
     refine ⟨hlt, hinj _ hlt _ hic ?_⟩
     rw [hel, hea, heb, ← gE_xor g hsq' hc', hec]
   have hctL : ∀ a b, 1 ≤ a → a < 16 → 1 ≤ b → b < 16 → a ≠ b →

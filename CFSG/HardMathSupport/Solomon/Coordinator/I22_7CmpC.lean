@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.I22_7Defs
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -38,7 +39,7 @@ theorem i227cmp_orbit_dichotomy [Finite K] (hperf : commutator K = ⊤) (J : Sub
   have hJO : J ∈ O := ⟨1, gLBConj_one J⟩
   have hsol : Group.IsSolvable (Equiv.Perm O) := Equiv.Perm.isSolvable (by omega)
   have : Group.IsPerfect K := ⟨hperf⟩
-  have h3 := CFSG.ComponentClassification.SolvableKernelContainment.hom_eq_one
+  have h3 := hom_eq_one
     (i227cmp_perm O hOc)
   apply h2
   intro k
@@ -52,25 +53,6 @@ section Cover
 
 variable {K : Type} [Group K] [Finite K]
 
-theorem i227cmp_isQuasisimple_of_simple {X : Type*} [Group X] (hs : IsSimpleGroup X)
-    (hnc : ∃ a b : X, a * b ≠ b * a) : CFSG.Open.IsQuasisimple X := by
-  have hZ : Subgroup.center X = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center X) with h | h
-    · exact h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hnc
-      exact hab ((Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b)) a)
-  refine ⟨?_, ?_⟩
-  · rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator X) with h | h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hnc
-      have : ⁅a, b⁆ = 1 := by
-        rw [← Subgroup.mem_bot, ← h]
-        exact Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-      exact hab (commutatorElement_eq_one_iff_mul_comm.mp this)
-    · exact h
-  · exact ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).isSimpleGroup
-
 theorem i227cmp_cover_eq_top (hK : FiCoverK K) (hS : IsSimpleGroup (K ⧸ GLAPPrimeCore 5 K))
     (hnc : ∃ a b : K ⧸ GLAPPrimeCore 5 K, a * b ≠ b * a) (C : Subgroup K) [C.Normal]
     (hC : C ⊔ GLAPPrimeCore 5 K = ⊤) : C = ⊤ := by
@@ -81,8 +63,8 @@ theorem i227cmp_cover_eq_top (hK : FiCoverK K) (hS : IsSimpleGroup (K ⧸ GLAPPr
   let q : (↥T ⧸ GLAPPrimeCore 5 ↥T) ≃* (K ⧸ GLAPPrimeCore 5 K) :=
     QuotientGroup.congr _ _ e hR
   have hq : CFSG.Open.IsQuasisimple (barOf 5 T) :=
-    CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv q.symm
-      (i227cmp_isQuasisimple_of_simple hS hnc)
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv q.symm
+      (Lemma43Rest.b1_isQuasisimple_of_simple hS hnc)
   obtain ⟨K0, hK0, hlay, -⟩ := exists_layer_eq_component Nat.prime_five hq
   have hK0top : K0 = ⊤ := by rw [← hlay]; exact hK.layer
   subst hK0top

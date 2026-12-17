@@ -5,6 +5,8 @@ import CFSG.Quasithin.Background.C41PfE
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenNineOneThreeWCGammaTools
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81CfgData
 import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.LocalAnalysis.ComponentClassification.LocalComponents
 
 public section
 
@@ -66,7 +68,7 @@ theorem le_normalizer_of_chain {K Q : Subgroup G} (hKQ : K ≤ normalizer (Q : S
       exact Subgroup.mul_mem _ (Subgroup.mem_sup_left hk) (Subgroup.mem_sup_right ⟨hqA, hq⟩)
     have hle := CFSG.Quasithin.C41Pf.le_of_perfect_of_le_sup
       (inf_le_left.trans hAN) (hQ.to_le inf_le_right) hperf hsup
-    exact TenNineOneThree.mem_normalizer_of_conj_mem fun k hk => hle ⟨k, hk, rfl⟩
+    exact mem_normalizer_of_forall fun k hk => hle ⟨k, hk, rfl⟩
 
 theorem pCoreOf_le_normalizer {M L : Subgroup G} (hLM : L ≤ M) (hsub : IsSubnormal L M)
     (hperf : ⁅L, L⁆ = L) : pCoreOf 2 M ≤ normalizer (L : Set G) := by

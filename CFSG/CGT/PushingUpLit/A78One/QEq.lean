@@ -5,6 +5,10 @@ import CFSG.CGT.PushingUpLit.A78One.CjLemmas
 import CFSG.CGT.PushingUpLit.A78One.DictStar
 import CFSG.CGT.PushingUpLit.A78One.Star
 import CFSG.RankThree.PartOne.K1214.Basic
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Star_4
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -49,8 +53,8 @@ theorem card_Q_le (c : CexCtx L M n T T' x) :
     have hdvd : Nat.card ↥ψ.range ∣
         Nat.card (Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 n)) :=
       Subgroup.card_subgroup_dvd_card ψ.range
-    rw [card_sl2_field, hFcard, hk] at hdvd
-    have hodd : Odd ((2 ^ n) ^ 2 - 1) := odd_sq_two_pow_sub_one (by have := c.hyp.two_le; omega)
+    rw [card_specialLinearGroup_two, hFcard, hk] at hdvd
+    have hodd : Odd ((2 ^ n) ^ 2 - 1) := StandardType.l02qu6_odd_card_sub_one (by have := c.hyp.two_le; omega)
     have hcop : Nat.Coprime (2 ^ k) ((2 ^ n) ^ 2 - 1) :=
       Nat.Coprime.pow_left k (Nat.coprime_two_left.2 hodd)
     have h2 : 2 ^ k ∣ 2 ^ n := hcop.dvd_of_dvd_mul_right hdvd
@@ -87,7 +91,7 @@ theorem offender_sylow (c : CexCtx L M n T T' x) {A : Subgroup G} (hA : IsMaxEle
       exact ⟨hy, hyc⟩
     · rintro ⟨hy, hyc⟩
       exact ⟨hy, hA.1 hy, hyc⟩
-  have hprod := K1214.card_sup_mul_card_inf_of_le_normalizer hAN
+  have hprod := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hAN
   rw [sup_comm (cexP L T) A, inf_comm (cexP L T) A, hAinf] at hprod
   have hdiv := H45.card_inf_centralizer
   have hpos : 0 < Nat.card ↥(A ⊓ Subgroup.centralizer (blockU L : Set G)) := Nat.card_pos

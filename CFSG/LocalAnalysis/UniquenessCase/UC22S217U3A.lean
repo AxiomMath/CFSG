@@ -98,8 +98,8 @@ theorem uc22s217u3a_not_dvd_card_of (hCen : UCK.U3Center) {X : Type} [Group X] [
   intro h
   rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (center X)] at h
   rcases (Nat.Prime.dvd_mul hr).1 h with h | h
-  · exact hrn (h.trans (Dvd.intro _ (StatedAPI.card_mul_gcd_of_statedClassicalModel_psu_three
-      (CFSG.SeitzReduction.RankOne.statedClassicalModel_of_lieModel_psu3 hX.2))))
+  · exact hrn (h.trans (Dvd.intro _ (GH74.Generic.S1.kl5_card_mul_gcd_psu_three
+      (EvenBN.GMSK.statedClassicalModel_of_lieModel_PSU3 hX.2))))
   · exact hr3 ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_three).1 (h.trans (hCen X n hX)))
 
 theorem uc22s217u3a_exists_card_eq {K : Subgroup G} {n : ℕ} (hX : IsSU3 (Bar2 K) n) {r : ℕ}
@@ -107,8 +107,8 @@ theorem uc22s217u3a_exists_card_eq {K : Subgroup G} {n : ℕ} (hX : IsSU3 (Bar2 
     ∃ X₀ : Subgroup G, X₀ ≤ K ∧ Nat.card X₀ = r := by
   have : Fact r.Prime := ⟨hr⟩
   have h1 : r ∣ Nat.card (Bar2 K ⧸ center (Bar2 K)) * Nat.gcd 3 (2 ^ n + 1) := by
-    rw [StatedAPI.card_mul_gcd_of_statedClassicalModel_psu_three
-      (CFSG.SeitzReduction.RankOne.statedClassicalModel_of_lieModel_psu3 hX.2)]
+    rw [GH74.Generic.S1.kl5_card_mul_gcd_psu_three
+      (EvenBN.GMSK.statedClassicalModel_of_lieModel_PSU3 hX.2)]
     exact Dvd.dvd.mul_left (Dvd.dvd.mul_right hrn _) _
   have hcop : Nat.Coprime r (Nat.gcd 3 (2 ^ n + 1)) :=
     Nat.Coprime.coprime_dvd_right (Nat.gcd_dvd_left _ _)
@@ -142,7 +142,7 @@ theorem uc22s217u3a_fix (hCen : UCK.U3Center) {X : Type} [Group X] [Finite X] {n
     (hq : q.Prime) (hq3 : 3 < q) (hqn : q ∣ 2 ^ n + 1) : ∃ z : X, orderOf z = q ∧ α z = z := by
   have hn2 : 2 ≤ n := UCK.u3Range X n hX
   have hZ3 : ∀ z ∈ center X, z ^ 3 = 1 := fun z hz =>
-    UCK.pow_three_eq_one_of_mem_center (hCen X n hX) hz
+    ggL45E67_center_pow_three (hCen X n hX) hz
   have hcop : Nat.Coprime 3 r := (Nat.coprime_primes Nat.prime_three hr).2 (Ne.symm hr3)
   have hr3' : 3 ≤ r := by
     have := hr.two_le
@@ -166,7 +166,7 @@ theorem uc22s217u3a_centralizesBar (hCen : UCK.U3Center) {K : Subgroup G} {n : �
   have hr3 : r ≠ 3 := by omega
   obtain ⟨hαr, hα⟩ := uc22s217u3a_inner hX hn hr hr2 hr3 hyN hyr
   have hZ3 : ∀ z ∈ center (Bar2 K), z ^ 3 = 1 := fun z hz =>
-    UCK.pow_three_eq_one_of_mem_center (hCen (Bar2 K) n hX) hz
+    ggL45E67_center_pow_three (hCen (Bar2 K) n hX) hz
   have hcop : Nat.Coprime 3 r := (Nat.coprime_primes Nat.prime_three hr).2 (Ne.symm hr3)
   obtain ⟨x, hx, hxr⟩ := UCK.exists_inner_gen_pow_eq_one hZ3 hr.one_lt hcop hαr hα
   have hx1 : x = 1 := by
@@ -196,7 +196,7 @@ theorem uc22s217u3a_sig (D : Data G) (hSg : SigmaStd D) (hCen : UCK.U3Center) (h
   have h4 := calCRankTwice D.M L hL hnN' q hq hq2 hZq E hEL hEel 2 hEc
   have hqσ : q ∈ D.sig := hSg.four_mem q hq hq2 (by omega)
   exact ⟨hqσ, sp_of_mem_sig hSg (not_solvable_of_mem_calC hL) hqσ,
-    le_pRank' hq (hEL.trans (uc22s217u3a_le_conjClosure ⟨1, D.M.one_mem, by ext; simp⟩)) hEel
+    GLTheoremA.S11.y10xE_le_pRank hq (hEL.trans (uc22s217u3a_le_conjClosure ⟨1, D.M.one_mem, by ext; simp⟩)) hEel
       hEc⟩
 
 theorem uc22s217u3a_two_pow_twelve_dvd (hCen : UCK.U3Center) {M L : Subgroup G}
@@ -206,13 +206,13 @@ theorem uc22s217u3a_two_pow_twelve_dvd (hCen : UCK.U3Center) {M L : Subgroup G}
   have hLM : L ≤ M := hL.1.le
   have hnN' : ¬ M ≤ normalizer (L : Set G) := fun h =>
     hnN ((Subgroup.normal_subgroupOf_iff_le_normalizer hLM).2 h)
-  obtain ⟨m, hmM, hmN⟩ := IsConcreteLE.not_le_iff_exists.1 hnN'
+  obtain ⟨m, hmM, hmN⟩ := not_le_iff_exists_mem_notMem.1 hnN'
   let f : MulAut G := MulAut.conj m
   have hMf : M.map f.toMonoidHom = M :=
-    UC6S846.mem_normalizer_iff_map_conj.1 (Subgroup.le_normalizer hmM)
+    sz32b_mem_normalizer_iff_map.1 (Subgroup.le_normalizer hmM)
   have hL' : L.map f.toMonoidHom ∈ calC M := calC_map M f hMf hL
   have hne : L ≠ L.map f.toMonoidHom := fun he =>
-    hmN (UC6S846.mem_normalizer_iff_map_conj.2 he.symm)
+    hmN (sz32b_mem_normalizer_iff_map.2 he.symm)
   obtain ⟨hXM, hMX, -⟩ := uc22p22u_conjClosure_isProd le_rfl Subgroup.le_normalizer hL
   set X := conjClosure M L with hXdef
   have hLX : L ≤ X := uc22s217u3a_le_conjClosure ⟨1, M.one_mem, by ext; simp⟩
@@ -230,8 +230,8 @@ theorem uc22s217u3a_two_pow_twelve_dvd (hCen : UCK.U3Center) {M L : Subgroup G}
       (bar2Equiv (Subgroup.subgroupOfEquivOfLe hL'.1.le))).trans
         (bar2Equiv (Subgroup.equivMapOfInjective L f.toMonoidHom f.injective)).symm).toEquiv
   have h62400 : Nat.card (Bar2 L ⧸ center (Bar2 L)) = 62400 := by
-    have h := StatedAPI.card_mul_gcd_of_statedClassicalModel_psu_three
-      (CFSG.SeitzReduction.RankOne.statedClassicalModel_of_lieModel_psu3 hX.2)
+    have h := GH74.Generic.S1.kl5_card_mul_gcd_psu_three
+      (EvenBN.GMSK.statedClassicalModel_of_lieModel_PSU3 hX.2)
     norm_num at h
     exact h
   have h64 : 2 ^ 6 ∣ Nat.card (Bar2 L) := by
@@ -270,7 +270,7 @@ theorem uc22s217u3a_two_pow_twelve_dvd (hCen : UCK.U3Center) {M L : Subgroup G}
       exact ⟨⟨a, hL'X (Subgroup.mem_subgroupOf.1 ha)⟩, rfl⟩
   have hsubX : IsSubnormal X M := CFSG.Quasithin.A3.subnormal_of_normal hXM
     ((Subgroup.normal_subgroupOf_iff_le_normalizer hXM).2 hMX)
-  have hO : pCoreOf 2 X ≤ pCoreOf 2 M := uc22p22r_pCoreOf_le_of_isSubnormal hsubX
+  have hO : pCoreOf 2 X ≤ pCoreOf 2 M := Quasithin.H13.A5.pCoreOf_two_le_of_subnormal hsubX
   have hker : CFSG.pCore 2 ↥X ≤ ψ.ker := by
     intro x hx
     rw [MonoidHom.mem_ker]

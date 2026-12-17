@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.MinPar
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.MinParResSz
 public import CFSG.RankThree.PartOne.CTP.SeitzExcModels
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.MinParSmallA6U33
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -50,7 +51,7 @@ theorem kFact_of_u33 {Y : Type} [Group Y] [Finite Y] {L R P : Subgroup Y}
   obtain ⟨dd, hv⟩ := d
   simp only at hdq
   subst hdq
-  obtain ⟨hp, hf⟩ := CFSG.AGLEmbedding.ParabHub.primePower_eq_of_card_eq Nat.prime_three hq
+  obtain ⟨hp, hf⟩ := primePower_eq_of_card Nat.prime_three hq
   have h := CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA 2 q hv e
   rw [hp, hf] at h
   obtain ⟨e'⟩ := CFSG.GH74.KGroups.U33.equiv_of_lieModel (Or.inl ⟨by decide, h⟩)

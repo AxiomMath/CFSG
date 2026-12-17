@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec4.Ronan148SComp
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.Co3Shape
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabCo2Cent
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabCo2U42
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -22,7 +24,7 @@ theorem not_isType425_of_simple {Q : Type} [Group Q] [Finite Q] [IsSimpleGroup Q
   intro hT
   obtain ⟨hQq, hZ⟩ := CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hQna
   have hθ : aschbacherSolvableCore 3 Q = ⊥ :=
-    le_bot_iff.mp ((aschbacherSolvableCore_le_center hQq).trans hZ.le)
+    le_bot_iff.mp ((Sec21.Item224Res5Proof.aschbacherSolvableCore_le_center hQq).trans hZ.le)
   have hc1 : Nat.card (aschbacherSolvableCore 3 Q) = 1 := by
     rw [hθ, Subgroup.card_bot]
   have hcardq : Nat.card (Q ⧸ aschbacherSolvableCore 3 Q) = Nat.card Q := by
@@ -45,7 +47,7 @@ theorem good425_of_simpleNormal {C L : Subgroup S} (hLC : L ≤ C)
   intro K hKC hKq hKs hT
   have : Group.IsPerfect K := hKq.1
   have : Nontrivial K := CFSG.LocalCores.isQuasisimple_nontrivial hKq
-  have hL'n : (L.subgroupOf C).Normal := RonanK429H.normal_subgroupOf_of_forall_conj' hLn
+  have hL'n : (L.subgroupOf C).Normal := normal_of_conj hLn
   have hK'c : IsComponent (K.subgroupOf C) :=
     ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hKC).symm hKq, hKs⟩
   rcases CFSG.LocalCores.component_normal_subgroup hK'c hL'n with hle | hcomm
@@ -71,7 +73,7 @@ theorem good425_of_simpleNormal {C L : Subgroup S} (hLC : L ≤ C)
           (show (⟨l, hLC hl⟩ : C) ∈ L.subgroupOf C from hl)
       rw [hcomm, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hmem
       exact (congrArg Subtype.val hmem).symm
-    have hK3 : IsPGroup 3 K := RonanK429H.isPGroup_three_of_pow_three hk3
+    have hK3 : IsPGroup 3 K := isPGroup_three_of_pow_three hk3
     have := hK3.isNilpotent
     exact Group.IsPerfect.not_isSolvable K inferInstance
 

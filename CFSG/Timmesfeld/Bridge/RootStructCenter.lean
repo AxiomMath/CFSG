@@ -2,6 +2,9 @@ module
 
 public import CFSG.Timmesfeld.Bridge.RootStructBasic
 public import CFSG.Timmesfeld.Bridge.RootStructQD
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -28,11 +31,11 @@ theorem exists_opposite_special_of_mem_twoCore (hclass : ∃ d₀ : G, D = {g | 
         refine ⟨g⁻¹ * y * g, ⟨by simpa using conj_mem_of_isClass hclass g⁻¹ hy, ?_, ?_⟩,
           by group⟩
         · rwa [← Commute.conj_iff g, show g * (g⁻¹ * y * g) * g⁻¹ = y by group]
-        · rwa [← orderOf_conj_eq g,
+        · rwa [← Monster.GMS.orderOf_conj_aux g,
             show g * (d * (g⁻¹ * y * g)) * g⁻¹ = g * d * g⁻¹ * y by group]
       · rintro ⟨x, ⟨hx, hnx, hox⟩, rfl⟩
         refine ⟨conj_mem_of_isClass hclass g hx, by rwa [Commute.conj_iff], ?_⟩
-        rwa [show g * d * g⁻¹ * (g * x * g⁻¹) = g * (d * x) * g⁻¹ by group, orderOf_conj_eq]
+        rwa [show g * d * g⁻¹ * (g * x * g⁻¹) = g * (d * x) * g⁻¹ by group, Monster.GMS.orderOf_conj_aux]
     have hinj : Function.Injective (fun x => g * x * g⁻¹) := fun x y hxy => by simpa using hxy
     have heq : A (g * d * g⁻¹) = A d := Set.eq_of_subset_of_ncard_le hsub
       (by rw [himage, Set.ncard_image_of_injective _ hinj]) (Set.toFinite _)
@@ -88,7 +91,7 @@ theorem conj_eq_or_of_mem_Z2 (hclass : ∃ d₀ : G, D = {g | IsConj d₀ g})
     rcases hD.orderOf_mul hf hs with h | h | h
     · exact absurd (by rw [← h]; exact pow_orderOf_eq_one _) h1
     · exact h
-    · exact absurd (Special.eq_one_of_mem_of_isPGroup (Moufang.isPGroup_twoCore d)
+    · exact absurd (eq_one_of_odd_of_mem (Moufang.isPGroup_twoCore d)
         ((Moufang.twoCore d).pow_mem ((Moufang.twoCore d).mul_mem hfQ hsQ) 2)
         (Odd.of_dvd_nat h (orderOf_pow_dvd 2))) h1
   have hsqN : (f * s) ^ 2 ∈ nCore D d := (nCore D d).pow_mem ((nCore D d).mul_mem hfN hsN) 2

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGHdRo7SUDefs
 public import CFSG.LocalAnalysis.StandardType.GGQTwoReflLin
 public import Certificates.Data.SUSmallBase
+import CFSG.Shared.Certificates.Data.SUSmallBase
 
 public section
 
@@ -41,5 +42,49 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
   SMModelsBDLeaf → SMModelsALeaf → SMModelsELeaf →
   (∀ X ∈ smAllowed7, X ≠ [sm7cx] → ZS.LinWeyl 3 (smGroup 7 X)) ∧
   (∀ X ∈ smAllowed8, X ≠ [sm8cx] → ZS.LinWeyl 3 (smGroup 8 X))
+
+end CFSG.StandardType.HdRo7SU.Small
+
+end
+
+namespace CFSG.StandardType.HdRo7SU.Small
+
+end CFSG.StandardType.HdRo7SU.Small
+
+namespace CFSG.StandardType.HdRo7SU.Small
+
+public theorem hdRo7SmAAux_smDot_sub {m : ℕ} (w w' v : SMV m) :
+    smDot (w - w') v = smDot w v - smDot w' v := by
+  simp only [smDot, Pi.sub_apply, sub_mul, Finset.sum_sub_distrib]
+
+end CFSG.StandardType.HdRo7SU.Small
+
+namespace CFSG.StandardType.HdRo7SU.Small
+
+end CFSG.StandardType.HdRo7SU.Small
+
+namespace CFSG.StandardType.HdRo7SU.Small
+
+public theorem hdRo7SmAAux_smDot_single {m : ℕ} (a : Fin m) (v : SMV m) :
+    smDot (Pi.single a (1 : ZMod 3)) v = v a := by
+  rw [smDot, Finset.sum_eq_single a]
+  · simp
+  · intro b _ hb; rw [Pi.single_eq_of_ne hb, zero_mul]
+  · intro ha; exact absurd (Finset.mem_univ a) ha
+
+end CFSG.StandardType.HdRo7SU.Small
+
+namespace CFSG.StandardType.HdRo7SU.Small
+
+public theorem hdRo7SmAsmAux_smDual_smul {m : ℕ} (c : ZMod 3) (w : SMV m) :
+    smDual (c • w) = c • smDual w := by
+  apply LinearMap.ext
+  intro v
+  rw [hdRo7SmAAux_smDual_apply, LinearMap.smul_apply, smul_eq_mul, hdRo7SmAAux_smDual_apply]
+  simp only [smDot, Pi.smul_apply]
+  rw [Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro i _
+  ring
 
 end CFSG.StandardType.HdRo7SU.Small

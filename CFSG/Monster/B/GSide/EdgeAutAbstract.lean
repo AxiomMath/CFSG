@@ -4,6 +4,8 @@ public import Mathlib.GroupTheory.Nilpotent
 public import Mathlib.LinearAlgebra.BilinearForm.Properties
 public import Mathlib.Algebra.Module.ZMod
 public import Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public noncomputable section
 
@@ -74,18 +76,6 @@ theorem ind_commutatorElement_mul_right (u v v' : N) :
     ind ⁅u, v * v'⁆ = ind ⁅u, v⁆ + ind ⁅u, v'⁆ := by
   rw [commutatorElement_mul_right' hxhZ hc, ind_mul hxh2 hxh1 (hc u v) (hc u v')]
 
-omit hxh2 hxh1 hxhZ hc in
-theorem commutatorElement_eq_one_of_mem_center_left {z : N} (hz : z ∈ Subgroup.center N)
-    (v : N) : ⁅z, v⁆ = 1 := by
-  rw [commutatorElement_def, (Subgroup.mem_center_iff.1 hz v).symm]
-  group
-
-omit hxh2 hxh1 hxhZ hc in
-theorem commutatorElement_eq_one_of_mem_center_right {z : N} (hz : z ∈ Subgroup.center N)
-    (u : N) : ⁅u, z⁆ = 1 := by
-  rw [commutatorElement_def, (Subgroup.mem_center_iff.1 hz u)]
-  group
-
 theorem ind_commutatorElement_eq_of_left {u u' : N} (h : u⁻¹ * u' ∈ Subgroup.center N) (v : N) :
     ind ⁅u', v⁆ = ind ⁅u, v⁆ := by
   have e : u' = u * (u⁻¹ * u') := by group
@@ -96,7 +86,7 @@ theorem ind_commutatorElement_eq_of_right {v v' : N} (h : v⁻¹ * v' ∈ Subgro
     ind ⁅u, v'⁆ = ind ⁅u, v⁆ := by
   have e : v' = v * (v⁻¹ * v') := by group
   rw [e, ind_commutatorElement_mul_right hxh2 hxh1 hxhZ hc,
-    commutatorElement_eq_one_of_mem_center_right h, ind_eq_zero_iff.2 rfl, add_zero]
+    StandardType.commutatorElement_center_right h, ind_eq_zero_iff.2 rfl, add_zero]
 
 omit hxh2 hxh1 hxhZ hc in
 theorem commutatorElement_comm_eq_one_iff (u v : N) : ⁅u, v⁆ = 1 ↔ ⁅v, u⁆ = 1 := by

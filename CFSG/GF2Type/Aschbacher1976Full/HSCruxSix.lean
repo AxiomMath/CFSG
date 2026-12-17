@@ -3,6 +3,7 @@ module
 public import CFSG.GF2Type.Aschbacher1976Full.HSCruxInterfaces
 public import CFSG.GF2Type.Aschbacher1976Full.HSCruxSix3
 public import CFSG.GF2Type.Aschbacher1976Full.HSTransFinGroup
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -60,7 +61,7 @@ theorem step1 {Q : Type} [Group Q] (ι : Q →* Perm (Fin 6)) (hι : Function.In
     · exact Or.inr (Or.inl (lift 5 h))
     · exact Or.inr (Or.inr (lift 6 h))
   have h4 : (d * e) ^ 4 ≠ 1 := fun h4 =>
-    hP d hd e he hde (TransFin.isPGroup_closure_pair hd2 he2 h4)
+    hP d hd e he hde (isPGroup_closure_dihedral hd2 he2 h4)
   have hne1 : d * e ≠ 1 := by
     intro h
     exact hde (mul_left_cancel (h.trans hd2.symm)).symm

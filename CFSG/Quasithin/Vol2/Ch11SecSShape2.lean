@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecSInsp
 public import CFSG.Quasithin.Vol2.Ch11SecSCartan
 public import CFSG.Quasithin.Vol2.Ch11SecSOblJ4
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -35,7 +37,7 @@ theorem shape_of_members
   have hSI : QuasithinUnique.IsSylowTwoOf (T ⊓ I₀) I₀ :=
     A4.isSylowTwoOf_inf_normal (isSylowTwoOf_of_quasithinIsSylowTwo h.sylow le_sup_right)
       le_sup_left (sup_le Subgroup.le_normalizer hTI₀)
-  have hOI : pCoreOf 2 I₀ ≤ T := (pCoreOf_two_le_of_isSylowTwoOf hSI).trans inf_le_left
+  have hOI : pCoreOf 2 I₀ ≤ T := (F53Push.pCoreOf_le_of_sylow hSI).trans inf_le_left
   have hQs := isSolvable_pCoreOf_two I₀
   have hTL₂ := h.T_le_normalizer_L₂
   have hL₂p : ⁅LOf L V₂, LOf L V₂⁆ = LOf L V₂ := perfectCore_perfect _
@@ -46,9 +48,9 @@ theorem shape_of_members
     hTI₀ hK₀I₀ hL₂I₀ hXI₀).shape hIns hcon hJ
   refine ⟨le_antisymm ?_ (sup_le hK₀I₀ hL₂I₀), hshape⟩
   have hQn : pCoreOf 2 I₀ ≤ Subgroup.normalizer ((K₀ ⊔ LOf L V₂ : Subgroup G) : Set G) :=
-    le_normalizer_sup' (hOI.trans hTK₀) (hOI.trans hTL₂)
+    Ch4.CentK.le_normalizer_sup_centKU5 (hOI.trans hTK₀) (hOI.trans hTL₂)
   have hle : I₀ ≤ K₀ ⊔ LOf L V₂ ⊔ pCoreOf 2 I₀ := le_sup_of_modO2Image_eq_top
-    (sup_le hK₀I₀ hL₂I₀) (by rw [modO2Image_sup hK₀I₀ hL₂I₀, hsup])
+    (sup_le hK₀I₀ hL₂I₀) (by rw [L32A.R727.modO2Image_sup hK₀I₀ hL₂I₀, hsup])
   calc I₀ = perfectCore I₀ := (perfectCore_eq_self_of_perfect (perfect_of_mem_cComp hI₀)).symm
     _ ≤ perfectCore (K₀ ⊔ LOf L V₂ ⊔ pCoreOf 2 I₀) := perfectCore_mono hle
     _ = K₀ ⊔ LOf L V₂ := perfectCore_sup_eq (perfect_sup hK₀p hL₂p) hQs hQn
@@ -82,7 +84,7 @@ theorem obl11_1_2StarShape_of
     rw [modO2Image_k0Of K hP.c₂.2.1] at e₂
     exact ⟨F, inferInstance, inferInstance, hF4, ⟨e₂.trans e⟩⟩
   have hXK₀b : X ⊓ k0Of K P₂ ≠ ⊥ := by
-    obtain ⟨x, hx, hx1⟩ := exists_ne_one_of_card_three cL.card₁
+    obtain ⟨x, hx, hx1⟩ := LocalAnalysis.GLTheoremB.MovingAround.Lemma1112b.exists_ne_one_of_card_three cL.card₁
     intro hb
     have : x ∈ X ⊓ k0Of K P₂ := ⟨hx.1, h.cartan_inf_L₁_le_k0Of hP hx⟩
     rw [hb, Subgroup.mem_bot] at this

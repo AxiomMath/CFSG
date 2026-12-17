@@ -104,7 +104,7 @@ theorem s16c1610_rk_vStar_le {G : Type} [Group G] [Finite G] (D : Data G) {V₀ 
     rk (vStar D.M V₀ V h.isElemAbelian L) ≤ rk (Vtil V₀ V h.isElemAbelian) := by
   have hV := h.isElemAbelian
   have h₀V : V₀ ≤ V := h.pairFacts.le
-  have h₁V : v1Sub D.M V₀ V hV L ≤ V := s15_Infra_v1Sub_le h hV
+  have h₁V : v1Sub D.M V₀ V hV L ≤ V := s15_LP_v1Sub_le h hV
   have h₀₁ : V₀ ≤ v1Sub D.M V₀ V hV L := s15_Infra_le_v1Sub D.M V₀ V hV L
   have e0 := s15_Infra_mSub_eq_rk_imgTil_add V₀ V V hV le_rfl
   have e1 := s15_Infra_mSub_eq_rk_imgTil_add (v1Sub D.M V₀ V hV L) V V hV le_rfl

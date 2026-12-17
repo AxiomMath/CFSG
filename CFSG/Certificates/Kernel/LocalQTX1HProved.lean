@@ -5,6 +5,12 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1CharNative
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1PipeNative
 public import CFSG.Certificates.Kernel.LocalQTBfsClosedProved
 public import CFSG.Certificates.Kernel.LocalQTEnumFProved
+import CFSG.Init.Data.List.Basic
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Shared.Certificates.Kernel.Orders.Mat
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.K1.SporadicBaseNative
 
 public section
 
@@ -15,7 +21,7 @@ open CFSG.KC.LQT.PP CFSG.KC.LQT.BW CFSG.KC.LQT.BT CFSG.KC.LQT.RW CFSG.KC.LQT.RF 
 open CFSG.KC.LQT.FS CFSG.KC.LQT.XH
 open CFSG.KC.LQT.BW.Pf CFSG.KC.LQT.RW.Pf CFSG.KC.LQT.RB.Pf CFSG.KC.LQT.RF.Pf CFSG.KC.LQT.BS.Pf
 open CFSG.QuasithinUnique.K1.SporadicPerm CFSG.QuasithinUnique.Setup.X1
-open CFSG.KC.LQT.P (letB impB allL anyL orB_iff andB_iff notB_iff impB_iff beq_iff blt_iff letB_eq)
+open CFSG.KC.LQT.P (letB impB allL anyL orB_iff andB_iff notB_iff impB_iff)
 
 section Codes
 
@@ -63,42 +69,18 @@ theorem img_tabC {c i : Nat} (hi : i < n) : img (tabC n w c) i = imgW w c i := b
 theorem rep_tabC {c : Nat} (hc : ∀ i < n, imgW w c i < n) : Rep n w c (tabC n w c) :=
   ⟨by simp [tabC], fun i hi => by rw [img_tabC hi]; exact ⟨hc i hi, rfl⟩⟩
 
-theorem rep_unique {c : Nat} {s t : Array Nat} (hs : Rep n w c s) (ht : Rep n w c t) : s = t := by
-  apply Array.ext (by rw [hs.1, ht.1])
-  intro i h1 h2
-  have hi : i < n := by rw [← hs.1]; exact h1
-  have e1 := (hs.2 i hi).2
-  have e2 := (ht.2 i hi).2
-  rw [img, Array.getD_eq_getD_getElem?, Array.getElem?_eq_getElem h1, Option.getD_some] at e1
-  rw [img, Array.getD_eq_getD_getElem?, Array.getElem?_eq_getElem h2, Option.getD_some] at e2
-  rw [← e1, ← e2]
-
 theorem tabC_inj {a b : Nat} (ha : VC n w a) (hb : VC n w b) (h : tabC n w a = tabC n w b) :
     a = b :=
   code_eq ha hb fun i hi => by rw [← img_tabC hi, ← img_tabC hi, h]
 
 theorem compArr_tabC {a b : Nat} (ha : ∀ i < n, imgW w a i < n) (hb : ∀ i < n, imgW w b i < n) :
     compArr (tabC n w a) (tabC n w b) = tabC n w (mulW n w a b) :=
-  rep_unique (rep_mul (rep_tabC ha) (rep_tabC hb)) (rep_tabC (vc_mul ha hb).1)
+  KD.LQT.C4163.rep_tab_eq (rep_mul (rep_tabC ha) (rep_tabC hb)) (rep_tabC (vc_mul ha hb).1)
 
 theorem rep_fields {c : Nat} {s : Array Nat} (h : Rep n w c s) : ∀ i < n, imgW w c i < n :=
   fun i hi => by rw [(h.2 i hi).2]; exact (h.2 i hi).1
 
 end Codes
-
-theorem find_go (f : Nat → Bool) (d : Nat) : ∀ (m j : Nat),
-    Nat.rec (motive := fun _ => Nat → Nat) (fun _ => d)
-      (fun _ ih j => Bool.rec (motive := fun _ => Nat) (ih (Nat.succ j)) j (f j)) m j =
-    ((List.range' j m).find? f).getD d
-  | 0, _ => rfl
-  | m + 1, j => by
-    change Bool.rec (motive := fun _ => Nat) (Nat.rec (motive := fun _ => Nat → Nat) (fun _ => d)
-      (fun _ ih j => Bool.rec (motive := fun _ => Nat) (ih (Nat.succ j)) j (f j)) m (j + 1)) j
-        (f j) = _
-    rw [List.range'_succ, List.find?_cons]
-    cases f j
-    · exact find_go f d m (j + 1)
-    · rfl
 
 theorem discT_eq (W g : Nat) (CT : Nat → Nat) (p i : Nat) : discT W g CT p i =
     ((List.range g).find? fun t => Nat.beq (fieldT W CT (Nat.add (Nat.mul p (Nat.add g g)) t)) i).getD
@@ -133,7 +115,7 @@ theorem par_spec
     rw [genIdxT, findW_eq', hf]
     rfl
   rw [e]
-  exact ⟨h1, ht, P.beq_iff.1 hpt⟩
+  exact ⟨h1, ht, beq_eq_true.1 hpt⟩
 
 variable (hw : n ≤ 2 ^ w) (hGf : ∀ t < g, ∀ i < n, imgW w (Gc.getD t 0) i < n)
   (hRC0 : RC 0 = oneW n w)
@@ -181,7 +163,7 @@ theorem mulG_rc : ∀ f i k, i ≤ f → i < N → k < N →
           fieldT W CT (mulG (fieldT W PT) (fieldT W CT) g (Nat.add g g) f (fieldT W PT i) k *
             (g + g) + genIdxT W g (Nat.add g g) PT CT i) := by
         change Bool.rec (motive := fun _ => Nat) _ k (Nat.beq i 0) = _
-        rw [beq_false hi0]
+        rw [nbeqF hi0]
         rfl
       obtain ⟨m1, m2⟩ := ih (fieldT W PT i) k (by omega) (by omega) hk
       obtain ⟨s1, s2⟩ := hst _ m1 _ h2
@@ -372,7 +354,7 @@ theorem zstep_corr {FT G : List (Array Nat)} (hFT : ∀ y, y ∈ FT ↔ ∃ i < 
     rw [commIn_iff hvc hinj hmul hc hx (hgs s hs)] at this
     obtain ⟨z, hz, e⟩ := this
     rw [anyL_eq, List.any_eq_true]
-    exact ⟨z, hz, P.beq_iff.2 e⟩
+    exact ⟨z, hz, beq_eq_true.2 e⟩
   · rintro ⟨x, hx, rfl⟩
     have hxN := hZ' x hx
     refine ⟨⟨x, hxN, rfl⟩, ?_⟩
@@ -384,7 +366,7 @@ theorem zstep_corr {FT G : List (Array Nat)} (hFT : ∀ y, y ∈ FT ↔ ∃ i < 
     have := hp s hs
     rw [anyL_eq, List.any_eq_true] at this
     obtain ⟨z, hz, e⟩ := this
-    exact (commIn_iff hvc hinj hmul hc hxN (hgs s hs)).2 ⟨z, hz, P.beq_iff.1 e⟩
+    exact (commIn_iff hvc hinj hmul hc hxN (hgs s hs)).2 ⟨z, hz, beq_eq_true.1 e⟩
 
 include hvc hinj hmul in
 theorem cen_corr {FT : List (Array Nat)} (hFT : ∀ y, y ∈ FT ↔ ∃ i < N, y = tabC n w (RC i))
@@ -403,12 +385,12 @@ theorem cen_corr {FT : List (Array Nat)} (hFT : ∀ y, y ∈ FT ↔ ∃ i < N, y
       have := h _ ((hc.2 _).2 ⟨z, hz, rfl⟩)
       rw [beq_iff_eq, compArr_rc hvc hmul hx hzN, compArr_rc hvc hmul hzN hx,
         tab_eq_iff hvc hinj (hmul x hx z hzN).1 (hmul z hzN x hx).1] at this
-      exact P.beq_iff.2 this
+      exact beq_eq_true.2 this
     · intro h yt hyt
       obtain ⟨z, hz, rfl⟩ := (hc.2 yt).1 hyt
       have hzN := hc.1 z hz
       rw [beq_iff_eq, compArr_rc hvc hmul hx hzN, compArr_rc hvc hmul hzN hx,
-        P.beq_iff.1 (h z hz)]
+        beq_eq_true.1 (h z hz)]
   refine ⟨hZ', fun y => ?_⟩
   rw [cenList, List.mem_filter, hFT]
   constructor
@@ -466,7 +448,7 @@ include hvc in
 theorem norm_corr {Zt : List (Array Nat)} {Zi : List Nat} (hc : Cor n w N RC Zt Zi) {a b : Nat}
     (ha : ∀ i < n, imgW w a i < n) (hb : ∀ i < n, imgW w b i < n) :
     normOK Zt (tabC n w a) (tabC n w b) = normK n w (mapW RC Zi) a b := by
-  rw [normOK, normK, andB_eq, conj_corr hvc hc ha hb, conj_corr hvc hc hb ha]
+  rw [normOK, normK, Misc.E6Std.andB_eq', conj_corr hvc hc ha hb, conj_corr hvc hc hb ha]
 
 include hvc in
 theorem notNorm_corr {Zt : List (Array Nat)} {Zi : List Nat} (hc : Cor n w N RC Zt Zi)
@@ -495,20 +477,20 @@ theorem bfsCI_spec {n w W g N : Nat} {G : List Nat} {RC SR IS PT CT : Nat → Na
   rw [bfsCI] at h
   simp only [allBs_cons, allBs_nil, Bool.and_true, Bool.and_eq_true] at h
   obtain ⟨h1, h2, h3, h4, h5, h6⟩ := h
-  refine ⟨P.blt_iff.1 h1, P.beq_iff.1 h2,
-    fun hi => P.blt_iff.1 (impB_true h3 (P.blt_iff.2 hi)),
-    fun hi => P.beq_iff.1 (impB_true h4 (P.beq_iff.2 hi)), fun t ht => ?_, ?_⟩
+  refine ⟨blt_eq_true.1 h1, beq_eq_true.1 h2,
+    fun hi => blt_eq_true.1 (PH.impB_true h3 (blt_eq_true.2 hi)),
+    fun hi => beq_eq_true.1 (PH.impB_true h4 (beq_eq_true.2 hi)), fun t ht => ?_, ?_⟩
   · rw [rangeK_eq', allL_eq, List.all_eq_true] at h5
     have := h5 t (List.mem_range.2 ht)
     simp only [Bool.and_eq_true] at this
     obtain ⟨k1, k2, -⟩ := this
     rw [getK_eq] at k2
-    exact ⟨P.blt_iff.1 k1, P.beq_iff.1 k2⟩
-  · rw [orB_eq, Bool.or_eq_true] at h6
+    exact ⟨blt_eq_true.1 k1, beq_eq_true.1 k2⟩
+  · rw [L52I.orB_eq, Bool.or_eq_true] at h6
     rcases h6 with h6 | h6
-    · exact Or.inl (P.beq_iff.1 h6)
+    · exact Or.inl (beq_eq_true.1 h6)
     · simp only [Bool.and_eq_true] at h6
-      exact Or.inr ⟨P.blt_iff.1 h6.1, P.blt_iff.1 h6.2.1⟩
+      exact Or.inr ⟨blt_eq_true.1 h6.1, blt_eq_true.1 h6.2.1⟩
 
 theorem incL_go {N : Nat} : ∀ (l : List Nat) (lo : Nat),
     List.rec (motive := fun _ => Nat → Bool) (fun _ => true)
@@ -519,9 +501,9 @@ theorem incL_go {N : Nat} : ∀ (l : List Nat) (lo : Nat),
     change CFSG.KC.Ord.andB (CFSG.KC.Ord.andB (Nat.ble lo x) (Nat.blt x N)) (List.rec (motive := fun _ => Nat → Bool)
       (fun _ => true) (fun x _ ih lo => CFSG.KC.Ord.andB (CFSG.KC.Ord.andB (Nat.ble lo x) (Nat.blt x N)) (ih (Nat.succ x)))
         l (x + 1)) = true at h
-    rw [andB_eq, andB_eq, Bool.and_eq_true, Bool.and_eq_true] at h
+    rw [Misc.E6Std.andB_eq', Misc.E6Std.andB_eq', Bool.and_eq_true, Bool.and_eq_true] at h
     rcases List.mem_cons.1 hz with rfl | hz
-    · exact P.blt_iff.1 h.1.2
+    · exact blt_eq_true.1 h.1.2
     · exact incL_go l _ h.2 z hz
 
 theorem incL_lt {N : Nat} {l : List Nat} (h : incL N l = true) : ∀ z ∈ l, z < N :=
@@ -554,7 +536,7 @@ open CFSG.KC.LQT.FS
 open CFSG.KC.LQT.BW.Pf CFSG.KC.LQT.RW.Pf CFSG.KC.LQT.RB.Pf CFSG.KC.LQT.RF.Pf CFSG.KC.LQT.BS.Pf
 open CFSG.KC.LQT.XH.Pf
 open CFSG.QuasithinUnique.K1.SporadicPerm CFSG.QuasithinUnique.Setup.X1
-open CFSG.KC.LQT.P (letB impB allL anyL orB_iff andB_iff notB_iff impB_iff beq_iff blt_iff letB_eq)
+open CFSG.KC.LQT.P (letB impB allL anyL orB_iff andB_iff notB_iff impB_iff)
 
 theorem x1H_sound_proved {n w : Nat} (hw : n ≤ 2 ^ w) (W : Nat) (ta tb : List Nat)
     (prog qp wprog : List (Nat × Nat)) (gn gin hn hin an bn k fuel N : Nat)
@@ -634,17 +616,17 @@ theorem x1H_sound_proved {n w : Nat} (hw : n ≤ 2 ^ w) (W : Nat) (ta tb : List 
   simp only [allBs_cons, allBs_nil, Bool.and_true, Bool.and_eq_true] at hR
   obtain ⟨hqp, hGs, hgn, hgin, hhn, hhin, hGC, hGIC, hHC, hHIC, hg1, hg2, hh1, hh2, hNk, hNf,
     hi1, hi2, hi3, hi4⟩ := hR
-  rw [P.blt_iff, hlen] at hgn hgin hhn hhin
-  rw [P.beq_iff] at hGC hGIC hHC hHIC hg1 hg2 hh1 hh2 hNk
+  rw [blt_eq_true, hlen] at hgn hgin hhn hhin
+  rw [beq_eq_true] at hGC hGIC hHC hHIC hg1 hg2 hh1 hh2 hNk
   have hNf' := Nat.le_of_ble_eq_true hNf
   rw [eqLW_iff, fstN_eq] at hGs
-  rw [qpW, andB_eq, andB_eq, Bool.and_eq_true, Bool.and_eq_true, allA_eq, allA_eq,
+  rw [qpW, Misc.E6Std.andB_eq', Misc.E6Std.andB_eq', Bool.and_eq_true, Bool.and_eq_true, allA_eq, allA_eq,
     List.all_eq_true, List.all_eq_true] at hqp
   obtain ⟨hq1, hq2, -⟩ := hqp
   have hq1' : ∀ p ∈ qp, p.1 < T.size ∧ p.2 < T.size := by
     intro p hp
     have := hq1 p hp
-    rw [andB_eq, Bool.and_eq_true, Nat.blt_eq, Nat.blt_eq, hlen] at this
+    rw [Misc.E6Std.andB_eq', Bool.and_eq_true, Nat.blt_eq, Nat.blt_eq, hlen] at this
     exact this
   have hinvq : ∀ a ∈ qp, ∀ q < n, img T[a.2]! (img T[a.1]! q) = q := fun a ha =>
     rep_inv (hrep a.1 (hq1' a ha).1) (hrep a.2 (hq1' a ha).2) hw
@@ -692,7 +674,7 @@ theorem x1H_sound_proved {n w : Nat} (hw : n ≤ 2 ^ w) (W : Nat) (ta tb : List 
       exact Nat.lt_of_lt_of_le hi hcov.1
     have := allR_true (hb _ hc) (i % LB) (Nat.mod_lt _ hLB)
     rw [Nat.div_add_mod'] at this
-    exact impB_true this (P.blt_iff.2 hi)
+    exact PH.impB_true this (blt_eq_true.2 hi)
   have hRC0 : RC 0 = oneW n w := (bfsCI_spec (hbi 0 hN0)).2.2.2.1 rfl
   have hst : ∀ i < N, ∀ t < qp.length, fieldT W CT (i * (qp.length + qp.length) + t) < N ∧
       mulW n w (Gs.getD t 0) (RC i) = RC (fieldT W CT (i * (qp.length + qp.length) + t)) :=
@@ -755,7 +737,7 @@ theorem x1H_sound_proved {n w : Nat} (hw : n ≤ 2 ^ w) (W : Nat) (ta tb : List 
     simp only [List.getElem_map, List.getElem_range, Function.comp_apply]
     have e := (hst 0 hN0 t ht).2
     rw [Nat.zero_mul, Nat.zero_add, hRC0] at e
-    rw [← e, rep_unique (hGrep t ht) (rep_tabC (hGf t ht))]
+    rw [← e, KD.LQT.C4163.rep_tab_eq (hGrep t ht) (rep_tabC (hGf t ht))]
     exact tabC_congr fun i hi => by rw [imgW_mulW hi, imgW_one hw hi]
   have hsx : ∀ x < N, allBs [eqBH (zPass (mulT W qp.length N PT CT)
       (mapW (fieldT W CT) (rangeK qp.length)) [0] x) (hasW Z1L x),
@@ -779,7 +761,7 @@ theorem x1H_sound_proved {n w : Nat} (hw : n ≤ 2 ^ w) (W : Nat) (ta tb : List 
     dsimp only at hsc
     have := allR_true hsc (x % LS) (Nat.mod_lt _ hLS)
     rw [Nat.div_add_mod'] at this
-    exact impB_true this (P.blt_iff.2 hx)
+    exact PH.impB_true this (blt_eq_true.2 hx)
   have hpass : ∀ x < N,
       zPass (mulT W qp.length N PT CT) (mapW (fieldT W CT) (rangeK qp.length)) [0] x =
         Z1L.contains x ∧
@@ -810,16 +792,16 @@ theorem x1H_sound_proved {n w : Nat} (hw : n ≤ 2 ^ w) (W : Nat) (ta tb : List 
         (zStep (fullTables n X.1) G [Array.range n])) := rfl
   have htg : T[gn]! = tabC n w GC := by
     rw [hGC]
-    exact rep_unique (hrep gn hgn) (rep_tabC (rep_fields (hrep gn hgn)))
+    exact KD.LQT.C4163.rep_tab_eq (hrep gn hgn) (rep_tabC (rep_fields (hrep gn hgn)))
   have htgi : T[gin]! = tabC n w GIC := by
     rw [hGIC]
-    exact rep_unique (hrep gin hgin) (rep_tabC (rep_fields (hrep gin hgin)))
+    exact KD.LQT.C4163.rep_tab_eq (hrep gin hgin) (rep_tabC (rep_fields (hrep gin hgin)))
   have hth : T[hn]! = tabC n w HC := by
     rw [hHC]
-    exact rep_unique (hrep hn hhn) (rep_tabC (rep_fields (hrep hn hhn)))
+    exact KD.LQT.C4163.rep_tab_eq (hrep hn hhn) (rep_tabC (rep_fields (hrep hn hhn)))
   have hthi : T[hin]! = tabC n w HIC := by
     rw [hHIC]
-    exact rep_unique (hrep hin hhin) (rep_tabC (rep_fields (hrep hin hhin)))
+    exact KD.LQT.C4163.rep_tab_eq (hrep hin hhin) (rep_tabC (rep_fields (hrep hin hhin)))
   have fGC : ∀ i < n, imgW w GC i < n := by rw [hGC]; exact rep_fields (hrep gn hgn)
   have fGIC : ∀ i < n, imgW w GIC i < n := by rw [hGIC]; exact rep_fields (hrep gin hgin)
   have fHC : ∀ i < n, imgW w HC i < n := by rw [hHC]; exact rep_fields (hrep hn hhn)
@@ -828,7 +810,7 @@ theorem x1H_sound_proved {n w : Nat} (hw : n ≤ 2 ^ w) (W : Nat) (ta tb : List 
   dsimp only at hN
   simp only [allBs_cons, allBs_nil, Bool.and_true, Bool.and_eq_true] at hN
   obtain ⟨hn1, hn2, hn3, hn4⟩ := hN
-  rw [x1HW, andB_eq, Bool.and_eq_true] at hW
+  rw [x1HW, Misc.E6Std.andB_eq', Bool.and_eq_true] at hW
   obtain ⟨hwso, hW⟩ := hW
   dsimp only at hW
   simp only [allBs_cons, allBs_nil, Bool.and_true, Bool.and_eq_true] at hW
@@ -840,18 +822,18 @@ theorem x1H_sound_proved {n w : Nat} (hw : n ≤ 2 ^ w) (W : Nat) (ta tb : List 
         exact hrep gn hgn
       · rw [hHC]
         exact hrep hn hhn
-      · simp at hj) (slpOKK_spec' wprog 2 hwso)
+      · simp at hj) (PP.slpOKK_spec wprog 2 hwso)
   rw [← slpW_eq] at hslp
   obtain ⟨hsl1, hsl2⟩ := hslp
-  rw [lenA_eq, hsl1, P.blt_iff] at ha1 hb1
-  rw [P.beq_iff] at ha2 hb2
+  rw [lenA_eq, hsl1, blt_eq_true] at ha1 hb1
+  rw [beq_eq_true] at ha2 hb2
   have hsa := hsl2 an ha1
   have hsb := hsl2 bn hb1
   rw [ha2] at hsa
   rw [hb2] at hsb
   refine ⟨fun p hp => ⟨(hq1' p hp).1, (hq1' p hp).2, hinvq p hp⟩, hBE, by rw [hsz]; exact hNk,
     ⟨hgn, hgin, hhn, hhin, ha1, hb1⟩, ?_, ?_, ?_, ?_, ?_, ?_,
-    rep_unique hsa (rep_codeK hw hta), rep_unique hsb (rep_codeK hw htb)⟩
+    KD.LQT.C4163.rep_tab_eq hsa (rep_codeK hw hta), KD.LQT.C4163.rep_tab_eq hsb (rep_codeK hw htb)⟩
   · rw [invPairOK, htg, htgi, compArr_tabC fGC fGIC, compArr_tabC fGIC fGC, hg1, hg2,
       tabC_one hw]
     simp

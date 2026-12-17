@@ -44,7 +44,7 @@ theorem lemma_15_3_56 (h113 : StageLemma14113) (cx : Ctx15350 T Mc M V₁ V₂ t
       X_inf_Q := geo56_X_inf_Q h113 cx c hy iJ hrank
       V_norm_E := geo56_V_norm_E h113 cx c hy iJ hrank
       V_comm_E := geo56_V_comm_E h113 cx c hy iJ hrank
-      EN := geo56_EN iJ
+      EN := JStruct56.normal_E iJ
       X_perp := geo56_X_perp h113 cx c hy iJ
       EEt := geo56_EEt h113 cx c hy ht₁ iJ }
   have hgeom := concl56_geom_fix cx c.toChain15354.toChain15353 hy.1 ht₁ hGeo

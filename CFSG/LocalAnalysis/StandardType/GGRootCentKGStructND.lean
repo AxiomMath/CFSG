@@ -250,7 +250,7 @@ theorem kgPiecesD_of_decomp {U : Type} [Group U] {𝒟 : Subgroup (MulAut U)} {z
     exact (Subgroup.commutator_mono le_rfl hJC).trans hcomm
   have hC₀ : ψ.range ⊓ Subgroup.centralizer ({ψ z} : Set G) =
       (Subgroup.centralizer ({z} : Set U)).map ψ :=
-    RCSTSp.range_inf_centralizer_of_injective hψ z
+    ggRCQL_range_inf_centralizer hψ z
   have hQmap : pCoreOf 2 (ψ.range ⊓ Subgroup.centralizer ({ψ z} : Set G)) = Q.map ψ := by
     rw [KGSp.pCoreOf_range_inf_centralizer hψ z, hQ]
   have hJsub : (Q ⊔ L).map ψ ≤ ψ.range ⊓ Subgroup.centralizer ({ψ z} : Set G) := by

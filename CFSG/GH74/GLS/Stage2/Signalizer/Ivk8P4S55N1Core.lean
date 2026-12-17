@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.IndexNormal
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -9,23 +10,10 @@ namespace CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.N1Core
 
 open Subgroup
 
-theorem conj_injective {Y : Type*} [Group Y] (hZ : Subgroup.center Y = ⊥) :
-    Function.Injective (MulAut.conj : Y →* MulAut Y) := by
-  refine (injective_iff_map_eq_one _).2 fun a ha => ?_
-  have hmem : a ∈ Subgroup.center Y := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have h1 : (MulAut.conj a) g = g := by rw [ha]; rfl
-    rw [MulAut.conj_apply] at h1
-    calc g * a = (a * g * a⁻¹) * a := by rw [h1]
-      _ = a * g := by group
-  rw [hZ] at hmem
-  exact Subgroup.mem_bot.1 hmem
-
 theorem inner_of_odd_order {K : Type*} [Group K] (hZ : Subgroup.center K = ⊥) [Finite K]
     (hcard : Nat.card (MulAut K) = 2 * Nat.card K) {b : MulAut K} (hb : Odd (orderOf b)) :
     ∃ y : K, b = MulAut.conj y := by
-  have hinj := conj_injective hZ
+  have hinj := conj_injective_of_center_bot hZ
   let I : Subgroup (MulAut K) := (MulAut.conj : K →* MulAut K).range
   have hIcard : Nat.card ↥I = Nat.card K :=
     (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm

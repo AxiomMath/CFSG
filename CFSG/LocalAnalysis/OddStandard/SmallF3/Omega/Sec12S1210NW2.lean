@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12L129JWr
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
@@ -43,7 +45,7 @@ theorem sec12W_base_eq_base2 (B : Subgroup D) : sec12W_base B = sec12W_base2 B B
     exact ⟨hr, h 1, h _⟩
   · rintro ⟨hr, h0, h1⟩
     refine ⟨hr, fun x => ?_⟩
-    rcases sec12W_two_pts x with rfl | rfl
+    rcases zmodTwo_cases x with rfl | rfl
     · exact h0
     · exact h1
 

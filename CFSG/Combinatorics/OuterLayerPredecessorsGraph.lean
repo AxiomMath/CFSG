@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Combinatorics.OuterLayerPredecessorsSupport
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -20,14 +21,6 @@ theorem copies_eq_boxProd (ι : Type*) {X : Type*} (H : SimpleGraph X) :
   rw [copies_adj, SimpleGraph.boxProd_adj]
   simp only [SimpleGraph.bot_adj, false_and, false_or]
   exact and_comm
-
-theorem fin_two_injective {α : Type*} {f : Fin 2 → α} (h : f 0 ≠ f 1) : Function.Injective f := by
-  intro a b hab
-  fin_cases a <;> fin_cases b
-  · rfl
-  · exact absurd hab h
-  · exact absurd hab.symm h
-  · rfl
 
 end General
 

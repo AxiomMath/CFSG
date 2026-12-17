@@ -15,7 +15,7 @@ theorem oddRow_psu4 {K : Type} [Group K] [Finite K] {y : MulAut K} {L : Subgroup
   obtain ⟨yb, Lb, q, hyb, hQ, -⟩ := hyp.quot_data
   obtain ⟨F, _, h, θ, τ, c, hθ, hτ, hc, hord⟩ := psu_fixed_data (n := 4) (by norm_num) hr2 hmodel
     (fun h A l hAu hAA hNl => Uni.fixed_class1b_four h hr2 A l hAu hAA hNl)
-    (fun h A hAu hAA => Uni.fixed_class2alt h (Uni.two_ne_zero_of_ne h hr2) (by norm_num) A hAu hAA)
+    (fun h A hAu hAA => Uni.fixed_class2alt h (BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hr2) (by norm_num) A hAu hAA)
     hQ.sq
   exact hyp.false_of_su_fixed hyb h hr2 (by norm_num) θ hθ τ hτ c hc hord
 

@@ -50,7 +50,7 @@ theorem recoga_charP
     {coord : Bs →* Multiplicative (Fin (ggU (absTag .E8) 6 f).D.rank → ZMod p)}
     (B : GGLangData L .E8 n' f p Bs S π coord)
     (_hf : 1 ≤ f) : CharP L 2 :=
-  CFSG.StandardType.LangRat.charP_two_of_langSetup_q_eq_two_pow B.setup (f := f) B.q_eq
+  LangRat.orbitTwo_charP_two B.setup (f := f) B.q_eq
 
 theorem recoga_rho_smul
     {L : Type} [Field L] [IsAlgClosed L] {n' f p : ℕ} {Bs : Subgroup (GGAutU .E8 n' f)}
@@ -125,7 +125,7 @@ theorem recoga_rootDiagUnit_pow
     {coord : Bs →* Multiplicative (Fin (ggU (absTag .E8) 6 f).D.rank → ZMod p)}
     (B : GGLangData L .E8 n' f p Bs S π coord)
     (b : Bs) : rootDiagUnit B.τ (B.a b) ^ p = 1 :=
-  CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.rootDiagUnit_pow_eq_one_of_forall
+  HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one
     fun j => ggLang_a_pow_eq_one B b j
 
 theorem recoga_rootDiagUnit_ne_one

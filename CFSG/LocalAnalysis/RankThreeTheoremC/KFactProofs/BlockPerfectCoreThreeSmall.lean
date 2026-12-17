@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.BlockPerfectCoreThreeLie
 import CFSG.ClassicalInvolution.Orders.Classical
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockFactReductionsIICenter
+import CFSG.Adapters.LinearCatalogStated
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -105,7 +107,7 @@ theorem card_small_cases_or_alt_eight {X : Type} [Group X] (hS : IsSmallTwoOrG2 
     obtain ⟨hp, hf⟩ : q.p = 7 ∧ q.exponent = 1 := by
       rw [TauCeti.PrimePower.card_def] at hq7
       exact (Nat.Prime.pow_eq_iff (by norm_num)).1 hq7
-    have hc := statedClassicalModel_of_typeA hv e
+    have hc := StatedAPI.statedClassicalModel_of_mulEquiv_typeA hv e
     rw [hp, hf] at hc
     have := (CFSG.ClassicalInvolution.card_statedClassicalModel_of_ne_two (by norm_num) hc).1 rfl
     rw [this]

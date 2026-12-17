@@ -18,6 +18,7 @@ public import CFSG.FeitThompson.Representations.AlgebraicIntegersRing
 public import CFSG.FeitThompson.Representations.NormalInducedSupportBasis
 public import CFSG.FeitThompson.Representations.SchurLemmaIntertwiningMaps
 public import Mathlib
+import CFSG.Shared.FeitThompson.Statements.KappaCandidateStatements_2
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -38,10 +39,6 @@ theorem isPlane_of_isElementaryAbelianPlane {p : ℕ} {A : Subgroup G}
 theorem isAmbient_of_isOddOrderMinimalSimple [Fintype G] (hG : IsOddOrderMinimalSimple G) :
     Prep03.IsAmbient G :=
   ⟨hG.odd_natCard, hG.isSimpleGroup, hG.not_isMulCommutative, hG.isSolvable_of_ne_top⟩
-
-theorem isSemidirect_of_isInternalSemidirectProduct {X Y Z : Subgroup G}
-    (h : FreeCore.IsInternalSemidirectProduct X Y Z) : Prep03.IsSemidirect X Y Z :=
-  ⟨h.left_le, h.right_le, h.le_normalizer, h.sup_eq, h.inf_eq_bot⟩
 
 theorem FBG_tau_two_ambient_abelian_propagation
     (_h₁ : _root_.CFSG.FeitThompson.Statements.FBG_sigma_core_normal_hall.{u})

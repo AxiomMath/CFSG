@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.I294Inputs
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.I294Out
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -19,10 +20,10 @@ theorem I294Cfg.le_of_outer_inputs (hK : KDOutDerived) (hO : I294OuterDiag) {p :
   by_cases hAut : AutCommInner ↥L
   · exact le_of_autCommInner h.cent hAut h.odd h.elem h.card h.mem h.ne_one h.diag
   by_contra hDL
-  obtain ⟨d, hdD, hdL⟩ := IsConcreteLE.not_le_iff_exists.1 hDL
+  obtain ⟨d, hdD, hdL⟩ := not_le_iff_exists_mem_notMem.1 hDL
   obtain ⟨d', -, hdd⟩ :=
     exists_commutator_of_isPlaneDiagonal_odd h.odd h.elem h.card h.mem h.ne_one h.diag d hdD
-  have hinj := i294_conjNormal_injective (L := L) h.cent
+  have hinj := EvenSporadicStandard.HSStd.InvCent.Harris.conjNormal_injective (S := L) h.cent
   have hαp : (MulAut.conjNormal (H := L) d) ^ p ^ 1 = 1 := by
     rw [pow_one, ← map_pow, h.elem.2 d hdD, map_one]
   have hαc : MulAut.conjNormal (H := L) d ∈

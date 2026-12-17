@@ -6,8 +6,8 @@ public import CFSG.RankThree.PartOne.MultRes.Co3
 public import CFSG.Sporadic.SmallOddCore.Co3Classes
 public import CFSG.Sporadic.SmallOddCore.Co3Aut
 public import CFSG.Sporadic.Bridge.Co3Surj
-public import Certificates.Certificate129004
-public import Certificates.Certificate129005
+import Certificates.Kernel.Sporadic.OddCore.Co3HeisF
+public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic.Co3Check
 
 public section
 
@@ -43,7 +43,7 @@ theorem co3Tau_mul_self
 
 theorem co3Heis_parts {c : ℕ} (hc : c = 0 ∨ c = 1) :
     co3HeisOK c = true := by
-  have h := Certificates.certificate129004
+  have h := CertificateChecks.KernelSpor.Co3Fus.facts129004
   unfold co3HeisCheck at h
   rw [Bool.and_eq_true] at h
   rcases hc with rfl | rfl
@@ -68,9 +68,9 @@ theorem co3Heis_facts
   refine ⟨mem_co3P_of_co3Sift rX hsX, mem_co3P_of_co3Sift rY hsY,
     (tblEq_idT_iff hn (rX.powT hn 5)).1 h5X, (tblEq_idT_iff hn (rY.powT hn 5)).1 h5Y,
     (tblEq_idT_iff hn (rW.powT hn 5)).1 h5W, fun h1 => ?_,
-    (tblEq_iff_eq (rX.compT rW) (rW.compT rX)).1 hcX,
-    (tblEq_iff_eq (rY.compT rW) (rW.compT rY)).1 hcY,
-    (tblEq_iff_eq (((rep_co3HeisTau c).compT rX).compT (rep_co3HeisTau c)) rXi).1 hτ⟩
+    (KS.Tbl.tblEq_iff_eq (rX.compT rW) (rW.compT rX)).1 hcX,
+    (KS.Tbl.tblEq_iff_eq (rY.compT rW) (rW.compT rY)).1 hcY,
+    (KS.Tbl.tblEq_iff_eq (((rep_co3HeisTau c).compT rX).compT (rep_co3HeisTau c)) rXi).1 hτ⟩
   rw [(tblEq_idT_iff hn rW).2 h1] at hW1
   exact Bool.noConfusion hW1
 
@@ -289,7 +289,7 @@ noncomputable def co3DegA (x : Equiv.Perm (Fin 276)) : ℕ :=
 theorem co3Rank_check :
     {x | x ∈ co3T ∧ (co3IsA x ∧ 31 ≤ co3DegA x)}.ncard ≤ 30 := by
   set E := (mulClosureH 276 co3TTbls 2000).1
-  have h := Certificates.certificate129005
+  have h := CertificateChecks.KernelSpor.Co3Fus.facts129005
   unfold co3RankCheck at h
   rw [decide_eq_true_eq] at h
   have hE := co3_T_enum.1
@@ -299,7 +299,7 @@ theorem co3Rank_check :
     rw [Array.filter_filter, co3DegA]
     refine (co3_count_filter _ _ fun k' hk' => ?_).symm
     rw [Bool.and_eq_true, co3AEnt_iff hk', and_comm]
-    exact and_congr Iff.rfl (tblEq_iff_eq ((hE k hk).1.compT (hE k' hk').1)
+    exact and_congr Iff.rfl (KS.Tbl.tblEq_iff_eq ((hE k hk).1.compT (hE k' hk').1)
       ((hE k' hk').1.compT (hE k hk).1))
   have hcount := co3_count_filter
     (fun s => decide (31 ≤ ((E.filter co3AEnt).filter fun s' => commTT 276 s s').size) && co3AEnt s)
@@ -337,7 +337,7 @@ theorem co3_exists_conj_le_T
   have hT : Nat.card (co3T.subgroupOf co3P) = 2 ^ (Nat.card co3P).factorization 2 := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe co3T_le_P).toEquiv, card_co3T, card_co3P,
       show (495766656000 : ℕ) = 2 ^ 10 * 484147125 by norm_num,
-      factorization_two_pow_mul (by norm_num)]
+      factorization_two_pow_mul_of_not_dvd (by norm_num)]
     norm_num
   let S' : Sylow 2 co3P := Sylow.ofCard (co3T.subgroupOf co3P) hT
   have hB2 : IsPGroup 2 (B.subgroupOf co3P) := by
@@ -430,72 +430,6 @@ theorem co3P_elemAbelian_le
       have : 2 ^ 5 ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) hk4
       omega)
 
-theorem not_dvd_card_center_of_kernelTrivialAt {X : Type} [Group X] {p : ℕ} [hp : Fact p.Prime]
-    (h : CFSG.AGLEmbedding.KernelTrivialAt X p) {L : Type} [Group L] [Finite L]
-    [Group.IsPerfect L] (e : L ⧸ Subgroup.center L ≃* X) :
-    ¬ p ∣ Nat.card (Subgroup.center L) := by
-  intro hdvd
-  classical
-  set Z := Subgroup.center L with hZ
-  set m := ordCompl[p] (Nat.card Z) with hm
-  have hZcomm : ∀ a ∈ Z, ∀ b : L, a * b = b * a := fun a ha b =>
-    (Subgroup.mem_center_iff.1 ha b).symm
-  let Q : Subgroup L :=
-    { carrier := {x | x ∈ Z ∧ x ^ m = 1}
-      mul_mem' := fun {a b} ha hb => ⟨Z.mul_mem ha.1 hb.1, by
-        rw [(Commute.mul_pow (hZcomm a ha.1 b)), ha.2, hb.2, one_mul]⟩
-      one_mem' := ⟨Z.one_mem, one_pow m⟩
-      inv_mem' := fun {a} ha => ⟨Z.inv_mem ha.1, by rw [inv_pow, ha.2, inv_one]⟩ }
-  have hQZ : Q ≤ Z := fun x hx => hx.1
-  have hQn : Q.Normal := ⟨fun n hn g => by
-    rw [← hZcomm n hn.1 g, mul_inv_cancel_right]
-    exact hn⟩
-  have : Group.IsPerfect (L ⧸ Q) :=
-    Group.IsPerfect.ofSurjective (f := QuotientGroup.mk' Q) (QuotientGroup.mk'_surjective Q)
-  let π : L ⧸ Q →* X := e.toMonoidHom.comp (QuotientGroup.map Q Z (MonoidHom.id L) hQZ)
-  have hπ : ∀ x : L, π (x : L ⧸ Q) = e (x : L ⧸ Z) := fun x => rfl
-  have hπs : Function.Surjective π := by
-    intro y
-    obtain ⟨w, rfl⟩ := e.surjective y
-    obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective w
-    exact ⟨x, rfl⟩
-  have hker : ∀ y : L ⧸ Q, π y = 1 → ∃ x ∈ Z, y = (x : L ⧸ Q) := by
-    intro y hy
-    obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective y
-    rw [hπ, ← map_one e, e.injective.eq_iff, QuotientGroup.eq_one_iff] at hy
-    exact ⟨x, hy, rfl⟩
-  have hcen : π.ker ≤ Subgroup.center (L ⧸ Q) := by
-    intro y hy
-    obtain ⟨x, hx, rfl⟩ := hker y hy
-    rw [Subgroup.mem_center_iff]
-    intro w
-    obtain ⟨w, rfl⟩ := QuotientGroup.mk_surjective w
-    rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, hZcomm x hx w]
-  have hpk : IsPGroup p π.ker := by
-    intro y
-    obtain ⟨x, hx, hxy⟩ := hker y y.2
-    refine ⟨(Nat.card Z).factorization p, Subtype.ext ?_⟩
-    rw [Subgroup.coe_pow, hxy, ← QuotientGroup.mk_pow, Subgroup.coe_one,
-      QuotientGroup.eq_one_iff]
-    refine ⟨Z.pow_mem hx _, ?_⟩
-    rw [← pow_mul, hm, Nat.ordProj_mul_ordCompl_eq_self]
-    have h2 : (⟨x, hx⟩ : Z) ^ Nat.card Z = 1 := pow_card_eq_one'
-    have h3 := congrArg Subtype.val h2
-    rw [Subgroup.coe_pow, Subgroup.coe_one] at h3
-    exact h3
-  have hbot := h (L ⧸ Q) π hπs hcen hpk
-  obtain ⟨zz, hzz⟩ := exists_prime_orderOf_dvd_card' p hdvd
-  have hzQ : ((zz : L) : L ⧸ Q) ∈ π.ker := by
-    rw [MonoidHom.mem_ker, hπ, ← map_one e, e.injective.eq_iff, QuotientGroup.eq_one_iff]
-    exact zz.2
-  rw [hbot, Subgroup.mem_bot, QuotientGroup.eq_one_iff] at hzQ
-  have hdm : p ∣ m := by
-    have h1 : orderOf (zz : L) ∣ m := orderOf_dvd_of_pow_eq_one hzQ.2
-    rwa [Subgroup.orderOf_coe, hzz] at h1
-  have hcop := Nat.coprime_ordCompl hp.out (Nat.card_pos (α := Z)).ne'
-  rw [← hm] at hcop
-  exact hp.out.one_lt.ne' (Nat.Coprime.eq_one_of_dvd hcop hdm)
-
 @[expose] noncomputable def co3ImgP
     (B : Subgroup NativeSporadic.Co3) : Subgroup (Equiv.Perm (Fin 276)) where
   carrier := (fun u => ((co3PermEquiv u : co3P) : Equiv.Perm (Fin 276))) '' (B : Set NativeSporadic.Co3)
@@ -534,11 +468,6 @@ theorem co3_autInner :
   obtain ⟨g, hg⟩ := co3_allInner φ
   exact ⟨g, fun x => by rw [hg, MulAut.conj_apply]⟩
 
-theorem orderOf_two_zmod_five_co3 : orderOf (2 : ZMod 5) = 4 := by
-  rw [orderOf_eq_iff (by norm_num)]
-  refine ⟨by decide, fun m hm hm0 => ?_⟩
-  interval_cases m <;> decide
-
 theorem sporadicExclusion_Co3 :
     QuasithinUnique.Setup.X1.SporadicExclusion .Co3 := by
   intro W _ _ hW L E hq hirr ⟨e⟩ hE hEne hEel _
@@ -547,11 +476,11 @@ theorem sporadicExclusion_Co3 :
   have hkt : CFSG.AGLEmbedding.KernelTrivialAt (NativeSporadic.Carrier .Co3) 5 :=
     CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.kernelTrivialAt_carrier_of_sporadicKernelTrivial
       CFSG.RankThree.PartOne.MultRes.sporadicKernelTrivial_co3_five
-  have hZ : ¬ 5 ∣ Nat.card (Subgroup.center ↥L) := not_dvd_card_center_of_kernelTrivialAt hkt e
+  have hZ : ¬ 5 ∣ Nat.card (Subgroup.center ↥L) := Co2Model.not_dvd_card_center_of_kernelTrivial hkt e
   exact QuasithinUnique.Setup.X1.exclusion_of_autInner hW hq.1 hirr hE hEne hEel e co3_autInner
     (r := 4) (ρ := 8) (by norm_num) co3_elemAbelian_le
     (rank_of_heisCfg hW hirr e (ρ := 8) (p := 5) (n := 0) (by norm_num) hZ
-      (by rw [orderOf_two_zmod_five_co3]; norm_num) co3_heisGen)
+      (by rw [orderOf_two_zmod_five_mcl]; norm_num) co3_heisGen)
 
 theorem noIrrFFOffender_Co3 :
     NoIrrFFOffender (TauCeti.CFSGIndex.sporadic .Co3).Group :=

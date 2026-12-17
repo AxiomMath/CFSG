@@ -26,7 +26,7 @@ theorem LocalData.coverFacts {X : Type} [Group X] [Finite X] {H : Subgroup X} {t
     J3CoverFacts (Subgroup.closure ({t₁, t₂} : Set X))
       (centerOf (Subgroup.closure ({t₁, t₂} : Set X))) s where
   card_T := D.card_P
-  mem_R := fun _ => mem_centerOf
+  mem_R := fun _ => A1c.mem_centerOf_iff
   s_norm := D.mem_normalizer
   s_pow := D.s_pow_eight
   R_elem := D.center_elem.1
@@ -56,7 +56,7 @@ theorem LocalData.coverFacts {X : Type} [Group X] [Finite X] {H : Subgroup X} {t
         ∀ y ∈ Subgroup.closure ({t₁, t₂} : Set X),
         ∀ g ∈ Subgroup.closure ({t₁, t₂} : Set X),
         (x * y * x⁻¹ * y⁻¹) * g = g * (x * y * x⁻¹ * y⁻¹) := fun x hx y hy g hg =>
-      ((mem_centerOf.1 (h' x hx y hy)).2 g hg).symm
+      ((A1c.mem_centerOf_iff.1 (h' x hx y hy)).2 g hg).symm
     have hcomm := commutator_mem_zpowers_of_class_two hc
     have hzc : t₁ * t₂ * t₁⁻¹ * t₂⁻¹ ∈ centerOf (Subgroup.closure ({t₁, t₂} : Set X)) :=
       h' t₁ (Subgroup.subset_closure (by simp)) t₂ (Subgroup.subset_closure (by simp))

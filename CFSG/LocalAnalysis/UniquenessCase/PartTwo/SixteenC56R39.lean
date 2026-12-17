@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Sixteen24
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Sixteen24R
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC56R39A
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC56R39C
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -29,7 +30,7 @@ theorem r16_39_holds (D : Data G) (h126 : R126 D) (hSg : UC6S846.SigmaStd D)
   have hWc : ∀ i, i + 1 ≤ m → E3.wClos V i D.T ≤ centralizer (V : Set G) := fun i hi =>
     wClos_le_centralizer_of_case1633 D hSg h1219 h21 h22 h61 hext h5 hS hm hi
   have hrk : ∀ p ∈ D.sig, 3 ≤ CFSG.pRank p ↥D.M := fun p hp => by
-    rw [UC6.groupPRank_eq_pRank]
+    rw [UniqueFourCatalog.groupPRank_eq_pRank]
     exact hext.three_le p hp
   have hN : normalizer (E3.wClos V 0 D.T : Set G) ≤ D.M :=
     fifteen_thirteen_a D h129 h61 hext.sig_nonempty hrk h125 (hWc 0 (by omega))

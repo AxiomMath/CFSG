@@ -3,10 +3,16 @@ module
 public import CFSG.Quasithin.Background.F918V3T3A
 public import CFSG.Sporadic.J1
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.HSLocal
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.HeLocal
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.J2Local
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4Local
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.RuLocal
+import Certificates.Kernel.LocalQT.SR.HSLocal
+import Certificates.Kernel.LocalQT.SR.HeLocal
+public import Certificates.Certificate8019
+public import Certificates.Data.CFSGNative.SectionRank.HeLocal
+public meta import Certificates.Data.CFSGNative.SectionRank.HeLocal
+import CFSG.Shared.Certificates.Kernel.LocalQT.SR.J2Local
+import CFSG.Shared.Certificates.Kernel.LocalQT.SR.RuLocal
 
 public section
 
@@ -103,7 +109,7 @@ theorem three_dvd_card_J1 : 3 ∣ Nat.card NativeSporadic.J1 := by
   norm_num
 
 theorem three_dvd_card_J2 : 3 ∣ Nat.card NativeSporadic.J2 := by
-  obtain ⟨x, y, h, -, -, -, -, -, hc, -⟩ := CFSG.SectionRank.J2_sylow3_cubic_witness
+  obtain ⟨x, y, h, -, -, -, -, -, hc, -⟩ := CertificateChecks.KernelLocalQT.j2_sylow3
   exact three_dvd_card_of_card_eq _ (k := 3) (by norm_num) hc
 
 theorem three_dvd_card_J4 : 3 ∣ Nat.card NativeSporadic.J4 := by
@@ -111,15 +117,15 @@ theorem three_dvd_card_J4 : 3 ∣ Nat.card NativeSporadic.J4 := by
   exact three_dvd_card_of_card_eq _ (k := 3) (by norm_num) hc
 
 theorem three_dvd_card_He : 3 ∣ Nat.card NativeSporadic.He := by
-  obtain ⟨x, y, h, -, -, -, -, -, hc, -⟩ := CFSG.SectionRank.He_sylow3_cubic_witness
+  obtain ⟨x, y, h, -, -, -, -, -, hc, -⟩ := CertificateChecks.KernelLocalQT.he_sylow3
   exact three_dvd_card_of_card_eq _ (k := 3) (by norm_num) hc
 
 theorem three_dvd_card_Ru : 3 ∣ Nat.card NativeSporadic.Ru := by
-  obtain ⟨x, y, h, -, -, -, -, -, hc, -⟩ := CFSG.SectionRank.Ru_sylow3_cubic_witness
+  obtain ⟨x, y, h, -, -, -, -, -, hc, -⟩ := CertificateChecks.KernelLocalQT.ru_sylow3
   exact three_dvd_card_of_card_eq _ (k := 3) (by norm_num) hc
 
 theorem three_dvd_card_HS : 3 ∣ Nat.card NativeSporadic.HS := by
-  obtain ⟨x, y, h, -, -, -, hc, -⟩ := CFSG.SectionRank.HS_sylow3_square_witness
+  obtain ⟨x, y, h, -, -, -, hc, -⟩ := CertificateChecks.KernelLocalQT.hs_sylow3
   exact three_dvd_card_of_card_eq _ (k := 2) (by norm_num) hc
 
 theorem three_dvd_card_of_sporadic

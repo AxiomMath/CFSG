@@ -9,6 +9,7 @@ public import CFSG.Quasithin.Vol2.Ch6Semilinear
 public import CFSG.LinearAlgebra.SL2CharTwoScalar
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.SigmaCentZ
 public import CFSG.LocalAnalysis.UniquenessCase.UC22R847FieldsCZ
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.ToLin
 
 public section
 
@@ -125,7 +126,7 @@ private theorem isSylowOf_zpowers_sup_pCoreOf {L : Subgroup G} {a : G}
   have hfactor : (Nat.card Y).factorization (orderOf a) = 1 := by
     rw [hcardY, hcardP, hcardO,
       Nat.factorization_mul hprime.ne_zero (pow_ne_zero m two_ne_zero),
-      Finsupp.add_apply, hprime.factorization_self,
+      add_apply, hprime.factorization_self,
       Nat.factorization_eq_zero_of_not_dvd hnotdvd, add_zero]
   have : Fact (orderOf a).Prime := ⟨hprime⟩
   have hSyl : CFSG.ABGLocalTools.IsSylowOf (orderOf a) P Y := by
@@ -422,21 +423,21 @@ theorem exists_eOf_eq_smul (h4 : S23_4 D Ch) (h23 : S23_23 D Ch) (h1930 : H1930 
   have hPle : X.P ≤ CFSG.LinearAlgebra.lineStabilizer X.e :=
     le_of_eq (X.P_eq_lineStabilizer h4 h23 h1930)
   have hcoef : ∀ z : ↥D.Z, ∃ u : X.κ.K,
-      Multiplicative.toAdd (X.κ.β ⟨z, uc22p22v_le_conjClosure c.N D.Z z.2⟩) = u • X.e :=
+      Multiplicative.toAdd (X.κ.β ⟨z, InS3.Campbell340.le_conjClosure_self c.N D.Z z.2⟩) = u • X.e :=
     fun z => CFSG.LinearAlgebra.exists_eq_smul_of_forall_mulVec_eq_self hPle
       (X.P_ne_bot h4 h23 h1930) X.e_ne_zero (X.P_mulVec_eOf z)
   let f : ↥D.Z → X.κ.K := fun z => Classical.choose (hcoef z)
   have hf : ∀ z : ↥D.Z, Multiplicative.toAdd (X.κ.β
-      ⟨z, uc22p22v_le_conjClosure c.N D.Z z.2⟩) = f z • X.e :=
+      ⟨z, InS3.Campbell340.le_conjClosure_self c.N D.Z z.2⟩) = f z • X.e :=
     fun z => Classical.choose_spec (hcoef z)
   have hinj : Function.Injective f := by
     intro z w hzw
     have h1 : Multiplicative.toAdd (X.κ.β
-        ⟨z, uc22p22v_le_conjClosure c.N D.Z z.2⟩) =
-        Multiplicative.toAdd (X.κ.β ⟨w, uc22p22v_le_conjClosure c.N D.Z w.2⟩) := by
+        ⟨z, InS3.Campbell340.le_conjClosure_self c.N D.Z z.2⟩) =
+        Multiplicative.toAdd (X.κ.β ⟨w, InS3.Campbell340.le_conjClosure_self c.N D.Z w.2⟩) := by
       rw [hf z, hf w, hzw]
-    have h2 : (⟨z, uc22p22v_le_conjClosure c.N D.Z z.2⟩ : ↥c.V) =
-        ⟨w, uc22p22v_le_conjClosure c.N D.Z w.2⟩ := by
+    have h2 : (⟨z, InS3.Campbell340.le_conjClosure_self c.N D.Z z.2⟩ : ↥c.V) =
+        ⟨w, InS3.Campbell340.le_conjClosure_self c.N D.Z w.2⟩ := by
       apply (betaMulEquiv X).injective
       simpa [betaMulEquiv] using congrArg Multiplicative.ofAdd h1
     exact Subtype.ext (congrArg (fun x : ↥c.V => (x : G)) h2)
@@ -447,7 +448,7 @@ theorem exists_eOf_eq_smul (h4 : S23_4 D Ch) (h23 : S23_23 D Ch) (h1930 : H1930 
   have hsurj : Function.Surjective f :=
     (Finite.injective_iff_surjective_of_equiv (Fintype.equivOfCardEq hcard')).mp hinj
   obtain ⟨z, hz⟩ := hsurj u
-  exact ⟨z, uc22p22v_le_conjClosure c.N D.Z z.2,
+  exact ⟨z, InS3.Campbell340.le_conjClosure_self c.N D.Z z.2,
     by rw [← hz]; exact (hf z).symm⟩
 
 theorem phiAdd_smul_e (h4 : S23_4 D Ch) (h23 : S23_23 D Ch) (h1930 : H1930 D)
@@ -465,7 +466,7 @@ theorem ringHom_eq_one_of_phiAdd (h4 : S23_4 D Ch) (h23 : S23_23 D Ch) (h1930 : 
   have hefix : phiAdd X a ha X.e = X.e := by
     rw [X.e_eq_eOf]
     exact phiAdd_eOf D Ch c X ha haZ X.z₀
-      (uc22p22v_le_conjClosure c.N D.Z X.z₀.2)
+      (InS3.Campbell340.le_conjClosure_self c.N D.Z X.z₀.2)
   ext u
   have h1 : phiAdd X a ha (u • X.e) = σ u • X.e := by
     rw [hσ u X.e, hefix]
@@ -526,7 +527,7 @@ private theorem matrix_conj_alpha {D : Data G} {Ch : Choice2011 G} {c : Ctx23L D
     (hMunit : IsUnit M.det) (l : ↥c.L) :
     M * (X.κ.α l : Matrix (Fin 2) (Fin 2) X.κ.K) * M⁻¹ =
       (X.κ.α (conjOnL haL l) : Matrix (Fin 2) (Fin 2) X.κ.K) := by
-  apply CFSG.Quasithin.H13.matrix_eq_of_mulVec_eq
+  apply mat_ext_of_mulVec
   intro v
   calc (M * (X.κ.α l : Matrix (Fin 2) (Fin 2) X.κ.K) * M⁻¹) *ᵥ v
       = M *ᵥ ((X.κ.α l : Matrix (Fin 2) (Fin 2) X.κ.K) *ᵥ (M⁻¹ *ᵥ v)) := by
@@ -772,7 +773,7 @@ private theorem det_eq_one_imp_eq_one {D : Data G} {Ch : Choice2011 G} {c : Ctx2
   have he : L X.e = X.e := by
     rw [hL, X.e_eq_eOf]
     exact B2Data.phiAdd_eOf D Ch c X haN haZ X.z₀
-      (uc22p22v_le_conjClosure c.N D.Z X.z₀.2)
+      (InS3.Campbell340.le_conjClosure_self c.N D.Z X.z₀.2)
   have hpow : L ^ orderOf a = 1 := by
     change (hom a) ^ orderOf a = 1
     rw [← map_pow hom a (orderOf a), pow_orderOf_eq_one, map_one]

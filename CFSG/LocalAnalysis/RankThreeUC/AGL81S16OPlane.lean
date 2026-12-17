@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S16OPlaneCnt
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S16OFixW
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -129,7 +130,7 @@ theorem quad_proj0 {w : OW F} (hw : w (Sum.inr (Sum.inl idx0)) = 0) :
   have h : proj0 w = w + (w (Sum.inl idx0)) • eV F idx0 := by
     simp only [proj0]
     rw [sub_eq_add_neg, CharTwo.neg_eq]
-  rw [h, QuadraticMap.map_add (quadMinus 3 F b c), map_smul_eq_sq, quad_eV idx0, mul_zero,
+  rw [h, QuadraticMap.map_add (quadMinus 3 F b c), ClassicalGroups.Orthogonal.map_smul_eq_sq, quad_eV idx0, mul_zero,
     polar_smul_right_eq, polar_e_right, hw]
   ring
 

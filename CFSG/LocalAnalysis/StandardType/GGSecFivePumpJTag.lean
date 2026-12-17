@@ -13,6 +13,7 @@ import CFSG.LocalAnalysis.StandardType.GGSimplyLacedTits
 import CFSG.LocalAnalysis.StandardType.GGSecFiveL2SplitDkRootsPairs
 import CFSG.LocalAnalysis.StandardType.GGSecFiveL2SplitDkRootsWeyl
 import TauCeti.GroupTheory.Coxeter.Geometric.Basic
+import CFSG.Shared.LocalAnalysis.StandardType.GGSecFiveL2SplitDkRootsWeyl
 
 public section
 
@@ -20,16 +21,6 @@ namespace CFSG.StandardType
 
 open CFSG.Assembly CFSG.Assembly.LowTwoRank CFSG.LieType.Universal CFSG.LieType.RootSystem
   CFSG.LieType.Universal.Spin
-
-private theorem jtag_dot_of_comm {k : ℕ} (hk : 2 ≤ k) {t t' : ggWeylD k} {γ γ' : Fin k → ℤ}
-    (h : GGDReflRoot k t γ) (h' : GGDReflRoot k t' γ') (hc : t * t' = t' * t) :
-    ggDDot γ γ' = 0 ∨ γ' = γ ∨ γ' = -γ := by
-  obtain ⟨w, i, -, hw⟩ := id h
-  have key := congrArg (fun g => toStdD k (weylAction (isFiniteType_cartanD k) g
-    (weylAction (isFiniteType_cartanD k) w (Pi.single i 1)))) hc
-  simp only [weylAction_mul_apply, h.action hk, h'.action hk, hw] at key
-  exact ggDReflect_comm_dot (ggDDot_self_of_mem (h.mem (by omega)))
-    (ggDDot_self_of_mem (h'.mem (by omega))) key
 
 private theorem jtag_roots
     {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs : Subgroup G} {x : G} {L D J : Subgroup G}
@@ -77,7 +68,7 @@ private theorem jtag_roots
   ·
     have hc := congrArg (fun w => φ (j w)) (ggSimplyLaced_simple_comm h2)
     simp only [map_mul] at hc
-    rcases jtag_dot_of_comm hk (hη a) (hη b) hc with h | h | h
+    rcases dot_of_comm hk (hη a) (hη b) hc with h | h | h
     · exact h
     · exact absurd h (hne a b hab).1
     · exact absurd h (hne a b hab).2

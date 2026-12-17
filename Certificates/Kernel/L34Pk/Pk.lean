@@ -26,7 +26,7 @@ theorem pkw_mul' (σ τ : Perm (Fin 22)) : pkw 5 (σ * τ) = pm (pkw 5 σ) (pkw 
 
 theorem pfold_cons (L : Char → Nat) (c : Char) (cs : List Char) (g : Nat) :
     pfold L (c :: cs) g = pfold L cs (pm g (L c)) :=
-  strictN_eq' _ _
+  CFSG.KS.PK.strictN_eq _ _
 
 theorem pkw_foldl (Lg : Char → M22) (L : Char → Nat)
     (hL : ∀ c, pkw 5 ((Lg c : M22) : Perm (Fin 22)) = L c) :

@@ -65,7 +65,7 @@ theorem isQuasisimple_or_isSolvable_orbitGroupC (J' : Set.range D.classOrbit) :
   · left
     have hq' : CFSG.Open.IsQuasisimple ↥(D.withOrbit J').orbitGroup :=
       ⟨hq.1.commutator_eq_top, hq.2.1⟩
-    exact (CFSG.ClassicalInvolution.RouteD.Exotic.open_isQuasisimple_congr
+    exact (Open.IsQuasisimple.congr
       (Subgroup.subgroupOfEquivOfLe (D.withOrbit J').orbitGroup_le_adjointGroup)).2 hq'
   · right
     exact Group.isSolvable_of_isSolvable_injective

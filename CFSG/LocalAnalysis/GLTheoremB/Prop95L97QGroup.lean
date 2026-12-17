@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Defs
 public import CFSG.LieType.BorelTits.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -58,14 +61,6 @@ theorem odd_card_of_isNilpotent
   unfold pCoreOf at h
   exact (Subgroup.map_eq_bot_iff_of_injective _ K.subtype_injective).mp h
 
-theorem eq_bot_of_isPGroup_of_odd {A : Subgroup Q} (hA : IsPGroup 2 A)
-    (hodd : Odd (Nat.card A)) : A = ⊥ := by
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hA
-  rcases n with _ | n
-  · exact Subgroup.eq_bot_of_card_eq _ (by simpa using hn)
-  · rw [hn, pow_succ] at hodd
-    exact absurd (even_two.mul_left _) (Nat.not_even_iff_odd.mpr hodd)
-
 theorem mem_of_pow_two_pow_mem {G : Type*} [Group G] [Finite G] (hodd : Odd (Nat.card G))
     (S : Subgroup G) {g : G} {k : ℕ} (h : g ^ (2 ^ k) ∈ S) : g ∈ S := by
   have hc : (Nat.card G).Coprime (2 ^ k) :=
@@ -74,59 +69,6 @@ theorem mem_of_pow_two_pow_mem {G : Type*} [Group G] [Finite G] (hodd : Odd (Nat
   rw [powCoprime_apply, powCoprime_symm_apply] at key
   rw [← key]
   exact S.zpow_mem h _
-
-theorem card_sup_mul_card_inf_of_normal {X : Type*} [Group X] (A B : Subgroup X) [A.Normal] :
-    Nat.card (A ⊔ B : Subgroup X) * Nat.card (A ⊓ B : Subgroup X) = Nat.card A * Nat.card B := by
-  have h1 := Subgroup.relIndex_mul_card (H := A) (K := A ⊔ B)
-  rw [Subgroup.relIndex_sup_left, inf_eq_left.mpr le_sup_left] at h1
-  have h2 := Subgroup.relIndex_mul_card (H := A) (K := B)
-  rw [← h1, ← h2]
-  ring
-
-theorem card_sup_mul_card_inf_of_le_normalizer {X : Type*} [Group X] {A B : Subgroup X}
-    (hB : B ≤ Subgroup.normalizer (A : Set X)) :
-    Nat.card (A ⊔ B : Subgroup X) * Nat.card (A ⊓ B : Subgroup X) = Nat.card A * Nat.card B := by
-  set N := Subgroup.normalizer (A : Set X)
-  have hAN : A ≤ N := Subgroup.le_normalizer
-  have : (A.subgroupOf N).Normal := Subgroup.normal_in_normalizer
-  have h := card_sup_mul_card_inf_of_normal (A.subgroupOf N) (B.subgroupOf N)
-  have hc : ∀ Y : Subgroup X, Y ≤ N → Nat.card (Y.subgroupOf N) = Nat.card Y := fun Y hY =>
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hY).toEquiv
-  have hsup : A.subgroupOf N ⊔ B.subgroupOf N = (A ⊔ B).subgroupOf N :=
-    (Subgroup.subgroupOf_sup hAN hB).symm
-  have hinf : A.subgroupOf N ⊓ B.subgroupOf N = (A ⊓ B).subgroupOf N :=
-    Subgroup.ext fun _ => Iff.rfl
-  rw [hsup, hinf, hc _ (sup_le hAN hB), hc _ (inf_le_left.trans hAN), hc A hAN, hc B hB] at h
-  exact h
-
-omit [Finite Q] in
-theorem isSolvable_sup_of_le_normalizer {A B : Subgroup Q} (hA : Group.IsSolvable ↥A)
-    (hB : Group.IsSolvable ↥B) (hBA : B ≤ Subgroup.normalizer (A : Set Q)) :
-    Group.IsSolvable ↥(A ⊔ B) := by
-  have hAK : A ≤ A ⊔ B := le_sup_left
-  have hn : (A.subgroupOf (A ⊔ B)).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hAK).2 (sup_le Subgroup.le_normalizer hBA)
-  set f : ↥B →* ↥(A ⊔ B) ⧸ A.subgroupOf (A ⊔ B) :=
-    (QuotientGroup.mk' _).comp (Subgroup.inclusion le_sup_right) with hf
-  have hfs : Function.Surjective f := by
-    intro q
-    obtain ⟨⟨k, hk⟩, rfl⟩ := QuotientGroup.mk_surjective q
-    have hk' : k ∈ ((B ⊔ A : Subgroup Q) : Set Q) := by rwa [sup_comm]
-    rw [Subgroup.coe_mul_of_left_le_normalizer_right B A hBA] at hk'
-    obtain ⟨b, hb, a, ha, rfl⟩ := hk'
-    refine ⟨⟨b, hb⟩, ?_⟩
-    change (QuotientGroup.mk' _ (Subgroup.inclusion le_sup_right ⟨b, hb⟩) :
-      ↥(A ⊔ B) ⧸ A.subgroupOf (A ⊔ B)) = QuotientGroup.mk ⟨b * a, hk⟩
-    rw [QuotientGroup.mk'_apply, QuotientGroup.eq, Subgroup.mem_subgroupOf]
-    simpa using ha
-  have : Group.IsSolvable (↥(A ⊔ B) ⧸ A.subgroupOf (A ⊔ B)) :=
-    Group.isSolvable_of_surjective hfs
-  have : Group.IsSolvable ↥(A.subgroupOf (A ⊔ B)) :=
-    Group.isSolvable_of_isSolvable_injective (f := (Subgroup.subgroupOfEquivOfLe hAK).toMonoidHom)
-      (Subgroup.subgroupOfEquivOfLe hAK).injective
-  exact Group.isSolvable_of_ker_le_range (A.subgroupOf (A ⊔ B)).subtype
-    (QuotientGroup.mk' (A.subgroupOf (A ⊔ B)))
-    (by rw [QuotientGroup.ker_mk', Subgroup.range_subtype])
 
 omit [Finite Q] in
 theorem isNilpotent_of_commutator_central {K : Subgroup Q}
@@ -139,11 +81,6 @@ theorem isNilpotent_of_commutator_central {K : Subgroup Q}
   rw [Subgroup.mem_center_iff]
   intro c
   exact Subtype.ext (h a a.2 b b.2 c c.2)
-
-omit [Finite Q] in
-theorem le_centralizer_of_forall_commute {T X : Subgroup Q}
-    (hTX : ∀ t ∈ T, ∀ x ∈ X, t * x = x * t) : T ≤ Subgroup.centralizer (X : Set Q) :=
-  fun t ht => Subgroup.mem_centralizer_iff.mpr fun x hx => (hTX t ht x hx).symm
 
 theorem commutator_eq_bot_of_commutator_le
     (hO : ∀ N : Subgroup Q, N.Normal → IsPGroup 2 N → N = ⊥)
@@ -259,10 +196,10 @@ theorem isSylowTwoOf_sup_commutator
   have hTK : T ≤ Subgroup.normalizer ((⁅T, W⁆ : Subgroup Q) : Set Q) :=
     Subgroup.normalizer_commutator_ge_left T W
   have hinf : ⁅T, W⁆ ⊓ T = ⊥ :=
-    eq_bot_of_isPGroup_of_odd (hT.to_le inf_le_right)
+    ASVolI.burnsideKB_eq_bot_of_isPGroup_two_of_odd (hT.to_le inf_le_right)
       (hodd.of_dvd_nat (Subgroup.card_dvd_of_le inf_le_left))
   refine ⟨le_sup_left, hT, ?_⟩
-  have h1 := card_sup_mul_card_inf_of_le_normalizer hTK
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hTK
   rw [hinf, Subgroup.card_bot, mul_one, sup_comm] at h1
   have h2 := Subgroup.card_mul_index (T.subgroupOf (T ⊔ ⁅T, W⁆))
   have h3 : Nat.card ↥(T.subgroupOf (T ⊔ ⁅T, W⁆)) = Nat.card T :=
@@ -281,7 +218,7 @@ theorem isSolvable_sup_commutator
   obtain ⟨hnil, -⟩ := commutator_isNilpotent_odd hO hT hW hX hXW hTX hab
   have : Group.IsNilpotent ↥T := hT.isNilpotent
   rw [sup_comm]
-  exact isSolvable_sup_of_le_normalizer inferInstance inferInstance
+  exact AGLEmbeddingD2.Tits.GN516.Indep.isSolvable_sup_of_le_normalizer inferInstance inferInstance
     (Subgroup.normalizer_commutator_ge_left T W)
 
 omit [Finite Q] in
@@ -291,7 +228,7 @@ theorem not_dvd_card_sup_commutator {T W : Subgroup Q} (hW : W.Normal) {p : ℕ}
   have hKW : ⁅T, W⁆ ≤ W := Subgroup.commutator_le_right T W
   have hTK : T ≤ Subgroup.normalizer ((⁅T, W⁆ : Subgroup Q) : Set Q) :=
     Subgroup.normalizer_commutator_ge_left T W
-  have h := card_sup_mul_card_inf_of_le_normalizer hTK
+  have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hTK
   have hdvd : Nat.card ↥(T ⊔ ⁅T, W⁆) ∣ Nat.card ↥⁅T, W⁆ * Nat.card T := by
     rw [sup_comm]
     exact Dvd.intro _ h

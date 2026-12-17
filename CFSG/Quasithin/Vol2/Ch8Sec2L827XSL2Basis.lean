@@ -43,7 +43,7 @@ theorem matHom_neg (b : Module.Basis ι F E) :
     matHom b (LinearEquiv.neg F) = -1 := by
   ext i j
   rw [matHom_apply_entry, Matrix.neg_apply, Matrix.one_apply]
-  simp [Finsupp.single_apply, eq_comm]
+  simp [Finsupp.single_apply]
 
 end MatHom
 

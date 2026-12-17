@@ -5,6 +5,10 @@ public import CFSG.LocalAnalysis.StandardType.GGQ2ClassicalCatalogueU
 public import CFSG.LocalAnalysis.StandardType.GGQ2InLCoverFrame
 import CFSG.LocalAnalysis.StandardType.GGCoxeterLabelCLLWeyl
 import CFSG.Mathlib.Perm.ChainSwap
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
+import CFSG.Mathlib.Logic.Equiv.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -76,22 +80,6 @@ theorem mkQ_single_sub_single_mem_heart (N : ℕ) (i j : Fin N) :
   simp [Pi.sub_apply, Finset.sum_sub_distrib, Finset.sum_pi_single']
 
 end UnitRaw
-
-private theorem gcca_exists_perm_two {α : Type*} [DecidableEq α] {a b x y : α}
-    (hab : a ≠ b) (hxy : x ≠ y) : ∃ σ : Equiv.Perm α, σ a = x ∧ σ b = y := by
-  refine ⟨Equiv.swap (Equiv.swap a x b) y * Equiv.swap a x, ?_, ?_⟩
-  · rw [Equiv.Perm.mul_apply, Equiv.swap_apply_left]
-    refine Equiv.swap_apply_of_ne_of_ne ?_ hxy
-    by_cases hb : b = x
-    · rw [← hb, Equiv.swap_apply_right]
-      exact fun h => hab h.symm
-    · rw [Equiv.swap_apply_of_ne_of_ne hab.symm hb]
-      exact fun h => hb h.symm
-  · rw [Equiv.Perm.mul_apply, Equiv.swap_apply_left]
-
-private theorem gcca_reindex_refl {ι : Type*} (M : CoxeterMatrix ι) :
-    M.reindex (Equiv.refl ι) = M :=
-  CoxeterMatrix.ext (Matrix.ext fun _ _ => rfl)
 
 private theorem gcca_chain_const {m : ℕ} {α : Type*} {d : Fin (m + 1) → α} {w : α → UnitRaw.F}
     (h : ∀ κ : Fin m, w (d κ.castSucc) = w (d κ.succ)) (p q : Fin (m + 1)) :
@@ -231,18 +219,13 @@ private theorem gcca_chain_closure {N m : ℕ} {V : Type} [AddCommGroup V] [Modu
     have h := CFSG.Perm.map_swap_mem_closure_chainSwap ρ he p q
     simpa using h
 
-private theorem gcca_cartanA_entry (m : ℕ) (i j : Fin m) :
-    CartanMatrix.A m i j =
-      if i = j then 2 else if i.val + 1 = j.val ∨ j.val + 1 = i.val then -1 else 0 :=
-  rfl
-
 private theorem gcca_finCartan (n : ℕ) (i j : Fin (n + 1)) :
     ((if i.castSucc = j.castSucc then (1 : UnitRaw.F) else 0) -
         (if i.castSucc = j.succ then 1 else 0)) -
       ((if i.succ = j.castSucc then 1 else 0) - (if i.succ = j.succ then 1 else 0)) =
       ((CartanMatrix.A (n + 1) i j : ℤ) : UnitRaw.F) := by
   simp only [Fin.castSucc_inj, Fin.succ_inj]
-  rw [gcca_cartanA_entry]
+  rw [pks_cartanA_entry]
   by_cases hij : i = j
   · subst hij
     have h1 : ¬ (i.castSucc = i.succ) := (Fin.castSucc_lt_succ).ne
@@ -369,7 +352,7 @@ theorem chainA_model {N n : ℕ} (hn : 1 ≤ n) {V : Type} [AddCommGroup V] [Mod
         omega
       a_leaf := by
         refine ⟨⟨1, by omega⟩, ⟨by simp, ?_⟩, ?_⟩
-        · rw [gcca_cartanA_entry]
+        · rw [pks_cartanA_entry]
           have h0 : ¬ ((0 : Fin (n + 1)) = ⟨1, by omega⟩) := by simp
           rw [ite_eq_right h0]
           have hcond : ((0 : Fin (n + 1)) : ℕ) + 1 =
@@ -380,7 +363,7 @@ theorem chainA_model {N n : ℕ} (hn : 1 ≤ n) {V : Type} [AddCommGroup V] [Mod
           rw [ite_eq_left hcond]
           norm_num
         · intro y hy
-          rw [gcca_cartanA_entry] at hy
+          rw [pks_cartanA_entry] at hy
           have hy0 : y ≠ (0 : Fin (n + 1)) := fun hab => hy.1 hab
           rw [ite_eq_right (show ¬ ((0 : Fin (n + 1)) = y) from fun hab => hy0 hab.symm)] at hy
           have hcond : ((0 : Fin (n + 1)) : ℕ) + 1 = (y : ℕ) ∨
@@ -396,7 +379,7 @@ theorem chainA_model {N n : ℕ} (hn : 1 ≤ n) {V : Type} [AddCommGroup V] [Mod
               omega
           exact Fin.ext (by simpa using hy1)
       isWeyl := Or.inl ⟨n + 1, Equiv.refl _, by omega,
-        Or.inl (gcca_reindex_refl (CoxeterMatrix.A (n + 1))).symm⟩
+        Or.inl (ggBCDE_reindex_refl (CoxeterMatrix.A (n + 1))).symm⟩
       isCartan := ggIntCartan_A (n + 1)
       pairing := fun i j => by
         change UnitRaw.diffFun N (d i.castSucc) (d i.succ) (π (h j)) = _
@@ -499,7 +482,7 @@ theorem chainA_model {N n : ℕ} (hn : 1 ≤ n) {V : Type} [AddCommGroup V] [Mod
       simp only [Fin.val_last] at this
       omega
     · change CartanMatrix.A (n + 1) (Fin.last n) (⟨n - 1, by omega⟩ : Fin (n + 1)) ≠ 0
-      rw [gcca_cartanA_entry]
+      rw [pks_cartanA_entry]
       have h1 : ¬ ((Fin.last n : Fin (n + 1)) = ⟨n - 1, by omega⟩) := by
         intro hab
         have := congrArg Fin.val hab
@@ -517,7 +500,7 @@ theorem chainA_model {N n : ℕ} (hn : 1 ≤ n) {V : Type} [AddCommGroup V] [Mod
       norm_num
     · intro y hy
       change y ≠ Fin.last n ∧ CartanMatrix.A (n + 1) (Fin.last n) y ≠ 0 at hy
-      rw [gcca_cartanA_entry] at hy
+      rw [pks_cartanA_entry] at hy
       have h1 : ¬ ((Fin.last n : Fin (n + 1)) = y) := fun hab => hy.1 hab.symm
       rw [ite_eq_right h1] at hy
       have hcond : ((Fin.last n : Fin (n + 1)) : ℕ) + 1 = (y : ℕ) ∨
@@ -546,8 +529,8 @@ theorem unitFull_inLLeafAt_erase {n : ℕ} (hn : 1 ≤ n) {m m' : Fin (n + 2)} (
     have := congrArg Fin.val hab
     simp only [Fin.val_last, Fin.val_zero] at this
     omega
-  obtain ⟨c, hc0, hclast⟩ := gcca_exists_perm_two (a := (0 : Fin (n + 2)))
-    (b := Fin.last (n + 1)) (x := m) (y := m') h0last hmm'
+  obtain ⟨c, hc0, hclast⟩ := CFSG.exists_perm_two (i := (0 : Fin (n + 2)))
+    (j := Fin.last (n + 1)) (u := m) (v := m') h0last hmm'
   have himgA : Finset.univ.image (c ∘ Fin.succ) = Finset.univ.erase m :=
     gcca_image_succ_erase c m hc0
   have himgB : Finset.univ.image (c ∘ Fin.castSucc) = Finset.univ.erase m' :=
@@ -615,8 +598,8 @@ theorem unitHeart_inLLeafAt_compl {n : ℕ} (hn : 1 ≤ n) {m₁ m₂ m₃ : Fin
     have := congrArg Fin.val hab
     simp only [Fin.val_last, Fin.val_zero] at this
     omega
-  obtain ⟨σ, hσ0, hσlast⟩ := gcca_exists_perm_two (a := (0 : Fin (n + 2)))
-    (b := Fin.last (n + 1)) (x := p₁) (y := p₃) h0last hp13
+  obtain ⟨σ, hσ0, hσlast⟩ := CFSG.exists_perm_two (i := (0 : Fin (n + 2)))
+    (j := Fin.last (n + 1)) (u := p₁) (v := p₃) h0last hp13
   let d : Fin (n + 2) → Fin (n + 3) := fun j => m₂.succAbove (σ j)
   have hd : Function.Injective d := fun a b hab =>
     σ.injective (Fin.succAbove_right_injective hab)

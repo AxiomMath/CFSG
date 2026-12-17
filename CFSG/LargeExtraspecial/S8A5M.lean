@@ -4,12 +4,14 @@ public import CFSG.LargeExtraspecial.S4EightG
 public import CFSG.LargeExtraspecial.S6Basic
 public import CFSG.LargeExtraspecial.S8DimA
 public import CFSG.LargeExtraspecial.S8Rad
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
 
 public section
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
   instCommGroupOfIsSimpleGroupOfIsNilpotent
-attribute [-instance] CFSG.BenderSuzuki.PFAppendixIII.instFactNatPrimeTwo
 
 namespace CFSG.LargeExtraspecial.S8
 
@@ -31,7 +33,7 @@ theorem sub_mem_of_finrank_eq_succ {V K : Submodule (ZMod 2) E} (hVK : V ≤ K)
     rw [eq_bot_iff]
     rintro v ⟨hv, hvk⟩
     obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp hvk
-    rcases zmod2_eq_zero_or_eq_one c with rfl | rfl
+    rcases A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl
     · rw [zero_smul]; exact Submodule.zero_mem _
     · rw [one_smul] at hv; exact absurd hv hk₁V
   have h1 := Submodule.finrank_sup_add_finrank_inf_eq V ((ZMod 2) ∙ k₁)
@@ -40,7 +42,7 @@ theorem sub_mem_of_finrank_eq_succ {V K : Submodule (ZMod 2) E} (hVK : V ≤ K)
   rw [← heq] at hk₂
   obtain ⟨v, hv, c, hc, rfl⟩ := Submodule.mem_sup.mp hk₂
   obtain ⟨a, rfl⟩ := Submodule.mem_span_singleton.mp hc
-  rcases zmod2_eq_zero_or_eq_one a with rfl | rfl
+  rcases A2Mod.zmodTwo_eq_zero_or_one a with rfl | rfl
   · rw [zero_smul, add_zero] at hk₂V
     exact absurd hv hk₂V
   · rw [one_smul, show k₁ - (v + k₁) = -v by abel]
@@ -138,7 +140,7 @@ theorem rank_lemma_A5 {V Y C : Submodule (ZMod 2) E} {a : E} {L : Set (E ≃ₗ[
           ((l₂ y - y) + (l₂ y - y)) := by
         rw [mul_apply_eq_comp, map_sub]
         abel
-      rw [e, vec_add_self, add_zero]
+      rw [e, f2_add_self, add_zero]
       exact V.add_mem h3 h12
     have hYeq : Y ⊓ fixSpace w = C ⊓ fixSpace w :=
       le_antisymm (le_inf hYC inf_le_right) (inf_le_inf_right _ hCY)
@@ -164,7 +166,7 @@ theorem apply_not_mem_span_pair_of_mem_pointRadical (hq : q.polarBilin.Nondegene
   set c := q u with hc
   have hu : u = (a + c) • p + (b + 1) • p₁ := by
     have e : u = a • p + b • p₁ - p₁ - c • p := by rw [hab]; abel
-    rw [e, sub_eq_add_neg, sub_eq_add_neg, vec_neg, vec_neg, add_smul, add_smul, one_smul]
+    rw [e, sub_eq_add_neg, sub_eq_add_neg, neg_eq_self', neg_eq_self', add_smul, add_smul, one_smul]
     abel
   have h1 : polar q p u = b + 1 := by
     rw [hu, polar_add_right, polar_smul_right, polar_smul_right, polar_self_eq_zero, hpp₁,

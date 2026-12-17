@@ -1,11 +1,14 @@
 module
 
-public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDiscPf63E64Aut
 public import CFSG.ClassicalInvolution.Q3.TL3T36
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDiscPf9Lie
 public import CFSG.ClassicalInvolution.Q3.TL4VtxE4Q8
 public import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import Certificates.Kernel.E64Aut.Glue
+public import Certificates.Certificate393003
+public import Certificates.Data.E64Aut
 
 public section
 
@@ -96,18 +99,13 @@ theorem members_two_f {X : Type} [Group X] [Finite X] {Φ : Set (Subgroup X)} {n
     (hlab : ∀ L ∈ Φ, ∃ (α : Finset (Fin n)) (h : α.card = 4) (b : Bool),
       L.map f = memBar α h b) : ∀ L ∈ Φ, IsPGroup 2 ↥L := by
   intro L hL
-  have hk : IsPGroup 2 ↥f.ker := (TL4.Vtx.isPGroup_center_of_oddFree hS.oddFree).to_le hker
+  have hk : IsPGroup 2 ↥f.ker := (Generic.isPGroup_center_of_corefree hS.oddFree).to_le hker
   obtain ⟨α, h, b, hl⟩ := hlab L hL
   have h8 : IsPGroup 2 ↥(L.map f) := by
     rw [hl]
     exact IsPGroup.of_card (n := 3) (by rw [natCard_memBar hn]; norm_num)
   exact (h8.comap_of_ker_isPGroup f hk).to_le
     (fun x hx => Subgroup.mem_comap.mpr (Subgroup.mem_map_of_mem f hx))
-
-theorem q8_center_sq (x : QuaternionGroup 2) (hx : ∀ y : QuaternionGroup 2, x * y = y * x) :
-    x * x = 1 := by
-  revert x
-  decide
 
 theorem false_of_twinFrame_aeIdentOn {X : Type} [Group X] [Finite X] {Φ : Set (Subgroup X)}
     (hS : Q8Section X Φ) {𝒜 : Set (Finset (Fin 7))} {H : Subgroup (AEQ 7)}
@@ -130,7 +128,7 @@ theorem false_of_twinFrame_aeIdentOn {X : Type} [Group X] [Finite X] {Φ : Set (
       exact ⟨α, h, b, hl⟩)
   have h8 : ∀ L ∈ Φ, Nat.card ↥L = 8 := by
     intro L hL
-    obtain ⟨e⟩ := hS.q8 L hL L (TL4.Vtx.isSylow2In_self (h2 L hL))
+    obtain ⟨e⟩ := hS.q8 L hL L (Sec13.e15b_isSylow2In_self (h2 L hL))
     rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card, QuaternionGroup.card]
   have hz : ∀ K ∈ Φ, ∀ α ∈ 𝒜, ∀ (h : α.card = 4) (b : Bool), K.map f = memBar α h b →
       ∀ z : X, IsUniqueInvolution K z → f z = zBar α h := by
@@ -189,7 +187,7 @@ theorem false_of_twinFrame_aeIdentOn {X : Type} [Group X] [Finite X] {Φ : Set (
       have := hc12.mul_right hc2.inv_right
       rwa [mul_inv_cancel_right] at this
     exact this.eq
-  obtain ⟨e⟩ := hS.q8 A F.hA A (TL4.Vtx.isSylow2In_self (h2 A F.hA))
+  obtain ⟨e⟩ := hS.q8 A F.hA A (Sec13.e15b_isSylow2In_self (h2 A F.hA))
   have hsq : e ⟨u₁, F.h₁⟩ * e ⟨u₁, F.h₁⟩ = 1 := by
     refine q8_center_sq _ (fun y => ?_)
     obtain ⟨y', rfl⟩ := e.surjective y
@@ -220,7 +218,7 @@ theorem false_of_twinFrame_e64 {X : Type} [Group X] [Finite X]
     rw [Subgroup.mem_center_iff]
     intro g
     exact Subtype.ext (hc g g.2).symm
-  rw [TwinDisc.E64Aut.center_e64Sub_eq_bot, Subgroup.mem_bot] at hmem
+  rw [KD.E64Aut.e64Center_k, Subgroup.mem_bot] at hmem
   exact congrArg Subtype.val hmem
 
 end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23.E4M

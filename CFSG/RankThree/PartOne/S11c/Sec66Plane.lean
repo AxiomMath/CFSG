@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.S9.Sylow.ExclusionRank
 public import CFSG.RankThree.OddKernel.ThreeComplementQuotient
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -95,19 +96,6 @@ theorem false_of_commuting_extension (he : evenRank H ≤ 3) {p : ℕ} (hp : p.P
     hAS htA htp htc htS
 
 omit [Finite H] in
-theorem exists_mul_of_mem_sup_centralizer {J : Subgroup H} {x : H}
-    (hx : x ∈ J ⊔ Subgroup.centralizer (J : Set H)) :
-    ∃ j ∈ J, ∃ z ∈ Subgroup.centralizer (J : Set H), x = j * z := by
-  have hle : J ≤ Subgroup.normalizer (Subgroup.centralizer (J : Set H) : Set H) := by
-    refine le_trans ?_ (Subgroup.centralizer_le_normalizer _)
-    exact Subgroup.le_centralizer_iff.mpr le_rfl
-  have h := Subgroup.coe_mul_of_left_le_normalizer_right J (Subgroup.centralizer (J : Set H)) hle
-  have hx' : x ∈ ((J ⊔ Subgroup.centralizer (J : Set H) : Subgroup H) : Set H) := hx
-  rw [h] at hx'
-  obtain ⟨j, hj, z, hz, rfl⟩ := hx'
-  exact ⟨j, hj, z, hz, rfl⟩
-
-omit [Finite H] in
 theorem orderOf_dvd_card_center {J : Subgroup H} {ζ : H} (hJ : ζ ∈ J)
     (hC : ζ ∈ Subgroup.centralizer (J : Set H)) :
     orderOf ζ ∣ Nat.card (Subgroup.center J) := by
@@ -139,7 +127,7 @@ theorem exists_split {p : ℕ} (hp : p.Prime) {J : Subgroup H}
     (hZ : ¬ p ∣ Nat.card (Subgroup.center J)) {x : H}
     (hx : x ∈ J ⊔ Subgroup.centralizer (J : Set H)) (hxp : x ^ p = 1) :
     ∃ t ∈ J, ∃ y ∈ Subgroup.centralizer (J : Set H), x = t * y ∧ t ^ p = 1 ∧ y ^ p = 1 := by
-  obtain ⟨j, hj, z, hz, rfl⟩ := exists_mul_of_mem_sup_centralizer hx
+  obtain ⟨j, hj, z, hz, rfl⟩ := exists_mul_of_mem_sup_centralizer' hx
   have hjz : Commute j z := (Subgroup.mem_centralizer_iff.mp hz) j hj
   have hxp' : j ^ p * z ^ p = 1 := by rw [← hjz.mul_pow]; exact hxp
   have hzp : z ^ p = (j ^ p)⁻¹ := eq_inv_of_mul_eq_one_right hxp'

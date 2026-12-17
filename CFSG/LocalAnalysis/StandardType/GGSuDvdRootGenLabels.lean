@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSuDvdRootGenAsm
 public import CFSG.LocalAnalysis.StandardType.GGTableBUnitaryTorus
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyWeylNSRootGen
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyU
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -14,21 +15,6 @@ open CFSG.Assembly
 @[expose] def GGRootGenUnitaryDvdLabel (p : ℕ) (lab : LargeEvenLabel) : Prop :=
   lab.tag = .twA ∧ p ∣ 2 ^ lab.n + 1 ∧ p ∣ lab.rank + 1 ∧ 2 ≤ lab.n ∧
     ¬ (lab.rank = 5 ∧ p = 3)
-
-private theorem div_add_two_le_max_sub_three {d p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    (hd : 3 ≤ d) (hpd : p ∣ d) (hnd : ¬ (d = 6 ∧ p = 3)) : d / p + 2 ≤ max (d - 3) 3 := by
-  obtain ⟨k, rfl⟩ := hpd
-  have hp3 : 3 ≤ p := by have := hp.two_le; omega
-  rw [Nat.mul_div_cancel_left k hp.pos]
-  rcases Nat.lt_or_ge k 2 with hk | hk
-  · interval_cases k <;> simp_all
-  · rcases Nat.lt_or_ge p 4 with hp4 | hp4
-    · have : p = 3 := by omega
-      subst this
-      have : k ≠ 2 := fun h => hnd ⟨by omega, rfl⟩
-      omega
-    · have : 4 * k ≤ p * k := Nat.mul_le_mul_right k hp4
-      omega
 
 theorem ggRootGenKGAvoidOn_unitaryDvd :
     GGRootGenKGAvoidOn GGRootGenUnitaryDvdLabel := by

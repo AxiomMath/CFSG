@@ -29,12 +29,6 @@ private theorem sl23_central_eq :
       g = 1 ∨ h = 1 ∨ g = h := by
   decide +kernel
 
-private theorem swp_odd_card_oddCore (X : Type*) [Group X] [Finite X] :
-    Odd (Nat.card (CFSG.oddCore X)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [CFSG.oddCore_eq_piCore, ← CFSG.pPrimeCore_eq_piCore 2 (G := X)]
-  exact Nat.coprime_two_left.mp (CFSG.pPrimeCore_coprime_card (p := 2) (G := X))
-
 theorem swPocket_of_isSL23Mod {Λ : Type} [Group Λ] [Finite Λ] {A : Subgroup Λ} {z : Λ}
     (hz : z ∈ A) (hc : A ≤ centralizer ({z} : Set Λ)) (hA : IsSL23Mod ↥A) : SwPocket A z := by
   refine ⟨hz, hc, l34g_le_closure_odd hA, ?_, ?_, ?_⟩
@@ -66,7 +60,7 @@ theorem swPocket_of_isSL23Mod {Λ : Type} [Group Λ] [Finite Λ] {A : Subgroup �
           rwa [QuotientGroup.ker_mk']
         rw [MonoidHom.mem_ker] at h1
         simp [π, MonoidHom.comp_apply, h1]
-    have hoddCore : Odd (Nat.card (oddCore ↥A)) := swp_odd_card_oddCore ↥A
+    have hoddCore : Odd (Nat.card (oddCore ↥A)) := ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore ↥A
     have hWcent : ∀ a : ↥A, a * W = W * a := by
       intro a
       apply Subtype.ext
@@ -152,18 +146,18 @@ theorem swPocket_of_isSL23Mod {Λ : Type} [Group Λ] [Finite Λ] {A : Subgroup �
       decide
     have hcardA : Nat.card ↥A = Nat.card (oddCore ↥A) * 24 := by
       rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (oddCore ↥A), hquot, Nat.mul_comm]
-    have hNodd : Odd (Nat.card (oddCore ↥A)) := swp_odd_card_oddCore ↥A
+    have hNodd : Odd (Nat.card (oddCore ↥A)) := ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore ↥A
     have hNfact : Nat.factorization (Nat.card (oddCore ↥A)) 2 = 0 :=
       Nat.factorization_eq_zero_of_not_dvd fun h => hNodd.not_two_dvd_nat h
     have h24fact : Nat.factorization 24 2 = 3 := by
       have h : (24 : ℕ) = 2 ^ 3 * 3 := by norm_num
-      rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
         Nat.factorization_pow_self Nat.prime_two,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 3), add_zero]
     have hfact : Nat.factorization (Nat.card ↥A) 2 = 3 := by
       rw [hcardA, Nat.factorization_mul
           (Nat.card_pos (α := ↥(oddCore ↥A))).ne' (by norm_num),
-        Finsupp.add_apply, hNfact, h24fact, zero_add]
+        add_apply, hNfact, h24fact, zero_add]
     obtain ⟨P⟩ := (inferInstance : Nonempty (Sylow 2 ↥A))
     refine ⟨(P : Subgroup ↥A).map A.subtype, Subgroup.map_subtype_le (P : Subgroup ↥A), ?_, ?_⟩
     · exact P.isPGroup.map A.subtype

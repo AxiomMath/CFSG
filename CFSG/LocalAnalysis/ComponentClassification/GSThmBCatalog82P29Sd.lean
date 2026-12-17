@@ -74,7 +74,7 @@ theorem D₂_inf_cent : M.D₂ ⊓ centralizer (J : Set P) = (zpowers (r 2)).map
     rcases b with j | j
     · refine ⟨r j, (mem_zpowers_r_two M.two_le _).mpr ⟨j, ?_, rfl⟩, rfl⟩
       exact (M.ρ₂_r_mem_cent_iff j).mp hc
-    · exact absurd (mem_sup_right hc) (M.ρ₂_sr_not_mem j)
+    · exact absurd (Subgroup.mem_sup_right hc) (M.ρ₂_sr_not_mem j)
   · rintro ⟨b, hb, rfl⟩
     obtain ⟨j, hj, rfl⟩ := (mem_zpowers_r_two M.two_le b).mp hb
     exact ⟨⟨r j, rfl⟩, (M.ρ₂_r_mem_cent_iff j).mpr hj⟩
@@ -107,7 +107,7 @@ theorem T_inf_cent : M.T ⊓ centralizer (J : Set P) = zpowers M.γ := by
     apply M.ρ₂_sr_not_mem j
     have : M.ρ₂ (sr j) = (M.ρ a)⁻¹ * (M.ρ a * M.ρ₂ (sr j)) := by group
     rw [this]
-    exact mul_mem (mem_sup_left (inv_mem (M.le_J a))) (mem_sup_right hc')
+    exact mul_mem (Subgroup.mem_sup_left (inv_mem (M.le_J a))) (Subgroup.mem_sup_right hc')
 
 theorem card_T_inf_cent : Nat.card ↥(M.T ⊓ centralizer (J : Set P)) = 2 ^ m := by
   rw [M.T_inf_cent, Nat.card_zpowers, M.orderOf_γ]

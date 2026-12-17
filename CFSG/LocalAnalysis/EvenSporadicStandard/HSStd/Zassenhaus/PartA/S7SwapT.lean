@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S7SwapMain
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -72,21 +77,6 @@ theorem sft_not_four_dvd {B : Type} [Group B] [Finite B] (t : B) (ht : orderOf t
   rw [← h5] at h6
   omega
 
-theorem sft_zpowers_cases {X : Type} [Group X] {tt : X} (htt : orderOf tt = 2) {o : X}
-    (ho : o ∈ zpowers tt) : o = 1 ∨ o = tt := by
-  have hsq : tt * tt = 1 := mul_self_of_orderOf_two htt
-  obtain ⟨n, hn0⟩ := ho
-  have hn : tt ^ n = o := hn0
-  rw [← hn]
-  have hmod : tt ^ n = tt ^ (n % 2) := by
-    conv_lhs => rw [← Int.emod_add_mul_ediv n 2, zpow_add, zpow_mul]
-    have : tt ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hsq
-    rw [this, one_zpow, mul_one]
-  have : n % 2 = 0 ∨ n % 2 = 1 := by omega
-  rcases this with h | h
-  · left; rw [hmod, h]; simp
-  · right; rw [hmod, h]; simp
-
 @[expose] def sftF1 : Subgroup (A6 × A6) := (⊤ : Subgroup A6).prod ⊥
 
 @[expose] def sftF2 : Subgroup (A6 × A6) := (⊥ : Subgroup A6).prod ⊤
@@ -104,7 +94,7 @@ theorem mem_sftF2 {g : A6 × A6} : g ∈ sftF2 ↔ g.1 = 1 :=
     fun h => Subgroup.mem_prod.2 ⟨Subgroup.mem_bot.2 h, Subgroup.mem_top _⟩⟩
 
 theorem card_sftF1 : Nat.card sftF1 = 360 := by
-  rw [← card_alt6]
+  rw [← CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   refine Nat.card_eq_of_bijective (fun x => (x : A6 × A6).1) ⟨?_, ?_⟩
   · rintro ⟨⟨a, b⟩, hx⟩ ⟨⟨a', b'⟩, hy⟩ h
     have hb : b = 1 := mem_sftF1.1 hx
@@ -115,7 +105,7 @@ theorem card_sftF1 : Nat.card sftF1 = 360 := by
     exact ⟨⟨(a, 1), mem_sftF1.2 rfl⟩, rfl⟩
 
 theorem card_sftF2 : Nat.card sftF2 = 360 := by
-  rw [← card_alt6]
+  rw [← CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   refine Nat.card_eq_of_bijective (fun x => (x : A6 × A6).2) ⟨?_, ?_⟩
   · rintro ⟨⟨a, b⟩, hx⟩ ⟨⟨a', b'⟩, hy⟩ h
     have ha : a = 1 := mem_sftF2.1 hx
@@ -127,13 +117,13 @@ theorem card_sftF2 : Nat.card sftF2 = 360 := by
 
 theorem sft_card_cases (K : Subgroup (A6 × A6)) [K.Normal] (hK : Nat.card K = 360) :
     K = sftF1 ∨ K = sftF2 := by
-  have := isSimple_alt6
-  rcases normal_prod_cases alt6_nonabelian K with h | h | h | h
+  have := isSimpleGroup_alt6
+  rcases normal_prod_cases LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian K with h | h | h | h
   · exfalso
     rw [h, Subgroup.card_bot] at hK
     omega
   · exfalso
-    rw [h, Subgroup.card_top, Nat.card_prod, card_alt6] at hK
+    rw [h, Subgroup.card_top, Nat.card_prod, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at hK
     omega
   · exact Or.inl h
   · exact Or.inr h
@@ -141,7 +131,7 @@ theorem sft_card_cases (K : Subgroup (A6 × A6)) [K.Normal] (hK : Nat.card K = 3
 theorem sft_aut_prod_cases (ψ : A6 × A6 ≃* A6 × A6) :
     ((∀ a : A6, (ψ (a, 1)).2 = 1) ∧ ∀ b : A6, (ψ (1, b)).1 = 1) ∨
       ((∀ a : A6, (ψ (a, 1)).1 = 1) ∧ ∀ b : A6, (ψ (1, b)).2 = 1) := by
-  have := isSimple_alt6
+  have := isSimpleGroup_alt6
   have hinj : Function.Injective ψ.toMonoidHom := ψ.injective
   obtain ⟨a0, ha0⟩ := exists_ne (1 : A6)
   have hK1 : (sftF1.map ψ.toMonoidHom).Normal :=
@@ -193,9 +183,9 @@ theorem sft_proj_cases (L : Subgroup (A6 × A6)) [IsSimpleGroup L] (hL : Nat.car
       have hi1 : Function.Injective l1 := (MonoidHom.ker_eq_bot_iff l1).1 h1
       have hi2 : Function.Injective l2 := (MonoidHom.ker_eq_bot_iff l2).1 h2
       have hb1 : Function.Bijective l1 :=
-        hi1.bijective_of_nat_card_le (by rw [hL, card_alt6])
+        hi1.bijective_of_nat_card_le (by rw [hL, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six])
       have hb2 : Function.Bijective l2 :=
-        hi2.bijective_of_nat_card_le (by rw [hL, card_alt6])
+        hi2.bijective_of_nat_card_le (by rw [hL, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six])
       refine ⟨fun a => ?_, fun b => ?_⟩
       · obtain ⟨x, hx⟩ := hb1.2 a
         exact ⟨(x : A6 × A6), x.2, hx⟩
@@ -221,8 +211,8 @@ theorem sft_aux_first (htt : orderOf tt = 2)
     (hP1 : ∀ a : A6, (ψ (a, 1)).2 = 1)
     (hLr : ∀ l ∈ centralizerDerived tt, ∃ g, ξ g = l)
     (hL : ∀ g, ξ g ∈ centralizerDerived tt → g.1 = 1) : False := by
-  have := isSimple_alt6
-  have htt2 : tt * tt = 1 := mul_self_of_orderOf_two htt
+  have := isSimpleGroup_alt6
+  have htt2 : tt * tt = 1 := mul_self_eq_one_of_orderOf_eq_two htt
   obtain ⟨O, hO⟩ : ∃ O : Subgroup X, O = (ξ.comp (MonoidHom.inl A6 A6)).range := ⟨_, rfl⟩
   have hOmem : ∀ o, o ∈ O ↔ ∃ a : A6, ξ (a, 1) = o := by
     intro o
@@ -253,7 +243,7 @@ theorem sft_aux_first (htt : orderOf tt = 2)
       have := hξ h
       exact (Prod.mk.inj this).1
     have hcard : Nat.card O = 360 := by
-      rw [hO, ← card_alt6]
+      rw [hO, ← CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
       exact (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm
     have ht' : orderOf (⟨tt, htO⟩ : ↥O) = 2 :=
       (Subgroup.orderOf_coe (⟨tt, htO⟩ : ↥O)).symm.trans htt
@@ -269,7 +259,7 @@ theorem sft_aux_first (htt : orderOf tt = 2)
   · have hfix' : ∀ o ∈ O, tt * o = o * tt → o = 1 := fun o ho h =>
       (hfix o ho h).resolve_right (fun h' => htO (h' ▸ ho))
     obtain ⟨-, hab⟩ := inv_of_centralizer_eq_bot (O := O) htt2 hn hfix'
-    obtain ⟨a0, b0, hne⟩ := alt6_nonabelian
+    obtain ⟨a0, b0, hne⟩ := LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian
     have h1 : ξ (a0, 1) ∈ O := (hOmem _).2 ⟨a0, rfl⟩
     have h2 : ξ (b0, 1) ∈ O := (hOmem _).2 ⟨b0, rfl⟩
     have h3 := hab _ h1 _ h2
@@ -325,7 +315,7 @@ theorem sft_aux_count
     rw [hψall g] at h
     exact (mul_inv_eq_iff_eq_mul.1 h).symm
   have hc1 : Nat.card ξ.range = 360 * 360 := by
-    rw [← Nat.card_congr (MonoidHom.ofInjective hξ).toEquiv, Nat.card_prod, card_alt6]
+    rw [← Nat.card_congr (MonoidHom.ofInjective hξ).toEquiv, Nat.card_prod, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   have hc2 : Nat.card ↥(centralizer ({tt} : Set X)) = 2 * 1440 := by
     rw [Nat.card_congr e.toEquiv, Nat.card_prod, Nat.card_congr Multiplicative.toAdd,
       Nat.card_zmod, CFSG.QuasithinUnique.Setup.X3Aut.card_mulAut_alt6]
@@ -341,7 +331,7 @@ theorem swap_factors {X : Type} [Group X] [Finite X] {tt : X} (htt : orderOf tt 
     (φ : ↥N ≃* alternatingGroup (Fin 6) × alternatingGroup (Fin 6))
     (x : ↥N) (hx : (φ x).2 = 1) (hx' : tt * (x : X) * tt⁻¹ ∈ N) :
     (φ ⟨tt * (x : X) * tt⁻¹, hx'⟩).1 = 1 := by
-  have := isSimple_alt6
+  have := isSimpleGroup_alt6
   let ψ : A6 × A6 ≃* A6 × A6 := (φ.symm.trans (MulAut.conjNormal tt : N ≃* N)).trans φ
   let ξ : A6 × A6 →* X := N.subtype.comp φ.symm.toMonoidHom
   have hξ : Function.Injective ξ := Subtype.val_injective.comp φ.symm.injective
@@ -385,7 +375,7 @@ theorem swap_factors {X : Type} [Group X] [Finite X] {tt : X} (htt : orderOf tt 
   let ι : ↥((centralizerDerived tt).comap ξ) ≃* A6 := (MulEquiv.ofBijective θ hθ).trans f
   have : IsSimpleGroup ↥((centralizerDerived tt).comap ξ) := ι.isSimpleGroup
   have hcard : Nat.card ↥((centralizerDerived tt).comap ξ) = 360 := by
-    rw [Nat.card_congr ι.toEquiv, card_alt6]
+    rw [Nat.card_congr ι.toEquiv, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   rcases sft_proj_cases _ hcard with h1 | h2 | ⟨hA, hB⟩
   · exact sft_aux_first htt e ξ hξ ψ hψξ hP1 hLr (fun g hg => h1 g hg)
   ·

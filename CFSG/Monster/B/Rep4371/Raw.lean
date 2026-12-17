@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Monster.B.Rep4371.Interp
+import CFSG.Mathlib.Data.Matrix.Basis
 
 public section
 
@@ -65,12 +66,6 @@ open CFSG.Monster CFSG.Monster.Code CFSG.Monster.Spin CFSG.Monster.SpinLattice
 theorem coe_basisA_ne {i j : Fin 24} (h : i ≠ j) :
     (basisA s(i, j) : Matrix (Fin 24) (Fin 24) ℚ) = Matrix.single i j 1 + Matrix.single j i 1 := by
   rw [coe_basisA, ite_eq_right h]
-
-theorem vecMulVec_single (i j : Fin 24) :
-    vecMulVec (Pi.single i (1 : ℚ)) (Pi.single j 1) = Matrix.single i j 1 := by
-  ext k l
-  simp only [vecMulVec_apply, Pi.single_apply, Matrix.single_apply]
-  split_ifs <;> simp_all
 
 theorem crossMat_wvec_single (j : Fin 24) :
     (crossMat wvec (Pi.single j 1) : Matrix (Fin 24) (Fin 24) ℚ) =
@@ -219,9 +214,6 @@ theorem interp_pair (κ κ' : Model.Key) :
   rw [interp_cons, interp_cons, interp_nil, add_zero]
   norm_num
   module
-
-theorem inX_sub (x y : SpaceX) : inX (x - y) = inX x - inX y := by
-  simp [inX, Prod.mk_sub_mk]
 
 theorem Rraw_zero : Rraw 0 = interp 64 (Model.rawModel 0) := by
   rw [Rraw, Model.rawModel, ite_eq_left rfl, ite_eq_left rfl, rawDiag_eq, interp_cons, interp_cons,

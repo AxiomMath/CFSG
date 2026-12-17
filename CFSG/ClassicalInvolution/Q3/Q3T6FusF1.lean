@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.AschTight.S19QSec2
 import CFSG.Assembly.RankThreeEvenDefs
 import CFSG.Fischer.Classification.Recognition.PSU6
 import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
 
 public section
 
@@ -49,7 +50,7 @@ theorem exists_conj_eq_of_cStar3 (hK : Q3.IsClassicalMember3 K z)
   have hTop := top_not_mem_sectionFamily_sec h.zC h.memberC
     (⟨c₀, hc₀C⟩ : ↥(Subgroup.centralizer ({x} : Set G))) hne hcomm
   have hcard : Nat.card ↥(Subgroup.centralizer ({x} : Set G)) < Nat.card G :=
-    S19Q.card_centralizer_lt_of_ne_one hnab hx1
+    CFSG.card_centralizer_lt hnab hx1
   have hsec := sectionThm6U hIH (hcard.trans_le hn) h.hypC
     ⟨secL K (Subgroup.centralizer ({x} : Set G)), ⟨1, conjSub_one _⟩⟩ h.edgelessC hTop
   obtain ⟨c, hc⟩ := h.fusion_of_sectionType3 hM hOut hsec hL3 ⟨g * z * g⁻¹, hg⟩ ⟨g, rfl⟩

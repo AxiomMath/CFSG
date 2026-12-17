@@ -10,9 +10,6 @@ namespace CFSG.KS.RouteP
 open CFSG.KC CFSG.KC.Loop CFSG.KC.LceS CFSG.KC.MonsterConv.Perm CFSG.KC.Benes CFSG.KC.Fi24Net
   CFSG.KC.RouteP CFSG.KS.Fi24Net
 
-theorem strictN_eq' (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
 @[expose] noncomputable def fibF (NW : Nat → Nat → Nat) : Int → Nat → Nat
   | Int.ofNat m => if m = 0 then fun q => q else pF (NW (m - 1))
   | Int.negSucc n => pR (NW n)
@@ -42,7 +39,7 @@ theorem testBit_walkP {NW : Nat → Nat → Nat} : ∀ (w : List Int), WNV NW w 
     ∀ v q, (walkP NW w v).testBit q = v.testBit (w.foldr (fibF NW) q)
   | [], _, _, _ => rfl
   | z :: w, h, v, q => by
-    have e : walkP NW (z :: w) v = walkP NW w (appP NW z v) := strictN_eq' _ _
+    have e : walkP NW (z :: w) v = walkP NW w (appP NW z v) := Ord.strictN_eqO _ _
     rw [e, testBit_walkP w h.tail (appP NW z v) q, testBit_appP z (h z List.mem_cons_self) v]
     rfl
 
@@ -87,33 +84,10 @@ theorem idP_spec {NW : Nat → Nat → Nat} {w : List Int} (hw : WNV NW w)
     rw [Nat.eq_of_beq_eq_true e]
   rwa [testBit_walkP w hw] at e2
 
-theorem swp_ge {S d m : Nat} (h : ValidIn S d m) {q : Nat} (hq : S ≤ q) : swp d m q = q := by
-  unfold swp
-  have h1 : m.testBit q = false := by
-    cases e : m.testBit q
-    · rfl
-    · exact absurd (h q e).1 (by omega)
-  rw [ite_eq_right (by rw [h1]; decide)]
-  rw [ite_eq_right]
-  rintro ⟨hdq, e⟩
-  have := (h (q - d) e).1
-  omega
-
-theorem pF_ge {M : Nat → Nat} (h : NV M) {q : Nat} (hq : 524288 ≤ q) : pF M q = q :=
-  compF_fix (τ := fun l => swp (ldist l) (M l)) (c := 37) (fun i hi => swp_ge (h i hi) hq) 0 37
-    (Nat.le_refl _)
-
-theorem pR_ge {M : Nat → Nat} (h : NV M) {q : Nat} (hq : 524288 ≤ q) : pR M q = q :=
-  compF_fix (τ := fun l => swp (ldist (36 - l)) (M (36 - l))) (c := 37)
-    (fun i hi => swp_ge (h (36 - i) (by omega)) hq) 0 37 (Nat.le_refl _)
-
-theorem lt_of_testBit {x n : Nat} (h : ∀ q, n ≤ q → x.testBit q = false) : x < 2 ^ n :=
-  Nat.lt_pow_two_of_testBit x h
-
 theorem netR_small {M : Nat → Nat} (h : NV M) {v : Nat} (hv : ∀ q, 524288 ≤ q → v.testBit q = false) :
     ∀ q, 524288 ≤ q → (netR M v).testBit q = false := by
   intro q hq
-  rw [testBit_netR h, pR_ge h hq]
+  rw [testBit_netR h, Fi24ThreeO.pR_fix_hi h hq]
   exact hv q hq
 
 @[expose] def kv (a b p : Nat) : Nat := (if a.testBit p then 1 else 0) + (if b.testBit p then 2 else 0)
@@ -122,10 +96,7 @@ theorem netR_small {M : Nat → Nat} (h : NV M) {v : Nat} (hv : ∀ q, 524288 �
 
 @[expose] def KV (a b : Nat) : Prop := ∀ p < 524288, ¬ (a.testBit p = true ∧ b.testBit p = true)
 
-theorem testBit_onesW (W q : Nat) : (ones W).testBit q = decide (q < W) := by
-  rw [ones_eq, Nat.testBit_two_pow_sub_one]
-
-theorem testBit_full (p : Nat) : full.testBit p = decide (p < 524288) := testBit_onesW 524288 p
+theorem testBit_full (p : Nat) : full.testBit p = decide (p < 524288) := KDense.InitAux.testBit_ones' 524288 p
 
 theorem testBit_lo (c p : Nat) : (lo c).testBit p = (decide (p < 524288) && c.testBit p) := by
   unfold lo
@@ -195,21 +166,14 @@ theorem add3b_small {a0 a1 b0 b1 : Nat} (hb : ∀ q, 524288 ≤ q → b0.testBit
   rw [testBit_add3b, decide_eq_false (by omega), hb q hq]
   simp
 
-theorem kapOK_andB_true {a b : Bool} (h : CFSG.KC.andB a b = true) : a = true ∧ b = true := by
-  cases a <;> cases b
-  · exact absurd h (by decide)
-  · exact absurd h (by decide)
-  · exact absurd h (by decide)
-  · exact ⟨rfl, rfl⟩
-
 theorem kapOK_specN {KA KB : Nat → Nat} {j N : Nat}
     (h : CFSG.KC.andB (Nat.beq (Nat.land (KA j) (KB j)) (nat_lit 0))
       (CFSG.KC.andB (Nat.beq (Nat.shiftRight (KA j) N) (nat_lit 0))
         (Nat.beq (Nat.shiftRight (KB j) N) (nat_lit 0))) = true) :
     (∀ p, ¬ ((KA j).testBit p = true ∧ (KB j).testBit p = true)) ∧
       (∀ q, N ≤ q → (KA j).testBit q = false) ∧ (∀ q, N ≤ q → (KB j).testBit q = false) := by
-  obtain ⟨h1, h2⟩ := kapOK_andB_true h
-  obtain ⟨h2, h3⟩ := kapOK_andB_true h2
+  obtain ⟨h1, h2⟩ := Fi24FreeK.and_t h
+  obtain ⟨h2, h3⟩ := Fi24FreeK.and_t h2
   have e1 := Nat.eq_of_beq_eq_true h1
   have e2 := Nat.eq_of_beq_eq_true h2
   have e3 := Nat.eq_of_beq_eq_true h3
@@ -375,7 +339,7 @@ theorem walkK_spec {NW : Nat → Nat → Nat} {KA KB : Nat → Nat} :
     rw [Nat.zero_add]
     exact (Nat.mod_eq_of_lt (kv_lt (lo c) (hi c) p (hc.2.2 p hp))).symm
   | z :: w, h, c, hc => by
-    have e : walkK NW KA KB (z :: w) c = walkK NW KA KB w (stepK NW KA KB z c) := strictN_eq' _ _
+    have e : walkK NW KA KB (z :: w) c = walkK NW KA KB w (stepK NW KA KB z c) := Ord.strictN_eqO _ _
     obtain ⟨hg, hs⟩ := stepK_spec ⟨(net_spec (h z List.mem_cons_self).1).1, (h z List.mem_cons_self).2⟩ hc
     obtain ⟨hg2, hs2⟩ := walkK_spec w h.tail _ hg
     rw [e]

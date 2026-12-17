@@ -309,3 +309,82 @@ theorem pentNullStd_of_pentApex (hq : QuadNullStd M) (h : PentApex M) : PentNull
 end Targets
 
 end CFSG.ClassicalInvolution.PhanB3.S.Std
+
+end
+
+namespace CFSG.ClassicalInvolution.PhanB3.S.Std.D
+open CFSG.ClassicalInvolution.PhanB3.S.Std
+variable {K : Type} [Field K] (M : Model K)
+
+public theorem bf_zero_left (y : Vec K) : bf M 0 y = 0 := by
+  simpa using bf_smul_left M 0 0 y
+
+end CFSG.ClassicalInvolution.PhanB3.S.Std.D
+
+namespace CFSG.ClassicalInvolution.PhanB3.S.Std.T
+variable {K : Type} [Field K] (M : Model K)
+
+public theorem bf_single_inr_inl (x : Vec K) (i : Fin 3) :
+    bf M x (Pi.single (Sum.inr (Sum.inl i)) 1) = x (Sum.inl i) := by
+  simp [bf, Pi.single_apply]
+
+end CFSG.ClassicalInvolution.PhanB3.S.Std.T
+
+namespace CFSG.ClassicalInvolution.PhanB3.S.Std.T
+variable {K : Type} [Field K] (M : Model K)
+
+public theorem bf_single_c (x : Vec K) :
+    bf M x (Pi.single (Sum.inr (Sum.inr ())) 1) = M.κ * x (Sum.inr (Sum.inr ())) := by
+  simp [bf]
+
+end CFSG.ClassicalInvolution.PhanB3.S.Std.T
+
+namespace CFSG.ClassicalInvolution.PhanB3.S.Std.T
+variable {K : Type} [Field K] (M : Model K)
+
+public theorem bf_single_inl (x : Vec K) (i : Fin 3) :
+    bf M x (Pi.single (Sum.inl i) 1) = x (Sum.inr (Sum.inl i)) := by
+  simp [bf, Pi.single_apply]
+
+end CFSG.ClassicalInvolution.PhanB3.S.Std.T
+
+namespace CFSG.ClassicalInvolution.PhanB3.S.Std.D
+open CFSG.ClassicalInvolution.PhanB3.S.Std
+variable {K : Type} [Field K] (M : Model K)
+
+public theorem bf_add_right (x y z : Vec K) : bf M x (y + z) = bf M x y + bf M x z := by
+  rw [bf_comm, bf_add_left, bf_comm M y, bf_comm M z]
+
+end CFSG.ClassicalInvolution.PhanB3.S.Std.D
+
+namespace CFSG.ClassicalInvolution.PhanB3.S.Std.Q7
+open CFSG.ClassicalInvolution.PhanB3.S.Std
+variable {K : Type} [Field K]
+
+public theorem pr_bf_zero_right (M : Model K) (x : Vec K) : bf M x 0 = 0 := by
+  have := bf_smul_right M 0 x x
+  simpa using this
+
+end CFSG.ClassicalInvolution.PhanB3.S.Std.Q7
+
+namespace CFSG.ClassicalInvolution.PhanB3.S.Std.T
+variable {K : Type} [Field K] (M : Model K)
+
+public theorem eq_zero_of_bf_eq_zero {x : Vec K} (h : ∀ y, bf M x y = 0) : x = 0 := by
+  funext s
+  rcases s with i | i | u
+  · have := h (Pi.single (Sum.inr (Sum.inl i)) 1)
+    rw [bf_single_inr_inl] at this
+    simpa using this
+  · have := h (Pi.single (Sum.inl i) 1)
+    rw [bf_single_inl] at this
+    simpa using this
+  · have := h (Pi.single (Sum.inr (Sum.inr ())) 1)
+    rw [bf_single_c] at this
+    have h2 : x (Sum.inr (Sum.inr ())) = 0 := by
+      rcases mul_eq_zero.1 this with h1 | h1
+      · exact absurd h1 M.κ_ne
+      · exact h1
+    simpa [Subsingleton.elim u ()] using h2
+
+end CFSG.ClassicalInvolution.PhanB3.S.Std.T

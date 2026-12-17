@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.SmallRank.ZAction629.Basic
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Data.Nat.ModEq
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,21 +16,6 @@ open scoped commutatorElement
 
 variable {K : Type} [Group K] [Finite K]
 variable {f : ℕ} {F : Subgroup K}
-
-omit [Finite K] in
-theorem fdata_conj_mem_centralizer {w : K} (hw : w ∈ normalizer (F : Set K)) :
-    ∀ h ∈ centralizer (F : Set K), w * h * w⁻¹ ∈ centralizer (F : Set K) := by
-  intro h hh
-  rw [Subgroup.mem_centralizer_iff]
-  intro g hg
-  have hg' : w⁻¹ * g * w ∈ (F : Set K) := by
-    have := (Subgroup.mem_normalizer_iff.1 (inv_mem hw) g).1 hg
-    rwa [inv_inv] at this
-  have hcomm' : (w⁻¹ * g * w) * h = h * (w⁻¹ * g * w) :=
-    Subgroup.mem_centralizer_iff.1 hh _ hg'
-  calc g * (w * h * w⁻¹) = w * ((w⁻¹ * g * w) * h) * w⁻¹ := by group
-    _ = w * (h * (w⁻¹ * g * w)) * w⁻¹ := by rw [hcomm']
-    _ = w * h * w⁻¹ * g := by group
 
 omit [Finite K] in
 theorem fdata_normalizes_inf {S : Subgroup K} {z : K} (hzS : z ∈ normalizer (S : Set K))
@@ -152,11 +140,6 @@ variable {K : Type} [Group K] [Finite K]
 
 variable {f : ℕ} {F : Subgroup K}
 
-omit [Finite K] in
-theorem swap_conj_mem {x : K} (hx : x ∈ normalizer (F : Set K)) {a : K} (ha : a ∈ F) :
-    x * a * x⁻¹ ∈ F :=
-  (Subgroup.mem_normalizer_iff.mp hx a).mp ha
-
 theorem swap_half (hf : f.Prime) (hf2 : f ≠ 2) : ∃ m : ℕ, 2 * m = f + 1 := by
   rcases hf.eq_two_or_odd with h | h
   · exact absurd h hf2
@@ -193,7 +176,7 @@ theorem FData.card_eq_sq_of_swap (hF : FData f F) {g h t' : K}
       calc g * (g * a * g) * g = (g * g) * a * (g * g) := by group
         _ = a := by rw [hgg, one_mul, mul_one]
     obtain ⟨a', ha'F, hA, hB⟩ : ∃ a' ∈ F, g * a * g⁻¹ = a' ∧ g * a' * g⁻¹ = a :=
-      ⟨g * a * g⁻¹, swap_conj_mem hg ha, rfl, hBa⟩
+      ⟨g * a * g⁻¹, conj_mem_of_normalizer hg ha, rfl, hBa⟩
     have hB1 : g * (a * a') * g⁻¹ = a' * a := by
       calc g * (a * a') * g⁻¹ = (g * a * g⁻¹) * (g * a' * g⁻¹) := by group
         _ = a' * a := by rw [hA, hB]
@@ -223,7 +206,7 @@ theorem FData.card_eq_sq_of_swap (hF : FData f F) {g h t' : K}
     obtain ⟨b, hbG, c, hcF, hac, hgc⟩ := hdec a ha
     have hh' : h⁻¹ ∈ normalizer (F : Set K) := inv_mem hh
     have hb'F : h⁻¹ * c * h ∈ F := by
-      have := swap_conj_mem hh' hcF
+      have := conj_mem_of_normalizer hh' hcF
       rwa [inv_inv] at this
     have hgb' : g * (h⁻¹ * c * h) * g⁻¹ = h⁻¹ * c * h := by
       have e2 : t' * g * c * (t' * g)⁻¹ = c := by
@@ -239,7 +222,7 @@ theorem FData.card_eq_sq_of_swap (hF : FData f F) {g h t' : K}
     exact hac
   have hmul : ∀ p : ↥(F ⊓ centralizer ({g} : Set K)) × ↥(F ⊓ centralizer ({g} : Set K)),
       (p.1 : K) * (h * (p.2 : K) * h⁻¹) ∈ F := fun p =>
-    mul_mem (Subgroup.mem_inf.mp p.1.2).1 (swap_conj_mem hh (Subgroup.mem_inf.mp p.2.2).1)
+    mul_mem (Subgroup.mem_inf.mp p.1.2).1 (conj_mem_of_normalizer hh (Subgroup.mem_inf.mp p.2.2).1)
   let φ : ↥(F ⊓ centralizer ({g} : Set K)) × ↥(F ⊓ centralizer ({g} : Set K)) → ↥F :=
     fun p => ⟨(p.1 : K) * (h * (p.2 : K) * h⁻¹), hmul p⟩
   have hφinj : Function.Injective φ := by
@@ -303,13 +286,6 @@ open Subgroup
 
 variable {K : Type} [Group K] [Finite K]
 variable {f : ℕ} {F : Subgroup K}
-
-theorem scalarCyc_pow_eq_of_modEq {G : Type*} [Monoid G] {a : G} {q m n : ℕ} (ha : a ^ q = 1)
-    (h : m ≡ n [MOD q]) : a ^ m = a ^ n := by
-  have key : ∀ k : ℕ, a ^ k = a ^ (k % q) := fun k => by
-    conv_lhs => rw [← Nat.mod_add_div k q, pow_add, pow_mul, ha, one_pow, mul_one]
-  have h' : m % q = n % q := h
-  rw [key m, key n, h']
 
 theorem FData.isCyclic_of_scalar (hF : FData f F) {C : Subgroup K}
     (_hCF : C ≤ normalizer (F : Set K))

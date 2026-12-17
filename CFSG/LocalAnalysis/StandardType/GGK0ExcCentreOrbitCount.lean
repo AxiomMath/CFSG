@@ -299,7 +299,7 @@ theorem PA4_rZ_eq_numOrbits
     exact List.not_mem_nil hmem
   have hweight : (∑ i : Fin (k0DiagOf ρ.row.T).marks.length,
       (k0DiagOf ρ.row.T).marks.getD i 0 * ρ.row.s.getD i 0) = p :=
-    ggKacShVecs_sum _ _ _ ρ.row.s_mem
+    k0patVecs_sum _ _ _ ρ.row.s_mem
   have hSnonempty : (posNodes ρ).Nonempty := by
     by_contra hemp
     have hall : ∀ i : Fin (k0DiagOf ρ.row.T).marks.length, ρ.row.s.getD i.val 0 = 0 := by

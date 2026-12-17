@@ -78,12 +78,12 @@ theorem item2125Cases_of (h45 : Sec4.Item4_5) (h46 : Sec4.Item4_6)
   obtain ⟨-, hIq, -⟩ :=
     kf2123TypeTwo G L n hn0 hne ⟨eL⟩ e he3 hgen.type_L d hdL hd3 hE.type_d (hcomm e he d hdA)
   have hG4 := hpair.standing.toTheoremFourHyp
-  have hC4 := hG4.sectionFourHyp (Sec6.centralizer_ne_top_of_ne_one hG4 he1)
+  have hC4 := hG4.sectionFourHyp (Sec17.Proof1711.centralizer_ne_top hG4 he1)
   have hAY : A ≤ Subgroup.normalizer (Y : Set G) :=
     Sec6.le_normalizer_of_mem_thetaComponentsAt h45 hG4 hAe he he1 Y hgen.mem_Y
   have hAC : A ≤ Subgroup.centralizer ({e} : Set G) := fun y hy =>
     Subgroup.mem_centralizer_singleton_iff.mpr (hcomm y hy e he)
-  have hEF : partTwoE G = partTwoF G := hpair.side (mem_partTwoE_of_card hpair hcfg.card)
+  have hEF : partTwoE G = partTwoF G := hpair.side (Item228ResProof.mem_partTwoE_of_card hpair hcfg.card)
   have hdI : d ∈ Sec11.sec11K L e := by
     have h1 : d ∈ A ⊓ Sec11.sec11K L e := by rw [hgen.inf_I]; exact Subgroup.mem_zpowers d
     exact h1.2

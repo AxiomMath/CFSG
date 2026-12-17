@@ -39,7 +39,7 @@ theorem even_clause {F : Type} [Field F] [Finite F] [CharP F 2] {b c : F}
     intro y hy
     exact hab y (hBP hy) x hx
   · calc F08.KOf8103 ⊤ B = Hinf X := rfl
-      _ ≤ X := uc22p21c_Hinf_le X
+      _ ≤ X := UC22.uc22s209_hinf_le X
       _ ≤ pointStabilizer (quadMinus 3 F b c) (stdP0 F b c).e := hXS
   · exact isL2_bar2_derInf_std hcard hirr hLX hXS
 

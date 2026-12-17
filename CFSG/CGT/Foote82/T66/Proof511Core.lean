@@ -4,6 +4,8 @@ public import CFSG.CGT.Foote82.T66.Proof511Syl
 public import CFSG.CGT.Foote82.T66.Proof511Rows
 public import CFSG.CGT.Foote82.T66.Proof511Comp
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.GH73.Reduction
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -62,7 +64,7 @@ theorem not_central_involution {w : H} (hw : w ∈ r.Lb) (hwo : orderOf w = 2)
     obtain ⟨y, rfl⟩ := r.eL.surjective g
     rw [← map_mul, ← map_mul]
     exact congrArg r.eL (Subtype.ext (hwc y y.2))
-  rw [center_eq_bot_of_simple r.nonabL, mem_bot, MulEquiv.map_eq_one_iff] at hc
+  rw [GorensteinWalter.Helpers.center_eq_bot_of_noncommutative r.nonabL, mem_bot, MulEquiv.map_eq_one_iff] at hc
   have h1 : w = 1 := congrArg Subtype.val hc
   rw [h1, orderOf_one] at hwo
   exact absurd hwo (by norm_num)
@@ -80,7 +82,7 @@ theorem psp4_row (hk : Nonempty (↥L ≃* alternatingGroup (Fin 6)) ∨
   by_cases h3 : p ^ f = 3
   · obtain ⟨rfl, rfl⟩ := (Nat.Prime.pow_eq_iff Nat.prime_three).mp h3
     rcases hcardL with h360 | h2520
-    · exact CFSG.GH74.lieModel_of_mulEquiv r.quotEquiv.symm hL
+    · exact Blueprint.LieModel.of_mulEquiv r.quotEquiv.symm hL
     · exfalso
       have hS : Nat.card ↥(generalizedFitting H) = 25920 := by
         rw [CFSG.GH74.card_of_lieModel_PSp (by norm_num) (by norm_num) hL]
@@ -203,7 +205,7 @@ theorem reduce_a'
     rcases hk with h6 | h7
     · rcases r.psl4_card h6 hp hp2 hL with h3 | h9
       · obtain ⟨rfl, rfl⟩ := (Nat.Prime.pow_eq_iff Nat.prime_three).mp h3
-        exact Or.inr (Or.inr (CFSG.GH74.lieModel_of_mulEquiv r.quotEquiv.symm hL))
+        exact Or.inr (Or.inr (Blueprint.LieModel.of_mulEquiv r.quotEquiv.symm hL))
       · exact absurd (h9 ▸ hq) (by norm_num)
     · exact (hodd hp hp2 ⟨hp, hf, by simp⟩ hL h7).elim
   ·

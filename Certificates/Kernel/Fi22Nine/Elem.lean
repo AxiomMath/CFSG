@@ -2,6 +2,8 @@ module
 
 public import Certificates.Kernel.Fi22Nine.Sound
 public import Certificates.Kernel.Fi22Nine.Chk
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Certificates.Kernel.BenesSound
 
 public section
 
@@ -100,14 +102,10 @@ theorem ev_comp {f f' : Nat → Nat} {X Y : Equiv.Perm (Fin 3510)}
 theorem ev_id : ∀ y : Fin 3510, (fun b : Nat => b) y = ((1 : Equiv.Perm (Fin 3510)) y : Nat) :=
   fun _ => rfl
 
-theorem C_le_P : fi22H 1 ≤ fi22P := fun _ h => (fi22H_le (c := 1) (by norm_num) h).1
-
 theorem cP_mem : ∀ j < 9, cP j ∈ fi22H 1 := by
   intro j hj
   rw [cP.eq_1 j]
   exact cPerm_mem hj
-
-theorem pP_mem : ∀ j < 2, fi22GenPerm j ∈ fi22P := fun _ hj => pPerm_mem hj
 
 theorem xE_mem : xE ∈ fi22H 1 := by
   rw [xE.eq_1]
@@ -133,10 +131,10 @@ theorem pE_mem : pE ∈ fi22P := by
 
 theorem z_eq : fi22ExtRep 1 = fi22TProd (Fi22C3151.xF zI) := by
   have hz := elem_parts.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-  have hI := n9Blt elem_parts.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+  have hI := CFSG.lt_of_blt elem_parts.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
   ext y
   have e := Nat.eq_of_beq_eq_true (allN_spec hz y y.2)
-  rw [← zO_eq y, e, gI_eq hI y]
+  rw [← zO_eq y, e, Fi22C3151.gI_eq hI y]
 
 theorem z_mem_T : fi22ExtRep 1 ∈ fi22OuterT := by
   rw [z_eq]
@@ -149,14 +147,14 @@ theorem z_ne_one : fi22ExtRep 1 ≠ 1 :=
 
 theorem z_comm_seed {s : Nat} (hs : s < 9) : fi22ExtRep 1 * fi22TSeed s = fi22TSeed s * fi22ExtRep 1 := by
   have hc := allN_spec elem_parts.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 s hs
-  have hI := n9Blt elem_parts.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+  have hI := CFSG.lt_of_blt elem_parts.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
   refine sepB (fi22P.mul_mem z_mem_P (fi22OuterT_le (tSeed_mem hs)))
     (fi22P.mul_mem (fi22OuterT_le (tSeed_mem hs)) z_mem_P) fun t ht => ?_
   have h := Nat.eq_of_beq_eq_true (allN_spec hc t ht)
   have hz : ∀ y : Fin 3510, Fi22F2.gI zI y = (fi22ExtRep 1 y : Nat) := fun y => by
-    rw [gI_eq hI y, z_eq]
-  have e1 := ev_comp hz (tS_eq hs) ⟨bT t, n9BT ht⟩
-  have e2 := ev_comp (tS_eq hs) hz ⟨bT t, n9BT ht⟩
+    rw [Fi22C3151.gI_eq hI y, z_eq]
+  have e1 := ev_comp hz (tS_eq hs) ⟨bT t, CertificateChecks.KernelSpor.Fi22C3151.bT_lt ht⟩
+  have e2 := ev_comp (tS_eq hs) hz ⟨bT t, CertificateChecks.KernelSpor.Fi22C3151.bT_lt ht⟩
   exact e1.symm.trans (h.trans e2)
 
 theorem z_central : ∀ y ∈ fi22OuterT, fi22ExtRep 1 * y = y * fi22ExtRep 1 := by
@@ -177,7 +175,7 @@ theorem cube_of_check {w : Equiv.Perm (Fin 3510)} (hw : w ∈ fi22H 1) {wN : Nat
   have e2 : ∀ y : Fin 3510, wN (wN y) = ((w * w) y : Nat) := ev_comp hwN hwN
   have e3 : ∀ y : Fin 3510, wN (wN (wN y)) = ((w * (w * w)) y : Nat) :=
     ev_comp (f' := fun b => wN (wN b)) hwN e2
-  have hP := C_le_P hw
+  have hP := CertificateChecks.KernelSpor.Fi22CtiA.H1_le_P hw
   rw [pow_three]
   exact eqB_eq (f := fun b => wN (wN (wN b))) (f' := fun b => b) e3 ev_id
     (fi22P.mul_mem hP (fi22P.mul_mem hP hP)) fi22P.one_mem h
@@ -192,7 +190,7 @@ theorem xy_comm : Commute xE yE := by
   have e1 : ∀ y : Fin 3510, xW (yW y) = ((xE * yE) y : Nat) := ev_comp xW_eq yW_eq
   have e2 : ∀ y : Fin 3510, yW (xW y) = ((yE * xE) y : Nat) := ev_comp yW_eq xW_eq
   exact eqB_eq (f := fun b => xW (yW b)) (f' := fun b => yW (xW b)) e1 e2
-    (fi22P.mul_mem (C_le_P xE_mem) (C_le_P yE_mem)) (fi22P.mul_mem (C_le_P yE_mem) (C_le_P xE_mem))
+    (fi22P.mul_mem (CertificateChecks.KernelSpor.Fi22CtiA.H1_le_P xE_mem) (CertificateChecks.KernelSpor.Fi22CtiA.H1_le_P yE_mem)) (fi22P.mul_mem (CertificateChecks.KernelSpor.Fi22CtiA.H1_le_P yE_mem) (CertificateChecks.KernelSpor.Fi22CtiA.H1_le_P xE_mem))
     elem_parts.2.2.2.1
 
 theorem x_ne_one : xE ≠ 1 := ne_of_eqB (f' := fun b => b) xW_eq ev_id elem_parts.2.2.2.2.1
@@ -213,7 +211,7 @@ theorem g_inv : gE * aE * gE⁻¹ = aE⁻¹ := by
   have e2 : ∀ y : Fin 3510, aW (gW (aW y)) = ((aE * (gE * aE)) y : Nat) :=
     ev_comp (f' := fun b => gW (aW b)) aW_eq e1
   have h : aE * (gE * aE) = gE := eqB_eq (f := fun b => aW (gW (aW b))) (f' := gW) e2 gW_eq
-    (fi22P.mul_mem (C_le_P aE_mem) (fi22P.mul_mem gE_mem (C_le_P aE_mem))) gE_mem
+    (fi22P.mul_mem (CertificateChecks.KernelSpor.Fi22CtiA.H1_le_P aE_mem) (fi22P.mul_mem gE_mem (CertificateChecks.KernelSpor.Fi22CtiA.H1_le_P aE_mem))) gE_mem
     elem_parts.2.2.2.2.2.2.2.2.2.1
   calc gE * aE * gE⁻¹ = aE⁻¹ * (aE * (gE * aE)) * gE⁻¹ := by group
     _ = aE⁻¹ := by rw [h]; group
@@ -226,7 +224,7 @@ theorem comm_of_check {w : Equiv.Perm (Fin 3510)} (hw : w ∈ fi22H 1) {wN : Nat
     (hwN : ∀ y : Fin 3510, wN y = (w y : Nat))
     (h : eqB (fun b => pW (wN (zO b))) (fun b => uO (zO (uO (pW (wN b)))))  = true) :
     Commute (fi22U * pE * w) (fi22ExtRep 1) := by
-  have hpw : pE * w ∈ fi22P := fi22P.mul_mem pE_mem (C_le_P hw)
+  have hpw : pE * w ∈ fi22P := fi22P.mul_mem pE_mem (CertificateChecks.KernelSpor.Fi22CtiA.H1_le_P hw)
   have e : pE * w * fi22ExtRep 1 = fi22U * fi22ExtRep 1 * fi22U * (pE * w) := by
     have a1 : ∀ y : Fin 3510, wN (zO y) = ((w * fi22ExtRep 1) y : Nat) := ev_comp hwN zO_eq
     have a2 : ∀ y : Fin 3510, pW (wN (zO y)) = ((pE * (w * fi22ExtRep 1)) y : Nat) :=
@@ -244,7 +242,7 @@ theorem comm_of_check {w : Equiv.Perm (Fin 3510)} (hw : w ∈ fi22H 1) {wN : Nat
       have := fi22P.mul_mem (u_conj_mem z_mem_P) hpw
       simpa only [mul_assoc] using this
     have h' := eqB_eq (f := fun b => pW (wN (zO b))) (f' := fun b => uO (zO (uO (pW (wN b)))))
-      a2 b4 (fi22P.mul_mem pE_mem (fi22P.mul_mem (C_le_P hw) z_mem_P)) hU h
+      a2 b4 (fi22P.mul_mem pE_mem (fi22P.mul_mem (CertificateChecks.KernelSpor.Fi22CtiA.H1_le_P hw) z_mem_P)) hU h
     simpa only [mul_assoc] using h'
   have hu := fi22U_mul_self
   change fi22U * pE * w * fi22ExtRep 1 = fi22ExtRep 1 * (fi22U * pE * w)
@@ -265,13 +263,13 @@ theorem us_mem : fi22U * sE ∈ fi22P := by
   have e : fi22U * sE = pE * hE := by
     rw [sE, ← mul_assoc, ← mul_assoc, fi22U_mul_self, one_mul]
   rw [e]
-  exact fi22P.mul_mem pE_mem (C_le_P hE_mem)
+  exact fi22P.mul_mem pE_mem (CertificateChecks.KernelSpor.Fi22CtiA.H1_le_P hE_mem)
 
 theorem us1_mem : fi22U * s1E ∈ fi22P := by
   have e : fi22U * s1E = pE * h1E := by
     rw [s1E, ← mul_assoc, ← mul_assoc, fi22U_mul_self, one_mul]
   rw [e]
-  exact fi22P.mul_mem pE_mem (C_le_P h1E_mem)
+  exact fi22P.mul_mem pE_mem (CertificateChecks.KernelSpor.Fi22CtiA.H1_le_P h1E_mem)
 
 theorem x_fix : xE • finSet 3510 X0 = finSet 3510 X0 :=
   smul_finSet_eq rfl xW_eq elem_parts.2.2.2.2.2.2.2.2.2.2.2.2.1
@@ -303,7 +301,7 @@ theorem s1_fix : s1E • finSet 3510 X1 = finSet 3510 X1 := by
 theorem seed_fix {s : Nat} (hs : s < 9) :
     fi22TSeed s • finSet 3510 X0 = finSet 3510 X0 ∧
       fi22TSeed s • finSet 3510 X1 = finSet 3510 X1 := by
-  obtain ⟨h0, h1⟩ := n9And (allN_spec elem_parts.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 s hs)
+  obtain ⟨h0, h1⟩ := CFSG.KC.Benes.andB_true (allN_spec elem_parts.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 s hs)
   exact ⟨smul_finSet_eq rfl (tS_eq hs) h0, smul_finSet_eq rfl (tS_eq hs) h1⟩
 
 theorem T_fix0 : fi22OuterT ≤ MulAction.stabilizer (Equiv.Perm (Fin 3510)) (finSet 3510 X0) := by
@@ -322,7 +320,7 @@ theorem orb_parts : (∀ k < 45, rowO 0 6 45 X0 k = true) ∧ oF 0 5 0 < 45 ∧
   unfold orbK at h
   simp only [bAnd_iff] at h
   obtain ⟨h0, h1, h2, h3⟩ := h
-  exact ⟨allN_spec h2, n9Blt h0, allN_spec h3, n9Blt h1⟩
+  exact ⟨allN_spec h2, CFSG.lt_of_blt h0, allN_spec h3, CFSG.lt_of_blt h1⟩
 
 theorem orb0_lower : 45 ≤ (Set.range fun g : ↥(fi22H 1) => g • finSet 3510 X0).ncard :=
   orb_lower (o := 0) (m := 6) (by norm_num) rfl orb_parts.1 orb_parts.2.1

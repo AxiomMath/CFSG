@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionOddCentralSylowActions
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionThreePointSylowBridge
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public noncomputable section
 
@@ -12,14 +13,6 @@ open CFSG.BenderSuzuki.PFAppendixIII
 open scoped Pointwise
 
 variable {G : Type*} [Group G]
-
-theorem sylow_subtype_image_conjugation (p : ℕ) (Y : Subgroup G)
-    (P : Sylow p Y) (a : Y) :
-    ((a • P : Sylow p Y) : Subgroup Y).map Y.subtype =
-      ((P : Subgroup Y).map Y.subtype).map (MulAut.conj (a : G)).toMonoidHom := by
-  change ((P : Subgroup Y).map (MulAut.conj a).toMonoidHom).map Y.subtype = _
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
 
 theorem odd_subgroup_sylow_normalizing_involution_conjugate [Finite G]
     (p : ℕ) (hp : p.Prime) (Y : Subgroup G) (t : G) (ht : orderOf t = 2)
@@ -34,7 +27,7 @@ theorem odd_subgroup_sylow_normalizing_involution_conjugate [Finite G]
   let e := MulAut.conj (a : G)
   have hmap : ((Q : Subgroup Y).map Y.subtype).map e.toMonoidHom =
       (P : Subgroup Y).map Y.subtype := by
-    rw [← sylow_subtype_image_conjugation, ha]
+    rw [← sylow_subtype_smul_image, ha]
   have hnorm := Subgroup.mem_map_of_mem e.toMonoidHom hQnorm
   rw [Subgroup.map_normalizer_eq_of_bijective _ e.bijective, hmap] at hnorm
   refine ⟨rightConjugateElem t (a : G)⁻¹, ⟨a⁻¹, rfl⟩, ?_⟩

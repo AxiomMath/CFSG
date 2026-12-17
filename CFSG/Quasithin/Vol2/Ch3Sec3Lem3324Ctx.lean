@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3324Main
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3324X
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -111,7 +115,7 @@ theorem exists_conj_eq (hLW : L ≤ Subgroup.normalizer (W : Set G))
   have hne : ∀ {u : G} (hu : u ∈ W), u ≠ 1 → Multiplicative.toAdd (β ⟨u, hu⟩) ≠ 0 :=
     fun hu hu1 h0 => hu1 (congrArg Subtype.val (eq_of_toAdd_beta β (u := ⟨_, hu⟩) (u' := 1)
       (by rw [toAdd_beta_one]; exact h0)))
-  obtain ⟨g, hg⟩ := trans_check _ _ (hne hz₀W hz₀) (hne hq hq1)
+  obtain ⟨g, hg⟩ := L3.act_trans _ _ (hne hz₀W hz₀) (hne hq hq1)
   obtain ⟨ℓ, rfl⟩ := hα₃s g
   have h1 : (ℓ : G) * z₀ * (ℓ : G)⁻¹ ∈ W := (Subgroup.mem_normalizer_iff.mp (hLW ℓ.2) z₀).mp hz₀W
   have h2 : (⟨_, h1⟩ : ↥W) = ⟨q, hq⟩ :=
@@ -135,7 +139,7 @@ theorem le_normalizer_of_trans {T : Subgroup G} (hLW : L ≤ Subgroup.normalizer
       Multiplicative.toAdd (β v) = L3.act (α₃ ℓ) (Multiplicative.toAdd (β u)))
     {z₀ : G} (hz₀W : z₀ ∈ W) (hz₀ : z₀ ≠ 1) (hTL : T ≤ Subgroup.normalizer (L : Set G))
     (hTz : ∀ t ∈ T, t * z₀ * t⁻¹ = z₀) : T ≤ Subgroup.normalizer (W : Set G) := by
-  refine Main3324.le_normalizer_of_conj fun t ht q hq => ?_
+  refine CFSG.le_normalizer_of_conj fun t ht q hq => ?_
   rcases exists_conj_eq β α₃ hLW hα₃s hβe hz₀W hz₀ hq with rfl | ⟨ℓ, hℓ, rfl⟩
   · rw [mul_one, mul_inv_cancel]
     exact W.one_mem
@@ -191,12 +195,12 @@ theorem z_decomp (h : Hyp331 G T M L D) (hTL : T ≤ Subgroup.normalizer (L : Se
   have hZV : Z ≤ vPlus L T := le_conjClosure _ _
   have hCZU : Z ⊓ Subgroup.centralizer (L : Set G) ≤
       Subgroup.normalizer ((⁅vPlus L T, L⁆ : Subgroup G) : Set G) := fun c hc =>
-    Main3324.mem_normalizer_comm (Subgroup.le_normalizer (hZV hc.1))
+    mem_normalizer_commutator_of_mem (Subgroup.le_normalizer (hZV hc.1))
       (Subgroup.centralizer_le_normalizer _ hc.2)
   have h1 : z ∈ ⁅vPlus L T, L⁆ ⊔ Z ⊓ Subgroup.centralizer (L : Set G) := by
     have h2 := hZV hz
     rwa [hV4] at h2
-  obtain ⟨u, hu, c, hc, rfl⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hCZU).mp h1
+  obtain ⟨u, hu, c, hc, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hCZU).mp h1
   refine ⟨u, ⟨?_, hu⟩, c, hc, rfl⟩
   have := Z.mul_mem hz (Z.inv_mem hc.1)
   rwa [mul_inv_cancel_right] at this
@@ -296,7 +300,7 @@ theorem xStructU (h : Hyp331 G T M L D) (hTL : T ≤ Subgroup.normalizer (L : Se
     obtain ⟨ℓ, hℓ, e⟩ := hρL γ
     exact ⟨_, e⟩
   have hTZ : T ≤ Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) :=
-    CFSG.QuasithinUnique.L246C127.le_centralizer_omegaOneCenter T
+    A5.T_le_centralizer_omegaOneCenter T
   have hcz : ∀ t ∈ T, t * z₀ * t⁻¹ = z₀ := fun t ht => by
     have := Subgroup.mem_centralizer_iff.mp (hTZ ht) z₀ hz₀Z
     rw [← this]

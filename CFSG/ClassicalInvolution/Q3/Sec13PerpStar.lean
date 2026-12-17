@@ -18,41 +18,6 @@ private theorem perpStar_partIHypG (h : EndHyp Ω) : Q3CL.PartIHypG Ω :=
   ⟨h.thmD.hyp, h.cls, h.thmD.aEmpty⟩
 
 omit [Finite G] in
-private theorem perpStar_isSylow2In_self {J : Subgroup G} (h2 : IsPGroup 2 ↥J) :
-    IsSylow2In J J :=
-  ⟨le_rfl, h2, fun _ hVJ _ hJV => le_antisymm hVJ hJV⟩
-
-omit [Finite G] in
-private theorem perpStar_mem_dComp_of_omegaNbr {K J : Subgroup G} (hJ : J ∈ omegaNbr Ω K) :
-    J ∈ dComp Ω K :=
-  Relation.ReflTransGen.single ⟨hJ.1, Or.inl hJ⟩
-
-omit [Finite G] in
-private theorem perpStar_mem_dComp_of_kPerp {K M : Subgroup G} (hM : M ∈ KPerp Ω K) :
-    M ∈ dComp Ω K := by
-  rcases Set.mem_insert_iff.mp hM with rfl | hM'
-  · exact Relation.ReflTransGen.refl
-  · exact perpStar_mem_dComp_of_omegaNbr hM'
-
-omit [Finite G] in
-private theorem perpStar_mem_of_mem_dComp {K M : Subgroup G} (hK : K ∈ Ω)
-    (hM : M ∈ dComp Ω K) : M ∈ Ω := by
-  have hM' : Relation.ReflTransGen
-      (fun A B : Subgroup G => B ∈ Ω ∧ CFSG.ClassicalInvolution.Disconnected.dAdj Ω A B) K M :=
-    hM
-  induction hM' with
-  | refl => exact hK
-  | tail _ hbc _ => exact hbc.1
-
-private theorem perpStar_inf_eq_bot_of_odd {X Q : Subgroup G} (hX : Odd (Nat.card X))
-    (hQ : IsPGroup 2 Q) : X ⊓ Q = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hQ
-  refine disjoint_iff.mp (Subgroup.disjoint_of_coprime_natCard ?_)
-  rw [hk]
-  exact Nat.Coprime.pow_right k (Nat.coprime_two_right.mpr hX)
-
-omit [Finite G] in
 private theorem perpStar_conj_pullback (h : EndHyp Ω) {W : Subgroup G} {g : G}
     {R : Subgroup G} (hR : R ∈ DSet Ω (conjSub g W)) : conjSub g⁻¹ R ∈ DSet Ω W := by
   obtain ⟨hRΩ, hRN⟩ := h.mem_dSet_iff.mp hR
@@ -77,22 +42,22 @@ private theorem perpStar_local (h : EndHyp Ω) {W : Subgroup G} (hW : W ∈ WSet
   obtain ⟨r, hr, hrW⟩ := Q3CL.Thompson.exists_not_mem_of_mem_D hΩ hW hKD
   obtain ⟨t, ht, htW⟩ := Q3CL.Thompson.exists_not_mem_of_mem_D hΩ hW hJD
   let ρ : Thompson.Rep Ω W :=
-    ⟨K, K, r, hKΩ, hKD, perpStar_isSylow2In_self (h.thmD.two K hKΩ), hr, hrW⟩
+    ⟨K, K, r, hKΩ, hKD, e15b_isSylow2In_self (h.thmD.two K hKΩ), hr, hrW⟩
   let σ : Thompson.Rep Ω W :=
-    ⟨J, J, t, hJΩ, hJD, perpStar_isSylow2In_self (h.thmD.two J hJΩ), ht, htW⟩
+    ⟨J, J, t, hJΩ, hJD, e15b_isSylow2In_self (h.thmD.two J hJΩ), ht, htW⟩
   have hrt : Thompson.piG W r * Thompson.piG W t ≠ Thompson.piG W t * Thompson.piG W r :=
     c.noncomm ρ σ hKJ hJn
   intro R hRD
   have hRΩ : R ∈ Ω := (h.mem_dSet_iff.mp hRD).1
   obtain ⟨s, hs, hsW⟩ := Q3CL.Thompson.exists_not_mem_of_mem_D hΩ hW hRD
   let τ : Thompson.Rep Ω W :=
-    ⟨R, R, s, hRΩ, hRD, perpStar_isSylow2In_self (h.thmD.two R hRΩ), hs, hsW⟩
+    ⟨R, R, s, hRΩ, hRD, e15b_isSylow2In_self (h.thmD.two R hRΩ), hs, hsW⟩
   by_cases hA : Thompson.piG W s * Thompson.piG W r = Thompson.piG W r * Thompson.piG W s
   ·
     by_cases hRK : R = K
     · rw [hRK]
       exact Relation.ReflTransGen.refl
-    · exact perpStar_mem_dComp_of_omegaNbr
+    · exact T7A.mem_dComp_of_mem_omegaNbr
         (Q3T6.Mu.ctx_omega_of_comm c ρ τ (Ne.symm hRK) hA.symm)
   by_cases hB : Thompson.piG W s * Thompson.piG W t = Thompson.piG W t * Thompson.piG W s
   ·
@@ -100,11 +65,11 @@ private theorem perpStar_local (h : EndHyp Ω) {W : Subgroup G} (hW : W ∈ WSet
     · rw [hRJ]
       exact hJS
     · exact Relation.ReflTransGen.trans hJS
-        (perpStar_mem_dComp_of_omegaNbr (Q3T6.Mu.ctx_omega_of_comm c σ τ (Ne.symm hRJ) hB.symm))
+        (T7A.mem_dComp_of_mem_omegaNbr (Q3T6.Mu.ctx_omega_of_comm c σ τ (Ne.symm hRJ) hB.symm))
   have h3 := Q3T6.Mu.piG_comm_third hΩ hW c.hkey hKΩ hJΩ hRΩ hKD hJD hRD
-    (perpStar_isSylow2In_self (h.thmD.two K hKΩ))
-    (perpStar_isSylow2In_self (h.thmD.two J hJΩ))
-    (perpStar_isSylow2In_self (h.thmD.two R hRΩ)) hr ht hs hrW htW hsW hrt hA hB
+    (e15b_isSylow2In_self (h.thmD.two K hKΩ))
+    (e15b_isSylow2In_self (h.thmD.two J hJΩ))
+    (e15b_isSylow2In_self (h.thmD.two R hRΩ)) hr ht hs hrW htW hsW hrt hA hB
   have hrN : r ∈ Subgroup.normalizer (W : Set G) := (h.mem_dSet_iff.mp hKD).2 hr
   have hJ'D : conjSub r J ∈ DSet Ω W := Q3CL.Thompson.conjSub_mem_D hΩ hJD hrN
   have hJ'Ω : conjSub r J ∈ Ω := h.thmD.hyp.conjInvariant r J hJΩ
@@ -119,9 +84,9 @@ private theorem perpStar_local (h : EndHyp Ω) {W : Subgroup G} (hW : W ∈ WSet
     exact hJ'S
   · let ρ' : Thompson.Rep Ω W :=
       ⟨conjSub r J, conjSub r J, r * t * r⁻¹, hJ'Ω, hJ'D,
-        perpStar_isSylow2In_self (h.thmD.two _ hJ'Ω), hxJ', hxW⟩
+        e15b_isSylow2In_self (h.thmD.two _ hJ'Ω), hxJ', hxW⟩
     exact Relation.ReflTransGen.trans hJ'S
-      (perpStar_mem_dComp_of_omegaNbr (Q3T6.Mu.ctx_omega_of_comm c ρ' τ hRJ' h3.symm))
+      (T7A.mem_dComp_of_mem_omegaNbr (Q3T6.Mu.ctx_omega_of_comm c ρ' τ hRJ' h3.symm))
 
 private theorem perpStar_transport (h : EndHyp Ω) {W₀ : Subgroup G} (hW₀ : W₀ ∈ WSet Ω)
     {K : Subgroup G} (_hK : K ∈ Ω) (hL : ∀ R ∈ DSet Ω W₀, R ∈ dComp Ω K)
@@ -144,8 +109,8 @@ theorem not_mem_dComp_of_omegaStar (h : EndHyp Ω) {K J : Subgroup G} (hK : K �
   have hL := perpStar_local h hW₀ hKD hJD hKJ hJn hJS
   have hstep : ∀ A ∈ dComp Ω K, ∀ B, dstarAdj Ω A B → B ∈ dComp Ω K := by
     intro A hA B hAB
-    have hAΩ : A ∈ Ω := perpStar_mem_of_mem_dComp hK hA
-    have hdA : dComp Ω A = dComp Ω K := T8.dComp_eq_of_mem hK hA
+    have hAΩ : A ∈ Ω := T7A.mem_of_mem_dComp hK hA
+    have hdA : dComp Ω A = dComp Ω K := T7A.dComp_eq_of_mem hK hA
     obtain ⟨hBΩ, hB⟩ := hAB
     have hBA : B ∈ dComp Ω A := by
       by_cases hn : B ∈ omegaNbr Ω A ∨ A ∈ omegaNbr Ω B
@@ -160,7 +125,7 @@ theorem not_mem_dComp_of_omegaStar (h : EndHyp Ω) {K J : Subgroup G} (hK : K �
         obtain ⟨g, hg⟩ := perpStar_transport h hW₀ hK hL hW
         have hA' : A ∈ dComp Ω (conjSub g K) := hg A hAD
         have hB' : B ∈ dComp Ω (conjSub g K) := hg B hBD
-        rw [T8.dComp_eq_of_mem (h.thmD.hyp.conjInvariant g K hK) hA']
+        rw [T7A.dComp_eq_of_mem (h.thmD.hyp.conjInvariant g K hK) hA']
         exact hB'
     rw [hdA] at hBA
     exact hBA
@@ -214,7 +179,7 @@ private theorem perpStar_conj_mem_kPerp (h : EndHyp Ω) {M : Subgroup G} (hM : M
 private theorem perpStar_pCore_le_sigmaNorm (h : EndHyp Ω) {K : Subgroup G} (hK : K ∈ Ω)
     {q : G} (hq : q ∈ pCore 2 G) : q ∈ sigmaNorm Ω K :=
   T8.mem_sigmaNorm_of_mem_dComp h.thmD.hyp.conjInvariant hK Relation.ReflTransGen.refl
-    (perpStar_mem_dComp_of_kPerp (perpStar_conj_mem_kPerp h hK hq))
+    (T7A.mem_dComp_of_mem_kPerp (perpStar_conj_mem_kPerp h hK hq))
 
 private theorem perpStar_centralizer_le_sigmaNorm (h : EndHyp Ω) {K : Subgroup G} (hK : K ∈ Ω)
     {z : G} (hz : IsUniqueInvolution K z) {c : G}
@@ -223,7 +188,7 @@ private theorem perpStar_centralizer_le_sigmaNorm (h : EndHyp Ω) {K : Subgroup 
   have hk : conjSub c K ∈ KPerp Ω K :=
     TC.Thin.conjSub_mem_kPerp h.thmD.hyp hK hz hcz (Set.mem_insert K _)
   exact T8.mem_sigmaNorm_of_mem_dComp h.thmD.hyp.conjInvariant hK Relation.ReflTransGen.refl
-    (perpStar_mem_dComp_of_kPerp hk)
+    (T7A.mem_dComp_of_mem_kPerp hk)
 
 theorem oddCore_pSpan_dComp (h : EndHyp Ω) {K : Subgroup G} (hK : K ∈ Ω) :
     classicalInvolutionOddCore ↥(pSpan (dComp Ω K)) = ⊥ := by
@@ -232,7 +197,7 @@ theorem oddCore_pSpan_dComp (h : EndHyp Ω) {K : Subgroup G} (hK : K ∈ Ω) :
   have hzQ : z ∈ pCore 2 G := h.mem_pCore hK hz
   have hPn : (pCore 2 G).Normal := inferInstance
   have hNH : sigmaNorm Ω K ≤ Subgroup.normalizer ((pSpan (dComp Ω K) : Subgroup G) : Set G) :=
-    Thompson.le_normalizer_biSup_of_acts (fun r hr U hU => (hr U).mp hU)
+    RouteD.TWT4.le_normalizer_iSup_of_forall (fun r hr U hU => (hr U).mp hU)
   have hQN : ∀ q ∈ pCore 2 G,
       q ∈ Subgroup.normalizer ((pSpan (dComp Ω K) : Subgroup G) : Set G) :=
     fun q hq => hNH (perpStar_pCore_le_sigmaNorm h hK hq)
@@ -254,7 +219,7 @@ theorem oddCore_pSpan_dComp (h : EndHyp Ω) {K : Subgroup G} (hK : K ∈ Ω) :
       have e : o⁻¹ * (q⁻¹ * o * q) = (o⁻¹ * q⁻¹ * o) * q := by group
       rw [e]
       exact Subgroup.mul_mem _ hconj hq
-    have hinf := perpStar_inf_eq_bot_of_odd hXodd (CFSG.pCore_isPGroup (p := 2) (G := G))
+    have hinf := LocalAnalysis.UniquenessCase.UC22.uc22p2214_inf_eq_bot_of_odd hXodd (CFSG.pCore_isPGroup (p := 2) (G := G))
     have hmem : o⁻¹ * (q⁻¹ * o * q) ∈ oddCoreImg (pSpan (dComp Ω K)) ⊓ pCore 2 G :=
       ⟨hc1, hc2⟩
     rw [hinf, Subgroup.mem_bot] at hmem

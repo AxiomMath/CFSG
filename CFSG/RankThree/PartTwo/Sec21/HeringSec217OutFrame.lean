@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.HeringSec217Out
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.Algebra.Order.Star.Int
 
 public section
 
@@ -91,7 +94,7 @@ theorem false_of_pure3B_plain {G : Type} [Group G] [Finite G] {L : Subgroup G}
       intro hx1
       apply hb1
       rw [hx1, map_one]
-    rw [hθ, ← CFSG.RankThree.PartTwo.KFacts.K426Rest.card_centralizer_of_mulEquiv ψ,
+    rw [hθ, ← card_centralizer_of_mulEquiv ψ,
       hEB x ((hEXmem x).1 hx) hx1]
     exact ⟨121, by norm_num⟩
   have hNW : ∀ b ∈ E', ∀ w ∈ W, b * w * b⁻¹ ∈ W := by
@@ -145,7 +148,7 @@ set_option linter.unusedSectionVars false
 
 theorem CoverOut.eq_one_of_mem_zpowers_of_mem (h : CoverOut A E U c L) {x : G}
     (hx : x ∈ Subgroup.zpowers c) (hxL : x ∈ L) : x = 1 := by
-  rcases mem_zpowers_of_pow_three h.c_cubed hx with h1 | h1 | h1
+  rcases mem_zpowers_cube h.c_cubed hx with h1 | h1 | h1
   · exact h1
   · exact absurd (h1 ▸ hxL) h.notMem
   · exfalso

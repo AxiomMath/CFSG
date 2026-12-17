@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch12Sec6KGCompResid
 public import CFSG.Quasithin.Vol2.Ch12Sec6KGCompDescend
 public import CFSG.Quasithin.Vol2.Ch12Sec6KGCompAlt
 import CFSG.RankThree.PartTwo.Sec19.Item19Res4ProofTripleA6
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -167,9 +168,6 @@ theorem hind_of_not_mem_zpowers {G : Type*} [Group G] {a b : G} (ha1 : a ≠ 1) 
     calc a = a ^ 3 * (a ^ 2)⁻¹ := by group
       _ = 1 := by rw [ha, hai', inv_one, one_mul]
 
-theorem isElemAbelian_map {G H : Type*} [Group G] [Group H] (f : G →* H) {E : Subgroup G}
-    (hE : IsElemAbelian 3 E) : IsElemAbelian 3 (E.map f) := CFSG.SectionRank.isElemAbelian_map hE _
-
 theorem exists_elemAbelian_nine_le_closure {G : Type*} [Group G] [Finite G] {a b : G}
     (hab : a * b = b * a) (ha : a ^ 3 = 1) (hb : b ^ 3 = 1)
     (hind : ∀ i j : Fin 3, a ^ (i : ℕ) * b ^ (j : ℕ) = 1 → i = 0 ∧ j = 0) :
@@ -183,17 +181,8 @@ theorem exists_elemAbelian_nine_le_closure {G : Type*} [Group G] [Finite G] {a b
     (fun i j hij => hind i j (by
       have := congrArg Subtype.val hij
       rwa [Subgroup.coe_mul, Subgroup.coe_pow, Subgroup.coe_pow, Subgroup.coe_one] at this))
-  exact ⟨E.map H.subtype, isElemAbelian_map _ hE,
+  exact ⟨E.map H.subtype, LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hE,
     by rw [Subgroup.card_map_of_injective H.subtype_injective, hE9], Subgroup.map_subtype_le E⟩
-
-theorem commutatorElement_mul_right_of_mem_center {G : Type*} [Group G] {x y z : G}
-    (hz : ⁅x, z⁆ ∈ Subgroup.center G) : ⁅x, y * z⁆ = ⁅x, y⁆ * ⁅x, z⁆ := by
-  have hc := Subgroup.mem_center_iff.mp hz y
-  simp only [commutatorElement_def] at hc ⊢
-  calc x * (y * z) * x⁻¹ * (y * z)⁻¹ =
-      x * y * x⁻¹ * y⁻¹ * (y * (x * z * x⁻¹ * z⁻¹) * y⁻¹) := by group
-    _ = x * y * x⁻¹ * y⁻¹ * (x * z * x⁻¹ * z⁻¹ * y * y⁻¹) := by rw [hc]
-    _ = x * y * x⁻¹ * y⁻¹ * (x * z * x⁻¹ * z⁻¹) := by group
 
 variable {Q : Type} [Group Q] {K L P T : Subgroup Q} {v : Q}
 
@@ -224,7 +213,7 @@ theorem Conf12626.not_hatA6 (hQ : Vol2Native.SQTKHypCat Q) (h : Conf12626 K L P 
   have hEK : E₀.map K.subtype ≤ K := Subgroup.map_subtype_le E₀
   have hEK9 : Nat.card (E₀.map K.subtype) = 9 := by
     rw [Subgroup.card_map_of_injective K.subtype_injective, hE₀9]
-  have hEKe := isElemAbelian_map K.subtype hE₀
+  have hEKe := LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map K.subtype hE₀
   have hp3 : p ^ 3 = 1 := h.P_elem.2 p hpP
   have hpK : p ∈ K := hEK (mem_of_commute_elemAbelian_nine hQ hEKe hEK9 hp3
     fun e he => hpc e (hEK he))
@@ -313,7 +302,7 @@ theorem Conf12626.not_hatA6 (hQ : Vol2Native.SQTKHypCat Q) (h : Conf12626 K L P 
     (hind_of_not_mem_zpowers hp'1 hp'3 hq₁3 fun hx => hq₁Z (hZp ▸ hx))
   have hE₁Q9 : Nat.card (E₁.map K.subtype) = 9 := by
     rw [Subgroup.card_map_of_injective K.subtype_injective, hE₁9]
-  have hE₁Qe := isElemAbelian_map K.subtype hE₁
+  have hE₁Qe := LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map K.subtype hE₁
   set ψ : ↥K →* alternatingGroup (Fin 6) :=
     φ.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center ↥K)) with hψdef
   have hψs : Function.Surjective ψ := φ.surjective.comp (QuotientGroup.mk'_surjective _)

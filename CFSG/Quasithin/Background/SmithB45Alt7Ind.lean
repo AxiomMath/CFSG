@@ -54,10 +54,10 @@ theorem phiI_shift (ψ : Vec 4 →ₗ[ZMod 2] Additive V) {Y : ℕ} (hY : Y < 16
     phiI ι ψ (toVec 28 (Y <<< (4 * a.val))) = rho7 ι (tk a) (ψ (toVec 4 Y)) := by
   unfold phiI
   rw [LinearMap.sum_apply, Finset.sum_eq_single a]
-  · simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
+  · simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
     rw [proj_toVec, toVec_shift_self hY]
   · intro k _ hk
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
     rw [proj_toVec, toVec_shift_ne hY hk, map_zero, map_zero]
   · intro h
     exact absurd (Finset.mem_univ a) h
@@ -102,7 +102,7 @@ theorem phiI_gen {c : Bool} {ψ : Vec 4 →ₗ[ZMod 2] Additive V}
         Additive V →ₗ[ZMod 2] Additive V).comp (phiI ι ψ) := by
     apply linearMap_ext_basis (d := 28)
     intro j
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
     set k : Fin 7 := ⟨j.val / 4, by omega⟩ with hk
     set m : Fin 4 := ⟨j.val % 4, by omega⟩ with hm
     rw [lin_single, indCols_getD, phiI_single]

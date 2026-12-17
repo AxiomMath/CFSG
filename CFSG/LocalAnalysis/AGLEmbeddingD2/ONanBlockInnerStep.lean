@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.AltDichotomy
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.BlockInnerAt
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockFactsThreeFive
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.LocalAnalysis.AGLEmbedding.ResidualFiveOddCore
 
 public section
 
@@ -14,26 +17,6 @@ section Group
 
 variable {Y : Type*} [Group Y]
 
-theorem le_normalizer_centralizer (Lb : Subgroup Y) :
-    Lb ≤ Subgroup.normalizer (Subgroup.centralizer (Lb : Set Y) : Set Y) :=
-  Subgroup.le_normalizer.trans
-    ((Subgroup.normal_subgroupOf_iff_le_normalizer (Subgroup.centralizer_le_normalizer _)).mp
-      (Subgroup.normal_subgroupOf_centralizer_normalizer _))
-
-theorem conj_conj_apply_of_mem_centralizer {Lb : Subgroup Y} {c s : Y}
-    (hc : c ∈ Subgroup.centralizer (Lb : Set Y)) (hs : s ∈ Subgroup.normalizer (Lb : Set Y))
-    {w : Y} (hw : w ∈ Lb) : (c * s * c⁻¹) * w * (c * s * c⁻¹)⁻¹ = s * w * s⁻¹ := by
-  have hcw : c⁻¹ * w * c = w := by
-    have := Subgroup.mem_centralizer_iff.mp hc w hw
-    rw [mul_assoc, this, inv_mul_cancel_left]
-  have hsw : s * w * s⁻¹ ∈ Lb := (Subgroup.mem_normalizer_iff.mp hs w).mp hw
-  have hc2 : c * (s * w * s⁻¹) * c⁻¹ = s * w * s⁻¹ := by
-    have := Subgroup.mem_centralizer_iff.mp hc _ hsw
-    rw [← this, mul_inv_cancel_right]
-  calc (c * s * c⁻¹) * w * (c * s * c⁻¹)⁻¹ = c * (s * (c⁻¹ * w * c) * s⁻¹) * c⁻¹ := by group
-    _ = c * (s * w * s⁻¹) * c⁻¹ := by rw [hcw]
-    _ = s * w * s⁻¹ := hc2
-
 theorem exists_mem_of_inner {Lb Sb Pb : Subgroup Y}
     (hSL : Sb ≤ Subgroup.normalizer (Lb : Set Y))
     (hB : ∀ l ∈ Lb, (∀ s ∈ Sb, ∃ s' ∈ Sb, ∀ w ∈ Lb,
@@ -42,7 +25,7 @@ theorem exists_mem_of_inner {Lb Sb Pb : Subgroup Y}
     (hxLC : x ∈ Lb ⊔ Subgroup.centralizer (Lb : Set Y)) :
     ∃ l ∈ Pb, x * l⁻¹ ∈ Subgroup.centralizer (Lb : Set Y) := by
   set Cb := Subgroup.centralizer (Lb : Set Y) with hCb
-  have hLC := le_normalizer_centralizer Lb
+  have hLC := le_normalizer_centralizer_self Lb
   rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right Lb Cb hLC] at hxLC
   obtain ⟨l, hl, c, hc, rfl⟩ := hxLC
   refine ⟨l, hB l hl fun s hs => ⟨l * c * s * (l * c)⁻¹, ?_, fun w hw => ?_⟩, ?_⟩
@@ -54,15 +37,6 @@ theorem exists_mem_of_inner {Lb Sb Pb : Subgroup Y}
       _ = (l * c * s * (l * c)⁻¹) * w * (l * c * s * (l * c)⁻¹)⁻¹ := by group
   · have : l * c * l⁻¹ ∈ Cb := (Subgroup.mem_normalizer_iff.mp (hLC hl) c).mp hc
     simpa [mul_assoc] using this
-
-theorem card_dvd_card_range_of_ker_le {W S Λ : Type*} [Group W] [Group S] [Group Λ]
-    (ρ : W →* Λ) (ψ : W →* S) (hψ : Function.Surjective ψ) (hker : ρ.ker ≤ ψ.ker) :
-    Nat.card S ∣ Nat.card ρ.range := by
-  have h1 := Subgroup.index_ker ψ
-  have h2 := Subgroup.index_ker ρ
-  rw [MonoidHom.range_eq_top_of_surjective ψ hψ, Subgroup.card_top] at h1
-  rw [← h1, ← h2]
-  exact Subgroup.index_dvd_of_le hker
 
 theorem card_dvd_of_inner_quotient {Lb J : Subgroup Y}
     (hJ : J ≤ Subgroup.normalizer (Lb : Set Y)) {W : Type*} [Group W] (β : W →* Y)
@@ -117,12 +91,6 @@ theorem mem_normalizer_barM_of_mem {M X : Subgroup G} {g : G} (hgM : g ∈ M)
   Subgroup.le_normalizer_map _
     (Subgroup.mem_map_of_mem _ (Subgroup.le_normalizer_comap M.subtype hgX))
 
-theorem mem_normalizer_barM_of_mem_barM_normalizer {M S : Subgroup G}
-    {x : ↥M ⧸ CFSG.pCore 2 ↥M} (hx : x ∈ barM M (Subgroup.normalizer (S : Set G))) :
-    x ∈ Subgroup.normalizer (barM M S : Set (↥M ⧸ CFSG.pCore 2 ↥M)) := by
-  obtain ⟨m, hm, rfl⟩ := hx
-  exact mem_normalizer_barM_of_mem m.2 (Subgroup.mem_subgroupOf.mp hm)
-
 theorem card_dvd_card_blockPL {M S L U : Subgroup G}
     (hSL : barM M S ≤ Subgroup.normalizer (barM M L : Set (↥M ⧸ CFSG.pCore 2 ↥M)))
     (hB : BlockInnerNormalizerAt M S L) (hUM : U ≤ M)
@@ -138,7 +106,7 @@ theorem card_dvd_card_blockPL {M S L U : Subgroup G}
   refine card_dvd_of_inner_quotient (hPL.trans Subgroup.le_normalizer) (barElt M hUM)
     (fun u => (sup_le Subgroup.le_normalizer (Subgroup.centralizer_le_normalizer _))
       (hUL (barElt_mem_barM hUM u))) (fun u => ?_) φ hφ hker
-  exact exists_mem_of_inner hSL hB (mem_normalizer_barM_of_mem_barM_normalizer (hUK u))
+  exact exists_mem_of_inner hSL hB (AGLEmbedding.mem_normalizer_barM_of_mem_barM_normalizer (hUK u))
     (hUL (barElt_mem_barM hUM u))
 
 end Block

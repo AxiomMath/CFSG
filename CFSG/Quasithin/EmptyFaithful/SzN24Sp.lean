@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.SzN24Gen
 public import CFSG.Quasithin.EmptyFaithful.SzN2Sp
 public import CFSG.RankThree.PartTwo.KFacts.AutPSpOrderThree
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherEvenSymplecticNormalForm
+import CFSG.Shared.LocalAnalysis.ComponentInitial.SymplecticFlagOrder
 
 public section
 
@@ -68,7 +69,7 @@ theorem sp4_field_eq_one {Ŝ : Subgroup (StatedSp 2 F)} (hŜ : IsSylowTwoOf Ŝ �
     (h2 : ∀ b ∈ Subgroup.normalizer (Ŝ : Set (StatedSp 2 F)), α b * b⁻¹ ∈ Ŝ)
     (σ : F ≃+* F) (hσ3 : ∀ a, σ (σ (σ a)) = a) (htr : ∀ g : StatedSp 2 F, trSp (α g) = σ (trSp g)) :
     σ = 1 := by
-  have hU : IsSylowTwoOf (SymplecticFlag.unipotent 2 F) ⊤ := SzN2.isSylowTwoOf_unipotent
+  have hU : IsSylowTwoOf (SymplecticFlag.unipotent 2 F) ⊤ := LocalAnalysis.RankThreeUC.S15.unipotent_isSylowTwoOf_top
   obtain ⟨x, -, hx⟩ := B6.isSylowTwoOf_exists_conj hU hŜ
   have hmem : ∀ s, s ∈ Ŝ ↔ x⁻¹ * s * x ∈ SymplecticFlag.unipotent 2 F := by
     intro s

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec4Pairs
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -43,11 +45,6 @@ theorem Q0_comm_stdInv : ∀ q ∈ Q0 n k h i l, q * stdInv n k h = stdInv n k h
   rw [degQ0_otherHom_apply]
   exact pairHom_comm_stdInv _
 
-theorem degQ0_commute_swap {α : Type*} [DecidableEq α] {f : Perm α} {x y : α} (hx : f x = x)
-    (hy : f y = y) : Commute f (swap x y) := by
-  show f * swap x y = swap x y * f
-  rw [mul_swap_eq_swap_mul, hx, hy]
-
 theorem degQ0_fix_pair_aux (c : Perm (OtherPairs k i l)) {p : Fin k} (hp : ¬(p ≠ i ∧ p ≠ l))
     (q : Fin 2) : otherHom n k h i l c (pairEmb n k h (p, q)) = pairEmb n k h (p, q) := by
   rw [degQ0_otherHom_apply, pairHom_apply_pair, Equiv.Perm.ofSubtype_apply_of_not_mem c hp]
@@ -58,8 +55,8 @@ theorem Q0_comm_dblPair : ∀ q ∈ Q0 n k h i l,
   obtain ⟨a, -, rfl⟩ := degQ0_mem_iff.mp hq
   have hi : ¬(i ≠ i ∧ i ≠ l) := fun hh => hh.1 rfl
   have hl : ¬(l ≠ i ∧ l ≠ l) := fun hh => hh.2 rfl
-  exact (degQ0_commute_swap (degQ0_fix_pair_aux a hi 0) (degQ0_fix_pair_aux a hi 1)).mul_right
-    (degQ0_commute_swap (degQ0_fix_pair_aux a hl 0) (degQ0_fix_pair_aux a hl 1))
+  exact (GroupTheory.AltCore.commute_swap_of_fix (degQ0_fix_pair_aux a hi 0) (degQ0_fix_pair_aux a hi 1)).mul_right
+    (GroupTheory.AltCore.commute_swap_of_fix (degQ0_fix_pair_aux a hl 0) (degQ0_fix_pair_aux a hl 1))
 
 theorem Q0_eq_closure : Q0 n k h i l = Subgroup.closure
     (otherHom n k h i l '' {c : Perm (OtherPairs k i l) | c.IsThreeCycle}) := by

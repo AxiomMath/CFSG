@@ -6,6 +6,7 @@ public import CFSG.RankThree.GF2n.Parrott.Lemma15
 public import CFSG.RankThree.GF2n.Parrott.Lemma16
 public import CFSG.RankThree.GF2n.Parrott.Lemma16FusionSubgroup
 public import CFSG.RankThree.GF2n.Parrott.EqualityBranchLift
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -159,7 +160,7 @@ private theorem no_conj_z_eq_of_mem_vJ_of_fusion (h : Tim79a.ParrottHyp z)
       · exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, h1, pow_one])
     have hle := CFSG.GroupTheory.le_isSylowOf_of_isPGroup_of_le_normalizer hXS
       (Subgroup.zpowers_le_of_mem hyM)
-      (fun m hm => CFSG.GroupTheory.mem_normalizer_zpowers_iff.mpr (by
+      (fun m hm => Quasithin.H13.KGG2.mem_normalizer_zpowers_iff.mpr (by
         rw [hyc m hm, mul_inv_cancel_right]
         exact Subgroup.mem_zpowers y)) hpg
     exact hle (Subgroup.mem_zpowers y)

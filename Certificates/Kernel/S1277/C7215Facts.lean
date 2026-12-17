@@ -33,15 +33,6 @@ theorem p1_eq : gm6.filter (presv p1c) = p1P.map B6.ofP := filter_eq _ _ okP
 
 theorem l2_eq : gm6.filter (presv l2c) = l2P.map B6.ofP := filter_eq _ _ okQ
 
-theorem of_gm6 {f : List B6 → Bool} (h : f (gm6P.map B6.ofP) = true) : f gm6 = true := by
-  rw [CFSG.KP.S1277Gm.gm6_eq]
-  exact h
-
-theorem of_nm6 {f : List B6 → Bool} (h : f ((gm6P ++ gm6P.map sigP).map B6.ofP) = true) :
-    f nm6 = true := by
-  rw [CFSG.KP.S1277ML.nm6_eqP]
-  exact h
-
 theorem of_p1 {f : List B6 → Bool} (h : f (p1P.map B6.ofP) = true) :
     f (gm6.filter (presv p1c)) = true := by
   rw [p1_eq]
@@ -68,7 +59,7 @@ theorem c11 : ∀ r ∈ dreps, presv p1c r.toB6 = false → presv l2c r.toB6 = f
   · exact snd11 CFSG.KP.S1277Gm.gmList_eq ok11b r h
   · exact snd11 CFSG.KP.S1277Gm.gmList_eq ok11c r h
 
-open Certificates in
+open _root_.CFSG.Certificates in
 open CFSG.Quasithin.H13.S127.Mod in
 theorem cert :
     (∀ B ∈ gm6, (∀ D ∈ gm6, B.comp D = D.comp B) → B ∈ zs6) ∧
@@ -114,7 +105,7 @@ theorem cert :
       ∀ g ∈ gm6, g.pow 5 = B6.id → g ≠ B6.id → g.app c ≠ c) ∧
     (∀ c ∈ oVecL, ∃ g ∈ gm6, g.pow 5 = B6.id ∧ g ≠ B6.id ∧ g.app c = c) ∧
     (∀ B ∈ nm6, (∀ p ∈ oPts, pn (B.app p) = p) → B ∈ zs6) :=
-  ⟨snd1 gm6 (of_gm6 (f := ck1) ok1),
+  ⟨snd1 gm6 (C7214.of_gm6 (f := ck1) ok1),
     sndN gm6 gm6_valid p1c r1 (of_p1 (f := fun F => ckN F r1) ok2),
     sndT gm6 gm6_valid p1c r1 (of_p1 (f := fun F => ckT F r1) ok3),
     sndN gm6 gm6_valid l2c r2 (of_l2 (f := fun F => ckN F r2) ok4),
@@ -128,17 +119,17 @@ theorem cert :
     snd12 CFSG.KP.S1277Gm.gmList_eq ok12,
     sndY gm6 gm6_valid p1c l1 (of_p1 (f := fun F => ckY F l1) ok13),
     sndU gm6 gm6_valid p1c l1 l1_valid (of_p1 (f := fun F => ckU F l1) ok14),
-    sndO fixP1K fixP1 fixP1K_eq gm6 gm6_valid l1 (of_gm6 (f := fun G => ckO fixP1K G l1) ok15),
+    sndO fixP1K fixP1 fixP1K_eq gm6 gm6_valid l1 (C7214.of_gm6 (f := fun G => ckO fixP1K G l1) ok15),
     sndY gm6 gm6_valid l2c l2 (of_l2 (f := fun F => ckY F l2) ok16),
     sndU gm6 gm6_valid l2c l2 l2_valid (of_l2 (f := fun F => ckU F l2) ok17),
-    sndO onQuotK onQuot onQuotK_eq gm6 gm6_valid l2 (of_gm6 (f := fun G => ckO onQuotK G l2) ok18),
+    sndO onQuotK onQuot onQuotK_eq gm6 gm6_valid l2 (C7214.of_gm6 (f := fun G => ckO onQuotK G l2) ok18),
     sndZo gm6 gm6_valid p1c l1 (of_p1 (f := fun F => ckZo F l1) ok19),
     sndZs gm6 p1c l1 (of_p1 (f := fun F => ckZs F l1) ok20),
     sndZo gm6 gm6_valid l2c l2 (of_l2 (f := fun F => ckZo F l2) ok21),
     sndZs gm6 l2c l2 (of_l2 (f := fun F => ckZs F l2) ok22),
-    snd23 gm6 gm6_valid (of_gm6 (f := ck23) ok23),
-    snd24 gm6 gm6_valid (of_gm6 (f := ck24) ok24),
-    snd25 nm6 (of_nm6 (f := ck25) ok25)⟩
+    snd23 gm6 gm6_valid (C7214.of_gm6 (f := ck23) ok23),
+    snd24 gm6 gm6_valid (C7214.of_gm6 (f := ck24) ok24),
+    snd25 nm6 (C7214.of_nm6 (f := ck25) ok25)⟩
 
 end CFSG.KP.C7215
 

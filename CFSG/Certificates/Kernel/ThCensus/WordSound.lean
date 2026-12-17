@@ -100,18 +100,18 @@ theorem lt3_of_rec : ∀ l : List ℕ, List.rec (motive := fun _ => Bool) true
     (fun e _ ih => andB (Nat.blt e 3) ih) l = true → ∀ e ∈ l, e < 3
   | [], _, e, he => absurd he List.not_mem_nil
   | x :: l, h, e, he => by
-    obtain ⟨h1, h2⟩ := Dce.andB_iff.1 h
+    obtain ⟨h1, h2⟩ := Spec.stAndB.1 h
     rcases List.mem_cons.1 he with rfl | he
     · exact Nat.blt_eq.mp h1
     · exact lt3_of_rec l h2 e he
 
 theorem nfOK_lt {l : List ℕ} (h : nfOK l = true) : ∀ e ∈ l, e < 3 :=
-  lt3_of_rec l (Dce.andB_iff.1 h).2
+  lt3_of_rec l (Spec.stAndB.1 h).2
 
 theorem nfsOK_spec : ∀ L : List (List ℕ), nfsOK L = true → ∀ l ∈ L, nfOK l = true
   | [], _, l, hl => absurd hl List.not_mem_nil
   | x :: L, h, l, hl => by
-    obtain ⟨h1, h2⟩ := Dce.andB_iff.1 h
+    obtain ⟨h1, h2⟩ := Spec.stAndB.1 h
     rcases List.mem_cons.1 hl with rfl | hl
     · exact h1
     · exact nfsOK_spec L h2 l hl
@@ -186,7 +186,7 @@ theorem wordR_spec (hk : constsOK c rm tm0 tm1 tm2 tm3 tm4 tm5 tm6 tm7 up dg ONE
       ∃ W : G, pkMat (wordR RB c rm r0 r1 r2 r3 n w S) = φ W
   | 0, _, _, _, v, hv => ⟨v, hv⟩
   | n + 1, w, S, hw, v, hv => by
-    obtain ⟨h1, h2⟩ := Dce.andB_iff.1 hw
+    obtain ⟨h1, h2⟩ := Spec.stAndB.1 hw
     have hx3 : Nat.land w 3 < 4 := by
       have : Nat.land w 3 ≤ 3 := Nat.and_le_right
       omega
@@ -195,7 +195,7 @@ theorem wordR_spec (hk : constsOK c rm tm0 tm1 tm2 tm3 tm4 tm5 tm6 tm7 up dg ONE
         wordR RB c rm r0 r1 r2 r3 n (Nat.shiftRight w 2)
           (mulB c rm S (RB (letR r0 r1 r2 r3 (Nat.land w 3)))) := by
       change CFSG.KC.Loop.strictN _ _ = _
-      rw [strictN_eq]
+      rw [CFSG.KC.F2W.strictN_eq]
       rfl
     rw [e]
     exact wordR_spec hk hlet n _ _ h2 (v * u) (by rw [pkMat_mulB hk, hv, map_mul, hu])
@@ -218,7 +218,7 @@ theorem conj_of_conjEq (hk : constsOK c rm tm0 tm1 tm2 tm3 tm4 tm5 tm6 tm7 up dg
       (Nat.beq (mulB c rm Wm X) (mulB c rm Y Wm))) = true := by
     have e := h
     unfold conjEq at e
-    rw [strictN_eq] at e
+    rw [CFSG.KC.F2W.strictN_eq] at e
     exact e
   have hb : Nat.beq (mulB c rm Wm X) (mulB c rm Y Wm) = true := by
     cases hc : Nat.beq (mulB c rm Wm X) (mulB c rm Y Wm)

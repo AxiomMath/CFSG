@@ -104,3 +104,26 @@ theorem pairRel_of_fixAll
   exact h
 
 end CFSG.YGroups.Y443
+
+end
+
+namespace CertificateChecks.KernelKDenseP.Q7
+open CFSG.Monster.AxisCount
+open CFSG.YGroups.Y443
+set_option maxRecDepth 100000
+
+public theorem evalWord_powL_zero (w : List Native.Gen) (v : Native.DVec) :
+    Native.evalWord (powL 0 w) v = v := rfl
+
+end CertificateChecks.KernelKDenseP.Q7
+
+namespace CertificateChecks.KernelKDenseP.Q7
+open CFSG.Monster.AxisCount
+open CFSG.YGroups.Y443
+set_option maxRecDepth 100000
+
+public theorem evalWord_powL_succ (k : ℕ) (w : List Native.Gen) (v : Native.DVec) :
+    Native.evalWord (powL (k + 1) w) v = Native.evalWord (powL k w) (Native.evalWord w v) := by
+  simp only [powL, List.replicate_succ, List.flatten_cons, evalWord_append']
+
+end CertificateChecks.KernelKDenseP.Q7

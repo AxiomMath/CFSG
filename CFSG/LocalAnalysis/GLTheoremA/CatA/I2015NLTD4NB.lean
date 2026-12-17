@@ -16,17 +16,6 @@ open scoped commutatorElement
 section Cert
 
 
-theorem td4n_graphFixedRootTorus_comm {K : Type} [Field K] (σ : K →+* K)
-    {x y : ModGL TwistTag.D4.tag K} (hx : x ∈ graphFixedRootTorus TwistTag.D4 K σ)
-    (hy : y ∈ graphFixedRootTorus TwistTag.D4 K σ) : x * y = y * x := by
-  obtain ⟨⟨hxT, -, -⟩, -⟩ := hx
-  obtain ⟨⟨hyT, -, -⟩, -⟩ := hy
-  obtain ⟨l, rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hxT
-  obtain ⟨l', rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hyT
-  change rootDiagUnitHom TwistTag.D4.tag K l * rootDiagUnitHom TwistTag.D4.tag K l' =
-    rootDiagUnitHom TwistTag.D4.tag K l' * rootDiagUnitHom TwistTag.D4.tag K l
-  rw [← map_mul, ← map_mul, mul_comm]
-
 theorem td4n_commutator_torus_sup_le {K : Type} [Field K] (σ : K →+* K)
     (a : Fin TwistTag.D4.foldedTag.rank) :
     ⁅graphFixedRootTorus TwistTag.D4 K σ ⊔ (orbitRankOneHom TwistTag.D4 K σ a).range,

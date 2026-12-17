@@ -11,6 +11,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderGlauberman.DihedralStructure
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderGlauberman.Section2.Lemma22
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section1
 import Mathlib.Tactic
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderGlauberman.Defs
 
 namespace CFSG
 end CFSG
@@ -63,55 +64,6 @@ section DihedralInfra
 variable {G : Type u} [Group G] [Finite G]
 variable (c : BenderGlauberman.Hyp11 G)
 
-/-- `U ≤ H` (`U = O(H)`). -/
-private lemma U_le_H_local (c : BenderGlauberman.Hyp11 G) : c.U ≤ c.H := by
-  intro x hx
-  have huU : x ∈ (pPrimeCore 2 c.H).map c.H.subtype := by
-    simpa [BenderGlauberman.Hyp11.U, oddCoreOf] using hx
-  exact _root_.IsConcreteLE.le_iff.1 (Subgroup.map_subtype_le (H := c.H) (pPrimeCore 2 c.H)) huU
-
-/-- `U ∩ S = 1`: the odd core of `H` meets the Sylow 2-subgroup trivially. -/
-private lemma U_inter_S_eq_bot_local (c : BenderGlauberman.Hyp11 G) {x : G}
-    (hxU : x ∈ c.U) (hxS : x ∈ (c.S : Subgroup G)) : x = 1 := by
-  classical
-  have hcop : Nat.Coprime 2 (Nat.card ↥c.U) := by
-    have h1 : Nat.card ↥c.U = Nat.card (pPrimeCore 2 c.H) := by
-      dsimp [BenderGlauberman.Hyp11.U]
-      rw [oddCoreOf]
-      exact Subgroup.card_map_of_injective (f := c.H.subtype)
-        (K := pPrimeCore 2 c.H) (Subgroup.subtype_injective c.H)
-    rw [h1]
-    exact pPrimeCore_coprime_card (p := 2) (G := c.H)
-  by_contra hx1
-  have hordU : orderOf x ∣ Nat.card ↥c.U := by
-    change orderOf (c.U.subtype (⟨x, hxU⟩ : ↥c.U)) ∣ Nat.card ↥c.U
-    rw [orderOf_injective c.U.subtype (Subgroup.subtype_injective c.U) (⟨x, hxU⟩ : ↥c.U)]
-    have hxU' : orderOf (⟨x, hxU⟩ : ↥c.U) ∣ Fintype.card ↥c.U :=
-      orderOf_dvd_card (G := ↥c.U) (x := ⟨x, hxU⟩)
-    rwa [← Nat.card_eq_fintype_card] at hxU'
-  have hordS : orderOf x ∣ Nat.card (c.S : Subgroup G) := by
-    change orderOf ((c.S : Subgroup G).subtype (⟨x, hxS⟩ : ↥(c.S : Subgroup G))) ∣
-      Nat.card (c.S : Subgroup G)
-    rw [orderOf_injective (c.S : Subgroup G).subtype
-      (Subgroup.subtype_injective (c.S : Subgroup G)) (⟨x, hxS⟩ : ↥(c.S : Subgroup G))]
-    have hxS' : orderOf (⟨x, hxS⟩ : ↥(c.S : Subgroup G)) ∣
-        Fintype.card ↥(c.S : Subgroup G) :=
-      orderOf_dvd_card (G := ↥(c.S : Subgroup G)) (x := ⟨x, hxS⟩)
-    rwa [← Nat.card_eq_fintype_card] at hxS'
-  have hpow : orderOf x ∣ 2 * 2 ^ c.m := by
-    rw [← BenderGlauberman.S_nat_card c]
-    exact hordS
-  have hpow' : orderOf x ∣ 2 ^ (c.m + 1) := by
-    rw [pow_succ]
-    simpa [mul_comm, mul_left_comm, mul_assoc] using hpow
-  have hcop' : Nat.Coprime (2 ^ (c.m + 1)) (Nat.card ↥c.U) := hcop.pow_left _
-  have h1' : orderOf x = 1 := by
-    have hdvd : orderOf x ∣ 1 := by
-      rw [← hcop'.gcd_eq_one]
-      exact Nat.dvd_gcd hpow' hordU
-    exact Nat.dvd_one.mp hdvd
-  exact hx1 (orderOf_eq_one_iff.mp h1')
-
 /-- Every element of `S` normalizes `U = O(H)` (from `U ⊴ H` and `S ≤ H`). -/
 private lemma S_le_normalizer_U_local (c : BenderGlauberman.Hyp11 G) :
     (c.S : Subgroup G) ≤ Subgroup.normalizer (c.U : Set G) := by
@@ -127,175 +79,27 @@ private lemma S_le_normalizer_U_local (c : BenderGlauberman.Hyp11 G) :
     have h2 : s⁻¹ * (s * u * s⁻¹) * (s⁻¹)⁻¹ = u := by group
     rwa [h2] at h1
 
-/-- `H = U·S` (set product, from `H_eq_US` and `S ≤ N_G(U)`). -/
-private lemma H_eq_U_mul_S_local (c : BenderGlauberman.Hyp11 G) :
-    (↑c.H : Set G) = (c.U : Set G) * (↑(c.S : Subgroup G) : Set G) := by
-  rw [← c.H_eq_US]
-  exact Subgroup.coe_mul_of_right_le_normalizer_left c.U (c.S : Subgroup G)
-    (S_le_normalizer_U_local c)
-
-/-- Uniqueness of the `U·K`-decomposition (`U ∩ K = 1`). -/
-private lemma U_mul_K_decomp_unique_local (c : BenderGlauberman.Hyp11 G) (K : Subgroup G)
-    (hK : ∀ {x : G}, x ∈ c.U → x ∈ K → x = 1)
-    {u₁ u₂ : ↥c.U} {s₁ s₂ : ↥K}
-    (h : (u₁ : G) * (s₁ : G) = (u₂ : G) * (s₂ : G)) :
-    u₁ = u₂ ∧ s₁ = s₂ := by
-  have h1 : (u₂ : G)⁻¹ * (u₁ : G) * (s₁ : G) * (s₂ : G)⁻¹ = 1 := by
-    calc
-      (u₂ : G)⁻¹ * (u₁ : G) * (s₁ : G) * (s₂ : G)⁻¹ =
-          (u₂ : G)⁻¹ * ((u₁ : G) * (s₁ : G)) * (s₂ : G)⁻¹ := by group
-      _ = (u₂ : G)⁻¹ * ((u₂ : G) * (s₂ : G)) * (s₂ : G)⁻¹ := by rw [h]
-      _ = 1 := by group
-  have hU : (u₂ : G)⁻¹ * (u₁ : G) ∈ c.U := c.U.mul_mem (c.U.inv_mem u₂.2) u₁.2
-  have hS : (s₂ : G) * (s₁ : G)⁻¹ ∈ K := K.mul_mem s₂.2 (K.inv_mem s₁.2)
-  have hEq2 : (u₂ : G)⁻¹ * (u₁ : G) = (s₂ : G) * (s₁ : G)⁻¹ := by
-    calc
-      (u₂ : G)⁻¹ * (u₁ : G) =
-          (u₂ : G)⁻¹ * (u₁ : G) * (s₁ : G) * (s₂ : G)⁻¹ * (s₂ : G) * (s₁ : G)⁻¹ := by group
-      _ = 1 * (s₂ : G) * (s₁ : G)⁻¹ := by rw [h1]
-      _ = (s₂ : G) * (s₁ : G)⁻¹ := by simp
-  have hU2 : (u₂ : G)⁻¹ * (u₁ : G) ∈ K := by
-    rw [hEq2]
-    exact hS
-  have h1' : (u₂ : G)⁻¹ * (u₁ : G) = 1 := hK hU hU2
-  have hu12 : (u₁ : G) = (u₂ : G) := by
-    calc
-      (u₁ : G) = (u₂ : G) * ((u₂ : G)⁻¹ * (u₁ : G)) := by group
-      _ = (u₂ : G) := by rw [h1']; simp
-  constructor
-  · apply Subtype.ext
-    exact hu12
-  · apply Subtype.ext
-    calc
-      (s₁ : G) = (u₁ : G)⁻¹ * ((u₁ : G) * (s₁ : G)) := by group
-      _ = (u₂ : G)⁻¹ * ((u₂ : G) * (s₂ : G)) := by rw [h, hu12]
-      _ = (s₂ : G) := by group
-
 /-- The bijection `U × S ≃ H` (`H = U·S`, `U ∩ S = 1`). -/
 private noncomputable def H_equiv_U_mul_S_local (c : BenderGlauberman.Hyp11 G) :
     ↥c.U × ↥(c.S : Subgroup G) ≃ ↥c.H := by
   classical
   refine Equiv.ofBijective (fun p : ↥c.U × ↥(c.S : Subgroup G) =>
-    ⟨(p.1 : G) * (p.2 : G), c.H.mul_mem (U_le_H_local c p.1.2) (BenderGlauberman.S_le_H c p.2.2)⟩) ⟨?_, ?_⟩
+    ⟨(p.1 : G) * (p.2 : G), c.H.mul_mem (BenderGlauberman.U_le_H c p.1.2) (BenderGlauberman.S_le_H c p.2.2)⟩) ⟨?_, ?_⟩
   · intro p₁ p₂ h
-    rcases U_mul_K_decomp_unique_local c (c.S : Subgroup G)
-      (fun hxU hxK => U_inter_S_eq_bot_local c hxU hxK)
+    rcases BenderGlauberman.U_mul_K_decomp_unique c (c.S : Subgroup G)
+      (fun hxU hxK => BenderGlauberman.U_inter_S_eq_bot c hxU hxK)
       (by exact congrArg (fun z : ↥c.H => (z : G)) h) with ⟨hu, hs⟩
     ext
     · exact congrArg (fun z : ↥c.U => (z : G)) hu
     · exact congrArg (fun z : ↥(c.S : Subgroup G) => (z : G)) hs
   · intro x
     have hx : (x : G) ∈ (c.U : Set G) * (↑(c.S : Subgroup G) : Set G) := by
-      rw [← H_eq_U_mul_S_local c]
+      rw [← BenderGlauberman.H_eq_U_mul_S c]
       exact x.2
     rcases hx with ⟨u, hu, s, hs, hxeq⟩
     refine ⟨(⟨u, hu⟩, ⟨s, hs⟩), ?_⟩
     apply Subtype.ext
     exact hxeq
-
-/-- `|H| = |U|·|S|`. -/
-private lemma H_card_eq_local (c : BenderGlauberman.Hyp11 G) :
-    Nat.card (↥c.H) = Nat.card ↥c.U * Nat.card (c.S : Subgroup G) := by
-  simpa [Nat.card_prod] using (Nat.card_congr (H_equiv_U_mul_S_local c).symm)
-
-/-- Membership in the centralizer inside a subgroup. -/
-private lemma mem_centralizerIn_iff_local {G : Type u} [Group G] {X : Subgroup G} {s x : G} :
-    x ∈ centralizerIn X s ↔ x ∈ X ∧ x * s = s * x := by
-  unfold centralizerIn
-  rw [Subgroup.mem_inf, Subgroup.mem_centralizer_iff]
-  simp [eq_comm]
-
-/-- `C_H(t) = C_U(t)·C_S(t)` for `t ∈ S` (from `H = U·S` and `U ∩ S = 1`). -/
-private lemma centralizer_H_eq_U_mul_S_local (c : BenderGlauberman.Hyp11 G) {ti : G}
-    (htiS : ti ∈ (c.S : Subgroup G)) :
-    (centralizerIn c.H ti : Set G) =
-      (centralizerIn c.U ti : Set G) * (centralizerIn (c.S : Subgroup G) ti : Set G) := by
-  ext x
-  constructor
-  · intro hx
-    have hxH : x ∈ c.H := ((mem_centralizerIn_iff_local (X := c.H) (s := ti)).1 hx).1
-    have hxU : (x : G) ∈ (c.U : Set G) * (↑(c.S : Subgroup G) : Set G) := by
-      rw [← H_eq_U_mul_S_local c]
-      exact hxH
-    rcases hxU with ⟨u, huU, s', hsS, hxs⟩
-    have hxcomm : (x : G) * ti = ti * (x : G) :=
-      ((mem_centralizerIn_iff_local (X := c.H) (s := ti)).1 hx).2
-    have h1 : (u : G) * (s' * ti) = ti * (u : G) * s' := by
-      calc
-        (u : G) * (s' * ti) = ((u : G) * s') * ti := by group
-        _ = (x : G) * ti := by rw [← hxs]
-        _ = ti * (x : G) := hxcomm
-        _ = ti * ((u : G) * s') := by rw [← hxs]
-        _ = ti * (u : G) * s' := by group
-    have h2 : (u : G) * (s' * ti * s'⁻¹) * (u : G)⁻¹ = ti := by
-      calc
-        (u : G) * (s' * ti * s'⁻¹) * (u : G)⁻¹ =
-            ((u : G) * (s' * ti) * s'⁻¹) * (u : G)⁻¹ := by group
-        _ = ((ti * (u : G) * s') * s'⁻¹) * (u : G)⁻¹ := by rw [h1]
-        _ = ti := by group
-    let a : G := s' * ti * s'⁻¹
-    have haS : a ∈ (c.S : Subgroup G) := by
-      dsimp [a]
-      simpa [mul_assoc] using
-        ((c.S : Subgroup G).mul_mem hsS
-          ((c.S : Subgroup G).mul_mem htiS ((c.S : Subgroup G).inv_mem hsS)))
-    have h3 : (u : G) * a * (u : G)⁻¹ * a⁻¹ ∈ c.U := by
-      have h1' : a * (u : G)⁻¹ * a⁻¹ ∈ c.U :=
-        BenderGlauberman.U_normal_in_H c (BenderGlauberman.S_le_H c haS) (c.U.inv_mem huU)
-      have hEq : (u : G) * a * (u : G)⁻¹ * a⁻¹ =
-          (u : G) * (a * (u : G)⁻¹ * a⁻¹) := by group
-      rw [hEq]
-      exact c.U.mul_mem huU h1'
-    have hts : ti * a⁻¹ ∈ (c.S : Subgroup G) :=
-      (c.S : Subgroup G).mul_mem htiS ((c.S : Subgroup G).inv_mem haS)
-    have htsU : ti * a⁻¹ ∈ c.U := by
-      rw [← h2]
-      exact h3
-    have hta : ti * a⁻¹ = 1 := U_inter_S_eq_bot_local c htsU hts
-    have haeq : a = ti := by
-      have ha1 : a⁻¹ = ti⁻¹ := by
-        calc
-          a⁻¹ = ti⁻¹ * (ti * a⁻¹) := by group
-          _ = ti⁻¹ := by rw [hta]; simp
-      calc
-        a = (a⁻¹)⁻¹ := by simp
-        _ = (ti⁻¹)⁻¹ := by rw [ha1]
-        _ = ti := by simp
-    have hs'comm : s' * ti = ti * s' := by
-      have ha' : s' * ti * s'⁻¹ = ti := haeq
-      calc
-        s' * ti = s' * ti * s'⁻¹ * s' := by group
-        _ = ti * s' := by rw [ha']
-    have hucomm : (u : G) * ti = ti * (u : G) := by
-      have h2' : (u : G) * ti * (u : G)⁻¹ = ti := by
-        change (u : G) * a * (u : G)⁻¹ = ti at h2
-        rwa [haeq] at h2
-      calc
-        (u : G) * ti = (u : G) * ti * (u : G)⁻¹ * (u : G) := by group
-        _ = ti * (u : G) := by rw [h2']
-    refine ⟨u, ?_, s', ?_, hxs⟩
-    · exact (mem_centralizerIn_iff_local (X := c.U) (s := ti)).mpr ⟨huU, hucomm⟩
-    · exact (mem_centralizerIn_iff_local (X := (c.S : Subgroup G)) (s := ti)).mpr
-        ⟨hsS, hs'comm⟩
-  · intro hx
-    rcases hx with ⟨u, huC, s', hsC, hxs⟩
-    have huU : (u : G) ∈ c.U := ((mem_centralizerIn_iff_local (X := c.U) (s := ti)).1 huC).1
-    have hsS : (s' : G) ∈ (c.S : Subgroup G) :=
-      ((mem_centralizerIn_iff_local (X := (c.S : Subgroup G)) (s := ti)).1 hsC).1
-    have hxH : (x : G) ∈ c.H := by
-      simpa [hxs] using c.H.mul_mem (U_le_H_local c huU) (BenderGlauberman.S_le_H c hsS)
-    have hxcomm : (x : G) * ti = ti * (x : G) := by
-      have hucomm := ((mem_centralizerIn_iff_local (X := c.U) (s := ti)).1 huC).2
-      have hscomm := ((mem_centralizerIn_iff_local (X := (c.S : Subgroup G)) (s := ti)).1 hsC).2
-      have hmain : (u : G) * s' * ti = ti * ((u : G) * s') := by
-        calc
-          (u : G) * s' * ti = (u : G) * (s' * ti) := by group
-          _ = (u : G) * (ti * s') := by rw [hscomm]
-          _ = (u : G) * ti * s' := by group
-          _ = ti * (u : G) * s' := by rw [hucomm]
-          _ = ti * ((u : G) * s') := by group
-      simpa [hxs] using hmain
-    exact (mem_centralizerIn_iff_local (X := c.H) (s := ti)).mpr ⟨hxH, hxcomm⟩
 
 /-- The bijection `C_U(t) × C_S(t) ≃ C_H(t)`. -/
 private noncomputable def centralizer_H_equiv_local (c : BenderGlauberman.Hyp11 G) {ti : G}
@@ -307,13 +111,13 @@ private noncomputable def centralizer_H_equiv_local (c : BenderGlauberman.Hyp11 
     (fun p : ↥(centralizerIn c.U ti) × ↥(centralizerIn (c.S : Subgroup G) ti) =>
       ⟨(p.1 : G) * (p.2 : G), ?_⟩) ⟨?_, ?_⟩
   · have huU : (p.1 : G) ∈ c.U :=
-      ((mem_centralizerIn_iff_local (X := c.U) (s := ti)).1 p.1.2).1
+      ((BenderGlauberman.mem_centralizerIn_iff' (X := c.U) (s := ti)).1 p.1.2).1
     have hsS : (p.2 : G) ∈ (c.S : Subgroup G) :=
-      ((mem_centralizerIn_iff_local (X := (c.S : Subgroup G)) (s := ti)).1 p.2.2).1
-    have hucomm := ((mem_centralizerIn_iff_local (X := c.U) (s := ti)).1 p.1.2).2
-    have hscomm := ((mem_centralizerIn_iff_local (X := (c.S : Subgroup G)) (s := ti)).1 p.2.2).2
-    refine (mem_centralizerIn_iff_local (X := c.H) (s := ti)).mpr ⟨?_, ?_⟩
-    · exact c.H.mul_mem (U_le_H_local c huU) (BenderGlauberman.S_le_H c hsS)
+      ((BenderGlauberman.mem_centralizerIn_iff' (X := (c.S : Subgroup G)) (s := ti)).1 p.2.2).1
+    have hucomm := ((BenderGlauberman.mem_centralizerIn_iff' (X := c.U) (s := ti)).1 p.1.2).2
+    have hscomm := ((BenderGlauberman.mem_centralizerIn_iff' (X := (c.S : Subgroup G)) (s := ti)).1 p.2.2).2
+    refine (BenderGlauberman.mem_centralizerIn_iff' (X := c.H) (s := ti)).mpr ⟨?_, ?_⟩
+    · exact c.H.mul_mem (BenderGlauberman.U_le_H c huU) (BenderGlauberman.S_le_H c hsS)
     · calc
         (p.1 : G) * (p.2 : G) * ti = (p.1 : G) * ((p.2 : G) * ti) := by group
         _ = (p.1 : G) * (ti * (p.2 : G)) := by rw [hscomm]
@@ -322,15 +126,15 @@ private noncomputable def centralizer_H_equiv_local (c : BenderGlauberman.Hyp11 
         _ = ti * ((p.1 : G) * (p.2 : G)) := by group
   · intro p₁ p₂ h
     have hu₁ : (p₁.1 : G) ∈ c.U :=
-      ((mem_centralizerIn_iff_local (X := c.U) (s := ti)).1 p₁.1.2).1
+      ((BenderGlauberman.mem_centralizerIn_iff' (X := c.U) (s := ti)).1 p₁.1.2).1
     have hu₂ : (p₂.1 : G) ∈ c.U :=
-      ((mem_centralizerIn_iff_local (X := c.U) (s := ti)).1 p₂.1.2).1
+      ((BenderGlauberman.mem_centralizerIn_iff' (X := c.U) (s := ti)).1 p₂.1.2).1
     have hs₁ : (p₁.2 : G) ∈ (c.S : Subgroup G) :=
-      ((mem_centralizerIn_iff_local (X := (c.S : Subgroup G)) (s := ti)).1 p₁.2.2).1
+      ((BenderGlauberman.mem_centralizerIn_iff' (X := (c.S : Subgroup G)) (s := ti)).1 p₁.2.2).1
     have hs₂ : (p₂.2 : G) ∈ (c.S : Subgroup G) :=
-      ((mem_centralizerIn_iff_local (X := (c.S : Subgroup G)) (s := ti)).1 p₂.2.2).1
-    rcases U_mul_K_decomp_unique_local c (c.S : Subgroup G)
-      (fun hxU hxK => U_inter_S_eq_bot_local c hxU hxK)
+      ((BenderGlauberman.mem_centralizerIn_iff' (X := (c.S : Subgroup G)) (s := ti)).1 p₂.2.2).1
+    rcases BenderGlauberman.U_mul_K_decomp_unique c (c.S : Subgroup G)
+      (fun hxU hxK => BenderGlauberman.U_inter_S_eq_bot c hxU hxK)
       (u₁ := ⟨(p₁.1 : G), hu₁⟩) (u₂ := ⟨(p₂.1 : G), hu₂⟩)
       (s₁ := ⟨(p₁.2 : G), hs₁⟩) (s₂ := ⟨(p₂.2 : G), hs₂⟩) (by
         simpa using congrArg (fun z : ↥(centralizerIn c.H ti) => (z : G)) h) with ⟨hu, hs⟩
@@ -340,288 +144,12 @@ private noncomputable def centralizer_H_equiv_local (c : BenderGlauberman.Hyp11 
   · intro x
     have hx : (x : G) ∈ (centralizerIn c.U ti : Set G) *
         (centralizerIn (c.S : Subgroup G) ti : Set G) := by
-      rw [← centralizer_H_eq_U_mul_S_local c htiS]
+      rw [← BenderGlauberman.centralizer_H_eq_U_mul_S c htiS]
       exact x.2
     rcases hx with ⟨u, huC, s, hsC, hxeq⟩
     refine ⟨(⟨u, huC⟩, ⟨s, hsC⟩), ?_⟩
     apply Subtype.ext
     exact hxeq
-
-/-- `|C_H(t)| = |C_U(t)|·|C_S(t)|`. -/
-private lemma centralizer_H_card_local (c : BenderGlauberman.Hyp11 G) {ti : G}
-    (htiS : ti ∈ (c.S : Subgroup G)) :
-    Nat.card (↥(centralizerIn c.H ti)) =
-      Nat.card (↥(centralizerIn c.U ti)) *
-        Nat.card (↥(centralizerIn (c.S : Subgroup G) ti)) := by
-  simpa [Nat.card_prod] using (Nat.card_congr (centralizer_H_equiv_local c htiS).symm)
-
-/-- Any element of `S \ S0` inverts every element of `S0` (dihedral structure). -/
-private lemma reflection_inverts_S0_local (c : BenderGlauberman.Hyp11 G) {r : G}
-    (hrS : r ∈ (c.S : Subgroup G)) (hrS0 : r ∉ (c.S0 : Subgroup G))
-    {x : G} (hx : x ∈ (c.S0 : Subgroup G)) :
-    r * x * r⁻¹ = x⁻¹ := by
-  classical
-  let K : Subgroup (↥(c.S : Subgroup G)) := (c.S0 : Subgroup G).subgroupOf (c.S : Subgroup G)
-  have hwK : (⟨r * c.s, c.S.mul_mem hrS c.s_mem_S⟩ : ↥(c.S : Subgroup G)) ∈ K := by
-    have hiff := Subgroup.mul_mem_iff_of_index_two (BenderGlauberman.S0_index c)
-      (G := ↥(c.S : Subgroup G)) (H := K) (a := ⟨r, hrS⟩) (b := ⟨c.s, c.s_mem_S⟩)
-    change (⟨r, hrS⟩ * ⟨c.s, c.s_mem_S⟩ : ↥(c.S : Subgroup G)) ∈ K
-    rw [hiff]
-    dsimp [K]
-    simp [Subgroup.mem_subgroupOf, hrS0, c.s_not_mem_S0]
-  have hw : r * c.s ∈ (c.S0 : Subgroup G) := Subgroup.mem_subgroupOf.mp hwK
-  let w : ↥(c.S0 : Subgroup G) := ⟨r * c.s, hw⟩
-  have hrs : r = (w : G) * c.s := by
-    calc
-      r = r * (c.s * c.s) := by
-        have hs2 : c.s * c.s = 1 := by simpa [pow_two] using c.s_involution.2
-        rw [hs2]
-        simp
-      _ = (r * c.s) * c.s := by group
-      _ = (w : G) * c.s := rfl
-  have hxs : (c.s * x * c.s⁻¹) = x⁻¹ := BenderGlauberman.s_inverts_S0 c hx
-  have hxw : (w : G) * x * (w : G)⁻¹ = x := by
-    let : IsCyclic ↥(c.S0 : Subgroup G) := c.S0_cyclic
-    let : CommGroup ↥(c.S0 : Subgroup G) := IsCyclic.commGroup
-    have hcomm : w * ⟨x, hx⟩ = ⟨x, hx⟩ * w := mul_comm w ⟨x, hx⟩
-    have hval : (w : G) * x = x * (w : G) :=
-      congrArg (fun z : ↥(c.S0 : Subgroup G) => (z : G)) hcomm
-    calc
-      (w : G) * x * (w : G)⁻¹ = (x * (w : G)) * (w : G)⁻¹ := by rw [hval]
-      _ = x := by group
-  calc
-    r * x * r⁻¹ = ((w : G) * c.s) * x * ((w : G) * c.s)⁻¹ := by rw [hrs]
-    _ = (w : G) * (c.s * x * c.s⁻¹) * (w : G)⁻¹ := by group
-    _ = (w : G) * x⁻¹ * (w : G)⁻¹ := by rw [hxs]
-    _ = x⁻¹ := by
-      let : IsCyclic ↥(c.S0 : Subgroup G) := c.S0_cyclic
-      let : CommGroup ↥(c.S0 : Subgroup G) := IsCyclic.commGroup
-      have hcomm : w * ⟨x⁻¹, (c.S0 : Subgroup G).inv_mem hx⟩ =
-          ⟨x⁻¹, (c.S0 : Subgroup G).inv_mem hx⟩ * w := mul_comm w _
-      have hval : (w : G) * x⁻¹ = x⁻¹ * (w : G) :=
-        congrArg (fun z : ↥(c.S0 : Subgroup G) => (z : G)) hcomm
-      rw [hval]
-      group
-
-/-- The centralizer of `ti ∈ S \ S0` in `S` has exactly four elements:
-`{1, t, ti, t·ti}`. -/
-private lemma C_S_card_eq_four_local (c : BenderGlauberman.Hyp11 G) {ti : G}
-    (htiS : ti ∈ (c.S : Subgroup G)) (htiS0 : ti ∉ (c.S0 : Subgroup G))
-    (hti_ne : ti ≠ 1) (hti2 : ti * ti = 1) :
-    Nat.card (↥(centralizerIn (c.S : Subgroup G) ti)) = 4 := by
-  classical
-  let Kf : Finset (↥(c.S : Subgroup G)) :=
-    {1, ⟨c.t, c.S0_le_S c.t_mem_S0⟩, ⟨ti, htiS⟩,
-      ⟨c.t * ti, c.S.mul_mem (c.S0_le_S c.t_mem_S0) htiS⟩}
-  let K0 : Subgroup (↥(c.S : Subgroup G)) := (c.S0 : Subgroup G).subgroupOf (c.S : Subgroup G)
-  have hmem : ∀ y : ↥(c.S : Subgroup G),
-      (y : G) ∈ centralizerIn (c.S : Subgroup G) ti ↔
-        y = 1 ∨ y = ⟨c.t, c.S0_le_S c.t_mem_S0⟩ ∨ y = ⟨ti, htiS⟩ ∨
-          y = ⟨c.t * ti, c.S.mul_mem (c.S0_le_S c.t_mem_S0) htiS⟩ := by
-    intro y
-    constructor
-    · intro hy
-      have hxcomm : (y : G) * ti = ti * (y : G) :=
-        ((mem_centralizerIn_iff_local (X := (c.S : Subgroup G)) (s := ti)).1 hy).2
-      by_cases hyS0 : (y : G) ∈ (c.S0 : Subgroup G)
-      · have hyinv : (y : G) = (y : G)⁻¹ := by
-          have hti_eq_inv : ti = ti⁻¹ := eq_inv_iff_mul_eq_one.mpr hti2
-          have hri : ti * (y : G) * ti⁻¹ = (y : G)⁻¹ :=
-            reflection_inverts_S0_local c htiS htiS0 hyS0
-          calc
-            (y : G) = (y : G) * 1 := by simp
-            _ = (y : G) * (ti * ti) := by rw [← hti2]
-            _ = (y : G) * ti * ti := by group
-            _ = ti * (y : G) * ti := by rw [hxcomm]
-            _ = ti * (y : G) * ti⁻¹ := by rw [← hti_eq_inv]
-            _ = (y : G)⁻¹ := hri
-        have hy2 : (y : G) * (y : G) = 1 := by
-          calc
-            (y : G) * (y : G) = (y : G) * (y : G)⁻¹ := by rw [← hyinv]
-            _ = 1 := by simp
-        have hy2' : (⟨(y : G), hyS0⟩ : ↥(c.S0 : Subgroup G)) ^ 2 = 1 := by
-          apply Subtype.ext
-          simpa [Subgroup.coe_pow, pow_two] using hy2
-        rcases (BenderGlauberman.S0_sq_eq_one_iff c (x := ⟨(y : G), hyS0⟩)).1 hy2' with h1 | ht
-        · left
-          exact Subtype.ext_iff.2 (congrArg (fun z : ↥(c.S0 : Subgroup G) => (z : G)) h1)
-        · right
-          left
-          exact Subtype.ext_iff.2 (congrArg (fun z : ↥(c.S0 : Subgroup G) => (z : G)) ht)
-      · have hytiK0 : (⟨(y : G) * ti, c.S.mul_mem y.2 htiS⟩ : ↥(c.S : Subgroup G)) ∈ K0 := by
-          have hiff := Subgroup.mul_mem_iff_of_index_two (BenderGlauberman.S0_index c)
-            (G := ↥(c.S : Subgroup G)) (H := K0) (a := ⟨(y : G), y.2⟩) (b := ⟨ti, htiS⟩)
-          change (⟨(y : G), y.2⟩ * ⟨ti, htiS⟩ : ↥(c.S : Subgroup G)) ∈ K0
-          rw [hiff]
-          dsimp [K0]
-          simp [Subgroup.mem_subgroupOf, hyS0, htiS0]
-        have hyti : (y : G) * ti ∈ (c.S0 : Subgroup G) := Subgroup.mem_subgroupOf.mp hytiK0
-        let r : ↥(c.S0 : Subgroup G) := ⟨(y : G) * ti, hyti⟩
-        have hyr : (y : G) = (r : G) * ti := by
-          calc
-            (y : G) = (y : G) * 1 := by simp
-            _ = (y : G) * (ti * ti) := by rw [← hti2]
-            _ = (y : G) * ti * ti := by group
-            _ = (r : G) * ti := rfl
-        have hr2 : (r : G) * (r : G) = 1 := by
-          have hri : ti * (r : G) * ti⁻¹ = (r : G)⁻¹ :=
-            reflection_inverts_S0_local c htiS htiS0 r.2
-          have hr_eq : (r : G) = (r : G)⁻¹ := by
-            have hti_eq_inv : ti = ti⁻¹ := eq_inv_iff_mul_eq_one.mpr hti2
-            calc
-              (r : G) = (y : G) * ti := rfl
-              _ = ti * (y : G) := hxcomm
-              _ = ti * ((r : G) * ti) := by rw [hyr]
-              _ = ti * (r : G) * ti := by group
-              _ = ti * (r : G) * ti⁻¹ := by rw [← hti_eq_inv]
-              _ = (r : G)⁻¹ := hri
-          calc
-            (r : G) * (r : G) = (r : G) * (r : G)⁻¹ := by rw [← hr_eq]
-            _ = 1 := by simp
-        have hr2' : (⟨(r : G), r.2⟩ : ↥(c.S0 : Subgroup G)) ^ 2 = 1 := by
-          apply Subtype.ext
-          simpa [Subgroup.coe_pow, pow_two] using hr2
-        rcases (BenderGlauberman.S0_sq_eq_one_iff c (x := ⟨(r : G), r.2⟩)).1 hr2' with hr1 | hrt
-        · right
-          right
-          left
-          exact Subtype.ext_iff.2 (by
-          calc
-            (y : G) = (r : G) * ti := hyr
-            _ = 1 * ti := by
-              rw [congrArg (fun z : ↥(c.S0 : Subgroup G) => (z : G)) hr1]
-              simp
-            _ = ti := by simp)
-        · right
-          right
-          right
-          exact Subtype.ext_iff.2 (by
-          calc
-            (y : G) = (r : G) * ti := hyr
-            _ = c.t * ti := by
-              rw [congrArg (fun z : ↥(c.S0 : Subgroup G) => (z : G)) hrt])
-    · intro hy
-      rcases hy with hy1 | hy2
-      · subst hy1
-        exact (mem_centralizerIn_iff_local (X := (c.S : Subgroup G)) (s := ti)).mpr
-          ⟨by simp, by simp⟩
-      · rcases hy2 with hy2a | hy2b
-        · subst hy2a
-          exact (mem_centralizerIn_iff_local (X := (c.S : Subgroup G)) (s := ti)).mpr ⟨
-            c.S0_le_S c.t_mem_S0, by
-              have h := BenderGlauberman.S_conj_t c htiS
-              calc
-                c.t * ti = (ti * c.t * ti⁻¹) * ti := by rw [h]
-                _ = ti * c.t := by group⟩
-        · rcases hy2b with hy2c | hy2d
-          · subst hy2c
-            exact (mem_centralizerIn_iff_local (X := (c.S : Subgroup G)) (s := ti)).mpr ⟨htiS, by
-              simp [hti2]⟩
-          · subst hy2d
-            exact (mem_centralizerIn_iff_local (X := (c.S : Subgroup G)) (s := ti)).mpr ⟨
-              c.S.mul_mem (c.S0_le_S c.t_mem_S0) htiS, by
-                calc
-                  (c.t * ti) * ti = c.t * (ti * ti) := by group
-                  _ = c.t := by rw [hti2]; simp
-                  _ = ti * (c.t * ti) := by
-                    have h := BenderGlauberman.S_conj_t c htiS
-                    calc
-                      c.t = ti * c.t * ti⁻¹ := by rw [h]
-                      _ = ti * c.t * ti := by
-                        have hti_eq_inv : ti = ti⁻¹ := eq_inv_iff_mul_eq_one.mpr hti2
-                        rw [← hti_eq_inv]
-                      _ = ti * (c.t * ti) := by group⟩
-  have hKf : Kf = Finset.univ.filter (fun y : ↥(c.S : Subgroup G) =>
-      (y : G) ∈ centralizerIn (c.S : Subgroup G) ti) := by
-    ext y
-    simp [Kf, hmem y]
-  have hKcard : Kf.card = 4 := by
-    -- pairwise distinctness of the four elements
-    have htS : (⟨c.t, c.S0_le_S c.t_mem_S0⟩ : ↥(c.S : Subgroup G)) ≠ 1 := by
-      intro h
-      exact c.t_involution.1 (by simpa using congrArg Subtype.val h)
-    have htiS1 : (⟨ti, htiS⟩ : ↥(c.S : Subgroup G)) ≠ 1 := by
-      intro h
-      exact hti_ne (by simpa using congrArg Subtype.val h)
-    have htt1 : (⟨c.t * ti, c.S.mul_mem (c.S0_le_S c.t_mem_S0) htiS⟩ : ↥(c.S : Subgroup G)) ≠ 1 := by
-      intro h
-      have hval : c.t * ti = 1 := by simpa using congrArg Subtype.val h
-      have hti_t : ti = c.t := by
-        calc
-          ti = c.t⁻¹ * (c.t * ti) := by group
-          _ = c.t⁻¹ := by rw [hval]; simp
-          _ = c.t := by
-            have ht2 : c.t * c.t = 1 := by simpa [pow_two] using c.t_involution.2
-            exact (eq_inv_iff_mul_eq_one.mpr ht2).symm
-      apply htiS0
-      rw [hti_t]
-      exact c.t_mem_S0
-    have ht_ne_ti : (⟨c.t, c.S0_le_S c.t_mem_S0⟩ : ↥(c.S : Subgroup G)) ≠ ⟨ti, htiS⟩ := by
-      intro h
-      have hval : c.t = ti := by simpa using congrArg Subtype.val h
-      exact htiS0 (by simpa [← hval] using c.t_mem_S0)
-    have ht_ne_tti : (⟨c.t, c.S0_le_S c.t_mem_S0⟩ : ↥(c.S : Subgroup G)) ≠
-        ⟨c.t * ti, c.S.mul_mem (c.S0_le_S c.t_mem_S0) htiS⟩ := by
-      intro h
-      have hval : c.t = c.t * ti := by simpa using congrArg Subtype.val h
-      have hti1 : ti = 1 := by
-        calc
-          ti = c.t⁻¹ * (c.t * ti) := by group
-          _ = c.t⁻¹ * c.t := by rw [← hval]
-          _ = 1 := by simp
-      exact hti_ne hti1
-    have hti_ne_tti : (⟨ti, htiS⟩ : ↥(c.S : Subgroup G)) ≠
-        ⟨c.t * ti, c.S.mul_mem (c.S0_le_S c.t_mem_S0) htiS⟩ := by
-      intro h
-      have hval : ti = c.t * ti := by simpa using congrArg Subtype.val h
-      have ht1 : c.t = 1 := by
-        have hval' : ti * ti = (c.t * ti) * ti := by rw [← hval]
-        have hR : (c.t * ti) * ti = c.t := by
-          calc
-            (c.t * ti) * ti = c.t * (ti * ti) := by group
-            _ = c.t := by rw [hti2]; simp
-        calc
-          c.t = (c.t * ti) * ti := hR.symm
-          _ = ti * ti := by rw [← hval']
-          _ = 1 := hti2
-      exact c.t_involution.1 ht1
-    change ({1, ⟨c.t, c.S0_le_S c.t_mem_S0⟩, ⟨ti, htiS⟩,
-      ⟨c.t * ti, c.S.mul_mem (c.S0_le_S c.t_mem_S0) htiS⟩} :
-      Finset (↥(c.S : Subgroup G))).card = 4
-    have h1 : (1 : ↥(c.S : Subgroup G)) ∉
-        ({⟨c.t, c.S0_le_S c.t_mem_S0⟩, ⟨ti, htiS⟩,
-          ⟨c.t * ti, c.S.mul_mem (c.S0_le_S c.t_mem_S0) htiS⟩} :
-      Finset (↥(c.S : Subgroup G))) := by
-      simp [Ne.symm htS, Ne.symm htiS1, Ne.symm htt1]
-    rw [Finset.card_insert_of_notMem h1]
-    have h2 : (⟨c.t, c.S0_le_S c.t_mem_S0⟩ : ↥(c.S : Subgroup G)) ∉
-        ({⟨ti, htiS⟩, ⟨c.t * ti, c.S.mul_mem (c.S0_le_S c.t_mem_S0) htiS⟩} :
-          Finset (↥(c.S : Subgroup G))) := by
-      simp [ht_ne_ti, ht_ne_tti]
-    rw [Finset.card_insert_of_notMem h2]
-    have h3 : (⟨ti, htiS⟩ : ↥(c.S : Subgroup G)) ∉
-        ({⟨c.t * ti, c.S.mul_mem (c.S0_le_S c.t_mem_S0) htiS⟩} :
-          Finset (↥(c.S : Subgroup G))) := by
-      simp [hti_ne_tti]
-    rw [Finset.card_insert_of_notMem h3]
-    simp
-  have hcardF : (Finset.univ.filter (fun y : ↥(c.S : Subgroup G) =>
-      (y : G) ∈ centralizerIn (c.S : Subgroup G) ti)).card = 4 := by
-    rw [← hKf]
-    exact hKcard
-  have hcardSub : Fintype.card {y : ↥(c.S : Subgroup G) //
-      (y : G) ∈ centralizerIn (c.S : Subgroup G) ti} = 4 := by
-    simpa [Fintype.card_subtype] using hcardF
-  have heq : {y : ↥(c.S : Subgroup G) //
-      (y : G) ∈ centralizerIn (c.S : Subgroup G) ti} ≃
-      ↥(centralizerIn (c.S : Subgroup G) ti) := by
-    refine (Equiv.subtypeSubtypeEquivSubtype
-      (p := fun x : G => x ∈ (c.S : Subgroup G))
-      (q := fun x : G => x ∈ centralizerIn (c.S : Subgroup G) ti) ?_)
-    intro x hx
-    exact ((mem_centralizerIn_iff_local (X := (c.S : Subgroup G)) (s := ti)).1 hx).1
-  rw [Nat.card_eq_fintype_card]
-  exact (Fintype.card_congr heq).symm.trans hcardSub
 
 /-- `2·|H : C_H(r)| = |S0|·|U : C_U(r)|` for every reflection `r ∈ S \ S0`
 (the paper's `k₁ = |H : C_H(t₁)| = ½|S0|·|U : B₁|`). -/
@@ -634,8 +162,8 @@ private lemma two_mul_reflection_index (c : BenderGlauberman.Hyp11 G) {r : G}
   classical
   have hCH : Nat.card (↥(centralizerIn c.H r)) =
       4 * Nat.card (↥(centralizerIn c.U r)) := by
-    rw [centralizer_H_card_local c hrS]
-    rw [C_S_card_eq_four_local c hrS hrS0 hri.1 (by simpa [pow_two] using hri.2)]
+    rw [BenderGlauberman.centralizer_H_card c hrS]
+    rw [BenderGlauberman.C_S_card_eq_four c hrS hrS0 hri.1 (by simpa [pow_two] using hri.2)]
     ring
   have hCHcard : Nat.card ↥((centralizerIn c.H r).subgroupOf c.H) =
       Nat.card ↥(centralizerIn c.H r) := by
@@ -667,7 +195,7 @@ private lemma two_mul_reflection_index (c : BenderGlauberman.Hyp11 G) {r : G}
           = ((centralizerIn c.H r).subgroupOf c.H).index *
               Nat.card (↥(centralizerIn c.H r)) := by rw [hCH]
       _ = Nat.card (↥c.H) := hk1m
-      _ = Nat.card ↥c.U * Nat.card (c.S : Subgroup G) := H_card_eq_local c
+      _ = Nat.card ↥c.U * Nat.card (c.S : Subgroup G) := BenderGlauberman.H_card_eq c
       _ = Nat.card ↥c.U * (2 * Nat.card (c.S0 : Subgroup G)) := by
         rw [BenderGlauberman.S_nat_card c, BenderGlauberman.S0_nat_card c]
   have hMain' : ((centralizerIn c.H r).subgroupOf c.H).index *
@@ -895,7 +423,7 @@ public noncomputable def secondCase_linearEquationTenData
     have hxUbg : x ∈ bg.U := by
       rw [hUeq]
       exact hx.1
-    exact U_inter_S_eq_bot_local bg hxUbg (by rw [hSbg]; exact hx.2)
+    exact CFSG.BenderGlauberman.U_inter_S_eq_bot' bg hxUbg (by rw [hSbg]; exact hx.2)
   -- the oddness of `|U|` (used for `K ∩ B = 1`)
   have hcopU : Nat.Coprime 2 (Nat.card (↥c.U)) := by
     have h1 : Nat.card ↥c.U = Nat.card (pPrimeCore 2 c.H) := by
@@ -961,7 +489,7 @@ public noncomputable def secondCase_linearEquationTenData
       exact hx'.2
     have hxfix : (s : G) * x * (s : G)⁻¹ = x := by
       have hxs : x * (s : G) = (s : G) * x :=
-        (mem_centralizerIn_iff_local (X := c.U ⊓ w.M) (s := (s : G)) (x := x)).mp
+        (BenderGlauberman.mem_centralizerIn_iff' (X := c.U ⊓ w.M) (s := (s : G)) (x := x)).mp
           (by rwa [hB_eq] at hxB) |>.2
       calc
         (s : G) * x * (s : G)⁻¹ = (x * (s : G)) * (s : G)⁻¹ := by rw [hxs]
@@ -1036,7 +564,7 @@ public noncomputable def secondCase_linearEquationTenData
     exact_mod_cast hbgk3
   -- `|H : H ∩ M| = |U : U ∩ M|` (from `H = U·S`, `S ≤ M`)
   have hHUS_c : (↑c.H : Set G) = (c.U : Set G) * (↑(c.S : Subgroup G) : Set G) := by
-    have h := H_eq_U_mul_S_local bg
+    have h := BenderGlauberman.H_eq_U_mul_S bg
     rw [hbgH, hUeq, hSbg] at h
     exact h
   have hSleNX : (c.S : Subgroup G) ≤ Subgroup.normalizer ((c.U ⊓ w.M : Subgroup G) : Set G) := by
@@ -1065,7 +593,7 @@ public noncomputable def secondCase_linearEquationTenData
     have hxUbg : x ∈ bg.U := by
       rw [hUeq]
       exact hx.1.1
-    exact U_inter_S_eq_bot_local bg hxUbg (by rw [hSbg]; exact hx.2)
+    exact CFSG.BenderGlauberman.U_inter_S_eq_bot' bg hxUbg (by rw [hSbg]; exact hx.2)
   have hHcapM_eq : (c.U ⊓ w.M) ⊔ (c.S : Subgroup G) = c.H ⊓ w.M := by
     apply le_antisymm
     · exact sup_le (inf_le_inf hUleH (le_refl w.M)) (le_inf hSleH hSleM)

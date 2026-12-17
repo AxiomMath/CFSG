@@ -82,8 +82,8 @@ theorem trans_of_cent {K K' : Subgroup G} {z : G}
         F.hn₁ F.hn₂ F.hn₁' F.hn₂' F.hz F.hz' F.hj hbK hb'K ob ob'
       have hbKK : x₁ ^ m ∈ K := hρK ▸ hbK.1
       have hb'KK : x₂ ^ m ∈ K' := hρ'K ▸ hb'K.1
-      have hbb : x₁ ^ m * x₁ ^ m = z := hFz ▸ TwinPerp.sq_eq_of_orderOf_four F.hz hbK.1 ob
-      have hb'b' : x₂ ^ m * x₂ ^ m = z := hFz ▸ TwinPerp.sq_eq_of_orderOf_four F.hz' hb'K.1 ob'
+      have hbb : x₁ ^ m * x₁ ^ m = z := hFz ▸ U4.mul_self_eq_of_orderOf_four F.hz hbK.1 ob
+      have hb'b' : x₂ ^ m * x₂ ^ m = z := hFz ▸ U4.mul_self_eq_of_orderOf_four F.hz' hb'K.1 ob'
       have hcomm₁₂ : x₁ ^ m * x₂ ^ m = x₂ ^ m * x₁ ^ m := c.comm_W _ hbK.2 _ hb'K.2
       have hnotK : x₂ ^ m ∉ K := fun hx =>
         CFSG.ClassicalInvolution.Q8P.Asc77.not_mem_inf_of_orderOf_four hΩ hK hK' hKK' ob' hx hb'KK

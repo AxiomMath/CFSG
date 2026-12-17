@@ -120,7 +120,7 @@ theorem setup_of_case2 {W : Type} [CommGroup W] [Finite W] (hW : ∀ w : W, w ^ 
       E3.mParam (autSub Y I) ≤ E3.mParam Y := by
   have hsum := Thm14_5.isDirSumOver_commV_of_autQuot_bot hsum0
   have hfixH : fixV (⨆ X' ∈ CFSG.LocalAnalysis.UniquenessCase.PartTwo.conjSet L Y, X') = ⊥ := by
-    rw [CFSG.LocalAnalysis.WeakClosure81.iSup_conjSet_eq_biSup_conj, ← hX]
+    rw [Thm14_5.iSup_conjSet_eq, ← hX]
     exact hfix
   have hinf : commV L ⊓ fixV L = ⊥ := commV_inf_fixV_eq_bot_of_isDirSumOver hL hfixH hsum0
   have hIle : I ≤ commV L := by
@@ -156,7 +156,7 @@ theorem lieModel_autSub {W : Type} [CommGroup W] [Finite W] {Y L X : Subgroup (M
     {t : CFSG.Assembly.LowTwoRank.StatedLieTag} {m p f : ℕ}
     (h : CFSG.Blueprint.LieModel ↥L t m p f) : CFSG.Blueprint.LieModel ↥(autSub L I) t m p f := by
   have hfixH : fixV (⨆ X' ∈ CFSG.LocalAnalysis.UniquenessCase.PartTwo.conjSet L Y, X') = ⊥ := by
-    rw [CFSG.LocalAnalysis.WeakClosure81.iSup_conjSet_eq_biSup_conj, ← hX]
+    rw [Thm14_5.iSup_conjSet_eq, ← hX]
     exact hfix
   have hinf : commV L ⊓ fixV L = ⊥ := commV_inf_fixV_eq_bot_of_isDirSumOver hL hfixH hsum0
   have hIle : I ≤ commV L := by

@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.Background.G64Realize
 public import CFSG.Quasithin.Background.C124YZSwap
 public import CFSG.Quasithin.Background.B4ModelsAction
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Quasithin.Background.G6Natural
 
 set_option linter.unusedSectionVars false
 
@@ -122,22 +126,10 @@ end Stab
 
 section Instances
 
-theorem zpow_eq_one_or_self' {G : Type*} [Group G] {g : G} (hg : g * g = 1) (k : ℤ) :
-    g ^ k = 1 ∨ g ^ k = g := by
-  have hg2 : g ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hg
-  rcases Int.emod_two_eq_zero_or_one k with h0 | h1
-  · left
-    rw [← Int.mul_ediv_add_emod k 2, h0, add_zero, zpow_mul, hg2, one_zpow]
-  · right
-    rw [← Int.mul_ediv_add_emod k 2, h1, zpow_add, zpow_mul, hg2, one_zpow, one_mul, zpow_one]
-
 theorem mem_zpowers_allOnes {n : ℕ} {x : G6.PermMod n}
     (hx : x ∈ Subgroup.zpowers (G6.allOnes n)) : x = 1 ∨ x = G6.allOnes n := by
   obtain ⟨z, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-  exact zpow_eq_one_or_self' (G6.permMod_mul_self _) z
-
-theorem pairVec_comm {m : ℕ} (i j : Fin m) : G64.pairVec i j = G64.pairVec j i := by
-  simp [G64.pairVec, add_comm]
+  exact ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq (CGT.PushingUpLit.CGT6.fx_mul_self _) z
 
 theorem pairVec_eq_apply {m : ℕ} {i j p q' : Fin m} (hpq : p ≠ q')
     (h : G64.pairVec p q' = G64.pairVec i j) : p = i ∨ p = j := by
@@ -153,37 +145,15 @@ theorem pairVec_eq_apply {m : ℕ} {i j p q' : Fin m} (hpq : p ≠ q')
   pq_comm i j := Subtype.ext (pairVec_comm i j)
   mem_of_eq i j p q' _ hpq h := pairVec_eq_apply hpq (congrArg Subtype.val h)
 
-theorem exists_not_mem_four {m : ℕ} (hm : 5 ≤ m) (i j k l : Fin m) :
-    ∃ t : Fin m, t ≠ i ∧ t ≠ j ∧ t ≠ k ∧ t ≠ l := by
-  by_contra hcon
-  push Not at hcon
-  have hsub : (Finset.univ : Finset (Fin m)) ⊆ {i, j, k, l} := by
-    intro t _
-    by_cases h1 : t = i
-    · simp [h1]
-    by_cases h2 : t = j
-    · simp [h2]
-    by_cases h3 : t = k
-    · simp [h3]
-    simp [hcon t h1 h2 h3]
-  have := Finset.card_le_card hsub
-  rw [Finset.card_univ, Fintype.card_fin] at this
-  have h4 : ({i, j, k, l} : Finset (Fin m)).card ≤ 4 := by
-    refine (Finset.card_insert_le _ _).trans ?_
-    refine Nat.succ_le_succ ((Finset.card_insert_le _ _).trans ?_)
-    refine Nat.succ_le_succ ((Finset.card_insert_le _ _).trans ?_)
-    exact Nat.succ_le_succ (by simp)
-  omega
-
 theorem pairVec_eq_of_mem_zpowers {m : ℕ} (hm : 5 ≤ m) {i j p q' : Fin m}
     (h : (G64.pairVec p q')⁻¹ * G64.pairVec i j ∈ Subgroup.zpowers (G6.allOnes m)) :
     G64.pairVec p q' = G64.pairVec i j := by
   rcases mem_zpowers_allOnes h with h1 | h1
-  · rw [G6.permMod_inv_eq] at h1
+  · rw [CGT.PushingUpLit.CGT6.fx_inv] at h1
     have := mul_eq_one_iff_eq_inv.1 h1
-    exact this.trans (G6.permMod_inv_eq _)
+    exact this.trans (CGT.PushingUpLit.CGT6.fx_inv _)
   · exfalso
-    obtain ⟨t, h1', h2', h3', h4'⟩ := exists_not_mem_four hm i j p q'
+    obtain ⟨t, h1', h2', h3', h4'⟩ := exists_ne_four hm i j p q'
     have := congrArg (fun x : G6.PermMod m => Multiplicative.toAdd x t) h1
     simp [G6.allOnes, G64.toAdd_pairVec_apply, h1', h2', h3', h4'] at this
 

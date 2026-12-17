@@ -73,7 +73,7 @@ theorem mem_twInndiagAut_iff {f : ℕ}
         δ = MulAut.conj g * RootCentExc.compatParamAut (frobQ 2 f) b := by
   have : (MulAut.conj : ↥(graphFixedRootGroup TwistTag.E6 (GaloisField 2 (2 * f)) (frobQ 2 f)) →*
       MulAut ↥(graphFixedRootGroup TwistTag.E6 (GaloisField 2 (2 * f)) (frobQ 2 f))).range.Normal :=
-    RootCentExc.normal_range_mulAutConj
+    mulAut_conj_range_normal
   change δ ∈ (MulAut.conj : ↥(graphFixedRootGroup TwistTag.E6 (GaloisField 2 (2 * f))
       (frobQ 2 f)) →* MulAut ↥(graphFixedRootGroup TwistTag.E6 (GaloisField 2 (2 * f))
         (frobQ 2 f))).range ⊔ (RootCentExc.compatParamAut (frobQ 2 f)).range ↔ _
@@ -206,7 +206,7 @@ private theorem pCoreOf_centralizer_stdRepC {f : ℕ} {k K : Type} [Field k] [Fi
       exact Group.IsPerfect.not_isMulCommutative _ ⟨⟨fun a b => hc a b⟩⟩
     have hZsu : Subgroup.center (su6Levi σ) = ⊥ :=
       (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hnc).2
-    exact CFSG.SeitzReduction.F4Pilot.center_eq_bot_congr
+    exact center_eq_bot_congr
       (Subgroup.subgroupOfEquivOfLe (su6Levi_le_graphFixedRootGroup σ)).symm hZsu
   refine ggRCST_pCoreOf_eq hCx hQ2 hLQ ?_
   intro N hNL hN2 hNN

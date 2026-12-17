@@ -39,26 +39,12 @@ import Mathlib.Tactic.NormNum.Prime
 import Mathlib.Tactic.NormNum.RealSqrt
 import Mathlib.Topology.Sheaves.Init
 import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Census
-
-theorem odd_of_three_dvd_two_pow_add_one {f : ℕ} (h : 3 ∣ 2 ^ f + 1) : Odd f := by
-  rw [← ZMod.natCast_eq_zero_iff] at h
-  push_cast at h
-  rw [pow_eq_pow_mod f (show (2 : ZMod 3) ^ 2 = 1 by decide)] at h
-  rcases Nat.even_or_odd f with hf | hf
-  · rw [Nat.even_iff.mp hf] at h
-    exact absurd h (by decide)
-  · exact hf
-
-theorem mod_four_of_five_dvd_two_pow_add_one {f : ℕ} (h : 5 ∣ 2 ^ f + 1) : f % 4 = 2 := by
-  rw [← ZMod.natCast_eq_zero_iff] at h
-  push_cast at h
-  rw [pow_eq_pow_mod f (show (2 : ZMod 5) ^ 4 = 1 by decide)] at h
-  have h4 : f % 4 < 4 := Nat.mod_lt _ (by norm_num)
-  interval_cases hf : f % 4 <;> first | rfl | exact absurd h (by decide)
 
 theorem three_mul_lt_two_pow_add_one {f : ℕ} (hf : 4 ≤ f) : 3 * f < 2 ^ f + 1 := by
   induction f, hf using Nat.le_induction with
@@ -88,10 +74,6 @@ theorem five_pow_padicValNat_le {m : ℕ} (hm : Odd m) :
   rw [h, pow_add, pow_one]
   exact Nat.mul_le_mul_left 5 (Nat.le_of_dvd hm.pos (pow_multiplicity_dvd 5 m))
 
-theorem odd_two_pow_add_one {f : ℕ} (hf : 1 ≤ f) : Odd (2 ^ f + 1) := by
-  refine Even.add_one ?_
-  exact (Nat.even_pow' (by omega)).mpr even_two
-
 theorem eq_pow_padicValNat {n p : ℕ} (hp : p.Prime) (hn : n ≠ 0)
     (h : ∀ d, d.Prime → d ∣ n → d = p) : p ^ padicValNat p n = n := by
   have : Fact p.Prime := ⟨hp⟩
@@ -103,7 +85,7 @@ theorem exists_prime_seven_le_dvd_two_pow_add_one {f : ℕ} (hf : 4 ≤ f) :
     ∃ r, r.Prime ∧ 7 ≤ r ∧ r ∣ 2 ^ f + 1 := by
   by_contra hne
   push Not at hne
-  have hodd := odd_two_pow_add_one (f := f) (by omega)
+  have hodd := odd_two_pow_add_one_of_pos (n := f) (by omega)
   have hlt := three_mul_lt_two_pow_add_one hf
   have hsmall : ∀ d, d.Prime → d ∣ 2 ^ f + 1 → d = 3 ∨ d = 5 := by
     intro d hd hdn
@@ -125,7 +107,7 @@ theorem exists_prime_seven_le_dvd_two_pow_add_one {f : ℕ} (hf : 4 ≤ f) :
     obtain ⟨d, hd, hdn⟩ := Nat.exists_prime_and_dvd (n := 2 ^ f + 1) (by
       have : 2 ≤ 2 ^ f := Nat.le_self_pow (by omega) 2
       omega)
-    have h4 := mod_four_of_five_dvd_two_pow_add_one (h5 d hd hdn ▸ hdn)
+    have h4 := mod_four_of_dvd_five (h5 d hd hdn ▸ hdn)
     obtain ⟨m, rfl⟩ : ∃ m, f = 2 * m := ⟨f / 2, by omega⟩
     have hm : Odd m := Nat.odd_iff.mpr (by omega)
     have hle := five_pow_padicValNat_le hm
@@ -135,7 +117,7 @@ theorem exists_prime_seven_le_dvd_two_pow_add_one {f : ℕ} (hf : 4 ≤ f) :
       intro d hd hdn
       rcases hsmall d hd hdn with rfl | rfl
       · rfl
-      · have := mod_four_of_five_dvd_two_pow_add_one hdn
+      · have := mod_four_of_dvd_five hdn
         have := Nat.odd_iff.mp hfo
         omega
     have heq := eq_pow_padicValNat Nat.prime_three (by omega) h3
@@ -150,22 +132,6 @@ theorem exists_prime_five_le_dvd_two_pow_add_one {f : ℕ} (hf : 2 ≤ f) (hf3 :
     exact ⟨5, by norm_num, le_rfl, by norm_num⟩
   · obtain ⟨r, hr, h7, hrd⟩ := exists_prime_seven_le_dvd_two_pow_add_one h4
     exact ⟨r, hr, by omega, hrd⟩
-
-theorem exists_odd_prime_dvd_two_pow_add_one {f : ℕ} (hf : 1 ≤ f) :
-    ∃ r, r.Prime ∧ r ≠ 2 ∧ r ∣ 2 ^ f + 1 := by
-  obtain ⟨r, hr, hrd⟩ := Nat.exists_prime_and_dvd (n := 2 ^ f + 1) (by
-    have : 2 ≤ 2 ^ f := Nat.le_self_pow (by omega) 2
-    omega)
-  refine ⟨r, hr, ?_, hrd⟩
-  rintro rfl
-  exact (Nat.not_even_iff_odd.mpr (odd_two_pow_add_one hf)) (even_iff_two_dvd.mpr hrd)
-
-theorem three_pow_mod_eight (a : ℕ) : 3 ^ a % 8 = 1 ∨ 3 ^ a % 8 = 3 := by
-  induction a with
-  | zero => left; rfl
-  | succ a ih =>
-    rw [pow_succ, Nat.mul_mod]
-    rcases ih with h | h <;> rw [h] <;> norm_num
 
 theorem exists_prime_five_le_dvd_two_pow_sub_one {f : ℕ} (hf : 3 ≤ f) :
     ∃ r, r.Prime ∧ 5 ≤ r ∧ r ∣ 2 ^ f - 1 := by
@@ -189,28 +155,5 @@ theorem exists_prime_five_le_dvd_two_pow_sub_one {f : ℕ} (hf : 3 ≤ f) :
     interval_cases d <;> first | omega | exact absurd hd (by norm_num)
   have heq := eq_pow_padicValNat Nat.prime_three (by omega) h3
   rcases three_pow_mod_eight (padicValNat 3 (2 ^ f - 1)) with h | h <;> omega
-
-theorem exists_prime_ne_five_dvd_two_pow_sub_one {f : ℕ} (hf : 2 ≤ f) :
-    ∃ r, r.Prime ∧ r ≠ 2 ∧ r ≠ 5 ∧ r ∣ 2 ^ f - 1 := by
-  by_contra hne
-  push Not at hne
-  have h4 : 2 ^ f % 4 = 0 := by
-    obtain ⟨k, rfl⟩ : ∃ k, f = k + 2 := ⟨f - 2, by omega⟩
-    rw [pow_add]
-    norm_num
-  have hpos : 4 ≤ 2 ^ f := by
-    calc 4 = 2 ^ 2 := by norm_num
-      _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
-  have h5 : ∀ d, d.Prime → d ∣ 2 ^ f - 1 → d = 5 := by
-    intro d hd hdn
-    by_contra h5
-    refine hne d hd ?_ h5 hdn
-    rintro rfl
-    omega
-  have heq := eq_pow_padicValNat (by norm_num) (by omega) h5
-  have h1 : 5 ^ padicValNat 5 (2 ^ f - 1) % 4 = 1 := by
-    rw [Nat.pow_mod]
-    norm_num
-  omega
 
 end CFSG.RankThree.PartTwo.Census

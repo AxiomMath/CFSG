@@ -5,6 +5,8 @@ import CFSG.LocalAnalysis.AGLEmbedding.SurvivorTransfer
 import CFSG.LocalAnalysis.AGLEmbedding.LinTwoJConfig
 import CFSG.LinearAlgebra.SL2MinimalFaithfulZsigmondy
 import CFSG.LocalAnalysis.ComponentClassification.BMCaseGeneric
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -225,7 +227,7 @@ theorem unitary_elim_self (hKU2 : KFactUnitarySylowStructure) (hKU11 : KFactUnit
     · exact htop
   have hL₀nab := hnab L₀ d' hd' (by omega) ⟨e'⟩
   have hZ : Subgroup.center L₀ = ⊥ :=
-    CFSG.ComponentClassification.BMCase.center_eq_bot_of_isSimpleGroup hL₀nab
+    GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hL₀nab
   have hinjc : Function.Injective (MulAut.conj : L₀ →* MulAut L₀) := by
     rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
     intro x hx

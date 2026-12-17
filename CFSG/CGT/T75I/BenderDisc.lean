@@ -55,6 +55,6 @@ theorem aschbacherDisconnectedInput_of_repo : AschbacherDisconnectedInput := by
     let e₁ : G ≃* N := (Subgroup.topEquiv.symm).trans (MulEquiv.subgroupCongr hNtop.symm)
     let e₂ : N ≃* N ⧸ M.subgroupOf N :=
       (QuotientGroup.quotientBot.symm).trans (QuotientGroup.quotientMulEquivOfEq hsub.symm)
-    exact isBenderGroup_of_mulEquiv (e₁.trans e₂) (isBenderGroup_of_fusionIsBenderGroup hB)
+    exact Timmesfeld75.isBenderGroup_of_mulEquiv (e₁.trans e₂) (isBenderGroup_of_fusionIsBenderGroup hB)
 
 end CFSG.CGT.T75I

@@ -4,6 +4,9 @@ module
 public import CFSG.Monster.B.TwoA.Base.WCls
 public import CFSG.Monster.B.Co2.Simple
 public import CFSG.Monster.B.TwoA.Base.TwoPair
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 @[expose] public noncomputable section
 
@@ -15,8 +18,6 @@ namespace CFSG.Monster.B.TwoA
 open CFSG.Monster CFSG.Monster.Code CFSG.Monster.Lifts CFSG.Monster.Visible
   CFSG.Monster.VisQuot CFSG.Monster.ScalarKernel CFSG.Monster.SpinLattice
   CFSG.Monster.B.Short CFSG.Monster.B.Co2 CFSG.Monster.VisCert
-
-private theorem zmod2_cases : ∀ t : ZMod 2, t = 0 ∨ t = 1 := by decide
 
 def sW :
     Wv v0 := pairW 2 3 offPair23 0
@@ -30,18 +31,14 @@ theorem sW_ne_zero :
 theorem sW_ne_wFr :
     sW ≠ wFr := pairW_ne_wFr offPair23 0
 
-theorem two_smul_W
-    (x : Wv v0) : x + x = 0 := by
-  rw [← two_smul (ZMod 2), show (2 : ZMod 2) = 0 by decide, zero_smul]
-
 theorem add_eq_zero_iff_W
     {x y : Wv v0} : x + y = 0 ↔ x = y := by
   constructor
   · intro h
     have := congrArg (· + y) h
-    simpa [add_assoc, two_smul_W] using this
+    simpa [add_assoc, Unitary.add_self_W] using this
   · rintro rfl
-    exact two_smul_W x
+    exact Unitary.add_self_W x
 
 theorem mem_Uplane_iff
     (x : Wv v0) :
@@ -142,7 +139,7 @@ theorem cbothFtwoHyp : MonoHyp Cboth Ftwo where
     refine ⟨permWord_mem_of_mem_AutPerm p.2 ha.1, ?_, ?_⟩
     · have h := ceqHyp.preserves p (Ftwo_le_Ppair hp) a (mem_Ceq.2 ⟨ha.1, ha.2.1⟩)
       exact (mem_Ceq.1 h).2
-    · rw [permWord_apply', permWord_apply']
+    · rw [CFSG.Monster.Visible.permWord_apply', CFSG.Monster.Visible.permWord_apply']
       have hp' := Ftwo.inv_mem hp
       rcases ((mem_Ftwo_iff p⁻¹).1 hp').2 with ⟨h2, h3⟩ | ⟨h2, h3⟩
       · rw [← coe_inv_autPerm, h2, h3]; exact ha.2.2
@@ -171,8 +168,6 @@ theorem pairs_eq_iff_stab (p : AutPerm) :
       p ∈ MulAction.stabilizer AutPerm pair23 :=
   (mem_stabilizer_pair23_iff p).symm
 
-theorem add_eq_zero_iff_eq' : ∀ s t : ZMod 2, s + t = 0 ↔ s = t := by decide
-
 theorem monomial_sW_mem_iff
     {a : C} {p : AutPerm}
     (hk : (QuotientGroup.mk (gO a * PO p) : OLq) ∈ Kstab v0) :
@@ -196,7 +191,7 @@ theorem monomial_sW_eq_iff
     wAct v0 ⟨_, hk⟩ sW = sW ↔ p ∈ Ftwo ∧ (a : Fin 24 → ZMod 2) 2 = (a : Fin 24 → ZMod 2) 3 := by
   have hp := ((mk_mem_Kstab_iff_monomial a p).1 hk).1
   rw [wAct_monomial_sW, sW, pairW_eq_iff, Ftwo, Subgroup.mem_inf, ← pairs_eq_iff_stab,
-    add_eq_zero_iff_eq']
+    mixedParity_zero_iff]
   exact ⟨fun h => ⟨⟨hp, h.1⟩, h.2⟩, fun h => ⟨h.1.2, h.2⟩⟩
 
 theorem mem_NUw_iff
@@ -366,13 +361,9 @@ def glUEquiv :
     (Module.End (ZMod 2) Uplane)ˣ ≃* GL (Fin 2) (ZMod 2) :=
   Units.mapEquiv (LinearMap.toMatrixAlgEquiv uBasis).toMulEquiv
 
-theorem natCard_GL2 : Nat.card (GL (Fin 2) (ZMod 2)) = 6 := by
-  rw [Matrix.card_GL_field, ZMod.card, Fin.prod_univ_two]
-  rfl
-
 theorem natCard_glU :
     Nat.card (Module.End (ZMod 2) Uplane)ˣ = 6 := by
-  rw [Nat.card_congr glUEquiv.toEquiv, natCard_GL2]
+  rw [Nat.card_congr glUEquiv.toEquiv, natCard_GL_two]
 
 theorem coe_resU_inv_apply
     (k : NU) (x : Uplane) :
@@ -404,9 +395,9 @@ theorem T1_sq :
   rcases (mem_Uplane_iff x).1 hx with rfl | rfl | rfl | rfl
   · rw [map_zero, map_zero]
   · rw [sgnK_wFr, sgnK_wFr]
-  · rw [sgnK_sW, map_add, sgnK_wFr, sgnK_sW, ← add_assoc, two_smul_W, zero_add]
+  · rw [sgnK_sW, map_add, sgnK_wFr, sgnK_sW, ← add_assoc, Unitary.add_self_W, zero_add]
   · rw [map_add, sgnK_wFr, sgnK_sW, map_add, sgnK_wFr, map_add, sgnK_wFr, sgnK_sW,
-      ← add_assoc, ← add_assoc, two_smul_W, zero_add]
+      ← add_assoc, ← add_assoc, Unitary.add_self_W, zero_add]
 
 instance finite_glU :
     Finite (Module.End (ZMod 2) Uplane)ˣ :=

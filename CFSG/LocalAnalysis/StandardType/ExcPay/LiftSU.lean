@@ -38,21 +38,6 @@ private theorem excPayU_block_eq {G H : Type} [Group G] [Group H] [Finite G]
   · exact CFSG.StandardType.ggOTwoPrime_le_of_map_le_map_of_central_odd_kernel
       η hker hodd C P hmap.ge
 
-private theorem excPayU_ggOTwoPrime_subgroupOf {G : Type} [Group G]
-    {X Y : Subgroup G} (hY : Y ≤ X) :
-    (ggOTwoPrime Y).subgroupOf X = ggOTwoPrime (Y.subgroupOf X) := by
-  apply Subgroup.map_injective (f := X.subtype) X.subtype_injective
-  calc
-    ((ggOTwoPrime Y).subgroupOf X).map X.subtype = ggOTwoPrime Y ⊓ X :=
-      Subgroup.subgroupOf_map_subtype _ _
-    _ = ggOTwoPrime Y := inf_eq_left.mpr ((ggOTwoPrime_le Y).trans hY)
-    _ = ggOTwoPrime (Y ⊓ X) := by rw [inf_eq_left.mpr hY]
-    _ = ggOTwoPrime ((Y.subgroupOf X).map X.subtype) := by
-      rw [Subgroup.subgroupOf_map_subtype]
-    _ = (ggOTwoPrime (Y.subgroupOf X)).map X.subtype :=
-      (CFSG.StandardType.ggOTwoPrime_map_of_injective (H := ↥X) (G := G)
-        X.subtype X.subtype_injective (Y.subgroupOf X)).symm
-
 private theorem excPayU_pi_kernel {G H : Type} [Group G] [Group H] [Finite G]
     {X : Subgroup G} {F : Type} [Field F] [Finite F] [CharP F 2] {f : ℕ}
     (η : ↥X →* H) (hker : η.ker ≤ Subgroup.center ↥X)
@@ -162,14 +147,14 @@ private theorem excPayU_map_eq_of_block {G H : Type} [Group G] [Group H]
     (hθYs' : θY = η.comp s') {C : Subgroup (Su F 2 f 3)} {Y : Subgroup G}
     (hY : Y ≤ X) (h : C.map θY = ((ggOTwoPrime Y).subgroupOf X).map η) :
     (C.map s').map η = (ggOTwoPrime (Y.subgroupOf X)).map η := by
-  rw [Subgroup.map_map, ← hθYs', h, excPayU_ggOTwoPrime_subgroupOf hY]
+  rw [Subgroup.map_map, ← hθYs', h, ggOTwoPrime_subgroupOf hY]
 
 private theorem excPayU_map_block_eq {G : Type} [Group G] {X : Subgroup G}
     {Y : Subgroup G} (hY : Y ≤ X) {F : Type} [Field F] [Finite F] [CharP F 2]
     {f : ℕ} (C : Subgroup (Su F 2 f 3)) (s' : Su F 2 f 3 →* ↥X)
     (hblock : C.map s' = ggOTwoPrime (Y.subgroupOf X)) :
     C.map (X.subtype.comp s') = ggOTwoPrime Y := by
-  rw [← Subgroup.map_map, hblock, ← excPayU_ggOTwoPrime_subgroupOf hY,
+  rw [← Subgroup.map_map, hblock, ← ggOTwoPrime_subgroupOf hY,
     Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr ((ggOTwoPrime_le Y).trans hY)]
 
 theorem excPayL_lift_su3 {G H : Type} [Group G] [Group H] [Finite G] {X : Subgroup G}

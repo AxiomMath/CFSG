@@ -372,7 +372,7 @@ theorem even_sl2_nonsplit_cyclic_sylow {k : Type*} [Field k] [Fintype k] {e : â„
       (2 ^ e + 1).factorization p := by
     rw [hSL, Nat.factorization_mul (Nat.mul_ne_zero (by positivity) (by omega)) (by omega),
       Nat.factorization_mul (by positivity) (by omega)]
-    simp only [Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hpq',
+    simp only [add_apply, Nat.factorization_eq_zero_of_not_dvd hpq',
       Nat.factorization_eq_zero_of_not_dvd hpq1, zero_add]
   have hPcard : Nat.card P = p ^ (2 ^ e + 1).factorization p := by
     rw [P.card_eq_multiplicity, hfac]

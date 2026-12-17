@@ -14,6 +14,10 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank62ySylow
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.S628Common
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.StrongMain
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank62yDefs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -25,12 +29,10 @@ open CFSG.LocalAnalysis.RankThreeTheoremC (SmallRankCover smallRankS smallRankR 
   Lemma630Iii SmallRankSBSylow KFactZAction629 sr629_ne_prime sr629_isElemAbelian_omega_center
   sr629_omega_center_ne_bot sr629_centralizer_le_normalizer_F sr629_F_le_fitting sr629_F_isPGroup
   sr629_omega_center_le sr629_mem_normalizer_smallRankCenter sr629_mem_normalizer_smallRankOmega
-  sr628_centralizer_le_normalizer_zpowers sr628_card_sup_and_solvable
-  sr628_exists_invariant_sylow sr628_exists_mem_normalizer_not_mem
-  smallRankInvolutionRankLE_of_localRank sr630e_not_two_dvd_card_centralizer
-  sr630e_zpowers_isSylowOf sr630e_normal_complement sr630e_orderOf_conj
-  sr630c_mem_normalizer_centralizer sr630a_conj_eq_inv sr630a_isMulCommutative_of_conj_eq_inv
-  sr630a_pRank_eq sr630a_not_dvd_index k631_tyg_dihedral k631_le_of_sylow_centralizer)
+  sr628_card_sup_and_solvable sr628_exists_invariant_sylow smallRankInvolutionRankLE_of_localRank
+  sr630e_not_two_dvd_card_centralizer sr630e_zpowers_isSylowOf sr630e_normal_complement
+  sr630a_conj_eq_inv sr630a_isMulCommutative_of_conj_eq_inv sr630a_pRank_eq sr630a_not_dvd_index
+  k631_tyg_dihedral k631_le_of_sylow_centralizer)
 
 variable {G : Type} [Group G] [Finite G] {p : ℕ} {P : Sylow p G} {M : Subgroup G} {x z : G}
   {T : Subgroup G}
@@ -62,7 +64,7 @@ theorem s630_exists_sylow (c : S62Config p P M x z T) {f : ℕ} (hfp : f.Prime) 
   have hzx : z ∈ centralizer ({x} : Set G) := c.z_mem_centralizer
   have hCN : ∀ g ∈ centralizer ({x} : Set G),
       g ∈ normalizer (centralizer (smallRankF p f x : Set G) : Set G) := fun g hg =>
-    sr630c_mem_normalizer_centralizer (sr629_centralizer_le_normalizer_F hp x hg)
+    mem_normalizer_centralizer_of_mem_normalizer (sr629_centralizer_le_normalizer_F hp x hg)
   have hzCF : z ∉ centralizer (smallRankF p f x : Set G) := by
     intro hz
     apply hFne
@@ -98,14 +100,14 @@ theorem s630_exists_sylow (c : S62Config p P M x z T) {f : ℕ} (hfp : f.Prime) 
     · intro hh
       have hhC := hKC hh
       have hghC := (mem_normalizer_iff.mp hg h).mp hhC
-      rw [hKchar _ hghC, sr630e_orderOf_conj]
+      rw [hKchar _ hghC, ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]
       exact (hKchar h hhC).mp hh
     · intro hh
       have hghC := hKC hh
       have hhC := (mem_normalizer_iff.mp hg h).mpr hghC
       rw [hKchar h hhC]
       have h1 := (hKchar _ hghC).mp hh
-      rwa [sr630e_orderOf_conj] at h1
+      rwa [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq] at h1
   have hBp : IsPGroup p ↥(zpowers x ⊔ zpowers z) := IsPGroup.of_card hpl.card_eq
   obtain ⟨hAcard, hAsolv⟩ :=
     sr628_card_sup_and_solvable hp hp2 c.S_isPGroup hBp c.B_le_normalizer_S
@@ -131,8 +133,8 @@ theorem s630_exists_sylow (c : S62Config p P M x z T) {f : ℕ} (hfp : f.Prime) 
   obtain ⟨E, hEK, hEp, hEc, hEA⟩ := sr628_exists_invariant_sylow hAK hcop hfp
   have hv : (Nat.card (centralizer (smallRankF p f x : Set G))).factorization f =
       (Nat.card K).factorization f := by
-    rw [hcardC, Nat.factorization_mul Nat.card_pos.ne' hp.ne_zero, Finsupp.add_apply,
-      hp.factorization, Finsupp.single_apply, ite_eq_right (Ne.symm hfp'), add_zero]
+    rw [hcardC, Nat.factorization_mul Nat.card_pos.ne' hp.ne_zero, add_apply,
+      hp.factorization, Finsupp.single_apply, ite_eq_right hfp', add_zero]
   have hEsyl : IsSylowOf f E (centralizer (smallRankF p f x : Set G)) :=
     isSylowOf_of_card (hEK.trans hKC) (by rw [hEc, hv])
   exact ⟨E, hEK.trans hKC, hEp, (isSylowOf_iff.mp hEsyl).2.2, hEA⟩
@@ -178,7 +180,7 @@ theorem s630_evasion (h65 : S62Prop65) (c : S62Config p P M x z T)
     by_contra hEM
     have hlt : E ⊓ M < E :=
       lt_of_le_of_ne inf_le_left fun heq => hEM (heq.symm.le.trans inf_le_right)
-    obtain ⟨y, hyE, hyN, hyY⟩ := sr628_exists_mem_normalizer_not_mem hEp hlt
+    obtain ⟨y, hyE, hyN, hyY⟩ := kx_exists_mem_normalizer_not_mem_of_lt hEp hlt
     exact hyY ⟨hyE, hN hyN⟩
   exact hFne ((inf_eq_left.mpr (hFE.trans hEM)).symm.trans hFM)
 
@@ -221,7 +223,7 @@ theorem s630_concl_of_core (hK : KFactZAction629) (c : S62Config p P M x z T)
         ((smallRankS x T ⊓ centralizer (smallRankF p f x : Set G) : Subgroup G) : Set G) := by
       rw [zpowers_le]
       exact inf_normalizer_le_normalizer_inf
-        ⟨hzS (mem_zpowers z), sr630c_mem_normalizer_centralizer hzF⟩
+        ⟨hzS (mem_zpowers z), mem_normalizer_centralizer_of_mem_normalizer hzF⟩
     have hN := c.normalizer_le inf_le_left hne hz0
     have hFC : smallRankF p f x ≤ centralizer
         ((smallRankS x T ⊓ centralizer (smallRankF p f x : Set G) : Subgroup G) : Set G) := by

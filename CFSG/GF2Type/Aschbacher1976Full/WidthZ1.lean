@@ -2,6 +2,7 @@ module
 
 public import CFSG.GF2Type.Aschbacher1976Full.WidthStab
 public import CFSG.GF2Type.Aschbacher1976Common.CyclicTICommute
+import CFSG.Shared.GF2Type.Aschbacher1976Full.Defs
 
 public section
 
@@ -16,13 +17,7 @@ variable {G : Type} [Group G] [Finite G]
 omit [Finite G] in
 theorem conjugate_one' {H : Subgroup G} : conjugate H 1 = H := by
   ext x
-  simp [mem_conjugate_iff]
-
-omit [Finite G] in
-theorem card_conjugate' (Z : Subgroup G) (g : G) :
-    Nat.card ↥(conjugate Z g) = Nat.card ↥Z := by
-  unfold conjugate
-  rw [Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective]
+  simp [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
 
 omit [Finite G] in
 theorem isCyclic_conjugate' (Z : Subgroup G) [IsCyclic Z] (g : G) :
@@ -65,18 +60,18 @@ theorem z1_mem_F (hD : Z4Data z w Z A) (hz : orderOf z = 2) (hF2 : IsPGroup 2 (F
   have := hD.cyc
   have hAH : ∀ y ∈ conjugate Z g, y ∈ Hz z := by
     intro y hy
-    have h1 := hg _ (mem_conjugate_iff.mp hy)
+    have h1 := hg _ (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hy)
     have e : g⁻¹ * (g * y * g⁻¹) * g = y := by group
     rwa [e] at h1
   have hcard : Nat.card ↥(conjugate Z g) = 4 := by
-    rw [card_conjugate', hD.card_Z]
+    rw [GH74.GLS.Stage1.Thm3.Sec8.conjugate_card, hD.card_Z]
   have hA2 : IsPGroup 2 ↥(conjugate Z g) := IsPGroup.of_card (n := 2) (by rw [hcard]; norm_num)
   have hA4 : 4 ≤ Nat.card ↥(conjugate Z g) := by rw [hcard]
   have hA_cyc : IsCyclic ↥(conjugate Z g) := isCyclic_conjugate' Z g
   have hTI : ∀ g' : G, conjugate (conjugate Z g) g' = conjugate Z g ∨
       conjugate Z g ⊓ conjugate (conjugate Z g) g' = ⊥ := by
     intro g'
-    rw [conjugate_conjugate]
+    rw [CenterFour.cj_conj_conj]
     rcases conj_pair_eq_or_disjoint hD hz hF2 g (g * g') with h1 | h1
     · exact Or.inl h1.symm
     · exact Or.inr h1
@@ -87,14 +82,14 @@ theorem z1_mem_F (hD : Z4Data z w Z A) (hz : orderOf z = 2) (hF2 : IsPGroup 2 (F
     intro f
     constructor
     · intro hf
-      exact Fz_conj_mem (hAH y hy) hf
+      exact LeafQ8.Fz_conj_mem (hAH y hy) hf
     · intro hf
-      have h1 := Fz_conj_mem ((Hz z).inv_mem (hAH y hy)) hf
+      have h1 := LeafQ8.Fz_conj_mem ((Hz z).inv_mem (hAH y hy)) hf
       have e : y⁻¹ * (y * f * y⁻¹) * y⁻¹⁻¹ = f := by group
       rwa [e] at h1
   obtain ⟨k', hk'⟩ : ∃ k' : G, k' = g⁻¹ * k * g := ⟨_, rfl⟩
   have hk'A : k' ∈ conjugate Z g := by
-    apply mem_conjugate_iff.mpr
+    apply ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mpr
     rw [hk', show g * (g⁻¹ * k * g) * g⁻¹ = k by group]
     exact hkZ
   have hk'H : k' ∈ Hz z := hAH k' hk'A
@@ -106,7 +101,7 @@ theorem z1_mem_F (hD : Z4Data z w Z A) (hz : orderOf z = 2) (hF2 : IsPGroup 2 (F
     have haS : a ∈ conjugate Z g ⊔ Fz z := Subgroup.mem_sup_right ha
     have hh1 : conjugate (conjugate Z g) a ≤ conjugate Z g ⊔ Fz z := by
       intro y hy
-      rw [mem_conjugate_iff] at hy
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hy
       have hyA : y = a⁻¹ * (a * y * a⁻¹) * a⁻¹⁻¹ := by group
       rw [hyA]
       exact (conjugate Z g ⊔ Fz z).mul_mem
@@ -119,13 +114,13 @@ theorem z1_mem_F (hD : Z4Data z w Z A) (hz : orderOf z = 2) (hF2 : IsPGroup 2 (F
       rw [conjugate_one']
       exact hk'A
     have hy : a⁻¹ * k' * a ∈ conjugate (conjugate Z g) a := by
-      apply mem_conjugate_iff.mpr
+      apply ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mpr
       rw [show a * (a⁻¹ * k' * a) * a⁻¹ = k' by group]
       exact hk'A
     exact commute_of_conjugate_le hA_cyc hA2 hA4 hTI hS hg1 hh1 k' hk1 (a⁻¹ * k' * a) hy
   have hF_c : ∀ a ∈ Fz z, a⁻¹ * k'⁻¹ * a * k' ∈ Fz z := by
     intro a ha
-    have h2 : k'⁻¹ * a * k'⁻¹⁻¹ ∈ Fz z := Fz_conj_mem ((Hz z).inv_mem hk'H) ha
+    have h2 : k'⁻¹ * a * k'⁻¹⁻¹ ∈ Fz z := LeafQ8.Fz_conj_mem ((Hz z).inv_mem hk'H) ha
     rw [inv_inv] at h2
     have h3 := (Fz z).mul_mem ((Fz z).inv_mem ha) h2
     simpa only [mul_assoc] using h3
@@ -156,7 +151,7 @@ theorem z1_mem_F (hD : Z4Data z w Z A) (hz : orderOf z = 2) (hF2 : IsPGroup 2 (F
       _ = a * c ^ 2 := by rw [sq, mul_assoc]
   have hz1H : g⁻¹ * z * g ∈ Hz z := by
     apply hAH
-    apply mem_conjugate_iff.mpr
+    apply ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mpr
     rw [show g * (g⁻¹ * z * g) * g⁻¹ = z by group]
     exact hD.mem_z
   have hmem : g⁻¹ * z * g ∈ stabSub hD hz := by

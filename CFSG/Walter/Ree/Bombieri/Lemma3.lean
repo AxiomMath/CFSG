@@ -45,7 +45,7 @@ theorem coeff_zero_eq_zero {k t : ℕ} {σ : K ≃+* K} (hσ : ∀ x, σ x = x ^
   · rw [Finset.sum_eq_single 0 (fun α _ hα => by
       rw [zero_pow (by have := one_le_expo (t := t) hα; omega), mul_zero])
       (fun h' => absurd h0 h')] at h
-    simp only [expo, Finsupp.coe_zero, Pi.zero_apply, zero_mul, Finset.sum_const_zero,
+    simp only [expo, FunLike.coe_zero, Pi.zero_apply, zero_mul, Finset.sum_const_zero,
       pow_zero, mul_one] at h
     exact (castThree K).injective (by rw [h, map_zero])
   · simpa using h0

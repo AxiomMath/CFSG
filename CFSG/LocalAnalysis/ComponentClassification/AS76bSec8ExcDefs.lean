@@ -100,3 +100,17 @@ structure LeviData (Z D Q H L : Subgroup C) : Prop where
   ∀ x : C, x * x = 1 → x ≠ 1 → ∃ y ∈ reps, IsConj y x
 
 end CFSG.ComponentClassification.RankTwoExceptional.Exc
+
+end
+
+namespace CFSG.ComponentClassification.RankTwoExceptional.E8
+
+public theorem card_zx_le_two_of_forall {C : Type*} [Group C] {x : C}
+    (h : ∀ w ∈ Exc.zx x, w = 1 ∨ w = x) : Nat.card (Exc.zx x) ≤ 2 := by
+  have hsub : ((Exc.zx x : Subgroup C) : Set C) ⊆ {1, x} := fun w hw => h w hw
+  calc Nat.card (Exc.zx x) = ((Exc.zx x : Subgroup C) : Set C).ncard :=
+        Nat.card_coe_set_eq _
+    _ ≤ ({1, x} : Set C).ncard := Set.ncard_le_ncard hsub (Set.toFinite _)
+    _ ≤ 2 := (Set.ncard_insert_le _ _).trans (by simp)
+
+end CFSG.ComponentClassification.RankTwoExceptional.E8

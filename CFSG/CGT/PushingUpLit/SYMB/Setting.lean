@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.BHS6.SymAssemblyBlock
 public import CFSG.LocalAnalysis.ComponentClassification.PresentationLocalSymplecticSix
 public import CFSG.CGT.PushingUpLit.BHS6.SymAssembly
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -81,10 +82,10 @@ theorem sym_omegaOneCenter_baum_le_ker (S : SymSetting G T V n φ ψ T') (h4 : 4
   have hcomm := h𝓔.comm_le S.data.normal
   have hAn := h𝓔.img_eq_alt S.odd S.swaps S.comm S.nonempty
   intro z hz
-  have hzB : z ∈ baum T := C1GN.omegaOneCenterOf_le_self _ hz
+  have hzB : z ∈ baum T := RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _ hz
   have hzG : z ∈ G := S.sylow.1 ((inf_le_left : baum T ≤ T) hzB)
   refine mem_kerG.2 ⟨hzG, ?_⟩
-  have hVG : V ≤ G := (S.vQ.trans (C1GN.omegaOneCenterOf_le_self _)).trans
+  have hVG : V ≤ G := (S.vQ.trans (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _)).trans
     (CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 G)
   have hker : ∀ v : Γ, v ∈ V → ∀ hv : v ∈ G, φ ⟨v, hv⟩ = 1 := by
     intro v hv hvG

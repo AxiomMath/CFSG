@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5LACent
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FFAutSurj
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FFClassModelAux1
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FFSimAct
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -71,7 +72,7 @@ theorem sec5la_mulAut_omegaProj_eq_one (hQ : Q.Nondegenerate)
     simpa only [coe_ffSimOmegaAct, coe_omegaToProj, projSimAct_mk, projActAux_toProj] using h
   have hproj_or : simAct Q γ (u : OGroup Q) = (u : OGroup Q) ∨
       simAct Q γ (u : OGroup Q) = piOrth Q * (u : OGroup Q) :=
-    toProj_eq_or_eq_piOrth hproj
+    fg_toProj_eq_or hproj
   have hfix2 : simAct Q (γ * γ) (u : OGroup Q) = (u : OGroup Q) := by
     rcases hproj_or with h1 | h1
     · calc simAct Q (γ * γ) (u : OGroup Q)
@@ -88,7 +89,7 @@ theorem sec5la_mulAut_omegaProj_eq_one (hQ : Q.Nondegenerate)
         _ = (u : OGroup Q) := by rw [piOrth_mul_self, one_mul]
   obtain ⟨c, hc⟩ := γ.2
   have hcc : c * c = 1 := by
-    rcases aux_unit_eq_one_or_neg_one c with h1 | h1 <;> rw [h1] <;> decide
+    rcases units_three c with h1 | h1 <;> rw [h1] <;> decide
   have hsim : IsSimilitude Q ((γ * γ : simGroup Q) : V ≃ₗ[ZMod 3] V) 1 := by
     rw [Subgroup.coe_mul, ← hcc]
     exact aux_isSimilitude_mul hc hc

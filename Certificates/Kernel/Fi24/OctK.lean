@@ -3,7 +3,6 @@ module
 public import Certificates.Data.Kernel.Fi24Oct
 public import CFSG.Sporadic.Fi24.OctadData
 import CFSG.Certificates.Kernel.Common.Harness
-public import CFSG.Sporadic.Fi24.ExtCert
 
 public section
 

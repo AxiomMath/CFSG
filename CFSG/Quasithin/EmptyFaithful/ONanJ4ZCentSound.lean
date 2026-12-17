@@ -1,7 +1,9 @@
 module
 
-public import Certificates.Certificate9685
 public import Certificates.Certificate9686
+import Certificates.Kernel.J4M2.Base
+import Certificates.Kernel.J4R0.Facts
+import Certificates.Kernel.J4ZC9686.Facts
 
 public section
 
@@ -9,18 +11,12 @@ namespace CFSG.Quasithin.J4ZCent
 
 open CFSG.Sporadic.J4 CFSG.Sporadic.J4.Native CFSG.Sporadic.J4.ZCent
 open CFSG.Sporadic.J4.QT (Mx Mx_injective)
-open CFSG.Quasithin.J4M2 (gE gmats gmats_size M2 cE Kgrp Qgrp rho sigPerm phiRN Mx_gE gE_mem_M2
+open CFSG.Quasithin.J4M2 (gE gmats M2 cE Kgrp Qgrp rho sigPerm phiRN Mx_gE gE_mem_M2
   rowsMatrix_inv_of_mul rho_gE_perm)
 open CFSG.QuasithinUnique.Vol2Native.A312L.M22Lat (p5Gens)
 open CFSG.QuasithinUnique.Vol2Native.A312L.PermLat (RN rawIsEnc closedH elts eqCert
   closure_eq_of_eqCert card_closure_of_closedH mem_closure_iff_H)
 open scoped commutatorElement
-
-theorem r0Facts_spec : R0Facts :=
-  Certificates.certificate9685
-
-theorem b0Facts_spec : B0Facts :=
-  Certificates.certificate9686
 
 @[expose] def SD : Setup := setup gmats
 
@@ -36,14 +32,14 @@ theorem chkBase_parts {gm : Array (Array V2)} {S : Setup} (h : chkBase gm S = tr
   exact ⟨h1, h5, h6, h7⟩
 
 theorem gmI_getElem {n : ℕ} (hn : n < 32) : gmI[n]! = invRows gmats[n]! := by
-  have h : n < gmats.size := by rw [gmats_size]; exact hn
+  have h : n < gmats.size := by rw [CertificateChecks.KernelJ4M2.gmats_size]; exact hn
   unfold gmI
   rw [getElem!_pos _ n (by simpa using h), getElem!_pos gmats n h]
   simp
 
 theorem gmI_size : gmI.size = 32 := by
   unfold gmI
-  rw [Array.size_map, gmats_size]
+  rw [Array.size_map, CertificateChecks.KernelJ4M2.gmats_size]
 
 theorem SD_git_getElem {n : ℕ} (hn : n < 32) : SD.git[n]! = frTable gmI[n]! :=
   getElem!_map_frTable (m := gmI) (by rw [gmI_size]; exact hn)
@@ -73,14 +69,8 @@ theorem getD_ok {k : ℕ} {L : List (List ℤ)} (h : ∀ w ∈ L, WordOK k w) (i
     intro l hl
     simp at hl
 
-theorem b0El_mem {i : ℕ} (hi : i < 16) : b0El i ∈ B0 :=
-  Subgroup.subset_closure (List.mem_map.2 ⟨i, List.mem_range.2 hi, rfl⟩)
-
 theorem evalW_b0El_mem {w : List ℤ} (hw : WordOK 16 w) : evalW b0El w ∈ B0 :=
-  mem_of_evalW b0El (fun _ hn => b0El_mem hn) hw
-
-theorem rEl_mem {j : ℕ} (hj : j < 15) : rEl j ∈ R0 :=
-  Subgroup.subset_closure (List.mem_map.2 ⟨j, List.mem_range.2 hj, rfl⟩)
+  mem_of_evalW b0El (fun _ hn => CertificateChecks.KernelJ4ZC9686.b0El_mem' hn) hw
 
 theorem R0_le_B0 : R0 ≤ B0 := by
   rw [R0, Subgroup.closure_le]
@@ -145,7 +135,7 @@ include hM hb
 theorem Mx_b0El {i : ℕ} (hi : i < 16) :
     Mx (b0El i) = rowsMatrix SD.b[i]! ∧ wfR SD.b[i]! = true ∧
       Mx (b0El i)⁻¹ = rowsMatrix SD.bi[i]! ∧ wfR SD.bi[i]! = true := by
-  have hs : gmats.size = 32 := gmats_size
+  have hs : gmats.size = 32 := CertificateChecks.KernelJ4M2.gmats_size
   have hmain := rowsMatrix_wordT (gens := gE) (m := gmats) (mi := gmI)
     (fun n hn => (Mx_gE_inv hM hb (by omega)).1)
     (fun n hn => (Mx_gE_inv hM hb (by omega)).2.1)
@@ -289,7 +279,7 @@ theorem rProdN_mem (n c : ℕ) (hn : n ≤ 15) : rProdN n c ∈ R0 := by
     rw [List.range_succ, List.foldl_append]
     simp only [List.foldl_cons, List.foldl_nil]
     split_ifs
-    · exact Subgroup.mul_mem _ h1 (rEl_mem (by omega))
+    · exact Subgroup.mul_mem _ h1 (CertificateChecks.KernelJ4R0.rEl_mem_R0 (by omega))
     · exact h1
 
 theorem rProd_mem (c : ℕ) : rProd c ∈ R0 := rProdN_mem 15 c le_rfl
@@ -344,8 +334,6 @@ theorem SD_bit_getElem {i : ℕ} (hi : i < 16) : SD.bit[i]! = frTable SD.bi[i]! 
 theorem SD_bt_getElem {i : ℕ} (hi : i < 16) : SD.bt[i]! = frTable SD.b[i]! :=
   getElem!_map_frTable (m := SD.b) (by rw [SD_b_size]; exact hi)
 
-theorem tEl_zero : tEl 0 = 1 := rfl
-
 theorem mem_R0_of_rExp (hM : MatFacts) (hb : chkBase gmats SD = true) {x : J} {c : ℕ}
     (hx : Mx x = rowsMatrix (rExp SD.rt c)) : x ∈ R0 := by
   have hxe : x = rProd c := Mx_injective (hx.trans (Mx_rProd hM hb c).1.symm)
@@ -356,8 +344,6 @@ section R0
 
 variable (hR : R0Facts)
 include hR
-
-theorem card_R0 : Nat.card R0 = 2 ^ 15 := hR.card_R0
 
 end R0
 
@@ -372,12 +358,10 @@ theorem B0_le_normalizer_R0 : B0 ≤ Subgroup.normalizer (R0 : Set J) := fun _ h
 theorem R0_normal {b : J} (hb' : b ∈ B0) {r : J} (hr : r ∈ R0) : b * r * b⁻¹ ∈ R0 :=
   hR.normal b hb' r hr
 
-theorem B0_subset_TR : ∀ x ∈ B0, ∃ i < 60, ∃ r ∈ R0, x = tEl i * r := hR.cover
-
 theorem card_B0_le : Nat.card B0 ≤ 60 * 2 ^ 15 := by
   have h : ∀ x : B0, ∃ p : Fin 60 × R0, (x : J) = tEl p.1 * (p.2 : J) := by
     intro x
-    obtain ⟨i, hi, r, hr, hxr⟩ := B0_subset_TR hR x x.2
+    obtain ⟨i, hi, r, hr, hxr⟩ := R0Facts.cover hR x x.2
     exact ⟨(⟨i, hi⟩, ⟨r, hr⟩), hxr⟩
   choose f hf using h
   have hinj : Function.Injective f := by
@@ -386,7 +370,7 @@ theorem card_B0_le : Nat.card B0 ≤ 60 * 2 ^ 15 := by
     rw [hf x, hf y, hxy]
   calc Nat.card B0 ≤ Nat.card (Fin 60 × R0) := Nat.card_le_card_of_injective f hinj
     _ = 60 * 2 ^ 15 := by
-      rw [Nat.card_prod, card_R0 hR]
+      rw [Nat.card_prod, R0Facts.card_R0 hR]
       simp
 
 theorem center_R0 {x : J} (hx : x ∈ R0) (hc : ∀ r ∈ R0, x * r = r * x) :
@@ -440,7 +424,7 @@ theorem B0_perfect : ⁅B0, B0⁆ = B0 := by
       apply Mx_injective
       rw [← hwm, heq, hgm]
     rw [SetLike.mem_coe, hel]
-    exact evalW_perfWord_mem b0El (fun n hn => b0El_mem hn) _ (perfW_getD_ok i)
+    exact evalW_perfWord_mem b0El (fun n hn => CertificateChecks.KernelJ4ZC9686.b0El_mem' hn) _ (perfW_getD_ok i)
 
 end Perfect
 
@@ -470,25 +454,8 @@ theorem mem_B0_of_inTR {y : J} {X : Array V2} (hy : Mx y = rowsMatrix X)
   rw [this]
   exact Subgroup.mul_mem _ (tEl_mem_B0 i) (R0_le_B0 hz)
 
-omit hM hb hK in
-theorem conj_mem_B0_of_gens {g : J} (h : ∀ i < 16, g * b0El i * g⁻¹ ∈ B0) {x : J} (hx : x ∈ B0) :
-    g * x * g⁻¹ ∈ B0 := by
-  induction hx using Subgroup.closure_induction with
-  | mem y hy =>
-    obtain ⟨i, hi, rfl⟩ := List.mem_map.1 hy
-    exact h i (List.mem_range.1 hi)
-  | one => simp
-  | mul x y _ _ ihx ihy =>
-    have : g * (x * y) * g⁻¹ = (g * x * g⁻¹) * (g * y * g⁻¹) := by group
-    rw [this]
-    exact Subgroup.mul_mem _ ihx ihy
-  | inv x _ ih =>
-    have : g * x⁻¹ * g⁻¹ = (g * x * g⁻¹)⁻¹ := by group
-    rw [this]
-    exact Subgroup.inv_mem _ ih
-
 theorem conj_mem_B0_gE {k : ℕ} (hk : k < 12) {x : J} (hx : x ∈ B0) : gE k * x * (gE k)⁻¹ ∈ B0 := by
-  refine conj_mem_B0_of_gens (fun i hi => ?_) hx
+  refine CertificateChecks.KernelJ4ZC9686.conj_mem_of_gens (fun i hi => ?_) hx
   obtain ⟨hgk, hgki, -, -⟩ := Mx_gE_inv hM hb (show k < 32 by omega)
   obtain ⟨hgm, -, -, -⟩ := Mx_b0El hM hb hi
   refine mem_B0_of_inTR hM hb (X := mulT (mulT gmats[k]! SD.bt[i]!) SD.git[k]!) ?_
@@ -504,7 +471,7 @@ theorem Mx_cE_inv :
   obtain ⟨-, hbi, -, -⟩ := Mx_gE_inv hM hb (show 13 < 32 by norm_num)
   have hc : Mx cE = rowsMatrix (cMatZ gmats SD) := by
     have h1 : SD.gt[13]! = frTable gmats[13]! :=
-      getElem!_map_frTable (m := gmats) (by rw [gmats_size]; norm_num)
+      getElem!_map_frTable (m := gmats) (by rw [CertificateChecks.KernelJ4M2.gmats_size]; norm_num)
     unfold cE
     rw [commutatorElement_def, map_mul, map_mul, map_mul, ha, hbm, hai, hbi]
     unfold cMatZ
@@ -513,7 +480,7 @@ theorem Mx_cE_inv :
   exact ⟨hc, rowsMatrix_inv_of_mul hc (chkK_parts hK).1⟩
 
 theorem conj_mem_B0_cE {x : J} (hx : x ∈ B0) : cE * x * cE⁻¹ ∈ B0 := by
-  refine conj_mem_B0_of_gens (fun i hi => ?_) hx
+  refine CertificateChecks.KernelJ4ZC9686.conj_mem_of_gens (fun i hi => ?_) hx
   obtain ⟨hc, hci⟩ := Mx_cE_inv hM hb hK
   obtain ⟨hgm, -, -, -⟩ := Mx_b0El hM hb hi
   refine mem_B0_of_inTR hM hb
@@ -596,9 +563,6 @@ end Rho
 
 section RhoGens
 
-theorem gE_mem_M2_of_lt
-    (hM : MatFacts) {n : ℕ} (hn : n < 32) : gE n ∈ M2 := gE_mem_M2 hM hn
-
 theorem rhoJ_gE
     (hF : J4Facts) {n : ℕ} (hn : n < 32) :
     rhoJ hF (gE n) = sigPerm n := by
@@ -625,11 +589,11 @@ theorem b0Perm_eq (i : ℕ) : b0Perm i = evalW sigPerm (g0W.getD i []) := by
 
 theorem b0El_mem_M2
     (hM : MatFacts) (i : ℕ) : b0El i ∈ M2 :=
-  mem_of_evalW gE (fun _ hn => gE_mem_M2_of_lt hM hn) (getD_ok g0W_ok i)
+  mem_of_evalW gE (fun _ hn => CFSG.Quasithin.J4M2.gE_mem_M2 hM hn) (getD_ok g0W_ok i)
 
 theorem rhoJ_b0El
     (hF : J4Facts) (i : ℕ) : rhoJ hF (b0El i) = b0Perm i := by
-  have h := (rhoJ_evalW hF (gens := gE) (k := 32) (fun _ hn => gE_mem_M2_of_lt hF.mat hn)
+  have h := (rhoJ_evalW hF (gens := gE) (k := 32) (fun _ hn => CFSG.Quasithin.J4M2.gE_mem_M2 hF.mat hn)
     (getD_ok g0W_ok i)).2
   rw [b0Perm_eq]
   unfold b0El
@@ -654,10 +618,6 @@ section RhoGroups
 
 variable (hρ : B0Facts)
 include hρ
-
-theorem closure_b0Perms_eq : Subgroup.closure {p | p ∈ b0Perms} = LamP := hρ.closure_b0
-
-theorem card_LamP : Nat.card LamP = 960 := hρ.card_LamP
 
 theorem tPerm_not_mem_P2 {i : ℕ} (hi : i < 60) (hi0 : i ≠ 0) : tPerm i ∉ P2 :=
   hρ.tPerm_not i hi hi0
@@ -742,7 +702,7 @@ theorem mem_rhoB {H : Subgroup J} {p : Equiv.Perm (Fin 77)} :
 include hF
 
 theorem rhoB_B0 (hρ : B0Facts) : rhoB hF B0 = LamP := by
-  rw [← closure_b0Perms_eq hρ]
+  rw [← B0Facts.closure_b0 hρ]
   apply le_antisymm
   · intro p hp
     obtain ⟨x, hx, hxM, rfl⟩ := (mem_rhoB hF).1 hp
@@ -751,12 +711,12 @@ theorem rhoB_B0 (hρ : B0Facts) : rhoB hF B0 = LamP := by
   · rw [Subgroup.closure_le]
     intro p hp
     obtain ⟨i, hi, rfl⟩ := List.mem_map.1 hp
-    refine (mem_rhoB hF).2 ⟨b0El i, b0El_mem (List.mem_range.1 hi), b0El_mem_M2 hF.mat i, ?_⟩
+    refine (mem_rhoB hF).2 ⟨b0El i, CertificateChecks.KernelJ4ZC9686.b0El_mem' (List.mem_range.1 hi), b0El_mem_M2 hF.mat i, ?_⟩
     rw [← rhoJ_of_mem hF (b0El_mem_M2 hF.mat i), rhoJ_b0El hF]
 
 theorem mem_R0_of_rhoJ_eq_one (hρ : B0Facts) (hR : R0Facts) {x : J}
     (hx : x ∈ B0) (h1 : rhoJ hF x = 1) : x ∈ R0 := by
-  obtain ⟨i, hi, r, hr, rfl⟩ := B0_subset_TR hR x hx
+  obtain ⟨i, hi, r, hr, rfl⟩ := R0Facts.cover hR x hx
   rw [rhoJ_mul hF (tEl_mem_M2 hF i) (R0_le_M2 hF.mat hr), rhoJ_tEl hF] at h1
   have hP : tPerm i ∈ P2 := by
     have : tPerm i = (rhoJ hF r)⁻¹ := eq_inv_of_mul_eq_one_left h1
@@ -764,7 +724,7 @@ theorem mem_R0_of_rhoJ_eq_one (hρ : B0Facts) (hR : R0Facts) {x : J}
     exact Subgroup.inv_mem _ (rhoJ_mem_P2 hF hr)
   by_cases hi0 : i = 0
   · subst hi0
-    rw [tEl_zero, one_mul]
+    rw [CertificateChecks.KernelJ4R0.tEl_zero', one_mul]
     exact hr
   · exact absurd hP (tPerm_not_mem_P2 hρ hi hi0)
 

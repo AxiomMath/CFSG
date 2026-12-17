@@ -2,6 +2,11 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11L2Q5cSzFF
 public import CFSG.Quasithin.Vol2.Ch11L2Q5cL34
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Quasithin.Vol2.Ch11SecQ9bKGB
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_16
 
 public section
 
@@ -13,7 +18,7 @@ theorem ordA_one_two_pow_ne_20160 {n : ℕ} (hn : 1 ≤ n) : ordA 1 (2 ^ n) ≠ 
   intro h
   obtain ⟨r, hr, hm⟩ := (CFSG.Timmesfeld.Orders.profile_ordA (n := 1) le_rfl hn).two
   have h6 : n * (1 * (1 + 1) / 2) = 6 :=
-    CFSG.Timmesfeld.Orders.eq_of_two_pow_mul_odd (b := 6) hr (⟨157, by norm_num⟩ : Odd 315)
+    eq_of_pow_mul_odd (b := 6) hr (⟨157, by norm_num⟩ : Odd 315)
       (hm.symm.trans (h.trans (by norm_num)))
   have hn6 : n = 6 := by omega
   subst hn6
@@ -52,7 +57,7 @@ theorem false_of_alt_of_l34 {X : Type} [Group X] [Finite X] (f : K →* X)
     (hf : Function.Surjective f) {n : ℕ} (hn5 : 5 ≤ n) (hn7 : n ≤ 7)
     (e : X ≃* alternatingGroup (Fin n)) : False := by
   have hc : Nat.card X = n.factorial / 2 := by
-    rw [Nat.card_congr e.toEquiv, card_alt (by omega)]
+    rw [Nat.card_congr e.toEquiv, card_altGroup (by omega)]
   refine false_of_card_lt_of_l34 hY hN hQ ψ hψ hL f hf ?_ ?_ <;> rw [hc]
   · interval_cases n <;> decide
   · interval_cases n <;> decide
@@ -90,7 +95,7 @@ theorem false_of_psl2_of_l34 {X : Type} [Group X] [Finite X] (f : K →* X)
     False := by
   have : IsSimpleGroup X := (CFSG.LieType.Simplicity.fam_PSL_simplicity X 2 p 1 h).2
   refine false_of_simple_of_l34 hY hN hQ ψ hψ hL f hf fun hc => ?_
-  have h2 := two_mul_card_isPSL_two (by omega) h
+  have h2 := SecA.C11P9B.two_mul_card_of_isPSL2 (by omega) h
   rw [hc] at h2
   exact false_of_isPSL3_of_card (k := 2) le_rfl hL hp (by omega)
     (by rw [card_isPSL_three_two_two hL]; exact h2)
@@ -109,7 +114,7 @@ theorem false_of_sz_of_l34 {X : Type} [Group X] [Finite X]
     (f : K →* X) (hf : Function.Surjective f) {e : ℕ} (h : IsSz e X) : False := by
   have : IsSimpleGroup X := (CFSG.LieType.Simplicity.fam_2b2_simplicity X 2 e h).2
   refine false_of_simple_of_l34 hY hN hQ ψ hψ hL f hf fun hc => ?_
-  exact not_three_dvd_card_isSz h (by rw [hc]; norm_num)
+  exact H13.A6.SzCase.not_three_dvd_of_isSz h (by rw [hc]; norm_num)
 
 theorem false_of_m22_of_l34 (hM : FactMathieuOrders) {X : Type} [Group X] [Finite X]
     (f : K →* X) (hf : Function.Surjective f) (h : IsSporadic .M22 X) : False := by

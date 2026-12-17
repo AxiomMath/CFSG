@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscS16H
 public import CFSG.ClassicalInvolution.Asc77.AscS22CB
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -89,7 +92,7 @@ theorem hyp51At_of_zStar {B : Subgroup G} {c z : G} (hzB : z ∈ B) (hz1 : z ≠
       have hmem2 : (⟨z, hzC⟩ : ↥(Subgroup.centralizer ({c} : Set G)))⁻¹ * ⟨c ^ k, hyC⟩ *
           ((⟨z, hzC⟩ : ↥(Subgroup.centralizer ({c} : Set G)))⁻¹ * ⟨c ^ k, hyC⟩) = 1 :=
         Subtype.ext hsq
-      have h1 := T7H.eq_one_of_mem_odd_of_sq
+      have h1 := eq_one_of_mul_self_of_odd
         (CFSG.ComponentClassification.OddCore.odd_card ↥(Subgroup.centralizer ({c} : Set G)))
         hmem hmem2
       have h2 : z⁻¹ * c ^ k = 1 := congrArg Subtype.val h1
@@ -125,8 +128,8 @@ theorem hyp51At_B (h : Hyp22Setting p f Ω K K' K₃ z u₁ u₂ u₃) {c : G}
     (hcB : c ∈ Subgroup.closure ({u₁ * u₂, z, u₂ * u₃} : Set G)) (hcz : c ≠ z)
     (hzs : z ∈ zStarOf (Subgroup.centralizer ({c} : Set G))) :
     Hyp51At (Subgroup.closure ({u₁ * u₂, z, u₂ * u₃} : Set G)) c := by
-  have hzB : z ∈ Subgroup.closure ({u₁ * u₂, z, u₂ * u₃} : Set G) := T7B.mem_closure_snd
-  have hcc : c * c = 1 := Lemma52Proof.mul_self_eq_one_of_mem h.isElemAbelian_B hcB
+  have hzB : z ∈ Subgroup.closure ({u₁ * u₂, z, u₂ * u₃} : Set G) := mem_closure_snd
+  have hcc : c * c = 1 := Q3.PhilipHall.Frame.FrameAEmptyPf.elem_sq h.isElemAbelian_B hcB
   have hcomm : z * c = c * z := by
     have := h.isElemAbelian_B.1.is_comm.comm ⟨z, hzB⟩ ⟨c, hcB⟩
     exact congrArg Subtype.val this

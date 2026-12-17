@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecA1012Five
 public import CFSG.Quasithin.Background.InternalSecFFB
 public import CFSG.Quasithin.Vol2.Ch10SecA1012Two
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -23,7 +25,7 @@ theorem fsuVM_le_sup_of_eq (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A3
     calc I = ⁅I, conjClosure L T⁆ := h.symm
       _ ≤ ⁅fsuVM T L I, fsuL0 T L⁆ := Subgroup.commutator_mono (le_fsuVM T L I) le_rfl
   have hTN : T ≤ Subgroup.normalizer ((⁅fsuVM T L I, fsuL0 T L⁆ : Subgroup G) : Set G) :=
-    le_normalizer_commutator (le_normalizer_fsuVM T L I) (le_fsuM T L)
+    A5.le_normalizer_commutator (le_normalizer_fsuVM T L I) (le_fsuM T L)
   have hV : fsuVM T L I ≤ ⁅fsuVM T L I, fsuL0 T L⁆ := by
     have h : fsuV T I ≤ ⁅fsuVM T L I, fsuL0 T L⁆ := conjClosure_le fun s hs i hi =>
       (Subgroup.mem_normalizer_iff.mp (hTN hs) i).mp (hI hi)
@@ -52,7 +54,7 @@ theorem autOn_conjugate_ne (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A3
   have hUV : fsuUL T L I ≤ fsuVM T L I :=
     Subgroup.le_normalizer_iff_commutator_le_left.mp hLV
   have hUtV : CFSG.conjugate (fsuUL T L I) t ≤ fsuVM T L I := by
-    have h := conjugate_mono hUV t
+    have h := GH74.GLS.C3.Layer1.Back.conjugate_le_conjugate' hUV t
     rwa [conjugate_fsuVM (le_fsuM T L ht)] at h
   have h2' : (CFSG.conjugate (fsuUL T L I) t).subgroupOf (fsuVM T L I) =
       (fsuUL T L I).subgroupOf (fsuVM T L I) := h2
@@ -118,7 +120,7 @@ theorem not_isFFModule_of_case_five
       L ≤ Subgroup.normalizer (J : Set G) → J = ⊥ ∨ J = CFSG.conjugate I s := by
     intro J hJ hLJ
     have hJ' : CFSG.conjugate J s⁻¹ ≤ I := by
-      have h := conjugate_mono hJ s⁻¹
+      have h := GH74.GLS.C3.Layer1.Back.conjugate_le_conjugate' hJ s⁻¹
       rwa [conjugate_conjugate, mul_inv_cancel, conjugate_one] at h
     have hback : CFSG.conjugate (CFSG.conjugate J s⁻¹) s = J := by
       rw [conjugate_conjugate, inv_mul_cancel, conjugate_one]
@@ -140,13 +142,13 @@ theorem not_isFFModule_of_case_five
     have hsl : s⁻¹ * l * s ∈ L := by
       simpa using (Subgroup.mem_normalizer_iff.mp ((Subgroup.normalizer _).inv_mem hsN) l).mp hl
     have hsi : s⁻¹ * i * s ∈ CFSG.conjugate I s := by
-      rw [mem_conjugate_iff]
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
       simpa [mul_assoc] using hi
     have h1 := Subgroup.mem_centralizer_iff.mp (h hsi) _ hsl
     have h2 := congrArg (fun x => s * x * s⁻¹) h1
     simpa [mul_assoc] using h2
   have hLU : L ≤ Subgroup.normalizer (fsuUL T L I : Set G) :=
-    le_normalizer_commutator hLV Subgroup.le_normalizer
+    A5.le_normalizer_commutator hLV Subgroup.le_normalizer
   have hcommU : ⁅fsuUL T L I, L⁆ ≠ ⊥ := fun h =>
     hcommI (le_bot_iff.mp (h ▸ Subgroup.commutator_mono hIU le_rfl))
   have hCU : L ⊓ Subgroup.centralizer (fsuUL T L I : Set G) = pCoreOf 2 L :=
@@ -158,15 +160,15 @@ theorem not_isFFModule_of_case_five
     hyp.fsu.faithful hyp.not_normal
   have hsU : IsSimpleGroup ↥(autOn L (fsuUL T L I)) := e.isSimpleGroup
   have hncU : ∃ a b : ↥(autOn L (fsuUL T L I)), a * b ≠ b * a := by
-    obtain ⟨a, b, hab⟩ := exists_ne_of_isQuasisimple hyp.fsu.quasisimple
+    obtain ⟨a, b, hab⟩ := GH74.GLS.C3.Layer1.PumpCalc.exists_noncomm_of_isQuasisimple' hyp.fsu.quasisimple
     refine ⟨e.symm a, e.symm b, fun h => hab ?_⟩
     simpa using congrArg e h
-  have hq : CFSG.IsQuasisimple ↥(autOn L (fsuUL T L I)) := isQuasisimple_of_simple' hncU
+  have hq : CFSG.IsQuasisimple ↥(autOn L (fsuUL T L I)) := EvenSporadicStandard.Co3Std.CentT.isQuasisimple_of_isSimpleGroup_nonab hncU
   have := hyp.fsu.simple
   have hcore := qtkeCore_of_cat hyp.fsu.nonabelian hyp.fsu.qtke
   have hS : SQTKGroup ↥(autOn L (fsuUL T L I)) :=
     InternalSec.sqtkGroup_autOn hLU
-      (InternalSec.sqtkGroup_of_localSQTK hcore.1 (pCoreOf_ne_bot_of_faithful hyp.fsu.faithful))
+      (InternalSec.sqtkGroup_of_localSQTK hcore.1 (Ch11.SecE.pCoreOf_ne_bot_of_faithful hyp.fsu.faithful))
       (hCU ▸ CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L)
   have hL32 : LBarL32 L := by
     have h := card_quot_dvd_card_autOn hLI (inf_centralizer_le_pCoreOf h37 h38 hyp hLI hcommI)
@@ -202,10 +204,10 @@ theorem not_isFFModule_of_case_five
       fun φ hφ => mem_autOn_inf_normalizer h37 h38 hyp (hB.1 hφ) (hBN hφ)
     have hYU : (fsuL0 T L ⊔ T) ⊓ Subgroup.normalizer (L : Set G) ≤
         Subgroup.normalizer (fsuUL T L I : Set G) :=
-      le_normalizer_commutator (inf_le_left.trans hHN) inf_le_right
+      A5.le_normalizer_commutator (inf_le_left.trans hHN) inf_le_right
     obtain ⟨C, hC, hCne, hCe, hCc⟩ := InternalSec.isFFModule_autOn_of_offender hel.2 hUV hYU
       ⟨hBY, hB.2⟩ hnt
-    exact hnotFF ⟨C, hC.trans (autOn_le_normalizer_autOn inf_le_right), hCne, hCe, hCc⟩
+    exact hnotFF ⟨C, hC.trans (H13.autOn_le_normalizer_82 inf_le_right), hCne, hCe, hCc⟩
   intro hFF
   obtain ⟨A, hA⟩ := ((B1_4_5 hVt _).out 1 2).1 hFF
   by_cases hAU : A ≤ centSub ((fsuUL T L I).subgroupOf (fsuVM T L I))
@@ -214,7 +216,7 @@ theorem not_isFFModule_of_case_five
       mem_autOn_iff'.mpr ⟨⟨t, htV⟩, Subgroup.mem_sup_right ht, rfl⟩
     refine key (B1.conjAut tbar A) (B1.isFFStarOffender_conjAut hA htX) fun h => hA.2.1 ?_
     have hUtV : CFSG.conjugate (fsuUL T L I) t ≤ fsuVM T L I := by
-      have h' := conjugate_mono hUV t
+      have h' := GH74.GLS.C3.Layer1.Back.conjugate_le_conjugate' hUV t
       rwa [conjugate_fsuVM (le_fsuM T L ht)] at h'
     have hVsup := fsuVM_le_sup_of_eq h37 h38 hyp hVV ht htn
     have htop' : (fsuUL T L I).subgroupOf (fsuVM T L I) ⊔

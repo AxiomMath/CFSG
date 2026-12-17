@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Inspection15418Component
 public import CFSG.LieType.CurtisTits.Recognition
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -10,15 +12,6 @@ namespace CFSG.Quasithin.EmptyFaithfulMultiple
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
 
 namespace Insp15418
-
-theorem mem_of_odd_of_index_two {Γ : Type*} [Group Γ] {M : Subgroup Γ} (hM : M.index = 2)
-    {y : Γ} (hy : Odd (orderOf y)) : y ∈ M := by
-  obtain ⟨m, hm⟩ := hy
-  have e : y = (y ^ 2) ^ (m + 1) := by
-    rw [← pow_mul, show 2 * (m + 1) = orderOf y + 1 by omega, pow_succ, pow_orderOf_eq_one,
-      one_mul]
-  rw [e]
-  exact M.pow_mem (Subgroup.sq_mem_of_index_two hM y) _
 
 end Insp15418
 
@@ -84,7 +77,7 @@ theorem oTwoUpper_le_of_index_two {K : Subgroup ↥I} (hK : CFSG.IsComponent K)
   have hg3 : g' ^ 3 = 1 := orderOf_dvd_iff_pow_eq_one.mp h3
   have hodd : Odd (orderOf (QuotientGroup.mk' (CFSG.pPrimeCore 3 ↥I) g')) :=
     ho'.of_dvd_nat (orderOf_map_dvd _ g')
-  exact ⟨g', d.mem_of_mk_mem hK hg3 (Insp15418.mem_of_odd_of_index_two hidx hodd), rfl⟩
+  exact ⟨g', d.mem_of_mk_mem hK hg3 (mem_of_odd_of_index_two hidx hodd), rfl⟩
 
 theorem normal_of_index_two {K : Subgroup ↥I} (hK : CFSG.IsComponent K)
     (hidx : (K.map (QuotientGroup.mk' (CFSG.pPrimeCore 3 ↥I))).index = 2) : K.Normal := by

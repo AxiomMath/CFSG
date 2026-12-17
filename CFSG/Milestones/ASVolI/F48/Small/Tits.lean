@@ -6,6 +6,8 @@ public import CFSG.Milestones.ASVolI.F4K.Main
 import all CFSG.Milestones.ASVolI.F4
 import all CFSG.Milestones.ASVolI.F4Reductions
 public import CFSG.Milestones.ASVolI.F48.Small.Base
+import Certificates.Kernel.TitsD.Glue
+import CFSG.Shared.Milestones.ASVolI.F4Native
 
 public section
 
@@ -38,14 +40,14 @@ theorem burnsideF48s_tits_chart {E : Type} [Group E] {Gp M₁ M₂ : Subgroup E}
   have hK' : Nat.card K = 2 ^ (2 * 0 + 1) := hscope
   have hK : Nat.card K = 2 := by simpa using hK'
   obtain ⟨Φ, hΦ⟩ := burnsideF4gF4Two_key hK
-  let e1 : ↥(reeGroup K 0) ≃* Gm K 0 := MulEquiv.subgroupCongr burnsideF4gF4Two_reeGroup_eq
+  let e1 : ↥(reeGroup K 0) ≃* Gm K 0 := MulEquiv.subgroupCongr burnsideF4h_ree_reeGroup_eq
   let Φ' : ↥(reeGroup K 0) ≃* ↥twoF4M := e1.trans Φ
   obtain ⟨Θ, hΘ⟩ := burnsideF4gF4Two_commutator_equiv (reeGroup K 0) Φ'
   have hZ : Subgroup.center ↥⁅reeGroup K 0, reeGroup K 0⁆ = ⊥ := by
     have h := CFSG.ComponentClassification.OuterAutomorphisms.center_map_equiv Θ
     rw [titsD_center] at h
     exact (Subgroup.map_eq_bot_iff_of_injective _ Θ.injective).1 h
-  obtain ⟨eC, heC⟩ := burnsideF4gF4Two_exists_derivedEquiv (reeGroup K 0)
+  obtain ⟨eC, heC⟩ := burnsideF4h_tits_exists_derivedEquiv (reeGroup K 0)
     ⁅reeGroup K 0, reeGroup K 0⁆ rfl hZ
   let Ψ : ↥Gp ≃* ↥titsD := marking.symm.trans (eC.trans Θ)
   have hsup : M₁ ⊔ M₂ = Gp := hyp4.gen.trans hGp.symm
@@ -58,7 +60,7 @@ theorem burnsideF48s_tits_chart {E : Type} [Group E] {Gp M₁ M₂ : Subgroup E}
         (((eC (marking.symm y) : ↥⁅reeGroup K 0, reeGroup K 0⁆) : ModGL Tag.F4 K) ∈ P) := by
     intro M P hMP y
     have hy : (y : E) ∈ M ↔ y ∈ M.subgroupOf Gp := Iff.rfl
-    have h3 := burnsideF4gF4Two_map_derivedImage (reeGroup K 0) ⁅reeGroup K 0, reeGroup K 0⁆ P rfl
+    have h3 := burnsideF4h_tri_map_derivedImage (reeGroup K 0) ⁅reeGroup K 0, reeGroup K 0⁆ P rfl
       eC heC
     have h4 : ∀ z : DerivedCentralQuotient (reeGroup K 0),
         z ∈ derivedImage (reeGroup K 0) P ↔
@@ -137,7 +139,7 @@ open CFSG.Quasithin CFSG.Sporadic.Schreier.Tits
 
 theorem burnsideF48s_tits_match : burnsideF48s_Match titsH titsN 8 :=
   burnsideF48s_match_of_equiv fun _ _ _ β hβ hs =>
-    CFSG.Quasithin.TitsGeo.titsF48_equiv_small Certificates.certificate4190
+    CFSG.Quasithin.TitsGeo.titsF48_equiv_small CertificateChecks.KernelTitsD.facts4190
       Certificates.certificate4191 β hβ hs
 
 end Match

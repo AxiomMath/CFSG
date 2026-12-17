@@ -178,3 +178,18 @@ theorem isPrimitiveCentralIdempotent_iff (r : commutant x) :
 end PrimitiveCentral
 
 end CFSG.RankThree.PartOne.KCUnitary
+
+end
+
+namespace CFSG.StandardType.ClassicalBlocks
+open CFSG
+open Polynomial
+open CFSG.RankThree.PartOne.KCPrimary
+open CFSG.RankThree.PartOne.KCUnitary
+
+public lemma ggOmegaBlk_primaryProjection_idem {K V : Type} [Field K] [AddCommGroup V]
+    [Module K V] [FiniteDimensional K V] {x : Module.End K V} (hsq : Squarefree (minpoly K x))
+    {a : K[X]} (ha : a ∈ primaryFactors x) : IsIdempotentElem (primaryProjection x a) :=
+  primaryProjection_mul_self hsq ha
+
+end CFSG.StandardType.ClassicalBlocks

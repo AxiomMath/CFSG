@@ -31,15 +31,13 @@ theorem jR_s0 : jR s0 = cls pt0 * cls pt1 :=
   (exists_jR_of_mem (cls_mul_cls_mem_JR pt0 pt1)).choose_spec
 
 theorem jR_s0_inv : (jR s0)⁻¹ = cls pt1 * cls pt0 := by
-  have h0 : (cls pt0)⁻¹ = cls pt0 := inv_eq_of_mul_eq_one_right (cls_mul_self pt0)
-  have h1 : (cls pt1)⁻¹ = cls pt1 := inv_eq_of_mul_eq_one_right (cls_mul_self pt1)
+  have h0 : (cls pt0)⁻¹ = cls pt0 := inv_eq_of_mul_eq_one_right (CFSG.Sporadic.Fi24.cls_mul_cls pt0)
+  have h1 : (cls pt1)⁻¹ = cls pt1 := inv_eq_of_mul_eq_one_right (CFSG.Sporadic.Fi24.cls_mul_cls pt1)
   rw [jR_s0, mul_inv_rev, h0, h1]
 
 section Parts
 
-theorem tf24_parts : ThreeAFacts := Certificates.certificate17353
-
-theorem noncomm_01 : cls pt0 * cls pt1 ≠ cls pt1 * cls pt0 := tf24_parts.1
+theorem noncomm_01 : cls pt0 * cls pt1 ≠ cls pt1 * cls pt0 := Certificates.certificate17353.1
 
 theorem cls_smul_self (k : Fin 306936) : cls k • k = k :=
   (smul_eq_iff_commute_R (cls k) k).2 rfl
@@ -53,7 +51,7 @@ theorem pt2_ne_pt0 : pt2 ≠ pt0 := by
   intro h
   have e : cls pt2 = cls pt0 * cls pt1 * (cls pt0)⁻¹ :=
     CFSG.Sporadic.Fi24.cls_smul_R (cls pt0) pt1
-  have h0 : (cls pt0)⁻¹ = cls pt0 := inv_eq_of_mul_eq_one_right (cls_mul_self pt0)
+  have h0 : (cls pt0)⁻¹ = cls pt0 := inv_eq_of_mul_eq_one_right (CFSG.Sporadic.Fi24.cls_mul_cls pt0)
   rw [h, h0] at e
   have h1 : cls pt1 * cls pt0 = 1 := by
     calc cls pt1 * cls pt0 = (cls pt0)⁻¹ * (cls pt0 * cls pt1 * cls pt0) := by group
@@ -68,7 +66,7 @@ def InvS (k : Fin 306936) : Prop := cls k * jR s0 * cls k = (jR s0)⁻¹
 theorem scan_sound {k : Fin 306936} (hk : InvS k) : k = pt0 ∨ k = pt1 ∨ k = pt2 := by
   unfold InvS at hk
   rw [jR_s0] at hk
-  exact tf24_parts.2.1 k hk
+  exact Certificates.certificate17353.2.1 k hk
 
 theorem s0_smul_pt0 : s0 • pt0 = pt1 := by
   rw [← CFSG.Sporadic.Fi24.jR_smul, jR_s0]
@@ -83,7 +81,7 @@ theorem invS_pt0 : InvS pt0 := by
   rw [jR_s0_inv, jR_s0]
   calc cls pt0 * (cls pt0 * cls pt1) * cls pt0 = (cls pt0 * cls pt0) * cls pt1 * cls pt0 := by
         group
-    _ = cls pt1 * cls pt0 := by rw [cls_mul_self, one_mul]
+    _ = cls pt1 * cls pt0 := by rw [CFSG.Sporadic.Fi24.cls_mul_cls, one_mul]
 
 noncomputable abbrev cent0 : Subgroup J := Subgroup.centralizer ({s0} : Set J)
 
@@ -226,7 +224,7 @@ theorem card_cent0 : Nat.card cent0 = 3 * 14856539443200 := by
   rw [← hos, card_orbit_cent0, card_stab_cent0]
 
 theorem isConj_rep0_s0 : IsConj (wordElt [18]) s0 := by
-  obtain ⟨g, hg⟩ := tf24_parts.2.2.1
+  obtain ⟨g, hg⟩ := Certificates.certificate17353.2.2.1
   rw [isConj_iff]
   exact ⟨g, CFSG.Sporadic.Fi24.jR_injective (by rw [hg, jR_s0]; rfl)⟩
 

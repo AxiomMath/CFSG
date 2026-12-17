@@ -5,6 +5,8 @@ import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherIsotropicRadical
 import CFSG.CharacterTheory.Semidihedral.DihedralQuaternion
 import CFSG.LieType.BorelTits.CompleteFlag
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.GroupWithZero.Nat
 
 public section
 
@@ -17,35 +19,8 @@ open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
 open Matrix
 open scoped Matrix
 
-private lemma exists_pow_two_of_card {K : Type} [Field K] [Finite K] [CharP K 2]
-    {r : ℕ} (hK : Nat.card K = r ^ 2) : ∃ f, r = 2 ^ f := by
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨n, _h2, hcard⟩ := FiniteField.card K 2
-  rw [Nat.card_eq_fintype_card] at hK
-  have hrn : r ^ 2 = 2 ^ (n : ℕ) := by rw [← hK, hcard]
-  have hpp : IsPrimePow (r ^ 2) := by
-    rw [hrn]
-    exact (isPrimePow_nat_iff (2 ^ (n : ℕ))).mpr
-      ⟨2, (n : ℕ), Nat.prime_two, n.pos, rfl⟩
-  have hpr : IsPrimePow r := (isPrimePow_pow_iff (by norm_num : (2 : ℕ) ≠ 0)).mp hpp
-  obtain ⟨p, k, hp, hk, hpk⟩ := (isPrimePow_nat_iff r).mp hpr
-  have hp2 : p = 2 := by
-    have hpr_dvd : p ∣ r := by rw [← hpk]; exact dvd_pow_self p hk.ne'
-    have hr_dvd : r ∣ 2 ^ (n : ℕ) := by rw [← hrn]; exact dvd_pow_self r (by norm_num)
-    exact (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp
-      (hp.dvd_of_dvd_pow (hpr_dvd.trans hr_dvd))
-  exact ⟨k, by rw [← hpk, hp2]⟩
-
 private def suLine (d : ℕ) (K : Type) [Field K] [NeZero d] : Fin d → K :=
   Pi.single (0 : Fin d) 1 + Pi.single (1 : Fin d) 1
-
-private lemma fin_zero_ne_one {d : ℕ} [NeZero d] (hd : 2 ≤ d) :
-    (0 : Fin d) ≠ (1 : Fin d) := by
-  rw [Fin.ne_iff_vne]
-  have h1 : ((1 : Fin d) : ℕ) = 1 := by
-    rw [Fin.val_one', Nat.mod_eq_of_lt (by omega : 1 < d)]
-  have h0 : ((0 : Fin d) : ℕ) = 0 := rfl
-  omega
 
 private lemma gramForm_single_left {K : Type} [Field K] {d f : ℕ}
     (h : UnitaryFieldData 2 f K) (i : Fin d) (v : Fin d → K) :
@@ -293,7 +268,7 @@ theorem exists_fixedLine_statedSU {K : Type} [Field K] [Finite K] [CharP K 2] {r
       ∀ v : Fin d → K,
         (∀ u ∈ U, ((u : GL (Fin d) K) : Matrix _ _ K) *ᵥ v = v) →
           v ∈ Submodule.span K {e} := by
-  obtain ⟨f, hf⟩ := exists_pow_two_of_card hK
+  obtain ⟨f, hf⟩ := exists_pow_two_eq hK
   have : Fintype K := Fintype.ofFinite K
   have hfpos : 1 ≤ f := by
     by_contra hle
@@ -332,7 +307,7 @@ theorem exists_fixedLine_statedSU_suLine {K : Type} [Field K] [Finite K] [CharP 
         (∀ u ∈ U, ((u : GL (Fin d) K) : Matrix _ _ K) *ᵥ v = v) →
           v ∈ Submodule.span K
             {(Pi.single (0 : Fin d) 1 + Pi.single (1 : Fin d) 1 : Fin d → K)} := by
-  obtain ⟨f, hf⟩ := exists_pow_two_of_card hK
+  obtain ⟨f, hf⟩ := exists_pow_two_eq hK
   have : Fintype K := Fintype.ofFinite K
   have hfpos : 1 ≤ f := by
     by_contra hle

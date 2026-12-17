@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.SFM4Twist
 public import CFSG.RankThree.PartTwo.Census.Exceptional.Geck
 public import CFSG.LocalAnalysis.GLTheoremA.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -103,7 +106,7 @@ theorem sfm4_e9_of_commuting {K G : Type} [Field K] [Group G] [Finite G]
     rintro h hh
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hh
     exact (hxy.zpow_zpow j k).eq
-  have hcard := card_sup_mul_card_inf_of_le_normalizer hnorm
+  have hcard := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hnorm
   rw [hint, hcx, hcy, Subgroup.card_bot] at hcard
   have hPeq : Subgroup.closure ({ι₁ (sfm4M K), ι₂ (sfm4M K)} : Set G) =
       Subgroup.zpowers (ι₁ (sfm4M K)) ⊔ Subgroup.zpowers (ι₂ (sfm4M K)) := by
@@ -141,21 +144,6 @@ theorem sfm4_e9_of_commuting {K G : Type} [Field K] [Group G] [Finite G]
     simpa using hcard
 
 private def sfm4α : Fin 2 → Fin CFSG.Blueprint.Chevalley.Tag.G2.rank → ℤ := ![![1, 0], ![1, 2]]
-
-theorem sfm4_two_eq_zero {F : Type} [Field F] [Finite F] {f : ℕ} (_hf : 1 ≤ f)
-    (hF : Nat.card F = 2 ^ f) : (2 : F) = 0 := by
-  classical
-  have := Fintype.ofFinite F
-  obtain ⟨n, hp, hn⟩ := FiniteField.card F (ringChar F)
-  have hcard : Fintype.card F = 2 ^ f := by rw [← Nat.card_eq_fintype_card, hF]
-  have hd : ringChar F ∣ 2 ^ f := by
-    rw [← hcard, hn]
-    exact dvd_pow_self _ (Nat.pos_iff_ne_zero.1 n.pos)
-  have h2 : ringChar F = 2 :=
-    (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (hp.dvd_of_dvd_pow hd)
-  have h0 := CharP.cast_eq_zero F (ringChar F)
-  rw [h2] at h0
-  exact_mod_cast h0
 
 theorem sfm4_commuting_fix {f : ℕ} (hf : 1 ≤ f) (K : Type) [Field K] [Finite K]
     (hK : Nat.card K = (2 ^ f) ^ 3) (σ : K ≃+* K) (hσ : ∀ c, σ c = c ^ (2 ^ f)) :

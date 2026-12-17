@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7Basic
 public import CFSG.Quasithin.Background.SmithB42L2Sl2
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -37,7 +38,7 @@ theorem repOf_irreducible (θ : V ≃* Multiplicative W) [Nontrivial W]
     {L : Subgroup (MulAut V)}
     (hirr : ∀ J : Subgroup V, (∀ l ∈ L, ∀ v ∈ J, l v ∈ J) → J = ⊥ ∨ J = ⊤)
     {φ : X →* ↥L} (hφ : Function.Surjective φ) : (repOf θ φ).IsIrreducible := by
-  rw [CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff]
+  rw [QuasithinUnique.Setup.SL2Modules.isIrreducible_iff]
   refine ⟨inferInstance, fun U hU => B42L2.irr_map θ hirr U ?_⟩
   rintro _ ⟨l, hl, rfl⟩ u hu
   obtain ⟨x, hx⟩ := hφ ⟨l, hl⟩

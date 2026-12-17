@@ -9,18 +9,6 @@ namespace CFSG.ComponentClassification.AschbacherKnownGroup.FactsL2
 
 open CFSG.GorensteinWalter
 
-theorem eq_three_of_pow_eq_nine {p f : ℕ} (hp : p.Prime) (h : p ^ f = 9) : p = 3 ∧ f = 2 := by
-  have hf0 : f ≠ 0 := by
-    rintro rfl
-    simp at h
-  have hp3 : p = 3 := by
-    have hdvd : p ∣ 9 := h ▸ dvd_pow_self p hf0
-    have : p ∣ 3 ^ 2 := by norm_num; exact hdvd
-    exact (Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).mp (hp.dvd_of_dvd_pow this)
-  subst hp3
-  have h' : 3 ^ f = 3 ^ 2 := by rw [h]; norm_num
-  exact ⟨rfl, Nat.pow_right_injective (by norm_num) h'⟩
-
 theorem nonempty_psl2_galoisField_three :
     Nonempty (PSL2 (GaloisField 3 1) ≃* alternatingGroup (Fin 4)) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩

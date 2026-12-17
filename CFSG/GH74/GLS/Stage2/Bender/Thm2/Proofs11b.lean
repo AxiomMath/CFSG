@@ -4,6 +4,8 @@ public import CFSG.GH74.GLS.Stage2.Bender.Thm2.Assemble
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.Axb
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.Elem
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.Conj
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -58,7 +60,7 @@ theorem Ctx10.T_eq_S (h : Ctx10 G z k S M p Q T U t g) (hone : TypeOneCase G k) 
 
 theorem Ctx10.S_le_normalizer_U (h : Ctx10 G z k S M p Q T U t g) (hone : TypeOneCase G k) :
     S ≤ normalizer (U : Set G) := fun s hs =>
-  mem_normalizer_of_forall fun u hu => (h.choice.T_one hone).2 s hs u hu
+  mem_normalizer_of_forall_conj_mem fun u hu => (h.choice.T_one hone).2 s hs u hu
 
 theorem Ctx10.exists_swap (h : Ctx10 G z k S M p Q T U t g) (hone : TypeOneCase G k) :
     ∃ n ∈ normalizer (U : Set G), n * z * n⁻¹ = t :=
@@ -84,7 +86,7 @@ theorem exists_R_of_Op_ne_bot (h : Ctx10 G z k S M p Q T U t g) (hone : TypeOneC
   have hp := h.ctx9.prime
   have hp2 := h.ctx9.odd
   have hNU : normalizer (U : Set G) ≤ normalizer ((Op p (centralizer (U : Set G)) : Subgroup G) : Set G) :=
-    le_normalizer_of_characteristic (normalizer_le_normalizer_centralizer U)
+    le_normalizer_map_of_characteristic (normalizer_le_normalizer_CE U)
       (pCore p ↥(centralizer (U : Set G)))
   have hRC : Op p (centralizer (U : Set G)) ≤ centralizer (U : Set G) := Op_le' p _
   have hRM : Op p (centralizer (U : Set G)) ≤ M := hRC.trans h.cenU_le_M

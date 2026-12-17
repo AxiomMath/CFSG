@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec6U3FourLift
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltFiveTau
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltFiveEpsLines
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec6U3FourLocal
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -16,16 +20,11 @@ section Transfer
 
 variable {X : Type} [Group X] [Finite X]
 
-theorem mem_normalizer_of_map_conj_le' {H : Subgroup X} {x : X}
-    (h : H.map (MulAut.conj x).toMonoidHom ≤ H) : x ∈ normalizer (H : Set X) :=
-  mem_normalizer_iff_map_conj_eq.mpr
-    (eq_of_le_of_card_ge h (by rw [card_map_of_injective (MulAut.conj x).injective]))
-
 theorem map_subtype_le_normalizer {H : Subgroup X} {Q W : Subgroup H}
     (hQN : Q ≤ normalizer (W : Set H)) :
     Q.map H.subtype ≤ normalizer ((W.map H.subtype : Subgroup X) : Set X) := by
   rintro _ ⟨q, hq, rfl⟩
-  refine mem_normalizer_of_map_conj_le' ?_
+  refine mem_normalizer_of_map_le ?_
   rintro _ ⟨_, ⟨w, hw, rfl⟩, rfl⟩
   exact ⟨q * w * q⁻¹, (mem_normalizer_iff.mp (hQN hq) w).mp hw, rfl⟩
 
@@ -88,10 +87,6 @@ theorem mem_centralizer_of_mem_normalizer_gmsV_four
     simpa using inv_mem this
   exact mem_centralizer_of_isPGroup_four h3 e hKL hKo hKH hy hyT hyK
 
-omit [Finite G] in
-theorem isPGroup_of_sq_eq_one' {H : Subgroup G} (h : ∀ x ∈ H, x ^ 2 = 1) : IsPGroup 2 H :=
-  fun x => ⟨1, Subtype.ext (by simpa using h x x.2)⟩
-
 theorem mem_normalizer_gmsV_of_mem_normalizer_subgroupOf {K : Subgroup G} (hKL : K ≤ L)
     (hKH : (T ⊓ L) ⊔ K = L ⊓ normalizer ((T ⊓ L : Subgroup G) : Set G) ⊓
       centralizer ((gmsA L T : Subgroup G) : Set G))
@@ -100,7 +95,7 @@ theorem mem_normalizer_gmsV_of_mem_normalizer_subgroupOf {K : Subgroup G} (hKL :
       Subgroup (centralizer (K : Set G))) : Set (centralizer (K : Set G)))) :
     (y : G) ∈ normalizer (gmsV L T : Set G) := by
   have hVG₁ := gmsV_le_centralizer_K hKL hKH
-  refine mem_normalizer_of_map_conj_le' ?_
+  refine mem_normalizer_of_map_le ?_
   rintro _ ⟨v, hv, rfl⟩
   have hv' : (⟨v, hVG₁ hv⟩ : centralizer (K : Set G)) ∈ (gmsV L T).subgroupOf _ := hv
   exact (mem_normalizer_iff.mp hy _).mp hv'
@@ -118,7 +113,7 @@ theorem le_centralizer_gmsA_of_le_normalizer_four
   set π := QuotientGroup.mk' (standardComponentOddCore ↥G₁) with hπ
   set V' : Subgroup G₁ := (gmsV L T).subgroupOf G₁ with hV'
   have hVel := ((h3.facts_of_psu3 hF le_rfl e).vFacts h3 hF).2.1
-  have hV2 : IsPGroup 2 V' := (isPGroup_of_sq_eq_one' hVel.2).comap_subtype
+  have hV2 : IsPGroup 2 V' := (OddStandard.Solomon75.isPGroup_two_of_sq hVel.2).comap_subtype
   have hS2 : IsPGroup 2 (Q ⊔ V'.map π : Subgroup (u3G₁Bar K)) :=
     IsPGroup.to_sup_of_normal_right' hQ (hV2.map π) hQN
   obtain ⟨S, -, hS, hSmap, hSN⟩ :=
@@ -135,7 +130,7 @@ theorem le_centralizer_gmsA_of_le_normalizer_four
   intro q hq
   rw [mem_centralizer_iff]
   rintro _ ⟨a, ha, rfl⟩
-  have hqS : q ∈ S.map π := hSmap ▸ mem_sup_left hq
+  have hqS : q ∈ S.map π := hSmap ▸ Subgroup.mem_sup_left hq
   obtain ⟨y, hy, rfl⟩ := hqS
   rw [← map_mul, ← map_mul, hyA y hy a ha]
 
@@ -154,7 +149,7 @@ theorem le_centralizer_gmsA_of_le_normalizer_normalizer_four
   set V' : Subgroup G₁ := (gmsV L T).subgroupOf G₁ with hV'
   have hVG₁ : gmsV L T ≤ G₁ := gmsV_le_centralizer_K hKL hKH
   have hVel := ((h3.facts_of_psu3 hF le_rfl e).vFacts h3 hF).2.1
-  have hV2 : IsPGroup 2 V' := (isPGroup_of_sq_eq_one' hVel.2).comap_subtype
+  have hV2 : IsPGroup 2 V' := (OddStandard.Solomon75.isPGroup_two_of_sq hVel.2).comap_subtype
   obtain ⟨Ph, hVPh, hPh, hPhmap, hPhN⟩ := exists_isPGroup_le_normalizer hV2 hP hVP hPN
   obtain ⟨Sh, hPSh, hSh, hShmap, hShN⟩ := exists_isPGroup_le_normalizer hPh hS
     (hPhmap ▸ hPS) (hPhmap ▸ hSN)
@@ -174,7 +169,7 @@ theorem le_centralizer_gmsA_of_le_normalizer_normalizer_four
   have hyA : ∀ y ∈ Sh, ∀ a : G₁, (a : G) ∈ gmsA L T → y * a = a * y := by
     intro y hy a ha
     have hyW : (y : G) ∈ normalizer (W : Set G) := by
-      refine mem_normalizer_of_map_conj_le' ?_
+      refine mem_normalizer_of_map_le ?_
       rintro _ ⟨_, ⟨p, hp, rfl⟩, rfl⟩
       exact ⟨y * p * y⁻¹, (mem_normalizer_iff.mp (hShN hy) p).mp hp, rfl⟩
     have hyK : (y : G) ∈ normalizer (K : Set G) := Subgroup.centralizer_le_normalizer _ y.2
@@ -261,7 +256,7 @@ theorem le_centralizer_of_le_normalizer_four
     rw [← hcV, ← map_equiv_normalizer_eq]
     exact Subgroup.map_mono hQN
   have h2 := le_centralizer_gmsA_of_le_normalizer_four h3 hF e hKL hKo hKH (hQ.map _) h1
-  rw [← hcV₀, centralizer_map_mulEquiv] at h2
+  rw [← hcV₀, centralizer_map_mulEquiv_toMonoidHom] at h2
   exact (map_le_map_iff_of_injective c.injective).mp h2
 
 theorem le_centralizer_of_le_normalizer_normalizer_four
@@ -288,7 +283,7 @@ theorem le_centralizer_of_le_normalizer_normalizer_four
     exact Subgroup.map_mono hSN
   have h2 := le_centralizer_gmsA_of_le_normalizer_normalizer_four h3 hF e hKL hKo hKH hVP'
     (hP.map _) hPN' (Subgroup.map_mono hPS) (hS.map _) hSN'
-  rw [← hcV₀, centralizer_map_mulEquiv] at h2
+  rw [← hcV₀, centralizer_map_mulEquiv_toMonoidHom] at h2
   exact (map_le_map_iff_of_injective c.injective).mp h2
 
 theorem le_centralizer_subgroupOf_four
@@ -363,7 +358,7 @@ theorem false_of_setting310_IIa_four
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set A := (oddQuotImageC K (u3X₀ L K)).subgroupOf H with hAdef
   set R := (oddQuotImageC K (T ⊓ centralizer (L : Set G))).subgroupOf H with hRdef
-  obtain ⟨y, hy, hyC⟩ := IsConcreteLE.not_le_iff_exists.mp hIIa
+  obtain ⟨y, hy, hyC⟩ := not_le_iff_exists_mem_notMem.mp hIIa
   obtain ⟨hyK, hyN⟩ := mem_inf.mp hy
   have hX := RankTwoAltFive.rankTwoX_eq_top_of_IIa hset.sylowR hset.elemR hset.cardR
     hset.sup_top hyK hyN hyC
@@ -396,7 +391,7 @@ theorem false_of_setting310_IIa_four
   have hRV : R ⊔ V₀ = R ⊔ T' := hset.sup_R_V₀
   have hPN' : P ≤ normalizer ((R ⊔ V₀ : Subgroup H) : Set H) := by rw [hRV]; exact hPN
   have hε : RankTwoAltFive.EpsOne (R ⊔ T') P := by
-    obtain ⟨Q, hQ, hPQ⟩ := AS76b.exists_isSylowOf_le hPN hP.isPGroup
+    obtain ⟨Q, hQ, hPQ⟩ := RankThree.GF2n.Parrott.lemma34_exists_isSylowOf_ge hPN hP.isPGroup
     have hQN : Q ≤ normalizer ((R ⊔ V₀ : Subgroup H) : Set H) := by rw [hRV]; exact hQ.le
     have hQC : Q ≤ centralizer (V₀ : Set H) :=
       le_centralizer_subgroupOf_four h3 hF e hKL hKo hKH hXH hTH hW₀ hQ.isPGroup hQN
@@ -519,7 +514,7 @@ theorem false_of_setting310_IIb_four
     obtain ⟨p', hp', h⟩ := swap01_conj_P0 p (RankTwoAltFive.mem_P0.mp hp)
     exact ⟨p', RankTwoAltFive.mem_P0.mpr hp', h⟩
   have htW₀ : t ∈ normalizer (W₀ : Set H) := by
-    refine mem_normalizer_of_map_conj_le' ?_
+    refine mem_normalizer_of_map_le ?_
     rintro _ ⟨w, hw, rfl⟩
     obtain ⟨p, hp, rfl⟩ := (hW₀mem w).mp hw
     obtain ⟨p', hp', hpp'⟩ := hP0 p hp
@@ -558,20 +553,20 @@ theorem false_of_setting310_IIb_four
   have hRW2 : IsPGroup 2 (R ⊔ W₀ : Subgroup H) :=
     IsPGroup.to_sup_of_normal_right' hR2 (hW₀syl.isPGroup) hRW
   have htRW : t ∈ normalizer ((R ⊔ W₀ : Subgroup H) : Set H) := by
-    refine mem_normalizer_of_map_conj_le' ?_
+    refine mem_normalizer_of_map_le ?_
     rw [Subgroup.map_sup]
     refine sup_le_sup ?_ ?_
     · rintro _ ⟨r, hr, rfl⟩
       exact (mem_normalizer_iff.mp htR r).mp hr
     · rintro _ ⟨w, hw, rfl⟩
       exact (mem_normalizer_iff.mp htW₀ w).mp hw
-  have ht2' : IsPGroup 2 (zpowers t) := isPGroup_zpowers_of_sq_eq_one ht2
+  have ht2' : IsPGroup 2 (zpowers t) := frattini_isPGroup_zpowers ht2
   have hQ2 : IsPGroup 2 (zpowers t ⊔ (R ⊔ W₀) : Subgroup H) :=
     IsPGroup.to_sup_of_normal_right' ht2' hRW2 (zpowers_le.mpr htRW)
   have hQN : zpowers t ⊔ (R ⊔ W₀) ≤ normalizer ((R ⊔ W₀ : Subgroup H) : Set H) :=
     sup_le (zpowers_le.mpr htRW) le_normalizer
   have hQC := le_centralizer_subgroupOf_four h3 hF e hKL hKo hKH hXH hTH hW₀syl hQ2 hQN
-  exact htC (hQC (mem_sup_left (mem_zpowers t)))
+  exact htC (hQC (Subgroup.mem_sup_left (mem_zpowers t)))
 
 end Sec3
 

@@ -12,6 +12,9 @@ import CFSG.GH74.AS16.TIBase
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.NormalizerLeNormalizerCentralizer
 import CFSG.GroupTheory.LocalCores.PrimeSetCore
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection1.CentralizerLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -39,7 +42,7 @@ theorem exists_pSubgroup_normalizer_not_le_center [Finite G] {p : ℕ} [Fact p.P
   have hUL : U ≤ L := map_subtype_le _
   have hUp : IsPGroup p U := Q.isPGroup.map L.subtype
   have hWU : W ≤ normalizer (U : Set G) := by
-    refine CFSG.GH74.AS16.le_normalizer_of_conj_mem fun w hw u hu => ?_
+    refine le_normalizer_of_forall_conj fun w hw u hu => ?_
     obtain ⟨q, hq, rfl⟩ := hu
     have hfix : (⟨w, hw⟩ : W) • Q = Q := hQ ⟨w, hw⟩
     have hmem : (⟨w, hw⟩ : W) • q ∈ (Q : Subgroup L) := by
@@ -75,8 +78,8 @@ theorem exists_pSubgroup_normalizer_not_le_center [Finite G] {p : ℕ} [Fact p.P
     intro u hu
     have : (⟨u, le_sup_left (a := U) hu⟩ : T) ∈ W.subgroupOf T := h ▸ mem_top _
     exact this
-  obtain ⟨t, htN, htW⟩ := IsConcreteLE.exists_of_lt
-    (CFSG.LocalAnalysis.ComponentInitial.p_group_normalizer_condition hTp hlt)
+  obtain ⟨t, htN, htW⟩ := exists_mem_notMem_of_lt
+    (p_group_normalizer_condition hTp hlt)
   have htNW : (t : G) ∈ normalizer (W : Set G) := by
     rw [mem_normalizer_iff]
     intro g
@@ -155,7 +158,7 @@ theorem local_solvable_core_normalizes_prime_divisible_component [Finite G] {p :
   have hZW : (center L).map L.subtype ≤ W :=
     (center_component_le_center_layer hL).trans le_sup_left
   set V := centralizer (W : Set G) with hV
-  have hxW : x ∈ W := mem_sup_right (mem_zpowers x)
+  have hxW : x ∈ W := Subgroup.mem_sup_right (mem_zpowers x)
   have hVC : V ≤ C := centralizer_le (Set.singleton_subset_iff.mpr hxW)
   have hCW : C ≤ normalizer (W : Set G) := by
     intro c hc
@@ -172,16 +175,16 @@ theorem local_solvable_core_normalizes_prime_divisible_component [Finite G] {p :
     ⟨fun v hv c => by
       rw [mem_subgroupOf] at hv ⊢
       exact (mem_normalizer_iff.mp
-        (CFSG.GorensteinWalter.normalizer_le_normalizer_centralizer_subgroup W (hCW c.2)) _).mp hv⟩
+        (normalizer_le_centralizer_normalizer W (hCW c.2)) _).mp hv⟩
   have hθV : inSubgroup (aschbacherSolvableCore p) V = S := by
     rw [CFSG.RankThree.GroupTheory.inSubgroup_core_eq_inf_of_subgroupOf_isSubnormal hp hVC
       hVn.isSubnormal, inf_eq_right.mpr hSW]
   have hNWS : normalizer (W : Set G) ≤ normalizer (S : Set G) := by
     intro g hg
     have hgV : g ∈ normalizer (V : Set G) :=
-      CFSG.GorensteinWalter.normalizer_le_normalizer_centralizer_subgroup W hg
+      normalizer_le_centralizer_normalizer W hg
     rw [← hθV]
-    exact CFSG.GH74.AS16.le_normalizer_of_conj_mem (fun g hg y hy =>
+    exact le_normalizer_of_forall_conj (fun g hg y hy =>
       CFSG.RankThree.GroupTheory.conj_mem_inSubgroup_aschbacherSolvableCore hg hy) hgV
   obtain ⟨P, hPp, hPL, hPW, hPZ⟩ := exists_pSubgroup_normalizer_not_le_center hWp hWL hZW hpL
   have hPS : P ≤ normalizer (S : Set G) := hPW.trans hNWS

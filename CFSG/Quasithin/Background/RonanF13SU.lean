@@ -9,8 +9,6 @@ public import CFSG.Quasithin.Background.RonanF13CoverAux
 public import CFSG.Quasithin.Background.GoldschmidtRankOneUnitary
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
-public import CFSG.ClassicalGroups
-public import CFSG.Foundations
 public import CFSG.GH74.GLS.Classes
 public import CFSG.GH74.Uniqueness.Bender.Sylow2SpecialSuzuki
 public import CFSG.GH74.Uniqueness.Bender.UnitaryAut
@@ -20,14 +18,11 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureTwoCoreGrowthLinearFrobenius
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.A3StructureFacts
-public import CFSG.Quasithin.Background.B6
 public import CFSG.Quasithin.Background.B6Example
 public import CFSG.Quasithin.Background.E2Hyp
 public import CFSG.Quasithin.Background.E2SolvTwo
@@ -41,10 +36,14 @@ public import CFSG.Quasithin.H13.A5S1326
 public import CFSG.Quasithin.H13.A5Top
 public import CFSG.Quasithin.H13.StatementsL3
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
-public import CFSG.StronglyEmbedded.MatrixGroups.PSL2
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -53,23 +52,6 @@ namespace CFSG.Quasithin.RonanF13
 open CFSG.Open CFSG.Quasithin CFSG.GH74.Uniqueness.Bender
 open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher CFSG.ClassicalGroups.UnitaryFlag
 open CFSG.LocalAnalysis.ComponentInitial
-
-theorem ringEquiv_eq_frobenius {F : Type*} [Field F] [Finite F] [CharP F 2] (φ : F ≃+* F) :
-    ∃ k : ℕ, ∀ c : F, φ c = c ^ 2 ^ k := by
-  classical
-  let : Algebra (ZMod 2) F := ZMod.algebra _ _
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : FiniteDimensional (ZMod 2) F := Module.Finite.of_finite
-  let φa : F ≃ₐ[ZMod 2] F := AlgEquiv.ofRingEquiv (f := φ) (fun x => by
-    have := RingHom.ext_zmod ((φ : F →+* F).comp (algebraMap (ZMod 2) F)) (algebraMap (ZMod 2) F)
-    exact DFunLike.congr_fun this x)
-  obtain ⟨n, hn⟩ := (FiniteField.bijective_frobeniusAlgEquivOfAlgebraic_pow (ZMod 2) F).2 φa
-  refine ⟨n.1, fun c => ?_⟩
-  have h1 : (FiniteField.frobeniusAlgEquivOfAlgebraic (ZMod 2) F ^ n.1) c = φa c := by
-    rw [← hn]
-  have h2 : φ c = φa c := rfl
-  rw [h2, ← h1, AlgEquiv.coe_pow, FiniteField.coe_frobeniusAlgEquivOfAlgebraic_iterate]
-  simp
 
 theorem aut_statedSU_semilinear {n : ℕ} (hn : 2 ≤ n) {F : Type} [Field F] [Finite F]
     (hF : Nat.card F = (2 ^ n) ^ 2) (α : MulAut ↥(StatedSU 3 (2 ^ n) F)) :
@@ -121,7 +103,7 @@ theorem ker_le_of_normalizer {K K' : Type*} [Group K] [Group K'] (π : K →* K'
     rw [← htd, orderOf_inv] at h4
     exact Odd.of_dvd_nat ((hodd z hz).mul hdodd) (h4.trans (Nat.lcm_dvd_mul _ _))
   obtain ⟨k, hk⟩ := hT ⟨t, ht⟩
-  have ht1 : t = 1 := eq_one_of_odd_orderOf_of_pow' htodd (congrArg Subtype.val hk)
+  have ht1 : t = 1 := eq_one_of_odd_orderOf htodd (congrArg Subtype.val hk)
   have : z = d := by rw [hzd, ht1, one_mul]
   rw [this]
   exact hd

@@ -203,7 +203,7 @@ theorem sqtkHyp_Hstar : SQTKHyp (Hstar H) := by
     S.pCoreOf_H_ne_bot
   have hp : IsPGroup 2 ↥((pCoreOf 2 H).subgroupOf H) :=
     (pCoreOf_isPGroup 2 H).of_equiv (Subgroup.subgroupOfEquivOfLe (pCoreOf_le 2 H)).symm
-  refine ⟨inferInstance, sqt_quotient_two_group hsq.1 _ hp, kGroup_quotient hsq.2 _, ?_⟩
+  refine ⟨inferInstance, sqt_quotient_two_group hsq.1 _ hp, SectionRank.IsKGroupCat.quotient hsq.2 _, ?_⟩
   exact S.pCore_two_Hstar
 
 theorem isSylowTwoOf_Tstar : IsSylowTwoOf (Tstar T H) ⊤ := by
@@ -475,7 +475,7 @@ theorem exists_rhoA : ∃ ρ : Hstar H →* MulAut S.Ut, Function.Injective ρ �
   (V₃.subgroupOf (conjClosure V₃ H)).map S.utMk
 
 theorem card_Vt3 : Nat.card S.Vt3 ≤ 4 := by
-  have h1 := B1More.card_map_mul_card_inf_ker (V₃.subgroupOf (conjClosure V₃ H)) S.utMk
+  have h1 := S143.card_map_mul_card_inf_ker_of_hom (V₃.subgroupOf (conjClosure V₃ H)) S.utMk
   have h8 : Nat.card ↥(V₃.subgroupOf (conjClosure V₃ H)) = 8 := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe (le_conjClosure V₃ H)).toEquiv, S.card_V3]
   have h2 : 2 ≤ Nat.card ↥(V₃.subgroupOf (conjClosure V₃ H) ⊓ S.utMk.ker) := by

@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.Uniqueness.Section132W
 public import CFSG.GH74.Uniqueness.Bender.UnitaryFixed
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -135,7 +137,7 @@ theorem A6.lemma132
   have hα2 : α * α = 1 := by
     rw [hα, ← map_mul]
     have : (⟨u, hun⟩ : ↥(normalizer (LA : Set X))) * ⟨u, hun⟩ = 1 :=
-      Subtype.ext (sec126_involution_mul_self hu2)
+      Subtype.ext (mul_self_eq_one_of_orderOf_eq_two hu2)
     rw [this, map_one]
   have hαL : ∀ y (hy : y ∈ LA), y ∈ c.L → α (πA ⟨y, hy⟩) = πA ⟨y, hy⟩ := by
     intro y hy hyL
@@ -150,7 +152,7 @@ theorem A6.lemma132
         rw [hk, hk1]
         group
       have huLA := A6.mem_centralizer_of_barHom_eq_one LA (fun z hz => hZ.mul_self_eq_one hz)
-        hBA.zhull (A2.odd_card_center_of_benderSub hBA) ⟨u, hun⟩ hαfix
+        hBA.zhull (Cor166.benderSub_odd_card_center hBA) ⟨u, hun⟩ hαfix
       calc LA = zHull Z LA := hBA.zhull.symm
         _ ≤ cenHull Z u := closure_mono (Set.inter_subset_inter_right Z fun x hx =>
             mem_centralizer_singleton_iff.mpr (mem_centralizer_iff.mp huLA x hx))

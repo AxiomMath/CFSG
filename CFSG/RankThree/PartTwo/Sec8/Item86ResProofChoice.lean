@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec8.Item83ProofChoice
 public import CFSG.RankThree.PartTwo.Sec8.Item86ResProofKinds
 public import CFSG.RankThree.PartTwo.Sec8.Item86ResProofUnitary
 public import CFSG.RankThree.PartTwo.Sec8.Item83ProofAfter
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -40,14 +41,6 @@ theorem zpowers_subset_sectionCentralizer {A X : Subgroup G} {b : G} (hbA : b �
     (Commute.zpow_left hby k).eq
   rw [hc, mul_inv_cancel_right, mul_inv_cancel]
   exact one_mem _
-
-theorem sq_two_pow_mod_five {f : ℕ} (hf : Odd f) : (2 ^ f) ^ 2 % 5 = 4 := by
-  obtain ⟨k, rfl⟩ := hf
-  have h1 : (2 ^ (2 * k + 1)) ^ 2 = 4 * 16 ^ k := by
-    rw [← pow_mul, show (2 * k + 1) * 2 = 2 + 4 * k by ring, pow_add, pow_mul]
-    norm_num
-  rw [h1, Nat.mul_mod, Nat.pow_mod]
-  norm_num
 
 theorem not_five_dvd_ordTrialityD4_ordG2 {q : ℕ} (hq : q ^ 2 % 5 = 4) :
     ¬ 5 ∣ Open.ordTrialityD4 q ∧ ¬ 5 ∣ Open.ordG2 q := by
@@ -144,7 +137,7 @@ theorem exists_partTwoE_of_mem_pairOmega {A X : Subgroup G} {b : G}
     (hA : CFSG.Assembly.IsElemAbelian 3 A) (hA81 : Nat.card A = 81) (h : (b, X) ∈ pairOmega A) :
     ∃ E ∈ partTwoE G, E ≤ A ∧ ∃ U ∈ invariantPiSubgroups X E (piOf 2), U ≠ ⊥ := by
   obtain ⟨-, -, -, -, ⟨E₁, hE₁A, hcard, U, hU, hU1⟩, -⟩ := h
-  refine ⟨E₁, ⟨isElemAbelian_of_le hA hE₁A, by omega, U, hU1,
+  refine ⟨E₁, ⟨LocalAnalysis.GLTheoremB.MovingAround.l1110_isElemAbelian_of_le hA hE₁A, by omega, U, hU1,
     (isPiSubgroup_piOf_iff Nat.prime_two U).mp hU.2.1, hU.2.2⟩, hE₁A, U, hU, hU1⟩
 
 theorem hyp81_of_partner {A L X : Subgroup G} {c a b : G} (h : Hyp81 G A c L a)

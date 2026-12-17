@@ -7,6 +7,8 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22P22wg
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22xf
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22ya
 import CFSG.LocalAnalysis.EvenSporadicStandard.TwoB.CoprimeFixed
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -87,17 +89,6 @@ theorem card_eq_mul_card {V Y : Type} [AddCommGroup V] [Module (ZMod 2) V] [AddC
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl }
   rw [← AddSubgroup.card_ker_mul_card_range f, Nat.card_congr e1, Nat.card_congr e2, mul_comm]
-
-theorem card_sum_eq_zero : Nat.card {y : Fin 5 → ZMod 2 // ∑ i, y i = 0} = 16 := by
-  let s : (Fin 5 → ZMod 2) →+ ZMod 2 := AddMonoidHom.mk' (fun y => ∑ i, y i) fun a b => by
-    simp only [Pi.add_apply, Finset.sum_add_distrib]
-  have hs : Function.Surjective s := fun t => ⟨Pi.single 0 t, by simp [s]⟩
-  have h := AddSubgroup.card_ker_mul_card_of_surjective hs
-  have e : s.ker ≃ {y : Fin 5 → ZMod 2 // ∑ i, y i = 0} :=
-    Equiv.subtypeEquivRight fun y => AddMonoidHom.mem_ker
-  rw [Nat.card_congr e, Nat.card_zmod, Nat.card_fun, Nat.card_zmod, Nat.card_eq_fintype_card (α := Fin 5),
-    Fintype.card_fin] at h
-  omega
 
 theorem two_pow_eq_four {n : ℕ} (h : 2 ^ n * ((2 ^ n) ^ 2 - 1) = 60) : 2 ^ n = 4 := by
   have hn : n < 3 := by
@@ -188,7 +179,7 @@ theorem uc22p2251i_exists_mem (D : Data G) (Ch : Choice2011 G) (h3 : S22_3_3 D C
   have hV := P22x.uc22p22xf_hV D
   have hOU : pCoreOf 2 D.M ≤ centralizer (D.U : Set G) :=
     le_centralizer_iff.1 ((uc22p22c_U_facts D).1.trans inf_le_right)
-  have hOK : pCoreOf 2 K ≤ pCoreOf 2 D.M := uc22p22r_pCoreOf_le_of_isSubnormal hK.1
+  have hOK : pCoreOf 2 K ≤ pCoreOf 2 D.M := Quasithin.H13.A5.pCoreOf_two_le_of_subnormal hK.1
   obtain ⟨Umod, _, _, _, e, ρ, hcm⟩ := uc22br4_exists_conjModule D.M D.U hV (P22x.uc22p22xf_hel D)
   obtain ⟨-, hsh⟩ := h3 hH c m Nb hNb Umod e ρ hcm
   have : Fact (Nat.card A).Prime := ⟨hA⟩
@@ -290,7 +281,7 @@ theorem uc22p2251i_commutator_ne_bot (D : Data G) {K A : Subgroup G} (hK : K ∈
   have hV := P22x.uc22p22xf_hV D
   have hUf := uc22p22c_U_facts D
   have hOU : pCoreOf 2 D.M ≤ centralizer (D.U : Set G) := le_centralizer_iff.1 (hUf.1.trans inf_le_right)
-  have hOK : pCoreOf 2 K ≤ centralizer (D.U : Set G) := (uc22p22r_pCoreOf_le_of_isSubnormal hK.1).trans hOU
+  have hOK : pCoreOf 2 K ≤ centralizer (D.U : Set G) := (Quasithin.H13.A5.pCoreOf_two_le_of_subnormal hK.1).trans hOU
   have hKM : K ≤ D.M := hK.1.le
   have huM : u ∈ D.M := Subgroup.map_subtype_le (CFSG.pCore 2 ↥D.M) (hUf.1 huU).1
   obtain ⟨x, hxY, k, hxk, hxu⟩ : ∃ x ∈ K ⊓ centralizer (A : Set G), ∃ k : ℕ, orderOf x = 3 ^ k ∧
@@ -320,7 +311,7 @@ theorem uc22p2251i_commutator_ne_bot (D : Data G) {K A : Subgroup G} (hK : K ∈
     have := hconjY u⁻¹ (inv_mem huM) (inv_mem huA) _ hh
     rwa [inv_inv, show u⁻¹ * (u * h * u⁻¹) * u = h by group] at this
   obtain ⟨w, hw⟩ : ∃ w, w = x * u * x⁻¹ * u⁻¹ := ⟨_, rfl⟩
-  have hwU : w ∈ D.U := hw ▸ mul_mem (uc22br_gt_conj_mem hV hxM huU) (inv_mem huU)
+  have hwU : w ∈ D.U := hw ▸ mul_mem (conj_mem_of_normalizes hV hxM huU) (inv_mem huU)
   have hwX : w ∈ Opp 3 (K ⊓ centralizer (A : Set G)) := by
     rw [hw, show x * u * x⁻¹ * u⁻¹ = x * (u * x⁻¹ * u⁻¹) by group]
     exact mul_mem hxX (P2251h.conj_mem_opp huN 3 (inv_mem hxX))

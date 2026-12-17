@@ -4,6 +4,8 @@ public import CFSG.FeitThompson.Representations.DadeSignalizersCanonicalNormalHa
 public import CFSG.FeitThompson.Representations.CanonicalPiSetComponent
 import CFSG.FeitThompson.Representations.ConjugationTransportsDadeSignalizers
 public import CFSG.FeitThompson.Definitions.DadeCosetPacket
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_3
 
 namespace CFSG.FeitThompson
 
@@ -20,9 +22,6 @@ theorem coprimeComponent_isPiNumber {π : Set ℕ} {n : ℕ} (hn : n ≠ 0) (h :
     CoprimeComponent.IsPiNumber π n :=
   CoprimeComponent.isPiNumber_iff_forall_prime.2
     ⟨Nat.pos_of_ne_zero hn, fun p hp hpn => (isPiNumber_iff_of_ne_zero hn).1 h p hp hpn⟩
-
-theorem self_mem_centralizer (a : G) : a ∈ Subgroup.centralizer ({a} : Set G) :=
-  Subgroup.mem_centralizer_iff.2 fun h hh => by rw [Set.mem_singleton_iff.1 hh]
 
 namespace IsDadeData
 

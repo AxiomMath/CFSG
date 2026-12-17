@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartOne.CTP.SeitzMaxLinear
 import CFSG.RankThree.PartOne.CTP.SeitzMaxSL2
 import CFSG.LinearAlgebra.LinearGroups.TameProjectiveSubgroups
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
@@ -11,26 +14,6 @@ namespace CFSG.RankThree.PartOne.SEITZRF
 open CFSG.RankThree.PartOne.CTP CFSG.BenderSuzuki.MatrixGroups
 
 section Arithmetic
-
-theorem dvd_of_card_sl2_dvd {a b : ℕ} (ha : 1 ≤ a)
-    (h : 2 ^ a * ((2 ^ a) ^ 2 - 1) ∣ 2 ^ b * ((2 ^ b) ^ 2 - 1)) : a ∣ b := by
-  have h2a : (2 ^ a) ^ 2 - 1 = 2 ^ (2 * a) - 1 := by rw [← pow_mul, mul_comm]
-  have h2b : (2 ^ b) ^ 2 - 1 = 2 ^ (2 * b) - 1 := by rw [← pow_mul, mul_comm]
-  have hodd : Nat.Coprime (2 ^ (2 * a) - 1) (2 ^ b) := by
-    apply Nat.Coprime.pow_right
-    refine Nat.coprime_two_right.mpr (Nat.Even.sub_odd Nat.one_le_two_pow ?_ odd_one)
-    exact Nat.even_pow.mpr ⟨even_two, by omega⟩
-  have hdvd : 2 ^ (2 * a) - 1 ∣ 2 ^ (2 * b) - 1 := by
-    rw [h2a, h2b] at h
-    exact hodd.dvd_of_dvd_mul_left ((Dvd.intro_left _ rfl).trans h)
-  have hmod := Nat.pow_sub_one_mod_pow_sub_one 2 (2 * a) (2 * b)
-  rw [Nat.mod_eq_zero_of_dvd hdvd] at hmod
-  have hle : 2 ^ (2 * b % (2 * a)) ≤ 1 := by omega
-  have hz : 2 * b % (2 * a) = 0 := by
-    by_contra hne
-    have := Nat.pow_le_pow_right (show 0 < 2 by norm_num) (Nat.pos_of_ne_zero hne)
-    omega
-  exact Nat.dvd_of_mul_dvd_mul_left (by norm_num : 0 < 2) (Nat.dvd_of_mod_eq_zero hz)
 
 end Arithmetic
 
@@ -77,8 +60,8 @@ theorem sl2Sub_maximal {F : Type} [Field F] [Finite F] [CharP F 2]
     (hM : slSub 2 k ≤ M) (hne : ¬ M ≤ slSub 2 k) : M = ⊤ := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨f, -, hFf⟩ := exists_card_eq_two_pow F
-  obtain ⟨m₀, hm₀1, hk⟩ := exists_card_eq_two_pow k
+  obtain ⟨f, -, hFf⟩ := spHomTriv_card F
+  obtain ⟨m₀, hm₀1, hk⟩ := spHomTriv_card k
   have hfm : f = m₀ * d := by
     have h : 2 ^ f = 2 ^ (m₀ * d) := by rw [← hFf, hF, hk, ← pow_mul]
     exact Nat.pow_right_injective (le_refl 2) h
@@ -122,7 +105,7 @@ theorem sl2Sub_maximal {F : Type} [Field F] [Finite F] [CharP F 2]
       rw [h0, mul_zero, hMscard] at hcard
       omega
     have : NeZero z := ⟨hz0⟩
-    have := CFSG.LinearGroups.isSolvable_dihedralGroup z
+    have := isSolvable_dihedralGroup z
     exact (hMsns (Group.isSolvable_of_surjective (f := eD.symm.toMonoidHom)
       eD.symm.surjective)).elim
   ·
@@ -177,7 +160,7 @@ theorem sl2Sub_maximal {F : Type} [Field F] [Finite F] [CharP F 2]
     have hmcard : Nat.card Ms = 2 ^ m * ((2 ^ m) ^ 2 - 1) := by
       rw [Nat.card_congr ePSL.toEquiv, card_psl2_matrixGroup_charTwo, GaloisField.card 2 m hm0]
     have hkm : m₀ ∣ m := by
-      refine dvd_of_card_sl2_dvd hm₀1 ?_
+      refine dvd_of_card_dvd hm₀1 ?_
       rw [← hmcard, hMscard, ← hJcard]
       exact hdvd
     obtain ⟨a, rfl⟩ := hkm
@@ -198,7 +181,7 @@ theorem sl2Sub_maximal {F : Type} [Field F] [Finite F] [CharP F 2]
       rw [Nat.card_congr ePGL.toEquiv, CFSG.Glauberman.Dickson.MaxUp.card_pgl2_galoisField hm0,
         ← pow_mul, mul_comm m 2, pow_mul]
     have hkm : m₀ ∣ m := by
-      refine dvd_of_card_sl2_dvd hm₀1 ?_
+      refine dvd_of_card_dvd hm₀1 ?_
       rw [← hmcard, hMscard, ← hJcard]
       exact hdvd
     obtain ⟨a, rfl⟩ := hkm

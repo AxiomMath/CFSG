@@ -123,7 +123,7 @@ theorem kF611J3CoverFuse_of (h45 : Sec4.Item4_5) : KF611J3CoverFuse := by
   set D : Subgroup G := Subgroup.zpowers (aK : G) ⊔ Subgroup.zpowers (dK : G) with hD
   have hDK : D ≤ K := sup_le (Subgroup.zpowers_le.mpr aK.2) (Subgroup.zpowers_le.mpr dK.2)
   have hDA : D ≤ A := sup_le (Subgroup.zpowers_le.mpr haA) (Subgroup.zpowers_le.mpr hdA)
-  have hD3 : IsPGroup 3 D := Sec5.isPGroup_of_isElemAbelian (Sec5.isElemAbelian_of_le hAe hDA)
+  have hD3 : IsPGroup 3 D := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' (Sec5.isElemAbelian_of_le hAe hDA)
   have hDimg : imageSub K D = Subgroup.zpowers (πK aK) ⊔ Subgroup.zpowers (πK dK) := by
     rw [hD, imageSub_sup (Subgroup.zpowers_le.mpr aK.2) (Subgroup.zpowers_le.mpr dK.2),
       imageSub_zpowers, imageSub_zpowers]
@@ -137,7 +137,7 @@ theorem kF611J3CoverFuse_of (h45 : Sec4.Item4_5) : KF611J3CoverFuse := by
       _ = t⁻¹ * (t * πK aK * t⁻¹) * t * ((πK dK) ^ ε)⁻¹ := by rw [hkey]
       _ = πK aK * ((πK dK) ^ ε)⁻¹ := by group
   have hnorm : t⁻¹ ∈ Subgroup.normalizer (imageSub K D : Set (K ⧸ aschbacherSolvableCore 3 K)) := by
-    refine mem_normalizer_of_conj_mem (fun y hy => ?_)
+    refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem (fun y hy => ?_)
     rw [hDimg] at hy ⊢
     have hle : (Subgroup.zpowers (πK aK) ⊔ Subgroup.zpowers (πK dK)).map
         (MulAut.conj t⁻¹).toMonoidHom ≤ Subgroup.zpowers (πK aK) ⊔ Subgroup.zpowers (πK dK) := by

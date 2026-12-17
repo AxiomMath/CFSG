@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch12Sec1Lem4G
 public import CFSG.Quasithin.Vol2.Ch12Sec1Lem4EW
 public import CFSG.Quasithin.Vol2.Ch10SecKHL4L5
 public import CFSG.Quasithin.Vol2.Ch10SecKHLk2
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -33,7 +34,7 @@ theorem false_of_component_linW (hFF : LemH9FF4) (hA21 : AsA21SQTKSection) (h51 
   set H := T₀ ⊔ X ⊔ T with hH
   have hTH : T ≤ H := le_sup_right
   have hT₀H : T₀ ≤ H := le_sup_left.trans le_sup_left
-  have hsyl : IsSylowTwoOf T H := isSylowTwoOf_of_quasithinIsSylowTwo c.S.ctx.hyp.sylow hTH
+  have hsyl : IsSylowTwoOf T H := isSylowTwoOf_of_isSylowTwo c.S.ctx.hyp.sylow hTH
   have hTK : T ≤ Subgroup.normalizer (K : Set G) := hTH.trans hHK
   have hXo : X = oTwoUpper X := hX.xi.1
   have hTX : T ≤ Subgroup.normalizer (X : Set G) := hX.xi.2.1
@@ -94,7 +95,7 @@ theorem false_of_component_linW (hFF : LemH9FF4) (hA21 : AsA21SQTKSection) (h51 
         (Subgroup.mem_normalizer_iff.mp (c.hT₀N ht) w).mp hw₁
       exact ⟨h1.1, (Subgroup.mem_normalizer_iff.mp htK w).mp (hWU hw).2⟩
     have heq := hwc t htK hle
-    refine Sec121Swap.mem_normalizer_of_conj_mem fun w hw => ?_
+    refine mem_normalizer_of_forall_conj_mem fun w hw => ?_
     rw [← heq]
     exact ⟨w, hw, rfl⟩
   have hT₀X : T₀ ≤ Subgroup.normalizer (X : Set G) := by

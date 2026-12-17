@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.StandardCentralizer
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M23Std.XbarCentralizer
 public import CFSG.FeitThompson.OddOrderTheorem
 import CFSG.Goldschmidt.Steps.G37Quot
+import CFSG.Shared.Open.FusionDefs_3
 
 public section
 
@@ -34,7 +35,7 @@ variable {G : Type} [Group G] [Finite G]
 theorem le_of_perfect_le_sup_oddCore {U K : Subgroup G} [U.Normal] (hK : commutator K = ⊤)
     (hle : K ≤ U ⊔ fusionOddCore G) : K ≤ U := by
   have hsolv : Group.IsSolvable (fusionOddCore G) :=
-    CFSG.FeitThompson.isSolvable_of_odd_natCard _ (natCard_fusionOddCore_odd G)
+    CFSG.FeitThompson.isSolvable_of_odd_natCard _ (CGT.Timmesfeld75.odd_card_fusionOddCore G)
   have hker : (QuotientGroup.mk' U).ker = U := QuotientGroup.ker_mk' U
   set π := QuotientGroup.mk' U with hπ
   have hT : Group.IsSolvable ((fusionOddCore G).map π) :=
@@ -74,7 +75,7 @@ theorem egaLayer_eq_of_cover {U : Subgroup G} [U.Normal] [IsSimpleGroup U]
       have h2 := h1.trans hE
       rw [Subgroup.map_le_iff_le_comap, Subgroup.comap_map_eq, QuotientGroup.ker_mk'] at h2
       exact h2
-  · obtain ⟨hq, -⟩ := isQuasisimple_center_eq_bot_of_isSimpleGroup hnab
+  · obtain ⟨hq, -⟩ := SeitzReduction.RankOne.isQuasisimple_and_center_eq_bot_of_isSimpleGroup hnab
     have hc : IsComponentOf U ⊤ :=
       ⟨le_top, CFSG.Open.IsSubnormal.step le_top inferInstance (CFSG.Open.IsSubnormal.refl _), hq⟩
     exact le_iSup₂_of_le (f := fun K (_ : IsComponentOf K ⊤) => K) U hc le_rfl

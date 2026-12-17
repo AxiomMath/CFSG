@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Recognition.St84.Sec7Setup
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Open.LocalVocabulary
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -25,28 +28,6 @@ private theorem conjSub_Q_of_mem_Gi {g : G} {i : ℤ} (hg : g ∈ X.Gi i) :
   mem_normalizer_iff_conjSub.mp
     (CFSG.LieType.BorelTits.le_normalizer_pCoreOf (G := G) 2 (X.Gi i) hg)
 
-theorem psl2_sylow_sq_eq_one {n : ℕ} (hn : 1 ≤ n)
-    (U : Sylow 2 (PSL(2, GaloisField 2 n))) {y : PSL(2, GaloisField 2 n)}
-    (hy : y ∈ (U : Subgroup (PSL(2, GaloisField 2 n)))) : y ^ 2 = 1 := by
-  obtain ⟨e⟩ := CFSG.BenderSuzuki.External.huppert_II_8_2_a_sylow_equiv_additive
-    (F := GaloisField 2 n) (p := 2) (f := n)
-    (GaloisField.card 2 n (by omega)) U
-  have hchar : ∀ a : GaloisField 2 n, a + a = 0 := by
-    intro a
-    rw [← two_mul, show (2 : GaloisField 2 n) = 0 from CharP.cast_eq_zero _ _, zero_mul]
-  set z : Multiplicative (GaloisField 2 n) := e.symm ⟨y, hy⟩ with hz
-  have hz2 : z * z = 1 := by
-    show Multiplicative.ofAdd (z.toAdd + z.toAdd) = 1
-    rw [hchar]
-    rfl
-  have hyz : ((e z : ↥U) : PSL(2, GaloisField 2 n)) = y := by
-    simp [hz]
-  rw [← hyz]
-  have hmain : ((e z : ↥U) : PSL(2, GaloisField 2 n)) ^ 2 = 1 := by
-    rw [sq, ← Subgroup.coe_mul, ← map_mul, hz2, map_one]
-    rfl
-  exact hmain
-
 variable {v : V} {n : ℕ} {N : Subgroup G}
 
 private theorem eq_pointSylow_of_le_pointBorel {hN : IsLocL2 Γ G v n N}
@@ -60,7 +41,7 @@ private theorem eq_pointSylow_of_le_pointBorel {hN : IsLocL2 Γ G v n N}
   have hψp : IsPGroup 2 ↥ψ := IsPGroup.of_card hψcard
   have hidx : ψ.index = (2 ^ n) ^ 2 - 1 := by
     have h := Subgroup.card_mul_index ψ
-    rw [hψcard, CFSG.Walter.psl2_even_card (f := n) (by omega)] at h
+    rw [hψcard, EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow (f := n) (by omega)] at h
     exact Nat.eq_of_mul_eq_mul_left (Nat.two_pow_pos n) h
   have hnotdvd : ¬ 2 ∣ ψ.index := by
     rw [hidx, show (2 ^ n) ^ 2 = 2 ^ (2 * n) by rw [← pow_mul]; ring_nf]
@@ -136,7 +117,7 @@ theorem L_eq_sup_of_fixes (i : ℤ) {A B : Subgroup G} {a b : V}
     rw [hψA, hψB]
     exact psl2_sylow_two_sup_eq_top hn hne
   refine le_antisymm ?_ (sup_le (sup_le hA hB)
-    (le_oTwoPrime_of_isPGroup (pCoreOf_isPGroup' (X.Gi i))
+    (le_oTwoPrime_of_isPGroup (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi i))
       (CFSG.LieType.BorelTits.pCoreOf_le 2 (X.Gi i))))
   intro x hx
   have hmem : hNloc.phi ⟨x, hx⟩ ∈
@@ -164,7 +145,7 @@ theorem L_eq_sup_of_fixes (i : ℤ) {A B : Subgroup G} {a b : V}
 theorem Q_neg_one_inf_Q_one_le_Q_zero :
     X.Q (-1) ⊓ X.Q 1 ≤ X.Q 0 := by
   have hP : IsPGroup 2 ↥(X.Q (-1) ⊓ X.Q 1) :=
-    (pCoreOf_isPGroup' (X.Gi 1)).to_le inf_le_right
+    (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 1)).to_le inf_le_right
   have hAG0 : X.Q (-1) ⊓ X.Q 1 ≤ X.Gi 0 :=
     (inf_le_right.trans (X.Q_le_Gi_adj 1)).trans inf_le_left
   have hb : Γ.Adj (X.vert 0) (X.vert (-1)) := by
@@ -193,7 +174,7 @@ private theorem relIndex_Q_zero_inf_Q_one (hc : CharTwoStab (V := V) (G := G)) :
   have hQ0N : X.Q 0 ≤ Subgroup.normalizer (X.Q 1 : Set G) :=
     ((X.Q_le_Gi_adj 0).trans inf_le_right).trans
       (CFSG.LieType.BorelTits.le_normalizer_pCoreOf (G := G) 2 (X.Gi 1))
-  have h := CFSG.Quasithin.B6.relIndex_sup_eq_of_le_normalizer (D := X.Q 1) (T := X.Q 0) hQ0N
+  have h := relIndex_sup_of_le_normalizer_ctl (D := X.Q 1) (T := X.Q 0) hQ0N
   have hsup : X.Q 0 ⊔ X.Q 1 = X.S := by
     rw [← X.edgeSylow_zero]
     simpa using X.sup_Q_eq_edgeSylow hc 0
@@ -211,7 +192,7 @@ private theorem relIndex_Q_zero_inf_Q_neg_one (hc : CharTwoStab (V := V) (G := G
     intro x hx
     exact CFSG.LieType.BorelTits.le_normalizer_pCoreOf (G := G) 2 (X.Gi (-1))
       ((X.Q_le_Gi_adj 0).trans inf_le_left hx)
-  have h := CFSG.Quasithin.B6.relIndex_sup_eq_of_le_normalizer (D := X.Q (-1)) (T := X.Q 0) hQ0N
+  have h := relIndex_sup_of_le_normalizer_ctl (D := X.Q (-1)) (T := X.Q 0) hQ0N
   rw [show X.Q 0 ⊔ X.Q (-1) = X.edgeSylow (-1) from by
     rw [sup_comm]
     simpa using X.sup_Q_eq_edgeSylow hc (-1)] at h
@@ -226,7 +207,7 @@ private theorem relIndex_Q_one_inf_Q_zero (hc : CharTwoStab (V := V) (G := G)) :
   have hQ1N : X.Q 1 ≤ Subgroup.normalizer (X.Q 0 : Set G) :=
     ((X.Q_le_Gi_adj 1).trans inf_le_left).trans
       (CFSG.LieType.BorelTits.le_normalizer_pCoreOf (G := G) 2 (X.Gi 0))
-  have h := CFSG.Quasithin.B6.relIndex_sup_eq_of_le_normalizer (D := X.Q 0) (T := X.Q 1) hQ1N
+  have h := relIndex_sup_of_le_normalizer_ctl (D := X.Q 0) (T := X.Q 1) hQ1N
   have hsup : X.Q 1 ⊔ X.Q 0 = X.S := by
     rw [sup_comm, ← X.edgeSylow_zero]
     simpa using X.sup_Q_eq_edgeSylow hc 0
@@ -244,7 +225,7 @@ private theorem relIndex_Q_neg_one_inf_Q_zero (hc : CharTwoStab (V := V) (G := G
     intro x hx
     exact CFSG.LieType.BorelTits.le_normalizer_pCoreOf (G := G) 2 (X.Gi 0)
       ((X.Q_le_Gi_adj (-1)).trans inf_le_right hx)
-  have h := CFSG.Quasithin.B6.relIndex_sup_eq_of_le_normalizer (D := X.Q 0) (T := X.Q (-1)) hQmN
+  have h := relIndex_sup_of_le_normalizer_ctl (D := X.Q 0) (T := X.Q (-1)) hQmN
   rw [show X.Q (-1) ⊔ X.Q 0 = X.edgeSylow (-1) from by
     simpa using X.sup_Q_eq_edgeSylow hc (-1)] at h
   have h1 : (X.Q 0).relIndex (X.edgeSylow (-1)) = 2 ^ X.n 0 := by
@@ -261,12 +242,12 @@ private theorem Q_zero_le_normalizer_inf_neg_one :
       ((X.Q_le_Gi_adj 0).trans inf_le_left hx)
   intro q hq
   refine mem_normalizer_iff_conjSub.mpr ?_
-  rw [conjSub_inf, conjSub_eq_of_mem (H := X.Q 0) hq, mem_normalizer_iff_conjSub.mp (h1 hq)]
+  rw [conjSub_inf, F7.conjSub_eq_of_mem (H := X.Q 0) hq, mem_normalizer_iff_conjSub.mp (h1 hq)]
 
 theorem pCoreOf_arcStab_neg_one_two_le_Q_zero_inf_Q_one :
     pCoreOf 2 (X.arcStab (-1) 2) ≤ X.Q 0 ⊓ X.Q 1 := by
   set R : Subgroup G := pCoreOf 2 (X.arcStab (-1) 2) with hR
-  have hRp : IsPGroup 2 ↥R := pCoreOf_isPGroup' (X.arcStab (-1) 2)
+  have hRp : IsPGroup 2 ↥R := ASVolI.burnsideI23x_pCoreOf_isPGroup (X.arcStab (-1) 2)
   have hRle : R ≤ X.arcStab (-1) 2 :=
     CFSG.LieType.BorelTits.pCoreOf_le 2 (X.arcStab (-1) 2)
   have hRGm1 : R ≤ X.Gi (-1) :=
@@ -474,7 +455,7 @@ private theorem Q_zero_inf_neg_one_eq_of_le_normalizer (hc : CharTwoStab (V := V
     rw [hVM, conjSub_inf]
     have h1 : conjSub q (X.Q 0) = X.Q 0 :=
       conjSub_Q_of_mem_Gi X ((X.Q_le_Gi_adj (-1)).trans inf_le_right hq)
-    rw [h1, conjSub_eq_of_mem hq]
+    rw [h1, F7.conjSub_eq_of_mem hq]
   have hL : X.L 0 = X.Q 1 ⊔ X.Q (-1) ⊔ X.Q 0 := by
     refine L_eq_sup_of_fixes X (i := 0) (A := X.Q 1) (B := X.Q (-1))
       (a := X.vert 1) (b := X.vert (-1)) (X.adj 0) ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
@@ -483,9 +464,9 @@ private theorem Q_zero_inf_neg_one_eq_of_le_normalizer (hc : CharTwoStab (V := V
     · intro h
       have := X.vert_injective h
       norm_num at this
-    · exact le_oTwoPrime_of_isPGroup (pCoreOf_isPGroup' (X.Gi 1))
+    · exact le_oTwoPrime_of_isPGroup (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 1))
         ((X.Q_le_Gi_adj 1).trans inf_le_left)
-    · exact le_oTwoPrime_of_isPGroup (pCoreOf_isPGroup' (X.Gi (-1)))
+    · exact le_oTwoPrime_of_isPGroup (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi (-1)))
         ((X.Q_le_Gi_adj (-1)).trans inf_le_right)
     · intro y hy
       exact MulAction.mem_stabilizer_iff.mp (X.Q_le_Gi 1 hy)
@@ -534,7 +515,7 @@ theorem sq_mem_Q_of_relIndex {S : Subgroup G} {j : ℤ}
   have hmemU : hNloc.phi ⟨x, hS hx⟩ ∈ (U : Subgroup (PSL(2, GaloisField 2 (X.n j)))) := by
     rw [← hψeqU]
     exact Subgroup.mem_map_of_mem hNloc.phi hxS
-  have hsq : (hNloc.phi ⟨x, hS hx⟩) ^ 2 = 1 := psl2_sylow_sq_eq_one hn U hmemU
+  have hsq : (hNloc.phi ⟨x, hS hx⟩) ^ 2 = 1 := sylow_two_psl_sq_eq_one hn U hmemU
   have h1 : hNloc.phi ⟨x ^ 2, (X.L j).pow_mem (hS hx) 2⟩ = 1 := by
     have hmul : (⟨x ^ 2, (X.L j).pow_mem (hS hx) 2⟩ : ↥(X.L j)) = (⟨x, hS hx⟩) ^ 2 := rfl
     rw [hmul, map_pow, hsq]
@@ -562,7 +543,7 @@ private theorem relIndex_Q_neg_one_inf_Q_one_Q_zero_inf_Q_one (hc : CharTwoStab 
     rw [hV1, hVM]
     exact inf_le_left.trans (Q_zero_le_normalizer_inf_neg_one X)
   rw [hAinf, Subgroup.inf_relIndex_left]
-  have h := CFSG.Quasithin.B6.relIndex_sup_eq_of_le_normalizer (D := VM) (T := V1) hV1norm
+  have h := relIndex_sup_of_le_normalizer_ctl (D := VM) (T := V1) hV1norm
   rw [show V1 ⊔ VM = X.Q 0 from hsup.symm] at h
   exact h.symm.trans (relIndex_Q_zero_inf_Q_neg_one X hc)
 

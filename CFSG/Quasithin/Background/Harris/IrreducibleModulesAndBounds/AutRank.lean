@@ -29,7 +29,7 @@ theorem m_le_of_autRank {Γ A L : Subgroup (GLV V)} {m : ℕ} (h : G93Hyp Γ A L
         simp [conjAutL_apply, mul_assoc]) }
   have hψ : ∀ a : ↥A, ∀ l : ↥L, (((ψ a) l : ↥L) : GLV V) = (a : GLV V) * l * (a : GLV V)⁻¹ :=
     fun a l => rfl
-  have hA2 : IsPGroup 2 ↥A := OrdinaryProofs.isPGroup_two_of_isElemAbelian h.A_elem
+  have hA2 : IsPGroup 2 ↥A := G92.isPGroup_two_of_elem h.A_elem
   have hbot := OrdinaryProofs.inf_centralizer_eq_bot_of_two_group h.H_irr Γ hA2
   have hinj : Function.Injective ψ := by
     rw [injective_iff_map_eq_one]
@@ -72,8 +72,8 @@ theorem exists_mulEquiv_of_cover {L : Subgroup (GLV V)} (hq : CFSG.Open.IsQuasis
     (hCover : ∀ (E : Type) [Group E] [Finite E] [Group.IsPerfect E] (π : E →* S),
       Function.Surjective π → π.ker ≤ Subgroup.center E → Odd (Nat.card π.ker) → π.ker = ⊥) :
     ∃ f : ↥L ≃* S, ∀ l : ↥L, f l = e (QuotientGroup.mk l) := by
-  have hfin : Finite (GLV V) := OrdinaryProofs.finite_GLV_of_finite (V := V)
-  have hW : ∀ w : Multiplicative V, w * w = 1 := mul_self_eq_one_multiplicative
+  have hfin : Finite (GLV V) := SzG11S.M12Vec.finite_glv (V := V)
+  have hW : ∀ w : Multiplicative V, w * w = 1 := H13.NQBlock.multiplicative_mul_self
   let ρ : ↥L →* S := e.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center ↥L))
   have hρsurj : Function.Surjective ρ := e.surjective.comp (QuotientGroup.mk'_surjective _)
   have hker : ρ.ker = Subgroup.center ↥L := by
@@ -123,7 +123,7 @@ theorem false_of_cover_rank_dim {Γ A L : Subgroup (GLV V)} {m : ℕ} (h : G93Hy
     (toMulSub L).subtype.comp ((toMulSubEquiv L).toMonoidHom.comp f.symm.toMonoidHom)
   have hσ : Function.Injective σ :=
     Subtype.val_injective.comp ((toMulSubEquiv L).injective.comp f.symm.injective)
-  have hd := hDim (Multiplicative V) mul_self_eq_one_multiplicative σ hσ
+  have hd := hDim (Multiplicative V) H13.NQBlock.multiplicative_mul_self σ hσ
   rw [natCard_multiplicative] at hd
   have hd' : ρ ≤ Module.finrank (ZMod 2) V := (Nat.pow_le_pow_iff_right (by norm_num)).1 hd
   have hb := h.bound

@@ -20,14 +20,6 @@ variable {τ : Tag}
       (g : ModGL τ E) * Units.map (entrywiseHom σ.toRingHom) (x : ModGL τ E) *
         (g : ModGL τ E)⁻¹
 
-theorem map_baseChangeGL_adjointGroup_le
-    {k K : Type} [Field k] [Field K] (f : k →+* K) :
-    (adjointGroup τ k).map (baseChangeGL f) ≤ adjointGroup τ K := by
-  rw [map_baseChangeGL_adjointGroup, Subgroup.closure_le]
-  rintro _ ⟨i, c, rfl | rfl⟩
-  · exact xUnit_mem_adjointGroup i _
-  · exact yUnit_mem_adjointGroup i _
-
 section Fields
 
 variable {p : ℕ} [Fact p.Prime] {L : Type} [Field L] [CharP L p] [Algebra (ZMod p) L]

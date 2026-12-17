@@ -36,17 +36,13 @@ theorem ae6ModelK_le (k : Fin 3) : ae6ModelK ≤ ae6ModelV k := by
   · exact ae6Word_mem_V k (h k).1
   · exact ae6Word_mem_V k (h k).2
 
-theorem conjSub_le_of_mem {G : Type*} [Group G] {X J : Subgroup G} {g : G} (hg : g ∈ X) (hJ : J ≤ X) :
-    conjSub g J ≤ X :=
-  (conjSub_mono hJ).trans (conjSub_eq_self_of_mem hg).le
-
 theorem ae6ModelK_le_E (k l : Fin 3) : ae6ModelK ≤ ae6ModelE k l :=
   le_inf (ae6ModelK_le k) (ae6ModelK_le l)
 
 theorem le_of_mem_conjIn_model {k : Fin 3} {J : Subgroup AE6Om} (hJ : J ∈ ae6ConjIn (ae6ModelV k) ae6ModelK) :
     J ≤ ae6ModelV k := by
   obtain ⟨g, hg, rfl⟩ := hJ
-  exact conjSub_le_of_mem hg (ae6ModelK_le k)
+  exact A6h1.conjSub_le_of_mem hg (ae6ModelK_le k)
 
 theorem mem_ae6ModelM_iff {x : AE6Om} : x ∈ ae6ModelM ↔ ∀ i : Fin 3, x ∈ ae6ModelV i := by
   unfold ae6ModelM

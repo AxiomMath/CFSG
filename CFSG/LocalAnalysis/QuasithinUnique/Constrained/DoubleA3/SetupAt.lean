@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.Interfaces
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -22,7 +23,7 @@ theorem constrainedSetupAt_of_blockProduction (hBP : BlockProduction) : Constrai
   have hT : IsSylowTwoOf T M := hset.isSylowTwoOf_M
   have hQS : pCoreOf 2 H ≤ S := hSH.pCoreOf_le
   have hQP : pCoreOf 2 H ≤ pCoreOf 2 P :=
-    le_pCoreOf_of_normalizes (hQS.trans hSP)
+    GroupTheory.le_pCoreOf_of_le_normalizer' (hQS.trans hSP)
       (hPH.trans (CFSG.RankThreeCoreUniqueness.Helpers.localGroup_le_normalizer_pCoreOf 2 H))
       (CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 H)
   have hcore : pCoreOf 2 P ≠ ⊥ := fun hbot =>
@@ -46,7 +47,7 @@ theorem constrainedSetupAt_of_blockProduction (hBP : BlockProduction) : Constrai
       refine iSup_le fun s => ?_
       calc L.map (MulAut.conj (s : G)).toMonoidHom ≤ K.map (MulAut.conj (s : G)).toMonoidHom :=
             Subgroup.map_mono hLK
-        _ = K := map_conj_eq_self_of_mem (hSK s.2)
+        _ = K := map_conj_self_of_mem (hSK s.2)
     exact absurd (hjoin ▸ sup_le hjK hSK) (not_le_of_gt hKP)
   exact ⟨P, L, hPH, hset, hnb, hns, hP0, hcP, hSP', hSPM, hST, hZ.trans inf_le_left,
     hlt'.ne, hpair, hblock, hnotle, hth, hjoin, hblocks, hmin, hmaxInf⟩

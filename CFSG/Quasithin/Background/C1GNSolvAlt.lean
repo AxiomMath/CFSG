@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.C1GNBlockLemmas
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.LinearAlgebra.LinearIndependent.Basic
 
 public section
 
@@ -179,20 +181,6 @@ variable {G : Type} [Group G]
 theorem alt3_card : Nat.card (alternatingGroup (Fin 3)) = 3 := by
   rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
   decide
-
-theorem finRotate_three_mem : finRotate 3 ∈ alternatingGroup (Fin 3) := by
-  rw [Equiv.Perm.mem_alternatingGroup, sign_finRotate]
-  norm_num
-
-theorem finRotate_three_inv_apply (i : Fin 3) : (finRotate 3)⁻¹ i = i - 1 := by
-  rw [Equiv.Perm.inv_def, Equiv.symm_apply_eq, finRotate_apply]
-  simp
-
-theorem le_normalizer_blockU' (L : Subgroup G) :
-    L ≤ Subgroup.normalizer (blockU L : Set G) := by
-  unfold blockU blockQ
-  rw [Subgroup.commutator_comm]
-  exact A3.le_normalizer_commutator_left L (pCoreOf 2 L)
 
 theorem commute_of_mem_pCore {L : Subgroup G} (hL : IsShort2 L) {q : ↥L}
     (hq : q ∈ CFSG.pCore 2 ↥L) {u : G} (hu : u ∈ blockU L) : (q : G) * u = u * (q : G) := by

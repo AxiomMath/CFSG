@@ -23,7 +23,7 @@ theorem IsConjPt.le {A : Subgroup G} (hT : T ≤ Y) (hA : IsConjPt T Y A) : A �
 
 theorem IsConjPt.card_eq {A : Subgroup G} (hA : IsConjPt T Y A) : Nat.card ↥A = Nat.card ↥T := by
   obtain ⟨a, -, rfl⟩ := hA
-  exact card_conjSubgroup a T
+  exact RankThree.GF2n.Stroth80.natCard_conjSubgroup a T
 
 theorem IsConjPt.conj {A : Subgroup G} (hA : IsConjPt T Y A) {s : G} (hs : s ∈ Y) :
     IsConjPt T Y (conjSubgroup s A) := by
@@ -49,20 +49,20 @@ omit [Finite G] in
 theorem Sec62Ctx.inf_cfgM_conj (P : Sec62Ctx T T₁ Y n m) {a : G} (ha : a ∈ Y) :
     conjSubgroup a T ⊓ cfgM T T₁ = conjSubgroup a (normIn T T₁) := by
   conv_lhs => rw [← P.conj_cfgM ha]
-  rw [← conjSubgroup_inf, P.ctx.sec3.cfg.inf_cfgM]
+  rw [← RankThree.GF2n.conjSubgroup_inf, P.ctx.sec3.cfg.inf_cfgM]
 
 omit [Finite G] in
 theorem Sec62Ctx.card_inf_cfgM (P : Sec62Ctx T T₁ Y n m) {A : Subgroup G}
     (hA : IsConjPt T Y A) : Nat.card ↥(A ⊓ cfgM T T₁) = Nat.card ↥(normIn T T₁) := by
   obtain ⟨a, ha, rfl⟩ := hA
-  rw [P.inf_cfgM_conj ha, card_conjSubgroup]
+  rw [P.inf_cfgM_conj ha, RankThree.GF2n.Stroth80.natCard_conjSubgroup]
 
 
 theorem Sec62Ctx.inf_eq_bot (P : Sec62Ctx T T₁ Y n m) {A B : Subgroup G} (hA : IsConjPt T Y A)
     (hB : IsConjPt T Y B) (hne : A ≠ B) : A ⊓ B = ⊥ := by
   obtain ⟨a, ha, y, hy, rfl, rfl, hyne⟩ := hA.exists_pair hB hne
-  rw [← conjSubgroup_inf, (P.sec3_conj hy hyne).cfg.inf]
-  exact conjSubgroup_eq_bot_iff.2 rfl
+  rw [← RankThree.GF2n.conjSubgroup_inf, (P.sec3_conj hy hyne).cfg.inf]
+  exact LargeExtraspecial.S8.conjSubgroup_eq_bot_iff.2 rfl
 
 theorem Sec62Ctx.normIn_eq (P : Sec62Ctx T T₁ Y n m) {A B : Subgroup G} (hA : IsConjPt T Y A)
     (hB : IsConjPt T Y B) (hne : A ≠ B) : normIn A B = A ⊓ cfgM T T₁ := by
@@ -73,7 +73,7 @@ theorem Sec62Ctx.card_sup_eq (P : Sec62Ctx T T₁ Y n m) {A B : Subgroup G} (hA 
     (hB : IsConjPt T Y B) (hne : A ≠ B) :
     Nat.card ↥(A ⊔ B) = Nat.card ↥(cfgM T T₁) * (2 ^ m * ((2 ^ m) ^ 2 - 1)) := by
   obtain ⟨a, ha, y, hy, rfl, rfl, hyne⟩ := hA.exists_pair hB hne
-  rw [← conjSubgroup_sup_eq_sup, card_conjSubgroup, P.card_sup_conj hy hyne]
+  rw [← conjSubgroup_sup_eq_sup, RankThree.GF2n.Stroth80.natCard_conjSubgroup, P.card_sup_conj hy hyne]
 
 end Pair
 

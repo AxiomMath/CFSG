@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S152FinChief
 public import CFSG.Quasithin.EmptyFaithful.S152FinWr
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -13,14 +14,9 @@ variable {G : Type} [Group G]
 
 namespace S152Fin
 
-theorem pCoreOf_subgroupOf (H : Subgroup G) :
-    (pCoreOf 2 H).subgroupOf H = CFSG.Open.pCore 2 ↥H := by
-  unfold pCoreOf Subgroup.subgroupOf
-  exact Subgroup.comap_map_eq_self_of_injective Subtype.val_injective _
-
 theorem card_OTwoQuot (H : Subgroup G) : Nat.card (OTwoQuot H) = (pCoreOf 2 H).relIndex H := by
   unfold Subgroup.relIndex
-  rw [pCoreOf_subgroupOf]
+  rw [subgroupOf_pCoreOf_eq]
   rfl
 
 theorem QuotIsoWith.card_eq {H C J : Subgroup G} {X Y : Type*} [Group X] [Group Y]
@@ -37,12 +33,9 @@ theorem pCoreOf_le_cSecIn [Finite G] {H U L N : Subgroup G} (hU : IsElemAbelian 
   apply Subgroup.subset_closure
   exact ⟨pCoreOf_le 2 H hp, fun x hx => commutator_pCoreOf_le hU hs p hp x hx⟩
 
-theorem card_Perm_five : Nat.card (Equiv.Perm (Fin 5)) = 120 := by
-  rw [Nat.card_perm]; simp [Nat.factorial]
-
 theorem card_Wr_five :
     Nat.card (Equiv.Perm (Fin 5) ≀ᵣ Multiplicative (ZMod 2)) = 28800 := by
-  rw [RegularWreathProduct.card, card_Perm_five]
+  rw [RegularWreathProduct.card, card_perm_five]
   have h2 : Nat.card (Multiplicative (ZMod 2)) = 2 := by
     rw [Nat.card_eq_fintype_card]; simp
   rw [h2]
@@ -71,7 +64,7 @@ theorem shape_eq_wr
     exfalso
     obtain ⟨φ, hφ, hker, -⟩ := h.1
     have hle : CFSG.Open.pCore 2 ↥H ≤ φ.ker := by
-      rw [hker, ← pCoreOf_subgroupOf]
+      rw [hker, ← subgroupOf_pCoreOf_eq]
       exact hQC'
     let ψ : OTwoQuot H →* Equiv.Perm (Fin 3) := QuotientGroup.lift (CFSG.Open.pCore 2 ↥H) φ hle
     have hψ : Function.Surjective ψ := by
@@ -81,7 +74,7 @@ theorem shape_eq_wr
     exact not_exists_surj_Wr_perm3 ⟨ψ.comp ι.symm.toMonoidHom, hψ.comp ι.symm.surjective⟩
   · exfalso
     have := QuotIsoWith.card_eq h.1
-    rw [card_Perm_five] at this
+    rw [card_perm_five] at this
     rw [← this] at hdvd
     omega
   · refine ⟨?_, h.1, h.2⟩
@@ -101,9 +94,6 @@ theorem shape_eq_wr
     rw [card_Wr_five] at this
     rw [← this] at hdvd
     omega
-
-theorem thompsonJ_le_left (H : Subgroup G) : thompsonJ H ≤ H :=
-  iSup₂_le fun _ hA => hA.1
 
 theorem relIndex_thompsonJ_sup_pCoreOf {H : Subgroup G}
     (hQ : QuotIsoWith H (pCoreOf 2 H) (thompsonJ H)

@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQThreeTwE6TwoSc
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQThreeE6FourFusion
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQThreeTwE6TwoCore
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -43,7 +44,7 @@ theorem exists_conj_toral_E6_three
     rw [Subgroup.zpowers_le]
     exact hs
   obtain ⟨c₁, hc₁, hc₁m⟩ := exists_conj_le_monomial_bar (ℓ := 2) (p := 3)
-    (by norm_num) (isAlgebraic_zmod_algebraicClosure_of_finite K 2) hzle hfin hexp
+    (by norm_num) (OddE6AllInvolution.isAlgebraic_zmod_algebraicClosure K 2) hzle hfin hexp
   have hn := hc₁m s (Subgroup.mem_zpowers s)
   have hn3 : (c₁ * s * c₁⁻¹) ^ 3 = 1 := by
     rw [conj_pow, hs3, mul_one, mul_inv_cancel]
@@ -64,7 +65,7 @@ theorem exists_conj_toral_E6_three
       rw [map_pow, map_one]
       change (rootDiagUnit Tag.E6 a) ^ 3 = 1
       rw [← hta, ht3]
-    have h2 := rootDiagUnit_injective (τ := Tag.E6) (K := AlgebraicClosure K) h1
+    have h2 := C14W1.rootDiagUnit_injective' (τ := Tag.E6) (K := AlgebraicClosure K) h1
     intro i
     have := congrFun h2 i
     simpa using this
@@ -91,7 +92,7 @@ theorem baseChangeGL_twE6TwoF {k L : Type} [Field k] [CharP k 2] [Field L] [Char
   rw [baseChangeGL_canonicalRep] at h
   exact h
 
-private theorem e6InnerParam_pow_three {k : Type} [Field k] {ω : kˣ} (hω : ω ^ 3 = 1)
+public theorem e6InnerParam_pow_three {k : Type} [Field k] {ω : kˣ} (hω : ω ^ 3 = 1)
     (y : Fin 5 → ZMod 3) (l : Fin Tag.E6.rank) : e6InnerParam ω y l ^ 3 = 1 := by
   have h : e6InnerParam ω y ^ 3 = 1 := by
     unfold e6InnerParam
@@ -124,7 +125,7 @@ private theorem twE6Two_exists_finite_subfield_descent (S : Finset (AlgebraicClo
   · exact Finset.mem_union_left _ (Finset.mem_union_right _ hx)
   · exact Finset.mem_union_right _ hx
 
-private theorem exists_twE6TwoModel_conj_of_cocycle {L : Type} [Field L] [CharP L 2] [IsAlgClosed L]
+public theorem exists_twE6TwoModel_conj_of_cocycle {L : Type} [Field L] [CharP L 2] [IsAlgClosed L]
     {y : ModGL Tag.E6 L} (hy : y ∈ adjointGroup Tag.E6 L) (a : Fin Tag.E6.rank → Lˣ)
     (hc : y⁻¹ * twE6TwoF L y ∈ toralRootGroup Tag.E6 L a) :
     ∃ u' ∈ twE6TwoModel L, u' * rootDiagUnit Tag.E6 a * u'⁻¹ =
@@ -145,22 +146,6 @@ private theorem exists_twE6TwoModel_conj_of_cocycle {L : Type} [Field L] [CharP 
       _ = y * (z⁻¹ * (z * rootDiagUnit Tag.E6 a)) * y⁻¹ := by rw [h1]
       _ = y * rootDiagUnit Tag.E6 a * y⁻¹ := by group
 
-private theorem twE6Two_baseChangeGL_twistHom (t : TwistTag) {k L : Type} [Field k] [Field L]
-    (ι : k →+* L) (θ : k →+* k) (θ' : L →+* L) (h : θ'.comp ι = ι.comp θ) (g : ModGL t.tag k) :
-    baseChangeGL ι (twistHom t k θ g) = twistHom t L θ' (baseChangeGL ι g) := by
-  have h1 := units_map_entrywiseHom_baseChangeGL ι θ' θ h g
-  unfold twistHom
-  simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, map_mul, map_inv,
-    baseChangeGL_diagramMap, h1]
-
-private theorem twistHom_lang_descent (t : TwistTag) {k L : Type} [Field k] [Field L] (ι : k →+* L)
-    (θ : k →+* k) (θ' : L →+* L) (h : θ'.comp ι = ι.comp θ) {g₃ n₃ : ModGL t.tag k}
-    {g0 n0 : ModGL t.tag L} (hg : baseChangeGL ι g₃ = g0) (hn : baseChangeGL ι n₃ = n0)
-    (hLang : twistHom t L θ' g0 = g0 * n0) : twistHom t k θ g₃ = g₃ * n₃ := by
-  apply baseChangeGL_injective ι
-  rw [twE6Two_baseChangeGL_twistHom t ι θ θ' h, hg, map_mul, hg, hn]
-  exact hLang
-
 private theorem conj_descent {τ : Tag} {k L : Type} [Field k] [Field L] (ι : k →+* L)
     {g₃ y₃ s₃ : ModGL τ k} {g0 y s0 : ModGL τ L} {a₃ : Fin τ.rank → kˣ}
     {a : Fin τ.rank → Lˣ} (hg : baseChangeGL ι g₃ = g0) (hy : baseChangeGL ι y₃ = y)
@@ -168,7 +153,7 @@ private theorem conj_descent {τ : Tag} {k L : Type} [Field k] [Field L] (ι : k
     (h : g0⁻¹ * s0 * g0 = y * rootDiagUnit τ a * y⁻¹) :
     g₃⁻¹ * s₃ * g₃ = y₃ * rootDiagUnit τ a₃ * y₃⁻¹ := by
   apply baseChangeGL_injective ι
-  rw [map_mul, map_mul, map_mul, map_mul, map_inv, map_inv, hg, hs, hy, baseChangeGL_rootDiagUnit,
+  rw [map_mul, map_mul, map_mul, map_mul, map_inv, map_inv, hg, hs, hy, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map,
     ha]
   exact h
 
@@ -220,7 +205,7 @@ private theorem twE6Two_cocycle_mem_bar (hK : Nat.card K = 4) (σ : K ≃+* K) (
 
 end Bar
 
-private theorem exists_twE6TwoModel_conj_dV {L : Type} [Field L] [CharP L 2] [IsAlgClosed L]
+public theorem exists_twE6TwoModel_conj_dV {L : Type} [Field L] [CharP L 2] [IsAlgClosed L]
     {ω : Lˣ} {s y : ModGL Tag.E6 L} (hy : y ∈ adjointGroup Tag.E6 L) {a : Fin Tag.E6.rank → Lˣ}
     (hsy : s = y * rootDiagUnit Tag.E6 a * y⁻¹)
     (hc : y⁻¹ * twE6TwoF L y ∈ toralRootGroup Tag.E6 L a) {x : Fin Tag.E6.rank → ZMod 3}

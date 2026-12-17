@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Basic245C61Base
 public import CFSG.Milestones.ASVolI.C61.PBasic245Single
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -49,7 +50,7 @@ theorem normT_eq (hcs : burnsideC56_CS G T M H S L) {M₀ : Subgroup G} (hSM : S
     (hA : ∀ A : Subgroup G, IsMaxElemAbelian S A ↔
       A = pCoreOf 2 H ∨ A = conjR (pCoreOf 2 H) x) : normT T S = M₀ :=
   le_antisymm (normT_le_of_isMaxElemAbelian hcs hSM hMT hx hA) fun _ hm =>
-    ⟨hMT hm, normalizer_of_relIndex_two hSM h2 hm⟩
+    ⟨hMT hm, le_normalizer_of_relIndex_two hSM h2 hm⟩
 
 end C56
 

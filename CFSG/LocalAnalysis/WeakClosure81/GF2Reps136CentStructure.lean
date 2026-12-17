@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps136CentCoord
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -204,7 +205,7 @@ theorem cent_structure {Q : Type} [CommGroup Q] [Finite Q] (hQ : ∀ x : Q, x ^ 
         rw [show M ((Subgroup.inclusion hXc) y) = g from hy] at h2
         exact h2
       exact h1.symm
-    rw [w1369_center_GL32, Subgroup.mem_bot] at hMc
+    rw [center_GL_three_zmod_two_eq_bot, Subgroup.mem_bot] at hMc
     have hc1 : (⟨c, hcΛ⟩ : Subgroup.centralizer (Λ : Set (MulAut Q))) = 1 := hMinj (by
       rw [map_one]; exact hMc)
     exact Subtype.ext_iff.mp hc1

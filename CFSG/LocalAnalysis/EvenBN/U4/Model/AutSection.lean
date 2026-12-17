@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.U4.Model.AutCenter
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public noncomputable section
 

@@ -5,6 +5,7 @@ public import CFSG.LieType.Chevalley.GraphFixedParabolicNormalizer
 public import CFSG.LieType.Chevalley.GraphFixedSylowOpposition
 public import CFSG.LieType.Chevalley.GraphFixedFinitePerfect
 public import CFSG.Blueprint.Catalog
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -351,7 +352,7 @@ theorem hasParGen_of_twistedChevalleyModel
     (h : TwistedChevalleyModel G t (2 ^ f)) : HasParGen G := by
   obtain ⟨K, hK, hKf, hcard, σ, hσ, ⟨e⟩⟩ := h
   have hord := two_le_order_twistTag t
-  have : CharP K 2 := burnsideI2BN_charP_of_card Nat.prime_two (f := f * t.order)
+  have : CharP K 2 := ASVolI.burnsideTA11_charP_of_card Nat.prime_two (f := f * t.order)
     (Nat.mul_pos hf (by omega)) (by rw [hcard, pow_mul])
   have hsurj : Function.Surjective σ := Finite.surjective_of_injective σ.injective
   obtain ⟨σ', rfl⟩ : ∃ σ' : K ≃+* K, σ'.toRingHom = σ :=

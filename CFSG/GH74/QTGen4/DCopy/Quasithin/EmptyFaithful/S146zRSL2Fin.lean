@@ -4,6 +4,7 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.EmptyFaithful.S146zRSL2Set
 public import CFSG.LieType.SteinbergBRAltFiveGL3TwoRank
 public import CFSG.Quasithin.Background.G2A5Iso
 public import CFSG.Quasithin.EmptyFaithful.S146zQArith
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -41,14 +42,14 @@ theorem q_wreath_A5_F4 (h12 : Stage14612PartP_F4) (h36 : A36ForSQTK) (hlist : SQ
     · omega
   subst hm2
   obtain ⟨e5⟩ := CFSG.Quasithin.A5Model.sl2_four_equiv_alt5 (GaloisField 2 2)
-    CFSG.Quasithin.A5Model.card_gf4 CFSG.Quasithin.A5Model.card_sl2_gf4
+    card_galoisField_two_two card_sl2_gf4
   have hautcard :
       Nat.card (MulAut (Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 2))) = 120 := by
     rw [Nat.card_congr (CFSG.LieType.SteinbergBR.AltFiveGL3.autEquivPerm e5).toEquiv,
       Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_fin]
     rfl
   have hcardL : Nat.card (Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 2)) = 60 :=
-    CFSG.Quasithin.A5Model.card_sl2_gf4
+    card_sl2_gf4
   have hrel : 2 * Nat.card (MulAut (Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 2))) ^ 2 ≤
       (pCoreOf 2 H).relIndex T *
         Nat.card (Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 2)) ^ 2 := by

@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67UqBase
 import CFSG.GH74.GLS.Stage2.OddAut.HeisPair
 import CFSG.GH74.GLS.Stage2.OddAut.LinNAut
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -189,7 +190,7 @@ theorem uq5_scalar_of_comm_heis {ξ m0 : K} (hξ5 : ξ ^ 5 = 1) (hξ1 : ξ ≠ 1
     rw [hAeq, h0, zero_smul, Matrix.det_zero] at hdet
     exact hdet rfl
   refine ⟨Units.mk0 (A' 0 0) hα, Units.ext ?_⟩
-  rw [coe_scalar_smul_n, Units.val_mk0]
+  rw [coe_scalarGL, Units.val_mk0]
   exact hAeq
 
 

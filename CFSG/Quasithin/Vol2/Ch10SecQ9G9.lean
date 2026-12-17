@@ -3,6 +3,7 @@ module
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Quasithin.Background.F1Models
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -11,22 +12,6 @@ namespace CFSG.Quasithin.Vol2.Ch10.SecC.C10P4F
 open CFSG.Open CFSG.Quasithin
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem eq_one_of_two_pow {g : G} {m n : ℕ} (hm : g ^ 2 ^ m = 1) (hn : g ^ n = 1) (hodd : Odd n) :
-    g = 1 := by
-  have h1 : orderOf g ∣ Nat.gcd (2 ^ m) n :=
-    Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one hm) (orderOf_dvd_of_pow_eq_one hn)
-  have h2 : Nat.gcd (2 ^ m) n = 1 :=
-    Nat.Coprime.pow_left m ((Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mpr
-      (by rw [← even_iff_two_dvd]; exact Nat.not_even_iff_odd.mpr hodd))
-  rw [h2, Nat.dvd_one, orderOf_eq_one_iff] at h1
-  exact h1
-
-theorem exists_two_pow_of_mem_pCoreOf {L : Subgroup G} {g : G} (hg : g ∈ pCoreOf 2 L) :
-    ∃ m : ℕ, g ^ 2 ^ m = 1 := by
-  obtain ⟨m, hm⟩ := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L ⟨g, hg⟩
-  exact ⟨m, congrArg Subtype.val hm⟩
 
 theorem exists_orderOf_seven {L : Subgroup G}
     (eL : ↥L ⧸ CFSG.pCore 2 ↥L ≃* Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) :
@@ -76,7 +61,7 @@ theorem exists_commute_seven_three {J L : Subgroup G} {S : Type*} [Group S] [Fin
     have hx7N : (⟨x, hxN⟩ : ↥N) ^ 7 = 1 := Subtype.ext (by simpa using hx7')
     refine orderOf_eq_prime (by rw [hxbd, ← map_pow, hx7N, map_one]) fun h => ?_
     rw [hxbd, hq, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf] at h
-    obtain ⟨m, hm⟩ := exists_two_pow_of_mem_pCoreOf h
+    obtain ⟨m, hm⟩ := H13.A6.L32HatC3.two_pow_of_mem_pCoreOf h
     have hx1 : x = 1 := eq_one_of_two_pow hm hx7' (by decide)
     rw [hx1, orderOf_one] at hx7
     omega
@@ -84,7 +69,7 @@ theorem exists_commute_seven_three {J L : Subgroup G} {S : Type*} [Group S] [Fin
     have hy3N : (⟨y, hyN⟩ : ↥N) ^ 3 = 1 := Subtype.ext (by simpa using hy3')
     refine orderOf_eq_prime (by rw [hybd, ← map_pow, hy3N, map_one]) fun h => ?_
     rw [hybd, hq, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf] at h
-    obtain ⟨m, hm⟩ := exists_two_pow_of_mem_pCoreOf h
+    obtain ⟨m, hm⟩ := H13.A6.L32HatC3.two_pow_of_mem_pCoreOf h
     have hy1 : y = 1 := eq_one_of_two_pow hm hy3' (by decide)
     rw [hy1, orderOf_one] at hy3
     omega

@@ -11,6 +11,8 @@ import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.K328.Cover
 import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FL2Main
 import all CFSG.LocalAnalysis.RankThreeUC.SmallClassTwoGroups.IsExtraspecialExpP
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846e
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UCFront08
 
 public section
 
@@ -46,16 +48,6 @@ private theorem r891f_comm_of_mem_centralizer {Z : Subgroup G} {h z : G}
     (hz : z ∈ Z) : h * z = z * h :=
   ((Subgroup.mem_centralizer_iff.mp hh) z hz).symm
 
-omit [Finite G] in
-private theorem r891f_normal_subgroupOf_centralizer (Z : Subgroup G) :
-    (Z.subgroupOf (centralizer (Z : Set G))).Normal := by
-  refine ⟨fun n hn g => ?_⟩
-  have hn' : (n : G) ∈ Z := Subgroup.mem_subgroupOf.mp hn
-  have hcomm : (g : G) * n * (g : G)⁻¹ = n := by
-    rw [r891f_comm_of_mem_centralizer g.2 hn', mul_inv_cancel_right]
-  rw [Subgroup.mem_subgroupOf]
-  simpa [hcomm] using hn'
-
 private theorem r891f_Y_le_pre {H Z : Subgroup G} (Ys : Subgroup (R891Star H Z)) :
     R891Y H Z Ys ≤ (Ys.comap (QuotientGroup.mk' (R891Ker H Z))).map H.subtype := by
   unfold R891Y DerInf8
@@ -74,7 +66,7 @@ private theorem r891f_ker_le_sup (Z : Subgroup G) :
     R891Ker (centralizer (Z : Set G)) Z ≤
       CFSG.pPrimeCore 3 ↥(centralizer (Z : Set G)) ⊔ Z.subgroupOf (centralizer (Z : Set G)) := by
   have : (CFSG.pPrimeCore 3 ↥(centralizer (Z : Set G))).Normal := CFSG.pPrimeCore_normal
-  have := r891f_normal_subgroupOf_centralizer Z
+  have := subgroupOf_centralizer_normal Z
   refine Subgroup.normalClosure_le_normal ?_
   rintro x (hx | hx)
   · exact Subgroup.mem_sup_left hx
@@ -85,7 +77,7 @@ private theorem r891f_exists_mul_of_mem_ker {Z : Subgroup G} {x : G}
     (h1 : QuotientGroup.mk' (R891Ker (centralizer (Z : Set G)) Z) ⟨x, hx⟩ = 1) :
     ∃ a ∈ (CFSG.pPrimeCore 3 ↥(centralizer (Z : Set G))).map (centralizer (Z : Set G)).subtype,
       ∃ z ∈ Z, a * z = x := by
-  have := r891f_normal_subgroupOf_centralizer Z
+  have := subgroupOf_centralizer_normal Z
   have hk : (⟨x, hx⟩ : ↥(centralizer (Z : Set G))) ∈
       CFSG.pPrimeCore 3 ↥(centralizer (Z : Set G)) ⊔ Z.subgroupOf (centralizer (Z : Set G)) :=
     r891f_ker_le_sup Z ((QuotientGroup.eq_one_iff _).mp h1)
@@ -333,7 +325,7 @@ private theorem r891f_exists_centralizing {D : Data G} {L S R A : Subgroup G} {n
     have := (Nat.prime_dvd_prime_iff_eq Nat.prime_three Nat.prime_two).mp
       (Nat.prime_three.dvd_of_dvd_pow h)
     norm_num at this
-  obtain ⟨b, hbB, hbR⟩ := CFSG.GH72.exists_map_conj_eq_of_isSylowOf hRsyl hR₁
+  obtain ⟨b, hbB, hbR⟩ := PartTwo.ElevenNine.exists_conj_map_eq_of_isSylowOf hRsyl hR₁
   have hR₁O : R₁ ⊓ O = ⊥ :=
     IsPGroup.disjoint_of_ne 3 2 (by norm_num) R₁ O hR₁.isPGroup hOp |>.eq_bot
   have hcR₁ : ∀ r ∈ R₁, t₀ * r = r * t₀ := by
@@ -362,26 +354,11 @@ private theorem r891f_exists_centralizing {D : Data G} {L S R A : Subgroup G} {n
       _ = b⁻¹ * ((b * r * b⁻¹) * t₀) * b := by rw [this]
       _ = r * (b⁻¹ * t₀ * b) := by group
 
-private theorem r891f_derInf8_map_conj (X : Subgroup G) (g : G) :
-    DerInf8 (X.map (MulAut.conj g).toMonoidHom) =
-      (DerInf8 X).map (MulAut.conj g).toMonoidHom := by
-  have h := CFSG.SignalizerFunctorTheorem.Nonsolvable.map_perfectResidual_map
-    (MulAut.conj g).toMonoidHom X
-  simpa only [DerInf8, CFSG.perfectResidual] using h.symm
-
-private theorem r891f_isComponentOf_map_mulAut {Q : Type} [Group Q] (α : MulAut Q)
-    {K : Subgroup Q} (hK : IsComponentOf K ⊤) : IsComponentOf (K.map α.toMonoidHom) ⊤ := by
-  refine ⟨le_top, ?_, ?_⟩
-  · have h := hK.2.1.map α.toMonoidHom
-    rwa [Subgroup.map_top_of_surjective _ α.surjective] at h
-  · exact CFSG.Open.IsQuasisimple.of_mulEquiv
-      (K.equivMapOfInjective α.toMonoidHom α.injective).symm hK.2.2
-
 private theorem r891f_comm_of_not_mem_normalizer {Q : Type} [Group Q] [Finite Q] {K : Subgroup Q}
     (hK : IsComponentOf K ⊤) {c x : Q} (hxK : x ∈ K) (hcx : c * x * c⁻¹ = x)
     (hc : c ∉ normalizer (K : Set Q)) : ∀ y ∈ K, x * y = y * x := by
   have hK' : IsComponentOf (K.map (MulAut.conj c).toMonoidHom) ⊤ :=
-    r891f_isComponentOf_map_mulAut _ hK
+    StandardType.ggRCS_isComponentOf_map_mulAut _ hK
   have hne : K ≠ K.map (MulAut.conj c).toMonoidHom := fun h =>
     hc (Subgroup.mem_normalizer_iff_map_conj_eq.mpr h.symm)
   have hbot := (CFSG.LocalAnalysis.GLTheoremA.I142N.isComponent_commute_or_eq hK hK').resolve_left
@@ -440,7 +417,7 @@ private theorem r891f_mem_normalizer_Y {Z R : Subgroup G}
   rw [Subgroup.mem_normalizer_iff_map_conj_eq] at htY₁ ⊢
   rw [← MulEquiv.toMonoidHom_eq_coe] at htY₁ ⊢
   unfold R891Y
-  rw [← r891f_derInf8_map_conj, htY₁]
+  rw [← R8105.derInf8_map_conj, htY₁]
 
 private def r891f_conjAut {Y : Subgroup G} {t : G} (ht : t ∈ normalizer (Y : Set G)) :
     ↥Y ≃* ↥Y where
@@ -519,26 +496,6 @@ private theorem r891f_eq_seven_of_cong_one {p : ℕ} (hp : p.Prime)
   · exact absurd h4 hp.one_lt.ne'
   · exact h4
 
-private theorem r891f_mem_center_of_comm_mem_center {Q : Type} [Group Q]
-    (hperf : Group.IsPerfect Q) {a : Q}
-    (h : ∀ b : Q, a * b * a⁻¹ * b⁻¹ ∈ center Q) : a ∈ center Q := by
-  have hmem : (a : Q ⧸ center Q) ∈ center (Q ⧸ center Q) := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    induction g using QuotientGroup.induction_on with
-    | H b =>
-      rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, QuotientGroup.eq]
-      have hc : a * b⁻¹ * a⁻¹ * b ∈ center Q := by simpa using h b⁻¹
-      have hc' : (a * b⁻¹ * a⁻¹ * b)⁻¹ ∈ center Q := (center Q).inv_mem hc
-      have e1 : (a * b⁻¹ * a⁻¹ * b)⁻¹ = b⁻¹ * a * b * a⁻¹ := by group
-      rw [e1] at hc'
-      have e2 : (b * a)⁻¹ * (a * b) = a⁻¹ * (b⁻¹ * a * b * a⁻¹) * a := by group
-      rw [e2, (Subgroup.mem_center_iff.mp hc') a⁻¹, mul_assoc, inv_mul_cancel, mul_one]
-      exact hc'
-  rw [Group.IsPerfect.center_quotient_center_eq_bot Q, Subgroup.mem_bot,
-    QuotientGroup.eq_one_iff] at hmem
-  exact hmem
-
 private theorem r891f_rNotCent_of_card {Z R : Subgroup G}
     {Ys : Subgroup (R891Star (centralizer (Z : Set G)) Z)}
     (hRY : R ≤ R891Y (centralizer (Z : Set G)) Z Ys)
@@ -554,7 +511,7 @@ private theorem r891f_rNotCent_of_card {Z R : Subgroup G}
   have hcen : r891f_barOf Y R ≤ center (R891Ybar (centralizer (Z : Set G)) Z Ys) := by
     rintro _ ⟨r, hr, rfl⟩
     have hrR : (r : G) ∈ R := Subgroup.mem_subgroupOf.mp hr
-    apply r891f_mem_center_of_comm_mem_center hperf
+    apply mem_center_of_commutators_central' hperf
     intro b
     induction b using QuotientGroup.induction_on with
     | H y =>

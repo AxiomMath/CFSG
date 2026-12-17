@@ -90,10 +90,10 @@ theorem exists_complement_of_isSylowOf_yamadaB (h : Setup G L f t) (d : G2Data L
       have hZK : center ((d.leviA2.subgroupOf (centralizer (d.J₁ : Set G))).map
           (QuotientGroup.mk' (CFSG.oddCore (centralizer (d.J₁ : Set G))))) = ⊥ := by
         rw [← map_center_eq e, hZ, Subgroup.map_bot]
-      have hKbl := CFSG.LieType.CurtisTits.lieModel_of_mulEquiv
+      have hKbl := LieModel.of_mulEquiv
         ((QuotientGroup.quotientMulEquivOfEq hZK).trans QuotientGroup.quotientBot) hKbm
-      have hKcl := CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e.symm hKbl
-      exact ⟨hKcc, hKcinf, hKcl, CFSG.LieType.CurtisTits.lieModel_of_mulEquiv
+      have hKcl := LieModel.of_mulEquiv e.symm hKbl
+      exact ⟨hKcc, hKcinf, hKcl, LieModel.of_mulEquiv
         (Kc.equivMapOfInjective (MulAut.conj tb).toMonoidHom (MulAut.conj tb).injective) hKcl⟩
   have hV' : IsSylowOf 2 (V.subgroupOf (centralizer (d.J₁ : Set G)))
       ((yamadaB d).subgroupOf (centralizer (d.J₁ : Set G))) := by

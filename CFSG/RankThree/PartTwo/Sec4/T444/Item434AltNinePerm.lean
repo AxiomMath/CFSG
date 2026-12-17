@@ -26,22 +26,22 @@ theorem cyc9_mem_A0 (a : Fin 3) : cyc9 a ∈ A0 9 := by
   rw [cyc9_eq]
   exact vecPerm_mem_A0 wFacts_nine.toA0Facts _
 
-theorem card_support_cyc9 : ∀ a : Fin 3, (cyc9 a).support.card = 3 := by decide +kernel
+theorem card_support_cyc9 : ∀ a : Fin 3, (cyc9 a).supportFinset.card = 3 := by decide +kernel
 
 theorem cyc9_isThreeCycle (a : Fin 3) : (cyc9 a).IsThreeCycle :=
-  card_support_eq_three_iff.mp (card_support_cyc9 a)
+  card_supportFinset_eq_three_iff.mp (card_support_cyc9 a)
 
 theorem cyc9_cover : ∀ x : Fin 9, ∃ a : Fin 3, cyc9 a x ≠ x := by decide +kernel
 
 theorem cyc9_pow_facts : ∀ (a b : Fin 3) (k l : ZMod 3), k ≠ 0 → l ≠ 0 →
-    (cyc9 a ^ k.val).support.card = 3 ∧
+    (cyc9 a ^ k.val).supportFinset.card = 3 ∧
       (a ≠ b → ∀ x : Fin 9, (cyc9 a ^ k.val) x = x ∨ (cyc9 b ^ l.val) x = x) := by
   decide +kernel
 
 theorem cycleType_vecPerm_nine (v : Fin 3 → ZMod 3) (hv : ∀ s, v s ≠ 0) :
     (vecPerm 9 v).cycleType = {3, 3, 3} := by
   have h3 : ∀ a : Fin 3, (cyc9 a ^ (v a).val).cycleType = {3} := fun a =>
-    (card_support_eq_three_iff.mp (cyc9_pow_facts a a (v a) (v a) (hv a) (hv a)).1).cycleType
+    (card_supportFinset_eq_three_iff.mp (cyc9_pow_facts a a (v a) (v a) (hv a) (hv a)).1).cycleType
   have hd : ∀ a b : Fin 3, a ≠ b → (cyc9 a ^ (v a).val).Disjoint (cyc9 b ^ (v b).val) :=
     fun a b hab => (cyc9_pow_facts a b (v a) (v b) (hv a) (hv b)).2 hab
   have e : vecPerm 9 v = cyc9 0 ^ (v 0).val * cyc9 1 ^ (v 1).val * cyc9 2 ^ (v 2).val := rfl
@@ -122,24 +122,24 @@ theorem eq_bot_of_le_centralizer_pair {Y : Subgroup (Perm (Fin 9))}
   have hfb : ∀ x, cyc9 b x ≠ x → y x = x := fun x hx =>
     apply_eq_self_of_commute_isThreeCycle (cyc9_isThreeCycle b)
       (mem_centralizer_singleton_iff.mp (hYb hyY)) hy3 hx
-  have hsupp : y.support ⊆ Finset.univ.filter fun x : Fin 9 => cyc9 a x = x ∧ cyc9 b x = x := by
+  have hsupp : y.supportFinset ⊆ Finset.univ.filter fun x : Fin 9 => cyc9 a x = x ∧ cyc9 b x = x := by
     intro x hx
-    rw [mem_support] at hx
+    rw [mem_supportFinset_iff] at hx
     simp only [Finset.mem_filter, Finset.mem_univ, true_and]
     exact ⟨by_contra fun h => hx (hfa x h), by_contra fun h => hx (hfb x h)⟩
-  have hcard : y.support.card ≤ 3 := (Finset.card_le_card hsupp).trans_eq (card_fix_cyc9 a b hab)
-  have hne0 : y.support.card ≠ 0 := by
-    rw [Ne, Finset.card_eq_zero, support_eq_empty_iff]
+  have hcard : y.supportFinset.card ≤ 3 := (Finset.card_le_card hsupp).trans_eq (card_fix_cyc9 a b hab)
+  have hne0 : y.supportFinset.card ≠ 0 := by
+    rw [Ne, Finset.card_eq_zero, supportFinset_eq_empty_iff]
     exact hy1
-  have hne1 := card_support_ne_one y
-  rcases (by omega : y.support.card = 2 ∨ y.support.card = 3) with h2 | h3
+  have hne1 := card_supportFinset_ne_one y
+  rcases (by omega : y.supportFinset.card = 2 ∨ y.supportFinset.card = 3) with h2 | h3
   ·
-    obtain ⟨p, q, hpq, rfl⟩ := card_support_eq_two.mp h2
-    have hp : p ∈ (swap p q).support := by
-      rw [mem_support, swap_apply_left]
+    obtain ⟨p, q, hpq, rfl⟩ := card_supportFinset_eq_two.mp h2
+    have hp : p ∈ (swap p q).supportFinset := by
+      rw [mem_supportFinset_iff, swap_apply_left]
       exact hpq.symm
-    have hq : q ∈ (swap p q).support := by
-      rw [mem_support, swap_apply_right]
+    have hq : q ∈ (swap p q).supportFinset := by
+      rw [mem_supportFinset_iff, swap_apply_right]
       exact hpq
     have hp' := hsupp hp
     have hq' := hsupp hq
@@ -151,7 +151,7 @@ theorem eq_bot_of_le_centralizer_pair {Y : Subgroup (Perm (Fin 9))}
     rw [orderOf_eq_prime hr3 hr1] at ho
     exact absurd ho (by norm_num)
   ·
-    have ho := (card_support_eq_three_iff.mp h3).orderOf
+    have ho := (card_supportFinset_eq_three_iff.mp h3).orderOf
     rw [ho] at hy3
     exact absurd hy3 (by norm_num)
 

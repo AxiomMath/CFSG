@@ -41,10 +41,4 @@ theorem ghRel_card_closure_le (hB : GHPresentationBound) (h : GHRel z l α₁ α
   rw [← h.range_hom]
   exact (Nat.card_le_card_of_surjective _ h.hom.rangeRestrict_surjective).trans hle
 
-theorem card_closure_image (e : G ≃* H) (s : Set G) :
-    Nat.card (Subgroup.closure (e '' s)) = Nat.card (Subgroup.closure s) := by
-  have h := MonoidHom.map_closure e.toMonoidHom s
-  rw [MulEquiv.coe_toMonoidHom] at h
-  rw [← h, Subgroup.card_map_of_injective e.injective]
-
 end CFSG.ComponentClassification.HSFLit.GHCert

@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatLeafAlt
 public import CFSG.HardMathSupport.Solomon.Coordinator.InndiagProxy
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -15,12 +16,6 @@ open CFSG.Open CFSG.HardMathSupport.Solomon.UniquenessMaximal CFSG.LocalAnalysis
   CFSG.ComponentClassification.CatLeaf
 
 namespace Up34Chev2
-
-theorem factorization_twenty_thousand_two : (20160 : ℕ).factorization 2 = 6 := by
-  have h : (20160 : ℕ) = 2 ^ 6 * 315 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
 theorem isLThreeFour_cases_psl_two (hO : LieOrderFormulasInput) {X : Type} [Group X] {m e : ℕ}
     (hm : CFSG.Blueprint.LieModel X .PSL m 2 e) (hL : IsLThreeFour X) :
@@ -111,7 +106,7 @@ theorem not_isLThreeFour_sl_four_two {F : Type} [Group F]
     (e : F ≃* Matrix.SpecialLinearGroup (Fin 4) E) :
     ¬ IsLThreeFour (F ⧸ Subgroup.center F) := by
   intro hL
-  have hX := statedClassicalModel_of_lieModel_psl (isL34Type_of_isLThreeFour hL)
+  have hX := GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSL (isL34Type_of_isLThreeFour hL)
   obtain ⟨-, hcent, -⟩ :=
     CFSG.ComponentClassification.PSL3Four.excludes_alternating_models_stated.{0} _ hX
   have : Finite E := Nat.finite_of_card_ne_zero (by rw [hE]; norm_num)

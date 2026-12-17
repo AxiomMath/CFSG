@@ -107,10 +107,6 @@ private theorem V1A_eq_map_kleinA7 :
 
 private def e0 : Alt7 := ⟨cOne, eNine_le_alternatingGroup cOne_mem_eNine⟩
 
-private theorem cOne_conj_vTwoF : ∀ m : Fin 4, ∃ k : Fin 4,
-    cOne * vTwoF m * cOne⁻¹ = vTwoF k := by
-  decide +kernel
-
 private theorem e0_mem_V1A_map : V1A.map
     (MulAut.conjNormal (H := Alt7) (e0 : Perm (Fin 7))).toMonoidHom ≤ V1A := by
   rintro x ⟨y, hy, rfl⟩
@@ -509,8 +505,8 @@ private def u0 : Alt7 :=
     have hnd : ([0, 1, 2, 3, 4] : List (Fin 7)).Nodup := by decide
     have hcyc : (List.formPerm [0, 1, 2, 3, 4] : Perm (Fin 7)).IsCycle :=
       List.isCycle_formPerm hnd (by decide)
-    have hsupp : (List.formPerm [0, 1, 2, 3, 4] : Perm (Fin 7)).support.card = 5 := by
-      rw [List.support_formPerm_of_nodup _ hnd (by decide)]
+    have hsupp : (List.formPerm [0, 1, 2, 3, 4] : Perm (Fin 7)).supportFinset.card = 5 := by
+      rw [List.supportFinset_formPerm_of_nodup _ hnd (by decide)]
       decide
     rw [Equiv.Perm.mem_alternatingGroup, hcyc.sign, hsupp]
     norm_num⟩
@@ -519,8 +515,8 @@ private theorem u0_orderOf : orderOf u0 = 5 := by
   let l : List (Fin 7) := [0, 1, 2, 3, 4]
   have hnd : l.Nodup := by decide
   have hcyc : (l.formPerm : Perm (Fin 7)).IsCycle := List.isCycle_formPerm hnd (by decide)
-  have hsupp : (l.formPerm : Perm (Fin 7)).support.card = 5 := by
-    rw [List.support_formPerm_of_nodup _ hnd (by decide)]
+  have hsupp : (l.formPerm : Perm (Fin 7)).supportFinset.card = 5 := by
+    rw [List.supportFinset_formPerm_of_nodup _ hnd (by decide)]
     decide
   have hordPerm : orderOf (u0 : Perm (Fin 7)) = 5 := by
     change orderOf (l.formPerm : Perm (Fin 7)) = 5

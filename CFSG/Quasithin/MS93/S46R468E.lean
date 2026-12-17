@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.MS93.S46R468B
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -21,9 +24,9 @@ variable {A B : Type u} {C : Type v} [Group A] [Group C] [Group B] {X : GoldAmal
 theorem le_normalizer_ptSub {x : Vtx X} {P K : Subgroup X.Universal} (hK : K ≤ stab X x)
     (hKP : K ≤ Subgroup.normalizer (P : Set X.Universal)) :
     K ≤ Subgroup.normalizer (ptSub X x P : Set X.Universal) :=
-  le_normalizer_of_map_conj_le fun k hk => by
+  AGLEmbedding.le_normalizer_of_forall_map_conj_le fun k hk => by
     rw [← ptSub_smul, MulAction.mem_stabilizer_iff.mp (hK hk),
-      map_conj_eq_of_mem_normalizer (hKP hk)]
+      LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hKP hk)]
 
 end General
 
@@ -41,7 +44,7 @@ theorem relIndex_ne_zero_of_le_stab (c : Hyp46 M T L φ) {x : Vtx (puAmalgam c.p
 theorem pencil_le_vv (c : Hyp46 M T L φ) {x : Vtx (puAmalgam c.pu.le)}
     (hx : IsMVtx (puAmalgam c.pu.le) x) (P : Subgroup (puAmalgam c.pu.le).Universal) :
     pencil (puAmalgam c.pu.le) x P ≤ Vv _ x :=
-  pencil_le fun _ hxβ' _ => I466b.vv_le_vv_of_adj c.pu hx hxβ'
+  pencil_le fun _ hxβ' _ => I467.vv_adj_le_vv c.pu hx hxβ'
 
 theorem pencil_le_qv (c : Hyp46 M T L φ) {x β : Vtx (puAmalgam c.pu.le)}
     (hx : IsMVtx (puAmalgam c.pu.le) x) (hxβ : (puAmalgam c.pu.le).treeGraph.Adj x β)
@@ -122,7 +125,7 @@ theorem relIndex_commutator_pencil_ptSub_le (h464 : I464) (h465 : I465) (h466a :
   have hcc0 : 0 < cc := Nat.pos_of_ne_zero (relIndex_ne_zero_of_le_stab c hγ hXs _)
   have hCZα : Zα.relIndex C ≤ cc := by
     have h1 : Zα.relIndex (C ⊔ Zα) = Zα.relIndex C :=
-      S46.relIndex_sup_of_le_normalizer (hCVα.trans (hVαs.trans (stab_le_normalizer_zm _ α)))
+      C5.relIndex_sup_eq_of_le_normalizer (hCVα.trans (hVαs.trans (stab_le_normalizer_zm _ α)))
     have h2 : Zα.relIndex (C ⊔ Zα) ≤ ptConst (puAmalgam c.pu.le) α (Qv _ β) δ p := by
       rw [ptConst]
       refine Subgroup.relIndex_le_of_le_right (sup_le_sup_right ?_ _)
@@ -155,10 +158,10 @@ theorem relIndex_commutator_pencil_ptSub_le (h464 : I464) (h465 : I465) (h466a :
   have hDV : D ≤ Vv _ γ := sup_le (hNUC.trans hCVγ) hZγV
   have hVQ : ⁅Vv (puAmalgam c.pu.le) γ, Qv _ γ⁆ ≤ Zγ := (h465 G M T L F φ c γ β hγ hγβ).2.2
   have hDnU : U ≤ Subgroup.normalizer (D : Set _) :=
-    le_normalizer_sup (le_normalizer_commutator hUN Subgroup.le_normalizer)
+    A1a.le_normalizer_sup (CFSG.le_normalizer_commutator_of hUN Subgroup.le_normalizer)
       ((hUT.trans hTγ).trans (stab_le_normalizer_zm _ γ))
   have hDnQ : Qv (puAmalgam c.pu.le) γ ≤ Subgroup.normalizer (D : Set _) :=
-    le_normalizer_of_map_conj_le fun q hq => by
+    AGLEmbedding.le_normalizer_of_forall_map_conj_le fun q hq => by
       rintro _ ⟨w, hw, rfl⟩
       have e : (MulAut.conj q).toMonoidHom w = w * ⁅w⁻¹, q⁆ := by
         simp [commutatorElement_def, mul_assoc]
@@ -203,14 +206,14 @@ theorem relIndex_commutator_pencil_ptSub_le (h464 : I464) (h465 : I465) (h466a :
   have hDC₁ : D ≤ C₁ := sup_le (hNUC.trans le_sup_left) le_sup_right
   have hstep1 : N.relIndex (C ⊔ N) ≤ D.relIndex C₁ := by
     have e : C ⊔ N = C₁ ⊔ N := by rw [hC₁def, sup_assoc, sup_eq_right.mpr hZγN]
-    rw [e, S46.relIndex_sup_of_le_normalizer (sup_le (hCVγ.trans hVγN) (hZγV.trans hVγN)),
+    rw [e, C5.relIndex_sup_eq_of_le_normalizer (sup_le (hCVγ.trans hVγN) (hZγV.trans hVγN)),
       ← Subgroup.inf_relIndex_right N C₁]
     exact Subgroup.relIndex_le_of_le_left (le_inf (sup_le hNUN hZγN) hDC₁)
       (relIndex_ne_zero_of_le_stab c hγ hC₁s _)
   have hstep2 : Zγ.relIndex D * D.relIndex C₁ = Zγ.relIndex C₁ :=
     Subgroup.relIndex_mul_relIndex _ _ _ le_sup_right hDC₁
   have hstep3 : Zγ.relIndex C₁ = Zγ.relIndex C :=
-    S46.relIndex_sup_of_le_normalizer (hCVγ.trans (hVγs.trans (stab_le_normalizer_zm _ γ)))
+    C5.relIndex_sup_eq_of_le_normalizer (hCVγ.trans (hVγs.trans (stab_le_normalizer_zm _ γ)))
   have hfinal : N.relIndex (C ⊔ N) * cc ≤ Fintype.card F * cc :=
     calc N.relIndex (C ⊔ N) * cc ≤ D.relIndex C₁ * Zγ.relIndex D := Nat.mul_le_mul hstep1 hc_le
       _ = Zγ.relIndex C₁ := by rw [mul_comm, hstep2]

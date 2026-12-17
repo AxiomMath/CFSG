@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec2Sim
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -44,7 +45,7 @@ theorem ff_mk_eq_one_of_smul (h0 : 0 < Module.finrank (ZMod 3) V) (γ : simGroup
     apply (γ : V ≃ₗ[ZMod 3] V).injective
     rw [map_zero, hc v0, hc_eq, zero_smul]
   have hcpm : c = 1 ∨ c = -1 := by
-    rcases aux_unit_eq_one_or_neg_one (Units.mk0 c hc0) with h | h
+    rcases units_three (Units.mk0 c hc0) with h | h
     · left
       simpa using congrArg Units.val h
     · right

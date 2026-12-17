@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.InputsSeitz7
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Claims1310r2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -48,17 +51,6 @@ theorem HyperInv.of_mulEquiv {G G' : Type*} [Group G] [Group G'] (e : G ≃* G')
     rw [map_mul, map_mul, e.apply_symm_apply]
     exact htH _ hx
 
-theorem mem_range_conj_of_mulEquiv {G G' : Type*} [Group G] [Group G'] (e : G ≃* G') {α : MulAut G}
-    (h : MulAut.congr e α ∈ (MulAut.conj : G' →* MulAut G').range) :
-    α ∈ (MulAut.conj : G →* MulAut G).range := by
-  obtain ⟨g, hg⟩ := h
-  refine ⟨e.symm g, MulEquiv.ext fun x => ?_⟩
-  have h1 := congrArg (fun φ : MulAut G' => φ (e x)) hg
-  simp only [MulAut.conj_apply, MulAut.congr_apply, MulEquiv.trans_apply, MulEquiv.symm_apply_apply] at h1
-  rw [MulAut.conj_apply]
-  apply e.injective
-  rw [map_mul, map_mul, map_inv, e.apply_symm_apply, h1]
-
 theorem card_le_three_mul_inner_of_mulEquiv {G G' : Type*} [Group G] [Group G'] [Finite G'] (e : G ≃* G')
     (h : ∀ D : Subgroup (MulAut G'), IsElemAbelian 3 D →
       Nat.card D ≤ 3 * Nat.card ↥(D ⊓ (MulAut.conj : G' →* MulAut G').range))
@@ -71,21 +63,12 @@ theorem card_le_three_mul_inner_of_mulEquiv {G G' : Type*} [Group G] [Group G'] 
   have hle : D.map (MulAut.congr e).toMonoidHom ⊓ (MulAut.conj : G' →* MulAut G').range ≤
       (D ⊓ (MulAut.conj : G →* MulAut G).range).map (MulAut.congr e).toMonoidHom := by
     rintro _ ⟨⟨x, hx, rfl⟩, hy⟩
-    exact ⟨x, ⟨hx, mem_range_conj_of_mulEquiv e hy⟩, rfl⟩
+    exact ⟨x, ⟨hx, mem_range_conj_of_congr e hy⟩, rfl⟩
   calc Nat.card ↥(D.map (MulAut.congr e).toMonoidHom ⊓ (MulAut.conj : G' →* MulAut G').range)
       ≤ Nat.card ↥((D ⊓ (MulAut.conj : G →* MulAut G).range).map (MulAut.congr e).toMonoidHom) :=
         Subgroup.card_le_of_le hle
     _ = Nat.card ↥(D ⊓ (MulAut.conj : G →* MulAut G).range) :=
         Subgroup.card_map_of_injective (MulAut.congr e).injective
-
-theorem isElemAbelian_comap_of_injective {G H : Type*} [Group G] [Group H] {p : ℕ} {f : G →* H}
-    (hf : Function.Injective f) {A : Subgroup H} (hA : IsElemAbelian p A) :
-    IsElemAbelian p (A.comap f) := by
-  refine ⟨⟨⟨fun a b => Subtype.ext (hf ?_)⟩⟩, fun x hx => hf ?_⟩
-  · rw [Subgroup.coe_mul, Subgroup.coe_mul, map_mul, map_mul]
-    exact congrArg Subtype.val (hA.1.is_comm.comm ⟨_, a.2⟩ ⟨_, b.2⟩)
-  · rw [map_pow, map_one]
-    exact hA.2 _ hx
 
 @[expose] def HyperInvOut (G : Type*) [Group G] : Prop :=
   ∀ D : Subgroup (MulAut G), IsElemAbelian 3 D → ¬ D ≤ (MulAut.conj : G →* MulAut G).range →
@@ -100,7 +83,7 @@ theorem HyperInvOut.of_mulEquiv {G G' : Type*} [Group G] [Group G'] (e : G ≃* 
     intro hle
     apply hDout
     intro x hx
-    exact mem_range_conj_of_mulEquiv e (hle ⟨x, hx, rfl⟩)
+    exact mem_range_conj_of_congr e (hle ⟨x, hx, rfl⟩)
   obtain ⟨E', hE'D, hE'c, t, ht1, ht2, htE⟩ := h (D.map c.toMonoidHom)
     (CFSG.SectionRank.isElemAbelian_map hD _) hD'out
   have hE'r : (E'.comap c.toMonoidHom).map c.toMonoidHom = E' :=
@@ -135,29 +118,9 @@ open scoped Matrix
 
 variable {n : ℕ} {F : Type} [Field F]
 
-theorem statedScalars_subgroupOf_sp [CharP F 2] (hn : 1 ≤ n) :
-    (StatedScalars (Fin n ⊕ Fin n) F).subgroupOf (StatedSp n F) = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  rw [Subgroup.mem_subgroupOf, StatedScalars, MonoidHom.mem_range] at hx
-  obtain ⟨u, hu⟩ := hx
-  have hx2 := SymplecticTorusWeyl.mem_statedSp_iff.1 x.2
-  rw [← hu, Matrix.GeneralLinearGroup.coe_scalar] at hx2
-  have hJ := congrFun (congrFun hx2 (Sum.inl ⟨0, by omega⟩)) (Sum.inr ⟨0, by omega⟩)
-  simp [Matrix.scalar_apply, Matrix.mul_apply, Matrix.diagonal_apply, Matrix.fromBlocks] at hJ
-  have hu1 : (u : F) = 1 := by
-    have h2 : ((u : F) - 1) ^ 2 = 0 := by
-      have h3 : ((u : F) - 1) ^ 2 = (u : F) * u - 1 - 2 * (u : F) + 2 := by ring
-      rw [h3, hJ, CharTwo.two_eq_zero]
-      ring
-    exact sub_eq_zero.1 (pow_eq_zero_iff (by norm_num) |>.1 h2)
-  rw [Subgroup.mem_bot]
-  apply Subtype.ext
-  rw [← hu, show u = 1 from Units.ext hu1, map_one, OneMemClass.coe_one]
-
 noncomputable def projEquivSp [CharP F 2] (hn : 1 ≤ n) :
     StatedProj (StatedSp n F) ≃* ↥(StatedSp n F) :=
-  (QuotientGroup.quotientMulEquivOfEq (statedScalars_subgroupOf_sp hn)).trans QuotientGroup.quotientBot
+  (QuotientGroup.quotientMulEquivOfEq (Inputs273d.statedScalars_subgroupOf_sp hn)).trans QuotientGroup.quotientBot
 
 variable (n F) in
 abbrev spJ : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F := Matrix.fromBlocks 0 1 (-1) 0
@@ -191,7 +154,7 @@ theorem spForm_isometry {g : GL (Fin n ⊕ Fin n) F} (hg : g ∈ StatedSp n F)
     (g : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F)
   rw [SymplecticTorusWeyl.mem_statedSp_iff.1 hg] at h
   have h2 := congrArg (fun b : LinearMap.BilinForm F (Fin n ⊕ Fin n → F) => b x y) h
-  simpa [LinearMap.BilinForm.comp_apply, Matrix.toLin'_apply] using h2
+  simpa [LinearMap.BilinForm.comp_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using h2
 
 theorem mem_statedSp_of_isometry {g : GL (Fin n ⊕ Fin n) F}
     (h : ∀ x y, spForm n F ((g : Matrix _ _ F) *ᵥ x) ((g : Matrix _ _ F) *ᵥ y) = spForm n F x y) :
@@ -200,7 +163,7 @@ theorem mem_statedSp_of_isometry {g : GL (Fin n ⊕ Fin n) F}
   apply Matrix.toBilin'.injective
   rw [← Matrix.toBilin'_comp]
   refine LinearMap.ext₂ fun x y => ?_
-  simpa [LinearMap.BilinForm.comp_apply, Matrix.toLin'_apply] using h x y
+  simpa [LinearMap.BilinForm.comp_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using h x y
 
 noncomputable def spTransv (v : Fin n ⊕ Fin n → F) : GL (Fin n ⊕ Fin n) F :=
   Matrix.GeneralLinearGroup.toLin.symm
@@ -232,9 +195,9 @@ theorem spTransv_mem (v : Fin n ⊕ Fin n → F) : spTransv v ∈ StatedSp n F :
 
 theorem spTransv_mul_self [CharP F 2] (v : Fin n ⊕ Fin n → F) : spTransv v * spTransv v = 1 := by
   apply Units.ext
-  apply Matrix.toLin'.injective
+  apply Matrix.mulVecLin_injective
   refine LinearMap.ext fun x => ?_
-  rw [Units.val_mul, Units.val_one, Matrix.toLin'_apply, Matrix.toLin'_apply, ← Matrix.mulVec_mulVec,
+  rw [Units.val_mul, Units.val_one, Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, ← Matrix.mulVec_mulVec,
     spTransv_mulVec, spTransv_mulVec, Matrix.one_mulVec]
   simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, spForm_self, smul_eq_mul,
     mul_zero, add_zero]
@@ -262,9 +225,9 @@ theorem comm_spTransv {g : GL (Fin n ⊕ Fin n) F} (hg : g ∈ StatedSp n F)
     {v : Fin n ⊕ Fin n → F} (hgv : (g : Matrix _ _ F) *ᵥ v = v) :
     g * spTransv v = spTransv v * g := by
   apply Units.ext
-  apply Matrix.toLin'.injective
+  apply Matrix.mulVecLin_injective
   refine LinearMap.ext fun x => ?_
-  rw [Units.val_mul, Units.val_mul, Matrix.toLin'_apply, Matrix.toLin'_apply, ← Matrix.mulVec_mulVec,
+  rw [Units.val_mul, Units.val_mul, Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, ← Matrix.mulVec_mulVec,
     ← Matrix.mulVec_mulVec, spTransv_mulVec, spTransv_mulVec, Matrix.mulVec_add, Matrix.mulVec_smul, hgv]
   have h := spForm_isometry hg x v
   rw [hgv] at h
@@ -405,7 +368,7 @@ theorem card_le_three_mul_inner_sp [Finite F] (hF : Nat.card F = 2 ^ 3) (hn : 2 
 theorem nonempty_typeBGroupEquiv_spTwo {n : ℕ} (hn : 3 ≤ n) (q : TauCeti.PrimePower)
     (hv : (TauCeti.LieTypeIndex.B n q).Valid) (hp : q.p = 2) (he : q.exponent = 1) :
     Nonempty (TauCeti.ValidLieTypeIndex.Group ⟨.B n q, hv⟩ ≃* ↥(StatedSp n (ZMod 2))) := by
-  have := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField ⟨.B n q, hv⟩
+  have := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField ⟨.B n q, hv⟩
   have hfact : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hcard : Nat.card ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.B n q, hv⟩) = 2 ^ 1 := by
     rw [TauCeti.ValidLieTypeIndex.card_fixedField,
@@ -447,13 +410,13 @@ theorem all_inner_spTwo {n : ℕ} (hn : 3 ≤ n) (α : MulAut ↥(StatedSp n (ZM
       (MulAut.congr (projEquivSp (F := ZMod 2) hn1).symm α) = α := by
     ext x
     simp [MulAut.congr_apply]
-  rw [← h1, hg, CFSG.RankThree.PartTwo.KFacts.congr_mulAutConj]
+  rw [← h1, hg, congr_mulAutConj]
 
 theorem exists_typeBGroupEquiv_sp {n : ℕ} (hn : 2 ≤ n) (q : TauCeti.PrimePower)
     (hv : (TauCeti.LieTypeIndex.B n q).Valid) (hp : q.p = 2) :
     ∃ (F : Type) (_ : Field F) (_ : Finite F) (_ : CharP F 2), Nat.card F = 2 ^ q.exponent ∧
       Nonempty (TauCeti.ValidLieTypeIndex.Group ⟨.B n q, hv⟩ ≃* ↥(StatedSp n F)) := by
-  have hfin := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField ⟨.B n q, hv⟩
+  have hfin := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField ⟨.B n q, hv⟩
   have hcard : Nat.card ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.B n q, hv⟩) = 2 ^ q.exponent := by
     rw [TauCeti.ValidLieTypeIndex.card_fixedField,
       TauCeti.ValidLieTypeIndex.fieldOrder_eq_characteristic_pow,
@@ -563,9 +526,9 @@ theorem map_spTransv (σ : F ≃+* F) (v : Fin n ⊕ Fin n → F) :
     ((spTransv v : GL (Fin n ⊕ Fin n) F) : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F).map σ =
       ((spTransv (fun i => σ (v i)) : GL (Fin n ⊕ Fin n) F) :
         Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) := by
-  apply Matrix.toLin'.injective
+  apply Matrix.mulVecLin_injective
   refine LinearMap.ext fun x => ?_
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply, spTransv_mulVec]
+  rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, spTransv_mulVec]
   funext i
   have h1 := map_mulVec_apply σ ((spTransv v : GL (Fin n ⊕ Fin n) F) :
     Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) (fun j => σ.symm (x j)) i
@@ -578,9 +541,9 @@ theorem map_spTransv (σ : F ≃+* F) (v : Fin n ⊕ Fin n → F) :
 theorem conj_spTransv {g : GL (Fin n ⊕ Fin n) F} (hg : g ∈ StatedSp n F) (v : Fin n ⊕ Fin n → F) :
     g * spTransv v * g⁻¹ = spTransv ((g : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) *ᵥ v) := by
   apply Units.ext
-  apply Matrix.toLin'.injective
+  apply Matrix.mulVecLin_injective
   refine LinearMap.ext fun x => ?_
-  rw [Units.val_mul, Units.val_mul, Matrix.toLin'_apply, Matrix.toLin'_apply, ← Matrix.mulVec_mulVec,
+  rw [Units.val_mul, Units.val_mul, Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, ← Matrix.mulVec_mulVec,
     ← Matrix.mulVec_mulVec, spTransv_mulVec, spTransv_mulVec, Matrix.mulVec_add, Matrix.mulVec_smul]
   have hgg : (g : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) *ᵥ
       (((g⁻¹ : GL (Fin n ⊕ Fin n) F) : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) *ᵥ x) = x := by
@@ -598,7 +561,7 @@ theorem proj_injective_sp [CharP F 2] (hn : 1 ≤ n) : Function.Injective (proj 
   rw [← MonoidHom.ker_eq_bot_iff]
   show (QuotientGroup.mk' _).ker = ⊥
   rw [QuotientGroup.ker_mk']
-  exact statedScalars_subgroupOf_sp hn
+  exact Inputs273d.statedScalars_subgroupOf_sp hn
 
 theorem exists_fixInv_of_fieldAut_mem [Finite F] [CharP F 2] (hn : 1 ≤ n)
     (hconj : Function.Injective
@@ -629,7 +592,7 @@ theorem exists_fixInv_of_fieldAut_mem [Finite F] [CharP F 2] (hn : 1 ≤ n)
   have hE₀c : Nat.card E₀ = Nat.card ↥(D ⊓ (MulAut.conj : StatedProj (StatedSp n F) →*
       MulAut (StatedProj (StatedSp n F))).range) := by
     rw [← hmap, Subgroup.card_map_of_injective hc]
-  have hE₀el : IsElemAbelian 3 E₀ := isElemAbelian_comap_of_injective hc (elem_mono hD inf_le_left)
+  have hE₀el : IsElemAbelian 3 E₀ := UniquenessCase.PartTwo.s16g_isElemAbelian_comap hc (IsElemAbelian.mono hD inf_le_left)
   have hcomm : ∀ φ ∈ D, Commute (fieldAut n F σ) φ := fun φ hφ =>
     congrArg Subtype.val (hD.1.is_comm.comm ⟨_, hσD⟩ ⟨φ, hφ⟩)
   have hfix : ∀ a ∈ E₀, σ ∈ matFix ((a : GL (Fin n ⊕ Fin n) F) :
@@ -1024,7 +987,7 @@ theorem unitaryTwo_model {r : ℕ} {q : TauCeti.PrimePower} (hv : (TauCeti.LieTy
     exact Nat.Coprime.symm ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).2 hr3)
   refine ⟨HyperInv.of_mulEquiv (e.trans (primeFormPEquivGramSU h (by omega) hg))
     (hyperInv_gramSU h (by rw [hqp, hqe]; norm_num) (by omega)),
-    fun α hα => mem_range_conj_of_mulEquiv e ?_⟩
+    fun α hα => mem_range_conj_of_congr e ?_⟩
   exact mem_innU_two h hqp hqe (by omega) hr3 _ (by rw [← map_pow, hα, map_one])
 
 theorem card_le_three_mul_innU_eight (h : UnitaryFieldData ℓ f L) (hℓ : ℓ = 2) (hf : f = 3) {n : ℕ}
@@ -1155,7 +1118,7 @@ theorem exists_fixInv_of_fieldHom_mem (h : UnitaryFieldData 2 3 L) {n : ℕ} (hn
     exact ⟨s, rfl⟩
   have hE₀c : Nat.card E₀ = Nat.card ↥(D ⊓ (MulAut.conj : P →* MulAut P).range) := by
     rw [← hmap, Subgroup.card_map_of_injective hc]
-  have hE₀el : IsElemAbelian 3 E₀ := isElemAbelian_comap_of_injective hc (elem_mono hD inf_le_left)
+  have hE₀el : IsElemAbelian 3 E₀ := UniquenessCase.PartTwo.s16g_isElemAbelian_comap hc (IsElemAbelian.mono hD inf_le_left)
   have hcomm : ∀ φ ∈ D, Commute fσ φ := fun φ hφ =>
     congrArg Subtype.val (hD.1.is_comm.comm ⟨_, hσD⟩ ⟨φ, hφ⟩)
   have hfix : ∀ a ∈ E₀, glAut σ (a : GL (Fin n) L) = a := by
@@ -1191,7 +1154,7 @@ theorem exists_fixInv_of_fieldHom_mem (h : UnitaryFieldData 2 3 L) {n : ℕ} (hn
   set E₀' := E₀.comap ιS with hE₀'
   have hE₀'c : Nat.card E₀' = Nat.card E₀ := by
     rw [← Subgroup.card_map_of_injective hιS, Subgroup.map_comap_eq_self hE₀ι]
-  have hE₀'el : IsElemAbelian 3 E₀' := isElemAbelian_comap_of_injective hιS hE₀el
+  have hE₀'el : IsElemAbelian 3 E₀' := UniquenessCase.PartTwo.s16g_isElemAbelian_comap hιS hE₀el
   obtain ⟨H', hH'E, hH'c, t₀, ht₀1, ht₀2, ht₀H⟩ : ∃ H' : Subgroup ↥(gramSU h₀ ((1 : GL (Fin n)
       ↥(fixSubfield σ)) : Matrix (Fin n) (Fin n) ↥(fixSubfield σ))), H' ≤ E₀' ∧
       Nat.card E₀' ≤ 3 * Nat.card H' ∧ ∃ t₀ : ↥(gramSU h₀ ((1 : GL (Fin n) ↥(fixSubfield σ)) :
@@ -1249,7 +1212,7 @@ theorem exists_fixInv_of_fieldHom_mem (h : UnitaryFieldData 2 3 L) {n : ℕ} (hn
     have hH''c : Nat.card H'' = Nat.card H' := Subgroup.card_map_of_injective hψ
     have hidx3 : 3 ≤ H''.relIndex E := by
       have hdvd : H''.relIndex E ∣ Nat.card E := Subgroup.relIndex_dvd_card _ _
-      have hEp : IsPGroup 3 E := (elem_mono hD hED).isPGroup
+      have hEp : IsPGroup 3 E := (IsElemAbelian.mono hD hED).isPGroup
       obtain ⟨m, hm⟩ := hEp.exists_card_eq
       rw [hm] at hdvd
       obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_three).1 hdvd
@@ -1374,7 +1337,7 @@ theorem unitaryEight_hyperInvOut {r : ℕ} {q : TauCeti.PrimePower}
         Matrix (Fin (r + 1)) (Fin (r + 1)) L))) := by
     intro x y hxy
     have h1 := congrArg (MulAut.congr e.symm) hxy
-    rw [CFSG.RankThree.PartTwo.KFacts.congr_mulAutConj, CFSG.RankThree.PartTwo.KFacts.congr_mulAutConj] at h1
+    rw [congr_mulAutConj, congr_mulAutConj] at h1
     exact e.symm.injective (hconjS h1)
   exact HyperInvOut.of_mulEquiv e (hyperInvOut_unitaryEight h hqp hqe (by omega) hr3 hconjP)
 
@@ -1413,7 +1376,7 @@ theorem exists_le_centGenI_of_inv {E K : Subgroup X} (hEel : IsElemAbelian 3 E)
       rw [← hmn']
       exact (Subgroup.mem_inf.1 hm).2
     · rw [InputsSeitz3.card_autIm hE₂N hE₂C, hE₂card, hFk]
-  have hFel : IsElemAbelian 3 F := hAF ▸ InputsSeitz3.isElemAbelian_autIm (elem_mono hEel hE₂E) K
+  have hFel : IsElemAbelian 3 F := hAF ▸ InputsSeitz3.isElemAbelian_autIm (IsElemAbelian.mono hEel hE₂E) K
   have hF0 : F ≠ ⊥ := fun h => by
     rw [h, Subgroup.card_bot] at hFk
     have := Nat.one_lt_pow (by omega : k ≠ 0) (by norm_num : 1 < 3)
@@ -1441,7 +1404,7 @@ theorem le_glbCore_of_e9_inv {B K : Subgroup X} (hB : IsElemAbelian 3 B)
     {t : ↥K} (ht1 : t ≠ 1) (ht2 : t * t = 1) (htF : ∀ φ ∈ F, φ t = t) :
     K ≤ GLBCore 3 2 B := by
   obtain ⟨E₂, hE₂E, hE₂card, hE₂C, hcg⟩ :=
-    exists_le_centGenI_of_inv (elem_mono hB hEB) hs eK hEC hFA hF9 (by norm_num) ht1 ht2 htF
+    exists_le_centGenI_of_inv (IsElemAbelian.mono hB hEB) hs eK hEC hFA hF9 (by norm_num) ht1 ht2 htF
   exact InputsSeitz3.le_glbCore_of_centGenI_central Nat.prime_three hB (hE₂E.trans hEB) inf_le_left
     inf_le_right (le_bot_iff.1 ((inf_le_inf_left _ inf_le_right).trans hE₂C.le)) hC
     (by rw [hE₂card]) hcg
@@ -1454,9 +1417,9 @@ theorem le_glbCore_of_e27_inv {B K : Subgroup X} (hB : IsElemAbelian 3 B)
     {t : ↥K} (ht1 : t ≠ 1) (ht2 : t * t = 1) (htF : ∀ φ ∈ F, φ t = t) :
     K ≤ GLBCore 3 2 B := by
   obtain ⟨E₂, hE₂E, hE₂card, -, hcg⟩ :=
-    exists_le_centGenI_of_inv (elem_mono hB hEB) hs eK hEC hFA hF27 (by norm_num) ht1 ht2 htF
+    exists_le_centGenI_of_inv (IsElemAbelian.mono hB hEB) hs eK hEC hFA hF27 (by norm_num) ht1 ht2 htF
   exact InputsSeitz3.le_glbCore_of_centGenI Nat.prime_three (hE₂E.trans hEB)
-    (elem_mono (elem_mono hB hEB) hE₂E) (by rw [hE₂card]) hcg
+    (IsElemAbelian.mono (IsElemAbelian.mono hB hEB) hE₂E) (by rw [hE₂card]) hcg
 
 theorem le_glbCore_of_hyperInv {B : Subgroup X} (hB : IsElemAbelian 3 B) (hB4 : 4 ≤ CFSG.Open.pRank 3 B)
     (hrk : CFSG.Open.pRank 3 B = CFSG.Open.pRank 3 (⊤ : Subgroup X)) {K : Subgroup X}
@@ -1471,17 +1434,17 @@ theorem le_glbCore_of_hyperInv {B : Subgroup X} (hB : IsElemAbelian 3 B) (hB4 : 
   classical
   have hp : Nat.Prime 3 := Nat.prime_three
   have : Fact (Nat.Prime 3) := ⟨hp⟩
-  have hconj := CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.Gen2318E68Aux.conj_injective_of_center_eq_bot hZ
+  have hconj := conj_injective_of_center_bot hZ
   have hE' : ∀ {E : Subgroup X} {k : ℕ}, E ≤ B → E ≤ Subgroup.normalizer (K : Set X) →
       E ⊓ Subgroup.centralizer (K : Set X) = ⊥ → Nat.card E = 3 ^ k →
       Nat.card ((InputsSeitz3.autIm E K).comap (MulAut.conj : ↥K →* MulAut ↥K)) = 3 ^ k ∧
         IsElemAbelian 3 ((InputsSeitz3.autIm E K).comap (MulAut.conj : ↥K →* MulAut ↥K)) ∧
         ((InputsSeitz3.autIm E K).comap MulAut.conj).map MulAut.conj = InputsSeitz3.autIm E K := by
     intro E k hEB hEN hEC hEc
-    have hAel := InputsSeitz3.isElemAbelian_autIm (elem_mono hB hEB) K
+    have hAel := InputsSeitz3.isElemAbelian_autIm (IsElemAbelian.mono hB hEB) K
     have hmap : ((InputsSeitz3.autIm E K).comap MulAut.conj).map MulAut.conj = InputsSeitz3.autIm E K :=
       Subgroup.map_comap_eq_self fun α hα => hinn α (hAel.2 α hα)
-    refine ⟨?_, isElemAbelian_comap_of_injective hconj hAel, hmap⟩
+    refine ⟨?_, UniquenessCase.PartTwo.s16g_isElemAbelian_comap hconj hAel, hmap⟩
     rw [← (InputsSeitz3.card_autIm hEN hEC).trans hEc]
     conv_rhs => rw [← hmap]
     rw [Subgroup.card_map_of_injective hconj]
@@ -1504,8 +1467,8 @@ theorem le_glbCore_of_hyperInv {B : Subgroup X} (hB : IsElemAbelian 3 B) (hB4 : 
     · rintro _ ⟨x, hx, rfl⟩
       show MulAut.conj x t = t
       rw [MulAut.conj_apply, htH x hx, mul_inv_cancel_right]
-  have hCel : IsElemAbelian 3 (cen B K) := elem_mono hB inf_le_left
-  have hSel : IsElemAbelian 3 (stab B K) := elem_mono hB inf_le_left
+  have hCel : IsElemAbelian 3 (cen B K) := IsElemAbelian.mono hB inf_le_left
+  have hSel : IsElemAbelian 3 (stab B K) := IsElemAbelian.mono hB inf_le_left
   obtain ⟨c, hc⟩ := GL83.CompFam.exists_card_eq_pow hCel
   obtain ⟨s, hs'⟩ := GL83.CompFam.exists_card_eq_pow hSel
   have hBc : Nat.card B = 3 ^ CFSG.Open.pRank 3 B := GL83.PiGen.card_eq_pow_pRank hB
@@ -1583,7 +1546,7 @@ theorem le_glbCore_of_spTwo (hGM : CFSG.ComponentClassification.TBLit.GriessMult
   have hZ : Subgroup.center ↥K = ⊥ := by
     by_contra hZ
     have hZp := Inputs245b.isPGroup_center_of_component hp hcore hK
-    have hdvd := InputsSeitz6.dvd_card_of_isPGroup hZp hZ
+    have hdvd := dvd_card_of_isPGroup hZp hZ
     have hpd : 3 ≠ (TauCeti.LieTypeIndex.B n q).characteristic := by
       rw [TauCeti.LieTypeIndex.characteristic_B, hqp]
       decide
@@ -1593,7 +1556,7 @@ theorem le_glbCore_of_spTwo (hGM : CFSG.ComponentClassification.TBLit.GriessMult
   obtain ⟨e₂⟩ := nonempty_typeBGroupEquiv_spTwo hn q hv hqp hqe
   let ψ : ↥K ≃* ↥(CFSG.Open.StatedSp n (ZMod 2)) := eK.trans e₂
   refine le_glbCore_of_hyperInv hB hB4 hrk hK hsmall (d := ⟨.B n q, hv⟩) hqp eK hZ
-    (fun α _ => mem_range_conj_of_mulEquiv ψ ?_) (HyperInv.of_mulEquiv ψ (hyperInv_statedSp (F := ZMod 2) (by omega)))
+    (fun α _ => mem_range_conj_of_congr ψ ?_) (HyperInv.of_mulEquiv ψ (hyperInv_statedSp (F := ZMod 2) (by omega)))
   obtain ⟨g, hg⟩ := all_inner_spTwo hn (MulAut.congr ψ α)
   exact ⟨g, hg.symm⟩
 
@@ -1615,7 +1578,7 @@ theorem le_glbCore_of_unitaryTwo (hGM : CFSG.ComponentClassification.TBLit.Gries
   have hZ : Subgroup.center ↥K = ⊥ := by
     by_contra hZ
     have hZp := Inputs245b.isPGroup_center_of_component hp hcore hK
-    have hdvd := InputsSeitz6.dvd_card_of_isPGroup hZp hZ
+    have hdvd := dvd_card_of_isPGroup hZp hZ
     have hpd : 3 ≠ (TauCeti.LieTypeIndex.twistedA r q).characteristic := by
       rw [TauCeti.LieTypeIndex.characteristic_twistedA, hqp]
       decide
@@ -1640,7 +1603,7 @@ theorem le_glbCore_of_hyperInvOut {B : Subgroup X} (hB : IsElemAbelian 3 B)
   have hAc : Nat.card (InputsSeitz3.autIm B K) = 3 ^ CFSG.Open.pRank 3 B :=
     (InputsSeitz3.card_autIm hBN hC).trans (GL83.PiGen.card_eq_pow_pRank hB)
   obtain ⟨E, hEA, hEc, t, ht1, ht2, htE⟩ := hHO _ hAel hout
-  obtain ⟨j, hj⟩ := CFSG.Open.IsElemAbelian.isPGroup (elem_mono hAel hEA) |>.exists_card_eq
+  obtain ⟨j, hj⟩ := CFSG.Open.IsElemAbelian.isPGroup (IsElemAbelian.mono hAel hEA) |>.exists_card_eq
   have hj3 : 3 ≤ j := by
     rw [hAc, hj, ← pow_succ'] at hEc
     have := (Nat.pow_le_pow_iff_right (by norm_num : 1 < 3)).1 hEc
@@ -1649,7 +1612,7 @@ theorem le_glbCore_of_hyperInvOut {B : Subgroup X} (hB : IsElemAbelian 3 B)
     (by rw [Subgroup.card_bot]; exact one_dvd _) (by rw [hj]; exact Nat.pow_dvd_pow 3 hj3) bot_le
   obtain ⟨E₂, hE₂B, hE₂c, -, hcg⟩ := exists_le_centGenI_of_inv hB hs eK hC (hFE.trans hEA) hFc
     (by norm_num) ht1 ht2 fun φ hφ => htE φ (hFE hφ)
-  exact InputsSeitz3.le_glbCore_of_centGenI hp hE₂B (elem_mono hB hE₂B) (by rw [hE₂c]) hcg
+  exact InputsSeitz3.le_glbCore_of_centGenI hp hE₂B (IsElemAbelian.mono hB hE₂B) (by rw [hE₂c]) hcg
 
 theorem le_glbCore_of_hyperInv_outer {B : Subgroup X} (hB : IsElemAbelian 3 B)
     (hB4 : 4 ≤ CFSG.Open.pRank 3 B)
@@ -1669,17 +1632,17 @@ theorem le_glbCore_of_hyperInv_outer {B : Subgroup X} (hB : IsElemAbelian 3 B)
   classical
   have hp : Nat.Prime 3 := Nat.prime_three
   have : Fact (Nat.Prime 3) := ⟨hp⟩
-  have hconj := CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.Gen2318E68Aux.conj_injective_of_center_eq_bot hZ
+  have hconj := conj_injective_of_center_bot hZ
   have hinner : ∀ {E : Subgroup X} {k : ℕ}, E ≤ B → E ≤ Subgroup.normalizer (K : Set X) →
       E ⊓ Subgroup.centralizer (K : Set X) = ⊥ → Nat.card E = 3 ^ k →
       ∃ ρ : ℕ, k ≤ ρ + 1 ∧ ∃ E' : Subgroup ↥K, IsElemAbelian 3 E' ∧ Nat.card E' = 3 ^ ρ ∧
         E'.map MulAut.conj ≤ InputsSeitz3.autIm E K ∧
         (InputsSeitz3.autIm E K ≤ (MulAut.conj : ↥K →* MulAut ↥K).range → ρ = k) := by
     intro E k hEB hEN hEC hEc
-    have hDel := InputsSeitz3.isElemAbelian_autIm (elem_mono hB hEB) K
+    have hDel := InputsSeitz3.isElemAbelian_autIm (IsElemAbelian.mono hB hEB) K
     have hDc : Nat.card (InputsSeitz3.autIm E K) = 3 ^ k := (InputsSeitz3.card_autIm hEN hEC).trans hEc
     have hD₀el : IsElemAbelian 3 (InputsSeitz3.autIm E K ⊓ (MulAut.conj : ↥K →* MulAut ↥K).range) :=
-      elem_mono hDel inf_le_left
+      IsElemAbelian.mono hDel inf_le_left
     obtain ⟨ρ, hρ⟩ := GL83.CompFam.exists_card_eq_pow hD₀el
     have hmap : ((InputsSeitz3.autIm E K ⊓ (MulAut.conj : ↥K →* MulAut ↥K).range).comap MulAut.conj).map
         MulAut.conj = InputsSeitz3.autIm E K ⊓ (MulAut.conj : ↥K →* MulAut ↥K).range :=
@@ -1687,14 +1650,14 @@ theorem le_glbCore_of_hyperInv_outer {B : Subgroup X} (hB : IsElemAbelian 3 B)
     have hE'c : Nat.card ((InputsSeitz3.autIm E K ⊓ (MulAut.conj : ↥K →* MulAut ↥K).range).comap
         (MulAut.conj : ↥K →* MulAut ↥K)) = 3 ^ ρ := by
       rw [← hρ, ← hmap, Subgroup.card_map_of_injective hconj, hmap]
-    refine ⟨ρ, ?_, _, isElemAbelian_comap_of_injective hconj hD₀el, hE'c, hmap.le.trans inf_le_left,
+    refine ⟨ρ, ?_, _, UniquenessCase.PartTwo.s16g_isElemAbelian_comap hconj hD₀el, hE'c, hmap.le.trans inf_le_left,
       fun hin => ?_⟩
     · have h1 := hout _ hDel
       rw [hDc, hρ, ← pow_succ'] at h1
       exact (Nat.pow_le_pow_iff_right (by norm_num)).1 h1
     · rw [inf_eq_left.2 hin, hDc] at hρ
       exact (Nat.pow_right_injective (by norm_num : 2 ≤ 3) hρ).symm
-  have hSel : IsElemAbelian 3 (stab B K) := elem_mono hB inf_le_left
+  have hSel : IsElemAbelian 3 (stab B K) := IsElemAbelian.mono hB inf_le_left
   obtain ⟨s, hs'⟩ := GL83.CompFam.exists_card_eq_pow hSel
   have hBc : Nat.card B = 3 ^ CFSG.Open.pRank 3 B := GL83.PiGen.card_eq_pow_pRank hB
   have hcen1 : Nat.card (cen B K) = 1 := by
@@ -1727,7 +1690,7 @@ theorem le_glbCore_of_hyperInv_outer {B : Subgroup X} (hB : IsElemAbelian 3 B)
       rw [MulAut.conj_apply, htH x hx, mul_inv_cancel_right]
     obtain ⟨E₂, hE₂B, hE₂c, -, hcg⟩ :=
       exists_le_centGenI_of_inv hB hs eK hC hFA hFc (by omega) ht1 ht2 htF
-    exact InputsSeitz3.le_glbCore_of_centGenI hp hE₂B (elem_mono hB hE₂B)
+    exact InputsSeitz3.le_glbCore_of_centGenI hp hE₂B (IsElemAbelian.mono hB hE₂B)
       (by rw [hE₂c]; exact Nat.pow_le_pow_right (by norm_num) (by omega)) hcg
   ·
     exfalso
@@ -1800,7 +1763,7 @@ theorem le_glbCore_of_spEight (hGM : CFSG.ComponentClassification.TBLit.GriessMu
   have hZ : Subgroup.center ↥K = ⊥ := by
     by_contra hZ
     have hZp := Inputs245b.isPGroup_center_of_component hp hcore hK
-    have hdvd := InputsSeitz6.dvd_card_of_isPGroup hZp hZ
+    have hdvd := dvd_card_of_isPGroup hZp hZ
     have hpd : 3 ≠ (TauCeti.LieTypeIndex.B n q).characteristic := by
       rw [TauCeti.LieTypeIndex.characteristic_B, hqp]
       decide
@@ -1813,12 +1776,12 @@ theorem le_glbCore_of_spEight (hGM : CFSG.ComponentClassification.TBLit.GriessMu
   let ψ : ↥K ≃* ↥(CFSG.Open.StatedSp n F) := eK.trans e₂
   let ψ' : ↥K ≃* CFSG.Open.StatedProj (CFSG.Open.StatedSp n F) := ψ.trans (projEquivSp (by omega)).symm
   have : Finite (CFSG.Open.StatedProj (CFSG.Open.StatedSp n F)) := inferInstance
-  have hconjK := CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.Gen2318E68Aux.conj_injective_of_center_eq_bot hZ
+  have hconjK := conj_injective_of_center_bot hZ
   have hconjP : Function.Injective (MulAut.conj : CFSG.Open.StatedProj (CFSG.Open.StatedSp n F) →*
       MulAut (CFSG.Open.StatedProj (CFSG.Open.StatedSp n F))) := by
     intro x y hxy
     have h1 := congrArg (MulAut.congr ψ'.symm) hxy
-    rw [CFSG.RankThree.PartTwo.KFacts.congr_mulAutConj, CFSG.RankThree.PartTwo.KFacts.congr_mulAutConj] at h1
+    rw [congr_mulAutConj, congr_mulAutConj] at h1
     exact ψ'.symm.injective (hconjK h1)
   by_cases hcfg : CFSG.Open.pRank 3 B = 4 ∧ B ≤ Subgroup.normalizer (K : Set X) ∧
       ¬ InputsSeitz3.autIm B K ≤ (MulAut.conj : ↥K →* MulAut ↥K).range
@@ -1849,7 +1812,7 @@ theorem le_glbCore_of_unitaryEight (hGM : CFSG.ComponentClassification.TBLit.Gri
   have hZ : Subgroup.center ↥K = ⊥ := by
     by_contra hZ
     have hZp := Inputs245b.isPGroup_center_of_component hp hcore hK
-    have hdvd := InputsSeitz6.dvd_card_of_isPGroup hZp hZ
+    have hdvd := dvd_card_of_isPGroup hZp hZ
     have hpd : 3 ≠ (TauCeti.LieTypeIndex.twistedA r q).characteristic := by
       rw [TauCeti.LieTypeIndex.characteristic_twistedA, hqp]
       decide
@@ -1859,7 +1822,7 @@ theorem le_glbCore_of_unitaryEight (hGM : CFSG.ComponentClassification.TBLit.Gri
   let eK : ↥K ≃* (TauCeti.CFSGIndex.lie ⟨.twistedA r q, hv⟩).Group :=
     (InputsSeitz3.equivCenterQuot hZ).trans e
   obtain ⟨hhyp, hout⟩ := unitaryEight_model hv hr hr3 hqp hqe eK
-  have hconjK := CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.Gen2318E68Aux.conj_injective_of_center_eq_bot hZ
+  have hconjK := conj_injective_of_center_bot hZ
   by_cases hcfg : CFSG.Open.pRank 3 B = 4 ∧ B ≤ Subgroup.normalizer (K : Set X) ∧
       ¬ InputsSeitz3.autIm B K ≤ (MulAut.conj : ↥K →* MulAut ↥K).range
   · exact le_glbCore_of_hyperInvOut hB hB4 (d := ⟨.twistedA r q, hv⟩) ⟨hqp, hr⟩ eK hC hcfg.2.1 hcfg.2.2
@@ -1872,7 +1835,7 @@ section Covers
 open CFSG.HardMathSupport.Solomon.Coordinator.ChevQ (isElemAbelian_autImage)
 open CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.Star2313InAux (StarConcl starConcl_of_congr)
 open CFSG.HardMathSupport.Dickson.I271 (autImage)
-open CFSG.HardMathSupport.Solomon.Coordinator (i271_exists_card_eq i271_isElemAbelian_of_le)
+open CFSG.HardMathSupport.Solomon.Coordinator (i271_isElemAbelian_of_le)
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
   CFSG.ClassicalGroups.UnitaryFlag
 
@@ -1900,7 +1863,7 @@ theorem le_glbCore_of_star3 (hcore : GLAPPrimeCore 3 X = ⊥) {B : Subgroup X} (
   have hperf : commutator ↥K = ⊤ := hK.2.2.1
   have hodd := odd_card_center_of_core hcore hK
   have hAel : IsElemAbelian 3 (autImage B K) := isElemAbelian_autImage hB
-  obtain ⟨r, hr⟩ := i271_exists_card_eq hp hAel
+  obtain ⟨r, hr⟩ := RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow hp hAel
   have hCel : IsElemAbelian 3 (B ⊓ Subgroup.centralizer (K : Set X)) :=
     i271_isElemAbelian_of_le hB inf_le_left
   have hCc : Nat.card ↥(B ⊓ Subgroup.centralizer (K : Set X)) =
@@ -1922,7 +1885,7 @@ theorem le_glbCore_of_star3 (hcore : GLAPPrimeCore 3 X = ⊥) {B : Subgroup X} (
     omega
   obtain ⟨E, hEA, hEc, U, hU0, hU2, hUinv⟩ := hstar _ hAel
   have hEel : IsElemAbelian 3 E := i271_isElemAbelian_of_le hAel hEA
-  obtain ⟨m₀, hm₀⟩ := i271_exists_card_eq hp hEel
+  obtain ⟨m₀, hm₀⟩ := RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow hp hEel
   have hm₀2 : 2 ≤ m₀ := by
     rcases hEc with h | h
     · rw [hr, hm₀, ← pow_succ'] at h
@@ -1933,7 +1896,7 @@ theorem le_glbCore_of_star3 (hcore : GLAPPrimeCore 3 X = ⊥) {B : Subgroup X} (
       have : 3 ^ m₀ ≤ 3 ^ 1 := Nat.pow_le_pow_right (by norm_num) (by omega)
       omega
   exact (le_gammaPrime_of_seitz_rank seitz2313Even_holds (k := 2) hperf hB hodd hs e hEA hEel hm₀
-    (by omega) (by rw [hc1]; omega) ⟨U, hU0, hU2, hUinv⟩).trans (gammaPrimeIn_le_glbCore le_rfl B K)
+    (by omega) (by rw [hc1]; omega) ⟨U, hU0, hU2, hUinv⟩).trans (Claims1310r.gammaPrimeIn_le_glbCore le_rfl B K)
 
 theorem le_glbCore_of_starConcl {B K : Subgroup X} (hB : IsElemAbelian 3 B) (hK : IsComponentOf K ⊤)
     (hodd : Odd (Nat.card (Subgroup.center ↥K))) {d : TauCeti.ValidLieTypeIndex}
@@ -1947,7 +1910,7 @@ theorem le_glbCore_of_starConcl {B K : Subgroup X} (hB : IsElemAbelian 3 B) (hK 
   have hAel : IsElemAbelian 3 (autImage B K) := isElemAbelian_autImage hB
   obtain ⟨E₀, hE₀A, hrel, U, hU0, hU2, hUinv⟩ := hstar (autImage B K) hAel
   have hE₀el : IsElemAbelian 3 E₀ := i271_isElemAbelian_of_le hAel hE₀A
-  obtain ⟨m₀, hm₀⟩ := i271_exists_card_eq Nat.prime_three hE₀el
+  obtain ⟨m₀, hm₀⟩ := RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow Nat.prime_three hE₀el
   have h1 := Subgroup.relIndex_mul_card E₀ (autImage B K)
   rw [inf_of_le_left hE₀A, hm₀, hr] at h1
   have h3 : 3 ^ r ≤ 3 ^ (m₀ + 2) := by
@@ -1956,7 +1919,7 @@ theorem le_glbCore_of_starConcl {B K : Subgroup X} (hB : IsElemAbelian 3 B) (hK 
       _ = 3 ^ (m₀ + 2) := by ring
   have h4 : r ≤ m₀ + 2 := (Nat.pow_le_pow_iff_right (by norm_num : 1 < 3)).1 h3
   exact (le_gammaPrime_of_seitz_rank seitz2313Even_holds (k := 2) hperf hB hodd hs e hE₀A hE₀el hm₀
-    (by omega) (by omega) ⟨U, hU0, hU2, hUinv⟩).trans (gammaPrimeIn_le_glbCore le_rfl B K)
+    (by omega) (by omega) ⟨U, hU0, hU2, hUinv⟩).trans (Claims1310r.gammaPrimeIn_le_glbCore le_rfl B K)
 
 @[expose] def IsUSixIndex (d : TauCeti.ValidLieTypeIndex) : Prop :=
   ∃ q : TauCeti.PrimePower, q.p = 2 ∧ (q.exponent = 1 ∨ q.exponent = 3) ∧ d.1 = .twistedA 5 q
@@ -2009,10 +1972,10 @@ theorem le_glbCore_of_unitarySix (hcore : GLAPPrimeCore 3 X = ⊥) {B : Subgroup
   · exact le_glbCore_of_star3 hcore hB hB4 hK hsmall hs e hstar3 hBN hC
   · have hperf : commutator ↥K = ⊤ := hK.2.2.1
     have hAel : IsElemAbelian 3 (autImage B K) := isElemAbelian_autImage hB
-    obtain ⟨r, hr⟩ := i271_exists_card_eq hp hAel
+    obtain ⟨r, hr⟩ := RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow hp hAel
     have hc0 : CFSG.Open.pRank 3 (B ⊓ Subgroup.centralizer (K : Set X)) = 0 := by
       rw [hC]
-      exact CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.pRank_bot_eq_zero' hp
+      exact AGLEmbedding.pRank_bot_eq_zero hp
     have hstab := card_stab_eq (B := B) hperf
     rw [hr, hC, Subgroup.card_bot, mul_one] at hstab
     have hBc : Nat.card B = 3 ^ CFSG.Open.pRank 3 B := GL83.PiGen.card_eq_pow_pRank hB
@@ -2057,7 +2020,7 @@ theorem card_le_27_of_unitaryThreeEight {q : TauCeti.PrimePower}
     norm_num
   have h9 := Claims1310r.card_le_nine_of_le_primeFormD_three h h3
     (D' ⊓ primeFormD h ((1 : GL (Fin (2 + 1)) L) : Matrix (Fin (2 + 1)) (Fin (2 + 1)) L))
-    (elem_mono hD'el inf_le_left) inf_le_right
+    (IsElemAbelian.mono hD'el inf_le_left) inf_le_right
   have hcard : Nat.card (RingAut L) = 6 :=
     (card_ringAut_and_isCyclic Nat.prime_two L (by rw [hLc])).1
   have : Finite (RingAut L) := Nat.finite_of_card_ne_zero (by rw [hcard]; norm_num)
@@ -2100,7 +2063,7 @@ section U38
 
 open CFSG.HardMathSupport.Solomon.Coordinator.ChevQ (isElemAbelian_autImage)
 open CFSG.HardMathSupport.Dickson.I271 (autImage)
-open CFSG.HardMathSupport.Solomon.Coordinator (i271_exists_card_eq i271_isElemAbelian_of_le)
+open CFSG.HardMathSupport.Solomon.Coordinator (i271_isElemAbelian_of_le)
 
 theorem le_glbCore_of_unitaryThreeEight {B : Subgroup X} (hB : IsElemAbelian 3 B)
     (hB4 : 4 ≤ CFSG.Open.pRank 3 B) {K : Subgroup X} (hK : IsComponentOf K ⊤)
@@ -2118,7 +2081,7 @@ theorem le_glbCore_of_unitaryThreeEight {B : Subgroup X} (hB : IsElemAbelian 3 B
   subst hdq
   have hperf : commutator ↥K = ⊤ := hK.2.2.1
   have hAel : IsElemAbelian 3 (autImage B K) := isElemAbelian_autImage hB
-  obtain ⟨r, hr⟩ := i271_exists_card_eq hp hAel
+  obtain ⟨r, hr⟩ := RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow hp hAel
   have hCel : IsElemAbelian 3 (B ⊓ Subgroup.centralizer (K : Set X)) :=
     i271_isElemAbelian_of_le hB inf_le_left
   have hCc : Nat.card ↥(B ⊓ Subgroup.centralizer (K : Set X)) =
@@ -2143,7 +2106,7 @@ theorem le_glbCore_of_unitaryThreeEight {B : Subgroup X} (hB : IsElemAbelian 3 B
     intro hC
     have h0 : CFSG.Open.pRank 3 (B ⊓ Subgroup.centralizer (K : Set X)) = 0 := by
       rw [hC]
-      exact CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.pRank_bot_eq_zero' hp
+      exact AGLEmbedding.pRank_bot_eq_zero hp
     omega
   obtain ⟨⟨z, hz⟩, hz1⟩ := Subgroup.ne_bot_iff_exists_ne_one.1 hC
   have hz1' : z ≠ 1 := fun h1 => hz1 (Subtype.ext h1)
@@ -2157,7 +2120,7 @@ theorem le_glbCore_of_unitaryThreeEight {B : Subgroup X} (hB : IsElemAbelian 3 B
     ⟨hℓ, hf, by rw [hF, ← pow_mul, mul_comm]⟩
   have hgam := Claims1310r.le_gammaPrime_of_u38 hK.2.2 hB hBN hz.1 hz1' hz.2 hA27 hFd hqp hqe
     (eT.trans (CFSG.ClassicalGroups.UnitaryFlag.unitaryPSUEquiv hFd (by norm_num)).symm)
-  exact hgam.trans (gammaPrimeIn_le_glbCore le_rfl B K)
+  exact hgam.trans (Claims1310r.gammaPrimeIn_le_glbCore le_rfl B K)
 
 end U38
 
@@ -2233,7 +2196,7 @@ theorem cen_ne_bot_of_center_ne_bot (hcore : GLAPPrimeCore 3 X = ⊥) {B K : Sub
     rw [h, Subgroup.mem_bot] at this
     exact hx1 this
   have hWp : IsPGroup 3 (Z ⊓ Subgroup.centralizer (B : Set X) : Subgroup X) := hZp.to_le inf_le_left
-  obtain ⟨y, hy⟩ := exists_prime_orderOf_dvd_card' 3 (InputsSeitz6.dvd_card_of_isPGroup hWp hW)
+  obtain ⟨y, hy⟩ := exists_prime_orderOf_dvd_card' 3 (dvd_card_of_isPGroup hWp hW)
   have hyZ : (y : X) ∈ Z := y.2.1
   have hyB' : (y : X) ∈ Subgroup.centralizer (B : Set X) := y.2.2
   have hy3 : orderOf (y : X) = 3 := by rw [Subgroup.orderOf_coe]; exact hy

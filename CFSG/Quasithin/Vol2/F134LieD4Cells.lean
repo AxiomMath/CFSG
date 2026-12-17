@@ -128,22 +128,6 @@ section Cells
 
 variable {t : TwistTag} {K : Type} [Field K] {σ : K →+* K}
 
-theorem eq_one_or_eq_of_mem_foldedParabolicWeylGroup_singleton
-    {b : Fin t.foldedTag.rank}
-    {w : WeylGroup t.tag} (hw : w ∈ foldedParabolicWeylGroup t {b}) :
-    w = 1 ∨ w = t.orbitReflection b := by
-  rw [foldedParabolicWeylGroup, Set.image_singleton, Subgroup.mem_closure_singleton] at hw
-  obtain ⟨k, rfl⟩ := hw
-  have h2 : t.orbitReflection b ^ (2 : ℤ) = 1 := by
-    rw [zpow_two, t.orbitReflection_mul_self]
-  rcases Int.emod_two_eq_zero_or_one k with hk | hk
-  · left
-    have e : k = 2 * (k / 2) := by omega
-    rw [e, zpow_mul, h2, one_zpow]
-  · right
-    have e : k = 2 * (k / 2) + 1 := by omega
-    rw [e, zpow_add, zpow_mul, h2, one_zpow, one_mul, zpow_one]
-
 theorem graphFixedRootBruhatCell_one :
     graphFixedRootBruhatCell t K σ 1 = (graphFixedRootBorel t K σ : Set (ModGL t.tag K)) := by
   ext x
@@ -167,7 +151,7 @@ theorem mem_graphFixedParabolic_singleton_iff (hσ : Function.Surjective σ)
   constructor
   · intro hg
     obtain ⟨w, hw, hgw⟩ := graphFixedParabolic_subset_cells hσ {b} hg
-    rcases eq_one_or_eq_of_mem_foldedParabolicWeylGroup_singleton hw with rfl | rfl
+    rcases LieType.Chevalley.mem_foldedParabolicWeylGroup_singleton hw with rfl | rfl
     · left
       rw [graphFixedRootBruhatCell_one] at hgw
       exact hgw

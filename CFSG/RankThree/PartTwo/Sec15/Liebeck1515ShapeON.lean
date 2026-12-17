@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec15.Liebeck1515Six
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.MaximalityAmbient.KS1523ON.Main
 import CFSG.RankThree.PartTwo.KFacts.KS14HJCentralizer
+import CFSG.RankThree.PartTwo.Sec14.Item148HJRes2ProofInner
 
 public section
 
@@ -21,7 +22,7 @@ private theorem eq_bot_of_normal_isPGroup_two {W : Type*} [Group W]
   · rw [hk] at h
     exact Subgroup.eq_bot_of_card_eq N
       (hk.trans (Nat.Coprime.eq_one_of_dvd (Nat.Coprime.pow_left k (by norm_num)) h))
-  · rw [CFSG.Sporadic.ON.card_ON, hk] at h
+  · rw [CFSG.Sporadic.ON.card_ON_eq, hk] at h
     have h3 : 3 ∣ 2 ^ k := (show 3 ∣ 460815505920 by norm_num).trans h
     exact absurd (Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3) (by norm_num)
 
@@ -36,7 +37,7 @@ private theorem isQuasisimple_of_isTripleCover_ON {W : Type*}
   have : IsMulCommutative (W ⧸ Subgroup.center W) := ⟨⟨hcon⟩⟩
   have hprime : (Nat.card (W ⧸ Subgroup.center W)).Prime :=
     Group.is_simple_iff_prime_card.mp e.isSimpleGroup
-  rw [Nat.card_congr e.toEquiv, CFSG.Sporadic.ON.card_ON] at hprime
+  rw [Nat.card_congr e.toEquiv, CFSG.Sporadic.ON.card_ON_eq] at hprime
   norm_num at hprime
 
 section KFact
@@ -104,7 +105,7 @@ theorem false_of_isTripleCover_ON {Q X : Type*} [Group Q] [Group X] [Finite Q]
     (hFV : F ≤ Subgroup.normalizer (V : Set Q)) (φ : ↥F →* X) (hφ : Function.Surjective φ)
     (hX : IsType1483 X) : False := by
   have : Finite X := Finite.of_surjective φ hφ
-  have hQc : Nat.card Q = 3 * 460815505920 := card_eq_of_isTripleCover_ON hQ
+  have hQc : Nat.card Q = 3 * 460815505920 := HJRes2.card_of_isTripleCover_ON hQ
   have hXQ : Nat.card X ∣ Nat.card Q :=
     (Subgroup.card_dvd_of_surjective hφ).trans (Subgroup.card_subgroup_dvd_card F)
   have h25 : ¬ 25 ∣ Nat.card Q := by
@@ -112,7 +113,7 @@ theorem false_of_isTripleCover_ON {Q X : Type*} [Group Q] [Group X] [Finite Q]
     norm_num
   rcases hX with hON | hcp | ha5 | h55 | h7 | ⟨hp7, hL37⟩
   · have h1 : Nat.card X ≤ Nat.card F := Nat.card_le_card_of_surjective φ hφ
-    have h2 : Nat.card X = Nat.card Q := by rw [card_eq_of_isTripleCover_ON hON, hQc]
+    have h2 : Nat.card X = Nat.card Q := by rw [HJRes2.card_of_isTripleCover_ON hON, hQc]
     have hF : F = ⊤ := Subgroup.eq_top_of_card_eq F
       (le_antisymm (Subgroup.card_le_card_group F) (h2 ▸ h1))
     rw [hF] at hFV

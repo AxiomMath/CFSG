@@ -61,7 +61,7 @@ theorem ggTBJD4_frame
     exact Subgroup.mem_bot.mp hc'
   have hu1 : u ≠ 1 := by
     rintro rfl
-    refine ggTBJD4_not_isCyclic hp hpre.2.1 hDcard
+    refine l02qj12_not_isCyclic hp hpre.2.1 hDcard
       (hS.2.2.2.2 D ?_ (IsPGroup.of_card hDcard))
     rw [← hDxy, Subgroup.closure_le]
     rintro g (rfl | rfl)
@@ -77,7 +77,7 @@ theorem ggTBJD4_frame
   have hJy : IsComponentOf J (L ⊓ Subgroup.centralizer ({y} : Set G)) :=
     hcent ▸ hpre.2.2.2.2.2.1
   subst hrange₀
-  rw [ExcNonsplit.range_inf_centralizer_eq_map_centralizer hinj hmem] at hJy
+  rw [jcore_range_inf_centralizer hinj hmem] at hJy
   obtain ⟨hJ', hmap⟩ := isComponentOf_comap_of_injective ψ₀ hinj hJy
   refine ⟨hp, hloc.1.2.1, hloc.2.1.2.2.2, ψ₀, hinj, u, hu, hup, hu1, J.comap ψ₀, hJ', hmap, ?_⟩
   have hBJ : Bs ⊓ Subgroup.centralizer (J : Set G) ≤ D := by

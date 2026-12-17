@@ -4,6 +4,7 @@ public import CFSG.GH74.Filter.Small.RankThree
 public import CFSG.GH74.SmallRanks.PSL
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.GH73.RowsE16
 public import CFSG.LocalAnalysis.Mason73.Complement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -30,7 +31,7 @@ theorem four_le_twoRank_of_l4Sylow (hn : 3 ≤ n) (P : Sylow 2 G)
   obtain ⟨E, hE16, hE2⟩ := exists_E16_of_l4Sylow hn P hP
   have hE2' : ∀ x ∈ E, x * x = 1 := fun x hx => by rw [← pow_two]; exact hE2 x hx
   refine CFSG.SectionRank.le_pRank (by norm_num) le_top
-    ⟨⟨⟨fun a b => Subtype.ext (mul_comm_of_mul_self hE2' a.2 b.2)⟩⟩, hE2⟩ (k := 4) ?_
+    ⟨⟨⟨fun a b => Subtype.ext (comm_of_sq hE2' a.2 b.2)⟩⟩, hE2⟩ (k := 4) ?_
   rw [hE16]
   norm_num
 

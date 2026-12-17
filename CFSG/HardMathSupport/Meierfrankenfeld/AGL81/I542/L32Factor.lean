@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.H13.NQTermTensorEquality
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyGL3Irred
+import CFSG.Shared.Mathlib.FieldTheory.Finiteness
 
 public section
 
@@ -150,7 +152,7 @@ theorem eq_one_of_commute_of_irreducible_of_center [Finite S] [Nontrivial S] {K 
             exact x.2 ⟨c, hc⟩
           rw [h, Submodule.mem_bot] at hx
           exact hx
-      rw [hfix, card_eq_two_pow_finrank] at hmod
+      rw [hfix, QuasithinUnique.ONan.natCard_space] at hmod
       have hpos : 0 < finrank (ZMod 2) S := Module.finrank_pos
       have h0 : 2 ^ finrank (ZMod 2) S % 2 = 0 := by
         obtain ⟨k, hk⟩ : ∃ k, finrank (ZMod 2) S = k + 1 := ⟨_, (Nat.succ_pred_eq_of_pos hpos).symm⟩
@@ -177,7 +179,7 @@ theorem eq_one_of_commute_of_irreducible [Finite S] [Nontrivial S]
     (hAN : A ≤ Subgroup.normalizer (Y : Set (Module.End (ZMod 2) S)ˣ)) (eY : ↥Y ≃* GL32)
     (hA2 : ∀ a ∈ A, a ^ 2 = 1) :
     ∀ d ∈ Y ⊔ A, (∀ y ∈ Y, d * y = y * d) → d = 1 :=
-  eq_one_of_commute_of_irreducible_of_center center_GL32 hirr hAN eY hA2
+  eq_one_of_commute_of_irreducible_of_center LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.lie2_center_GL32 hirr hAN eY hA2
 
 theorem l32_factor [Finite S] [Nontrivial S] {Y A : Subgroup (Module.End (ZMod 2) S)ˣ}
     (hirr : ∀ N : Submodule (ZMod 2) S,
@@ -237,7 +239,7 @@ theorem l32_factor [Finite S] [Nontrivial S] {Y A : Subgroup (Module.End (ZMod 2
   have hfix := GL3_elementary_abelian_fixed_codimensions hB0 hBc hBsq
   have hfixA : Nat.card (fixedSub ρG Bh) =
       2 ^ finrank (ZMod 2) (LocalAnalysis.CommutingFactor.fixedSub A) := by
-    rw [hρG, hBh, natCard_fixedSub_yRep_yImg eY hAY, card_eq_two_pow_finrank]
+    rw [hρG, hBh, natCard_fixedSub_yRep_yImg eY hAY, QuasithinUnique.ONan.natCard_space]
   rcases irreducible_binary_GL3_classification ρG hirrG with h | h | h | h
   · exfalso
     obtain ⟨e, he⟩ := h
@@ -256,7 +258,7 @@ theorem l32_factor [Finite S] [Nontrivial S] {Y A : Subgroup (Module.End (ZMod 2
   · exfalso
     have hA8 : finrank (ZMod 2) S = 8 := by
       have h1 := card_eq_of_modIso h
-      rw [natCard_traceZero, card_eq_two_pow_finrank] at h1
+      rw [natCard_traceZero, QuasithinUnique.ONan.natCard_space] at h1
       have h2 : 2 ^ finrank (ZMod 2) S = 2 ^ 8 := by rw [← h1]; norm_num
       exact Nat.pow_right_injective le_rfl h2
     have hT := natCard_fixedSub_of_modIso_repA h Bh

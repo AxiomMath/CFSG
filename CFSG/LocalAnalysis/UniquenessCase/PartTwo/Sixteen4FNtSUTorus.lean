@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalGroups.Unitary.SUnThreeLocalDefs
 public import CFSG.ClassicalGroups.Unitary.Elements
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -29,28 +31,9 @@ theorem s16nt_su_sigma_apply {K : Type} [Field K] [Finite K] [CharP K 2] (c : K)
     s16ntSuSigma K c = c ^ 2 := by
   rw [s16ntSuSigma, unitaryInvolution_apply]; simp
 
-theorem s16nt_su_pow_three {K : Type} [Field K] [Finite K] (hK : Nat.card K = 4) {c : K}
-    (hc : c ≠ 0) : c ^ 3 = 1 := by
-  have := Fintype.ofFinite K
-  have := FiniteField.pow_card_sub_one_eq_one c hc
-  rwa [← Nat.card_eq_fintype_card, hK] at this
-
 theorem s16nt_su_norm_one {K : Type} [Field K] [Finite K] [CharP K 2] (hK : Nat.card K = 4)
     {c : K} (hc : c ≠ 0) : s16ntSuSigma K c * c = 1 := by
-  rw [s16nt_su_sigma_apply, ← s16nt_su_pow_three hK hc]; ring
-
-theorem s16nt_su_exists_ne_zero_one {K : Type} [Field K] [Finite K] (hK : Nat.card K = 4) :
-    ∃ ω : K, ω ≠ 0 ∧ ω ≠ 1 := by
-  have : Nontrivial Kˣ :=
-    Finite.one_lt_card_iff_nontrivial.mp (by rw [Nat.card_units, hK]; omega)
-  obtain ⟨u, hu⟩ := exists_ne (1 : Kˣ)
-  exact ⟨u, u.ne_zero, fun h => hu (Units.ext h)⟩
-
-theorem s16nt_su_exists_omega {K : Type} [Field K] [Finite K] (hK : Nat.card K = 4) :
-    ∃ ω : K, ω ≠ 0 ∧ ω ≠ 1 ∧ ω ^ 2 + ω + 1 = 0 := by
-  obtain ⟨ω, h0, h1⟩ := s16nt_su_exists_ne_zero_one hK
-  have : (ω - 1) * (ω ^ 2 + ω + 1) = 0 := by linear_combination s16nt_su_pow_three hK h0
-  exact ⟨ω, h0, h1, (mul_eq_zero.mp this).resolve_left (sub_ne_zero.mpr h1)⟩
+  rw [s16nt_su_sigma_apply, ← StandardType.QTwoFrameTorus.frame_pow_three_eq_one hK hc]; ring
 
 theorem s16nt_su_conj_smul {K : Type} [Field K] [Finite K] [CharP K 2] {n : ℕ}
     (g t : SUid (s16ntSuSigma K) n) {a b : Fin n → K} {l : K} (hl : s16ntSuSigma K l * l = 1)

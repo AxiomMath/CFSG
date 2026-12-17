@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSporKRestTransport
 public import Certificates.Certificate1023006
 public import CFSG.Sporadic.Mathieu.M11
 public import CFSG.Sporadic.Bridge.M11
+import CFSG.Shared.Certificates.Kernel.SporCovPerm.M11Glue
 
 public section
 
@@ -13,31 +14,21 @@ namespace CFSG.StandardType.SporadicShape
 
 open CFSG.Blueprint CFSG.Sporadic.Mathieu
 
-private theorem ggSporKRestM11_exists :
-    ∃ S₀ : Sylow 3 ↥NativeSporadic.M11,
-      (∀ Y : Subgroup ↥NativeSporadic.M11,
-        Subgroup.normalizer ((S₀ : Subgroup ↥NativeSporadic.M11) : Set ↥NativeSporadic.M11) ≤ Y →
-          Y = Subgroup.normalizer ((S₀ : Subgroup ↥NativeSporadic.M11) : Set ↥NativeSporadic.M11) ∨
-            Y = ⊤) ∧
-      IsPGroup 3 ↥(CFSG.generalizedFitting
-        ↥(Subgroup.normalizer ((S₀ : Subgroup ↥NativeSporadic.M11) : Set ↥NativeSporadic.M11))) :=
-  Certificates.certificate1023006
-
 noncomputable def m11S0 :
     Sylow 3 ↥NativeSporadic.M11 :=
-  Classical.choose ggSporKRestM11_exists
+  Classical.choose KD.SporCovPerm.M11.m11_exists_sylow
 
 theorem sporKRest_M11_normalizer_maximal :
     ∀ Y : Subgroup ↥NativeSporadic.M11,
       Subgroup.normalizer ((m11S0 : Subgroup ↥NativeSporadic.M11) : Set ↥NativeSporadic.M11) ≤ Y →
         Y = Subgroup.normalizer ((m11S0 : Subgroup ↥NativeSporadic.M11) : Set ↥NativeSporadic.M11) ∨
           Y = ⊤ :=
-  (Classical.choose_spec ggSporKRestM11_exists).1
+  (Classical.choose_spec KD.SporCovPerm.M11.m11_exists_sylow).1
 
 theorem sporKRest_M11_fstar_normalizer :
     IsPGroup 3 ↥(CFSG.generalizedFitting
       ↥(Subgroup.normalizer ((m11S0 : Subgroup ↥NativeSporadic.M11) : Set ↥NativeSporadic.M11))) :=
-  (Classical.choose_spec ggSporKRestM11_exists).2
+  (Classical.choose_spec KD.SporCovPerm.M11.m11_exists_sylow).2
 
 theorem sporKRest_coverOrUnmarked_M11_3_carrier :
     SporKRestCoverOrUnmarked 3 ↥NativeSporadic.M11 := by

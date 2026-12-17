@@ -180,7 +180,7 @@ theorem qOf_eq_one_of_offender (D : AltNatData G Lt hLG m) (hm : 9 ≤ m) (hodd 
       exact absurd hc (not_le.2 h)
     exact not_lt.1 hnlt
   · have h := hB₀.2.2.2 ⊥ bot_le
-    rw [Subgroup.card_bot, CFSG.Quasithin.B1.fixV_bot, Subgroup.card_top, one_mul] at h
+    rw [Subgroup.card_bot, S146zU.UF0.fixV_bot, Subgroup.card_top, one_mul] at h
     exact (CFSG.Quasithin.rAV_le_one_iff hS2 hB₀.isA2).2 h
 
 end Stmts

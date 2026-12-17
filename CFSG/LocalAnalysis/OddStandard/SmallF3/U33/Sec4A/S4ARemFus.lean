@@ -66,7 +66,7 @@ theorem not_conj_z_of_ctx (h : Ctx t L S x₁ x₂ lam rho tau) :
       group
     rw [heq]
     exact hxS
-  have hmN : g⁻¹ * k ∈ normalizer (S : Set G) := mem_normalizer_of_conj_mem hmS
+  have hmN : g⁻¹ * k ∈ normalizer (S : Set G) := HigherRank.YamadaG23.y4_mem_normalizer_of_conj_mem hmS
   have hnN : k⁻¹ * g ∈ normalizer (S : Set G) := by
     have h := (normalizer (S : Set G)).inv_mem hmN
     simpa only [mul_inv_rev, inv_inv] using h
@@ -92,7 +92,7 @@ theorem not_conj_z_of_ctx (h : Ctx t L S x₁ x₂ lam rho tau) :
   have hzL : z ∈ L := by
     change (x₁ * x₂) ^ 2 ∈ L
     exact (y_z_mem_L h.toCtx0).2
-  exact t_not_mem_L h.hyp (by rw [htz]; exact hzL)
+  exact S4B.p12a_hyp_t_not_mem_L h.hyp (by rw [htz]; exact hzL)
 
 private lemma false_of_conj_eq_of_conj_z (h : Ctx t L S x₁ x₂ lam rho tau) {v c : G}
     (_hcL : c ∈ L) (hcv : c * (x₁ * x₂) ^ 2 * c⁻¹ = v) {g : G}

@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.KGroups.L3EpsBlockLin
 public import CFSG.GH74.KGroups.L3EpsWreath
 public import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_2
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -10,29 +13,6 @@ namespace CFSG.GH74.Generic.S3
 
 open Subgroup CFSG CFSG.GH74.KGroups.L3Eps
 open scoped MatrixGroups
-
-theorem neg_one_mem_center_sl2 {F : Type} [Field F] : (-1 : SL(2, F)) ∈ center SL(2, F) := by
-  rw [Matrix.SpecialLinearGroup.mem_center_iff]
-  refine ⟨-1, by simp, ?_⟩
-  rw [Matrix.SpecialLinearGroup.coe_neg, Matrix.SpecialLinearGroup.coe_one]
-  ext i j
-  by_cases hij : i = j <;> simp [hij]
-
-theorem neg_one_ne_one_sl2 {F : Type} [Field F] (h2 : (2 : F) ≠ 0) : (-1 : SL(2, F)) ≠ 1 := by
-  intro h
-  have h1 := congrArg (fun A : SL(2, F) => (A : Matrix (Fin 2) (Fin 2) F) 0 0) h
-  simp [Matrix.SpecialLinearGroup.coe_neg] at h1
-  apply h2
-  linear_combination -h1
-
-theorem card_center_sl2 {F : Type} [Field F] (h2 : (2 : F) ≠ 0) : Nat.card (center SL(2, F)) = 2 := by
-  rw [Nat.card_eq_two_iff]
-  refine ⟨⟨1, one_mem _⟩, ⟨-1, neg_one_mem_center_sl2⟩, ?_, ?_⟩
-  · intro h
-    exact neg_one_ne_one_sl2 h2 (congrArg Subtype.val h).symm
-  · ext ⟨x, hx⟩
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff, Set.mem_univ, iff_true, Subtype.mk.injEq]
-    exact sl2c_center_eq hx
 
 theorem sl2_no_perm_embedding_le_eleven {F : Type} [Field F] [Finite F] (hodd : Odd (Nat.card F))
     (h5 : 5 ≤ Nat.card F) {n : ℕ} (hn : n ≤ 11) (θ : SL(2, F) →* Equiv.Perm (Fin n))
@@ -74,7 +54,7 @@ theorem sl2_no_perm_embedding_le_eleven {F : Type} [Field F] [Finite F] (hodd : 
       have : x = 1 := Subtype.ext h
       rw [this, orderOf_one] at hx
       omega
-    rcases sl2c_sq_eq_one hF2 hx2 with h | h
+    rcases sl2_sq_eq_one hF2 hx2 with h | h
     · exact hx1 h
     · exact hzS (by have h' : (x : Λ) = z := h; rw [← h']; exact x.2)
   have hidx : S.index = (MulAction.orbit Λ i).ncard := MulAction.index_stabilizer Λ i
@@ -105,13 +85,13 @@ theorem sl2_no_perm_embedding_le_eleven {F : Type} [Field F] [Finite F] (hodd : 
   have hidx0 : 0 < S.index := Nat.pos_of_ne_zero (Subgroup.index_ne_zero_of_finite)
   have hidx8 : S.index = 8 := by omega
   set C : Subgroup Λ := center Λ with hC
-  have hC2 : Nat.card C = 2 := card_center_sl2 h2
+  have hC2 : Nat.card C = 2 := natCard_center_sl2_eq_two h2
   set π : Λ →* Λ ⧸ C := QuotientGroup.mk' C with hπ
   have hπS : Function.Injective (π.comp S.subtype) := by
     rw [injective_iff_map_eq_one]
     intro s hs
     have hsC : (s : Λ) ∈ C := (QuotientGroup.eq_one_iff _).1 hs
-    rcases sl2c_center_eq hsC with h | h
+    rcases GLS.IVK.Proofs2.Ivk47ab.eq_one_or_neg_one_of_mem_center hsC with h | h
     · exact Subtype.ext h
     · exact absurd (by have h' : (s : Λ) = z := h; rw [← h']; exact s.2) hzS
   set S' : Subgroup (Λ ⧸ C) := S.map π with hS'

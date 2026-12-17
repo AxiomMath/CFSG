@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.OpsLayGKF
 public import CFSG.Certificates.Kernel.OpsV4Sound
+import CFSG.Batteries.Data.List.Basic
 
 public section
 
@@ -71,8 +72,8 @@ theorem fusCheck_of_G [Inhabited M] (S : Sim O₀ O) {D : FusData} (hn : 2 ≤ D
   unfold fusCheck
   simp only [Bool.and_eq_true, decide_eq_true_eq, and_assoc]
   refine ⟨hn, hp, hlt D.o0 (by simp), hlt D.o1 (by simp), hlt D.o2 (by simp),
-    hlt D.o3 (by simp), all_of_forall₂ (p := fun X => O₀.eq (O₀.mul X X) O₀.one)
-      (q := fun x => O.eq (O.mul x x) O.one) (fun _ _ hX hx => S.eq (S.mul hX hX) S.one hx) hxs hsq,
+    hlt D.o3 (by simp), all_of_forall₂ (P := fun X => O₀.eq (O₀.mul X X) O₀.one)
+      (p := fun x => O.eq (O.mul x x) O.one) (fun _ _ hX hx => S.eq (S.mul hX hX) S.one hx) hxs hsq,
     S.commsOK hxs hc, kerModOK_of S S.one hxs hT hker, ?_⟩
   refine List.all_eq_true.2 fun k hk => ?_
   have hk' := List.all_eq_true.1 hall k hk

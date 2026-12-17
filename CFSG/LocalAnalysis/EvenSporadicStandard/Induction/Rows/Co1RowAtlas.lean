@@ -5,9 +5,10 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.RankE8
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.PinnedPair
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoCo1.Co0ClsK
 public import CFSG.RankThree.PartOne.N143.Co1TwoRank
-public import Certificates.Certificate26991
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Co1KFacts
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Co1Lemma36
+import Certificates.Kernel.G24Cls.C26991
+public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Co1PinCheck
 
 public section
 
@@ -19,14 +20,6 @@ open Subgroup CFSG.EvenSporadicStandard CFSG.EvenSporadicStandard.Solomon78
   CFSG.Blueprint.NativeSporadic CFSG.Sporadic.Co1Block CFSG.Monster.B.Co2
   CFSG.Monster.B.Co2.Native Cover
 
-private theorem rep_two_getElem! {n : ℕ} {a b : Array ℕ} {f : ℕ → Equiv.Perm (Fin n)}
-    (ha : Rep n a (f 0)) (hb : Rep n b (f 1)) :
-    ∀ h < 2, Rep n (#[a, b] : Array (Array ℕ))[h]! (f h) := by
-  intro h hh
-  interval_cases h
-  · exact ha
-  · exact hb
-
 section Co1
 
 
@@ -35,22 +28,22 @@ section Co1
 theorem isKCo1O_inv : GroupClass.IsoInv IsKCo1O := fun _ _ _ _ e ⟨f⟩ => ⟨e.symm.trans f⟩
 
 theorem co1_E8 : 3 ≤ CFSG.pRank 2 ↥twoBD := by
-  have h := Certificates.certificate26991
+  have h := CertificateChecks.KernelG24.E8x26991.co1E8Check_true
   simp only [co1E8Check, Bool.and_eq_true, Bool.not_eq_true'] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨hi0, hi1⟩, hl1⟩, hl2⟩, hl3⟩, e1⟩, e2⟩, e3⟩, e4⟩, e5⟩, e6⟩, n1⟩, n2⟩,
     n3⟩, n4⟩, n5⟩, n6⟩, n7⟩ := h
   have hRx : Rep 1365 twoBStrong[0]! xBar := by
-    have := strong_rep (j := 0) (by norm_num)
+    have := CertificateChecks.KernelCo1B.Tri2045.strong_rep (j := 0) (by norm_num)
     rwa [strong0_eq] at this
   have hRy : Rep 1365 twoBStrong[1]! yBar := by
-    have := strong_rep (j := 1) (by norm_num)
+    have := CertificateChecks.KernelCo1B.Tri2045.strong_rep (j := 1) (by norm_num)
     rwa [strong1_eq] at this
   have hRxi := rep_inv_of_isInvA hRx hi0
   have hRyi := rep_inv_of_isInvA hRy hi1
   let gs2 : ℕ → Equiv.Perm (Fin 1365) := fun h => if h = 0 then xBar else yBar
-  have hS2 : ∀ h < 2, Rep 1365 co1GenArr[h]! (gs2 h) := rep_two_getElem! (f := gs2) hRx hRy
+  have hS2 : ∀ h < 2, Rep 1365 co1GenArr[h]! (gs2 h) := Solomon78.rep_two_getElem! (f := gs2) hRx hRy
   have hS2i : ∀ h < 2, Rep 1365 co1GenInv[h]! (gs2 h)⁻¹ :=
-    rep_two_getElem! (f := fun h => (gs2 h)⁻¹) hRxi hRyi
+    Solomon78.rep_two_getElem! (f := fun h => (gs2 h)⁻¹) hRxi hRyi
   obtain ⟨ev, hev, hevK⟩ : ∃ ev : List ℤ → Equiv.Perm (Fin 1365),
       (∀ w, lettersOK 2 w = true → Rep 1365 (co1ArrWord w) (ev w)) ∧
         ∀ w, ev w ∈ Subgroup.closure {xBar, yBar} := by
@@ -124,7 +117,7 @@ theorem co1_pair_of_involution (hmult : OddMultTrivial .Co1) (H : Type) [Group H
   have hKcard : Nat.card ↥K = 251596800 * (j * Nat.card (CFSG.oddCore ↥K)) := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (CFSG.oddCore ↥K), hq, mul_assoc]
   have hodd : Odd (j * Nat.card (CFSG.oddCore ↥K)) :=
-    hj.mul (RuStd.S2.Glue.odd_card_oddCore ↥K)
+    hj.mul (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore ↥K)
   have h13 : 251596800 ∣ Nat.card ↥(centralizer ({t} : Set ↥L)) := by
     refine Dvd.dvd.trans ?_ hdvd
     rw [hKcard]
@@ -185,8 +178,8 @@ theorem isOddCentralExt_of_isKCo1O {X : Type} [Group X] (hX : IsKCo1O X) :
     IsOddCentralExt ↥twoBD X := by
   obtain ⟨e⟩ := hX
   have hqK : CFSG.Open.IsQuasisimple ↥twoBD :=
-    isQuasisimple_of_simple isSimpleGroup_twoBD ⟨xD, yD, xD_yD_ne⟩
-  have hqX : CFSG.Open.IsQuasisimple X := isQuasisimple_of_mulEquiv' e.symm hqK
+    HardMathSupport.Solomon.LocalBalance.Lemma43Rest.b1_isQuasisimple_of_simple isSimpleGroup_twoBD ⟨xD, yD, xD_yD_ne⟩
+  have hqX : CFSG.Open.IsQuasisimple X := RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e.symm hqK
   have hker : e.toMonoidHom.ker = ⊥ := (MonoidHom.ker_eq_bot_iff _).2 e.injective
   exact ⟨((CFSG.Foundations.SteinbergCA.quasisimple_iff _).2.2.1).2 hqX, e.toMonoidHom,
     e.surjective, by rw [hker]; exact bot_le, by rw [hker, Subgroup.card_bot]; exact odd_one⟩

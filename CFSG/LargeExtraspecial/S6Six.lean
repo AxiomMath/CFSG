@@ -82,13 +82,6 @@ theorem chiU_apply_of_commute {t r : S.O} (hr : r * t = t * r) (v : S.Qt) :
       (r : S.Qt ≃ₗ[ZMod 2] S.Qt) (chiU S t (Submodule.Quotient.mk v)) := by
   rw [coe_chiU_mk, coe_chiU_mk, map_sub, ← coe_mul_apply, ← coe_mul_apply, hr]
 
-theorem apply_mem_commSpace_of_commute {t r : S.O} (hr : r * t = t * r) {v : S.Qt}
-    (hv : v ∈ commSpace (t : S.Qt ≃ₗ[ZMod 2] S.Qt)) :
-    (r : S.Qt ≃ₗ[ZMod 2] S.Qt) v ∈ commSpace (t : S.Qt ≃ₗ[ZMod 2] S.Qt) := by
-  obtain ⟨w, rfl⟩ := mem_commSpace.mp hv
-  refine mem_commSpace.mpr ⟨(r : S.Qt ≃ₗ[ZMod 2] S.Qt) w, ?_⟩
-  rw [map_sub, ← coe_mul_apply, ← coe_mul_apply, hr]
-
 variable (S) in
 @[expose] noncomputable def Tt (g : G) (t : S.O) : Submodule (ZMod 2) S.Qt :=
   (Wt S g t).map (((t : S.Qt ≃ₗ[ZMod 2] S.Qt) : S.Qt →ₗ[ZMod 2] S.Qt) - 1)

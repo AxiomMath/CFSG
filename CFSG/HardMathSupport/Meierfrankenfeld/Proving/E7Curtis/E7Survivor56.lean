@@ -88,7 +88,7 @@ theorem e7_fix_base {k : Type} [Field k] (ι : K →+* k) (A : Subgroup ↥(adjo
       ext i'; simp [e1, Finsupp.linearEquivFunOnFinite, Finsupp.single_apply]
     have h2 : e1K.symm (Pi.single j 1 : Fin e7Data.d → K) = Finsupp.single j 1 := by
       ext i'; simp [e1K, Finsupp.linearEquivFunOnFinite, Finsupp.single_apply]
-    rw [Matrix.toLin'_apply, Matrix.mulVec_single_one]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_single_one]
     simp only [σ, conjRep_apply, h1, ρι, MonoidHom.comp_apply, Subgroup.coe_subtype,
       Matrix.col_apply, Matrix.map_apply, N, LinearMap.toMatrix'_apply, τ, ρK, h2]
     have h3 := baseChangeLin_single ι (e7Rep56 K (a : ↥(adjointGroup .E7 K))) j
@@ -102,7 +102,7 @@ theorem e7_fix_base {k : Type} [Field k] (ι : K →+* k) (A : Subgroup ↥(adjo
   have step3 : (⨅ a : A, LinearMap.ker (Matrix.toLin' (N a) - 1)) = Representation.invariants τ := by
     rw [invariants_eq_iInf_ker τ]
     refine iInf_congr fun a => ?_
-    rw [show Matrix.toLin' (N a) = τ a from Matrix.toLin'_toMatrix' (τ a)]
+    rw [show Matrix.toLin' (N a) = τ a from LinearMap.mulVecLin_toMatrix' (τ a)]
   have step4 : Module.finrank K ↥(Representation.invariants ρK) =
       Module.finrank K ↥(Representation.invariants τ) :=
     finrank_invariants_of_linearEquiv ρK τ e1K fun g v => by simp [τ, conjRep_apply]

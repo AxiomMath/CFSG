@@ -28,9 +28,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.ReeF4CompPerfect
 public import CFSG.LocalAnalysis.AGLEmbedding.SurvivorBarM
 public import CFSG.LocalAnalysis.AGLEmbedding.SurvivorCommutator
 public import CFSG.LocalAnalysis.AGLEmbedding.SurvivorTransfer
-public import CFSG.LocalAnalysis.AGLEmbedding.TorusDataAux
 public import CFSG.LocalAnalysis.AGLEmbedding.TorusIrreducible
-public import CFSG.LocalAnalysis.AGLEmbeddingD2.Survivor
 public import CFSG.LocalAnalysis.ComponentClassification.BlockTwoProductAction
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
 public import CFSG.LocalAnalysis.ComponentClassification.NormalizedProductSylow
@@ -39,7 +37,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.TwoActionInvariantSylow
 public import CFSG.LocalAnalysis.ComponentInitial.LayerComponentOrbit
 public import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedField
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.CentralInvolutionStructure
-public import CFSG.Permutation.UnitaryThreeRecognition.Model
 public import CFSG.RankThree.GroupTheory.SteinbergBYSectionNineResidual
 public import CFSG.RankThree.LocalRank.SelectorCases
 public import CFSG.RankThree.PartOne.Assembly
@@ -54,8 +51,15 @@ public import CFSG.RankThree.PartTwo.Sec5.Hyp
 public import CFSG.StronglyEmbedded.BenderUnitaryCenter
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_1_12
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
-public import Certificates.Certificate2201
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
+public import CFSG.Sporadic.Schreier.MathieuOddCoreM12
+public meta import CFSG.Sporadic.Schreier.MathieuOddCoreM12
+public import CFSG.Sporadic.Schreier.MathieuOddCoreM12ModelData
+public meta import CFSG.Sporadic.Schreier.MathieuOddCoreM12ModelData
+public import CFSG.Sporadic.Schreier.MathieuOddCoreModel
+public meta import CFSG.Sporadic.Schreier.MathieuOddCoreModel
+public import CFSG.Sporadic.Schreier.MathieuOddCoreOuter
+public meta import CFSG.Sporadic.Schreier.MathieuOddCoreOuter
 
 public noncomputable section
 
@@ -186,7 +190,7 @@ theorem sq_eq_one_of_fixes_lagrangian {g : StatedSp 3 (ZMod 2)}
   rw [Symplectic.spMat_pow, Symplectic.spMat_one, pow_two]
   apply Matrix.toLin'.injective
   refine LinearMap.ext fun y => ?_
-  simp only [Matrix.toLin'_apply, Matrix.one_mulVec, ← Matrix.mulVec_mulVec]
+  simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.one_mulVec, ← Matrix.mulVec_mulVec]
   set n : Fin 3 ⊕ Fin 3 → ZMod 2 := spMat g *ᵥ y - y with hn
   have hnF : n ∈ flag 3 (ZMod 2) 3 := by
     rw [SymplecticFlag.mem_flag_of_le le_rfl, SymplecticFlag.mem_isoFlag]
@@ -204,7 +208,7 @@ theorem sq_eq_one_of_fixes_lagrangian {g : StatedSp 3 (ZMod 2)}
     _ = spMat g *ᵥ y + n := by rw [Matrix.mulVec_add, hgn]
     _ = y + n + n := by rw [hgy]
     _ = y + (n + n) := by abel
-    _ = y := by rw [add_self_vec, add_zero]
+    _ = y := by rw [PerfThreeB.vec_add_self, add_zero]
 
 @[expose] def resEnd (g : StatedSp 3 (ZMod 2))
     (hg : ∀ x ∈ flag 3 (ZMod 2) 3, spMat g *ᵥ x ∈ flag 3 (ZMod 2) 3) :

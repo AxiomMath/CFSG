@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.GF2n.Tim78S412Torus
 import CFSG.RankThree.GF2n.Tim78S4Closing
 import CFSG.RankThree.GF2n.Tim78Frattini
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -53,19 +55,19 @@ include hmut
 
 theorem pair_B_le_Mg : B ≤ conjSubgroup g M := by
   rw [← H.normalizer_conj_eq g]
-  exact le_normalizer_of_comm fun b hb a ha => H.outer_comm_B hmut.outer b hb a ha
+  exact shift_le_normalizer_of_comm fun b hb a ha => H.outer_comm_B hmut.outer b hb a ha
 
 theorem pair_B_not_mem_Qg (hCen : BenderCenterInput) (hU : UnitaryTwoGenerationInput) {x : G}
     (hx : x ∈ B) (hx1 : x ≠ 1) : x ∉ conjSubgroup g Q := by
   refine (H.conj g).outer_not_mem_Q hCen hU (H.outer_conj_of_mutual hmut).notLeP ?_ hx1
-  rw [conjSubgroup_inv_conjSubgroup]
+  rw [EndHelp.conj_inv_conj]
   exact hx
 
 theorem pair_L_inf_P (hCen : BenderCenterInput) (hU : UnitaryTwoGenerationInput) {l : G}
     (hl : l ∈ B ⊔ conjSubgroup g B) (hlP : l ∈ P) : l ∈ B := by
   have hAB : conjSubgroup g B ≤ Subgroup.normalizer (B : Set G) :=
-    le_normalizer_of_comm fun a ha b hb => (H.outer_comm_B hmut.outer b hb a ha).symm
-  obtain ⟨b, hb, a, ha, rfl⟩ := exists_mul_of_mem_sup hAB hl
+    shift_le_normalizer_of_comm fun a ha b hb => (H.outer_comm_B hmut.outer b hb a ha).symm
+  obtain ⟨b, hb, a, ha, rfl⟩ := exists_mul_of_sup hAB hl
   have haP : a ∈ P := by
     have := P.mul_mem (P.inv_mem (H.B_le_P hb)) hlP
     rwa [inv_mul_cancel_left] at this
@@ -98,10 +100,10 @@ theorem pair_comm_of_normalizes (hCen : BenderCenterInput) (hU : UnitaryTwoGener
     (hxA : conjSubgroup x (conjSubgroup g B) = conjSubgroup g B) : x * a = a * x := by
   have hxM : x ∈ M := by
     rw [← H.normalizer_B]
-    exact conjSubgroup_eq_self_iff.mp hxB
+    exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hxB
   have hxMg : x ∈ conjSubgroup g M := by
     rw [← H.normalizer_conj_eq g]
-    exact conjSubgroup_eq_self_iff.mp hxA
+    exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hxA
   have h1 : ⁅x, a⁆ ∈ P := by
     have e : ⁅x, a⁆ = (x * a * x⁻¹) * a⁻¹ := rfl
     rw [e]
@@ -129,11 +131,11 @@ theorem pair_inf_PTg (hCen : BenderCenterInput) (hU : UnitaryTwoGenerationInput)
   rw [Subgroup.mem_bot]
   have hτa : τ * a = a * τ := H.pair_comm_of_normalizes hmut hCen hU ha hτH hτB hτA
   have hwB' : conjSubgroup w⁻¹ (conjSubgroup g B) = B := by
-    rw [← hwB, conjSubgroup_inv_conjSubgroup]
+    rw [← hwB, EndHelp.conj_inv_conj]
   have hwA' : conjSubgroup w⁻¹ B = conjSubgroup g B := by
     calc conjSubgroup w⁻¹ B = conjSubgroup w⁻¹ (conjSubgroup w (conjSubgroup g B)) := by
           rw [hwA]
-      _ = conjSubgroup g B := conjSubgroup_inv_conjSubgroup w _
+      _ = conjSubgroup g B := EndHelp.conj_inv_conj w _
   have hwτ : w⁻¹ * τ * w ∈ P ⊔ conjSubgroup g P :=
     Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.inv_mem _ hwH) hτH) hwH
   have hB' : conjSubgroup (w⁻¹ * τ * w) B = B := by

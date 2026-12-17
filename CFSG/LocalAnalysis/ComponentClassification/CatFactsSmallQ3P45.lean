@@ -8,9 +8,10 @@ public meta import CFSG.LocalAnalysis.ComponentClassification.CatFactsSmallPSp43
 public meta import CFSG.LocalAnalysis.ComponentClassification.CatFactsSmallArrChecks
 public meta import CFSG.LocalAnalysis.ComponentClassification.CatFactsSmallQ3Gen
 public meta import CFSG.GH74.KGroups.Checks3
-public import Certificates.Certificate2012
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSmallQ3P45Inputs
-public import Certificates.Certificate2015
+import Certificates.Kernel.Census.CatFacts.C2015
+import Certificates.Kernel.Sporadic.PSp45.Facts
+import CFSG.Shared.Monster.B.Co2.PermArr_2
 
 public section
 
@@ -22,30 +23,15 @@ open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.KGroups.Native
 
 local notation "P45" => Equiv.Perm (Fin 45)
 
-theorem x45_mem : x45 ∈ QP45.originalSubgroup := by
-  rw [QP45_closure]
-  exact subset_closure (by simp)
-
-theorem y45_mem : y45 ∈ QP45.originalSubgroup := by
-  rw [QP45_closure]
-  exact subset_closure (by simp)
-
-theorem P_le_A : QP45.originalSubgroup ≤ QA45.originalSubgroup := by
-  rw [QP45_closure, QA45_closure]
-  exact closure_mono (by intro g hg; rcases hg with rfl | rfl <;> simp)
-
 theorem cent_triv : ∀ g ∈ QA45.originalSubgroup,
     (∀ x ∈ QP45.originalSubgroup, g * x = x * g) → g = 1 := by
   intro g hg hc
   by_contra hne
   have h1 := List.all_eq_true.1 cent_ok g ((mem_elemsT QA45 QA45_ok g).2 hg)
-  simp [hc x45 x45_mem, hc y45 y45_mem, hne] at h1
-
-theorem card_P : Nat.card QP45.originalSubgroup = 25920 := by
-  rw [card_group QP45 QP45_ok, QP45_valid.2]
+  simp [hc x45 Certificates.Kernel.QP45W.x45_mem, hc y45 CertificateChecks.KernelA45.y45_mem_P, hne] at h1
 
 theorem card_A_eq : Nat.card QA45.originalSubgroup = 2 * Nat.card QP45.originalSubgroup := by
-  rw [card_group QA45 QA45_ok, QA45_valid.2, card_P]
+  rw [card_group QA45 QA45_ok, CertificateChecks.KernelSpor.PSp45.validA.2, OddStandard.SmallF3.Omega.card_QP45]
 
 @[expose] def oddTest (x : P45) : Bool := decide (x ^ 9 = 1) || decide (x ^ 5 = 1)
 
@@ -53,16 +39,13 @@ theorem oddTestA_toA (x : P45) : oddTestA (toA x) = oddTest x := by
   rw [oddTestA, oddTest, eqA_eq_decide (rep_powA (rep_toA x) 9) (rep_idA (n := 45)),
     eqA_eq_decide (rep_powA (rep_toA x) 5) (rep_idA (n := 45))]
 
-theorem noNilpA_ok : noNilpA 45 (enumA QA45) ((enumA QP45).filter oddTestA) 405 = true :=
-  Certificates.certificate2015.1
-
 theorem noNilp_ok :
     noNilpA 45 ((elemsT QA45).map toA) (((elemsT QP45).filter oddTest).map toA) 405 = true := by
   have h : ((elemsT QP45).filter oddTest).map toA = (enumA QP45).filter oddTestA := by
     rw [enumA_eq, List.filter_map]
     exact congrArg (List.map toA) (List.filter_congr fun x _ => (oddTestA_toA x).symm)
   rw [h, ← enumA_eq]
-  exact noNilpA_ok
+  exact CertificateChecks.KernelCatFacts.noNilp2015
 
 theorem pow_of_oddTest {x : P45} (h : oddTest x = true) : x ^ 405 = 1 := by
   simp only [oddTest, Bool.or_eq_true, decide_eq_true_eq] at h
@@ -88,12 +71,9 @@ theorem five45A_eq : five45A = five45.map toA := by
   simp only [Function.comp, eqA_eq_decide (rep_powA (rep_toA x) 5) (rep_idA (n := 45)),
     eqA_eq_decide (rep_toA x) (rep_idA (n := 45))]
 
-theorem admA_ok : admCheckA (elemsTab QA45) QP45 five45A s045 admConj = true :=
-  Certificates.certificate2015.2.1
-
 theorem adm_ok : admCheckA (elemsT QA45) QP45 (five45.map toA) s045 admConj = true := by
   rw [← elemsTab_eq, ← five45A_eq]
-  exact admA_ok
+  exact CertificateChecks.KernelCatFacts.adm2015
 
 theorem admConj_mem : ∀ k ∈ admConj, k ∈ QA45.originalSubgroup := by
   intro k hk
@@ -107,27 +87,24 @@ theorem admConj_mem : ∀ k ∈ admConj, k ∈ QA45.originalSubgroup := by
 
 theorem s045_mem : s045 ∈ QA45.originalSubgroup := by
   rw [mem_iff_sift QA45 QA45_ok]
-  exact Certificates.certificate2015.2.2.1
+  exact CertificateChecks.KernelCatFacts.facts2015.2.2.1
 
 theorem QL45_valid : QL45.check = true ∧ QL45.orderCertificate = 360 :=
-  Certificates.certificate2015.2.2.2.1
+  CertificateChecks.KernelCatFacts.facts2015.2.2.2.1
 
 theorem QL45_ok : ValidSchreier QL45 := QL45_valid.1
 
 theorem card_QL45 : Nat.card QL45.originalSubgroup = 360 := by
   rw [card_group QL45 QL45_ok, QL45_valid.2]
 
-theorem oddNormal_ok : oddNormalCheck (elemsT QL45) 45 = true :=
-  Certificates.certificate2015.2.2.2.2.1
-
 theorem card_C0 :
     Nat.card ↥(QP45.originalSubgroup ⊓ centralizer ({s045} : Set P45)) = 720 := by
   rw [card_inf_centralizer QP45 QP45_ok]
-  exact Certificates.certificate2015.2.2.2.2.2.1
+  exact CertificateChecks.KernelCatFacts.facts2015.2.2.2.2.2.1
 
 theorem la_facts : QP45.sift la1 0 = true ∧ QP45.sift lb1 0 = true ∧ QP45.sift lb2 0 = true ∧
     la1 * s045 = s045 * la1 ∧ lb1 * s045 = s045 * lb1 ∧ lb2 * s045 = s045 * lb2 :=
-  Certificates.certificate2015.2.2.2.2.2.2.1
+  CertificateChecks.KernelCatFacts.facts2015.2.2.2.2.2.2.1
 
 theorem la1_mem : la1 ∈ QP45.originalSubgroup ⊓ centralizer ({s045} : Set P45) :=
   ⟨(mem_iff_sift QP45 QP45_ok _).2 la_facts.1, mem_centralizer_singleton_iff.2 la_facts.2.2.2.1⟩
@@ -164,13 +141,13 @@ theorem commutator_C0 :
 theorem L_oddNormal (N : Subgroup P45) (hN : N ≤ QL45.originalSubgroup)
     (hnorm : ∀ x ∈ QL45.originalSubgroup, ∀ y ∈ N, x * y * x⁻¹ ∈ N) (hodd : Odd (Nat.card N)) :
     N = ⊥ := by
-  refine oddNormal_of_check QL45 QL45_ok (fun d hd hdo => ?_) oddNormal_ok N hN hnorm hodd
+  refine oddNormal_of_check QL45 QL45_ok (fun d hd hdo => ?_) CertificateChecks.KernelCatFacts.oddNormal2015 N hN hnorm hodd
   rw [card_QL45] at hd
   have hc : Nat.Coprime d 8 := Nat.Coprime.pow_right 3 (Odd.coprime_two_right hdo)
   exact hc.dvd_of_dvd_mul_left (by simpa [mul_comm] using hd)
 
 theorem QQ45_valid : QQ45.check = true ∧ QQ45.orderCertificate = 32 :=
-  Certificates.certificate2015.2.2.2.2.2.2.2.1
+  CertificateChecks.KernelCatFacts.facts2015.2.2.2.2.2.2.2.1
 
 theorem QQ45_ok : ValidSchreier QQ45 := QQ45_valid.1
 
@@ -178,12 +155,12 @@ theorem g045_facts : (elemsT QQ45).all (fun q => QQ45.sift (g045 * q * g045⁻¹
     QQ45.sift g045 0 = false ∧ QQ45.sift (g045 * g045) 0 = true ∧ QP45.sift g045 0 = true ∧
     QP45.sift (s045 * (g045⁻¹ * s045 * g045)) 0 = true ∧
     (q0gens.all fun q => QA45.sift q 0 && decide (q * s045 = s045 * q)) = true :=
-  Certificates.certificate2015.2.2.2.2.2.2.2.2.1
+  CertificateChecks.KernelCatFacts.facts2015.2.2.2.2.2.2.2.2.1
 
 theorem card_CA0 :
     Nat.card ↥(QA45.originalSubgroup ⊓ centralizer ({s045} : Set P45)) = 2 ^ 5 * 45 := by
   rw [card_inf_centralizer QA45 QA45_ok]
-  exact Certificates.certificate2015.2.2.2.2.2.2.2.2.2
+  exact CertificateChecks.KernelCatFacts.facts2015.2.2.2.2.2.2.2.2.2
 
 theorem QQ45_le :
     QQ45.originalSubgroup ≤ QA45.originalSubgroup ⊓ centralizer ({s045} : Set P45) := by

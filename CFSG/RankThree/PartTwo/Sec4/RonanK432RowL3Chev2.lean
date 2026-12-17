@@ -15,7 +15,6 @@ public import CFSG.Quasithin.Vol2.Ch10StatementsInputs
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS2
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS3
-public import CFSG.RankThree.PartTwo.Sec11.Inverter1118Proof
 public import CFSG.RankThree.PartTwo.Sec11.Inverter1118ProofSteps
 public import CFSG.RankThree.PartTwo.Sec11.Item1121Proof
 public import CFSG.RankThree.PartTwo.Sec11.Item119K
@@ -25,6 +24,7 @@ public import CFSG.RankThree.PartTwo.Sec21.Item211ProofListOf
 public import CFSG.RankThree.PartTwo.Sec4.Item423ResProof432
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432Transport
 public import Certificates.Certificate8166
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -32,18 +32,6 @@ namespace CFSG.RankThree.PartTwo.Sec4.RonanK432
 
 open CFSG.Assembly.RankThreeEven (projSL projSU)
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
-
-theorem two_pow_two_mul_mod_three_chev2 (m : ℕ) : 2 ^ (2 * m) % 3 = 1 := by
-  rw [pow_mul, Nat.pow_mod]
-  norm_num
-
-theorem two_pow_mod_three_of_odd_chev2 {n : ℕ} (h : n % 2 = 1) : 2 ^ n % 3 = 2 := by
-  obtain ⟨m, rfl⟩ : ∃ m, n = 2 * m + 1 := ⟨n / 2, by omega⟩
-  rw [pow_succ, Nat.mul_mod, two_pow_two_mul_mod_three_chev2 m]
-
-theorem two_pow_mod_three_of_even_chev2 {n : ℕ} (h : n % 2 = 0) : 2 ^ n % 3 = 1 := by
-  obtain ⟨m, rfl⟩ : ∃ m, n = 2 * m := ⟨n / 2, by omega⟩
-  exact two_pow_two_mul_mod_three_chev2 m
 
 theorem outerRow_of_three_dvd_of_fixed {S : Type} [Group S] [Finite S]
     (hZ : Subgroup.center S = ⊥)

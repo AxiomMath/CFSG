@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Claims1110l
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs1419b
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -17,19 +20,6 @@ open CFSG.ComponentClassification.CatalogueBOrthogonalPointData
 open CFSG.RankThree.Classical.SteinbergBY
 open CFSG.LocalAnalysis.ComponentInitial.OrthogonalOuter (linearConjugationHom)
 open CFSG.ComponentClassification.OuterAutomorphisms (inner)
-
-theorem card_eq_card_map_mul_card_inf_ker_d4up {X Y : Type*} [Group X] [Group Y] (f : X →* Y)
-    (H : Subgroup X) : Nat.card ↥H = Nat.card ↥(H.map f) * Nat.card ↥(H ⊓ f.ker) := by
-  have h := Subgroup.card_ker_mul_card_range (f.comp H.subtype)
-  rw [MonoidHom.range_comp, Subgroup.range_subtype] at h
-  have hk : Nat.card ↥(f.comp H.subtype).ker = Nat.card ↥(H ⊓ f.ker) := by
-    have e1 : (f.comp H.subtype).ker = (H ⊓ f.ker).subgroupOf H := by
-      ext x
-      simp [Subgroup.mem_subgroupOf]
-    rw [e1]
-    exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_left).toEquiv
-  rw [hk] at h
-  rw [← h, mul_comm]
 
 theorem card_le_five_cube_of_D4_32 {K : Type} [Group K] [Finite K]
     (hK : StatedClassicalModel K .POmegaPlus 4 2 5) (A : Subgroup (MulAut K))
@@ -57,7 +47,7 @@ theorem card_le_five_cube_of_D4_32 {K : Type} [Group K] [Finite K]
   set B : Subgroup ↥(matrixProjectiveImage Q) := A'.subgroupOf (matrixProjectiveImage Q) with hB
   have hBc : Nat.card ↥B = Nat.card ↥A' :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hA'E).toEquiv
-  have hBea : IsElemAbelian 5 B := OmegaFacts2.isElemAbelian_comap Subtype.val_injective hA'ea
+  have hBea : IsElemAbelian 5 B := UniquenessCase.PartTwo.s16g_isElemAbelian_comap Subtype.val_injective hA'ea
   have hψB : Nat.card ↥(B.map ψ) ≤ 5 := by
     have := hψcyc
     have hle : B.map ψ ≤ ψ.range := Subgroup.map_le_range ψ B
@@ -75,7 +65,7 @@ theorem card_le_five_cube_of_D4_32 {K : Type} [Group K] [Finite K]
     exact Nat.le_of_dvd (by norm_num) hexp
   set N : Subgroup ↥(matrixProjectiveImage Q) := B ⊓ ψ.ker with hN
   have hsplit : Nat.card ↥B = Nat.card ↥(B.map ψ) * Nat.card ↥N :=
-    card_eq_card_map_mul_card_inf_ker_d4up ψ B
+    UniquenessCase.PartTwo.s15_Three_card_eq_card_map_mul_card_ker ψ B
   have hNinn : ∀ b ∈ N, (b : MulAut (matrixProjectiveDerived Q)) ∈ inner (matrixProjectiveDerived Q) := by
     intro b hb
     obtain ⟨hbB, hbk⟩ := Subgroup.mem_inf.1 hb
@@ -109,7 +99,7 @@ theorem card_le_five_cube_of_D4_32 {K : Type} [Group K] [Finite K]
     calc g * a = a * g * a⁻¹ * a := by rw [h1]
       _ = a * g := by group
   set S₀ : Subgroup (matrixProjectiveDerived Q) := S.comap MulAut.conj with hS₀
-  have hS₀ea : IsElemAbelian 5 S₀ := OmegaFacts2.isElemAbelian_comap hinj hSea
+  have hS₀ea : IsElemAbelian 5 S₀ := UniquenessCase.PartTwo.s16g_isElemAbelian_comap hinj hSea
   have hS₀c : Nat.card ↥S₀ = Nat.card ↥S := by
     conv_rhs => rw [← Subgroup.map_comap_eq_self hSinn]
     exact (Subgroup.card_map_of_injective hinj).symm
@@ -170,7 +160,7 @@ theorem center_eq_bot_of_lieModel_D4 {D : Type} [Group D] {f : ℕ}
   have hSCM := statedClassicalModel_of_lieModel_D4 hD
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := hSCM.2
   obtain ⟨-, hnd, hT, -⟩ := coordinate_model_witness_plus hSCM F hF e
-  exact center_eq_bot_of_mulEquiv_d4up (coordinatePlusWitnessEquiv F e)
+  exact GorensteinWalter.center_eq_bot_of_mulEquiv (coordinatePlusWitnessEquiv F e)
     (CFSG.RankThree.PartOne.KCOrthogonalSubfield.center_matrix_eq_bot (by norm_num : 0 < 2 * 4) hnd hT)
 
 theorem not_mulEquiv_alt_of_lieModel_D4 {D : Type} [Group D]
@@ -220,9 +210,9 @@ theorem not_pumpup_alt_of_lieModel_D4 {D : Type} [Group D]
     rw [← Inputs1419.lemma1314_fixSub_eq]
     exact hJ1
   obtain ⟨-, ⟨g⟩⟩ := AltFacts5.component_alt hp (by norm_num) (AltFacts5.isAltRep_of_equiv f)
-    (Inputs1419.isPGroup_center hp hO) (fun y => hτ ⟨x, Subgroup.mem_zpowers x⟩ y) hσp hJ1'
+    (Inputs272b.isPGroup_center hp hO) (fun y => hτ ⟨x, Subgroup.mem_zpowers x⟩ y) hσp hJ1'
   have hZ : Subgroup.center (barOf 5 J1) = ⊥ :=
-    center_eq_bot_of_mulEquiv_d4up eJ (center_eq_bot_of_lieModel_D4 hD)
+    GorensteinWalter.center_eq_bot_of_mulEquiv eJ (center_eq_bot_of_lieModel_D4 hD)
   exact not_mulEquiv_alt_of_lieModel_D4 hD _
     ⟨eJ.symm.trans ((Inputs1419.quotCenterEquivOfBot hZ).symm.trans g)⟩
 
@@ -338,7 +328,7 @@ theorem not_pumpup_co2_of_lieModel_D4
   let e : (K ⧸ Subgroup.center K) ≃* ↥co2P := f.trans (co2PermEquiv.symm.trans (hbr .Co2).some).symm
   have hC : Nat.card (Subgroup.centralizer ({s} : Set (K ⧸ Subgroup.center K))) =
       Nat.card (Subgroup.centralizer ({e s} : Set ↥co2P)) := by
-    rw [← CFSG.HardMathSupport.Solomon.Coordinator.map_centralizer_mulEquiv e s,
+    rw [← map_centralizer_singleton_eq e s,
       Subgroup.card_map_of_injective e.injective]
   have hes : orderOf (e s) = 5 := by rw [MulEquiv.orderOf_eq, hs]
   have h2 := Inputs1419b.card_centralizer_co2P_le (e s) (e s).2

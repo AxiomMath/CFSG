@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22K339Zc
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22sd
 import CFSG.LocalAnalysis.UniquenessCase.UC22CmpMain
 public import CFSG.LocalAnalysis.UniquenessCase.UC22K339Z
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -97,8 +98,8 @@ theorem uc22k_le_centralizer_conj (D : Data G) (hK : K339Z)
         rw [hmemF, hcg_apply] at hmem
         exact ⟨g⁻¹ * y * g, hmem, by simp [MulAut.conj_apply]; group⟩
     have hJg : (jOf D.T).map (MulAut.conj g).toMonoidHom = jOf D.T :=
-      map_conj_eq_of_mem_normalizer (mem_normalizer_jOf D hgS)
-    refine mem_normalizer_of_map_conj ?_
+      map_conj_eq_self (mem_normalizer_jOf D hgS)
+    refine mem_normalizer_of_map_conj_eq_self ?_
     rw [← hb, Subgroup.map_commutator, hJg, hFg]
   ·
     exfalso

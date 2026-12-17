@@ -146,7 +146,7 @@ theorem permuting_sylow_order_eight (P : Sylow 2 R)
         (le_sup_left : A ≤ A ⊔ (P : Subgroup R))).mp hAnormal
     by_cases hBA : B ≤ A
     · exact Subgroup.eq_of_le_of_card_ge hBA (by rw [hBcard])
-    · rw [_root_.IsConcreteLE.le_iff] at hBA
+    · rw [_root_.IsMemLE.le_iff_mem_imp_mem] at hBA
       obtain ⟨b, hbB, hbA⟩ : ∃ b, b ∈ B ∧ b ∉ A := by
         by_contra h
         apply hBA

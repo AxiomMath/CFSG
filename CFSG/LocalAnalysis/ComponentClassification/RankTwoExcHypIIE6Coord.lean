@@ -114,11 +114,6 @@ theorem commute_single_perm
     (not_isRoot_single_add_perm' i hi) F _ (mem_rootSubgroup.2 ⟨c, rfl⟩) _
     (mem_rootSubgroup.2 ⟨d, rfl⟩)
 
-theorem perm_perm (i : Fin TwistTag.E6.tag.rank) :
-    TwistTag.E6.perm (TwistTag.E6.perm i) = i := by
-  revert i
-  decide
-
 theorem pinnedX_single_mem_posUnipotent'
     (i : Fin TwistTag.E6.tag.rank) (d : F) :
     pinnedX TwistTag.E6.tag F (Pi.single i 1) d ∈ posUnipotent TwistTag.E6.tag F :=
@@ -148,7 +143,7 @@ theorem e6Test_mem_twistedFixedGroup
   · unfold e6Test
     split_ifs with hi
     · rw [hX, hi]
-    · rw [map_mul, hX, hX, perm_perm]
+    · rw [map_mul, hX, hX, SeitzReduction.twistedE6_perm_perm]
       exact (commute_single_perm i hi 1 1).eq.symm
 
 theorem rootCoord_eq_zero_of_commute_tests
@@ -158,7 +153,7 @@ theorem rootCoord_eq_zero_of_commute_tests
     {γ : Fin TwistTag.E6.tag.rank → ℤ} (hγ : IsRoot TwistTag.E6.tag γ ∧ 0 < height γ)
     (hγh : height γ = h) : rootCoord hγ z = 0 := by
   obtain ⟨i, hi, hkill⟩ := exists_killing_single hγ.1 hγ.2 (by omega)
-  have hβh : height (γ + Pi.single i 1) = h + 1 := by rw [height_add_e6, height_single, hγh]
+  have hβh : height (γ + Pi.single i 1) = h + 1 := by rw [SeitzReduction.twKill_height_add, height_single, hγh]
   have hβ : IsRoot TwistTag.E6.tag (γ + Pi.single i 1) ∧ 0 < height (γ + Pi.single i 1) :=
     ⟨hi, by omega⟩
   have hπ1 : rootCoord hβ ⁅z, pinnedX TwistTag.E6.tag F (Pi.single i 1) 1⁆ =

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneBInputs
 public import CFSG.LocalAnalysis.ComponentClassification.TBLitQuotSL
 public import CFSG.LieType.Steinberg.CentralExt.Families
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public noncomputable section
 
@@ -71,7 +73,7 @@ theorem false_of_central_sq {G L : Type} [Group G] [Finite G] [Group L] {α : G 
         rw [this]
         exact mem_zpowers _
     · intro hx
-      rcases eq_one_or_eq_of_mem_zpowers hgP2 hx with rfl | rfl
+      rcases mem_zpowers_of_sq hgP2 hx with rfl | rfl
       · exact map_one f
       · exact hα'g
   have hm : ¬ 2 ∣ H.index := by
@@ -102,7 +104,7 @@ theorem false_of_central_sq {G L : Type} [Group G] [Finite G] [Group L] {α : G 
     · intro h1
       exact Subtype.ext h1
   have hpowH : ∀ x : P, x ^ m = 1 ∨ x ^ m = gP := fun x =>
-    eq_one_or_eq_of_mem_zpowers hgP2 (MonoidHom.transfer_eq_pow_aux x (hkey x))
+    mem_zpowers_of_sq hgP2 (MonoidHom.transfer_eq_pow_aux x (hkey x))
   have hmodd : Odd m := Nat.odd_iff.2 (by omega)
   set H'' : Subgroup Qt := τ.ker.map P.subtype with hH''
   have hmemH'' : ∀ x : Qt, x ∈ P → x ^ m = 1 → x ∈ H'' := by

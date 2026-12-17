@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.GF2n.Stroth80.HeringSec9Head
 public import CFSG.RankThree.GF2n.Stroth80.HeringSec9Tensor
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -462,7 +464,7 @@ theorem sec9_coord (h34 : Stroth34Statement) (hc : Ctx M Q Z B)
     obtain ⟨e, -, he, -⟩ := hc.hyp.cp
     exact charP_two_of_card_eq_two_pow (hK.trans he)
   have hq4 : 4 ≤ Nat.card K := hK ▸ hc.hyp.q4
-  obtain ⟨c0, hc0, hc1⟩ := exists_ne_zero_ne_one_of_nat_card_ge_four hq4
+  obtain ⟨c0, hc0, hc1⟩ := LocalAnalysis.RankThreeUC.S15.sp4e0_exists_ne_zero_one hq4
   have : Nonempty (Fin 2 ⊕ Fin 2) := ⟨Sum.inl 0⟩
   have h3 : 3 ≤ Module.finrank K (Fin 2 ⊕ Fin 2 → K) := by
     rw [Module.finrank_fintype_fun_eq_card, Fintype.card_sum, Fintype.card_fin]
@@ -767,7 +769,7 @@ theorem sec97LineNat_of (h34 : Stroth34Statement) (h311a : Stroth311aStatement) 
   obtain ⟨⟨hQX, hXR, hQY, hYR, hXY, hXYQ, hcomm⟩, hYsl, -⟩ := hsplit
   have ht : t ∈ LB M Q B := hs.toSec5.mem
   have hYM : Y ≤ M := hYR.trans (Rt_le_M hc.LB_le_M t)
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hBV : B ≤ Vt M (LB M Q B) B Z t := hc.B_le_Vt ht
   have hYZ : ∀ y ∈ Y, ∀ z ∈ Z, y * z * y⁻¹ ∈ Z := fun y hy z hz =>
     (Subgroup.mem_normalizer_iff.mp (hc.hyp.Z_normal.2 (hYM hy)) z).mp hz

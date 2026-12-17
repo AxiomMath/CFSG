@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -150,13 +151,9 @@ theorem exists_aNineSylowWord_eq {x : alternatingGroup (Fin 9)} (hx : x ∈ ANin
 theorem card_aNineSylow : Nat.card ANineSylow = 64 := by
   rw [← Nat.card_congr aNineSylowEquiv, Nat.card_eq_fintype_card, Fintype.card_fin]
 
-theorem card_alternatingGroup_fin_nine : Nat.card (alternatingGroup (Fin 9)) = 181440 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  decide
-
 theorem factorization_card_alternatingGroup_fin_nine :
     (Nat.card (alternatingGroup (Fin 9))).factorization 2 = 6 := by
-  rw [card_alternatingGroup_fin_nine, show (181440 : ℕ) = 2 ^ 6 * 2835 by norm_num,
+  rw [card_alt9, show (181440 : ℕ) = 2 ^ 6 * 2835 by norm_num,
     Nat.factorization_mul (by norm_num) (by norm_num), Nat.factorization_pow]
   simp [Nat.prime_two.factorization_self,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 2835)]

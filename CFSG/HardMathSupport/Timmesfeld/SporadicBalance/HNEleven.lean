@@ -10,6 +10,7 @@ public import CFSG.Sporadic.HNSchreier.ThreeSpec
 public import CFSG.Sporadic.HNSchreier.Order
 public import Certificates.Certificate13607
 public import Mathlib.GroupTheory.Perm.Centralizer
+import Certificates.Kernel.SporSch.HN.C13607
 
 public noncomputable section
 
@@ -34,14 +35,10 @@ theorem eleven_parts :
   rw [← natStrongArr_eq] at h2
   exact ⟨h1.1, h1.2, h2⟩
 
-theorem natWord_eleven :
-    natWord elevenWord = sigma11 :=
-  natWord_of_natOK prep_sigma11 eleven_parts.2.2
-
 theorem thetaHom_eleven :
     thetaHom ⟨elevenJ, elevenJ_mem⟩ = sigma11 := by
-  rw [thetaHom_apply, ← natWord_eleven]
-  exact thetaJ_hWordH elevenWord
+  rw [thetaHom_apply, ← CertificateChecks.KernelSporSch.HN13607.natWord_u]
+  exact CFSG.Sporadic.HNSchreier.thetaJ_hWord elevenWord
 
 theorem orderOf_elevenJ :
     orderOf elevenJ = 11 := by

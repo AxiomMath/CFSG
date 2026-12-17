@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.MS93.S37Lin
 public import CFSG.Quasithin.MS93.MSPGen3
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 

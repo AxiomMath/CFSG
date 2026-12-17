@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.A10ConfigurationSeven
 public import CFSG.Quasithin.EmptyFaithful.A10ConfigurationEightModel
 public import CFSG.Quasithin.Background.G2
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -22,7 +23,7 @@ theorem G22_facts [Finite G] {V V₁ L T H : Subgroup G} (h : AlmostSpecialHyp V
     fun u hu => (secImg_le_iff.1 hU) ⟨u, hcc hu⟩ hu
   have hUQ : conjClosure V H ≤ pCoreOf 2 H := fun u hu => by
     have hQ : tmk V₁ ⟨u, hcc hu⟩ ∈ tildeOf V₁ (pCoreOf 2 H) :=
-      omegaOneCenterOf_le _ (hmemY u hu)
+      RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _ (hmemY u hu)
     exact (secMk_mem_secImg_iff h.V₁_le_pCoreOf).1 hQ
   refine ⟨hUQ, h.G22_three.1, fun u hu q hq => ?_⟩
   have hqt : tmk V₁ ⟨q, h.H_le (pCoreOf_le 2 H hq)⟩ ∈ tildeOf V₁ (pCoreOf 2 H) :=
@@ -144,7 +145,7 @@ theorem almostSpecialHyp [Finite G] (hEven : quasithinEvenCharacteristic G)
     intro h
     exact hT.2 (h.trans (Subgroup.relIndex_dvd_index_of_le hTGz))
   refine
-    { elemAbelian := isElemAbelian_map isElemAbelian_Vh E.ι
+    { elemAbelian := ComponentClassification.RankTwoSporadic.isElemAbelian_map isElemAbelian_Vh E.ι
       ne_bot := ?_
       le_V := E.V₁_le_V₂
       oTwo_eq := bot_eq_oTwoUpper_bot

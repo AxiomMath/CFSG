@@ -37,10 +37,6 @@ theorem aqt_exists_psi {K1 K2 : Subgroup G} (hc : ⁅K1, K2⁆ = ⊥) (e1 : ↥K
   refine ⟨MonoidHom.noncommCoprod _ _ hcomm, fun A B => rfl, ?_⟩
   rw [MonoidHom.noncommCoprod_range, hr1, hr2]
 
-theorem aqt_card_sl23 : Nat.card SL23 = 24 := by
-  rw [Nat.card_eq_fintype_card]
-  decide
-
 theorem aqt_ker_iff {K1 K2 : Subgroup G} (e1 : ↥K1 ≃* SL23) (e2 : ↥K2 ≃* SL23)
     (hcard : Nat.card ↥(K1 ⊔ K2) = 288) {Ψ : SL23 × SL23 →* G}
     (hΨ : ∀ A B : SL23, Ψ (A, B) = (e1.symm A : G) * (e2.symm B : G))

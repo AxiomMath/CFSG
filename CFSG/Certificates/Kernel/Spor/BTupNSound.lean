@@ -43,7 +43,7 @@ theorem btEv_spec {n w k : Nat} {G : Nat → Nat} {gp : Nat → Equiv.Perm (Fin 
     have e1 : btEv w (mask w) G e (j + 1) p = strictN (btEv w (mask w) G e j p) (fun q =>
         nIf(Nat.beq (Nat.land (Nat.shiftRight e j) (nat_lit 1)) (nat_lit 1),
           pg w (mask w) (G j) q, q)) := rfl
-    rw [e1, CFSG.KS.Raw.Orb.strictN_eq, CFSG.KS.Raw.Orb.nIf_eq, ih (by omega) p]
+    rw [e1, QMdlK.strictN_q, KC.SlpM.chk_nIf, ih (by omega) p]
     rw [evP_succ]
     split_ifs
     · rw [hg j (by omega), Equiv.Perm.mul_apply]

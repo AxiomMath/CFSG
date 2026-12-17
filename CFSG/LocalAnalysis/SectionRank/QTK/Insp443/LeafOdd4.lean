@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.SectionRank.QTK.Insp443.ProjSixteen
 public import CFSG.LocalAnalysis.SectionRank.QTK.Insp443.LeafPSp43
 public import CFSG.LocalAnalysis.SectionRank.QTK.Insp443.LeafG2Odd
 public import CFSG.LocalAnalysis.SectionRank.QTK.Insp443.Assembly
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -25,14 +26,6 @@ open Subgroup CFSG.Open CFSG.Quasithin CFSG.Blueprint
   ∀ (K : Type) [Group K] [Finite K] (L V MK : Subgroup K), KConf K L V MK → CentralKer L V →
     StatedClassicalModel (K ⧸ Subgroup.center K) .PSU 4 3 1 → Subgroup.center K ≠ ⊥ →
       ConclK K L V MK
-
-theorem two_ne_zero_of_odd_card {F : Type} [Field F] [Finite F] (hF : Odd (Nat.card F)) :
-    (2 : F) ≠ 0 := by
-  have := Fintype.ofFinite F
-  refine Ring.two_ne_zero fun h => ?_
-  have h2 := FiniteField.even_card_iff_char_two.mp h
-  rw [Fintype.card_eq_nat_card] at h2
-  exact (Nat.not_even_iff_odd.mpr hF) (Nat.even_iff.mpr h2)
 
 theorem rankFour_statedProj (hO3 : O3Facts) {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
     (h2 : (2 : F) ≠ 0) (hι : Fintype.card ι = 4) (H : Subgroup (GL ι F)) :
@@ -68,7 +61,7 @@ theorem forKF_PSp4odd
   rw [pow_one] at hcard
   have hZ := center_eq_bot_of_psp4 hK.quasisimple hK.odd_card_center (by omega) e
   exact hK.conclK_of_statedProj hO3 hF hZ
-    (two_ne_zero_of_odd_card (by rw [hcard]; exact hp.odd_of_ne_two (by omega))) (by simp) e
+    (two_ne_zero_of_odd_card' (by rw [hcard]; exact hp.odd_of_ne_two (by omega))) (by simp) e
 
 theorem forKF_L4odd
     (hO3 : O3Facts) :
@@ -82,7 +75,7 @@ theorem forKF_L4odd
     omega
   have hZ := center_eq_bot_of_psl4 hK.quasisimple hK.odd_card_center (by omega) e
   exact hK.conclK_of_statedProj hO3 hF hZ
-    (two_ne_zero_of_odd_card (by rw [hcard]; exact hp.odd_of_ne_two hp2)) (by simp) e
+    (two_ne_zero_of_odd_card' (by rw [hcard]; exact hp.odd_of_ne_two hp2)) (by simp) e
 
 theorem forKF_U4odd
     (hO3 : O3Facts) :
@@ -93,7 +86,7 @@ theorem forKF_U4odd
   have hZ := center_eq_bot_of_psu4 hK.quasisimple hK.odd_card_center hcard
     (by rw [pow_one]; omega) (by rw [pow_one]; exact hp.isPrimePow) e
   exact hK.conclK_of_statedProj hO3 hF hZ
-    (two_ne_zero_of_odd_card (by rw [hcard]; exact ((hp.odd_of_ne_two (by omega)).pow).pow))
+    (two_ne_zero_of_odd_card' (by rw [hcard]; exact ((hp.odd_of_ne_two (by omega)).pow).pow))
     (by simp) e
 
 theorem forKF_U43
@@ -104,7 +97,7 @@ theorem forKF_U43
   · obtain ⟨-, F, hFld, hFin, hcard, ⟨e⟩⟩ := hS
     let := hFld
     exact hK.conclK_of_statedProj hO3 hF hZ
-      (two_ne_zero_of_odd_card (by rw [hcard]; decide)) (by simp) e
+      (two_ne_zero_of_odd_card' (by rw [hcard]; decide)) (by simp) e
   · exact hU43 K L V MK hK hF hS hZ
 
 theorem for_PSp4odd

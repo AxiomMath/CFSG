@@ -12,7 +12,6 @@ public import CFSG.Quasithin.Vol2.Ch10StatementsInputs
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS2
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS3
-public import CFSG.RankThree.PartTwo.Sec11.Inverter1118Proof
 public import CFSG.RankThree.PartTwo.Sec11.Inverter1118ProofSteps
 public import CFSG.RankThree.PartTwo.Sec11.Item1121Proof
 public import CFSG.RankThree.PartTwo.Sec11.Item119K
@@ -22,6 +21,7 @@ public import CFSG.RankThree.PartTwo.Sec21.Item211ProofListOf
 public import CFSG.RankThree.PartTwo.Sec4.Item423ResProof432
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432Sylow
 public import Certificates.Certificate8166
+import CFSG.Shared.RankThree.PartTwo.Sec4.Item413Orders
 
 public section
 
@@ -68,18 +68,6 @@ theorem card_closure_αβ :
   rw [closure_αβ_eq]
   exact Item434SmallTwoOther.UTools.card_P₀U (by norm_num)
 
-theorem not_27_dvd_card_u54 : ¬ 27 ∣ Nat.card (projSU 5 2 2) := by
-  intro h
-  have hne : Nat.card (projSU 5 2 2) ≠ 0 := by
-    intro h0
-    have h2 := Item434SmallTwoOther.U54.factorization_card_U54
-    rw [h0, Nat.factorization_zero] at h2
-    simp at h2
-  have h3 : 3 ^ 3 ∣ Nat.card (projSU 5 2 2) := h
-  have h4 := (Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_three hne).mp h3
-  rw [Item434SmallTwoOther.U54.factorization_card_U54] at h4
-  omega
-
 theorem rot_α : (U54.nR : projSU 5 2 2) * (U54.α : projSU 5 2 2) *
     (U54.nR : projSU 5 2 2)⁻¹ = (U54.β : projSU 5 2 2) := by
   rw [← U54.nmh_apply]
@@ -94,7 +82,7 @@ theorem rot_β : (U54.nR : projSU 5 2 2) * (U54.β : projSU 5 2 2) *
 
 theorem listRow_u54 : ListRow (projSU 5 2 2) :=
   listRow_of_E9_rotation (a := (U54.α : projSU 5 2 2)) (b := (U54.β : projSU 5 2 2))
-    (r := (U54.nR : projSU 5 2 2)) ab_comm_u54 rot_α rot_β card_closure_αβ not_27_dvd_card_u54
+    (r := (U54.nR : projSU 5 2 2)) ab_comm_u54 rot_α rot_β card_closure_αβ Sec21.not_twentySeven_dvd_card_projSU_five_four
 
 theorem outerRow_u54 : OuterRow (projSU 5 2 2) :=
   outerRow_of_not_three_dvd_outer outU54_holds

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.ConstrainedRank
 public import CFSG.LocalAnalysis.AGLEmbedding.Extremal
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -21,7 +22,7 @@ theorem d1CtPrimeDvdMulAut {V : Type*} [Group V] [Finite V] {p : ℕ} (hp : p.Pr
     rcases hcard with h | h
     · exact ⟨0, Or.inl rfl, by simpa using h⟩
     · exact ⟨2, Or.inr rfl, h⟩
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary hcomm hpow hV
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary hcomm hpow hV
   rw [CFSG.SectionRank.Ccomm.card_mulAut_eq_card_GL e,
     CFSG.SectionRank.Ccomm.card_GL_zmod] at hdvd
   rcases hn with rfl | rfl

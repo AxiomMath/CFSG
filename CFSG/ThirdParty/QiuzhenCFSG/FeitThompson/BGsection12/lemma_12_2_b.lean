@@ -105,8 +105,8 @@ public theorem CFSG.section12_primeRank_conjBy_eq_pre
       (f := (MulAut.conj g).toMonoidHom) H
       (EquivLike.injective (MulAut.conj g))
   exact le_antisymm
-    (section12_primeRank_le_of_equiv (R := H) (S := H.conjBy g) q e)
-    (section12_primeRank_le_of_equiv (R := H.conjBy g) (S := H) q e.symm)
+    (CFSG.primeRank_le_of_equiv (R := H) (S := H.conjBy g) q e)
+    (CFSG.primeRank_le_of_equiv (R := H.conjBy g) (S := H) q e.symm)
 
 /-- Lemma 12.2(b). -/
 public theorem CFSG.lemma_12_2_b

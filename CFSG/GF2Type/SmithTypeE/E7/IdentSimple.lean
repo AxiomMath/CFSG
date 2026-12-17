@@ -44,7 +44,7 @@ theorem exists_simple_le_cent2 :
   let X : Set (cent2 t u) := {x | IsConj S.z (x : G) ∧ (x : G) ∈ S.QG ∧ (x : G) ≠ S.z}
   have hXQ : X ⊆ T.QG := fun x hx => hTQ.mpr hx.2.1
   have hX2 : ∀ x ∈ X, x * x = 1 := fun x hx =>
-    Subtype.ext (SmithQ.mul_self_eq_one_of_isConj S hx.1)
+    Subtype.ext (Setting.mul_self_of_isConj S hx.1)
   have hXzmul : ∀ x ∈ X, x * T.z ∈ X := by
     intro x hx
     obtain ⟨hxD, hxQ, hxz⟩ := hx
@@ -121,7 +121,7 @@ theorem exists_simple_le_cent2 :
     · exact (S.isPGroup_QG.map _).comap_of_injective _ (cent2 t u).subtype_injective
     · rw [hmemP, hTz]
       have hxQa := S.z_mem_Qa (g := g) (by rw [hg]; exact hxQ) (by rw [hg]; exact hxz)
-      exact (SME.mem_Qa_iff S g S.z).mp hxQa
+      exact (Quasithin.H13.AS91.mem_Qa_iff_conj S g S.z).mp hxQa
   have hzK : S.z ∈ T.zGen.map (cent2 t u).subtype := ⟨T.z, T.z_mem_zGen, rfl⟩
   have hzaK : ∀ a : G, IsConj S.z a → a ∈ S.QG → a ≠ S.z → a ∈ cent2 t u →
       S.z * a ∈ T.zGen.map (cent2 t u).subtype := by
@@ -156,7 +156,7 @@ theorem exists_simple_le_cent2 :
         simp only [Subgroup.coe_mul, Subgroup.coe_inv, OneMemClass.coe_one]
         rw [show (c : G) * (T.z : G) * (c : G)⁻¹ * ((c : G) * (T.z : G) * (c : G)⁻¹) =
           (c : G) * ((T.z : G) * (T.z : G)) * (c : G)⁻¹ by group, hTz,
-          SmithQ.mul_self_eq_one_of_isConj S (IsConj.refl _)]
+          Setting.mul_self_of_isConj S (IsConj.refl _)]
         group
     have hinv' : ∀ x ∈ Z', x * x = 1 := by
       rintro _ ⟨x, hx, rfl⟩

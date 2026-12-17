@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76Thm3FourBasic
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76XLemma24
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
@@ -28,10 +30,6 @@ theorem exists_mem_ne_ne' [Finite G] {T : Subgroup G} (hT : 3 ≤ Nat.card T) (a
   have h3 : ({a, b} : Set G).ncard ≤ 2 :=
     (Set.ncard_insert_le a {b}).trans (by rw [Set.ncard_singleton])
   omega
-
-theorem dihedral_center_cases : ∀ c : DihedralGroup 4, (∀ x : DihedralGroup 4, c * x = x * c) →
-    c = 1 ∨ c = DihedralGroup.r 2 := by
-  decide
 
 theorem dihedral_mul_cases : ∀ a b : DihedralGroup 4, a ≠ 1 → b ≠ 1 → a ≠ b →
     a ≠ DihedralGroup.r 2 → b ≠ DihedralGroup.r 2 → a * a ≠ DihedralGroup.r 2 →
@@ -69,7 +67,7 @@ theorem eq_of_central (e : P ≃* DihedralGroup 4) {u : G} (huP : u ∈ P)
     have h2 : (⟨u, huP⟩ : P) * e.symm x = e.symm x * ⟨u, huP⟩ := Subtype.ext h1
     have h3 := congrArg e h2
     rwa [map_mul, map_mul, e.apply_symm_apply] at h3
-  rcases dihedral_center_cases _ hc with h | h
+  rcases dihedral_four_center _ hc with h | h
   · left
     have h1 : (⟨u, huP⟩ : P) = 1 := by rw [← map_one e.symm, ← h, e.symm_apply_apply]
     exact congrArg Subtype.val h1
@@ -108,7 +106,7 @@ theorem normal_or_cyclic (h : Setting K R S) (hRP : R ≤ P) (hPS : P ≤ S) (hP
     rw [normalizer_eq_top_iff.mpr hQn]
     exact le_top
   obtain ⟨⟨u, hu⟩, hu1⟩ :=
-    Subgroup.ne_bot_iff_exists_ne_one.mp (inf_center_ne_bot' hP2 hQP hQPn hQ1)
+    Subgroup.ne_bot_iff_exists_ne_one.mp (inf_center_ne_bot hP2 hQP hQPn hQ1)
   have huQ : u ∈ Q := (mem_inf.mp hu).1
   have huc : ∀ s ∈ P, s * u = u * s :=
     fun s hs => mem_centralizer_iff.mp (mem_inf.mp (mem_inf.mp hu).2).2 s hs

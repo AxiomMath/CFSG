@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.AS35LInvA
 public import CFSG.LargeExtraspecial.Asc611Uni
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -56,15 +57,6 @@ theorem comm_of_mk_comm (hm : 3 ≤ m) {e a : SUid frob m} (he : e * e = 1)
   calc a * e = a * e * a⁻¹ * e⁻¹ * (e * a) := by group
     _ = e * a := by rw [this, one_mul]
 
-theorem three_dvd_two_pow_add_one (r : ℕ) : 3 ∣ 2 ^ (2 * r + 1) + 1 := by
-  induction r with
-  | zero => norm_num
-  | succ r ih =>
-    obtain ⟨t, ht⟩ := ih
-    refine ⟨4 * t - 1, ?_⟩
-    have : 2 ^ (2 * (r + 1) + 1) = 4 * 2 ^ (2 * r + 1) := by ring
-    omega
-
 theorem exists_lift (hm : 3 ≤ m) {e : SUid frob m} (he : e * e = 1) {U : Subgroup (PG m)}
     (hU : IsPGroup 2 U)
     (hUC : U ≤ centralizer ({(QuotientGroup.mk e : PG m)} : Set (PG m)))
@@ -85,7 +77,7 @@ theorem exists_lift (hm : 3 ≤ m) {e : SUid frob m} (he : e * e = 1) {U : Subgr
   · apply comm_of_mk_comm hm he
     rw [hmk]
     exact mem_centralizer_singleton_iff.mp (hUC hu)
-  · obtain ⟨t, ht⟩ := three_dvd_two_pow_add_one r
+  · obtain ⟨t, ht⟩ := three_dvd_two_pow_odd_add_one r
     rw [hk, ← pow_mul, mul_comm, pow_mul, ht, pow_mul,
       AS35U.pow_three_eq_one_of_mem_center hm hzc, one_pow]
 

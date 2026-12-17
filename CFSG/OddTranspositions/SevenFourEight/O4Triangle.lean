@@ -51,13 +51,6 @@ private theorem o4Tri_sq_ne :
 
 private def o4TriY : PSigmaL2t := SemidirectProduct.mk (CFSG.PSL2Table.mk o4TriQ) frob25t
 
-private theorem o4Tri_psl2FieldAut_mk (σ : F25t ≃+* F25t)
-    (A : Matrix.SpecialLinearGroup (Fin 2) F25t) :
-    CFSG.GorensteinWalter.psl2FieldAut F25t σ (CFSG.PSL2Table.mk A) =
-      CFSG.PSL2Table.mk (Matrix.SpecialLinearGroup.map σ.toRingHom A) := by
-  rw [CFSG.Walter.psl2FieldAut_eq_psl2Map]
-  rfl
-
 private theorem o4TriY_mem_class65t : o4TriY ∈ class65t := by
   refine (mem_class65t_iff_left_right o4TriY).mpr ⟨?_, rfl⟩
   refine mem_St_iff.mpr ⟨o4TriP, ?_⟩
@@ -70,7 +63,7 @@ private theorem not_commute_wT_o4TriY : ¬ Commute wT o4TriY := by
   have hl := congrArg SemidirectProduct.left h.eq
   change 1 * CFSG.GorensteinWalter.psl2FieldAut F25t frob25t (CFSG.PSL2Table.mk o4TriQ) =
     CFSG.PSL2Table.mk o4TriQ * CFSG.GorensteinWalter.psl2FieldAut F25t frob25t 1 at hl
-  rw [one_mul, map_one, mul_one, o4Tri_psl2FieldAut_mk, CFSG.PSL2Table.mk_eq_mk_iff] at hl
+  rw [one_mul, map_one, mul_one, QZ.psl2FieldAut_mk, CFSG.PSL2Table.mk_eq_mk_iff] at hl
   exact o4TriQ_not_fixed hl
 
 private theorem not_commute_uT_o4TriY : ¬ Commute uT o4TriY := by
@@ -80,7 +73,7 @@ private theorem not_commute_uT_o4TriY : ¬ Commute uT o4TriY := by
       CFSG.GorensteinWalter.psl2FieldAut F25t frob25t (CFSG.PSL2Table.mk o4TriQ) =
     CFSG.PSL2Table.mk o4TriQ *
       CFSG.GorensteinWalter.psl2FieldAut F25t frob25t (CFSG.PSL2Table.mk Ma) at hl
-  rw [o4Tri_psl2FieldAut_mk, o4Tri_psl2FieldAut_mk, ← map_mul, ← map_mul,
+  rw [QZ.psl2FieldAut_mk, QZ.psl2FieldAut_mk, ← map_mul, ← map_mul,
     CFSG.PSL2Table.mk_eq_mk_iff] at hl
   exact o4Tri_not_commute_mat hl
 
@@ -91,7 +84,7 @@ private theorem wT_mul_uT_mul_o4TriY :
   · change 1 * CFSG.GorensteinWalter.psl2FieldAut F25t frob25t (CFSG.PSL2Table.mk Ma) *
         CFSG.GorensteinWalter.psl2FieldAut F25t (frob25t * frob25t)
           (CFSG.PSL2Table.mk o4TriQ) = _
-    rw [frob25t_mul_self, map_one, MulAut.one_apply, one_mul, o4Tri_psl2FieldAut_mk, ← map_mul]
+    rw [frob25t_mul_self, map_one, MulAut.one_apply, one_mul, QZ.psl2FieldAut_mk, ← map_mul]
   · change frob25t * frob25t * frob25t = frob25t
     rw [frob25t_mul_self, one_mul]
 
@@ -107,7 +100,7 @@ private theorem orderOf_wT_mul_uT_mul_o4TriY_ne_four : orderOf (wT * uT * o4TriY
   intro h4
   have h1 := pow_orderOf_eq_one (wT * uT * o4TriY)
   rw [h4, show (4 : ℕ) = 2 * 2 from rfl, pow_mul, wT_mul_uT_mul_o4TriY, o4Tri_mk_frob_sq,
-    ← map_pow, map_eq_one_iff _ SemidirectProduct.inl_injective, o4Tri_psl2FieldAut_mk,
+    ← map_pow, map_eq_one_iff _ SemidirectProduct.inl_injective, QZ.psl2FieldAut_mk,
     ← map_mul, ← map_pow, CFSG.PSL2Table.mk_eq_one_iff, pow_two] at h1
   exact o4Tri_sq_ne h1
 

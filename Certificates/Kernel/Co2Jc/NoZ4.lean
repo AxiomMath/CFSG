@@ -5,6 +5,7 @@ public import Certificates.Kernel.Co2Jc.Gen
 public import CFSG.Certificates.Kernel.Co1BMulSound
 public import CFSG.Certificates.Kernel.OpsKSound
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -25,14 +26,14 @@ theorem toM_tr (A : Nat) : toM (CFSG.KC.Co1F2.trK 10 A) = (toM A).transpose := b
 
 theorem toM_id : toM (CFSG.KC.M1F2.idF 10) = 1 := by
   unfold toM
-  rw [CFSG.KC.OpsK.unpackR_idF, rowsMatrix_idRows]
+  rw [CFSG.KC.SurjSeed.unpackR_idF_gen, rowsMatrix_idRows]
 
 theorem toM_apply (X : Nat) (i j : Fin 10) :
     toM X i j = if X.testBit (10 * i.val + j.val) then 1 else 0 := by
   unfold toM
   rw [rowsMatrix_apply, toVecD_apply]
   simp only [CFSG.KC.Co1F2.unpackR, Array.getElem?_ofFn, i.isLt, ↓reduceDIte, Option.getD_some,
-    CFSG.KC.OpsK.testBit_field, j.isLt, decide_true, Bool.true_and]
+    CFSG.testBit_field, j.isLt, decide_true, Bool.true_and]
 
 theorem toM_xor (A B : Nat) : toM (A ^^^ B) = toM A + toM B := by
   ext i j

@@ -16,6 +16,7 @@ public import CFSG.Quasithin.Vol2.Ch12Sec2Lem8
 public import CFSG.Quasithin.Vol2.Ch3D310Holds
 public import CFSG.Quasithin.Vol2.Ch3Sec2Lem323
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final
 
 public section
 

@@ -30,8 +30,8 @@ theorem central_coprime_six_eq_one (hsec : Sec5Hyp V G T Y) (hYH : Y ≤ H)
     rw [h1]; exact hx
   have hzstab : z ∈ stabV (commV Y) := by
     intro w
-    refine ⟨fun hw => ?_, fun hw => G6.apply_mem_commV hk hw⟩
-    have := G6.apply_mem_commV hk' hw
+    refine ⟨fun hw => ?_, fun hw => Quasithin.commV_apply_mem_of_normalizes hk hw⟩
+    have := Quasithin.commV_apply_mem_of_normalizes hk' hw
     simpa using this
   have hUtriv : ∀ u ∈ commV Y, z u = u := by
     set ρ := resStab (commV Y) ⟨z, hzstab⟩ with hρ
@@ -67,7 +67,7 @@ theorem central_coprime_six_eq_one (hsec : Sec5Hyp V G T Y) (hYH : Y ≤ H)
       have := congrArg (fun φ : MulAut V => φ u) (hzc g hg)
       simpa [MulAut.mul_apply] using this
     rw [e, hcomm, hn.2 (g⁻¹ v)]
-  have hYN : Y ≤ N := fun y hy => ⟨hYH hy, fun v => hUtriv _ (G6.mem_commV_of_mem hy v)⟩
+  have hYN : Y ≤ N := fun y hy => ⟨hYH hy, fun v => hUtriv _ (AGLEmbeddingD2.GN.mem_commV_gen' hy v)⟩
   have hHN : H ≤ N := hgen N (fun n hn => hn.1) hNnorm hYN
   have hodd : Odd (orderOf z) := Odd.of_dvd_nat hmodd (orderOf_dvd_of_pow_eq_one hzm)
   let Ufix : Subgroup V :=
@@ -80,7 +80,7 @@ theorem central_coprime_six_eq_one (hsec : Sec5Hyp V G T Y) (hYH : Y ≤ H)
         show z a⁻¹ = a⁻¹
         rw [map_inv, ha] }
   have hle : commV (Subgroup.zpowers z) ≤ Ufix := by
-    rw [G6.commV_le_iff]
+    rw [FixVLat.commV_le_iff]
     intro x hx v
     exact (hHN (Subgroup.zpowers_le.mpr hzH hx)).2 v
   exact eq_one_of_trivial_on_commV hsec.elem (Subgroup.mem_zpowers z) hodd (fun w hw => hle hw)

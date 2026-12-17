@@ -8,6 +8,7 @@ public import Mathlib.RingTheory.HopfAlgebra.Basic
 public import Mathlib.RingTheory.PiTensorProduct
 public import Mathlib.RingTheory.TotallySplit
 public import Mathlib.Topology.Compactification.OnePoint.ProjectiveLine
+import CFSG.Shared.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -69,7 +70,7 @@ theorem exists_swap_vector (A : Matrix (Fin 2) (Fin 2) k) (hA2 : A * A = 1) (hA1
   · exfalso
     apply hAp
     have := neg_eq_of_add_eq_zero_right h8
-    rw [neg_eq_self_of_charTwo k] at this
+    rw [Quasithin.InvolMat.neg_eq_self k] at this
     exact this.symm
 
 end TwoByTwo

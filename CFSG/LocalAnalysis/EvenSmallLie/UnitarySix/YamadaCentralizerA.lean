@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaCentralizerAOrbit
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaCentralizerAPerm
 public import CFSG.LieType.Simplicity.Classical
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -13,7 +15,6 @@ namespace CFSG.EvenSmallLie.UnitarySix.Yamada
 
 open Subgroup CFSG.Sporadic.Schreier
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
-open SolomonWong (mul_comm_of_sq_eq_one)
 
 theorem card_outer_K_dvd {Q : Type} [Group Q] (D : ToddParabolic Q) :
     Nat.card (Outer D.K) ∣ 12 := by
@@ -63,7 +64,7 @@ theorem exists_mem_centralizer_toddA_not_comm
     · intro hx
       refine Equiv.ext fun y => Subtype.ext ?_
       rw [hφ, conjPermHom_apply, Equiv.Perm.coe_one, id_eq,
-        mul_comm_of_sq_eq_one h.toddE_sq hx (hΔE y y.2), mul_inv_cancel_right]
+        ComponentClassification.FooteLit.commute_of_sq_eq_one h.toddE_sq hx (hΔE y y.2), mul_inv_cancel_right]
   have hEX : toddE D t ≤ X := le_normalizer
   have hkerE : φ.ker = (toddE D t).subgroupOf X := by
     ext x
@@ -99,7 +100,7 @@ theorem exists_mem_centralizer_toddA_not_comm
       rwa [hb, mem_bot] at this
     · obtain ⟨a, b, hab⟩ := h.std.nonab
       have hmem : ∀ x : G, x ∈ toddE D t := fun x => by rw [ht]; exact mem_top x
-      exact hab (mul_comm_of_sq_eq_one h.toddE_sq (hmem a) (hmem b))
+      exact hab (ComponentClassification.FooteLit.commute_of_sq_eq_one h.toddE_sq (hmem a) (hmem b))
   have hcat : ∀ T : Subgroup φ.range, IsSimpleGroup T → (∃ a b : T, a * b ≠ b * a) →
       CFSG.Blueprint.Catalog T := fun T hT hnonab => by
     have := hT

@@ -32,14 +32,6 @@ theorem isPGroup_of_isElemTwo {G : Type*} [Group G] {E : Subgroup G} (hE : GrSLi
     IsPGroup 2 E := fun x =>
   ⟨1, Subtype.ext (by rw [pow_one, Subgroup.coe_pow, sq]; exact hE.2 x x.2)⟩
 
-theorem isElemTwo_map {G₁ G₂ : Type*} [Group G₁] [Group G₂] (φ : G₁ →* G₂) {E : Subgroup G₁}
-    (hE : GrSLit.IsElemTwo E) : GrSLit.IsElemTwo (E.map φ) := by
-  refine ⟨?_, ?_⟩
-  · rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
-    rw [← map_mul, ← map_mul, hE.1 x hx y hy]
-  · rintro _ ⟨x, hx, rfl⟩
-    rw [← map_mul, hE.2 x hx, map_one]
-
 theorem exists_isElemTwo_map_eq {G₁ G₂ : Type*} [Group G₁] [Group G₂] [Finite G₁] [Finite G₂]
     {φ : G₁ →* G₂} (hφ : ¬ 2 ∣ Nat.card φ.ker) {Ê : Subgroup G₂} (hÊ : GrSLit.IsElemTwo Ê)
     (hle : Ê ≤ φ.range) :
@@ -116,7 +108,7 @@ theorem card_le_sixteen_of_le_centralizer_bar (hKG : AutPSL2SylowInput) (h : Sta
       Subgroup.card_map_of_injective (centralizer ({tt} : Set ↥M)).subtype_injective]
   rw [← hcard, ← hcard'']
   exact h.card_le_sixteen_of_isElemTwo hKG hE''t
-    (RankFour.isElemTwo_map _ (RankFour.isElemTwo_map _ hE'))
+    (C3.isElemTwo_map _ (C3.isElemTwo_map _ hE'))
 
 end Standing
 

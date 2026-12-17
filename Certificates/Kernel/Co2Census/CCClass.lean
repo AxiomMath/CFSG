@@ -172,7 +172,7 @@ theorem table21 : ∀ i j : Fin 9, i ≠ j →
 
 theorem cc_disj (i j : Fin 9) (hij : i ≠ j) (h : Cz) : h * cR i * h⁻¹ ≠ cR j := by
   intro e
-  have ez : h * zCz * h⁻¹ = zCz := by rw [zCz_comm' h, mul_inv_cancel_right]
+  have ez : h * zCz * h⁻¹ = zCz := by rw [CFSG.Sporadic.Co2Smith.zCz_comm h, mul_inv_cancel_right]
   rcases table21 i j hij with h1 | h1 | h1 | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩
   · apply h1
     rw [← (cc_sqrt i).1, ← (cc_sqrt j).1, ← e, ← sqrtCnt_conj h zCz (cR i), ez]
@@ -223,7 +223,7 @@ theorem cc_classes :
     (∀ y : Cz, y * y = 1 → y = 1 ∨ y = zCz ∨ ∃ i : Fin 9, ∃ h : Cz, h * y * h⁻¹ = cR i) ∧
       ∀ i : Fin 9, (conjSet (cR i)).ncard = Native.ccCls[(i : ℕ)]! :=
   classes_of_card (fun i : Fin 9 => cR i) (fun i => Native.ccCls[(i : ℕ)]!)
-    (cc_card_inv.trans (by decide)) zCz_sq' zCz_ne_one' zCz_comm'
+    (cc_card_inv.trans (by decide)) zCz_sq' zCz_ne_one' CFSG.Sporadic.Co2Smith.zCz_comm
     (fun i => ⟨(cc_rep i).1, (cc_rep i).2.1, (cc_rep i).2.2.1⟩) cc_cls_ge cc_disj
 
 end CC

@@ -263,3 +263,63 @@ theorem run_initial_transversal_sound {n : ℕ} (steps : List (Equiv.Perm (Fin n
   exact hfinal.entries_sound (x, t) (mem_entries_of_transversal _ x t ht)
 
 end CFSG.Certificates.SchreierOrbitState
+
+end
+
+namespace CFSG.SeitzReduction.UnitaryPilot
+open Subgroup
+variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
+
+omit [Finite G] in
+public theorem _root_.CFSG.SeitzReduction.EPilot.range_subtype_comp_mulEquiv_symm {C : Type*} [Group C] (e : L ≃* C) :
+    (L.subtype.comp e.symm.toMonoidHom).range = L := by
+  ext g
+  constructor
+  · rintro ⟨c, rfl⟩
+    exact (e.symm c).2
+  · intro hg
+    exact ⟨e ⟨g, hg⟩, by simp⟩
+
+end CFSG.SeitzReduction.UnitaryPilot
+
+namespace CFSG.Quasithin.H23P4
+open CFSG.Quasithin
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem mem_normalizer_inf_of_mem {A B : Subgroup G} {x : G} (hxA : x ∈ A)
+    (hxB : x ∈ Subgroup.normalizer (B : Set G)) :
+    x ∈ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
+  rw [Subgroup.mem_normalizer_iff] at hxB ⊢
+  intro h
+  rw [Subgroup.mem_inf, Subgroup.mem_inf, hxB h]
+  refine and_congr_left fun _ => ?_
+  constructor
+  · intro hh
+    exact A.mul_mem (A.mul_mem hxA hh) (A.inv_mem hxA)
+  · intro hh
+    have := A.mul_mem (A.mul_mem (A.inv_mem hxA) hh) hxA
+    simpa [mul_assoc] using this
+
+end CFSG.Quasithin.H23P4
+
+namespace CFSG.LocalAnalysis.WeakClosure81.Chev2Orbit
+open Subgroup
+variable {Q : Type} [Group Q] [Finite Q]
+
+omit [Finite Q] in
+public theorem le_normalizer_inf_of_normal {L T : Subgroup Q} (hLn : L.Normal) :
+    T ≤ Subgroup.normalizer ((T ⊓ L : Subgroup Q) : Set Q) := by
+  intro t ht
+  rw [Subgroup.mem_normalizer_iff]
+  intro x
+  constructor
+  · rintro ⟨hxT, hxL⟩
+    exact ⟨T.mul_mem (T.mul_mem ht hxT) (T.inv_mem ht), hLn.conj_mem x hxL t⟩
+  · rintro ⟨hxT, hxL⟩
+    refine ⟨?_, ?_⟩
+    · simpa [mul_assoc] using T.mul_mem (T.mul_mem (T.inv_mem ht) hxT) ht
+    · have := hLn.conj_mem (t * x * t⁻¹) hxL t⁻¹
+      simpa [mul_assoc] using this
+
+end CFSG.LocalAnalysis.WeakClosure81.Chev2Orbit

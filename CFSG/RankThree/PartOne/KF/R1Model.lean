@@ -14,18 +14,14 @@ open CFSG.Assembly.LowTwoRank CFSG.RankThree.PartOne
 
 variable {n p : ℕ} {K : Type} [Field K]
 
-theorem mem_statedSL_iff {A : GL (Fin n) K} :
-    A ∈ StatedSL n K ↔ (A : Matrix (Fin n) (Fin n) K).det = 1 :=
-  CFSG.Open.StatedAPI.mem_statedSL_iff
-
 theorem torusSU_le_statedSL : torusSU p n K ≤ StatedSL n K := by
   intro x hx
   obtain ⟨d, -, hd2, rfl⟩ := mem_torusSU_iff.mp hx
-  rw [mem_statedSL_iff, det_diagU, ← Units.coe_prod, hd2, Units.val_one]
+  rw [Open.StatedAPI.mem_statedSL_iff, det_diagU, ← Units.coe_prod, hd2, Units.val_one]
 
 theorem permGL_mem_statedSL [CharP K 2] (σ : Equiv.Perm (Fin n)) :
     (permGL σ : GL (Fin n) K) ∈ StatedSL n K :=
-  mem_statedSL_iff.mpr (det_permGL σ)
+  Open.StatedAPI.mem_statedSL_iff.mpr (det_permGL σ)
 
 theorem exists_conj_torus_statedSL [Finite K] (hp : p.Prime)
     (hζ : ∃ ζ : Kˣ, IsPrimitiveRoot ζ p)
@@ -52,9 +48,9 @@ theorem exists_conj_torus_statedSL [Finite K] (hp : p.Prime)
     rw [Units.val_mul, Matrix.det_mul, hDdet]
     have : ((A : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).det = (δ : K) := rfl
     rw [this, ← Units.val_mul, inv_mul_cancel, Units.val_one]
-  refine ⟨⟨D * A, mem_statedSL_iff.mpr hgdet⟩, fun x hx => ?_⟩
+  refine ⟨⟨D * A, Open.StatedAPI.mem_statedSL_iff.mpr hgdet⟩, fun x hx => ?_⟩
   have hxdet : Matrix.GeneralLinearGroup.det (x : GL (Fin 3) K) = 1 :=
-    Units.ext (mem_statedSL_iff.mp x.2)
+    Units.ext (Open.StatedAPI.mem_statedSL_iff.mp x.2)
   have h1 : ((e.symm x : Matrix.SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) =
       ((x : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) := by
     conv_rhs => rw [← e.apply_symm_apply x]
@@ -97,19 +93,6 @@ theorem exists_conj_torus_statedSL [Finite K] (hp : p.Prime)
 theorem statedScalars_eq_center : StatedScalars (Fin n) K = Subgroup.center (GL (Fin n) K) :=
   Matrix.GeneralLinearGroup.center_eq_range_scalar.symm
 
-theorem scalar_pow_three {z : GL (Fin 3) K} (hz : z ∈ StatedScalars (Fin 3) K)
-    (hdet : (z : Matrix (Fin 3) (Fin 3) K).det = 1) : z ^ 3 = 1 := by
-  obtain ⟨c, rfl⟩ := hz
-  have h1 : ((c : Kˣ) : K) ^ 3 = 1 := by
-    have : ((Matrix.GeneralLinearGroup.scalar (Fin 3) c : GL (Fin 3) K) :
-        Matrix (Fin 3) (Fin 3) K).det = (c : K) ^ 3 := by
-      simp [Matrix.GeneralLinearGroup.scalar]
-    rw [← this]
-    exact hdet
-  rw [← map_pow]
-  have : c ^ 3 = 1 := Units.ext (by simpa using h1)
-  rw [this, map_one]
-
 theorem isCentralPQuot_statedSL [Finite K] (hp : p.Prime) (h5 : 5 ≤ p) :
     IsCentralPQuot p (QuotientGroup.mk'
       ((StatedScalars (Fin 3) K).subgroupOf (StatedSL 3 K))) := by
@@ -132,8 +115,8 @@ theorem isCentralPQuot_statedSL [Finite K] (hp : p.Prime) (h5 : 5 ≤ p) :
     have hx3 : x ^ 3 = 1 := by
       apply Subtype.ext
       apply Subtype.ext
-      have := scalar_pow_three (z := ((x : ↥(StatedSL 3 K)) : GL (Fin 3) K)) hxk
-        (mem_statedSL_iff.mp (x : ↥(StatedSL 3 K)).2)
+      have := Open.StatedAPI.pow_three_eq_one_of_mem_statedScalars (z := ((x : ↥(StatedSL 3 K)) : GL (Fin 3) K)) hxk
+        (Open.StatedAPI.mem_statedSL_iff.mp (x : ↥(StatedSL 3 K)).2)
       simpa using this
     have h3 := orderOf_dvd_of_pow_eq_one hx3
     rw [hx] at h3

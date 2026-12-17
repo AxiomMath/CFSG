@@ -3,6 +3,8 @@ module
 public import CFSG.CGT.PushingUpLit.T2KR.GenFourMod
 public import CFSG.CGT.PushingUpLit.T2KR.Count1
 public import CFSG.CGT.PushingUpLit.T2KR.GenFourGrp
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -93,7 +95,7 @@ theorem exists_two_gens_mod_Q (hn : n = 2) {S : Subgroup G} (hSM : S ≤ M) (hS 
       intro x hx
       by_cases hxN : x ∈ N
       · exact Or.inl hxN
-      · exact Or.inr (inv_mul_mem_of_relIndex_two hN2' hbS hx hbN hxN)
+      · exact Or.inr (inv_mul_mem_of_not_mem hN2' hbS hx hbN hxN)
     have hred : ∀ C : Subgroup G, b ∈ C → N ≤ C ⊔ (S ⊓ QM L M) → S ≤ C ⊔ (S ⊓ QM L M) := by
       intro C hbC hNC x hx
       rcases hcos x hx with h | h

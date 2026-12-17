@@ -37,7 +37,7 @@ theorem pRank_add_le_of_ne_comp {b : G} (hb2 : orderOf b = 2) {J₁ J₂ : Subgr
       rw [this]
       exact one_mem _
     have hodd : Odd (orderOf b) :=
-      Odd.of_dvd_nat (TwoThin.card_pPrimeCoreOf_odd J₂) (Subgroup.orderOf_dvd_natCard _ hbO)
+      Odd.of_dvd_nat (Stage2.Signalizer.L52Two.odd_card_O J₂) (Subgroup.orderOf_dvd_natCard _ hbO)
     rw [hb2] at hodd
     exact absurd hodd (by decide)
   have hcd : CommDisj (zpowers b) E₂ := by
@@ -45,16 +45,16 @@ theorem pRank_add_le_of_ne_comp {b : G} (hb2 : orderOf b = 2) {J₁ J₂ : Subgr
     · obtain ⟨m, rfl⟩ := mem_zpowers_iff.1 hp
       exact (Commute.zpow_left (show Commute b q from hbEc q hq) m).eq
     · refine eq_bot_iff.2 fun z hz => ?_
-      rcases mem_zpowers_two hb2 hz.1 with h0 | h0
+      rcases eq_one_or_eq_of_mem_zpowers_two hb2 hz.1 with h0 | h0
       · simp [h0]
       · exact absurd (h0 ▸ hz.2) hbE₂
-  have hbel := Th2.isElementaryAbelian_zpowers_of_orderOf_two hb2
+  have hbel := isElementaryAbelian_zpowers_of_orderOf_two hb2
   have hW₀el : CFSG.IsElementaryAbelian 2 ↥(zpowers b ⊔ E₂) :=
     hcd.isElementaryAbelian_sup' hbel hE₂el le_rfl le_rfl
   have hW₀rk : pRank 2 ↥(zpowers b ⊔ E₂) = 1 + pRank 2 ↥J₂ := by
     rw [hcd.pRank_sup hbel hE₂el le_rfl le_rfl, Th2.pRank_zpowers_of_orderOf_two hb2, hE₂rk]
   have hbcs : b ∈ centralizerSection J₁ (pPrimeCoreOf 2 J₁) :=
-    C3.Layer1.Back.mem_centralizerSection_of_centralizes hbJc (TwoThin.pPrimeCoreOf_le J₁)
+    C3.Layer1.Back.mem_centralizerSection_of_centralizes hbJc (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le J₁)
   have hW₀cs : zpowers b ⊔ E₂ ≤ centralizerSection J₁ (pPrimeCoreOf 2 J₁) :=
     sup_le (zpowers_le.2 hbcs) hEβle
   have hW₀2 : IsPGroup 2 ↥(zpowers b ⊔ E₂) := CFSG.IsElementaryAbelian.isPGroup 2 _
@@ -251,13 +251,6 @@ theorem seven_B_of_thetaHalf_eq_bot {B : Subgroup G} (hbal : IsKBal 3 B) (hθ : 
     rw [hc, Subgroup.mem_bot] at h1
     exact mem_centralizer_singleton_iff.2 (commutatorElement_eq_one_iff_mul_comm.1 h1)
   exact hbal W hW b hb.1 hb.2 ⟨hw, hwc⟩
-
-omit [Finite G] in
-theorem isElementaryAbelian_le {A B : Subgroup G} (hB : CFSG.IsElementaryAbelian 2 ↥B) (hAB : A ≤ B) :
-    CFSG.IsElementaryAbelian 2 ↥A := by
-  obtain ⟨hc, hs⟩ := C3.Layer1.Back.forall_of_isElementaryAbelian hB
-  exact C3.Layer1.Back.isElementaryAbelian_of_forall (fun u hu v hv => hc u (hAB hu) v (hAB hv))
-    (fun u hu => hs u (hAB hu))
 
 theorem lemma_7_10 {B W V Z : Subgroup G} (hBel : CFSG.IsElementaryAbelian 2 ↥B)
     (hB4 : 4 ≤ pRank 2 ↥B) (hWV : W ≤ V) (hVB : V ≤ B) (hV : Nat.card ↥B = 2 * Nat.card ↥V)

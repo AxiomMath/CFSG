@@ -25,20 +25,13 @@ theorem unitary_model_cover {Y : Type} [Group Y] {n ℓ f : ℕ} (hℓ : ℓ.Pri
     MulEquiv.map_eq_one_iff, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hx
   exact hx
 
-theorem two_ne_zero_of_ne_two {p f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData p f K)
-    (hp2 : p ≠ 2) : (2 : K) ≠ 0 := by
-  have : CharP K p := h.charP
-  intro h0
-  have h1 := (CharP.cast_eq_zero_iff K p 2).mp (by exact_mod_cast h0)
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq h.prime Nat.prime_two).mp h1)
-
 theorem unitary_even_witness_absurd {X : Type} [Group X] [Finite X] {Y : Subgroup X}
     {p f n : ℕ} {K : Type} [Field K] (h : UnitaryFieldData p f K) (hp2 : p ≠ 2)
     (φ : Y →* unitaryPSU h n) (hφ : Function.Surjective φ) (hZ : φ.ker ≤ Subgroup.center Y)
     (hrank : localRank p X ≤ 3) {r : ℕ} (hr : 1 ≤ r) (hn : 2 * r < n)
     (h6 : 6 ≤ f * r ^ 2) : False := by
   have : Fact p.Prime := ⟨h.prime⟩
-  have h2 := two_ne_zero_of_ne_two h hp2
+  have h2 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   obtain ⟨P, hP⟩ := exists_evenFrame h h2 (n := n) (r := r) hn.le
   have hP' : hadj h P * P = frameGram r (n - 2 * r) K := hP
   have hnm : 2 * r + (n - 2 * r) = n := by omega
@@ -57,7 +50,7 @@ theorem unitary_four_witness_absurd {X : Type} [Group X] [Finite X] {Y : Subgrou
     (φ : Y →* unitaryPSU h 4) (hφ : Function.Surjective φ) (hZ : φ.ker ≤ Subgroup.center Y)
     (hrank : localRank p X ≤ 3) (h6 : 6 ≤ 2 * f) : False := by
   have : Fact p.Prime := ⟨h.prime⟩
-  have h2 := two_ne_zero_of_ne_two h hp2
+  have h2 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   obtain ⟨P, hP⟩ := exists_fourFrame h h2
   have hP' : hadj h P * P = hypGram2 2 K := hP
   obtain ⟨c, hc⟩ := h.exists_bar_ne

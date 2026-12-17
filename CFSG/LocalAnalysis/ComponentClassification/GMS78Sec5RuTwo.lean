@@ -34,21 +34,6 @@ variable {G : Type} [Group G] [Finite G] {L T R R₂ : Subgroup G} {y d : G}
       ∀ (h : H) (u u' : X), (u' : G) = h * u * (h : G)⁻¹ →
         ψ u' = Multiplicative.ofAdd (RuType.sigmaAct (φ h) (Multiplicative.toAdd (ψ u)))
 
-omit [Finite G] in
-theorem mem_zpowers_of_mul_self {f : G} (hf2 : f * f = 1) {x : G} :
-    x ∈ zpowers f ↔ x = 1 ∨ x = f := by
-  constructor
-  · intro hx
-    obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hx
-    obtain ⟨m, rfl | rfl⟩ := Int.even_or_odd' k
-    · left
-      rw [zpow_mul, zpow_two, hf2, one_zpow]
-    · right
-      rw [zpow_add, zpow_mul, zpow_two, hf2, one_zpow, one_mul, zpow_one]
-  · rintro (rfl | rfl)
-    · exact one_mem _
-    · exact mem_zpowers _
-
 end Sec3.SzR
 
 end CFSG.ComponentClassification.GMS78

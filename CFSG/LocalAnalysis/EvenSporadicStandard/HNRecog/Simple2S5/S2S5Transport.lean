@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Simple2S5.S2S5Brid
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Simple2S5.S2S5Defs
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Model.Unique
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.TableVIIProof.CentEquiv
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -45,7 +46,7 @@ theorem exists_good_of_simple {H : Type} [Group H] {E : Subgroup H}
     rw [map_one]
     exact Subtype.ext h
   ·
-    obtain ⟨ec⟩ := Section3.tableVII_centralizer_mulEquiv e t
+    obtain ⟨ec⟩ := centralizer_equiv e t
     have hcent : Subgroup.centralizer ({e t} : Set ↥S₁) =
         (Subgroup.centralizer ({t₁} : Set (Equiv.Perm (Fin 1408)))).subgroupOf S₁ := by
       ext u

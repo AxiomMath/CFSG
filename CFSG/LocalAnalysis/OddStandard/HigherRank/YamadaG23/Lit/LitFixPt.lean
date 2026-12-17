@@ -120,7 +120,7 @@ theorem lit_fix_le {X G : Type*} [Group X] [Finite X] [Group G] {π : X →* G} 
     (Subgroup.characteristic_iff_map_le.mp (lit_oddCore_characteristic X) τ) ⟨a, ha, rfl⟩
   obtain ⟨u, huO, hu⟩ :=
     lit_odd_fixed_mod (Z := Z) (O := CFSG.oddCore X) τ d.invol d.Z_inv hO
-      (lit_odd_card_oddCore X) hx
+      (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore X) hx
   have hπu : π u = 1 := by
     have hker : u ∈ π.ker := by
       rw [d.ker]

@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.L53Embed
 public import CFSG.GH74.GLS.Stage2.Signalizer.L53Chief
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -35,17 +37,11 @@ theorem iterComm_one (g : G) (n : ℕ) : iterComm 1 g n = 1 := by
   | zero => rfl
   | succ n ih => rw [iterComm_succ, ih, commutatorElement_one_left]
 
-theorem comm_mem_of_normal {N : Subgroup G} (hN : N.Normal) {x : G} (hx : x ∈ N) (g : G) :
-    ⁅x, g⁆ ∈ N := by
-  have e : ⁅x, g⁆ = x * (g * x⁻¹ * g⁻¹) := by simp only [commutatorElement_def]; group
-  rw [e]
-  exact N.mul_mem hx (hN.conj_mem _ (N.inv_mem hx) g)
-
 theorem iterComm_mem {N : Subgroup G} (hN : N.Normal) {x : G} (hx : x ∈ N) (g : G) (n : ℕ) :
     iterComm x g n ∈ N := by
   induction n with
   | zero => exact hx
-  | succ n ih => rw [iterComm_succ]; exact comm_mem_of_normal hN ih g
+  | succ n ih => rw [iterComm_succ]; exact comm_mem_normal hN ih g
 
 theorem iterComm_mem_of_le {N : Subgroup G} (hN : N.Normal) {x g : G} {m n : ℕ}
     (h : iterComm x g m ∈ N) (hmn : m ≤ n) : iterComm x g n ∈ N := by
@@ -117,9 +113,6 @@ theorem IsSylowOf.isPGroup_subgroupOf {H T : Subgroup G} (h : IsSylowOf p H T) :
 @[simp] theorem IsSylowOf.coe_toSylow [Fact p.Prime] {H T : Subgroup G} (h : IsSylowOf p H T) :
     (h.toSylow : Subgroup ↥H) = T.subgroupOf H :=
   IsPGroup.toSylow_coe _ _
-
-theorem map_subgroupOf_eq {H T : Subgroup G} (hTH : T ≤ H) : (T.subgroupOf H).map H.subtype = T := by
-  rw [subgroupOf_map_subtype, inf_of_le_left hTH]
 
 theorem isSylowOf_map [Fact p.Prime] [Finite G] {H : Subgroup G} (T : Sylow p ↥H) :
     IsSylowOf p H ((T : Subgroup ↥H).map H.subtype) := by
@@ -200,27 +193,6 @@ end Control
 section Chief
 
 variable {G : Type*} [Group G]
-
-theorem comm_le_of_chief {P X Y : Subgroup G} (hP : Group.IsNilpotent ↥P) (hPn : P.Normal)
-    (hXP : X ≤ P) (hc : IsChiefPair X Y) : ⁅X, P⁆ ≤ Y := by
-  have hXn := hc.1
-  have hYn := hc.2.1
-  have hYX : Y < X := hc.2.2.1
-  have hZn : (⁅X, P⁆ ⊔ Y).Normal := by infer_instance
-  have hZX : ⁅X, P⁆ ⊔ Y ≤ X := sup_le (Subgroup.commutator_le_left X P) hYX.le
-  have hPY : P ≤ normalizer (Y : Set G) := by
-    intro t _
-    rw [Subgroup.mem_normalizer_iff]
-    intro h
-    exact (CFSG.GH74.GLS.Stage2.Signalizer.L53.nconj_iff hYn t).symm
-  rcases hc.2.2.2 _ hZn le_sup_right hZX with h | h
-  · rw [← h]; exact le_sup_left
-  · exfalso
-    exact hYX.not_ge (CFSG.GH74.GLS.Stage2.Signalizer.L53.le_of_le_comm_sup hP hXP hPY h.ge)
-
-theorem comm_self_le_of_chief {P X Y : Subgroup G} (hP : Group.IsNilpotent ↥P) (hPn : P.Normal)
-    (hXP : X ≤ P) (hc : IsChiefPair X Y) : ⁅X, X⁆ ≤ Y :=
-  (commutator_mono le_rfl hXP).trans (comm_le_of_chief hP hPn hXP hc)
 
 end Chief
 

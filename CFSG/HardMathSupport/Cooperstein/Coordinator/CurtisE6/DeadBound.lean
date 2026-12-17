@@ -91,7 +91,7 @@ theorem hdist' (i i' : Fin Tr.N) (h : i ≠ i') :
       (coxeterSystem Tag.E6).wordProd (Tr.wTab.getD i' []) • vecOf Tr.v := by
   intro he
   apply Tr.hdist i i' h
-  rw [wordProd_smul_foldr, wordProd_smul_foldr] at he
+  rw [CurtisExc.wordProd_smul', CurtisExc.wordProd_smul'] at he
   have := congrArg List.ofFn he
   rwa [ofFn_foldr_reflect6, ofFn_foldr_reflect6, ofFn_vecOf Tr.hvlen] at this
 
@@ -114,13 +114,13 @@ theorem hdist' (i i' : Fin Cp.B) (h : i ≠ i') :
       (coxeterSystem Tag.E6).wordProd (Cp.uTab.getD i' []) • vecOf Cp.v := by
   intro he
   apply Cp.hdist i i' h
-  rw [wordProd_smul_foldr, wordProd_smul_foldr] at he
+  rw [CurtisExc.wordProd_smul', CurtisExc.wordProd_smul'] at he
   have := congrArg List.ofFn he
   rwa [ofFn_foldr_reflect6, ofFn_foldr_reflect6, ofFn_vecOf Cp.hvlen] at this
 
 theorem hfix (j : Fin Cp.B) :
     (coxeterSystem Tag.E6).wordProd (Cp.uTab.getD j []) • (Pi.single s 1 : N6 → ℤ) = Pi.single s 1 := by
-  rw [wordProd_smul_foldr]
+  rw [CurtisExc.wordProd_smul']
   apply List.ofFn_injective
   rw [ofFn_foldr_reflect6]
   exact Cp.hU2 j

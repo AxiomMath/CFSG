@@ -52,7 +52,7 @@ noncomputable abbrev piG (k : ℕ) : PresentedGroup P.relatorSet :=
 noncomputable def piX : XT →* PresentedGroup P.relatorSet :=
   PresentedGroup.toGroup (f := fun t : Fin 30 => piG t) (by
     rintro _ ⟨⟨r, hr⟩, rfl⟩
-    rw [bval_map, bval_congr_lt (g := piG) (xr_letters hr) (fun k hk => by
+    rw [McLD.bval_map, bval_congr_lt (g := piG) (xr_letters hr) (fun k hk => by
       simp [lift_gF, hk])]
     exact pi_rel r hr)
 
@@ -90,7 +90,7 @@ theorem xr_even {r : ℕ} (hr : r < 87) : wLen (CFSG.KD.HSKM.XRs r) % 2 = 0 := b
 noncomputable def psiX : XT →* Multiplicative (ZMod 2) :=
   PresentedGroup.toGroup (f := fun _ : Fin 30 => one2) (by
     rintro _ ⟨⟨r, hr⟩, rfl⟩
-    rw [bval_map, bval_congr_lt (g := fun _ => one2) (xr_letters hr) (fun k hk => by
+    rw [McLD.bval_map, bval_congr_lt (g := fun _ => one2) (xr_letters hr) (fun k hk => by
       simp [lift_gF, hk])]
     exact bval_one2 (fun q hq => by have := xr_letters hr q hq; omega) (xr_even hr))
 

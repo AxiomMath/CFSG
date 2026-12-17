@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscT7TFieldPart
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -127,15 +128,6 @@ theorem gf_facts (hp : p ≠ 2) (hq : 5 ≤ p ^ f) :
   SemidirectProduct.rightHom.comp
     (normalizerToPGammaL2Mod e (gf_facts hp hq).2.1 (gf_facts hp hq).2.2.1
       (gf_facts hp hq).2.2.2)
-
-theorem isPGroup_two_zpowers_of_sq [Finite G] {a : G} (ha2 : a * a = 1) :
-    IsPGroup 2 (Subgroup.zpowers a) := by
-  rw [IsPGroup.iff_card, Nat.card_zpowers]
-  have h2 : orderOf a ∣ 2 ^ 1 := by
-    rw [pow_one]
-    exact orderOf_dvd_of_pow_eq_one (by rw [sq, ha2])
-  obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h2
-  exact ⟨i, hi⟩
 
 variable [Finite G]
 

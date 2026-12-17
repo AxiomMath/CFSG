@@ -3,6 +3,8 @@ module
 public import CFSG.Open.RankThreeDefs
 public import CFSG.CharacterTheory.Semidihedral.Local.FourQuaternionAutomorphismsSupport
 public import CFSG.GroupTheory.CommutingProductFixedSubgroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -28,8 +30,6 @@ theorem uc611_q8_gen : ∀ g h : Q8, g ^ 2 ≠ 1 → h ^ 2 ≠ 1 → h ≠ g →
     ∀ x : Q8, ∃ i < 4, ∃ j < 2, x = g ^ i * h ^ j := by decide
 
 theorem uc611_q8_prod : ∀ s t : Q8, s ^ 2 ≠ 1 → t ≠ s → t ≠ s⁻¹ → (s * t⁻¹) ^ 2 ≠ 1 := by decide
-
-theorem uc611_q8_invol : ∀ g : Q8, g ^ 2 = 1 → g = 1 ∨ g = QuaternionGroup.a 2 := by decide
 
 theorem uc611_q8_aut_inj {φ : Q8 →* Q8} (h3 : ∀ x, φ (φ (φ x)) = x) : Function.Injective φ :=
   fun a b h => by rw [← h3 a, ← h3 b, h]
@@ -216,7 +216,7 @@ theorem uc611_pres_conj_range (h : Q8CCPres R B ι) {w : G} (hw : w ∈ normaliz
   obtain ⟨hc, hc1, hc2⟩ := uc611_pres_c h
   by_cases hX : X ^ 2 = 1
   · refine ⟨X, ?_⟩
-    have hXB : ι X ∈ B := (h.mem_iff X).2 (uc611_q8_invol X hX)
+    have hXB : ι X ∈ B := (h.mem_iff X).2 (quaternionGroup_two_sq_eq_one X hX)
     rw [hwB _ hXB]
     group
   · have hXc : X ^ 2 = QuaternionGroup.a 2 := CFSG.Semidihedral.Local.qEight_sq_ne_one X hX
@@ -228,7 +228,7 @@ theorem uc611_pres_conj_range (h : Q8CCPres R B ι) {w : G} (hw : w ∈ normaliz
       group
     by_cases hY : Y ^ 2 = 1
     · exfalso
-      have hYB : ι Y ∈ B := (h.mem_iff Y).2 (uc611_q8_invol Y hY)
+      have hYB : ι Y ∈ B := (h.mem_iff Y).2 (quaternionGroup_two_sq_eq_one Y hY)
       have hrB : w * ι X * w⁻¹ ∈ B := hYb ▸ B.mul_mem hYB hb
       have h1 : w * (w * ι X * w⁻¹) = (w * ι X * w⁻¹) * w := hwB _ hrB
       have h2 : w * ι X * w⁻¹ = ι X := by
@@ -290,13 +290,13 @@ theorem uc611_pres_of {R : Subgroup G} {n : ℕ} (hR : rankThreeIsQ8CentralCycli
     obtain ⟨⟨y, hyA, hyB⟩, hy1⟩ := exists_ne (1 : ↥(A ⊓ B))
     obtain ⟨Y, rfl⟩ := hAι y hyA
     have hY1 : Y ≠ 1 := fun h' => hy1 (Subtype.ext (by simp [h']))
-    rcases uc611_q8_invol Y (hsq Y hyB) with h' | h'
+    rcases quaternionGroup_two_sq_eq_one Y (hsq Y hyB) with h' | h'
     · exact absurd h' hY1
     · rw [← h']
       exact hyB
   refine ⟨B, ι, ⟨hι, hBc, fun X b hb => hcomm _ (hιA X) b hb, fun X => ⟨fun hX => ?_, ?_⟩, ?_⟩,
     hBn⟩
-  · exact uc611_q8_invol X (hsq X hX)
+  · exact quaternionGroup_two_sq_eq_one X (hsq X hX)
   · rintro (rfl | rfl)
     · rw [map_one]
       exact B.one_mem
@@ -374,7 +374,7 @@ theorem uc611_q8cc_core {R : Subgroup G} {n : ℕ} (hR : rankThreeIsQ8CentralCyc
         simpa using this
       have h3 : φ X = X := h.inj (by rw [hφ]; exact mul_inv_eq_iff_eq_mul.2 h2.eq)
       by_cases hX : X ^ 2 = 1
-      · exact B.mul_mem ((h.mem_iff X).2 (uc611_q8_invol X hX)) hb
+      · exact B.mul_mem ((h.mem_iff X).2 (quaternionGroup_two_sq_eq_one X hX)) hb
       · exact absurd h3 (uc611_q8_aut_move hφ3 hφnt hX).2.1
     · intro r hr
       refine ⟨uc611_pres_B_mem h hr, mem_centralizer_iff.2 fun w hw => ?_⟩
@@ -400,7 +400,7 @@ theorem uc611_q8cc_core {R : Subgroup G} {n : ℕ} (hR : rankThreeIsQ8CentralCyc
       rw [e1, e1] at hcomm
       exact mul_right_cancel hcomm
     by_cases hX2 : X ^ 2 = 1
-    · exact B.mul_mem ((h.mem_iff X).2 (uc611_q8_invol X hX2)) hb
+    · exact B.mul_mem ((h.mem_iff X).2 (quaternionGroup_two_sq_eq_one X hX2)) hb
     · exact absurd hXφ.symm (uc611_q8_aut_not_comm hφ3 hφnt hX2)
 
 theorem uc611_q8cc_action {R : Subgroup G} {n : ℕ} (hR : rankThreeIsQ8CentralCyclic R n) {z : G}

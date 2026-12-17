@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.MS93.ML3Ext
 public import CFSG.Quasithin.Background.G6Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -99,12 +100,6 @@ theorem sStar_mulVec_e0 {s : SL3 F} (hs : s ∈ (sStar : Subgroup (SL3 F))) :
     exact sup_le (sup_le (hX 0 1 (by decide) (by decide)) (hX 0 2 (by decide) (by decide)))
       (hX 1 2 (by decide) (by decide))
   exact hle hs
-
-omit [Field F] [CharP F 2] in
-theorem card_natMod [Finite F] :
-    Nat.card (Multiplicative (Fin 3 → F)) = Nat.card F ^ 3 := by
-  rw [show Nat.card (Multiplicative (Fin 3 → F)) = Nat.card (Fin 3 → F) from rfl, Nat.card_fun,
-    Nat.card_eq_fintype_card (α := Fin 3), Fintype.card_fin]
 
 omit [CharP F 2] in
 theorem eq_zero_of_fixed {x : Fin 3 → F}
@@ -254,7 +249,7 @@ omit [CharP F 2] hV in
 theorem card_eq [Finite F] : Nat.card V = Nat.card F ^ 6 := by
   rw [Subgroup.card_eq_card_quotient_mul_card_subgroup E.β.ker,
     Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective E.β E.β_surjective).toEquiv,
-    E.ker_β, ← Nat.card_congr (MonoidHom.ofInjective E.ι_injective).toEquiv, card_natMod]
+    E.ker_β, ← Nat.card_congr (MonoidHom.ofInjective E.ι_injective).toEquiv, card_fin3_fun]
   ring
 
 theorem ms18_card_le [Finite F] :

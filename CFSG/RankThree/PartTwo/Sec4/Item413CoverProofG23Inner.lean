@@ -29,7 +29,7 @@ theorem theta_eq_bot_of_g23 {L : Subgroup G} (hL : CFSG.IsQuasisimple L)
   have hθ3 : ¬ 3 ∣ Nat.card (aschbacherSolvableCore 3 L) :=
     (solvable_prime_complement_core_characterization Nat.prime_three).2.2.1
   have hdvd : Nat.card (aschbacherSolvableCore 3 L) ∣ Nat.card (Subgroup.center L) :=
-    Subgroup.card_dvd_of_le (aschbacherSolvableCore_le_center hL)
+    Subgroup.card_dvd_of_le (Sec21.Item224Res5Proof.aschbacherSolvableCore_le_center hL)
   by_contra hne
   have h1 : Nat.card (aschbacherSolvableCore 3 L) ≠ 1 := fun h =>
     hne (Subgroup.eq_bot_of_card_eq _ h)
@@ -68,7 +68,7 @@ theorem inputs413CoverG23Inner_of (h45 : Item4_5) : Inputs413CoverG23Inner := by
   have hA := hAmax.prop
   obtain ⟨m, hm5, hm⟩ := exists_card_eq_of_four_lt_pRank hA hr
   have hAN : A ≤ Subgroup.normalizer (L : Set G) :=
-    h45 G hG A (isPGroup_of_isElemAbelian hA) (Or.inr ⟨hA, m, by omega, hm⟩) L
+    h45 G hG A (LocalAnalysis.GLTheoremA.H1017.isPGroup_of_elemAbelian3' hA) (Or.inr ⟨hA, m, by omega, hm⟩) L
       (mem_thetaComponents_of_isComponent3 hL)
   have hperf : Group.IsPerfect L := hL.1.1
   set eL := (Res417Three.thetaQuotCenterEquiv hL.1).symm with heL
@@ -96,7 +96,7 @@ theorem inputs413CoverG23Inner_of (h45 : Item4_5) : Inputs413CoverG23Inner := by
       have h1 : (⟨a, hAN haA⟩ : Subgroup.normalizer (L : Set G)) ^ 3 = 1 :=
         Subtype.ext (by simpa using ha3)
       rw [hσ, ← map_pow, h1, map_one]
-    obtain ⟨l, hl⟩ := mem_range_conj_of_pow_three hOut hσ3
+    obtain ⟨l, hl⟩ := Item434Kit.mem_range_conj_of_pow_three hOut hσ3
     refine ⟨l, l.2, fun y hy => ?_⟩
     have h1 := congrArg (fun τ : MulAut L => ((τ ⟨y, hy⟩ : L) : G)) hl
     exact h1.symm

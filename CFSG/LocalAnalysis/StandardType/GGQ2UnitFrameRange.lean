@@ -193,7 +193,7 @@ theorem UnitFrame.exists_lift_centralizing {G : Type} [Group G] [Finite G] {H E 
       rw [h1, hs, TableBUD.projConj_mk_coe]
       congr 1
       apply Subtype.ext
-      rw [CFSG.StandardType.normalizerMonoidHom_coe]
+      rw [nmh_coe]
       show (diagOf ζ w_b : GL (Fin N) K) * (diagOf ζ w : GL (Fin N) K) *
         (diagOf ζ w_b : GL (Fin N) K)⁻¹ = diagOf ζ w
       rw [diagOf_comm ζ w_b w, mul_assoc, mul_inv_cancel, mul_one]
@@ -202,7 +202,7 @@ theorem UnitFrame.exists_lift_centralizing {G : Type} [Group G] [Finite G] {H E 
     have hcenterx : x * g⁻¹ ∈ Subgroup.center ↥H := fr.ker_le hkerx
     have hx3 : x ^ 3 = 1 := by
       have hval : (x : G) = b * (g : G) * b⁻¹ := by
-        rw [hx, CFSG.StandardType.normalizerMonoidHom_coe]
+        rw [hx, nmh_coe]
       apply Subtype.ext
       show (x : G) ^ 3 = 1
       rw [hval]
@@ -222,7 +222,7 @@ theorem UnitFrame.exists_lift_centralizing {G : Type} [Group G] [Finite G] {H E 
     have hcx : x * g⁻¹ = 1 := ufr_center_pow_three_eq_one hcenterx hc3 hC3
     have hxg : x = g := mul_inv_eq_one.mp hcx
     have hxG : (x : G) = b * (g : G) * b⁻¹ := by
-      rw [hx, CFSG.StandardType.normalizerMonoidHom_coe]
+      rw [hx, nmh_coe]
     have hgconj : b * (g : G) * b⁻¹ = (g : G) := by
       rw [← hxG, hxg]
     exact mul_inv_eq_iff_eq_mul.mp hgconj
@@ -263,7 +263,7 @@ private lemma ufr_lift {G : Type} [Group G] [Finite G] {H E : Subgroup G} {N : �
       have h1 : H.normalizerMonoidHom ⟨(g : G), hEN hgE⟩ h' =
           (⟨(g : G), g.2⟩ : ↥H) * h' * (⟨(g : G), g.2⟩ : ↥H)⁻¹ := by
         apply Subtype.ext
-        rw [CFSG.StandardType.normalizerMonoidHom_coe]
+        rw [nmh_coe]
         rfl
       have h2 : fr.π (⟨(g : G), g.2⟩ : ↥H) = s := by
         rw [show (⟨(g : G), g.2⟩ : ↥H) = g from Subtype.ext rfl]

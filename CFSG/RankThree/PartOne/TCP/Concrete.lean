@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartOne.S11d.FixedFactsPSp
 public import CFSG.RankThree.PartOne.KF.F128Cls
 public import CFSG.RankThree.PartOne.KF.ClsSpUpper
 public import CFSG.RankThree.PartOne.TCP.Block
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -13,7 +14,6 @@ namespace CFSG.RankThree.PartOne.TCP
 open Subgroup CFSG CFSG.Blueprint CFSG.RankThree.PartOne CFSG.RankThree.PartOne.Sec66T
   CFSG.RankThree.PartOne.FieldFix
 open CFSG.Assembly.LowTwoRank (StatedClassicalModel StatedProj StatedSp)
-open CFSG.LieType.CurtisTits (lieModel_of_mulEquiv)
 
 theorem orderOf_natCast_pow_prime {p q Q : ℕ} (hp : p.Prime) (hQ : Q = q ^ p) :
     orderOf (Q : ZMod p) = orderOf (q : ZMod p) := by
@@ -59,14 +59,14 @@ theorem psp_concrete {T : Type} [Group T] [Finite T] {p n f₀ : ℕ} (hp : p.Pr
   have hZ : Subgroup.center ↥(fixRes α) = ⊥ := center_eq_bot_of_nonLocalized hFF.nonLocalized
   have hMF : LieModel ↥(fixRes α) .PSp n 2 f₀ := by
     rcases hFix with h | ⟨ht, -⟩
-    · exact lieModel_of_mulEquiv (centerQuotientEquivSelf hZ) h
+    · exact LieModel.of_mulEquiv (centerQuotientEquivSelf hZ) h
     · exact absurd ht (by decide)
   have hCF : StatedClassicalModel ↥(fixRes α) .PSp n 2 f₀ :=
     (lieModel_classical_iff (by decide)).mp hMF
   obtain ⟨-, K, _, _, hK, ⟨e0⟩⟩ := hC
   obtain ⟨-, k₀, _, _, hk₀, ⟨e1⟩⟩ := hCF
-  have : CharP K 2 := K128.charP_two_of_card_eq_two_pow hK
-  have : CharP k₀ 2 := K128.charP_two_of_card_eq_two_pow hk₀
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
+  have : CharP k₀ 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hk₀
   exact ⟨K, inferInstance, inferInstance, k₀, inferInstance, inferInstance, hn2, hK, hk₀,
     ⟨e0.trans (KFU.spEquivProj (by omega)).symm⟩, ⟨e1.trans (KFU.spEquivProj (by omega)).symm⟩⟩
 

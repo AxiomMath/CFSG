@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.LyonsUnitaryFour.OrderThree.NoFixedVectors
 public import CFSG.LocalAnalysis.RankTwoShapes.Homocyclic.ExponentTwo
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -30,7 +31,7 @@ section TwoPart
     rintro a ⟨s, hs, ha⟩
     refine ⟨s⁻¹, S.inv_mem hs, ?_⟩
     have h1 : s * (s⁻¹ * a)⁻¹ * s⁻¹ ∈ H :=
-      conj_mem_of_mem_normalizer' (hSH hs) (H.inv_mem ha)
+      conj_mem_of_normalizer (hSH hs) (H.inv_mem ha)
     have : s⁻¹⁻¹ * a⁻¹ = s * (s⁻¹ * a)⁻¹ * s⁻¹ := by group
     rw [this]
     exact h1
@@ -257,7 +258,7 @@ theorem lyons_order_three_normalized_odd_subgroups_and_strong_embedding [Finite 
       exact (mem_map_center_iff.mp hz).2 s hs
     have hKodd : Odd (Nat.card K) := by
       rw [hK, Subgroup.card_map_of_injective C.subtype_injective]
-      exact odd_card_oddCore C
+      exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore C
     have hSK : Sg ≤ Subgroup.normalizer (K : Set G) := by
       intro s hs
       rw [Subgroup.mem_normalizer_iff]

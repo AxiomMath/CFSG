@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem5
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec2Lem6
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -45,7 +47,7 @@ theorem stmt12_2_5_of_F4 (h1222 : Stmt12_2_2_F4) (h323 : Stmt3_2_3) : Stmt12_2_5
     have hC2 : IsPGroup 2 ↥C :=
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 (L ⊔ T)).to_le hCQ
     obtain ⟨M', hM', hCM'⟩ :=
-      CFSG.Quasithin.exists_maxTwoLocal_ge (L := Subgroup.normalizer (C : Set G)) ⟨C, hC1, hC2, rfl⟩
+      NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal (L := Subgroup.normalizer (C : Set G)) ⟨C, hC1, hC2, rfl⟩
     have hLTC : L ⊔ T ≤ Subgroup.normalizer (C : Set G) :=
       (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (L ⊔ T)).trans
         (normalizer_le_normalizer_of_characteristic hCQ hchar)
@@ -64,7 +66,7 @@ theorem stmt12_2_5_of_F4 (h1222 : Stmt12_2_2_F4) (h323 : Stmt3_2_3) : Stmt12_2_5
       exact this
     have h := (h1226 G T L V hH).2 (Subgroup.zpowers v)
       (Subgroup.normalizer (L : Set G) ⊓ Subgroup.centralizer ({v} : Set G)) hz1
-      ((Subgroup.zpowers_le).mpr hv) (inf_le_right.trans (centralizer_le_normalizer_zpowers v))
+      ((Subgroup.zpowers_le).mpr hv) (inf_le_right.trans (ggCentralizer_le_normalizer_zpowers v))
     intro x hx
     have hx' : x ∈ (Subgroup.normalizer (L : Set G) ⊓ Subgroup.centralizer ({v} : Set G)) ⊓
         Subgroup.normalizer (L : Set G) := ⟨hx, hx.1⟩

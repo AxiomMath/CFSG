@@ -26,13 +26,6 @@ theorem conf_of (d : H₁.Data) {p f : ℕ}
     ⟨d.p, d.p_mem, d.card_P.symm⟩, F.K_le_V.trans F.V_le, F.K_ne, F.K_le_C,
     F.isPComponent_K, hK⟩
 
-theorem exists_not_comm_of_isQuasisimple {X : Type*} [Group X] (hX : IsQuasisimple X) :
-    ∃ x y : X, x * y ≠ y * x := by
-  obtain ⟨-, -, x, y, hxy⟩ := hX
-  obtain ⟨x', rfl⟩ := QuotientGroup.mk_surjective x
-  obtain ⟨y', rfl⟩ := QuotientGroup.mk_surjective y
-  exact ⟨x', y', fun h => hxy (by rw [← QuotientGroup.mk_mul, h, QuotientGroup.mk_mul])⟩
-
 theorem five_le_of_three_lt {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hq : 3 < p ^ f) :
     5 ≤ p ^ f := by
   have hodd : p ^ f % 2 = 1 := Nat.odd_iff.mp (hp.odd_of_ne_two hp2).pow
@@ -66,16 +59,16 @@ theorem cf81Exit10Recognition_of
     exact not_pow_four_dvd h5 (Nat.odd_iff.mp (hp.odd_of_ne_two hp2).pow)
       (h2.trans (hKleM.trans h1))
   obtain ⟨τ, n, r, f', hr, hr2, hadm, hmod⟩ := hodd
-  have hna := exists_not_comm_of_isQuasisimple F.isComponent.1
+  have hna := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm F.isComponent.1
   obtain ⟨hβ2, hβ1⟩ := conjNormal_involutive F.centralizer_eq d.b_ord
   obtain ⟨hα2, hα1⟩ := conjNormal_involutive F.centralizer_eq h.orderOf_a
   obtain ⟨K', hK'p, ⟨eK⟩⟩ := fixed_pComponent hKM F.K_le_C F.isPComponent_K
   obtain ⟨J', hJ'p, ⟨eJ⟩⟩ := fixed_pComponent F.J_le h.J_le h.isPComponent_J
   have hK'm : Blueprint.LieModel (↥K' ⧸ pPrimeCore 2 ↥K') .PSp 2 p f :=
-    LieType.CurtisTits.lieModel_of_mulEquiv
+    Blueprint.LieModel.of_mulEquiv
       (QuotientGroup.congr _ _ eK.symm (pPrimeCore_map_iso 2 eK.symm)) hK
   have hJ'm : Blueprint.LieModel (↥J' ⧸ pPrimeCore 2 ↥J') .PSL 2 p (2 * f) :=
-    LieType.CurtisTits.lieModel_of_mulEquiv
+    Blueprint.LieModel.of_mulEquiv
       (QuotientGroup.congr _ _ eJ.symm (pPrimeCore_map_iso 2 eJ.symm)) hJ
   obtain rfl : r = p :=
     char_eq_of_fixed_psp hGLS hO hna hr hr2 hadm hmod hβ2 hβ1 hK'p hp hp2 h5 hK'm

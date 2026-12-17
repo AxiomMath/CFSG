@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.ModelFacts.G2G3Partner
 public import CFSG.ClassicalInvolution.RouteD.G2D4G2NonToral
 public import CFSG.ClassicalInvolution.ModelFacts.G2G3Weyl
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public noncomputable section
 
@@ -20,19 +22,6 @@ section Field3
 
 variable {F : Type} [Field F] [Finite F]
 
-theorem three_eq_zero_of_card_eq_three (h : Nat.card F = 3) : (3 : F) = 0 := by
-  have : Fintype F := Fintype.ofFinite F
-  have h0 := Nat.cast_card_eq_zero F
-  rw [← Nat.card_eq_fintype_card, h] at h0
-  exact_mod_cast h0
-
-theorem unit_eq_one_or_neg_one_of_card_three (h : Nat.card F = 3) (u : Fˣ) : u = 1 ∨ u = -1 := by
-  have : Fintype F := Fintype.ofFinite F
-  have hF : Fintype.card F = 3 := by rw [← Nat.card_eq_fintype_card]; exact h
-  have h1 : (u : F) ^ (Fintype.card F - 1) = 1 := FiniteField.pow_card_sub_one_eq_one _ u.ne_zero
-  rw [hF] at h1
-  exact unit_eq_one_or_neg_one_of_sq_eq_one (Units.ext (by simpa using h1))
-
 end Field3
 
 section Generate
@@ -45,8 +34,8 @@ theorem adjointGroup_le_sup_t_m0_three (hodd : Odd (Nat.card F)) (h3 : Nat.card 
     adjointGroup Tag.G2 F ≤ toralCentralizer Tag.G2 F ![-1, 1] ⊔
       (adjointGroup Tag.G2 F ⊓ Subgroup.centralizer
         ({rootDiagUnit Tag.G2 b * (g2ChartA F WSL * g2ChartB F WSL)} : Set (ModGL Tag.G2 F))) := by
-  have hK2 : ringChar F ≠ 2 := ringChar_ne_two_of_odd_nat_card hodd
-  have h30 : (3 : F) = 0 := three_eq_zero_of_card_eq_three h3
+  have hK2 : ringChar F ≠ 2 := ComponentClassification.Sol76.Sig.GSYard02.ringChar_ne_two_of_odd_card hodd
+  have h30 : (3 : F) = 0 := three_eq_zero_of_card h3
   obtain ⟨η, hη, hcommη⟩ := exists_sign_comm_e0 (F := F) hK2
   have key : ∀ b' : Fin Tag.G2.rank → Fˣ, ((b' g2i0 : Fˣ) : F) * η = -1 →
       adjointGroup Tag.G2 F ≤ toralCentralizer Tag.G2 F ![-1, 1] ⊔
@@ -61,8 +50,8 @@ theorem adjointGroup_le_sup_t_m0_three (hodd : Odd (Nat.card F)) (h3 : Nat.card 
   have hη1 : η = 1 ∨ η = -1 := by
     rcases mul_self_eq_one_iff.mp hη with h | h
     exacts [Or.inl h, Or.inr h]
-  have hb0 : b g2i0 = 1 ∨ b g2i0 = -1 := unit_eq_one_or_neg_one_of_card_three h3 _
-  have hb1 : b g2i1 = 1 ∨ b g2i1 = -1 := unit_eq_one_or_neg_one_of_card_three h3 _
+  have hb0 : b g2i0 = 1 ∨ b g2i0 = -1 := units_eq_one_or_neg_one h3 _
+  have hb1 : b g2i1 = 1 ∨ b g2i1 = -1 := units_eq_one_or_neg_one h3 _
   by_cases hbη : ((b g2i0 : Fˣ) : F) * η = -1
   · exact key b hbη
   ·
@@ -87,7 +76,7 @@ theorem centralizer_sup_eq_top_g2_three (hodd : Odd (Nat.card F)) (h3 : Nat.card
       Subgroup.centralizer ({z'} : Set ↥(adjointGroup Tag.G2 F)) = ⊤ := by
   obtain ⟨a, ha⟩ : ∃ a : Fin Tag.G2.rank → Fˣ, a = ![-1, 1] := ⟨_, rfl⟩
   obtain ⟨hasq, hane, -⟩ := g2_toral_data_a1 (F := F) hodd ha
-  have hda : rootDiagUnit Tag.G2 a ∈ torusGroup Tag.G2 F := g2_rootDiagUnit_mem_torusGroup a
+  have hda : rootDiagUnit Tag.G2 a ∈ torusGroup Tag.G2 F := RankThree.Chevalley.rootDiagUnit_mem_torusGroup_G2 a
   have hdK : rootDiagUnit Tag.G2 a ∈ adjointGroup Tag.G2 F :=
     (mem_toralCentralizer.mp (torusGroup_le_toralCentralizer a hda)).1
   set d₁ : ↥(adjointGroup Tag.G2 F) := ⟨_, hdK⟩ with hd₁

@@ -237,7 +237,7 @@ theorem isElemAbelian_img {S : Subgroup G} (hS : IsElemAbelian 2 S) :
   exact (hS.subgroupOf J).map M.ρ
 
 omit [Finite G] in
-private theorem isSylowIn_img {T : Subgroup G} (hT : IsSylowIn 2 T J) :
+public theorem isSylowIn_img {T : Subgroup G} (hT : IsSylowIn 2 T J) :
     IsSylowIn 2 (M.img T) (M.img J) := by
   have hrelidx : (M.img T).relIndex (M.img J) = ((T.subgroupOf J) ⊔ M.ρ.ker).index := by
     unfold img
@@ -319,3 +319,49 @@ end ModDataE
 end CFSG.LocalAnalysis.WeakClosure81
 
 end
+
+namespace CFSG.LocalAnalysis.WeakClosure81.Cfg1620
+open Subgroup
+open scoped Pointwise commutatorElement
+variable {G : Type} [Group G] [Finite G] {S : Subgroup G}
+
+omit [Finite G] in
+public theorem hatL_card_sp {J E : Subgroup G} (Mo : ModDataE J E) (S : Subgroup G) :
+    Nat.card ↥(Mo.sp S) = Nat.card ↥(S ⊓ E) := by
+  refine Nat.card_congr (Equiv.ofBijective
+    (fun e : ↥(S ⊓ E) =>
+      (⟨Mo.ι (e : G), Mo.mem_sp.mpr ⟨(e : G), e.2, rfl⟩⟩ : ↥(Mo.sp S))) ?_).symm
+  constructor
+  · intro a b hab
+    exact Subtype.ext (Mo.ι_injOn a.2.2 b.2.2 (Subtype.ext_iff.mp hab))
+  · intro w
+    obtain ⟨e, he, hwe⟩ := Mo.mem_sp.mp w.2
+    exact ⟨⟨e, he⟩, Subtype.ext hwe⟩
+
+end CFSG.LocalAnalysis.WeakClosure81.Cfg1620
+
+namespace CFSG.LocalAnalysis.WeakClosure81.ModDataE
+open Subgroup
+open scoped Pointwise commutatorElement
+variable {G : Type} [Group G] [Finite G] {J : Subgroup G} {E : Subgroup G} (M : ModDataE J E)
+
+omit [Finite G] in
+public theorem sp_inj_of_le {S T : Subgroup G} (hS : S ≤ E) (hT : T ≤ E)
+    (h : M.sp S = M.sp T) : S = T := by
+  refine le_antisymm ?_ ?_
+  · intro x hx
+    have hx' : M.ι x ∈ M.sp S := ⟨x, ⟨hx, hS hx⟩, rfl⟩
+    rw [h] at hx'
+    obtain ⟨y, hy, hyι⟩ := hx'
+    have hxy : x = y := M.ι_injOn (hS hx) hy.2 hyι.symm
+    rw [hxy]
+    exact hy.1
+  · intro x hx
+    have hx' : M.ι x ∈ M.sp T := ⟨x, ⟨hx, hT hx⟩, rfl⟩
+    rw [← h] at hx'
+    obtain ⟨y, hy, hyι⟩ := hx'
+    have hxy : x = y := M.ι_injOn (hT hx) hy.2 hyι.symm
+    rw [hxy]
+    exact hy.1
+
+end CFSG.LocalAnalysis.WeakClosure81.ModDataE

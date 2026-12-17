@@ -2,6 +2,7 @@ module
 
 public import Certificates.Kernel.OmegaEight.SB3871N
 import Mathlib.Tactic.IntervalCases
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -31,7 +32,7 @@ theorem xorBits_eq_xorK (n : ℕ) (L : List ℕ) (c : ℕ) :
     have h1 : (fun j => L.getD (j + 1) 0) = fun j => L.tail.getD j 0 := by
       funext j
       cases L <;> simp
-    have h2 : Nat.shiftRight c 1 = c / 2 := by rw [shr_eq]; rfl
+    have h2 : Nat.shiftRight c 1 = c / 2 := by rw [CFSG.sh_div]; rfl
     have h3 : Nat.land c 1 = c % 2 := Nat.and_one_is_mod c
     rw [xorBits_succ', h1, ih]
     change _ = Nat.xor _ (xorK n L.tail (Nat.shiftRight c 1))

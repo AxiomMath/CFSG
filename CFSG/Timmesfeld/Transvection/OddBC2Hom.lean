@@ -7,6 +7,7 @@ import CFSG.Timmesfeld.Transvection.OddModelSU3
 import CFSG.Timmesfeld.Transvection.OddPairsModel
 import CFSG.ClassicalInvolution.Phan.Parabolic.Generic
 import CFSG.ClassicalInvolution.WeakCT.Amalgam
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -16,7 +17,7 @@ open CFSG.LieType CFSG.LieType.Universal CFSG.LieType.Universal.Unitary CFSG.Lie
   CFSG.Timmesfeld.Transvection.Pres
 open CFSG.LieType.Universal.Symplectic.SpExtras (wt)
 open CFSG.ClassicalInvolution.Phan (exists_hom_sup_of_normalizes forall_conj_of_gens
-  conjAutOfNormalizer coe_conjAutOfNormalizer closure_eq_top_of_le_closure)
+  conjAutOfNormalizer coe_conjAutOfNormalizer)
 open CFSG.ClassicalInvolution.WeakCT (exists_hom_of_le_range)
 open scoped commutatorElement
 

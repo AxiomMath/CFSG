@@ -32,22 +32,6 @@ theorem sporKRest_complete_of_distinct {K : Type} [Group K] {p N : ℕ} (ρ : Fi
 namespace PermCover
 
 
-private theorem ggSporKRestDist_eval_mem {n : ℕ} (a b : Perm (Fin n)) (H : Subgroup (Perm (Fin n)))
-    (ha : a ∈ H) (hb : b ∈ H) (w : List ℤ) :
-    sporKRestEval [a, b] w ∈ H := by
-  apply sporKRestEval_mem
-  intro g hg
-  rcases List.mem_cons.mp hg with rfl | hg
-  · exact ha
-  · rw [List.mem_singleton] at hg
-    rw [hg]
-    exact hb
-
-private theorem ggSporKRestDist_rep_mem {n : ℕ} (a b : Perm (Fin n))
-    (H : Subgroup (Perm (Fin n))) (ha : a ∈ H) (hb : b ∈ H) (c : ClassData) :
-    rep a b c ∈ H :=
-  ggSporKRestDist_eval_mem a b H ha hb (sporKRestParse c.x)
-
 theorem classInvOkK_sound {n : ℕ} {B : List ℕ} {p : ℕ} (hp : p.Prime) {a b : Perm (Fin n)} {d : Data}
     (hB : IsBase B (Subgroup.closure {a, b})) (h : classInvOkK B p a b d = true) :
     (∀ c ∈ d.classes, orderOf (rep a b c) = p) ∧ (d.classes.map fun c => fixCnt (rep a b c)).Nodup := by
@@ -59,7 +43,7 @@ theorem classInvOkK_sound {n : ℕ} {B : List ℕ} {p : ℕ} (hp : p.Prime) {a b
   simp only [mat_eq, repMat_eq, keyEq, decide_eq_true_eq, Bool.and_eq_true, List.all_eq_true,
     Bool.not_eq_true_eq_eq_false, decide_eq_false_iff_not] at h
   obtain ⟨hall, hnodup⟩ := h
-  have hrep : ∀ c ∈ d.classes, rep a b c ∈ H := fun c _ => ggSporKRestDist_rep_mem a b H ha hb c
+  have hrep : ∀ c ∈ d.classes, rep a b c ∈ H := fun c _ => ggSporKRestKey_rep_mem a b H ha hb c
   constructor
   · intro c hc
     obtain ⟨hp1, hp2⟩ := hall c hc

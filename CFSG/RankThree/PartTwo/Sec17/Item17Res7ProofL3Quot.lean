@@ -53,7 +53,7 @@ theorem eq_of_not_three_dvd {B R R' : Subgroup Λ} (hB3 : IsPGroup 3 B)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   set Y := R ⊔ R' with hY
-  have hBY : B ≤ Subgroup.normalizer (Y : Set Λ) := Sec14.le_normalizer_sup hBR hBR'
+  have hBY : B ≤ Subgroup.normalizer (Y : Set Λ) := Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hBR hBR'
   set φ := conjHom hBY with hφ
   have hRY : R ≤ Y := le_sup_left
   have hR'Y : R' ≤ Y := le_sup_right
@@ -144,12 +144,6 @@ theorem three_dvd_of_centralizer [(kerAO2 A Y₀).Normal] {T : Subgroup G} (hTY 
   have heq := eq_of_not_three_dvd hB3 hC hT2 hB hmax hB' hcard h3
   exact hne (Proof17Res6.imgY0_eq_of_kimg_eq hT'Y hTY heq)
 
-theorem isoLThreePi_of_mulEquiv {X X' : Type} [Group X] [Group X'] {p e : ℕ} [Fact p.Prime]
-    (φ : X' ≃* X) (h : Sec4.IsoLThreePi X p e) : Sec4.IsoLThreePi X' p e := by
-  rcases h with ⟨hq, ⟨ψ⟩⟩ | ⟨hq, ⟨ψ⟩⟩
-  · exact Or.inl ⟨hq, ⟨φ.trans ψ⟩⟩
-  · exact Or.inr ⟨hq, ⟨φ.trans ψ⟩⟩
-
 theorem exists_l3Pic
     (h1715 : Item1715) (h135 : Item135) (h138 : Item138N)
     {Y₁ S : Subgroup G} {p : ℕ} {P : Subgroup G} (h : Sec17Y1 G A c L Y₀ Y₁ S p P)
@@ -220,7 +214,7 @@ theorem claim1718QuotOneL3_of_autCent
   set T' := T.map (MulAut.conj w).toMonoidHom with hT'
   obtain ⟨hwA, hwY⟩ := Subgroup.mem_inf.mp hw
   have hAT : A ≤ Subgroup.normalizer (T : Set G) :=
-    Late.le_normalizer_inf h.mem_qStar_two.prop.1.1.1.2.2 h.le_normalizer_y0
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf h.mem_qStar_two.prop.1.1.1.2.2 h.le_normalizer_y0
   have hAT' : A ≤ Subgroup.normalizer (T' : Set G) := by
     intro a ha
     refine Subgroup.mem_normalizer_fintype fun x hx => ?_

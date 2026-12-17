@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5Containment
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaLocalSixTools
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5TransitiveFactor
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -24,16 +26,11 @@ theorem normalizer_factor_le (hC : Counterexample G D r Abar) (a : Fin r) :
       Subgroup.normalizer (D : Set G) :=
   factor_normalizer_le D r Abar hC.hyp.hii a
 
-theorem le_normalizer_factor (hC : Counterexample G D r Abar) (a : Fin r) :
-    D ≤ Subgroup.normalizer (aschbacherThm5Preimage D (Abar a) : Set G) :=
-  (Subgroup.normal_subgroupOf_iff_le_normalizer (preimage_le D _)).mp
-    (canonical_preimage_normal D Abar hC.hyp.hcomm hC.hyp.hgen a)
-
 theorem inf_factor_eq_bot (hC : Counterexample G D r Abar) {a : Fin r} {x : G}
     (hx : x ∉ Subgroup.normalizer (D : Set G)) {T : Subgroup G}
     (hTL : T ≤ rightConjugate (aschbacherThm5Preimage D (Abar a)) x) (hT2 : IsPGroup 2 T) :
     T ⊓ aschbacherThm5Preimage D (Abar a) = ⊥ := by
-  obtain ⟨b, hba⟩ := Strong.exists_ne_index (two_le hC) a
+  obtain ⟨b, hba⟩ := exists_ne_of_two_le (two_le hC) a
   rw [eq_bot_iff]
   intro t ht
   have htT : t ∈ T := ht.1
@@ -66,10 +63,10 @@ theorem altThree_of_tight (h3 : AschbacherTheorem3.Theorem3Statement)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set A := aschbacherThm5Preimage D (Abar a) with hAdef
   set L := rightConjugate A x with hLdef
-  obtain ⟨b, hba⟩ := Strong.exists_ne_index (two_le hC) a
+  obtain ⟨b, hba⟩ := exists_ne_of_two_le (two_le hC) a
   have hAD : A ≤ D := preimage_le D _
   have hOA : aschbacherThm5Core D ≤ A := core_le_preimage D _
-  have hDA := le_normalizer_factor hC a
+  have hDA := DeltaGlobal.le_normalizer_factor hC a
   have hT2 : IsPGroup 2 T := hTsyl.isPGroup
   have hTL : T ≤ L := hTsyl.le.trans inf_le_left
   have hTN : T ≤ Subgroup.normalizer (A : Set G) := hTsyl.le.trans inf_le_right
@@ -114,9 +111,9 @@ theorem altThree_of_tight (h3 : AschbacherTheorem3.Theorem3Statement)
       rw [← SemiconjBy.orderOf_eq y hsc]
       exact hw'
     obtain ⟨c, hc, hcw⟩ := AschbacherTheorem3.exists_rightConjugate_le_of_isSylowOf hTP
-      (AschbacherToolkit.isPGroup_zpowers_of_orderOf_eq_two hw') (Subgroup.zpowers_le.mpr hwP)
+      (isPGroup_zpowers_of_orderOf_two hw') (Subgroup.zpowers_le.mpr hwP)
     obtain ⟨c', hc', hcw'⟩ := AschbacherTheorem3.exists_rightConjugate_le_of_isSylowOf hTP
-      (AschbacherToolkit.isPGroup_zpowers_of_orderOf_eq_two hyw')
+      (isPGroup_zpowers_of_orderOf_two hyw')
       (Subgroup.zpowers_le.mpr hwPy)
     have ht₁ : c⁻¹ * w * c ∈ T :=
       hcw (AschbacherTheorem3.conj_mem_rightConjugate (Subgroup.mem_zpowers _) c)

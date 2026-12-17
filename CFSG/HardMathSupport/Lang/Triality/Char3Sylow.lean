@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Lang.Triality.Char3Reduction
 public import CFSG.HardMathSupport.Lang.Triality.SylowInnerExt
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 set_option linter.unusedSectionVars false
 
@@ -32,7 +33,7 @@ theorem exists_unipotent_conj_fieldActor_of_order_three {f : ℕ} (hf : 1 ≤ f)
   obtain ⟨w₀, hw₀⟩ := Finite.exists_max (coxeterSystem TwistTag.D4.tag).length
   obtain ⟨P, hPU⟩ := (exceptional_fixed_Sylow_opposition TwistTag.D4 K 3 σ w₀ hw₀).1
   have hZ : Function.Injective (MulAut.conj : (graphFixedRootGroup TwistTag.D4 K σ.toRingHom) →* MulAut (graphFixedRootGroup TwistTag.D4 K σ.toRingHom)) :=
-    conj_injective_of_center_eq_bot (center_graphFixedRootGroup_eq_bot σ.surjective)
+    conj_injective_of_center_bot (center_graphFixedRootGroup_eq_bot σ.surjective)
   have hσ3 : σ ^ 3 = 1 := by
     ext c
     exact ringEquiv_cube_apply_eq hK hσ c
@@ -83,7 +84,7 @@ theorem exists_unipotent_conj_fieldActor_of_order_three {f : ℕ} (hf : 1 ≤ f)
     rcases hcase with h | h
     · rw [← h]
       exact (card_fixed_conj ε _).symm
-    · rw [← h, ← fixedSubgroup_inv_eq (MulAut.conj g * fieldActor (t := TwistTag.D4) σ σ)]
+    · rw [← h, ← E6Descent.fixedSubgroup_inv_eq (MulAut.conj g * fieldActor (t := TwistTag.D4) σ σ)]
       exact (card_fixed_conj ε _).symm
 
 end CFSG.HardMathSupport.Lang.Triality

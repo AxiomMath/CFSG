@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.AS35YFBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -157,20 +158,11 @@ theorem asc_card_le_two_mul_of_outer {P X : Type*} [Group P] [Group X] [Finite P
     _ ≤ Nat.card K * 2 := Nat.mul_le_mul h5 h3
     _ = 2 * Nat.card K := mul_comm _ _
 
-omit hst in
-theorem asc_card_subgroupOf_comm {H : Type*} [Group H] (A B : Subgroup H) :
-    Nat.card (A.subgroupOf B) = Nat.card (B.subgroupOf A) :=
-  Nat.card_congr
-    { toFun := fun x => ⟨⟨((x : B) : H), x.2⟩, (x : B).2⟩
-      invFun := fun x => ⟨⟨((x : A) : H), x.2⟩, (x : A).2⟩
-      left_inv := fun _ => rfl
-      right_inv := fun _ => rfl }
-
 theorem asc_card_Pbar_le_two_mul (hP : S14.Asc512PbarStmt) (hS : S.SixHyp) {g : G}
     (htD : g * S.z * g⁻¹ ∈ S.DSet) (htM : g * S.z * g⁻¹ ∈ S.M)
     (hout : ¬ 4 ∣ Nat.card (Outer (S.LbarAsc ⧸ center S.LbarAsc))) :
     Nat.card (S.PbarAsc g) ≤ 2 * Nat.card ((S.PbarAsc g).subgroupOf S.LbarAsc) := by
-  rw [asc_card_subgroupOf_comm]
+  rw [card_subgroupOf_comm]
   refine asc_card_le_two_mul_of_outer (S.LbarAsc.subgroupOf (S.PbarAsc g))
     ((ascActHom hst).comp (Subgroup.inclusion (asc_Pbar_le_Mbar g)))
     (hP G S hS g htD htM).2.2.1 (fun p hp => ?_) hout

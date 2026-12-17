@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.Universal.RootData
 public import CFSG.Timmesfeld.ARS.CaseEWeight
 import CFSG.LieType.Steinberg.BruhatWeyl
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -45,7 +46,7 @@ theorem ggKGCent_cartanPair_bound {K : Type*} [Group K] {D : UniversalRootDatum 
     ⟨_, weylAction_mem_roots _ w⁻¹ (hdiv ▸ hγ : γ ∈ roots D.isFiniteType ∅),
       (weylAction_apply_inv_apply _ w γ).symm⟩
   rw [cartanPair_weylAction D.isFiniteType hsymm, cartanPair_comm hsymm, cartanPair_single]
-  have hjj := D.isFiniteType.apply_self j
+  have hjj := D.isFiniteType.isGeneralizedCartan.diag j
   by_cases h1 : γ' = Pi.single j 1
   · rw [h1, coroot_single]
     omega

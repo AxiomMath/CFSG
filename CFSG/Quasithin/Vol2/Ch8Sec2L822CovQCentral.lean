@@ -7,6 +7,8 @@ public import CFSG.Quasithin.Vol2.Ch8Sec2L822Kz3Steps1b
 public import CFSG.Quasithin.Vol2.Ch8Sec2L822Kz3ListNum
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem5112NotLie
 public import CFSG.Quasithin.Background.SmithC27RHat6Lin
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -17,7 +19,7 @@ open CFSG.Quasithin
 theorem cover_Q_false_central {Q : Type} [Group Q] [Finite Q] {S P Kt B : Subgroup Q} {yt : Q}
     (hd : CoverQData Q S P Kt B yt) (hZ : ¬ 27 ∣ Nat.card (Q ⧸ Subgroup.center Q)) : False := by
   have hBq : Nat.card (↥B ⧸ CFSG.pCore 2 ↥B) = 1080 :=
-    CFSG.Quasithin.SmithC27.card_of_isHat_alt6 hd.Bhat
+    card_hat_six hd.Bhat
   have h27 : 27 ∣ Nat.card ↥B := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (CFSG.pCore 2 ↥B), hBq]
     exact Dvd.dvd.mul_right (by norm_num) _
@@ -51,14 +53,14 @@ theorem cover_Q_false_central {Q : Type} [Group Q] [Finite Q] {S P Kt B : Subgro
     simp only [MonoidHom.id_apply]
     rw [Subgroup.mem_center_iff.1 hcen d, mul_inv_cancel_right]
     exact Subgroup.mem_zpowers yt
-  exact false_of_centrality_trap_cv (D := Q) Kt (kzTopCommutatorOfPerfect_kz3 hd.Kperf) φ hφs yt hd.ytK hd.yt3
+  exact false_of_centrality_trap_cv (D := Q) Kt (perfect_top_subgroup hd.Kperf) φ hφs yt hd.ytK hd.yt3
     hφy (MonoidHom.id Q) hker hnorm
 
 theorem cover_Q_false_hat7 {Q : Type} [Group Q] [Finite Q] {S P Kt B : Subgroup Q} {yt : Q}
     (hd : CoverQData Q S P Kt B yt) (hQ : CFSG.Quasithin.IsHat Q (alternatingGroup (Fin 7))) : False := by
   apply cover_Q_false_central hd
   obtain ⟨-, -, ⟨e⟩⟩ := hQ
-  rw [Nat.card_congr e.toEquiv, card_alternatingGroup_seven_kz3]
+  rw [Nat.card_congr e.toEquiv, card_alt7]
   norm_num
 
 theorem cover_Q_false_su35 {Q : Type} [Group Q] [Finite Q] {S P Kt B : Subgroup Q} {yt : Q}

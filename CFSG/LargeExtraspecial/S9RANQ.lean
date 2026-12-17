@@ -5,6 +5,8 @@ public import CFSG.LargeExtraspecial.S9RAAbs
 public import CFSG.LargeExtraspecial.S9GenD
 public import CFSG.LargeExtraspecial.S9GenG
 public import CFSG.LargeExtraspecial.S9RALevi
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -23,15 +25,6 @@ variable {G : Type u} [Group G] [Finite G] {S : Setting G} {g : G}
 section Gen
 
 variable {t : S.O} [hN : NQHyp S g t]
-
-theorem nqMk_inv (n : Nbar S g t) : nqMk n⁻¹ = nqMk n :=
-  (nqMk_eq_iff _ _).mpr (by simpa using hN.sq n n.2)
-
-theorem nqMk_comm_eq (σ : S8.CMt S t) (n : Nbar S g t) :
-    nqMk (n * nConjC σ n⁻¹) = nqLinC σ (nqMk n) + nqMk n := by
-  rw [nqMk_mul, ← nqLinC_mk]
-  simp only [nqMk_inv]
-  exact add_comm _ _
 
 theorem nqRep_nqLinC_comm {Y : Subgroup (Vt S g t ≃ₗ[ZMod 2] Vt S g t)} (hY : RmodN S g t = Y)
     (σ : S8.CMt S t) (hσR : ∀ r ∈ Rbar S g t, (σ : S.O) * r * (σ : S.O)⁻¹ * r⁻¹ ∈ Nbar S g t)
@@ -143,7 +136,7 @@ theorem commute_of_nqLinC_eq (htt : t * t = 1) (σ : S8.CMt S t)
     (h : nqLinC σ (nqMk n) = nqMk n) : (σ : S.O) * n = n * σ := by
   rw [nqLinC_mk, nqMk_eq_iff, coe_nConjC] at h
   have hσt : (σ : S.O) * t = t * σ := (S8.mem_CMt.mp σ.2).2
-  rcases S8.eq_one_or_eq_of_mem_zpowers htt h with h1 | h1
+  rcases mem_zpowers_involution htt h with h1 | h1
   · have e := inv_mul_eq_one.mp h1
     calc (σ : S.O) * n = (σ * n * (σ : S.O)⁻¹) * σ := by group
       _ = n * σ := by rw [e]
@@ -218,7 +211,7 @@ theorem sixteen_le_card_nOrbit (h4 : finrank (ZMod 2) (Vt S g t) = 4)
     apply not_forall_commute_Nbar hCE H hNo C ht ht1 hVQ hSp hh hb h4 hL hxM hτt hβ
     intro n hn
     have h1 := comm_mem_zpowers_of_range_eq_bot _ hbot ⟨n, hn⟩
-    rcases S8.eq_one_or_eq_of_mem_zpowers htt h1 with h2 | h2
+    rcases mem_zpowers_involution htt h1 with h2 | h2
     · calc x * t * x⁻¹ * n = (x * t * x⁻¹ * n * (x * t * x⁻¹)⁻¹ * n⁻¹) * n * (x * t * x⁻¹) := by
             group
         _ = n * (x * t * x⁻¹) := by

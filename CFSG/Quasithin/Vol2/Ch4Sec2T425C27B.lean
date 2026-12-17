@@ -98,7 +98,7 @@ theorem not_le_of_isSolvable {X : Subgroup (MulAut ↥(omegaOneCenterOf (pCoreOf
 omit hC27 in
 theorem card_autOn_dvd :
     Nat.card (autOn J (omegaOneCenterOf (pCoreOf 2 (K ⊔ R)))) ∣ Nat.card J :=
-  ⟨_, card_eq_card_autOn_mul c.J_le_normalizer⟩
+  ⟨_, L32A.S2.card_eq_card_autOn_mul c.J_le_normalizer⟩
 
 theorem false_of_two_three
     (h : ∀ r : ℕ, r.Prime → r ∣ Nat.card (autOn J (omegaOneCenterOf (pCoreOf 2 (K ⊔ R)))) →

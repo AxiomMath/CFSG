@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5QAsm
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5DegPerm
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5DegLift
+import CFSG.Mathlib.GroupTheory.Perm.Support
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -36,14 +40,9 @@ theorem ahatZbar_ne_one (M : AhatModel X n A) {z : X} (hzA : z ∈ A) (hz2 : ord
   have hzz : z * z = 1 := by
     have := pow_orderOf_eq_one z
     rwa [hz2, sq] at this
-  have h4 := eq_one_of_sq_eq_one_of_mem_odd (odd_card_oddCoreOf A) h3 hzz
+  have h4 := eq_one_of_mul_self_of_odd (odd_card_oddCoreOf A) h3 hzz
   rw [h4, orderOf_one] at hz2
   exact absurd hz2 (by norm_num)
-
-theorem pow_odd_of_mul_self_eq_one {G : Type*} [Group G] {g : G} (hg : g * g = 1) {m : ℕ}
-    (hm : Odd m) : g ^ m = g := by
-  obtain ⟨j, rfl⟩ := hm
-  rw [pow_succ, pow_mul, sq, hg, one_pow, one_mul]
 
 theorem exists_dbl_root (M : AhatModel X n A) (hn : 8 ≤ n) {z s : X} (hzA : z ∈ A)
     (hz2 : orderOf z = 2) (hAz : A ≤ centralizer ({z} : Set X))
@@ -135,7 +134,7 @@ theorem false_of_ge_twelve (h : PairCtx X n z s A A' M M') (hn12 : 12 ≤ n) : F
     rw [hkk]
     omega
   rw [htr] at hk6
-  have hfs := fixCount_add_support (M.permX s)
+  have hfs := KC.Sol5Q.fix_add_supp (M.permX s)
   have hfs3 := h.hfix
   have hk4 : 4 ∣ k := by
     have hρ : M.C.ρ (M.e (QuotientGroup.mk (⟨s, hsA⟩ : ↥A))) = M.permX s :=
@@ -206,7 +205,7 @@ theorem false_of_ge_twelve (h : PairCtx X n z s A A' M M') (hn12 : 12 ≤ n) : F
         (Subgroup.equivMapOfInjective T.ker B.subtype B.subtype_injective).toMonoidHom))
       ((Subgroup.inclusion_injective hle).comp (MulEquiv.injective _))
   obtain ⟨k', htk'⟩ := involution_support_even h.sq_permX_z
-  have hfs' := fixCount_add_support (M'.permX z)
+  have hfs' := KC.Sol5Q.fix_add_supp (M'.permX z)
   have hfs3' := h.hfix'
   have htr' : transCount (M'.permX z) = k' := by
     unfold transCount

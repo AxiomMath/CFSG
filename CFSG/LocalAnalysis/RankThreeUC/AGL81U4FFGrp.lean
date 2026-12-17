@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.RankThreeUC.AGL81U4FFAbs
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81U4FFSimple
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S16Setup
 public import CFSG.Quasithin.Background.AutOnElemAb
+import CFSG.Shared.RankThree.PartOne.S12.PushingUp
 
 public section
 
@@ -13,16 +14,6 @@ namespace CFSG.LocalAnalysis.RankThreeUC
 open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers CFSG.Quasithin Subgroup
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem conj_mem_centralizer' {Y : Subgroup G} {g c : G} (hg : g ∈ normalizer (Y : Set G))
-    (hc : c ∈ centralizer (Y : Set G)) : g * c * g⁻¹ ∈ centralizer (Y : Set G) := by
-  rw [mem_centralizer_iff]
-  intro y hy
-  have h := hc _ ((mem_normalizer_iff''.mp hg y).mp hy)
-  calc y * (g * c * g⁻¹) = g * (g⁻¹ * y * g * c) * g⁻¹ := by group
-    _ = g * (c * (g⁻¹ * y * g)) * g⁻¹ := by rw [h]
-    _ = g * c * g⁻¹ * y := by group
 
 theorem uCore_le_pCoreOf_inf_centralizer_of_h1 {M T : Subgroup G}
     (h1 : M ⊓ centralizer (pCoreOf 2 M : Set G) ≤ pCoreOf 2 M)
@@ -39,7 +30,7 @@ theorem uCore_le_pCoreOf_inf_centralizer_of_h1 {M T : Subgroup G}
     h1 ⟨hT.le (hX hx).1, hXC hx⟩
   refine iSup_le fun m => ?_
   rintro _ ⟨x, hx, rfl⟩
-  exact ⟨(mem_normalizer_iff.mp (hMQ m.2) x).mp (hXQ hx), conj_mem_centralizer' (hMQ m.2) (hXC hx)⟩
+  exact ⟨(mem_normalizer_iff.mp (hMQ m.2) x).mp (hXQ hx), EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hMQ m.2) (hXC hx)⟩
 
 
 theorem isElemAbelian_uCore_of_h1 {M T : Subgroup G}
@@ -47,9 +38,9 @@ theorem isElemAbelian_uCore_of_h1 {M T : Subgroup G}
     (hT : CFSG.ABGLocalTools.IsSylowOf 2 T M) : IsElemAbelian 2 (uCore M T) := by
   have hX := omegaOneCenterIn_le_inf_centralizer T
   have hXe : IsElemAbelian 2 (CFSG.RankThree.PartOne.omegaOneCenterIn T) :=
-    ⟨⟨⟨fun a b => Subtype.ext ((CFSG.RankThree.PartOne.Sec15Final.mem_omegaOneCenterIn_iff.mp
+    ⟨⟨⟨fun a b => Subtype.ext ((CGT.PushingUp.mem_omegaOneCenterIn_iff.mp
       b.2).2.1 a (hX a.2).1)⟩⟩,
-      fun x hx => (CFSG.RankThree.PartOne.Sec15Final.mem_omegaOneCenterIn_iff.mp hx).2.2⟩
+      fun x hx => (CGT.PushingUp.mem_omegaOneCenterIn_iff.mp hx).2.2⟩
   have hY := uCore_le_pCoreOf_inf_centralizer_of_h1 h1 hT
   have hcomm : ∀ a ∈ uCore M T, ∀ b ∈ uCore M T, a * b = b * a :=
     fun a ha b hb => (hY hb).2 a (hY ha).1
@@ -95,7 +86,7 @@ theorem inf_centralizer_subgroupOf_eq_pCore {M V L : Subgroup G} (hLM : L ≤ M)
   have hnorm : K.Normal := ⟨fun k hk g => by
     rw [hK, Subgroup.mem_subgroupOf, Subgroup.mem_inf] at hk ⊢
     refine ⟨L.mul_mem (L.mul_mem g.2 hk.1) (L.inv_mem g.2), ?_⟩
-    exact conj_mem_centralizer' (hMV (hLM g.2)) hk.2⟩
+    exact EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hMV (hLM g.2)) hk.2⟩
   have := hnorm
   have : (K.map (QuotientGroup.mk' (CFSG.pCore 2 ↥L))).Normal :=
     hnorm.map _ (QuotientGroup.mk'_surjective _)
@@ -169,7 +160,7 @@ theorem exists_maxElemAbelian_noncomm {M V L : Subgroup G} {p : ℕ} (hp : p.Pri
         subst hy
         exact ⟨M.one_mem, fun l _ => by simp⟩
     · refine ⟨M.mul_mem h₁.1 h₂.1, fun l hl => ?_⟩
-      have hc := conj_mem_centralizer' (hMV h₁.1) (h₂.2 l hl)
+      have hc := EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hMV h₁.1) (h₂.2 l hl)
       have := mul_mem hc (h₁.2 l hl)
       have heq : g₁ * g₂ * l * (g₁ * g₂)⁻¹ * l⁻¹ =
           g₁ * (g₂ * l * g₂⁻¹ * l⁻¹) * g₁⁻¹ * (g₁ * l * g₁⁻¹ * l⁻¹) := by group
@@ -306,13 +297,6 @@ section Assembly
 
 open scoped IsMulCommutative
 
-omit [Finite G] in
-theorem isElemAbelian_mono' {V Y : Subgroup G} (hV : IsElemAbelian 2 V) (hYV : Y ≤ V) :
-    IsElemAbelian 2 Y :=
-  ⟨⟨⟨fun a b => Subtype.ext (by
-    have := hV.1
-    exact setLike_mul_comm (hYV a.2) (hYV b.2))⟩⟩, fun y hy => hV.2 y (hYV hy)⟩
-
 theorem offender_autOn {M V A : Subgroup G} [IsMulCommutative ↥V] (hV2 : ∀ v ∈ V, v ^ 2 = 1)
     (hVM : V ≤ M) (hAM : A ≤ M) (hMV : M ≤ normalizer (V : Set G))
     (hA : CFSG.Quasithin.IsMaxElemAbelian M A) (Y : Subgroup ↥V) :
@@ -322,7 +306,7 @@ theorem offender_autOn {M V A : Subgroup G} [IsMulCommutative ↥V] (hV2 : ∀ v
   have hV : IsElemAbelian 2 V := ⟨inferInstance, hV2⟩
   set Y₀ : Subgroup G := Y.map V.subtype with hY₀
   have hY₀V : Y₀ ≤ V := fun g hg => by obtain ⟨y, -, rfl⟩ := hg; exact y.2
-  have hY₀e : IsElemAbelian 2 Y₀ := isElemAbelian_mono' hV hY₀V
+  have hY₀e : IsElemAbelian 2 Y₀ := OddStandard.SmallF3.HarrisU33.S4A.pt_elem_of_le hV hY₀V
   have h1 := card_le_relIndex_mul_card hY₀e (hY₀V.trans hVM) hA
   have hc : Nat.card Y = Nat.card Y₀ := (Subgroup.card_map_of_injective V.subtype_injective).symm
   have hidx := relIndex_autOn_inf_centSub hAN Y
@@ -371,7 +355,7 @@ theorem exists_u4OffenderData_of_setting {p n : ℕ} (hp : p.Prime) (hp2 : p ≠
       U4OffenderData n (autOn (CFSG.RankThree.PartOne.pElementSubgroup p M) V) (autOn A V) := by
   set L := CFSG.RankThree.PartOne.pElementSubgroup p M with hL
   obtain ⟨d, ⟨q, hq2, hqn, hd, hpq⟩, ⟨e⟩⟩ := hU
-  have hLM : L ≤ M := pElementSubgroup_le p M
+  have hLM : L ≤ M := UniquenessCase.PartTwo.s13_Thirteen2_pElementSubgroup_le p M
   have hML : M ≤ normalizer (L : Set G) := le_normalizer_pElementSubgroup p M
   have := u4Group_isSimple hd
   have hsimple : IsSimpleGroup (↥L ⧸ CFSG.pCore 2 ↥L) := e.isSimpleGroup
@@ -485,6 +469,6 @@ theorem kFactAGL81I54U4_of_abstract (habs : PartAAbstract) : KFactAGL81I54U4 := 
   have hexp : ∀ v : ↥(uCore M T), v ^ 2 = 1 := fun v => Subtype.ext (hV.2 v v.2)
   have habs' := habs ↥(uCore M T) hexp n _ _ hdata
   exact naturalU4ModuleConclusion_of_abstract
-    ((pElementSubgroup_le p M).trans hMV) hker habs'
+    ((UniquenessCase.PartTwo.s13_Thirteen2_pElementSubgroup_le p M).trans hMV) hker habs'
 
 end CFSG.LocalAnalysis.RankThreeUC

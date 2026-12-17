@@ -60,7 +60,7 @@ theorem v3UniqSupply_of_openN (hcit : CIT3Below n) (hP : TL4.TightBelowRPlus 3 n
   have hzL : IsUniqueInvolution L t := TwinSecXg.isUniqueInvolution_of_mem_twinSet hd.hz hL
   have hzL' : IsUniqueInvolution L' t := TwinSecXg.isUniqueInvolution_of_mem_twinSet hd.hz hL'
   have htW : t ∈ W' := by
-    have e := T7A.sq_eq_of_orderOf_four hzL ha.1 oa
+    have e := U4.mul_self_eq_of_orderOf_four hzL ha.1 oa
     rw [← e]
     exact W'.mul_mem ha.2 ha.2
   have hcomm : Commutes L L' := by

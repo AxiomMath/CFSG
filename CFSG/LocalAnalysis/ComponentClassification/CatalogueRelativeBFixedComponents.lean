@@ -22,7 +22,7 @@ theorem twoComponent_normal_iff {G : Type*} [Group G] [Finite G]
     TwoComponents.IsTwoComponent (L.subgroupOf N) ↔ TwoComponents.IsTwoComponent L := by
   constructor
   · intro hL
-    have hsubnormal := Components.chain_of_mathlib_subnormal
+    have hsubnormal := Open.IsSubnormal.of_mathlib
       (inferInstance : N.Normal).isSubnormal
     have hmap := TwoComponentTransport.of_subnormal_subgroup N hsubnormal
       (L.subgroupOf N) hL
@@ -62,7 +62,7 @@ theorem involution_centralizer_twoComponent_quasisimple {G : Type*} [Group G] [F
   let subgroupEquivalence :=
     (Subgroup.subgroupOfEquivOfLe hle).symm.trans
       ((L.subgroupOf _).equivMapOfInjective equivalence.toMonoidHom equivalence.injective)
-  exact Components.quasisimple_of_equiv subgroupEquivalence hquasisimple
+  exact Open.IsQuasisimple.of_mulEquiv subgroupEquivalence hquasisimple
 
 theorem involution_centralizer_bad_eq_bot {G : Type*} [Group G] [Finite G]
     (N : Subgroup G) [N.Normal] [Group.IsSolvable (G ⧸ N)]

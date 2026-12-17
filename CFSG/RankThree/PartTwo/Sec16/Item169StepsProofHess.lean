@@ -4,6 +4,11 @@ public import CFSG.RankThree.PartTwo.Sec16.Item169StepsProofPComm
 import CFSG.RankThree.PartTwo.Sec13.Item138NMod9
 import CFSG.RankThree.PartTwo.Sec4.LThreePiAct
 import CFSG.RankThree.PartTwo.KFacts.KSL3PiOrder3TypeC
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.ModelTheory.Algebra.Field.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.RankThree.PartTwo.Sec13.Item13Models
 
 public section
 
@@ -17,55 +22,6 @@ open CFSG.LocalAnalysis.ComponentInitial (UnitaryFieldData)
 section Matrices
 
 variable {K : Type} [Field K]
-
-theorem not_cube_of_not_nine_dvd [Finite K] (h9 : ¬ 9 ∣ Nat.card K - 1) {ζ : K}
-    (hζ3 : ζ ^ 3 = 1) (hζ1 : ζ ≠ 1) (μ : K) : μ ^ 3 ≠ ζ := by
-  intro hμ
-  have hμ0 : μ ≠ 0 := by
-    rintro rfl
-    rw [zero_pow (by norm_num)] at hμ
-    rw [← hμ, zero_pow (by norm_num)] at hζ3
-    exact zero_ne_one hζ3
-  set u := Units.mk0 μ hμ0 with hu
-  have hu9 : u ^ 9 = 1 := by
-    apply Units.ext
-    rw [Units.val_pow_eq_pow_val, Units.val_mk0, Units.val_one, show (9 : ℕ) = 3 * 3 from rfl,
-      pow_mul, hμ, hζ3]
-  have hu3 : u ^ 3 ≠ 1 := by
-    intro h
-    apply hζ1
-    have h' := congrArg Units.val h
-    rw [Units.val_pow_eq_pow_val, Units.val_mk0, Units.val_one, hμ] at h'
-    exact h'
-  have hord : orderOf u = 9 := by
-    have hd : orderOf u ∣ 3 ^ 2 := orderOf_dvd_of_pow_eq_one (by norm_num; exact hu9)
-    obtain ⟨k, hk, hk'⟩ := (Nat.dvd_prime_pow Nat.prime_three).mp hd
-    interval_cases k
-    · exfalso
-      rw [pow_zero, orderOf_eq_one_iff] at hk'
-      exact hu3 (by rw [hk', one_pow])
-    · exfalso
-      rw [pow_one] at hk'
-      exact hu3 (by rw [← hk']; exact pow_orderOf_eq_one u)
-    · rw [hk']
-      norm_num
-  have hdvd : orderOf u ∣ Nat.card Kˣ := orderOf_dvd_natCard u
-  rw [hord, Nat.card_units] at hdvd
-  exact h9 hdvd
-
-theorem tau_facts {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1) : τ ≠ 0 ∧ τ ^ 2 ≠ 1 ∧ τ ≠ τ ^ 2 := by
-  have hτ0 : τ ≠ 0 := by
-    rintro rfl
-    simp at hτ
-  have hτ2 : τ ^ 2 ≠ 1 := by
-    intro h
-    apply hτ1
-    calc τ = τ * τ ^ 2 := by rw [h, mul_one]
-      _ = τ ^ 3 := by ring
-      _ = 1 := hτ
-  refine ⟨hτ0, hτ2, fun h => hτ1 ?_⟩
-  have : τ * τ = τ * 1 := by rw [← sq, ← h, mul_one]
-  exact mul_left_cancel₀ hτ0 this
 
 theorem exists_normal_form_det_one {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1) (h3 : (3 : K) ≠ 0)
     {y : Matrix (Fin 3) (Fin 3) K} (hy : y ^ 3 = 1) (hdet : y.det = 1)
@@ -99,11 +55,6 @@ theorem exists_normal_form_det_one {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1)
     rw [mul_one, mul_one] at h'
     exact hτ2 h'
 
-theorem tau_vec_injective {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1) {i j : Fin 3} (hij : i ≠ j) :
-    (![τ, τ ^ 2, 1] : Fin 3 → K) i ≠ ![τ, τ ^ 2, 1] j := by
-  obtain ⟨-, hτ2, hττ2⟩ := tau_facts hτ hτ1
-  fin_cases i <;> fin_cases j <;> simp_all [eq_comm]
-
 theorem eq_diagonal_of_commute {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1)
     {M : Matrix (Fin 3) (Fin 3) K}
     (h : M * diagonal ![τ, τ ^ 2, 1] = diagonal ![τ, τ ^ 2, 1] * M) :
@@ -112,7 +63,7 @@ theorem eq_diagonal_of_commute {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1)
   by_cases hij : i = j
   · subst hij
     simp
-  · rw [entry_eq_zero_of_commute_diagonal h (tau_vec_injective hτ hτ1 hij),
+  · rw [entry_eq_zero_of_commute_diagonal h (dZero_entries_ne hτ hτ1 hij),
       diagonal_apply_ne _ hij]
 
 theorem exists_eq_smul_pow_of_diag {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1) {a b c : K}
@@ -152,7 +103,7 @@ theorem exists_eq_smul_pow_of_diag {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1)
     congr 1
     funext l
     fin_cases l <;> simp [← pow_mul, mul_comm]
-  rcases eq_one_or_eq_tau_or_eq_tau_sq hτ hτ1 hu3 with h | h | h
+  rcases Sec4.cube_root_cases hτ hτ1 hu3 with h | h | h
   · exact ⟨0, by rw [hdiag, hpow 0 (by rw [h, pow_zero])]⟩
   · exact ⟨1, by rw [hdiag, hpow 1 (by rw [h, pow_one])]⟩
   · exact ⟨2, by rw [hdiag, hpow 2 h]⟩
@@ -173,7 +124,7 @@ theorem eq_of_heis {τ ζ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1) (hζ3 : ζ ^
     have h' : X * a = X * b := by rw [mul_comm, h]
     exact mul_left_cancel₀ hX h'
   have h4 : τ ^ 4 = τ := by rw [show (4 : ℕ) = 3 + 1 from rfl, pow_add, hτ, one_mul, pow_one]
-  rcases eq_one_or_eq_tau_or_eq_tau_sq hτ hτ1 hζ3 with hζ' | hζ' | hζ' <;> subst ζ
+  rcases Sec4.cube_root_cases hτ hτ1 hζ3 with hζ' | hζ' | hζ' <;> subst ζ
   · exact absurd rfl hζ1
   ·
     have e00 := e 0 0
@@ -323,13 +274,13 @@ theorem pow_three_eq_one_of_lift (hK : PiField π p f K) (h9 : ¬ 9 ∣ Nat.card
   have := hK.finite
   have hπ : π = false → UnitaryFieldData p f K := fun h => by subst h; exact hK.unitary
   have hs : y ^ 3 ∈ StatedScalars (Fin 3) K := by
-    rw [← KFacts.mk_eq_one_iff_mem_statedScalars', map_pow]
+    rw [← Sec4.mk_eq_one_iff_mem_statedScalars, map_pow]
     exact hy3
   obtain ⟨ε, hε⟩ := hs
   have hdet : (y : Matrix (Fin 3) (Fin 3) K).det = 1 := ((mem_slPi_iff hπ).mp hy).2
   have hε3 : (ε : K) ^ 3 = 1 := by
     have h1 := congrArg (fun z : GL (Fin 3) K => (z : Matrix (Fin 3) (Fin 3) K).det) hε
-    simp only [KFacts.det_scalar_eq, Units.val_pow_eq_pow_val, det_pow, hdet, one_pow] at h1
+    simp only [det_scalar_val, Units.val_pow_eq_pow_val, det_pow, hdet, one_pow] at h1
     exact h1
   by_cases hε1 : (ε : K) = 1
   · have hε1' : ε = 1 := Units.ext hε1
@@ -338,7 +289,7 @@ theorem pow_three_eq_one_of_lift (hK : PiField π p f K) (h9 : ¬ 9 ∣ Nat.card
     have hcube : (y : Matrix (Fin 3) (Fin 3) K) ^ 3 = (ε : K) • 1 := by
       rw [← Units.val_pow_eq_pow_val, ← hε, GeneralLinearGroup.coe_scalar, Matrix.scalar_apply,
         Matrix.smul_one_eq_diagonal]
-    have h := det_eq_of_cube (not_cube_of_not_nine_dvd h9 hε3 hε1) hcube
+    have h := det_eq_of_cube (pow_three_ne h9 hε3 hε1) hcube
     rw [hdet] at h
     exact hε1 h.symm
 
@@ -349,7 +300,7 @@ theorem exists_lift_pow_eq_one (hK : PiField π p f K) {x : ProjGenLinGroup (Fin
   obtain ⟨s₀, hs₀, rfl⟩ := hx
   set m := orderOf (ProjGenLinGroup.mk s₀) with hmdef
   have hsc : s₀ ^ m ∈ StatedScalars (Fin 3) K := by
-    rw [← KFacts.mk_eq_one_iff_mem_statedScalars', map_pow, hmdef, pow_orderOf_eq_one]
+    rw [← Sec4.mk_eq_one_iff_mem_statedScalars, map_pow, hmdef, pow_orderOf_eq_one]
   obtain ⟨ε, hε⟩ := hsc
   have hε3 : ε ^ 3 = 1 :=
     pow_three_eq_one_of_scalar_mem_slPi hπ (hε ▸ Subgroup.pow_mem _ hs₀ m)
@@ -377,7 +328,7 @@ theorem commute_of_mk_commute (hK : PiField π p f K) {s y : GL (Fin 3) K}
   have hlS : l ∈ slPi π 3 (p ^ f) K :=
     mul_mem (mul_mem (mul_mem hs hy) (inv_mem hs)) (inv_mem hy)
   have hlsc : l ∈ StatedScalars (Fin 3) K := by
-    rw [← KFacts.mk_eq_one_iff_mem_statedScalars', hl, map_mul, map_mul, map_mul, map_inv,
+    rw [← Sec4.mk_eq_one_iff_mem_statedScalars, hl, map_mul, map_mul, map_mul, map_inv,
       map_inv, ← hc]
     group
   obtain ⟨ζ, hζ⟩ := hlsc
@@ -466,7 +417,7 @@ theorem eq_one_of_mem_centralizer (hK : PiField π p f K) (hq : ModThree π (p ^
       rw [zero_smul] at hc
       rw [hc, det_zero] at hdet₁
       exact zero_ne_one hdet₁
-    exact KFacts.mk_eq_one_iff_mem_statedScalars'.mpr (mem_statedScalars_of_eq_smul hc hc0)
+    exact Sec4.mk_eq_one_iff_mem_statedScalars.mpr (mem_statedScalars_of_eq_smul hc hc0)
   have hy₁3m : (y₁ : Matrix (Fin 3) (Fin 3) K) ^ 3 = 1 := by
     rw [← Units.val_pow_eq_pow_val, hy₁3, Units.val_one]
   obtain ⟨P, j, hP, hPD⟩ := exists_normal_form_det_one hτ hτ1 h3 hy₁3m hdet₁ hy₁s
@@ -533,7 +484,7 @@ theorem eq_one_of_mem_centralizer (hK : PiField π p f K) (hq : ModThree π (p ^
           (((y₁ ^ i)⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) = 1 := by
         rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
       rw [Units.val_mul, hy₂eq, Matrix.smul_mul, ← Units.val_pow_eq_pow_val, hinv]
-    have hmk := KFacts.mk_eq_one_iff_mem_statedScalars'.mpr hsc
+    have hmk := Sec4.mk_eq_one_iff_mem_statedScalars.mpr hsc
     rw [map_mul, map_inv, mul_inv_eq_one] at hmk
     rw [hmk, map_pow]
     exact Subgroup.pow_mem _ (Subgroup.mem_zpowers _) i
@@ -541,7 +492,7 @@ theorem eq_one_of_mem_centralizer (hK : PiField π p f K) (hq : ModThree π (p ^
   have hwS : w ∈ slPi π 3 (p ^ f) K :=
     mul_mem (mul_mem (mul_mem hy₁S hy₂S) (inv_mem hy₁S)) (inv_mem hy₂S)
   have hwsc : w ∈ StatedScalars (Fin 3) K := by
-    rw [← KFacts.mk_eq_one_iff_mem_statedScalars', hw, map_mul, map_mul, map_mul, map_inv,
+    rw [← Sec4.mk_eq_one_iff_mem_statedScalars, hw, map_mul, map_mul, map_mul, map_inv,
       map_inv, hcomm_bar]
     group
   obtain ⟨ζ, hζ⟩ := hwsc
@@ -596,7 +547,7 @@ theorem eq_one_of_mem_centralizer (hK : PiField π p f K) (hq : ModThree π (p ^
     have hdets : (s : Matrix (Fin 3) (Fin 3) K).det = 1 := ((mem_slPi_iff hπ).mp hsS).2
     rw [hseq, h0, zero_smul, det_zero] at hdets
     exact zero_ne_one hdets
-  exact KFacts.mk_eq_one_iff_mem_statedScalars'.mpr (mem_statedScalars_of_eq_smul hseq hs0)
+  exact Sec4.mk_eq_one_iff_mem_statedScalars.mpr (mem_statedScalars_of_eq_smul hseq hs0)
 
 end Main
 
@@ -629,7 +580,7 @@ theorem not_nine_dvd_card_sub_one {π : Bool} {n : ℕ} {K : Type} [Field K]
 
 theorem kS169HessCent : KS169HessCent := by
   intro X _ _ n hn hiso h9 E hE hE9
-  obtain ⟨π, K, _, hK, hq, ⟨φ⟩⟩ := exists_projImage_model hn hiso
+  obtain ⟨π, K, _, hK, hq, ⟨φ⟩⟩ := L3Proof.exists_model_of_isoLThreePi hn hiso
   have h9K := not_nine_dvd_card_sub_one hK h9
   intro g
   have hg0 : orderOf (g : X) ≠ 0 := (orderOf_pos (g : X)).ne'
@@ -646,7 +597,7 @@ theorem kS169HessCent : KS169HessCent := by
   set E' : Subgroup (ProjGenLinGroup (Fin 3) K) := (E.map φ.toMonoidHom).map S.subtype with hE'
   have hES : E' ≤ S := Subgroup.map_subtype_le _
   have hE'a : CFSG.Assembly.IsElemAbelian 3 E' :=
-    ProofPComm.isElemAbelian_map (ProofPComm.isElemAbelian_map hE _) _
+    Quasithin.Vol2.Ch11.O10.isElemAbelian_map_hom (Quasithin.Vol2.Ch11.O10.isElemAbelian_map_hom hE _) _
   have hE'9 : Nat.card E' = 9 := by
     rw [hE', Subgroup.card_map_of_injective S.subtype_injective,
       Subgroup.card_map_of_injective φ.injective, hE9]

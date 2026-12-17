@@ -24,26 +24,6 @@ private theorem q13d_om_mem_L (h : Q13Om t L S x₁ x₂ lam rho tau om) :
   rw [q13L]
   exact Subgroup.le_normalizer (q13d_om_mem_E0 h)
 
-private theorem q13d_t_conj_om (h : Q13Om t L S x₁ x₂ lam rho tau om) :
-    t * om * t⁻¹ = om * tau := by
-  have hominv : om⁻¹ = om := inv_eq_of_mul_eq_one_right h.om_sq
-  have h1 : om * t * om = t * tau := by
-    have := h.t_om
-    rwa [hominv] at this
-  have h2 : t * om = om * t * tau := by
-    calc t * om = (om * om) * t * om := by rw [h.om_sq, one_mul]
-      _ = om * (om * t * om) := by group
-      _ = om * (t * tau) := by rw [h1]
-      _ = om * t * tau := by group
-  have ht2 : t * t = 1 := q13a_t_mul_self h
-  have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht2
-  rw [htinv]
-  calc t * om * t = (om * t * tau) * t := by rw [h2]
-    _ = om * (t * tau * t) := by group
-    _ = om * ((tau * t) * t) := by rw [(q13a_t_comm h).2.2]
-    _ = om * (tau * (t * t)) := by rw [mul_assoc]
-    _ = om * tau := by rw [ht2, mul_one]
-
 private theorem q13d_t_gam_pow_mem (h : Q13Om t L S x₁ x₂ lam rho tau om) {n : ℕ}
     (hn : n < 4) :
     t * (t * om) ^ n ∈ ({t, t * tau, om, om * tau} : Set G) := by

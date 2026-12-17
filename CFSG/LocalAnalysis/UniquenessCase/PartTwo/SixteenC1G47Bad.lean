@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1Ne47A
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22nA
 import CFSG.Quasithin.Vol2.Ch12Sec2Lem22C
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1ChoiceDefs
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -80,7 +81,7 @@ theorem s16c1_G47_a_data (D : Data G) {V₀ V L : Subgroup G} {hV : IsElemAbelia
   have hV₀T : V₀ ≤ D.T := uc22p22na_le_sylow_of_normal D.sylowM hV₀M hP.le_normalizer₀ hV₀pg
   have hT₀ : D.T ≤ normalizer (V₀ : Set G) := D.sylowM.le.trans hP.le_normalizer₀
   obtain ⟨a, haV₀, ha1, haT⟩ :=
-    CFSG.Quasithin.H13.Lem22.exists_ne_one_mem_centralizer D.sylowM.isPGroup hV₀T hT₀ hne
+    exists_ne_one_mem_centralizer D.sylowM.isPGroup hV₀T hT₀ hne
   have haS : a ∈ centralizer ((D.T ⊓ centralizer ({x.val} : Set G) : Subgroup G) : Set G) :=
     Subgroup.centralizer_le (inf_le_left : D.T ⊓ centralizer ({x.val} : Set G) ≤ D.T) haT
   have haQ : a ∈ pCoreOf 2 (centralizer ({x.val} : Set G)) :=

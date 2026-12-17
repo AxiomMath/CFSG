@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotEndField
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotPlusFourMain
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Divisibility.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -122,7 +126,7 @@ theorem exists_normal_index_two_of_graphField_six {M : Subgroup G} (ρ : M →* 
   obtain ⟨z, hzA, hΦz, hzpow, hz1⟩ := hzA
   have hdpow : d ^ 2 ^ (a - 1) = ι := by
     have h2a : 2 ^ (a - 1) * 2 = 2 ^ a := by rw [← pow_succ]; congr 1; omega
-    refine EPilot.eq_of_sq_eq_one_of_ne_one_of_isCyclic ?_ hι2 ?_ hι1
+    refine eq_of_sq_eq_one_of_isCyclic ?_ hι2 ?_ hι1
     · rw [← pow_mul, h2a, ← hdo, pow_orderOf_eq_one]
     · intro h1
       have := orderOf_le_of_pow_eq_one (by positivity) h1
@@ -133,7 +137,7 @@ theorem exists_normal_index_two_of_graphField_six {M : Subgroup G} (ρ : M →* 
     have hΦo : orderOf (Φ z) ∣ orderOf z := orderOf_map_dvd Φ z
     rw [hΦz, hdo] at hΦo
     exact Nat.dvd_antisymm (orderOf_dvd_of_pow_eq_one hz1) hΦo
-  obtain ⟨x, hxρ, hxo⟩ := LinearPilot.exists_orderOf_eq_of_odd_ker ρ hker hzA hzo
+  obtain ⟨x, hxρ, hxo⟩ := exists_orderOf_eq_of_odd_ker ρ hker hzA hzo
   have hxQ : orderOf (QuotientGroup.mk' H ⟨(x : G), x.2⟩) = 2 ^ a := by
     rw [hordQ, Subtype.coe_eta, hxρ, hΦz, hdo]
   have hxpowM : (x : G) ^ 2 ^ (a - 1) ∈ M := pow_mem x.2 _
@@ -165,7 +169,7 @@ theorem omegaPlusFourEndInput_of_normalForm (hNF : OmegaPlusFourAutNormalFormInp
   intro G _ _ L hset t ht hKt G₀ hLG htN F _ _ _ σ hσ ψ hψ huniq
   have : IsSimpleGroup G := hset.1
   obtain ⟨Φ, Γ, hΦInn, hΦs, hΓ, hform⟩ := hNF F
-  obtain ⟨g, hg, hFc⟩ := F4Pilot.exists_natCard_eq_two_pow_of_charTwo (K := F)
+  obtain ⟨g, hg, hFc⟩ := spFlag_card_eq_two_pow (K := F)
   obtain ⟨σ₀, -, -, hzp, hcard, -⟩ :=
     CFSG.LocalAnalysis.ComponentInitial.finite_field_automorphism_fixed_field_cardinality
       Nat.prime_two hg hFc

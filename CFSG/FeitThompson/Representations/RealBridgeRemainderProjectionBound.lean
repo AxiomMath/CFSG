@@ -5,6 +5,7 @@ public import CFSG.FeitThompson.Representations.UnitInnerProductSignedPair
 import CFSG.FeitThompson.Representations.ArrayProjectionEnergySaturation
 import CFSG.FeitThompson.Representations.DisjointCoherentRowColumnContradiction
 import CFSG.FeitThompson.Representations.VirtualCharacterIntegerCoefficients
+import CFSG.Shared.FeitThompson.Representations.ClassFunctionCauchySchwarzProjection
 
 public section
 
@@ -17,18 +18,14 @@ open scoped ComplexConjugate
 
 variable {α : Type*} [Fintype α]
 
-theorem classFunInner_eq_cfInner (f h : α → ℂ) :
-    CauchySchwarzProjection.classFunInner f h = cfInner f h := by
-  rw [CauchySchwarzProjection.classFunInner_apply, cfInner_def, Nat.card_eq_fintype_card]
-
 theorem sum_norm_sq_cfInner_le_re_of_cfInner_eq_ite {ι : Type*} [Fintype ι] [DecidableEq ι]
     {v : ι → α → ℂ} (hv : ∀ i j, cfInner (v i) (v j) = if i = j then 1 else 0) (f : α → ℂ) :
     ∑ i, ‖cfInner f (v i)‖ ^ 2 ≤ (cfInner f f).re := by
   have hv' : ∀ i j, CauchySchwarzProjection.classFunInner (v i) (v j) = if i = j then 1 else 0 :=
-    fun i j => by rw [classFunInner_eq_cfInner]; exact hv i j
+    fun i j => by rw [CauchySchwarzProjection.classFunInner_eq_cfInner]; exact hv i j
   have h := CauchySchwarzProjection.classFunInner_self_eq_add_of_inner_eq hv' f
-    (fun i => cfInner f (v i)) (fun i => classFunInner_eq_cfInner _ _)
-  rw [classFunInner_eq_cfInner] at h
+    (fun i => cfInner f (v i)) (fun i => CauchySchwarzProjection.classFunInner_eq_cfInner _ _)
+  rw [CauchySchwarzProjection.classFunInner_eq_cfInner] at h
   have hnn := CauchySchwarzProjection.classFunInner_self_re_nonneg
     (f - ∑ i, cfInner f (v i) • v i)
   have hre := congrArg Complex.re h
@@ -39,11 +36,6 @@ theorem sum_norm_sq_cfInner_le_re_of_cfInner_eq_ite {ι : Type*} [Fintype ι] [D
     exact Finset.sum_congr rfl fun i _ => by rw [Complex.mul_conj']; norm_cast
   rw [hcast] at hre
   linarith
-
-theorem sum_norm_sq_cfInner_le_re {ι : Type*} [Fintype ι] [DecidableEq ι] {v : ι → α → ℂ}
-    (hv : IsOrthonormalFamily v) (f : α → ℂ) :
-    ∑ i, ‖cfInner f (v i)‖ ^ 2 ≤ (cfInner f f).re :=
-  sum_norm_sq_cfInner_le_re_of_cfInner_eq_ite hv.cfInner_eq_ite f
 
 theorem cfInner_conj_right_of_real {f h : α → ℂ} (hf : ∀ x, conj (f x) = f x) :
     cfInner f (fun x => conj (h x)) = conj (cfInner f h) := by

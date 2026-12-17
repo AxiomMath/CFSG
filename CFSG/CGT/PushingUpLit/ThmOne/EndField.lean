@@ -31,7 +31,7 @@ theorem exists_tildeU_action {X : Subgroup G} (hX : IsShortGroup ↥X) :
   classical
   let _ : CommGroup ↥(blockU X) :=
     { (inferInstance : Group ↥(blockU X)) with
-      mul_comm := fun u v => Subtype.ext (blockU_mul_comm hX u.2 v.2) }
+      mul_comm := fun u v => Subtype.ext (blockU_commute hX u.2 v.2) }
   have hNU : Subgroup.normalizer (X : Set G) ≤ Subgroup.normalizer (blockU X : Set G) :=
     fun g hg => Subgroup.mem_normalizer_iff.mpr fun u => ⟨fun hu => conj_mem_blockU hg hu,
       fun hu => by simpa [mul_assoc] using conj_mem_blockU (inv_mem hg) hu⟩
@@ -167,7 +167,7 @@ theorem commutator_eq_one_of_commutator_mem_blockZ {X : Subgroup G} (hX : IsShor
     g ∈ Subgroup.centralizer (blockU X : Set G) := by
   have key2 : ∀ a ∈ blockU X, ∀ b ∈ blockU X, ⁅g, a * b⁆ = ⁅g, a⁆ * ⁅g, b⁆ := by
     intro a ha b hb
-    have hab : a * ⁅g, b⁆ = ⁅g, b⁆ * a := blockU_mul_comm hX ha (htriv b hb).1
+    have hab : a * ⁅g, b⁆ = ⁅g, b⁆ * a := blockU_commute hX ha (htriv b hb).1
     calc ⁅g, a * b⁆ = ⁅g, a⁆ * (a * ⁅g, b⁆ * a⁻¹) := by
           simp only [commutatorElement_def]; group
       _ = ⁅g, a⁆ * ⁅g, b⁆ := by rw [hab, mul_inv_cancel_right]

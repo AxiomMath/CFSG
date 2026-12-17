@@ -5,6 +5,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection12.lemma_12_1_a
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.GroupAction.Defs
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Wielandt.MatrixTrace
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 namespace CFSG
 end CFSG
@@ -451,12 +452,6 @@ public theorem fixedPointSubgroup_bot_subgroup_eq_top
     rw [ha]
     simp [MulAction.compHom_smul_def]
 
-public theorem natCard_conjBy_eq {A : Type u} [Group A] (R : Subgroup A) (a : A) :
-    Nat.card (R.conjBy a) = Nat.card R := by
-  simpa [Subgroup.conjBy] using
-    (Subgroup.card_map_of_injective
-      (K := R) (f := (MulAut.conj a).toMonoidHom) (MulAut.conj a).injective)
-
 /-- The Frobenius product relation implies the usual cardinality identity when
 the kernel has trivial fixed points. The source-specific Wielandt theorem only
 has to supply the product relation. -/
@@ -516,7 +511,7 @@ public theorem fixedPointSubgroup_card_identity_kernel_fixed_bot_of_frobenius_of
   have hprod' : Nat.card M ^ Nat.card K = ∏ _k : K, c R ^ Nat.card R := by
     simpa [Fintype.prod_sum_type, Fin.prod_univ_three,
       frobeniusProductSubgroup, frobeniusProductLeftCoeff, frobeniusProductRightCoeff,
-      hTopC, hBotC, hKC, hConjC, natCard_conjBy_eq] using hprod_c
+      hTopC, hBotC, hKC, hConjC, section10_conjBy_card] using hprod_c
   have hprod'' : Nat.card M ^ Nat.card K = (c R ^ Nat.card R) ^ Nat.card K := by
     simpa using hprod'
   exact pow_left_injective Nat.card_pos.ne' hprod''
@@ -607,8 +602,8 @@ public theorem section12ComplementIn_nat_card_eq_mul
     exact isComplement'_of_disjoint_sup_eq_top_of_normal
       (U.subgroupOf UE) (E.subgroupOf UE) hdisjSub hsupTop
   have hmul := hcompSub.card_mul_card
-  simpa [natCard_subgroupOf_eq U UE hcomp.1,
-    natCard_subgroupOf_eq E UE hcomp.2.1] using hmul.symm
+  simpa [rankThree_card_subgroupOf_eq U UE hcomp.1,
+    rankThree_card_subgroupOf_eq E UE hcomp.2.1] using hmul.symm
 
 /-- Replacing the complement by a conjugate under the kernel keeps the same
 Frobenius overgroup. -/
@@ -979,7 +974,7 @@ public theorem fixedPointSubgroup_card_eq_mul_quotient_action
   have hcopTop : Nat.Coprime (Nat.card (⊤ : Subgroup A)) (Nat.card M) := by
     simpa using hcopA
   have hfactor :=
-    fixedPointSubgroup_card_eq_mul_quotient_of_solvable_coprime
+    theorem_3_10_fixedPointSubgroup_card_factor
       (G := A) (M := M) (R := (⊤ : Subgroup A)) (N := N)
       hNinv hsolvM hcopTop
   simpa [fixedPointSubgroup_top_subgroup_eq] using hfactor
@@ -1363,7 +1358,7 @@ public theorem fixedPointSubgroup_product_card_eq_of_coeff_sum_eq_of_minimal_inv
           simpa using natCard_lt_of_subgroup_lt hN_lt_top
         simpa [hcard] using hlt
       have hQlt : Nat.card (M ⧸ N) < k := by
-        have hlt := natCard_quotient_lt_natCard_of_ne_bot N hNne_bot
+        have hlt := normal_quotient_card_strict N hNne_bot
         simpa [hcard] using hlt
       have hsolvN : Group.IsSolvable N := by
         let : Group.IsSolvable M := hsolvM
@@ -1917,7 +1912,7 @@ public theorem fixedSubspace_finrank_identity_kernel_fixed_top
           (A := ↥(E.conjBy (u : G))) (B := ↥UE) (M := M) (p := p) hcard)
     have hEcard : ∀ u : U, Nat.card (E.conjBy (u : G)) = Nat.card E := by
       intro u
-      exact natCard_conjBy_eq E (u : G)
+      exact section10_conjBy_card E (u : G)
     have hUEcard : Nat.card UE = Nat.card U * Nat.card E :=
       section12ComplementIn_nat_card_eq_mul UE U E hcomp hfrob
     have hsum :
@@ -2042,7 +2037,7 @@ public theorem fixedSubspace_finrank_identity_kernel_fixed_bot_reduced_of_comple
         hcard)
   have hEcard : ∀ u : U, Nat.card (E.conjBy (u : G)) = Nat.card E := by
     intro u
-    exact natCard_conjBy_eq E (u : G)
+    exact section10_conjBy_card E (u : G)
   have hsum :
       (∑ u : U, rE u * Nat.card (E.conjBy (u : G))) =
         Nat.card U * (rE0 * Nat.card E) := by
@@ -2587,7 +2582,7 @@ public theorem fixedPointSubgroup_product_identity_action_of_chiefFactor
           simpa using natCard_lt_of_subgroup_lt hN_lt_top
         simpa [hn] using hlt
       have hQlt : Nat.card (M' ⧸ N) < n := by
-        have hlt := natCard_quotient_lt_natCard_of_ne_bot N hNne_bot
+        have hlt := normal_quotient_card_strict N hNne_bot
         simpa [hn] using hlt
       have hsolvN : Group.IsSolvable N := by
         let : Group.IsSolvable M' := hsolvM'

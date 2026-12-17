@@ -2,6 +2,8 @@ module
 
 public import Certificates.Kernel.Sporadic.RelSeg
 public import CFSG.Sporadic.Bridge.Common
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -26,72 +28,6 @@ structure LayoutSound (Q : Nat → Prop) (Mt : Nat → Matrix (Fin d) (Fin d) K)
     (RB : Nat → Nat) (s : Nat) : Prop :=
   ∀ r, 0 < r → r < s → Q (RB r) ∧ Mt (RB r) ∈ Submonoid.closure (rootSetG Mt Lg RB)
 
-theorem strictN_eqG (y : Nat) (k : Nat → Nat) : CFSG.KC.Loop.strictN y k = k y := by
-  cases y <;> rfl
-
-theorem brec_presG {Q : Nat → Prop} {x y : Nat} (c : Bool) (hx : Q x) (hy : Q y) :
-    Q (Bool.rec (motive := fun _ => Nat) x y c) := by
-  cases c
-  · exact hx
-  · exact hy
-
-theorem nrec_presG {Q : Nat → Prop} {x : Nat} {s : Nat → Nat → Nat} (hx : Q x)
-    (hs : ∀ i a, Q a → Q (s i a)) : ∀ m, Q (Nat.rec (motive := fun _ => Nat) x s m)
-  | 0 => hx
-  | m + 1 => hs m _ (nrec_presG hx hs m)
-
-theorem powR_presG {Q : Nat → Prop} {mul : Nat → Nat → Nat} {ONE M : Nat} (e : Nat)
-    (hmul : ∀ A B, Q A → Q B → Q (mul A B)) (hone : Q ONE) (hM : Q M) :
-    Q (powR mul ONE M e) := by
-  unfold powR
-  generalize (nat_lit 16) = m
-  apply nrec_presG hone
-  intro i a ha
-  rw [strictN_eqG]
-  have hsq := brec_presG (Q := Q) (Nat.beq a ONE) (hmul a a ha ha) ha
-  exact brec_presG _ hsq (brec_presG _ (hmul _ _ hsq hM) hM)
-
-theorem inv_mem_of_finiteG {M : Type*} [Monoid M] [Finite M] {C : Submonoid M} {x y : M}
-    (hx : x ∈ C) (hxy : x * y = 1) (hyx : y * x = 1) : y ∈ C := by
-  let u : Mˣ := ⟨x, y, hxy, hyx⟩
-  have : Finite Mˣ := Finite.of_injective (fun v : Mˣ => (v : M)) Units.val_injective
-  have hpos := (isOfFinOrder_of_finite u).orderOf_pos
-  have e : u⁻¹ = u ^ (orderOf u - 1) := by
-    calc u⁻¹ = u⁻¹ * u ^ orderOf u := by rw [pow_orderOf_eq_one, mul_one]
-      _ = u⁻¹ * (u * u ^ (orderOf u - 1)) := by rw [← pow_succ', Nat.sub_add_cancel hpos]
-      _ = u ^ (orderOf u - 1) := by rw [← mul_assoc, inv_mul_cancel, one_mul]
-  have hy : y = ((u ^ (orderOf u - 1) : Mˣ) : M) := by rw [← e]; rfl
-  rw [hy, Units.val_pow_eq_pow_val]
-  exact pow_mem hx _
-
-theorem rec_andG {f : Nat → Bool} : ∀ m,
-    Nat.rec (motive := fun _ => Bool) true (fun g ih => andB ih (f g)) m = true →
-      ∀ g < m, f g = true
-  | 0, _, g, hg => absurd hg (Nat.not_lt_zero g)
-  | m + 1, h, g, hg => by
-    have h' : andB (Nat.rec (motive := fun _ => Bool) true (fun g ih => andB ih (f g)) m)
-        (f m) = true := h
-    obtain ⟨h1, h2⟩ := (andB_iff _ _).1 h'
-    rcases Nat.lt_succ_iff_lt_or_eq.1 hg with hg | rfl
-    · exact rec_andG m h1 g hg
-    · exact h2
-
-theorem lenL_eqG {α : Type} : ∀ l : List α, lenL l = l.length
-  | [] => rfl
-  | _ :: l => by
-    change Nat.succ (lenL l) = _
-    rw [lenL_eqG l]
-    rfl
-
-theorem nthRel_eqG : ∀ (l : List (List (Nat × Bool))) (k : Nat) (hk : k < l.length),
-    nthRel l k = l[k]
-  | [], k, hk => absurd hk (by simp)
-  | _ :: _, 0, _ => rfl
-  | _ :: l, k + 1, hk => by
-    change nthRel l k = _
-    rw [nthRel_eqG l k (by simp at hk; omega)]
-    rfl
-
 @[expose] noncomputable def chunkRunG (RB : Nat → Nat) (mul : Nat → Nat → Nat) (vld : Nat → Bool)
     (ONE : Nat) : Nat → Nat → Nat → Nat :=
   Nat.rec (motive := fun _ => Nat → Nat → Nat) (fun _ S => S)
@@ -112,7 +48,7 @@ theorem runSlp_consG (RB : Nat → Nat) (mul : Nat → Nat → Nat) (vld : Nat �
     runSlp RB mul vld ONE (C :: Cs) s =
       runSlp RB mul vld ONE Cs (chunkRunG RB mul vld ONE (Nat.land C (nat_lit 255))
         (Nat.shiftRight C (nat_lit 8)) s) :=
-  strictN_eqG _ _
+  CFSG.KS.Ord.strictN_eqO _ _
 
 variable {Q : Nat → Prop} {Mt : Nat → Matrix (Fin d) (Fin d) K} {mul : Nat → Nat → Nat}
   {vld : Nat → Bool} {ONE : Nat}
@@ -147,28 +83,28 @@ theorem slpSeg_soundG [Finite K] {Lg S0 S1 : Nat} {RB : Nat → Nat} {Cs : List 
           · intro h
             exact absurd h Bool.false_ne_true
           · intro h
-            obtain ⟨ha, h⟩ := (andB_iff _ _).1 h
-            obtain ⟨hv, h⟩ := (andB_iff _ _).1 h
-            obtain ⟨ha0, has⟩ := (andB_iff _ _).1 ha
+            obtain ⟨ha, h⟩ := (CFSG.KC.SlpM.andB_iff _ _).1 h
+            obtain ⟨hv, h⟩ := (CFSG.KC.SlpM.andB_iff _ _).1 h
+            obtain ⟨ha0, has⟩ := (CFSG.KC.SlpM.andB_iff _ _).1 ha
             have hPa := hP a (Nat.blt_eq.mp ha0) s hs' (Nat.blt_eq.mp has)
             have hq := hs.vld_q _ hv
             have hm := (hs.mul_sound _ _ hPa.1 hq).2
             rw [Nat.eq_of_beq_eq_true h, hs.one_mt] at hm
             have hxy : Mt (RB a) * Mt (RB s) = 1 := hm.symm
-            exact ⟨hq, inv_mem_of_finiteG hPa.2 hxy (mul_eq_one_comm.1 hxy)⟩
+            exact ⟨hq, CFSG.inv_mem_of_finiteG hPa.2 hxy (mul_eq_one_comm.1 hxy)⟩
         · intro h
-          obtain ⟨ha, h⟩ := (andB_iff _ _).1 h
-          obtain ⟨-, h⟩ := (andB_iff _ _).1 h
-          obtain ⟨ha0, has⟩ := (andB_iff _ _).1 ha
+          obtain ⟨ha, h⟩ := (CFSG.KC.SlpM.andB_iff _ _).1 h
+          obtain ⟨-, h⟩ := (CFSG.KC.SlpM.andB_iff _ _).1 h
+          obtain ⟨ha0, has⟩ := (CFSG.KC.SlpM.andB_iff _ _).1 ha
           have hPa := hP a (Nat.blt_eq.mp ha0) s hs' (Nat.blt_eq.mp has)
-          have hp := powR_presG (Q := P) e hmulP ⟨hs.one_q, by rw [hs.one_mt]; exact C.one_mem⟩ hPa
+          have hp := KernelVec.powR_pres (Q := P) e hmulP ⟨hs.one_q, by rw [hs.one_mt]; exact C.one_mem⟩ hPa
           rw [← Nat.eq_of_beq_eq_true h] at hp
           exact hp
       · intro h
-        obtain ⟨ha, h⟩ := (andB_iff _ _).1 h
-        obtain ⟨hb, h⟩ := (andB_iff _ _).1 h
-        obtain ⟨ha0, has⟩ := (andB_iff _ _).1 ha
-        obtain ⟨hb0, hbs⟩ := (andB_iff _ _).1 hb
+        obtain ⟨ha, h⟩ := (CFSG.KC.SlpM.andB_iff _ _).1 h
+        obtain ⟨hb, h⟩ := (CFSG.KC.SlpM.andB_iff _ _).1 h
+        obtain ⟨ha0, has⟩ := (CFSG.KC.SlpM.andB_iff _ _).1 ha
+        obtain ⟨hb0, hbs⟩ := (CFSG.KC.SlpM.andB_iff _ _).1 hb
         have hPa := hP a (Nat.blt_eq.mp ha0) s hs' (Nat.blt_eq.mp has)
         have hPb := hP b (Nat.blt_eq.mp hb0) s hs' (Nat.blt_eq.mp hbs)
         have hp := hmulP _ _ hPa hPb
@@ -186,12 +122,12 @@ theorem slpSeg_soundG [Finite K] {Lg S0 S1 : Nat} {RB : Nat → Nat} {Cs : List 
     | zero => intro J s hs'; exact hs'
     | succ m ih =>
       intro J s hs'
-      rw [chunkRunG_succ, strictN_eqG]
+      rw [chunkRunG_succ, CFSG.KS.Ord.strictN_eqO]
       refine ih (Nat.shiftRight J (nat_lit 50)) _ ?_
       cases hb : andB (Nat.blt (nat_lit 0) s)
           (insOK RB mul vld ONE s (bitsN J (nat_lit 0) (nat_lit 50)))
       · exact hzero
-      · obtain ⟨h1, h2⟩ := (andB_iff _ _).1 hb
+      · obtain ⟨h1, h2⟩ := (CFSG.KC.SlpM.andB_iff _ _).1 hb
         exact hins s _ hs' (Nat.blt_eq.mp h1) h2
   have hrun : ∀ (Cs : List Nat) s, RegsInG Q Mt Lg RB s →
       RegsInG Q Mt Lg RB (runSlp RB mul vld ONE Cs s) := by
@@ -209,7 +145,7 @@ theorem regsIn_rootsG {Lg : Nat} {RB : Nat → Nat} (hs : LayoutSound Q Mt mul v
     (hroot : rootsOK RB vld 1 (Lg + 1) = true) : RegsInG Q Mt Lg RB (Lg + 1) := by
   intro r hr0 hr
   refine ⟨?_, Submonoid.subset_closure ⟨r, hr0, by omega, rfl⟩⟩
-  have h := rec_andG (f := fun i => Bool.rec (motive := fun _ => Bool) true (vld (RB i))
+  have h := CFSG.KS.Ord.rec_and (f := fun i => Bool.rec (motive := fun _ => Bool) true (vld (RB i))
     (Nat.ble 1 i)) (Lg + 1) hroot r hr
   have hb1 : Nat.ble 1 r = true := Nat.ble_eq.mpr hr0
   rw [hb1] at h
@@ -220,10 +156,10 @@ theorem letM_q {Lg : Nat} {RB : Nat → Nat} (hs : LayoutSound Q Mt mul vld ONE)
     {x : Nat × Bool} (hx : x.1 < Lg) : Q (letM RB Lg x) := by
   obtain ⟨g, s⟩ := x
   cases s
-  · have h := rec_andG (f := fun g => andB (vld (RB (Nat.add (Nat.succ Lg) g)))
+  · have h := CFSG.KS.Ord.rec_and (f := fun g => andB (vld (RB (Nat.add (Nat.succ Lg) g)))
       (Nat.beq (mul (RB (Nat.succ g)) (RB (Nat.add (Nat.succ Lg) g))) ONE)) Lg hinv g hx
-    exact hs.vld_q _ ((andB_iff _ _).1 h).1
-  · have h := rec_andG (f := fun i => Bool.rec (motive := fun _ => Bool) true
+    exact hs.vld_q _ ((CFSG.KC.SlpM.andB_iff _ _).1 h).1
+  · have h := CFSG.KS.Ord.rec_and (f := fun i => Bool.rec (motive := fun _ => Bool) true
       (vld (RB i)) (Nat.ble 1 i)) (Lg + 1) hroot (g + 1) (by simp at hx; omega)
     have hb1 : Nat.ble 1 (g + 1) = true := Nat.ble_eq.mpr (by omega)
     rw [hb1] at h
@@ -233,9 +169,9 @@ theorem pair_of_invsG {Lg : Nat} {RB : Nat → Nat} (hs : LayoutSound Q Mt mul v
     (hroot : rootsOK RB vld 1 (Lg + 1) = true) (hinv : invsOK RB mul vld Lg ONE = true) :
     ∀ g < Lg, Mt (RB (g + 1)) * Mt (RB (Lg + 1 + g)) = 1 := by
   intro g hg
-  have h := rec_andG (f := fun g => andB (vld (RB (Nat.add (Nat.succ Lg) g)))
+  have h := CFSG.KS.Ord.rec_and (f := fun g => andB (vld (RB (Nat.add (Nat.succ Lg) g)))
     (Nat.beq (mul (RB (Nat.succ g)) (RB (Nat.add (Nat.succ Lg) g))) ONE)) Lg hinv g hg
-  obtain ⟨h1, h2⟩ := (andB_iff _ _).1 h
+  obtain ⟨h1, h2⟩ := (CFSG.KC.SlpM.andB_iff _ _).1 h
   have hr : Q (RB (g + 1)) := letM_q hs hroot hinv (x := (g, true)) hg
   have h1' : vld (RB (Lg + 1 + g)) = true := h1
   have h2' : mul (RB (g + 1)) (RB (Lg + 1 + g)) = ONE := Nat.eq_of_beq_eq_true h2
@@ -257,13 +193,6 @@ theorem segG_join {Lg : Nat} {RB : Nat → Nat} {rels : List (List (Nat × Bool)
   refine ⟨hc3, ?_⟩
   rw [e3, e2, mul_assoc, ← List.prod_append, ← List.map_append, sel_append h1.1 h2.1]
 
-theorem nthRel_memG : ∀ (l : List (List (Nat × Bool))) (k : Nat), k < lenL l → nthRel l k ∈ l
-  | [], _, hk => absurd hk (Nat.not_lt_zero _)
-  | _ :: _, 0, _ => List.mem_cons_self
-  | _ :: l, k + 1, hk => by
-    change nthRel l k ∈ _
-    exact List.mem_cons_of_mem _ (nthRel_memG l k (Nat.lt_of_succ_lt_succ hk))
-
 theorem segG_of_check {Lg r lo hi Sin Sout : Nat} {RB : Nat → Nat}
     {rels : List (List (Nat × Bool))} (hs : LayoutSound Q Mt mul vld ONE)
     (hroot : rootsOK RB vld 1 (Lg + 1) = true) (hinv : invsOK RB mul vld Lg ONE = true)
@@ -272,11 +201,11 @@ theorem segG_of_check {Lg r lo hi Sin Sout : Nat} {RB : Nat → Nat}
     SegG Q Mt Lg RB rels r lo hi Sin Sout := by
   have h' : andB (Nat.blt r (lenL rels)) (andB (Nat.blt lo hi) (andB (Nat.ble hi (lenL (nthRel rels r)))
       (Nat.beq (segProd RB mul ONE Lg lo hi (nthRel rels r) 0 Sin) Sout))) = true := h
-  obtain ⟨hr, h'⟩ := (andB_iff _ _).1 h'
-  obtain ⟨hlh, h'⟩ := (andB_iff _ _).1 h'
-  obtain ⟨-, h'⟩ := (andB_iff _ _).1 h'
+  obtain ⟨hr, h'⟩ := (CFSG.KC.SlpM.andB_iff _ _).1 h'
+  obtain ⟨hlh, h'⟩ := (CFSG.KC.SlpM.andB_iff _ _).1 h'
+  obtain ⟨-, h'⟩ := (CFSG.KC.SlpM.andB_iff _ _).1 h'
   have hseg := Nat.eq_of_beq_eq_true h'
-  have hmem := nthRel_memG rels r (Nat.blt_eq.mp hr)
+  have hmem := CFSG.KS.RelSeg.nthRel_mem rels r (Nat.blt_eq.mp hr)
   have hbd := relsBounded_spec hb _ hmem
   refine ⟨Nat.le_of_lt (Nat.blt_eq.mp hlh), fun hS => ?_⟩
   have hsg := segProd_sel (P := Q) (M := Mt) (lo := lo) (hi := hi) hs.mul_sound hs.one_mt
@@ -296,28 +225,11 @@ theorem rel_of_segG {Lg r : Nat} {RB : Nat → Nat} {rels : List (List (Nat × B
     (h : SegG Q Mt Lg RB rels r 0 (lenL (nthRel rels r)) ONE ONE) :
     ((nthRel rels r).map fun x => Mt (letM RB Lg x)).prod = 1 := by
   obtain ⟨-, e⟩ := h.2 hs.one_q
-  rw [hs.one_mt, one_mul, sel_all 0 _ (Nat.le_refl 0) (by rw [lenL_eqG]; omega)] at e
+  rw [hs.one_mt, one_mul, sel_all 0 _ (Nat.le_refl 0) (by rw [CFSG.KS.RelSeg.lenL_eq']; omega)] at e
   exact e.symm
 
 @[expose] noncomputable def flipG (x : Nat × Bool) : Nat × Bool :=
   Prod.rec (motive := fun _ => Nat × Bool) (fun g s => (g, notB s)) x
-
-theorem letEq_specG : ∀ x y : Nat × Bool, letEq x y = true → x = y
-  | (g, s), (h, t), hxy => by
-    have h' : andB (Nat.beq g h) (Bool.rec (motive := fun _ => Bool) (notB t) t s) = true := hxy
-    obtain ⟨e1, e2⟩ := (andB_iff _ _).1 h'
-    have e := Nat.eq_of_beq_eq_true e1
-    subst e
-    cases s <;> cases t <;> first | rfl | exact absurd e2 (by decide)
-
-theorem wordEq_specG : ∀ u v : List (Nat × Bool), wordEq u v = true → u = v
-  | [], [], _ => rfl
-  | [], _ :: _, h => absurd (h : false = true) Bool.false_ne_true
-  | _ :: _, [], h => absurd (h : false = true) Bool.false_ne_true
-  | x :: xs, y :: ys, h => by
-    have h' : andB (letEq x y) (wordEq xs ys) = true := h
-    obtain ⟨h1, h2⟩ := (andB_iff _ _).1 h'
-    rw [letEq_specG x y h1, wordEq_specG xs ys h2]
 
 theorem invWord_eqG : ∀ u acc : List (Nat × Bool),
     invWord u acc = (u.map flipG).reverse ++ acc
@@ -353,7 +265,7 @@ theorem rels_of_checksG {Lg : Nat} {RB : Nat → Nat} {rels : List (List (Nat ×
     cases s
     · exact hpair g hg
     · exact mul_eq_one_comm.1 (hpair g hg)
-  have hlen : lenRels rels = rels.length := lenL_eqG rels
+  have hlen : lenRels rels = rels.length := CFSG.KS.RelSeg.lenL_eq' rels
   have hrel : ∀ r, r < rels.length →
       ((nthRel rels r).map fun x => Mt (letM RB Lg x)).prod = 1 := by
     intro r
@@ -365,11 +277,11 @@ theorem rels_of_checksG {Lg : Nat} {RB : Nat → Nat} {rels : List (List (Nat ×
       · have h' : andB (Nat.blt s r) (andB (Nat.blt r (lenL rels))
             (orB (wordEq (nthRel rels r) (nthRel rels s))
               (wordEq (nthRel rels r) (invWord (nthRel rels s) [])))) = true := h
-        obtain ⟨-, h'⟩ := (andB_iff _ _).1 h'
-        obtain ⟨-, h'⟩ := (andB_iff _ _).1 h'
+        obtain ⟨-, h'⟩ := (CFSG.KC.SlpM.andB_iff _ _).1 h'
+        obtain ⟨-, h'⟩ := (CFSG.KC.SlpM.andB_iff _ _).1 h'
         have hsl : s < rels.length := by omega
         have hsmem : nthRel rels s ∈ rels := by
-          rw [nthRel_eqG rels s hsl]
+          rw [CFSG.KS.Ord.nthRel_eq rels s hsl]
           exact List.getElem_mem hsl
         have hor : wordEq (nthRel rels r) (nthRel rels s) = true ∨
             wordEq (nthRel rels r) (invWord (nthRel rels s) []) = true := by
@@ -378,16 +290,16 @@ theorem rels_of_checksG {Lg : Nat} {RB : Nat → Nat} {rels : List (List (Nat ×
           · exact Or.inr
           · exact fun _ => Or.inl rfl
         rcases hor with h'' | h''
-        · rw [wordEq_specG _ _ h'']
+        · rw [CFSG.KS.Ord.wordEq_spec _ _ h'']
           exact ih s hs' hsl
-        · rw [wordEq_specG _ _ h'', invWord_eqG, List.append_nil]
+        · rw [CFSG.KS.Ord.wordEq_spec _ _ h'', invWord_eqG, List.append_nil]
           have hp := prod_invG (f := fun x => Mt (letM RB Lg x)) (nthRel rels s)
             (fun x hx => hflip x (hbd _ hsmem x hx))
           rw [ih s hs' hsl, mul_one] at hp
           exact hp
   intro v hv
   obtain ⟨r, hr', rfl⟩ := List.getElem_of_mem hv
-  rw [← nthRel_eqG rels r hr']
+  rw [← CFSG.KS.Ord.nthRel_eq rels r hr']
   exact hrel r hr'
 
 theorem le_range_of_homG (P : TauCeti.GroupPresentation) {Lg Sfin hA hB : Nat} {RB : Nat → Nat}

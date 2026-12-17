@@ -22,13 +22,10 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.B1Basic
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -37,10 +34,13 @@ public import CFSG.Quasithin.Background.E1Twelve
 public import CFSG.Quasithin.Background.HFF
 public import CFSG.Quasithin.Background.HSL3Inner
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import Certificates.Certificate43
+public import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import Certificates.Kernel.LocalQT.Base.C4075
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 
@@ -136,7 +136,7 @@ theorem m12_sGens :
     rw [m12_ta, m12_tb]
     exact m12_cert
   have := sGens_of_baseCertS (n := 12) (List.range 12) (fun b hb => List.mem_range.mp hb)
-    base_of_faithful m12a m12b m12Prog m12_valid m12Qp 153 204 208 206 210 m12Enum.1
+    base_of_faithful m12a m12b m12Prog KD.LQT.C4075.v12 m12Qp 153 204 208 206 210 m12Enum.1
     m12Enum.2.1 m12Enum.2.2 6 hc
   refine ⟨?_, this.2⟩
   rw [m12Sg, this.1, m12_ta, m12_tb]
@@ -196,7 +196,7 @@ theorem m22_sGens :
     rw [m22_ta, m22_tb]
     exact m22_cert
   have := sGens_of_baseCertS (n := 22) (List.range 22) (fun b hb => List.mem_range.mp hb)
-    base_of_faithful m22a m22b m22Prog m22_valid m22Qp 163 205 209 207 211 m22Enum.1
+    base_of_faithful m22a m22b m22Prog KD.LQT.C4075.v22 m22Qp 163 205 209 207 211 m22Enum.1
     m22Enum.2.1 m22Enum.2.2 7 hc
   refine ⟨?_, this.2⟩
   rw [m22Sg, this.1, m22_ta, m22_tb]
@@ -256,7 +256,7 @@ theorem m23_sGens :
     rw [m23_ta, m23_tb]
     exact m23_cert
   have := sGens_of_baseCertS (n := 23) (List.range 23) (fun b hb => List.mem_range.mp hb)
-    base_of_faithful m23GenA m23GenB m23Prog m23_valid m23Qp 159 199 203 201 205 m23Enum.1
+    base_of_faithful m23GenA m23GenB m23Prog KD.LQT.C4075.v23 m23Qp 159 199 203 201 205 m23Enum.1
     m23Enum.2.1 m23Enum.2.2 7 hc
   refine ⟨?_, this.2⟩
   rw [m23Sg, this.1, m23_ta, m23_tb]
@@ -265,7 +265,7 @@ theorem m23_sGens :
 @[expose] noncomputable def m23Ctx :
     LatCtx ↥CFSG.Blueprint.NativeSporadic.M23 23 (List ℕ) :=
   LatFactsK.ctx codeSetLab_lawful m23_delta_valid m23_ta m23_tb
-    (CFSG.Sporadic.Mathieu.closure_pair_eq_top m23_eq_closure _ _) m23_sGens.1 m23_sGens.2 79695
+    (closure_pair_top m23_eq_closure _ _) m23_sGens.1 m23_sGens.2 79695
     (by rw [m23_card]; norm_num) Certificates.certificate7118.choose_spec.1
 
 theorem m23_lat_cert :

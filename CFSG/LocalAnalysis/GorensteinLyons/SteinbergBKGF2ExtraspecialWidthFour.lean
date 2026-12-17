@@ -140,7 +140,7 @@ theorem two_subgroups_generated_of_sylow_le {G : Type*} [Group G] [Finite G] {S 
 
 end SteinbergBK
 
-open SteinbergBK
+open CFSG.LocalAnalysis.GorensteinLyons.SteinbergBK
 
 theorem gf2_extraspecial_width_at_least_four_at_rank_four
     {G : Type*} [Group G] [Finite G]
@@ -163,7 +163,7 @@ theorem gf2_extraspecial_width_at_least_four_at_rank_four
       rw [hQ]
       exact (CFSG.pCore 2 M).equivMapOfInjective M.subtype M.subtype_injective
     have hQ₀e : IsExtraspecialPGroup 2 (CFSG.pCore 2 M) :=
-      isExtraspecialPGroup_congr_mulEquiv eQ.symm hQe
+      RankThree.PartOne.FixedRank36.isExtraspecialPGroup_of_equiv eQ.symm hQe
     have hQ₀card : Nat.card (CFSG.pCore 2 M) = 128 :=
       (Nat.card_congr eQ.toEquiv).trans (hQcard.trans (by norm_num))
     obtain ⟨⟨z, -, -, -, -, -, -, hSyl⟩, -⟩ :=

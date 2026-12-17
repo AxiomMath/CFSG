@@ -5,6 +5,7 @@ public import CFSG.Sporadic.Co2Schreier.ChainsBase
 public import CFSG.Certificates.SubgroupEnumeration
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ChiefFactors.Core
 public import CFSG.Sporadic.Co2Schreier.CoreCheckInputs
+import CFSG.Mathlib.Data.List.Basic
 
 public noncomputable section
 
@@ -33,11 +34,6 @@ theorem enumFacts_of {gens : Array (Array ℕ)} {m : ℕ} {E : LeftEnum} (hm : 0
   rcases h4 k hk with h | h
   · exact absurd h hk0
   · exact ⟨h.1.1, h.1.2, h.2⟩
-
-theorem getD_mem {α : Type*} {l : List α} {d : α} {h : ℕ} (hh : h < l.length) :
-    l.getD h d ∈ l := by
-  rw [List.getD_eq_getElem _ _ hh]
-  exact List.getElem_mem hh
 
 @[expose] def eltE (E : LeftEnum) (k : ℕ) : Equiv.Perm (Fin 2300) := permOfArr 2300 E.elems[k]!
 
@@ -69,7 +65,7 @@ theorem EnumFacts.elt_mem {k : ℕ} (hk : k < m) : eltE E k ∈ Subgroup.closure
     · obtain ⟨hp, hl, -⟩ := hF.par k hk hk0
       rw [hF.elt_mul hgs hk hk0]
       refine Subgroup.mul_mem _ (Subgroup.subset_closure ?_) (ih _ hp (by omega))
-      exact getD_mem (by rw [← hgs.1]; exact hl)
+      exact getD_mem_listT (by rw [← hgs.1]; exact hl)
 
 theorem EnumFacts.mul_elt {k : ℕ} (hk : k < m) {j : ℕ} (hj : j < gens.size) :
     gs.getD j 1 * eltE E k = eltE E ((E.mult[k]!)[j]!) := by
@@ -176,7 +172,7 @@ theorem EnumFacts.mem_centerIn_iff {gens : Array (Array ℕ)} {gs : List (Equiv.
   · intro h
     refine ⟨hk, fun j hj => ?_⟩
     exact (commA_iff (hF.rep hk) (hgs.rep (hgs.1 ▸ hj))).2
-      (h _ (getD_mem (hgs.1 ▸ hj)))
+      (h _ (getD_mem_listT (hgs.1 ▸ hj)))
   · rintro ⟨-, h⟩ g hg
     obtain ⟨j, hj, rfl⟩ := (mem_iff_exists_getD (d := 1)).1 hg
     exact (commA_iff (hF.rep hk) (hgs.rep hj)).1 (h j (hgs.1 ▸ hj))

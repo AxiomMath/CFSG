@@ -26,129 +26,6 @@ private theorem ggrkc_ne_six_one_of_not_dvd {d n p : ℕ} (hp : p.Prime) (hpq : 
   have hp_eq : p = 3 := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).mp hp3
   exact hpd (by rw [hd6, hp_eq]; norm_num)
 
-private theorem ggrkc_mem_center_of_scalar {n d : ℕ} {K : Type} [Field K]
-    {x : ↥(unitarySU 2 n K d)} {c : K}
-    (hc : ((x : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) = diagonal (fun _ => c)) :
-    x ∈ Subgroup.center ↥(unitarySU 2 n K d) := by
-  rw [Subgroup.mem_center_iff]
-  intro y
-  apply Subtype.ext
-  apply Units.ext
-  simp only [Subgroup.coe_mul, Units.val_mul]
-  rw [hc, ← Matrix.scalar_apply]
-  exact (Matrix.scalar_comm c (fun r' => mul_comm c r')
-    (((y : ↥(unitarySU 2 n K d)) : GL (Fin d) K) : Matrix (Fin d) (Fin d) K)).symm
-
-private theorem ggrkc_mem_center_of_commutator_mem_center {G : Type*} [Group G]
-    (hG : commutator G = ⊤) {g : G} (hc : ∀ x : G, ⁅g, x⁆ ∈ Subgroup.center G) :
-    g ∈ Subgroup.center G := by
-  have hmul : ∀ x y : G, ⁅g, x * y⁆ = ⁅g, x⁆ * ⁅g, y⁆ := by
-    intro x y
-    have hxc : x * ⁅g, y⁆ = ⁅g, y⁆ * x := Subgroup.mem_center_iff.mp (hc y) x
-    have hcx : ⁅g, y⁆ * x⁻¹ = x⁻¹ * ⁅g, y⁆ := by
-      calc ⁅g, y⁆ * x⁻¹ = x⁻¹ * (x * ⁅g, y⁆) * x⁻¹ := by group
-        _ = x⁻¹ * (⁅g, y⁆ * x) * x⁻¹ := by rw [hxc]
-        _ = x⁻¹ * ⁅g, y⁆ := by group
-    rw [commutatorElement_def, commutatorElement_def, commutatorElement_def]
-    calc g * (x * y) * g⁻¹ * (x * y)⁻¹
-        = g * x * (g⁻¹ * (g * y * g⁻¹ * y⁻¹)) * x⁻¹ := by group
-      _ = g * x * g⁻¹ * (⁅g, y⁆ * x⁻¹) := by rw [commutatorElement_def]; group
-      _ = g * x * g⁻¹ * (x⁻¹ * ⁅g, y⁆) := by rw [hcx]
-      _ = g * x * g⁻¹ * x⁻¹ * (g * y * g⁻¹ * y⁻¹) := by rw [commutatorElement_def]; group
-  have hinv : ∀ u : G, ⁅g, u⁻¹⁆ * ⁅g, u⁆ = 1 := by
-    intro u
-    have h := hmul u⁻¹ u
-    rw [inv_mul_cancel, commutatorElement_one_right] at h
-    exact h.symm
-  have hpow : ∀ x : G, ⁅g, x⁆ = 1 := by
-    intro x
-    have hx : x ∈ commutator G := by rw [hG]; exact Subgroup.mem_top x
-    change x ∈ ⁅(⊤ : Subgroup G), (⊤ : Subgroup G)⁆ at hx
-    rw [Subgroup.commutator_def] at hx
-    induction hx using Subgroup.closure_induction with
-    | mem w hw =>
-      obtain ⟨a, -, b, -, rfl⟩ := hw
-      have hp : ⁅g, a⁆ * ⁅g, b⁆ = ⁅g, b⁆ * ⁅g, a⁆ :=
-        Subgroup.mem_center_iff.mp (hc b) _
-      have hpi : ⁅g, a⁻¹⁆ = ⁅g, a⁆⁻¹ := eq_inv_of_mul_eq_one_left (hinv a)
-      have hqi : ⁅g, b⁻¹⁆ = ⁅g, b⁆⁻¹ := eq_inv_of_mul_eq_one_left (hinv b)
-      rw [commutatorElement_def a b, hmul, hmul, hmul, hpi, hqi]
-      calc ⁅g, a⁆ * ⁅g, b⁆ * ⁅g, a⁆⁻¹ * ⁅g, b⁆⁻¹
-          = ⁅g, b⁆ * ⁅g, a⁆ * ⁅g, a⁆⁻¹ * ⁅g, b⁆⁻¹ := by rw [hp]
-        _ = 1 := by group
-    | one => simp
-    | mul x y _ _ hx hy => rw [hmul, hx, hy, one_mul]
-    | inv x _ hx =>
-      have := hinv x
-      rw [hx, mul_one] at this
-      exact this
-  refine Subgroup.mem_center_iff.mpr fun x => ?_
-  exact (commutatorElement_eq_one_iff_mul_comm.mp (hpow x)).symm
-
-private theorem ggrkc_conjN_eq_self_of_diag {d n : ℕ} {K : Type} [Field K]
-    (D : GL (Fin d) K)
-    (hD : D ∈ Subgroup.normalizer (unitarySU 2 n K d : Set (GL (Fin d) K)))
-    {t v : Fin d → K}
-    (hDt : (D : Matrix (Fin d) (Fin d) K) = diagonal t)
-    (s : ↥(unitarySU 2 n K d))
-    (hs : ((s : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) = diagonal v) :
-    conjN D hD s = s := by
-  refine Subtype.ext ?_
-  rw [coe_conjN]
-  have hcomm : D * (s : GL (Fin d) K) = (s : GL (Fin d) K) * D := by
-    refine Units.ext ?_
-    simp only [Units.val_mul]
-    rw [hDt, hs]
-    exact Matrix.commute_diagonal t v
-  rw [hcomm]
-  group
-
-private theorem ggrkc_commute_of_diag {d n : ℕ} {K : Type} [Field K]
-    {x y : ↥(unitarySU 2 n K d)}
-    (hx : ∃ v : Fin d → K, ((x : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) = diagonal v)
-    (hy : ∃ w : Fin d → K, ((y : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) = diagonal w) :
-    Commute x y := by
-  obtain ⟨v, hv⟩ := hx
-  obtain ⟨w, hw⟩ := hy
-  show x * y = y * x
-  apply Subtype.ext
-  apply Units.ext
-  simp only [Subgroup.coe_mul, Units.val_mul]
-  rw [hv, hw]
-  exact Matrix.commute_diagonal v w
-
-private theorem ggrkc_exists_diag_pPart
-    {d n p : ℕ} {K : Type} [Field K] [Finite K]
-    {L' : Type} [Group L'] {φ : ↥(unitarySU 2 n K d) →* L'}
-    (hp : p.Prime) (s0 : ↥(unitarySU 2 n K d))
-    (hs0 : ∃ v : Fin d → K, ((s0 : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) = diagonal v)
-    {c : L'} (hc : φ s0 = c) (hcp : ∃ k : ℕ, c ^ p ^ k = 1) :
-    ∃ s : ↥(unitarySU 2 n K d),
-      (∃ v : Fin d → K, ((s : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) = diagonal v) ∧
-      (∃ k : ℕ, s ^ p ^ k = 1) ∧ φ s = c := by
-  classical
-  have : Finite ↥(unitarySU 2 n K d) := by infer_instance
-  obtain ⟨m, hm⟩ := hcp
-  have hN : orderOf s0 ≠ 0 := (orderOf_pos s0).ne'
-  obtain ⟨e, n', hn'p, hN⟩ := Nat.exists_eq_pow_mul_and_not_dvd hN p hp.ne_one
-  have hcop : p.Coprime n' := (Nat.Prime.coprime_iff_not_dvd hp).mpr hn'p
-  have hc' : (p ^ m).Coprime n' := (hcop.symm.pow_right m).symm
-  obtain ⟨t, ht⟩ := Nat.chineseRemainder hc' 1 0
-  have ht1 : t ≡ 1 [MOD p ^ m] := ht.1
-  have ht0 : t ≡ 0 [MOD n'] := ht.2
-  refine ⟨s0 ^ t, ?_, ?_, ?_⟩
-  · obtain ⟨v, hv⟩ := hs0
-    exact ⟨v ^ t, by rw [Subgroup.coe_pow, Units.val_pow_eq_pow_val, hv, diagonal_pow]⟩
-  · obtain ⟨q, hq⟩ := Nat.modEq_zero_iff_dvd.mp ht0
-    refine ⟨e, ?_⟩
-    have hNpow : s0 ^ (p ^ e * n') = 1 := by rw [← hN, pow_orderOf_eq_one]
-    calc (s0 ^ t) ^ p ^ e = s0 ^ (t * p ^ e) := by rw [pow_mul]
-      _ = s0 ^ (n' * q * p ^ e) := by rw [hq]
-      _ = s0 ^ (q * (p ^ e * n')) := by congr 1; ring
-      _ = (s0 ^ (p ^ e * n')) ^ q := by rw [← pow_mul]; congr 1; ring
-      _ = 1 := by rw [hNpow, one_pow]
-  · rw [map_pow, hc, pow_eq_pow_of_modEq ht1 hm, pow_one]
-
 theorem exists_model_of_position_rowA_coprime
     {d n p : ℕ} {K : Type} [Field K] [Finite K] (hK : Nat.card K = (2 ^ n) ^ 2) (hn : 1 ≤ n)
     (hd : 3 ≤ d) (hp : p.Prime) (hpq : p ∣ 2 ^ n + 1) (hpd : ¬ p ∣ d)
@@ -207,13 +84,13 @@ theorem centralizes_center_pElts_rowA_coprime
     exact Subgroup.mem_centralizer_iff.mp hzC l l.2
   obtain ⟨u, hu⟩ := hφs ⟨z, hzL⟩
   have hucen : u ∈ Subgroup.center ↥(unitarySU 2 n K d) := by
-    refine ggrkc_mem_center_of_commutator_mem_center (G := ↥(unitarySU 2 n K d)) ?_ fun v => ?_
+    refine ggrk_mem_center_of_commutator_mem_center (G := ↥(unitarySU 2 n K d)) ?_ fun v => ?_
     · exact hcov.1
     · have h1 : φ ⁅u, v⁆ = 1 := by
         rw [map_commutatorElement, hu, commutatorElement_eq_one_iff_mul_comm]
         exact (Subgroup.mem_center_iff.mp hzcent (φ v)).symm
       obtain ⟨c, hc⟩ := hφker ⁅u, v⁆ h1
-      exact ggrkc_mem_center_of_scalar hc
+      exact ggrk_mem_center_of_scalar hc
   have hcommSU : ∀ g ∈ LargeEvenSUGroup (Fin d) K (2 ^ n),
       Commute (u : GL (Fin d) K) g := by
     intro g hg
@@ -246,7 +123,7 @@ theorem centralizes_center_pElts_rowA_coprime
     exact h
   have hfixM : e * z * e⁻¹ = z := by
     have h := congrArg Subtype.val hfix
-    rw [normalizerMonoidHom_coe] at h
+    rw [nmh_coe] at h
     simpa using h
   calc e * z = e * z * e⁻¹ * e := by group
     _ = z * e := by rw [hfixM]
@@ -285,7 +162,7 @@ theorem ggTorusGenTableBRk_PSU_coprime
   obtain ⟨s0, hs0diag, hs0eq⟩ :=
     mem_diagImage_of_commute_pTorsion_coprime hmodel hp hpq hpd cL hc_comm
   obtain ⟨sp, hspdiag, hspP, hspEq⟩ :=
-    ggrkc_exists_diag_pPart (p := p) hp s0 hs0diag hs0eq hcpL
+    ggtorus_exists_diag_pPart (p := p) hp s0 hs0diag hs0eq hcpL
   have hcomp : IsComponentOf (J'.subgroupOf L') (ggFix (L'.normalizerMonoidHom ⟨dm, hE hdE⟩)) :=
     isComponentOf_subgroupOf_ggFix_of_decomp hE hdE hdec hD'E hCD' hD'E₁ hJ
   obtain ⟨t, ht⟩ := hdiagE ⟨dm, hdE⟩
@@ -303,7 +180,7 @@ theorem ggTorusGenTableBRk_PSU_coprime
   let A : Subgroup ↥(unitarySU 2 n K d) := Subgroup.closure Gen
   have hpair : Gen.Pairwise Commute := by
     intro x hx y hy _
-    exact ggrkc_commute_of_diag ((hGen_mem x).mp hx).2.1 ((hGen_mem y).mp hy).2.1
+    exact ggtorus_commute_of_diag ((hGen_mem x).mp hx).2.1 ((hGen_mem y).mp hy).2.1
   have hAcomm : IsMulCommutative A := Subgroup.isMulCommutative_closure hpair
   let T : Subgroup ↥(unitarySU 2 n K d) :=
     { carrier := {x | x ∈ A ∧ ∃ k : ℕ, x ^ p ^ k = 1}
@@ -347,7 +224,7 @@ theorem ggTorusGenTableBRk_PSU_coprime
       obtain ⟨v, hv⟩ := ((hGen_mem x).mp hx).2.1
       obtain ⟨t', D, hD, hDt, hact⟩ := hdiagE ⟨e, hE₁E he⟩
       have hconj := hact x
-      rw [ggrkc_conjN_eq_self_of_diag D hD hDt x hv] at hconj
+      rw [GGQ2CentPort.conjN_eq_self_of_diag D hD hDt x hv] at hconj
       have hcoe := Subgroup.normalizerMonoidHom_apply_apply_coe L' ⟨e, hE (hE₁E he)⟩ (φ x)
       have h1 : e * ((φ x : L') : M) * e⁻¹ = ((φ x : L') : M) := by
         rw [← hcoe, hconj]

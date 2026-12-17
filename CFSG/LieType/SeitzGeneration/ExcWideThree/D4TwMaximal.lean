@@ -4,6 +4,7 @@ public import CFSG.LieType.SeitzGeneration.ExcWideThree.D4TwMaxClose
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.D4TwMaxEntry
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.D4MaxBigCell
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.D4GraphFieldPlanes
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
 
 public section
 
@@ -16,27 +17,6 @@ open scoped commutatorElement
 
 section TwMax
 
-
-theorem sigma_cube_of_orderOf {K : Type} [Field K] {σ : K ≃+* K} (hσ : orderOf σ = 3) (c : K) :
-    σ (σ (σ c)) = c := by
-  have h3 : σ ^ 3 = 1 := by
-    rw [← hσ]
-    exact pow_orderOf_eq_one σ
-  have h : σ * σ * σ = 1 := by
-    rw [← pow_three']
-    exact h3
-  have h2 : (σ * σ * σ) c = c := by
-    rw [h]
-    rfl
-  exact h2
-
-theorem exists_sigma_ne_self {K : Type} [Field K] {σ : K ≃+* K} (hσ : orderOf σ = 3) :
-    ∃ x : K, σ x ≠ x := by
-  by_contra h
-  push Not at h
-  have h1 : σ = 1 := RingEquiv.ext fun x => by simpa using h x
-  rw [h1, orderOf_one] at hσ
-  norm_num at hσ
 
 theorem exists_irrational_rootElt_twD4 {K : Type} [Field K] [Finite K] {σ : K ≃+* K}
     (hσ3 : ∀ c : K, σ (σ (σ c)) = c) (hσ : orderOf σ = 3)
@@ -102,7 +82,7 @@ theorem twD4_maximal_of_card_ge_three {K : Type} [Field K] [Finite K] {σ : K �
     by_contra h
     push Not at h
     exact hM h
-  have hσ3 := sigma_cube_of_orderOf hσ
+  have hσ3 := ringAut_apply_three hσ
   obtain ⟨r, hr, r', hr', t, ht, hmem⟩ :=
     exists_irrational_rootElt_twD4 hσ3 hσ hk3 hD hg
   set H := Subgroup.closure ((fixedSubgroup (d4Twist 1 σ) : Set (adjointGroup Tag.D4 K)) ∪

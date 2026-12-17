@@ -19,7 +19,6 @@ public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS2
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS3
 public import CFSG.RankThree.PartTwo.KFacts.KS14HJSignalizer
 public import CFSG.RankThree.PartTwo.Sec10.Sec10XStepsS
-public import CFSG.RankThree.PartTwo.Sec11.Inverter1118Proof
 public import CFSG.RankThree.PartTwo.Sec11.Inverter1118ProofSteps
 public import CFSG.RankThree.PartTwo.Sec11.Item1121Proof
 public import CFSG.RankThree.PartTwo.Sec11.Item119K
@@ -27,8 +26,8 @@ public import CFSG.RankThree.PartTwo.Sec14.Item142ResProofPGL
 public import CFSG.RankThree.PartTwo.Sec20.OneSteps
 public import CFSG.RankThree.PartTwo.Sec21.Item211ProofListOf
 public import CFSG.RankThree.PartTwo.Sec4.Item41NarrowGriess
-public import CFSG.Walter.J1Props
 public import Certificates.Certificate8166
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -43,12 +42,6 @@ section U3
 
 variable {m : ℕ}
 
-theorem modThree_two_pow (hm : Odd m) : ModThree false (2 ^ m) := by
-  obtain ⟨r, rfl⟩ := hm
-  change 2 ^ (2 * r + 1) % 3 = 2
-  rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-  norm_num
-
 theorem piField_galoisField (hm1 : 1 ≤ m) : PiField false 2 m (GaloisField 2 (2 * m)) :=
   ⟨Nat.prime_two, hm1, by
     rw [GaloisField.card 2 (2 * m) (by omega), piCard, Bool.cond_false, ← pow_mul, mul_comm]⟩
@@ -57,7 +50,7 @@ theorem exists_e9_projSU (hm : Odd m) :
     ∃ E : Subgroup (projSU 3 2 m), CFSG.Assembly.IsElemAbelian 3 E ∧ Nat.card E = 9 := by
   have hm1 : 1 ≤ m := hm.pos
   have hK := piField_galoisField hm1
-  have hq := modThree_two_pow hm
+  have hq := Res417Six.modThree_false_of_odd hm
   obtain ⟨τ, hτ3, hτ1⟩ := exists_tau hK hq
   have hdS : diagTau hτ3 ∈ slPi false 3 (2 ^ m) (GaloisField 2 (2 * m)) :=
     diagTau_mem_slPi (fun _ => hK.unitary) (fun _ => hq) hτ3
@@ -76,7 +69,7 @@ theorem exists_e9_projSU (hm : Odd m) :
   have hx13 : x₁ ^ 3 = 1 := Subtype.ext (by
     rw [Subgroup.coe_pow, cx₁, ← map_pow, diagTau_pow_three hτ3, map_one, Subgroup.coe_one])
   have hx23 : x₂ ^ 3 = 1 := Subtype.ext (by
-    rw [Subgroup.coe_pow, cx₂, ← map_pow, cycThree_pow_three, map_one, Subgroup.coe_one])
+    rw [Subgroup.coe_pow, cx₂, ← map_pow, Sec13.RonanItem137PGL.cycThree_cube, map_one, Subgroup.coe_one])
   set E₀ : Subgroup (projImage (slPi false 3 (2 ^ m) (GaloisField 2 (2 * m)))) :=
     Subgroup.zpowers x₁ ⊔ Subgroup.zpowers x₂ with hE₀
   have hE₀ab : CFSG.Assembly.IsElemAbelian 3 E₀ := by
@@ -104,7 +97,7 @@ theorem exists_not_commute_projSU (hm : Odd m) :
     ∃ a b : projSU 3 2 m, a * b ≠ b * a := by
   have hm1 : 1 ≤ m := hm.pos
   have hK := piField_galoisField hm1
-  have hq := modThree_two_pow hm
+  have hq := Res417Six.modThree_false_of_odd hm
   obtain ⟨τ, hτ3, hτ1⟩ := exists_tau hK hq
   have hdS : diagTau hτ3 ∈ slPi false 3 (2 ^ m) (GaloisField 2 (2 * m)) :=
     diagTau_mem_slPi (fun _ => hK.unitary) (fun _ => hq) hτ3
@@ -123,7 +116,7 @@ theorem center_projSU_eq_bot (hm : Odd m) (hm1 : 1 < m) :
     intro h
     have : 2 ^ m ≥ 2 ^ 2 := Nat.pow_le_pow_right (by norm_num) (by omega)
     omega)
-  exact RonanK429.center_eq_bot_of_isSimpleGroup hs (exists_not_commute_projSU hm)
+  exact center_eq_bot_of_simple' hs (exists_not_commute_projSU hm)
 
 end U3
 

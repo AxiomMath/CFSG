@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.C5Counting
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.ComplementConjugacy
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -55,15 +58,11 @@ section Hall
 
 variable {H T : Subgroup G}
 
-omit [Finite G] in
-private theorem card_subgroupOf_of_le' (hTH : T ≤ H) : Nat.card (T.subgroupOf H) = Nat.card T :=
-  Nat.card_congr (Subgroup.subgroupOfEquivOfLe hTH).toEquiv
-
 private theorem coprime_of_normal_two (hTH : T ≤ H) (hT : IsPGroup 2 T)
     (hodd : Odd (T.relIndex H)) :
     Nat.Coprime (Nat.card (T.subgroupOf H)) (T.subgroupOf H).index := by
   obtain ⟨n, hn⟩ := hT.exists_card_eq
-  rw [card_subgroupOf_of_le' hTH, hn]
+  rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hTH, hn]
   exact Nat.Coprime.pow_left _ (Nat.coprime_two_left.mpr hodd)
 
 theorem exists_hall_of_normal_two (hTH : T ≤ H) (hHT : H ≤ normalizer (T : Set G))
@@ -91,7 +90,7 @@ theorem exists_conj_hall_of_normal_two (hTH : T ≤ H) (hHT : H ≤ normalizer (
       (T.subgroupOf H).IsComplement' (W.subgroupOf H) := by
     intro W hWH hW
     have hWc : Nat.card (W.subgroupOf H) = (T.subgroupOf H).index := by
-      rw [card_subgroupOf_of_le' hWH, hW]; rfl
+      rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hWH, hW]; rfl
     refine Subgroup.isComplement'_of_coprime ?_ ?_
     · rw [hWc]; exact (T.subgroupOf H).card_mul_index
     · rw [hWc]; exact hcop

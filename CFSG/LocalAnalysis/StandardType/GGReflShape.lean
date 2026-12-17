@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSimplyLacedWeyl
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Subgraph
 public import Mathlib.Combinatorics.SimpleGraph.Paths
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -139,7 +140,7 @@ private theorem cross_eq_zero_of_noTransvection' (hp2 : p ≠ 2)
     {f g : Module.Dual (ZMod p) V} (hfx : f x = 2) (hgy : g y = 2)
     (hLφ : ggLin (p := p) ι' φ = reflection hfx) (hLψ : ggLin (p := p) ι' ψ = reflection hgy)
     (hfy : f y = 0) : g x = 0 := by
-  have h2 := zmod_two_ne_zero hp2
+  have h2 := two_ne_zero_of_ne_two hp2
   obtain ⟨hy0, -⟩ := ne_zero_of_apply_eq_two hp2 hgy
   by_contra hgx
   refine hnt ((φ * ψ) ^ 2) (A.pow_mem (A.mul_mem hφ hψ) 2) ?_
@@ -159,7 +160,7 @@ private theorem linearIndependent_of_noTransvection' (hp2 : p ≠ 2)
     {f g : Module.Dual (ZMod p) V} (hfx : f x = 2) (hgy : g y = 2)
     (hLφ : ggLin (p := p) ι' φ = reflection hfx) (hLψ : ggLin (p := p) ι' ψ = reflection hgy) :
     LinearIndependent (ZMod p) ![x, y] ∧ LinearIndependent (ZMod p) ![f, g] := by
-  have : NeZero (2 : ZMod p) := ⟨zmod_two_ne_zero hp2⟩
+  have : NeZero (2 : ZMod p) := ⟨two_ne_zero_of_ne_two hp2⟩
   rcases linearIndependent_and_or_exists_transvection (K := ZMod p) (x := x) (y := y) (f := f)
     (g := g) hfx hgy with hind | ⟨w, θ, hθw, hT⟩
   · exact hind

@@ -69,7 +69,7 @@ theorem two_le_pRank_of_involutions {Y : Type} [Group Y] [Finite Y] (R : Subgrou
   have hel : IsElementaryAbelian 2 ↥V :=
     { toIsMulCommutative := hV.isMulCommutative
       exponent_dvd_p := by rw [hV.exponent_two] }
-  exact B2.Thm2Comp.le_pRank_of_isElementaryAbelian hel (by rw [hV.card_four]; norm_num)
+  exact GLS.Stage1.Thm6.Glue.le_pRank_of_card hel (by rw [hV.card_four]; norm_num)
 
 end Thm2AssemblyRank1
 

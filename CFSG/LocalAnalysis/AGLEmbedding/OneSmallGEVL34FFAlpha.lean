@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVL34FFComp
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesBasic
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.Mathlib.GroupTheory.Index_5
 
 public section
 
@@ -71,7 +72,7 @@ theorem L34FF.Core.cover_thompsonJ (hd : L34FF.Core H R Rbar K)
   have hsylQ : IsSylowTwoOf V₁ (Y ⊔ V₁) := by
     refine ⟨le_sup_right, hV.2.1.to_le hV₁V, ?_⟩
     change ¬ 2 ∣ V₁.relIndex (Y ⊔ V₁)
-    rw [L34FF.relIndex_right_sup hV₁Y, hYV₁, inf_comm]
+    rw [GroupTheory.relIndex_sup_eq_relIndex_inf_ctl hV₁Y, hYV₁, inf_comm]
     exact hsylY.2.2
   intro k hk
   have hk' : k ∈ (L.subgroupOf H).map π := by rw [hd.map_threeComp]; exact hk

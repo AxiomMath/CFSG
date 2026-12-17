@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.SEITZ2.OmegaF2Iface
 public import CFSG.RankThree.PartOne.SEITZ2.OmegaF2Emb
 public import CFSG.RankThree.PartOne.SEITZ2.OmegaF2Kernel
 public import CFSG.RankThree.PartOne.SEITZ2.OmegaF2Ring
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -81,7 +82,7 @@ theorem F2Triple.shear_line {M : Subgroup (V ≃ₗ[K] V)} {i : Fin 3} (hi : i �
       (Phi Q u w (T.x 0) (T.x 1) * c₀) • T.x 0) ∈ M := by
   have hxy : polar Q (T.x i) (T.y 2) = 0 := by rw [T.polar_xy]; simp [hi]
   have hQb : Q (c₁ • T.x 1 + c₀ • T.x 0) = 0 :=
-    map_comb_eq_zero (T.Q_x 1) (T.Q_x 0) (T.polar_xx 1 0) c₁ c₀
+    LieType.SeitzGeneration.RootPairOrth.Q_plane (T.Q_x 1) (T.Q_x 0) (T.polar_xx 1 0) c₁ c₀
   have hpb : ∀ j, polar Q (T.x j) (c₁ • T.x 1 + c₀ • T.x 0) = 0 := fun j => by
     rw [polar_add_right, polar_smul_right_eq, polar_smul_right_eq, T.polar_xx, T.polar_xx]
     ring

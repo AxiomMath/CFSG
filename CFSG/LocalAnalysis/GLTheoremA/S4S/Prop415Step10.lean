@@ -11,6 +11,15 @@ import CFSG.Open.StatedSUFieldChange
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Assembly.LieType
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 public import CFSG.Adapters.LinearCatalog
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Frobenius
+import CFSG.Shared.Adapters.LinearCatalog_2
+import CFSG.Shared.HardMathSupport.Timmesfeld.Balance.Basic
+import CFSG.Shared.LocalAnalysis.GLTheoremB.GammaStarConj_2
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -35,90 +44,13 @@ theorem pGroup_residual {p : ℕ} (hp : p.Prime) {B : Subgroup G} (hB : IsPGroup
   have h2 : N.subgroupOf B = ⊤ := Subgroup.index_eq_one.1 h1
   exact le_antisymm hNB (Subgroup.subgroupOf_eq_top.1 h2)
 
-private theorem k3_exists_primePower_card_eq (F : Type) [Field F] [Finite F] :
-    ∃ (q : TauCeti.PrimePower) (_ : Fact q.p.Prime), q.card = Nat.card F ∧
-      Nonempty (F ≃+* GaloisField q.p q.exponent) := by
-  have : Fintype F := Fintype.ofFinite F
-  obtain ⟨m, hp, hm⟩ := FiniteField.card F (ringChar F)
-  have : Fact (ringChar F).Prime := ⟨hp⟩
-  refine ⟨⟨ringChar F, m, hp, m.pos⟩, ⟨hp⟩, ?_, ⟨?_⟩⟩
-  · rw [TauCeti.PrimePower.card_def, Nat.card_eq_fintype_card, hm]
-  · have : Fintype (GaloisField (ringChar F) m) := Fintype.ofFinite _
-    refine FiniteField.ringEquivOfCardEq (K := F) (K' := GaloisField (ringChar F) m) ?_
-    rw [hm, ← Nat.card_eq_fintype_card, GaloisField.card _ _ m.ne_zero]
-
-private theorem k3_exists_primePower_sq_card_eq (F : Type) [Field F] [Finite F] {q : ℕ}
-    (hFq : Nat.card F = q ^ 2) (hq : 2 ≤ q) :
-    ∃ (Q : TauCeti.PrimePower) (_ : Fact Q.p.Prime), Q.card = q ∧
-      Nonempty (F ≃+* GaloisField Q.p (2 * Q.exponent)) := by
-  obtain ⟨⟨p, e, hp, he⟩, hpf, hQ₀, ⟨φ⟩⟩ := k3_exists_primePower_card_eq F
-  rw [TauCeti.PrimePower.card_def, hFq] at hQ₀
-  have hqd : q ∣ p ^ e := ⟨q, by rw [hQ₀, pow_two]⟩
-  obtain ⟨k, -, rfl⟩ := (Nat.dvd_prime_pow hp).1 hqd
-  have hk : k ≠ 0 := by
-    rintro rfl
-    simp at hq
-  have hek : e = 2 * k := by
-    refine Nat.pow_right_injective hp.two_le ?_
-    show p ^ e = p ^ (2 * k)
-    rw [hQ₀, ← pow_mul, mul_comm]
-  subst hek
-  exact ⟨⟨p, k, hp, Nat.pos_of_ne_zero hk⟩, ⟨hp⟩, TauCeti.PrimePower.card_def _, ⟨φ⟩⟩
-
-private theorem k3_center_statedSU_three_eq {F : Type} [Field F] [Finite F] {q : ℕ}
-    (hF : Nat.card F = q ^ 2) (h3 : 3 ∣ q + 1) :
-    Subgroup.center (StatedSU 3 q F) = (StatedScalars (Fin 3) F).subgroupOf (StatedSU 3 q F) := by
-  have hq2 := CFSG.Open.StatedCenterThree.two_le_of_card_eq_sq hF
-  have hq : q ≠ 0 := by omega
-  symm
-  refine Subgroup.eq_of_le_of_card_ge (CFSG.Open.StatedAPI.statedScalars_subgroupOf_le_center _) ?_
-  rw [CFSG.Open.StatedCenterThree.card_center_statedSU_three hF h3]
-  have h3F : 3 ∣ Nat.card F - 1 := by
-    rw [hF, CFSG.Open.StatedCenterThree.sq_sub_one_eq (by omega)]
-    exact Dvd.dvd.mul_left h3 _
-  have hr : Nat.card (rootsOfUnity 3 F) = 3 :=
-    CFSG.Open.StatedCenterThree.card_rootsOfUnity_three h3F
-  let f : rootsOfUnity 3 F → ↥((StatedScalars (Fin 3) F).subgroupOf (StatedSU 3 q F)) := fun ζ =>
-    ⟨⟨Matrix.GeneralLinearGroup.scalar (Fin 3) (ζ : Fˣ),
-      CFSG.Open.StatedCenterThree.scalar_mem hq h3 ((mem_rootsOfUnity 3 (ζ : Fˣ)).mp ζ.2)⟩,
-      Subgroup.mem_subgroupOf.2 ⟨(ζ : Fˣ), rfl⟩⟩
-  refine hr.symm.le.trans (Nat.card_le_card_of_injective f fun ζ₁ ζ₂ h => ?_)
-  have h' : ((Matrix.GeneralLinearGroup.scalar (Fin 3) (ζ₁ : Fˣ) : GL (Fin 3) F) :
-        Matrix (Fin 3) (Fin 3) F) 0 0 =
-      ((Matrix.GeneralLinearGroup.scalar (Fin 3) (ζ₂ : Fˣ) : GL (Fin 3) F) :
-        Matrix (Fin 3) (Fin 3) F) 0 0 :=
-    congrArg (fun z : ↥((StatedScalars (Fin 3) F).subgroupOf (StatedSU 3 q F)) =>
-      ((((z : StatedSU 3 q F) : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) 0 0)) h
-  simp only [Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply,
-    Matrix.diagonal_apply_eq] at h'
-  exact Subtype.ext (Units.ext h')
-
-theorem catalogIs_k3_of_statedSL_three {Q F : Type} [Group Q] [Field F] [Finite F]
-    (h6 : Nat.card F % 6 = 1) (e : Q ≃* StatedSL 3 F) :
-    catalogIs (Q ⧸ Subgroup.center Q) (k3 3) := by
-  obtain ⟨q, _, hqc, ⟨φ⟩⟩ := k3_exists_primePower_card_eq F
-  have hv : (TauCeti.LieTypeIndex.A 2 q).Valid := by
-    rw [TauCeti.LieTypeIndex.valid_iff, TauCeti.LieTypeIndex.inStandardRange_iff,
-      TauCeti.LieTypeIndex.isDuplicateRepresentative_iff]
-    simp only [hqc]
-    omega
-  refine ⟨.lie ⟨.A 2 q, hv⟩, ?_, ⟨?_⟩⟩
-  · show 3 = 3 ∧ q.card % 6 = 1
-    rw [hqc]
-    exact ⟨rfl, h6⟩
-  · let e₁ : Q ≃* Matrix.SpecialLinearGroup (Fin 3) F :=
-      e.trans (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 3 F).symm
-    exact ((QuotientGroup.congr _ _ e₁ (Subgroup.map_center_eq e₁)).trans
-      (CFSG.Adapters.RankTwoModelTransports.projectiveSpecialLinearGroupCongr (Fin 3) φ)).trans
-      (CFSG.ClassicalModels.linearCatalogCandidateEquivPSL 2 q hv).symm
-
 theorem catalogIs_k3_of_statedSU_three {Q F : Type} [Group Q] [Field F] [Finite F] {q : ℕ}
     (hFq : Nat.card F = q ^ 2) (h6 : q % 6 = 5) (e : Q ≃* StatedSU 3 q F) :
     catalogIs (Q ⧸ Subgroup.center Q) (k3 3) := by
   have hq2 := CFSG.Open.StatedCenterThree.two_le_of_card_eq_sq hFq
   have h3 : 3 ∣ q + 1 := by omega
   have hq3 : 3 ≤ q := by omega
-  obtain ⟨R, _, hRc, ⟨φ⟩⟩ := k3_exists_primePower_sq_card_eq F hFq hq2
+  obtain ⟨R, _, hRc, ⟨φ⟩⟩ := exists_primePower_sq_card_eq F hFq hq2
   have hv : (TauCeti.LieTypeIndex.twistedA 2 R).Valid := by
     rw [TauCeti.LieTypeIndex.valid_iff]
     refine ⟨⟨le_rfl, fun _ => ?_⟩, fun h => h⟩
@@ -181,37 +113,6 @@ theorem level_three_of_not_balanced {p : ℕ} (hpp : p.Prime) (hp2 : p ≠ 2) (h
     exact hnb (balanced_of_level_le_two hpp hp2 hS3 h1912 hB hess.1 hess.2.1 hI hBI (by omega))
   exact catalogIs_k3_of_k3Cover (k3Cover_of_fullCoverLevel_eq_three (by omega))
 
-omit [Finite G] in
-private theorem barX_oPPrimeP_415 (p : ℕ) (X : Subgroup G) :
-    barX p X (oPPrimeP p X) = CFSG.pCore p (↥X ⧸ GLAPPrimeCore p ↥X) := by
-  have hJg : (oPPrimeP p X).subgroupOf X =
-      (CFSG.pCore p (↥X ⧸ GLAPPrimeCore p ↥X)).comap (QuotientGroup.mk' (GLAPPrimeCore p ↥X)) :=
-    Subgroup.comap_map_eq_self_of_injective X.subtype_injective _
-  show ((oPPrimeP p X).subgroupOf X).map (QuotientGroup.mk' (GLAPPrimeCore p ↥X)) = _
-  rw [hJg]
-  exact Subgroup.map_comap_eq_self_of_surjective (QuotientGroup.mk'_surjective _) _
-
-omit [Finite G] in
-private theorem barX_le_centralizer_415 {p : ℕ} {X S T : Subgroup G}
-    (h : ∀ t ∈ T, ∀ s ∈ S, ⁅t, s⁆ ∈ GLAPPrimeCoreOf p X) :
-    barX p X S ≤ Subgroup.centralizer (barX p X T : Set (↥X ⧸ GLAPPrimeCore p ↥X)) := by
-  refine barX_le_centralizer fun s hs t ht _ _ => ?_
-  have h3 := Subgroup.inv_mem _ (h t ht s hs)
-  rwa [commutatorElement_inv] at h3
-
-private theorem eq_bot_of_le_fitting_415 {Q : Type} [Group Q] [Finite Q]
-    {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hcore : CFSG.pPrimeCore p Q = ⊥)
-    {T : Subgroup Q} (hT : IsPGroup 2 T)
-    (hc : T ≤ Subgroup.centralizer (CFSG.generalizedFitting Q : Set Q)) : T = ⊥ := by
-  have : Fact p.Prime := ⟨hp⟩
-  have h1 : T ≤ CFSG.fittingSubgroup Q := by
-    have h := CFSG.ComponentClassification.GeneralizedFitting.centralizer_le_fitting Q
-    rw [← CFSG.generalizedFitting_eq_componentClassification] at h
-    exact hc.trans h
-  have hpT : IsPGroup p T :=
-    (CFSG.pCore_isPGroup (p := p) (G := Q)).to_le (h1.trans (CFSG.Fitting_eq_pcore Q p hcore).le)
-  exact disjoint_self.1 (IsPGroup.disjoint_of_ne 2 p hp2.symm T T hT hpT)
-
 private theorem le_glaPPrimeCoreOf_of_component_commutators {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     {X S : Subgroup G} (hS2 : IsPGroup 2 S) (hSX : S ≤ X)
     (hQ : (⁅oPPrimeP p X, S⁆ : Subgroup G) ≤ GLAPPrimeCoreOf p X)
@@ -226,12 +127,12 @@ private theorem le_glaPPrimeCoreOf_of_component_commutators {p : ℕ} (hp : p.Pr
       Subgroup.centralizer (barX p X S : Set (↥X ⧸ GLAPPrimeCore p ↥X)) := by
     rw [CFSG.generalizedFitting.eq_sup]
     refine sup_le ?_ ?_
-    · rw [CFSG.Fitting_eq_pcore _ p hcore, Subgroup.le_centralizer_iff, ← barX_oPPrimeP_415 p X]
-      exact barX_le_centralizer_415 fun t ht s hs => Subgroup.commutator_le.1 hQ t ht s hs
+    · rw [CFSG.Fitting_eq_pcore _ p hcore, Subgroup.le_centralizer_iff, ← P55.barX_oPPrimeP p X]
+      exact P55.barX_le_centralizer_of_commutator fun t ht s hs => Subgroup.commutator_le.1 hQ t ht s hs
     · refine sSup_le fun K hK => ?_
       obtain ⟨L, hL, rfl⟩ := exists_glaPComponent_barX_eq X ((CFSG.isComponent_iff_open K).1 hK)
       rw [Subgroup.le_centralizer_iff]
-      exact barX_le_centralizer_415 fun l hl s hs => Subgroup.commutator_le.1 (hJ L hL) l hl s hs
+      exact P55.barX_le_centralizer_of_commutator fun l hl s hs => Subgroup.commutator_le.1 (hJ L hL) l hl s hs
   have hbot : barX p X S = ⊥ :=
     eq_bot_of_le_fitting_415 hp hp2 hcore hS2' (Subgroup.le_centralizer_iff.2 hF)
   intro s hs
@@ -317,33 +218,15 @@ theorem normalizes_of_commutator {p : ℕ} {B S I C : Subgroup G}
       exact Subgroup.mul_mem _ hb1 hu
 
 omit [Finite G] in
-theorem commutator_subgroupOf_of_le {N F₁ F₂ : Subgroup G} (h₁ : F₁ ≤ N) (h₂ : F₂ ≤ N) :
-    (⁅F₁, F₂⁆ : Subgroup G).subgroupOf N = ⁅F₁.subgroupOf N, F₂.subgroupOf N⁆ := by
-  have h₃ : (⁅F₁, F₂⁆ : Subgroup G) ≤ N :=
-    (Subgroup.commutator_mono h₁ h₂).trans (commutator_self_le N)
-  apply Subgroup.map_injective N.subtype_injective
-  rw [Subgroup.map_subgroupOf_eq_of_le h₃, Subgroup.map_commutator,
-    Subgroup.map_subgroupOf_eq_of_le h₁, Subgroup.map_subgroupOf_eq_of_le h₂]
-
-omit [Finite G] in
 theorem autBar_commutator {p : ℕ} {F₁ F₂ L : Subgroup G}
     (h₁ : F₁ ≤ Subgroup.normalizer (L : Set G)) (h₂ : F₂ ≤ Subgroup.normalizer (L : Set G)) :
     autBar p (⁅F₁, F₂⁆ : Subgroup G) L =
       (⁅autBar p F₁ L, autBar p F₂ L⁆ : Subgroup (MulAut (barOf p L))) := by
   have h₃ : (⁅F₁, F₂⁆ : Subgroup G) ≤ Subgroup.normalizer (L : Set G) :=
-    (Subgroup.commutator_mono h₁ h₂).trans (commutator_self_le _)
+    (Subgroup.commutator_mono h₁ h₂).trans (Subgroup.commutator_le_self _)
   unfold autBar
   rw [inf_eq_left.2 h₁, inf_eq_left.2 h₂, inf_eq_left.2 h₃,
-    commutator_subgroupOf_of_le h₁ h₂, Subgroup.map_commutator]
-
-omit [Finite G] in
-theorem autBar_le_autBar {p : ℕ} {F₁ F₂ L : Subgroup G} (h : F₁ ≤ F₂) :
-    autBar p F₁ L ≤ autBar p F₂ L := by
-  unfold autBar
-  apply Subgroup.map_mono
-  intro g hg
-  exact Subgroup.mem_subgroupOf.2
-    (Subgroup.mem_inf.2 ⟨h (Subgroup.mem_inf.1 (Subgroup.mem_subgroupOf.1 hg)).1, g.2⟩)
+    commutator_subgroupOf_insp h₁ h₂, Subgroup.map_commutator]
 
 omit [Finite G] in
 theorem barAut_mem_autBar {p : ℕ} {I F : Subgroup G} (hF : F ≤ Subgroup.normalizer (I : Set G))
@@ -467,27 +350,6 @@ theorem autBar_ne_bot {p : ℕ} {I S₁ : Subgroup G} (hS₁ : S₁ ≤ Subgroup
   rw [h] at hmem
   exact barAut_ne_one (hS₁ hs) hsnc (Subgroup.mem_bot.1 hmem)
 
-private theorem q4_isPGroup_zpowers {M : Type*} [Group M] {p : ℕ} {y : M} (h : y ^ p = 1) :
-    IsPGroup p (Subgroup.zpowers y) := by
-  intro g
-  obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.1 g.2
-  refine ⟨1, Subtype.ext ?_⟩
-  rw [pow_one, Subgroup.coe_pow, ← hm, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul,
-    zpow_natCast, h, one_zpow]
-  rfl
-
-private theorem q4_centralizer_zpowers_eq {M : Type*} [Group M] (y : M) :
-    Subgroup.centralizer ((Subgroup.zpowers y : Subgroup M) : Set M) =
-      Subgroup.centralizer ({y} : Set M) := by
-  ext g
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro h
-    exact (h y (Subgroup.mem_zpowers y)).symm
-  · intro h k hk
-    obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hk
-    exact (Commute.zpow_left (show Commute y g from h.symm) n).eq
-
 private theorem q4_image_le_core {p : ℕ} (hp : p.Prime) {I V Ss : Subgroup G} {x : G}
     (hV : V ≤ Subgroup.normalizer (I : Set G)) (hxV : x ∈ V) (hxp : x ^ p = 1)
     (hSsV : Ss ≤ V) (hSs : Ss ≤ GLAPPrimeCoreOf p (Subgroup.centralizer ({x} : Set G))) :
@@ -505,7 +367,7 @@ private theorem q4_image_le_core {p : ℕ} (hp : p.Prime) {I V Ss : Subgroup G} 
     have hkV : (k : G) ∈ V := (Subgroup.mem_inf.1 (Subgroup.mem_subgroupOf.1 hk)).1
     exact ⟨⟨(k : G), hkV⟩, Subtype.ext ((hφ ⟨(k : G), hkV⟩).trans hkz)⟩
   have hxp' : (⟨x, hxV⟩ : ↥V) ^ p = 1 := Subtype.ext hxp
-  have hQp : IsPGroup p (Subgroup.zpowers (⟨x, hxV⟩ : ↥V)) := q4_isPGroup_zpowers hxp'
+  have hQp : IsPGroup p (Subgroup.zpowers (⟨x, hxV⟩ : ↥V)) := isPGroup_zpowers_four hxp'
   have hImg : (Subgroup.centralizer ({(⟨x, hxV⟩ : ↥V)} : Set ↥V)).map V.subtype =
       Subgroup.centralizer ({x} : Set G) ⊓ V := by
     ext g
@@ -557,7 +419,7 @@ private theorem q4_image_le_core {p : ℕ} (hp : p.Prime) {I V Ss : Subgroup G} 
   have hB1 : (Ss.subgroupOf V).map φ ≤ (GLAPPrimeCoreOf p
       (Subgroup.centralizer ({(⟨x, hxV⟩ : ↥V)} : Set ↥V))).map φ := Subgroup.map_mono hSsC
   have hH1 := CFSG.HardMathSupport.Timmesfeld.Proving.map_glaPPrimeCoreOf_centralizer_le φ hφs hp hQp
-  rw [q4_centralizer_zpowers_eq, MonoidHom.map_zpowers, q4_centralizer_zpowers_eq] at hH1
+  rw [centralizer_zpowers_om, MonoidHom.map_zpowers, centralizer_zpowers_om] at hH1
   have hA : autBar p Ss I ≤ ((Ss.subgroupOf V).map φ).map (autBar p V I).subtype := by
     intro g hg
     unfold autBar at hg
@@ -603,12 +465,12 @@ theorem step10_delta {m : ℕ} (_hctx : ThmACtx G m) {p : ℕ} (hp : p ∈ Mu G 
   have haB : a ∈ B := hP.DB haD
   have hSa : S ≤ Subgroup.centralizer ({a} : Set G) :=
     hP.SD.trans (Subgroup.centralizer_le (by rw [Set.singleton_subset_iff]; exact haD))
-  have hSS' : (⁅S, S⁆ : Subgroup G) ≤ S := commutator_self_le S
+  have hSS' : (⁅S, S⁆ : Subgroup G) ≤ S := Subgroup.commutator_le_self S
   have hBS' : B ≤ Subgroup.normalizer ((⁅S, S⁆ : Subgroup G) : Set G) :=
-    le_normalizer_commutator hP.BS hP.BS
+    le_normalizer_commutator_of hP.BS hP.BS
   have hS₁S' : (⁅B, (⁅S, S⁆ : Subgroup G)⁆ : Subgroup G) ≤ ⁅S, S⁆ := by
     rw [Subgroup.commutator_comm]
-    exact commutator_le_of_normalizes hBS'
+    exact comm_le_of_le_normalizer hBS'
   have hS₁2 : IsPGroup 2 (⁅B, (⁅S, S⁆ : Subgroup G)⁆ : Subgroup G) :=
     hP.S2.to_le (hS₁S'.trans hSS')
   have hess_a : IsEssential 3 B a := isEssential_of_two_group haB ha1 hP.S2 hSa hP.BS hP.ne
@@ -618,7 +480,7 @@ theorem step10_delta {m : ℕ} (_hctx : ThmACtx G m) {p : ℕ} (hp : p ∈ Mu G 
   have hS₁a : (⁅B, (⁅S, S⁆ : Subgroup G)⁆ : Subgroup G) ≤ Subgroup.centralizer ({a} : Set G) :=
     hS₁S'.trans (hSS'.trans hSa)
   have hax : x ∈ Subgroup.centralizer ({a} : Set G) :=
-    Subgroup.mem_centralizer_singleton_iff.2 (isElemAbelian_commute hBel hxB haB)
+    Subgroup.mem_centralizer_singleton_iff.2 (RankThreeUC.S15.tiPair_comm hBel hxB haB)
   obtain ⟨I, hIcomp, hxI, hxnc, s, hs, hsnc⟩ :=
     exists_noncentral_component hpp hp2 hax hx1 hx3 hS₁2 hS₁x hS₁a hnot
   have hall : ∀ I' : Subgroup G, GLAPComponent 3 (Subgroup.centralizer ({a} : Set G)) I' →
@@ -634,7 +496,7 @@ theorem step10_delta {m : ℕ} (_hctx : ThmACtx G m) {p : ℕ} (hp : p ∈ Mu G 
   have hVI : B ⊔ S ⊔ I ≤ Subgroup.normalizer (I : Set G) :=
     sup_le (sup_le hBI hSI) Subgroup.le_normalizer
   have hBV₀ : B ≤ Subgroup.normalizer ((B ⊔ S ⊔ I : Subgroup G) : Set G) :=
-    le_normalizer_sup (le_normalizer_sup Subgroup.le_normalizer hP.BS) hBI
+    Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 Subgroup.le_normalizer hP.BS) hBI
   have hKq : CFSG.Open.IsQuasisimple (barOf 3 I) := isQuasisimple_pQuot_of_glaPComponent hpp hIcomp
   have hlevel := level_three_of_not_balanced hpp hp2 hS3 h1912 hd ⟨hB, hess_a, hIcomp⟩ hBI
   refine step10_aut hKq h1913 h2027 (V := autBar 3 (B ⊔ S ⊔ I) I)
@@ -662,23 +524,23 @@ theorem prop415_final {m : ℕ} (hctx : ThmACtx G m) {p : ℕ} (hp : p ∈ Mu G 
   have hp2 : (3 : ℕ) ≠ 2 := by norm_num
   have hΔ : GLADeltaZero G 3 := hp.2.2
   obtain ⟨hB, -, -⟩ := hD3.isS0.1
-  have hSS' : (⁅S, S⁆ : Subgroup G) ≤ S := commutator_self_le S
+  have hSS' : (⁅S, S⁆ : Subgroup G) ≤ S := Subgroup.commutator_le_self S
   have hBS' : B ≤ Subgroup.normalizer ((⁅S, S⁆ : Subgroup G) : Set G) :=
-    le_normalizer_commutator hP.BS hP.BS
+    le_normalizer_commutator_of hP.BS hP.BS
   have hS₁S' : (⁅B, (⁅S, S⁆ : Subgroup G)⁆ : Subgroup G) ≤ ⁅S, S⁆ := by
     rw [Subgroup.commutator_comm]
-    exact commutator_le_of_normalizes hBS'
+    exact comm_le_of_le_normalizer hBS'
   have hS₁2 : IsPGroup 2 (⁅B, (⁅S, S⁆ : Subgroup G)⁆ : Subgroup G) :=
     hP.S2.to_le (hS₁S'.trans hSS')
   have hBS₁ : B ≤ Subgroup.normalizer ((⁅B, (⁅S, S⁆ : Subgroup G)⁆ : Subgroup G) : Set G) :=
-    le_normalizer_commutator Subgroup.le_normalizer hBS'
+    le_normalizer_commutator_of Subgroup.le_normalizer hBS'
   have hcop : Nat.Coprime 3 (Nat.card (⁅S, S⁆ : Subgroup G)) := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     obtain ⟨n, hn⟩ := (hP.S2.to_le hSS').exists_card_eq
     rw [hn]
     exact Nat.Coprime.pow_right n ((Nat.coprime_primes hpp Nat.prime_two).2 hp2)
   have hSB := i321UsedAt_holds (G := G) 3 hpp (⁅S, S⁆ : Subgroup G) B hcop hBS'
-    (pGroup_residual hpp (isPGroup_of_isElemAbelian hB.1))
+    (pGroup_residual hpp (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hB.1))
   have hne : (⁅(⁅B, (⁅S, S⁆ : Subgroup G)⁆ : Subgroup G), B⁆ : Subgroup G) ≠ ⊥ := by
     rw [Subgroup.commutator_comm B (⁅S, S⁆ : Subgroup G), hSB]
     rw [← Subgroup.commutator_comm B (⁅S, S⁆ : Subgroup G)]

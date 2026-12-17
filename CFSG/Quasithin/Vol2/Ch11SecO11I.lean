@@ -8,6 +8,7 @@ public import Certificates.Certificate4075
 public import Certificates.Certificate7118
 public import Certificates.Certificate7123
 public import CFSG.Blueprint.NativeSporadic
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -117,7 +118,7 @@ theorem m23_false_of_normal {B : Subgroup GM23} (hB : IsL24Sub m23CtxO.S B)
       m23_member hc, ← h9]
     exact sup_le (le_sup_left.trans hdZ.le) (m23CtxO.S_le_Y c)
   · rw [hdn'] at hdZ
-    have hprod := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hcN
+    have hprod := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hcN
     rw [hdZ, m23_card, ← m23_member hc, m23_card] at hprod
     have h1 : p ∣ Nat.card B * (latSz m23L 79695 c * 2 ^ 7) := by
       rw [← hprod]

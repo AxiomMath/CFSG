@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.SBc2SzLift
 public import CFSG.Quasithin.Background.A3Structure312Embed
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -18,7 +19,7 @@ variable {G : Type} [Group G] [Finite G]
 
 theorem le_of_normal_sylow {P H Q : Subgroup G} (hP : IsSylowTwoOf P H)
     (hN : H ≤ Subgroup.normalizer (P : Set G)) (hQH : Q ≤ H) (hQ : IsPGroup 2 Q) : Q ≤ P := by
-  obtain ⟨R, hR, hQR⟩ := A4.exists_isSylowTwoOf_ge hQH hQ
+  obtain ⟨R, hR, hQR⟩ := Loc442Q.exists_sylowTwo_ge hQH hQ
   obtain ⟨h, hh, hconj⟩ := A4.exists_conj_of_isSylowTwoOf hP hR
   intro q hq
   have h1 := (hconj q).mp (hQR hq)
@@ -93,13 +94,6 @@ theorem le_normalizer_of_commutator_le (hc : ⁅L, L'⁆ ≤ pCoreOf 2 L ⊓ pCo
     rw [e]
     exact L.mul_mem (pCoreOf_le 2 L h2) hl
 
-omit [Finite G] in
-theorem exists_mul_of_mem_sup_of_le_normalizer {A B : Subgroup G}
-    (hAB : A ≤ Subgroup.normalizer (B : Set G)) {x : G} (hx : x ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, a * b = x := by
-  rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right A B hAB] at hx
-  exact hx
-
 theorem sylow_inf_left (hc : ⁅L, L'⁆ ≤ pCoreOf 2 L ⊓ pCoreOf 2 L') {P : Subgroup G}
     (hP : IsSylowTwoOf P (L ⊔ L')) : IsSylowTwoOf (P ⊓ L) L :=
   A4.isSylowTwoOf_inf_normal hP le_sup_left
@@ -116,7 +110,7 @@ theorem exists_mul_of_sylow (hc : ⁅L, L'⁆ ≤ pCoreOf 2 L ⊓ pCoreOf 2 L') 
   have hLN := le_normalizer_of_commutator_le hc
   have h1 : p ∈ (P ⊓ L) ⊔ L' :=
     A312.inf_sup_le_of_sylow (sylow_inf_left hc hP) hP.2.1 hLN.1 ⟨hp, hP.1 hp⟩
-  obtain ⟨p₁, hp₁, l', hl', hpl⟩ := exists_mul_of_mem_sup_of_le_normalizer
+  obtain ⟨p₁, hp₁, l', hl', hpl⟩ := mem_sup_prod
     (inf_le_right.trans hLN.1) h1
   refine ⟨p₁, hp₁, l', ⟨?_, hl'⟩, hpl⟩
   have e : l' = p₁⁻¹ * p := by rw [← hpl]; group
@@ -295,7 +289,7 @@ theorem prod_charTwo (hc : ⁅L, L'⁆ ≤ pCoreOf 2 L ⊓ pCoreOf 2 L') {P : Su
   rw [hp] at hb ⊢
   obtain ⟨hbB, hbC⟩ := hb
   have hbc : ∀ p ∈ P, p * b = b * p := fun p hp' => Subgroup.mem_centralizer_iff.mp hbC p hp'
-  obtain ⟨l, hl, l', hl', rfl⟩ := exists_mul_of_mem_sup_of_le_normalizer hLN.1 hbB.1
+  obtain ⟨l, hl, l', hl', rfl⟩ := mem_sup_prod hLN.1 hbB.1
   have h1 : l ∈ P ⊓ L := left_part hc hSz hZ hl hl' hbc
   have hl₂ : l'⁻¹ * l * l' ∈ L := by
     have := (Subgroup.mem_normalizer_iff.mp (hLN.2 (L'.inv_mem hl')) l).mp hl

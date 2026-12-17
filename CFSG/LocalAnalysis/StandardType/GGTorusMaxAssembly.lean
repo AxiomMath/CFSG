@@ -14,6 +14,7 @@ import CFSG.Timmesfeld.Orders.ExceptionalUntwisted
 import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.E78Sylow
 import CFSG.HardMathSupport.Solomon.Coordinator.I14_20LieEnd
 import CFSG.HardMathSupport.Solomon.Coordinator.GFR2FamSpor
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -51,15 +52,6 @@ theorem tmAsm_card_E8
   rfl
 
 
-theorem tmAsm_primePower_card_two (q : TauCeti.PrimePower) (h : q.card = 2) :
-    q.p = 2 ∧ q.exponent = 1 := by
-  have h1 : q.p ^ q.exponent = 2 := by rw [← TauCeti.PrimePower.card_def]; exact h
-  have hp : q.p ∣ 2 := h1 ▸ dvd_pow_self _ q.exponent_pos.ne'
-  have hp2 : q.p = 2 := (Nat.prime_dvd_prime_iff_eq q.prime_p Nat.prime_two).1 hp
-  refine ⟨hp2, ?_⟩
-  rw [hp2] at h1
-  exact Nat.pow_right_injective (le_refl 2) (by simpa using h1)
-
 theorem tmAsm_primePower_card_three (q : TauCeti.PrimePower) (h : q.card = 3) :
     q.p = 3 ∧ q.exponent = 1 := by
   have h1 : q.p ^ q.exponent = 3 := by rw [← TauCeti.PrimePower.card_def]; exact h
@@ -79,7 +71,7 @@ theorem tmAsm_twistedA_two (r : ℕ) (q : TauCeti.PrimePower) (hq : q.card = 2)
     (hv : (TauCeti.LieTypeIndex.twistedA r q).Valid) {J : Type} [Group J]
     (e : J ≃* TauCeti.ValidLieTypeIndex.Group ⟨.twistedA r q, hv⟩) :
     Nonempty (J ≃* StatedProj (StatedSU (r + 1) (2 ^ 1) (GaloisField 2 2))) := by
-  obtain ⟨hp, hf⟩ := tmAsm_primePower_card_two q hq
+  obtain ⟨hp, hf⟩ := primePower_two q hq
   have hc : TauCeti.ValidLieTypeIndex.characteristic ⟨.twistedA r q, hv⟩ = 2 :=
     (TauCeti.LieTypeIndex.characteristic_twistedA r q).trans hp
   have hf' : TauCeti.ValidLieTypeIndex.fieldExponent ⟨.twistedA r q, hv⟩ = 1 :=
@@ -95,7 +87,7 @@ theorem tmAsm_E7
     (hK : KProper InCatalog G) (E : Subgroup G) (hE : IsElemAbelian 3 E)
     (hcard : Nat.card E = 3 ^ 7) : IsCoatom (Subgroup.normalizer (E : Set G)) := by
   have hW : Nat.card (WeylGroup Tag.E7) = 2903040 :=
-    CFSG.HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.card_weylGroup_E7'
+    NoOffExc.card_weyl_E7
   have hMcard : Nat.card (Subgroup.normalizer (E : Set G)) = 3 ^ 7 * 2903040 := by
     rw [tmStruct_card_E7 G hEm hsimple E hE hcard, hW]
   have hcent := tmStruct_cent_E7 G hEm hsimple E hE hcard
@@ -118,7 +110,7 @@ theorem tmAsm_E7
       (show (1259653636703600996790650798080 : ℕ) ≠ 0 by norm_num)
     have h3 : (1259653636703600996790650798080 : ℕ).factorization 3 = 0 :=
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)
-    rw [hk, hfac, Finsupp.add_apply, h3, add_zero]
+    rw [hk, hfac, add_apply, h3, add_zero]
   refine tmAsm_isCoatom_of_coatom_overgroups _
     (tmAsm_normalizer_ne_top E hEcomm (by norm_num) hcard) ?_
   intro H hHc hMH
@@ -177,7 +169,7 @@ theorem tmAsm_E8
     (hK : KProper InCatalog G) (E : Subgroup G) (hE : IsElemAbelian 3 E)
     (hcard : Nat.card E = 3 ^ 8) : IsCoatom (Subgroup.normalizer (E : Set G)) := by
   have hW : Nat.card (WeylGroup Tag.E8) = 696729600 :=
-    CFSG.HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.card_weylGroup_E8'
+    NoOffExc.card_weyl_E8
   have hMcard : Nat.card (Subgroup.normalizer (E : Set G)) = 3 ^ 8 * 696729600 := by
     rw [tmStruct_card_E8 G hEm hsimple E hE hcard, hW]
   have hcent := tmStruct_cent_E8 G hEm hsimple E hE hcard
@@ -201,7 +193,7 @@ theorem tmAsm_E8
       (show (73897791064615528590603056885624799443602704935739140866048000 : ℕ) ≠ 0 by norm_num)
     have h3 : (73897791064615528590603056885624799443602704935739140866048000 : ℕ).factorization 3
         = 0 := Nat.factorization_eq_zero_of_not_dvd (by norm_num)
-    rw [hk, hfac, Finsupp.add_apply, h3, add_zero]
+    rw [hk, hfac, add_apply, h3, add_zero]
   refine tmAsm_isCoatom_of_coatom_overgroups _
     (tmAsm_normalizer_ne_top E hEcomm (by norm_num) hcard) ?_
   intro H hHc hMH

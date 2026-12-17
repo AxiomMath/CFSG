@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.FiveThreeAlt.A7Module
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
 
 public section
 
@@ -23,9 +25,9 @@ theorem exists_offender_budget [Finite G] [Finite W] (ρ : Representation (ZMod 
         Nat.card B := by
   classical
   have : Module.Finite (ZMod 2) W := Module.Finite.of_finite
-  have := isSimpleGroup_alt7
+  have := alt7_simple
   have hsimpL : IsSimpleGroup ↥L := eL.isSimpleGroup
-  obtain ⟨hq, hLL, -, hLnab⟩ := isQuasisimple_of_mulEquiv center_alt7 exists_ne_comm_alt7 eL
+  obtain ⟨hq, hLL, -, hLnab⟩ := isQuasisimple_of_mulEquiv center_alt7 alt7_nonab eL
   have hKnt : ¬ L ≤ cenOn ρ L ⊤ := by
     intro h
     obtain ⟨a, b, hab⟩ := hLnab
@@ -46,7 +48,7 @@ theorem exists_offender_budget [Finite G] [Finite W] (ρ : Representation (ZMod 
     CFSG.elemPow_eq_one_of_isElementaryAbelian (A := A) b (hBA hb)
   have hBN : B ≤ Subgroup.normalizer (L : Set G) := hBA.trans hAN
   have hLB : ⁅L, B⁆ = L := by
-    refine commutator_eq_of_ne_bot hq hBN fun hbot => ?_
+    refine QuasithinUnique.Setup.Layer.comm_eq_of_quasisimple hq hBN fun hbot => ?_
     obtain ⟨b, hb, hbc⟩ := Set.not_subset.mp hBU
     obtain ⟨k, hk, u, -, hne⟩ := hmove b hb hbc
     apply hne

@@ -7,6 +7,9 @@ import CFSG.LocalAnalysis.SignalizerFunctor.MinimalNormal
 import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Generation
 import TauCeti.Algebra.Group.Subgroup.ModularLaw
 public import CFSG.GroupTheory.LocalCores.PrimeSetCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.RankThree.S4Free.Basic
 
 public section
 
@@ -32,15 +35,6 @@ theorem isPiSubgroup_two_of_isPGroup [Finite X] {K : Subgroup X} (hK : IsPGroup 
 
 theorem le_oTwo [Finite X] {K : Subgroup X} [K.Normal] (hK : IsPGroup 2 K) : K ≤ oTwo X :=
   CFSG.LocalCores.le_piCore_of_normal inferInstance (isPiSubgroup_two_of_isPGroup hK)
-
-theorem oTwo_isPGroup (X : Type*) [Group X] [Finite X] : IsPGroup 2 (oTwo X) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hπ := CFSG.LocalCores.piCore_isPiSubgroup (G := X)
-    ({⟨2, Nat.prime_two⟩} : Set Nat.Primes)
-  rw [IsPGroup.iff_card]
-  refine ⟨_, Nat.eq_prime_pow_of_unique_prime_dvd Nat.card_pos.ne' fun {d} hd hdN => ?_⟩
-  have := hπ ⟨d, hd⟩ hdN
-  simpa using congrArg Subtype.val (Set.mem_singleton_iff.mp this)
 
 theorem eq_one_of_mem_oTwo [Finite X] {x : X} (hx : x ∈ oTwo X) (hodd : ¬ 2 ∣ orderOf x) :
     x = 1 := by
@@ -99,23 +93,6 @@ theorem relIndex_sup_of_normal [Finite G] (H K : Subgroup G) [K.Normal] :
     exact Nat.card_pos.ne' this.symm
   exact (Nat.eq_of_mul_eq_mul_left (Nat.pos_of_ne_zero hpos) (by rw [mul_comm] at h2; exact h2)).symm
 
-theorem map_map_conj {G' : Type*} [Group G'] (f : G →* G') (A : Subgroup G) (x : G) :
-    (A.map (MulAut.conj x).toMonoidHom).map f = (A.map f).map (MulAut.conj (f x)).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext a
-  simp [MulAut.conj_apply, map_mul, map_inv]
-
-theorem mem_map_conj {A : Subgroup G} {x z : G} :
-    z ∈ A.map (MulAut.conj x).toMonoidHom ↔ ∃ a ∈ A, x * a * x⁻¹ = z := by
-  simp [Subgroup.mem_map, MulAut.conj_apply]
-
-theorem map_conj_le {A K : Subgroup G} {x : G} (hAK : A ≤ K) (hx : x ∈ K) :
-    A.map (MulAut.conj x).toMonoidHom ≤ K := by
-  intro z hz
-  obtain ⟨a, ha, rfl⟩ := mem_map_conj.mp hz
-  exact K.mul_mem (K.mul_mem hx (hAK ha)) (K.inv_mem hx)
-
 end Basic
 
 section Dihedral
@@ -134,22 +111,6 @@ theorem card_map_of_inf_ker_eq_bot {G' : Type*} [Group G'] (f : G →* G') {K : 
     rw [← MonoidHom.map_range, K.range_subtype]
   rw [hrange]
   exact (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm
-
-theorem zpowers_le_normalizer_of_inv {a c : G} (ha : a * a = 1) (hac : a * c * a⁻¹ = c⁻¹) :
-    zpowers a ≤ normalizer ((zpowers c : Subgroup G) : Set G) := by
-  have hai : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  have key : ∀ k : ℤ, a * c ^ k * a⁻¹ = c ^ (-k) := fun k => by
-    rw [← conj_zpow, hac, inv_zpow']
-  rw [zpowers_le, mem_normalizer_iff]
-  intro z
-  rw [mem_zpowers_iff, mem_zpowers_iff]
-  constructor
-  · rintro ⟨k, rfl⟩
-    exact ⟨-k, (key k).symm⟩
-  · rintro ⟨k, hk⟩
-    refine ⟨-k, ?_⟩
-    have h1 : z = a⁻¹ * c ^ k * a := by rw [hk]; group
-    rw [h1, show a⁻¹ * c ^ k * a = a * c ^ k * a⁻¹ by rw [hai], key]
 
 theorem eq_of_prime_dvd_orderOf [Finite G] {a g : G} {D : Subgroup G} [D.Normal]
     (ha : a * a = 1) (hag : a * g * a⁻¹ = g⁻¹) (hgen : zpowers a ⊔ zpowers g = ⊤)
@@ -183,9 +144,9 @@ theorem eq_of_prime_dvd_orderOf [Finite G] {a g : G} {D : Subgroup G} [D.Normal]
   have hac : a * c * a⁻¹ = c⁻¹ := by rw [hc, ← conj_pow, hag, inv_pow]
   set U := zpowers c ⊔ zpowers a with hU
   have hUtop : U = ⊤ := by
-    refine hstar U (mem_sup_right (mem_zpowers a)) ?_
+    refine hstar U (Subgroup.mem_sup_right (mem_zpowers a)) ?_
     rw [eq_top_iff, ← hgen]
-    refine sup_le ((zpowers_le.mpr (mem_sup_right (mem_zpowers a))).trans le_sup_left) ?_
+    refine sup_le ((zpowers_le.mpr (Subgroup.mem_sup_right (mem_zpowers a))).trans le_sup_left) ?_
     rw [zpowers_le]
     have hcop : Nat.Coprime (q ^ e) m' := Nat.Coprime.pow_left _
       ((Nat.Prime.coprime_iff_not_dvd hq).mpr hqm')
@@ -194,7 +155,7 @@ theorem eq_of_prime_dvd_orderOf [Finite G] {a g : G} {D : Subgroup G} [D.Normal]
       rw [hc, ← zpow_natCast, ← zpow_natCast, ← zpow_mul, ← zpow_mul, ← zpow_add, mul_comm,
         mul_comm (m' : ℤ), huv, zpow_one]
     rw [hg]
-    exact mul_mem_sup (mem_sup_left (zpow_mem (mem_zpowers c) u)) (zpow_mem hgD v)
+    exact mul_mem_sup (Subgroup.mem_sup_left (zpow_mem (mem_zpowers c) u)) (zpow_mem hgD v)
   have hgU : g ∈ (U : Set G) := by rw [hUtop]; exact mem_top g
   rw [hU, coe_mul_of_right_le_normalizer_left _ _ (zpowers_le_normalizer_of_inv ha hac)] at hgU
   obtain ⟨_, ⟨i, rfl⟩, t, ht, hgt⟩ := hgU
@@ -225,22 +186,6 @@ theorem eq_of_prime_dvd_orderOf [Finite G] {a g : G} {D : Subgroup G} [D.Normal]
     have := dvd_sub h3 h2
     rwa [sub_sub_cancel] at this
   exact hq.ne_one (by exact_mod_cast Int.eq_one_of_dvd_one (by positivity) h4)
-
-theorem le_normalizer_zpowers {T : Subgroup G} {y : G}
-    (h : ∀ t ∈ T, t * y * t⁻¹ ∈ zpowers y) : T ≤ normalizer ((zpowers y : Subgroup G) : Set G) := by
-  intro t ht
-  rw [mem_normalizer_iff]
-  intro z
-  constructor
-  · rintro ⟨j, rfl⟩
-    simp only
-    rw [← conj_zpow]
-    exact zpow_mem (h t ht) j
-  · intro hz
-    obtain ⟨j, hj⟩ := mem_zpowers_iff.mp hz
-    have h1 : z = t⁻¹ * y ^ j * t⁻¹⁻¹ := by rw [hj]; group
-    rw [h1, ← conj_zpow]
-    exact zpow_mem (h t⁻¹ (inv_mem ht)) j
 
 theorem mem_or_inv_mul_mem {A B : Subgroup G} (hidx : B.relIndex A = 2) {a t : G} (ha : a ∈ A)
     (haB : a ∉ B) (ht : t ∈ A) : t ∈ B ∨ a⁻¹ * t ∈ B := by
@@ -286,11 +231,11 @@ theorem IsL24.eq_of_le (h : IsL24 S M A L) (hKL : K ≤ L) (hAK : A ≤ K) (hKM 
   obtain ⟨x, hxK, hxM⟩ := Set.not_subset.mp hKM
   refine le_antisymm hKL ?_
   rw [← h.sup_conj x (hKL hxK) hxM]
-  exact sup_le hAK (map_conj_le hAK hxK)
+  exact sup_le hAK (Quasithin.MS93.S59.map_conj_le_of_mem hAK hxK)
 
 theorem IsL24.eq_of_inf_lt (h : IsL24 S M A L) (hAM : A ≤ M) (hKL : K ≤ L) (hlt : M ⊓ L < K) :
     K = L := by
-  obtain ⟨x, hxK, hxML⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨x, hxK, hxML⟩ := exists_mem_notMem_of_lt hlt
   have hxM : x ∉ M := fun hxM => hxML ⟨hxM, hKL hxK⟩
   exact h.eq_of_le hKL ((le_inf hAM h.le).trans hlt.le) fun hKM => hxM (hKM hxK)
 
@@ -312,25 +257,9 @@ section Transport
 
 variable {H : Type*} [Group H] {S M A : Subgroup H}
 
-theorem isElemAbelian_comm {p : ℕ} {E : Subgroup H} (hE : CFSG.Open.IsElemAbelian p E) {a b : H}
-    (ha : a ∈ E) (hb : b ∈ E) : a * b = b * a :=
-  congrArg Subtype.val (hE.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
-
-theorem isElemAbelian_of_forall {E : Subgroup H} (hc : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a)
-    (h2 : ∀ a ∈ E, a ^ 2 = 1) : CFSG.Open.IsElemAbelian 2 E :=
-  ⟨⟨⟨fun a b => Subtype.ext (hc a a.2 b b.2)⟩⟩, h2⟩
-
-theorem isElemAbelian_map {H' : Type*} [Group H'] {E : Subgroup H}
-    (hE : CFSG.Open.IsElemAbelian 2 E) (f : H →* H') : CFSG.Open.IsElemAbelian 2 (E.map f) := by
-  refine isElemAbelian_of_forall ?_ ?_
-  · rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
-    rw [← map_mul, ← map_mul, isElemAbelian_comm hE ha hb]
-  · rintro _ ⟨a, ha, rfl⟩
-    rw [← map_pow, hE.2 a ha, map_one]
-
 theorem isElemAbelian_subgroupOf {E U : Subgroup H} (hE : CFSG.Open.IsElemAbelian 2 E) :
     CFSG.Open.IsElemAbelian 2 (E.subgroupOf U) :=
-  isElemAbelian_of_forall (fun a ha b hb => Subtype.ext (isElemAbelian_comm hE ha hb))
+  LocalAnalysis.EvenBN.LinearThree.isElemAbelian_of_forall (fun a ha b hb => Subtype.ext (StandardType.a8nr_comm_of_mem hE ha hb))
     fun a ha => Subtype.ext (by simpa using hE.2 _ ha)
 
 theorem isCoatom_map_of_surjective {H' : Type*} [Group H'] (f : H →* H')
@@ -401,7 +330,7 @@ theorem IsL24.map_subtype {U : Subgroup H} (hAU : A ≤ U) {L' : Subgroup U}
     rintro _ ⟨x, hx, rfl⟩ hxM
     have hxM' : x ∉ M.subgroupOf U := by rwa [mem_subgroupOf]
     have := congrArg (Subgroup.map U.subtype) (h.sup_conj x hx hxM')
-    rwa [Subgroup.map_sup, map_map_conj, subgroupOf_map_subtype, inf_of_le_left hAU] at this
+    rwa [Subgroup.map_sup, subgroup_map_conjugate, subgroupOf_map_subtype, inf_of_le_left hAU] at this
   dihedral := by
     obtain ⟨r, s, hr, hr2, hs, ⟨e⟩⟩ := h.dihedral
     obtain ⟨e'⟩ := nonempty_quotient_oTwo_mulEquiv_of_mulEquiv
@@ -417,11 +346,6 @@ end Transport
 section Steps
 
 variable {H : Type u} [Group H] [Finite H] {S M A : Subgroup H}
-
-theorem exists_minimal_subgroup (P : Subgroup H → Prop) (hP : ∃ K, P K) :
-    ∃ K, P K ∧ ∀ K', P K' → K' ≤ K → K' = K := by
-  obtain ⟨K, hK⟩ := exists_minimal_of_wellFoundedLT P hP
-  exact ⟨K, hK.1, fun K' hK' hle => le_antisymm hle (hK.2 hK' hle)⟩
 
 omit [Finite H] in
 theorem relIndex_map_of_ker_le {H' : Type*} [Group H'] (f : H →* H') {S : Subgroup H}
@@ -462,11 +386,11 @@ theorem exists_isL24_of_oTwo_ne_bot [Group.IsSolvable H] (ih : IH24.{u} (Nat.car
   · rw [← relIndex_map_of_ker_le π (by rw [hker]; exact hPS), hLmap]
     exact hLb.not_dvd_relIndex
   · intro x hxL hxM
-    refine hmin _ ⟨le_sup_left, sup_le hAL (map_conj_le hAL hxL) |>.trans hLL₁, ?_⟩
-      (sup_le hAL (map_conj_le hAL hxL))
+    refine hmin _ ⟨le_sup_left, sup_le hAL (Quasithin.MS93.S59.map_conj_le_of_mem hAL hxL) |>.trans hLL₁, ?_⟩
+      (sup_le hAL (Quasithin.MS93.S59.map_conj_le_of_mem hAL hxL))
     intro hle
     apply hLb.not_le
-    rw [← hLb.sup_conj (π x) (hLL₁ hxL) (hnotM x hxM), ← map_map_conj, ← Subgroup.map_sup]
+    rw [← hLb.sup_conj (π x) (hLL₁ hxL) (hnotM x hxM), ← subgroup_map_conjugate, ← Subgroup.map_sup]
     exact map_mono hle
   · obtain ⟨r, s, hr, hr2, hs, ⟨e⟩⟩ := hLb.dihedral
     have hfker : (π.subgroupMap L).ker = P.comap L.subtype := by
@@ -486,11 +410,6 @@ theorem exists_isL24_of_oTwo_ne_bot [Group.IsSolvable H] (ih : IH24.{u} (Nat.car
       (π.subgroupMap_surjective L) hk2
     obtain ⟨e₂⟩ := nonempty_quotient_oTwo_mulEquiv_of_mulEquiv (MulEquiv.subgroupCongr hLmap)
     exact ⟨r, s, hr, hr2, hs, ⟨e₁.trans (e₂.trans e)⟩⟩
-
-omit [Finite H] in
-theorem mem_normalCore_iff {K : Subgroup H} {a : H} :
-    a ∈ K.normalCore ↔ ∀ b : H, b * a * b⁻¹ ∈ K :=
-  Iff.rfl
 
 theorem exists_isL24_of_sup_normalCore [Group.IsSolvable H] (ih : IH24.{u} (Nat.card H))
     (h : Hyp24 S M A) {U : Subgroup H} (hSU : S ≤ U) (hUD : U ⊔ M.normalCore = ⊤)
@@ -514,7 +433,7 @@ theorem exists_isL24_of_sup_normalCore [Group.IsSolvable H] (ih : IH24.{u} (Nat.
         rw [htop]
         exact mem_top _
       exact this
-    · obtain ⟨k, hkK, hkM⟩ := IsConcreteLE.exists_of_lt hK
+    · obtain ⟨k, hkK, hkM⟩ := exists_mem_notMem_of_lt hK
       have hKD : K.map U.subtype ⊔ D = ⊤ := by
         apply h.isCoatom.2
         refine lt_of_le_of_ne (fun m hm => ?_) fun heq => hkM ?_
@@ -526,7 +445,7 @@ theorem exists_isL24_of_sup_normalCore [Group.IsSolvable H] (ih : IH24.{u} (Nat.
           rw [sup_comm]
           exact mul_mem_sup hd ⟨_, hu'K, rfl⟩
         · rw [mem_subgroupOf, heq]
-          exact mem_sup_left ⟨k, hkK, rfl⟩
+          exact Subgroup.mem_sup_left ⟨k, hkK, rfl⟩
       rw [eq_top_iff]
       rintro ⟨u, hu⟩ -
       have hg : u ∈ ((K.map U.subtype ⊔ D : Subgroup H) : Set H) := by
@@ -546,11 +465,11 @@ theorem exists_isL24_of_sup_normalCore [Group.IsSolvable H] (ih : IH24.{u} (Nat.
     intro hle
     apply h.not_le_normalCore
     intro a ha
-    rw [mem_normalCore_iff]
+    rw [mem_normalCore']
     intro g
     obtain ⟨d, hd, u, hu, rfl⟩ := hdec g
     have h1 : u * a * u⁻¹ ∈ M := by
-      have := mem_normalCore_iff.mp
+      have := mem_normalCore'.mp
         (hle (show (⟨a, hAU ha⟩ : U) ∈ A.subgroupOf U from ha)) ⟨u, hu⟩
       rwa [mem_subgroupOf] at this
     have := M.mul_mem (M.mul_mem (hDM hd) h1) (M.inv_mem (hDM hd))
@@ -699,7 +618,7 @@ theorem exists_isL24_of_comap_ne_top [Group.IsSolvable H] (ih : IH24.{u} (Nat.ca
         rw [htop]
         exact mem_top _
       exact this
-    · obtain ⟨k, hkK, hkM⟩ := IsConcreteLE.exists_of_lt hK
+    · obtain ⟨k, hkK, hkM⟩ := exists_mem_notMem_of_lt hK
       have hkM' : (k : H) ∉ M := by rwa [mem_subgroupOf] at hkM
       set K₁ := K.map L₁.subtype with hK₁
       have hMK : M ⊓ L₁ ≤ K₁ := by
@@ -724,12 +643,12 @@ theorem exists_isL24_of_comap_ne_top [Group.IsSolvable H] (ih : IH24.{u} (Nat.ca
     have hxL₁ : x ∈ L₁ := hxbL
     have hconj : A.map (MulAut.conj x).toMonoidHom ≤ M := by
       intro z hz
-      obtain ⟨a, ha, rfl⟩ := mem_map_conj.mp hz
-      have := mem_normalCore_iff.mp
+      obtain ⟨a, ha, rfl⟩ := ct2_mem_map_conj.mp hz
+      have := mem_normalCore'.mp
         (hle (show (⟨a, hAL₁ ha⟩ : L₁) ∈ A.subgroupOf L₁ from ha)) ⟨x, hxL₁⟩
       rwa [mem_subgroupOf] at this
     apply hLb.not_le
-    rw [← hLb.sup_conj (π x) hxbL hxbM, ← map_map_conj, ← Subgroup.map_sup]
+    rw [← hLb.sup_conj (π x) hxbL hxbM, ← subgroup_map_conjugate, ← Subgroup.map_sup]
     exact map_mono (sup_le (h.le_S.trans h.le_M) hconj)
   have hcard : Nat.card L₁ < Nat.card H := by
     have := card_lt_of_lt (lt_top_iff_ne_top.mpr hL₁)
@@ -798,12 +717,12 @@ theorem isL24_top_of_comap_eq_top (h : Hyp24 S M A) (hO : oTwo H = ⊥)
     intro x hx
     refine hstar _ (by rw [← hAS]; exact le_sup_left) ?_
     have := hLb.sup_conj (π x) (by rw [hLbtop]; exact mem_top _) (hnotM x hx)
-    rw [hLbtop, ← map_map_conj, ← Subgroup.map_sup] at this
+    rw [hLbtop, ← subgroup_map_conjugate, ← Subgroup.map_sup] at this
     rw [← hker, ← comap_map_eq, this, comap_top]
   refine ⟨le_top, fun htop => h.isCoatom.1 (eq_top_iff.mpr htop), ?_, fun x _ hx => hsup x hx, ?_⟩
   · rw [relIndex_top_right]
     exact h.not_dvd_index
-  obtain ⟨x, -, hxM⟩ := _root_.IsConcreteLE.exists_of_lt (lt_top_iff_ne_top.mpr h.isCoatom.1)
+  obtain ⟨x, -, hxM⟩ := _root_.exists_mem_notMem_of_lt (lt_top_iff_ne_top.mpr h.isCoatom.1)
   obtain ⟨⟨a, haA⟩, ha1⟩ := ne_bot_iff_exists_ne_one.mp hAbot
   have ha1' : a ≠ 1 := fun h' => ha1 (Subtype.ext h')
   have ha : a * a = 1 := by rw [← pow_two]; exact h.elemAb.2 a haA
@@ -827,7 +746,7 @@ theorem isL24_top_of_comap_eq_top (h : Hyp24 S M A) (hO : oTwo H = ⊥)
       rw [hg, inv_mul_cancel_left, hb]
       rfl
     rw [hconj]
-    exact mul_mem (inv_mem (mem_sup_left (mem_zpowers a))) (mem_sup_right (mem_zpowers g))
+    exact mul_mem (inv_mem (Subgroup.mem_sup_left (mem_zpowers a))) (Subgroup.mem_sup_right (mem_zpowers g))
   set m := orderOf g with hm
   have hm3 : 3 ≤ m := by
     by_contra hlt
@@ -926,7 +845,7 @@ theorem exists_hyperplane_conj_not_mem (h : Hyp24 S M A) {N : Subgroup H} [hNn :
   have hNK : N ≤ K := by
     rw [← hgen]
     exact iSup₂_le fun B hB c hc => ⟨hc.1, hall B hB.1 hB.2 c hc a ha⟩
-  rw [mem_normalCore_iff]
+  rw [mem_normalCore']
   intro g
   have hg : g ∈ ((M ⊔ N : Subgroup H) : Set H) := by
     rw [hMN]
@@ -951,7 +870,7 @@ theorem isL24_zpowers_sup (h : Hyp24 S M A) {B : Subgroup H} (hBA : B ≤ A)
   set L := zpowers y ⊔ A with hLdef
   have ha2 : a * a = 1 := by rw [← pow_two]; exact h.elemAb.2 a haA
   have hai : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha2
-  have hAc : ∀ s ∈ A, ∀ t ∈ A, s * t = t * s := fun s hs t ht => isElemAbelian_comm h.elemAb hs ht
+  have hAc : ∀ s ∈ A, ∀ t ∈ A, s * t = t * s := fun s hs t ht => StandardType.a8nr_comm_of_mem h.elemAb hs ht
   have hBy : ∀ b ∈ B, b * y = y * b := fun b hb => mem_centralizer_iff.mp hyB b hb
   have hAy : ∀ t ∈ A, t * y * t⁻¹ = y ∨ t * y * t⁻¹ = y⁻¹ := by
     intro t ht
@@ -962,7 +881,7 @@ theorem isL24_zpowers_sup (h : Hyp24 S M A) {B : Subgroup H} (hBA : B ≤ A)
       have e : t * y * t⁻¹ = a * ((a⁻¹ * t) * y * (a⁻¹ * t)⁻¹) * a⁻¹ := by group
       rw [e, hBy _ htB, mul_inv_cancel_right, hay]
   have hAN : A ≤ normalizer ((zpowers y : Subgroup H) : Set H) :=
-    le_normalizer_zpowers fun t ht => by
+    Quasithin.G64.le_normalizer_zpowers fun t ht => by
       rcases hAy t ht with h1 | h1 <;> rw [h1]
       · exact mem_zpowers y
       · exact inv_mem (mem_zpowers y)
@@ -972,7 +891,7 @@ theorem isL24_zpowers_sup (h : Hyp24 S M A) {B : Subgroup H} (hBA : B ≤ A)
     rw [hLdef, coe_mul_of_right_le_normalizer_left _ _ hAN] at hx'
     obtain ⟨_, ⟨j, rfl⟩, t, ht, hjt⟩ := hx'
     exact ⟨j, t, ht, hjt⟩
-  have hyL : y ∈ L := mem_sup_left (mem_zpowers y)
+  have hyL : y ∈ L := Subgroup.mem_sup_left (mem_zpowers y)
   have hAL : A ≤ L := le_sup_right
   obtain ⟨n, hn⟩ := (h.isPGroup.to_le h.le_S).exists_card_eq
   have hcardy : Nat.card (zpowers y) = p := by rw [Nat.card_zpowers, hyp]
@@ -1007,7 +926,7 @@ theorem isL24_zpowers_sup (h : Hyp24 S M A) {B : Subgroup H} (hBA : B ≤ A)
   ·
     intro x hx hxM
     obtain ⟨j, t, ht, rfl⟩ := hLmem x hx
-    apply le_antisymm (sup_le hAL (map_conj_le hAL hx))
+    apply le_antisymm (sup_le hAL (Quasithin.MS93.S59.map_conj_le_of_mem hAL hx))
     rw [hLdef]
     refine sup_le ?_ le_sup_left
     rw [zpowers_le]
@@ -1020,9 +939,9 @@ theorem isL24_zpowers_sup (h : Hyp24 S M A) {B : Subgroup H} (hBA : B ≤ A)
         _ = y ^ (2 * j) * a := by rw [h2, ← zpow_add, two_mul]
     have hy2j : y ^ (2 * j) ∈ K := by
       have h1 : (y ^ j * t) * a * (y ^ j * t)⁻¹ ∈ K :=
-        mem_sup_right (mem_map_conj.mpr ⟨a, haA, rfl⟩)
+        Subgroup.mem_sup_right (ct2_mem_map_conj.mpr ⟨a, haA, rfl⟩)
       rw [hconj] at h1
-      have := K.mul_mem h1 (K.inv_mem (mem_sup_left haA : a ∈ K))
+      have := K.mul_mem h1 (K.inv_mem (Subgroup.mem_sup_left haA : a ∈ K))
       rwa [mul_inv_cancel_right] at this
     have hyj : y ^ j ∉ M := fun hyjM => hxM (M.mul_mem hyjM (h.le_M (h.le_S ht)))
     have hne : y ^ (2 * j) ≠ 1 := by
@@ -1157,7 +1076,7 @@ theorem exists_isL24_of_normalCore_eq_bot [Group.IsSolvable H] (h : Hyp24 S M A)
   have hcop : Nat.Coprime 2 (Nat.card N) := by
     rw [hNcard]
     exact Nat.Coprime.pow_right _ ((Nat.coprime_primes Nat.prime_two hp).mpr (Ne.symm hp2))
-  have hNc : ∀ x ∈ N, ∀ y ∈ N, x * y = y * x := fun x hx y hy => isElemAbelian_comm hNel hx hy
+  have hNc : ∀ x ∈ N, ∀ y ∈ N, x * y = y * x := fun x hx y hy => StandardType.a8nr_comm_of_mem hNel hx hy
   obtain ⟨B, hBA, hcardB, c, ⟨hcN, hcB⟩, a, haA, hy⟩ :=
     exists_hyperplane_conj_not_mem h hNc hcop hMN
   set y := c⁻¹ * (a * c * a⁻¹) with hydef
@@ -1174,7 +1093,7 @@ theorem exists_isL24_of_normalCore_eq_bot [Group.IsSolvable H] (h : Hyp24 S M A)
     have hcaB : a * c * a⁻¹ ∈ centralizer (B : Set H) := by
       rw [mem_centralizer_iff]
       intro b hb
-      have hba : Commute b a := (isElemAbelian_comm h.elemAb haA (hBA hb)).symm
+      have hba : Commute b a := (StandardType.a8nr_comm_of_mem h.elemAb haA (hBA hb)).symm
       have hbc : Commute b c := hBc b hb
       exact ((hba.mul_right hbc).mul_right hba.inv_right).eq
     exact mul_mem (inv_mem hcB) hcaB
@@ -1236,7 +1155,7 @@ theorem exists_isL24_of_isSolvable_subgroup {G : Type u} [Group G] [Finite G] {H
   have hcore : ¬ A.subgroupOf H ≤ (M.subgroupOf H).normalCore := by
     intro hle
     obtain ⟨g, hg, a, ha, hgaM⟩ := hAD
-    have := mem_normalCore_iff.mp (hle (show (⟨a, hAH ha⟩ : H) ∈ A.subgroupOf H from ha))
+    have := mem_normalCore'.mp (hle (show (⟨a, hAH ha⟩ : H) ∈ A.subgroupOf H from ha))
       ⟨g, hg⟩
     rw [mem_subgroupOf] at this
     exact hgaM this

@@ -242,11 +242,11 @@ theorem beqB_eq {x b : Bool} (h : beqB x b = true) : x = b := by
 theorem facts_of (c : Ctx k) : ∀ L : List (TE × TE × Bool), pairsOK k L = true → TE.Facts L
   | [], _ => trivial
   | [t], h => by
-    have h' := (Max3S.andB_eq_true h).1
+    have h' := (Spec.andB_split h).1
     rw [TE.Facts, eqRows_eq_beq c]
     exact beqB_eq h'
   | t :: u :: l, h => by
-    obtain ⟨h1, h2⟩ := Max3S.andB_eq_true h
+    obtain ⟨h1, h2⟩ := Spec.andB_split h
     refine ⟨?_, facts_of c (u :: l) h2⟩
     rw [eqRows_eq_beq c]
     exact beqB_eq h1

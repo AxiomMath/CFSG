@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.E6PilotLeviAutBasic
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotCentralizerYLevi
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotLeviRootSL2
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotRootSL2Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -93,7 +95,7 @@ theorem map_yPsi_symm_rootSubgroup_single_one :
       ⟨f4OrbitXUnit K 1 c, f4OrbitXUnit_mem 1 c⟩ := fun c => by
     rw [MulEquiv.symm_apply_eq]
     exact Subtype.ext (coe_yPsi_f4OrbitXUnit 1 c).symm
-  rw [rootSubgroup, closure_subgroupOf_eq hS, MonoidHom.map_closure, MonoidHom.map_closure,
+  rw [rootSubgroup, closure_subgroupOf hS, MonoidHom.map_closure, MonoidHom.map_closure,
     rootSubgroup]
   congr 1
   ext g
@@ -127,7 +129,7 @@ theorem map_yPsi_symm_rootSubgroup_neg_single_one :
       ⟨f4OrbitYUnit K 1 c, f4OrbitYUnit_mem 1 c⟩ := fun c => by
     rw [MulEquiv.symm_apply_eq]
     exact Subtype.ext (coe_yPsi_f4OrbitYUnit 1 c).symm
-  rw [rootSubgroup, closure_subgroupOf_eq hS, MonoidHom.map_closure, MonoidHom.map_closure,
+  rw [rootSubgroup, closure_subgroupOf hS, MonoidHom.map_closure, MonoidHom.map_closure,
     rootSubgroup]
   congr 1
   ext g
@@ -193,7 +195,7 @@ theorem highRootSL2_eq_map_conj_yWeylN :
   have hρ : IsRoot .E6 (e6RepPreHigh 1) := by
     rw [← wordProd_smul_single_three]
     exact IsRoot.smul h3 _
-  rw [← map_conj_map_conj_eq_conj_mul, Subgroup.map_sup, yWeylN,
+  rw [← Subgroup.map_conj_map_conj, Subgroup.map_sup, yWeylN,
     map_conj_prod_weylElt_rootSubgroup K _ h3,
     map_conj_prod_weylElt_rootSubgroup K _ (IsRoot.neg h3),
     smul_neg, wordProd_smul_single_three, Subgroup.map_sup,
@@ -240,8 +242,8 @@ theorem exists_map_spRootSL2_yLeviSpEquiv_eq :
     rw [inv_mul_cancel_right]
   apply Subgroup.map_injective (adjointGroup .E6 K).subtype_injective
   rw [subgroupOf_map_subtype, inf_of_le_left EPilot.highRootSL2_le_adjointGroup, Subgroup.map_map,
-    Subgroup.map_map, subtype_comp_yLeviSpEquiv, map_map_conj_eq_map_conj, hp,
-    map_yLeviSpHom_spRootSL2 hv hvβ, map_conj_map_conj_eq_conj_mul, hmul,
+    Subgroup.map_map, subtype_comp_yLeviSpEquiv, subgroup_map_conjugate, hp,
+    map_yLeviSpHom_spRootSL2 hv hvβ, Subgroup.map_conj_map_conj, hmul,
     highRootSL2_eq_map_conj_yWeylN]
 
 theorem isAutConjIn_yLevi_highRootSL2 :

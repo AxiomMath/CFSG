@@ -25,16 +25,11 @@ abbrev StdType : Type 1 := ℕ → (S : Type) → [Group S] → Prop
 
 @[expose] def T_Sz : StdType := fun n S _ => LieModel S .twistedB2 0 2 n
 
-theorem StdType.lieModel_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
-    {t : CFSG.Assembly.LowTwoRank.StatedLieTag} {m p f : ℕ} (h : LieModel X t m p f) :
-    LieModel Y t m p f :=
-  CFSG.Blueprint.LieModel.of_mulEquiv e h
-
 theorem isoInvariant_T_U3 : StdType.IsoInvariant T_U3 :=
-  fun _ _ _ _ _ e h => ⟨h.1, StdType.lieModel_of_mulEquiv e h.2⟩
+  fun _ _ _ _ _ e h => ⟨h.1, LieModel.of_mulEquiv e h.2⟩
 
 theorem isoInvariant_T_Sz : StdType.IsoInvariant T_Sz :=
-  fun _ _ _ _ _ e h => StdType.lieModel_of_mulEquiv e h
+  fun _ _ _ _ _ e h => LieModel.of_mulEquiv e h
 
 structure FixedRootDatumOf (T : StdType) (D : Type) [Group D] (n : ℕ) (α : MulAut D)
     (S : Subgroup D) : Prop where

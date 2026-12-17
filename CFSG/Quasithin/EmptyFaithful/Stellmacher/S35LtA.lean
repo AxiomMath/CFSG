@@ -82,9 +82,9 @@ theorem claimT (hS : Sit H M S) (hI : CaseI H M) : ClaimT H M := by
   let g : ↥(H ⊔ M) := ⟨x, stab_le l hx⟩
   have hρ' : g • ρ ∈ nbrs l := Std.smul_mem_nbrs_of_stab (g := g) hx hρ
   have hne : g • ρ ≠ ρ := fun h => hxρ (mem_stab_of_smul_eq h)
-  obtain ⟨hc8, hc32⟩ := hI ρ l (g • ρ) (Std.vtype_nbr_S3 hl hρ) (Std.mem_nbrs_symm.mp hρ)
+  obtain ⟨hc8, hc32⟩ := hI ρ l (g • ρ) (Kleidman.F204.vtype_nbr_false hl hρ) (Std.mem_nbrs_symm.mp hρ)
     (Std.mem_nbrs_symm.mp hρ') hne
-  have hZA : Zv l ≤ Vn ρ := Std.Zv_le_Vn (Std.mem_nbrs_symm.mp hρ)
+  have hZA : Zv l ≤ Vn ρ := S34.Zv_le_Vn_nbr (Std.mem_nbrs_symm.mp hρ)
   have hAW : Vn ρ ≤ Wl l :=
     le_iSup₂ (f := fun (ρ : Geo H M) (_ : ρ ∈ nbrs l) => Vn ρ) ρ hρ
   have hZW : Zv l ≤ Wl l := hZA.trans hAW

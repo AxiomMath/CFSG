@@ -3,24 +3,13 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4RowONSevenFix
 public import CFSG.Sporadic.ONOddCore.Involutions
 import CFSG.Sporadic.ONOddCore.CertifiedSimple
+import CFSG.Shared.RankThree.Native.ONTripleRed
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Row
 
 open CFSG.HardMathSupport.Dickson.I271 CFSG.ONSchreier
-
-private theorem center_Pv_eq_bot :
-    Subgroup.center Pv = ⊥ := by
-  have hs : IsSimpleGroup Pv :=
-    @MulEquiv.isSimpleGroup _ _ _ _ CFSG.Sporadic.ONOddCore.fam_on_certified_simplicity.2
-      onEquivPv.symm
-  have hnab : CFSG.RankThree.Native.onSevenA * CFSG.RankThree.Native.onSevenB ≠
-      CFSG.RankThree.Native.onSevenB * CFSG.RankThree.Native.onSevenA := by
-    intro h
-    exact CFSG.RankThree.Native.onSeven_commutator_ne_one
-      (commutatorElement_eq_one_iff_mul_comm.2 h)
-  exact CFSG.Sporadic.Schreier.center_eq_bot_of_simple hs hnab
 
 private theorem exists_involution_centralizing_on7W_zero :
     ∃ u : Pv, u * u = 1 ∧ u ≠ 1 ∧ u * on7W 0 = on7W 0 * u := by
@@ -59,7 +48,7 @@ private theorem exists_inv_of_central_involution
       rw [MulAut.conj_apply] at hx
       calc x * u = (u * x * u⁻¹) * u := by rw [hx]
         _ = u * x := by group
-    rw [center_Pv_eq_bot, Subgroup.mem_bot] at hmem
+    rw [ComponentClassification.RankTwoSporadic.ONan.center_Pv, Subgroup.mem_bot] at hmem
     exact hu1 hmem
   obtain ⟨z, hz, hαz⟩ := on_exists_inv_of_fix_on7W_zero hα2 hα1 hαx
   exact ⟨z, hz, by rwa [MulAut.conj_apply] at hαz⟩

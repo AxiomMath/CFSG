@@ -28,7 +28,7 @@ theorem conj_rootDiagUnit_mem_levi {J : Set (Fin Tag.D4.rank)} (a : Fin Tag.D4.r
       (parabolicLevi Tag.D4 K J).comap (MulAut.conj (rootDiagUnit Tag.D4 a)).toMonoidHom := by
     refine sup_le ?_ ((Subgroup.closure_le _).2 ?_)
     · intro t ht
-      obtain ⟨b, rfl⟩ := torusGroup_le_range ht
+      obtain ⟨b, rfl⟩ := HardMathSupport.Timmesfeld.CrossChar.torusGroup_le_range_rootDiagUnitHom ht
       rw [Subgroup.mem_comap]
       change rootDiagUnit Tag.D4 a * rootDiagUnit Tag.D4 b * (rootDiagUnit Tag.D4 a)⁻¹ ∈
         parabolicLevi Tag.D4 K J

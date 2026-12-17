@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Background.F918H0
 public import CFSG.Quasithin.Background.PGroupIrrTrivial
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.F918P1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Quasithin.Background.F918P1
 
 public section
 
@@ -14,44 +16,11 @@ open CFSG.Open
 variable {W : Type} [CommGroup W] [Finite W]
 
 omit [Finite W] in
-private theorem le_normalizer_of_forall_conj_mem_m5 {H N : Subgroup (MulAut W)}
-    (h : ∀ g ∈ H, ∀ n ∈ N, g * n * g⁻¹ ∈ N) : H ≤ Subgroup.normalizer (N : Set (MulAut W)) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro n
-  refine ⟨h g hg n, fun hn => ?_⟩
-  have h1 := h g⁻¹ (H.inv_mem hg) _ hn
-  have e : g⁻¹ * (g * n * g⁻¹) * g⁻¹⁻¹ = n := by group
-  rwa [e] at h1
-
-omit [Finite W] in
 private theorem D31.Mp_le_M_m5 {M Mp T L : Subgroup (MulAut W)} {V : Subgroup W}
     (hD : D31 M Mp T L V) : Mp ≤ M := by
   rw [hD.Mp_eq]
   exact conjClosure_le fun s hs l hl =>
     M.mul_mem (M.mul_mem (hD.sylow.1 hs) (le_of_mem_cComp hD.comp hl)) (M.inv_mem (hD.sylow.1 hs))
-
-omit [Finite W] in
-private theorem D31.Mp_le_stabSub_orbSup {M Mp T L : Subgroup (MulAut W)} {V : Subgroup W}
-    (hD : D31 M Mp T L V) : Mp ≤ stabSub (orbSup T V) := by
-  have hTn : T ≤ Subgroup.normalizer (Mp : Set (MulAut W)) := by
-    rw [hD.Mp_eq]; exact le_normalizer_conjClosure L T
-  have hinv : ∀ x ∈ Mp, ∀ v ∈ V, x v ∈ V := (mem_irrPlus_top_iff.mp hD.irr).1
-  have key : ∀ x ∈ Mp, ∀ u ∈ orbSup T V, x u ∈ orbSup T V := by
-    intro x hx u hu
-    have hle : orbSup T V ≤ (orbSup T V).comap x.toMonoidHom := by
-      refine orbSup_le fun s hs => ?_
-      rintro _ ⟨v, hv, rfl⟩
-      have hx' : s⁻¹ * x * s ∈ Mp := (Subgroup.mem_normalizer_iff''.mp (hTn hs) x).mp hx
-      show x (s v) ∈ orbSup T V
-      have h1 : x (s v) = s ((s⁻¹ * x * s) v) := by simp [MulAut.mul_apply]
-      rw [h1]
-      exact map_le_orbSup hs ⟨_, hinv _ hx' v hv, rfl⟩
-    exact hle hu
-  intro x hx u
-  refine ⟨fun h => ?_, fun h => key x hx u h⟩
-  have := key x⁻¹ (Mp.inv_mem hx) _ h
-  simpa using this
 
 omit [Finite W] in
 private theorem D31.exists_ne_orbSup {M Mp T L : Subgroup (MulAut W)} {V : Subgroup W}
@@ -105,7 +74,7 @@ private theorem pCoreOf_autSub_orbSup_eq_bot_aux {M Mp T L : Subgroup (MulAut W)
   have hLc : L ∈ cComp (Mp ⊔ T) := cComp_mem_of_le hD.comp hLX hXM
   have hcomp : CFSG.IsComponent (L.subgroupOf (Mp ⊔ T)) :=
     ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hLX).symm hD.quasi,
-      A3.subnormal_top_iff.mp (subnormal_of_mem_cComp (subgroupOf_mem_cComp hLc))⟩
+      IsSubnormal.top_iff.mp (subnormal_of_mem_cComp (subgroupOf_mem_cComp hLc))⟩
   have hLY : ∀ l ∈ L, ∀ y : ↥(Mp ⊔ T), y ∈ Yt → l * (y : MulAut W) = y * l := by
     rcases CFSG.LocalCores.component_normal_subgroup hcomp hYtn with h | h
     · exfalso
@@ -154,10 +123,10 @@ private theorem pCoreOf_autSub_orbSup_eq_bot_aux {M Mp T L : Subgroup (MulAut W)
     exact hMpY m hm y hy
   have hPn : Mp ⊔ T ≤ Subgroup.normalizer (P : Set (MulAut W)) := by
     refine sup_le ?_ ?_
-    · refine le_normalizer_of_forall_conj_mem_m5 fun m hm p hp => ?_
+    · refine le_normalizer_of_conj' fun m hm p hp => ?_
       rw [← hPMp p hp m hm, mul_inv_cancel_right]
       exact hp
-    · refine le_normalizer_of_forall_conj_mem_m5 fun s hs p hp => ?_
+    · refine le_normalizer_of_conj' fun s hs p hp => ?_
       obtain ⟨hp1, hp2⟩ := Subgroup.mem_inf.mp hp
       obtain ⟨y, hy, hyp⟩ := Subgroup.mem_map.mp hp1
       have h1 : (⟨s, hTX hs⟩ * y * ⟨s, hTX hs⟩⁻¹ : ↥(Mp ⊔ T)) ∈ Yt := hYtn.conj_mem y hy _

@@ -6,6 +6,7 @@ public import CFSG.Certificates.Kernel.Common.F2Dot
 public import Mathlib.Data.Nat.Totient
 public import Mathlib.Data.Sym.Sym2.Init
 public import Mathlib.Tactic.NormNum.GCD
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -60,15 +61,6 @@ theorem wfrom_mem' (x : ℕ → G) (e : ℕ) {k m n : ℕ} (h : k + m ≤ n) :
     wfrom x e k m ∈ Subgroup.closure (x '' Set.Ico k n) :=
   Subgroup.closure_mono (Set.image_mono fun j (hj : j ∈ Set.Ico k (k + m)) =>
     (⟨hj.1, by have := hj.2; omega⟩ : j ∈ Set.Ico k n)) (wfrom_mem x e m k)
-
-theorem closure_sub_of_mul [Finite G] {gens S : Set G} (h1 : (1 : G) ∈ S)
-    (hcl : ∀ y ∈ S, ∀ g ∈ gens, y * g ∈ S) : ∀ y ∈ Subgroup.closure gens, y ∈ S := by
-  intro y hy
-  have hsub : (Subgroup.closure gens).toSubmonoid = Submonoid.closure gens :=
-    Subgroup.closure_toSubmonoid_of_finite
-  have hy' : y ∈ Submonoid.closure gens := by rw [← hsub]; exact hy
-  exact Submonoid.closure_induction_right (motive := fun m _ => m ∈ S) h1
-    (fun m _ g hg hm => hcl m hm g hg) hy'
 
 structure PcRel (x : ℕ → G) (n : ℕ) : Prop where
   sq : ∀ k < n, x k * x k ∈ Subgroup.closure (x '' Set.Ico (k + 1) n)

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismGeneration
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherFieldInvolution
 public import CFSG.LinearAlgebra.LinearGroups.Perfect
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -10,27 +11,6 @@ namespace CFSG.EvenSmallLie.UnitarySix.YamadaInputs
 
 open Subgroup Matrix CFSG.LocalAnalysis.ComponentInitial.LinearFlag CFSG.ComponentClassification
 open scoped MatrixGroups
-
-theorem eq_of_inv_mul_mem_center {H M : Type*} [Group H] [Group M] [Group.IsPerfect H]
-    (f g : H →* M) (hfg : ∀ x, (f x)⁻¹ * g x ∈ center M) : f = g := by
-  let d : H →* center M :=
-    { toFun := fun x => ⟨(f x)⁻¹ * g x, hfg x⟩
-      map_one' := by ext; simp
-      map_mul' := fun x y => by
-        ext
-        have hc := mem_center_iff.mp (hfg x) ((f y)⁻¹)
-        change (f (x * y))⁻¹ * g (x * y) = (f x)⁻¹ * g x * ((f y)⁻¹ * g y)
-        calc (f (x * y))⁻¹ * g (x * y) = (f y)⁻¹ * ((f x)⁻¹ * g x) * g y := by
-              rw [map_mul, map_mul]
-              group
-          _ = (f x)⁻¹ * g x * ((f y)⁻¹ * g y) := by
-              rw [hc]
-              group }
-  ext x
-  have hx : x ∈ d.ker := Group.Abelianization.commutator_le_ker d
-    (by rw [Group.IsPerfect.commutator_eq_top]; trivial)
-  have h1 : (f x)⁻¹ * g x = 1 := congrArg Subtype.val hx
-  exact (inv_mul_eq_one.mp h1)
 
 section Standard
 
@@ -69,7 +49,7 @@ theorem descendAut_stdSL (A : GL (Fin n) F) (σ : F ≃+* F) (ε : ℕ) :
 
 theorem eq_of_descendAut_eq (hn : 3 ≤ n) {β β' : MulAut SL(n, F)}
     (h : descendAut n F β = descendAut n F β') : β = β' := by
-  have := CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (K := F) hn
+  have := ClassicalModels.specialLinear_isPerfect_of_three_le (K := F) hn
   have hfg := eq_of_inv_mul_mem_center β.toMonoidHom β'.toMonoidHom fun x => by
     have h1 := congrArg (fun γ : MulAut (projectiveSL n F) => γ (proj n F x)) h
     simp only [descendAut_proj] at h1
@@ -88,7 +68,7 @@ theorem exists_stdSL_lift (hn : 3 ≤ n) (ψ : SL(n, F) →* K) (hψ : Function.
     ∃ (A : GL (Fin n) F) (σ : F ≃+* F) (ε : ℕ), ε ≤ 1 ∧
       ∀ x, t * (ψ x : G) * t⁻¹ = ψ (stdSL n F A σ ε x) := by
   classical
-  have := CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (K := F) hn
+  have := ClassicalModels.specialLinear_isPerfect_of_three_le (K := F) hn
   set N : Subgroup K := (scalars n F).map ψ with hN
   have hNc : N ≤ center K := by
     rintro _ ⟨z, hz, rfl⟩

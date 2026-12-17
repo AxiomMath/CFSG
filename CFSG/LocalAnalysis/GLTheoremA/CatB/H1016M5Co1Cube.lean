@@ -1,11 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1016M5Defs
-public import Certificates.Certificate3024
 public import Certificates.Certificate10145
 public import Certificates.Certificate13670
 import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264SporCo15
 import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabMFiveFixData
+import CFSG.Shared.Certificates.Kernel.Co1FiveComp.Glue
 
 public section
 
@@ -76,7 +76,7 @@ private theorem cube_facts_of {G : Type} [Group G] [Finite G] {Q A0 : Subgroup G
 
 private theorem g1_fixFree (hG : GOK) (v : Fin 24 → ZMod 2)
     (hv : (((g1 hG 1 : ↥GA) : GL24) : Matrix (Fin 24) (Fin 24) (ZMod 2)) *ᵥ v = v) : v = 0 := by
-  obtain ⟨-, hd0, -, -, -⟩ := KD264Gen.Co15.comp_parts Certificates.certificate10145
+  obtain ⟨-, hd0, -, -, -⟩ := KD264Gen.Co15.comp_parts CertificateChecks.KernelCo1FiveComp.compOK_eq_true
   have hpl := (planeOK_parts (globalOK_parts hG).2.2.2.2).2.2 1 (by norm_num)
   have hx : MRep CFSG.HardMathSupport.Dickson.I271.TabCo1.repD0 ((g1 hG 1 : ↥GA) : GL24) :=
     hd0 ▸ rep_a0Row hG hpl.1
@@ -88,11 +88,11 @@ private theorem g1_fixFree (hG : GOK) (v : Fin 24 → ZMod 2)
   exact congrArg Subtype.val (@Subsingleton.elim _ hsub ⟨v, hv⟩ ⟨0, Matrix.mulVec_zero _⟩)
 
 theorem co1FiveCubeFacts_holds : Co1FiveCubeFacts := by
-  have hG : GOK := Certificates.certificate13670
-  have : Finite ↥GA := Nat.finite_of_card_ne_zero (by rw [card_GA_eq]; norm_num)
+  have hG : GOK := CertificateChecks.KernelCo1FiveK.globalOK_eq_true
+  have : Finite ↥GA := Nat.finite_of_card_ne_zero (by rw [Sporadic.Co1Schreier.card_GA]; norm_num)
   exact cube_facts_of (Q := Qsub) (A0 := A0 hG)
-    (by rw [card_Qsub hG, factorization_card_GA_five]; norm_num) (card_A0 hG)
-    (fun A hAQ hA h125 => KD264Gen.Co15.le_A0 hG Certificates.certificate10145 hAQ hA h125)
+    (by rw [card_Qsub hG, CertificateChecks.KernelCo1Five.val_five]; norm_num) (card_A0 hG)
+    (fun A hAQ hA h125 => KD264Gen.Co15.le_A0 hG CertificateChecks.KernelCo1FiveComp.compOK_eq_true hAQ hA h125)
     (fun j => ∀ v : Fin 24 → ZMod 2,
       ((j : GL (Fin 24) (ZMod 2)) : Matrix (Fin 24) (Fin 24) (ZMod 2)) *ᵥ v = v → v = 0)
     (fun x g hx v hv => by

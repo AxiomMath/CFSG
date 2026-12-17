@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.TypesForms
 public import CFSG.GroupTheory.WeirSylow.OrthogonalOrders
+import CFSG.Mathlib.Data.ZMod.IntUnitsPower
 
 public section
 
@@ -13,12 +14,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open QuadraticMap CFSG.GroupTheory.WeirSylow
 open CFSG.LieType.Universal.Spin (quadPlus quadMinus quadOdd)
 open CFSG.ComponentClassification.CatalogueBOddQuadratic
-
-private theorem aux_units_neg_one_pow_even {n : ℕ} (h : Even n) : (-1 : ℤˣ) ^ n = 1 := by
-  obtain ⟨k, rfl⟩ := h
-  rw [show k + k = 2 * k by ring, pow_mul]
-  have h2 : (-1 : ℤˣ) ^ 2 = 1 := by decide
-  rw [h2, one_pow]
 
 private theorem aux_finrank_quadPlus (m : ℕ) :
     Module.finrank (ZMod 3) (Fin m ⊕ Fin m → ZMod 3) = 2 * m := by
@@ -69,7 +64,7 @@ private theorem aux_neg_one_pow_quadPlus_prod (d : ℕ) :
     (-1 : ℤˣ) ^ (Module.finrank (ZMod 3) (Fin d ⊕ Fin d → ZMod 3) *
       Module.finrank (ZMod 3) (Fin 1 ⊕ Fin 1 → ZMod 3)) = 1 := by
   rw [aux_finrank_quadPlus d, aux_finrank_quadPlus 1]
-  refine aux_units_neg_one_pow_even ?_
+  refine neg_one_pow_units_of_even ?_
   rw [show (2 * d) * (2 * 1) = 2 * (2 * d) by ring]
   exact even_two_mul _
 
@@ -77,7 +72,7 @@ private theorem aux_neg_one_pow_quadOdd_prod (d : ℕ) :
     (-1 : ℤˣ) ^ (Module.finrank (ZMod 3) (Fin d ⊕ Fin d → ZMod 3) *
       Module.finrank (ZMod 3) (ZMod 3)) = 1 := by
   rw [aux_finrank_quadPlus d, Module.finrank_self, mul_one]
-  exact aux_units_neg_one_pow_even (even_two_mul d)
+  exact neg_one_pow_units_of_even (even_two_mul d)
 
 theorem quadSign_quadPlus (d : ℕ) : quadSign (quadPlus d (ZMod 3)) = 1 := by
   induction d with

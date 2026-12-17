@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGOrthRk1Defs
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentySpCoord
 public import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerOrth
 import CFSG.LocalAnalysis.StandardType.GGOrthFrameModelAux
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -28,7 +29,7 @@ theorem TBJOmData.mem_reflFixed_iff {K : Type} [Field K] [Finite K] [CharP K 2] 
     · exact le_of_eq Δ.τ_range (MonoidHom.mem_range.mpr ⟨f, rfl⟩)
     · have hfa : f i = f j := (ggOFM_mem_reflFixedCoord_iff f).mp hf
       have hfix : SpCoord.permAut (Equiv.swap i j) f = f :=
-        ggOFM_permAut_swap_eq_self_of_eq hfa
+        permAut_swap_eq_self hfa
       have h1 : w * Δ.τ f * w⁻¹ = Δ.τ f := by rw [hw f, hfix]
       exact (mul_inv_eq_iff_eq_mul).mp h1
   · rintro ⟨ht, hcomm⟩
@@ -123,7 +124,7 @@ theorem TBJOmData.card_reflFixed {K : Type} [Field K] [Finite K] [CharP K 2] {V 
   have hA : Nat.card ↥A = p ^ r := by
     rw [← Δ.τ_range]
     rw [(Nat.card_congr (MonoidHom.ofInjective (f := Δ.τ) Δ.τ_inj).toEquiv).symm,
-      ggTBJSpC_card_coord p r]
+      FrameBs.card_zmodFrame p r]
   calc
     Nat.card ↥(Δ.reflFixed i j) * p = Nat.card ↥(reflFixedCoord p r i j) * p := by rw [hmap]
     _ = p ^ r := hcoord
@@ -138,7 +139,7 @@ theorem TBJOmData.card_reflFixedPos {K : Type} [Field K] [Finite K] [CharP K 2] 
   have hA : Nat.card ↥A = p ^ r := by
     rw [← Δ.τ_range]
     rw [(Nat.card_congr (MonoidHom.ofInjective (f := Δ.τ) Δ.τ_inj).toEquiv).symm,
-      ggTBJSpC_card_coord p r]
+      FrameBs.card_zmodFrame p r]
   calc
     Nat.card ↥(Δ.reflFixedPos i j) * p = Nat.card ↥(reflFixedCoordPos p r i j) * p := by
       rw [hmap]

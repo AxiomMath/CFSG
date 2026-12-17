@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10S105S
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4Conj
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -38,7 +39,7 @@ theorem sec10_exists_g [Finite G] (h37 : Asc82Lemma37) (h103 : Asc82Lemma103)
     exact h
   have hS2 : IsPGroup 2 S := hctx.sylow.2.1
   have hSsyl : IsSylow2Of S (centralizer ({t * z} : Set G)) := by
-    obtain ⟨P, hPsyl, hSP⟩ := exists_isSylow2Of_ge hS2 hST
+    obtain ⟨P, hPsyl, hSP⟩ := sec68_exists_sylow_ge hS2 hST
     obtain ⟨c1, -, hc1⟩ := IsSylow2Of.exists_conj_mem hS1syl hPsyl
     have hmap : P.map (MulAut.conj c1⁻¹).toMonoidHom = CFSG.conjugate S g0 := by
       apply le_antisymm
@@ -70,15 +71,15 @@ theorem sec10_exists_g [Finite G] (h37 : Asc82Lemma37) (h103 : Asc82Lemma103)
     Subgroup.mem_centralizer_singleton_iff.mp hcT
   have hg_conj : CFSG.conjugate S g = S := by
     ext x
-    have h1 : x ∈ CFSG.conjugate S g ↔ g * x * g⁻¹ ∈ S := mem_conjugate_iff'
+    have h1 : x ∈ CFSG.conjugate S g ↔ g * x * g⁻¹ ∈ S := ASVolI.ChIJK.burnsideI2BN_mem_conjugate
     have h2 : g * x * g⁻¹ = g0 * (c⁻¹ * x * c) * g0⁻¹ := by
       rw [hgdef]; group
     have h3 : g0 * (c⁻¹ * x * c) * g0⁻¹ ∈ S ↔
         c⁻¹ * x * c ∈ CFSG.conjugate S g0 :=
-      (mem_conjugate_iff' (H := S) (g := g0) (x := c⁻¹ * x * c)).symm
+      (ASVolI.ChIJK.burnsideI2BN_mem_conjugate (X := S) (g := g0) (x := c⁻¹ * x * c)).symm
     rw [h1, h2, h3]
     exact (hcsc x).symm
-  have hgN : g ∈ normalizer (S : Set G) := mem_normalizer_of_conjugate_eq hg_conj
+  have hgN : g ∈ normalizer (S : Set G) := CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' hg_conj
   have ht2sq : t * t = 1 := by
     have h := pow_orderOf_eq_one t
     rw [ht2] at h
@@ -115,7 +116,7 @@ theorem sec10_exists_g [Finite G] (h37 : Asc82Lemma37) (h103 : Asc82Lemma103)
     have hconj_sup : g⁻¹ * z * g ∈ zpowers z ⊔ zpowers t := by
       rwa [h103 G t L S z hctx.toSec10Z] at hconj_omega
     have hconj_ord : orderOf (g⁻¹ * z * g) = 2 := by
-      rw [orderOf_conjugate_eq]; exact hz2
+      rw [GF2Type.CenterFour.orderOf_conj_eq']; exact hz2
     rcases sec10_two_elem_cases hzt hz2 ht2 hconj_sup hconj_ord with h | h | h
     · exact h
     · exact absurd h (sec10_not_conj_z h37 hctx g)

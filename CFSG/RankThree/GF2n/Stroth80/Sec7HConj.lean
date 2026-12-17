@@ -13,7 +13,7 @@ open scoped commutatorElement
 theorem sec7H_conj {G : Type} [Group G] [Finite G] (x : G) (V Z B' : Subgroup G)
     (hxV : conjSubgroup x V = V) (hxZ : conjSubgroup x Z = Z) :
     (V ⊓ QB (conjSubgroup x B')) ⊔ Z = conjSubgroup x ((V ⊓ QB B') ⊔ Z) := by
-  rw [conjSubgroup_sup', conjSubgroup_inf, hxV, hxZ, QB_conj]
+  rw [Tim77.conjSubgroup_sup_t77, conjSubgroup_inf, hxV, hxZ, QB_conj]
 
 theorem sec7H_inf_conj_le {G : Type} [Group G] {V Z Q : Subgroup G} (hZV : Z ≤ V)
     (hVQ : ∀ v ∈ V, ∀ q ∈ Q, ⁅v, q⁆ ∈ Z) {p : G} (hp : p ∈ Q) (T : Subgroup G) :

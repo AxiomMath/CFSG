@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y7CBGen
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y7CBGl3
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y7CBJ
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -13,25 +14,6 @@ open Subgroup CFSG.Open CFSG.OddStandard.HigherRank.G2Three
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
-
-private theorem isElemAbelian_top_iff {Γ : Type} [Group Γ] {X : Subgroup Γ} :
-    IsElemAbelian 2 (⊤ : Subgroup X) ↔ IsElemAbelian 2 X := by
-  constructor
-  · intro h
-    refine ⟨IsMulCommutative.of_comm ?_, ?_⟩
-    · intro a b
-      exact congrArg Subtype.val
-        (h.1.is_comm.comm (⟨a, trivial⟩ : ↥(⊤ : Subgroup X)) ⟨b, trivial⟩)
-    · intro x hx
-      have hx2 := h.2 ⟨x, hx⟩ trivial
-      simpa using congrArg (fun z : X => (z : Γ)) hx2
-  · intro h
-    have := h.1
-    refine ⟨IsMulCommutative.of_comm ?_, ?_⟩
-    · intro a b
-      exact Subtype.ext (mul_comm' a.1 b.1)
-    · intro x _
-      exact Subtype.ext (h.2 (x : Γ) x.2)
 
 private theorem isPGroup_zpowers_of_orderOf_dvd {Γ : Type} [Group Γ] {p N : ℕ} {x : Γ}
     (h : orderOf x ∣ N) (hN : ∃ n, N ∣ p ^ n) : IsPGroup p ↥(zpowers x) := by
@@ -173,7 +155,7 @@ theorem y7c_B_M6_gen (c : Ctx7 G L) (hb : B7Std c) : y7cM6C c ≤ ⁅y7cJC c, y7
     exact y7c_cent_three_of_iso e hkbarJ haJ hkbar_ne hkbar3 ha2 hcomm
   have hW : IsElemAbelian 2 (y7cM6C c) := isElemAbelian_top_iff.mp (y7c_B_M6_E c hb).1
   refine y7c_gen_of_fpf hW hkbarJ hkW ?_
-  exact y7c_fpf_of_cent_t hW (y7c_B_t_sq c hb) htW (y7c_cent_le_A c hb) hkt hkW hkA
+  exact y7c_fpf_of_cent_t hW (y7cTC_sq' c hb) htW (y7c_cent_le_A c hb) hkt hkW hkA
 
 theorem y7c_B_M7_gen (c : Ctx7 G L) (hb : B7Std c) : y7cM7C c ≤ ⁅y7cJC c, y7cM7C c⁆ := by
   obtain ⟨k, hkB, hk3, hk1⟩ := y7c_exists_yB hb.hH
@@ -256,6 +238,6 @@ theorem y7c_B_M7_gen (c : Ctx7 G L) (hb : B7Std c) : y7cM7C c ≤ ⁅y7cJC c, y7
     exact y7c_cent_three_of_iso e hkbarJ haJ hkbar_ne hkbar3 ha2 hcomm
   have hW : IsElemAbelian 2 (y7cM7C c) := isElemAbelian_top_iff.mp (y7c_B_M7_E c hb).1
   refine y7c_gen_of_fpf hW hkbarJ hkW ?_
-  exact y7c_fpf_of_cent_t hW (y7c_B_t_sq c hb) htW (y7c_cent_le_B c hb) hkt hkW hkA
+  exact y7c_fpf_of_cent_t hW (y7cTC_sq' c hb) htW (y7c_cent_le_B c hb) hkt hkW hkA
 
 end CFSG.OddStandard.HigherRank.YamadaG23

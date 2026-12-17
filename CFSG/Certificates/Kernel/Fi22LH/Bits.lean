@@ -3,6 +3,7 @@ module
 public import CFSG.Certificates.Kernel.Fi22LH.Defs
 public import Std.Tactic.BVDecide.Normalize.BitVec
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Init.Data.UInt.BasicAux
 
 public section
 
@@ -12,13 +13,6 @@ open CFSG.Sporadic.Fi22.Native CFSG.Sporadic.Th.Native
 
 @[expose] def BitsIs (B : Bits) (S : Nat → Prop) : Prop :=
   B.size = 55 ∧ ∀ y < 3520, bitAt B y = true ↔ S y
-
-theorem bne_toNat (a : UInt64) : (a != 0) = (a.toNat != 0) := by
-  rcases Decidable.em (a = 0) with h | h
-  · subst h
-    rfl
-  · have h' : a.toNat ≠ 0 := fun e => h (UInt64.toNat_inj.1 (by rw [e]; rfl))
-    rw [bne_iff_ne.2 h, bne_iff_ne.2 h']
 
 theorem bitAt_eq (B : Bits) (x : Nat) : bitAt B x = (B[x / 64]!).toNat.testBit (x % 64) := by
   unfold bitAt
@@ -31,10 +25,6 @@ theorem bitAt_eq (B : Bits) (x : Nat) : bitAt B x = (B[x / 64]!).toNat.testBit (
     rfl
   rw [bne_toNat, h1]
   rfl
-
-theorem testBit_toNat_ge (w : UInt64) {i : Nat} (hi : 64 ≤ i) : w.toNat.testBit i = false :=
-  Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le (UInt64.toNat_lt w)
-    (Nat.pow_le_pow_right (by omega) hi))
 
 theorem bits_ext {B C : Bits} (hB : B.size = 55) (hC : C.size = 55)
     (h : ∀ x < 3520, bitAt B x = bitAt C x) : B = C := by

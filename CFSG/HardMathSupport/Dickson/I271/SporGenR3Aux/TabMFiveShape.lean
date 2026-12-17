@@ -11,6 +11,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBri
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.KD26
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -38,7 +39,7 @@ theorem CentFiveA.of_equiv {G G' : Type} [Group G] [Group G'] (e : G ≃* G') (h
     CentFiveA G := by
   intro k hk hinv
   have h1 := h (e k) (by rw [MulEquiv.orderOf_eq]; exact hk) (hinv.map e)
-  rwa [natCard_centralizer_mulEquiv] at h1
+  rwa [card_centralizer_equiv] at h1
 
 end Residuals
 

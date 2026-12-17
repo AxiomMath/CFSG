@@ -163,26 +163,26 @@ theorem c48Case6_of_img (h : HypC28 H R M L V) (hK : CFSG.Open.IsComponentOf K H
       conjClosure_eq_self (le_normalizer_conjClosure L M)]
   set e : ↥(conjClosure L M) ≃* ↥(img (sporN H K) (conjClosure L M)) :=
     MulEquiv.ofBijective (imgHom hL0X) ⟨imgHom_M0_injective h h31 hZ, imgHom_surjective hL0X⟩
-  refine ⟨IsSporadic.of_mulEquiv (kEquivKStar hK hZ).symm hJ4, ?_, ?_⟩
+  refine ⟨isSporadic_congr (kEquivKStar hK hZ).symm hJ4, ?_, ?_⟩
   · rw [hL]
     exact isShort2_of_img h h31 hS
   · rcases hcase with ⟨h24, hext⟩ | ⟨h5, hext⟩
     · left
       refine ⟨?_, ?_⟩
       · rw [hL]
-        exact IsSporadic.of_mulEquiv (modO2EquivL h h31).symm h24
+        exact isSporadic_congr (modO2EquivL h h31).symm h24
       · unfold C31Case6M24 at hext ⊢
         rw [hM0eq] at hext
         exact isExt_of_mulEquiv e.symm (fun f h => isE2_of_mulEquiv f h)
-          (fun f h => IsSporadic.of_mulEquiv f h) hext
+          (fun f h => isSporadic_congr f h) hext
     · right
       refine ⟨?_, ?_⟩
       · rw [hL]
-        exact Setup.Family.statedClassicalModel_of_mulEquiv (modO2EquivL h h31).symm h5
+        exact Open.StatedAPI.statedClassicalModel_of_mulEquiv (modO2EquivL h h31).symm h5
       · unfold C31Case6L5 at hext ⊢
         rw [hM0eq] at hext
         exact isExt_of_mulEquiv e.symm (fun f h => isE2_of_mulEquiv f h)
-          (fun f h => Setup.Family.statedClassicalModel_of_mulEquiv f h) hext
+          (fun f h => Open.StatedAPI.statedClassicalModel_of_mulEquiv f h) hext
 
 end Hyp
 

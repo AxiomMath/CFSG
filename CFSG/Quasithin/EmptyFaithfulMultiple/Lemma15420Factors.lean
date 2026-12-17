@@ -2,6 +2,11 @@ module
 
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma15419
 public import CFSG.Quasithin.Vol2.Ch1Sec3Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -10,22 +15,6 @@ namespace CFSG.Quasithin.EmptyFaithfulMultiple
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
 
 variable {G : Type*} [Group G]
-
-theorem commutator_le_of_le_normalizer {H K : Subgroup G}
-    (hK : K ≤ Subgroup.normalizer (H : Set G)) : ⁅H, K⁆ ≤ H := by
-  rw [Subgroup.commutator_le]
-  intro h hh k hk
-  have hk' : k * h⁻¹ * k⁻¹ ∈ H := (Subgroup.mem_normalizer_iff.mp (hK hk) h⁻¹).mp (H.inv_mem hh)
-  have e : h * k * h⁻¹ * k⁻¹ = h * (k * h⁻¹ * k⁻¹) := by group
-  rw [commutatorElement_def, e]
-  exact H.mul_mem hh hk'
-
-theorem mul_comm_of_sq_eq_one {U : Subgroup G} (hU2 : ∀ u ∈ U, u * u = 1) {a b : G}
-    (ha : a ∈ U) (hb : b ∈ U) : a * b = b * a := by
-  have hab : (a * b)⁻¹ = a * b := inv_eq_of_mul_eq_one_right (hU2 _ (U.mul_mem ha hb))
-  have ha' : a⁻¹ = a := inv_eq_of_mul_eq_one_right (hU2 _ ha)
-  have hb' : b⁻¹ = b := inv_eq_of_mul_eq_one_right (hU2 _ hb)
-  rw [← hab, mul_inv_rev, ha', hb']
 
 theorem le_commutator_of_card_eq_four [Finite G] {U V W : Subgroup G} (hU : Nat.card U = 4)
     (hU2 : ∀ u ∈ U, u * u = 1) (hUV : U ≤ V) {w : G} (hw : w ∈ W) (hodd : Odd (orderOf w))
@@ -73,13 +62,13 @@ theorem inf_centralizer_commutator_le_pCoreOf [Finite G] {V A : Subgroup G}
   set W := (⁅V, A⁆ : Subgroup G) with hWdef
   set Q := pCoreOf 2 A with hQdef
   set C := A ⊓ Subgroup.centralizer (W : Set G) with hCdef
-  have hWV : W ≤ V := commutator_le_of_le_normalizer hAV
+  have hWV : W ≤ V := comm_le_of_le_normalizer hAV
   have hW2 : ∀ w ∈ W, w * w = 1 := fun w hw => by rw [← sq]; exact hV.2 w (hWV hw)
   have hQA : Q ≤ A := CFSG.LieType.BorelTits.pCoreOf_le 2 A
   have hQ2 : IsPGroup 2 Q := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 A
   have hAQ : A ≤ Subgroup.normalizer (Q : Set G) := CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 A
   have hAW : A ≤ Subgroup.normalizer (W : Set G) := fun a ha =>
-    A4.mem_normalizer_commutator (hAV ha) (Subgroup.le_normalizer ha)
+    mem_normalizer_commutator' (hAV ha) (Subgroup.le_normalizer ha)
   by_contra hle
   have hB : A ≤ Q ⊔ C := by
     have hQB : Q ≤ Q ⊔ C := le_sup_left
@@ -105,7 +94,7 @@ theorem inf_centralizer_commutator_le_pCoreOf [Finite G] {V A : Subgroup G}
       (Subgroup.zpowers_le).mpr (hAW hqA)
     have hcard : 2 ∣ Nat.card W := by rw [h4]; norm_num
     obtain ⟨w₀, hw₀, hw₀1, hw₀C⟩ :=
-      exists_ne_one_mem_centralizer_of_isPGroup (hQ2.to_le (Subgroup.zpowers_le.mpr hq)) hqW hcard
+      exists_ne_one_mem_centralizer_of_two_dvd (hQ2.to_le (Subgroup.zpowers_le.mpr hq)) hqW hcard
     have hqw : q * w₀ = w₀ * q :=
       Subgroup.mem_centralizer_iff.mp hw₀C q (Subgroup.mem_zpowers q)
     have hcw : c * w₀ = w₀ * c := (Subgroup.mem_centralizer_iff.mp hc.2 w₀ hw₀).symm
@@ -161,21 +150,21 @@ theorem le_or_le_of_card_commutator_eq_four [Finite G] {V X X₁ X₂ W : Subgro
   have hX₂X : X₂ ≤ X := hX ▸ le_sup_right
   set V₁ := (⁅V, X₁⁆ : Subgroup G) with hV₁def
   set V₂ := (⁅V, X₂⁆ : Subgroup G) with hV₂def
-  have hV₁V : V₁ ≤ V := commutator_le_of_le_normalizer (hX₁X.trans hXV)
-  have hV₂V : V₂ ≤ V := commutator_le_of_le_normalizer (hX₂X.trans hXV)
+  have hV₁V : V₁ ≤ V := comm_le_of_le_normalizer (hX₁X.trans hXV)
+  have hV₂V : V₂ ≤ V := comm_le_of_le_normalizer (hX₂X.trans hXV)
   have hV₁2 : ∀ v ∈ V₁, v * v = 1 := fun v hv => by rw [← sq]; exact hV.2 v (hV₁V hv)
   have hV₂2 : ∀ v ∈ V₂, v * v = 1 := fun v hv => by rw [← sq]; exact hV.2 v (hV₂V hv)
   have hXN₁ : X ≤ Subgroup.normalizer (V₁ : Set G) := fun x hx =>
-    A4.mem_normalizer_commutator (hXV hx) (hN₁ hx)
+    mem_normalizer_commutator' (hXV hx) (hN₁ hx)
   have hXN₂ : X ≤ Subgroup.normalizer (V₂ : Set G) := fun x hx =>
-    A4.mem_normalizer_commutator (hXV hx) (hN₂ hx)
+    mem_normalizer_commutator' (hXV hx) (hN₂ hx)
   have hC₁ : X₁ ≤ Subgroup.centralizer (V₂ : Set G) := by
-    have h1 : ⁅V₂, X₁⁆ ≤ V₂ := commutator_le_of_le_normalizer (hX₁X.trans hXN₂)
+    have h1 : ⁅V₂, X₁⁆ ≤ V₂ := comm_le_of_le_normalizer (hX₁X.trans hXN₂)
     have h2 : ⁅V₂, X₁⁆ ≤ V₁ := Subgroup.commutator_mono hV₂V le_rfl
     have h3 : ⁅V₂, X₁⁆ = ⊥ := le_bot_iff.mp (hVinf ▸ le_inf h2 h1)
     exact Subgroup.le_centralizer_iff.mp (Subgroup.commutator_eq_bot_iff_le_centralizer.mp h3)
   have hC₂ : X₂ ≤ Subgroup.centralizer (V₁ : Set G) := by
-    have h1 : ⁅V₁, X₂⁆ ≤ V₁ := commutator_le_of_le_normalizer (hX₂X.trans hXN₁)
+    have h1 : ⁅V₁, X₂⁆ ≤ V₁ := comm_le_of_le_normalizer (hX₂X.trans hXN₁)
     have h2 : ⁅V₁, X₂⁆ ≤ V₂ := Subgroup.commutator_mono hV₁V le_rfl
     have h3 : ⁅V₁, X₂⁆ = ⊥ := le_bot_iff.mp (hVinf ▸ le_inf h1 h2)
     exact Subgroup.le_centralizer_iff.mp (Subgroup.commutator_eq_bot_iff_le_centralizer.mp h3)
@@ -221,15 +210,15 @@ theorem map_conj_eq_or_eq [Finite G] {V X X₁ X₂ : Subgroup G}
   set φ := MulAut.conj g with hφ
   have hX₁X : X₁ ≤ X := hX ▸ le_sup_left
   have hWX : X₁.map φ.toMonoidHom ≤ X := by
-    rw [← map_conj_eq_of_mem_normalizer hgX]
+    rw [← map_conj_eq_of_mem_normalizer' hgX]
     exact Subgroup.map_mono hX₁X
   have hWO : X₁.map φ.toMonoidHom = oTwoUpper (X₁.map φ.toMonoidHom) := by
     rw [oTwoUpper_map, ← hO₁]
   have hW4 : Nat.card (⁅V, X₁.map φ.toMonoidHom⁆ : Subgroup G) = 4 := by
     have e : ⁅V, X₁.map φ.toMonoidHom⁆ = (⁅V, X₁⁆ : Subgroup G).map φ.toMonoidHom := by
-      rw [Subgroup.map_commutator, map_conj_eq_of_mem_normalizer hgV]
-    rw [e, card_map_mulEquiv, hc₁]
-  have hcW : Nat.card (X₁.map φ.toMonoidHom) = Nat.card X₁ := card_map_mulEquiv φ X₁
+      rw [Subgroup.map_commutator, map_conj_eq_of_mem_normalizer' hgV]
+    rw [e, QuasithinUnique.card_map_equiv, hc₁]
+  have hcW : Nat.card (X₁.map φ.toMonoidHom) = Nat.card X₁ := QuasithinUnique.card_map_equiv φ X₁
   rcases le_or_le_of_card_commutator_eq_four hV hXV hX hO₁ hO₂ hi₁ hi₂ hVinf hc₁ hc₂ hN₁ hN₂ hWX
     hWO hW4 with h | h
   · exact Or.inl (Subgroup.eq_of_le_of_card_ge h (by rw [hcW]))

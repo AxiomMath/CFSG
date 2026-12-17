@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.DiagonalSemilinear
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.RankThree.PartTwo.KFacts.K72OmegaL2
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -51,14 +52,6 @@ theorem burnsideA315y_autQuotCenter_mk {G : Type*} [Group G] (α : MulAut G) (x 
     burnsideA315y_autQuotCenter G α (QuotientGroup.mk x) = QuotientGroup.mk (α x) :=
   rfl
 
-theorem burnsideA315y_sl2_center_sq {R : Type*} [CommRing R] {z : SL(2, R)}
-    (hz : z ∈ Subgroup.center (SL(2, R))) : z ^ 2 = 1 := by
-  obtain ⟨r, hr, hrz⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hz
-  rw [Fintype.card_fin] at hr
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_pow, ← hrz, ← map_pow, hr, map_one,
-    Matrix.SpecialLinearGroup.coe_one]
-
 theorem burnsideA315y_sl2Upper_pow {K : Type*} [Field K] (c : K) (n : ℕ) :
     (sl2Upper K c) ^ n = sl2Upper K (n * c) := by
   induction n with
@@ -90,7 +83,7 @@ theorem burnsideA315y_sl2_aut_eq_one {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
     set z := (α x)⁻¹ * x with hzdef
     have hαx : x = α x * z := by rw [hzdef, mul_inv_cancel_left]
     have hcomm : Commute (α x) z := Subgroup.mem_center_iff.mp hz (α x)
-    have hz2 : z ^ 2 = 1 := burnsideA315y_sl2_center_sq hz
+    have hz2 : z ^ 2 = 1 := sq_eq_one_of_mem_center_sl2 hz
     have hzp : z ^ p = 1 := by
       have h1 : x ^ p = (α x * z) ^ p := by rw [← hαx]
       rw [hcomm.mul_pow, ← map_pow, hx, map_one, one_mul] at h1

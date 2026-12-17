@@ -38,38 +38,13 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
 namespace CFSG.LargeExtraspecial.S14
 
 open Subgroup
-
-theorem eq_bot_of_perfect_perm_three {P : Subgroup (Equiv.Perm (Fin 3))} (hP : ⁅P, P⁆ = P) :
-    P = ⊥ := by
-  have hA : ⁅P, P⁆ ≤ alternatingGroup (Fin 3) :=
-    (commutator_mono le_top le_top).trans
-      (Group.Abelianization.commutator_le_ker (Equiv.Perm.sign : Equiv.Perm (Fin 3) →* ℤˣ))
-  have h3 : Nat.card (alternatingGroup (Fin 3)) = 3 := by
-    have h := two_mul_card_alternatingGroup (α := Fin 3)
-    rw [Fintype.card_perm, Fintype.card_fin, ← Nat.card_eq_fintype_card] at h
-    generalize Nat.card (alternatingGroup (Fin 3)) = n at h ⊢
-    norm_num [Nat.factorial] at h
-    omega
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hc : IsCyclic (alternatingGroup (Fin 3)) := isCyclic_of_prime_card h3
-  have hcomm : ∀ x ∈ alternatingGroup (Fin 3), ∀ y ∈ alternatingGroup (Fin 3), x * y = y * x := by
-    intro x hx y hy
-    have := (IsCyclic.commGroup (α := alternatingGroup (Fin 3))).mul_comm ⟨x, hx⟩ ⟨y, hy⟩
-    exact congrArg Subtype.val this
-  have hbot : ⁅⁅P, P⁆, ⁅P, P⁆⁆ = ⊥ := by
-    rw [commutator_eq_bot_iff_le_centralizer]
-    intro x hx
-    rw [mem_centralizer_iff]
-    intro y hy
-    exact hcomm y (hA hy) x (hA hx)
-  rw [hP, hP] at hbot
-  exact hbot
 
 theorem exists_of_perm_three_prod {A P : Type*} [Group A] [Group P] {F : Subgroup A}
     (φ : A →* Equiv.Perm (Fin 3) × P) (hφ : Function.Surjective φ) (hker : φ.ker = F)
@@ -94,11 +69,5 @@ theorem exists_of_perm_three_prod {A P : Type*} [Group A] [Group P] {F : Subgrou
   · rw [← hker, MonoidHom.mem_ker]
     simp only [map_mul, map_inv, ha]
     ext <;> simp [hk1 k hk]
-
-theorem ker_mulEquiv_comp {A X B : Type*} [Group A] [Group X] [Group B] (φ : A →* X)
-    (e : X ≃* B) : (e.toMonoidHom.comp φ).ker = φ.ker := by
-  ext x
-  rw [MonoidHom.mem_ker, MonoidHom.mem_ker, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom,
-    MulEquiv.map_eq_one_iff]
 
 end CFSG.LargeExtraspecial.S14

@@ -5,6 +5,7 @@ public import CFSG.GH74.Uniqueness.Bender.Models
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitBenderAutOmega
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitBenderAutUnitaryModel
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.RootCenterAutomorphismData
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -148,7 +149,7 @@ theorem BenderType.exists_standard_iso_unitary {n e : ℕ} (h : BenderType K n 3
       (MulAut.conj r).toMonoidHom.comp φ₁.toMonoidHom := rfl
   refine ⟨E, hE, hF, J, hJ, hcard, hfixed, φ₁.trans (MulAut.conj r), ?_, ?_⟩
   · rw [hφ, ← Subgroup.map_map, hQS, ← hS]
-    exact CFSG.ProperTwoGeneratedCore.RootCenter.map_conj_of_mem hr
+    exact map_conj_self_of_mem hr
   · rw [hφ, ← Subgroup.map_map, hcart, cartan_eq_inf_normalizer_smul S ht₁, ← hcartan]
     have e1 : ∀ y, y ∈ Subgroup.normalizer
         ((r • (φ₁ t • S) : Sylow 2 (ProjectiveSpecialUnitaryMatrixGroup J)) :

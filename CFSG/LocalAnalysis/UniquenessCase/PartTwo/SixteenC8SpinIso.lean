@@ -32,7 +32,7 @@ private theorem sixteenC8SpinIso_nonempty_fixRho_mulEquiv (K : Type) [Field K] [
     apply CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.matrixDerivedScalars_eq_bot_of_charTwo
     refine ⟨AutOm.vPlus one_le_four, ?_⟩
     change coordinateQuadPlus 4 K (AutOm.vPlus one_le_four) ≠ 0
-    rw [AutOm.plusUnitVector_form one_le_four]
+    rw [SeitzReduction.OmegaPilot.map_plusUnitVector one_le_four]
     exact one_ne_zero
   have hv : quadPlus 4 K (Pi.single (Sum.inl (0 : Fin 4)) (1 : K) +
       Pi.single (Sum.inr (0 : Fin 4)) (1 : K) : Fin 4 ⊕ Fin 4 → K) = 1 := by

@@ -36,7 +36,7 @@ theorem seventeen_fortynine
     · rw [hA]
       exact hK
     · rw [hA]
-      exact self_mem_conjSetOf D.M L
+      exact PartOne.Section8.mem_conjSetOf_self D.M L
   have h2 : 2 ≤ (conjSetOf D.M L).ncard := by
     have hpair : ({K, L} : Set (Subgroup G)).ncard = 2 := Set.ncard_pair hKL
     calc

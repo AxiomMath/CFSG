@@ -2,6 +2,12 @@ module
 
 public import CFSG.Milestones.ASVolI.A3L3.StepsTheta
 public import CFSG.Milestones.ASVolI.A3L3.StepsBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -21,18 +27,9 @@ theorem burnsideA315y_sq_eq_one {X : Type} [Group X] {p : ℕ} {K : Subgroup X}
     congr 1
     apply Subtype.ext
     exact Subgroup.mem_centralizer_iff.mp hzC k k.2
-  have h2 := burnsideA315y_sl2_center_sq hc
+  have h2 := sq_eq_one_of_mem_center_sl2 hc
   have : (⟨z, hzK⟩ : ↥K) ^ 2 = 1 := e.injective (by rw [map_pow, h2, map_one])
   simpa using congrArg Subtype.val this
-
-theorem burnsideA315y_pow_card_eq_one {X : Type} [Group X] [Finite X] {B : Subgroup X} {b : X}
-    (hb : b ∈ B) : b ^ Nat.card ↥B = 1 :=
-  orderOf_dvd_iff_pow_eq_one.mp (Subgroup.orderOf_dvd_natCard B hb)
-
-theorem burnsideA315y_eq_one_of_sq_of_odd {G : Type*} [Monoid G] {w : G} {n : ℕ} (hn : Odd n)
-    (h2 : w ^ 2 = 1) (hn1 : w ^ n = 1) : w = 1 :=
-  orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes (Nat.coprime_two_right.2 hn)
-    (orderOf_dvd_of_pow_eq_one hn1) (orderOf_dvd_of_pow_eq_one h2))
 
 theorem burnsideA315y_conj_eq_inv {X : Type} [Group X] {p : ℕ} {K M : Subgroup X}
     (e : ↥K ≃* SL(2, ZMod p)) (hKM : K ≤ M) (hMN : M ≤ Subgroup.normalizer (K : Set X))
@@ -57,7 +54,7 @@ theorem burnsideA315y_conj_eq_inv {X : Type} [Group X] {p : ℕ} {K M : Subgroup
   have h2 : w ^ n = 1 := by
     rw [heq, hcomm.mul_pow, inv_pow, hkn, inv_one, mul_one] at h1
     exact h1
-  rw [heq, burnsideA315y_eq_one_of_sq_of_odd hn hw2 h2, one_mul]
+  rw [heq, StandardType.TableBExc.eq_one_of_sq_of_pow_odd hn hw2 h2, one_mul]
 
 theorem burnsideA315y_decomp_odd {X : Type} [Group X] [Finite X] {p : ℕ} {K M B : Subgroup X}
     (e : ↥K ≃* SL(2, ZMod p)) (hKM : K ≤ M) (hBodd : Odd (Nat.card ↥B))
@@ -67,7 +64,7 @@ theorem burnsideA315y_decomp_odd {X : Type} [Group X] [Finite X] {p : ℕ} {K M 
       k ^ Nat.card ↥B = 1 ∧ c ^ Nat.card ↥B = 1 := by
   obtain ⟨k, hk, c, hc, rfl⟩ := hBKC b hb
   set n := Nat.card ↥B with hndef
-  have hbn : (k * c) ^ n = 1 := burnsideA315y_pow_card_eq_one hb
+  have hbn : (k * c) ^ n = 1 := uc22pwr1_pow_card hb
   have hkc : Commute k c := Subgroup.mem_centralizer_iff.mp hc.2 k hk
   have hprod : k ^ n * c ^ n = 1 := by rw [← hkc.mul_pow]; exact hbn
   set z := k ^ n with hzdef
@@ -141,7 +138,7 @@ theorem burnsideA315y_split {X : Type} [Group X] [Finite X] {p : ℕ} {K M B S :
     rw [this]
     exact Subgroup.pow_mem _ hc2mem _
   have hZle : Subgroup.zpowers c ≤ B := by
-    refine burnsideA315y_le_of_odd hBodd hS hperm ((Subgroup.zpowers_le).2 hcmem) ?_ ?_
+    refine Quasithin.H13.le_of_odd_of_le_sup hBodd hS hperm ((Subgroup.zpowers_le).2 hcmem) ?_ ?_
     · rw [Subgroup.le_normalizer_iff]
       intro h hh x hx
       obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
@@ -160,22 +157,6 @@ theorem burnsideA315y_split {X : Type} [Group X] [Finite X] {p : ℕ} {K M B S :
   refine ⟨k, ⟨hkB, hk⟩, c, ⟨hcB, hc.2⟩, rfl, htk, ?_⟩
   rw [htb]
   exact B.mul_mem (B.inv_mem hkB) hcB
-
-theorem burnsideA315y_mem_normalizer {X : Type} [Group X] [Finite X] {B : Subgroup X} {t : X}
-    (h : ∀ b ∈ B, t * b * t⁻¹ ∈ B) : t ∈ Subgroup.normalizer (B : Set X) := by
-  have hle : B.map (MulAut.conj t).toMonoidHom ≤ B := by
-    rintro _ ⟨b, hb, rfl⟩
-    exact h b hb
-  have heq : B.map (MulAut.conj t).toMonoidHom = B :=
-    Subgroup.eq_of_le_of_card_ge hle
-      (by rw [Subgroup.card_map_of_injective (MulAut.conj t).injective])
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => h x hx, fun hx => ?_⟩
-  rw [← heq] at hx
-  obtain ⟨b, hb, hbx⟩ := hx
-  have : b = x := by simpa [MulAut.conj_apply] using hbx
-  exact this ▸ hb
 
 theorem burnsideA315y_card_image {X : Type} [Group X] [Finite X] {p : ℕ} {K M S : Subgroup X}
     (θ : ↥M →* PGL2 (ZMod p))
@@ -283,9 +264,9 @@ theorem burnsideA315y_key {X : Type} [Group X] [Finite X] {p : ℕ} {K M B S : S
       intro x hx
       have hxC : (x : X) ∈ Subgroup.centralizer (K : Set X) := (hθker _).1 hx
       have h2 : (x : X) ^ 2 = 1 := burnsideA315y_sq_eq_one e x.2.2 hxC
-      have hn : (x : X) ^ Nat.card ↥B = 1 := burnsideA315y_pow_card_eq_one x.2.1
+      have hn : (x : X) ^ Nat.card ↥B = 1 := uc22pwr1_pow_card x.2.1
       apply Subtype.ext
-      exact burnsideA315y_eq_one_of_sq_of_odd hBodd h2 hn
+      exact StandardType.TableBExc.eq_one_of_sq_of_pow_odd hBodd h2 hn
     have hrange : f.range = (B.subgroupOf M).map θ := by
       apply le_antisymm
       · rintro _ ⟨x, rfl⟩
@@ -297,11 +278,11 @@ theorem burnsideA315y_key {X : Type} [Group X] [Finite X] {p : ℕ} {K M B S : S
         rw [hm', map_mul, (hθker ⟨c, hBM hc.1⟩).2 hc.2, mul_one]
         rfl
     exact ⟨(MonoidHom.ofInjective hinj).trans (MulEquiv.subgroupCongr hrange)⟩
-  · refine burnsideA315y_mem_normalizer fun b hb => ?_
+  · refine mem_normalizer_of_forall_conj_mem fun b hb => ?_
     obtain ⟨-, -, -, -, -, -, h⟩ := hsplit hb
     exact h
   · intro x hx
-    have hn : x ^ Nat.card ↥B = 1 := burnsideA315y_pow_card_eq_one hx.1
+    have hn : x ^ Nat.card ↥B = 1 := uc22pwr1_pow_card hx.1
     exact burnsideA315y_conj_eq_inv e hKM hMN θ hθker t hx.2 hBodd hn (hinv' x hx.1)
 
 theorem burnsideA315y_steps (hPGL2 : burnsideA315y_PGL2Statement) :
@@ -332,9 +313,9 @@ theorem burnsideA315y_steps (hPGL2 : burnsideA315y_PGL2Statement) :
     exact Nat.eq_of_mul_eq_mul_right Nat.card_pos h
   have hBDperm : (Bθ : Set (PGL2 (ZMod p))) * (D : Set (PGL2 (ZMod p))) =
       (D : Set (PGL2 (ZMod p))) * (Bθ : Set (PGL2 (ZMod p))) := by
-    have h := burnsideA315x_subgroupOf_permute (K := S) hBM hperm
+    have h := subgroupOf_permute (K := S) hBM hperm
     rw [inf_of_le_left hSM] at h
-    exact burnsideA315x_map_permute θ h
+    exact GroupTheory.map_permutes_map θ h
   obtain ⟨hcyc, hcase⟩ := hPGL2 p hp2 Bθ D hBθab hBθodd hD2 hDcard hBDperm
   rcases hcase with ⟨hε, d, hdD, hdR, hdinv⟩ | ⟨hp8, hB3, d, hdD, hdinv⟩
   · obtain ⟨t, htSK, rfl⟩ := burnsideA315y_lift_sylow e hKM θ hθK hSM hS hSK hdD hdR

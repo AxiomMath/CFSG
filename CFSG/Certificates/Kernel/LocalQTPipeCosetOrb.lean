@@ -2,6 +2,9 @@ module
 
 public import CFSG.Certificates.Kernel.LocalQTPipeCosetBfs
 public import CFSG.Certificates.Kernel.LocalQTPipeBasic
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -10,25 +13,7 @@ namespace CFSG.KC.LQT.PPC
 open CFSG.KC.Ord CFSG.KC.LQT.P CFSG.KC.LQT.S CFSG.KC.LQT.L CFSG.KC.LQT.PW CFSG.KC.LQT.BC
 open CFSG.KC.LQT.PP CFSG.KC.LQT.BW.Pf CFSG.KC.LQT.PPB
 open CFSG.QuasithinUnique.Setup.X1 CFSG.QuasithinUnique.K1.SporadicPerm
-open CFSG.KC.LQT.P (letB impB allL anyL orB_iff andB_iff notB_iff impB_iff beq_iff blt_iff letB_eq)
-
-theorem f2_mem_left {α β : Type} {R : α → β → Prop} :
-    ∀ {l₁ : List α} {l₂ : List β}, List.Forall₂ R l₁ l₂ → ∀ {a}, a ∈ l₁ → ∃ b ∈ l₂, R a b
-  | _, _, .nil, _, h => by simp at h
-  | _, _, .cons hr hl, a, h => by
-    rcases List.mem_cons.1 h with rfl | h
-    · exact ⟨_, List.mem_cons_self, hr⟩
-    · obtain ⟨b, hb, hab⟩ := f2_mem_left hl h
-      exact ⟨b, List.mem_cons_of_mem _ hb, hab⟩
-
-theorem f2_mem_right {α β : Type} {R : α → β → Prop} :
-    ∀ {l₁ : List α} {l₂ : List β}, List.Forall₂ R l₁ l₂ → ∀ {b}, b ∈ l₂ → ∃ a ∈ l₁, R a b
-  | _, _, .nil, _, h => by simp at h
-  | _, _, .cons hr hl, b, h => by
-    rcases List.mem_cons.1 h with rfl | h
-    · exact ⟨_, List.mem_cons_self, hr⟩
-    · obtain ⟨a, ha, hab⟩ := f2_mem_right hl h
-      exact ⟨a, List.mem_cons_of_mem _ ha, hab⟩
+open CFSG.KC.LQT.P (letB impB allL anyL orB_iff andB_iff notB_iff impB_iff)
 
 theorem f2_map {α : Type} {R : Nat → Array Nat → Prop} (l : List α) (f : α → Nat)
     (g : α → Array Nat) (h : ∀ x ∈ l, R (f x) (g x)) : List.Forall₂ R (l.map f) (l.map g) := by
@@ -53,7 +38,7 @@ theorem smallLoop_spec {N W : Nat} {GS : List Nat} {ts : List (Array Nat)}
       (∀ q ∈ seen, Reach ts 0 q) → (∀ p ∈ PT, Reach ts 0 p) ∧ (seen = [] → ∃ t, PT = 0 :: t)
   | [], seen, _, h, _ => by
     have e : smallLoop N W GS [] seen = Nat.blt 0 (lenA seen) := rfl
-    rw [e, blt_iff, lenA_eq] at h
+    rw [e, blt_eq_true, lenA_eq] at h
     refine ⟨by simp, fun hs => ?_⟩
     subst hs
     simp at h
@@ -68,7 +53,7 @@ theorem smallLoop_spec {N W : Nat} {GS : List Nat} {ts : List (Array Nat)}
       cases seen with
       | nil =>
         have h1' : Nat.beq p 0 = true := h1
-        have hp0 := beq_iff.1 h1'
+        have hp0 := beq_eq_true.1 h1'
         subst hp0
         exact ⟨Reach.base, fun _ => rfl⟩
       | cons q s =>
@@ -80,7 +65,7 @@ theorem smallLoop_spec {N W : Nat} {GS : List Nat} {ts : List (Array Nat)}
         obtain ⟨t', ht', hcode⟩ := hcodes' g hg
         have hqN : q' < N := hlt q' (List.mem_append_left _ hq')
         have := Reach.step t' ht' (hseen q' hq')
-        rw [← hcode q' hqN, beq_iff.1 hgq] at this
+        rw [← hcode q' hqN, beq_eq_true.1 hgq] at this
         exact ⟨this, fun h => by simp at h⟩
     have hlt' : ∀ x ∈ (p :: seen) ++ t, x < N := by
       intro x hx
@@ -105,9 +90,9 @@ theorem smallK_sound {N W : Nat} {GS : List Nat} {ts : List (Array Nat)}
   unfold smallK at h
   simp only [allBs_cons, allBs_nil, Bool.and_true, Bool.and_eq_true] at h
   obtain ⟨h1, h2, h3, h4⟩ := h
-  have hB := beq_iff.1 h1
+  have hB := beq_eq_true.1 h1
   rw [allL_iff] at h2 h3
-  have hlt : ∀ x ∈ C, x < N := fun x hx => blt_iff.1 (h2 x hx)
+  have hlt : ∀ x ∈ C, x < N := fun x hx => blt_eq_true.1 (h2 x hx)
   have h4' : smallLoop N W GS C [] = true := h4
   obtain ⟨hr, hz⟩ := smallLoop_spec hgt C [] (by simpa using hlt) h4' (by simp)
   obtain ⟨t, ht⟩ := hz rfl
@@ -150,7 +135,7 @@ theorem fullLoop_spec {N W : Nat} {GS : List Nat} {ts : List (Array Nat)} {RPK :
       (∀ r, QV.testBit r = true → Reach ts 0 r) → ∀ r ∈ REPS, Reach ts 0 r
   | [], QV, h, hQ, r, hr => by
     have e : fullLoop N W GS RPK REPS [] QV = Nat.beq QV (maskL REPS) := rfl
-    rw [e, beq_iff] at h
+    rw [e, beq_eq_true] at h
     exact hQ r (by rw [h, maskL_testBit]; exact hr)
   | e0 :: E, QV, h, hQ, r, hr => by
     have e : fullLoop N W GS RPK REPS (e0 :: E) QV =
@@ -164,11 +149,11 @@ theorem fullLoop_spec {N W : Nat} {GS : List Nat} {ts : List (Array Nat)} {RPK :
         andB (andB (Nat.blt y N) (andB (Nat.blt g (lenA GS)) (PP.bitK QV (imgW W RPK y))))
           (fullLoop N W GS RPK REPS E
             (Nat.lor QV (Nat.shiftLeft 1 (imgW W RPK (imgW W (getK GS g) y))))) := rfl
-      rw [e0', letB_eq, letB_eq]
+      rw [e0', Misc.E6Std.letB_eq', Misc.E6Std.letB_eq']
     rw [e] at h
     generalize Nat.shiftRight e0 3 = y at h
     generalize Nat.land e0 7 = g at h
-    rw [andB_iff, andB_iff, andB_iff, blt_iff, blt_iff, bitK_eq, lenA_eq] at h
+    rw [andB_iff, andB_iff, andB_iff, blt_eq_true, blt_eq_true, bitK_eq, lenA_eq] at h
     obtain ⟨⟨hy, hg, hbit⟩, hrest⟩ := h
     refine fullLoop_spec hN hRP hRO hgt htab hinj E _ hrest ?_ r hr
     intro r' hr'
@@ -190,7 +175,7 @@ theorem fullLoop_spec {N W : Nat} {GS : List Nat} {ts : List (Array Nat)} {RPK :
     rw [Nat.testBit_or, Bool.or_eq_true] at hr''
     rcases hr'' with h4 | h4
     · exact hQ r' h4
-    · rw [shiftLeft_one, Nat.testBit_two_pow] at h4
+    · rw [shl_one, Nat.testBit_two_pow] at h4
       have h5 : r' = imgW W RPK (imgW W (getK GS g) y) := by simpa [eq_comm] using h4
       rw [h5, hz, hrd _ hzN]
       exact h3
@@ -208,7 +193,7 @@ theorem fullK_sound {N W : Nat} {GS : List Nat} {ts : List (Array Nat)} {RPK : N
     reach_symm htab hinj (hRP.2 0 hN).1 (hRO 0 hN)
   have key := fullLoop_spec hN hRP hRO hgt htab hinj E _ h' (by
     intro r hr
-    rw [shiftLeft_one, Nat.testBit_two_pow] at hr
+    rw [shl_one, Nat.testBit_two_pow] at hr
     have : r = imgW W RPK 0 := by simpa [eq_comm] using hr
     rw [this, hrd 0 hN]
     exact h0)
@@ -229,10 +214,10 @@ theorem orbChk_sound {N W : Nat} {GS : List Nat} {ts : List (Array Nat)} {RPK : 
     exact smallK_sound hgt htg h
   · rw [hb] at h
     have hB : B = 2 ^ N - 1 := by
-      have := beq_iff.1 hb
+      have := beq_eq_true.1 hb
       rw [this]
       change Nat.shiftLeft 1 N - 1 = _
-      rw [shiftLeft_one]
+      rw [shl_one]
     have := fullK_sound hN hRP hRO hRREPS hgt htab hinj h
     intro i
     rw [hB, Nat.testBit_two_pow_sub_one]

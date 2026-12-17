@@ -129,3 +129,45 @@ theorem g2_zI_eq (g : ↥(cayleyGroup F)) (w : Ix3 → F) :
   trace_zero_eq (by rw [cg_tr, cayleyTr_zI])
 
 end CFSG.Quasithin.JonesParshall
+
+end
+
+namespace CFSG.Quasithin.S153G93D.CovG2
+open CFSG.Quasithin.JonesParshall
+open CFSG.Quasithin.Explicit
+open CFSG.Open
+open scoped Matrix
+variable {F : Type} [Field F] [CharP F 2]
+
+public theorem _root_.CFSG.Quasithin.B5.G2D.g2Act_one_apply (w : Ix3 → F) : g2Act (1 : ↥(cayleyGroup F)) w = w := by
+  rw [map_one]
+  rfl
+
+end CFSG.Quasithin.S153G93D.CovG2
+
+namespace CFSG.Quasithin.B5.G2D
+open CFSG.Quasithin
+open CFSG.Quasithin.JonesParshall
+open CFSG.Open
+variable {F : Type} [Field F] [CharP F 2]
+
+omit [CharP F 2] in
+public theorem zI_smul (c : F) (w : Ix3 → F) : zI (c • w) = c • zI w := by
+  rw [q6_eta w, q6_smul, zI_q6, zI_q6, zmk_smul]
+  simp
+
+end CFSG.Quasithin.B5.G2D
+
+namespace CFSG.Quasithin.S153G93D.CovG2
+open CFSG.Quasithin.JonesParshall
+open CFSG.Quasithin.Explicit
+open CFSG.Open
+open scoped Matrix
+variable {F : Type} [Field F] [CharP F 2]
+
+public theorem _root_.CFSG.Quasithin.Vol2.Ch11.G2Q8.g2Act_mul_apply (g h : ↥(cayleyGroup F)) (w : Ix3 → F) :
+    g2Act (g * h) w = g2Act g (g2Act h w) := by
+  rw [map_mul]
+  rfl
+
+end CFSG.Quasithin.S153G93D.CovG2

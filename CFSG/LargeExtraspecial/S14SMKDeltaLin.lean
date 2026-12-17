@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.OrthogonalInvolutions.Basic
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -13,23 +14,11 @@ open Module QuadraticMap CFSG.RankThree.OrthogonalInvolutions
 
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
 
-theorem finrank_map_add_finrank_inf_ker [FiniteDimensional (ZMod 2) V] (f : V →ₗ[ZMod 2] V)
-    (W : Submodule (ZMod 2) V) :
-    finrank (ZMod 2) (W.map f) + finrank (ZMod 2) (W ⊓ LinearMap.ker f : Submodule (ZMod 2) V) =
-      finrank (ZMod 2) W := by
-  have h := LinearMap.finrank_range_add_finrank_ker (f.domRestrict W)
-  rw [LinearMap.range_domRestrict] at h
-  have e : LinearMap.ker (f.domRestrict W) = (W ⊓ LinearMap.ker f).comap W.subtype := by
-    ext v
-    simp
-  rw [e, LinearEquiv.finrank_eq (Submodule.comapSubtypeEquivOfLe inf_le_left)] at h
-  exact h
-
 theorem sq_sub_one_eq (k : V ≃ₗ[ZMod 2] V) :
     (((k * k : V ≃ₗ[ZMod 2] V) : V →ₗ[ZMod 2] V) - 1) =
       ((k : V →ₗ[ZMod 2] V) - 1).comp ((k : V →ₗ[ZMod 2] V) - 1) := by
   ext v
-  simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, mul_apply_eq_comp,
+  simp only [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, mul_apply_eq_comp,
     one_apply_eq_self, LinearMap.comp_apply, map_sub]
   have h2 : k v + k v = 0 := ZModModule.add_self _
   have : k (k v) - k v - (k v - v) = k (k v) - v + -(k v + k v) + (v + v) := by abel

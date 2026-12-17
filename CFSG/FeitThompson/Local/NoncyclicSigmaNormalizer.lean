@@ -4,6 +4,7 @@ public import CFSG.FeitThompson.Statements.NonconjugateOutsideSigmaStatements
 import CFSG.FeitThompson.Local.OddNoncyclicNormalPlane
 import CFSG.FeitThompson.Local.SigmaNormalizerCentralizerFactorization
 import CFSG.FeitThompson.Local.RankThreeNormalAbelianSelfCentralizing
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -40,7 +41,7 @@ theorem FTS_noncyclic_sigma_normalizer
   have hplane : IsPlaneAt p A :=
     ⟨isElementaryAbelian_of_nonempty_mulEquiv_pi hequiv, by
       obtain ⟨g⟩ := hequiv
-      rw [Nat.card_congr g.toEquiv, card_pi_multiplicative_zmod]⟩
+      rw [Nat.card_congr g.toEquiv, StandardType.FrameBs.card_zmodFrame]⟩
   have hCA : centralizer (A : Set G) ≤ M := (h₁ G hG M A p hM hp (hAX.trans hXM) hplane).1
   have hCX : centralizer (X : Set G) ≤ M :=
     (Subgroup.centralizer_le (by exact_mod_cast hAX)).trans hCA

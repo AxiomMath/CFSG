@@ -8,6 +8,7 @@ public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.LocalAnalysis.ComponentClassification.CommutingComponentFamily
 public import CFSG.LocalAnalysis.ComponentClassification.GeneralizedFitting
 public import CFSG.Open.GoldschmidtStronglyClosedAbelianMilestoneDefs
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -28,7 +29,7 @@ theorem N8c :
     ∀ (G : Type) [Group G] [Finite G] (L N : Subgroup G), IsComponentOf L ⊤ → N.Normal →
       Group.IsSolvable N → ⁅L, N⁆ = ⊥ := fun _ _ _ L N hL hN _ =>
   LocalComponents.commutes_with_solvable_subnormal L N hL
-    (Components.chain_of_mathlib_subnormal hN.isSubnormal)
+    (IsSubnormal.of_mathlib hN.isSubnormal)
 
 theorem N8d :
     ∀ (G : Type) [Group G] [Finite G], goldschmidtOddCore G = ⊥ →
@@ -72,7 +73,7 @@ theorem N8e :
 theorem N8f :
     ∀ (K : Type) [Group K] [Finite K], CFSG.Open.IsQuasisimple K → ∀ α : MulAut K,
       (∀ k : K, α k * k⁻¹ ∈ Subgroup.center K) → α = 1 := fun _ _ _ hK α hα =>
-  CFSG.GorensteinWalter.perfect_central_automorphism_eq ⟨hK.1⟩ α 1 (by simpa using hα)
+  perfect_central_automorphism_eq ⟨hK.1⟩ α 1 (by simpa using hα)
 
 theorem N8g :
     ∀ (Y : Type) [Group Y] [Finite Y] (N : Subgroup Y), N.Normal → IsSimpleGroup N →
@@ -82,7 +83,7 @@ theorem N8g :
   intro Y _ _ N hN hsimple hnonab hcent
   have : Group.IsPerfect N := ⟨Helpers.commutator_eq_top N hnonab⟩
   have hNc : IsComponentOf N ⊤ :=
-    ⟨le_top, Components.chain_of_mathlib_subnormal hN.isSubnormal,
+    ⟨le_top, IsSubnormal.of_mathlib hN.isSubnormal,
       Quasisimple.simple_of_perfect N⟩
   have hbot : ∀ H : Subgroup Y, ⁅N, H⁆ = ⊥ → H = ⊥ := fun H h => by
     rw [← le_bot_iff, ← hcent]
@@ -98,7 +99,7 @@ theorem N8g :
   have hsolv : ∀ M : Subgroup Y, M.Normal → Group.IsSolvable M → M = ⊥ := by
     intro M hM _
     exact hbot M (LocalComponents.commutes_with_solvable_subnormal N M hNc
-      (Components.chain_of_mathlib_subnormal hM.isSubnormal))
+      (IsSubnormal.of_mathlib hM.isSubnormal))
   refine ⟨?_, ?_, ?_, hcomp⟩
   · exact hsolv _ (goldschmidtOddCore_normal Y)
       (CFSG.Milestones.odd_order_solvable (OddCore.odd_card Y))
@@ -114,7 +115,7 @@ theorem N8h :
       ∃ Y ∈ 𝒴, L ≤ Y := by
   intro G _ _ 𝒴 L hcomm hsub hperf hqs
   set X := sSup 𝒴 with hXdef
-  have hLX : L ≤ X := LBalance.subnormal_le hsub
+  have hLX : L ≤ X := IsSubnormal.le hsub
   have hL'sub : IsSubnormal (L.subgroupOf X) ⊤ := by
     have h := LBalance.subnormal_subgroupOf hsub X
     rwa [Subgroup.subgroupOf_self] at h

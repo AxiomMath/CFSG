@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.GoldschmidtF134OddLieS5
 public import CFSG.Quasithin.Vol2.F134LieSp4Borel
 public import CFSG.Quasithin.Vol2.GoldschmidtF134OddSporDef
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -15,14 +16,6 @@ open SymplecticFlag SymplecticHigher
 open CFSG.Quasithin.F134.Sp4
 
 variable {K : Type} [Field K]
-
-theorem not_dvd_card_of_charTwo [Finite K] [CharP K 2] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
-    ¬ p ∣ Nat.card K := by
-  have := Fintype.ofFinite K
-  obtain ⟨n, -, hn⟩ := FiniteField.card K 2
-  rw [Nat.card_eq_fintype_card, hn]
-  intro h
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (hp.dvd_of_dvd_pow h))
 
 theorem dvd_pred_of_le_stabilizer_two [Finite K] [CharP K 2] {P : Subgroup (StatedSp 2 K)}
     {p a : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2) (ha : 2 ≤ a)

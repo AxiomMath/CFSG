@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreXLayer
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.GroupTheory.Fitting.CharacteristicP_2
 
 public section
 
@@ -39,11 +41,6 @@ theorem component_center_isCyclic (hc : BaseConfig Y e) {L : Subgroup X}
   exact TwoRankLowerBound.Helpers.abelian_two_group_cyclic_of_unique_involution_of_card_eq_pow n
     _ hZ2 hn fun w w' hw hw' => Subtype.ext (Subtype.ext ((hce w hw).trans (hce w' hw').symm))
 
-omit [Finite X] in
-theorem layer_eq_of_unique {L : Subgroup X} (hL : CFSG.IsComponent L)
-    (hunique : ∀ L' : Subgroup X, CFSG.IsComponent L' → L' = L) : CFSG.layer X = L :=
-  le_antisymm (sSup_le fun L' hL' => (hunique L' hL').le) (le_sSup hL)
-
 theorem eq_of_mem_centralizer_of_not_le (hc : BaseConfig Y e) {L : Subgroup X} [L.Normal]
     (hLY : ¬ L ≤ Y) {k : X} (hk : k ∈ Subgroup.centralizer (L : Set X)) (hk2 : orderOf k = 2) :
     k = e := by
@@ -59,7 +56,7 @@ theorem eq_of_mem_centralizer_of_not_le (hc : BaseConfig Y e) {L : Subgroup X} [
       _ = e := by rw [(hc.commute_center g).eq, mul_inv_cancel_right]
   apply hLY
   intro l hl
-  refine hc.involution_centralizer_le hgY ((orderOf_inv_mul_mul g k).trans hk2) hgne ?_
+  refine hc.involution_centralizer_le hgY ((orderOf_conj_inv g k).trans hk2) hgne ?_
   exact Subgroup.mem_centralizer_singleton_iff.mpr (Subgroup.mem_centralizer_iff.mp hgk l hl)
 
 theorem exists_oneComponent (hc : BaseConfig Y e) (hrank : 3 ≤ twoRank X) (hv : v * v = e)
@@ -68,8 +65,8 @@ theorem exists_oneComponent (hc : BaseConfig Y e) (hrank : 3 ≤ twoRank X) (hv 
   obtain ⟨L, hL, hLY⟩ := hc.exists_component_not_le hrank hv hvn
   have hunique : ∀ L' : Subgroup X, CFSG.IsComponent L' → L' = L := fun L' hL' =>
     hc.component_unique hv hvn hL hLY hL'
-  have hlayer := layer_eq_of_unique hL hunique
-  have hnormal : L.Normal := hlayer ▸ layer_normal
+  have hlayer := GH74.GLS.Stage2.Signalizer.Ivk8.P2S2.layer_eq_of_forall_eq hL hunique
+  have hnormal : L.Normal := hlayer ▸ ClassicalInvolution.Asc77.AscThmA.normal_layer
   obtain ⟨hZc, hZO⟩ := hc.component_center_isCyclic hL
   exact ⟨L, hL, hunique, hlayer, hnormal, hall L hL, hLY, mem_centralizer_component hvn hL,
     fun k hk hk2 => hc.eq_of_mem_centralizer_of_not_le hLY hk hk2, hZc, hZO⟩

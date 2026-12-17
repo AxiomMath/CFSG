@@ -12,6 +12,10 @@ import CFSG.LocalAnalysis.StandardType.ZS.ImpExtRankThreeCard
 import CFSG.LocalAnalysis.StandardType.ZS.ImprimSupport
 public import CFSG.LocalAnalysis.StandardType.ZS.ImpExtSetting
 public import CFSG.LocalAnalysis.StandardType.ZS.ImprimSystem
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.PrimeField
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
+import CFSG.Mathlib.LinearAlgebra.Matrix.ToLin
 
 public section
 
@@ -50,7 +54,7 @@ theorem toMatrix_unitsSMul_apply {n : ℕ} (f : Module.Basis (Fin n) K U) (w : F
       (((w r)⁻¹ : Kˣ) : K) * LinearMap.toMatrix f f g r c * (w c : K) := by
   rw [LinearMap.toMatrix_apply, Module.Basis.unitsSMul_apply]
   simp only [Units.smul_def, map_smul, Module.Basis.repr_unitsSMul, LinearMap.toMatrix_apply,
-    Finsupp.coe_smul, Pi.smul_apply, smul_eq_mul]
+    FunLike.coe_smul, Pi.smul_apply, smul_eq_mul]
   ring
 
 end Matrices
@@ -106,25 +110,6 @@ theorem nFourStar_swap {a b c d : U ≃ₗ[ZMod p] U} (h : NFourStar c b a d) :
   · exact Or.inr ⟨h2, h1, h3⟩
   · exact Or.inl ⟨h2, h1, h3⟩
 
-private lemma tz_ne_zero {t : ZMod p} (ht : t ^ 2 = -1) : t ≠ 0 := by
-  intro h
-  have h0 : t ^ 2 = 0 := by rw [h]; simp
-  rw [h0] at ht
-  have hneg : (-1 : ZMod p) = 0 := ht.symm
-  have h1 : (1 : ZMod p) = 0 := by
-    have h2 := congrArg (fun x : ZMod p => x + 1) hneg
-    have h3 : (-1 : ZMod p) + 1 = 0 := neg_add_cancel 1
-    rw [h3, zero_add] at h2
-    exact h2.symm
-  exact one_ne_zero h1
-
-private lemma tz_inv_eq_neg {t : ZMod p} (ht : t ^ 2 = -1) : t⁻¹ = -t := by
-  have h : t * (-t) = 1 := by
-    calc t * -t = -(t * t) := mul_neg t t
-      _ = -(-1) := by rw [← pow_two, ht]
-      _ = 1 := neg_neg 1
-  exact (eq_inv_of_mul_eq_one_right h).symm
-
 section CommutePij
 
 variable {f : Module.Basis (Fin 4) (ZMod p) U} {t : ZMod p} {a b c : U ≃ₗ[ZMod p] U}
@@ -163,7 +148,7 @@ private lemma coordSubSmul_pair (ht : t ^ 2 = -1) :
   rw [h1, h2]
   change (f.repr (f 0)) 0 - ((t⁻¹ • f.repr (f 1)) 0) -
       t * ((f.repr (f 0)) 1 - ((t⁻¹ • f.repr (f 1)) 1)) = 2
-  simp only [Module.Basis.repr_self, Finsupp.smul_apply, Finsupp.single_apply, smul_eq_mul]
+  simp only [Module.Basis.repr_self, smul_apply, Finsupp.single_apply, smul_eq_mul]
   norm_num
   have h : t * t⁻¹ = 1 := mul_inv_cancel₀ ht0
   rw [h]
@@ -227,14 +212,6 @@ private lemma ab_ne_ba (ha : LinearMap.toMatrix f f a.toLinearMap = pijMat 0 1 1
     LinearEquiv.coe_toLinearMap_mul, LinearMap.toMatrix_mul, hb, ha] at hm
   have h01 := congrFun (congrFun hm 0) 1
   simp [pijMat, Matrix.mul_apply, Fin.sum_univ_four] at h01
-
-private lemma two_ne_zero_zmod (hp : p ≠ 2) : (2 : ZMod p) ≠ 0 := by
-  intro h
-  have hp' : Nat.Prime p := Fact.out
-  have hdvd : p ∣ 2 := (CharP.cast_eq_zero_iff (ZMod p) p 2).mp h
-  rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h1 | h2
-  · exact hp'.ne_one h1
-  · exact hp h2
 
 omit [Module.Finite (ZMod p) U] in
 private lemma psi_w_expand {w : U} {ψ : Module.Dual (ZMod p) U}
@@ -300,8 +277,7 @@ private lemma reflection_toMatrix_apply {w : U} {ψ : Module.Dual (ZMod p) U}
   change (f.repr (f j)) i - (ψ (f j) • f.repr w) i =
     (if i = j then 1 else 0) - ψ (f j) * f.repr w i
   rw [Module.Basis.repr_self]
-  simp only [Finsupp.smul_apply, Finsupp.single_apply, smul_eq_mul]
-  split_ifs <;> simp_all [eq_comm]
+  simp only [smul_apply, Finsupp.single_apply, smul_eq_mul]
 
 omit [Module.Finite (ZMod p) U] in
 private lemma reflection_toMatrix_halfForm {w : U} {ψ : Module.Dual (ZMod p) U}
@@ -439,7 +415,7 @@ private lemma zs49s_products {f : Module.Basis (Fin 4) (ZMod p) U} (hp : p ≠ 2
     (hμ2 : ψ (f 2) = μ) (hν : ψ (f 3) = ν) :
     β * μ = (2 : ZMod p)⁻¹ ∧ γ * ν = (2 : ZMod p)⁻¹ := by
   have ht0 : t ≠ 0 := tz_ne_zero ht
-  have htwo : (2 : ZMod p) ≠ 0 := two_ne_zero_zmod hp
+  have htwo : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp
   have hφc : coordSubSmul (f := f) t (f 0 - t⁻¹ • f 1) = 2 := coordSubSmul_pair ht
   have hce : c = Module.reflection hφc :=
     LinearEquiv.toLinearMap_injective (c_eq_reflection hc ht)
@@ -470,7 +446,7 @@ private lemma zs49s_exists_halfForm {f : Module.Basis (Fin 4) (ZMod p) U} (hp : 
     (hw01 : f.repr w 0 = f.repr w 1) (hw12 : f.repr w 1 = f.repr w 2)
     (hψ01 : ψ (f 0) = ψ (f 1)) (hψ12 : ψ (f 1) = ψ (f 2)) :
     ∃ α : ZMod p, α ≠ 0 ∧ LinearMap.toMatrix f f x.toLinearMap = halfFormMat α := by
-  have htwo : (2 : ZMod p) ≠ 0 := two_ne_zero_zmod hp
+  have htwo : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp
   set β := f.repr w 0 with hβ_def
   set γ := f.repr w 3 with hγ_def
   set μ := ψ (f 0) with hμ_def
@@ -518,14 +494,6 @@ theorem toMatrix_of_commute_pij (hp : p ≠ 2) (f : Module.Basis (Fin 4) (ZMod p
     zs49s_coords (f := f) hp ha hb hxa hxb hψ hxr
   exact zs49s_exists_halfForm (f := f) hp ht hc hxc hψ hxr hw01 hw12 hψ01 hψ12
 
-private theorem linearEquiv_eq_of_toMatrix_eq {K : Type} [Field K] {U : Type}
-    [AddCommGroup U] [Module K U] {n : ℕ} (f : Module.Basis (Fin n) K U)
-    {g h : U ≃ₗ[K] U}
-    (H : LinearMap.toMatrix f f g.toLinearMap = LinearMap.toMatrix f f h.toLinearMap) : g = h := by
-  have hL := (LinearMap.toMatrix f f).injective H
-  ext x
-  simpa using congrArg (fun L : U →ₗ[K] U => L x) hL
-
 namespace NFourData
 
 variable [Module.Finite (ZMod p) U] {f : Module.Basis (Fin 4) (ZMod p) U} {t : ZMod p}
@@ -544,13 +512,6 @@ private lemma toMatrix_pow_test (g : U ≃ₗ[ZMod p] U) (k : ℕ) :
   | zero => simp
   | succ k ih =>
       rw [pow_succ, toMatrix_mul_test, ih, pow_succ]
-
-omit [Module.Finite (ZMod p) U] in
-private lemma linEq_of_toMatrix_eq_test {g h : U ≃ₗ[ZMod p] U}
-    (H : LinearMap.toMatrix f f g.toLinearMap = LinearMap.toMatrix f f h.toLinearMap) : g = h := by
-  have hL := (LinearMap.toMatrix f f).injective H
-  ext x
-  simpa using congrArg (fun L : U →ₗ[ZMod p] U => L x) hL
 
 omit [Module.Finite (ZMod p) U] in
 private lemma orderOf_eq_four_of_toMatrix_test {g : U ≃ₗ[ZMod p] U}
@@ -588,23 +549,11 @@ private lemma orderOf_eq_three_of_toMatrix_test {g : U ≃ₗ[ZMod p] U}
   have hres := orderOf_eq_prime (p := 3) (x := g) hg3 hg1
   simpa using hres
 
-private lemma t_ne_zero_of_sq (ht : t ^ 2 = -1) : t ≠ 0 := by
-  intro h
-  have h0 : t ^ 2 = 0 := by rw [h]; simp
-  rw [h0] at ht
-  have hneg : (-1 : ZMod p) = 0 := ht.symm
-  have h1 : (1 : ZMod p) = 0 := by
-    have h2 := congrArg (fun x : ZMod p => x + 1) hneg
-    have h3 : (-1 : ZMod p) + 1 = 0 := neg_add_cancel 1
-    rw [h3, zero_add] at h2
-    exact h2.symm
-  exact one_ne_zero h1
-
 private lemma t_mul_inv_of_sq (ht : t ^ 2 = -1) : t * t⁻¹ = 1 :=
-  mul_inv_cancel₀ (t_ne_zero_of_sq ht)
+  mul_inv_cancel₀ (tz_ne_zero ht)
 
 private lemma t_inv_mul_of_sq (ht : t ^ 2 = -1) : t⁻¹ * t = 1 :=
-  inv_mul_cancel₀ (t_ne_zero_of_sq ht)
+  inv_mul_cancel₀ (tz_ne_zero ht)
 
 private lemma t_mul_neg_self (ht : t ^ 2 = -1) : t * (-t) = 1 := by
   calc
@@ -612,20 +561,11 @@ private lemma t_mul_neg_self (ht : t ^ 2 = -1) : t * (-t) = 1 := by
     _ = -(-1) := by rw [← pow_two, ht]
     _ = 1 := neg_neg 1
 
-private lemma t_inv_eq_neg (ht : t ^ 2 = -1) : t⁻¹ = -t :=
-  (eq_inv_of_mul_eq_one_right (t_mul_neg_self ht)).symm
-
 private lemma t_inv_sq_of_sq (ht : t ^ 2 = -1) : t⁻¹ * t⁻¹ = -1 := by
   calc
     t⁻¹ * t⁻¹ = (-t) * (-t) := by rw [t_inv_eq_neg ht]
     _ = t * t := neg_mul_neg t t
     _ = -1 := by rw [← pow_two, ht]
-
-private lemma neg_one_mul_neg_one : (-1 : ZMod p) * -1 = 1 := by
-  calc
-    (-1 : ZMod p) * -1 = -((-1 : ZMod p) * 1) := mul_neg _ _
-    _ = -(-(1 : ZMod p)) := by rw [mul_one]
-    _ = 1 := neg_neg 1
 
 private lemma t_sq_eq (ht : t ^ 2 = -1) : t * t = -1 := by
   rw [← pow_two, ht]
@@ -900,50 +840,12 @@ private lemma moved_sup_three_eq (hp : p ≠ 2) (h : NFourData f t a b c d G)
     · simpa using h1mem
     · simpa using h2mem
 
-private lemma commutatorSpace_closure_four {a b c d : U ≃ₗ[ZMod p] U} :
-    HardMathSupport.Kantor79.commutatorSpace
-        (Subgroup.closure ({a, b, c, d} : Set (U ≃ₗ[ZMod p] U))) =
-      HardMathSupport.Kantor79.movedSpace a ⊔ HardMathSupport.Kantor79.movedSpace b ⊔
-        HardMathSupport.Kantor79.movedSpace c ⊔ HardMathSupport.Kantor79.movedSpace d := by
-  have hrange : (Set.range ![a, b, c, d] : Set (U ≃ₗ[ZMod p] U)) = {a, b, c, d} := by
-    ext x
-    constructor
-    · rintro ⟨y, rfl⟩
-      fin_cases y <;> simp
-    · intro hx
-      simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
-      rcases hx with rfl | rfl | rfl | rfl
-      · exact ⟨0, rfl⟩
-      · exact ⟨1, rfl⟩
-      · exact ⟨2, rfl⟩
-      · exact ⟨3, rfl⟩
-  rw [← hrange, HardMathSupport.Kantor79.commutatorSpace_closure_eq_iSup_movedSpace
-    (fun i : Fin 4 => ![a, b, c, d] i)]
-  apply le_antisymm
-  · refine iSup_le fun i => ?_
-    fin_cases i
-    · exact le_trans le_sup_left (le_trans le_sup_left le_sup_left)
-    · exact le_trans le_sup_right (le_trans le_sup_left le_sup_left)
-    · exact le_trans le_sup_right le_sup_left
-    · exact le_sup_right
-  · refine sup_le ?_ ?_
-    · refine sup_le ?_ ?_
-      · refine sup_le ?_ ?_
-        · simpa using le_iSup (fun i : Fin 4 => HardMathSupport.Kantor79.movedSpace
-            (![a,b,c,d] i)) 0
-        · simpa using le_iSup (fun i : Fin 4 => HardMathSupport.Kantor79.movedSpace
-            (![a,b,c,d] i)) 1
-      · simpa using le_iSup (fun i : Fin 4 => HardMathSupport.Kantor79.movedSpace
-          (![a,b,c,d] i)) 2
-    · simpa using le_iSup (fun i : Fin 4 => HardMathSupport.Kantor79.movedSpace
-        (![a,b,c,d] i)) 3
-
 private theorem finrank_commutatorSpace_eq_four (hp : p ≠ 2) (h : NFourData f t a b c d G)
     (ha : IsRefl p a) (hb : IsRefl p b) (hc : IsRefl p c) :
     Module.finrank (ZMod p)
       (HardMathSupport.Kantor79.commutatorSpace
         (Subgroup.closure ({a, b, c, d} : Set (U ≃ₗ[ZMod p] U)))) = 4 := by
-  rw [commutatorSpace_closure_four]
+  rw [FourRefl.commutatorSpace_closure_four]
   set T : Submodule (ZMod p) U := movedSpace a ⊔ movedSpace b ⊔ movedSpace c with hT
   have hT3 : Module.finrank (ZMod p) T = 3 := by
     rw [hT, moved_sup_three_eq hp h ha hb hc]
@@ -972,7 +874,7 @@ private theorem finrank_commutatorSpace_eq_four (hp : p ≠ 2) (h : NFourData f 
 omit [Module.Finite (ZMod p) U] in
 private lemma bacb_mul_c (h : NFourData f t a b c d G) :
     (b * a * c * b) * c = a * (b * a * c * b) := by
-  apply linearEquiv_eq_of_toMatrix_eq f
+  apply eq_of_toMatrix_eq f
   repeat rw [toMatrix_mul_test]
   rw [h.toMatrix_a, h.toMatrix_b, h.toMatrix_c]
   ext i j
@@ -1080,10 +982,10 @@ private lemma monomial_b (h : NFourData f t a b c d G) : MonomialIn f b := by
 omit [Module.Finite (ZMod p) U] in
 private lemma monomial_c (h : NFourData f t a b c d G) : MonomialIn f c := by
   have hc := pij_apply_four (f := f) (i := 0) (j := 1)
-    (by decide) (t_ne_zero_of_sq h.sq_t) h.toMatrix_c
+    (by decide) (tz_ne_zero h.sq_t) h.toMatrix_c
   refine ⟨Equiv.swap 0 1, fun i => if i = 0 then t⁻¹ else if i = 1 then t else 1,
     ?_, ?_, ?_⟩
-  · intro i; fin_cases i <;> simp [t_ne_zero_of_sq h.sq_t]
+  · intro i; fin_cases i <;> simp [tz_ne_zero h.sq_t]
   · intro i hi; fin_cases i <;> simp_all [Equiv.swap_apply_def]
   · intro i; fin_cases i <;> simp [Equiv.swap_apply_def, hc.1, hc.2.1, hc.2.2]
 
@@ -1274,7 +1176,7 @@ theorem conj (h : NFourData f t a b c d G) {g : U ≃ₗ[ZMod p] U}
 omit [Module.Finite (ZMod p) U] in
 theorem swap (h : NFourData f t a b c d G) :
     ∃ f' : Module.Basis (Fin 4) (ZMod p) U, NFourData f' t⁻¹ c b a d G := by
-  have ht0 := t_ne_zero_of_sq h.sq_t
+  have ht0 := tz_ne_zero h.sq_t
   obtain ⟨w, hw⟩ : ∃ w : Fin 4 → (ZMod p)ˣ, w = fun i => if i = 0 then Units.mk0 t ht0 else 1 :=
     ⟨_, rfl⟩
   have key : ∀ (g : U ≃ₗ[ZMod p] U) (M N : Matrix (Fin 4) (Fin 4) (ZMod p)),
@@ -1314,7 +1216,7 @@ private lemma orderOf_ad_bounds (hp : p ≠ 2) (h : NFourData f t a b c d G) :
     2 ≤ orderOf (a * d) ∧ orderOf (a * d) ≤ 4 := by
   have hfinG : Fintype (U ≃ₗ[ZMod p] U) :=
     Fintype.ofInjective (fun e : U ≃ₗ[ZMod p] U => LinearMap.toMatrix f f e.toLinearMap)
-      (fun e1 e2 h => linearEquiv_eq_of_toMatrix_eq f h)
+      (fun e1 e2 h => eq_of_toMatrix_eq f h)
   have h4 := fourRefl hp h
   have hle : orderOf (a * d) ≤ 4 :=
     h.dmax.1 a h.a_mem d h.d_mem h4.isRefl_a h4.isRefl_d
@@ -1341,7 +1243,7 @@ private lemma orderOf_bd_bounds (hp : p ≠ 2) (h : NFourData f t a b c d G) :
     2 ≤ orderOf (b * d) ∧ orderOf (b * d) ≤ 4 := by
   have hfinG : Fintype (U ≃ₗ[ZMod p] U) :=
     Fintype.ofInjective (fun e : U ≃ₗ[ZMod p] U => LinearMap.toMatrix f f e.toLinearMap)
-      (fun e1 e2 h => linearEquiv_eq_of_toMatrix_eq f h)
+      (fun e1 e2 h => eq_of_toMatrix_eq f h)
   have h4 := fourRefl hp h
   have hle : orderOf (b * d) ≤ 4 :=
     h.dmax.1 b h.b_mem d h.d_mem h4.isRefl_b h4.isRefl_d
@@ -1368,7 +1270,7 @@ private lemma orderOf_cd_bounds (hp : p ≠ 2) (h : NFourData f t a b c d G) :
     2 ≤ orderOf (c * d) ∧ orderOf (c * d) ≤ 4 := by
   have hfinG : Fintype (U ≃ₗ[ZMod p] U) :=
     Fintype.ofInjective (fun e : U ≃ₗ[ZMod p] U => LinearMap.toMatrix f f e.toLinearMap)
-      (fun e1 e2 h => linearEquiv_eq_of_toMatrix_eq f h)
+      (fun e1 e2 h => eq_of_toMatrix_eq f h)
   have h4 := fourRefl hp h
   have hle : orderOf (c * d) ≤ 4 :=
     h.dmax.1 c h.c_mem d h.d_mem h4.isRefl_c h4.isRefl_d
@@ -1390,38 +1292,6 @@ private lemma orderOf_cd_bounds (hp : p ≠ 2) (h : NFourData f t a b c d G) :
         (Submodule.smul_mem _ _ (Submodule.subset_span ⟨1, rfl⟩))
     omega
   exact ⟨hge, hle⟩
-
-private lemma zs49n1_commutatorSpace_closure_three {a b c : U ≃ₗ[ZMod p] U} :
-    HardMathSupport.Kantor79.commutatorSpace
-        (Subgroup.closure ({a, b, c} : Set (U ≃ₗ[ZMod p] U))) =
-      HardMathSupport.Kantor79.movedSpace a ⊔ HardMathSupport.Kantor79.movedSpace b ⊔
-        HardMathSupport.Kantor79.movedSpace c := by
-  have hrange : (Set.range ![a, b, c] : Set (U ≃ₗ[ZMod p] U)) = {a, b, c} := by
-    ext x
-    constructor
-    · rintro ⟨y, rfl⟩
-      fin_cases y <;> simp
-    · intro hx
-      simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
-      rcases hx with rfl | rfl | rfl
-      · exact ⟨0, rfl⟩
-      · exact ⟨1, rfl⟩
-      · exact ⟨2, rfl⟩
-  rw [← hrange, HardMathSupport.Kantor79.commutatorSpace_closure_eq_iSup_movedSpace
-    (fun i : Fin 3 => ![a, b, c] i)]
-  apply le_antisymm
-  · refine iSup_le fun i => ?_
-    fin_cases i
-    · exact le_trans le_sup_left le_sup_left
-    · exact le_trans le_sup_right le_sup_left
-    · exact le_sup_right
-  · refine sup_le ?_ ?_
-    · refine sup_le ?_ ?_
-      · simpa using le_iSup (fun i : Fin 3 => HardMathSupport.Kantor79.movedSpace
-          (![a,b,c] i)) 0
-      · simpa using le_iSup (fun i : Fin 3 => HardMathSupport.Kantor79.movedSpace
-          (![a,b,c] i)) 1
-    · simp
 
 private lemma zs49n2_one_sub_t_ne_zero (hp : p ≠ 2) (ht : t ^ 2 = -1) :
     (1 : ZMod p) - t ≠ 0 := by
@@ -1613,26 +1483,6 @@ theorem false_of_ad_cd_two (hp : p ≠ 2) (h : NFourData f t a b c d G)
   · exact zs49n2_monomial_of_bd_three hp h hφv hd_eq hv1 hφ0 hφ1 hvsum hφv2 hbd3
   · exact zs49n2_false_of_bd_four hp h had hcd hbd4
 
-private lemma zs49n1_finrank_sup_four_sub_three {M0 M1 M2 M3 : Submodule (ZMod p) U}
-    (h0 : Module.finrank (ZMod p) ↥M0 = 1) (h1 : Module.finrank (ZMod p) ↥M1 = 1)
-    (h2 : Module.finrank (ZMod p) ↥M2 = 1) (h3 : Module.finrank (ZMod p) ↥M3 = 1)
-    (htop : Module.finrank (ZMod p) ↥(M0 ⊔ M1 ⊔ M2 ⊔ M3) = 4) :
-    Module.finrank (ZMod p) ↥(M0 ⊔ M2 ⊔ M3) = 3 := by
-  set S : Submodule (ZMod p) U := M0 ⊔ M2 ⊔ M3 with hS
-  have htop' : S ⊔ M1 = M0 ⊔ M1 ⊔ M2 ⊔ M3 := by rw [hS]; ac_rfl
-  have h02 : Module.finrank (ZMod p) ↥(M0 ⊔ M2) ≤ 2 := by
-    have h := Submodule.finrank_add_le_finrank_add_finrank M0 M2
-    omega
-  have hSle : Module.finrank (ZMod p) ↥S ≤ 3 := by
-    have h := Submodule.finrank_add_le_finrank_add_finrank (M0 ⊔ M2) M3
-    rw [hS]
-    omega
-  have hmod := Submodule.finrank_sup_add_finrank_inf_eq S M1
-  rw [htop', htop] at hmod
-  have : Module.finrank (ZMod p) ↥(S ⊓ M1) = 0 ∧
-      Module.finrank (ZMod p) ↥S + Module.finrank (ZMod p) ↥M1 = 4 := by omega
-  omega
-
 theorem false_of_ad_cd_four (hp : p ≠ 2) (h : NFourData f t a b c d G)
     (had : orderOf (a * d) = 4) (hcd : orderOf (c * d) = 4) : False := by
   set X : Subgroup (U ≃ₗ[ZMod p] U) := Subgroup.closure ({a, c, d} : Set (U ≃ₗ[ZMod p] U))
@@ -1669,10 +1519,10 @@ theorem false_of_ad_cd_four (hp : p ≠ 2) (h : NFourData f t a b c d G)
     have htop : Module.finrank (ZMod p) ↥(HardMathSupport.Kantor79.movedSpace a ⊔
         HardMathSupport.Kantor79.movedSpace b ⊔ HardMathSupport.Kantor79.movedSpace c ⊔
         HardMathSupport.Kantor79.movedSpace d) = 4 := by
-      rw [← commutatorSpace_closure_four]
+      rw [← FourRefl.commutatorSpace_closure_four]
       exact h4.finrank_commutatorSpace
-    rw [hX, zs49n1_commutatorSpace_closure_three]
-    exact zs49n1_finrank_sup_four_sub_three ha.2 h4.isRefl_b.2 hc.2 hd.2 htop
+    rw [hX, FourRefl.commutatorSpace_closure_three]
+    exact finrank_sup_four_sub_three ha.2 h4.isRefl_b.2 hc.2 hd.2 htop
   have hdX : DMax p X 4 :=
     ⟨fun x hx y hy hxr hyr => h.dmax.1 x (hleXG hx) y (hleXG hy) hxr hyr,
       ⟨a, Subgroup.subset_closure (by simp), c, Subgroup.subset_closure (by simp), ha, hc, hac⟩⟩
@@ -1691,7 +1541,7 @@ private lemma zs4n3_act (h : NFourData f t a b c d G) :
   obtain ⟨b1, b2, b0⟩ := pij_apply_four (f := f) (i := 1) (j := 2) (by decide) one_ne_zero
     h.toMatrix_b
   obtain ⟨c0, c1, c2⟩ := pij_apply_four (f := f) (i := 0) (j := 1) (by decide)
-    (t_ne_zero_of_sq h.sq_t) h.toMatrix_c
+    (tz_ne_zero h.sq_t) h.toMatrix_c
   rw [inv_one, one_smul] at a0 b1
   rw [one_smul] at a1 b2
   refine ⟨⟨a0, a1, a2 2 (by decide) (by decide), a2 3 (by decide) (by decide)⟩,
@@ -1704,14 +1554,6 @@ omit [Module.Finite (ZMod p) U] in
 private lemma zs4n3_ext {g g' : U ≃ₗ[ZMod p] U} (h0 : g (f 0) = g' (f 0))
     (h1 : g (f 1) = g' (f 1)) (h2 : g (f 2) = g' (f 2)) (h3 : g (f 3) = g' (f 3)) : g = g' :=
   f.ext' fun i => by fin_cases i <;> assumption
-
-omit [Module.Finite (ZMod p) U] in
-private lemma zs4n3_orderOf_conj (k x : U ≃ₗ[ZMod p] U) : orderOf (k * x * k⁻¹) = orderOf x :=
-  (SemiconjBy.orderOf_eq k (show k * x = k * x * k⁻¹ * k by group)).symm
-
-omit [Module.Finite (ZMod p) U] in
-private lemma zs4n3_orderOf_comm (x y : U ≃ₗ[ZMod p] U) : orderOf (x * y) = orderOf (y * x) :=
-  SemiconjBy.orderOf_eq y (show y * (x * y) = y * x * y by group)
 
 omit [Module.Finite (ZMod p) U] in
 private lemma zs4n3_commute {x y : U ≃ₗ[ZMod p] U} (hx : x * x = 1) (hy : y * y = 1)
@@ -1813,17 +1655,17 @@ private lemma zs4n3_434 (hp : p ≠ 2) (h : NFourData f t a b c d G) (had : orde
   have hdim : Module.finrank (ZMod p) (commutatorSpace X) = 3 := by
     have htop : Module.finrank (ZMod p)
         ↥(movedSpace a ⊔ movedSpace b ⊔ movedSpace c ⊔ movedSpace d) = 4 := by
-      rw [← commutatorSpace_closure_four]
+      rw [← FourRefl.commutatorSpace_closure_four]
       exact h4.finrank_commutatorSpace
-    rw [hX, zs49n1_commutatorSpace_closure_three, show movedSpace d ⊔ movedSpace a ⊔
+    rw [hX, FourRefl.commutatorSpace_closure_three, show movedSpace d ⊔ movedSpace a ⊔
       movedSpace c = movedSpace a ⊔ movedSpace c ⊔ movedSpace d by ac_rfl]
-    exact zs49n1_finrank_sup_four_sub_three h4.isRefl_a.2 h4.isRefl_b.2 h4.isRefl_c.2
+    exact finrank_sup_four_sub_three h4.isRefl_a.2 h4.isRefl_b.2 h4.isRefl_c.2
       h4.isRefl_d.2 htop
   have hdX : DMax p X 4 := ⟨fun x hx y hy hxr hyr => h.dmax.1 x (hXG hx) y (hXG hy) hxr hyr,
     ⟨a, haX, c, hcX, h4.isRefl_a, h4.isRefl_c, hac⟩⟩
   have hAt : QTwoLin.TransvectionFree X := fun g hg => h.transvectionFree g (hXG hg)
-  have hda : orderOf (d * a) = 4 := by rw [zs4n3_orderOf_comm, had]
-  have hdc : orderOf (d * c) = 3 := by rw [zs4n3_orderOf_comm, hcd]
+  have hda : orderOf (d * a) = 4 := by rw [zs4n_orderOf_mul_comm, had]
+  have hdc : orderOf (d * c) = 3 := by rw [zs4n_orderOf_mul_comm, hcd]
   obtain ⟨hm2, hm4⟩ := two_le_orderOf_cacb hp h4.finrank_eq h4.isRefl_d h4.isRefl_a
     h4.isRefl_c hX hdim hdX
   interval_cases hm : orderOf (c * d * c * a)
@@ -1864,7 +1706,7 @@ theorem star_of_ad_two (hp : p ≠ 2) (h : NFourData f t a b c d G)
     rw [mul_assoc (k * d), hkc.inv_left.eq]
     group
   refine ⟨k, hk, Or.inl ⟨((hka.mul_left hda).mul_left hka.inv_left).eq, hdb.eq, ?_⟩⟩
-  rw [hkdc, zs4n3_orderOf_conj, zs4n3_orderOf_comm, hcd3]
+  rw [hkdc, tfmd_orderOf_conj, zs4n_orderOf_mul_comm, hcd3]
 
 theorem star_of_ad_four (hp : p ≠ 2) (h : NFourData f t a b c d G)
     (had : orderOf (a * d) = 4) (hcd : orderOf (c * d) = 3) : NFourStar a b c d := by
@@ -1873,9 +1715,9 @@ theorem star_of_ad_four (hp : p ≠ 2) (h : NFourData f t a b c d G)
   have hc2 : c * c = 1 := (fourRefl hp h).isRefl_c.1
   refine nFourStar_of_conj hc (star_of_ad_two hp (h.conj hc) ?_ ?_) <;>
     rw [inv_eq_of_mul_eq_one_right hc2]
-  · rw [zs4n3_orderOf_comm]
+  · rw [zs4n_orderOf_mul_comm]
     exact zs4n3_434 hp h had hcd
-  · rw [← mul_assoc, ← mul_assoc, hc2, one_mul, zs4n3_orderOf_comm, hcd]
+  · rw [← mul_assoc, ← mul_assoc, hc2, one_mul, zs4n_orderOf_mul_comm, hcd]
     norm_num
 
 theorem star_of_cd_four (hp : p ≠ 2) (h : NFourData f t a b c d G)
@@ -1968,7 +1810,7 @@ private lemma zs4n4_gen_conj {K V : Type} [Field K] [AddCommGroup V] [Module K V
   subst hwa hwb hwc
   refine ⟨?_, ?_, ?_⟩ <;>
     simp only [LinearMap.sub_apply, LinearMap.smul_apply, smul_eq_mul, map_sub, map_smul, hτa,
-      hτb, hτc, Module.Basis.repr_self, Finsupp.sub_apply, Finsupp.smul_apply,
+      hτb, hτc, Module.Basis.repr_self, sub_apply, smul_apply,
       Finsupp.single_apply, Fin.isValue, Fin.reduceEq, reduceIte]
   · ring
   · linear_combination (e.repr v 2 * φ (e 2) * s - e.repr v 0 * φ (e 2)) * hsi
@@ -1991,7 +1833,7 @@ private lemma zs4n4_gen_12 {K V : Type} [Field K] [AddCommGroup V] [Module K V]
   subst hwa hwb hwc
   constructor <;>
     simp only [LinearMap.sub_apply, LinearMap.smul_apply, smul_eq_mul, map_sub, map_smul, hτa,
-      hτb, hτc, Module.Basis.repr_self, Finsupp.sub_apply, Finsupp.smul_apply,
+      hτb, hτc, Module.Basis.repr_self, sub_apply, smul_apply,
       Finsupp.single_apply, Fin.isValue, Fin.reduceEq, reduceIte]
   · linear_combination (e.repr v 2 * φ (e 2) * s - e.repr v 1 * φ (e 2)) * hsi
   · generalize e.repr v 1 = x1; generalize e.repr v 2 = x2
@@ -2058,7 +1900,7 @@ private lemma zs4n4_mem_abc : a ∈ Subgroup.closure ({a, b, c} : Set (U ≃ₗ[
     Subgroup.subset_closure (by simp)⟩
 
 private lemma zs4n4_t_rel (ht : t ^ 2 = -1) : t⁻¹ + t = 0 ∧ t ^ 2 + 1 = 0 :=
-  ⟨by rw [tz_inv_eq_neg ht]; exact neg_add_cancel t, by rw [ht]; exact neg_add_cancel 1⟩
+  ⟨by rw [t_inv_eq_neg ht]; exact neg_add_cancel t, by rw [ht]; exact neg_add_cancel 1⟩
 
 private lemma zs4n4_three_ne_zero (ht : t ^ 2 = -1) : (3 : ZMod p) ≠ 0 :=
   ZMod.prime_ne_zero p 3 fun h3 => ZMod.mod_four_ne_three_of_sq_eq_neg_one ht (by omega)
@@ -2196,7 +2038,7 @@ private lemma zs4n4_bd_two_coords (hp : p ≠ 2) (h : NFourData f t a b c d G) {
   have e3 := zs4n4_eta_mem hp h (conj_pairing hφa hφc) hφv (x := a * c * a)
     (by rw [hae, hce, reflection_conj_reflection]) hd (mul_mem (mul_mem ha hc) ha) hgaca
   obtain ⟨hs, hr, hP⟩ := zs4n4_bd_two_alg (X := f.repr v 0) (Y := φ (f 0)) (s := f.repr v 1)
-    (r := φ (f 1)) (two_ne_zero_zmod hp) (zs4n4_three_ne_zero h.sq_t) h.sq_t
+    (r := φ (f 1)) (two_ne_zero_of_ne_two hp) (zs4n4_three_ne_zero h.sq_t) h.sq_t
     (zs4n4_eq_one hp hφa hφv hae hd had hga) (zs4n4_eq_one hp hφc hφv hce hd hcd hgc) e1 e2 e3
   exact ⟨hs, hv2.trans hs, hr, hφ2.trans hr, hP⟩
 
@@ -2254,25 +2096,13 @@ private lemma zs4n4_false_of_33 (hp : p ≠ 2) (h : NFourData f t a b c d G)
   obtain ⟨hgbab, hgbcb, -⟩ := zs4n4_gen_conj f (φ := φ) v (coordSub_apply 0 1)
     (coordSub_apply 1 2) coordSubSmul_apply hti ht2 rfl rfl rfl
   obtain ⟨e1, e2⟩ := zs4n4_eta_12 hp h hφv hd
-  exact zs4n4_eta_false (two_ne_zero_zmod hp) (zs4n4_three_ne_zero h.sq_t) h.sq_t
+  exact zs4n4_eta_false (two_ne_zero_of_ne_two hp) (zs4n4_three_ne_zero h.sq_t) h.sq_t
     (zs4n4_eq_one hp hφa hφv hae hd had hga) (zs4n4_eq_one hp hφc hφv hce hd hcd hgc)
     (zs4n4_eq_one hp hφb hφv hbe hd hbd hgb)
     (zs4n4_eq_one hp (conj_pairing hφb hφa) hφv (by rw [hae, hbe, reflection_conj_reflection])
       hd had' hgbab)
     (zs4n4_eq_one hp (conj_pairing hφb hφc) hφv (by rw [hbe, hce, reflection_conj_reflection])
       hd hcd' hgbcb) e1 e2
-
-omit [Module.Finite (ZMod p) U] in
-private lemma zs4n4_reflGen {x y z : U ≃ₗ[ZMod p] U} (hx : IsRefl p x) (hy : IsRefl p y)
-    (hz : IsRefl p z) : ReflGen p (Subgroup.closure ({x, y, z} : Set (U ≃ₗ[ZMod p] U))) := by
-  unfold ReflGen
-  refine le_antisymm (Subgroup.closure_mono ?_) ((Subgroup.closure_le _).mpr fun w hw => hw.1)
-  intro w hw
-  simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hw
-  rcases hw with rfl | rfl | rfl
-  · exact ⟨Subgroup.subset_closure (by simp), hx⟩
-  · exact ⟨Subgroup.subset_closure (by simp), hy⟩
-  · exact ⟨Subgroup.subset_closure (by simp), hz⟩
 
 private lemma zs4n4_false_of_433 (hp : p ≠ 2) (h : NFourData f t a b c d G)
     (had : orderOf (a * d) = 3) (hbd : orderOf (b * d) = 4)
@@ -2293,10 +2123,10 @@ private lemma zs4n4_false_of_433 (hp : p ≠ 2) (h : NFourData f t a b c d G)
         movedSpace a) = 4 := by
       rw [show movedSpace b ⊔ movedSpace c ⊔ movedSpace d ⊔ movedSpace a =
           movedSpace a ⊔ movedSpace b ⊔ movedSpace c ⊔ movedSpace d by ac_rfl,
-        ← commutatorSpace_closure_four]
+        ← FourRefl.commutatorSpace_closure_four]
       exact h4.finrank_commutatorSpace
-    rw [hX, zs49n1_commutatorSpace_closure_three]
-    exact zs49n1_finrank_sup_four_sub_three h4.isRefl_b.2 h4.isRefl_c.2 h4.isRefl_d.2
+    rw [hX, FourRefl.commutatorSpace_closure_three]
+    exact finrank_sup_four_sub_three h4.isRefl_b.2 h4.isRefl_c.2 h4.isRefl_d.2
       h4.isRefl_a.2 htop
   have hpair : ∃ x ∈ X, ∃ y ∈ X, IsRefl p x ∧ IsRefl p y ∧ orderOf (x * y) = 4 :=
     ⟨b, Subgroup.subset_closure (by simp), d, Subgroup.subset_closure (by simp), h4.isRefl_b,
@@ -2561,7 +2391,7 @@ private lemma zs4e_exists_halfOnes_aux (hp : p ≠ 2) {t : ZMod p}
     rw [hw3]
     field_simp [hα0]
   rw [hα]
-  exact halfFormMat_neg_one (two_ne_zero_zmod hp)
+  exact halfFormMat_neg_one (two_ne_zero_of_ne_two hp)
 
 omit [Module.Finite (ZMod p) U] in
 private lemma zs4e_exists_halfOnes_swap (hp : p ≠ 2) (h : NFourData f t a b c d G)

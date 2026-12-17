@@ -5,6 +5,7 @@ import CFSG.CGT.PushingUpLit.SolKNA.SzSimpleTransport
 import CFSG.RankThree.GF2n.Tim81.Sec2.SzFixedPointwise
 import CFSG.RankThree.GF2n.Tim81.Sec4.CentralTISzInputs
 import CFSG.Goldschmidt75.Sig3Trans
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -359,7 +360,7 @@ theorem natCard_inf_centralizer_sylow_of_isSzNaturalSection
   change Nat.card (fixedSub ρ X') = 2 ^ (2 * a + 1)
   have hX' : IsSylowTwoOf X' ⊤ := by
     have hSylH : IsSylowTwoOf (T.subgroupOf H) ⊤ :=
-      CFSG.Quasithin.H13.NQCat.A314D.isSylowTwoOf_top_subgroupOf hT
+      isSylowTwoOf_top_subgroupOf hT
     have hSylQ : IsSylowTwoOf ((T.subgroupOf H).map
         (QuotientGroup.mk' (pCore 2 ↥H))) ⊤ :=
       CFSG.Quasithin.isSylowTwoOf_top_map_of_surjective hSylH _
@@ -393,7 +394,7 @@ theorem natCard_inf_centralizer_of_isSzNaturalSection
   let y : oTwoQuot ↥H := QuotientGroup.mk' (pCore 2 ↥H) xH
   let z : suzukiGroup a K := e0 y
   have hx2' : xH * xH ∈ pCore 2 ↥H :=
-    (F1.mem_pCore_iff_coe (xH * xH)).mpr (by simpa [xH] using hx2)
+    (A38c8.mem_pCore_iff_coe' (xH * xH)).mpr (by simpa [xH] using hx2)
   have hy2 : y * y = 1 := by
     have h : y * y = QuotientGroup.mk' (pCore 2 ↥H) (xH * xH) := (map_mul _ xH xH).symm
     rw [h]
@@ -403,7 +404,7 @@ theorem natCard_inf_centralizer_of_isSzNaturalSection
     apply hxQ
     have hxmem : xH ∈ pCore 2 ↥H := by
       simpa only [y, QuotientGroup.mk'_apply] using (QuotientGroup.eq_one_iff xH).mp hy
-    exact (F1.mem_pCore_iff_coe xH).mp hxmem
+    exact (A38c8.mem_pCore_iff_coe' xH).mp hxmem
   have hz2 : z * z = 1 := by
     rw [show z * z = e0 (y * y) from (map_mul e0 y y).symm, hy2, map_one]
   have hz1 : z ≠ 1 := by
@@ -426,7 +427,7 @@ theorem natCard_inf_centralizer_of_isSzNaturalSection
   have hcard := szc_card_inf_centralizer_eq_fixedSub (X := X)
     hφsurj hφker hφeq' hHN
   rw [hXmap, hXmap'] at hcard
-  rw [← CFSG.Goldschmidt75.centralizer_zpowers_eq x, hcard]
+  rw [← centralizer_zpowers' x, hcard]
   rw [szc_natCard_fixedSub_zpowers_of_mem_conj_szZ hK ρ hρ hgz hz1, hK]
 
 end CFSG.Quasithin.Stroth

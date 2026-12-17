@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSpJoinCentralizerLam
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Embed
 import CFSG.LieType.Universal.SymplecticExtras.Matrices
+import CFSG.Mathlib.LinearAlgebra.Matrix.Kronecker
 
 public section
 
@@ -84,41 +85,6 @@ theorem eq_one_of_commute_of_trace_ne_zero_of_pow_two_pow [CharP F 2]
       _ = 1 := by rw [zero_add]
   exact h_eq
 
-theorem det_sub_one_eq_trace_of_det_eq_one [CharP F 2] (M : Matrix (Fin 2) (Fin 2) F)
-    (hM : M.det = 1) : (M - 1).det = M.trace := by
-  rw [Matrix.det_fin_two, Matrix.trace_fin_two]
-  simp only [Matrix.sub_apply, Matrix.one_apply_eq,
-    Matrix.one_apply_ne (by decide : (0 : Fin 2) ≠ 1),
-    Matrix.one_apply_ne (by decide : (1 : Fin 2) ≠ 0), CharTwo.sub_eq_add]
-  have hM' : M 0 0 * M 1 1 + M 0 1 * M 1 0 = 1 := by
-    rw [Matrix.det_fin_two] at hM
-    rw [CharTwo.sub_eq_add] at hM
-    exact hM
-  have h3 : M 0 0 * M 1 1 + M 0 1 * M 1 0 + 1 = 0 := by
-    rw [hM']
-    exact CharTwo.add_self_eq_zero 1
-  linear_combination h3
-
-private theorem vecMul_pairMat_apply_inl {ι : Type*} [Fintype ι] [DecidableEq ι]
-    {R : Type*} [CommRing R] {a b : ι} (hab : a ≠ b)
-    (g : Matrix (Fin 2) (Fin 2) R) (v : ι → R) :
-    (v ᵥ* pairMat a b g) a = v a * g 0 0 + v b * g 1 0 := by
-  rw [Matrix.vecMul_apply_eq_sum,
-    Fintype.sum_eq_add a b hab (fun x hx => by
-      rw [pairMat_apply_of_ne hx.1 hx.2, one_apply_ne hx.1, mul_zero])]
-  obtain ⟨h1, _, h3, _⟩ := pairMat_apply_pair hab g
-  rw [h1, h3]
-
-private theorem vecMul_pairMat_apply_inr {ι : Type*} [Fintype ι] [DecidableEq ι]
-    {R : Type*} [CommRing R] {a b : ι} (hab : a ≠ b)
-    (g : Matrix (Fin 2) (Fin 2) R) (v : ι → R) :
-    (v ᵥ* pairMat a b g) b = v a * g 0 1 + v b * g 1 1 := by
-  rw [Matrix.vecMul_apply_eq_sum,
-    Fintype.sum_eq_add a b hab (fun x hx => by
-      rw [pairMat_apply_of_ne hx.1 hx.2, one_apply_ne hx.2, mul_zero])]
-  obtain ⟨_, h2, _, h4⟩ := pairMat_apply_pair hab g
-  rw [h2, h4]
-
 private theorem vecMul_pairMat_row_inl {ι : Type*} [Fintype ι] [DecidableEq ι]
     {R : Type*} [CommRing R] {a b : ι} (hab : a ≠ b)
     (g : Matrix (Fin 2) (Fin 2) R) (M : Matrix ι ι R) :
@@ -142,31 +108,6 @@ private theorem vecMul_pairMat_row_inr {ι : Type*} [Fintype ι] [DecidableEq ι
   obtain ⟨_, _, h3, h4⟩ := pairMat_apply_pair hab g
   rw [h3, h4]
   simp
-
-theorem eq_zero_pair_of_fixed_left_of_trace_ne_zero [CharP F 2]
-    {g : SpecialLinearGroup (Fin 2) F} (htr : (g : Matrix (Fin 2) (Fin 2) F).trace ≠ 0)
-    {x₀ x₁ : F}
-    (h₀ : x₀ * (g : Matrix (Fin 2) (Fin 2) F) 0 0 + x₁ * (g : Matrix (Fin 2) (Fin 2) F) 1 0 = x₀)
-    (h₁ : x₀ * (g : Matrix (Fin 2) (Fin 2) F) 0 1 + x₁ * (g : Matrix (Fin 2) (Fin 2) F) 1 1 = x₁) :
-    x₀ = 0 ∧ x₁ = 0 := by
-  have hdet : ((g : Matrix (Fin 2) (Fin 2) F) - 1).det ≠ 0 := by
-    rw [det_sub_one_eq_trace_of_det_eq_one _ (Matrix.SpecialLinearGroup.det_coe g)]
-    exact htr
-  have hx : (![x₀, x₁] : Fin 2 → F) ᵥ* ((g : Matrix (Fin 2) (Fin 2) F) - 1) = 0 := by
-    rw [funext_iff, Fin.forall_fin_two]
-    refine ⟨?_, ?_⟩
-    · rw [Pi.zero_apply, Matrix.vecMul_apply_eq_sum, Fin.sum_univ_two]
-      simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.sub_apply,
-        Matrix.one_apply_eq, Matrix.one_apply_ne (by decide : (1 : Fin 2) ≠ 0), sub_zero]
-      rw [CharTwo.sub_eq_add, mul_add, mul_one, add_right_comm, h₀]
-      exact CharTwo.add_self_eq_zero _
-    · rw [Pi.zero_apply, Matrix.vecMul_apply_eq_sum, Fin.sum_univ_two]
-      simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.sub_apply,
-        Matrix.one_apply_eq, Matrix.one_apply_ne (by decide : (0 : Fin 2) ≠ 1), sub_zero]
-      rw [CharTwo.sub_eq_add, mul_add, mul_one, ← add_assoc, h₁]
-      exact CharTwo.add_self_eq_zero _
-  have hzero := Matrix.eq_zero_of_vecMul_eq_zero hdet hx
-  exact ⟨by simpa using congrFun hzero 0, by simpa using congrFun hzero 1⟩
 
 private theorem row_zero_of_commute_lam [CharP F 2] {m : ℕ} {j : Fin m}
     {g : SpecialLinearGroup (Fin 2) F}
@@ -193,7 +134,7 @@ private theorem row_zero_of_commute_lam [CharP F 2] {m : ℕ} {j : Fin m}
         exact pairMat_apply_of_ne hra hrb (g : Matrix (Fin 2) (Fin 2) F) x
       rw [hΓr, ← Matrix.mul_apply_eq_vecMul, Matrix.one_mul]
     rw [h1, hcommM, h3]
-  refine eq_zero_pair_of_fixed_left_of_trace_ne_zero htr ?_ ?_
+  refine eq_zero_pair_of_fixed_left htr ?_ ?_
   · have h := congrFun hrow (Sum.inl j)
     rw [mat_lam, vecMul_pairMat_apply_inl hzero_plane] at h
     exact h

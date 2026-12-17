@@ -3,25 +3,14 @@ module
 public import CFSG.GH74.GLS.C3.Layer1.Back91Core
 public import CFSG.GH74.GLS.C3.Layer1.Back91Setup
 public import CFSG.Timmesfeld.Final.Simple
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Shared.LieType.Simplicity.ExceptionalConverse
 
 public section
 
 namespace CFSG.GH74.GLS.C3.Layer1.Back
 
 open Subgroup CFSG CFSG.ABGLocalTools CFSG.GH74.GLS
-
-theorem isFM9_odd {q : ℕ} (h : IsFM9 q) : Odd q := by
-  rcases h with rfl | ⟨hp, ⟨k, hk⟩ | ⟨n, hn⟩⟩
-  · decide
-  · subst hk
-    have : Even (2 ^ 2 ^ k) := (Nat.even_pow.2 ⟨even_two, by positivity⟩)
-    exact this.add_one
-  · have hn0 : n ≠ 0 := by
-      rintro rfl
-      have : q = 0 := by omega
-      exact hp.ne_zero this
-    have : Even (q + 1) := by rw [hn]; exact (Nat.even_pow.2 ⟨even_two, hn0⟩)
-    exact Nat.odd_iff.2 (by obtain ⟨r, hr⟩ := this; omega)
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -34,27 +23,14 @@ theorem isSimpleGroup_of_hasL2Model
     {K : Type} [Group K] {P : ℕ → Prop} (h : HasL2Model K P) :
     IsSimpleGroup K := by
   obtain ⟨p, f, -, -, -, hL⟩ := h
-  exact CFSG.Timmesfeld.isSimpleGroup_of_lieModel hL
-
-theorem isSimpleGroup_of_alt7 {K : Type} [Group K] (h : Nonempty (K ≃* alternatingGroup (Fin 7))) :
-    IsSimpleGroup K := by
-  obtain ⟨e⟩ := h
-  have : IsSimpleGroup (alternatingGroup (Fin 7)) := alternatingGroup.isSimpleGroup (by simp)
-  exact e.isSimpleGroup
-
-theorem nonab_of_quasisimple {K : Type} [Group K] (h : IsQuasisimple K) : ∃ a b : K, a * b ≠ b * a := by
-  obtain ⟨-, -, a', b', hab'⟩ := h
-  obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective a'
-  obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b'
-  refine ⟨a, b, fun h => hab' ?_⟩
-  rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, h]
+  exact Evidence.isSimpleGroup_of_lieModel hL
 
 
 theorem hasL2Model_kBar_of_B2
     {x : G} {K L M T Q : Subgroup G} (hh : Hyp9A x K L M T Q)
     (hB2 : Hyp9B2 x K M T Q) : HasL2Model (kBar K) Odd := by
   have hqs : IsQuasisimple (kBar K) := TwoThin.isQuasisimple_hat hh.twoTerminal.1.2.2
-  have hnon := nonab_of_quasisimple hqs
+  have hnon := PumpCalc.exists_noncomm_of_isQuasisimple' hqs
   have hK := hB2.isL2
   have hKs : IsSimpleGroup ↥K := isSimpleGroup_of_hasL2Model hK
   have hbot : pPrimeCore 2 ↥K = ⊥ := by
@@ -69,7 +45,7 @@ theorem hasL2Model_kBar_of_B2
       rw [h]; exact Subgroup.mem_top _
   have e : ↥K ≃* kBar K :=
     (QuotientGroup.quotientBot.symm.trans (QuotientGroup.quotientMulEquivOfEq hbot.symm))
-  exact hasL2Model_mono (fun q hq => isFM9_odd hq) (TwoThin.hasL2Model_of_mulEquiv e hK)
+  exact hasL2Model_mono (fun q hq => CFSG.GH74.GLS.isFM9_odd hq) (TwoThin.hasL2Model_of_mulEquiv e hK)
 
 theorem kBar_facts
     {x : G} {K L M T Q : Subgroup G} (hG : C3Hyp G) (hh : Hyp9 x K L M T Q)
@@ -77,7 +53,7 @@ theorem kBar_facts
     (HasL2Model (kBar K) Odd ∨ Nonempty (kBar K ≃* alternatingGroup (Fin 7))) ∧
       IsSimpleGroup (kBar K) ∧ ∃ a b : kBar K, a * b ≠ b * a := by
   have hqs : IsQuasisimple (kBar K) := TwoThin.isQuasisimple_hat hh.a.twoTerminal.1.2.2
-  have hnon := nonab_of_quasisimple hqs
+  have hnon := PumpCalc.exists_noncomm_of_isQuasisimple' hqs
   have hlist : HasL2Model (kBar K) Odd ∨ Nonempty (kBar K ≃* alternatingGroup (Fin 7)) := by
     rcases hh.b with hB1 | hB2
     · obtain ⟨y, hy⟩ := hB1.v2star
@@ -92,7 +68,7 @@ theorem kBar_facts
   have hsimple : IsSimpleGroup (kBar K) := by
     rcases hlist with h | h
     · exact isSimpleGroup_of_hasL2Model h
-    · exact isSimpleGroup_of_alt7 h
+    · exact isSimpleGroup_of_A7 h
   exact ⟨hlist, hsimple, hnon⟩
 
 theorem s_prop91_of
@@ -121,7 +97,7 @@ theorem s_prop91_of
     obtain ⟨q, hq5, hqm⟩ := hq (TwoThin.hasL2Model_of_mulEquiv eKL h)
     exact ⟨q, hq5, TwoThin.hasL2Model_of_mulEquiv eKL.symm hqm⟩
   have hQc : CFSG.IsElementaryAbelian 2 ↥(conjugate Q g) ∧ Nat.card ↥(conjugate Q g) = 4 :=
-    ⟨isElementaryAbelian_conjugate hQ.1 g, by rw [card_conjugate']; exact hQ.2⟩
+    ⟨Generic.BProg.B2.T4.T4Basic.isElementaryAbelian_conjugate hQ.1 g, by rw [Stage1.Thm3.Sec8.conjugate_card]; exact hQ.2⟩
   refine ⟨hQ, ⟨g, hgM, hgR, hgQ⟩, ?_, ?_⟩
   ·
     intro hno

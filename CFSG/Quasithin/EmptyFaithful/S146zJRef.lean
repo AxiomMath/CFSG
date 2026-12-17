@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S146zJNum
 public import CFSG.Quasithin.EmptyFaithful.S146zISwQ
 public import CFSG.Quasithin.EmptyFaithful.S146zJAlg
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
 
 public section
 
@@ -105,7 +106,7 @@ theorem IsDecP.exists_DH_inf_noncomm (S : Setting146 G T M) {PQ : Subgroup G}
     rw [rhoH_eq_one_iff]
     simpa using haxa
   have hαinv : conjSub (a : G) (uHi T M H H₁) = uHi T M H H₁ :=
-    conjSub_eq_of_mem_normalizer (h.le_normalizer_uHi₁ S hred (h.le₁ a.2))
+    SzVB.OddAux.conjSub_eq_of_mem_normalizer' (h.le_normalizer_uHi₁ S hred (h.le₁ a.2))
   have hαW : ∀ w ∈ Wsub h91 (uHi T M H H₁),
       rhoH h91 ⟨(a : G), haH⟩ w ∈ Wsub h91 (uHi T M H H₁) :=
     fun w hw => rhoH_mem_Wsub h91 ⟨(a : G), haH⟩ hi₁ hαinv hw

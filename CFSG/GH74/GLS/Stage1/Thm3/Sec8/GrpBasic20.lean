@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Bg.TwoGroups.Models
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -57,11 +58,6 @@ theorem not_normalize_cyclic {G : Type*} [Group G] {A V : Subgroup G} {δ : G}
       rw [hx, ← pow_succ']
       exact h4
     exact h2 (by rw [pow_two]; exact hP2 _ hvA hprod)
-
-private theorem inv_conj_eq_self_of_conj_eq_self {G : Type*} [Group G] {h x : G}
-    (hfix : h * x * h⁻¹ = x) : h⁻¹ * x * h = x := by
-  calc h⁻¹ * x * h = h⁻¹ * (h * x * h⁻¹) * h := by rw [hfix]
-    _ = x := by group
 
 theorem U_orbit {G : Type*} [Group G] {U : Subgroup G} {z h : G}
     (hU4 : Nat.card ↥U = 4) (hzU : z ∈ U) (hz1 : z ≠ 1)
@@ -131,7 +127,7 @@ theorem U_orbit {G : Type*} [Group G] {U : Subgroup G} {z h : G}
   · rcases hall x hx with h1 | h1 | h1 | h1
     · exact h1
     · rw [h1] at hfix
-      exact absurd (inv_conj_eq_self_of_conj_eq_self hfix) hmove
+      exact absurd (conj_inv_of_cent hfix) hmove
     · rw [h1] at hfix
       exact absurd (hfix.symm.trans hha) haz
     · rw [h1] at hfix

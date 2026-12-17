@@ -28,14 +28,6 @@ theorem liftSL_tv10 (c : fixedField θ) :
   refine Subtype.ext (Matrix.ext fun i j => ?_)
   fin_cases i <;> fin_cases j <;> rfl
 
-theorem slRankOne_lower (a : Fin (Tag.rank .E6)) (c : k) :
-    (slRankOne k a (slLower k c) : e6Data_valid.minGroup k) =
-      e6Data_valid.xm k (-Pi.single a 1) c :=
-  Subtype.ext (Units.ext (by
-    change e6Data_valid.blockOp k a (slLower k c : Matrix (Fin 2) (Fin 2) k) = _
-    rw [slLower_val, e6Data_valid.blockOp_lower]
-    rfl))
-
 theorem slRankOne_tv01 (a : Fin (Tag.rank .E6)) (c : k) :
     (slRankOne k a (tv 0 1 c) : e6Data_valid.minGroup k) =
       e6Data_valid.xm k (Pi.single a 1) c := by
@@ -46,7 +38,7 @@ theorem slRankOne_tv10 (a : Fin (Tag.rank .E6)) (c : k) :
     (slRankOne k a (tv 1 0 c) : e6Data_valid.minGroup k) =
       e6Data_valid.xm k (-Pi.single a 1) c := by
   rw [tv10_eq_sl2Lower]
-  exact slRankOne_lower a c
+  exact CentralExt.TwistedE6Closed.slRankOne_slLower a c
 
 variable (k) in
 @[expose] def e6Rank1 (a : Fin (Tag.rank .E6)) : SL(2, k) →* e6Data_valid.minGroup k :=

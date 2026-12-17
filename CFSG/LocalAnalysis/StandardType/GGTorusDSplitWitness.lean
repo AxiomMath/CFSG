@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTorusDSplitTorus
 public import CFSG.LocalAnalysis.StandardType.GGTBTorItems
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 @[expose] public noncomputable section
 
@@ -19,7 +22,7 @@ theorem mem_primeTorus_iff (hp : p.Prime) {ζ : Kˣ} (hζ : ζ ^ p = 1) (hζo : 
   have : NeZero p := ⟨hp.ne_zero⟩
   have hz : Function.Injective (zmodPowHom hζ) := ReflSp.zmodPowHom_injective hζ hζo
   have htors : ∀ u : Kˣ, u ^ p = 1 → ∃ a, zmodPowHom hζ a = u := by
-    obtain ⟨l⟩ := F4SplitTorus.exists_unitValue_equiv (K := K)
+    obtain ⟨l⟩ := exists_unitValue_equiv (K := K)
     intro u hu
     let ζm := l.symm.toMonoidHom
     have hpm : ∀ a, ∃ b, ζm b = zmodPowHom hζ a :=
@@ -37,7 +40,7 @@ theorem mem_primeTorus_iff (hp : p.Prime) {ζ : Kˣ} (hζ : ζ ^ p = 1) (hζo : 
   · rintro ⟨f, rfl⟩
     refine ⟨?_, ?_⟩
     · rw [← map_pow]
-      have hf : f ^ p = 1 := ReflInner.pow_eq_one_of_zmod f
+      have hf : f ^ p = 1 := pow_eq_one_of_fin f
       rw [hf, map_one]
     · exact ⟨fun i => zmodPowHom hζ (f i), rfl⟩
   · rintro ⟨hgp, a, rfl⟩
@@ -57,7 +60,7 @@ theorem exists_ggTorusTorWit_split (hp : p.Prime) (hp2 : p ≠ 2) (hN : 4 ≤ N)
     {ζ : Kˣ} (hζ : ζ ^ p = 1) (hζo : orderOf ζ = p) :
     ∃ w : GGTorusTorWit (Nat.card K - 1) N (StatedOmega (StatedQuadPlus N K))
         (scalarA (omPlusTorus (m := N) hζ).range),
-      w.Holds (CartanMatrix.D N) (ggCoxeterMatrixD N) := by
+      w.Holds ((CartanMatrix.D N).submatrix Fin.rev Fin.rev) (ggCoxeterMatrixD N) := by
   classical
   have : Fact p.Prime := ⟨hp⟩
   have : NeZero p := ⟨hp.ne_zero⟩
@@ -70,13 +73,14 @@ theorem exists_ggTorusTorWit_split (hp : p.Prime) (hp2 : p ≠ 2) (hN : 4 ≤ N)
       have := Finite.one_lt_card (α := K); omega) hpK
     have := hp.two_le
     omega
-  obtain ⟨l⟩ := F4SplitTorus.exists_unitValue_equiv (K := K)
+  obtain ⟨l⟩ := exists_unitValue_equiv (K := K)
   have hm : Odd (Nat.card K - 1) := by
-    simpa only [Nat.card_units] using AutPSL.odd_card_units (K := K)
+    simpa only [Nat.card_units] using CGT.PushingUpLit.A78Sp4.odd_card_units (K := K)
   obtain ⟨n, hn⟩ := exists_simple_representatives hK hN
   have hnK : ∀ i (a : Fin N → Kˣ),
       n i * torusHom a * (n i)⁻¹ =
-        torusHom (a * (corTuple (Matrix.of (TauCeti.DynkinType.typeDSimpleRoot N hN))
+        torusHom (a * (corTuple
+          (Matrix.of (TauCeti.DynkinType.typeDBourbakiSimpleRoot N (by omega)))
           i (rootCoordinates hN a i))⁻¹) := by
     intro i a
     let χ := l.symm.toMonoidHom

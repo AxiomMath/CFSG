@@ -21,9 +21,9 @@ theorem ggMem_altOn_iff {X : Finset V} {σ : Perm V} :
   rw [alternatingGroup.map_ofSubtype, Subgroup.mem_inf, Perm.mem_range_ofSubtype_iff]
   constructor
   · rintro ⟨h1, h2⟩
-    exact ⟨h2, fun v hv => h1 (Perm.mem_support.mpr hv)⟩
+    exact ⟨h2, fun v hv => h1 (Perm.mem_supportFinset_iff.mpr hv)⟩
   · rintro ⟨h1, h2⟩
-    exact ⟨fun v hv => h2 v (Perm.mem_support.mp hv), h1⟩
+    exact ⟨fun v hv => h2 v (Perm.mem_supportFinset_iff.mp hv), h1⟩
 
 theorem ggSwap_mul_swap_mem_altOn {X : Finset V} {a b c : V} (ha : a ∈ X) (hb : b ∈ X)
     (hc : c ∈ X) (hab : a ≠ b) (hbc : b ≠ c) (hac : a ≠ c) :
@@ -31,11 +31,11 @@ theorem ggSwap_mul_swap_mem_altOn {X : Finset V} {a b c : V} (ha : a ∈ X) (hb 
   rw [ggMem_altOn_iff]
   have hnd : [a, b, c].Nodup := by simp [hab, hbc, hac]
   have h3 : (swap a b * swap b c).IsThreeCycle := by
-    rw [← card_support_eq_three_iff, Equiv.Perm.support_swap_mul_swap hnd]
+    rw [← card_supportFinset_eq_three_iff, Equiv.Perm.supportFinset_swap_mul_swap hnd]
     simp [hab, hbc, hac]
   refine ⟨h3.mem_alternatingGroup, fun v hv => ?_⟩
-  have hv' : v ∈ (swap a b * swap b c).support := Perm.mem_support.mpr hv
-  rw [Equiv.Perm.support_swap_mul_swap hnd] at hv'
+  have hv' : v ∈ (swap a b * swap b c).supportFinset := Perm.mem_supportFinset_iff.mpr hv
+  rw [Equiv.Perm.supportFinset_swap_mul_swap hnd] at hv'
   simp only [Finset.mem_insert, Finset.mem_singleton] at hv'
   rcases hv' with rfl | rfl | rfl <;> assumption
 
@@ -51,11 +51,11 @@ theorem ggAltOn_le_of_altIn {N : Subgroup (Perm V)} {X : Finset V} (h : GGAltIn 
     Subgroup.closure_le]
   intro σ hσ
   have hσ3 : σ.IsThreeCycle := hσ
-  obtain ⟨c, hc⟩ : σ.support.Nonempty := by
-    rw [← Finset.card_pos, hσ3.card_support]
+  obtain ⟨c, hc⟩ : σ.supportFinset.Nonempty := by
+    rw [← Finset.card_pos, hσ3.card_supportFinset]
     norm_num
-  have h1 := (hσ3.eq_swap_mul_swap_iff_mem_support (a := c)).mpr hc
-  obtain ⟨hc1, hc2⟩ := List.nodup_cons.mp (hσ3.nodup_iff_mem_support.mpr hc)
+  have h1 := (hσ3.eq_swap_mul_swap_iff_mem_supportFinset (a := c)).mpr hc
+  obtain ⟨hc1, hc2⟩ := List.nodup_cons.mp (hσ3.nodup_iff_mem_supportFinset.mpr hc)
   obtain ⟨hc3, -⟩ := List.nodup_cons.mp hc2
   simp only [List.mem_cons, not_or, List.not_mem_nil, or_false] at hc1 hc3
   have hne1 : (c : V) ≠ (σ c : V) := fun h => hc1.1 (Subtype.ext h)

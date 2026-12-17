@@ -471,6 +471,7 @@ theorem exists_double_pos {a b : Fin f → Bool} (hS : cntS a b = 0) (hH : cntH 
     have h2 := hS' p
     cases ha : a p <;> cases hb : b p <;> simp_all
 
+omit [Fintype F] in
 theorem four_le_rank_std (a b : Fin f → Bool) (h8 : 8 ≤ 3 ^ cntS a b * 8 ^ cntH a b)
     {s : SL(3, F) × SL(3, F)} (hs : s = stdC F ∨ s = stdA F) :
     4 ≤ (tensorRep (F := F) F a b s.1 - 1).rank := by
@@ -479,6 +480,7 @@ theorem four_le_rank_std (a b : Fin f → Bool) (h8 : 8 ≤ 3 ^ cntS a b * 8 ^ c
   have := dim_le_two_mul_rank_tensorRep (F := F) a b
   omega
 
+omit [Fintype F] in
 theorem five_le_codim_std (a b : Fin f → Bool)
     (hab : (cntS a b = 2 ∧ cntH a b = 0) ∨ (cntS a b = 0 ∧ cntH a b = 1))
     {s : SL(3, F) × SL(3, F)} (hs : s = stdC F ∨ s = stdA F) :
@@ -547,6 +549,7 @@ theorem five_le_codim_std (a b : Fin f → Bool)
     rw [hcodim]
     omega
 
+omit [Fintype F] in
 theorem five_le_codim_pair (a b : Fin f → Bool)
     (hab : (cntS a b = 2 ∧ cntH a b = 0) ∨ (cntS a b = 0 ∧ cntH a b = 1))
     {t₁ t₂ : SL(3, F)} (hpair : IsRootPair t₁ t₂) :
@@ -576,8 +579,9 @@ theorem codim_ker_map_le {K L : Type} [Field K] [Field L] (φ : K →+* L) {m n 
   have h1 := LinearMap.finrank_range_add_finrank_ker (Matrix.mulVecLin (D.map φ))
   have h2 := LinearMap.finrank_range_add_finrank_ker (Matrix.mulVecLin D)
   have hr := CFSG.QuasithinUnique.Setup.X7b.rank_map_ringHom_le φ D
-  rw [Matrix.rank, Matrix.rank] at hr
+  rw [Matrix.finrank_range_mulVecLin] at h1 h2
   rw [Module.finrank_fintype_fun_eq_card] at h1 h2
+  simp only [Matrix.rank] at hr h1 h2
   omega
 
 omit [Fintype F] in
@@ -643,10 +647,10 @@ theorem codimPF_le {n : ℕ} (ρ : Representation (ZMod 2) SL(3, F) U)
       funext r
       rcases r with r | r
       · simp only [D, Matrix.fromRows_mulVec, Sum.elim_inl, Matrix.sub_mulVec, Matrix.one_mulVec,
-          Pi.sub_apply, Pi.zero_apply, LinearEquiv.coe_coe]
+          Pi.sub_apply, Pi.zero_apply, LinearEquiv.coe_toLinearMap]
         rw [← hmat, h1, sub_self]
       · simp only [D, Matrix.fromRows_mulVec, Sum.elim_inr, Matrix.sub_mulVec, Matrix.one_mulVec,
-          Pi.sub_apply, Pi.zero_apply, LinearEquiv.coe_coe]
+          Pi.sub_apply, Pi.zero_apply, LinearEquiv.coe_toLinearMap]
         rw [← hmat, h2, sub_self]
     · intro h
       refine ⟨bas.equivFun.symm v, ⟨?_, ?_⟩, bas.equivFun.apply_symm_apply v⟩

@@ -6,6 +6,7 @@ public import CFSG.Certificates.Kernel.SporSch.MathieuBTSound
 public import CFSG.Certificates.Kernel.Spor.BindList
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
+import CFSG.Certificates.Kernel.SporSch.ChainKRepsL
 
 public section
 
@@ -107,7 +108,7 @@ theorem img_word {wd : List Int} {P : Nat} (hw : abOK wd = true)
     (h : Nat.beq (abWordK 12 4 (mask 4) (pidn 12 4) (M12Q.S 0) (M12Q.SI 0) (M12Q.S 1) (M12Q.SI 1)
       wd) P = true) :
     imageList (evalCodes [m12gA, m12gB] wd) = (unpack 12 4 P).toList := by
-  rw [abWordK_rep szOK' imgA imgB pA pB hw, Nat.eq_of_beq_eq_true h]
+  rw [SporSch.MOC.abWordK_rep' szOK' imgA imgB pA pB hw, Nat.eq_of_beq_eq_true h]
 
 theorem imgOne : imageList (1 : Equiv.Perm (Fin 12)) = (unpack 12 4 One).toList := by
   decide
@@ -161,7 +162,8 @@ theorem hR : m12InvReps.length = M12CL.length ∧ ∀ j < M12CL.length,
     imageList (m12InvReps.getD j 1) =
       (unpack 12 4 (M12CL.getD j (0, 0, 0, [], [], [], [])).2.2.1).toList := by
   refine ⟨by decide, fun j hj => ?_⟩
-  have hj2 : j < 2 := by simpa [M12CL] using hj
+  have hlen : M12CL.length = 2 := by decide
+  have hj2 : j < 2 := hlen ▸ hj
   interval_cases j
   · exact imgRep0
   · exact imgRep1
@@ -171,7 +173,7 @@ theorem cover : repsOK 12 (pairTables m12gA m12gB) (pairTables m12gA⁻¹ m12gB�
       repSizes 12 (pairTables m12gA m12gB) (pairTables m12gA⁻¹ m12gB⁻¹)
         (m12InvReps.map toTable) 1000 = [495, 396] ∧
       (m12InvReps.map toTable).all (ordTest 12 2) = true := by
-  obtain ⟨h1, h2, h3⟩ := chainK_reps tA_eq tB_eq szOK' clsOK' disjOK hR (by norm_num)
+  obtain ⟨h1, h2, h3⟩ := SporSch.MOC.chainK_reps' tA_eq tB_eq szOK' clsOK' disjOK hR (by norm_num)
     (X := cosetOrderTables m12Certificate 1 2) (by rw [cosetX]; decide) neOK (by norm_num)
   exact ⟨h1, h2.trans (by decide), h3⟩
 
@@ -187,7 +189,7 @@ theorem comm_of {ws : List (List Int)} {P : Nat → Nat} {R c : Nat} {r : Equiv.
   obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem hh
   have himg := hg j hj
   rw [List.getD_eq_getElem _ _ hj] at himg
-  exact commT_of_commK himg hr (allN_spec hk j (by simpa [hc] using hj))
+  exact SporSch.MOC.commT_of_commK' himg hr (allN_spec hk j (by simpa [hc] using hj))
 
 theorem cent1 : m12CentQ1.check = true ∧ m12CentQ1.orderCertificate = 192 ∧
       (m12CentWords1.map (evalCodes [m12gA, m12gB])).all
@@ -283,9 +285,9 @@ theorem aut : ordTest 12 2 (toTable m12gA) = true ∧ ordTest 12 3 (toTable m12g
       repsTotal 12 (pairTables m12gA m12gB) (pairTables m12gA⁻¹ m12gB⁻¹)
         (m12InvReps.map toTable) (orderTables m12Certificate 3) 1000
         (wordsTest 12 2 3 m12AutWords) = 190080 := by
-  refine ⟨ordTest_of_ordIs szOK' imgA cA (by norm_num) ordA,
-    ordTest_of_ordIs szOK' imgB cB (by norm_num) ordB,
-    wordsTest_of_wordOrdK szOK' imgA imgB wordsAB, ?_⟩
+  refine ⟨SporSch.MOC.ordTest_of_ordIs' szOK' imgA cA (by norm_num) ordA,
+    SporSch.MOC.ordTest_of_ordIs' szOK' imgB cB (by norm_num) ordB,
+    SporSch.MOC.wordsTest_of_wordOrdK' szOK' imgA imgB wordsAB, ?_⟩
   exact (zReps_sound (by decide) (by decide) chainQ classEq (by norm_num) tA_eq tB_eq clsOK2
     siftR hRK (by norm_num) (by norm_num) (by norm_num) (by decide) scansZA).trans
     (Nat.eq_of_beq_eq_true totA)

@@ -28,8 +28,8 @@ theorem ggQ2s08rN_exists_perm_four {N : ℕ} (hN : 5 ≤ N) (w : Fin N) :
   have hnd : l.Nodup := Finset.nodup_toList t
   have hlen : l.length = 4 := by rw [hl, Finset.length_toList, htc]
   have hcyc : (List.formPerm l).IsCycle := List.isCycle_formPerm hnd (by omega)
-  have hsupp : (List.formPerm l).support = l.toFinset :=
-    List.support_formPerm_of_nodup l hnd (fun x h => by rw [h] at hlen; simp at hlen)
+  have hsupp : (List.formPerm l).supportFinset = l.toFinset :=
+    List.supportFinset_formPerm_of_nodup l hnd (fun x h => by rw [h] at hlen; simp at hlen)
   have hord : orderOf (List.formPerm l) = 4 := by
     rw [hcyc.orderOf, hsupp, List.toFinset_card_of_nodup hnd, hlen]
   refine ⟨List.formPerm l, ?_, ?_, ?_⟩
@@ -281,7 +281,7 @@ theorem four_dvd_card_automizer_of_mem (c : GGQ2S08RoN n Bs L x) {w : Fin (n + 1
       exact hqconj ⟨b, hb⟩
     have hcard : Nat.card ↥(Bs.map (MulAut.conj (q : G)).toMonoidHom) = Nat.card ↥Bs :=
       Subgroup.card_map_of_injective (MulAut.conj (q : G)).injective
-    exact mem_normalizer_iff_map_conj.mpr (Subgroup.eq_of_le_of_card_ge hmap hcard.ge)
+    exact sz32b_mem_normalizer_iff_map.mpr (Subgroup.eq_of_le_of_card_ge hmap hcard.ge)
   set α : MulAut ↥Bs := Bs.normalizerMonoidHom ⟨(q : G), hqN⟩ with hαdef
   have hαapply : ∀ b : Bs, α b = ⟨(q : G) * b * (q : G)⁻¹, hqconj b⟩ := fun b =>
     Subtype.ext (Bs.normalizerMonoidHom_apply_apply_coe ⟨(q : G), hqN⟩ b)

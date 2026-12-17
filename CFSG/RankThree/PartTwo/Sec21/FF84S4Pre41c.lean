@@ -98,10 +98,10 @@ theorem S41_second (h23 : FF84_2_3) (h : FF84Sec4 b L B K b₁ b₂)
   set Y := Opp 3 D with hY
   set E := Subgroup.closure ({b, b₁} : Set G) with hE
   set X := Opp 3 (Cen b) with hX
-  have hYn : ∀ g ∈ D, ∀ y ∈ Y, g * y * g⁻¹ ∈ Y := fun g hg y hy => FF79.L14.Opp_conj_mem hg hy
+  have hYn : ∀ g ∈ D, ∀ y ∈ Y, g * y * g⁻¹ ∈ Y := fun g hg y hy => FF79.m42_Opp_conj_mem hg hy
   set M : Subgroup G := D ⊓ Subgroup.centralizer (E : Set G) with hM
   have hMY : ∀ m ∈ M, ∀ y ∈ Y, m * y * m⁻¹ ∈ Y := fun m hm y hy => hYn m (Subgroup.mem_inf.1 hm).1 y hy
-  have hXb : ∀ x ∈ X, x ∈ Cen b := fun x hx => Opp_le 3 _ hx
+  have hXb : ∀ x ∈ X, x ∈ Cen b := fun x hx => FF79.L14.Opp_le 3 _ hx
   have hXM : X ≤ M := by
     intro x hx
     have hxb : x * b = b * x := Subgroup.mem_centralizer_singleton_iff.1 (hXb x hx)
@@ -127,11 +127,11 @@ theorem S41_second (h23 : FF84_2_3) (h : FF84Sec4 b L B K b₁ b₂)
       have hbE : b ∈ E := Subgroup.subset_closure (by simp)
       have := Subgroup.mem_centralizer_iff.1 (Subgroup.mem_inf.1 hm).2 b hbE
       exact Subgroup.mem_centralizer_singleton_iff.2 this.symm
-    exact FF79.L14.Opp_conj_mem hmb hx
+    exact FF79.m42_Opp_conj_mem hmb hx
   have hXY : ∀ x ∈ X, ∀ y ∈ Y, x * y * x⁻¹ ∈ Y := fun x hx y hy => hYn x (hXD hx) y hy
   set Z := mulSub Y M hMY with hZ
   set W := mulSub Y X hXY with hW
-  have hYD : Y ≤ D := Opp_le 3 D
+  have hYD : Y ≤ D := FF79.L14.Opp_le 3 D
   have hZD : Z ≤ D := by
     rintro _ ⟨a, ha, c, hc, rfl⟩
     exact mul_mem (hYD ha) (hMD hc)
@@ -193,7 +193,7 @@ theorem S41_main (h23 : FF84_2_3) (h : FF84Sec4 b L B K b₁ b₂)
   ext d
   constructor
   · rintro ⟨y, hy, n, hn, rfl⟩
-    exact mul_mem (Opp_le 3 _ hy) (Subgroup.mem_inf.1 hn).1
+    exact mul_mem (FF79.L14.Opp_le 3 _ hy) (Subgroup.mem_inf.1 hn).1
   · intro hd
     obtain ⟨y, hy, n, hn, rfl⟩ := S41_first h23 h hA d hd
     exact ⟨y, hy, n, hn, rfl⟩

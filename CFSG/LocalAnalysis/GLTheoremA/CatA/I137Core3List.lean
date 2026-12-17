@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I137Core3Defs
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieOrderBridgeHolds
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Shared.Mathlib.Analysis.Normed.Ring.Lemmas
+import CFSG.Shared.Mathlib.Tactic.NormNum.Pow_2
 
 public section
 
@@ -12,11 +16,6 @@ open CFSG.Yardstones.Md0ec50421ce4 TauCeti CFSG.Open
 
 namespace Core3Arith
 
-theorem orderA_two (q : ℕ) :
-    orderA 2 q = q ^ 3 * ((q ^ 2 - 1) * (q ^ 3 - 1)) / Nat.gcd 3 (q - 1) := by
-  have h : Finset.Icc 2 (2 + 1) = {2, 3} := by decide
-  simp [orderA, h]
-
 theorem orderTwistedA_two (q : ℕ) :
     orderTwistedA 2 q = q ^ 3 * ((q ^ 2 - 1) * (q ^ 3 + 1)) / Nat.gcd 3 (q + 1) := by
   have h : Finset.Icc 2 (2 + 1) = {2, 3} := by decide
@@ -25,38 +24,16 @@ theorem orderTwistedA_two (q : ℕ) :
 theorem pow_three_dvd_orderA_two (q : ℕ) : q ^ 3 ∣ orderA 2 q := by
   rw [orderA_two]
   have hg : Nat.gcd 3 (q - 1) ∣ (q ^ 2 - 1) * (q ^ 3 - 1) :=
-    ((Nat.gcd_dvd_right 3 (q - 1)).trans (sub_one_dvd_sq_sub_one q)).trans (Dvd.intro _ rfl)
+    ((Nat.gcd_dvd_right 3 (q - 1)).trans (UniquenessCase.PartOne.Theorem82E3.pred_dvd_sq_sub_one q)).trans (Dvd.intro _ rfl)
   rw [Nat.mul_div_assoc _ hg]
   exact Dvd.intro _ rfl
 
 theorem pow_three_dvd_orderTwistedA_two {q : ℕ} (hq : 1 ≤ q) : q ^ 3 ∣ orderTwistedA 2 q := by
   rw [orderTwistedA_two]
   have hg : Nat.gcd 3 (q + 1) ∣ (q ^ 2 - 1) * (q ^ 3 + 1) :=
-    ((Nat.gcd_dvd_right 3 (q + 1)).trans (add_one_dvd_sq_sub_one q hq)).trans (Dvd.intro _ rfl)
+    ((Nat.gcd_dvd_right 3 (q + 1)).trans (l154_dvd_sq_sub_one q hq)).trans (Dvd.intro _ rfl)
   rw [Nat.mul_div_assoc _ hg]
   exact Dvd.intro _ rfl
-
-theorem two_pow_mod_three_of_even {e : ℕ} (he : Even e) : 2 ^ e % 3 = 1 := by
-  obtain ⟨k, rfl⟩ := he
-  rw [← two_mul, pow_mul, Nat.pow_mod]
-  norm_num
-
-theorem two_pow_mod_three_of_odd {e : ℕ} (he : Odd e) : 2 ^ e % 3 = 2 := by
-  obtain ⟨k, rfl⟩ := he
-  rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-  norm_num
-
-theorem even_of_two_pow_mod_three {e : ℕ} (h : 2 ^ e % 3 = 1) : Even e := by
-  rcases Nat.even_or_odd e with he | he
-  · exact he
-  · have := two_pow_mod_three_of_odd he
-    omega
-
-theorem odd_of_two_pow_mod_three {e : ℕ} (h : 2 ^ e % 3 = 2) : Odd e := by
-  rcases Nat.even_or_odd e with he | he
-  · have := two_pow_mod_three_of_even he
-    omega
-  · exact he
 
 end Core3Arith
 
@@ -108,7 +85,7 @@ theorem card_list93three {Q₀ : Type} [Group Q₀] [Finite Q₀]
     decide +kernel
   · right; left
     have hc : q.card = 2 ^ q.exponent := by rw [PrimePower.card_def, hp]
-    have hev : Even q.exponent := even_of_two_pow_mod_three (hc ▸ hq)
+    have hev : Even q.exponent := even_of_two_pow_mod_three_eq_one (hc ▸ hq)
     have hpos := q.exponent_pos
     refine ⟨q.exponent, ?_, hev, ?_, ?_⟩
     · obtain ⟨k, hk⟩ := hev
@@ -221,7 +198,7 @@ theorem core3Group_of_card_lt {S : Type} [Group S] [Finite S] (h : Nat.card S < 
   have : Finite Q₀ := Finite.of_surjective f hf
   rcases card_list93three_ge hQ with hge | hL3
   · have hle : Nat.card Q₀ ≤ Nat.card S :=
-      Nat.le_of_dvd Nat.card_pos ((card_dvd_of_surjective f hf).trans
+      Nat.le_of_dvd Nat.card_pos ((GH72.G4c.card_dvd_of_surjective f hf).trans
         (Subgroup.card_subgroup_dvd_card A))
     omega
   · exact hL3

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherEvenOrthogonalRealization
 public import CFSG.LocalAnalysis.ComponentInitial.FieldFiniteAutomorphism
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointDataCoordinateRegular
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -133,7 +134,7 @@ theorem evenOrthogonalRealization_of_regular {f : ℕ} (hf : 1 ≤ f) (hK : Nat.
           exact congrArg (fun x : similarityPairs Q => x.val.right) hgg
         have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
         have hord : orderOf g.val.right = 2 := orderOf_eq_prime hσ2 hσ
-        refine Or.inr ⟨hord, fun τ hτ => eq_of_orderOf_eq_two_of_isCyclic hτ hord, ?_⟩
+        refine Or.inr ⟨hord, fun τ hτ => eq_of_orderOf_two_of_isCyclic hτ hord, ?_⟩
         rw [← hcard, even_iff_two_dvd, ← hord]
         exact orderOf_dvd_natCard _
 

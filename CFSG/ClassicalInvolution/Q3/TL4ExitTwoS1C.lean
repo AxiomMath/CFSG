@@ -48,16 +48,6 @@ theorem eq_of_orderOf_eq_four (hΩ : HypOmegaGen Δ) {K J : Subgroup G} (hK : K 
   rw [← hx, ← Nat.card_zpowers]
   exact Subgroup.card_dvd_of_le hle
 
-omit [Finite G] in
-theorem le_centralizer_of_isUniqueInvolution {K : Subgroup G} {z : G}
-    (hz : IsUniqueInvolution K z) : K ≤ Subgroup.centralizer ({z} : Set G) :=
-  CFSG.ClassicalInvolution.Asc77.AscP1Nine3.le_centralizer_of_uniqueInvolution hz
-
-omit [Finite G] in
-theorem isSubnormal_subgroupOf' {A B : Subgroup G} (h : IsSubnormal A B) :
-    (A.subgroupOf B).IsSubnormal :=
-  h.subgroupOf
-
 theorem commute_of_component (h : PhilipHall.Frame.Thm4Twin.TwinT4Hyp 3 G Δ) {M : Subgroup G}
     (hM : M ∈ Δ) {t : G} (ht : IsUniqueInvolution M t) {J : Subgroup G}
     (hJC : J ≤ Subgroup.centralizer ({t} : Set G))
@@ -65,7 +55,7 @@ theorem commute_of_component (h : PhilipHall.Frame.Thm4Twin.TwinT4Hyp 3 G Δ) {M
     ∀ x ∈ M, ∀ y ∈ J, x * y = y * x := by
   set C := Subgroup.centralizer ({t} : Set G) with hCdef
   have hMs : (M.subgroupOf C).IsSubnormal :=
-    isSubnormal_subgroupOf' (h.isSubnormal_centralizer hM ht)
+    exc3_isSubnormal_subgroupOf (h.isSubnormal_centralizer hM ht)
   rcases CFSG.LocalCores.component_subnormal_subgroup hJ hMs with hle | hcomm
   · exfalso
     have hJM : J ≤ M := fun y hy => by
@@ -94,7 +84,7 @@ theorem commute_of_component (h : PhilipHall.Frame.Thm4Twin.TwinT4Hyp 3 G Δ) {M
     exact ht.ne_one (congrArg Subtype.val ht1)
   · intro x hx y hy
     have hc := Subgroup.commutator_eq_bot_iff_le_centralizer.mp hcomm
-    have hxC : (⟨x, le_centralizer_of_isUniqueInvolution ht hx⟩ : C) ∈ M.subgroupOf C :=
+    have hxC : (⟨x, PhilipHall.Frame.le_centralizer_of_unique ht hx⟩ : C) ∈ M.subgroupOf C :=
       Subgroup.mem_subgroupOf.mpr hx
     have h1 := Subgroup.mem_centralizer_iff.mp (hc (Subgroup.mem_subgroupOf.mpr hy :
       (⟨y, hJC hy⟩ : C) ∈ J.subgroupOf C)) _ hxC

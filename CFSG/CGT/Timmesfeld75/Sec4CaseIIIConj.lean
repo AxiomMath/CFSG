@@ -17,7 +17,7 @@ theorem Sec4Hyp.conj_of_mem_normalizer [Finite G] (h : Sec4Hyp T T₁ a T₂) {k
     Sec4Hyp T (conjSubgroup k T₁) (k * a * k⁻¹) (conjSubgroup k T₂) := by
   have hkT : conjSubgroup k T = T := mem_normalizer_iff_conjSubgroup_eq.1 hk
   have hLk : normIn T (conjSubgroup k T₁) = conjSubgroup k (normIn T T₁) :=
-    normIn_conj_left_of_mem_normalizer hk T₁
+    normIn_conjSubgroup_of_mem_normalizer hk T₁
   have hL₁k : normIn (conjSubgroup k T₁) T = conjSubgroup k (normIn T₁ T) :=
     normIn_conj_right_of_mem_normalizer hk T₁
   obtain ⟨x, hx⟩ := h.pair.conj
@@ -31,9 +31,9 @@ theorem Sec4Hyp.conj_of_mem_normalizer [Finite G] (h : Sec4Hyp T T₁ a T₂) {k
       mem_normalizer_iff_conjSubgroup_eq.1 ((Subgroup.normalizer _).inv_mem hk)] at h2
   · rw [hLk]
     intro h1
-    exact h.pair.nontriv (conjSubgroup_eq_bot_iff.1 h1)
+    exact h.pair.nontriv (LargeExtraspecial.S8.conjSubgroup_eq_bot_iff.1 h1)
   · intro g hg
-    rw [hLk, card_conjSubgroup]
+    rw [hLk, RankThree.GF2n.Stroth80.natCard_conjSubgroup]
     exact h.pair.maximal g hg
   · obtain ⟨k₀, t, ht, ht1, hak⟩ := h.ha.1
     refine ⟨⟨k₀ * k⁻¹, t, ht, ht1, ?_⟩, ?_⟩

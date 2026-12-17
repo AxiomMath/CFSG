@@ -1,23 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Thm54Reach.Arith
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
 namespace CFSG.EvenSporadicStandard.Induction.Thm54Reach
-
-private theorem one_le_two_pow_sub_one' {k : ℕ} (hk : 1 ≤ k) : 1 ≤ 2 ^ k - 1 := by
-  have h2 : 2 ≤ 2 ^ k := by
-    calc 2 = 2 ^ 1 := by norm_num
-      _ ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) hk
-  omega
-
-private theorem one_le_two_pow_add_one' (k : ℕ) : 1 ≤ 2 ^ k + 1 :=
-  Nat.le_add_left 1 (2 ^ k)
-
-private theorem one_le_mul'' {a b : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b) : 1 ≤ a * b := by
-  exact Nat.succ_le_of_lt
-    (Nat.mul_pos (lt_of_lt_of_le Nat.zero_lt_one ha) (lt_of_lt_of_le Nat.zero_lt_one hb))
 
 @[expose] def Thm54OrderLie (c : ℕ) : Prop :=
   (∃ m : ℕ, 3 ≤ m ∧ c = 2 ^ (4 * m) * ((2 ^ (2 * m) - 1) * (2 ^ (4 * m) - 1))) ∨
@@ -49,18 +37,18 @@ theorem Thm54OrderLie.gt {c : ℕ} (h : Thm54OrderLie c) : 95040 < c := by
         calc 64 = 2 ^ 6 := by norm_num
           _ ≤ 2 ^ (2 * m) := Nat.pow_le_pow_right (by norm_num) (by omega)
       omega
-    have h3 : 1 ≤ 2 ^ (4 * m) - 1 := one_le_two_pow_sub_one' (by omega)
+    have h3 : 1 ≤ 2 ^ (4 * m) - 1 := one_le_two_pow_sub_one (by omega)
     calc 95040 < 4096 * (63 * 1) := by norm_num
       _ ≤ 2 ^ (4 * m) * ((2 ^ (2 * m) - 1) * (2 ^ (4 * m) - 1)) :=
         Nat.mul_le_mul h1 (Nat.mul_le_mul h2 h3)
   · have h1 : 95040 < 2 ^ (6 * m) := by
       calc 95040 < 2 ^ 17 := by norm_num
         _ ≤ 2 ^ (6 * m) := Nat.pow_le_pow_right (by norm_num) (by omega)
-    have h2 : 1 ≤ 2 ^ (2 * m) - 1 := one_le_two_pow_sub_one' (by omega)
-    have h3 : 1 ≤ 2 ^ (3 * m) + 1 := one_le_two_pow_add_one' _
-    have h4 : 1 ≤ 2 ^ (4 * m) - 1 := one_le_two_pow_sub_one' (by omega)
+    have h2 : 1 ≤ 2 ^ (2 * m) - 1 := one_le_two_pow_sub_one (by omega)
+    have h3 : 1 ≤ 2 ^ (3 * m) + 1 := one_le_two_pow_add_one _
+    have h4 : 1 ≤ 2 ^ (4 * m) - 1 := one_le_two_pow_sub_one (by omega)
     have hR : 1 ≤ (2 ^ (2 * m) - 1) * ((2 ^ (3 * m) + 1) * (2 ^ (4 * m) - 1)) :=
-      one_le_mul'' h2 (one_le_mul'' h3 h4)
+      one_le_mul_of_one_le h2 (one_le_mul_of_one_le h3 h4)
     calc 95040 < 2 ^ (6 * m) := h1
       _ = 2 ^ (6 * m) * 1 := by ring
       _ ≤ 2 ^ (6 * m) * ((2 ^ (2 * m) - 1) * ((2 ^ (3 * m) + 1) * (2 ^ (4 * m) - 1))) :=
@@ -68,11 +56,11 @@ theorem Thm54OrderLie.gt {c : ℕ} (h : Thm54OrderLie c) : 95040 < c := by
   · have h1 : 95040 < 2 ^ (6 * m) := by
       calc 95040 < 2 ^ 17 := by norm_num
         _ ≤ 2 ^ (6 * m) := Nat.pow_le_pow_right (by norm_num) (by omega)
-    have h2 : 1 ≤ 2 ^ (2 * m) - 1 := one_le_two_pow_sub_one' (by omega)
-    have h3 : 1 ≤ 2 ^ (3 * m) - 1 := one_le_two_pow_sub_one' (by omega)
-    have h4 : 1 ≤ 2 ^ (4 * m) - 1 := one_le_two_pow_sub_one' (by omega)
+    have h2 : 1 ≤ 2 ^ (2 * m) - 1 := one_le_two_pow_sub_one (by omega)
+    have h3 : 1 ≤ 2 ^ (3 * m) - 1 := one_le_two_pow_sub_one (by omega)
+    have h4 : 1 ≤ 2 ^ (4 * m) - 1 := one_le_two_pow_sub_one (by omega)
     have hR : 1 ≤ (2 ^ (2 * m) - 1) * ((2 ^ (3 * m) - 1) * (2 ^ (4 * m) - 1)) :=
-      one_le_mul'' h2 (one_le_mul'' h3 h4)
+      one_le_mul_of_one_le h2 (one_le_mul_of_one_le h3 h4)
     calc 95040 < 2 ^ (6 * m) := h1
       _ = 2 ^ (6 * m) * 1 := by ring
       _ ≤ 2 ^ (6 * m) * ((2 ^ (2 * m) - 1) * ((2 ^ (3 * m) - 1) * (2 ^ (4 * m) - 1))) :=
@@ -84,10 +72,10 @@ theorem Thm54OrderLie.gt {c : ℕ} (h : Thm54OrderLie c) : 95040 < c := by
       have hpow : 2 ^ 30 ≤ 2 ^ (10 * m) := Nat.pow_le_pow_right (by norm_num) (by omega)
       have hR : 1 ≤ (2 ^ (2 * m) - 1) * ((2 ^ (3 * m) + 1) *
           ((2 ^ (4 * m) - 1) * (2 ^ (5 * m) + 1))) :=
-        one_le_mul'' (one_le_two_pow_sub_one' (by omega))
-          (one_le_mul'' (one_le_two_pow_add_one' _)
-            (one_le_mul'' (one_le_two_pow_sub_one' (by omega))
-              (one_le_two_pow_add_one' _)))
+        one_le_mul_of_one_le (one_le_two_pow_sub_one (by omega))
+          (one_le_mul_of_one_le (one_le_two_pow_add_one _)
+            (one_le_mul_of_one_le (one_le_two_pow_sub_one (by omega))
+              (one_le_two_pow_add_one _)))
       calc 2 ^ 30 ≤ 2 ^ (10 * m) := hpow
         _ = 2 ^ (10 * m) * 1 := by ring
         _ ≤ 2 ^ (10 * m) * ((2 ^ (2 * m) - 1) * ((2 ^ (3 * m) + 1) *
@@ -105,10 +93,10 @@ theorem Thm54OrderLie.gt {c : ℕ} (h : Thm54OrderLie c) : 95040 < c := by
       have hpow : 2 ^ 30 ≤ 2 ^ (10 * m) := Nat.pow_le_pow_right (by norm_num) (by omega)
       have hR : 1 ≤ (2 ^ (2 * m) - 1) * ((2 ^ (3 * m) - 1) *
           ((2 ^ (4 * m) - 1) * (2 ^ (5 * m) - 1))) :=
-        one_le_mul'' (one_le_two_pow_sub_one' (by omega))
-          (one_le_mul'' (one_le_two_pow_sub_one' (by omega))
-            (one_le_mul'' (one_le_two_pow_sub_one' (by omega))
-              (one_le_two_pow_sub_one' (by omega))))
+        one_le_mul_of_one_le (one_le_two_pow_sub_one (by omega))
+          (one_le_mul_of_one_le (one_le_two_pow_sub_one (by omega))
+            (one_le_mul_of_one_le (one_le_two_pow_sub_one (by omega))
+              (one_le_two_pow_sub_one (by omega))))
       calc 2 ^ 30 ≤ 2 ^ (10 * m) := hpow
         _ = 2 ^ (10 * m) * 1 := by ring
         _ ≤ 2 ^ (10 * m) * ((2 ^ (2 * m) - 1) * ((2 ^ (3 * m) - 1) *

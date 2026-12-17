@@ -4,6 +4,8 @@ public import CFSG.GH74.Generic.BProg.B3.S3Boot152
 public import CFSG.Blueprint.SourceClassicalTransport
 public import CFSG.GH74.GLS.C3.Layer1.Th2P61A7
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsTransfer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Coset.Card
 
 public section
 
@@ -24,36 +26,15 @@ namespace S3Sec29E3
 
 section Generic
 
-theorem card_eq_card_range_mul_card_ker {A B : Type*} [Group A] [Group B] (f : A →* B) :
-    Nat.card A = Nat.card f.range * Nat.card f.ker := by
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup f.ker,
-    Nat.card_congr (QuotientGroup.quotientKerEquivRange f).toEquiv]
-
-theorem card_comap_of_surjective {X Y : Type*} [Group X] [Group Y] [Finite X] (g : X →* Y)
-    (hg : Function.Surjective g) (S : Subgroup Y) :
-    Nat.card (S.comap g) = Nat.card S * Nat.card g.ker := by
-  have hY : Finite Y := Finite.of_surjective g hg
-  have h1 : Nat.card X = Nat.card Y * Nat.card g.ker := by
-    have := card_eq_card_range_mul_card_ker g
-    rwa [MonoidHom.range_eq_top.mpr hg, Subgroup.card_top] at this
-  have h2 := Subgroup.card_mul_index (S.comap g)
-  have h3 := Subgroup.card_mul_index S
-  have h4 : (S.comap g).index = S.index := Subgroup.index_comap_of_surjective S hg
-  have h5 : S.index ≠ 0 := Subgroup.index_ne_zero_of_finite
-  rw [h4] at h2
-  apply Nat.eq_of_mul_eq_mul_right (Nat.pos_of_ne_zero h5)
-  rw [h2, h1, ← h3]
-  ring
-
 theorem card_preimage_mul {M H : Type*} [Group M] [Finite M] [Group H] (ψ : M →* H)
     (B' : Subgroup M) (F : Subgroup H) (hF : F ≤ B'.map ψ) :
     Nat.card (B' ⊓ F.comap ψ : Subgroup M) * Nat.card (B'.map ψ) = Nat.card F * Nat.card B' := by
   set θ : ↥B' →* ↥(B'.map ψ) := ψ.subgroupMap B' with hθ
   have hθs : Function.Surjective θ := ψ.subgroupMap_surjective B'
   set S : Subgroup ↥(B'.map ψ) := F.subgroupOf (B'.map ψ) with hS
-  have h1 := card_comap_of_surjective θ hθs S
+  have h1 := ggRCSS_card_comap_of_surjective θ hθs S
   have h2 : Nat.card B' = Nat.card (B'.map ψ) * Nat.card θ.ker := by
-    have := card_eq_card_range_mul_card_ker θ
+    have := card_eq_range_mul_ker θ
     rwa [MonoidHom.range_eq_top.mpr hθs, Subgroup.card_top] at this
   have h3 : Nat.card S = Nat.card F := Nat.card_congr (Subgroup.subgroupOfEquivOfLe hF).toEquiv
   have h4 : (S.comap θ).map B'.subtype = B' ⊓ F.comap ψ := by
@@ -177,7 +158,7 @@ theorem three_le_pRank_preimage {B M : Subgroup G} (hBel : CFSG.IsElementaryAbel
   have hQB : Q ≤ B := by
     rintro _ ⟨u, hu, rfl⟩
     exact Subgroup.mem_subgroupOf.mp hu.1
-  have hQel : CFSG.IsElementaryAbelian 2 ↥Q := Th2Sig6.isElementaryAbelian_of_le hBel hQB
+  have hQel : CFSG.IsElementaryAbelian 2 ↥Q := RankThree.PartTwo.Sec21.FF84.S4.isEA_of_le hBel hQB
   have hcardQ : Nat.card Q = Nat.card U := Subgroup.card_map_of_injective M.subtype_injective
   have hcardB' : Nat.card B' = 16 := by
     rw [hB', Nat.card_congr (Subgroup.subgroupOfEquivOfLe hBM).toEquiv,
@@ -221,7 +202,7 @@ theorem le_gammaK_of_generated {B J : Subgroup G} {y : G}
   set E : Subgroup (Equiv.Perm (Fin 7)) := B'.map ψ with hE
   set Γ : Subgroup G := gammaK 2 B 3 with hΓ
   set O : Subgroup G := pPrimeCoreOf 2 J with hO
-  have hOJ : O ≤ J := TwoThin.pPrimeCoreOf_le J
+  have hOJ : O ≤ J := Stage2.Bender.Thm2.L128.pPrimeCoreOf_le J
   have hOΓ : O ≤ Γ := (pPrimeCoreOf_le_of_pCompIn hcomp).trans
     (S3Boot152.pPrimeCoreOf_centralizer_le hBel hB4 (le_refl Γ) hyB)
   have hker : ∀ z : ↥M, ψ z = 1 → (z : G) ∈ J → (z : G) ∈ O := by
@@ -247,7 +228,7 @@ theorem le_gammaK_of_generated {B J : Subgroup G} {y : G}
     rfl
   have hOodd : Odd (Nat.card (O.subgroupOf M)) := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe (hOJ.trans Subgroup.le_normalizer)).toEquiv]
-    exact TwoThin.card_pPrimeCoreOf_odd J
+    exact Stage2.Signalizer.L52Two.odd_card_O J
   have hOn : (O.subgroupOf M).Normal := by
     refine ⟨fun n hn m => ?_⟩
     rw [Subgroup.mem_subgroupOf] at hn ⊢

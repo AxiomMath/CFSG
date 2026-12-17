@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.IlinykhFrame
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.IlinykhGL
 import Mathlib.Combinatorics.Colex
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -95,16 +97,11 @@ theorem inUnion_iff_inB (S : Finset (Fin 7)) {n : ℕ} (hn : n < 256) :
   rw [unCt_ok _ (unionIdx_lt S) _ hb, ← unFc_tab n hn]
   exact inUnion_iff_clsB S n
 
-theorem unXor_lt {a x : ℕ} (ha : a < 256) (hx : x < 256) : a ^^^ x < 256 := by
-  have h8 : (256 : ℕ) = 2 ^ 8 := by norm_num
-  rw [h8] at ha hx ⊢
-  exact Nat.xor_lt_two_pow ha hx
-
 theorem unionF_eq (S : Finset (Fin 7)) {x : ℕ} (hx : x < 256) : unionF S x = unionFB S x := by
   unfold unionF unionFB
   refine congrArg Finset.card (Finset.filter_congr fun a ha => ?_)
   have ha' := Finset.mem_range.1 ha
-  exact and_congr (inUnion_iff_inB S ha') (inUnion_iff_inB S (unXor_lt ha' hx))
+  exact and_congr (inUnion_iff_inB S ha') (inUnion_iff_inB S (xor_lt_256 ha' hx))
 
 set_option maxRecDepth 100000 in
 theorem union_table_inB : ∀ S : Finset (Fin 7), S = ∅ ∨ S = {0} ∨ S = {6} ∨ S = {0, 1, 6} ∨

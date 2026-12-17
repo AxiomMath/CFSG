@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Wreathed.ConditionalFourierColumnsAlgebra
 public import CFSG.CharacterTheory.Semidihedral.Principal.SectionIntegralColumns
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -14,10 +15,6 @@ open CFSG.TwoRankLowerBound.Helpers CFSG.Wreathed.ConditionalFourier
 section Coordinates
 
 variable {A : Type*} [Group A] {σ υ : A}
-
-theorem zpow_mul_zpow_mul (hc : Commute σ υ) (a b c d : ℤ) :
-    σ ^ a * υ ^ b * (σ ^ c * υ ^ d) = σ ^ (a + c) * υ ^ (b + d) := by
-  rw [Commute.mul_mul_mul_comm ((hc.zpow_zpow c b).symm), ← zpow_add, ← zpow_add]
 
 theorem exists_zpow_mul_zpow (hc : Commute σ υ)
     (hgen : Subgroup.closure ({σ, υ} : Set A) = ⊤) (x : A) : ∃ a b : ℤ, σ ^ a * υ ^ b = x := by
@@ -33,7 +30,7 @@ theorem exists_zpow_mul_zpow (hc : Commute σ υ)
   | mul y z _ _ hy hz =>
     obtain ⟨a, b, rfl⟩ := hy
     obtain ⟨c, d, rfl⟩ := hz
-    exact ⟨a + c, b + d, (zpow_mul_zpow_mul hc a b c d).symm⟩
+    exact ⟨a + c, b + d, (nf_mul hc a b c d).symm⟩
   | inv y _ hy =>
     obtain ⟨a, b, rfl⟩ := hy
     refine ⟨-a, -b, ?_⟩
@@ -94,7 +91,7 @@ theorem charValue_eq (hc : Commute σ υ) (hgen : Subgroup.closure ({σ, υ} : S
   set b' := (exists_zpow_mul_zpow hc hgen x).choose_spec.choose
   have hspec : σ ^ a' * υ ^ b' = x := (exists_zpow_mul_zpow hc hgen x).choose_spec.choose_spec
   have hrel : σ ^ (a' - a) * υ ^ (b' - b) = 1 := by
-    have h := zpow_mul_zpow_mul hc (a' - a) (b' - b) a b
+    have h := nf_mul hc (a' - a) (b' - b) a b
     rw [sub_add_cancel, sub_add_cancel, hspec, hx] at h
     exact mul_eq_right.mp h
   obtain ⟨hda, hdb⟩ := (zpow_mul_zpow_eq_one_iff hσ hυ hint _ _).mp hrel
@@ -158,7 +155,7 @@ theorem exists_linearCharacter (i j : ℕ) :
         intro x y
         obtain ⟨a, b, rfl⟩ := exists_zpow_mul_zpow hc hgen x
         obtain ⟨c, d, rfl⟩ := exists_zpow_mul_zpow hc hgen y
-        rw [zpow_mul_zpow_mul hc, hv, hv, hv, ← zpow_add₀ hζ0]
+        rw [nf_mul hc, hv, hv, hv, ← zpow_add₀ hζ0]
         congr 1
         ring }
   refine ⟨f, ?_, ?_⟩

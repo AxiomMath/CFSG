@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614K292Defs
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -49,17 +51,9 @@ theorem isUnit_colMat_mulVec {b : Fin 3 → Fin 3 → K} (hb : IsUnit (colMat b)
   rw [← mul_colMat]
   exact hM.mul hb
 
-theorem pow_mulVec_of_mulVec_eq {M : Matrix (Fin 3) (Fin 3) K} {u : Fin 3 → K} {c : K}
-    (h : M *ᵥ u = c • u) (n : ℕ) : (M ^ n) *ᵥ u = c ^ n • u := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [pow_succ, ← Matrix.mulVec_mulVec, h, Matrix.mulVec_smul, ih, smul_smul, pow_succ,
-      mul_comm]
-
 theorem pow_three_eq_one_of_mulVec_eq {g : GL (Fin 3) K} (hg : g ^ 3 = 1) {u : Fin 3 → K}
     (hu : u ≠ 0) {c : K} (h : (g : Matrix (Fin 3) (Fin 3) K) *ᵥ u = c • u) : c ^ 3 = 1 := by
-  have h3 := pow_mulVec_of_mulVec_eq h 3
+  have h3 := pow_mulVec_of_eigen h 3
   rw [← Units.val_pow_eq_pow_val, hg, Units.val_one, Matrix.one_mulVec] at h3
   by_contra hc
   apply hu
@@ -90,15 +84,6 @@ theorem mulVec_conj (a h : GL (Fin 3) K) (u : Fin 3 → K) :
       (a : Matrix (Fin 3) (Fin 3) K) *ᵥ ((h : Matrix (Fin 3) (Fin 3) K) *ᵥ u) := by
   rw [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, ← Units.val_mul, ← Units.val_mul,
     inv_mul_cancel_right]
-
-theorem det_conj_eq (a h : GL (Fin 3) K) :
-    ((a * h * a⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).det =
-      (h : Matrix (Fin 3) (Fin 3) K).det := by
-  have h1 : (a : Matrix (Fin 3) (Fin 3) K).det * ((a⁻¹ : GL (Fin 3) K) :
-      Matrix (Fin 3) (Fin 3) K).det = 1 := by
-    rw [← Matrix.det_mul, ← Units.val_mul, mul_inv_cancel, Units.val_one, Matrix.det_one]
-  rw [Units.val_mul, Units.val_mul, Matrix.det_mul, Matrix.det_mul]
-  linear_combination (h : Matrix (Fin 3) (Fin 3) K).det * h1
 
 theorem conj_smul_frameGroupOf_le (n : ℕ) (b : Fin 3 → Fin 3 → K) (a : GL (Fin 3) K) :
     MulAut.conj a • frameGroupOf n b ≤
@@ -291,12 +276,12 @@ theorem threeFrame_mem_frameCands (hK : PiField true p f K) (hq : ModThree true 
     apply Units.ext
     refine eq_of_forall_mulVec_eq hb fun i => ?_
     obtain ⟨c, hc, hgc⟩ := hg.2 i
-    rw [Units.val_pow_eq_pow_val, pow_mulVec_of_mulVec_eq hgc, hc, one_smul, Units.val_one,
+    rw [Units.val_pow_eq_pow_val, pow_mulVec_of_eigen hgc, hc, one_smul, Units.val_one,
       Matrix.one_mulVec]
   · rintro z ⟨⟨c, rfl⟩, hz⟩
     have hdet := (mem_slPi_true _).1 hz
     refine ⟨hdet, fun i => ⟨c, ?_, ?_⟩⟩
-    · rw [det_scalar] at hdet
+    · rw [det_scalar_val] at hdet
       exact hdet
     · rw [Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, ← Matrix.smul_one_eq_diagonal,
         Matrix.smul_mulVec, Matrix.one_mulVec]

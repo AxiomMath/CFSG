@@ -6,6 +6,8 @@ import CFSG.RankThree.PartTwo.Sec21.Item21Early3ProofU4Inv
 import CFSG.RankThree.PartTwo.Sec21.Item223PrintProofOne
 import CFSG.RankThree.PartTwo.Sec21.KS21U4Transport
 import CFSG.RankThree.PartOne.KF.UnitaryModel
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -20,23 +22,6 @@ open CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial
 namespace Item21Early3Proof
 
 variable {G : Type} [Group G]
-
-theorem center_eq_bot_of_simple_perfect {X : Type*} [Group X] [IsSimpleGroup X]
-    [Group.IsPerfect X] : Subgroup.center X = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center X) with h | h
-  · exact h
-  · exfalso
-    have hc : IsMulCommutative X := ⟨⟨fun a b => by
-      have ha : a ∈ Subgroup.center X := h ▸ Subgroup.mem_top a
-      exact (Subgroup.mem_center_iff.mp ha b).symm⟩⟩
-    exact Group.IsPerfect.not_isMulCommutative X hc
-
-theorem three_dvd_two_pow_add_one {n : ℕ} (hno : Odd n) : 3 ∣ 2 ^ n + 1 := by
-  obtain ⟨k, rfl⟩ := hno
-  have h : (2 : ℕ) ^ (2 * k + 1) % 3 = 2 := by
-    rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-    norm_num
-  rw [Nat.dvd_iff_mod_eq_zero, Nat.add_mod, h]
 
 end Item21Early3Proof
 
@@ -66,7 +51,7 @@ theorem item214UnitaryOdd_of (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6) : Item214
   have hLp : Group.IsPerfect L := Sec6.isPerfect_of_mem_thetaComponentsAt hLc
   have := isSimpleGroup_projSU (m := 4) (n := n) le_rfl (by omega)
   have : IsSimpleGroup L := eL.isSimpleGroup
-  have hZL : Subgroup.center L = ⊥ := center_eq_bot_of_simple_perfect
+  have hZL : Subgroup.center L = ⊥ := center_eq_bot_of_isSimpleGroup_of_isPerfect
   have hθ : aschbacherSolvableCore 3 L = ⊥ := by
     obtain ⟨hTs, -⟩ := solvable_prime_complement_core_characterization (H := L) Nat.prime_three
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (aschbacherSolvableCore 3 L) with h | h
@@ -151,9 +136,9 @@ theorem item214UnitaryOdd_of (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6) : Item214
   have hK : Nat.card K = (2 ^ n) ^ 2 := U4Lines.card_galoisField_two_mul n (by omega)
   have hU : UnitaryFieldData 2 n K :=
     ⟨Nat.prime_two, by omega, by rw [hK, ← pow_mul, mul_comm]⟩
-  have hpq : 3 ∣ 2 ^ n + 1 := three_dvd_two_pow_add_one hno
+  have hpq : 3 ∣ 2 ^ n + 1 := CFSG.three_dvd_two_pow_add_one hno
   let e₀ : projSU 4 2 n ≃* StatedProj (StatedSU 4 (2 ^ n) K) :=
-    (MulEquiv.subgroupCongr (Census.projImage_statedSU 4 2 n).symm).trans
+    (MulEquiv.subgroupCongr (PGLModel.projImage_statedSU 4 2 n).symm).trans
       (Census.statedProjEquivProjImage _).symm
   let eZ : ↥L ⧸ Subgroup.center ↥L ≃* StatedProj (StatedSU 4 (2 ^ n) K) :=
     (QuotientGroup.quotientMulEquivOfEq hZL).trans

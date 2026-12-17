@@ -22,10 +22,6 @@ theorem map_gnStab (N : Subgroup (X ⧸ gnC T)) :
     (gnStab T N).map (QuotientGroup.mk' (gnC T)) = gnImg T T ⊓ N :=
   gnImg_gnStab T N
 
-theorem pCoreOf_le_gnStab' (hX : GNSetting X T) (N : Subgroup (X ⧸ gnC T)) :
-    pCoreOf 2 (⊤ : Subgroup X) ≤ gnStab T N :=
-  pCoreOf_le_gnStab hX N
-
 theorem exists_minParabolic_over_gnStab (hK : KFactChevMinParabolic) (hX : GNSetting X T)
     {L P N : Subgroup (X ⧸ gnC T)} (hL : Open.IsComponentOf L ⊤)
     (hChev : IsChevTwo (↥L ⧸ Subgroup.center ↥L)) (hP : IsMinOverBorel L (gnImg T T ⊓ L) P)
@@ -49,7 +45,7 @@ theorem exists_minParabolic_over_gnStab (hK : KFactChevMinParabolic) (hX : GNSet
     rw [show π x = 1 from (QuotientGroup.eq_one_iff x).2 hx.2]
     exact N.one_mem⟩
   obtain ⟨K, M₁, hmin, hF, hSK, hmapK⟩ := exists_minParabolic_lift_of_le hX (gnStab_le T N) hCS
-    (pCoreOf_le_gnStab' hX N) (by rw [hmapS]; exact hM₀)
+    (pCoreOf_le_gnStab hX N) (by rw [hmapS]; exact hM₀)
   exact ⟨K, M₁, hSK, hmapK, hmin, hF⟩
 
 section Engine

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtKFRank1Out
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtKFRank1Abs
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdAux
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -77,44 +78,9 @@ theorem isCyclic_of_isPGroup_quotient (h1 : CFSG.Open.pRank 3 L = 1)
   exact isCyclic_of_surjective (Subgroup.subgroupOfEquivOfLe hTQ).toMonoidHom
     (Subgroup.subgroupOfEquivOfLe hTQ).surjective
 
-theorem isCyclic_of_le_of_pRank_eq_one (h1 : CFSG.Open.pRank 3 L = 1) {T : Subgroup Y}
-    (hTL : T ≤ L) (hT : IsPGroup 3 ↥T) : IsCyclic ↥T := by
-  have hTp : IsPGroup 3 ↥(T.subgroupOf L) :=
-    hT.of_surjective (Subgroup.subgroupOfEquivOfLe hTL).symm.toMonoidHom
-      (Subgroup.subgroupOfEquivOfLe hTL).symm.surjective
-  have := isCyclic_of_isPGroup_of_pRank_eq_one h1 hTp
-  exact isCyclic_of_surjective (Subgroup.subgroupOfEquivOfLe hTL).toMonoidHom
-    (Subgroup.subgroupOfEquivOfLe hTL).surjective
-
-theorem center_eq_bot_of_simple_nonabelian {S : Type*} [Group S] [IsSimpleGroup S]
-    (h : ∃ a b : S, a * b ≠ b * a) : Subgroup.center S = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center S) with h0 | h0
-  · exact h0
-  · exfalso
-    obtain ⟨a, b, hab⟩ := h
-    have ha : a ∈ Subgroup.center S := h0 ▸ Subgroup.mem_top a
-    exact hab (Subgroup.mem_center_iff.mp ha b).symm
-
 end Quotient
 
 section Count
-
-theorem card_le_three_mul_card_inf_of_pow_mul_mem {G : Type*} [Group G] [Finite G]
-    {F C : Subgroup G} {a : G} (ha : a ∈ F) (h : ∀ b ∈ F, ∃ k < 3, a ^ k * b ∈ C) :
-    Nat.card ↥F ≤ 3 * Nat.card ↥(F ⊓ C : Subgroup G) := by
-  choose k hk hkC using h
-  let φ : F → Fin 3 × (F ⊓ C : Subgroup G) := fun b =>
-    (⟨k b b.2, hk b b.2⟩, ⟨a ^ k b b.2 * b, mul_mem (pow_mem ha _) b.2, hkC b b.2⟩)
-  have hinj : Function.Injective φ := by
-    intro b₁ b₂ hb
-    simp only [φ, Prod.mk.injEq, Fin.mk.injEq] at hb
-    obtain ⟨h1, h2⟩ := hb
-    have h3 := congrArg Subtype.val h2
-    simp only at h3
-    rw [h1] at h3
-    exact Subtype.ext (mul_left_cancel h3)
-  have h := Nat.card_le_card_of_injective φ hinj
-  rwa [Nat.card_prod, Nat.card_eq_fintype_card (α := Fin 3), Fintype.card_fin] at h
 
 variable {S : Type} [Group S] [Finite S]
 

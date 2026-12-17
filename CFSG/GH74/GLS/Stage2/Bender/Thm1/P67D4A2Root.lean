@@ -15,16 +15,6 @@ section Solutions
 
 variable {K : Type} [Field K] [Finite K] {σ : K ≃+* K} {d : Kˣ} {q : ℕ}
 
-theorem A2Core.a2Fix_sigma_cube (h : A2Core σ d q) (c : K) :
-    σ.toRingHom (σ.toRingHom (σ.toRingHom c)) = c :=
-  sigma_three_of_card h.card h.frob c
-
-theorem A2Core.a2Fix_char_fixed (h : A2Core σ d q) (β : Fin d4.rank → ℤ) :
-    σ (a2Char d β) = a2Char d β := by
-  have h1 : Units.map σ.toRingHom.toMonoidHom (d ^ β (nd 2)) = d ^ β (nd 2) := by
-    rw [map_zpow, h.fixed]
-  exact congrArg (fun u : Kˣ => (u : K)) h1
-
 theorem A2Core.a2Fix_zpow_ne_one (h : A2Core σ d q) {m : ℤ} (hm : ¬ (3 : ℤ) ∣ m) : d ^ m ≠ 1 := by
   intro h1
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -110,7 +100,7 @@ theorem A2Core.a2_root_stable (h : A2Core σ d q) {γ : Fin (Tag.rank .G2) → �
     refine ⟨xPar (rootOperatorFamily d4) (d43Lift γ) (a2Char d (d43Lift γ) * c), ?_, ?_⟩
     · refine (mem_twistedRootSubgroupD4_iff_of_fixed hσ hα hp hρ _).2 ⟨_, ?_, rfl⟩
       change σ (a2Char d (d43Lift γ) * c) = a2Char d (d43Lift γ) * c
-      rw [map_mul, a2Fix_char_fixed h]
+      rw [map_mul, A2Core.a2_map_char h]
       exact congrArg _ hc
     · rw [a2Conj_xPar h hα]
       have hc' : σ c = c := hc

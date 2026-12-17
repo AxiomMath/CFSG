@@ -3,6 +3,8 @@ module
 public import CFSG.LieType.Steinberg.Bridge
 public import CFSG.LieType.Steinberg.CoreTorus
 import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -44,7 +46,7 @@ theorem conj_mem_of_forall_mem {V : Type*} {X : V → Subgroup K} {P : Set V} {M
 theorem le_normalizer_iSup₂ {V : Type*} {X : V → Subgroup K} {P : Set V} {A : Subgroup K}
     (h : ∀ x ∈ A, ∀ γ ∈ P, ∀ y ∈ X γ, x * y * x⁻¹ ∈ ⨆ γ ∈ P, X γ) :
     A ≤ Subgroup.normalizer ((⨆ γ ∈ P, X γ : Subgroup K) : Set K) :=
-  le_normalizer_of_map_conj_le fun x hx => Subgroup.map_le_iff_le_comap.2 fun _ hu =>
+  le_normalizer_of_forall_map_conj_le fun x hx => Subgroup.map_le_iff_le_comap.2 fun _ hu =>
     conj_mem_of_forall_mem (h x hx) hu
 
 section Weyl
@@ -477,3 +479,22 @@ theorem nrep_mem_borel_iff {w : W} : nrep hct w ∈ borel D H ↔ w = 1 :=
 end Weyl
 
 end CFSG.LieType.Steinberg
+
+end
+
+namespace CFSG.GH74.GLS.SP
+open CFSG.LieType.Universal
+open CFSG.LieType.Steinberg
+open scoped Pointwise
+variable {K : Type*} [Group K] {D : UniversalRootDatum K} {n : Fin D.rank → K} {H : Fin D.rank → Subgroup K}
+
+public theorem commute_of_mem_iSup (hext : SteinbergExtras D n H) {x y : K} (hx : x ∈ ⨆ i, H i)
+    (hy : y ∈ ⨆ i, H i) : Commute x y := by
+  refine (Subgroup.iSup_induction H hx (C := fun x => ∀ y ∈ ⨆ i, H i, Commute x y)
+    (fun i x hx y hy => ?_) (fun y _ => Commute.one_left y)
+    (fun a b ha hb y hy => (ha y hy).mul_left (hb y hy))) y hy
+  exact Subgroup.iSup_induction H hy (C := fun y => Commute x y)
+    (fun j y hy => hext.torus_commute i j x hx y hy) (Commute.one_right x)
+    (fun a b ha hb => ha.mul_right hb)
+
+end CFSG.GH74.GLS.SP

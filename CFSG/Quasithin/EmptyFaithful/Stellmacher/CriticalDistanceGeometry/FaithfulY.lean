@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.CriticalDistanceGeometry.SitSigma
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Hypotheses
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -65,7 +66,7 @@ theorem centralizer_omegaOneCenter_Qv (hA : F53Amalgam H M S) {δ ν : Geo H M} 
       (sylow_stab_inf_left hA hν) inf_le_right (sup_eq_left.mpr inf_le_left) ?_
     intro u hu huo
     obtain ⟨d, hd, e, he, rfl⟩ := odd_mem_of_normal hA le_rfl inf_le_left
-      (SitSigma.normalizer_inf_centralizer hYN) hC' u hu huo
+      (normalizer_inf_centralizer hYN) hC' u hu huo
     have hecen : e ∈ Subgroup.centralizer (Zv ν : Set G) :=
       Subgroup.mem_centralizer_iff.mpr fun z hz =>
         ((Subgroup.mem_centralizer_iff.mp (Zv_le_centerOf_Qv hA ν hz).2 e (hle he.2)).symm)

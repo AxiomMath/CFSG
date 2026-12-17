@@ -34,18 +34,6 @@ theorem eq_zpowers_of_card_nine {Γ : Type*} [Group Γ] [Finite Γ] {A X : Subgr
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem eq_one_of_mem_pCoreOf {H : Subgroup G} {y : G} (hy : y ∈ pCoreOf 2 H)
-    (hy3 : y ^ 3 = 1) : y = 1 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨n, hn⟩ := (pCoreOf_isPGroup 2 H).exists_card_eq
-  have h2 : orderOf y ∣ 2 ^ n := hn ▸ Subgroup.orderOf_dvd_natCard _ hy
-  have h3 : orderOf y ∣ 3 := orderOf_dvd_of_pow_eq_one hy3
-  have hcop : Nat.Coprime (2 ^ n) 3 := Nat.Coprime.pow_left n (by norm_num)
-  have h1 : orderOf y ∣ 1 := by
-    have := Nat.dvd_gcd h2 h3
-    rwa [Nat.Coprime.gcd_eq_one hcop] at this
-  exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp h1)
-
 end L1444
 
 open L1444 in
@@ -63,7 +51,7 @@ theorem lemma1444Seven_of_inputs (h1332 : Stmt13_3_2) (h1334 : A6.Stmt13_3_4)
   obtain ⟨_, S⟩ := L14332.exists_setting h1332 h1334 h1222 h hV₂
   have hTL : T ≤ Subgroup.normalizer (L : Set G) := S.TL
   refine ⟨hHKT, le_antisymm ?_ (sup_le Subgroup.le_normalizer hTL)⟩
-  have hQT : pCoreOf 2 (l32nH T V) ≤ T := pCoreOf_two_le_of_isSylowTwoOf hTS
+  have hQT : pCoreOf 2 (l32nH T V) ≤ T := F53Push.pCoreOf_le_of_sylow hTS
   have hKH : oTwoUpper (l32nH T V) ≤ l32nH T V := oTwoUpper_le _
   have hVO := lemma1444Four_of_inputs h1332 h1334 h1222 h12213 G T L V h hext h32 hG2
   have hMV : Subgroup.normalizer (L : Set G) ≤ Subgroup.normalizer (V : Set G) := by
@@ -132,7 +120,7 @@ theorem lemma1444Seven_of_inputs (h1332 : Stmt13_3_2) (h1334 : A6.Stmt13_3_4)
       OTwoQuot (l32nH T V)) ≠ 1 := by
     intro h1
     rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
-    exact hy1 (eq_one_of_mem_pCoreOf ⟨_, h1, rfl⟩ hy3)
+    exact hy1 (A6.A6Id.eq_one_of_pow_three ⟨_, h1, rfl⟩ hy3)
   have hy3' : (QuotientGroup.mk' (CFSG.Open.pCore 2 ↥(l32nH T V)) ⟨y, hyH⟩ :
       OTwoQuot (l32nH T V)) ^ 3 = 1 := by
     rw [← map_pow]

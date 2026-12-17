@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.S12.Inputs
 public import CFSG.LocalAnalysis.GLTheoremA.S4.ModCore
 public import CFSG.LocalAnalysis.GLTheoremA.S6.AltSetup
 public import CFSG.LocalAnalysis.GLTheoremA.S6.InputsAlt72
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -33,9 +34,9 @@ theorem e6TwoRatNotSmall_of_d4
   intro L _ _ p₀ S hq2 a hT hap h1 i hqs
   classical
   have h3L : ((3 : ℕ) : L) ≠ 0 :=
-    natCast_ne_zero_of_ringChar_ne Nat.prime_three
+    famComp_natCast_ne_zero_of_ringChar_ne Nat.prime_three
       (ringChar_ne_of_pow_eq_one Nat.prime_three hap h1)
-  have hTp : rootDiagUnit Tag.E6 a ^ 3 = 1 := rootDiagUnit_pow_eq_one_of_forall hap
+  have hTp : rootDiagUnit Tag.E6 a ^ 3 = 1 := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   by_cases hA : 1 ≤ compRank (componentRoots (rootCharHom a) i) ∧
       (componentRoots (rootCharHom a) i).ncard = compRank (componentRoots (rootCharHom a) i) *
         (compRank (componentRoots (rootCharHom a) i) + 1)

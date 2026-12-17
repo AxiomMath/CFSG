@@ -53,7 +53,7 @@ theorem q2nN7_exists_sylow_le {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p
     have : Group.IsNilpotent T := IsPGroup.isNilpotent (p := p) T.isPGroup
     have hlt : R < Subgroup.normalizer (R : Set T) :=
       Group.normalizerCondition_of_isNilpotent R hRlt
-    obtain ⟨y, hyN, hyR⟩ := IsConcreteLE.exists_of_lt hlt
+    obtain ⟨y, hyN, hyR⟩ := exists_mem_notMem_of_lt hlt
     have hyP₀ : (y : G) ∉ P₀ := fun h =>
       hyR (Subgroup.mem_subgroupOf.mpr h)
     have hyNormP₀ : (y : G) ∈ Subgroup.normalizer (P₀ : Set G) := by

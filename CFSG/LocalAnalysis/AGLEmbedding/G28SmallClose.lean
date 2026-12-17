@@ -70,7 +70,7 @@ theorem D1G28Data.false_of_le_zpowers_sup (h : D1G28Data P M H R z) (h84 : Asc81
       exact (Subgroup.commutator_mono (hW.trans hPLT) (hW.trans hPLT)).trans
         ((commutator_barM_le M T).trans (Subgroup.map_mono (Subgroup.comap_mono hTN)))
     exact Nat.Coprime.coprime_dvd_right ((Subgroup.card_dvd_of_le hWN).trans
-      (card_barM_dvd h3.primeCore_le)) (glbPrimeCore_coprime 3 H)
+      (LocalAnalysis.RankThreeTheoremC.card_barM_dvd h3.primeCore_le)) (glbPrimeCore_coprime 3 H)
   have hγ := hOut G M S L h3.isKGroup.1 h3.asc81bHyp hL (h3.nineThree h93 hL)
     (h3.nineThree_not_one h85 hD2 hL).1 (h3.not_isSylowTwoOf_inf h85 hD2 hL) hperf
     (barM M R) hUS hUN hU3
@@ -92,7 +92,7 @@ theorem D1G28Data.false_of_le_zpowers_sup (h : D1G28Data P M H R z) (h84 : Asc81
     obtain ⟨a, ha⟩ := (hU3.to_le (inf_le_left : I ≤ barM M R)).exists_card_eq
     rw [ha]
     refine pow_le_of_dvd_card hT3 ((ha ▸ hIdvd).trans ((Subgroup.card_dvd_of_le hPLT).trans
-      (card_barM_dvd hTM)))
+      (LocalAnalysis.RankThreeTheoremC.card_barM_dvd hTM)))
   have hcardU : Nat.card (barM M R) = 3 ^ 6 := by
     rw [card_barM_of_isPGroup Nat.prime_three (by norm_num) hRM hR3, h.card_R]
   have hmul := (I.subgroupOf (barM M R)).card_mul_index

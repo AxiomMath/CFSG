@@ -3,6 +3,8 @@ module
 public import CFSG.Monster.GMS.Leech.Count
 public import CFSG.Monster.GMS.Facts.LeechCosets
 public import CFSG.Monster.GMS.Facts.LeechInvolutions
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -18,17 +20,12 @@ namespace LeechSystem
 
 variable {G : Type*} [Group G] {z : G} (L : LeechSystem z)
 
-omit L in
-theorem mul_self_eq_one_of_orderOf_eq_two {t : G} (h : orderOf t = 2) : t * t = 1 := by
-  rw [← pow_two, ← h]
-  exact pow_orderOf_eq_one t
-
 include L
 
 theorem orderOf_φ {t : G} (ht : t ∈ Subgroup.centralizer ({z} : Set G)) (h2 : orderOf t = 2)
     (hQ : t ∉ leechQ z) : orderOf (L.φ ⟨t, ht⟩) = 2 := by
   have hsq : (⟨t, ht⟩ : Subgroup.centralizer ({z} : Set G)) ^ 2 = 1 :=
-    Subtype.ext (by simpa [pow_two] using mul_self_eq_one_of_orderOf_eq_two h2)
+    Subtype.ext (by simpa [pow_two] using mul_self_of_orderOf_eq_two h2)
   have h1 : L.φ ⟨t, ht⟩ ≠ 1 := fun h => hQ ((L.φ_ker _).1 h)
   exact orderOf_eq_prime (by rw [← map_pow, hsq, map_one]) h1
 
@@ -128,36 +125,10 @@ theorem orderOf_conj_eq_two {t : G} (g : G) (h2 : orderOf t = 2) : orderOf (g * 
     simp at h2
   have ht2 : t ^ 2 = 1 := by
     rw [pow_two]
-    exact mul_self_eq_one_of_orderOf_eq_two h2
+    exact mul_self_of_orderOf_eq_two h2
   refine orderOf_eq_prime (by rw [conj_pow, ht2]; group) fun h => h1 ?_
   have := congrArg (fun y => g⁻¹ * y * g) h
   simpa [mul_assoc] using this
-
-omit L in
-theorem card_inf_centralizer_conj {g : G} (hg : g ∈ Subgroup.centralizer ({z} : Set G)) (a : G) :
-    Nat.card ↥(Subgroup.centralizer ({z} : Set G) ⊓
-        Subgroup.centralizer ({g * a * g⁻¹} : Set G)) =
-      Nat.card ↥(Subgroup.centralizer ({z} : Set G) ⊓ Subgroup.centralizer ({a} : Set G)) := by
-  refine Nat.card_congr
-    { toFun := fun d => ⟨g⁻¹ * d * g, ?_⟩
-      invFun := fun d => ⟨g * d * g⁻¹, ?_⟩
-      left_inv := fun d => Subtype.ext (by group)
-      right_inv := fun d => Subtype.ext (by group) }
-  · obtain ⟨hdC, hd⟩ := Subgroup.mem_inf.1 d.2
-    have hd' : (d : G) * (g * a * g⁻¹) = g * a * g⁻¹ * d :=
-      Subgroup.mem_centralizer_singleton_iff.1 hd
-    refine Subgroup.mem_inf.2 ⟨mul_mem (mul_mem (inv_mem hg) hdC) hg,
-      Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
-    calc g⁻¹ * (d : G) * g * a = g⁻¹ * ((d : G) * (g * a * g⁻¹)) * g := by group
-      _ = g⁻¹ * (g * a * g⁻¹ * (d : G)) * g := by rw [hd']
-      _ = a * (g⁻¹ * (d : G) * g) := by group
-  · obtain ⟨hdC, hd⟩ := Subgroup.mem_inf.1 d.2
-    have hd' : (d : G) * a = a * d := Subgroup.mem_centralizer_singleton_iff.1 hd
-    refine Subgroup.mem_inf.2 ⟨mul_mem (mul_mem hg hdC) (inv_mem hg),
-      Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
-    calc g * (d : G) * g⁻¹ * (g * a * g⁻¹) = g * ((d : G) * a) * g⁻¹ := by group
-      _ = g * (a * (d : G)) * g⁻¹ := by rw [hd']
-      _ = g * a * g⁻¹ * (g * (d : G) * g⁻¹) := by group
 
 theorem central_lift_facts
     [Finite G] (hI : Co1InvolutionFacts) {t : G}
@@ -270,11 +241,11 @@ theorem leechCosetData
   have hx : g * t * g⁻¹ ∈ Subgroup.centralizer ({z} : Set G) :=
     mul_mem (mul_mem hg ht) (inv_mem hg)
   have hx2 : orderOf (g * t * g⁻¹) = 2 := orderOf_conj_eq_two g h2
-  have hxcard := (card_inf_centralizer_conj hg t).trans hcard
+  have hxcard := (natCard_centralizer_inf_conj hg t).trans hcard
   obtain ⟨-, hft, -⟩ := L.central_lift_facts hI ht h2 hQ hcard
   obtain ⟨-, hfx, -⟩ := L.central_lift_facts hI hx hx2 (L.conj_not_mem hg hQ) hxcard
-  exact L.exists_conj_of_inv_mem ht hx (mul_self_eq_one_of_orderOf_eq_two h2)
-    (mul_self_eq_one_of_orderOf_eq_two hx2) hmem hft hfx
+  exact L.exists_conj_of_inv_mem ht hx (mul_self_of_orderOf_eq_two h2)
+    (mul_self_of_orderOf_eq_two hx2) hmem hft hfx
 
 theorem leechInvolutionData
     [Finite G] (hI : Co1InvolutionFacts) : LeechInvolutionData z := by
@@ -304,7 +275,7 @@ theorem leechInvolutionData
     have hx : (c : G) * r * (c : G)⁻¹ ∈ Subgroup.centralizer ({z} : Set G) :=
       mul_mem (mul_mem c.2 hr) (inv_mem c.2)
     have hx2 : orderOf ((c : G) * r * (c : G)⁻¹) = 2 := orderOf_conj_eq_two (c : G) h2
-    have hxcard := (card_inf_centralizer_conj c.2 r).trans hcard
+    have hxcard := (natCard_centralizer_inf_conj c.2 r).trans hcard
     obtain ⟨-, hfx, -⟩ := L.central_lift_facts hI hx hx2 (L.conj_not_mem c.2 hQ) hxcard
     have hφx : L.φ ⟨(c : G) * r * (c : G)⁻¹, hx⟩ = L.φ ⟨r', hr'⟩ := by
       rw [← hγ]
@@ -316,8 +287,8 @@ theorem leechInvolutionData
       have : (⟨r'⁻¹ * ((c : G) * r * (c : G)⁻¹), mul_mem (inv_mem hr') hx⟩ :
           Subgroup.centralizer ({z} : Set G)) = ⟨r', hr'⟩⁻¹ * ⟨(c : G) * r * (c : G)⁻¹, hx⟩ := rfl
       rw [this, map_mul, map_inv, hφx, inv_mul_cancel]
-    obtain ⟨p, hp, hpx⟩ := L.exists_conj_of_inv_mem hr' hx (mul_self_eq_one_of_orderOf_eq_two h2')
-      (mul_self_eq_one_of_orderOf_eq_two hx2) hmem hfr' hfx
+    obtain ⟨p, hp, hpx⟩ := L.exists_conj_of_inv_mem hr' hx (mul_self_of_orderOf_eq_two h2')
+      (mul_self_of_orderOf_eq_two hx2) hmem hfr' hfx
     have hzc : (c : G) * z = z * c := Subgroup.mem_centralizer_singleton_iff.1 c.2
     rcases hpx with hpx | hpx
     · refine ⟨(c : G)⁻¹ * p, mul_mem (inv_mem c.2) (L.mem_centralizer hp), Or.inl ?_⟩

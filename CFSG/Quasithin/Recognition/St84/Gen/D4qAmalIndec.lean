@@ -43,7 +43,6 @@ import CFSG.Quasithin.Background.A3Structure314Defs
 import CFSG.Quasithin.Background.A3Structure318Red
 import CFSG.Quasithin.Background.A3Structure36A
 import CFSG.Quasithin.Background.A3Structure36BAction
-import CFSG.Quasithin.Background.A3Structure36BBase
 import CFSG.Quasithin.Background.A3Structure36BCase3Base
 import CFSG.Quasithin.Background.A3Structure36BCasesBase
 import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -56,7 +55,6 @@ import CFSG.Quasithin.Background.A3Structure36Base
 import CFSG.Quasithin.Background.A3Structure37Base
 import CFSG.Quasithin.Background.A3Structure37Comm
 import CFSG.Quasithin.Background.A3Structure37Frattini
-import CFSG.Quasithin.Background.A3Structure37KeyBase
 import CFSG.Quasithin.Background.A3Structure37Schur
 import CFSG.Quasithin.Background.A3Structure38Part3
 import CFSG.Quasithin.Background.B1More13A
@@ -67,11 +65,8 @@ import CFSG.Quasithin.Background.B5Basic
 import CFSG.Quasithin.Background.B5CompA
 import CFSG.Quasithin.Background.B5CompB
 import CFSG.Quasithin.Background.C1PackS1531Top
-import CFSG.Quasithin.Background.D2
 import CFSG.Quasithin.Background.D2Cyclic
-import CFSG.Quasithin.Background.E3
 import CFSG.Quasithin.Background.E3Uniq
-import CFSG.Quasithin.Background.F3
 import CFSG.Quasithin.Background.F6Amalgams
 import CFSG.Quasithin.Background.F6CatSetting
 import CFSG.Quasithin.Background.InternalSecB51
@@ -104,7 +99,6 @@ import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS
 import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS2
 import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS3
 import CFSG.Quasithin.Vol2.Ch11SecAViN13
-import CFSG.Quasithin.Vol2.Ch11SecD552
 import CFSG.Quasithin.Vol2.Ch11SecD555
 import CFSG.Quasithin.Vol2.Ch11SecD556
 import CFSG.Quasithin.Vol2.Ch11SecD556I
@@ -116,11 +110,8 @@ import CFSG.Quasithin.Vol2.Ch11StatementsInputsAS3
 import CFSG.Quasithin.Vol2.Ch3Sec3InspF618
 import CFSG.Quasithin.Vol2.GoldschmidtF112SliceDS
 import CFSG.RankThree.S4Free.Statement
-import Certificates.Certificate8026Base
 import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 import Certificates.Kernel.J4Count.FixCE
-import Certificates.Kernel.J4Count.FixCPairBase1
-import Certificates.Kernel.J4Count.KFactsBase
 
 public section
 
@@ -140,7 +131,7 @@ theorem le_pCoreOf_or_le_sup_of_borelOf_le_normalizer {n : ℕ} (hn : 1 ≤ n)
   let K1 := ↥L1
   let π : K1 →* oTwoQuot K1 := QuotientGroup.mk' (CFSG.pCore 2 K1)
   have hmemQ : ∀ x : K1, π x = 1 → (x : G) ∈ pCoreOf 2 L1 := fun x hx =>
-    (CFSG.mem_openPCoreOf_iff x).mpr ((QuotientGroup.eq_one_iff x).mp hx)
+    (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff x).mpr ((QuotientGroup.eq_one_iff x).mp hx)
   let T1 : Subgroup K1 := (S ⊓ L1).subgroupOf L1
   have hT1syl : IsSylowTwoOf T1 ⊤ := by
     refine ⟨le_top, hsyl.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hsyl.1).symm, ?_⟩

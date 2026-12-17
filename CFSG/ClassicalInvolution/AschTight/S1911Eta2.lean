@@ -114,7 +114,7 @@ theorem invol_eq_or (hd : Sec19DataT p f K z S W L t V) {η : Set (Subgroup G)} 
   have hAU : A ∈ USet (CoreAssembly.conjClass K) := (hη.1 hA).1
   have hAW : A ≤ W := hWη ▸ le_iSup₂ (f := fun (B : Subgroup G) (_ : B ∈ η) => B) A hA
   obtain ⟨-, -, -, -, -, -, -, -, h4⟩ := hΩ.exists_data_of_mem_USet hp hAU
-  have huW : u ∈ W := hAW (mem_of_le_member hu hAJ (hΩ.isPGroup_of_mem_USet hp hAU) (by omega))
+  have huW : u ∈ W := hAW (AscL62.mem_of_uniqueInvolution_of_pGroup hu hAJ (hΩ.isPGroup_of_mem_USet hp hAU) (by omega))
   by_contra hcon
   push Not at hcon
   obtain ⟨huz, hut, hutz⟩ := hcon

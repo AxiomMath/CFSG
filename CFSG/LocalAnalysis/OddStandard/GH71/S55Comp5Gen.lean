@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55StepHStmts
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -33,42 +34,6 @@ namespace C5
 noncomputable def centerQuotCongr {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
     A ⧸ center A ≃* B ⧸ center B :=
   QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)
-
-theorem oddChev_congr {r : ℕ} {A B : Type} [Group A] [Group B] (e : A ≃* B)
-    (h : OddChev r A) : OddChev r B := by
-  open CFSG.LieType.CurtisTits in
-  obtain ⟨hr, hr2, h⟩ := h
-  refine ⟨hr, hr2, ?_⟩
-  rcases h with ⟨f, hf, h⟩ | ⟨f, hf, h⟩ | ⟨f, hf, h⟩ | ⟨f, hf, h⟩ | ⟨f, hf, h⟩ | ⟨f, hf, h⟩ |
-    ⟨f, hf, h8, h⟩ | ⟨f, hf, h8, h⟩ | ⟨h3, f, hf, h⟩
-  · exact Or.inl ⟨f, hf, lieModel_of_mulEquiv e h⟩
-  · exact Or.inr (Or.inl ⟨f, hf, lieModel_of_mulEquiv e h⟩)
-  · exact Or.inr (Or.inr (Or.inl ⟨f, hf, lieModel_of_mulEquiv e h⟩))
-  · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨f, hf, lieModel_of_mulEquiv e h⟩)))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨f, hf, lieModel_of_mulEquiv e h⟩))))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨f, hf, lieModel_of_mulEquiv e h⟩)))))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
-      (Or.inl ⟨f, hf, h8, lieModel_of_mulEquiv e h⟩))))))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
-      (Or.inl ⟨f, hf, h8, lieModel_of_mulEquiv e h⟩)))))))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
-      ⟨h3, f, hf, lieModel_of_mulEquiv e h⟩)))))))
-
-theorem mem_normalizer_of_conj_mem {Y : Type} [Group Y] [Finite Y] {U : Subgroup Y} {g : Y}
-    (h : ∀ x ∈ U, g * x * g⁻¹ ∈ U) : g ∈ normalizer (U : Set Y) := by
-  have hle : U.map (MulAut.conj g).toMonoidHom ≤ U := by
-    rintro _ ⟨x, hx, rfl⟩
-    exact h x hx
-  have heq : U.map (MulAut.conj g).toMonoidHom = U :=
-    eq_of_le_of_card_ge hle (by rw [card_map_of_injective (MulAut.conj g).injective])
-  rw [mem_normalizer_iff]
-  intro x
-  refine ⟨h x, fun hx => ?_⟩
-  rw [← heq] at hx
-  obtain ⟨y, hy, hyx⟩ := hx
-  simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at hyx
-  rw [mul_left_cancel (mul_right_cancel hyx)] at hy
-  exact hy
 
 end C5
 
@@ -119,7 +84,7 @@ theorem comp5Concl_of_block {p r : ℕ} [Fact p.Prime] [Fact r.Prime] {L M : Sub
   let e : ↥L ≃* ↥L' := L.equivMapOfInjective _ (MulAut.conj g⁻¹).injective
   have hcard : Nat.card L' = Nat.card L := (Nat.card_congr e.toEquiv).symm
   refine ⟨L', ?_, LocalCores.isQuasisimple_of_mulEquiv e hq, oddChev_congr (centerQuotCongr e) hc,
-    mem_normalizer_of_conj_mem ?_, ?_⟩
+    mem_normalizer_of_forall_conj_mem ?_, ?_⟩
   · intro htop
     apply hLt
     apply Subgroup.eq_top_of_card_eq

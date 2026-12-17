@@ -75,7 +75,7 @@ theorem step74_of_pPrimeCore_eq_bot (k : Sec7Core4 G)
   have hNbar_bot : CFSG.pPrimeCore k.p ↥Nbar = ⊥ := h1 H hH
   have hRbarSubBot : Rbar.subgroupOf Nbar = ⊥ := by
     have hle : Rbar.subgroupOf Nbar ≤ CFSG.pPrimeCore k.p ↥Nbar :=
-      CFSG.le_pPrimeCore_of_normal_coprime hRbarSubNorm hcop
+      ComponentInitial.le_pPrimeCore hRbarSubNorm hcop
     rw [hNbar_bot] at hle
     exact le_bot_iff.mp hle
   have hRbar_bot : Rbar = ⊥ :=

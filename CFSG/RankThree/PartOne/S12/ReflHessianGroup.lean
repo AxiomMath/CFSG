@@ -349,7 +349,7 @@ theorem hessian_frame [FiniteDimensional K V] (hdim : finrank K V = 3) (h3 : (3 
     intro S S' h1 h2 h3'
     apply LinearEquiv.toLinearMap_injective
     refine b.ext fun i => ?_
-    rw [LinearEquiv.coe_coe, LinearEquiv.coe_coe, hb]
+    rw [LinearEquiv.coe_toLinearMap, LinearEquiv.coe_toLinearMap, hb]
     fin_cases i
     · exact h1
     · exact h2
@@ -436,7 +436,7 @@ theorem sum_psi_R9 (hη3 : η ^ 3 = 1) (hη : η ^ 2 + η + 1 = 0) :
   apply e.ext
   intro l
   rw [LinearMap.sum_apply]
-  simp only [LinearEquiv.coe_coe, LinearMap.smul_apply, LinearMap.id_apply]
+  simp only [LinearEquiv.coe_toLinearMap, LinearMap.smul_apply, LinearMap.id_apply]
   exact sum_psi_R9_apply e η hη3 hη l
 
 theorem exists_eq_psi_of_mem [FiniteDimensional K V] (h2 : (2 : K) ≠ 0) (h3 : (3 : K) ≠ 0)
@@ -604,7 +604,7 @@ theorem hessian_structure [FiniteDimensional K V] (hdim : finrank K V = 3) (h2 :
     have : (psi e η hη3 hzH : V →ₗ[K] V) = η • LinearMap.id := by
       apply e.ext
       intro i
-      rw [LinearEquiv.coe_coe, psi_apply_basis]
+      rw [LinearEquiv.coe_toLinearMap, psi_apply_basis]
       show etaPow η 1 • e ((1 : Equiv.Perm (Fin 3)) i) = _
       rw [etaPow_one]
       rfl

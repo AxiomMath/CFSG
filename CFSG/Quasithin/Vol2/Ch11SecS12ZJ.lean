@@ -14,9 +14,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.ComponentLay
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Fitting.Centralizer
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.GroupTheory.Fitting.CharacteristicP
-public import CFSG.Sporadic.J4Base
 public import CFSG.LocalAnalysis.QuasithinUnique.Setting
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.LocalAnalysis.ComponentClassification.LayerMultiplication
@@ -27,7 +25,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 public import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
 public import CFSG.LocalAnalysis.ComponentClassification.OrdinaryComponentJoins
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import Certificates.Certificate43
@@ -97,6 +94,10 @@ public import TauCeti.LinearAlgebra.ExteriorAlgebra.Dimension
 public import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Symplectic.Basic
 public import TauCeti.LinearAlgebra.SymplecticGroup
 public import TauCeti.RepresentationTheory.Spin.Polarization.Split.Even
+public import CFSG.Quasithin.Background.A3ComponentsAmbient
+public import CFSG.Sporadic.J4.Simple
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 
@@ -131,19 +132,6 @@ theorem le_centralizer_fitting {A L : Subgroup G} (hLA : L ≤ A) (hO2 : pCoreOf
   rintro _ ⟨y, hy, rfl⟩
   exact congrArg Subtype.val (Subgroup.mem_centralizer_iff.mp
     (key (Subgroup.mem_subgroupOf.mpr hx : (⟨x, hLA hx⟩ : ↥A) ∈ L.subgroupOf A)) y hy)
-
-omit [Finite G] in
-theorem commutatorElement_mul_mul {a b z w : G} (hzb : Commute z b) (hzw : Commute z w)
-    (hwa : Commute w a) : ⁅a * z, b * w⁆ = ⁅a, b⁆ := by
-  have k1 : z * (b * w) * z⁻¹ = b * w := by
-    rw [(hzb.mul_right hzw).eq, mul_inv_cancel_right]
-  have k2 : w * a⁻¹ * w⁻¹ = a⁻¹ := by
-    rw [hwa.inv_right.eq, mul_inv_cancel_right]
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * z * (b * w) * (a * z)⁻¹ * (b * w)⁻¹ =
-        a * (z * (b * w) * z⁻¹) * (a⁻¹ * w⁻¹ * b⁻¹) := by group
-    _ = a * b * (w * a⁻¹ * w⁻¹) * b⁻¹ := by rw [k1]; group
-    _ = a * b * a⁻¹ * b⁻¹ := by rw [k2]
 
 theorem le_componentLayerOf {A L : Subgroup G} (hLA : L ≤ A) (hL : ⁅L, L⁆ = L)
     (hF : L ≤ Subgroup.centralizer (CFSG.fittingSubgroupOf A : Set G))
@@ -252,7 +240,7 @@ theorem le_componentLayerOf {A L : Subgroup G} (hLA : L ≤ A) (hL : ⁅L, L⁆ 
     fun hu hv => (Subgroup.mem_centralizer_iff.mp hu _ hv).symm
   have e₁' : ℓ₁ = e₁ * (e₁⁻¹ * ℓ₁) := by group
   have e₂' : ℓ₂ = e₂ * (e₂⁻¹ * ℓ₂) := by group
-  rw [e₁', e₂', commutatorElement_mul_mul (hcomm hc₁ (hEFs he₂)) (hcomm hc₁ hz₂)
+  rw [e₁', e₂', LocalAnalysis.GLTheoremA.S267.HqRank.commutatorElement_mul_mul (hcomm hc₁ (hEFs he₂)) (hcomm hc₁ hz₂)
     (hcomm hc₂ (hEFs he₁))]
   exact Subgroup.commutator_mem_commutator he₁ he₂ |> fun h => by
     simpa [commutatorElement_def] using E.mul_mem (E.mul_mem (E.mul_mem he₁ he₂)

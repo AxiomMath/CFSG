@@ -6,6 +6,8 @@ public import Mathlib.GroupTheory.IsPerfect
 public import Mathlib.Tactic.Inclusion.Extension.Core.Core
 public import Mathlib.Tactic.Inclusion.Extension.IntervalDyadicReal.Hypotheses
 public import Mathlib.Tactic.Inclusion.Extension.IntervalDyadicReal.Rational
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -43,33 +45,9 @@ theorem AlmostSimpleLocal.card_dvd_of_le {T : Type*} [Group T] {u : T} (h : Almo
     {H : Subgroup T} (hH : H ≤ centralizer ({u} : Set T)) : Nat.card ↥H ∣ 960 :=
   (Subgroup.card_dvd_of_le hH).trans h.card_dvd
 
-theorem centralizer_singleton_eq_map_of_mulEquiv {T Y : Type*} [Group T] [Group Y] (e : T ≃* Y)
-    (u : T) : centralizer ({e u} : Set Y) = (centralizer ({u} : Set T)).map e.toMonoidHom := by
-  ext y
-  rw [mem_map]
-  constructor
-  · intro hy
-    refine ⟨e.symm y, ?_, e.apply_symm_apply y⟩
-    rw [mem_centralizer_singleton_iff] at hy ⊢
-    apply e.injective
-    simpa [map_mul] using hy.eq
-  · rintro ⟨x, hx, rfl⟩
-    rw [mem_centralizer_singleton_iff] at hx ⊢
-    simpa [map_mul, Commute, SemiconjBy] using congrArg e hx
-
-theorem card_centralizer_singleton_mulEquiv {T Y : Type*} [Group T] [Group Y] (e : T ≃* Y)
-    (u : T) : Nat.card ↥(centralizer ({e u} : Set Y)) = Nat.card ↥(centralizer ({u} : Set T)) := by
-  rw [centralizer_singleton_eq_map_of_mulEquiv e u, Subgroup.card_map_of_injective e.injective]
-
-theorem card_centralizer_singleton_eq_of_isConj {G : Type*} [Group G] {a b : G} (h : IsConj a b) :
-    Nat.card ↥(centralizer ({a} : Set G)) = Nat.card ↥(centralizer ({b} : Set G)) := by
-  obtain ⟨c, rfl⟩ := isConj_iff.1 h
-  have := card_centralizer_singleton_mulEquiv (MulAut.conj c) a
-  simpa [MulAut.conj_apply] using this.symm
-
 theorem AlmostSimpleLocal.map {T Y : Type*} [Group T] [Group Y] {u : T}
     (h : AlmostSimpleLocal T u) (e : T ≃* Y) : AlmostSimpleLocal Y (e u) := by
-  have hmap := centralizer_singleton_eq_map_of_mulEquiv e u
+  have hmap := centralizer_singleton_mulEquiv e u
   refine ⟨?_, ?_, ?_⟩
   · rw [MulEquiv.orderOf_eq]
     exact h.orderOf_eq
@@ -78,23 +56,8 @@ theorem AlmostSimpleLocal.map {T Y : Type*} [Group T] [Group Y] {u : T}
     · rw [hmap]
       exact Subgroup.map_mono hK
     · exact (Subgroup.equivMapOfInjective K e.toMonoidHom e.injective).symm.trans φ
-  · rw [card_centralizer_singleton_mulEquiv e u]
+  · rw [card_centralizer_equiv e u]
     exact h.card_dvd
-
-theorem card_centralizer_subtype_eq_card_inf {X : Type*} [Group X] {T : Subgroup X} {u : X}
-    (huT : u ∈ T) :
-    Nat.card ↥(centralizer ({(⟨u, huT⟩ : T)} : Set T)) =
-      Nat.card ↥(T ⊓ centralizer ({u} : Set X)) := by
-  have hcentralizer : (centralizer ({(⟨u, huT⟩ : T)} : Set T)).map T.subtype =
-      T ⊓ centralizer ({u} : Set X) := by
-    ext g
-    simp only [mem_map, mem_centralizer_singleton_iff, Subgroup.mem_inf]
-    constructor
-    · rintro ⟨y, hy, rfl⟩
-      exact ⟨y.2, congrArg Subtype.val hy⟩
-    · rintro ⟨hgT, hg⟩
-      exact ⟨⟨g, hgT⟩, Subtype.ext hg, rfl⟩
-  rw [← hcentralizer, Subgroup.card_map_of_injective T.subtype_injective]
 
 theorem AlmostSimpleLocal.of_altCentralizer_le {X : Type*} [Group X] [Finite X] {u : X}
     (hu : u * u = 1) (hu1 : u ≠ 1)
@@ -102,7 +65,7 @@ theorem AlmostSimpleLocal.of_altCentralizer_le {X : Type*} [Group X] [Finite X] 
     {T : Subgroup X} (huT : u ∈ T) (hK : altCentralizer e ≤ T) :
     AlmostSimpleLocal ↥T ⟨u, huT⟩ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hcard := card_centralizer_subtype_eq_card_inf huT
+  have hcard := card_centralizer_mk huT
   have hC960 : Nat.card ↥(centralizer ({u} : Set X)) = 960 := by
     rw [Nat.card_congr e.toEquiv, Nat.card_prod, DihedralGroup.nat_card, Nat.card_perm,
       Nat.card_fin]

@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec15.ONanKS1424SL2
 public import CFSG.RankThree.PartTwo.Sec15.ONanKS1424Model
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -11,20 +12,6 @@ open CFSG CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec4 CFSG.Assembly.LowTw
   CFSG.LocalAnalysis.ComponentInitial Matrix
 
 variable {K : Type} [Field K] {π : Bool} {n : ℕ} {T : Type} [Group T]
-
-theorem conj_pow_scalar {G : Type*} [Group G] {g a u : G} (hu : ∀ x : G, x * u = u * x)
-    (h : g * a * g⁻¹ = u * a) (k : ℕ) : g ^ k * a * (g ^ k)⁻¹ = u ^ k * a := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    have hc : g * u ^ k = u ^ k * g := (Commute.pow_right (show Commute g u from hu g) k).eq
-    calc g ^ (k + 1) * a * (g ^ (k + 1))⁻¹ = g * (g ^ k * a * (g ^ k)⁻¹) * g⁻¹ := by
-          rw [pow_succ']
-          group
-      _ = g * (u ^ k * a) * g⁻¹ := by rw [ih]
-      _ = (g * u ^ k * g⁻¹) * (g * a * g⁻¹) := by group
-      _ = u ^ k * (u * a) := by rw [hc, mul_inv_cancel_right, h]
-      _ = u ^ (k + 1) * a := by rw [pow_succ, mul_assoc]
 
 theorem commute_of_order_prime_three {G : Type*} [Group G] {g a u : G} (hu : ∀ x : G, x * u = u * x)
     (hu3 : u ^ 3 = 1) (h : g * a * g⁻¹ = u * a) {m : ℕ} (hm : Nat.Coprime 3 m)

@@ -20,7 +20,7 @@ theorem exists_conj_eq_mul_center_T0
     (hyZ : ¬ (y ∈ T0 ∧ ∀ t ∈ T0, y * t = t * y))
     (hyc : ∀ t ∈ T0, y * (t * y * t⁻¹) = t * y * t⁻¹ * y) {z : Equiv.Perm (Fin 42)}
     (hz : z ∈ T0) (hzc : ∀ t ∈ T0, z * t = t * z) : ∃ τ ∈ T0, τ * y * τ⁻¹ = y * z := by
-  have h := Certificates.certificate22805
+  have h := CertificateChecks.Batch22805.cosetClassOK_0
   rw [cosetClassOK, List.all_eq_true] at h
   have h1 := h _ ((mem_TR_iff_code y).1 hy)
   have hsq : isId (psq (code y)) = true := (sq_iff y).2 hy2

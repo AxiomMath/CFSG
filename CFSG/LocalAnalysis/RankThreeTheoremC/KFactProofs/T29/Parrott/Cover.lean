@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanCoverTorusRank
 public import CFSG.LocalAnalysis.AGLEmbedding.CoverRankLift
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanCoverRankFiveCensus
 public import CFSG.RankThree.PartOne.N143.SectionListLie
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -27,7 +29,7 @@ theorem tableOrder_E6_dvd (p f : ℕ) : tableOrder .E6 0 p f ∣ 3 := by
     simp [CFSG.Blueprint.Multiplier.genericOrders]
   have h2 : CFSG.Blueprint.Multiplier.exceptionalOrders .E6 0 p f = (1, 1) := by
     unfold CFSG.Blueprint.Multiplier.exceptionalOrders
-    split <;> simp_all
+    rfl
   rw [h1, h2]
   simpa using Nat.gcd_dvd_left 3 (p ^ f - 1)
 
@@ -62,16 +64,13 @@ theorem false_of_elemAbelian_four (h : T29Setup X L x) {B : Subgroup ↥L}
   false_of_four_le_pRank h (CFSG.AGLEmbedding.le_pRank_of_pow_le_card Nat.prime_three le_top
     ⟨⟨⟨fun a b => Subtype.ext (hBc a a.2 b b.2)⟩⟩, hBp⟩ hBcard)
 
-theorem p_eq_three_of_card_eq_three {q : PrimePower} (hq : q.card = 3) : q.p = 3 :=
-  (CFSG.RankThree.PartOne.N143.primePower_eq_three hq).1
-
 theorem isLinThreeCover3_of_center_ne_bot (hGA : GriessMultipliersAllModels)
     (hE6 : CoverE6RankFour) (h : T29Setup X L x) (hZ : center ↥L ≠ ⊥) {m : ValidLieTypeIndex}
     (hch : m.1.characteristic ≠ 3) (e : (↥L ⧸ center ↥L) ≃* (CFSGIndex.lie m).Group) :
     IsLinThreeCover3 m ∧ Nat.card (center ↥L) = 3 := by
   have hq : CFSG.Open.IsQuasisimple ↥L := h.comp.2.2
   have hq' : CFSG.IsQuasisimple ↥L :=
-    CFSG.AGLEmbedding.KFactProofs.CoverFive.isQuasisimple_of_open hq
+    Quasithin.E2.isQuasisimple_of_open hq
   have hZp : IsPGroup 3 (center ↥L) := h.center_isPGroup
   have h3Z : 3 ∣ Nat.card (center ↥L) :=
     CFSG.AGLEmbedding.KFactProofs.CoverFive.dvd_card_center_of_isPGroup Nat.prime_three hZ hZp
@@ -106,13 +105,13 @@ theorem isLinThreeCover3_of_center_ne_bot (hGA : GriessMultipliersAllModels)
             Nat.prime_three (by norm_num) (by omega) h3Z hodd hmod hpn
             (by simpa only [PrimePower.card_def] using hpq)
         exact false_of_elemAbelian_four h hBp hBc hBcard
-    · exact absurd (p_eq_three_of_card_eq_three hq3)
+    · exact absurd (p_eq_three_of_card hq3)
         (by simpa [LieTypeIndex.characteristic_twistedA] using hch)
   | B r q =>
-    exact absurd (p_eq_three_of_card_eq_three htc.2)
+    exact absurd (p_eq_three_of_card htc.2)
       (by simpa [LieTypeIndex.characteristic_B] using hch)
   | G2 q =>
-    exact absurd (p_eq_three_of_card_eq_three htc)
+    exact absurd (p_eq_three_of_card htc)
       (by simpa [LieTypeIndex.characteristic_G2] using hch)
   | E6 q =>
     exfalso

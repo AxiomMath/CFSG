@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43OddGap7SqA
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43OddThreeB
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -33,12 +34,12 @@ theorem exists_rot_comm (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) {α ρ δ :
       ext c
       exact ⟨fun h => ⟨h.1, pCoreOf_le 2 _ h.1, h.2⟩, fun h => ⟨h.1, h.2.2⟩⟩
     rw [e]
-    exact le_normalizer_inf (le_normalizer_pCoreOf 2 _)
+    exact LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (le_normalizer_pCoreOf 2 _)
       (normalizer_inf_centralizer (stab_le_normalizer_Vn δ))
   obtain ⟨K, hK, hKX, hKn⟩ := exists_centralizer_quotient (X := stab δ) (N := Cst δ)
     (Z := Vn δ) (stab_le_normalizer_Vn δ) hCn
   have hKQ : ¬ K ≤ pCoreOf 2 (stab δ) := fun h => hyQ (h ((hK y).mpr ⟨hyδ, hyC⟩))
-  have hT := sylow_stab_inf_left hA (nbrs_symm hδ)
+  have hT := sylow_stab_inf_left hA (S42B1.nbrs_symm hδ)
   have hup := sup_sylow_eq_of_normal_not_le (Or.inl rfl) (quot_stab_three hA hδv) hT hKX hKn hKQ
   have hTn : stab δ ⊓ stab ρ ≤ Subgroup.normalizer (K : Set G) := inf_le_left.trans hKn
   have hL : oTwoRes (stab δ) ≤ K := oTwoRes_le_of_cover hKn hT.2.1 hT.1 fun x hx => by
@@ -86,7 +87,7 @@ theorem sq_mem_Yv_of_centralizes (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) {�
   have hwC : w ∈ Cst δ :=
     ⟨Three.mem_Qv_of_mem_centralizer hA h26 hs hδv (Qv_le_stab_of_mem_nbrs hA hδ hwQ) hwc, hwc⟩
   exact Sq.sq_mem_Yv hA h26 hs h3 hρ hδ (hS δ hδ) hwC
-    (Sit43.Zv_le_Vn hδ (sq_Wn_mem_Zv hA h26 hs h3 hρ hS w hw))
+    (F53B3.O2.Zv_mu_le_Vn hδ (sq_Wn_mem_Zv hA h26 hs h3 hρ hS w hw))
 
 end Gap7
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.E2TwoProofY
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -10,10 +11,6 @@ namespace CFSG.Quasithin
 open CFSG.Open CFSG.QuasithinUnique B6
 
 namespace E2P
-
-theorem subgroupOf_map_subtype_eq {Γ : Type} [Group Γ] {H : Subgroup Γ} (K₀ : Subgroup ↥H) :
-    (K₀.map H.subtype).subgroupOf H = K₀ :=
-  Subgroup.comap_map_eq_self_of_injective H.subtype_injective K₀
 
 variable {Γ : Type} [Group Γ] [Finite Γ] {H T M : Subgroup Γ}
 
@@ -25,7 +22,7 @@ theorem exists_cComp_star (h : MinParabolic H T M) {L : Subgroup (E2.StarQuot M 
   refine ⟨K₀.map H.subtype, map_subtype_mem_cComp hK₀, ?_, ?_⟩
   · rintro _ ⟨x, -, rfl⟩
     exact x.2
-  · rw [star_def, subgroupOf_map_subtype_eq]
+  · rw [star_def, EvenSporadicStandard.TwoFi22.DS81.Reifart.subgroupOf_map_subtype_eq]
     exact hK₀L
 
 theorem sup_eq_of_star (h : MinParabolic H T M) {K : Subgroup Γ} (hKH : K ≤ H)

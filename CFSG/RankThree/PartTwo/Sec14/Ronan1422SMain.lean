@@ -5,6 +5,9 @@ public import CFSG.RankThree.PartTwo.Sec14.Ronan1422SBTwo
 public import CFSG.RankThree.PartTwo.Sec14.Ronan1422SBRank
 public import CFSG.RankThree.PartTwo.Sec14.Ronan1422SCop
 import CFSG.RankThree.PartTwo.Sec4.T444.Lift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -163,7 +166,7 @@ theorem isPGroup_two_V (hA6 : KF1422AutA6) (h : Cfg A c L R S J)
     exact Subgroup.mul_mem_sup hkK hmem
   have hKV : K ≤ Subgroup.normalizer
       ((J ⊓ pPrimeCoreOf 3 (Subgroup.normalizer (S : Set G)) : Subgroup G) : Set G) :=
-    Late.le_normalizer_inf (h.K_le.trans Subgroup.le_normalizer)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (h.K_le.trans Subgroup.le_normalizer)
       (h.K_le_M.trans (le_normalizer_pPrimeCoreOf 3 _))
   obtain ⟨hh, hhK, hinv⟩ := exists_inverting_of_A6 hA6 (R_le_K hRL) f hf hker hR2 hBK
     h.pt.card_B (fun a ha b hb => hAc a ha.1 b hb.1)
@@ -176,13 +179,6 @@ theorem isPGroup_two_V (hA6 : KF1422AutA6) (h : Cfg A c L R S J)
     (R_le_K hRL) hR2 hKp f hf hker hBK h.pt.card_B (fun a ha b hb => hAc a ha.1 b hb.1)
     (fun b hb => hA3 b hb.1) hhK hinv
 
-
-omit [Finite G] in
-theorem mem_normalizer_sup1422 {X Y : Subgroup G} {a : G}
-    (hX : a ∈ Subgroup.normalizer (X : Set G)) (hY : a ∈ Subgroup.normalizer (Y : Set G)) :
-    a ∈ Subgroup.normalizer ((X ⊔ Y : Subgroup G) : Set G) := by
-  apply CFSG.RankThree.PartTwo.Sec14.mem_normalizer_of_map_conj_eq
-  rw [Subgroup.map_sup, map_conj_eq_of_mem_normalizer1422 hX, map_conj_eq_of_mem_normalizer1422 hY]
 
 theorem K_le_normalizer_T (hA6 : KF1422AutA6) (h : Cfg A c L R S J)
     (ψ : ↥(img148 A (Subgroup.normalizer (S : Set G)) J) ≃* alternatingGroup (Fin 6))
@@ -199,13 +195,13 @@ theorem K_le_normalizer_T (hA6 : KF1422AutA6) (h : Cfg A c L R S J)
   have hON : O ≤ Subgroup.normalizer (J : Set G) := h.pPrimeCoreOf_le_normalizer_J
   have hMO : M ≤ Subgroup.normalizer (O : Set G) := le_normalizer_pPrimeCoreOf 3 M
   have hTV : T ≤ Subgroup.normalizer (V : Set G) :=
-    Late.le_normalizer_inf (hTO.trans hON) (hTM.trans hMO)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (hTO.trans hON) (hTM.trans hMO)
   have hAV : A ≤ Subgroup.normalizer (V : Set G) :=
-    Late.le_normalizer_inf h.A_le (h.A_le_M.trans hMO)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf h.A_le (h.A_le_M.trans hMO)
   have hTV2 : IsPGroup 2 (T ⊔ V : Subgroup G) := IsPGroup.to_sup_of_normal_right' hT2 hV2 hTV
   have hVT : V ≤ T := by
     have := hTmax (T ⊔ V) (sup_le hTM (inf_le_left.trans h.J_le_M)) hTV2
-      (fun a ha => mem_normalizer_sup1422 (hAT ha) (hAV ha)) le_sup_left
+      (fun a ha => mem_normalizer_sup_of_mem (hAT ha) (hAV ha)) le_sup_left
     exact le_sup_right.trans this
   intro k hk
   apply Subgroup.mem_normalizer_fintype
@@ -333,7 +329,7 @@ theorem mem_star (hA6 : KF1422AutA6) (h : Cfg A c L R S J)
       refine lt_of_le_of_ne le_top fun htop => hS'S fun y hy => ?_
       have : (⟨y, hy⟩ : ↥S') ∈ S.subgroupOf S' := htop ▸ Subgroup.mem_top _
       exact Subgroup.mem_subgroupOf.mp this
-    obtain ⟨z, hzN, hzS⟩ := IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
+    obtain ⟨z, hzN, hzS⟩ := exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
     refine ⟨z, z.2, ?_, fun h1 => hzS (Subgroup.mem_subgroupOf.mpr h1)⟩
     rw [Subgroup.mem_normalizer_iff]
     intro s
@@ -351,7 +347,7 @@ theorem mem_star (hA6 : KF1422AutA6) (h : Cfg A c L R S J)
       simpa [Subgroup.mem_subgroupOf] using this
   set D := S' ⊓ M with hD
   have hDp : D ≤ M ∧ IsPGroup 2 D ∧ A ≤ Subgroup.normalizer (D : Set G) :=
-    ⟨inf_le_right, hS'2.to_le inf_le_left, Late.le_normalizer_inf hAS' h.A_le_NM⟩
+    ⟨inf_le_right, hS'2.to_le inf_le_left, LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAS' h.A_le_NM⟩
   obtain ⟨T, hDT, hTmax⟩ := Finite.exists_le_maximal (α := Subgroup G)
     (p := fun U => U ≤ M ∧ IsPGroup 2 U ∧ A ≤ Subgroup.normalizer (U : Set G)) hDp
   obtain ⟨hTM, hT2, hAT⟩ := hTmax.1
@@ -399,7 +395,7 @@ theorem normalizer_inf_le (h : Cfg A c L R S J)
   have hw'c : w' ∈ Subgroup.normalizer
       (Subgroup.zpowers (alpha148 A M c h.pt.mem_A) : Set (↥(M ⊔ A) ⧸ ker148 A M)) := by
     rw [h.zpowers_eq_inf_centralizer_K]
-    exact mem_normalizer_inf hw'A hw'C
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hw'A hw'C
   exact mem_normalizer_zpowers_of_alpha148 hA.1.2 hw hwA h.pt.mem_A hw'c
 
 end Cfg

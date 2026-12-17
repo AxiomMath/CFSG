@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppC54
 public import CFSG.Milestones.ASVolI.C61.PBasic245Single
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -101,7 +102,7 @@ theorem swapGen_imJ (hcs : burnsideC56_CS G T M H S L) (hj : conjJoin S L = L)
     have := D.swapGen_im hU hUS hSN hA _ hmem
     refine Subgroup.closure_mono ?_ this
     intro s hs
-    exact ⟨D.im_mono (GammaExtra.le_thompsonJ hA) hs.1, hs.2⟩
+    exact ⟨D.im_mono (B6.le_thompsonJ hA) hs.1, hs.2⟩
   intro g hg
   obtain ⟨y, hy, rfl⟩ := (D.mem_im).1 hg
   obtain ⟨y', hy', hyy⟩ := Subgroup.mem_map.1 (hW hy)
@@ -146,7 +147,7 @@ theorem a5_core {T M H S L : Subgroup G} (hcs : burnsideC56_CS G T M H S L)
     obtain ⟨ℓ, rfl⟩ := hα a
     apply ha
     have h1 : ℓ ∈ P.α.ker := by
-      rw [hαk, mem_pCore_iff_mem_blockQ]
+      rw [hαk, ModA5.mem_pCore_iff_mem_blockQ']
       exact hle ℓ.2
     exact h1
   obtain ⟨y₀, hy₀J, hy₀⟩ := exists_mem_thompsonJ_pi_ne_one hcs hj D hLQ
@@ -190,7 +191,7 @@ theorem a5_core {T M H S L : Subgroup G} (hcs : burnsideC56_CS G T M H S L)
     intro d hd j hj'
     obtain ⟨s, hs, rfl⟩ := (D.mem_im).1 hd
     obtain ⟨y, hy, rfl⟩ := (D.mem_im).1 hj'
-    have h1 : (s : G) * y * (s : G)⁻¹ ∈ thompsonJ S := thompsonJ_conj_mem hs hy
+    have h1 : (s : G) * y * (s : G)⁻¹ ∈ thompsonJ S := YG.AppC.thompsonJ_conj_mem hs hy
     have : D.π s * D.π y * (D.π s)⁻¹ = D.π (s * y * s⁻¹) := by
       rw [map_mul, map_mul, map_inv]
     rw [this]
@@ -218,11 +219,11 @@ theorem a5_core {T M H S L : Subgroup G} (hcs : burnsideC56_CS G T M H S L)
       have h3 : y * (u : G) * y⁻¹ = u := congrArg Subtype.val h2
       calc (y : G) * u = (y * u * y⁻¹) * y := by group
         _ = u * y := by rw [h3]
-    obtain ⟨A, hA⟩ := GammaExtra.exists_isMaxElemAbelian S
+    obtain ⟨A, hA⟩ := Quasithin.exists_isMaxElemAbelian S
     have huA : (u : G) ∈ A :=
       inf_centralizer_le_of_isMaxElemAbelian hU hUS hA
-        ⟨u.2, Subgroup.mem_centralizer_iff.2 fun a ha => hcJ a (GammaExtra.le_thompsonJ hA ha)⟩
-    have huJ : (u : G) ∈ thompsonJ S := GammaExtra.le_thompsonJ hA huA
+        ⟨u.2, Subgroup.mem_centralizer_iff.2 fun a ha => hcJ a (B6.le_thompsonJ hA ha)⟩
+    have huJ : (u : G) ∈ thompsonJ S := B6.le_thompsonJ hA huA
     have huΩ : (u : G) ∈ omegaOneCenterOf (thompsonJ S) :=
       Subgroup.subset_closure ⟨⟨huJ, Subgroup.mem_centralizer_iff.2 fun y hy => hcJ y hy⟩,
         C1.blockU_sq hL u u.2⟩

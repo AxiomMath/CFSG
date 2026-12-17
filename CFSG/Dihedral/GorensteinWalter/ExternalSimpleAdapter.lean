@@ -5,6 +5,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2PerfectSubnormal
 public import CFSG.Dihedral.GorensteinWalter.Helpers
 public import CFSG.Dihedral.GorensteinWalter.FieldTransport
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -38,7 +40,7 @@ theorem conclusion_of_isDGroup
       (QuotientGroup.quotientBot (G := G))
   let : IsSimpleGroup (G ⧸ pPrimeCore 2 G) := eQ.isSimpleGroup
   let : Group.IsPerfect G :=
-    Group.isPerfect_def.mpr (Helpers.commutator_eq_top_of_noncommutative hnonab)
+    Group.isPerfect_def.mpr (commutator_eq_top_of_simple hnonab)
   rcases hD with ⟨_, hTwo⟩ | ⟨_, hSeven⟩ | ⟨_, K, hK, L, hLnormal, hLindex, hLmodel⟩
   · have hGTwo : IsPGroup 2 G := hTwo.of_equiv eQ
     let : Nontrivial (Subgroup.center G) := hGTwo.center_nontrivial

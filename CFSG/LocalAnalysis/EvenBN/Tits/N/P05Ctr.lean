@@ -48,7 +48,7 @@ theorem node05_z0_mem (h49 : d.Thm49Statement) (hd : d.Hyp) {z₀ : G} (hz : d.S
     exact hd.s56_z_sq
   have e : z₀ = (d.s56Cm x * z₀⁻¹)⁻¹ * d.s56Cm x := by group
   rw [e]
-  exact mul_mem (mem_sup_right (inv_mem hwz)) (mem_sup_left hwQ)
+  exact mul_mem (Subgroup.mem_sup_right (inv_mem hwz)) (Subgroup.mem_sup_left hwQ)
 
 theorem node05_eps_mem_F_of_cm_mem_E (h49 : d.Thm49Statement) (hd : d.Hyp) {v : G}
     (hv : v ∈ d.s56V) (h : d.s56Cm v ∈ d.E) : d.s56Eps v ∈ d.F := by
@@ -202,14 +202,14 @@ theorem node05_V_part (h49 : d.Thm49Statement) (hd : d.Hyp) {z₀ : G} (hz : d.S
       rw [← hRz]
       exact (hmemR _).2 ⟨v, ⟨hv, h⟩, rfl⟩
     rcases hd.s56_mem_zpowers_z hεv with h1 | h1
-    · exact mem_sup_left ((hd.s56_V_eps_eq_one_iff h49 hv).1 h1)
+    · exact Subgroup.mem_sup_left ((hd.s56_V_eps_eq_one_iff h49 hv).1 h1)
     · have hvz : v * z₀⁻¹ ∈ d.E := by
         rw [← hd.s56_V_eps_eq_one_iff h49 (mul_mem hv (inv_mem hz.mem_V)),
           hd.s56_eps_mul_Q2' hv.2 (inv_mem hz.mem_V).2, hd.s56_eps_inv_Q2 hz.mem_Q2, hz.eps, h1]
         exact hd.s56_z_sq
       have e : v = (v * z₀⁻¹) * z₀ := by group
       rw [e]
-      exact mul_mem (mem_sup_left hvz) (mem_sup_right (mem_zpowers _))
+      exact mul_mem (Subgroup.mem_sup_left hvz) (Subgroup.mem_sup_right (mem_zpowers _))
   · exfalso
     have hv8 : d.pv 8 ∈ R := by
       rw [hRE']

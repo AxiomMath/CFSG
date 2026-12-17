@@ -44,7 +44,7 @@ theorem conj_of_witOK {p : TauCeti.GroupPresentation} {J : Subgroup (GL (Fin 248
     exact List.map_congr_left fun i _ => hL _
   have hT := pkMat_prodWord (fun g => ψ (presGen p g)) (fun g hg => (hx g hg).1)
     (fun g hg => (hx g hg).2) hk tw tn
-  rw [← wordProd_hom ψ (presGen p)] at hT
+  rw [← Sporadic.Bridge.map_wordProd ψ (presGen p)] at hT
   have e : H * z = ψ (wordProd (presGen p) (codeWord tw tn)) * H := by
     apply mat_injective
     change 𝕄 H * 𝕄 z = 𝕄 (ψ (wordProd (presGen p) (codeWord tw tn))) * 𝕄 H

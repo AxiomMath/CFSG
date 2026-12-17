@@ -2,6 +2,7 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Lemma212Setup
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Thm210j
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -22,7 +23,7 @@ theorem exists_smear_conj (H : Lemma212.Hyp p A G) {J₁ J₂ : Subgroup Γ} (h�
   refine ⟨d, hd, ?_⟩
   have hdA : ∀ b ∈ A, b * d = d * b := fun b hb =>
     Subgroup.mem_centralizer_iff.mp (Subgroup.mem_inf.mp hd).2 b hb
-  rw [Lemma212.smear_map_conj_of_commute J₁ A hdA, ← Thm210.map_conj_map_conj J₁ d a]
+  rw [Lemma212.smear_map_conj_of_commute J₁ A hdA, ← Subgroup.map_conj_map_conj J₁ d a]
   unfold smear
   rw [Lemma212.orbitClosure_map_conj_of_mem (J₁.map (MulAut.conj d).toMonoidHom) ha]
 
@@ -40,8 +41,8 @@ theorem projIn_fittingSubgroupOf_cenIn_le {J : Subgroup Γ} (hJ : J ∈ lcal G) 
   have hFD : CFSG.fittingSubgroupOf (cenIn G (A : Set Γ)) ≤ cenIn G (A : Set Γ) :=
     Subgroup.map_subtype_le _
   refine Thm210.le_fittingSubgroupOf_of_nilpotent (projIn_le _ _) ?_
-    (Thm210.isNilpotent_projIn hT hS hFD (Thm210.isNilpotent_fittingSubgroupOf _))
-  refine Thm210.le_normalizer_of_conj_mem fun c hc z hz => ?_
+    (Thm210.isNilpotent_projIn hT hS hFD (OddStandard.HigherRank.YamadaG23.litFit_nilpotent _))
+  refine le_normalizer_of_forall_conj fun c hc z hz => ?_
   have hcD : c ∈ projIn (smearSet A G) (smear J A) (cenIn G (A : Set Γ)) :=
     (hT.mem_projIn_iff hS).mpr ⟨⟨c, h.smear_le_cenIn hJ hc⟩, h.smear_le_cenIn hJ hc,
       hT.coord_of_mem hS hc⟩
@@ -89,7 +90,7 @@ theorem fittingSubgroupOf_cenIn_le_of_normal
     (hN : N ≤ cenIn G (A : Set Γ)) (hND : D ≤ Subgroup.normalizer (N : Set Γ))
     (hN1 : N ≠ ⊥) : CFSG.fittingSubgroupOf (cenIn G (A : Set Γ)) ≤ N := by
   have hNA : Admits (cenIn G (A : Set Γ) ⊔ A) N := by
-    refine sup_le (hDc.trans hND) (Thm210.le_normalizer_of_conj_mem fun a ha x hx => ?_)
+    refine sup_le (hDc.trans hND) (le_normalizer_of_forall_conj fun a ha x hx => ?_)
     have h1 := Subgroup.mem_centralizer_iff.mp (Subgroup.mem_inf.mp (hN hx)).2 a ha
     have : a * x * a⁻¹ = x := by rw [h1]; group
     rw [this]

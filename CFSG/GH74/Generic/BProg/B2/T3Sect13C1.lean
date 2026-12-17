@@ -9,12 +9,15 @@ import CFSG.GH74.Generic.JMaxCongr
 import CFSG.GH74.Generic.OuterInvolution
 import CFSG.Walter.AStar.Subnormal
 public import Certificates.Kernel.ThCent.Leaves
-public import CFSG.ClassicalInvolution.Models.OrthogonalPairs
-public import CFSG.ClassicalInvolution.Models.Transfer
-public import CFSG.ClassicalInvolution.Models.UnitaryPairs
 public import CFSG.GH74.Generic.BProg.B1.PilotS4
 public import CFSG.GH74.Generic.S3.LeavesFine
 public import CFSG.GH74.Generic.S3.Lem37
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Anisotropic
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Standard
+import CFSG.Shared.GH74.Generic.BProg.Stage2Defs
+import CFSG.Shared.LocalAnalysis.ComponentClassification.FooteLitLemma43
 
 public section
 
@@ -52,77 +55,12 @@ theorem qShape345_of_mulEquiv {A B : Type} [Group A] [Group B] (e : A ≃* B)
   · obtain ⟨p, f, hp, hp2, hq, h⟩ := h
     refine Or.inl ⟨p, f, hp, hp2, hq, ?_⟩
     rcases h with h | h
-    · exact Or.inl (CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e h)
-    · exact Or.inr (CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e h)
+    · exact Or.inl (LieModel.of_mulEquiv e h)
+    · exact Or.inr (LieModel.of_mulEquiv e h)
   · obtain ⟨f, h⟩ := h
-    exact Or.inr (Or.inl ⟨f, CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e h⟩)
+    exact Or.inr (Or.inl ⟨f, LieModel.of_mulEquiv e h⟩)
   · obtain ⟨e'⟩ := h
     exact Or.inr (Or.inr ⟨e.symm.trans e'⟩)
-
-theorem ker_le_pPrimeCore {K M : Subgroup G} (hKM : K ≤ M) :
-    ((QuotientGroup.mk' (pPrimeCore 2 ↥M)).comp (Subgroup.inclusion hKM)).ker ≤
-      pPrimeCore 2 ↥K := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set f := (QuotientGroup.mk' (pPrimeCore 2 ↥M)).comp (Subgroup.inclusion hKM) with hf
-  have hker : f.ker = (pPrimeCore 2 ↥M).comap (Subgroup.inclusion hKM) := by
-    rw [hf, ← MonoidHom.comap_ker, QuotientGroup.ker_mk']
-  have hcop : Nat.Coprime 2 (Nat.card f.ker) := by
-    rw [hker]
-    exact (pPrimeCore_coprime_card (p := 2) (G := ↥M)).coprime_dvd_right
-      (Subgroup.card_comap_dvd_of_injective _ _ (Subgroup.inclusion_injective hKM))
-  exact le_sSup ⟨MonoidHom.normal_ker f, hcop⟩
-
-theorem exists_odd_quotient_equiv {K L : Type*} [Group K] [Group L] [Finite K] (φ : K →* L)
-    (hφ : Function.Surjective φ) (hker : φ.ker ≤ pPrimeCore 2 K) :
-    ∃ (Z : Subgroup L) (_ : Z.Normal), Odd (Nat.card Z) ∧
-      Nonempty ((K ⧸ pPrimeCore 2 K) ≃* (L ⧸ Z)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set N := pPrimeCore 2 K
-  have hNn : N.Normal := pPrimeCore_normal
-  have hZn : (N.map φ).Normal := hNn.map φ hφ
-  refine ⟨N.map φ, hZn, ?_, ?_⟩
-  · exact Odd.of_dvd_nat (Nat.coprime_two_left.1 pPrimeCore_coprime_card) (Subgroup.card_map_dvd _ _)
-  · let ψ : K →* L ⧸ N.map φ := (QuotientGroup.mk' (N.map φ)).comp φ
-    have hψ : Function.Surjective ψ := (QuotientGroup.mk'_surjective _).comp hφ
-    have hψker : ψ.ker = N := by
-      ext k
-      constructor
-      · intro hk
-        have hk' : φ k ∈ N.map φ := (QuotientGroup.eq_one_iff _).1 hk
-        obtain ⟨n, hn, hnk⟩ := hk'
-        have hmem : n⁻¹ * k ∈ φ.ker := by
-          rw [MonoidHom.mem_ker, map_mul, map_inv, hnk, inv_mul_cancel]
-        have h2 := hker hmem
-        have h3 := N.mul_mem hn h2
-        simpa using h3
-      · intro hk
-        exact (QuotientGroup.eq_one_iff _).2 ⟨k, hk, rfl⟩
-    exact ⟨(QuotientGroup.quotientMulEquivOfEq hψker.symm).trans
-      (QuotientGroup.quotientKerEquivOfSurjective ψ hψ)⟩
-
-theorem exists_equiv_barIn {K M : Subgroup G} (hKM : K ≤ M) (hKc : IsComponent (barIn M K)) :
-    Nonempty ((↥K ⧸ pPrimeCore 2 ↥K) ≃* ↥(barIn M K)) := by
-  let φ : ↥K →* ↥(barIn M K) :=
-    ((QuotientGroup.mk' (pPrimeCore 2 ↥M)).comp (Subgroup.inclusion hKM)).codRestrict (barIn M K)
-      (fun k => ⟨Subgroup.inclusion hKM k, k.2, rfl⟩)
-  have hφs : Function.Surjective φ := by
-    rintro ⟨y, m, hm, rfl⟩
-    exact ⟨⟨m, hm⟩, rfl⟩
-  have hker : φ.ker ≤ pPrimeCore 2 ↥K :=
-    (MonoidHom.ker_codRestrict _ _ _).le.trans (ker_le_pPrimeCore hKM)
-  obtain ⟨Z, hZn, hodd, ⟨e⟩⟩ := exists_odd_quotient_equiv φ hφs hker
-  have hcore : pPrimeCore 2 (Mbar M) = ⊥ := CFSG.pPrimeCore_quotient_pPrimeCore_eq_bot 2
-  have hsub : (Z.map (barIn M K).subtype).IsSubnormal := by
-    refine Subgroup.IsSubnormal.trans (Subgroup.map_subtype_le Z) ?_ hKc.2
-    rw [Subgroup.subgroupOf, Subgroup.comap_map_eq_self_of_injective (barIn M K).subtype_injective]
-    exact hZn.isSubnormal
-  have hodd' : Odd (Nat.card ↥(Z.map (barIn M K).subtype)) := by
-    rw [Subgroup.card_map_of_injective (barIn M K).subtype_injective]
-    exact hodd
-  have hbot := CFSG.Walter.eq_bot_of_isSubnormal_of_odd hcore hsub hodd'
-  have hZ : Z = ⊥ := (Subgroup.map_eq_bot_iff_of_injective Z (barIn M K).subtype_injective).1 hbot
-  subst hZ
-  exact ⟨e.trans (QuotientGroup.quotientBot (G := ↥(barIn M K)))⟩
 
 theorem exists_conj_centralized (hF3 : InvolFixFour QShape3) (hF4 : InvolFixFour QShape4)
     (hF5 : InvolFixFour QShape5) (hC3 : FourConj QShape3) (hC4 : FourConj QShape4)
@@ -149,13 +87,13 @@ theorem exists_conj_centralized (hF3 : InvolFixFour QShape3) (hF4 : InvolFixFour
   set Ē : Subgroup (Mbar M) := E₀.map ρ with hĒ
   have hĒel : IsElementaryAbelian 2 ↥Ē := IsElementaryAbelian.map ρ
   have hĒcard : Nat.card ↥Ē = 4 := by
-    rw [hĒ, B1.PilotS1.card_map_eq_of_inj ρ E₀ (Thm2Comp.eq_one_of_isPGroup hE₀2), hE₀card]
+    rw [hĒ, card_map_of_forall_eq_one ρ E₀ (Thm2Comp.eq_one_of_isPGroup hE₀2), hE₀card]
   have hĒL : Ē ≤ barIn M K := by
     rintro _ ⟨e, he, rfl⟩
     exact ⟨e, Subgroup.mem_subgroupOf.2 (hEK (Subgroup.mem_subgroupOf.1 he)), rfl⟩
   set y' : ↥M := ⟨y, hyM⟩ with hy'
   have hy'2 : orderOf y' = 2 := (Subgroup.orderOf_mk y hyM).trans hy2
-  have hy'p : IsPGroup 2 ↥(zpowers y') := B1.isPGroup_two_zpowers_of_orderOf hy'2
+  have hy'p : IsPGroup 2 ↥(zpowers y') := isPGroup_zpowers_of_orderOf_two hy'2
   have hyb2 : orderOf (ρ y') = 2 := by
     have hsq : y' ^ 2 = 1 := by rw [← hy'2]; exact pow_orderOf_eq_one y'
     refine orderOf_eq_prime (by rw [← map_pow, hsq, map_one]) ?_

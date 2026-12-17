@@ -3,6 +3,11 @@ module
 public import Mathlib.GroupTheory.SpecificGroups.Quaternion
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
 import CFSG.RankThree.PartTwo.Sec21.Item21LateProofGL33
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Perm.Sign
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -500,24 +505,6 @@ theorem card_lineSet [Finite V] (hV3 : ∀ x : V, x ^ 3 = 1) {T : Subgroup V}
   rw [Nat.card_eq_fintype_card]
   omega
 
-theorem sign_eq_of_mul_self {α : Type*} [Fintype α] [DecidableEq α] {σ : Equiv.Perm α}
-    (h : σ * σ = 1) :
-    Equiv.Perm.sign σ = (-1) ^ ((Nat.card α - Nat.card (Function.fixedPoints σ)) / 2) := by
-  classical
-  have h2 : σ ^ 2 = 1 := by rw [sq, h]
-  have hct : σ.cycleType = Multiset.replicate (Multiset.card σ.cycleType) 2 :=
-    Multiset.eq_replicate_card.2 ((Equiv.Perm.pow_prime_eq_one_iff (p := 2)).1 h2)
-  rw [Equiv.Perm.sign_of_cycleType_eq_replicate (by norm_num) hct, ite_eq_right (by decide),
-    Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
-
-theorem sign_eq_one_of_pow_three {α : Type*} [Fintype α] [DecidableEq α] {σ : Equiv.Perm α}
-    (h : σ ^ 3 = 1) : Equiv.Perm.sign σ = 1 := by
-  have h1 : Equiv.Perm.sign σ ^ 3 = 1 := by rw [← map_pow, h, map_one]
-  rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with h2 | h2
-  · exact h2
-  · rw [h2] at h1
-    exact absurd h1 (by decide)
-
 end Lines
 
 section Main
@@ -582,8 +569,8 @@ theorem fix_or_inv_of_lines (hVc : ∀ x y : V, x * y = y * x) (hV3 : ∀ x : V,
   · left
     exact ⟨by rw [ha', pow_one], by rw [hb', pow_one]⟩
   · right
-    exact ⟨by rw [ha', sq_eq_inv_of_pow_three (hV3 d)],
-      by rw [hb', sq_eq_inv_of_pow_three (hV3 t)]⟩
+    exact ⟨by rw [ha', pow_two_eq_inv (hV3 d)],
+      by rw [hb', pow_two_eq_inv (hV3 t)]⟩
 
 theorem linePerm_eq_one_of_inv {T : Subgroup V} {z : MulAut V} (hz : z ∈ fixQuot T)
     (hinv : ∀ v ∈ T, z v = v⁻¹) : linePerm T ⟨z, hz⟩ = 1 := by
@@ -773,7 +760,7 @@ theorem card_sup_eq (hVc : ∀ x y : V, x * y = y * x) (hV3 : ∀ x : V, x ^ 3 =
         simp
     have hQ9even : ∀ φ (hφ : φ ∈ Q9), Equiv.Perm.sign (linePerm T ⟨φ, hQ9T hφ⟩) = 1 := by
       intro φ hφ
-      apply sign_eq_one_of_pow_three
+      apply sign_eq_one_of_pow_three_eq_one
       rw [← map_pow]
       have e : (⟨φ, hQ9T hφ⟩ ^ 3 : fixQuot T) = 1 := Subtype.ext (hQ93 φ hφ)
       rw [e, map_one]

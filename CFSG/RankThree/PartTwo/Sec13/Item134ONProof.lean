@@ -23,6 +23,11 @@ import CFSG.GroupTheory.PerfectResidualNodes
 import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
 import CFSG.GroupTheory.ABGLocalTools.ZJFactorization
 import CFSG.CharacterTheory.Semidihedral.Principal.CoprimeFixedPointLifting
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -76,10 +81,10 @@ theorem model_exists_centralizer
   rw [← hyn] at h1 h2
   set K := K0G.map (MulAut.conj n).toMonoidHom with hK
   have hxK : n * xG 1 * n⁻¹ ∈ K := ⟨xG 1, by rw [← yG_zero]; exact yG_mem_K0 (by norm_num), rfl⟩
-  have hzK : zG ∈ K := ⟨zG, zG_mem_K0', by rw [conj_zG]⟩
+  have hzK : zG ∈ K := ⟨zG, CFSG.RankThree.Native.ONTriple.zG_mem_K0, by rw [conj_zG]⟩
   refine ⟨n * xG 1 * n⁻¹, ?_, ?_, ?_⟩
   · rw [conj_pow, relG.vcube 1, mul_one, mul_inv_cancel]
-  · have hxC : n * xG 1 * n⁻¹ ∈ centralizer {y} := h1 ▸ mem_sup_right hxK
+  · have hxC : n * xG 1 * n⁻¹ ∈ centralizer {y} := h1 ▸ Subgroup.mem_sup_right hxK
     exact mem_centralizer_singleton_iff.mp hxC
   · intro hmem
     have : (zpowers zG).Normal := model_zpowers_normal
@@ -123,7 +128,7 @@ theorem zpowers_pow_of_cube {X : Type*} [Group X] {y : X} (hy : y ^ 3 = 1) {s : 
   apply le_antisymm (Subgroup.zpowers_le.mpr (Subgroup.pow_mem _ (Subgroup.mem_zpowers y) s))
   rw [Subgroup.zpowers_le]
   have e : y = (y ^ s) ^ s := by
-    rw [← pow_mul, ← pow_mod_three hy (s * s)]
+    rw [← pow_mul, ← pow_mod3 hy (s * s)]
     have : s * s % 3 = 1 := by
       have : s % 3 = 1 ∨ s % 3 = 2 := by omega
       rcases this with h | h <;> simp [Nat.mul_mod, h]
@@ -181,8 +186,8 @@ theorem model_line_transitive
   have hcube : (mL j l * zG ^ e) ^ 3 = 1 := cube_of_mem_P0
     (mul_mem (mL_mem_P0 hj hl) (pow_mem ThreeQRel.x_mem e))
   have hpow : (mL j l * zG ^ e) ^ s = m := by
-    rw [hzm.mul_pow, ← pow_mul, hc, ← pow_mod_three relG.xcube (e * s),
-      ← pow_mod_three relG.xcube c]
+    rw [hzm.mul_pow, ← pow_mul, hc, ← pow_mod3 relG.xcube (e * s),
+      ← pow_mod3 relG.xcube c]
     congr 2
     have : s = 1 ∨ s = 2 := by omega
     rcases this with rfl | rfl
@@ -204,14 +209,6 @@ theorem model_line_transitive
           rw [(Commute.pow_left (zG_central (nL j l)) e).eq]
       _ = mL j l * zG ^ e := by rw [mL]; group
 
-theorem map_conj_mul {Y : Type*} [Group Y] (H : Subgroup Y) (g k : Y) :
-    H.map (MulAut.conj (g * k)).toMonoidHom =
-      (H.map (MulAut.conj k).toMonoidHom).map (MulAut.conj g).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
-
 theorem model_transitive
     {A : Subgroup GM} (hA : Late.IsE27 A) {a a' : GM} (ha : a ∈ A) (ha' : a' ∈ A)
     (haz : a ∉ zpowers zG) (haz' : a' ∉ zpowers zG) :
@@ -225,21 +222,21 @@ theorem model_transitive
   have hback : ∀ F : Subgroup GM,
       (F.map (MulAut.conj h).toMonoidHom).map (MulAut.conj h⁻¹).toMonoidHom = F := by
     intro F
-    rw [← map_conj_mul, inv_mul_cancel, map_conj_one]
+    rw [← map_conj_mul_eq, inv_mul_cancel, map_conj_one]
   have key : ∀ F : Subgroup GM, F.map (MulAut.conj (h⁻¹ * (g₂ * g₁⁻¹) * h)).toMonoidHom =
       (((F.map (MulAut.conj h).toMonoidHom).map (MulAut.conj g₁⁻¹).toMonoidHom).map
         (MulAut.conj g₂).toMonoidHom).map (MulAut.conj h⁻¹).toMonoidHom := by
     intro F
-    rw [show h⁻¹ * (g₂ * g₁⁻¹) * h = h⁻¹ * (g₂ * (g₁⁻¹ * h)) by group, map_conj_mul,
-      map_conj_mul, map_conj_mul]
+    rw [show h⁻¹ * (g₂ * g₁⁻¹) * h = h⁻¹ * (g₂ * (g₁⁻¹ * h)) by group, map_conj_mul_eq,
+      map_conj_mul_eq, map_conj_mul_eq]
   have s1 : ((zpowers a).map (MulAut.conj h).toMonoidHom).map (MulAut.conj g₁⁻¹).toMonoidHom =
       zpowers (xG 0) := by
-    rw [MonoidHom.map_zpowers, ← e₁, ← map_conj_mul, inv_mul_cancel, map_conj_one]
+    rw [MonoidHom.map_zpowers, ← e₁, ← map_conj_mul_eq, inv_mul_cancel, map_conj_one]
   refine ⟨h⁻¹ * (g₂ * g₁⁻¹) * h, ?_, ?_⟩
   · refine mem_normalizer_iff_map_conj_eq.mpr ?_
     show A.map (MulAut.conj _).toMonoidHom = A
-    rw [key, hAh, Sec13.map_conj_eq_of_mem_normalizer (inv_mem hg₁),
-      Sec13.map_conj_eq_of_mem_normalizer hg₂, ← hAh, hback]
+    rw [key, hAh, map_conj_eq_of_mem_normalizer' (inv_mem hg₁),
+      map_conj_eq_of_mem_normalizer' hg₂, ← hAh, hback]
   · rw [key, s1, e₂, MonoidHom.map_zpowers]
     congr 1
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
@@ -356,7 +353,7 @@ theorem transitive
     show A.map (MulAut.conj _).toMonoidHom = A
     apply hinj
     rw [map_map_conj, MulEquiv.apply_symm_apply]
-    exact Sec13.map_conj_eq_of_mem_normalizer hg'
+    exact map_conj_eq_of_mem_normalizer' hg'
   · rw [map_map_conj, MulEquiv.apply_symm_apply]
     simpa only [MonoidHom.map_zpowers] using hgg
 
@@ -392,7 +389,7 @@ theorem setup
   obtain ⟨-, -, -, hJ2z⟩ := hspor'
   obtain ⟨φ⟩ := hJ
   have hZ : Subgroup.center (L ⧸ aschbacherSolvableCore 3 L) = ⊥ :=
-    center_eq_bot_of_mulEquiv φ hJ2z
+    GorensteinWalter.center_eq_bot_of_mulEquiv φ hJ2z
   have hcL : c ∉ L := not_mem_of_center_eq_bot h hZ
   have h9 : Nat.card (A ⊓ L : Subgroup G) = 9 := by
     obtain ⟨-, -, h9 | hPGL⟩ := facts_of_not_mem h131 hspor slTwoCenter h hcL
@@ -449,16 +446,6 @@ section Action
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem thetaQuotMulAut_of_mem {K : Subgroup G} (k : K) :
-    Sec4.thetaQuotMulAut K (K.normalizerMonoidHom ⟨k, Subgroup.le_normalizer k.2⟩) =
-      MulAut.conj (k : K ⧸ aschbacherSolvableCore 3 K) := by
-  ext q
-  induction q using QuotientGroup.induction_on with
-  | H x =>
-    rw [Sec4.thetaQuotMulAut_mk, MulAut.conj_apply, ← QuotientGroup.mk_mul,
-      ← QuotientGroup.mk_inv, ← QuotientGroup.mk_mul]
-    rfl
-
 theorem center_eq_zpowers {K : Subgroup G} {d : G} (hdK : d ∈ K) (hd3 : d ^ 3 = 1)
     (hd1 : d ≠ 1) (hKd : K ≤ Subgroup.centralizer ({d} : Set G))
     (hON : Sec4.IsTripleCover (K ⧸ aschbacherSolvableCore 3 K)
@@ -475,7 +462,7 @@ theorem center_eq_zpowers {K : Subgroup G} {d : G} (hdK : d ∈ K) (hd3 : d ^ 3 
   have h1 : ((⟨d, hdK⟩ : K) : K ⧸ aschbacherSolvableCore 3 K) ≠ 1 := by
     intro h
     rw [QuotientGroup.eq_one_iff] at h
-    have := eq_one_of_pow_three_pow_of_not_dvd hN3 h (k := 1) (by rw [pow_one, hdK3])
+    have := eq_one_of_mem_of_pow_three_pow hN3 h (k := 1) (by rw [pow_one, hdK3])
     exact hd1 (congrArg Subtype.val this)
   have hZ : ((⟨d, hdK⟩ : K) : K ⧸ aschbacherSolvableCore 3 K) ∈
       Subgroup.center (K ⧸ aschbacherSolvableCore 3 K) := by
@@ -692,14 +679,14 @@ theorem mem_of_maximal
       have h1 : π (y ^ 3) = 1 := by
         rw [map_pow, hπy, ← pow_mul, mul_comm, pow_mul, hx3, one_pow]
       rwa [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
-    exact eq_one_of_pow_three_pow_of_not_dvd hN3 hmemN (k := e)
+    exact eq_one_of_mem_of_pow_three_pow hN3 hmemN (k := e)
       (by rw [← pow_mul, mul_comm, pow_mul, hy3e, one_pow])
   have hyA' : (y : G) ∉ A := by
     intro hyA'
     have hπyB : π y ∈ B'.map π := ⟨y, Subgroup.mem_subgroupOf.mpr (hAK _ hyA' y.2), rfl⟩
     apply hxB
     have e1 : x = (x ^ m) ^ m := by
-      rw [← pow_mul, ← pow_mod_three hx3 (m * m)]
+      rw [← pow_mul, ← pow_mod3 hx3 (m * m)]
       have : m * m % 3 = 1 := by
         have : m % 3 = 1 ∨ m % 3 = 2 := by omega
         rcases this with h | h <;> simp [Nat.mul_mod, h]
@@ -707,7 +694,7 @@ theorem mem_of_maximal
     rw [e1, ← hπy]
     exact Subgroup.pow_mem _ hπyB m
   have hy3' : (y : G) ^ 3 = 1 := by rw [← Subgroup.coe_pow, hy3, Subgroup.coe_one]
-  have hE := Sec13.isElemAbelian_sup hAe (Sec13.isElemAbelian_zpowers hy3')
+  have hE := Sec13.isElemAbelian_sup hAe (Quasithin.SBd19F.isElemAbelian_zpowers_of_cube hy3')
     (fun a ha z hz => by
       obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
       exact (Commute.zpow_right (hyA a ha) n).eq)

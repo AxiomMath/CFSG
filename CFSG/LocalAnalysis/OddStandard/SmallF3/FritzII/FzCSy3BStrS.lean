@@ -18,24 +18,6 @@ variable {x₁ x₂ t a b c : G} {Wp F P M₂ M₃ U : Subgroup G}
 private theorem fzc_sy3_s_FU (hs : FzCSy3bStr x₁ x₂ t a b c Wp F P M₂ M₃ U) : F ≤ U :=
   hs.chain.2.1.trans hs.chain.2.2.1
 
-private theorem fzc_sy3_s_aU (hs : FzCSy3bStr x₁ x₂ t a b c Wp F P M₂ M₃ U) : a ∈ U :=
-  fzc_sy3_s_FU hs hs.a_mem
-
-private theorem fzc_sy3_s_bU (hs : FzCSy3bStr x₁ x₂ t a b c Wp F P M₂ M₃ U) : b ∈ U :=
-  hs.chain.2.2.1 hs.b_mem
-
-private theorem fzc_sy3_s_cU (hs : FzCSy3bStr x₁ x₂ t a b c Wp F P M₂ M₃ U) : c ∈ U :=
-  hs.chain.2.2.2.2.1 hs.c_mem
-
-private theorem fzc_sy3_s_abU (hs : FzCSy3bStr x₁ x₂ t a b c Wp F P M₂ M₃ U) : a * b ∈ U :=
-  mul_mem (fzc_sy3_s_aU hs) (fzc_sy3_s_bU hs)
-
-private theorem fzc_sy3_s_acU (hs : FzCSy3bStr x₁ x₂ t a b c Wp F P M₂ M₃ U) : a * c ∈ U :=
-  mul_mem (fzc_sy3_s_aU hs) (fzc_sy3_s_cU hs)
-
-private theorem fzc_sy3_s_bcU (hs : FzCSy3bStr x₁ x₂ t a b c Wp F P M₂ M₃ U) : b * c ∈ U :=
-  mul_mem (fzc_sy3_s_bU hs) (fzc_sy3_s_cU hs)
-
 private theorem fzc_sy3_s_shift (hs : FzCSy3bStr x₁ x₂ t a b c Wp F P M₂ M₃ U)
     {s : G} (hsU : s ∈ U) : ∀ w ∈ Wp, w * (s * w * s⁻¹) ∈ baseGrp x₁ x₂ := by
   intro w hw
@@ -66,7 +48,7 @@ private theorem fzc_sy3_s_F_sq (hs : FzCSy3bStr x₁ x₂ t a b c Wp F P M₂ M�
   obtain ⟨w, hw, rfl | hf_eq⟩ := (hs.F_mem).mp hf
   · exact mul_mem hw hw
   · rw [hf_eq]
-    have h := mul_mem (mul_mem hw (hs.nrm a (fzc_sy3_s_aU hs) w hw)) (hs.sq_mem.1)
+    have h := mul_mem (mul_mem hw (hs.nrm a (fzc_sy3_h_aU hs) w hw)) (hs.sq_mem.1)
     have heq : (w * a) * (w * a) = (w * (a * w * a⁻¹)) * (a * a) := by group
     rw [heq]
     exact h
@@ -74,7 +56,7 @@ private theorem fzc_sy3_s_F_sq (hs : FzCSy3bStr x₁ x₂ t a b c Wp F P M₂ M�
 private theorem fzc_sy3_s_F_cong (hs : FzCSy3bStr x₁ x₂ t a b c Wp F P M₂ M₃ U) :
     ∀ f ∈ F, ∃ z ∈ Wp, (b * c) * f * (b * c)⁻¹ = z * f := by
   intro f hf
-  have hbcU : b * c ∈ U := fzc_sy3_s_bcU hs
+  have hbcU : b * c ∈ U := fzc_sy3_q_bcU hs
   obtain ⟨w, hw, hf_eq | hf_eq⟩ := (hs.F_mem).mp hf
   · refine ⟨((b * c) * w * (b * c)⁻¹) * w⁻¹,
       mul_mem (hs.nrm (b * c) hbcU w hw) (inv_mem hw), ?_⟩
@@ -141,18 +123,18 @@ theorem sq_notE (hs : FzCSy3bStr x₁ x₂ t a b c Wp F P M₂ M₃ U) :
       · rw [h_eq] at huW
         exact absurd hw huW
       · rw [h_eq]
-        exact fzc_sy3_s_sq_aux hs (fzc_sy3_s_aU hs) sq_a w hw
+        exact fzc_sy3_s_sq_aux hs (fzc_sy3_h_aU hs) sq_a w hw
     · rcases (hs.F_mem).mp hf with ⟨w, hw, h_eq | h_eq⟩
       · rw [h_eq]
-        exact fzc_sy3_s_sq_aux hs (fzc_sy3_s_bU hs) sq_b w hw
+        exact fzc_sy3_s_sq_aux hs (fzc_sy3_h_bU hs) sq_b w hw
       · rw [h_eq, mul_assoc]
-        exact fzc_sy3_s_sq_aux hs (fzc_sy3_s_abU hs) sq_ab w hw
+        exact fzc_sy3_s_sq_aux hs (fzc_sy3_q_abU hs) sq_ab w hw
   · rcases (hs.P_mem).mp hp with ⟨f, hf, rfl | rfl⟩
     · rcases (hs.F_mem).mp hf with ⟨w, hw, h_eq | h_eq⟩
       · rw [h_eq]
-        exact fzc_sy3_s_sq_aux hs (fzc_sy3_s_cU hs) sq_c w hw
+        exact fzc_sy3_s_sq_aux hs (fzc_sy3_h_cU hs) sq_c w hw
       · rw [h_eq, mul_assoc]
-        exact fzc_sy3_s_sq_aux hs (fzc_sy3_s_acU hs) sq_ac w hw
+        exact fzc_sy3_s_sq_aux hs (fzc_sy3_q_acU hs) sq_ac w hw
     · rcases (hs.F_mem).mp hf with ⟨w, hw, h_eq | h_eq⟩
       · rw [h_eq]
         have huM₃ : (w * b) * c ∈ M₃ := by

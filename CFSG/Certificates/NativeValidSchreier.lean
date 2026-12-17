@@ -363,13 +363,6 @@ theorem transversal_eq_none {i : ℕ} (hi : i < Q.baseCount) {z : Fin n}
 
 end Facts
 
-theorem schreierSiftSucceeds_cons_some (b : Fin n) (q : SchreierOrbitState n)
-    (levels : List (Fin n × SchreierOrbitState n)) (h t : Equiv.Perm (Fin n))
-    (ht : q.transversal? (h b) = some t) :
-    schreierSiftSucceeds ((b, q) :: levels) h = schreierSiftSucceeds levels (t⁻¹ * h) := by
-  unfold schreierSiftSucceeds
-  rw [schreierSiftResidual_available b q levels h t ht]
-
 theorem schreierSiftSucceeds_cons_none (b : Fin n) (q : SchreierOrbitState n)
     (levels : List (Fin n × SchreierOrbitState n)) (h : Equiv.Perm (Fin n))
     (ht : q.transversal? (h b) = none) : schreierSiftSucceeds ((b, q) :: levels) h = false := by
@@ -540,3 +533,85 @@ theorem validSchreier_of_chainOK {Q : RawSchreierDatum n} {O S : Array (Array �
     exact hA.schreier hF hc i x tx htx s hs⟩
 
 end CFSG.Certificates
+
+end
+
+namespace CFSG.EvenSporadicStandard.Induction.TMemFi22Cert
+open CFSG.Monster.B.Co2
+
+public theorem rep_getD_two_inv {n : Nat} {t₀ t₁ : Array Nat} {g₀ g₁ : Equiv.Perm (Fin n)}
+    (h₀ : Rep n t₀ g₀⁻¹) (h₁ : Rep n t₁ g₁⁻¹) :
+    ∀ h < 2, Rep n #[t₀, t₁][h]! ([g₀, g₁].getD h 1)⁻¹ := by
+  intro h hh
+  interval_cases h
+  · simpa using h₀
+  · simpa using h₁
+
+end CFSG.EvenSporadicStandard.Induction.TMemFi22Cert
+
+namespace CFSG.EvenSporadicStandard.Induction.TMemFi22Cert
+open CFSG.Monster.B.Co2
+
+public theorem rep_getD_two {n : Nat} {t₀ t₁ : Array Nat} {g₀ g₁ : Equiv.Perm (Fin n)}
+    (h₀ : Rep n t₀ g₀) (h₁ : Rep n t₁ g₁) :
+    ∀ h < 2, Rep n #[t₀, t₁][h]! ([g₀, g₁].getD h 1) := by
+  intro h hh
+  interval_cases h
+  · simpa using h₀
+  · simpa using h₁
+
+end CFSG.EvenSporadicStandard.Induction.TMemFi22Cert
+
+namespace CFSG.EvenSporadicStandard.Solomon78
+open CFSG.Monster.B.Co2
+
+public theorem rep_two_getElem! {n : ℕ} {a b : Array ℕ} {f : ℕ → Equiv.Perm (Fin n)}
+    (ha : Rep n a (f 0)) (hb : Rep n b (f 1)) :
+    ∀ h < 2, Rep n (#[a, b] : Array (Array ℕ))[h]! (f h) := by
+  intro h hh
+  interval_cases h
+  · exact ha
+  · exact hb
+
+end CFSG.EvenSporadicStandard.Solomon78
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om2
+open CFSG.Monster.B.Co2
+open CFSG.Monster.B.Co2.Native
+open scoped Pointwise
+set_option linter.unusedSectionVars false
+
+public theorem pr2_rep_invCand {n : ℕ} {t : Array ℕ} {g : Equiv.Perm (Fin n)} (ht : Rep n t g) :
+    Rep n (invCand n t) g⁻¹ := by
+  have key : ∀ k ≤ n, ((List.range k).foldl (fun r i => r.set! t[i]! i)
+      (Array.replicate n 0)).size = n ∧ ∀ i < k, ((List.range k).foldl (fun r i => r.set! t[i]! i)
+      (Array.replicate n 0))[t[i]!]! = i := by
+    intro k
+    induction k with
+    | zero => intro _; simp
+    | succ k ih =>
+      intro hk
+      obtain ⟨hs, hi⟩ := ih (by omega)
+      rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
+      set r := (List.range k).foldl (fun r i => r.set! t[i]! i) (Array.replicate n 0)
+      have htk : t[k]! < n := ht.lt (by omega)
+      refine ⟨by rw [Array.size_set!, hs], fun i hik => ?_⟩
+      rcases Nat.lt_succ_iff_lt_or_eq.1 hik with hlt | rfl
+      · have hne : t[i]! ≠ t[k]! := by
+          intro e
+          rw [ht.apply (by omega : i < n), ht.apply (by omega : k < n)] at e
+          have := g.injective (Fin.ext e)
+          simp at this
+          omega
+        rw [Array.getElem!_set!_ne _ _ _ _ (Ne.symm hne)]
+        exact hi i hlt
+      · rw [Array.getElem!_set!_self _ _ _ (by rw [hs]; exact htk)]
+  intro x
+  obtain ⟨hs, hi⟩ := key n le_rfl
+  rw [KC.YModel.Sem.invCand_eq_foldl]
+  have e : t[(g⁻¹ x : Fin n).val]! = x.val := by
+    rw [ht.apply (g⁻¹ x).2]
+    simp
+  rw [← e, hi _ (g⁻¹ x).2]
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om2

@@ -132,7 +132,7 @@ private theorem comm_mem_Z_of_mem_map (hc : Ctx M Q Z B) (hD : GlobalModelData M
       have he' : φ T e = e := sub_eq_zero.mp he
       rw [show ((φ T : M₀.E →ₗ[K] M₀.E) (φ L e)) = φ T (φ L e) from rfl, h2, he', sub_self]
     · have h2 : φ S (φ L e) = φ L (φ S e) := (hLS e).symm
-      simp only [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe, h2, map_sub]
+      simp only [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_toLinearMap, h2, map_sub]
   have hcardK : Nat.card ↥((LinearMap.ker ((φ T : M₀.E →ₗ[K] M₀.E) - 1)).map
       ((φ S : M₀.E →ₗ[K] M₀.E) - 1)) ≤ Nat.card K := hD.card ▸ hcard
   have : Finite M₀.E := Module.finite_of_finite K

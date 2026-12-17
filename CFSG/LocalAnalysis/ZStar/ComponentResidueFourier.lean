@@ -43,7 +43,7 @@ attribute [local instance 2000] CommRing.toCommSemiring
     ext j
     simp
   map_mul' g h := by
-    rw [componentIntegralMatrix_mul, Matrix.map_mul, Matrix.toLin'_mul]
+    rw [componentIntegralMatrix_mul, Matrix.map_mul, Matrix.toLin'_apply', Matrix.mulVecLin_mul]
     exact (Module.End.mul_eq_comp _ _).symm
 
 @[simp]
@@ -110,7 +110,7 @@ theorem involutionDifference_componentResidueRepresentationZMod_apply
   change Matrix.toLin'
       ((componentIntegralMatrix D i w).map
         (IsLocalRing.residue OddRootResidue.O2)) x - x = _
-  rw [map_sub, Matrix.toLin'_one, LinearMap.sub_apply]
+  rw [map_sub, Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_one, LinearMap.sub_apply]
   rfl
 
 private theorem representation_asAlgebraHom_eq_sum'
@@ -188,7 +188,7 @@ private theorem componentResidueRepresentation_asAlgebraHom_map_residue
   intro x
   ext j
   rw [hmap]
-  simp [Matrix.toLin'_apply]
+  simp [Matrix.toLin'_apply']
 
 private theorem selected_componentIntegralAlgebraMatrix_principalBlockO2
     (D : Decomposition G) (i : Fin D.blockCount)

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Open.GeneralizedFittingSelfCentralizingMilestoneDefs
 import CFSG.GroupTheory.LocalCores.Components
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -16,25 +18,6 @@ private theorem fstar_not_solvable {Y : Type*} [Group Y] {Kb : Subgroup Y}
   obtain ⟨a, ha, c, hc, hne⟩ := hKab
   exact hne (congrArg Subtype.val
     ((IsSimpleGroup.comm_iff_isSolvable (G := ↥Kb)).2 h ⟨a, ha⟩ ⟨c, hc⟩))
-
-private theorem fstar_center_eq_bot {Y : Type*} [Group Y] {Kb : Subgroup Y}
-    (hKs : IsSimpleGroup ↥Kb) (hKab : ∃ a ∈ Kb, ∃ c ∈ Kb, a * c ≠ c * a) :
-    center ↥Kb = ⊥ := by
-  rcases hKs.eq_bot_or_eq_top_of_normal (center ↥Kb) with h | h
-  · exact h
-  · have : IsMulCommutative ↥Kb := Subgroup.center_eq_top_iff.mp h
-    exact (fstar_not_solvable hKs hKab inferInstance).elim
-
-private theorem fstar_inf_centralizer {Y : Type*} [Group Y] {Kb : Subgroup Y}
-    (hKs : IsSimpleGroup ↥Kb) (hKab : ∃ a ∈ Kb, ∃ c ∈ Kb, a * c ≠ c * a) :
-    Kb ⊓ centralizer (Kb : Set Y) = ⊥ := by
-  refine (Subgroup.eq_bot_iff_forall _).2 fun x hx => ?_
-  have hxK : (⟨x, hx.1⟩ : ↥Kb) ∈ center ↥Kb := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    exact Subtype.ext (Subgroup.mem_centralizer_iff.mp hx.2 g g.2)
-  rw [fstar_center_eq_bot hKs hKab, Subgroup.mem_bot] at hxK
-  exact congrArg Subtype.val hxK
 
 private theorem fstar_card_le_three {Y : Type*} [Group Y] [Finite Y] {Kb T : Subgroup Y}
     (h3K : 3 ∣ Nat.card Kb) (hKC : Kb ⊓ centralizer (Kb : Set Y) = ⊥)
@@ -165,22 +148,6 @@ private theorem fstar_isComponentOf {Y : Type*} [Group Y] {Kb : Subgroup Y}
       (QuotientGroup.quotientMulEquivOfEq (fstar_center_eq_bot hKs hKab)).trans
         QuotientGroup.quotientBot
     exact e.isSimpleGroup
-
-private theorem fstar_isComponent_of_open {Y : Type*} [Group Y] {L : Subgroup Y}
-    (h : CFSG.Open.IsComponentOf L ⊤) : CFSG.IsComponent L := by
-  obtain ⟨-, hsub, hperf, hsimple⟩ := h
-  have hP : Group.IsPerfect ↥L := ⟨hperf⟩
-  refine ⟨⟨hP, hsimple, ?_⟩, ?_⟩
-  · by_contra hcon
-    have : IsMulCommutative (↥L ⧸ center ↥L) :=
-      isMulCommutative_iff.2 fun a b => by_contra fun hne => hcon ⟨a, b, hne⟩
-    exact Group.IsPerfect.not_isMulCommutative (↥L ⧸ center ↥L) this
-  · have key : ∀ H K : Subgroup Y, CFSG.Open.IsSubnormal H K → K = ⊤ → H.IsSubnormal := by
-      intro H K h
-      induction h with
-      | refl H => rintro rfl; exact Subgroup.IsSubnormal.top
-      | step hHM hN _ ih => intro hK; exact Subgroup.IsSubnormal.step _ _ hHM (ih hK) hN
-    exact key L ⊤ hsub rfl
 
 private theorem fstar_genFittingLayer_eq {Y : Type*} [Group Y] [Finite Y] {Kb : Subgroup Y}
     (hKn : Kb.Normal) (hKs : IsSimpleGroup ↥Kb) (hKab : ∃ a ∈ Kb, ∃ c ∈ Kb, a * c ≠ c * a)

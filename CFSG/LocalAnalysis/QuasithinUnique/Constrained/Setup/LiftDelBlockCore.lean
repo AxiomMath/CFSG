@@ -36,7 +36,7 @@ theorem delBlockCoreProp
   have hBLS : ∀ j, blockOf (⊤ : Subgroup G) R V hX (Lc j) ≤ LS := fun j =>
     (oddOrderSubgroup_le _).trans inf_le_left
   have hBL : ∀ j, blockOf (⊤ : Subgroup G) R V hX (Lc j) ≤ L := fun j =>
-    oddOrderSubgroup_mono le_top
+    Top.oddOrderSubgroup_mono le_top
   have hLSnB : ∀ j, LS ≤ Subgroup.normalizer
       ((blockOf (⊤ : Subgroup G) R V hX (Lc j) : Subgroup G) : Set G) := fun j =>
     (Subgroup.normal_subgroupOf_iff_le_normalizer (hBLS j)).1 (hImage.normal_B j)

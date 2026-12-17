@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Inputs5
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1HeAut
 public import Certificates.Certificate260000
+import CFSG.Mathlib.GroupTheory.PGroup
+import Certificates.Kernel.LocalQT.SV.C4134
 
 public section
 
@@ -118,13 +120,6 @@ section Sylow
 
 variable {G : Type*} [Group G]
 
-theorem isPGroup_zpowers_of_mul_self {a : G} (ha : a * a = 1) :
-    IsPGroup 2 (Subgroup.zpowers a) := by
-  have hdvd : orderOf a ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [sq]; exact ha)
-  rcases (Nat.dvd_prime Nat.prime_two).1 hdvd with h | h
-  · exact IsPGroup.of_card (n := 0) (by rw [Nat.card_zpowers, h, pow_zero])
-  · exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, h, pow_one])
-
 variable [Finite G]
 
 theorem exists_conj_le_of_isPGroup (U : Subgroup G) {a m : ℕ} (hU : Nat.card U = 2 ^ a)
@@ -192,11 +187,7 @@ theorem heSyl_enum :
       i = j) ∧
     ∃ U : Subgroup (Equiv.Perm (Fin 8330)),
       ∀ x, x ∈ U ↔ ∃ i < 2048, x = permOfArr 8330 heSylAl[i]! :=
-  sylVerify_enum regIn_heSylGens he_syl_check
-
-theorem heCent_check :
-    heSiftAll heSylAl heCentIdx = true ∧ sylCentCheck 8330 2048 heSylAl heCentIdx 1 = true :=
-  Certificates.certificate260000
+  sylVerify_enum regIn_heSylGens KD.LQT.C4134.syl
 
 theorem he_perm_core
     {S : Subgroup (Equiv.Perm (Fin 8330))} (hSP : S ≤ heP) (hS : Nat.card S = 1024)
@@ -205,7 +196,7 @@ theorem he_perm_core
     (haS : ∀ s ∈ S, a * s = s * a) (hbS : ∀ s ∈ S, b * s = s * b) :
     a = 1 ∨ b = 1 ∨ a = b := by
   obtain ⟨hrep, hE0, hER, hinj, U, hU⟩ := heSyl_enum
-  obtain ⟨hsift, hcent⟩ := heCent_check
+  obtain ⟨hsift, hcent⟩ := Certificates.certificate260000
   unfold heSiftAll at hsift
   have hUR : U ≤ heAutGroup := by
     intro x hx
@@ -214,7 +205,7 @@ theorem he_perm_core
   have hUc : Nat.card U = 2 ^ 11 := card_of_enum _ hinj U hU
   have hSp : IsPGroup 2 S := IsPGroup.of_card (n := 10) (by rw [hS]; norm_num)
   have hQ1 : IsPGroup 2 (S ⊔ Subgroup.zpowers a : Subgroup (Equiv.Perm (Fin 8330))) :=
-    hSp.to_sup_of_normal_left' (isPGroup_zpowers_of_mul_self ha2)
+    hSp.to_sup_of_normal_left' (isPGroup_two_zpowers_of_mul_self ha2)
       (Subgroup.zpowers_le.2 (Subgroup.centralizer_le_normalizer _
         (Subgroup.mem_centralizer_iff.2 fun h hh => (haS h hh).symm)))
   have hbQ1 : ∀ h ∈ S ⊔ Subgroup.zpowers a, h * b = b * h := by
@@ -224,7 +215,7 @@ theorem he_perm_core
     exact fun h hh => Subgroup.mem_centralizer_singleton_iff.1 (hle hh)
   have hQ : IsPGroup 2
       ((S ⊔ Subgroup.zpowers a) ⊔ Subgroup.zpowers b : Subgroup (Equiv.Perm (Fin 8330))) :=
-    hQ1.to_sup_of_normal_left' (isPGroup_zpowers_of_mul_self hb2)
+    hQ1.to_sup_of_normal_left' (isPGroup_two_zpowers_of_mul_self hb2)
       (Subgroup.zpowers_le.2 (Subgroup.centralizer_le_normalizer _
         (Subgroup.mem_centralizer_iff.2 hbQ1)))
   have hQR : (S ⊔ Subgroup.zpowers a) ⊔ Subgroup.zpowers b ≤ heAutGroup :=

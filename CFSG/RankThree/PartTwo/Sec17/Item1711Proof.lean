@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec17.Item1712ProofRoute
 import CFSG.RankThree.PartTwo.Sec14.Item147
 import CFSG.RankThree.PartTwo.Sec14.Item14Tools
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -51,19 +52,6 @@ namespace Proof1711
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem centralizer_ne_top (hG : TheoremFourHyp G) {b : G} (hb : b ≠ 1) :
-    Subgroup.centralizer ({b} : Set G) ≠ ⊤ := by
-  intro htop
-  have : IsSimpleGroup G := hG.isSimpleGroup
-  have hbZ : b ∈ Subgroup.center G := Subgroup.mem_center_iff.mpr fun g =>
-    Subgroup.mem_centralizer_singleton_iff.mp (htop ▸ Subgroup.mem_top g)
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center G) with h0 | h1
-  · rw [h0, Subgroup.mem_bot] at hbZ
-    exact hb hbZ
-  · obtain ⟨x, y, hxy⟩ := hG.nonabelian
-    have hy : y ∈ Subgroup.center G := h1 ▸ Subgroup.mem_top y
-    exact hxy (Subgroup.mem_center_iff.mp hy x)
-
 theorem commutator_le_pPrimeCoreOf {K M U : Subgroup G} (hUM : U ≤ CFSG.Open.pCoreOf 2 M)
     (hUK : U ≤ Subgroup.normalizer (K : Set G))
     (hKM : K ≤ (K ⊓ M) ⊔ pPrimeCoreOf 3 K) : ⁅K, U⁆ ≤ pPrimeCoreOf 3 K := by
@@ -97,7 +85,7 @@ theorem commutator_le_pPrimeCoreOf {K M U : Subgroup G} (hUM : U ≤ CFSG.Open.p
     exact Nat.Coprime.coprime_dvd_right hdvd
       (Nat.Coprime.mul_right hc1 (coprime_card_pPrimeCoreOf 3 K))
   have hHN : H ≤ Subgroup.normalizer (N : Set G) :=
-    le_normalizer_sup (Subgroup.normalizer_commutator_ge_left H U) (hHK.trans hKO)
+    Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 (Subgroup.normalizer_commutator_ge_left H U) (hHK.trans hKO)
   have hON : O ≤ Subgroup.normalizer (N : Set G) :=
     (le_sup_right : O ≤ N).trans Subgroup.le_normalizer
   have hKN : K ≤ Subgroup.normalizer (N : Set G) := hKM.trans (sup_le hHN hON)
@@ -130,19 +118,6 @@ theorem k1711_eq_bot_of_not_dvd {A : Subgroup G} {b : G}
     ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr h3)), Nat.dvd_one,
     orderOf_eq_one_iff] at hdvd
   exact congrArg Subtype.val hdvd
-
-theorem inf_eq_bot_of_odd {Z P : Subgroup G} (hZ : Odd (Nat.card Z)) (hP : IsPGroup 2 P) :
-    Z ⊓ P = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp (hP.to_le (inf_le_right : Z ⊓ P ≤ P))
-  have hdvd : Nat.card (Z ⊓ P : Subgroup G) ∣ Nat.card Z := Subgroup.card_dvd_of_le inf_le_left
-  rw [hn] at hdvd
-  have hn0 : n = 0 := by
-    by_contra hn0
-    have h2 : 2 ∣ Nat.card Z := (dvd_pow_self 2 hn0).trans hdvd
-    exact (Nat.not_even_iff_odd.mpr hZ) (even_iff_two_dvd.mpr h2)
-  rw [hn0, pow_zero] at hn
-  exact Subgroup.card_eq_one.mp hn
 
 omit [Finite G] in
 theorem inf_centralizer_conj_le {Z : Subgroup G} {u : G}
@@ -215,7 +190,7 @@ theorem rank3II_17_11_of {A : Subgroup G} {c : G} {L Y₀ : Subgroup G} (h : Sec
     refine (Proof1711.inf_centralizer_conj_le (hUZ hu) a).trans ?_
     calc (Z ⊓ Subgroup.centralizer ({a} : Set G)).map (MulAut.conj u).toMonoidHom
         ≤ Y.map (MulAut.conj u).toMonoidHom := Subgroup.map_mono (hZa.trans hΔaY)
-      _ = Y := Late.map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer (hUYle hu))
+      _ = Y := LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Subgroup.le_normalizer (hUYle hu))
   apply hZU
   have hZUZ : ⁅Z, U⁆ ≤ Z := Subgroup.le_normalizer_iff_commutator_le_left.mp hUZ
   have hZUO : ⁅Z, U⁆ ≤ CFSG.Open.pCoreOf 2 Y := by
@@ -226,7 +201,7 @@ theorem rank3II_17_11_of {A : Subgroup G} {c : G} {L Y₀ : Subgroup G} (h : Sec
     rw [Subgroup.commutator_comm] at h1
     exact (Subgroup.commutator_mono hZY hUY).trans h1
   exact le_bot_iff.mp ((le_inf hZUZ hZUO).trans
-    (Proof1711.inf_eq_bot_of_odd hZodd (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 Y)).le)
+    (LocalAnalysis.UniquenessCase.UC22.uc22p2214_inf_eq_bot_of_odd hZodd (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 Y)).le)
 
 theorem item1711S17_of (h179 : Item179S17) (hKM : Step1711KM) (hFit : Step1711Fit) :
     Item1711S17 :=

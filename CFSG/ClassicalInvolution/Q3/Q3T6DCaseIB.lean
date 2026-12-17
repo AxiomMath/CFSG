@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3T6DCaseIA
 public import CFSG.ClassicalInvolution.Uniform.U7Inv
 public import CFSG.ClassicalInvolution.Asc77.AscT3CoreTight
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -56,7 +57,7 @@ theorem g2Section3_of_violation (hΩ : HypOmegaModU (.sl2 3 1) Ω) {n : ℕ}
     obtain ⟨zz, hzz⟩ := hΦ.classical _ (barImg_mem H hK hKH)
     obtain ⟨x, -, y, -, hxy⟩ := hzz.exists_noncomm
     exact ⟨x, y, hxy⟩
-  refine ⟨isQuasisimple_of_simple_nonabelian hnab, ?_⟩
+  refine ⟨EvenSporadicStandard.Co3Std.CentT.isQuasisimple_of_isSimpleGroup_nonab hnab, ?_⟩
   intro x hxH hx2 hx1
   have hz : IsUniqueInvolution K zK := hv.hzK
   have hzH : zK ∈ H := hKH hz.mem
@@ -65,9 +66,9 @@ theorem g2Section3_of_violation (hΩ : HypOmegaModU (.sl2 3 1) Ω) {n : ℕ}
   have hz'2 : z' * z' = 1 := Subtype.ext hz.sq
   have hx'2 : x' * x' = 1 := Subtype.ext hx2
   have hz'1 : oddQuot ↥H z' ≠ 1 := fun h => hz.ne_one (congrArg Subtype.val
-    (eq_one_of_mul_self_of_mem_odd hodd ((QuotientGroup.eq_one_iff _).mp h) hz'2))
+    (eq_one_of_sq_eq_one_of_mem_odd hodd ((QuotientGroup.eq_one_iff _).mp h) hz'2))
   have hx'1 : oddQuot ↥H x' ≠ 1 := fun h => hx1 (congrArg Subtype.val
-    (eq_one_of_mul_self_of_mem_odd hodd ((QuotientGroup.eq_one_iff _).mp h) hx'2))
+    (eq_one_of_sq_eq_one_of_mem_odd hodd ((QuotientGroup.eq_one_iff _).mp h) hx'2))
   obtain ⟨c₁, hc₁⟩ := hsurj (oddQuot ↥H z')
   obtain ⟨c₂, hc₂⟩ := hsurj (oddQuot ↥H x')
   have hc₁sq : c₁ * c₁ = 1 := hinj (by rw [map_mul, hc₁, ← map_mul, hz'2, map_one, map_one])

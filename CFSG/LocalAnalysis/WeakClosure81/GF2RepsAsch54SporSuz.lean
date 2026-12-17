@@ -8,7 +8,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofLieOrder
 public import CFSG.Sporadic.SuzRecog.LocalRFusionModel
 public import CFSG.Sporadic.SuzOddCore.Outer
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec13.PermV
-public import Certificates.Certificate75343
+import Certificates.Kernel.Sporadic.OddCore.SuzPairF
+public import CFSG.LocalAnalysis.WeakClosure81.GF2RepsAsch54SporSuzInputs
+public meta import CFSG.LocalAnalysis.WeakClosure81.GF2RepsAsch54SporSuzInputs
 
 public section
 
@@ -126,39 +128,18 @@ section Checks
 theorem pair_ok : sizesOK () = true ∧ lettersOK () = true ∧ inverseTabsOK () = true ∧
     s1EnumOK () = true ∧ centerOK () = true ∧ z2OK () = true ∧ gNormOK () = true ∧
     genOK () = true := by
-  have h := Certificates.certificate75343
+  have h := CertificateChecks.KernelSpor.SuzPair.pair_true
   simp only [suzPairOK, Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩ := h
   exact ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩
 
-theorem sizes_ok : sizesOK () = true := pair_ok.1
-
-theorem letters_ok : lettersOK () = true := pair_ok.2.1
-
-theorem inverseTabs_ok : inverseTabsOK () = true := pair_ok.2.2.1
-
-theorem s1Enum_ok : s1EnumOK () = true := pair_ok.2.2.2.1
-
-theorem center_ok : centerOK () = true := pair_ok.2.2.2.2.1
-
-theorem z2_ok : z2OK () = true := pair_ok.2.2.2.2.2.1
-
-theorem gNorm_ok : gNormOK () = true := pair_ok.2.2.2.2.2.2.1
-
-theorem gen_ok : genOK () = true := pair_ok.2.2.2.2.2.2.2
-
-theorem enum_size : s1Enum.tabs.size = 8192 := by
-  have h := s1Enum_ok
-  simp only [s1EnumOK, Bool.and_eq_true, beq_iff_eq] at h
-  exact h.1.1
-
 theorem enum_zero : s1Enum.tabs[0]! = idTab 1782 := by
-  have h := s1Enum_ok
+  have h := CertificateChecks.KernelSpor.SuzPair.enum_true
   simp only [s1EnumOK, Bool.and_eq_true, beq_iff_eq] at h
   exact h.1.2
 
 theorem enum_posT : s1Enum.tabs[s1PosT]! = tTab := by
-  have h := s1Enum_ok
+  have h := CertificateChecks.KernelSpor.SuzPair.enum_true
   simp only [s1EnumOK, Bool.and_eq_true, beq_iff_eq] at h
   exact h.2
 
@@ -167,17 +148,17 @@ theorem tabRep_one : TabRep s1Enum.tabs[0]! (1 : Equiv.Perm (Fin 1782)) := by
   exact TabRep.idTab
 
 theorem gWord_letters : ∀ z ∈ gWord, z.natAbs - 1 < 2 := by
-  have h := letters_ok
+  have h := CertificateChecks.KernelSpor.SuzPair.letters_true
   simp only [lettersOK, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq] at h
   exact h.1.1
 
 theorem b0Word_letters : ∀ z ∈ b0Word, z.natAbs - 1 < 3 := by
-  have h := letters_ok
+  have h := CertificateChecks.KernelSpor.SuzPair.letters_true
   simp only [lettersOK, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq] at h
   exact h.1.2
 
 theorem b1Word_letters : ∀ z ∈ b1Word, z.natAbs - 1 < 3 := by
-  have h := letters_ok
+  have h := CertificateChecks.KernelSpor.SuzPair.letters_true
   simp only [lettersOK, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq] at h
   exact h.2
 
@@ -187,7 +168,7 @@ section TTab
 
 
 theorem tabRep_tTab : TabRep tTab (suzInv 1) := by
-  have h := sizes_ok
+  have h := CertificateChecks.KernelSpor.SuzPair.sizes_true
   simp only [sizesOK, Bool.and_eq_true, beq_iff_eq] at h
   exact ⟨h.1.1.1.1, rep_tTab⟩
 
@@ -205,7 +186,7 @@ section AB
 
 
 theorem tabRep_abG {j : ℕ} (hj : j < 2) : TabRep (abG j) (abF j) := by
-  have h := sizes_ok
+  have h := CertificateChecks.KernelSpor.SuzPair.sizes_true
   simp only [sizesOK, Bool.and_eq_true, beq_iff_eq] at h
   interval_cases j
   · simp only [abG, abF]
@@ -214,7 +195,7 @@ theorem tabRep_abG {j : ℕ} (hj : j < 2) : TabRep (abG j) (abF j) := by
     exact ⟨h.1.1.2, rep_b1⟩
 
 theorem tabRep_abI {j : ℕ} (hj : j < 2) : TabRep (abI j) (abF j)⁻¹ := by
-  have h := inverseTabs_ok
+  have h := CertificateChecks.KernelSpor.SuzPair.inverse_true
   simp only [inverseTabsOK, Bool.and_eq_true, List.all_eq_true, List.mem_range, beq_iff_eq] at h
   exact (tabRep_abG hj).inv (h.1 j hj).1 (h.1 j hj).2
 
@@ -236,11 +217,11 @@ section Enum
 theorem exists_tab {x : Equiv.Perm (Fin 1782)} (hx : x ∈ fusionSylow) :
     ∃ k < 8192, TabRep s1Enum.tabs[k]! x := by
   obtain ⟨k, hk, h⟩ := fusionSylow_enumerates.exists_pos hx
-  exact ⟨k, enum_size ▸ hk, h⟩
+  exact ⟨k, CertificateChecks.KernelSpor.SuzPair.tabs_size ▸ hk, h⟩
 
 theorem suzInv_mem_fusionSylow : suzInv 1 ∈ fusionSylow := by
   obtain ⟨g, hg, hrep⟩ := fusionSylow_enumerates.exists_elt (k := s1PosT)
-    (by rw [enum_size]; decide)
+    (by rw [CertificateChecks.KernelSpor.SuzPair.tabs_size]; decide)
   rw [tabRep_posT.perm_eq hrep]
   exact hg
 
@@ -252,7 +233,7 @@ theorem eq_of_commute_sGen {x : Equiv.Perm (Fin 1782)} (hx : x ∈ fusionSylow)
   have hmem : k ∈ (List.range 8192).filter
       (fun i => s1Gens.all fun y => commT s1Enum.tabs[i]! y) :=
     List.mem_filter.2 ⟨List.mem_range.2 hk, htest⟩
-  have hc := center_ok
+  have hc := CertificateChecks.KernelSpor.SuzPair.center_true
   simp only [centerOK, beq_iff_eq] at hc
   rw [hc] at hmem
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hmem
@@ -261,10 +242,10 @@ theorem eq_of_commute_sGen {x : Equiv.Perm (Fin 1782)} (hx : x ∈ fusionSylow)
   · exact Or.inr (hrep.perm_eq tabRep_posT)
 
 theorem exists_vZ2 : ∃ v ∈ fusionSylow, TabRep s1Enum.tabs[s1PosV]! v :=
-  fusionSylow_enumerates.exists_elt (by rw [enum_size]; decide)
+  fusionSylow_enumerates.exists_elt (by rw [CertificateChecks.KernelSpor.SuzPair.tabs_size]; decide)
 
 theorem exists_wZ2 : ∃ w ∈ fusionSylow, TabRep s1Enum.tabs[s1PosW]! w :=
-  fusionSylow_enumerates.exists_elt (by rw [enum_size]; decide)
+  fusionSylow_enumerates.exists_elt (by rw [CertificateChecks.KernelSpor.SuzPair.tabs_size]; decide)
 
 @[expose] noncomputable def vZ2 : Equiv.Perm (Fin 1782) := exists_vZ2.choose
 
@@ -288,7 +269,7 @@ theorem z2test_iff {k : ℕ} {x : Equiv.Perm (Fin 1782)} (hx : TabRep s1Enum.tab
 theorem z2_iff {x : Equiv.Perm (Fin 1782)} (hx : x ∈ fusionSylow) :
     (∀ j < 4, x * sGen j = sGen j * x ∨ x * sGen j = suzInv 1 * (sGen j * x)) ↔
       x = 1 ∨ x = suzInv 1 ∨ x = vZ2 ∨ x = wZ2 := by
-  have hc := z2_ok
+  have hc := CertificateChecks.KernelSpor.SuzPair.z2_true
   simp only [z2OK, beq_iff_eq] at hc
   have hmem : ∀ k, k ∈ (List.range 8192).filter (fun i => s1Gens.all fun y =>
       commT s1Enum.tabs[i]! y || commZT s1Enum.tabs[i]! y) ↔
@@ -320,8 +301,8 @@ theorem ne_of_tabRep {k k' : ℕ} (hk : k < 8192) (hk' : k' < 8192) (hne : k ≠
     {x y : Equiv.Perm (Fin 1782)} (hx : TabRep s1Enum.tabs[k]! x)
     (hy : TabRep s1Enum.tabs[k']! y) : x ≠ y := by
   rintro rfl
-  exact hne (fusionSylow_enumerates.pos_unique (by rw [enum_size]; exact hk)
-    (by rw [enum_size]; exact hk') hx hy)
+  exact hne (fusionSylow_enumerates.pos_unique (by rw [CertificateChecks.KernelSpor.SuzPair.tabs_size]; exact hk)
+    (by rw [CertificateChecks.KernelSpor.SuzPair.tabs_size]; exact hk') hx hy)
 
 theorem z2_distinct : (1 : Equiv.Perm (Fin 1782)) ≠ suzInv 1 ∧ (1 : Equiv.Perm (Fin 1782)) ≠ vZ2 ∧
     (1 : Equiv.Perm (Fin 1782)) ≠ wZ2 ∧ suzInv 1 ≠ vZ2 ∧ suzInv 1 ≠ wZ2 ∧ vZ2 ≠ wZ2 :=
@@ -347,13 +328,13 @@ theorem conj_mem_of_conjInV {x : Tab} {a : Equiv.Perm (Fin 1782)} (hx : TabRep x
 
 theorem gPerm_conj_suzInv : gPerm * suzInv 1 * gPerm⁻¹ = suzInv 1 ∨
     gPerm * suzInv 1 * gPerm⁻¹ = vZ2 ∨ gPerm * suzInv 1 * gPerm⁻¹ = wZ2 := by
-  have h := gNorm_ok
+  have h := CertificateChecks.KernelSpor.SuzPair.gNorm_true
   simp only [gNormOK, Bool.and_eq_true] at h
   exact conj_mem_of_conjInV tabRep_tTab h.1.1
 
 theorem gPerm_conj_vZ2 : gPerm * vZ2 * gPerm⁻¹ = suzInv 1 ∨ gPerm * vZ2 * gPerm⁻¹ = vZ2 ∨
     gPerm * vZ2 * gPerm⁻¹ = wZ2 := by
-  have h := gNorm_ok
+  have h := CertificateChecks.KernelSpor.SuzPair.gNorm_true
   simp only [gNormOK, Bool.and_eq_true] at h
   exact conj_mem_of_conjInV tabRep_vZ2 h.1.2
 
@@ -372,12 +353,12 @@ theorem tabRep_cgG {j : ℕ} (hj : j < 3) : TabRep (cgG j) (cgF gPerm j) := by
     exact tabRep_gTab
 
 theorem tabRep_cgI {j : ℕ} (hj : j < 3) : TabRep (cgI j) (cgF gPerm j)⁻¹ := by
-  have h := inverseTabs_ok
+  have h := CertificateChecks.KernelSpor.SuzPair.inverse_true
   simp only [inverseTabsOK, Bool.and_eq_true, List.all_eq_true, List.mem_range, beq_iff_eq] at h
   exact (tabRep_cgG hj).inv (h.2 j hj).1 (h.2 j hj).2
 
 theorem suzB_eq_wordP : suzB0 = wordP (cgF gPerm) b0Word ∧ suzB1 = wordP (cgF gPerm) b1Word := by
-  have h := gen_ok
+  have h := CertificateChecks.KernelSpor.SuzPair.gen_true
   simp only [genOK, Bool.and_eq_true, beq_iff_eq] at h
   have h0 := tabRep_evalW (f := cgF gPerm) (w := b0Word)
     (fun z hz => tabRep_cgG (b0Word_letters z hz))

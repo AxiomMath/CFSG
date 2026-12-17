@@ -10,6 +10,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.GMS78Push28Fink
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Push29Defs
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec4Elem
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec4Homo
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -20,30 +22,6 @@ open CFSG.ComponentClassification.RankTwoStandard
 open scoped MatrixGroups
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem exists_ne_one_mem_center {P X : Subgroup G} (hP : IsPGroup 2 P) (hXP : X ≤ P)
-    (hPX : P ≤ normalizer (X : Set G)) (hX : X ≠ ⊥) :
-    ∃ x ∈ X, x ≠ 1 ∧ ∀ s ∈ P, s * x = x * s := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hnil : Group.IsNilpotent P := hP.isNilpotent
-  let X' : Subgroup P := X.subgroupOf P
-  have hX'n : X'.Normal := ⟨fun x hx t => by
-    show ((t * x * t⁻¹ : P) : G) ∈ X
-    exact (mem_normalizer_iff.mp (hPX t.2) (x : G)).mp hx⟩
-  have hX'ne : X' ≠ ⊥ := by
-    intro h0
-    apply hX
-    rw [eq_bot_iff]
-    intro x hx
-    have : (⟨x, hXP hx⟩ : P) ∈ X' := hx
-    rw [h0, Subgroup.mem_bot] at this
-    exact Subgroup.mem_bot.2 (congrArg Subtype.val this)
-  obtain ⟨z, hz1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).1
-    (Group.IsNilpotent.inf_center_ne_bot_of_normal hX'ne)
-  have hzX : ((z : P) : G) ∈ X := (Subgroup.mem_inf.1 z.2).1
-  have hzc := Subgroup.mem_center_iff.1 (Subgroup.mem_inf.1 z.2).2
-  refine ⟨((z : P) : G), hzX, fun h => hz1 (Subtype.ext (Subtype.ext h)), fun s hs => ?_⟩
-  exact congrArg Subtype.val (hzc ⟨s, hs⟩)
 
 omit [Finite G] in
 theorem card_fixed_normalizerMonoidHom (H : Subgroup G) {s : G}
@@ -89,18 +67,6 @@ theorem card_inf_centralizer_conj {K B : Subgroup G} {m w : G} (hm : rightConjug
         _ = m * (w * z) * m⁻¹ := by rw [h1]
         _ = m * w * m⁻¹ * (m * z * m⁻¹) := by group
   rw [← heq, rightConjugate_card]
-
-theorem two_mul_card_le_of_lt {H K : Subgroup G} (h : H < K) :
-    2 * Nat.card H ≤ Nat.card K := by
-  obtain ⟨m, hm⟩ := card_dvd_of_le h.le
-  have hK : 0 < Nat.card K := Nat.card_pos
-  have hm0 : m ≠ 0 := by rintro rfl; omega
-  have hm1 : m ≠ 1 := by
-    rintro rfl
-    exact h.ne (eq_of_le_of_card_ge h.le (by omega))
-  rw [hm]
-  have : 2 ≤ m := by omega
-  nlinarith [Nat.card_pos (α := H)]
 
 theorem eq_of_sub_one_dvd {f c : ℕ} (hf : 3 ≤ f) (hc : c ∣ 2 ^ f) (h4 : 2 ^ f ≤ 4 * c)
     (hdvd : c - 1 ∣ 2 ^ f - 1) : c = 2 ^ f ∨ (f = 4 ∧ c = 4) ∨ (f = 3 ∧ c = 2) := by
@@ -214,7 +180,7 @@ theorem conj_mem_zpowers
     have hua : ∀ a ∈ gmsA L T, u * a * u⁻¹ = a := fun a ha => by
       rw [hE.comm hu (hE.A_le ha), mul_inv_cancel_right]
     have huA : u ∈ normalizer (gmsA L T : Set G) :=
-      mem_normalizer_of_conj_mem_of_finite' fun a ha => by rw [hua a ha]; exact ha
+      mem_normalizer_of_forall_conj_mem fun a ha => by rw [hua a ha]; exact ha
     have hρu : (gmsA L T).normalizerMonoidHom ⟨u, huA⟩ = 1 :=
       MulEquiv.ext fun a => Subtype.ext (by
         rw [normalizerMonoidHom_apply_apply_coe]
@@ -332,7 +298,7 @@ theorem false_of_rightConjugate_le
   have hPA : (P : Subgroup G) ≤ normalizer (gmsA L T : Set G) :=
     hPW.trans (hE.normalizer_W_le_normalizer_gmsA h hF hf e hX h313 hq)
   obtain ⟨-, hVel, -, -, -⟩ := hX.vFacts h hF
-  have hAel : IsElemAbelian 2 (gmsA L T) := isElemAbelian_of_le hVel le_sup_left
+  have hAel : IsElemAbelian 2 (gmsA L T) := OddStandard.SmallF3.HarrisU33.S4A.pt_elem_of_le hVel le_sup_left
   have hAc : Nat.card (gmsA L T) = 2 ^ f := (hX.sylow h).1
   have hcard : Nat.card (T ⊓ centralizer (L : Set G) : Subgroup G) = Nat.card (gmsA L T) := by
     rw [hq, hAc]
@@ -359,7 +325,7 @@ theorem false_of_rightConjugate_le
       refine lt_of_le_of_ne hle fun heq => ha₀B ?_
       rw [← heq] at ha₀C
       exact (mem_inf.mp ha₀C).1
-    have h2 := two_mul_card_le_of_lt hlt
+    have h2 := card_ge_of_lt hlt
     have h2' : 2 ^ f ≤ 2 * Nat.card (gmsA L T ⊓ centralizer ({b} : Set G) : Subgroup G) := by
       omega
     rcases hE.card_inf_centralizer_eq h hF hf e hX h313 hq hO hy hP hS₀P (hkP hb) ha₀ ha₀1
@@ -387,17 +353,17 @@ theorem false_of_rightConjugate_le
   have hBA : ¬ B ≤ gmsA L T := fun hle => ha₀B (by
     rw [eq_of_le_of_card_ge hle (by rw [hBc, hAc])]
     exact ha₀)
-  obtain ⟨b₁, hb₁B, hb₁A⟩ := IsConcreteLE.not_le_iff_exists.mp hBA
+  obtain ⟨b₁, hb₁B, hb₁A⟩ := not_le_iff_exists_mem_notMem.mp hBA
   have hb₁V : b₁ ∉ normalizer (gmsV L T : Set G) := fun h1 =>
     hb₁A (mem_inf.mp (hBN (mem_inf.mpr ⟨hb₁B, h1⟩))).2
   obtain ⟨-, hU₁⟩ := hE.swap_of_not_mem h hF hf e hX hq (hPW (hkP hb₁B)) hb₁V
   have hxT : ∀ t ∈ T ⊓ centralizer (L : Set G), b₁ * t * b₁⁻¹ ∈ U₁ := fun t ht =>
-    (mem_rightConjugate_iff _ _ _).mp (by rw [hU₁]; exact mem_sup_right ht)
+    (mem_rightConjugate_iff _ _ _).mp (by rw [hU₁]; exact Subgroup.mem_sup_right ht)
   have hBAlt : B ⊓ gmsA L T < B := lt_of_le_of_ne inf_le_left fun heq => hb₁A (by
     rw [← heq] at hb₁B
     exact (mem_inf.mp hb₁B).2)
   have hBAc : 2 * Nat.card (B ⊓ gmsA L T : Subgroup G) = 2 ^ f := by
-    have := two_mul_card_le_of_lt hBAlt
+    have := card_ge_of_lt hBAlt
     omega
   obtain ⟨d₁, hd₁, hd₁1⟩ : ∃ d₁ ∈ B ⊓ gmsA L T, d₁ ≠ 1 := by
     by_contra hne
@@ -422,10 +388,10 @@ theorem false_of_rightConjugate_le
     have hle : (B ⊓ gmsA L T) ⊔ zpowers b₁ ≤ B := sup_le inf_le_left (zpowers_le.mpr hb₁B)
     have hlt : B ⊓ gmsA L T < (B ⊓ gmsA L T) ⊔ zpowers b₁ := by
       refine lt_of_le_of_ne le_sup_left fun heq => hb₁A ?_
-      have : b₁ ∈ (B ⊓ gmsA L T) ⊔ zpowers b₁ := mem_sup_right (mem_zpowers b₁)
+      have : b₁ ∈ (B ⊓ gmsA L T) ⊔ zpowers b₁ := Subgroup.mem_sup_right (mem_zpowers b₁)
       rw [← heq] at this
       exact (mem_inf.mp this).2
-    exact eq_of_le_of_card_ge hle (by have := two_mul_card_le_of_lt hlt; omega)
+    exact eq_of_le_of_card_ge hle (by have := card_ge_of_lt hlt; omega)
   have hwB : ∀ z ∈ B, w * z * w⁻¹ ∈ B := by
     have hle : (B ⊓ gmsA L T) ⊔ zpowers b₁ ≤ B.comap (MulAut.conj w).toMonoidHom := by
       refine sup_le (fun z hz => ?_) (zpowers_le.mpr ?_)
@@ -451,10 +417,10 @@ theorem false_of_rightConjugate_le
       rw [hw] at h2
       simpa using h2
     have h1 := card_le_of_le hle
-    have h2 := two_mul_card_le_of_lt hlt
+    have h2 := card_ge_of_lt hlt
     omega
   have hw'A : k * w * k⁻¹ ∈ normalizer (gmsA L T : Set G) := by
-    refine mem_normalizer_of_conj_mem_of_finite' fun a ha => ?_
+    refine mem_normalizer_of_forall_conj_mem fun a ha => ?_
     have hz : k⁻¹ * a * k ∈ B := by
       rw [hBdef, mem_rightConjugate_iff, show k * (k⁻¹ * a * k) * k⁻¹ = a by group]
       exact ha
@@ -509,7 +475,7 @@ theorem false_of_conj_mem_of_commute
     rw [hb, card_bot] at hAc
     have : 1 < 2 ^ f := Nat.one_lt_two_pow (by omega)
     omega
-  obtain ⟨a₀, ha₀, ha₀1, ha₀P⟩ := exists_ne_one_mem_center hP hAP hPA hAne
+  obtain ⟨a₀, ha₀, ha₀1, ha₀P⟩ := Quasithin.H13.L32A.exists_ne_one_mem_center hP hAP hPA hAne
   have hgx1 : g * x * g⁻¹ ≠ 1 := fun h1 => hxA' (by
     have : x = 1 := by
       have := congrArg (fun z => g⁻¹ * z * g) h1
@@ -581,7 +547,7 @@ theorem false_of_root
     rw [hb, card_bot] at hAc
     have : 1 < 2 ^ f := Nat.one_lt_two_pow (by omega)
     omega
-  obtain ⟨a₀, ha₀, ha₀1, ha₀P⟩ := exists_ne_one_mem_center hP hAP hPA hAne
+  obtain ⟨a₀, ha₀, ha₀1, ha₀P⟩ := Quasithin.H13.L32A.exists_ne_one_mem_center hP hAP hPA hAne
   have hX2 : ∀ z ∈ X, z * z = 1 := fun z hz => by rw [← sq]; exact hXel.2 z hz
   have hXW : X ⊓ (U₁ ⊔ (T ⊓ centralizer (L : Set G))) ≤ gmsA L T := fun z hz => by
     obtain ⟨g, hg⟩ := hXr z (mem_inf.mp hz).1
@@ -617,7 +583,7 @@ theorem false_of_root
       have : (gmsA L T).relIndex X * 2 ≤ 4 := by omega
       norm_num at hc
       omega
-  obtain ⟨z₁, hz₁X, hz₁A⟩ := IsConcreteLE.not_le_iff_exists.mp hXA
+  obtain ⟨z₁, hz₁X, hz₁A⟩ := not_le_iff_exists_mem_notMem.mp hXA
   obtain ⟨hf4, hc₁⟩ := hz z₁ hz₁X hz₁A
   have hr : (gmsA L T).relIndex X = 4 := by
     have := hXc z₁ hz₁X hz₁A
@@ -651,7 +617,7 @@ theorem false_of_push28Out
     (hO : Push28Out L T U₁ (2 ^ f) y d) (hy : Sec3.IsTorus L T y) : False := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨-, hVel, -, -, -⟩ := hX.vFacts h hF
-  have hAel : IsElemAbelian 2 (gmsA L T) := isElemAbelian_of_le hVel le_sup_left
+  have hAel : IsElemAbelian 2 (gmsA L T) := OddStandard.SmallF3.HarrisU33.S4A.pt_elem_of_le hVel le_sup_left
   have hAc := (hX.sylow h).1
   obtain ⟨P, hS₀P⟩ := hE.sylow.isPGroup.exists_le_sylow
   have hNA : (P : Subgroup G) ≤ normalizer (gmsA L T : Set G) :=
@@ -686,7 +652,7 @@ theorem false_of_push28Out
   · obtain ⟨U, hUA, g, hUg, hUgA, hbound⟩ :=
       GoldschmidtFour.goldschmidt_theorem_four_holds G P (gmsA L T) hAS hAel hwc hsc
     have hU'el : IsElemAbelian 2 (rightConjugate U g) :=
-      isElemAbelian_map _ (isElemAbelian_of_le hAel hUA)
+      isElemAbelian_map _ (OddStandard.SmallF3.HarrisU33.S4A.pt_elem_of_le hAel hUA)
     refine hE.false_of_root h hF hf e hX h313 hq hfus hO hy P hS₀P hUg hU'el
       (fun z hz => ⟨g, hUA ((mem_rightConjugate_iff _ _ _).mp hz)⟩) hUgA fun w hw _ => ?_
     have hc := card_le_card_inf_centralizer_mul hAel.1 (hNA (hUg hw))

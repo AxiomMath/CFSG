@@ -2,6 +2,13 @@ module
 
 public import CFSG.Certificates.Kernel.J4TreeTop.WalkSound
 public import CFSG.Sporadic.J4.QTOutChar
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Batteries.Data.List.Basic
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import Certificates.Kernel.J4Tree.Aff7860
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -25,11 +32,6 @@ theorem xm_zero : ∀ L : List ℕ, xm L 0 = 0
   | [] => rfl
   | c :: L => by rw [xm_cons, xm_zero L]; simp
 
-theorem xor4 (a u c v : ℕ) : (a ^^^ u) ^^^ (c ^^^ v) = (a ^^^ c) ^^^ (u ^^^ v) :=
-  Nat.eq_of_testBit_eq fun i => by
-    simp only [Nat.testBit_xor]
-    cases a.testBit i <;> cases u.testBit i <;> cases c.testBit i <;> cases v.testBit i <;> rfl
-
 theorem xm_xor : ∀ (L : List ℕ) (I J : ℕ), xm L (I ^^^ J) = xm L I ^^^ xm L J
   | [], _, _ => by simp [xm]
   | c :: L, I, J => by
@@ -41,7 +43,7 @@ theorem xm_xor : ∀ (L : List ℕ) (I J : ℕ), xm L (I ^^^ J) = xm L I ^^^ xm 
       rcases Nat.mod_two_eq_zero_or_one I with h1 | h1 <;>
         rcases Nat.mod_two_eq_zero_or_one J with h2 | h2 <;>
         rcases Nat.mod_two_eq_zero_or_one (I ^^^ J) with h3 | h3 <;> simp_all
-    rw [xm_cons, xm_cons, xm_cons, e1, xm_xor L, e2, xor4]
+    rw [xm_cons, xm_cons, xm_cons, e1, xm_xor L, e2, xor_xor_xor]
     rcases Nat.mod_two_eq_zero_or_one I with h1 | h1 <;>
       rcases Nat.mod_two_eq_zero_or_one J with h2 | h2 <;> simp [h1, h2]
 
@@ -158,13 +160,10 @@ theorem xspan_cons {b : ℕ} {B : List ℕ} {x : ℕ} (hx : XSpan (b :: B) x) :
       · refine ⟨s ^^^ v, XSpan.add hs hv, Or.inr ?_⟩
         rw [h, Nat.xor_assoc, Nat.xor_comm b v, ← Nat.xor_assoc]
 
-theorem testBit_gt_log2 {b j : ℕ} (hj : b.log2 < j) : b.testBit j = false :=
-  Nat.testBit_lt_two_pow (lt_of_lt_of_le Nat.lt_log2_self (Nat.pow_le_pow_right (by omega) hj))
-
 theorem xor_lt_iff_log2 {v b : ℕ} (hb : b ≠ 0) : v ^^^ b < v ↔ v.testBit b.log2 = true := by
   have hbk := Nat.testBit_log2 hb
   have hhi : ∀ j, b.log2 < j → (v ^^^ b).testBit j = v.testBit j := fun j hj => by
-    rw [Nat.testBit_xor, testBit_gt_log2 hj, Bool.xor_false]
+    rw [Nat.testBit_xor, s7hi hj, Bool.xor_false]
   constructor
   · intro h
     by_contra hv
@@ -442,21 +441,8 @@ theorem echB_indep {vs : List ℕ} (h : (echB [] vs).length = vs.length) :
   rw [h0]
   exact XSpan.zero
 
-theorem zmod2_ite_iff {p q : Prop} [Decidable p] [Decidable q]
-    (h : (if p then (1 : ZMod 2) else 0) = if q then 1 else 0) : p ↔ q := by
-  by_cases hp : p <;> by_cases hq : q <;> simp_all
-
 theorem zmod2_decide_ite (b : Bool) : decide ((if b then (1 : ZMod 2) else 0) = 1) = b := by
   cases b <;> decide
-
-theorem zmod2_decide_add (a b : ZMod 2) :
-    decide (a + b = 1) = (decide (a = 1) ^^ decide (b = 1)) := by
-  revert a b
-  decide
-
-theorem zmod2_eq_zero_of_ne_one (a : ZMod 2) (h : a ≠ 1) : a = 0 := by
-  revert a
-  decide
 
 section Codes
 
@@ -509,7 +495,7 @@ theorem mem_E_of_rho {g : J} (hg : g ∈ Hj)
   by_cases hl : l < 12
   · have := h ⟨i + 1, by omega⟩ (fun e => by simp [Fin.ext_iff] at e) ⟨l, hl⟩
     rw [rho_apply hg, Matrix.one_apply] at this
-    have hb := zmod2_ite_iff this
+    have hb := ite_one_zero_inj this
     simp only [Fin.mk.injEq] at hb
     rw [Bool.eq_iff_iff, decide_eq_true_iff]
     exact hb
@@ -567,7 +553,7 @@ theorem tau_mul_E {g y : J} (hg : g ∈ Hj) (hy : y ∈ Eg uJ 11) : tau (g * y) 
     rw [Finset.sum_congr rfl (fun k _ => key k), Finset.sum_add_distrib, ← Matrix.mul_apply,
       Matrix.mul_one]
     simp only [Finset.sum_ite_eq', Finset.mem_univ, ite_true]
-    rw [zmod2_decide_add, Bool.xor_comm]
+    rw [decide_add_eq_one, Bool.xor_comm]
   · have h1 : ∀ x < 2 ^ 11, x.testBit j = false := fun x hx =>
       Nat.testBit_lt_two_pow (lt_of_lt_of_le hx (Nat.pow_le_pow_right (by norm_num) (by omega)))
     rw [Nat.testBit_xor, h1 _ (tau_lt _), h1 _ (tau_lt _), h1 _ (tau_lt _)]
@@ -587,7 +573,7 @@ theorem eq_one_of_tau {y : J} (hy : y ∈ Eg uJ 11) (h : tau y = 0) : y = 1 := b
       have hb := tau_testBit hyH (j := j) (by omega)
       rw [h, Nat.zero_testBit] at hb
       rw [Matrix.one_apply_ne (Ne.symm hl)]
-      refine zmod2_eq_zero_of_ne_one _ fun e => ?_
+      refine ClassicalInvolution.Q3.Sec13.Polar.polar_zmod2_ne_one _ fun e => ?_
       rw [e] at hb
       exact absurd hb (by decide)
   · exact rho_E hy hk l
@@ -622,7 +608,7 @@ theorem pk_eta {T : Tabs} (hT : tabsOK T = true) {c : ℕ} (hc : c < 2048) :
   have hm : eta uJ 11 c ∈ Hj := Eg_le_Hj (eta_mem_Eg 11 le_rfl c)
   refine ⟨hm, ?_⟩
   rw [burnsideJ4NP_encJ_of_mem hm, burnsideJ4NP_enc_eta c, he]
-  exact rc_etaCode u_wf c
+  exact rc_etaCode CertificateChecks.KernelJ4Tree.u_wf c
 
 theorem pk_kel {T : Tabs} (hT : tabsOK T = true) {e : ℕ} (he : e < 1024) : PK (Kel e) (T.kel e) := by
   unfold tabsOK at hT
@@ -691,7 +677,7 @@ theorem div_eq_of_rows {x y : J} {X Y : ℕ} (hx : PK x X) (hy : PK y Y) (hX : X
       omega
     have := h _ hk0 ⟨(n + 12) % 12, Nat.mod_lt _ (by norm_num)⟩
     rw [rho_pk hx, rho_pk hy] at this
-    have hb := zmod2_ite_iff this
+    have hb := ite_one_zero_inj this
     simp only [Nat.testBit_mod_two_pow, Nat.testBit_div_two_pow] at hb
     have e : (n + 12) % 12 + 12 * ((n + 12) / 12) = n + 12 := Nat.mod_add_div _ _
     have hlt : (n + 12) % 12 < 12 := Nat.mod_lt _ (by norm_num)
@@ -797,7 +783,7 @@ theorem blk_E {y b : J} (hy : y ∈ Eg uJ 11) (hb : b ∈ Hj) :
   have e : y * b = b * (b⁻¹ * y * b) := by group
   unfold blk
   rw [e, tau_mul_E hb (conj_mem_E' hb hy), tau_mul_E hb hy]
-  have := xor4 (tau b) (tau (b⁻¹ * y * b)) (tau b) (tau y)
+  have := xor_xor_xor (tau b) (tau (b⁻¹ * y * b)) (tau b) (tau y)
   rw [Nat.xor_self, Nat.zero_xor] at this
   exact this
 
@@ -808,7 +794,7 @@ theorem blk_mul_E {K y b : J} (hK : K ∈ Hj) (hy : y ∈ Eg uJ 11) (hb : b ∈ 
   rw [blk_E hy hb]
   unfold blk
   rw [e1, e2, tau_mul_E (Hj.mul_mem hK hb) (conj_mem_E' hb hy), tau_mul_E (Hj.mul_mem hb hK) hy,
-    xor4]
+    xor_xor_xor]
 
 theorem blk_eta_xor {b : J} (hb : b ∈ Hj) (a a' : ℕ) :
     blk (eta uJ 11 (a ^^^ a')) b = blk (eta uJ 11 a) b ^^^ blk (eta uJ 11 a') b := by
@@ -819,7 +805,7 @@ theorem blk_eta_xor {b : J} (hb : b ∈ Hj) (a a' : ℕ) :
   have e : b⁻¹ * (eta uJ 11 a * eta uJ 11 a') * b =
       (b⁻¹ * eta uJ 11 a * b) * (b⁻¹ * eta uJ 11 a' * b) := by group
   rw [e, tau_mul_E (Eg_le_Hj (conj_mem_E' hb ha)) (conj_mem_E' hb ha'),
-    tau_mul_E (Eg_le_Hj ha) ha', xor4]
+    tau_mul_E (Eg_le_Hj ha) ha', xor_xor_xor]
 
 end Codes
 
@@ -865,7 +851,7 @@ theorem walkOK_cases {T : Tabs} {B : List ℕ} {H : WHd} {e : ℕ} {D : List ℕ
 theorem cen_of_pk {bJ : List J} {B : List ℕ} (hB2 : List.Forall₂ PK bJ B) {z : J} {Z : ℕ}
     (hz : PK z Z) (hZ : ∀ b ∈ B, commK Z b = true) : z ∈ Ccl bJ := by
   refine mem_cent_closure fun b hb => ?_
-  obtain ⟨Bb, hBb, hbB⟩ := forall₂_exists hB2 b hb
+  obtain ⟨Bb, hBb, hbB⟩ := forall₂_mem_left hB2 b hb
   exact (pk_comm hz hbB).mpr (hZ Bb hBb)
 
 theorem acl_le_ccl {bJ : List J} {B : List ℕ} (hB2 : List.Forall₂ PK bJ B)
@@ -944,7 +930,7 @@ theorem walk_zero_excl {T : Tabs} (hT : tabsOK T = true) {B : List ℕ} {bJ : Li
   obtain ⟨hj, hlin⟩ := h
   have hjb : j < bJ.length := by rw [hB2.length_eq]; exact hj
   have hb := forall₂_getD (a := (1 : J)) (b := 0) hB2 j hjb
-  have hbA : bJ.getD j 1 ∈ Acl bJ := Subgroup.subset_closure (getD_mem hjb)
+  have hbA : bJ.getD j 1 ∈ Acl bJ := Subgroup.subset_closure (getD_mem_of_lt hjb)
   have hxb := mem_cen hx hbA
   have hK := pk_kel hT he
   have hE : eta uJ 11 c ∈ Eg uJ 11 := eta_mem_Eg 11 le_rfl c
@@ -1200,7 +1186,7 @@ theorem walk_two_cover {T : Tabs} (hT : tabsOK T = true) {B : List ℕ} {bJ : Li
     exact (Ccl bJ).mul_mem hx ((Ccl bJ).inv_mem hXc)
   have hcsv : ∀ c ∈ (l.take m).map (fun i => H.vs.getD i 0), c ∈ H.vs := fun c hc => by
     obtain ⟨i, hi, rfl⟩ := List.mem_map.1 hc
-    exact getD_mem (his i hi)
+    exact getD_mem_of_lt (his i hi)
   have hφ1 : ∀ a b, tau (eta uJ 11 (a ^^^ b)) = tau (eta uJ 11 a) ^^^ tau (eta uJ 11 b) :=
     fun a b => by rw [eta_xor hEl le_rfl]; exact tau_mul_E (Eg_le_Hj (hEm a)) (hEm b)
   have hφ2 : ∀ a b, tau (eta uJ 11 (a ^^^ b) * Kel e * eta uJ 11 (a ^^^ b) * (Kel e)⁻¹) =

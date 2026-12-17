@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch4Sec2T425U
 public import CFSG.Quasithin.Vol2.Ch4Sec2Lem4212B
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -10,27 +12,6 @@ namespace CFSG.Quasithin.H13.Ch4.T425
 open CFSG.Open CFSG.QuasithinUnique CFSG.LieType.BorelTits CFSG.Quasithin
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem le_normalizer_iSup₂ {K : Subgroup G} (S : Finset (Subgroup G))
-    (h : ∀ A ∈ S, K ≤ Subgroup.normalizer (A : Set G)) :
-    K ≤ Subgroup.normalizer ((⨆ A ∈ S, A : Subgroup G) : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  simp only [Subgroup.map_iSup]
-  exact iSup_congr fun A => iSup_congr fun hA =>
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (h A hA hg)
-
-omit [Finite G] in
-theorem card_sup_eq {A B : Subgroup G} (h : A ≤ Subgroup.normalizer (B : Set G)) :
-    Nat.card ↥(A ⊔ B) = B.relIndex A * Nat.card B := by
-  have hrel : B.relIndex (A ⊔ B) = B.relIndex A := by
-    have := Subgroup.normal_subgroupOf_of_le_normalizer h
-    have := Subgroup.normal_subgroupOf_sup_of_le_normalizer h
-    exact Nat.card_congr (QuotientGroup.quotientInfEquivProdNormalizerQuotient A B h).toEquiv.symm
-  have h1 := Subgroup.relIndex_mul_card B (A ⊔ B)
-  rw [inf_eq_left.mpr le_sup_right, hrel] at h1
-  exact h1.symm
 
 omit [Finite G] in
 theorem not_dvd_card_iSup₂ {p : ℕ} (hp : p.Prime) (S : Finset (Subgroup G))
@@ -47,7 +28,7 @@ theorem not_dvd_card_iSup₂ {p : ℕ} (hp : p.Prime) (S : Finset (Subgroup G))
     have hX := ih (fun A hA => hS A (Finset.mem_insert_of_mem hA))
       (fun A hA B hB => hN A (Finset.mem_insert_of_mem hA) B (Finset.mem_insert_of_mem hB))
     have haN : a ≤ Subgroup.normalizer ((⨆ A ∈ S, A : Subgroup G) : Set G) :=
-      le_normalizer_iSup₂ S fun B hB =>
+      le_normalizer_iSup_finset S fun B hB =>
         hN a (Finset.mem_insert_self a S) B (Finset.mem_insert_of_mem hB)
     rw [card_sup_eq haN]
     have hidx : (⨆ A ∈ S, A).relIndex a ∣ Nat.card a := by
@@ -108,7 +89,7 @@ theorem eq_of_dvd_of_pRank_le_one (hK : quasithinIsQTKECat G) (hs : IsSimpleGrou
     rw [Subgroup.mem_bot] at h
     rw [h, orderOf_one] at hxo
     exact hpf.out.one_lt.ne hxo
-  obtain ⟨hE, hEc⟩ := exists_elemAbelian_sup_zpowers (CFSG.SectionRank.isElemAbelian_bot p) hxo
+  obtain ⟨hE, hEc⟩ := exists_elemAbelian_sup_zpowers (LocalAnalysis.UniquenessCase.PartOne.Section8.isElemAbelian_bot_aux p) hxo
     (fun e he => by rw [Subgroup.mem_bot.mp he]; exact Commute.one_left x) hx1
   have hEK₁ : (⊥ : Subgroup G) ⊔ Subgroup.zpowers x ≤ K₁ :=
     sup_le bot_le (Subgroup.zpowers_le.mpr hxK)
@@ -135,12 +116,12 @@ theorem le_of_noncentral_mem {J Y : Subgroup G} (hJp : ⁅J, J⁆ = J)
   set π := QuotientGroup.mk' (CFSG.pCore 2 ↥J) with hπ
   have hN'n : ((N.subgroupOf J).map π).Normal :=
     Subgroup.Normal.map hNn π (QuotientGroup.mk'_surjective _)
-  rcases A3.eq_top_or_le_center_of_subnormal hJq hN'n.isSubnormal with htop | hcen
+  rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hJq hN'n.isSubnormal with htop | hcen
   · have hcov : J ≤ pCoreOf 2 J ⊔ N := by
       intro j hj
       obtain ⟨n, hn, hnj⟩ : π ⟨j, hj⟩ ∈ (N.subgroupOf J).map π := htop ▸ Subgroup.mem_top _
       rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq] at hnj
-      have hq : (((n⁻¹ * ⟨j, hj⟩ : ↥J)) : G) ∈ pCoreOf 2 J := C2Six.mem_pCore_two_iff.mp hnj
+      have hq : (((n⁻¹ * ⟨j, hj⟩ : ↥J)) : G) ∈ pCoreOf 2 J := KGFFZ.mem_pCore_iff'.mp hnj
       have e : j = (n : G) * (((n⁻¹ * ⟨j, hj⟩ : ↥J)) : G) := by simp
       rw [e, sup_comm]
       exact Subgroup.mul_mem_sup (Subgroup.mem_subgroupOf.mp hn) hq
@@ -163,6 +144,6 @@ theorem le_of_noncentral_mem {J Y : Subgroup G} (hJp : ⁅J, J⁆ = J)
       rw [← h1]
       group
     rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h2
-    exact C2Six.mem_pCore_two_iff.mp h2
+    exact KGFFZ.mem_pCore_iff'.mp h2
 
 end CFSG.Quasithin.H13.Ch4.T425

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.SRC.RankOneNoncentral
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -197,7 +198,7 @@ theorem exists_rank_four_of_section_ker {p : ℕ} [Fact p.Prime] {Q : Type}
           (IsMulCommutative.is_comm (M := A)).comm x y
         have hpow : ∀ x : ↥A, x ^ p = 1 := fun x =>
           Subtype.ext (elemPow_eq_one_of_isElementaryAbelian (x : W) x.2)
-        obtain ⟨ecoord⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := p) hcomm
+        obtain ⟨ecoord⟩ := nonempty_mulEquiv_of_elementary (p := p) hcomm
           hpow ha
         have h4 := CFSG.SectionRank.Ccomm.card_mulAut_eq_card_GL ecoord
         have hN : Nat.card ψ.ker ∣ Nat.card (center Q) := Subgroup.card_dvd_of_le hle

@@ -10,6 +10,7 @@ import CFSG.ClassicalGroups.Alternating.PointRadicalFixedCard
 import CFSG.ClassicalGroups.Symplectic.DiagonalTorusRank
 import CFSG.SignalizerFunctorTheorem.NonLocal.Cross
 import CFSG.SignalizerFunctorTheorem.NonLocal.SpData
+import CFSG.Shared.LocalAnalysis.StandardType.GGTableBSymplecticBstar
 
 public section
 
@@ -17,26 +18,6 @@ namespace CFSG.StandardType
 
 open CFSG.Assembly TableBSymp
 open CFSG.ClassicalGroups.Alternating CFSG.ClassicalGroups.Symplectic
-
-private theorem two_dvd_card_symplecticProj {K : Type} [Field K] [Finite K] [CharP K 2]
-    {n : ℕ} (hn : 1 ≤ n) : 2 ∣ Nat.card (LargeEvenProj (LargeEvenSpGroup K n)) := by
-  have : NeZero n := ⟨by omega⟩
-  rw [Nat.card_congr (spProjEquivSp.trans spEquiv).toEquiv]
-  have hB : (spForm n K).IsAlt := spForm_isAlt
-  obtain ⟨v, hv⟩ : ∃ v : Fin n ⊕ Fin n → K, v ≠ 0 :=
-    ⟨Pi.single (Sum.inl ⟨0, by omega⟩) 1, fun h => one_ne_zero (Pi.single_eq_zero_iff.mp h)⟩
-  obtain ⟨w, hw⟩ : ∃ w, spForm n K v w ≠ 0 := by
-    by_contra h
-    exact hv (spForm_nondegenerate.1 v fun w => not_not.mp fun hw => h ⟨w, hw⟩)
-  have h1 : Tsp hB v 1 ≠ 1 := by
-    intro h
-    have h' := congrArg (fun g : Gsp (spForm n K) => g.app w) h
-    simp only [Tsp_app, one_mul, Gsp.app_one, add_eq_left, smul_eq_zero] at h'
-    rcases h' with h' | h'
-    · exact hw (by rw [← hB.neg_eq w v, h', neg_zero])
-    · exact hv h'
-  have h2 : Tsp hB v 1 ^ 2 = 1 := by rw [pow_two, Tsp_mul_self]
-  exact orderOf_eq_prime h2 h1 ▸ orderOf_dvd_natCard _
 
 theorem ggTorusRootGenAvoidKG_symplecticFour
     {K : Type} [Field K] [Finite K]
@@ -52,7 +33,7 @@ theorem ggTorusRootGenAvoidKG_symplecticFour
   refine ggTorusRootGenAvoidKG_of_mulEquiv e (fun φ hφ => ?_)
     (ggTorusRootGenAvoidKG_of_scTorusModel hp
       (fun L' _ _ ψ hψ hker hperf => statedSp_injective_of_cover hK hf le_rfl L' ψ hψ hker hperf)
-      (center_statedSp_eq_bot_of_charP_two (by norm_num)) subset_rfl
+      (Timmesfeld.Transvection.center_statedSp_eq_bot (by norm_num)) subset_rfl
       fun E hE _ h3 _ => absurd (h3.trans (SpJoin.card_le_pow_of_isElemAbelian hp hp2 hpK E hE))
         (not_le.mpr (Nat.pow_lt_pow_right hp.one_lt (by norm_num))))
   obtain ⟨x, rfl⟩ := sp_I_subset_inn hφ

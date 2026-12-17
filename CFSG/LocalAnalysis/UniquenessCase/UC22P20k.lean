@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P20j
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -35,7 +37,7 @@ theorem uc22p20k_relIndex_dvd_card_of_mem_Jset [Finite X] {p : ℕ} (hbn : IsBNP
   have hsup : B' ⊔ N' = ⊤ := by
     rw [sup_comm, eq_top_iff]
     intro x _
-    obtain ⟨n, hn, k, hk, hxe⟩ := uc22p20j_mem_sup_of_le_normalizer hBnorm (hPle x.2)
+    obtain ⟨n, hn, k, hk, hxe⟩ := exists_mul_of_sup hBnorm (hPle x.2)
     have hn' : (⟨n, hNP hn⟩ : ↥(parabolic B N {s})) ∈ N' := hn
     have hk' : (⟨k, hBP hk⟩ : ↥(parabolic B N {s})) ∈ B' := hk
     have hx : x = ⟨n, hNP hn⟩ * ⟨k, hBP hk⟩ := Subtype.ext hxe

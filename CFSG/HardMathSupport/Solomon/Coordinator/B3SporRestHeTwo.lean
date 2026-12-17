@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.SolMaxHeGenE
 public import CFSG.HardMathSupport.Solomon.Coordinator.B3SporFiveKit
 public import CFSG.HardMathSupport.Timmesfeld.Tables.Census.Sporadic
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -27,25 +28,6 @@ theorem gLAPPrimeCoreOf_eq_bot_of_simple {G : Type*} [Group G] [Finite G] {p : �
     unfold GLAPPrimeCoreOf at hcop
     rw [h, Subgroup.card_map_of_injective P.subtype_injective, Subgroup.card_top] at hcop
     exact (Nat.Prime.coprime_iff_not_dvd hp).1 hcop hpP
-
-theorem le_of_relIndex_two_of_odd {G : Type*} [Group G] [Finite G] {C D O : Subgroup G}
-    (hOC : O ≤ C) (hD : D.relIndex C = 2) (hO : Odd (Nat.card O)) : O ≤ D := by
-  intro o ho
-  have hi : (D.subgroupOf C).index = 2 := hD
-  have hsq : (⟨o, hOC ho⟩ : ↥C) ^ 2 ∈ D.subgroupOf C := Subgroup.sq_mem_of_index_two hi _
-  have hsq' : o ^ 2 ∈ D := by
-    rw [Subgroup.mem_subgroupOf] at hsq
-    simpa using hsq
-  obtain ⟨k, hk⟩ := hO
-  have hm : orderOf o ∣ 2 * k + 1 := by
-    rw [← hk]
-    exact Subgroup.orderOf_dvd_natCard O ho
-  have hpow : o ^ (2 * k + 1) = 1 := orderOf_dvd_iff_pow_eq_one.1 hm
-  have : o = (o ^ 2) ^ (k + 1) := by
-    calc o = o ^ (2 * k + 1) * o := by rw [hpow, one_mul]
-      _ = (o ^ 2) ^ (k + 1) := by rw [← pow_mul, ← pow_succ]; ring_nf
-  rw [this]
-  exact D.pow_mem hsq' _
 
 
 theorem isCyclic_gLAPPrimeCoreOf_heOuterC : IsCyclic ↥(GLAPPrimeCoreOf 2 heOuterC) := by

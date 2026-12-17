@@ -57,9 +57,6 @@ theorem wdiag_one : wdiag 1 1 = (1 : Wm) := Matrix.fromBlocks_one
   c.length == 393 && (c.headD 0 == 0 || c.headD 0 == 1) && canon14 (pcA c) && canon14 (pcB c) &&
     (pcA c).any fun t => t != 0
 
-theorem length_mul14 (m n : List ℕ) : (mul14 m n).length = 196 := by
-  simp [mul14]
-
 theorem pcFlag_mkPc (f : Bool) (a b : List ℕ) : pcFlag (mkPc f a b) = f := by
   cases f <;> simp [pcFlag, mkPc]
 
@@ -70,8 +67,6 @@ theorem pcA_mkPc (f : Bool) {a : List ℕ} (b : List ℕ) (ha : a.length = 196) 
 theorem pcB_mkPc (f : Bool) {a b : List ℕ} (ha : a.length = 196) (hb : b.length = 196) :
     pcB (mkPc f a b) = b := by
   simp [pcB, mkPc, List.drop_left' ha, List.take_of_length_le hb.le]
-
-theorem length_one14 : one14.length = 196 := by simp [one14]
 
 theorem decPc_mkPc_false {a b : List ℕ} (ha : a.length = 196) (hb : b.length = 196) :
     decPc (mkPc false a b) = wdiag (dec14 a) (dec14 b) := by

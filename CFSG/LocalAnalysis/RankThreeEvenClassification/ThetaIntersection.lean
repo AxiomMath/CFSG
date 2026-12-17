@@ -129,6 +129,6 @@ theorem thetaCoreOf_subnormal_intersection {G : Type u} [Group G] [Finite G]
     | step hle hnormal _ ih =>
       exact (thetaCoreOf_mono_of_normal prime hprime _ _ hle hnormal).trans ih
   exact le_antisymm (le_inf (thetaCoreOf_le prime smaller) hmono)
-    (intersection_thetaCoreOf_le prime hprime smaller larger (subnormal_le hsubnormal))
+    (intersection_thetaCoreOf_le prime hprime smaller larger (IsSubnormal.le hsubnormal))
 
 end CFSG.RankThreeEvenClassification.Helpers

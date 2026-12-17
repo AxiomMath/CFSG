@@ -3,6 +3,10 @@ module
 public import CFSG.Certificates.Kernel.SporSch.LyKeyLemmas
 public import CFSG.Sporadic.Schreier.LyCheckSeven
 import CFSG.Certificates.Kernel.SporSch.LyLoop
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Init.Prelude
+import CFSG.Std.Data.HashMap.Basic
+import CFSG.Shared.Std.Data.HashMap.Basic
 
 public section
 
@@ -139,78 +143,6 @@ theorem dec7B_inj {x y : Nat} (hx : ∀ r < 7, d3 x r < 5) (hy : ∀ r < 7, d3 y
 theorem code7K_of_dec {x y : Nat} (h : dec7B x = dec7B y) : code7K x = code7K y := by
   rw [← code7_dec, ← code7_dec, h]
 
-theorem allIn_iff' {lo hi : Nat} {p : Nat → Bool} :
-    allIn lo hi p = true ↔ ∀ k, lo ≤ k → k < hi → p k = true := by
-  unfold allIn
-  rw [Nat.all_eq_finRange_all, List.all_eq_true]
-  constructor
-  · intro h k hk1 hk2
-    have := h ⟨k - lo, by omega⟩ (List.mem_finRange _)
-    simp only at this
-    rwa [Nat.add_sub_cancel' hk1] at this
-  · intro h i _
-    exact h _ (Nat.le_add_right _ _) (by have := i.isLt; omega)
-
-theorem index_fold {α : Type} [BEq α] [Hashable α] [LawfulBEq α] [Inhabited α] (pts : Array α) :
-    ∀ n, (∀ a < n, ∀ b < n, pts[a]! = pts[b]! → a = b) →
-      ∀ k < n, ((List.range n).foldl (fun m k => m.insert pts[k]! k) (∅ : Std.HashMap α Nat))[pts[k]!]? =
-        some k
-  | 0, _ => fun k hk => absurd hk (Nat.not_lt_zero k)
-  | n + 1, hinj => by
-    intro k hk
-    rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil,
-      Std.HashMap.getElem?_insert]
-    by_cases hkn : k = n
-    · subst hkn
-      rw [ite_eq_left (beq_self_eq_true _)]
-    · have hne : (pts[n]! == pts[k]!) = false := by
-        rw [beq_eq_false_iff_ne]
-        intro e
-        exact hkn (hinj k hk n (by omega) e.symm)
-      rw [hne]
-      exact index_fold pts n (fun a ha b hb e => hinj a (by omega) b (by omega) e) k (by omega)
-
-theorem index_getD {α : Type} [BEq α] [Hashable α] [LawfulBEq α] [Inhabited α] (pts : Array α) {n : Nat}
-    (hinj : ∀ a < n, ∀ b < n, pts[a]! = pts[b]! → a = b) {k : Nat} (hk : k < n) :
-    ((List.range n).foldl (fun m k => m.insert pts[k]! k) (∅ : Std.HashMap α Nat)).getD pts[k]! n = k := by
-  rw [Std.HashMap.getD_eq_getD_getElem?, index_fold pts n hinj k hk]
-  rfl
-
-theorem hasBit_iff (M k : Nat) : hasBit M k = M.testBit k := by
-  unfold hasBit
-  change Nat.blt 0 (M &&& 1 <<< k) = _
-  rw [Nat.shiftLeft_eq, Nat.one_mul]
-  cases h : M.testBit k
-  · have e : M &&& 2 ^ k = 0 := by
-      apply Nat.eq_of_testBit_eq
-      intro i
-      rw [Nat.testBit_and, Nat.testBit_two_pow, Nat.zero_testBit]
-      by_cases hi : k = i
-      · subst hi
-        rw [h]
-        rfl
-      · simp [hi]
-    rw [e]
-    rfl
-  · have e : (M &&& 2 ^ k).testBit k = true := by
-      rw [Nat.testBit_and, Nat.testBit_two_pow, h]
-      simp
-    have hpos : 0 < M &&& 2 ^ k := by
-      rcases Nat.eq_zero_or_pos (M &&& 2 ^ k) with h0 | h0
-      · rw [h0, Nat.zero_testBit] at e
-        exact absurd e (by decide)
-      · exact h0
-    exact Eq.mpr Nat.blt_eq hpos
-
-theorem enc_cnt {cnt M : Nat} (h : cnt < 2 ^ 20) : Nat.land (cnt + 2 ^ 20 * M) 1048575 = cnt := by
-  change (cnt + 2 ^ 20 * M) &&& (2 ^ 20 - 1) = _
-  rw [Nat.and_two_pow_sub_one_eq_mod, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt h]
-
-theorem enc_msk {cnt M : Nat} (h : cnt < 2 ^ 20) : Nat.shiftRight (cnt + 2 ^ 20 * M) 20 = M := by
-  change (cnt + 2 ^ 20 * M) >>> 20 = _
-  rw [Nat.shiftRight_eq_div_pow, Nat.add_mul_div_left _ _ (by norm_num), Nat.div_eq_of_lt h,
-    Nat.zero_add]
-
 theorem vStep_enc (GP E PL : Nat → Nat) (c h j cnt M : Nat) (hcnt : cnt < 2 ^ 20) :
     vStep GP E PL c h j (cnt + 2 ^ 20 * M) =
       if h < cnt then
@@ -220,7 +152,7 @@ theorem vStep_enc (GP E PL : Nat → Nat) (c h j cnt M : Nat) (hcnt : cnt < 2 ^ 
          else vFail)
       else cnt + 2 ^ 20 * M := by
   unfold vStep
-  simp only [strictN_eqP, nIf_eqP, bAnd_eqP, enc_cnt hcnt, enc_msk hcnt, hasBit_iff,
+  simp only [strictN_eqP, nIf_eq, KC.C690.gcBA, enc_cnt hcnt, shr_enc hcnt, PK.hasBit_eq,
     Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq]
   have e1 : Nat.shiftLeft j 20 = 2 ^ 20 * j := by
     change j <<< 20 = _
@@ -248,7 +180,7 @@ theorem vStep_fail (GP E PL : Nat → Nat) {c : Nat} (hc : c ≤ 78125) (h j : N
 theorem vStep_skip (GP E PL : Nat → Nat) (c h j st : Nat) (hh : Nat.land st 1048575 ≤ h) :
     vStep GP E PL c h j st = st := by
   unfold vStep
-  rw [strictN_eqP, strictN_eqP, nIf_eqP, ite_eq_right (by rw [Nat.blt_eq]; exact Nat.not_lt.2 hh)]
+  rw [strictN_eqP, strictN_eqP, nIf_eq, ite_eq_right (by rw [Nat.blt_eq]; exact Nat.not_lt.2 hh)]
 
 theorem fold_fix {α σ : Type} (f : α → σ → σ) (F : σ) (hB : ∀ x, f x F = F) :
     ∀ l : List α, l.foldl (fun s x => f x s) F = F
@@ -297,14 +229,6 @@ theorem land_cO (st : Nat) : Nat.land st 1048575 = cO st := by
   s.2.1 = (Array.ofFn (n := cO st) fun i => dec7B (E i.val)) ∧
   s.2.2.1 = (Array.ofFn (n := cO st) fun i => Nat.land (PL i.val) 1048575) ∧
   s.2.2.2 = (Array.ofFn (n := cO st) fun i => Nat.shiftRight (PL i.val) 20)
-
-theorem land_enc {h j : Nat} (hh : h < 2 ^ 20) : Nat.land (h + 2 ^ 20 * j) 1048575 = h := by
-  rw [land_cO, cO_enc hh]
-
-theorem shr_enc {h j : Nat} (hh : h < 2 ^ 20) : Nat.shiftRight (h + 2 ^ 20 * j) 20 = j := by
-  change (h + 2 ^ 20 * j) >>> 20 = _
-  rw [Nat.shiftRight_eq_div_pow]
-  exact mO_enc hh
 
 theorem set_get {k k' : Nat} {a : Array Bool} (_hk : k < a.size) (hk' : k' < a.size) :
     (a.set! k true)[k']! = if k = k' then true else a[k']! := by
@@ -377,7 +301,7 @@ theorem vstep_sim {kg c : Nat} {GP E PL : Nat → Nat} {gens : Array (Array Nat)
         · exact a5 i h' hi0
         · have : i = cnt := by omega
           subst this
-          rw [hn3, land_enc hh20, shr_enc hh20, hn2]
+          rw [hn3, enc_cnt hh20, shr_enc hh20, hn2]
           exact ⟨hh, hj, rfl⟩
       · have hnew : ∀ i < cnt, code7K (E i) ≠ code7K Y := fun i hi e =>
           hb ((a3 _).2 ⟨i, hi, e⟩)
@@ -408,7 +332,7 @@ theorem vstep_sim {kg c : Nat} {GP E PL : Nat → Nat} {gens : Array (Array Nat)
         rw [n3, ← hn2]
         exact ofFn_push (fun i => dec7B (E i)) cnt
       · change s.2.2.1.push h = _
-        have : h = Nat.land (PL cnt) 1048575 := by rw [hn3, land_enc hh20]
+        have : h = Nat.land (PL cnt) 1048575 := by rw [hn3, enc_cnt hh20]
         rw [n4, this]
         exact ofFn_push (fun i => Nat.land (PL i) 1048575) cnt
       · change s.2.2.2.push j = _
@@ -655,7 +579,7 @@ theorem vbfs_soundL {kg c nS Hh : Nat} {GP E PL C : Nat → Nat} {root : Array N
     have hr' : r < 7 := by simpa [dec7B] using hr
     rw [← getElem!_pos _ r hr, getD7 hr']
     exact decide_eq_true (a4 i hi r hr')
-  · rw [allIn_iff']
+  · rw [PK.mth_allIn_iff]
     intro k hk1 hk2
     rw [Array.size_ofFn] at hk2
     have hpar := ofFn_getP (fun i => Nat.land (PL i) 1048575) hk2
@@ -665,7 +589,7 @@ theorem vbfs_soundL {kg c nS Hh : Nat} {GP E PL C : Nat → Nat} {root : Array N
     rw [hpar, hlab, hg.1]
     refine ⟨⟨t1, t2⟩, ?_⟩
     rw [hg.2 _ t2, hpts _ (by omega), mv7_dec, hpts k hk2, ← t3]
-  · rw [allIn_iff']
+  · rw [PK.mth_allIn_iff]
     intro k _ hk2
     rw [beq_iff_eq]
     rw [Array.size_ofFn] at hk2 ⊢

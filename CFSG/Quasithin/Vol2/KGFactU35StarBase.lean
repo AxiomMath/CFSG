@@ -44,8 +44,6 @@ theorem dec_cConj (x : ℕ) : dec (cConj x) = dec x ^ 5 := by
 
 theorem dec_finv : ∀ c < 25, dec (finv c) = (dec c)⁻¹ := by decide +kernel
 
-theorem exists_code : ∀ x : F25, ∃ n < 25, dec n = x := by decide +kernel
-
 def Good (A : Array ℕ) : Prop := A.size = 9 ∧ ∀ k < 9, ent A k < 25
 
 theorem decMat_eq_of_eq {f g : ℕ → ℕ} (h : ∀ k < 9, f k = g k) : decMat f = decMat g := by

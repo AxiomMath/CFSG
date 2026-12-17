@@ -129,10 +129,10 @@ theorem sec_card_le_of_natural (hV : ∀ v : V, v ^ 2 = 1) {X A L : Subgroup (Mu
   have hAn : ∀ a ∈ A, ∀ l ∈ L, a * l * a⁻¹ ∈ L := fun a ha l hl =>
     B19Aux.conj_mem_of_le_normalizer hAnL ha hl
   have hAW := a_stab_irr hV hA hL hLA hW
-  have hAst : A ≤ stabSub W := B1.le_stabSub_of_invariant hAW
+  have hAst : A ≤ stabSub W := le_stabSub_of_forall hAW
   have hnt : commSub W A ≠ ⊥ := commSub_ne_bot_of_irr hLA hW
   have hAU : A ≤ stabSub (W ⊓ fixV L) :=
-    B1.le_stabSub_of_invariant (isInv_inf hAW (B1Red.fixV_inv_of_normalizes hAn))
+    le_stabSub_of_forall (isInv_inf hAW (B1Red.fixV_inv_of_normalizes hAn))
   have hAL : A ≤ L := hsyl.1
   have hAq : Nat.card A ≤ Nat.card K := card_le_of_sylow_natural he hK hsyl π hπs
   have hS2 : Nat.card (Sec W (W ⊓ fixV L)) = Nat.card K ^ 2 := by

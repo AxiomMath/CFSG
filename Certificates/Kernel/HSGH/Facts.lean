@@ -13,15 +13,12 @@ open CFSG.KC.TabMatGrp CFSG.ComponentClassification.HSFLit.GHCert CFSG.Sporadic.
   CFSG.Sporadic.Th CFSG.Certificates CFSG.KC.VecK CFSG.Sporadic.SmallF2.Native
 open CFSG.Sporadic.HS.Native (hsData)
 
-private theorem andB_eq' (a b : Bool) : CFSG.KLie.CT.andB a b = (a && b) := by
-  cases a <;> rfl
-
 private theorem seeds_bind :
     CFSG.KC.M1F2.m1Bind KernelVec.HS.csA 20 KernelVec.HS.MA = true ∧
       CFSG.KC.M1F2.m1Bind KernelVec.HS.csB 20 KernelVec.HS.MB = true := by
   have h := CertificateChecks.KernelHSMult.hseed
   unfold seedK at h
-  simp only [andB_eq', Bool.and_eq_true] at h
+  simp only [KernelCo1B.andB_eq_and, Bool.and_eq_true] at h
   exact ⟨h.2.2.2.2.1, h.2.2.2.2.2.1⟩
 
 private theorem MatP_MA : MatP 20 KernelVec.HS.MA = mA hsData := by
@@ -69,7 +66,7 @@ theorem rels : ∀ r ∈ ghWordsD, FreeGroup.lift (fun i : Fin 9 => ghG i.val) (
   rw [lift_mk_eq_signedProd]
   simpa only [ghG_eq] using h
 
-private theorem mem_nfCodes' {k : ℕ} {c : ℤ} (hc : c ∈ nfCodes k) :
+public theorem mem_nfCodes' {k : ℕ} {c : ℤ} (hc : c ∈ nfCodes k) :
     ∃ i : ℕ, i < 9 ∧ c = (i : ℤ) + 1 := by
   simp only [nfCodes, List.mem_filterMap, List.mem_range] at hc
   obtain ⟨i, hi, h⟩ := hc

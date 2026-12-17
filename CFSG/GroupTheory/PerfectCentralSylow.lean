@@ -2,6 +2,9 @@ module
 
 public import CFSG.Open.LocalVocabulary
 public import CFSG.Quasithin.Background.A1cTransfer
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -21,27 +24,6 @@ theorem card_sup_eq_mul_of_inf_eq_bot {Y A : Subgroup E} [Y.Normal] (h : A ⊓ Y
     ← Subgroup.inf_relIndex_right, inf_comm, h, Subgroup.relIndex_bot_left] at h1
   exact h1.symm
 
-theorem commutatorElement_central_mul_left {y a b : E} (hy : y ∈ Subgroup.center E) :
-    ⁅y * a, b⁆ = ⁅a, b⁆ := by
-  have hc : ∀ g : E, g * y⁻¹ = y⁻¹ * g :=
-    fun g => (Subgroup.mem_center_iff.mp (Subgroup.inv_mem _ hy)) g
-  simp only [commutatorElement_def, mul_inv_rev]
-  calc y * a * b * (a⁻¹ * y⁻¹) * b⁻¹ = y * (a * b * a⁻¹ * y⁻¹) * b⁻¹ := by group
-    _ = y * (y⁻¹ * (a * b * a⁻¹)) * b⁻¹ := by rw [hc]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
-
-theorem commutatorElement_central_mul_right {y a b : E} (hy : y ∈ Subgroup.center E) :
-    ⁅a, y * b⁆ = ⁅a, b⁆ := by
-  have hc : ∀ g : E, g * y⁻¹ = y⁻¹ * g :=
-    fun g => (Subgroup.mem_center_iff.mp (Subgroup.inv_mem _ hy)) g
-  have hc' : ∀ g : E, g * y = y * g := fun g => (Subgroup.mem_center_iff.mp hy) g
-  simp only [commutatorElement_def, mul_inv_rev]
-  calc a * (y * b) * a⁻¹ * (b⁻¹ * y⁻¹) = a * y * (b * a⁻¹ * b⁻¹) * y⁻¹ := by group
-    _ = y * a * (b * a⁻¹ * b⁻¹) * y⁻¹ := by rw [hc']
-    _ = y * (a * (b * a⁻¹ * b⁻¹) * y⁻¹) := by group
-    _ = y * (y⁻¹ * (a * (b * a⁻¹ * b⁻¹))) := by rw [hc]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
-
 theorem eq_bot_of_sylow_complement [Finite E] (hE : Group.IsPerfect E) {Y A : Subgroup E}
     (hY : Y ≤ Subgroup.center E) (hY2 : IsPGroup 2 Y) (hAY : A ⊓ Y = ⊥)
     (hsyl : IsPGroup 2 ↥(A ⊔ Y)) (hidx : ¬ 2 ∣ (A ⊔ Y).index) : Y = ⊥ := by
@@ -60,15 +42,11 @@ theorem eq_bot_of_sylow_complement [Finite E] (hE : Group.IsPerfect E) {Y A : Su
     have hh : h ∈ Y ⊔ K := hsup ▸ Subgroup.mem_top h
     obtain ⟨y₁, hy₁, k₁, hk₁, rfl⟩ := Subgroup.mem_sup_of_normal_left.mp hg
     obtain ⟨y₂, hy₂, k₂, hk₂, rfl⟩ := Subgroup.mem_sup_of_normal_left.mp hh
-    rw [commutatorElement_central_mul_left (hY hy₁), commutatorElement_central_mul_right (hY hy₂),
+    rw [commutatorElement_central_left (hY hy₁), commutatorElement_central_right (hY hy₂),
       commutatorElement_def]
     exact K.mul_mem (K.mul_mem (K.mul_mem hk₁ hk₂) (K.inv_mem hk₁)) (K.inv_mem hk₂)
   rw [hK, inf_top_eq] at hYK
   exact hYK
-
-theorem isPGroup_two_of_sq_eq_one {G : Type*} [Group G] {H : Subgroup G}
-    (h : ∀ y ∈ H, y ^ 2 = 1) : IsPGroup 2 H := fun y =>
-  ⟨1, Subtype.ext (by simpa using h y y.2)⟩
 
 theorem eq_bot_or_lt_of_exponent_two [Finite E] (hE : Group.IsPerfect E) {Y : Subgroup E}
     (hY : Y ≤ Subgroup.center E) (hY2 : ∀ y ∈ Y, y ^ 2 = 1) {a r : ℕ}
@@ -82,9 +60,9 @@ theorem eq_bot_or_lt_of_exponent_two [Finite E] (hE : Group.IsPerfect E) {Y : Su
   by_contra hge
   push Not at hge
   have : Y.Normal := Subgroup.normal_of_le_center hY
-  have hA2 : IsPGroup 2 A := isPGroup_two_of_sq_eq_one fun x hx => by
+  have hA2 : IsPGroup 2 A := AGLEmbeddingD2.Tits.GN516.isPGroup_two_of_sq fun x hx => by
     simpa using hAel.2 x hx
-  have hY2' : IsPGroup 2 Y := isPGroup_two_of_sq_eq_one hY2
+  have hY2' : IsPGroup 2 Y := AGLEmbeddingD2.Tits.GN516.isPGroup_two_of_sq hY2
   obtain ⟨b, hb⟩ := (IsPGroup.iff_card).mp hA2
   have hcard := card_sup_eq_mul_of_inf_eq_bot (Y := Y) hAY
   have hdvd : Nat.card ↥(Y ⊔ A) ∣ Nat.card E := Subgroup.card_subgroup_dvd_card _

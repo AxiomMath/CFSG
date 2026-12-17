@@ -15,24 +15,6 @@ open CFSG.Blueprint.Chevalley
 open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup)
 open CFSG.ComponentClassification.OuterAutomorphisms (inner)
 
-theorem t1428NonInn_exists_D4 {i : TauCeti.CFSGIndex} (hi : isD4any i) :
-    ∃ (q : TauCeti.PrimePower) (hv : (TauCeti.LieTypeIndex.D 4 q).Valid), q.p = 2 ∧
-      i = TauCeti.CFSGIndex.lie ⟨.D 4 q, hv⟩ := by
-  cases i with
-  | lie idx =>
-    obtain ⟨d, hv⟩ := idx
-    cases d with
-    | D m q =>
-      rcases m with _ | _ | _ | _ | _ | m
-      · exact hi.elim
-      · exact hi.elim
-      · exact hi.elim
-      · exact hi.elim
-      · exact ⟨q, hv, hi, rfl⟩
-      · exact hi.elim
-    | _ => exact hi.elim
-  | _ => exact hi.elim
-
 set_option linter.unusedSectionVars false
 
 
@@ -59,12 +41,12 @@ theorem t1428NonInn_of_d4 {K : Subgroup Ω} {y : Ω} (hK : GLAPComponent 3 ⊤ K
     (h₂ : GLAPComponent 3 (K ⊓ Subgroup.centralizer ({y} : Set Ω)) J₂) : J₁ = J₂ := by
   have hp3 : Nat.Prime 3 := Nat.prime_three
   have hyN : y ∈ Subgroup.normalizer (K : Set Ω) := hnon.1
-  have hap : IsPGroup 3 (Subgroup.zpowers y) := isPGroup_zpowers_of_pow_eq_one hy3
+  have hap : IsPGroup 3 (Subgroup.zpowers y) := ggIsPGroup_zpowers hy3
   have hβ3 : chevAut 3 K ⟨y, hyN⟩ ^ 3 = 1 := chevAut_pow_eq_one 3 K hyN hy3
   have hβout : chevAut 3 K ⟨y, hyN⟩ ∉ inner (PSimple 3 K) := fun hin =>
     hnon.2 (MI.inner_innDiag_holds hp3 hK hchev hyN ((chevAut_mem_inner_iff hp3 hK hyN).1 hin))
   obtain ⟨i, hi, ⟨e⟩⟩ := hD4
-  obtain ⟨q, hv, hq2, rfl⟩ := t1428NonInn_exists_D4 hi
+  obtain ⟨q, hv, hq2, rfl⟩ := T263.t263_exists_D4 hi
   have hm := CFSG.Models.lieModel_D 4 q hv e
   obtain ⟨⟨-, hf, -⟩, F, _, _, hF, ⟨eG⟩⟩ := hm.statedClassicalModel (by decide)
   rw [hq2] at hF

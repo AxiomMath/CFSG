@@ -5,6 +5,10 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtFamJ4M3
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsSporJ4Cz
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246C127EvenMain
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2pFactsTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Sporadic.J4_2
 
 public section
 
@@ -50,7 +54,7 @@ theorem charTwo_M3 :
   have hVK : V ≤ K := by
     rintro _ ⟨e, he, rfl⟩
     refine Subgroup.mem_map.mpr ⟨Subgroup.inclusion hEM e, Subgroup.mem_inf.mpr ⟨he, ?_⟩, rfl⟩
-    rw [MonoidHom.mem_ker, CFSG.Quasithin.J4Rad.normalizerMonoidHom_eq_one_iff']
+    rw [MonoidHom.mem_ker, normalizerMonoidHom_eq_one_iff_mem_centralizer]
     exact Eg_le_D hM e.2
   have hVcard : 8 < Nat.card V := by
     have h1 := Subgroup.card_ker_mul_card_range ρE
@@ -110,7 +114,7 @@ theorem charTwo_M3 :
     rw [CFSG.Quasithin.J4Fam.rho3_apply, hfix x]
     rfl
   have hα : V0.normalizerMonoidHom ⟨c, hcM⟩ = 1 := by
-    rw [CFSG.Quasithin.J4Rad.normalizerMonoidHom_eq_one_iff']
+    rw [normalizerMonoidHom_eq_one_iff_mem_centralizer]
     intro v hv
     exact Subgroup.mem_centralizer_iff.mp hcQ v (hVQ hv)
   exact hKQ (Subgroup.mem_map.mpr ⟨⟨c, hcM⟩,
@@ -118,49 +122,20 @@ theorem charTwo_M3 :
 
 end M3
 
-theorem isSylowTwoOf_of_top {G : Type*} [Group G] {P M : Subgroup G} (hP : IsSylowTwoOf P ⊤)
-    (hPM : P ≤ M) : IsSylowTwoOf P M := by
-  refine ⟨hPM, hP.2.1, fun h => hP.2.2 ?_⟩
-  change 2 ∣ P.relIndex ⊤
-  change 2 ∣ P.relIndex M at h
-  exact h.trans ⟨_, (Subgroup.relIndex_mul_relIndex P M ⊤ hPM le_top).symm⟩
-
-theorem eq_bot_or_top_of_isSubnormal {S : Type*} [Group S] [IsSimpleGroup S] {H K : Subgroup S}
-    (h : IsSubnormal H K) (hK : K = ⊥ ∨ K = ⊤) : H = ⊥ ∨ H = ⊤ :=
-  by
-    rcases hK with rfl | rfl
-    · exact Or.inl (le_bot_iff.1 h.le)
-    · exact h.eq_bot_or_top
-
-theorem isSylowTwoOf_subgroupOf_top {G : Type*} [Group G] {T L : Subgroup G}
-    (hT : IsSylowTwoOf T L) : IsSylowTwoOf (T.subgroupOf L) ⊤ := by
-  refine ⟨le_top, hT.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hT.1).symm, ?_⟩
-  change ¬ 2 ∣ (T.subgroupOf L).relIndex ⊤
-  rw [Subgroup.relIndex_top_right]
-  exact hT.2.2
-
-theorem map_map_symm' {G G' : Type*} [Group G] [Group G'] (φ : G ≃* G') (H : Subgroup G) :
-    (H.map φ.toMonoidHom).map φ.symm.toMonoidHom = H := by
-  rw [Subgroup.map_map]
-  have : φ.symm.toMonoidHom.comp φ.toMonoidHom = MonoidHom.id G := by
-    ext x
-    simp
-  rw [this, Subgroup.map_id]
-
 theorem charTwo_transport {Γ : Type} [Group Γ] [Finite Γ] {P : Subgroup Γ}
     (hP : IsSylowTwoOf P ⊤)
     (hΓ : ∀ Y : Subgroup Γ, P ≤ Y → Y ≠ ⊤ → ¬ Group.IsSolvable ↥Y → CharTwo Y)
     {X : Type} [Group X] [Finite X] (e : X ≃* Γ) {T Y : Subgroup X} (hT : IsSylowTwoOf T ⊤)
     (hTY : T ≤ Y) (hY : Y ≠ ⊤) (hns : ¬ Group.IsSolvable ↥Y) : CharTwo Y := by
-  have hT₁ := CFSG.QuasithinUnique.Unc25K1.isSylowTwoOf_top_map e hT
-  obtain ⟨g, hg⟩ := CFSG.QuasithinUnique.L246C127.exists_conj_of_isSylowTwoOf' hT₁ hP
+  have hT₁ := GoldS146R.isSylowTwoOf_map_equiv' e hT
+  obtain ⟨g, hg⟩ := L32A.C.SkPf.exists_map_conj_eq hT₁ hP
   set c : Γ ≃* Γ := MulAut.conj g
   set Y₂ : Subgroup Γ := (Y.map e.toMonoidHom).map c.toMonoidHom with hY₂
   have hPY : P ≤ Y₂ := by
     rw [← hg]
     exact Subgroup.map_mono (Subgroup.map_mono hTY)
   have hback : (Y₂.map c.symm.toMonoidHom).map e.symm.toMonoidHom = Y := by
-    rw [hY₂, map_map_symm', map_map_symm']
+    rw [hY₂, map_symm_map_mulEquiv, map_symm_map_mulEquiv]
   have hY₂ne : Y₂ ≠ ⊤ := by
     intro htop
     apply hY
@@ -183,7 +158,7 @@ theorem charTwo_of_overgroup (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24
   have key : ∀ M : Subgroup J, CharTwo M → Y ≤ M → CharTwo Y := fun M hM hYM =>
     charTwo_of_pCore_centralizer_le hM hYM (inf_le_left.trans
       ((CFSG.QuasithinUnique.EscapingLocal.pCoreOf_le_of_isSylowTwoOf
-        (isSylowTwoOf_of_top hS (hP.trans hYM))).trans hP))
+        (QuasithinUnique.isSylowTwoOf_of_le hS (hP.trans hYM))).trans hP))
   rcases CFSG.Quasithin.J4Ov.j4OvergroupLocal_holds hM24Lat Y hP hY hns with h | h | h
   · exact key _ (charTwo_of_goodLocal
       CFSG.QuasithinUnique.Vol2Native.L239.J4Pairs.goodLocal_Hj) h
@@ -207,16 +182,16 @@ theorem a314j4_holds (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat) :
     have hsub : IsSubnormal (B.subgroupOf L) ⊤ := by
       have := CFSG.Quasithin.A4.subnormal_subgroupOf L hBsub
       rwa [hXL', Subgroup.subgroupOf_self] at this
-    have hJs : IsSimpleGroup J := CFSG.Sporadic.J4.isSimpleGroup_J hF
+    have hJs : IsSimpleGroup J := J4Facts.simple hF
     have : IsSimpleGroup ↥L := @MulEquiv.isSimpleGroup _ _ _ _ hJs ψ
-    rcases eq_bot_or_top_of_isSubnormal hsub (Or.inr rfl) with h | h
+    rcases Vol2Native.L239.isSubnormal_of_simple hsub (Or.inr rfl) with h | h
     · apply hB1
       rw [← Subgroup.map_subgroupOf_eq_of_le hBL, h, Subgroup.map_bot]
     · apply hBne
       refine le_antisymm hBL fun l hl => ?_
       have : (⟨l, hl⟩ : ↥L) ∈ B.subgroupOf L := by rw [h]; trivial
       exact this
-  have hns : ¬ Group.IsSolvable ↥(B ⊔ T) := CFSG.Quasithin.A312S.not_isSolvable_sup hB
+  have hns : ¬ Group.IsSolvable ↥(B ⊔ T) := A312Ru.not_isSolvable_join hB
   set Y : Subgroup ↥L := (B ⊔ T).subgroupOf L with hYdef
   let eY : ↥Y ≃* ↥(B ⊔ T) := Subgroup.subgroupOfEquivOfLe hXL
   have hTY : T.subgroupOf L ≤ Y := fun x hx => (le_sup_right : T ≤ B ⊔ T) hx
@@ -231,14 +206,14 @@ theorem a314j4_holds (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat) :
   have hYc : CharTwo Y := charTwo_transport (Γ := J) (P := P0)
     (CFSG.Quasithin.J4Loc.isSylowTwoOf_P0 : IsSylowTwoOf P0 ⊤)
     (fun Y' hP hY' hns' => charTwo_of_overgroup hM24Lat hP hY' hns') ψ
-    (isSylowTwoOf_subgroupOf_top hT) hTY hYne hYns
-  have hXc : CharTwo (B ⊔ T) := charTwo_iff_internal.mpr
+    (isSylowTwoOf_subgroupOf_top'' hT) hTY hYne hYns
+  have hXc : CharTwo (B ⊔ T) := F6.charTwo_iff_centralizer_le.mpr
     (CFSG.RankThreeCoreUniqueness.Helpers.self_centralizing_pCore_of_mulEquiv 2 eY
-      (charTwo_iff_internal.mp hYc))
+      (F6.charTwo_iff_centralizer_le.mp hYc))
   have hBc2 : CharTwo B := CFSG.Quasithin.A4.charTwo_of_subnormal hBsub hXc
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   rw [← CFSG.isCharacteristicP_iff_generalizedFitting_eq_pCore]
-  have h := charTwo_iff_internal.mp hBc2
+  have h := F6.charTwo_iff_centralizer_le.mp hBc2
   exact h
 
 end Main

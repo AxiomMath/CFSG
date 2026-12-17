@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.Chevalley.C2E6FourthResidueRestriction
 public import CFSG.LieType.Chevalley.C2E6FirstResidueGeometry
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalTailSylow
+import CFSG.Mathlib.GroupTheory.Index
 
 public noncomputable section
 
@@ -91,7 +92,7 @@ theorem posRootSetD_perm
   intro α hα
   obtain ⟨hr, hpos, h0, h5⟩ := mem_posRootSetD.mp hα
   refine mem_posRootSetD.mpr ⟨hr.permLattice TwistTag.E6.cartan_perm, ?_, ?_, ?_⟩
-  · rw [height_permLattice]
+  · rw [ToralSign.height_permLattice]
     exact hpos
   · change α (TwistTag.E6.perm.symm (⟨0, by decide⟩ : Fin TwistTag.E6.tag.rank)) = 0
     rw [perm_symm_i6_zero]
@@ -228,13 +229,6 @@ theorem card_stdLevi_fourthJ
     card_parabolicCosets_fourthJ]
   norm_num
 
-theorem commutatorElement_mem_of_index_two {G : Type*} [Group G] {H : Subgroup G}
-    (h : H.index = 2) (a b : G) : ⁅a, b⁆ ∈ H := by
-  rw [commutatorElement_def, Subgroup.mul_mem_iff_of_index_two h,
-    Subgroup.mul_mem_iff_of_index_two h, Subgroup.mul_mem_iff_of_index_two h, inv_mem_iff,
-    inv_mem_iff]
-  tauto
-
 theorem card_range_rhoMinus
     : Nat.card rhoMinus.range = 197406720 := by
   rw [← Nat.card_congr (MonoidHom.ofInjective rhoMinus_injective).toEquiv, card_stdLevi_fourthJ]
@@ -254,7 +248,7 @@ theorem range_rhoMinus
   have hle : orthElementaryGroup Qminus ≤ rhoMinus.range := by
     rw [← commutator_orthogonalGroup_Qminus, Subgroup.commutator_le]
     intro g hg g' hg'
-    exact commutatorElement_mem_of_index_two hindex ⟨g, hg⟩ ⟨g', hg'⟩
+    exact RankThree.GF2n.Parrott.commutator_mem_of_index_two hindex ⟨g, hg⟩ ⟨g', hg'⟩
   have : Finite rhoMinus.range :=
     Nat.finite_of_card_ne_zero (by rw [card_range_rhoMinus]; norm_num)
   exact (Subgroup.eq_of_le_of_card_ge hle

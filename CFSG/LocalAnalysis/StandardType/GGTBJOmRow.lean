@@ -80,7 +80,7 @@ theorem ggTBJTorusNoncomm_rowR5O1 :
   have hSC : ∀ g ∈ Subgroup.centralizer (Bs : Set G), g ^ p = 1 → g ∈ Bs := hcfg.2.1.2.2.2
   obtain ⟨hXc, lab, hlab, hraw⟩ := largeEvenMarking_and_labelAll_simple
     (S := fun lab => GGLabQFour p lab ∧ GGTBRowR5O1 p lab)
-    (fun lab hlab hs => nbrC_labelAll_guard (ggO1Row_labelAll_adjoint hp hlab hlab.1 hs.2))
+    (fun lab hlab hs => tm_labelAll_guard (ggO1Row_labelAll_adjoint hp hlab hlab.1 hs.2))
     (fun _ _ _ _ _ _ hP => hP.1) hL
   obtain ⟨R, _, I, F, -, -, θ, ⟨-, hBsN, h3I⟩, r, m, n, K, _, _, _, b, c, e, hlift, hm, hn, hK,
     hbc, hpq, hIc⟩ := largeEvenRawDatum_exists hraw

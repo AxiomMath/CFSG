@@ -5,6 +5,7 @@ import CFSG.RankThree.PartTwo.Sec14.Ronan148WSection
 import CFSG.RankThree.PartTwo.Sec14.Ronan148WOrder
 import CFSG.RankThree.PartTwo.Sec14.Item148MainProofHyp
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148ANormalLeaves
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -244,7 +245,7 @@ theorem false_of_m24_outer148
     intro h
     simp only [hCja, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
     exact and_congr (Subgroup.mem_normalizer_iff.mp (hAJ hx) h)
-      (Iff.symm (CFSG.AGLEmbeddingD2.Wilson.MaximalityAmbient.Step148M24.conj_mul_comm_iff
+      (Iff.symm (conj_mul_comm_iff
         (hcomm x hx a haA)))
   have hAP : A ≤ Subgroup.normalizer (P : Set G) :=
     CFSG.AGLEmbeddingD2.Wilson.MaximalityAmbient.Step148M24.le_normalizer_inSubgroup_perfectResidual

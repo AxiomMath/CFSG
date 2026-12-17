@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.YS08.LieQ.Skeleton
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerCP1
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
 
 public section
 
@@ -43,7 +45,7 @@ theorem exists_faithful_pSubgroup {G : Type} [Group G] [Finite G] {L A X : Subgr
   have hSnormalI : S.Normal := hSnormal
   have hker : c.ker = Subgroup.center ↥L := by
     ext x
-    rw [MonoidHom.mem_ker, CFSG.QuasithinUnique.Setup.Layer.conj_eq_one_iff]
+    rw [MonoidHom.mem_ker, HardMathSupport.Dickson.ElementCaseBp.conj_eq_one_iff_mem_center]
   have he : (↥L ⧸ Subgroup.center ↥L) ≃* ↥S :=
     (QuotientGroup.quotientMulEquivOfEq hker).symm.trans (QuotientGroup.quotientKerEquivRange c)
   have hBT' : HoldsTits ↥S p := HoldsTits.of_mulEquiv he hBT
@@ -242,7 +244,7 @@ theorem exists_faithful_pSubgroup {G : Type} [Group G] [Finite G] {L A X : Subgr
     apply Subtype.ext
     have hx1 : c (x : ↥L) = 1 := congrArg Subtype.val hx
     have hxc : (x : ↥L) ∈ Subgroup.center ↥L :=
-      (CFSG.QuasithinUnique.Setup.Layer.conj_eq_one_iff (x : ↥L)).mp hx1
+      (HardMathSupport.Dickson.ElementCaseBp.conj_eq_one_iff_mem_center (x : ↥L)).mp hx1
     exact Subgroup.mem_center_iff.mp hxc (y : ↥L)
   have hP₁nil : Group.IsNilpotent ↥P₁ := hP₁p.isNilpotent
   have hRhatnil : Group.IsNilpotent ↥Rhat :=

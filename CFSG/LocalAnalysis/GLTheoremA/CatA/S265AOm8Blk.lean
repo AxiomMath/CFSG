@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.S265AOm8Comp
 import CFSG.LocalAnalysis.GLTheoremA.CatA.S265ABlk
 import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R165Om7
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.Basic
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -19,9 +21,9 @@ theorem exists_glaPLayer_ne_bot_om8 (hF : Nat.card F = 2) (hQ : (polarBilin Q).N
     (hdim : finrank F V = 8) {A : Subgroup ↥(orthDerived Q)} (hA : IsElemAbelian 3 A)
     (h27 : 27 ≤ Nat.card A) :
     ∃ a ∈ A, a ≠ 1 ∧ GLAPLayer 3 (Subgroup.centralizer ({a} : Set ↥(orthDerived Q))) ≠ ⊥ := by
-  have := CFSG.HardMathSupport.Dickson.Bal207.OrthRow.Two.charP_two hF
+  have := charP_two_of_card_two' hF
   have h2 : (2 : F) = 0 := CharP.cast_eq_zero F 2
-  have hpF : ((3 : ℕ) : F) ≠ 0 := cast_prime_ne_zero Nat.prime_three (by decide)
+  have hpF : ((3 : ℕ) : F) ≠ 0 := natCast_ne_zero_of_odd Nat.prime_three (by decide)
   by_contra hcon'
   have hcon : ∀ a ∈ A, a ≠ 1 →
       GLAPLayer 3 (Subgroup.centralizer ({a} : Set ↥(orthDerived Q))) = ⊥ :=

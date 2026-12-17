@@ -6,6 +6,12 @@ public import CFSG.ClassicalGroups.Orthogonal.CharTwoTransvection
 public import CFSG.LargeExtraspecial.OrthoF2Radical
 public import CFSG.LargeExtraspecial.S4Lin
 public import CFSG.RankThree.OrthogonalInvolutions.Dickson
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.PrimeField
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.ClassicalGroups.Orthogonal.Derived
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_7
 
 public section
 
@@ -74,12 +80,12 @@ theorem le_commutator_pointRadical_of_minus_four {K : Type*} [Group K]
     (ha0 : a ≠ 0) (hQa : Q a = 0) (h : CEHyp π E a (omegaGroup Q hQ) (pointRadical Q a)) :
     pointRadical Q a ≤ ⁅pointRadical Q a, stabIn (omegaGroup Q hQ) a⁆ := by
   have : Finite V := Module.finite_of_finite (ZMod 2)
-  have : Finite (V ≃ₗ[ZMod 2] V) := finite_linearEquiv_of_finite
+  have : Finite (V ≃ₗ[ZMod 2] V) := finite_linEquiv
   have halt : Q.polarBilin.IsAlt := fun x => by
     rw [polarBilin_apply_apply]
     exact polar_self_eq_zero Q x
   obtain ⟨b, hb⟩ := CFSG.ClassicalGroups.Orthogonal.exists_polar_ne_zero hQ ha0
-  have hab : polar Q a b = 1 := zmod2_eq_one_of_ne_zero hb
+  have hab : polar Q a b = 1 := zmod_two_eq_one hb
   obtain ⟨m, e, hm, h11, h22, h12, he0, hf0⟩ :=
     exists_symplectic_basis_prescribed_pair
       Q.polarBilin halt hQ a b hab
@@ -112,8 +118,8 @@ theorem le_commutator_pointRadical_of_minus_four {K : Type*} [Group K]
   have hli : ∀ x : V, x ∉ (ZMod 2) ∙ a → LinearIndependent (ZMod 2) ![a, x] := fun x hx =>
     linearIndependent_pair_iff.mpr ⟨ha0, fun h0 => hx (h0 ▸ Submodule.zero_mem _),
       fun hax => hx (hax ▸ Submodule.mem_span_singleton_self a)⟩
-  have hQc : Q c = 1 := zmod2_eq_one_of_ne_zero (map_ne_zero_of_minus hmin hQa hac (hli c hc))
-  have hQd : Q d = 1 := zmod2_eq_one_of_ne_zero (map_ne_zero_of_minus hmin hQa had (hli d hd))
+  have hQc : Q c = 1 := zmod_two_eq_one (map_ne_zero_of_minus hmin hQa hac (hli c hc))
+  have hQd : Q d = 1 := zmod_two_eq_one (map_ne_zero_of_minus hmin hQa had (hli d hd))
   set g := CFSG.ClassicalGroups.Orthogonal.reflect Q c *
     CFSG.ClassicalGroups.Orthogonal.reflect Q d with hg
   have hcO := CFSG.ClassicalGroups.Orthogonal.reflect_mem_orthogonalGroup Q c
@@ -131,14 +137,14 @@ theorem le_commutator_pointRadical_of_minus_four {K : Type*} [Group K]
       hdim c hQc, hdim d hQd]
     decide
   have hrc : ∀ x, CFSG.ClassicalGroups.Orthogonal.reflect Q c x = x + polar Q x c • c :=
-    CFSG.ClassicalGroups.Orthogonal.reflect_apply_of_map_eq_one hQc
+    LocalAnalysis.ComponentInitial.BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one hQc
   have hrd : ∀ x, CFSG.ClassicalGroups.Orthogonal.reflect Q d x = x + polar Q x d • d :=
-    CFSG.ClassicalGroups.Orthogonal.reflect_apply_of_map_eq_one hQd
+    LocalAnalysis.ComponentInitial.BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one hQd
   have hga : g a = a := by
     rw [hg, mul_apply_eq_comp, hrd, had, zero_smul, add_zero, hrc, hac, zero_smul, add_zero]
   have hgc : g c - c = d - c := by
     rw [hg, mul_apply_eq_comp, hrd, hcd, one_smul, hrc, polar_add_left, hcc, hdc, zero_add,
-      one_smul, add_comm c d, add_assoc, vec_add_self, add_zero]
+      one_smul, add_comm c d, add_assoc, f2_add_self, add_zero]
   have hgd : g d - d = c := by
     rw [hg, mul_apply_eq_comp, hrd, hdd, zero_smul, add_zero, hrc, hdc, one_smul,
       add_sub_cancel_left]
@@ -158,7 +164,7 @@ theorem le_commutator_pointRadical_of_minus_four {K : Type*} [Group K]
     (fun h0 => hc ((eichler_eq_one_iff hQ ha0 hQa hac).mp h0))
     (fun h0 => hdc' ((eichler_eq_one_iff hQ ha0 hQa hadc).mp h0)) fun heq => hd ?_
   have hmul := CFSG.ClassicalGroups.Orthogonal.eichler_mul (Q := Q) hadc hac
-  rw [← heq, eichler_mul_self hac, sub_add_cancel] at hmul
+  rw [← heq, AS35YR.siegel_mul_self hac, sub_add_cancel] at hmul
   exact (eichler_eq_one_iff hQ ha0 hQa had).mp hmul.symm
 
 theorem ker_eq_bot_of_omegaPair_minus_four {K : Type*} [Group K] [Finite K]

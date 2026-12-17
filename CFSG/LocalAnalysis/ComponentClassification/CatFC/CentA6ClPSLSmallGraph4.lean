@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentA6ClPSLSmallGraph4Basic
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentA6ClPSLGraphKill
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentA6ClPSLSmallClass
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -30,7 +31,7 @@ theorem a6_psl_pureGraph_small_four (hO : LieOrderFormulasInput) {f : ℕ} {K : 
   subst hf
   have hK3 : Nat.card K = 3 := by simpa using hK
   have hodd : Odd (Nat.card K) := by rw [hK3]; decide
-  have hodd' := CatalogueBHigherLinearInner.ringChar_ne_two_of_odd_card K hodd
+  have hodd' := ClassicalInvolution.QuaternionStructure.ringChar_ne_two_of_odd_natCard K hodd
   have htwo : (2 : K) ≠ 0 := Ring.two_ne_zero hodd'
   by_cases hin : pureGraphAction 4 K A ∈ (MulAut.conj : ProjectiveSpecialLinearGroup (Fin 4) K →*
       MulAut (ProjectiveSpecialLinearGroup (Fin 4) K)).range
@@ -64,7 +65,7 @@ theorem a6_psl_pureGraph_small_four (hO : LieOrderFormulasInput) {f : ℕ} {K : 
         have hN₀ : IsComponent (N.map e₁.toMonoidHom) := LocalCores.isComponent_map_mulEquiv e₁ hN
         have : Group.IsSolvable
             ↥(TauCeti.QuadraticMap.orthogonalGroup (matrixQuadraticForm A⁻¹)) :=
-          ((CatalogueBOrthogonalLowDimensionFrontiers.orthogonal_four_split_p_components_frontier
+          ((CatalogueBOrthogonalFourSplitComponents.orthogonal_four_split_actual_p_component_verification
             hodd (matrixQuadraticForm A⁻¹) hQ₀ hdim hS).2 hK3).1
         exact CatLeafProof.not_isComponent_of_isSolvable hN₀
       · exact PSLSmall.Graph4.nonsplit_evidence hK3 A hsymm hS

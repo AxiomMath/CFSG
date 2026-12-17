@@ -15,7 +15,7 @@ theorem card_of_isZ4StarExtra2 {V : Type} [Group V] (h : IsZ4StarExtra2 V) :
   have hN : Z ≤ Subgroup.normalizer (E : Set V) := fun z hz =>
     Subgroup.mem_normalizer_iff.mpr fun x => by
       rw [← Subgroup.mem_center_iff.mp (hZc hz) x, mul_inv_cancel_right]
-  have h := A312C.card_sup_mul_card_inf hN
+  have h := LocalAnalysis.UniquenessCase.PartTwo.card_sup_mul_card_inf_of_le_normalizer hN
   rw [hZE, Subgroup.card_top, inf_comm, hI, hE, hZ] at h
   norm_num at h ⊢
   omega
@@ -30,7 +30,7 @@ theorem dvd_card_of_alt5 (hB₁ : ⁅B₁, B₁⁆ = B₁) (hc : ⁅B₁, B₂�
     exact IsPGroup.of_bot
   have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have h1 := card_mul_dvd_of_hom hB₁ hc e φ.toMonoidHom φ.surjective hk
-  rw [card_alt5 ⟨φ⟩, card_alt5 ⟨MulEquiv.refl _⟩] at h1
+  rw [H13.L32A.C.card_of_isAlt_five ⟨φ⟩, H13.L32A.C.card_of_isAlt_five ⟨MulEquiv.refl _⟩] at h1
   exact h1
 
 theorem dvd_card_of_ext (hB₁ : ⁅B₁, B₁⁆ = B₁) (hc : ⁅B₁, B₂⁆ ≤ pCoreOf 2 B₁ ⊓ pCoreOf 2 B₂)

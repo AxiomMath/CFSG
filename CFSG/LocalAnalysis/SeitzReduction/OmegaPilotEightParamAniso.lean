@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotEightParamMain
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotBLiftAniso
 public import CFSG.LocalAnalysis.SeitzReduction.SeitzQ2OddSplitSmall
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
 
 public section
 
@@ -171,7 +173,7 @@ theorem isSimpleGroup_of_minusRootFieldParam {G : Type} [Group G] {L : Subgroup 
     {F : Type} [Field F] [Finite F] [CharP F 2] {ι : K →+* F} {σ : F ≃+* F} {i j : Fin (n - 1)}
     (hij : i ≠ j) (hF : 4 ≤ Nat.card F) (P : MinusRootFieldParam hn hirr e t ι σ i j) :
     IsSimpleGroup (minusLevelCore e ({i, j} : Finset (Fin (n - 1)))) := by
-  have := LinearPilot.isSimpleGroup_specialLinearGroup_two (K := F) hF
+  have := LocalAnalysis.EvenBN.Common.sl2_isSimpleGroup_of_charTwo (k := F) hF
   have hinj : Function.Injective P.φ := by
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal P.φ.ker with hbot | htop
     · exact (MonoidHom.ker_eq_bot_iff _).1 hbot
@@ -192,7 +194,7 @@ theorem omegaMinusFourAnisoRowInput_of_catalogue (hcatU : SUmCatalogueClausesAt 
     (hcatL : LinearPilot.SLmCatalogueClausesAt 4) : OmegaMinusFourAnisoRowInput := by
   intro G _ _ L hset f K _ _ _ b c hirr hKc hf2 e t ht hKt hrow
   have hq : 4 ≤ Nat.card K := (LinearPilot.four_le_card_iff_two_le hKc).2 hf2
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   set X := modelToG e (anisoTorus (K := K) (n := 4) (by norm_num) b c) with hXdef
   set D := modelToG e (anisoPerp (K := K) (n := 4) (by norm_num) b c) with hDdef
   obtain ⟨-, htX, -, -, -, hDC, -, hZD⟩ :=

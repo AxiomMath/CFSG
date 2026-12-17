@@ -9,6 +9,9 @@ public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs2711c
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ThreeOneAltSpor
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.SmallRank.OutThreeCore
 public import CFSG.LocalAnalysis.StandardType.ChevTwoLieModel
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearTwoOuterOrder
+import CFSG.Shared.RankThree.PartOne.S11c.Sec66TDefs_2
 
 public section
 
@@ -20,13 +23,6 @@ open CFSG CFSG.RankThree.PartTwo.Sec13.K135SF TauCeti CFSG.HardMathSupport.Solom
   ∀ (S : Type) [Group S] [Finite S], Nonempty (S ≃* (CFSGIndex.lie d).Group) →
     ∀ p : ℕ, p.Prime → 7 ≤ p → ∀ f : MulAut S, orderOf f = p →
       f ∈ (MulAut.conj : S →* MulAut S).range
-
-private theorem gl12kA_not_dvd_of_dvd_pow {m p : ℕ} (hp : p.Prime) (hp7 : 7 ≤ p)
-    (h : m ∣ 30 ^ m) : ¬ p ∣ m := by
-  intro hpm
-  have h30 : p ∣ 30 := hp.dvd_of_dvd_pow (hpm.trans h)
-  have hle : p ≤ 30 := Nat.le_of_dvd (by norm_num) h30
-  interval_cases p <;> first | omega | norm_num at hp
 
 private theorem gl12kA_survA_ge_one : ∀ x ∈ survA, 1 ≤ x.1 := by
   decide +kernel
@@ -50,7 +46,7 @@ private theorem gl12kA_outer_dvd_A {S : Type} [Group S] [Finite S] {n : ℕ} {q 
       2 * q.exponent * Nat.gcd (n + 1) (q.p ^ q.exponent - 1) := by
   rcases Nat.lt_or_ge n 2 with h | h
   · obtain rfl : n = 1 := by omega
-    exact (CFSG.RankThree.ThinCatalog.outer_card_dvd_of_psl_two hm).trans
+    exact (Quasithin.A318P.outer_card_dvd_of_psl_two hm).trans
       (by rw [mul_assoc]; exact dvd_mul_left _ _)
   · exact (CFSG.RankThree.OuterOrder.higher_linear_unitary_outer_order_determinant_bound
       (τ := .PSL) (Or.inl rfl) (by omega) q.prime_p q.exponent_pos hm).1
@@ -79,7 +75,7 @@ theorem outFree_A {n : ℕ} {q : PrimePower} (hv : (LieTypeIndex.A n q).Valid)
   have hpow : f ^ p = 1 := by
     rw [← hf]
     exact pow_orderOf_eq_one f
-  exact CFSG.AGLEmbedding.LieOut.mem_innerAut_of_not_dvd_card_outer hp hnd hpow
+  exact PartOne.FOC.mem_innerAut_of_not_dvd_outer hp hnd hpow
 
 theorem outFree_twistedA {n : ℕ} {q : PrimePower} (hv : (LieTypeIndex.twistedA n q).Valid)
     (hs : GL12Surv (LieTypeIndex.twistedA n q)) : OutFreeAt ⟨.twistedA n q, hv⟩ := by
@@ -103,21 +99,7 @@ theorem outFree_twistedA {n : ℕ} {q : PrimePower} (hv : (LieTypeIndex.twistedA
   have hpow : f ^ p = 1 := by
     rw [← hf]
     exact pow_orderOf_eq_one f
-  exact CFSG.AGLEmbedding.LieOut.mem_innerAut_of_not_dvd_card_outer hp hnd hpow
-
-private theorem gl12kB_not_dvd_of_dvd_pow {m p : ℕ} (hp : p.Prime) (hp7 : 7 ≤ p)
-    (h : m ∣ 30 ^ m) : ¬ p ∣ m := by
-  intro hpm
-  have h30 : p ∣ 30 := hp.dvd_of_dvd_pow (hpm.trans h)
-  have hle : p ≤ 30 := Nat.le_of_dvd (by norm_num) h30
-  interval_cases p <;> first | omega | (norm_num at hp)
-
-private theorem gl12kB_classical {G : Type} [Group G] {t : CFSG.Open.StatedLieTag} {n p f : ℕ}
-    (hn : n ≠ 0) (h : CFSG.Models.LieModel G t n p f) :
-    CFSG.Open.StatedClassicalModel G t n p f := by
-  obtain ⟨-, hc | ⟨h0, -⟩⟩ := h
-  · exact hc
-  · exact absurd h0 hn
+  exact PartOne.FOC.mem_innerAut_of_not_dvd_outer hp hnd hpow
 
 private theorem gl12kB_facts_B : ∀ x ∈ survB, x.1 ≠ 0 ∧ 0 < x.2.2 ∧ x.2.2 < 7 ∧
     2 * x.2.2 * Nat.gcd 2 (x.2.1 ^ x.2.2 - 1) ∣
@@ -149,13 +131,13 @@ theorem outFree_B {n : ℕ} {q : PrimePower} (hv : (LieTypeIndex.B n q).Valid)
     (gl12kB_facts_B _ hsurv).2.2.2
   by_contra hnot
   rcases CFSG.Models.lieModel_B n q hv e with h | h
-  · have hc := gl12kB_classical hn h
+  · have hc := LocalAnalysis.RankFourTheoremC.statedClassicalModel_of_lieModel_of_ne_zero hn h
     have hdiv := (CFSG.LocalAnalysis.ComponentInitial.symplectic_model_outer_two_part_bound
       S n q.p q.exponent hc).2.1
     have hnd : ¬ p ∣ Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.Outer S) :=
-      fun hpd => gl12kB_not_dvd_of_dvd_pow hp hp7 hm (hpd.trans hdiv)
-    exact hnot (CFSG.AGLEmbedding.LieOut.mem_innerAut_of_not_dvd_card_outer hp hnd hφp)
-  · have hc := gl12kB_classical hn h
+      fun hpd => gl12kA_not_dvd_of_dvd_pow hp hp7 hm (hpd.trans hdiv)
+    exact hnot (PartOne.FOC.mem_innerAut_of_not_dvd_outer hp hnd hφp)
+  · have hc := LocalAnalysis.RankFourTheoremC.statedClassicalModel_of_lieModel_of_ne_zero hn h
     have hdiv := CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs2711c.dvd_of_outer_omegaOdd
       hc hp (by omega) hφp hnot
     have := Nat.le_of_dvd hfpos hdiv
@@ -171,12 +153,12 @@ theorem outFree_C {n : ℕ} {q : PrimePower} (hv : (LieTypeIndex.C n q).Valid)
   have hm : 2 * q.exponent * Nat.gcd 2 (q.p ^ q.exponent - 1) ∣
       30 ^ (2 * q.exponent * Nat.gcd 2 (q.p ^ q.exponent - 1)) :=
     (gl12kB_facts_C _ hsurv).2
-  have hc := gl12kB_classical hn (CFSG.Models.lieModel_C n q hv e)
+  have hc := LocalAnalysis.RankFourTheoremC.statedClassicalModel_of_lieModel_of_ne_zero hn (CFSG.Models.lieModel_C n q hv e)
   have hdiv := (CFSG.LocalAnalysis.ComponentInitial.symplectic_model_outer_two_part_bound
     S n q.p q.exponent hc).2.1
   have hnd : ¬ p ∣ Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.Outer S) :=
-    fun hpd => gl12kB_not_dvd_of_dvd_pow hp hp7 hm (hpd.trans hdiv)
-  exact CFSG.AGLEmbedding.LieOut.mem_innerAut_of_not_dvd_card_outer hp hnd hφp
+    fun hpd => gl12kA_not_dvd_of_dvd_pow hp hp7 hm (hpd.trans hdiv)
+  exact PartOne.FOC.mem_innerAut_of_not_dvd_outer hp hnd hφp
 
 theorem outFree_D {n : ℕ} {q : PrimePower} (hv : (LieTypeIndex.D n q).Valid)
     (hs : GL12Surv (LieTypeIndex.D n q)) : OutFreeAt ⟨.D n q, hv⟩ := by
@@ -188,7 +170,7 @@ theorem outFree_D {n : ℕ} {q : PrimePower} (hv : (LieTypeIndex.D n q).Valid)
   have hfpos : 0 < q.exponent := (gl12kB_facts_D _ hsurv).2.1
   have hf7 : q.exponent < 7 := (gl12kB_facts_D _ hsurv).2.2
   by_contra hnot
-  have hc := gl12kB_classical hn (CFSG.Models.lieModel_D n q hv e)
+  have hc := LocalAnalysis.RankFourTheoremC.statedClassicalModel_of_lieModel_of_ne_zero hn (CFSG.Models.lieModel_D n q hv e)
   have hdiv := CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs2711c.dvd_of_outer_omegaPlus
     hc hp (by omega) (fun _ => by omega) hφp hnot
   have := Nat.le_of_dvd hfpos hdiv
@@ -204,7 +186,7 @@ theorem outFree_twistedD {n : ℕ} {q : PrimePower} (hv : (LieTypeIndex.twistedD
   have hfpos : 0 < q.exponent := (gl12kB_facts_TD _ hsurv).2.1
   have hf7 : q.exponent < 7 := (gl12kB_facts_TD _ hsurv).2.2
   by_contra hnot
-  have hc := gl12kB_classical hn (CFSG.Models.lieModel_twistedD n q hv e)
+  have hc := LocalAnalysis.RankFourTheoremC.statedClassicalModel_of_lieModel_of_ne_zero hn (CFSG.Models.lieModel_twistedD n q hv e)
   have hdiv := CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs2711c.dvd_of_outer_omegaMinus
     hc hp (by omega) hφp hnot
   have := Nat.le_of_dvd hfpos hdiv
@@ -214,10 +196,6 @@ theorem outFree_twistedD {n : ℕ} {q : PrimePower} (hv : (LieTypeIndex.twistedD
 section Exc
 
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner)
-
-theorem gl12kE_card_outer_congr {S T : Type} [Group S] [Group T] (e : S ≃* T) :
-    Nat.card (Outer S) = Nat.card (Outer T) :=
-  Nat.card_congr (CFSG.ComponentClassification.OuterAutomorphisms.equivalence e).toEquiv
 
 theorem gl12kE_card_outer_dvd {C Q : Type} [Group C] [Group Q] (Θ : MulAut C →* Q)
     (hker : Θ.ker = (MulAut.conj : C →* MulAut C).range) :
@@ -250,7 +228,7 @@ theorem gl12kE_outFree_of_card_dvd {d : ValidLieTypeIndex} {m : ℕ}
     OutFreeAt d := by
   intro S _ _ ⟨e⟩ p hp hp7 f hf
   have h1 : Nat.card (Outer S) ∣ m := by
-    rw [gl12kE_card_outer_congr e]
+    rw [StandardType.ggCard_outer_congr e]
     exact hcard
   refine gl12kE_inner_of_not_dvd hp (fun h => ?_) f hf
   have := Nat.le_of_dvd hm (h.trans h1)
@@ -269,7 +247,7 @@ theorem gl12kE_G2_card_outer (q : TauCeti.PrimePower)
   obtain ⟨Q, _, _, Θ, hQ, hker⟩ :=
     CFSG.HardMathSupport.Timmesfeld.CrossChar.exists_hom_cyclic_G2 q hq K hK
   calc Nat.card (Outer (TauCeti.CFSGIndex.lie ⟨.G2 q, hv⟩).Group)
-      = Nat.card (Outer _) := gl12kE_card_outer_congr e
+      = Nat.card (Outer _) := StandardType.ggCard_outer_congr e
     _ ∣ Nat.card Q := gl12kE_card_outer_dvd Θ hker
     _ ∣ 2 * q.exponent := hQ
 
@@ -283,7 +261,7 @@ theorem gl12kE_F4_card_outer (q : TauCeti.PrimePower)
   obtain ⟨Q, _, _, Θ, hQ, hker⟩ :=
     CFSG.HardMathSupport.Timmesfeld.CrossChar.exists_hom_cyclic_F4 q K hK
   calc Nat.card (Outer (TauCeti.CFSGIndex.lie ⟨.F4 q, hv⟩).Group)
-      = Nat.card (Outer _) := gl12kE_card_outer_congr e
+      = Nat.card (Outer _) := StandardType.ggCard_outer_congr e
     _ ∣ Nat.card Q := gl12kE_card_outer_dvd Θ hker
     _ ∣ 2 * q.exponent := hQ
 
@@ -298,7 +276,7 @@ theorem gl12kE_E6_card_outer (q : TauCeti.PrimePower)
     CFSG.Blueprint.Chevalley.Tag.E6 (Or.inl rfl) q.prime_p q.exponent_pos K hK' 3 2
     (Or.inl ⟨rfl, rfl, rfl⟩)).1
   calc Nat.card (Outer (TauCeti.CFSGIndex.lie ⟨.E6 q, hv⟩).Group)
-      = Nat.card (Outer _) := gl12kE_card_outer_congr e
+      = Nat.card (Outer _) := StandardType.ggCard_outer_congr e
     _ ∣ 3 * 2 * q.exponent := hdvd
 
 theorem gl12kE_3D4_card_outer (q : TauCeti.PrimePower)
@@ -314,7 +292,7 @@ theorem gl12kE_3D4_card_outer (q : TauCeti.PrimePower)
   have hdvd := gl12kE_card_outer_dvd Θ hker
   rw [hcard] at hdvd
   calc Nat.card (Outer (TauCeti.CFSGIndex.lie ⟨.trialityD4 q, hv⟩).Group)
-      = Nat.card (Outer _) := gl12kE_card_outer_congr e
+      = Nat.card (Outer _) := StandardType.ggCard_outer_congr e
     _ ∣ 3 * q.exponent := hdvd
 
 theorem gl12kE_Sz8_card_outer (hv : (TauCeti.LieTypeIndex.suzuki 1).Valid) :
@@ -403,10 +381,10 @@ theorem kFactOutGL12_holds :
     rw [map_mul, map_mul]
     exact mul_comm _ _
   | alternating n hn =>
-    exact CFSG.AGLEmbedding.LieOut.mem_innerAut_of_not_dvd_card_outer hp
+    exact PartOne.FOC.mem_innerAut_of_not_dvd_outer hp
       (CFSG.AGLEmbedding.not_dvd_card_outer_of_mulEquiv_alternatingGroup e hn hp (by omega)) hfp
   | sporadic s =>
-    exact CFSG.AGLEmbedding.LieOut.mem_innerAut_of_not_dvd_card_outer hp
+    exact PartOne.FOC.mem_innerAut_of_not_dvd_outer hp
       (hSpor hp (by omega) e) hfp
   | lie d =>
     have hord : Nat.card S = I1420.lieOrderFormula d.1 := hB d S ⟨e⟩

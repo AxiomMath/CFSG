@@ -49,21 +49,6 @@ section Aut
 
 variable {M : Type*} [Group M]
 
-theorem mulAut_mul_coe {X : Subgroup M} {α β : MulAut X} {u v : M}
-    (hα : ∀ m : X, ((α m : X) : M) = u * m * u⁻¹) (hβ : ∀ m : X, ((β m : X) : M) = v * m * v⁻¹)
-    (m : X) : (((α * β) m : X) : M) = (u * v) * m * (u * v)⁻¹ := by
-  rw [MulAut.mul_apply, hα, hβ]
-  group
-
-theorem mulAut_pow_coe {X : Subgroup M} {α : MulAut X} {u : M}
-    (hα : ∀ m : X, ((α m : X) : M) = u * m * u⁻¹) (n : ℕ) (m : X) :
-    (((α ^ n) m : X) : M) = u ^ n * m * (u ^ n)⁻¹ := by
-  induction n generalizing m with
-  | zero => simp
-  | succ n ih =>
-    rw [pow_succ, MulAut.mul_apply, ih, hα, pow_succ]
-    group
-
 end Aut
 
 variable {K : Type} [Field K] {p f : ℕ} {π : Bool}
@@ -79,12 +64,12 @@ theorem isQuasisimple_slPi_two (hK : PiField π p f K) (hq : ModThree π (p ^ f)
     obtain ⟨e⟩ := CFSG.RankThree.SubgroupLists.nonempty_sl2_mulEquiv_statedSU_two
       (K := K) (r := p) (f := f) hcard
     have hF := CFSG.LieType.Steinberg.card_fixedSubfield (F := K) (p := p) (f := f) hcard
-    exact CFSG.LieType.Universal.Unitary.isQuasisimple_of_mulEquiv e
+    exact LocalCores.isQuasisimple_of_mulEquiv e
       (CFSG.ComponentClassification.CatalogueBGeneralLinear.specialLinear_quasisimple 2 _ le_rfl
         (Or.inr (by rw [hF]; omega)) (Or.inr (by rw [hF]; omega)))
   · have hcard : Nat.card K = p ^ f := hK.card
     have hq' : p ^ f % 3 = 1 := hq
-    exact CFSG.LieType.Universal.Unitary.isQuasisimple_of_mulEquiv (statedSLEquiv 2 K).symm
+    exact LocalCores.isQuasisimple_of_mulEquiv (statedSLEquiv 2 K).symm
       (CFSG.ComponentClassification.CatalogueBGeneralLinear.specialLinear_quasisimple 2 K le_rfl
         (Or.inr (by rw [hcard]; omega)) (Or.inr (by rw [hcard]; omega)))
 

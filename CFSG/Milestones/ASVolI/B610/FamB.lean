@@ -73,7 +73,7 @@ theorem burnsideB610_img_le_natNorm {L V : Subgroup G} {F : Type} [Field F] (D :
     refine ⟨D.α ⟨_, hyl⟩, ?_⟩
     rw [← D.act_of_mem hLV ⟨_, hyl⟩, ← D.act_of_mem hLV l, ← map_inv, ← map_mul, ← map_mul]
     congr 1
-  refine B6.mem_normalizer_of_forall_mem (fun e he => ?_) fun e he => ?_
+  refine r5e_mem_normalizer_of_conj (fun e he => ?_) fun e he => ?_
   · obtain ⟨γ, rfl⟩ := he
     obtain ⟨l, rfl⟩ := D.surj γ
     exact hnorm x l
@@ -90,7 +90,7 @@ theorem burnsideB610_img_isElemAbelian2 {L V : Subgroup G} {F : Type} [Field F]
     rw [← map_mul, ← map_mul]
     congr 1
     apply Subtype.ext
-    exact B2F.isElemAbelian_comm hA (Subgroup.mem_subgroupOf.mp hx) (Subgroup.mem_subgroupOf.mp hy)
+    exact LocalAnalysis.RankThreeTheoremC.parity_comm hA (Subgroup.mem_subgroupOf.mp hx) (Subgroup.mem_subgroupOf.mp hy)
   · rintro _ ⟨x, hx, rfl⟩
     rw [← map_pow]
     have : x ^ 2 = 1 := by

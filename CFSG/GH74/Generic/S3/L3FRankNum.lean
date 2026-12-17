@@ -120,7 +120,7 @@ theorem bound_G2 (hq : 5 ≤ q) {n' : ℕ} (hcard : N = ordG2 (p' ^ f'))
     (hkey : ∀ {k : ℕ}, (p' ^ f') ^ k ∣ N → (p' ^ f') ^ k ≤ q ^ 3) :
     FValue .G2 n' p' f' ≤ q ^ 4 * 6 := by
   have hd : (p' ^ f') ^ 6 ∣ N := by
-    rw [hcard]; exact pow_dvd_ordG2 _
+    rw [hcard]; exact AGLEmbedding.pow_dvd_ordG2 _
   have e : FValue .G2 n' p' f' = (p' ^ f') ^ 4 * 6 + 5 := by simp [FValue, lieRankSq, lieTypeRank]
   rw [e]
   exact fb_G2 hq (hkey hd)

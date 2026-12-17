@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3A6cFrameRel
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -52,10 +53,6 @@ structure FrameCalc (t a₁ a₂ a₃ a₄ : Y) : Prop where
   c₂₃ : a₂ * a₃ = a₃ * a₂
   c₂₄ : a₂ * a₄ = a₄ * a₂
   c₃₄ : a₃ * a₄ = a₄ * a₃
-
-theorem conj_eq_of_comm {k x : Y} (h : k * x = x * k) : k * x * k⁻¹ = x := by
-  rw [h]
-  group
 
 theorem two_trans_alg {u t τ j r s : Y} (M : Subgroup Y) (hjM : j ∈ M) (hrM : r ∈ M) (hsM : s ∈ M)
     (ht2 : t * t = 1) (hτ2 : τ * τ = 1) (htτ : t * τ = τ * t)
@@ -134,10 +131,10 @@ theorem refl₁_act {t a₁ a₂ a₃ a₄ j : Y} (F : FrameCalc t a₁ a₂ a�
     (hj2 : j * a₂ = a₂ * j) (hj3 : j * a₃ = a₃ * j) (hj4 : j * a₄ = a₄ * j) (hjt : j * t = t * j) :
     j * (a₁ * a₂) * j⁻¹ = a₁ * a₂ * t ∧ j * (a₁ * a₂ * a₃ * a₄) * j⁻¹ = a₁ * a₂ * a₃ * a₄ * t ∧
       j * t * j⁻¹ = t := by
-  have e2 := conj_eq_of_comm hj2
-  have e3 := conj_eq_of_comm hj3
-  have e4 := conj_eq_of_comm hj4
-  refine ⟨?_, ?_, conj_eq_of_comm hjt⟩
+  have e2 := conj_of_comm hj2
+  have e3 := conj_of_comm hj3
+  have e4 := conj_of_comm hj4
+  refine ⟨?_, ?_, conj_of_comm hjt⟩
   · calc j * (a₁ * a₂) * j⁻¹ = (j * a₁ * j⁻¹) * (j * a₂ * j⁻¹) := by group
       _ = a₁ * t * a₂ := by rw [hj1, e2]
       _ = a₁ * (t * a₂) := by group
@@ -158,10 +155,10 @@ theorem refl₃_act {t a₁ a₂ a₃ a₄ r : Y} (F : FrameCalc t a₁ a₂ a�
     (hr1 : r * a₁ = a₁ * r) (hr2 : r * a₂ = a₂ * r) (hr4 : r * a₄ = a₄ * r) (hrt : r * t = t * r) :
     r * (a₁ * a₂) * r⁻¹ = a₁ * a₂ ∧ r * (a₁ * a₂ * a₃ * a₄) * r⁻¹ = a₁ * a₂ * a₃ * a₄ * t ∧
       r * t * r⁻¹ = t := by
-  have e1 := conj_eq_of_comm hr1
-  have e2 := conj_eq_of_comm hr2
-  have e4 := conj_eq_of_comm hr4
-  refine ⟨?_, ?_, conj_eq_of_comm hrt⟩
+  have e1 := conj_of_comm hr1
+  have e2 := conj_of_comm hr2
+  have e4 := conj_of_comm hr4
+  refine ⟨?_, ?_, conj_of_comm hrt⟩
   · calc r * (a₁ * a₂) * r⁻¹ = (r * a₁ * r⁻¹) * (r * a₂ * r⁻¹) := by group
       _ = a₁ * a₂ := by rw [e1, e2]
   · calc r * (a₁ * a₂ * a₃ * a₄) * r⁻¹
@@ -181,8 +178,8 @@ variable {Y : Type} [Group Y] [Finite Y] {R : Subgroup Y} {S : Sylow 2 R} {t : Y
 theorem frameCalc_of (H : AE6Hyp n R S t K K' K₃ u₁ u₂ u₃ K₄ W)
     (fr : AE6Frame K K' K₃ K₄ W t u₁ u₂ a₁ a₂ a₃ a₄ y) : FrameCalc t a₁ a₂ a₃ a₄ := by
   have hf := frame_fn H fr
-  have hab := abelianOf H
-  have htW := tmemOf H
+  have hab := A6jA.W_comm H
+  have htW := A6jA.t_mem_W H
   refine ⟨(stdOf H).datum.hz.sq, (hf 0).2, (hf 1).2, (hf 2).2, (hf 3).2, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
     ?_, ?_, ?_⟩
   · exact hab _ htW _ fr.h₁.2

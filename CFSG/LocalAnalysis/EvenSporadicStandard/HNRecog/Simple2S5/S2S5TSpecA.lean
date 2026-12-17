@@ -67,7 +67,7 @@ theorem tmuOne_spec {k : Nat} (h : tmuOne k = true) : TFacts k := by
     · left
       exact (tblEq_idT_iff (by norm_num) hrep_i).1 h1
     · right
-      exact (tblEq_iff_eq hrep_i hrep_t0).1 h2
+      exact (KS.Tbl.tblEq_iff_eq hrep_i hrep_t0).1 h2
     · exfalso
       rw [Bool.not_eq_true'] at h3
       obtain ⟨w, hw, hwfalse⟩ := List.all_eq_false.1 h3
@@ -101,7 +101,7 @@ theorem tmuOne_spec {k : Nat} (h : tmuOne k = true) : TFacts k := by
     · have hx1 : x = 1 := (tblEq_idT_iff (by norm_num) hrep_i).1 h1
       rw [hx1, orderOf_one] at hxord
       exact absurd hxord (by norm_num)
-    · exact (tblEq_iff_eq hrep_i hrep_t0).1 h2
+    · exact (KS.Tbl.tblEq_iff_eq hrep_i hrep_t0).1 h2
     · rw [Bool.not_eq_true'] at h3
       have hinvol := involOK_of_orderOf (by norm_num) hrep_i hxord
       simp only [involOK, Bool.and_eq_true] at hinvol

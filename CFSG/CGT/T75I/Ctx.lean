@@ -40,10 +40,6 @@ theorem card_le_four_of_hatA {k : ℕ} (hk : k = 6 ∨ k = 7) {Y : Type} [Group 
   rw [← hcard]
   exact card_le_four_of_alt hk7 (fun x hx => by simpa [pow_two] using hel.2 x hx)
 
-theorem isElemAbelian_comap_subtype {G : Type*} [Group G] {A : Subgroup G}
-    (hA : IsElemAbelian 2 A) (H : Subgroup G) : IsElemAbelian 2 (A.subgroupOf H) :=
-  CFSG.Open.IsElemAbelian.subgroupOf hA H
-
 theorem ctx_of_hat (h214 : Lemma214) (hInv : InvolutionClassInput) (hIso : Section3IsoInput)
     {G : Type} [Group G] {T T₁ : Subgroup G} (hy : StepHyp T T₁) (h16 : Nat.card T = 16)
     (hnorm : (T.subgroupOf (hSub T (normIn T₁ T))).Normal)

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.CharTwo
 public import CFSG.Quasithin.H13.U3L15Core
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -94,7 +95,7 @@ theorem T_G1 : T ≤ A6.g1 T V := by
     rw [quasithinOmegaOneCenter, closure_le]
     rintro z ⟨hz, -⟩
     exact hz.2
-  refine mem_normalizer_inf (S.T_V ht) ?_
+  refine LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (S.T_V ht) ?_
   rw [mem_normalizer_iff]
   intro x
   constructor
@@ -112,7 +113,7 @@ theorem T_G1 : T ≤ A6.g1 T V := by
 
 theorem syl_G1 : IsSylowTwoOf T (A6.g1 T V) := S.syl S.T_G1
 
-theorem Q1_T : pCoreOf 2 (A6.g1 T V) ≤ T := pCoreOf_two_le_of_isSylowTwoOf S.syl_G1
+theorem Q1_T : pCoreOf 2 (A6.g1 T V) ≤ T := F53Push.pCoreOf_le_of_sylow S.syl_G1
 
 theorem V1_T : fsuV1 T V ≤ T := le1V.trans S.V_T
 
@@ -159,7 +160,7 @@ theorem U_Q1 : conjClosure V₃ (A6.g1 T V) ≤ pCoreOf 2 (A6.g1 T V) := by
   have hU := S.ash.G22_one.2
   intro u hu
   have hQ : tmk (fsuV1 T V) ⟨u, hcc hu⟩ ∈ tildeOf (fsuV1 T V) (pCoreOf 2 (A6.g1 T V)) :=
-    omegaOneCenterOf_le _ ((secImg_le_iff.1 hU) ⟨u, hcc hu⟩ hu)
+    RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _ ((secImg_le_iff.1 hU) ⟨u, hcc hu⟩ hu)
   exact (secMk_mem_secImg_iff S.ash.V₁_le_pCoreOf).1 hQ
 
 theorem Q1_CU (hQ : pCoreOf 2 (A6.g1 T V) ≤ centralizer (V₂ : Set G)) :

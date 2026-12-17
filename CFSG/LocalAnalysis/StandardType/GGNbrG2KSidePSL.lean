@@ -35,7 +35,7 @@ theorem ggNbrG2K_psl_not_innDiag {F : Type} [Field F] [Finite F] (h3 : 3 ∣ Nat
       MulEquiv.trans_apply]
     conv_rhs => rw [he x]
     rw [centerQuotAut_mk, he, MulAut.mul_apply, fieldAut_proj, conjAut_proj, hβ x,
-      TypeANbrDvd.slConjugation_toGL_eq]
+      ClassicalInvolution.Balance.StrongBalance.Linear.slConjugation_toGL]
   refine ⟨⟨e⟩, ?_⟩
   rw [ggInnDiagPSL3_iff h3 rfl e, hkey]
   intro hmem

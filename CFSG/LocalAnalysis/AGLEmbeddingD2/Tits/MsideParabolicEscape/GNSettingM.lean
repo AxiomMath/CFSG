@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftBlockTran
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.TRNoX
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.L34Only
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Shared.Foundations.Catalog
 
 public section
 
@@ -25,7 +26,7 @@ theorem gnSetting_of_maxTwoLocal {G : Type} [Group G] [Finite G] (hglob : AGLGlo
   have hMtop : M ≠ ⊤ := twoLocal_ne_top hglob.nonab hM.1
   refine ⟨CFSG.AGLEmbeddingD2.McLaughlin.cfsgIsKGroup_of_open
     (CFSG.LocalAnalysis.GLTheoremB.isKGroup_of_isKProper hglob.kProper hMtop), ?_,
-    CFSG.QuasithinUnique.Setup.Lift.charTwo_top (hglob.charTwo M hM.1), ?_⟩
+    C58.charTwo_top_of_charTwo (hglob.charTwo M hM.1), ?_⟩
   · refine ⟨le_top, hT.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hT.1).symm, ?_⟩
     have : ((T.subgroupOf M).subgroupOf (⊤ : Subgroup ↥M)).index = (T.subgroupOf M).index :=
       Subgroup.relIndex_top_right _

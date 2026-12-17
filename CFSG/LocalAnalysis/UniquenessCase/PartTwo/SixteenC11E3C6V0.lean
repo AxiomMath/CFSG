@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11E3C6Prod
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11E3A5Local
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11E3V0Main
+import CFSG.Shared.LocalAnalysis.UniquenessCase.PartTwo.DefsModule
 
 public section
 
@@ -48,10 +49,10 @@ theorem s1611e3_case6_a5_core {D : Data G} (h : S1611e3Std D) {V₀ V L : Subgro
     have hMstab : D.M ≤ stabTil V₀ V :=
       le_stabTil hc.setting.hyp151.hyp125.pairFacts.le_normalizer
         hc.setting.hyp151.hyp125.pairFacts.le_normalizer₀
-    exact (s1611e3_barSub_sylow hMstab
+    exact (s16c1_barSub_sylow hMstab
       (CFSG.ABGLocalTools.isSylowOf_iff.1 D.sylowM)).isPGroup
   obtain ⟨Itil, hIT, hI3', hMod⟩ := s1611e3_a5_local (W := Vtil V₀ V hV)
-    (s15_Infra_vtil_sq_eq_one V₀ V hV) hA5 hL' hWinf hWsup hsum hsum' hcomm hfixL' hfixL
+    (s15_LP_vtil_sq_eq_one V₀ V hV) hA5 hL' hWinf hWsup hsum hsum' hcomm hfixL' hfixL
     hZc hZL hZL'c hZW hZW'c hZf hZf' hT2 (fun y hy => hfix y (hTm hy))
     (fun y hy => hZnorm y (hTm hy))
   exact s1611e3_normalizer_le_of_local h hc (p := 3) hp3 Itil hIT

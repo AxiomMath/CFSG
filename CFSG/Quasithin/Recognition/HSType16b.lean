@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Recognition.HSType16a
 public import CFSG.Quasithin.Recognition.HSTypeFactAut
 public import CFSG.Quasithin.Recognition.HSType15c
 public import CFSG.Quasithin.Recognition.HSType15e
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -113,7 +116,7 @@ theorem exists_adjust [Finite G] (h : HSSetting z V) (hsmemH : s ∈ hsH z) (hsn
   · have := M.NN.mul_mem hm hnNN
     rwa [inv_mul_cancel_right] at this
   · ext k
-    rw [mem_map_conj_iff, mem_map_conj_iff,
+    rw [mem_map_conj_iff', mem_map_conj_iff',
       show (g * (n : G)⁻¹)⁻¹ * k * (g * (n : G)⁻¹) = (n : G) * (g⁻¹ * k * g) * (n : G)⁻¹ by
         group]
     constructor
@@ -140,7 +143,7 @@ theorem exists_adjust [Finite G] (h : HSSetting z V) (hsmemH : s ∈ hsH z) (hsn
   ((MulAut.conj i).subgroupMap L).trans (MulEquiv.subgroupCongr (by
     ext y
     change y ∈ L.map (MulAut.conj i).toMonoidHom ↔ y ∈ L
-    rw [mem_map_conj_iff]
+    rw [mem_map_conj_iff']
     have := Subgroup.mem_normalizer_iff.mp ((Subgroup.normalizer _).inv_mem hiL) y
     rw [inv_inv] at this
     exact this.symm))
@@ -240,7 +243,7 @@ theorem not_mem_normalizer_L [Finite G] (hfact : FactAutL34) (h : HSSetting z V)
       calc (y : G) * i = (i : G) * y * (i : G)⁻¹ * i := by rw [hyfix]
         _ = i * y := by group
     have hcard : Nat.card ↥(Subgroup.centralizer ({(i : G)} : Set G)) = 64 * 120 := by
-      have h1 := centralizer_map_mulEquiv (MulAut.conj c) z
+      have h1 := centralizer_mulEquiv_apply (MulAut.conj c) z
       simp only [MulAut.conj_apply] at h1
       rw [← hc, h1, Subgroup.card_map_of_injective (MulAut.conj c).injective, h.card_H]
     have hdvd := orderOf_dvd_natCard (⟨y, hyC⟩ : ↥(Subgroup.centralizer ({(i : G)} : Set G)))
@@ -281,7 +284,7 @@ theorem mem_alt_conj [Finite G] (h : HSSetting z V) (hsmemH : s ∈ hsH z)
     have hL₂ : ∀ k ∈ M.L1.map (MulAut.conj g).toMonoidHom,
         (i : G) * k * (i : G)⁻¹ ∈ M.L1.map (MulAut.conj g).toMonoidHom := by
       intro k hk
-      rw [mem_map_conj_iff] at hk ⊢
+      rw [mem_map_conj_iff'] at hk ⊢
       have := M.conj_mem_L1 hn hk
       rwa [show (y : G) * (g⁻¹ * k * g) * (y : G)⁻¹ = g⁻¹ * ((i : G) * k * (i : G)⁻¹) * g by
         rw [hydef]; group] at this
@@ -328,12 +331,12 @@ theorem exists_j_of_i [Finite G] (h : HSSetting z V) (hsmemH : s ∈ hsH z)
   have htRX : (t : G) ∉ M.RX := fun hm => htl0 (M.π_mem_of_mem_pre hm t.2)
   have hjt : g⁻¹ * (g * t * g⁻¹) * g = (t : G) := by group
   refine ⟨g * t * g⁻¹, ?_, ?_, ?_, ?_⟩
-  · rw [mem_map_conj_iff, hjt]
+  · rw [mem_map_conj_iff', hjt]
     exact htL1
   · intro hm
     have hjRX : g * t * g⁻¹ ∈ M.RX := by
       rw [← hinf]
-      exact ⟨hm, mem_map_conj_iff.mpr (by rw [hjt]; exact htL1)⟩
+      exact ⟨hm, mem_map_conj_iff'.mpr (by rw [hjt]; exact htL1)⟩
     have := M.conj_mem_RX h hsmemH hsnotK hss hg₀ hg' hjRX
     rw [inv_inv, hjt] at this
     exact htRX this

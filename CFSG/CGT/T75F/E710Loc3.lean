@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.T75F.E710Loc1
 public import CFSG.CGT.Timmesfeld75.Sec78Linear
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -112,7 +113,7 @@ theorem comm_mem_normIn (M : TModel T T₁ 3 m) (h63 : Sec63) (hc : Sec6Ctx T T�
     simp [(normIn T T₁).one_mem]
   obtain ⟨hD, hT⟩ := mem_normD_of_mem_normIn₁ hc he he1
   obtain ⟨f, v, hf, hv, hfv, hdata, hL⟩ := exists_data_normIn₁ M h63 hc he he1
-  have hmem : ⁅e, s⁆ ∈ T := comm_mem_of_mem_normalizer hD.2 hs
+  have hmem : ⁅e, s⁆ ∈ T := commutator_mem_of_normalizes hD.2 hs
   rw [hL _ hmem, M.toAdd_phi_comm_eq hD hdata hs, map_smul, hfv, smul_zero]
 
 theorem conj_mem_cfgM (M : TModel T T₁ 3 m) (h63 : Sec63) (hc : Sec6Ctx T T₁ 3 m) {s a : G}

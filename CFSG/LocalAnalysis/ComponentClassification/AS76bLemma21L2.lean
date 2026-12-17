@@ -2,6 +2,15 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma21Quot
 public import CFSG.Walter.PSL2Facts.Even
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Data.Nat.Prime.Basic
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -27,26 +36,6 @@ theorem isSolvable_of_odd_index {X : Type*} [Group X] [Finite X] (N : Subgroup X
   exact Group.isSolvable_of_ker_le_range N.subtype (QuotientGroup.mk' N)
     (by rw [QuotientGroup.ker_mk', range_subtype])
 
-theorem sq_eq_one_multiplicative {n : ℕ} (x : Multiplicative (Fin n → ZMod 2)) : x ^ 2 = 1 := by
-  apply Multiplicative.toAdd.injective
-  rw [toAdd_pow, toAdd_one]
-  funext i
-  simp only [Pi.smul_apply, Pi.zero_apply, nsmul_eq_mul, Nat.cast_ofNat]
-  rw [show (2 : ZMod 2) = 0 by decide, zero_mul]
-
-theorem card_multiplicative_fin (n : ℕ) : Nat.card (Multiplicative (Fin n → ZMod 2)) = 2 ^ n := by
-  change Nat.card (Fin n → ZMod 2) = 2 ^ n
-  rw [Nat.card_fun, Nat.card_zmod, Nat.card_eq_fintype_card, Fintype.card_fin]
-
-theorem card_sl2_even {n : ℕ} (hn : n ≠ 0) :
-    Nat.card (Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 n)) = 2 ^ n * ((2 ^ n) ^ 2 - 1) := by
-  rw [← Nat.card_congr (CFSG.Walter.psl2MulEquivSL2OfCharTwo (K := GaloisField 2 n)).toEquiv]
-  exact CFSG.Walter.psl2_even_card hn
-
-theorem odd_sq_sub_one {n : ℕ} (hn : n ≠ 0) : Odd ((2 ^ n) ^ 2 - 1) :=
-  Nat.Even.sub_odd (Nat.one_le_pow _ _ (by positivity))
-    (Nat.even_pow.mpr ⟨Nat.even_pow.mpr ⟨even_two, hn⟩, two_ne_zero⟩) odd_one
-
 variable {G : Type} [Group G] [Finite G]
 
 theorem factorization_le_of_caseD {K T Y : Subgroup G} {g : G} (hK : TightlyEmbedded K)
@@ -59,7 +48,7 @@ theorem factorization_le_of_caseD {K T Y : Subgroup G} {g : G} (hK : TightlyEmbe
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set a := (Nat.card K).factorization 2 with ha
   have hKT : K ⊓ T = ⊥ := by
-    refine eq_bot_of_isPGroup_of_odd (hT.isPGroup.to_le inf_le_right) ?_
+    refine eq_bot_of_two_group_odd (hT.isPGroup.to_le inf_le_right) ?_
     exact (hK.2 g hg).of_dvd_nat (card_dvd_of_le (inf_le_inf_left K hT.le))
   have hT' : Nat.card T = 2 ^ a := by rw [hT.card_eq, rightConjugate_card]
   have hcardKT : Nat.card (K ⊔ T : Subgroup G) = Nat.card K * Nat.card T :=
@@ -79,7 +68,7 @@ theorem factorization_le_of_caseD {K T Y : Subgroup G} {g : G} (hK : TightlyEmbe
     exact (odd_card_oddCoreIn K).of_dvd_nat (card_dvd_of_le inf_le_left)
   have hcardY : Nat.card Y = (Nat.card φ.ker * ((2 ^ n) ^ 2 - 1)) * 2 ^ (n + n) := by
     rw [← Subgroup.card_ker_mul_card_range φ, MonoidHom.range_eq_top.mpr hφ, card_top,
-      Nat.card_prod, card_multiplicative_fin, card_sl2_even hn, pow_add]
+      Nat.card_prod, card_vec, Quasithin.SzPS8.card_sl2_gf hn, pow_add]
     ring
   rw [hcardY] at h2
   have hcop : Nat.Coprime (2 ^ (a + a)) (Nat.card φ.ker * ((2 ^ n) ^ 2 - 1)) :=
@@ -103,10 +92,10 @@ theorem lemma21_caseD {K R T Y : Subgroup G} {g : G} (hK : TightlyEmbedded K)
   set a := (Nat.card K).factorization 2 with ha
   have han : a ≤ n := factorization_le_of_caseD hK hg hT hTN hY hn0 φ hφ hker
   have hRa : Nat.card R = 2 ^ a := hR.card_eq
-  have hK₂K : K₂ ≤ K := oUpperTwoPrime_le K
+  have hK₂K : K₂ ≤ K := AS81.oUpper_le' K
   have hK₂Y : K₂ ≤ Y := by
     rw [hY]
-    exact closure_mono fun x ⟨hx, k, hk⟩ => ⟨mem_sup_left hx, k, hk⟩
+    exact closure_mono fun x ⟨hx, k, hk⟩ => ⟨Subgroup.mem_sup_left hx, k, hk⟩
   have hR2 : ∀ r ∈ R, r ^ 2 = 1 := fun r hr => hRe.2 r hr
   have hRK₂ : R ≤ K₂ := fun r hr => mem_oUpperTwoPrime (hR.le hr) (n := 1) (by simpa using hR2 r hr)
   have hφO : ∀ y : Y, φ y = 1 ↔ (y : G) ∈ oddCoreIn K := fun y => by
@@ -125,7 +114,7 @@ theorem lemma21_caseD {K R T Y : Subgroup G} {g : G} (hK : TightlyEmbedded K)
     intro y hy
     have h2 : (φ y).2 = 1 := by simpa [ψ] using hy
     ext1
-    · exact sq_eq_one_multiplicative _
+    · exact sq_eq_one_pi _
     · simp [h2]
   have hL : IsSimpleGroup PSL(2, GaloisField 2 n) :=
     Matrix.ProjectiveSpecialLinearGroup.rank_two_simple (by
@@ -133,9 +122,9 @@ theorem lemma21_caseD {K R T Y : Subgroup G} {g : G} (hK : TightlyEmbedded K)
       calc 4 = 2 ^ 2 := by norm_num
         _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn)
   have hcardL : Nat.card PSL(2, GaloisField 2 n) = 2 ^ n * ((2 ^ n) ^ 2 - 1) :=
-    CFSG.Walter.psl2_even_card hn0
+    EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow hn0
   have hK₂n : (K₂.subgroupOf Y).Normal :=
-    (normal_subgroupOf_iff_le_normalizer hK₂Y).mpr ((hY.le.trans (oUpperTwoPrime_le _)).trans
+    (normal_subgroupOf_iff_le_normalizer hK₂Y).mpr ((hY.le.trans (AS81.oUpper_le' _)).trans
       ((sup_le le_normalizer hTN).trans (normalizer_le_normalizer_oUpperTwoPrime K)))
   have hJn : ((K₂.subgroupOf Y).map ψ).Normal := hK₂n.map ψ hψ
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal ((K₂.subgroupOf Y).map ψ) with hJ | hJ
@@ -264,11 +253,11 @@ theorem lemma21_caseD {K R T Y : Subgroup G} {g : G} (hK : TightlyEmbedded K)
       have hO' := hkey _ (K₂.mul_mem hzK₂ (K₂.inv_mem (hRK₂ hρR'))) hzρ
       have hzeq : z = (z * ρ⁻¹) * ρ := by group
       rw [hzeq]
-      exact mul_mem (mem_sup_left (by simpa using hO')) (mem_sup_right hρR')
+      exact mul_mem (Subgroup.mem_sup_left (by simpa using hO')) (Subgroup.mem_sup_right hρR')
     have hwinv : w⁻¹ ∈ normalizer ((oddCoreIn K ⊔ R : Subgroup G) : Set G) :=
-      mem_normalizer_of_map_conj_le (map_conj_le_of_map_conj_le (inv_mem hw) hR')
+      mem_normalizer_of_map_le (map_conj_le_of_map_conj_le (inv_mem hw) hR')
     simpa using inv_mem hwinv
-  refine ⟨tightlyEmbedded_of_conj_mem hK (sup_le (oddCoreIn_le K) hR.le) hR le_sup_right hTI, ?_⟩
+  refine ⟨tightlyEmbedded_of_conj_mem hK (sup_le (Asc76X.oddCoreIn_le K) hR.le) hR le_sup_right hTI, ?_⟩
   intro r hrR hr1
   have hrY : r ∈ Y := hK₂Y (hRK₂ hrR)
   have hC₂Y : K₂ ⊓ (K ⊓ centralizer ({r} : Set G)) ≤ Y := inf_le_left.trans hK₂Y
@@ -331,3 +320,29 @@ theorem lemma21_caseD {K R T Y : Subgroup G} {g : G} (hK : TightlyEmbedded K)
   exact hodd.of_dvd_nat hdvd
 
 end CFSG.ComponentClassification.AS76b
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf
+open CFSG.Open
+open scoped commutatorElement
+set_option linter.unusedSectionVars false
+
+public theorem w_mk_inclusion_injective {G : Type} [Group G] [Finite G] {Ht R : Subgroup G} (hRHt : R ≤ Ht)
+    (hR : IsPGroup 2 R) :
+    Function.Injective ((QuotientGroup.mk' (classicalInvolutionOddCore ↥Ht)).comp
+      (Subgroup.inclusion hRHt)) := by
+  rw [injective_iff_map_eq_one]
+  intro a ha
+  have h1 : Subgroup.inclusion hRHt a ∈ classicalInvolutionOddCore ↥Ht :=
+    (QuotientGroup.eq_one_iff _).mp ha
+  obtain ⟨k, hk⟩ := hR a
+  have hodd : Odd (orderOf (Subgroup.inclusion hRHt a)) :=
+    (CFSG.ComponentClassification.OddCore.odd_card ↥Ht).of_dvd_nat
+      (Subgroup.orderOf_dvd_natCard _ h1)
+  have hk' : (Subgroup.inclusion hRHt a) ^ 2 ^ k = 1 := by rw [← map_pow, hk, map_one]
+  have h3 : Subgroup.inclusion hRHt a = 1 :=
+    orderOf_eq_one_iff.mp (Quasithin.SBc15.L3.odd_dvd_two_pow hodd (orderOf_dvd_of_pow_eq_one hk'))
+  exact Subgroup.inclusion_injective hRHt (by rw [h3, map_one])
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf

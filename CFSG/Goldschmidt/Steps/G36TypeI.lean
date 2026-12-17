@@ -6,6 +6,7 @@ import CFSG.Walter.PSL2Facts.Even
 import CFSG.Walter.W67.Section4.Cor44A
 public import CFSG.Goldschmidt.StatementsG
 public import CFSG.LocalAnalysis.ComponentClassification.Helpers
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -59,7 +60,7 @@ theorem normalizer_le_normalizer_inf_centralizer {Q : Type*} [Group Q] [Finite Q
     Subgroup.normalizer (T : Set Q) ≤
       Subgroup.normalizer ((T ⊓ Subgroup.centralizer (T : Set Q) : Subgroup Q) : Set Q) := by
   intro x hx
-  apply mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall
   intro z hz
   obtain ⟨hzT, hzC⟩ := Subgroup.mem_inf.mp hz
   refine Subgroup.mem_inf.mpr ⟨(Subgroup.mem_normalizer_iff.mp hx z).mp hzT, ?_⟩
@@ -202,7 +203,7 @@ theorem exists_g36Borel (h32 : S_G32) (h : G36Hyp L A₀ T₀) (hI : IsGoldTypeI
   have hNZ : Subgroup.normalizer (Zb : Set (L ⧸ Z)) ≤ Subgroup.normalizer (Tb : Set (L ⧸ Z)) := by
     apply hmax
     · intro t ht
-      apply mem_normalizer_of_conj_mem
+      apply mem_normalizer_of_forall
       intro x hx
       have hxc := Subgroup.mem_centralizer_iff.mp hx.2 t ht
       rw [hxc, mul_inv_cancel_right]
@@ -225,7 +226,7 @@ theorem exists_g36Borel (h32 : S_G32) (h : G36Hyp L A₀ T₀) (hI : IsGoldTypeI
       rw [← hmap]
       exact Subgroup.le_normalizer_map π ⟨n, hn, rfl⟩
     · intro hn
-      apply mem_normalizer_of_conj_mem
+      apply mem_normalizer_of_forall
       intro a ha
       have h1 : π (n * a * n⁻¹) ∈ Zb := by
         rw [map_mul, map_mul, map_inv]

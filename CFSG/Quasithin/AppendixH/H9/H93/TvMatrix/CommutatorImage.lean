@@ -12,9 +12,6 @@ open CFSG.Quasithin CFSG.Open
 
 variable {n : ℕ}
 
-private theorem vec_sub_eq_add (a b : Fin n → ZMod 2) : a - b = a + b :=
-  funext fun i => CharTwo.sub_eq_add (a i) (b i)
-
 private def v1Sub (U : Submodule (ZMod 2) (Fin n → ZMod 2)) :
     @Subgroup (PairN n) CommGroup.toGroup where
   carrier := {x | ∃ y ∈ U, x = pairVec y 0}
@@ -58,7 +55,7 @@ private def trivOnQuot (U : Submodule (ZMod 2) (Fin n → ZMod 2)) :
       Matrix.one_mulVec] at h1
     have h2 : (h⁻¹ : GL (Fin n) (ZMod 2)).val *ᵥ x - x =
         x - (h⁻¹ : GL (Fin n) (ZMod 2)).val *ᵥ x := by
-      rw [vec_sub_eq_add, vec_sub_eq_add, add_comm]
+      rw [H13.L1447.sub_eq_add_vec, H13.L1447.sub_eq_add_vec, add_comm]
     rw [h2]
     exact h1
 
@@ -70,7 +67,7 @@ private theorem zpow_mulVec_sub_mem (A : GL (Fin n) (ZMod 2)) (k : ℤ) (x : Fin
 private theorem pairActN_pairVec_V1_comm (A : GL (Fin n) (ZMod 2)) (y : Fin n → ZMod 2) :
     pairActN n A (pairVec y 0) * (pairVec y 0)⁻¹ =
       pairVec ((A : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ y - y) 0 := by
-  rw [pairActN_pairVec, Matrix.mulVec_zero, pairVec_inv, pairVec_mul, add_zero, vec_sub_eq_add]
+  rw [pairActN_pairVec, Matrix.mulVec_zero, pairVec_inv, pairVec_mul, add_zero, H13.L1447.sub_eq_add_vec]
 
 theorem mem_commOn_V1n_zpowers_pairActN (A : GL (Fin n) (ZMod 2)) (x : PairN n) :
     x ∈ commOn (V1n n) (Subgroup.zpowers (pairActN n A)) ↔

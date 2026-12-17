@@ -18,12 +18,16 @@ namespace External
 
 universe u v
 
-/-- Huppert II.8.7: the norm on the multiplicative groups of finite fields is
-surjective. -/
-public theorem huppert_II_8_7_norm_surjective
-    (K : Type u) (L : Type v) [Field K] [Field L] [Algebra K L] [Finite L] :
-    Function.Surjective (Units.map (Algebra.norm K : L →* K)) :=
-  FiniteField.unitsMap_norm_surjective K L
-
 end External
 end CFSG.BenderSuzuki
+
+namespace CFSG
+
+public theorem _root_.CFSG.Quasithin.F112R.St84.Sp44.card_units_galoisField :
+    Nat.card (GaloisField 2 2)ˣ = 3 := by
+  have hF : Nat.card (GaloisField 2 2) = 4 := by
+    rw [GaloisField.card 2 2 (by norm_num)]
+    norm_num
+  rw [Nat.card_units, hF]
+
+end CFSG

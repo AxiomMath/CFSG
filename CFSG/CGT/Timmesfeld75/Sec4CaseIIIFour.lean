@@ -54,10 +54,10 @@ theorem Sec4Hyp.exists_rel_four (h : Sec4Hyp T T₁ a T₂)
   have hc₁₂ := h.cfg₁₂ hB
   have hcT₁ : Nat.card T₁ = 4 := by
     obtain ⟨x, hx⟩ := h.pair.conj
-    rw [hx, card_conjSubgroup, h4]
+    rw [hx, RankThree.GF2n.Stroth80.natCard_conjSubgroup, h4]
   have hcT₂ : Nat.card T₂ = 4 := by
     obtain ⟨x, hx⟩ := h.conj
-    rw [hx, card_conjSubgroup, h4]
+    rw [hx, RankThree.GF2n.Stroth80.natCard_conjSubgroup, h4]
   obtain ⟨⟨ℓ, hℓ⟩, hℓ1'⟩ := Subgroup.ne_bot_iff_exists_ne_one.1 hc₁.ne
   have hℓ1 : ℓ ≠ 1 := fun h' => hℓ1' (Subtype.ext h')
   obtain ⟨⟨ℓ₁, hℓ₁⟩, hℓ₁1'⟩ := Subgroup.ne_bot_iff_exists_ne_one.1 hc₁.ne₁
@@ -112,9 +112,9 @@ theorem Sec4Hyp.false_of_card_four (h : Sec4Hyp T T₁ a T₂)
   have ht₂N : t₂ ∉ sec4N T T₁ T₂ := fun hN => ht₂L (by
     rw [← inf_sec4N_right_eq (T := T) (T₁ := T₁)]
     exact ⟨ht₂, hN⟩)
-  have htt : t * t = 1 := elemAbelian_mul_self h.pair.wc.1 ht
-  have ht₁t₁ : t₁ * t₁ = 1 := elemAbelian_mul_self h.isWC₁.1 ht₁
-  have ht₂t₂ : t₂ * t₂ = 1 := elemAbelian_mul_self h.isWC₂.1 ht₂
+  have htt : t * t = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian h.pair.wc.1 ht
+  have ht₁t₁ : t₁ * t₁ = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian h.isWC₁.1 ht₁
+  have ht₂t₂ : t₂ * t₂ = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian h.isWC₂.1 ht₂
   have hS₂ : Sec3 T T₂ := sec3_of_conj_conj h.glob ⟨1, (conjSubgroup_one T).symm⟩ h.conj
     h.ne_left h.normIn_ne_bot
   have hM₂ : cfgM T T₂ ≤ sec4N T T₁ T₂ := by
@@ -140,12 +140,12 @@ theorem Sec4Hyp.false_of_card_four (h : Sec4Hyp T T₁ a T₂)
   obtain ⟨m, hm, hzm⟩ := hP _ hz
   have hzm' : (t₂ * t * t₁ * t) ^ m * ℓ = ℓ * (t₂ * t * t₁ * t) ^ m :=
     elemAbelian_mul_comm hNab hzm hℓN
-  have hrel := eq_of_relations (elemAbelian_mul_self hNab hℓN) (elemAbelian_mul_self hNab hℓ₁N)
-    (elemAbelian_mul_self hNab haN) (elemAbelian_mul_comm hNab hℓN hℓ₁N) r1 r2 r3 r4 r5 r6 r7 r8
+  have hrel := eq_of_relations (Sporadic.Co2Heavy.mul_self_of_isElemAbelian hNab hℓN) (Sporadic.Co2Heavy.mul_self_of_isElemAbelian hNab hℓ₁N)
+    (Sporadic.Co2Heavy.mul_self_of_isElemAbelian hNab haN) (elemAbelian_mul_comm hNab hℓN hℓ₁N) r1 r2 r3 r4 r5 r6 r7 r8
     r9 hm hzm'
   have ha' : a = ℓ * ℓ₁ := by
     have h1 : a = ℓ * ℓ₁⁻¹ := eq_mul_inv_of_mul_eq hrel
-    rwa [inv_eq_of_mul_eq_one_right (elemAbelian_mul_self hNab hℓ₁N)] at h1
+    rwa [inv_eq_of_mul_eq_one_right (Sporadic.Co2Heavy.mul_self_of_isElemAbelian hNab hℓ₁N)] at h1
   apply h.haL
   rw [ha']
   exact Subgroup.mul_mem _ (Subgroup.mem_sup_left (normIn_le T T₁ hℓ)) (Subgroup.mem_sup_right hℓ₁)

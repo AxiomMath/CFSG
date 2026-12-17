@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711PfCover
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -56,7 +57,7 @@ theorem autInner_cover {E Q : Type} [Group E] [Group Q] (q : E →* Q) (hq : Fun
     simp only [MulAut.conj_apply] at h1
     simp only [map_mul, map_inv, ← h1]
     group
-  have hσ1 := GorensteinWalter.perfect_central_automorphism_eq hperf σ 1 hσ
+  have hσ1 := perfect_central_automorphism_eq hperf σ 1 hσ
   refine ⟨g, MulEquiv.ext fun x => ?_⟩
   have := congrArg (fun τ : MulAut E => τ x) hσ1
   simp only [σ, MulEquiv.trans_apply, MulAut.conj_apply, MulAut.one_apply] at this

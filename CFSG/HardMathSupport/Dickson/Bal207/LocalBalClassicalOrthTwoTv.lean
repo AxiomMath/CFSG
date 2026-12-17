@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.OrthTwoAux.Quad
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -8,18 +10,10 @@ namespace CFSG.HardMathSupport.Dickson.Bal207.OrthRow.Two
 
 open Module QuadraticMap CFSG.RankThree.OrthogonalInvolutions
 
-theorem card_two_cases' {K : Type*} [Field K] (hK : Nat.card K = 2) (c : K) : c = 0 ∨ c = 1 :=
-  CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.OrthTwoAux.card_two_cases hK c
-
 section Tv
 
 variable {K : Type*} [Field K] [CharP K 2] {V : Type*} [AddCommGroup V] [Module K V]
   {Q : QuadraticForm K V}
-
-theorem add_self_vec (K : Type*) [Field K] [CharP K 2] {V : Type*} [AddCommGroup V] [Module K V]
-    (v : V) : v + v = 0 := by
-  have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
-  rw [← two_smul K, h2, zero_smul]
 
 noncomputable def tvMap (Q : QuadraticForm K V) (a : V) : V →ₗ[K] V :=
   LinearMap.id + (QuadraticMap.polarBilin Q a).smulRight a
@@ -31,7 +25,7 @@ theorem tvMap_apply (Q : QuadraticForm K V) (a v : V) :
 
 theorem tvMap_tvMap (Q : QuadraticForm K V) (a v : V) : tvMap Q a (tvMap Q a v) = v := by
   rw [tvMap_apply, tvMap_apply, polar_add_right, polar_smul_right, polar_self_eq_zero,
-    smul_eq_mul, mul_zero, add_zero, add_assoc, add_self_vec K, add_zero]
+    smul_eq_mul, mul_zero, add_zero, add_assoc, add_self_eq_zero_mod K, add_zero]
 
 noncomputable def tv (Q : QuadraticForm K V) (a : V) : V ≃ₗ[K] V :=
   LinearEquiv.ofInvolutive (tvMap Q a) (tvMap_tvMap Q a)
@@ -94,7 +88,7 @@ theorem rot_apply {a b : V} (hab : polar Q a b = 1) (v : V) :
 theorem rot_a {a b : V} (hab : polar Q a b = 1) : rot Q a b a = b := by
   have hba : polar Q b a = 1 := by rw [polar_comm]; exact hab
   rw [rot_apply hab, polar_self_eq_zero, hba, zero_smul, add_zero, one_smul, ← add_assoc,
-    add_self_vec K, zero_add]
+    add_self_eq_zero_mod K, zero_add]
 
 theorem rot_b {a b : V} (hab : polar Q a b = 1) : rot Q a b b = a + b := by
   rw [rot_apply hab, hab, polar_self_eq_zero, zero_smul, add_zero, one_smul, add_comm]
@@ -157,7 +151,7 @@ theorem rot_apply_add_self {a b : V} (hab : polar Q a b = 1) (v : V) :
   rw [rot_apply hab]
   calc v + polar Q a v • a + polar Q b v • (a + b) + v
       = (v + v) + (polar Q a v • a + polar Q b v • (a + b)) := by abel
-    _ = _ := by rw [add_self_vec K, zero_add]
+    _ = _ := by rw [add_self_eq_zero_mod K, zero_add]
 
 theorem three_dvd_of_rot_pow_apply_eq {a b : V} (hab : polar Q a b = 1) {m : ℕ}
     (h : (rot Q a b ^ m) a = a) : 3 ∣ m := by
@@ -201,7 +195,7 @@ theorem fixes_of_commute_rot (hK : Nat.card K = 2) {a b : V} (hab : polar Q a b 
     simpa using this
   have hGa : G a = rot Q a b (G b) + G b := by
     have : a = rot Q a b b + b := by
-      rw [hρb, add_assoc, add_self_vec K, add_zero]
+      rw [hρb, add_assoc, add_self_eq_zero_mod K, add_zero]
     conv_lhs => rw [this]
     rw [map_add, hcomm]
   have hmem : G a ∈ Submodule.span K ({a, b} : Set V) := by
@@ -211,7 +205,7 @@ theorem fixes_of_commute_rot (hK : Nat.card K = 2) {a b : V} (hab : polar Q a b 
         (Submodule.subset_span (by simp))))
   obtain ⟨c, d, hcd⟩ := Submodule.mem_span_pair.1 hmem
   obtain ⟨j, hj3, hGj⟩ : ∃ j : ℕ, j < 3 ∧ G a = ((rot Q a b) ^ j) a := by
-    rcases card_two_cases' hK c with rfl | rfl <;> rcases card_two_cases' hK d with rfl | rfl
+    rcases eq_zero_or_eq_one_of_card_eq_two hK c with rfl | rfl <;> rcases eq_zero_or_eq_one_of_card_eq_two hK d with rfl | rfl
     · exfalso
       apply ha0
       have : G a = 0 := by simpa using hcd.symm

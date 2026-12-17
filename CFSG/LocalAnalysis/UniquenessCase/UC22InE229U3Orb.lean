@@ -52,7 +52,7 @@ theorem uc22ine229u3orb_rank_sum {Y : Type*} [Group Y] [Finite Y] {ι : Type*} [
     exact (CFSG.LocalCores.distinct_components_commute (UC6S846.isComponent_image (hsn i) (hqs i))
       (UC6S846.isComponent_image (hsn j) (hqs j))).resolve_left hne
   have hEcard : ∀ i, Nat.card ((E i).map π) = q ^ a i := fun i => by
-    rw [UC6S846.card_map_of_disjoint_ker π (E i) (hdisj (hEel i)), hEc i]
+    rw [RankThree.PartTwo.Sec13.F135Last.lift_card_map_of_disjoint π (E i) (hdisj (hEel i)), hEc i]
   have hcenI : ∀ i, ∀ e ∈ E i, (∀ b ∈ (A i).map π, b * π e = π e * b) → π e = 1 := by
     intro i e he hc
     have hx : (QuotientGroup.mk (⟨e, hEA i he⟩ : ↥(A i)) : ↥(A i) ⧸ CFSG.pCore 2 ↥(A i)) ∈
@@ -74,7 +74,7 @@ theorem uc22ine229u3orb_rank_sum {Y : Type*} [Group Y] [Finite Y] {ι : Type*} [
     intro S
     induction S using Finset.induction_on with
     | empty =>
-      refine ⟨⊥, isElemAbelian_bot q, ?_, by simp⟩
+      refine ⟨⊥, PartOne.Section8.isElemAbelian_bot_aux q, ?_, by simp⟩
       simp
     | insert j S hjS ih =>
       obtain ⟨W, hWel, hWcard, hWle⟩ := ih
@@ -105,7 +105,7 @@ theorem uc22ine229u3orb_rank_sum {Y : Type*} [Group Y] [Finite Y] {ι : Type*} [
   obtain ⟨Q₁, -, hQ₁map, hQ₁disj⟩ :=
     UC6S846.exists_lift_pGroup π (QuotientGroup.mk'_surjective _) hker hq hq2 W hWel.isPGroup
   refine ⟨Q₁, UC6S846.isElemAbelian_of_disjoint_ker π Q₁ hQ₁disj (by rw [hQ₁map]; exact hWel), ?_⟩
-  rw [← UC6S846.card_map_of_disjoint_ker π Q₁ hQ₁disj, hQ₁map, hWcard]
+  rw [← RankThree.PartTwo.Sec13.F135Last.lift_card_map_of_disjoint π Q₁ hQ₁disj, hQ₁map, hWcard]
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -117,7 +117,7 @@ theorem uc22ine229u3orb_normalizes {M Y : Subgroup G} (hY : Y ∈ calC M) {y : G
   by_contra hyn
   let f : ℕ → MulAut G := fun i => MulAut.conj (y ^ i)
   have hM : ∀ i, M.map (f i).toMonoidHom = M := fun i =>
-    UC6S846.mem_normalizer_iff_map_conj.1 (Subgroup.le_normalizer (M.pow_mem hy i))
+    sz32b_mem_normalizer_iff_map.1 (Subgroup.le_normalizer (M.pow_mem hy i))
   have hYi : ∀ i, Y.map (f i).toMonoidHom ∈ calC M := fun i => UC6S846.calC_map M (f i) (hM i) hY
   have hYiM : ∀ i, Y.map (f i).toMonoidHom ≤ M := fun i => (hYi i).1.le
   have hdist : ∀ i j : ℕ, i < j → j < 4 → Y.map (f i).toMonoidHom ≠ Y.map (f j).toMonoidHom := by
@@ -133,7 +133,7 @@ theorem uc22ine229u3orb_normalizes {M Y : Subgroup G} (hY : Y ∈ calC M) {y : G
     rw [h1] at heq
     have h2 : Y = Y.map (f (j - i)).toMonoidHom := Subgroup.map_injective (f i).injective heq
     exact hyn (CFSG.RepresentationTheory.pow_mem_normalizer_of_prime hr (by omega) (by omega)
-      (by rw [← hyr]; exact pow_orderOf_eq_one y) (UC6S846.mem_normalizer_iff_map_conj.2 h2.symm))
+      (by rw [← hyr]; exact pow_orderOf_eq_one y) (sz32b_mem_normalizer_iff_map.2 h2.symm))
   have hXel : IsElemAbelian q X := UC6S898.isElemAbelian_of_card_prime hq hXc
   have hEi : ∀ i, X.map (f i).toMonoidHom ≤ Y.map (f i).toMonoidHom := fun i =>
     Subgroup.map_mono hXY
@@ -163,7 +163,7 @@ theorem uc22ine229u3orb_normalizes {M Y : Subgroup G} (hY : Y ∈ calC M) {y : G
     Finset.univ
   have hsum : (∑ i ∈ (Finset.univ : Finset (Fin 4)), (fun _ : Fin 4 => 1) i) = 4 := by simp
   rw [hsum] at hWcard
-  have h4 := UC6S846.le_pRank' hq (E := W.map M.subtype) (H := M) (Subgroup.map_subtype_le W)
+  have h4 := GLTheoremA.S11.y10xE_le_pRank hq (E := W.map M.subtype) (H := M) (Subgroup.map_subtype_le W)
     (hWel.map _) (by rw [Subgroup.card_map_of_injective M.subtype_injective, hWcard])
   omega
 
@@ -196,6 +196,6 @@ theorem uc22ine229u3orb_two_le_pRank (hSyl : UCK.U3SylOmega) {M Y : Subgroup G} 
     obtain ⟨B₀, hB₀B, hB₀el, hB₀c, hB₀Y⟩ := uc22ine229_exists_kernel hY.1 hp hBN hBel hBc
       (uc22ine229_card_le_of_not_dvd hX hp hp2 hp3 hpn ((hBel.subgroupOf _).map _))
     exact uc22ine229_exists_copy hY.1.le hp hp2 hq hq2 (hB₀B.trans hBM) hB₀el hB₀c hB₀Y hEY hEq
-  exact UC6S846.le_pRank' hp (le_inf hB₁M hB₁C) hB₁el hB₁c
+  exact GLTheoremA.S11.y10xE_le_pRank hp (le_inf hB₁M hB₁C) hB₁el hB₁c
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22

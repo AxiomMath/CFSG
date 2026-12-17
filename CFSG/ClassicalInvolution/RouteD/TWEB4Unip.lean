@@ -3,6 +3,7 @@ module
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.ClassicalInvolution.Models.OrthogonalPairs.Frame
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.LinearAlgebra.Matrix.Kronecker
 
 public section
 
@@ -16,12 +17,6 @@ set_option linter.unusedSectionVars false
 section Matrix
 
 variable {K : Type} [Field K]
-
-theorem mul_self_eq_trace_smul (N : Matrix (Fin 2) (Fin 2) K) :
-    N * N = N.trace • N - N.det • (1 : Matrix (Fin 2) (Fin 2) K) := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.trace_fin_two, Matrix.det_fin_two] <;> ring
 
 theorem sq_sub_one_eq_zero {p : ℕ} [Fact p.Prime] [CharP K p] {A : Matrix (Fin 2) (Fin 2) K}
     (hA : A ^ p = 1) : (A - 1) * (A - 1) = 0 := by
@@ -38,7 +33,7 @@ theorem sq_sub_one_eq_zero {p : ℕ} [Fact p.Prime] [CharP K p] {A : Matrix (Fin
   have hdet : N.det = 0 := by
     have : N.det ^ p = 0 := by rw [← Matrix.det_pow, hNp, Matrix.det_zero]
     exact pow_eq_zero_iff (Nat.Prime.ne_zero Fact.out) |>.mp this
-  have hsq : N * N = N.trace • N := by rw [mul_self_eq_trace_smul, hdet]; simp
+  have hsq : N * N = N.trace • N := by rw [fin_two_mul_self, hdet]; simp
   have hpow : ∀ k : ℕ, N ^ (k + 1) = N.trace ^ k • N := by
     intro k
     induction k with
@@ -77,7 +72,7 @@ theorem exists_unipotent_data {p : ℕ} [Fact p.Prime] [CharP K p]
   let L : V →ₗ[K] V := (F.La A).toLinearMap - LinearMap.id
   have hLv : ∀ v, L v = F.incl (((A : Matrix (Fin 2) (Fin 2) K) - 1) * F.coords v) := by
     intro v
-    simp only [L, LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply]
+    simp only [L, LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply]
     rw [F.La_apply, sub_mul, one_mul]
     abel
   have hL1 : ∀ v, F.La A v = v + L v := fun v => by simp [L]

@@ -4,8 +4,6 @@ public import CFSG.Quasithin.H13.A5Setting
 public import CFSG.GH74.QTGen4.U42.Coords
 public meta import CFSG.Quasithin.H13.A5Setting
 public meta import Mathlib.GroupTheory.SemidirectProduct
-public import CFSG.Foundations
-public meta import CFSG.Foundations
 public meta import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
 public meta import CFSG.LocalAnalysis.ComponentClassification.Helpers
@@ -18,6 +16,8 @@ public import CFSG.Quasithin.Background.F9Basic
 public meta import CFSG.Quasithin.Background.F9Basic
 public import CFSG.Quasithin.Background.G2A5Setting
 public meta import CFSG.Quasithin.Background.G2A5Setting
+public import CFSG.Foundations.Catalog
+public meta import CFSG.Foundations.Catalog
 
 public section
 
@@ -175,12 +175,6 @@ theorem card_Bc : Nat.card Bc = 192 := by
 
 theorem card_Bhc : Nat.card Bhc = 384 := by
   rw [Nat.card_eq_fintype_card]
-  decide +kernel
-
-theorem card_alt5 : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  have e : Nat.card (alternatingGroup (Fin 5)) = Nat.card {σ : Equiv.Perm (Fin 5) // σ.sign = 1} :=
-    Nat.card_congr (Equiv.subtypeEquivRight fun σ => Equiv.Perm.mem_alternatingGroup)
-  rw [e, Nat.card_eq_fintype_card]
   decide +kernel
 
 end CFSG.GH74.QTGen4.U42

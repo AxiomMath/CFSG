@@ -1,6 +1,12 @@
 module
+public import CFSG.ThirdParty.QiuzhenCFSG.Theory.Character.BrauerPermutation
+public import CFSG.ThirdParty.QiuzhenCFSG.Theory.Character.BrauerSuzuki
+public import CFSG.ThirdParty.QiuzhenCFSG.Theory.Character.CharacterValues
+public import CFSG.ThirdParty.QiuzhenCFSG.Theory.Character.CrossCharBrauer
+public import CFSG.ThirdParty.QiuzhenCFSG.Theory.Character.DegreeBounds
+public import CFSG.ThirdParty.QiuzhenCFSG.Theory.Character.Divisibility
+public import CFSG.ThirdParty.QiuzhenCFSG.Theory.Character.Integrality
 
-public import CFSG.ThirdParty.QiuzhenCFSG.Theory.Character
 
 namespace CFSG
 end CFSG
@@ -1226,19 +1232,6 @@ public lemma scalarProduct_eq_characterProduct_of_char {χ ψ : ClassFunction G}
   intro g hg
   rw [star_char_eq_char_inv hψ g]
 
-/-- The star-form self-product of an irreducible character is 1. -/
-public lemma irreducible_scalarProduct_self {χ : ClassFunction G}
-    (hχ : IsIrreducibleCharacter χ) : scalarProduct G χ χ = 1 := by
-  rw [scalarProduct_eq_characterProduct_of_char (isCharacter_of_isIrreducibleCharacter hχ)]
-  exact irreducibleCharacter_self hχ
-
-/-- Star-form orthogonality of distinct irreducible characters. -/
-public lemma irreducible_scalarProduct_of_ne {χ ψ : ClassFunction G}
-    (hχ : IsIrreducibleCharacter χ) (hψ : IsIrreducibleCharacter ψ) (h : χ ≠ ψ) :
-    scalarProduct G χ ψ = 0 := by
-  rw [scalarProduct_eq_characterProduct_of_char (isCharacter_of_isIrreducibleCharacter hψ)]
-  exact irreducibleCharacters_orthogonal hχ hψ h
-
 /-- The star-form norm of a decomposition with distinct irreducibles equals the sum of the
 squared coefficients. -/
 public lemma decomp_scalarProduct {ι : Type v} [Fintype ι]
@@ -1265,12 +1258,12 @@ public lemma decomp_scalarProduct {ι : Type v} [Fintype ι]
             refine Finset.sum_eq_single i ?_ ?_
             · intro j hj hji
               have hsp : scalarProduct G (χs i) (χs j) = 0 := by
-                exact irreducible_scalarProduct_of_ne (hirr i) (hirr j) (hdist i j hji.symm)
+                exact scalarProduct_irreducible_orthogonal (hirr i) (hirr j) (hdist i j hji.symm)
               simp [hsp]
             · intro hnot
               exact (hnot (Finset.mem_univ i)).elim
     _ = ((ms i : ℤ) : ℂ)^2 := by
-            simp [irreducible_scalarProduct_self (hirr i), pow_two]
+            simp [scalarProduct_irreducible_self (hirr i), pow_two]
 
 /-- A sum of squares of integers in `ℂ` equals the same sum in `ℝ`. -/
 public lemma int_sq_sum_real {ι : Type v} [Fintype ι] {m : ι → ℤ} {k : ℕ}
@@ -1514,7 +1507,7 @@ public lemma decomp_scalarProduct_irreducible {ι : Type v} [Fintype ι]
     by_contra hnone
     have hall : ∀ i, scalarProduct G χ (χs i) = 0 := by
       intro i
-      exact irreducible_scalarProduct_of_ne hχ (hirr i) (fun hEq => hnone ⟨i, hEq.symm⟩)
+      exact scalarProduct_irreducible_orthogonal hχ (hirr i) (fun hEq => hnone ⟨i, hEq.symm⟩)
     have hzero : scalarProduct G χ (∑ i, (ms i : ℂ) • χs i) = 0 := by
       rw [hsum]
       simp [hall]
@@ -1528,14 +1521,14 @@ public lemma decomp_scalarProduct_irreducible {ι : Type v} [Fintype ι]
             refine Finset.sum_eq_single i₀ ?_ ?_
             · intro j hj hji
               have hsp : scalarProduct G χ (χs j) = 0 := by
-                exact irreducible_scalarProduct_of_ne hχ (hirr j)
+                exact scalarProduct_irreducible_orthogonal hχ (hirr j)
                   (fun hEq => hdist j i₀ hji (by simpa [hχi₀] using hEq.symm))
               simp [hsp]
             · intro hnot
               exact (hnot (Finset.mem_univ i₀)).elim
     _ = (ms i₀ : ℂ) := by
             rw [hχi₀]
-            simp [irreducible_scalarProduct_self hχ]
+            simp [scalarProduct_irreducible_self hχ]
 
 /-- The decomposition machinery for `(χ, ψ) = 1` with `χ` irreducible and `ψ`
 a character: `ψ = Σ ms·χs`, the coefficient of `χ` is `1`, and all
@@ -2153,6 +2146,7 @@ private theorem regularRep_char_sum {G : Type u} [Group G] [Fintype G] [Decidabl
     rw [Finsupp.lmapDomain_apply, Finsupp.mapDomain_single]
     simp [b]
     rw [Finsupp.single_apply]
+    exact if_congr eq_comm rfl rfl
   calc
     (regularRep G).character g
         = (LinearMap.trace ℂ (G →₀ ℂ)) ((regularRep G) g) := rfl
@@ -2281,7 +2275,7 @@ public noncomputable instance instFintypeIrr (G : Type u) [Group G] [Fintype G] 
     have hEq : χs i = ν.1 := by
       by_contra hnei
       have h0 : scalarProduct G ν.1 (χs i) = 0 :=
-        irreducible_scalarProduct_of_ne ν.2 (hirr i) (fun hEq => hnei hEq.symm)
+        scalarProduct_irreducible_orthogonal ν.2 (hirr i) (fun hEq => hnei hEq.symm)
       exact hspi h0
     exact ⟨i, hEq⟩
   refine Fintype.ofSurjective (fun i : ι => ⟨χs i, hirr i⟩) ?_
@@ -2310,10 +2304,10 @@ public theorem classFunction_eq_sum_irr_coeffs {G : Type u} [Group G] [Fintype G
             rw [scalarProduct_smul_left]
       _ = (ms i : ℂ) := by
             rw [Finset.sum_eq_single i]
-            · simp [irreducible_scalarProduct_self (hirr i)]
+            · simp [scalarProduct_irreducible_self (hirr i)]
             · intro j hj hji
               simp [
-                irreducible_scalarProduct_of_ne (hirr j) (hirr i) (hdist j i hji)]
+                scalarProduct_irreducible_orthogonal (hirr j) (hirr i) (hdist j i hji)]
             · intro hnot
               exact (hnot (Finset.mem_univ i)).elim
   have hocc' : ∀ ν : {ν : ClassFunction G // IsIrreducibleCharacter ν},
@@ -2341,7 +2335,7 @@ public theorem classFunction_eq_sum_irr_coeffs {G : Type u} [Group G] [Fintype G
     have hEq : χs i = ν.1 := by
       by_contra hnei
       have h0 : scalarProduct G (χs i) ν.1 = 0 :=
-        irreducible_scalarProduct_of_ne (hirr i) ν.2 hnei
+        scalarProduct_irreducible_orthogonal (hirr i) ν.2 hnei
       exact hspi h0
     exact ⟨i, hEq⟩
   have hsum1 : (∑ ν : {ν : ClassFunction G // IsIrreducibleCharacter ν},
@@ -2718,5 +2712,95 @@ public theorem char_apply_central_sign {t : G} (htc : ∀ g : G, t * g = g * t)
     simpa using ht'
 
 end CentralValues
+
+end CFSG.BenderGlauberman
+
+end
+
+namespace CFSG.BenderGlauberman
+universe u
+open CFSG
+open scoped BigOperators
+open scoped commutatorElement
+open scoped Pointwise
+open Theory.Character
+
+public lemma isClassFunction_sub_irr {H : Type u} [Group H] [Fintype H]
+    {μ ν : ClassFunction H} (hμ : IsIrreducibleCharacter μ)
+    (hν : IsIrreducibleCharacter ν) : IsClassFunction (μ - ν) := by
+  intro x g
+  have hμx := isCharacter_isClassFunction (isCharacter_of_isIrreducibleCharacter hμ) x g
+  have hνx := isCharacter_isClassFunction (isCharacter_of_isIrreducibleCharacter hν) x g
+  simp [hμx, hνx]
+
+end CFSG.BenderGlauberman
+
+namespace CFSG.BenderGlauberman
+open CFSG
+open scoped BigOperators
+open scoped TensorProduct
+open Theory.Character
+universe u v
+variable {G : Type u} {H : Type v} [Group G] [Group H] [Fintype G] [Fintype H]
+
+/-- The `g⁻¹`-form scalar product of two product characters factors as the
+product of the scalar products of its factors. -/
+public theorem scalarProductInv_prod_mul' (α α' : ClassFunction G) (β β' : ClassFunction H) :
+    scalarProductInv (G × H) (fun p : G × H => α p.1 * β p.2)
+      (fun p : G × H => α' p.1 * β' p.2) =
+    scalarProductInv G α α' * scalarProductInv H β β' := by
+  classical
+  unfold scalarProductInv
+  have hsum : (∑ p : G × H, (α p.1 * β p.2) * (α' p.1⁻¹ * β' p.2⁻¹)) =
+      (∑ g : G, α g * α' g⁻¹) * (∑ h : H, β h * β' h⁻¹) := by
+    rw [Fintype.sum_prod_type]
+    calc
+      (∑ g : G, ∑ h : H, (α g * β h) * (α' g⁻¹ * β' h⁻¹))
+          = ∑ g : G, (α g * α' g⁻¹) * (∑ h : H, β h * β' h⁻¹) := by
+              refine Finset.sum_congr rfl ?_
+              intro g hg
+              rw [Finset.mul_sum]
+              refine Finset.sum_congr rfl ?_
+              intro h hh
+              ring
+      _ = (∑ g : G, α g * α' g⁻¹) * (∑ h : H, β h * β' h⁻¹) := by
+              rw [Finset.sum_mul]
+  rw [Nat.card_prod]
+  change (↑(Nat.card G * Nat.card H))⁻¹ *
+      (∑ p : G × H, (α p.1 * β p.2) * (α' p.1⁻¹ * β' p.2⁻¹)) =
+    ((↑(Nat.card G))⁻¹ * (∑ g : G, α g * α' g⁻¹)) *
+      ((↑(Nat.card H))⁻¹ * (∑ h : H, β h * β' h⁻¹))
+  rw [hsum]
+  have hG0 : (Nat.card G : ℂ) ≠ 0 := by
+    exact_mod_cast (Nat.card_pos (α := G)).ne'
+  have hH0 : (Nat.card H : ℂ) ≠ 0 := by
+    exact_mod_cast (Nat.card_pos (α := H)).ne'
+  rw [Nat.cast_mul]
+  field_simp [hG0, hH0]
+
+end CFSG.BenderGlauberman
+
+namespace CFSG.BenderGlauberman
+universe u
+open CFSG
+open scoped BigOperators
+open scoped TensorProduct
+open Theory.Character
+
+/-- An irreducible character is an irreducible conj-class character. -/
+public theorem isIrreducibleConjCharacter_of_isIrreducibleCharacter {G : Type u} [Group G] [Finite G]
+    {φ : ClassFunction G} (hφ : IsIrreducibleCharacter φ) :
+    IsIrreducibleConjCharacter (toConjClassFunction φ (irreducibleCharacter_isClassFunction hφ)) := by
+  classical
+  let : Fintype G := Fintype.ofFinite G
+  rcases hφ with ⟨n, ρ, hρ, hφeq⟩
+  constructor
+  · refine ⟨n, ρ, ?_⟩
+    cases hφeq
+    exact toConjClassFunction_eq_of_apply (phi := ρ.character)
+      (hphi := irreducibleCharacter_isClassFunction (φ := ρ.character) ⟨n, ρ, hρ, rfl⟩)
+      (Phi := characterClassFunction ρ) (by intro g; rfl)
+  · rw [classFunctionInner_toConjClassFunction]
+    exact scalarProduct_irreducible_self ⟨n, ρ, hρ, hφeq⟩
 
 end CFSG.BenderGlauberman

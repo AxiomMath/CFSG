@@ -39,9 +39,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
  (2, 2, .tv (2, []) (3, []) 1 4),
  (3, 0, .tvk (2, []) (2, [3]) 2 1)]
 
-theorem hsymm : ∀ i j, (CartanMatrix.A 3) i j = (CartanMatrix.A 3) j i := fun i j =>
-  Matrix.IsSymm.apply (CartanMatrix.A_isSymm 3) j i
-
 theorem hdet : (CartanMatrix.A 3).det = 4 := by rw [CartanMatrix.A_det]; norm_num
 
 theorem hadj : adj * CartanMatrix.A 3 = (4 : ℤ) • (1 : Matrix (Fin 3) (Fin 3) ℤ) := by decide
@@ -56,7 +53,7 @@ theorem hcell5 : GGCellCheck 5 (CartanMatrix.A 3) 2 1 adj 4 cell5 := by
   unfold GGCellCheck; decide +kernel
 
 theorem ok : GGResIIShapeOK (CartanMatrix.A 3) 2 1 := by
-  refine ggResII_shape_ok hsymm (by decide) hadj (L := exc) (by decide) hchk ?_ ?_
+  refine ggResII_shape_ok A3b0c1.hsymm (by decide) hadj (L := exc) (by decide) hchk ?_ ?_
   · intro q hq hq2 _ hd
     simp only [exc, List.mem_cons, List.not_mem_nil, or_false] at hq
     rcases hq with rfl | rfl | rfl

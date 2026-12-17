@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.OddStandard.HigherRank.F3.IdentHopf
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.F3.IdentPull
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.F3.IdentCentral
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.F3.IdentCover
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -75,33 +76,6 @@ theorem even_card_fusionZStar {K : Type} [Group K] [Finite K] {w : K} (hw : orde
   rw [even_iff_two_dvd, ← h2]
   exact orderOf_dvd_natCard _
 
-theorem orderOf_mk_pPrimeCore_two {K : Type} [Group K] [Finite K] {w : K} (hw : orderOf w = 2) :
-    orderOf (QuotientGroup.mk' (pPrimeCore 2 K) w) = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hw2 : w ^ 2 = 1 := by
-    rw [← hw]
-    exact pow_orderOf_eq_one w
-  have hy2 : (QuotientGroup.mk' (pPrimeCore 2 K) w) ^ 2 = 1 := by
-    rw [← map_pow, hw2, map_one]
-  have hyne : QuotientGroup.mk' (pPrimeCore 2 K) w ≠ 1 := by
-    intro h
-    have hwmem : w ∈ pPrimeCore 2 K := by
-      rw [← QuotientGroup.eq_one_iff (N := pPrimeCore 2 K) w]
-      simpa [QuotientGroup.mk'_apply] using h
-    have hdvd : orderOf (⟨w, hwmem⟩ : pPrimeCore 2 K) ∣ Nat.card (pPrimeCore 2 K) :=
-      orderOf_dvd_natCard _
-    rw [Subgroup.orderOf_mk, hw] at hdvd
-    exact (Nat.prime_two.coprime_iff_not_dvd.mp
-      (pPrimeCore_coprime_card (p := 2) (G := K))) hdvd
-  exact orderOf_eq_prime hy2 hyne
-
-theorem mk_mem_center {A : Type} [Group A] (N : Subgroup A) [N.Normal] {a : A}
-    (ha : a ∈ center A) : QuotientGroup.mk' N a ∈ center (A ⧸ N) := by
-  rw [Subgroup.mem_center_iff]
-  intro q
-  obtain ⟨b, rfl⟩ := QuotientGroup.mk'_surjective N q
-  rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp ha b]
-
 end Helpers
 
 theorem exists_cover_with_lift (hGA : ComponentClassification.TBLit.GriessMultipliersAllModels)
@@ -116,7 +90,7 @@ theorem exists_cover_with_lift (hGA : ComponentClassification.TBLit.GriessMultip
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨hstar, hdef⟩ := exists_deficiency hGA hK2 hKchev hnot (even_card_fusionZStar hw hwc)
   obtain ⟨S, _, _, π, hπs, hSp, hπk, hlift⟩ := exists_hopf_cover_data hK2.2
-    (mk_mem_center (pPrimeCore 2 K) hwc) (orderOf_mk_pPrimeCore_two hw) hstar hdef
+    (mk'_mem_center (pPrimeCore 2 K) hwc) (orderOf_mk_pPrimeCore_two hw) hstar hdef
   obtain ⟨P₀, _, _, ρ, σ, hP₀, hρs, hρk, hcomm⟩ := exists_perfect_pullback π
     ((QuotientGroup.mk' (pPrimeCore 2 K)).comp J.subtype) hπs hπk hJ
   have hwJ2 : (⟨w, hwJ⟩ : ↥J) ^ 2 = 1 := by
@@ -155,7 +129,7 @@ theorem false_of_pumped (hGA : ComponentClassification.TBLit.GriessMultipliersAl
     exact Subtype.ext (Subgroup.mem_center_iff.mp hwc (j : K))
   have hfxc : f x ∈ center (↥J ⧸ pPrimeCore 2 ↥J) := by
     rw [hfx]
-    exact mk_mem_center (pPrimeCore 2 ↥J) hwJc
+    exact mk'_mem_center (pPrimeCore 2 ↥J) hwJc
   have hfx2 : f x ^ 2 = 1 := by
     rw [hfx, ← map_pow]
     have : (⟨w, hwJ⟩ : ↥J) ^ 2 = 1 := by

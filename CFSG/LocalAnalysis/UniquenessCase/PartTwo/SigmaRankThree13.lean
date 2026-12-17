@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.RankThreeUC.AGL81CNineFive
 import CFSG.LocalAnalysis.RankThreeUC.TheoremDReductions
 import CFSG.LocalAnalysis.RankThreeUC.ProofSupport.ClauseBMap.ClauseBMap
 import CFSG.LocalAnalysis.AGL81TheoremCD.AlmostStrongCoreMap
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -19,9 +20,9 @@ theorem IsWitness.smul {p : ℕ} (hp : 1 < p) {P : Sylow p G} {M : Subgroup G}
     (hw : IsWitness p P M) (g : G) :
     IsWitness p (g • P) (M.map (MulAut.conj g).toMonoidHom) := by
   have hc := hw.isCoreWitness.map hp (MulAut.conj g)
-  rw [← sylow_conjugate_eq_map] at hc
+  rw [← sylow_smul_subgroup_eq] at hc
   refine ⟨hc.maxLocal, hc.u0, ?_, hc.u2⟩
-  rw [sylow_conjugate_eq_map]
+  rw [sylow_smul_subgroup_eq]
   rcases hw.u1 with h1 | h2 | ⟨h3, hC⟩
   · left
     rw [← gamma_map_automorphism 1 p hp]

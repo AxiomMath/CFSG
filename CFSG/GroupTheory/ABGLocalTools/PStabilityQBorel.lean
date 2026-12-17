@@ -12,6 +12,8 @@ import Mathlib.RingTheory.Polynomial.Cyclotomic.Basic
 import Mathlib.RingTheory.IntegralDomain
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 import Mathlib.RingTheory.ZMod.Torsion
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -67,7 +69,7 @@ theorem eq_uT_of_borelDiag_eq_one {A : borelSL2 F} (h : borelDiag A = 1) :
       uT ((A : Matrix.SpecialLinearGroup (Fin 2) F) 0 1) := by
   have h10 : (A : Matrix.SpecialLinearGroup (Fin 2) F) 1 0 = 0 := A.2
   have h00 : (A : Matrix.SpecialLinearGroup (Fin 2) F) 0 0 = 1 := h
-  have hdet := det_eq (A : Matrix.SpecialLinearGroup (Fin 2) F)
+  have hdet := entries_det (A : Matrix.SpecialLinearGroup (Fin 2) F)
   rw [h00, h10, one_mul, mul_zero, sub_zero] at hdet
   apply Subtype.ext
   rw [coe_uT]
@@ -76,7 +78,7 @@ theorem eq_uT_of_borelDiag_eq_one {A : borelSL2 F} (h : borelDiag A = 1) :
 
 theorem borel_mul_uT_mul_inv {A : Matrix.SpecialLinearGroup (Fin 2) F} (hA : A 1 0 = 0) (t : F) :
     A * uT t * A⁻¹ = uT (A 0 0 ^ 2 * t) := by
-  have hdet := det_eq A
+  have hdet := entries_det A
   rw [hA, mul_zero, sub_zero] at hdet
   apply Subtype.ext
   rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul,
@@ -91,15 +93,10 @@ variable [Finite F]
 theorem uT_pow_card (t : F) : uT t ^ Nat.card F = 1 := by
   classical
   have : Fintype F := Fintype.ofFinite F
-  rw [uT_pow, Nat.card_eq_fintype_card, FiniteField.cast_card_eq_zero, zero_mul]
+  rw [uT_pow, Nat.card_eq_fintype_card, Nat.cast_card_eq_zero, zero_mul]
   apply Subtype.ext
   rw [coe_uT, Matrix.SpecialLinearGroup.coe_one]
   simp [Matrix.one_fin_two]
-
-theorem eq_one_of_pow_coprime {G : Type*} [Group G] {x : G} {m n : ℕ} (hmn : Nat.Coprime m n)
-    (hm : x ^ m = 1) (hn : x ^ n = 1) : x = 1 := by
-  have := pow_gcd_eq_one.mpr ⟨hm, hn⟩
-  rwa [hmn.gcd_eq_one, pow_one] at this
 
 theorem twoSubgroupsCyclic_borelSL2 (hodd : Odd (Nat.card F)) :
     TwoSubgroupsCyclic (borelSL2 F) := by
@@ -117,7 +114,7 @@ theorem twoSubgroupsCyclic_borelSL2 (hodd : Odd (Nat.card F)) :
       rw [← Subgroup.coe_pow, hk, Subgroup.coe_one]
     have hcop : Nat.Coprime (Nat.card F) (2 ^ k) :=
       Nat.Coprime.pow_right k (Nat.coprime_two_right.mpr hodd)
-    exact Subtype.ext (eq_one_of_pow_coprime hcop h1 h2)
+    exact Subtype.ext (eq_one_of_pow_eq_one_of_coprime hcop h1 h2)
   have hinj : Function.Injective f := by
     intro a b hab
     have : f (a * b⁻¹) = 1 := by
@@ -160,7 +157,7 @@ theorem pCore_borelSL2_eq_bot {p : ℕ} [Fact p.Prime] (hp : p ≠ 2)
     have hcq : c ^ Nat.card F = 1 := by
       apply Subtype.ext
       rw [Subgroup.coe_pow, eq_uT_of_borelDiag_eq_one hcdiag, uT_pow_card, Subgroup.coe_one]
-    exact eq_one_of_pow_coprime (hcopq m) hcq hcm
+    exact eq_one_of_pow_eq_one_of_coprime (hcopq m) hcq hcm
   have hcomm : ((π : borelSL2 F) : Matrix.SpecialLinearGroup (Fin 2) F) * uT 1 *
       ((π : borelSL2 F) : Matrix.SpecialLinearGroup (Fin 2) F)⁻¹ = uT 1 := by
     have h := congrArg (fun x : borelSL2 F => ((x * u : borelSL2 F) :
@@ -181,7 +178,7 @@ theorem pCore_borelSL2_eq_bot {p : ℕ} [Fact p.Prime] (hp : p ≠ 2)
   have hcop2 : Nat.Coprime (2 * Nat.card F) (p ^ k) := by
     refine Nat.Coprime.mul_left ?_ (hcopq k)
     exact Nat.Coprime.pow_right k ((Nat.coprime_primes Nat.prime_two hpp).mpr hp.symm)
-  exact (eq_one_of_pow_coprime hcop2 hπ2q hπk).symm ▸ Subgroup.mem_bot.mpr rfl
+  exact (eq_one_of_pow_eq_one_of_coprime hcop2 hπ2q hπk).symm ▸ Subgroup.mem_bot.mpr rfl
 
 end Borel
 
@@ -247,7 +244,7 @@ theorem exists_sl2_first_column {v : Fin 2 → F} (hv : v ≠ 0) :
 theorem inv_mul_mul_apply_of_eigenvector {g P : Matrix.SpecialLinearGroup (Fin 2) F}
     {μ : F} (hv : (g : Matrix (Fin 2) (Fin 2) F) *ᵥ ![P 0 0, P 1 0] = μ • ![P 0 0, P 1 0]) :
     (P⁻¹ * g * P) 1 0 = 0 ∧ (P⁻¹ * g * P) 0 0 = μ := by
-  have hdet := det_eq P
+  have hdet := entries_det P
   have h0 := congrFun hv 0
   have h1 := congrFun hv 1
   simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two] at h0 h1
@@ -459,6 +456,6 @@ theorem sl2OddNormal : SL2OddNormal := by
   have hxN : x ^ Nat.card N = 1 := by
     have := pow_card_eq_one' (G := N) (x := ⟨x, hx⟩)
     exact congrArg Subtype.val this
-  exact eq_one_of_pow_coprime (Nat.coprime_two_left.mpr hNodd) hx2 hxN
+  exact eq_one_of_pow_eq_one_of_coprime (Nat.coprime_two_left.mpr hNodd) hx2 hxN
 
 end CFSG.ABGLocalTools

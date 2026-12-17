@@ -56,7 +56,7 @@ theorem card_mod_four_of_inner (hp2 : p ≠ 2) {l : K} (hl4 : l ^ 4 = 1)
     obtain ⟨k, hk⟩ : ∃ k, p ^ f = 4 * k + 3 := ⟨p ^ f / 4, by omega⟩
     rw [h.bar_apply, hk, ← pow_succ, show 4 * k + 3 + 1 = 4 * (k + 1) by ring, pow_mul, hl4,
       one_pow] at hbl
-    exact two_ne_zero_of_odd h hp2 (by linear_combination hbl)
+    exact GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2 (by linear_combination hbl)
 
 omit h in
 theorem cP_eq_of_mul (P : GL (Fin 4) K) {g : unitarySU p f K 4} {M : Matrix (Fin 4) (Fin 4) K}
@@ -89,3 +89,16 @@ theorem normalizes_of_mem_CAU {J' : Subgroup (StatedProj (StatedSU 4 (p ^ f) K))
 end CSU
 
 end CFSG.ComponentClassification.CatFactsL4U4
+
+end
+
+namespace CFSG.ComponentClassification.CatFactsL4U4.OCU
+open Matrix
+open HBlocks
+variable {K : Type} [Field K]
+
+public theorem det_X1' (l : K) : (X1 l).det = l ^ 4 := by
+  rw [CSU.X1_eq_blk, det_blk]
+  ring
+
+end CFSG.ComponentClassification.CatFactsL4U4.OCU

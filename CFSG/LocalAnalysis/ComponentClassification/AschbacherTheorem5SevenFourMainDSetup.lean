@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5SevenFourMainCases
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -77,7 +79,7 @@ theorem isSylowOf_inf_factor (hin : SectionSevenBase) (hC : Counterexample G D 2
       exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp y.2.1)
     have : (Subgroup.zpowers (⟨c, hcCE⟩ : CE)).Normal := Subgroup.normal_of_le_center hcen
     have h2 : IsPGroup 2 (Subgroup.zpowers (⟨c, hcCE⟩ : CE)) :=
-      isPGroup_zpowers_two (k := 1) (Subtype.ext (by
+      HSFLit.Sec8.isPGroup_zpowers_of_pow (a := 1) (Subtype.ext (by
         change c ^ 2 ^ 1 = 1
         rw [pow_one, ← hc2]
         exact pow_orderOf_eq_one c))
@@ -111,7 +113,7 @@ theorem isSylowOf_inf_factor (hin : SectionSevenBase) (hC : Counterexample G D 2
       exact ⟨⟨hx.1, hxCE, Subgroup.le_normalizer hx.2⟩, hxCE, hx.2⟩
   rw [heq] at hS₂
   have hSA : S ⊓ A ≤ A ⊓ Subgroup.centralizer ({t} : Set G) := fun x hx => ⟨hx.2, (hS.le hx.1).2⟩
-  obtain ⟨P, hP, hSP⟩ := exists_isSylowOf_le hSA (hS.isPGroup.to_le inf_le_left)
+  obtain ⟨P, hP, hSP⟩ := RankThree.PartTwo.Sec18.Item1810Proof.exists_isSylowOf_ge hSA (hS.isPGroup.to_le inf_le_left)
   have hcP : c ∈ P := hSP ⟨hcS, hcA⟩
   have hPr : CFSG.Open.pRank 2 P ≤ 1 :=
     (CFSG.SectionRank.pRank_mono one_lt_two hP.le).trans

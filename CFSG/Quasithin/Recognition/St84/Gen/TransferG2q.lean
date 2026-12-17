@@ -55,27 +55,6 @@ open scoped MatrixGroups Pointwise commutatorElement
 
 variable {H : Type} [Group H] [Finite H]
 
-omit [Finite H] in
-private theorem conj_mem_centerOf {O : Subgroup H} {g c : H}
-    (hg : g ∈ Subgroup.normalizer (O : Set H)) (hc : c ∈ centerOf O) :
-    g * c * g⁻¹ ∈ centerOf O := by
-  obtain ⟨hcO, hcC⟩ := Subgroup.mem_inf.mp hc
-  refine Subgroup.mem_inf.mpr ⟨(Subgroup.mem_normalizer_iff.mp hg c).mp hcO, ?_⟩
-  rw [Subgroup.mem_centralizer_iff] at hcC ⊢
-  intro q hq
-  have hq'O : g⁻¹ * q * g ∈ O := by
-    simpa using (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hg) q).mp hq
-  have hcq : c * (g⁻¹ * q * g) = (g⁻¹ * q * g) * c := (hcC _ hq'O).symm
-  have hconj : (g * c * g⁻¹) * q * (g * c * g⁻¹)⁻¹ = q := by
-    calc (g * c * g⁻¹) * q * (g * c * g⁻¹)⁻¹
-        = g * (c * (g⁻¹ * q * g) * c⁻¹) * g⁻¹ := by group
-      _ = g * (g⁻¹ * q * g) * g⁻¹ := by rw [hcq]; group
-      _ = q := by group
-  have h2 : (g * c * g⁻¹) * q = q * (g * c * g⁻¹) := by
-    have := congrArg (fun y => y * (g * c * g⁻¹)) hconj
-    simpa [mul_assoc] using this
-  exact h2.symm
-
 theorem f112ll_g2q_mem_K_of_left {L1 L2 S : Subgroup H} {m n f : ℕ} (hF : F112HypW L1 L2 S)
     (hm : 2 ≤ m) (hn : 2 ≤ n) (h1 : IsL2Quot m (oTwoQuot ↥L1))
     (h2 : IsL2Quot n (oTwoQuot ↥L2)) (hd : G2qEdgeData L1 L2 S f) {c : H} (hcS : c ∈ S)
@@ -147,7 +126,7 @@ private theorem f112ll_g2q_middle_of_edgeData {L1 L2 S : Subgroup H} {m n f : �
     exact hc x hx
   have hcW : ∀ x ∈ W, c * x * c⁻¹ ∈ W :=
     conj_mem_middle hWnat hαsurj hLQβ hWQ hWcomm hZW hcLβ hcQβ
-      (fun z hz => conj_mem_centerOf hcQβ hz)
+      (fun z hz => u4q_conj_mem_centerOf hcQβ hz)
   have hcQβmem : ∀ e ∈ Qβ, ⁅c, e⁆ ∈ W :=
     IsNatSecOf.commutatorElement_mem hWnat hαsurj hαker hLQβ hc2 hcQβ
       (fun x hxQ hxW => hcW x hxW) hcLβ hcqβ

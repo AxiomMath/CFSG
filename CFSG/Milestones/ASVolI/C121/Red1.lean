@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Milestones.ASVolI.C121.P1d
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -8,14 +9,6 @@ namespace CFSG.ASVolI
 
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.ASVolI.ChC CFSG.LieType.BorelTits
 open scoped MatrixGroups commutatorElement
-
-theorem burnsideC121_hom_trivial_of_perfect {A B : Type*} [Group A] [Group B]
-    [Group.IsPerfect A] [Group.IsSolvable B] (f : A →* B) (a : A) : f a = 1 := by
-  have hP : Group.IsPerfect f.range := Group.IsPerfect.range f
-  have hS : Group.IsSolvable f.range := inferInstance
-  by_contra h
-  have : Nontrivial f.range := ⟨⟨⟨f a, a, rfl⟩, 1, fun e => h (congrArg Subtype.val e)⟩⟩
-  exact absurd hS (Group.IsPerfect.not_isSolvable _)
 
 theorem burnsideC121_perfect_centralizes_section {Ω : Type} [Group Ω] [Finite Ω]
     {L U Z : Subgroup Ω} (hU : IsElemAbelian 2 U) (hZU : Z ≤ U)
@@ -63,7 +56,7 @@ theorem burnsideC121_perfect_centralizes_section {Ω : Type} [Group Ω] [Finite 
     have h3 : Nat.factorial 4 = 24 := by decide
     omega
   have hLp : Group.IsPerfect ↥L := (Subgroup.isPerfect_iff).2 hperf
-  have htriv := burnsideC121_hom_trivial_of_perfect σ
+  have htriv := eq_one_of_perfect_of_isSolvable σ
   intro l hl u hu
   have h1 := congrArg (fun e : MulAut (B3.Sec (⊤ : Subgroup (IntMod U hU)) N) =>
     e (QuotientGroup.mk ⟨IntMod.mk hU ⟨u, hu⟩, Subgroup.mem_top _⟩)) (htriv ⟨l, hl⟩)
@@ -82,7 +75,7 @@ theorem burnsideC121_perfect_centralizes_section {Ω : Type} [Group Ω] [Finite 
   have h5 := Z.inv_mem h4
   have hxU : l * u * l⁻¹ ∈ U := (Subgroup.mem_normalizer_iff.1 (hLU hl) u).1 hu
   have hcomm : u⁻¹ * (l * u * l⁻¹) = (l * u * l⁻¹) * u⁻¹ :=
-    B2F.isElemAbelian_comm hU (U.inv_mem hu) hxU
+    LocalAnalysis.RankThreeTheoremC.parity_comm hU (U.inv_mem hu) hxU
   have e : ((l * u * l⁻¹)⁻¹ * (IntMod.mk hU ⟨u, hu⟩).val)⁻¹ = l * u * l⁻¹ * u⁻¹ := by
     show ((l * u * l⁻¹)⁻¹ * u)⁻¹ = l * u * l⁻¹ * u⁻¹
     rw [mul_inv_rev, inv_inv, hcomm]

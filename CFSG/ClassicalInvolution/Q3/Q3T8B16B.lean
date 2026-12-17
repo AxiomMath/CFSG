@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Q3T8AF05
+import CFSG.ClassicalInvolution.Asc77.AscOddCoreNormalEng
 
 public section
 
@@ -33,7 +34,7 @@ theorem oddCoreOf_inf_le {N : Subgroup G} {c : G}
     have h3 : conjSub g (oddCoreOf N ⊓ C) = conjSub g (oddCoreOf N) ⊓ conjSub g C :=
       Subgroup.map_inf _ _ _ (MulAut.conj g).injective
     rw [h3, h1, h2]
-  refine CFSG.ClassicalInvolution.Asc77.T8V.le_oddCoreOf_of_normal_odd' inf_le_right ?_ ?_
+  refine Disconnected.AschTight.S1911.le_oddCoreOf_of_le_of_odd inf_le_right ?_ ?_
   · intro g hg
     exact mem_normalizer_iff_conjSub_eq.mpr (hconj g hg)
   · exact Odd.of_dvd_nat (oddCoreOf_odd_natCard N) (Subgroup.card_dvd_of_le inf_le_left)
@@ -123,9 +124,9 @@ theorem isComponent_modOdd {N : Subgroup G} {c z : G} (hc2 : c * c = 1)
   have hinj : Function.Injective f := (MonoidHom.ker_eq_bot_iff f).mp hfker
   have hq : CFSG.IsQuasisimple ↥(modOdd c N) := by
     rw [← hrange]
-    exact CFSG.ClassicalInvolution.Asc77.AscFusion.isQuasisimple_of_mulEquiv
+    exact IsQuasisimple.of_mulEquiv
       (MonoidHom.ofInjective hinj).symm
-      (CFSG.ClassicalInvolution.Asc77.T3Core.isQuasisimple_of_simple_nonabelian hnab)
+      (EvenSporadicStandard.Co3Std.CentT.isQuasisimple_of_isSimpleGroup_nonab hnab)
   have hnorm : (modOdd c N).Normal := by
     refine ⟨fun x hx g => ?_⟩
     obtain ⟨y, hy, rfl⟩ := hx

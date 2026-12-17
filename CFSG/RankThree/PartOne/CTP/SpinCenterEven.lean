@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Universal.SpinOmega.Center
 public import CFSG.LieType.Universal.SpinOmega.Kernel
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 

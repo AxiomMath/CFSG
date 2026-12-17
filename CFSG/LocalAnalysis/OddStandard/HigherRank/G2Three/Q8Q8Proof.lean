@@ -1,32 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.G2Three.Q8Q8
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
 namespace CFSG.OddStandard.HigherRank.G2Three.Sec2
 
 open Subgroup CFSG.OddStandard.HigherRank.G2Three.Sec1
-
-private lemma Q_sq_eq_one_or (x : QuaternionGroup 2) :
-    x ^ 2 = 1 ∨ x ^ 2 = QuaternionGroup.a 2 := by
-  revert x; decide +kernel
-
-private lemma Q_sq_eq_one_iff (x : QuaternionGroup 2) :
-    x ^ 2 = 1 ↔ x = 1 ∨ x = QuaternionGroup.a 2 := by
-  revert x; decide +kernel
-
-private lemma Q_a2_ne_one : (QuaternionGroup.a 2 : QuaternionGroup 2) ≠ 1 := by
-  decide +kernel
-
-private lemma Q_a2_sq : (QuaternionGroup.a 2 : QuaternionGroup 2) ^ 2 = 1 := by
-  decide +kernel
-
-private lemma Q_xa_sq : (QuaternionGroup.xa 0 : QuaternionGroup 2) ^ 2 = QuaternionGroup.a 2 := by
-  decide +kernel
-
-private lemma Q_card : Nat.card (QuaternionGroup 2) = 8 := by
-  rw [Nat.card_eq_fintype_card, QuaternionGroup.card]
 
 private lemma Q_commute (x y : QuaternionGroup 2)
     (hx : x ^ 2 = QuaternionGroup.a 2) (hy : y ^ 2 = QuaternionGroup.a 2)
@@ -36,7 +17,7 @@ private lemma Q_commute (x y : QuaternionGroup 2)
 private lemma sq_mem_or {G : Type*} [Group G] {H : Subgroup G} (e : ↥H ≃* QuaternionGroup 2)
     (x : G) (hx : x ∈ H) :
     x ^ 2 = 1 ∨ x ^ 2 = (e.symm (QuaternionGroup.a 2) : G) := by
-  have h := Q_sq_eq_one_or (e ⟨x, hx⟩)
+  have h := q8_sq (e ⟨x, hx⟩)
   rw [← map_pow] at h
   rcases h with h | h
   · left
@@ -50,7 +31,7 @@ private lemma sq_mem_or {G : Type*} [Group G] {H : Subgroup G} (e : ↥H ≃* Qu
 private lemma eq_one_or_inv_of_iso {G : Type*} [Group G] {H : Subgroup G}
     (e : ↥H ≃* QuaternionGroup 2) (x : G) (hx : x ∈ H) (h2 : x ^ 2 = 1) :
     x = 1 ∨ x = (e.symm (QuaternionGroup.a 2) : G) := by
-  have h := Q_sq_eq_one_iff (e ⟨x, hx⟩)
+  have h := quaternion_square_one_iff (e ⟨x, hx⟩)
   rw [← map_pow] at h
   have hx' : (⟨x, hx⟩ : ↥H) ^ 2 = 1 := Subtype.ext (by simpa using h2)
   rcases h.mp (by rw [hx', map_one]) with h1 | h1
@@ -121,12 +102,12 @@ theorem lemma22_1 : Lemma22_1 := by
     intro h
     have h' : eU (eU.symm (QuaternionGroup.a 2)) = eU 1 := congrArg eU h
     rw [eU.apply_symm_apply, map_one] at h'
-    exact Q_a2_ne_one h'
+    exact q8_ne h'
   have hzU_ne : z ≠ 1 := fun h => hzU_ne' (Subtype.coe_injective h)
   have hz_sq : z ^ 2 = 1 := by
     have h : (eU.symm (QuaternionGroup.a 2) : ↥U) ^ 2 = 1 := by
       apply eU.injective
-      rw [map_pow, eU.apply_symm_apply, Q_a2_sq, map_one]
+      rw [map_pow, eU.apply_symm_apply, quaternion_a_two_sq, map_one]
     simpa using congrArg Subtype.val h
   have hInter : ∀ x ∈ U ⊓ V, x = 1 ∨ x = z := by
     intro x hx
@@ -144,7 +125,7 @@ theorem lemma22_1 : Lemma22_1 := by
     intro h
     have h' : eV (eV.symm (QuaternionGroup.a 2)) = eV 1 := congrArg eV h
     rw [eV.apply_symm_apply, map_one] at h'
-    exact Q_a2_ne_one h'
+    exact q8_ne h'
   have hzV_ne : (eV.symm (QuaternionGroup.a 2) : A) ≠ 1 :=
     fun h => hzV_ne' (Subtype.coe_injective h)
   have hzV_eq : (eV.symm (QuaternionGroup.a 2) : A) = z := by
@@ -231,14 +212,14 @@ theorem lemma22_1 : Lemma22_1 := by
       have hx0sq : ((eW.symm (QuaternionGroup.xa 0) : ↥W) : A) ^ 2 =
           (eW.symm (QuaternionGroup.a 2) : A) := by
         have h : (eW.symm (QuaternionGroup.xa 0) : ↥W) ^ 2 = eW.symm (QuaternionGroup.a 2) := by
-          rw [← map_pow eW.symm, Q_xa_sq]
+          rw [← map_pow eW.symm, shape3_xa0_sq]
         exact congrArg Subtype.val h
       have hne : (eW.symm (QuaternionGroup.a 2) : A) ≠ 1 := by
         intro h
         have h' : eW (eW.symm (QuaternionGroup.a 2)) = eW 1 :=
           congrArg eW (Subtype.ext (by simpa using h))
         rw [eW.apply_symm_apply, map_one] at h'
-        exact Q_a2_ne_one h'
+        exact q8_ne h'
       rcases hsquare ((eW.symm (QuaternionGroup.xa 0) : ↥W) : A) with h | h
       · rw [hx0sq] at h; exact absurd h hne
       · rw [hx0sq] at h; exact h
@@ -246,7 +227,7 @@ theorem lemma22_1 : Lemma22_1 := by
     have hx₁W : x₁ ∈ W := (eW.symm (QuaternionGroup.xa 0)).2
     have hx₁sq : x₁ ^ 2 = z := by
       have h : (eW.symm (QuaternionGroup.xa 0) : ↥W) ^ 2 = eW.symm (QuaternionGroup.a 2) := by
-        rw [← map_pow eW.symm, Q_xa_sq]
+        rw [← map_pow eW.symm, shape3_xa0_sq]
       have h' := congrArg Subtype.val h
       rw [hzW] at h'
       simpa [x₁] using h'
@@ -291,10 +272,10 @@ theorem lemma22_1 : Lemma22_1 := by
   obtain ⟨hU'e, hV'e, _, _, hcard'⟩ := hUV'
   have hU' : U' = U ∨ U' = V := key U' hU'e
   have hV' : V' = U ∨ V' = V := key V' hV'e
-  have hcardU' : Nat.card ↥U' = 8 := by rw [Nat.card_congr hU'e.some.toEquiv, Q_card]
-  have hcardV' : Nat.card ↥V' = 8 := by rw [Nat.card_congr hV'e.some.toEquiv, Q_card]
-  have hcardU : Nat.card ↥U = 8 := by rw [Nat.card_congr eU.toEquiv, Q_card]
-  have hcardV : Nat.card ↥V = 8 := by rw [Nat.card_congr eV.toEquiv, Q_card]
+  have hcardU' : Nat.card ↥U' = 8 := by rw [Nat.card_congr hU'e.some.toEquiv, card_quaternion_two]
+  have hcardV' : Nat.card ↥V' = 8 := by rw [Nat.card_congr hV'e.some.toEquiv, card_quaternion_two]
+  have hcardU : Nat.card ↥U = 8 := by rw [Nat.card_congr eU.toEquiv, card_quaternion_two]
+  have hcardV : Nat.card ↥V = 8 := by rw [Nat.card_congr eV.toEquiv, card_quaternion_two]
   rcases hU' with hU' | hU' <;> rcases hV' with hV' | hV'
   · exfalso
     have h8 : Nat.card ↥(U' ⊓ V') = 8 := by rw [hU', hV', inf_idem, hcardU]

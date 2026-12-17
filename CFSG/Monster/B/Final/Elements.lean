@@ -4,6 +4,7 @@ public import CFSG.Monster.B.Final.Basic
 public import CFSG.Monster.B.Max2.Facts
 public import Certificates.Certificate3109
 public import CFSG.Monster.B.Cbar.SimpleBase
+import Certificates.Kernel.BabyMonster.Pair.Max2A
 
 public section
 
@@ -35,22 +36,12 @@ theorem betaRow_wordS (w : List ℕ) (hw : ∀ j ∈ w, j < 26) :
   (wordS g (basisWord.take (basisLens.getD i 0)))⁻¹ * op (g 0) *
     wordS g (basisWord.take (basisLens.getD i 0))
 
-theorem basisWord_lt : ∀ j ∈ basisWord, j < 26 := by
-  intro j hj
-  simp only [basisWord, List.mem_cons, List.mem_nil_iff, or_false] at hj
-  omega
-
-theorem parityWord_lt : ∀ j ∈ parityWord24, j < 26 := by
-  intro j hj
-  simp only [parityWord24, List.mem_cons, List.mem_nil_iff, or_false] at hj
-  omega
-
 include hg in
 theorem betaRow_eS (i : ℕ) :
     ((betaRow β (eS g i) : (Matrix (Fin 4370) (Fin 4370) (ZMod 2))ˣ) :
       Matrix (Fin 4370) (Fin 4370) (ZMod 2)) = Em Qn i := by
   rw [eS, map_mul, map_mul, Units.val_mul, Units.val_mul, map_inv, Matrix.coe_units_inv,
-    betaRow_wordS β g hg _ (fun j h => basisWord_lt j (List.mem_of_mem_take h)), hg 0 (by norm_num)]
+    betaRow_wordS β g hg _ (fun j h => CertificateChecks.KernelBM.Pair.basis_range j (List.mem_of_mem_take h)), hg 0 (by norm_num)]
   rfl
 
 @[expose] noncomputable def WS : Sbp := wordS g parityWord24
@@ -59,7 +50,7 @@ include hg in
 theorem betaRow_WS :
     ((betaRow β (WS g) : (Matrix (Fin 4370) (Fin 4370) (ZMod 2))ˣ) :
       Matrix (Fin 4370) (Fin 4370) (ZMod 2)) = wordQ Qn parityWord24 :=
-  betaRow_wordS β g hg parityWord24 parityWord_lt
+  betaRow_wordS β g hg parityWord24 CertificateChecks.KernelBM.Pair.parity_range
 
 @[expose] noncomputable def xS : Sbp := (op (g 0) * ((op (g 1))⁻¹ * op (g 0) * op (g 1))) ^ 2
 

@@ -83,7 +83,7 @@ theorem s1347_inH (hedge : GoldschmidtEdgeBoundS3) (S : A6.Setting134 G T L V)
   have hpc : CFSG.pCore 2 ↥(H₁ ⊔ H₂) = ⊥ := by
     rw [eq_bot_iff]
     intro x hx
-    have hxO : (x : G) ∈ pCoreOf 2 (H₁ ⊔ H₂) := (AppC.mem_pCore_iff_mem_blockQ x).1 hx
+    have hxO : (x : G) ∈ pCoreOf 2 (H₁ ⊔ H₂) := (ModA5.mem_pCore_iff_mem_blockQ' x).1 hx
     rw [hO, mem_bot] at hxO
     exact Subtype.ext hxO
   have hpc' : Open.pCore 2 ↥(H₁ ⊔ H₂) = ⊥ := by

@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.RankThreeUC.GN15LayerFinal
 public import CFSG.LocalAnalysis.RankThreeUC.GN15CoverChief
 public import CFSG.LocalAnalysis.RankThreeUC.GN15CoverS3
 import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239ListedBasic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Basic_2
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -61,85 +64,11 @@ theorem exists_three_part [Finite Y] (h : Y) :
     obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_three).1 hdvd
     exact ⟨k, hk⟩
 
-omit [Group Y] in
-private theorem mem_normalizer_of_normal'' {Z : Type*} [Group Z] {B : Subgroup Z} (hB : B.Normal)
-    (g : Z) : g ∈ Subgroup.normalizer (B : Set Z) := by
-  rw [Subgroup.normalizer_eq_top_iff.mpr hB]
-  exact Subgroup.mem_top g
-
 end Generic
 
 section Layer
 
 variable {X : Type} [Group X] [Finite X] {T T₁ T₂ : Subgroup X}
-
-private theorem charTwo_sup_of_normal' (hX : GNSetting X T) (K : Subgroup X) : CharTwo (K ⊔ T) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hQT : pCoreOf 2 (⊤ : Subgroup X) ≤ T := B6.pCoreOf_two_le_of_isSylowTwoOf hX.sylow
-  have hQnormal : (pCoreOf 2 (⊤ : Subgroup X)).Normal := by
-    rw [B6.pCoreOf_top]; infer_instance
-  have hQn : (K ⊔ T) ≤ Subgroup.normalizer ((pCoreOf 2 (⊤ : Subgroup X) : Subgroup X) : Set X) :=
-    fun g _ => (Subgroup.normalizer_eq_top_iff.mpr hQnormal).symm ▸ Subgroup.mem_top g
-  have hQM : pCoreOf 2 (⊤ : Subgroup X) ≤ pCoreOf 2 (K ⊔ T) :=
-    CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 (hQT.trans le_sup_right) hQn
-      (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _)
-  intro x hx
-  exact hQM (hX.charTwo ⟨Subgroup.mem_top x, Subgroup.centralizer_le hQM hx.2⟩)
-
-omit [Finite X] in
-private theorem isSubnormal_inf_normal' {A B N : Subgroup X} (h : IsSubnormal A B) (hNB : N ≤ B)
-    (hN : (N.subgroupOf B).Normal) : IsSubnormal (A ⊓ N) N := by
-  induction h with
-  | refl A =>
-    rw [inf_eq_right.mpr hNB]
-    exact IsSubnormal.refl _
-  | step hAM hn _ ih =>
-    refine IsSubnormal.step (inf_le_inf_right N hAM) ?_ (ih hNB hN)
-    rw [Subgroup.normal_subgroupOf_iff hAM] at hn
-    rw [Subgroup.normal_subgroupOf_iff (inf_le_inf_right N hAM)]
-    intro x g hx hg
-    exact ⟨hn x g hx.1 hg.1, N.mul_mem (N.mul_mem hg.2 hx.2) (N.inv_mem hg.2)⟩
-
-omit [Finite X] in
-private theorem isSubnormal_top_of_le' {K Y : Subgroup X} (hK : K.Normal)
-    (hY : IsSubnormal Y (K ⊔ T)) (hYK : Y ≤ K) : IsSubnormal Y ⊤ := by
-  have h1 : IsSubnormal (Y ⊓ K) K := isSubnormal_inf_normal' hY le_sup_left (hK.subgroupOf _)
-  rw [inf_eq_left.2 hYK] at h1
-  exact h1.trans (IsSubnormal.step le_top (hK.subgroupOf _) (IsSubnormal.refl _))
-
-private theorem s3Factor_covered_rel' (hX : GNSetting X T) (hP : IsC118Pair T T₁ T₂)
-    {K : Subgroup X} (hK : K.Normal)
-    (hU : IsElemAbelian 2 (conjClosure (quasithinOmegaOneCenter T) (K ⊔ T)))
-    (I : Finset (Subgroup (MulAut (IntMod (conjClosure (quasithinOmegaOneCenter T) (K ⊔ T)) hU))))
-    (hMN : K ⊔ T ≤ Subgroup.normalizer
-      ((conjClosure (quasithinOmegaOneCenter T) (K ⊔ T) : Subgroup X) : Set X))
-    (hcard : ∀ L ∈ I, Nat.card L = 6)
-    (hJM : autI hU (thompsonJ (K ⊔ T)) = ⨆ L ∈ I, L)
-    (hSyl : IsSylowTwoOf (autI hU (thompsonJ T)) (autI hU (thompsonJ (K ⊔ T))))
-    (hperm : ∀ g ∈ autI hU (K ⊔ T), ∀ L ∈ I, B1.conjAut g L ∈ I) (hfam : S3Family I) :
-    ∀ L ∈ I, ∃ H₀ : Subgroup X, H₀ ≤ K ⊔ T ∧ L ≤ autI hU H₀ ∧
-      (H₀ ≤ Subgroup.centralizer (T₁ : Set X) ∨ H₀ ≤ Subgroup.normalizer (T₂ : Set X)) := by
-  intro L hL
-  have hSylM : IsSylowTwoOf T (K ⊔ T) := B6.isSylowTwoOf_mono hX.sylow le_sup_right le_top
-  obtain ⟨H₀, hHM, hHL, -, hGcl, hblock⟩ := ffGroupStepGen (charTwo_sup_of_normal' hX K) hSylM hU I
-    hMN hcard hJM hSyl hperm hfam L hL
-  refine ⟨H₀, hHM, hHL, ?_⟩
-  obtain ⟨-, h1Z, -, -, h2B, -, hall⟩ := hP
-  have hC₁B : T₁ ≤ baum T := h1Z.trans (C1GN.omegaOneCenterOf_le_baum T)
-  have hd := hall X H₀ (baum T).subtype (baum T).subtype_injective
-    (by rwa [Subgroup.range_subtype])
-  rw [Subgroup.map_subgroupOf_eq_of_le hC₁B, Subgroup.map_subgroupOf_eq_of_le h2B] at hd
-  rcases hd with h | h | h
-  · left
-    intro x hx
-    exact Subgroup.mem_centralizer_iff.2 fun c hc =>
-      ((Subgroup.mem_centralizer_iff.1 (h hc).2 x hx)).symm
-  · exact Or.inr h
-  · exfalso
-    obtain ⟨Y, hYM, hYs, hYX⟩ := hblock h
-    have hYK : Y ≤ K := CFSG.QuasithinUnique.Vol2Native.L239.le_of_isShort2_of_le_sup hX.sylow.2.1
-      (Subgroup.normalizer_eq_top_iff.mpr hK ▸ le_top) hYX.1 hYM
-    exact hX.noXBlock Y (isSubnormal_top_of_le' hK hYs hYK) hYX
 
 
 end Layer
@@ -164,7 +93,7 @@ theorem cover_cases_of_le_gnKThree (hI59 : AGL81I59) (hX : GNSetting X T)
   have hTM : T ≤ M := le_sup_right
   have hAM : A ≤ M := hAK.trans hK₃M
   have hSylM : IsSylowTwoOf T M := B6.isSylowTwoOf_mono hX.sylow hTM le_top
-  have hFM : CharTwo M := charTwo_sup_of_normal' hX K₃
+  have hFM : CharTwo M := charTwo_sup_of_normal hX K₃
   obtain ⟨-, hU, hred⟩ := conjClosure_isTwoReducedIn_of_charTwo hSylM hFM (le_refl _)
   set V : Subgroup X := conjClosure (quasithinOmegaOneCenter T) M with hVdef
   have hMN : M ≤ Subgroup.normalizer (V : Set X) := hred.2.1
@@ -175,7 +104,7 @@ theorem cover_cases_of_le_gnKThree (hI59 : AGL81I59) (hX : GNSetting X T)
     rw [Subgroup.commutator_le]
     intro a ha j hj
     have haN : a ∈ Subgroup.normalizer (Subgroup.centralizer (V : Set X) : Set X) :=
-      CFSG.GorensteinWalter.normalizer_le_normalizer_centralizer_subgroup V (hMN (hAM ha))
+      normalizer_le_centralizer_normalizer V (hMN (hAM ha))
     have hjc : j ∈ Subgroup.centralizer (V : Set X) := hJV hj
     have h1 : a * j * a⁻¹ ∈ Subgroup.centralizer (V : Set X) :=
       (Subgroup.mem_normalizer_iff.mp haN j).mp hjc
@@ -197,11 +126,11 @@ theorem cover_cases_of_le_gnKThree (hI59 : AGL81I59) (hX : GNSetting X T)
     have hcard : ∀ L ∈ I, Nat.card L = 6 := fun L hL => by
       obtain ⟨e, -, -⟩ := hnat L hL
       rw [Nat.card_congr e.toEquiv]
-      exact CFSG.Quasithin.B69.card_sl2
+      exact FFC.card_sl2_two
     have hfamR : S3Family I := ⟨hcomm, hinter, by rw [hJM] at htop; exact htop, hnat⟩
     have hperm' : ∀ g ∈ autI hU' M, ∀ L ∈ I, B1.conjAut g L ∈ I := fun g hg L hL =>
       (hperm g hg L hL).1
-    have hcov := s3Factor_covered_rel' hX hP hK₃n hU' I hMN hcard hJM hSyl hperm' hfamR
+    have hcov := s3Factor_covered_rel hX hP hK₃n hU' I hMN hcard hJM hSyl hperm' hfamR
     set KA : Subgroup X := Subgroup.centralizer (T₁ : Set X) ⊓ M with hKA
     set KB : Subgroup X := Subgroup.normalizer (T₂ : Set X) ⊓ M with hKB
     have hcov' : ∀ L ∈ I, L ≤ autI hU' KA ∨ L ≤ autI hU' KB := by
@@ -221,7 +150,7 @@ theorem cover_cases_of_le_gnKThree (hI59 : AGL81I59) (hX : GNSetting X T)
       have hgN : g ∈ Subgroup.normalizer ((⨆ L ∈ I, L : Subgroup (MulAut (IntMod V hU'))) :
           Set (MulAut (IntMod V hU'))) := by
         rw [← hSgI]
-        exact B6.mem_normalizer_of_forall_mem (fun x hx => hSgn g hg x hx)
+        exact r5e_mem_normalizer_of_conj (fun x hx => hSgn g hg x hx)
           (fun x hx => by simpa using hSgn g⁻¹ ((autI hU' M).inv_mem hg) x hx)
       have := CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 3
         (⨆ L ∈ I, L : Subgroup (MulAut (IntMod V hU'))) hgN
@@ -240,7 +169,7 @@ theorem cover_cases_of_le_gnKThree (hI59 : AGL81I59) (hX : GNSetting X T)
           rw [← map_inv, ← map_mul, ← map_mul]; rfl
         rw [this]
         exact hL' _ (hψM m hm) _ hψs
-      exact B6.mem_normalizer_of_forall_mem (hconj m hm)
+      exact r5e_mem_normalizer_of_conj (hconj m hm)
         (fun s hs => by simpa using hconj m⁻¹ (M.inv_mem hm) s hs)
     have hNQ : ∀ L' : Subgroup (MulAut (IntMod V hU')),
         (∀ g ∈ autI hU' M, ∀ φ ∈ L', g * φ * g⁻¹ ∈ L') →
@@ -248,7 +177,7 @@ theorem cover_cases_of_le_gnKThree (hI59 : AGL81I59) (hX : GNSetting X T)
       intro L' hL' a ha
       have h1 : a ∈ Subgroup.normalizer (preAutM hU' hMN L' : Set X) :=
         hnormPre L' hL' a (hAM ha)
-      have h2 : a ∈ Subgroup.normalizer (B : Set X) := mem_normalizer_of_normal'' hB a
+      have h2 : a ∈ Subgroup.normalizer (B : Set X) := FeitThompson.mem_normalizer_of_normal hB a
       exact Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer ha,
         Subgroup.inf_normalizer_le_normalizer_sup _ _ ⟨h1, h2⟩⟩
     have hkerA : ∀ x ∈ A, ∀ hx : x ∈ M, actM hU' hMN ⟨x, hx⟩ = 1 → x ∈ gnC T := by

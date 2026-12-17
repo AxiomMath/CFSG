@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.OneLieMSideDefs
 import CFSG.LinearAlgebra.SL2MinimalFaithfulZsigmondy
 import CFSG.LocalAnalysis.AGLEmbedding.LinTwoTorusFacts
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_2
 
 public section
 

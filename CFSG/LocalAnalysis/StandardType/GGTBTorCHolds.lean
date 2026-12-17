@@ -34,7 +34,7 @@ theorem map_congr_scalarA {G G' : Type} [Group G] [Group G'] (e : G ≃* G') (E 
   rw [scalarA, scalarA, Subgroup.map_map, Subgroup.map_map]
   congr 1
   ext x : 1
-  exact congr_conj e x
+  exact congr_conj' e x
 
 section Certificates
 
@@ -144,7 +144,7 @@ theorem ggTorusTorData_symplectic_of_selfCentralizing {K : Type} [Field K] [Fini
     (w₀.holds_transport e hw₀) ?_ ?_
   · rintro _ ⟨τ, hτ, rfl⟩
     obtain ⟨s, hs, rfl⟩ := hT₀ τ hτ
-    exact ⟨e s, ⟨s, hs, rfl⟩, congr_conj e s⟩
+    exact ⟨e s, ⟨s, hs, rfl⟩, congr_conj' e s⟩
   · rw [GGTorusTorWit.transport_Tsc, Subgroup.card_map_of_injective e.injective]
     exact hTsc₀
 

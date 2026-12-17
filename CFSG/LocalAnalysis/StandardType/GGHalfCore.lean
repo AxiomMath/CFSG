@@ -5,34 +5,13 @@ public import CFSG.LocalAnalysis.StandardType.GGHalfGraphNbr
 public import CFSG.LocalAnalysis.StandardType.GGHalfGraphData
 public import CFSG.LocalAnalysis.StandardType.GGHalfWeylHolds
 public import CFSG.ClassicalGroups.SpecialLinear.CyclicRootGroups
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
 namespace CFSG.StandardType
 
 open CFSG.Assembly CFSG.Assembly.LowTwoRank CFSG.LieType.Universal.SpecialLinear Matrix GGHalf
-
-private theorem ggHalfCore_card_two_eq_zero_or_one {K : Type} [Field K] [Finite K]
-    (hcard : Nat.card K = 2) (x : K) : x = 0 ∨ x = 1 := by
-  rcases eq_or_ne x 0 with h | h
-  · exact Or.inl h
-  · right
-    obtain ⟨y, hy0, hy⟩ := (Nat.card_eq_two_iff' (0 : K)).mp hcard
-    rw [hy x h, hy 1 one_ne_zero]
-
-private theorem ggHalfCore_closure_slE_eq_top :
-    Subgroup.closure {g : SpecialLinearGroup (Fin 6) F2 | ∃ c d : Fin 6, c ≠ d ∧ g = slE c d} =
-      ⊤ := by
-  apply CFSG.ClassicalGroups.SpecialLinear.eq_top_of_forall_transvection_mem
-  intro i j hij c
-  have hcard : Nat.card F2 = 2 := by simpa using GaloisField.card 2 1 (by omega)
-  rcases ggHalfCore_card_two_eq_zero_or_one hcard c with rfl | rfl
-  · rw [SpecialLinearGroup.transvection_coeff_zero hij]
-    exact Subgroup.one_mem _
-  · have hE : slE i j = SpecialLinearGroup.transvection hij (1 : F2) := by
-      rw [slE, dite_eq_right hij]
-    rw [← hE]
-    exact Subgroup.subset_closure ⟨i, j, hij, rfl⟩
 
 private theorem ggHalfCore_le_range_of_K_frame
     {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs : Subgroup G} {x : G}
@@ -41,7 +20,7 @@ private theorem ggHalfCore_le_range_of_K_frame
     (hK : ∀ c d : Fin 6, c ≠ d →
       φ (ggE6x (m.frame .K (GGHalfBlk.K.lab c) (GGHalfBlk.K.lab d))) = φ₂ (slE c d)) :
     K ≤ φ.range := by
-  rw [← h.coords.range₂, MonoidHom.range_eq_map, ← ggHalfCore_closure_slE_eq_top]
+  rw [← h.coords.range₂, MonoidHom.range_eq_map, ← GGHalfCtx.ggHalfGraphData_slE_closure]
   apply Subgroup.map_le_iff_le_comap.mpr
   apply (Subgroup.closure_le _).mpr
   rintro g ⟨c, d, hcd, rfl⟩

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Extraspecial.Quotient
+import CFSG.Shared.Mathlib.GroupTheory.Abelianization.Defs
 
 public section
 

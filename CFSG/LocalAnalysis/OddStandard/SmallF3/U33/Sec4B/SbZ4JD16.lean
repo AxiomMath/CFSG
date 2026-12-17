@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbZ4JD8
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbZ4JD14
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -20,12 +22,6 @@ structure ZJClass (T : H → Prop) (Q : Subgroup H) (t τ l : H) : Prop where
   not_l : ¬ T l
   not_ltau : ¬ T (l * τ)
   not_lttau : ¬ T (l * t * τ)
-
-private lemma z4j_prod_inv {G : Type*} [Group G] {a b : G} (hab : Commute a b)
-    (ha : a * a = 1) (hb : b * b = 1) : (a * b) * (a * b) = 1 := by
-  have h1 := hab.mul_pow 2
-  simp only [pow_two] at h1
-  rw [h1, ha, hb, mul_one]
 
 private lemma z4j_conj_form {G : Type*} [Group G] {x m : G} (hx : x * x = 1) :
     x * (x * m * x⁻¹) = m * x := by
@@ -68,13 +64,6 @@ private lemma z4j_E_le_centralizer_lt (h : ZJData Q Y V V' B ρ t τ l y z v₁ 
     calc (l * t) * l = l * (t * l) := by rw [mul_assoc]
       _ = l * (l * t) := by rw [h.t_l]
 
-private lemma z4j_conj_conj_self {G : Type*} [Group G] {g x : G} (hg : g * g = 1) :
-    g * (g * x * g⁻¹) * g⁻¹ = x := by
-  have hgi : g⁻¹ = g := inv_eq_of_mul_eq_one_right hg
-  rw [hgi]
-  calc g * (g * x * g) * g = (g * g) * x * (g * g) := by group
-    _ = x := by rw [hg]; group
-
 omit [Finite H] in
 private lemma z4j_form_mem {Mc : Subgroup H} (_h : ZJData Q Y V V' B ρ t τ l y z v₁ v₂)
     {g m e : H}
@@ -110,7 +99,7 @@ private lemma z4j_gen_normalizes_K {Mc : Subgroup H} {g : H} (hg2 : g * g = 1)
   · exact hfwd x
   · intro hx
     have h2 := hfwd (g * x * g⁻¹) hx
-    rwa [z4j_conj_conj_self hg2] at h2
+    rwa [gconj_cancel hg2] at h2
 
 private lemma z4j_E_le_normalizer_K (h : ZJData Q Y V V' B ρ t τ l y z v₁ v₂)
     {Mh : Subgroup H} (hMh : IsZJMh y z v₁ v₂ Mh) {Mc : Subgroup H}
@@ -187,11 +176,11 @@ theorem card_cent_Vh_lt :
         exact Subgroup.mem_inf.mpr ⟨hEVh he, hEσ he⟩
   have hcardD : Nat.card D = Nat.card K * Nat.card E := by
     rw [hD]
-    exact card_sup_of_le_normalizer hEnormK hKbot
+    exact ComponentClassification.AschbacherTheorem5.DeltaGlobal.card_sup_of_inf_eq_bot hEnormK hKbot
   have hcardE : Nat.card E = 8 := by
     have hs : Mc ⊔ E = zjVh Mc t τ l := by rw [zjVh]
     have h1 : Nat.card Mc * Nat.card E = 2048 := by
-      rw [← card_sup_of_le_normalizer hEMc hEbot, hs, h.card_Vh hMh hMc]
+      rw [← ComponentClassification.AschbacherTheorem5.DeltaGlobal.card_sup_of_inf_eq_bot hEMc hEbot, hs, h.card_Vh hMh hMc]
     have hcardMc : Nat.card Mc = 256 := h.card_Mc hMh hMc
     have h2 : 256 * Nat.card E = 256 * 8 := by
       rw [← hcardMc, h1, hcardMc]
@@ -209,9 +198,9 @@ theorem T_invol_coset {T : H → Prop} (hT : ZJClass T Q t τ l) {s : H}
   have hτ_in : τ ∈ Mc ⊔ closure ({t, τ} : Set H) :=
     Subgroup.mem_sup_right (Subgroup.subset_closure (by simp))
   have hm_in : m ∈ Mc ⊔ closure ({t, τ} : Set H) := Subgroup.mem_sup_left hm
-  have hlt_sq : (l * t) * (l * t) = 1 := z4j_prod_inv h.t_l.symm h.l_sq h.t_sq
-  have hlτ_sq : (l * τ) * (l * τ) = 1 := z4j_prod_inv h.tau_l.symm h.l_sq h.tau_sq
-  have htt_sq : (t * τ) * (t * τ) = 1 := z4j_prod_inv h.t_tau h.t_sq h.tau_sq
+  have hlt_sq : (l * t) * (l * t) = 1 := mul_self_mul_of_commute h.t_l.symm h.l_sq h.t_sq
+  have hlτ_sq : (l * τ) * (l * τ) = 1 := mul_self_mul_of_commute h.tau_l.symm h.l_sq h.tau_sq
+  have htt_sq : (t * τ) * (t * τ) = 1 := mul_self_mul_of_commute h.t_tau h.t_sq h.tau_sq
   have hcomm_l_tt : l * (t * τ) = (t * τ) * l := by
     calc l * (t * τ) = (l * t) * τ := by rw [← mul_assoc]
       _ = (t * l) * τ := by rw [h.t_l]
@@ -225,7 +214,7 @@ theorem T_invol_coset {T : H → Prop} (hT : ZJClass T Q t τ l) {s : H}
         _ = (l * τ) * t := by rw [← mul_assoc]
         _ = (τ * l) * t := by rw [← h.tau_l]
         _ = τ * (l * t) := by rw [mul_assoc]
-    exact z4j_prod_inv hcomm_lt_τ hlt_sq h.tau_sq
+    exact mul_self_mul_of_commute hcomm_lt_τ hlt_sq h.tau_sq
   rcases hdisj with hg | hg | hg | hg | hg | hg | hg | hg
   · exact absurd (hg ▸ hm_in) hsK
   · exact absurd (hg ▸ (Mc ⊔ closure ({t, τ} : Set H)).mul_mem hm_in ht_in) hsK

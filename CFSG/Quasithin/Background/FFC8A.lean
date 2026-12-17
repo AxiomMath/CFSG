@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Background.FFC4Pair
 public import CFSG.Quasithin.Background.FFC4Zmod
 public import CFSG.Quasithin.Background.FFC5Case1
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -19,33 +20,10 @@ section List
 
 variable {V : Type} [CommGroup V]
 
-omit [CommGroup V] in
-theorem B56QuasisimpleList.of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
-    (h : B56QuasisimpleList Y) : B56QuasisimpleList X := by
-  rcases h with ⟨n, K, hK, hf, hc, ⟨e'⟩⟩ | ⟨n, K, hK, hf, hc, ⟨e'⟩⟩ | ⟨n, K, hK, hf, hc, ⟨e'⟩⟩ |
-    ⟨n, K, hK, hf, hc, ⟨e'⟩⟩ | h5 | h6 | h7 | ⟨K, hK, hf, hc, ⟨e'⟩⟩ | h9 | h10
-  · exact Or.inl ⟨n, K, hK, hf, hc, ⟨e.trans e'⟩⟩
-  · exact Or.inr (Or.inl ⟨n, K, hK, hf, hc, ⟨e.trans e'⟩⟩)
-  · exact Or.inr (Or.inr (Or.inl ⟨n, K, hK, hf, hc, ⟨e.trans e'⟩⟩))
-  · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨n, K, hK, hf, hc, ⟨e.trans e'⟩⟩)))
-  · obtain ⟨e'⟩ := h5
-    exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨e.trans e'⟩))))
-  · obtain ⟨e'⟩ := h6
-    exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨e.trans e'⟩)))))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (IsHat.of_mulEquiv e.symm h7)))))))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
-      ⟨K, hK, hf, hc, ⟨e.trans e'⟩⟩)))))))
-  · obtain ⟨e'⟩ := h9
-    exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
-      ⟨e.trans e'⟩))))))))
-  · obtain ⟨e'⟩ := h10
-    exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
-      ⟨e.trans e'⟩))))))))
-
 @[expose] noncomputable def equivOfRealizes {V : Type*} [CommGroup V] {D : FFModel} (hD : D.Faithful)
     {H : Subgroup (MulAut V)} {U Z : Subgroup V} {π : D.Gam →* ↥H}
     (h : D.RealizesVia H U Z π) : D.Gam ≃* ↥H :=
-  MulEquiv.ofBijective π ⟨injective_of_faithful_sec hD h, h.1⟩
+  MulEquiv.ofBijective π ⟨FFModel.RealizesVia.injective_of_faithful_on hD h, h.1⟩
 
 variable {L : Subgroup (MulAut V)} {U Z : Subgroup V}
 
@@ -56,13 +34,13 @@ theorem b56List_sp4 {n : ℕ} (h : BinaryNaturalSp4 L U Z n) : B56QuasisimpleLis
 
 theorem b56List_g2 {n : ℕ} (h : G2Natural L U Z n) : B56QuasisimpleList ↥L := by
   obtain ⟨K, hK, hf, hc, π, hπ⟩ := h
-  have := charP_two_of_card_pow hc
+  have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hc
   exact Or.inr (Or.inr (Or.inr (Or.inl ⟨n, K, hK, hf, hc,
     ⟨(equivOfRealizes (zornQ_faithful _ le_rfl) hπ).symm⟩⟩)))
 
 theorem b56List_g2d (h : G2NaturalDerived L U Z 1) : B56QuasisimpleList ↥L := by
   obtain ⟨K, hK, hf, hc, π, hπ⟩ := h
-  have := charP_two_of_card_pow hc
+  have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hc
   have hΓ : ⁅CFSG.Open.quasithinG2 K, CFSG.Open.quasithinG2 K⁆ ≤ CFSG.Open.quasithinG2 K := by
     rw [Subgroup.commutator_le]
     intro a ha b hb
@@ -75,7 +53,7 @@ theorem b56List_g2d (h : G2NaturalDerived L U Z 1) : B56QuasisimpleList ↥L := 
 theorem b56List_alt5 (h : AlternatingNatural L U Z 5) : B56QuasisimpleList ↥L := by
   obtain ⟨π, hπ⟩ := h
   obtain ⟨e₀, -⟩ := A5Model.exists_mulEquiv_A5_SL2_four
-  exact Or.inl ⟨2, GaloisField 2 2, inferInstance, inferInstance, by simpa using A5Model.card_gf4,
+  exact Or.inl ⟨2, GaloisField 2 2, inferInstance, inferInstance, by simpa using card_galoisField_two_two,
     ⟨(equivOfRealizes (altDn_faithful (by norm_num)) hπ).symm.trans (e₀.trans
       (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 2 (GaloisField 2 2)))⟩⟩
 

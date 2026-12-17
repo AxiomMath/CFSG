@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.RonanE114Cov
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 

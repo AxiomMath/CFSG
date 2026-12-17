@@ -131,7 +131,7 @@ private theorem commute_d_of_mul_sq (h : ElevenTwoHyp hC) (hF : ElevenTwoFrame h
   have hu2 : hC.d * hC.d = 1 := hC.setup.oddT.mul_self_eq_one hC.hd
   have hb2 : b₀ * b₀ = 1 := hC.setup.oddT.mul_self_eq_one hb₀.1
   rcases hbb with h1 | he
-  · exact (commute_iff_mul_sq_eq_one hu2 hb2).mpr
+  · exact (commute_iff_sq_eq_one hu2 hb2).mpr
       (by simpa only [pow_two, mul_assoc] using h1)
   · exfalso
     have h2 : (hC.d * b₀) ^ 2 = frameE hC r := by

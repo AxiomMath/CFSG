@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4CombSpan
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -40,7 +42,7 @@ private lemma sec5b6_exists_perm_permVec {v w : Fin 6 → ZMod 2} (h : vecWeight
         rw [Equiv.trans_apply, Equiv.trans_apply,
           Equiv.Set.sumCompl_symm_apply_of_mem hj, Equiv.sumCongr_apply, Sum.map_inl,
           Equiv.Set.sumCompl_apply_inl]
-      rw [h1, zmod2_eq_one_of_ne_zero (e ⟨j, hj⟩).2, zmod2_eq_one_of_ne_zero hj]
+      rw [h1, zmod_two_eq_one (e ⟨j, hj⟩).2, zmod_two_eq_one hj]
     · have h1 : σ j = (e' ⟨j, hj⟩ : Fin 6) := by
         dsimp only [σ]
         rw [Equiv.trans_apply, Equiv.trans_apply,
@@ -88,13 +90,13 @@ theorem sec5b6_exists_alt {v w : Fin 6 → ZMod 2} (h : vecWeight v = vecWeight 
       decide
     · rw [sec5b6_permVec_mul, hσ₀, sec5b6_permVec_swap_eq_self hab hwab]
 
-private lemma sec5b6_weight_le_six_aux (v : Fin 6 → ZMod 2) : vecWeight v ≤ 6 := by
+public lemma sec5b6_weight_le_six_aux (v : Fin 6 → ZMod 2) : vecWeight v ≤ 6 := by
   unfold vecWeight
   calc (Finset.univ.filter fun i => v i ≠ 0).card
       ≤ (Finset.univ : Finset (Fin 6)).card := Finset.card_filter_le _ _
     _ = 6 := by simp
 
-private lemma sec5b6_eq_one_of_weight_six_aux {v : Fin 6 → ZMod 2} (h : vecWeight v = 6) :
+public lemma sec5b6_eq_one_of_weight_six_aux {v : Fin 6 → ZMod 2} (h : vecWeight v = 6) :
     v = 1 := by
   revert v
   decide +kernel
@@ -125,9 +127,6 @@ theorem sec5b6_vecWeight_add_one (v : Fin 6 → ZMod 2) :
   revert v
   decide +kernel
 
-theorem sec5b6_weight_le_six (v : Fin 6 → ZMod 2) : vecWeight v ≤ 6 :=
-  sec5b6_weight_le_six_aux v
-
 theorem sec5b6_vecWeight_zero : vecWeight (0 : Fin 6 → ZMod 2) = 0 := by
   decide +kernel
 
@@ -137,8 +136,5 @@ theorem sec5b6_vecWeight_one : vecWeight (1 : Fin 6 → ZMod 2) = 6 := by
 theorem sec5b6_vecWeight_single (i : Fin 6) : vecWeight (Pi.single i (1 : ZMod 2)) = 1 := by
   revert i
   decide +kernel
-
-theorem sec5b6_eq_one_of_weight_six {v : Fin 6 → ZMod 2} (h : vecWeight v = 6) : v = 1 :=
-  sec5b6_eq_one_of_weight_six_aux h
 
 end CFSG.OddStandard.SmallF3.Omega

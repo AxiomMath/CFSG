@@ -31,9 +31,9 @@ theorem sec8_normV_of_comm (hc : Ctx M Q Z B) {t x : G} (hxM : x ∈ M) (hxt : �
   have hQn : ∀ a ∈ M, ∀ y ∈ Q, a * y * a⁻¹ ∈ Q := fun a ha y hy =>
     (Subgroup.mem_normalizer_iff.mp (hc.hyp.Q_normal.2 ha) y).mp hy
   have hle : conjSubgroup x (Vt M (LB M Q B) B Z t) ≤ Vt M (LB M Q B) B Z t := by
-    refine Subgroup.map_le_iff_le_comap.mpr (sec39_Vt_le (fun z hz => ?_) fun m hm htm y hy => ?_)
+    refine Subgroup.map_le_iff_le_comap.mpr (aux_Vt_le (fun z hz => ?_) fun m hm htm y hy => ?_)
     · show x * z * x⁻¹ ∈ Vt M (LB M Q B) B Z t
-      exact sec39_Z_le_Vt ((Subgroup.mem_normalizer_iff.mp (hc.hyp.Z_normal.2 hxM) z).mp hz)
+      exact aux_Z_le_Vt ((Subgroup.mem_normalizer_iff.mp (hc.hyp.Z_normal.2 hxM) z).mp hz)
     · show x * y * x⁻¹ ∈ Vt M (LB M Q B) B Z t
       have hxm : x * m ∈ M := M.mul_mem hxM hm
       have hq : x⁻¹ * ⁅x, t⁆⁻¹ * x ∈ Q := by
@@ -55,8 +55,8 @@ theorem sec8_normV_of_comm (hc : Ctx M Q Z B) {t x : G} (hxM : x ∈ M) (hxt : �
         have e : (x * m)⁻¹ * (x * y * x⁻¹) * (x * m) = m⁻¹ * y * m := by group
         rw [e]
         exact mem_conjSubgroup.mp hy
-      exact sec39_conjB_le_Vt hxm htxm hmem
-  exact conjSubgroup_eq_self_iff.mp (Subgroup.eq_of_le_of_card_ge hle (by rw [card_conjSubgroup]))
+      exact aux_le_Vt hxm htxm hmem
+  exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp (Subgroup.eq_of_le_of_card_ge hle (by rw [natCard_conjSubgroup]))
 
 omit [Finite G] in
 theorem sec8_conj_V_eq_Ut (hc : Ctx M Q Z B) {t : G}
@@ -115,9 +115,9 @@ theorem step81Vanish_of (hCanon : Sec8CanonStatement) (hD' : Sec8DPrimeStatement
     rw [e]
     exact Subgroup.mem_zpowers t
   have hZV : Z ≤ Vt M (LB M Q B) B Z t ⊓ conjSubgroup g (Vt M (LB M Q B) B Z t) := by
-    refine le_inf sec39_Z_le_Vt ?_
+    refine le_inf aux_Z_le_Vt ?_
     have h1 : conjSubgroup g Z ≤ conjSubgroup g (Vt M (LB M Q B) B Z t) :=
-      Subgroup.map_mono sec39_Z_le_Vt
+      Subgroup.map_mono aux_Z_le_Vt
     rwa [hc.conj_Z_eq hg] at h1
   by_cases hVV : Z < Vt M (LB M Q B) B Z t ⊓ conjSubgroup g (Vt M (LB M Q B) B Z t)
   ·
@@ -132,7 +132,7 @@ theorem step81Vanish_of (hCanon : Sec8CanonStatement) (hD' : Sec8DPrimeStatement
     have hx₀N : x₀ ∈ hc.CN t := (hsub hx₀Z0).2
     have hxN : x ∈ hc.CN t := by
       rw [hxe]
-      exact (hc.CN t).mul_mem hx₀N (sec8_Q_le_CN hc ht hq')
+      exact (hc.CN t).mul_mem hx₀N (endgO_Q_le_CN hc ht hq')
     have hd := (h53.2.2.2.1 G M Q Z B hc n t hs.toSec5 hs.spNat r hr.mem hr.plane
       (conjSubgroup r B) (hc.CN t) (Rt M (LB M Q B) t) (Vt M (LB M Q B) B Z t)
       (Sec8W1 M Q Z B t r) (Sec8V1 M Q Z B t r) rfl rfl rfl rfl rfl rfl).1
@@ -213,7 +213,7 @@ theorem step81Type_of (hCanon : Sec8CanonStatement) (hT : Sec8TypeCountStatement
     rw [hxe] at h1
     exact (sec8_comm_mul_Q_mem_iff hc hx₀M htM hq').mp h1
   have hvan := hV G M Q Z B hc n t hs r hr hna (g * t * g⁻¹) (sec8_conjMod_conj htM hg) hx₀t
-  have hZV₁ : Z ≤ Sec8V1 M Q Z B t r := sec39_Z_le_Vt.trans (le_inf le_sup_right le_sup_right)
+  have hZV₁ : Z ≤ Sec8V1 M Q Z B t r := aux_Z_le_Vt.trans (le_inf le_sup_right le_sup_right)
   have hxV₁ : g * t * g⁻¹ ∈ Subgroup.normalizer (Sec8V1 M Q Z B t r : Set G) :=
     hCanon G M Q Z B hc n t hs r hr _ hx₀M (sec8_normV_of_comm hc hx₀M hx₀t)
   refine hT G M Q Z B hc n t hs r hr hna g hg hx₀t hxV₁ hvan ⟨w, hw, fun h => hxw ?_⟩

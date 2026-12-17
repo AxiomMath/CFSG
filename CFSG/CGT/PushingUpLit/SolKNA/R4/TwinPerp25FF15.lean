@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinPerp25FF10
+import CFSG.Shared.GroupTheory.PCore.Defs
 
 public section
 
@@ -39,7 +40,7 @@ theorem isPGroup_quot_of_center (F : FSet r n R S t K' W S₁ R₁ R₂ t₁ u�
   have hodd : Odd (Nat.card ↥(classicalInvolutionOddCore ↥H)) :=
     CFSG.ComponentClassification.OddCore.odd_card ↥H
   have hOq : TightOddFree (↥H ⧸ classicalInvolutionOddCore ↥H) :=
-    CFSG.ABGLocalTools.oddCore_quotient_oddCore_eq_bot
+    SeitzReduction.F4Pilot.oddCore_quotient_eq_bot
   have htH2 : tH * tH = 1 := Subtype.ext (Subtype.ext F.base.inv.sq)
   have hlift : ∀ h : ↥H, ∃ y : ↥H, y * tH = tH * y ∧ π y = π h := by
     intro h

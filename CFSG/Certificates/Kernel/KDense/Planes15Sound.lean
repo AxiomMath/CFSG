@@ -5,6 +5,8 @@ public import CFSG.Certificates.Kernel.KDense.Sound
 public import CFSG.Certificates.Kernel.BenesSound
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_13
 
 public section
 
@@ -161,13 +163,6 @@ theorem resP_rotk {S b x p : ℕ} (hb : b < 4) (hx : x < 2 ^ (4 * S)) (hp : p < 
   push_cast
   rfl
 
-theorem resP_zero' (S p : ℕ) : resP S 0 p = 0 := by simp [resP]
-
-theorem bitN_eq' (x i : ℕ) : bitN x i = (x.testBit i).toNat := by
-  rw [Nat.toNat_testBit]
-  change (x >>> i) &&& 1 = _
-  rw [Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow]
-
 theorem mod_two_pow_succ (c n : ℕ) :
     c % 2 ^ (n + 1) = c % 2 ^ n + 2 ^ n * (c.testBit n).toNat := by
   rw [Nat.toNat_testBit, Nat.mod_pow_succ]
@@ -180,14 +175,14 @@ theorem mulC_loop {c x p : ℕ} (hx : x < 2 ^ (4 * SX)) (hp : p < SX) : ∀ n, n
         ((c % 2 ^ n : ℕ) : ZMod 15) * resP SX x p
   | 0, _ => ⟨Nat.two_pow_pos _, by
       change resP SX 0 p = _
-      rw [resP_zero']
+      rw [CFSG.KC.KDense.InitAux.resP_zero]
       simp [Nat.mod_one]⟩
   | n + 1, hn => by
     obtain ⟨ih1, ih2⟩ := mulC_loop hx hp n (by omega)
     change Bool.rec (motive := fun _ => ℕ) _ (add15 SX _ (rotk SX n x))
       (Nat.beq (bitN c n) (nat_lit 1)) < _ ∧ resP SX (Bool.rec (motive := fun _ => ℕ) _
         (add15 SX _ (rotk SX n x)) (Nat.beq (bitN c n) (nat_lit 1))) p = _
-    rw [bitN_eq', mod_two_pow_succ]
+    rw [Trace6091.bitN_eq, mod_two_pow_succ]
     cases hb : c.testBit n
     · change Nat.rec (motive := fun _ => ℕ) _ _ n < _ ∧
         resP SX (Nat.rec (motive := fun _ => ℕ) _ _ n) p = _
@@ -206,16 +201,6 @@ theorem resP_mulC {c x p : ℕ} (hc : c < 16) (hx : x < 2 ^ (4 * SX)) (hp : p < 
   have := (mulC_loop (c := c) hx hp 4 le_rfl).2
   rw [Nat.mod_eq_of_lt (by simpa using hc)] at this
   exact this
-
-theorem testBit_plane {S b x p : ℕ} (hp : p < S) : (plane S b x).testBit p = x.testBit (b * S + p) := by
-  unfold plane
-  rw [nland, nshr, nmul, Nat.testBit_and, Nat.testBit_shiftRight, Benes.ones_eq,
-    Nat.testBit_two_pow_sub_one, decide_eq_true hp, Bool.and_true]
-
-theorem plane_lt (S b x : ℕ) : plane S b x < 2 ^ S := by
-  unfold plane
-  rw [nland, Benes.ones_eq]
-  exact Benes.land_ones_lt _ _
 
 theorem testBit_rep4' {S m : ℕ} (hm : m < 2 ^ S) {i p : ℕ} (hi : i < 4) (hp : p < S) :
     (rep4 S m).testBit (i * S + p) = m.testBit p := by
@@ -242,7 +227,7 @@ theorem rotk_one_lt : ∀ a < 16, ∀ b < 4, rotk 1 b a < 16 := by decide +kerne
 theorem resP_mulV_term {b x y p : ℕ} (hb : b < 4) (hx : x < 2 ^ (4 * SX)) (hp : p < SX) :
     resP SX (Nat.land (rotk SX b x) (rep4 SX (plane SX b y))) p =
       (((y.testBit (b * SX + p)).toNat * 2 ^ b : ℕ) : ZMod 15) * resP SX x p := by
-  rw [resP_dg, dg_and, dg_rotk (by omega) hx hp, dg_rep4 (plane_lt _ _ _) hp, testBit_plane hp]
+  rw [resP_dg, dg_and, dg_rotk (by omega) hx hp, dg_rep4 (KStep.MonoAux.plane_lt' _ _ _) hp, KStep.MonoAux.testBit_plane' hp]
   cases y.testBit (b * SX + p)
   · simp
   · rw [Bool.toNat_true]
@@ -263,7 +248,7 @@ theorem mulV_loop {x y p : ℕ} (hx : x < 2 ^ (4 * SX)) (hp : p < SX) : ∀ n, n
           resP SX x p
   | 0, _ => ⟨Nat.two_pow_pos _, by
       change resP SX 0 p = _
-      rw [resP_zero']
+      rw [CFSG.KC.KDense.InitAux.resP_zero]
       simp⟩
   | n + 1, hn => by
     obtain ⟨ih1, ih2⟩ := mulV_loop hx hp n (by omega)
@@ -298,13 +283,13 @@ theorem fold15 {g : ℕ → ℕ} (hg : ∀ m, g m < 2 ^ (4 * SX)) {p : ℕ} (hp 
         ∑ m ∈ Finset.range n, resP SX (g m) p
   | 0 => ⟨Nat.two_pow_pos _, by
       change resP SX 0 p = _
-      rw [resP_zero']
+      rw [CFSG.KC.KDense.InitAux.resP_zero]
       simp⟩
   | n + 1 => by
     obtain ⟨ih1, ih2⟩ := fold15 hg hp n
     change strictN (add15 SX _ (g n)) (fun y => y) < _ ∧
       resP SX (strictN (add15 SX _ (g n)) (fun y => y)) p = _
-    rw [Benes.strictN_eq]
+    rw [KS.Ord.strictN_eqO]
     exact ⟨add15_lt ih1 (hg n), by rw [resP_add15 ih1 (hg n) hp, ih2, Finset.sum_range_succ]⟩
 
 theorem land_m4_lt (S y : ℕ) : Nat.land y (m4 S) < 2 ^ (4 * S) := by
@@ -348,11 +333,6 @@ theorem resP_qVec (U MK k : ℕ) {p : ℕ} (hp : p < SX) :
   (d.testBit (0 * S + p)).toNat + 2 * (d.testBit (1 * S + p)).toNat +
     4 * (d.testBit (2 * S + p)).toNat
 
-theorem testBit_ones' (W q : ℕ) : (ones W).testBit q = decide (q < W) := by
-  rw [Benes.ones_eq, Nat.testBit_two_pow_sub_one]
-
-theorem nmod (a b : ℕ) : Nat.mod a b = a % b := rfl
-
 theorem dig3_lt (S d p : ℕ) : dig3 S d p < 8 := by
   unfold dig3
   cases d.testBit (0 * S + p) <;> cases d.testBit (1 * S + p) <;> cases d.testBit (2 * S + p) <;>
@@ -361,10 +341,10 @@ theorem dig3_lt (S d p : ℕ) : dig3 S d p < 8 := by
 theorem testBit_selR {P r b p : ℕ} (hp : p < SX) :
     (Bool.rec (motive := fun _ => ℕ) (Nat.xor (ones SX) P) P (Nat.beq (bitN r b) 1)).testBit p =
       (P.testBit p == r.testBit b) := by
-  rw [bitN_eq']
+  rw [Trace6091.bitN_eq]
   cases r.testBit b
   · change (Nat.xor (ones SX) P).testBit p = _
-    rw [nxor, Nat.testBit_xor, testBit_ones', decide_eq_true hp]
+    rw [nxor, Nat.testBit_xor, InitAux.testBit_ones', decide_eq_true hp]
     cases P.testBit p <;> rfl
   · change P.testBit p = _
     cases P.testBit p <;> rfl
@@ -378,7 +358,7 @@ theorem testBit_mr {x r p : ℕ} (hr : r < 16) (hp : p < SX) :
         (plane SX 2 x) (Nat.beq (bitN r 2) 1))
         (Bool.rec (motive := fun _ => Nat) (Nat.xor (ones SX) (plane SX 3 x)) (plane SX 3 x)
           (Nat.beq (bitN r 3) 1)))).testBit p = decide (dg SX x p = r) := by
-  simp only [nland, Nat.testBit_and, testBit_selR hp, testBit_plane hp]
+  simp only [nland, Nat.testBit_and, testBit_selR hp, KStep.MonoAux.testBit_plane' hp]
   have hd := dg_lt SX x p
   have key : dg SX x p = r ↔ ∀ i < 4, (dg SX x p).testBit i = r.testBit i :=
     ⟨fun h i _ => by rw [h], fun h => dg_ext hd hr h⟩
@@ -428,15 +408,15 @@ theorem mr_lt (x r : ℕ) :
     intro b
     cases Nat.beq (bitN r b) 1
     · exact Nat.xor_lt_two_pow (by rw [Benes.ones_eq]; exact Nat.sub_lt (Nat.two_pow_pos _) (by decide))
-        (plane_lt _ _ _)
-    · exact plane_lt _ _ _
+        (KStep.MonoAux.plane_lt' _ _ _)
+    · exact KStep.MonoAux.plane_lt' _ _ _
   exact lt_of_le_of_lt Nat.and_le_left (lt_of_le_of_lt Nat.and_le_left (hb 0))
 
 theorem testBit_dig5 {x b p : ℕ} (hb : b < 3) (hp : p < SX) :
     (dig5 x).testBit (b * SX + p) = (dg SX x p % 15 % 5).testBit b := by
   have hS : SX = 131072 := rfl
   have hv : ∀ r b', bitN (Nat.mod (Nat.mod r 15) 5) b' < 2 := fun r b' => by
-    rw [bitN_eq']
+    rw [Trace6091.bitN_eq]
     exact Bool.toNat_lt _
   have hd := dg_lt SX x p
   unfold dig5
@@ -456,8 +436,8 @@ theorem testBit_dig5 {x b p : ℕ} (hb : b < 3) (hp : p < SX) :
     subst e
     rw [Nat.add_sub_cancel_left, testBit_mr hr hp, decide_eq_true_iff] at h4
     subst h4
-    rw [bitN_eq'] at h3
-    simp only [nmod] at h3
+    rw [Trace6091.bitN_eq] at h3
+    simp only [CFSG.nmod_eq] at h3
     cases hc : (dg SX x p % 15 % 5).testBit b'
     · rw [hc] at h3
       exact absurd h3 (by decide)
@@ -468,8 +448,8 @@ theorem testBit_dig5 {x b p : ℕ} (hb : b < 3) (hp : p < SX) :
     simp only [Nat.zero_testBit, Bool.false_eq_true, false_or]
     refine ⟨b, hb, ?_⟩
     rw [testBit_selB_shl (hv _ b) (mr_lt x _), Nat.add_sub_cancel_left, testBit_mr hd hp,
-      bitN_eq']
-    simp only [nmod]
+      Trace6091.bitN_eq]
+    simp only [CFSG.nmod_eq]
     rw [h]
     exact ⟨Nat.le_add_right _ _, hp, rfl, decide_eq_true trivial⟩
 
@@ -499,8 +479,8 @@ theorem lexStep_bits {lt eq d e r : ℕ} (hr : r < SX)
   unfold lexStep
   dsimp only
   simp only [nlor, nland, nxor, Nat.testBit_or, Nat.testBit_and, Nat.testBit_xor,
-    testBit_ones', decide_eq_true hr, he 0 (by decide), he 1 (by decide), he 2 (by decide),
-    testBit_plane hr]
+    InitAux.testBit_ones', decide_eq_true hr, he 0 (by decide), he 1 (by decide), he 2 (by decide),
+    KStep.MonoAux.testBit_plane' hr]
   unfold dig3
   obtain ⟨l1, l2⟩ := lex_bool (d.testBit (0 * SX + r)) (d.testBit (1 * SX + r))
     (d.testBit (2 * SX + r)) (d.testBit (0 * SX + (r + 1))) (d.testBit (1 * SX + (r + 1)))

@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.H13.A6S13227
 public import CFSG.Quasithin.H13.U3S1344A
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -41,8 +45,8 @@ theorem inf_eq_pCoreOf_of_sylow {H C Lp R : Subgroup G} (hCH : C ≤ H)
         (le_normalizer_pCoreOf 2 H (hLpH hl)))
       ((pCoreOf_isPGroup 2 H).to_le inf_le_right) ⟨h1, h2⟩
   have hOR : pCoreOf 2 H ≤ R := by
-    refine le_trans ?_ (pCoreOf_two_le_of_isSylowTwoOf hR)
-    refine CFSG.RankThreeEvenClassification.Helpers.normal_pSubgroup_le_pCoreOf 2 _ _ hOH₁
+    refine le_trans ?_ (F53Push.pCoreOf_le_of_sylow hR)
+    refine RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf 2 _ _ hOH₁
       ((normal_subgroupOf_iff_le_normalizer hOH₁).2 (hH₁H.trans
         (le_normalizer_pCoreOf 2 H))) (pCoreOf_isPGroup 2 H)
   apply le_antisymm _ (le_inf hOR hOC)
@@ -59,8 +63,8 @@ theorem inf_eq_pCoreOf_of_sylow {H C Lp R : Subgroup G} (hCH : C ≤ H)
     have hsup := C1Pack12.oTwoUpper_sup_eq_of_sylow hsyl
     refine hsup.symm.le.trans (sup_le ?_ le_normalizer)
     rw [← oTwoRes_eq_oTwoUpper]
-    have hle : oTwoRes (C ⊓ H₁) ≤ Lp := (oTwoRes_mono inf_le_left).trans hLp
-    refine A5.le_normalizer_of_forall_conj_mem fun y hy s hs => ?_
+    have hle : oTwoRes (C ⊓ H₁) ≤ Lp := (ASVolI.burnsideF4j_oTwoRes_mono inf_le_left).trans hLp
+    refine CFSG.le_normalizer_of_conj fun y hy s hs => ?_
     have hyLp := hle hy
     have hsH₁ : s ∈ H₁ := hS₀le hs |>.2
     have h1 := hsH₁.2.2 y hyLp
@@ -70,7 +74,7 @@ theorem inf_eq_pCoreOf_of_sylow {H C Lp R : Subgroup G} (hCH : C ≤ H)
   have hS₀O : S₀ ≤ pCoreOf 2 (C ⊓ H₁) :=
     le_pCoreOf_of_le_normalizer 2 hS₀le hNS hsyl.2.1
   refine hS₀O.trans ?_
-  refine CFSG.RankThreeEvenClassification.Helpers.normal_pSubgroup_le_pCoreOf 2 _ _
+  refine RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf 2 _ _
     ((pCoreOf_le 2 _).trans (inf_le_left.trans hCH)) ?_ (pCoreOf_isPGroup 2 _)
   refine (normal_subgroupOf_iff_le_normalizer ((pCoreOf_le 2 _).trans
     (inf_le_left.trans hCH))).2 ?_
@@ -86,22 +90,6 @@ theorem s134_inHz_facts (S : A6.Setting134 G T L V) {z : G} {H : Subgroup G}
       pCoreOf 2 H ≠ ⊥ ∧ ¬ H ≤ normalizer (L : Set G) := by
   obtain ⟨⟨hL1TH, hO2H⟩, hHzC, hHM⟩ := hHz
   exact ⟨A5.isSylowTwoOf_of_le S.h13.sylow (le_sup_right.trans hL1TH), hL1TH, hHzC, hO2H, hHM⟩
-
-omit [Finite G] in
-theorem le_pCoreOf_of_reduced {H VH : Subgroup G} (hred : IsTwoReducedIn H VH) :
-    VH ≤ pCoreOf 2 H :=
-  le_pCoreOf_of_le_normalizer 2 hred.1 hred.2.1
-    (B2F.isPGroup_of_isElemAbelian hred.2.2.1)
-
-theorem pCoreOf_le_centralizer_of_reduced' {H VH : Subgroup G} (hred : IsTwoReducedIn H VH) :
-    pCoreOf 2 H ≤ centralizer (VH : Set G) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine hred.2.2.2 _ (pCoreOf_le 2 H) (le_normalizer_pCoreOf 2 H) fun d hd => ?_
-  obtain ⟨k, hk⟩ := pCoreOf_isPGroup 2 H ⟨d, hd⟩
-  refine ⟨k, ?_⟩
-  have : d ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  rw [this]
-  exact one_mem _
 
 theorem s134_r1Of_inf_centralizer (S : A6.Setting134 G T L V) {z : G} {H VH : Subgroup G}
     (hHz : InHz T L V z H) (hred : IsTwoReducedIn H VH)
@@ -122,10 +110,10 @@ theorem s134_r1Of_inf_centralizer (S : A6.Setting134 G T L V) {z : G} {H VH : Su
   have hTH : T ≤ H := hTsyl.1
   have hRH : r1Of T L V ≤ H := (r1Of_le_T T L V).trans hTH
   have hOC : pCoreOf 2 H ≤ H ⊓ centralizer (VH : Set G) :=
-    le_inf (pCoreOf_le 2 H) (pCoreOf_le_centralizer_of_reduced' hred)
+    le_inf (pCoreOf_le 2 H) (pCoreOf_le_centralizer_of_reduced hred)
   have hCn : H ≤ normalizer ((H ⊓ centralizer (VH : Set G) : Subgroup G) : Set G) :=
     fun h hh => mem_normalizer_inf_of (le_normalizer hh)
-      (mem_normalizer_centralizer_of_mem (hred.2.1 hh))
+      (mem_normalizer_centralizer_of_mem_normalizer (hred.2.1 hh))
   have e : r1Of T L V ⊓ centralizer (VH : Set G) =
       r1Of T L V ⊓ (H ⊓ centralizer (VH : Set G)) := by
     rw [← inf_assoc, inf_eq_left.2 hRH]
@@ -135,7 +123,7 @@ theorem s134_r1Of_inf_centralizer (S : A6.Setting134 G T L V) {z : G} {H VH : Su
     exact inf_eq_right.2 (hOL.trans hLR)
   · have hLpH : Lp ≤ H := by rw [hLp]; exact (oTwoRes_le _).trans inf_le_left
     have hOLp : pCoreOf 2 Lp ≤ pCoreOf 2 H :=
-      CFSG.RankThreeEvenClassification.Helpers.normal_pSubgroup_le_pCoreOf 2 _ _
+      RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf 2 _ _
         ((pCoreOf_le 2 Lp).trans hLpH)
         ((normal_subgroupOf_iff_le_normalizer ((pCoreOf_le 2 Lp).trans hLpH)).2
           (hHLp.trans (normalizer_le_normalizer_pCoreOf 2 Lp))) (pCoreOf_isPGroup 2 Lp)
@@ -145,6 +133,6 @@ omit [Finite G] in
 theorem s134_VH_le_r1Of {H VH : Subgroup G} (hred : IsTwoReducedIn H VH)
     (hcR : r1Of T L V ⊓ centralizer (VH : Set G) = pCoreOf 2 H) :
     VH ≤ pCoreOf 2 H ∧ pCoreOf 2 H ≤ r1Of T L V :=
-  ⟨le_pCoreOf_of_reduced hred, hcR.symm.le.trans inf_le_left⟩
+  ⟨C124.le_pCoreOf_of_reduced hred, hcR.symm.le.trans inf_le_left⟩
 
 end CFSG.Quasithin.H13.U3

@@ -1,6 +1,10 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Sec13E4A5Pts
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
@@ -15,13 +19,6 @@ namespace A5Q
 section Pure
 
 variable {M : Type*} [Group M]
-
-theorem zmod_two_val_one : (1 : ZMod 2).val = 1 := rfl
-
-theorem pow_val_add_of_mul_self {u : M} (hu : u * u = 1) (x y : ZMod 2) :
-    u ^ (x + y).val = u ^ x.val * u ^ y.val := by
-  have h2 : u ^ 2 = 1 := by rw [pow_two]; exact hu
-  rw [ZMod.val_add, ← pow_add, ← pow_eq_pow_mod _ h2]
 
 theorem mul_five_comm {a b : Fin 5 → M} (hab : ∀ i j, Commute (b i) (a j)) :
     a 0 * b 0 * (a 1 * b 1) * (a 2 * b 2) * (a 3 * b 3) * (a 4 * b 4) =
@@ -145,73 +142,6 @@ theorem conj_prod_five {w : Fin 5 → M} (hc : ∀ i j, Commute (w i) (w j))
     (fun i j => (hc i j).pow_pow _ _) σ
   simpa using this
 
-theorem mem_closure_pair_iff {x y : M} (hx : x * x = 1) (hy : y * y = 1) (hxy : x * y = y * x)
-    (g : M) : g ∈ Subgroup.closure ({x, y} : Set M) ↔ g = 1 ∨ g = x ∨ g = y ∨ g = x * y := by
-  have hyx : y * x = x * y := hxy.symm
-  have e1 : x * (x * y) = y := by rw [← mul_assoc, hx, one_mul]
-  have e2 : x * y * x = y := by rw [mul_assoc, hyx, e1]
-  have e3 : x * y * y = x := by rw [mul_assoc, hy, mul_one]
-  have e4 : y * (x * y) = x := by rw [hxy, ← mul_assoc, hy, one_mul]
-  have e5 : x * y * (x * y) = 1 := by rw [mul_assoc, e4, hx]
-  have hxi : x⁻¹ = x := inv_eq_of_mul_eq_one_right hx
-  have hyi : y⁻¹ = y := inv_eq_of_mul_eq_one_right hy
-  constructor
-  · intro hg
-    induction hg using Subgroup.closure_induction with
-    | mem g hg =>
-      rcases hg with rfl | hg
-      · exact Or.inr (Or.inl rfl)
-      · rw [Set.mem_singleton_iff] at hg
-        exact Or.inr (Or.inr (Or.inl hg))
-    | one => exact Or.inl rfl
-    | mul g₁ g₂ _ _ h1 h2 =>
-      rcases h1 with h1 | h1 | h1 | h1 <;> rcases h2 with h2 | h2 | h2 | h2 <;> rw [h1, h2] <;>
-        simp [hx, hy, hyx, e1, e2, e3, e4, e5]
-    | inv g _ h =>
-      rcases h with h | h | h | h <;> rw [h] <;> simp [hxi, hyi, hyx]
-  · rintro (h | h | h | h) <;> rw [h]
-    · exact one_mem _
-    · exact Subgroup.subset_closure (Set.mem_insert _ _)
-    · exact Subgroup.subset_closure (Set.mem_insert_of_mem _ (Set.mem_singleton _))
-    · exact Subgroup.mul_mem _ (Subgroup.subset_closure (Set.mem_insert _ _))
-        (Subgroup.subset_closure (Set.mem_insert_of_mem _ (Set.mem_singleton _)))
-
-theorem card_closure_pair {x y : M} (hx : x * x = 1) (hy : y * y = 1) (hxy : x * y = y * x)
-    (hx1 : x ≠ 1) (hy1 : y ≠ 1) (hne : x ≠ y) :
-    Nat.card (Subgroup.closure ({x, y} : Set M)) = 4 := by
-  classical
-  have hset : ((Subgroup.closure ({x, y} : Set M) : Subgroup M) : Set M) =
-      ↑({1, x, y, x * y} : Finset M) := by
-    ext g
-    simp only [SetLike.mem_coe, Finset.coe_insert, Finset.coe_singleton, Set.mem_insert_iff,
-      Set.mem_singleton_iff]
-    exact mem_closure_pair_iff hx hy hxy g
-  have hxi : x⁻¹ = x := inv_eq_of_mul_eq_one_right hx
-  have hn1 : (1 : M) ≠ x * y := by
-    intro h
-    apply hne
-    have := eq_inv_of_mul_eq_one_right h.symm
-    rw [this, hxi]
-  have hn2 : x ≠ x * y := by
-    intro h
-    apply hy1
-    have : x * 1 = x * y := by rw [mul_one]; exact h
-    exact (mul_left_cancel this).symm
-  have hn3 : y ≠ x * y := by
-    intro h
-    apply hx1
-    have : 1 * y = x * y := by rw [one_mul]; exact h
-    exact (mul_right_cancel this).symm
-  have hcard : Nat.card (Subgroup.closure ({x, y} : Set M)) =
-      ((Subgroup.closure ({x, y} : Set M) : Subgroup M) : Set M).ncard :=
-    Nat.card_coe_set_eq _
-  rw [hcard, hset, Set.ncard_coe_finset]
-  rw [Finset.card_insert_of_notMem, Finset.card_insert_of_notMem, Finset.card_pair hn3]
-  · simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-    exact ⟨hne, hn2⟩
-  · simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-    exact ⟨hx1.symm, hy1.symm, hn1⟩
-
 theorem eq_closure_pair_of_card [Finite M] {H : Subgroup M} (hH : Nat.card H = 4) {x y : M}
     (hxH : x ∈ H) (hyH : y ∈ H) (hx : x * x = 1) (hy : y * y = 1) (hxy : x * y = y * x)
     (hx1 : x ≠ 1) (hy1 : y ≠ 1) (hne : x ≠ y) : H = Subgroup.closure ({x, y} : Set M) := by
@@ -221,7 +151,7 @@ theorem eq_closure_pair_of_card [Finite M] {H : Subgroup M} (hH : Nat.card H = 4
     · exact hxH
     · rw [Set.mem_singleton_iff] at hg
       rw [hg]; exact hyH
-  · rw [hH, card_closure_pair hx hy hxy hx1 hy1 hne]
+  · rw [hH, Monster.B.GSide.natCard_closure_pair hx hy hxy hx1 hy1 hne]
 
 theorem klein_lift {z i j i' j' : M}
     (hz2 : z * z = 1)
@@ -385,10 +315,6 @@ theorem le_of_central_quotient {B Q X : Subgroup G} [B.Normal] (hBQ : B ≤ Q)
 
 end Central
 
-theorem alternatingGroup_five_pow_eq_one :
-    ∀ g : alternatingGroup (Fin 5), g ^ 2 = 1 ∨ g ^ 3 = 1 ∨ g ^ 5 = 1 := by
-  decide +kernel
-
 theorem mem_normalizer_of_conjSub_eq {Γ : Type*} [Group Γ] {K : Subgroup Γ} {t : Γ}
     (h : conjSub t K = K) : t ∈ Subgroup.normalizer (K : Set Γ) := by
   rw [Subgroup.mem_normalizer_iff]
@@ -399,10 +325,6 @@ theorem mem_normalizer_of_conjSub_eq {Γ : Type*} [Group Γ] {K : Subgroup Γ} {
   have h2 : x ∈ conjSub t⁻¹ K ↔ x ∈ K := by rw [h1]
   rw [mem_conjSub_iff, inv_inv] at h2
   exact h2.symm
-
-theorem uniqueInvolution_comm {Γ : Type*} [Group Γ] {K : Subgroup Γ} {z : Γ}
-    (hz : IsUniqueInvolution K z) {u : Γ} (hu : u ∈ K) : u * z = z * u :=
-  mul_inv_eq_iff_eq_mul.mp (hz.conj_eq (conjSub_eq_self_of_mem hu))
 
 theorem mem_sup_pCore_iff {Γ : Type} [Group Γ] [Finite Γ] (K : Subgroup Γ) (x : Γ) :
     x ∈ K ⊔ pCore 2 Γ ↔ QuotientGroup.mk' (pCore 2 Γ) x ∈ bar K := by
@@ -475,7 +397,7 @@ theorem member_sq_eq {K : Subgroup G} (hK : K ∈ Ω) {z : G} (hz : IsUniqueInvo
     apply hij
     rcases hz.unique i hi h1 with rfl | rfl
     · rw [one_mul, mul_one]
-    · exact (A5Q.uniqueInvolution_comm hz hj).symm
+    · exact (AE5Q8.comm_of_mem hz hj).symm
   · exact h1
 
 theorem member_comm_eq {K : Subgroup G} (hK : K ∈ Ω) {z : G} (hz : IsUniqueInvolution K z)
@@ -505,7 +427,7 @@ theorem member_bar_gen {K : Subgroup G} (hK : K ∈ Ω) {i j : G} (hi : i ∈ K)
         Set (G ⧸ pCore 2 G)) := by
   have hQn : (pCore 2 G).Normal := CFSG.pCore_normal
   obtain ⟨z, hz⟩ := h.exists_uniqueInvolution hK
-  have hzc : ∀ u ∈ K, u * z = z * u := fun u hu => A5Q.uniqueInvolution_comm hz hu
+  have hzc : ∀ u ∈ K, u * z = z * u := fun u hu => AE5Q8.comm_of_mem hz hu
   have hi1 : QuotientGroup.mk' (pCore 2 G) i ≠ 1 := by
     intro h1
     have hiQ : i ∈ pCore 2 G := (QuotientGroup.eq_one_iff i).mp h1
@@ -570,11 +492,11 @@ variable {Ω : Set (Subgroup G)} {W : Subgroup G} (h : E4Hyp Ω W)
     simp
   map_mul' f g := by
     simp only [toAdd_mul, Pi.add_apply]
-    rw [A5Q.pow_val_add_of_mul_self (h.w_mul_self a 0),
-      A5Q.pow_val_add_of_mul_self (h.w_mul_self a 1),
-      A5Q.pow_val_add_of_mul_self (h.w_mul_self a 2),
-      A5Q.pow_val_add_of_mul_self (h.w_mul_self a 3),
-      A5Q.pow_val_add_of_mul_self (h.w_mul_self a 4)]
+    rw [zpow_val_add (h.w_mul_self a 0),
+      zpow_val_add (h.w_mul_self a 1),
+      zpow_val_add (h.w_mul_self a 2),
+      zpow_val_add (h.w_mul_self a 3),
+      zpow_val_add (h.w_mul_self a 4)]
     exact A5Q.mul_five_comm (a := fun i => h.w a i ^ (f.toAdd i).val)
       (b := fun i => h.w a i ^ (g.toAdd i).val)
       fun i j => (show Commute (h.w a i) (h.w a j) from h.w_comm a i j).pow_pow _ _
@@ -620,7 +542,7 @@ theorem beta_eq_one_iff (f : Multiplicative (Fin 5 → ZMod 2)) :
     · show h.w a 0 ^ (f.toAdd 0).val * h.w a 1 ^ (f.toAdd 1).val * h.w a 2 ^ (f.toAdd 2).val *
         h.w a 3 ^ (f.toAdd 3).val * h.w a 4 ^ (f.toAdd 4).val = 1
       rw [h1]
-      simpa [A5Q.zmod_two_val_one] using h.prod_w a
+      simpa [CFSG.val_one2] using h.prod_w a
 
 theorem conj_beta (g : G) (f : Multiplicative (Fin 5 → ZMod 2)) :
     g * h.beta a f * g⁻¹ =
@@ -653,7 +575,7 @@ theorem exists_three {K : Subgroup G} (hK : K ∈ Ω) :
   have hu2 : a ib * a ib = 1 := by rw [← map_mul, hi2, map_one]
   have hv2 : a jb * a jb = 1 := by rw [← map_mul, hj2, map_one]
   have huv' : a ib * a jb = a jb * a ib := by rw [← map_mul, ← map_mul, hcomm]
-  obtain ⟨c, hc1, hc2⟩ := A5.exists_cycle (a ib) (a jb) hu1 hv1 huv hu2 hv2 huv'
+  obtain ⟨c, hc1, hc2⟩ := A5.exists_cycle_aux (a ib) (a jb) hu1 hv1 huv hu2 hv2 huv'
   obtain ⟨c', hc'⟩ : ∃ x : G ⧸ pCore 2 G, a.symm c = x := ⟨_, rfl⟩
   have hac' : a c' = c := by rw [← hc']; exact a.apply_symm_apply c
   have hc'1 : c' * ib * c'⁻¹ = jb := by
@@ -671,7 +593,7 @@ theorem exists_three {K : Subgroup G} (hK : K ∈ Ω) :
       apply a.injective
       rw [map_pow, hac', map_one]
       exact hk
-    rcases A5Q.alternatingGroup_five_pow_eq_one c with h2 | h3 | h5
+    rcases alt_five_orders c with h2 | h3 | h5
     · exfalso
       have e2 : c' * c' = 1 := by rw [← pow_two]; exact hpow 2 h2
       have : ib = ib * jb := by
@@ -735,7 +657,7 @@ theorem exists_three {K : Subgroup G} (hK : K ∈ Ω) :
       Subgroup.subset_closure (Set.mem_insert _ _)
     have hjb' : jb ∈ Subgroup.closure ({ib, jb} : Set (G ⧸ pCore 2 G)) :=
       Subgroup.subset_closure (Set.mem_insert_of_mem _ (Set.mem_singleton _))
-    rcases (A5Q.mem_closure_pair_iff hi2 hj2 hcomm s).mp hs with h1 | h1 | h1 | h1 <;> rw [h1]
+    rcases (mem_closure_klein_iff hi2 hj2 hcomm s).mp hs with h1 | h1 | h1 | h1 <;> rw [h1]
     · simp
     · rw [hc'1]; exact hjb'
     · rw [hc'2]; exact Subgroup.mul_mem _ hib' hjb'
@@ -1007,9 +929,9 @@ theorem exists_complement : ∃ H : Subgroup G, (pCore 2 G).IsComplement' H := b
   have hπj' : π j' = jb := by
     rw [hj', map_mul, map_mul, map_inv, hπt, one_mul, inv_one, mul_one, hjb]
   have hz2 : z * z = 1 := hz.sq
-  have hzi : i * z = z * i := A5Q.uniqueInvolution_comm hz hi
-  have hzj : j * z = z * j := A5Q.uniqueInvolution_comm hz hj
-  have hzi' : i' * z = z * i' := A5Q.uniqueInvolution_comm hz' hi'J
+  have hzi : i * z = z * i := AE5Q8.comm_of_mem hz hi
+  have hzj : j * z = z * j := AE5Q8.comm_of_mem hz hj
+  have hzi' : i' * z = z * i' := AE5Q8.comm_of_mem hz' hi'J
   have hii : i * i = z := h.member_sq_eq hK hz hi hj hij
   have hjj : j * j = z := h.member_sq_eq hK hz hj hi (Ne.symm hij)
   have hrel : j * i = z * (i * j) := h.member_comm_eq hK hz hi hj hij
@@ -1057,7 +979,7 @@ theorem exists_complement : ∃ H : Subgroup G, (pCore 2 G).IsComplement' H := b
   have hinf : pCore 2 G ⊓ X = ⊥ := by
     rw [eq_bot_iff]
     rintro g ⟨hgQ, hgX⟩
-    have hmem := (A5Q.mem_closure_pair_iff e1 e2 e3 g).mp hgX
+    have hmem := (mem_closure_klein_iff e1 e2 e3 g).mp hgX
     rw [Subgroup.mem_bot]
     have hπg : π g = 1 := (QuotientGroup.eq_one_iff g).mpr hgQ
     rcases hmem with h1 | h1 | h1 | h1

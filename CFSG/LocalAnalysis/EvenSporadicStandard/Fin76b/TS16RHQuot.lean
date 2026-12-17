@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Config
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -41,7 +43,7 @@ theorem mkV_eq_one_iff (hu : u * u = 1) (v : ↥(centralizer ({u} : Set G))) :
       rw [← hk']
       exact (map_zpow (centralizer ({u} : Set G)).subtype (uV u) k)
     have hmem : (v : G) ∈ zpowers u := ⟨k, hval.symm⟩
-    exact mem_zpowers_sq_eq_one hu hmem
+    exact RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases hu hmem
   · rintro (h | h)
     · have : v = 1 := Subtype.ext h
       rw [this]; exact one_mem _

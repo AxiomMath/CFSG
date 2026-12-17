@@ -29,8 +29,8 @@ private theorem rckRPfsp_injective {X : Type} [Group X] {n f : ℕ}
     rcases i with i | i <;> exact i.elim0
   · rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
     refine hφk.trans (le_of_eq ?_)
-    exact CFSG.ClassicalGroups.Symplectic.center_statedSp_eq_bot_of_charP_two
-      (m := n) (F := GaloisField 2 f) hn
+    exact Timmesfeld.Transvection.center_statedSp_eq_bot
+      (n := n) (K := GaloisField 2 f) hn
 
 private theorem rckRPfsp_singleton {n f : ℕ} {s : GL (Fin n ⊕ Fin n) (GaloisField 2 f)}
     (hsSp : s ∈ CFSG.Open.StatedSp n (GaloisField 2 f)) (hsodd : Odd (orderOf s)) :

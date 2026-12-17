@@ -5,6 +5,7 @@ import CFSG.RankThree.PartOne.S12.Sec1212Aut
 import CFSG.RankThree.PartOne.S12.Sec12Three
 import CFSG.RankThree.PartOne.S12.Sec13Base
 import CFSG.RankThree.PartOne.S9.OddCore.TorsionCommon
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -191,7 +192,7 @@ theorem eq_one_of_commute (h122b : Node122b) (h124 : Node124) (h : Sec12Hyp G p 
       fun k hk l hl => zpowers_comm_E h k hk l (hB₁E hl)
     refine MulEquiv.ext fun e => ?_
     rw [MulAut.one_apply]
-    obtain ⟨z, hz, b, hb, hzb⟩ := exists_mul_of_mem_sup_of_commute hcomm' (hsplit.le e.2)
+    obtain ⟨z, hz, b, hb, hzb⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm' (hsplit.le e.2)
     have hzE : z ∈ E := hsplit ▸ (Subgroup.mem_sup_left hz)
     have hbE : b ∈ E := hB₁E hb
     have he : e = ⟨z, hzE⟩ * ⟨b, hbE⟩ := Subtype.ext hzb

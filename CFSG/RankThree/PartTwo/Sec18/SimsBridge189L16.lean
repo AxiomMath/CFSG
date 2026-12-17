@@ -11,6 +11,10 @@ import CFSG.RankThree.PartTwo.Sec4.ProjSLEquiv
 import CFSG.RankThree.PartTwo.Sec18.Item189StepsProof
 import CFSG.RankThree.PartTwo.Sec20.OneBasics
 import CFSG.RankThree.PartTwo.Sec18.Tools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -34,7 +38,7 @@ theorem isSylowOf_rOmega189_of_mem {A M H : Subgroup G} {c : G}
   have hSR : s189 M H ≤ Subgroup.normalizer (rOmega189 M H c : Set G) := fun s hs =>
     Subgroup.inf_normalizer_le_normalizer_sup _ _
       ⟨le_normalizer_omegaOneTwo189 _ hs,
-        mem_normalizer_inf189 (Subgroup.le_normalizer hs) (hSθ hs)⟩
+        LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hs) (hSθ hs)⟩
   have hN : s189 M H ⊔ theta189 M H c ≤
       Subgroup.normalizer ((rOmega189 M H c ⊔ theta189 M H c : Subgroup G) : Set G) :=
     sup_le (fun s hs => Subgroup.inf_normalizer_le_normalizer_sup _ _ ⟨hSR hs, hSθ hs⟩)
@@ -84,7 +88,7 @@ theorem mem_n189_of_mem_normalizer_omegaAlpha189_of_mem {A M H : Subgroup G} {c 
       (((rOmega189 M H c ⊔ theta189 M H c).subgroupOf (sk189 M H c) : Subgroup _) : Set _) := by
     rw [← hpre, ← Subgroup.comap_normalizer_eq_of_surjective _ (QuotientGroup.mk'_surjective _)]
     exact hx
-  have hxG := Sec20.mem_normalizer_of_mem_normalizer_subgroupOf hYSK hxN
+  have hxG := OddStandard.Solomon75.ec_mem_normalizer_of_subgroupOf hYSK hxN
   obtain ⟨n, hn, m, hm, hnm⟩ := exists_mul_of_isSylowOf (isSylowOf_rOmega189_of_mem hmax h)
     (Subgroup.zpowers_le.mpr hxG) (Subgroup.mem_zpowers _)
   rw [hnm]
@@ -181,7 +185,7 @@ theorem false_of_l2Sixteen189 {A M H : Subgroup G} {c : G}
       rw [hinv']
       rw [hinv'] at h1
       exact h1
-    exact mem_normalizer_zpowers189 (by rw [h1]; exact Subgroup.inv_mem _ (Subgroup.mem_zpowers _))
+    exact mem_normalizer_zpowers_of_conj (by rw [h1]; exact Subgroup.inv_mem _ (Subgroup.mem_zpowers _))
       (by rw [h2]; exact Subgroup.inv_mem _ (Subgroup.mem_zpowers _))
   have hy'J : (y' : SKAlpha189 M H c) ∈ J := by
     refine hJc ⟨y'.2, ?_⟩
@@ -193,7 +197,7 @@ theorem false_of_l2Sixteen189 {A M H : Subgroup G} {c : G}
       rw [hcomm, mul_inv_cancel_right]
     have h2 : (y' : SKAlpha189 M H c)⁻¹ * cb * (y' : SKAlpha189 M H c) = cb := by
       rw [mul_assoc, ← hcomm, inv_mul_cancel_left]
-    exact mem_normalizer_zpowers189 (by rw [h1]; exact Subgroup.mem_zpowers _)
+    exact mem_normalizer_zpowers_of_conj (by rw [h1]; exact Subgroup.mem_zpowers _)
       (by rw [h2]; exact Subgroup.mem_zpowers _)
   obtain ⟨E, hEK, hEC, hE4, hE2⟩ :=
     exists_le_centralizer_omega_sl2_sixteen189 φ hC (isPGroup_sAlpha189 M H c)

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.Native.F2Chain
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -46,24 +47,6 @@ theorem levFacts_lvlOf {d : ℕ} {V : Array ℕ} {nb : ℕ} {m : ℕ → ℕ}
   · rw [hg l hl, lvlOf, getElem!_pos _ x (by simpa using hx), Array.getElem_ofFn]
   · rw [hg l hl, lvlOf, getElem!_pos _ k (by simpa using hk), Array.getElem_ofFn]
   · rw [hg l hl, lvlOf, getElem!_pos _ k (by simpa using hk), Array.getElem_ofFn]
-
-theorem strictB_eq' (y : ℕ) (k : ℕ → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
-theorem blt_eq_decide (a b : ℕ) : Nat.blt a b = decide (a < b) := by
-  rw [Bool.eq_iff_iff, Nat.blt_eq, decide_eq_true_iff]
-
-theorem allN_of_chunks {f : ℕ → Bool} {c n : ℕ}
-    (h : ∀ j < n, allN c (fun t => f (Nat.add (Nat.mul c j) t)) = true) : ∀ i < c * n, f i = true := by
-  intro i hi
-  have hc : 0 < c := by
-    rcases Nat.eq_zero_or_pos c with h0 | h0
-    · simp [h0] at hi
-    · exact h0
-  have hj : i / c < n := (Nat.div_lt_iff_lt_mul hc).2 (by rwa [Nat.mul_comm] at hi)
-  have := allN_spec (h (i / c) hj) (i % c) (Nat.mod_lt i hc)
-  have e : Nat.add (Nat.mul c (i / c)) (i % c) = i := Nat.div_add_mod i c
-  rwa [e] at this
 
 section Facts
 
@@ -120,7 +103,7 @@ theorem siftA_of_siftM {d : ℕ} {V : Array ℕ} {VG LK : ℕ → ℕ} (hs : Sys
   | succ fuel ih =>
     intro l G hl hG h
     have hlt : l < nb := by omega
-    rw [siftM, strictB_eq', strictB_eq'] at h
+    rw [siftM, KC.C690.gcSB, KC.C690.gcSB] at h
     simp only [Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at h
     obtain ⟨⟨⟨hq, hw⟩, hpo⟩, hrec⟩ := h
     rw [siftA, dite_eq_left (by rw [hL.size]; exact hlt)]
@@ -321,7 +304,7 @@ theorem ptailOK_of_ptailM {d : ℕ} {V : Array ℕ} {VG LK : ℕ → ℕ} (hs : 
       rw [hr, Bool.not_true, Bool.false_or, hmm, hmm] at hk'
       exact ih _ _ _ (by omega) hA' hinv hk'
     | true =>
-      rw [hf, Bool.cond_true, strictB_eq', strictB_eq'] at h
+      rw [hf, Bool.cond_true, KC.C690.gcSB, KC.C690.gcSB] at h
       obtain ⟨hmem, hli⟩ := hpv i hlt hf
       have hrel := List.all_eq_true.1 hr _ hmem
       have hmax : max (PVl i) i = i := max_eq_right hli.le

@@ -4,6 +4,8 @@ public import Mathlib.GroupTheory.Sylow
 public import CFSG.FeitThompson.Definitions.RawNormalPrimeSetCore
 import CFSG.FeitThompson.Definitions.LocalComplementaryPrimeConstraint
 import CFSG.FeitThompson.Local.PiCoreLargestNormalSubgroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Basic_2
 
 namespace CFSG.FeitThompson
 
@@ -24,9 +26,6 @@ theorem normalizer_map_conj (P : Subgroup G) (g : G) :
     normalizer ((P.map (MulAut.conj g) : Subgroup G) : Set G)
       = (normalizer (P : Set G)).map (MulAut.conj g) :=
   (Subgroup.map_normalizer_eq_of_bijective P (MulAut.conj g).bijective).symm
-
-theorem map_conj_eq_self {g : G} (hg : g ∈ M) : M.map (MulAut.conj g) = M :=
-  Subgroup.mem_normalizer_iff_map_conj_eq.1 (Subgroup.le_normalizer hg)
 
 def sigmaPrimes (M : Subgroup G) : Set ℕ :=
   {p | p.Prime ∧ p ∣ Nat.card M ∧
@@ -96,7 +95,7 @@ theorem mem_sigmaPrimes_iff_forall [Finite G] (hp : p.Prime) :
       = ((S : Subgroup M).map M.subtype).map (MulAut.conj (m : G)) := by
     rw [← h1, map_subtype_map_conj]
   rw [h2, normalizer_map_conj]
-  exact (Subgroup.map_mono hS).trans (map_conj_eq_self m.2).le
+  exact (Subgroup.map_mono hS).trans (map_conj_eq_self_of_mem_k m.2).le
 
 theorem sigmaPrimes_top [Finite G] :
     sigmaPrimes (⊤ : Subgroup G) = {p | p.Prime ∧ p ∣ Nat.card G} := by

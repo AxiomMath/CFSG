@@ -10,6 +10,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.BlockOutNine
 import CFSG.LocalAnalysis.AGLEmbedding.PrimeBlockTypes
 import CFSG.LocalAnalysis.AGLEmbedding.AscEightFourAux
 import CFSG.LocalAnalysis.AGLEmbedding.BlockInnerNormalizer
+import CFSG.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
 
 public section
 
@@ -72,7 +73,7 @@ theorem threeAutFixedTwoThree_barM_of_nineThree (hLie : KFactThreeCentLieTwo) {G
       ThreeAutFixedTwoThree ↥(barM M L) ∧
         ∀ p : ℕ, p.Prime → 5 ≤ p → ¬ p ∣ Nat.card (Outer ↥(barM M L)) :=
     fun h => ⟨threeAutFixedTwoThree_of_centerQuotient h.1, fun p hp hp5 =>
-      not_dvd_card_outer_of_centerQuotient (h.2 p hp hp5)⟩
+      not_dvd_card_outer_of_quotient (h.2 p hp hp5)⟩
   rcases h93 with h1 | h2 | h3 | h4 | h5 | h6 | h7 | h8
   · exact absurd h1 hX
   · have hns : ¬ IsSylowTwoOf (barM M (S ⊓ L)) (barM M L) := fun hsyl =>
@@ -89,7 +90,7 @@ theorem threeAutFixedTwoThree_barM_of_nineThree (hLie : KFactThreeCentLieTwo) {G
             (Subgroup.mem_subgroupOf.mp (hW hw)))
         (by rw [← Subgroup.map_commutator, hWp])
       rwa [Subgroup.card_map_of_injective (barM M L).subtype_injective] at h1
-    obtain ⟨T, rfl⟩ := exists_sylow_of_isSylowTwoOf_top hT₁
+    obtain ⟨T, rfl⟩ := Quasithin.wj_sylow_of_top hT₁
     obtain ⟨hT', hN1, hN2, hperf'⟩ := map_overgroup_of_central
       (QuotientGroup.mk'_surjective (Subgroup.center ↥(barM M L)))
       (QuotientGroup.ker_mk' _).le T hN hne hJ
@@ -108,11 +109,11 @@ theorem threeAutFixedTwoThree_barM_of_nineThree (hLie : KFactThreeCentLieTwo) {G
   · obtain ⟨-, ⟨e⟩, -⟩ := h5
     exact halt e (by norm_num)
   · obtain ⟨-, n, ⟨e⟩, -⟩ := h6
-    exact hcen (halt e (five_le_of_isPerfect_mulEquiv_alternatingGroup e))
+    exact hcen (halt e (five_le_of_perfect_mulEquiv_alternatingGroup e))
   · obtain ⟨-, n, ⟨e⟩, -⟩ := h7
-    exact halt e (five_le_of_isPerfect_mulEquiv_alternatingGroup e)
+    exact halt e (five_le_of_perfect_mulEquiv_alternatingGroup e)
   · obtain ⟨-, N, r, -, -, -, -, -, ⟨e⟩, -⟩ := h8
-    exact halt e (five_le_of_isPerfect_mulEquiv_alternatingGroup e)
+    exact halt e (five_le_of_perfect_mulEquiv_alternatingGroup e)
 
 theorem kFactBlockThreeCentCoprime_of (hLie : KFactThreeCentLieTwo) :
     KFactBlockThreeCentCoprime := by

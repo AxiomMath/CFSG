@@ -8,10 +8,6 @@ namespace CFSG.Quasithin.FLc
 
 open Matrix Module CFSG.LocalAnalysis.ComponentInitial.LinearFlag
 
-theorem proj_injective_two (n : ℕ) : Function.Injective (proj n (ZMod 2)) := by
-  rw [← MonoidHom.ker_eq_bot_iff, ker_proj,
-    CFSG.LieType.SteinbergBR.BinaryLinear.scalars_eq_bot (Nat.card_zmod 2)]
-
 theorem mem_map_mulEquiv_iff {G : Type*} [Group G] (f : G ≃* G) (K : Subgroup G) (x : G) :
     x ∈ K.map (f : G →* G) ↔ f.symm x ∈ K := by
   constructor
@@ -65,7 +61,7 @@ theorem aut_dichotomy {n : ℕ} (hn : 3 ≤ n) (φ : SLt n ≃* SLt n)
     rw [pow_zero, mul_one] at hA
     have hconj : ∀ g, φ g = A' * g * A'⁻¹ := by
       intro g
-      apply proj_injective_two n
+      apply G11.P4GL.proj_inj n
       rw [← hφ'proj, hA, ← hA', conjAut_toGL, MulAut.conj_apply, map_mul, map_mul, map_inv]
     exact ⟨A', mem_Ut_of_conj A' φ hφ hconj, hconj⟩
   ·

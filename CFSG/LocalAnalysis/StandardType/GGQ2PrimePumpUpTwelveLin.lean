@@ -9,6 +9,12 @@ import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotSwapBoundsField
 import CFSG.RankThree.PartOne.K159.BorelSp
 import CFSG.RankThree.PartOne.K159.RowFourType
 public import CFSG.LocalAnalysis.ComponentInitial.BasicFacts
+import CFSG.Mathlib.Data.Multiset.Fintype
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.LinearAlgebra.DFinsupp
+import CFSG.Mathlib.LinearAlgebra.FiniteDimensional.Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -17,21 +23,6 @@ namespace CFSG.GGQ2Prime
 section Cases
 
 open Module Polynomial CFSG.RankThree.PartOne.KCPrimary
-
-private theorem card_linearEquiv_of_card_two {F M : Type*} [Field F] [Finite F]
-    [AddCommGroup M] [Module F M] [FiniteDimensional F M] (hF : Nat.card F = 2) :
-    Nat.card (M ≃ₗ[F] M) = ∏ i : Fin (finrank F M), (2 ^ finrank F M - 2 ^ (i : ℕ)) := by
-  classical
-  let : Fintype F := Fintype.ofFinite F
-  let b : Module.Basis (Fin (finrank F M)) F M := Module.finBasisOfFinrankEq F M rfl
-  let e : GL (Fin (finrank F M)) F ≃* (M ≃ₗ[F] M) :=
-    (Matrix.GeneralLinearGroup.toLin' b).trans
-      (LinearMap.GeneralLinearGroup.generalLinearEquiv F M)
-  rw [← Nat.card_congr e.toEquiv, Matrix.card_GL_field, ← Nat.card_eq_fintype_card, hF]
-
-private theorem not_eleven_dvd_card_GL_two {n : ℕ} (hn : n ≤ 9) :
-    ¬ 11 ∣ ∏ i : Fin n, (2 ^ n - 2 ^ (i : ℕ)) := by
-  interval_cases n <;> norm_num [Fin.prod_univ_succ]
 
 private theorem eq_of_mem_of_not_dvd_two {F V : Type*} [Field F] [Finite F] [AddCommGroup V]
     [Module F V] [FiniteDimensional F V] (hF : Nat.card F = 2) {Y : Type*} [Group Y] [Finite Y]
@@ -98,12 +89,12 @@ private theorem twelve_cases {F V : Type} [Field F] [Finite F] [AddCommGroup V] 
   set C := LinearMap.ker (z.toLinearMap - LinearMap.id) with hCdef
   set U := LinearMap.range (z.toLinearMap - LinearMap.id) with hUdef
   have hmemC : ∀ v, v ∈ C ↔ z v = v := fun v => by
-    rw [hCdef, LinearMap.mem_ker, LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply,
+    rw [hCdef, LinearMap.mem_ker, LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply,
       sub_eq_zero]
   have hmemU : ∀ v, v ∈ U ↔ ∃ x, z x + x = v := fun v => by
     rw [hUdef, LinearMap.mem_range]
     refine exists_congr fun x => ?_
-    rw [LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply, sub_eq_add_neg, hneg]
+    rw [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply, sub_eq_add_neg, hneg]
   have hU3 : ∀ u ∈ U, z (z u) + z u + u = 0 := by
     intro u hu
     obtain ⟨x, rfl⟩ := (hmemU u).1 hu
@@ -164,7 +155,7 @@ private theorem twelve_cases {F V : Type} [Field F] [Finite F] [AddCommGroup V] 
     rw [map_add, this]
   have htriv : ∀ E : Submodule F V, (∀ w : W, ∀ v ∈ E, (w : V ≃ₗ[F] V) v ∈ E) →
       finrank F E ≤ 9 → ∀ w : W, ∀ v ∈ E, (w : V ≃ₗ[F] V) v = v := fun E hE hdimE w v hv =>
-    eq_of_mem_of_not_dvd_two hF h11 W.subtype hE (not_eleven_dvd_card_GL_two hdimE) w hv
+    eq_of_mem_of_not_dvd_two hF h11 W.subtype hE (not_eleven_dvd_prod hdimE) w hv
   have hU0 : finrank F U ≠ 0 := by
     intro h0
     apply hz1
@@ -279,7 +270,7 @@ private theorem exists_quadraticForm_polar_eq_of_fixedFree {F V : Type} [Field F
       ∀ x y, QuadraticMap.polar Q x y = f x y := by
   have : Fintype F := Fintype.ofFinite F
   have h2 : (2 : F) = 0 := by
-    have h := FiniteField.cast_card_eq_zero F
+    have h := Nat.cast_card_eq_zero F
     rwa [← Nat.card_eq_fintype_card, hF, Nat.cast_ofNat] at h
   have hww : ∀ x : V, x + x = 0 := fun x => by rw [← two_smul F x, h2, zero_smul]
   have hneg : ∀ x : V, -x = x := fun x => neg_eq_of_add_eq_zero_right (hww x)
@@ -315,7 +306,7 @@ private theorem twFreeOrth_holds {F V : Type} [Field F] [Finite F] [AddCommGroup
     (hZ : Subgroup.center W = ⊥) : False := by
   have : Fintype F := Fintype.ofFinite F
   have h2 : (2 : F) = 0 := by
-    have h := FiniteField.cast_card_eq_zero F
+    have h := Nat.cast_card_eq_zero F
     rwa [← Nat.card_eq_fintype_card, hF, Nat.cast_ofNat] at h
   have h3 : (3 : F) ≠ 0 := by
     have : (3 : F) = 2 + 1 := by norm_num
@@ -380,24 +371,24 @@ private theorem twFreeOrth_holds {F V : Type} [Field F] [Finite F] [AddCommGroup
 private theorem twFreeSp_holds {F V : Type} [Field F] [Finite F] [AddCommGroup V] [Module F V]
     [FiniteDimensional F V] (hF : Nat.card F = 2) (hV : finrank F V = 12)
     {B : LinearMap.BilinForm F V} (hBalt : B.IsAlt) (hBnd : B.Nondegenerate) {z : V ≃ₗ[F] V}
-    (hzB : z ∈ LinearMap.BilinForm.isometryGroup B) (hz3 : z ^ 3 = 1)
+    (hzB : z ∈ LinearMap.isometryGroup B) (hz3 : z ^ 3 = 1)
     (hfix : ∀ v, z v = v → v = 0) {M W : Subgroup (V ≃ₗ[F] V)}
     (hMz : M ≤ Subgroup.centralizer {z})
-    (hM : LinearMap.BilinForm.isometryGroup B ⊓ Subgroup.centralizer {z} ≤ M)
-    (hMB : M ≤ LinearMap.BilinForm.isometryGroup B) (hcomp : CFSG.Open.IsComponentOf W M)
+    (hM : LinearMap.isometryGroup B ⊓ Subgroup.centralizer {z} ≤ M)
+    (hMB : M ≤ LinearMap.isometryGroup B) (hcomp : CFSG.Open.IsComponentOf W M)
     (hZ : Subgroup.center W = ⊥) : False := by
-  have hzf : ∀ u v, B (z u) (z v) = B u v := LinearMap.BilinForm.mem_isometryGroup_iff.mp hzB
+  have hzf : ∀ u v, B (z u) (z v) = B u v := LinearMap.mem_isometryGroup_iff.mp hzB
   obtain ⟨Q, hQv, hQp⟩ := exists_quadraticForm_polar_eq_of_fixedFree hF hBalt hz3 hfix hzf
   have hpol : QuadraticMap.polarBilin Q = B := LinearMap.ext₂ fun x y => by
     rw [QuadraticMap.polarBilin_apply_apply, hQp]
-  have hQinv : ∀ g : V ≃ₗ[F] V, g ∈ LinearMap.BilinForm.isometryGroup B → g * z = z * g →
+  have hQinv : ∀ g : V ≃ₗ[F] V, g ∈ LinearMap.isometryGroup B → g * z = z * g →
       g ∈ TauCeti.QuadraticMap.orthogonalGroup Q := fun g hg hgz =>
     TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mpr fun v => by
       have h : g (z v) = z (g v) := LinearEquiv.congr_fun hgz v
-      rw [hQv, hQv, ← h, LinearMap.BilinForm.mem_isometryGroup_iff.mp hg]
+      rw [hQv, hQv, ← h, LinearMap.mem_isometryGroup_iff.mp hg]
   have hBO : ∀ g ∈ TauCeti.QuadraticMap.orthogonalGroup Q,
-      g ∈ LinearMap.BilinForm.isometryGroup B := fun g hg =>
-    LinearMap.BilinForm.mem_isometryGroup_iff.mpr fun u v => by
+      g ∈ LinearMap.isometryGroup B := fun g hg =>
+    LinearMap.mem_isometryGroup_iff.mpr fun u v => by
       rw [← hQp, ← hQp, TauCeti.QuadraticMap.polar_apply_of_mem_orthogonalGroup hg]
   refine twFreeOrth_holds hF hV (Q := Q) (hpol ▸ hBnd) (z := z) (hQinv z hzB rfl) hz3 hfix
     (M := M) (W := W) hMz (fun g hg => ?_) (fun w hw => ?_) hcomp hZ
@@ -473,11 +464,11 @@ private theorem twTenOrth_holds {F V : Type} [Field F] [Finite F] [AddCommGroup 
 private theorem twTenSp_holds {F V : Type} [Field F] [Finite F] [AddCommGroup V] [Module F V]
     [FiniteDimensional F V] (hF : Nat.card F = 2) (hV : finrank F V = 12)
     {B : LinearMap.BilinForm F V} (hB : B.IsAlt) (hBnd : B.Nondegenerate) {z : V ≃ₗ[F] V}
-    (hz : z ∈ LinearMap.BilinForm.isometryGroup B) (hz3 : z ^ 3 = 1)
+    (hz : z ∈ LinearMap.isometryGroup B) (hz3 : z ^ 3 = 1)
     (hd : finrank F (LinearMap.ker (z.toLinearMap - LinearMap.id)) = 10)
     {M W : Subgroup (V ≃ₗ[F] V)} (hMz : M ≤ Subgroup.centralizer {z})
-    (hM : LinearMap.BilinForm.isometryGroup B ⊓ Subgroup.centralizer {z} ≤ M)
-    (hMB : M ≤ LinearMap.BilinForm.isometryGroup B)
+    (hM : LinearMap.isometryGroup B ⊓ Subgroup.centralizer {z} ≤ M)
+    (hMB : M ≤ LinearMap.isometryGroup B)
     (hWU : ∀ w ∈ W, ∀ v ∈ LinearMap.range (z.toLinearMap - LinearMap.id), w v = v)
     (hWM : CFSG.Open.IsComponentOf W M) (hW : Nat.card W = 13685760) : False := by
   have : CharP F 2 := CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic
@@ -485,7 +476,7 @@ private theorem twTenSp_holds {F V : Type} [Field F] [Finite F] [AddCommGroup V]
   set C : Submodule F V := fixedSpace z with hCdef
   set U : Submodule F V := LinearMap.range (z.toLinearMap - LinearMap.id) with hUdef
   have hC : finrank F C = 10 := hd
-  have hzB : ∀ x y, B (z x) (z y) = B x y := LinearMap.BilinForm.mem_isometryGroup_iff.mp hz
+  have hzB : ∀ x y, B (z x) (z y) = B x y := LinearMap.mem_isometryGroup_iff.mp hz
   have hzC : ∀ c ∈ C, z c = c := fun c hc => mem_fixedSpace.mp hc
   have hvv : ∀ v : V, v + v = 0 := fun v => by
     rw [← two_smul F v, CharTwo.two_eq_zero, zero_smul]
@@ -508,7 +499,7 @@ private theorem twTenSp_holds {F V : Type} [Field F] [Finite F] [AddCommGroup V]
     rintro v hvC ⟨w, rfl⟩
     have h1 : z ((z.toLinearMap - LinearMap.id : V →ₗ[F] V) w) =
         (z.toLinearMap - LinearMap.id : V →ₗ[F] V) w := hzC _ hvC
-    simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply, map_sub] at h1 ⊢
+    simp only [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply, map_sub] at h1 ⊢
     have h2 : z (z w) = w := by
       calc z (z w) = (z (z w) - z w) + z w := by abel
         _ = (z w - w) + z w := by rw [h1]
@@ -535,10 +526,10 @@ private theorem twTenSp_holds {F V : Type} [Field F] [Finite F] [AddCommGroup V]
     · obtain ⟨c, u, rfl⟩ := exists_coe_add_of_isCompl hcompl v
       rw [map_add, LinearMap.add_apply, horth' u u.2 y y.2, add_zero]
       exact hy c
-  set T : Subgroup (V ≃ₗ[F] V) := (LinearMap.BilinForm.isometryGroup B ⊓
+  set T : Subgroup (V ≃ₗ[F] V) := (LinearMap.isometryGroup B ⊓
     Subgroup.centralizer {z}) ⊓ fixingSubgroup (V ≃ₗ[F] V) (U : Set V) with hT
   have hTB : ∀ g ∈ T, ∀ x y, B (g x) (g y) = B x y := fun g hg =>
-    LinearMap.BilinForm.mem_isometryGroup_iff.mp (Subgroup.mem_inf.mp (Subgroup.mem_inf.mp hg).1).1
+    LinearMap.mem_isometryGroup_iff.mp (Subgroup.mem_inf.mp (Subgroup.mem_inf.mp hg).1).1
   have hTz : ∀ g ∈ T, g ∈ Subgroup.centralizer ({z} : Set (V ≃ₗ[F] V)) := fun g hg =>
     (Subgroup.mem_inf.mp (Subgroup.mem_inf.mp hg).1).2
   have hTU : ∀ g ∈ T, ∀ u ∈ U, g u = u := fun g hg u hu =>
@@ -548,9 +539,9 @@ private theorem twTenSp_holds {F V : Type} [Field F] [Finite F] [AddCommGroup V]
         (fun _ hw => mem_fixedSpace_of_apply (symm_mem_centralizer z (hTz _ g.2)) hw)
       map_one' := LinearEquiv.ext fun _ => Subtype.ext rfl
       map_mul' := fun _ _ => LinearEquiv.ext fun _ => Subtype.ext rfl }
-  have hρB : ∀ g, ρ g ∈ LinearMap.BilinForm.isometryGroup BC := fun g =>
-    LinearMap.BilinForm.mem_isometryGroup_iff.mpr fun x y => hTB g.1 g.2 x y
-  let ρ' : T →* LinearMap.BilinForm.isometryGroup BC := ρ.codRestrict _ hρB
+  have hρB : ∀ g, ρ g ∈ LinearMap.isometryGroup BC := fun g =>
+    LinearMap.mem_isometryGroup_iff.mpr fun x y => hTB g.1 g.2 x y
+  let ρ' : T →* LinearMap.isometryGroup BC := ρ.codRestrict _ hρB
   have hinj : Function.Injective ρ' := by
     intro g g' hgg
     have hgg' : ρ g = ρ g' := congrArg Subtype.val hgg
@@ -561,14 +552,14 @@ private theorem twTenSp_holds {F V : Type} [Field F] [Finite F] [AddCommGroup V]
     rw [map_add, map_add, h1, hTU g.1 g.2 u u.2, hTU g'.1 g'.2 u u.2]
   have hsurj : Function.Surjective ρ' := by
     rintro ⟨φ, hφ⟩
-    have hφB : ∀ x y : C, B (φ x) (φ y) = B x y := LinearMap.BilinForm.mem_isometryGroup_iff.mp hφ
+    have hφB : ∀ x y : C, B (φ x) (φ y) = B x y := LinearMap.mem_isometryGroup_iff.mp hφ
     set g : V ≃ₗ[F] V := glue hcompl φ 1 with hg
     have hgapp : ∀ (c : C) (u : U), g ((c : V) + u) = (φ c : V) + u := fun c u => by
       rw [hg, glue_apply]
       rfl
     have hgT : g ∈ T := by
       refine Subgroup.mem_inf.mpr ⟨Subgroup.mem_inf.mpr ⟨?_, ?_⟩, ?_⟩
-      · rw [LinearMap.BilinForm.mem_isometryGroup_iff]
+      · rw [LinearMap.mem_isometryGroup_iff]
         intro x y
         obtain ⟨c, u, rfl⟩ := exists_coe_add_of_isCompl hcompl x
         obtain ⟨c', u', rfl⟩ := exists_coe_add_of_isCompl hcompl y
@@ -589,7 +580,7 @@ private theorem twTenSp_holds {F V : Type} [Field F] [Finite F] [AddCommGroup V]
     refine ⟨⟨g, hgT⟩, Subtype.ext (LinearEquiv.ext fun c => Subtype.ext ?_)⟩
     show g c = φ c
     simpa using hgapp c 0
-  let e : T ≃* LinearMap.BilinForm.isometryGroup BC := MulEquiv.ofBijective ρ' ⟨hinj, hsurj⟩
+  let e : T ≃* LinearMap.isometryGroup BC := MulEquiv.ofBijective ρ' ⟨hinj, hsurj⟩
   obtain ⟨e2⟩ := CFSG.RankThree.PartOne.K159.nonempty_isometryGroup_mulEquiv_statedSp BC hBCalt
     hBCnd (m := 5) (by rw [hC])
   have hTq : CFSG.Open.IsQuasisimple T := by
@@ -621,24 +612,6 @@ open scoped commutatorElement
 
 namespace TwTwo
 
-private theorem vadd_self (F : Type*) {V : Type*} [Field F] [CharP F 2] [AddCommGroup V]
-    [Module F V] (v : V) : v + v = 0 := by
-  rw [← two_smul F v, CharTwo.two_eq_zero, zero_smul]
-
-private theorem one_apply' {F V : Type*} [Field F] [AddCommGroup V] [Module F V] (v : V) :
-    (1 : V ≃ₗ[F] V) v = v := rfl
-
-private theorem apply_three {F V : Type*} [Field F] [AddCommGroup V] [Module F V]
-    {z : V ≃ₗ[F] V} (hz3 : z ^ 3 = 1) (v : V) : z (z (z v)) = v := by
-  have h := congrArg (fun g : V ≃ₗ[F] V => g v) hz3
-  simpa only [pow_three, mul_apply_eq_comp, one_apply'] using h
-
-private theorem fixed_pi {F V : Type*} [Field F] [AddCommGroup V] [Module F V]
-    {z : V ≃ₗ[F] V} (hz3 : z ^ 3 = 1) (v : V) :
-    z (z (z v) + z v + v) = z (z v) + z v + v := by
-  rw [map_add, map_add, apply_three hz3]
-  abel
-
 private theorem bil_eq_zero {F V : Type*} [Field F] [CharP F 2] [AddCommGroup V] [Module F V]
     {B : LinearMap.BilinForm F V} {z : V ≃ₗ[F] V} (hzB : ∀ x y, B (z x) (z y) = B x y)
     {p y : V} (hp : z p = p) (hy : z (z y) + z y + y = 0) : B y p = 0 := by
@@ -660,17 +633,17 @@ private theorem tri_rest {F V : Type*} [Field F] [CharP F 2] [AddCommGroup V] [M
     z (z (z (z v) + z v)) + z (z (z v) + z v) + (z (z v) + z v) = 0 := by
   have e : z (z (z (z v) + z v)) + z (z (z v) + z v) + (z (z v) + z v) =
       (z v + z v) + (v + v) + (z (z v) + z (z v)) := by
-    simp only [map_add, apply_three hz3]
+    simp only [map_add, LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3.OmSeven.apply_apply_apply_of_pow_three hz3]
     abel
   rw [e]
-  simp only [vadd_self F]
+  simp only [add_self_eq_zero_of_charTwo F]
 
 private theorem decomp {F V : Type*} [Field F] [CharP F 2] [AddCommGroup V] [Module F V]
     (z : V ≃ₗ[F] V) (v : V) : v = (z (z v) + z v + v) + (z (z v) + z v) := by
   have e : (z (z v) + z v + v) + (z (z v) + z v) = v + ((z (z v) + z (z v)) + (z v + z v)) := by
     abel
   rw [e]
-  simp only [vadd_self F, add_zero]
+  simp only [add_self_eq_zero_of_charTwo F, add_zero]
 
 private theorem bil_apply_eq {F V : Type*} [Field F] [CharP F 2] [AddCommGroup V] [Module F V]
     {B : LinearMap.BilinForm F V} {z : V ≃ₗ[F] V} (hzB : ∀ x y, B (z x) (z y) = B x y)
@@ -679,7 +652,7 @@ private theorem bil_apply_eq {F V : Type*} [Field F] [CharP F 2] [AddCommGroup V
   have hw : ∀ v, w (z v) = z (w v) := fun v => by
     have := congrArg (fun g : V ≃ₗ[F] V => g v) hwz
     simpa only [mul_apply_eq_comp] using this
-  have hpi : w (z (z x) + z x + x) = z (z x) + z x + x := hwP _ (fixed_pi hz3 x)
+  have hpi : w (z (z x) + z x + x) = z (z x) + z x + x := hwP _ (OmegaMinusTwelve.fixed_pi hz3 x)
   have e1 : w (z (z x) + z x + x) = z (z (w x)) + z (w x) + w x := by
     rw [map_add, map_add, hw (z x), hw x]
   have hy : z (z (w x - x)) + z (w x - x) + (w x - x) = 0 := by
@@ -707,8 +680,8 @@ private theorem core {F V : Type*} [Field F] [CharP F 2] [AddCommGroup V] [Modul
     intro c t hc ht
     refine inv_eq_of_mul_eq_one_left (LinearEquiv.ext fun x => ?_)
     rw [mul_apply_eq_comp, ht, ht, map_add, map_smul, LinearMap.add_apply,
-      LinearMap.smul_apply, hc, smul_eq_mul, mul_zero, add_zero, add_assoc, vadd_self F,
-      add_zero, one_apply']
+      LinearMap.smul_apply, hc, smul_eq_mul, mul_zero, add_zero, add_assoc, add_self_eq_zero_of_charTwo F,
+      add_zero, linearEquiv_one_apply']
   set s := ⁅tb, ta⁆ with hs_def
   have hr : ∀ x, tb (ta x) = x + B x a • a + (B x a + B x b) • b := by
     intro x
@@ -731,19 +704,19 @@ private theorem core {F V : Type*} [Field F] [CharP F 2] [AddCommGroup V] [Modul
     match_scalars <;> ring_nf <;> reduce_mod_char!
   have hs3 : s ^ 3 = 1 := by
     refine LinearEquiv.ext fun x => ?_
-    rw [pow_three, mul_apply_eq_comp, mul_apply_eq_comp, hs2, hs, one_apply']
+    rw [pow_three, mul_apply_eq_comp, mul_apply_eq_comp, hs2, hs, linearEquiv_one_apply']
     simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul, haa,
       hbb, hab, hba]
     match_scalars <;> ring_nf <;> reduce_mod_char!
   have hsa : s a = b := by
-    rw [hs, haa, hab, zero_add, one_smul, one_smul, vadd_self F, zero_add]
+    rw [hs, haa, hab, zero_add, one_smul, one_smul, add_self_eq_zero_of_charTwo F, zero_add]
   have hba' : b ≠ a := by
     intro h
     rw [h, haa] at hab
     exact zero_ne_one hab
   have hs1 : s ≠ 1 := by
     intro h
-    rw [h, one_apply'] at hsa
+    rw [h, linearEquiv_one_apply'] at hsa
     exact hba' hsa.symm
   refine ⟨orderOf_eq_prime hs3 hs1, fun w hw => ?_, ?_, fun hmem => ?_⟩
   · refine LinearEquiv.ext fun x => ?_
@@ -763,15 +736,15 @@ private theorem core {F V : Type*} [Field F] [CharP F 2] [AddCommGroup V] [Modul
 
 private theorem exists_transv {F V : Type*} [Field F] [CharP F 2] [AddCommGroup V] [Module F V]
     {B : LinearMap.BilinForm F V} (hB : B.IsAlt) (c : V) :
-    ∃ t : V ≃ₗ[F] V, t ∈ LinearMap.BilinForm.isometryGroup B ∧ ∀ x, t x = x + B x c • c := by
+    ∃ t : V ≃ₗ[F] V, t ∈ LinearMap.isometryGroup B ∧ ∀ x, t x = x + B x c • c := by
   let f : V →ₗ[F] V := LinearMap.id + (B.flip c).smulRight c
   have hf : ∀ x, f x = x + B x c • c := fun x => by simp [f]
   have hinv : Function.Involutive f := by
     intro x
     rw [hf, hf, map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply,
-      hB.self_eq_zero, smul_eq_mul, mul_zero, add_zero, add_assoc, vadd_self F, add_zero]
+      hB.self_eq_zero, smul_eq_mul, mul_zero, add_zero, add_assoc, add_self_eq_zero_of_charTwo F, add_zero]
   refine ⟨LinearEquiv.ofInvolutive f hinv, ?_, fun x => hf x⟩
-  rw [LinearMap.BilinForm.mem_isometryGroup_iff]
+  rw [LinearMap.mem_isometryGroup_iff]
   intro x y
   simp only [LinearEquiv.coe_ofInvolutive, hf, map_add, map_smul, LinearMap.add_apply,
     LinearMap.smul_apply, smul_eq_mul, hB.self_eq_zero]
@@ -785,14 +758,7 @@ private theorem exists_bil_ne_zero {F V : Type*} [Field F] [CharP F 2] [AddCommG
   by_contra! h
   refine ha0 (hBn a fun v => ?_)
   have hu := bil_eq_zero hzB ha (tri_rest hz3 v)
-  rw [decomp z v, map_add, h _ (fixed_pi hz3 v), zero_add, ← hB.neg_eq, hu, neg_zero]
-
-private theorem eq_one_of_ne_zero {F : Type} [Field F] [Finite F] (hF : Nat.card F = 2) {c : F}
-    (hc : c ≠ 0) : c = 1 := by
-  have : Fintype F := Fintype.ofFinite F
-  have h := FiniteField.pow_card c
-  rw [← Nat.card_eq_fintype_card, hF, sq] at h
-  exact mul_left_cancel₀ hc (h.trans (mul_one c).symm)
+  rw [decomp z v, map_add, h _ (OmegaMinusTwelve.fixed_pi hz3 v), zero_add, ← hB.neg_eq, hu, neg_zero]
 
 private theorem reflect_apply_eq {F V : Type} [Field F] [CharP F 2] [AddCommGroup V] [Module F V]
     {Q : QuadraticForm F V} {c : V} (hc : Q c = 1) (x : V) :
@@ -808,15 +774,15 @@ open TwTwo
 private theorem twTwoSp_holds {F V : Type} [Field F] [Finite F] [AddCommGroup V] [Module F V]
     [FiniteDimensional F V] (hF : Nat.card F = 2) (_hV : finrank F V = 12)
     {B : LinearMap.BilinForm F V} (hB : B.IsAlt) (hBn : B.Nondegenerate) {z : V ≃ₗ[F] V}
-    (hz : z ∈ LinearMap.BilinForm.isometryGroup B) (hz3 : z ^ 3 = 1) (_hz1 : z ≠ 1)
+    (hz : z ∈ LinearMap.isometryGroup B) (hz3 : z ^ 3 = 1) (_hz1 : z ≠ 1)
     (hd : finrank F (LinearMap.ker (z.toLinearMap - LinearMap.id)) = 2)
     {W : Subgroup (V ≃ₗ[F] V)} (hWz : ∀ w ∈ W, w * z = z * w)
     (hWP : ∀ w ∈ W, ∀ v, z v = v → w v = v)
-    (hcent : ∀ g ∈ LinearMap.BilinForm.isometryGroup B, orderOf g = 3 →
+    (hcent : ∀ g ∈ LinearMap.isometryGroup B, orderOf g = 3 →
       (∀ w ∈ W, g * w = w * g) → g * z = z * g → g ∈ Subgroup.zpowers z) : False := by
   have : Fintype F := Fintype.ofFinite F
   have : CharP F 2 := charP_of_card_eq_prime (by rw [← Nat.card_eq_fintype_card]; exact hF)
-  have hzB := LinearMap.BilinForm.mem_isometryGroup_iff.mp hz
+  have hzB := LinearMap.mem_isometryGroup_iff.mp hz
   obtain ⟨a, ha, ha0⟩ : ∃ a, z a = a ∧ a ≠ 0 := by
     have hne : LinearMap.ker (z.toLinearMap - LinearMap.id) ≠ ⊥ := by
       intro h
@@ -868,10 +834,10 @@ private theorem twTwoOrth_holds {F V : Type} [Field F] [Finite F] [AddCommGroup 
   have hc : IsCompl P U := by
     refine ⟨Submodule.disjoint_def.mpr fun v hvP hvU => ?_, ?_⟩
     · rw [hmemP] at hvP
-      rw [hmemU, hvP, hvP, vadd_self F, zero_add] at hvU
+      rw [hmemU, hvP, hvP, add_self_eq_zero_of_charTwo F, zero_add] at hvU
       exact hvU
     · refine codisjoint_iff.mpr (eq_top_iff.mpr fun v _ => Submodule.mem_sup.mpr ?_)
-      exact ⟨_, (hmemP _).mpr (fixed_pi hz3 v), _, (hmemU _).mpr (tri_rest hz3 v),
+      exact ⟨_, (hmemP _).mpr (OmegaMinusTwelve.fixed_pi hz3 v), _, (hmemU _).mpr (tri_rest hz3 v),
         (decomp z v).symm⟩
   have horth : ∀ x ∈ P, ∀ y ∈ U, QuadraticMap.polar Q x y = 0 := fun x hx y hy => by
     rw [QuadraticMap.polar_comm, ← hBapp]
@@ -899,7 +865,7 @@ private theorem twTwoOrth_holds {F V : Type} [Field F] [Finite F] [AddCommGroup 
     rw [hmemU] at hu ⊢
     rw [← map_add, ← map_add, hu, map_zero]
   have hfix : ∀ u ∈ U, z u = u → u = 0 := fun u hu h => by
-    rw [hmemU, h, h, vadd_self F, zero_add] at hu
+    rw [hmemU, h, h, add_self_eq_zero_of_charTwo F, zero_add] at hu
     exact hu
   have hUnot : ¬ CFSG.GroupTheory.WeirSylow.IsPlusType (Q.comp U.subtype) := by
     rw [CFSG.RankThree.PartOne.K159.isPlusType_iff_even_of_fixedFree hodd Nat.prime_three
@@ -922,9 +888,9 @@ private theorem twTwoOrth_holds {F V : Type} [Field F] [Finite F] [AddCommGroup 
     exact absurd hd (by norm_num))
   obtain ⟨b, hbP, hab0⟩ := hPreg.exists_polar_ne_zero haP ha0
   have hb0 : b ≠ 0 := fun h => hab0 (by rw [h, QuadraticMap.polar_zero_right])
-  have hQa : Q a = 1 := eq_one_of_ne_zero hF fun h => ha0 (haniso a haP h)
-  have hQb : Q b = 1 := eq_one_of_ne_zero hF fun h => hb0 (haniso b hbP h)
-  have hab : B a b = 1 := by rw [hBapp]; exact eq_one_of_ne_zero hF hab0
+  have hQa : Q a = 1 := eq_one_of_ne_zero_of_card_two hF fun h => ha0 (haniso a haP h)
+  have hQb : Q b = 1 := eq_one_of_ne_zero_of_card_two hF fun h => hb0 (haniso b hbP h)
+  have hab : B a b = 1 := by rw [hBapp]; exact eq_one_of_ne_zero_of_card_two hF hab0
   obtain ⟨hord, hcW, hcz, hnot⟩ := core hB hzB hz3 hWz hWP ((hmemP a).mp haP) ((hmemP b).mp hbP)
     hab (reflect_apply_eq hQa) (reflect_apply_eq hQb)
   exact hnot (hcent _ (Subgroup.commutator_mem_commutator
@@ -936,17 +902,17 @@ end Two
 theorem false_of_twelve_sp_config {F V : Type} [Field F] [Finite F] [AddCommGroup V] [Module F V]
     [FiniteDimensional F V] (hF : Nat.card F = 2) (hV : Module.finrank F V = 12)
     {B : LinearMap.BilinForm F V} (hBalt : B.IsAlt) (hBnd : B.Nondegenerate) {z : V ≃ₗ[F] V}
-    (hzB : z ∈ LinearMap.BilinForm.isometryGroup B) (hz3 : z ^ 3 = 1) (hz1 : z ≠ 1)
+    (hzB : z ∈ LinearMap.isometryGroup B) (hz3 : z ^ 3 = 1) (hz1 : z ≠ 1)
     {W : Subgroup (V ≃ₗ[F] V)} [IsSimpleGroup W] (hWc : Nat.card W = 13685760)
     (hcomp : CFSG.Open.IsComponentOf W
-      (LinearMap.BilinForm.isometryGroup B ⊓ Subgroup.centralizer {z}))
-    (hKF : ∀ g ∈ LinearMap.BilinForm.isometryGroup B, orderOf g = 3 → (∀ w ∈ W, g * w = w * g) →
+      (LinearMap.isometryGroup B ⊓ Subgroup.centralizer {z}))
+    (hKF : ∀ g ∈ LinearMap.isometryGroup B, orderOf g = 3 → (∀ w ∈ W, g * w = w * g) →
       g * z = z * g → g ∈ Subgroup.zpowers z) : False := by
   have : Finite W := Nat.finite_of_card_ne_zero (by rw [hWc]; norm_num)
   have hWz : ∀ w ∈ W, w * z = z * w := fun w hw =>
     Subgroup.mem_centralizer_singleton_iff.mp (Subgroup.mem_inf.mp (hcomp.1 hw)).2
   have hWZ : Subgroup.center W = ⊥ :=
-    CFSG.EvenSporadicStandard.HypOne.center_eq_bot_of_isSimpleGroup (by rw [hWc]; norm_num)
+    ComponentClassification.StandardRecognition.center_eq_bot_of_not_prime (by rw [hWc]; norm_num)
   rcases twelve_cases hF hV hz3 hz1 (by rw [hWc]; norm_num) hWz with hfree | ⟨h2, htr⟩ |
       ⟨h10, htr⟩
   · exact twFreeSp_holds hF hV hBalt hBnd hzB hz3 hfree inf_le_right le_rfl inf_le_left hcomp hWZ
@@ -970,7 +936,7 @@ theorem twelve_orth_fixed_two {F V : Type} [Field F] [Finite F] [AddCommGroup V]
   have hWz : ∀ w ∈ W, w * z = z * w := fun w hw =>
     Subgroup.mem_centralizer_singleton_iff.mp (Subgroup.mem_inf.mp (hcomp.1 hw)).2
   have hWZ : Subgroup.center W = ⊥ :=
-    CFSG.EvenSporadicStandard.HypOne.center_eq_bot_of_isSimpleGroup (by rw [hWc]; norm_num)
+    ComponentClassification.StandardRecognition.center_eq_bot_of_not_prime (by rw [hWc]; norm_num)
   rcases twelve_cases hF hV hz3 hz1 (by rw [hWc]; norm_num) hWz with hfree | h2 | ⟨h10, htr⟩
   · exact (twFreeOrth_holds hF hV hQ hzO hz3 hfree inf_le_right le_rfl hWO hcomp hWZ).elim
   · exact h2

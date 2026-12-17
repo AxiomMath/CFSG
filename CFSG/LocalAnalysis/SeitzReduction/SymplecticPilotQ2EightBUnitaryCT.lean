@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2UnitaryCTMain
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindCTUAlignFourCT
+import CFSG.Mathlib.Data.Finset.Insert
 
 public section
 
@@ -121,8 +122,8 @@ theorem exists_ct_nsUniRow_four_of_agree (hF : Nat.card F = (2 ^ 1) ^ 2)
     rw [hfA2, hgB0]
     exact hcomm a (hArank a.2) _ b (hBrank b.2) _
   set ρ : ↥(A ⊔ B) →* G := F4Pilot.supLift hcommAB hdisjAB fA gB hfg with hρ
-  have hρA : ∀ a : A, ρ ⟨a, mem_sup_left a.2⟩ = fA a := F4Pilot.supLift_apply_left _ _ hfg
-  have hρB : ∀ b : B, ρ ⟨b, mem_sup_right b.2⟩ = gB b := F4Pilot.supLift_apply_right _ _ hfg
+  have hρA : ∀ a : A, ρ ⟨a, Subgroup.mem_sup_left a.2⟩ = fA a := F4Pilot.supLift_apply_left _ _ hfg
+  have hρB : ∀ b : B, ρ ⟨b, Subgroup.mem_sup_right b.2⟩ = gB b := F4Pilot.supLift_apply_right _ _ hfg
   obtain ⟨φ, hφne, hφ0⟩ : ∃ φ : ∀ J : {J : Finset (Fin D.rank) // J.card ≤ 2},
       D.leviAmalgam J →* G,
       (∀ (J : {J : Finset (Fin D.rank) // J.card ≤ 2}) (h : J.1 ≠ J₀) x,
@@ -147,11 +148,11 @@ theorem exists_ct_nsUniRow_four_of_agree (hF : Nat.card F = (2 ^ 1) ^ 2)
         have hIJ₀ : I.1 ⊆ J₀ := by
           rw [← hJ]
           exact hIJ'
-        rcases subset_singleton_or_of_subset_pair_ctua hIJ₀ hI with hI1 | hI2
+        rcases subset_singleton_or_of_subset_pair hIJ₀ hI with hI1 | hI2
         · have hyA : (y : SU σ (2 * 4 + ε)) ∈ A := by
             rw [← hxy]
             exact CFSG.LieType.CurtisTits.levi_mono _ hI1 x.2
-          change _ = ρ ⟨((⟨y, hyA⟩ : A) : SU σ (2 * 4 + ε)), mem_sup_left hyA⟩
+          change _ = ρ ⟨((⟨y, hyA⟩ : A) : SU σ (2 * 4 + ε)), Subgroup.mem_sup_left hyA⟩
           rw [hρA, hfA]
           have hy' : (x : SU σ (2 * 4 + ε)) ∈ ctuBlock σ ε ({kJ J₁ hJ₁ne} : Finset (Fin 4)) := by
             rw [hxy]
@@ -161,7 +162,7 @@ theorem exists_ct_nsUniRow_four_of_agree (hF : Nat.card F = (2 ^ 1) ^ 2)
         · have hyB : (y : SU σ (2 * 4 + ε)) ∈ B := by
             rw [← hxy]
             exact CFSG.LieType.CurtisTits.levi_mono _ hI2 x.2
-          change _ = ρ ⟨((⟨y, hyB⟩ : B) : SU σ (2 * 4 + ε)), mem_sup_right hyB⟩
+          change _ = ρ ⟨((⟨y, hyB⟩ : B) : SU σ (2 * 4 + ε)), Subgroup.mem_sup_right hyB⟩
           rw [hρB, hgB]
           have hy' : (x : SU σ (2 * 4 + ε)) ∈ ctuBlock σ ε ({kJ J₃ hJ₃ne} : Finset (Fin 4)) := by
             rw [hxy]

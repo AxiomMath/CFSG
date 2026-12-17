@@ -114,8 +114,8 @@ theorem not_isRoot_nsmul_add_nsmul_of_perp {γ δ : Fin (Tag.rank .F4) → ℤ} 
     (hδl : iform δ δ = 4) (h0 : iform γ δ = 0) {a b : ℕ} (ha : 0 < a) (hb : 0 < b) :
     ¬IsRoot .F4 (a • γ + b • δ) := by
   intro h
-  have h1 := iform_self_eq_two_or_four h
-  have hγγ := iform_self_eq_two_or_four hγ
+  have h1 := LieType.SeitzGeneration.ExcHighThree.f4_iform_self h
+  have hγγ := LieType.SeitzGeneration.ExcHighThree.f4_iform_self hγ
   have e : iform (a • γ + b • δ) (a • γ + b • δ) =
       (a : ℤ) ^ 2 * iform γ γ + (b : ℤ) ^ 2 * iform δ δ := by
     rw [← natCast_zsmul γ a, ← natCast_zsmul δ b]
@@ -139,7 +139,7 @@ theorem smul_eq_self_of_iform_smul_single {τ : Tag} {w : WeylGroup τ} {l : Fin
   have hX0 : X = 0 := by
     by_contra hne
     have hpos := iform_self_pos hne
-    rw [iform_eq_sum_mul_iform_single X X] at hpos
+    rw [HardMathSupport.Foote.Coordinator.SplitFrame.DetectF4.iform_expand_right X X] at hpos
     simp only [hXj, mul_zero, Finset.sum_const_zero] at hpos
     exact lt_irrefl _ hpos
   have : w⁻¹ • l = l := sub_eq_zero.1 hX0

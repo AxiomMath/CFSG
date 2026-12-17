@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecQ6O4c
 public import CFSG.Quasithin.Vol2.Ch10SecQ6SL2b
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -79,7 +80,7 @@ theorem eq_one_of_herm_fix [CharP F 2] [Finite F] {n : ℕ} (hF : Nat.card F = 4
     rw [h, mul_zero] at b11
     exact zero_ne_one b11
   have hd : G 0 0 = G 1 1 := mul_right_cancel₀ hσ11 (c01.trans b11.symm)
-  have ha : G 0 0 = 1 := eq_one_of_sq_eq_one_char_two (by
+  have ha : G 0 0 = 1 := eq_one_of_sq_eq_one (by
     rw [sq]
     nth_rewrite 2 [hd]
     exact hdet)

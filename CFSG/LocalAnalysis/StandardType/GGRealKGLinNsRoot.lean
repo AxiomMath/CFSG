@@ -27,6 +27,9 @@ import CFSG.Adapters.SpecialLinearPerfect
 import CFSG.LocalAnalysis.StandardType.GGRealKGOmegaRow
 import CFSG.LocalAnalysis.StandardType.GGRealKGCoverComp
 import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Sec13g
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.RingTheory.Polynomial.Cyclotomic.Basic
 
 public section
 
@@ -169,7 +172,7 @@ theorem ggKGRootDatum_projectiveSL {K : Type} [Field K] [Finite K] [CharP K 2] {
         Nat.card (Fin s → Multiplicative (ZMod p)) := by
       rw [Nat.card_congr (MonoidHom.ofInjective hτ').toEquiv,
         Nat.card_congr (MonoidHom.ofInjective hτinj).toEquiv, hτ'E, hτE]
-    rw [card_coord, card_coord] at h1
+    rw [CFSG.card_coord, CFSG.card_coord] at h1
     exact Nat.pow_right_injective hp.two_le h1
   subst hk
   refine RealKGModelRoot.ggKGRootDatumAt_of_signedModel hp hp2 hτinj hτE hτ' hτ'E hnorm
@@ -204,99 +207,12 @@ open CFSG CFSG.Assembly CFSG.Yardstones.Md0ec50421ce4
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.LinearFlag
 open Matrix Polynomial Multiplicative
 
-private theorem isChevSimple_of_mulEquiv_lin {r : ℕ} {A B : Type} [Group A] [Group B]
-    (e : A ≃* B) (h : IsChevSimple r B) : IsChevSimple r A := by
-  rcases h with ⟨i, hi, ⟨f⟩⟩ | ⟨i, hi, ⟨f⟩⟩
-  · exact Or.inl ⟨i, hi, ⟨e.trans f⟩⟩
-  · exact Or.inr ⟨i, hi, ⟨e.trans f⟩⟩
-
 private theorem commutator_projectiveSL_top {K : Type} [Field K] {d : ℕ} (hd : 3 ≤ d) :
     commutator (projectiveSL d K) = ⊤ := by
   have hSL := CFSG.ClassicalModels.specialLinear_commutator_eq_top_of_three_le (K := K) hd
   rw [commutator_def] at hSL ⊢
   rw [← MonoidHom.range_eq_top.mpr (proj_surjective d K), MonoidHom.range_eq_map,
     ← Subgroup.map_commutator, hSL]
-
-private theorem card_le_psl_small_lin {d p : ℕ} {K : Type} [Field K] [Finite K]
-    (hp : p.Prime) (hp2 : p ≠ 2) (hpK0 : (p : K) ≠ 0) (hpq : p ∣ Nat.card K + 1)
-    (hd : 1 ≤ d) (hd5 : d ≤ 5) (E : Subgroup (projectiveSL d K)) (hE : IsElemAbelian p E) :
-    Nat.card E ≤ p ^ 2 := by
-  classical
-  have : Nonempty K := ⟨0⟩
-  have : Fact p.Prime := ⟨hp⟩
-  have : NeZero p := ⟨hp.ne_zero⟩
-  have hpK' : ¬ p ∣ Nat.card K - 1 := SpNS.not_dvd_card_sub_one hp hp2 hpq
-  obtain ⟨g, hg, hgd⟩ := exists_irreducible_dvd_cyclotomic (K := K) (p := p) hp
-  have : Fact (Irreducible g) := ⟨hg⟩
-  have hζo := CoordSL.root_isPrimitiveRoot (g := g) hp hpK0 hgd
-  have hCdet : (CoordSL.rootMat g).det = 1 := CoordSL.det_rootMat hp hpK' hpK0 hgd
-  have hCp : (CoordSL.rootMat g) ^ p = 1 := CoordSL.rootMat_pow_eq_one hp hpK0 hgd
-  have hker : (proj d K).ker ≤ Subgroup.center (Matrix.SpecialLinearGroup (Fin d) K) := by
-    intro x hx
-    rw [← scalars_eq_center]
-    exact proj_eq_one_iff.mp hx
-  have hcp : ¬ p ∣ Nat.card (Subgroup.center (Matrix.SpecialLinearGroup (Fin d) K)) := by
-    intro h
-    exact hpK' (h.trans (card_center_specialLinear_dvd (by omega)))
-  let : CommGroup ↥E :=
-    { (inferInstance : Group ↥E) with
-      mul_comm := fun a b => Subtype.ext (TableB.IsElemAbelian.comm hE a.2 b.2) }
-  have hV : ∀ v : ↥E, v ^ p = 1 := fun v => Subtype.ext (hE.2 v v.2)
-  obtain ⟨s, hs, hsp⟩ := exists_section_of_centerPrime hp (proj_surjective d K) hker hcp
-    (V := ↥E) hV E.subtype
-  set S : Set (Matrix (Fin d) (Fin d) K) :=
-    {x | ∃ e : ↥E, ((s e : Matrix.SpecialLinearGroup (Fin d) K) : Matrix (Fin d) (Fin d) K) = x}
-    with hS
-  have hSc : ∀ x ∈ S, ∀ y ∈ S, Commute x y := by
-    rintro _ ⟨e, rfl⟩ _ ⟨e', rfl⟩
-    have h1 : s e * s e' = s e' * s e := by rw [← map_mul, ← map_mul, mul_comm]
-    exact congrArg (fun z : Matrix.SpecialLinearGroup (Fin d) K =>
-      ((z : Matrix.SpecialLinearGroup (Fin d) K) : Matrix (Fin d) (Fin d) K)) h1
-  have hSp : ∀ x ∈ S, x ^ p = 1 := by
-    rintro _ ⟨e, rfl⟩
-    have h1 : (s e) ^ p = 1 := hsp e
-    exact congrArg (fun z : Matrix.SpecialLinearGroup (Fin d) K =>
-      ((z : Matrix.SpecialLinearGroup (Fin d) K) : Matrix (Fin d) (Fin d) K)) h1
-  obtain ⟨t, r, ε, A₀, hframe⟩ := CoordSL.exists_frame (g := g) hp hpK0 hgd S hSc hSp
-  have hdim : (CoordSL.rootPB g).dim = 2 := SpNS.rootPB_dim_eq_two hp hp2 hpK0 hgd hpq
-  have hτinj : Function.Injective (CoordSL.frameHom (MonoidHom.id (Matrix.SpecialLinearGroup (Fin d) K))
-      A₀ ε hCdet hCp) :=
-    CoordSL.frameHom_injective _ A₀ ε hCdet hCp (by rw [MonoidHom.ker_id]; exact bot_le)
-      (by rw [hdim]; norm_num)
-      (CoordSL.isUnit_rootMat_pow_sub hp hpK' hpK0 hgd)
-  have hcard_range : Nat.card (CoordSL.frameHom (MonoidHom.id (Matrix.SpecialLinearGroup (Fin d) K))
-      A₀ ε hCdet hCp).range = p ^ t := by
-    rw [Nat.card_eq_fintype_card, Fintype.card_coeSort_range hτinj,
-      Fintype.card_multiplicative, Fintype.card_pi_const, ZMod.card]
-  have hmem : ∀ e : ↥E, s e ∈ (CoordSL.frameHom (MonoidHom.id (Matrix.SpecialLinearGroup (Fin d) K))
-      A₀ ε hCdet hCp).range := by
-    intro e
-    obtain ⟨k, hk⟩ := hframe _ ⟨e, rfl⟩
-    refine ⟨ofAdd (fun i => (k i : ZMod p)), ?_⟩
-    rw [CoordSL.frameHom_natCast, SLRep.ggFrame_apply, MonoidHom.id_apply]
-    have hkSL : s e * A₀ = A₀ * SLNS.nsSL ε hCdet k := Subtype.ext hk
-    rw [← hkSL]
-    group
-  have hcardE : Nat.card E ≤ Nat.card (CoordSL.frameHom (MonoidHom.id
-      (Matrix.SpecialLinearGroup (Fin d) K)) A₀ ε hCdet hCp).range := by
-    refine Nat.card_le_card_of_injective
-      (f := fun e : ↥E => (⟨s e, hmem e⟩ : (CoordSL.frameHom (MonoidHom.id
-        (Matrix.SpecialLinearGroup (Fin d) K)) A₀ ε hCdet hCp).range)) ?_
-    intro a b hab
-    apply Subtype.ext
-    have h1 : s a = s b := congrArg Subtype.val hab
-    calc (a : projectiveSL d K) = proj d K (s a) := (hs a).symm
-      _ = proj d K (s b) := by rw [h1]
-      _ = b := hs b
-  have ht2 : t ≤ 2 := by
-    have hcard : Fintype.card ((Fin (CoordSL.rootPB g).dim × Fin t) ⊕ Fin r) = d := by
-      rw [← Fintype.card_fin d, ← Fintype.card_congr ε]
-    rw [Fintype.card_sum, Fintype.card_prod, Fintype.card_fin, Fintype.card_fin, hdim] at hcard
-    omega
-  calc Nat.card E ≤ Nat.card (CoordSL.frameHom (MonoidHom.id
-        (Matrix.SpecialLinearGroup (Fin d) K)) A₀ ε hCdet hCp).range := hcardE
-    _ = p ^ t := hcard_range
-    _ ≤ p ^ 2 := Nat.pow_le_pow_right hp.pos ht2
 
 theorem ggTorusRootSL2_aNonsplit
     {K : Type} [Field K] [Finite K] {n d p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
@@ -320,7 +236,7 @@ theorem ggTorusRootSL2_aNonsplit
       e.injective).mp h1
   have hIp := NbrInnerMore.ggOutdiagPrime_linear (d := d) hp hpK' (by omega)
   have hlift : GGTorusLift p 0 (LargeEvenProj (LargeEvenSLGroup (Fin d) K)) :=
-    TypeA.ggTorusLift_of_mulEquiv e
+    TableBF4.ggTorusLift_of_mulEquiv e
       (TypeA.ggTorusLift_zero (TypeA.two_dvd_card_projectiveSL (by omega)))
   refine ⟨0, hlift, ?_⟩
   rcases lt_or_ge d 6 with hd5 | hd6
@@ -331,16 +247,16 @@ theorem ggTorusRootSL2_aNonsplit
         Subgroup.card_map_of_injective e.injective
       have hE' : IsElemAbelian p (E.map e.toMonoidHom) := TableB.isElemAbelian_map hE _
       rw [← hcard]
-      exact card_le_psl_small_lin hp hp2 hpK0 hpK (by omega) (by omega) _ hE'
+      exact ggKGLn_card_le_psl_small hp hp2 hpK0 hpK (by omega) (by omega) _ hE'
     intro L' _ _ ψ A hA
-    exact (ggTorusTBGroup_false_of_pRank_le_two hp hIp hZ hrk hA).elim
+    exact (ggKGLn_tbGroup_false_of_pRank_le_two hp hIp hZ hrk hA).elim
   · have hcp : GGCenterPrime p (LargeEvenProj (LargeEvenSLGroup (Fin d) K)) :=
       ggCenterPrime_of_mulEquiv e (ggCenterPrime_projectiveSL hp hpK' (by omega))
     refine ggTorusRootSL2_of_rootDatum hp hIp hZ hcp (ggKGRootDatum_of_mulEquiv e ?_)
     have hchevR : IsChevSimple 2 (LargeEvenProj (LargeEvenSLGroup (Fin d) K)) :=
       CFSG.LocalAnalysis.GLTheoremB.MovingAround.Lemma1315b.isChevSimple_two_of_isChevTwo
         (isChevTwo_of_markedModel hmark)
-    have hchev : IsChevSimple 2 (projectiveSL d K) := isChevSimple_of_mulEquiv_lin e.symm hchevR
+    have hchev : IsChevSimple 2 (projectiveSL d K) := LocalAnalysis.GLTheoremA.chev_isChevSimple_of_mulEquiv e.symm hchevR
     have hS : IsSimpleGroup (projectiveSL d K) :=
       CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.isSimpleGroup_of_isChevSimple_two hchev
     refine RealKGLinNs.ggKGRootDatum_projectiveSL hp hp2 hpK hF4

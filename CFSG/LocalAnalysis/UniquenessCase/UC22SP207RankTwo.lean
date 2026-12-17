@@ -57,7 +57,7 @@ theorem uc22sp207_noStrongParabolic_of_rankTwo {X : Type} [Group X] [Finite X] {
     intro b hb
     have hb' : b ∈ ((D.B ⊓ D.N : Subgroup X) : Set X) * (D.U : Set X) := D.isSplit.2 ▸ hb
     obtain ⟨t, ht, u, hu, rfl⟩ := Set.mem_mul.1 hb'
-    exact mul_mem (mem_sup_right (show t ∈ D.B ⊓ D.N from ht)) (mem_sup_left (show u ∈ D.U from hu))
+    exact mul_mem (Subgroup.mem_sup_right (show t ∈ D.B ⊓ D.N from ht)) (Subgroup.mem_sup_left (show u ∈ D.U from hu))
   exact uc22sp207_noStrongParabolic_of_isBNPair h hU2 hUi D.U_le_B
     (CFSG.Quasithin.H13.F431.BN.B_le_normalizer_U D) hBUH n₀.2 (uc22sp207_sup_conj_eq_top h hmax)
     hcen

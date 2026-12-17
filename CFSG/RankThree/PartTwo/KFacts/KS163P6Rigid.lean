@@ -10,6 +10,8 @@ import CFSG.RankThree.PartTwo.Sec14.Item14Res5ProofTypesA7
 import CFSG.RankThree.PartTwo.Sec17.Item17Res3ProofX
 public import CFSG.RankThree.Asc83Table.Reduction
 public import CFSG.Sporadic.Schreier.MathieuOddCoreM22
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -29,7 +31,7 @@ theorem eq_map_conj_of_forall_fix {L : Type} [Group L] [Finite L]
     (hfix : ∀ τ ∈ T, (∀ e ∈ E, τ e = e) → τ = 1) :
     T = D.map (MulAut.conj : L →* MulAut L) := by
   let c : L →* MulAut L := MulAut.conj
-  have hc : Function.Injective c := conj_injective_of_center_eq_bot hZ
+  have hc : Function.Injective c := conj_injective_of_center_bot hZ
   have hA : IsPGroup 3 (E.map c) := hE.map c
   have hY : ¬ 3 ∣ Nat.card T := by
     obtain ⟨n, hn⟩ := hT.exists_card_dvd_pow
@@ -47,7 +49,7 @@ theorem eq_map_conj_of_forall_fix {L : Type} [Group L] [Finite L]
           (Subgroup.mem_map_of_mem c he)
       have hconj : MulAut.conj (τ e) = MulAut.conj e := by
         calc MulAut.conj (τ e) = τ * MulAut.conj e * τ⁻¹ :=
-              (mulAut_mul_conj_mul_inv τ e).symm
+              (Fischer.mul_conj_mul_inv τ e).symm
           _ = MulAut.conj e := by rw [← hcomm]; group
       exact hc hconj
     · rintro rfl
@@ -59,7 +61,7 @@ theorem eq_map_conj_of_forall_fix {L : Type} [Group L] [Finite L]
     refine MonoidHom.mem_range.mpr ⟨τ e * e⁻¹, ?_⟩
     rw [commutatorElement_def]
     have h1 : τ * c e * τ⁻¹ = MulAut.conj (τ e) := by
-      simpa [c] using mulAut_mul_conj_mul_inv τ e
+      simpa [c] using Fischer.mul_conj_mul_inv τ e
     rw [h1]
     change c (τ e * e⁻¹) = c (τ e) * (c e)⁻¹
     rw [← map_inv c e, ← map_mul c]
@@ -141,12 +143,12 @@ theorem rigid_of_m22 {L : Type} [Group L] [Finite L]
   obtain ⟨φ⟩ := hL
   have hZ : Subgroup.center L = ⊥ := by
     have hmap := Subgroup.map_center_eq (f := φ)
-    rw [CFSG.Sporadic.Schreier.m22_center_eq_bot'] at hmap
+    rw [Quasithin.H13.J4.center_M22] at hmap
     exact (Subgroup.map_eq_bot_iff_of_injective (Subgroup.center L)
       (f := (φ : L →* CFSG.Blueprint.NativeSporadic.M22)) φ.injective).mp hmap
   have hord : orderOf (MulAut.conj c) = orderOf c :=
     orderOf_injective (MulAut.conj : L →* MulAut L)
-      (conj_injective_of_center_eq_bot hZ) c
+      (conj_injective_of_center_bot hZ) c
   have hcop' : Nat.Coprime (orderOf c) 3 := hord ▸ hcop
   have hdvd : orderOf c ∣ 9 := by
     rw [← hE]
@@ -234,7 +236,7 @@ theorem ks163P6Cent_m22 {L : Type} [Group L] [Finite L]
   obtain ⟨φ⟩ := hL
   have hZ : Subgroup.center L = ⊥ := by
     have hmap := Subgroup.map_center_eq (f := φ)
-    rw [CFSG.Sporadic.Schreier.m22_center_eq_bot'] at hmap
+    rw [Quasithin.H13.J4.center_M22] at hmap
     exact (Subgroup.map_eq_bot_iff_of_injective (Subgroup.center L)
       (f := (φ : L →* CFSG.Blueprint.NativeSporadic.M22)) φ.injective).mp hmap
   exact eq_map_conj_of_rigid hZ hE.isPGroup hD hrig hT hDT hET

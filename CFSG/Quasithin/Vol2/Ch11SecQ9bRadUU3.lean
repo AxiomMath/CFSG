@@ -5,6 +5,9 @@ public import CFSG.Quasithin.Vol2.Ch11SecA12Cart
 public import CFSG.Quasithin.Vol2.Ch11SecAVi2
 public import CFSG.Quasithin.Vol2.Ch1Sec3Basic
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -22,24 +25,11 @@ theorem comm_of_mem_fsuV (h : Hyp11 G T L I n) {a b : G} (ha : a ∈ fsuV T I)
   have h2 := hc.is_comm.comm (⟨a, ha⟩ : ↥(fsuV T I)) ⟨b, hb⟩
   exact congrArg Subtype.val h2
 
-theorem mem_normalizer_sup' {A B : Subgroup G} {g : G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  refine mem_normalizer_of_map_le (N := A ⊔ B) ?_
-  rw [Subgroup.map_sup]
-  refine sup_le ?_ ?_
-  · rintro _ ⟨a, ha, rfl⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    exact Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.mp hA a).mp ha)
-  · rintro _ ⟨b, hb, rfl⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    exact Subgroup.mem_sup_right ((Subgroup.mem_normalizer_iff.mp hB b).mp hb)
-
 theorem L_le_normalizer_cV (h : Hyp11 G T L I n) :
     L ≤ Subgroup.normalizer
       ((fsuV T I ⊓ Subgroup.centralizer (L : Set G) : Subgroup G) : Set G) := fun _ hl =>
   Subgroup.inf_normalizer_le_normalizer_inf
-    ⟨L_le_normalizer_fsuV h hl, mem_normalizer_centralizer (Subgroup.le_normalizer hl)⟩
+    ⟨L_le_normalizer_fsuV h hl, mem_normalizer_centralizer_of_mem_normalizer (Subgroup.le_normalizer hl)⟩
 
 theorem le_inf_sup_of_sup_eq (hN : NatFacts) (h1102 : Stmt11_0_2) (h : Hyp11 G T L I n)
     (hV₁ : IsVi T L I n 1 V₁) (hV₂ : IsVi T L I n 2 V₂)
@@ -53,7 +43,7 @@ theorem le_inf_sup_of_sup_eq (hN : NatFacts) (h1102 : Stmt11_0_2) (h : Hyp11 G T
   have hv2 : v ∈ U ⊔ (fsuV T I ⊓ Subgroup.centralizer (L : Set G)) := by
     rw [hUV]
     exact IsVi.mono₁₂ hN h1102 h hV₁ hV₂ hv
-  obtain ⟨u, hu, z, hz, rfl⟩ := (Ch1Sec3.mem_sup_iff_of_le_normalizer hZU).1 hv2
+  obtain ⟨u, hu, z, hz, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hZU).1 hv2
   have huV₁ : u ∈ V₁ := by
     have := V₁.mul_mem hv (V₁.inv_mem (IsVi.cV_le hV₁ hz))
     simpa using this
@@ -107,14 +97,14 @@ theorem inf_normalizer_point_le (hN : NatFacts) (h1102 : Stmt11_0_2) (h : Hyp11 
     L ⊓ Subgroup.normalizer ((V₁ ⊓ U : Subgroup G) : Set G) ≤
       Subgroup.normalizer (V₁ : Set G) := by
   rintro l ⟨hl, hl₀⟩
-  have := mem_normalizer_sup' hl₀ (L_le_normalizer_cV h hl)
+  have := mem_normalizer_sup_of hl₀ (L_le_normalizer_cV h hl)
   rwa [inf_sup_eq_of_sup_eq hN h1102 h hV₁ hV₂ hUV] at this
 
 theorem inf_normalizer_U_le (h : Hyp11 G T L I n)
     (hUV : U ⊔ (fsuV T I ⊓ Subgroup.centralizer (L : Set G)) = V₂) :
     L ⊓ Subgroup.normalizer (U : Set G) ≤ Subgroup.normalizer (V₂ : Set G) := by
   rintro l ⟨hl, hlU⟩
-  have := mem_normalizer_sup' hlU (L_le_normalizer_cV h hl)
+  have := mem_normalizer_sup_of hlU (L_le_normalizer_cV h hl)
   rwa [hUV] at this
 
 theorem not_le_normalizer_U (hN : NatFacts) (h1102 : Stmt11_0_2) (h : Hyp11 G T L I n)

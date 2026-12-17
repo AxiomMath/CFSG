@@ -509,16 +509,4 @@ theorem power_class {p n a d s : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hn : n ∣
   rw [show (p : ZMod (p ^ s)) ^ (s - 1) * ((p - 1) * k') = (p - 1) * u by rw [hu]; ring]
   linear_combination (1 - u) * h1 + (N : ZMod (p ^ s)) * hu2 - hpu
 
-theorem exists_pow_two_of_ringEquiv {K : Type} [Field K] [Fintype K] [CharP K 2]
-    (σ₀ : K ≃+* K) :
-    ∃ a : ℕ, ∀ c, σ₀ c = c ^ 2 ^ a := by
-  let := ZMod.algebra K 2
-  let g : K ≃ₐ[ZMod 2] K := AlgEquiv.ofRingEquiv (f := σ₀) (fun c => by
-    rw [← ZMod.natCast_zmod_val c, map_natCast, map_natCast])
-  obtain ⟨i, hi⟩ := FiniteField.exists_forall_apply_eq_pow (k := ZMod 2) (l := K) (p := 2) g
-  refine ⟨i, fun c => ?_⟩
-  have := hi c
-  rw [Nat.card_zmod] at this
-  exact this
-
 end CFSG.HardMathSupport.C14Cl

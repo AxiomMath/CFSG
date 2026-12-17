@@ -42,7 +42,7 @@ theorem le_of_le_n155' {A : Subgroup G} {c : G} {L : Subgroup G} (h : Sec14Std G
   set O := CFSG.pCore 2 ↥J with hO
   set V := (J ⊓ K).subgroupOf J with hV
   have hVn : V.Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left).mpr
-    (Late.le_normalizer_inf Subgroup.le_normalizer hJNK)
+    (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer hJNK)
   have hVmap : (V.map (QuotientGroup.mk' O)).Normal := hVn.map _ (QuotientGroup.mk'_surjective O)
   have hXV : X.subgroupOf J ≤ V := fun x hx => Subgroup.mem_subgroupOf.mpr
     ⟨x.2, hXK (Subgroup.mem_subgroupOf.mp hx)⟩
@@ -57,7 +57,7 @@ theorem le_of_le_n155' {A : Subgroup G} {c : G} {L : Subgroup G} (h : Sec14Std G
       rw [Subgroup.mem_sup_of_normal_left] at hx'
       obtain ⟨v, hv, o, ho, hvo⟩ := hx'
       have hvG : (v : G) ∈ J ⊓ K := Subgroup.mem_subgroupOf.mp hv
-      have hoG : (o : G) ∈ CFSG.Open.pCoreOf 2 J := (mem_pCoreOf_iff155 o).mpr ho
+      have hoG : (o : G) ∈ CFSG.Open.pCoreOf 2 J := (mem_pCoreOf_iff1523 o).mpr ho
       have hxe : x = (v : G) * (o : G) := by
         have := congrArg Subtype.val hvo
         simpa using this.symm

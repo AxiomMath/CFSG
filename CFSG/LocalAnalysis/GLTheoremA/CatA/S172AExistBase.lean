@@ -118,7 +118,7 @@ theorem exists_action {n : ℕ} {Ω : Type} [Group Ω] {S B : Subgroup Ω} [S.No
       (∀ b : ↥B, φ b = 1 ↔ ∀ s ∈ S, (b : Ω) * s = s * (b : Ω)) := by
   let Θ : VecAut n →* Ω := S.subtype.comp θ.symm.toMonoidHom
   have hΘinj : Function.Injective Θ := Subtype.val_injective.comp θ.symm.injective
-  have hρinj := conj_injective_of_center_eq_bot hZ
+  have hρinj := conj_inj_of_center_bot hZ
   let ρ : ↥S →* MulAut ↥S := MulAut.conj
   let ρB : ↥B →* MulAut ↥S := (MulAut.conjNormal : Ω →* MulAut ↥S).comp B.subtype
   have hrange : ∀ b : ↥B, ρB b ∈ ρ.range := by
@@ -170,19 +170,6 @@ theorem exists_action {n : ℕ} {Ω : Type} [Group Ω] {S B : Subgroup Ω} [S.No
     show θ (φ' b) = 1 ↔ _
     rw [← hρB, ← hφ' b, ← map_one ρ, hρinj.eq_iff, ← map_one θ, θ.injective.eq_iff]
 
-theorem card_comap_eq {G H : Type*} [Group G] [Group H] [Finite G] (φ : G →* H) (Z : Subgroup H)
-    (hZ : Z ≤ φ.range) : Nat.card (Z.comap φ) = Nat.card φ.ker * Nat.card Z := by
-  let ψ : ↥(Z.comap φ) →* H := φ.comp (Z.comap φ).subtype
-  have h := Subgroup.card_ker_mul_card_range ψ
-  have hr : ψ.range = Z := by
-    rw [MonoidHom.range_comp, Subgroup.range_subtype, Subgroup.map_comap_eq]
-    exact inf_eq_right.2 hZ
-  have hk : ψ.ker = φ.ker.subgroupOf (Z.comap φ) := (MonoidHom.comap_ker φ (Z.comap φ).subtype).symm
-  have hle : φ.ker ≤ Z.comap φ := fun g hg => by
-    rw [Subgroup.mem_comap, MonoidHom.mem_ker.1 hg]; exact Z.one_mem
-  rw [hr, hk, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv] at h
-  exact h.symm
-
 theorem layer_eq_of_normal_quasisimple {G : Type} [Group G] {H N : Subgroup G} (hNH : N ≤ H)
     (hnorm : (N.subgroupOf H).Normal) (hq : CFSG.Open.IsQuasisimple ↥N) (hcomm : ⁅H, H⁆ ≤ N) :
     CFSG.Open.IsComponentOf N H ∧ GLALayer H = N := by
@@ -195,7 +182,7 @@ theorem layer_eq_of_normal_quasisimple {G : Type} [Group G] {H N : Subgroup G} (
       (CFSG.Fischer.Classification.Recognition.IsQuasisimple.le_commutator hK.2.2).trans
         ((Subgroup.commutator_mono hK.1 hK.1).trans hcomm)
     have hsub : CFSG.Open.IsSubnormal K N := by
-      have := CFSG.Fischer.Classification.Recognition.IsSubnormal.inf_normal hK.2.1 hNH hnorm
+      have := RankThree.PartTwo.Sec20.SimsStep2053.isSubnormal_inf_normal hK.2.1 hNH hnorm
       rwa [inf_eq_left.mpr hKN] at this
     exact CFSG.Fischer.Classification.Recognition.IsComponentOf.eq_of_isQuasisimple
       ⟨hKN, hsub, hK.2.2⟩ hq

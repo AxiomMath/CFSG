@@ -21,10 +21,10 @@ private theorem exists_coeff_of_specialLinear_two {K : Type} [Field K]
   classical
   let L : (Fin 2 → K) →ₗ[K] (Fin 2 → K) := Matrix.toLin' A
   let M : Matrix (Fin 2) (Fin 2) K := LinearMap.toMatrix b b L
-  have hLv : L v = v := by rw [show L v = A *ᵥ v from Matrix.toLin'_apply A v, hAv]
+  have hLv : L v = v := by rw [show L v = A *ᵥ v from Matrix.mulVecLin_apply A v, hAv]
   have hMdet : M.det = 1 := by
     rw [show M = LinearMap.toMatrix b b L from rfl, LinearMap.det_toMatrix,
-      show L = Matrix.toLin' A from rfl, LinearMap.det_toLin', hAdet]
+      show L = Matrix.toLin' A from rfl, Matrix.toLin'_apply', Matrix.det_mulVecLin, hAdet]
   have hM01 : M 0 1 = 0 := by
     rw [show M = LinearMap.toMatrix b b L from rfl, LinearMap.toMatrix_apply, hb1, hLv,
       ← hb1, Module.Basis.repr_self]
@@ -82,7 +82,7 @@ private theorem exists_coeff_of_specialLinear_two {K : Type} [Field K]
     intro x
     have h := congrArg (fun f : (Fin 2 → K) →ₗ[K] (Fin 2 → K) => f x) hact_lin
     simpa [LinearMap.add_apply, LinearMap.comp_apply, LinearMap.smul_apply,
-      LinearMap.toSpanSingleton_apply, Matrix.toLin'_apply, smul_eq_mul] using h
+      LinearMap.toSpanSingleton_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, smul_eq_mul] using h
   have ha : M 1 0 ≠ 0 := by
     intro h0
     apply hA1
@@ -92,7 +92,7 @@ private theorem exists_coeff_of_specialLinear_two {K : Type} [Field K]
     have hL1 : L = 1 := (LinearMap.toMatrix b b).injective (by simpa using hM1)
     have hAx : ∀ x, A *ᵥ x = x := by
       intro x
-      rw [← Matrix.toLin'_apply A x]
+      rw [← Matrix.mulVecLin_apply A x]
       exact congrArg (fun f : (Fin 2 → K) →ₗ[K] (Fin 2 → K) => f x) hL1
     ext i j
     have h := congrFun (hAx (Pi.single j 1)) i

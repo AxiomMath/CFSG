@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S153R33
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.CharTwoOfNoComponent
 
 public section
 
@@ -10,26 +12,6 @@ namespace CFSG.Quasithin.SBd15
 
 open CFSG.Open CFSG.QuasithinUnique CFSG.LieType.BorelTits
 open scoped commutatorElement
-
-theorem le_centralizer_of_isPerfect_of_card_le_four {G : Type} [Group G] [Finite G] {V K : Subgroup G}
-    (hV : Nat.card ↥V ≤ 4) (hKN : K ≤ Subgroup.normalizer (V : Set G)) (hK : ⁅K, K⁆ = K) :
-    K ≤ Subgroup.centralizer (V : Set G) := by
-  classical
-  have hperf : Group.IsPerfect ↥K := Subgroup.isPerfect_iff.mpr hK
-  let ψ : ↥K →* MulAut ↥V := V.normalizerMonoidHom.comp (Subgroup.inclusion hKN)
-  have hsolv : Group.IsSolvable (MulAut ↥V) := by
-    have h1 : Group.IsSolvable (Equiv.Perm ↥V) := Equiv.Perm.isSolvable hV
-    exact Group.isSolvable_of_isSolvable_injective (f := MulAut.toPerm ↥V)
-      (fun a b h => MulEquiv.ext fun x => congrArg (fun p => p x) h)
-  have h2 : Group.IsPerfect ↥ψ.range := Group.IsPerfect.range ψ
-  have h3 : Group.IsSolvable ↥ψ.range := inferInstance
-  have h4 : ∀ k : ↥K, ψ k = 1 := fun k =>
-    congrArg Subtype.val (S153D.eq_one_of_isPerfect_of_isSolvable (⟨ψ k, ⟨k, rfl⟩⟩ : ↥ψ.range))
-  intro k hk
-  have h5 : (⟨k, hKN hk⟩ : ↥(Subgroup.normalizer (V : Set G))) ∈ V.normalizerMonoidHom.ker :=
-    MonoidHom.mem_ker.mpr (h4 ⟨k, hk⟩)
-  rw [Subgroup.normalizerMonoidHom_ker] at h5
-  exact Subgroup.mem_subgroupOf.mp h5
 
 variable {G : Type} [Group G] [Finite G] {T Mc M V₁ V₂ Yp I : Subgroup G} {t : G}
 
@@ -57,7 +39,7 @@ theorem charTwo_sup_of_le (h113 : StageLemma14113) (c : CtxComp T Mc M V₁ V₂
   have hodd : oddCoreIn (K ⊔ (Yp ⊔ Sgp153 T V₁)) = ⊥ :=
     S153D.input15311Eight_of_stages h113 G T Mc M V₁ V₂ Yp t c.hyp _ hX
   have hsolv : Group.IsSolvable ↥(Yp ⊔ Sgp153 T V₁) := S153D.isSolvable_Yp_sup' h113 c.hyp
-  refine DoubleA3.charTwo_of_no_component (fun K' hK' => ?_) hodd
+  refine H13.Sec1216Gen.charTwo_of_no_component (fun K' hK' => ?_) hodd
   have hperf : Group.IsPerfect ↥K' := (BenderBranch.isQuasisimple_of_isComponentIn hK').1
   have hK'K : K' ≤ K := S153R.le_of_isPerfect_of_le_sup_solvable hN hK'.1
   exact DoubleA3.not_isComponentIn_of_charTwo hcK K'
@@ -115,7 +97,7 @@ theorem concl15333_of_isComponentIn (h11 : StageLemma14111) (h113 : StageLemma14
     have hcent : Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) =
         Subgroup.centralizer {z} := by
       rw [hZ]
-      exact S153H.centralizer_zpowers_eq z
+      exact centralizer_zpowers' z
     refine ⟨S153H.not_le_M_of_isComponentIn c hKc, ?_, ?_, ?_⟩
     · rw [hZ]
       exact hcomm

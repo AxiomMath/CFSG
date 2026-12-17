@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.T2KR.Fus613Rel
 public import CFSG.CGT.PushingUpLit.T2KR.Fus613Adj
 public import CFSG.CGT.PushingUpLit.T2KR.Fus613Struct
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -31,7 +32,7 @@ theorem ringEquiv_mul_eq_one {F : Type} [Field F] [CharP F 2] [Fintype F]
     (hτ : τ ≠ 1) : σ * τ = 1 := by
   have h1 := frob_eq_sq hF σ hσ hω
   have h2 := frob_eq_sq hF τ hτ hω
-  have hq : (ω ^ 2) ^ 2 = ω := by linear_combination ω * root_cube hω
+  have hq : (ω ^ 2) ^ 2 = ω := by linear_combination ω * omega_cube hω
   refine RingEquiv.ext fun y => ?_
   show σ (τ y) = y
   rcases f4_cases hF y with h | h | h

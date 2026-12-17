@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecG31E
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -117,7 +118,7 @@ theorem core_restrict (hH : Hyp Gm Δ₀ F) {Δ' : Set W} (hΔ' : Δ' ⊆ Δ₀)
     have h1 := congrArg (fun g : W ≃ₗ[ZMod 2] W => g w) ht
     change w + φ w • x = w at h1
     rw [add_eq_left] at h1
-    rcases zmod_two_eq_zero_or_one (φ w) with h0 | h0
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (φ w) with h0 | h0
     · exact h0
     · rw [h0, one_smul] at h1
       exact absurd h1 (hH.ne_zero x (hΔ' hx))
@@ -153,7 +154,7 @@ theorem core_restrict (hH : Hyp Gm Δ₀ F) {Δ' : Set W} (hΔ' : Δ' ⊆ Δ₀)
         · have hw : (v : W) = g ((g''.symm v : U) : W) := by
             rw [← hgg, LinearEquiv.apply_symm_apply]
           have h1 := hψφ' (g''.symm v)
-          rw [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.apply_symm_apply] at h1
+          rw [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply] at h1
           rw [h1]
           show φ' ((g''.symm v : U) : W) = φ' (g.symm (v : W))
           rw [hw, LinearEquiv.symm_apply_apply]

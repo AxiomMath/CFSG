@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherAbelianNormalizer
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwoSemilinear
 public import CFSG.CharacterTheory.TwoRankLowerBound.AbelianRankOne
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public noncomputable section
 
@@ -96,7 +97,7 @@ theorem two_subgroup_isCyclic_of_semilinear {B J P : Subgroup G} (hPB : P ≤ B)
         a * p = a * p * a⁻¹ * a := by group
         _ = p * a := by rw [heq]
   let : IsCyclic (RingAut k₀) :=
-    CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic k₀
+    fieldAut_isCyclic k₀
   let : CommGroup P := commGroupOfCyclicCenterQuotient ψ hψ
   obtain ⟨n, hn⟩ := hP.exists_card_eq
   exact CFSG.TwoRankLowerBound.Helpers.abelian_two_group_cyclic_of_unique_involution_of_card_eq_pow

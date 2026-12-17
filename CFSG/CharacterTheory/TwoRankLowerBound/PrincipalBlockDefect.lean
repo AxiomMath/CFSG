@@ -138,7 +138,7 @@ theorem principal_coefficientBlockDefect_iff_sylow {group : Type*} [Group group]
       exact Subgroup.mem_centralizer_singleton_iff.mpr (by simp)
     refine ⟨⟨ConjClasses.mk (1 : group), classDefect_of_sylow_centralizes prime hsylow 1 hidentity, ?_⟩, ?_⟩
     · rw [centralConjugacyClassSum_one, map_one]
-      exact one_ne_zero
+      exact (Ideal.Quotient.zero_ne_one_iff.mpr ‹ideal.IsMaximal›.ne_top).symm
     · intro conjugacyClass other hclass hvalue
       exact subgroupIsSylow_subconjugate prime hsylow
         ((principal_class_residue_ne_zero_iff_sylow basis ideal prime principal hprincipal hclass).mp hvalue)

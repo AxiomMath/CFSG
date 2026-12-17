@@ -41,14 +41,14 @@ theorem pinnedX_commute_of_strOrth_F4
   have hne : γ + δ ≠ 0 := by
     intro hzero
     have hδ' : δ = -γ := eq_neg_of_add_eq_zero_left (by rw [add_comm]; exact hzero)
-    have hneg : iform γ δ = -iform γ γ := by rw [hδ', iform_neg_right]
+    have hneg : iform γ δ = -iform γ γ := by rw [hδ', HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd]
     rw [h0] at hneg
     have hpos := iform_self_pos_of_isRoot hγ
     linarith
   set sγ : K := ((rootOperatorFamily Tag.F4).pinnedFamilySign γ : K) with hsγ
   set sδ : K := ((rootOperatorFamily Tag.F4).pinnedFamilySign δ : K) with hsδ
   have hc := commute_xPar_without117 (rootOperatorFamily Tag.F4)
-    DataValid.f4Data_valid_without117 noG2_F4 hγ hδ hne hn (sγ * c) (sδ * d)
+    CFSG.LieType.Steinberg.Adjoint.f4Data_valid noG2_F4 hγ hδ hne hn (sγ * c) (sδ * d)
   have e1 : pinnedX Tag.F4 K γ c =
       ((xPar (rootOperatorFamily Tag.F4) γ (sγ * c) : adjointGroup Tag.F4 K) :
         ModGL Tag.F4 K) := by
@@ -86,23 +86,6 @@ theorem commute_rootSpan_of_strOrth_F4
     iSup₂_le fun γ hγ => Subgroup.le_centralizer_iff.2 (h1 γ hγ)
   intro x hx y hy
   exact ((Subgroup.mem_centralizer_iff.1 (h2 hx)) y hy).symm
-
-theorem a2BlockToral_F4 :
-    A2BlockToral Tag.F4 := by
-  intro L _ _ hL α β hpair
-  obtain ⟨v, ⟨h1, h2⟩ | ⟨h1, h2⟩⟩ := f4_a2Pair_orbit hpair
-  · have hfr := (f4Long_frame_actual (K := L)).transport v
-    have key := a2BlockAt_of_frame hL hfr
-    have e1 : v • chainRoot f4chainLong 0 1 = α := by rw [(f4chainLong_values).1]; exact h1
-    have e2 : v • chainRoot f4chainLong 1 2 = β := by rw [(f4chainLong_values).2.1]; exact h2
-    simp only [e1, e2] at key
-    exact key
-  · have hfr := (f4Short_frame_actual (K := L)).transport v
-    have key := a2BlockAt_of_frame hL hfr
-    have e1 : v • f4ShortSigma 0 1 = α := by rw [(f4ShortSigma_values).2.2.1]; exact h1
-    have e2 : v • f4ShortSigma 1 2 = β := by rw [(f4ShortSigma_values).2.2.2]; exact h2
-    simp only [e1, e2] at key
-    exact key
 
 theorem exists_conj_mem_torusGroup_of_blocks_F4
     (hblk : A2BlockToral Tag.F4) {L : Type}

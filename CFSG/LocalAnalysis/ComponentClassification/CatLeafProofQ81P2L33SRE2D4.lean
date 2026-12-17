@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofQ81P2L33E2O
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofQ81P2L33SRE2Tools
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8D4D0
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofQ81P2L33SRCommon
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 

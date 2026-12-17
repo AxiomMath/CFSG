@@ -24,9 +24,9 @@ theorem not_map_le_map_of_not_le (h : Ctx444 G A M) {H L : Subgroup G} (hAH : A 
   intro hle
   apply hLM
   set Θ : Subgroup G := (aschbacherSolvableCore 3 H).map H.subtype with hΘ
-  have : (aschbacherSolvableCore 3 H).Characteristic := aschbacherSolvableCore_characteristic H
+  have : (aschbacherSolvableCore 3 H).Characteristic := Sec14.Ronan148B.PS.theta_characteristic H
   have hAΘ : A ≤ Subgroup.normalizer (Θ : Set G) := hAH.trans (Subgroup.le_normalizer.trans
-    (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _))
+    (Holt.General.NoRelevant.normalizer_le_normalizer_map _))
   have hΘ3 : ¬ 3 ∣ Nat.card Θ := by
     rw [hΘ, Subgroup.card_map_of_injective H.subtype_injective]
     exact (solvable_prime_complement_core_characterization Nat.prime_three).2.2.1

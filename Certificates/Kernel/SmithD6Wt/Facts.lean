@@ -8,6 +8,8 @@ import Certificates.Kernel.SmithD6Wt.Close3
 public import Certificates.Kernel.SmithD6Trees.Checks
 public import CFSG.Certificates.Kernel.SmithD6WtSound
 import CFSG.Certificates.Kernel.Common.ForallChunks
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Shared.Init.Data.List.Lemmas
 
 set_option maxRecDepth 100000
 
@@ -42,12 +44,12 @@ theorem wt64_eq_map :
     apply List.ext_getElem (by simp [h64, h32])
     intro c h1 h2
     have := (hc c (by omega)).1
-    rw [getD_eq h1, getD_eq (by omega)] at this
+    rw [CFSG.KC.U6Three.getD_lt h1, CFSG.KC.U6Three.getD_lt (by omega)] at this
     simp [this]
   refine ⟨by rw [heq, ← List.map_flatten], fun x hx => ?_⟩
   obtain ⟨l, hl, hx⟩ := List.mem_flatten.1 hx
   obtain ⟨c, hc', rfl⟩ := List.getElem_of_mem hl
-  exact (hc c (by omega)).2 x (by rw [getD_eq hc']; exact hx)
+  exact (hc c (by omega)).2 x (by rw [CFSG.KC.U6Three.getD_lt hc']; exact hx)
 
 theorem closure : ∀ s ∈ J.wt64C.flatten, ∀ g < 13,
     wt64Tree.memB (liftT (JT.gensT.getD g []) s) = true := by
@@ -59,7 +61,7 @@ theorem closure : ∀ s ∈ J.wt64C.flatten, ∀ g < 13,
   have hb : 13 * c + g < 481 := by omega
   have h := closeChunks_ok (13 * c + g) hb
   rw [show (13 * c + g) / 13 = c by omega, show (13 * c + g) % 13 = g by omega, d6CloseOK,
-    nthC_eq, getD_eq (l := J.wt64C) (i := c) (by rw [h64]; exact hc)] at h
+    nthC_eq, CFSG.KC.U6Three.getD_lt (l := J.wt64C) (i := c) (by rw [h64]; exact hc)] at h
   exact closeGo_sound _ h s hs
 
 theorem planes : ∀ c < 37, (J.pbC.getD c []).length = (J.wt64C.getD c []).length ∧

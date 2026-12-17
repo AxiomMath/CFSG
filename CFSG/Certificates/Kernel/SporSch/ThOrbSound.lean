@@ -2,9 +2,15 @@
 module
 
 public import Certificates.Data.Kernel.SporSch.ThOrb
-public import CFSG.Certificates.Kernel.SporSch.ThRowsSoundBase
 public import CFSG.Certificates.Kernel.Spor.Loops
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Certificates.Kernel.PackSetSound
+import CFSG.Certificates.Kernel.SporSch.ThRowsProved
+public import CFSG.Certificates.Kernel.SporSch.ThRowsDefs
+public import CFSG.Sporadic.ThSchreier.UASpaceInputs
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -20,9 +26,6 @@ theorem unpk_lt (M i : Nat) : unpk M i < 2 ^ 248 := by
   unfold unpk
   rw [rmP_eq]
   exact Nat.and_lt_two_pow _ (Nat.sub_lt (Nat.two_pow_pos 248) Nat.one_pos)
-
-theorem strictN_val' (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
 
 @[expose] def opXs (g : Nat → Nat) : Nat → Nat
   | 0 => 0
@@ -66,7 +69,7 @@ theorem opFoldBlk_xor {f : Nat → Nat → Nat} {g : Nat → Nat} (hf : ∀ i a,
   | 0, s => (Nat.xor_zero s).symm
   | len + 1, s => by
     have e : foldBlk b f (len + 1) s = foldBlk b f len (f (Nat.add b len) s) :=
-      strictN_val' (f (Nat.add b len) s) (foldBlk b f len)
+      QMdlK.strictN_q (f (Nat.add b len) s) (foldBlk b f len)
     rw [e, opFoldBlk_xor hf b len, hf, opXs_succ, Nat.xor_assoc]
     exact congrArg (fun t => s ^^^ t) (Nat.xor_comm _ _)
 
@@ -74,17 +77,12 @@ theorem opFoldBlk_xor {f : Nat → Nat → Nat} {g : Nat → Nat} (hf : ∀ i a,
   Nat.rec (motive := fun _ => Nat → Nat) (fun s => s)
     (fun h ih s => strictN (foldBlk (Nat.shiftLeft h (nat_lit 6)) f (nat_lit 64) s) ih) q
 
-theorem opShl6 (q : Nat) : Nat.shiftLeft q 6 = 64 * q := by
-  change q <<< 6 = 64 * q
-  rw [Nat.shiftLeft_eq]
-  ring
-
 theorem opRec_xor {f : Nat → Nat → Nat} {g : Nat → Nat} (hf : ∀ i a, f i a = a ^^^ g i) :
     ∀ q t, opRec f q t = t ^^^ opXs g (64 * q)
   | 0, t => (Nat.xor_zero t).symm
   | q + 1, t => by
     have e : opRec f (q + 1) t = opRec f q (foldBlk (Nat.shiftLeft q 6) f 64 t) :=
-      strictN_val' (foldBlk (Nat.shiftLeft q 6) f 64 t) (opRec f q)
+      QMdlK.strictN_q (foldBlk (Nat.shiftLeft q 6) f 64 t) (opRec f q)
     have hm : 64 * (q + 1) = 64 * q + 64 := by ring
     rw [e, opRec_xor hf q, opFoldBlk_xor hf, opShl6, hm, opXs_add, Nat.xor_assoc]
     exact congrArg (fun x => t ^^^ x) (Nat.xor_comm _ _)
@@ -168,12 +166,6 @@ theorem ccP_chk : Nat.beq ccP (opBlk (fun _ => 1) 248) = true := by quickRfl
 
 theorem ccP_eq : ccP = opBlk (fun _ => 1) 248 := Nat.eq_of_beq_eq_true ccP_chk
 
-theorem one_testBit' : ∀ s, (1 : Nat).testBit s = decide (s = 0)
-  | 0 => rfl
-  | s + 1 => by
-    rw [Nat.testBit_succ]
-    simp
-
 theorem and_ccP (x : Nat) :
     x &&& ccP = opBlk (fun r => if x.testBit (256 * r) = true then 1 else 0) 248 := by
   apply Nat.eq_of_testBit_eq
@@ -186,7 +178,7 @@ theorem and_ccP (x : Nat) :
   by_cases h0 : s = 0
   · subst h0
     cases hx : x.testBit (256 * q) <;> simp
-  · cases hx : x.testBit (256 * q) <;> simp [one_testBit', h0]
+  · cases hx : x.testBit (256 * q) <;> simp [testBit_one', h0]
 
 @[expose] noncomputable def opStep (A B k : Nat) : Nat :=
   Nat.land (Nat.mul (Nat.land (Nat.shiftRight A k) ccP) rmP)
@@ -275,7 +267,7 @@ theorem mulPk_row (A B i : Nat) (hi : i < 248) :
 
 theorem mulPk_sound (A B : Nat) :
     mulRows (rowsV (unpk A)) (rowsV (unpk B)) = rowsV (unpk (mulPk A B)) :=
-  mulRows_sound (fun i _ => unpk_lt A i) (fun i _ => unpk_lt B i)
+  mulRows_sound_proved (fun i _ => unpk_lt A i) (fun i _ => unpk_lt B i)
     (fun i hi => (mulPk_row A B i hi).symm)
 
 theorem v4_eq_of_beq {a b : V4} (h : a.beq b = true) : a = b := by
@@ -316,23 +308,13 @@ theorem repk_congr {R R' : Nat → Nat} (h : ∀ i < 248, R i = R' i) : repk R =
       rw [e, h n (by omega)]
   exact key 248 le_rfl
 
-theorem strictB_val' (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
-theorem bIf_val (c t e : Bool) : Bool.rec (motive := fun _ => Bool) e t c = if c = true then t else e := by
-  cases c <;> rfl
-
-theorem nIf_val (c : Bool) (t e : Nat) :
-    Bool.rec (motive := fun _ => Nat) e t c = if c = true then t else e := by
-  cases c <;> rfl
-
 theorem letPk_spec (A B BB : Nat) (z : Int) :
     letPk A B BB z = if z = 1 ∨ z = -1 then A else if z = 2 then B else BB := by
   have r2 : ∀ c, Nat.beq c (nat_lit 2) = Nat.beq c 2 := fun _ => rfl
   have r3 : ∀ c, Nat.beq c (nat_lit 3) = Nat.beq c 3 := fun _ => rfl
   have r4 : ∀ c, Nat.beq c (nat_lit 4) = Nat.beq c 4 := fun _ => rfl
   unfold letPk
-  simp only [strictN_val', r2, r3, r4, nIf_val, Nat.beq_eq]
+  simp only [QMdlK.strictN_q, r2, r3, r4, nIf_eq, Nat.beq_eq]
   rcases z with k | k
   · have e : CFSG.KS.Mathieu.icode (Int.ofNat k) = k + k := rfl
     rw [e]
@@ -369,7 +351,7 @@ theorem entK_spec {S SG TU PAR LAB EDG : Nat → Nat} {T X Y YY i : Nat}
       mulPk (mulPk X (S (SG i))) X = S (SG (EDG (2 * i))) ∧
       mulPk (mulPk Y (S (SG i))) YY = S (SG (EDG (2 * i + 1))) := by
   unfold entK at h
-  rw [strictB_val'] at h
+  rw [KC.Pack.strictB_eq] at h
   obtain ⟨h1, h⟩ := (bAnd_iff _ _).1 h
   obtain ⟨h2, h⟩ := (bAnd_iff _ _).1 h
   obtain ⟨h3, h⟩ := (bAnd_iff _ _).1 h
@@ -379,7 +361,7 @@ theorem entK_spec {S SG TU PAR LAB EDG : Nat → Nat} {T X Y YY i : Nat}
   obtain ⟨h6, h7⟩ := (bAnd_iff _ _).1 h
   have e2 : 2 * i = Nat.add i i := by rw [Nat.add_eq]; omega
   have e3 : 2 * i + 1 = Nat.succ (Nat.add i i) := by rw [Nat.add_eq]; omega
-  rw [bIf_val] at h3
+  rw [ON.bIfE] at h3
   refine ⟨Nat.blt_eq.mp h1, Nat.eq_of_beq_eq_true h2, fun hi => ?_, fun hi => ?_, ?_, ?_, ?_, ?_⟩
   · have hb : Nat.beq i 0 = true := by rw [hi]; rfl
     rw [ite_eq_left hb] at h3
@@ -389,7 +371,7 @@ theorem entK_spec {S SG TU PAR LAB EDG : Nat → Nat} {T X Y YY i : Nat}
     unfold parPk at h3
     obtain ⟨p1, h3⟩ := (bAnd_iff _ _).1 h3
     obtain ⟨p2, p3⟩ := (bAnd_iff _ _).1 h3
-    rw [bIf_val] at p2
+    rw [ON.bIfE] at p2
     refine ⟨Nat.blt_eq.mp p1, ?_, ?_⟩
     · by_cases hl : Nat.beq (LAB i) 1 = true
       · exact Or.inl (Nat.eq_of_beq_eq_true hl)
@@ -413,7 +395,7 @@ theorem srtK_spec {S : Nat → Nat} {k : Nat} (h : srtK S k = true) :
     repk (unpk (S k)) = S k ∧ (k < 818 → S k < S (k + 1)) := by
   unfold srtK at h
   obtain ⟨h1, h2⟩ := (bAnd_iff _ _).1 h
-  rw [bIf_val] at h2
+  rw [ON.bIfE] at h2
   refine ⟨Nat.eq_of_beq_eq_true h1, fun hk => ?_⟩
   rw [ite_eq_left (Nat.blt_eq.mpr hk)] at h2
   exact Nat.blt_eq.mp h2

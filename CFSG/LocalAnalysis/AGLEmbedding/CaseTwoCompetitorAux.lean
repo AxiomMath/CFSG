@@ -6,6 +6,8 @@ import CFSG.LocalAnalysis.AGLEmbedding.OneLieReduced
 import CFSG.LocalAnalysis.ComponentInitial.PerfectNormalizerLayer
 import CFSG.LocalAnalysis.SectionRank.Framework.SylowRank
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoDataAt
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -28,7 +30,7 @@ theorem le_centralizer_of_isPerfect_of_isCyclic {A C : Subgroup Y} [C.Normal]
   intro a ha
   have h1 : f ⟨a, ha⟩ = 1 :=
     congrArg Subtype.val (Subsingleton.elim (⟨f ⟨a, ha⟩, ⟨_, rfl⟩⟩ : f.range) 1)
-  rw [← ker_conjNormal_eq_centralizer]
+  rw [← ker_conjNormal]
   exact h1
 
 end Perfect
@@ -117,7 +119,7 @@ theorem ReducedNongeneration.false_of_surjective_of_rankOne_at
     · exact (Subgroup.map_eq_bot_iff _).mp hbot
     · refine absurd (eq_top_iff.mpr (htop.symm.le.trans (Subgroup.map_mono fun j hj => ?_))) hY₀
       have hjC : (j : Y) ∈ Subgroup.centralizer (K : Set Y) := by
-        rw [← ker_conjNormal_eq_centralizer]
+        rw [← ker_conjNormal]
         exact hj
       exact h.centralizer_le_of_rankOne hnc hzR hzK hzp hzc hjC
   obtain ⟨φ₁, hφ₁, hφ₁s, -⟩ := exists_surjective_comp_eq θ.rangeRestrict
@@ -148,7 +150,7 @@ theorem ReducedNongeneration.false_of_surjective_of_rankOne_at
     rw [← hbl, MonoidHom.comp_apply]
     exact congrArg φ₁ (Subtype.ext hk)
   obtain ⟨T, hT⟩ := Walter.exists_sylow_map_eq_inf_of_isSubnormal Rb
-    (ComponentClassification.Components.mathlib_subnormal_of_chain hK.2.1
+    (IsSubnormal.mathlib hK.2.1
       Subgroup.IsSubnormal.top)
   have hp35 : p = 3 ∨ p = 5 := by
     obtain ⟨d, hd | hd, -⟩ := hiso

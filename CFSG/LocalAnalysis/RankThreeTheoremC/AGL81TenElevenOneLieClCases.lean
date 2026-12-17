@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanLieOutRankOne
 import CFSG.HardMathSupport.Cooperstein.StructureLie.ParabolicCase
 import CFSG.GroupTheory.PCore.NormalPCoreOf
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81CZeroThreePerfectProof
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -194,7 +195,7 @@ theorem kFactTenElevenOneLieCl_of_cases (hKC : RankOneCent.KFactCentralThreeClas
     · push Not at hall
       obtain ⟨P, hP⟩ := hall
       have hC3 : ¬ 3 ∣ Nat.card (centralizer (L : Set Y)) := fun h =>
-        SL3E27.sylow_inf_ne_bot_of_dvd P h hP
+        sylow_inf_ne_bot_of_dvd P h hP
       exact hB Y L hLn hq hO hcl hJ hC3 hrk hE hN
 
 end CFSG.LocalAnalysis.RankThreeTheoremC

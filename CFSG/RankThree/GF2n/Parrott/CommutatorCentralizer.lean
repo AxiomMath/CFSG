@@ -4,6 +4,8 @@ public import CFSG.RankThree.GF2n.Parrott.ActionZ
 public import CFSG.RankThree.GF2n.Parrott.CentralizerV
 public import CFSG.GroupTheory.ExtraspecialCommutatorCentralizer
 public import CFSG.GroupTheory.OddInvariantComplement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -108,16 +110,6 @@ theorem exists_stable_extraspecial_complement (h : Tim79a.ParrottHyp z) (L : Sub
   · rintro ℓ hℓ f hf
     exact hstab (ℓ : G) ⟨ℓ, hℓ, rfl⟩ f hf
 
-omit [Finite G] in
-private theorem mem_normalizer_of_forall_mem {V M : Subgroup G}
-    (hVn : ∀ m ∈ M, ∀ v ∈ V, m * v * m⁻¹ ∈ V) {k : G} (hk : k ∈ M) :
-    k ∈ Subgroup.normalizer (V : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro v
-  refine ⟨fun hv => hVn k hk v hv, fun hv => ?_⟩
-  have := hVn k⁻¹ (M.inv_mem hk) _ hv
-  rwa [show k⁻¹ * (k * v * k⁻¹) * k⁻¹⁻¹ = v by group] at this
-
 theorem exists_complement_commutator (h : Tim79a.ParrottHyp z) (L : Subgroup ↥(H z))
     (hL : Odd (Nat.card L)) (hLZ : ∀ ℓ ∈ L, conjZ z ℓ = 1) :
     ∃ F' : Subgroup G, F' ≤ J z ∧ ∀ σ ∈ L, orderOf σ = 3 → conjV h σ ≠ 1 →
@@ -141,7 +133,7 @@ theorem exists_complement_commutator (h : Tim79a.ParrottHyp z) (L : Subgroup ↥
     rintro _ ⟨m, hm, rfl⟩ f hf
     exact hstab m (hzσ hm) f hf
   have hNP : P ≤ Subgroup.normalizer (F' : Set G) := fun x hx =>
-    mem_normalizer_of_forall_mem hPstab hx
+    fzl_nrm_of_mem hPstab hx
   have hPT : ∀ x ∈ P, ∀ t ∈ T, x * t * x⁻¹ = t := by
     rintro _ ⟨m, hm, rfl⟩ t ht
     exact mul_mul_inv_eq_of_conjZ_eq_one (hLZ m (hzσ hm)) (hTcenter ht)
@@ -341,7 +333,7 @@ theorem le_normalizer_commutator_of_generation (h : Tim79a.ParrottHyp z) {σ₁ 
         (H z).subtype := by
     intro g hg
     have hgJ : (g : G) ∈ J z := Subgroup.mem_subgroupOf.mp hg
-    refine mem_normalizer_of_forall_mem (M := J z) (fun m hm v hv => ?_) hgJ
+    refine fzl_nrm_of_mem (C := J z) (fun m hm v hv => ?_) hgJ
     have hc : ⁅m, v⁆ ∈ Subgroup.zpowers z :=
       hJJ ▸ Subgroup.commutator_mem_commutator hm (hKJ hv)
     have e : m * v * m⁻¹ = ⁅m, v⁆ * v := by
@@ -354,8 +346,8 @@ theorem le_normalizer_commutator_of_generation (h : Tim79a.ParrottHyp z) {σ₁ 
         ((⁅(Subgroup.zpowers σ₁).map (H z).subtype, J z⁆ : Subgroup G) : Set G)).comap
           (H z).subtype := by
     intro n hn
-    refine mem_normalizer_of_forall_mem
-      (M := (Subgroup.normalizer ((Subgroup.zpowers σ₁ : Subgroup ↥(H z)) :
+    refine fzl_nrm_of_mem
+      (C := (Subgroup.normalizer ((Subgroup.zpowers σ₁ : Subgroup ↥(H z)) :
         Set ↥(H z))).map (H z).subtype) (fun m hm v hv => ?_) ⟨n, hn, rfl⟩
     obtain ⟨n', hn', rfl⟩ := hm
     refine conj_mem_commutator (g := n') (fun x hx => ?_) hv
@@ -366,8 +358,8 @@ theorem le_normalizer_commutator_of_generation (h : Tim79a.ParrottHyp z) {σ₁ 
         (H z).subtype := by
     intro c hc
     rw [Subgroup.mem_comap, hKcomm]
-    refine mem_normalizer_of_forall_mem
-      (M := (Subgroup.centralizer ({σ₂} : Set ↥(H z))).map (H z).subtype)
+    refine fzl_nrm_of_mem
+      (C := (Subgroup.centralizer ({σ₂} : Set ↥(H z))).map (H z).subtype)
         (fun m hm v hv => ?_) ⟨c, hc, rfl⟩
     obtain ⟨c', hc', rfl⟩ := hm
     refine conj_mem_commutator (g := c') (fun x hx => ?_) hv

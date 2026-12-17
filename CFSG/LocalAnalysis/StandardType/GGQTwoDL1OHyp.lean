@@ -68,9 +68,9 @@ theorem qtwoDL1_oChart_mem_hyp_iff {p : ℕ} {G : Type} [Group G] [Finite G] {Bs
       exact OrthTorus.ggOFM_eq_of_permAut_swap_eq_self hfix
   · rintro ⟨f, hf, hfi, hfjk⟩
     have hfix₁ : SpCoord.permAut (Equiv.swap i j) f = f :=
-      OrthTorus.ggOFM_permAut_swap_eq_self_of_eq hfi
+      OrthTorus.permAut_swap_eq_self hfi
     have hfix₂ : SpCoord.permAut (Equiv.swap j k) f = f :=
-      OrthTorus.ggOFM_permAut_swap_eq_self_of_eq hfjk
+      OrthTorus.permAut_swap_eq_self hfjk
     rw [Subgroup.mem_inf]
     refine ⟨?_, ?_⟩
     · apply (mem_ggHyperplane_iff_comm Φ.ψ Φ.β Φ.hinj Φ.hcompat hr₀ (b : G)).mpr

@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.S11d.ThreeCompAL
 public import CFSG.RankThree.PartOne.S11d.PSUTwistGood
 public import CFSG.RankThree.PartOne.S11d.PSUInvol
 public import CFSG.LocalAnalysis.ComponentClassification.SimpleEvenOrder
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -11,18 +12,6 @@ namespace CFSG.RankThree.PartOne.TCX
 
 open Subgroup CFSG CFSG.RankThree.PartOne.TCU CFSG.LocalAnalysis.ComponentInitial
   CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
-
-theorem exists_involution_of_isQuasisimple {Q : Type*} [Group Q] [Finite Q]
-    (hQ : CFSG.IsQuasisimple Q) : ∃ t : Q, orderOf t = 2 := by
-  obtain ⟨-, hs, hnab⟩ := hQ
-  have := hs
-  have heven := (CFSG.ComponentClassification.SimpleEvenOrder.nonabelian_simple_even hnab).1
-  obtain ⟨k, hk⟩ := Subgroup.card_quotient_dvd_card (Subgroup.center Q)
-  have h2 : 2 ∣ Nat.card Q := by
-    rw [hk]
-    exact Dvd.dvd.mul_right (even_iff_two_dvd.mp heven) k
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact exists_prime_orderOf_dvd_card' 2 h2
 
 theorem psuThreeA : PSUThreeA := by
   intro T _ _ p hp hp5 hLR2 h2 f₀ hf₀ hM hpQ α hαp hαinn hLRA hX x hxp hx1 hαx D hD hDα
@@ -44,9 +33,9 @@ theorem psuThreeA : PSUThreeA := by
     lift_sigma_fixed h (by norm_num) hZp hAp (by rw [hAx]; exact hσx)
   have hA1 : A ≠ 1 := fun e => hx1' (by rw [← hAx, e]; rfl)
   have hD' := isComponentOf_map_mulEquiv φ hD
-  rw [map_centralizer_singleton_mulEquiv_good] at hD'
+  rw [lmap_centralizer] at hD'
   have hDq : CFSG.IsQuasisimple ↥(D.map φ.toMonoidHom) := hD'.2.1
-  obtain ⟨τ', hτ'⟩ := exists_involution_of_isQuasisimple hDq
+  obtain ⟨τ', hτ'⟩ := FOC.exists_involution_of_isQuasisimple hDq
   have hτ2' : τ' ^ 2 = 1 := by
     have := pow_orderOf_eq_one τ'
     rwa [hτ'] at this

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch4Sec3Sp4Mat
+import CFSG.Mathlib.Algebra.Field.Action.ConjAct
 
 public section
 
@@ -16,20 +17,6 @@ theorem mulVec_inl (M : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F) (v : Fin 2
   conv_lhs => rw [← fromBlocks_toBlocks M]
   rw [fromBlocks_mulVec]
   rfl
-
-theorem exists_ne_zero_ne_one [Fintype F] (hF : Fintype.card F = 4) : ∃ c : F, c ≠ 0 ∧ c ≠ 1 := by
-  classical
-  by_contra h
-  push Not at h
-  have hsub : (Finset.univ : Finset F) ⊆ ({0, 1} : Finset F) := fun l _ => by
-    by_cases hl : l = 0
-    · simp [hl]
-    · simp [h l hl]
-  have h5 := Finset.card_le_card hsub
-  rw [Finset.card_univ, hF] at h5
-  have h6 := Finset.card_insert_le (0 : F) ({1} : Finset F)
-  rw [Finset.card_singleton] at h6
-  omega
 
 variable [Fintype F] {W : Submodule F (Fin 2 ⊕ Fin 2 → F)} {Λ : Type} [Group Λ] [Finite Λ]
   {f : Λ →* GL (Fin 2 ⊕ Fin 2) F}
@@ -76,7 +63,7 @@ theorem LeviData.eq_zero_of_forall_mulVec_eq (d : LeviData F W f) {v : Fin 2 ⊕
       | inr j => exact congrFun hwr j
     rw [← hgg, h0, mulVec_zero]
   · exfalso
-    obtain ⟨A, hAa⟩ := exists_sl2_mulVec _ (c₀ • ((gi *ᵥ v) ∘ Sum.inl)) ha0 (smul_ne_zero hc0 ha0)
+    obtain ⟨A, hAa⟩ := ASVolI.burnsideB49_sl2_trans2 _ (c₀ • ((gi *ᵥ v) ∘ Sum.inl)) ha0 (smul_ne_zero hc0 ha0)
     obtain ⟨x, hx⟩ := hsurj A
     have h := hA x
     rw [hx, hAa] at h

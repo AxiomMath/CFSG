@@ -44,7 +44,7 @@ theorem vecOrbitOK_of {p d N : Nat} {A B : Array (Array Nat)} {T : Nat → Array
   have htree := VOR.tree_facts hN hcnt
   unfold vecOrbitOK
   simp only [Bool.and_eq_true, decide_eq_true_eq, hsz, beq_iff_eq]
-  refine ⟨⟨⟨hN, hN32⟩, hpt' 0 hN⟩, PC.parAll_of fun i hi => ?_⟩
+  refine ⟨⟨⟨hN, hN32⟩, hpt' 0 hN⟩, KC.VecK.parAll_of fun i hi => ?_⟩
   obtain ⟨haN, hbN, ha, hb⟩ := hpt i hi
   have hix := hidx i hi
   rw [hsz] at hix

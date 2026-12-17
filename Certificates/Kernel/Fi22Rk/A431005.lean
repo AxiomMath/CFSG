@@ -14,6 +14,10 @@ import CFSG.Certificates.Kernel.Spor.RawOrbGrp
 import Certificates.Kernel.Sporadic.ON.Gen
 import Mathlib.Tactic.IntervalCases
 import CFSG.Sporadic.FischerOddCore.LabelSpec
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Prelude
+import CFSG.Shared.Certificates.Data.Fi24Rank.Common
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 #kon_join CertificateChecks.KernelFi22Rk.K.lay0All CertificateChecks.KernelFi22Rk.K.lay0 16
 #kon_join CertificateChecks.KernelFi22Rk.K.mtcAll CertificateChecks.KernelFi22Rk.K.mtc 9
@@ -47,25 +51,15 @@ theorem chunk {m : Nat} {f : Nat → Bool} {g : Nat → Bool} (hm : 0 < m)
     exact Nat.div_add_mod i m
   rwa [e] at a
 
-theorem bIf_lt {a n : Nat} {b : Bool} (h : bIf(Nat.blt a n, b, true) = true) (ha : a < n) :
-    b = true := by
-  rwa [Nat.blt_eq.mpr ha] at h
-
-theorem szA : szOK 3510 12 = true := by decide
-theorem szM : szOK 243 8 = true := by decide
-
 theorem rowsA_facts : (rowsOf 3510 (unpack (3510 * 5) 12 T.A.F)).size = 5 ∧
     ∀ k < 5, (rowsOf 3510 (unpack (3510 * 5) 12 T.A.F))[k]! = unpack 3510 12 (D.AK k) ∧
-      PP 3510 12 (D.AK k) := rows_of (by decide) szA K.rowsA
+      PP 3510 12 (D.AK k) := rows_of (by decide) KernelFi22Twist.szTX K.rowsA
 theorem rowsG_facts : (rowsOf 3510 (unpack (3510 * 2) 12 T.G.F)).size = 2 ∧
     ∀ k < 2, (rowsOf 3510 (unpack (3510 * 2) 12 T.G.F))[k]! = unpack 3510 12 (D.GK k) ∧
-      PP 3510 12 (D.GK k) := rows_of (by decide) szA K.rowsG
+      PP 3510 12 (D.GK k) := rows_of (by decide) KernelFi22Twist.szTX K.rowsG
 theorem rowsM_facts : (rowsOf 243 (unpack (243 * 2) 8 T.M.F)).size = 2 ∧
     ∀ k < 2, (rowsOf 243 (unpack (243 * 2) 8 T.M.F))[k]! = unpack 243 8 (D.MUK k) ∧
       PP 243 8 (D.MUK k) := rows_of (by decide) szM K.rowsM
-
-theorem hexNums_same (d : Nat) (s : String) :
-    hexNums d s = CFSG.Sporadic.FischerOddCore.hexNums d s := rfl
 
 theorem ra_eq : fi22RA () = rowsOf 3510 (unpack (3510 * 5) 12 T.A.F) := by
   unfold fi22RA
@@ -110,8 +104,8 @@ theorem lay0_all : ∀ i < 243, D.IK i = pc 3510 12 (D.PW (i % 3)) (D.J1 (i / 3)
       unfold K.lay0
       congr 1
       funext r
-      rw [CFSG.KC.Fi22RkS.strictB_eq]) K.lay0All i (by omega)
-  exact Nat.eq_of_beq_eq_true (bIf_lt h hi)
+      rw [CFSG.KS.PF.strictB_eqP]) K.lay0All i (by omega)
+  exact Nat.eq_of_beq_eq_true (CFSG.bIf_lt h hi)
 
 theorem iota_get {i : Nat} (hi : i < 243) :
     (iotas 3510 (fi22RA ()))[i]! = unpack 3510 12 (D.IK i) ∧
@@ -120,12 +114,12 @@ theorem iota_get {i : Nat} (hi : i < 243) :
     unfold iotas
     rw [getElem!_pos _ i (by simpa using hi), Array.getElem_ofFn]
   rw [e]
-  exact iotaA_of szA (fun k hk => (A_get hk).1) (fun k hk => (A_get hk).2.1) K.pow K.lay3 K.lay2
+  exact iotaA_of KernelFi22Twist.szTX (fun k hk => (A_get hk).1) (fun k hk => (A_get hk).2.1) K.pow K.lay3 K.lay2
     K.lay1 lay0_all hi
 
 theorem iota_pt {i x : Nat} (hi : i < 243) (hx : x < 3510) :
     ((iotas 3510 (fi22RA ()))[i]!)[x]! = pg 12 (mask 12) (D.IK i) x := by
-  rw [(iota_get hi).1, get_unpack hx]
+  rw [(iota_get hi).1, SporSch.unpack_getT hx]
 
 theorem iota_lt {i x : Nat} (hi : i < 243) (hx : x < 3510) : pg 12 (mask 12) (D.IK i) x < 3510 := by
   have h := (iota_get hi).2
@@ -141,13 +135,13 @@ theorem mus_facts : ∀ _l < 2, (fi22RMu ())[_l]! = unpack 243 8 (D.MUK _l) := f
 theorem musc : ∀ _l < 2, canonK 243 8 (mask 8) (243 * 8) (D.MUK _l) = true := fun _l hl =>
   (M_get hl).2.1
 
-theorem side : sideOK 3510 (fi22RA ()) (fi22RG ()) (fi22RMu ()) fi22RP0 81 = true := by
+public theorem side : sideOK 3510 (fi22RA ()) (fi22RG ()) (fi22RMu ()) fi22RP0 81 = true := by
   unfold sideOK
   simp only [Bool.and_eq_true, decide_eq_true_eq]
   refine ⟨⟨⟨⟨⟨⟨permsOK_of A_size G_size M_size (fun k hk => A_get hk) (fun l hl => G_get hl)
-    (fun l hl => M_get hl), by decide⟩, multOK_of szA (fun k hk => (A_get hk).1)
+    (fun l hl => M_get hl), by decide⟩, multOK_of KernelFi22Twist.szTX (fun k hk => (A_get hk).1)
     (fun k hk => (A_get hk).2.1) K.mult⟩, injOK_of (by decide) (fun i hi => (iota_get hi).1)
-    K.inj⟩, conjOK_of szA (fun i hi => iota_get hi) (fun l hl => G_get hl) mus_facts
+    K.inj⟩, conjOK_of KernelFi22Twist.szTX (fun i hi => iota_get hi) (fun l hl => G_get hl) mus_facts
     (fun l hl c hc => ?_)⟩, pbOK_of M_size mus_facts musc K.run K.tree mt_all⟩,
     fixOK_of M_size mus_facts musc K.run K.tree mt_all (fun c hc => K.fixcAll c hc)⟩
   interval_cases l
@@ -208,7 +202,7 @@ theorem tau_ok : fi22TauOK () = true := by
     omega
   rw [ed, em] at h
   unfold tauAt at h
-  rw [CFSG.KC.Fi22RkS.strictB_eq, CFSG.KC.Fi22RkS.strictB_eq] at h
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h
   obtain ⟨h1, h2⟩ := (bAnd_iff _ _).1 h
   have hv := Nat.blt_eq.mp h1
   have hb : K.NB j < 3510 := by interval_cases j <;> decide
@@ -219,12 +213,12 @@ theorem tau_ok : fi22TauOK () = true := by
     simp only [bAnd_iff] at c
     exact Nat.blt_eq.mp (allN_spec c.2.2 x hx)
   simp only [Bool.and_eq_true, decide_eq_true_eq]
-  rw [nb_eq hj, hS, get_unpack hb]
+  rw [nb_eq hj, hS, SporSch.unpack_getT hb]
   refine ⟨hv, ?_⟩
   rw [allLt_iff]
   intro x hx
-  rw [invCand_PP hP, get_unpack hx, ap_tab hb (hri x hx),
-    get_unpack (CertificateChecks.KernelFi22Cent.cK_lt _ (hri x hx)), ap_tab hv hx]
+  rw [invCand_PP hP, SporSch.unpack_getT hx, ap_tab hb (hri x hx),
+    SporSch.unpack_getT (CertificateChecks.KernelFi22Cent.cK_lt _ (hri x hx)), ap_tab hv hx]
   have := allN_spec h2 x hx
   rw [beq_iff_eq]
   exact Nat.eq_of_beq_eq_true this
@@ -233,18 +227,18 @@ theorem pos_facts : (∀ c < 486, D.PK (pg 12 (mask 12) T.C.F (3 * c)) = c + 1) 
     ∀ q < 3510, D.PK q = 0 ∨ (D.PK q ≤ 486 ∧ pg 12 (mask 12) T.C.F (3 * (D.PK q - 1)) = q) := by
   have h := K.pos
   unfold posChk at h
-  rw [bAnd_eq', Bool.and_eq_true] at h
+  rw [CFSG.KC.C690.gcBA, Bool.and_eq_true] at h
   obtain ⟨h1, h2⟩ := h
   refine ⟨fun c hc => Nat.eq_of_beq_eq_true (allN_spec h1 c hc), fun q hq => ?_⟩
   have a := allN_spec h2 q hq
-  rw [CFSG.KC.Fi22RkS.strictB_eq, orB_eq', Bool.or_eq_true, nbeq'] at a
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KC.HeAutK.oB_eq, Bool.or_eq_true, CFSG.nbeq_eq] at a
   rcases a with a | a
   · exact Or.inl (by simpa using a)
   · obtain ⟨b1, b2⟩ := (bAnd_iff _ _).1 a
     exact Or.inr ⟨Nat.ble_eq.mp b1, Nat.eq_of_beq_eq_true b2⟩
 
 theorem ch_get {i : Nat} (hi : i < 1458) : (fi22RChain ())[i]! = pg 12 (mask 12) T.C.F i := by
-  rw [rc_eq, get_unpack hi]
+  rw [rc_eq, SporSch.unpack_getT hi]
 
 theorem pos_get : (fi22RPos ()).size = 3510 ∧ ∀ q < 3510, (fi22RPos ())[q]! = D.PK q := by
   obtain ⟨p1, p2⟩ := pos_facts
@@ -273,7 +267,7 @@ theorem pos_get : (fi22RPos ()).size = 3510 ∧ ∀ q < 3510, (fi22RPos ())[q]! 
       · rw [ite_eq_left ⟨Nat.pos_of_ne_zero h0, a⟩]
   · obtain ⟨hs, hv⟩ := hI
     refine ⟨_, rfl, ?_, fun q hq => ?_⟩
-    · rw [CFSG.Sporadic.FischerOddCore.SearchSpec.size_set!', hs]
+    · rw [Fi22LH.size_set!, hs]
     · rw [CFSG.Sporadic.FischerOddCore.SearchSpec.get!_set!_eq _ _ _ _ (by rw [hs]; exact hq),
         ch_get (by omega), hv q hq]
       by_cases hz : pg 12 (mask 12) T.C.F (3 * c) = q
@@ -301,8 +295,8 @@ theorem stab_all : ∀ q < 3510, stabAt 12 D.IK D.SMK q = true := by
       unfold K.stab
       congr 1
       funext r
-      rw [CFSG.KC.Fi22RkS.strictB_eq]) K.stabAll q (by omega)
-  exact bIf_lt h hq
+      rw [CFSG.KS.PF.strictB_eqP]) K.stabAll q (by omega)
+  exact CFSG.bIf_lt h hq
 
 theorem uniq_all : ∀ q < 3510, D.PK q = 0 → uniqAtK 12 D.IK D.CLK D.POK D.STK D.WK q = true := by
   intro q hq h0
@@ -312,8 +306,8 @@ theorem uniq_all : ∀ q < 3510, D.PK q = 0 → uniqAtK 12 D.IK D.CLK D.POK D.ST
       unfold K.uniq
       congr 1
       funext r
-      rw [CFSG.KC.Fi22RkS.strictB_eq]) K.uniqAll q (by omega)
-  have h2 := bIf_lt h hq
+      rw [CFSG.KS.PF.strictB_eqP]) K.uniqAll q (by omega)
+  have h2 := CFSG.bIf_lt h hq
   rwa [h0] at h2
 
 theorem chain_all : ∀ q < 3510, chainAt T.C.F D.PK q = true := by
@@ -323,15 +317,15 @@ theorem chain_all : ∀ q < 3510, chainAt T.C.F D.PK q = true := by
       unfold K.chain
       congr 1
       funext r
-      rw [CFSG.KC.Fi22RkS.strictB_eq]) K.chainAll q (by omega)
-  exact bIf_lt h hq
+      rw [CFSG.KS.PF.strictB_eqP]) K.chainAll q (by omega)
+  exact CFSG.bIf_lt h hq
 
 theorem pos_ok : fi22PosOK () = true := by
   obtain ⟨hps, hpg⟩ := pos_get
   obtain ⟨-, p2⟩ := pos_facts
   unfold fi22PosOK
   simp only [Bool.and_eq_true, beq_iff_eq]
-  refine ⟨hps, CFSG.KS.Raw.Orb.parLt_of_forall fun q hq => ?_⟩
+  refine ⟨hps, CFSG.KC.Fi22Snd.parLt_of_all fun q hq => ?_⟩
   rw [hpg q hq]
   by_cases h0 : D.PK q = 0
   · rw [ite_eq_left h0]
@@ -342,8 +336,8 @@ theorem pos_ok : fi22PosOK () = true := by
     · exact absurd a h0
     have hc := chain_all q hq
     unfold chainAt at hc
-    rw [CFSG.KC.Fi22RkS.strictB_eq, orB_eq', nbeq', beq_eq_false_iff_ne.mpr h0, Bool.false_or, CFSG.KC.Fi22RkS.strictB_eq,
-      CFSG.KC.Fi22RkS.strictB_eq, CFSG.KC.Fi22RkS.strictB_eq] at hc
+    rw [CFSG.KS.PF.strictB_eqP, CFSG.KC.HeAutK.oB_eq, CFSG.nbeq_eq, beq_eq_false_iff_ne.mpr h0, Bool.false_or, CFSG.KS.PF.strictB_eqP,
+      CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at hc
     simp only [bAnd_iff, Nat.blt_eq, Nat.ble_eq] at hc
     obtain ⟨hx, hy, hpx, hpy, he⟩ := hc
     change pg 12 (mask 12) T.C.F ((Nat.mul 3 (D.PK q - 1)).add 1) < 3510 at hx

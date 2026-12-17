@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Asc77.AscC25W2
 public import CFSG.ClassicalInvolution.Asc77.AscC25X12
 public import CFSG.ClassicalInvolution.Asc77.AscC25Y4
 public import CFSG.ClassicalInvolution.Asc77.AscC25Y5
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -192,7 +193,7 @@ theorem no_mixed (hM6 : C25Y.Layer6Cen4 p f) (h5 : Layer5Sq p f)
     obtain ⟨⟨hyV, -⟩, hyw⟩ := (Subgroup.mem_inf.mp hy) |>.imp Subgroup.mem_inf.mp id
     rw [Subgroup.mem_centralizer_singleton_iff]
     have hyw' : y * w = w * y := Subgroup.mem_centralizer_singleton_iff.mp hyw
-    rcases C25Y.mem_closure_pair h.ha2 hz2 haz' hw with h1 | h1 | h1 | h1
+    rcases mem_closure_pair_of_comm h.ha2 hz2 haz' hw with h1 | h1 | h1 | h1
     · exact absurd h1 hw1
     · rw [h1] at hyw'
       exact hyw'

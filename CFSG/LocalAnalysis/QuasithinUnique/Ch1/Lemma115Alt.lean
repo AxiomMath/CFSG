@@ -11,17 +11,6 @@ namespace CFSG.QuasithinUnique.Ch1
 
 open CFSG.Assembly CFSG.Assembly.LowTwoRank CFSG.Blueprint CFSG.QuasithinUnique
 
-theorem statedClassicalModel_psl_two_four_of_alternating_five
-    (X : Type) [Group X]
-    (h : Nonempty (X ≃* alternatingGroup (Fin 5))) : StatedClassicalModel X .PSL 2 2 2 := by
-  obtain ⟨e⟩ := h
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hcard : Nat.card (GaloisField 2 2) = 2 ^ 2 := GaloisField.card 2 2 (by norm_num)
-  obtain ⟨e5⟩ := CFSG.ClassicalModels.nonempty_statedLinearModel_equiv_alternating_five
-    (GaloisField 2 2) (Or.inl (by rw [hcard]; norm_num))
-  exact ⟨⟨Nat.prime_two, by norm_num, le_rfl, by decide, by decide⟩, GaloisField 2 2,
-    inferInstance, inferInstance, hcard, ⟨e.trans e5.symm⟩⟩
-
 theorem statedClassicalModel_psl_four_two_of_alternating_eight (X : Type) [Group X]
     (h : Nonempty (X ≃* alternatingGroup (Fin 8))) : StatedClassicalModel X .PSL 4 2 1 := by
   rcases (CFSG.ComponentClassification.SymmetricLocal.lie_model_linear_four_two_iff X).mpr h with
@@ -47,3 +36,11 @@ theorem simpleInspection_altList
   · exact simpleInspection_charTwoList hE K β h hz (sqtkCharTwoLie_of_alternating_eight ⟨e⟩)
 
 end CFSG.QuasithinUnique.Ch1
+
+end
+
+namespace CFSG.Quasithin.H13.A5
+open CFSG.Open
+open CFSG.Blueprint
+
+end CFSG.Quasithin.H13.A5

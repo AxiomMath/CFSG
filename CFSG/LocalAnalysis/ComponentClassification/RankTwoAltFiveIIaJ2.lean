@@ -44,14 +44,14 @@ theorem nonempty_mulEquiv_j2_of_eps_one'
     hV'inv S hPS hQ
   have hcount := h.involutionClassCount_eq_two_of_eps_one hP hPC hIIa hGold hGs hP64 hVP hε hV'P
     hV'e hV'16 hinf hsup hV'inv
-  obtain ⟨y, hy, hyC⟩ := IsConcreteLE.not_le_iff_exists.mp hIIa
+  obtain ⟨y, hy, hyC⟩ := not_le_iff_exists_mem_notMem.mp hIIa
   have hV₀A : V₀ ≤ A := h.loc.inf_A ▸ inf_le_right
   have hconf : CFSG.Quasithin.J2A5Config z A R y :=
     { equiv := h.equiv
       z_mem := hV₀A hQ.z_mem_V₀
       le_centralizer := h.sylowR.le
       card := h.cardR
-      mul_self := fun r hr => h.mul_self (mem_sup_left hr)
+      mul_self := fun r hr => h.mul_self (Subgroup.mem_sup_left hr)
       not_isConj := fun r hr hr1 => h.not_isConj_of_mem_R hQ.z_mem_V₀ hQ.z_ne_one hr hr1
       y_mem := (mem_inf.mp hy).1
       y_normalizes := (mem_inf.mp hy).2

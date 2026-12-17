@@ -6,6 +6,8 @@ public import CFSG.Quasithin.EmptyFaithful.S151ZB
 public import CFSG.Quasithin.Recognition.GoldschmidtF112FA5Alt
 public import CFSG.RankThree.PartOne.K1214.Basic
 public import CFSG.Quasithin.EmptyFaithful.S152He9V
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -27,7 +29,7 @@ theorem relIndex_sup_dvd_card {A B : Subgroup G} (hB : B ≤ Subgroup.normalizer
     B.relIndex (A ⊔ B) ∣ Nat.card A := by
   have h1 := Subgroup.relIndex_mul_card (H := B) (K := A ⊔ B)
   rw [inf_of_le_left le_sup_right] at h1
-  have h2 := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hB
+  have h2 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hB
   have hB0 : 0 < Nat.card B := Nat.card_pos
   have h3 : B.relIndex (A ⊔ B) * Nat.card (A ⊓ B : Subgroup G) * Nat.card B =
       Nat.card A * Nat.card B := by
@@ -59,8 +61,8 @@ theorem B₂_le_normalizer_Y : borelOf K₁ (sOf T K₁) ≤ Subgroup.normalizer
 theorem S_le_normalizer_B₂ :
     sOf T K₁ ≤ Subgroup.normalizer (borelOf K₁ (sOf T K₁) : Set G) := by
   have hR : sOf T K₁ ≤ Subgroup.normalizer ((sOf T K₁ ⊓ K₁ : Subgroup G) : Set G) :=
-    Rk2.le_normalizer_inf Subgroup.le_normalizer S_le_normalizer_K₁
-  exact Rk2.le_normalizer_inf (A := sOf T K₁) (X := K₁)
+    St84.Setup.s46sp4q_le_normalizer_inf Subgroup.le_normalizer S_le_normalizer_K₁
+  exact St84.Setup.s46sp4q_le_normalizer_inf (A := sOf T K₁) (X := K₁)
     (Y := Subgroup.normalizer ((sOf T K₁ ⊓ K₁ : Subgroup G) : Set G)) S_le_normalizer_K₁
     (hR.trans Subgroup.le_normalizer)
 
@@ -80,14 +82,6 @@ theorem G₁_eq : g1Of T Mc M K₁ = (yOf152 T Mc M ⊔ borelOf K₁ (sOf T K₁
   · exact sup_le (sup_le (le_sup_left.trans (le_sup_left.trans le_sup_left))
       le_sup_right) (le_sup_right.trans le_sup_left)
 
-theorem card_Y_eq : ∃ a : ℕ, Nat.card ↥(yOf152 T Mc M) = 5 * 2 ^ a := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h5 := c.y.relIndex_five
-  have h := Subgroup.relIndex_mul_card (H := pCoreOf 2 (yOf152 T Mc M)) (K := yOf152 T Mc M)
-  rw [inf_of_le_left (pCoreOf_le 2 _), h5] at h
-  obtain ⟨a, ha⟩ := (pCoreOf_isPGroup 2 (yOf152 T Mc M)).exists_card_eq
-  exact ⟨a, by rw [← h, ha]⟩
-
 theorem not_dvd_card_Y {p : ℕ} (hp : p.Prime) (h2 : p ≠ 2) (h5 : p ≠ 5) :
     ¬ p ∣ Nat.card ↥(yOf152 T Mc M) := by
   obtain ⟨a, ha⟩ := c.card_Y_eq
@@ -102,7 +96,7 @@ theorem not_five_dvd_card_B₂ : ¬ 5 ∣ Nat.card ↥(borelOf K₁ (sOf T K₁)
   obtain ⟨D, hDB, hD3, hDR, hsup⟩ := FA5.exists_cartan_three c.sylow_K₁ e
   have hnorm : D ≤ Subgroup.normalizer ((sOf T K₁ ⊓ K₁ : Subgroup G) : Set G) :=
     hDB.trans (F1.borelOf_le_normalizer K₁ (sOf T K₁))
-  have hprod := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer
+  have hprod := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
     (A := sOf T K₁ ⊓ K₁) (B := D) hnorm
   rw [hsup, inf_comm, hDR, Subgroup.card_bot, hD3, mul_one] at hprod
   obtain ⟨a, ha⟩ := ((c.S_pgroup.to_le inf_le_left : IsPGroup 2 ↥(sOf T K₁ ⊓ K₁))).exists_card_eq

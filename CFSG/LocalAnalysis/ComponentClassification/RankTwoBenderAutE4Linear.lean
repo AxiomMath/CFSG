@@ -213,7 +213,7 @@ theorem e4Inner_sl2 (f : ℕ) (hf : 2 ≤ f) : E4Inner SL(2, GaloisField 2 f) :=
     CFSG.Walter.psl2MulEquivSL2OfCharTwo
   have : Finite PSL(2, GaloisField 2 f) := Finite.of_injective eS eS.injective
   have hB : fusionBenderBorel SL(2, GaloisField 2 f) (2 ^ f) 1 :=
-    (CFSG.Milestones.ctgms_bender_1971_even_rank_one_model_and_strong_embedding_input_1 f
+    (Open.bender_psl2_borel_full f
       hf).map_mulEquiv eS
   have : IsSimpleGroup SL(2, GaloisField 2 f) :=
     CFSG.QuasithinUnique.RankOneRecog.isSimpleGroup_of_fusionIsBenderGroup

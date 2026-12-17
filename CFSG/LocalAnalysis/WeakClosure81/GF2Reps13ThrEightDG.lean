@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13ThrEightDF
 public import CFSG.GroupTheory.BinaryFixedFreeRank
 public import CFSG.LocalAnalysis.WeakClosure81.GF2RepsIrr
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -13,10 +14,6 @@ open scoped commutatorElement
 
 variable {W : Type} [CommGroup W] [Finite W] {A : Subgroup (MulAut W)} {t : MulAut W}
   {z k a : MulAut W} {N : Subgroup (MulAut W)}
-
-private theorem w16g_orderOf_two_zmod_three : orderOf (2 : ZMod 3) = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact orderOf_eq_prime (x := (2 : ZMod 3)) (p := 2) (by decide) (by decide)
 
 private theorem w16g_odd_card_zpowers_z (hD : Data8 A t z N) :
     Odd (Nat.card ↥(Subgroup.zpowers z)) := by
@@ -35,7 +32,7 @@ private theorem w16g_s13Comp8_inf_fixV_zpowers (h : Cfg133 A t 3) (hD : Data8 A 
       ≤ commSub ⊤ N ⊓ fixV (Subgroup.zpowers z) := inf_le_inf_right _ inf_le_left
     _ = commSub ⊤ (Subgroup.zpowers z) ⊓ fixV (Subgroup.zpowers z) := by rw [hD.hNV]
     _ = fixV (Subgroup.zpowers z) ⊓ commSub ⊤ (Subgroup.zpowers z) := inf_comm _ _
-    _ = ⊥ := CFSG.Quasithin.Asc81c.fixV_inf_commSub_eq_bot' hW2 hoddz
+    _ = ⊥ := EmptyFaithfulMultiple.L15412.fixV_inf_commSub_eq_bot hW2 hoddz
 
 theorem s13_eight_comp_irr (h : Cfg133 A t 3) (hD : Data8 A t z N) (hG : Gen8 A t z N k a)
     (i : Fin 3) : IsIrrOn N (s13Comp8 N (Subgroup.zpowers (k * z ^ (i : ℕ)))) ⊥ := by
@@ -60,7 +57,7 @@ theorem s13_eight_comp_irr (h : Cfg133 A t 3) (hD : Data8 A t z N) (hG : Gen8 A 
       have hrN : r ∈ N := hRleN hr
       have hyr : y * r = r * y :=
         congrArg Subtype.val
-          ((w16g_isElemAbelianOfRank_comm_pow hD.hN).1 ⟨y, hy⟩ ⟨r, hrN⟩)
+          ((A36B.IsElemAbelianOfRank.comm_pow hD.hN).1 ⟨y, hy⟩ ⟨r, hrN⟩)
       have h : y * r * y⁻¹ = r := by rw [hyr, mul_assoc, mul_inv_cancel, mul_one]
       simpa [h] using hr
   have hbotstab : StableUnder N (⊥ : Subgroup W) := by
@@ -88,7 +85,7 @@ theorem s13_eight_comp_irr (h : Cfg133 A t 3) (hD : Data8 A t z N) (hG : Gen8 A 
       IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hD.hz3, pow_one])
     have hdvd : orderOf (2 : ZMod 3) ∣ rk ↥J :=
       CFSG.GroupTheory.orderOf_two_dvd_rk_of_inf_fixV_eq_bot hW2 hYp hzstabJ hJfixz
-    have hd3 : orderOf (2 : ZMod 3) = 2 := w16g_orderOf_two_zmod_three
+    have hd3 : orderOf (2 : ZMod 3) = 2 := orderOf_two_zmod_three
     have hdvd2 : 2 ∣ rk ↥J := by simpa [hd3] using hdvd
     obtain ⟨m, hm⟩ := hdvd2
     have hrk_le : rk ↥J ≤ 2 := by

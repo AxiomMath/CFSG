@@ -1,6 +1,7 @@
 module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec4.BAux46
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -97,62 +98,10 @@ section Normalizer
 
 variable {G : Type*} [Group G]
 
-theorem admits_iff {Q X : Subgroup G} :
-    Admits Q X ↔ ∀ q ∈ Q, ∀ x ∈ X, q * x * q⁻¹ ∈ X := by
-  constructor
-  · intro h q hq x hx
-    exact (Subgroup.mem_normalizer_iff.mp (h hq) x).mp hx
-  · intro h q hq
-    rw [Subgroup.mem_normalizer_iff]
-    intro x
-    refine ⟨fun hx => h q hq x hx, fun hx => ?_⟩
-    have := h q⁻¹ (inv_mem hq) _ hx
-    simpa [mul_assoc] using this
-
-theorem admits_sup {Q X Y : Subgroup G} (hX : Admits Q X) (hY : Admits Q Y) :
-    Admits Q (X ⊔ Y) := by
-  rw [admits_iff]
-  intro q hq x hx
-  have h : X ⊔ Y ≤ (X ⊔ Y).comap (MulAut.conj q).toMonoidHom := by
-    refine sup_le (fun x hx => ?_) (fun y hy => ?_)
-    · exact Subgroup.mem_sup_left ((admits_iff.mp hX) q hq x hx)
-    · exact Subgroup.mem_sup_right ((admits_iff.mp hY) q hq y hy)
-  exact h hx
-
-theorem map_conj_eq_of_mem_normalizer {X : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (X : Set G)) :
-    X.map ((MulAut.conj g : G ≃* G) : G →* G) = X := by
-  ext y
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.mp hg z).mp hz
-  · intro hy
-    refine ⟨g⁻¹ * y * g, ?_, by simp [mul_assoc]⟩
-    simpa using (Subgroup.mem_normalizer_iff.mp (inv_mem hg) y).mp hy
-
-theorem mem_normalizer_of_map_conj_eq {H : Subgroup G} {g : G}
-    (h : H.map ((MulAut.conj g : G ≃* G) : G →* G) = H) :
-    g ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [← h]
-    exact ⟨x, hx, rfl⟩
-  · intro hx
-    rw [← h] at hx
-    obtain ⟨y, hy, hyx⟩ := hx
-    have : y = x := by
-      have := congrArg (fun z => g⁻¹ * z * g) hyx
-      simpa [mul_assoc] using this
-    rw [← this]
-    exact hy
-
 theorem admits_sSup_of_forall {Q : Subgroup G} {S : Set (Subgroup G)}
     (h : ∀ q ∈ Q, ∀ M ∈ S, M.map ((MulAut.conj q : G ≃* G) : G →* G) ∈ S) :
     Admits Q (sSup S) := by
-  rw [admits_iff]
+  rw [Thm211.admits_iff]
   intro q hq x hx
   have hle : sSup S ≤ (sSup S).comap ((MulAut.conj q : G ≃* G) : G →* G) := by
     refine sSup_le fun M hM y hy => ?_
@@ -167,11 +116,11 @@ theorem map_conj_mem_of_admits {Z T M : Subgroup G} {q : G}
   refine ⟨?_, ?_⟩
   · rintro _ ⟨m, hm, rfl⟩
     exact (Subgroup.mem_normalizer_iff.mp hqT m).mp (hM.1 hm)
-  · rw [admits_iff]
+  · rw [Thm211.admits_iff]
     rintro z hz _ ⟨m, hm, rfl⟩
     have hz' : q⁻¹ * z * q ∈ Z := by
       simpa using (Subgroup.mem_normalizer_iff.mp (inv_mem hqZ) z).mp hz
-    refine ⟨(q⁻¹ * z * q) * m * (q⁻¹ * z * q)⁻¹, (admits_iff.mp hM.2) _ hz' m hm, ?_⟩
+    refine ⟨(q⁻¹ * z * q) * m * (q⁻¹ * z * q)⁻¹, (Thm211.admits_iff.mp hM.2) _ hz' m hm, ?_⟩
     simp only [MulAut.conj_apply, MonoidHom.coe_ofClass]
     group
 
@@ -198,7 +147,7 @@ theorem le_sol_of_normal_solvable {S X : Subgroup G} (hSX : S ≤ X)
     (Subgroup.normal_subgroupOf_iff_le_normalizer hSX).mpr hn
   have hsolv : Group.IsSolvable (S.subgroupOf X) :=
     isSolvable_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hSX).symm
-  have hle := le_solvableRadical hnorm hsolv
+  have hle := Timmesfeld.Bridge.le_solvableRadical' hnorm hsolv
   intro s hs'
   exact ⟨⟨s, hSX hs'⟩, hle (Subgroup.mem_subgroupOf.mpr hs'), rfl⟩
 
@@ -225,9 +174,9 @@ theorem sol_map_mulEquiv {G' : Type*} [Group G'] (e : G ≃* G') (X : Subgroup G
 
 theorem mem_normalizer_sol_of_mem_normalizer {X : Subgroup G} {g : G}
     (hg : g ∈ Subgroup.normalizer (X : Set G)) : g ∈ Subgroup.normalizer (sol X : Set G) := by
-  apply mem_normalizer_of_map_conj_eq
+  apply mem_normalizer_of_map_conj_eq_self_k
   have h := sol_map_mulEquiv (MulAut.conj g) X
-  rw [map_conj_eq_of_mem_normalizer hg] at h
+  rw [seven_eight_core_grp_map_conj_eq_self hg] at h
   exact h.symm
 
 end SolK
@@ -236,14 +185,11 @@ section SolKFinite
 
 variable {G : Type*} [Group G] [Finite G]
 
-theorem le_normalizer_kOf (X : Subgroup G) : X ≤ Subgroup.normalizer (kOf X : Set G) :=
-  (Subgroup.normal_subgroupOf_iff_le_normalizer (kOf_le X)).mp (normal_kOf_subgroupOf X)
-
 theorem mem_normalizer_kOf_of_mem_normalizer {X : Subgroup G} {g : G}
     (hg : g ∈ Subgroup.normalizer (X : Set G)) : g ∈ Subgroup.normalizer (kOf X : Set G) := by
-  apply mem_normalizer_of_map_conj_eq
+  apply mem_normalizer_of_map_conj_eq_self_k
   have h := KAPI.kOf_map_mulEquiv (MulAut.conj g) X
-  rw [map_conj_eq_of_mem_normalizer hg] at h
+  rw [seven_eight_core_grp_map_conj_eq_self hg] at h
   exact h.symm
 
 theorem admits_kOf {Q X : Subgroup G} (h : Admits Q X) : Admits Q (kOf X) :=

@@ -142,7 +142,7 @@ theorem uc22p2214_cartan {Kb Yb S₀ : Subgroup Q} (hKq : CFSG.Open.IsQuasisimpl
   have : IsSimpleGroup (↥Kb ⧸ center ↥Kb) := hKq.2
   have hXq : CFSG.Open.IsQuasisimple (↥Kb ⧸ center ↥Kb) :=
     uc22br4_isQuasisimple_of_surjective hKq (QuotientGroup.mk' _) (QuotientGroup.mk'_surjective _)
-  have hZX : center (↥Kb ⧸ center ↥Kb) = ⊥ := uc22p21k_center_eq_bot hXq
+  have hZX : center (↥Kb ⧸ center ↥Kb) = ⊥ := GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hXq
   have hconj : Function.Injective (MulAut.conj : (↥Kb ⧸ center ↥Kb) →* MulAut (↥Kb ⧸ center ↥Kb)) := by
     intro x y h
     have hc : y⁻¹ * x ∈ center (↥Kb ⧸ center ↥Kb) := by

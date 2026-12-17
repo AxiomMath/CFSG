@@ -118,8 +118,8 @@ theorem false_of_twinE4_lay (hmodel : E4TwinLayModel) (F : Q8Pre G Φ) {K₁ : S
   let e : (G ⧸ f.ker) ≃* Q := QuotientGroup.quotientKerEquivOfSurjective f hfs
   have hMq : CFSG.Blueprint.LieModel (G ⧸ f.ker) .PSp 3 2 1 ∨
       CFSG.Blueprint.LieModel (G ⧸ f.ker) .POmegaPlus 4 2 1 :=
-    hM.imp (fun h => CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e.symm h)
-      (fun h => CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e.symm h)
+    hM.imp (fun h => Blueprint.LieModel.of_mulEquiv e.symm h)
+      (fun h => Blueprint.LieModel.of_mulEquiv e.symm h)
   have hinvK : IsUniqueInvolution (K.map (QuotientGroup.mk' f.ker)) (QuotientGroup.mk' f.ker z) :=
     AscQuot.isUniqueInvolution_map_mk (hmeet K hK) hz
   have hq8K : Nonempty (↥(K.map (QuotientGroup.mk' f.ker)) ≃* QuaternionGroup 2) := by

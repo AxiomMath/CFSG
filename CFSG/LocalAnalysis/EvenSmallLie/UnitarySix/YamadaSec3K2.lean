@@ -83,14 +83,6 @@ theorem center_le_ker_psiTheta : Subgroup.center SL(3, F4) ≤ psiTheta.ker := b
   rw [MonoidHom.mem_ker, psiTheta, MonoidHom.comp_apply, hAe]
   exact psi0_scalar (r := r) (by rw [coe_theta0]; exact theta1_scal3 hr)
 
-theorem card_SL3F4 : Nat.card SL(3, F4) = 60480 := by
-  rw [Matrix.card_SL_field, F4.card]
-  simp [Fin.prod_univ_three]
-
-theorem card_SL2F4 : Nat.card SL(2, F4) = 60 := by
-  rw [Matrix.card_SL_field, F4.card]
-  simp [Fin.prod_univ_two]
-
 theorem scal3_mem_center {r : F4} (hr : r ^ 3 = 1) : scal3 r hr ∈ Subgroup.center SL(3, F4) :=
   Matrix.SpecialLinearGroup.mem_center_iff.2 ⟨r, by rw [Fintype.card_fin]; exact hr, rfl⟩
 

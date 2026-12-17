@@ -13,11 +13,6 @@ open CFSG.Open Subgroup
 @[expose] def OddOrderAt (q p : ℕ) : Prop :=
   ∃ e : ℕ, 0 < e ∧ Odd e ∧ ∀ j : ℕ, p ∣ q ^ j - 1 ↔ e ∣ j
 
-theorem statedClassicalModel_of_lieModel_of_ne_zero {G : Type} [Group G] {t : StatedLieTag}
-    {n p f : ℕ} (hn : n ≠ 0) (h : CFSG.Models.LieModel G t n p f) :
-    StatedClassicalModel G t n p f :=
-  h.2.resolve_right fun h0 => hn h0.1
-
 theorem crossAtOn_sp_of_model {d : TauCeti.ValidLieTypeIndex} {r : ℕ} (hr : 1 ≤ r)
     {q : TauCeti.PrimePower} (hchar : d.1.characteristic = q.p)
     (hmodel : ∀ (L : Type) [Group L], Nonempty (L ≃* (TauCeti.CFSGIndex.lie d).Group) →

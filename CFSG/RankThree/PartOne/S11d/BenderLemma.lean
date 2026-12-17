@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.S11d.BaerClass2
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.OddCritical
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -174,21 +175,6 @@ end ClassTwo
 section Abstract
 
 variable {X : Type*} [Group X] [Finite X]
-
-omit [Finite X] in
-theorem eq_one_of_mem_two_p {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {S Y : Subgroup X}
-    (hS : IsPGroup 2 S) (hY : IsPGroup p Y) {g : X} (hgS : g ∈ S) (hgY : g ∈ Y) : g = 1 := by
-  obtain ⟨k, hk⟩ := hS ⟨g, hgS⟩
-  obtain ⟨m, hm⟩ := hY ⟨g, hgY⟩
-  have h1 : g ^ (2 ^ k) = 1 := by simpa using congrArg Subtype.val hk
-  have h2 : g ^ (p ^ m) = 1 := by simpa using congrArg Subtype.val hm
-  have h3 : orderOf g ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one h1
-  have h4 : orderOf g ∣ p ^ m := orderOf_dvd_of_pow_eq_one h2
-  have hcop : Nat.Coprime (2 ^ k) (p ^ m) :=
-    Nat.Coprime.pow _ _ ((Nat.coprime_primes Nat.prime_two hp).mpr (Ne.symm hp2))
-  have h5 : orderOf g ∣ Nat.gcd (2 ^ k) (p ^ m) := Nat.dvd_gcd h3 h4
-  rw [hcop.gcd_eq_one] at h5
-  exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp h5)
 
 theorem bender_abstract {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {A S : Subgroup X}
     (hA : IsPGroup p A) (hS : IsPGroup 2 S) (hAS : A ≤ normalizer (S : Set X))

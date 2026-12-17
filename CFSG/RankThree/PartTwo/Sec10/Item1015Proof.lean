@@ -9,6 +9,13 @@ public import CFSG.RankThree.PartTwo.KFacts.KS17J2AutOuter
 public import CFSG.RankThree.PartTwo.Toolkit.M12Facts
 public import CFSG.Sporadic.Schreier.MathieuOddCoreM12
 public import CFSG.Sporadic.Schreier.MathieuOddCoreM22
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Sporadic.J2
 
 public section
 
@@ -47,14 +54,14 @@ theorem card_le_nine_of_injective {M M' : Type*} [Group M] [Group M'] (φ : M �
     (hφ : Function.Injective φ)
     (h : ∀ B : Subgroup M', CFSG.Assembly.IsElemAbelian 3 B → Nat.card B ≤ 9)
     (B : Subgroup M) (hB : CFSG.Assembly.IsElemAbelian 3 B) : Nat.card B ≤ 9 := by
-  have := h (B.map φ) (Sec4.isElemAbelian_map φ hB)
+  have := h (B.map φ) (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map φ hB)
   rwa [Subgroup.card_map_of_injective hφ] at this
 
 theorem card_le_nine_of_inner {Q : Type*} [Group Q] (hZ : Subgroup.center Q = ⊥)
     (hinn : ∀ σ : MulAut Q, σ ^ 3 = 1 → σ ∈ (MulAut.conj : Q →* MulAut Q).range)
     (hQ : ∀ E : Subgroup Q, IsMulCommutative E → IsPGroup 3 E → Nat.card E ≤ 9)
     (B : Subgroup (MulAut Q)) (hB : CFSG.Assembly.IsElemAbelian 3 B) : Nat.card B ≤ 9 := by
-  have hinj := KFacts.KS14.conj_injective_of_center_eq_bot hZ
+  have hinj := conj_injective_of_center_bot hZ
   have hBle : B ≤ (MulAut.conj : Q →* MulAut Q).range := fun σ hσ => hinn σ (hB.2 σ hσ)
   set E := B.comap (MulAut.conj : Q →* MulAut Q)
   have hEB : E.map (MulAut.conj : Q →* MulAut Q) = B := Subgroup.map_comap_eq_self hBle
@@ -150,18 +157,6 @@ theorem le_of_forall_eq_mul {X : Type*} [Group X] [Finite X] {B N C : Subgroup X
     exact N.zpow_mem hc3 _
   exact N.mul_mem hn hcN
 
-theorem sixteen_dvd_of_odd {q : ℕ} (hq : Odd q) :
-    16 ∣ (q ^ 2 - 1) * (q ^ 3 - 1) ∧ 16 ∣ (q ^ 2 - 1) * (q ^ 3 + 1) := by
-  obtain ⟨k, rfl⟩ := hq
-  have h1 : (2 * k + 1) ^ 2 - 1 = 4 * (k * (k + 1)) := Nat.sub_eq_of_eq_add (by ring)
-  have h2 : (2 * k + 1) ^ 3 - 1 = 2 * (k * (4 * k ^ 2 + 6 * k + 3)) :=
-    Nat.sub_eq_of_eq_add (by ring)
-  have h3 : (2 * k + 1) ^ 3 + 1 = 2 * ((k + 1) * (4 * k ^ 2 + 2 * k + 1)) := by ring
-  obtain ⟨j, hj⟩ := Nat.even_mul_succ_self k
-  rw [h1, h2, h3, hj]
-  exact ⟨⟨j * (k * (4 * k ^ 2 + 6 * k + 3)), by ring⟩,
-    ⟨j * ((k + 1) * (4 * k ^ 2 + 2 * k + 1)), by ring⟩⟩
-
 theorem coprime_sixteen_gcd_three (n : ℕ) : Nat.Coprime 16 (Nat.gcd 3 n) :=
   Nat.Coprime.coprime_dvd_right (Nat.gcd_dvd_left 3 n) (by norm_num)
 
@@ -203,8 +198,8 @@ open CFSG.Blueprint
 
 theorem card_le_nine_of_mulAut_alt7 (B : Subgroup (MulAut (alternatingGroup (Fin 7))))
     (hB : CFSG.Assembly.IsElemAbelian 3 B) : Nat.card B ≤ 9 :=
-  card_le_nine_of_dvd (Sec4.isPGroup_of_isElemAbelian hB) (Subgroup.card_subgroup_dvd_card B)
-    (by rw [KFacts.KS14.card_mulAut_alternatingGroup_seven]; norm_num)
+  card_le_nine_of_dvd (LocalAnalysis.GLTheoremA.H1017.isPGroup_of_elemAbelian3' hB) (Subgroup.card_subgroup_dvd_card B)
+    (by rw [EvenSporadicStandard.HSStd.InvCent.Harada.card_mulAut_alt_seven]; norm_num)
 
 theorem listFacts_of_alt7 {Q : Type} [Group Q] (e : Q ≃* alternatingGroup (Fin 7)) :
     ListFacts Q where
@@ -242,7 +237,7 @@ theorem card_le_nine_of_mulAut_J2
   have hinn := KFacts.ks17J2AutThree_of_outer
     CFSG.ComponentClassification.J2Cover.ctuc_j2_full_automorphism_permutation_model.2.2.2.2.2
   have hZ : Subgroup.center Q = ⊥ :=
-    KFacts.KS14.center_eq_bot_of_mulEquiv e KFacts.KS14.Native.center_nativeJ2_eq_bot
+    GorensteinWalter.center_eq_bot_of_mulEquiv e Sec13.RonanStep131b.j2_center_eq_bot
   have h81 : ¬ 81 ∣ Nat.card Q := by
     rw [Nat.card_congr e.toEquiv, KFacts.KS14.card_nativeJ2]
     norm_num
@@ -265,7 +260,7 @@ theorem card_le_nine_of_mulAut_J2
 theorem card_le_nine_of_mulAut_M22
     (B : Subgroup (MulAut NativeSporadic.M22)) (hB : CFSG.Assembly.IsElemAbelian 3 B) :
     Nat.card B ≤ 9 := by
-  have hZ := CFSG.Sporadic.Schreier.m22_center_eq_bot'
+  have hZ := Quasithin.H13.J4.center_M22
   refine card_le_nine_of_inner hZ (fun σ hσ => ?_) (fun E _ h3 => card_le_nine_of_dvd h3
     (Subgroup.card_subgroup_dvd_card E) (by rw [KFacts.KS14.card_nativeM22]; norm_num)) B hB
   obtain ⟨y, hy⟩ := KFacts.KS14.exists_conj_of_card_mulAut_le hZ
@@ -307,7 +302,7 @@ theorem card_le_nine_of_mulAut_statedSL {K : Type} [Field K] [Finite K] {p f : �
     (hB : CFSG.Assembly.IsElemAbelian 3 B) : Nat.card B ≤ 9 :=
   card_le_nine_of_injective ((descendAut 3 K).comp
     (MulAut.congr (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 3 K).symm).toMonoidHom)
-    (Sec4.descendAut_three_injective.comp (MulAut.congr _).injective)
+    (Quasithin.F6.G22M12Ident.descendAut_injective_three.comp (MulAut.congr _).injective)
     (card_le_nine_of_mulAut_projectiveSL_three hp hp3 hK hf) B hB
 
 end Linear
@@ -327,7 +322,7 @@ theorem card_le_nine_of_mulAut_unitaryPSU [Finite K] (hp3 : p ≠ 3) (hq : 2 < p
   set C := (psuField h).range
   have hCN : C ≤ Subgroup.normalizer (N : Set (MulAut (unitaryPSU h 3))) := by
     rintro _ ⟨σ, rfl⟩
-    refine Sec4.mem_normalizer_of_conj_mem fun x hx => ?_
+    refine mem_normalizer_of_forall_conj_mem fun x hx => ?_
     obtain ⟨A, rfl⟩ := hx
     exact ⟨_, (psuField_mul_psuConj_mul_inv σ A).symm⟩
   have hBNC : ∀ b ∈ B, ∃ n ∈ N, ∃ c ∈ C, b = n * c := by
@@ -508,22 +503,11 @@ theorem card_mulAut_psl2_27_dvd :
   rw [← Nat.card_congr e.toEquiv]
   exact ⟨_, (Subgroup.card_eq_card_quotient_mul_card_subgroup _)⟩
 
-theorem mem_thetaQuotCentralizer_of_le_centralizer {X : Subgroup G} {d : G}
-    (hX : X ≤ Subgroup.centralizer ({d} : Set G)) : d ∈ Sec4.thetaQuotCentralizer X := by
-  have hcomm : ∀ l ∈ X, d * l * d⁻¹ = l := fun l hl => by
-    rw [← (Subgroup.mem_centralizer_singleton_iff.mp (hX hl)), mul_inv_cancel_right]
-  have hdN : d ∈ Subgroup.normalizer (X : Set G) :=
-    Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun l hl =>
-      Subgroup.mem_centralizer_singleton_iff.mp (hX hl))
-  refine Sec6.mem_thetaQuotCentralizer_iff.mpr ⟨hdN, fun l hl => ?_⟩
-  rw [hcomm l hl, inv_mul_cancel]
-  exact Subgroup.one_mem _
-
 theorem mem_normalizer_thetaPreimage_map {X U : Subgroup G} {x : G}
     (hxX : x ∈ Subgroup.normalizer (X : Set G)) (hxU : x ∈ Subgroup.normalizer (U : Set G)) :
     x ∈ Subgroup.normalizer ((thetaPreimage X ((U.subgroupOf X).map
       (QuotientGroup.mk' (aschbacherSolvableCore 3 X))) : Subgroup G) : Set G) := by
-  refine Sec4.mem_normalizer_of_conj_mem fun y hy => ?_
+  refine mem_normalizer_of_forall_conj_mem fun y hy => ?_
   obtain ⟨hyX, hyV⟩ := mem_thetaPreimage_iff.mp hy
   obtain ⟨u, hu, hueq⟩ := hyV
   have hxyX : x * y * x⁻¹ ∈ X := (Subgroup.mem_normalizer_iff.mp hxX y).mp hyX
@@ -559,7 +543,7 @@ theorem odd_card_centralizer_L (h : Sec10Std G A c L a R) :
   have hU2 : IsPGroup 2 (Subgroup.zpowers τ) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hτ2, pow_one])
   have hEU : R ⊓ L ≤ Subgroup.normalizer (Subgroup.zpowers τ : Set G) := fun x hx =>
-    mem_normalizer_zpowers_of_conj_mem (by
+    mem_normalizer_zpowers (by
       rw [Subgroup.mem_centralizer_iff.mp t.2 x hx.2, mul_inv_cancel_right]
       exact Subgroup.mem_zpowers τ)
   have hU := h.eq_bot_of_inf_le_normalizer hU2 hEU
@@ -598,7 +582,7 @@ theorem exists_normal_of_mem_thetaQuotCentralizer (h45 : Sec4.Item4_5)
     intro k
     have hk : ((k : X) : G) ∈ Subgroup.centralizer ({c} : Set G) :=
       (Subgroup.mem_inf.mp (Subgroup.mem_subgroupOf.mp k.2)).2
-    refine h.normalizer_le_normalizer_L h45 (mem_normalizer_zpowers_of_conj_mem ?_)
+    refine h.normalizer_le_normalizer_L h45 (mem_normalizer_zpowers ?_)
     rw [Subgroup.mem_centralizer_singleton_iff.mp hk, mul_inv_cancel_right]
     exact Subgroup.mem_zpowers c
   set ι : K₀ →* Subgroup.normalizer (L : Set G) :=
@@ -643,7 +627,7 @@ theorem false_of_listFacts (h45 : Sec4.Item4_5) (h97 : Sec9.Item97) (h : Sec10St
     (Sec4.thetaQuotMulAut X).comp ((Sec4.compAction X).comp (Subgroup.inclusion hDN)) with hψ
   have hrange : CFSG.Assembly.IsElemAbelian 3 ψ.range := by
     rw [MonoidHom.range_eq_map]
-    refine Sec4.isElemAbelian_map ψ ⟨⟨⟨fun x y => Subtype.ext (Subtype.ext ?_)⟩⟩,
+    refine LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map ψ ⟨⟨⟨fun x y => Subtype.ext (Subtype.ext ?_)⟩⟩,
       fun x _ => Subtype.ext ?_⟩
     · exact congrArg Subtype.val (h.isElemAbelian_D.1.is_comm.comm x.1 y.1)
     · simpa using h.isElemAbelian_D.2 x x.2
@@ -689,7 +673,7 @@ theorem false_of_listFacts (h45 : Sec4.Item4_5) (h97 : Sec9.Item97) (h : Sec10St
     have hcd : c ∉ Subgroup.zpowers d := fun hc =>
       h.c_not_mem_L (Subgroup.zpowers_le.mpr hdRL.2 hc)
     rw [hE₀, GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer _ _ hN
-      (disjoint_zpowers_of_pow_three hc3 hcd), Nat.card_zpowers, Nat.card_zpowers, hd3,
+      (CFSG.disjoint_zpowers_of_not_mem hc3 hcd), Nat.card_zpowers, Nat.card_zpowers, hd3,
       h.orderOf_c]
   obtain ⟨b, hbB, hbE₀⟩ : ∃ b ∈ B, b ∉ E₀ := by
     by_contra hall
@@ -705,16 +689,16 @@ theorem false_of_listFacts (h45 : Sec4.Item4_5) (h97 : Sec9.Item97) (h : Sec10St
   set E := E₀ ⊔ Subgroup.zpowers b with hE
   have hED : E ≤ D := sup_le hE₀D (Subgroup.zpowers_le.mpr hbD)
   have hE₀e : CFSG.Assembly.IsElemAbelian 3 E₀ :=
-    Sec15.isElemAbelian_sup_zpowers (isElemAbelian_zpowers_of_pow_three hd3') hc3 fun e he => by
+    LocalAnalysis.GLTheoremA.rk2_isElemAbelian_sup_zpowers (HardMathSupport.Solomon.LocalBalance.Lemma27Ns.j_isElemAbelian_zpowers hd3') hc3 fun e he => by
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp he
       exact (Commute.zpow_left hdc k).eq
-  have hEe : CFSG.Assembly.IsElemAbelian 3 E := Sec15.isElemAbelian_sup_zpowers hE₀e hb3 hbcomm
+  have hEe : CFSG.Assembly.IsElemAbelian 3 E := LocalAnalysis.GLTheoremA.rk2_isElemAbelian_sup_zpowers hE₀e hb3 hbcomm
   have hEcard : Nat.card E = 27 := by
     have hN : Subgroup.zpowers b ≤ Subgroup.normalizer ((E₀ : Subgroup G) : Set G) := by
       rw [Subgroup.zpowers_le]
       exact Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr hbcomm)
     rw [hE, GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer _ _ hN
-      (disjoint_zpowers_of_pow_three hb3 hbE₀), hE₀card, Nat.card_zpowers,
+      (CFSG.disjoint_zpowers_of_not_mem hb3 hbE₀), hE₀card, Nat.card_zpowers,
       orderOf_eq_prime hb3 hb1]
   obtain ⟨hUX, hU2, hUc⟩ := (mem_invariantPiSubgroups_piOf_iff Nat.prime_two).mp hU
   set V := (U.subgroupOf X).map (QuotientGroup.mk' (aschbacherSolvableCore 3 X)) with hV
@@ -734,7 +718,7 @@ theorem false_of_listFacts (h45 : Sec4.Item4_5) (h97 : Sec9.Item97) (h : Sec10St
     · exact mem_normalizer_thetaPreimage_of_mem_thetaQuotCentralizer hdB
     · exact mem_normalizer_thetaPreimage_map (hDN hcD) (hUc (Subgroup.mem_zpowers c))
     · exact mem_normalizer_thetaPreimage_of_mem_thetaQuotCentralizer hbC
-  have hE3 : IsPGroup 3 E := Sec4.isPGroup_of_isElemAbelian hEe
+  have hE3 : IsPGroup 3 E := LocalAnalysis.GLTheoremA.H1017.isPGroup_of_elemAbelian3' hEe
   obtain ⟨T, -, hT1, hT2, hET⟩ := exists_pGroup_le_normalizer (p := 3) (q := 2) hE3 hY3 hY2 hEY
   have hEmem : E ∈ partTwoE G := ⟨hEe, hEcard, T, hT1, hT2, hET⟩
   rw [h.partTwoE_eq h.card_eq] at hEmem

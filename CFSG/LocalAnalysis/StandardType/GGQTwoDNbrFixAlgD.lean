@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGQTwoDNbrFixAlg
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -46,10 +47,6 @@ private lemma plnf_chi_sign {m : ℕ} (ε : Bool) (c d i : Fin m) :
 private lemma plnf_chi_sq {m : ℕ} (ε : Bool) (c d i : Fin m) :
     plnf_chi ε c d i * plnf_chi ε c d i = 1 := by
   rcases plnf_chi_sign ε c d i with h | h <;> rw [h] <;> decide
-
-private lemma plnf_sign_mul {x y : ZMod 3} (hx : x = 1 ∨ x = -1) (hy : y = 1 ∨ y = -1) :
-    x * y = 1 ∨ x * y = -1 := by
-  rcases hx with rfl | rfl <;> rcases hy with rfl | rfl <;> decide
 
 private lemma plnf_exists_sign {x : ZMod 3} (hx : x = 1 ∨ x = -1) :
     ∃ ε : Bool, (if ε then (-1 : ZMod 3) else 1) = x := by

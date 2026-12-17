@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec11.LSSolvableProofKlein
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -26,7 +27,7 @@ theorem eq_one_of_perfect_of_hasSimpleQuotient {H K : Type*} [Group H] [Finite H
     simp only [not_exists, ne_eq, not_not] at hall
     exact hne (MonoidHom.ext fun x => by simpa using hall x)
   have hK : f.ker ≤ M :=
-    CFSG.RankThree.PartTwo.Sec11.LSSolvableProof.ker_le_of_perfect hMs hsimple f hex
+    ker_le_of_perfect hMs hsimple f hex
   have h1 : M.index ∣ f.ker.index := Subgroup.index_dvd_of_le hK
   rw [Subgroup.index_ker] at h1
   exact hf (hdvd.trans h1)

@@ -4,6 +4,7 @@ public import Certificates.Kernel.Y442.Model
 public import Certificates.Kernel.Y442.St0
 public import Certificates.Kernel.Y442.St1
 public import CFSG.Certificates.Kernel.TwistDce.Sound
+import CFSG.Certificates.Kernel.TwistDce.Words
 
 public section
 
@@ -12,14 +13,8 @@ namespace CertificateChecks.KernelY442
 open CFSG.YGroups CFSG.YGroups.Y442Tw CFSG.KC CFSG.KC.YModel CFSG.KC.TwDce
   CFSG.Certificates.TwDce CFSG.Certificates.CosetEnumeration
 
-theorem sN_eq (v : ℕ) (k : ℕ → ℕ) : sN v k = k v := by cases v <;> rfl
-
 section Fold
 variable {F RD RW RA RJ : ℕ → ℕ} {THM E BS NB : ℕ}
-
-theorem foldRange_succ (a n S : ℕ) : foldRange F THM E BS NB RD RW RA RJ a (n + 1) S =
-    foldRange F THM E BS NB RD RW RA RJ (a + 1) n (foldStep F THM E BS NB RD RW RA RJ a S) :=
-  sN_eq _ _
 
 theorem foldRange_add (m : ℕ) : ∀ n a S, foldRange F THM E BS NB RD RW RA RJ a (n + m) S =
     foldRange F THM E BS NB RD RW RA RJ (a + n) m (foldRange F THM E BS NB RD RW RA RJ a n S)
@@ -91,7 +86,7 @@ section
 
 theorem evalWord_xL (w : List ℕ) :
     evalWord xL w = psiG swSp432_eq_one (evalWord (yGen 4 3 2) w) := by
-  rw [evalWord_map_hom]
+  rw [B433Alt.omS_map_evalWord]
   rfl
 
 theorem facts : ∃ X : ℕ → Ghat swSp432_eq_one, X 0 = 1 ∧ ∀ r < 136,

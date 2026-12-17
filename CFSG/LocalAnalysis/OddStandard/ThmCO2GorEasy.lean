@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.ThmCO2Defs
 public import CFSG.LocalAnalysis.OddStandard.ThmCO2Pre
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Burnside.NormalComplement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -35,16 +36,6 @@ theorem eq_top_of_normalizer_le_centralizer (hO : pPrimeCore 2 Q = ⊥) (R : Syl
     exact ⟨n, Subtype.ext (by simpa using hn)⟩
   exact R.maximal_isPGroup.eq_of_le hTop le_top
 
-omit [Finite Q] in
-theorem centralizer_normal (P : Subgroup Q) [P.Normal] : (centralizer (P : Set Q)).Normal := by
-  refine ⟨fun x hx g => ?_⟩
-  rw [mem_centralizer_iff] at hx ⊢
-  intro p hp
-  have h1 := hx (g⁻¹ * p * g) (by simpa using (inferInstance : P.Normal).conj_mem p hp g⁻¹)
-  calc p * (g * x * g⁻¹) = g * ((g⁻¹ * p * g) * x) * g⁻¹ := by group
-    _ = g * (x * (g⁻¹ * p * g)) * g⁻¹ := by rw [h1]
-    _ = g * x * g⁻¹ * p := by group
-
 theorem normal_of_pCore_ne_bot (hO : pPrimeCore 2 Q = ⊥) (R : Sylow 2 Q)
     (habel : ∀ r ∈ (R : Subgroup Q), ∀ s ∈ (R : Subgroup Q), r * s = s * r)
     (hD : ∀ g ∈ normalizer ((R : Subgroup Q) : Set Q),
@@ -55,7 +46,7 @@ theorem normal_of_pCore_ne_bot (hO : pPrimeCore 2 Q = ⊥) (R : Sylow 2 Q)
   have hPR : P ≤ R := IsPGroup.le_sylow_of_normal pCore_isPGroup R
   have : P.Normal := pCore_normal
   set Q₀ : Subgroup Q := centralizer (P : Set Q) with hQ₀
-  have hQ₀n : Q₀.Normal := centralizer_normal P
+  have hQ₀n : Q₀.Normal := HardMathSupport.Solomon.UniquenessMaximal.Sec7L710.centralizer_normal_of_normal P
   have hRQ₀ : (R : Subgroup Q) ≤ Q₀ := fun r hr =>
     mem_centralizer_iff.2 fun p hp => habel p (hPR hp) r hr
   have hO₀ : pPrimeCore 2 Q₀ = ⊥ := by

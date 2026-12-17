@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.S11b.Sec109SylowTransport
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -52,11 +53,6 @@ theorem mem_normalizer_closure_pair {a b y : G}
     have := conj_mem_closure_pair (y := y⁻¹) (by rwa [inv_inv]) (by rwa [inv_inv]) h
     simpa [mul_assoc] using this
 
-theorem closure_pair_eq_sup_zpowers (a b : G) :
-    Subgroup.closure ({a, b} : Set G) = zpowers a ⊔ zpowers b := by
-  rw [Set.insert_eq, Subgroup.closure_union, ← Subgroup.zpowers_eq_closure,
-    ← Subgroup.zpowers_eq_closure]
-
 def zpowersProdHom {a b : G} (hab : Commute a b) : zpowers a × zpowers b →* G :=
   (zpowers a).subtype.noncommCoprod (zpowers b).subtype (by
     rintro ⟨m, hm⟩ ⟨n, hn⟩
@@ -71,7 +67,7 @@ theorem zpowersProdHom_range {a b : G} (hab : Commute a b) :
 
 theorem exists_zpow_mul_zpow_of_mem_closure_pair {a b : G} (hab : Commute a b) {g : G}
     (hg : g ∈ Subgroup.closure ({a, b} : Set G)) : ∃ i j : ℤ, a ^ i * b ^ j = g := by
-  rw [closure_pair_eq_sup_zpowers, ← zpowersProdHom_range hab] at hg
+  rw [ClassicalInvolution.Disconnected.AschTight.closure_pair_eq_sup_zpowers, ← zpowersProdHom_range hab] at hg
   obtain ⟨⟨⟨u, hu⟩, ⟨v, hv⟩⟩, rfl⟩ := hg
   obtain ⟨i, rfl⟩ := mem_zpowers_iff.mp hu
   obtain ⟨j, rfl⟩ := mem_zpowers_iff.mp hv
@@ -87,7 +83,7 @@ theorem card_closure_pair {a b : G} (hab : Commute a b) (ha : orderOf a = 7)
     exact hdisj
   have h1 : Nat.card (zpowersProdHom hab).range = Nat.card (zpowers a × zpowers b) :=
     (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm
-  rw [zpowersProdHom_range, ← closure_pair_eq_sup_zpowers] at h1
+  rw [zpowersProdHom_range, ← ClassicalInvolution.Disconnected.AschTight.closure_pair_eq_sup_zpowers] at h1
   rw [h1, Nat.card_prod, Nat.card_zpowers, Nat.card_zpowers, ha, hb]
 
 theorem zpowers_eq_closure_inf_centralizer {b₁ b₂ x : G} (hbb : Commute b₁ b₂)

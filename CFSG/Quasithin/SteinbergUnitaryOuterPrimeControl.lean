@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.SteinbergOuterPrimeControl
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public noncomputable section
 
@@ -42,7 +43,7 @@ theorem perfect_unitary_central_quotient_outer_prime_control (h : UnitaryFieldDa
     (Nat.gcd n (p ^ f + 1) = 1 → IsCyclic (Outer J)) := by
   have : Finite K := h.finite
   have : IsCyclic (K ≃+* K) :=
-    CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic K
+    fieldAut_isCyclic K
   obtain ⟨⟨eT⟩, -, -, hout, -⟩ := unitary_full_diagonal_outer_order h hn hq
   obtain ⟨F, hF⟩ := exists_unitary_outer_field_factor h hn hq
   set T := primeFormP h ((1 : GL (Fin n) K) : Matrix (Fin n) (Fin n) K)

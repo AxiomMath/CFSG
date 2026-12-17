@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticFourSylow
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticPerfectCoverOuterPrime
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -70,12 +71,6 @@ theorem burnsideF411a_sp_fix_of_fix [Finite K] (p : ℕ) [Fact p.Prime] [CharP K
   · have h1 := hα _ (Subgroup.mem_map_of_mem (proj 2 K) hu)
     rw [MulAut.mul_apply, fieldAut_proj, conjAut_proj] at h1
     exact h1
-
-theorem burnsideF411a_sp_intertwine {ι : Type*} [Fintype ι] [DecidableEq ι] {A : GL ι K}
-    {X Y : Matrix ι ι K}
-    (h : (A : Matrix ι ι K) * X * ((A⁻¹ : GL ι K) : Matrix ι ι K) = Y) :
-    (A : Matrix ι ι K) * X = Y * (A : Matrix ι ι K) := by
-  rw [← h, Matrix.mul_assoc _ ((A⁻¹ : GL ι K) : Matrix ι ι K), Units.inv_mul, Matrix.mul_one]
 
 theorem burnsideF411a_sp4_inner_of_fix [Finite K] (p : ℕ) [Fact p.Prime] [CharP K p]
     (A : gsp 2 K) (σ : K ≃+* K)

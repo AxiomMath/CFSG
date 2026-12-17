@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3NMOrth
 public import CFSG.RankThree.Classical2.OrthogonalIsotropicUnipotent
 public import CFSG.ClassicalInvolution.Q3.Q3NMClass
+import CFSG.Mathlib.LinearAlgebra.Isomorphisms
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -105,33 +107,6 @@ end Bridge
 section Arith
 
 variable {K : Type} [Field K] [Finite K]
-
-theorem eq_zero_or_one_or_neg_one (hK : Nat.card K = 3) (x : K) : x = 0 ∨ x = 1 ∨ x = -1 := by
-  classical
-  have : Fintype K := Fintype.ofFinite K
-  have h2 : (2 : K) ≠ 0 := (three_eq_zero_two_ne_zero_of_card_eq_three hK).2
-  have h1 : (1 : K) ≠ -1 := fun h => h2 (by linear_combination h)
-  have h0 : (0 : K) ≠ 1 := zero_ne_one
-  have h0' : (0 : K) ≠ -1 := fun h => one_ne_zero (neg_eq_zero.mp h.symm)
-  have hcard : ({0, 1, -1} : Finset K).card = 3 := by
-    rw [Finset.card_insert_of_notMem (by simp [h0, h0']), Finset.card_pair h1]
-  have huniv : ({0, 1, -1} : Finset K) = Finset.univ :=
-    Finset.eq_univ_of_card _ (by rw [hcard, ← Nat.card_eq_fintype_card, hK])
-  have hx : x ∈ ({0, 1, -1} : Finset K) := by rw [huniv]; exact Finset.mem_univ x
-  simpa using hx
-
-theorem ringEquiv_eq_one (hK : Nat.card K = 3) (σ : K ≃+* K) : σ = 1 := by
-  refine RingEquiv.ext fun x => ?_
-  rcases eq_zero_or_one_or_neg_one hK x with rfl | rfl | rfl
-  · simp
-  · simp
-  · simp
-
-theorem sq_eq_one_of_ne_zero (hK : Nat.card K = 3) {x : K} (hx : x ≠ 0) : x ^ 2 = 1 := by
-  rcases eq_zero_or_one_or_neg_one hK x with h | h | h
-  · exact absurd h hx
-  · simp [h]
-  · simp [h]
 
 theorem sq_ne_neg_one (hK : Nat.card K = 3) (x : K) : x ^ 2 ≠ -1 := by
   intro h

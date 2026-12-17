@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConj
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,43 +13,6 @@ open scoped commutatorElement
 
 variable {G : Type*} [Group G]
 
-theorem commutatorElement_mem_of_mem_normalizer {U : Subgroup G} {u h : G} (hu : u ∈ U)
-    (hh : h ∈ Subgroup.normalizer (U : Set G)) : ⁅u, h⁆ ∈ U := by
-  rw [commutatorElement_def]
-  have : h * u⁻¹ * h⁻¹ ∈ U := (Subgroup.mem_normalizer_iff.mp hh _).mp (U.inv_mem hu)
-  simpa [mul_assoc] using U.mul_mem hu this
-
-theorem commutator_le_commutator_commutator_of_coprime (W R : Subgroup G)
-    (hRW : R ≤ Subgroup.normalizer (W : Set G)) (hcop : Nat.Coprime (Nat.card R) (Nat.card W)) :
-    ⁅W, R⁆ ≤ ⁅⁅W, R⁆, R⁆ := by
-  classical
-  have : Subgroup.Normalizes R W := ⟨hRW⟩
-  have h2 : CFSG.commutatorAction₂ (A := R) (G := W) = CFSG.commutatorAction (A := R) (G := W) :=
-    CFSG.commutatorAction₂_eq_commutatorAction_of_coprime (G := W) (A := R) hcop
-  have hmap : (CFSG.commutatorAction (A := R) (G := W)).map W.subtype = ⁅W, R⁆ := by
-    simpa using CFSG.commutatorAction_subgroup_conj_map_eq_commutator W R hRW
-  have hmap2 : (CFSG.commutatorAction₂ (A := R) (G := W)).map W.subtype ≤ ⁅⁅W, R⁆, R⁆ := by
-    let C : Subgroup W := CFSG.commutatorAction (A := R) (G := W)
-    let S : Set W := {x : W | ∃ a : R, ∃ h : W, h ∈ C ∧ x = h⁻¹ * (a • h)}
-    calc (CFSG.commutatorAction₂ (A := R) (G := W)).map W.subtype =
-          (Subgroup.closure S).map W.subtype := rfl
-      _ = Subgroup.closure (W.subtype '' S) := by
-        simpa using (MonoidHom.map_closure (f := W.subtype) S)
-      _ ≤ ⁅⁅W, R⁆, R⁆ := by
-        refine (Subgroup.closure_le (K := ⁅⁅W, R⁆, R⁆)).2 ?_
-        rintro _ ⟨y, hy, rfl⟩
-        rcases hy with ⟨a, h, hhC, rfl⟩
-        have hhcomm : (h : G) ∈ ⁅W, R⁆ := by
-          rw [← hmap]
-          exact Subgroup.mem_map_of_mem W.subtype hhC
-        have hcomm : ⁅(h : G)⁻¹, (a : G)⁆ ∈ ⁅⁅W, R⁆, R⁆ :=
-          Subgroup.commutator_mem_commutator ((⁅W, R⁆ : Subgroup G).inv_mem hhcomm) a.2
-        simpa [commutatorElement_def, Subgroup.conjMulDistribMulActionOfLeNormalizer_smul_coe,
-          hRW, mul_assoc] using hcomm
-  intro x hx
-  rw [← hmap, ← h2] at hx
-  exact hmap2 hx
-
 theorem commutator_zpowers_le_of_isSubnormal [Finite G] {H K U : Subgroup G} (hHK : IsSubnormal H K)
     (hUK : U ≤ K) (hKU : K ≤ Subgroup.normalizer (U : Set G)) (hU : IsPGroup 2 U) {g : G}
     (hgH : g ∈ H) (hg : Odd (orderOf g)) :
@@ -58,12 +22,12 @@ theorem commutator_zpowers_le_of_isSubnormal [Finite G] {H K U : Subgroup G} (hH
     rw [Subgroup.commutator_le]
     intro u hu h hh
     have hhK : h ∈ H := (Subgroup.zpowers_le.mpr hgH) hh
-    refine ⟨?_, commutatorElement_mem_of_mem_normalizer hu (hKU hhK)⟩
+    refine ⟨?_, commutator_mem_of_left hu (hKU hhK)⟩
     rw [commutatorElement_def]
     exact H.mul_mem (H.mul_mem (H.mul_mem (hUK hu) hhK) (H.inv_mem (hUK hu))) (H.inv_mem hhK)
   | @step H M K hHM hHMn hMK ih =>
     have hgM : g ∈ M := hHM hgH
-    have hMK' : M ≤ K := isSubnormal_le hMK
+    have hMK' : M ≤ K := IsSubnormal.le hMK
     have hzK : Subgroup.zpowers g ≤ Subgroup.normalizer (U : Set G) :=
       (Subgroup.zpowers_le.mpr (hKU (hMK' hgM)))
     have hcop : Nat.Coprime (Nat.card (Subgroup.zpowers g)) (Nat.card U) := by
@@ -71,12 +35,12 @@ theorem commutator_zpowers_le_of_isSubnormal [Finite G] {H K U : Subgroup G} (hH
       rw [Nat.card_zpowers, hk]
       exact Nat.Coprime.pow_right _ (Nat.coprime_two_right.mpr hg)
     have hIH : ⁅U, Subgroup.zpowers g⁆ ≤ M ⊓ U := ih hUK hKU hgM hg
-    refine (commutator_le_commutator_commutator_of_coprime U (Subgroup.zpowers g) hzK
+    refine (LocalAnalysis.RankThreeUC.Section5.CharacteristicPrimeCoreDetectingAction.comm_le_comm_comm U (Subgroup.zpowers g) hzK
       hcop).trans ((Subgroup.commutator_mono hIH le_rfl).trans ?_)
     rw [Subgroup.commutator_le]
     intro w hw h hh
     have hhH : h ∈ H := (Subgroup.zpowers_le.mpr hgH) hh
-    refine ⟨?_, commutatorElement_mem_of_mem_normalizer hw.2 (hKU (hMK' (hHM hhH)))⟩
+    refine ⟨?_, commutator_mem_of_left hw.2 (hKU (hMK' (hHM hhH)))⟩
     have hconj : w * h * w⁻¹ ∈ H := by
       have hn := hHMn.conj_mem ⟨h, hHM hhH⟩ (by simpa [Subgroup.mem_subgroupOf] using hhH)
         ⟨w, hw.1⟩
@@ -85,3 +49,59 @@ theorem commutator_zpowers_le_of_isSubnormal [Finite G] {H K U : Subgroup G} (hH
     exact H.mul_mem hconj (H.inv_mem hhH)
 
 end CFSG.ClassicalInvolution
+
+end
+
+namespace CFSG.ComponentClassification.HarrisLit.T1.F3L225
+open CFSG
+open Subgroup
+open scoped commutatorElement MatrixGroups
+variable {Q : Type} [Group Q] [Finite Q]
+
+public theorem commutator_zpowers_le_of_isSubnormal {A M U : Subgroup Q} (hMA : M ≤ A)
+    (hMs : (M.subgroupOf A).IsSubnormal) (hUA : U ≤ A) (hAU : A ≤ normalizer (U : Set Q))
+    (hU : IsPGroup 2 U) {g : Q} (hgM : g ∈ M) (hg : Odd (orderOf g)) :
+    ⁅U, zpowers g⁆ ≤ M ⊓ U := by
+  have hgA : g ∈ A := hMA hgM
+  have hzA : zpowers g ≤ A := zpowers_le.mpr hgA
+  have hzU : zpowers g ≤ normalizer (U : Set Q) := hzA.trans hAU
+  have hcop : Nat.Coprime (Nat.card (zpowers g)) (Nat.card U) := by
+    obtain ⟨k, hk⟩ := hU.exists_card_eq
+    rw [Nat.card_zpowers, hk]
+    exact Nat.Coprime.pow_right _ (Nat.coprime_two_right.mpr hg)
+  suffices key : ∀ H : Subgroup ↥A, H.IsSubnormal → M.subgroupOf A ≤ H →
+      ⁅U, zpowers g⁆ ≤ H.map A.subtype ⊓ U by
+    have h1 := key _ hMs le_rfl
+    rwa [subgroupOf_map_subtype, inf_eq_left.mpr hMA] at h1
+  intro H hH
+  induction hH with
+  | top =>
+    intro _
+    rw [← MonoidHom.range_eq_map, range_subtype]
+    refine le_inf ?_ ?_
+    · rw [Subgroup.commutator_le]
+      intro u hu h hh
+      rw [commutatorElement_def]
+      exact mul_mem (mul_mem (mul_mem (hUA hu) (hzA hh)) (inv_mem (hUA hu))) (inv_mem (hzA hh))
+    · rw [Subgroup.commutator_le]
+      intro u hu h hh
+      exact commutator_mem_of_left hu (hzU hh)
+  | step H H' hle hH' hN ih =>
+    intro hMH
+    have hIH := ih (hMH.trans hle)
+    refine (LocalAnalysis.RankThreeUC.Section5.CharacteristicPrimeCoreDetectingAction.comm_le_comm_comm U (zpowers g)
+      hzU hcop).trans ((Subgroup.commutator_mono hIH le_rfl).trans ?_)
+    rw [Subgroup.commutator_le]
+    intro w hw h hh
+    obtain ⟨hwH', hwU⟩ := mem_inf.mp hw
+    obtain ⟨w', hw'H', rfl⟩ := hwH'
+    have hhM : h ∈ M := (zpowers_le.mpr hgM) hh
+    have hhA : h ∈ A := hMA hhM
+    have hhH : (⟨h, hhA⟩ : ↥A) ∈ H := hMH hhM
+    refine mem_inf.mpr ⟨?_, commutator_mem_of_left hwU
+      (hzU hh)⟩
+    have hconj := hN.conj_mem ⟨⟨h, hhA⟩, hle hhH⟩ hhH ⟨w', hw'H'⟩
+    refine ⟨w' * ⟨h, hhA⟩ * w'⁻¹ * ⟨h, hhA⟩⁻¹, mul_mem hconj (inv_mem hhH), ?_⟩
+    simp [commutatorElement_def]
+
+end CFSG.ComponentClassification.HarrisLit.T1.F3L225

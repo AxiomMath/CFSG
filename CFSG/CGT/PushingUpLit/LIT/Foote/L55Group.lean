@@ -29,41 +29,12 @@ theorem exists_involution_mem_zpowers {a : G} (h2 : ∃ n : ℕ, a ^ 2 ^ n = 1) 
       ← hj]
     exact pow_orderOf_eq_one a
 
-theorem isElemAbelian_of_le {V E : Subgroup G} (hV : IsElemAbelian 2 V) (hEV : E ≤ V) :
-    IsElemAbelian 2 E := CFSG.Open.IsElemAbelian.mono hV hEV
-
 theorem isElemAbelian_map {E : Subgroup G} (hE : IsElemAbelian 2 E) (f : G ≃* G) :
     IsElemAbelian 2 (E.map f.toMonoidHom) := CFSG.Open.IsElemAbelian.map hE _
 
 section Finite
 
 variable [Finite G]
-
-theorem exists_ne_one_commute_of_normal {T X : Subgroup G}
-    (hT : IsPGroup 2 T) (hXT : X ≤ T) (hXn : ∀ t ∈ T, ∀ x ∈ X, t * x * t⁻¹ ∈ X) (hX : X ≠ ⊥) :
-    ∃ x ∈ X, x ≠ 1 ∧ ∀ t ∈ T, t * x = x * t := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hnil : Group.IsNilpotent ↥T := hT.isNilpotent
-  let X' : Subgroup ↥T := X.subgroupOf T
-  have hX'n : X'.Normal := ⟨fun x hx t => by
-    show ((t * x * t⁻¹ : ↥T) : G) ∈ X
-    have : ((t * x * t⁻¹ : ↥T) : G) = (t : G) * (x : G) * (t : G)⁻¹ := rfl
-    rw [this]
-    exact hXn t t.2 x hx⟩
-  have hX'ne : X' ≠ ⊥ := by
-    intro h
-    apply hX
-    rw [eq_bot_iff]
-    intro x hx
-    have : (⟨x, hXT hx⟩ : ↥T) ∈ X' := hx
-    rw [h, Subgroup.mem_bot] at this
-    exact Subgroup.mem_bot.2 (congrArg Subtype.val this)
-  have hne := Group.IsNilpotent.inf_center_ne_bot_of_normal hX'ne
-  obtain ⟨z, hz1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).1 hne
-  have hzX : ((z : ↥T) : G) ∈ X := (Subgroup.mem_inf.1 z.2).1
-  have hzc := Subgroup.mem_center_iff.1 (Subgroup.mem_inf.1 z.2).2
-  refine ⟨((z : ↥T) : G), hzX, fun h => hz1 (Subtype.ext (Subtype.ext h)), fun t ht => ?_⟩
-  exact congrArg Subtype.val (hzc ⟨t, ht⟩)
 
 theorem exists_fourGroup_centralizer {V : Subgroup G}
     (hV : IsElemAbelian 2 V) {t : G} (ht : t * t = 1) (htV : ∀ v ∈ V, t * v * t⁻¹ ∈ V)
@@ -143,7 +114,7 @@ theorem exists_fourGroup_centralizer {V : Subgroup G}
   refine ⟨K.map C.subtype, ?_, ?_, ?_, ?_⟩
   · rintro _ ⟨x, -, rfl⟩
     exact (Subgroup.mem_inf.1 x.2).1
-  · refine isElemAbelian_of_le hV ?_
+  · refine OddStandard.SmallF3.HarrisU33.S4A.pt_elem_of_le hV ?_
     rintro _ ⟨x, -, rfl⟩
     exact (Subgroup.mem_inf.1 x.2).1
   · rw [Subgroup.card_map_of_injective C.subtype_injective, hK]

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.BlockL28LinTorus
 public import CFSG.RankThree.PartOne.S11d.OutAbstract
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.BlockFieldIndexLeviGeneric
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -77,13 +79,6 @@ section GLSL
 
 variable {F : Type} [Field F] [Finite F]
 
-omit [Finite F] in
-theorem scalar_mul_comm {m : ℕ} (u : Fˣ) (x : GL (Fin m) F) :
-    GeneralLinearGroup.scalar (Fin m) u * x = x * GeneralLinearGroup.scalar (Fin m) u := by
-  apply Units.ext
-  simp only [Units.val_mul]
-  exact (Matrix.scalar_commute (u : F) (fun r => Commute.all _ _) _).eq
-
 theorem blockOK_gl_sl (m : ℕ) (hm : 2 ≤ m) :
     BlockOK (⊤ : Subgroup (GL (Fin m) F))
       (SpecialLinearGroup.toGL : SpecialLinearGroup (Fin m) F →* GL (Fin m) F).range := by
@@ -140,7 +135,7 @@ theorem blockOK_gl_sl (m : ℕ) (hm : 2 ≤ m) :
     refine ⟨p, hpS, fun s _ => ?_⟩
     have hg : g = GeneralLinearGroup.scalar (Fin m) μ * p := by
       rw [hp, ← mul_assoc, ← map_mul, mul_inv_cancel, map_one, one_mul]
-    have hc' := scalar_mul_comm μ (p * s * p⁻¹)
+    have hc' := RankThree.UnitaryDescent.scalar_mul_comm μ (p * s * p⁻¹)
     calc g * s * g⁻¹ = GeneralLinearGroup.scalar (Fin m) μ * (p * s * p⁻¹) *
           (GeneralLinearGroup.scalar (Fin m) μ)⁻¹ := by rw [hg]; group
       _ = p * s * p⁻¹ := by rw [hc']; group

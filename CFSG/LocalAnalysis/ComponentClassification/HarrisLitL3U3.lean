@@ -39,10 +39,6 @@ open Assembly.LowTwoRank RankThree.CentralCover GH74.GLS.IVK.Proofs2 RankThree.C
 
 variable {p n : ℕ} {K : Type} [Field K]
 
-theorem statedSU_two_le_GU2 (h : UnitaryFieldData p n K) :
-    StatedSU 2 (p ^ n) K ≤ GU2Stated (p ^ n) K := fun _ hA =>
-  (Lemma41aU3.mem_GU2Stated_iff h).mpr ((mem_unitarySU_iff h).mp hA).2
-
 theorem statedSU_two_normal (h : UnitaryFieldData p n K) :
     ((StatedSU 2 (p ^ n) K).subgroupOf (GU2Stated (p ^ n) K)).Normal := by
   constructor

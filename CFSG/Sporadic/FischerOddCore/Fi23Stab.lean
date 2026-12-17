@@ -25,7 +25,7 @@ theorem oddCore_centralizer_fi22J
       exact Commute.one_right g
     have : IsSimpleGroup CFSG.Sporadic.Fi22.J := CFSG.Sporadic.Fi22.isSimpleGroup_J
     have hJ : CFSG.oddCore CFSG.Sporadic.Fi22.J = ⊥ :=
-      oddCore_eq_bot_of_isSimpleGroup (by rw [CFSG.Sporadic.Fi22.card_J]; decide)
+      ComponentClassification.UnbalancedCatalog.EvenCatalog.oddCore_eq_bot_of_isSimpleGroup (by rw [CFSG.Sporadic.Fi22.card_J]; decide)
     exact @oddCore_eq_bot_of_mulEquiv _ inferInstance _ inferInstance
       ((MulEquiv.subgroupCongr htop).trans Subgroup.topEquiv).symm hJ
   · have hp2 : orderOf ((fi22PJ.symm u : fi22P) : Equiv.Perm (Fin 3510)) = 2 := by

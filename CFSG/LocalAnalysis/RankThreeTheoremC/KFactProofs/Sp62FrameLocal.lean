@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseThree3Sp62CloseDefs
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Sp62Transport
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.Sp62EscapeModel
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.Sp62FrameScan
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -85,13 +87,13 @@ theorem Sp62FrameDatum.of_mulEquiv {X Y : Type} [Group X] [Finite X] [Group Y] [
       have := Subgroup.mem_centralizer_iff.1 hxC (f j) (Subgroup.mem_map_of_mem _ hj)
       simpa using this
     exact (hmem J x).2 (h.cent (Subgroup.mem_inf.2 ⟨(hmem T x).1 hxT, hxC'⟩))
-  · rw [← sp62_map_centralizer, ← sp62_map_normalizer,
+  · rw [← map_centralizer_subgroup, ← map_normalizer_equiv,
       Subgroup.relIndex_map_map_of_injective _ _ hinj]
     exact h.dvd
   · have hz : Subgroup.zpowers (f b) = (Subgroup.zpowers b).map f.toMonoidHom := by
       rw [MonoidHom.map_zpowers]
       rfl
-    rw [hz, ← sp62_map_normalizer, ← sp62_map_normalizer,
+    rw [hz, ← map_normalizer_equiv, ← map_normalizer_equiv,
       Subgroup.relIndex_map_map_of_injective _ _ hinj]
     exact h.idx
   · intro Y₀ hTY hne hC

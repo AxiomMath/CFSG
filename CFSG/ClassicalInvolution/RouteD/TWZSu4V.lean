@@ -1,6 +1,9 @@
 module
 
 public import CFSG.ClassicalInvolution.RouteD.SCRTwinGenSu4
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -47,7 +50,7 @@ theorem su4_no_commute (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) (hq : 5 �
     (hc : ∀ B : Su K p f 2, blockEmb K p f 4 2 0 (by norm_num) B * w =
       w * blockEmb K p f 4 2 0 (by norm_num) B) : False := by
   have hσσ := (isUnitaryInvolution_unitaryInvolution hK).invol
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP_ne_two (K := K) hp
+  have h2 : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP (K := K) hp
   obtain ⟨c, hcσ, hc2⟩ := exists_norm_one_ne hK hq
   have hab : unitaryInvolution K p f c * c + unitaryInvolution K p f 0 * 0 = 1 := by
     rw [map_zero, mul_zero, add_zero]
@@ -149,7 +152,7 @@ theorem su4_not_centralizes (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) (hq :
     simpa [mul_assoc] using this
   have hA₁ : blockEmb K p f 4 2 0 (by norm_num) A * blockEmb K p f 4 2 0 (by norm_num) A *
       (xU K p f)⁻¹ ∈ Subgroup.center (Su K p f 4) := by
-    refine CFSG.ClassicalInvolution.RouteD.SCRSL4.mem_center_of_conj (g := g) ?_
+    refine mem_center_of_conj (g := g) ?_
     have e : g * (blockEmb K p f 4 2 0 (by norm_num) A * blockEmb K p f 4 2 0 (by norm_num) A *
         (xU K p f)⁻¹) * g⁻¹ = a * a * x⁻¹ := by
       rw [← hae, hA, hxg']
@@ -158,7 +161,7 @@ theorem su4_not_centralizes (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) (hq :
     exact hsq
   have hA₂ : blockEmb K p f 4 2 2 (by norm_num) A' * blockEmb K p f 4 2 2 (by norm_num) A' *
       (xU K p f)⁻¹ ∈ Subgroup.center (Su K p f 4) := by
-    refine CFSG.ClassicalInvolution.RouteD.SCRSL4.mem_center_of_conj (g := g) ?_
+    refine mem_center_of_conj (g := g) ?_
     have e : g * (blockEmb K p f 4 2 2 (by norm_num) A' * blockEmb K p f 4 2 2 (by norm_num) A' *
         (xU K p f)⁻¹) * g⁻¹ = a' * a' * x⁻¹ := by
       rw [← hae', hA', hxg']
@@ -223,7 +226,7 @@ theorem twinMFNotCentralizing_psu4 (hp2 : p ≠ 2) {e : ℕ} (hq : 5 ≤ p ^ e)
       omega⟩
   have : NeZero (2 * e) := ⟨by omega⟩
   have hK : Nat.card (GaloisField p (2 * e)) = (p ^ e) ^ 2 :=
-    CFSG.ClassicalInvolution.ModelFacts.UnitaryAut.card_galoisField_two_mul_eq hq
+    card_K hq
   obtain ⟨φ, hφ⟩ := CFSG.ClassicalInvolution.RouteD.psu_model_equiv hp2 hadm
   refine CFSG.ClassicalInvolution.RouteD.SCRSu4.su4_not_centralizes hK hp2 hq hmod
     ((hφ R).mp hd.mem) ((hφ R').mp hd.mem')
@@ -241,14 +244,14 @@ theorem twinMFNotCentralizing_psu4 (hp2 : p ≠ 2) {e : ℕ} (hq : 5 ≤ p ^ e)
     (fun h => hd.nx' (φ.injective (h.trans (map_one φ).symm)))
     (by
       rw [← map_inv, ← map_mul]
-      exact CFSG.ClassicalInvolution.RouteD.SCRSu4.mem_center_map φ hd.same)
+      exact mem_center_map φ hd.same)
     (a := φ a) (a' := φ a') ⟨a, ha, rfl⟩ ⟨a', ha', rfl⟩
     (by
       rw [← map_inv, ← map_mul, ← map_mul]
-      exact CFSG.ClassicalInvolution.RouteD.SCRSu4.mem_center_map φ hsq)
+      exact mem_center_map φ hsq)
     (by
       rw [← map_inv, ← map_mul, ← map_mul]
-      exact CFSG.ClassicalInvolution.RouteD.SCRSu4.mem_center_map φ hsq')
+      exact mem_center_map φ hsq')
     (S := S.map φ.toMonoidHom) ((hφ S).mp hS) ?_
   rintro _ ⟨s, hs, rfl⟩
   show φ a * φ a' * φ s = φ s * (φ a * φ a')

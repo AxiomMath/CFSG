@@ -2,6 +2,7 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Extraspecial
 public import Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -30,12 +31,6 @@ instance : Inv Heis := ⟨fun a => ⟨a.x, a.y, a.w + a.x ⬝ᵥ a.y⟩⟩
 @[simp] theorem inv_x (a : Heis) : (a⁻¹).x = a.x := rfl
 @[simp] theorem inv_y (a : Heis) : (a⁻¹).y = a.y := rfl
 @[simp] theorem inv_w (a : Heis) : (a⁻¹).w = a.w + a.x ⬝ᵥ a.y := rfl
-
-theorem zmod2_add_self (t : ZMod 2) : t + t = 0 := CharTwo.add_self_eq_zero t
-
-theorem fn_add_self (f : Fin 3 → ZMod 2) : f + f = 0 := by
-  ext i
-  exact zmod2_add_self _
 
 instance : Group Heis where
   mul_assoc a b c := by

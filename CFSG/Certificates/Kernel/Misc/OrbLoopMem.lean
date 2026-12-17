@@ -2,6 +2,8 @@ module
 
 public import CFSG.Certificates.Kernel.MonsterB.BfsCore
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148VJ2OverInputs
+import CFSG.Init.GetElem
+import CFSG.Shared.Init.Data.Array.Lemmas_2
 
 public section
 
@@ -10,11 +12,6 @@ namespace CFSG.KC.OrbLoop
 open CFSG.KC.Bfs CFSG.RankThree.PartTwo.Sec4.Ronan148V CFSG.RankThree.PartTwo.Sec4.Sporadic.J2
 open CFSG.Monster.B.Co2.Native
 open CFSG.Monster.B.Co2 (allLt_iff)
-
-theorem eqA_refl (n : ℕ) (t : Array ℕ) : eqA n t t = true := by
-  rw [eqA, allLt_iff]
-  intro i _
-  exact beq_self_eq_true _
 
 theorem eq_of_eqA_size {n : ℕ} {t u : Array ℕ} (h : eqA n t u = true) (ht : t.size = n)
     (hu : u.size = n) : t = u := by
@@ -61,8 +58,8 @@ theorem push_spec (hsz : ∀ x ∈ T, x.size = 315) {S : Array (Array ℕ)} {y :
     have hn : y ∉ S := by
       intro hm
       obtain ⟨i, hi, rfl⟩ := Array.mem_iff_getElem.1 hm
-      exact h (Array.any_eq_true.2 ⟨i, hi, eqA_refl _ _⟩)
-    refine ⟨fun x => Array.mem_push, ?_, by simp, fun j hj => push_get_lt S y hj⟩
+      exact h (Array.any_eq_true.2 ⟨i, hi, B0SuzK.eqA_self _ _⟩)
+    refine ⟨fun x => Array.mem_push, ?_, by simp, fun j hj => get!_push_lt S y hj⟩
     rw [Array.toList_push, List.nodup_append]
     refine ⟨hnd, List.nodup_singleton y, ?_⟩
     intro a ha b hb e

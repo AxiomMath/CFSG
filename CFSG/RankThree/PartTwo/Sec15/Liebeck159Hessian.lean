@@ -8,6 +8,9 @@ import CFSG.RankThree.PartTwo.Sec4.Item419ThetaProofTools
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiDefs
 import CFSG.RankThree.PartTwo.Sec17.Item17Res7ProofL3AutLin
 import CFSG.RankThree.PartTwo.Sec17.Item17Res7ProofL3AutUni
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -15,23 +18,18 @@ namespace CFSG.RankThree.PartTwo.Sec15.Liebeck159
 
 open CFSG.RankThree.PartTwo.Sec4 CFSG.RankThree.PartTwo.Sec14
 
-private theorem hessMulConj {M : Type*} [Group M] (F : MulAut M) (x : M) :
-    F * MulAut.conj x = MulAut.conj (F x) * F := by
-  ext y
-  simp [MulAut.conj_apply]
-
 private theorem hessConjCommute {M : Type*} [Group M] {e e' : M} (hee : e * e' = e' * e)
     {F F' : MulAut M} (hF : F e' = e') (hF' : F' e = e) (hFF : F * F' = F' * F) :
     (MulAut.conj e * F) * (MulAut.conj e' * F') = (MulAut.conj e' * F') * (MulAut.conj e * F) := by
   have h1 : (MulAut.conj e * F) * (MulAut.conj e' * F') = MulAut.conj (e * e') * (F * F') := by
     calc (MulAut.conj e * F) * (MulAut.conj e' * F')
         = MulAut.conj e * (F * MulAut.conj e') * F' := by simp only [mul_assoc]
-      _ = MulAut.conj e * (MulAut.conj e' * F) * F' := by rw [hessMulConj, hF]
+      _ = MulAut.conj e * (MulAut.conj e' * F) * F' := by rw [aut_mul_conj, hF]
       _ = MulAut.conj (e * e') * (F * F') := by rw [map_mul]; simp only [mul_assoc]
   have h2 : (MulAut.conj e' * F') * (MulAut.conj e * F) = MulAut.conj (e' * e) * (F' * F) := by
     calc (MulAut.conj e' * F') * (MulAut.conj e * F)
         = MulAut.conj e' * (F' * MulAut.conj e) * F := by simp only [mul_assoc]
-      _ = MulAut.conj e' * (MulAut.conj e * F') * F := by rw [hessMulConj, hF']
+      _ = MulAut.conj e' * (MulAut.conj e * F') * F := by rw [aut_mul_conj, hF']
       _ = MulAut.conj (e' * e) * (F' * F) := by rw [map_mul]; simp only [mul_assoc]
   rw [h1, h2, hee, hFF]
 
@@ -55,24 +53,9 @@ section Field
 
 variable {K : Type} [Field K] {τ : K}
 
-private theorem hessSqAddAddOne (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1) : τ ^ 2 + τ + 1 = 0 := by
-  have h : (τ - 1) * (τ ^ 2 + τ + 1) = 0 := by linear_combination hτ
-  exact (mul_eq_zero.mp h).resolve_left (sub_ne_zero.mpr hτ1)
-
-private theorem hessApplyEqOrSq (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1) (σ : K ≃+* K) :
-    σ τ = τ ∨ σ τ = τ ^ 2 := by
-  have h0 := hessSqAddAddOne hτ hτ1
-  have ha : (σ τ) ^ 2 + σ τ + 1 = 0 := by
-    have := congrArg σ h0
-    simpa [map_add, map_pow] using this
-  have h : (σ τ - τ) * (σ τ - τ ^ 2) = 0 := by linear_combination ha - σ τ * h0 + hτ
-  rcases mul_eq_zero.mp h with h | h
-  · exact Or.inl (sub_eq_zero.mp h)
-  · exact Or.inr (sub_eq_zero.mp h)
-
 private theorem hessApplyEqOfOdd (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1) (σ : K ≃+* K)
     (hσ : Odd (orderOf σ)) : σ τ = τ := by
-  rcases hessApplyEqOrSq hτ hτ1 σ with h | h
+  rcases eq_or_eq_sq_of_ringEquiv hτ hτ1 σ with h | h
   · exact h
   · have h2 : (σ ^ 2) τ = τ := by
       rw [sq, RingAut.mul_apply, h, map_pow, h, ← pow_mul, show 2 * 2 = 3 + 1 by norm_num,
@@ -107,15 +90,6 @@ private theorem hessFieldAutD (hτ : τ ^ 3 = 1) {σ : K ≃+* K} (hσ : σ τ =
   ext i j
   fin_cases i <;> fin_cases j <;> simp [dSL, coe_diagTau, hσ]
 
-private theorem hessFieldAutC (σ : K ≃+* K) :
-    fieldAut 3 K σ (proj 3 K cSL) = proj 3 K cSL := by
-  rw [fieldAut_proj]
-  congr 1
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.map_apply_coe]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [cSL, coe_cycThree]
-
 private theorem hessDecompLinear [Finite K] (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1)
     {β : MulAut (projectiveSL 3 K)} {n : ℕ} (hn : Odd n) (hβ : β ^ n = 1)
     (hd : β (proj 3 K (dSL hτ)) = proj 3 K (dSL hτ)) (hc : β (proj 3 K cSL) = proj 3 K cSL) :
@@ -129,7 +103,7 @@ private theorem hessDecompLinear [Finite K] (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1)
     exact this
   have hc' : conjAut 3 K A (proj 3 K cSL) = proj 3 K cSL := by
     have := hc
-    rw [hAσ, MulAut.mul_apply, hessFieldAutC] at this
+    rw [hAσ, MulAut.mul_apply, fieldAut_proj_cSL] at this
     exact this
   obtain ⟨u, hu⟩ := exists_scalar_of_conjAut_eq hd'
   obtain ⟨v, hv⟩ := exists_scalar_of_conjAut_eq hc'
@@ -159,7 +133,7 @@ private theorem hessCommuteLinear [Finite K] (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1
   · rintro _ ⟨σ, hσ, rfl⟩
     exact hessFieldAutD hτ hσ
   · rintro _ ⟨σ, -, rfl⟩
-    exact hessFieldAutC σ
+    exact fieldAut_proj_cSL σ
 
 end Linear
 
@@ -170,19 +144,6 @@ open CFSG.RankThree.PartTwo.KFacts CFSG.ClassicalGroups.UnitaryFlag
 open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher (glAut coe_glAut)
 
 variable {K : Type} [Field K] {p f : ℕ} {τ : K}
-
-private theorem hessGlAutD (hτ : τ ^ 3 = 1) {σ : K ≃+* K} (hσ : σ τ = τ) :
-    glAut σ (diagTau hτ) = diagTau hτ := by
-  apply Units.ext
-  rw [coe_glAut, coe_diagTau]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [hσ]
-
-private theorem hessGlAutC (σ : K ≃+* K) : glAut σ (cycThree : GL (Fin 3) K) = cycThree := by
-  apply Units.ext
-  rw [coe_glAut, coe_cycThree]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp
 
 private theorem hessPsuFieldD (h : UnitaryFieldData p f K) (hτ : τ ^ 3 = 1) {σ : K ≃+* K}
     (hσ : σ τ = τ) {dU : unitarySU p f K 3} (hdU : (dU : GL (Fin 3) K) = diagTau hτ) :
@@ -209,7 +170,7 @@ private theorem hessDecompUnitary (h : UnitaryFieldData p f K) (hq : 2 < p ^ f) 
       β = MulAut.conj ((dU : unitaryPSU h 3) ^ m * (cU : unitaryPSU h 3) ^ j) *
         psuField h σ := by
   obtain ⟨A, σ, hβ⟩ := exists_psuConj_mul_psuField hq β
-  rcases hessApplyEqOrSq hτ hτ1 σ with hστ | hστ
+  rcases eq_or_eq_sq_of_ringEquiv hτ hτ1 σ with hστ | hστ
   · have hd' : psuConj h A (dU : unitaryPSU h 3) = (dU : unitaryPSU h 3) := by
       have := hd
       rw [hβ, MulAut.mul_apply, hessPsuFieldD h hτ hστ hdU] at this
@@ -292,12 +253,6 @@ section Order72
 
 variable {X : Type} [Group X] [Finite X]
 
-private theorem hessFactorization72 : (72 : ℕ).factorization 2 = 3 := by
-  have h72 : (72 : ℕ) = 2 ^ 3 * 9 := by norm_num
-  rw [h72, Nat.factorization_mul (pow_ne_zero _ two_ne_zero) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
-
 private theorem hessNormal72 {E : Subgroup X} (hX : Nat.card X = 72) (hE9 : Nat.card E = 9)
     (htr : ∀ y₀ ∈ E, y₀ ≠ 1 → ∀ y₁ ∈ E, y₁ ≠ 1 →
       ∃ w ∈ Subgroup.normalizer (E : Set X), w * y₀ * w⁻¹ = y₁) : E.Normal := by
@@ -328,7 +283,7 @@ private theorem hessConjOfFix72 (hX : Nat.card X = 72) {E : Subgroup X} [hEn : E
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨Q⟩ : Nonempty (Sylow 2 X) := inferInstance
   have hQ8 : Nat.card (Q : Subgroup X) = 8 := by
-    rw [Sylow.card_eq_multiplicity, hX, hessFactorization72]
+    rw [Sylow.card_eq_multiplicity, hX, factorization_seventyTwo_two]
     norm_num
   have hEQ : E ⊓ (Q : Subgroup X) = ⊥ := by
     apply Subgroup.eq_bot_of_card_eq
@@ -355,7 +310,7 @@ private theorem hessConjOfFix72 (hX : Nat.card X = 72) {E : Subgroup X} [hEn : E
     Subgroup.mem_sup_of_normal_left.mp (hsup ▸ Subgroup.mem_top x)
   have hQ'8 : Nat.card ((Q : Subgroup X).map α.toMonoidHom) =
       2 ^ (Nat.card X).factorization 2 := by
-    rw [Subgroup.card_map_of_injective α.injective, hQ8, hX, hessFactorization72]
+    rw [Subgroup.card_map_of_injective α.injective, hQ8, hX, factorization_seventyTwo_two]
     norm_num
   obtain ⟨k, hk⟩ := MulAction.exists_smul_eq X Q
     (Sylow.ofCard ((Q : Subgroup X).map α.toMonoidHom) hQ'8)

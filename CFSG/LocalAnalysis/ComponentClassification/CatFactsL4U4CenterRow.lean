@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4CenterData
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4InputsCenter
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4OuterRow
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -21,7 +23,7 @@ theorem mem_of_phi_mem_zpowers {t : H} (ht : t ∈ h.T)
     rw [← map_mul, abar_mul_self, map_one]
   have hinj := GH74.KGroups.inducedHom_injective (K := OddBar h.K) h.isQuasisimple_K.1
   apply Idx.mem_of_actW h hKa ht
-  rcases eq_one_or_eq_of_mem_zpowers hα2 hmem with h1 | h1
+  rcases mem_zpowers_involution hα2 hmem with h1 | h1
   · left
     have h2 : rhoL hKa ⟨t, Idx.mem_W_of_mem_T h ht⟩ = 1 := by
       have := congrArg (fun g : ↥(GAut hKa) => (g : MulAut (LK h))) h1

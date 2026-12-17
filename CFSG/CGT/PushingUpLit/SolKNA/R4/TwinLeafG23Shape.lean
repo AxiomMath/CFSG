@@ -42,7 +42,7 @@ theorem shape_index_sup_eq_two (S : Shape G F₁ F₂) : (S.I₁ ⊔ S.I₂).ind
   refine ⟨S.t, fun b => ?_⟩
   have hnot : ∀ b : G, b ∈ S.I₁ ⊔ S.I₂ → b * S.t ∈ S.I₁ ⊔ S.I₂ → False := fun b hb hbt =>
     S.t_not_mem (by simpa using Subgroup.mul_mem _ (Subgroup.inv_mem _ hb) hbt)
-  rcases Q3Sh.mem_sup_or S b with hb | hbt
+  rcases GH74.Generic.BProg.B2.GenLocG2OuterShape.mem_E_or S b with hb | hbt
   · exact Or.inr ⟨hb, fun hbt => hnot b hb hbt⟩
   · exact Or.inl ⟨hbt, fun hb => hnot b hb hbt⟩
 

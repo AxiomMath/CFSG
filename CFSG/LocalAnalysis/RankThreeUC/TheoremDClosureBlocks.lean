@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeUC.TheoremDClauseCBlocks
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -23,30 +24,6 @@ theorem apply_mem_commV_of_conjAut_eq (hI : BlockData X I) {g : MulAut W} (hgX :
   rw [← h]
   exact Subgroup.mem_map_of_mem _ hv
 
-private theorem mem_stabSub_commV (hI : BlockData X I) {g : MulAut W} (hgX : g ∈ X)
-    {L : Subgroup (MulAut W)} (hL : L ∈ I) (hgL : B1.conjAut g L = L) :
-    g ∈ stabSub (commV L) := by
-  have hgL' : B1.conjAut g⁻¹ L = L := by
-    have := B1.conjAut_inv_conjAut g L
-    rwa [hgL] at this
-  exact S1417.mem_stabSub_of_forall (hI.apply_mem_commV_of_conjAut_eq hgX hL hgL)
-    (hI.apply_mem_commV_of_conjAut_eq (X.inv_mem hgX) hL hgL')
-
-private theorem sl2_center : ∀ a : S1417.SL2, (∀ b : S1417.SL2, a * b = b * a) → a = 1 := by
-  decide
-
-private theorem eq_one_of_central {L : Subgroup (MulAut W)} {U : Subgroup W}
-    (hN : ActsAsNaturalL2 L U) {l : MulAut W} (hl : l ∈ L) (h : ∀ l' ∈ L, l * l' = l' * l) :
-    l = 1 := by
-  obtain ⟨e, -, -⟩ := hN
-  have h1 : e ⟨l, hl⟩ = 1 := by
-    refine sl2_center _ fun b => ?_
-    obtain ⟨x, rfl⟩ := e.surjective b
-    rw [← map_mul, ← map_mul]
-    exact congrArg e (Subtype.ext (h x x.2))
-  have h2 : (⟨l, hl⟩ : L) = 1 := e.injective (by rw [h1, map_one])
-  exact congrArg Subtype.val h2
-
 private theorem conjAut_eq_of_commute {L : Subgroup (MulAut W)} {g : MulAut W}
     (hg : ∀ l ∈ L, g * l = l * g) : B1.conjAut g L = L := by
   have key : ∀ y ∈ L, g⁻¹ * y * g = y := fun y hy => by
@@ -68,7 +45,7 @@ theorem apply_eq_of_commute (hI : BlockData X I) {L : Subgroup (MulAut W)} (hL :
   obtain ⟨l, hlL, hl⟩ := S1417.exists_apply_eq_of_stab hnat hst
     (hI.mem_stabSub_commV hgX hL (conjAut_eq_of_commute hg))
   have hl1 : l = 1 := by
-    refine eq_one_of_central hnat hlL fun l' hl' => ?_
+    refine S1417.eq_one_of_central hnat hlL fun l' hl' => ?_
     have hmem : (l' * l)⁻¹ * (l * l') ∈ L :=
       L.mul_mem (L.inv_mem (L.mul_mem hl' hlL)) (L.mul_mem hlL hl')
     have h1 := S1417.eq_one_of_forall_apply_eq hnat hst hmem (fun u hu => ?_)
@@ -142,12 +119,6 @@ private theorem sl2_gen : ∀ s x y : S1417.SL2, s ^ 2 = 1 → s ≠ 1 → x ^ 3
     ∃ i : Fin 3, ∃ j : Fin 2, y = x ^ (i : ℕ) * s ^ (j : ℕ) := by
   decide +kernel
 
-private theorem pow_apply_eq_of_apply_eq {h : MulAut W} {a : W} (ha : h a = a) (n : ℕ) :
-    (h ^ n) a = a := by
-  induction n with
-  | zero => rfl
-  | succ n ih => rw [pow_succ, MulAut.mul_apply, ha, ih]
-
 theorem apply_eq_of_apply_eq_gen (hI : BlockData X I) {L : Subgroup (MulAut W)} (hL : L ∈ I)
     {t g : MulAut W} (ht : t ∈ L) (hg : g ∈ L) (ht2 : t ^ 2 = 1) (ht1 : t ≠ 1)
     (hg3 : g ^ 3 = 1) (hg1 : g ≠ 1) {a : W} (hta : t a = a) (hga : g a = a) :
@@ -166,15 +137,7 @@ theorem apply_eq_of_apply_eq_gen (hI : BlockData X I) {L : Subgroup (MulAut W)} 
   have hl' : (⟨l, hl⟩ : L) = ⟨g, hg⟩ ^ (i : ℕ) * ⟨t, ht⟩ ^ (j : ℕ) :=
     e.injective (by rw [hij, map_mul, map_pow, map_pow])
   have hl'' : l = g ^ (i : ℕ) * t ^ (j : ℕ) := congrArg Subtype.val hl'
-  rw [hl'', MulAut.mul_apply, pow_apply_eq_of_apply_eq hta, pow_apply_eq_of_apply_eq hga]
-
-private theorem conjAut_cube {g : MulAut W} (hg3 : g ^ 3 = 1) (L : Subgroup (MulAut W)) :
-    B1.conjAut g (B1.conjAut g (B1.conjAut g L)) = L := by
-  have h : g * g * g = 1 := by rw [← pow_three']; exact hg3
-  ext x
-  simp only [B1.mem_conjAut]
-  have e : g⁻¹ * (g⁻¹ * (g⁻¹ * x * g) * g) * g = (g * g * g)⁻¹ * x * (g * g * g) := by group
-  rw [e, h, inv_one, one_mul, mul_one]
+  rw [hl'', MulAut.mul_apply, pow_apply_of_fix hta, pow_apply_of_fix hga]
 
 theorem conjAut_eq_of_card_le_two (hI : BlockData X I) (hcard : I.card ≤ 2) {g : MulAut W}
     (hgX : g ∈ X) (hg3 : g ^ 3 = 1) : ∀ L ∈ I, B1.conjAut g L = L := by

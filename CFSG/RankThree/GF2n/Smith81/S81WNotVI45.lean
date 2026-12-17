@@ -1,6 +1,7 @@
 module
 public import CFSG.RankThree.GF2n.Smith81.LinTLOfConj
 public import CFSG.RankThree.GF2n.Smith81.SubConfigWidth
+import CFSG.Mathlib.LinearAlgebra.Matrix.ToLin
 
 public section
 
@@ -9,20 +10,6 @@ namespace CFSG.RankThree.GF2n.Smith81.MS80NoA2
 open CFSG CFSG.CGT.Timmesfeld75 CFSG.Open CFSG.Assembly.LowTwoRank
   CFSG.RankThree.GF2n CFSG.RankThree.GF2n.Stroth80 CFSG.RankThree.GF2n.Smith81
 open scoped commutatorElement Matrix
-
-private theorem s81w_charP_two {K : Type} [Field K] [Finite K] {f : ℕ} (h : Nat.card K = 2 ^ f) :
-    CharP K 2 := by
-  let : Fintype K := Fintype.ofFinite K
-  have hcard : Fintype.card K = 2 ^ f := by rw [← Nat.card_eq_fintype_card, h]
-  obtain ⟨n, hp, hn⟩ := FiniteField.card K (ringChar K)
-  have hdvd : ringChar K ∣ 2 ^ f := by
-    rw [← hcard, hn]
-    exact dvd_pow_self _ (PNat.ne_zero n)
-  have hpar : ringChar K = 2 :=
-    (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow hdvd)
-  have hc := ringChar.charP K
-  rw [hpar] at hc
-  exact hc
 
 
 private lemma mem_ker_iff_dot {K : Type} [Field K] {n : ℕ} (A : Matrix (Fin n) (Fin n) K)
@@ -39,9 +26,6 @@ private lemma mem_ker_iff_dot {K : Type} [Field K] {n : ℕ} (A : Matrix (Fin n)
     ext i
     have := h (Pi.single i 1)
     simpa using this
-
-private lemma mem_range_self' {K : Type} [Field K] {n : ℕ} (X : Matrix (Fin n) (Fin n) K)
-    (v : Fin n → K) : X *ᵥ v ∈ LinearMap.range (Matrix.mulVecLin X) := ⟨v, by simp⟩
 
 theorem ker_eq_of_range_transpose_eq {K : Type} [Field K] {n : ℕ}
     (A B : Matrix (Fin n) (Fin n) K)
@@ -75,9 +59,6 @@ private lemma mem_ker_of_range {K : Type} [Field K] {n : ℕ} (X : Matrix (Fin n
     v ∈ LinearMap.ker (Matrix.mulVecLin X) := by
   simpa using range_le_ker X hX v hv
 
-private lemma mem_range_self {K : Type} [Field K] {n : ℕ} (X : Matrix (Fin n) (Fin n) K)
-    (v : Fin n → K) : X *ᵥ v ∈ LinearMap.range (Matrix.mulVecLin X) := ⟨v, by simp⟩
-
 theorem flag_of_range_eq {K : Type} [Field K] {n : ℕ}
     (A B : Matrix (Fin n) (Fin n) K) (hA : A * A = 0) (hB : B * B = 0)
     (h : LinearMap.range (Matrix.mulVecLin A) = LinearMap.range (Matrix.mulVecLin B) ∨
@@ -88,13 +69,13 @@ theorem flag_of_range_eq {K : Type} [Field K] {n : ℕ}
   intro v
   rcases h with h | h
   · refine ⟨?_, ?_, ?_⟩
-    · exact mem_ker_of_range B hB _ (h ▸ mem_range_self A v)
-    · intro _; exact h ▸ mem_range_self A v
+    · exact mem_ker_of_range B hB _ (h ▸ mem_range_self' A v)
+    · intro _; exact h ▸ mem_range_self' A v
     · intro hv; exact range_le_ker A hA v (h ▸ hv)
   · have hrk : ∀ w, w ∈ LinearMap.range (Matrix.mulVecLin A) →
         w ∈ LinearMap.ker (Matrix.mulVecLin B) := fun w hw => h ▸ mem_ker_of_range A hA w hw
     refine ⟨?_, ?_, ?_⟩
-    · exact hrk _ (mem_range_self A v)
+    · exact hrk _ (mem_range_self' A v)
     · intro hv
       have : A *ᵥ v = 0 := by
         rw [← h] at hv; simpa using hv
@@ -197,7 +178,7 @@ private lemma Pf_pow_four {K : Type} [Field K] [CharP K 2] {n : ℕ} {c H : Subm
     apply Matrix.toLin'.injective
     apply LinearMap.ext
     intro v
-    simp only [Matrix.toLin'_apply, Matrix.one_mulVec]
+    simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.one_mulVec]
     have : M ^ 4 *ᵥ v = M *ᵥ (M *ᵥ (M *ᵥ (M *ᵥ v))) := by
       simp [pow_succ, Matrix.mulVec_mulVec, mul_assoc]
     rw [this, h4]
@@ -230,15 +211,6 @@ private lemma sq_sub_one_eq_zero {K : Type} [Field K] [CharP K 2] {n : ℕ}
       = (g : Matrix (Fin n) (Fin n) K) * (g : Matrix (Fin n) (Fin n) K) + 1
         - ((g : Matrix (Fin n) (Fin n) K) + (g : Matrix (Fin n) (Fin n) K)) := by noncomm_ring
     _ = 0 := by rw [h1, h2, h2]; simp
-
-private lemma zpow_parity {H : Type} [Group H] (g : H) (hg : g * g = 1) (k : ℤ) :
-    g ^ k = 1 ∨ g ^ k = g := by
-  have hs2' : g ^ (2 : ℤ) = 1 := by rw [zpow_two, hg]
-  rcases Int.even_or_odd' k with ⟨m, rfl | rfl⟩
-  · left
-    rw [zpow_mul, hs2', one_zpow]
-  · right
-    rw [zpow_add, zpow_mul, hs2', one_zpow, one_mul, zpow_one]
 
 section Helpers
 
@@ -386,10 +358,10 @@ theorem isPGroup_Rt (hc : Ctx M Q Z B) (hS : LinSetup M Q Z B n V₁ V₂) (hn :
   obtain ⟨K, fK, finK, hcard, φ, hrange, hker', hZV₁, hV₁Q, hZV₂, hV₂Q, hint, hsup, hs₁, hs₂,
     hswap, hcent⟩ := id hS
   obtain ⟨f, -, hf, -⟩ := hc.hyp.cp
-  have : CharP K 2 := s81w_charP_two (hcard.trans hf)
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (hcard.trans hf)
   have hker : ∀ s : ↥(Lgen M (LB M Q B)), φ s = 1 ↔ (s : G) ∈ Q := fun s => by
     rw [← MonoidHom.mem_ker, hker', Subgroup.mem_subgroupOf]
-  have htS : t ∈ Lgen M (LB M Q B) := le_Lgen_self M (LB M Q B) ht
+  have htS : t ∈ Lgen M (LB M Q B) := le_Lgen_aux M (LB M Q B) ht
   have hsq : ∀ m ∈ M, ∀ x : ↥(Lgen M (LB M Q B)), (x : G) ∈ conjSubgroup m (LB M Q B) →
       φ x * φ x = 1 := by
     intro m hm x hx
@@ -485,7 +457,7 @@ theorem isPGroup_Rt (hc : Ctx M Q Z B) (hS : LinSetup M Q Z B n V₁ V₂) (hn :
     exact pow_four_of_mem_closure_flag (LinearMap.range (Matrix.mulVecLin T))
       (LinearMap.ker (Matrix.mulVecLin T)) hcH Sset (fun g hg => hg) _ hcC
   have hq : ((c : G) ^ 4) ∈ Q := (hker (c ^ 4)).mp h4
-  obtain ⟨k, hk⟩ := isPGroup_Q' hc.hyp ⟨_, hq⟩
+  obtain ⟨k, hk⟩ := Stroth80.isPGroup_Q hc.hyp ⟨_, hq⟩
   refine ⟨k + 2, ?_⟩
   have hk' : ((c : G) ^ 4) ^ 2 ^ k = 1 := by
     have := congrArg Subtype.val hk
@@ -525,7 +497,7 @@ theorem rt_quot_absurd {t : G} {m f : ℕ} (hm : 3 ≤ m) (hq4 : 4 ≤ Nat.card 
   unfold QuotSat IsOmegaPlus at hR
   obtain ⟨hNR', K₂, fK₂, finK₂, ⟨hK₂, hne⟩⟩ := hR
   obtain ⟨e⟩ := hne
-  have : CharP K₂ 2 := s81w_charP_two (hK₂.trans hf)
+  have : CharP K₂ 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (hK₂.trans hf)
   have hdvd := SubCfg.pow_two_mul_sub_one_dvd_card_omegaPlus (K := K₂) (m := m) hm
     (i := 1) le_rfl (by omega)
   rw [← Nat.card_congr e.toEquiv, hcard1, Nat.dvd_one] at hdvd

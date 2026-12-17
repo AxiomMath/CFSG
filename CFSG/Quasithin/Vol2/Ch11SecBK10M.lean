@@ -10,6 +10,7 @@ public import CFSG.Sporadic.Schreier.J1Outer
 public import CFSG.Quasithin.EmptyFaithful.R3c3Rank
 public import CFSG.Quasithin.EmptyFaithful.R3c3Spor
 public import CFSG.Quasithin.EmptyFaithful.R3c3Lie
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -29,12 +30,6 @@ open CFSG.GorensteinWalter
     (e : X ≃* StatedProj (StatedSL 3 K)) : X ≃* projectiveSL 3 K :=
   (e.trans (projectiveSpecialLinearGroupEquivStatedProj 3 K).symm).trans
     (LinearCover.projectiveSpecialLinearEquivProjectiveSL 3 K)
-
-theorem charP_two_of_card {K : Type} [Field K] [Finite K] {f : ℕ} (hK : Nat.card K = 2 ^ f) :
-    CharP K 2 := by
-  have := Fintype.ofFinite K
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact charP_of_card_eq_prime_pow (by rw [← Nat.card_eq_fintype_card, hK])
 
 theorem torusRigid_or_rank
     (X : Type) [Group X] [Finite X] (hX : Milestones.SQTKSimpleList X) :
@@ -69,12 +64,12 @@ theorem torusRigid_or_rank
     rcases h3 with ⟨hf, hm⟩ | ⟨hf, hm⟩ | ⟨hf, hm⟩ | ⟨hf, hm⟩ | ⟨hf, hm⟩ | ⟨hf, hm⟩ |
       ⟨hfo, hf3, hm⟩ | ⟨hfo, hf3, hm⟩
     · obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := hm
-      have := charP_two_of_card hK
+      have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
       exact Or.inl (L2.torusRigid_psl2.of_mulEquiv (psl2EquivOfModel e).symm)
     · rcases Nat.even_or_odd f with hfe | hfo
       · exact Or.inr (R3c3.two_le_pRank_three_isPSL_three_two_even hfe hm)
       · obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := hm
-        have := charP_two_of_card hK
+        have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
         exact Or.inl ((L3.torusRigid_L3 hfo hK).of_mulEquiv (projSL3EquivOfModel e).symm)
     · rcases Nat.even_or_odd f with hfe | hfo
       · obtain ⟨⟨hℓ, hm1, -, -⟩, K, _, _, hK, ⟨e⟩⟩ := hm

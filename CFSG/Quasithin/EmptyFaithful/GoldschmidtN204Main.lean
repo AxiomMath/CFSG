@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtN204Five
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtN204Cen
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtN204Mod
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -33,7 +34,7 @@ theorem charTwoMod_G₂ (hcen : ∀ k ∈ K₁, ∀ q ∈ pCoreOf 2 (g0Of T Mc M
   have hX : g2Of T K₁ ≤ Subgroup.normalizer (pCoreOf 2 (g0Of T Mc M K₁) : Set G) :=
     c.G₂_le_G₀.trans (le_normalizer_pCoreOf 2 _)
   refine charTwoMod_of_odd hX fun x hx hodd hxP => ?_
-  have hxK : x ∈ K₁ := mem_of_odd_of_mem_sup c.S_pgroup S_le_normalizer_K₁ hx hodd
+  have hxK : x ∈ K₁ := odd_mem_of_sup c.S_pgroup S_le_normalizer_K₁ hx hodd
   exact eq_one_of_odd_of_centralizes c.charTwo_K₁S hx hodd (hcen x hxK) hxP
 
 theorem charTwoMod_G₁ (hJ : thompsonJ T ≤ sOf T K₁) (hU : IsUniqueM (yOf152 T Mc M ⊔ T) M)
@@ -61,7 +62,7 @@ theorem charTwoMod_G₁ (hJ : thompsonJ T ≤ sOf T K₁) (hU : IsUniqueM (yOf15
   have hxG₀ : x ∈ g0Of T Mc M K₁ := c.G₁_le_G₀ hx
   have hx'P : ∀ q ∈ P₁, ⁅x', q⁆ ∈ Q₀ := fun q hq => c.commutator_pow_mem hxG₀ hxP _ hq
   have hx'N : x' ∈ yOf152 T Mc M ⊔ borelOf K₁ (sOf T K₁) := by
-    refine mem_of_odd_of_mem_sup c.S_pgroup c.S_le_normalizer_YB₂ ?_ hx'odd
+    refine odd_mem_of_sup c.S_pgroup c.S_le_normalizer_YB₂ ?_ hx'odd
     rw [← c.G₁_eq]
     exact hx'G₁
   have hx'p : x' ^ p ^ 1 = 1 := by rw [pow_one, ← hx'ord]; exact pow_orderOf_eq_one x'

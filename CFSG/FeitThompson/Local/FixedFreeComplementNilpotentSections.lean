@@ -8,6 +8,8 @@ import CFSG.FeitThompson.Local.CoprimeSolvableFixedCosetLifting
 import CFSG.FeitThompson.Local.CoprimeActionSelfCentralizingFixedPGroup
 import CFSG.FeitThompson.Representations.FixedPointFreeComplementOrderBounds
 import CFSG.FeitThompson.Foundations.AbelianSolvable
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.Defs
 
 public section
 
@@ -80,13 +82,6 @@ theorem quotientAut_isInvariantSubgroup_subgroupOf [K.Normal] [N.Normal] (a : �
   induction q using QuotientGroup.induction_on with
   | _ x => rw [IsInvariantSubgroup.quotientAut_mk, factorConj_apply_mk]; rfl
 
-theorem zpow_apply_eq_self {M : Type*} [Group M] {φ : MulAut M} {x : M} (h : φ x = x) (k : ℤ) :
-    (φ ^ k) x = x := by
-  have hφ : φ ∈ MulAction.stabilizer (MulAut M) x := by
-    rw [MulAction.mem_stabilizer_iff, MulAut.smul_def]; exact h
-  have h2 := (MulAction.stabilizer (MulAut M) x).zpow_mem hφ k
-  rwa [MulAction.mem_stabilizer_iff, MulAut.smul_def] at h2
-
 theorem fixedPointFree_factorConj_of_isSolvable [Finite L] [K.Normal] [N.Normal]
     [Group.IsSolvable ↥K] (hC : ∀ v ∈ E, v ≠ 1 → K ⊓ Subgroup.centralizer {v} = ⊥) (hu : u ∈ E)
     (hu1 : u ≠ 1) :
@@ -96,7 +91,7 @@ theorem fixedPointFree_factorConj_of_isSolvable [Finite L] [K.Normal] [N.Normal]
   have huA : u ∈ A := Subgroup.mem_zpowers u
   have hAE : A ≤ E := Subgroup.zpowers_le.2 hu
   have : IsMulCommutative ↥A := Subgroup.zpowers_isMulCommutative u
-  have : Group.IsSolvable ↥A := isSolvable_of_isMulCommutative
+  have : Group.IsSolvable ↥A := Group.instIsSolvableOfIsMulCommutative
   set ρ : ↥A →* MulAut ↥K := conjSubgroupAut K A with hρ
   have hN : IsInvariantSubgroup ρ (N.subgroupOf K) :=
     isInvariantSubgroup_subgroupOf_conjSubgroupAut
@@ -112,7 +107,7 @@ theorem fixedPointFree_factorConj_of_isSolvable [Finite L] [K.Normal] [N.Normal]
     intro a
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 a.2
     rw [quotientAut_isInvariantSubgroup_subgroupOf, ← hk, map_zpow]
-    exact zpow_apply_eq_self hq k
+    exact CFSG.zpow_apply_eq_self hq k
   have hmem : q ∈ FixedPoints.subgroup hN.quotientAut.range (↥K ⧸ N.subgroupOf K) :=
     (mem_fixedPoints_range_iff _).2 hqA
   rwa [fixedPoints_quotientAut_range_of_isSolvable_subgroup hN hcop, hfixK, Subgroup.map_bot,
@@ -144,8 +139,5 @@ theorem mem_of_conj_mul_inv_mk_eq [Finite L] [H.Normal] [K.Normal] [N.Normal]
   have := (factorConj_eq_self_iff_eq_one hKH hC hu hu1 _).1 h
   rw [QuotientGroup.eq_one_iff, mem_subgroupOf] at this
   exact this
-
-theorem index_eq_natCard_of_isComplement' (h : H.IsComplement' E) : H.index = Nat.card ↥E :=
-  h.symm.index_eq_card
 
 end CFSG.FeitThompson

@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.TL4LieZ2M11Gen
 public import CFSG.ClassicalInvolution.Q3.TL4LieZ2Ck
 public import CFSG.ClassicalInvolution.Q3.TL4LinkZ2Exit
 public import Certificates.Certificate55123
+import Certificates.Kernel.Misc.KGroups.M11Valid
 
 public section
 
@@ -17,7 +18,7 @@ theorem linkZ2Model_m11 {X : Type} [Group X] [Finite X] {Φ : Set (Subgroup X)}
   obtain ⟨ψ, hψ, hker, -⟩ := hshape
   have hinj : Function.Injective ψ := by
     rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-    exact hker.trans (le_of_eq Q3W.center_m11_eq_bot)
+    exact hker.trans (le_of_eq ComponentClassification.RankTwoSporadic.M11.m11_center_eq_bot)
   let e : X ≃* ↥NativeSporadic.M11 := (MulEquiv.ofBijective ψ ⟨hinj, hψ⟩).symm
   have : IsSimpleGroup ↥NativeSporadic.M11 := Q3.isSimpleGroup_m11_kernel
   have hs : IsSimpleGroup X := e.isSimpleGroup
@@ -31,14 +32,14 @@ theorem linkZ2Model_m11 {X : Type} [Group X] [Finite X] {Φ : Set (Subgroup X)}
     rw [← Subgroup.map_eq_bot_iff_of_injective _ (f := (eF.trans e).toMonoidHom)
       (eF.trans e).injective, show (Subgroup.center ↥(genFittingFStar X)).map
         (eF.trans e).toMonoidHom = Subgroup.center ↥NativeSporadic.M11 from
-          Subgroup.map_center_eq (eF.trans e), Q3W.center_m11_eq_bot]
+          Subgroup.map_center_eq (eF.trans e), ComponentClassification.RankTwoSporadic.M11.m11_center_eq_bot]
   have hα : AutAlphaPairs ↥(genFittingFStar X) :=
     autAlphaPairs_of_model165Aut model165Aut_proved
       (Or.inl ⟨eF.isSimpleGroup, Or.inr ⟨eF.trans e⟩⟩) hZ
   obtain ⟨Mo, hMP, hMA⟩ := M11.autModel (K := X) ⟨e⟩
   have h163 := concl163_of_autModel Mo (LP := elemsT M11.Q) (LA := elemsT M11.Q)
-    (reps := pickReps (elemsT M11.Q)) (fun g => by rw [hMP]; exact mem_elemsT _ M11.Q_ok g)
-    (fun g hg => (mem_elemsT _ M11.Q_ok g).2 (hMA ▸ hg)) (hMP.le.trans hMA.ge)
+    (reps := pickReps (elemsT M11.Q)) (fun g => by rw [hMP]; exact mem_elemsT _ CertificateChecks.KernelMisc.M11C.valid g)
+    (fun g hg => (mem_elemsT _ CertificateChecks.KernelMisc.M11C.valid g).2 (hMA ▸ hg)) (hMP.le.trans hMA.ge)
     Certificates.certificate55123.2 hsec.1
   have hinv : ∀ w : ↥NativeSporadic.M11, orderOf w = 2 → w * w = 1 ∧ w ≠ 1 := fun w hw =>
     ⟨by rw [← sq, ← hw, pow_orderOf_eq_one], fun h => by rw [h, orderOf_one] at hw; omega⟩

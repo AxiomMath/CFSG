@@ -5,6 +5,9 @@ public import CFSG.ClassicalInvolution.Asc77.AscT3CIIOmega
 public import CFSG.ClassicalInvolution.Asc77.AscT3CIIC7
 public import CFSG.ClassicalInvolution.Asc77.AscT8Basic
 public import CFSG.ClassicalInvolution.Asc77.AscT7ABasic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -18,13 +21,6 @@ open scoped commutatorElement
 section Commutators
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem mem_centralizer_singleton_of_conj_eq {c z : G} (h : c * z * c⁻¹ = z) :
-    c ∈ Subgroup.centralizer ({z} : Set G) := by
-  rw [Subgroup.mem_centralizer_singleton_iff]
-  rw [mul_inv_eq_iff_eq_mul] at h
-  exact h
 
 theorem commutator_mem_oddCore_sup {M M' T : Subgroup G}
     (hM'M : M' ≤ Subgroup.normalizer (M : Set G)) (hMM' : M ≤ Subgroup.normalizer (M' : Set G))
@@ -42,7 +38,7 @@ theorem commutator_mem_oddCore_sup {M M' T : Subgroup G}
   intro x hx n hn
   rw [← SetLike.mem_coe, Subgroup.coe_mul_of_right_le_normalizer_left M M' hM'M] at hn
   obtain ⟨m, hm, m', hm', rfl⟩ := hn
-  rw [commutatorElement_mul_right']
+  rw [cmE_mul_right]
   refine (oddCoreOf _).mul_mem (hOM (hc x hx m hm)) ?_
   exact mem_normalizer_oddCoreOf_of_mem_normalizer
     (Subgroup.le_normalizer (Subgroup.mem_sup_left hm)) (hOM' (hc' x hx m' hm'))
@@ -99,7 +95,7 @@ theorem aSet_mem_dComp (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmegaMod p f 
     hΩ.le_normalizer_of_twin hM hMsΩ (Ne.symm hMsM) hv.hzK hzMs
   have hcN := commutator_mem_oddCore_sup hMsN hMN hcM hcMs
   obtain ⟨q, hqN₀, hqfix⟩ := exists_conj_fixed_involution (N₀ := M ⊔ Ms) hT2 hzJM hv.hzJ.sq
-    (fun x hx => mem_normalizer_sup (hTN hx) (hTMs hx)) (fun x hx => hcN x hx zJ hzJM)
+    (fun x hx => mem_normalizer_sup_of_mem (hTN hx) (hTMs hx)) (fun x hx => hcN x hx zJ hzJM)
   have hqM : q ∈ Subgroup.normalizer (M : Set G) := (sup_le Subgroup.le_normalizer hMsN) hqN₀
   have hJ''Ω : conjSub q J' ∈ Ω := hΩ.conjInvariant q J' hv.mem
   have hzJ'' : IsUniqueInvolution (conjSub q J') (q * zJ * q⁻¹) := hv.hzJ.conj q

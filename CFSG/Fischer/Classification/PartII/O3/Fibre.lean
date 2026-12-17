@@ -2,6 +2,8 @@ module
 
 public import CFSG.Fischer.Classification.PartII.O3.Core
 public import CFSG.Fischer.Classification.Basic.Transitivity
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 

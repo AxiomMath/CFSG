@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma4DIStep6D
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -19,35 +22,15 @@ abbrev kcSub (T L V V₁ : Subgroup G) (g : G) : Subgroup G :=
   centerOf (i128 T L V V₁) ⊔ CFSG.conjugate V₁ g
 
 omit [Finite G] in
-theorem mem_centerOf_iff' {X : Subgroup G} {x : G} :
-    x ∈ centerOf X ↔ x ∈ X ∧ ∀ y ∈ X, y * x = x * y := by
-  unfold centerOf
-  rw [Subgroup.mem_inf, Subgroup.mem_centralizer_iff]
-  exact Iff.rfl
-
-omit [Finite G] in
-theorem conj_centerOf_mem {X : Subgroup G} {g : G} (hg : g ∈ Subgroup.normalizer (X : Set G))
-    {x : G} (hx : x ∈ centerOf X) : g * x * g⁻¹ ∈ centerOf X := by
-  rw [mem_centerOf_iff'] at hx ⊢
-  refine ⟨(Subgroup.mem_normalizer_iff.1 hg x).1 hx.1, fun y hy => ?_⟩
-  have hy' : g⁻¹ * y * g ∈ X := by
-    have h := (Subgroup.mem_normalizer_iff.1 (Subgroup.inv_mem _ hg) y).1 hy
-    simpa using h
-  have hc := hx.2 _ hy'
-  calc y * (g * x * g⁻¹) = g * (g⁻¹ * y * g * x) * g⁻¹ := by group
-    _ = g * (x * (g⁻¹ * y * g)) * g⁻¹ := by rw [hc]
-    _ = g * x * g⁻¹ * y := by group
-
-omit [Finite G] in
 theorem conj_centerOf_eq {X : Subgroup G} {g : G} (hg : g ∈ Subgroup.normalizer (X : Set G)) :
     CFSG.conjugate (centerOf X) g = centerOf X := by
   apply le_antisymm
   · intro x hx
-    have h := (mem_conj'.1 hx)
-    have h2 := conj_centerOf_mem (Subgroup.inv_mem _ hg) h
+    have h := (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hx)
+    have h2 := F112R.St84.conj_mem_centerOf_of_mem_normalizer (Subgroup.inv_mem _ hg) h
     simpa [mul_assoc] using h2
   · intro x hx
-    exact mem_conj'.2 (conj_centerOf_mem hg hx)
+    exact ASVolI.ChIJK.burnsideI2BN_mem_conjugate.2 (F112R.St84.conj_mem_centerOf_of_mem_normalizer hg hx)
 
 theorem gN_i128 (h1289 : Lemma12_8_9W) {T L V V₁ V₂ : Subgroup G}
     (hs : Setting1282One G T L V 4 V₁ V₂) {g : G} (hgP : g ∈ p128 T L V)
@@ -112,9 +95,9 @@ theorem kcSub_le_Dg (h1289 : Lemma12_8_9W) (h1222 : Stmt12_2_2) (h12213 : Stmt12
   have hgI := gN_i128 h1289 hs hgP hgN
   apply sup_le
   · intro c hc
-    rw [mem_conj']
-    exact centerOf_I2_le_zU h12810 hs hgP hgN (conj_centerOf_mem hgI hc)
-  · exact conj_mono' (V₁_le_zU h1222 h12213 hs) g
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
+    exact centerOf_I2_le_zU h12810 hs hgP hgN (F112R.St84.conj_mem_centerOf_of_mem_normalizer hgI hc)
+  · exact GH74.GLS.C3.Layer1.Back.conjugate_le_conjugate' (V₁_le_zU h1222 h12213 hs) g
 
 theorem ker_Dg (h12810 : Lemma12_8_10) {T L V V₁ V₂ : Subgroup G}
     (hs : Setting1282One G T L V 4 V₁ V₂) {g : G} (hgP : g ∈ p128 T L V)
@@ -247,7 +230,7 @@ theorem F_star (h1222 : Stmt12_2_2) (h12213 : Stmt12_2_13) (h1289 : Lemma12_8_9W
       _ = g⁻¹ * (y₀ * (g * v * g⁻¹)) * g := by rw [hc]
       _ = y₁ * v := by rw [hy₁def]; group
   have hy₁3 : orderOf y₁ = 3 := by
-    have h := conj_orderOf g⁻¹ y₀
+    have h := ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq g⁻¹ y₀
     rw [inv_inv] at h
     rw [hy₁def, h, hy₀3]
   have hy₁K : y₁ ∈ K₁ :=
@@ -285,12 +268,12 @@ theorem F_star (h1222 : Stmt12_2_2) (h12213 : Stmt12_2_13) (h1289 : Lemma12_8_9W
     intro h
     have hk : k₁ = 1 := kap.injective (h.trans (map_one kap).symm)
     have hρ : D.ρ ⟨y₁, hy₁U⟩ = 1 := congrArg Subtype.val hk
-    exact order_three_not_mem_two_group (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K₁)
+    exact false_of_orderOf_three_mem (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K₁)
       ((hker y₁ hy₁K hy₁U).1 hρ) hy₁3
   have hγord : orderOf (kap k₁) = 3 := orderOf_eq_prime hγ3 hγ1
   set d : G := g⁻¹ * x * g with hd_def
   have hgd : g * d * g⁻¹ = x := by rw [hd_def]; group
-  have hdZ : d ∈ CFSG.conjugate (zU128 V V₁) g := mem_conj'.2 (by rw [hgd]; exact hx)
+  have hdZ : d ∈ CFSG.conjugate (zU128 V V₁) g := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.2 (by rw [hgd]; exact hx)
   have hdN1 : d ∈ Subgroup.normalizer (V₁ : Set G) := (Dg_mem_normalizers h12813 hs hgP hgN hdZ).1
   have hdN : d ∈ Subgroup.normalizer (u128 V V₁ : Set G) :=
     (Dg_mem_normalizers h12813 hs hgP hgN hdZ).2
@@ -304,7 +287,7 @@ theorem F_star (h1222 : Stmt12_2_2) (h12213 : Stmt12_2_13) (h1289 : Lemma12_8_9W
     exact Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.2 hρdDg)
   set c : G := y₁ * d * y₁⁻¹ * d⁻¹ with hc_def
   have hcK : c ∈ kcSub T L V V₁ g := by
-    rw [← conj_wc_eq_kc h1289 hs hgP hgN, mem_conj']
+    rw [← conj_wc_eq_kc h1289 hs hgP hgN, ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     have e : g * c * g⁻¹ = y₀ * x * y₀⁻¹ * x⁻¹ := by
       rw [hc_def, hy₁def, hd_def]; group
     rw [e]
@@ -340,7 +323,7 @@ theorem F_star (h1222 : Stmt12_2_2) (h12213 : Stmt12_2_13) (h1289 : Lemma12_8_9W
   have hdW : d ∈ CFSG.conjugate (wcSub T L V V₁) g := by
     rw [conj_wc_eq_kc h1289 hs hgP hgN]
     exact hdKc
-  have := mem_conj'.1 hdW
+  have := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hdW
   rw [hgd] at this
   exact this
 

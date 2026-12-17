@@ -42,9 +42,9 @@ theorem sol78Thm412CatFS_of_inputs (hG2 : G2FixedCatalog) (hCo1 : Co1G24Centre) 
   rcases hG2 n hn ↥N' hF.isSimpleGroup hna hcat σ hσ Q hle hcomp hne hLQ with hS | ⟨rfl, hCo⟩
   · exact Or.inl ⟨n, hn, hS⟩
   · have hLc : LieModel (↥Q ⧸ center ↥Q) .G2 0 2 2 :=
-      CFSG.LieType.CurtisTits.lieModel_of_mulEquiv
+      LieModel.of_mulEquiv
         (CFSG.ComponentClassification.CatFC.quotientCenterEquiv e).symm hL
-    exact Or.inr ⟨CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e
+    exact Or.inr ⟨LieModel.of_mulEquiv e
       (hCo1 ↥N' hF.isSimpleGroup hna σ hσ Q hle hcomp2 hne hZ hLc hCo), hCo⟩
 
 end CFSG.EvenSporadicStandard.Induction

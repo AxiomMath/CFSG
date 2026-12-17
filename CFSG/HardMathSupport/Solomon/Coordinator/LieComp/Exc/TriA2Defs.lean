@@ -108,3 +108,40 @@ structure FrameHyp (σ : K →+* K) (F : Subfield K) (d μ : Kˣ) : Prop where
   sm : (d : K) * σ (μ : K) = μ
 
 end CFSG.HardMathSupport.Solomon.Coordinator.LieComp.TriA2
+
+end
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.LieComp.TriA2
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Steinberg
+open CFSG.LieType.Steinberg.TwistedD4
+set_option linter.unusedSectionVars false
+variable {K : Type} [Field K]
+
+public theorem triple_eq {i j k : ℕ} {a a' b b' c c' : K} (ha : a = a') (hb : b = b')
+    (hc : c = c') : xa i a * xa j b * xa k c = xa i a' * xa j b' * xa k c' := by
+  subst ha hb hc
+  rfl
+
+end CFSG.HardMathSupport.Solomon.Coordinator.LieComp.TriA2
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.LieComp.TriA2
+open scoped commutatorElement
+set_option linter.unusedSectionVars false
+variable {K : Type} [Field K] {σ : K →+* K} {F : Subfield K} {d : Kˣ} {μ : Kˣ}
+
+public theorem rel_cube (H : FrameHyp σ F d μ) : (d : K) ^ 3 = 1 := by
+  simpa using congrArg Units.val H.d3
+
+end CFSG.HardMathSupport.Solomon.Coordinator.LieComp.TriA2
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.LieComp.TriA2
+open scoped commutatorElement
+set_option linter.unusedSectionVars false
+variable {K : Type} [Field K] {σ : K →+* K} {F : Subfield K} {d : Kˣ} {μ : Kˣ}
+
+public theorem rel_sigma_mu (H : FrameHyp σ F d μ) : σ (μ : K) = (d : K) ^ 2 * μ := by
+  linear_combination ((d : K) ^ 2) * H.sm - (σ (μ : K)) * rel_cube H
+
+end CFSG.HardMathSupport.Solomon.Coordinator.LieComp.TriA2

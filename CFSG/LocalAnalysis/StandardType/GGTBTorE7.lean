@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTBTorE7Cover
 public import CFSG.LocalAnalysis.StandardType.GGTorusE7Lang
 public import CFSG.LocalAnalysis.StandardType.GGTorusE7Split
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public noncomputable section
 
@@ -25,14 +26,14 @@ theorem ggTorusTorData_E7_split_standard {K : Type} [Field K] [Finite K] [CharP 
   let E := TableBExc.torusPow .E7 K p
   let φ := E7SplitTorus.coordHom (K := K)
   let n := E7SplitTorus.simpleRep (K := K)
-  obtain ⟨l⟩ := E8SplitTorus.exists_rootValue_equiv (K := K)
+  obtain ⟨l⟩ := exists_unitValue_equiv (K := K)
   have hζ1 : ζ ≠ 1 := by
     intro h
     rw [h, orderOf_one] at hζo
     exact hp.ne_one hζo.symm
   have hC : Tag.E7.cartan = CartanMatrix.E 7 := cartanE_eq 7
   have hM : coxeterMatrix (CFSG.LieType.Chevalley.isFiniteType_cartan .E7) = CoxeterMatrix.E₇ :=
-    FrameRoute.coxeterE7_eq.symm
+    pnx_hmat_E7.symm
   suffices h : GGTorusTorData (Nat.card K - 1) Tag.E7.rank Tag.E7.cartan
       (coxeterMatrix (CFSG.LieType.Chevalley.isFiniteType_cartan .E7))
       (adjointGroup .E7 K) (E.map
@@ -48,7 +49,7 @@ theorem ggTorusTorData_E7_split_standard {K : Type} [Field K] [Finite K] [CharP 
     have hpos : 1 < Nat.card K := Finite.one_lt_card
     exact ⟨k - 1, by omega⟩
   have hdet : IsUnit ((Tag.E7.cartan.det : ℤ) : ZMod (Nat.card K - 1)) := by
-    rw [det_cartan_E7]
+    rw [CFSG.LieType.Chevalley.det_cartan_E7]
     simpa using (ZMod.isUnit_iff_coprime 2 (Nat.card K - 1)).mpr
       (Nat.coprime_two_left.mpr hm)
   obtain ⟨B, hCB', hBC'⟩ := exists_int_matrix_inverse_mod_of_isUnit_det Tag.E7.cartan hdet
@@ -78,7 +79,7 @@ theorem ggTorusTorData_E7_split {K : Type} [Field K] [Finite K] [CharP K 2]
     exact congrArg (fun f => E.map f) (by
       apply MonoidHom.ext
       intro x
-      exact congr_conj e x)
+      exact congr_conj' e x)
   exact GGTorusTorData.of_inner_model e hA (ggTorusTorData_E7_split_standard hp hp2 hq)
 
 
@@ -104,7 +105,7 @@ theorem ggTorusTorData_E7_plus {K : Type} [Field K] [Finite K] [CharP K 2]
       exact finite_fixed_le_map_adjointGroup_E7 Fr hFr X hXC hXF
   let φ := ScalarLangTorus.coordHom F.D Fr hFr hΦ F.n_eq hw hrat
   have hφ : Function.Injective φ := ScalarLangTorus.coordHom_injective F.D Fr hFr hΦ F.n_eq hw hrat
-  obtain ⟨l⟩ := E8ScalarTorus.exists_rootValue_equiv (K := K)
+  obtain ⟨l⟩ := ScalarLangTorus.exists_rootValue_equiv (K := K)
   have hζm : ζ ^ (Nat.card K + 1) = 1 := by
     obtain ⟨k, hk⟩ := hq
     rw [hk, pow_mul, hζ, one_pow]
@@ -117,7 +118,7 @@ theorem ggTorusTorData_E7_plus {K : Type} [Field K] [Finite K] [CharP K 2]
     exact hp.ne_one hζo.symm
   have hC : Tag.E7.cartan = CartanMatrix.E 7 := cartanE_eq 7
   have hM : coxeterMatrix (CFSG.LieType.Chevalley.isFiniteType_cartan .E7) = CoxeterMatrix.E₇ :=
-    FrameRoute.coxeterE7_eq.symm
+    pnx_hmat_E7.symm
   suffices h : GGTorusTorData (Nat.card K + 1) Tag.E7.rank Tag.E7.cartan
       (coxeterMatrix (CFSG.LieType.Chevalley.isFiniteType_cartan .E7))
       (adjointGroup .E7 K) (E.map
@@ -131,7 +132,7 @@ theorem ggTorusTorData_E7_plus {K : Type} [Field K] [Finite K] [CharP K 2]
       exact FiniteField.even_card_of_char_two (ringChar.eq K 2)
     exact hEven.add_one
   have hdet : IsUnit ((Tag.E7.cartan.det : ℤ) : ZMod (Nat.card K + 1)) := by
-    rw [det_cartan_E7]
+    rw [CFSG.LieType.Chevalley.det_cartan_E7]
     simpa using (ZMod.isUnit_iff_coprime 2 (Nat.card K + 1)).mpr
       (Nat.coprime_two_left.mpr hm)
   obtain ⟨B, hCB', hBC'⟩ := exists_int_matrix_inverse_mod_of_isUnit_det Tag.E7.cartan hdet

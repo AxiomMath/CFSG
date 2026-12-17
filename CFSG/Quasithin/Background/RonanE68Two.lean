@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.Background.RonanE68Sp4
 public import CFSG.Quasithin.Background.RonanE611Comp
 public import CFSG.Quasithin.Background.ONanE68S8
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -21,9 +25,9 @@ theorem card_commutator_eq_of_decomp (h : HypE61 T M V) {C X : Subgroup G} (hCV 
     (hXN : X ≤ Subgroup.normalizer (V : Set G)) (hinf : ⁅V, X⁆ ⊓ C = ⊥)
     (hsup : ⁅V, X⁆ ⊔ C = V) : Nat.card ↥⁅V, X⁆ = 2 ^ E3.mQuot V C := by
   have hV := h.isElemAbelian
-  have hWV := commutator_le_left (V := V) hXN
+  have hWV := commutator_le_left_of_le_normalizer (A := V) hXN
   have h1 := card_mul_eq_of_inf_sup (U := ⁅V, X⁆) (W := C) hinf hsup
-    (fun w hw c hc => B2F.isElemAbelian_comm hV (hWV hw) (hCV hc))
+    (fun w hw c hc => LocalAnalysis.RankThreeTheoremC.parity_comm hV (hWV hw) (hCV hc))
   have h2 := E3.card_eq_two_pow_mul h.isPGroup_V hCV
   rw [h1] at h2
   have hpos : 0 < Nat.card ↥C := Nat.card_pos
@@ -58,10 +62,10 @@ theorem rootClause_sp4 (h : HypE61 T M V) (hU : U ∈ gammaE64 V M)
   have hq : CFSG.IsQuasisimple ↥L := BenderBranch.isQuasisimple_of_isComponentIn hL
   have hs : IsSimpleGroup ↥L :=
     CFSG.ClassicalGroups.Symplectic.isSimpleGroup_of_statedClassicalModel_PSp _ 2 2 n hm
-  have hZ : Subgroup.center ↥L = ⊥ := center_eq_bot_of_simple_quasisimple hq hs
+  have hZ : Subgroup.center ↥L = ⊥ := RankThree.PartTwo.Sec15.ThmC.thmc_center_eq_bot hq hs
   have hVPL : ⁅V, P⁆ ≤ L :=
     CFSG.Quasithin.RonanE611.commutator_le_of_normalizes hVN' inf_le_left
-  have hWV : ⁅V, P⁆ ≤ V := commutator_le_left hPN
+  have hWV : ⁅V, P⁆ ≤ V := commutator_le_left_of_le_normalizer hPN
   have hWS : ⁅V, P⁆ ≤ S := le_inf (hWV.trans h.le_inf_centralizer) hVPL
   have hWc : ∀ w ∈ ⁅V, P⁆, ∀ s ∈ S, w * s = s * w := fun w hw s hs' =>
     Subgroup.mem_centralizer_iff.1 (hs'.1.2 : s ∈ Subgroup.centralizer (V : Set G)) w (hWV hw)
@@ -72,12 +76,12 @@ theorem rootClause_sp4 (h : HypE61 T M V) (hU : U ∈ gammaE64 V M)
     rw [card_commutator_eq_of_decomp h inf_le_left hPN hdec.1 hdec.2, hmq]
   have hWn : ∀ p ∈ P, ∀ w ∈ ⁅V, P⁆, p * w * p⁻¹ ∈ ⁅V, P⁆ := fun p hp w hw =>
     (Subgroup.mem_normalizer_iff.1
-      (mem_normalizer_commutator (hPN hp) (Subgroup.le_normalizer hp)) w).1 hw
+      (mem_normalizer_commutator_of_mem (hPN hp) (Subgroup.le_normalizer hp)) w).1 hw
   obtain ⟨K, _, _, _, φ, hK, hφ⟩ := Sp4G.exists_adapted hn hm hSL
   obtain ⟨i, hWi, -⟩ := Sp4G.parabolic hn hK hφ hSL inf_le_left hPS (ne_of_lt hPlt) hPmax hWS hWc
     hWn hW2 hWcard
   have hCN : C ≤ Subgroup.normalizer ((⁅V, P⁆ : Subgroup G) : Set G) :=
-    le_normalizer_of_commute fun c hc w hw => by
+    CFSG.q_normalizes_of_comm fun c hc w hw => by
       have := hVPL hw
       exact (Subgroup.mem_centralizer_iff.1 hc.2 w this).symm
   have hdec' : ∀ v ∈ V, ∃ w ∈ ⁅V, P⁆, ∀ x ∈ L, v * x * v⁻¹ = w * x * w⁻¹ := by

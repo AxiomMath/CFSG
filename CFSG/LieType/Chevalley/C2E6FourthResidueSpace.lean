@@ -5,6 +5,8 @@ public import CFSG.Timmesfeld.Orders.ClassicalOmega
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointIsometryRegular
 import all CFSG.Fischer.F4
 public import CFSG.LieType.Chevalley.C2E6RootRestrictionD
+import CFSG.Init.Data.Fin.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -23,9 +25,6 @@ abbrev qBin : QuadraticForm (ZMod 2) (Fin 2 → ZMod 2) := binaryForm (ZMod 2) 1
 theorem qBin_apply (z : Fin 2 → ZMod 2) : qBin z = z 0 ^ 2 + z 0 * z 1 + z 1 ^ 2 := by
   rw [binaryForm_apply]
   ring
-
-theorem sq_add_add_one_ne_zero : ∀ s : ZMod 2, s ^ 2 + 1 * s + 1 ≠ 0 := by
-  decide
 
 theorem qBin_anisotropic : qBin.Anisotropic := by
   intro z hz
@@ -75,9 +74,6 @@ instance : Finite (V0 ≃ₗ[ZMod 2] V0) :=
     LinearEquiv.ext (congrFun h)
 
 abbrev tVec (j : Fin 2) : V0 := (0, Pi.single j 1)
-
-theorem castSucc_ne_three : ∀ i : Fin 3, i.castSucc ≠ (3 : Fin 4) := by
-  decide
 
 theorem three_ne_castSucc : ∀ i : Fin 3, (3 : Fin 4) ≠ i.castSucc := by
   decide
@@ -527,21 +523,21 @@ theorem frob8_embed (v : V0) : frob8 (embed v) = embed (sMinus v) := by
 theorem regular_Qminus : (polarBilin Qminus).Nondegenerate ∧
     ∃ T : Submodule (ZMod 2) V0, finrank (ZMod 2) T = 3 ∧ ∀ x ∈ T, Qminus x = 0 :=
   ⟨polar_nondegenerate_isometry eMinus
-      (regular_quadMinus (n := 4) (by norm_num) sq_add_add_one_ne_zero).1,
+      (regular_quadMinus (n := 4) (by norm_num) omHirrZ).1,
     singular_three_isometry eMinus
-      (regular_quadMinus (n := 4) (by norm_num) sq_add_add_one_ne_zero).2⟩
+      (regular_quadMinus (n := 4) (by norm_num) omHirrZ).2⟩
 
 theorem commutator_orthogonalGroup_Qminus :
     ⁅TauCeti.QuadraticMap.orthogonalGroup Qminus, TauCeti.QuadraticMap.orthogonalGroup Qminus⁆ =
       orthElementaryGroup Qminus :=
   derived_eq_elementary_isometry eMinus
-    (commutator_orthogonalGroup_quadMinus (n := 4) (by norm_num) sq_add_add_one_ne_zero)
+    (commutator_orthogonalGroup_quadMinus (n := 4) (by norm_num) omHirrZ)
 
 theorem card_orthogonalGroup_Qminus :
     Nat.card (TauCeti.QuadraticMap.orthogonalGroup Qminus) = 394813440 := by
   rw [← CFSG.Timmesfeld.ClassicalOrders.card_orthogonalGroup_congr eMinus]
   have h := (CFSG.Timmesfeld.ClassicalOrders.card_quadMinus (K := ZMod 2) 3
-    sq_add_add_one_ne_zero).2
+    omHirrZ).2
   rw [Nat.card_zmod] at h
   have e : (2 : ℤ) * ((2 : ℕ) : ℤ) ^ (3 * (3 + 1)) * (((2 : ℕ) : ℤ) ^ (3 + 1) + 1) *
       ∏ i ∈ Finset.Icc 1 3, (((2 : ℕ) : ℤ) ^ (2 * i) - 1) = 394813440 := by
@@ -552,7 +548,7 @@ theorem card_orthogonalGroup_Qminus :
 theorem card_elementaryGroup_Qminus : Nat.card (orthElementaryGroup Qminus) = 197406720 := by
   rw [orthElementaryGroup, ← Nat.card_congr (elementaryIsometryEquiv eMinus).toEquiv]
   have h := CFSG.Timmesfeld.ClassicalOrders.card_elementaryGroup_quadMinus (n := 4)
-    (K := ZMod 2) (by norm_num) sq_add_add_one_ne_zero
+    (K := ZMod 2) (by norm_num) omHirrZ
   rw [Nat.card_zmod] at h
   have e : ((2 : ℕ) : ℤ) ^ (4 * (4 - 1)) * (((2 : ℕ) : ℤ) ^ 4 + 1) *
       ∏ i ∈ Finset.Icc 1 (4 - 1), (((2 : ℕ) : ℤ) ^ (2 * i) - 1) = 197406720 := by

@@ -13,7 +13,6 @@ public import CFSG.CGT.Timmesfeld75.L2Real
 public import CFSG.LargeExtraspecial.S9TIXC
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.InvolutionCountingOrderFormula
 public import CFSG.LocalAnalysis.WeakClosure81.SixSix
-public import CFSG.Quasithin.Background.B6
 public import CFSG.Quasithin.Background.B6Example
 public import CFSG.Quasithin.Background.B6Offenders
 public import CFSG.Quasithin.Background.E3Cent
@@ -39,7 +38,7 @@ theorem conj_inf_pCoreOf_le_normalizer {H T A : Subgroup G}
   set W : Subgroup G := E3.wClos A 2 Q with hW
   set Y : Subgroup G := H ⊓ Subgroup.centralizer (W : Set G) with hY
   set C : Subgroup G := E3.cClos A 2 Q with hCQ
-  have hA2 : IsPGroup 2 A := CFSG.Quasithin.B2F.isPGroup_of_isElemAbelian hAel
+  have hA2 : IsPGroup 2 A := G92.isPGroup_two_of_elem hAel
   have hk' : E3.mQuot A B ≤ 2 := hk
   have hQT' : Q ≤ T := hQT
   have hBW : B ≤ W := by
@@ -206,7 +205,7 @@ theorem inCalO_of_conj_inf_pCoreOf_le {H A : Subgroup G} {n : ℕ}
     {h : G} (hh : h ∈ H)
     (hX : ¬ IsPGroup 2 (A ⊔ conjSubgroup A h : Subgroup G)) :
     InCalO n (normalizer (A : Set G)) ⊥ A h := by
-  have hA2 : IsPGroup 2 A := CFSG.Quasithin.B2F.isPGroup_of_isElemAbelian hAel
+  have hA2 : IsPGroup 2 A := G92.isPGroup_two_of_elem hAel
   have hB0nV : A ⊓ pCoreOf 2 H ≤ nVSub A h := inf_pCoreOf_le_nVSub hfb hh
   have hB0b : conjSubgroup (A ⊓ pCoreOf 2 H) h ≤ bSub A h :=
     conj_inf_pCoreOf_le_bSub hfb hh

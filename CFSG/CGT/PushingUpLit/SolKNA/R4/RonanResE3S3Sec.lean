@@ -8,6 +8,7 @@ public import CFSG.CGT.PushingUpLit.SolKNA.R4.RonanResE3S3GenA
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinSocF4Gen
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinEdgeSocGlue
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.EdgeFalseT
+import CFSG.Shared.CGT.PushingUpLit.SolKNA.R4.EdgeFalseT
 
 public section
 
@@ -25,34 +26,11 @@ section Cit3
 variable {r n : ℕ} {Y : Type} [Group Y] [Finite Y] {R : Subgroup Y} {S : Sylow 2 R} {t : Y}
   {J : Subgroup Y} {u : Y}
 
-theorem secDatumCls_of_frameR (hF : E3FrameR r n R S t J u)
-    (htu : t ∈ Subgroup.centralizer ({u} : Set Y))
-    (ht : (⟨t, htu⟩ : Subgroup.centralizer ({u} : Set Y)) ∈ secH R u) :
-    ∃ Sq : Sylow 2 ↥(secR R u), TightDatum (secR R u) Sq (E3.secT htu ht) ∧
-      TightClsR r (SecQ R u) (secR R u) Sq (E3.secT htu ht) := by
-  have hd := hF.large.datum
-  have hq := hF.large.cls.1
-  have hJ := hF.maxAdj.1.2
-  obtain ⟨-, hu2, hut, -, huK, -⟩ := hd.edge_involution hJ hF.inv
-  have hcomm : ∀ r ∈ R, ⁅u, r⁆ ∈ oddCoreImg R := (hd.act_eq_one_iff hut).mp huK
-  have huN : u ∈ Subgroup.normalizer (R : Set Y) := hd.le_normalizer hut
-  have huC : u ∈ centralizerModOdd ⊤ R :=
-    ⟨Subgroup.mem_top u, huN, mem_normalizer_oddCore_of_mem_normalizer huN, hcomm⟩
-  obtain ⟨S', hS'⟩ := hd.exists_sylow_le_centralizer
-    (Balance.isPGroup_zpowers_of_mul_self_eq_one hu2) (Subgroup.zpowers_le.mpr huC)
-  have hS'u : (S' : Subgroup R).map R.subtype ≤ Subgroup.centralizer ({u} : Set Y) :=
-    hS'.trans (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr (Subgroup.mem_zpowers u)))
-  obtain ⟨S₁, hd₁, ⟨e₁⟩⟩ := (hd.ofSylow S').restrict hS'u
-  have hq' : Nonempty (↥(S₁ : Subgroup (R.subgroupOf (Subgroup.centralizer ({u} : Set Y)))) ≃*
-      QuaternionGroup (2 ^ (r - 2))) := ⟨e₁.trans ((Sylow.equiv S' S).trans hq.some)⟩
-  obtain ⟨_ht, S₂, hd₂, -, hcls⟩ := exists_clsR_subnormalClosure hd₁ hq'
-  exact ⟨_, OddQ.datum hd₂ (CFSG.ComponentClassification.OddCore.odd_card _), hcls⟩
-
 theorem tightE3S3Sec163R_of_four_le (hr : 4 ≤ r)
     (hList : SmallListR) (hO : NoDatumOtherR r) (h6 : ∀ m, TightLargeEdgeSR r m)
     (hM : Perp22Rest.Model163R r) : TightE3S3Sec163R r n := by
   intro Y _ _ R S t J u hF htu ht Sb hex hedge hμ hnE2
-  obtain ⟨Sq, hdq, hcq⟩ := secDatumCls_of_frameR hF htu ht
+  obtain ⟨Sq, hdq, hcq⟩ := E3FrameR.exists_secClsR hF htu ht
   have hdb := hdq.ofSylow Sb
   have hcb : TightClsR r (SecQ R u) (secR R u) Sb (E3.secT htu ht) :=
     ⟨⟨(Sylow.equiv Sb Sq).trans hcq.1.some⟩, hcq.2⟩
@@ -71,7 +49,7 @@ theorem tightSecGenS3R_of_four_le (hr : 4 ≤ r)
     (hList : SmallListR) (hO : NoDatumOtherR r) (h6 : ∀ m, TightLargeEdgeSR r m)
     (hL2 : L2GenR r) : TightSecGenS3R r n := by
   intro Y _ _ R S t J u hF htu ht Sb hex hedge hnE2 s hcomm hne hconj
-  obtain ⟨Sq, hdq, hcq⟩ := secDatumCls_of_frameR hF htu ht
+  obtain ⟨Sq, hdq, hcq⟩ := E3FrameR.exists_secClsR hF htu ht
   have hdb := hdq.ofSylow Sb
   have hcb : TightClsR r (SecQ R u) (secR R u) Sb (E3.secT htu ht) :=
     ⟨⟨(Sylow.equiv Sb Sq).trans hcq.1.some⟩, hcq.2⟩

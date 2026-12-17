@@ -5,8 +5,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.YS14.Fi24Reps
 public import CFSG.LocalAnalysis.EvenSporadicStandard.YS14.Fi24Leaf
 public import CFSG.LocalAnalysis.EvenSporadicStandard.YS14.Fi24K1
 public import CFSG.LocalAnalysis.EvenSporadicStandard.YS14.Fi24WitnessCheck
-public import Certificates.Certificate27750
 public import Certificates.Data.CFSGNative.Timmesfeld.Fi24Three
+import Certificates.Kernel.Sporadic.Fi24F4.WFinal
 
 public section
 
@@ -25,7 +25,7 @@ attribute [local instance] CFSG.Sporadic.Fi24.rAction
 theorem witFacts_of_cert :
     WitFacts fi24D ∧ WitFacts fi24U2 ∧ WitFacts fi24U3 ∧ WitFacts (fi24U2 * tR) ∧
       WitFacts (fi24U3 * tR) :=
-  Certificates.certificate27750
+  KD.Fi24F4.witFacts_rep7
 
 theorem fourClassesLarge_of_facts {r : R} (hW : WitFacts r) :
     FourClassesLarge ↥(Subgroup.centralizer ({r} : Set R)) ∧

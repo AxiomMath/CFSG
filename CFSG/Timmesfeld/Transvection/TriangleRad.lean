@@ -42,7 +42,7 @@ theorem conjSub_eq_or_conjSub_eq (hΔ : IsTransvectionClass Δ) {A E : Subgroup 
   obtain ⟨e₁, he₁, he₁1⟩ := hΔ.root.exists_ne_one hE
   have ha₁ : partner E A e₁ ∈ A := partner_mem hEA he₁ he₁1
   have hAE : A = conjSub E (e₁⁻¹ * partner E A e₁) := by
-    rw [conjSub_mul, conjSub_partner hEA he₁ he₁1, Aux.conjSub_conjSub_inv]
+    rw [conjSub_mul, conjSub_partner hEA he₁ he₁1, RankThree.PartOne.SEITZ3.conjSub_conjSub_inv']
   have hg : x * (e₁⁻¹ * partner E A e₁) ∈ E ⊔ A := by
     rw [sup_comm] at hx
     exact Subgroup.mul_mem _ hx (Subgroup.mul_mem _ (Subgroup.mem_sup_left (E.inv_mem he₁))
@@ -83,7 +83,7 @@ theorem commuting_conjSub_commutator (hΔ : IsTransvectionClass Δ) {A E B : Sub
   have hAg : Commuting A (conjSub A t) := htA ▸ hT.comm
   have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht
   have hee : e * e = 1 := hΔ.mul_self hT.memE he
-  have hfA : conjSub A f = A := Aux.conjSub_eq_of_commute fun y hy =>
+  have hfA : conjSub A f = A := ARS.conjSub_of_forall_commute fun y hy =>
     commute_of_mem_graph hΔ hT htA hf (Or.inl hy)
   rw [conjSub_mul, hfA]
   obtain ⟨a, ha, rfl⟩ := (mem_graph_iff hAg).1 hf
@@ -111,7 +111,7 @@ theorem commuting_conjSub_commutator (hΔ : IsTransvectionClass Δ) {A E B : Sub
       _ = 1 := by rw [hee, mul_one, mul_assoc e b b, hΔ.mul_self hT.memB hb, mul_one, hee]
   have hB : B = conjSub (conjSub B y') y' := by
     rw [← conjSub_mul, hy'y', conjSub_one]
-  rw [hB, Aux.commuting_conjSub_iff]
+  rw [hB, ARS.commuting_conjSub_iff']
   have hBt : conjSub B y' = conjSub (conjSub A y) t := by
     rw [← htA, ← conjSub_mul, ← conjSub_mul, hy'y, htinv]
     congr 1
@@ -122,7 +122,7 @@ theorem commuting_conjSub_commutator (hΔ : IsTransvectionClass Δ) {A E B : Sub
     exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.mem_sup_right he)
       (Subgroup.mem_sup_left ha)) (Subgroup.mem_sup_right he)
   rcases conjSub_eq_or_conjSub_eq hΔ hT.memE hT.oppA hyX with hP | ⟨e', he', hP⟩
-  · rw [hP, Aux.conjSub_eq_of_commute htE]
+  · rw [hP, ARS.conjSub_of_forall_commute htE]
     exact hΔ.root.commuting_self hT.memE
   · rw [hP, ← conjSub_mul, show t * e' = e' * t from (htE e' he').eq, conjSub_mul, htA]
     exact hT.comm.conjSub e'

@@ -3,6 +3,7 @@ module
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.GLTheoremB.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -28,18 +29,6 @@ theorem map_eq_bot_of_coprime {p : ℕ} (hp : p.Prime) [Finite L] {f : L →* T}
     have hdvd : Nat.card (N.map f) ∣ Nat.card N := Subgroup.card_map_dvd N f
     rw [h, Subgroup.card_top] at hdvd
     exact hp.one_lt.ne' (Nat.Coprime.eq_one_of_dvd hN (hpT.trans hdvd))
-
-theorem centerless_of_simple (hT : IsSimpleGroup T) (hnab : ∃ a b : T, a * b ≠ b * a) :
-    ∀ x : T, (∀ y, x * y = y * x) → x = 1 := by
-  intro x hx
-  have hmem : x ∈ Subgroup.center T := Subgroup.mem_center_iff.2 fun g => (hx g).symm
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center T) with h | h
-  · rw [h, Subgroup.mem_bot] at hmem
-    exact hmem
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    have : a ∈ Subgroup.center T := h ▸ Subgroup.mem_top a
-    exact hab (Subgroup.mem_center_iff.1 this b).symm
 
 theorem glaPPrimeCore_eq_ker {p : ℕ} (hp : p.Prime) [Finite L] {f : L →* T}
     (hf : Function.Surjective f) (hT : IsSimpleGroup T) (hpT : p ∣ Nat.card T)

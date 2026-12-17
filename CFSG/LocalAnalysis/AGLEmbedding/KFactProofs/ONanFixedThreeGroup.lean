@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PGroup.NormalSubgroups
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -78,14 +79,6 @@ theorem conclusion_of_inner {L : Subgroup X} (hZ : IsPGroup 3 (Subgroup.center L
     calc l * u = (u * l * u⁻¹) * u := by rw [h3']
       _ = u * l := by group
 
-theorem isPGroup_zpowers_of_pow_eq_one {G : Type*} [Group G] {g : G} {k : ℕ}
-    (h : g ^ (3 ^ k) = 1) : IsPGroup 3 (Subgroup.zpowers g) := by
-  intro x
-  obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp x.2
-  refine ⟨k, Subtype.ext ?_⟩
-  simp only [Subgroup.coe_pow, OneMemClass.coe_one]
-  rw [← hm, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, h, one_zpow]
-
 theorem conclusion_of_center_bot [Finite X] {L : Subgroup X}
     (hZ : Subgroup.center ↥L = ⊥) (h3L : 3 ∣ Nat.card L) {u : X} (hu3 : u ^ 3 = 1)
     (huN : u ∈ Subgroup.normalizer (L : Set X))
@@ -112,9 +105,9 @@ theorem conclusion_of_center_bot [Finite X] {L : Subgroup X}
   have hu'3 : u' ^ 3 = 1 := Subtype.ext (by
     simp only [hu', Subgroup.coe_pow, OneMemClass.coe_one]
     exact hu3)
-  obtain ⟨Px, hPx⟩ := (isPGroup_zpowers_of_pow_eq_one (g := x') (k := 1)
+  obtain ⟨Px, hPx⟩ := (RankThree.PartTwo.Sec21.Item21Res9Proof.isPGroup_zpowers_of_pow (g := x') (k := 1)
     (by simpa using hx'3)).exists_le_sylow
-  obtain ⟨Pu, hPu⟩ := (isPGroup_zpowers_of_pow_eq_one (g := u') (k := 1)
+  obtain ⟨Pu, hPu⟩ := (RankThree.PartTwo.Sec21.Item21Res9Proof.isPGroup_zpowers_of_pow (g := u') (k := 1)
     (by simpa using hu'3)).exists_le_sylow
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq (↥H) Px Pu
   have hgx : g * x' * g⁻¹ ∈ (Pu : Subgroup ↥H) := by
@@ -164,7 +157,7 @@ theorem conclusion_of_center_bot [Finite X] {L : Subgroup X}
   have hyk : y ^ (3 ^ k) = 1 := by
     have h2 := congrArg (fun w : ↥(Pu : Subgroup ↥H) => ((w : ↥H) : X)) hk
     simpa [hy] using h2
-  refine ⟨y, hyL, isPGroup_zpowers_of_pow_eq_one hyk, hcomm, ?_⟩
+  refine ⟨y, hyL, RankThree.PartTwo.Sec21.Item21Res9Proof.isPGroup_zpowers_of_pow hyk, hcomm, ?_⟩
   by_contra hall
   push Not at hall
   apply hy1

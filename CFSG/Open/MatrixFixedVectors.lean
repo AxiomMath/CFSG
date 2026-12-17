@@ -44,35 +44,4 @@ public section
 
 namespace CFSG.Open.StatedAPI
 
-theorem card_mulVec_fixed_le {K : Type} [Field K] [Finite K] {M : Matrix (Fin 2) (Fin 2) K}
-    (hM1 : M ≠ 1) : Nat.card {v : Fin 2 → K // M.mulVec v = v} ≤ Nat.card K := by
-  let f : (Fin 2 → K) →ₗ[K] (Fin 2 → K) := Matrix.mulVecLin (M - 1)
-  have hne : LinearMap.ker f ≠ ⊤ := by
-    intro htop
-    apply hM1
-    have h0 : ∀ v : Fin 2 → K, (M - 1).mulVec v = 0 := fun v => by
-      have hv : v ∈ LinearMap.ker f := htop ▸ Submodule.mem_top
-      exact LinearMap.mem_ker.mp hv
-    have h1 : M - 1 = 0 :=
-      Matrix.ext_of_mulVec_single (fun i => by rw [h0, Matrix.zero_mulVec])
-    exact sub_eq_zero.mp h1
-  have hlt : Module.finrank K (LinearMap.ker f) < Module.finrank K (Fin 2 → K) :=
-    Submodule.finrank_lt hne
-  rw [Module.finrank_fin_fun] at hlt
-  have hcard : Nat.card (LinearMap.ker f) ≤ Nat.card K := by
-    rw [Module.natCard_eq_pow_finrank (K := K)]
-    calc Nat.card K ^ Module.finrank K (LinearMap.ker f) ≤ Nat.card K ^ 1 :=
-          Nat.pow_le_pow_right Nat.card_pos (by omega)
-      _ = Nat.card K := pow_one _
-  have hmem : ∀ v : {v : Fin 2 → K // M.mulVec v = v}, v.1 ∈ LinearMap.ker f := by
-    intro v
-    rw [LinearMap.mem_ker]
-    show (M - 1).mulVec _ = 0
-    rw [Matrix.sub_mulVec, Matrix.one_mulVec, sub_eq_zero]
-    exact v.2
-  refine le_trans (Nat.card_le_card_of_injective
-    (fun v => (⟨v.1, hmem v⟩ : LinearMap.ker f)) ?_) hcard
-  intro x y hxy
-  exact Subtype.ext (congrArg (fun z : ↥(LinearMap.ker f) => (z : Fin 2 → K)) hxy)
-
 end CFSG.Open.StatedAPI

@@ -24,7 +24,7 @@ theorem fullG_of_datumPlus
   have hWJ := P27Br.prop27WJ_of_datum
     (⟨T, D₁, D₂, U, T₁, q, n, t', hC, hS, hTr⟩ : P27.Datum z xd)
   rcases hWJ.2.1 with ⟨r, hrodd, hr3, hJL2⟩ | ⟨⟨eA⟩⟩
-  · exact fullG_of_datum hC hS hEx (S45.center_eq_bot_of_isL2 hJL2) (outAbel_of_isL2 hJL2)
+  · exact fullG_of_datum hC hS hEx (SP.Local.altCover_center_eq_bot_of_isL2 hJL2) (outAbel_of_isL2 hJL2)
   · have hcl : FullCL4 xd 5 := Or.inr ⟨rfl, ⟨eA⟩⟩
     exact fullG_of_datum hC hS hEx (S45.center_bot_of_fullCL4 hcl) (outAbel_of_fullCL4 hcl)
 
@@ -58,7 +58,7 @@ theorem nonCentralDihedral_of_ctx
       exact fullG_of_datumPlus_conj hcen hDP.toDatumPlusQ.toDatumPlus hx
     · subst hl4
       have hcl : IsClassicalKind (Kind.l4 ε) := Or.inr ⟨ε, rfl⟩
-      obtain ⟨g, hg⟩ := exists_conj_cen_of_central hcen hx.1
+      obtain ⟨g, hg⟩ := exists_conj_mem_cen hcen hx.1
       have hx'nc : IsNonCentralInvolution (g * x * g⁻¹) :=
         ⟨by rw [← hx.1]; exact (MulAut.conj g).orderOf_eq x, fun hc => hx.2
           (Stage2.Local.Prop28.isCentralInvolution_of_isConj' hc (isConj_iff.mpr ⟨g, rfl⟩).symm)⟩

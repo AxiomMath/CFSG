@@ -2,8 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.AutBoundSylow
 public import CFSG.Sporadic.SuzOddCore.CTIBase
-public import Certificates.Certificate27215
 public import CFSG.Adapters.QiuzhenLegacy.GorensteinWalter.ConjClassCount
+import Certificates.Kernel.Sporadic.OddCore.Suz27215F
+public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.SuzOuterData
 
 public noncomputable section
 
@@ -19,10 +20,6 @@ open CFSG.PSL3Four.Native CFSG.ComponentClassification.PSL3Four
 
 @[expose] def wordElt (ls : ℕ → Equiv.Perm (Fin 1782)) (w : List ℕ) : Equiv.Perm (Fin 1782) :=
   (w.map ls).prod
-
-theorem size_gensC : gensC.size = 5 := by
-  simp [gensC, CFSG.Sporadic.SuzOddCore.invInnerGenArrs,
-    CFSG.Sporadic.SuzOddCore.invInnerGenCounts]
 
 theorem tabRep_wordTab {gs : ℕ → Tab} {ls : ℕ → Equiv.Perm (Fin 1782)} (w : List ℕ)
     (h : ∀ j ∈ w, TabRep (gs j) (ls j)) : TabRep (wordTab gs w) (wordElt ls w) := by
@@ -63,7 +60,7 @@ structure Checked (EP IA IB IC EE : Enum) : Prop where
 theorem checked_of_check {EP IA IB IC EE : Enum}
     (h : suzOuterCheckWith (gensC.map (invTab 1782)) EP IA IB IC EE = true) :
     Checked EP IA IB IC EE := by
-  simp only [suzOuterCheckWith, Bool.and_eq_true, beq_iff_eq, allBelow_eq_true, and_assoc] at h
+  simp only [suzOuterCheckWith, Bool.and_eq_true, beq_iff_eq, KS.BfsReplay.allBelow_iff, and_assoc] at h
   obtain ⟨-, hsz, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11⟩ := h
   exact ⟨fun j hj => by simpa using hsz j hj, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11⟩
 
@@ -76,7 +73,7 @@ theorem tabRep_gen (hc : Checked EP IA IB IC EE) {j : ℕ} (hj : j < 5) :
     TabRep gensC[j]! (gen j) := by
   refine ⟨hc.hsz j hj, fun x => ?_⟩
   have hj' : j < (CFSG.Sporadic.SuzOddCore.invInnerGenArrs 3).size := by
-    have := size_gensC
+    have := CertificateChecks.KernelSpor.S27215.gensC_size
     simp only [gensC] at this
     omega
   exact CFSG.Sporadic.SuzOddCore.rep_invInnerGen (by norm_num) hj' x
@@ -94,7 +91,7 @@ theorem tabRep_letter (hc : Checked EP IA IB IC EE) {j : ℕ} (hj : j < 10) :
   · simp only [h5, ↓reduceIte]
     exact tabRep_gen hc h5
   · simp only [h5, ↓reduceIte]
-    have hk : j - 5 < gensC.size := by rw [size_gensC]; omega
+    have hk : j - 5 < gensC.size := by rw [CertificateChecks.KernelSpor.S27215.gensC_size]; omega
     have h := invsOK_spec (invsOK_of_checked hc) hk (tabRep_gen hc (by omega : j - 5 < 5))
     have e : (gensC.map (invTab 1782))[j - 5]! = invTab 1782 gensC[j - 5]! := by
       rw [getElem!_pos _ (j - 5) (by simpa using hk), Array.getElem_map,
@@ -104,8 +101,6 @@ theorem tabRep_letter (hc : Checked EP IA IB IC EE) {j : ℕ} (hj : j < 10) :
 @[expose] def pElt (j : ℕ) : Equiv.Perm (Fin 1782) := wordElt letterElt wordsP[j]!
 
 theorem wordsP_letters : ∀ w ∈ wordsP, ∀ l ∈ w, l < 10 := by decide
-
-theorem size_gensP : gensP.size = 3 := by simp [gensP, wordsP]
 
 theorem tabRep_gensP (hc : Checked EP IA IB IC EE) {j : ℕ} (hj : j < 3) :
     TabRep gensP[j]! (pElt j) := by
@@ -143,7 +138,7 @@ theorem card_CC : Nat.card CC = 1209600 := by
 
 theorem gen_mem_CC {j : ℕ} (hj : j < 5) : gen j ∈ CC := by
   refine CFSG.Sporadic.SuzOddCore.invInnerGen_mem (i := 3) (by norm_num) ?_
-  have := size_gensC
+  have := CertificateChecks.KernelSpor.S27215.gensC_size
   simp only [gensC] at this
   omega
 
@@ -155,7 +150,7 @@ theorem letterElt_mem_CC {j : ℕ} (hj : j < 10) : letterElt j ∈ CC := by
 
 theorem CC_eq_closure : CC = Subgroup.closure {g | ∃ k < 5, gen k = g} := by
   have h := CFSG.Sporadic.SuzOddCore.invE_eq_closure (i := 3) (by norm_num)
-  have hs := size_gensC
+  have hs := CertificateChecks.KernelSpor.S27215.gensC_size
   simp only [gensC] at hs
   rw [hs] at h
   exact h
@@ -167,18 +162,18 @@ theorem closure_AC (hc : Checked EP IA IB IC EE) :
   ext g
   constructor
   · rintro ⟨j, hj, hg⟩
-    rw [size_gensC] at hj
+    rw [CertificateChecks.KernelSpor.S27215.gensC_size] at hj
     exact ⟨j, hj, (tabRep_gen hc hj).perm_eq hg⟩
   · rintro ⟨j, hj, rfl⟩
-    exact ⟨j, by rw [size_gensC]; exact hj, tabRep_gen hc hj⟩
+    exact ⟨j, by rw [CertificateChecks.KernelSpor.S27215.gensC_size]; exact hj, tabRep_gen hc hj⟩
 
 theorem pElt_mem_PP (hc : Checked EP IA IB IC EE) {j : ℕ} (hj : j < 3) : pElt j ∈ PP :=
-  Subgroup.subset_closure ⟨j, by rw [size_gensP]; exact hj, tabRep_gensP hc hj⟩
+  Subgroup.subset_closure ⟨j, by rw [CertificateChecks.KernelSpor.S27215.gensP_size]; exact hj, tabRep_gensP hc hj⟩
 
 theorem PP_le_CC (hc : Checked EP IA IB IC EE) : PP ≤ CC := by
   refine (Subgroup.closure_le _).2 ?_
   rintro g ⟨j, hj, hg⟩
-  have hj3 : j < 3 := by rwa [size_gensP] at hj
+  have hj3 : j < 3 := by rwa [CertificateChecks.KernelSpor.S27215.gensP_size] at hj
   have hgj : g = pElt j := ((tabRep_gensP hc hj3).perm_eq hg).symm
   rw [hgj]
   have hj' : j < wordsP.length := by simpa [wordsP] using hj3
@@ -188,8 +183,8 @@ theorem PP_le_CC (hc : Checked EP IA IB IC EE) : PP ≤ CC := by
 
 theorem enumerates_PP (hc : Checked EP IA IB IC EE) : Enumerates PP EP.tabs.toList :=
   enumerates_closure (fun a ha => ha)
-    (fun j hj => ⟨pElt j, ⟨j, hj, tabRep_gensP hc (by rwa [size_gensP] at hj)⟩,
-      tabRep_gensP hc (by rwa [size_gensP] at hj)⟩) hc.enumP
+    (fun j hj => ⟨pElt j, ⟨j, hj, tabRep_gensP hc (by rwa [CertificateChecks.KernelSpor.S27215.gensP_size] at hj)⟩,
+      tabRep_gensP hc (by rwa [CertificateChecks.KernelSpor.S27215.gensP_size] at hj)⟩) hc.enumP
 
 theorem card_PP (hc : Checked EP IA IB IC EE) : Nat.card PP = 256 := by
   rw [(enumerates_PP hc).card, Array.length_toList, hc.sizeP]
@@ -197,7 +192,7 @@ theorem card_PP (hc : Checked EP IA IB IC EE) : Nat.card PP = 256 := by
 theorem factorization_CC : (Nat.card CC).factorization 2 = 8 := by
   rw [card_CC]
   have h : (1209600 : ℕ) = 2 ^ 8 * 4725 := by norm_num
-  rw [h, Nat.factorization_mul (by positivity) (by norm_num), Finsupp.add_apply,
+  rw [h, Nat.factorization_mul (by positivity) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_two,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 4725)]
   simp
@@ -217,8 +212,8 @@ theorem orbit_facts (hc : Checked EP IA IB IC EE) {k : ℕ} (hk : k < 3) {E : En
         E.tabs.toList.Nodup := by
   obtain ⟨h1, h2, h3⟩ := conj_orbit (gens := gensC)
     (A := {g | ∃ j < gensC.size, TabRep gensC[j]! g}) (fun a ha => ha)
-    (fun j hj => ⟨gen j, ⟨j, hj, tabRep_gen hc (by rwa [size_gensC] at hj)⟩,
-      tabRep_gen hc (by rwa [size_gensC] at hj)⟩) (tabRep_repTab hc hk) hE
+    (fun j hj => ⟨gen j, ⟨j, hj, tabRep_gen hc (by rwa [CertificateChecks.KernelSpor.S27215.gensC_size] at hj)⟩,
+      tabRep_gen hc (by rwa [CertificateChecks.KernelSpor.S27215.gensC_size] at hj)⟩) (tabRep_repTab hc hk) hE
   rw [closure_AC hc] at h1 h2
   exact ⟨h1, h2, h3⟩
 
@@ -409,7 +404,7 @@ theorem no_group_in_invE3
     (hcent : ∀ u : ↥X, u * u = 1 → u ≠ 1 →
       64 ∣ Nat.card (Subgroup.centralizer ({u} : Set ↥X)))
     (h2 : ¬ 128 ∣ Nat.card ↥X) : False := by
-  have h : suzOuterCheck = true := Certificates.certificate27215
+  have h : suzOuterCheck = true := CertificateChecks.KernelSpor.S27215.check27215
   unfold suzOuterCheck at h
   exact no_group_in_invE3_of_checked (checked_of_check h) X hX hcount hcent h2
 

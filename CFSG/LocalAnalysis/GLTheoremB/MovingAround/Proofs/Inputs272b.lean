@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs245
 public import CFSG.RankThree.PartOne.KE8F.HyperGen
 public import CFSG.LieType.SeitzGeneration.SingerUCayley
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Algebra.CharP.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -208,37 +211,6 @@ theorem exists_centralizer_ne_bot {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {A W 
   have := Subgroup.mem_centralizer_iff.1 hwC ((b : A) : G) ⟨(b : A), (b : B).2, rfl⟩
   exact this.symm
 
-theorem eq_of_normalizer_le {W S : Subgroup G} (hW : IsPGroup 2 W) (hSW : S ≤ W)
-    (h : ∀ w ∈ W, w ∈ Subgroup.normalizer (S : Set G) → w ∈ S) : S = W := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Group.IsNilpotent W := hW.isNilpotent
-  have hnc := Group.normalizerCondition_of_isNilpotent (G := W)
-  rw [normalizerCondition_iff_only_full_group_self_normalizing] at hnc
-  have h1 : S.subgroupOf W = ⊤ := by
-    apply hnc
-    apply le_antisymm _ (Subgroup.le_normalizer)
-    intro w hw
-    rw [Subgroup.mem_subgroupOf]
-    apply h w w.2
-    rw [Subgroup.mem_normalizer_iff] at hw ⊢
-    intro x
-    constructor
-    · intro hx
-      have h2 := (hw ⟨x, hSW hx⟩).1 (Subgroup.mem_subgroupOf.2 hx)
-      exact Subgroup.mem_subgroupOf.1 h2
-    · intro hx
-      have hxW : x ∈ W := by
-        have h2 : (w : G) * x * (w : G)⁻¹ ∈ W := hSW hx
-        have h3 : (w : G)⁻¹ * ((w : G) * x * (w : G)⁻¹) * (w : G) ∈ W :=
-          W.mul_mem (W.mul_mem (W.inv_mem w.2) h2) w.2
-        simpa [mul_assoc] using h3
-      have h2 := (hw ⟨x, hxW⟩).2 (Subgroup.mem_subgroupOf.2 hx)
-      exact Subgroup.mem_subgroupOf.1 h2
-  apply le_antisymm hSW
-  intro w hw
-  have : (⟨w, hw⟩ : W) ∈ S.subgroupOf W := by rw [h1]; exact Subgroup.mem_top _
-  exact this
-
 end Coprime
 
 section Acts
@@ -262,23 +234,13 @@ theorem ker_projY (θ : (Y ⧸ Subgroup.center Y) ≃* StatedProj H) :
   ext y
   rw [MonoidHom.mem_ker, projY_apply, MulEquiv.map_eq_one_iff, QuotientGroup.eq_one_iff]
 
-theorem scalar_mul_conj (c : Fˣ) (g A : GL (Fin p) F) :
-    (Matrix.GeneralLinearGroup.scalar (Fin p) c * g) * A *
-      (Matrix.GeneralLinearGroup.scalar (Fin p) c * g)⁻¹ = g * A * g⁻¹ := by
-  calc (Matrix.GeneralLinearGroup.scalar (Fin p) c * g) * A *
-        (Matrix.GeneralLinearGroup.scalar (Fin p) c * g)⁻¹
-      = Matrix.GeneralLinearGroup.scalar (Fin p) c * (g * A * g⁻¹) *
-          (Matrix.GeneralLinearGroup.scalar (Fin p) c)⁻¹ := by group
-    _ = g * A * g⁻¹ := by
-      rw [Matrix.GeneralLinearGroup.scalar_commute, mul_inv_cancel_right]
-
 theorem inducedByConj_scalar_mul {g : GL (Fin p) F} {φ : MulAut (StatedProj H)}
     (h : InducedByConj H g φ) (c : Fˣ) :
     InducedByConj H (Matrix.GeneralLinearGroup.scalar (Fin p) c * g) φ := by
-  refine ⟨?_, fun A A' hA => h.2 A A' (by rw [hA, scalar_mul_conj])⟩
+  refine ⟨?_, fun A A' hA => h.2 A A' (by rw [hA, StandardType.KD2Pieces1615.ltrcu2d_scalar_conj_cancel])⟩
   rw [Subgroup.mem_normalizer_iff]
   intro A
-  rw [scalar_mul_conj]
+  rw [StandardType.KD2Pieces1615.ltrcu2d_scalar_conj_cancel]
   exact Subgroup.mem_normalizer_iff.1 h.1 A
 
 theorem inducedByConj_ext {g : GL (Fin p) F} {φ φ' : MulAut (StatedProj H)}
@@ -384,32 +346,11 @@ theorem actsAsConj_comm (hH1 : CentScalar H Γ) {θ : (Y ⧸ Subgroup.center Y) 
   rw [← hbb] at h2
   exact actsAsConj_exists_scalar hH1 (Γ.mul_mem hg hg') (Γ.mul_mem hg' hg) h1 h2
 
-theorem scalar_mul_comm (c : Fˣ) (g : GL (Fin p) F) :
-    Matrix.GeneralLinearGroup.scalar (Fin p) c * g = g * Matrix.GeneralLinearGroup.scalar (Fin p) c :=
-  Matrix.GeneralLinearGroup.scalar_commute c g
-
 end Acts
 
 section Rot
 
 variable {p : ℕ} [NeZero p]
-
-theorem exists_nsmul_eq_of_ne_zero (hp : p.Prime) {d : Fin p} (hd : d ≠ 0) (b : Fin p) :
-    ∃ m : ℕ, m • d = b := by
-  have hord : addOrderOf d = p := by
-    have h1 : addOrderOf d ∣ p := by
-      have := addOrderOf_dvd_card (x := d)
-      simpa using this
-    rcases (Nat.dvd_prime hp).1 h1 with h | h
-    · exact absurd (AddMonoid.addOrderOf_eq_one_iff.1 h) hd
-    · exact h
-  have htop : AddSubgroup.zmultiples d = ⊤ := by
-    apply AddSubgroup.eq_top_of_card_eq
-    rw [Nat.card_zmultiples, hord, Nat.card_eq_fintype_card, Fintype.card_fin]
-  have hb : b ∈ AddSubgroup.zmultiples d := by rw [htop]; exact AddSubgroup.mem_top b
-  rw [← mem_multiples_iff_mem_zmultiples] at hb
-  obtain ⟨m, hm⟩ := hb
-  exact ⟨m, hm⟩
 
 theorem perm_eq_bot_of_addRight (hp : p.Prime) (G' : Subgroup (Equiv.Perm (Fin p)))
     (hG : ¬ p ∣ Nat.card G')
@@ -452,12 +393,12 @@ theorem perm_eq_bot_of_addRight (hp : p.Prime) (G' : Subgroup (Equiv.Perm (Fin p
     exact one_ne_zero
   have hsh : ∀ a : Fin p, ∀ σ ∈ G', Equiv.addRight a * σ * (Equiv.addRight a)⁻¹ ∈ G' := by
     intro a σ hσ
-    obtain ⟨m, hm⟩ := exists_nsmul_eq_of_ne_zero hp h10 a
+    obtain ⟨m, hm⟩ := exists_nsmul_eq_of_prime hp h10 a
     have := hrotm m σ hσ
     rwa [hm] at this
   have hsh' : ∀ a : Fin p, ∀ σ ∈ G', (Equiv.addRight a)⁻¹ * σ * Equiv.addRight a ∈ G' := by
     intro a σ hσ
-    obtain ⟨m, hm⟩ := exists_nsmul_eq_of_ne_zero hp h10 a
+    obtain ⟨m, hm⟩ := exists_nsmul_eq_of_prime hp h10 a
     have := hrotm' m σ hσ
     rwa [hm] at this
   have hadd : ∀ σ₁ ∈ G', ∀ σ₂ ∈ G', ∃ τ ∈ G', τ 0 = σ₂ 0 + σ₁ 0 := by
@@ -479,7 +420,7 @@ theorem perm_eq_bot_of_addRight (hp : p.Prime) (G' : Subgroup (Equiv.Perm (Fin p
     have horb : MulAction.orbit G' (0 : Fin p) = Set.univ := by
       ext b
       simp only [Set.mem_univ, iff_true]
-      obtain ⟨m, hm⟩ := exists_nsmul_eq_of_ne_zero hp hσ0 b
+      obtain ⟨m, hm⟩ := exists_nsmul_eq_of_prime hp hσ0 b
       obtain ⟨τ, hτ, hτ0⟩ := hmul m
       exact ⟨⟨τ, hτ⟩, by rw [← hm, ← hτ0]; rfl⟩
     have hidx := MulAction.index_stabilizer G' (0 : Fin p)
@@ -640,7 +581,7 @@ theorem diag_of_claim (hp : p.Prime) (M h : GL (Fin p) F) {c : F}
     intro a
     simp only [hUdef]
     rw [mul_assoc, Matrix.GeneralLinearGroup.scalar_commute a M, ← mul_assoc, inv_mul_cancel,
-      one_mul, CFSG.LieType.SeitzGeneration.coe_scalarGL]
+      one_mul, coe_scalarGL]
   set χ : GL (Fin p) F → Fin p → F := fun x i => U x i i with hχ
   have hSχ : ∀ x ∈ S, U x = diagonal (χ x) := by
     intro x hx
@@ -693,7 +634,7 @@ theorem diag_of_claim (hp : p.Prime) (M h : GL (Fin p) F) {c : F}
     push Not at hcon
     have hd : ∀ x ∈ S, ∀ i, χ x i = χ x (i + (j₀ - i₀)) := by
       intro x hx i
-      obtain ⟨m, hm⟩ := exists_nsmul_eq_of_ne_zero hp h10 (i₀ - i)
+      obtain ⟨m, hm⟩ := exists_nsmul_eq_of_prime hp h10 (i₀ - i)
       obtain ⟨h1, h2⟩ := hshiftm m x hx
       have e := hcon _ h1
       rw [h2] at e
@@ -709,14 +650,14 @@ theorem diag_of_claim (hp : p.Prime) (M h : GL (Fin p) F) {c : F}
         intro x hx i
         rw [ih x hx i, hd x hx (i + m • (j₀ - i₀)), succ_nsmul, add_assoc]
     have hd0 : j₀ - i₀ ≠ 0 := sub_ne_zero.2 (Ne.symm hij)
-    obtain ⟨m₁, hm₁⟩ := exists_nsmul_eq_of_ne_zero hp hd0 1
+    obtain ⟨m₁, hm₁⟩ := exists_nsmul_eq_of_prime hp hd0 1
     have hd1 : ∀ x ∈ S, ∀ i, χ x i = χ x (i + 1) := by
       intro x hx i
       have := hdm m₁ x hx i
       rwa [hm₁] at this
     have hconst : ∀ x ∈ S, ∀ i, χ x i = χ x 0 := by
       intro x hx i
-      obtain ⟨m, rfl⟩ := exists_nsmul_eq_of_ne_zero hp h10 i
+      obtain ⟨m, rfl⟩ := exists_nsmul_eq_of_prime hp h10 i
       induction m with
       | zero => simp
       | succ m ih => rw [succ_nsmul, ← hd1 x hx, ih]
@@ -746,7 +687,7 @@ theorem diag_of_claim (hp : p.Prime) (M h : GL (Fin p) F) {c : F}
       rw [← Units.val_mul, ← Units.val_mul]
       congr 1
       group
-    rw [e2, e1, CFSG.LieType.SeitzGeneration.coe_scalarGL, Matrix.mul_smul, Matrix.mul_one,
+    rw [e2, e1, coe_scalarGL, Matrix.mul_smul, Matrix.mul_one,
       Matrix.smul_mul, ← Units.val_mul, mul_inv_cancel, Units.val_one]
     rfl
   have hmono : ∀ y ∈ R, ∃ τ : Equiv.Perm (Fin p), ∀ t, U y * diagonal t = diagonal (t ∘ τ) * U y := by
@@ -894,7 +835,7 @@ theorem exists_normal_form (hp : p.Prime) {x y : GL (Fin p) F} {w c l : Fˣ}
   have hy'p : y' ^ p = 1 := by
     rw [hy', hcomm.mul_pow, hyp, ← map_pow, ← map_mul, inv_pow, inv_mul_cancel, map_one]
   have hxp' : (x : Matrix (Fin p) (Fin p) F) ^ p = (c : F) • 1 := by
-    rw [← Units.val_pow_eq_pow_val, hxp, CFSG.LieType.SeitzGeneration.coe_scalarGL]
+    rw [← Units.val_pow_eq_pow_val, hxp, coe_scalarGL]
   have hy'p' : (y' : Matrix (Fin p) (Fin p) F) ^ p = 1 := by
     rw [← Units.val_pow_eq_pow_val, hy'p, Units.val_one]
   have hrel : y' * x = Matrix.GeneralLinearGroup.scalar (Fin p) w * (x * y') := by
@@ -904,7 +845,7 @@ theorem exists_normal_form (hp : p.Prime) {x y : GL (Fin p) F} {w c l : Fˣ}
   have hrel' : (y' : Matrix (Fin p) (Fin p) F) * (x : Matrix (Fin p) (Fin p) F) =
       (w : F) • ((x : Matrix (Fin p) (Fin p) F) * (y' : Matrix (Fin p) (Fin p) F)) := by
     have h := congrArg (fun g : GL (Fin p) F => (g : Matrix (Fin p) (Fin p) F)) hrel
-    simp only [Units.val_mul, CFSG.LieType.SeitzGeneration.coe_scalarGL, Matrix.smul_mul,
+    simp only [Units.val_mul, coe_scalarGL, Matrix.smul_mul,
       Matrix.one_mul] at h
     exact h
   obtain ⟨M, ξ, hξ, hY, hX⟩ :=
@@ -916,7 +857,7 @@ theorem exists_normal_form (hp : p.Prime) {x y : GL (Fin p) F} {w c l : Fˣ}
   refine ⟨M, (l : F) * ξ, mul_ne_zero l.ne_zero hξ0, ?_, ?_⟩
   · have hyy : y = Matrix.GeneralLinearGroup.scalar (Fin p) l * y' := by
       rw [hy', ← mul_assoc, ← map_mul, mul_inv_cancel, map_one, one_mul]
-    rw [Units.val_mul, Units.val_mul, hyy, Units.val_mul, CFSG.LieType.SeitzGeneration.coe_scalarGL,
+    rw [Units.val_mul, Units.val_mul, hyy, Units.val_mul, coe_scalarGL,
       Matrix.smul_mul, Matrix.one_mul, Matrix.mul_smul, Matrix.smul_mul, hY,
       CFSG.LieType.SeitzGeneration.heisDiagMat, smul_smul, ← diagonal_smul]
     congr 1
@@ -935,7 +876,7 @@ theorem exists_heis_pair [Finite F] (hp : p.Prime) (hp2 : p ≠ 2) (hH1 : CentSc
       y * x = Matrix.GeneralLinearGroup.scalar (Fin p) w * (x * y) := by
   classical
   have : Fact p.Prime := ⟨hp⟩
-  have hp3 : 3 ≤ p := three_le_of_prime_ne_two hp hp2
+  have hp3 : 3 ≤ p := three_le_of_odd_prime hp hp2
   obtain ⟨P, hPΓ, -, ⟨gA, hgA, gB, hgB, hAB⟩, -, hPA⟩ := hIm
   obtain ⟨eA, heA, hgeA⟩ := hPA gA hgA
   obtain ⟨eB, heB, hgeB⟩ := hPA gB hgB
@@ -951,7 +892,7 @@ theorem exists_heis_pair [Finite F] (hp : p.Prime) (hp2 : p ≠ 2) (hH1 : CentSc
     exact hu.symm
   have hup : u ^ p = 1 := by
     have hdet := congrArg Matrix.GeneralLinearGroup.det hu
-    rw [map_mul, map_mul, map_mul, CFSG.RankThree.PartOne.KCLinPlane.det_scalar_gl_units,
+    rw [map_mul, map_mul, map_mul, ggK1Al_det_scalar_units,
       mul_comm (Matrix.GeneralLinearGroup.det gB)] at hdet
     exact mul_right_cancel (b := Matrix.GeneralLinearGroup.det gA * Matrix.GeneralLinearGroup.det gB)
       (by rw [one_mul, ← hdet])
@@ -970,7 +911,7 @@ theorem exists_heis_pair [Finite F] (hp : p.Prime) (hp2 : p ≠ 2) (hH1 : CentSc
   obtain ⟨b, hb⟩ := hpowB
   obtain ⟨i, j, hij, l, hl⟩ := CFSG.LieType.SeitzGeneration.sgo_exists_pow_isPow hp hprim a b
   have hz : ∀ g : GL (Fin p) F, Matrix.GeneralLinearGroup.scalar (Fin p) u * g =
-      g * Matrix.GeneralLinearGroup.scalar (Fin p) u := fun g => scalar_mul_comm u g
+      g * Matrix.GeneralLinearGroup.scalar (Fin p) u := fun g => scalar_comm_gl u g
   have hzn : ∀ (n : ℕ) (g : GL (Fin p) F), (Matrix.GeneralLinearGroup.scalar (Fin p) u) ^ n * g =
       g * (Matrix.GeneralLinearGroup.scalar (Fin p) u) ^ n :=
     fun n g => (Commute.pow_left (hz g) n).eq
@@ -1082,7 +1023,7 @@ theorem centPow_conj_mem {H : Subgroup (GL (Fin p) F)} {g : GL (Fin p) F} {m : �
         Matrix.GeneralLinearGroup.scalar (Fin p) c * (g * (v * u * v⁻¹)) := by
       calc Matrix.GeneralLinearGroup.scalar (Fin p) c * ((v * u * v⁻¹) * g)
           = (v * u * v⁻¹) * (Matrix.GeneralLinearGroup.scalar (Fin p) c * g) := by
-            rw [← mul_assoc, scalar_mul_comm c (v * u * v⁻¹), mul_assoc]
+            rw [← mul_assoc, scalar_comm_gl c (v * u * v⁻¹), mul_assoc]
         _ = (Matrix.GeneralLinearGroup.scalar (Fin p) c * g) * (v * u * v⁻¹) := h1
         _ = _ := mul_assoc _ _ _
     exact mul_left_cancel h2
@@ -1109,7 +1050,7 @@ theorem conj_scalar_of_fix {H : Subgroup (GL (Fin p) F)} {g : GL (Fin p) F}
             (v : GL (Fin p) F)⁻¹ := by rw [h2]
       _ = Matrix.GeneralLinearGroup.scalar (Fin p) s *
             ((v : GL (Fin p) F) * g * (v : GL (Fin p) F)⁻¹) := by
-          rw [← scalar_mul_comm s (v : GL (Fin p) F)]; group
+          rw [← scalar_comm_gl s (v : GL (Fin p) F)]; group
   refine ⟨s⁻¹, ?_⟩
   calc (v : GL (Fin p) F) * g * (v : GL (Fin p) F)⁻¹
       = Matrix.GeneralLinearGroup.scalar (Fin p) s⁻¹ * (Matrix.GeneralLinearGroup.scalar (Fin p) s *
@@ -1279,15 +1220,6 @@ end CentPow
 
 section Misc
 
-theorem isPGroup_center {p : ℕ} (hp : p.Prime) {Y : Type} [Group Y] [Finite Y]
-    (hO : GLAPPrimeCore p Y = ⊥) : IsPGroup p (Subgroup.center Y) := by
-  have h := CFSG.HardMathSupport.Timmesfeld.ComponentBalance.i112_isPGroup_inf_centralizer hp hO
-    (N := ⊤) (CFSG.Open.IsSubnormal.refl ⊤)
-  have e : (⊤ : Subgroup Y) ⊓ Subgroup.centralizer ((⊤ : Subgroup Y) : Set Y) =
-      Subgroup.center Y := by
-    rw [top_inf_eq, Subgroup.coe_top, Subgroup.centralizer_univ]
-  rwa [e] at h
-
 theorem mk_eq_of_comm_conj {Y : Type} [Group Y] {z : MulAut Y} {x : Y}
     (h : z * MulAut.conj x = MulAut.conj x * z) :
     (QuotientGroup.mk (z x) : Y ⧸ Subgroup.center Y) = QuotientGroup.mk x := by
@@ -1408,7 +1340,7 @@ theorem centScalar_SL [Finite F] (hp3 : 3 ≤ p) : CentScalar (StatedSL p F) ⊤
     have hcp : c ^ p = 1 := by
       have h2 := congrArg Matrix.GeneralLinearGroup.det hc
       rw [map_mul, map_mul, map_mul, map_inv,
-        CFSG.RankThree.PartOne.KCLinPlane.det_scalar_gl_units,
+        ggK1Al_det_scalar_units,
         mul_comm (Matrix.GeneralLinearGroup.det u), mul_assoc, mul_inv_cancel, mul_one] at h2
       exact mul_right_cancel (b := Matrix.GeneralLinearGroup.det (SpecialLinearGroup.toGL v))
         (by rw [one_mul]; exact h2.symm)
@@ -1583,7 +1515,7 @@ theorem input27_2_outerL_holds : Inputs245.Input27_2_outerL := by
   have : Fact p.Prime := ⟨hp⟩
   have : Group.IsPerfect Y := ⟨hY.1⟩
   have : NeZero p := ⟨hp.ne_zero⟩
-  have hp3 := three_le_of_prime_ne_two hp hp2
+  have hp3 := three_le_of_odd_prime hp hp2
   have hH1 : CentScalar (StatedSL p F) ⊤ := centScalar_SL hp3
   have hZ : IsPGroup p (Subgroup.center Y) := isPGroup_center hp hYO
   obtain ⟨x, y, ex, ey, w, c, l, -, -, hexA, heyA, hgex, hgey, hw, hxp, hyp, hyx⟩ :=
@@ -1598,7 +1530,7 @@ theorem input27_2_outerL_holds : Inputs245.Input27_2_outerL := by
     intro h1
     rw [h1] at hgey
     obtain ⟨d, hd⟩ := actsAsConj_one_scalar hH1 (Subgroup.mem_top y) hgey
-    have h2 : y * x = x * y := by rw [hd, scalar_mul_comm]
+    have h2 : y * x = x * y := by rw [hd, scalar_comm_gl]
     rw [h2] at hyx
     have h3 : Matrix.GeneralLinearGroup.scalar (Fin p) w = 1 :=
       mul_right_cancel (b := x * y) (by rw [one_mul]; exact hyx.symm)
@@ -1623,11 +1555,11 @@ theorem input27_2_outerL_holds : Inputs245.Input27_2_outerL := by
       Nat.mul_div_cancel _ hrpos]
   have hs2 : s ^ 2 ^ a = 1 := by rw [← hs]; exact pow_orderOf_eq_one s
   set Du : Fin p → Fˣ := fun i => if (i : ℕ) = p - 1 then s⁻¹ ^ (p - 1) else s with hDu
-  set Dg : GL (Fin p) F := TauCeti.diagGL Du with hDg
+  set Dg : GL (Fin p) F := Matrix.GeneralLinearGroup.diagonal Du with hDg
   set dg : GL (Fin p) F := M * Dg * M⁻¹ with hdg
   have hDgc : ((M⁻¹ * dg * M : GL (Fin p) F) : Matrix (Fin p) (Fin p) F) =
       diagonal (fun i => (Du i : F)) := by
-    rw [show M⁻¹ * dg * M = Dg by rw [hdg]; group, hDg, TauCeti.diagGL_coe]
+    rw [show M⁻¹ * dg * M = Dg by rw [hdg]; group, hDg, Matrix.GeneralLinearGroup.coe_diagonal_apply]
   have hdgy : dg * y = y * dg := comm_of_both_diag hDgc hMy
   have hdgpow : dg ^ 2 ^ a = 1 := by
     rw [hdg, conj_pow, hDg, ← map_pow]
@@ -1641,7 +1573,7 @@ theorem input27_2_outerL_holds : Inputs245.Input27_2_outerL := by
   have hdgdet : (dg : Matrix (Fin p) (Fin p) F).det = 1 := by
     rw [hdg, Units.val_mul, Units.val_mul, Matrix.det_mul, Matrix.det_mul, mul_right_comm,
       ← Matrix.det_mul, ← Units.val_mul, mul_inv_cancel, Units.val_one, Matrix.det_one, one_mul, hDg,
-      TauCeti.diagGL_coe, Matrix.det_diagonal, ← Units.coe_prod, hDu, prod_last hp.pos s, Units.val_one]
+      Matrix.GeneralLinearGroup.coe_diagonal_apply, Matrix.det_diagonal, ← Units.coe_prod, hDu, prod_last hp.pos s, Units.val_one]
   have hdgSL : dg ∈ StatedSL p F := CFSG.Open.StatedAPI.mem_statedSL_iff.2 hdgdet
   have hm : Nat.Coprime p (2 ^ a) :=
     Nat.Coprime.pow_right a ((Nat.coprime_primes hp Nat.prime_two).2 hp2)
@@ -1701,7 +1633,7 @@ theorem input27_2_outerL_holds : Inputs245.Input27_2_outerL := by
   have hudM : (ud : Matrix (Fin p) (Fin p) F) = (M : Matrix (Fin p) (Fin p) F) *
       diagonal (fun i => (Du i : F)) * ((M⁻¹ : GL (Fin p) F) : Matrix (Fin p) (Fin p) F) := by
     show (dg : Matrix (Fin p) (Fin p) F) = _
-    rw [hdg, Units.val_mul, Units.val_mul, hDg, TauCeti.diagGL_coe]
+    rw [hdg, Units.val_mul, Units.val_mul, hDg, Matrix.GeneralLinearGroup.coe_diagonal_apply]
   have hMM : (M : Matrix (Fin p) (Fin p) F) * ((M⁻¹ : GL (Fin p) F) : Matrix (Fin p) (Fin p) F) = 1 := by
     rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
   have hBB : (B : Matrix (Fin p) (Fin p) F) * ((B⁻¹ : GL (Fin p) F) : Matrix (Fin p) (Fin p) F) = 1 := by
@@ -1812,7 +1744,7 @@ theorem input27_2_outerL_holds : Inputs245.Input27_2_outerL := by
             ((dg⁻¹ : GL (Fin p) F) : Matrix (Fin p) (Fin p) F) := by
           rw [← SpecialLinearGroup.coe_GL_coe_matrix, map_inv, h1]
         rw [h2, hdg, _root_.mul_inv_rev, _root_.mul_inv_rev, inv_inv, ← mul_assoc, Units.val_mul, Units.val_mul,
-          hDg, ← map_inv, TauCeti.diagGL_coe]
+          hDg, ← map_inv, Matrix.GeneralLinearGroup.coe_diagonal_apply]
         rfl
       have hN : (((M⁻¹ : GL (Fin p) F) : Matrix (Fin p) (Fin p) F)ᵀ).map σ *
           ((M : Matrix (Fin p) (Fin p) F)ᵀ).map σ = 1 := by

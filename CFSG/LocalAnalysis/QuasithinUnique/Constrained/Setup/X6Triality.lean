@@ -180,22 +180,6 @@ theorem triality_hasUnequalCovers
     isSylowTwoOf_subgroupOf_top hUsyl,
     hasUnequalCovers_of_ambient hUsyl hBnorm hcov' hP₀C hP₁C hP₀ne hP₁ne hgen hi₀ hi₁⟩
 
-theorem exists_mulEquiv_triality_model
-    {X : Type} [Group X] {f : ℕ}
-    (hX : ChevalleyExceptionalModel X .trialityD4 2 f) :
-    1 ≤ f ∧ ∃ (K : Type) (_ : Field K) (_ : Finite K) (σ : K ≃+* K),
-      Nat.card K = (2 ^ f) ^ 3 ∧ (∀ c, σ c = c ^ (2 ^ f)) ∧
-        Nonempty (X ≃* graphFixedRootGroup TwistTag.D4 K σ.toRingHom) := by
-  have hf : 1 ≤ f := hX.1.2.1
-  obtain ⟨K, hF, hFin, hK, σ₀, hσ₀, ⟨e⟩⟩ := hX.2
-  have hK' : Nat.card K = (2 ^ f) ^ 3 := hK
-  obtain ⟨σ, hσ, -⟩ := finite_graph_field_parameter_fields TwistTag.D4 Nat.prime_two hf K hK'
-  have h0 : σ₀ = σ.toRingHom := RingHom.ext fun c => (hσ₀ c).trans (hσ c).symm
-  subst h0
-  obtain ⟨-, -, -, -, -, -, -, ⟨e'⟩⟩ :=
-    even_triality_exact_automorphism_normal_form hf K hK' σ hσ
-  exact ⟨hf, K, hF, hFin, σ, hK', hσ, ⟨e.trans e'⟩⟩
-
 theorem even_triality_model_two_extensions
     {X : Type} [Group X] [Finite X] {f : ℕ}
     (hX : ChevalleyExceptionalModel X .trialityD4 2 f) :

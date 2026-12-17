@@ -175,7 +175,7 @@ theorem spin_sq_count (hodd : Odd (Nat.card F)) (h5 : 5 ≤ Nat.card F)
       ⟨?_, ?_⟩)
     · intro S₁ S₂ h
       have h' := congrArg Subtype.val h
-      exact Subtype.ext (eq_of_map_eq_of_isPerfect (spinAction Q) hker (hperfS _ S₁.2.1)
+      exact Subtype.ext (StandardType.TableCRes.tcPerfect_eq_of_map_eq (spinAction Q) hker (hperfS _ S₁.2.1)
         (hperfS _ S₂.2.1) h')
     · rintro ⟨L, fr', hfr, hspan⟩
       have hL : L ∈ fundSet Q := ⟨_, hfr ▸ IsFundamental.of_frame fr'⟩

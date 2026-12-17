@@ -8,7 +8,6 @@ import CFSG.Quasithin.Vol2.GoldschmidtF431L3LieModel
 import CFSG.Quasithin.Vol2.Ch9Sec3FactsF112PfC
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
-public import CFSG.ClassicalGroups
 public import CFSG.GH74.GLS.Classes
 public import CFSG.GH74.Statements
 public import CFSG.LieType.Simplicity.Classical
@@ -26,6 +25,9 @@ public import CFSG.Quasithin.H13.A5Top
 public import CFSG.Quasithin.H13.StatementsL3
 public import CFSG.Quasithin.Recognition.GoldschmidtF112TitsBorel
 public import CFSG.RankThree.S4Free.Statement
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.ClassicalGroups.Symplectic.Perfect
 
 public section
 

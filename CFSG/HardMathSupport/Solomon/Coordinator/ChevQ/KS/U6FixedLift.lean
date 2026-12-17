@@ -74,7 +74,7 @@ theorem uniqComp_lift {X : Type} [Group X] [Finite X] {K : Subgroup X}
       CFSG.LocalAnalysis.GLTheoremA.glaPComponent_eq_of_map_eq_of_ker_le_center π hker hJ' hJ₁ h1
     calc J = (J.subgroupOf K).map K.subtype := (Subgroup.map_subgroupOf_eq_of_le hJK).symm
       _ = J₁.map K.subtype := by rw [h2]
-  · exact CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv e₂ hQ₁'
+  · exact RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e₂ hQ₁'
   · obtain ⟨e₃⟩ :=
       CFSG.HardMathSupport.Solomon.Coordinator.LieComp.nonempty_centralQuotient_mulEquiv
         hQ₁'.1 (π.subgroupMap J₁) (MonoidHom.subgroupMap_surjective π J₁) hcov

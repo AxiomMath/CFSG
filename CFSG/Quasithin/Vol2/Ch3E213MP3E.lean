@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Vol2.Ch3E213MShare
 public import CFSG.Quasithin.Vol2.Ch3E213MFam
 public import CFSG.Quasithin.H13.QRCBenderAmbient
 public import CFSG.Quasithin.Vol2.Ch3E213MP3C
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -15,40 +17,12 @@ open CFSG.GorensteinWalter (PSL2)
 
 namespace P3
 
-theorem map_equiv_centralizer_eq {Y Y' : Type*} [Group Y] [Group Y'] (e : Y ≃* Y')
-    (K : Subgroup Y) : (Subgroup.centralizer (K : Set Y)).map e.toMonoidHom =
-      Subgroup.centralizer ((K.map e.toMonoidHom : Subgroup Y') : Set Y') := by
-  ext x
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
-  constructor
-  · rintro h _ ⟨k, hk, rfl⟩
-    have := congrArg e (h k hk)
-    simpa using this
-  · intro h k hk
-    apply e.injective
-    simpa using h (e k) ⟨k, hk, rfl⟩
-
 theorem autCard_map {Y Y' : Type} [Group Y] [Group Y'] (e : Y ≃* Y') (X K : Subgroup Y) :
     E2.autCard (X.map e.toMonoidHom) (K.map e.toMonoidHom) = E2.autCard X K := by
-  rw [E2.autCard, E2.autCard, ← Subgroup.map_equiv_normalizer_eq, ← map_equiv_centralizer_eq,
+  rw [E2.autCard, E2.autCard, ← Subgroup.map_equiv_normalizer_eq, ← map_centralizer_of_equiv,
     ← Subgroup.map_inf _ _ e.toMonoidHom e.injective,
     ← Subgroup.map_inf _ _ e.toMonoidHom e.injective,
     Subgroup.relIndex_map_map_of_injective _ _ e.injective]
-
-theorem card_quotient_pCore_eq {I L : Type*} [Group I] [Group L] {ψ : I →* L}
-    (hψ : Function.Surjective ψ) (hker : ψ.ker = CFSG.pCore 2 I) :
-    Nat.card (I ⧸ CFSG.pCore 2 I) = Nat.card L :=
-  Nat.card_congr ((QuotientGroup.quotientMulEquivOfEq hker.symm).trans
-    (QuotientGroup.quotientKerEquivOfSurjective ψ hψ)).toEquiv
-
-theorem exists_orderOf_of_surjective {G : Type} [Group G] [Finite G] {H : Subgroup G}
-    {I : Subgroup H} {L : Type*} [Group L] {ψ : I →* L} (hψ : Function.Surjective ψ) {c : L}
-    {n : ℕ} (hc : orderOf c = n) : ∃ x ∈ I.map H.subtype, orderOf x = n := by
-  obtain ⟨y, rfl⟩ := hψ c
-  have hdvd : n ∣ orderOf y := hc ▸ orderOf_map_dvd ψ y
-  have hz : orderOf (y ^ (orderOf y / n)) = n := orderOf_pow_orderOf_div (orderOf_pos y).ne' hdvd
-  refine ⟨((y ^ (orderOf y / n) : I) : H), ⟨_, (y ^ (orderOf y / n)).2, rfl⟩, ?_⟩
-  rw [Subgroup.orderOf_coe, Subgroup.orderOf_coe, hz]
 
 end P3
 
@@ -135,7 +109,7 @@ theorem exists_dihedral_member_of_oddPaired
   dsimp only at hdd
   obtain ⟨hFA, hFAb, hxL, hL, ⟨eD⟩, hcard2, hsyl, hPF, hcore, hFO, hPFO, hSL, hBL⟩ := hdd
   have : CFSG.IsElementaryAbelian 2 ↥(E ⊓ Subgroup.centralizer (K₁ : Set (↥H ⧸ D))) :=
-    P3.isElementaryAbelian_of (fun x hx z hz => hEc x hx.1 z hz.1) fun x hx => hE2 x hx.1
+    GH74.GLS.Stage2.Signalizer.Odd87.isElementaryAbelian_two_of_forall (fun x hx z hz => hEc x hx.1 z hz.1) fun x hx => hE2 x hx.1
   have hVQ : ¬ V.subgroupOf H ≤ CFSG.pCore 2 H := by
     intro h
     rw [inf_eq_left.2 h, Subgroup.relIndex_self] at hVQ'
@@ -163,7 +137,7 @@ theorem exists_dihedral_member_of_oddPaired
       2 * ℓ ^ b := by
     rw [← hIX, relIndex_pCoreOf_map_subtype, P3.card_quotient_pCore_eq hψs hψk,
       Nat.card_congr eD.toEquiv, DihedralGroup.nat_card]
-  obtain ⟨c, hc, hcy⟩ := P3.exists_orderOf_of_surjective hψs
+  obtain ⟨c, hc, hcy⟩ := exists_orderOf_of_surjective hψs
     (c := ⟨y, Subgroup.subset_closure (Set.mem_insert_of_mem a (Set.mem_singleton y))⟩)
     (by rw [Subgroup.orderOf_mk, hy])
   have hJrel : (inSubgroup (CFSG.pCore 2)

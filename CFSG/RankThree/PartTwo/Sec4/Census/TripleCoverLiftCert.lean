@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item43Narrow
 public import Certificates.Data.TripleCoverLift.Check
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 

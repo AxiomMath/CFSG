@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.U5K.Hyp.Dlin
 public import CFSG.RankThree.PartOne.U5K.Hyp.Thompson
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public noncomputable section
 
@@ -26,7 +27,7 @@ theorem mem_normalizer_Vh {T : Subgroup (MulAut (hypPSU hK 2 1))}
     rw [← hTU] at hu ⊢
     exact ⟨T.mul_mem (T.mul_mem hρ hu.1) (T.inv_mem hρ),
       (inferInstance : (Pi hK).Normal).conj_mem u hu.2 ρ⟩
-  refine mem_normalizer_of_conj_le fun v hv => ?_
+  refine mem_normalizer_of_forall fun v hv => ?_
   set W : Subgroup (MulAut (hypPSU hK 2 1)) := Vh hK |>.map (MulAut.conj ρ).toMonoidHom with hW
   have hWU : W ≤ Uh hK := by
     rintro _ ⟨w, hw, rfl⟩
@@ -315,7 +316,7 @@ theorem core_Sh (hq : 4 ≤ 2 ^ f) {R : Subgroup (MulAut (hypPSU hK 2 1))} (hR2 
   have := finite_mulAut_hyp hK
   have hR0 : R ⊓ Pi hK ≤ Sh hK := by
     refine core_inner hZ inf_le_right (hR2.to_le inf_le_left) fun ρ hρ hρS => ?_
-    refine mem_normalizer_of_conj_le fun n hn => ?_
+    refine mem_normalizer_of_forall fun n hn => ?_
     exact ⟨(Subgroup.mem_normalizer_iff.1 (hN ρ hρ hρS) n).1 hn.1,
       (inferInstance : (Pi hK).Normal).conj_mem n hn.2 ρ⟩
   have hcomm : ∀ ρ ∈ R, ∀ l ∈ Pi hK, l ∈ Subgroup.normalizer
@@ -336,7 +337,7 @@ theorem core_Sh (hq : 4 ≤ 2 ^ f) {R : Subgroup (MulAut (hypPSU hK 2 1))} (hR2 
     obtain ⟨s', hs', rfl⟩ := hs
     exact ⟨Uh_le_Pi ⟨s', Ssub_le_Usub hs', rfl⟩, innM_Usub_mem_normalizer_Sh (Ssub_le_Usub hs')⟩
   have hρS : ρ ∈ Subgroup.normalizer (Sh hK : Set (MulAut (hypPSU hK 2 1))) := by
-    refine mem_normalizer_of_conj_le fun s hs => ?_
+    refine mem_normalizer_of_forall fun s hs => ?_
     have := hcomm ρ hρ s (hSP s hs).1 (hSP s hs).2
     have h2 : ρ * s * ρ⁻¹ = (ρ * s * ρ⁻¹ * s⁻¹) * s := by group
     rw [h2]

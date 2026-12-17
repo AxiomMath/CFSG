@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87P85eU34
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87P85eCfgMap
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87P85eLift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -32,10 +33,6 @@ theorem exists_five_lift {A B : Type} [Group A] [Group B] [Finite A] [Finite B] 
         have hcop : Nat.Coprime (5 ^ e) m :=
           Nat.Coprime.pow_left e ((Nat.Prime.coprime_iff_not_dvd (by norm_num)).mpr hm)
         rw [Nat.Coprime.orderOf_pow (Nat.Coprime.coprime_dvd_left hdvd hcop)]
-
-theorem card_map_le' {G H : Type} [Group G] [Group H] [Finite G] (f : G →* H) (K : Subgroup G) :
-    Nat.card (K.map f) ≤ Nat.card K :=
-  Nat.card_le_card_of_surjective (f.subgroupMap K) (f.subgroupMap_surjective K)
 
 theorem u34cfg_of_center {K : Type} [Group K] [Finite K] (hZ : IsPGroup 2 ↥(Subgroup.center K))
     (hU : LieModel (K ⧸ Subgroup.center K) .PSU 3 2 2) :

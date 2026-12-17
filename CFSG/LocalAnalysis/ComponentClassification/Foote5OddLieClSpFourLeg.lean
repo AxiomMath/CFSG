@@ -5,6 +5,10 @@ public import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneSpThree
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieCore
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -42,7 +46,7 @@ theorem eq_one_of_commute_leg_of_odd [Finite K] (h3 : Nat.card K = 3) (hr : 2 �
     (hxS : x * conjProjH (StatedSp r K) S = conjProjH (StatedSp r K) S * x) : x = 1 := by
   have : Fintype K := Fintype.ofFinite K
   have hp3 : (Nat.card K).Prime := by rw [h3]; norm_num
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_three h3
+  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_card_three h3
   have hK : ringChar K ≠ 2 := fun h => h2 (by
     have := ringChar.spec K 2
     exact_mod_cast (this.2 (by rw [h])))
@@ -60,7 +64,7 @@ theorem eq_one_of_commute_leg_of_odd [Finite K] (h3 : Nat.card K = 3) (hr : 2 �
   have h2' := pow_orderOf_succ_commute (by omega) he hSS' hxS hodd
   obtain ⟨m, hm⟩ := hcomm _ h1 h2'
   rw [map_pow, conjAut_pow_orderOf_succ] at hm
-  exact UnbalancedCatalog.SpChain.eq_one_of_odd_orderOf hodd hm
+  exact eq_one_of_odd_orderOf hodd hm
 
 theorem conjProjH_eq_one_of_smul [Finite K] (hr : 1 ≤ r) {g : StatedSp r K} {c : K} (hc : c ≠ 0)
     (hg : ((g : GL (Fin r ⊕ Fin r) K) : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K) = c • 1) :

@@ -76,8 +76,8 @@ theorem conj_normIn_le_cfgM (hD : SzData T T₁ a)
   have hS := hD.sec3
   have hcfg := hS.cfg
   intro y hy
-  have hy2 : y * y = 1 := elemAbelian_mul_self
-    (isElemAbelian_conjSubgroup (isElemAbelian_of_le' hcfg.wc₁.1 (normIn_le T₁ T)) h) hy
+  have hy2 : y * y = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian
+    (isElemAbelian_conjSubgroup (LocalAnalysis.GLTheoremB.MovingAround.l1110_isElemAbelian_of_le hcfg.wc₁.1 (normIn_le T₁ T)) h) hy
   have hmem := hB h hh hy
   have hset := Subgroup.coe_mul_of_left_le_normalizer_right (normIn T₁ T) T
     (fun y hy => (mem_normIn.1 hy).2)
@@ -97,8 +97,8 @@ theorem conj_normIn_le_cfgM (hD : SzData T T₁ a)
       rw [e, h3]; group
     rw [h4]
     exact (cfgM T T₁).one_mem
-  · have hl2 : l * l = 1 := elemAbelian_mul_self hcfg.wc₁.1 (normIn_le _ _ hl)
-    have hτ2 : τ * τ = 1 := elemAbelian_mul_self hcfg.wc.1 hτ
+  · have hl2 : l * l = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hcfg.wc₁.1 (normIn_le _ _ hl)
+    have hτ2 : τ * τ = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hcfg.wc.1 hτ
     have hli : l⁻¹ = l := inv_eq_of_mul_eq_one_right hl2
     have hτi : τ⁻¹ = τ := inv_eq_of_mul_eq_one_right hτ2
     have h2 : l * τ = τ * l := by
@@ -181,7 +181,7 @@ theorem exists_comm_eq (hS : Sec3 T T₁) {t : G} (htT : t ∈ T) (htM : t ∉ c
       have e2 : (u : G) * ⁅(u' : G), t⁆ * (u : G)⁻¹ = ⁅(u' : G), t⁆ := by
         rw [← hcu]; group
       have habel : ⁅(u' : G), t⁆ * ⁅(u : G), t⁆ = ⁅(u : G), t⁆ * ⁅(u' : G), t⁆ :=
-        elemAbelian_mul_comm (isElemAbelian_of_le' hcfg.wc.1 (normIn_le T T₁))
+        elemAbelian_mul_comm (LocalAnalysis.GLTheoremB.MovingAround.l1110_isElemAbelian_of_le hcfg.wc.1 (normIn_le T T₁))
           (hcomm_mem u' u'.2) (hcomm_mem u u.2)
       calc ⁅(u : G) * u', t⁆
           = (u : G) * ((u' : G) * t * (u' : G)⁻¹) * (u : G)⁻¹ * t⁻¹ := by

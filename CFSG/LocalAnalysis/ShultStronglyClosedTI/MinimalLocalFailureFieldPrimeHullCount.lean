@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionProperHull
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureCyclicOddQuotientLift
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureFieldPrimeCosets
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.PairInvolutionFixedFieldOrbit
+import CFSG.Shared.Open.FusionDefs_4
 
 public section
 
@@ -157,7 +158,7 @@ theorem hull_point_involution_card {H : Subgroup G} {z : G}
     rfl
   have hxD : ((x : L) : G) ∈ involutionPointClass z := by
     rw [hxg]
-    exact conj_mem_pointClass hrD _
+    exact ComponentClassification.AschbacherStrongEmbedding.class_conj_mem hrD _
   have hxH : ((x : L) : G) ∈ (H : Set G) := x.2.1
   have hxQ : ((x : L) : G) ∈ (Q : Set G) \ {1} := by
     rw [← class_inter_point h hQclass]

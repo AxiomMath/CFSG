@@ -306,14 +306,14 @@ theorem commute_bMatR_of_adConj_eq_one {L : Type*} [Field L]
         if u = s then 1 else 0 := by
     intro u
     have hu := congrArg (posCoord .F4 L u) hs
-    rw [map_sum, posCoord_posVec (by rw [dim_F4]; exact s.2)] at hu
+    rw [map_sum, posCoord_posVec (by rw [StandardType.F4ExplicitPos.CenterCheckFast.dim_F4]; exact s.2)] at hu
     have hterm : ∀ v : Fin 52, posCoord .F4 L u (coord v ((g : Matrix (Fin 26) (Fin 26) L) *
         bMatR L s * ((g⁻¹ : Matrix.GeneralLinearGroup (Fin 26) L) : Matrix (Fin 26) (Fin 26) L)) •
           posVec .F4 L v) =
         if u = v then coord v ((g : Matrix (Fin 26) (Fin 26) L) * bMatR L s *
           ((g⁻¹ : Matrix.GeneralLinearGroup (Fin 26) L) : Matrix (Fin 26) (Fin 26) L)) else 0 :=
       fun v => by
-        rw [map_smul, posCoord_posVec (by rw [dim_F4]; exact v.2), smul_eq_mul]
+        rw [map_smul, posCoord_posVec (by rw [StandardType.F4ExplicitPos.CenterCheckFast.dim_F4]; exact v.2), smul_eq_mul]
         by_cases huv : u = v
         · rw [ite_eq_left (congrArg Fin.val huv), ite_eq_left huv, mul_one]
         · rw [ite_eq_right (fun h => huv (Fin.ext h)), ite_eq_right huv, mul_zero]

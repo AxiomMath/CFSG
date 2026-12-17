@@ -3,6 +3,8 @@ module
 public import CFSG.FeitThompson.Definitions.ElementaryAbelianPRank
 import CFSG.FeitThompson.OddOrder.FreeActionKernelCongruence
 import Mathlib.GroupTheory.Complement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 open Pointwise
 
@@ -14,10 +16,6 @@ set_option autoImplicit true
 set_option maxSynthPendingDepth 3
 
 variable {L : Type*} [Group L] {H U : Subgroup L} {d n p q : ℕ}
-
-theorem mul_comm_of_mem_of_isMulCommutative {K : Subgroup L} [IsMulCommutative K] {x y : L}
-    (hx : x ∈ K) (hy : y ∈ K) : x * y = y * x :=
-  congrArg Subtype.val (IsMulCommutative.is_comm (M := K).comm ⟨x, hx⟩ ⟨y, hy⟩)
 
 theorem mem_elementaryAbelianRanks_subgroup_iff (hp : p.Prime) :
     d ∈ elementaryAbelianRanks p H ↔
@@ -43,7 +41,7 @@ def powTorsion (H : Subgroup L) [IsMulCommutative H] (n : ℕ) : Subgroup L wher
   one_mem' := ⟨H.one_mem, one_pow n⟩
   mul_mem' {a b} ha hb := by
     refine ⟨H.mul_mem ha.1 hb.1, ?_⟩
-    have hc : Commute a b := mul_comm_of_mem_of_isMulCommutative ha.1 hb.1
+    have hc : Commute a b := suzPlane_mul_comm_of_mem ha.1 hb.1
     rw [hc.mul_pow, ha.2, hb.2, one_mul]
   inv_mem' {a} ha := ⟨H.inv_mem ha.1, by rw [inv_pow, ha.2, inv_one]⟩
 
@@ -62,7 +60,7 @@ theorem le_powTorsion [IsMulCommutative H] {A : Subgroup L} (hAH : A ≤ H)
 instance powTorsion_isMulCommutative [IsMulCommutative H] (n : ℕ) :
     IsMulCommutative (powTorsion H n) :=
   IsMulCommutative.of_comm fun a b =>
-    Subtype.ext (mul_comm_of_mem_of_isMulCommutative a.2.1 b.2.1)
+    Subtype.ext (suzPlane_mul_comm_of_mem a.2.1 b.2.1)
 
 instance powTorsion_normal [IsMulCommutative H] [hH : H.Normal] (n : ℕ) :
     (powTorsion H n).Normal where
@@ -109,7 +107,7 @@ theorem natCard_powTorsion_eq_sq [Finite L] [IsMulCommutative H] (hp : p.Prime)
     refine h3 ((mem_elementaryAbelianRanks_subgroup_iff hp).2
       ⟨K.map A.subtype, (Subgroup.map_subtype_le K).trans (powTorsion_le p), ?_, ?_, ?_⟩)
     · rintro x ⟨x', hx', rfl⟩ y ⟨y', hy', rfl⟩
-      exact mul_comm_of_mem_of_isMulCommutative (powTorsion_le p x'.2) (powTorsion_le p y'.2)
+      exact suzPlane_mul_comm_of_mem (powTorsion_le p x'.2) (powTorsion_le p y'.2)
     · rintro x ⟨y, hy, rfl⟩
       exact pow_eq_one_of_mem_powTorsion y.2
     · rw [Subgroup.card_map_of_injective A.subtype_injective, hKcard]

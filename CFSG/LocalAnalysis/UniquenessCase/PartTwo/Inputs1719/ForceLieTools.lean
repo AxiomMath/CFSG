@@ -5,6 +5,10 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22S206q
 public import CFSG.LocalAnalysis.AGLEmbedding.SporCaseThreeData
 public import CFSG.GroupTheory.GL52.SylowTools
 public import CFSG.GroupTheory.CardLeOfSylowConj
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_2
 
 public section
 
@@ -110,7 +114,7 @@ theorem isPGroup_three_of_wreath {Q : Type} [Group Q] {a b : Q} (ha : a ^ 3 = 1)
       | inv x hx ih => rw [inv_pow, ih, inv_one]
     intro x
     exact ⟨1, Subtype.ext (by simpa using h3 x x.2)⟩
-  have hB : IsPGroup 3 ↥(zpowers b) := CFSG.GroupTheory.isPGroup_zpowers_of_pow_three hb
+  have hB : IsPGroup 3 ↥(zpowers b) := GLTheoremA.H301B.Co2Syl.isPGroup_zpowers_three hb
   have hconj : ∀ x ∈ s, b * x * b⁻¹ ∈ s ∧ b⁻¹ * x * b ∈ s := by
     intro x hx
     simp only [hs, Set.mem_insert_iff, Set.mem_singleton_iff] at hx ⊢
@@ -145,14 +149,14 @@ theorem not_cubesCommute_of_cover {X Q : Type} [Group X] [Finite X] [Group Q]
       x * y = y * x := by
   intro hT1
   obtain ⟨e⟩ := hQ
-  obtain ⟨π, hπ, hker⟩ := CFSG.AGLEmbedding.exists_surjective_ker_eq_center e.symm
+  obtain ⟨π, hπ, hker⟩ := exists_surjective_ker_eq_center e.symm
   obtain ⟨a, b, g, k, ha, hb, hw, hab, hg, hk⟩ := h
   obtain ⟨w, hw3, hwa⟩ := CFSG.LocalAnalysis.UniquenessCase.UC22.uc22s206q_lift π hπ hker ha hg
   obtain ⟨v, hv3, hvb⟩ := CFSG.LocalAnalysis.UniquenessCase.UC22.uc22s206q_lift π hπ hker hb hk
   set Sb : Subgroup Q := zpowers b ⊔ closure ({a, b * a * b⁻¹, b⁻¹ * a * b} : Set Q) with hSb
   have hSp : IsPGroup 3 Sb := isPGroup_three_of_wreath ha hb hw
-  have haS : a ∈ Sb := mem_sup_right (subset_closure (Set.mem_insert _ _))
-  have hbS : b ∈ Sb := mem_sup_left (mem_zpowers b)
+  have haS : a ∈ Sb := Subgroup.mem_sup_right (subset_closure (Set.mem_insert _ _))
+  have hbS : b ∈ Sb := Subgroup.mem_sup_left (mem_zpowers b)
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have : Finite Q := Finite.of_surjective π hπ
   set L : Subgroup X := Sb.comap π with hL
@@ -170,7 +174,7 @@ theorem not_cubesCommute_of_cover {X Q : Type} [Group X] [Finite X] [Group Q]
   have := Sylow.unique_of_normal P inferInstance
   have hmem : ∀ y : L, y ^ 3 = 1 → y ∈ (P : Subgroup L) := by
     intro y hy
-    obtain ⟨Q₁, hQ₁⟩ := (CFSG.GroupTheory.isPGroup_zpowers_of_pow_three hy).exists_le_sylow
+    obtain ⟨Q₁, hQ₁⟩ := (GLTheoremA.H301B.Co2Syl.isPGroup_zpowers_three hy).exists_le_sylow
     have hQP : Q₁ = P := Subsingleton.elim _ _
     exact hQP ▸ hQ₁ (mem_zpowers y)
   have hwL : w ∈ L := by rw [hL, mem_comap, hwa]; exact haS
@@ -201,7 +205,7 @@ theorem exists_sylow_two_le_of_isNontrivialParabolic {X : Type} [Group X] {Y : S
 theorem index_dvd_of_sylow_le {X : Type} [Group X] [Finite X] {p k m : ℕ} [hp : Fact p.Prime]
     (hX : Nat.card X = p ^ k * m) (hm : ¬ p ∣ m) (P : Sylow p X) {Y : Subgroup X}
     (hPY : (P : Subgroup X) ≤ Y) : Y.index ∣ m := by
-  have hP := CFSG.GroupTheory.GL52.card_sylow_of_card_eq_pow_mul hX hm P
+  have hP := sylow_card_of hX hm P
   have h1 := (P : Subgroup X).card_mul_index
   rw [hP, hX] at h1
   have hidx : (P : Subgroup X).index = m :=

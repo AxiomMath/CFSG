@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Background.FLcLn
 public import CFSG.Quasithin.Background.FLcSL
 import CFSG.GroupTheory.PCore.OpenTransport
 import CFSG.Adapters.StatedClassicalSmallOrders
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -13,9 +14,6 @@ namespace CFSG.Quasithin.A38c8
 
 open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin.FLc
   CFSG.LocalAnalysis.ComponentInitial.LinearFlag
-
-private theorem mem_pCore_iff_coe' {Y : Type*} [Group Y] {B : Subgroup Y} (x : ↥B) :
-    x ∈ CFSG.pCore 2 ↥B ↔ (x : Y) ∈ pCoreOf 2 B := (CFSG.mem_openPCoreOf_iff x).symm
 
 private theorem card_of_isPSL_four {X : Type} [Group X] (h : IsPSL 4 2 1 X) :
     Nat.card X = 20160 :=
@@ -66,7 +64,7 @@ private theorem false_of_sup_eq [Finite Y] (hBN : B ≤ N) (hT₀2 : IsPGroup 2 
     (hord : Nat.card (↥B ⧸ CFSG.pCore 2 ↥B) = 20160) (hN : Nat.card ↥N = 9999360) : False := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have h1 : B.relIndex (T₀ ⊔ B) = B.relIndex T₀ :=
-    CFSG.Quasithin.A4.relIndex_sup_eq_of_le_normalizer' hT₀n
+    relIndex_sup_of_le_normalizer_ctl hT₀n
   rw [sup_comm, hsup] at h1
   obtain ⟨k, hk⟩ := hT₀2.index (B.subgroupOf T₀)
   have hk' : B.relIndex T₀ = 2 ^ k := hk

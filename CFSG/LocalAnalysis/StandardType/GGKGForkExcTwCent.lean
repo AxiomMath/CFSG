@@ -54,7 +54,7 @@ theorem ggKGTc_w0_smul_E6
     (i : Fin TwistTag.E6.tag.rank) :
     ggKGTc_w0 (TwistTag.E6.tag) • (Pi.single i 1 : Fin TwistTag.E6.tag.rank → ℤ) =
       -Pi.single (TwistTag.E6.perm i) 1 := by
-  rw [ggKGTc_w0, wordProd_smul]
+  rw [ggKGTc_w0, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   funext j
   fin_cases i <;> fin_cases j <;> decide +kernel
 
@@ -93,7 +93,7 @@ private theorem ggKGTc_rootChar_neg_single
     (c : Fin TwistTag.E6.tag.rank → Lˣ) (k : Fin TwistTag.E6.tag.rank) :
     rootChar c (-Pi.single k 1 : Fin TwistTag.E6.tag.rank → ℤ) = (c k)⁻¹ := by
   rw [show -Pi.single k 1 = (-1 : ℤ) • (Pi.single k 1 : Fin TwistTag.E6.tag.rank → ℤ) by simp,
-    rootChar_zsmul,
+    HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul,
     show rootChar c (Pi.single k 1 : Fin TwistTag.E6.tag.rank → ℤ) = c k from by
       simpa using rootChar_nsmul_single c k 1]
   rw [zpow_neg_one]
@@ -235,7 +235,7 @@ theorem ggKGTc_torus_pow_eq_image
   have hg0 : F.g0 ∈ adjointGroup TwistTag.E6.tag (AlgebraicClosure K) := F.g0_mem
   have hdT : d ∈ torusGroup TwistTag.E6.tag (AlgebraicClosure K) := (mem_twistedTorusOf.1 hd).1
   have hdG : d ∈ adjointGroup TwistTag.E6.tag (AlgebraicClosure K) :=
-    torusGroup_le_adjointGroup' hdT
+    LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup hdT
   set r : ModGL TwistTag.E6.tag (AlgebraicClosure K) := F.g0 * d * F.g0⁻¹ with hrdef
   have hrG : r ∈ adjointGroup TwistTag.E6.tag (AlgebraicClosure K) :=
     mul_mem (mul_mem hg0 hdG) (inv_mem hg0)

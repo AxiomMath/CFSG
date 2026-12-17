@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.CriticalDistanceGeometry.L3YC.NaturalCover
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.L3YC.L3YCF3
+import CFSG.Mathlib.Algebra.Field.Action.ConjAct
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -92,7 +94,7 @@ theorem bil_zero (hF : Fintype.card F = 2)
         (((g⁻¹ : Matrix.GeneralLinearGroup (Fin 3) F) : Matrix (Fin 3) (Fin 3) F)ᵀ.mulVec f) =
         (g : Matrix (Fin 3) (Fin 3) F).mulVec (B v f)) (v f : Fin 3 → F) : B v f = 0 := by
   have h2 : (2 : F) = 0 := by
-    rcases eq_zero_or_one_of_card_two hF ((1 : F) + 1) with h | h
+    rcases LocalAnalysis.UniquenessCase.PartTwo.s16k_eq_zero_or_one hF ((1 : F) + 1) with h | h
     · rw [← one_add_one_eq_two]; exact h
     · exact absurd (add_eq_right.mp h) one_ne_zero
   have hneg : (-1 : F) = 1 := by linear_combination (-1 : F) * h2
@@ -202,8 +204,8 @@ theorem bil_zero (hF : Fintype.card F = 2)
   rw [hv, hf]
   simp only [map_sum, _root_.AddMonoidHom.finsetSum_apply]
   refine Finset.sum_eq_zero fun a _ => Finset.sum_eq_zero fun b _ => ?_
-  have := hs2 b a (v b) (f a) (eq_zero_or_one_of_card_two hF _)
-    (eq_zero_or_one_of_card_two hF _)
+  have := hs2 b a (v b) (f a) (LocalAnalysis.UniquenessCase.PartTwo.s16k_eq_zero_or_one hF _)
+    (LocalAnalysis.UniquenessCase.PartTwo.s16k_eq_zero_or_one hF _)
   simpa using this
 
 end Bil

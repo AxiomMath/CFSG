@@ -83,3 +83,32 @@ abbrev LKQuot7 (p : ℕ) (H : Subgroup G) : Type :=
         rankThreeGamma 1 r X ≤ D.M
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22.F07
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.UC22
+open CFSG.Open
+open Subgroup
+variable {G : Type} [Group G] [Finite G]
+
+public theorem uc22p22c_pCoreOf_le_T (D : Data G) : pCoreOf 2 D.M ≤ D.T := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  obtain ⟨S, hS⟩ := D.sylowM.exists_sylow_eq_subgroupOf
+  have h := BenderSuzuki.External.hkt_pCore_le_sylow S
+  rw [hS] at h
+  exact Subgroup.map_le_iff_le_comap.2 h
+
+end CFSG.LocalAnalysis.UniquenessCase.UC22
+
+namespace CFSG.LocalAnalysis.UniquenessCase.UC22.Data
+open CFSG.Open
+open CFSG.LocalAnalysis.RankThreeUC
+open Subgroup
+open scoped Pointwise commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+public theorem u_le_T (D : Data G) : D.U ≤ D.T :=
+  ((uCore_le_and_isElemAbelian D.standing.charTwo D.maxLocal.1 D.sylowM).1 |>.trans inf_le_left)
+    |>.trans (uc22p22c_pCoreOf_le_T D)
+
+end CFSG.LocalAnalysis.UniquenessCase.UC22.Data

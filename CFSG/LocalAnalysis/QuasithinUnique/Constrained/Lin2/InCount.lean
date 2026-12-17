@@ -1,27 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
 namespace CFSG.QuasithinUnique.Lin2
-
-theorem eq_of_comm_eq {G : Type*} [Group G] {X : Subgroup G}
-    (hX : ∀ a ∈ X, ∀ b ∈ X, a * b = b * a) {δ : G} (hδ : ∀ z ∈ X, δ * z * δ⁻¹ ∈ X)
-    (hfix : ∀ z ∈ X, δ * z * δ⁻¹ = z → z = 1) {a b : G} (ha : a ∈ X) (hb : b ∈ X)
-    (h1 : δ * a * δ⁻¹ * a⁻¹ = δ * b * δ⁻¹ * b⁻¹) : a = b := by
-  have hcX : δ * a * δ⁻¹ * a⁻¹ ∈ X := X.mul_mem (hδ a ha) (X.inv_mem ha)
-  have hw : a * b⁻¹ ∈ X := X.mul_mem ha (X.inv_mem hb)
-  set c : G := δ * a * δ⁻¹ * a⁻¹ with hc
-  have e1 : δ * a * δ⁻¹ = c * a := by rw [hc]; group
-  have e2 : δ * b * δ⁻¹ = c * b := by rw [h1]; group
-  have h2 : δ * (a * b⁻¹) * δ⁻¹ = a * b⁻¹ := by
-    calc δ * (a * b⁻¹) * δ⁻¹ = (δ * a * δ⁻¹) * (δ * b * δ⁻¹)⁻¹ := by group
-      _ = (c * a) * (c * b)⁻¹ := by rw [e1, e2]
-      _ = c * (a * b⁻¹) * c⁻¹ := by group
-      _ = (a * b⁻¹) * c * c⁻¹ := by rw [hX c hcX _ hw]
-      _ = a * b⁻¹ := by group
-  exact mul_inv_eq_one.1 (hfix _ hw h2)
 
 theorem exists_eq_commutator_of_fixed_trivial {G : Type*} [Group G] {X : Subgroup G} [Finite X]
     (hX : ∀ a ∈ X, ∀ b ∈ X, a * b = b * a) {δ : G} (hδ : ∀ z ∈ X, δ * z * δ⁻¹ ∈ X)

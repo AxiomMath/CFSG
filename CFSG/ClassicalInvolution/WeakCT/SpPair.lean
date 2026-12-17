@@ -42,9 +42,9 @@ theorem pair_normalize_sp {W U V : Subgroup X} (h : SymplecticBlockStandardPair 
   obtain ⟨θ, c, hrange, hker, hinj1, hinj0, hU, hV⟩ := h
   rw [← spBlock_one_eq_longBlock] at hinj1 hU
   rw [← spBlock_zero_eq_shortBlock] at hinj0 hV
-  refine ⟨θ.comp (MulAut.conj c⁻¹).toMonoidHom, ?_, ker_comp_mulEquiv_le_center hker _, hinj1,
+  refine ⟨θ.comp (MulAut.conj c⁻¹).toMonoidHom, ?_, Phan.ker_comp_mulEquiv_le_center hker _, hinj1,
     hinj0, ?_, ?_⟩
-  · rw [range_comp_mulEquiv, hrange]
+  · rw [Phan.range_comp_mulEquiv, hrange]
   · rw [MonoidHom.range_comp, ← Subgroup.map_map]
     exact hU
   · rw [MonoidHom.range_comp, ← Subgroup.map_map]

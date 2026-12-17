@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.G118CanonNineF2TensorBuild
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -138,7 +140,7 @@ theorem tensorMapW_bijective (B : Submodule (ZMod 2) V) (hβinj : Function.Injec
     rw [map_add, tensorMapW_w1, tensorMapW_w2] at ht
     have h1 : β a₁ = c (β a₂) :=
       (eq_neg_of_add_eq_zero_left ht).trans
-        (neg_eq_of_add_eq_zero_left (add_self_eq_zero'' (c (β a₂))))
+        (neg_eq_of_add_eq_zero_left (add_self_V (c (β a₂))))
     have hmem : β a₁ ∈ B ⊓ conjSub c B := by
       refine Submodule.mem_inf.2 ⟨?_, ?_⟩
       · rw [← hrange]

@@ -4,6 +4,8 @@ public import CFSG.Combinatorics.AperiodicSixteenGraph
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.Combinatorics.SimpleGraph.Paths
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -28,20 +30,6 @@ theorem colourGraph_adj_r {r : Fin 3 → Ω → Ω} (hfix : ∀ i x, r i x ≠ x
     (colourGraph r).Adj x (r i x) := by
   rw [colourGraph, SimpleGraph.fromRel_adj]
   exact ⟨(hfix i x).symm, Or.inl ⟨i, rfl⟩⟩
-
-private theorem exists_isCycle_three {V : Type*} {G : SimpleGraph V} {a b c : V}
-    (hab : G.Adj a b) (hbc : G.Adj b c) (hca : G.Adj c a) :
-    ∃ p : G.Walk a a, p.IsCycle ∧ p.length = 3 := by
-  refine ⟨.cons hab (.cons hbc (.cons hca .nil)), ?_, rfl⟩
-  rw [SimpleGraph.Walk.cons_isCycle_iff, SimpleGraph.Walk.isPath_def]
-  simp [hab.ne, hab.ne.symm, hbc.ne, hca.ne, hca.ne.symm]
-
-private theorem exists_isCycle_four {V : Type*} {G : SimpleGraph V} {a b c d : V}
-    (hab : G.Adj a b) (hbc : G.Adj b c) (hcd : G.Adj c d) (hda : G.Adj d a) (hac : a ≠ c)
-    (hbd : b ≠ d) : ∃ p : G.Walk a a, p.IsCycle ∧ p.length = 4 := by
-  refine ⟨.cons hab (.cons hbc (.cons hcd (.cons hda .nil))), ?_, rfl⟩
-  rw [SimpleGraph.Walk.cons_isCycle_iff, SimpleGraph.Walk.isPath_def]
-  simp [hab.ne, hab.ne.symm, hbc.ne, hcd.ne, hda.ne, hda.ne.symm, hac, hac.symm, hbd]
 
 private def sq (r : Fin 3 → Ω → Ω) (a b : Fin 3) (x : Ω) : Ω :=
   r b (r a (r b (r a x)))
@@ -248,15 +236,6 @@ private theorem short_words : ∀ k : K, k = 1 ∨ (∃ a, k = s a) ∨
     (∃ a b, a ≠ b ∧ k = s a * s b) ∨ (∃ a b c, k = s a * s b * s c) ∨
     ∃ a b, a ≠ b ∧ k = s a * s b * s a * s b := by
   decide
-
-private theorem rr_ne {r : Fin 3 → Ω → Ω} (hinv : ∀ i x, r i (r i x) = x)
-    (hdist : ∀ x, Function.Injective fun i => r i x) {a b : Fin 3} (hab : a ≠ b) (x : Ω) :
-    r b (r a x) ≠ x := by
-  intro h
-  apply hab
-  apply hdist x
-  show r a x = r b x
-  rw [← hinv b (r a x), h]
 
 private theorem act_ne {r : Fin 3 → Ω → Ω} (hinv : ∀ i x, r i (r i x) = x)
     (hfix : ∀ i x, r i x ≠ x) (hdist : ∀ x, Function.Injective fun i => r i x)

@@ -42,12 +42,7 @@ abbrev T3 := GF16 × GF16 × GF16
 
 abbrev N := {v : T3 // nzG v = v}
 
-theorem toNat_lt (x : GF16) : x.toNat < 16 := x.val.isLt
-
 theorem ofNat'_toNat : ∀ x : GF16, GF16.ofNat' x.toNat = x := by decide +kernel
-
-theorem toNat_inj {x y : GF16} (h : x.toNat = y.toNat) : x = y := by
-  rw [← ofNat'_toNat x, h, ofNat'_toNat y]
 
 theorem toNat_ofNat' (a : Nat) : (GF16.ofNat' a).toNat = a % 16 := rfl
 
@@ -89,18 +84,18 @@ theorem eV_inj {v w : T3} (h : eV v = eV w) : v = w := by
   obtain ⟨a, b, c⟩ := v
   obtain ⟨a', b', c'⟩ := w
   simp only [eV, Prod.mk.injEq] at h
-  rw [toNat_inj h.1, toNat_inj h.2.1, toNat_inj h.2.2]
+  rw [GH74.GLS.Stage1.Thm3.Sec8.IV229.toNat_inj h.1, GH74.GLS.Stage1.Thm3.Sec8.IV229.toNat_inj h.2.1, GH74.GLS.Stage1.Thm3.Sec8.IV229.toNat_inj h.2.2]
 
 theorem eM_inj {A B : M3 GF16} (h : eM A = eM B) : A = B := by
   simp only [eM, List.cons.injEq, and_true] at h
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9⟩ := h
-  exact M3.ext (toNat_inj h1) (toNat_inj h2) (toNat_inj h3) (toNat_inj h4) (toNat_inj h5)
-    (toNat_inj h6) (toNat_inj h7) (toNat_inj h8) (toNat_inj h9)
+  exact M3.ext (GH74.GLS.Stage1.Thm3.Sec8.IV229.toNat_inj h1) (GH74.GLS.Stage1.Thm3.Sec8.IV229.toNat_inj h2) (GH74.GLS.Stage1.Thm3.Sec8.IV229.toNat_inj h3) (GH74.GLS.Stage1.Thm3.Sec8.IV229.toNat_inj h4) (GH74.GLS.Stage1.Thm3.Sec8.IV229.toNat_inj h5)
+    (GH74.GLS.Stage1.Thm3.Sec8.IV229.toNat_inj h6) (GH74.GLS.Stage1.Thm3.Sec8.IV229.toNat_inj h7) (GH74.GLS.Stage1.Thm3.Sec8.IV229.toNat_inj h8) (GH74.GLS.Stage1.Thm3.Sec8.IV229.toNat_inj h9)
 
 theorem ofKey_key (v : T3) : ofKey (key (eV v)) = eV v := by
-  have h1 := toNat_lt v.1
-  have h2 := toNat_lt v.2.1
-  have h3 := toNat_lt v.2.2
+  have h1 := GH74.GLS.Stage1.Thm3.Sec8.IV229.toNat_lt v.1
+  have h2 := GH74.GLS.Stage1.Thm3.Sec8.IV229.toNat_lt v.2.1
+  have h3 := GH74.GLS.Stage1.Thm3.Sec8.IV229.toNat_lt v.2.2
   simp only [ofKey, key, eV, Prod.mk.injEq]
   refine ⟨?_, ?_, ?_⟩ <;> omega
 

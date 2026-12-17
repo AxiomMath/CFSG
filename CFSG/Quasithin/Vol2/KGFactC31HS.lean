@@ -2,25 +2,13 @@ module
 
 public import CFSG.Quasithin.Vol2.KGFactC31HSMod
 public import CFSG.Quasithin.Vol2.KGFactC31HSCases
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
 namespace CFSG.Quasithin.KGC31.HS
 
 open CFSG.Open CFSG.QuasithinUnique CFSG.Blueprint CFSG.Quasithin.KGC31 CFSG.RankThree.Native
-
-theorem prime_dvd_hs {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (h : p ∣ 44352000) :
-    p = 5 ∨ p = 7 ∨ p = 11 := by
-  have h' : p ∣ 2 ^ 9 * 3 ^ 2 * 5 ^ 3 * 7 * 11 := by norm_num; exact h
-  rcases (Nat.Prime.dvd_mul hp).mp h' with h1 | h1
-  · rcases (Nat.Prime.dvd_mul hp).mp h1 with h2 | h2
-    · rcases (Nat.Prime.dvd_mul hp).mp h2 with h3 | h3
-      · rcases (Nat.Prime.dvd_mul hp).mp h3 with h4 | h4
-        · have := Nat.le_of_dvd (by norm_num) (hp.dvd_of_dvd_pow h4); omega
-        · have := Nat.le_of_dvd (by norm_num) (hp.dvd_of_dvd_pow h4); omega
-      · exact Or.inl ((Nat.prime_dvd_prime_iff_eq hp (by norm_num)).mp (hp.dvd_of_dvd_pow h3))
-    · exact Or.inr (Or.inl ((Nat.prime_dvd_prime_iff_eq hp (by norm_num)).mp h2))
-  · exact Or.inr (Or.inr ((Nat.prime_dvd_prime_iff_eq hp (by norm_num)).mp h1))
 
 theorem inspC31SporadicAt_hs :
     CFSG.Quasithin.InspC31SporadicAt .HS := by
@@ -88,7 +76,7 @@ theorem inspC31SporadicAt_hs :
     refine ⟨hι₀.comp ψ.injective, ?_⟩
     rw [MonoidHom.range_comp, MonoidHom.range_eq_top.mpr ψ.surjective, ← MonoidHom.range_eq_map,
       hι₀S]
-  rcases prime_dvd_hs hp hp5 hpd with rfl | rfl | rfl
+  rcases primes_HS hp hp5 hpd with rfl | rfl | rfl
   ·
     obtain ⟨s, hs, hU⟩ := orbSub_cases5 ⟨k, hyk₀⟩ ht₀2 hmove₀ hcomm₀
     obtain ⟨hi, hr⟩ := hinj (conjR s hs)

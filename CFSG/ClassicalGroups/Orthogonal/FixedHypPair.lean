@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalGroups.Orthogonal.Basic
+import Mathlib.GroupTheory.PGroup
 
 public section
 

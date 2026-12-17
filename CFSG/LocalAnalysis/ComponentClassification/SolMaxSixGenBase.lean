@@ -41,10 +41,10 @@ theorem commute_of_commutes {a b : Perm (Fin 9)} (h : commutes (tabOf a) (tabOf 
     (by rw [commutes, beq_iff_eq] at h; rw [h]; exact (tabRep_tabOf b).comp (tabRep_tabOf a))
 
 theorem cycleType_of_mul_self {σ : Perm (Fin 9)} {k : ℕ} (h2 : σ * σ = 1) (hk : 0 < k)
-    (hs : σ.support.card = 2 * k) : σ.cycleType = Multiset.replicate k 2 := by
+    (hs : σ.supportFinset.card = 2 * k) : σ.cycleType = Multiset.replicate k 2 := by
   have h1 : σ ≠ 1 := by
     rintro rfl
-    rw [Perm.support_one, Finset.card_empty] at hs
+    rw [Perm.supportFinset_one, Finset.card_empty] at hs
     omega
   have ho : orderOf σ = 2 := orderOf_eq_prime (by rw [sq]; exact h2) h1
   obtain ⟨n, hn⟩ := Perm.cycleType_prime_order (σ := σ) (by rw [ho]; exact Nat.prime_two)
@@ -57,7 +57,7 @@ theorem cycleType_of_mul_self {σ : Perm (Fin 9)} {k : ℕ} (h2 : σ * σ = 1) (
 
 theorem u₀_mul_self : permOf u₀ * permOf u₀ = 1 := by decide
 
-theorem card_support_u₀ : (permOf u₀).support.card = 6 := by decide
+theorem card_support_u₀ : (permOf u₀).supportFinset.card = 6 := by decide
 
 theorem card_centralizer_u₀ : Nat.card (centralizer {permOf u₀}) = 288 := by
   rw [Perm.nat_card_centralizer,

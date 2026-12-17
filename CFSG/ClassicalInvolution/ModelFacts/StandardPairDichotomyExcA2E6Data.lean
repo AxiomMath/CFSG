@@ -4,7 +4,6 @@ public import CFSG.ClassicalInvolution.ModelFacts.PairFrameExcE6Main
 public import CFSG.ClassicalInvolution.ModelFacts.StandardPairDichotomyExcA2Generic
 public import Certificates.Certificate113
 public import Certificates.Certificate114
-public import CFSG.ClassicalInvolution.ModelFacts.OddCover
 public import CFSG.ClassicalInvolution.Models.UnitaryFrames
 
 public section
@@ -27,7 +26,7 @@ theorem thetaE6_eq : thetaE6 = thetaE6' := by
   have hX0 : X = 0 := by
     by_contra hne
     have hpos := iform_self_pos hne
-    rw [iform_eq_sum_single X X] at hpos
+    rw [HardMathSupport.Foote.Coordinator.SplitFrame.DetectF4.iform_expand_right X X] at hpos
     simp only [hXj, mul_zero, Finset.sum_const_zero] at hpos
     exact lt_irrefl _ hpos
   exact sub_eq_zero.1 hX0

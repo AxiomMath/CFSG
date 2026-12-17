@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC1K326CompUniq
 public import CFSG.LocalAnalysis.UniquenessCase.UC1K326Crit
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore_3
 
 public section
 
@@ -19,7 +20,7 @@ private theorem pCore_le_centralizer_of_isComponentOf {L : Subgroup G}
   have : Group.IsNilpotent (CFSG.pCore 3 G) :=
     (CFSG.pCore_isPGroup (p := 3) (G := G)).isNilpotent
   have h := CFSG.ComponentClassification.LocalComponents.commutes_with_solvable_subnormal L
-    (CFSG.pCore 3 G) hL (CFSG.ComponentClassification.Components.chain_of_mathlib_subnormal
+    (CFSG.pCore 3 G) hL (Open.IsSubnormal.of_mathlib
       (CFSG.pCore_normal (p := 3) (G := G)).isSubnormal)
   rw [Subgroup.commutator_comm, Subgroup.commutator_eq_bot_iff_le_centralizer] at h
   exact h

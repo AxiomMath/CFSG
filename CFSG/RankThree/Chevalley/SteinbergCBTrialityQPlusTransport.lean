@@ -129,8 +129,8 @@ theorem map_fieldActor_conj_eq
       ((fieldActor σ δ c : graphFixedRootGroup TwistTag.D4 K σ.toRingHom) :
         ModGL TwistTag.D4.tag K) =
       Units.map (entrywiseHom δ₂.toRingHom) (baseChangeGL (algebraMap K K₂) c) := by
-    rw [coe_fieldActor, units_map_entrywiseHom_eq_baseChangeGL,
-      units_map_entrywiseHom_eq_baseChangeGL, baseChangeGL_baseChangeGL,
+    rw [coe_fieldActor, HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
+      HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, baseChangeGL_baseChangeGL,
       baseChangeGL_baseChangeGL, hcomp]
   have hιc : baseChangeGL (algebraMap K K₂) (c : ModGL TwistTag.D4.tag K) =
       w⁻¹ * trialityRealization (σ := σ) w c * w := by

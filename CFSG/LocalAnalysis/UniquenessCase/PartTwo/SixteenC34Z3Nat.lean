@@ -22,7 +22,7 @@ theorem s16c34_alternatingNatural_of_cyclic_three {W : Type} [CommGroup W] [Fini
   have hUnt : Nontrivial ↥U := by
     rw [← Finite.one_lt_card_iff_nontrivial, hU4]
     norm_num
-  have hfix : fixV K ⊓ U = ⊥ := Asc81c.fixV_inf_commSub_eq_bot' hW hodd
+  have hfix : fixV K ⊓ U = ⊥ := EmptyFaithfulMultiple.L15412.fixV_inf_commSub_eq_bot hW hodd
   have hKle : K ≤ stabSub U := by
     intro k hk
     exact mem_stabSub_of_invariant

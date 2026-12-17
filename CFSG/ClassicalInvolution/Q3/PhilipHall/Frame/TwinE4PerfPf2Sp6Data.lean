@@ -20,7 +20,6 @@ public import CFSG.ClassicalInvolution.Q3.TL3S8Gold
 public import CFSG.ClassicalInvolution.Q3.TL3S8Sd
 public import CFSG.ClassicalInvolution.Q3.TL4SecIdDatum
 public import CFSG.ClassicalInvolution.SmallCases.NobqFinal
-public import CFSG.Foundations
 public import CFSG.Goldschmidt.Steps.G310Core2
 public import CFSG.Goldschmidt.Steps.G37Core
 public import CFSG.Goldschmidt75.TheoremB
@@ -33,7 +32,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3WeakC
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHigherLinearFieldDeterminant
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.AschbacherCanonicalRemaining
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.ExceptionalEightPlaneCentralizer
-public import CFSG.Permutation.BurnsideSchur
 public import CFSG.Timmesfeld.Moufang.Three
 
 public section
@@ -211,3 +209,29 @@ theorem L0_inv : ∀ y ∈ L0 (), y * y = 1 → y = 1 ∨ y = tab sp6Rep2 := by
       rfl
 
 end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinE4Sp6
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.R4K
+open CFSG.Sporadic.Schreier
+open CFSG.Sporadic.Schreier.Co3
+open CFSG.EvenSmallLie.Sp6
+set_option linter.unusedSectionVars false
+
+public theorem litB_mem : TwinE4Sp6.litB ∈ co3X36 := by
+  rw [← sp6Q_originalSubgroup, ← TwinE4Sp6.sp6B_eq]
+  exact sp6Gens_mem _ (by simp [sp6Gens])
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.R4K
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.R4K
+open CFSG.Sporadic.Schreier
+open CFSG.Sporadic.Schreier.Co3
+open CFSG.EvenSmallLie.Sp6
+set_option linter.unusedSectionVars false
+
+public theorem litA_mem : TwinE4Sp6.litA ∈ co3X36 := by
+  rw [← sp6Q_originalSubgroup, ← TwinE4Sp6.sp6A_eq]
+  exact sp6Gens_mem _ (by simp [sp6Gens])
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.R4K

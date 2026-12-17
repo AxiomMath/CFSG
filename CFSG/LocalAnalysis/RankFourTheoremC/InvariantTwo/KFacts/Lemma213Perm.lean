@@ -24,11 +24,11 @@ theorem eq_bot_of_pCycle_mem_normalizer (hp : p.Prime) (hcard : Fintype.card Ω 
   have hcyc : c.IsCycle := Equiv.Perm.isCycle_of_prime_order'' (hcard ▸ hp) hord
   have hmoved : ∀ x : Ω, c x ≠ x := by
     intro x
-    have hsupp : c.support = Finset.univ := by
+    have hsupp : c.supportFinset = Finset.univ := by
       refine Finset.eq_univ_of_card _ ?_
       rw [← hcyc.orderOf, hord]
-    have : x ∈ c.support := by rw [hsupp]; exact Finset.mem_univ x
-    simpa [Equiv.Perm.mem_support] using this
+    have : x ∈ c.supportFinset := by rw [hsupp]; exact Finset.mem_univ x
+    simpa [Equiv.Perm.mem_supportFinset_iff] using this
   set G : Subgroup (Equiv.Perm Ω) := N ⊔ zpowers c with hG
   have hNG : N ≤ G := le_sup_left
   have hcG : c ∈ G := (le_sup_right : zpowers c ≤ N ⊔ zpowers c) (mem_zpowers c)
@@ -145,35 +145,6 @@ theorem false_of_central_pElements {p : ℕ} (hp : p.Prime) {M : Type*} [Group M
 end Sections
 
 section Solvable
-
-theorem isSolvable_pi_of_finite {ι : Type*} [Finite ι] {G : ι → Type*} [∀ i, Group (G i)]
-    [∀ i, Group.IsSolvable (G i)] : Group.IsSolvable (∀ i, G i) := by
-  cases nonempty_fintype ι
-  have hle : ∀ k : ℕ, Subgroup.derivedSeries (∀ i, G i) k ≤
-      Subgroup.pi Set.univ (fun i => Subgroup.derivedSeries (G i) k) := by
-    intro k
-    induction k with
-    | zero =>
-      simp only [Subgroup.derivedSeries_zero]
-      rw [Subgroup.pi_top]
-    | succ k ih =>
-      rw [Subgroup.derivedSeries_succ]
-      calc ⁅Subgroup.derivedSeries (∀ i, G i) k, Subgroup.derivedSeries (∀ i, G i) k⁆
-          ≤ ⁅Subgroup.pi Set.univ (fun i => Subgroup.derivedSeries (G i) k),
-              Subgroup.pi Set.univ (fun i => Subgroup.derivedSeries (G i) k)⁆ :=
-            Subgroup.commutator_mono ih ih
-        _ ≤ Subgroup.pi Set.univ (fun i => ⁅Subgroup.derivedSeries (G i) k, Subgroup.derivedSeries (G i) k⁆) :=
-            Subgroup.commutator_pi_pi_le _ _
-        _ = Subgroup.pi Set.univ (fun i => Subgroup.derivedSeries (G i) (k + 1)) := by
-            simp_rw [Subgroup.derivedSeries_succ]
-  choose n hn using fun i => (inferInstance : Group.IsSolvable (G i)).solvable
-  refine ⟨⟨Finset.univ.sup n, ?_⟩⟩
-  rw [eq_bot_iff]
-  refine (hle _).trans ?_
-  rw [le_bot_iff, Subgroup.pi_eq_bot_iff]
-  intro i
-  rw [eq_bot_iff, ← hn i]
-  exact Subgroup.derivedSeries_antitone (G i) (Finset.le_sup (f := n) (Finset.mem_univ i))
 
 end Solvable
 

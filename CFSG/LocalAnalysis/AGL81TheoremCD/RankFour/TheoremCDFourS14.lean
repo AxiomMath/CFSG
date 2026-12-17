@@ -6,85 +6,45 @@ public import CFSG.LocalAnalysis.AGL81TheoremCD.Section8.KFact76RankThree
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15RankTwoBaumPowerHolds
 public import Certificates.Certificate2085
 public import Certificates.Certificate6950
-public import Certificates.Certificate8059
 public import Certificates.Certificate8099
 public import Certificates.Certificate8122
-public import Certificates.Certificate8136
 public import Certificates.Certificate8137
 public import Certificates.Certificate8138
 public import Certificates.Certificate8140
 public import Certificates.Certificate8141
-public import Certificates.Certificate8145
 public import Certificates.Certificate8146
-public import Certificates.Certificate9458
 public import Certificates.Certificate9542
 public import Certificates.Certificate9543
 public import Certificates.Certificate9544
 public import Certificates.Certificate9545
-public import Certificates.Certificate9546
-public import Certificates.Certificate9548
-public import Certificates.Certificate9549
 public import Certificates.Certificate9562
 public import Certificates.Certificate9563
-public import Certificates.Certificate9564
-public import Certificates.Certificate9565
-public import Certificates.Certificate9702
-public import Certificates.Certificate9715
-public import Certificates.Certificate10050
-public import Certificates.Certificate10051
 public import Certificates.Certificate12622
 public import Certificates.Certificate12624
 public import Certificates.Certificate12638
-public import Certificates.Certificate13602
-public import Certificates.Certificate13606
 public import Certificates.Certificate13607
-public import Certificates.Certificate13608
 public import Certificates.Certificate13609
-public import Certificates.Certificate13635
 public import Certificates.Certificate13636
 public import Certificates.Certificate13637
-public import Certificates.Certificate13650
 public import Certificates.Certificate13651
-public import Certificates.Certificate13720
-public import Certificates.Certificate13721
-public import Certificates.Certificate14963
-public import Certificates.Certificate14964
-public import Certificates.Certificate14965
-public import Certificates.Certificate14969
 public import Certificates.Certificate14976
 public import Certificates.Certificate14977
 public import Certificates.Certificate14980
 public import Certificates.Certificate16948
 public import Certificates.Certificate16949
 public import Certificates.Certificate17253
-public import Certificates.Certificate17301
-public import Certificates.Certificate17303
-public import Certificates.Certificate17304
 public import Certificates.Certificate17371
-public import Certificates.Certificate17525
-public import Certificates.Certificate17526
 public import Certificates.Certificate17560
 public import Certificates.Certificate17627
-public import Certificates.Certificate17628
-public import Certificates.Certificate17629
 public import Certificates.Certificate18004
-public import Certificates.Certificate36151
-public import Certificates.Certificate36152
 public import Certificates.Certificate36153
 public import Certificates.Certificate188001
 public import Certificates.Certificate188002
 public import Certificates.Certificate188007
 public import Certificates.Certificate188008
 public import Certificates.Certificate452201
-public import Certificates.Certificate12610
-public import Certificates.Certificate12612
 public import Certificates.Certificate12613
-public import Certificates.Certificate12614
 public import Certificates.Certificate12623
-public import Certificates.Certificate12635
-public import Certificates.Certificate12636
-public import Certificates.Certificate12641
-public import Certificates.Certificate76001
 public import Certificates.Certificate428001
 public import Certificates.Certificate428004
 import CFSG.LocalAnalysis.AGL81TheoremCD.Section14.FiveFourteenA11UseHolds
@@ -160,7 +120,6 @@ public import CFSG.HardMathSupport.Meierfrankenfeld.Coordinator.D1EightTen
 public import CFSG.HardMathSupport.RichardWeiss.RecognitionPresentation.EightTenFour.A7RadicalBase
 public import CFSG.LargeExtraspecial.S12FourteenB
 public import CFSG.LargeExtraspecial.S14C10Apply
-public import CFSG.LieType.Universal.Spin
 public import CFSG.LocalAnalysis.AGL81TheoremCD.RankFour.TheoremDFourOpenInputs
 public import CFSG.LocalAnalysis.AGL81TheoremCD.Section14.NineTwelveOneSigmaThreeDefs
 public import CFSG.LocalAnalysis.AGL81TheoremCD.Section14.O1217Inputs
@@ -171,7 +130,6 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.JStarElimLieGeneric
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.JStarElimThree
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanAltTwoPGamma
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanIdentOffCharGen
-public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanMonsterThreeCase
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSmallAutFix
 public import CFSG.LocalAnalysis.AGLEmbedding.OneLieUniqueJCompetitor
 public import CFSG.LocalAnalysis.AGLEmbedding.OneLieZZK0ShapeFacts
@@ -198,7 +156,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.SteinbergBIQuaternionBlockObstr
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81CZeroLeaves
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ElevenSevenCfgOf
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenThreeThreeAlt
-public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenThreeThreeAtProof
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseOne3ACentralBaseXQ
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseThree3LinTwo
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseTwo3CentralU
@@ -248,7 +205,6 @@ public import CFSG.Quasithin.Vol2.Ch6Vocab
 public import CFSG.RankThree.PartOne.KF.F128Count
 public import CFSG.RankThree.PartOne.N143.SecRankHard
 public import CFSG.RankThree.PartOne.S11b.OuterPrimeTwoSporadicOpen
-public import CFSG.RankThree.PartTwo.Sec11.Inverter1118Proof
 public import CFSG.RankThree.PartTwo.Sec11.Inverter1118ProofSteps
 public import CFSG.RankThree.PartTwo.Sec11.Item1121Proof
 public import CFSG.RankThree.PartTwo.Sec14.Item142ResProofPGL
@@ -261,20 +217,9 @@ public import CFSG.RankThree.PartTwo.Sec4.RonanK432WitArr
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434O8pE9Local
 public import CFSG.SignalizerFunctorTheorem.CatalogBridge.FixedFieldCard
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Defs
-public import Certificates.Certificate14973
-public import Certificates.Certificate19800
-public import Certificates.Certificate232403
-public import Certificates.Certificate295200
 public import Certificates.Certificate310101
-public import Certificates.Certificate41721
 public import Certificates.Certificate8036
-public import Certificates.Certificate9461
-public import Certificates.Certificate9551
-public import Certificates.Certificate9552
-public import Certificates.Certificate9553
 public import Certificates.Certificate9554
-public import Certificates.Certificate9555
-public import Certificates.Certificate9556
 public import Certificates.Certificate9567
 import CFSG.CGT.PushingUpLit.BHS.ThreeEight
 import CFSG.CGT.PushingUpLit.BHS6.ThreeEightComm
@@ -293,9 +238,7 @@ import CFSG.HardMathSupport.Solomon.Coordinator.L5Conj
 import CFSG.LargeExtraspecial.AS35QThModel
 import CFSG.LieType.ChevTwo.OppositeFixedExcTri
 import CFSG.LieType.Chevalley.EvenOddCentralizerRadicalTwisted
-import CFSG.LieType.SpecialLinear.BorelTwist
 import CFSG.LieType.SpecialLinear.EndNode.Monomial
-import CFSG.LieType.SpecialLinear.NormalizerLift
 import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockOrthPlusUnip
 import CFSG.LocalAnalysis.AGLEmbeddingD2.L2MSide
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Census228Spor.Normalizer
@@ -319,11 +262,8 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenTenCfgOf
 import CFSG.LocalAnalysis.RankThreeTheoremC.D2AltFiveBlock3
 import CFSG.LocalAnalysis.RankThreeTheoremC.D2Families3
 import CFSG.LocalAnalysis.RankThreeTheoremC.D2HSFive3
-import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Msd3Cover
 import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Msd3Fusion
 import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Msd3Impure
-import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Msd3Kmax
-import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Port3CoreFree
 import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Residue3
 import CFSG.LocalAnalysis.RankThreeTheoremC.D2LeavesNarrow3
 import CFSG.LocalAnalysis.RankThreeTheoremC.D2SporDatum3
@@ -397,6 +337,23 @@ import CFSG.RankThree.PartTwo.Sec4.RonanK432RowsBridge
 import CFSG.RankThree.PartTwo.Sec4.RonanKChevTwoDFourThreeA
 import CFSG.RankThree.PartTwo.Sec8.Item8KFacts2ProofReeConj
 import Certificates.Certificate41501
+public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.ThreeCore.M23Check
+public import CFSG.LocalAnalysis.RankThreeTheoremC.D1AlphaListLiftsG2Data
+public import CFSG.RankThree.PartOne.K159.AutTitsInputs
+public import Certificates.Data.Inputs2324QM22
+public import Certificates.Data.Item434G28Cent
+public import Certificates.Data.Item434G28R
+public import Certificates.Data.K76J2MaxCheck
+public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.ThetaSpor.HSThreeData
+public meta import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.ThetaSpor.HSThreeData
+public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.ThetaSpor.HeThreeInputs
+public meta import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.ThetaSpor.HeThreeInputs
+public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.ThetaSpor.RuThreeData
+public meta import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.ThetaSpor.RuThreeData
+public import Certificates.Data.Fam3D42
+public meta import Certificates.Data.Fam3D42
+public import Certificates.Data.Fam3D42Local
+public meta import Certificates.Data.Fam3D42Local
 
 public section
 

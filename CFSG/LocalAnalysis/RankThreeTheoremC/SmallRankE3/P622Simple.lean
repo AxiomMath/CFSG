@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.P5IiiPx
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank62zGlue
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimpleBResCore
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -18,24 +19,6 @@ open CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple (relPP
 
 variable {G : Type} [Group G] [Finite G] {p : ℕ} {P : Sylow p G} {M : Subgroup G} {x z : G}
   {T S : Subgroup G}
-
-omit [Finite G] in
-private theorem p622S_mem_sup_aux {A B : Subgroup G} (hB : ∀ a ∈ A, ∀ b ∈ B, a * b * a⁻¹ ∈ B)
-    {n : G} (hn : n ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, a * b = n := by
-  rw [Subgroup.sup_eq_closure] at hn
-  refine Subgroup.closure_induction (p := fun g _ => ∃ a ∈ A, ∃ b ∈ B, a * b = g)
-    ?_ ?_ ?_ ?_ hn
-  · rintro x (hx | hx)
-    · exact ⟨x, hx, 1, B.one_mem, mul_one x⟩
-    · exact ⟨1, A.one_mem, x, hx, one_mul x⟩
-  · exact ⟨1, A.one_mem, 1, B.one_mem, mul_one 1⟩
-  · rintro x y hx hy ⟨a₁, ha₁, b₁, hb₁, rfl⟩ ⟨a₂, ha₂, b₂, hb₂, rfl⟩
-    have hc : a₂⁻¹ * b₁ * a₂ ∈ B := by
-      have h1 := hB a₂⁻¹ (A.inv_mem ha₂) b₁ hb₁
-      rwa [inv_inv] at h1
-    exact ⟨a₁ * a₂, A.mul_mem ha₁ ha₂, a₂⁻¹ * b₁ * a₂ * b₂, B.mul_mem hc hb₂, by group⟩
-  · rintro x hx ⟨a, ha, b, hb, rfl⟩
-    exact ⟨a⁻¹, A.inv_mem ha, a * b⁻¹ * a⁻¹, hB a ha b⁻¹ (B.inv_mem hb), by group⟩
 
 omit [Finite G] in
 private theorem p622S_simpleSection_aux {H K O : Subgroup G} (hKH : K ≤ H) (hOH : O ≤ H)
@@ -66,7 +49,7 @@ private theorem p622S_simpleSection_aux {H K O : Subgroup G} (hKH : K ≤ H) (hO
     · left
       refine le_antisymm ?_ hON
       intro n hn
-      obtain ⟨a, ha, b, hb, hab⟩ := p622S_mem_sup_aux hKO (hNL hn)
+      obtain ⟨a, ha, b, hb, hab⟩ := wr_mem_sup hKO (hNL hn)
       have haN : a ∈ N := by
         have e : a = n * b⁻¹ := by
           rw [← hab]
@@ -103,7 +86,7 @@ theorem p622_apply_pcomp (hK64 : KFact64ii) (hS : Setting G) (c : P622Conf p P M
   have hp2 : p ≠ 2 := c.failure.ne_two
   have : Fact p.Prime := ⟨hprime⟩
   have hKH : CFSG.Open.IsKGroup ↥(centralizer ({x} : Set G)) :=
-    fun K L _ _ hsimple _ => k631_isKGroup_centralizer hS hx.ne_one K (L.subgroupOf K) hsimple
+    fun K L _ _ hsimple _ => main62x_isKGroup_centralizer hS hx.ne_one K (L.subgroupOf K) hsimple
   have hxo : orderOf x = p := orderOf_eq_prime hx.pow_eq_one hx.ne_one
   have hzo : orderOf z = p := orderOf_eq_prime hz.pow_eq_one hz.ne_one
   have hxz : x * z = z * x := mem_centralizer_iff.mp hz.centralizes x hx.mem
@@ -167,7 +150,7 @@ theorem p622_simpleSection_of_pcomp {H K Y : Subgroup G} (hK : PComp p Y H K z)
       rw [e] at h1
       exact SetLike.mem_coe.mpr h1
   have hS := p622S_simpleSection_aux hK.le hOH hO_norm hK.perfect hK.lt hK.maximal
-  refine ⟨hS, sup_le hK.le hOH, mem_sup_left (hK.mem (mem_zpowers z)), ?_, ?_⟩
+  refine ⟨hS, sup_le hK.le hOH, Subgroup.mem_sup_left (hK.mem (mem_zpowers z)), ?_, ?_⟩
   · intro hle
     apply hK.not_le
     calc K ≤ K ⊔ rankThreePrimeCore p H := le_sup_left

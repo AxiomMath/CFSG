@@ -6,6 +6,7 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Background.InternalSecIrr
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem512FF
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -36,7 +37,7 @@ theorem normal (h : L2Set V X K n) : ∀ x ∈ X, ∀ k ∈ K, x * k * x⁻¹ �
   fun _ hx k hk => (Subgroup.mem_normalizer_iff.mp (h.norm hx) k).mp hk
 
 theorem exists_noncomm (h : L2Set V X K n) : ∃ a b : ↥K, a * b ≠ b * a :=
-  InternalSec.exists_noncomm_of_isQuasisimple h.quasi
+  HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm h.quasi
 
 theorem eq_bot_of_normal (h : L2Set V X K n) {N : Subgroup (MulAut V)} (hNX : N ≤ X)
     (hN : ∀ x ∈ X, ∀ y ∈ N, x * y * x⁻¹ ∈ N) (hK : ¬ K ≤ N) : N = ⊥ := by
@@ -55,7 +56,7 @@ theorem eq_bot_of_normal (h : L2Set V X K n) {N : Subgroup (MulAut V)} (hNX : N 
       rw [h1, Subgroup.mem_bot] at hyK
       simpa using congrArg Subtype.val hyK
     have hXN : X ≤ Subgroup.normalizer (N : Set (MulAut V)) := fun x hx =>
-      B6.mem_normalizer_of_forall_mem (hN x hx) fun y hy => by
+      r5e_mem_normalizer_of_conj (hN x hx) fun y hy => by
         simpa using hN x⁻¹ (X.inv_mem hx) y hy
     have h2 := CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hNX hXN hp
     rw [h.o2] at h2
@@ -70,7 +71,7 @@ theorem inf_centSec_eq_bot (h : L2Set V X K n) {U Y : Subgroup V} (hXU : X ≤ s
     (hXY : X ≤ stabSub Y) (hK : ¬ K ≤ centSec U Y) : X ⊓ centSec U Y = ⊥ :=
   h.eq_bot_of_normal inf_le_left
     (fun _ hx _ hy => ⟨X.mul_mem (X.mul_mem hx hy.1) (X.inv_mem hx),
-      conj_mem_centSec (hXU hx) (hXY hx) hy.2⟩)
+      StabLat.conj_mem_centSec (hXU hx) (hXY hx) hy.2⟩)
     (fun hle => hK (hle.trans inf_le_right))
 
 theorem sec (h : L2Set V X K n) {U Y : Subgroup V} (hXU : X ≤ stabSub U)
@@ -90,12 +91,12 @@ theorem sec (h : L2Set V X K n) {U Y : Subgroup V} (hXU : X ≤ stabSub U)
     rw [← map_inv, ← map_mul, ← map_mul]
     exact Bridge.secHom_mem_autSec hKs (g := g * k * g⁻¹) (h.normal _ hgX _ hkK)
   have := h.simple
-  refine ⟨Bridge.sec_sq_eq_one h.sq U Y, h.two_le, autSec_mono h.le U Y, ?_, ?_, ?_,
+  refine ⟨CGT.PushingUpLit.BHS.sec_sq_eq_one' h.sq U Y, h.two_le, autSec_mono h.le U Y, ?_, ?_, ?_,
     ⟨eK.symm.trans h.iso.some⟩, (Nat.card_congr eK.toEquiv).symm.trans h.card,
     B5.isQuasisimple_autSec hKU hKY hfK h.quasi, B5.sqtk_autSec hKU hKY hfK h.sqtk,
     eK.symm.isSimpleGroup⟩
   · intro y hy
-    exact B6.mem_normalizer_of_forall_mem (hconj y hy) fun l hl => by
+    exact r5e_mem_normalizer_of_conj (hconj y hy) fun l hl => by
       simpa using hconj y⁻¹ ((autSec X U Y).inv_mem hy) l hl
   · intro y hy
     obtain ⟨g, hgX, rfl⟩ := (Bridge.mem_autSec_iff_secHom hXs).1 hy
@@ -112,7 +113,7 @@ theorem b4Hyp (h : L2Set V X K n) (hirr : XMod.IsIrrSec ↥K (⊥ : Subgroup V) 
     B4Hyp X K :=
   ⟨InternalSec.sqtkGroup_of_two_pow h.le h.normal h.two h.sqtk,
     (InternalSec.quasithinGenFitting_eq_of_two_pow h.le h.normal
-      (B1Red.isQuasisimple_to_open h.quasi) h.two h.o2).symm, h.quasi, hirr⟩
+      (LocalAnalysis.GLTheoremA.T263.DX.open_of_native h.quasi) h.two h.o2).symm, h.quasi, hirr⟩
 
 theorem ff (hF : L2FFModuleFact) (h : L2Set V X K n) (hFF : IsFFModule X) :
     BinaryNaturalSL K ⊤ (fixV K) 2 n ∨

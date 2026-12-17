@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeUC.Basic
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -58,7 +61,7 @@ theorem exists_isCoreWitness (hUC : rankThreeUC G) {p : ℕ} (hp : p ∈ rankThr
   obtain ⟨g, hg⟩ := MulAction.IsPretransitive.exists_smul_eq (M := G) P Q
   refine ⟨M.map (MulAut.conj g).toMonoidHom, ?_⟩
   have h := hw.isCoreWitness.map (sigmaA_prime p hp).one_lt (MulAut.conj g)
-  rwa [← sylow_conjugate_eq_map, hg] at h
+  rwa [← sylow_smul_subgroup_eq, hg] at h
 
 theorem IsCoreWitness.normalizer_le (hS : Standing G) {p : ℕ} (hp : p ∈ rankThreeSigmaA G)
     {Q : Sylow p G} {M : Subgroup G} (hw : IsCoreWitness p (Q : Subgroup G) M) :
@@ -105,3 +108,49 @@ theorem IsWitness.isCoreMaxLocal {p : ℕ} {P : Sylow p G} {M : Subgroup G}
   ⟨hw.maxLocal, (aschCore_le_gamma 2 p (P : Subgroup G)).trans hw.u0⟩
 
 end CFSG.LocalAnalysis.RankThreeUC
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.UC22
+open CFSG.LocalAnalysis.RankThreeUC
+open Subgroup
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem uc22s13a_conj_mem_uniqueSet {M X : Subgroup G} (hX : X ∈ uniqueSet M) {m : G}
+    (hm : m ∈ M) : X.map (MulAut.conj m).toMonoidHom ∈ uniqueSet M := by
+  have hmM := ggRCS_map_conj_eq_of_mem hm
+  refine ⟨?_, fun g hg => ?_⟩
+  · rw [← hmM]
+    exact Subgroup.map_mono hX.1
+  · have hXle : X ≤ M.map (MulAut.conj (m⁻¹ * g)).toMonoidHom := by
+      have h1 := Subgroup.map_mono (f := (MulAut.conj m⁻¹).toMonoidHom) hg
+      rw [uc22p22d_map_conj_map_conj, uc22p22d_map_conj_map_conj, inv_mul_cancel] at h1
+      have h2 : X.map (MulAut.conj (1 : G)).toMonoidHom = X := by
+        ext x
+        simp
+      rwa [h2] at h1
+    have h3 := hX.2 (m⁻¹ * g) hXle
+    rw [show g = m * (m⁻¹ * g) by group, ← uc22p22d_map_conj_map_conj, h3, hmM]
+
+end CFSG.LocalAnalysis.UniquenessCase.UC22
+
+namespace CFSG.LocalAnalysis.RankThreeUC.S15.false_of_A8_L5_aux
+open CFSG.Open
+open Subgroup
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem _root_.CFSG.LocalAnalysis.UniquenessCase.PartOne.Section9.mem_of_map_conj_le_of_mem_uniqueSet {M A : Subgroup G} (hM : rankThreeIsMaxTwoLocal M)
+    (hA : A ∈ uniqueSet M) {h : G} (hAh : A.map (MulAut.conj h).toMonoidHom ≤ M) : h ∈ M := by
+  have h1 : A ≤ M.map (MulAut.conj h⁻¹).toMonoidHom := by
+    intro y hy
+    refine ⟨h * y * h⁻¹, hAh ⟨y, hy, rfl⟩, ?_⟩
+    simp [mul_assoc]
+  have h2 := hA.2 h⁻¹ h1
+  have h3 := mem_normalizer_of_map_conj_eq_self h2
+  rw [CFSG.RankThreeCoreUniqueness.Helpers.maxTwoLocal_self_normalizing M hM] at h3
+  simpa using M.inv_mem h3
+
+end CFSG.LocalAnalysis.RankThreeUC.S15.false_of_A8_L5_aux

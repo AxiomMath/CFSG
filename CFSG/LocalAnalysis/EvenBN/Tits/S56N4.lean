@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.Tits.S56N3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 

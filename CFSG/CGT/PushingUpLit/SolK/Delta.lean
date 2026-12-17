@@ -157,7 +157,7 @@ theorem pCoreOf_centralizer_DeltaJ_le (hR : RSmall S) {J : Finset (Fin (2 * n + 
   set TB : Subgroup G := pCoreOf 2 C with hTB
   have hTBM : TB ≤ M := (pCoreOf_le_self C).trans inf_le_left
   set N : Subgroup (Perm (Fin (2 * n + 1))) := (TB.subgroupOf M).map S.θ with hN
-  have hN2 : IsPGroup 2 N := S.theta_isPGroup hTBM (isPGroup_pCoreOf' C)
+  have hN2 : IsPGroup 2 N := S.theta_isPGroup hTBM (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf C)
   have hcentral : ∀ c : G, c ∈ C → ∀ g ∈ S.DeltaJ J, c * g * c⁻¹ = g := by
     intro c hc g hg
     have h1 := Subgroup.mem_centralizer_iff.1 (Subgroup.mem_inf.1 hc).2 g hg

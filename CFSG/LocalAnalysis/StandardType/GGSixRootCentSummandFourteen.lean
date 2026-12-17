@@ -2,6 +2,14 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixRootCentSummandBasic
 import CFSG.GroupTheory.LocalCores.Components
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -21,13 +29,13 @@ theorem ggRCS_piece_le_or_commutator_le [Finite X] {p : ℕ} {V S Q U : Subgroup
   obtain ⟨hSV, hsn, -, -, -, hQS, -, hQn, hq⟩ := hS
   have hQSn : (Q.subgroupOf S).Normal := ggRCS_normal_subgroupOf hSV hQS hQn
   set π := QuotientGroup.mk' (Q.subgroupOf V) with hπ
-  have hC := ggRCS_isComponent_of_isComponentOf_top
+  have hC := SporadicShape.ggSporKRestOverP_isComponent
     (ggRCS_isComponentOf_map_quot hSV hsn (@hq hQSn))
   have hU' : ((U.subgroupOf V).map π).IsSubnormal := by
     have h1 : IsSubnormal (U.subgroupOf V) ⊤ := by
       have h := ggAssemblyIsSubnormal_subgroupOf hU V
       rwa [Subgroup.subgroupOf_self] at h
-    have h2 := ggIsSubnormal_map π h1
+    have h2 := LayerCores.ggSubnormal_map π h1
     rw [Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective _)] at h2
     exact ggRCS_isSubnormal_of_top h2 rfl
   have hπ1 : ∀ v : ↥V, π v = 1 ↔ (v : X) ∈ Q := fun v => by
@@ -93,7 +101,7 @@ theorem ggRCS_le_of_le_sup_two [Finite X] {S T Q : Subgroup X} (hperf : ⁅S, S�
   have hperf' : ⁅S.subgroupOf W, S.subgroupOf W⁆ = S.subgroupOf W := by
     apply Subgroup.map_injective W.subtype_injective
     rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hSW, hperf]
-  have hbot := CFSG.SeitzReduction.perfect_eq_bot_of_le inferInstance
+  have hbot := perfect_eq_bot_of_le inferInstance
     (by rw [← Subgroup.map_commutator, hperf']) hSQ
   intro s hs
   have h1 : π ⟨s, hSW hs⟩ ∈ (S.subgroupOf W).map π := ⟨_, Subgroup.mem_subgroupOf.mpr hs, rfl⟩
@@ -153,7 +161,7 @@ theorem ggRCS_le_normalizer_of_component [hp : Fact p.Prime] (hp2 : p ≠ 2) {V 
   rcases ggRCS_piece_le_or_commutator_le hS inf_le_left
       (ggIsSubnormal_of_normal inf_le_left hUV) with hle | hc
   · have hSN : S ≤ Subgroup.normalizer ((V ⊓ U : Subgroup X) : Set X) := fun s hs =>
-      ggMem_normalizer_inf (Subgroup.le_normalizer (hSV hs))
+      LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer (hSV hs))
         (Subgroup.le_normalizer_of_normal (H := U) (Subgroup.mem_top s))
     exact (ggRCS_le_of_le_sup_two hperf hSN hQS hQ2 hle).trans (inf_le_right.trans hUN)
   intro l hl
@@ -194,14 +202,6 @@ end Normalizer
 section Centralizer
 
 variable {X : Type} [Group X] [Finite X] {p : ℕ}
-
-theorem ggRCS_mem_normalizer_of_conj_mem {T : Subgroup X} {k : X}
-    (h : ∀ t ∈ T, k * t * k⁻¹ ∈ T) : k ∈ Subgroup.normalizer (T : Set X) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  apply Subgroup.eq_of_le_of_card_ge
-  · rintro _ ⟨t, ht, rfl⟩
-    exact h t ht
-  · rw [Subgroup.card_map_of_injective (MulAut.conj k).injective]
 
 omit [Finite X] in
 theorem ggRCS_mem_of_pow_mem (hp : p.Prime) {R T K : Subgroup X} (hRT : R ≤ T) (hTK : T ≤ K)
@@ -263,7 +263,7 @@ theorem ggRCS_le_centralizer_of_le_sup {S Y Q K : Subgroup X} (hperf : ⁅S, S�
   have hCn : (C.subgroupOf Nn).Normal := by
     rw [Subgroup.normal_subgroupOf_iff hCN]
     intro c n hc hn
-    exact (Subgroup.mem_normalizer_iff.mp (ggMem_normalizer_centralizer hn) c).mp hc
+    exact (Subgroup.mem_normalizer_iff.mp (mem_normalizer_centralizer_of_mem_normalizer hn) c).mp hc
   set ρ := QuotientGroup.mk' (C.subgroupOf Nn) with hρ
   have hρ1 : ∀ w : ↥Nn, ρ w = 1 ↔ (w : X) ∈ C := fun w => by
     rw [hρ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf]
@@ -271,7 +271,7 @@ theorem ggRCS_le_centralizer_of_le_sup {S Y Q K : Subgroup X} (hperf : ⁅S, S�
     rintro _ ⟨s, hs, rfl⟩
     have hsYC : (s : X) ∈ (Y : Set X) * (C : Set X) := by
       rw [← Subgroup.coe_mul_of_left_le_normalizer_right Y C (fun y hy =>
-        ggMem_normalizer_centralizer (hYN hy))]
+        mem_normalizer_centralizer_of_mem_normalizer (hYN hy))]
       exact hle (Subgroup.mem_subgroupOf.mp hs)
     obtain ⟨y, hy, c, hc', hyc⟩ := Set.mem_mul.mp hsYC
     refine ⟨⟨y, hYN hy⟩, Subgroup.mem_subgroupOf.mpr hy, ?_⟩
@@ -306,7 +306,7 @@ theorem ggRCS_le_centralizer_of_le_sup {S Y Q K : Subgroup X} (hperf : ⁅S, S�
     have := congrArg Subtype.val hk
     simpa using this
   have hnil : Group.IsNilpotent ↥(((Q ⊓ K).subgroupOf Nn).map ρ) := (hQK2.map ρ).isNilpotent
-  have hbot := CFSG.SeitzReduction.perfect_eq_bot_of_le inferInstance
+  have hbot := perfect_eq_bot_of_le inferInstance
     (by rw [← Subgroup.map_commutator, hperf']) hSQ
   intro s hs
   have h1 : ρ ⟨s, hSK hs⟩ ∈ (S.subgroupOf Nn).map ρ := ⟨_, Subgroup.mem_subgroupOf.mpr hs, rfl⟩
@@ -326,12 +326,12 @@ theorem ggRCS_le_or_le_centralizer [hp : Fact p.Prime] {V E S Q : Subgroup X}
     CFSG.SeitzReduction.perfect_le_sup_centralizer hOut hperf hSK
   have hKsn : IsSubnormal (V ⊓ K) V := by
     have h1 : IsSubnormal K ⊤ := (ggAssemblyIsSubnormal_iff le_top).mpr hK.2.subgroupOf
-    have h2 := ggIsSubnormal_inf h1 V
+    have h2 := IsSubnormal.inf h1 V
     rwa [inf_comm, top_inf_eq] at h2
   rcases ggRCS_piece_le_or_commutator_le hS' inf_le_left hKsn with hle | hc
   · left
     have hSN : S ≤ Subgroup.normalizer ((V ⊓ K : Subgroup X) : Set X) := fun s hs =>
-      ggMem_normalizer_inf (Subgroup.le_normalizer (hSV hs)) (hSK hs)
+      LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer (hSV hs)) (hSK hs)
     exact (ggRCS_le_of_le_sup_two hperf hSN hQS hQ2 hle).trans inf_le_right
   right
   set C := Subgroup.centralizer (K : Set X) with hC
@@ -346,7 +346,7 @@ theorem ggRCS_le_or_le_centralizer [hp : Fact p.Prime] {V E S Q : Subgroup X}
   have key : ∀ s ∈ S, (∃ n : ℕ, s ^ p ^ n = 1) → s ∈ (V ⊓ K) ⊔ C := by
     rintro s hs ⟨n, hn⟩
     obtain ⟨k, hk, c, hcC, rfl⟩ :=
-      CFSG.ComponentClassification.M12Cover.CyclicKernel.exists_mul_of_mem_sup_of_commute
+      HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
         (fun k hk c hc => (Subgroup.mem_centralizer_iff.mp hc) k hk) (hSKC hs)
     have hkc : Commute k c := (Subgroup.mem_centralizer_iff.mp hcC) k hk
     have hconj : ∀ y ∈ K, (k * c) * y * (k * c)⁻¹ = k * y * k⁻¹ := by
@@ -361,7 +361,7 @@ theorem ggRCS_le_or_le_centralizer [hp : Fact p.Prime] {V E S Q : Subgroup X}
     have hQKT : Q ⊓ K ≤ T := le_sup_right.trans le_sup_left
     have hZT : K ⊓ C ≤ T := le_sup_right
     have hkT : k ∈ Subgroup.normalizer (T : Set X) := by
-      refine ggRCS_mem_normalizer_of_conj_mem fun t ht => ?_
+      refine CFSG.mem_normalizer_of_forall_conj_mem fun t ht => ?_
       have hle' : T ≤ T.comap (MulAut.conj k).toMonoidHom := by
         refine sup_le (sup_le (fun r hr => ?_) (fun q hq => ?_)) (fun z hz => ?_)
         · have hrVK := hRVK hr
@@ -407,22 +407,6 @@ section Main
 
 variable {X : Type} [Group X] [Finite X] {p : ℕ}
 
-omit [Finite X] in
-theorem ggRCS_inf_eq_bot_of_two (hp : p.Prime) (hp2 : p ≠ 2) {Q P : Subgroup X}
-    (hQ2 : IsPGroup 2 Q) (hP : IsPGroup p P) : Q ⊓ P = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  obtain ⟨a, ha⟩ := hQ2 ⟨x, hx.1⟩
-  obtain ⟨b, hb⟩ := hP ⟨x, hx.2⟩
-  have h2 : x ^ 2 ^ a = 1 := by simpa using congrArg Subtype.val ha
-  have hpb : x ^ p ^ b = 1 := by simpa using congrArg Subtype.val hb
-  have hcop : Nat.Coprime (p ^ b) (2 ^ a) :=
-    Nat.Coprime.pow b a ((Nat.coprime_primes hp Nat.prime_two).mpr hp2)
-  have h1 : orderOf x = 1 := Nat.Coprime.eq_one_of_dvd
-    (Nat.Coprime.coprime_dvd_left (orderOf_dvd_of_pow_eq_one hpb) hcop)
-    (orderOf_dvd_of_pow_eq_one h2)
-  exact Subgroup.mem_bot.mpr (orderOf_eq_one_iff.mp h1)
-
 theorem ggRCS_le_centralizer_of_normal {V S Q F : Subgroup X} (hS : GGRCSPiece p V S Q)
     (hFn : F.Normal) (hFV : F ≤ V) (hSF : ¬ S ≤ F ⊔ Q) (hQF : Q ⊓ F = ⊥) :
     S ≤ Subgroup.centralizer (F : Set X) := by
@@ -447,7 +431,7 @@ theorem ggRCS_exists_component [hp : Fact p.Prime] (hp2 : p ≠ 2) (hO2 : CFSG.p
     infer_instance
   have hSnot : ∀ A : Subgroup X, Group.IsSolvable A → ¬ S ≤ A := by
     intro A hA hle
-    have h1 := CFSG.SeitzReduction.perfect_eq_bot_of_le hA hperf hle
+    have h1 := perfect_eq_bot_of_le hA hperf hle
     rw [h1, Subgroup.card_bot] at hpS
     exact hp.out.one_lt.ne' (Nat.dvd_one.mp hpS)
   by_contra hcon

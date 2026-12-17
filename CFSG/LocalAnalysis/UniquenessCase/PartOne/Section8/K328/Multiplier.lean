@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87MultMilestone
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.K328Exc.Generation
+import CFSG.Models.Blueprint
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -11,31 +13,6 @@ open CFSG.Blueprint (LieModel)
 open CFSG.Blueprint.Multiplier CFSG.Assembly.LowTwoRank
 open scoped commutatorElement
 
-theorem isQuasisimple_foundations_of_open {L : Type} [Group L] (hq : CFSG.Open.IsQuasisimple L) :
-    CFSG.IsQuasisimple L := by
-  refine ⟨⟨hq.1⟩, hq.2, ?_⟩
-  by_contra hcon
-  push Not at hcon
-  have hle : commutator L ≤ Subgroup.center L := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro x _ y _
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have h1 : QuotientGroup.mk' (Subgroup.center L) ⁅x, y⁆ = 1 := by
-      rw [map_commutatorElement]
-      exact commutatorElement_eq_one_iff_commute.mpr (hcon _ _)
-    have h2 : ⁅x, y⁆ ∈ Subgroup.center L := (QuotientGroup.eq_one_iff _).mp h1
-    exact Subgroup.mem_center_iff.mp h2 g
-  have hcen : Subgroup.center L = ⊤ := by
-    rw [eq_top_iff, ← hq.1]
-    exact hle
-  have : IsSimpleGroup (L ⧸ Subgroup.center L) := hq.2
-  obtain ⟨x, hx⟩ := exists_ne (1 : L ⧸ Subgroup.center L)
-  obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective x
-  apply hx
-  rw [QuotientGroup.eq_one_iff, hcen]
-  exact Subgroup.mem_top g
-
 theorem card_center_dvd_of_row (hGA : CFSG.Open.GriessAllModelsStatement) {K : Type} [Group K]
     [Finite K] (hq : CFSG.Open.IsQuasisimple K) {t : StatedLieTag} {n p f : ℕ}
     (hM : CFSG.Models.LieModel (K ⧸ Subgroup.center K) t n p f) {m : ℕ} (hm : m ≠ 0)
@@ -43,7 +20,7 @@ theorem card_center_dvd_of_row (hGA : CFSG.Open.GriessAllModelsStatement) {K : T
       ((exceptionalOrders t n p f).1 * (exceptionalOrders t n p f).2) = m) :
     Nat.card (Subgroup.center K) ∣ m := by
   have h := CFSG.GH74.GLS.Stage2.Signalizer.Odd87.card_center_dvd_table hGA
-    (isQuasisimple_foundations_of_open hq) hM (by rw [hg]; exact hm)
+    (Quasithin.E2.isQuasisimple_of_open hq) hM (by rw [hg]; exact hm)
   rwa [hg] at h
 
 theorem card_center_eq_one_of_classical (hGA : CFSG.Open.GriessAllModelsStatement) {K : Type}
@@ -58,7 +35,7 @@ theorem card_center_eq_one_of_classical (hGA : CFSG.Open.GriessAllModelsStatemen
     rcases h with h | h | h | h | h | h | h | h
     all_goals first
       | exact card_center_dvd_of_row hGA hq
-          (CFSG.GH74.Generic.models_of_blueprint_of_ne_zero (by norm_num) h) one_ne_zero (by decide)
+          (Models.LieModel.of_blueprint_of_ne_zero (by norm_num) h) one_ne_zero (by decide)
   exact Nat.dvd_one.1 hd
 
 theorem models_of_blueprint_chevalley_even

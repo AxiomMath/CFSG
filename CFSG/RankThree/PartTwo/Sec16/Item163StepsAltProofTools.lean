@@ -7,6 +7,8 @@ import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeFactorization
 import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
 import CFSG.GroupTheory.PCore.OpenTransport
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -21,14 +23,10 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem mem_pCore_two_iff {Y : Subgroup G} (y : ↥Y) :
-    y ∈ CFSG.pCore 2 ↥Y ↔ (y : G) ∈ CFSG.Open.pCoreOf 2 Y := (CFSG.mem_openPCoreOf_iff y).symm
-
-omit [Finite G] in
 theorem mk_eq_mk_iff {Y : Subgroup G} (y y' : ↥Y) :
     (QuotientGroup.mk' (CFSG.pCore 2 ↥Y) y = QuotientGroup.mk' (CFSG.pCore 2 ↥Y) y') ↔
       (y : G)⁻¹ * y' ∈ CFSG.Open.pCoreOf 2 Y := by
-  rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq, mem_pCore_two_iff]
+  rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq, Quasithin.szN4_mem_pCore_iff]
   rfl
 
 noncomputable def conjQuotTwo (Y : Subgroup G) {x : G}
@@ -94,11 +92,6 @@ theorem exists_conj_of_pow_three_ten {X : Type*} [Group X] [Finite X]
     ⟨1, by rwa [pow_one]⟩
 
 omit [Finite G] in
-theorem isElemAbelian_map_hom {X X' : Type*} [Group X] [Group X'] {p : ℕ} {H : Subgroup X}
-    (j : X →* X') (hH : CFSG.Assembly.IsElemAbelian p H) :
-    CFSG.Assembly.IsElemAbelian p (H.map j) := CFSG.Open.IsElemAbelian.map hH _
-
-omit [Finite G] in
 theorem isElemAbelian_of_map_hom {X X' : Type*} [Group X] [Group X'] {p : ℕ} {H : Subgroup X}
     (j : X →* X') (hj : ∀ h ∈ H, j h = 1 → h = 1)
     (hH : CFSG.Assembly.IsElemAbelian p (H.map j)) : CFSG.Assembly.IsElemAbelian p H := by
@@ -112,14 +105,6 @@ theorem isElemAbelian_of_map_hom {X X' : Type*} [Group X] [Group X'] {p : ℕ} {
     change (a : X) * b = b * a
     exact mul_inv_eq_one.mp h2
   · exact hj _ (H.pow_mem hx p) (by rw [map_pow]; exact hH.2 _ ⟨x, hx, rfl⟩)
-
-omit [Finite G] in
-theorem eq_one_of_two_three {X : Type*} [Group X] {x : X} {m n : ℕ} (h2 : x ^ 2 ^ m = 1)
-    (h3 : x ^ 3 ^ n = 1) : x = 1 := by
-  have ho : orderOf x ∣ Nat.gcd (2 ^ m) (3 ^ n) :=
-    Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one h2) (orderOf_dvd_of_pow_eq_one h3)
-  rw [Nat.Coprime.gcd_eq_one (Nat.Coprime.pow m n (by norm_num))] at ho
-  exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp ho)
 
 theorem exists_elemAbelian_lift {K : Subgroup G} {Q : Type*} [Group Q] [Finite Q] (f : ↥K →* Q)
     (hker : IsPGroup 2 f.ker) {E : Subgroup Q} (hE : CFSG.Assembly.IsElemAbelian 3 E)
@@ -153,7 +138,7 @@ theorem exists_elemAbelian_lift {K : Subgroup G} {Q : Type*} [Group Q] [Finite Q
     have h3 : s ^ 3 ^ n = 1 := by
       have := congrArg Subtype.val hn
       simpa using this
-    exact eq_one_of_two_three h2 h3
+    exact Quasithin.He9.WrH.eq_one_of_pow_two_three h2 h3
   set ι : ↥P →* G := K.subtype.comp P.subtype with hι
   have hιinj : Function.Injective ι := K.subtype_injective.comp P.subtype_injective
   refine ⟨(S₀ : Subgroup ↥P).map ι, ?_, ?_, ?_⟩
@@ -163,7 +148,7 @@ theorem exists_elemAbelian_lift {K : Subgroup G} {Q : Type*} [Group Q] [Finite Q
       refine ⟨⟨⟨fun a b => Subtype.ext (hE.1.is_comm.comm (a : ↥E) (b : ↥E))⟩⟩,
         fun x _ => Subtype.ext ?_⟩
       simpa using hE.2 x x.2
-    refine isElemAbelian_map_hom ι (isElemAbelian_of_map_hom f' hinj ?_)
+    refine StandardType.ltqSl_isElemAbelian_map ι (isElemAbelian_of_map_hom f' hinj ?_)
     rw [htop]
     exact hEtop
   · rw [Subgroup.card_map_of_injective hιinj]
@@ -270,7 +255,7 @@ theorem mem_pCoreOf_of_mem_centralizerSection {Y : Subgroup G}
     exact (Subgroup.mem_normalizer_iff.mp
       (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 Y (inv_mem hzY)) _).mp h
   rw [hZ, Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff,
-    mem_pCore_two_iff] at hcen
+    Quasithin.szN4_mem_pCore_iff] at hcen
   exact hcen
 
 theorem le_of_alternating_ten {A Y : Subgroup G}
@@ -345,7 +330,7 @@ theorem le_of_alternating_ten {A Y : Subgroup G}
     have hj' : e ^ 2 ^ j = 1 := by
       have := congrArg Subtype.val hj
       simpa using this
-    have he1 : e = 1 := eq_one_of_two_three hj' (by rwa [pow_one])
+    have he1 : e = 1 := Quasithin.He9.WrH.eq_one_of_pow_two_three hj' (by rwa [pow_one])
     have hcop : Nat.Coprime 3 (orderOf d) :=
       (Nat.Coprime.pow_right k (by norm_num : Nat.Coprime 3 2)).coprime_dvd_right
         (orderOf_dvd_of_pow_eq_one (by rw [← he, he1]))
@@ -388,7 +373,7 @@ theorem le_of_alternating_ten {A Y : Subgroup G}
       rw [← map_one φ] at h1
       exact φ.injective h1
     have hzO : (z : G) ∈ O := by
-      rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, mem_pCore_two_iff] at hz1
+      rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, Quasithin.szN4_mem_pCore_iff] at hz1
       exact hz1
     obtain ⟨n, hn⟩ := hOp ⟨z, hzO⟩
     refine ⟨n, Subtype.ext (Subtype.ext ?_)⟩
@@ -408,7 +393,7 @@ theorem le_of_alternating_ten {A Y : Subgroup G}
     ⟨hS, hS27, O, hO, hOp, (hSK.trans inf_le_left).trans hYO⟩
   have hSe : ∀ x ∈ S, x * e = e * x := fun x hx =>
     (Subgroup.mem_centralizer_iff.mp (hSK hx).2 e (Subgroup.mem_zpowers e)).symm
-  have hsup := hmax S hSE (S ⊔ Subgroup.zpowers e) (isElemAbelian_sup_zpowers hS he3 hSe)
+  have hsup := hmax S hSE (S ⊔ Subgroup.zpowers e) (LocalAnalysis.GLTheoremA.rk2_isElemAbelian_sup_zpowers hS he3 hSe)
     le_sup_left
   have heS : e ∈ S := hsup ▸ (le_sup_right : Subgroup.zpowers e ≤ S ⊔ Subgroup.zpowers e)
     (Subgroup.mem_zpowers e)

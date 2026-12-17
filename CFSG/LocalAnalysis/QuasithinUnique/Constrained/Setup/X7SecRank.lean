@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7SecMod
+import CFSG.Shared.Mathlib.FieldTheory.Finiteness
 
 public section
 
@@ -16,7 +17,7 @@ variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
 theorem two_mul_card_le_of_lt {P Q : Submodule (ZMod 2) V} (h : P < Q) :
     2 * Nat.card ↥P ≤ Nat.card ↥Q := by
   have : Module.Finite (ZMod 2) V := Module.Finite.of_finite
-  rw [natCard_eq_two_pow_finrank ↥P, natCard_eq_two_pow_finrank ↥Q]
+  rw [Quasithin.H.SL3Rep.natCard_eq_two_pow ↥P, Quasithin.H.SL3Rep.natCard_eq_two_pow ↥Q]
   have := Submodule.finrank_lt_finrank_of_lt h
   calc 2 * 2 ^ Module.finrank (ZMod 2) ↥P = 2 ^ (Module.finrank (ZMod 2) ↥P + 1) := by ring
     _ ≤ 2 ^ Module.finrank (ZMod 2) ↥Q := Nat.pow_le_pow_right (by norm_num) this

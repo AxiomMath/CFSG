@@ -46,7 +46,7 @@ theorem exists_comm_ss_K (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8) (hF : HeisFa
   have hβpos := hF.pos_of_mem β hβ
   have hlt := hF.two_height_lt β hβ
   have hγpos : 0 < height (heisα0 τ - β) := by
-    rw [height_sub']
+    rw [LieType.Chevalley.height_sub]
     omega
   have hne : heisα0 τ - β ≠ β := fun h => hF.sub_not_mem β hβ (by rw [h]; exact hβ)
   have hsum : heisα0 τ - β + β = heisα0 τ := sub_add_cancel _ _
@@ -115,7 +115,7 @@ theorem eq_zero_of_pinnedA_mem_center (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8)
   have hlt := hF.two_height_lt β hβ
   have hne : heisα0 τ ≠ -β := fun h => by
     have := congrArg height h
-    rw [height_neg'] at this
+    rw [LieType.Chevalley.height_neg] at this
     omega
   have hne' : heisα0 τ ≠ -(-β) := fun h => by
     rw [neg_neg] at h
@@ -142,21 +142,12 @@ end Center
 
 section Torus
 
-theorem HSL_one_eq {F : Type} [Field F] : HSL (1 : Fˣ) = 1 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [HSL]
-
-theorem HSL_mul_eq {F : Type} [Field F] (a b : Fˣ) : HSL (a * b) = HSL a * HSL b := by
-  ext i j
-  rw [Matrix.SpecialLinearGroup.coe_mul]
-  fin_cases i <;> fin_cases j <;> simp [HSL, Matrix.mul_apply, Fin.sum_univ_two]; ring
-
 @[expose] noncomputable def torusA (τ : Tag) (K : Type) [Field K] (β : Fin τ.rank → ℤ) :
     Kˣ →* ↥(adjointGroup τ K) :=
   MonoidHom.codRestrict
     { toFun := fun c => rootSL2 τ K β (HSL c)
-      map_one' := by rw [HSL_one_eq, map_one]
-      map_mul' := fun a b => by rw [HSL_mul_eq, map_mul] }
+      map_one' := by rw [LieType.Chevalley.HSL_one, map_one]
+      map_mul' := fun a b => by rw [StandardType.TypeA.hsl_mul, map_mul] }
     (adjointGroup τ K)
     (fun c => ((exceptional_Lang_root_rank_one_data τ K β).2.2.2.2.1 (HSL c)))
 
@@ -177,7 +168,7 @@ theorem torusA_conj_z (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8) (hF : HeisFacts
     torusA τ K (heisα0 τ) c * pinnedA τ K (heisα0 τ) e * (torusA τ K (heisα0 τ) c)⁻¹ =
       pinnedA τ K (heisα0 τ) (((c ^ 2 : Kˣ) : K) * e) := by
   refine pinnedA_ext ?_
-  have h := rootTorusSL2_conj_pinnedX_of_isRoot (K := K) hF.isRoot_α0 hF.isRoot_α0 c e
+  have h := Foote.Coordinator.TwistedFrame.ScalarTorusAux.torus_conj_pinnedX (K := K) hF.isRoot_α0 hF.isRoot_α0 c e
   rw [iform_root_self hτ hF.isRoot_α0] at h
   have hexp : c ^ (2 * (2 : ℤ) / 2) = c ^ 2 := by norm_num
   rw [hexp] at h
@@ -188,7 +179,7 @@ theorem torusA_conj_xa (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8) (hF : HeisFact
     torusA τ K (heisα0 τ) c * pinnedA τ K β d * (torusA τ K (heisα0 τ) c)⁻¹ =
       pinnedA τ K β ((c : K) * d) := by
   refine pinnedA_ext ?_
-  have h := rootTorusSL2_conj_pinnedX_of_isRoot (K := K) hF.isRoot_α0 (hF.isRoot_of_mem β hβ) c d
+  have h := Foote.Coordinator.TwistedFrame.ScalarTorusAux.torus_conj_pinnedX (K := K) hF.isRoot_α0 (hF.isRoot_of_mem β hβ) c d
   rw [iform_α0_eq_one hτ hF hβ, iform_root_self hτ hF.isRoot_α0] at h
   have hexp : c ^ (2 * (1 : ℤ) / 2) = c := by norm_num
   rw [hexp] at h

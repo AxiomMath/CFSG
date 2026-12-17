@@ -77,7 +77,7 @@ theorem conj_map_pinnedX_expand3 (ψ : L →+* L) (g : ModGL τ L) {μ : L} (hμ
       have := congrArg (fun m => ((g'⁻¹ : ModGL τ L) : Module.End L (RootModule τ L)) * m *
         (g' : Module.End L (RootModule τ L))) h
       simpa [mul_assoc] using this
-  · rw [map_mul, map_mul, map_inv, entrywise_pinnedX_units, ← hg']
+  · rw [map_mul, map_mul, map_inv, RankThree.PartOne.KE.units_map_entrywiseHom_pinnedX, ← hg']
     rw [Units.val_mul, Units.val_mul, hABC, map_mul, unit_conj_cubic]
     module
 
@@ -268,7 +268,7 @@ theorem outer_exists_theta0 {a : Fin τ.rank → Lˣ} (hT : rootDiagUnit τ a �
     refine (hnorm i _).1 ?_
     have h1 : rootSL2 τ L θ A ∈ rootRankOneGroup τ L θ := ⟨A, rfl⟩
     rw [(exceptional_Lang_root_rank_one_torus_transport τ L hθr).1] at h1
-    exact sup_le (rootSubgroup_le_rootSpan hθ) (rootSubgroup_le_rootSpan hneg) h1
+    exact sup_le (Foote.Coordinator.SplitFrame.Heis.rootSubgroup_le_rootSpan_of_mem hθ) (Foote.Coordinator.SplitFrame.Heis.rootSubgroup_le_rootSpan_of_mem hneg) h1
   have hσι : ∀ A : SL2 (fixSubfield σ), Matrix.SpecialLinearGroup.map σ.toRingHom
       (Matrix.SpecialLinearGroup.map (fixSubfield σ).subtype A) =
         Matrix.SpecialLinearGroup.map (fixSubfield σ).subtype A := by
@@ -344,7 +344,7 @@ theorem outer_false_of_component_skeleton {a : Fin τ.rank → Lˣ}
     rw [← hs]
     exact Set.mem_image_of_mem _ hθ
   obtain ⟨w, hw, hwθ⟩ := outer_exists_smul_eq (isRootComponent_componentRoots i) hθ hθs
-    (outer_iterate_iform S s θ θ).symm
+    (iform_rho_iterate S s θ θ).symm
   obtain ⟨σ, zu, hσ, hnorm, hz⟩ := outer_exists_untwist_root S hT i hs0 hθ hw hwθ.symm
   have hσ' : ∀ c, σ c = c ^ (r ^ (f * s)) := fun c => by rw [hσ, hq, ← pow_mul]
   have hQ4 : 4 ≤ r ^ (f * s) := by

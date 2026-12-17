@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.Chevalley.E7SupportedBruhatTorus
 public import CFSG.LieType.Chevalley.GraphFixedD4TorusWords
 public import CFSG.LieType.Chevalley.KernelComponentRoots
+import CFSG.Shared.LieType.Chevalley.E7SupportedBruhatTorus
 
 public noncomputable section
 
@@ -13,25 +14,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LocalAnalysis.Componen
 
 variable {τ : Tag} {K : Type} [Field K]
 
-theorem torusRootChar_rootDiagUnit
-    (l : Fin τ.rank → Kˣ) {α : Fin τ.rank → ℤ} (hα : IsRoot τ α) :
-    torusRootChar (rootDiagUnit τ l) α = ((rootChar l α : Kˣ) : K) :=
-  torusRootChar_eq_of_apply hα (rootDiag_rootVec l hα)
-
-theorem rootChar_single' (l : Fin τ.rank → Kˣ) (j : Fin τ.rank) :
-    rootChar l (Pi.single j 1) = l j := by
-  classical
-  rw [rootChar, Finset.prod_eq_single j]
-  · simp
-  · intro i _ hij
-    simp [Pi.single_eq_of_ne hij]
-  · intro h
-    exact absurd (Finset.mem_univ j) h
-
-theorem rootChar_neg' (l : Fin τ.rank → Kˣ) (v : Fin τ.rank → ℤ) :
-    rootChar l (-v) = (rootChar l v)⁻¹ := by
-  simp [rootChar, zpow_neg, Finset.prod_inv_distrib]
-
 theorem eq_of_torusRootChar_single
     {g g' : ModGL τ K} (hg : g ∈ torusGroup τ K) (hg' : g' ∈ torusGroup τ K)
     (h : ∀ j, torusRootChar g (Pi.single j 1) = torusRootChar g' (Pi.single j 1)) : g = g' := by
@@ -41,15 +23,8 @@ theorem eq_of_torusRootChar_single
   funext j
   have h1 := h j
   rw [torusRootChar_rootDiagUnit l (isRoot_single τ j),
-    torusRootChar_rootDiagUnit l' (isRoot_single τ j), rootChar_single', rootChar_single'] at h1
+    torusRootChar_rootDiagUnit l' (isRoot_single τ j), RankThree.PartOne.KE.CTTorus.rootChar_single, RankThree.PartOne.KE.CTTorus.rootChar_single] at h1
   exact Units.ext h1
-
-theorem mul_comm_of_mem_torusGroup
-    {g g' : ModGL τ K} (hg : g ∈ torusGroup τ K) (hg' : g' ∈ torusGroup τ K) :
-    g * g' = g' * g := by
-  obtain ⟨l, rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hg
-  obtain ⟨l', rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hg'
-  rw [← rootDiagUnit_mul, ← rootDiagUnit_mul, mul_comm]
 
 theorem torusRootChar_zpow {h : ModGL τ K} (hh : h ∈ diagonalGroup) (α : Fin τ.rank → ℤ)
     {u : Kˣ} (hu : torusRootChar h α = u) (n : ℤ) :
@@ -76,7 +51,7 @@ theorem sq_eq_one_of_commute_pinnedX
       zero_mem' := rootChar_zero l
       neg_mem' := fun {v} hv => by
         change rootChar l (-v) = 1
-        rw [rootChar_neg', show rootChar l v = 1 from hv, inv_one] }
+        rw [ClassicalInvolution.G2D4Models.rootChar_neg_inv, show rootChar l v = 1 from hv, inv_one] }
   have hΨH : AddSubgroup.closure Ψ ≤ H := by
     rw [AddSubgroup.closure_le]
     intro α hα
@@ -87,7 +62,7 @@ theorem sq_eq_one_of_commute_pinnedX
   have hl : l * l = 1 := by
     funext j
     have e : rootChar l ((2 : ℤ) • (Pi.single j 1 : Fin τ.rank → ℤ)) = 1 := hΨH (h2 j)
-    rw [two_zsmul, rootChar_add, rootChar_single'] at e
+    rw [two_zsmul, rootChar_add, RankThree.PartOne.KE.CTTorus.rootChar_single] at e
     exact e
   rw [sq, ← rootDiagUnit_mul, hl, rootDiagUnit_one]
 

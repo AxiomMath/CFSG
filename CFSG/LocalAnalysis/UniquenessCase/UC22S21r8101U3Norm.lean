@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22S21r8101USyl
 import CFSG.LocalAnalysis.UniquenessCase.UC22S21r8101UNorm
 import CFSG.LocalAnalysis.UniquenessCase.UC22S13a
 import CFSG.LocalAnalysis.StronglyEmbedded.Normalizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -62,18 +63,18 @@ theorem exists_commute (hb : U81BasisR D L K r B b) (u : U4P D L K n p)
     fin_cases i
     · exact absurd rfl hi
     · exact (hcomm z hz _ (h1 h)).symm
-    · exact (mem_centralizer_iff.1 (hb.bar_C h) z (mem_sup_left hz)).symm
+    · exact (mem_centralizer_iff.1 (hb.bar_C h) z (Subgroup.mem_sup_left hz)).symm
   · obtain ⟨z, hz, hzo⟩ := u.symm.u81_exists_mem_bar
     refine ⟨z, hzo, fun i h hi => ?_⟩
     fin_cases i
     · exact hcomm _ (h0 h) z hz
     · exact absurd rfl hi
-    · exact (mem_centralizer_iff.1 (hb.bar_C h) z (mem_sup_right hz)).symm
+    · exact (mem_centralizer_iff.1 (hb.bar_C h) z (Subgroup.mem_sup_right hz)).symm
   · obtain ⟨z, hz, hzo⟩ := u.u81_exists_mem_centralizer hsp hfour
     refine ⟨z, hzo, fun i h hi => ?_⟩
     fin_cases i
-    · exact mem_centralizer_iff.1 hz _ (mem_sup_left (h0 h))
-    · exact mem_centralizer_iff.1 hz _ (mem_sup_right (h1 h))
+    · exact mem_centralizer_iff.1 hz _ (Subgroup.mem_sup_left (h0 h))
+    · exact mem_centralizer_iff.1 hz _ (Subgroup.mem_sup_right (h1 h))
     · exact absurd rfl hi
 
 theorem normalizer_pair_le (hb : U81BasisR D L K r B b) (u : U4P D L K n p) (hr : r.Prime)
@@ -98,7 +99,7 @@ theorem normalizer_pair_le (hb : U81BasisR D L K r B b) (u : U4P D L K n p) (hr 
   refine hsp.normalizer_le_of_centralizer_le ?_ hdvd
   exact (Subgroup.centralizer_le
     (Set.singleton_subset_iff.2 (Subgroup.subset_closure (Set.mem_insert _ _)))).trans
-    ((CFSG.RankThree.PartOne.StrongP.centralizer_singleton_le_normalizer_zpowers _).trans
+    ((ggSix_centralizer_le_normalizer_zpowers _).trans
       (hb.normalizer_zpowers_le u hr hrp hBM h847 he h869 i))
 
 theorem normalizer_closure_le (hb : U81BasisR D L K r B b) (u : U4P D L K n p) (hr : r.Prime)

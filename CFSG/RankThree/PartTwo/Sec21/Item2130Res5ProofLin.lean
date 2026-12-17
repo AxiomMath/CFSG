@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.KFacts.K71IdentSU3
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
 
 public section
 
@@ -9,16 +11,6 @@ namespace CFSG.RankThree.PartTwo.Sec21.Item2130Res5Proof
 open Matrix CFSG.Assembly.LowTwoRank
 
 variable {K : Type} [Field K]
-
-theorem pow_three_eq_zero_of_isNilpotent {N : Matrix (Fin 3) (Fin 3) K} (hN : IsNilpotent N) :
-    N ^ 3 = 0 := by
-  have h1 := Matrix.isNilpotent_charpoly_sub_pow_of_isNilpotent hN
-  have h2 : N.charpoly = Polynomial.X ^ 3 := by
-    have := IsReduced.eq_zero _ h1
-    simpa [sub_eq_zero] using this
-  have h3 := Matrix.aeval_self_charpoly N
-  rw [h2] at h3
-  simpa using h3
 
 theorem exists_eq_of_commute_of_sq_ne {N A : Matrix (Fin 3) (Fin 3) K} (hN3 : N ^ 3 = 0)
     {v : Fin 3 → K} (hv : (N ^ 2) *ᵥ v ≠ 0) (hAN : A * N = N * A) :
@@ -73,14 +65,15 @@ theorem exists_eq_of_commute_of_sq_ne {N A : Matrix (Fin 3) (Fin 3) K} (hN3 : N 
     | zero => simp
     | succ k ih =>
       rw [pow_succ, ← Matrix.mul_assoc, ih, Matrix.mul_assoc, hX, Matrix.mul_assoc]
-  apply Matrix.toLin'.injective
+  apply Matrix.mulVecLin_injective
   refine LinearMap.ext_on_range hspan fun i => ?_
   have key : ∀ k : ℕ, A *ᵥ ((N ^ k) *ᵥ v) = B *ᵥ ((N ^ k) *ᵥ v) := by
     intro k
     rw [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, hcomm A hAN k, hcomm B hBN k,
       ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, hBv]
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply]
-  have hb0 : b 0 = (N ^ 0) *ᵥ v := by simp [hb]
+  rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply]
+  have hb0
+ : b 0 = (N ^ 0) *ᵥ v := by simp [hb]
   have hb1 : b 1 = (N ^ 1) *ᵥ v := by simp [hb]
   have hb2 : b 2 = (N ^ 2) *ᵥ v := by simp [hb]
   fin_cases i
@@ -125,7 +118,7 @@ theorem exists_pow_four_eq_smul_one {A g : GL (Fin 3) K} (hAg : A * g = g * A) {
   have hNk : N ^ 2 ^ k = 0 := by
     rw [hN, sub_pow_char_pow_of_commute (p := 2) (n := k) (h := hcomm1), one_pow,
       ← Units.val_pow_eq_pow_val, hg, Units.val_one, sub_self]
-  have hN3 : N ^ 3 = 0 := pow_three_eq_zero_of_isNilpotent ⟨_, hNk⟩
+  have hN3 : N ^ 3 = 0 := pow_three_eq_zero_of_isNilpotent' ⟨_, hNk⟩
   have hN2 : N ^ 2 ≠ 0 := by
     intro h0
     apply hg2
@@ -284,6 +277,6 @@ theorem card_of_isSLThreePiAt_two_pow {X : Type} [Group X] {m : ℕ} (hm : 1 ≤
     have hU : CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData 2 m F :=
       ⟨Nat.prime_two, hm, by rw [hF, ← pow_mul, mul_comm]⟩
     rw [Nat.card_congr (e.trans (Sec4.slPiFalseEquiv 2 m F)).toEquiv,
-      KFacts.card_unitarySU_three hU]
+      GH74.GLS.Stage2.Signalizer.Odd87.card_unitarySU_three hU]
 
 end CFSG.RankThree.PartTwo.Sec21.Item2130Res5Proof

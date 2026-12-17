@@ -65,7 +65,7 @@ lemma E_le_centralizer (a : G) :
     E_subgroup p a ≤ Subgroup.centralizer {a} := by
   rw [E_subgroup, sup_le_iff]
   constructor
-  · exact Subgroup.zpowers_le_centralizer a
+  · exact Subgroup.zpowers_le_centralizer_singleton a
   · exact PElementary.P_of_Z_le_Z a
 
 /-- Every element of `E(a)` centralizes `a`. -/

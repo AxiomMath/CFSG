@@ -82,7 +82,7 @@ theorem f4_toral_C3_component_three
   have hQmap : (rankOneHiF4 K).map (adjointGroup .F4 K).subtype = Q := by
     rw [rankOneHiF4, Subgroup.map_sup]
     simp only
-    rw [map_subtype_rootGroup _ isRoot_hiF4, map_subtype_rootGroup _ (IsRoot.neg isRoot_hiF4)]
+    rw [StandardType.LieKnownR2.TriD4.Bridge.tbridge_map_subtype_rootGroup _ isRoot_hiF4, StandardType.LieKnownR2.TriD4.Bridge.tbridge_map_subtype_rootGroup _ (IsRoot.neg isRoot_hiF4)]
   have hcomm' : Commutes (⨆ k, rankOne (f4Datum K).rootGroup (c3Node k)) (rankOneHiF4 K) :=
     commutes_iSup_left.2 fun k => (commutes_rankOneHiF4 (c3Node_val_ne_zero k)).symm
   have hcomm : Commutes H Q := by
@@ -105,7 +105,7 @@ theorem f4_toral_C3_component_three
   have h := eq_of_isComponent_le_sup_of_isSolvable hD hq₁ hs₂ hn₁ hM
     (le_of_isComponent_of_solvable_quotient hsolv hM)
   let e : M ≃* H := (MulEquiv.subgroupCongr h).trans (Subgroup.subgroupOfEquivOfLe hHX)
-  exact ⟨.PSp, 3, f, hadm, lieModel_of_mulEquiv
+  exact ⟨.PSp, 3, f, hadm, Blueprint.LieModel.of_mulEquiv
     (QuotientGroup.congr _ _ e.symm (Subgroup.map_center_eq e.symm)) hlieH⟩
 
 theorem f4_toral_B4_component_frame
@@ -137,7 +137,7 @@ theorem f4_toral_B4_component_frame
   have hq := LocalCores.isQuasisimple_of_mulEquiv (e₂.trans e₁.symm).symm hqs
   have hMeq := eq_of_isComponent_of_normal_quasisimple hq hsolv hM
   let e : M ≃* ↥(⨆ k, b4Chain K k) := (MulEquiv.subgroupCongr hMeq).trans (e₂.trans e₁.symm)
-  exact ⟨.POmegaOdd, 4, f, hadm, lieModel_of_mulEquiv
+  exact ⟨.POmegaOdd, 4, f, hadm, Blueprint.LieModel.of_mulEquiv
     (QuotientGroup.congr _ _ e.symm (Subgroup.map_center_eq e.symm)) hlie⟩
 
 end CFSG.ComponentClassification.CatLeafProof

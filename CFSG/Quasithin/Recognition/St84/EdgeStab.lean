@@ -10,6 +10,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Lemma83
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.GroupAction.Cardinalities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Contragredient
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ProjectiveSemilinear
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -20,10 +21,6 @@ open scoped Pointwise MatrixGroups commutatorElement
 
 variable {V G : Type*} [Group G] [MulAction G V] {Γ : SimpleGraph V}
 
-theorem pCoreOf_isPGroup' {G : Type*} [Group G] (H : Subgroup G) :
-    IsPGroup 2 (pCoreOf 2 H) :=
-  (CFSG.pCore_isPGroup (G := H) (p := 2)).map H.subtype
-
 theorem finite_of_le_stabilizer (h : Hyp30 Γ G) {α : V} {H : Subgroup G}
     (hH : H ≤ MulAction.stabilizer G α) : Finite H := by
   have : Finite (MulAction.stabilizer G α) := h.finite_stab α
@@ -31,25 +28,12 @@ theorem finite_of_le_stabilizer (h : Hyp30 Γ G) {α : V} {H : Subgroup G}
     (fun x : H => (⟨(x : G), hH x.2⟩ : MulAction.stabilizer G α))
     (fun a b hab => Subtype.ext (congrArg (fun z : MulAction.stabilizer G α => (z : G)) hab))
 
-theorem subgroupOf_map_subtype_eq {N : Subgroup G} {A : Subgroup N} :
-    (A.map N.subtype).subgroupOf N = A := by
-  ext x
-  constructor
-  · intro hx
-    rw [Subgroup.mem_subgroupOf] at hx
-    obtain ⟨y, hy, hyx⟩ := Subgroup.mem_map.mp hx
-    have : y = x := Subtype.ext hyx
-    simpa [this] using hy
-  · intro hx
-    rw [Subgroup.mem_subgroupOf]
-    exact Subgroup.mem_map_of_mem N.subtype hx
-
 theorem isSylowTwoOf_map_of_sylow {N : Subgroup G} [Finite N] (S : Sylow 2 N) :
     IsSylowTwoOf ((S : Subgroup N).map N.subtype) N := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   refine F7.isSylowTwoOf_of_relIndex (Subgroup.map_subtype_le _)
     (S.isPGroup.map N.subtype) ?_
-  rw [Subgroup.relIndex, subgroupOf_map_subtype_eq]
+  rw [Subgroup.relIndex, subgroupOf_map_subtype_eq_ef36]
   exact S.not_dvd_index
 
 @[expose] def kernelOnNeighbors (Γ : SimpleGraph V) (G : Type*) [Group G] [MulAction G V]
@@ -93,7 +77,7 @@ theorem kernelOnNeighbors_normal (h : Hyp30 Γ G) (α : V) :
         · simpa using h1
         · simpa [hgα] using ha
       exact ha'
-  rw [kernelOnNeighbors, conjSub_inf, conjSub_eq_of_mem hg, conjSub_fixSet, hset]
+  rw [kernelOnNeighbors, conjSub_inf, F7.conjSub_eq_of_mem hg, conjSub_fixSet, hset]
 
 theorem inf_kernelOnNeighbors_eq_pCoreOf (h : Hyp30 Γ G) {α : V} {N : Subgroup G}
     (hN : IsLocL2 Γ G α (nOf Γ α) N) :
@@ -489,7 +473,7 @@ theorem edgeLocal_normal (_h : Hyp30 Γ G) {α : V} {N : Subgroup G}
     (Subgroup.normal_subgroupOf_iff_le_normalizer hN.le).mp hN.normal hg.1
   have hNconj : conjSub g N = N := (Subgroup.mem_normalizer_iff_map_conj_eq).mp hgN
   have hGconj : conjSub g (MulAction.stabilizer G β) = MulAction.stabilizer G β :=
-    conjSub_eq_of_mem hg.2
+    F7.conjSub_eq_of_mem hg.2
   rw [hNconj, hGconj]
 
 theorem edgeLocal_normal_swap (h : Hyp30 Γ G) {α β : V} {N : Subgroup G}
@@ -587,8 +571,8 @@ theorem isPGroup_sup_edgeSylow (h : Hyp30 Γ G) {α β : V} {Nα Nβ : Subgroup 
   have hGnormT : Gαβ ≤ Subgroup.normalizer (T : Set G) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hTle).mp hTn
   exact IsPGroup.to_sup_of_normal_right'
-    (pCoreOf_isPGroup' (Nα ⊓ MulAction.stabilizer G β))
-    (pCoreOf_isPGroup' (Nβ ⊓ MulAction.stabilizer G α))
+    (ASVolI.burnsideI23x_pCoreOf_isPGroup (Nα ⊓ MulAction.stabilizer G β))
+    (ASVolI.burnsideI23x_pCoreOf_isPGroup (Nβ ⊓ MulAction.stabilizer G α))
     (hSle.trans hGnormT)
 
 theorem sup_edgeSylow_normal (h : Hyp30 Γ G) {α β : V} {Nα Nβ : Subgroup G}
@@ -749,7 +733,7 @@ theorem edgeTorus_cyclic (h : Hyp30 Γ G) {α : V} {N : Subgroup G}
   have hSgle : Sg ≤ N := vertexSylowMap_le hN β
   have hKmap : KN.map N.subtype = K := Subgroup.map_subgroupOf_eq_of_le hKle
   have hSmap : (S' : Subgroup N).map N.subtype = Sg := rfl
-  have hSgsub : Sg.subgroupOf N = (S' : Subgroup N) := subgroupOf_map_subtype_eq
+  have hSgsub : Sg.subgroupOf N = (S' : Subgroup N) := subgroupOf_map_subtype_eq_ef36
   have hnormN : (Subgroup.normalizer (S' : Subgroup N)).map N.subtype =
       N ⊓ Subgroup.normalizer (Sg : Set G) := by
     have h1 : (Subgroup.normalizer (Sg : Set G)).subgroupOf N =
@@ -808,7 +792,7 @@ theorem edgeTorus_N_facts (h : Hyp30 Γ G) {α : V} {N : Subgroup G}
   have hSgle : Sg ≤ N := vertexSylowMap_le hN β
   have hKmap : KN.map N.subtype = K := Subgroup.map_subgroupOf_eq_of_le hKle
   have hSmap : (S' : Subgroup N).map N.subtype = Sg := rfl
-  have hSgsub : Sg.subgroupOf N = (S' : Subgroup N) := subgroupOf_map_subtype_eq
+  have hSgsub : Sg.subgroupOf N = (S' : Subgroup N) := subgroupOf_map_subtype_eq_ef36
   have hnormN : (Subgroup.normalizer (S' : Subgroup N)).map N.subtype =
       N ⊓ Subgroup.normalizer (Sg : Set G) := by
     have h1 : (Subgroup.normalizer (Sg : Set G)).subgroupOf N =
@@ -1544,7 +1528,7 @@ theorem pCoreOf_inf_le (h : Hyp30 Γ G) {α β : V}
   have hRleβ : T ⊔ S ≤ Gβs := sup_le hTleβ hSleβ
   have hRleH : T ⊔ S ≤ H := le_inf hRleα hRleβ
   have hQS : pCoreOf 2 Gαs ≤ S := by
-    refine le_edgeSylow_of_isPGroup h hNα hαβ (pCoreOf_isPGroup' Gαs) ?_
+    refine le_edgeSylow_of_isPGroup h hNα hαβ (ASVolI.burnsideI23x_pCoreOf_isPGroup Gαs) ?_
     refine le_inf hNα.oTwo_le ?_
     intro q hq
     exact MulAction.mem_stabilizer_iff.mpr
@@ -1735,7 +1719,7 @@ theorem isSylowTwoOf_edgeSylow (h : Hyp30 Γ G) {α β : V}
     rw [hrel3, hrel1, hrel2]
     exact hnot
   have hS_Bα : ¬ 2 ∣ S.relIndex Bα := hSylowBα.2.2
-  refine F7.isSylowTwoOf_of_relIndex hSleG (pCoreOf_isPGroup' Bα) ?_
+  refine F7.isSylowTwoOf_of_relIndex hSleG (ASVolI.burnsideI23x_pCoreOf_isPGroup Bα) ?_
   change ¬ 2 ∣ S.relIndex Gαβ
   rw [← Subgroup.relIndex_mul_relIndex S Bα Gαβ hSBα hBαG]
   exact Nat.prime_two.not_dvd_mul hS_Bα hBα_not
@@ -1759,6 +1743,6 @@ theorem edgeSylow_eq_pCoreOf_edge (h : Hyp30 Γ G) {α β : V}
   exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer (r := 2)
     (N := pCoreOf 2 Bα) (H := Gαβ) ((CFSG.LieType.BorelTits.pCoreOf_le 2 Bα).trans hBle)
     (hBnorm.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 Bα))
-    (pCoreOf_isPGroup' Bα)
+    (ASVolI.burnsideI23x_pCoreOf_isPGroup Bα)
 
 end CFSG.Quasithin.St84

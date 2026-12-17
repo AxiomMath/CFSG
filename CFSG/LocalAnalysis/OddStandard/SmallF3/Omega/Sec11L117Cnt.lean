@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11L117Cov
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11L117TC
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10K0Aux
 public import CFSG.Walter.W67.W1Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -49,19 +51,9 @@ namespace Sec11Cnt
 
 variable {z : G} {T C Q1 Q2 : Subgroup G} {a x : G}
 
-private theorem cnt_card_zpowers_eq_two {z : G} (hz2 : z * z = 1) (hz1 : z ≠ 1) :
-    Nat.card (zpowers z) = 2 := by
-  rw [Nat.card_zpowers, orderOf_eq_prime (p := 2) (by rwa [pow_two]) hz1]
-
-private theorem cnt_conj_eq_of_mem_zpowers {y z u : G} (hyz : y * z = z * y)
-    (hu : u ∈ zpowers z) : y * u * y⁻¹ = u := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hu
-  rw [show y * z ^ k = z ^ k * y from ((show Commute y z from hyz).zpow_right k).eq]
-  group
-
 theorem card_W [Finite G] (h : Sec11Cnt G z T C Q1 Q2 a x) :
     Nat.card ↥(C ⊔ (Q1 ⊔ Q2)) = 16 * Nat.card C := by
-  have hzcard : Nat.card ↥(zpowers z) = 2 := cnt_card_zpowers_eq_two h.z_sq h.z_ne
+  have hzcard : Nat.card ↥(zpowers z) = 2 := card_zpowers_of_involution h.z_sq h.z_ne
   obtain ⟨hQ, -⟩ := CFSG.Walter.W67.card_sup_mul_card_inf_of_commute Q1 Q2 h.Q_comm
   rw [h.Q_inf, hzcard, h.Q1_card, h.Q2_card] at hQ
   have hQ' : Nat.card ↥(Q1 ⊔ Q2) = 32 := by
@@ -77,8 +69,8 @@ theorem card_W [Finite G] (h : Sec11Cnt G z T C Q1 Q2 a x) :
 theorem W_normQ1 (h : Sec11Cnt G z T C Q1 Q2 a x) {w : G} (hw : w ∈ C ⊔ (Q1 ⊔ Q2)) :
     ∀ q ∈ Q1, w * q * w⁻¹ ∈ Q1 := by
   intro q hq
-  obtain ⟨c, hc, w', hw', hww'⟩ := exists_mul_of_mem_sup_of_commute h.C_Q hw
-  obtain ⟨q1, hq1, q2, hq2, hw'q⟩ := exists_mul_of_mem_sup_of_commute h.Q_comm hw'
+  obtain ⟨c, hc, w', hw', hww'⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp h.C_Q hw
+  obtain ⟨q1, hq1, q2, hq2, hw'q⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp h.Q_comm hw'
   rw [hww', hw'q]
   have hv : q1 * q * q1⁻¹ ∈ Q1 := Q1.mul_mem (Q1.mul_mem hq1 hq) (Q1.inv_mem hq1)
   have hconj : (q1 * q2) * q * (q1 * q2)⁻¹ = q1 * q * q1⁻¹ := by
@@ -100,8 +92,8 @@ theorem W_normQ1 (h : Sec11Cnt G z T C Q1 Q2 a x) {w : G} (hw : w ∈ C ⊔ (Q1 
 theorem W_normQ2 (h : Sec11Cnt G z T C Q1 Q2 a x) {w : G} (hw : w ∈ C ⊔ (Q1 ⊔ Q2)) :
     ∀ q ∈ Q2, w * q * w⁻¹ ∈ Q2 := by
   intro q hq
-  obtain ⟨c, hc, w', hw', hww'⟩ := exists_mul_of_mem_sup_of_commute h.C_Q hw
-  obtain ⟨q1, hq1, q2, hq2, hw'q⟩ := exists_mul_of_mem_sup_of_commute h.Q_comm hw'
+  obtain ⟨c, hc, w', hw', hww'⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp h.C_Q hw
+  obtain ⟨q1, hq1, q2, hq2, hw'q⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp h.Q_comm hw'
   rw [hww', hw'q]
   have hv : q2 * q * q2⁻¹ ∈ Q2 := Q2.mul_mem (Q2.mul_mem hq2 hq) (Q2.inv_mem hq2)
   have hconj : (q1 * q2) * q * (q1 * q2)⁻¹ = q2 * q * q2⁻¹ := by
@@ -123,8 +115,8 @@ theorem nt1 (h : Sec11Cnt G z T C Q1 Q2 a x) {w : G} (hw : w ∈ C ⊔ (Q1 ⊔ Q
     ∃ y ∈ Q1, (x * w) * y * (x * w)⁻¹ * y⁻¹ ∉ zpowers z := by
   obtain ⟨y, hy, hxy⟩ := h.x_nt1
   refine ⟨y, hy, fun hmem => hxy ?_⟩
-  obtain ⟨c, hc, w', hw', hww'⟩ := exists_mul_of_mem_sup_of_commute h.C_Q hw
-  obtain ⟨q1, hq1, q2, hq2, hw'q⟩ := exists_mul_of_mem_sup_of_commute h.Q_comm hw'
+  obtain ⟨c, hc, w', hw', hww'⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp h.C_Q hw
+  obtain ⟨q1, hq1, q2, hq2, hw'q⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp h.Q_comm hw'
   set u : G := q1 * y * q1⁻¹ * y⁻¹ with hu_def
   have hu : u ∈ zpowers z := h.Q1_el q1 hq1 y hy
   have huQ1 : u * y ∈ Q1 := by
@@ -146,7 +138,7 @@ theorem nt1 (h : Sec11Cnt G z T C Q1 Q2 a x) {w : G} (hw : w ∈ C ⊔ (Q1 ⊔ Q
           rw [h.C_Q c hc (u * y) (Subgroup.mem_sup_left huQ1)]
           group
   have hxu : x * u * x⁻¹ = u :=
-    cnt_conj_eq_of_mem_zpowers (h.z_cent x h.x_mem) hu
+    centZ_conj_fix (h.z_cent x h.x_mem) hu
   have hid : (x * w) * y * (x * w)⁻¹ * y⁻¹ = u * (x * y * x⁻¹ * y⁻¹) := by
     have e1 : (x * w) * y * (x * w)⁻¹ * y⁻¹ = x * (w * y * w⁻¹) * x⁻¹ * y⁻¹ := by group
     have e2 : x * (u * y) * x⁻¹ * y⁻¹ = (x * u * x⁻¹) * (x * y * x⁻¹ * y⁻¹) := by group
@@ -160,8 +152,8 @@ theorem nt2 (h : Sec11Cnt G z T C Q1 Q2 a x) {w : G} (hw : w ∈ C ⊔ (Q1 ⊔ Q
     ∃ y ∈ Q2, (x * w) * y * (x * w)⁻¹ * y⁻¹ ∉ zpowers z := by
   obtain ⟨y, hy, hxy⟩ := h.x_nt2
   refine ⟨y, hy, fun hmem => hxy ?_⟩
-  obtain ⟨c, hc, w', hw', hww'⟩ := exists_mul_of_mem_sup_of_commute h.C_Q hw
-  obtain ⟨q1, hq1, q2, hq2, hw'q⟩ := exists_mul_of_mem_sup_of_commute h.Q_comm hw'
+  obtain ⟨c, hc, w', hw', hww'⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp h.C_Q hw
+  obtain ⟨q1, hq1, q2, hq2, hw'q⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp h.Q_comm hw'
   set u : G := q2 * y * q2⁻¹ * y⁻¹ with hu_def
   have hu : u ∈ zpowers z := h.Q2_el q2 hq2 y hy
   have huQ2 : u * y ∈ Q2 := by
@@ -184,7 +176,7 @@ theorem nt2 (h : Sec11Cnt G z T C Q1 Q2 a x) {w : G} (hw : w ∈ C ⊔ (Q1 ⊔ Q
           rw [h.C_Q c hc (u * y) (Subgroup.mem_sup_right huQ2)]
           group
   have hxu : x * u * x⁻¹ = u :=
-    cnt_conj_eq_of_mem_zpowers (h.z_cent x h.x_mem) hu
+    centZ_conj_fix (h.z_cent x h.x_mem) hu
   have hid : (x * w) * y * (x * w)⁻¹ * y⁻¹ = u * (x * y * x⁻¹ * y⁻¹) := by
     have e1 : (x * w) * y * (x * w)⁻¹ * y⁻¹ = x * (w * y * w⁻¹) * x⁻¹ * y⁻¹ := by group
     have e2 : x * (u * y) * x⁻¹ * y⁻¹ = (x * u * x⁻¹) * (x * y * x⁻¹ * y⁻¹) := by group

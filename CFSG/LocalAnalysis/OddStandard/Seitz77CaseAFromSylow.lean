@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.OddStandard.Seitz77CaseAFromCoord
 public import CFSG.LocalAnalysis.OddStandard.Seitz77CaseACloseGal
 public import CFSG.LocalAnalysis.OddStandard.Seitz77CaseADefs
 public import CFSG.LocalAnalysis.OddStandard.Seitz77Nat16Inv
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -208,7 +210,7 @@ theorem ModInput.rho_of_mem_Wl (I : ModInput d Wl κ₀ ρ Hgl Xgl) {w : G} (hw 
 
 theorem exists_ctx (I : ModInput d Wl κ₀ ρ Hgl Xgl) : Nonempty (Ctx I) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hF : Nat.card (GaloisField 2 4) = 16 := Weights16.nat_card_galoisField
+  have hF : Nat.card (GaloisField 2 4) = 16 := nat_card_galoisField
   obtain ⟨e⟩ := I.Hgl_iso
   have hDP : (d.P ⊓ A) ⊔ zpowers d.t ≤ d.P :=
     sup_le inf_le_left (zpowers_le.mpr d.t_mem_P)
@@ -295,10 +297,10 @@ theorem W_le_S₀ : Wl ≤ C.S₀ := fun w hw =>
     exact Hgl.one_mem⟩
 
 theorem V_le_S₀ : d.P ⊓ A ≤ C.S₀ := fun v hv =>
-  C.mem_S₀.mpr ⟨I.V_le hv, C.D_le (mem_subgroupOf.mpr (mem_sup_left hv)), I.V_mem v hv⟩
+  C.mem_S₀.mpr ⟨I.V_le hv, C.D_le (mem_subgroupOf.mpr (Subgroup.mem_sup_left hv)), I.V_mem v hv⟩
 
 theorem t_mem_S₁ : d.t ∈ C.S₁ :=
-  C.mem_S₁.mpr ⟨I.t_mem, C.D_le (mem_subgroupOf.mpr (mem_sup_right (mem_zpowers d.t)))⟩
+  C.mem_S₁.mpr ⟨I.t_mem, C.D_le (mem_subgroupOf.mpr (Subgroup.mem_sup_right (mem_zpowers d.t)))⟩
 
 theorem S₀_normal : ∀ s ∈ C.S₁, ∀ x ∈ C.S₀, s * x * s⁻¹ ∈ C.S₀ := by
   intro s hs x hx
@@ -402,7 +404,7 @@ theorem kap_eq_zero_iff {s : G} (hs : s ∈ C.S₀) : C.kap s = 0 ↔ s ∈ Wl :
     have heq := I.sylow_C.eq_of_le (le_sup_left : Wl ≤ Wl ⊔ zpowers s) hQC
       (C.isPGroup_S₁.to_le hle)
     rw [← heq]
-    exact mem_sup_right (mem_zpowers s)
+    exact Subgroup.mem_sup_right (mem_zpowers s)
   · intro hsW
     exact C.kap_eq hsN (by rw [Nat16.uE_zero, map_one]; exact I.rho_of_mem_Wl hsW)
 
@@ -567,14 +569,14 @@ theorem card_fix_le_of_not_mem {s : G} (hs : s ∈ C.S₁) (hs0 : s ∉ C.S₀) 
       apply hs0
       rw [← C.phi_eq_one_iff hs, hphi, h, frobPow_zero]
     · exact h
-  have hbound := Nat16.card_fix_le (Weights16.nat_card_galoisField) C.nat.nat (ρ ⟨s, hsN⟩)
+  have hbound := Nat16.card_fix_le (nat_card_galoisField) C.nat.nat (ρ ⟨s, hsN⟩)
     (C.normalizes_U hs) (hsl.isSemilinear C.nat.smul) hj0 hj4
   rw [card_centralizer_eq_card_fix_of_act I.act ⟨s, hsN⟩]
   exact hbound
 
 theorem t_not_mem_S₀ : d.t ∉ C.S₀ := by
   intro ht0
-  have hF : Nat.card (GaloisField 2 4) = 16 := Weights16.nat_card_galoisField
+  have hF : Nat.card (GaloisField 2 4) = 16 := nat_card_galoisField
   obtain ⟨htN, -, hρt⟩ := C.mem_S₀.mp ht0
   obtain ⟨g, hg⟩ := C.mem_Hgl_iff.mp hρt
   have hρt' : ρ ⟨d.t, I.t_mem⟩ = C.rhat g := hg.symm
@@ -616,7 +618,7 @@ namespace Ctx
 variable {I : ModInput d Wl κ₀ ρ Hgl Xgl} (C : Ctx I)
 
 theorem phi_t : C.phi d.t = frobPow (GaloisField 2 4) 2 := by
-  have hF : Nat.card (GaloisField 2 4) = 16 := Weights16.nat_card_galoisField
+  have hF : Nat.card (GaloisField 2 4) = 16 := nat_card_galoisField
   have ht1 : C.phi d.t ≠ 1 := fun h => C.t_not_mem_S₀ ((C.phi_eq_one_iff C.t_mem_S₁).mp h)
   have hsq : C.phi d.t * C.phi d.t = 1 := by
     rw [← C.phi_mul_S₁ C.t_mem_S₁ C.t_mem_S₁, d.t_mul_self, C.phi_one]
@@ -639,7 +641,7 @@ theorem iota_eq {w : G} (hw : w ∈ Wl) :
   coordFn_apply Wl κ₀ C.Φ ⟨w, hw⟩
 
 theorem freeSeries : FreeSeries (MulAut.conj d.t) C.S₀ := by
-  have hF : Nat.card (GaloisField 2 4) = 16 := Weights16.nat_card_galoisField
+  have hF : Nat.card (GaloisField 2 4) = 16 := nat_card_galoisField
   have htN : d.t ∈ normalizer (Wl : Set G) := I.t_mem
   have hsl : SemiLin C.φs (ρ ⟨d.t, htN⟩) (frobPow (GaloisField 2 4) 2) := by
     have := C.semiLin_phi htN
@@ -657,7 +659,7 @@ theorem freeSeries : FreeSeries (MulAut.conj d.t) C.S₀ := by
       field_simp
     rw [this, hpp, htt, div_one]
   refine C.transvData.freeSeries (t := d.t) (p := p) (s' := s') (t' := t') (l := p / t')
-    Weights16.nat_card_galoisField (fun s hs => C.S₀_normal d.t C.t_mem_S₁ s hs)
+    nat_card_galoisField (fun s hs => C.S₀_normal d.t C.t_mem_S₁ s hs)
     (fun w hw => (mem_normalizer_iff.mp htN w).mp hw) hpp htt hl ?_ ?_
   · intro w hw
     rw [C.iota_conj_N htN hw, C.iota_eq hw, ← Nat16.coordMap_apply]
@@ -686,7 +688,7 @@ variable {F : Type*} [Field F]
 theorem uE_mul_tE_apply (c a : F) (ha : a ≠ 0) :
     ((Nat16.uE c * Nat16.tE a ha : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) =
       !![a, c * a⁻¹; 0, a⁻¹] := by
-  rw [Nat16.sl_coe_mul]
+  rw [coe_sl_mul]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [Nat16.uE, Nat16.tE, Matrix.mul_apply]
 
@@ -766,7 +768,7 @@ theorem kap_torus {n : G} (hn : n ∈ normalizer (Wl : Set G)) {c a : GaloisFiel
 
 theorem comm_mem_W₀ :
     ∀ s ∈ C.S₀, ∀ s' ∈ C.S₀, s * s' * s⁻¹ * s'⁻¹ ∈ Wl ⊓ centralizer (C.S₀ : Set G) := by
-  have hF : Nat.card (GaloisField 2 4) = 16 := Weights16.nat_card_galoisField
+  have hF : Nat.card (GaloisField 2 4) = 16 := nat_card_galoisField
   obtain ⟨z, hz⟩ := Weights16.exists_pow_four_eq hF
   have hord : orderOf z = 15 := Weights16.orderOf_eq_fifteen_of_pow_four hF hz
   have hz0 : z ≠ 0 := by
@@ -792,7 +794,7 @@ theorem exists_sylowA_of_module (I : ModInput d Wl κ₀ ρ Hgl Xgl) :
   obtain ⟨C⟩ := exists_ctx I
   have T := C.transvData
   exact ⟨C.S₁, C.S₀, Wl ⊓ centralizer (C.S₀ : Set G), C.iota, C.kap, C.phi,
-    { card_F := Weights16.nat_card_galoisField
+    { card_F := nat_card_galoisField
       sylow_S₁ := C.isSylowOf_S₁
       S₀_le_S₁ := C.S₀_le_S₁
       S₀_normal := C.S₀_normal

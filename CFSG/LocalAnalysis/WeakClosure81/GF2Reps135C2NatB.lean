@@ -47,7 +47,7 @@ theorem w135c2_nat_ineq (hctx : Is135Context Y L) (htY : t ∈ Y) (ht2 : orderOf
   have hrkW : rk W = a * Fintype.card ι := by
     refine Nat.pow_right_injective (show 2 ≤ 2 by norm_num) ?_
     change 2 ^ rk W = 2 ^ (a * Fintype.card ι)
-    rw [← w135_card_eq_two_pow_rk hW, hcardW, ha, ← pow_mul]
+    rw [← SmithD37.natCard_eq_two_pow_rk hW, hcardW, ha, ← pow_mul]
   rcases hcase with ⟨r, hr1, hr⟩ | ⟨-, hsem⟩
   ·
     have hkm : k ≤ E3.mQuot ⊤ (fixV (Subgroup.zpowers t)) := by

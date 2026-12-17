@@ -154,7 +154,7 @@ theorem swap_of_mem {t : MulAut E} (ht : t ∈ reflectionSet p E) :
   have hX : t ∈ reflectionGroup p E := Subgroup.subset_closure ht
   set σ := M.ψ ⟨t, hX⟩ with hσ
   have hrefl : IsAutReflection p E t := ht.1
-  have htt : t * t = 1 := RefFacts.mul_self_eq_one hrefl
+  have htt : t * t = 1 := S15K.ReflCtx.mul_self_eq_one_of hrefl
   have hσσ : σ * σ = 1 := by
     have : (⟨t, hX⟩ : ↥(reflectionGroup p E)) * ⟨t, hX⟩ = 1 := Subtype.ext htt
     rw [hσ, ← map_mul, this, map_one]

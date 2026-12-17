@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.AUTSL.Interface
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveCoGF
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -13,36 +15,6 @@ section FieldFour
 
 variable {F : Type} [Field F]
 
-theorem pow_four_eq_self_of_card_four (hF : Nat.card F = 4) (x : F) : x ^ 4 = x := by
-  have : Finite F := Nat.finite_of_card_ne_zero (by omega)
-  have : Fintype F := Fintype.ofFinite F
-  have hq : Fintype.card F = 4 := by rw [← Nat.card_eq_fintype_card]; exact hF
-  have h := FiniteField.pow_card x
-  rwa [hq] at h
-
-theorem pow_three_eq_one_of_card_four (hF : Nat.card F = 4) {x : F} (hx : x ≠ 0) :
-    x ^ 3 = 1 := by
-  have h := pow_four_eq_self_of_card_four hF x
-  have h2 : x * (x ^ 3 - 1) = 0 := by linear_combination h
-  rcases mul_eq_zero.1 h2 with h3 | h3
-  · exact absurd h3 hx
-  · linear_combination h3
-
-theorem sq_add_self_add_one_of_card_four (hF : Nat.card F = 4) {x : F} (h0 : x ≠ 0)
-    (h1 : x ≠ 1) : x ^ 2 + x + 1 = 0 := by
-  have h3 := pow_three_eq_one_of_card_four hF h0
-  have h : (x - 1) * (x ^ 2 + x + 1) = 0 := by linear_combination h3
-  rcases mul_eq_zero.1 h with h | h
-  · exact absurd (sub_eq_zero.1 h) h1
-  · exact h
-
-theorem eq_or_eq_sq_of_sq_add_self_add_one {x y : F} (hx : x ^ 2 + x + 1 = 0)
-    (hy : y ^ 2 + y + 1 = 0) : y = x ∨ y = x ^ 2 := by
-  have h : (y - x) * (y - x ^ 2) = 0 := by linear_combination hy - (y + 1 - x) * hx
-  rcases mul_eq_zero.1 h with h | h
-  · exact Or.inl (sub_eq_zero.1 h)
-  · exact Or.inr (sub_eq_zero.1 h)
-
 theorem ringEquiv_eq_id_or_sq_of_card_four (hF : Nat.card F = 4) (σ : F ≃+* F) :
     (∀ x, σ x = x) ∨ (∀ x, σ x = x ^ 2) := by
   have hpt : ∀ x, σ x = x ∨ σ x = x ^ 2 := by
@@ -53,11 +25,11 @@ theorem ringEquiv_eq_id_or_sq_of_card_four (hF : Nat.card F = 4) (σ : F ≃+* F
     by_cases h1 : x = 1
     · left
       rw [h1, map_one]
-    have hx := sq_add_self_add_one_of_card_four hF h0 h1
+    have hx := sq_add_self_add_one hF h0 h1
     have hσ : σ x ^ 2 + σ x + 1 = 0 := by
       have h := congrArg σ hx
       rwa [map_add, map_add, map_pow, map_one, map_zero] at h
-    exact eq_or_eq_sq_of_sq_add_self_add_one hx hσ
+    exact root_cases hx hσ
   by_contra hcon
   push Not at hcon
   obtain ⟨⟨a, ha⟩, ⟨b, hb⟩⟩ := hcon
@@ -79,8 +51,8 @@ theorem ringEquiv_eq_id_or_sq_of_card_four (hF : Nat.card F = 4) (σ : F ≃+* F
     apply hb
     rw [map_one]
     ring
-  rcases eq_or_eq_sq_of_sq_add_self_add_one (sq_add_self_add_one_of_card_four hF ha0 ha1)
-      (sq_add_self_add_one_of_card_four hF hb0 hb1) with rfl | rfl
+  rcases root_cases (sq_add_self_add_one hF ha0 ha1)
+      (sq_add_self_add_one hF hb0 hb1) with rfl | rfl
   · exact ha hσb
   · have h1 : σ (a ^ 2) = a := by
       rw [map_pow, hσa]

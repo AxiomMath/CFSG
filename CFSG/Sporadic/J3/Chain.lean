@@ -47,9 +47,6 @@ theorem rep_letters : ∀ j < D.letters.size / 2, Rep D.n D.letters[2 * j]! (gs 
     (rep_genT hF) hF.slp (fun i hi => ?_) j (by omega)
   exact hinv i (by rw [letters_size hF]; omega)
 
-theorem sep : ∀ g : J D, (∀ t < D.basis.size, idx D.n g D.basis[t]! = D.basis[t]!) → g = 1 :=
-  eq_one_of_fix_basis hF
-
 theorem chain :
     (∀ i < D.base.size, TreeFacts D.n D.trees[i]! (levelLetters D.letters D.base i)
       (pairG (gs D)) D.base[i]!) ∧
@@ -57,7 +54,7 @@ theorem chain :
         idx D.n g D.base[i]! = D.base[i]! ↔ g ∈ lvl D (i + 1)) ∧
       ∀ i ≤ D.base.size, Nat.card (lvl D i) =
         ∏ l ∈ Finset.Ico i D.base.size, D.trees[l]!.pts.size :=
-  chain_facts (rep_letters hF) (sep hF) hF.chain
+  chain_facts (rep_letters hF) (eq_one_of_fix_basis hF) hF.chain
 
 theorem rep_pairG_all : ∀ l < D.letters.size, Rep D.n D.letters[l]! (pairG (gs D) l) :=
   rep_pairG (rep_letters hF) (by rw [letters_size hF]; omega)

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.Generic.ClassicalCerts
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -8,19 +9,10 @@ namespace CFSG.GH74.Generic.BProg.B1
 
 open CFSG CFSG.GH74 CFSG.GH74.Generic CFSG.Assembly.LowTwoRank Subgroup
 
-theorem ringChar_ne_two_of_odd_natCard {F : Type} [Field F] [Finite F] (hF : Odd (Nat.card F)) :
-    ringChar F ≠ 2 := by
-  intro h2
-  have : Fintype F := Fintype.ofFinite F
-  have h0 := FiniteField.even_card_iff_char_two.1 h2
-  rw [← Nat.card_eq_fintype_card] at h0
-  have h1 := Nat.odd_iff.1 hF
-  omega
-
 theorem rankCertified_statedSp2 {F : Type} [Field F] [Finite F] (hF : Odd (Nat.card F)) :
     RankCertified ↥(StatedSp 2 F) 3 :=
   RankCertified.of_quotient ((StatedScalars (Fin 2 ⊕ Fin 2) F).subgroupOf (StatedSp 2 F))
-    (rankCertified_PSp4 (ringChar_ne_two_of_odd_natCard hF))
+    (rankCertified_PSp4 (ComponentClassification.Sol76.Sig.GSYard02.ringChar_ne_two_of_odd_card hF))
 
 theorem scalar_sq_eq_one_gl {ι : Type} [Fintype ι] [DecidableEq ι] [Nonempty ι] {F : Type}
     [Field F] (c : Fˣ)

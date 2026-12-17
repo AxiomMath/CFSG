@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.MS93.S32U
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -91,11 +94,11 @@ theorem commutator_Xq_eq_of_irrSecG (h : PUHyp M T L)
   have hU'X : U' ≤ Xq M := commutator_Xq_le M L h.L_le
   have hUn : L ≤ Subgroup.normalizer (Uq M T L : Set G) := (isSecW_Uq h).L_le_normalizer h
   have hU'n : L ≤ Subgroup.normalizer (U' : Set G) :=
-    h.L_le.trans (le_normalizer_commutator (le_normalizer_Xq M) h.le_normalizer)
+    h.L_le.trans (CFSG.le_normalizer_commutator_of (le_normalizer_Xq M) h.le_normalizer)
   have hCn : L ≤ Subgroup.normalizer ((U' ⊓ Zq M L : Subgroup G) : Set G) :=
-    le_normalizer_inf hU'n (h.L_le.trans (le_normalizer_Zq h.le_normalizer))
+    le_normalizer_inf' hU'n (h.L_le.trans (le_normalizer_Zq h.le_normalizer))
   have hJn : L ≤ Subgroup.normalizer ((Uq M T L ⊔ (U' ⊓ Zq M L) : Subgroup G) : Set G) :=
-    B2F.le_normalizer_sup hUn hCn
+    A1a.le_normalizer_sup hUn hCn
   rcases hirr.2 _ hJn le_sup_right (sup_le (Uq_le_commutator_Xq h) inf_le_left) with he | he
   · exfalso
     have hUZ : Uq M T L ≤ Zq M L := (le_sup_left.trans he.le).trans inf_le_right

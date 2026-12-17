@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.PGroup
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.MinimalInvariantCommutator
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -42,7 +43,7 @@ theorem commutator_self_le_centralizer (h : HHMinimal B Q) (hQ : IsPGroup 3 Q) :
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hRQ : ⁅Q, Q⁆ ≤ Q := Subgroup.commutator_le_self Q
   have hBR : B ≤ normalizer ((⁅Q, Q⁆ : Subgroup K) : Set K) :=
-    GorensteinWalter.le_normalizer_commutator_of_le_normalizer B Q Q h.normalizes h.normalizes
+    normalizes_commutator_pair B Q Q h.normalizes h.normalizes
   have hQne : Q ≠ ⊥ := by
     intro hbot
     exact h.nontrivial (by rw [hbot, Subgroup.commutator_bot_left])

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.GMSK.ConsumerSectionsBender
 import CFSG.LocalAnalysis.SteinbergBKOrderTwoCentralizerStandard
+import CFSG.Shared.Open.StandardComponentRecognitionMilestoneDefs_2
 
 public section
 
@@ -228,7 +229,7 @@ theorem quasisimple_involution_centralizer_odd_normal_quotient_standardness {F :
     rw [hcomp, ← Subgroup.map_map, hS, MonoidHom.map_zpowers]
   have hJbq : CFSG.Assembly.IsQuasisimple (J.map θ) :=
     (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mpr
-      (CFSG.LocalAnalysis.ComponentInitial.isQuasisimple_of_isSimpleGroup hJbnab)
+      (RankThreeTheoremC.zja_isQuasisimple_of_simple hJbnab)
   have hEb : ∃ Eb : Subgroup (F ⧸ R), Eb ≤ J.map θ ∧ CFSG.Assembly.IsElemAbelian 2 Eb ∧
       Nat.card Eb = 4 := by
     obtain ⟨E, hEJ, hEab, hE4⟩ := hE
@@ -318,7 +319,7 @@ theorem sharpOutcomeU3_oddCore_quotient_of_quasisimple
   have hJt : J ≤ centralizer ({t} : Set H) := fun a ha =>
     mem_centralizer_singleton_iff.2 (mem_centralizer_iff.1 htJ a ha)
   obtain ⟨hstd, hT, hθt, htC, hidx, -⟩ := stdData_odd_quotient_of_quasisimple isoInvariant_T_U3
-    hJq (⟨two_le_of_lieModel_PSU3 hJ, hJ⟩ : T_U3 n (J ⧸ center J)) ht hJt hJn
+    hJq (⟨UniquenessCase.UC22.InS3.two_le_of_lieModel_psu3 hJ, hJ⟩ : T_U3 n (J ⧸ center J)) ht hJt hJn
     (exists_sylow_inf_centralizer_eq_zpowers ht htJ hrank) _
     (odd_card_standardComponentOddCore H) hZR
   exact hGMS _ (hH.quotient _) (standardComponentOddCore_quotient_eq_bot H) n _

@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.AschTight.S19FChartG2
 public import CFSG.ClassicalInvolution.ModelFacts.G2D4G2Class
 public import CFSG.ClassicalInvolution.AschTight.S19GSL2
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -207,14 +209,14 @@ theorem exists_inv_mem_second_derived_g2 (hodd : Odd (Nat.card F))
       _ = g * (Φ' C * g2Chart F i C') * g⁻¹ := by rw [hcomm C C']
       _ = _ := by group
   have hU := isUniqueInvolution_range_sl2 hodd
-    (g2Chart_injective (ringChar_ne_two_of_odd_nat_card hodd) i)
+    (g2Chart_injective (ComponentClassification.Sol76.Sig.GSYard02.ringChar_ne_two_of_odd_card hodd) i)
   refine ⟨g * g2Chart F i (-1) * g⁻¹, ⟨_, ⟨-1, rfl⟩, rfl⟩, fun h => hU.ne_one ?_, ?_, ?_⟩
   · calc g2Chart F i (-1) = g⁻¹ * (g * g2Chart F i (-1) * g⁻¹) * g := by group
       _ = 1 := by rw [h]; group
   · calc g * g2Chart F i (-1) * g⁻¹ * (g * g2Chart F i (-1) * g⁻¹) =
           g * (g2Chart F i (-1) * g2Chart F i (-1)) * g⁻¹ := by group
       _ = 1 := by rw [hU.sq]; group
-  · have hmem := map_neg_one_mem_second_derived (two_ne_zero_of_odd hodd) Ψ
+  · have hmem := map_neg_one_mem_second_derived (two_ne_zero_of_odd_card' hodd) Ψ
     have hΨ1 : Ψ (-1) = g * g2Chart F i (-1) * g⁻¹ := by
       rw [hΨ, MonoidHom.comp_apply, hneg]
       rfl

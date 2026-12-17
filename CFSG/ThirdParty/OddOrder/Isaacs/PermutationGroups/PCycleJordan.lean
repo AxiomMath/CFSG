@@ -155,8 +155,8 @@ variable [DecidableEq α] [Fintype α]
 /-- A permutation fixing the complement of `g.support` pointwise preserves
 `g.support`. -/
 private lemma mem_support_iff_of_fixes_compl {g σ : Perm α}
-    (hσ : ∀ b ∉ g.support, σ b = b) (b : α) :
-    b ∈ g.support ↔ σ b ∈ g.support := by
+    (hσ : ∀ b ∉ g.supportFinset, σ b = b) (b : α) :
+    b ∈ g.supportFinset ↔ σ b ∈ g.supportFinset := by
   constructor
   · intro hb
     by_contra hc
@@ -169,8 +169,8 @@ private lemma mem_support_iff_of_fixes_compl {g σ : Perm α}
 /-- Elements of `G ⊓ fixingSubgroup (supportᶜ)` fix the complement of the
 support pointwise. -/
 private lemma fixes_compl_of_mem_inf_fixing {G : Subgroup (Perm α)} {g : Perm α}
-    {σ : Perm α} (hσ : σ ∈ G ⊓ fixingSubgroup (Perm α) ((↑g.supportᶜ : Set α)))
-    (b : α) (hb : b ∉ g.support) : σ b = b := by
+    {σ : Perm α} (hσ : σ ∈ G ⊓ fixingSubgroup (Perm α) ((↑g.supportFinsetᶜ : Set α)))
+    (b : α) (hb : b ∉ g.supportFinset) : σ b = b := by
   have h2 := (Subgroup.mem_inf.mp hσ).2
   rw [mem_fixingSubgroup_iff] at h2
   exact h2 b (by simpa using hb)
@@ -179,27 +179,27 @@ private lemma fixes_compl_of_mem_inf_fixing {G : Subgroup (Perm α)} {g : Perm �
 `F = G ⊓ fix(supportᶜ)` acts faithfully on the support, so its order
 divides `|support g|!`. -/
 private lemma card_inf_fixing_dvd_factorial (G : Subgroup (Perm α)) (g : Perm α) :
-    Nat.card ↥(G ⊓ fixingSubgroup (Perm α) ((↑g.supportᶜ : Set α)))
-      ∣ Nat.factorial g.support.card := by
+    Nat.card ↥(G ⊓ fixingSubgroup (Perm α) ((↑g.supportFinsetᶜ : Set α)))
+      ∣ Nat.factorial g.supportFinset.card := by
   classical
-  set F := G ⊓ fixingSubgroup (Perm α) ((↑g.supportᶜ : Set α)) with hFdef
-  set Φ : ↥F →* Perm {b // b ∈ g.support} := MonoidHom.mk'
+  set F := G ⊓ fixingSubgroup (Perm α) ((↑g.supportFinsetᶜ : Set α)) with hFdef
+  set Φ : ↥F →* Perm {b // b ∈ g.supportFinset} := MonoidHom.mk'
     (fun σ => (σ : Perm α).subtypePerm fun b =>
       (mem_support_iff_of_fixes_compl (fixes_compl_of_mem_inf_fixing σ.2) b).symm)
     (fun σ₁ σ₂ => by ext b; rfl) with hΦdef
   have hinj : Function.Injective Φ := by
     intro σ₁ σ₂ h
     ext b
-    by_cases hb : b ∈ g.support
-    · have h2 := congrArg (fun π : Perm {b // b ∈ g.support} => (π ⟨b, hb⟩ : α)) h
+    by_cases hb : b ∈ g.supportFinset
+    · have h2 := congrArg (fun π : Perm {b // b ∈ g.supportFinset} => (π ⟨b, hb⟩ : α)) h
       exact h2
     · rw [fixes_compl_of_mem_inf_fixing σ₁.2 b hb,
         fixes_compl_of_mem_inf_fixing σ₂.2 b hb]
   calc Nat.card ↥F
       = Nat.card Φ.range := Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv
-    _ ∣ Nat.card (Perm {b // b ∈ g.support}) :=
+    _ ∣ Nat.card (Perm {b // b ∈ g.supportFinset}) :=
         Subgroup.card_subgroup_dvd_card _
-    _ = Nat.factorial g.support.card := by
+    _ = Nat.factorial g.supportFinset.card := by
         rw [Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_coe]
 
 end FixingSubgroup
@@ -373,13 +373,13 @@ alternatingGroup_le_of_isPreprimitive_of_isCycle_mem`. -/
 theorem alternatingGroup_le_of_isPreprimitive_of_isCycle_mem
     (hG : IsPreprimitive G α)
     {p : ℕ} (hp : p.Prime) (hp' : p + 3 ≤ Nat.card α)
-    {g : Perm α} (hgc : g.IsCycle) (hgp : g.support.card = p)
+    {g : Perm α} (hgc : g.IsCycle) (hgp : g.supportFinset.card = p)
     (hg : g ∈ G) : alternatingGroup α ≤ G := by
   classical
   rcases eq_or_ne p 3 with rfl | hp3
   · -- `p = 3`: `g` is itself a three-cycle
     exact Equiv.Perm.alternatingGroup_le_of_isPreprimitive_of_isThreeCycle_mem hG
-      (card_support_eq_three_iff.mp hgp) hg
+      (card_supportFinset_eq_three_iff.mp hgp) hg
   -- main case `p ≠ 3`
   have h2p := hp.two_le
   have hcardα : p + 3 ≤ Nat.card α := hp'
@@ -387,7 +387,7 @@ theorem alternatingGroup_le_of_isPreprimitive_of_isCycle_mem
     ⟨Nat.card α - p - 1, by omega⟩
   -- (a) `G` is `|supportᶜ|`-transitive
   have hMPP : IsMultiplyPreprimitive G α (n + 2) := by
-    apply hG.isMultiplyPreprimitive (s := (g.supportᶜ : Set α))
+    apply hG.isMultiplyPreprimitive (s := (g.supportFinsetᶜ : Set α))
     · apply Nat.add_left_cancel
       rw [Set.ncard_add_ncard_compl, Set.ncard_coe_finset, hgp]
       omega
@@ -395,15 +395,15 @@ theorem alternatingGroup_le_of_isPreprimitive_of_isCycle_mem
     · have := isPretransitive_of_isCycle_mem hgc hg
       apply IsPreprimitive.of_prime_card
       suffices hcard :
-          Nat.card (SubMulAction.ofFixingSubgroup G ((g.support : Set α)ᶜ)) = p by
+          Nat.card (SubMulAction.ofFixingSubgroup G ((g.supportFinset : Set α)ᶜ)) = p by
         rw [hcard]; exact hp
       rw [Nat.card_eq_fintype_card, Fintype.card_subtype, ← hgp]
       apply congr_arg
       ext b
       simp [SubMulAction.mem_ofFixingSubgroup_iff]
-  have hMT : IsMultiplyPretransitive G α (g.supportᶜ : Finset α).card := by
+  have hMT : IsMultiplyPretransitive G α (g.supportFinsetᶜ : Finset α).card := by
     have := hMPP.isMultiplyPretransitive
-    have hcc : (g.supportᶜ : Finset α).card = n + 1 := by
+    have hcc : (g.supportFinsetᶜ : Finset α).card = n + 1 := by
       rw [Finset.card_compl, hgp, ← Nat.card_eq_fintype_card]
       omega
     rw [hcc]
@@ -411,36 +411,36 @@ theorem alternatingGroup_le_of_isPreprimitive_of_isCycle_mem
       (by omega) (by omega)
   -- (b) three distinct fixed points and the two realizing swaps
   obtain ⟨a, ha, b, hb, c, hc, hab, hac, hbc⟩ :
-      ∃ a ∈ (g.supportᶜ : Finset α), ∃ b ∈ (g.supportᶜ : Finset α),
-        ∃ c ∈ (g.supportᶜ : Finset α), a ≠ b ∧ a ≠ c ∧ b ≠ c := by
-    have h3 : 2 < (g.supportᶜ : Finset α).card := by
+      ∃ a ∈ (g.supportFinsetᶜ : Finset α), ∃ b ∈ (g.supportFinsetᶜ : Finset α),
+        ∃ c ∈ (g.supportFinsetᶜ : Finset α), a ≠ b ∧ a ≠ c ∧ b ≠ c := by
+    have h3 : 2 < (g.supportFinsetᶜ : Finset α).card := by
       rw [Finset.card_compl, hgp, ← Nat.card_eq_fintype_card]
       omega
     obtain ⟨a, b, c, ha, hb, hc, h₁, h₂, h₃⟩ := Finset.two_lt_card_iff.mp h3
     exact ⟨a, ha, b, hb, c, hc, h₁, h₂, h₃⟩
   -- membership bookkeeping for the pointwise stabilizer `F`
   set F : Subgroup (Perm α) :=
-    G ⊓ fixingSubgroup (Perm α) ((↑g.supportᶜ : Set α)) with hFdef
+    G ⊓ fixingSubgroup (Perm α) ((↑g.supportFinsetᶜ : Set α)) with hFdef
   have hgF : g ∈ F := by
     rw [hFdef, Subgroup.mem_inf]
     refine ⟨hg, ?_⟩
     rw [mem_fixingSubgroup_iff]
     intro y hy
-    exact notMem_support.mp (by simpa using hy)
+    exact notMem_supportFinset_iff.mp (by simpa using hy)
   have hordg : orderOf g = p := hgc.orderOf.trans hgp
   have hcardF : Nat.card F ∣ Nat.factorial p := by
     have := card_inf_fixing_dvd_factorial G g
     rwa [hgp] at this
   have hFle : F ≤ G := inf_le_left
-  have hFfix : ∀ σ ∈ F, ∀ b' ∈ (g.supportᶜ : Finset α), (σ : Perm α) b' = b' := by
+  have hFfix : ∀ σ ∈ F, ∀ b' ∈ (g.supportFinsetᶜ : Finset α), (σ : Perm α) b' = b' := by
     intro σ hσ b' hb'
     exact fixes_compl_of_mem_inf_fixing hσ b' (Finset.mem_compl.mp hb')
   -- invariance of `supportᶜ` under a permutation mapping it into itself
   have hkinv : ∀ k : Perm α,
-      (∀ b' ∈ (g.supportᶜ : Finset α), k b' ∈ (g.supportᶜ : Finset α)) →
-      ∀ b' : α, b' ∈ (g.supportᶜ : Finset α) ↔ k b' ∈ (g.supportᶜ : Finset α) := by
+      (∀ b' ∈ (g.supportFinsetᶜ : Finset α), k b' ∈ (g.supportFinsetᶜ : Finset α)) →
+      ∀ b' : α, b' ∈ (g.supportFinsetᶜ : Finset α) ↔ k b' ∈ (g.supportFinsetᶜ : Finset α) := by
     intro k hk b'
-    have himg : (g.supportᶜ : Finset α).image k = (g.supportᶜ : Finset α) := by
+    have himg : (g.supportFinsetᶜ : Finset α).image k = (g.supportFinsetᶜ : Finset α) := by
       apply Finset.eq_of_subset_of_card_le
       · intro y hy
         obtain ⟨z, hz, rfl⟩ := Finset.mem_image.mp hy
@@ -452,38 +452,38 @@ theorem alternatingGroup_le_of_isPreprimitive_of_isCycle_mem
     rwa [← k.injective hzb]
   -- a permutation mapping `supportᶜ` into itself conjugates `F` into `F`
   have hconjF : ∀ k : Perm α, k ∈ G →
-      (∀ b' ∈ (g.supportᶜ : Finset α), k b' ∈ (g.supportᶜ : Finset α)) →
+      (∀ b' ∈ (g.supportFinsetᶜ : Finset α), k b' ∈ (g.supportFinsetᶜ : Finset α)) →
       ∀ q ∈ F, k * q * k⁻¹ ∈ F := by
     intro k hkG hk q hq
     rw [hFdef, Subgroup.mem_inf]
     refine ⟨G.mul_mem (G.mul_mem hkG (hFle hq)) (G.inv_mem hkG), ?_⟩
     rw [mem_fixingSubgroup_iff]
     intro y hy
-    have hy' : y ∈ (g.supportᶜ : Finset α) := by simpa using hy
-    have h1 : k⁻¹ y ∈ (g.supportᶜ : Finset α) :=
+    have hy' : y ∈ (g.supportFinsetᶜ : Finset α) := by simpa using hy
+    have h1 : k⁻¹ y ∈ (g.supportFinsetᶜ : Finset α) :=
       (hkinv k hk (k⁻¹ y)).mpr (by simpa using hy')
     have h2 : q (k⁻¹ y) = k⁻¹ y := hFfix q hq _ h1
     change k (q (k⁻¹ y)) = y
     rw [h2]
     simp
   -- support inclusion for permutations supported in `supportᶜ`
-  have hτmaps : ∀ τ : Perm α, τ.support ⊆ (g.supportᶜ : Finset α) →
-      ∀ b' ∈ (g.supportᶜ : Finset α), τ b' ∈ (g.supportᶜ : Finset α) := by
+  have hτmaps : ∀ τ : Perm α, τ.supportFinset ⊆ (g.supportFinsetᶜ : Finset α) →
+      ∀ b' ∈ (g.supportFinsetᶜ : Finset α), τ b' ∈ (g.supportFinsetᶜ : Finset α) := by
     intro τ hτ b' hb'
-    by_cases hbs : b' ∈ τ.support
-    · exact hτ (apply_mem_support.mpr hbs)
-    · rw [notMem_support.mp hbs]
+    by_cases hbs : b' ∈ τ.supportFinset
+    · exact hτ (apply_mem_supportFinset.mpr hbs)
+    · rw [notMem_supportFinset_iff.mp hbs]
       exact hb'
   -- realize a permutation supported in `supportᶜ` by an element of `G`
   -- normalizing `⟨g⟩` and agreeing with it there
-  have hrealize : ∀ τ : Perm α, τ.support ⊆ (g.supportᶜ : Finset α) →
+  have hrealize : ∀ τ : Perm α, τ.supportFinset ⊆ (g.supportFinsetᶜ : Finset α) →
       ∃ x : Perm α, x ∈ G ∧
         x ∈ Subgroup.normalizer (Subgroup.zpowers g) ∧
-        ∀ b' ∈ (g.supportᶜ : Finset α), x b' = τ b' := by
+        ∀ b' ∈ (g.supportFinsetᶜ : Finset α), x b' = τ b' := by
     intro τ hτ
     obtain ⟨k, hkG, hkagree⟩ := exists_agree_of_isMultiplyPretransitive hMT τ
-    have hkmaps : ∀ b' ∈ (g.supportᶜ : Finset α),
-        k b' ∈ (g.supportᶜ : Finset α) := by
+    have hkmaps : ∀ b' ∈ (g.supportFinsetᶜ : Finset α),
+        k b' ∈ (g.supportFinsetᶜ : Finset α) := by
       intro b' hb'
       rw [hkagree b' hb']
       exact hτmaps τ hτ b' hb'
@@ -491,19 +491,19 @@ theorem alternatingGroup_le_of_isPreprimitive_of_isCycle_mem
       hcardF (hconjF k hkG hkmaps)
     refine ⟨h * k, G.mul_mem (hFle hhF) hkG, hnorm, fun b' hb' => ?_⟩
     have h1 : k b' = τ b' := hkagree b' hb'
-    have h2 : τ b' ∈ (g.supportᶜ : Finset α) := hτmaps τ hτ b' hb'
+    have h2 : τ b' ∈ (g.supportFinsetᶜ : Finset α) := hτmaps τ hτ b' hb'
     change h (k b') = τ b'
     rw [h1]
     exact hFfix h hhF _ h2
   -- the two swaps and their realizations
-  have hτ₁supp : (Equiv.swap a b).support ⊆ (g.supportᶜ : Finset α) := by
-    rw [support_swap hab]
+  have hτ₁supp : (Equiv.swap a b).supportFinset ⊆ (g.supportFinsetᶜ : Finset α) := by
+    rw [supportFinset_swap hab]
     intro y hy
     rcases Finset.mem_insert.mp hy with rfl | hy
     · exact ha
     · rwa [Finset.mem_singleton.mp hy]
-  have hτ₂supp : (Equiv.swap a c).support ⊆ (g.supportᶜ : Finset α) := by
-    rw [support_swap hac]
+  have hτ₂supp : (Equiv.swap a c).supportFinset ⊆ (g.supportFinsetᶜ : Finset α) := by
+    rw [supportFinset_swap hac]
     intro y hy
     rcases Finset.mem_insert.mp hy with rfl | hy
     · exact ha
@@ -512,13 +512,13 @@ theorem alternatingGroup_le_of_isPreprimitive_of_isCycle_mem
   obtain ⟨x₂, hx₂G, hx₂n, hx₂a⟩ := hrealize (Equiv.swap a c) hτ₂supp
   -- (c) the commutator and its `p`-th power
   set t : Perm α := ⁅Equiv.swap a b, Equiv.swap a c⁆ with htdef
-  have htsupp : t.support ⊆ (g.supportᶜ : Finset α) := by
+  have htsupp : t.supportFinset ⊆ (g.supportFinsetᶜ : Finset α) := by
     rw [htdef, commutatorElement_def]
-    refine le_trans (support_mul_le _ _) (sup_le (le_trans (support_mul_le _ _)
-      (sup_le (le_trans (support_mul_le _ _) (sup_le hτ₁supp hτ₂supp)) ?_)) ?_)
-    · rw [support_inv]
+    refine le_trans (supportFinset_mul_subset _ _) (sup_le (le_trans (supportFinset_mul_subset _ _)
+      (sup_le (le_trans (supportFinset_mul_subset _ _) (sup_le hτ₁supp hτ₂supp)) ?_)) ?_)
+    · rw [supportFinset_inv]
       exact hτ₁supp
-    · rw [support_inv]
+    · rw [supportFinset_inv]
       exact hτ₂supp
   have hthree : t.IsThreeCycle := by
     apply isThreeCycle_commutator_of_unique_common_moved
@@ -541,15 +541,15 @@ theorem alternatingGroup_le_of_isPreprimitive_of_isCycle_mem
       (G.inv_mem hx₂G)
   have hxg : Commute x g := commute_commutator_of_mem_normalizer hx₁n hx₂n
   -- `x` agrees with `t` on `supportᶜ`
-  have hΛ₁ : ∀ b', b' ∈ ((g.supportᶜ : Finset α) : Set α) ↔
-      Equiv.swap a b b' ∈ ((g.supportᶜ : Finset α) : Set α) := by
+  have hΛ₁ : ∀ b', b' ∈ ((g.supportFinsetᶜ : Finset α) : Set α) ↔
+      Equiv.swap a b b' ∈ ((g.supportFinsetᶜ : Finset α) : Set α) := by
     intro b'
     simpa using hkinv (Equiv.swap a b) (hτmaps _ hτ₁supp) b'
-  have hΛ₂ : ∀ b', b' ∈ ((g.supportᶜ : Finset α) : Set α) ↔
-      Equiv.swap a c b' ∈ ((g.supportᶜ : Finset α) : Set α) := by
+  have hΛ₂ : ∀ b', b' ∈ ((g.supportFinsetᶜ : Finset α) : Set α) ↔
+      Equiv.swap a c b' ∈ ((g.supportFinsetᶜ : Finset α) : Set α) := by
     intro b'
     simpa using hkinv (Equiv.swap a c) (hτmaps _ hτ₂supp) b'
-  have hxt : ∀ b' ∈ ((g.supportᶜ : Finset α) : Set α), x b' = t b' := by
+  have hxt : ∀ b' ∈ ((g.supportFinsetᶜ : Finset α) : Set α), x b' = t b' := by
     rw [hxdef, htdef]
     exact commutator_apply_eq_of_agree hΛ₁ hΛ₂
       (fun b' hb' => hx₁a b' (by simpa using hb'))
@@ -557,17 +557,17 @@ theorem alternatingGroup_le_of_isPreprimitive_of_isCycle_mem
   -- `x ^ p` is trivial on the support …
   obtain ⟨hxsupp, hmem⟩ := hgc.commute_iff.mp hxg
   obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.mp hmem
-  have hxgj : ∀ b' ∈ ((g.support : Finset α) : Set α), x b' = (g ^ j) b' := by
+  have hxgj : ∀ b' ∈ ((g.supportFinset : Finset α) : Set α), x b' = (g ^ j) b' := by
     intro b' hb'
-    have hb'' : b' ∈ g.support := by simpa using hb'
+    have hb'' : b' ∈ g.supportFinset := by simpa using hb'
     rw [hj]
     rw [ofSubtype_apply_of_mem (x.subtypePerm hxsupp) hb'']
     rfl
-  have hgjinv : ∀ b', b' ∈ ((g.support : Finset α) : Set α) ↔
-      (g ^ j) b' ∈ ((g.support : Finset α) : Set α) := by
+  have hgjinv : ∀ b', b' ∈ ((g.supportFinset : Finset α) : Set α) ↔
+      (g ^ j) b' ∈ ((g.supportFinset : Finset α) : Set α) := by
     intro b'
     simp
-  have hxp_supp : ∀ b' ∈ g.support, (x ^ p) b' = b' := by
+  have hxp_supp : ∀ b' ∈ g.supportFinset, (x ^ p) b' = b' := by
     intro b' hb'
     have := pow_apply_eq_of_agree hgjinv hxgj p b' (by simpa using hb')
     rw [this]
@@ -580,20 +580,20 @@ theorem alternatingGroup_le_of_isPreprimitive_of_isCycle_mem
     rw [hgp1]
     rfl
   -- … and agrees with `t ^ p` on the complement
-  have htinv : ∀ y, y ∈ ((g.supportᶜ : Finset α) : Set α) ↔
-      t y ∈ ((g.supportᶜ : Finset α) : Set α) := by
+  have htinv : ∀ y, y ∈ ((g.supportFinsetᶜ : Finset α) : Set α) ↔
+      t y ∈ ((g.supportFinsetᶜ : Finset α) : Set α) := by
     intro y
     simpa using hkinv t (hτmaps t htsupp) y
-  have hxp_compl : ∀ b' ∈ (g.supportᶜ : Finset α), (x ^ p) b' = (t ^ p) b' :=
+  have hxp_compl : ∀ b' ∈ (g.supportFinsetᶜ : Finset α), (x ^ p) b' = (t ^ p) b' :=
     fun b' hb' => pow_apply_eq_of_agree htinv hxt p b' (by simpa using hb')
   -- hence `x ^ p = t ^ p`, a three-cycle
   have hxp : x ^ p = t ^ p := by
     ext b'
-    by_cases hb' : b' ∈ g.support
+    by_cases hb' : b' ∈ g.supportFinset
     · rw [hxp_supp b' hb']
-      have : b' ∉ (t ^ p).support := fun hc =>
-        Finset.mem_compl.mp (htsupp (support_pow_le t p hc)) hb'
-      exact (notMem_support.mp this).symm
+      have : b' ∉ (t ^ p).supportFinset := fun hc =>
+        Finset.mem_compl.mp (htsupp (supportFinset_pow_subset t p hc)) hb'
+      exact (notMem_supportFinset_iff.mp this).symm
     · exact hxp_compl b' (Finset.mem_compl.mpr hb')
   have hp3' : ¬ 3 ∣ p := by
     intro hdvd

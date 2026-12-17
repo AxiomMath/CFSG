@@ -3,6 +3,8 @@ module
 public import Certificates.Data.Kernel.BabyMonster.B9201Facts
 public import CFSG.Sporadic.Bridge.BSurjInputs
 public import CFSG.Sporadic.Bridge.Common
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -16,39 +18,9 @@ variable {G : Type*} [Group G]
 
 @[expose] def mExp (d : ℕ) : ℕ := if d = 0 then 1 else if d = 1 then 3 else 2
 
-theorem conj_pow' (h x : G) : ∀ n : ℕ, (h * x * h⁻¹) ^ n = h * x ^ n * h⁻¹
-  | 0 => by simp
-  | n + 1 => by
-    rw [pow_succ, conj_pow' h x n, pow_succ]
-    group
-
-theorem cox2_of_comm {x y : G} (hx : x * x = 1) (hy : y * y = 1) (h : x * y = y * x) :
-    (x * y) ^ 2 = 1 := by
-  rw [pow_two, mul_assoc, ← mul_assoc y, ← h, mul_assoc, hy, mul_one, hx]
-
-theorem comm_of_cox2 {x y : G} (hx : x * x = 1) (hy : y * y = 1) (h : (x * y) ^ 2 = 1) :
-    x * y = y * x := by
-  have e : x * y * (x * y) = 1 := by rw [← pow_two]; exact h
-  have hxi : x⁻¹ = x := inv_eq_of_mul_eq_one_right hx
-  have hyi : y⁻¹ = y := inv_eq_of_mul_eq_one_right hy
-  have := eq_inv_of_mul_eq_one_left e
-  rw [mul_inv_rev, hxi, hyi] at this
-  exact this
-
-theorem braid_of {a b : G} (ha : a * a = 1) (hb : b * b = 1) (h : (a * b) ^ 3 = 1) :
-    a * b * a = b * a * b := by
-  have e : a * b * a * (b * a * b) = 1 := by
-    rw [← h, pow_succ, pow_two]
-    group
-  have hai : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  have hbi : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb
-  have := eq_inv_of_mul_eq_one_left e
-  rw [mul_inv_rev, mul_inv_rev, hai, hbi, ← mul_assoc] at this
-  exact this
-
 theorem mid_eq {a b c : G} (ha : a * a = 1) (hb : b * b = 1) (hc : c * c = 1)
     (hab : (a * b) ^ 3 = 1) (hac : a * c = c * a) : b = a * (b * c) * a * (b * c)⁻¹ * a := by
-  have hbr := braid_of ha hb hab
+  have hbr := braid_of_pow_three ha hb hab
   have hbi : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb
   have hci : c⁻¹ = c := inv_eq_of_mul_eq_one_right hc
   have hca : ∀ X, c * (a * X) = a * (c * X) := fun X => by rw [← mul_assoc, ← hac, mul_assoc]
@@ -59,11 +31,6 @@ theorem mid_eq {a b c : G} (ha : a * a = 1) (hb : b * b = 1) (hc : c * c = 1)
   rw [mul_inv_rev, hbi, hci]
   simp only [mul_assoc]
   rw [hca, hcc, hbr', hbb, ha, mul_one]
-
-theorem cox_symm {x y : G} {m : ℕ} (h : (x * y) ^ m = 1) : (y * x) ^ m = 1 := by
-  have e : y * x = x⁻¹ * (x * y) * x⁻¹⁻¹ := by group
-  rw [e, conj_pow', h]
-  group
 
 theorem chain_conj {g : ℕ → G} {c : ℕ → ℕ} {h : G}
     (hc : ∀ i < 7, h * g (c i) = g (c (i + 1)) * h) :
@@ -96,7 +63,7 @@ theorem chain_rel {g : ℕ → G} {c : ℕ → ℕ} {h : G}
     rw [chain_conj hc a (by omega), chain_conj hc b' (by omega)]
     have e : h * g (c a) * h⁻¹ * (h * g (c b') * h⁻¹) = h * (g (c a) * g (c b')) * h⁻¹ := by
       group
-    rw [e, conj_pow', Nat.add_sub_add_right, ih b' (by omega) (by omega)]
+    rw [e, conj_pow_gl, Nat.add_sub_add_right, ih b' (by omega) (by omega)]
     group
 
 theorem chain_base {g : ℕ → G} {c : ℕ → ℕ} (h0 : c 0 = 0) (h1 : c 1 = 1)
@@ -112,7 +79,7 @@ theorem chain_base {g : ℕ → G} {c : ℕ → ℕ} (h0 : c 0 = 0) (h1 : c 1 = 
   | d + 2 =>
     have hg0 := hsq 0 (by norm_num)
     rw [h0] at hg0 ⊢
-    simpa [mExp] using cox2_of_comm hg0 (hsq _ hd) (hcomm _ (by omega) hd)
+    simpa [mExp] using sq_of_comm hg0 (hsq _ hd) (hcomm _ (by omega) hd)
 
 @[expose] def edgesN : List (ℕ × ℕ) :=
   [(4, 3), (3, 2), (2, 1), (1, 0), (4, 5), (5, 6), (6, 7), (4, 8), (8, 9), (9, 10)]
@@ -172,10 +139,10 @@ theorem cox_of_relsT (hR : RelsT g) :
   have a56 : (g 5 * g 6) ^ 3 = 1 := C1 5 6 (by norm_num) (by norm_num)
   have a67 : (g 6 * g 7) ^ 3 = 1 := C1 6 7 (by norm_num) (by norm_num)
   have c57 : g 5 * g 7 = g 7 * g 5 :=
-    comm_of_cox2 (hsq 5 (by norm_num)) (hsq 7 (by norm_num)) (C1 5 7 (by norm_num) (by norm_num))
+    vtri_comm_of_sq (hsq 5 (by norm_num)) (hsq 7 (by norm_num)) (C1 5 7 (by norm_num) (by norm_num))
   have a89 : (g 8 * g 9) ^ 3 = 1 := C2 5 6 (by norm_num) (by norm_num)
   have c810 : g 8 * g 10 = g 10 * g 8 :=
-    comm_of_cox2 (hsq 8 (by norm_num)) (hsq 10 (by norm_num)) (C2 5 7 (by norm_num) (by norm_num))
+    vtri_comm_of_sq (hsq 8 (by norm_num)) (hsq 10 (by norm_num)) (C2 5 7 (by norm_num) (by norm_num))
   have m6 := mid_eq (hsq 5 (by norm_num)) (hsq 6 (by norm_num)) (hsq 7 (by norm_num)) a56 c57
   have m9 := mid_eq (hsq 8 (by norm_num)) (hsq 9 (by norm_num)) (hsq 10 (by norm_num)) a89 c810
   have m7 : g 7 = g 6 * (g 6 * g 7) := by rw [← mul_assoc, hsq 6 (by norm_num), one_mul]
@@ -208,7 +175,7 @@ theorem cox_of_relsT (hR : RelsT g) :
     simp only [List.mem_cons, List.mem_nil_iff, or_false] at hx hy
     have hc : Commute (g x) (g y) := by
       rcases hx with rfl | rfl | rfl <;> rcases hy with rfl | rfl | rfl <;> assumption
-    exact cox2_of_comm (hsq x (by omega)) (hsq y (by omega)) hc
+    exact sq_of_comm (hsq x (by omega)) (hsq y (by omega)) hc
   refine ⟨hsq, fun i hi j hj => ?_⟩
   rcases classify i hi j hj with ⟨h1, h2, h3⟩ | ⟨h1, h2, h3⟩ | ⟨h1, h2, h4, h5, h6⟩ |
     ⟨h1, h2, h4, h5, h6⟩ | ⟨h1, h2, h3⟩ | ⟨h1, h2, h3⟩

@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Stage0Basic
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.SplitCDefs
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.ShapeCPrimeDefs
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_2
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -101,12 +104,8 @@ theorem mem_zpowers_iff {z : G} : z ∈ zpowers t ↔ z = 1 ∨ z = t := by
     · exact one_mem _
     · exact mem_zpowers t
 
-omit hK in
-theorem t_mem_centralizer : t ∈ centralizer ({t} : Set G) :=
-  mem_centralizer_singleton_iff.2 rfl
-
 theorem sup_le_centralizer : L ⊔ zpowers t ≤ centralizer ({t} : Set G) :=
-  sup_le hK.le_centralizer (zpowers_le.2 t_mem_centralizer)
+  sup_le hK.le_centralizer (zpowers_le.2 t_mem_C)
 
 theorem mem_sup_iff {x : G} : x ∈ L ⊔ zpowers t ↔ ∃ l ∈ L, x = l ∨ x = l * t := by
   constructor
@@ -120,8 +119,8 @@ theorem mem_sup_iff {x : G} : x ∈ L ⊔ zpowers t ↔ ∃ l ∈ L, x = l ∨ x
     · exact ⟨u, hu, Or.inl (mul_one u)⟩
     · exact ⟨u, hu, Or.inr rfl⟩
   · rintro ⟨u, hu, rfl | rfl⟩
-    · exact mem_sup_left hu
-    · exact mul_mem (mem_sup_left hu) (mem_sup_right (mem_zpowers t))
+    · exact Subgroup.mem_sup_left hu
+    · exact mul_mem (Subgroup.mem_sup_left hu) (Subgroup.mem_sup_right (mem_zpowers t))
 
 theorem eq_one_of_mem {z : G} (hzL : z ∈ L) (hz : z ∈ zpowers t) : z = 1 := by
   rcases hK.mem_zpowers_iff.1 hz with h | h
@@ -133,17 +132,17 @@ theorem conj_mem_sup {h : G} (hh : h ∈ centralizer ({t} : Set G)) {y : G}
   have hhL := hK.le_normalizer hh
   have ht : h * t = t * h := mem_centralizer_singleton_iff.1 hh
   obtain ⟨l, hl, rfl | rfl⟩ := hK.mem_sup_iff.1 hy
-  · exact mem_sup_left ((mem_normalizer_iff.1 hhL y).1 hl)
+  · exact Subgroup.mem_sup_left ((mem_normalizer_iff.1 hhL y).1 hl)
   · have e : h * (l * t) * h⁻¹ = h * l * h⁻¹ * t := by
       calc h * (l * t) * h⁻¹ = h * l * h⁻¹ * (h * t * h⁻¹) := by group
         _ = h * l * h⁻¹ * t := by rw [ht, mul_inv_cancel_right]
     rw [e]
-    exact mul_mem (mem_sup_left ((mem_normalizer_iff.1 hhL l).1 hl))
-      (mem_sup_right (mem_zpowers t))
+    exact mul_mem (Subgroup.mem_sup_left ((mem_normalizer_iff.1 hhL l).1 hl))
+      (Subgroup.mem_sup_right (mem_zpowers t))
 
 theorem relIndex_L : L.relIndex (L ⊔ zpowers t) = 2 := by
   rw [relIndex_eq_two_iff]
-  refine ⟨t, mem_sup_right (mem_zpowers t), fun x hx => ?_⟩
+  refine ⟨t, Subgroup.mem_sup_right (mem_zpowers t), fun x hx => ?_⟩
   obtain ⟨l, hl, rfl | rfl⟩ := hK.mem_sup_iff.1 hx
   · exact Or.inr ⟨hl, fun h => hK.not_mem (by simpa using L.mul_mem (L.inv_mem hl) h)⟩
   · rw [mul_assoc, hK.mul_self, mul_one]

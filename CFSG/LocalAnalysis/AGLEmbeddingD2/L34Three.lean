@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.PairMaximal
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 

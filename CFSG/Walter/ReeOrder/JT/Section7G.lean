@@ -3,27 +3,13 @@ module
 public import CFSG.Walter.ReeOrder.JT.Section7F
 public import CFSG.Walter.ReeOrder.JT.AuxGroup
 public import CFSG.Walter.ReeOrder.JT.Section7B
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
 namespace CFSG.Walter.JT
 
 open scoped IsMulCommutative Pointwise MatrixGroups
-
-theorem isKleinFour_of_card_four {X : Type*} [Group X] [Finite X] (h4 : Nat.card X = 4)
-    (hsq : ∀ x : X, x * x = 1) : IsKleinFour X := by
-  refine ⟨h4, ?_⟩
-  have hdvd : Monoid.exponent X ∣ 2 :=
-    Monoid.exponent_dvd_of_forall_pow_eq_one fun x => by rw [pow_two]; exact hsq x
-  rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h1 | h1
-  · exfalso
-    have : ∀ x : X, x = 1 := fun x => by
-      have := Monoid.pow_exponent_eq_one x
-      rwa [h1, pow_one] at this
-    have hsub : Subsingleton X := ⟨fun a b => by rw [this a, this b]⟩
-    have := Finite.card_le_one_iff_subsingleton.mpr hsub
-    omega
-  · exact h1
 
 @[expose] def omegaZ {X : Type*} [Group X] (H : Subgroup X) (r : ℕ) : Subgroup X where
   carrier := {x | x ∈ H ∧ (∀ y ∈ H, x * y = y * x) ∧ x ^ r = 1}
@@ -56,7 +42,7 @@ theorem pow_eq_one_of_mem_omegaZ {a : X} (ha : a ∈ omegaZ H r) : a ^ r = 1 := 
 theorem normalizer_le_normalizer_omegaZ [Finite X] :
     Subgroup.normalizer (H : Set X) ≤ Subgroup.normalizer ((omegaZ H r : Subgroup X) : Set X) := by
   intro g hg
-  refine mem_normalizer_of_conj_mem fun x hx => ?_
+  refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun x hx => ?_
   obtain ⟨hxH, hxc, hxr⟩ := hx
   refine ⟨(Subgroup.mem_normalizer_iff.mp hg x).mp hxH, fun y hy => ?_, ?_⟩
   · have hy' : g⁻¹ * y * g ∈ H := by
@@ -242,7 +228,7 @@ theorem card_le_cube
     have := Set.ncard_le_ncard hsub (Set.toFinite _)
     rw [Set.ncard_univ, Set.ncard_pair (Ne.symm ha1), hV.card_four] at this
     omega
-  have hsq : ∀ x : V, (x : G) * x = 1 := fun x => mul_self_of_isKleinFour' hV x.2
+  have hsq : ∀ x : V, (x : G) * x = 1 := fun x => mul_self_of_isKleinFour hV x.2
   have hcomm : Commute (a : G) b := congrArg Subtype.val ((hV.isMulCommutative).is_comm.comm a b)
   have ha1' : (a : G) ≠ 1 := fun h0 => ha1 (Subtype.ext h0)
   have hb1' : (b : G) ≠ 1 := fun h0 => hb.1 (Subtype.ext h0)

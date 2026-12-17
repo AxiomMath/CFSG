@@ -47,13 +47,13 @@ theorem orderOf_conj :
   have : Fact (Nat.Prime 67) := ⟨by norm_num⟩
   refine orderOf_eq_prime ?_ ?_
   · apply mat_injective lySeed
-    rw [mat_npow lySeed, mat_conj lySeed, mX_pow lySeed, mat_one lySeed]
+    rw [LySchreier.mat_pow' lySeed, mat_conj lySeed, mX_pow lySeed, mat_one lySeed]
   · intro h
     have e : (gConj lySeed)⁻¹ * b lySeed * gConj lySeed = a lySeed := by
       calc (gConj lySeed)⁻¹ * b lySeed * gConj lySeed
           = (a lySeed)⁻¹ * (a lySeed * ((gConj lySeed)⁻¹ * b lySeed *
               gConj lySeed)) := by group
-        _ = a lySeed := by rw [h, mul_one, a_inv lySeed]
+        _ = a lySeed := by rw [h, mul_one, LySchreier.a_inv' lySeed]
     have hb : b lySeed = gConj lySeed * a lySeed * (gConj lySeed)⁻¹ := by
       rw [← e]; group
     have h2 : b lySeed ^ 2 = 1 := by
@@ -81,3 +81,39 @@ theorem card_Ly' :
   rw [Nat.card_congr (lyEquivJ lySeed).toEquiv, card_J]
 
 end CFSG.Sporadic.Ly
+
+end
+
+namespace CFSG.ComponentClassification.RankTwoSporadic.Ly
+open Subgroup
+open scoped commutatorElement
+open CFSG.Sporadic.Ly
+open Certificates.certificate3085 (lySeed)
+
+public theorem _root_.CFSG.LocalAnalysis.GLTheoremA.H301B.LyA11.center_lyJ_eq_bot : center ↥(J lySeed) = ⊥ := by
+  have : IsSimpleGroup ↥(J lySeed) := isSimpleGroup_J
+  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center ↥(J lySeed)) with h | h
+  · exact h
+  · exfalso
+    let _ : CommGroup ↥(J lySeed) :=
+      { (inferInstance : Group ↥(J lySeed)) with
+        mul_comm := fun a b => mem_center_iff.mp (h ▸ mem_top b) a }
+    have hp := IsSimpleGroup.prime_card (α := ↥(J lySeed))
+    rw [CFSG.Sporadic.Ly.card_J] at hp
+    exact absurd hp (by norm_num)
+
+end CFSG.ComponentClassification.RankTwoSporadic.Ly
+
+namespace CFSG.HardMathSupport.Foote.E27
+open CFSG.Sporadic.Ly
+open Subgroup
+open Certificates.certificate3085 (lySeed)
+
+public theorem factorization_J : (Nat.card (J lySeed)).factorization 3 = 7 := by
+  rw [CFSG.Sporadic.Ly.card_J]
+  have h : (51765179004000000 : ℕ) = 3 ^ 7 * (2 ^ 8 * 5 ^ 6 * 7 * 11 * 31 * 37 * 67) := by norm_num
+  rw [h, Nat.factorization_mul (by positivity) (by positivity), add_apply,
+    Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
+    Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
+
+end CFSG.HardMathSupport.Foote.E27

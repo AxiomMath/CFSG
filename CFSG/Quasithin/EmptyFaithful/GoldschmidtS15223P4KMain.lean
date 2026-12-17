@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15223P4KPair
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15223W21
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15223P4KAct
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -40,7 +41,7 @@ theorem final_aux (c : P4Ctx T Mc M H B₀ I X) (hXI : I ≤ Subgroup.normalizer
   have hbK0 : oTwoUpper Hb ≤ K0 X (oTwoUpper H) := by
     refine (Subgroup.closure_le _).mpr ?_
     rintro y ⟨hyHb, hyodd⟩
-    exact mem_of_odd_of_mem_sup (pCoreOf_isPGroup 2 _) hnormK0
+    exact odd_mem_of_sup (pCoreOf_isPGroup 2 _) hnormK0
       (hbC (mem_oTwoUpper_of_odd hyHb hyodd)) hyodd
   have hcomm : ∀ x ∈ X, ∀ k ∈ oTwoUpper Hb, k * x * k⁻¹ * x⁻¹ ∈ pCoreOf 2 X :=
     fun x hx k hk => commutator_mem_of_mem_K0 (hbK0 hk) x hx
@@ -71,7 +72,7 @@ theorem final_aux (c : P4Ctx T Mc M H B₀ I X) (hXI : I ≤ Subgroup.normalizer
         have hodd : Odd (orderOf (x * y * x⁻¹)) := by
           rw [← MulAut.conj_apply, MulEquiv.orderOf_eq]
           exact hy.2
-        exact mem_of_odd_of_mem_sup (pCoreOf_isPGroup 2 X) hOS hxy hodd
+        exact odd_mem_of_sup (pCoreOf_isPGroup 2 X) hOS hxy hodd
       | one => simp
       | mul a b _ _ iha ihb =>
         have e : x * (a * b) * x⁻¹ = (x * a * x⁻¹) * (x * b * x⁻¹) := by group

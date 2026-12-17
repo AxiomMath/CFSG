@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.GLS.C3.Layer1.St1Prop81
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -105,11 +108,11 @@ theorem exists_chain_member (hr : pRank 2 G = 4) {S U A : Subgroup G} (hS : IsPG
   set A₀ : Subgroup G := A ⊓ centralizer (U : Set G) with hA₀
   have hrelS := (CFSG.GH74.Uniqueness.SU.SU1.ig10_20_ii Nat.prime_two hS hU.isNormalEp2).2.1
   have hrelA : (centralizer (U : Set G)).relIndex A ≤ 2 :=
-    (Subgroup.relIndex_le_of_le_right hAS (CFSG.GH74.Uniqueness.SU.SU1.relIndex_ne_zero_of_finite _ _)).trans
+    (Subgroup.relIndex_le_of_le_right hAS (relIndex_ne_zero_of_finite' _ _)).trans
       hrelS
   have hmul := Subgroup.relIndex_mul_card (H := centralizer (U : Set G)) (K := A)
   have h0 : (centralizer (U : Set G)).relIndex A ≠ 0 :=
-    CFSG.GH74.Uniqueness.SU.SU1.relIndex_ne_zero_of_finite _ _
+    relIndex_ne_zero_of_finite' _ _
   have hA₀card : 8 ≤ Nat.card ↥A₀ := by
     rw [hA₀, inf_comm]
     rw [hAcard] at hmul
@@ -120,17 +123,17 @@ theorem exists_chain_member (hr : pRank 2 G = 4) {S U A : Subgroup G} (hS : IsPG
     (CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian 2 A₀).mp (hA.sub hA₀A)
   have hUel : Open.IsElemAbelian 2 U :=
     (CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian 2 U).mp hU.1.1
-  have hsup := CFSG.GH74.Uniqueness.SU.SU1.IsElemAbelian.sup hA₀el hUel
+  have hsup := Open.IsElemAbelian.sup_of_commute hA₀el hUel
     (fun a ha b hb => (Subgroup.mem_centralizer_iff.mp ha.2 b hb).symm)
   have hlt : A₀ < A₀ ⊔ U := by
     refine lt_of_le_of_ne le_sup_left fun h => hUA ?_
     have : U ≤ A₀ := h ▸ le_sup_right
     exact this.trans hA₀A
-  obtain ⟨t, ht⟩ := CFSG.GH74.Uniqueness.SU.SU1.IsElemAbelian.exists_card Nat.prime_two hsup
+  obtain ⟨t, ht⟩ := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow Nat.prime_two hsup
   have hA'el : CFSG.IsElementaryAbelian 2 ↥(A₀ ⊔ U) :=
     (CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian 2 _).mpr hsup
   have htle : t ≤ pRank 2 G := le_pRank_group_of_elem hA'el ht
-  have hcl := CFSG.GH74.Uniqueness.SU.SU1.card_lt_of_lt hlt
+  have hcl := SignalizerFunctor.Helpers.subgroup_card_strict_mono hlt
   rw [ht] at hcl
   have ht4 : 4 ≤ t := by
     by_contra hlt4
@@ -219,7 +222,7 @@ theorem le_of_inf_normalizer_le {S S' : Subgroup G} (hS' : IsPGroup 2 ↥S') (hS
   have : Group.IsNilpotent ↥S' := hS'.isNilpotent
   have hnc : NormalizerCondition ↥S' := Group.normalizerCondition_of_isNilpotent (G := ↥S')
   have hlt : IP < normalizer (IP : Set ↥S') := hnc IP hIPlt
-  obtain ⟨x, hxN, hxnotIP⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨x, hxN, hxnotIP⟩ := exists_mem_notMem_of_lt hlt
   have hxNorm : (x : G) ∈ normalizer (S : Set G) := by
     have hxsub : x ∈ (normalizer (S : Set G)).subgroupOf S' := by
       rw [Subgroup.subgroupOf_normalizer_eq hSS']

@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.FF84S32Syl
 public import CFSG.RankThree.PartTwo.Sec21.FF84S3B
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 

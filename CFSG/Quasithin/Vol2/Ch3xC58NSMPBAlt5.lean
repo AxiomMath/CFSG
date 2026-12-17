@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.C2Basic
 public import CFSG.LocalAnalysis.LyonsUnitaryFour.OrderFifteen.CoreFree
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -30,10 +31,6 @@ theorem card_alt_three : Nat.card (alternatingGroup (Fin 3)) = 3 := by
   rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
   decide
 
-theorem card_alt_five : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-  decide
-
 variable {Γ : Type*} [Group Γ] [Finite Γ]
 
 theorem alt5_three_excluded {L K T : Subgroup Γ} (eL : ↥L ≃* alternatingGroup (Fin 5))
@@ -41,7 +38,7 @@ theorem alt5_three_excluded {L K T : Subgroup Γ} (eL : ↥L ≃* alternatingGro
     (hsub : IsSubnormal K (K ⊔ T)) : False := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hK3 : Nat.card K = 3 := (Nat.card_congr eK.toEquiv).trans card_alt_three
-  have hL60 : Nat.card L = 60 := (Nat.card_congr eL.toEquiv).trans card_alt_five
+  have hL60 : Nat.card L = 60 := (Nat.card_congr eL.toEquiv).trans card_alternatingGroup_fin_five
   have hKY : K ≤ K ⊔ T := le_sup_left
   have hY60 : Nat.card ↥(K ⊔ T) ∣ 60 := hL60 ▸ Subgroup.card_dvd_of_le (sup_le hKL hT.1)
   have hKYc : Nat.card ↥(K.subgroupOf (K ⊔ T)) = 3 :=
@@ -49,7 +46,7 @@ theorem alt5_three_excluded {L K T : Subgroup Γ} (eL : ↥L ≃* alternatingGro
   obtain ⟨Q, hQ⟩ := exists_sylow_eq_of_card_three hY60 hKYc
   have hQsub : (Q : Subgroup ↥(K ⊔ T)).IsSubnormal := by
     rw [hQ]
-    exact (isSubnormal_iff_subgroupOf hKY).mp hsub
+    exact (IsSubnormal.iff_subgroupOf hKY).mp hsub
   have hQn := CFSG.LyonsUnitaryFour.sylow_normal_of_isSubnormal Q hQsub
   rw [hQ] at hQn
   have hTN : T ≤ Subgroup.normalizer (K : Set Γ) :=

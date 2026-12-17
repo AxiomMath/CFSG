@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.F918C13
 public import CFSG.Quasithin.Background.F918P2
 public import CFSG.Quasithin.Background.F918C2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Basic_4
 
 public section
 
@@ -56,25 +58,6 @@ theorem commOf_eq_of_trivial {L L' : Subgroup (MulAut W)} {V : Subgroup W}
       rw [h1]
       exact XMod.mem_commOf_of_mem _ hl
 
-theorem map_commV_conj (c : MulAut W) (L : Subgroup (MulAut W)) :
-    (commV L).map c.toMonoidHom = commV (conjAutSub c L) :=
-  (CFSG.Quasithin.commV_map_conj_eq L c).symm
-
-theorem map_fixV_conj (c : MulAut W) (L : Subgroup (MulAut W)) :
-    (fixV L).map c.toMonoidHom = fixV (conjAutSub c L) :=
-  (CFSG.Quasithin.fixV_map_conj_eq L c).symm
-
-theorem map_inv_map (c : MulAut W) (J : Subgroup W) :
-    (J.map c⁻¹.toMonoidHom).map c.toMonoidHom = J := by
-  ext x
-  constructor
-  · rintro ⟨y, ⟨j, hj, rfl⟩, rfl⟩
-    show c (c⁻¹ j) ∈ J
-    rw [mulAut_apply_inv_apply]
-    exact hj
-  · intro hx
-    exact ⟨c⁻¹ x, ⟨x, hx, rfl⟩, mulAut_apply_inv_apply c x⟩
-
 theorem isIrr_map_conj (c : MulAut W) {L : Subgroup (MulAut W)} {J : Subgroup W}
     (h : XMod.IsIrr ↥L J) : XMod.IsIrr ↥(conjAutSub c L) (J.map c.toMonoidHom) := by
   obtain ⟨hinv, hlt, hirr⟩ := h
@@ -121,14 +104,6 @@ theorem isIrr_map_conj (c : MulAut W) {L : Subgroup (MulAut W)} {J : Subgroup W}
     · right
       rw [← map_inv_map c J', h1]
 
-theorem isIrr_map {L : Subgroup (MulAut W)} {σ : MulAut W}
-    (hσ : σ ∈ Subgroup.normalizer (L : Set (MulAut W))) {J : Subgroup W} (h : XMod.IsIrr ↥L J) :
-    XMod.IsIrr ↥L (J.map σ.toMonoidHom) := by
-  have h1 : conjAutSub σ L = L := Subgroup.mem_normalizer_iff_map_conj_eq.mp hσ
-  have := isIrr_map_conj σ h
-  rw [h1] at this
-  exact this
-
 theorem map_commV_eq_of_normalizes {L : Subgroup (MulAut W)} {σ : MulAut W}
     (hσ : σ ∈ Subgroup.normalizer (L : Set (MulAut W))) :
     (commV L).map σ.toMonoidHom = commV L := by
@@ -150,7 +125,7 @@ theorem inner_of_stable_isotypic {F : Type} [Field F] (hF : Nat.card F = 2) {ι 
   obtain ⟨i₀⟩ := ‹Nonempty ι›
   have hhom := (B5.homogeneous_of_nat_copies (by norm_num : 2 ≤ 3) hW I hreal).2
   have hirr : ∀ i, XMod.IsIrr ↥L (I i) := fun i => B5.isIrr_of_realizes (by norm_num) (hreal i)
-  have hJ : XMod.IsIrr ↥L ((I i₀).map σ.toMonoidHom) := isIrr_map hσ (hirr i₀)
+  have hJ : XMod.IsIrr ↥L ((I i₀).map σ.toMonoidHom) := LocalAnalysis.UniquenessCase.PartTwo.s16c13bc_isIrr_map hσ (hirr i₀)
   have hJX : (I i₀).map σ.toMonoidHom ≤ ⨆ i, I i := by
     rw [← hσX]
     exact Subgroup.map_mono (le_iSup I i₀)

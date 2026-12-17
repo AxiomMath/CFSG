@@ -31,7 +31,7 @@ theorem factorization_card_alternatingGroup_fin {p n : ℕ} (hp : p.Prime) (hp2 
     intro hdvd
     exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp hdvd)
   rw [← factorization_factorial_of_lt_sq hp hn, ← h2, Nat.factorization_mul (by norm_num) hA,
-    Finsupp.add_apply, h2p, zero_add]
+    add_apply, h2p, zero_add]
 
 theorem factorization_card_alternatingGroup_le_one_of_lt {p n : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hn2 : 2 ≤ n) (hn : n < 2 * p) :

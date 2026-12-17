@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalORigidS
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofOMinusLevi
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofOAut
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofOEightChoice
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -28,8 +30,8 @@ theorem exists_leviChoice_orthMinus_four_spec {G : Type} [Group G] [Finite G] {A
         (levLift θ (oBarTwo (minusOe 1) (statedQuadMinus_minusOe 1 b c) hSL))
         (levLift θ (oBarTwo (minusOe 1) (statedQuadMinus_minusOe 1 b c) hSL) ⊔
           levLift θ (oBarL (minusOe 1) (statedQuadMinus_minusOe 1 b c))) := by
-  have h4 := four_le_card hK hm2
-  obtain ⟨t, ht0, ht1⟩ := exists_ne_zero_ne_one h4
+  have h4 := four_le_of_card hK hm2
+  obtain ⟨t, ht0, ht1⟩ := stab9_exists_mu h4
   obtain ⟨θ, hker, hθ, hα, hpA, hθp⟩ := exists_oLeviTheta_top_spec (oe := minusOe 1)
     (coe_quadMinus (1 + 3) K b c) (coe_quadMinus (1 + 1) K b c)
     (nondegenerate_polarBilin_quadMinus_of_finite _ K hbc) (statedQuadMinus_minusOe 1 b c) hSL e
@@ -73,8 +75,8 @@ theorem exists_leviChoice_orthMinus_of_five_le_spec {G : Type} [Group G] [Finite
         (levLift θ (oBarTwo (minusOe (j + 2)) (statedQuadMinus_minusOe (j + 2) b c) hSL))
         (levLift θ (oBarTwo (minusOe (j + 2)) (statedQuadMinus_minusOe (j + 2) b c) hSL) ⊔
           levLift θ (oBarOne (minusOe (j + 2)) (statedQuadMinus_minusOe (j + 2) b c) hSL)) := by
-  have h4 := four_le_card hK hm2
-  obtain ⟨t, ht0, ht1⟩ := exists_ne_zero_ne_one h4
+  have h4 := four_le_of_card hK hm2
+  obtain ⟨t, ht0, ht1⟩ := stab9_exists_mu h4
   obtain ⟨θ, hker, hθ, hα, hpA, hθp⟩ := exists_oLeviTheta_nested_spec (oe := minusOe (j + 2))
     (oe' := minusOe j) (coe_quadMinus (j + 2 + 3) K b c) (coe_quadMinus (j + 2 + 1) K b c)
     (coe_quadMinus (j + 1) K b c) (nondegenerate_polarBilin_quadMinus_of_finite _ K hbc)

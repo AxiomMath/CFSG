@@ -18,9 +18,6 @@ section Bar
 
 variable {H Q : Subgroup G} [(Q.subgroupOf H).Normal]
 
-theorem bar_mono {S T : Subgroup G} (h : S ≤ T) : bar H Q S ≤ bar H Q T :=
-  Subgroup.map_mono fun _ hx => h hx
-
 theorem bar_le_normalizer {S T : Subgroup G} (hST : S ≤ Subgroup.normalizer (T : Set G)) :
     bar H Q S ≤ Subgroup.normalizer (bar H Q T : Set (↥H ⧸ Q.subgroupOf H)) := by
   have h1 : S.subgroupOf H ≤ Subgroup.normalizer ((T.subgroupOf H : Subgroup ↥H) : Set ↥H) := by
@@ -113,7 +110,7 @@ theorem Q_le_Nt_of (H : StrothHyp M Q Z) {L : Subgroup G} (hRM : Rt M L t ≤ M)
   have : (Q.subgroupOf (Rt M L t)).Normal :=
     Subgroup.normal_subgroupOf_of_le_normalizer fun x hx => H.Q_normal.2 (hRM hx)
   have hp : IsPGroup 2 (Q.subgroupOf (Rt M L t)) :=
-    (isPGroup_Q' H).comap_of_injective _ (Subgroup.subtype_injective _)
+    (Stroth80.isPGroup_Q H).comap_of_injective _ (Subgroup.subtype_injective _)
   have hle : Q.subgroupOf (Rt M L t) ≤ CFSG.pCore 2 ↥(Rt M L t) :=
     le_sSup ⟨inferInstance, hp⟩
   calc Q = (Q.subgroupOf (Rt M L t)).map (Rt M L t).subtype :=
@@ -127,13 +124,6 @@ theorem Q_le_Nt_of_one_lt (hc : Ctx M Q Z B) (h : 1 < Nat.card (Nt M (LB M Q B) 
   exact Q_le_Nt_of hc.hyp (Rt_le_M hc.LB_le_M t)
     (Q_le_Rt_of_mem hc.hyp le_sup_left hm ht)
 
-omit [Finite G] in
-theorem Nt_le_Rt (M L : Subgroup G) (t : G) : Nt M L t ≤ Rt M L t :=
-  (inSubgroup_pCore_two (Rt M L t)).2.1
-
-theorem Rt_le_H0 (hc : Ctx M Q Z B) (t : G) : Rt M (LB M Q B) t ≤ H0 M Z :=
-  (Rt_le_Lgen M (LB M Q B) t).trans (Lgen_le_H0 hc)
-
 variable [(Q.subgroupOf (H0 M Z)).Normal]
 
 omit [Finite G] in
@@ -145,7 +135,7 @@ theorem bar_Rt_le_subCfgM (L : Subgroup G) (t : G) :
 omit [Finite G] in
 theorem subCfgQ_le_bar_Rt (L : Subgroup G) (t : G) :
     SubCfgQ M Q Z (Nt M L t) ≤ bar (H0 M Z) Q (Rt M L t) :=
-  bar_mono (Nt_le_Rt M L t)
+  Smith23E1.B8.bar_mono_le (Nt_le_Rt M L t)
 
 theorem bar_Rt_centralizes (hc : Ctx M Q Z B) (t : G)
     (hF : FrobClause (SubCfgM M Q Z (Nt M (LB M Q B) t)) (SubCfgZ M Q Z (Nt M (LB M Q B) t)))
@@ -154,7 +144,7 @@ theorem bar_Rt_centralizes (hc : Ctx M Q Z B) (t : G)
     (e : ↥(Rt M (LB M Q B) t) ⧸ (Nt M (LB M Q B) t).subgroupOf (Rt M (LB M Q B) t) ≃* X) :
     ∀ r ∈ bar (H0 M Z) Q (Rt M (LB M Q B) t), ∀ z ∈ SubCfgZ M Q Z (Nt M (LB M Q B) t),
       r * z = z * r := by
-  have hRH := Rt_le_H0 hc t
+  have hRH := Ctx.Rt_le_H0 hc t
   refine centralizes_of_semilinAct_of_kills (C := SubCfgQ M Q Z (Nt M (LB M Q B) t))
     (semilinAct_normalizer hF) (bar_Rt_le_subCfgM (LB M Q B) t) ?_
     (killsAbelian_of_surjective hX _ e (barMap hRH) (barMap_surjective hRH)
@@ -174,8 +164,8 @@ theorem card_bar_Rt_eq (hc : Ctx M Q Z B) (t : G) (hQN : Q ≤ Nt M (LB M Q B) t
         Nat.card (↥(Rt M (LB M Q B) t) ⧸
           (Nt M (LB M Q B) t).subgroupOf (Rt M (LB M Q B) t)) := by
   have hNR := Nt_le_Rt M (LB M Q B) t
-  have h1 := bar_card_mul_card_of_le (M := H0 M Z) (hQN.trans hNR) (Rt_le_H0 hc t)
-  have h2 := bar_card_mul_card_of_le (M := H0 M Z) hQN (Nt_le_H0 hc t)
+  have h1 := Tim37.card_bar_mul_card_of_le (M := H0 M Z) (hQN.trans hNR) (Ctx.Rt_le_H0 hc t)
+  have h2 := Tim37.card_bar_mul_card_of_le (M := H0 M Z) hQN (Nt_le_H0 hc t)
   have h3 := Subgroup.card_eq_card_quotient_mul_card_subgroup
     ((Nt M (LB M Q B) t).subgroupOf (Rt M (LB M Q B) t))
   have h4 : Nat.card ((Nt M (LB M Q B) t).subgroupOf (Rt M (LB M Q B) t)) =

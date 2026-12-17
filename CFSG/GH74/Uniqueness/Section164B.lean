@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Uniqueness.Section164A
 public import CFSG.GH74.Uniqueness.Section164Perfect
+import CFSG.Shared.GH74.Uniqueness.Section7Cor713Defs
 
 public section
 
@@ -53,13 +54,11 @@ theorem closure_involutions_B0 (hZ : IsInvariantInvolutionSet Z) (c : Conf16 Z M
 theorem u_mem_T1 (c : Conf16 Z M) : c.u ∈ c.T1 :=
   mem_of_isSylowOf_centralizer c.u_mem_M c.hu2 c.hT1
 
-theorem T1_le_B (c : Conf16 Z M) : c.T1 ≤ c.B := c.hT1.le.trans inf_le_left
-
 theorem u_mem_BJ (c : Conf16 Z M) : c.u ∈ c.B ⊓ c.J := by
   refine mem_inf.mpr ⟨mem_centralizer_singleton_iff.mpr rfl, ?_⟩
   rw [mem_centralizer_iff]
   intro h hh
-  exact mem_centralizer_singleton_iff.mp (B0_le_B c hh)
+  exact mem_centralizer_singleton_iff.mp (Cor166.B0_le_B c hh)
 
 theorem eq_one_or_u_of_mem_BJ (c : Conf16 Z M)
     (hu : ∀ y ∈ c.B ⊓ centralizer (c.Bzero : Set X), orderOf y = 2 →
@@ -128,7 +127,7 @@ theorem mem_Q_sup_of_mul (c : Conf16 Z M) {n i e : ℕ} (hB : BenderSub Z M c.B0
     have hk2 : k - 1 = 2 * m := by omega
     rw [hk2, pow_mul, sq]
     refine pow_mem (mem_inf.mpr ⟨?_, hc0⟩) m
-    exact B0_le_B c hbbB
+    exact Cor166.B0_le_B c hbbB
   have hj'BJ : j' ∈ c.B ⊓ c.J := by
     rw [hj'eq]
     exact mul_mem (inv_mem hpowJ) hj
@@ -158,7 +157,7 @@ theorem mem_Q_sup_of_mul (c : Conf16 Z M) {n i e : ℕ} (hB : BenderSub Z M c.B0
       rw [← inf_T1_eq_P c]
       exact mem_inf.mpr ⟨hb'B, hbkT⟩
     rw [hyeq, h1, mul_one]
-    exact mem_sup_left (subset_closure ⟨hbkP, hb'⟩)
+    exact Subgroup.mem_sup_left (subset_closure ⟨hbkP, hb'⟩)
   · have hbkT : b ^ k ∈ c.T1 := by
       have : b ^ k = (b * j) * c.u⁻¹ := by rw [hyeq, h1]; group
       rw [this]
@@ -167,7 +166,7 @@ theorem mem_Q_sup_of_mul (c : Conf16 Z M) {n i e : ℕ} (hB : BenderSub Z M c.B0
       rw [← inf_T1_eq_P c]
       exact mem_inf.mpr ⟨hb'B, hbkT⟩
     rw [hyeq, h1]
-    exact mul_mem (mem_sup_left (subset_closure ⟨hbkP, hb'⟩)) (mem_sup_right (mem_zpowers _))
+    exact mul_mem (Subgroup.mem_sup_left (subset_closure ⟨hbkP, hb'⟩)) (Subgroup.mem_sup_right (mem_zpowers _))
 
 theorem mem_Q_sup_of_mem_center
     (S : ZDSetup X Z M) (c : Conf16 Z M) {n i e : ℕ}
@@ -175,7 +174,7 @@ theorem mem_Q_sup_of_mem_center
     (hu : ∀ y ∈ c.B ⊓ centralizer (c.Bzero : Set X), orderOf y = 2 → y = c.u) {x : X}
     (hx : x ∈ centerIn c.T1) (hx2 : x * x = 1) : x ∈ c.Q ⊔ zpowers c.u := by
   obtain ⟨hxT, hxC⟩ := mem_inf.mp hx
-  have hxB : x ∈ c.B := T1_le_B c hxT
+  have hxB : x ∈ c.B := Cor166.T1_le_B c hxT
   have hxN : x ∈ normalizer (c.B0 : Set X) := le_normalizer_zHull S.invariant _ hxB
   have hxP : ∀ p ∈ c.P, x * p = p * x := fun p hp =>
     ((mem_centralizer_iff.mp hxC) p (c.hPT1 hp)).symm
@@ -189,7 +188,7 @@ theorem mem_Q_sup_of_mem_center
     calc f * (r⁻¹ * x) = r⁻¹ * ((r * f * r⁻¹) * x) := by group
       _ = r⁻¹ * ((x * f * x⁻¹) * x) := by rw [h1]
       _ = r⁻¹ * x * f := by group
-  have hjB : r⁻¹ * x ∈ c.B := mul_mem (inv_mem (B0_le_B c hrB0)) hxB
+  have hjB : r⁻¹ * x ∈ c.B := mul_mem (inv_mem (Cor166.B0_le_B c hrB0)) hxB
   have hrx : r * x = x * r := (hxP r hrP).symm
   have hT : r * (r⁻¹ * x) ∈ c.T1 := by rw [mul_inv_cancel_left]; exact hxT
   have hT2 : (r * (r⁻¹ * x)) * (r * (r⁻¹ * x)) = 1 := by rw [mul_inv_cancel_left]; exact hx2
@@ -213,7 +212,7 @@ theorem ZDSetup.lemma164b
     · refine subset_closure ⟨mem_inf.mpr ⟨huT, ?_⟩, c.u_mul_self⟩
       rw [mem_centralizer_iff]
       intro h hh
-      exact mem_centralizer_singleton_iff.mp (Sec164.T1_le_B c hh)
+      exact mem_centralizer_singleton_iff.mp (Cor166.T1_le_B c hh)
     · refine subset_closure ⟨mem_inf.mpr ⟨c.hz_T1.1, ?_⟩, S.invariant.mul_self_eq_one c.hz⟩
       rw [mem_centralizer_iff]
       intro h hh
@@ -223,9 +222,9 @@ theorem ZDSetup.lemma164b
     · refine sup_le ?_ ?_
       · refine closure_mono ?_
         rintro y ⟨hyP, hy2⟩
-        refine ⟨mem_inf.mpr ⟨c.hPT1 hyP, mem_sup_left ((Sec164.isSylowOf_P_B0 S c hB).le hyP)⟩,
+        refine ⟨mem_inf.mpr ⟨c.hPT1 hyP, Subgroup.mem_sup_left ((Sec164.isSylowOf_P_B0 S c hB).le hyP)⟩,
           hy2⟩
-      · refine zpowers_le.mpr (subset_closure ⟨mem_inf.mpr ⟨huT, mem_sup_right
+      · refine zpowers_le.mpr (subset_closure ⟨mem_inf.mpr ⟨huT, Subgroup.mem_sup_right
           (Sec164.u_mem_BJ c)⟩, c.u_mul_self⟩)
     · refine (closure_le _).mpr ?_
       rintro y ⟨hyT, hy2⟩

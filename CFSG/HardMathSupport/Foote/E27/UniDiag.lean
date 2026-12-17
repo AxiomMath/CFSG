@@ -14,7 +14,7 @@ include hU
 
 theorem exists_omega : ∃ ω : E, ω ^ 2 + ω + 1 = 0 ∧ ω ^ 3 = 1 ∧ ω ≠ 1 := by
   have := hU.finite
-  have hc : Nat.card Eˣ = 3 := card_units_three hU
+  have hc : Nat.card Eˣ = 3 := Dickson.Bal207.u62lb_card_units hU
   obtain ⟨g, hg⟩ := IsCyclic.exists_ofOrder_eq_natCard (α := Eˣ)
   rw [hc] at hg
   have h3 : (g : E) ^ 3 = 1 := by
@@ -63,7 +63,7 @@ theorem Bf_self_fixed (x : Fin n → E) : hU.bar (Bf hU x x) = Bf hU x x := Bf_s
 
 theorem Bf_self_eq_one {x : Fin n → E} (h : Bf hU x x ≠ 0) : Bf hU x x = 1 := by
   have h1 := Bf_self_fixed hU x
-  rw [bar_eq hU] at h1
+  rw [UnitaryFourCover.bar_apply_two hU] at h1
   have : Bf hU x x * (Bf hU x x - 1) = 0 := by linear_combination h1
   rcases mul_eq_zero.mp this with h' | h'
   · exact absurd h' h
@@ -74,7 +74,7 @@ theorem Bf_eq_zero_of_isotropic {ω : E} (hω : ω ^ 2 + ω + 1 = 0) {a b : Fin 
     (hab' : Bf hU (a + ω • b) (a + ω • b) = 0) : Bf hU a b = 0 := by
   have h2 := two_eq_zero hU (E := E)
   have hba := (Bf_symm hU a b).symm
-  have hbar : ∀ c : E, hU.bar c = c ^ 2 := bar_eq hU
+  have hbar : ∀ c : E, hU.bar c = c ^ 2 := UnitaryFourCover.bar_apply_two hU
   simp only [map_add, LinearMap.add_apply, map_smulₛₗ, LinearMap.smul_apply, smul_eq_mul, ha, hb,
     hba] at hab hab'
   set t := Bf hU a b with ht
@@ -112,7 +112,7 @@ theorem evp_sum {g : Matrix (Fin n) (Fin n) E} {ω : E}
 
 theorem bar_mul_ne_one {l l' : E} (hl : l ^ 3 = 1) (hne : l ≠ l') : hU.bar l * l' ≠ 1 := by
   intro h
-  rw [bar_eq hU] at h
+  rw [UnitaryFourCover.bar_apply_two hU] at h
   apply hne
   calc l = l ^ 3 * l' := by
         have : l ^ 3 * l' = l * (l ^ 2 * l') := by ring
@@ -161,7 +161,7 @@ theorem exists_eig_perp {g : Matrix (Fin n) (Fin n) E} (hgu : (g.map hU.bar)ᵀ 
     intro i y
     have h := Bf_isometry hU hgu (b i) y
     simp only [hl i, map_smulₛₗ, LinearMap.smul_apply, smul_eq_mul] at h
-    rw [bar_eq hU] at h
+    rw [UnitaryFourCover.bar_apply_two hU] at h
     have e : l i * l i ^ 2 = 1 := by rw [← pow_succ']; exact hl3 i
     calc Bf hU (b i) (g *ᵥ y) = (l i * l i ^ 2) * Bf hU (b i) (g *ᵥ y) := by rw [e, one_mul]
       _ = l i * (l i ^ 2 * Bf hU (b i) (g *ᵥ y)) := by ring

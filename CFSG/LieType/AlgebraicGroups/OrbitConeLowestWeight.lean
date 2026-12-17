@@ -18,7 +18,7 @@ variable (W) in
 @[expose] def weightProj (μ : M →ₐc[k] LaurentPolynomial k) (m : Multiplicative ℤ) :
     W →ₗ[k] W :=
   letI := TauCeti.Comodule.Corestrict (M := W)
-    (weightCoordinate μ : M →ₗc[k] _root_.MonoidAlgebra k (Multiplicative ℤ))
+    (weightCoordinate μ).toCoalgHom
   TauCeti.Comodule.weightProj k (Multiplicative ℤ) W m
 
 theorem mem_weightSpace_iff_mem_corestrict (μ : M →ₐc[k] LaurentPolynomial k)
@@ -26,22 +26,22 @@ theorem mem_weightSpace_iff_mem_corestrict (μ : M →ₐc[k] LaurentPolynomial 
     v ∈ weightSpace W μ m ↔
       v ∈ @TauCeti.Comodule.weightSpace k (Multiplicative ℤ) W _ _ _
         (TauCeti.Comodule.Corestrict (M := W)
-          (weightCoordinate μ : M →ₗc[k] _root_.MonoidAlgebra k (Multiplicative ℤ))) m := by
+          (weightCoordinate μ).toCoalgHom) m := by
   let := TauCeti.Comodule.Corestrict (M := W)
-    (weightCoordinate μ : M →ₗc[k] _root_.MonoidAlgebra k (Multiplicative ℤ))
+    (weightCoordinate μ).toCoalgHom
   rw [TauCeti.Comodule.mem_weightSpace, TauCeti.Comodule.corestrict_coact_apply,
     TauCeti.DiagonalizableGroup.mem_weightSpace]
 
 theorem weightProj_of_mem (μ : M →ₐc[k] LaurentPolynomial k) {m : Multiplicative ℤ} {v : W}
     (hv : v ∈ weightSpace W μ m) : weightProj W μ m v = v :=
   letI := TauCeti.Comodule.Corestrict (M := W)
-    (weightCoordinate μ : M →ₗc[k] _root_.MonoidAlgebra k (Multiplicative ℤ))
+    (weightCoordinate μ).toCoalgHom
   TauCeti.Comodule.weightProj_of_mem (R := k) ((mem_weightSpace_iff_mem_corestrict μ m v).mp hv)
 
 theorem weightProj_of_mem_of_ne (μ : M →ₐc[k] LaurentPolynomial k) {m m' : Multiplicative ℤ}
     (hne : m' ≠ m) {v : W} (hv : v ∈ weightSpace W μ m) : weightProj W μ m' v = 0 :=
   letI := TauCeti.Comodule.Corestrict (M := W)
-    (weightCoordinate μ : M →ₗc[k] _root_.MonoidAlgebra k (Multiplicative ℤ))
+    (weightCoordinate μ).toCoalgHom
   TauCeti.Comodule.weightProj_of_mem_of_ne (R := k) hne
     ((mem_weightSpace_iff_mem_corestrict μ m v).mp hv)
 

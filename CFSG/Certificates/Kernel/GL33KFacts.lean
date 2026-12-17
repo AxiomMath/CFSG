@@ -28,22 +28,13 @@ structure GFacts (mem : ℕ → Subgroup G) : Prop where
 
 variable {mem : ℕ → Subgroup G}
 
-theorem conj_mem_map' {M : Subgroup G} {g x : G} (hx : x ∈ M) :
-    g * x * g⁻¹ ∈ M.map (MulAut.conj g).toMonoidHom :=
-  ⟨x, hx, by simp⟩
-
-theorem mem_map_conj' {M : Subgroup G} {g y : G}
-    (hy : y ∈ M.map (MulAut.conj g).toMonoidHom) : g⁻¹ * y * g ∈ M := by
-  obtain ⟨x, hx, rfl⟩ := hy
-  simpa [mul_assoc] using hx
-
 theorem map_conj_ne_bot {M : Subgroup G} (hM : M ≠ ⊥) (g : G) :
     M.map (MulAut.conj g).toMonoidHom ≠ ⊥ := by
   intro h
   apply hM
   rw [eq_bot_iff]
   intro x hx
-  have := conj_mem_map' (g := g) hx
+  have := GL33.conj_mem_map (g := g) hx
   rw [h, Subgroup.mem_bot] at this
   rw [Subgroup.mem_bot]
   have e : x = g⁻¹ * (g * x * g⁻¹) * g := by group
@@ -56,7 +47,7 @@ theorem GFacts.false_of_fix {M : Subgroup G} {v : V} (hv0 : v ≠ 0) (hle : M �
   have hfix := (fixA_comA_of_irr hW hN (map_conj_ne_bot hM g)).1
   have hmem : act g v ∈ fixA (M.map (MulAut.conj g).toMonoidHom) := by
     intro y hy
-    have hy' := hle (mem_map_conj' hy)
+    have hy' := hle (GL33.mem_map_conj hy)
     change act _ _ = _ at hy'
     have e : y * g = g * (g⁻¹ * y * g) := by group
     rw [← act_mul, e, act_mul, hy']
@@ -74,7 +65,7 @@ theorem GFacts.false_of_cofix {M : Subgroup G} {f : V} (hf0 : f ≠ 0) (hle : M 
   have hker : comA (M.map (MulAut.conj g).toMonoidHom) ≤ φ.ker := by
     rw [comA, AddSubgroup.closure_le]
     rintro _ ⟨y, hy, v, rfl⟩
-    have hy' := hle (mem_map_conj' hy)
+    have hy' := hle (GL33.mem_map_conj hy)
     change f ᵥ* _ = f at hy'
     simp only [SetLike.mem_coe, AddMonoidHom.mem_ker]
     change f ⬝ᵥ act g⁻¹ (act y v - v) = 0
@@ -163,7 +154,7 @@ theorem GFacts.case_13 (F : GFacts mem) {W : Subgroup G} {g : G}
     simp only [z, ← conj_zpow]
   refine ⟨zpowers z, ?_, ?_, ?_⟩
   · rw [Subgroup.zpowers_le]
-    exact hXW (conj_mem_map' huM)
+    exact hXW (GL33.conj_mem_map huM)
   · constructor
     intro x hx w
     rw [Subgroup.mem_subgroupOf] at hx ⊢
@@ -192,7 +183,7 @@ theorem GFacts.case_SL (F : GFacts mem) {W : Subgroup G} {g : G}
 private theorem act_minusOne' (v : V) : act (ofCode minusOneC) v = -v := by
   rw [act, coe_ofCode good_minusOneC, toM_minusOneC, Matrix.neg_mulVec, Matrix.one_mulVec]
 
-private theorem minusOne_comm' (x : G) : x * ofCode minusOneC = ofCode minusOneC * x := by
+public theorem minusOne_comm' (x : G) : x * ofCode minusOneC = ofCode minusOneC * x := by
   apply Units.ext
   rw [Units.val_mul, Units.val_mul, coe_ofCode good_minusOneC, toM_minusOneC, mul_neg_one,
     neg_one_mul]

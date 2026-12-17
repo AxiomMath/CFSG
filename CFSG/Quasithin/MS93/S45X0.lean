@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.MS93.S45K
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -20,7 +21,7 @@ variable {𝔾 : Type} [Group 𝔾]
   carrier := {g | g ∈ H ∧ ∀ w ∈ W, ⁅g, w⁆ ∈ N}
   one_mem' := ⟨H.one_mem, fun w _ => by rw [commutatorElement_one_left]; exact N.one_mem⟩
   mul_mem' := fun {g g'} hg hg' => ⟨H.mul_mem hg.1 hg'.1, fun w hw => by
-    rw [S46.commutatorElement_mul_left_conj]
+    rw [commutatorElement_mul_left']
     exact N.mul_mem ((Subgroup.mem_normalizer_iff.mp (hHN hg.1) _).mp (hg'.2 w hw)) (hg.2 w hw)⟩
   inv_mem' := fun {g} hg => ⟨H.inv_mem hg.1, fun w hw => by
     have h := (Subgroup.mem_normalizer_iff.mp (hHN (H.inv_mem hg.1)) _).mp
@@ -60,7 +61,7 @@ theorem commutator_conjCl_conjCl_le {H A N : Subgroup 𝔾}
     simp [MulAut.conj_apply, mul_assoc]
   rw [e]
   refine (Subgroup.map_mono (hA _ (H.mul_mem (H.inv_mem hg') hg))).trans ?_
-  exact (map_conj_eq_of_mem_normalizer (hHN hg')).le
+  exact (LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hHN hg')).le
 
 end Comm
 
@@ -101,7 +102,7 @@ theorem card_le_of_mulVec_sub_mem [Finite F] {H P : Submodule F (Fin 3 → F)}
     intro htop
     rw [htop, finrank_top, Module.finrank_fin_fun] at hH
     omega
-  obtain ⟨e, -, heH⟩ := IsConcreteLE.exists_of_lt (lt_top_iff_ne_top.mpr hHtop)
+  obtain ⟨e, -, heH⟩ := exists_mem_notMem_of_lt (lt_top_iff_ne_top.mpr hHtop)
   have hsup := sup_span_eq_top hH heH
   let f : S → P := fun g =>
     ⟨((g.1 : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ e - e, hP g.1 g.2 e⟩
@@ -174,14 +175,14 @@ theorem commutator_vsix_le (hZV : c.HZV) (hQ4 : c.HQ4) (hp : IsGoodPath _ p N) {
     have h1 := dist_triangle (puAmalgam h.le) (p (a + 2)) (p a) (k • p (a + 1))
     have h2 : (puAmalgam h.le).treeGraph.dist (p a) (k • p (a + 1)) = 1 := by
       conv_lhs => rw [← hkα]
-      rw [dist_smul, dist_eq_one_of_adj _ hαβ]
+      rw [PU.dist_smul, dist_eq_one_of_adj _ hαβ]
     omega
   have hWT : Wγ ≤ (Qv (puAmalgam h.le) (p (a + 1))).map (MulAut.conj k).toMonoidHom := by
     rw [← qv_smul]
     exact c.whv_le_qv_of_dist hα hd2' hdk
   refine (Subgroup.commutator_mono hWT le_rfl).trans ?_
   rw [← Subgroup.map_commutator, Subgroup.commutator_comm]
-  exact (Subgroup.map_mono hKey).trans (map_conj_eq_of_mem_normalizer (hKWh hk)).le
+  exact (Subgroup.map_mono hKey).trans (LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hKWh hk)).le
 
 end GoodPath
 

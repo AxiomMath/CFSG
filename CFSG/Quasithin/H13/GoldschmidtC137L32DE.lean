@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.GoldschmidtC137L32Baum
 public import CFSG.Quasithin.H13.GoldschmidtC137Data
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -66,7 +67,7 @@ theorem hDE (φ : IntMod W h.hWe ≃* Multiplicative L3.Vec) {A₀ : Subgroup G}
     obtain ⟨l, hlL, hlc⟩ := (mem_autI h.hWe).1 hi
     exact ⟨l, l.2, hlL, hlc⟩
   choose ℓ hℓN hℓL hℓc using hex
-  have hR2 : IsPGroup 2 R := isPGroup_pCoreOf_two_gc P
+  have hR2 : IsPGroup 2 R := LocalAnalysis.RankThreeTheoremC.SmallRankE3.N3.pCoreOf_two_isPGroup P
   have hRX : R ≤ X := (CFSG.LieType.BorelTits.pCoreOf_le 2 P).trans h.hPX.le
   have hpieces := fun i => exists_Dpiece h.hWe h.hXN h.hLX hRX hR2 h.hA2 hA₀ (hℓL i)
   have hYi : ∀ i, B1.conjAut (c i) Y₀ = Subgroup.zpowers (c i * t₀ * (c i)⁻¹) := by

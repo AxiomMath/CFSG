@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Timmesfeld.ARS.CaseHF4
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,10 +13,6 @@ open CFSG.LieType.Universal CFSG.Timmesfeld.RankOne Matrix NaturalModule FrameSL
 variable {G : Type*} [Group G] {R : Set (Subgroup G)}
 
 namespace CaseH
-
-theorem conj_commutatorElement (g a b : G) : g * ⁅a, b⁆ * g⁻¹ = ⁅g * a * g⁻¹, g * b * g⁻¹⁆ := by
-  simp only [commutatorElement_def]
-  group
 
 variable {A A₀ P P' : Subgroup G}
 
@@ -105,7 +102,7 @@ theorem Nt_mul_sq [Finite F] (μ : Eˣ) (s : E) :
       c.d l * (c.k μ * c.x6 1 * (c.k μ)⁻¹) * (c.d l)⁻¹ by group, c.k_conj_x6, c.d_conj_x6, hl,
       Units.val_inv_eq_inv_val, Units.val_mk0, mul_one, inv_mul_cancel₀ (c.nu_ne_zero μ)]
   obtain ⟨v', r', w', h⟩ := c.conj_nf hP' hU3 hU5 hA (c.N s) (c.sharp s) (c.Nt s) s
-  rw [← c.comm16_eq, conj_commutatorElement, h1, h6, c.comm16_eq] at h
+  rw [← c.comm16_eq, conj_commutatorElement_eq, h1, h6, c.comm16_eq] at h
   rw [(c.nf_injective h).2.2.1, hl, Units.val_inv_eq_inv_val, Units.val_mk0]
 
 variable [Finite F] [Finite E] (e : F →+* E) (he : ∀ s u, c.c5 s u = c.c5 (e u * s) 1)
@@ -202,7 +199,7 @@ theorem comm16_eq_nf (hNt : ∀ s, c.Nt s = c.N s) (s : E) (u : F) :
   have h : c.d l * ⁅c.x1 s, c.x6 1⁆ * (c.d l)⁻¹ =
       c.d l * c.nf (c.N s) (c.sharp s) (c.Nt s) s * (c.d l)⁻¹ := by
     rw [c.comm16_eq]
-  rw [conj_commutatorElement, h1, h6, hNt, nf, y] at h
+  rw [conj_commutatorElement_eq, h1, h6, hNt, nf, y] at h
   rw [h, nf, y, show c.d l * (c.x2 (c.N s) * c.x3 (c.sharp s) * c.x4 (c.N s) * c.x5 s) *
     (c.d l)⁻¹ = (c.d l * c.x2 (c.N s) * (c.d l)⁻¹) * (c.d l * c.x3 (c.sharp s) * (c.d l)⁻¹) *
       (c.d l * c.x4 (c.N s) * (c.d l)⁻¹) * (c.d l * c.x5 s * (c.d l)⁻¹) by group, c.d_conj_x2,

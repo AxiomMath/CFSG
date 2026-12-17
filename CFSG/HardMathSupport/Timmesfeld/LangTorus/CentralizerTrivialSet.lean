@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.CentralizerTrivialQ2
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -57,16 +58,16 @@ theorem commute_rootSpan_of_conj_gens_two [CharP L 2] (hτ : τ = .E6 ∨ τ = .
     ∀ g ∈ rootSpan τ L Ψ, Commute z g := by
   have hz' : ∀ γ ∈ Ψ, (zu⁻¹ * z * zu) * pinnedX τ L γ 1 = pinnedX τ L γ 1 * (zu⁻¹ * z * zu) := by
     intro γ hγ
-    have := commute_conj_aux zu (hz γ hγ)
+    have := conj_inv_comm zu (hz γ hγ)
     simpa only [mul_assoc, inv_mul_cancel_left, mul_inv_cancel_left, inv_mul_cancel, mul_one]
       using this
   refine commute_rootSpan_of_conj_gens hnorm fun γ hγ c => ?_
   obtain ⟨δ, hδ, hγδ⟩ := hadj γ hγ
   have hδr := hΨ δ hδ
   have hγr := hΨ γ hγ
-  have hsl := symmetrizer_diag_one hτ
+  have hsl := StandardType.GGK0LQ.lqKindA_symm_one hτ
   have hab : iform γ (-δ) = -1 := by
-    rw [SimplyLacedCover.iform_neg_right, hγδ]
+    rw [CrossChar.iform_neg_snd, hγδ]
   have key := core_two_tag hτ (zu⁻¹ * z * zu) hγr (IsRoot.neg hδr) hab (hz' γ hγ)
     (hz' _ (hneg γ hγ)) (hz' _ (hneg δ hδ)) (by simpa only [neg_neg] using hz' δ hδ) c
   calc z * (zu * pinnedX τ L γ c * zu⁻¹)

@@ -10,8 +10,6 @@ namespace CFSG.F3.Native
 
 open CFSG.Sporadic.Th CFSG.Sporadic.Th.Native
 
-theorem idM_size' (d : ℕ) : (idM d).size = d := by unfold Native.idM; simp
-
 
 theorem V.canon_testBit {d : ℕ} {a : V} (h : a.wf && a.p >>> d == 0 && a.m >>> d == 0)
     {j : ℕ} (hj : d ≤ j) : a.p.testBit j = false ∧ a.m.testBit j = false := by
@@ -25,10 +23,6 @@ theorem V.canon_testBit {d : ℕ} {a : V} (h : a.wf && a.p >>> d == 0 && a.m >>>
     exact (Nat.div_eq_zero_iff_lt (Nat.two_pow_pos d)).1 hm
   exact ⟨Nat.testBit_eq_false_of_lt (lt_of_lt_of_le hp' (Nat.pow_le_pow_right (by norm_num) hj)),
     Nat.testBit_eq_false_of_lt (lt_of_lt_of_le hm' (Nat.pow_le_pow_right (by norm_num) hj))⟩
-
-private theorem bitVal_inj : ∀ p m p' m' : Bool, (p && m) = false → (p' && m') = false →
-    bitVal p m = bitVal p' m' → p = p' ∧ m = m' := by
-  decide
 
 theorem V.eq_of_canon {d : ℕ} {a b : V} (ha : a.wf && a.p >>> d == 0 && a.m >>> d == 0)
     (hb : b.wf && b.p >>> d == 0 && b.m >>> d == 0) (h : ∀ j < d, a.val j = b.val j) :

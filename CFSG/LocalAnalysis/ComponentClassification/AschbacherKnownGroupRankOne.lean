@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentInitial.QuasisimpleRankOne
 public import CFSG.CharacterTheory.Semidihedral.CentralQuotients
 public import CFSG.CharacterTheory.Semidihedral.Principal.DihedralDerivedInvolutions
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBAlternatingSymmetric
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -57,27 +59,6 @@ theorem quaternion_central (q : ℕ) (hq : 2 ≤ q) (x : QuaternionGroup q)
     have := Nat.le_of_dvd (by norm_num) h2
     omega
 
-theorem quaternion_half_sq (q : ℕ) :
-    QuaternionGroup.a (q : ZMod (2 * q)) ^ 2 = 1 := by
-  rw [pow_two, QuaternionGroup.a_mul_a, ← QuaternionGroup.a_zero]
-  congr 1
-  rw [← two_mul]
-  exact_mod_cast ZMod.natCast_self (2 * q)
-
-theorem mem_zpowers_of_sq {H : Type*} [Group H] {x y : H} (hx : x ^ 2 = 1)
-    (hy : y ∈ zpowers x) : y = 1 ∨ y = x := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hy
-  have hsq : x * x = 1 := by rw [← pow_two]; exact hx
-  have hk : k = 2 * (k / 2) + k % 2 := (Int.mul_ediv_add_emod k 2).symm
-  have hpow : x ^ k = x ^ (k % 2) := by
-    conv_lhs => rw [hk]
-    rw [zpow_add, zpow_mul, zpow_two, hsq, one_zpow, one_mul]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [hpow, h, zpow_zero]
-  · right
-    rw [hpow, h, zpow_one]
-
 end RankOne
 
 open RankOne
@@ -128,7 +109,7 @@ theorem rankOne_quotient_center {K : Type} [Group K] [Finite K] (hK : Open.IsQua
       · rw [h]
         exact mem_zpowers _
     · intro ht
-      rcases mem_zpowers_of_sq (quaternion_half_sq q) ht with h | h
+      rcases mem_zpowers_of_sq (centralHalf_sq q) ht with h | h
       · rw [(MulEquiv.map_eq_one_iff e).1 h]
         exact one_mem _
       · apply hcen

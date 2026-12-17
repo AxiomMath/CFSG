@@ -5,6 +5,9 @@ public import CFSG.GH74.GLS.Stage4.Q9.Lemma82
 public import CFSG.GH74.GLS.Stage4.Q9.OddPackage
 public import CFSG.GH74.GLS.C3.Layer3.Basic
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureRootQuotientClassesBasic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -131,10 +134,6 @@ end SL2
 
 namespace Q9Setting
 
-theorem card_centralizer_eq_of_isConj {X : Type*} [Group X] {a b : X} (h : IsConj a b) :
-    Nat.card (centralizer ({a} : Set X)) = Nat.card (centralizer ({b} : Set X)) :=
-  CFSG.GH74.GLS.Layer3.card_centralizer_eq_of_isConj h
-
 section Facts
 
 variable {G : Type} [Group G] {z : G} {K₁ K₂ : Subgroup G} {F₁ F₂ : Type} [Field F₁] [Field F₂]
@@ -163,7 +162,7 @@ theorem card_sup : Nat.card ↥(K₁ ⊔ K₂) = 259200 := by
   have hle' : K₁ ≤ centralizer (K₂ : Set G) := fun x hx =>
     Subgroup.mem_centralizer_iff.mpr fun y hy => (S.comm x hx y hy).symm
   have hle : K₁ ≤ normalizer (K₂ : Set G) := hle'.trans (Subgroup.centralizer_le_normalizer (K₂ : Set G))
-  have h := CFSG.ShultStronglyClosedTI.LinearChain.RootQuotientClasses.card_sup_mul_card_inf hle
+  have h := card_sup_mul_card_inf_of_normalizes hle
   rw [S.inter_eq, Nat.card_zpowers, S.z_ord, S.card_K₁, S.card_K₂] at h
   omega
 
@@ -214,9 +213,9 @@ theorem mem_C_cases_prod : ∀ c ∈ centralizer ({z} : Set G),
     (∃ k₁ ∈ K₁, ∃ k₂ ∈ K₂, c = k₁ * k₂) ∨ (∃ k₁ ∈ K₁, ∃ k₂ ∈ K₂, c = k₁ * k₂ * S.t) := by
   intro c hc
   rcases S.mem_C_cases c hc with h | ⟨k, hk, rfl⟩
-  · obtain ⟨k₁, hk₁, k₂, hk₂, rfl⟩ := Lemma82.mem_sup_of_commute S.comm h
+  · obtain ⟨k₁, hk₁, k₂, hk₂, rfl⟩ := mem_sup_of_comm S.comm h
     exact Or.inl ⟨k₁, hk₁, k₂, hk₂, rfl⟩
-  · obtain ⟨k₁, hk₁, k₂, hk₂, rfl⟩ := Lemma82.mem_sup_of_commute S.comm hk
+  · obtain ⟨k₁, hk₁, k₂, hk₂, rfl⟩ := mem_sup_of_comm S.comm hk
     exact Or.inr ⟨k₁, hk₁, k₂, hk₂, rfl⟩
 
 theorem centralizer_K₂_le_K₁ : ∀ c ∈ centralizer ({z} : Set G),

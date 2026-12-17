@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.T1515C7Tb
 public import CFSG.Quasithin.EmptyFaithful.T1515C6Gl
 public import CFSG.Quasithin.EmptyFaithful.T1515A
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
+import CFSG.Shared.Quasithin.Background.B6Basic
 
 public section
 
@@ -157,7 +159,7 @@ theorem caseI [Finite G] : (M ⊓ Subgroup.centralizer (d.Z₁ : Set G)) ⊔ T =
 
 theorem hMN_N : M ≤ Subgroup.normalizer (M ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) := by
   intro x hx
-  exact le_normalizer_inf_centralizer' (fun y hy => Subgroup.le_normalizer hy) d.hMN hx
+  exact le_normalizer_inf_centralizer_of_le (fun y hy => Subgroup.le_normalizer hy) d.hMN hx
 
 theorem mem_S_iff [Finite G] {x : G} (hx : x ∈ T) :
     x ∈ T ⊓ Subgroup.centralizer (d.Z₁ : Set G) ↔
@@ -276,7 +278,7 @@ theorem conj_mem_map [Finite G] {X : Subgroup G} (hXM : X ≤ M) {W : Subgroup V
   obtain ⟨w, hw, rfl⟩ := hv
   refine ⟨conjAct V ⟨x, hxN⟩ w, hW _ (mem_autOn_of_mem hxN hx) w hw, ?_⟩
   show ((conjAct V ⟨x, hxN⟩ w : V) : G) = x * (w : G) * x⁻¹
-  rw [conj_coe_apply]
+  rw [H13.M22F.conjAct_apply_m22f]
 
 theorem le_normalizer_map [Finite G] {X : Subgroup G} (hXM : X ≤ M) {W : Subgroup V}
     (hW : ∀ a ∈ autOn X V, ∀ w ∈ W, a w ∈ W) :
@@ -310,11 +312,11 @@ theorem commutator_map_eq [Finite G] {X : Subgroup G} (hXM : X ≤ M) {W : Subgr
     obtain ⟨w, hw, rfl⟩ := hv
     obtain ⟨w', hw', hww'⟩ := exists_comm_rep hcW hfix w hw
     have hcX : c ∈ autOn X V := by rw [hX]; exact Subgroup.mem_zpowers c
-    obtain ⟨x, hxN, hxX, hxc⟩ := mem_autOn_iff_exists.mp hcX
+    obtain ⟨x, hxN, hxX, hxc⟩ := FLc.mem_autOn_iff.mp hcX
     have hw'W : (w' : G) ∈ W.map V.subtype := ⟨w', hw', rfl⟩
     have hcomm : ⁅x, (w' : G)⁆ = (V.subtype w : G) := by
       have h1 : ((c w' : V) : G) = x * (w' : G) * x⁻¹ := by
-        rw [← hxc, conj_coe_apply]
+        rw [← hxc, H13.M22F.conjAct_apply_m22f]
       have h2 : (V.subtype w : G) = (c w' : G) * (w' : G)⁻¹ := by
         have := congrArg (fun z : V => (z : G)) hww'
         simpa using this.symm
@@ -385,7 +387,7 @@ theorem autOn_Y [Finite G] :
     have hcX : d.y ∈ autOn X' V := by
       rw [d.autOn_X]
       exact SevenGen.y_mem_Cbar d.gen
-    obtain ⟨x, hxN, hxX, hxc⟩ := mem_autOn_iff_exists.mp hcX
+    obtain ⟨x, hxN, hxX, hxc⟩ := FLc.mem_autOn_iff.mp hcX
     have hn : orderOf x ≠ 0 := (orderOf_pos x).ne'
     obtain ⟨e, m, hm, hnm⟩ := Nat.exists_eq_pow_mul_and_not_dvd hn 3 (by norm_num)
     have hm0 : m ≠ 0 := by

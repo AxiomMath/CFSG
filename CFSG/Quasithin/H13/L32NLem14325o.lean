@@ -242,7 +242,7 @@ theorem not_lOne_le : ¬ D.img (lOne L (fsuV1 T V)) ≤ D.img (kI T V g) := by
     have := C.img_kI_normal ((D.img (l32nH T V)).inv_mem (hTH hγ)) hδ
     have e1 : γ⁻¹ * (γ * δ * γ⁻¹) * γ⁻¹⁻¹ = δ := by group
     rwa [e1] at this
-  have hcard := L32NSet14.card_sup_mul_card_inf hnorm
+  have hcard := L32A.TJ1.card_sup_mul_card_inf hnorm
   rw [sup_comm, hsup, h36, h6] at hcard
   have hpos : 0 < Nat.card ↥(D.img T ⊓ D.img (kI T V g)) := Nat.card_pos
   have : 36 ≤ 24 := by

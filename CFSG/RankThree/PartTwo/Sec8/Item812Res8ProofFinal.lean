@@ -5,6 +5,7 @@ import CFSG.RankThree.PartTwo.Sec8.Item812Res6ProofPaExp
 import CFSG.RankThree.PartTwo.Sec8.Item812Res3ProofSU
 import CFSG.RankThree.PartTwo.Sec11.Item113
 import CFSG.RankThree.PartTwo.Sec6.Item612
+import CFSG.RankThree.PartTwo.Sec4.Item413Setup
 
 public section
 
@@ -120,7 +121,7 @@ theorem fin812QR_of (h45 : Sec4.Item4_5) (h84 : Pair84A) (hS : Fin812RStruct)
     have hAB : A ≤ Subgroup.centralizer (sec8B A X : Set G) := fun x hx =>
       Subgroup.mem_centralizer_iff.mpr fun y hy => hAc y (Item812Res4.b_le_a hy) x hx
     have hQA := hQ.2.2 _ (Item812Res4.isPGroup_sup hQ.2.1
-      (Item812Res4.isPGroup_of_isElemAbelian hAab) (hAPa.trans hPaQ)) le_sup_left
+      (LocalAnalysis.GLTheoremA.H1017.isPGroup_of_elemAbelian3' hAab) (hAPa.trans hPaQ)) le_sup_left
       (sup_le hQ.1 hAB)
     have hAQ : A ≤ Q := hQA ▸ le_sup_right
     exact le_inf (Item812Res4.b_le_a.trans hAQ) inf_le_right
@@ -135,7 +136,7 @@ theorem fin812QR_of (h45 : Sec4.Item4_5) (h84 : Pair84A) (hS : Fin812RStruct)
     have hAB : A ≤ Subgroup.centralizer (sec8B A X : Set G) := fun x hx =>
       Subgroup.mem_centralizer_iff.mpr fun y hy => hAc y (Item812Res4.b_le_a hy) x hx
     have hQA := hQ.2.2 _ (Item812Res4.isPGroup_sup hQ.2.1
-      (Item812Res4.isPGroup_of_isElemAbelian hAab) (hAPa.trans hPaQ)) le_sup_left
+      (LocalAnalysis.GLTheoremA.H1017.isPGroup_of_elemAbelian3' hAab) (hAPa.trans hPaQ)) le_sup_left
       (sup_le hQ.1 hAB)
     have hAQ : A ≤ Q := hQA ▸ le_sup_right
     have haQ : a ∈ Q := hAQ haA

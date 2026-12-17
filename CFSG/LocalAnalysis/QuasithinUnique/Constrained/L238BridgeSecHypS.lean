@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L238BridgeSecHom
 public import CFSG.Quasithin.Background.A1cModuleUnits
 public import CFSG.Quasithin.Background.B1MoreElevenD
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -75,7 +76,7 @@ theorem le_normalizer : A ≤ Subgroup.normalizer (L : Set (MulAut V)) := by
 omit [Finite V] in
 theorem normX : ∀ g ∈ L ⊔ A, ∀ l ∈ L, g * l * g⁻¹ ∈ L := by
   intro x hx l hl
-  obtain ⟨l', hl', a, ha, rfl⟩ := (B19Aux.mem_sup_iff_of_le_normalizer H.le_normalizer).1 hx
+  obtain ⟨l', hl', a, ha, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' H.le_normalizer).1 hx
   have e : l' * a * l * (l' * a)⁻¹ = l' * (a * l * a⁻¹) * l'⁻¹ := by group
   rw [e]
   exact L.mul_mem (L.mul_mem hl' (H.normA a ha l hl)) (L.inv_mem hl')
@@ -286,7 +287,7 @@ theorem quasisimple_autSec : CFSG.Open.IsQuasisimple ↥(autSec L U Z) := by
   obtain ⟨a, b, hab⟩ := H.exists_noncomm_L
   have hnc : ∃ a b : ↥(autSec L U Z), a * b ≠ b * a :=
     ⟨e₁ a, e₁ b, fun h => hab (e₁.injective (by rw [map_mul, map_mul]; exact h))⟩
-  exact B1Red.isQuasisimple_to_open (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hnc).1
+  exact LocalAnalysis.GLTheoremA.T263.DX.open_of_native (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hnc).1
 
 omit [Finite V] in
 theorem normG : ∀ y ∈ autSec (L ⊔ A) U Z, ∀ l ∈ autSec L U Z, y * l * y⁻¹ ∈ autSec L U Z := by
@@ -317,7 +318,7 @@ theorem exists_noncomm_autSec : ∃ a b : ↥(autSec L U Z), a * b ≠ b * a := 
 omit [Finite V] in
 theorem isIrrSec : XMod.IsIrrSec ↥(autSec L U Z) (⊥ : Subgroup (Sec U Z)) ⊤ := by
   have hZU : Z ≤ U := H.ltZU.le
-  obtain ⟨u₀, hu₀U, hu₀Z⟩ := IsConcreteLE.not_le_iff_exists.1 (not_le_of_gt H.ltZU)
+  obtain ⟨u₀, hu₀U, hu₀Z⟩ := not_le_iff_exists_mem_notMem.1 (not_le_of_gt H.ltZU)
   have hmk : ∀ u : ↥U, (QuotientGroup.mk u : Sec U Z) = 1 ↔ (u : V) ∈ Z := by
     intro u
     rw [QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf]
@@ -470,7 +471,7 @@ theorem pCoreOf_eq_bot (hV : ∀ v : V, v ^ 2 = 1) : pCoreOf 2 (autSec (L ⊔ A)
     (fun n hn l hl => H.normG n (hQle hn) l hl)
     (fun l hl n hn => B1Red.conj_mem_pCoreOf (le_autSec (A := A) hl) hn) hnot
   have hodd : Odd (Nat.card ↥(XMod.eqvAut ↥(autSec L U Z) (Sec U Z))) :=
-    XMod.odd_card_eqvAut (sec_sq_eq_one hV U Z) H.commOf_top H.isIrrSec_fixed H.isTwoReduced
+    XMod.odd_card_eqvAut (CGT.PushingUpLit.BHS.sec_sq_eq_one' hV U Z) H.commOf_top H.isIrrSec_fixed H.isTwoReduced
   rw [eq_bot_iff]
   intro q hq'
   have hqe : q ∈ XMod.eqvAut ↥(autSec L U Z) (Sec U Z) := by

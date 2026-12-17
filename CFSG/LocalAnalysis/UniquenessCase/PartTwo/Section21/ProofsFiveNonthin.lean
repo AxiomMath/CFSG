@@ -12,6 +12,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC6R869T3
 import CFSG.LocalAnalysis.UniquenessCase.UC6C636a
 import CFSG.LocalAnalysis.UniquenessCase.UC22P21a
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22l
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 

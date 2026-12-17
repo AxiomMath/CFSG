@@ -24,31 +24,13 @@ variable {τ : Tag} {S : StringData τ} {C : RootCertificate τ}
 
 end StringData
 
-theorem g2StringData_check : g2StringData.check g2Certificate = true := by
-  exact Certificates.certificate114.1
-
-theorem f4StringData_check : f4StringData.check f4Certificate = true := by
-  exact Certificates.certificate114.2.1
-
-theorem d4StringData_check : d4StringData.check d4Certificate = true := by
-  exact Certificates.certificate114.2.2.1
-
-theorem e6StringData_check : e6StringData.check e6Certificate = true := by
-  exact Certificates.certificate114.2.2.2.1
-
-theorem e7StringData_check : e7StringData.check e7Certificate = true := by
-  exact Certificates.certificate114.2.2.2.2.1
-
-theorem e8StringData_check : e8StringData.check e8Certificate = true := by
-  exact Certificates.certificate114.2.2.2.2.2
-
 theorem Tag.stringData_check : ∀ τ : Tag, τ.stringData.check τ.rootCertificate = true
-  | .G2 => g2StringData_check
-  | .F4 => f4StringData_check
-  | .D4 => d4StringData_check
-  | .E6 => e6StringData_check
-  | .E7 => e7StringData_check
-  | .E8 => e8StringData_check
+  | .G2 => CertificateChecks.Batch114.g2StringData_check
+  | .F4 => CertificateChecks.Batch114.f4StringData_check
+  | .D4 => CertificateChecks.Batch114.d4StringData_check
+  | .E6 => CertificateChecks.Batch114.e6StringData_check
+  | .E7 => CertificateChecks.Batch114.e7StringData_check
+  | .E8 => CertificateChecks.Batch114.e8StringData_check
 
 theorem exists_string_interval {τ : Tag} {α : Fin τ.rank → ℤ} (hα : IsRoot τ α) (i : Fin τ.rank)
     (hne : α ≠ Pi.single i 1) (hne' : α ≠ -Pi.single i 1) :

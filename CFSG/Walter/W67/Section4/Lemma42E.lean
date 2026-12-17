@@ -8,6 +8,10 @@ public import CFSG.Walter.Cited.SuzukiCases
 public import CFSG.Walter.ReeOrder.JT.Section2
 public import CFSG.Walter.W67.Interface
 public import CFSG.Foundations.FactPrime
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PPrimeCore_2
 
 public section
 
@@ -15,11 +19,6 @@ namespace CFSG.Walter.W67
 
 open scoped MatrixGroups Pointwise commutatorElement
 open CFSG.GorensteinWalter
-
-theorem isKleinFour_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (hA : IsKleinFour A) : IsKleinFour B :=
-  ⟨by rw [← Nat.card_congr e.toEquiv, hA.card_four],
-    (Monoid.exponent_eq_of_mulEquiv e.symm).trans hA.exponent_two⟩
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -121,7 +120,7 @@ theorem normal_or_psl25
     rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
     intro v hv
     have hvO : (v : X) ∈ O := (QuotientGroup.eq_one_iff _).mp hv
-    exact Subtype.ext (eq_one_of_odd_of_isPGroup hVx2 v.2
+    exact Subtype.ext (eq_one_of_odd_of_mem hVx2 v.2
       (Odd.of_dvd_nat hOodd (Subgroup.orderOf_dvd_natCard O hvO)))
   set Vb := Vx.map π with hVb
   have hrange : (π.comp Vx.subtype).range = Vb := by
@@ -135,7 +134,7 @@ theorem normal_or_psl25
     have hO0 : (Nat.card O).factorization 2 = 0 :=
       Nat.factorization_eq_zero_of_not_dvd (fun h => (Nat.not_even_iff_odd.mpr hOodd)
         (even_iff_two_dvd.mpr h))
-    rw [← h1, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply, hO0,
+    rw [← h1, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply, hO0,
       zero_add] at hX2
     exact hX2
   set Sb : Sylow 2 (X ⧸ O) := Sylow.ofCard Vb (by rw [hVbK.card_four, hQ2]; norm_num)
@@ -147,7 +146,7 @@ theorem normal_or_psl25
       rw [← hg]
       exact Sb.equivSMul g
     exact isKleinFour_of_mulEquiv e1 (hSb ▸ hVbK)
-  have hOQ : CFSG.pPrimeCore 2 (X ⧸ O) = ⊥ := pPrimeCore_quotient_eq_bot
+  have hOQ : CFSG.pPrimeCore 2 (X ⧸ O) = ⊥ := EvenSporadicStandard.TwoHS.pPrimeCore_quotient_bot
   have hnormal : Vb.Normal → (Vx).Normal := fun hn =>
     Suzuki.normal_of_normal_map O hOodd hVx2 hVxO hn
   by_cases h2Q : IsPGroup 2 (X ⧸ O)
@@ -210,7 +209,7 @@ theorem normal_or_psl25
         have hVLg : s.fr.V T₂ ≤ Lg := fun v hv =>
           ⟨⟨v, hVX hv⟩, hVbL ⟨⟨v, hVX hv⟩, hv, rfl⟩, rfl⟩
         have hXLg : X ≤ Subgroup.normalizer (Lg : Set G) := fun x hx =>
-          JT.mem_normalizer_of_conj_mem fun y hy => by
+          CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun y hy => by
             obtain ⟨y', hy', rfl⟩ := hy
             refine ⟨⟨x, hx⟩ * y' * ⟨x, hx⟩⁻¹, ?_, rfl⟩
             change π (⟨x, hx⟩ * y' * ⟨x, hx⟩⁻¹) ∈ L
@@ -253,7 +252,7 @@ theorem normal_or_psl25
           exact this
       set Z := ψ.ker with hZ
       have hOg : O.map X.subtype ≤ Subgroup.centralizer (W : Set G) := by
-        refine le_centralizer_closure_conjSet (fun x hx => JT.mem_normalizer_of_conj_mem
+        refine le_centralizer_closure_conjSet (fun x hx => CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem
           fun y hy => ?_) (fun o ho => ?_)
         · obtain ⟨y', hy', rfl⟩ := hy
           exact ⟨⟨x, hx⟩ * y' * ⟨x, hx⟩⁻¹, hOn.conj_mem _ hy' _, rfl⟩
@@ -312,7 +311,7 @@ theorem normal_or_psl25
         rw [hmap, Subgroup.comap_top, QuotientGroup.ker_mk'] at h
         exact h.symm
       have hZN : Z ≤ Subgroup.normalizer ((commutator W : Subgroup W) : Set W) := fun z _ =>
-        JT.mem_normalizer_of_conj_mem fun c hc =>
+        CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun c hc =>
           (inferInstance : (commutator W).Normal).conj_mem c hc z
       obtain ⟨c, hc, z, hz, hcz⟩ := (mem_sup_iff_of_le_normalizer hZN).mp
         (hsup ▸ Subgroup.mem_top w : w ∈ commutator W ⊔ Z)
@@ -387,7 +386,7 @@ theorem normal_or_psl25
       obtain ⟨n, hn4, -, hncard, -⟩ := psl2_centralizer_involution_dihedral (GaloisField p' f')
         hKcard hp'odd hf' h7 (t := eL v') (by rw [MulEquiv.orderOf_eq, hv'2])
       have hcardL : Nat.card (Subgroup.centralizer ({v'} : Set L)) = 2 * n := by
-        rw [hncard, ← CFSG.centralizer_singleton_map eL v',
+        rw [hncard, ← map_centralizer_singleton_eq eL v',
           Subgroup.card_map_of_injective eL.injective]
       have hle : (Subgroup.centralizer ({v'} : Set L)).map L.subtype ≤ Vb := by
         rw [← hLC]

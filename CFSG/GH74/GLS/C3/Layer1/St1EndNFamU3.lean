@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.C3.Layer1.St1EndNFamOut
 public import CFSG.GH74.GLS.C3.Layer1.St1EndNFamL3
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk73G4L3U3
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -87,13 +88,13 @@ end U3Out
 theorem lem711_u3_ge5 {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h5 : 5 ≤ p ^ f) :
     Lem711Empty (fun X _ => LieModel X .PSU 3 p f) := by
   intro X _ _ L K x y h hL
-  have hst := CFSG.GH74.Generic.stated_of_lieModel_PSU hL
+  have hst := Generic.BProg.B2.T4.T4OutCore.stated_PSU hL
   have hxL : x ∈ L := h.x_mem_L_of_outer_commutator_cube (U3Out.outer_commutator_cube hp2 hst)
   exact h.false_of_comp_mem_of_mem hxL (IVK.comp_mem_uni hp hp2 h5 hst)
 
 theorem lem711_u33 : Lem711Empty (fun X _ => LieModel X .PSU 3 3 1) := by
   intro X _ _ L K x y h hL
-  have hst := CFSG.GH74.Generic.stated_of_lieModel_PSU hL
+  have hst := Generic.BProg.B2.T4.T4OutCore.stated_PSU hL
   obtain ⟨h1, -⟩ := unitary_model_outer_two_part_bound ↥L 3 3 1 hst
   have hcard : Nat.card ↥L = 6048 := by
     have h2 : (Nat.card ↥L : ℤ) = 6048 := by
@@ -106,7 +107,7 @@ theorem lem711_u33 : Lem711Empty (fun X _ => LieModel X .PSU 3 3 1) := by
 
 theorem lem711_u3 (p f : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) :
     Lem711Empty (fun X _ => LieModel X .PSU 3 p f) := by
-  rcases L3Aut.odd_prime_pow_eq_three_or_five_le hp hp2 hf with ⟨rfl, rfl⟩ | h5
+  rcases odd_prime_pow_eq_three_or_five_le hp hp2 hf with ⟨rfl, rfl⟩ | h5
   · exact lem711_u33
   · exact lem711_u3_ge5 hp hp2 h5
 

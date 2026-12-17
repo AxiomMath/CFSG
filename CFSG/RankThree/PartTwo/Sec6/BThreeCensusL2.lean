@@ -7,6 +7,7 @@ import CFSG.LinearAlgebra.LinearGroups.TameProjectiveSubgroups
 import CFSG.RankThree.PartTwo.KFacts.K72List
 import CFSG.RankThree.PartTwo.Sec4.Item47Bridges
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
@@ -48,7 +49,7 @@ theorem isSolvable_of_not_three_dvd_psl2 {F : Type} [Field F] [Finite F] {p f : 
   · have : NeZero z := ⟨fun hz0 => by
       rw [hz0, mul_zero] at hz
       exact Nat.card_pos.ne' hz⟩
-    have := CFSG.LinearGroups.isSolvable_dihedralGroup z
+    have := isSolvable_dihedralGroup z
     exact Group.isSolvable_of_surjective (f := e.symm.toMonoidHom) e.symm.surjective
   · exfalso
     exact h3 (by rw [Nat.card_congr e.toEquiv, nat_card_alternatingGroup, Nat.card_fin]; decide)

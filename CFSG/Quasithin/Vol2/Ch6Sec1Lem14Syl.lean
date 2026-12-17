@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem14Fld
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -38,7 +40,7 @@ theorem isSylowIn_of_normalizer_le {P K H : Subgroup G} (hP : IsSylowIn 2 P K) (
       exact this
     rwa [le_antisymm hPQ hQP]
   exfalso
-  obtain ⟨x, hxN, hxP⟩ := IsConcreteLE.exists_of_lt
+  obtain ⟨x, hxN, hxP⟩ := exists_mem_notMem_of_lt
     (Group.normalizerCondition_of_isNilpotent _ (lt_top_iff_ne_top.mpr htop))
   apply hxP
   show (x : G) ∈ P
@@ -72,7 +74,7 @@ theorem card_le_mul_card_fix_inf_ZS (h : Hyp611Nat G T M L V n) {t : G} (htT : t
   set W := U ⊓ ch6ZS T L V with hW
   obtain ⟨u₀, hu₀U, hu₀Z⟩ := Set.not_subset.mp (h.not_fix_le_ZS htT ht)
   have hcommZ : ∀ a ∈ ch6ZS T L V, ∀ b ∈ ch6ZS T L V, a * b = b * a := fun a ha b hb =>
-    B2F.isElemAbelian_comm h.toHyp611.isElemAbelian (h.ZS_le ha) (h.ZS_le hb)
+    LocalAnalysis.RankThreeTheoremC.parity_comm h.toHyp611.isElemAbelian (h.ZS_le ha) (h.ZS_le hb)
   have hmemW : ∀ x : ↥A, (x : G) * u₀ * (x : G)⁻¹ * u₀⁻¹ ∈ W := by
     intro x
     refine ⟨U.mul_mem ((Subgroup.mem_normalizer_iff.mp (hAU x.2) u₀).mp hu₀U) (U.inv_mem hu₀U),
@@ -132,23 +134,23 @@ theorem thompsonJ_le_Q (h : Hyp611Nat G T M L V n) {t : G} (htT : t ∈ T)
     (ht : IsInvolutoryFieldAut L t) {X : Subgroup G} (hVX : V ≤ X) (hXT : X ≤ T)
     (hXU : X ≤ Subgroup.normalizer ((V ⊓ Subgroup.centralizer ({t} : Set G) : Subgroup G) :
       Set G)) : thompsonJ X ≤ ch6Q T V := by
-  refine GammaExtra.thompsonJ_le fun A hA => ?_
+  refine Setup.Campbell.thompsonJ_le_of_forall fun A hA => ?_
   have hAT : A ≤ T := hA.1.trans hXT
   have hV := h.toHyp611.isElemAbelian
   have hcomm : ∀ a ∈ A ⊓ Subgroup.centralizer (V : Set G), ∀ b ∈ V, a * b = b * a :=
     fun a ha b hb => (Subgroup.mem_centralizer_iff.mp ha.2 b hb).symm
   have hDe : IsElemAbelian 2 ((A ⊓ Subgroup.centralizer (V : Set G)) ⊔ V) :=
-    B2F.isElemAbelian_sup_of_commute (B2F.isElemAbelian_mono inf_le_left hA.2.1) hV hcomm
+    B2F.isElemAbelian_sup_of_commute (Fan86.Sigma3.elem_mono inf_le_left hA.2.1) hV hcomm
   have hDX : (A ⊓ Subgroup.centralizer (V : Set G)) ⊔ V ≤ X :=
     sup_le (inf_le_left.trans hA.1) hVX
   have hDA : Nat.card ↥((A ⊓ Subgroup.centralizer (V : Set G)) ⊔ V) ≤ Nat.card A :=
     hA.2.2 _ hDX hDe
-  have hcard0 := B2F.card_sup_mul_card_inf_of_commute hcomm
+  have hcard0 := card_sup_mul_card_inf_of_comm hcomm
   have hinf : Nat.card ↥((A ⊓ Subgroup.centralizer (V : Set G)) ⊓ V) ≤
       Nat.card ↥(V ⊓ Subgroup.centralizer (A : Set G)) := by
     refine Subgroup.card_le_of_le fun x hx => ⟨hx.2, Subgroup.mem_centralizer_iff.mpr ?_⟩
     intro a ha
-    exact B2F.isElemAbelian_comm hA.2.1 ha hx.1.1
+    exact LocalAnalysis.RankThreeTheoremC.parity_comm hA.2.1 ha hx.1.1
   have hcard : Nat.card V * Nat.card ↥(A ⊓ Subgroup.centralizer (V : Set G)) ≤
       Nat.card A * Nat.card ↥(V ⊓ Subgroup.centralizer (A : Set G)) :=
     calc Nat.card V * Nat.card ↥(A ⊓ Subgroup.centralizer (V : Set G)) =
@@ -214,9 +216,9 @@ theorem normalizer_thompsonJ_Q_le (h432 : Stmt4_3_2) (h : Hyp611Nat G T M L V n)
     hLTQ.trans (GammaExtra.normalizer_le_normalizer_thompsonJ (ch6Q T V))
   have hJ1 : thompsonJ (ch6Q T V) ≠ ⊥ := by
     intro h0
-    obtain ⟨A, hA⟩ := GammaExtra.exists_isMaxElemAbelian (ch6Q T V)
+    obtain ⟨A, hA⟩ := exists_isMaxElemAbelian (ch6Q T V)
     have hVA : Nat.card V ≤ Nat.card A := hA.2.2 V h.le_Q h.toHyp611.isElemAbelian
-    have hA1 : A = ⊥ := eq_bot_iff.mpr (h0 ▸ GammaExtra.le_thompsonJ hA)
+    have hA1 : A = ⊥ := eq_bot_iff.mpr (h0 ▸ B6.le_thompsonJ hA)
     rw [hA1, Subgroup.card_bot] at hVA
     exact h.toHyp611.ne_bot (Subgroup.eq_bot_of_card_le V hVA)
   exact le_of_isUniqueM_of_le_twoLocal hU hLTJ
@@ -296,10 +298,10 @@ theorem lemma_6_1_14_two (h : Hyp611Nat G T M L V n) {t : G} (htT : t ∈ T) :
   have hT : IsSylowTwoOf T ⊤ :=
     ⟨le_top, h.sylow.1, by rw [← Subgroup.relIndex, Subgroup.relIndex_top_right]; exact h.sylow.2⟩
   have hUp : IsPGroup 2 ↥U :=
-    (F7.isPGroup_of_isElemAbelian h.toHyp611.isElemAbelian).to_le inf_le_left
+    (G92.isPGroup_two_of_elem h.toHyp611.isElemAbelian).to_le inf_le_left
   have hN : CharTwo (Subgroup.normalizer (U : Set G)) := by
-    refine CT.charTwo_normalizer_of_inf_center h.qtke.2.1 hT hUp ?_
-    have hne := inf_omegaOneCenter_ne_bot h.sylow.1 h.toHyp611.isElemAbelian h.toHyp611.le_T
+    refine QuasithinUnique.charTwo_normalizer_of_inf_center h.qtke.2.1 hT hUp ?_
+    have hne := Vol2.Ch11.SecS.inf_omegaOneCenter_ne_bot' h.sylow.1 h.toHyp611.isElemAbelian h.toHyp611.le_T
       h.toHyp611.T_le_normalizer h.toHyp611.ne_bot
     intro h0
     apply hne

@@ -76,18 +76,6 @@ theorem pCore_alt5_eq_bot : CFSG.pCore 2 ↥(alternatingGroup (Fin 5)) = ⊥ := 
     have := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3
     omega
 
-theorem pCore_eq_ker {Y Q : Type*} [Group Y] [Group Q] (f : Y →* Q)
-    (hf : Function.Surjective f) (hker : IsPGroup 2 f.ker) (hQ : CFSG.pCore 2 Q = ⊥) :
-    CFSG.pCore 2 Y = f.ker := by
-  apply le_antisymm
-  · have hnorm : ((CFSG.pCore 2 Y).map f).Normal := (CFSG.pCore_normal (p := 2) (G := Y)).map f hf
-    have hp : IsPGroup 2 ((CFSG.pCore 2 Y).map f) :=
-      (CFSG.pCore_isPGroup (p := 2) (G := Y)).map f
-    have hle : (CFSG.pCore 2 Y).map f ≤ CFSG.pCore 2 Q := le_sSup ⟨hnorm, hp⟩
-    rw [hQ, le_bot_iff, Subgroup.map_eq_bot_iff] at hle
-    exact hle
-  · exact le_sSup ⟨inferInstance, hker⟩
-
 theorem pairShapeHom_of_cyclic3 {Y Q : Type} [Group Y] [Group Q] (f : Y →* Q)
     (hf : Function.Surjective f) (hker : IsPGroup 2 f.ker) (hcyc : IsCyclic Q)
     (hcard : Nat.card Q = 3) : PairShapeHom Y :=

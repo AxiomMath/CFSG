@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55GenB
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.LocalAnalysis.ComponentInitial.SymplecticTorusWeylMatrices
 
 public section
 
@@ -90,19 +92,6 @@ variable [Finite F]
 
 variable [Fact p.Prime] [CharP F p]
 
-omit [Finite F] in
-theorem spScalars_mul_self {s : StatedSp 2 F} (hs : s ∈ spScalars 2 F) : s * s = 1 := by
-  obtain ⟨c, hc⟩ := (Subgroup.mem_subgroupOf.mp hs :)
-  have hsp := SymplecticTorusWeyl.mem_statedSp_iff.mp s.2
-  have hc2 : (c : F) * c = 1 := by
-    have := congrFun (congrFun hsp (Sum.inl 0)) (Sum.inr 0)
-    rw [← hc, Matrix.GeneralLinearGroup.coe_scalar] at this
-    simpa [Matrix.scalar_apply] using this
-  apply Subtype.ext
-  apply Units.ext
-  rw [Subgroup.coe_mul, Units.val_mul, ← hc, Matrix.GeneralLinearGroup.coe_scalar]
-  simp [Matrix.scalar_apply, hc2]
-
 omit [CharP F p] in
 theorem isNilpotent_comap (hWp : IsPGroup p ↥W) : Group.IsNilpotent ↥(W.comap (proj 2 F)) := by
   have : Group.IsNilpotent ↥W := hWp.isNilpotent
@@ -139,7 +128,7 @@ theorem exists_ne_zero_mem (hp2 : p ≠ 2) (hW : W ≠ ⊥) (hWp : IsPGroup p �
     rw [← ker_proj, MonoidHom.mem_ker, map_pow, hg, hwn]
   have hxp : x ^ p ^ n = 1 := by
     have h1 : (g * g) ^ p ^ n = 1 := by
-      rw [(Commute.refl g).mul_pow, spScalars_mul_self hgs]
+      rw [(Commute.refl g).mul_pow, ka_easy_scalar_sq hgs]
     rw [hxdef, ← Subgroup.coe_pow, h1, Subgroup.coe_one]
   have hx1 : x ≠ 1 := by
     intro h

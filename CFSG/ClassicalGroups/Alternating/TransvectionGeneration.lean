@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalGroups.Alternating.PointRadicalCard
 public import Mathlib.FieldTheory.Finite.Basic
 import TauCeti.LinearAlgebra.BilinearForm.Orthogonal
+import CFSG.Mathlib.LinearAlgebra.GeneralLinearGroup.Basic
 
 public section
 
@@ -14,15 +15,11 @@ open CFSG.LocalAnalysis.ComponentInitial
 
 variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] {B : BilinForm K V}
 
-private theorem gl_ext'' {g h : LinearMap.GeneralLinearGroup K V}
-    (H : ∀ x, (g : V →ₗ[K] V) x = (h : V →ₗ[K] V) x) : g = h :=
-  Units.ext (LinearMap.ext H)
-
 theorem symplecticTransvection_comm (hB : B.IsAlt) {a b : V} (hab : B a b = 0) (c d : K) :
     symplecticTransvection B hB a c * symplecticTransvection B hB b d =
       symplecticTransvection B hB b d * symplecticTransvection B hB a c := by
   have hba : B b a = 0 := by rw [← hB.neg_eq a b, hab, neg_zero]
-  refine gl_ext'' fun x => ?_
+  refine gl_ext_card fun x => ?_
   simp only [Units.val_mul, mul_apply_eq_comp, symplecticTransvection_apply, map_add,
     map_smul, hab, hba, mul_zero,
     zero_smul, add_zero]
@@ -35,22 +32,12 @@ theorem siegel_smul_eq_mul (h2 : (2 : K) = 0) (hB : B.IsAlt) {e w : V} (hew : B 
   have hwe : B w e = 0 := by rw [← hB.neg_eq e w, hew, neg_zero]
   have hcw : B e (c • w) = 0 := by rw [map_smul, hew, smul_zero]
   have h2w : (2 : K) • w = 0 := by rw [h2, zero_smul]
-  refine gl_ext'' fun x => ?_
+  refine gl_ext_card fun x => ?_
   rw [siegel_apply hB hcw]
   simp only [Units.val_mul, mul_apply_eq_comp, symplecticTransvection_apply, map_add,
     map_smul, smul_eq_mul, hwe,
     hB.self_eq_zero, mul_zero, zero_smul, add_zero]
   linear_combination (norm := module) (-(c * B x w)) • h2w
-
-theorem siegel_add_smul_self_of_two_eq_zero (h2 : (2 : K) = 0) (hB : B.IsAlt) {v w : V}
-    (hvw : B v w = 0) (t c : K) : siegel B hB v (w + t • v) c = siegel B hB v w c := by
-  rw [siegel_add_smul_self hB hvw, h2, zero_mul, add_zero]
-
-theorem siegel_zero_right (hB : B.IsAlt) (u : V) (c : K) :
-    siegel B hB u 0 c = symplecticTransvection B hB u c := by
-  refine gl_ext'' fun x => ?_
-  rw [siegel_apply hB (map_zero (B u)), symplecticTransvection_apply]
-  simp
 
 
 theorem exists_mem_apply_eq_of_restrict_nondegenerate {W : Submodule K V}
@@ -234,10 +221,10 @@ theorem le_of_generation_step (hq : 2 < Nat.card K) (hB : B.IsAlt) (hBn : B.Nond
       simpa using hew
     have hwu : w = u + a • e := by
       rw [← hpu, hb, zero_smul, add_zero, add_comm]
-    rw [hwu, siegel_add_smul_self_of_two_eq_zero h2 hB (hmem hu).1 a c]
+    rw [hwu, siegel_add_smul_self_eq h2 hB (hmem hu).1 a c]
     exact hC u hu c
   have hsf : siegel B hB f 0 1 ∈ H := by
-    rw [siegel_zero_right]
+    rw [siegel_zero_eq]
     exact h3
   have hBfe : B f e ≠ 0 := by
     rw [← hB.neg_eq e f, hef]
@@ -366,8 +353,8 @@ theorem exists_card_le_three_closure_eq
   have hrad : pointRadical B hB z ≤ H := by
     rintro _ ⟨w, c, hzw, rfl⟩
     obtain ⟨t, rfl⟩ := exists_eq_smul_of_apply_eq_zero hB hBn hdim hz0 hzw
-    have := siegel_add_smul_self_of_two_eq_zero h2 hB (v := z) (w := 0) (map_zero (B z)) t c
-    rw [zero_add, siegel_zero_right] at this
+    have := siegel_add_smul_self_eq h2 hB (v := z) (w := 0) (map_zero (B z)) t c
+    rw [zero_add, siegel_zero_eq] at this
     rw [this]
     exact hroot c
   have hBez0 : B e z ≠ 0 := by
@@ -381,7 +368,7 @@ theorem exists_card_le_three_closure_eq
     rcases hx with rfl | rfl | rfl <;> assumption
   · rw [← hgen]
     refine sup_le hrad (Subgroup.zpowers_le.mpr ?_)
-    rw [siegel_zero_right]
+    rw [siegel_zero_eq]
     exact haH
 
 end Step

@@ -5,6 +5,8 @@ public import CFSG.Quasithin.MS93.S46I466bReal
 public import CFSG.Quasithin.MS93.S46I467Dec
 public import CFSG.Quasithin.MS93.S45Edge
 public import CFSG.Quasithin.MS93.S45Path
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
 
 public section
 
@@ -67,13 +69,13 @@ theorem card_usup_inf_usup (h464 : I464) (h465 : I465) (c : Hyp46 M T L φ)
       Nat.card ↥(Usup (puAmalgam c.pu.le) δ ρ) = Fintype.card F ^ 2 := fun δ ρ hδ hδρ =>
     (h465 G M T L F φ c δ ρ hδ hδρ).1
   obtain ⟨ψ, -, hψ⟩ := exists_natural_Uloc c.pu c.via hγ
-  have hWU := usup_le_uloc' c.pu hfull hγ hγβ
-  have hWU' := usup_le_uloc' c.pu hfull hγ hγβ'
+  have hWU := S46.usup_le_uloc c.pu hfull hγ hγβ
+  have hWU' := S46.usup_le_uloc c.pu hfull hγ hγβ'
   have hm := mem_usup_iff c.pu c.via h464' hsq hγ hγβ hψ
   have hm' := mem_usup_iff c.pu c.via h464' hsq hγ hγβ' hψ
   have hne' : fixN (natImage ψ (Qv (puAmalgam c.pu.le) β)) ≠ fixN (natImage ψ (Qv _ β')) :=
     fun heq => hne ((S45.eq_iff_of_natVec_iff hψ hWU hWU' hm hm').mpr heq)
-  have h1 := S45.finrank_inf_eq_one (I466b.fixN_natImage_qv c.pu c.via h464' hsq hγ hγβ hψ).1
+  have h1 := finrank_inf_of_ne (I466b.fixN_natImage_qv c.pu c.via h464' hsq hγ hγβ hψ).1
     (I466b.fixN_natImage_qv c.pu c.via h464' hsq hγ hγβ' hψ).1 hne'
   rw [S45.card_eq_of_natVec_iff hψ (inf_le_left.trans hWU)
     (W := fixN (natImage ψ (Qv _ β)) ⊓ fixN (natImage ψ (Qv _ β'))) (fun v => by
@@ -94,8 +96,8 @@ theorem zh_inf_zh_eq (h464 : I464) (h465 : I465) (c : Hyp46 M T L φ)
   set U' := Usup (puAmalgam c.pu.le) γ β' with hU'def
   set Z := Zloc c.pu.le L γ with hZdef
   set W := Uloc c.pu.le L γ with hWdef
-  have hUW : U ≤ W := usup_le_uloc' c.pu hfull hγ hγβ
-  have hU'W : U' ≤ W := usup_le_uloc' c.pu hfull hγ hγβ'
+  have hUW : U ≤ W := S46.usup_le_uloc c.pu hfull hγ hγβ
+  have hU'W : U' ≤ W := S46.usup_le_uloc c.pu hfull hγ hγβ'
   have hWs : W ≤ stab (puAmalgam c.pu.le) γ := puTrans_le_stab c.pu.le _ γ
   have hZc : Z ≤ Subgroup.centralizer (stab (puAmalgam c.pu.le) γ : Set _) :=
     zloc_le_centralizer_stab c.pu hfull hγ
@@ -109,8 +111,8 @@ theorem zh_inf_zh_eq (h464 : I464) (h465 : I465) (c : Hyp46 M T L φ)
   rw [zh_eq_usup_sup_zloc c.pu c.via h464' hsq hγ hγβ,
     zh_eq_usup_sup_zloc c.pu c.via h464' hsq hγ hγβ', ← hUdef, ← hU'def, ← hZdef]
   have h1 : (Z ⊔ U) ⊓ (U' ⊔ Z) = Z ⊔ (U ⊓ (U' ⊔ Z)) :=
-    S45.sup_inf_eq_of_le le_sup_right hZnU
-  have h2 : (U' ⊔ Z) ⊓ W = U' ⊔ (Z ⊓ W) := S45.sup_inf_eq_of_le hU'W hU'nZ
+    sup_inf_eq_of_le' le_sup_right hZnU
+  have h2 : (U' ⊔ Z) ⊓ W = U' ⊔ (Z ⊓ W) := sup_inf_eq_of_le' hU'W hU'nZ
   have h3 : U ⊓ (U' ⊔ Z) = U ⊓ U' := by
     have e : U ⊓ (U' ⊔ Z) = U ⊓ ((U' ⊔ Z) ⊓ W) := by
       rw [inf_comm (U' ⊔ Z) W, ← inf_assoc, inf_of_le_left hUW]
@@ -134,8 +136,8 @@ theorem qv_eq_of_usup_eq (h464 : I464) (h465 : I465) (h466a : I466a) (c : Hyp46 
   have hm := mem_usup_iff c.pu c.via h464' hsq hγ hγβ hψ
   have hm' := mem_usup_iff c.pu c.via h464' hsq hγ hγβ' hψ
   have hfix : fixN (natImage ψ (Qv (puAmalgam c.pu.le) β)) = fixN (natImage ψ (Qv _ β')) :=
-    (S45.eq_iff_of_natVec_iff hψ (usup_le_uloc' c.pu hfull hγ hγβ)
-      (usup_le_uloc' c.pu hfull hγ hγβ') hm hm').mp heq
+    (S45.eq_iff_of_natVec_iff hψ (S46.usup_le_uloc c.pu hfull hγ hγβ)
+      (S46.usup_le_uloc c.pu hfull hγ hγβ') hm hm').mp heq
   have himg : natImage ψ (Qv (puAmalgam c.pu.le) β) = natImage ψ (Qv _ β') := by
     rw [I466b.natImage_qv_eq_axisGroup c.pu c.via h464' hsq h466 hγ hγβ hψ,
       I466b.natImage_qv_eq_axisGroup c.pu c.via h464' hsq h466 hγ hγβ' hψ, hfix]

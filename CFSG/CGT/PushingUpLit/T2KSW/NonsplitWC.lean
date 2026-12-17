@@ -5,6 +5,16 @@ public import CFSG.CGT.PushingUpLit.T2KSW.ZStarE
 public import CFSG.CGT.PushingUpLit.T2KSW.Prop28
 import CFSG.CGT.PushingUpLit.T2KSW.Coord
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.CGT.PushingUpLit.T2K.Global
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -18,51 +28,6 @@ open Aux
 variable {G : Type} [Group G] [Finite G] {L M T : Subgroup G} {n : ℕ}
 
 namespace NonsplitWC
-
-omit [Finite G] in
-theorem comm_of_isElemAbelian {E : Subgroup G} (hE : CFSG.Open.IsElemAbelian 2 E) {a b : G}
-    (ha : a ∈ E) (hb : b ∈ E) : a * b = b * a := CFSG.Open.IsElemAbelian.comm hE ha hb
-
-omit [Finite G] in
-theorem isPGroup_of_isElemAbelian {E : Subgroup G} (hE : CFSG.Open.IsElemAbelian 2 E) :
-    IsPGroup 2 ↥E := CFSG.Open.IsElemAbelian.isPGroup hE
-
-omit [Finite G] in
-theorem map_conj_map_conj (B : Subgroup G) (k m : G) :
-    (B.map (MulAut.conj k).toMonoidHom).map (MulAut.conj m).toMonoidHom =
-      B.map (MulAut.conj (m * k)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
-
-omit [Finite G] in
-theorem mul_comm_of_sup {A B : Subgroup G} (hA : ∀ a ∈ A, ∀ a' ∈ A, a * a' = a' * a)
-    (hB : ∀ b ∈ B, ∀ b' ∈ B, b * b' = b' * b) (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    ∀ x ∈ A ⊔ B, ∀ y ∈ A ⊔ B, x * y = y * x := by
-  have hn : A ≤ Subgroup.normalizer (B : Set G) := fun a ha =>
-    Subgroup.centralizer_le_normalizer (B : Set G) (Subgroup.mem_centralizer_iff.2 fun b hb =>
-      (hAB a ha b hb).symm)
-  intro x hx y hy
-  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_mul hn).1 hx
-  obtain ⟨a', ha', b', hb', rfl⟩ := (mem_sup_iff_mul hn).1 hy
-  have c1 : Commute a a' := hA a ha a' ha'
-  have c2 : Commute a b' := hAB a ha b' hb'
-  have c3 : Commute b a' := (hAB a' ha' b hb).symm
-  have c4 : Commute b b' := hB b hb b' hb'
-  exact (c1.mul_right c2).mul_left (c3.mul_right c4)
-
-theorem two_mul_card_le_of_lt {H K : Subgroup G} (h : H < K) : 2 * Nat.card H ≤ Nat.card K := by
-  obtain ⟨k, hk⟩ := Subgroup.card_dvd_of_le h.le
-  have hlt := Subgroup.card_lt_of_lt h
-  have hpos : 0 < Nat.card H := Nat.card_pos
-  have hKpos : 0 < Nat.card K := Nat.card_pos
-  rcases Nat.lt_or_ge k 2 with hk2 | hk2
-  · interval_cases k
-    · omega
-    · omega
-  · calc 2 * Nat.card H ≤ k * Nat.card H := Nat.mul_le_mul_right _ hk2
-      _ = Nat.card K := by rw [hk, mul_comm]
 
 omit [Finite G] in
 theorem three_le_card {E : Subgroup G} [Finite E] {a b : G} (ha : a ∈ E) (hb : b ∈ E)
@@ -80,33 +45,6 @@ theorem three_le_card {E : Subgroup G} [Finite E] {a b : G} (ha : a ∈ E) (hb :
   have e : (E : Set G).ncard = Nat.card E := (Nat.card_coe_set_eq (E : Set G)).symm
   omega
 
-theorem eq_bot_of_isPGroup_of_le_of_odd {P Q : Subgroup G} (hP : IsPGroup 2 ↥P)
-    (hPQ : P ≤ Q) (hQ : Odd (Nat.card ↥Q)) : P = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_card (p := 2)).1 hP
-  have hdvd : Nat.card ↥P ∣ Nat.card ↥Q := Subgroup.card_dvd_of_le hPQ
-  have hk0 : k = 0 := by
-    by_contra hne
-    have h2 : 2 ∣ Nat.card ↥P := by
-      rw [hk]
-      exact dvd_pow_self 2 hne
-    exact (Nat.not_even_iff_odd.2 hQ) (even_iff_two_dvd.2 (h2.trans hdvd))
-  rw [hk0, pow_zero] at hk
-  exact Subgroup.eq_bot_of_card_eq _ hk
-
-theorem ne_bot_of_natBlock {L : Subgroup G} (h : NatBlock L n) : L ≠ ⊥ := by
-  intro hL
-  have := h.sixty_le_card
-  rw [hL, Subgroup.card_bot] at this
-  omega
-
-theorem exists_noncomm_of_natBlock {L : Subgroup G} (h : NatBlock L n) :
-    ∃ a b : G, a * b ≠ b * a := by
-  by_contra hcomm
-  push Not at hcomm
-  exact ne_bot_of_natBlock h
-    (eq_bot_of_perfect_of_pairwise_comm h.perfect fun x _ y _ => hcomm x y)
-
 omit [Finite G] in
 theorem le_normalizer_oTwoIn (hMN : M ≤ Subgroup.normalizer (L : Set G)) :
     M ≤ Subgroup.normalizer (oTwoIn L : Set G) := fun m hm => by
@@ -121,9 +59,6 @@ theorem blockU_le_centralizer_Ec : blockU L ≤ Subgroup.centralizer (Ec L T : S
   Subgroup.mem_centralizer_iff.2 fun _ he =>
     (Subgroup.mem_centralizer_iff.1 he.2 v (blockU_le L hv)).symm
 
-theorem relIndex_ne_zero' (H K : Subgroup G) : H.relIndex K ≠ 0 :=
-  Subgroup.index_ne_zero_of_finite
-
 theorem le_sup_zpowers_of_relIndex_le_two {X D : Subgroup G} (hXD : X ≤ D)
     (h2 : X.relIndex D ≤ 2) {i : G} (hiD : i ∈ D) (hiX : i ∉ X) :
     D ≤ X ⊔ Subgroup.zpowers i := by
@@ -132,8 +67,8 @@ theorem le_sup_zpowers_of_relIndex_le_two {X D : Subgroup G} (hXD : X ≤ D)
   have hmul := Subgroup.relIndex_mul_relIndex X (X ⊔ Subgroup.zpowers i) D hXK hKD
   have h1 : X.relIndex (X ⊔ Subgroup.zpowers i) ≠ 1 := fun h =>
     hiX ((Subgroup.relIndex_eq_one.1 h) (Subgroup.mem_sup_right (Subgroup.mem_zpowers i)))
-  have h0 : X.relIndex (X ⊔ Subgroup.zpowers i) ≠ 0 := relIndex_ne_zero' _ _
-  have h3 : (X ⊔ Subgroup.zpowers i).relIndex D ≠ 0 := relIndex_ne_zero' _ _
+  have h0 : X.relIndex (X ⊔ Subgroup.zpowers i) ≠ 0 := Quasithin.Stroth.s1_relIndex_ne_zero _ _
+  have h3 : (X ⊔ Subgroup.zpowers i).relIndex D ≠ 0 := Quasithin.Stroth.s1_relIndex_ne_zero _ _
   have hK1 : (X ⊔ Subgroup.zpowers i).relIndex D = 1 := by
     by_contra hne
     have h4 : 2 ≤ X.relIndex (X ⊔ Subgroup.zpowers i) := by omega
@@ -156,7 +91,7 @@ theorem omegaOne_le (X : Subgroup G) (hX : ∀ x ∈ X, ∀ y ∈ X, x * y = y *
 omit [Finite G] in
 theorem isElemAbelian_omegaOne (X : Subgroup G) (hX : ∀ x ∈ X, ∀ y ∈ X, x * y = y * x) :
     CFSG.Open.IsElemAbelian 2 (omegaOne X hX) :=
-  CFSG.CGT.PushingUpLit.BHS.isElemAbelian_of_forall' (fun x hx y hy => hX x hx.1 y hy.1)
+  LocalAnalysis.EvenBN.LinearThree.isElemAbelian_of_forall (fun x hx y hy => hX x hx.1 y hy.1)
     fun _ hx => hx.2
 
 omit [Finite G] in
@@ -228,13 +163,13 @@ theorem n_eq_two : n = 2 := by
   exact hc.ne (hc.sec4.hyp.natBlock.oTwoIn_eq_blockU_of_three_le (by omega))
 
 theorem Ec_inf_oTwoIn_le : Ec L T ⊓ oTwoIn L ≤ blockU L := fun _ he =>
-  hc.hZ ⟨oTwoIn_le L he.2, he.1.2⟩
+  hc.hZ ⟨SixThree.oTwoIn_le L he.2, he.1.2⟩
 
 theorem oTwoIn_inf_sup_le : oTwoIn L ⊓ (blockU L ⊔ Ec L T) ≤ blockU L := by
   rintro x ⟨hxW, hx⟩
   have hn : blockU L ≤ Subgroup.normalizer (Ec L T : Set G) :=
     blockU_le_centralizer_Ec.trans (Subgroup.centralizer_le_normalizer _)
-  obtain ⟨v, hv, e, he, rfl⟩ := (mem_sup_iff_mul hn).1 hx
+  obtain ⟨v, hv, e, he, rfl⟩ := (OddStandard.HigherRank.YamadaG23.mem_sup_exists_mul_of_le_normalizer_aux hn).1 hx
   have heW : e ∈ oTwoIn L := by
     have := (oTwoIn L).mul_mem ((oTwoIn L).inv_mem (blockU_le_oTwoIn L hv)) hxW
     simpa using this
@@ -244,9 +179,9 @@ theorem WE_le_Dc : oTwoIn L ⊔ Ec L T ≤ Dc L T :=
   sup_le (oTwoIn_le_Dc hc.sec4.hyp.natBlock hc.sec4.hyp.le hc.MN hc.sec4.sylow) Ec_le_Dc
 
 theorem WE_comm : ∀ x ∈ oTwoIn L ⊔ Ec L T, ∀ y ∈ oTwoIn L ⊔ Ec L T, x * y = y * x :=
-  mul_comm_of_sup (fun _ ha _ ha' => oTwoIn_comm hc.sec4.hyp.natBlock ha ha')
-    (fun _ hb _ hb' => comm_of_isElemAbelian hc.sec4.S_elem hb hb')
-    (fun a ha _ hb => Subgroup.mem_centralizer_iff.1 hb.2 a (oTwoIn_le L ha))
+  comm_sup_of (fun _ ha _ ha' => oTwoIn_comm hc.sec4.hyp.natBlock ha ha')
+    (fun _ hb _ hb' => ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hc.sec4.S_elem hb hb')
+    (fun a ha _ hb => Subgroup.mem_centralizer_iff.1 hb.2 a (SixThree.oTwoIn_le L ha))
 
 theorem two_mul_card_le :
     2 * Nat.card (Ec L T ⊔ blockU L : Subgroup G) ≤ Nat.card (oTwoIn L ⊔ Ec L T : Subgroup G) := by
@@ -256,7 +191,7 @@ theorem two_mul_card_le :
     refine lt_of_le_of_ne hle fun h => hc.not_wleVE ?_
     rw [sup_comm] at h
     exact le_sup_left.trans h.ge
-  exact two_mul_card_le_of_lt hlt
+  exact card_ge_of_lt hlt
 
 theorem card_Dc_le_two_mul :
     Nat.card (Dc L T) ≤ 2 * Nat.card (oTwoIn L ⊔ Ec L T : Subgroup G) := by
@@ -284,7 +219,7 @@ theorem sq_ne_one_of_not_mem_Dc {a : G} (haT : a ∈ T) (haD : a ∉ Dc L T) : a
   have hT : IsSylowOf 2 T M := hs.sylow
   have hRn : Rl L T ≤ Subgroup.normalizer (Dc L T : Set G) :=
     Rl_le_T.trans (le_normalizer_Dc hMN hT.le)
-  obtain ⟨l, hl, d, hd, rfl⟩ := (mem_sup_iff_mul hRn).1 (hc.RD haT)
+  obtain ⟨l, hl, d, hd, rfl⟩ := (OddStandard.HigherRank.YamadaG23.mem_sup_exists_mul_of_le_normalizer_aux hRn).1 (hc.RD haT)
   have hlW : l ∉ oTwoIn L := fun hlW => haD (mul_mem (oTwoIn_le_Dc h hLM hMN hT hlW) hd)
   obtain ⟨H, hA⟩ := exists_utri_coord h hLM hMN hT
   have hl2W : l ^ 2 ∈ oTwoIn L := by
@@ -359,7 +294,7 @@ theorem blockU_le_of_max {B : Subgroup G} (hB : CFSG.Open.IsElemAbelian 2 B) (hB
   have h := hc.sec4.hyp.natBlock
   have hVD : blockU L ≤ Dc L T := blockU_le_Dc h hc.sec4.hyp.le hc.MN hc.sec4.sylow
   have hVel : CFSG.Open.IsElemAbelian 2 (blockU L) :=
-    CFSG.CGT.PushingUpLit.BHS.isElemAbelian_of_forall' (fun x hx y hy => h.blockU_comm x hx y hy)
+    LocalAnalysis.EvenBN.LinearThree.isElemAbelian_of_forall (fun x hx y hy => h.blockU_comm x hx y hy)
       fun x hx => h.sq_eq_one_of_mem_blockU hx
   have hsup : CFSG.Open.IsElemAbelian 2 (B ⊔ blockU L) :=
     CFSG.CGT.PushingUpLit.BHS.isElemAbelian_sup' hB hVel fun x hx y hy =>
@@ -381,7 +316,7 @@ theorem exists_family_of_abelian (hDab : ∀ x ∈ Dc L T, ∀ y ∈ Dc L T, x *
     ⟨hVD hv, h.sq_eq_one_of_mem_blockU hv⟩
   have hBab := isElemAbelian_omegaOne (Dc L T) hDab
   refine ⟨omegaOne (Dc L T) hDab, hBab, hVB, omegaOne_le _ _, fun g hg => ?_, fun k hk => ?_⟩
-  · have hYab := isElemAbelian_map_conj hs.S_elem g
+  · have hYab := ComponentClassification.GMS78.isElemAbelian_map_mulAutConj hs.S_elem g
     have hYB : (Ec L T).map (MulAut.conj g).toMonoidHom ≤ omegaOne (Dc L T) hDab :=
       le_omegaOne hDab hYab (hc.le_Dc_of_isElemAbelian hYab hg)
     obtain ⟨⟨e, he⟩, he1⟩ := Subgroup.ne_bot_iff_exists_ne_one.1 hc.ne_bot
@@ -393,11 +328,11 @@ theorem exists_family_of_abelian (hDab : ∀ x ∈ Dc L T, ∀ y ∈ Dc L T, x *
       _ = 1 := by rw [h1]; group
   · have hB2 : CFSG.Open.IsElemAbelian 2
         ((omegaOne (Dc L T) hDab).map (MulAut.conj k).toMonoidHom) :=
-      isElemAbelian_map_conj hBab k
+      ComponentClassification.GMS78.isElemAbelian_map_mulAutConj hBab k
     have hle := le_omegaOne hDab hB2 hk
-    have heq := Subgroup.eq_of_le_of_card_ge hle (by rw [card_map_conj])
-    exact hc.normalizer_le_M_of_between hVB (omegaOne_le _ _) (isPGroup_of_isElemAbelian hBab)
-      (mem_normalizer_of_map_conj_eq heq)
+    have heq := Subgroup.eq_of_le_of_card_ge hle (by rw [card_map_mulAutConj])
+    exact hc.normalizer_le_M_of_between hVB (omegaOne_le _ _) (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hBab)
+      (mem_normalizer_of_map_conj_eq_self heq)
 
 theorem exists_not_mem_WE (hDab : ¬ ∀ x ∈ Dc L T, ∀ y ∈ Dc L T, x * y = y * x) :
     ∃ i ∈ Dc L T, i ∉ oTwoIn L ⊔ Ec L T := by
@@ -419,7 +354,7 @@ theorem exists_not_comm (hDab : ¬ ∀ x ∈ Dc L T, ∀ y ∈ Dc L T, x * y = y
           hc.sec4.sylow w hw i hiD
       · exact Subgroup.mem_centralizer_singleton_iff.2 (hcon e he).symm
     exact fun x hx => Subgroup.mem_centralizer_singleton_iff.1 (hX hx)
-  have hcomm := mul_comm_of_sup (A := oTwoIn L ⊔ Ec L T) (B := Subgroup.zpowers i) hc.WE_comm
+  have hcomm := comm_sup_of (S := oTwoIn L ⊔ Ec L T) (T := Subgroup.zpowers i) hc.WE_comm
     (fun b hb b' hb' => by
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
       obtain ⟨k', rfl⟩ := Subgroup.mem_zpowers_iff.1 hb'
@@ -439,7 +374,7 @@ theorem card_le_card_omegaOne (hDab : ¬ ∀ x ∈ Dc L T, ∀ y ∈ Dc L T, x *
     have hC : Nat.card B' ≤ 2 * Nat.card ↥((oTwoIn L ⊔ Ec L T) ⊓ B') := by
       have h1 := Subgroup.relIndex_mul_card (H := oTwoIn L ⊔ Ec L T) (K := B')
       have h2 : (oTwoIn L ⊔ Ec L T).relIndex B' ≤ 2 :=
-        (Subgroup.relIndex_le_of_le_right hB'D (relIndex_ne_zero' _ _)).trans
+        (Subgroup.relIndex_le_of_le_right hB'D (Quasithin.Stroth.s1_relIndex_ne_zero _ _)).trans
           hc.relIndex_WE_le_two
       calc Nat.card B' = (oTwoIn L ⊔ Ec L T).relIndex B' * Nat.card ↥((oTwoIn L ⊔ Ec L T) ⊓ B') :=
             h1.symm
@@ -447,7 +382,7 @@ theorem card_le_card_omegaOne (hDab : ¬ ∀ x ∈ Dc L T, ∀ y ∈ Dc L T, x *
     have hCA : (oTwoIn L ⊔ Ec L T) ⊓ B' ≤
         omegaOne (oTwoIn L ⊔ Ec L T) hc.WE_comm ⊓ Subgroup.centralizer ({i} : Set G) :=
       fun x hx => ⟨⟨hx.1, hB'.2 x hx.2⟩, Subgroup.mem_centralizer_singleton_iff.2
-        (comm_of_isElemAbelian hB' hx.2 hiB')⟩
+        (ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hB' hx.2 hiB')⟩
     have heA : e ∈ omegaOne (oTwoIn L ⊔ Ec L T) hc.WE_comm :=
       ⟨Subgroup.mem_sup_right he, hc.sec4.S_elem.2 e he⟩
     have hlt : omegaOne (oTwoIn L ⊔ Ec L T) hc.WE_comm ⊓ Subgroup.centralizer ({i} : Set G) <
@@ -457,7 +392,7 @@ theorem card_le_card_omegaOne (hDab : ¬ ∀ x ∈ Dc L T, ∀ y ∈ Dc L T, x *
       _ ≤ 2 * Nat.card ↥(omegaOne (oTwoIn L ⊔ Ec L T) hc.WE_comm ⊓
             Subgroup.centralizer ({i} : Set G)) :=
           Nat.mul_le_mul_left _ (Subgroup.card_le_of_le hCA)
-      _ ≤ Nat.card (omegaOne (oTwoIn L ⊔ Ec L T) hc.WE_comm) := two_mul_card_le_of_lt hlt
+      _ ≤ Nat.card (omegaOne (oTwoIn L ⊔ Ec L T) hc.WE_comm) := card_ge_of_lt hlt
 
 theorem three_le_card_Ec (hDab : ¬ ∀ x ∈ Dc L T, ∀ y ∈ Dc L T, x * y = y * x) :
     3 ≤ Nat.card (Ec L T) := by
@@ -478,7 +413,7 @@ theorem exists_mem_conj_inf (hDab : ¬ ∀ x ∈ Dc L T, ∀ y ∈ Dc L T, x * y
     (hg : (Ec L T).map (MulAut.conj g).toMonoidHom ≤ T) :
     ∃ y ∈ (Ec L T).map (MulAut.conj g).toMonoidHom,
       y ∈ omegaOne (oTwoIn L ⊔ Ec L T) hc.WE_comm ∧ y ≠ 1 := by
-  have hYab := isElemAbelian_map_conj hc.sec4.S_elem g
+  have hYab := ComponentClassification.GMS78.isElemAbelian_map_mulAutConj hc.sec4.S_elem g
   have hYD : (Ec L T).map (MulAut.conj g).toMonoidHom ≤ Dc L T :=
     hc.le_Dc_of_isElemAbelian hYab hg
   by_contra hcon
@@ -489,9 +424,9 @@ theorem exists_mem_conj_inf (hDab : ¬ ∀ x ∈ Dc L T, ∀ y ∈ Dc L T, x * y
     exact Subgroup.mem_bot.2 (hcon y hy.2 ⟨hy.1, hYab.2 y hy.2⟩)
   have h1 := Subgroup.relIndex_mul_card (H := oTwoIn L ⊔ Ec L T)
     (K := (Ec L T).map (MulAut.conj g).toMonoidHom)
-  rw [hbot, Subgroup.card_bot, mul_one, card_map_conj] at h1
+  rw [hbot, Subgroup.card_bot, mul_one, card_map_mulAutConj] at h1
   have h2 : (oTwoIn L ⊔ Ec L T).relIndex ((Ec L T).map (MulAut.conj g).toMonoidHom) ≤ 2 :=
-    (Subgroup.relIndex_le_of_le_right hYD (relIndex_ne_zero' _ _)).trans hc.relIndex_WE_le_two
+    (Subgroup.relIndex_le_of_le_right hYD (Quasithin.Stroth.s1_relIndex_ne_zero _ _)).trans hc.relIndex_WE_le_two
   have h3 := hc.three_le_card_Ec hDab
   omega
 
@@ -509,26 +444,26 @@ theorem exists_family_of_nonabelian (hDab : ¬ ∀ x ∈ Dc L T, ∀ y ∈ Dc L 
     (omegaOne_le _ _).trans hc.WE_le_Dc
   have hMA : M ≤ Subgroup.normalizer (omegaOne (oTwoIn L ⊔ Ec L T) hc.WE_comm : Set G) :=
     le_normalizer_omegaOne hc.WE_comm fun m hm =>
-      mem_normalizer_sup (le_normalizer_oTwoIn hc.MN hm) (hc.ME hm)
+      mem_normalizer_sup_of_mem (le_normalizer_oTwoIn hc.MN hm) (hc.ME hm)
   refine ⟨omegaOne (oTwoIn L ⊔ Ec L T) hc.WE_comm, hAab, hVA, hAD,
     fun g hg => hc.exists_mem_conj_inf hDab hg, fun k hk => ?_⟩
   have hB₂ab : CFSG.Open.IsElemAbelian 2
       ((omegaOne (oTwoIn L ⊔ Ec L T) hc.WE_comm).map (MulAut.conj k).toMonoidHom) :=
-    isElemAbelian_map_conj hAab k
+    ComponentClassification.GMS78.isElemAbelian_map_mulAutConj hAab k
   have hmax : ∀ B' : Subgroup G, CFSG.Open.IsElemAbelian 2 B' → B' ≤ Dc L T →
       Nat.card B' ≤
         Nat.card ((omegaOne (oTwoIn L ⊔ Ec L T) hc.WE_comm).map (MulAut.conj k).toMonoidHom) :=
     fun B' hB' hB'D => by
-      rw [card_map_conj]
+      rw [card_map_mulAutConj]
       exact hc.card_le_card_omegaOne hDab hB' hB'D
   have hVB₂ := hc.blockU_le_of_max hB₂ab hk hmax
-  have hN₂ := hc.normalizer_le_M_of_between hVB₂ hk (isPGroup_of_isElemAbelian hB₂ab)
+  have hN₂ := hc.normalizer_le_M_of_between hVB₂ hk (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hB₂ab)
   have hMk : M.map (MulAut.conj k).toMonoidHom ≤ M := by
     rintro _ ⟨m, hm, rfl⟩
     apply hN₂
     rw [Subgroup.mem_normalizer_iff]
     intro y
-    rw [mem_map_conj_iff, mem_map_conj_iff]
+    rw [mem_conj_map_iff, mem_conj_map_iff]
     have e : k⁻¹ * ((MulAut.conj k).toMonoidHom m * y * ((MulAut.conj k).toMonoidHom m)⁻¹) * k =
         m * (k⁻¹ * y * k) * m⁻¹ := by
       simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
@@ -536,8 +471,8 @@ theorem exists_family_of_nonabelian (hDab : ¬ ∀ x ∈ Dc L T, ∀ y ∈ Dc L 
     rw [e]
     exact Subgroup.mem_normalizer_iff.1 (hMA hm) _
   have hMeq : M.map (MulAut.conj k).toMonoidHom = M :=
-    Subgroup.eq_of_le_of_card_ge hMk (by rw [card_map_conj])
-  have hkN : k ∈ Subgroup.normalizer (M : Set G) := mem_normalizer_of_map_conj_eq hMeq
+    Subgroup.eq_of_le_of_card_ge hMk (by rw [card_map_mulAutConj])
+  have hkN : k ∈ Subgroup.normalizer (M : Set G) := mem_normalizer_of_map_conj_eq_self hMeq
   rwa [RankThree.PartTwo.Late.normalizer_self_of_isMaximalTwoLocal hs.hyp.maxLocal] at hkN
 
 theorem exists_family :
@@ -553,7 +488,7 @@ theorem mem_M_of_conj_Ec_le {g : G} (hg : (Ec L T).map (MulAut.conj g).toMonoidH
     g ∈ M := by
   obtain ⟨B, hBab, -, -, hy, hrig⟩ := hc.exists_family
   obtain ⟨y, hyY, hyB, hy1⟩ := hy g hg
-  have he : g⁻¹ * y * g ∈ Ec L T := (mem_map_conj_iff g _ y).1 hyY
+  have he : g⁻¹ * y * g ∈ Ec L T := (mem_conj_map_iff g _ y).1 hyY
   have he1 : g⁻¹ * y * g ≠ 1 := fun h1 => hy1 (by
     calc y = g * (g⁻¹ * y * g) * g⁻¹ := by group
       _ = 1 := by rw [h1]; group)
@@ -562,15 +497,15 @@ theorem mem_M_of_conj_Ec_le {g : G} (hg : (Ec L T).map (MulAut.conj g).toMonoidH
     rintro _ ⟨b, hb, rfl⟩
     apply hCe
     rw [Subgroup.mem_centralizer_singleton_iff]
-    have hby : b * y = y * b := comm_of_isElemAbelian hBab hb hyB
+    have hby : b * y = y * b := ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hBab hb hyB
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
     calc g⁻¹ * b * g * (g⁻¹ * y * g) = g⁻¹ * (b * y) * g := by group
       _ = g⁻¹ * (y * b) * g := by rw [hby]
       _ = g⁻¹ * y * g * (g⁻¹ * b * g) := by group
   obtain ⟨m, hm, hmT⟩ := exists_conj_le_of_isPGroup hc.sec4.sylow
-    ((isPGroup_of_isElemAbelian hBab).map _) hB1
-  rw [map_conj_map_conj] at hmT
-  have hD := hc.le_Dc_of_isElemAbelian (isElemAbelian_map_conj hBab _) hmT
+    ((LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hBab).map _) hB1
+  rw [LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj] at hmT
+  have hD := hc.le_Dc_of_isElemAbelian (ComponentClassification.GMS78.isElemAbelian_map_mulAutConj hBab _) hmT
   have hmg := hrig _ hD
   have hginv : g⁻¹ ∈ M := by
     have := M.mul_mem (M.inv_mem hm) hmg
@@ -579,7 +514,7 @@ theorem mem_M_of_conj_Ec_le {g : G} (hg : (Ec L T).map (MulAut.conj g).toMonoidH
 
 theorem weaklyClosed_Ec (g : G) (hg : (Ec L T).map (MulAut.conj g).toMonoidHom ≤ T) :
     (Ec L T).map (MulAut.conj g).toMonoidHom = Ec L T :=
-  map_conj_eq_of_mem_normalizer (hc.ME (hc.mem_M_of_conj_Ec_le hg))
+  map_conj_eq_self (hc.ME (hc.mem_M_of_conj_Ec_le hg))
 
 theorem card_Ec_lt_card_T : 2 ^ (3 * n) * Nat.card (Ec L T) < Nat.card T := by
   have hs := hc.sec4
@@ -592,7 +527,7 @@ theorem card_Ec_lt_card_T : 2 ^ (3 * n) * Nat.card (Ec L T) < Nat.card T := by
   have hVT : blockU L ≤ T := NatBlock.blockU_le_sylow hLM hc.MN hs.sylow
   have hVn : blockU L ≤ Subgroup.normalizer (Ec L T : Set G) :=
     blockU_le_centralizer_Ec.trans (Subgroup.centralizer_le_normalizer _)
-  have hEV := card_sup_mul_card_inf_of_le_normalizer hVn
+  have hEV := GroupTheory.card_sup_mul_card_inf_of_normalizes hVn
   have hEVcap : Ec L T ⊓ blockU L = blockZ L := by
     ext x
     simp only [Subgroup.mem_inf]
@@ -645,10 +580,10 @@ theorem false_of_nonsplit
   have hc : NonsplitSetup G L M T n := NonsplitSetup.of_hyps hE1 hE8 h25 hs hE hNS hRD
   have : IsSimpleGroup G := hs.hyp.simple
   have hstd : CFSG.CGT.Timmesfeld75.StdPair G (Ec L T) :=
-    stdPair_of_weaklyClosed hSCL hList (exists_noncomm_of_natBlock hs.hyp.natBlock)
+    stdPair_of_weaklyClosed hSCL hList (ClassThree.exists_noncomm_of_natBlock hs.hyp.natBlock)
       Ec_le_T hE hs.S_elem hc.normalizer_Ec_eq hs.sylow hs.sylowG
       (fun g hg => hc.Ec_inf_conj_eq_bot hg) (fun g hg => hc.weaklyClosed_Ec g hg)
-  exact list_false hs.hyp.two_le hs.hyp.natBlock.perfect (ne_bot_of_natBlock hs.hyp.natBlock)
+  exact list_false hs.hyp.two_le hs.hyp.natBlock.perfect (ClassThree.ne_bot_of_natBlock hs.hyp.natBlock)
     hs.sylowG (le_centralizer_inf_centralizer L T) hc.card_Ec_lt_card_T hstd
 
 theorem wleVE_of_Rl_sup_Dc

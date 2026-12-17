@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7Sec7Q1
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public noncomputable section
 
@@ -12,27 +16,10 @@ namespace Sec7
 
 variable {X : Type} [Group X] [Finite X]
 
-theorem exists_mem_normalizer_of_lt {H P : Subgroup X} (hP : IsPGroup 2 P) (hHP : H ≤ P)
-    (hne : H ≠ P) : ∃ x ∈ P, x ∉ H ∧ x ∈ normalizer (H : Set X) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set IP : Subgroup P := H.subgroupOf P with hIP
-  have hIPlt : IP < ⊤ := by
-    refine lt_of_le_of_ne le_top fun htop => hne (le_antisymm hHP fun x hx => ?_)
-    have : (⟨x, hx⟩ : P) ∈ IP := by rw [htop]; trivial
-    exact mem_subgroupOf.mp this
-  have : Group.IsNilpotent P := hP.isNilpotent
-  have hlt : IP < normalizer (IP : Set P) := Group.normalizerCondition_of_isNilpotent IP hIPlt
-  obtain ⟨x, hxN, hxnot⟩ := IsConcreteLE.exists_of_lt hlt
-  refine ⟨x, x.2, fun hx => hxnot (mem_subgroupOf.mpr hx), ?_⟩
-  have hxsub : x ∈ (normalizer (H : Set X)).subgroupOf P := by
-    rw [subgroupOf_normalizer_eq hHP]
-    exact hxN
-  exact mem_subgroupOf.mp hxsub
-
 theorem eq_sylow_of_normalizer {S : Subgroup X} {P : Sylow 2 X} (hSP : S ≤ P)
     (h : ∀ x ∈ (P : Subgroup X), x ∈ normalizer (S : Set X) → x ∈ S) : S = P := by
   by_contra hne
-  obtain ⟨x, hxP, hxS, hxN⟩ := exists_mem_normalizer_of_lt P.isPGroup hSP hne
+  obtain ⟨x, hxP, hxS, hxN⟩ := sec11_exists_normalizing_of_lt P.isPGroup hSP hne
   exact hxS (h x hxP hxN)
 
 omit [Finite X] in
@@ -63,11 +50,11 @@ theorem eq_of_fixed_Et {e : X} (he : e ∈ S.E (C.F.xF * C.F.yF))
           (zpowers_le.mpr z_mem_B hb), fun a ha => S.sq_of_mem_B (zpowers_le.mpr z_mem_B ha)⟩
       rcases mem_or_of_mem_sup hzel C.F.kF_sq (fun a ha => commute_of_mem_B (kF_mem_B C.F)
           (zpowers_le.mpr z_mem_B ha)) hZ with h2 | h2
-      · rcases eq_one_or_eq_of_mem_zpowers z_sq h2 with h3 | h3
+      · rcases mem_zpowers_of_sq z_sq h2 with h3 | h3
         · exact Or.inl h3
         · exact absurd (h3 ▸ hw₂) C.wt₂_z_ne
       · have hek : e = (e * C.F.kF) * C.F.kF := by rw [mul_assoc, C.kk, mul_one]
-        rcases eq_one_or_eq_of_mem_zpowers z_sq h2 with h3 | h3
+        rcases mem_zpowers_of_sq z_sq h2 with h3 | h3
         · exfalso
           rw [h3, one_mul] at hek
           rw [hek] at hw₂
@@ -83,13 +70,13 @@ theorem eq_of_fixed_Et {e : X} (he : e ∈ S.E (C.F.xF * C.F.yF))
       have hgZ : g ∈ C.Zz := by rw [C.Zz_eq', sup_comm]; exact h1
       have heg : e = g * (C.F.xF * C.F.yF) := by
         rw [hg, mul_assoc, ← pow_two, xyF_sq, mul_one]
-      rw [heg, conj_mul_eq, C.fix_Zz C.wt₁_z C.wt₁_k hgZ, C.wt₁_xy, ← mul_assoc] at hw₁
+      rw [heg, conj_mul_eq_mul_conj, C.fix_Zz C.wt₁_z C.wt₁_k hgZ, C.wt₁_xy, ← mul_assoc] at hw₁
       exact (isK_zkF C.F).ne_one (mul_left_cancel (hw₁.trans (mul_one _).symm))
   · exfalso
     set f := e * S.t with hf
     have hfE : f ∈ C.Et₀ := h
     have hef : e = f * S.t := by rw [hf, mul_assoc, tt S, mul_one]
-    rw [hef, conj_mul_eq, C.vt_Et0 hfE, C.vt_t, ← mul_assoc] at hv
+    rw [hef, conj_mul_eq_mul_conj, C.vt_Et0 hfE, C.vt_t, ← mul_assoc] at hv
     exact (isK_zkF C.F).ne_one (mul_left_cancel (hv.trans (mul_one _).symm))
 
 theorem eq_of_mem_center (C : Setup S) (P : Sylow 2 X) {a b : X} (ha : a ∈ (P : Subgroup X))
@@ -127,9 +114,9 @@ theorem eq_of_mem_center (C : Setup S) (P : Sylow 2 X) {a b : X} (ha : a ∈ (P 
       by rw [← hS s hs, mul_inv_cancel_right]
     refine C.eq_of_fixed_Et hcE (hconj _ ?_) (hconj _ ?_) (hconj _ ?_)
     · rw [C.D₂.S₁_eq]
-      exact mem_sup_left (mem_sup_left (mem_sup_left (mem_sup_right (mem_zpowers _))))
-    · rw [C.D₂.S₁_eq]; exact mem_sup_left (mem_sup_left (mem_sup_right (mem_zpowers _)))
-    · rw [C.D₂.S₁_eq]; exact mem_sup_left (mem_sup_right (mem_zpowers _))
+      exact Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers _))))
+    · rw [C.D₂.S₁_eq]; exact Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers _)))
+    · rw [C.D₂.S₁_eq]; exact Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers _))
   have hne : ∀ c : X, c ≠ 1 → g⁻¹ * c * g ≠ 1 := fun c hc h => hc (by
     calc c = g * (g⁻¹ * c * g) * g⁻¹ := by group
       _ = 1 := by rw [h]; group)
@@ -150,11 +137,11 @@ theorem z_comm_S₁ {x : X} (hx : x ∈ C.D₁.S₁) : S.z * x = x * S.z := by
         _ = S.z * g := by rw [hg]
     refine sup_le (sup_le (sup_le (sup_le (fun e he => hc e ?_) (zpowers_le.mpr (hc _ ?_)))
       (zpowers_le.mpr (hc _ ?_))) (zpowers_le.mpr (hc _ ?_))) (zpowers_le.mpr (hc _ ?_))
-    · exact conj_eq_of_comm (C.isRefl_y.elemAbelianTwo_E.comm e he S.z (z_mem_E _))
+    · exact conj_of_comm (C.isRefl_y.elemAbelianTwo_E.comm e he S.z (z_mem_E _))
     · exact C.v_E0 C.z_mem_E0
     · exact C.w₁_E0 C.z_mem_E0
     · exact C.w₂_E0 C.z_mem_E0
-    · exact conj_eq_of_comm (C.u_comm_B z_mem_B)
+    · exact conj_of_comm (C.u_comm_B z_mem_B)
   exact (mem_centralizer_singleton_iff.mp (hle hx)).symm
 
 theorem k_comm_S₁ {x : X} (hx : x ∈ C.D₁.S₁) : C.F.kF * x = x * C.F.kF := by
@@ -167,7 +154,7 @@ theorem k_comm_S₁ {x : X} (hx : x ∈ C.D₁.S₁) : C.F.kF * x = x * C.F.kF :
 
 theorem mem_normalizer_Q₁_of_mem_normalizer_S₁ {n : X} (hn : n ∈ normalizer (C.D₁.S₁ : Set X)) :
     n ∈ normalizer (C.D₁.Q₁ : Set X) :=
-  mem_normalizer_of_map_eq (C.D₁.Q₁_char (Or.inr C.hq) n hn)
+  mem_normalizer_of_map_conj_eq_self (C.D₁.Q₁_char (Or.inr C.hq) n hn)
 
 theorem false_of_normalizer_le
     (h : ∀ n ∈ normalizer (C.D₁.Q₁ : Set X), n ∈ normalizer (C.E₁ : Set X)) : False := by
@@ -178,13 +165,13 @@ theorem false_of_normalizer_le
       sup_le C.D₁.S₁_le (zpowers_le.mpr hxE)
     have heq := C.D₁.S₁_maximal _ (isPGroup_sup_zpowers P.isPGroup hP hxP) le_sup_left hle
     rw [← heq]
-    exact mem_sup_right (mem_zpowers x)
+    exact Subgroup.mem_sup_right (mem_zpowers x)
   have hzP : S.z ∈ (P : Subgroup X) := by
     rw [← hSP, C.D₁.S₁_eq]
-    exact mem_sup_left (mem_sup_left (mem_sup_left (mem_sup_left (z_mem_E _))))
+    exact Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_left (z_mem_E _))))
   have hkP : C.F.kF ∈ (P : Subgroup X) := by
     rw [← hSP, C.D₁.S₁_eq]
-    exact mem_sup_left (mem_sup_left (mem_sup_left (mem_sup_left (kF_mem_E _ _))))
+    exact Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_left (kF_mem_E _ _))))
   have heq := C.eq_of_mem_center P hzP hkP (fun x hx => C.z_comm_S₁ (hSP ▸ hx))
     (fun x hx => C.k_comm_S₁ (hSP ▸ hx)) S.z_ne_one C.isK_k.ne_one
   exact C.k_not_mem_zpowers_z (heq ▸ mem_zpowers _)

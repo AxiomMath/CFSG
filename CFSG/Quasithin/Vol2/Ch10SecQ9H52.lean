@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecQ3CE22D
 public import CFSG.Quasithin.Vol2.Ch10SecQ3CZB
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -19,7 +20,7 @@ theorem false_of_isA5Module {H : Subgroup G} {hel : IsElemAbelian 2 (VZ T H)}
     (hbZ : b ∉ Subgroup.centralizer (quasithinOmegaOneCenter T : Set G)) : False := by
   have hbW : b ∈ Subgroup.normalizer (VZ T H : Set G) := le_normalizer_conjClosure _ H hbH
   have hb2 : b ∈ twoResidual H := by
-    rw [SecE.twoResidual_eq_oTwoUpper]
+    rw [H13.twoResidual_eq_oTwoUpper']
     exact mem_oTwoUpper_of_odd hbH hbo
   have hφJ : convI hel ⟨b, hbW⟩ ∈ ⨆ L' ∈ I', L' := by
     rw [← hD.jeq]
@@ -103,13 +104,13 @@ theorem isSylowTwoOf_baum_oTwoUpper
       · exact h
       · exact absurd (C11AmS.isA5Module_of_isA5Module hD hL'' h5 L' hL') hL'5
     have h := (hD.two hnatall).2.2.1
-    rwa [SecE.twoResidual_eq_oTwoUpper] at h
+    rwa [H13.twoResidual_eq_oTwoUpper'] at h
   have hk : k = 2 := by
     rcases hnat with h | ⟨-, h⟩
     · exfalso
       have hc := SecA.card_of_isL2Natural h
-      rw [SecA.card_of_isA5Module (hall K₀ hK₀)] at hc
-      exact SecA.two_pow_mul_ne_120 k hc.symm
+      rw [GE23.card_isA5Module (hall K₀ hK₀)] at hc
+      exact two_pow_mul_ne_120 k hc.symm
     · exact h
   subst hk
   have hmin := minParabolic_of_isHStar h331 hyp hH

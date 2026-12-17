@@ -65,7 +65,7 @@ theorem scalar_odd3 {u : ℕ} (c : TCtx3 .POmegaOdd (u + 5) Ω K z) {β : Subgro
   classical
   have h2 : (2 : 𝔽₃) ≠ 0 := two_ne_zero_gf3
   have : Invertible (2 : 𝔽₃) := invertibleOfNonzero h2
-  have hodd : Odd (Nat.card 𝔽₃) := odd_gf3
+  have hodd : Odd (Nat.card 𝔽₃) := Quasithin.Ch3E213M.OLB.odd_card_gf3
   have cq := centralQuot3_odd (m := u + 5) (by omega)
   have hQ : (polarBilin (quadOdd (u + 5) 𝔽₃)).Nondegenerate :=
     nondegenerate_polarBilin_quadOdd (u + 5) 𝔽₃ h2
@@ -116,11 +116,11 @@ theorem scalar_odd3 {u : ℕ} (c : TCtx3 .POmegaOdd (u + 5) Ω K z) {β : Subgro
       R ∈ fundamentalSubgroups .POmegaOdd (oddDatum (u + 5) 𝔽₃) →
       (∀ r ∈ R, σ (θ r) = θ r) →
       ∀ l ∈ R.map (spinAction (quadOdd (u + 5) 𝔽₃)), g₀ * l = l * g₀ :=
-    fun hR hfix => commute_of_fixed3 θ c.d.ker_le c.ker_cop σ α hαθ (cq.pow3 _ hR) hfix hconj
+    fun hR hfix => Q3TD.commute_spin_of_fixed3 θ c.d.ker_le c.ker_cop σ α hαθ (cq.pow3 _ hR) hfix hconj
   have hMβ : Commutes β M := by
     have := nd.commK ⟨1, by omega⟩
     rw [h1] at this
-    exact commutes_symm this
+    exact Commutes.symm this
   have f : ∀ a, 1 ≤ a → a ≤ u + 1 →
       ∀ l ∈ (Rz (a + 2)).map (spinAction (quadOdd (u + 5) 𝔽₃)), g₀ * l = l * g₀ :=
     fun a ha1 ha2 => hcommg (hch.fund (a + 2) (by omega) (by omega))
@@ -138,7 +138,7 @@ theorem scalar_odd3 {u : ℕ} (c : TCtx3 .POmegaOdd (u + 5) Ω K z) {β : Subgro
       rw [h0] at this
       exact mem_centralizingMembers_of_commutes hNΩ c.hz.mem this
     have hn4N : ¬ Commutes N (nd.J ⟨u + 3, by omega⟩) := fun h =>
-      not_commutes_of_linearBlockStandardPair hW4 (commutes_symm h)
+      not_commutes_of_linearBlockStandardPair hW4 (Commutes.symm h)
     have hN4ne : N ≠ nd.J ⟨u + 3, by omega⟩ := fun h =>
       ne_of_linearBlockStandardPair hW4 h.symm
     obtain ⟨hNK, hNQ⟩ := c.ne_and_not_le_Q₁3 hNz
@@ -153,7 +153,7 @@ theorem scalar_odd3 {u : ℕ} (c : TCtx3 .POmegaOdd (u + 5) Ω K z) {β : Subgro
     intro N hNc
     have := hNc ⟨1, by omega⟩ (by show 1 < u + 3; omega)
     rw [h1] at this
-    exact commutes_symm this
+    exact Commutes.symm this
   have fS₁ := hcommg hRN₁ (hfixσ hN₁z hN₁R (hcommβ hN₁c))
   have fS₂ := hcommg hRN₂ (hfixσ hN₂z hN₂R (hcommβ hN₂c))
   have hSne : RN₁.map (spinAction (quadOdd (u + 5) 𝔽₃)) ≠
@@ -171,7 +171,7 @@ theorem scalar_odd3 {u : ℕ} (c : TCtx3 .POmegaOdd (u + 5) Ω K z) {β : Subgro
       ¬ Commutes (RN.map (spinAction (quadOdd (u + 5) 𝔽₃)))
         ((Rz (u + 1 + 2)).map (spinAction (quadOdd (u + 5) 𝔽₃))) := by
     intro N RN hNz hRN hNR ⟨W4, hW4⟩ h
-    exact not_commutes_of_linearBlockStandardPair hW4 (commutes_symm
+    exact not_commutes_of_linearBlockStandardPair hW4 (Commutes.symm
       ((c.commutes_iff_fund hNz (node_mem_z3 c nd h0 (a := u + 3) (by omega) (by omega)) hRN hNR
         (hch.img (u + 3) (by omega) (by omega))).mpr ((cq.commutes_iff hRN).mp h)))
   have hcN : ∀ {N : Subgroup G} {RN : Subgroup (modelUniv .POmegaOdd (u + 5) 3 1

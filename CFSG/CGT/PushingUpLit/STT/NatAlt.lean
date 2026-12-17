@@ -2,18 +2,13 @@ module
 
 public import CFSG.RankThree.PartOne.S12.PushingUp
 public import CFSG.RankThree.PartOne.Assembly
+import CFSG.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
 
 public section
 
 namespace CFSG.CGT.PushingUpLit.STT
 
 open CFSG CFSG.RankThree.PartOne
-
-theorem isPerfect_alternatingGroup {n : ℕ} (hn : 2 ≤ n) :
-    Group.IsPerfect (alternatingGroup (Fin (2 * n + 1))) := by
-  refine ⟨commutator_alternatingGroup_eq_top ?_⟩
-  simp only [Nat.card_eq_fintype_card, Fintype.card_fin]
-  omega
 
 theorem not_isSolvable_of_naturalAlt {X : Type} [Group X] {n : ℕ} (hn : 2 ≤ n)
     (hnat : IsNaturalAltModule X n) : ¬ Group.IsSolvable X := by

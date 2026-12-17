@@ -64,7 +64,7 @@ theorem sixSpecialKappa_range_pComponent_quasisimple (h2 : (2 : K) ≠ 0)
     (hL : CFSG.IsPComponent p L) : CFSG.IsQuasisimple L := by
   have htop := sixSpecialKappa_range_pComponent_eq_top delta h2 p L hL
   exact CatalogueBAlternating.quasisimple_iff_native.mpr
-    (Components.quasisimple_of_equiv
+    (Open.IsQuasisimple.of_mulEquiv
       ((MulEquiv.subgroupCongr htop).trans Subgroup.topEquiv)
       (CatalogueBAlternating.quasisimple_iff_native.mp
         (sixSpecialKappa_range_quasisimple delta h2)))

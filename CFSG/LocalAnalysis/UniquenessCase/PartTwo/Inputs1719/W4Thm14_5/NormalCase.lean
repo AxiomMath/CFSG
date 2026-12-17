@@ -13,6 +13,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ProofsTwentyEight
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22rk
 import CFSG.Quasithin.Background.FFC4Res
 import CFSG.LocalAnalysis.WeakClosure81.GF2RepsIrr
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22P22d
 
 public section
 
@@ -23,19 +24,6 @@ open CFSG.Blueprint (LieModel)
 open scoped commutatorElement
 
 variable {W : Type} [CommGroup W]
-
-private theorem commSub_sup_le (A B : Subgroup W) (X : Subgroup (MulAut W)) :
-    commSub (A ⊔ B) X ≤ commSub A X ⊔ commSub B X := by
-  rw [commSub, Subgroup.closure_le]
-  rintro _ ⟨x, hx, w, hw, rfl⟩
-  obtain ⟨a, ha, b, hb, rfl⟩ := Subgroup.mem_sup.mp hw
-  have h1 : x a * a⁻¹ ∈ commSub A X := Subgroup.subset_closure ⟨x, hx, a, ha, rfl⟩
-  have h2 : x b * b⁻¹ ∈ commSub B X := Subgroup.subset_closure ⟨x, hx, b, hb, rfl⟩
-  have he : x (a * b) * (a * b)⁻¹ = x a * a⁻¹ * (x b * b⁻¹) := by
-    rw [map_mul, mul_inv]
-    exact mul_mul_mul_comm _ _ _ _
-  rw [SetLike.mem_coe, he]
-  exact Subgroup.mul_mem_sup h1 h2
 
 private theorem fixV_le_sup {S : Subgroup (MulAut W)} {I J : Subgroup W} (hIJ : I ⊓ J = ⊥)
     (htop : I ⊔ J = ⊤) (hSI : StableUnder S I) (hSJ : StableUnder S J) :
@@ -64,19 +52,6 @@ private theorem fixV_le_sup {S : Subgroup (MulAut W)} {I J : Subgroup W} (hIJ : 
     rw [map_mul, hfa s hs] at h
     exact mul_left_cancel h
   exact Subgroup.mul_mem_sup ⟨ha, hfa⟩ ⟨hb, hfb⟩
-
-private theorem map_conj_eq_of_normal {Y L : Subgroup (MulAut W)} (hLY : L ≤ Y)
-    (hLn : (L.subgroupOf Y).Normal) {g : MulAut W} (hg : g ∈ Y) :
-    L.map (MulAut.conj g).toMonoidHom = L := by
-  have hle : ∀ y ∈ Y, L.map (MulAut.conj y).toMonoidHom ≤ L := by
-    intro y hy
-    rintro _ ⟨l, hl, rfl⟩
-    have := hLn.conj_mem ⟨l, hLY hl⟩ (Subgroup.mem_subgroupOf.mpr hl) ⟨y, hy⟩
-    exact Subgroup.mem_subgroupOf.mp this
-  refine le_antisymm (hle g hg) fun l hl => ?_
-  refine ⟨g⁻¹ * l * g, hle g⁻¹ (Y.inv_mem hg) ⟨l, hl, ?_⟩, ?_⟩
-  · simp
-  · simp [MulAut.conj_apply, mul_assoc]
 
 theorem inf_normalizer_le_of_isParabolicTwo [Finite W] {L S P R : Subgroup (MulAut W)}
     (hS : IsSylowIn 2 S L) (hpar : IsParabolicTwo ↥L (P.subgroupOf L)) (hSR : S ≤ R)
@@ -117,7 +92,7 @@ theorem natParNAll_autSub (hNPA : KNatParNAll) [Finite W] {L S P : Subgroup (Mul
   have hqX := B1Red.isQuasisimple_autSub hLX hq hne
   have hSX : S ≤ stabSub X := hS.le.trans hLX
   have hPX : P ≤ stabSub X := hPL.trans hLX
-  have hHX : Hinf P ≤ stabSub X := (uc22p21c_Hinf_le P).trans hPX
+  have hHX : Hinf P ≤ stabSub X := (UC22.uc22s209_hinf_le P).trans hPX
   obtain ⟨-, hN'⟩ := hinf_autSub_ne_bot_and_nParam hq hLX hne hPL hinf hN
   have hperf : ⁅autSub L X, autSub L X⁆ = autSub L X := by
     have h := congrArg (Subgroup.map (autSub L X).subtype) hqX.1
@@ -162,25 +137,6 @@ theorem natParNAll_autSub (hNPA : KNatParNAll) [Finite W] {L S P : Subgroup (Mul
   exact hNPA ↥X (autSub L X) (autSub S X) (autSub P X) k n hnat hk hperf hS' hBP'
     (autSub_mono hPL X) hcomm' hN'
 
-private theorem center_eq_bot_of_isSimpleGroup_of_isQuasisimple {G : Type*} [Group G]
-    [IsSimpleGroup G] (hq : CFSG.Open.IsQuasisimple G) : Subgroup.center G = ⊥ := by
-  rcases Subgroup.Normal.eq_bot_or_eq_top (Subgroup.center G) with h | h
-  · exact h
-  · exfalso
-    have hcomm : ∀ a b : G, a * b = b * a := fun a b =>
-      (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b) a)
-    have hbot : commutator G = ⊥ := by
-      rw [_root_.commutator_def, eq_bot_iff, Subgroup.commutator_le]
-      intro a _ b _
-      rw [commutatorElement_def, hcomm a b, mul_inv_cancel_right, mul_inv_cancel]
-      exact one_mem _
-    rw [hq.1] at hbot
-    obtain ⟨x, y, hxy⟩ := exists_pair_ne G
-    have hx : x ∈ (⊥ : Subgroup G) := hbot ▸ Subgroup.mem_top x
-    have hy : y ∈ (⊥ : Subgroup G) := hbot ▸ Subgroup.mem_top y
-    rw [Subgroup.mem_bot] at hx hy
-    exact hxy (hx.trans hy.symm)
-
 theorem isL2_of_two [Finite W] {L : Subgroup (MulAut W)} {I J : Subgroup W} {g : MulAut W}
     {k : ℕ} (hk : 1 ≤ k) (hq : CFSG.Open.IsQuasisimple ↥L) (hI : I ∈ irrSet L)
     (hJ : J ∈ irrSet L) (hfix : fixV L = ⊥) (htop : I ⊔ J = ⊤)
@@ -200,12 +156,12 @@ theorem isL2_of_two [Finite W] {L : Subgroup (MulAut W)} {I J : Subgroup W} {g :
       (MulEquiv.subgroupCongr hψ.symm)
   have hIl2 : IsL2 ↥(autSub L I) (2 * k) := by
     rcases hΩ with h | h
-    · exact isL2_two_mul_of_isOmegaMinus_four hk h
-    · exact LieModel.of_mulEquiv eIJ.symm (isL2_two_mul_of_isOmegaMinus_four hk h)
+    · exact KOB.isL2_of_isOmegaMinus_four hk h
+    · exact LieModel.of_mulEquiv eIJ.symm (KOB.isL2_of_isOmegaMinus_four hk h)
   have hJl2 : IsL2 ↥(autSub L J) (2 * k) := LieModel.of_mulEquiv eIJ hIl2
   have := uc22p22r_lieModel_isSimple_classical (Or.inl rfl) hJl2
   have hZJ : Subgroup.center ↥(autSub L J) = ⊥ :=
-    center_eq_bot_of_isSimpleGroup_of_isQuasisimple (B1Red.isQuasisimple_autSub hLJ hq hneJ)
+    HardMathSupport.Dickson.Bal207.D42Tri.center_eq_bot_of_isQuasisimple (B1Red.isQuasisimple_autSub hLJ hq hneJ)
   have hinj : ∀ l ∈ L, (∀ u ∈ I, l u = u) → l = 1 := by
     intro l hl hlI
     have hkI : (⟨l, hl⟩ : ↥L) ∈ (resTo hLI).ker := by
@@ -254,7 +210,7 @@ theorem normal_case
     fun y hy hyI => mem_normalizer_of_mem_stabSub hsum hI hy hyI
   have hconj : ∀ X ∈ conjSet L Y, X = L := by
     rintro _ ⟨g, hg, rfl⟩
-    exact map_conj_eq_of_normal hLY hLn hg
+    exact w1369_map_conj_eq_self_of_normal hLY hLn hg
   have htop : commV L = ⊤ := by
     rw [eq_top_iff, ← hsum.2]
     exact iSup_le fun X => (congrArg commV (hconj X X.2)).le
@@ -349,7 +305,7 @@ theorem normal_case
         omega
       have hIJt : I ⊔ J = ⊤ := (h3 hlt3).symm.trans htop
       obtain ⟨g, hgY, hsec⟩ := exists_secIsoOn_of_mem_irrSet hW hO2 hirr hL hfixH hsum hI hJ
-      have hg : L.map (MulAut.conj g).toMonoidHom = L := map_conj_eq_of_normal hLY hLn hgY
+      have hg : L.map (MulAut.conj g).toMonoidHom = L := w1369_map_conj_eq_self_of_normal hLY hLn hgY
       have hLJ := le_stabSub_of_mem_irrSet hJ
       have hJfix : J ⊓ fixV L = ⊥ := by rw [hfix, inf_bot_eq]
       have hnatJ := isNaturalClassicalModule_autSub_of_secIsoOn hg hLI hLJ hsec hnat
@@ -365,7 +321,7 @@ theorem normal_case
             ≤ commSub ((I ⊓ fixV (T ⊓ L)) ⊔ (J ⊓ fixV (T ⊓ L))) (Hinf P) :=
               commSub_mono (fixV_le_sup hIJ hIJt hSI hSJ) le_rfl
           _ ≤ commSub (I ⊓ fixV (T ⊓ L)) (Hinf P) ⊔ commSub (J ⊓ fixV (T ⊓ L)) (Hinf P) :=
-              commSub_sup_le _ _ _
+              s15_Three_commSub_sup_le _ _ _
           _ = ⊥ := by rw [hboth.1, hboth.2, sup_bot_eq]
       have hΩ : IsOmegaMinus ↥(autSub L I) 4 k ∨ IsOmegaMinus ↥(autSub L J) 4 k := by
         rcases hsplit with h | h

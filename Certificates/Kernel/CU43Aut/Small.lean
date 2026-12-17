@@ -73,3 +73,18 @@ theorem kRep : allN 9 (fun j => bAnd(Nat.beq (pc (CU43T (Nat.add j 2)) (CU43T (N
 end CertificateChecks.KernelCU43Aut
 
 end
+
+namespace CertificateChecks.KernelU43Cube.Glue
+open CFSG.KC.Enum
+open CFSG.KS
+open CFSG.KS.Raw
+open CFSG.KS.Prim
+open CertificateChecks.KernelCU43Aut
+set_option maxRecDepth 400000
+
+public theorem cK_pidn : cK (pidn 820 10) = true := by
+  have h := kSz
+  simp only [Bool.and_eq_true] at h
+  exact h.1.2
+
+end CertificateChecks.KernelU43Cube.Glue

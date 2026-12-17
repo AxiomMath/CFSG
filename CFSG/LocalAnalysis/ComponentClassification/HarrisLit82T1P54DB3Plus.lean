@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P54DB3Core
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P54DBEight
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.ClassicalInvolution.SolvableCase.SL2Three
 
 public noncomputable section
 
@@ -39,19 +41,6 @@ theorem spinMatrix_plusX_mem_of_comm {n : ℕ} (hn : 3 ≤ n) (hAB : ∃ A B : S
     rw [reGL_blockL_mulVec_inr, ite_eq_right (by rw [pval_ePlus_inr]; omega)]
 
 variable [Finite K]
-
-theorem not_isSquare_neg_one_of_card_three (hK : Nat.card K = 3) : ¬ IsSquare (-1 : K) := by
-  rintro ⟨x, hx⟩
-  have := Fintype.ofFinite K
-  have h2 : (2 : K) ≠ 0 :=
-    CFSG.Semidihedral.OddFieldSL2.two_ne_zero_of_odd_card K (by rw [hK]; decide)
-  have hx0 : x ≠ 0 := by
-    rintro rfl
-    rw [mul_zero] at hx
-    exact one_ne_zero (neg_eq_zero.mp hx)
-  have h := FiniteField.pow_card_sub_one_eq_one x hx0
-  rw [← Nat.card_eq_fintype_card, hK] at h
-  exact h2 (by linear_combination -hx - h)
 
 theorem false_of_plus_odd_three (hK : Nat.card K = 3) {m : ℕ} (hm : 3 ≤ m) (hmo : Odd m)
     {t : spinGroup (quadPlus m K)} (htZ : t ∈ center (spinGroup (quadPlus m K))) (ht1 : t ≠ 1)
@@ -145,7 +134,7 @@ theorem rawF3_eight (hK : Nat.card K = 3) {t : spinGroup (quadPlus 4 K)}
   have h₂C := T1.range_longSL2_le_centralizer F h23 true s
   have h₂s := F3.isSubnormal_range_longSL2_of_odd F h23 hodd hrangeE true s
   rw [hC] at h₂C h₂s
-  obtain ⟨eK⟩ := F3.nonempty_sl2_equiv_zmod_three hK
+  obtain ⟨eK⟩ := ClassicalInvolution.nonempty_mulEquiv_sl2Three_of_natCard_eq_three hK
   refine ⟨F.longSL2 h01 true true (-1), T1.orderOf_longSL2_neg_one F h01 hodd true true, huZ,
     (F.longSL2 h01 true true).range, (F.longSL2 h23 true s).range,
     T1.range_longSL2_le_centralizer F h01 true true,

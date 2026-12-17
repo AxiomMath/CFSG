@@ -33,69 +33,6 @@ universe u
 
 private local instance fact_prime_two : Fact (Nat.Prime 2) := ⟨by decide⟩
 
-/-- Conjugating by `g` maps the centralizer of `x` onto the centralizer of
-`g * x * g⁻¹`. -/
-private theorem map_centralizer_singleton_conj
-    {G : Type u} [Group G] (g x : G) :
-    Subgroup.map (MulAut.conj g).toMonoidHom
-      (Subgroup.centralizer ({x} : Set G)) =
-      Subgroup.centralizer ({g * x * g⁻¹} : Set G) := by
-  let e : G ≃* G := MulAut.conj g
-  apply le_antisymm
-  · intro y hy
-    rcases Subgroup.mem_map.mp hy with ⟨z, hz, hyz⟩
-    rw [Subgroup.mem_centralizer_iff]
-    intro w hw
-    rw [Set.mem_singleton_iff.mp hw]
-    have hzx : z * x = x * z :=
-      (Subgroup.mem_centralizer_iff.mp hz x (by simp)).symm
-    have hmap' : e z * e x = e x * e z := by
-      simpa [map_mul] using congrArg e.toMonoidHom hzx
-    change e z = y at hyz
-    rw [hyz] at hmap'
-    simpa [e, MulAut.conj_apply] using hmap'.symm
-  · intro y hy
-    let z : G := e.symm y
-    have he_x : e x = g * x * g⁻¹ := by simp [e]
-    have hzC : z ∈ Subgroup.centralizer ({x} : Set G) := by
-      rw [Subgroup.mem_centralizer_iff]
-      intro w hw
-      rw [Set.mem_singleton_iff.mp hw]
-      have heq : y * e x = e x * y :=
-        (Subgroup.mem_centralizer_iff.mp hy (e x) (by simpa using he_x)).symm
-      have hmap' : e.symm y * e.symm (e x) = e.symm (e x) * e.symm y := by
-        simpa [map_mul] using congrArg e.symm.toMonoidHom heq
-      simp [e, he_x] at hmap'
-      group at hmap'
-      simpa [z, e, he_x, mul_assoc] using hmap'.symm
-    refine Subgroup.mem_map.mpr ⟨z, hzC, ?_⟩
-    change e (e.symm y) = y
-    exact e.apply_symm_apply y
-
-/-- `O(H)` is normal in `H`. -/
-private theorem oddCoreOf_isNormalIn {G : Type u} [Group G]
-    (H : Subgroup G) : IsNormalIn (oddCoreOf H) H := by
-  refine ⟨?_, ?_⟩
-  · intro x hx
-    rcases (Subgroup.mem_map).1 hx with ⟨y, _hy, rfl⟩
-    exact y.2
-  · intro h hh x hx
-    rcases (Subgroup.mem_map).1 hx with ⟨y, hy, rfl⟩
-    refine Subgroup.mem_map.mpr
-      ⟨(⟨h, hh⟩ : ↥H) * y * (⟨h, hh⟩ : ↥H)⁻¹, ?_, by simp⟩
-    exact (pPrimeCore_normal (p := 2) (G := ↥H)).conj_mem y hy (⟨h, hh⟩ : ↥H)
-
-/-- `F(U)` is normal in `H = C_G(t)`. -/
-private theorem FU_isNormalIn_H {G : Type u} [Group G] [Finite G]
-    (c : CentralizerSetup G) : IsNormalIn c.FU c.H := by
-  change IsNormalIn ((fittingSubgroup (↥c.U)).map c.U.subtype) c.H
-  exact map_characteristic_isNormalIn_of_isNormalIn
-    (K := fittingSubgroup (↥c.U))
-    (hKchar := by infer_instance)
-    (hHnormal := by
-      change IsNormalIn (oddCoreOf c.H) c.H
-      exact oddCoreOf_isNormalIn c.H)
-
 /-- `2 ∈ π(F(Ĥ))`, because `t ∈ O₂(Ĥ) ≤ F(Ĥ)` has order two. -/
 private theorem two_mem_primesOfOrder_fitting_Hhat
     {G : Type u} [Group G] [Finite G]
@@ -221,7 +158,7 @@ public theorem exists_fixed_involution_of_Lemma27Hypothesis
   have hAodd : Nat.Coprime 2 (Nat.card (↥A)) :=
     piCore_compl_odd_card_of_Lemma27Hypothesis hmin c M hM'
   have hAnorm : IsNormalIn A M := by
-    have h := fstar_characteristic_subgroupOf_map_normal_in
+    have h := characteristic_subgroupOf_map_normal_in
       (A := M) (F := fittingSubgroupOf M)
       (K := piCore πᶜ (↥(fittingSubgroupOf M)))
       (piCore_characteristic πᶜ)
@@ -338,7 +275,7 @@ public theorem lemma_2_7_commutator_S_U_not_le_FU
       H' = (Subgroup.centralizer ({c.t} : Set G)).map e.toMonoidHom := by
         rw [← c.H_eq_centralizer]
       _ = Subgroup.centralizer ({g * c.t * g⁻¹} : Set G) :=
-        map_centralizer_singleton_conj g c.t
+        LocalAnalysis.ComponentInitial.map_conj_centralizer_singleton g c.t
       _ = Subgroup.centralizer ({t'} : Set G) := by
         have hg' : g * c.t * g⁻¹ = t' := by
           simpa [e, MulAut.conj_apply] using ht'e
@@ -348,7 +285,7 @@ public theorem lemma_2_7_commutator_S_U_not_le_FU
     have hg' : g * c.t * g⁻¹ = t' := by
       simpa [e, MulAut.conj_apply] using ht'e
     rw [← hg']
-    exact map_centralizer_singleton_conj g c.t
+    exact LocalAnalysis.ComponentInitial.map_conj_centralizer_singleton g c.t
   have hxH' : x ∈ H' := by
     rw [hH'eq, Subgroup.mem_centralizer_iff]
     intro y hy
@@ -492,8 +429,8 @@ public theorem lemma_2_7_commutator_S_U_not_le_FU
     exact hmem
   have hUnormH : IsNormalIn c.U c.H := by
     change IsNormalIn (oddCoreOf c.H) c.H
-    exact oddCoreOf_isNormalIn c.H
-  have hFUnormH : IsNormalIn c.FU c.H := FU_isNormalIn_H c
+    exact oddCore_normal_in_local c.H
+  have hFUnormH : IsNormalIn c.FU c.H := centralizerSetup_FU_isNormalIn_H c
   have hUnormH' : IsNormalIn U' H' := by
     refine ⟨?_, ?_⟩
     · intro y hy

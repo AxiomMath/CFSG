@@ -24,7 +24,6 @@ public import CFSG.ClassicalInvolution.Q3.TL3S8Gold
 public import CFSG.ClassicalInvolution.Q3.TL3S8Sd
 public import CFSG.ClassicalInvolution.Q3.TL4SecIdDatum
 public import CFSG.ClassicalInvolution.SmallCases.NobqFinal
-public import CFSG.Foundations
 public import CFSG.Goldschmidt.Steps.G310Core2
 public import CFSG.Goldschmidt.Steps.G37Core
 public import CFSG.Goldschmidt75.TheoremB
@@ -37,9 +36,15 @@ public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3WeakC
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHigherLinearFieldDeterminant
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.AschbacherCanonicalRemaining
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.ExceptionalEightPlaneCentralizer
-public import CFSG.Permutation.BurnsideSchur
 public import CFSG.Timmesfeld.Moufang.Three
 public import Certificates.Kernel.OmegaEight.Roots127Glue
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Mathlib.Data.List.GetD_2
 
 public section
 
@@ -54,7 +59,7 @@ open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.KC.PCent CFSG.KC.Misc.Arr
 theorem q125m_bitK (m p : Nat) : bitK m p = m.testBit p := by
   unfold bitK
   change Nat.blt 0 (m &&& 1 <<< p) = _
-  rw [Nat.one_shiftLeft, q125_and_two_pow]
+  rw [Nat.one_shiftLeft, CFSG.land_two_pow]
   cases e : m.testBit p
   · first | rfl
   · simp [Nat.blt_eq]
@@ -70,7 +75,7 @@ theorem q125m_card_conj (g : Equiv.Perm (Fin 360)) (K : Subgroup (Equiv.Perm (Fi
 theorem q125m_dsw1_eq (m d A : Nat) :
     dsw1 m d A = m ^^^ ((((m >>> d) ^^^ m) &&& A) ^^^ ((((m >>> d) ^^^ m) &&& A) <<< d)) := by
   unfold dsw1
-  rw [q125sN]
+  rw [CFSG.KS.PF.strictN_eqP]
   rfl
 
 theorem q125m_dsw1_xor (a b d A : Nat) : dsw1 (a ^^^ b) d A = dsw1 a d A ^^^ dsw1 b d A := by
@@ -93,7 +98,7 @@ theorem q125m_dsw1_xor (a b d A : Nat) : dsw1 (a ^^^ b) d A = dsw1 a d A ^^^ dsw
 theorem q125m_dswK_cons (d A : Nat) (t : List (Nat × Nat)) (m : Nat) :
     dswK ((d, A) :: t) m = dswK t (dsw1 m d A) := by
   change strictN (dsw1 m d A) (dswK t) = _
-  rw [q125sN]
+  rw [CFSG.KS.PF.strictN_eqP]
 
 theorem q125m_dswK_xor : ∀ (sw : List (Nat × Nat)) (a b : Nat),
     dswK sw (a ^^^ b) = dswK sw a ^^^ dswK sw b
@@ -210,7 +215,7 @@ theorem q125m_swR_spec (G : Nat → Nat) : ∀ (SW : List (List (Nat × Nat))) (
   | [], r0, h => ⟨by have := Nat.eq_of_beq_eq_true h; simpa using this,
       fun i hi => absurd hi (Nat.not_lt_zero _)⟩
   | sw :: t, r0, h => by
-    rw [q125m_swR_cons, q125sB, q125bAnd] at h
+    rw [q125m_swR_cons, CFSG.KS.PF.strictB_eqP, CFSG.band_true] at h
     obtain ⟨ha, ht⟩ := h
     obtain ⟨hl, hi⟩ := q125m_swR_spec G t (r0 + 1) ht
     refine ⟨by simp only [List.length_cons]; omega, fun i hi' a ha' => ?_⟩
@@ -218,8 +223,8 @@ theorem q125m_swR_spec (G : Nat → Nat) : ∀ (SW : List (List (Nat × Nat))) (
     | zero =>
       have h1 := CFSG.KC.Pack.allN_spec ha a ha'
       beta_reduce at h1
-      rw [q125sB, q125bAnd] at h1
-      exact ⟨q125blt.1 h1.1, Nat.eq_of_beq_eq_true h1.2⟩
+      rw [CFSG.KS.PF.strictB_eqP, CFSG.band_true] at h1
+      exact ⟨CFSG.blt_eq_true.1 h1.1, Nat.eq_of_beq_eq_true h1.2⟩
     | succ i =>
       have := hi i (by simp only [List.length_cons] at hi'; omega) a ha'
       have e : r0 + 1 + i = r0 + (i + 1) := by omega
@@ -235,17 +240,12 @@ theorem q125m_swAtK (m : Nat) : ∀ (SW : List (List (Nat × Nat))) (l : Nat), l
         Bool.rec (motive := fun _ => Nat) (swAtK t (Nat.sub (l + 1) 1) m) (dswK sw m)
           (Nat.beq (l + 1) 0) := rfl
     have e2 : Nat.sub (l + 1) 1 = l := Nat.add_sub_cancel l 1
-    rw [e, q125nIfF (q125beqF (by omega)), e2, List.getD_cons_succ]
+    rw [e, CFSG.nIf_false (CFSG.nbeqF (by omega)), e2, List.getD_cons_succ]
     exact q125m_swAtK m t l (by simp only [List.length_cons] at h; omega)
-
-theorem q125m_mask9 : mask 9 = 511 := rfl
-
-theorem q125m_PP_S {r : Nat} (hr : r < 8) : CFSG.KC.BfsPin.PP 360 9 (AP.S r) :=
-  E4C.e4c_pp (root_facts hr).2.2.1
 
 theorem q125m_S_apply {r : Nat} (hr : r < 8) (a : Fin 360) :
     ((toPerm 360 9 (AP.S r) a : Fin 360) : Nat) = pg 9 511 (AP.S r) a := by
-  rw [toPerm_apply (q125m_PP_S hr), q125m_mask9]
+  rw [toPerm_apply (q125m_PP_S hr), q125_mask9]
 
 theorem q125m_swaps_len : swaps.length = 8 := by
   have h := (q125m_swR_spec _ swaps 0 (by rw [← q125m_swTie]; exact kSwap125)).1
@@ -319,7 +319,7 @@ theorem q125m_allBlk {b : Nat} {f : Nat → Bool} : ∀ {len : Nat}, allBlk b f 
   | 0, _, i, h1, h2 => absurd h2 (by omega)
   | len + 1, h, i, h1, h2 => by
     have e : allBlk b f (len + 1) = bAnd(f (Nat.add b len), allBlk b f len) := rfl
-    rw [e, q125bAnd] at h
+    rw [e, CFSG.band_true] at h
     by_cases hi : i = b + len
     · subst hi
       exact h.1
@@ -332,12 +332,12 @@ theorem q125m_row {k : Nat} (hk : k < 6300) :
   have h13 : k / 512 < 13 := by omega
   have h := q125mRowsAll (k / 512) h13
   unfold q125Mem at h
-  rw [q125sB] at h
+  rw [CFSG.KS.PF.strictB_eqP] at h
   have h' := q125m_allBlk h k (Nat.mul_div_le k 512) (by
     change k < 512 * (k / 512) + 512
     omega)
   beta_reduce at h'
-  rw [q125bIfT (q125blt.2 hk), q125bAnd] at h'
+  rw [CFSG.q125bIfT (CFSG.blt_eq_true.2 hk), CFSG.band_true] at h'
   exact h'
 
 theorem q125m_rowW_lt (r : Nat) : rowW r < 2 ^ 80 := by
@@ -354,16 +354,16 @@ theorem q125m_tree {k : Nat} (hk : k < 6300) :
       MT k = swAtK swaps (rowW (RT k) % 16 - 1) (MT (rowP (RT k)))) := by
   have h := (q125m_row hk).1
   unfold memRowK at h
-  simp only [q125sB] at h
-  have h1 := (q125bAnd.1 h).1
+  simp only [CFSG.KS.PF.strictB_eqP] at h
+  have h1 := (CFSG.band_true.1 h).1
   have e15 : ∀ w : Nat, Nat.land w 15 = w % 16 := fun w => Nat.and_two_pow_sub_one_eq_mod w 4
   have e4 : ∀ w : Nat, Nat.shiftRight w 4 = w / 16 := fun w => Nat.shiftRight_eq_div_pow w 4
   refine ⟨fun hk0 => ?_, fun hk0 => ?_⟩
   · subst hk0
-    rw [q125bIfT (q125beqT rfl), q125bAnd] at h1
+    rw [CFSG.q125bIfT (CFSG.beq_t rfl), CFSG.band_true] at h1
     exact ⟨Nat.eq_of_beq_eq_true h1.1, Nat.eq_of_beq_eq_true h1.2⟩
-  · rw [q125bIfF (q125beqF hk0)] at h1
-    simp only [q125bAnd, Nat.blt_eq] at h1
+  · rw [CFSG.q125bIfF (CFSG.nbeqF hk0)] at h1
+    simp only [CFSG.band_true, Nat.blt_eq] at h1
     obtain ⟨hp, hl0, hl9, hw, hm⟩ := h1
     have hw' := Nat.eq_of_beq_eq_true hw
     have hm' := Nat.eq_of_beq_eq_true hm
@@ -382,13 +382,13 @@ theorem q125m_M0 (p : Fin 360) : (fixMK e4U om0V 240).testBit p = true ↔
     (p : Nat) < 240 ∧ toPerm 360 9 e4U p = p ∧ toPerm 360 9 om0V p = p := by
   obtain ⟨-, -, -, -, -, -, hpu, hpv⟩ := E4C.e4c_pm
   have hu : ∀ q : Fin 360, toPerm 360 9 e4U q = q ↔ pg 9 511 e4U q = q := fun q => by
-    rw [Fin.ext_iff, toPerm_apply hpu, q125m_mask9]
+    rw [Fin.ext_iff, toPerm_apply hpu, q125_mask9]
   have hv : ∀ q : Fin 360, toPerm 360 9 om0V q = q ↔ pg 9 511 om0V q = q := fun q => by
-    rw [Fin.ext_iff, toPerm_apply hpv, q125m_mask9]
+    rw [Fin.ext_iff, toPerm_apply hpv, q125_mask9]
   rw [hu, hv]
   by_cases hp : (p : Nat) < 240
   · have hk := kFixM125
-    rw [q125sB] at hk
+    rw [CFSG.KS.PF.strictB_eqP] at hk
     have h := CFSG.KC.Pack.allN_spec hk p hp
     beta_reduce at h
     rw [q125m_bitK] at h
@@ -399,12 +399,12 @@ theorem q125m_M0 (p : Fin 360) : (fixMK e4U om0V 240).testBit p = true ↔
       cases (fixMK e4U om0V 240).testBit p <;>
         cases bAnd(Nat.beq (pg 9 511 e4U p) p, Nat.beq (pg 9 511 om0V p) p) <;> intro hb <;>
         first | rfl | exact absurd hb (by decide)
-    rw [key, q125bAnd]
+    rw [key, CFSG.band_true]
     constructor
     · rintro ⟨h1, h2⟩
       exact ⟨hp, Nat.eq_of_beq_eq_true h1, Nat.eq_of_beq_eq_true h2⟩
     · rintro ⟨-, h1, h2⟩
-      exact ⟨q125beqT h1, q125beqT h2⟩
+      exact ⟨CFSG.beq_t h1, CFSG.beq_t h2⟩
   · have h0 := (q125m_tree (k := 0) (by norm_num)).1 rfl
     rw [← h0.2, Nat.testBit_lt_two_pow (lt_of_lt_of_le (q125m_MT_lt (k := 0) (by norm_num))
       (Nat.pow_le_pow_right (by norm_num) (by omega)))]
@@ -474,10 +474,10 @@ theorem q125m_sort {i : Nat} (hi : i < 6300) : rowS (RT i) < 6300 ∧
     (i < 6299 → MT (rowS (RT i)) < MT (rowS (RT (i + 1)))) := by
   have h := (q125m_row hi).2
   unfold sortAt at h
-  rw [q125sB, q125bAnd] at h
-  refine ⟨q125blt.1 h.1, fun hi' => ?_⟩
-  rw [q125bIfT (q125blt.2 hi')] at h
-  exact q125blt.1 h.2
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.band_true] at h
+  refine ⟨CFSG.blt_eq_true.1 h.1, fun hi' => ?_⟩
+  rw [CFSG.q125bIfT (CFSG.blt_eq_true.2 hi')] at h
+  exact CFSG.blt_eq_true.1 h.2
 
 theorem q125m_sort_lt : ∀ j < 6300, ∀ i < j, MT (rowS (RT i)) < MT (rowS (RT j)) := by
   intro j
@@ -557,7 +557,7 @@ theorem q125m_e4L : ∀ P ∈ e4L, CFSG.KC.BfsPin.PP 360 9 P ∧ toPerm 360 9 P 
   refine ⟨?_, q125_mem_K0 (List.any_eq_true.2 ⟨P, hP, Nat.beq_refl P⟩)⟩
   simp only [e4L, e4Q, List.mem_cons, List.not_mem_nil, or_false] at hP
   rcases hP with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · exact CFSG.KC.BfsPin.PP.id E4C.ch550106sz
+  · exact CFSG.KC.BfsPin.PP.id CFSG.KD.D42.hn360
   · exact hpx
   · exact hpu
   · exact hpu.mul hpx
@@ -608,11 +608,6 @@ theorem q125m_g0_eq {l : Nat} (hl : l < 3) :
   · exact Nat.eq_of_beq_eq_true e1
   · exact Nat.eq_of_beq_eq_true e2
 
-theorem q125m_mem_getD {α : Type} {l : List α} {d : α} {j : Nat} (h : j < l.length) :
-    l.getD j d ∈ l := by
-  rw [List.getD_eq_getElem _ _ h]
-  exact List.getElem_mem h
-
 theorem q125m_g0_maps {l : Nat} (hl : l < 3) :
     ∀ L ∈ q125Ls, conjSub (toPerm 360 9 (E4C.g0K l)) L ∈ q125Ls := by
   intro L hL
@@ -620,16 +615,16 @@ theorem q125m_g0_maps {l : Nat} (hl : l < 3) :
   have hj4 : j < 4 := hj
   rw [← List.getD_eq_getElem _ ⊥ hj]
   have h := kLists125
-  simp only [q125bAnd] at h
+  simp only [CFSG.band_true] at h
   have h' := CFSG.KC.Pack.allN_spec h.2.2.2 l hl
   beta_reduce at h'
-  rw [q125sB, q125sB, ← q125m_g0_eq hl] at h'
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, ← q125m_g0_eq hl] at h'
   have h'' := CFSG.KC.Pack.allN_spec h' j hj4
   beta_reduce at h''
-  rw [q125sB, q125bAnd] at h''
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.band_true] at h''
   obtain ⟨hj', hall⟩ := h''
   set j' := (g0perm.getD l []).getD j 0
-  have hj'4 : j' < 4 := q125blt.1 hj'
+  have hj'4 : j' < 4 := CFSG.blt_eq_true.1 hj'
   obtain ⟨hF1, hF2, hlen, hcard⟩ := q125m_PL hj4
   obtain ⟨hG1, -, -, hcard'⟩ := q125m_PL hj'4
   have hpg := E4C.e4c_pm.1 l (by omega)
@@ -637,7 +632,7 @@ theorem q125m_g0_maps {l : Nat} (hl : l < 3) :
       (toPerm 360 9 (E4C.g0K l))⁻¹ ∈ q125Ls.getD j' ⊥ := by
     intro e he
     have hmem : (q125PL.getD j []).getD e 0 ∈ q125PL.getD j [] :=
-      q125m_mem_getD (by rw [hlen]; exact he)
+      CFSG.q125m_mem_getD (by rw [hlen]; exact he)
     have hx := List.all_eq_true.1 hall _ hmem
     unfold e4Mem at hx
     obtain ⟨y, hy, hye⟩ := List.any_eq_true.1 hx
@@ -657,7 +652,7 @@ theorem q125m_g0_maps {l : Nat} (hl : l < 3) :
     Subgroup.eq_of_le_of_card_ge hle (by
       rw [hcard', q125m_card_conj, hcard])
   rw [heq]
-  exact q125m_mem_getD hj'4
+  exact CFSG.q125m_mem_getD hj'4
 
 @[expose] noncomputable def q125N : Subgroup (Equiv.Perm (Fin 360)) :=
   E4C.e4H0 ⊓ Subgroup.normalizer (q125K0 : Set (Equiv.Perm (Fin 360)))
@@ -735,12 +730,12 @@ include hP0 hPs
 theorem q125m_word : ∀ wd : List Nat, lets8K wd = true → packW wd < 2 ^ 80 →
     CFSG.KC.BfsPin.PP 360 9 (wO (E4O8.toWord wd)) ∧
       toPerm 360 9 (wO (E4O8.toWord wd)) = P (packW wd)
-  | [], _, _ => ⟨CFSG.KC.BfsPin.PP.id E4C.ch550106sz, by
+  | [], _, _ => ⟨CFSG.KC.BfsPin.PP.id CFSG.KD.D42.hn360, by
       change toPerm 360 9 (pidn 360 9) = P 0
-      rw [toPerm_pidn E4C.ch550106sz, hP0]⟩
+      rw [toPerm_pidn CFSG.KD.D42.hn360, hP0]⟩
   | a :: r, h, hlt => by
     have e1 : lets8K (a :: r) = bAnd(Nat.blt 0 a, bAnd(Nat.blt a 9, lets8K r)) := rfl
-    rw [e1, q125bAnd, q125bAnd, Nat.blt_eq, Nat.blt_eq] at h
+    rw [e1, CFSG.band_true, CFSG.band_true, Nat.blt_eq, Nat.blt_eq] at h
     obtain ⟨ha0, ha9, hr⟩ := h
     have ep : packW (a :: r) = a + 16 * packW r := by
       change a + (packW r <<< 4) = _
@@ -750,13 +745,13 @@ theorem q125m_word : ∀ wd : List Nat, lets8K wd = true → packW wd < 2 ^ 80 �
     obtain ⟨ihp, ihe⟩ := q125m_word r hr (by omega)
     have ew : wO (E4O8.toWord (a :: r)) = pc (AP.S (a - 1)) (wO (E4O8.toWord r)) := by
       change wO (Int.ofNat a :: E4O8.toWord r) = _
-      rw [q125m_wO_cons, q125sN, q125sN]
+      rw [q125m_wO_cons, CFSG.KS.PF.strictN_eqP, CFSG.KS.PF.strictN_eqP]
       have ec : CFSG.KS.Mathieu.icode (Int.ofNat a) = a + a := rfl
       have e0 : Nat.land (a + a) 1 = 0 := by
         change (a + a) &&& 1 = 0
         rw [Nat.and_one_is_mod]
         omega
-      rw [ec, q125nIfT (q125beqT e0)]
+      rw [ec, CFSG.nIf_true (CFSG.beq_t e0)]
       have es : Nat.sub (Nat.shiftRight (a + a) 1) 1 = a - 1 := by
         change (a + a) >>> 1 - 1 = a - 1
         rw [Nat.shiftRight_eq_div_pow]
@@ -776,7 +771,7 @@ theorem q125m_rowsLet : ∀ (E : List (List Nat × (Nat × Nat))), rowsLetK E = 
   | r :: t, h, x, hx => by
     have e : rowsLetK (r :: t) =
         bAnd(Prod.rec (motive := fun _ => Bool) (fun w _ => lets8K w) r, rowsLetK t) := rfl
-    rw [e, q125bAnd] at h
+    rw [e, CFSG.band_true] at h
     rcases List.mem_cons.1 hx with rfl | hx
     · exact h.1
     · exact q125m_rowsLet t h.2 x hx
@@ -791,7 +786,7 @@ theorem q125m_wTie : ∀ (E : List (List Nat × (Nat × Nat))) (k0 : Nat),
       fun i hi => absurd hi (Nat.not_lt_zero _)⟩
   | row :: t, k0, h => by
     change bAnd(Nat.beq (packW row.1) (rowW (RT k0)), strictB (Nat.succ k0) _) = true at h
-    rw [q125bAnd, q125sB] at h
+    rw [CFSG.band_true, CFSG.KS.PF.strictB_eqP] at h
     obtain ⟨h1, h2⟩ := h
     obtain ⟨hl, hi⟩ := q125m_wTie t (k0 + 1) h2
     refine ⟨by simp only [List.length_cons]; omega, fun i hi' => ?_⟩
@@ -810,7 +805,7 @@ theorem q125_wsA : (E4O8.wsA ()).length = 6300 ∧ ∀ k < 6300,
   rw [wsA_pk, e4_ws_getD hk]
   have hrf := e4_row_facts (e4_row_at hk)
   rw [← E4C.e4c_toPerm (e4Pm_iff.1 hrf.2.2.1).1]
-  have hmem : e4MR.getD k ([], (0, 0)) ∈ e4MR := q125m_mem_getD (by rw [e4_len]; exact hk)
+  have hmem : e4MR.getD k ([], (0, 0)) ∈ e4MR := CFSG.q125m_mem_getD (by rw [e4_len]; exact hk)
   have hlet := q125m_rowsLet e4MR kWLet125 _ hmem
   have hpk : packW (e4MR.getD k ([], (0, 0))).1 = rowW (RT k) := by
     have := hw.2 k (by rw [e4_len]; exact hk)

@@ -10,6 +10,7 @@ import CFSG.Quasithin.Vol2.GoldschmidtF134OddDickson
 import CFSG.Quasithin.Vol2.Ch3Sec3InspWalterHolds
 import CFSG.RankThree.PartTwo.KFacts.K71bOutAbelian
 import CFSG.GroupTheory.CoprimeActionSupport.CoprimeAutomorphismFixedQuotientLift
+import CFSG.Shared.Open.GriessAllModelsStatement
 
 public section
 
@@ -26,7 +27,7 @@ theorem uc22s2112r2_center_bar2_eq_bot (hGA : GriessAllModelsStatement) {M L : S
     (hL : L ∈ calC M) {p e : ℕ} (hp2 : p ≠ 2) (h9 : p = 3 → e ≠ 2)
     (hX : LieModel (BarInf L) .PSL 2 p e) : center (Bar2 L) = ⊥ := by
   obtain ⟨φ⟩ := uc22p21k_barInf_equiv_of_calC hL
-  have hdvd := CFSG.RankThree.PartOne.card_center_dvd_of_model hGA
+  have hdvd := Quasithin.RonanF918.card_center_dvd_table_of_model hGA
     (CFSG.Quasithin.A3.isQuasisimple_iff_open.2 hL.2.2)
     ((CFSG.Blueprint.LieModel.of_mulEquiv φ hX).statedClassicalModel (by decide))
   have hgen : genericOrders .PSL 2 p e = (Nat.gcd 2 (p ^ e - 1), 1) := rfl

@@ -15,11 +15,11 @@ theorem not_central_of_irred {G : Type} [Group G] [Finite G] {R N Z0 : Subgroup 
     ¬ ∀ r ∈ R, ∀ n ∈ N, ⁅n, r⁆ ∈ Z0 := by
   intro hall
   obtain ⟨-, hsq, hlt, hmin⟩ := hirr
-  obtain ⟨n, hnN, hnZ⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+  obtain ⟨n, hnN, hnZ⟩ := _root_.exists_mem_notMem_of_lt hlt
   have hZN : Z0 ≤ N := hlt.le
   have hAN : Z0 ⊔ Subgroup.zpowers n ≤ N := sup_le hZN (Subgroup.zpowers_le.mpr hnN)
   have hnorm : n ∈ Subgroup.normalizer (Z0 : Set G) :=
-    (CFSG.RankThree.GF2n.conjSubgroup_eq_self_iff).mp (hZR n (hNR hnN))
+    (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff).mp (hZR n (hNR hnN))
   have hinv : ∀ r ∈ R, conjSubgroup r (Z0 ⊔ Subgroup.zpowers n) = Z0 ⊔ Subgroup.zpowers n := by
     intro r hr
     have hcomm : r * n * r⁻¹ = (⁅n, r⁆)⁻¹ * n := by
@@ -35,7 +35,7 @@ theorem not_central_of_irred {G : Type} [Group G] [Finite G] {R N Z0 : Subgroup 
       rw [Subgroup.map_sup, h0, MonoidHom.map_zpowers]
       exact sup_le le_sup_left (Subgroup.zpowers_le.mpr hmem)
     exact Subgroup.eq_of_le_of_card_ge hle
-      (CFSG.RankThree.GF2n.card_conjSubgroup r (Z0 ⊔ Subgroup.zpowers n)).ge
+      (natCard_conjSubgroup r (Z0 ⊔ Subgroup.zpowers n)).ge
   have hbound : Nat.card ↥(Z0 ⊔ Subgroup.zpowers n) ≤ 2 * Nat.card ↥Z0 := by
     have hD : Subgroup.zpowers (n ^ 2) ≤ Z0 := Subgroup.zpowers_le.mpr (hsq n hnN)
     have hDC : Subgroup.zpowers (n ^ 2) ≤ Subgroup.zpowers n :=

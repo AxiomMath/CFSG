@@ -51,7 +51,7 @@ theorem nm_mem_PN (i : Fin (Tag.rank .E7)) (hi : i ≠ nodeA) : e7Data_valid.nm 
   show (e7Data_valid.xm K (Pi.single i 1) 1 * e7Data_valid.xm K (-Pi.single i 1)
       (-(((1 : Kˣ)⁻¹ : Kˣ) : K)) * e7Data_valid.xm K (Pi.single i 1) 1 : Gp K) ∈ PN K
   exact (PN K).mul_mem ((PN K).mul_mem (xE_mem_linNorm hroot (Or.inl hpr) 1)
-    (xE_mem_linNorm (isRoot_neg hroot) (Or.inl hprn) _)) (xE_mem_linNorm hroot (Or.inl hpr) 1)
+    (xE_mem_linNorm (GF2Type.SmithTypeE.E8.F.isRoot_neg hroot) (Or.inl hprn) _)) (xE_mem_linNorm hroot (Or.inl hpr) 1)
 
 theorem closure_PN_s (H : Subgroup (Gp K)) (hP : PN K ≤ H) (hs : sN K ∈ H) : H = ⊤ := by
   rw [eq_top_iff]

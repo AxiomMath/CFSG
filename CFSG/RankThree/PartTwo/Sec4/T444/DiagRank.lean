@@ -3,47 +3,13 @@ module
 public import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 public import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.RankThree.PartOne.S10.PlaneLocalRankTwoLocal
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec4
 
 open CFSG
-
-theorem ys03_I18_isElemAbelian_sup {H : Type} [Group H] {E₁ E₂ : Subgroup H}
-    (h₁ : CFSG.Assembly.IsElemAbelian 3 E₁) (h₂ : CFSG.Assembly.IsElemAbelian 3 E₂)
-    (hc : ∀ x ∈ E₁, ∀ y ∈ E₂, Commute x y) : CFSG.Assembly.IsElemAbelian 3 (E₁ ⊔ E₂) := by
-  have hpair : (((E₁ : Set H) ∪ (E₂ : Set H))).Pairwise Commute := by
-    intro x hx y hy _
-    rcases hx with hx | hx <;> rcases hy with hy | hy
-    · exact congrArg Subtype.val (h₁.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
-    · exact hc x hx y hy
-    · exact (hc y hy x hx).symm
-    · exact congrArg Subtype.val (h₂.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
-  have hcl : E₁ ⊔ E₂ = Subgroup.closure ((E₁ : Set H) ∪ (E₂ : Set H)) := by
-    rw [Subgroup.closure_union, Subgroup.closure_eq, Subgroup.closure_eq]
-  rw [hcl]
-  refine ⟨Subgroup.isMulCommutative_closure hpair, fun g hg => ?_⟩
-  induction hg using Subgroup.closure_induction with
-  | mem x hx =>
-    rcases hx with hx | hx
-    · exact h₁.2 x hx
-    · exact h₂.2 x hx
-  | one => exact one_pow 3
-  | mul x y hx hy hx1 hy1 =>
-    have hxy : Commute x y := by
-      have hcomm := Subgroup.isMulCommutative_closure hpair
-      exact congrArg Subtype.val (hcomm.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
-    rw [hxy.mul_pow, hx1, hy1, mul_one]
-  | inv x hx hx1 => rw [inv_pow, hx1, inv_one]
-
-theorem card_eq_pow_of_isElemAbelian_three {H : Type} [Group H] [Finite H] {E : Subgroup H}
-    (h : CFSG.Assembly.IsElemAbelian 3 E) : ∃ k : ℕ, Nat.card E = 3 ^ k := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hp : IsPGroup 3 E := fun g => ⟨1, by
-    apply Subtype.ext
-    simpa using h.2 g.1 g.2⟩
-  exact IsPGroup.iff_card.mp hp
 
 theorem ys03_I18_two_factors {H : Type} [Group H] [Finite H]
     (hH : CFSG.Assembly.RankThreeEven.localRank 3 H ≤ 3) {X Y : Subgroup H}
@@ -57,7 +23,7 @@ theorem ys03_I18_two_factors {H : Type} [Group H] [Finite H]
   obtain ⟨E₂, hE₂, h₂, hc₂⟩ := hEY
   have hcomm : ∀ x ∈ E₁, ∀ y ∈ E₂, Commute x y := fun x hx y hy =>
     hXY x (hE₁ hx).1 y (hE₂ hy)
-  have hE := ys03_I18_isElemAbelian_sup h₁ h₂ hcomm
+  have hE := i19_isElemAbelian_sup h₁ h₂ hcomm
   obtain ⟨k, hk⟩ := card_eq_pow_of_isElemAbelian_three hE
   have hcard := (CFSG.GroupTheory.card_sup_mul_card_inf_of_commute E₁ E₂
     (fun x hx y hy => (hcomm x hx y hy).eq)).1
@@ -111,7 +77,7 @@ theorem ys03_I18_three_factors {H : Type} [Group H] [Finite H]
   obtain ⟨E₂, hE₂X, h₂, hc₂⟩ := hE₂
   obtain ⟨E₃, hE₃X, h₃, hc₃⟩ := hE₃
   have hcomm : ∀ x ∈ E₂, ∀ y ∈ E₃, Commute x y := fun x hx y hy => h23 x (hE₂X hx) y (hE₃X hy)
-  have hE := ys03_I18_isElemAbelian_sup h₂ h₃ hcomm
+  have hE := i19_isElemAbelian_sup h₂ h₃ hcomm
   obtain ⟨c, hc⟩ := card_eq_pow_of_isElemAbelian_three hE
   have hcard := (CFSG.GroupTheory.card_sup_mul_card_inf_of_commute E₂ E₃
     (fun x hx y hy => (hcomm x hx y hy).eq)).1

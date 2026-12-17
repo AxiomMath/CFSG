@@ -5,6 +5,7 @@ public import CFSG.Quasithin.H13.NQTermInternalModule
 public import CFSG.Quasithin.SteinbergBMCentralizerRigidityTI
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesBasic
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.ReducedChar
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.CharTwoTransport
 
 public section
 
@@ -57,7 +58,7 @@ theorem quasithinOmegaOneCenter_le_qtnqVc {G : Type} [Group G] [Finite G] {T M :
   have hchar : QuasithinUnique.CharTwo M :=
     QuasithinUnique.charTwo_of_isTwoLocal_of_isSylowTwoOf_le hQ.2.1 hT' hM.1 hTM
   have hcharP : CFSG.IsCharacteristicP 2 M :=
-    QuasithinUnique.EscapingLocal.isCharacteristicP_of_charTwo hchar
+    Ch3E213M.isCharacteristicP_of_charTwo hchar
   have hTs : IsPGroup 2 (T.subgroupOf M) :=
     hT.1.of_equiv (Subgroup.subgroupOfEquivOfLe hTM).symm
   have hTi : ¬ 2 ∣ (T.subgroupOf M).index := fun hd =>

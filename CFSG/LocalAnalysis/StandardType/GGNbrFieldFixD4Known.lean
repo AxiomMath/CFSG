@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGNbrFieldFixD4Defs
 public import CFSG.LocalAnalysis.StandardType.GGNbrFieldFixLabel
 public import CFSG.LocalAnalysis.StandardType.GGNbrFieldFixNsKnownOmegaPlus
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 

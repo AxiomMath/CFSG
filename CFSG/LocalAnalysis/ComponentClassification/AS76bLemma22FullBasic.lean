@@ -2,6 +2,7 @@ module
 
 public import CFSG.GroupTheory.CyclicSylowNormalOddComplement
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma22Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -100,29 +101,8 @@ section Center
 
 variable {P Q : Type*} [Group P] [Group Q]
 
-theorem map_center_of_mulEquiv (e : P ≃* Q) : (center P).map e.toMonoidHom = center Q := by
-  ext y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    rw [mem_center_iff]
-    intro q
-    have h := mem_center_iff.mp hx (e.symm q)
-    have h' := congrArg e h
-    simpa using h'
-  · intro hy
-    refine ⟨e.symm y, ?_, by simp⟩
-    change e.symm y ∈ center P
-    rw [mem_center_iff]
-    intro p
-    have h := mem_center_iff.mp hy (e p)
-    have h' := congrArg e.symm h
-    simpa using h'
-
-theorem card_center_congr (e : P ≃* Q) : Nat.card (center P) = Nat.card (center Q) :=
-  Nat.card_congr (Subgroup.centerCongr e).toEquiv
-
 noncomputable def quotientCenterCongr (e : P ≃* Q) : P ⧸ center P ≃* Q ⧸ center Q :=
-  QuotientGroup.congr (center P) (center Q) e (map_center_of_mulEquiv e)
+  QuotientGroup.congr (center P) (center Q) e (center_map_mulEquiv e)
 
 end Center
 

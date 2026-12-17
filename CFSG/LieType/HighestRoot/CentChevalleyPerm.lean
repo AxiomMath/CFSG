@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.HighestRoot.CentChevalley
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -51,11 +52,6 @@ theorem mem_pairPermuter_of_normalizer
     g ∈ pairPermuter K R := by
   refine ⟨fun β hβ => ⟨β, hβ, fun y => Subgroup.mem_normalizer_iff.1 (h β hβ) y⟩,
     fun β hβ => ⟨β, hβ, fun y => Subgroup.mem_normalizer_iff.1 (inv_mem (h β hβ)) y⟩⟩
-
-theorem mem_iff_conj_mem_of_map_eq {G : Type*} [Group G] {H H' : Subgroup G} {g : G}
-    (h : H.map (MulAut.conj g).toMonoidHom = H') (y : G) : y ∈ H ↔ g * y * g⁻¹ ∈ H' := by
-  rw [← h, Subgroup.mem_map_equiv, MulAut.conj_symm_apply]
-  group
 
 theorem mem_iff_inv_conj_mem_of_map_eq {G : Type*} [Group G] {H H' : Subgroup G} {g : G}
     (h : H.map (MulAut.conj g).toMonoidHom = H') (y : G) :

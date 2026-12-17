@@ -159,7 +159,7 @@ theorem oddQuotMk_notMem_modOdd_zpowers {c w : G} (hc2 : c * c = 1) (hw2 : w * w
   rintro ⟨k, hk, hkx⟩
   have hcC : c ∈ Subgroup.centralizer ({c} : Set G) :=
     Subgroup.mem_centralizer_singleton_iff.mpr rfl
-  rcases mem_zpowers_involution hc2 hk with h1 | h1
+  rcases OddStandard.SmallF3.Omega.mem_zpowers_two hc2 hk with h1 | h1
   · have hk1 : k = 1 := Subtype.ext h1
     rw [hk1, map_one] at hkx
     have := eq_one_of_oddQuotMk_eq_one (a := c) (x := ⟨w, hwC⟩)
@@ -282,9 +282,9 @@ theorem hyp51At_of_vertexFrame {Φ : Set (Subgroup G)} {A : Subgroup G} {c : G}
     fin_cases p
     exacts [⟨1, by decide⟩, ⟨0, by decide⟩, ⟨0, by decide⟩]
   have hdist : ∀ i j : Fin 3, i ≠ j → w i ≠ w j := fun i j h => (V.pair i j h).ne
-  have hc2 : c * c = 1 := Q3C.elem_sq V.elem V.cA
+  have hc2 : c * c = 1 := PhilipHall.Frame.FrameAEmptyPf.elem_sq V.elem V.cA
   have hwC : ∀ i, w i ∈ Subgroup.centralizer ({c} : Set G) := fun i =>
-    Subgroup.mem_centralizer_singleton_iff.mpr (Q3C.elem_comm V.elem (V.memA i) V.cA)
+    Subgroup.mem_centralizer_singleton_iff.mpr (DeltaClosure.comm_of_mem_elemAbelian V.elem (V.memA i) V.cA)
   have hwY : ∀ i, w i ∈ centralizingLayer Φ {c} := fun i => V.AY (V.memA i)
   have hKΦ : ∀ p, K p ∈ centralizingMembers Φ {c} := fun p => by
     obtain ⟨q, hq⟩ := partner p
@@ -304,7 +304,7 @@ theorem hyp51At_of_vertexFrame {Φ : Set (Subgroup G)} {A : Subgroup G} {c : G}
   have hζrange : ∀ i, ζ i ∈ θ.range := fun i => ⟨π ⟨w i, hwY i⟩, rfl⟩
   have hζnot : ∀ i, w i ≠ c → ζ i ∉ modOdd c (Subgroup.zpowers c) := fun i hi =>
     oddQuotMk_notMem_modOdd_zpowers hc2 (hwsq i) (hw1 i) hi
-      (Q3C.elem_comm V.elem V.cA (V.memA i)) (hwC i)
+      (DeltaClosure.comm_of_mem_elemAbelian V.elem V.cA (V.memA i)) (hwC i)
   have claim : ∀ L : Subgroup (OddQuot c), CFSG.IsComponent L → Asc77.MovedByAll A c L →
       ∃ k, L = (θ.comp (D.hom k)).range ∧ D.kind k ≠ CompData.sl23 ∧
         ∀ p, w p ≠ c → modOddIn (centralizingLayer Φ {c}) (K p) ≤ (D.hom k).range := by
@@ -344,8 +344,8 @@ theorem hyp51At_of_vertexFrame {Φ : Set (Subgroup G)} {A : Subgroup G} {c : G}
         exfalso
         obtain ⟨rfl, rfl⟩ := hd4
         have hwcomm : ∀ i j, w i * w j = w j * w i := fun i j =>
-          Q3C.elem_comm V.elem (V.memA i) (V.memA j)
-        have hcw : ∀ i, c * w i = w i * c := fun i => Q3C.elem_comm V.elem V.cA (V.memA i)
+          DeltaClosure.comm_of_mem_elemAbelian V.elem (V.memA i) (V.memA j)
+        have hcw : ∀ i, c * w i = w i * c := fun i => DeltaClosure.comm_of_mem_elemAbelian V.elem V.cA (V.memA i)
         obtain ⟨p, r, hpr, hp, hr, hprc⟩ := exists_pair_prod_ne hdist hwsq hwcomm V.indep
         obtain ⟨R₁, hR₁, hK₁⟩ := exists_fund_of_le_range D (hKfam p) (hs p hp)
           (localFamily_not_le_center hΦ (hKΦ p).1)
@@ -433,7 +433,7 @@ theorem hyp51At_of_vertexFrame {Φ : Set (Subgroup G)} {A : Subgroup G} {c : G}
       have hbb : ∀ b ∈ modOdd c A, b * b = 1 := by
         rintro b ⟨k', hk', rfl⟩
         rw [← map_mul]
-        have : k' * k' = 1 := Subtype.ext (Q3C.elem_sq V.elem hk')
+        have : k' * k' = 1 := Subtype.ext (PhilipHall.Frame.FrameAEmptyPf.elem_sq V.elem hk')
         rw [this, map_one]
       have h2 : ∀ x ∈ Asc77.inducedImage (θ.comp (D.hom k)).range (modOdd c A), x * x = 1 := by
         intro x hx

@@ -22,17 +22,17 @@ open Equiv Perm
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem okCent5_0 : okCent 5 = true := by
+public theorem okCent5_0 : okCent 5 = true := by
   decide +kernel
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem okCent6_1 : okCent 6 = true := by
+public theorem okCent6_1 : okCent 6 = true := by
   decide +kernel
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem okCent7_2 : okCent 7 = true := by
+public theorem okCent7_2 : okCent 7 = true := by
   decide +kernel
 
 end CertificateChecks.Batch5088

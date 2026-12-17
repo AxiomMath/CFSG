@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabSuzU43
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -52,7 +53,7 @@ theorem shapeRkAt_of_subgroup_data_quasi {G : Type} [Group G] {p : ℕ} (hp : p.
   have eL : ↥L' ≃* ↥L := Subgroup.subgroupOfEquivOfLe hLP
   have eE : ↥(E.map C'.subtype) ≃* ↥L := (MulEquiv.subgroupCongr hEmap).trans eL
   have hqE : CFSG.Open.IsQuasisimple ↥(E.map C'.subtype) :=
-    isQuasisimple_of_mulEquiv' eE.symm hq
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv eE.symm hq
   have hpE : p ∣ Nat.card ↥(E.map C'.subtype) := by
     rw [Nat.card_congr eE.toEquiv]; exact hpL
   have ecE : ↥(Subgroup.center ↥(E.map C'.subtype)) ≃* ↥(Subgroup.center ↥L) :=
@@ -134,39 +135,12 @@ theorem rkSpor_Suz_of_equiv_X₀
     exact card_X₀
   exact rkSpor_Suz_of_card_ne b (by omega) (by omega)
 
-theorem alt9_noncomm : ∃ a c : ↥(alternatingGroup (Fin 9)), a * c ≠ c * a := by
-  by_contra hcon
-  push Not at hcon
-  have hx : (Equiv.swap (0 : Fin 9) 1 * Equiv.swap 1 2) ∈ alternatingGroup (Fin 9) :=
-    Equiv.Perm.mem_alternatingGroup.2 (by decide)
-  have hy : (Equiv.swap (0 : Fin 9) 1 * Equiv.swap 2 3) ∈ alternatingGroup (Fin 9) :=
-    Equiv.Perm.mem_alternatingGroup.2 (by decide)
-  have h2 := congrArg Subtype.val (hcon ⟨_, hx⟩ ⟨_, hy⟩)
-  have h3 : (Equiv.swap (0 : Fin 9) 1 * Equiv.swap 1 2) *
-        (Equiv.swap (0 : Fin 9) 1 * Equiv.swap 2 3) ≠
-      (Equiv.swap (0 : Fin 9) 1 * Equiv.swap 2 3) *
-        (Equiv.swap (0 : Fin 9) 1 * Equiv.swap 1 2) := by decide
-  exact h3 h2
-
-theorem card_alt9 : Nat.card ↥(alternatingGroup (Fin 9)) = 181440 := by
-  rw [nat_card_alternatingGroup]
-  simp [Nat.card_eq_fintype_card, Nat.factorial]
-
-theorem alt9_subgroup_data {G : Type} [Group G] {L : Subgroup G}
-    (e : ↥(alternatingGroup (Fin 9)) ≃* ↥L) :
-    IsSimpleGroup ↥L ∧ (∃ a b : ↥L, a * b ≠ b * a) ∧ Nat.card ↥L = 181440 := by
-  have : IsSimpleGroup ↥(alternatingGroup (Fin 9)) := alternatingGroup.isSimpleGroup (by simp)
-  refine ⟨e.symm.isSimpleGroup, ?_, ?_⟩
-  · obtain ⟨a, c, hac⟩ := alt9_noncomm
-    exact ⟨e a, e c, fun h => hac (e.injective (by rw [map_mul, map_mul]; exact h))⟩
-  · rw [← Nat.card_congr e.toEquiv, card_alt9]
-
 theorem rkSpor_Suz_alt9
     (b : Nonempty (CFSG.Blueprint.NativeSporadic.Suz ≃* (TauCeti.CFSGIndex.sporadic .Suz).Group)) :
     RkSpor 3 [.Suz] ↥(alternatingGroup (Fin 9)) := by
   have : IsSimpleGroup (alternatingGroup (Fin 9)) := alternatingGroup.isSimpleGroup (by simp)
   have hZ : Subgroup.center ↥(alternatingGroup (Fin 9)) = ⊥ :=
-    center_eq_bot_of_simple_nonab alt9_noncomm
+    center_eq_bot_of_nonabelian exists_noncomm_alt9
   have hcard : Nat.card (↥(alternatingGroup (Fin 9)) ⧸
       Subgroup.center ↥(alternatingGroup (Fin 9))) = 181440 := by
     rw [Nat.card_congr ((QuotientGroup.quotientMulEquivOfEq hZ).trans

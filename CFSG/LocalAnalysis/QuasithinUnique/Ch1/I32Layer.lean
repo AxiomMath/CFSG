@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.I32Orbit
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.I32Diag
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -17,11 +19,11 @@ omit [Finite Y] in
 theorem le_normalizer_of_conjugate_le {B N' : Subgroup Y}
     (h : ∀ z ∈ N', CFSG.conjugate B z ≤ B) : N' ≤ Subgroup.normalizer (B : Set Y) := by
   intro z hz
-  rw [← BenderBranch.conjugate_eq_iff_mem_normalizer]
+  rw [← OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff]
   refine le_antisymm (h z hz) ?_
   have h1 : CFSG.conjugate (CFSG.conjugate B z⁻¹) z ≤ CFSG.conjugate B z :=
-    BenderBranch.conjugate_mono (h z⁻¹ (N'.inv_mem hz)) z
-  rwa [BenderBranch.conjugate_conjugate, inv_mul_cancel, BenderBranch.conjugate_one] at h1
+    LocalAnalysis.GorensteinLyons.conjugate_mono_wc (h z⁻¹ (N'.inv_mem hz)) z
+  rwa [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, inv_mul_cancel, LiteratureLocal.conjugate_one'] at h1
 
 variable {s : Y}
 
@@ -44,7 +46,7 @@ theorem normalClosure_layer_eq (hs : s * s = 1) {Kb Lb : Subgroup Y}
       change s * y * s⁻¹ = y
       rw [h', mul_inv_cancel_right]
   have hLM : Lb ≤ M := by
-    have : Lb = CFSG.conjugate Lb 1 := (BenderBranch.conjugate_one Lb).symm
+    have : Lb = CFSG.conjugate Lb 1 := (LiteratureLocal.conjugate_one' Lb).symm
     rw [this]
     exact le_iSup₂_of_le (1 : Y) (Subgroup.one_mem _) le_rfl
   have hMA : M ≤ orbitSub s Kb :=
@@ -57,7 +59,7 @@ theorem normalClosure_layer_eq (hs : s * s = 1) {Kb Lb : Subgroup Y}
     refine iSup_le fun y => ?_
     rw [conjugate_iSup]
     refine iSup_le fun hy => ?_
-    rw [BenderBranch.conjugate_conjugate]
+    rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
     exact le_iSup₂_of_le (y * z) (Subgroup.mul_mem _ hy hz) le_rfl
   have hMsub : CFSG.Open.IsSubnormal M ⊤ :=
     isSubnormal_of_le_layer hMlayer (le_normalizer_of_conjugate_le hMconj)
@@ -88,7 +90,7 @@ theorem normalClosure_layer_eq (hs : s * s = 1) {Kb Lb : Subgroup Y}
       refine iSup_le fun y => ?_
       rw [Subgroup.map_iSup]
       refine iSup_le fun hy => ?_
-      have hconj := map_conjugate (MulAut.conj s).toMonoidHom Lb y
+      have hconj := Quasithin.H13.NQRigid.map_conjugate_hom (MulAut.conj s).toMonoidHom Lb y
       rw [hfixmap] at hconj
       rw [hconj]
       refine le_iSup₂_of_le ((MulAut.conj s).toMonoidHom y) ?_ le_rfl
@@ -96,22 +98,6 @@ theorem normalClosure_layer_eq (hs : s * s = 1) {Kb Lb : Subgroup Y}
     rw [conjugate_eq_map_conj hs]
     exact (Subgroup.map_mono hKM).trans hMinv
   exact sup_le hKM hKsM
-
-omit [Finite Y] in
-theorem conj_conj_self (hs : s * s = 1) (y : Y) :
-    (MulAut.conj s) ((MulAut.conj s) y) = y := by
-  have hsinv : s⁻¹ = s := inv_eq_of_mul_eq_one_right hs
-  change s * (s * y * s⁻¹) * s⁻¹ = y
-  rw [hsinv]
-  calc s * (s * y * s) * s = (s * s) * y * (s * s) := by group
-    _ = y := by rw [hs]; simp
-
-omit [Finite Y] in
-theorem conj_eq_self_of_mem_centralizer {x : Y} (hx : x ∈ Subgroup.centralizer ({s} : Set Y)) :
-    (MulAut.conj s) x = x := by
-  have h' : s * x = x * s := (Subgroup.mem_centralizer_singleton_iff.mp hx).symm
-  change s * x * s⁻¹ = x
-  rw [h', mul_inv_cancel_right]
 
 theorem exists_diagonal_hom (hs : s * s = 1) {Kb Lb : Subgroup Y}
     (hK : CFSG.Open.IsComponentOf Kb ⊤) (hne : CFSG.conjugate Kb s ≠ Kb)

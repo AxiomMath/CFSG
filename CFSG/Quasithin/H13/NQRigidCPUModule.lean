@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftAlt
 public import CFSG.GroupTheory.LocalCores.Layer.CentralExtension
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerActorBinary
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -93,7 +94,7 @@ theorem moduleForm_of_mulAut {W₀ : Type} [CommGroup W₀] [Finite W₀] [Nontr
   refine ⟨W, inferInstance, inferInstance, inferInstance, hWnt, L₁.map Ψ.toMonoidHom,
     B₁.map Ψ.toMonoidHom, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · exact CFSG.LocalCores.isQuasisimple_of_mulEquiv (L₁.equivMapOfInjective _ Ψ.injective) hLq
-  · rw [CFSG.QuasithinUnique.Setup.Lift.isIrreducible_iff_invariant]
+  · rw [QuasithinUnique.Setup.SL2Modules.isIrreducible_iff]
     refine ⟨hWnt, fun U hU => ?_⟩
     set U₀ : Subgroup W₀ :=
       { carrier := {x | c x ∈ U}

@@ -2,21 +2,14 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.W183FinSp44Klein
 public import CFSG.LocalAnalysis.WeakClosure81.W183Abs4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
 namespace CFSG.LocalAnalysis.WeakClosure81.Sp44
 
 open CFSG.Quasithin CFSG.Open Subgroup
-
-theorem w183finSp44G2Y_map_conj {G H : Type*} [Group G] [Group H] (σ : G →* H)
-    (A : Subgroup G) (g : G) :
-    (A.map (MulAut.conj g).toMonoidHom).map σ =
-      (A.map σ).map (MulAut.conj (σ g)).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, map_mul]
 
 theorem w183finSp44G2Y_isTISub_map_iff {G H : Type*} [Group G] [Group H] (σ : G ≃* H)
     (A : Subgroup G) :
@@ -53,13 +46,13 @@ theorem w183finSp44G2Y_corConfig_map {G H : Type*} [Group G] [Group H] (σ : G �
   change CorConfig H (A.map f)
   obtain ⟨A', S, y, ⟨gA, hA'eq⟩, hS, hy, hrel, hnn, hcomm⟩ := h
   refine ⟨A'.map f, Subgroup.map f '' S, f y, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · exact ⟨f gA, by rw [hA'eq, w183finSp44G2Y_map_conj]⟩
+  · exact ⟨f gA, by rw [hA'eq, Timmesfeld.RankOne.map_map_conj]⟩
   · rintro _ ⟨X, hX, rfl⟩
     obtain ⟨g, hg⟩ := hS X hX
-    exact ⟨f g, by rw [hg, w183finSp44G2Y_map_conj]⟩
+    exact ⟨f g, by rw [hg, Timmesfeld.RankOne.map_map_conj]⟩
   · intro heq
     apply hy
-    have h1 := w183finSp44G2Y_map_conj f A y
+    have h1 := Timmesfeld.RankOne.map_map_conj f A y
     have h2 : (A.map (MulAut.conj y).toMonoidHom).map f = A.map f := by
       rw [h1]; exact heq
     exact Subgroup.map_injective σ.injective h2
@@ -108,52 +101,18 @@ theorem w183finSp44G2Y_corConfig_map_iff {G H : Type*} [Group G] [Group H] (σ :
   exact h'
 
 
-theorem w183finSp44G2Y_mem_klein_iff {a b x : El} :
-    x ∈ klein a b ↔ x = oneE ∨ x = a ∨ x = b ∨ x = gmulE a b := by
-  rw [klein]
-  simp only [List.mem_cons, List.not_mem_nil, or_false]
-
-theorem w183finSp44G2Y_valid_klein {a b x : El} (ha : validB a = true)
-    (hb : validB b = true) (hx : x ∈ klein a b) : validB x = true := by
-  rw [w183finSp44G2Y_mem_klein_iff] at hx
-  rcases hx with rfl | rfl | rfl | rfl
-  · exact validB_oneE
-  · exact ha
-  · exact hb
-  · exact validB_gmulE ha hb
-
-theorem w183finSp44G2Y_mem_invsA {i : Nat} (hi : i < n127) : invsA[i]! ∈ invs := by
-  rw [invsA, List.getElem!_toArray, List.getElem!_eq_getElem?_getD]
-  have hsome : invs[i]? = some (invs[i]'hi) :=
-    (List.getElem?_eq_some_getElem_iff hi).mpr trivial
-  simpa [hsome] using List.mem_of_getElem? hsome
-
-theorem w183finSp44G2Y_valid_invsA {i : Nat} (hi : i < n127) : validB invsA[i]! = true :=
-  Pel_valid _ (List.mem_filter.mp (w183finSp44G2Y_mem_invsA hi)).1
-
-theorem w183finSp44G2Y_ne_one_of_mem_invs {x : El} (hx : x ∈ invs) : x ≠ oneE := by
-  have hcond := (List.mem_filter.mp hx).2
-  rw [Bool.and_eq_true_iff] at hcond
-  exact of_decide_eq_true hcond.1
-
-theorem w183finSp44G2Y_gmulE_self_of_mem_invs {x : El} (hx : x ∈ invs) :
-    gmulE x x = oneE := by
-  have hcond := (List.mem_filter.mp hx).2
-  rw [Bool.and_eq_true_iff] at hcond
-  exact beq_iff_eq.mp hcond.2
-
 theorem w183finSp44G2Y_valid_a {p : Nat × Nat} (hp : p ∈ pairsL) :
     validB invsA[p.1]! = true := by
   obtain ⟨h12, h2, -⟩ := (mem_pairsL_iff p).mp hp
   have h2n : p.2 < n127 := by
     have : n127 = 127 := invs_length
     rwa [this]
-  exact w183finSp44G2Y_valid_invsA (lt_trans h12 h2n)
+  exact w183finSp44_valid_invsA (lt_trans h12 h2n)
 
 theorem w183finSp44G2Y_valid_b {p : Nat × Nat} (hp : p ∈ pairsL) :
     validB invsA[p.2]! = true := by
   obtain ⟨-, h2, -⟩ := (mem_pairsL_iff p).mp hp
-  refine w183finSp44G2Y_valid_invsA ?_
+  refine w183finSp44_valid_invsA ?_
   have : n127 = 127 := invs_length
   rwa [this]
 
@@ -184,7 +143,7 @@ theorem w183finSp44G2Y_autOf_mem_kleinSub {p : Nat × Nat} (hp : p ∈ pairsL) {
   rw [mem_kleinSub_iff hp]
   constructor
   · rintro ⟨z, hz, hzx⟩
-    have hvz := w183finSp44G2Y_valid_klein (w183finSp44G2Y_valid_a hp)
+    have hvz := w183finSp44G3_valid_klein (w183finSp44G2Y_valid_a hp)
       (w183finSp44G2Y_valid_b hp) hz
     rwa [autOf_inj hvz hx hzx] at hz
   · exact fun hx' => ⟨x, hx', rfl⟩
@@ -199,7 +158,7 @@ theorem w183finSp44G2Y_autOf_mem_map_conjE {p : Nat × Nat} (hp : p ∈ pairsL) 
     rw [Subgroup.mem_map] at hz'
     obtain ⟨s, hs, hsz⟩ := hz'
     obtain ⟨w, hw, hws⟩ := (mem_kleinSub_iff hp s).mp hs
-    have hvw := w183finSp44G2Y_valid_klein (w183finSp44G2Y_valid_a hp)
+    have hvw := w183finSp44G3_valid_klein (w183finSp44G2Y_valid_a hp)
       (w183finSp44G2Y_valid_b hp) hw
     have hconj : conjE g w = z := by
       apply autOf_inj (validB_conjE hg hvw) hz
@@ -209,7 +168,7 @@ theorem w183finSp44G2Y_autOf_mem_map_conjE {p : Nat × Nat} (hp : p ∈ pairsL) 
     exact List.mem_map.mpr ⟨w, hw, hconj⟩
   · intro hz'
     obtain ⟨w, hw, rfl⟩ := List.mem_map.mp hz'
-    have hvw := w183finSp44G2Y_valid_klein (w183finSp44G2Y_valid_a hp)
+    have hvw := w183finSp44G3_valid_klein (w183finSp44G2Y_valid_a hp)
       (w183finSp44G2Y_valid_b hp) hw
     rw [Subgroup.mem_map]
     exact ⟨autOf w, (mem_kleinSub_iff hp (autOf w)).mpr ⟨w, hw, rfl⟩, by
@@ -226,15 +185,15 @@ theorem w183finSp44G2Y_autOf_self_of_klein {p : Nat × Nat} (hp : p ∈ pairsL) 
     rwa [this]
   have h1n : p.1 < n127 := lt_trans h12 h2n
   have ha2 : autOf invsA[p.1]! * autOf invsA[p.1]! = 1 := by
-    rw [← autOf_gmulE hva hva, w183finSp44G2Y_gmulE_self_of_mem_invs
-      (w183finSp44G2Y_mem_invsA h1n), autOf_oneE]
+    rw [← autOf_gmulE hva hva, w183finSp44_gmulE_self_of_mem_invs
+      (w183finSp44_invsA_mem h1n), autOf_oneE]
   have hb2 : autOf invsA[p.2]! * autOf invsA[p.2]! = 1 := by
-    rw [← autOf_gmulE hvb hvb, w183finSp44G2Y_gmulE_self_of_mem_invs
-      (w183finSp44G2Y_mem_invsA h2n), autOf_oneE]
+    rw [← autOf_gmulE hvb hvb, w183finSp44_gmulE_self_of_mem_invs
+      (w183finSp44_invsA_mem h2n), autOf_oneE]
   have hab : autOf invsA[p.1]! * autOf invsA[p.2]! =
       autOf invsA[p.2]! * autOf invsA[p.1]! := by
     rw [← autOf_gmulE hva hvb, ← autOf_gmulE hvb hva, hcomm]
-  rcases w183finSp44G2Y_mem_klein_iff.mp hx with h | h | h | h
+  rcases w183finSp44_mem_klein_iff.mp hx with h | h | h | h
   · rw [h, autOf_oneE, one_mul]
   · rw [h]; exact ha2
   · rw [h]; exact hb2

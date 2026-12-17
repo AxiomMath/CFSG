@@ -11,6 +11,8 @@ import CFSG.FeitThompson.Local.LowRankFittingDerivedNilpotent
 import CFSG.FeitThompson.Local.SmallestPrimeNormalComplementRankTwo
 import CFSG.FeitThompson.Local.FrattiniArgumentNormalSylow
 import CFSG.FeitThompson.Local.ThreePrimeComplementDecomposition
+import CFSG.Mathlib.GroupTheory.Nilpotent
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 namespace CFSG.FeitThompson
 
@@ -22,11 +24,6 @@ set_option maxSynthPendingDepth 3
 open Subgroup QuotientGroup
 
 variable {p q : ℕ} {G : Type*} [Group G] [Finite G]
-
-private theorem exists_eq_pow_of_isPiNumber_singleton {n : ℕ} (hn : n ≠ 0)
-    (h : IsPiNumber ({p} : Set ℕ) n) : ∃ a : ℕ, n = p ^ a :=
-  ⟨_, Nat.eq_prime_pow_of_unique_prime_dvd hn fun {d} hd hdvd =>
-    isPiNumber_iff.1 h d (Nat.mem_primeFactors.2 ⟨hd, hdvd, hn⟩)⟩
 
 omit [Finite G] in
 theorem isHallSubgroup_compl_singleton_of_index_eq_pow {K : Subgroup G} (hp : p.Prime)
@@ -70,7 +67,7 @@ theorem natCard_fittingPiPart_singleton (hp : p.Prime) (G : Type*) [Group G] [Fi
     Nat.card ↥(fittingPiPart ({p} : Set ℕ) G)
       = p ^ (Nat.card ↥(fittingRaw G)).factorization p := by
   have := fittingRaw_isNilpotent G
-  obtain ⟨a, ha⟩ := exists_eq_pow_of_isPiNumber_singleton (p := p)
+  obtain ⟨a, ha⟩ := exists_eq_pow_of_isPiNumber_singleton (q := p)
     (n := Nat.card ↥(fittingPiPart ({p} : Set ℕ) G)) Nat.card_pos.ne'
     (isPiSubgroup_iff_isPiNumber.1 (isPiSubgroup_fittingPiPart _ _))
   have hfac : (Nat.card ↥(fittingPiPart ({p} : Set ℕ) G)).factorization p
@@ -130,7 +127,7 @@ theorem exists_index_fittingPComplPreimage_eq_pow (p : ℕ) (G : Type*) [Group G
 theorem natCard_mul_relIndex_fittingRaw (p : ℕ) (G : Type*) [Group G] [Finite G] :
     Nat.card ↥(fittingRaw G) * (fittingRaw G).relIndex (fittingPComplPreimage p G)
       = Nat.card ↥(fittingPComplPreimage p G) := by
-  rw [Subgroup.relIndex, ← natCard_subgroupOf_of_le (fittingRaw_le_fittingPComplPreimage p G)]
+  rw [Subgroup.relIndex, ← LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le (fittingRaw_le_fittingPComplPreimage p G)]
   exact Subgroup.card_mul_index _
 
 theorem not_dvd_relIndex_fittingRaw [Group.IsSolvable G] (hp : p.Prime) (hodd : Odd (Nat.card G))
@@ -161,7 +158,7 @@ theorem elementaryAbelianPRank_fittingPComplPreimage_le [Group.IsSolvable G] (hp
     le_trans fittingPiPart_le_fittingRaw (fittingRaw_le_fittingPComplPreimage p G)
   have hcard : Nat.card ↥((fittingPiPart ({p} : Set ℕ) G).subgroupOf (fittingPComplPreimage p G))
       = p ^ (Nat.card ↥(fittingPComplPreimage p G)).factorization p := by
-    rw [natCard_subgroupOf_of_le hle, natCard_fittingPiPart_singleton hp,
+    rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hle, natCard_fittingPiPart_singleton hp,
       factorization_natCard_fittingPComplPreimage hp hodd hrank]
   have h1 := elementaryAbelianPRank_eq_of_natCard_eq_pow_factorization hp hcard
   have h2 : elementaryAbelianPRank p

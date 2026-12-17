@@ -4,6 +4,7 @@ public import CFSG.RankThree.Chevalley.SteinbergBTTwistedCosetDescent
 public import CFSG.LieType.AlgebraicGroups.RootCoordinateLang
 public import CFSG.RankThree.Chevalley.SteinbergBTNoninnerLocalCore
 public import CFSG.LieType.Chevalley.EvenQuadraticGraphFieldDescent
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public noncomputable section
 
@@ -64,7 +65,7 @@ theorem twisted_E6_field_descent_data_of_prime_order {ℓ f p : ℕ}
   obtain ⟨T, hTdef⟩ : ∃ T, fr ^ d = T := ⟨_, rfl⟩
   have hT : ∀ c, T c = c ^ ℓ ^ d := fun c => by
     rw [← hTdef]
-    exact ringAut_pow_apply_of_frobenius hfr d c
+    exact pow_apply_eq_pow_of_frobenius hfr d c
   have hTη : T ^ (2 * j) = η := by rw [← hTdef, ← pow_mul, ← hkη, mul_left_comm, mul_assoc]
   have hT2p : T ^ (2 * p) = 1 := by
     rw [← hTdef, ← pow_mul, show d * (2 * p) = orderOf fr by rw [hord, ← hdp]; ring,
@@ -82,7 +83,7 @@ theorem twisted_E6_field_descent_data_of_prime_order {ℓ f p : ℕ}
   obtain ⟨ε, hεdef⟩ : ∃ ε, T ^ (p + 1) = ε := ⟨_, rfl⟩
   have hε : ∀ c, ε c = c ^ ℓ ^ (d * (p + 1)) := fun c => by
     rw [← hεdef, ← hTdef, ← pow_mul]
-    exact ringAut_pow_apply_of_frobenius hfr _ c
+    exact pow_apply_eq_pow_of_frobenius hfr _ c
   set r := r₀ * (m + 1) with hrdef
   have hT2 : (T ^ 2) ^ p = 1 := by rw [← pow_mul, hT2p]
   have hηr : η ^ r = ε := by
@@ -154,7 +155,7 @@ theorem twisted_E6_field_descent_data_of_prime_order {ℓ f p : ℕ}
       Units.map (entrywiseHom (iterateFrobenius L ℓ d)) (baseChangeGL (algebraMap K L) w) =
         baseChangeGL (algebraMap K L) (Units.map (entrywiseHom (iterateFrobenius K ℓ d)) w) := by
     intro w
-    rw [units_map_entrywiseHom_eq_baseChangeGL, units_map_entrywiseHom_eq_baseChangeGL,
+    rw [Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
       baseChangeGL_baseChangeGL, baseChangeGL_baseChangeGL, hFdι]
   have hP2K : diagramMap TwistTag.E6 K ^ 2 = 1 := diagramMap_pow_order TwistTag.E6 K
   have hPinvK : (diagramMap TwistTag.E6 K)⁻¹ = diagramMap TwistTag.E6 K := by
@@ -184,7 +185,7 @@ theorem twisted_E6_field_descent_data_of_prime_order {ℓ f p : ℕ}
     apply Subtype.ext
     rw [hβ, hgu, hδ', MulAut.mul_apply, MulAut.mul_apply, MulAut.conj_apply]
     simp only [hxdef, Subgroup.coe_mul, Subgroup.coe_inv, hιH, hcoeΔ, map_mul,
-      map_inv, baseChangeGL_rootDiagUnit]
+      map_inv, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
     group
   have hαrp : (α' ^ r) ^ p = 1 := by rw [← pow_mul, mul_comm, pow_mul, hα'pow, one_pow]
   have hq3 : 3 ≤ ℓ ^ f := by

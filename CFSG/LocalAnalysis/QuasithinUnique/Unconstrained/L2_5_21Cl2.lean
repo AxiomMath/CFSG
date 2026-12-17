@@ -4,6 +4,11 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_21C1
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_21Fin
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_4Aux
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_21A2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -243,11 +248,11 @@ theorem centerless_conjugate {K : Subgroup G}
     (hZ : ∀ x ∈ K, (∀ y ∈ K, x * y = y * x) → x = 1) (g : G) :
     ∀ x ∈ CFSG.conjugate K g, (∀ y ∈ CFSG.conjugate K g, x * y = y * x) → x = 1 := by
   intro x hx hc
-  have hk : g * x * g⁻¹ ∈ K := BenderBranch.mem_conjugate_iff.mp hx
+  have hk : g * x * g⁻¹ ∈ K := ComponentClassification.SolAltLit.mem_conjugate_iff_conj.mp hx
   have h1 : g * x * g⁻¹ = 1 := by
     refine hZ _ hk (fun y hy => ?_)
     have hy' : g⁻¹ * y * g ∈ CFSG.conjugate K g := by
-      rw [BenderBranch.mem_conjugate_iff]
+      rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj]
       have : g * (g⁻¹ * y * g) * g⁻¹ = y := by group
       rw [this]; exact hy
     have h2 := hc _ hy'
@@ -273,7 +278,7 @@ theorem Lv2520.exists_involution_conjugate (h : Lv2520 N t zK) (g : G) :
   obtain ⟨E, hESK, hE4⟩ := h.exists_four_SK
   obtain ⟨e₀, he₀E, he₀1, -⟩ := exists_ne_of_card_four hE4.2 (1 : G)
   refine ⟨g⁻¹ * e₀ * g, ?_, ?_, ?_⟩
-  · rw [BenderBranch.mem_conjugate_iff]
+  · rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj]
     have : g * (g⁻¹ * e₀ * g) * g⁻¹ = e₀ := by group
     rw [this]
     exact N.SK_le_K (hESK he₀E)
@@ -293,7 +298,7 @@ theorem Lv2520.exists_comm_involution_conjugate
   have hzKE : zK ∈ E := h.zK_mem_four hR hESK hE4
   have hzKK : zK ∈ N.K := h.hK0 ▸ h.facts2511.zK_mem
   obtain ⟨v₀, hv₀E, hv₀1, hv₀z⟩ := exists_ne_of_card_four hE4.2 zK
-  have hs' : g * s * g⁻¹ ∈ N.K := BenderBranch.mem_conjugate_iff.mp hs
+  have hs' : g * s * g⁻¹ ∈ N.K := ComponentClassification.SolAltLit.mem_conjugate_iff_conj.mp hs
   have hs'1 : g * s * g⁻¹ ≠ 1 := by
     intro h1
     apply hs1
@@ -306,7 +311,7 @@ theorem Lv2520.exists_comm_involution_conjugate
     h.facts2511.zK_sq hs'2 h.zK_ne_one hs'1
   have hv₀K : v₀ ∈ N.K := N.SK_le_K (hESK hv₀E)
   refine ⟨g⁻¹ * (k * v₀ * k⁻¹) * g, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [BenderBranch.mem_conjugate_iff]
+  · rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj]
     have : g * (g⁻¹ * (k * v₀ * k⁻¹) * g) * g⁻¹ = k * v₀ * k⁻¹ := by group
     rw [this]
     exact N.K.mul_mem (N.K.mul_mem hkK hv₀K) (N.K.inv_mem hkK)
@@ -367,7 +372,7 @@ theorem Lv2520.claim2_exists_third
   have hLK : L ≠ N.K := by
     intro heq
     apply hnorm
-    rw [← BenderBranch.conjugate_eq_iff_mem_normalizer, ← hLdef]
+    rw [← OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff, ← hLdef]
     exact heq
   have hL : IsComponentIn L (Subgroup.centralizer ({i} : Set G)) := by
     rw [hLdef]
@@ -375,7 +380,7 @@ theorem Lv2520.claim2_exists_third
   have hKL : ⁅N.K, L⁆ = ⊥ :=
     (BenderBranch.eq_or_commute_of_isComponentIn hcomp hL).resolve_left (fun h' => hLK h'.symm)
   have hcommKL : ∀ k ∈ N.K, ∀ l ∈ L, k * l = l * k := fun k hk l hl =>
-    BenderBranch.commute_of_commutator_eq_bot hKL hk hl
+    commute_of_commutator_eq_bot hKL hk hl
   have hZL : ∀ x ∈ L, (∀ y ∈ L, x * y = y * x) → x = 1 := by
     rw [hLdef]
     exact centerless_conjugate h.centerless_K u
@@ -383,7 +388,7 @@ theorem Lv2520.claim2_exists_third
     Subgroup.mem_centralizer_singleton_iff.mp (hL.1 hy)
   have hiL : i ∉ L := fun hiL => hi1 (hZL i hiL (fun y hy => (hLC y hy).symm))
   have hLeven : Even (Nat.card ↥L) := by
-    rw [hLdef, BenderBranch.card_conjugate]
+    rw [hLdef, LocalAnalysis.GorensteinLyons.card_conjugate_wc]
     exact h.even_card_K
   have hLconj : ∀ s ∈ L, s ≠ 1 → s * s = 1 →
       ∃ v ∈ L, v ≠ 1 ∧ v ≠ s ∧ v * v = 1 ∧ v * s = s * v := by
@@ -432,7 +437,7 @@ theorem Lv2520.claim2_exists_third
     have hL'L : L' ≠ L := by
       intro heq
       apply htn
-      rw [← BenderBranch.conjugate_eq_iff_mem_normalizer, ← hL'def]
+      rw [← OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff, ← hL'def]
       exact heq
     have htK : t ∈ Subgroup.normalizer (N.K : Set G) :=
       h.centralizer_t_le_normalizer (Subgroup.mem_centralizer_singleton_iff.mpr rfl)
@@ -440,9 +445,9 @@ theorem Lv2520.claim2_exists_third
       intro heq
       apply hLK
       have h1 : CFSG.conjugate L' t⁻¹ = L := by
-        rw [hL'def, BenderBranch.conjugate_conjugate, mul_inv_cancel, BenderBranch.conjugate_one]
+        rw [hL'def, H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel, ComponentClassification.LiteratureLocal.conjugate_one']
       rw [← h1, heq]
-      exact BenderBranch.conjugate_eq_iff_mem_normalizer.mpr ((Subgroup.normalizer _).inv_mem htK)
+      exact OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr ((Subgroup.normalizer _).inv_mem htK)
     have hKL' : ⁅N.K, L'⁆ = ⊥ :=
       (BenderBranch.eq_or_commute_of_isComponentIn hcomp hL').resolve_left
         (fun h' => hL'K h'.symm)
@@ -450,16 +455,16 @@ theorem Lv2520.claim2_exists_third
       (BenderBranch.eq_or_commute_of_isComponentIn hL hL').resolve_left
         (fun h' => hL'L h'.symm)
     have hcommLL' : ∀ l ∈ L, ∀ l' ∈ L', l * l' = l' * l := fun l hl l' hl' =>
-      BenderBranch.commute_of_commutator_eq_bot hLL' hl hl'
+      commute_of_commutator_eq_bot hLL' hl hl'
     have hcommKL' : ∀ k ∈ N.K, ∀ l' ∈ L', k * l' = l' * k := fun k hk l' hl' =>
-      BenderBranch.commute_of_commutator_eq_bot hKL' hk hl'
+      commute_of_commutator_eq_bot hKL' hk hl'
     have hL'C : ∀ y ∈ L', y * i = i * y := fun y hy =>
       Subgroup.mem_centralizer_singleton_iff.mp (hL'.1 hy)
     obtain ⟨e, heL, he1, he2⟩ : ∃ e ∈ L, e ≠ 1 ∧ e * e = 1 := by
       rw [hLdef]
       exact h.exists_involution_conjugate u
     have he'L' : t * e * t⁻¹ ∈ L' := by
-      rw [hL'def, BenderBranch.mem_conjugate_iff]
+      rw [hL'def, ComponentClassification.SolAltLit.mem_conjugate_iff_conj]
       have : t * (t * e * t⁻¹) * t⁻¹ = e := by
         calc t * (t * e * t⁻¹) * t⁻¹ = (t * t) * e * (t⁻¹ * t⁻¹) := by group
           _ = e := by rw [hti, ht2]; group
@@ -514,16 +519,16 @@ theorem Lv2520.claim2_exists_third
       exact h2.symm
     · intro hvt
       apply htn
-      refine mem_normalizer_of_forall_mem (fun l hl => ?_)
+      refine mem_normalizer_of_forall_conj_mem (fun l hl => ?_)
       have := hconjL l hl
       rwa [hvt] at this
     · intro hvit
       apply htn
-      refine mem_normalizer_of_forall_mem (fun l hl => ?_)
+      refine mem_normalizer_of_forall_conj_mem (fun l hl => ?_)
       have h1 := hconjL l hl
       rw [hvit] at h1
       have hmem : t * l * t⁻¹ ∈ L' := by
-        rw [hL'def, BenderBranch.mem_conjugate_iff]
+        rw [hL'def, ComponentClassification.SolAltLit.mem_conjugate_iff_conj]
         have : t * (t * l * t⁻¹) * t⁻¹ = l := by
           calc t * (t * l * t⁻¹) * t⁻¹ = (t * t) * l * (t⁻¹ * t⁻¹) := by group
             _ = l := by rw [hti, ht2]; group
@@ -630,7 +635,7 @@ theorem Lv2520.claim2_false (h : Lv2520 N t zK) (hR : DS.DSData R) {i v : G} (hi
   have hcK : c ∈ Subgroup.normalizer (N.K : Set G) := h.centralizer_t_le_normalizer hcD
   have hE'S : CFSG.conjugate E c ≤ N.SC := by
     intro y hy
-    rw [BenderBranch.mem_conjugate_iff] at hy
+    rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj] at hy
     have hyS' : c * y * c⁻¹ ∈ S' := hES' hy
     rw [hSc] at hyS'
     obtain ⟨s, hs, hsy⟩ := Subgroup.mem_map.mp hyS'
@@ -648,15 +653,15 @@ theorem Lv2520.claim2_false (h : Lv2520 N t zK) (hR : DS.DSData R) {i v : G} (hi
         _ = c * (k * y) * c⁻¹ := by group
     exact mul_left_cancel (mul_right_cancel h2)
   have hE''SCx : CFSG.conjugate (CFSG.conjugate E c) N.x ≤ N.SCx :=
-    BenderBranch.conjugate_mono hE'S N.x
+    LocalAnalysis.GorensteinLyons.conjugate_mono_wc hE'S N.x
   have hE''S : CFSG.conjugate (CFSG.conjugate E c) N.x ≤ N.S := hE''SCx.trans h.SCx_le_S
   have hE''A : CFSG.conjugate (CFSG.conjugate E c) N.x ⊓ N.SC = ⊥ :=
     le_bot_iff.mp (h.SCx_inf_SC ▸ inf_le_inf_right _ hE''SCx)
-  have hEelem : IsElemAbelian 2 E := isElemAbelian_of_forall hEcomm hEsq
+  have hEelem : IsElemAbelian 2 E := SimsF5.atIsElem hEcomm hEsq
   have hE''elem : IsElemAbelian 2 (CFSG.conjugate (CFSG.conjugate E c) N.x) :=
     isElemAbelian_conjugate (isElemAbelian_conjugate hEelem c) N.x
   have h4 := hSB.card_le_four hE''S hE''A hE''elem
-  rw [BenderBranch.card_conjugate, BenderBranch.card_conjugate, hEcard] at h4
+  rw [LocalAnalysis.GorensteinLyons.card_conjugate_wc, LocalAnalysis.GorensteinLyons.card_conjugate_wc, hEcard] at h4
   omega
 
 theorem caseCClaim2 : CaseCClaim2 := by

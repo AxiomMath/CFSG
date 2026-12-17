@@ -5,6 +5,8 @@ public import Certificates.Data.Kernel.MaxD2.Lem45
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.McLLem45Data
 public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.ENatToNat
+import CFSG.Init.Prelude
+import CFSG.Shared.Certificates.Kernel.Spor.RawSiftK
 
 public section
 
@@ -216,7 +218,7 @@ theorem lem45_check_of (H : HypsH D K ZP ZX CZ) {wd : List Int} {tr : List (Nat 
     exact ⟨by simpa using a, b⟩
   simp only [McLLem45.check, McLLem45.wConj, hu, hv, hw, H.hDn, Bool.and_eq_true]
   refine ⟨⟨⟨⟨⟨⟨?_, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩
-  · rw [powT_u hn hc0, id_u hn, eq_u (pw_canon hn hc0 5) (pidn_canon hn)]
+  · rw [powT_u hn hc0, PEnum.idTab_unpack hn, eq_u (pw_canon hn hc0 5) (pidn_canon hn)]
     exact hU5
   · rw [comp_u hc0 hc1, comp_u hc1 hc0, eq_u (cc hc0 hc1) (cc hc1 hc0)]
     have h := H.hUV
@@ -227,11 +229,11 @@ theorem lem45_check_of (H : HypsH D K ZP ZX CZ) {wd : List Int} {tr : List (Nat 
       rfl
     · intro h
       exact absurd h (by decide)
-  · rw [comp_u hWc hWc, id_u hn, eq_u (cc hWc hWc) (pidn_canon hn)]
+  · rw [comp_u hWc hWc, PEnum.idTab_unpack hn, eq_u (cc hWc hWc) (pidn_canon hn)]
     exact hWW
-  · rw [allBelow_iff']
+  · rw [BfsReplay.allBelow_iff]
     intro k hk
-    rw [allBelow_iff']
+    rw [BfsReplay.allBelow_iff]
     intro l hl
     rw [wc_u hn hc0 hWc, wc_u hn hc0 hWc, comp_u (wc_canon hn hc0 hWc k) (wc_canon hn hc0 hWc l),
       comp_u (wc_canon hn hc0 hWc l) (wc_canon hn hc0 hWc k),
@@ -242,14 +244,14 @@ theorem lem45_check_of (H : HypsH D K ZP ZX CZ) {wd : List Int} {tr : List (Nat 
       hNe]
     rfl
   · unfold McLLem45.treeOK
-    rw [allBelow_iff', (c_ngens HC).1]
+    rw [BfsReplay.allBelow_iff, (c_ngens HC).1]
     intro k hk
     obtain ⟨a, b⟩ := hTB k hk
     simp only [Bool.and_eq_true, decide_eq_true_eq]
     exact ⟨a, b⟩
-  · rw [(h_rEnum_eq H).1, rec_size, allBelow_iff']
+  · rw [(h_rEnum_eq H).1, KD.LQT.TL.penumRec_size, BfsReplay.allBelow_iff]
     intro i hi
-    rw [rec_get hi, Bool.or_eq_true]
+    rw [KD.LQT.TL.penumRec_get hi, Bool.or_eq_true]
     rcases covK_spec (hC i hi) with ⟨hj, hz⟩ | ⟨hk, hx⟩
     · left
       refine any_beq_of_mem ((h_mem_zT H).2 ⟨ZX i - 1, by rw [← hnz]; exact hj, ?_⟩)

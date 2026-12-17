@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofX10LinDispa
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofX10LinRecog
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81X10RecChar
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81X10RecConf
+import CFSG.Shared.LieType.Simplicity.Classical
 
 public noncomputable section
 
@@ -109,7 +110,7 @@ theorem fixedTwoComponentsQuasisimple_lin {N : Type} [Group N] [Finite N] {τ : 
     (hN : LieModel N τ n p f) : FixedTwoComponentsQuasisimple N := by
   rcases hτ with rfl | rfl
   · have hn : 2 ≤ n := hadm.2.2.1
-    have hsc := GH74.statedClassicalModel_of_lieModel (by omega) hN
+    have hsc := LieModel.statedClassicalModel_of_ne_zero (by omega) hN
     rcases (show n = 2 ∨ 3 ≤ n by omega) with rfl | hn3
     · have : IsSimpleGroup N := X10Sp.isSimpleGroup_of_lieModel_psl (by norm_num) hN
       obtain ⟨K, _, _, hK, ⟨e⟩⟩ := nonempty_mulEquiv_psl_of_lieModel hadm hN
@@ -126,7 +127,7 @@ theorem fixedTwoComponentsQuasisimple_lin {N : Type} [Group N] [Finite N] {τ : 
       exact h
     · exact fixedTwoComponentsQuasisimple_psl hp2 hn3 hsc
   · have hn : 3 ≤ n := hadm.2.2.1
-    exact fixedTwoComponentsQuasisimple_psu hp2 (GH74.statedClassicalModel_of_lieModel (by omega)
+    exact fixedTwoComponentsQuasisimple_psu hp2 (LieModel.statedClassicalModel_of_ne_zero (by omega)
       hN)
 
 theorem false_of_lin_twoComponent {N : Type} [Group N] [Finite N] {τ : StatedLieTag}
@@ -145,10 +146,10 @@ theorem false_of_lin_twoComponent {N : Type} [Group N] [Finite N] {τ : StatedLi
     rcases hX with ⟨h, -⟩ | ⟨h, -⟩
     · exact GSThmB.X10Rec.isSimpleGroup_of_lieModel_psp h5 h
     · exact X10Sp.isSimpleGroup_of_lieModel_psl (by norm_num) h
-  have hZO := GSThmB.X10Rec.center_eq_pPrimeCore hq hs
+  have hZO := GSThmB.QPUCl.center_eq_pPrimeCore_of_simple hq hs
   have hY : ∀ {t : StatedLieTag} {m e : ℕ}, LieModel (L ⧸ pPrimeCore 2 L) t m p e →
       LieModel (L ⧸ center L) t m p e := fun h =>
-    LieType.CurtisTits.lieModel_of_mulEquiv (QuotientGroup.quotientMulEquivOfEq hZO).symm h
+    LieModel.of_mulEquiv (QuotientGroup.quotientMulEquivOfEq hZO).symm h
   have hα : orderOf α = 2 := orderOf_eq_prime (by rw [pow_two]; exact hα2) hα1
   have hcases : ∃ T : Set (StatedLieTag × ℕ × ℕ), ComponentCases p T L ∧
       (∀ {t m e}, (t, m, e) ∈ T → IsClassicalTag t) ∧

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.I62Pair
 public import CFSG.Quasithin.Background.B2Factorization
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -54,7 +56,7 @@ theorem tiU_eq_commutator {v : G} (hv : v ∈ V) (hvU : v ∉ tiU V A) :
     have e1 := Subgroup.card_ker_mul_card_range φ
     rw [hker, hcU] at e1
     have e3 : Nat.card (tiY V A) = Nat.card (tiU V A) * Nat.card (tiB V A) := by
-      have := B2F.card_sup_mul_card_inf_of_commute (A := tiU V A) (B := tiB V A)
+      have := card_sup_mul_card_inf_of_comm (A := tiU V A) (B := tiB V A)
         fun _ hu _ hb' => hb.comm_tiU_tiB hu hb'
       rw [hb.tiU_inf_tiB, Subgroup.card_bot, mul_one] at this
       exact this
@@ -105,7 +107,7 @@ theorem mem_normalizer_of_conj_mem {g c : G} (hg : g ∈ tiX V A) (hc : c ∈ V)
     exact Subgroup.inf_normalizer_le_normalizer_inf
       ⟨hc'Y, B2F.normalizer_le_normalizer_centralizer V hgc⟩
   have h2 : 2 ∣ Nat.card (tiU V A) :=
-    two_dvd_card_of_ne_bot (B2F.isPGroup_of_isElemAbelian hb.isElemAbelian_tiU) h.ne
+    two_dvd_card_of_ne_bot (G92.isPGroup_two_of_elem hb.isElemAbelian_tiU) h.ne
   have hc'2 : (g * c * g⁻¹) ^ (2 ^ 1) = 1 := by
     rw [pow_one, conj_pow, hb.hV.2 c hc, mul_one, mul_inv_cancel]
   obtain ⟨d, hdU, hd1, hdc⟩ := exists_ne_one_comm_of_normalizes h2 hc'U hc'2
@@ -145,7 +147,7 @@ theorem eq_conjSubgroup_of_conj_mem {g a : G} (hg : g ∈ tiX V A) (ha : a ∈ A
     exact Subgroup.inf_normalizer_le_normalizer_inf
       ⟨ha'Y, B2F.normalizer_le_normalizer_centralizer V hga⟩
   have h2 : 2 ∣ Nat.card (tiU V A) :=
-    two_dvd_card_of_ne_bot (B2F.isPGroup_of_isElemAbelian hb.isElemAbelian_tiU) h.ne
+    two_dvd_card_of_ne_bot (G92.isPGroup_two_of_elem hb.isElemAbelian_tiU) h.ne
   have ha'2 : (g * a * g⁻¹) ^ (2 ^ 1) = 1 := by
     rw [pow_one, conj_pow, hb.hA.2 a ha, mul_one, mul_inv_cancel]
   obtain ⟨d, hdU, hd1, hda⟩ := exists_ne_one_comm_of_normalizes h2 ha'U ha'2
@@ -181,7 +183,7 @@ theorem le_normalizer_of_le {S : Subgroup G} (hSX : S ≤ tiX V A) (hS : IsPGrou
     exact this.2
   have : Group.IsNilpotent ↥S := hS.isNilpotent
   obtain ⟨s, hsN, hsN₀⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent N₀ hlt)
+    exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent N₀ hlt)
   have hsV : (s : G) ∉ Subgroup.normalizer (V : Set G) := fun h' => hsN₀ ⟨s.2, h'⟩
   apply hsV
   refine h.mem_normalizer_of_conj_mem (hSX s.2) hc hcU ?_
@@ -191,11 +193,11 @@ theorem le_normalizer_of_le {S : Subgroup G} (hSX : S ≤ tiX V A) (hS : IsPGrou
 
 theorem exists_conjSubgroup_eq : ∃ x ∈ tiX V A, conjSubgroup A x⁻¹ = V := by
   have hb := h.toBase
-  obtain ⟨S, hS, hVS⟩ := A4.exists_isSylowTwoOf_ge (le_sup_left : V ≤ tiX V A)
-    (B2F.isPGroup_of_isElemAbelian hb.hV)
+  obtain ⟨S, hS, hVS⟩ := Loc442Q.exists_sylowTwo_ge (le_sup_left : V ≤ tiX V A)
+    (G92.isPGroup_two_of_elem hb.hV)
   have hSN := h.le_normalizer_of_le hS.1 hS.2.1 hVS
   obtain ⟨x, hx, hxA⟩ := exists_conj_le_of_isSylowTwoOf hS (le_sup_right : A ≤ tiX V A)
-    (B2F.isPGroup_of_isElemAbelian hb.hA)
+    (G92.isPGroup_two_of_elem hb.hA)
   obtain ⟨a, ha, haB⟩ := h.exists_mem_not_mem'
   have hxa : x * a * x⁻¹ ∈ cjSub x A := by
     rw [mem_cjSub, show x⁻¹ * (x * a * x⁻¹) * x = a by group]

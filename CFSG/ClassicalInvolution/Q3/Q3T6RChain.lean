@@ -3,6 +3,9 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3T6BExact
 public import CFSG.ClassicalInvolution.Q3.Q3T6BLAut
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.ClassicalInvolution.Asc77.AscOddCoreNormalEng
 
 public section
 
@@ -55,14 +58,14 @@ theorem actTriv_conj_mem {δ c g : F} (hc : c * δ = δ * c) (hg : g ∈ actTriv
   · have hI' : Mem3 (conjSub c⁻¹ I) δ := hI.conj_of_commute (inv_comm_of_comm hc)
     have h1 : conjSub g (conjSub c⁻¹ I) = conjSub c⁻¹ I :=
       conjSub_eq_of_mem_normalizer (hg2 _ hI')
-    apply AscHypOmega.mem_normalizer_of_conjSub_eq
+    apply Asc77.ih8_mem_normalizer_of_conjSub_eq
     calc conjSub (c * g * c⁻¹) I = conjSub c (conjSub g (conjSub c⁻¹ I)) := by
           rw [conjSub_mul, conjSub_mul]
       _ = I := by rw [h1, conjSub_conjSub_inv]
 
 theorem exists_three_sq_elements {J : Subgroup F} {t : F} (hJ : Mem3 J t) :
     ∃ a₁ ∈ J, ∃ a₂ ∈ J, a₁ * a₁ = t ∧ a₂ * a₂ = t ∧ (a₁ * a₂) * (a₁ * a₂) = t := by
-  obtain ⟨V, hV⟩ := exists_isSylow2In J
+  obtain ⟨V, hV⟩ := Disconnected.AschTight.Sec7.exists_isSylow2In J
   obtain ⟨a₁, ha₁, a₂, ha₂, h1, h2, h12⟩ := hJ.exists_two_sq_elements hV
   have ha₁₂ : a₁ * a₂ ∈ V := V.mul_mem ha₁ ha₂
   have hpg : IsPGroup 2 (Subgroup.zpowers (a₁ * a₂)) :=
@@ -88,14 +91,14 @@ theorem exists_conj_of_twin_pairs {K K' : Subgroup F} {z : F} (hK : Mem3 K z)
   have hK'M : K' ≤ M := le_sup_right
   set N : Subgroup F := oddCoreOf M with hN
   have hMN : ∀ m ∈ M, m ∈ Subgroup.normalizer (N : Set F) := fun m hm =>
-    AscFusion.mem_normalizer_oddCoreOf_of_mem_normalizer' (Subgroup.le_normalizer hm)
+    Asc77.mem_normalizer_oddCore_of_mem_normalizer (Subgroup.le_normalizer hm)
   have hOK : oddCoreOf K ≤ N := by
-    refine AscFusion.le_oddCoreOf_of_normal_odd ((oddCoreOf_le_self K).trans hKM) ?_
+    refine Disconnected.AschTight.S1911.le_oddCoreOf_of_le_of_odd ((oddCoreOf_le_self K).trans hKM) ?_
       (oddCoreOf_odd_natCard K)
     refine sup_le ?_ ?_
     · exact fun m hm =>
-        AscFusion.mem_normalizer_oddCoreOf_of_mem_normalizer' (Subgroup.le_normalizer hm)
-    · exact fun m hm => AscFusion.mem_normalizer_oddCoreOf_of_mem_normalizer' (hK'N hm)
+        Asc77.mem_normalizer_oddCore_of_mem_normalizer (Subgroup.le_normalizer hm)
+    · exact fun m hm => Asc77.mem_normalizer_oddCore_of_mem_normalizer (hK'N hm)
   have hcN : ∀ u ∈ K, ∀ w ∈ K', ⁅u, w⁆ ∈ N := fun u hu w hw => by
     rw [← commutatorElement_inv]
     exact N.inv_mem (hOK (hK.commutator_mem_of_twin hK' hne hw u hu))
@@ -159,9 +162,9 @@ theorem exists_conj_of_twin_pairs {K K' : Subgroup F} {z : F} (hK : Mem3 K z)
     calc y * y = x * ((κ * κ') * (κ * κ')) * x⁻¹ := by rw [hy]; group
       _ = 1 := by rw [hδ2]; group
   have hxt : IsPGroup 2 (Subgroup.zpowers (a * b)) :=
-    AscFusion.isPGroup_zpowers_of_sq_sq (by rw [hab2]; group)
+    isPGroup_zpowers_of_sq_sq (by rw [hab2]; group)
   have hyt : IsPGroup 2 (Subgroup.zpowers y) :=
-    AscFusion.isPGroup_zpowers_of_sq_sq (by rw [hy2]; group)
+    isPGroup_zpowers_of_sq_sq (by rw [hy2]; group)
   obtain ⟨h, -, hh⟩ := AscFusion.exists_conj_of_odd_coset (oddCoreOf_odd_natCard M) hxt hyt
     (hMN (a * b) (M.mul_mem haM hbM)) hxy
   refine ⟨x⁻¹ * h, ?_⟩

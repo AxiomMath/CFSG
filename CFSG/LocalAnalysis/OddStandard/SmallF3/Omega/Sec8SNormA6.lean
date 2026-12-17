@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8SNorm
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8SNormGL
 import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
 public import Certificates.Certificate442267
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -19,7 +20,7 @@ theorem asc82NormA6_of : Asc82NormA6 := by
     intro a
     apply Subtype.ext
     simpa using hB.1.2 (a : G) a.2
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2)
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := 2)
     (W := ↥B) hcomm hpow (n := 4) hB.2
   let Φ : MulAut ↥B ≃* GL (Fin 4) (ZMod 2) := CFSG.SectionRank.Ccomm.elemAutEquivGL e
   let H₁' : Subgroup (GL (Fin 4) (ZMod 2)) := H₁.map (Φ : MulAut ↥B →* GL (Fin 4) (ZMod 2))

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGBstarLIDTwDFieldRad
 public import CFSG.RankThree.PartOne.KC.OrthogonalFieldDescentFixed
 public import CFSG.HardMathSupport.Foote.ModuleExclusions.Hilbert90
 public import CFSG.RankThree.PartOne.KC.OrthogonalFieldDescentPair
+import CFSG.Mathlib.Algebra.Star.Rat
 
 public section
 
@@ -101,7 +102,7 @@ theorem semiSim_stable_of_plane (hp : p.Prime) (hp2 : p ≠ 2) (S : SemiSim Q p 
       calc y₁ = b⁻¹ • (b • y₁) := by rw [smul_smul, inv_mul_cancel₀ hb, one_smul]
         _ = -(b⁻¹ * a) • y := by rw [h1, smul_neg, smul_smul, neg_smul]
   have hspan := mem_span_of_finrank_two hZ hyZ hy₁Z hind
-  have hself : ∀ u : X, polar Q u u = 0 := fun u => OrthRestOdd.polar_self_eq_zero Q u
+  have hself : ∀ u : X, polar Q u u = 0 := fun u => rckFlagOm_polar_self Q u
   have hβ : polar Q y y₁ ≠ 0 := by
     intro h0
     apply hy0
@@ -189,7 +190,7 @@ theorem exists_fixed_singular (hp : p.Prime) {f : ℕ} (hf : Nat.card K = 2 ^ f)
       rw [S.smul, smul_smul, Finset.prod_range_succ', Function.iterate_succ_apply' (⇑S.G) k v]
       congr 1
       rw [map_prod]
-      simp only [CFSG.HardMathSupport.Foote.ModuleExclusions.pow_succ_apply, pow_zero,
+      simp only [pow_succ_apply, pow_zero,
         RingAut.one_apply]
       ring
   have hG'p : ∀ v, (⇑G')^[p] v = v := by

@@ -5,6 +5,7 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec310Nat
 public import CFSG.RankThree.GF2n.Stroth80.Sec310FC
 public import CFSG.RankThree.GF2n.Stroth80.Sec310Count
 public import CFSG.RankThree.GF2n.Stroth80.Sec310Stmt
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -42,7 +43,7 @@ theorem Ctx.two_le_finrank_Vt (hc : Ctx M Q Z B)
     exact ⟨s, (congrArg Subtype.val hs).symm⟩
   refine iSup₂_le fun m hm => iSup_le fun htm => ?_
   intro l hl
-  have hlR : l ∈ Rt M (LB M Q B) t := conjSubgroup_le_Rt hm htm hl
+  have hlR : l ∈ Rt M (LB M Q B) t := aux_le_Rt hm htm hl
   refine ⟨hlR, fun v hv => ?_⟩
   have hcC : Ctx M Q Z (conjSubgroup m B) := hc.conj_of_mem hm
   have hlLC : l ∈ LB M Q (conjSubgroup m B) := by rw [hc.LB_conj hm]; exact hl
@@ -287,7 +288,7 @@ theorem stroth310SLTransv_of_34 (h34 : Stroth34Statement) : Stroth310SLTransvSta
   have hS : ∀ (c : GaloisField 2 n') (e : M₀.E), e ∈ M₀.img V → c • e ∈ M₀.img V :=
     fun c e he => hc.smul_mem_img_Vt h t c he
   obtain ⟨m, φ, hnorm, ψ, c, hker, hequiv, -, -, hSeq⟩ :=
-    exists_natural_data_of_subspace hc.hyp (hc.Vt_le_Q t) sec39_Z_le_Vt (hc.Rt_le_H0 t)
+    exists_natural_data_of_subspace hc.hyp (hc.Vt_le_Q t) aux_Z_le_Vt (hc.Rt_le_H0 t)
       (hc.Rt_normalizes_Vt hs.mem) (fun _ => Ctx.mem_CN (hc := hc)) h hS
   have hm2 : 2 ≤ m := by
     have := hc.two_le_finrank_Vt h35 hs.mem hR h hS
@@ -312,10 +313,10 @@ theorem stroth310SLTransv_of_34 (h34 : Stroth34Statement) : Stroth310SLTransvSta
     have h35C := stroth_3_5 h34 hC hs.width hs.n_gt hnoC (hs.gen.conj_of_mem hm')
     have hVC : V ≤ QB (conjSubgroup m' B) :=
       hc.Vt_le_QB_conj hs.width hs.n_gt hs.noA2 h35 hs.mem hV hm' htm'
-    have hCV : conjSubgroup m' B ≤ V := sec39_conjB_le_Vt hm' htm'
+    have hCV : conjSubgroup m' B ≤ V := aux_le_Vt hm' htm'
     have hLR : LB M Q (conjSubgroup m' B) ≤ R := by
       rw [hc.LB_conj hm']
-      exact conjSubgroup_le_Rt hm' htm'
+      exact aux_le_Rt hm' htm'
     obtain ⟨b, hbV', -, hu0, -, hP1, hP2, -⟩ := hC.matrix_elation_data hs.width hs.n_gt hnoC
       h35C.2.2.1 h35C.2.2.2 h hCV (le_inf (hc.Vt_le_Q t) hVC) hS (hc.Rt_le_H0 t)
       (hc.Rt_normalizes_Vt hs.mem) hLR φ c hSeq
@@ -335,7 +336,7 @@ theorem stroth310SLTransv_of_34 (h34 : Stroth34Statement) : Stroth310SLTransvSta
       have hRΓ : R ≤ Γ := by
         refine iSup₂_le fun m' hm' => iSup_le fun htm' => ?_
         intro l hl
-        have hlR : l ∈ R := conjSubgroup_le_Rt hm' htm' hl
+        have hlR : l ∈ R := aux_le_Rt hm' htm' hl
         have hlC : l ∈ LB M Q (conjSubgroup m' B) := by rw [hc.LB_conj hm']; exact hl
         refine ⟨⟨l, hlR⟩, ?_, rfl⟩
         obtain ⟨u, hu0, hP1, hP2⟩ := hconj m' hm' htm'

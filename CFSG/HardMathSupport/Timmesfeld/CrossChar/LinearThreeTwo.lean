@@ -2,6 +2,9 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.LinearThreeTwoPlane
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.LinearFamily
+import CFSG.Mathlib.LinearAlgebra.Isomorphisms
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -17,29 +20,13 @@ open CFSG.ComponentClassification.UnbalancedCatalog.EvenLinearSL (mem_semilinear
 
 variable {K : Type} [Field K] [Finite K]
 
-omit [Finite K] in
-theorem units_eq_one_of_card_two (hK : Nat.card K = 2) (u : Kˣ) : u = 1 := by
-  have h1 : Nat.card Kˣ = 1 := by rw [Nat.card_units, hK]
-  exact (Nat.card_eq_one_iff_unique.1 h1).1.elim u 1
-
-omit [Finite K] in
-theorem ringEquiv_eq_one_of_card_two (hK : Nat.card K = 2) (σ : K ≃+* K) : σ = 1 := by
-  ext x
-  by_cases hx : x = 0
-  · rw [hx, map_zero]
-    rfl
-  · have hx1 : x = 1 := by
-      simpa using congrArg Units.val (units_eq_one_of_card_two hK (Units.mk0 x hx))
-    rw [hx1, map_one]
-    rfl
-
 theorem mem_innerAut_of_odd_card_two (hK : Nat.card K = 2) {n : ℕ} (hn : 3 ≤ n)
     {x : MulAut (projectiveSL n K)} (hx : Odd (orderOf x)) :
     x ∈ innerAut (projectiveSL n K) := by
   obtain ⟨A, σ, rfl⟩ := mem_semilinearAutGroup_iff.1 (mem_semilinearAutGroup_of_odd hn hx)
-  rw [ringEquiv_eq_one_of_card_two hK σ, map_one, mul_one]
+  rw [StandardType.ggOmW6dB_ringEquiv_eq_one hK σ, map_one, mul_one]
   have hdet : (A : Matrix (Fin n) (Fin n) K).det = 1 := by
-    have h := congrArg Units.val (units_eq_one_of_card_two hK (GeneralLinearGroup.det A))
+    have h := congrArg Units.val (units_eq_one_of_card_eq_two hK (GeneralLinearGroup.det A))
     rwa [GeneralLinearGroup.val_det_apply] at h
   obtain ⟨g, hg⟩ : ∃ g : SpecialLinearGroup (Fin n) K, SpecialLinearGroup.toGL g = A :=
     ⟨⟨_, hdet⟩, Units.ext rfl⟩
@@ -96,11 +83,11 @@ theorem isLocallyBalancedAbs_psl_three_two (hn : 3 ≤ n) (hF : Nat.card F = 2)
     exact ⟨s, rfl⟩
   set D₀ := D.comap f with hD₀
   have hD₀map : D₀.map f = D := Subgroup.map_comap_eq_self hDf
-  have hD₀el : IsElemAbelian 3 D₀ := isElemAbelian_comap f hf hD
+  have hD₀el : IsElemAbelian 3 D₀ := isElemAbelian_comap' f hf hD
   have hD₀c : Nat.card D₀ = 27 := by
     rw [← Subgroup.card_map_of_injective hf, hD₀map, hcard]
     norm_num
-  have h3 : ((3 : ℕ) : F) ≠ 0 := CFSG.RankThree.PartOne.CTP.natCast_ne_zero_of_not_dvd_card
+  have h3 : ((3 : ℕ) : F) ≠ 0 := LieType.SeitzGeneration.ExcHigh.natCast_ne_zero_of_not_dvd_card
     Nat.prime_three (by rw [hF]; norm_num)
   obtain ⟨E₀, hE₀D, hE₀, hE₀c, v, hv0, hv⟩ :=
     exists_plane_fixing_vector (by omega) (by exact_mod_cast h3) hD₀el hD₀c

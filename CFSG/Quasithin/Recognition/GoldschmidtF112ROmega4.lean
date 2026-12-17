@@ -32,7 +32,7 @@ theorem lieModel_of_isL2Quot {L : Subgroup G} {n : ℕ} (hn : 2 ≤ n)
         _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
     omega
   exact ((QuotientGroup.quotientMulEquivOfEq
-    (CFSG.Quasithin.BlueprintB2.pCore_eq_open_pCore 2 ↥L)).trans e).trans
+    (GH74.QTGen4.Recog.G23.open_pCore_eq 2 ↥L)).trans e).trans
     (CFSG.ClassicalModels.statedLinearModelEquivGaloisPSL (GaloisField 2 n) 2 2 n (by omega)
       hK).symm
 
@@ -56,9 +56,9 @@ theorem isOmega4MinusBlock_of_type {L : Subgroup G} {m : ℕ} (hm : 1 ≤ m) (hB
   have hS := hB.1
   set U := blockU L with hU
   obtain ⟨F, _, _, hF, α, hαs, hαk, β, hβim, hβk, hβe⟩ := hT
-  have hLN : L ≤ Subgroup.normalizer (U : Set G) := H13.Omega4.le_normalizer_blockU L
+  have hLN : L ≤ Subgroup.normalizer (U : Set G) := C1GN.le_normalizer_blockU' L
   have hcomm : IsMulCommutative ↥U :=
-    ⟨⟨fun a b => Subtype.ext (H13.Omega4.blockU_comm hS a.2 b.2)⟩⟩
+    ⟨⟨fun a b => Subtype.ext (AppC.blockU_comm_blockU hS a.2 b.2)⟩⟩
   have : CharP F 2 := charP_of_card_eq_prime_pow hF
   refine ⟨hB, lieModel_of_isL2Quot (by omega) hq, hcomm, F, inferInstance, inferInstance,
     inferInstance, by rw [Nat.card_eq_fintype_card, hF], ?_⟩
@@ -74,7 +74,7 @@ theorem isOmega4MinusBlock_of_type {L : Subgroup G} {m : ℕ} (hm : 1 ≤ m) (hB
     exact ⟨⟨x, Subgroup.mem_subgroupOf.1 hx⟩, Subtype.ext rfl⟩
   have hker : α.ker ≤ c.ker := by
     intro l hl
-    rw [hαk, CFSG.Quasithin.BlueprintB2.pCore_eq_open_pCore] at hl
+    rw [hαk, GH74.QTGen4.Recog.G23.open_pCore_eq] at hl
     have hlQ : (l : G) ∈ blockQ L := ⟨l, hl, rfl⟩
     rw [MonoidHom.mem_ker]
     apply Subtype.ext

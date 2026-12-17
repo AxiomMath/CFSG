@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S14110AuxA4
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.FreeGroup.Basic
 
 public section
 
@@ -9,30 +11,6 @@ namespace CFSG.Quasithin.S14110.Commute
 open Subgroup
 
 variable {G : Type*} [Group G]
-
-theorem two_pow_mod_three (m : ℕ) : 2 ^ m % 3 = 1 ∨ 2 ^ m % 3 = 2 := by
-  induction m with
-  | zero => simp
-  | succ k ih => rw [pow_succ]; omega
-
-theorem mem_of_pow_three_mem {B : Subgroup G} {a : G} (h3 : a ^ 3 ∈ B)
-    (h2 : ∃ m : ℕ, a ^ 2 ^ m = 1) : a ∈ B := by
-  obtain ⟨m, hm⟩ := h2
-  have hmod := two_pow_mod_three m
-  have hdecomp : a ^ 2 ^ m = (a ^ 3) ^ (2 ^ m / 3) * a ^ (2 ^ m % 3) := by
-    rw [← pow_mul, ← pow_add, Nat.div_add_mod]
-  have hr : a ^ (2 ^ m % 3) ∈ B := by
-    have : a ^ (2 ^ m % 3) = ((a ^ 3) ^ (2 ^ m / 3))⁻¹ := by
-      rw [hm] at hdecomp
-      exact eq_inv_of_mul_eq_one_right hdecomp.symm
-    rw [this]
-    exact B.inv_mem (B.pow_mem h3 _)
-  rcases hmod with h | h
-  · rw [h, pow_one] at hr; exact hr
-  · rw [h] at hr
-    have : a = a ^ 3 * (a ^ 2)⁻¹ := by group
-    rw [this]
-    exact B.mul_mem h3 (B.inv_mem hr)
 
 theorem mem_of_sq_mem_of_pow_mem {B : Subgroup G} {a : G} {n : ℕ} (hn : Odd n) (h2 : a ^ 2 ∈ B)
     (hk : a ^ n ∈ B) : a ∈ B := by

@@ -14,7 +14,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesBor
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -27,7 +26,6 @@ public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.A3Structure37Base
 public import CFSG.Quasithin.Background.A3Structure37Comm
 public import CFSG.Quasithin.Background.A3Structure37Frattini
-public import CFSG.Quasithin.Background.A3Structure37KeyBase
 public import CFSG.Quasithin.Background.A3Structure37Schur
 public import CFSG.Quasithin.Background.A3Structure38Part3
 public import CFSG.Quasithin.Background.B1MoreElevenE
@@ -36,7 +34,6 @@ public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B4ModelsIso
 public import CFSG.Quasithin.Background.C2Basic
 public import CFSG.Quasithin.Background.C2Inputs
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -48,8 +45,6 @@ public import CFSG.Quasithin.H13.GoldschmidtU43ModSimple
 public import CFSG.Quasithin.Vol2.Ch1Local
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 public import Certificates.Kernel.J4Count.Cent11Base
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
 
 public section
 
@@ -77,7 +72,7 @@ theorem evalG_rels4_md (h1 : invsOK 820 (genAB tabA tabB) (invArrs 820 (genAB ta
   have h := List.all_eq_true.1 hr r hrm
   have hrep := rep_hWord h1 hE (rels4_lt5 r hrm)
   have hrid : Rep 820 (idA 820) (psi (1 : X₀)) := by rw [map_one]; exact rep_idA
-  exact psi_inj ((eqA_iff hrep hrid).1 h)
+  exact CFSG.LieType.Multipliers.U43.psi_injective ((eqA_iff hrep hrid).1 h)
 
 theorem comm_md (h1 : invsOK 820 (genAB tabA tabB) (invArrs 820 (genAB tabA tabB)) = true)
     (hc : (List.range 4).all (fun i => eqA 820 (compA 820 (hGens 820 tabA tabB)[i]! tabA)
@@ -87,7 +82,7 @@ theorem comm_md (h1 : invsOK 820 (genAB tabA tabB) (invArrs 820 (genAB tabA tabB
   have h := List.all_eq_true.1 hc i (List.mem_range.2 hi)
   have hr := rep_hGens h1 i (by omega)
   have e := (eqA_iff (rep_compA hr rep_tabA) (rep_compA rep_tabA hr)).1 h
-  exact psi_inj (by simpa [map_mul] using e)
+  exact CFSG.LieType.Multipliers.U43.psi_injective (by simpa [map_mul] using e)
 
 theorem card_closure_md_ge
     (h1 : invsOK 820 (genAB tabA tabB) (invArrs 820 (genAB tabA tabB)) = true)

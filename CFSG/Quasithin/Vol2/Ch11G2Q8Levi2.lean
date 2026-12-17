@@ -57,7 +57,7 @@ theorem upart_act (g : ↥(cayleyGroup F)) {w : Ix3 → F} (hw : w ∈ stdF F 2)
   have hw' : w = q6 (w (.inl 0)) 0 0 0 0 (w (.inr 2)) := by
     conv_lhs => rw [q6_eta w]
     rw [h1, h2, h3, h4]
-  rw [hw', q6_F2_decomp, map_add, g2Act_smul, g2Act_smul]
+  rw [hw', q6_F2_decomp, map_add, JonesParshall.g2Act_smul, JonesParshall.g2Act_smul]
   simp only [upart_add, upart_smul]
   funext i
   fin_cases i <;>

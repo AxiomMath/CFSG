@@ -54,26 +54,6 @@ theorem suz_zGammaThree_sylow_facts (hF1 : SuzSylowFacts) (hF2 : TwoSuzSylowFact
     obtain ⟨h1, h2, -⟩ := hF2 ↥L hL.1.1 hZ2 hLty R
     exact ⟨h1, by omega⟩
 
-theorem card_map_of_injOn {H K : Type*} [Group H] [Group K] {f : H →* K} {A : Subgroup H}
-    (hf : Set.InjOn f A) : Nat.card ↥(A.map f) = Nat.card ↥A := by
-  have hbij : Function.Bijective
-      (fun a : ↥A => (⟨f a, Subgroup.mem_map_of_mem f a.2⟩ : ↥(A.map f))) := by
-    constructor
-    · rintro ⟨a, ha⟩ ⟨b, hb⟩ hab
-      exact Subtype.ext (hf ha hb (Subtype.ext_iff.mp hab))
-    · rintro ⟨b, hb⟩
-      obtain ⟨a, ha, rfl⟩ := Subgroup.mem_map.mp hb
-      exact ⟨⟨a, ha⟩, rfl⟩
-  exact (Nat.card_congr (Equiv.ofBijective _ hbij)).symm
-
-theorem isElemTwo_map_of_injective {H K : Type*} [Group H] [Group K] (f : H →* K)
-    {A : Subgroup H} (h : IsElemTwo A) : IsElemTwo (A.map f) := by
-  constructor
-  · rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
-    rw [← map_mul, ← map_mul, h.1 x hx y hy]
-  · rintro _ ⟨x, hx, rfl⟩
-    rw [← map_mul, h.2 x hx, map_one]
-
 theorem suz_wGroup_anchor
     (hF1 : SuzSylowFacts) (hF2 : TwoSuzSylowFacts)
     {t : G} {P W : Subgroup G}
@@ -133,7 +113,7 @@ theorem suz_pair_sylow_fusion_of_seed
       calc 8 = 2 ^ 3 := by norm_num
         _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn3
         _ = Nat.card ↥(A₀ ⊓ centralizer ({b} : Set G)) := hn.symm
-    refine le_trans (hCe.three_le_pRank hC8) (Sol78.pRank_le_of_le ?_)
+    refine le_trans (hCe.three_le_pRank hC8) (GH74.GLS.C3.Layer1.Back.pRank_mono' ?_)
     exact le_inf (inf_le_left.trans hA₀S) inf_le_right
   refine ⟨CFSG.ComponentClassification.AschbacherStrongEmbedding.Lemma34.odd_index_of_sylow_le
     (S := Q) (H := M) (by rw [hQ]; exact hSyl.1), ?_⟩
@@ -323,7 +303,7 @@ theorem suz_pair_zGammaThrees (hF1 : SuzSylowFacts) (hF2 : TwoSuzSylowFacts)
       zGammaThree ((Q : Subgroup X) ⊓ L) := by
     rw [map_zGammaThree_of_injOn L.subtype L.subtype_injective.injOn, hmap₁]
   have hE₁e : IsElemTwo (zGammaThree ((Q : Subgroup X) ⊓ L)) := by
-    rw [← hz₁]; exact isElemTwo_map_of_injective L.subtype hE₁e₀
+    rw [← hz₁]; exact HarrisLit.C3.isElemTwo_map L.subtype hE₁e₀
   have hE₁c : 16 ≤ Nat.card ↥(zGammaThree ((Q : Subgroup X) ⊓ L)) := by
     rw [← hz₁, card_map_of_injOn L.subtype_injective.injOn]; exact hE₁c₀
   have hE₁L : zGammaThree ((Q : Subgroup X) ⊓ L) ≤ L :=
@@ -332,7 +312,7 @@ theorem suz_pair_zGammaThrees (hF1 : SuzSylowFacts) (hF2 : TwoSuzSylowFacts)
     (zGammaThree_le _).trans inf_le_left
   let E₁ : Subgroup X := zGammaThree ((Q : Subgroup X) ⊓ L)
   let E₂ : Subgroup X := E₁.map (MulAut.conj tb).toMonoidHom
-  have hE₂e : IsElemTwo E₂ := isElemTwo_map_of_injective _ hE₁e
+  have hE₂e : IsElemTwo E₂ := HarrisLit.C3.isElemTwo_map _ hE₁e
   have hE₂c : 16 ≤ Nat.card ↥E₂ := by
     change 16 ≤ Nat.card ↥(E₁.map (MulAut.conj tb).toMonoidHom)
     rw [card_map_of_injOn (MulAut.conj tb).injective.injOn]
@@ -425,7 +405,7 @@ theorem inf_oddIn_eq_bot_of_isSylowTwoIn {Y : Type} [Group Y] [Finite Y]
     {M S : Subgroup Y} (hSyl : IsSylowTwoIn S M) : S ⊓ oddIn M = ⊥ := by
   have hOodd : Nat.Coprime 2 (Nat.card (oddIn M)) := by
     rw [oddIn, Subgroup.card_map_of_injective M.subtype_injective]
-    exact CFSG.coprime_card_pPrimeCore 2 ↥M
+    exact LocalAnalysis.GLTheoremA.MI.pPrimeCore_coprime_card_any 2 ↥M
   rw [eq_bot_iff]
   intro x hx
   obtain ⟨hxS, hxO⟩ := Subgroup.mem_inf.mp hx

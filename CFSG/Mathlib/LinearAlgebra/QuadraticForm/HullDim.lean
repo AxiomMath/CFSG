@@ -5,6 +5,8 @@ public import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
 import Mathlib.Algebra.Field.ZMod
 import TauCeti.LinearAlgebra.BilinearForm.Orthogonal
 import TauCeti.LinearAlgebra.QuadraticForm.Radical
+import CFSG.Mathlib.Algebra.Field.ZMod
+import TauCeti.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -354,10 +356,6 @@ theorem two_mul_finrank_le_hullDim {T L : Submodule (ZMod 2) V} (hTL : T ≤ L)
   rw [hullDim]
   omega
 
-private lemma zmod2_eq_zero_or_eq_one (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  revert a
-  decide
-
 private lemma eq_one_of_add_add_eq_one {a b c : ZMod 2} (h : a + b + c = 1) :
     a = 1 ∨ b = 1 ∨ c = 1 := by
   revert h
@@ -405,7 +403,7 @@ theorem exists_Q_eq_one_polar_eq_one (hQ : Q.polarBilin.Nondegenerate)
     have hlt := hU
     rw [hullDim, hEq, hdimL] at hlt
     omega
-  obtain ⟨x, hxL, hxU⟩ := IsConcreteLE.not_le_iff_exists.mp hnotle
+  obtain ⟨x, hxL, hxU⟩ := not_le_iff_exists_mem_notMem.mp hnotle
   have horth : LinearMap.BilinForm.orthogonal (polarBilin Q)
       (LinearMap.BilinForm.orthogonal (polarBilin Q) U) = U :=
     LinearMap.BilinForm.orthogonal_orthogonal hQ hrefl U
@@ -417,15 +415,15 @@ theorem exists_Q_eq_one_polar_eq_one (hQ : Q.polarBilin.Nondegenerate)
   obtain ⟨y, hyL, hBxy⟩ := hxorth
   have hpol : polar Q x y = 1 := by
     rw [polar_comm Q x y, ← QuadraticMap.polarBilin_apply_apply]
-    rcases zmod2_eq_zero_or_eq_one ((polarBilin Q) y x) with h0 | h1
+    rcases zmod2_cases ((polarBilin Q) y x) with h0 | h1
     · exact absurd h0 hBxy
     · exact h1
   have hquad : Q x + Q y + Q (x + y) = 1 := by
     rw [QuadraticMap.map_add Q, hpol]
     rw [show Q x + Q y + (Q x + Q y + 1) = (Q x + Q y) + (Q x + Q y) + 1 by abel,
       CharTwo.add_self_eq_zero, zero_add]
-  rcases zmod2_eq_zero_or_eq_one (Q x) with hx | hx
-  · rcases zmod2_eq_zero_or_eq_one (Q y) with hy | hy
+  rcases zmod2_cases (Q x) with hx | hx
+  · rcases zmod2_cases (Q y) with hy | hy
     · have hxy : Q (x + y) = 1 := by
         simpa only [hx, hy, zero_add] using hquad
       refine ⟨x + y, Submodule.add_mem _ hxL hyL, hxy, y, hyL, ?_⟩
@@ -485,7 +483,7 @@ private lemma exists_polar_eq_one_of_hullDim_add_three (hQ : Q.polarBilin.Nondeg
   push Not at hnoiso
   obtain ⟨k₁, hk₁, k₂, hk₂, hk₁₂⟩ := hnoiso
   refine ⟨k₁, hk₁, k₂, hk₂, ?_⟩
-  rcases zmod2_eq_zero_or_eq_one (polar Q k₁ k₂) with h0 | h1
+  rcases zmod2_cases (polar Q k₁ k₂) with h0 | h1
   · exact absurd h0 hk₁₂
   · exact h1
 
@@ -493,7 +491,7 @@ theorem exists_polar_eq_one_Q_eq_one (hQ : Q.polarBilin.Nondegenerate)
     {U : Submodule (ZMod 2) V} (hU : hullDim Q U + 3 ≤ finrank (ZMod 2) V) {z l : V}
     (hl : l ∈ LinearMap.BilinForm.orthogonal (polarBilin Q) U) (hzl : polar Q z l = 1) :
     ∃ y ∈ LinearMap.BilinForm.orthogonal (polarBilin Q) U, polar Q z y = 1 ∧ Q y = 1 := by
-  rcases zmod2_eq_zero_or_eq_one (Q l) with hQl | hQl
+  rcases zmod2_cases (Q l) with hQl | hQl
   · have hz0 : z ≠ 0 := by
       rintro rfl
       rw [QuadraticMap.polar_zero_left] at hzl

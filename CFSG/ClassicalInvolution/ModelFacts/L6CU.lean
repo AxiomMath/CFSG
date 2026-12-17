@@ -5,20 +5,13 @@ import CFSG.ClassicalInvolution.ModelFacts.L6CUCore
 import CFSG.ClassicalInvolution.ModelFacts.Orth15ChainU
 import CFSG.ClassicalInvolution.RouteD.TypeULocal
 public import CFSG.CharacterTheory.Semidihedral.DihedralQuaternion
-public import CFSG.LieType.Universal.Spin.Roots
-public import CFSG.LieType.Universal.Unitary
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBLinearDescentFixedBasis
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
 import CFSG.ClassicalInvolution.LBalance.Main
-import CFSG.ClassicalInvolution.ModelFacts.OddCover
 import CFSG.ClassicalInvolution.ModelFacts.UnitaryAutAmbient
 import CFSG.ClassicalInvolution.Models.LinearFrames
-import CFSG.ClassicalInvolution.Models.LinearPairs
-import CFSG.ClassicalInvolution.Models.OrthogonalPairs
-import CFSG.ClassicalInvolution.Models.Transfer
 import CFSG.ClassicalInvolution.Models.UnitaryFrames
-import CFSG.ClassicalInvolution.Models.UnitaryPairs
 import CFSG.ClassicalInvolution.RouteD.LocalLift
 import CFSG.ClassicalInvolution.WeakCT.Main
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBAlternatingTransport
@@ -34,6 +27,10 @@ import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
 import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
+import CFSG.ClassicalInvolution.ModelFacts.OddCover.Standard
+import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Anisotropic
+import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Standard
+public import CFSG.LieType.Universal.Unitary.Clause0
 
 public section
 

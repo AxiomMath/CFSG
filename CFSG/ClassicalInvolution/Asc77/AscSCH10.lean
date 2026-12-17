@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscSCH08
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticFlagOrder
 public import CFSG.ClassicalInvolution.Asc77.AscSCH07
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -54,10 +56,6 @@ theorem lam_disj {i j : Fin r} (hij : i ≠ j) {a b : SpecialLinearGroup (Fin 2)
   refine Matrix.SpecialLinearGroup.ext _ _ fun x y => ?_
   fin_cases x <;> fin_cases y <;> simp_all
 
-theorem not_three_dvd_sq_add_one {q : ℕ} (hq : ¬ 3 ∣ q) : ¬ 3 ∣ q ^ 2 + 1 := by
-  have h : q % 3 = 1 ∨ q % 3 = 2 := by omega
-  rcases h with h | h <;> simp [Nat.dvd_iff_mod_eq_zero, Nat.pow_mod, Nat.add_mod, h]
-
 theorem sp_two_factorization_le {K : Type} [Field K] [Finite K] (h3 : ¬ 3 ∣ Nat.card K) :
     (Nat.card (StatedSp 2 K)).factorization 3 ≤
       2 * (Nat.card (SpecialLinearGroup (Fin 2) K)).factorization 3 := by
@@ -79,10 +77,10 @@ theorem sp_two_factorization_le {K : Type} [Field K] [Finite K] (h3 : ¬ 3 ∣ N
     rw [SymplecticFlag.card_statedSp, ← hqdef, show Finset.Icc 1 2 = {1, 2} by decide,
       Finset.prod_pair (by norm_num), ← hq4]
     norm_num
-  rw [e, card_sl2, ← hqdef, Nat.factorization_mul hne4 (mul_ne_zero hne1 (mul_ne_zero hne1 hne2)),
+  rw [e, card_SL_two_D4, ← hqdef, Nat.factorization_mul hne4 (mul_ne_zero hne1 (mul_ne_zero hne1 hne2)),
     Nat.factorization_mul hne1 (mul_ne_zero hne1 hne2), Nat.factorization_mul hne1 hne2,
     Nat.factorization_mul hne3 hne1]
-  simp only [Finsupp.add_apply, h3q, h3q2]
+  simp only [add_apply, h3q, h3q2]
   omega
 
 theorem statedSp_two_perfect_ker_eq_bot_cross {K : Type} [Field K] [Finite K] {ℓ f : ℕ}

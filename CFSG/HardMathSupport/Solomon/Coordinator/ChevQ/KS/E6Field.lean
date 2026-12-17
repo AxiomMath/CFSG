@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.GLTheoremA.CatC.YS04E6F
 import CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisTw.E6
 import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.U6Model
 import CFSG.Goldschmidt.Steps.G37Transport
+import CFSG.Mathlib.Algebra.Star.Rat
 
 public section
 
@@ -147,7 +148,7 @@ theorem inner_of_inndiag_comm_fieldActor {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 
     rw [← pow_orderOf_eq_one σ, hord]
     rfl
   have hσσ : ∀ c, σ (σ c) = c :=
-    CFSG.SeitzReduction.TwistedE6Pilot.sigma_apply_apply_of_sq_eq_one_twistedE6 hσ2
+    sigma_apply_apply_of_sq_eq_one_twistedE6 hσ2
   have h3K : 3 ∣ Nat.card K - 1 := by
     have hq : ℓ ^ f % 3 = 2 := by omega
     have h1 : (ℓ ^ f) ^ 2 % 3 = 1 := by rw [Nat.pow_mod, hq]
@@ -259,12 +260,12 @@ theorem twE6Eight_autImage_structure {X : Type} [Group X] [Finite X] (K B : Subg
   obtain ⟨φ, hφD, hφF⟩ := hF
   have hq := hKc.2.2
   have hS : IsSimpleGroup (↥K ⧸ Subgroup.center ↥K) := hq.2
-  have hna := (OuterFourInAux.D4FixedAux.isQuasisimple_of_open_aux hq).2.2
+  have hna := (Quasithin.B1Red.isQuasisimple_of_open hq).2.2
   have hel : CFSG.Open.IsElemAbelian 3 (autImage B K) := by
     have hB' : CFSG.Open.IsElemAbelian 3 (B ⊓ Subgroup.normalizer (K : Set X)) :=
-      CFSG.LocalAnalysis.GLTheoremA.YS04F.isElemAbelian_of_le' inf_le_left hB.2.1
+      RankThree.PartTwo.Late.item1923Two_isElemAbelian_mono inf_le_left hB.2.1
     exact CFSG.Open.IsElemAbelian.map
-      (CFSG.Goldschmidt.SStarTransport.isElemAbelian_subgroupOf hB' _) _
+      (IsElemAbelian.subgroupOf hB' _) _
   obtain ⟨d, hd, ⟨e⟩⟩ := hLie
   have hkd := kd26_twE6Eight _ hS hna d hd e (autImage B K) hel
   exact ⟨φ, hφD, hφF, fieldAutTwE6_not_inner hφF,

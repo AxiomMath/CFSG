@@ -4,6 +4,8 @@ public import CFSG.Quasithin.EmptyFaithful.S14610Q2
 public import CFSG.Quasithin.EmptyFaithful.ModBA7Perm
 public import CFSG.Quasithin.EmptyFaithful.ModBR4Core
 public import CFSG.Quasithin.EmptyFaithful.ModBR4Syl
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Finite
+import CFSG.Shared.Quasithin.EmptyFaithful.S1469Inputs
 
 public section
 
@@ -32,11 +34,6 @@ theorem isShort_of_alt {T M : Subgroup G} {I I₂ K : Subgroup G} (hK : Concl146
         simp [Nat.factorial]
       omega
   · exact hb.1
-
-theorem card_smul_subgroup {W : Type*} [CommGroup W] (σ : MulAut W) (X : Subgroup W) :
-    Nat.card ↥(σ • X) = Nat.card ↥X := by
-  rw [Subgroup.pointwise_smul_def]
-  exact Subgroup.card_map_of_injective σ.injective
 
 theorem relIndex_dvd_three_of_sylow {X I₂ I : Subgroup G} (hX : IsSylowTwoOf X I) (hXI₂ : X ≤ I₂)
     (hI₂I : I₂ ≤ I) (hs3 : Nonempty (OTwoQuot I₂ ≃* Equiv.Perm (Fin 3))) : X.relIndex I₂ ∣ 3 := by
@@ -76,7 +73,7 @@ theorem rank4U_of_sylow {T M H : Subgroup G} {u : G} {I I₂ K : Subgroup G}
   classical
   have S : Setting146 G T M := c.setting
   have hshort : IsShort2 K := isShort_of_alt hK hA
-  have hWeq : wOf1469 K = blockU K := wOf1469_eq_blockU_of_short hshort
+  have hWeq : wOf1469 K = blockU K := Gold14610.wOf1469_eq_blockU hshort
   rw [hWeq] at hW
   have hVW : VZ T M ≤ blockU K := hWeq ▸ hK.v_le_w
   have hI₂I : I₂ ≤ I := c.gen ▸ le_sup_right

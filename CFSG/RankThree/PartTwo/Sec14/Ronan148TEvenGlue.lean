@@ -20,7 +20,7 @@ theorem inspectSig148L3LocEven_of_list (hList : EvenSimpleList) : InspectSig148L
   have hKq' : IsQuasisimple K := CFSG.LocalCores.isQuasisimple_of_mulEquiv
     ((QuotientGroup.quotientMulEquivOfEq hθ).trans QuotientGroup.quotientBot) hKq
   have hZ : Subgroup.center K = ⊥ :=
-    center_eq_bot_of_isoLThreePi he hiso hKq' (isPGroup_center_of_theta_eq_bot hθ)
+    center_eq_bot_of_isoLThreePi he hiso hKq' (Sec10.Sec10XProof.isPGroup_center_of_theta_eq_bot hθ)
   have : IsSimpleGroup (K ⧸ Subgroup.center K) := hKq'.2.1
   have hKs : IsSimpleGroup K := MulEquiv.isSimpleGroup
     ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm
@@ -46,7 +46,7 @@ theorem inspectSig148L3LocEven_of_list (hList : EvenSimpleList) : InspectSig148L
   · refine (oddL2Excl K 3 2 Nat.prime_three (by norm_num) (by norm_num) hKs hM
       (fun P hP => ?_) _ hE'9 hE'3 hgen').elim
     rw [← Subgroup.card_map_of_injective K.subtype_injective]
-    exact oddThreeRank X 2 e he hiso _ (isElemAbelian_map_subtype hP)
+    exact oddThreeRank X 2 e he hiso _ (LocalAnalysis.GLTheoremB.MovingAround.Lemma1211.isElemAbelian_map_val hP)
   · have hfe' : f * (e / f) = e := Nat.mul_div_cancel' hfe
     have he' : 1 ≤ e / f := Nat.div_pos (Nat.le_of_dvd (by omega) hfe) (by omega)
     have hiso' : Sec4.IsoLThreePi X 2 (f * (e / f)) := by rw [hfe']; exact hiso

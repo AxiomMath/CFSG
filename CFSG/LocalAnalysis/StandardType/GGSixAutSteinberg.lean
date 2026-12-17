@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixAutStructure
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -21,12 +24,6 @@ namespace AutSt
 
 variable {S S' : Type*} [Group S] [Group S']
 
-theorem congr_conj (Θ : S ≃* S') (y : S) :
-    MulAut.congr Θ (MulAut.conj y) = MulAut.conj (Θ y) := by
-  ext x
-  simp only [MulAut.congr_apply, MulEquiv.trans_apply, MulAut.conj_apply, map_mul, map_inv,
-    MulEquiv.apply_symm_apply]
-
 theorem range_conj_congr (Θ : S ≃* S') :
     (MulAut.conj : S' →* MulAut S').range =
       (MulAut.conj : S →* MulAut S).range.map (MulAut.congr Θ).toMonoidHom := by
@@ -35,9 +32,9 @@ theorem range_conj_congr (Θ : S ≃* S') :
   · rintro ⟨x, rfl⟩
     refine ⟨MulAut.conj (Θ.symm x), ⟨_, rfl⟩, ?_⟩
     change MulAut.congr Θ (MulAut.conj (Θ.symm x)) = MulAut.conj x
-    rw [congr_conj, MulEquiv.apply_symm_apply]
+    rw [congr_conj_eq, MulEquiv.apply_symm_apply]
   · rintro ⟨_, ⟨y, rfl⟩, rfl⟩
-    exact ⟨Θ y, (congr_conj Θ y).symm⟩
+    exact ⟨Θ y, (congr_conj_eq Θ y).symm⟩
 
 end AutSt
 
@@ -99,18 +96,6 @@ abbrev fixSub (c : MulAut S) : Subgroup S :=
 
 theorem mem_fixSub {c : MulAut S} {x : S} : x ∈ fixSub c ↔ c x = x :=
   Iff.rfl
-
-theorem eq_one_of_odd_of_mem {Q : Subgroup S} (hQ : IsPGroup 2 Q) {a : S} (ha : a ∈ Q)
-    (hao : Odd (orderOf a)) : a = 1 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.mp hQ) ⟨a, ha⟩
-  rw [Subgroup.orderOf_mk] at hk
-  rw [hk] at hao
-  have hk0 : k = 0 := by
-    by_contra hk0
-    exact (Nat.not_even_iff_odd.mpr hao) ((Nat.even_pow' hk0).mpr even_two)
-  rw [hk0, pow_zero] at hk
-  exact orderOf_eq_one_iff.mp hk
 
 theorem eq_bot_of_fixed_simple {c : MulAut S} (hJ : IsSimpleGroup (fixSub c)) {a : S}
     (ha : c a = a) (ha1 : a ≠ 1) (hao : Odd (orderOf a)) (Q : Subgroup S)

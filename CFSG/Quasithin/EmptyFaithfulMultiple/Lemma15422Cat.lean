@@ -7,7 +7,6 @@ public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
 public import Certificates.Certificate4952
-public import CFSG.Foundations
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LinearAlgebra.LinearGroups.CoordinateData
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
@@ -89,7 +88,7 @@ theorem card_ringEquiv_eq_two {p : ℕ} [hp : Fact p.Prime] [Fintype K]
     rw [ZMod.card, hcard] at h
     exact (Nat.pow_right_injective hp.out.two_le h).symm
   let e : (K ≃+* K) ≃ (K ≃ₐ[ZMod p] K) :=
-    { toFun := fun σ => AlgEquiv.ofRingEquiv (f := σ) fun x => by
+    { toFun := fun σ => AlgEquiv.ofCommutes (e := σ) fun x => by
         have h : σ.toRingHom.comp (algebraMap (ZMod p) K) = algebraMap (ZMod p) K :=
           RingHom.ext_zmod _ _
         exact DFunLike.congr_fun h x

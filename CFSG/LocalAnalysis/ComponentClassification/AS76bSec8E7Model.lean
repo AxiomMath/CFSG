@@ -14,10 +14,8 @@ public import CFSG.CharacterTheory.BrauerThirdMainTheorem.CentralResidueMaps
 public import CFSG.CharacterTheory.BrauerThirdMainTheorem.NormalizerClassLifting
 public import CFSG.CharacterTheory.BrauerThirdMainTheorem.PrincipalClassDefects
 public import CFSG.CharacterTheory.Semidihedral.Principal.DegreeZeroGram
-public import CFSG.ClassicalGroups
 public import CFSG.ClassicalInvolution.ModelFacts.StandardPairChevalley
 public import CFSG.ClassicalInvolution.Models.LinearFrames
-public import CFSG.ClassicalInvolution.Models.LinearPairs
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
 public import CFSG.ClassicalInvolution.WeakCT.Main
 public import CFSG.LieType.Chevalley.C2E6StandardFixedData
@@ -53,6 +51,9 @@ public import CFSG.LocalAnalysis.SectionRank.BruhatLift
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SLTwo
 public import CFSG.LocalAnalysis.SectionRank.LargeReeCover
 public import CFSG.Sporadic.Schreier.TitsOther
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
 
 public noncomputable section
 
@@ -72,33 +73,15 @@ theorem statedClassicalModel_of_mulEquiv_e7
     [Finite K] {m : ℕ} (hm : 1 ≤ m) (hK : Nat.card K = 2 ^ m) {L : Type} [Group L]
     (e : L ≃* rankTwoQuot (e7L K)) :
     CFSG.Assembly.LowTwoRank.StatedClassicalModel L .POmegaPlus 6 2 m :=
-  CFSG.LieType.CurtisTits.statedClassicalModel_of_mulEquiv e.symm
+  Open.StatedAPI.statedClassicalModel_of_mulEquiv e.symm
     (statedClassicalModel_of_lieModel_POmegaPlus (e7L_recognition hm hK).2)
-
-theorem center_SL2_eq_bot_of_charTwo {F : Type} [Field F] [CharP F 2] :
-    center SL(2, F) = ⊥ := by
-  rw [eq_bot_iff_forall]
-  intro A hA
-  obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hA
-  rw [Fintype.card_fin] at hr
-  have h2 : (2 : F) = 0 := by exact_mod_cast CharP.cast_eq_zero F 2
-  have hr1 : r = 1 := by
-    have h0 : (r - 1) ^ 2 = 0 := by linear_combination hr - (r - 1) * h2
-    exact sub_eq_zero.mp (pow_eq_zero_iff two_ne_zero |>.mp h0)
-  subst hr1
-  ext1
-  rw [Matrix.SpecialLinearGroup.coe_one, ← hrA, map_one]
-
-theorem card_SL2_field {F : Type} [Field F] [Finite F] :
-    Nat.card SL(2, F) = Nat.card F * (Nat.card F ^ 2 - 1) :=
-  CFSG.GH74.Generic.BProg.B3.S1IdentSl2.card_sl2
 
 theorem isEmpty_mulEquiv_SL2_of_POmegaPlus {G : Type} [Group G] {L₀ : Subgroup G} {m : ℕ}
     (hm : 1 ≤ m)
     (h : CFSG.Assembly.LowTwoRank.StatedClassicalModel (rankTwoQuot L₀) .POmegaPlus 6 2 m)
     (n : ℕ) : IsEmpty (↥L₀ ≃* SL(2, GaloisField 2 n)) := by
   refine ⟨fun e => ?_⟩
-  have hZSL := center_SL2_eq_bot_of_charTwo (F := GaloisField 2 n)
+  have hZSL := center_SL2_eq_bot' (F := GaloisField 2 n)
   have hZ : center ↥L₀ = ⊥ := by
     rw [eq_bot_iff]
     intro z hz
@@ -112,7 +95,7 @@ theorem isEmpty_mulEquiv_SL2_of_POmegaPlus {G : Type} [Group G] {L₀ : Subgroup
     Nat.card_congr ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).toEquiv
   have hc2 : Nat.card ↥L₀ = Nat.card (GaloisField 2 n) * (Nat.card (GaloisField 2 n) ^ 2 - 1) := by
     rw [Nat.card_congr e.toEquiv]
-    exact card_SL2_field
+    exact card_specialLinearGroup_two
   have : Fintype (GaloisField 2 n) := Fintype.ofFinite _
   obtain ⟨k, -, hk⟩ := FiniteField.card (GaloisField 2 n) 2
   have hF : Nat.card (GaloisField 2 n) = 2 ^ (k : ℕ) := by

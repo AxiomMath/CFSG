@@ -10,6 +10,7 @@ public import Mathlib.Tactic.ENatToNat
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 @[expose] public section
 
@@ -157,12 +158,6 @@ theorem fac_card_A7 : (Nat.card A7).factorization 2 = 3 := by
     Nat.factorization_mul (by norm_num) (by norm_num), Nat.factorization_pow]
   simp [Nat.prime_two.factorization_self,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 315)]
-
-theorem fac_168 : (168 : ℕ).factorization 2 = 3 := by
-  rw [show (168 : ℕ) = 2 ^ 3 * 21 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Nat.factorization_pow]
-  simp [Nat.prime_two.factorization_self,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 21)]
 
 end Conj
 

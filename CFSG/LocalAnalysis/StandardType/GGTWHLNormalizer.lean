@@ -78,7 +78,7 @@ theorem finrank_span_le_card_of_mem_closure [Finite E] (hp2 : p ≠ 2) {V₀ V :
       rw [hlin₀, hα₀, map_sub, map_smul] at h4
       exact h4.symm
     rw [h3, sub_sub_cancel_left, Submodule.neg_mem_iff,
-      Submodule.smul_mem_iff _ (zmod_two_ne_zero hp2)] at h1
+      Submodule.smul_mem_iff _ (two_ne_zero_of_ne_two hp2)] at h1
     exact h1
   have hle : (Submodule.span (ZMod p) (Set.range h₀)).map (θ : V₀ →ₗ[ZMod p] V) ≤
       Submodule.span (ZMod p) (Set.range h) := by
@@ -169,7 +169,7 @@ theorem ggTWHLAt_of_normalizer (hp2 : p ≠ 2) {Bs X : Subgroup G} {z : G} (hzB 
     intro i hi
     have h1 := hα i
     rw [hi, map_zero] at h1
-    exact zmod_two_ne_zero hp2 h1.symm
+    exact two_ne_zero_of_ne_two hp2 h1.symm
   have : Finite V := Finite.of_equiv _ ι.toEquiv
   have hRC : GGReflClosed s :=
     ggReflClosed_of_weylMatrix hp2 hMw (hW.three_le_card hp2 ι φ h α hlin hgen) hC h α hpair s
@@ -228,7 +228,7 @@ theorem ggBase_normalizer_le_of_card_inf {B Bs : Subgroup G} {x : G} {L D J : Su
     omega
   intro g hg
   refine mem_normalizer_of_sstar' hS ⟨Bs ⊓ L, inf_le_right, hP, hnc⟩ ?_
-  apply CFSG.GroupTheory.GL52.mem_normalizer_zpowers_of_conj_mem
+  apply mem_normalizer_zpowers_of_mem
   have hgx : g * x = x * g := Subgroup.mem_centralizer_singleton_iff.mp hg.2
   have he : g * x * g⁻¹ = x := by rw [hgx]; group
   rw [he]
@@ -258,7 +258,7 @@ theorem ggTWHLAt_nbr_of_autWeylThree {B Bs : Subgroup G} {x : G} {L D J : Subgro
   refine ggTWHLAt_of_normalizer hp2 hyB hKy ?_ hW
   intro g hg
   apply ggNbr_mem_normalizer_of_card_inf hH hcard hg.1
-  apply CFSG.GroupTheory.GL52.mem_normalizer_zpowers_of_conj_mem
+  apply mem_normalizer_zpowers_of_mem
   have hgy : g * y = y * g := Subgroup.mem_centralizer_singleton_iff.mp hg.2
   have he : g * y * g⁻¹ = y := by rw [hgy]; group
   rw [he]

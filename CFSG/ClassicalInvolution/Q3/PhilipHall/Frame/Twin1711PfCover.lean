@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711Defs
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.WeylCover
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 
@@ -25,19 +27,6 @@ abbrev ModOm1 : Type := ↥OmegaEight.Weyl.wPlus
 abbrev ModOm2 : Type := HopfCover ModOm0
 
 section Aux
-
-theorem center_eq_bot_of_equiv {Q M : Type} [Group Q] [Group M] (e : Q ≃* M)
-    (hM : Subgroup.center M = ⊥) : Subgroup.center Q = ⊥ := by
-  rw [eq_bot_iff]
-  intro q hq
-  have h1 : e q ∈ Subgroup.center M := by
-    rw [Subgroup.mem_center_iff]
-    intro m
-    have := Subgroup.mem_center_iff.mp hq (e.symm m)
-    have h2 := congrArg e this
-    simpa using h2
-  rw [hM, Subgroup.mem_bot, MulEquiv.map_eq_one_iff] at h1
-  exact h1
 
 variable {G : Type} [Group G]
 
@@ -80,7 +69,7 @@ theorem classify_sp
     (Nat.card f.ker = 1 ∧ Nonempty (E ≃* ModSp0)) ∨
       (Nat.card f.ker = 2 ∧ Nonempty (E ≃* ModSp1)) := by
   obtain ⟨e⟩ := CFSG.EvenSmallLie.Sp6.nonempty_mulEquiv_co3X36 hQ
-  have hQ' : LieModel ModSp0 .PSp 3 2 1 := CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e hQ
+  have hQ' : LieModel ModSp0 .PSp 3 2 1 := LieModel.of_mulEquiv e hQ
   let q : E →* ModSp0 := e.toMonoidHom.comp f
   have hq : Function.Surjective q := e.surjective.comp hf
   have hqk : q.ker = f.ker := OmegaEight.Cover.ker_comp_mulEquiv f e
@@ -106,7 +95,7 @@ theorem classify_om
       (Nat.card f.ker = 2 ∧ Nonempty (E ≃* ModOm1)) ∨
       (Nat.card f.ker = 4 ∧ Nonempty (E ≃* ModOm2)) := by
   obtain ⟨e⟩ := OmegaEight.nonempty_mulEquiv_omegaT hQ
-  have hQ' : LieModel ModOm0 .POmegaPlus 4 2 1 := CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e hQ
+  have hQ' : LieModel ModOm0 .POmegaPlus 4 2 1 := LieModel.of_mulEquiv e hQ
   let q : E →* ModOm0 := e.toMonoidHom.comp f
   have hq : Function.Surjective q := e.surjective.comp hf
   have hqk : q.ker = f.ker := OmegaEight.Cover.ker_comp_mulEquiv f e
@@ -145,7 +134,7 @@ theorem classify_om
     have hcen : Subgroup.center E = f.ker :=
       center_eq_ker_of_centerless q hq hqc hQc |>.trans hqk
     have hX : LieModel (E ⧸ Subgroup.center E) .POmegaPlus 4 2 1 :=
-      CFSG.LieType.CurtisTits.lieModel_of_mulEquiv
+      LieModel.of_mulEquiv
         ((QuotientGroup.quotientMulEquivOfEq hcen).trans
           (QuotientGroup.quotientKerEquivOfSurjective f hf)).symm hQ
     obtain ⟨θ, -⟩ := OmegaEight.Weyl.exists_mulEquiv_wPlus E hperf (by rw [hcen]; exact h1) hX
@@ -183,9 +172,9 @@ theorem quasiE4_cases
   have hQc : Subgroup.center Q = ⊥ := by
     rcases hQ with h | h
     · obtain ⟨e⟩ := CFSG.EvenSmallLie.Sp6.nonempty_mulEquiv_co3X36 h
-      exact center_eq_bot_of_equiv e CFSG.Sporadic.Schreier.Co3.co3X36_center
+      exact center_bot_of_mulEquiv e CFSG.Sporadic.Schreier.Co3.co3X36_center
     · obtain ⟨e⟩ := OmegaEight.nonempty_mulEquiv_omegaT h
-      exact center_eq_bot_of_equiv e OmegaEight.center_omegaT
+      exact center_bot_of_mulEquiv e OmegaEight.center_omegaT
   have hZ : (centerSet X).ncard = Nat.card f.ker := by
     rw [ncard_centerSet, center_eq_ker_of_centerless f hf hc hQc]
   rcases hQ with h | h

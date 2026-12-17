@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseL44
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseL43
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.GroupTheory.ElemAbelianClosure
 
 public section
 
@@ -56,15 +57,6 @@ theorem eq_of_lt_of_card_le_mul [Finite G] {p : ℕ} [hp : Fact p.Prime] {V B₂
     exact Nat.eq_of_mul_eq_mul_left (by omega) this
   exact Subgroup.eq_of_le_of_card_ge hTV (by rw [hm, hm1, mul_one])
 
-theorem conj_mem_sup_of_conj_mem {I Z : Subgroup G} {n : G}
-    (hI : ∀ i ∈ I, n * i * n⁻¹ ∈ I) (hZ : ∀ z ∈ Z, n * z * n⁻¹ ∈ Z) :
-    ∀ s ∈ I ⊔ Z, n * s * n⁻¹ ∈ I ⊔ Z := by
-  have hle : I ⊔ Z ≤ (I ⊔ Z).comap (MulAut.conj n).toMonoidHom :=
-    sup_le (fun i hi => le_sup_left (a := I) (b := Z) (hI i hi))
-      (fun z hz => le_sup_right (a := I) (b := Z) (hZ z hz))
-  intro s hs
-  simpa [MulAut.conj_apply] using hle hs
-
 theorem comm_mul_eq {B₁ : Subgroup G} {x g h : G} (hgB₁ : ∀ b ∈ B₁, g * b = b * g)
     (ht : h * x * h⁻¹ * x⁻¹ ∈ B₁)
     (hcomm : (g * x * g⁻¹ * x⁻¹) * (h * x * h⁻¹ * x⁻¹) =
@@ -110,10 +102,6 @@ section L44ii
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem isPGroup_of_isElemAbelian {p : ℕ} {E : Subgroup G} (h : IsElemAbelian p E) :
-    IsPGroup p E := CFSG.Open.IsElemAbelian.isPGroup h
-
 theorem ggL44ii_of_ggL43 {p : ℕ} {B Bs : Subgroup G} {x : G} {L D J X B₂ : Subgroup G}
     (hFC : GGFieldCase p B Bs x L D J X) (hM : GGTableBModule p Bs x L B₂) (h43 : GGL43 Bs x X)
     (h44 : GGL44i p Bs x X) : GGL44ii Bs x X B₂ := by
@@ -130,7 +118,7 @@ theorem ggL44ii_of_ggL43 {p : ℕ} {B Bs : Subgroup G} {x : G} {L D J X B₂ : S
   let θ : X →* G := MonoidHom.mk' (fun g => (g : G) * x * (g : G)⁻¹ * x⁻¹) (fun g h => by
     simp only [Subgroup.coe_mul]
     exact comm_mul_eq (hgB₁ g g.2) (hθB₁ h h.2)
-      (mul_comm_of_isElemAbelian hBs (hθB₁ g g.2).1 (hθB₁ h h.2).1))
+      (Open.IsElemAbelian.comm hBs (hθB₁ g g.2).1 (hθB₁ h h.2).1))
   set I : Subgroup G := θ.range with hIdef
   have hmemI : ∀ b, b ∈ I ↔ ∃ g ∈ X, g * x * g⁻¹ * x⁻¹ = b := by
     intro b
@@ -166,7 +154,7 @@ theorem ggL44ii_of_ggL43 {p : ℕ} {B Bs : Subgroup G} {x : G} {L D J X B₂ : S
     exact Subgroup.zpow_mem _ (Subgroup.mem_zpowers x) k
   have hSinv : ∀ n ∈ L ⊓ Subgroup.normalizer (Bs : Set G), ∀ s ∈ I ⊔ Subgroup.zpowers x,
       n * s * n⁻¹ ∈ I ⊔ Subgroup.zpowers x := fun n hn =>
-    conj_mem_sup_of_conj_mem (hIinv n hn) (hZinv n hn)
+    RankThree.PartTwo.Sec21.Item211Res2Proof.conj_mem_sup (hIinv n hn) (hZinv n hn)
   have hSV : I ⊔ Subgroup.zpowers x ≤ Bs :=
     sup_le (hIB₁.trans inf_le_left) (Subgroup.zpowers_le.mpr hxBs)
   have hB₁Z : ∀ b ∈ B₁, b ∈ Subgroup.zpowers x → b = 1 := by
@@ -189,13 +177,13 @@ theorem ggL44ii_of_ggL43 {p : ℕ} {B Bs : Subgroup G} {x : G} {L D J X B₂ : S
     refine hB₁Z _ (hθB₁ g hg) ?_
     rw [← hSZ]
     exact le_sup_left (a := I) ((hmemI _).mpr ⟨g, hg, rfl⟩)
-  have hBsp := isPGroup_of_isElemAbelian hBs
+  have hBsp := LocalAnalysis.RankThreeTheoremC.isPGroup_of_openIsElemAbelian hBs
   have hB₂S : B₂ ≤ I ⊔ Subgroup.zpowers x :=
     le_of_ggTableBModule hBsp hM le_sup_right hSV hSinv hSne
   have hded : ∀ b ∈ B₁, b ∈ I ⊔ Subgroup.zpowers x → b ∈ I := by
     intro b hb hbS
     have hxI : ∀ i ∈ I, x * i = i * x := fun i hi =>
-      mul_comm_of_isElemAbelian hBs hxBs (hIB₁ hi).1
+      Open.IsElemAbelian.comm hBs hxBs (hIB₁ hi).1
     obtain ⟨i, hi, j, rfl⟩ := exists_mem_mul_pow_of_mem_sup hxI hbS
     have hxj : x ^ j ∈ B₁ := by
       have := B₁.mul_mem (B₁.inv_mem (hIB₁ hi)) hb

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7Sec5Skeleton
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7Sec7Basic
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7Sec5EModel
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -22,10 +23,6 @@ structure Ctx (S : A7Base X) (F : S.Frame) (T₁ : Subgroup X) where
   D : S.Sec5 F T₁
   hE : D.case = .E
 
-omit [Finite X] in
-theorem conj_eq {a b : X} (h : a * b = b * a) : a * b * a⁻¹ = b := by
-  rw [h, mul_inv_cancel_right]
-
 theorem t_mul_t (S : A7Base X) : S.t * S.t = 1 := by rw [← pow_two, S.t_sq]
 
 theorem z_mul_z (S : A7Base X) : S.z * S.z = 1 := by rw [← pow_two, z_sq]
@@ -35,9 +32,6 @@ theorem xF_mul_xF (F : S.Frame) : F.xF * F.xF = S.z := by rw [← pow_two, F.xF_
 theorem t_comm {a : X} (ha : a ∈ S.data.T) : a * S.t = S.t * a := S.data.commute_t ha
 
 theorem z_comm {a : X} (ha : a ∈ S.data.T) : S.z * a = a * S.z := S.central_of_mem_B z_mem_B ha
-
-theorem k_comm (F : S.Frame) {a : X} (ha : a ∈ S.data.T) : F.kF * a = a * F.kF :=
-  Sec7.kF_comm F ha
 
 namespace Ctx
 
@@ -66,25 +60,25 @@ theorem w_comm_z : C.D.w * S.z = S.z * C.D.w := by
 
 theorem pcX : T2M.PcX F.xF C.D.w S.z F.yF S.t F.kF where
   x_sq := xF_mul_xF F
-  x_w := conj_eq C.D.w_x.symm
+  x_w := conj_of_comm C.D.w_x.symm
   x_z := by rw [← xF_mul_xF F]; group
   x_y := xF_conj_yF F
-  x_t := conj_eq (t_comm (xF_mem_T F))
-  x_k := conj_eq (k_comm F (xF_mem_T F)).symm
+  x_t := conj_of_comm (t_comm (xF_mem_T F))
+  x_k := conj_of_comm (Sec7.kF_comm F (xF_mem_T F)).symm
   w_sq := C.w_mul_w
-  w_z := conj_eq C.w_comm_z
-  w_y := conj_eq C.D.w_y
+  w_z := conj_of_comm C.w_comm_z
+  w_y := conj_of_comm C.D.w_y
   w_t := by rw [C.D.w_t]; exact (z_comm S.data.t_mem_T).symm
-  w_k := conj_eq C.D.w_k
+  w_k := conj_of_comm C.D.w_k
   z_sq := z_mul_z S
-  z_y := conj_eq (z_comm (yF_mem_T F))
-  z_t := conj_eq (z_comm S.data.t_mem_T)
-  z_k := conj_eq (z_comm F.kF_mem)
+  z_y := conj_of_comm (z_comm (yF_mem_T F))
+  z_t := conj_of_comm (z_comm S.data.t_mem_T)
+  z_k := conj_of_comm (z_comm F.kF_mem)
   y_sq := by rw [← pow_two, F.yF_sq]
-  y_t := conj_eq (t_comm (yF_mem_T F))
-  y_k := conj_eq (k_comm F (yF_mem_T F)).symm
+  y_t := conj_of_comm (t_comm (yF_mem_T F))
+  y_k := conj_of_comm (Sec7.kF_comm F (yF_mem_T F)).symm
   t_sq := t_mul_t S
-  t_k := conj_eq (k_comm F S.data.t_mem_T).symm
+  t_k := conj_of_comm (Sec7.kF_comm F S.data.t_mem_T).symm
   k_sq := by rw [← pow_two, F.kF_sq]
 
 noncomputable def ι : T2M →* X := Classical.choose (T2M.exists_hom C.pcX)
@@ -111,7 +105,7 @@ theorem ι_injective : Function.Injective C.ι :=
 
 theorem T_le_T₂ : S.data.T ≤ C.D.T₂ := by rw [C.D.T₂_eq_sup]; exact le_sup_left
 
-theorem w_mem_T₂ : C.D.w ∈ C.D.T₂ := by rw [C.D.T₂_eq_sup]; exact mem_sup_right (mem_zpowers _)
+theorem w_mem_T₂ : C.D.w ∈ C.D.T₂ := by rw [C.D.T₂_eq_sup]; exact Subgroup.mem_sup_right (mem_zpowers _)
 
 theorem ι_mem_of_gens {K : Subgroup X} (h : ∀ g ∈ T2M.gens, C.ι g ∈ K) (a : T2M) : C.ι a ∈ K := by
   rw [T2M.nf_spec a]
@@ -245,7 +239,7 @@ theorem x_w₂ : F.xF * C.D.w₂ * F.xF⁻¹ = C.D.w * C.D.w₂ := by
   rw [C.w₁_eq] at h
   have h2 : (C.D.w₂ * C.D.w)⁻¹ = C.D.w * C.D.w₂ := by rw [mul_inv_rev, C.w_inv, C.w₂_inv]
   rw [h2] at h
-  have hy : F.yF * C.D.w₂ * F.yF⁻¹ = C.D.w₂ := conj_eq C.D.w₂_y.symm
+  have hy : F.yF * C.D.w₂ * F.yF⁻¹ = C.D.w₂ := conj_of_comm C.D.w₂_y.symm
   calc F.xF * C.D.w₂ * F.xF⁻¹ = F.xF * (F.yF * C.D.w₂ * F.yF⁻¹) * F.xF⁻¹ := by rw [hy]
     _ = F.xF * F.yF * C.D.w₂ * (F.xF * F.yF)⁻¹ := by group
     _ = C.D.w * C.D.w₂ := h
@@ -262,11 +256,11 @@ theorem w₂_x : C.D.w₂ * F.xF * C.D.w₂⁻¹ = F.xF * C.D.w := by
 theorem w₂_conj (a : T2M) : C.D.w₂ * C.ι a * C.D.w₂⁻¹ = C.ι (T2M.sw2 a) := by
   have h := T2M.map_eq_homOf ((MulAut.conj C.D.w₂).toMonoidHom.comp C.ι) C.ι
     (ix := T2M.x * T2M.w) (iy := T2M.y) (iw := T2M.w) (it := T2M.y * T2M.t) (ik := T2M.k)
-    (by simp [C.ι_x, C.ι_w, C.w₂_x]) (by simp [C.ι_y, conj_eq C.D.w₂_y])
-    (by simp [C.ι_w, conj_eq C.w₂_comm_w])
+    (by simp [C.ι_x, C.ι_w, C.w₂_x]) (by simp [C.ι_y, conj_of_comm C.D.w₂_y])
+    (by simp [C.ι_w, conj_of_comm C.w₂_comm_w])
     (by simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, C.ι_t,
       map_mul, C.ι_y]; rw [C.D.w₂_t]; exact (t_comm (yF_mem_T F)).symm)
-    (by simp [C.ι_k, conj_eq C.D.w₂_k]) a
+    (by simp [C.ι_k, conj_of_comm C.D.w₂_k]) a
   simpa [T2M.sw2] using h
 
 end Ctx

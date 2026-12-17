@@ -26,7 +26,7 @@ theorem ctx_card_L (hc : Sec6Ctx T T₁ 2 2) : Nat.card (normIn T T₁) = 4 := b
 
 theorem ctx_card_T₁ (hc : Sec6Ctx T T₁ 2 2) : Nat.card T₁ = 16 := by
   obtain ⟨x, hx⟩ := hc.hy.pair.conj
-  rw [hx, card_conjSubgroup, ctx_card_T hc]
+  rw [hx, RankThree.GF2n.Stroth80.natCard_conjSubgroup, ctx_card_T hc]
 
 theorem ctx_card_L₁ (hc : Sec6Ctx T T₁ 2 2) : Nat.card (normIn T₁ T) = 4 := by
   rw [hc.card_normIn_swap, ctx_card_L hc]

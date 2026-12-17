@@ -76,34 +76,6 @@ theorem exists_comm_image [Finite G] {A : Subgroup G}
   rw [hkerCard, ← hrangeCard] at hcard
   rw [← hcard, mul_comm]
 
-theorem mem_closure_pair_of_invol {a b x : G} (ha : a * a = 1) (hb : b * b = 1)
-    (hab : a * b = b * a) :
-    x ∈ Subgroup.closure ({a, b} : Set G) ↔ x = 1 ∨ x = a ∨ x = b ∨ x = a * b := by
-  have ha' : ∀ y, a * (a * y) = y := fun y => by rw [← mul_assoc, ha, one_mul]
-  have hba : ∀ y, b * (a * y) = a * (b * y) := fun y => by rw [← mul_assoc, ← hab, mul_assoc]
-  have hai : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  have hbi : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb
-  constructor
-  · intro hx
-    induction hx using Subgroup.closure_induction with
-    | mem x hx =>
-      simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
-      rcases hx with rfl | rfl
-      · exact Or.inr (Or.inl rfl)
-      · exact Or.inr (Or.inr (Or.inl rfl))
-    | one => exact Or.inl rfl
-    | mul x y _ _ hx hy =>
-      rcases hx with rfl | rfl | rfl | rfl <;> rcases hy with rfl | rfl | rfl | rfl <;>
-        simp only [mul_assoc, ha, hb, ha', hba, hab.symm, mul_one, one_mul, true_or, or_true]
-    | inv x _ hx =>
-      rcases hx with rfl | rfl | rfl | rfl <;>
-        simp only [inv_one, hai, hbi, mul_inv_rev, hab.symm, true_or, or_true]
-  · rintro (rfl | rfl | rfl | rfl)
-    · exact one_mem _
-    · exact subset_closure (by simp)
-    · exact subset_closure (by simp)
-    · exact mul_mem (subset_closure (by simp)) (subset_closure (by simp))
-
 theorem exists_isElemAbelian_card_sixteen [Finite G] {W : Subgroup G}
     (hW : CFSG.Open.IsElemAbelian 2 W) (hcard : 16 ≤ Nat.card W) :
     ∃ Y' : Subgroup G, Y' ≤ W ∧ CFSG.Open.IsElemAbelian 2 Y' ∧ Nat.card Y' = 16 := by

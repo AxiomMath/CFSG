@@ -693,8 +693,6 @@ theorem plus_ok :
     ySplitOK .plus 161 161 CFSG.KD.O8S.tpP CFSG.KD.O8S.taP CFSG.KD.O8S.YBP = true :=
   ySplitOK_of plus_w plus_tp plus_ta plus_acc plus_cert
 
-theorem minus_w : decide (161 ≤ 161) = true := by quickRfl
-
 theorem minus_tp : allN 7 (fun i => allN (mOf .minus) fun g =>
     fld 6 CFSG.KD.O8S.tpM (i * mOf .minus + g) == permIdx .minus i g) = true := by
   quickRfl
@@ -718,7 +716,7 @@ theorem minus_cert :
 
 theorem minus_ok :
     ySplitOK .minus 161 161 CFSG.KD.O8S.tpM CFSG.KD.O8S.taM CFSG.KD.O8S.YBM = true :=
-  ySplitOK_of minus_w minus_tp minus_ta minus_acc minus_cert
+  ySplitOK_of CertificateChecks.KernelO8.Split3850.plus_w minus_tp minus_ta minus_acc minus_cert
 
 end CertificateChecks.KernelO8.Split3850
 

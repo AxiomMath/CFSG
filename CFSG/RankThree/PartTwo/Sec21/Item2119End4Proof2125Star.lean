@@ -5,6 +5,12 @@ public import CFSG.RankThree.PartTwo.Sec21.Item218Res2ProofAssembly
 import CFSG.RankThree.PartTwo.Sec21.Item2119End3Proof2125Unique
 public import CFSG.RankThree.PartTwo.Sec6.Item612
 public import CFSG.RankThree.PartTwo.Sec6.Item65Tools
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -160,7 +166,7 @@ theorem mem_and_type_of_pair (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6)
       apply hbZ
       exact (Subgroup.zpowers_le.mpr hd'Z)
         (Item21Late2Proof.mem_zpowers_of_mem hb3 h hd'1 (Subgroup.mem_zpowers b))
-    have hB9 := Item21LateProof.card_zpowers_sup_zpowers (hcomm b hbA d' hd'A) hb3 hd'3 hb1 hd'b
+    have hB9 := HardMathSupport.Solomon.Coordinator.l3b_card_sup_zpowers (hcomm b hbA d' hd'A) hb3 hd'3 hb1 hd'b
     have hBA : Subgroup.zpowers b ⊔ Subgroup.zpowers d' ≤ A :=
       sup_le (Subgroup.zpowers_le.mpr hbA) (Subgroup.zpowers_le.mpr hd'A)
     have hw'B : ∀ y ∈ Subgroup.zpowers b ⊔ Subgroup.zpowers d', w' * y * w'⁻¹ = y := by
@@ -195,19 +201,19 @@ theorem mem_and_type_of_pair (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6)
     have hb2i : b ^ (2 * i) ≠ 1 := by
       interval_cases i
       · exact absurd rfl hi0
-      · rw [show 2 * 1 = 2 by norm_num, Item21LateProof.sq_eq_inv_of_pow_three hb3]
+      · rw [show 2 * 1 = 2 by norm_num, pow_two_eq_inv hb3]
         exact inv_ne_one.mpr hb1
       · rw [show 2 * 2 = 3 + 1 by norm_num, pow_add, hb3, one_mul, pow_one]
         exact hb1
     apply hdb
     exact (Subgroup.zpowers_le.mpr (Subgroup.pow_mem _ (Subgroup.mem_zpowers b) _))
       (Item21Late2Proof.mem_zpowers_of_mem hd3 hmem hb2i (Subgroup.mem_zpowers d))
-  obtain ⟨k, hk, rfl⟩ := Item21LateProof.exists_pow_lt_three_of_mem_zpowers hd'3 hdd'
+  obtain ⟨k, hk, rfl⟩ := exists_pow_lt_three_of_mem_zpowers hd'3 hdd'
   refine ⟨Subgroup.pow_mem _ hd'Z k, ?_⟩
   interval_cases k
   · exact absurd (pow_zero d') hd1
   · simpa using hd'T
-  · rw [Item21LateProof.sq_eq_inv_of_pow_three hd'3]
+  · rw [pow_two_eq_inv hd'3]
     exact inducesTypeOn_one_inv hd'T
 
 theorem exists_generic_offPlane_star
@@ -257,7 +263,7 @@ theorem exists_generic_offPlane_star
     lZeroStarAt_subset A e (mem_lThreeStarPairs_iff.mp hpY).2.2.1
   obtain ⟨m', hm'0, hm'e, ⟨eY'⟩⟩ := hcfgY.lthree
   have hZY' : Subgroup.center (lBar Y') = ⊥ :=
-    center_eq_bot_of_mulEquiv' eY' (Item21Early2Proof.center_projSL_three_eq_bot hm'0 hm'e)
+    GorensteinWalter.center_eq_bot_of_mulEquiv eY' (Item21Early2Proof.center_projSL_three_eq_bot hm'0 hm'e)
   have hYY' : Y = Y' := eq_of_mem_thetaComponentsAt_of_mem hgen.mem_Y hY'e le_rfl hZY' hdY'
     (hgen.le_I ((show d ∈ A ⊓ Sec11.sec11K L e by rw [hgen.inf_I]; exact Subgroup.mem_zpowers d).2))
     hd3 hd1
@@ -273,10 +279,10 @@ theorem exists_generic_offPlane_star
   have hG4 := hpair.standing.toTheoremFourHyp
   have hE27 : Late.IsE27 A := ⟨hAe, h27⟩
   obtain ⟨K', hK', hJK'⟩ := Sec14.exists_mem_thetaComponentsAt_le_residual h48
-    (hG4.sectionFourHyp (Sec6.centralizer_ne_top_of_ne_one hG4 hc1)) hE27 he hcA he1
+    (hG4.sectionFourHyp (Sec17.Proof1711.centralizer_ne_top hG4 hc1)) hE27 he hcA he1
     hgen.mem_Y hJq
   have hZL : Subgroup.center (lBar L) = ⊥ :=
-    center_eq_bot_of_mulEquiv' eL (Item21Early2Proof.center_projSL_three_eq_bot hn0 hne)
+    GorensteinWalter.center_eq_bot_of_mulEquiv eL (Item21Early2Proof.center_projSL_three_eq_bot hn0 hne)
   have hK'L : K' = L := by
     by_contra hne'
     have h1 := le_thetaQuotCentralizer_of_ne hLc hK' (Ne.symm hne')
@@ -287,15 +293,15 @@ theorem exists_generic_offPlane_star
     Sec6.le_centralizer_of_mem_thetaComponentsAt hgen.mem_Y
   set I := inSubgroup perfectResidual (L ⊓ Subgroup.centralizer ({e} : Set G)) with hIdef
   set J := inSubgroup perfectResidual (Y ⊓ Subgroup.centralizer ({c} : Set G)) with hJdef
-  have hIL : I ≤ L := (Sec6.inSubgroup_perfectResidual_le _).trans inf_le_left
-  have hJY : J ≤ Y := (Sec6.inSubgroup_perfectResidual_le _).trans inf_le_left
+  have hIL : I ≤ L := (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left
+  have hJY : J ≤ Y := (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left
   have hJI : J ≤ I := Sec6.le_inSubgroup_perfectResidual_of_isPerfect
-    (Sec6.isPerfect_inSubgroup_perfectResidual _) (le_inf (hK'L ▸ hJK') (hJY.trans hYC))
+    (PartOne.EmbeddingFixedResidual.isPerfect_inSubgroup_perfectResidual _) (le_inf (hK'L ▸ hJK') (hJY.trans hYC))
   have hIJ : I ≤ J := Sec6.le_inSubgroup_perfectResidual_of_isPerfect
-    (Sec6.isPerfect_inSubgroup_perfectResidual _) (le_inf hgen.le_I (hIL.trans hLC))
+    (PartOne.EmbeddingFixedResidual.isPerfect_inSubgroup_perfectResidual _) (le_inf hgen.le_I (hIL.trans hLC))
   have heq : I = J := le_antisymm hIJ hJI
   rw [heq, hJcard] at hIcard
-  obtain rfl := eq_of_two_pow_mul_eq hIcard
+  obtain rfl := eq_of_two_pow_mul_four_pow_sub_one_eq hIcard
   refine ⟨Y, hgen.mem_Y, ?_, ⟨eY.trans eL.symm⟩, hdY, hdTY, hcTY⟩
   have h1 := orderOf_dvd_natCard (⟨d, hdY⟩ : Y)
   rwa [Subgroup.orderOf_mk, orderOf_eq_prime hd3 hd1] at h1

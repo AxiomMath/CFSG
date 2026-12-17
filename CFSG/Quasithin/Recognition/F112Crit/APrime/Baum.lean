@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.B2Factorization
 public import CFSG.Quasithin.Recognition.F112Crit.APrime.Offenders
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -32,7 +33,7 @@ theorem le_of_isMaxElemAbelian_of_starBound {U Q H T A : Subgroup G} (hs : StarB
   have hsupT : U ⊔ C ≤ T := sup_le hUT (inf_le_left.trans hA.1)
   have hsupEA : IsElemAbelian 2 (U ⊔ C) := IsElemAbelian.sup_of_commute hU hCea hCcomm
   have hsupmax : Nat.card (U ⊔ C : Subgroup G) ≤ Nat.card A := hA.2.2 _ hsupT hsupEA
-  have hcard := B2F.card_sup_mul_card_inf_of_commute (A := U) (B := C) hCcomm
+  have hcard := card_sup_mul_card_inf_of_comm (A := U) (B := C) hCcomm
   have hrelU : A.relIndex U * Nat.card (U ⊓ A : Subgroup G) = Nat.card U := by
     simpa [inf_comm] using Subgroup.relIndex_mul_card A U
   have hrelA : C.relIndex A * Nat.card C = Nat.card A := by

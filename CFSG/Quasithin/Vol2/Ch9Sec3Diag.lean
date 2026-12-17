@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch9FactsFrob
 public import CFSG.Quasithin.Vol2.Ch9Lem926
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -309,8 +310,8 @@ theorem exists_isCoord_diag (h37c : Vol2Native.A37ForSQTKCat)
     rw [uni_prod_sup_diagT, ← hc.map_normalizer h37c h38c, ← hN₀, hN₀eq,
       Subgroup.subgroupOf_sup inf_le_right (hD.1.trans inf_le_left), Subgroup.map_sup, hc.sylow]
   obtain ⟨γ, hγ, hγD⟩ := Vol2.Ch10.SecB.C11AmS.exists_conj_of_complement hP2 hHodd hHP hDP
-    (Vol2.Ch10.SecB.C11AmS.inf_eq_bot_of_odd hP2 hHodd)
-    (Vol2.Ch10.SecB.C11AmS.inf_eq_bot_of_odd hP2 hDodd) hsup
+    (inf_eq_bot_of_two hP2 hHodd)
+    (inf_eq_bot_of_two hP2 hDodd) hsup
   refine ⟨K, inferInstance, inferInstance, inferInstance, _, _, hc.conj (P.inv_mem hγ), ?_⟩
   rw [← Subgroup.map_map, ← hDψ, hγD, Subgroup.map_map]
   ext x

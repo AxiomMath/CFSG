@@ -1,6 +1,9 @@
 module
 
 public import CFSG.CGT.PushingUpLit.BHS6.NestedBasic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Open.LocalVocabulary_7
+import CFSG.Shared.RankThree.PartOne.S9.Defs
 
 public section
 
@@ -102,15 +105,15 @@ theorem eq_of_le_linear (hG : CharTwo G) (hT : IsSylowOf 2 T G) (hE : IsBTBlock 
   obtain ⟨s, hs, hFs⟩ := hF'
   have hT' : IsSylowTwoOf T G := isSylowTwoOf_of_isSylowOf hT
   have hS : IsSylowOf 2 (A1b.conjSub s T) G :=
-    isSylowOf_of_isSylowTwoOf (isSylowTwoOf_conjSub_of_mem hT' hs)
+    AGLEmbedding.LocalCGT.isSylowOf_of_isSylowTwoOf (isSylowTwoOf_conjSub_of_mem hT' hs)
   have hcharE := charTwo_of_isBTBlock hG hT hE
   have hcharF := charTwo_of_isBTBlock hG hS hFs
   have hW'W := pCoreOf_le_of_le_block hG hT hE hF hFE
   have hcap := inf_centralizer_pCoreOf_nested hG hT hE hF hFE
   have hcomm := commutator_pCoreOf_le_nested hG hT hE hF
   have hWe : IsElemAbelian 2 (pCoreOf 2 E) :=
-    isElemAbelian_of_forall' hE.elemAbelian.1 hE.elemAbelian.2
-  have hEW : E ≤ Subgroup.normalizer (pCoreOf 2 E : Set Γ) := le_normalizer_pCoreOf_self E
+    LocalAnalysis.EvenBN.LinearThree.isElemAbelian_of_forall hE.elemAbelian.1 hE.elemAbelian.2
+  have hEW : E ≤ Subgroup.normalizer (pCoreOf 2 E : Set Γ) := AGLEmbeddingD2.le_normalizer_twoCore E
   have hperf : ⁅E, pCoreOf 2 E⁆ = pCoreOf 2 E := by
     rw [Subgroup.commutator_comm]
     exact hE.perfect
@@ -152,7 +155,7 @@ theorem eq_of_le_linear (hG : CharTwo G) (hT : IsSylowOf 2 T G) (hE : IsBTBlock 
     refine Subgroup.mem_centralizer_iff.mpr fun w hw => ?_
     have h1 := congrArg (fun a : MulAut ↥W => ((a ⟨w, hw⟩ : ↥W) : Γ)) h
     have h2 : x * w * x⁻¹ = w := by
-      have := conjAct_apply' W ⟨x, hxN⟩ ⟨w, hw⟩
+      have := AutOn.coe_conjAct_apply W ⟨x, hxN⟩ ⟨w, hw⟩
       exact this.trans h1
     calc w * x = (x * w * x⁻¹) * x := by rw [h2]
       _ = x * w := by group
@@ -183,9 +186,9 @@ theorem eq_of_le_linear (hG : CharTwo G) (hT : IsSylowOf 2 T G) (hE : IsBTBlock 
     exact hxbodd
   have hcompl := isCompl_fixV_commV_of_odd (Subgroup.zpowers xb) hXzodd hW2
   have hfixle : fixV (Subgroup.zpowers xb) ≤ fixV (autOn E W) := fun w hw =>
-    (D.ker_iff w).mp (hfixker w (mem_fixV_zpowers_iff.mp hw))
+    (D.ker_iff w).mp (hfixker w (Quasithin.mem_fixV_zpowers_iff_apply.mp hw))
   have hcommle : commV (Subgroup.zpowers xb) ≤ W'.subgroupOf W := by
-    rw [commV_le_iff]
+    rw [FixVLat.commV_le_iff]
     intro y hy v
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
     rw [Subgroup.mem_subgroupOf]
@@ -197,7 +200,7 @@ theorem eq_of_le_linear (hG : CharTwo G) (hT : IsSylowOf 2 T G) (hE : IsBTBlock 
       rw [e1, map_zpow]
     rw [e]
     have h1 : (((conjAct W ⟨x ^ j, hxjN⟩) v * v⁻¹ : ↥W) : Γ) = ⁅x ^ j, (v : Γ)⁆ := by
-      rw [Subgroup.coe_mul, Subgroup.coe_inv, conjAct_apply' W ⟨x ^ j, hxjN⟩ v]
+      rw [Subgroup.coe_mul, Subgroup.coe_inv, AutOn.coe_conjAct_apply W ⟨x ^ j, hxjN⟩ v]
       simp only [commutatorElement_def]
     rw [h1]
     exact hcomm (Subgroup.commutator_mem_commutator hxj v.2)
@@ -243,7 +246,7 @@ theorem eq_of_le_linear (hG : CharTwo G) (hT : IsSylowOf 2 T G) (hE : IsBTBlock 
     have hwW : w ∈ W := hW'W hw.1
     have hfix : xb ⟨w, hwW⟩ = ⟨w, hwW⟩ := by
       apply Subtype.ext
-      rw [hxbdef, conjAct_apply']
+      rw [hxbdef, AutOn.coe_conjAct_apply]
       have h1 : x * w = w * x := Subgroup.mem_centralizer_iff.mp hw.2 x hxF
       show x * w * x⁻¹ = w
       calc x * w * x⁻¹ = w * x * x⁻¹ := by rw [h1]
@@ -251,10 +254,10 @@ theorem eq_of_le_linear (hG : CharTwo G) (hT : IsSylowOf 2 T G) (hE : IsBTBlock 
     exact (hfixmem ⟨w, hwW⟩).mp ((D.ker_iff _).mp (hfixker _ hfix))
   have hFW : F ≤ Subgroup.normalizer (W : Set Γ) := hFE.trans hEW
   have hautF : Nat.card ↥(autOn F W) = W'.relIndex F := by
-    rw [card_autOn_eq_relIndex hFW, hcap]
+    rw [AutOn.card_autOn_eq_relIndex hFW, hcap]
   have hautE : Nat.card ↥(autOn E W) =
       Nat.card (Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 n)) := by
-    rw [card_autOn_eq_relIndex hEW]
+    rw [AutOn.card_autOn_eq_relIndex hEW]
     exact (relIndex_of_isNatBy (isNatSL_iff.mp hnatE)).1
   have hW'ab : ∀ x ∈ W', ∀ y ∈ W', x * y = y * x := hFs.elemAbelian.1
   have hcapF : F ⊓ Subgroup.centralizer (W' : Set Γ) = W' :=
@@ -276,7 +279,7 @@ theorem eq_of_le_linear (hG : CharTwo G) (hT : IsSylowOf 2 T G) (hE : IsBTBlock 
         SLNatData.card_dual (F := GaloisField 2 n)] at hM
       have hQ : Nat.card (GaloisField 2 k) = Nat.card (GaloisField 2 n) :=
         Nat.pow_left_injective two_ne_zero hM
-      rw [hautE, hautF, hF1, card_SL2_eq, card_SL2_eq, hQ]
+      rw [hautE, hautF, hF1, card_specialLinearGroup_two, card_specialLinearGroup_two, hQ]
     · have hnatF : IsNatAlt F W' (2 * r + 1) := by
         have := isNatAlt_of_isBTBlock hG hS hFs hr'
         rwa [blockW_eq_pCoreOf hFs] at this
@@ -299,7 +302,7 @@ theorem eq_of_le_linear (hG : CharTwo G) (hT : IsSylowOf 2 T G) (hE : IsBTBlock 
         have : Nontrivial (Fin (2 * n + 1)) := Fin.nontrivial_iff_two_le.2 (by omega)
         rw [nat_card_alternatingGroup, Nat.card_fin]
       have hle := Subgroup.card_le_of_le (autOn_le_autOn W hFE)
-      rw [hautF, hF1, hA, hautE, card_SL2_eq, GaloisField.card 2 n (by omega)] at hle
+      rw [hautF, hF1, hA, hautE, card_specialLinearGroup_two, GaloisField.card 2 n (by omega)] at hle
       have hn2' : n = 2 := by
         by_contra hne
         have h3 : 3 ≤ n := by omega
@@ -316,7 +319,7 @@ theorem eq_of_le_linear (hG : CharTwo G) (hT : IsSylowOf 2 T G) (hE : IsBTBlock 
           omega
         rw [pow_succ, h4] at hlt
         nlinarith
-      rw [hautE, hautF, hF1, hA, card_SL2_eq, GaloisField.card 2 n (by omega), hn2']
+      rw [hautE, hautF, hF1, hA, card_specialLinearGroup_two, GaloisField.card 2 n (by omega), hn2']
       norm_num [Nat.factorial]
   have hEF : E ≤ F := by
     rw [← hEres]

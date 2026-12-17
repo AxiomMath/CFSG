@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseL43
 public import CFSG.LocalAnalysis.StandardType.GGNbrGraphFieldLang
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 

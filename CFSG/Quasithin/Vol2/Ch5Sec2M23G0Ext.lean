@@ -5,6 +5,9 @@ public import CFSG.Quasithin.Vol2.Ch5Sec2M23Parab
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
 public import CFSG.Quasithin.Vol2.Ch5Sec2LocalLem524
 public import CFSG.Quasithin.Vol2.Ch5Sec2M23H
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -13,19 +16,6 @@ namespace CFSG.Quasithin.H13
 open MulAction CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.LocalAnalysis.ComponentInitial
 
 variable {G : Type} [Group G]
-
-theorem map_conj_eq_of_mem_normalizer {H : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (H : Set G)) : H.map (MulAut.conj g).toMonoidHom = H := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.mp hg y).mp hy
-  · intro hx
-    refine ⟨g⁻¹ * x * g, ?_, by simp [mul_assoc]⟩
-    apply (Subgroup.mem_normalizer_iff.mp hg _).mpr
-    have e : g * (g⁻¹ * x * g) * g⁻¹ = x := by group
-    rw [e]
-    exact hx
 
 theorem relIndex_dvd_card_of_sup [Finite G] {N Y : Subgroup G}
     (hY : Y ≤ Subgroup.normalizer (N : Set G)) : N.relIndex (N ⊔ Y) ∣ Nat.card Y := by
@@ -138,7 +128,7 @@ theorem card_eq_128_of_setting (hQ : Stmt5_2_8_Q) {T M L V H B D L₂ M2 : Subgr
   have hTs : IsSylowTwoOf T M2 := isSylowTwoOf_of_isSylowTwo hyp.sylow hTM2
   have hcardM2 : Nat.card M2 = 40320 := by
     have h1 := card_map_mul_card_inf hker (le_refl M2)
-    rw [Subgroup.subgroupOf_self, ← MonoidHom.range_eq_map, hrange, card_alternatingGroup_seven,
+    rw [Subgroup.subgroupOf_self, ← MonoidHom.range_eq_map, hrange, card_alt7,
       inf_of_le_right hUM2, hU16] at h1
     exact h1.symm
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hTs.2.1
@@ -170,7 +160,7 @@ theorem isL34FieldExt_m23G0_of
   have hsimple : IsSimpleGroup ↥G0 :=
     (CFSG.LieType.Simplicity.fam_classical_converse _
       ((CFSG.Milestones.fam_classical_model_membership_alltags _).2
-        ⟨_, _, _, _, CFSG.GH74.statedClassicalModel_of_lieModel (by norm_num) hLie⟩)).2.2
+        ⟨_, _, _, _, LieModel.statedClassicalModel_of_ne_zero (by norm_num) hLie⟩)).2.2
   have hLM : L ≤ M := h.L_le
   have hTM : T ≤ M := h.T_le
   have hMN : M ≤ Subgroup.normalizer (L : Set G) := h.normal
@@ -188,9 +178,9 @@ theorem isL34FieldExt_m23G0_of
     · exact sup_le (le_sup_left.trans (le_sup_left.trans le_sup_left))
         (le_sup_right.trans le_sup_right)
   have hTN : T ≤ Subgroup.normalizer (G0 : Set G) := fun t ht =>
-    mem_normalizer_of_map_conj_eq (by
-      rw [hG0LK, Subgroup.map_sup, map_conj_eq_of_mem_normalizer (hMN (hTM ht)),
-        map_conj_eq_of_mem_normalizer (hHK (hTH ht))])
+    mem_normalizer_of_map_conj_eq_self (by
+      rw [hG0LK, Subgroup.map_sup, map_conj_eq_self (hMN (hTM ht)),
+        map_conj_eq_self (hHK (hTH ht))])
   have hcardG1 : Nat.card G1 = 960 := card_eq_960_of_isAmalgamOfGroup hα
   have hLG1le : L ≤ G1 := le_sup_left.trans le_sup_left
   have hG1eq : G1 = L ⊔ (B ⊓ K) := by
@@ -266,7 +256,7 @@ theorem isL34FieldExt_m23G0_of
     norm_num at hr2
   have htN : t ∈ Subgroup.normalizer (G0 : Set G) := hTN htT
   set ct : MulAut ↥G0 := ((MulAut.conj t).subgroupMap G0).trans
-    (MulEquiv.subgroupCongr (map_conj_eq_of_mem_normalizer htN)) with hctdef
+    (MulEquiv.subgroupCongr (map_conj_eq_self htN)) with hctdef
   have hct : ∀ x : ↥G0, ((ct x : ↥G0) : G) = t * x * t⁻¹ := fun x => rfl
   set α : MulAut (LinearFlag.projectiveSL 3 F) := (e₀.symm.trans ct).trans e₀ with hαdef
   have hαe : ∀ x : ↥G0, α (e₀ x) = e₀ (ct x) := fun x => by simp [hαdef]

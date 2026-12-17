@@ -37,22 +37,6 @@ theorem set_cl1 (R : Rep M H) (a : H) :
   rw [zpowers_eq_closure]
   exact set_closure_of R (by simp [R.pt_lt]) (fun h => by simp [R.pt_inj.eq_iff])
 
-theorem set_cl3 (R : Rep M H) (a b c : H) :
-    R.set (M.closure [R.pt a, R.pt b, R.pt c]) = (closure {a, b, c} : Set H) :=
-  set_closure_of R (by simp [R.pt_lt]) (fun h => by simp [R.pt_inj.eq_iff])
-
-theorem set_cl5 (R : Rep M H) (a b c d e : H) :
-    R.set (M.closure [R.pt a, R.pt b, R.pt c, R.pt d, R.pt e]) =
-      (closure {a, b, c, d, e} : Set H) :=
-  set_closure_of R (by simp [R.pt_lt]) (fun h => by simp [R.pt_inj.eq_iff])
-
-theorem size_cl3 (R : Rep M H) (a b c : H) : (M.closure [R.pt a, R.pt b, R.pt c]).size = M.N :=
-  R.closure_size (by simp [R.pt_lt])
-
-theorem size_cl5 (R : Rep M H) (a b c d e : H) :
-    (M.closure [R.pt a, R.pt b, R.pt c, R.pt d, R.pt e]).size = M.N :=
-  R.closure_size (by simp [R.pt_lt])
-
 theorem eq_of_bitmap (R : Rep M H) {A B : Array Bool} {K L : Subgroup H} (hA : R.set A = K)
     (hB : R.set B = L) (h : A = B) : K = L := by
   subst h
@@ -107,13 +91,9 @@ theorem pt_mem_ord4 (R : Rep M H) {B : Array Bool} (hB : B.size = M.N) (h : H) :
   · intro hh
     exact ⟨h, rfl, hh⟩
 
-theorem ncard_invols (R : Rep M H) {B : Array Bool} (hB : B.size = M.N) :
-    (M.invols B).length = {a | a ∈ R.set B ∧ a ≠ 1 ∧ a * a = 1}.ncard :=
-  R.length_eq_ncard (Rep.invols_nodup B) (R.invols_lt hB) (pt_mem_invols R hB)
-
 theorem ncard_invols_top (R : Rep M H) :
     (M.invols (Array.replicate M.N true)).length = {a : H | a ≠ 1 ∧ a * a = 1}.ncard := by
-  rw [ncard_invols R (Array.size_replicate ..), set_top]
+  rw [Struct2Aux.invols_length_eq R (Array.size_replicate ..), set_top]
   simp only [coe_top, Set.mem_univ, true_and]
 
 theorem not_bit_iff (R : Rep M H) {Z : Array Bool} {L : Subgroup H} (hZ : R.set Z = L) (h : H) :
@@ -153,7 +133,7 @@ theorem invol_mem_of (R : Rep M H) {A B : Array Bool} (hA : A.size = M.N) {K L :
     (h13 : (M.invols (bUnion A B)).length = 55) : ∀ a : H, a * a = 1 → a ∈ K ∨ a ∈ L := by
   have := R.finite
   rw [ncard_invols_top R] at h12
-  rw [ncard_invols R (by rw [Rep.bUnion_size, hA]), R.set_bUnion hA, hK, hL] at h13
+  rw [Struct2Aux.invols_length_eq R (by rw [Rep.bUnion_size, hA]), R.set_bUnion hA, hK, hL] at h13
   have heq : {a : H | a ∈ (K : Set H) ∪ L ∧ a ≠ 1 ∧ a * a = 1} = {a | a ≠ 1 ∧ a * a = 1} :=
     Set.eq_of_subset_of_ncard_le (fun a ha => ha.2) (by rw [h12, h13])
   intro a ha
@@ -253,21 +233,21 @@ theorem struct4_facts {α : ℕ} (hα : α ≤ 1) (h : struct4OK α = true) (x :
     ← R.pt_pow, ← R.pt_mul, ← R.pt_inv, ← R.pt_cm] at h
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19,
     h20, h21, h22, h23, h24, h25, h26, h27, h28⟩ := h
-  have nD := size_cl3 R (x 0) (x 1) (x 2)
-  have nR1 := size_cl5 R (x 0) (x 1) (x 2) (x 3) (x 4)
-  have nR2 := size_cl5 R (x 0) (x 1) (x 2) (x 5) (x 6)
-  have nV := size_cl3 R (x 0 ^ 2) (x 1) (x 0 * x 2)
+  have nD := Struct2Aux.size3 R (x 0) (x 1) (x 2)
+  have nR1 := Struct2Aux.size5 R (x 0) (x 1) (x 2) (x 3) (x 4)
+  have nR2 := Struct2Aux.size5 R (x 0) (x 1) (x 2) (x 5) (x 6)
+  have nV := Struct2Aux.size3 R (x 0 ^ 2) (x 1) (x 0 * x 2)
   have nW := Rep.cent_size (M := M) (M.closure [R.pt (x 0 ^ 2), R.pt (x 1), R.pt (x 0 * x 2)])
   have nT := Array.size_replicate (n := M.N) (v := true)
   have eZ := set_cl1 R (x 0)
   have eD : R.set (M.closure [R.pt (x 0), R.pt (x 1), R.pt (x 2)]) = (sD x : Set H) :=
-    set_cl3 R _ _ _
+    Struct2Aux.set3 R _ _ _
   have eR1 : R.set (M.closure [R.pt (x 0), R.pt (x 1), R.pt (x 2), R.pt (x 3), R.pt (x 4)]) =
-      (sR1 x : Set H) := set_cl5 R _ _ _ _ _
+      (sR1 x : Set H) := Struct2Aux.set5 R _ _ _ _ _
   have eR2 : R.set (M.closure [R.pt (x 0), R.pt (x 1), R.pt (x 2), R.pt (x 5), R.pt (x 6)]) =
-      (sR2 x : Set H) := set_cl5 R _ _ _ _ _
+      (sR2 x : Set H) := Struct2Aux.set5 R _ _ _ _ _
   have eV : R.set (M.closure [R.pt (x 0 ^ 2), R.pt (x 1), R.pt (x 0 * x 2)]) = (sV x : Set H) :=
-    set_cl3 R _ _ _
+    Struct2Aux.set3 R _ _ _
   have eW : R.set (M.cent (M.closure [R.pt (x 0 ^ 2), R.pt (x 1), R.pt (x 0 * x 2)])) =
       (sW x : Set H) := set_cent_of R nV eV
   have hVab := (R.isElemAb_iff nV).1 h20
@@ -299,8 +279,8 @@ theorem struct4_facts {α : ℕ} (hα : α ≤ 1) (h : struct4OK α = true) (x :
     W_comm_iff := comm_iff_of R nW eW h23
     W_invol := W_invol_of R nW eV eW h24
     W_ord8 := W_ord8_of R nW eW h25
-    W_center := fun h1 => (W_extra_of R nW eW (set_cl3 R _ _ _) (set_cl1 R _) h26 h1).1
-    W_commutator := fun h1 => (W_extra_of R nW eW (set_cl3 R _ _ _) (set_cl1 R _) h26 h1).2
+    W_center := fun h1 => (W_extra_of R nW eW (Struct2Aux.set3 R _ _ _) (set_cl1 R _) h26 h1).1
+    W_commutator := fun h1 => (W_extra_of R nW eW (Struct2Aux.set3 R _ _ _) (set_cl1 R _) h26 h1).2
     sq_mlxt := R.pt_inj h28
     comm_mlx := comm_of R _ h27 }
 

@@ -4,10 +4,11 @@ public import CFSG.GF2Type.Smith1979.GammaU.Transport
 public import CFSG.GF2Type.Smith1979.GammaU.PairBridge
 public import CFSG.GF2Type.Smith1979.GammaU.ResidualPair
 public import CFSG.GF2Type.Smith1979.GammaU.Enum
-public import Certificates.Certificate16966
 public import CFSG.GF2Type.Smith1979.GammaU.CensusDefs
 import Certificates.Kernel.GammaU.BaseBridge
-public import Certificates.Certificate16968
+import Certificates.Kernel.GammaU.Norm
+import Certificates.Kernel.GammaU.Orb16963
+import Certificates.Kernel.GammaU.PairBridge
 
 public section
 
@@ -28,12 +29,6 @@ theorem mem_genGrp_iff {gs : List (Array ℕ)} (hgs : Viol.GensOK gs)
     have : U = U' := LinearEquiv.ext fun v => by rw [hUx, hU'x]
     rw [this]
     exact hU'
-
-theorem map_conj_map_conj (a b : V12 ≃ₗ[ZMod 2] V12) (N : Subgroup (V12 ≃ₗ[ZMod 2] V12)) :
-    (N.map (MulAut.conj b).toMonoidHom).map (MulAut.conj a).toMonoidHom =
-      N.map (MulAut.conj (a * b)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
 
 theorem nlOKAt_spec {i : ℕ} {W : List (Array ℕ × Array ℕ)}
     (h : CFSG.GammaU.Native.nlOKAt (CFSG.GammaU.Native.spanList CFSG.GammaU.Native.d0)
@@ -88,9 +83,9 @@ theorem pair_census
     Viol.Violation (candGrp i Le₁ ⊔ candGrp i Le₂) (compOf i) (compOf i) ∨
       ResGrp i (candGrp i Le₁ ⊔ candGrp i Le₂) := by
   have hi32 : i < 32 := by omega
-  have h63 := Certificates.certificate16963
+  have h63 := KD.GUO.stepAOrbitFacts
   have h64 := Certificates.certificate16964
-  obtain ⟨r0, T, m, te, hB, hP⟩ := Certificates.certificate16968 i hi
+  obtain ⟨r0, T, m, te, hB, hP⟩ := KD.GUBB.pairFacts i hi
   obtain ⟨U, h₁, h₂, hU, hUR, hh₁, hh₂, hrr₁, hrr₂, hcfg⟩ := hP r₁ hr₁ r₂ hr₂ hne
   obtain ⟨G₁, hG₁, hR₁⟩ :=
     census_conj_cfg h63 h64 hi32 hB (hU.mul hh₁) hrr₁ hcfg hn₁ H₁ hs₁ ha₁ hc₁
@@ -98,10 +93,10 @@ theorem pair_census
     census_conj_cfg h63 h64 hi32 hB (hU.mul hh₂) hrr₂ hG₁ hn₂ H₂ hs₂ ha₂ hc₂
   have hsup : candGrp i Le₁ ⊔ candGrp i Le₂ = (G₁.map (MulAut.conj h₁).toMonoidHom ⊔
       G₂.map (MulAut.conj h₂).toMonoidHom).map (MulAut.conj U).toMonoidHom := by
-    rw [hR₁, hR₂, Subgroup.map_sup, map_conj_map_conj, map_conj_map_conj]
+    rw [hR₁, hR₂, Subgroup.map_sup, KD.GUNB.map_conj_mul, KD.GUNB.map_conj_mul]
   rw [hsup]
   rcases hG₂ with hv | hres
-  · exact Or.inl (violation_conj Certificates.certificate16966 hi32 hU hv)
+  · exact Or.inl (violation_conj KD.GUBB.compFacts hi32 hU hv)
   · exact Or.inr (hUR _ hres)
 
 end CFSG.GF2Type.Smith1979.GammaU.StepA

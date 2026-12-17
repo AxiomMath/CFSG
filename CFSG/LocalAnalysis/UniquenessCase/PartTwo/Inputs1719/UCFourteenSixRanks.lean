@@ -47,7 +47,7 @@ theorem not_conjClosure_le_of_mem_uniqueSet {M N A : Subgroup G}
     (hAU : A ∈ uniqueSet M) (hNM : N ≠ M) : ¬ conjClosure N A ≤ M := by
   intro hHle
   have hHmem : conjClosure N A ∈ uniqueSet M :=
-    mem_uniqueSet_of_le hAU (uc22p22v_le_conjClosure N A) hHle
+    mem_uniqueSet_of_le hAU (InS3.Campbell340.le_conjClosure_self N A) hHle
   have hNH : N ≤ normalizer (conjClosure N A : Set G) :=
     uc22p22v_le_normalizer_conjClosure N A
   have hNle : N ≤ M := hNH.trans (normalizer_le_of_mem_uniqueSet hM hHmem)

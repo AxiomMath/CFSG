@@ -3,6 +3,10 @@ module
 public import Certificates.Data.CFSGNative.ExcCensus.Check
 public import Certificates.Data.Kernel.ExcExt.CensusTwin
 public import CFSG.Certificates.Kernel.ExcExt.Sound
+import CFSG.Init.Prelude
+import CFSG.Init.Data.Nat.Fold
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -58,17 +62,6 @@ open CFSG.StandardType.GGQ2Frame.ExcRaw
   Chk.scanLineN (tabsK m K) m true false (csearchOf m L).S (Chk.bodyCC (tabsK m K) m (csearchOf m L))
     L.cv = true
 
-theorem cen_and {a b : Bool} (ha : a = true) (hb : b = true) : (a && b) = true := by
-  rw [ha, hb]
-  rfl
-
-theorem cen_orL {a b : Bool} (h : a = true) : (a || b) = true := by
-  rw [h]
-  rfl
-
-theorem cen_orR {a b : Bool} (h : b = true) : (a || b) = true := by
-  rw [h, Bool.or_true]
-
 theorem cen_abK {a b : Nat} (h : abK a b = true) : (decide (a < 3) && (b == 1 || b == 2)) = true := by
   simp only [abK, band_eq_true, bor_iff, Nat.blt_eq, Nat.beq_eq] at h
   simp only [Bool.and_eq_true, decide_eq_true_eq, Bool.or_eq_true, beq_iff_eq]
@@ -93,10 +86,10 @@ theorem cen_lowRec {r c : Nat} : ∀ {n : Nat}, n ≤ r →
     | some k =>
       have hk : k < n := List.mem_range.mp (List.mem_of_find?_eq_some hf)
       have hkr : k < r := by omega
-      simp [nif_eq, nblt_eq, hkr]
+      simp [nif_eq, blt_eq_decide, hkr]
     | none =>
       have hrr : ¬ r < r := Nat.lt_irrefl r
-      cases hb : c.testBit n <;> simp [nif_eq, nblt_eq, hrr, bit_eq, hb]
+      cases hb : c.testBit n <;> simp [nif_eq, blt_eq_decide, hrr, bit_eq, hb]
 
 theorem cen_lowK (r c : Nat) : lowK r c = Chk.lowN r c := by
   unfold lowK Chk.lowN
@@ -198,8 +191,8 @@ theorem cen_outK_sound {m : Fin 6} {K : KT} {fx hx fx' hx' : Nat} (hT : TabsOK m
     have := allN_iff.mp h1 t (by rw [hT.hr]; exact ht)
     rw [bor_iff, bnot_eq, bit_eq] at this
     rcases this with h | h
-    · exact cen_orL h
-    · refine cen_orR ?_
+    · exact Lean.Grind.Bool.or_eq_of_eq_true_left h
+    · refine Lean.Grind.Bool.or_eq_of_eq_true_right ?_
       rw [beq_iff_eq]
       rw [hT.hd] at h
       refine wk_fin0 ?_ h
@@ -266,7 +259,7 @@ theorem cen_cand_common {m : Fin 6} {K : KT} {fx hx fx' hx' : Nat} (hT : TabsOK 
 
 theorem cen_offK (a : Nat) : offK a = Chk.offN a := by
   funext p
-  simp only [offK, Chk.offN, nif_eq, nblt_eq, decide_eq_true_eq]
+  simp only [offK, Chk.offN, nif_eq, blt_eq_decide, decide_eq_true_eq]
 
 theorem cen_invP {tc n k : Nat} {pos : Nat → Nat} {B : Nat} (hk : k ≤ 8)
     (h : invCK tc n k pos B = true) :
@@ -543,8 +536,8 @@ theorem cen_cbody_sound {m : Fin 6} {K : KT} {fx hx fx' hx' : Nat} (hT : TabsOK 
     have h' : twoNodeK (labK K (zmK K L.cv)) (labK K (Nat.land (zmK K L.cv) (zmK K cy))) = true :=
       h
     rw [twoNodeK_labK hT] at h'
-    simp only [zmK_eq hT, xk_land] at h'
-    exact cen_orL (cen_orL (cen_orL h'))
+    simp only [zmK_eq hT, CFSG.raw_land] at h'
+    exact Lean.Grind.Bool.or_eq_of_eq_true_left (Lean.Grind.Bool.or_eq_of_eq_true_left (Lean.Grind.Bool.or_eq_of_eq_true_left h'))
   | twoNode a b rows B φ n =>
     rw [hb] at h
     have h' : band (abK a b) (band (candK K L.cv (combK K.d L.cv cy a b) rows B n)
@@ -555,10 +548,10 @@ theorem cen_cbody_sound {m : Fin 6} {K : KT} {fx hx fx' hx' : Nat} (hT : TabsOK 
     obtain ⟨hab, hc, ho, ht⟩ := h'
     simp only [hT.hd, combK_eq] at hc ho ht
     rw [twoNodeK_labK hT] at ht
-    simp only [zmK_eq hT, xk_land] at ho ht
+    simp only [zmK_eq hT, CFSG.raw_land] at ho ht
     have e : (csearchOf m L).twoNode L.cv cy = some (a, b, decRows rows, decMat B, φ) := by
       simp only [csearchOf, hP, Option.bind_some, hb, decTwoNode]
-    refine cen_orL (cen_orL (cen_orR ?_))
+    refine Lean.Grind.Bool.or_eq_of_eq_true_left (Lean.Grind.Bool.or_eq_of_eq_true_left (Lean.Grind.Bool.or_eq_of_eq_true_right ?_))
     simp only [e]
     exact cen_and (cen_and (cen_and (cen_abK hab) (cen_candK_sound hT hc))
       (cen_outK_sound hT ho)) ht
@@ -567,7 +560,7 @@ theorem cen_cbody_sound {m : Fin 6} {K : KT} {fx hx fx' hx' : Nat} (hT : TabsOK 
     have e : (csearchOf m L).common L.cv cy = some (a, b, decRows rows, decMat B,
         { w := decLin w, Lℓ := decDer Ll, Lk := decDer Lk, Bℓ := decMat Bl, Bk := decMat Bk }) := by
       simp only [csearchOf, hP, Option.bind_some, hb, decCommon]
-    refine cen_orL (cen_orR ?_)
+    refine Lean.Grind.Bool.or_eq_of_eq_true_left (Lean.Grind.Bool.or_eq_of_eq_true_right ?_)
     simp only [e]
     exact cen_cand_common hT h
   | cands ws =>
@@ -576,7 +569,7 @@ theorem cen_cbody_sound {m : Fin 6} {K : KT} {fx hx fx' hx' : Nat} (hT : TabsOK 
     have hlen : ws.length = 6 := by
       have := cen_ccands_len hc
       omega
-    refine cen_orR ?_
+    refine Lean.Grind.Bool.or_eq_of_eq_true_right ?_
     rw [Chk.candScanN, nat_all_iff]
     intro a ha
     rw [nat_all_iff]
@@ -602,7 +595,7 @@ theorem cen_cbody_sound {m : Fin 6} {K : KT} {fx hx fx' hx' : Nat} (hT : TabsOK 
     rw [Nat.sub_zero, bor_iff, hT.hd, combK_eq, hic] at hj
     rcases hj with hr | ha
     · obtain ⟨e, he, hok⟩ := refCK_sound hT hr
-      refine cen_orL ?_
+      refine Lean.Grind.Bool.or_eq_of_eq_true_left ?_
       simp only [csearchOf, he]
       exact hok
     · cases hX : ws.getD i .ref with
@@ -614,8 +607,8 @@ theorem cen_cbody_sound {m : Fin 6} {K : KT} {fx hx fx' hx' : Nat} (hT : TabsOK 
         have h2 : twoNodeK (labK K (zmK K cz)) (labK K (Nat.land (zmK K L.cv) (zmK K cy))) =
             true := ha
         rw [twoNodeK_labK hT] at h2
-        simp only [zmK_eq hT, xk_land] at h2
-        exact cen_orR (cen_orL h2)
+        simp only [zmK_eq hT, CFSG.raw_land] at h2
+        exact Lean.Grind.Bool.or_eq_of_eq_true_right (Lean.Grind.Bool.or_eq_of_eq_true_left h2)
       | amb w Lk La Bk Bb B B' =>
         cases hv : (csearchOf m L).amb L.cv cz with
         | none =>
@@ -630,10 +623,10 @@ theorem cen_cbody_sound {m : Fin 6} {K : KT} {fx hx fx' hx' : Nat} (hT : TabsOK 
         | some v =>
           rcases v with ⟨W, B1, B2⟩
           rcases cen_amb_found hT hall hv with ⟨e, he, hok⟩ | hok
-          · refine cen_orL ?_
+          · refine Lean.Grind.Bool.or_eq_of_eq_true_left ?_
             simp only [csearchOf, he]
             exact hok
-          · refine cen_orR (cen_orR ?_)
+          · refine Lean.Grind.Bool.or_eq_of_eq_true_right (Lean.Grind.Bool.or_eq_of_eq_true_right ?_)
             simp only
             exact hok
 

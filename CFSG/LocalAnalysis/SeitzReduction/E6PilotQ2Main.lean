@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.E6PilotQ2Position
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotCoverFamilyMain
 public import CFSG.LocalAnalysis.SeitzReduction.CrossCharCert
 public import CFSG.LocalAnalysis.SeitzReduction.SeitzQ2BLift
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -51,12 +52,12 @@ theorem hasBLift_nonsplit_E6_two {G : Type} [Group G] [Finite G] {L : Subgroup G
     (hEt : E ≤ ⁅E, zpowers (QuotientGroup.mk' (oddCore (centralizer (X : Set G))) ⟨t, htX⟩)⁆) :
     HasBLift E := by
   have : Finite K := Nat.finite_of_card_ne_zero (by omega)
-  have : CharP K 2 := F4Pilot.charP_two_of_natCard_eq_two_pow (f := 1) (by rw [pow_one]; exact hK)
+  have : CharP K 2 := charTwo_of_natCard_eq_two_pow (f := 1) (by rw [pow_one]; exact hK)
   have htK : t ∈ centralizer (L : Set G) ⊓ centralizer ({t} : Set G) := hKt ▸ mem_zpowers t
   have htC : t ∈ centralizer (L : Set G) := htK.1
   have hCN : centralizer ({t} : Set G) ≤ normalizer (L : Set G) :=
     centralizer_le_normalizer_of_standard hset.standard htC ht
-  have hZL : center L = ⊥ := F4Pilot.center_eq_bot_congr e.symm center_adjointGroup_eq_bot
+  have hZL : center L = ⊥ := center_eq_bot_congr e.symm center_adjointGroup_eq_bot
   have htL : t ∉ L := by
     intro htL
     have hZt : (⟨t, htL⟩ : L) ∈ center L :=
@@ -72,7 +73,7 @@ theorem hasBLift_nonsplit_E6_two {G : Type} [Group G] [Finite G] {L : Subgroup G
   subst hX
   exact SeitzQ2.hasBLift_of_isPGroup_outer (SeitzQ2.isPGroup_outer_of_mulEquiv_E6_two hK e) htC ht
     htL hCN hKt htX (F4Pilot.inSubgroup_layer_inf_centralizer_map_symm e hcent hAD
-      (F4Pilot.le_centralizer_self_of_isCyclic hcyc) isQuasisimple_a5Levi).symm
+      (le_centralizer_self_of_isCyclic hcyc) isQuasisimple_a5Levi).symm
     (isQuasisimple_map_a5Levi e) (inf_centralizer_le_nonsplit_E6 e hAJ hA' hcyc) hE htE hEt
 
 end Position

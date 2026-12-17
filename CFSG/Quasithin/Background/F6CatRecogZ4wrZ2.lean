@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.F6CatRecogZ2D8
 public import CFSG.Timmesfeld.Orders.ClassicalLinear
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -12,12 +14,6 @@ open CFSG.Assembly.LowTwoRank CFSG.GorensteinWalter
 namespace F6
 
 section Orders
-
-theorem card_statedProj_sl_three {K : Type} [Field K] [Finite K] :
-    Nat.card (StatedProj (StatedSL 3 K)) = Nat.card K ^ 3 *
-      ((Nat.card K ^ 2 - 1) * (Nat.card K ^ 3 - 1)) / Nat.gcd 3 (Nat.card K - 1) := by
-  rw [CFSG.Timmesfeld.ClassicalOrders.card_statedProj_statedSL (by norm_num : 1 ≤ 3),
-    show Finset.Icc 2 3 = {2, 3} by decide, Finset.prod_pair (by norm_num)]
 
 theorem card_statedProj_su_three {K : Type} [Field K] {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f)
     (hK : Nat.card K = (p ^ f) ^ 2) :
@@ -210,7 +206,7 @@ theorem f618RecogZ4wrZ2SQT_holds
                 (projectiveSpecialLinearGroupEquivStatedProj 2 K).symm)).trans Φ.symm)
             obtain ⟨Q₁, ⟨e₁⟩⟩ := exists_sylow_quotient_ker hS.toF618RecogSetting S
             have : Finite (PGammaL2 K) := finite_pGammaL2 K
-            obtain ⟨Q₂, ⟨e₂⟩⟩ := exists_sylow_mulEquiv_of_mulEquiv χ Q₁
+            obtain ⟨Q₂, ⟨e₂⟩⟩ := exists_sylow_mulEquiv χ Q₁
             exact (hPG p K hp hK hp8).2 Q₂ ⟨(e₂.symm.trans e₁.symm).trans eS⟩
         ·
           have hc : Nat.card (MulAut (TwoResidualQuot D)) =
@@ -259,7 +255,7 @@ theorem f618RecogZ4wrZ2SQT_holds
         by_contra hne
         have h1 : p ^ f % 8 = 1 := by omega
         apply hn64
-        rw [Nat.card_congr eK.toEquiv, card_statedProj_sl_three, hK]
+        rw [Nat.card_congr eK.toEquiv, S146zY.FiveOdd.card_statedProj_statedSL_three, hK]
         exact sixtyfour_dvd_card_psl_three h1
       have hf2 : f ≤ 2 := by
         have : Finite (StatedProj (StatedSL 3 K)) := Finite.of_equiv _ eK.toEquiv
@@ -271,7 +267,7 @@ theorem f618RecogZ4wrZ2SQT_holds
       have hf1 : f = 1 := by
         interval_cases f
         · rfl
-        · have := odd_sq_mod_eight (hp.odd_of_ne_two hp2)
+        · have := sq_mod_eight_of_odd (hp.odd_of_ne_two hp2)
           omega
       subst hf1
       rw [pow_one] at hq8 hK

@@ -2,6 +2,10 @@ module
 
 public import CFSG.Certificates.Kernel.Fi22Rk.PbChecks
 import CFSG.Certificates.Kernel.Fi24Pl.Sound
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Certificates.Kernel.MonsterB.U6OrbSound
+import CFSG.Shared.Monster.B.Co2.PermArr
 
 public section
 
@@ -31,7 +35,7 @@ theorem class_inj (h : classK n C SMK CLK CMK = true) {p q : Nat} (hp : p < n) (
   have hm := strictMono_of_succ (f := CMK) (C := C) fun c hc => Nat.blt_eq.mp (allN_spec h2 c hc)
   have a1 := allN_spec h1 p hp
   have a2 := allN_spec h1 q hq
-  rw [strictB_eq] at a1 a2
+  rw [CFSG.KS.PF.strictB_eqP] at a1 a2
   obtain ⟨b1, c1⟩ := (bAnd_iff _ _).1 a1
   obtain ⟨b2, c2⟩ := (bAnd_iff _ _).1 a2
   have e1 := Nat.eq_of_beq_eq_true c1
@@ -49,22 +53,18 @@ theorem stab_bit (hI : ∀ i < 243, ∀ x < n, (I[i]!)[x]! = pg w (mask w) (IK i
     (h : stabAt w IK SMK q = true) {i : Nat} (hi : i < 243) (hq : q < n) :
     Nat.testBit (SMK q) i = ((I[i]!)[q]! == q) := by
   unfold stabAt at h
-  rw [strictB_eq] at h
+  rw [CFSG.KS.PF.strictB_eqP] at h
   obtain ⟨-, h2⟩ := (bAnd_iff _ _).1 h
   have h3 := Nat.eq_of_beq_eq_true (allN_spec h2 i hi)
-  rw [CFSG.KC.Fi24PlS.fld_one_eq] at h3
-  rw [hI i hi q hq, ← CFSG.KC.Fi24PlS.nbeq]
+  rw [fld_one_eq] at h3
+  rw [hI i hi q hq, ← nbeq_eq]
   cases hb : Nat.testBit (SMK q) i <;> cases hc : Nat.beq (pg w (mask w) (IK i) q) q <;>
     rw [hb, hc] at h3 <;> revert h3 <;> decide
 
 theorem stab_top (h : stabAt w IK SMK q = true) : SMK q >>> 243 = 0 := by
   unfold stabAt at h
-  rw [strictB_eq] at h
+  rw [CFSG.KS.PF.strictB_eqP] at h
   exact Nat.eq_of_beq_eq_true ((bAnd_iff _ _).1 h).1
-
-theorem stabs_get {p : Nat} (hp : p < n) : (stabs n I)[p]! = stabList I p := by
-  unfold stabs
-  rw [getElem!_pos _ p (by simpa using hp), Array.getElem_ofFn]
 
 theorem mem_stabList {p i : Nat} : i ∈ stabList I p ↔ i < 243 ∧ ((I[i]!)[p]! == p) = true := by
   unfold stabList
@@ -76,7 +76,7 @@ theorem uniqAt_of (hI : ∀ i < 243, ∀ x < n, (I[i]!)[x]! = pg w (mask w) (IK 
     (hblk : blockK n CLK POK POIK STK = true) {q : Nat} (hq : q < n)
     (hu : uniqAtK w IK CLK POK STK WK q = true) : uniqAt n I (stabs n I) q = true := by
   unfold uniqAtK at hu
-  rw [strictB_eq, strictB_eq, strictB_eq] at hu
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at hu
   obtain ⟨u1, u2⟩ := (bAnd_iff _ _).1 hu
   unfold blockK at hblk
   obtain ⟨k1, k2⟩ := (bAnd_iff _ _).1 hblk
@@ -101,16 +101,16 @@ theorem uniqAt_of (hI : ∀ i < 243, ∀ x < n, (I[i]!)[x]! = pg w (mask w) (IK 
       have hs := Nat.blt_eq.mp b3
       have hpo := Nat.eq_of_beq_eq_true b4
       have b5 := allN_spec k1 (POIK q') hs
-      rw [strictB_eq, hpo] at b5
+      rw [CFSG.KS.PF.strictB_eqP, hpo] at b5
       obtain ⟨-, b6⟩ := (bAnd_iff _ _).1 b5
       obtain ⟨-, b7⟩ := (bAnd_iff _ _).1 b6
-      rw [strictB_eq, hc] at b7
+      rw [CFSG.KS.PF.strictB_eqP, hc] at b7
       obtain ⟨b8, b9⟩ := (bAnd_iff _ _).1 b7
       have hlo := Nat.ble_eq.mp b8
       have hhi : POIK q' < STK (CLK q + 1) := Nat.blt_eq.mp b9
       have w1 := allN_spec u1 (POIK q' - STK (CLK q))
         (by change _ < STK (CLK q + 1) - STK (CLK q); omega)
-      rw [strictB_eq] at w1
+      rw [CFSG.KS.PF.strictB_eqP] at w1
       obtain ⟨w2, w3⟩ := (bAnd_iff _ _).1 w1
       rw [anyLt_iff' ]
       refine ⟨_, Nat.blt_eq.mp w2, ?_⟩
@@ -124,7 +124,7 @@ theorem uniqAt_of (hI : ∀ i < 243, ∀ x < n, (I[i]!)[x]! = pg w (mask w) (IK 
       exact hS
   · intro i hi
     have v := allN_spec u2 i hi
-    rw [strictB_eq, orB_eq', notB_eq, Bool.or_eq_true, Bool.not_eq_true'] at v
+    rw [CFSG.KS.PF.strictB_eqP, HeAutK.oB_eq, O8.PA.ctNotB_eq, Bool.or_eq_true, Bool.not_eq_true'] at v
     have hy := hIr i hi q hq
     rw [hI i hi q hq, hI i hi _ hy, Bool.or_eq_true, bne_iff_ne, ne_eq, beq_iff_eq]
     rcases v with v | v

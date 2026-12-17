@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch3xThm316
 public import CFSG.Quasithin.Vol2.Ch3Sec1Lem319
 public import CFSG.Quasithin.EmptyFaithful.LRed13Ex
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -28,14 +29,9 @@ section Prelim
 variable {G : Type} [Group G] [Finite G] {T M M₀ H V : Subgroup G}
 
 omit [Finite G] in
-theorem isMaxElemAbelian_of_le {T R A : Subgroup G} (hA : IsMaxElemAbelian T A) (hAR : A ≤ R)
-    (hRT : R ≤ T) : IsMaxElemAbelian R A :=
-  ⟨hAR, hA.2.1, fun B hBR hB => hA.2.2 B (hBR.trans hRT) hB⟩
-
-omit [Finite G] in
 theorem IsMinOffender.not_le {T H V A : Subgroup G} (hRT : pCoreOf 2 H ≤ T)
     (h : IsMinOffender T H V A) : ¬ A ≤ pCoreOf 2 H := fun hle =>
-  h.2.1 (isMaxElemAbelian_of_le h.1 hle hRT)
+  h.2.1 (LocalAnalysis.UniquenessCase.UC22.P22so.isMax_of_le h.1 hle hRT)
 
 end Prelim
 
@@ -178,21 +174,13 @@ theorem Hyp319.exists_c (hC58 : TheoremC58) (hD15 : D15AsPrintedSQTK)
 
 theorem Hyp319.pCoreOf_le (hT : quasithinIsSylowTwo T) (h : Hyp319 T M M₀ H V) :
     pCoreOf 2 H ≤ T :=
-  B6.pCoreOf_two_le_of_isSylowTwoOf (isSylowTwoOf_of_isSylowTwo hT h.hStar.1.1)
+  pCoreOf_le_of_isSylowTwoOf (isSylowTwoOf_of_isSylowTwo hT h.hStar.1.1)
 
 end Reduction
 
 section Main
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem conjClosure_le_T {G₁ G₂ T V M₂ : Subgroup G} (h : D11Hyp G₁ G₂ T V M₂)
-    (hVR₂ : V ≤ pCoreOf 2 G₂) : conjClosure V G₂ ≤ T := by
-  have hG₂R₂ : G₂ ≤ Subgroup.normalizer ((pCoreOf 2 G₂ : Subgroup G) : Set G) :=
-    le_normalizer_pCoreOf 2 G₂
-  have hUR₂ : conjClosure V G₂ ≤ pCoreOf 2 G₂ := conjClosure_le fun g hg v hv =>
-    (Subgroup.mem_normalizer_iff.mp (hG₂R₂ hg) v).mp (hVR₂ hv)
-  exact hUR₂.trans (B6.pCoreOf_two_le_of_isSylowTwoOf h.sylow₂)
 
 theorem not_le_centralizer_conjClosure {G₁ G₂ T V M₂ : Subgroup G} (h : D11Hyp G₁ G₂ T V M₂)
     (hnff : ¬ IsFFInt G₁ V h.reduced.2.2.1) {A : Subgroup G} (hAT : A ≤ T)
@@ -220,7 +208,7 @@ theorem Hyp319.concl_core (hC58 : TheoremC58) (hD15 : D15AsPrintedSQTK)
   have hc : c = 2 := Ch3y.c_eq_two hD hnff h.le_pCore hD125' hq2 hc2 hser
   subst hc
   have hRT := h.pCoreOf_le hT
-  have hUT := conjClosure_le_T hD h.le_pCore
+  have hUT := MS09.conjClosure_le_T hD h.le_pCore
   have hTH : T ≤ H := h.hStar.1.1
   have hchain : ∀ A : Subgroup G, IsMinOffender T H V A →
       (Subgroup.centralizer (conjClosure V H : Set G)).relIndex (pCoreOf 2 H ⊓ A) =

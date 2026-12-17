@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.C3.Layer1.Thm1P39RB
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -19,7 +20,7 @@ theorem card_le_sixteen_of_pRank [Finite G] (hrank : CFSG.pRank 2 G = 4) {B : Su
     have := hB
     exact IsElementaryAbelian.isPGroup 2 ↥B
   obtain ⟨k, hk⟩ := (IsPGroup.iff_card).1 hp
-  have hk4 : k ≤ 4 := hrank ▸ CFSG.LieType.SteinbergBR.le_pRank_of_card Nat.one_lt_two B hB hk
+  have hk4 : k ≤ 4 := hrank ▸ RankThree.PartOne.le_pRank_of_elementaryAbelian Nat.one_lt_two B hB hk
   calc Nat.card ↥B = 2 ^ k := hk
     _ ≤ 2 ^ 4 := Nat.pow_le_pow_right (by norm_num) hk4
     _ = 16 := by norm_num
@@ -42,7 +43,7 @@ theorem exists_ea_card_sixteen [Finite G] {x : G} {T : Subgroup G}
     have hne : s.Nonempty := by
       rcases s.eq_empty_or_nonempty with h | h
       · exfalso
-        have h0 : sSup s = 0 := by rw [h, csSup_empty]; rfl
+        have h0 : sSup s = 0 := by rw [h, sSup_empty]; rfl
         have h4 : sSup s = 4 := hrank
         omega
       · exact h
@@ -117,9 +118,9 @@ theorem card_Klein : Nat.card ↥(zpowers f ⊔ zpowers x) = 4 := by
   have hdisj : Disjoint (zpowers f) (zpowers x) := by
     refine Subgroup.disjoint_def.2 ?_
     intro g hgf hgx
-    rcases Thm1P310.eq_one_or_eq_of_mem_zpowers F.hf2 hgf with h1 | h1
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self F.hf2 hgf with h1 | h1
     · exact h1
-    · rcases Thm1P310.eq_one_or_eq_of_mem_zpowers F.hx2 hgx with h2 | h2
+    · rcases eq_one_or_eq_of_mem_zpowers_of_mul_self F.hx2 hgx with h2 | h2
       · exact h2
       · exact absurd (h1.symm.trans h2) F.cfg.mem.2.2.2.1
   rw [GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer _ _ hnorm hdisj,

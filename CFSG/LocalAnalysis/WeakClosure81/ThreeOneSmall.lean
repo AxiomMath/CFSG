@@ -100,7 +100,7 @@ theorem card_eq_of_isSylowIn_top {G : Type*} [Group G] [Finite G] {T : Subgroup 
     Nat.card T = 2 ^ k := by
   have hm0 : m ≠ 0 := fun h => hm (h ▸ dvd_zero 2)
   have hfac : (2 ^ k * m).factorization 2 = k := by
-    rw [Nat.factorization_mul (pow_ne_zero k (by norm_num)) hm0, Finsupp.add_apply,
+    rw [Nat.factorization_mul (pow_ne_zero k (by norm_num)) hm0, add_apply,
       Nat.factorization_pow_self Nat.prime_two, Nat.factorization_eq_zero_of_not_dvd hm, add_zero]
   have h := hT.card_eq
   rw [Subgroup.card_top, hG, hfac] at h

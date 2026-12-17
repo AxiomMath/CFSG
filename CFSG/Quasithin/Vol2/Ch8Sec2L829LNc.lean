@@ -270,7 +270,7 @@ theorem irreducible_of_chief (hlt : W₀ < W₁)
       B = W₀ ∨ B = W₁) :
     Nontrivial W ∧
       ∀ P : Submodule (ZMod 2) W, (∀ y : ↥Λ, ∀ w ∈ P, S.ρ y w ∈ P) → P = ⊥ ∨ P = ⊤ := by
-  obtain ⟨g, hgW₁, hgW₀⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+  obtain ⟨g, hgW₁, hgW₀⟩ := _root_.exists_mem_notMem_of_lt hlt
   have hne : toW_LNc (S.π ⟨g, hgW₁⟩) ≠ 0 := by
     intro h
     exact hgW₀ ((S.ker _).mp (ofMul_eq_zero.mp h))

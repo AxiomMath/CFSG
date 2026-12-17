@@ -9,7 +9,6 @@ namespace CFSG.RankThree.PartOne.TCX.F4
 open Matrix Subgroup CFSG CFSG.RankThree.Classical2 CFSG.RankThree.PartOne.KLCE
 open CFSG.Assembly.LowTwoRank (StatedLieTag StatedSU)
 open CFSG.Blueprint (LieModel)
-open CFSG.LieType.CurtisTits (lieModel_of_mulEquiv)
 open scoped MatrixGroups
 
 variable {L : Type} [Field L]

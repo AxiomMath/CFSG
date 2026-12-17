@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGOneFiveInputs
 public import CFSG.LocalAnalysis.StandardType.GGOneFiveNbr
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -45,7 +47,7 @@ theorem normalizer_inf_le_of_inf_centralizer_le {d : G} {K B₁ : Subgroup G}
       Subgroup.normalizer (K : Set G) := by
   rintro g ⟨hgB, hgd⟩
   rcases map_conj_eq_or_le_centralizer hK hgd with h | hle
-  · exact mem_normalizer_iff_map_conj.mpr h
+  · exact sz32b_mem_normalizer_iff_map.mpr h
   · exfalso
     apply hbd
     have hgb : g * b * g⁻¹ ∈ Subgroup.zpowers d :=
@@ -60,7 +62,7 @@ theorem normalizer_inf_le_of_card_lt {d : G} {K B₁ : Subgroup G}
       Subgroup.normalizer (K : Set G) := by
   rintro g ⟨hgB, hgd⟩
   rcases map_conj_eq_or_le_centralizer hK hgd with h | hle
-  · exact mem_normalizer_iff_map_conj.mpr h
+  · exact sz32b_mem_normalizer_iff_map.mpr h
   · exfalso
     have hmap : (B₁ ⊓ K).map (MulAut.conj g).toMonoidHom ≤
         B₁ ⊓ Subgroup.centralizer (K : Set G) := by
@@ -98,7 +100,7 @@ theorem mem_zpowers_of_mem_closure_pair {p : ℕ} (hp : p.Prime) {x y c : G} {C 
     intro z hz
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
     exact ((Commute.zpow_left hxy k).symm).eq.symm
-  rw [closure_pair_eq_sup] at hc
+  rw [ClassicalInvolution.Disconnected.AschTight.closure_pair_eq_sup_zpowers] at hc
   have hc' : c ∈ (Subgroup.zpowers x : Set G) * (Subgroup.zpowers y : Set G) := by
     rw [← Subgroup.coe_mul_of_right_le_normalizer_left _ _ hyN]
     exact hc

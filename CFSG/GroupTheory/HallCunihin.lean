@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GroupTheory.HallHigmanPiCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -9,9 +10,6 @@ namespace CFSG.HallHigman
 universe u
 
 open Subgroup
-
-private theorem finite_subgroup' (M : Type*) [Group M] [Finite M] : Finite (Subgroup M) :=
-  Finite.of_injective (fun H : Subgroup M => (H : Set M)) SetLike.coe_injective
 
 private abbrev PNum (ρ : Set Nat.Primes) (n : ℕ) : Prop := ∀ r : Nat.Primes, r.val ∣ n → r ∈ ρ
 
@@ -26,26 +24,6 @@ private theorem PNum.mul {ρ : Set Nat.Primes} {m n : ℕ} (hm : PNum ρ m) (hn 
 private theorem PNum.one (ρ : Set Nat.Primes) : PNum ρ 1 := fun r hr =>
   absurd (Nat.le_of_dvd one_pos hr) (not_le.2 r.2.one_lt)
 
-private theorem index_eq_relIndex_of_sup_eq_top {G : Type*} [Group G] [Finite G]
-    {K N : Subgroup G} [N.Normal] (h : K ⊔ N = ⊤) : K.index = K.relIndex N := by
-  have h1 := K.card_mul_index
-  have h2 := N.card_mul_index
-  have h3 : N.index = N.relIndex K := by
-    rw [← relIndex_top_right, ← h, relIndex_sup_right]
-  have h4 : Nat.card (N.subgroupOf K) * N.relIndex K = Nat.card K :=
-    (N.subgroupOf K).card_mul_index
-  have h5 : Nat.card (K.subgroupOf N) * K.relIndex N = Nat.card N :=
-    (K.subgroupOf N).card_mul_index
-  have h6 : Nat.card (N.subgroupOf K) = Nat.card (K.subgroupOf N) := by
-    rw [← inf_subgroupOf_right N K, ← inf_subgroupOf_right K N,
-      Nat.card_congr (subgroupOfEquivOfLe (inf_le_right : N ⊓ K ≤ K)).toEquiv,
-      Nat.card_congr (subgroupOfEquivOfLe (inf_le_right : K ⊓ N ≤ N)).toEquiv, inf_comm]
-  rw [← h6] at h5
-  have hpos : 0 < Nat.card (N.subgroupOf K) * N.relIndex K := h4 ▸ Nat.card_pos
-  refine Nat.eq_of_mul_eq_mul_left hpos ?_
-  rw [h4, h1, ← h2, ← h5, h3, ← h4]
-  ring
-
 theorem exists_isHallSubgroup_pq {p q : ℕ} (hq : q.Prime) (n : ℕ) :
     ∀ {X : Type u} [Group X] [Finite X], Nat.card X = n →
       IsPiSeparable {r : Nat.Primes | r.val = p} X →
@@ -55,7 +33,7 @@ theorem exists_isHallSubgroup_pq {p q : ℕ} (hq : q.Prime) (n : ℕ) :
   intro X _ _ hn hX
   classical
   set π : Set Nat.Primes := {r | r.val = p ∨ r.val = q} with hπ
-  have := finite_subgroup' X
+  have := h74_finite_subgroup X
   by_cases htriv : (⊤ : Subgroup X) = ⊥
   · refine ⟨⊤, ⟨fun r hr => ?_, fun r hr => ?_⟩⟩
     · rw [htriv, Subgroup.card_bot] at hr
@@ -186,7 +164,7 @@ theorem exists_isHallSubgroup_pq {p q : ℕ} (hq : q.Prime) (n : ℕ) :
           _ ≤ Nat.card X := H.card_le_card_group
           _ = n := hn
       obtain ⟨L, hL⟩ := ih _ hKlt rfl ((hX.subgroup H).subgroup K)
-      have hKidx : K.index = K.relIndex NH := index_eq_relIndex_of_sup_eq_top hfr
+      have hKidx : K.index = K.relIndex NH := LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614.P614K292X.index_eq_relIndex_of_sup_eq_top hfr
       have hKπ' : PNum πᶜ K.index := by
         rintro r hr (hrp | hrq)
         · rw [hKidx] at hr
@@ -220,7 +198,7 @@ theorem hall_pq_subgroups_p_solvable {p q : ℕ} (hp : p.Prime) (hq : q.Prime) {
   have hpH : ¬ p ∣ H.index := fun h => hH.p_in_pi_of_p_dvd_index ⟨p, hp⟩ h (Or.inl rfl)
   have hcard : Nat.card ((P₀ : Subgroup H).map H.subtype) = p ^ (Nat.card X).factorization p := by
     rw [card_map_of_injective H.subtype_injective, P₀.card_eq_multiplicity, ← H.card_mul_index,
-      Nat.factorization_mul Nat.card_pos.ne' index_ne_zero_of_finite, Finsupp.add_apply,
+      Nat.factorization_mul Nat.card_pos.ne' index_ne_zero_of_finite, add_apply,
       Nat.factorization_eq_zero_of_not_dvd hpH, add_zero]
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq X (Sylow.ofCard _ hcard) P
   refine ⟨H.map (MulAut.conj g).toMonoidHom, hH.map_conj g, ?_⟩

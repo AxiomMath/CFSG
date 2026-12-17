@@ -11,11 +11,11 @@ import all CFSG.Blueprint.NativeSporadic
 public import Certificates.Data.CFSGNative.SporLat.Build
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatHSInputs
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatHSFacts
-public import Certificates.Certificate4102
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.SporadicBaseVec
 public import CFSG.Sporadic.HS
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.SporadicHSInputs
 public import Certificates.Data.CFSGNative.HS.Data
+import Certificates.Kernel.HSDc.Facts
 
 public section
 
@@ -27,17 +27,17 @@ open CFSG.Open (pCoreOf)
 
 instance hsLat_of_cert :
     HSLat :=
-  ⟨Certificates.certificate4102.1⟩
+  ⟨CertificateChecks.HSF.facts.1⟩
 
 theorem hs_quot1
     (N : Subgroup ↥((hsCtx hsLat_of_cert).Y 1)) [N.Normal]
     (hp : IsPGroup 2 (↥((hsCtx hsLat_of_cert).Y 1) ⧸ N)) : Nat.card (↥((hsCtx hsLat_of_cert).Y 1) ⧸ N) ≤ 2 :=
-  Certificates.certificate4102.2.1 N hp
+  CertificateChecks.HSF.facts.2.1 N hp
 
 theorem hs_incl
     {j jj : ℕ} (hj : j < 5) (hjj : jj < 5) :
     (hsCtx hsLat_of_cert).Y j ≤ (hsCtx hsLat_of_cert).Y jj ↔ jj ∈ CFSG.Quasithin.A312Hs.hsIncl[j]! :=
-  Certificates.certificate4102.2.2.1 j hj jj hjj
+  CertificateChecks.HSF.facts.2.2.1 j hj jj hjj
 
 theorem hs_row
     (j : ℕ) (hj : j < 5) : ∃ m ∈ hsMems, MemStmt ((hsCtx hsLat_of_cert).Y j) m := by
@@ -89,7 +89,7 @@ theorem hs_overgroups {X : Type} [Group X] [Finite X] (hX : Nonempty (X ≃* Car
       ∀ (N : Subgroup Y) [N.Normal], IsPGroup 2 (Y ⧸ N) → Nat.card (Y ⧸ N) ≤ m.quot2 := by
   obtain ⟨e⟩ := hX
   have hX' : Nonempty (X ≃* J hsData) :=
-    ⟨e.trans (seedEquiv hs_facts.toBaseFacts)⟩
+    ⟨e.trans (seedEquiv CFSG.Sporadic.HS.hsFacts.toBaseFacts)⟩
   have hall : ∀ Z : Subgroup (J hsData), (hsCtx hsLat_of_cert).S ≤ Z → ∃ j ≤ 5, Z = memberOrTop 5 (hsCtx hsLat_of_cert).Y j :=
     hs_complete hsLat_of_cert
   exact overgroups_of_lattice (hsCtx hsLat_of_cert).S (hs_S_sylow hsLat_of_cert) 5 (hsCtx hsLat_of_cert).Y hsMems hall (fun j hj => hs_row j hj)

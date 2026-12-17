@@ -14,23 +14,6 @@ open CFSG CFSG.Assembly
 open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup mem_fixSubgroup)
 open CFSG.LocalAnalysis.ComponentInitial.LinearFlag (projectiveSL conjAut)
 
-private theorem q2cLS_map_ggAutFixedSubgroup {R R' : Type*} [Group R] [Group R']
-    (e : R ≃* R') (σ : MulAut R) :
-    (ggAutFixedSubgroup σ).map e.toMonoidHom = fixSubgroup (MulAut.congr e σ) := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    rw [mem_fixSubgroup]
-    have hy' : σ y = y := (mem_ggAutFixedSubgroup σ y).mp hy
-    simp [MulAut.congr_apply, hy']
-  · intro hx
-    rw [mem_fixSubgroup] at hx
-    have hx' : e (σ (e.symm x)) = x := by simpa [MulAut.congr_apply] using hx
-    refine ⟨e.symm x, ?_, by simp⟩
-    apply e.injective
-    rw [MulEquiv.apply_symm_apply]
-    exact hx'
-
 private theorem q2cLS_centerQuotEquiv {N : ℕ} {F : Type} [Field F] [Finite F]
     {g : GL (Fin N) F} {J₀ : Subgroup (LargeEvenProj (LargeEvenSLGroup (Fin N) F))}
     {C : Subgroup (GL (Fin N) F)}
@@ -99,7 +82,7 @@ theorem q2cLS_split_component_unique {N p : ℕ} {F : Type} [Field F] [Finite F]
     q1CentLin_congr_linConjAut g
   have hgrp : (ggAutFixedSubgroup (TableB.linConjAut (Fin N) F g)).map eR.toMonoidHom =
       fixSubgroup (conjAut N F g) := by
-    rw [q2cLS_map_ggAutFixedSubgroup eR (TableB.linConjAut (Fin N) F g), hσ]
+    rw [q2cLI_map_ggAutFixedSubgroup eR (TableB.linConjAut (Fin N) F g), hσ]
   have hgrp' : (fixSubgroup (conjAut N F g)).map eR.symm.toMonoidHom =
       ggAutFixedSubgroup (TableB.linConjAut (Fin N) F g) := by
     rw [← hgrp]

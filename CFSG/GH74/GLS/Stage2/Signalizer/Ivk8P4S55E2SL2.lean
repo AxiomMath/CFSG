@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55L2Par
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -517,7 +518,7 @@ theorem exists_proper_pair_sl2 {F : Type} [Field F] [Finite F] {p : ℕ} (hp : p
       ¬ IsPGroup p ↥(Subgroup.closure ({x, z * x * z⁻¹} : Set G)) := by
   rcases hF with ⟨n, hn, hF⟩ | ⟨rfl, hF⟩
   · have : Fact p.Prime := ⟨hp⟩
-    have : CharP F p := charP_of_card_eq_pow hp (by omega) hF
+    have : CharP F p := ASVolI.burnsideTA11_charP_of_card hp (by omega) hF
     exact exists_proper_pair_sl2_generic hp2 hF hn e hx1 hxp
   · have : Fintype F := Fintype.ofFinite F
     have hc : Fintype.card F = Fintype.card (ZMod 5) := by

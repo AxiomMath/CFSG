@@ -3,6 +3,8 @@ module
 import CFSG.GroupTheory.CommutingConjugatePair
 import CFSG.Quasithin.Background.A4
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition84Residual
+import CFSG.Shared.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -139,27 +141,6 @@ private theorem exists_prime_order_mem_normalizer_not_mem_centralizer
   exact ⟨y ^ (k / p), hy',
     orderOf_pow_eq_prime_of_split hk hp hp_dvd_k hy.1 hy'_notZ, hy'_notZ⟩
 
-omit [Finite G] in
-private theorem card_sup_eq_mul_card_of_mul_comm {A T : Subgroup G}
-    (hperm : (A : Set G) * (T : Set G) = (T : Set G) * (A : Set G))
-    (hdisj : Disjoint A T) : Nat.card ↥(A ⊔ T) = Nat.card A * Nat.card T := by
-  have hcoe : ((A ⊔ T : Subgroup G) : Set G) = (A : Set G) * (T : Set G) :=
-    CFSG.Quasithin.A4.coe_sup_eq_mul_of_mul_comm hperm.symm
-  let f : ↥A × ↥T → ↥(A ⊔ T) := fun p =>
-    ⟨(p.1 : G) * (p.2 : G), Subgroup.mul_mem_sup p.1.2 p.2.2⟩
-  have hf : Function.Bijective f := by
-    refine ⟨?_, ?_⟩
-    · intro p q hpq
-      have h1 : (p.1 : G) * (p.2 : G) = (q.1 : G) * (q.2 : G) := congrArg Subtype.val hpq
-      exact Subgroup.mul_injective_of_disjoint (H₁ := A) (H₂ := T) hdisj h1
-    · intro x
-      have hx : (x : G) ∈ (A : Set G) * (T : Set G) := hcoe ▸ x.2
-      obtain ⟨a, ha, t, ht, hat⟩ := hx
-      exact ⟨(⟨a, ha⟩, ⟨t, ht⟩), Subtype.ext hat⟩
-  calc Nat.card ↥(A ⊔ T) = Nat.card (↥A × ↥T) :=
-        (Nat.card_congr (Equiv.ofBijective f hf)).symm
-    _ = Nat.card A * Nat.card T := Nat.card_prod _ _
-
 private theorem isSylowOf_sup_of_odd_mul_isPGroup {A T : Subgroup G}
     (hA : Odd (Nat.card A)) (hT : IsPGroup 2 T)
     (hperm : (A : Set G) * (T : Set G) = (T : Set G) * (A : Set G)) :
@@ -168,9 +149,9 @@ private theorem isSylowOf_sup_of_odd_mul_isPGroup {A T : Subgroup G}
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hdisj : Disjoint A T := by
     rw [disjoint_iff]
-    have h := CFSG.GroupTheory.inf_eq_bot_of_isPGroup_two_of_odd (H := T) (K := A) hT hA
+    have h := RankThree.OddKernel.inf_eq_bot_of_odd (A := T) (N := A) hT hA
     simpa [inf_comm] using h
-  have hcard := card_sup_eq_mul_card_of_mul_comm hperm hdisj
+  have hcard := ABGTheoremB.V56.card_sup_eq_mul_of_permutable hperm hdisj
   have hTX : T ≤ A ⊔ T := le_sup_right
   have hrel : T.relIndex (A ⊔ T) = Nat.card A := by
     have h := Subgroup.relIndex_mul_card (H := T) (K := A ⊔ T)

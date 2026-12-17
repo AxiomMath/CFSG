@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.SporAltSporRowsA
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416SporJ4
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416SporFi24
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -44,7 +45,7 @@ theorem srow_Fi24_three
   have hs : IsSimpleGroup ↥J := CFSG.Sporadic.Fi24.isSimpleGroup_J
   have hpr : ¬ (Nat.card ↥J).Prime := by rw [CFSG.Sporadic.Fi24.card_J]; norm_num
   have hnc : ∃ a c : ↥J, a * c ≠ c * a :=
-    @CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple ↥J _ hfin hs hpr
+    @RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card ↥J _ hfin hs hpr
   have b : ↥J ≃* (TauCeti.CFSGIndex.sporadic .Fi24Prime).Group :=
     CFSG.Sporadic.Fi24.fi24EquivJ.symm.trans (hbr .Fi24Prime).some
   have hC := centShapeRk_J_good (Good := STypeThree) stypeThree_of_equiv

@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscC25V25
 public import CFSG.ClassicalInvolution.Asc77.AscC25V6
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -126,7 +127,7 @@ theorem odd_index_of_isFAut (h : T7F2.Hyp25T p f Ω K K' W S R R' z t u₁ u₂ 
   obtain ⟨y₀, hy₀R', hy₀4, hy₀a⟩ := exists_order_four_of_isFAut hF
   have hy₀K' : y₀ ∈ K' := h.hyp.hR'.2.1 hy₀R'
   refine odd_index_czIn (a := a) (z := z) (y₀ := y₀)
-    (Subgroup.mem_centralizer_singleton_iff.mpr hy₀a) hy₀4 (comm_z_of_mem h.hzR' hy₀R') ?_
+    (Subgroup.mem_centralizer_singleton_iff.mpr hy₀a) hy₀4 (Q3.Sec13.comm_uniqueInvolution h.hzR' hy₀R') ?_
   intro g hg
   have := eq_conj_z_of_commute_order_four h (c := 1) (g := g) (y₀ := y₀)
     (by rwa [conjSub_one]) hy₀4 hg

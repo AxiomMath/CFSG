@@ -47,6 +47,6 @@ theorem prop_8_1_of_closed (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B
       exact hfin G z S K₁ K₂ W₁ W₂ U u h Y D t w hs hP8 hS hC E₁ E₂ hE ⟨Sg, hSg⟩
   rcases labelling_exists S K₁ K₂ with ⟨h1, h2⟩ | ⟨h1, h2⟩
   · exact key K₁ K₂ (fused8_of_std4 h41 h61 h66 hstd hfus h1 h2)
-  · exact key K₂ K₁ (fused8_of_std4 h41 h61 h66 (std4_swap hstd) hfus h1 h2)
+  · exact key K₂ K₁ (fused8_of_std4 h41 h61 h66 (Std4.swap hstd) hfus h1 h2)
 
 end CFSG.GH74.GLS.Stage1.Thm3.Sec8

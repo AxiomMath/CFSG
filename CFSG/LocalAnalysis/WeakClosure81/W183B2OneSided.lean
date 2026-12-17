@@ -15,13 +15,6 @@ variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
   {VA : Subgroup (LGL 2 V) → Submodule (ZMod 2) V} {𝒢 : Set (Subgroup (LGL 2 V))}
   {Zs : Submodule (ZMod 2) V} {m i₀ : ℕ} {δ : Subgroup (LGL 2 V) → ℕ}
 
-private theorem w183b2_eight_le_card_of_three_le_mRank {A : Subgroup (LGL 2 V)}
-    (h : 3 ≤ mRank A) : 8 ≤ Nat.card A := by
-  have hne : Nat.card A ≠ 0 := Nat.card_ne_zero.mpr ⟨⟨1, A.one_mem⟩, inferInstance⟩
-  have hlog : 3 ≤ Nat.log 2 (Nat.card A) := by simpa only [mRank] using h
-  have hpow : 2 ^ 3 ≤ Nat.card A := Nat.pow_le_of_le_log hne hlog
-  simpa using hpow
-
 theorem br2_false_of_one_sided (hc : Br2Common Y Γ VA T 𝒢 Zs m i₀ δ)
     (hL : Br2TwoComp Y T L₁ L₂)
     (_hmem : ∀ D ∈ Γ, D ≤ Subgroup.normalizer (L₁ : Set (LGL 2 V)))

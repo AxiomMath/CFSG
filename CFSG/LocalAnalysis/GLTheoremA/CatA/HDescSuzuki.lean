@@ -31,7 +31,7 @@ theorem kDescFam_suzuki_holds (p : ℕ) : KDescFam p fSuzuki := by
   obtain ⟨m, hv, ⟨e⟩⟩ := exists_suzuki_index_of_catalog hc
   have : Finite (CFSGIndex.lie ⟨.suzuki m, hv⟩).Group := Finite.of_equiv _ e.toEquiv
   have hS := CFSG.RankThree.PartTwo.Sec4.Census.suzukiModel_of_index m hv
-  exact kConcl_of_rankOne hp hp2 h e (outPRankLE1_of_cyclic hp (suzuki_outer_cyclic hS))
+  exact kConcl_of_rankOne hp hp2 h e (outPRankLE1_of_cyclic hp (Quasithin.H13.KGInsp4316.outer_cyclic_sz hS))
     (suzuki_twoLocalRankLE1 hS hp hp2)
     (suzuki_outerFixLayer hS hp hp2) hcB
 

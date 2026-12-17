@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Permutation.FiveTransitive.Degree24OrbitDivisibility
+import Mathlib.Data.Fintype.CardEmbedding
 
 public section
 
@@ -137,9 +138,9 @@ theorem five_point_stabilizer_card_ne_two_hundred_eighty
       (u : fixingSubgroup P s)
       (hu : orderOf u = 5) :
       ((((u : fixingSubgroup P s) : P) :
-          Equiv.Perm X).support.card = 10) ∨
+          Equiv.Perm X).supportFinset.card = 10) ∨
         ((((u : fixingSubgroup P s) : P) :
-          Equiv.Perm X).support.card = 15) :=
+          Equiv.Perm X).supportFinset.card = 15) :=
     order_five_mem_five_stabilizer_support_eq_ten_or_fifteen
       X P hcard h5 hnotAlt s hs u hu
   have hPartition :=

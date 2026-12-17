@@ -10,6 +10,7 @@ public import CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Detect.E8.N2
 public import CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Normalizer
 public import CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.NormalizerSmall
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.CrossLin
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 

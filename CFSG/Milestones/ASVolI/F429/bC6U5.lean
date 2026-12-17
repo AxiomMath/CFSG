@@ -3,6 +3,7 @@ module
 public import CFSG.Milestones.ASVolI.F429.bC6U5Model
 public import CFSG.Milestones.ASVolI.F429.aC5U5
 public import CFSG.Milestones.ASVolI.F429.bC6D4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -28,7 +29,7 @@ theorem burnsideF429b_c6_U5 {f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : Subgr
   set φ : hypPSU hK 2 1 →* E := Gp.subtype.comp Ψ.toMonoidHom with hφdef
   have hφ : Function.Injective φ := Gp.subtype_injective.comp Ψ.injective
   have hφx : ∀ x, φ x = ((Ψ x : ↥Gp) : E) := fun x => rfl
-  have hGB : Gp ⊓ (M₁ ⊓ M₂) = (u5PtP hK ⊓ u5LnP hK).map φ := burnsideF429_inf_eq_map Ψ hB
+  have hGB : Gp ⊓ (M₁ ⊓ M₂) = (u5PtP hK ⊓ u5LnP hK).map φ := burnsideF4m_inf_eq_map Ψ hB
   have hS : S = (hypProjUnitriangular hK 2 1).map φ := by
     rw [hSdef, hGB, CFSG.Quasithin.H13.U4Par.pCoreOf_map_of_inj hφ, burnsideF429a_U5_pCoreOf_borel]
   have hmemS : ∀ x, x ∈ T → x ∈ Gp → x ∈ S := fun x hx hg => by
@@ -88,7 +89,7 @@ theorem burnsideF429b_c6_U5 {f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : Subgr
       exact h.trans_lt hlt
   ·
     intro A hAT hAe hAS
-    obtain ⟨t, htA, htS⟩ := IsConcreteLE.not_le_iff_exists.1 hAS
+    obtain ⟨t, htA, htS⟩ := not_le_iff_exists_mem_notMem.1 hAS
     have hinvA : ∀ a ∈ A, a * a = 1 := fun a ha => by rw [← sq]; exact hAe.2 a ha
     have hcommA : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a := isMulCommutative_iff_of_setLike.mp hAe.1
     have hA1 : Nat.card A ≤ 2 * Nat.card ↥(A ⊓ S) := by

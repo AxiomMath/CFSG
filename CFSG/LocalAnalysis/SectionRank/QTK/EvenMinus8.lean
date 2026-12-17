@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.SectionRank.QTK.EvenMinus8M
 public import CFSG.LocalAnalysis.SectionRank.QTK.EvenExt
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -10,11 +15,6 @@ namespace CFSG.SectionRank.QTK
 open Matrix CFSG.Assembly.LowTwoRank
 open CFSG.Assembly.RankThreeEven (localRank)
 open scoped commutatorElement
-
-theorem isPGroup_sup_zpowers {G : Type*} [Group G] {a b : G} (ha : a ^ 2 = 1) (hb : b ^ 2 = 1)
-    (hab : Commute a b) : IsPGroup 2 (Subgroup.zpowers a ⊔ Subgroup.zpowers b : Subgroup G) :=
-  IsPGroup.to_sup_of_normal_left' (isPGroup_zpowers_of_sq ha) (isPGroup_zpowers_of_sq hb)
-    (Subgroup.zpowers_le.2 (mem_normalizer_zpowers hab.symm))
 
 variable (K : Type) [Field K] [CharP K 2]
 
@@ -50,7 +50,7 @@ theorem three_le_localRank_statedOmegaMinus_four_one [Finite K] :
   have hP2 : mE₂ ∈ Subgroup.zpowers mE₁ ⊔ Subgroup.zpowers mE₂ :=
     Subgroup.mem_sup_right (Subgroup.mem_zpowers _)
   refine le_localRank_of_witness π ?_ minusZ minusA h3 h1 h2 hZA hZZ
-    (P := Subgroup.zpowers mE₁ ⊔ Subgroup.zpowers mE₂) (isPGroup_sup_zpowers hE1 hE2 hE12) ?_
+    (P := Subgroup.zpowers mE₁ ⊔ Subgroup.zpowers mE₂) (isPGroup_sup_zpowers_of_sq_comm hE1 hE2 hE12) ?_
     ?_ ?_ ?_
   · rw [(MonoidHom.ker_eq_bot_iff π).2 (castGLι_injective K)]
     exact bot_le
@@ -85,22 +85,11 @@ theorem three_le_localRank_statedOmegaMinus_four_one [Finite K] :
 
 variable {K}
 
-omit [CharP K 2] in
-theorem eq_zero_or_eq_one_of_card_two [Finite K] (hK : Nat.card K = 2) (x : K) :
-    x = 0 ∨ x = 1 := by
-  have : Fintype K := Fintype.ofFinite K
-  have h := FiniteField.pow_card x
-  rw [Fintype.card_eq_nat_card, hK] at h
-  have h' : x * (x - 1) = 0 := by linear_combination h
-  rcases mul_eq_zero.1 h' with h0 | h1
-  · exact Or.inl h0
-  · exact Or.inr (sub_eq_zero.1 h1)
-
 theorem eq_one_of_irreducible_of_card_two [Finite K] (hK : Nat.card K = 2) {b c : K}
     (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) : b = 1 ∧ c = 1 := by
-  have hc : c = 1 := (eq_zero_or_eq_one_of_card_two hK c).resolve_left fun h0 =>
+  have hc : c = 1 := (eq_zero_or_one_of_card_two hK c).resolve_left fun h0 =>
     hirr 0 (by rw [h0]; ring)
-  refine ⟨(eq_zero_or_eq_one_of_card_two hK b).resolve_left fun h0 => hirr 1 ?_, hc⟩
+  refine ⟨(eq_zero_or_one_of_card_two hK b).resolve_left fun h0 => hirr 1 ?_, hc⟩
   rw [h0, hc]
   linear_combination (CharP.cast_eq_zero K 2 : ((2 : ℕ) : K) = 0)
 

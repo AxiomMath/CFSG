@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancingLocalSmallSource
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -57,18 +59,18 @@ theorem small_standard_source_projective_linear_two_field_parameters_stated {X :
       have h60 : Nat.card K₀ * (Nat.card K₀ ^ 2 - 1) = 5 * (5 ^ 2 - 1) := by
         rw [← hXq, hXr, hK, hg2]
         norm_num
-      have hq5 := eq_of_cubeSub_eq hq1 (by norm_num) h60
+      have hq5 := eq_of_mul_sq_sub_one_eq hq1 (by norm_num) h60
       rw [hK₀] at hq5
       obtain ⟨hp5, hf1⟩ := prime_pow_inj hp Nat.prime_five hf (le_refl 1)
         (hq5.trans (pow_one 5).symm)
       exact Or.inr ⟨⟨rfl, hg2, hp5, hf1⟩, fun h => Nat.not_odd_iff_even.mpr even_two h.1⟩
     ·
-      have hrq := eq_of_cubeSub_eq hr1 hq1 (hXr.symm.trans hXq)
+      have hrq := eq_of_mul_sq_sub_one_eq hr1 hq1 (hXr.symm.trans hXq)
       rw [hK, hK₀] at hrq
       obtain ⟨hlp, hgf⟩ := prime_pow_inj hl hp hg hf hrq
       exact Or.inl ⟨⟨hl.odd_of_ne_two hl2, hlp, hgf⟩, fun h => hl2 h.1⟩
   ·
-    have hX7 : Nat.card X = 2520 := (Nat.card_congr e.toEquiv).trans card_alternating_seven
+    have hX7 : Nat.card X = 2520 := (Nat.card_congr e.toEquiv).trans card_alt7
     rcases hpar with ⟨-, hXr⟩ | ⟨-, -, hXr⟩
     · exact cubeSub_ne_of_between (a := 13) (by norm_num) (by norm_num) (by norm_num)
         (Nat.card K) (hXr.symm.trans hX7)

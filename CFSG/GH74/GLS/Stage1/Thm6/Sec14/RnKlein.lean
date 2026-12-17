@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage1.Thm6.Sec14.PermThree
 public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.ENatToNat
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Init.Core
 
 public section
 
@@ -70,8 +71,6 @@ theorem perm3_conj_inv : ∀ σ γ : Equiv.Perm (Fin 3), σ ≠ 1 → σ * σ = 
 
 theorem perm3_cycle : ∀ p q : Fin 3, ∃ c : Equiv.Perm (Fin 3), c ^ 3 = 1 ∧ c p = q := by decide
 
-theorem perm3_fpf : ∀ γ : Equiv.Perm (Fin 3), γ ^ 3 = 1 → γ ≠ 1 → ∀ i, γ i ≠ i := by decide
-
 theorem perm3_three_cycle : ∀ p : Fin 3, ∀ a b : Equiv.Perm (Fin 3), a p ≠ p → b p ≠ p → a p ≠ b p →
     (a ^ 3 = 1 ∧ a ≠ 1) ∨ (b ^ 3 = 1 ∧ b ≠ 1) ∨ ((a * b) ^ 3 = 1 ∧ a * b ≠ 1) := by decide
 
@@ -86,11 +85,9 @@ theorem b3_gen : ∀ γ ∈ Sig9, ∀ δ ∈ Sig9, ∀ ε ∈ Sig9, GenP γ δ �
 
 theorem mem_Sig9 {b : B3} : b ∈ Sig9 ↔ b ^ 3 = 1 := by simp [Sig9]
 
-theorem perm3_two_other : ∀ p : Fin 3, ∃ j₁ j₂ : Fin 3, j₁ ≠ p ∧ j₂ ≠ p ∧ j₁ ≠ j₂ := by decide
-
 theorem exists_three_elt (Γ : Subgroup B3) (f : B3 →* Equiv.Perm (Fin 3)) (p : Fin 3)
     (htr : ∀ j : Fin 3, ∃ γ ∈ Γ, f γ p = j) : ∃ γ ∈ Γ, γ ^ 3 = 1 ∧ f γ ≠ 1 := by
-  obtain ⟨j₁, j₂, h1, h2, h12⟩ := perm3_two_other p
+  obtain ⟨j₁, j₂, h1, h2, h12⟩ := exists_other_two p
   obtain ⟨γ₁, hγ₁, e₁⟩ := htr j₁
   obtain ⟨γ₂, hγ₂, e₂⟩ := htr j₂
   have key : ∃ δ ∈ Γ, (f δ) ^ 3 = 1 ∧ f δ ≠ 1 := by

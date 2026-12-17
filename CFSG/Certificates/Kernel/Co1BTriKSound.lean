@@ -7,6 +7,11 @@ public import CFSG.Certificates.Kernel.SporSch.Co1MatSound
 public import CFSG.Certificates.Kernel.Spor.Loops
 public import CFSG.Sporadic.Co1Block.CentCheck
 public import CFSG.Sporadic.Co1Block.TwoBCheckDefs
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Prelude
+import CFSG.Init.Core
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_12
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_15
 
 public section
 
@@ -14,24 +19,12 @@ namespace CFSG.KC.Co1T
 
 open CFSG.KC.Enum CFSG.KS CFSG.KC.Pack CFSG.Sporadic.Co1Block.Native
 
-theorem bif_true {e t c : Bool} (h : Bool.rec (motive := fun _ => Bool) e t c = true) :
-    (c = true ∧ t = true) ∨ (c = false ∧ e = true) := by
-  cases c
-  · exact Or.inr ⟨rfl, h⟩
-  · exact Or.inl ⟨rfl, h⟩
-
-theorem beq_of_true {a b : Nat} (h : Nat.beq a b = true) : a = b := Nat.eq_of_beq_eq_true h
-
-theorem lt_of_blt {a b : Nat} (h : Nat.blt a b = true) : a < b := Eq.mp Nat.blt_eq h
-
-theorem blt_of_lt {a b : Nat} (h : a < b) : Nat.blt a b = true := Eq.mpr Nat.blt_eq h
-
 theorem unpack_eq_unpackR (P : Nat) :
     CFSG.KS.Raw.unpack 24 24 P = CFSG.KC.Co1F2.unpackR 24 P := by
   unfold CFSG.KS.Raw.unpack CFSG.KC.Co1F2.unpackR
   congr 1
   funext i
-  rw [mask_eq, pg_eq]
+  rw [L34Syl.SB.mask_eq, pg_eq]
 
 theorem act_unpack {P T : Nat} (hT : CFSG.KC.Co1F2.trK 24 P = T) (v : Nat) :
     CFSG.Sporadic.Co1Schreier.Native.act (CFSG.KS.Raw.unpack 24 24 P) v =
@@ -39,13 +32,9 @@ theorem act_unpack {P T : Nat} (hT : CFSG.KC.Co1F2.trK 24 P = T) (v : Nat) :
   rw [unpack_eq_unpackR]
   exact CFSG.KC.F2W.act_unpackR hT v
 
-theorem pg_lt' (w p j : Nat) : pg w (mask w) p j < 2 ^ w := by
-  rw [mask_eq, pg_eq]
-  exact Nat.mod_lt _ (Nat.two_pow_pos w)
+theorem tu_lt (PT k : Nat) : tu PT k < 2 ^ 24 := L34W.OCS.pg_lt' 24 PT _
 
-theorem tu_lt (PT k : Nat) : tu PT k < 2 ^ 24 := pg_lt' 24 PT _
-
-theorem tv_lt (PT k : Nat) : tv PT k < 2 ^ 24 := pg_lt' 24 PT _
+theorem tv_lt (PT k : Nat) : tv PT k < 2 ^ 24 := L34W.OCS.pg_lt' 24 PT _
 
 theorem xor_lt (PT k : Nat) : tu PT k ^^^ tv PT k < 2 ^ 24 :=
   Nat.xor_lt_two_pow (tu_lt PT k) (tv_lt PT k)
@@ -57,11 +46,11 @@ theorem trisPK_sound {PT : Nat} : ∀ {L : List (Nat × Nat)} {k : Nat}, trisPK 
     have h' : strictB k (fun k => bAnd(Nat.beq (tu PT k) p.1,
         bAnd(Nat.beq (tv PT k) p.2, trisPK PT L (Nat.succ k)))) = true := h
     rw [strictB_eq] at h'
-    obtain ⟨h1, h'⟩ := band_iff.1 h'
-    obtain ⟨h2, h3⟩ := band_iff.1 h'
+    obtain ⟨h1, h'⟩ := band_true.1 h'
+    obtain ⟨h2, h3⟩ := band_true.1 h'
     rcases i with _ | i
     · simp only [List.getElem_cons_zero, Nat.add_zero]
-      rw [beq_of_true h1, beq_of_true h2]
+      rw [Nat.eq_of_beq_eq_true h1, Nat.eq_of_beq_eq_true h2]
     · simp only [List.getElem_cons_succ]
       rw [trisPK_sound h3 i (by simpa using hi), Nat.succ_add, Nat.add_succ]
 
@@ -72,18 +61,18 @@ theorem inTK_sound {PT j a : Nat} (h : inTK PT j a = true) :
     have := h
     unfold inTK at this
     rwa [strictB_eq, strictB_eq] at this
-  rcases bif_true h' with ⟨h1, -⟩ | ⟨-, h'⟩
-  · simp [beq_of_true h1]
-  · rcases bif_true h' with ⟨h2, -⟩ | ⟨-, h3⟩
-    · simp [beq_of_true h2]
-    · have : a = tu PT j ^^^ tv PT j := beq_of_true h3
+  rcases chkR_brec h' with ⟨h1, -⟩ | ⟨-, h'⟩
+  · simp [Nat.eq_of_beq_eq_true h1]
+  · rcases chkR_brec h' with ⟨h2, -⟩ | ⟨-, h3⟩
+    · simp [Nat.eq_of_beq_eq_true h2]
+    · have : a = tu PT j ^^^ tv PT j := Nat.eq_of_beq_eq_true h3
       simp [this]
 
 theorem triOneK_sound {T PT P k : Nat} (h : triOneK T PT P k = true) (hk : k < 1365) :
     pg 11 (mask 11) P k < 1365 ∧ ∀ x ∈ [tu PT k, tv PT k, tu PT k ^^^ tv PT k],
       CFSG.KC.M1F2.vmF 24 T x ∈ [tu PT (pg 11 (mask 11) P k), tv PT (pg 11 (mask 11) P k),
         tu PT (pg 11 (mask 11) P k) ^^^ tv PT (pg 11 (mask 11) P k)] := by
-  have hb : Nat.blt k 1365 = true := blt_of_lt hk
+  have hb : Nat.blt k 1365 = true := blt_t hk
   have h' : bIf(Nat.blt k 1365, bAnd(Nat.blt (pg 11 (mask 11) P k) 1365,
       bAnd(inTK PT (pg 11 (mask 11) P k) (CFSG.KC.M1F2.vmF 24 T (tu PT k)),
         bAnd(inTK PT (pg 11 (mask 11) P k) (CFSG.KC.M1F2.vmF 24 T (tv PT k)),
@@ -93,9 +82,9 @@ theorem triOneK_sound {T PT P k : Nat} (h : triOneK T PT P k = true) (hk : k < 1
     unfold triOneK at this
     rwa [strictB_eq, strictB_eq, strictB_eq] at this
   rw [hb] at h'
-  obtain ⟨h1, h'⟩ := band_iff.1 h'
-  obtain ⟨h2, h'⟩ := band_iff.1 h'
-  obtain ⟨h3, h4⟩ := band_iff.1 h'
+  obtain ⟨h1, h'⟩ := band_true.1 h'
+  obtain ⟨h2, h'⟩ := band_true.1 h'
+  obtain ⟨h3, h4⟩ := band_true.1 h'
   refine ⟨lt_of_blt h1, fun x hx => ?_⟩
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
   rcases hx with rfl | rfl | rfl
@@ -138,15 +127,15 @@ theorem vecOK_sound {TA SV SG ST i x : Nat} (h : vecOK TA SV SG ST i x = true) :
       pg 12 (mask 12) ST (pg 12 (mask 12) SG i) = i := by
   unfold vecOK rkOK at h
   rw [strictB_eq] at h
-  obtain ⟨h1, h⟩ := band_iff.1 h
-  obtain ⟨h2, h⟩ := band_iff.1 h
-  obtain ⟨h3, h⟩ := band_iff.1 h
-  obtain ⟨h4, h5⟩ := band_iff.1 h
-  exact ⟨lt_of_blt h1, beq_of_true h2, lt_of_blt h3, beq_of_true h4, beq_of_true h5⟩
+  obtain ⟨h1, h⟩ := band_true.1 h
+  obtain ⟨h2, h⟩ := band_true.1 h
+  obtain ⟨h3, h⟩ := band_true.1 h
+  obtain ⟨h4, h5⟩ := band_true.1 h
+  exact ⟨lt_of_blt h1, Nat.eq_of_beq_eq_true h2, lt_of_blt h3, Nat.eq_of_beq_eq_true h4, Nat.eq_of_beq_eq_true h5⟩
 
 theorem baseOneK_vec {TA PT SV SG ST k : Nat} (h : baseOneK TA PT SV SG ST k = true)
     (hk : k < 1365) : ∀ e < 3, vecOK TA SV SG ST (3 * k + e) (vecT PT (3 * k + e)) = true := by
-  have hb : Nat.blt k 1365 = true := blt_of_lt hk
+  have hb : Nat.blt k 1365 = true := blt_t hk
   have h' : bIf(Nat.blt k 1365, bAnd(vecOK TA SV SG ST (3 * k) (tu PT k),
       bAnd(vecOK TA SV SG ST (3 * k + 1) (tv PT k),
         vecOK TA SV SG ST (3 * k + 2) (Nat.xor (tu PT k) (tv PT k)))), true) = true := by
@@ -154,8 +143,8 @@ theorem baseOneK_vec {TA PT SV SG ST k : Nat} (h : baseOneK TA PT SV SG ST k = t
     unfold baseOneK at this
     rwa [strictB_eq, strictB_eq] at this
   rw [hb] at h'
-  obtain ⟨h1, h'⟩ := band_iff.1 h'
-  obtain ⟨h2, h3⟩ := band_iff.1 h'
+  obtain ⟨h1, h'⟩ := band_true.1 h'
+  obtain ⟨h2, h3⟩ := band_true.1 h'
   intro e he
   have d : (3 * k + e) / 3 = k := by omega
   interval_cases e
@@ -229,7 +218,7 @@ theorem mpowK_unpack (X : Nat) : ∀ e, CFSG.Sporadic.Co1Schreier.Native.mul
       CFSG.KS.Raw.unpack 24 24 (mpowK X (e + 1)) := by
   intro e
   have : mpowK X (e + 1) = strictN (mpowK X e) (fun q => CFSG.KS.SporSch.M24.mulK q X) := rfl
-  rw [this, strictN_eq]
+  rw [this, QMdlK.strictN_q]
   exact CFSG.KS.SporSch.M24.mulEqK_sound (Nat.beq_refl _)
 
 theorem ne1K_sound {T v : Nat} (h : ne1K T v = true) : CFSG.KC.M1F2.vmF 24 T v ≠ v := by

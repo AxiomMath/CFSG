@@ -17,6 +17,7 @@ import CFSG.FeitThompson.Local.PrimeFixedMinimalQuotient
 public import CFSG.FeitThompson.Representations.AlgebraicIntegersRing
 public import CFSG.FeitThompson.Representations.NormalInducedSupportBasis
 public import CFSG.FeitThompson.Representations.SchurLemmaIntertwiningMaps
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -95,11 +96,6 @@ theorem dvd_natCard_sigmaCore_of_mem_sigmaPrimes [Finite G] {M : Subgroup G}
   · exact h
   · exact absurd h hidx
 
-theorem mem_sigmaPrimes_of_dvd_natCard_sigmaCore [Finite G] {M : Subgroup G} {p : ℕ}
-    (hp : p.Prime) (hdvd : p ∣ Nat.card ↥(sigmaCore M)) : p ∈ sigmaPrimes M :=
-  isPiSubgroup_iff.1 (isPiSubgroup_sigmaCore M) p
-    (Nat.mem_primeFactors.2 ⟨hp, hdvd, Nat.card_pos.ne'⟩)
-
 theorem mem_hallCoreIn_of_pow_mem
     (h₁ : _root_.CFSG.FeitThompson.Statements.FPF_type_I_frobenius.{u})
     (h₂ : _root_.CFSG.FeitThompson.Statements.FTS_type_I_dade_support.{u})
@@ -120,7 +116,7 @@ theorem mem_hallCoreIn_of_pow_mem
     intro e he he1
     have h := hfree e he he1
     rwa [CFSG.FeitThompson.Prep05.centralizerIn,
-      centralizer_coe_zpowers] at h
+      centralizer_zpowers_om] at h
   have hCG : ∀ h ∈ Prep06.hallCoreIn L, h ≠ 1 → centralizer ({h} : Set G) ≤ L := by
     intro h hh hh1
     exact ((FTS_all_type_I_core_centralizer_control h₁ h₂ G hG hallI L hL).1 h ⟨hh, by

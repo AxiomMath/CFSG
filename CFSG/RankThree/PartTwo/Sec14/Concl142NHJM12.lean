@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartTwo.Sec4.Sporadic.M12Sig
 import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 import CFSG.RankThree.PartTwo.KFacts.KP4Basic
 import CFSG.LocalAnalysis.SignalizerFunctor.InvariantSylowAmbient
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Certificates.Kernel.M12LocSound
 
 public section
 
@@ -15,8 +17,7 @@ open CFSG.GH74.M12.Hyp (G12)
 open CFSG.RankThree.PartTwo.Toolkit.M12 (x y P0 card_P0 basisE basisF basisA basisA' nine_eq
   centralizer_E centralizer_F le_centralizer_sub card_centralizer_basisA g0 map_g0_A' z_comm_x
   z_comm_y cube_of_mem_P0 z_mem_P0 z_ne_one)
-open CFSG.RankThree.PartTwo.Sec4.Sporadic.M12Sig (V ai card_V normal_V V_le_C invariant_E
-  invariant_F le_V_of_mem_invariant)
+open CFSG.RankThree.PartTwo.Sec4.Sporadic.M12Sig (V ai card_V normal_V V_le_C le_V_of_mem_invariant)
 open scoped commutatorElement
 
 @[expose] def SignalAt {X : Type} [Group X] (E : Subgroup X) (b : X) : Prop :=
@@ -30,7 +31,7 @@ theorem signalAt_of_map {X : Type} [Group X] (σ : X ≃* X) {E : Subgroup X} {b
   obtain ⟨W, hW3, hWN, hWle⟩ := h
   have hcen : (Subgroup.centralizer ({b} : Set X)).map σ.toMonoidHom =
       Subgroup.centralizer ({σ b} : Set X) :=
-    CFSG.RankThree.PartTwo.map_centralizer_singleton σ b
+    Wreathed.TwoCommutingComponentCover.centralizer_map_equiv σ b
   refine ⟨W.comap σ.toMonoidHom, ?_, ?_, ?_⟩
   · rwa [← Subgroup.card_map_of_injective (f := σ.toMonoidHom) σ.injective,
       Subgroup.map_comap_eq_self_of_surjective (f := σ.toMonoidHom) σ.surjective]
@@ -52,15 +53,13 @@ theorem signalAt_of_map {X : Type} [Group X] (σ : X ≃* X) {E : Subgroup X} {b
       exact Subgroup.map_mono hEU
     exact Subgroup.map_le_iff_le_comap.mp (hWle _ hUC hU3' hEU')
 
-theorem card_G12_m12 : Nat.card G12 = 95040 := KFacts.KS14.card_nativeM12
-
 theorem exists_conj_le_P0_m12 {E : Subgroup G12} (hE : IsPGroup 3 E) :
     ∃ g : G12, E.map (MulAut.conj g).toMonoidHom ≤ P0 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hP0 : IsPGroup 3 P0 := IsPGroup.of_card (n := 3) (by rw [card_P0]; norm_num)
   have hidx : ¬ 3 ∣ P0.index := by
     have h := P0.index_mul_card
-    rw [card_P0, card_G12_m12] at h
+    rw [card_P0, CFSG.GH74.M12.Hyp.card_G12] at h
     omega
   obtain ⟨S, hES⟩ := hE.exists_le_sylow
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G12 S (hP0.toSylow hidx)
@@ -122,7 +121,7 @@ theorem isPiSubgroup_two_of_invariant {T U : Subgroup G12} (hT3 : IsPGroup 3 T)
   have hqp : (q : ℕ).Prime := q.2
   have hqG : (q : ℕ) ∣ 2 ^ 6 * 3 ^ 3 * 5 * 11 := by
     have := hq.trans (Subgroup.card_subgroup_dvd_card U)
-    rwa [card_G12_m12] at this
+    rwa [CFSG.GH74.M12.Hyp.card_G12] at this
   have hcases : (q : ℕ) = 2 ∨ (q : ℕ) = 3 ∨ (q : ℕ) = 5 ∨ (q : ℕ) = 11 := by
     rcases (Nat.Prime.dvd_mul hqp).mp hqG with h | h
     · rcases (Nat.Prime.dvd_mul hqp).mp h with h | h
@@ -150,7 +149,7 @@ theorem isPiSubgroup_two_of_invariant {T U : Subgroup G12} (hT3 : IsPGroup 3 T)
     have hk1 : k = 1 := by
       by_contra hk1
       have hdvd : p ^ k ∣ 95040 := by
-        rw [← card_G12_m12, ← hk]
+        rw [← CFSG.GH74.M12.Hyp.card_G12, ← hk]
         exact Subgroup.card_subgroup_dvd_card R
       exact hp2 ((pow_dvd_pow p (by omega)).trans hdvd)
     rw [hk1, pow_one] at hk
@@ -185,14 +184,12 @@ theorem signalAt_E_F
   have hU2 := isPiSubgroup_two_of_invariant hT3 hCT hU3 hTU
   have hmem : U ∈ invariantPiSubgroups ⊤ T (piOf 2) := ⟨le_top, hU2, hTU⟩
   rcases hT with rfl | rfl
-  · rw [invariant_E] at hmem
+  · rw [CFSG.RankThree.PartTwo.Sec4.Sporadic.M12Sig.sig_invariant_E] at hmem
     exact (Set.mem_singleton_iff.mp hmem).le
-  · rw [invariant_F] at hmem
+  · rw [CFSG.RankThree.PartTwo.Sec4.Sporadic.M12Sig.sig_invariant_F] at hmem
     exact (Set.mem_singleton_iff.mp hmem).le
 
 theorem z_comm_xy_m12 : Commute ⁅x, y⁆ (x * y) := z_comm_x.mul_right z_comm_y
-
-theorem z_cube' : ⁅x, y⁆ ^ 3 = 1 := cube_of_mem_P0 z_mem_P0
 
 theorem mem_centralizer_A_of_commute {g : G12} (hz : Commute g ⁅x, y⁆) {j : Fin 3}
     (ha : Commute g (ai j)) : g ∈ Subgroup.centralizer (basisA.sub : Set G12) := by
@@ -206,7 +203,7 @@ theorem mem_centralizer_A_of_commute {g : G12} (hz : Commute g ⁅x, y⁆) {j : 
 
 theorem commute_z_of_commute_ai {g : G12} {i j : Fin 3} (hij : i ≠ j) (hi : Commute g (ai i))
     (hj : Commute g (ai j)) : Commute g ⁅x, y⁆ := by
-  have hz3 := z_cube'
+  have hz3 := KC.M12Loc.zc_cube
   have hzo : orderOf ⁅x, y⁆ = 3 := orderOf_eq_prime hz3 z_ne_one
   set w := ⁅x, y⁆ ^ i.val * (⁅x, y⁆ ^ j.val)⁻¹ with hw
   have hq : Commute g w := by
@@ -246,7 +243,7 @@ theorem eq_one_of_mem_basisA {U : Subgroup G12} (hU3 : ¬ 3 ∣ Nat.card U) {g :
 theorem basisA_point_cases {b : G12} (hb : b ∈ basisA.sub) (hb1 : b ≠ 1) :
     (b = ⁅x, y⁆ ∨ b = ⁅x, y⁆ ^ 2) ∨ ∃ i : Fin 3,
       Subgroup.centralizer ({b} : Set G12) = Subgroup.centralizer ({ai i} : Set G12) := by
-  have hz3 := z_cube'
+  have hz3 := KC.M12Loc.zc_cube
   have hzo : orderOf ⁅x, y⁆ = 3 := orderOf_eq_prime hz3 z_ne_one
   have hxy3 : (x * y) ^ 3 = 1 := Toolkit.M12.a_cube
   obtain ⟨m, n, hm, hn, rfl⟩ := basisA.exists_pow_mul_pow hb
@@ -276,7 +273,7 @@ theorem basisA_point_cases {b : G12} (hb : b ∈ basisA.sub) (hb1 : b ≠ 1) :
       have h2 : (x * y) ^ (2 * 2) = x * y := by
         rw [show 2 * 2 = 3 + 1 from rfl, pow_succ, hxy3, one_mul]
       rw [(z_comm_xy_m12.pow_pow m 2).mul_pow, ← pow_mul, ← pow_mul, ai, h1, h2]
-    rw [← KFacts.KP4.centralizer_sq_eq hb3, hsq]
+    rw [← centralizer_sq_eq hb3, hsq]
 
 theorem signalAt_basisA
     {b : G12} (hb : b ∈ basisA.sub) (hb1 : b ≠ 1) :
@@ -296,7 +293,7 @@ theorem signalAt_basisA
         Subgroup.centralizer ({⁅x, y⁆} : Set G12) := by
       rcases hbz with rfl | rfl
       · rfl
-      · exact KFacts.KP4.centralizer_sq_eq z_cube'
+      · exact centralizer_sq_eq KC.M12Loc.zc_cube
     refine ⟨⊥, by rw [Subgroup.card_bot]; norm_num, fun g _ => by
       rw [Subgroup.normalizer_eq_top ⊥]; trivial, fun U hUC hU3 hAU => ?_⟩
     rcases hV U hU3 hAU with hU | ⟨j, hUj⟩

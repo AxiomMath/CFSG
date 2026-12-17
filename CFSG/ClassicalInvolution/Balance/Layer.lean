@@ -54,7 +54,7 @@ theorem commutator_oddCore_eq_bot_of_le_twoLayer {S : Subgroup W} (hS : ⁅S, S�
   have hSQ : S ≤ TwoLayer.goodSubgroup W :=
     le_of_perfect_of_le_sup_of_commutator_eq_bot hS (TwoLayer.good_sup_bad W ▸ hSle) hbad
   have hsub : IsSubnormal (componentClassificationOddCore W) ⊤ := by
-    refine isSubnormal_of_normal_subgroupOf le_top ?_
+    refine Quasithin.A3.subnormal_of_normal le_top ?_
     exact Subgroup.normal_subgroupOf
   have : Group.IsSolvable (componentClassificationOddCore W) :=
     CFSG.FeitThompson.isSolvable_of_odd_natCard _ (OddCore.odd_card W)
@@ -133,7 +133,7 @@ theorem le_twoLayer_of_l2PrimeBalance (hLB : L2PrimeBalance) {W : Type} [Group W
     exact Group.IsPerfect.commutator_eq_top
   have hq : CFSG.Open.IsQuasisimple
       (↥(L.subgroupOf Z) ⧸ componentClassificationOddCore (L.subgroupOf Z)) :=
-    Components.quasisimple_of_equiv
+    Open.IsQuasisimple.of_mulEquiv
       (QuotientGroup.congr (componentClassificationOddCore (L.subgroupOf Z))
         (componentClassificationOddCore L) e (OddCore.equiv_invariant e)) hLq
   have h1 : L.subgroupOf Z ≤ TwoLayer.subgroup ↥Z :=
@@ -207,7 +207,7 @@ theorem commutator_oddCoreIn_le_of_l2PrimeBalance (hLB : L2PrimeBalance) {C E₀
       Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom) e.symm.surjective
     exact Group.IsPerfect.commutator_eq_top
   have hLq : CFSG.Open.IsQuasisimple (↥L ⧸ componentClassificationOddCore L) :=
-    Components.quasisimple_of_equiv
+    Open.IsQuasisimple.of_mulEquiv
       (QuotientGroup.congr (componentClassificationOddCore L) (componentClassificationOddCore L₀)
         e (OddCore.equiv_invariant e)) hL₀q
   have h1 : L ≤ TwoLayer.subgroup ↥Y :=
@@ -333,7 +333,7 @@ theorem isQuasisimple_of_deltaTrivial_of_l2PrimeBalance (hLB : L2PrimeBalance)
         ⁅M.map (imageModOddCore f (C ⊓ Subgroup.centralizer {f})).subtype,
           imageModOddCore f L₀⁆ = ⊥) :
     CFSG.Open.IsQuasisimple K := by
-  have hKC' : K ≤ C := isSubnormal_le hKC
+  have hKC' : K ≤ C := IsSubnormal.le hKC
   refine isQuasisimple_of_deltaTrivial hKC hKperf hKq hE₀K hE₀ hE₀card hL₀K hL₀E hL₀ hL₀ne hΔ
     fun f hf hf1 => ?_
   exact commutator_oddCoreIn_normalClosureIn_le_of_l2PrimeBalance hLB hE₀ hf (hE₀K.trans hKC')
@@ -358,7 +358,7 @@ theorem isSubnormal_inf_centralizer_of_isSubnormal {C E₀ L₀ : Subgroup G} {z
     (hL₀ : L₀ ≤ C ⊓ Subgroup.centralizer (E₀ : Set G))
     (hsub : IsSubnormal L₀ (Subgroup.centralizer {z₀})) :
     IsSubnormal L₀ (C ⊓ Subgroup.centralizer (E₀ : Set G)) := by
-  have h := isSubnormal_inf hsub (C ⊓ Subgroup.centralizer (E₀ : Set G))
+  have h := IsSubnormal.inf hsub (C ⊓ Subgroup.centralizer (E₀ : Set G))
   rwa [inf_eq_left.mpr hL₀, inf_eq_right.mpr (inf_le_right.trans
     (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hz₀)))] at h
 

@@ -71,7 +71,7 @@ theorem e6CentralizerConnOdd_holds
       ext α
       simp [kernelRoots, rootCharHom, rootChar]
     have hC : toralCentralizer Tag.E6 L (1 : Fin Tag.E6.rank → Lˣ) = adjointGroup Tag.E6 L := by
-      rw [toralCentralizer, rootDiagUnit_one, Subgroup.centralizer_singleton_one, inf_top_eq]
+      rw [toralCentralizer, rootDiagUnit_one, centralizer_one_eq_top, inf_top_eq]
     rw [hC, adjointGroup_eq_rootSpan] at hyC
     rw [hroot]
     exact Subgroup.mem_sup_right hyC

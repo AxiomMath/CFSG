@@ -2,6 +2,9 @@ module
 
 public import CFSG.Certificates.Kernel.J4Hub.BlockSound
 import all CFSG.Certificates.Kernel.Spor.OrdSound
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -11,27 +14,13 @@ open CFSG.KC.Ord CFSG.KS.Ord Matrix
 
 variable {p d w S T L H CM RM ONE LV HV nb : Nat}
 
-theorem nbeq_false {a b : Nat} (h : a ≠ b) : Nat.beq a b = false := by
-  cases e : Nat.beq a b
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true e) h
-
-theorem nbeq_ne {a b : Nat} (h : Nat.beq a b = false) : a ≠ b := fun e => by
-  rw [e, Nat.beq_refl] at h
-  exact absurd h (by decide)
-
-theorem nblt_false {a b : Nat} (h : ¬ a < b) : Nat.blt a b = false := by
-  cases e : Nat.blt a b
-  · rfl
-  · exact absurd (Nat.blt_eq.mp e) h
-
 theorem pw_pow (hc : constsOK p w S d T L H CM RM ONE LV HV = true) (hnb : nb = d * S)
     {G : Subgroup (GL (Fin d) (ZMod p))} {RB : Nat → Nat} {nreg : Nat}
     (hR : RegsIn p d w S nb L H G RB nreg) {q n PR PW : Nat} (hpr : regsIn PR n nreg = true)
     (hpw : pwOK RB (mulR p w S d T L H CM RM) PR PW n q nreg = true) {k : Nat} (hk : k < n) :
     ∀ e < q, Canon p d w (RB (at16 PW (k * q + e))) ∧
       ordMat p d w S (RB (at16 PW (k * q + e))) = pcMat p d w S RB PR k ^ (e + 1) := by
-  have hkk := rec_and' (f := fun k => andB (Nat.beq (at16 PW (Nat.mul k q)) (at16 PR k))
+  have hkk := Ord.rec_and (f := fun k => andB (Nat.beq (at16 PW (Nat.mul k q)) (at16 PR k))
       (Nat.rec (motive := fun _ => Bool) true (fun e ih2 => andB ih2
         (andB (regBelow (at16 PW (Nat.add (Nat.mul k q) e)) nreg)
           (Bool.rec (motive := fun _ => Bool)
@@ -39,8 +28,8 @@ theorem pw_pow (hc : constsOK p w S d T L H CM RM ONE LV HV = true) (hnb : nb = 
               (mulR p w S d T L H CM RM (RB (at16 PW (Nat.sub (Nat.add (Nat.mul k q) e) (nat_lit 1))))
                 (RB (at16 PR k))))
             true (Nat.beq e (nat_lit 0))))) q)) n hpw k hk
-  obtain ⟨h0, hrest⟩ := andT' hkk
-  have hfld := rec_and' q hrest
+  obtain ⟨h0, hrest⟩ := Mat3.andB_true3 hkk
+  have hfld := Ord.rec_and q hrest
   obtain ⟨cpc, -⟩ := pc_reg hnb hc hR hpr hk
   intro e he
   induction e with
@@ -50,7 +39,7 @@ theorem pw_pow (hc : constsOK p w S d T L H CM RM ONE LV HV = true) (hnb : nb = 
     exact ⟨cpc, rfl⟩
   | succ e ih =>
     obtain ⟨ih1, ih2⟩ := ih (by omega)
-    obtain ⟨hb, hm⟩ := andT' (hfld (e + 1) he)
+    obtain ⟨hb, hm⟩ := Mat3.andB_true3 (hfld (e + 1) he)
     have hm' : RB (at16 PW (k * q + (e + 1))) = mulR p w S d T L H CM RM
         (RB (at16 PW (k * q + e))) (RB (at16 PR k)) := Nat.eq_of_beq_eq_true hm
     obtain ⟨c1, e1⟩ := mulR_sound hc ih1 cpc
@@ -118,9 +107,9 @@ theorem pcRel_spec (hc : constsOK p w S d T L H CM RM ONE LV HV = true) (hnb : n
     (hui : ((ui : GL (Fin d) (ZMod p)) : Matrix (Fin d) (Fin d) (ZMod p)) = pcMat p d w S RB PR i)
     (huj : ((uj : GL (Fin d) (ZMod p)) : Matrix (Fin d) (Fin d) (ZMod p)) = pcMat p d w S RB PR j) :
     ∃ g ∈ pcSub p d w S RB PR (i + 1) n, (i = j → ui ^ q = g) ∧ (i < j → uj * ui = ui * g) := by
-  obtain ⟨hx, hr⟩ := andT' h
+  obtain ⟨hx, hr⟩ := Mat3.andB_true3 h
   obtain ⟨cR, g, hg, eg⟩ := rhs_mem hc hnb hR hpr hpw (i := i) (pb := pb)
-    (rec_and' (f := fun k => Bool.rec (motive := fun _ => Bool)
+    (Ord.rec_and (f := fun k => Bool.rec (motive := fun _ => Bool)
       (Nat.blt (bitsN x (Nat.mul pb k) pb) q)
       (Nat.beq (bitsN x (Nat.mul pb k) pb) (nat_lit 0)) (Nat.ble k i)) n hx) n le_rfl
   refine ⟨g, hg, fun hij' => ?_, fun hij' => ?_⟩
@@ -134,7 +123,7 @@ theorem pcRel_spec (hc : constsOK p w S d T L H CM RM ONE LV HV = true) (hnb : n
     rw [eidx] at e
     apply Units.ext
     rw [Units.val_pow_eq_pow_val, hui, eg, ← e, ep, Nat.sub_add_cancel hq]
-  · rw [nbeq_false (by omega : i ≠ j)] at hr
+  · rw [nbeqF (by omega : i ≠ j)] at hr
     have e := Nat.eq_of_beq_eq_true hr
     obtain ⟨ci, -⟩ := pc_reg hnb hc hR hpr (k := i) (by omega)
     obtain ⟨cj, -⟩ := pc_reg hnb hc hR hpr hj
@@ -163,7 +152,7 @@ theorem runPc_cons (RB : Nat → Nat) (mul : Nat → Nat → Nat) (ONE PR PW n q
     runPc RB mul ONE PR PW n q pb (C :: Cs) s =
       runPc RB mul ONE PR PW n q pb Cs (pcChunk RB mul ONE PR PW n q pb (Nat.land C (nat_lit 255))
         (Nat.shiftRight C (nat_lit 8)) s) :=
-  strictN_eq' _ _
+  Ord.strictN_eqO _ _
 
 def PcDone (RB : Nat → Nat) (mul : Nat → Nat → Nat) (ONE PR PW n q pb i j : Nat) : Prop :=
   ∃ x, pcRelOK RB mul ONE PR PW n q pb i j x = true
@@ -191,13 +180,13 @@ theorem pcChunk_inv (RB : Nat → Nat) (mul : Nat → Nat → Nat) (ONE PR PW n 
             (andB (Nat.blt (Nat.shiftRight (Nat.sub s 1) 8) n)
             (pcRelOK RB mul ONE PR PW n q pb (Nat.land (Nat.sub s 1) 255)
               (Nat.shiftRight (Nat.sub s 1) 8) (bitsN J (nat_lit 0) (Nat.mul n pb))))))) :=
-      strictN_eq' _ _
+      Ord.strictN_eqO _ _
     rw [e]
     apply pcChunk_inv RB mul ONE PR PW n q pb hn
     refine brec_zero (Q := PcInv RB mul ONE PR PW n q pb) (Or.inl rfl) fun hc => ?_
-    obtain ⟨h0, hc⟩ := andT' hc
-    obtain ⟨hi, hc⟩ := andT' hc
-    obtain ⟨-, hrel⟩ := andT' hc
+    obtain ⟨h0, hc⟩ := Mat3.andB_true3 hc
+    obtain ⟨hi, hc⟩ := Mat3.andB_true3 hc
+    obtain ⟨-, hrel⟩ := Mat3.andB_true3 hc
     have hi' := Nat.blt_eq.mp hi
     rcases h with rfl | ⟨rfl, -⟩ | ⟨i, j, rfl, hij, hjn, hdone⟩
     · exact absurd (Nat.blt_eq.mp h0) (Nat.lt_irrefl 0)
@@ -241,10 +230,10 @@ theorem pcChunk_inv (RB : Nat → Nat) (mul : Nat → Nat → Nat) (ONE PR PW n 
         · rcases h3 with h3 | ⟨rfl, h3⟩
           · exact hall i' j' h1 h2 (by omega)
           · omega
-      · rw [nblt_false hin]
+      · rw [blt_false hin]
         refine Or.inr (Or.inl ⟨rfl, fun i' j' h1 h2 => hall i' j' h1 h2 ?_⟩)
         omega
-    · rw [nbeq_false hjn']
+    · rw [nbeqF hjn']
       refine Or.inr (Or.inr ⟨i, j + 1, ?_, by omega, by omega, fun i' j' h1 h2 h3 => hall i' j' h1 h2 h3⟩)
       change 1 + i + 256 * j + 256 = _
       omega
@@ -275,7 +264,7 @@ theorem runPc_spec {RB : Nat → Nat} {mul : Nat → Nat → Nat} {ONE PR PW n q
     omega
 
 theorem blocks_n_lt {BL nbl n : Nat} (h : blocksOK BL nbl n = true) : n < 256 := by
-  obtain ⟨h1, h2⟩ := andT' h
+  obtain ⟨h1, h2⟩ := Mat3.andB_true3 h
   have hn : blkAcc BL nbl - 1 = n := Nat.eq_of_beq_eq_true h2
   have h0 : 0 < blkAcc BL nbl := Nat.blt_eq.mp h1
   cases nbl with

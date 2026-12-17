@@ -5,6 +5,10 @@ public import CFSG.LieType.SteinbergBRMulEquivCores
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySmall
 public import CFSG.Quasithin.SteinbergCBAlternatingAut
 public import CFSG.LieType.SteinbergBRTwoRankBound
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyLinearBinary_2
 
 public section
 
@@ -12,12 +16,6 @@ namespace CFSG.LieType.SteinbergBR.AltFiveGL3
 
 open Equiv Equiv.Perm Subgroup CFSG.QuasithinUnique.Setup.Family
   CFSG.LieType.SteinbergBR.AutGL32
-
-theorem congr_conj {E H : Type*} [Group E] [Group H] (e : E ≃* H) (z : E) :
-    MulAut.congr e (MulAut.conj z) = MulAut.conj (e z) :=
-  MulEquiv.ext fun x => by
-    simp only [MulAut.congr_apply, MulEquiv.trans_apply, MulAut.conj_apply, map_mul, map_inv,
-      MulEquiv.apply_symm_apply]
 
 @[expose] def v1 : Perm (Fin 5) := swap 0 1 * swap 2 3
 
@@ -53,26 +51,13 @@ theorem autEquivPerm_symm_eq_conj {E : Type*} [Group E] (e : E ≃* alternatingG
     {σ : Perm (Fin 5)} (hσ : σ ∈ alternatingGroup (Fin 5)) :
     (autEquivPerm e).symm σ = MulAut.conj (e.symm ⟨σ, hσ⟩) := by
   apply (MulAut.congr e).injective
-  rw [congr_conj, MulEquiv.apply_symm_apply, autEquivPerm, MulEquiv.symm_trans_apply,
+  rw [congr_conj_eq, MulEquiv.apply_symm_apply, autEquivPerm, MulEquiv.symm_trans_apply,
     MulEquiv.symm_symm, MulEquiv.apply_symm_apply]
   refine MulEquiv.ext fun g => Subtype.ext ?_
   change ((CFSG.Quasithin.SteinbergCB.conjPerm 5 σ g : alternatingGroup (Fin 5)) :
     Perm (Fin 5)) = _
   rw [CFSG.Quasithin.SteinbergCB.conjPerm_apply, MulAut.conj_apply]
   rfl
-
-theorem nonempty_equiv_GL32 {E : Type} [Group E] (h : CFSG.Blueprint.LieModel E .PSL 3 2 1) :
-    Nonempty (E ≃* GL32) := by
-  rcases h with ⟨-, hc⟩ | ⟨h0, -⟩ | ⟨h0, -⟩ | ⟨h0, -⟩
-  · obtain ⟨-, K, hK, hKf, hcard, ⟨e⟩⟩ := hc
-    exact ⟨e.trans ((statedProjSL_equiv_of_card_two 3 K (by rw [hcard]; norm_num)).trans
-      (slEquivGL 3))⟩
-  all_goals exact absurd h0 (by norm_num)
-
-theorem factorization_336 : (336 : ℕ).factorization 2 = 4 := by
-  have h := ordProj_prime_pow_mul Nat.prime_two 4 (m := 21) (by norm_num)
-  rw [show 2 ^ 4 * 21 = 336 by norm_num] at h
-  exact Nat.pow_right_injective le_rfl h
 
 end CFSG.LieType.SteinbergBR.AltFiveGL3
 
@@ -115,13 +100,13 @@ theorem nq_Alt5_and_binary_GL3_full_automorphism_two_rank (E : Type) [Group E] [
         fun A hA => card_le_sq_of_orderOf (g := Φ.symm alphaAut) (k := 3)
           (by rw [MulEquiv.orderOf_eq, orderOf_alphaAut]) (by rw [hcard]; norm_num) A
       have hΦ : ∀ z : GL32, Φ (MulAut.conj (e.symm z)) = MulAut.conj z := fun z => by
-        rw [congr_conj, MulEquiv.apply_symm_apply]
+        rw [congr_conj_eq, MulEquiv.apply_symm_apply]
       refine pRank_two_eq_two_of D (x := MulAut.conj (e.symm aGL))
         (y := MulAut.conj (e.symm bGL)) (hD ⟨_, rfl⟩) (hD ⟨_, rfl⟩) ?_ ?_ ?_ ?_ hbound
       · rw [← MulEquiv.orderOf_eq Φ, hΦ, orderOf_injective _ conj_injective,
-          orderOf_eq_two_of_mul_self aGL_sq aGL_ne_one]
+          orderOf_eq_two' aGL_sq aGL_ne_one]
       · rw [← MulEquiv.orderOf_eq Φ, hΦ, orderOf_injective _ conj_injective,
-          orderOf_eq_two_of_mul_self bGL_sq bGL_ne_one]
+          orderOf_eq_two' bGL_sq bGL_ne_one]
       · rw [← map_mul, ← map_mul, ← map_mul, ← map_mul, aGL_mul_bGL]
       · intro h
         have := congrArg Φ h

@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticCoverFourModel
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverDiagonal
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,13 +16,6 @@ open scoped commutatorElement
 section Weight
 
 variable {F E : Type*} [Field F] [Group E]
-
-theorem eq_one_of_add_of_mul_invariant {ψ : F → E} (hadd : ∀ s s', ψ (s + s') = ψ s * ψ s')
-    {r : F} (hr : r ≠ 1) (hinv : ∀ s, ψ (r * s) = ψ s) (s : F) : ψ s = 1 := by
-  have hr' : r - 1 ≠ 0 := sub_ne_zero.mpr hr
-  have h := hinv ((r - 1)⁻¹ * s)
-  rw [show r * ((r - 1)⁻¹ * s) = (r - 1)⁻¹ * s + s by field_simp; ring, hadd] at h
-  exact mul_eq_left.mp h
 
 variable {X : Type*} [Group X] {θ : E →* X} (hθ : Function.Surjective θ)
   (hC : θ.ker ≤ Subgroup.center E)
@@ -34,7 +30,7 @@ theorem commutatorElement_eq_one_of_weight {ψ : F → X} (hψ : ∀ s s', ψ (s
       hx hy
   obtain ⟨ℓ, hℓ⟩ : ∃ ℓ : F → E, ∀ s, θ (ℓ s) = ψ s :=
     ⟨fun s => Function.surjInv hθ (ψ s), fun s => Function.surjInv_eq hθ _⟩
-  have hF := eq_one_of_add_of_mul_invariant (ψ := fun s => ⁅ℓ s, x⁆)
+  have hF := eq_one_of_map_add_of_map_mul (c := fun s => ⁅ℓ s, x⁆)
     (fun s s' => by
       rw [comm_eq (x' := ℓ s * ℓ s') (by rw [hℓ, map_mul, hℓ, hℓ, hψ]) rfl,
         commutatorElement_mul_left_of_mem_center (hcen _ _ (hℓ s'))])
@@ -95,10 +91,10 @@ theorem mul_comm_of_tauS {t : K} (ht0 : t ≠ 0) (ht1 : t ≠ 1) {z₁ z₂ : E}
     rw [MonoidHom.mem_ker, map_mul, map_inv, hP, inv_mul_cancel])
   have hU : ∀ {g : E} {y : StatedSp 2 K}, θ g = y → y ∈ unipotent 2 K → θ g ∈ unipotent 2 K :=
     fun h hy => h ▸ hy
-  have hc₁ := LinearFieldFour.commute_commutatorElement_of_mem_center
+  have hc₁ := commute_commutatorElement_of_mem_center
     (commutatorElement_mem_center_of_tauS hC h₁ (hU hx₁ (lam_mem_unipotent 1)))
     (commutatorElement_mem_center_of_tauS hC h₁ (hU hy₁ (tauS_mem_unipotent 0 0 d₁)))
-  have hc₂ := LinearFieldFour.commute_commutatorElement_of_mem_center
+  have hc₂ := commute_commutatorElement_of_mem_center
     (commutatorElement_mem_center_of_tauS hC h₁ (hU hx₂ (lam_mem_unipotent t)))
     (commutatorElement_mem_center_of_tauS hC h₁ (hU hy₂ (tauS_mem_unipotent 0 0 d₂)))
   obtain ⟨k, hk, rfl⟩ : ∃ k ∈ Subgroup.center E, z₂ = ⁅x₁, y₁⁆ * ⁅x₂, y₂⁆ * k :=
@@ -142,7 +138,7 @@ theorem commutatorElement_tauS_lam {t : K} (ht0 : t ≠ 0) (ht1 : t ≠ 1) {z x 
   have hgs' : ∀ s, θ g * tauS 0 s 0 * (θ g)⁻¹ = tauS 0 (t ^ 2 * s) 0 := fun s => by
     rw [hg, torusHom_const_conj_tauS, Units.val_mk0, mul_zero]
   exact commutatorElement_eq_one_of_weights hθ hC (hx ▸ lam_mem_unipotent a)
-    (sq_ne_one_of_charTwo ht1) (sq_ne_one_of_charTwo ht1) hgs hgx hgs' hgx hz
+    (sq_ne_one_of_ne_one ht1) (sq_ne_one_of_ne_one ht1) hgs hgx hgs' hgx hz
 
 include hθ hC in
 theorem commutatorElement_tauS_tauS {t : K} (ht0 : t ≠ 0) (ht1 : t ≠ 1) {z y : E}
@@ -155,7 +151,7 @@ theorem commutatorElement_tauS_tauS {t : K} (ht0 : t ≠ 0) (ht1 : t ≠ 1) {z y
   have hgs' : ∀ s, θ g * tauS 0 s 0 * (θ g)⁻¹ = tauS 0 (t * s) 0 := fun s => by
     rw [hg, torusHom_first_conj_tauS, Units.val_mk0, mul_zero]
   exact commutatorElement_eq_one_of_weights hθ hC (hy ▸ tauS_mem_unipotent 0 0 d)
-    (sq_ne_one_of_charTwo ht1) ht1 hgs hgy hgs' hgy hz
+    (sq_ne_one_of_ne_one ht1) ht1 hgs hgy hgs' hgy hz
 
 include hθ hC in
 theorem mul_comm_of_tauS_of_mem_unipotent {t : K} (ht0 : t ≠ 0) (ht1 : t ≠ 1) {z g : E}
@@ -225,7 +221,7 @@ theorem ker_eq_bot_of_statedSp [Finite K] (hK : 3 ≤ Nat.card K) [Finite E] [Gr
     ⟨_, _, by rw [hγdef, map_commutatorElement, hla, hld, commutatorElement_lam_tauS]⟩
   have hγ_add : ∀ a a' d, γ (a + a') d = γ a d * γ a' d := fun a a' d => by
     rw [hγdef, hγdef, hγdef, comm_eq (x' := la a * la a') (by rw [hla, map_mul, hla, hla, lam_mul])
-      rfl, LinearCover.commutatorElement_mul_left_eq, ← hγdef a' d, ← hWU (hγW a' d) (hlaU a),
+      rfl, commutatorElement_mul_left_eq_conj_mul, ← hγdef a' d, ← hWU (hγW a' d) (hlaU a),
       mul_inv_cancel_right, ← hγdef a d]
     exact hWcomm (hγW a' d) (hγW a d)
   obtain ⟨g, hg⟩ := hθ (SymplecticTorusWeyl.torusHom ![Units.mk0 t ht0, 1])

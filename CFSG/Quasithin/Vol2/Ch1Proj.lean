@@ -88,7 +88,7 @@ theorem le_of_projection {K K' Λ S₁ R₁ Z : Subgroup X} (hK : K.Normal) (hK'
       rw [map_mul, hθ1, mul_one]
     have hθk : θ k ∈ Λ.map θ := hθ ▸ Subgroup.mem_map_of_mem θ ht.2
     exact ⟨k, ⟨hk.1, hk.2, hθk⟩, hθ.symm⟩
-  have hDsyl : IsSylowTwoOf ((R₁ ⊓ Λ).map θ) (Λ.map θ) := isSylowTwoOf_map_hom θ hD
+  have hDsyl : IsSylowTwoOf ((R₁ ⊓ Λ).map θ) (Λ.map θ) := R3c5.isSylowTwoOf_map θ hD
   have hDS : (R₁ ⊓ Λ).map θ ≤ (S₁ ⊓ KP).map θ :=
     (Subgroup.map_mono (inf_le_inf_right Λ hR₁)).trans hΛS
   have hShle : (S₁ ⊓ KP).map θ ≤ Λ.map θ := by
@@ -123,7 +123,7 @@ theorem le_of_projection {K K' Λ S₁ R₁ Z : Subgroup X} (hK : K.Normal) (hK'
           ext y
           simp [MulAut.conj_apply]
         rw [hc, ← Subgroup.map_map]
-        exact A38.map_conj_eq_iff.mpr (Subgroup.le_normalizer hθrP)
+        exact LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr (Subgroup.le_normalizer hθrP)
       have hperf' : ⁅Λ.map θ, Λ.map θ⁆ = Λ.map θ := by
         rw [← Subgroup.map_commutator, hΛperf]
       have h1 : (⁅Λ, Λ.map (MulAut.conj r).toMonoidHom⁆).map θ = Λ.map θ := by
@@ -131,7 +131,7 @@ theorem le_of_projection {K K' Λ S₁ R₁ Z : Subgroup X} (hK : K.Normal) (hK'
       have hPh2 : IsPGroup 2 (Λ.map θ) := (hZ.map θ).to_le (h1 ▸ Subgroup.map_mono h)
       have : Group.IsNilpotent ↥(Λ.map θ) := hPh2.isNilpotent
       exact not_isSolvable_of_mem_cComp hPh inferInstance
-  have hrN : r ∈ Subgroup.normalizer (Λ : Set X) := A38.map_conj_eq_iff.mp hnorm
+  have hrN : r ∈ Subgroup.normalizer (Λ : Set X) := LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp hnorm
   have hzr : Subgroup.zpowers r ≤ Subgroup.normalizer (Λ : Set X) := Subgroup.zpowers_le.mpr hrN
   have hΔΛ : ⁅Λ, Subgroup.zpowers r⁆ ≤ Λ := Subgroup.le_normalizer_iff_commutator_le_left.mp hzr
   have hΛΔ : Λ ≤ Subgroup.normalizer ((⁅Λ, Subgroup.zpowers r⁆ : Subgroup X) : Set X) :=

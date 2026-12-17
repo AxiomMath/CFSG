@@ -17,6 +17,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.propos
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma114Models
 public import Certificates.Certificate43
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -27,44 +30,10 @@ open scoped MatrixGroups LinearAlgebra.Projectivization
 
 variable {F : Type} [Field F]
 
-theorem mem_map_conj_iff {G : Type*} [Group G] (H : Subgroup G) (g x : G) :
-    x ∈ H.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * x * g ∈ H := by
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hy
-  · intro hx
-    exact ⟨g⁻¹ * x * g, hx, by simp [MulAut.conj_apply, mul_assoc]⟩
-
 theorem isCoatom_map_conj_iff {G : Type*} [Group G] (H : Subgroup G) (g : G) :
     IsCoatom (H.map (MulAut.conj g).toMonoidHom) ↔ IsCoatom H := by
   have h : H.map (MulAut.conj g).toMonoidHom = (MulAut.conj g).mapSubgroup H := rfl
   rw [h, OrderIso.isCoatom_iff]
-
-theorem normalizer_map_conj {G : Type*} [Group G] (H : Subgroup G) (g : G) :
-    Subgroup.normalizer ((H.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G) =
-      (Subgroup.normalizer (H : Set G)).map (MulAut.conj g).toMonoidHom := by
-  ext x
-  rw [mem_map_conj_iff, Subgroup.mem_normalizer_iff, Subgroup.mem_normalizer_iff]
-  constructor
-  · intro hx h
-    have h1 := hx (g * h * g⁻¹)
-    simp only [mem_map_conj_iff] at h1
-    have e1 : g⁻¹ * (g * h * g⁻¹) * g = h := by group
-    have e2 : g⁻¹ * (x * (g * h * g⁻¹) * x⁻¹) * g =
-        g⁻¹ * x * g * h * (g⁻¹ * x * g)⁻¹ := by group
-    rw [e1, e2] at h1
-    exact h1
-  · intro hx h
-    simp only [mem_map_conj_iff]
-    have h1 := hx (g⁻¹ * h * g)
-    have e2 : g⁻¹ * x * g * (g⁻¹ * h * g) * (g⁻¹ * x * g)⁻¹ =
-        g⁻¹ * (x * h * x⁻¹) * g := by group
-    rw [e2] at h1
-    exact h1
-
-theorem card_map_conj {G : Type*} [Group G] (H : Subgroup G) (g : G) :
-    Nat.card (H.map (MulAut.conj g).toMonoidHom) = Nat.card H :=
-  Subgroup.card_map_of_injective (MulAut.conj g).injective
 
 theorem stabilizer_lineZero :
     MulAction.stabilizer PSL(2, F) (lineZero F) = borel F := by
@@ -93,41 +62,6 @@ theorem exists_stabilizer_eq_iff [Finite F] (H : Subgroup PSL(2, F)) :
     refine ⟨g • lineZero F, ?_⟩
     rw [MulAction.stabilizer_smul_eq_stabilizer_map_conj, stabilizer_lineZero]
 
-theorem nonsplitTorus_isCyclic [Finite F] {ν : F} (hν : ¬ IsSquare ν) :
-    IsCyclic (nonsplitTorus ν) := by
-  classical
-  have : Fact (¬ IsSquare ν) := ⟨hν⟩
-  let ψ : nonsplitSL ν →* QuadraticAlgebra F ν 0 :=
-    { toFun := fun A => ⟨(A : Matrix (Fin 2) (Fin 2) F) 0 0, (A : Matrix (Fin 2) (Fin 2) F) 1 0⟩
-      map_one' := by
-        ext <;> simp [QuadraticAlgebra.re_one, QuadraticAlgebra.im_one]
-      map_mul' := by
-        rintro ⟨A, hA1, hA2⟩ ⟨B, hB1, hB2⟩
-        ext
-        · simp only [Subgroup.coe_mul, mul_apply_SL, QuadraticAlgebra.re_mul]
-          rw [hA2]
-        · simp only [Subgroup.coe_mul, mul_apply_SL, QuadraticAlgebra.im_mul]
-          rw [hA1]
-          ring }
-  have hψ : Function.Injective ψ := by
-    rintro ⟨A, hA1, hA2⟩ ⟨B, hB1, hB2⟩ h
-    have h0 := congrArg QuadraticAlgebra.re h
-    have h1 := congrArg QuadraticAlgebra.im h
-    change (A : Matrix (Fin 2) (Fin 2) F) 0 0 = (B : Matrix (Fin 2) (Fin 2) F) 0 0 at h0
-    change (A : Matrix (Fin 2) (Fin 2) F) 1 0 = (B : Matrix (Fin 2) (Fin 2) F) 1 0 at h1
-    apply Subtype.ext
-    exact SL_ext h0 (by rw [hA2, hB2, h1]) h1 (by rw [hA1, hB1, h0])
-  have : IsCyclic (nonsplitSL ν) := isCyclic_of_injective_ringHom ψ hψ
-  exact isCyclic_of_surjective
-    ((mk : SL(2, F) →* PSL(2, F)).comp (nonsplitSL ν).subtype |>.rangeRestrict)
-    (MonoidHom.rangeRestrict_surjective _) |> fun h => by
-      have e : ((mk : SL(2, F) →* PSL(2, F)).comp (nonsplitSL ν).subtype).range =
-          nonsplitTorus ν := by
-        rw [MonoidHom.range_comp, Subgroup.range_subtype]
-        rfl
-      rw [← e]
-      exact h
-
 theorem normalizer_le_of_TI {G : Type*} [Group G] {A Nb : Subgroup G}
     (hTI : ∀ x ∈ A, x ≠ 1 → ∀ g : G, g * x * g⁻¹ ∈ A → g ∈ Nb) (c : G) {R : Subgroup G}
     (hR : R ≤ A.map (MulAut.conj c).toMonoidHom) (hR1 : R ≠ ⊥) :
@@ -137,10 +71,10 @@ theorem normalizer_le_of_TI {G : Type*} [Group G] {A Nb : Subgroup G}
     push Not at hcon
     exact hR1 (eq_bot_iff.mpr fun y hy => Subgroup.mem_bot.mpr (hcon y hy))
   intro m hm
-  rw [mem_map_conj_iff]
-  have hy : c⁻¹ * (y : G) * c ∈ A := (mem_map_conj_iff A c y).mp (hR hyR)
+  rw [ffTorus_mem_map_conj_iff]
+  have hy : c⁻¹ * (y : G) * c ∈ A := (ffTorus_mem_map_conj_iff A c y).mp (hR hyR)
   have hmy : m * y * m⁻¹ ∈ R := (Subgroup.mem_normalizer_iff.mp hm y).mp hyR
-  have hmyA : c⁻¹ * (m * y * m⁻¹) * c ∈ A := (mem_map_conj_iff A c _).mp (hR hmy)
+  have hmyA : c⁻¹ * (m * y * m⁻¹) * c ∈ A := (ffTorus_mem_map_conj_iff A c _).mp (hR hmy)
   apply hTI _ hy (fun h => hy1 (by
     have : (y : G) = c * (c⁻¹ * y * c) * c⁻¹ := by group
     rw [this, h]

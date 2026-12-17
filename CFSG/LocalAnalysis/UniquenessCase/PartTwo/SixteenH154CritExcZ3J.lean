@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154CritExcZ3Blk
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -17,21 +19,6 @@ private lemma s16h_map_conj_mul {W : Type} [CommGroup W] {H : Subgroup (MulAut W
     rw [map_mul]
     rfl
   rw [Subgroup.map_map, ← hhom]
-
-private lemma s16h_conj_comp_conj_inv {W : Type} [CommGroup W] (x : MulAut W) :
-    ((MulAut.conj x⁻¹).toMonoidHom).comp ((MulAut.conj x).toMonoidHom) =
-      MonoidHom.id (MulAut W) := by
-  have h1 : (MulAut.conj x⁻¹ * MulAut.conj x).toMonoidHom =
-      ((MulAut.conj x⁻¹).toMonoidHom).comp ((MulAut.conj x).toMonoidHom) := rfl
-  rw [← h1, ← map_mul, inv_mul_cancel, map_one]
-  exact MulEquiv.toMonoidHom_refl
-
-private lemma s16h_map_conj_one {W : Type} [CommGroup W] (H : Subgroup (MulAut W)) :
-    H.map (MulAut.conj (1 : MulAut W)).toMonoidHom = H := by
-  have h1 : MulAut.conj (1 : MulAut W) = (1 : MulAut (MulAut W)) := map_one _
-  rw [h1]
-  change H.map (MonoidHom.id (MulAut W)) = H
-  rw [Subgroup.map_id]
 
 private lemma s16h_stabSub_commSub_of_comm {W : Type} [CommGroup W]
     {H : Subgroup (MulAut W)} {y : MulAut W} (hy : ∀ l ∈ H, y * l = l * y) :
@@ -95,7 +82,7 @@ theorem s16h_z3_not_isPGroup_of_O2 {W : Type} [CommGroup W] [Finite W]
   let J₂ := J.map (MulAut.conj x).toMonoidHom
   have hxL : L.map (MulAut.conj x).toMonoidHom = L₂ := hB.eq.symm
   have hxinvL : L₂.map (MulAut.conj x⁻¹).toMonoidHom = L := by
-    rw [← hxL, Subgroup.map_map, s16h_conj_comp_conj_inv x, Subgroup.map_id]
+    rw [← hxL, Subgroup.map_map, conj_inv_comp_conj_bstar x, Subgroup.map_id]
   have hfix₂ : ∀ b ∈ A, L.map (MulAut.conj b).toMonoidHom = L →
       L₂.map (MulAut.conj b).toMonoidHom = L₂ := by
     intro b hbA hbL
@@ -288,7 +275,7 @@ theorem s16h_z3_exists_J {W : Type} [CommGroup W] [Finite W] {A L L₂ : Subgrou
   let Y : Set (MulAut W) :=
     {y | ∃ b ∈ A, L.map (MulAut.conj b).toMonoidHom = L ∧ y = b * j * b⁻¹}
   let J : Subgroup (MulAut W) := Subgroup.closure Y
-  have hjY : j ∈ Y := ⟨1, A.one_mem, s16h_map_conj_one L, by simp⟩
+  have hjY : j ∈ Y := ⟨1, A.one_mem, s16h_sl24_map_conj_one L, by simp⟩
   have hjJ : j ∈ J := Subgroup.subset_closure hjY
   have hJ1 : J ≠ ⊥ := by
     intro hbot

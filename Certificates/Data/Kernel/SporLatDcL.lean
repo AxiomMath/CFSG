@@ -1,6 +1,7 @@
 module
 
 public import Certificates.Data.Kernel.SporLatDc
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
@@ -19,14 +20,9 @@ namespace CFSG.KC.SLDc
           (O.par.toList.getD i default) default == i)) &&
     decide O.lbl.toList.Nodup
 
-theorem getElem!_eq_getD_omL {α : Type} [Inhabited α] (a : Array α) (i : Nat) :
-    a[i]! = a.toList.getD i default := by
-  rw [List.getD_eq_getElem?_getD, Array.getElem?_toList, getElem!_def]
-  cases a[i]? <;> rfl
-
 theorem omOKL_eq : @omOKL = @omOKG := by
   funext Lab _ _ actF x0 nl O
-  simp only [omOKL, omOKG, getElem!_eq_getD_omL, Array.size]
+  simp only [omOKL, omOKG, arr_getD, Array.size]
 
 end CFSG.KC.SLDc
 

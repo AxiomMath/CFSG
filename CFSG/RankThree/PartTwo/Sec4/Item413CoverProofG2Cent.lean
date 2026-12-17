@@ -2,6 +2,10 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.Item417Res5ProofG2
 public import CFSG.RankThree.PartTwo.Sec4.Item413CoverProofTools
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -51,13 +55,6 @@ theorem commutator_inv_right {a b : K} (h : ∀ x : K, x * (a * b * a⁻¹ * b�
     _ = b⁻¹ * (b * (a * b * a⁻¹ * b⁻¹)⁻¹) := by rw [h' b]
     _ = (a * b * a⁻¹ * b⁻¹)⁻¹ := by group
 
-theorem eq_one_of_eq_inv {c : K} (h3 : c ^ 3 = 1) (hc : c = c⁻¹) : c = 1 := by
-  have h2 : c * c = 1 := by
-    calc c * c = c * c⁻¹ := by rw [← hc]
-      _ = 1 := mul_inv_cancel c
-  calc c = c ^ 3 * (c * c)⁻¹ := by group
-    _ = 1 := by rw [h3, h2, inv_one, one_mul]
-
 variable {Q : Type*} [Group Q]
 
 theorem commute_of_sep (π : K →* Q) (hker : π.ker ≤ Subgroup.center K)
@@ -81,7 +78,7 @@ theorem commute_of_sep (π : K →* Q) (hker : π.ker ≤ Subgroup.center K)
       (g * u * g⁻¹) * (g * v * g⁻¹) * (g * u * g⁻¹)⁻¹ * (g * v * g⁻¹)⁻¹ := by group
   rw [hgc, e₁, e₂, commutator_mul_central (hcen _ hz₁) (hcen _ hz₂),
     commutator_inv_right (fun x => hcen _ hcZ x)] at key
-  have h1 := eq_one_of_eq_inv (hZ3 _ hcZ) key
+  have h1 := eq_one_of_eq_inv_of_pow_three (hZ3 _ hcZ) key
   calc u * v = u * v * u⁻¹ * v⁻¹ * (v * u) := by group
     _ = v * u := by rw [h1, one_mul]
 
@@ -98,7 +95,7 @@ theorem pow_three_eq_one_of_inv (π : K →* Q) (hker : π.ker ≤ Subgroup.cent
   have hcomm : Commute u⁻¹ (u * (g * u * g⁻¹)) := hcen _ hz u⁻¹
   have key : g * u ^ 3 * g⁻¹ = (g * u * g⁻¹) ^ 3 := (conj_pow).symm
   rw [hgw, e, hcomm.mul_pow, hZ3 _ hz, mul_one, inv_pow] at key
-  exact eq_one_of_eq_inv (hZ3 _ hw) key
+  exact eq_one_of_eq_inv_of_pow_three (hZ3 _ hw) key
 
 end SepCover
 
@@ -233,7 +230,7 @@ theorem k417G2CoverCent_of (hS : K417G2TorusSep) : K417G2CoverCent := by
       have h4 := hZ3' _ h3
       have h5 := congrArg Subtype.val h4
       simpa using h5
-    have hw1 := Res413Cover.eq_one_of_isPGroup_two hT2 hwT hw3
+    have hw1 := S4Free.eq_one_of_pow_three hT2 hwT hw3
     have hxt : (xF ⟨f, hf⟩ : H) * t = t * xF ⟨f, hf⟩ := (inv_mul_eq_one.mp hw1)
     have h5 := hact ⟨f, hf⟩ t htX
     change (f : H) * t * (f : H)⁻¹ = (xF ⟨f, hf⟩ : H) * t * (xF ⟨f, hf⟩ : H)⁻¹ at h5
@@ -276,7 +273,7 @@ theorem k417G2CoverCent_of (hS : K417G2TorusSep) : K417G2CoverCent := by
       rw [Subgroup.map_eq_bot_iff, hker]
     rw [h1, sup_bot_eq]
   have hR'card : Nat.card R' = 27 := by
-    rw [Item434Alt.card_eq_card_inf_ker_mul_card_map π R', hR'map, hRcard, hker]
+    rw [card_eq_card_inf_ker_mul_card_map π R', hR'map, hRcard, hker]
     have h1 : R' ⊓ Subgroup.center X = Subgroup.center X := inf_eq_right.mpr le_sup_right
     rw [h1, hZ3]
   have hcentF : ∀ x : X, (∀ f : F, xF f * x = x * xF f) →
@@ -324,7 +321,7 @@ theorem k417G2CoverCent_of (hS : K417G2TorusSep) : K417G2CoverCent := by
     have h1 := Subgroup.mem_centralizer_iff.mp hc y hy
     calc c * y * c⁻¹ = y * c * c⁻¹ := by rw [h1]
       _ = 1 * y * 1⁻¹ := by group
-  refine ⟨R'.map X.subtype, Subgroup.map_subtype_le R', isElemAbelian_map X.subtype hR'e, ?_,
+  refine ⟨R'.map X.subtype, Subgroup.map_subtype_le R', LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map X.subtype hR'e, ?_,
     Subgroup.map_mono le_sup_right, hFR, ?_⟩
   · rw [Subgroup.card_map_of_injective X.subtype_injective, hR'card]
   · rintro r ⟨hrR, hrS'⟩

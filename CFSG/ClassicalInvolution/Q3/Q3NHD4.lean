@@ -30,7 +30,7 @@ theorem d4_cross_pair_mul_central (hF : D4Facts3)
     c₁ * c₂ ∈ Subgroup.center (spinGroup (quadPlus 4 𝔽₃)) := by
   classical
   have hn3 : 3 ≤ 4 := by norm_num
-  have h2 : (2 : 𝔽₃) ≠ 0 := two_ne_zero_three
+  have h2 : (2 : 𝔽₃) ≠ 0 := two_ne_zero_gf3
   have hker := ker_spinAction_le_center (quadPlus 4 𝔽₃)
   have hdim : Module.finrank 𝔽₃ (Fin 4 ⊕ Fin 4 → 𝔽₃) = 8 := by
     rw [Module.finrank_fintype_fun_eq_card, Fintype.card_sum, Fintype.card_fin]

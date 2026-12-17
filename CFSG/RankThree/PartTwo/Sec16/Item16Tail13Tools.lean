@@ -5,6 +5,9 @@ import CFSG.RankThree.PartTwo.Sec11.Item116Coords
 import CFSG.RankThree.GroupTheory.SteinbergCEThetaSubnormalDichotomy
 import CFSG.RankThree.PartTwo.Sec13.Item13Plane
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Monoid
 
 public section
 
@@ -33,7 +36,7 @@ theorem exists_pow_mul_pow_of_mem_sup {c d x : G} (hcd : c * d = d * c) (hc3 : c
   obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
   obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
   refine ⟨((m : ℤ) : ZMod 3).val, ((n : ℤ) : ZMod 3).val, ZMod.val_lt _, ZMod.val_lt _, ?_⟩
-  rw [← Sec11.zpow_eq_pow_val hc3, ← Sec11.zpow_eq_pow_val hd3]
+  rw [← zpow_eq_pow_val hc3, ← zpow_eq_pow_val hd3]
 
 theorem zpowers_eq_mul_pow_of_mem_sup {c d b : G} (hcd : c * d = d * c) (hc3 : c ^ 3 = 1)
     (hd3 : d ^ 3 = 1) (hb : b ∈ Subgroup.zpowers d ⊔ Subgroup.zpowers c)
@@ -48,7 +51,7 @@ theorem zpowers_eq_mul_pow_of_mem_sup {c d b : G} (hcd : c * d = d * c) (hc3 : c
     refine ⟨(2 * j) % 3, Nat.mod_lt _ (by norm_num), ?_⟩
     have hsq : (c ^ 2 * d ^ j) ^ 2 = c * d ^ ((2 * j) % 3) := by
       rw [(hcom.pow_pow 2 j).mul_pow, ← pow_mul, ← pow_mul,
-        Sec11.pow_eq_pow_mod_three hc3 (2 * 2), Sec11.pow_eq_pow_mod_three hd3 (j * 2),
+        pow_eq_pow_mod_three hc3 (2 * 2), pow_eq_pow_mod_three hd3 (j * 2),
         mul_comm j 2]
       norm_num
     have h3 : (c ^ 2 * d ^ j) ^ 3 = 1 := by
@@ -123,7 +126,7 @@ theorem exists_conj_eq_zpowers {c d x t b : G} (hcd : c * d = d * c) (hc3 : c ^ 
     have h2 := congrArg (Subgroup.map (MulAut.conj t).toMonoidHom) hk₀eq
     rw [MonoidHom.map_zpowers, MonoidHom.map_zpowers] at h2
     exact h2
-  have hd2 : ∀ m : ℕ, d ^ m = d ^ (m % 3) := Sec11.pow_eq_pow_mod_three hd3
+  have hd2 : ∀ m : ℕ, d ^ m = d ^ (m % 3) := pow_eq_pow_mod_three hd3
   interval_cases k
   · exact ⟨1, Subgroup.mem_inf.mpr ⟨Subgroup.one_mem _, Subgroup.one_mem _⟩,
       by rw [hkeq, pow_zero, mul_one, one_mul, inv_one, mul_one]⟩
@@ -137,9 +140,6 @@ theorem exists_conj_eq_zpowers {c d x t b : G} (hcd : c * d = d * c) (hc3 : c ^ 
     · refine ⟨t * x, Subgroup.mul_mem _ htU hx, ?_⟩
       rw [htx, hkeq]
     · exact ⟨x, hx, hkeq.trans hk₀eq.symm⟩
-
-theorem isPGroup_three_of_isElemAbelian {E : Subgroup G} (hE : CFSG.Assembly.IsElemAbelian 3 E) :
-    IsPGroup 3 E := CFSG.Open.IsElemAbelian.isPGroup hE
 
 theorem pPrimeCoreOf_le_centralizer_of_isSimpleGroup [Finite G] {c : G} {L : Subgroup G}
     (hL : L ∈ thetaComponentsAt 3 c) (hsimp : IsSimpleGroup ↥L) (h3 : 3 ∣ Nat.card L) :
@@ -186,9 +186,9 @@ theorem card_pPrimeCoreOf_centralizer_eq {b c u : G}
     (h : Subgroup.zpowers b = Subgroup.zpowers (u * c * u⁻¹)) :
     Nat.card (pPrimeCoreOf 3 (Subgroup.centralizer ({b} : Set G))) =
       Nat.card (pPrimeCoreOf 3 (Subgroup.centralizer ({c} : Set G))) := by
-  rw [centralizer_singleton_eq_of_zpowers_eq h]
+  rw [centralizer_eq_of_zpowers_eq h]
   have h1 := map_pPrimeCoreOf 3 (MulAut.conj u) (Subgroup.centralizer ({c} : Set G))
-  rw [map_centralizer_singleton] at h1
+  rw [Wreathed.TwoCommutingComponentCover.centralizer_map_equiv] at h1
   change Nat.card (pPrimeCoreOf 3 (Subgroup.centralizer ({(MulAut.conj u) c} : Set G))) = _
   rw [← h1, Subgroup.card_map_of_injective (MulAut.conj u).injective]
 
@@ -214,7 +214,7 @@ theorem exists_conj_le_inf_normalizer [Finite G] {p : ℕ} [Fact p.Prime] {Q A :
     have : (⟨x, hxT⟩ : ↥T) ∈ H := htop ▸ Subgroup.mem_top _
     exact Subgroup.mem_subgroupOf.mp this
   have hlt := Group.normalizerCondition_of_isNilpotent H hHt
-  obtain ⟨z, hzN, hzH⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨z, hzN, hzH⟩ := exists_mem_notMem_of_lt hlt
   refine ⟨z, Or.inr (hTQ z.2), ?_, ?_⟩
   · rintro _ ⟨a, ha, rfl⟩
     have haT : a ∈ T := (le_sup_left : A ≤ T) ha

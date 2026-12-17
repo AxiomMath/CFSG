@@ -47,7 +47,7 @@ private theorem commute_of_mem_B_of_mem_center_map [Finite Ω] (hcfg : Cfg173 3 
   have : (Subgroup.center ↥S).Characteristic := Subgroup.centerCharacteristic
   have hBZ : B ≤ Subgroup.normalizer
       ((Subgroup.center ↥S).map S.subtype : Set Ω) :=
-    hBN.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+    hBN.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map
       (Subgroup.center ↥S))
   let σ : MulAut ↥((Subgroup.center ↥S).map S.subtype) :=
     (Subgroup.normalizerMonoidHom _) (Subgroup.inclusion hBZ ⟨a, ha⟩)

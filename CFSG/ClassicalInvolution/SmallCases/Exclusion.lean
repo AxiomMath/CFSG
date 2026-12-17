@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.SmallCases.Constrained
 public import CFSG.ClassicalInvolution.SmallCases.Exclusion.PerfectCore
 import CFSG.ClassicalInvolution.SubnormalClosure.Reduction
 import CFSG.ClassicalInvolution.SmallCases.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -38,7 +40,7 @@ theorem exists_perfect_subnormal_of_witness {F : Type*} [Group F] [Finite F] {z 
     have h2 : ((P.map K.subtype).subgroupOf K).Normal := by
       rw [h3]
       exact hPn
-    exact isSubnormal_trans (isSubnormal_of_normal_subgroupOf h1 h2) hK
+    exact IsSubnormal.trans (Quasithin.A3.subnormal_of_normal h1 h2) hK
 
 theorem false_of_isSolvable_centralizer {F : Type*} [Group F] [Finite F]
     (z : F) (_hz : orderOf z = 2) (K : Subgroup F) (_hzK : z ∈ K)
@@ -47,7 +49,7 @@ theorem false_of_isSolvable_centralizer {F : Type*} [Group F] [Finite F]
     False := by
   have := hsolv
   exact hns (Group.isSolvable_of_isSolvable_injective
-    (Subgroup.inclusion_injective (isSubnormal_le hK)))
+    (Subgroup.inclusion_injective (IsSubnormal.le hK)))
 
 theorem false_of_no_perfect_subnormal {F : Type*} [Group F] [Finite F]
     (z : F) (hz : orderOf z = 2) (K : Subgroup F) (hzK : z ∈ K)
@@ -91,7 +93,7 @@ theorem false_of_solvable_hom {F : Type*} [Group F] [Finite F]
     (hf : ∀ h : z ∈ Subgroup.centralizer ({z} : Set F), f ⟨z, h⟩ ≠ 1) : False := by
   refine false_of_no_perfect_subnormal z hz K hzK hK hw hns ?_
   intro P hperf hsub hzP
-  have hPC : P ≤ Subgroup.centralizer {z} := isSubnormal_le hsub
+  have hPC : P ≤ Subgroup.centralizer {z} := IsSubnormal.le hsub
   exact hf (hPC hzP) (map_eq_one_of_perfect_of_solvable hPC hperf f hzP)
 
 theorem false_of_solvable_quotient {F : Type*} [Group F] [Finite F]
@@ -122,7 +124,7 @@ theorem eq_of_perfect_subnormal_of_isQuasisimple {F : Type*} [Group F] {Q P : Su
     (hQ : CFSG.Open.IsQuasisimple Q) (hPQ : P ≤ Q) (hsub : IsSubnormal P Q) (hperf : ⁅P, P⁆ = P)
     {z : F} (hzP : z ∈ P) (hz1 : z ≠ 1) : P = Q := by
   have hsub' : IsSubnormal (P.subgroupOf Q) ⊤ := by
-    have := isSubnormal_subgroupOf hsub Q
+    have := ComponentClassification.LBalance.subnormal_subgroupOf hsub Q
     rwa [Subgroup.subgroupOf_self] at this
   rcases CFSG.ComponentClassification.Quasisimple.subnormal_le_center_or_eq_top hQ _ hsub' with
     hcen | htop
@@ -152,13 +154,13 @@ theorem false_of_isQuasisimple_normal_solvable_quotient {F : Type*} [Group F] [F
     exact absurd hz (by norm_num)
   refine false_of_unique_perfect_subnormal z hz K hzK hK hw hns Q ?_ hnw
   intro P hperf hsub hzP
-  have hPC : P ≤ Subgroup.centralizer {z} := isSubnormal_le hsub
+  have hPC : P ≤ Subgroup.centralizer {z} := IsSubnormal.le hsub
   have hPQ : P ≤ Q := fun x hx =>
     Subgroup.mem_subgroupOf.mp ((QuotientGroup.eq_one_iff _).mp
       (map_eq_one_of_perfect_of_solvable hPC hperf
         (QuotientGroup.mk' (Q.subgroupOf (Subgroup.centralizer {z}))) hx))
   have hsubQ : IsSubnormal P Q := by
-    have := isSubnormal_inf hsub Q
+    have := IsSubnormal.inf hsub Q
     rwa [inf_eq_left.mpr hPQ, inf_eq_right.mpr hQC] at this
   exact eq_of_perfect_subnormal_of_isQuasisimple hQ hPQ hsubQ hperf hzP hz1
 
@@ -173,16 +175,7 @@ theorem false_of_isQuasisimple_centralizer {F : Type*} [Group F] [Finite F]
     exact absurd hz (by norm_num)
   refine false_of_unique_perfect_subnormal z hz K hzK hK hw hns (Subgroup.centralizer {z}) ?_ hnw
   intro P hperf hsub hzP
-  exact eq_of_perfect_subnormal_of_isQuasisimple hC (isSubnormal_le hsub) hsub hperf hzP hz1
-
-theorem natCard_specialLinearGroup_fin_two (K : Type*) [Field K] [Finite K] :
-    Nat.card (Matrix.SpecialLinearGroup (Fin 2) K) = Nat.card K * (Nat.card K ^ 2 - 1) := by
-  let := Fintype.ofFinite K
-  have hq : 1 < Fintype.card K := Fintype.one_lt_card
-  rw [Matrix.card_SL_field, Fin.prod_univ_two, Fin.val_zero, Fin.val_one, pow_zero, pow_one,
-    Nat.card_eq_fintype_card, show Fintype.card K ^ 2 - Fintype.card K =
-      Fintype.card K * (Fintype.card K - 1) by rw [Nat.mul_sub_one, sq], ← mul_assoc,
-    Nat.mul_div_cancel _ (by omega), mul_comm]
+  exact eq_of_perfect_subnormal_of_isQuasisimple hC (IsSubnormal.le hsub) hsub hperf hzP hz1
 
 theorem not_classicalInvolutionWitness_of_card {G : Type*} [Group G] [Finite G] (J : Subgroup G)
     (h5040 : Nat.card (J ⧸ classicalInvolutionOddCore J) ≠ 5040)
@@ -190,7 +183,7 @@ theorem not_classicalInvolutionWitness_of_card {G : Type*} [Group G] [Finite G] 
     ¬ classicalInvolutionWitness J := by
   rintro (⟨p, n, hp, hp2, hn, ⟨e⟩⟩ | ⟨hqs, hcard, ⟨e⟩⟩)
   · apply hsl (Nat.card (GaloisField p n))
-    rw [Nat.card_congr e.toEquiv, natCard_specialLinearGroup_fin_two]
+    rw [Nat.card_congr e.toEquiv, card_SL_two_D4]
   · apply h5040
     set Q := J ⧸ classicalInvolutionOddCore J
     have h1 : Nat.card Q = Nat.card (Q ⧸ Subgroup.center Q) * Nat.card (Subgroup.center Q) :=
@@ -207,7 +200,7 @@ theorem not_classicalInvolutionWitness_of_isQuasisimple_of_card {G : Type*} [Gro
   have hodd : Odd (Nat.card (classicalInvolutionOddCore Q)) :=
     QuaternionStructure.odd_natCard_oddCore Q
   have hO : classicalInvolutionOddCore Q = ⊥ := by
-    rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hq
+    rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hq
       (classicalInvolutionOddCore Q) with h | h
     · have hdvd : Nat.card (classicalInvolutionOddCore Q) ∣ 2 := by
         rw [← hZ]
@@ -273,28 +266,6 @@ theorem not_classicalInvolutionWitness_of_card_eq_39916800 {G : Type*} [Group G]
   not_classicalInvolutionWitness_of_isQuasisimple_of_card Q hq hZ (by rw [hcard]; decide)
     fun q => by rw [hcard]; exact forall_ne_sl2_card_39916800 q
 
-theorem map_centralizer_singleton_mulEquiv {F F' : Type*} [Group F] [Group F'] (e : F ≃* F')
-    (z : F) :
-    (Subgroup.centralizer ({z} : Set F)).map e.toMonoidHom =
-      Subgroup.centralizer ({e z} : Set F') := by
-  ext x
-  rw [Subgroup.mem_map, Subgroup.mem_centralizer_iff]
-  constructor
-  · rintro ⟨y, hy, rfl⟩ h hh
-    rw [Set.mem_singleton_iff] at hh
-    subst hh
-    have := Subgroup.mem_centralizer_iff.mp hy z (Set.mem_singleton z)
-    simpa using congrArg e this
-  · intro hx
-    refine ⟨e.symm x, ?_, by simp⟩
-    rw [Subgroup.mem_centralizer_iff]
-    intro h hh
-    rw [Set.mem_singleton_iff] at hh
-    subst hh
-    have := hx (e h) (Set.mem_singleton _)
-    apply e.injective
-    simpa using this
-
 theorem classicalConfig_map {F F' : Type*} [Group F] [Group F'] (e : F ≃* F') {z : F}
     (hz : orderOf z = 2) {K : Subgroup F} (hzK : z ∈ K)
     (hK : IsSubnormal K (Subgroup.centralizer {z})) (hw : classicalInvolutionWitness K)
@@ -305,7 +276,7 @@ theorem classicalConfig_map {F F' : Type*} [Group F] [Group F'] (e : F ≃* F') 
       ¬ Group.IsSolvable (K.map e.toMonoidHom) := by
   refine ⟨by rwa [MulEquiv.orderOf_eq], ⟨z, hzK, rfl⟩, ?_,
     classicalInvolutionWitness_of_mulEquiv (e.subgroupMap K) hw, ?_⟩
-  · rw [← map_centralizer_singleton_mulEquiv e z]
+  · rw [← map_centralizer_singleton_eq e z]
     exact isSubnormal_map_mulEquiv e hK
   · intro hs
     have : Group.IsSolvable (K.map (e : F →* F')) := hs

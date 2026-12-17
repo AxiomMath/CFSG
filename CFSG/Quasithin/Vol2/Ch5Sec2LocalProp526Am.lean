@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Vol2.Ch5Sec1Facts
 public import CFSG.SignalizerFunctorTheorem.McBride.Models.NearSolvable.Orders
 public import CFSG.LocalAnalysis.SectionRank.OddCover.DegreeThree
 public import CFSG.LieType.Steinberg.CentralExt.SUTwo
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -61,21 +63,6 @@ theorem IsAmalgamOfGroup.mono {α : RankTwoAmalgam.{0}} {P Q : ∀ (Y : Type) [G
   obtain ⟨Y, _, hP, T, hT⟩ := h
   exact ⟨Y, inferInstance, hPQ Y hP, T, hT⟩
 
-theorem two_pow_mul_four_pow_sub_one_lt {a b : ℕ} (hab : a < b) :
-    2 ^ a * (4 ^ a - 1) < 2 ^ b * (4 ^ b - 1) := by
-  have h1 : 2 ^ a < 2 ^ b := Nat.pow_lt_pow_right (by norm_num) hab
-  have h2 : 4 ^ a < 4 ^ b := Nat.pow_lt_pow_right (by norm_num) hab
-  have h3 : 1 ≤ 4 ^ a := Nat.one_le_pow _ _ (by norm_num)
-  calc 2 ^ a * (4 ^ a - 1) ≤ 2 ^ a * (4 ^ b - 1) := Nat.mul_le_mul_left _ (by omega)
-    _ < 2 ^ b * (4 ^ b - 1) := Nat.mul_lt_mul_of_pos_right h1 (by omega)
-
-theorem eq_of_two_pow_mul_four_pow_sub_one_eq {a b : ℕ}
-    (h : 2 ^ a * (4 ^ a - 1) = 2 ^ b * (4 ^ b - 1)) : a = b := by
-  rcases lt_trichotomy a b with hab | hab | hab
-  · exact absurd h (two_pow_mul_four_pow_sub_one_lt hab).ne
-  · exact hab
-  · exact absurd h (two_pow_mul_four_pow_sub_one_lt hab).ne'
-
 theorem IsL2Quot.of_mulEquiv {f : ℕ} {X X' : Type*} [Group X] [Group X'] (e : X ≃* X')
     (h : IsL2Quot f X) : IsL2Quot f X' := by
   obtain ⟨e'⟩ := h
@@ -90,7 +77,7 @@ variable {G : Type} [Group G]
 theorem isL2Quot_oTwoQuot_of_lieModel {L : Subgroup G} {n : ℕ} (hn : 1 ≤ n)
     (h : LieModel (↥L ⧸ CFSG.pCore 2 ↥L) .PSL 2 2 n) : IsL2Quot n (oTwoQuot ↥L) :=
   IsL2Quot.of_mulEquiv
-    (QuotientGroup.quotientMulEquivOfEq (CFSG.Quasithin.BlueprintB2.pCore_eq_open_pCore 2 ↥L))
+    (QuotientGroup.quotientMulEquivOfEq (GH74.QTGen4.Recog.G23.open_pCore_eq 2 ↥L))
     (isL2Quot_of_lieModel hn h)
 
 theorem card_oTwoQuot_of_isLin2Type {L : Subgroup G} {f : ℕ} (h : IsLin2Type L f) :
@@ -121,19 +108,9 @@ theorem card_sz_mod_three (a : ℕ) : Nat.card (Sz a) % 3 = 2 := by
   rw [e]
   omega
 
-theorem three_dvd_card_of_isL2Quot' {n : ℕ} (hn : 1 ≤ n) {X : Type*} [Group X]
-    (h : IsL2Quot n X) : 3 ∣ Nat.card X := by
-  rw [h.card hn]
-  refine Dvd.dvd.mul_left ?_ _
-  have h1 : 4 ^ n % 3 = 1 := by
-    rw [Nat.pow_mod]
-    norm_num
-  have h2 : 1 ≤ 4 ^ n := Nat.one_le_pow _ _ (by norm_num)
-  omega
-
 theorem not_mulEquiv_sz_of_isL2Quot {n a : ℕ} (hn : 1 ≤ n)
     {X : Type*} [Group X] (h : IsL2Quot n X) (e : X ≃* ↥(Sz a)) : False := by
-  have h3 := three_dvd_card_of_isL2Quot' hn h
+  have h3 := QA19.three_dvd_card_isL2Quot hn h
   rw [Nat.card_congr e.toEquiv] at h3
   have := card_sz_mod_three a
   omega
@@ -142,7 +119,7 @@ theorem charP_two_of_card_sixteen {F : Type} [Field F] [Finite F] (hF : Nat.card
     CharP F 2 := by
   classical
   have := Fintype.ofFinite F
-  have h0 : ((Fintype.card F : ℕ) : F) = 0 := FiniteField.cast_card_eq_zero F
+  have h0 : ((Fintype.card F : ℕ) : F) = 0 := Nat.cast_card_eq_zero F
   rw [← Nat.card_eq_fintype_card, hF] at h0
   rw [CharP.charP_iff_prime_eq_zero Nat.prime_two]
   have h4 : ((2 : ℕ) : F) ^ 4 = 0 := by
@@ -163,7 +140,7 @@ theorem not_mulEquiv_su34_of_isL2Quot {n : ℕ} (hn : 1 ≤ n) {X : Type*} [Grou
   norm_num at hX
   have hlt : n < 7 := by
     by_contra hge
-    have := two_pow_mul_four_pow_sub_one_lt (show 6 < n by omega)
+    have := card_psl_lt (show 6 < n by omega)
     norm_num at this
     omega
   interval_cases n <;> norm_num at hX
@@ -173,10 +150,10 @@ theorem pCoreOf_sup_of_odd [Finite G] {L X : Subgroup G}
     pCoreOf 2 (L ⊔ X) = pCoreOf 2 L := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hLN : L ⊔ X ≤ Subgroup.normalizer (L : Set G) := sup_le Subgroup.le_normalizer hXL
-  obtain ⟨P, hP, -⟩ := A4.exists_isSylowTwoOf_ge (bot_le : (⊥ : Subgroup G) ≤ L)
+  obtain ⟨P, hP, -⟩ := Loc442Q.exists_sylowTwo_ge (bot_le : (⊥ : Subgroup G) ≤ L)
     (by simp [IsPGroup] : IsPGroup 2 (⊥ : Subgroup G))
   have hodd : ¬ 2 ∣ L.relIndex (L ⊔ X) := fun h2 =>
-    (Nat.not_even_iff_odd.mpr (Odd.of_dvd_nat hX (relIndex_sup_dvd_card_of_le_normalizer hXL)))
+    (Nat.not_even_iff_odd.mpr (Odd.of_dvd_nat hX (CFSG.relIndex_sup_dvd_card hXL)))
       (even_iff_two_dvd.mpr h2)
   have hPLX : IsSylowTwoOf P (L ⊔ X) := by
     refine F7.isSylowTwoOf_of_relIndex (hP.1.trans le_sup_left) hP.2.1 fun h2 => ?_

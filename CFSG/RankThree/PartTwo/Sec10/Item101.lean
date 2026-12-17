@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec10.Item10Std
 public import CFSG.RankThree.PartTwo.Late.GammaZero
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -13,18 +15,6 @@ section Lemmas
 
 variable {G : Type} [Group G] [Finite G] {A : Subgroup G} {c : G} {L : Subgroup G} {a : G}
   {R : Subgroup G}
-
-omit [Finite G] in
-theorem exists_zpow_mul_of_mem_sup_zpowers {H : Subgroup G} {x : G}
-    (hxH : ∀ h ∈ H, h * x = x * h) {y : G} (hy : y ∈ Subgroup.zpowers x ⊔ H) :
-    ∃ k : ℤ, ∃ z ∈ H, y = x ^ k * z := by
-  have hN : Subgroup.zpowers x ≤ Subgroup.normalizer (H : Set G) := by
-    rw [Subgroup.zpowers_le]
-    exact Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr hxH)
-  rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right _ _ hN] at hy
-  obtain ⟨w, hw, z, hz, rfl⟩ := hy
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw
-  exact ⟨k, z, hz, rfl⟩
 
 theorem Sec10Std.c_mem_thetaQuotCentralizer (h : Sec10Std G A c L a R) :
     c ∈ Sec4.thetaQuotCentralizer L := by
@@ -80,14 +70,14 @@ theorem Sec10Std.mem_zpowers_of_mem_thetaQuotCentralizer (h : Sec10Std G A c L a
       Subgroup.mem_centralizer_singleton_iff.mp (hDr he)
     set F := sec10D c R L ⊔ Subgroup.zpowers r with hF
     have hFe : CFSG.Assembly.IsElemAbelian 3 F :=
-      Sec15.isElemAbelian_sup_zpowers h.isElemAbelian_D hr3 hrD'
+      LocalAnalysis.GLTheoremA.rk2_isElemAbelian_sup_zpowers h.isElemAbelian_D hr3 hrD'
     have hFcard : Nat.card F = 243 := by
       have hN : Subgroup.zpowers r ≤ Subgroup.normalizer ((sec10D c R L : Subgroup G) : Set G) := by
         rw [Subgroup.zpowers_le]
         exact Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr hrD')
       have hr1 : r ≠ 1 := fun h1 => hrD (h1 ▸ Subgroup.one_mem _)
       rw [hF, GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer _ _ hN
-        (disjoint_zpowers_of_pow_three hr3 hrD), h.card_D, Nat.card_zpowers,
+        (CFSG.disjoint_zpowers_of_not_mem hr3 hrD), h.card_D, Nat.card_zpowers,
         orderOf_eq_prime hr3 hr1]
     obtain ⟨⟨x, hxRL⟩, hx1⟩ : ∃ x : (R ⊓ L : Subgroup G), x ≠ 1 := by
       by_contra hall
@@ -102,13 +92,13 @@ theorem Sec10Std.mem_zpowers_of_mem_thetaQuotCentralizer (h : Sec10Std G A c L a
     set E := E₀ ⊔ Subgroup.zpowers r with hE
     have hxc : x * c = c * x := h.commute_c_of_mem_inf hxRL
     have hE₀e : CFSG.Assembly.IsElemAbelian 3 E₀ :=
-      Sec15.isElemAbelian_sup_zpowers (isElemAbelian_zpowers_of_pow_three hx3) hc3 fun e he => by
+      LocalAnalysis.GLTheoremA.rk2_isElemAbelian_sup_zpowers (HardMathSupport.Solomon.LocalBalance.Lemma27Ns.j_isElemAbelian_zpowers hx3) hc3 fun e he => by
         obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp he
         exact (Commute.zpow_left hxc k).eq
     have hE₀D : E₀ ≤ sec10D c R L :=
       sup_le (Subgroup.zpowers_le.mpr (h.inf_le_D hxRL)) (Subgroup.zpowers_le.mpr h.c_mem_D)
     have hEe : CFSG.Assembly.IsElemAbelian 3 E :=
-      Sec15.isElemAbelian_sup_zpowers hE₀e hr3 fun e he => hrD' e (hE₀D he)
+      LocalAnalysis.GLTheoremA.rk2_isElemAbelian_sup_zpowers hE₀e hr3 fun e he => hrD' e (hE₀D he)
     have hE₀card : Nat.card E₀ = 9 := by
       have hN : Subgroup.zpowers c ≤ Subgroup.normalizer ((Subgroup.zpowers x : Subgroup G) :
           Set G) := by
@@ -119,7 +109,7 @@ theorem Sec10Std.mem_zpowers_of_mem_thetaQuotCentralizer (h : Sec10Std G A c L a
       have hcx : c ∉ Subgroup.zpowers x := fun hc =>
         h.c_not_mem_L (Subgroup.zpowers_le.mpr hxRL.2 hc)
       rw [hE₀, GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer _ _ hN
-        (disjoint_zpowers_of_pow_three hc3 hcx), Nat.card_zpowers, Nat.card_zpowers,
+        (CFSG.disjoint_zpowers_of_not_mem hc3 hcx), Nat.card_zpowers, Nat.card_zpowers,
         orderOf_eq_prime hx3 hx1', h.orderOf_c]
     have hEcard : Nat.card E = 27 := by
       have hN : Subgroup.zpowers r ≤ Subgroup.normalizer ((E₀ : Subgroup G) : Set G) := by
@@ -128,7 +118,7 @@ theorem Sec10Std.mem_zpowers_of_mem_thetaQuotCentralizer (h : Sec10Std G A c L a
           (Subgroup.mem_centralizer_iff.mpr fun e he => hrD' e (hE₀D he))
       have hr1 : r ≠ 1 := fun h1 => hrD (h1 ▸ Subgroup.one_mem _)
       rw [hE, GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer _ _ hN
-        (disjoint_zpowers_of_pow_three hr3 fun hrE => hrD (hE₀D hrE)), hE₀card,
+        (CFSG.disjoint_zpowers_of_not_mem hr3 fun hrE => hrD (hE₀D hrE)), hE₀card,
         Nat.card_zpowers, orderOf_eq_prime hr3 hr1]
     obtain ⟨eL⟩ := h.exists_mulEquiv_psl2
     set π := QuotientGroup.mk' (aschbacherSolvableCore 3 L) with hπ

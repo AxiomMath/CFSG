@@ -1,36 +1,13 @@
 module
 
 public import CFSG.Quasithin.H13.A6S1525
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
 namespace CFSG.Quasithin.H13.A6
 
 open Equiv CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.Quasithin CFSG.LieType.BorelTits
-
-theorem eq_one_of_transfer {Q : Type*} [Group Q] [Finite Q] [Group.IsPerfect Q]
-    (P : Subgroup Q) (hP : ∀ a ∈ P, ∀ b ∈ P, a * b = b * a) {ζ : Q}
-    (hζc : ζ ∈ Subgroup.center Q) (hcop : Nat.Coprime P.index (orderOf ζ)) : ζ = 1 := by
-  classical
-  let _ : CommGroup ↥P :=
-    { (inferInstance : Group ↥P) with
-      mul_comm := fun a b => Subtype.ext (hP a a.2 b b.2) }
-  let τ : Q →* ↥P := MonoidHom.transfer (MonoidHom.id ↥P)
-  have h1 : τ ζ = 1 := by
-    have hk : commutator Q ≤ τ.ker := Group.Abelianization.commutator_le_ker τ
-    rw [Group.IsPerfect.commutator_eq_top] at hk
-    exact hk (Subgroup.mem_top ζ)
-  have h2 := MonoidHom.transfer_eq_pow (MonoidHom.id ↥P) ζ (fun k g₀ _ => by
-      have hc : ζ ^ k ∈ Subgroup.center Q := Subgroup.pow_mem _ hζc k
-      rw [Subgroup.mem_center_iff] at hc
-      rw [mul_assoc, ← hc g₀]; group)
-  have h3 : ζ ^ P.index = 1 := by
-    have := congrArg Subtype.val (h2.symm.trans h1)
-    simpa using this
-  have h4 : orderOf ζ ∣ Nat.gcd P.index (orderOf ζ) :=
-    Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one h3) dvd_rfl
-  rw [hcop, Nat.dvd_one, orderOf_eq_one_iff] at h4
-  exact h4
 
 namespace Hat3
 
@@ -203,9 +180,9 @@ variable {G : Type} [Group G]
     (↥L ⧸ CFSG.pCore 2 ↥L) →* (↥L ⧸ CFSG.pCore 2 ↥L) :=
   QuotientGroup.map (CFSG.pCore 2 ↥L) (CFSG.pCore 2 ↥L) (conjL ht) (by
     intro w hw
-    rw [Subgroup.mem_comap, mem_pCore_iff]
+    rw [Subgroup.mem_comap, szN4_mem_pCore_iff]
     exact (Subgroup.mem_normalizer_iff.mp (normalizer_le_normalizer_pCoreOf 2 L ht) w).mp
-      ((mem_pCore_iff w).1 hw))
+      ((szN4_mem_pCore_iff w).1 hw))
 
 theorem conjQ_mk {L : Subgroup G} {t : G} (ht : t ∈ Subgroup.normalizer (L : Set G)) (w : ↥L) :
     conjQ ht (w : ↥L ⧸ CFSG.pCore 2 ↥L) = ((conjL ht w : ↥L) : ↥L ⧸ CFSG.pCore 2 ↥L) :=
@@ -225,7 +202,7 @@ theorem pCore_le_ker_rhoL :
     CFSG.pCore 2 ↥L ≤ S.rhoL.ker := by
   intro w hw
   rw [MonoidHom.mem_ker]
-  exact (S.rho_eq_one_iff _).2 (S.pCoreOf_L_le_centralizer ((mem_pCore_iff w).1 hw))
+  exact (S.rho_eq_one_iff _).2 (S.pCoreOf_L_le_centralizer ((szN4_mem_pCore_iff w).1 hw))
 
 @[expose] noncomputable def phiQ :
     (↥L ⧸ CFSG.pCore 2 ↥L) →* Perm (Fin 6) :=
@@ -271,7 +248,7 @@ theorem conj_inv_mod_pCoreOf (hhat : IsHatA6 L)
   rw [conjQ_mk] at h
   have h1 : (((conjL htL c' * c' : ↥L)) : ↥L ⧸ CFSG.pCore 2 ↥L) = 1 := by
     rw [QuotientGroup.mk_mul, h, inv_mul_cancel]
-  rw [QuotientGroup.eq_one_iff, mem_pCore_iff] at h1
+  rw [QuotientGroup.eq_one_iff, szN4_mem_pCore_iff] at h1
   exact h1
 
 end Setting4

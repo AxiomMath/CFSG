@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofEndOddLieS6c
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofEndOddLieL1
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public noncomputable section
 
@@ -25,7 +26,7 @@ theorem quatBlock_of_isometryEquiv (hK : ringChar K ≠ 2) {V : Type} [AddCommGr
     [Module K V] [FiniteDimensional K V] {B : LinearMap.BilinForm K V} (hB : B.IsAlt)
     (hnd : B.Nondegenerate) (hdim : 2 ≤ Module.finrank K V) {P : Type} [Group P]
     {N : Subgroup P} (e : N ≃* CatalogueBAlternatingIsometry.isometryGroup B) : QuatBlock N := by
-  have hodd := CatalogueBLinearHigherB.odd_card_of_ringChar_ne_two K hK
+  have hodd := Semidihedral.ProjectiveSL2Cover.odd_card_of_odd_characteristic K hK
   obtain ⟨m, hm, ⟨e'⟩⟩ := CatalogueBAlternatingIsometry.exists_isometryEquiv_symplectic B hB hnd
   have hm1 : 0 < m := by omega
   set eS : N ≃* StatedSp m K := (e.trans e').trans (MulEquiv.subgroupCongr
@@ -66,7 +67,7 @@ theorem quatBlock_leviSL (hK : ringChar K ≠ 2) (hr : 3 ≤ r) :
   have e2 := congrFun (congrFun hc (Sum.inl (Fin.natAdd 2 ⟨0, hn⟩)))
     (Sum.inl (Fin.natAdd 2 ⟨0, hn⟩))
   rw [MonoidHom.comp_apply, coe_leviSL, fromBlocks_apply₁₁, coe_slBlk] at e1 e2
-  rw [slBlkMat_castAdd, coe_neg_one_SL2] at e1
+  rw [slBlkMat_castAdd, coe_neg_one_sl2] at e1
   rw [slBlkMat_natAdd] at e2
   simp only [Matrix.neg_apply, Matrix.one_apply_eq, Matrix.smul_apply, smul_eq_mul,
     mul_one] at e1 e2

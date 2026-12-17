@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoDefs
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -102,7 +104,7 @@ theorem mem_normalizer_of_mem_centralizer_of_component {L : Subgroup Y}
   have hL' : IsComponentOf (L.map (MulAut.conj c).toMonoidHom) ⊤ :=
     (ComponentClassification.LocalComponents.equiv_iff (MulAut.conj c) L).mpr hL
   have hne : L.map (MulAut.conj c).toMonoidHom ≠ L := fun heq =>
-    hcN (mem_normalizer_of_conj_map_le heq.le)
+    hcN (CFSG.mem_normalizer_of_map_conj_le heq.le)
   have htc := Subgroup.mem_centralizer_singleton_iff.mp hc
   have htmem : t ∈ L.map (MulAut.conj c).toMonoidHom := by
     refine ⟨t, htL, ?_⟩
@@ -126,7 +128,7 @@ theorem ReducedNongeneration.sylow_le_centralizer_of_isCyclic
   obtain ⟨k, hk⟩ := Rb.isPGroup ⟨v, hv⟩
   have hvk : v ^ p ^ k = 1 := by simpa using congrArg Subtype.val hk
   have hcomm := commute_of_mem_normalizer_zpowers_of_pow_prime_pow h.prime htp
-    (mem_normalizer_zpowers_of_mem_zpowers (h.conj_mem_zpowers_of_component hL hcyc ht hv)) hvk
+    (mem_normalizer_zpowers_of_mem (h.conj_mem_zpowers_of_component hL hcyc ht hv)) hvk
   exact Subgroup.mem_centralizer_singleton_iff.mpr hcomm.eq
 
 theorem ReducedNongeneration.eq_one_of_mem_centralizer_of_isCyclic

@@ -35,7 +35,7 @@ theorem uniqueNormalFormOn_G2 {f : ℕ} (hf : 2 ≤ f) (hK : Nat.card K = 2 ^ f)
       h ∈ twistedFixedGroup TwistTag.D4 K (RingHom.id K) →
         Units.map (entrywiseHom σ.toRingHom) h ∈ twistedFixedGroup TwistTag.D4 K (RingHom.id K) := by
     intro σ h hh
-    rw [units_map_entrywiseHom_eq_baseChangeGL]
+    rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL]
     exact (hbase K σ.toRingHom).1 h hh
   have hcomp : ∀ (σ : K ≃+* K) (h : twistedFixedGroup TwistTag.D4 K (RingHom.id K)),
       (Ψ ⟨Units.map (entrywiseHom σ.toRingHom) (h : ModGL TwistTag.D4.tag K), hmem σ h h.2⟩ :
@@ -43,8 +43,8 @@ theorem uniqueNormalFormOn_G2 {f : ℕ} (hf : 2 ≤ f) (hK : Nat.card K = 2 ^ f)
     intro σ h
     have h1 := (hbase K σ.toRingHom).2 h
       ⟨Units.map (entrywiseHom σ.toRingHom) (h : ModGL TwistTag.D4.tag K), hmem σ h h.2⟩
-      (units_map_entrywiseHom_eq_baseChangeGL σ.toRingHom (h : ModGL TwistTag.D4.tag K))
-    rw [hΨ, h1, hΨ h, units_map_entrywiseHom_eq_baseChangeGL]
+      (HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL σ.toRingHom (h : ModGL TwistTag.D4.tag K))
+    rw [hΨ, h1, hΨ h, HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL]
   have key : ∀ (g : twistedFixedGroup TwistTag.D4 K (RingHom.id K)) (σ' : K ≃+* K),
       (∀ h : twistedFixedGroup TwistTag.D4 K (RingHom.id K),
         ((α h : twistedFixedGroup TwistTag.D4 K (RingHom.id K)) : ModGL TwistTag.D4.tag K) =

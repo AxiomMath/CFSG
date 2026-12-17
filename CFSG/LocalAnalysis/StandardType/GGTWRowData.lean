@@ -13,22 +13,6 @@ open CFSG CFSG.Assembly
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-lemma ggTWR_ggTorM_A {n rank : ℕ} :
-    ggTorM (⟨.A, rank, n⟩ : LargeEvenLabel) = 2 ^ n - 1 := by
-  have htag : (⟨.A, rank, n⟩ : LargeEvenLabel).tag = .A := rfl
-  unfold ggTorM
-  rw [htag]
-  rw [ite_eq_right (by decide : ¬ ((.A : LargeEvenLieTag) = .twA ∨
-    (.A : LargeEvenLieTag) = .twE6))]
-
-lemma ggTWR_ggTorM_twA {n rank : ℕ} :
-    ggTorM (⟨.twA, rank, n⟩ : LargeEvenLabel) = 2 ^ n + 1 := by
-  have htag : (⟨.twA, rank, n⟩ : LargeEvenLabel).tag = .twA := rfl
-  unfold ggTorM
-  rw [htag]
-  rw [ite_eq_left (by decide : ((.twA : LargeEvenLieTag) = .twA ∨
-    (.twA : LargeEvenLieTag) = .twE6))]
-
 theorem ggTWR_iso_eq {lab labX : LargeEvenLabel} (hiso : GGLabelIso lab labX)
     (htag : labX.tag = .A ∨ labX.tag = .twA) (hrank : 4 ≤ labX.rank) : lab = labX := by
   rcases hiso with h | ⟨h1, h2, h3, h4⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ |
@@ -71,20 +55,6 @@ theorem ggTWR_iso_eq_fst {lab labX : LargeEvenLabel} (hiso : GGLabelIso lab labX
   · rw [h.2] at hrank; simp at hrank
   · rw [h.2] at hrank; simp at hrank
   · rw [h.1] at hrank; simp at hrank
-
-theorem ggTWR_iso_eq_fst' {lab labX : LargeEvenLabel} (hiso : GGLabelIso lab labX)
-    (htag : lab.tag = .A ∨ lab.tag = .twA) (hrank : 4 ≤ lab.rank) : lab = labX := by
-  rcases hiso with h | h | h | h | h | h | h | h
-  · exact h
-  · rcases htag with ht | ht
-    · rw [ht] at h; simp at h
-    · rw [ht] at h; simp at h
-  · rw [h.1] at hrank; simp at hrank
-  · rw [h.1] at hrank; simp at hrank
-  · rw [h.1] at hrank; simp at hrank
-  · rw [h.1] at hrank; simp at hrank
-  · rw [h.1] at hrank; simp at hrank
-  · rw [h.2] at hrank; simp at hrank
 
 theorem ggTWR_iso_eq_D4 {lab labX : LargeEvenLabel} (hiso : GGLabelIso lab labX)
     (hlab : lab = ⟨.D, 4, lab.n⟩) : lab = labX := by

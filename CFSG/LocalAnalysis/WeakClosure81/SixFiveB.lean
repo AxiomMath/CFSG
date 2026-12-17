@@ -53,7 +53,7 @@ theorem Z0_le_U (h : Hyp65 n M V₀ V g) : Z0Of M V₀ g ≤ UOf M V g := by
 omit [Finite G] in
 theorem Y_le_B (h : Hyp65 n M V₀ V g) : YOf M V₀ g ≤ BOf M V g := by
   unfold YOf BOf
-  exact inf_le_inf_right _ (conjSubgroup_mono h.le g)
+  exact inf_le_inf_right _ (nineThree_conj_mono h.le g)
 
 omit [Finite G] in
 theorem Z0_ne_bot (h : Hyp65 n M V₀ V g) : Z0Of M V₀ g ≠ ⊥ := by
@@ -109,10 +109,10 @@ theorem commutator_Y_V_le_Z0 (h : Hyp65 n M V₀ V g) :
   by_cases hy1 : y = 1
   · rw [hy1, commutatorElement_def]
     simp
-  · have hyVg : y ∈ conjSubgroup V g := conjSubgroup_mono h.le g hy.1
+  · have hyVg : y ∈ conjSubgroup V g := nineThree_conj_mono h.le g hy.1
     have hzV0 : ⁅y, v⁆ ∈ V₀ := by
       have hyc : y ∈ F11.CTilde M V₀ V := Y_le_cTilde h hy
-      exact (FourteenTwo.mem_cTilde_iff_comm.1 hyc).2.2 v hv
+      exact (UniquenessCase.PartTwo.c23ne_mem_cTilde_iff.1 hyc).2.2 v hv
     have hy2 : y * y = 1 := IsElemAbelian.mul_self_eq_one h.swap.elemAbelian hyVg
     have hyinv : y⁻¹ = y := inv_eq_of_mul_eq_one_right hy2
     have hzEq : y * ⁅y, v⁆ = v * y * v⁻¹ := by

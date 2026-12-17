@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.A10ConfigurationCaseK
 public import CFSG.Quasithin.Background.A1cTransferVariants
 public import CFSG.Quasithin.Background.A4Bridge
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -15,8 +16,8 @@ variable {G : Type*} [Group G]
 theorem exists_conj_mem_of_sq [Finite G] {S H : Subgroup G}
     (hS : CFSG.QuasithinUnique.IsSylowTwoOf S H) {u : G} (huH : u ∈ H) (hu : u * u = 1) :
     ∃ h ∈ H, h⁻¹ * u * h ∈ S := by
-  obtain ⟨S', hS', hPS'⟩ := A4.exists_isSylowTwoOf_ge (P := Subgroup.zpowers u) (H := H)
-    (Subgroup.zpowers_le.2 huH) (isPGroup_zpowers_of_mul_self hu)
+  obtain ⟨S', hS', hPS'⟩ := Loc442Q.exists_sylowTwo_ge (P := Subgroup.zpowers u) (H := H)
+    (Subgroup.zpowers_le.2 huH) (isPGroup_two_zpowers_of_mul_self hu)
   obtain ⟨h, hh, hconj⟩ := A4.exists_conj_of_isSylowTwoOf hS hS'
   exact ⟨h, hh, (hconj u).1 (hPS' (Subgroup.mem_zpowers u))⟩
 
@@ -338,7 +339,7 @@ theorem t_not_mem_X [Finite G] (hB : E.CaseB) (hT₂ : E.T₂ ≤ E.X) : E.t ∉
   have h := thompson_transfer_lemma_subgroup (X := E.X) (P := E.J ⊓ E.X) (Q := E.T₂)
     inf_le_right hsylX.2.1 hsylX.2.2 hQP hQidx htX E.orderOf_t hu
   apply h
-  rw [← oTwoUpper_eq_pResidualOf, X, oTwoUpper_oTwoUpper]
+  rw [← oTwoUpper_eq_pResidualOf, X, Vol2.Ch10.SecB.oTwoUpper_oTwoUpper']
   exact htX
 
 theorem tK_cases [Finite G] (hB : E.CaseB)

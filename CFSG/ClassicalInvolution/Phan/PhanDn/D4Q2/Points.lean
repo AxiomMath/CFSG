@@ -180,12 +180,12 @@ theorem exists_mem_ptCodes [Finite K] (hK : Nat.card K = 4)
     have h := congrFun hvec (d4p_coord j)
     simpa [vecC, d4p_cidx_coord hj] using h
   have hcd1 : cd c k0 = 1 := by
-    apply enc_injOn hω (cd_lt c k0) (by norm_num : (1 : ℕ) < 4)
+    apply enc_injOn hω (KC.D4Q2K.pf_cd_lt c k0) (by norm_num : (1 : ℕ) < 4)
     rw [hcoord k0 hk0, hwk0]
     rfl
   have hcd0 : ∀ j < k0, cd c j = 0 := by
     intro j hj
-    apply enc_injOn hω (cd_lt c j) (by norm_num : (0 : ℕ) < 4)
+    apply enc_injOn hω (KC.D4Q2K.pf_cd_lt c j) (by norm_num : (0 : ℕ) < 4)
     rw [hcoord j (by omega), hwb j hj]
     rfl
   have hnorm : normC c = true := d4p_normC_iff.mpr ⟨k0, hk0, hcd1, hcd0⟩

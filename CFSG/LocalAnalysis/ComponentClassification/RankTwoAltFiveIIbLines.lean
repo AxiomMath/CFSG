@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltFiveIIbStep56
 import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltFiveConn
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -50,8 +52,6 @@ theorem conj_ss : ∀ m : IIbSyl, m * m = 1 → m.right = 1 → (∀ x y, m ≠ 
   decide +kernel
 
 theorem comm_c1_a : c1 * a * c1⁻¹ * a⁻¹ = z0 := by decide
-
-theorem c1_mem_P : c1 ∈ P := ⟨⟨Multiplicative.ofAdd (1, 0), Multiplicative.ofAdd (1, 0)⟩, rfl⟩
 
 theorem right_eq_one_of_mem_P {m : IIbSyl} (hm : m ∈ P) : m.right = 1 := by
   obtain ⟨p, rfl⟩ := hm
@@ -159,7 +159,7 @@ theorem le_E₁_of_conj (hS : Setting310 A R g T V₀) (hD : IIbData A R T V₀ 
   have hz2 : z₀ * z₀ = 1 := hW2 _ hzW
   have hy2 : y * y = 1 := hW2 _ hyW
   have hyzp : y ∉ zpowers z₀ := fun h => by
-    rcases eq_one_or_eq_of_mem_zpowers_of_sq hz2 h with e | e
+    rcases mem_zpowers_involution hz2 h with e | e
     · exact hy1 e
     · exact hyz e
   have hWeq : ∀ w ∈ rightConjugate V₀ x, w = 1 ∨ w = z₀ ∨ w = y ∨ w = z₀ * y := by
@@ -186,14 +186,14 @@ theorem le_E₁_of_conj (hS : Setting310 A R g T V₀) (hD : IIbData A R T V₀ 
     intro w hw
     rcases hWeq w hw with rfl | rfl | rfl | rfl
     · exact one_mem _
-    · exact mem_sup_left hzV₀
-    · exact mem_sup_left (hx' ▸ hfV x')
-    · exact mem_sup_left (mul_mem hzV₀ (hx' ▸ hfV x'))
+    · exact Subgroup.mem_sup_left hzV₀
+    · exact Subgroup.mem_sup_left (hx' ▸ hfV x')
+    · exact Subgroup.mem_sup_left (mul_mem hzV₀ (hx' ▸ hfV x'))
   ·
     exfalso
     have hyV : f y' ∈ R ⊔ T := by
       rw [hx', IIbSyl.vElt_split, map_mul]
-      exact mul_mem (hV₀T (hfV x')) (mem_sup_left (hfR' r))
+      exact mul_mem (hV₀T (hfV x')) (Subgroup.mem_sup_left (hfR' r))
     have hyV₀ : f y' ∉ V₀ := by
       intro hm
       rw [← hfV0] at hm
@@ -205,13 +205,13 @@ theorem le_E₁_of_conj (hS : Setting310 A R g T V₀) (hD : IIbData A R T V₀ 
     have hy'e : y' = IIbSyl.c1 * IIbSyl.vElt x'' 0 := by rw [← hx'', ← hxr]; group
     have hyE : f y' ∈ V₀ ⊔ zpowers c₁ := by
       rw [hy'e, map_mul, hfc]
-      exact mul_mem (mem_sup_right (mem_zpowers c₁)) (mem_sup_left (hfV x''))
+      exact mul_mem (Subgroup.mem_sup_right (mem_zpowers c₁)) (Subgroup.mem_sup_left (hfV x''))
     intro w hw
     rcases hWeq w hw with rfl | rfl | rfl | rfl
     · exact one_mem _
-    · exact mem_sup_left hzV₀
+    · exact Subgroup.mem_sup_left hzV₀
     · exact hyE
-    · exact mul_mem (mem_sup_left hzV₀) hyE
+    · exact mul_mem (Subgroup.mem_sup_left hzV₀) hyE
   ·
     exfalso
     obtain ⟨hu0, hus, huu, hv1, hvz, hvs, hvzs⟩ := IIbSyl.ss_bad
@@ -297,7 +297,7 @@ theorem conj_ptOf_of_isConj (hS : Setting310 A R g T V₀) (hD : IIbData A R T V
   classical
   obtain ⟨f, hfinj, hfrange, -, -, hfV0, -, -, hfz, -, -, hfc⟩ := hD.emb
   obtain ⟨hcz, hc2, hc1, hcz', hz1, hz2⟩ := IIbSyl.c1_facts
-  obtain ⟨S, hS₁⟩ := Asc76X.exists_sylow_eq_of_isSylowOf_top hD.sylow
+  obtain ⟨S, hS₁⟩ := LocalAnalysis.RankThreeUC.Section5.NotIsPrimePowTwoPowSubOne.exists_sylow_coe hD.sylow
   have hzS : ∀ y ∈ (S : Subgroup G), z₀ * y = y * z₀ := fun y hy => by
     have := (hD.S₁_le hS (hS₁ ▸ hy)).2
     exact (mem_centralizer_singleton_iff.mp this).symm
@@ -351,7 +351,7 @@ theorem conj_ptOf_of_isConj (hS : Setting310 A R g T V₀) (hD : IIbData A R T V
     have hc2' : c₁ * c₁ = 1 := by rw [← hfc, ← map_mul, hc2, map_one]
     have hcz'' : z₀ * c₁ = c₁ * z₀ := by rw [← hfz, ← hfc, ← map_mul, ← map_mul, hcz]
     have hcn : c₁ ∉ zpowers z₀ := fun hm => by
-      rcases RankTwoAltFive.eq_one_or_eq_of_mem_zpowers_of_sq hz2' hm with h1 | h1
+      rcases mem_zpowers_involution hz2' hm with h1 | h1
       · exact hc1 (hfinj (by rw [hfc, h1, map_one]))
       · exact hcz' (hfinj (by rw [hfc, hfz, h1]))
     rw [rightConjugate_card, hS.card_V₀]
@@ -371,14 +371,14 @@ theorem line_conj (hS : Setting310 A R g T V₀) (hD : IIbData A R T V₀ P t z�
   have hc2' : c₁ * c₁ = 1 := by rw [← hfc, ← map_mul, hc2, map_one]
   have hcN : zpowers c₁ ≤ normalizer (V₀ : Set G) :=
     zpowers_le.mpr ((hD.S₁_le hS (hD.c₁_mem_S₁)).1)
-  obtain ⟨v, hv, b, hb, rfl⟩ := AS76b.exists_mul_of_mem_sup_of_le_normalizer hcN he
+  obtain ⟨v, hv, b, hb, rfl⟩ := ABGTheoremB.exists_mul_of_mem_sup hcN he
   obtain ⟨w, rfl⟩ : ∃ x : ZMod 2 × ZMod 2, f (IIbSyl.vElt x 0) = v := by
     rw [← hfV0] at hv
     obtain ⟨_, ⟨w, rfl⟩, rfl⟩ := hv
     exact ⟨Multiplicative.toAdd w, rfl⟩
   have hptz : ∀ u : G, ptOf z₀ (z₀ * u) = ptOf z₀ u := fun u => by
     simpa using IIbM12.ptOf_zpow_mul (z := z₀) 1 u
-  rcases eq_one_or_eq_of_mem_zpowers_of_sq hc2' hb with hb1 | hb1 <;> rw [hb1] at hez ⊢
+  rcases mem_zpowers_involution hc2' hb with hb1 | hb1 <;> rw [hb1] at hez ⊢
   ·
     refine ⟨1, ?_⟩
     rw [mul_one] at hez ⊢
@@ -417,14 +417,14 @@ theorem E₁_closed (hS : Setting310 A R g T V₀) (hD : IIbData A R T V₀ P t 
     have hc : Commute h z₀ := mem_centralizer_singleton_iff.mp hh
     rw [show h⁻¹ * z₀ ^ k * h = z₀ ^ k by
       rw [mul_assoc, ← (hc.zpow_right k).eq, inv_mul_cancel_left]]
-    exact mem_sup_left (zpow_mem hD.outer.z_mem k)
+    exact Subgroup.mem_sup_left (zpow_mem hD.outer.z_mem k)
   obtain ⟨y, hy⟩ := line_conj hS hD hA he hez
   have hW : rightConjugate V₀ (y * h) = ptOf z₀ (h⁻¹ * e * h) := by
     rw [← rightConjugate_mul, hy, rightConjugate_ptOf, hhz]
-  have hle := le_E₁_of_conj hS hD (x := y * h) (by rw [hW]; exact mem_sup_left (mem_zpowers z₀))
+  have hle := le_E₁_of_conj hS hD (x := y * h) (by rw [hW]; exact Subgroup.mem_sup_left (mem_zpowers z₀))
     (by rw [hW]; exact sup_le (zpowers_le.mpr hD.z₀_mem_S₁) (zpowers_le.mpr hS₁))
   rw [hW] at hle
-  exact hle (mem_sup_right (mem_zpowers _))
+  exact hle (Subgroup.mem_sup_right (mem_zpowers _))
 
 theorem S₁_le_of_V₀ (hD : IIbData A R T V₀ P t z₀ a σ c₁) (hS : Setting310 A R g T V₀) :
     V₀ ≤ P ⊔ zpowers t := by
@@ -434,7 +434,7 @@ theorem S₁_le_of_V₀ (hD : IIbData A R T V₀ P t z₀ a σ c₁) (hS : Setti
 theorem f_vElt_mem {f : IIbSyl →* G} (hS : Setting310 A R g T V₀) (hfV0 : IIbSyl.V0.map f = V₀)
     (hfR : IIbSyl.R.map f = R) (x y : ZMod 2 × ZMod 2) : f (IIbSyl.vElt x y) ∈ R ⊔ T := by
   rw [IIbSyl.vElt_split, map_mul]
-  refine mul_mem (hS.V₀_le ?_) (mem_sup_left ?_)
+  refine mul_mem (hS.V₀_le ?_) (Subgroup.mem_sup_left ?_)
   · rw [← hfV0]
     exact mem_map_of_mem f ⟨Multiplicative.ofAdd x, rfl⟩
   · rw [← hfR]
@@ -449,12 +449,12 @@ theorem conj_mem_E₁ (hS : Setting310 A R g T V₀) (hD : IIbData A R T V₀ P 
     rw [Subgroup.map_sup, MonoidHom.map_zpowers]
     refine sup_le ?_ (zpowers_le.mpr ?_)
     · rintro _ ⟨v, hv, rfl⟩
-      exact mem_sup_left ((mem_normalizer_iff.mp hsN v).mp hv)
+      exact Subgroup.mem_sup_left ((mem_normalizer_iff.mp hsN v).mp hv)
     · obtain ⟨m, rfl⟩ : s ∈ f.range := hfrange ▸ hs
       obtain ⟨x, hx⟩ := IIbSyl.c1_conj m
       change f m * c₁ * (f m)⁻¹ ∈ V₀ ⊔ zpowers c₁
       rw [← hfc, ← map_inv, ← map_mul, ← map_mul, hx, map_mul, hfc]
-      refine mul_mem (mem_sup_right (mem_zpowers c₁)) (mem_sup_left ?_)
+      refine mul_mem (Subgroup.mem_sup_right (mem_zpowers c₁)) (Subgroup.mem_sup_left ?_)
       rw [← hfV0]
       exact mem_map_of_mem f ⟨Multiplicative.ofAdd x, rfl⟩
   exact hle ⟨e, he, rfl⟩

@@ -20,7 +20,7 @@ variable {p : ℕ} [hp : Fact p.Prime] {W : Type*} [Group W] {n : ℕ}
 
 theorem coordLin_apply (e : W ≃* Multiplicative (Fin n → ZMod p)) (σ : MulAut W) (w : W) :
     coordLin e σ (Multiplicative.toAdd (e w)) = Multiplicative.toAdd (e (σ w)) := by
-  rw [coordLin, Matrix.toLin'_apply, elemAutEquivGL_mulVec]
+  rw [coordLin, Matrix.toLin'_apply', Matrix.mulVecLin_apply, elemAutEquivGL_mulVec]
 
 theorem coordLin_apply' (e : W ≃* Multiplicative (Fin n → ZMod p)) (σ : MulAut W)
     (v : Fin n → ZMod p) :
@@ -59,7 +59,7 @@ theorem coordLin_comm (e : W ≃* Multiplicative (Fin n → ZMod p)) {σ τ : Mu
 theorem det_coordLin (e : W ≃* Multiplicative (Fin n → ZMod p)) (σ : MulAut W) :
     LinearMap.det (coordLin e σ) =
       ((Matrix.GeneralLinearGroup.det (elemAutEquivGL e σ) : (ZMod p)ˣ) : ZMod p) := by
-  rw [coordLin, LinearMap.det_toLin', Matrix.GeneralLinearGroup.val_det_apply]
+  rw [coordLin, Matrix.toLin'_apply', Matrix.det_mulVecLin, Matrix.GeneralLinearGroup.val_det_apply]
 
 theorem coordLin_eq_neg_iff (e : W ≃* Multiplicative (Fin n → ZMod p)) (σ : MulAut W) :
     (∀ v, coordLin e σ v = -v) ↔ ∀ w : W, σ w = w⁻¹ := by
@@ -67,13 +67,13 @@ theorem coordLin_eq_neg_iff (e : W ≃* Multiplicative (Fin n → ZMod p)) (σ :
   constructor
   · intro h
     apply Units.ext
-    apply Matrix.toLin'.injective
+    apply Matrix.mulVecLin_injective
     refine LinearMap.ext fun v => ?_
-    rw [Units.val_neg, Units.val_one, map_neg, Matrix.toLin'_one, LinearMap.neg_apply,
-      LinearMap.id_apply, ← h v]
+    rw [Units.val_neg, Units.val_one, Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Matrix.neg_mulVec,
+      Matrix.one_mulVec, ← h v]
     rfl
   · intro h v
-    rw [coordLin, h, Units.val_neg, Units.val_one, map_neg, Matrix.toLin'_one,
+    rw [coordLin, h, Units.val_neg, Units.val_one, map_neg, Matrix.toLin'_apply', Matrix.mulVecLin_one,
       LinearMap.neg_apply, LinearMap.id_apply]
 
 theorem card_fixed_eq_pow [Finite W] (e : W ≃* Multiplicative (Fin n → ZMod p))

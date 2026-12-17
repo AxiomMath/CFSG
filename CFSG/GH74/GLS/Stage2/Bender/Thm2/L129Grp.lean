@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.L129Aux
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -60,10 +61,6 @@ end QP
 section P4
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem odd_orderOf_of_mem_pPrimeCoreOf {N : Subgroup G} {x : G} (hx : x ∈ pPrimeCoreOf 2 N) :
-    Odd (orderOf x) :=
-  Nat.coprime_two_left.mp (coprime_orderOf_of_mem_pPrimeCoreOf Nat.prime_two hx)
 
 end P4
 

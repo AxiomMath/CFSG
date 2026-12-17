@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.SubgroupLists.SymplecticReducible
 public import CFSG.ClassicalGroups.Alternating.Generation
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeylMatrices
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -26,10 +27,10 @@ theorem mem_statedSp_iff_preserves {A : GL (Fin n ⊕ Fin n) K} :
   have hB : (spForm n K).comp (Matrix.toLin' (A : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K))
       (Matrix.toLin' (A : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K)) = spForm n K := by
     refine LinearMap.ext fun x => LinearMap.ext fun y => ?_
-    simp only [LinearMap.BilinForm.comp_apply, Matrix.toLin'_apply]
+    simp only [LinearMap.BilinForm.comp_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     exact h x y
   have hM := congrArg LinearMap.BilinForm.toMatrix' hB
-  rw [LinearMap.BilinForm.toMatrix'_comp, LinearMap.toMatrix'_toLin', spForm,
+  rw [LinearMap.BilinForm.toMatrix'_comp, Matrix.toLin'_apply', Matrix.toMatrix'_mulVecLin, spForm,
     LinearMap.BilinForm.toMatrix'_toBilin'] at hM
   exact hM
 
@@ -45,7 +46,7 @@ theorem spTransMat_mulVec (a : Fin n ⊕ Fin n → K) (c : K) (x : Fin n ⊕ Fin
 theorem spTransMat_mul (a : Fin n ⊕ Fin n → K) (c d : K) :
     spTransMat a c * spTransMat a d = spTransMat a (c + d) := by
   refine Matrix.toLin'.injective (LinearMap.ext fun x => ?_)
-  simp only [Matrix.toLin'_apply, ← Matrix.mulVec_mulVec, spTransMat_mulVec, map_add, map_smul,
+  simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, ← Matrix.mulVec_mulVec, spTransMat_mulVec, map_add, map_smul,
     LinearMap.add_apply, LinearMap.smul_apply, spForm_self, smul_eq_mul, mul_zero, add_zero]
   rw [add_assoc, ← add_smul]
   congr 2
@@ -73,8 +74,9 @@ theorem spTrans_mulVec (a : Fin n ⊕ Fin n → K) (c : K) (x : Fin n ⊕ Fin n 
 theorem gl_ext_mulVec {g h : GL (Fin n ⊕ Fin n) K}
     (H : ∀ x, (g : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K) *ᵥ x =
       (h : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K) *ᵥ x) : g = h :=
-  Units.ext (Matrix.toLin'.injective (LinearMap.ext fun x => by
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, H]))
+  Units.ext (Matrix.mulVecLin_injective (LinearMap.ext fun x => by
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, H]))
+
 
 theorem spTrans_add (a : Fin n ⊕ Fin n → K) (c d : K) :
     spTrans a c * spTrans a d = spTrans a (c + d) :=
@@ -149,3 +151,14 @@ theorem statedSp_eq_closure_spTrans :
     exact spTrans_mem_statedSp a c
 
 end CFSG.RankThree.SubgroupLists
+
+end
+
+namespace CFSG.GH74.GLS.Stage2.Bender.Thm1.Sp4
+open CFSG.RankThree.SubgroupLists
+variable {K : Type} [Field K]
+
+public theorem spForm_neg_left (x y : Fin 2 ⊕ Fin 2 → K) : spForm 2 K y x = - spForm 2 K x y := by
+  rw [← LinearMap.BilinForm.IsAlt.neg_eq spForm_isAlt]
+
+end CFSG.GH74.GLS.Stage2.Bender.Thm1.Sp4

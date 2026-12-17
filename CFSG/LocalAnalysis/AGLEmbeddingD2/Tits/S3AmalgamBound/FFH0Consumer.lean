@@ -28,20 +28,6 @@ structure FFH0Spec (M T V : Subgroup G) (hU : IsElemAbelian 2 V)
   hJ : ¬ thompsonJ (baum T) ≤ Subgroup.centralizer (VZ (baum T) H₀ : Set G)
   cyclic3 : ∀ P : Subgroup G, P ≤ H₀ → IsPGroup 3 P → IsCyclic P
 
-theorem mem_of_pow_mem_odd {N : Subgroup G} {x : G} (hodd : Odd (orderOf x)) {k : ℕ}
-    (hk : x ^ 2 ^ k ∈ N) : x ∈ N := by
-  have hcop : Nat.Coprime (2 ^ k) (orderOf x) :=
-    Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr hodd)
-  by_cases h1 : orderOf x = 1
-  · rw [orderOf_eq_one_iff.mp h1]; exact N.one_mem
-  have hlt : 1 < orderOf x := by
-    have := orderOf_pos x; omega
-  obtain ⟨j, hj⟩ := Nat.exists_mul_mod_eq_one_of_coprime hcop hlt
-  have e : x ^ (2 ^ k * j) = x := by rw [← pow_mod_orderOf, hj.2, pow_one]
-  have : x = (x ^ 2 ^ k) ^ j := by rw [← pow_mul, e]
-  rw [this]
-  exact N.pow_mem hk j
-
 theorem pRank_three_autI_le_two {W : Subgroup G} (hW : IsElemAbelian 2 W) {H₀ : Subgroup G}
     (hc : ∀ P : Subgroup G, P ≤ H₀ → IsPGroup 3 P → IsCyclic P) :
     CFSG.Open.pRank 3 (⊤ : Subgroup ↥(autI hW H₀)) ≤ 2 := by

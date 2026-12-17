@@ -4,6 +4,11 @@ public import CFSG.LocalAnalysis.ComponentClassification.FooteLitLemma42
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitCor34
 import CFSG.LocalAnalysis.ComponentClassification.FooteLitComponentRigidity
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitThm33
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -13,20 +18,6 @@ open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
   CFSG.ComponentClassification.UnbalancedCorr
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem ker_le_pPrimeCore {T K : Subgroup G} (hTK : T ≤ K) :
-    ((QuotientGroup.mk' (pPrimeCore 2 K)).comp (Subgroup.inclusion hTK)).ker ≤ pPrimeCore 2 T := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set ψ := (QuotientGroup.mk' (pPrimeCore 2 K)).comp (Subgroup.inclusion hTK) with hψ
-  have hmap : ψ.ker.map (Subgroup.inclusion hTK) ≤ pPrimeCore 2 K := by
-    rintro _ ⟨x, hx, rfl⟩
-    have h1 : (QuotientGroup.mk' (pPrimeCore 2 K)) (Subgroup.inclusion hTK x) = 1 := hx
-    rwa [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
-  have hcop : Nat.Coprime 2 (Nat.card ψ.ker) := by
-    rw [← Subgroup.card_map_of_injective (Subgroup.inclusion_injective hTK)]
-    exact Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_le hmap)
-      (pPrimeCore_coprime_card (p := 2) (G := ↥K))
-  exact le_sSup ⟨ψ.normal_ker, hcop⟩
 
 theorem le_sup_oddCoreIn_of_card_le {T K : Subgroup G} (hTK : T ≤ K)
     (hcard : Nat.card (K ⧸ pPrimeCore 2 K) ≤ Nat.card (T ⧸ pPrimeCore 2 T)) :
@@ -47,7 +38,7 @@ theorem le_sup_oddCoreIn_of_card_le {T K : Subgroup G} (hTK : T ≤ K)
   have hk' : k = (t : G) * (((Subgroup.inclusion hTK t)⁻¹ * ⟨k, hk⟩ : K) : G) := by
     simp [Subgroup.coe_inclusion]
   rw [hk']
-  exact mul_mem (mem_sup_left t.2) (mem_sup_right ⟨_, ht, rfl⟩)
+  exact mul_mem (Subgroup.mem_sup_left t.2) (Subgroup.mem_sup_right ⟨_, ht, rfl⟩)
 
 theorem card_quotient_eq_of_le_sup {T K : Subgroup G} (hTK : T ≤ K)
     (hcov : K ≤ T ⊔ oddCoreIn K) [IsSimpleGroup (K ⧸ pPrimeCore 2 K)]
@@ -92,14 +83,6 @@ theorem card_quotient_eq_of_le_sup {T K : Subgroup G} (hTK : T ≤ K)
     _ = Nat.card ψ.range := Subgroup.index_ker ψ
     _ = Nat.card (K ⧸ pPrimeCore 2 K) := by rw [hrange, Subgroup.card_top]
 
-omit [Finite G] in
-theorem exists_orderOf_eq_two_pow {V : Subgroup G} (hV : IsPGroup 2 V) {v : G} (hv : v ∈ V) :
-    ∃ k : ℕ, orderOf v = 2 ^ k := by
-  obtain ⟨n, hn⟩ := hV ⟨v, hv⟩
-  have h1 : v ^ 2 ^ n = 1 := by simpa using congrArg Subtype.val hn
-  obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one h1)
-  exact ⟨k, hk⟩
-
 theorem le_closure_conjugates {A E V : Subgroup G} [IsSimpleGroup (A ⧸ pPrimeCore 2 A)]
     (hE : IsPGroup 2 E) (hEA : E ≤ coreActionKernel A) (hV : IsPGroup 2 V) (hV1 : V ≠ ⊥)
     (hVW : V ≤ A ⊓ centralizer (E : Set G)) :
@@ -124,11 +107,11 @@ theorem le_closure_conjugates {A E V : Subgroup G} [IsSimpleGroup (A ⧸ pPrimeC
     intro x hx
     simp only [Set.mem_iUnion, SetLike.mem_coe] at hx
     obtain ⟨g, hg, v, hv, rfl⟩ := hx
-    obtain ⟨k, hk⟩ := exists_orderOf_eq_two_pow hV hv
+    obtain ⟨k, hk⟩ := orderOf_eq_two_pow_of_isPGroup hV hv
     refine mem_oddResidualIn (hconj g hg ⟨v, hv, rfl⟩) ⟨k, ?_⟩
     rw [MulEquiv.coe_toMonoidHom, MulEquiv.orderOf_eq, hk]
   have hWN : W ≤ normalizer (N : Set G) := fun h hh => by
-    apply mem_normalizer_of_map_conj_le
+    apply mem_normalizer_of_map_le
     rw [hN, MonoidHom.map_closure, closure_le]
     rintro _ ⟨x, hx, rfl⟩
     simp only [Set.mem_iUnion, SetLike.mem_coe] at hx
@@ -143,7 +126,7 @@ theorem le_closure_conjugates {A E V : Subgroup G} [IsSimpleGroup (A ⧸ pPrimeC
     mem_normalizer_oddCoreIn (le_normalizer (hWA (hNW hx)))
   have hAN : A ≤ normalizer ((N ⊔ oddCoreIn A : Subgroup G) : Set G) := by
     refine (le_inf_centralizer_sup_oddCoreIn hE hEA).trans (sup_le ?_ ?_)
-    · exact fun x hx => mem_normalizer_sup (hWN hx)
+    · exact fun x hx => mem_normalizer_sup_of_mem (hWN hx)
         (mem_normalizer_oddCoreIn (le_normalizer (hWA hx)))
     · exact le_normalizer_sup_of_le_normalizer hNO
   have hNOA : N ⊔ oddCoreIn A ≤ A := sup_le (hNW.trans hWA) (map_subtype_le _)
@@ -160,10 +143,10 @@ theorem le_closure_conjugates {A E V : Subgroup G} [IsSimpleGroup (A ⧸ pPrimeC
       have h1 : QuotientGroup.mk' (pPrimeCore 2 A) (⟨v, hvA⟩ : A) ∈
           ((N ⊔ oddCoreIn A).subgroupOf A).map (QuotientGroup.mk' (pPrimeCore 2 A)) :=
         mem_map_of_mem _ (show (⟨v, hvA⟩ : A) ∈ (N ⊔ oddCoreIn A).subgroupOf A from
-          mem_sup_left (Subgroup.subset_closure (Set.mem_iUnion₂.mpr ⟨1, one_mem W, v, hv,
+          Subgroup.mem_sup_left (Subgroup.subset_closure (Set.mem_iUnion₂.mpr ⟨1, one_mem W, v, hv,
             by simp⟩)))
       rw [h, mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
-      exact eq_one_of_mem_isPGroup_of_mem_odd hV (odd_card_oddCoreIn A) hv ⟨_, h1, rfl⟩
+      exact eq_one_of_pgroup_of_odd hV (odd_card_oddCoreIn A) hv ⟨_, h1, rfl⟩
     · intro x hx
       have h1 : QuotientGroup.mk' (pPrimeCore 2 A) (⟨x, hx⟩ : A) ∈
           ((N ⊔ oddCoreIn A).subgroupOf A).map (QuotientGroup.mk' (pPrimeCore 2 A)) :=
@@ -172,7 +155,7 @@ theorem le_closure_conjugates {A E V : Subgroup G} [IsSimpleGroup (A ⧸ pPrimeC
       rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq] at hyx
       have e1 : x = (y : G) * ((y⁻¹ * ⟨x, hx⟩ : A) : G) := by simp
       rw [e1]
-      exact mul_mem hy (mem_sup_right ⟨_, hyx, rfl⟩)
+      exact mul_mem hy (Subgroup.mem_sup_right ⟨_, hyx, rfl⟩)
   refine ⟨hcov.trans (sup_le_sup_right hNL _), ?_⟩
   set Q := oddCoreIn A ⊓ centralizer (E : Set G) with hQ
   have hQW : Q ≤ W := inf_le_inf_right _ (map_subtype_le _)
@@ -184,7 +167,7 @@ theorem le_closure_conjugates {A E V : Subgroup G} [IsSimpleGroup (A ⧸ pPrimeC
     have hoE : o ∈ centralizer (E : Set G) := by
       have h1 := mul_mem (inv_mem (mem_inf.mp (hNW hn)).2) (mem_inf.mp hx).2
       rwa [inv_mul_cancel_left] at h1
-    exact mul_mem (mem_sup_right hn) (mem_sup_left (mem_inf.mpr ⟨ho, hoE⟩))
+    exact mul_mem (Subgroup.mem_sup_right hn) (Subgroup.mem_sup_left (mem_inf.mpr ⟨ho, hoE⟩))
   have hQodd : Odd (Nat.card Q) :=
     Odd.of_dvd_nat (odd_card_oddCoreIn A) (card_dvd_of_le inf_le_left)
   refine (closure_le _).mpr fun g hg => ?_
@@ -264,10 +247,10 @@ theorem foote_lemma_4_3_i (hLB : FooteLBalanceInput) {A E V : Subgroup G}
   have hWE : W ≤ centralizer (E : Set G) := inf_le_right
   have hWL₀ : ∀ g ∈ W, V.map (MulAut.conj g).toMonoidHom ≤ L₀ := fun g hg => by
     rintro _ ⟨v, hv, rfl⟩
-    obtain ⟨k, hk⟩ := exists_orderOf_eq_two_pow hVp hv
+    obtain ⟨k, hk⟩ := orderOf_eq_two_pow_of_isPGroup hVp hv
     refine mem_oddResidualIn (W.mul_mem (W.mul_mem hg (hVA hv)) (W.inv_mem hg)) ⟨k, ?_⟩
     rw [MulEquiv.coe_toMonoidHom, MulEquiv.orderOf_eq, hk]
-  have hVL₀ : V ≤ L₀ := fun v hv => mem_oddResidualIn (hVA hv) (exists_orderOf_eq_two_pow hVp hv)
+  have hVL₀ : V ≤ L₀ := fun v hv => mem_oddResidualIn (hVA hv) (orderOf_eq_two_pow_of_isPGroup hVp hv)
   have hL₀A : L₀ ≤ A := (oddResidualIn_le W).trans inf_le_left
   have hcardL₀ : Nat.card (L₀ ⧸ pPrimeCore 2 L₀) = Nat.card (A ⧸ pPrimeCore 2 A) :=
     card_quotient_eq_of_le_sup hL₀A hAcov heven

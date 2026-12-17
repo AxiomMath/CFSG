@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.FourElevenVocab
 public import CFSG.Quasithin.Vol2.Ch11SecU1L3IQ
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -115,7 +116,7 @@ theorem exists_leviData_psl3 {p : ℕ} [Fact p.Prime] (hp5 : 5 ≤ p) {L : Subgr
   ·
     intro n hn
     rw [hYcomm]
-    refine mem_normalizer_commutator ?_
+    refine elemMod_normalizer_comm ?_
     rw [Subgroup.mem_normalizer_iff]
     intro g
     have hgy : ∀ m ∈ Subgroup.centralizer ({y} : Set Q), ∀ g ∈

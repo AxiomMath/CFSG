@@ -11,6 +11,8 @@ public import CFSG.HardMathSupport.Malle.Coordinator.SubfieldPairs.SUOddTwoBig
 public import CFSG.LieType.SeitzGeneration.OmegaF2.Plus
 public import CFSG.LieType.SeitzGeneration.OmegaF2.Minus
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.CyclicOuterAssembly
+import CFSG.Shared.LieType.SeitzGeneration.ExcSeitzStatus
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -26,7 +28,7 @@ theorem kFactSmallIdent_holds
     CFSG.AGLEmbedding.sporGammaOneAt_HS_five CFSG.AGLEmbedding.sporGammaOneAt_B_seven
     (CFSG.AGLEmbedding.smallIdentSporAt_M_of_betaData
       CFSG.AGLEmbedding.Norton.OrdinaryProofs.monsterBetaData_of_thirteen_cubic
-      (CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group .M) CFSG.Milestones.fam_m_finiteness
+      (RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group .M) CFSG.Milestones.fam_m_finiteness
       CFSG.AGLEmbedding.Norton.sporGammaOneAt_M_eleven_holds
       CFSG.AGLEmbedding.Norton.sporGammaOneAt_M_thirteen_holds)
 
@@ -41,7 +43,7 @@ theorem kFactOneLieIdent_holds
     CFSG.LieType.SeitzGeneration.kFactSeitzRankTwoInnerEx_holds
     (CFSG.AGLEmbedding.oneLieIdentSporAt_M_of_betaData
       CFSG.AGLEmbedding.Norton.OrdinaryProofs.monsterBetaData_of_thirteen_cubic
-      (CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group .M))
+      (RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group .M))
 
 theorem kFactOneLieTorus_holds
     : CFSG.AGLEmbedding.KFactOneLieTorus :=

@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Semidihedral.Principal.TrivialCoreTorusIndex
 public import CFSG.CharacterTheory.Semidihedral.Principal.TrivialCoreTorusSylowFive
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -236,7 +237,7 @@ theorem perfect_trivial_core_field_factor_one_parameter_ne_twentynine
     (twentynine_order hCcard hdD he hFq hne₁ hG₁) h25
   have hCU := BrauerLinearThree.centralizer_eq_of_le_torus n hn S fS t ht hnonab hcentral hnc p f
     hp hpodd hf hq hmodel hN hY
-  obtain ⟨e5⟩ := LargePrimeTorus.nonempty_equiv_alternating_five_of_model hA5
+  obtain ⟨e5⟩ := QuasithinUnique.Setup.Family.alternating_five_of_model_five hA5
   exact false_of_cyclic_fifteen_torus_sylow_five W hWcyc hW15 hCU hOK hKH hinvH ⟨e5⟩ hdih hK900
     hH1800 16929794 (by rw [hGcard]) (by norm_num)
 

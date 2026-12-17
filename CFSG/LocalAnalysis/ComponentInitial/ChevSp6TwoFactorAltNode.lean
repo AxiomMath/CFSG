@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentInitial.ChevSp6TwoFactorAltCore
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixAlternatingEightNextNormalizer
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBUSp6LagrangianTools
 public import CFSG.LocalAnalysis.QuasithinUnique.QTKECore
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple_2
 
 public noncomputable section
 
@@ -187,15 +189,15 @@ theorem standard_binary_symplectic_six_alternating_eight_two_factor_ambient_excl
   obtain ⟨ha2, hinj, hrange, hJC, hinfJ, hsupJ⟩ :=
     lay_centralizer_facts C₂ z (leviHom φ he) hz hLX hzX ψ hψ
   have hXne' : layX C₂ ≠ ⊤ := hXne hGs hGnab
-  have hKX := CFSG.QuasithinUnique.isKGroupCat_of_kProper hKP hXne'
+  have hKX := EvenSporadicStandard.HSStd.Zassenhaus.isKGroupCat_of_kProper_aux hKP hXne'
   have hKF : CFSG.SectionRank.IsKGroupCat (LayF C₂) := hKX.quotient _
   let eJ : GL (Fin 3) (ZMod 2) ≃* layJL C₂ (leviHom φ he) :=
     (MonoidHom.ofInjective hinj).trans (MulEquiv.subgroupCongr hrange)
   have hJs : IsSimpleGroup (layJL C₂ (leviHom φ he)) := by
-    have := isSimpleGroup_GL_three_two
+    have := ProperTwoGeneratedCore.CosetNormalizerSinger.isSimpleGroup_GL_three_zmod_two
     exact eJ.symm.isSimpleGroup
   have hJn : ∃ x y : layJL C₂ (leviHom φ he), x * y ≠ y * x := by
-    obtain ⟨x, y, hxy⟩ := SteinbergBU.exists_mul_ne_mul_GL_three_two
+    obtain ⟨x, y, hxy⟩ := exists_mul_ne_mul_GL_three_two
     exact ⟨eJ x, eJ y, fun h => hxy (eJ.injective (by rw [map_mul, map_mul, h]))⟩
   have hJ4 : ∃ E : Subgroup (LayF C₂), E ≤ layJL C₂ (leviHom φ he) ∧
       CFSG.IsElementaryAbelian 2 E ∧ Nat.card E = 4 := by

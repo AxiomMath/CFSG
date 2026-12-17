@@ -290,3 +290,15 @@ theorem exists_rep_prod {G : Type} [Group G] (S T : FormSpace K R) (φ : G →* 
 end Towers
 
 end CFSG.GroupTheory.WeirSylow
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.D4YB
+open Module
+variable {K : Type} [Field K] {V : Type} [AddCommGroup V] [Module K V]
+
+public theorem comm_apply {X Y : V ≃ₗ[K] V} (hXY : X * Y = Y * X) (v : V) : X (Y v) = Y (X v) := by
+  have := congrArg (fun f : V ≃ₗ[K] V => f v) hXY
+  simpa using this
+
+end CFSG.LocalAnalysis.GLTheoremA.D4YB

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.Uniqueness.Section165B0
+import CFSG.Shared.GH74.Uniqueness.Section7Cor713Defs
 
 public section
 
@@ -179,7 +180,7 @@ theorem eq_of_fixed (S : ZDSetup X Z M) (c : Conf16 Z M) {n i e : ℕ}
       have hxB0 := (mem_inf.mp hxH).1
       have hxZ := hB.invol x hxB0 hxo
       refine mem_inf.mpr ⟨subset_closure ⟨hxZ, (mem_inf.mp hxH).2⟩, ?_⟩
-      exact Sec164.B0_le_B c hxB0
+      exact Cor166.B0_le_B c hxB0
   have hle₂ :
       cenHull Z w ⊓ centralizer ({c.u} : Set X) ≤ c.B0 ⊓ centralizer ({w} : Set X) := by
     rw [← hgen₂]

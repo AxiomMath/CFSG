@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Dickson.ElementCaseBp.InnerAut
 public import Mathlib.GroupTheory.Commutator.Basic
 public import Mathlib.Tactic.Group
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -16,7 +18,7 @@ private theorem exists_center_mul_of_commute_conj {Q : Type*} [Group Q] (φ : Mu
   refine ⟨z, ?_, hz⟩
   have h2 : φ * MulAut.conj k * φ⁻¹ = MulAut.conj k := by
     rw [← h.eq, mul_inv_cancel_right]
-  have hc : MulAut.conj k = MulAut.conj (φ k) := h2.symm.trans (mul_conj_mul_inv φ k)
+  have hc : MulAut.conj k = MulAut.conj (φ k) := h2.symm.trans (Fischer.mul_conj_mul_inv φ k)
   rw [Subgroup.mem_center_iff]
   intro g
   have hg := DFunLike.congr_fun hc g
@@ -28,30 +30,11 @@ private theorem exists_center_mul_of_commute_conj {Q : Type*} [Group Q] (φ : Mu
   calc g * z = z * g * z⁻¹ * z := by rw [← e]
     _ = z * g := by group
 
-private theorem commutatorElement_central_mul_left {Q : Type*} [Group Q] {z : Q}
-    (hz : z ∈ Subgroup.center Q) (g h : Q) : ⁅z * g, h⁆ = ⁅g, h⁆ := by
-  have key : ∀ a : Q, z * a = a * z := fun a => (Subgroup.mem_center_iff.1 hz a).symm
-  rw [commutatorElement_def, commutatorElement_def]
-  simp only [mul_inv_rev]
-  calc z * g * h * (g⁻¹ * z⁻¹) * h⁻¹ = z * (g * h * g⁻¹) * z⁻¹ * h⁻¹ := by group
-    _ = (g * h * g⁻¹) * z * z⁻¹ * h⁻¹ := by rw [key]
-    _ = g * h * g⁻¹ * h⁻¹ := by group
-
-private theorem commutatorElement_central_mul_right {Q : Type*} [Group Q] {z : Q}
-    (hz : z ∈ Subgroup.center Q) (g h : Q) : ⁅g, z * h⁆ = ⁅g, h⁆ := by
-  have key : ∀ a : Q, z * a = a * z := fun a => (Subgroup.mem_center_iff.1 hz a).symm
-  rw [commutatorElement_def, commutatorElement_def]
-  simp only [mul_inv_rev]
-  calc g * (z * h) * g⁻¹ * (h⁻¹ * z⁻¹) = (g * z) * h * g⁻¹ * h⁻¹ * z⁻¹ := by group
-    _ = z * (g * h * g⁻¹ * h⁻¹) * z⁻¹ := by rw [← key g]; group
-    _ = (g * h * g⁻¹ * h⁻¹) * z * z⁻¹ := by rw [key]
-    _ = g * h * g⁻¹ * h⁻¹ := by group
-
 private theorem commutatorElement_mul_mul_central {Q : Type*} [Group Q] {a b z₁ z₂ : Q}
     (hz₁ : z₁ ∈ Subgroup.center Q) (hz₂ : z₂ ∈ Subgroup.center Q) :
     ⁅a * z₁, b * z₂⁆ = ⁅a, b⁆ := by
   rw [Subgroup.mem_center_iff.1 hz₁ a, Subgroup.mem_center_iff.1 hz₂ b,
-    commutatorElement_central_mul_left hz₁, commutatorElement_central_mul_right hz₂]
+    commutatorElement_central_mul_left hz₁, comm_central_mul_right hz₂]
 
 theorem commutatorElement_mem_centralizer_of_commute_conj {G : Type*} [Group G]
     {K : Subgroup G} {x : G} (hx : x ∈ Subgroup.normalizer (K : Set G)) {k₁ k₂ : K}

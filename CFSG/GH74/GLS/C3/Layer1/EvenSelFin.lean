@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer1.EvenSelSel
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -16,11 +19,6 @@ section Final
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem ne_two_of_isFM9 {p f : ℕ} (hf : 1 ≤ f) (hq : IsFM9 (p ^ f)) : p ≠ 2 := by
-  rintro rfl
-  have : Even (2 ^ f) := Nat.even_pow.mpr ⟨even_two, by omega⟩
-  exact (Nat.not_even_iff_odd.mpr (isFM9_odd hq)) this
-
 theorem two_le_pRank_cent_of_kviol {K : Subgroup G} {x : G} (hx2 : orderOf x = 2)
     (hxK : x ∈ centralizer (K : Set G)) (hv : KViol K) {p₂ f₂ : ℕ} (hp₂ : p₂.Prime)
     (hp₂2 : p₂ ≠ 2) (hL₂ : LieModel ↥K .PSL 2 p₂ f₂) (h9 : p₂ ^ f₂ = 9) :
@@ -31,9 +29,9 @@ theorem two_le_pRank_cent_of_kviol {K : Subgroup G} {x : G} (hx2 : orderOf x = 2
     exact this
   rcases hv with ⟨p, f, hp, hp2, hL, hbad⟩ | ⟨p, f, hp, hp2, hL, hbad⟩
   · exfalso
-    have := pow_eq_of_lieModel hp hp2 hp₂ hp₂2 hL hL₂
+    have := GSThmB.Catalog7Std.Om8.pow_eq_of_lieModel_psl_two hp hp2 hp₂ hp₂2 hL hL₂
     exact hbad (Or.inr (Or.inr (Or.inl (this.trans h9))))
-  · have h9' : p ^ f = 9 := (pow_eq_of_lieModel hp hp2 hp₂ hp₂2 hL hL₂).trans h9
+  · have h9' : p ^ f = 9 := (GSThmB.Catalog7Std.Om8.pow_eq_of_lieModel_psl_two hp hp2 hp₂ hp₂2 hL hL₂).trans h9
     by_contra hlt
     have : pRank 2 ↥(centralizer (K : Set G)) = 1 := by omega
     exact hbad (Or.inr ⟨h9', this⟩)
@@ -47,7 +45,7 @@ theorem rankQ_of_good
     (hL₂ : LieModel (kBar K) .PSL 2 p₂ f₂)
     (hcase : IsCentralInvolution x ∨ (p₂ ^ f₂ = 9 → 2 ≤ pRank 2 ↥(CxK x K))) :
     2 ≤ pRank 2 ↥(CxK x K) := by
-  have hp₂2 : p₂ ≠ 2 := ne_two_of_isFM9 hf₂ hq₂
+  have hp₂2 : p₂ ≠ 2 := E2.isFM9_ne_two hf₂ hq₂
   by_cases h9 : p₂ ^ f₂ = 9
   · by_contra hlt
     push Not at hlt
@@ -89,7 +87,7 @@ theorem evenSelPre_of_max
   have hx2 : orderOf x = 2 := h2t.1.1
   have hKc : IsPCompIn 2 (centralizer ({x} : Set G)) K := h2t.1.2.2
   have hKC : K ≤ centralizer ({x} : Set G) := hKc.1
-  have hxK : x ∈ centralizer (K : Set G) := mem_centralizer_of_le hKC
+  have hxK : x ∈ centralizer (K : Set G) := mem_centralizer_of_le_centralizer hKC
   have hK : TermK K := termK_of_twoTerminal hG.kproper h3 hE.2.1 h2t
   have hgood : GoodK K := goodK_of_lieModel hK hp hp2 hL
   have hL' : LieModel (kBar K) .PSL 2 p f := hK.lieModel_kBar hL
@@ -100,7 +98,7 @@ theorem evenSelPre_of_max
   have hb1 : 4 ≤ pRank 2 ↥(centralizer ({x} : Set G)) := h14 G hG x K ⟨hx2, hKc⟩ hU2
   have hG4 : pRank 2 ↥(centralizer ({x} : Set G)) = 4 :=
     le_antisymm ((pRank_le_top' _).trans hr4) hb1
-  have hxT : x ∈ T := mem_of_isSylowOf_centralizer hx2 hT
+  have hxT : x ∈ T := HSDihedral.mem_of_isSylowOf_centralizer hx2 hT
   have hTC : T ≤ centralizer ({x} : Set G) := hT.le
   have hTcomm : ∀ t ∈ T, t * x = x * t := fun t ht => mem_centralizer_singleton_iff.1 (hTC ht)
   have hTN : T ≤ normalizer (K : Set G) := fun t ht =>
@@ -108,7 +106,7 @@ theorem evenSelPre_of_max
   have hTM : IsSylowOf 2 T (normalizer (K : Set G)) := by
     by_cases hc : IsCentralInvolution x
     · obtain ⟨-, S, hxS, hxc⟩ := hc
-      have hS := isSylowOf_top' S
+      have hS := CGT.Higman76.isSylowOf_coe_sylow S
       have hSC : (S : Subgroup G) ≤ centralizer ({x} : Set G) := fun s hs =>
         mem_centralizer_singleton_iff.2 (hxc s hs)
       have hSC' : IsSylowOf 2 (S : Subgroup G) (centralizer ({x} : Set G)) := hS.of_le hSC le_top
@@ -116,7 +114,7 @@ theorem evenSelPre_of_max
       have hTtop : IsSylowOf 2 T ⊤ := isSylowOf_of_card le_top (by rw [hcard, hS.card_eq])
       exact hTtop.of_le hTN le_top
     · have hKv : KViol K := (violation_cases hb1 hviol).resolve_right hc
-      obtain ⟨T', hT', hTT'⟩ := exists_isSylowOf_ge' hT.isPGroup hTN
+      obtain ⟨T', hT', hTT'⟩ := Bk.exists_isSylowOf_ge_two hT.isPGroup hTN
       obtain ⟨x', hx'T', hx'K, hx'2, hx'c⟩ := exists_good_x hT' ⟨x, hx2, hxK⟩
       obtain ⟨h2t', hT'C, -, -, -⟩ :=
         hgood.good_pair hG.kproper h3 hr4 hT' hx'2 hx'K hx'T' hx'c
@@ -128,7 +126,7 @@ theorem evenSelPre_of_max
   have hCN : centralizer ({x} : Set G) ≤
       normalizer ((CMK (centralizer ({x} : Set G)) K : Subgroup G) : Set G) := by
     intro g hg
-    refine P34.mem_normalizer_of_conj_le (fun a ha => ?_)
+    refine uc611_fus_mem_normalizer_of_conj_le (fun a ha => ?_)
     have := P34Real.CMK_conj hnorm (Subgroup.inv_mem _ hg) ha
     simpa using this
   have hQCx : IsSylowOf 2 (T ⊓ CxK x K) (CxK x K) :=
@@ -140,7 +138,7 @@ theorem evenSelPre_of_max
   have hrk2 : pRank 2 ↥(T ⊓ CxK x K) = pRank 2 ↥(centralizer (K : Set G)) :=
     Th2.pRank_eq_of_isSylowOf hQC
   obtain ⟨p₂, f₂, hp₂, hf₂, hq₂, hL₂⟩ := hfm
-  have hp₂2 : p₂ ≠ 2 := ne_two_of_isFM9 hf₂ hq₂
+  have hp₂2 : p₂ ≠ 2 := E2.isFM9_ne_two hf₂ hq₂
   have hcase : IsCentralInvolution x ∨ (p₂ ^ f₂ = 9 → 2 ≤ pRank 2 ↥(CxK x K)) := by
     by_cases hc : IsCentralInvolution x
     · exact Or.inl hc

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGNbrLangTypeAWeyl
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -36,31 +39,6 @@ theorem exists_frame_of_le_linear [Finite F] {p : ℕ} (hp : p.Prime) (hpF : p �
   · rw [← hgA, map_mul, map_mul, map_inv, inv_inv]
     group
 
-theorem mem_zpowers_of_pow_eq_one {Γ : Type*} [Group Γ] [Finite Γ] [IsCyclic Γ] {p : ℕ}
-    (hp : 0 < p) {σ τ : Γ} (hσ : orderOf σ = p) (hτ : τ ^ p = 1) : τ ∈ Subgroup.zpowers σ := by
-  classical
-  have := Fintype.ofFinite Γ
-  by_contra hτσ
-  have h1 := IsCyclic.card_pow_eq_one_le (α := Γ) hp
-  have hsub : insert τ (Subgroup.zpowers σ : Set Γ).toFinset ⊆
-      Finset.univ.filter (fun a : Γ => a ^ p = 1) := by
-    intro a ha
-    rw [Finset.mem_insert] at ha
-    rw [Finset.mem_filter]
-    refine ⟨Finset.mem_univ a, ?_⟩
-    rcases ha with rfl | ha
-    · exact hτ
-    · rw [Set.mem_toFinset] at ha
-      obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
-      rw [← zpow_natCast, ← _root_.zpow_mul, mul_comm, _root_.zpow_mul, zpow_natCast, ← hσ,
-        pow_orderOf_eq_one, _root_.one_zpow]
-  have hcard := Finset.card_le_card hsub
-  have hzc : (Subgroup.zpowers σ : Set Γ).toFinset.card = p := by
-    rw [← Nat.card_eq_card_toFinset]
-    exact (Nat.card_zpowers σ).trans hσ
-  rw [Finset.card_insert_of_notMem (by rwa [Set.mem_toFinset]), hzc] at hcard
-  omega
-
 theorem map_eq_of_mem_slLift [Finite F] {p : ℕ} (hd : 0 < d) (hpd : Nat.Coprime p d)
     {X : Subgroup (MulAut (projectiveSL d F))} (hXc : ∀ x ∈ X, ∀ y ∈ X, x * y = y * x)
     {σ : F ≃+* F} (hXσ : ∀ x ∈ X, fieldAut d F σ * x = x * fieldAut d F σ)
@@ -90,14 +68,6 @@ theorem exists_map_eq_of_map_eq {σ : F ≃+* F} {g : Matrix.SpecialLinearGroup 
     apply (semilinearFixedSubfield σ).subtype_injective
     rw [RingHom.map_det, hm, map_one, Matrix.SpecialLinearGroup.det_coe]
   exact ⟨⟨m, hdet⟩, Matrix.SpecialLinearGroup.ext _ _ fun i j => rfl⟩
-
-theorem dvd_sub_one_of_dvd_pow_sub_one {p q₀ : ℕ} (hp : p.Prime) (hq : 1 ≤ q₀)
-    (h : p ∣ q₀ ^ p - 1) : p ∣ q₀ - 1 := by
-  have : Fact p.Prime := ⟨hp⟩
-  have h1 : ((q₀ ^ p - 1 : ℕ) : ZMod p) = 0 := (ZMod.natCast_eq_zero_iff _ _).mpr h
-  rw [Nat.cast_sub (Nat.one_le_pow _ _ hq), Nat.cast_pow, ZMod.pow_card, Nat.cast_one] at h1
-  rw [← ZMod.natCast_eq_zero_iff, Nat.cast_sub hq, Nat.cast_one]
-  exact h1
 
 theorem map_pow_map_subtype {σ : F ≃+* F} (N₀ : GL (Fin d) (semilinearFixedSubfield σ)) (j : ℕ) :
     Matrix.GeneralLinearGroup.map ((σ ^ j : F ≃+* F) : F →+* F)
@@ -418,7 +388,7 @@ theorem ggTypeARegularCentralizerInput_holds : GGTypeARegularCentralizerInput :=
         g₁ * (g₁⁻¹ * CatalogueBHigherLinearAction.slConjugation d F A g₁) := by group
     have e2 : CatalogueBHigherLinearAction.slConjugation d F A g₂ =
         g₂ * (g₂⁻¹ * CatalogueBHigherLinearAction.slConjugation d F A g₂) := by group
-    rw [map_commutatorElement, e1, e2, commutatorElement_mul_mem_center (hz g₁ hq₁) (hz g₂ hq₂)]
+    rw [map_commutatorElement, e1, e2, CFSG.commutatorElement_mul_center (hz g₁ hq₁) (hz g₂ hq₂)]
   have hmap : (commutator ↥H).map H.subtype = ⁅H, H⁆ := by
     rw [commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
   have hab : ∀ a b : ↥(commutator ↥H), a * b = b * a := by

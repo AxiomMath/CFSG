@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.PartTwo.KFacts.KS116ProofTools
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -152,7 +155,7 @@ theorem eq_uu_of_commute {M : SL(2, F)} (h : M * uu 1 = uu 1 * M) : M = uu (M 0 
   have h00 := congrFun (congrFun h' 0) 0
   have h01 := congrFun (congrFun h' 0) 1
   simp at h00 h01
-  have hd := det_entries M
+  have hd := sp4e0_sl2_det M
   rw [h00, mul_zero, add_zero] at hd
   have hps : M 0 0 = M 1 1 := by linear_combination h01
   rw [← hps, ← pow_two] at hd
@@ -176,7 +179,7 @@ theorem lowerLeft_eq_zero_of_conj {M : SL(2, F)} {c c' : F} (hc : c ≠ 0)
 
 theorem conj_uu_of_lowerLeft {M : SL(2, F)} (hM : M 1 0 = 0) (c : F) :
     M * uu c * M⁻¹ = uu (M 0 0 ^ 2 * c) := by
-  have hd := det_entries M
+  have hd := sp4e0_sl2_det M
   rw [hM, mul_zero, add_zero] at hd
   apply Subtype.ext
   rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, coe_inv_sl, coe_uu,
@@ -201,7 +204,7 @@ theorem upperLeft_uu_conj {M : SL(2, F)} (hM : M 1 0 = 0) (z : F) :
 
 theorem exists_conj_uu_diag {M : SL(2, F)} (hM : M 1 0 = 0) (hx : M 0 0 ^ 2 ≠ 1) :
     ∃ z : F, (uu z * M * (uu z)⁻¹ : SL(2, F)) 0 1 = 0 := by
-  have hd := det_entries M
+  have hd := sp4e0_sl2_det M
   rw [hM, mul_zero, add_zero] at hd
   have hs : M 0 0 + M 1 1 ≠ 0 := by
     intro hs
@@ -222,7 +225,7 @@ theorem exists_conj_uu_diag {M : SL(2, F)} (hM : M 1 0 = 0) (hx : M 0 0 ^ 2 ≠ 
 
 theorem diag_eq_zero_of_conj {W D : SL(2, F)} (h01 : D 0 1 = 0) (h10 : D 1 0 = 0)
     (hx : D 0 0 ^ 2 ≠ 1) (h : W * D * W⁻¹ = D⁻¹) : W 0 0 = 0 ∧ W 1 1 = 0 := by
-  have hd := det_entries D
+  have hd := sp4e0_sl2_det D
   rw [h01, zero_mul, add_zero] at hd
   have hne : D 0 0 - D 1 1 ≠ 0 := by
     intro hs
@@ -246,7 +249,7 @@ theorem diag_eq_zero_of_conj {W D : SL(2, F)} (h01 : D 0 1 = 0) (h10 : D 1 0 = 0
 
 theorem antidiag_conj_uu_one {W : SL(2, F)} (h00 : W 0 0 = 0) (h11 : W 1 1 = 0) :
     W * uu 1 * W⁻¹ = ll (W 1 0 ^ 2) := by
-  have hd := det_entries W
+  have hd := sp4e0_sl2_det W
   rw [h00, zero_mul, zero_add] at hd
   apply Subtype.ext
   rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, coe_inv_sl, coe_uu,
@@ -259,7 +262,7 @@ theorem antidiag_conj_uu_one {W : SL(2, F)} (h00 : W 0 0 = 0) (h11 : W 1 1 = 0) 
 
 theorem eq_ww_of_antidiag {W : SL(2, F)} (h00 : W 0 0 = 0) (h11 : W 1 1 = 0) (h10 : W 1 0 = 1) :
     W = ww := by
-  have hd := det_entries W
+  have hd := sp4e0_sl2_det W
   rw [h00, zero_mul, zero_add, h10, mul_one] at hd
   apply Subtype.ext
   rw [coe_ww, coe_eta W]
@@ -269,16 +272,16 @@ theorem eq_ww_of_antidiag {W : SL(2, F)} (h00 : W 0 0 = 0) (h11 : W 1 1 = 0) (h1
 theorem exists_conj_eq_uu_one [Finite F] {X : SL(2, F)} (hX2 : X * X = 1) (hX1 : X ≠ 1) :
     ∃ P : SL(2, F), X = P * uu 1 * P⁻¹ := by
   have hF2 : ringChar F = 2 := ringChar.eq F 2
-  have hd := det_entries X
+  have hd := sp4e0_sl2_det X
   have htr : X 0 0 + X 1 1 = 0 := by
     by_contra htr
-    have hsq := mul_self_eq X
+    have hsq := mul_self_eq_add X
     have h1 : ((X * X : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) = 1 := by
       rw [hX2, Matrix.SpecialLinearGroup.coe_one]
     rw [Matrix.SpecialLinearGroup.coe_mul, hsq] at h1
     have h2 : (X 0 0 + X 1 1) • (X : Matrix (Fin 2) (Fin 2) F) = 0 := by
       have := congrArg (· + (1 : Matrix (Fin 2) (Fin 2) F)) h1
-      simpa [add_assoc, matrix_add_self] using this
+      simpa [add_assoc, CFSG.matrix_add_self] using this
     have h3 := congrArg (fun A : Matrix (Fin 2) (Fin 2) F => A 0 0 * A 1 1 + A 0 1 * A 1 0) h2
     simp only [Matrix.smul_apply, smul_eq_mul, Matrix.zero_apply, mul_zero, add_zero] at h3
     have h4 : (X 0 0 + X 1 1) ^ 2 * (X 0 0 * X 1 1 + X 0 1 * X 1 0) = 0 := by

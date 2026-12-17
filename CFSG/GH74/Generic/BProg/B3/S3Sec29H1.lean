@@ -79,7 +79,7 @@ theorem mem_core_of_a7Act_eq_one {J : Subgroup G} (e : kBar J ≃* alternatingGr
 omit [Finite G] in
 theorem a7Act_eq_one_of_mem_core {J : Subgroup G} (e : kBar J ≃* alternatingGroup (Fin 7)) {k : G}
     (hk : k ∈ pPrimeCoreOf 2 J) :
-    GLS.Th2.Obs.a7Act J e ⟨k, Subgroup.le_normalizer (TwoThin.pPrimeCoreOf_le J hk)⟩ = 1 := by
+    GLS.Th2.Obs.a7Act J e ⟨k, Subgroup.le_normalizer (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le J hk)⟩ = 1 := by
   obtain ⟨k', hk', rfl⟩ := hk
   change GLS.Th2.Obs.a7Act J e ⟨(k' : G), Subgroup.le_normalizer k'.2⟩ = 1
   rw [GLS.Th2.Obs.a7Act_of_mem e k'.2]
@@ -103,7 +103,7 @@ theorem exists_v {J P : Subgroup G} (e : kBar J ≃* alternatingGroup (Fin 7))
     have : (QuotientGroup.mk (⟨(j₀ : G), hj₀J⟩ : ↥J) : kBar J) = e.symm ⟨u, hu⟩ := hj₀
     rw [this, MulEquiv.apply_symm_apply]
   set N := pPrimeCoreOf 2 J with hNdef
-  have hNodd : Odd (Nat.card ↥N) := TwoThin.card_pPrimeCoreOf_odd J
+  have hNodd : Odd (Nat.card ↥N) := Stage2.Signalizer.L52Two.odd_card_O J
   have hPN' : P ≤ normalizer (N : Set G) := fun p hp =>
     TwoThin.mem_normalizer_pPrimeCoreOf (hPN hp)
   have hgN : (j₀ : G) ∈ normalizer (N : Set G) :=
@@ -128,11 +128,11 @@ theorem exists_v {J P : Subgroup G} (e : kBar J ≃* alternatingGroup (Fin 7))
   have hwJ : w ∈ J := by
     have : w = (j₀ : G) * ((j₀ : G)⁻¹ * w) := by group
     rw [this]
-    exact J.mul_mem hj₀J (TwoThin.pPrimeCoreOf_le J hwN)
+    exact J.mul_mem hj₀J (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le J hwN)
   have hwu : GLS.Th2.Obs.a7Act J e ⟨w, Subgroup.le_normalizer hwJ⟩ = u := by
     have : (⟨w, Subgroup.le_normalizer hwJ⟩ : ↥(normalizer (J : Set G))) =
         ⟨(j₀ : G), Subgroup.le_normalizer hj₀J⟩ *
-          ⟨(j₀ : G)⁻¹ * w, Subgroup.le_normalizer (TwoThin.pPrimeCoreOf_le J hwN)⟩ :=
+          ⟨(j₀ : G)⁻¹ * w, Subgroup.le_normalizer (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le J hwN)⟩ :=
       Subtype.ext (by simp)
     rw [this, map_mul, he₀, a7Act_eq_one_of_mem_core e hwN, mul_one]
   refine ⟨w, hwJ, hww, fun hw1 => hu1 ?_, hwP, hwu⟩

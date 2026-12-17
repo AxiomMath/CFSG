@@ -69,18 +69,13 @@ public import CFSG.HardMathSupport.Curtis.Coordinator.SeitzOuter.RankCube
 public import CFSG.HardMathSupport.Solomon.Coordinator.InndiagLink
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanAltTwoPGamma
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanIdentOffCharGen
-public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanMonsterThreeCase
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSeitzCyc
-public import CFSG.LocalAnalysis.AGLEmbedding.MSideAtFusion
-public import CFSG.LocalAnalysis.AGLEmbedding.MSideAtInner
 public import CFSG.LocalAnalysis.AGLEmbedding.OneLieCompetitor
 public import CFSG.LocalAnalysis.AGLEmbedding.OneLieNormalClosure
 public import CFSG.LocalAnalysis.AGLEmbedding.OneLieZZK0ShapeFacts
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVCoreL34
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVCoreStar
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIaBlock
-public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Cover
-public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Esc
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreeMSide
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreeMain
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreePerf
@@ -136,9 +131,9 @@ public import CFSG.RankThree.PartOne.KF4.EvenDescent
 public import CFSG.RankThree.PartOne.SEITZ2.OmegaSetup
 public import CFSG.RankThree.PartTwo.Sec21.Item233
 public import Certificates.Certificate9530
-public import Certificates.Certificate9681
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.DefsHyp13
 import CFSG.LocalAnalysis.UniquenessCase.UC22P21j
+public meta import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanM12CoverData
 
 public section
 
@@ -180,7 +175,7 @@ theorem s21_8XT_dataOfSetup (hS : Standing G) (hUC : CFSG.Open.rankThreeUC G)
       (fun hU _ hp hp2 hT hO => levi218_2F4 hX hn hU hp hp2 hT (hO hT))
   · exact uc22s218x_false_of_levi D _ hSg h614 h211 h76' h71 h72 hKf hσ hH c hL hn
       (torusFacts218_U4 hX)
-      (center_bar2_eq_bot_of_isU4 CFSG.HardMathSupport.Foote.FamilyReduction.griessAllModelsStatement
+      (center_bar2_eq_bot_of_isU4 CFSG.Milestones.cl_lit_griess_schur_multipliers_all_models_statement
         hL hX hn)
       (fun hU _ hp hp2 hT hO => levi218_U4 hX hn hU hp hp2 hT (fun h => hO ⟨hT, h⟩))
 

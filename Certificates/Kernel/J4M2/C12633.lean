@@ -6,6 +6,7 @@ public import Certificates.Kernel.J4M2.Base
 public import Certificates.Kernel.J4M2.CommLo
 public import Certificates.Kernel.J4M2.CommHi
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Init.GetElem
 
 public section
 
@@ -44,7 +45,7 @@ theorem kRows_enc (f : Bool × Nat × Nat) : WfA (kRows f) ∧
   exact key _ _ _ (qProd_enc _ _)
 
 theorem kTab_get {n : Nat} (hn : n < 24576) : kTab[n]! = kRows (decodeF n) :=
-  get!_range_map (fun n => kRows (decodeF n)) hn
+  CFSG.get!_range_map (fun n => kRows (decodeF n)) hn
 
 theorem commC_all {m : Nat} (hm : m < 4096) : commC m = true := by
   have hk : m / 128 < 32 := by omega
@@ -60,12 +61,10 @@ theorem commC_all {m : Nat} (hm : m < 4096) : commC m = true := by
     have h2 := allR_spec h (m % 128) (Nat.mod_lt _ (by omega))
     rwa [e] at h2
 
-theorem orB_false (b : Bool) : orB false b = b := rfl
-
 theorem triK_spec {b : Nat} (h : triK b = true) : ∀ i < 3,
     Nat.beq (mulJ c rm (iterK i b) cK) (mulJ c rm cK (iterK i b)) = false := by
   unfold triK at h
-  rw [strictB_eq, strictB_eq, andB_eq, andB_eq, Bool.and_eq_true, Bool.and_eq_true,
+  rw [CFSG.KC.J4NPV.vj_strictB_eq, CFSG.KC.J4NPV.vj_strictB_eq, andB_eq, andB_eq, Bool.and_eq_true, Bool.and_eq_true,
     notB_eq, notB_eq, notB_eq, Bool.not_eq_true', Bool.not_eq_true', Bool.not_eq_true'] at h
   intro i hi
   rcases (by omega : i = 0 ∨ i = 1 ∨ i = 2) with rfl | rfl | rfl
@@ -110,7 +109,7 @@ theorem comm_ok : chkComm = true := by
       cases hm' : Nat.beq m 0
       · rfl
       · exact absurd (Nat.eq_of_beq_eq_true hm') h0
-    rw [hb, orB_false, strictB_eq, andB_eq, Bool.and_eq_true] at hc
+    rw [hb, orB_false, CFSG.KC.J4NPV.vj_strictB_eq, andB_eq, Bool.and_eq_true] at hc
     have key : Nat.beq (mulJ c rm (iterK i (if e then mulJ c rm (pK m) ZM else pK m)) cK)
         (mulJ c rm cK (iterK i (if e then mulJ c rm (pK m) ZM else pK m))) = false := by
       cases e
@@ -118,9 +117,6 @@ theorem comm_ok : chkComm = true := by
       · exact triK_spec hc.2 i hi
     simp only [key]
     rfl
-
-open CFSG.AGLEmbeddingD2.Wilson.MaximalityAmbient.KCheck in
-theorem c12633 : chkComm = true := comm_ok
 
 end CertificateChecks.KernelJ4M2
 

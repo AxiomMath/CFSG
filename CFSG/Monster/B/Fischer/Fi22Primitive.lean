@@ -1,8 +1,9 @@
 module
 
 public import CFSG.Monster.B.Fischer.Fi22Order
-public import CFSG.Monster.B.Fischer.Fi22PrimitiveCheck
 public import CFSG.Certificates.MergePrimitivity
+import Certificates.Kernel.Sporadic.Fi22.C3155
+public import Certificates.Certificate3155
 
 public section
 
@@ -12,13 +13,9 @@ namespace CFSG.Monster.B.Fischer
 
 open CFSG.Certificates CFSG.Monster.B.Co2
 
-theorem fi22StabIdx_eq :
-    fi22StabIdx = (List.range 19).filter fun j => decide (fi22StrongPerm j 0 = 0) :=
-  fi22Primitive_check.1
-
 theorem mem_fi22StabIdx
     {j : ℕ} (hj : j ∈ fi22StabIdx) : j < 19 ∧ fi22StrongPerm j 0 = 0 := by
-  rw [fi22StabIdx_eq, List.mem_filter, List.mem_range, decide_eq_true_eq] at hj
+  rw [CertificateChecks.KernelSpor.F3155.idx_eq, List.mem_filter, List.mem_range, decide_eq_true_eq] at hj
   exact hj
 
 theorem fi22H0_fix :
@@ -44,20 +41,6 @@ theorem fi22H0_le :
   · rw [Equiv.Perm.smul_def]
     exact (mem_fi22StabIdx hj).2
 
-theorem fi22StabOrbit_eq
-    {t : ℕ} (ht : t < 3) :
-    {y : Fin 3510 | (y : ℕ) ∈ fi22StabOrbit t} =
-      MulAction.orbit fi22H0 (fi22Pt ((fi22StabOrbit t).headD 0)) :=
-  fi22Primitive_check.2.1 t ht
-
-theorem fi22StabOrbit_cover
-    (y : Fin 3510) : ∃ t < 3, (y : ℕ) ∈ fi22StabOrbit t :=
-  fi22Primitive_check.2.2.1 y
-
-theorem fi22StabOrbit_heads :
-    ((List.range 3).map fun t => (fi22StabOrbit t).headD 0) = [0, 1, 11] :=
-  fi22Primitive_check.2.2.2.1
-
 theorem fi22StabOrbit_zero :
     fi22StabOrbit 0 = [0] := by
   have hlen : (fi22StabOrbit 0).length = 1 := by
@@ -66,20 +49,12 @@ theorem fi22StabOrbit_zero :
     simp only [List.map_cons, List.map_nil, List.cons.injEq] at this
     exact this.1
   have hhead : (fi22StabOrbit 0).headD 0 = 0 := by
-    have := fi22StabOrbit_heads
+    have := CertificateChecks.KernelSpor.F3155.heads
     rw [show List.range 3 = [0, 1, 2] from rfl] at this
     simp only [List.map_cons, List.map_nil, List.cons.injEq] at this
     exact this.1
   match h : fi22StabOrbit 0, hlen with
   | [a], _ => rw [h] at hhead; simp only [List.headD_cons] at hhead; rw [hhead]
-
-theorem fi22Merge_one :
-    ValidInvariantMerge (fun k : Fin 2 => fi22GenPerm k) 0 (fi22Pt 1) (fi22MergeList 0) :=
-  fi22Primitive_check.2.2.2.2.1
-
-theorem fi22Merge_eleven :
-    ValidInvariantMerge (fun k : Fin 2 => fi22GenPerm k) 0 (fi22Pt 11) (fi22MergeList 1) :=
-  fi22Primitive_check.2.2.2.2.2
 
 theorem fi22P_primitive :
     MulAction.IsPreprimitive fi22P (Fin 3510) := by
@@ -91,9 +66,9 @@ theorem fi22P_primitive :
     (hP ▸ fun h hh => (fi22H0_le hh).1) fi22H0_fix (xs := ![fi22Pt 1, fi22Pt 11]) ?_ ?_
   · exact hP ▸ key
   · intro x hx
-    obtain ⟨t, ht, hxt⟩ := fi22StabOrbit_cover x
-    have hmem := (Set.ext_iff.1 (fi22StabOrbit_eq ht) x).1 hxt
-    have hheads := fi22StabOrbit_heads
+    obtain ⟨t, ht, hxt⟩ := CertificateChecks.KernelSpor.F3155.cover x
+    have hmem := (Set.ext_iff.1 (CertificateChecks.KernelSpor.F3155.orbit_eq ht) x).1 hxt
+    have hheads := CertificateChecks.KernelSpor.F3155.heads
     rw [show List.range 3 = [0, 1, 2] from rfl] at hheads
     simp only [List.map_cons, List.map_nil, List.cons.injEq] at hheads
     obtain ⟨h0, h1, h2, -⟩ := hheads
@@ -109,7 +84,7 @@ theorem fi22P_primitive :
       exact ⟨1, g, hg, rfl⟩
   · intro j
     fin_cases j
-    · exact ⟨_, fi22Merge_one⟩
-    · exact ⟨_, fi22Merge_eleven⟩
+    · exact ⟨_, CertificateChecks.KernelSpor.F3155.merge_one⟩
+    · exact ⟨_, CertificateChecks.KernelSpor.F3155.merge_eleven⟩
 
 end CFSG.Monster.B.Fischer

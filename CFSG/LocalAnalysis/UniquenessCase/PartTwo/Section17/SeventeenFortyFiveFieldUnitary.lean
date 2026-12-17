@@ -62,7 +62,7 @@ theorem false_of_fieldAut_five_psu {L : Type} [Group L] [Finite L]
     exact hout' (pElement_mem_inner_of_not_dvd_gcd h hn3 hne (by norm_num) hg5 hD hθr)
   have hσ : orderOf σ = 5 := orderOf_eq_prime hσr hσ1
   obtain ⟨h5f, -, -, -, -, Mu, hMu⟩ :=
-    CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.unitary_prime_descent_char h hn3 hne
+    RankThree.UnitaryDescent.unitary_prime_semilinear_field_descent_core h hn3 hne
       (by norm_num : Nat.Prime 5) (by norm_num) (MulAut.congr e θ) hθ' σ rfl hσ
   let δ := primeFormConjHom h (idGram K n) Mu
   have hδ : MulAut.congr e θ = δ * primeFormFieldHom h hC σ * δ⁻¹ := by

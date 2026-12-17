@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitarySixNineFourBasic
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryClosureBasic
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneSuzukiStartBasic
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -154,7 +155,7 @@ theorem exists_mem_normalizer (hG : Goldschmidt1974) (h : FourData R U S t v f) 
     (CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian 2 Ab).mp hAbel
   have hAbcard : Nat.card Ab = 2 ^ (4 * f) := by
     rw [hAb, StrongClosureMod.card_map_mk hUX]
-    have h1 := StrongClosureMod.relIndex_mul_card_of_le h.le
+    have h1 := relIndex_mul_natCard h.le
     rw [h.card] at h1
     exact Nat.eq_of_mul_eq_mul_right Nat.card_pos h1
   have hAbrank : CFSG.pRank 2 Ab = 4 * f :=

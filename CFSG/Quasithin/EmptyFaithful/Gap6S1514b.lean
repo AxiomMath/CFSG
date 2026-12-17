@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.Gap6S1514
 public import CFSG.Quasithin.EmptyFaithful.S1414Group
 public import CFSG.Quasithin.EmptyFaithful.S151Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -15,34 +16,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.LieType.BorelTits
 namespace Gap6
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem isSylowTwoOf_of_le_gap6 {T K : Subgroup G} (hT : quasithinIsSylowTwo T) (hTK : T ≤ K) :
-    IsSylowTwoOf T K :=
-  ⟨hTK, hT.1, fun hd => hT.2 (dvd_trans hd (by
-    simpa [Subgroup.relIndex] using Subgroup.relIndex_dvd_index_of_le hTK))⟩
-
-omit [Finite G] in
-theorem normalizer_le_normalizer_centralizer_gap6 (J : Subgroup G) :
-    Subgroup.normalizer (J : Set G) ≤ Subgroup.normalizer (Subgroup.centralizer (J : Set G) : Set G) := by
-  intro t ht
-  rw [Subgroup.mem_normalizer_iff]
-  have key : ∀ t ∈ Subgroup.normalizer (J : Set G), ∀ c ∈ Subgroup.centralizer (J : Set G),
-      t * c * t⁻¹ ∈ Subgroup.centralizer (J : Set G) := by
-    intro t ht c hc
-    rw [Subgroup.mem_centralizer_iff] at hc ⊢
-    intro j hj
-    have hj' : t⁻¹ * j * t ∈ J := by
-      have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ ht) j).mp hj
-      simpa using this
-    have h1 := hc _ hj'
-    calc j * (t * c * t⁻¹) = t * ((t⁻¹ * j * t) * c) * t⁻¹ := by group
-      _ = t * (c * (t⁻¹ * j * t)) * t⁻¹ := by rw [h1]
-      _ = (t * c * t⁻¹) * j := by group
-  intro c
-  refine ⟨key t ht c, fun hc => ?_⟩
-  have := key t⁻¹ (Subgroup.inv_mem _ ht) _ hc
-  simpa [mul_assoc] using this
 
 @[expose] def Step1514GenResidual2 : Prop :=
   ∀ (G : Type) [Group G] [Finite G] (T Mc M : Subgroup G), quasithinQTFE14Cat G T Mc →
@@ -80,23 +53,23 @@ theorem step1514GenResidual_of_residual2 (h159 : StageLemma1519) (hRes : Step151
   have hTW : T ≤ Subgroup.normalizer (W : Set G) := by
     have h1 : T ≤ Subgroup.normalizer (V154 T Mc M : Set G) := hTM.trans (le_normalizer_V154 T Mc M)
     have h2 : T ≤ Subgroup.normalizer (Subgroup.centralizer (thompsonJi T 1 : Set G) : Set G) :=
-      fun x hx => normalizer_le_normalizer_centralizer_gap6 _
+      fun x hx => normalizer_le_normalizer_CE _
         (normalizer_le_normalizer_thompsonJi151 T 1 (Subgroup.le_normalizer hx))
     intro x hx
     exact Subgroup.inf_normalizer_le_normalizer_inf ⟨h1 hx, h2 hx⟩
   have hL2 : ∀ L : Subgroup G, T ≤ L → L < K → L ≤ Subgroup.normalizer (W : Set G) := by
     intro L hTL hLK
-    have hLsyl := isSylowTwoOf_of_le_gap6 h.sylow hTL
+    have hLsyl := isSylowTwoOf_of_isSylowTwo h.sylow hTL
     exact (eq_oTwoUpper_sup_of_isSylowTwoOf hLsyl).le.trans
       (sup_le ((hmin L hTL hLK).trans (Subgroup.centralizer_le_normalizer (W : Set G))) hTW)
   have hKW : ¬ K ≤ Subgroup.normalizer (W : Set G) := by
     intro hKN
-    have hZT : quasithinOmegaOneCenter T ≤ T := (quasithinOmegaOneCenter_le_center T).trans inf_le_left
+    have hZT : quasithinOmegaOneCenter T ≤ T := (SzF53B2.B2Base.zb_le_S T).trans inf_le_left
     have hT1 : T ≠ ⊥ := fun hbot => h.omegaOneCenter_ne_bot (le_bot_iff.mp (hZT.trans hbot.le))
     have hJM : Subgroup.normalizer (thompsonJ T : Set G) ≤ M :=
       (S1414.normalizer_thompsonJ_le_CGS hT2 hT1).trans hL.one_cgs
     set C : Subgroup G := K ⊓ CW with hC
-    have hJK : thompsonJ T ≤ K := (C1GN.thompsonJ_le T).trans hTK
+    have hJK : thompsonJ T ≤ K := (Setup.Campbell.thompsonJ_le_self' T).trans hTK
     have hJCW : thompsonJ T ≤ CW := by
       have h1 : thompsonJ T ≤ Subgroup.centralizer (V154 T Mc M : Set G) :=
         Subgroup.le_centralizer_iff.mp
@@ -123,7 +96,7 @@ theorem step1514GenResidual_of_residual2 (h159 : StageLemma1519) (hRes : Step151
       refine ⟨fun hc => key k hk c hc, fun hc => ?_⟩
       have := key k⁻¹ (K.inv_mem hk) _ hc
       simpa [mul_assoc] using this
-    have hTsyl : IsSylowTwoOf T K := isSylowTwoOf_of_le_gap6 h.sylow hTK
+    have hTsyl : IsSylowTwoOf T K := isSylowTwoOf_of_isSylowTwo h.sylow hTK
     have hdec := S1414.frattini_decomp hTsyl (inf_le_left : C ≤ K) hKCn hJC
     set K₂ : Subgroup G := K ⊓ Subgroup.normalizer (thompsonJ T : Set G) with hK₂
     by_cases hK2 : K ≤ Subgroup.normalizer (thompsonJ T : Set G)
@@ -133,7 +106,7 @@ theorem step1514GenResidual_of_residual2 (h159 : StageLemma1519) (hRes : Step151
       have hlt : K₂ < K := lt_of_le_of_ne inf_le_left fun h' =>
         hK2 (h' ▸ inf_le_right)
       have hK₂O : oTwoUpper K₂ ≤ CW := hmin K₂ hTK₂ hlt
-      have hK₂syl := isSylowTwoOf_of_le_gap6 h.sylow hTK₂
+      have hK₂syl := isSylowTwoOf_of_isSylowTwo h.sylow hTK₂
       have hK₂eq := eq_oTwoUpper_sup_of_isSylowTwoOf hK₂syl
       apply hK
       refine oTwoUpper_le_of_pow_mem fun x hx => ?_
@@ -147,7 +120,7 @@ theorem step1514GenResidual_of_residual2 (h159 : StageLemma1519) (hRes : Step151
       obtain ⟨k, hk⟩ := hT2 ⟨t, ht⟩
       have htk : t ^ 2 ^ k = 1 := congrArg Subtype.val hk
       have htN : t ∈ Subgroup.normalizer (C : Set G) := hKCn (hTK ht)
-      obtain ⟨x', hx', hxe⟩ := A4.exists_pow_mul_eq (C.mul_mem hn huC) htN (2 ^ k)
+      obtain ⟨x', hx', hxe⟩ := GroupTheory.CoprimeActionSupport.exists_pow_eq_mul_pow (C.mul_mem hn huC) htN (2 ^ k)
       refine ⟨k, ?_⟩
       have e : n * (u * t) = (n * u) * t := by group
       rw [e, hxe, htk, mul_one]

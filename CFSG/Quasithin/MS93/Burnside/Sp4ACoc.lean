@@ -4,6 +4,7 @@ public import CFSG.Quasithin.MS93.S512NCoc
 public import CFSG.Quasithin.MS93.S33Faith
 public import CFSG.Quasithin.MS93.S4A42Coc
 public import CFSG.Quasithin.MS93.S34FFlat
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -233,7 +234,7 @@ theorem burnsideSp4A_crd_mul (h : PUHyp M T L)
   obtain ⟨u', hu'⟩ := burnsideSp4A_exists_of_mem h hy
   have hcomm : (u : G)⁻¹ * x * u' = u' * ((u : G)⁻¹ * x) :=
     (Subgroup.mem_centralizer_iff.mp
-      (S34F.pCoreOf_le_centralizer_Uq h (Subgroup.mem_inf.mp hu).1) _ u'.2).symm
+      (S38H.pCoreOf_le_centralizer_Uq h (Subgroup.mem_inf.mp hu).1) _ u'.2).symm
   have hmem : ((u * u' : ↥(Uq M T L)) : G)⁻¹ * (x * y) ∈ Dq M L := by
     have e : ((u * u' : ↥(Uq M T L)) : G)⁻¹ * (x * y) =
         (u' : G)⁻¹ * ((u : G)⁻¹ * x * u') * ((u' : G)⁻¹ * y) := by
@@ -284,7 +285,7 @@ theorem burnsideSp4A_crd_comm_mul (h : PUHyp M T L) (hAM : A ≤ M)
     burnsideSp4A_crd c ⁅((a * b : ↥A) : G), w⁆ =
       burnsideSp4A_crd c ⁅(a : G), w⁆ + MSP.mat (α a) *ᵥ burnsideSp4A_crd c ⁅(b : G), w⁆ := by
   have hMN : M ≤ Subgroup.normalizer ((Uq M T L ⊔ Dq M L : Subgroup G) : Set G) :=
-    CFSG.Quasithin.MS93.le_normalizer_sup (le_normalizer_Uq h.le_normalizer)
+    A1a.le_normalizer_sup (le_normalizer_Uq h.le_normalizer)
       (le_normalizer_Dq h.le_normalizer)
   have hrw : ⁅((a * b : ↥A) : G), w⁆ = (a : G) * ⁅(b : G), w⁆ * (a : G)⁻¹ * ⁅(a : G), w⁆ := by
     simp only [Subgroup.coe_mul, commutatorElement_def]
@@ -364,7 +365,7 @@ variable {G : Type} [Group G] [Finite G] {M T L : Subgroup G}
 theorem burnsideSp4A_mem_dq_of_commutator (h : PUHyp M T L) {x : G} (hxQ : x ∈ pCoreOf 2 M)
     (hxL : ∀ l ∈ L, ⁅l, x⁆ ∈ Dq M L) : x ∈ Dq M L := by
   refine Subgroup.mem_inf.mpr ⟨hxQ, ?_⟩
-  have hxM : x ∈ M := pCoreOf_le' M hxQ
+  have hxM : x ∈ M := LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M hxQ
   have hcl : ⁅Subgroup.closure ({x} : Set G), L⁆ ≤ Dq M L := by
     refine S4A.commutator_closure_le_of (fun s hs l hl => ?_) ?_
     · rw [Set.mem_singleton_iff] at hs
@@ -398,9 +399,9 @@ theorem burnsideSp4A_mem_uq_sup_dq (h : PUHyp M T L) {k : ℕ} {F : Type} [Field
     (hYR : S512N.Rigid ((Y.subgroupOf (L ⊔ pCoreOf 2 M)).map φ)) :
     w ∈ Uq M T L ⊔ Dq M L := by
   obtain ⟨c⟩ := MSP.nonempty_natCoord hφ
-  have hKM : L ⊔ pCoreOf 2 M ≤ M := sup_le h.L_le (pCoreOf_le' M)
+  have hKM : L ⊔ pCoreOf 2 M ≤ M := sup_le h.L_le (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M)
   have hMN : M ≤ Subgroup.normalizer ((Uq M T L ⊔ Dq M L : Subgroup G) : Set G) :=
-    CFSG.Quasithin.MS93.le_normalizer_sup (le_normalizer_Uq h.le_normalizer)
+    A1a.le_normalizer_sup (le_normalizer_Uq h.le_normalizer)
       (le_normalizer_Dq h.le_normalizer)
   set H : Subgroup ↥(L ⊔ pCoreOf 2 M) := burnsideSp4A_commSub (hKM.trans hMN) w
   set f : ↥(L ⊔ pCoreOf 2 M) → MSP.V4 F := fun a => burnsideSp4A_crd c ⁅(a : G), w⁆
@@ -411,13 +412,13 @@ theorem burnsideSp4A_mem_uq_sup_dq (h : PUHyp M T L) {k : ℕ} {F : Type} [Field
     obtain ⟨s, rfl⟩ := hφs g
     have hs : (s : G) ∈ ((L ⊔ pCoreOf 2 M : Subgroup G) : Set G) := s.2
     rw [Subgroup.coe_mul_of_left_le_normalizer_right _ _
-      (h.L_le.trans (le_normalizer_pCoreOf M))] at hs
+      (h.L_le.trans (AGLEmbeddingD2.le_normalizer_twoCore M))] at hs
     obtain ⟨l, hl, q, hq, hlq⟩ := hs
     have hlK : l ∈ L ⊔ pCoreOf 2 M := Subgroup.mem_sup_left hl
     have hqK : q ∈ L ⊔ pCoreOf 2 M := Subgroup.mem_sup_right hq
     refine ⟨⟨l, hlK⟩, hwL l hl, ?_⟩
     have hq1 : φ ⟨q, hqK⟩ = 1 :=
-      burnsideSp4A_eq_one_of_mem_centralizer c ⟨q, hqK⟩ (S34F.pCoreOf_le_centralizer_Uq h hq)
+      burnsideSp4A_eq_one_of_mem_centralizer c ⟨q, hqK⟩ (S38H.pCoreOf_le_centralizer_Uq h hq)
     have hs' : s = ⟨l, hlK⟩ * ⟨q, hqK⟩ := Subtype.ext hlq.symm
     rw [hs', map_mul, hq1, mul_one]
   have hYw' : ∀ y ∈ Y, ⁅y, w⁆ = 1 := fun y hy => by

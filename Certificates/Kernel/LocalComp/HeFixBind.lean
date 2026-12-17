@@ -1,6 +1,9 @@
 module
 
 public import Certificates.Kernel.LocalComp.HeFixWords
+import CFSG.Init.Data.Array.Basic
+import CFSG.Init.GetElem
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -10,20 +13,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Prim CFSG.KS.Raw CFSG.KC.BfsPin CFSG.KC.PermTo
 open CFSG.KC.Misc.HexFlat CFSG.Monster.B.Co2.Native CFSG.Certificates.Native
 open CFSG.Sporadic.HeldB CFSG.ComponentClassification.GrSLit.HeldFix
 open CFSG.Sporadic.SmallOddCore CFSG.Sporadic.SuzOddCore CFSG.PSL3Four.Native
-
-theorem ofFn_get {α : Type} [Inhabited α] {m : Nat} (f : Fin m → α) {j : Nat} (hj : j < m) :
-    (Array.ofFn f)[j]! = f ⟨j, hj⟩ := by
-  rw [getElem!_pos (Array.ofFn f) j (by simpa using hj)]
-  simp
-
-theorem arr_get {α : Type} [Inhabited α] (l : List α) {i : Nat} (h : i < l.length) :
-    l.toArray[i]! = l[i] := by
-  rw [getElem!_pos l.toArray i (by simpa using h)]
-  simp
-
-theorem map_get {α β : Type} [Inhabited α] [Inhabited β] (f : α → β) (a : Array α) {i : Nat}
-    (h : i < a.size) : (a.map f)[i]! = f a[i]! := by
-  rw [getElem!_pos (a.map f) i (by simpa using h), Array.getElem_map, getElem!_pos a i h]
 
 theorem L2_0 : L2 0 = HG.F 0 := by simp only [L2, List.getD_cons_zero]
 theorem L2_1 : L2 1 = HG.F 1 := by simp only [L2, List.getD_cons_succ, List.getD_cons_zero]
@@ -103,7 +92,7 @@ theorem heAutR_eq : heAutRArr = unpack 8330 14 (HR.F 0) := by
 theorem heT1_eq : heT1Arr = unpack 8330 14 PT1 := by
   have hS : heABArrs.size = 2 ∧ ∀ j < 2, heABArrs[j]! = unpack 8330 14 (L2 j) := by
     refine ⟨by simp [heABArrs], fun j hj => ?_⟩
-    rw [heABArrs, arr_get _ (by simpa using hj)]
+    rw [heABArrs, CFSG.toArray_getElem! _ (by simpa using hj)]
     match j, hj with
     | 0, _ => simpa [L2_0] using heGen_eq (k := 0) (by decide)
     | 1, _ => simpa [L2_1] using heGen_eq (k := 1) (by decide)
@@ -146,7 +135,7 @@ theorem c1K_all {j : Nat} (hj : j < 9) :
 theorem heC1_eq {j : Nat} (hj : j < 9) : heInnerC1 j = unpack 8330 14 (PC1 j) := by
   have hS : heInnerLetters1.size = 3 ∧ ∀ j < 3, heInnerLetters1[j]! = unpack 8330 14 (L3 j) := by
     refine ⟨by simp [heInnerLetters1], fun j hj => ?_⟩
-    rw [heInnerLetters1, arr_get _ (by simpa using hj)]
+    rw [heInnerLetters1, CFSG.toArray_getElem! _ (by simpa using hj)]
     match j, hj with
     | 0, _ => simpa [L3_0] using heGen_eq (k := 0) (by decide)
     | 1, _ => simpa [L3_1] using heGen_eq (k := 1) (by decide)
@@ -159,7 +148,7 @@ theorem heU_eq : heUArr = unpack 8330 14 PU := by
 theorem hfX_eq : hfXTab = unpack 8330 14 PX := by
   have hS : hfAUArrs.size = 3 ∧ ∀ j < 3, hfAUArrs[j]! = unpack 8330 14 (LU j) := by
     refine ⟨by simp [hfAUArrs], fun j hj => ?_⟩
-    rw [hfAUArrs, arr_get _ (by simpa using hj)]
+    rw [hfAUArrs, CFSG.toArray_getElem! _ (by simpa using hj)]
     match j, hj with
     | 0, _ => simpa [LU_0] using heGen_eq (k := 0) (by decide)
     | 1, _ => simpa [LU_1] using heGen_eq (k := 1) (by decide)
@@ -169,7 +158,7 @@ theorem hfX_eq : hfXTab = unpack 8330 14 PX := by
 theorem tau_lt : ∀ i < 4, ∀ j ∈ hfTauWords.getD i [], j < 9 := by decide
 
 theorem c1Tab_eq {k : Nat} (hk : k < 9) : hfC1Tabs[k]! = unpack 8330 14 (PC1 k) := by
-  rw [hfC1Tabs, ofFn_get _ hk]
+  rw [hfC1Tabs, CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hk]
   exact heC1_eq hk
 
 theorem tau_eq {i : Nat} (hi : i < 4) :
@@ -181,7 +170,7 @@ theorem tau_eq {i : Nat} (hi : i < 4) :
 theorem yw_lt : ∀ j ∈ hfYWord, j < 10 := by decide
 
 theorem yLetter_eq {k : Nat} (hk : k < 10) : hfYLetterTabs[k]! = unpack 8330 14 (LY k) := by
-  rw [hfYLetterTabs, ofFn_get _ hk]
+  rw [hfYLetterTabs, CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hk]
   rcases Nat.lt_or_ge k 9 with h | h
   · simp only [h, ite_true]
     rw [LY_lt h]
@@ -197,10 +186,10 @@ theorem hfY_eq : hfYTab = unpack 8330 14 (wordTabK 8330 14 LY hfYWord) :=
 
 theorem T0_get {j : Nat} (hj : j < 6) :
     hfT0Tabs[j]! = unpack 8330 14 (T0K j) ∧ cn (T0K j) = true := by
-  rw [hfT0Tabs, ofFn_get _ hj]
+  rw [hfT0Tabs, CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hj]
   rcases Nat.lt_or_ge j 5 with h5 | h5
   · simp only [h5, ite_true]
-    rw [hfTTabs, ofFn_get _ h5]
+    rw [hfTTabs, CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ h5]
     rcases j with _ | i
     · simp only [ite_true]
       rw [T0K_0]
@@ -235,8 +224,22 @@ theorem hfT0Tabs32_get :
   refine ⟨by simp [hfT0Tabs32, h6], fun j hj => ?_⟩
   have hres := restrictArr_unpack (w' := 6) (T0_get hj).2 delta_lt (by rw [delta_len]; decide)
   rw [delta_len] at hres
-  rw [hfT0Tabs32, map_get _ _ (by omega), (T0_get hj).1, hfRes, hres, kRes_all hj]
+  rw [hfT0Tabs32, CFSG.arr_map_get! _ _ (by omega), (T0_get hj).1, hfRes, hres, kRes_all hj]
 
 end CertificateChecks.KernelLC.HeFix
 
 end
+
+namespace CertificateChecks.KernelLC.HeFix2330
+open CFSG.KC.Enum
+open CFSG.KS
+open CFSG.KS.Raw
+open CFSG.PSL3Four.Native
+open CFSG.Monster.B.Co2.Native
+open CertificateChecks.KernelLC.HeFix
+set_option maxRecDepth 400000
+
+public theorem hidT : idTab 8330 = unpack 8330 14 (pidn 8330 14) := by
+  rw [CFSG.KC.SuzCentreK.idTab_eq_idA, hidA]
+
+end CertificateChecks.KernelLC.HeFix2330

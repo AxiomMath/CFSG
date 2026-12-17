@@ -77,10 +77,10 @@ theorem core_seven [IsAlgClosed L] {B : Matrix (Fin 4) (Fin 4) L}
     set W := LinearMap.ker (Matrix.toLin' Q) with hW
     have hinv : ∀ y ∈ W, Matrix.toLin' B y ∈ W := by
       intro y hy
-      rw [LinearMap.mem_ker, Matrix.toLin'_apply] at hy ⊢
-      rw [Matrix.toLin'_apply, mulVec_mulVec, ← hcomm, ← mulVec_mulVec, hy, mulVec_zero]
+      rw [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at hy ⊢
+      rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, mulVec_mulVec, ← hcomm, ← mulVec_mulVec, hy, mulVec_zero]
     have hmem : (B - 1) *ᵥ u ∈ W := by
-      rw [LinearMap.mem_ker, Matrix.toLin'_apply, mulVec_mulVec, hQB, h7, sub_self, zero_mulVec]
+      rw [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply, mulVec_mulVec, hQB, h7, sub_self, zero_mulVec]
     have hne : W ≠ ⊥ := fun h => hu' (by rw [h] at hmem; exact (Submodule.mem_bot L).mp hmem)
     have : Nontrivial W := Submodule.nontrivial_iff_ne_bot.mpr hne
     obtain ⟨μ, hμ⟩ := Module.End.exists_eigenvalue ((Matrix.toLin' B).restrict hinv)
@@ -88,7 +88,7 @@ theorem core_seven [IsAlgClosed L] {B : Matrix (Fin 4) (Fin 4) L}
     rw [Module.End.hasEigenvector_iff, Module.End.mem_eigenspace_iff] at hy
     have hBy : B *ᵥ (y : Fin 4 → L) = μ • (y : Fin 4 → L) := by
       have := congrArg Subtype.val hy.1
-      simpa [LinearMap.restrict_apply, Matrix.toLin'_apply] using this
+      simpa [LinearMap.restrict_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using this
     have hy0 : (y : Fin 4 → L) ≠ 0 := fun h => hy.2 (Subtype.ext h)
     refine ⟨μ, y, hy0, hBy, ?_⟩
     rintro rfl
@@ -105,7 +105,7 @@ theorem core_seven [IsAlgClosed L] {B : Matrix (Fin 4) (Fin 4) L}
         show (7 : L) = 1 + 1 + 1 + 1 + 1 + 1 + 1 by norm_num, add_smul, add_smul, add_smul,
         add_smul, add_smul, add_smul, one_smul]
     have hy' := y.2
-    rw [LinearMap.mem_ker, Matrix.toLin'_apply, hQy] at hy'
+    rw [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply, hQy] at hy'
     exact hy0 ((smul_eq_zero.mp hy').resolve_left h7L)
   have hpowv : ∀ k : ℕ, B ^ k *ᵥ v = μ ^ k • v := by
     intro k
@@ -137,7 +137,7 @@ theorem core_seven [IsAlgClosed L] {B : Matrix (Fin 4) (Fin 4) L}
     refine Module.End.eigenvectors_linearIndependent' (Matrix.toLin' B)
       (fun i : Fin 3 => μ ^ e i.succ) (fun i j h => Fin.succ_injective _ (he_inj _ _ h)) v3
       fun i => ?_
-    rw [Module.End.hasEigenvector_iff, Module.End.mem_eigenspace_iff, Matrix.toLin'_apply]
+    rw [Module.End.hasEigenvector_iff, Module.End.mem_eigenspace_iff, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     fin_cases i
     · exact ⟨by simpa [hv3, he] using hBv, by simpa [hv3] using hv⟩
     · exact ⟨by simpa [hv3, he] using hBv₂, by simpa [hv3] using hv₂⟩
@@ -174,14 +174,14 @@ theorem core_seven [IsAlgClosed L] {B : Matrix (Fin 4) (Fin 4) L}
   have hdiag : ∀ (M : Matrix (Fin 4) (Fin 4) L) (d : Fin 4 → L),
       (∀ k, M *ᵥ vec k = d k • vec k) → M.det = ∏ k, d k := by
     intro M d hMd
-    have hmat : LinearMap.toMatrix bs bs (Matrix.toLin' M) = Matrix.diagonal d := by
+    have hmat : LinearMap.toMatrix bs bs M.mulVecLin = Matrix.diagonal d := by
       ext i j
-      rw [LinearMap.toMatrix_apply, Matrix.toLin'_apply, hbs, hMd j, ← hbs, map_smul,
-        bs.repr_self, Matrix.diagonal_apply, Finsupp.smul_apply, Finsupp.single_apply]
+      rw [LinearMap.toMatrix_apply, Matrix.mulVecLin_apply, hbs, hMd j, ← hbs, map_smul,
+        bs.repr_self, Matrix.diagonal_apply, smul_apply, Finsupp.single_apply]
       by_cases hij : i = j
       · subst hij; simp
-      · simp [hij, Ne.symm hij]
-    rw [← LinearMap.det_toLin' M, ← LinearMap.det_toMatrix bs, hmat, Matrix.det_diagonal]
+      · simp [hij]
+    rw [← Matrix.det_mulVecLin M, ← LinearMap.det_toMatrix bs, hmat, Matrix.det_diagonal]
   have hν : ν = 1 := by
     have h := hdiag B ![ν, μ, μ ^ 2, μ ^ 4] (by
       intro k
@@ -303,14 +303,14 @@ theorem core_seven [IsAlgClosed L] {B : Matrix (Fin 4) (Fin 4) L}
       · rfl
       · exact e2.trans hc9
       · exact e3.trans hc3
-    have hlin : Matrix.toLin' A = Matrix.toLin' (Matrix.scalar (Fin 4) c) := by
+    have hlin : A.mulVecLin = (Matrix.scalar (Fin 4) c).mulVecLin := by
       apply bs.ext
       intro i
-      rw [hbs, Matrix.toLin'_apply, Matrix.toLin'_apply, hcf, hall, scalar_apply]
+      rw [hbs, Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, hcf, hall, scalar_apply]
       funext j
       rw [mulVec_diagonal]
       simp
-    exact Matrix.toLin'.injective hlin
+    exact Matrix.mulVecLin_injective hlin
   · intro Y hY
     set w := Y *ᵥ v with hw
     have hB6 : B ^ 6 *ᵥ w = μ • w := by

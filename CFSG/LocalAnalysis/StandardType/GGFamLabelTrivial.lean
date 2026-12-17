@@ -20,26 +20,6 @@ open CFSG.Assembly (LargeEvenLabel)
 open CFSG.HardMathSupport.Timmesfeld.Steinberg
 open CFSG.HardMathSupport.Solomon.UniquenessMaximal (isComponentOf_eq_of_isQuasisimple)
 
-private theorem compRank_allRoots_eq_rank {τ : Tag} :
-    compRank ({α : Fin τ.rank → ℤ | IsRoot τ α}) = τ.rank := by
-  unfold compRank
-  have htop : Submodule.span ℚ ((fun γ (i : Fin τ.rank) => (γ i : ℚ)) ''
-      {α : Fin τ.rank → ℤ | IsRoot τ α}) = ⊤ := by
-    rw [eq_top_iff]
-    intro v _
-    have hv : v = ∑ k, v k • (Pi.single k (1 : ℚ) : Fin τ.rank → ℚ) := by
-      funext j
-      simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
-      rw [Finset.sum_eq_single j (fun k _ hk => by rw [Pi.single_eq_of_ne (Ne.symm hk), mul_zero])
-        (fun h => absurd (Finset.mem_univ j) h), Pi.single_eq_same, mul_one]
-    rw [hv]
-    refine Submodule.sum_mem _ fun k _ => Submodule.smul_mem _ _ ?_
-    refine Submodule.subset_span ⟨Pi.single k 1, IsRoot.basis k, ?_⟩
-    funext j
-    simp [Pi.single_apply]
-  rw [htop]
-  simp
-
 theorem langFamilyCompLabel_trivial
     {τ : Tag} (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8)
     {L : Type} [Field L] [IsAlgClosed L] [CharP L 2] {p₀ : ℕ} (S : LangSetup τ L p₀)
@@ -59,7 +39,7 @@ theorem langFamilyCompLabel_trivial
     intro γ
     funext u
     change rootChar (a u) γ = 1
-    rw [ha1 u, rootChar_one_tuple']
+    rw [ha1 u, RankThree.PartOne.KE.CTTorus.rootChar_one]
   have hT : ∀ u, rootDiagUnit τ (a u) ∈ S.D.torus := fun u => by
     rw [h1 u]
     exact Subgroup.one_mem _

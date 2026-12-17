@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerRestCore
 public import CFSG.LocalAnalysis.StandardType.GGSpNonsplitFrameTorus
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -78,7 +79,7 @@ theorem recipeSymplectic_torusNbrSC {l n p : ℕ} (hp : p.Prime) (hpn : p ∣ 2 
   obtain ⟨K, _, _, hK, hQ⟩ := h
   have := charP_two_of_card hK
   have : NeZero l := ⟨by omega⟩
-  have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one hn hpn
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one hn hpn
   have hpK : p ∣ Nat.card K + 1 := by
     rw [hK]
     exact hpn

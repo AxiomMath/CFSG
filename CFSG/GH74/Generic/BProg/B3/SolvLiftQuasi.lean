@@ -4,6 +4,8 @@ public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.GH74.GLS.Balance.Lift
 public import CFSG.GH74.GLS.Balance.Reduce
 public import CFSG.GH74.Generic.BProg.B1.Lift1
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -14,18 +16,6 @@ open CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.GH74.Generic CFSG.GH74.Generic.S3 CFSG.GH
 open scoped MatrixGroups
 
 namespace SolvLiftQuasi
-
-theorem pPrimeCoreOf_le_of_subnormalIn {Q : Type} [Group Q] [Finite Q] {L M : Subgroup Q}
-    (hLM : L ≤ M) (h : (L.subgroupOf M).IsSubnormal) : pPrimeCoreOf 2 L ≤ pPrimeCoreOf 2 M := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h1 := pPrimeCoreOf_le_of_subnormal (X := ↥M) 2 h
-  let e : ↥(L.subgroupOf M) ≃* ↥L := Subgroup.subgroupOfEquivOfLe hLM
-  have h2 : pPrimeCoreOf 2 L = (pPrimeCoreOf 2 (L.subgroupOf M)).map M.subtype := by
-    unfold pPrimeCoreOf
-    rw [Subgroup.map_map, ← pPrimeCore_map_iso 2 e, Subgroup.map_map]
-    rfl
-  rw [h2]
-  exact Subgroup.map_mono h1
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -44,7 +34,7 @@ theorem exists_quasi_e {x e : G} {K : Subgroup G} (hK : IsPCompIn 2 (centralizer
   have hAC : A ≤ centralizer ({x} : Set G) := inf_le_left
   set f : ↥A →* CentralizerBar x := projRes hAC with hf
   have hrange : f.range = centralizer ({bar x e} : Set (CentralizerBar x)) := by
-    rw [hf, range_projRes, hA, ← centralizer_closure_pair x e]
+    rw [hf, range_projRes, hA, ← centralizer_closure_pair_eq_inf x e]
     exact imgBar_centralizer_closure_pair hxe he
   have hodd : ¬ 2 ∣ Nat.card f.ker := not_two_dvd_card_ker_projRes hAC
   rcases hIe with hIe | hIe
@@ -81,7 +71,7 @@ theorem exists_quasi_e {x e : G} {K : Subgroup G} (hK : IsPCompIn 2 (centralizer
       rw [h1]
       exact hLb'sub.comap _
     have hsubIe : (Ie.subgroupOf f.range).IsSubnormal :=
-      isSubnormal_subgroupOf_trans hIeH hHr hsubIeH hsubH
+      fj_isSubnormal_subgroupOf_trans hIeH hHr hsubIeH hsubH
     set f' : ↥A →* ↥f.range := f.rangeRestrict with hf'
     have hf's : Function.Surjective f' := f.rangeRestrict_surjective
     let Vt : Subgroup ↥A := (Ie.subgroupOf f.range).comap f'

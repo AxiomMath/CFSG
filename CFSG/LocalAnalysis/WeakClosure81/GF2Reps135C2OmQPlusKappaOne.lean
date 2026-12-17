@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2OmQPlusWeightsAlg
 import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2OmPlusInvol
 public import CFSG.HardMathSupport.GuralnickMalle.EndFieldDescent.Basic
 public import CFSG.HardMathSupport.Meierfrankenfeld.GeneralFF.OffenderBasic
+import CFSG.Mathlib.RepresentationTheory.Basic
 
 public section
 
@@ -34,40 +35,6 @@ theorem omqPlusSevenRoots_of_five {n : ℕ} (hn : 5 ≤ n) :
   by
     intro m hm3 a b hab δ δ' hδ hδ' π s hs _ hx
     exact omq_exists_seven_orbit_roots hn hm3 hab hδ hδ' hs hx
-
-private theorem c2slomqk1_finrank_range_conj {G k V : Type*} [Group G] [Field k]
-    [AddCommGroup V] [Module k V] (ρ : Representation k G V) (g y : G) :
-    Module.finrank k (LinearMap.range (ρ (g * y * g⁻¹) - 1)) =
-      Module.finrank k (LinearMap.range (ρ y - 1)) := by
-  have hconj : ρ (g * y * g⁻¹) - 1 = ρ g * (ρ y - 1) * ρ (g⁻¹) := by
-    rw [map_mul, map_mul]
-    have h2 : ρ g * ρ (g⁻¹) = 1 := by rw [← map_mul, mul_inv_cancel, map_one]
-    calc ρ g * ρ y * ρ (g⁻¹) - 1 = (ρ g * ρ y - ρ g) * ρ (g⁻¹) := by rw [sub_mul, h2]
-      _ = ρ g * (ρ y - 1) * ρ (g⁻¹) := by rw [mul_sub, mul_one]
-  have hsurj : Function.Surjective (ρ (g⁻¹)) := fun b =>
-    ⟨ρ g b, by rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
-      one_apply_eq_self]⟩
-  have hrange : LinearMap.range (ρ g * (ρ y - 1) * ρ (g⁻¹)) =
-      (LinearMap.range (ρ y - 1)).map (ρ g) := by
-    rw [show ρ g * (ρ y - 1) * ρ (g⁻¹) =
-      (ρ g).comp ((ρ y - 1).comp (ρ (g⁻¹))) from rfl]
-    rw [LinearMap.range_comp, LinearMap.range_comp,
-      LinearMap.range_eq_top.mpr hsurj, Submodule.map_top]
-  have hleft : Function.LeftInverse (ρ (g⁻¹)) (ρ g) := fun v => by
-    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
-  have hright : Function.RightInverse (ρ (g⁻¹)) (ρ g) := fun v => by
-    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
-  let e : V ≃ₗ[k] V := LinearEquiv.ofBijective (ρ g) ⟨hleft.injective, hright.surjective⟩
-  rw [hconj, hrange]
-  exact e.finrank_map_eq (LinearMap.range (ρ y - 1))
-
-private lemma c2slomqk1_exists_ne_of_wt_ne {n : ℕ} (hn : 3 ≤ n) {F : Type} [Field F]
-    [Finite F] [CharP F 2] {m : ℕ} (hm : m = Nat.card Fˣ) (hodd : Odd m) {k : Type}
-    [Field k] (ι : F →+* k) {ν ν' : Fin n → ZMod m} (hne : ν ≠ ν') :
-    ∃ h ∈ (omPlusCurtisDatum n F hn).H, omqPlusWt ι ν h ≠ omqPlusWt ι ν' h := by
-  by_contra h
-  exact hne (omq_omPlus_wt_injective hn hm hodd ι (fun g hg =>
-    not_not.mp (fun hg' => h ⟨g, hg, hg'⟩)))
 
 private theorem c2slomqk1_transport {n : ℕ} (hn : 3 ≤ n) {F : Type} [Field F] [Finite F]
     [CharP F 2] {m : ℕ} (hm : m = Nat.card Fˣ) {k V : Type} [Field k] [AddCommGroup V]
@@ -205,14 +172,14 @@ theorem omq_omPlus_kappa_one_rank (h1 : OmqPlusWeightVector) (h2 : OmqRankFromWe
       rwa [hwf l] at h2l
     have hdistinct : ∀ l l', l ≠ l' →
         ∃ h ∈ D.H, omqPlusWt ι (u l) h ≠ omqPlusWt ι (u l') h :=
-      fun l l' hll' => c2slomqk1_exists_ne_of_wt_ne hn3 hm hmodd ι (fun h => hll' (hinj h))
+      fun l l' hll' => c2slomqnb_exists_wt_ne hn3 hm hmodd ι (fun h => hll' (hinj h))
     have hnorm : ∀ h ∈ D.H, (D.nW x)⁻¹ * h * (D.nW x) ∈ D.H := fun h hh =>
       (omq_omPlus_wt_conj hn3 hm ι hxr hs (0 : Fin n → ZMod m) hh).1
     have hmove' : ∀ l l', ∃ h ∈ D.H,
         omqPlusWt ι (u l) ((D.nW x)⁻¹ * h * (D.nW x)) ≠ omqPlusWt ι (u l') h := by
       intro l l'
       have hne : omqSignedAct π s (u l) ≠ u l' := (hmove l' l).symm
-      obtain ⟨h, hh, hval⟩ := c2slomqk1_exists_ne_of_wt_ne hn3 hm hmodd ι hne
+      obtain ⟨h, hh, hval⟩ := c2slomqnb_exists_wt_ne hn3 hm hmodd ι hne
       refine ⟨h, hh, ?_⟩
       have hc := omq_omPlus_wt_conj hn3 hm ι hxr hs (u l) hh
       rw [hc.2]
@@ -220,7 +187,7 @@ theorem omq_omPlus_kappa_one_rank (h1 : OmqPlusWeightVector) (h2 : OmqRankFromWe
     have hrank := h2 σ D.H (D.nW x) hnorm 7 (fun l => omqPlusWt ι (u l)) wl
       hwl_ne hwl_wt hdistinct hmove'
     rw [hxw] at hrank
-    rw [c2slomqk1_finrank_range_conj σ g' g] at hrank
+    rw [finrank_range_rep_conj_sub_one σ g' g] at hrank
     exact hrank
   exact glue (rootIdxD n i) (rootIdxD' n i) (-1) (-boolSign (rootSignD n i))
     (rootIdxD_ne n hn2 i) (Or.inr rfl)

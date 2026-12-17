@@ -67,7 +67,7 @@ private theorem even7_eq : even7 = (evenP (allPermsP 7 inferInstance)).map ev :=
 
 set_option maxHeartbeats 0 in
 open CFSG.Certificates.Kernel.PkCV in
-private theorem okSearch7_true_0 : okSearch7 = true := by
+public theorem okSearch7_true_0 : okSearch7 = true := by
   rw [okSearch7, okTau7_eq, okTau7_eq, inv7_eq, even7_eq, ← ev_cOf tauA7, ← ev_cOf tauB7,
     oTG_map ev ev_mul ev_inv ev_one ev_injective, oTG_map ev ev_mul ev_inv ev_one ev_injective]
   decide +kernel
@@ -77,15 +77,6 @@ end CertificateChecks.Batch5084
 namespace Certificates
 
 open CertificateChecks
-
-open CFSG in
-open CFSG.GH74 in
-open CFSG.GH74.GLS in
-open CFSG.GH74.GLS.C3 in
-open CFSG.GH74.GLS.C3.Prop121 in
-open Subgroup Equiv Perm CFSG.GH74.GLS CFSG.GH74.GLS.C3.Layer2.Model in
-theorem certificate5084 : okSearch7 = true := by
-  exact CertificateChecks.Batch5084.okSearch7_true_0
 
 end Certificates
 

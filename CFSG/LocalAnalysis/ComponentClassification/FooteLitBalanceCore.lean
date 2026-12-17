@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.FooteLitRankOneBranch
 public import CFSG.Adapters.GeneralizedFitting
 public import Certificates.Kernel.ThCent.Leaves
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitOddCoreReduction
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -16,25 +19,11 @@ open scoped commutatorElement
 
 variable {H : Type} [Group H] [Finite H]
 
-theorem eq_one_of_mem_isPGroup_of_mem_odd {P Y : Subgroup H} (hP : IsPGroup 2 P)
-    (hY : Odd (Nat.card Y)) {x : H} (hxP : x ∈ P) (hxY : x ∈ Y) : x = 1 := by
-  obtain ⟨k, hk⟩ := hP ⟨x, hxP⟩
-  have hk' : x ^ 2 ^ k = 1 := by
-    have h := congrArg Subtype.val hk
-    rwa [Subgroup.coe_pow, Subgroup.coe_one] at h
-  have hodd := odd_orderOf_of_mem_of_odd hY hxY
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one hk')
-  rcases j with _ | j
-  · rw [pow_zero] at hj
-    exact orderOf_eq_one_iff.mp hj
-  · rw [hj] at hodd
-    exact absurd hodd (Nat.not_odd_iff_even.mpr (Nat.even_pow.mpr ⟨even_two, Nat.succ_ne_zero j⟩))
-
 theorem commute_of_commute_centralizer {Q : Subgroup H} [Q.Normal] (hQ : IsPGroup 2 Q) {a y : H}
     (ha : orderOf a = 2) (hay : a * y = y * a) (hy : Odd (orderOf y))
     (hfix : ∀ q ∈ Q, q * a = a * q → y * q = q * y) : ∀ q ∈ Q, y * q = q * y := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hB : IsPGroup 2 (zpowers a) := isPGroup_zpowers_of_orderOf ha
+  have hB : IsPGroup 2 (zpowers a) := isPGroup_zpowers_of_orderOf_two ha
   have hya : Commute y a := (Commute.eq (Commute.symm (show Commute a y from hay)))
   have h := ThompsonAB.coprime_eq_one 2 hQ hB
     ((MulAut.conjNormal (H := Q)).comp (zpowers a).subtype) (MulAut.conjNormal y)
@@ -100,11 +89,11 @@ theorem le_pPrimeCore_of_commutator_le {a : H} (ha : orderOf a = 2) {X : Subgrou
     have hxa : x * a = a * x :=
       mem_centralizer_singleton_iff.mp (oddCoreOfCentralizer_le_centralizer a hxO)
     have hay : π a * π x = π x * π a := by rw [← map_mul, ← map_mul, hxa]
-    have hyodd : Odd (orderOf (π x)) := odd_orderOf_of_mem_of_odd hXqodd (mem_map_of_mem π hx)
+    have hyodd : Odd (orderOf (π x)) := ClassicalInvolution.Q3.PhilipHall.Frame.TwinExitPf12.odd_orderOf_of_mem_odd hXqodd (mem_map_of_mem π hx)
     have hOodd : Odd (Nat.card ((oddCoreOfCentralizer a).map π)) :=
       Odd.of_dvd_nat (odd_card_oddCoreOfCentralizer a)
         (Subgroup.card_map_dvd (H := oddCoreOfCentralizer a) π)
-    refine commute_of_commute_centralizer hMp (orderOf_mk_eq_two ha) hay hyodd
+    refine commute_of_commute_centralizer hMp (OddStandard.HigherRank.F3.Ident.orderOf_mk_pPrimeCore_two ha) hay hyodd
       (fun q hq hqa => ?_) m hm
     have hqC : q ∈ (centralizer ({a} : Set H)).map π := by
       rw [map_centralizer_mk ha, mem_centralizer_singleton_iff]
@@ -120,7 +109,7 @@ theorem le_pPrimeCore_of_commutator_le {a : H} (ha : orderOf a = 2) {X : Subgrou
     have h3 : ⁅π x, π c⁆ ∈ (oddCoreOfCentralizer a).map π := by
       rw [← map_commutatorElement]
       exact mem_map_of_mem π h1
-    have h4 := eq_one_of_mem_isPGroup_of_mem_odd hMp hOodd h2 h3
+    have h4 := eq_one_of_pgroup_of_odd hMp hOodd h2 h3
     rwa [commutatorElement_eq_one_iff_mul_comm] at h4
   have hFstar : Xq ≤ centralizer (CFSG.Open.genFittingFStar (H ⧸ N) : Set (H ⧸ N)) := by
     rw [le_centralizer_iff]
@@ -145,7 +134,7 @@ theorem le_pPrimeCore_of_commutator_le {a : H} (ha : orderOf a = 2) {X : Subgrou
   have hXZ : Xq ≤ Z := le_inf hFstar hXF
   intro x hx
   have h1 : π x = 1 :=
-    eq_one_of_mem_isPGroup_of_mem_odd hZp hXqodd (hXZ (mem_map_of_mem π hx)) (mem_map_of_mem π hx)
+    eq_one_of_pgroup_of_odd hZp hXqodd (hXZ (mem_map_of_mem π hx)) (mem_map_of_mem π hx)
   exact (QuotientGroup.eq_one_iff x).mp h1
 
 end CFSG.ComponentClassification.FooteLit

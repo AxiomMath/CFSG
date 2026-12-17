@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.SRC.Reduce
 public import CFSG.RankThree.PartOne.SRC.RankOneAux
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -23,7 +24,7 @@ theorem HasPair.map {p : ℕ} [Fact p.Prime] {A B : Type*} [Group A] [Group B] (
   · exact hT2.of_surjective (f.subgroupMap T) (f.subgroupMap_surjective T)
   · rw [Subgroup.card_map_of_injective hf, hc]
   · rintro _ ⟨x, hx, rfl⟩
-    exact CFSG.RankThree.PartOne.SRC.map_mem_normalizer_map f (hn hx)
+    exact map_mem_normalizer f (hn hx)
 
 theorem hasPair_of_centralizer {p : ℕ} [Fact p.Prime] {Y : Type*} [Group Y] {t : Y}
     (ht : orderOf t = 2) {E : Subgroup Y} (hE : IsElementaryAbelian p E) {k : ℕ} (hk : 4 ≤ k)

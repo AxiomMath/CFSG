@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.SuborbitFacts
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.OfMulEquivAux
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.ShapeCongr
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -15,13 +19,9 @@ section Iso
 
 variable {H H' : Type} [Group H] [Group H']
 
-private theorem isConj_map_iff {G G' : Type} [Group G] [Group G'] (e : G ≃* G') (x y : G) :
+public theorem isConj_map_iff {G G' : Type} [Group G] [Group G'] (e : G ≃* G') (x y : G) :
     IsConj (e x) (e y) ↔ IsConj x y :=
-  ⟨isConj_of_map_mulEquiv e, isConj_map_mulEquiv e⟩
-
-private theorem map_ne_iff {G G' : Type} [Group G] [Group G'] (e : G ≃* G') (x y : G) :
-    e x ≠ e y ↔ x ≠ y := by
-  simp only [ne_eq, e.injective.eq_iff]
+  ⟨isConj_of_equiv e, isConj_map_mulEquiv e⟩
 
 private theorem mem_tab4Base_map (e : H ≃* H') (a b y x : H) :
     e x ∈ tab4Base (e a) (e b) (e y) ↔ x ∈ tab4Base a b y := by
@@ -89,7 +89,7 @@ private theorem isShapeFiveB_Gx_mul_map (e : H ≃* H') (y x : H) :
   rw [← map_mul]
   exact isShapeFiveB_Gx_map e (y * x)
 
-private theorem mem_Gx_map (e : H ≃* H') (z x : H) : e x ∈ Gx (e z) ↔ x ∈ Gx z := by
+public theorem mem_Gx_map (e : H ≃* H') (z x : H) : e x ∈ Gx (e z) ↔ x ∈ Gx z := by
   rw [mem_Gx, mem_Gx, ← map_mul, ← map_mul, e.injective.eq_iff]
 
 private theorem HIsA_map_mul3 (e : H ≃* H') (a z b x : H) :
@@ -106,7 +106,7 @@ theorem nonempty_mulEquiv_inf_Gx_map (e : H ≃* H') (y c : H) :
     Nonempty (↥(Gx y ⊓ Gx c) ≃* ↥(Gx (e y) ⊓ Gx (e c))) := by
   refine ⟨(mapSubgroupMulEquiv e (Gx y ⊓ Gx c)).trans (MulEquiv.subgroupCongr ?_)⟩
   rw [Subgroup.map_inf_eq (Gx y) (Gx c) e.toMonoidHom e.injective,
-    map_centralizer_singleton e y, map_centralizer_singleton e c]
+    lmap_centralizer e y, lmap_centralizer e c]
 
 theorem natCard_Gx_map (e : H ≃* H') (y : H) : Nat.card ↥(Gx (e y)) = Nat.card ↥(Gx y) :=
   (Nat.card_congr (centralizerMulEquiv e y).toEquiv).symm
@@ -133,89 +133,63 @@ section Class
 
 variable {H : Type} [Group H]
 
-private theorem conj_eq_iff (g x y : H) : g * x * g⁻¹ = g * y * g⁻¹ ↔ x = y :=
-  (conj_injective (x := g)).eq_iff
-
 private theorem conj_ne_iff (g x y : H) : g * x * g⁻¹ ≠ g * y * g⁻¹ ↔ x ≠ y := by
-  simp only [ne_eq, conj_eq_iff]
-
-private theorem isConj_self_conj (g x : H) : IsConj x (g * x * g⁻¹) :=
-  isConj_iff.2 ⟨g, rfl⟩
-
-private theorem isConj_congr_right_conj (g b x : H) :
-    IsConj b (g * x * g⁻¹) ↔ IsConj b x :=
-  ⟨fun h => h.trans (isConj_self_conj g x).symm, fun h => h.trans (isConj_self_conj g x)⟩
-
-private theorem isConj_congr_left {b b' : H} (hb : IsConj b b') (c : H) :
-    IsConj b' c ↔ IsConj b c :=
-  ⟨fun h => hb.trans h, fun h => (isConj_comm.mp hb).trans h⟩
-
-private theorem conj_center {a : H} (ha : a ∈ Subgroup.center H) (g : H) :
-    g * a * g⁻¹ = a := by
-  rw [Subgroup.mem_center_iff.mp ha g]
-  simp
+  simp only [ne_eq, conj_eq_conj_iff]
 
 private theorem conj_mul_center {a : H} (ha : a ∈ Subgroup.center H) (y g : H) :
     g * (a * y) * g⁻¹ = a * (g * y * g⁻¹) := by
-  rw [← conj_mul, conj_center ha g]
-
-private theorem isConj_mul_center {a : H} (ha : a ∈ Subgroup.center H) {z z' : H}
-    (hz : IsConj z z') : IsConj (a * z) (a * z') := by
-  rw [isConj_iff] at hz ⊢
-  obtain ⟨g, hg⟩ := hz
-  refine ⟨g, ?_⟩
-  rw [← conj_mul, conj_center ha g, hg]
+  rw [← conj_mul, conj_of_central ha g]
 
 private theorem mem_tab4Base_conj {a : H} (ha : a ∈ Subgroup.center H) (b y x g : H) :
     g * x * g⁻¹ ∈ tab4Base a b (g * y * g⁻¹) ↔ x ∈ tab4Base a b y := by
   simp only [tab4Base, Set.mem_ofPred_eq]
   constructor
   · rintro ⟨h1, h2, h3⟩
-    refine ⟨(isConj_congr_right_conj g b x).mp h1, (conj_ne_iff g x y).mp h2, ?_⟩
+    refine ⟨(isConj_conj_right g b x).mp h1, (conj_ne_iff g x y).mp h2, ?_⟩
     rw [← conj_mul_center ha y g] at h3
     exact (conj_ne_iff g x (a * y)).mp h3
   · rintro ⟨h1, h2, h3⟩
-    refine ⟨(isConj_congr_right_conj g b x).mpr h1, (conj_ne_iff g x y).mpr h2, ?_⟩
+    refine ⟨(isConj_conj_right g b x).mpr h1, (conj_ne_iff g x y).mpr h2, ?_⟩
     rw [← conj_mul_center ha y g]
     exact (conj_ne_iff g x (a * y)).mpr h3
 
 private theorem mem_tab6Base_conj (a z y x g : H) :
     g * x * g⁻¹ ∈ tab6Base a z (g * y * g⁻¹) ↔ x ∈ tab6Base a z y := by
   simp only [tab6Base, Set.mem_ofPred_eq]
-  exact and_congr (isConj_congr_right_conj g (a * z) x) (conj_ne_iff g x y)
+  exact and_congr (isConj_conj_right g (a * z) x) (conj_ne_iff g x y)
 
 private theorem HIsA_conj (a z b y x g : H) :
     HIsA a z b (g * (y * x) * g⁻¹) ↔ HIsA a z b (y * x) := by
   unfold HIsA
-  rw [isConj_congr_right_conj g a (y * x), isConj_congr_right_conj g (a * z) (y * x),
-    isConj_congr_right_conj g b (y * x)]
+  rw [isConj_conj_right g a (y * x), isConj_conj_right g (a * z) (y * x),
+    isConj_conj_right g b (y * x)]
 
 private theorem HIsB_conj (z z₁ y x g : H) :
     HIsB z z₁ (g * (y * x) * g⁻¹) ↔ HIsB z z₁ (y * x) := by
   unfold HIsB
-  rw [isConj_congr_right_conj g z (y * x), isConj_congr_right_conj g z₁ (y * x)]
+  rw [isConj_conj_right g z (y * x), isConj_conj_right g z₁ (y * x)]
 
 private theorem HIsA_conj_pow (a z b y x g : H) (n : ℕ) :
     HIsA a z b (g * (y * x) ^ n * g⁻¹) ↔ HIsA a z b ((y * x) ^ n) := by
   unfold HIsA
-  rw [isConj_congr_right_conj g a ((y * x) ^ n),
-    isConj_congr_right_conj g (a * z) ((y * x) ^ n),
-    isConj_congr_right_conj g b ((y * x) ^ n)]
+  rw [isConj_conj_right g a ((y * x) ^ n),
+    isConj_conj_right g (a * z) ((y * x) ^ n),
+    isConj_conj_right g b ((y * x) ^ n)]
 
 private theorem HIsB_conj_pow (z z₁ y x g : H) (n : ℕ) :
     HIsB z z₁ (g * (y * x) ^ n * g⁻¹) ↔ HIsB z z₁ ((y * x) ^ n) := by
   unfold HIsB
-  rw [isConj_congr_right_conj g z ((y * x) ^ n),
-    isConj_congr_right_conj g z₁ ((y * x) ^ n)]
+  rw [isConj_conj_right g z ((y * x) ^ n),
+    isConj_conj_right g z₁ ((y * x) ^ n)]
 
 private theorem conj_pow_mul_eq {a : H} (ha : a ∈ Subgroup.center H) (y x g : H) (n : ℕ) :
     g * (y * x) ^ n * g⁻¹ = a ↔ (y * x) ^ n = a := by
   constructor
   · intro h
-    have h' : g * (y * x) ^ n * g⁻¹ = g * a * g⁻¹ := by rw [h, conj_center ha g]
-    exact (conj_eq_iff g ((y * x) ^ n) a).mp h'
+    have h' : g * (y * x) ^ n * g⁻¹ = g * a * g⁻¹ := by rw [h, conj_of_central ha g]
+    exact (conj_eq_conj_iff g ((y * x) ^ n) a).mp h'
   · intro h
-    rw [h, conj_center ha g]
+    rw [h, conj_of_central ha g]
 
 private theorem orderOf_conj_mul (y x g : H) :
     orderOf (g * (y * x) * g⁻¹) = orderOf (y * x) := by
@@ -237,14 +211,14 @@ private theorem isShapeFiveB_Gx_conj (y x g : H) :
 theorem HIsA_congr {a z z' b b' : H} (ha : a ∈ Subgroup.center H) (hz : IsConj z z')
     (hb : IsConj b b') (x : H) : HIsA a z' b' x ↔ HIsA a z b x := by
   unfold HIsA
-  refine or_congr Iff.rfl (or_congr ?_ (isConj_congr_left hb x))
+  refine or_congr Iff.rfl (or_congr ?_ (gamma_isConj_iff hb x))
   exact ⟨fun h => (isConj_mul_center ha hz).trans h,
     fun h => (isConj_mul_center ha hz).symm.trans h⟩
 
 theorem HIsB_congr {z z' z₁ z₁' : H} (hz : IsConj z z') (hz₁ : IsConj z₁ z₁') (x : H) :
     HIsB z' z₁' x ↔ HIsB z z₁ x := by
   unfold HIsB
-  exact or_congr (isConj_congr_left hz x) (isConj_congr_left hz₁ x)
+  exact or_congr (gamma_isConj_iff hz x) (gamma_isConj_iff hz₁ x)
 
 private theorem isConj_congr_eq {p q : H} (h : IsConj p q) : IsConj q = IsConj p := by
   funext c

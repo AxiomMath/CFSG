@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEightMinus.NativeSylow
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeClasses
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import Certificates.Kernel.OmegaEight.Bridge3002
 
 public noncomputable section
 
@@ -11,8 +13,7 @@ open CFSG.Certificates CFSG.Certificates.Native CFSG.Monster.B.Co2 CFSG.Monster.
 open CFSG.ComponentClassification.J2Cover CFSG.Sporadic.Th.Native CFSG.Sporadic.Schreier
 open CFSG.Sporadic.Schreier.Native
 open CFSG.EvenSmallLie.OmegaEight (wordsOf pushWords_getElem! chain_strong_spec chain_word_mem
-  permOfArr_eq_of_rep getElem!_rawInvs' zpowers_le_normalizer_of_commute letters_of_all
-  getD_mem_of_lt matMulM idCode matMulM_lt idCode_lt conjW)
+  permOfArr_eq_of_rep letters_of_all matMulM idCode matMulM_lt idCode_lt conjW)
 
 theorem sylowW_spec {w : List ℤ} (hw : lettersOK 9 w = true) :
     Rep 136 (sylowW w) (permOfArr 136 (sylowW w)) ∧ permOfArr 136 (sylowW w) ∈ sylowT :=
@@ -97,7 +98,7 @@ theorem repPerm_spec {j : ℕ} (hj : j < 36) :
 
 theorem sylowReps_ok :
     (repArrs.all fun r => ordTest 136 2 (arrTable 136 r)) = true := by
-  have h := sylowReps_check
+  have h := CertificateChecks.KernelO8.sylowReps_kM
   simp only [sylowRepsLitCheck, Bool.and_eq_true] at h
   exact h.1
 
@@ -207,7 +208,7 @@ theorem invs_ok :
       (∀ t ∈ conjArrs ++ mainArrs ++ repArrs, isInvA 136 t (invCand 136 t) = true) ∧
       (∀ ws ∈ cent0Words, ∀ w ∈ ws, isInvA 136 (omegaW w) (invCand 136 (omegaW w)) = true) ∧
       ∀ w ∈ fgWords, isInvA 136 (omegaW w) (invCand 136 (omegaW w)) = true := by
-  have h := invs_check
+  have h := CertificateChecks.KernelO8.invs_kM
   simp only [invsCheck, Bool.and_eq_true, List.all_eq_true, List.mem_range] at h
   exact ⟨h.1.1.1, h.1.1.2, h.1.2, h.2⟩
 
@@ -216,7 +217,7 @@ theorem sylowRepsCheck_ok : ∀ j < 36,
         (omegaBase.map Fin.val).toArray 0 (repArrs.getD j #[]) = decide (repTypes.getD j 0 < 3) ∧
       eqA 136 (conjArr (conjArrs.getD j #[]) (mainArrs.getD (repTypes.getD j 0) #[]))
         (repArrs.getD j #[]) = true := by
-  have h := sylowReps_check
+  have h := CertificateChecks.KernelO8.sylowReps_kM
   simp only [sylowRepsLitCheck, Bool.and_eq_true, List.all_eq_true, List.mem_range,
     beq_iff_eq] at h
   exact h.2
@@ -224,7 +225,7 @@ theorem sylowRepsCheck_ok : ∀ j < 36,
 theorem conjPerm_inv_spec {j : ℕ} (hj : j < 36) :
     Rep 136 (invCand 136 (conjArrs.getD j #[])) (conjPerm j)⁻¹ :=
   rep_inv_of_isInvA (conjPerm_spec hj).1 (invs_ok.2.1 _ (List.mem_append_left _
-    (List.mem_append_left _ (getD_mem_of_lt (by simpa [conjArrs, conjWords_length] using hj)))))
+    (List.mem_append_left _ (getD_mem_listT (by simpa [conjArrs, conjWords_length] using hj)))))
 
 theorem conj_mainPerm {j : ℕ} (hj : j < 36) :
     conjPerm j * mainPerm (repTypes.getD j 0) * (conjPerm j)⁻¹ = repPerm j :=
@@ -239,7 +240,7 @@ theorem repPerm_mem_omegaT_iff {j : ℕ} (hj : j < 36) :
 
 theorem cent0_ok : ∀ i < 5, ∀ w ∈ cent0Words.getD i [],
     commArr (omegaW w) (mainArrs.getD i #[]) = true := by
-  have h := cent0_check
+  have h := CertificateChecks.KernelO8.cent0_kM
   simp only [cent0Check, List.all_eq_true, List.mem_range] at h
   exact h
 
@@ -248,7 +249,7 @@ theorem centPerm_comm
     centPerm i k * mainPerm i = mainPerm i * centPerm i k :=
   eq_of_eqA (rep_compA (centPerm_spec hi k).1 (mainPerm_spec hi).1)
     (rep_compA (mainPerm_spec hi).1 (centPerm_spec hi k).1)
-    (cent0_ok i hi _ (getD_mem_of_lt hk))
+    (cent0_ok i hi _ (getD_mem_listT hk))
 
 @[expose] def dGroup (x : Equiv.Perm (Fin 136)) : Subgroup (Equiv.Perm (Fin 136)) :=
   (omegaT ⊔ Subgroup.zpowers x) ⊓ Subgroup.centralizer {x}
@@ -275,7 +276,7 @@ theorem repGens_spec
       Rep 136 (invCand 136 ((repGens j).getD l #[]))
         (permOfArr 136 ((repGens j).getD l #[]))⁻¹ ∧
       permOfArr 136 ((repGens j).getD l #[]) ∈ dGroup (repPerm j) := by
-  have hinv := invs_ok.1 j hj _ (getD_mem_of_lt (d := #[]) hl)
+  have hinv := invs_ok.1 j hj _ (getD_mem_listT (d := #[]) hl)
   obtain ⟨h1, h2⟩ := rep_permOfArr hinv
   refine ⟨h1, h2, ?_⟩
   rw [repGens_length] at hl

@@ -7,6 +7,10 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.Lemma212Inputs
 public import CFSG.LocalAnalysis.RankThreeTheoremC.IsolatedPlanes
 public import CFSG.Open.GLADefs
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -25,28 +29,6 @@ open scoped commutatorElement
     ∀ d ∈ L, d ≠ 1 → d ^ p = 1 →
       GLAPLayer p (centralizer ({d} : Set X)) = ⊥ ∧
       GLAPPrimeCoreOf p (centralizer ({d} : Set X)) = ⊥
-
-theorem center_eq_bot_of_simple_nonabelian {G : Type*} [Group G] [IsSimpleGroup G]
-    (hnab : ∃ a b : G, a * b ≠ b * a) : center G = ⊥ := by
-  rcases (inferInstance : (center G).Normal).eq_bot_or_eq_top with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    have := Subgroup.mem_center_iff.1 (h ▸ Subgroup.mem_top a) b
-    exact hab this.symm
-
-theorem isPerfect_of_simple_nonabelian' {G : Type*} [Group G] [IsSimpleGroup G]
-    (hnab : ∃ a b : G, a * b ≠ b * a) : Group.IsPerfect G := by
-  refine ⟨?_⟩
-  rcases (inferInstance : (commutator G).Normal).eq_bot_or_eq_top with h | h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    apply hab
-    have h1 : ⁅a, b⁆ ∈ commutator G := commutator_mem_commutator (Subgroup.mem_top a)
-      (Subgroup.mem_top b)
-    rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at h1
-    exact h1
-  · exact h
 
 theorem i294Alt_false {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) {X : Type} [Group X] [Finite X]
     (L : Subgroup X) [L.Normal] [IsSimpleGroup L] (hnab : ∃ a b : L, a * b ≠ b * a) {n : ℕ}
@@ -68,8 +50,8 @@ theorem i294Alt_false {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) {X : Type} [Group
         _ = g * h := by group
     rw [hcen, Subgroup.mem_bot] at hgc
     exact hgc
-  have : Group.IsPerfect L := isPerfect_of_simple_nonabelian' hnab
-  have hcenter : center L = ⊥ := center_eq_bot_of_simple_nonabelian hnab
+  have : Group.IsPerfect L := Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hnab
+  have hcenter : center L = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab
   let e' : (L ⧸ center L) ≃* alternatingGroup (Fin n) :=
     (QuotientGroup.quotientMulEquivOfEq hcenter).trans (QuotientGroup.quotientBot.trans e)
   have h1 := CFSG.SectionRank.pRank_top_le_of_injective hp.one_lt ι hι

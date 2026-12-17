@@ -44,10 +44,10 @@ theorem pt_step_two {k : ℕ} (hk : k < nPts) :
   rfl
 
 theorem alpha_lt
-    {k : ℕ} (hk : k < nPts) : ap orb.alpha k < nPts := (core_facts.alpha k hk).1
+    {k : ℕ} (hk : k < nPts) : ap orb.alpha k < nPts := (CertificateChecks.KernelFi24OrbL.core_facts_proved.alpha k hk).1
 
 theorem beta_lt
-    {k : ℕ} (hk : k < nPts) : ap orb.beta k < nPts := (core_facts.beta k hk).1
+    {k : ℕ} (hk : k < nPts) : ap orb.beta k < nPts := (CertificateChecks.KernelFi24OrbL.core_facts_proved.beta k hk).1
 
 theorem edges :
     ∀ k < nPts, a • pt k = pt (ap orb.alpha k) ∧ b • pt k = pt (ap orb.beta k) := by
@@ -55,23 +55,19 @@ theorem edges :
   constructor
   · apply Sub781.ext'
     rw [smul_sp, mat_a]
-    exact (core_facts.alpha k hk).2
+    exact (CertificateChecks.KernelFi24OrbL.core_facts_proved.alpha k hk).2
   · apply Sub781.ext'
     rw [smul_sp, mat_b]
-    exact (core_facts.beta k hk).2
+    exact (CertificateChecks.KernelFi24OrbL.core_facts_proved.beta k hk).2
 
 theorem form_rows_inj
     {i j : ℕ} (hi : i < nPts) (hj : j < nPts) (h : pt i = pt j) : i = j :=
-  core_facts.inj i hi j hj (congrArg Sub781.sp h)
-
-theorem pt_inj
-    {i j : ℕ} (hi : i < nPts) (hj : j < nPts) (h : pt i = pt j) : i = j :=
-  form_rows_inj hi hj h
+  CertificateChecks.KernelFi24OrbL.core_facts_proved.inj i hi j hj (congrArg Sub781.sp h)
 
 theorem tree_facts : ∀ i < nPts, 0 < i → ap orb.par i < i ∧
     ((ap orb.lab i = 1 ∧ ap orb.alpha (ap orb.par i) = i) ∨
       (ap orb.lab i = 2 ∧ ap orb.beta (ap orb.par i) = i)) :=
-  fun _ hi h0 => core_facts.tree _ hi h0
+  fun _ hi h0 => CertificateChecks.KernelFi24OrbL.core_facts_proved.tree _ hi h0
 
 theorem orbit_hyps :
     (∀ i < nPts, ap orb.alpha i < nPts ∧ a • pt i = pt (ap orb.alpha i)) ∧
@@ -84,7 +80,7 @@ theorem orbit_eq : MulAction.orbit J (pt 0) = pt '' Set.Iio nPts :=
 
 @[expose] noncomputable def ptEquiv :
     Fin 306936 ≃ MulAction.orbit J (pt 0) :=
-  orbitEquiv closure_ab (by norm_num) pt (fun i hi j hj h => pt_inj hi hj h)
+  orbitEquiv closure_ab (by norm_num) pt (fun i hi j hj h => CFSG.Sporadic.Fi24.form_rows_inj hi hj h)
     orbit_hyps.1 orbit_hyps.2 (ap orb.par) (ap orb.lab) tree_facts
 
 theorem ptEquiv_apply (i : Fin 306936) : (ptEquiv i : Sub781) = pt i.val := rfl
@@ -112,7 +108,7 @@ theorem smul_eq_iff
   · rintro rfl; exact (pt_smul g i).symm
   · intro h
     apply Fin.ext
-    apply pt_inj (by rw [nPts_eq]; exact (g • i).isLt) (by rw [nPts_eq]; exact j.isLt)
+    apply CFSG.Sporadic.Fi24.form_rows_inj (by rw [nPts_eq]; exact (g • i).isLt) (by rw [nPts_eq]; exact j.isLt)
     rw [pt_smul, h]
 
 theorem idx_eq_iff

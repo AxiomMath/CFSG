@@ -15,17 +15,6 @@ open CFSG.ClassicalInvolution.Q3.TC.Thin
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem twinSet_conjSub_eq_image {Ω : Set (Subgroup G)} (hΩ : ConjInvariant Ω) (g : G)
-    (L : Subgroup G) : twinSet Ω (conjSub g L) = conjSub g '' twinSet Ω L := by
-  refine Set.Subset.antisymm ?_ ?_
-  · intro M hM
-    refine ⟨conjSub g⁻¹ M, ?_, conjSub_conjSub_inv g M⟩
-    have hM' := twinSet_conj hΩ hM g⁻¹
-    rwa [conjSub_inv_conjSub] at hM'
-  · rintro _ ⟨J, hJ, rfl⟩
-    exact twinSet_conj hΩ hJ g
-
 namespace EndHyp
 
 variable {Ω : Set (Subgroup G)}
@@ -36,7 +25,7 @@ theorem ncard_twinSet_eq_four_of_muIsoWylD4 (h : EndHyp Ω)
   obtain ⟨R, hRΩ, hRD⟩ := h.exists_mem_dSet hW
   have hR4 := (h.ncard_twinSet_of_mem_dSet h.kPerp_eq_twinSet hW hRD).2.2 hWyl
   obtain ⟨g, rfl⟩ := h.thmD.trans R hRΩ K hK
-  rw [twinSet_conjSub_eq_image h.thmD.hyp.conjInvariant g R,
+  rw [dict_twinSet_conj_image h.thmD.hyp.conjInvariant g R,
     Set.ncard_image_of_injective _ (conjSub_injective g), hR4]
 
 end EndHyp

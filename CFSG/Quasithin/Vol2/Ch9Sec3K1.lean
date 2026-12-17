@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch9Sec3Cart
 public import CFSG.Quasithin.Vol2.Ch9Sec3Facts
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34Lem518D5
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 

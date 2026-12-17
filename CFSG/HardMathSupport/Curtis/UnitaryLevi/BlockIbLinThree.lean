@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Curtis.UnitaryLevi.BlockIbLinDesc
 public import CFSG.HardMathSupport.Curtis.UnitaryLevi.BlockIbLinThreeLevi
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -87,7 +88,7 @@ theorem blockIb_cyclic_three (hP : BlockIbParab Lb Pb) (hD : BlockIbData Lb Pb D
     · exact ⟨MulAut.conj g⁻¹, hJg⟩
     · obtain ⟨κ₀, hκ₀⟩ := LinA.exists_aut_plane_to_point (K := GaloisField 2 f)
       refine ⟨κ₀ * MulAut.conj g⁻¹, ?_⟩
-      rw [LinA.map_toMonoidHom_mul', hJg, hκ₀]
+      rw [map_mulAut_mul, hJg, hκ₀]
   have hDp := barD_perfect hPL hD.Dperf hD.Dle e
   have hDJ : barD D hPL e ≤ Jb := barD_le hPL e
   set b := padicValNat 3 (Nat.card (GaloisField 2 f) ^ 2 - 1) with hb

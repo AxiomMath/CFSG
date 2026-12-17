@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiTypes
 import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 import CFSG.Quasithin.Background.A318PC4
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -10,7 +11,7 @@ namespace CFSG.RankThree.PartTwo.Sec13.Ronan138S
 
 open CFSG Matrix
 open CFSG.RankThree.PartTwo.Sec4 (PiField ModThree Type123)
-open CFSG.RankThree.PartTwo.Sec4 (zPi exists_tau exists_scalar_of_mem_zPi coe_scalar_eq_smul
+open CFSG.RankThree.PartTwo.Sec4 (zPi exists_tau exists_scalar_of_mem_zPi
   exists_scalar_of_mk_mul_comm exists_mul_pow_mem_statedScalars_of_irred card_le_nine_of_heis)
 open CFSG.Open (StatedScalars)
 

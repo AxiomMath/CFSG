@@ -3,6 +3,10 @@ module
 public import Mathlib
 public import Certificates.Data.CFSGNative.Th.Core
 public import CFSG.Blueprint.NativeSporadic
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Blueprint.NativeSporadic_3
 
 public section
 
@@ -360,11 +364,6 @@ theorem frTable_getElem! (rows : Array V4) {n : ℕ} (hn : n < 31 * 256) :
   unfold frTable
   rw [Array.getElem_ofFn]
 
-private theorem byte_toNat (w s : UInt64) :
-    ((w >>> s) &&& 0xFF).toNat = w.toNat >>> (s.toNat % 64) % 256 := by
-  rw [UInt64.toNat_and, UInt64.toNat_shiftRight, show (0xFF : UInt64).toNat = 2 ^ 8 - 1 from rfl,
-    Nat.and_two_pow_sub_one_eq_mod]
-
 theorem frByte_eq (rows : Array V4) {base : ℕ} (hb : base % 256 = 0) (hlt : base < 31 * 256)
     (w s : UInt64) (acc : V4) :
     frByte (frTable rows) base w s acc =
@@ -436,13 +435,6 @@ private theorem foldl_frByte_wf {rows : Array V4} (hrows : ∀ x ∈ rows, x.wf 
     rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
     exact frByte_wf hrows (by omega) (by omega) _ _ (ih (by omega))
 
-private theorem sum_range_mul_eq {M : Type*} [AddCommMonoid M] (f : ℕ → M) {n a b : ℕ}
-    (h : n = b * a) : ∑ j ∈ range n, f j = ∑ i ∈ range a, ∑ j ∈ range b, f (b * i + j) := by
-  subst h
-  induction a with
-  | zero => simp
-  | succ a ih => rw [Nat.mul_succ, sum_range_add, ih, sum_range_succ]
-
 theorem frWord_toVec (rows : Array V4) (v : V4) {W base : ℕ} {w : UInt64} (hW : W < 3)
     (hbase : base = 2048 * W) (hw : w = v.word W) (acc : V4) :
     (frWord (frTable rows) base w acc).toVec = acc.toVec + ∑ m ∈ range 64,
@@ -507,20 +499,12 @@ theorem frApply_frTable_wf {rows : Array V4} (hrows : ∀ x ∈ rows, x.wf = tru
 theorem rowsMatrix_apply (r : Array V4) (i j : Fin 248) :
     rowsMatrix r i j = (r[i.val]?.getD V4.zero).toVec j := rfl
 
-theorem wsChar_eq_asciiWhitespace : wsChar = CFSG.Blueprint.NativeSporadic.asciiWhitespace := by
-  funext c; unfold wsChar; rfl
-
 theorem decode_apply_eq_decodeEntries (s : String) (i j : Fin 248) :
     CFSG.Blueprint.NativeSporadic.decode 2 248 1 s i j =
       (((decodeEntries s)[i.val * 248 + j.val]?.getD 0 : ℕ) : ZMod 2) := by
   unfold decodeEntries
-  rw [wsChar_eq_asciiWhitespace]
+  rw [J3.wsChar_eq_asciiWhitespace]
   rfl
-
-private theorem natCast_zmod_two (n : ℕ) :
-    (n : ZMod 2) = if (n % 2 == 1) = true then 1 else 0 := by
-  rw [← ZMod.natCast_mod]
-  rcases Nat.mod_two_eq_zero_or_one n with h | h <;> simp [h]
 
 theorem rowsOf_size (s : String) : (rowsOf s).size = 248 := by
   unfold rowsOf; exact Array.size_ofFn
@@ -535,7 +519,7 @@ theorem rowsMatrix_rowsOf (s : String) :
   unfold rowsOf
   rw [getElem?_ofFn_getD]
   unfold rowOfEntries
-  rw [V4.toVec_ofFn, List.getElem?_toArray, natCast_zmod_two]
+  rw [V4.toVec_ofFn, List.getElem?_toArray, natCast_zmod_two']
 
 theorem transposeRows_size (r : Array V4) : (transposeRows r).size = 248 := by
   unfold transposeRows; exact Array.size_ofFn
@@ -616,9 +600,6 @@ theorem frApply_transposeRows_toVec (r : Array V4) (v : V4) :
   have := congrFun (congrFun (rowsMatrix_transposeRows r) j) i
   rw [rowsMatrix_apply, Matrix.transpose_apply] at this
   rw [this, mul_comm]
-
-private theorem zmod_two_cases (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  revert a; decide
 
 private theorem vec_add_self (x : Fin 248 → ZMod 2) : x + x = 0 := by
   funext i; exact CharTwo.add_self_eq_zero (x i)
@@ -741,7 +722,7 @@ theorem keyPlane_eq_span (k : Key) :
     · exact ⟨0, 1, by simp⟩
     · exact ⟨1, 1, by simp⟩
   · rintro ⟨a, b, rfl⟩
-    rcases zmod_two_cases a with rfl | rfl <;> rcases zmod_two_cases b with rfl | rfl <;> simp
+    rcases zmod2_cases a with rfl | rfl <;> rcases zmod2_cases b with rfl | rfl <;> simp
 
 theorem linearIndependent_of_isCanonical {k : Key} (hk : k.isCanonical = true) :
     LinearIndependent (ZMod 2) ![k.u.toVec, k.v.toVec] := by
@@ -751,8 +732,8 @@ theorem linearIndependent_of_isCanonical {k : Key} (hk : k.isCanonical = true) :
   have h3' := Ne.symm h3
   rw [LinearIndependent.pair_iffₛ]
   intro s t s' t' hst
-  rcases zmod_two_cases s with rfl | rfl <;> rcases zmod_two_cases t with rfl | rfl <;>
-    rcases zmod_two_cases s' with rfl | rfl <;> rcases zmod_two_cases t' with rfl | rfl <;>
+  rcases zmod2_cases s with rfl | rfl <;> rcases zmod2_cases t with rfl | rfl <;>
+    rcases zmod2_cases s' with rfl | rfl <;> rcases zmod2_cases t' with rfl | rfl <;>
     simp [vec_add_eq_zero_iff, vec_zero_eq_add_iff, h1, h2, h3, h1', h2', h3'] at hst ⊢
 
 theorem keyPlane_imageKey (r : Array V4) (k : Key) :

@@ -3,22 +3,14 @@ module
 public import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
 public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.Tactic.NoncommRing
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.UCK.PairSpLem
 
 variable {W : Type} [AddCommGroup W] [Module (ZMod 2) W]
-
-theorem add_self_eq_zero' {M : Type*} [AddCommGroup M] [Module (ZMod 2) M] (x : M) :
-    x + x = 0 := by
-  have h : ((1 : ZMod 2) + 1) • x = 0 := by
-    have h1 : (1 : ZMod 2) + 1 = 0 := by decide
-    rw [h1, zero_smul]
-  rwa [add_smul, one_smul] at h
-
-theorem neg_eq_self' {M : Type*} [AddCommGroup M] [Module (ZMod 2) M] (x : M) : -x = x :=
-  neg_eq_of_add_eq_zero_right (add_self_eq_zero' x)
 
 theorem bil_comm_of_alt {B : LinearMap.BilinForm (ZMod 2) W} (hAlt : B.IsAlt) (x y : W) :
     B x y = B y x := by
@@ -120,11 +112,5 @@ theorem pow_four_eq_one_of_sub_one_cube {R : Type*} [Ring R] (h2 : (2 : R) = 0) 
     have : y ^ 4 = (y ^ 2) ^ 2 := by rw [← pow_mul]
     rw [this, e2, hsq, ← pow_mul]
   rw [e4, h4, zero_add]
-
-theorem end_two_eq_zero {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] :
-    (2 : Module.End (ZMod 2) V) = 0 := by
-  ext x
-  simp [two_smul]
-  exact add_self_eq_zero' x
 
 end CFSG.LocalAnalysis.UniquenessCase.UCK.PairSpLem

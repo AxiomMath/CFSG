@@ -18,7 +18,7 @@ theorem noncentralSylow_kernel_normalizer_growth
     ∃ x : G, x ∈ T ∧ x ∈ f.ker ∧
       x ∈ Subgroup.normalizer (W : Set G) ∧ x ∉ W := by
   have hgrowth := pSubgroup_lt_normalizer_intersection p hp W T hT hWT
-  obtain ⟨y, hy, hyW⟩ := IsConcreteLE.exists_of_lt hgrowth
+  obtain ⟨y, hy, hyW⟩ := exists_mem_notMem_of_lt hgrowth
   have hyimage : f y ∈ W.map f := by
     rw [himages]
     exact Subgroup.mem_map_of_mem f hy.1

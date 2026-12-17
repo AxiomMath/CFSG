@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.SzG11TensorA
 public import Mathlib.Algebra.Module.ZMod
 public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.Tactic.Positivity.Finset
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -43,16 +44,6 @@ theorem isScalarTower_moduleOfAlgHom (κ : K →ₐ[ZMod 2] Module.End (ZMod 2) 
   refine ⟨fun r k x => ?_⟩
   rw [moduleOfAlgHom_smul, moduleOfAlgHom_smul, map_smul]
   rfl
-
-theorem finrank_zmod_two_eq_two [Finite K] (hK : Nat.card K = 4) :
-    Module.finrank (ZMod 2) K = 2 := by
-  classical
-  have : Fintype K := Fintype.ofFinite K
-  have hcard := Module.card_fintype (Module.finBasis (ZMod 2) K)
-  rw [ZMod.card, Fintype.card_fin] at hcard
-  have hK' : Fintype.card K = 4 := by rw [Fintype.card_eq_nat_card, hK]
-  rw [hK'] at hcard
-  exact Nat.pow_right_injective (le_refl 2) (hcard.symm.trans (by norm_num))
 
 theorem two_mul_finrank_eq [Finite K] [Finite I] (hK : Nat.card K = 4)
     (κ : K →ₐ[ZMod 2] Module.End (ZMod 2) I) :

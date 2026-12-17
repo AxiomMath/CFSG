@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartTwo.Sec14.Item148ONLocProofMax
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.AltSixCentralizer
 public import CFSG.Sporadic.He.Setup
 public import CFSG.Sporadic.Suz.Simple
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -13,34 +16,6 @@ attribute [local irreducible] dotProduct
 
 open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.LocalRank CFSG.RankThree.GroupTheory
   CFSG.RankThree.Native.ONTriple Subgroup
-
-theorem mem_sup_of_commute {G : Type*} [Group G] {H K : Subgroup G}
-    (hc : ∀ h ∈ H, ∀ k ∈ K, h * k = k * h) {g : G} (hg : g ∈ H ⊔ K) :
-    ∃ h ∈ H, ∃ k ∈ K, g = h * k := by
-  let S : Subgroup G :=
-    { carrier := {g | ∃ h ∈ H, ∃ k ∈ K, g = h * k}
-      one_mem' := ⟨1, one_mem _, 1, one_mem _, by simp⟩
-      mul_mem' := by
-        rintro _ _ ⟨h₁, hh₁, k₁, hk₁, rfl⟩ ⟨h₂, hh₂, k₂, hk₂, rfl⟩
-        refine ⟨h₁ * h₂, mul_mem hh₁ hh₂, k₁ * k₂, mul_mem hk₁ hk₂, ?_⟩
-        have := hc h₂ hh₂ k₁ hk₁
-        calc h₁ * k₁ * (h₂ * k₂) = h₁ * (k₁ * h₂) * k₂ := by group
-          _ = h₁ * (h₂ * k₁) * k₂ := by rw [this]
-          _ = h₁ * h₂ * (k₁ * k₂) := by group
-      inv_mem' := by
-        rintro _ ⟨h, hh, k, hk, rfl⟩
-        refine ⟨h⁻¹, inv_mem hh, k⁻¹, inv_mem hk, ?_⟩
-        have := hc h⁻¹ (inv_mem hh) k⁻¹ (inv_mem hk)
-        rw [mul_inv_rev, this] }
-  have hle : H ⊔ K ≤ S := sup_le (fun h hh => ⟨h, hh, 1, one_mem _, by simp⟩)
-    (fun k hk => ⟨1, one_mem _, k, hk, by simp⟩)
-  exact hle hg
-
-theorem zpow_eq_pow_fin {G : Type*} [Group G] {y : G} (hy : y ^ 3 = 1) (j : ℤ) :
-    ∃ i : Fin 3, y ^ j = y ^ (i : ℕ) := by
-  refine ⟨⟨(j % 3).toNat, by omega⟩, ?_⟩
-  rw [zpow_eq_zpow_emod j (n := 3) (by simpa using hy), ← zpow_natCast,
-    Int.toNat_of_nonneg (by omega)]
 
 section Model
 
@@ -65,7 +40,7 @@ theorem core_pow_nine {A : Subgroup GM} (hA : Late.IsE27 A) (c : ℕ)
   have hdecomp : ∀ y ∈ Subgroup.centralizer ({x} : Set GM), ∃ i : ℤ, ∃ k : K0G, y = x ^ i * k := by
     intro y hy
     rw [hC] at hy
-    obtain ⟨h, hh, k, hk, rfl⟩ := mem_sup_of_commute (fun h hh k hk => by
+    obtain ⟨h, hh, k, hk, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (fun h hh k hk => by
       obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hh
       exact ((hkx k hk).zpow_left m).eq) hy
     obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hh

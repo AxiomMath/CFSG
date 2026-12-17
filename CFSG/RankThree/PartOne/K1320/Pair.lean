@@ -53,7 +53,7 @@ theorem centrallyLThree_of_pair
   subst hr1
   obtain ⟨f', hf1, hpf, hm⟩ := hmodel
   have hst : s ≠ t := fun h1 => by
-    rw [h1, RefFacts.mul_self_eq_one ht.1, orderOf_one] at h3
+    rw [h1, S15K.ReflCtx.mul_self_eq_one_of ht.1, orderOf_one] at h3
     omega
   exact ⟨f', S13K.kfAt_row1 hGA h' hF' hEB hpf hf1 hm s hs hsJ,
     S13K.kfAt_row1 hGA h' hF' hEB hpf hf1 hm t ht htJ,

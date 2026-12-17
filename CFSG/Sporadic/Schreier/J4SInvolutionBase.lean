@@ -1,7 +1,6 @@
 
 module
 
-public import CFSG.Sporadic.Schreier.J4SInvCheckBase
 public import CFSG.Sporadic.Schreier.J4SProfileNodeBase
 public import CFSG.Sporadic.Schreier.J4SLocalNodesBase
 public import CFSG.Sporadic.Schreier.J4SNative
@@ -101,17 +100,5 @@ theorem KPairs_eq {i : ℕ} (hi : i < 4) : KPairs[i]! = wordP Xn Yn fiveGenWords
   · rw [List.getElem_cons_succ, List.getElem_cons_succ, List.getElem_cons_zero]
   · rw [List.getElem_cons_succ, List.getElem_cons_succ, List.getElem_cons_succ,
       List.getElem_cons_zero]
-
-theorem exists_conj_mem_sylow {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    (P : Sylow p G) {t : G} (ht : IsPGroup p (Subgroup.zpowers t)) :
-    ∃ g : G, g * t * g⁻¹ ∈ (P : Subgroup G) := by
-  obtain ⟨Q, hQ⟩ := ht.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G Q P
-  refine ⟨g, ?_⟩
-  have h1 : (P : Subgroup G) = (Q : Subgroup G).map (MulAut.conj g).toMonoidHom := by
-    rw [← hg, Sylow.coe_subgroup_smul]
-    rfl
-  rw [h1]
-  exact ⟨t, hQ (Subgroup.mem_zpowers t), by rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]⟩
 
 end CFSG.Sporadic.J4Schreier

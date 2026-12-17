@@ -4,6 +4,7 @@ public import CFSG.LargeExtraspecial.S12SevenC
 public import CFSG.LargeExtraspecial.S12EightMain
 public import CFSG.LargeExtraspecial.S12FiveMain
 public import CFSG.LargeExtraspecial.S12SevenB
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
 
 public section
 
@@ -41,7 +42,7 @@ theorem s12_fixed_eq_zero_or {H : Subgroup S.O} (hN : S.Mbar ≤ normalizer (H :
     rw [eq_bot_iff]
     intro y hy
     rw [mem_bot]
-    refine Subtype.ext (OrthoF2.eq_one_of_forall_apply_eq fun v => ?_)
+    refine Subtype.ext (eq_one_of_forall_apply_eq fun v => ?_)
     have h1 : v ∈ W := hW ▸ Submodule.mem_top
     exact h1 y hy
   · have hm : S.ρ m ∈ S.Mbar := ⟨m, rfl⟩

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.P21L52a
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismGeneration
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -76,7 +77,7 @@ theorem automorphism_form (hK : Nat.card K = 2) (α : MulAut (projectiveSL 5 K))
     obtain ⟨g, rfl⟩ := proj_surjective 5 K p
     rw [fieldAut_proj]
     have : Matrix.SpecialLinearGroup.map σ.toRingHom g = g :=
-      Matrix.SpecialLinearGroup.ext _ _ (fun i j => ringEquiv_apply hK σ (g i j))
+      Matrix.SpecialLinearGroup.ext _ _ (fun i j => ringEquiv_apply_eq hK σ (g i j))
     rw [this]
     rfl
   rw [hα, hσ, mul_one, hA']

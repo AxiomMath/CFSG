@@ -35,7 +35,7 @@ theorem lemma27_input11_2Four_of_tables (T : Tables112) (TL : TableL2) (TT : Tab
     · exact ⟨h3, ht5⟩
   have e : barOf 3 L ≃* ↥(barX 3 X L) := quotEquivBarX hp hL.1 hL.2.1
   have hq' : CFSG.Open.IsQuasisimple ↥(barX 3 X L) := i116e_isQuasisimple hQcore hLbar
-  have hK' : CFSG.Open.IsKGroup ↥(barX 3 X L) := isKGroup_of_le hQK _
+  have hK' : CFSG.Open.IsKGroup ↥(barX 3 X L) := Open.IsKGroup.subgroup hQK _
   have hsyl := i112v_sylow_facts_of_mulEquiv e (TM.T10_10S _ hq' hK' ht5)
   have hZ3 : Nat.card (Subgroup.center (barOf 3 L)) = 3 := by
     rw [Nat.card_congr (Subgroup.centerCongr e).toEquiv]

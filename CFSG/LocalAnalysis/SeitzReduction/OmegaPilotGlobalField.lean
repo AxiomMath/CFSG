@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotCoverExists
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotGlobal
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotHR8Kind
+import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma34Basic
 
 public section
 
@@ -45,7 +46,7 @@ theorem exists_fieldAlt_of_rowAt {t : G} {m f : ℕ} {X D : Subgroup G}
         (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))⁆ =
       (D.subgroupOf (centralizer (X : Set G))).map
         (QuotientGroup.mk' (oddCore (centralizer (X : Set G)))) :=
-    SymplecticPilot.commutator_eq_self_of_isQuasisimple hDq
+    AGLEmbedding.commutator_eq_self_of_open_isQuasisimple hDq
   intro hbot
   apply ne_bot_of_isQuasisimple hDq
   rw [← hperf, eq_bot_iff, ← hbot]

@@ -7,13 +7,13 @@ public import CFSG.GH74.Bender
 public import CFSG.Timmesfeld.Bridge.Asc72Bender
 public import CFSG.GroupTheory.TISylowLocal
 public import CFSG.Quasithin.H13.NQRigidFacts
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.CharTwoTransport_2
 
 public section
 
 namespace CFSG.RankThree.GF2n.Tim81
 
 open CFSG CFSG.Assembly CFSG.Open
-open CFSG.Quasithin.H13.NQRigid (isMaximalTwoLocal_iff_quasithinIsMaxTwoLocal)
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -27,7 +27,7 @@ private theorem false_of_fusionIsBenderGroup {M V : Subgroup G} {T : Sylow 2 G}
     (hnwc : ¬ CFSG.CGT.Timmesfeld75.WeaklyClosedIn V M) :
     False := by
   have hB' : CFSG.BenderSuzuki.IsBenderGroup G :=
-    CFSG.GH74.isBenderGroup_of_fusionIsBenderGroup hB
+    Timmesfeld.Bridge.isBenderGroup_of_fusionIsBenderGroup hB
   have hTI : CFSG.CGT.Timmesfeld75.IsTI (T : Subgroup G) :=
     CFSG.GroupTheory.isTI_of_isStronglyEmbeddedOrder_normalizer
       (CFSG.Timmesfeld.Bridge.Asc72.IsBenderGroup.isStronglyEmbeddedOrder_normalizer hB' T)
@@ -49,7 +49,7 @@ private theorem false_of_uniqueSmallModel {M V : Subgroup G} {T : Sylow 2 G}
 theorem sec8SmallRankStatement_of_thm211 (h211 : CFSG.Quasithin.RonanE628.MathAS4.Thm211) :
     Sec8SmallRankStatement := by
   intro G _ _ _ hnonab hK hchar M V hHyp hV4 hwcQ hnwc _ hsyl hrk
-  have hchar' : CFSG.Assembly.IsCharTwoType G := CFSG.GH74.isCharTwoType_iff.mpr hchar
+  have hchar' : CFSG.Assembly.IsCharTwoType G := Assembly.isCharTwoType_iff_isCharacteristicPType.mpr hchar
   have hgen : CFSG.GH74.Gen4 G := hrk
   have he : CFSG.Assembly.evenRank G ≤ 2 :=
     CFSG.GH74.evenRank_le_two_of_charTwoType_gen4 hchar' hgen
@@ -63,9 +63,9 @@ theorem sec8SmallRankStatement_of_thm211 (h211 : CFSG.Quasithin.RonanE628.MathAS
   obtain ⟨T, hTM, hTuniq⟩ := hsyl.exists_sylow
   have hTunique : ∃! M : Subgroup G,
       CFSG.Assembly.Quasithin.quasithinIsMaxTwoLocal M ∧ (T : Subgroup G) ≤ M := by
-    refine ⟨M, ⟨isMaximalTwoLocal_iff_quasithinIsMaxTwoLocal.mp hHyp.maxLocal, hTM⟩, ?_⟩
+    refine ⟨M, ⟨Quasithin.H13.NQBlock.isMaximalTwoLocal_iff_maxTwoLocal.mp hHyp.maxLocal, hTM⟩, ?_⟩
     rintro M' ⟨hM', hTM'⟩
-    exact hTuniq M' (isMaximalTwoLocal_iff_quasithinIsMaxTwoLocal.mpr hM') hTM'
+    exact hTuniq M' (Quasithin.H13.NQBlock.isMaximalTwoLocal_iff_maxTwoLocal.mpr hM') hTM'
   obtain ⟨M₀, hUS⟩ := CFSG.QuasithinUnique.uniqueSetting_of_sylow hnonab hcore T hTunique
   rcases h211 G (T : Subgroup G) M₀ hUS with hB | hS
   · exact false_of_fusionIsBenderGroup hB hnonab hHyp hTM hwcQ hnwc

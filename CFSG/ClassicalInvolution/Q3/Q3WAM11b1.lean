@@ -357,15 +357,6 @@ private theorem elt_eq_conj (i : ℕ) :
   apply Subtype.ext
   simp [elt, inv165, m11Conj, m11SdZ, m11Eval_invWord]
 
-private theorem m11SdZ_orderOf : orderOf m11SdZ = 2 := by
-  have h8 : m11SdX ^ 8 = 1 := m11SdX_pow_eight
-  have h4 : m11SdX ^ 4 ≠ 1 := by decide +kernel
-  refine orderOf_eq_prime ?_ ?_
-  · apply Subtype.ext
-    simpa [m11SdZ, ← pow_mul] using h8
-  · intro h
-    exact h4 (by simpa [m11SdZ] using congrArg Subtype.val h)
-
 private theorem elt_orderOf (i : ℕ) : orderOf (elt i) = 2 := by
   rw [elt_eq_conj]
   have := orderOf_injective (MulAut.conj (m11Conj (W i))).toMonoidHom

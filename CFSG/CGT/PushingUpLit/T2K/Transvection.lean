@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.T2K.Offender
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -8,15 +9,6 @@ namespace CFSG.CGT.PushingUpLit.T2K
 
 open CFSG CFSG.RankThree.PartOne CFSG.Open CFSG.Quasithin CFSG.CGT.PushingUpLit.BHS
 open scoped commutatorElement
-
-theorem zpow_eq_one_or_self {G : Type} [Group G] {z : G} (hz : z ^ 2 = 1) (k : ℤ) :
-    z ^ k = 1 ∨ z ^ k = z := by
-  have hz' : z ^ (2 : ℤ) = 1 := by simpa using hz
-  obtain ⟨m, rfl | rfl⟩ := Int.even_or_odd' k
-  · left
-    rw [zpow_mul, hz', one_zpow]
-  · right
-    rw [zpow_add, zpow_mul, hz', one_zpow, one_mul, zpow_one]
 
 theorem fixed_of_fixed_sq {W : Type*} [CommGroup W] (hW : ∀ w : W, w * w = 1) (φ : W → W)
     (hmul : ∀ a b, φ (a * b) = φ a * φ b) (h4 : ∀ w, φ (φ (φ (φ w))) = w)
@@ -60,7 +52,7 @@ theorem centralizes_of_fixed_sq {G : Type} [Group G] {V : Subgroup G} (hV : IsEl
   let _ : CommGroup ↥V := commGroupOfElemAbelian hV
   intro v hv
   let φ : MulAut ↥V := conjAct V ⟨y, hy⟩
-  have hφ : ∀ w : ↥V, ((φ w : ↥V) : G) = y * w * y⁻¹ := fun w => conjAct_apply' V ⟨y, hy⟩ w
+  have hφ : ∀ w : ↥V, ((φ w : ↥V) : G) = y * w * y⁻¹ := fun w => AutOn.coe_conjAct_apply V ⟨y, hy⟩ w
   have hW : ∀ w : ↥V, w * w = 1 := fun w => Subtype.ext (by simpa [sq] using hV.2 w w.2)
   have h4 : ∀ w : ↥V, φ (φ (φ (φ w))) = w := by
     intro w
@@ -104,7 +96,7 @@ theorem centralizes_of_index_le_two (h : NatBlock L n) (hLM : L ≤ M)
   set A : Subgroup G := Subgroup.zpowers t with hA
   have hAM : A ≤ M := (Subgroup.zpowers_le).2 htM
   have hAe : IsElemAbelian 2 A := by
-    refine isElemAbelian_of_forall' (fun a ha b hb => ?_) (fun a ha => ?_)
+    refine LocalAnalysis.EvenBN.LinearThree.isElemAbelian_of_forall (fun a ha b hb => ?_) (fun a ha => ?_)
     · obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
       obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
       exact (Commute.zpow_zpow_self t i j).eq
@@ -114,7 +106,7 @@ theorem centralizes_of_index_le_two (h : NatBlock L n) (hLM : L ≤ M)
   have hAC : A ⊓ Subgroup.centralizer (V : Set G) = ⊥ := by
     refine (Subgroup.eq_bot_iff_forall _).2 fun a ha => ?_
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha.1
-    rcases zpow_eq_one_or_self ht2 k with h1 | h1
+    rcases rankBound_zpow_cases ht2 k with h1 | h1
     · exact h1
     · exact absurd (h1 ▸ ha.2) htV
   have hrel : (A ⊓ Subgroup.centralizer (V : Set G)).relIndex A = 2 := by
@@ -141,7 +133,7 @@ theorem centralizes_of_index_le_two (h : NatBlock L n) (hLM : L ≤ M)
     rw [this, bot_inf_eq, Subgroup.relIndex_bot_left, Subgroup.card_bot, one_mul]
   have hOff : IsOffG V A := by
     refine ⟨hAM.trans hMV, hAV, fun a ha b hb => ?_, fun a ha => ?_, fun B hBA => ?_⟩
-    · rw [commutatorElement_eq_one_iff_mul_comm.2 (isElemAbelian_comm' hAe ha hb)]
+    · rw [commutatorElement_eq_one_iff_mul_comm.2 (LocalAnalysis.RankThreeTheoremC.parity_comm hAe ha hb)]
       exact one_mem _
     · rw [hAe.2 a ha]
       exact one_mem _
@@ -151,7 +143,7 @@ theorem centralizes_of_index_le_two (h : NatBlock L n) (hLM : L ≤ M)
       · have hBA' : B = A := by
           obtain ⟨b, hb1⟩ := Subgroup.ne_bot_iff_exists_ne_one.1 hB
           obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 (hBA b.2)
-          rcases zpow_eq_one_or_self ht2 k with h1 | h1
+          rcases rankBound_zpow_cases ht2 k with h1 | h1
           · exact absurd (Subtype.ext (hk.symm.trans h1)) hb1
           · have htB : t ∈ B := by
               have : (b : G) = t := hk.symm.trans h1

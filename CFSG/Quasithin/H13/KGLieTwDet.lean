@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.KGLieTwFrame
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -377,18 +378,6 @@ theorem exists_frob_ne [Finite F] {a : ℕ} (ha : 1 ≤ a) (hF : Nat.card F = 2 
         _ < 2 ^ a * 2 ^ a := Nat.mul_lt_mul_of_pos_left (by omega) (by omega)
     omega
   exact absurd (Nat.le_of_dvd h3 hdvd) (not_le.mpr h6)
-
-theorem trc_ne_zero {a : ℕ} {θ : F} (h : θ ^ 2 ^ a ≠ θ) : θ + θ ^ 2 ^ a ≠ 0 := by
-  intro h0
-  apply h
-  have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
-  linear_combination h0 - θ * h2
-
-omit [CharP F 2] in
-theorem frob_frob [Finite F] {a : ℕ} (hF : Nat.card F = 2 ^ (2 * a)) (t : F) :
-    (t ^ 2 ^ a) ^ 2 ^ a = t := by
-  have : Fintype F := Fintype.ofFinite F
-  rw [← pow_mul, ← pow_add, ← two_mul, ← hF, Nat.card_eq_fintype_card, FiniteField.pow_card]
 
 omit [Fintype ι] in
 theorem isHerm_hermOff [Finite F] {a : ℕ} (hF : Nat.card F = 2 ^ (2 * a)) (i j : ι) (t : F) :

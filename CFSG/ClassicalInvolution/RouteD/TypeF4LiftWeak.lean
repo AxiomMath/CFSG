@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.RouteD.TypeF4Lift
 public import CFSG.ClassicalInvolution.WeakCT.DLWeakPair
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -126,8 +127,8 @@ theorem symplecticBlockPair_of_locImg_perfect [Finite G] (hp2 : p ≠ 2) (h5 : 5
     simp at h5
   obtain ⟨W', hW'⟩ := symplecticBlockPair_lift (F := GaloisField p f) hp2
     (GaloisField.card p f hf) h5 (O := classicalInvolutionOddCore ↥(locLayer Ω x)) hP1
-    (CFSG.ComponentClassification.OddCore.odd_card _) (perfect_subgroupOf hA hAp)
-    (perfect_subgroupOf hB hBp) h
+    (CFSG.ComponentClassification.OddCore.odd_card _) (typeU_perfect_subgroupOf hA hAp)
+    (typeU_perfect_subgroupOf hB hBp) h
   have := symplecticBlockPair_map hW' (locLayer Ω x).subtype
     (locLayer Ω x).subtype_injective
   rw [Subgroup.subgroupOf_map_subtype, Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hA,

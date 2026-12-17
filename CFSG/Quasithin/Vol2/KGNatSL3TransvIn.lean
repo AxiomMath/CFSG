@@ -75,7 +75,7 @@ theorem factTransvInSL3_holds : Ch11.SecH.FactTransvInSL3 := by
     apply hinj
     rw [hf.act3, ← hTf]
     change TL (f w) = A *ᵥ f w
-    rw [hA, ← Matrix.toLin'_apply, Matrix.toLin'_toMatrix']
+    rw [hA, ← Matrix.mulVecLin_apply, LinearMap.mulVecLin_toMatrix']
   rw [hyB]
   exact (rho3 π B).2
 

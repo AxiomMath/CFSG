@@ -69,3 +69,13 @@ structure FiveModelFacts (z' : Gs) (S' : Sylow 2 Gs) (K₁' K₂' : Subgroup Gs)
         FiveModelFacts z' S' K₁' K₂' t' u'
 
 end CFSG.GH74.GLS.LU.Local.Five
+
+end
+
+namespace CFSG.GH74.GLS.LU.Local.Five.FiveStdRep
+
+public theorem card_z4z4 : Nat.card Z4Z4 = 16 := by
+  rw [Nat.card_prod]
+  simp [Nat.card_eq_fintype_card, ZMod.card]
+
+end CFSG.GH74.GLS.LU.Local.Five.FiveStdRep

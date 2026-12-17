@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalLevi
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
 
 public section
 
@@ -19,21 +20,17 @@ variable {G : Type} [Group G]
     rightConjugate Y k ≤ centralizer ({p} : Set G) →
       NoNormalTwo (A ⊓ centralizer (rightConjugate Y k : Set G))
 
-theorem rightConjugate_normalizer_eq_normalizer (H : Subgroup G) (k : G) :
-    rightConjugate (normalizer (H : Set G)) k = normalizer (rightConjugate H k : Set G) :=
-  map_equiv_normalizer_eq H (MulAut.conj k⁻¹)
-
 theorem noNormalTwo_rightConjugate {H : Subgroup G} (h : NoNormalTwo H) (k : G) :
     NoNormalTwo (rightConjugate H k) := by
   intro Q hQ h2 hN
   have hQ' : rightConjugate Q k⁻¹ ≤ H := by
-    rw [← rightConjugate_rightConjugate_inv H k]
+    rw [← Asc76.L26.rightConjugate_inv H k]
     exact rightConjugate_le_rightConjugate_iff.mpr hQ
   have hN' : H ≤ normalizer (rightConjugate Q k⁻¹ : Set G) := by
-    rw [← rightConjugate_normalizer_eq_normalizer, ← rightConjugate_rightConjugate_inv H k]
+    rw [← AS81.rightConjugate_normalizer, ← Asc76.L26.rightConjugate_inv H k]
     exact rightConjugate_le_rightConjugate_iff.mpr hN
   have h := h _ hQ' (h2.map _) hN'
-  rw [← rightConjugate_inv_rightConjugate Q k, h]
+  rw [← Asc76.L28.rightConjugate_inv_cancel' Q k, h]
   exact map_bot _
 
 variable [Finite G]
@@ -42,12 +39,6 @@ theorem isSylowOf_of_le_of_card_eq {S A B : Subgroup G} (hS : IsSylowOf 2 S A) (
     (hAB : Nat.card B = Nat.card A) : IsSylowOf 2 S B := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   exact isSylowOf_of_card hSB (by rw [hS.card_eq, hAB])
-
-theorem isSylowOf_rightConjugate_two {S B : Subgroup G} (hS : IsSylowOf 2 S B) (g : G) :
-    IsSylowOf 2 (rightConjugate S g) (rightConjugate B g) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact isSylowOf_of_card (rightConjugate_le_rightConjugate_iff.mpr hS.le)
-    (by rw [rightConjugate_card, rightConjugate_card, hS.card_eq])
 
 theorem mem_of_le_centralizer_of_isSylowOf {S B : Subgroup G} (hS : IsSylowOf 2 S B) {z : G}
     (hzB : z ∈ B) (hz : orderOf z = 2) (hSz : S ≤ centralizer ({z} : Set G)) : z ∈ S := by
@@ -63,7 +54,7 @@ theorem mem_of_le_centralizer_of_isSylowOf {S B : Subgroup G} (hS : IsSylowOf 2 
   have hQ := hS.isPGroup.to_sup_of_normal_left' hZ hzN
   have heq := hS.eq_of_le le_sup_left (sup_le hS.le (zpowers_le.mpr hzB)) hQ
   rw [← heq]
-  exact mem_sup_right (mem_zpowers z)
+  exact Subgroup.mem_sup_right (mem_zpowers z)
 
 theorem leviRigid_of_rigidCore {A : Subgroup G} {p : G} {Y : Subgroup G}
     (hS : ∃ S : Subgroup G, IsSylowOf 2 S A ∧
@@ -95,8 +86,8 @@ theorem leviRigid_of_rigidCore {A : Subgroup G} {p : G} {Y : Subgroup G}
     rw [← MulAut.conj_apply, MulEquiv.orderOf_eq]
     exact hp'2
   have hS₂ : IsSylowOf 2 (rightConjugate S h⁻¹) A := by
-    have := isSylowOf_rightConjugate_two hSB h⁻¹
-    rwa [rightConjugate_rightConjugate_inv] at this
+    have := RankTwoSporadic.J2End.isSylowOf_conj hSB h⁻¹
+    rwa [Asc76.L26.rightConjugate_inv] at this
   have hS₂C : rightConjugate S h⁻¹ ≤ centralizer ({h * p' * h⁻¹} : Set G) := by
     have := rightConjugate_le_rightConjugate_iff (x := h⁻¹).mpr hSC
     rwa [rightConjugate_centralizer_singleton, inv_inv] at this
@@ -111,16 +102,16 @@ theorem leviRigid_of_rigidCore {A : Subgroup G} {p : G} {Y : Subgroup G}
   have hXk : rightConjugate (perfectCore (A ⊓ centralizer ({p} : Set G))) (a * h)⁻¹ =
       perfectCore (A ⊓ centralizer ({p} : Set G)) := by
     conv_lhs => rw [heq]
-    rw [rightConjugate_perfectCore, rightConjugate_inf, hBk,
+    rw [rightConjugate_perfectCore, AschbacherTheorem3.rightConjugate_inf, hBk,
       rightConjugate_centralizer_singleton, hpk]
   have hYk₁ : rightConjugate Y (a * h)⁻¹ ≤ normalizer (A : Set G) := by
-    rw [← hBk, ← rightConjugate_normalizer_eq_normalizer]
+    rw [← hBk, ← AS81.rightConjugate_normalizer]
     exact rightConjugate_le_rightConjugate_iff.mpr hYN
   have hYk₂ : rightConjugate Y (a * h)⁻¹ ≤ centralizer ({p} : Set G) := by
     rw [← hpk, ← rightConjugate_centralizer_singleton]
     exact rightConjugate_le_rightConjugate_iff.mpr hYp'
   have hNN := noNormalTwo_rightConjugate (hcore _ hXk hYk₁ hYk₂) (a * h)⁻¹⁻¹
-  rw [rightConjugate_inf, centralizer_rightConjugate, rightConjugate_rightConjugate_inv] at hNN
-  rwa [← hBk, rightConjugate_rightConjugate_inv] at hNN
+  rw [AschbacherTheorem3.rightConjugate_inf, centralizer_rightConjugate, Asc76.L26.rightConjugate_inv] at hNN
+  rwa [← hBk, Asc76.L26.rightConjugate_inv] at hNN
 
 end CFSG.ComponentClassification.RankTwoClassical

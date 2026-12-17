@@ -6,6 +6,7 @@ import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConj
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixII.proposition_2
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter2.claim_2_b
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter2.claim_4
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 namespace CFSG
 end CFSG
@@ -20,63 +21,6 @@ open PFchapter1section3
 /-!
 # Peterfalvi, Part II, Chapter II, Claim (9)
 -/
-
-private theorem chapter2_K_inf_V_eq_bot
-    {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [Finite Ω]
-    (H D Q K V W Q0 S Q1 : Subgroup G) (t : G)
-    (hsec : (_root_.CFSG.BenderSuzuki.PFchapter1section1.HypothesisA G Ω H D Q t ∧
-      K ≤ D ∧
-      (∀ x : G, x ∈ K ↔ x ∈ D ∧
-        _root_.CFSG.BenderSuzuki.PFAppendixIII.rightConjugateElem x t = x⁻¹) ∧
-      V = _root_.CFSG.BenderSuzuki.PFchapter1section1.peterfalviV D t ∧
-      W ≤ V ∧
-      W = _root_.CFSG.BenderSuzuki.PFchapter1section1.peterfalviW V (K : Set G) ∧
-      Q0 ≤ Q ∧
-      (∀ x : G, x ∈ Q0 ↔ x = 1 ∨
-        (x ∈ H ∧ _root_.CFSG.BenderSuzuki.PFAppendixIII.IsInvolution x)) ∧
-      S ≤ Q ∧ Q1 ≤ Q ∧
-      (∃ P : Sylow 2 Q, S = (P : Subgroup Q).map Q.subtype) ∧
-      Odd (Nat.card Q1) ∧ Disjoint S Q1 ∧
-      (∀ s : G, s ∈ S → ∀ q1 : G, q1 ∈ Q1 → s * q1 = q1 * s) ∧
-      S ⊔ Q1 = Q)) :
-    K ⊓ V = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  have hxK : x ∈ K := hx.1
-  have hxV : x ∈ V := hx.2
-  have ht_inv : t⁻¹ = t := hsec.hA.A1.involution_t.inv_eq_self
-  have ht_sq : t * t = 1 := by
-    simpa [pow_two] using hsec.hA.A1.involution_t.sq_eq_one
-  have hxInv : t * x * t = x⁻¹ := by
-    have hx := ((hsec.K_def x).mp hxK).2
-    simpa [rightConjugateElem, ht_inv] using hx
-  have hxComm : x * t = t * x := by
-    rw [hsec.V_eq] at hxV
-    exact Subgroup.mem_centralizer_singleton_iff.mp hxV.2
-  have hxFix : t * x * t = x := by
-    rw [← hxComm, mul_assoc, ht_sq, mul_one]
-  have hxSelfInv : x = x⁻¹ := hxFix.symm.trans hxInv
-  have hxSq : x ^ 2 = 1 := by
-    calc
-      x ^ 2 = x * x := by rw [pow_two]
-      _ = x * x⁻¹ := congrArg (fun z : G => x * z) hxSelfInv
-      _ = 1 := mul_inv_cancel x
-  by_contra hxOne
-  let xD : D := ⟨x, hsec.K_le_D hxK⟩
-  have hxDsq : xD ^ 2 = 1 := by
-    apply Subtype.ext
-    exact hxSq
-  have hxDne : xD ≠ 1 := by
-    intro h
-    apply hxOne
-    exact congrArg Subtype.val h
-  have horder : orderOf xD = 2 :=
-    orderOf_eq_prime_iff.mpr ⟨hxDsq, hxDne⟩
-  have htwoDvd : 2 ∣ Nat.card D := by
-    rw [← horder]
-    exact orderOf_dvd_natCard xD
-  exact (Nat.not_even_iff_odd.mpr hsec.hA.A1.D_odd)
-    (even_iff_two_dvd.mpr htwoDvd)
 
 private theorem chapter2_K_sup_V_eq_D
     {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [Finite Ω]
@@ -113,56 +57,6 @@ private theorem chapter2_K_sup_V_eq_D
     rw [← hprod]
     exact (K ⊔ V).mul_mem (Subgroup.mem_sup_right hvV)
       (Subgroup.mem_sup_left hzK)
-private lemma chapter2_claim9_conjugate_mem_sup_of_normalizes
-    {G : Type*} [Group G] {A B : Subgroup G} {x y : G}
-    (hA : x ∈ Subgroup.normalizer (A : Set G))
-    (hB : x ∈ Subgroup.normalizer (B : Set G))
-    (hy : y ∈ A ⊔ B) :
-    x * y * x⁻¹ ∈ A ⊔ B := by
-  rw [Subgroup.sup_eq_closure] at hy ⊢
-  refine Subgroup.closure_induction ?_ ?_ ?_ ?_ hy
-  · intro z hz
-    rcases hz with hzA | hzB
-    · exact
-        Subgroup.subset_closure
-          (Or.inl ((Subgroup.mem_normalizer_iff.mp hA z).1 hzA))
-    · exact
-        Subgroup.subset_closure
-          (Or.inr ((Subgroup.mem_normalizer_iff.mp hB z).1 hzB))
-  · simp
-  · intro a b _ha _hb hca hcb
-    simpa [mul_assoc] using
-      (Subgroup.closure ((A : Set G) ∪ (B : Set G))).mul_mem hca hcb
-  · intro a _ha hca
-    simpa [mul_assoc] using
-      (Subgroup.closure ((A : Set G) ∪ (B : Set G))).inv_mem hca
-
-private lemma chapter2_claim9_mem_normalizer_sup_of_normalizes
-    {G : Type*} [Group G] {A B : Subgroup G} {x : G}
-    (hA : x ∈ Subgroup.normalizer (A : Set G))
-    (hB : x ∈ Subgroup.normalizer (B : Set G)) :
-    x ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · exact chapter2_claim9_conjugate_mem_sup_of_normalizes hA hB
-  · intro hy
-    have hAinv : x⁻¹ ∈ Subgroup.normalizer (A : Set G) :=
-      (Subgroup.normalizer (A : Set G)).inv_mem hA
-    have hBinv : x⁻¹ ∈ Subgroup.normalizer (B : Set G) :=
-      (Subgroup.normalizer (B : Set G)).inv_mem hB
-    have h := chapter2_claim9_conjugate_mem_sup_of_normalizes
-      (A := A) (B := B) (x := x⁻¹) (y := x * y * x⁻¹)
-      hAinv hBinv hy
-    simpa [mul_assoc] using h
-
-private lemma chapter2_claim9_le_normalizer_sup_of_normalizes
-    {G : Type*} [Group G] {A B X : Subgroup G}
-    (hA : X ≤ Subgroup.normalizer (A : Set G))
-    (hB : X ≤ Subgroup.normalizer (B : Set G)) :
-    X ≤ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  intro x hx
-  exact chapter2_claim9_mem_normalizer_sup_of_normalizes (hA hx) (hB hx)
 
 private theorem chapter2_claim9_hom_eq_one_of_prime_target
     {G A : Type*} [Group G] [Finite G] [Group A] [Finite A]
@@ -591,7 +485,7 @@ public theorem chapter2_transfer_p_dvd_Q_card_succ
   let PH : Subgroup H := P.subgroupOf H
   have hPHcard : Nat.card PH = p := by
     rw [show Nat.card PH = Nat.card P by
-      simpa [PH] using natCard_subgroupOf_eq P H hPleH]
+      simpa [PH] using rankThree_card_subgroupOf_eq P H hPleH]
     exact hch.B1.P_card
   let : Fact p.Prime := ⟨hch.B1.p_prime⟩
   have : IsCyclic PH := isCyclic_of_prime_card hPHcard
@@ -684,7 +578,7 @@ private theorem chapter2_claim9_p_dvd_field_order
   have hQcard :
       Nat.card Q = Nat.card (nearFieldStar Q P) ^ p := by
     simpa [nearFieldStar] using
-      claim_4 H D Q K V W Q0 S Q1 P t s p hch
+      claim_4_fixed_point_formula_obligation H D Q K V W Q0 S Q1 P t s p hch
   have hpQ : p ∣ Nat.card Q + 1 :=
     chapter2_transfer_p_dvd_Q_card_succ
       H D Q K V W Q0 S Q1 P t s p hch

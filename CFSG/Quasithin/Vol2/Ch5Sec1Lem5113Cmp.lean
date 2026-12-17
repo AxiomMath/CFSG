@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem5113Lie
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma3Cs
 import CFSG.Adapters.StatedClassicalSmallOrders
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_16
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_19
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_8
 
 public section
 
@@ -65,13 +69,13 @@ theorem odd_part (hD : Data513 B c) {e m : ℕ} (hm : Odd m) (h : Nat.card ↥B 
   rw [ha] at h
   rcases hD.c_mem with rfl | rfl | rfl
   · left
-    exact (Vol2.Ch11.SecA.eq_of_two_pow_mul_eq (a := a + 3) (b := e) (by decide) hm
+    exact (eq_of_two_pow_mul (a := a + 3) (b := e) (by decide) hm
       (by rw [← h, pow_add]; ring)).symm
   · right; left
-    exact (Vol2.Ch11.SecA.eq_of_two_pow_mul_eq (a := a + 7) (b := e) (by decide) hm
+    exact (eq_of_two_pow_mul (a := a + 7) (b := e) (by decide) hm
       (by rw [← h, pow_add]; ring)).symm
   · right; right
-    exact (Vol2.Ch11.SecA.eq_of_two_pow_mul_eq (a := a + 7) (b := e) (by decide) hm
+    exact (eq_of_two_pow_mul (a := a + 7) (b := e) (by decide) hm
       (by rw [← h, pow_add]; ring)).symm
 
 theorem dvd_of_isExt [Finite Q] (hD : Data513 B c) {PV PY : ∀ (V : Type) [Group V], Prop}
@@ -155,13 +159,9 @@ theorem not_isPGroup_two_of_card_odd {X : Type} [Group X] [Finite X] {e m : ℕ}
   intro h2
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp h2
-  have := Vol2.Ch11.SecA.eq_of_two_pow_mul_eq (a := k) (b := e) (m := 1) odd_one hm
+  have := eq_of_two_pow_mul (a := k) (b := e) (u := 1) odd_one hm
     (by rw [mul_one, ← hk, h])
   exact hm1 this.symm
-
-theorem card_isPSL_four_two_one {X : Type} [Group X] (h : IsPSL 4 2 1 X) :
-    Nat.card X = 20160 :=
-  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_four_two h
 
 theorem simple_of_l42_or_l34 {X : Type} [Group X] [Finite X]
     (h : IsPSL 4 2 1 X ∨ IsPSL 3 2 2 X) : IsSimpleGroup X ∧ ¬ IsPGroup 2 X := by
@@ -171,38 +171,12 @@ theorem simple_of_l42_or_l34 {X : Type} [Group X] [Finite X]
     · exact (CFSG.LieType.Simplicity.fam_PSL_simplicity X 3 2 2 h).2
   refine ⟨hs, not_isPGroup_two_of_card_odd (e := 6) (m := 315) (by decide) (by norm_num) ?_⟩
   rcases h with h | h
-  · rw [card_isPSL_four_two_one h]; norm_num
+  · rw [Vol2.Ch11.SecB.card_isPSL_four_two_one h]; norm_num
   · rw [Vol2.Ch11.SecB.card_isPSL_three_two_two h]; norm_num
-
-theorem card_isSporadic_M22 {X : Type} [Group X]
-    (h : IsSporadic .M22 X) : Nat.card X = 443520 := by
-  obtain ⟨e⟩ := h
-  rw [Nat.card_congr e.toEquiv]
-  exact CFSG.Sporadic.Mathieu.card_M22
-
-theorem card_hat_M22 {X : Type} [Group X]
-    (h : IsHat X (NativeSporadic.Carrier .M22)) : Nat.card X = 1330560 := by
-  rw [Vol2.Ch11.SecA.card_of_isHat h]
-  change Nat.card ↥NativeSporadic.M22 * 3 = 1330560
-  rw [CFSG.Sporadic.Mathieu.card_M22]
-
-theorem card_isSporadic_M24 {X : Type} [Group X]
-    (h : IsSporadic .M24 X) : Nat.card X = 244823040 := by
-  obtain ⟨e⟩ := h
-  rw [Nat.card_congr e.toEquiv]
-  exact CFSG.Sporadic.Mathieu.card_M24
 
 namespace Data513
 
 variable [Finite Q] {B L : Subgroup Q} {c : ℕ}
-
-theorem pow_of_isE2 {k : ℕ} : ∀ (V : Type) [Group V] [Finite V], IsE2 k V →
-    ∃ m, Nat.card V = 2 ^ m :=
-  fun _ _ _ h => ⟨k, Vol2.Ch11.SecA.card_isE2 h⟩
-
-theorem pow_of_isExtraspecial2 {k : ℕ} : ∀ (V : Type) [Group V] [Finite V],
-    IsExtraspecial2 k V → ∃ m, Nat.card V = 2 ^ m :=
-  fun _ _ _ h => ⟨1 + 2 * k, Vol2.Ch11.SecA.card_isExtraspecial2 h⟩
 
 theorem of_case
     (hD : Data513 B c) (h : A312Case B L) :
@@ -216,32 +190,32 @@ theorem of_case
     have ho := Vol2.Ch11.SecA.odd_oSL2 hm1
     exfalso
     rcases hc with rfl | rfl | rfl
-    · exact Vol2.Ch11.SecA.oSL2_ne_315 (Vol2.Ch11.SecA.eq_of_two_pow_mul_eq ho (by decide)
+    · exact Vol2.Ch11.SecA.oSL2_ne_315 (eq_of_two_pow_mul ho (by decide)
         (hcard.symm.trans (show (2520 : ℕ) = 2 ^ 3 * 315 by norm_num)))
     · exact Vol2.Ch11.SecA.oSL2_ne (k := 7) (by decide) (by decide)
-        (Vol2.Ch11.SecA.eq_of_two_pow_mul_eq ho (by decide)
+        (eq_of_two_pow_mul ho (by decide)
           (hcard.symm.trans (show (604800 : ℕ) = 2 ^ 7 * 4725 by norm_num)))
     · exact Vol2.Ch11.SecA.oSL2_ne (k := 9) (by decide) (by decide)
-        (Vol2.Ch11.SecA.eq_of_two_pow_mul_eq ho (by decide)
+        (eq_of_two_pow_mul ho (by decide)
           (hcard.symm.trans (show (10200960 : ℕ) = 2 ^ 7 * 79695 by norm_num)))
   ·
     obtain ⟨f, hf, -⟩ := h
-    have h3 := Vol2.Ch11.SecA.not_three_dvd_card_of_isSz hf
+    have h3 := A6.SzCase.not_three_dvd_of_isSz hf
     rw [hD.cardQ] at h3
     exact (h3 (by rcases hc with rfl | rfl | rfl <;> norm_num)).elim
   ·
     exact (hD.false_of_eq (hD.cardQ.symm.trans (Vol2.Ch11.SecB.card_isPSL_three_two_one h.1))
       (by norm_num)).elim
   ·
-    exact (hD.false_of_eq (hD.cardQ.symm.trans (card_isPSL_four_two_one h.1))
+    exact (hD.false_of_eq (hD.cardQ.symm.trans (Vol2.Ch11.SecB.card_isPSL_four_two_one h.1))
       (by norm_num)).elim
   ·
     rcases h.1 with hB | hB
-    · exact (hD.false_of_card (card_alt_five hB) (by norm_num)).elim
+    · exact (hD.false_of_card (L32A.C.card_of_isAlt_five hB) (by norm_num)).elim
     · exact (hD.false_of_card (Vol2.Ch11.SecB.card_isPSL_three_two_one hB) (by norm_num)).elim
   ·
     rcases h with ⟨hB, -⟩ | ⟨hB, -⟩
-    · exact (hD.false_of_card (card_alt_six hB) (by norm_num)).elim
+    · exact (hD.false_of_card (SBc11.card_of_isAlt_six hB) (by norm_num)).elim
     · exact (hD.false_of_card (card_hat_six hB) (by norm_num)).elim
   ·
     rcases h with ⟨p, hp, hp3, hB, -⟩ | ⟨hB, -⟩
@@ -249,13 +223,13 @@ theorem of_case
       obtain ⟨a, ha⟩ := hD.card
       exact (false_of_card_sl2 hc hp hp3 (b := a + 1)
         (by rw [← h2, ha, pow_succ]; ring)).elim
-    · exact (hD.false_of_card (card_alt_five hB) (by norm_num)).elim
+    · exact (hD.false_of_card (L32A.C.card_of_isAlt_five hB) (by norm_num)).elim
   ·
     rcases h with ⟨s, p, hp, hp3, hB, -⟩ | ⟨hB, -⟩ | ⟨hB, -⟩
     · obtain ⟨a, ha⟩ := hD.card
       exact (false_of_card_sl2 hc hp hp3
         ((Vol2.Ch11.SecA.card_of_isSL2 hp hB).symm.trans ha)).elim
-    · exact (hD.false_of_card (card_alt_six hB) (by norm_num)).elim
+    · exact (hD.false_of_card (SBc11.card_of_isAlt_six hB) (by norm_num)).elim
     · exact (hD.false_of_card (card_hat_six hB) (by norm_num)).elim
   ·
     obtain ⟨p, hp, hp3, ⟨V, hVn, hV, hY⟩, -⟩ := h
@@ -264,17 +238,17 @@ theorem of_case
     rw [card_elemAbelian_two hV, Vol2.Ch11.SecA.card_of_isSL2 hp hY, ha] at h1
     exact (false_of_card_ext_sl2' hc hp hp3 h1.symm).elim
   ·
-    exact (hD.false_of_card (card_alt_six h.1) (by norm_num)).elim
+    exact (hD.false_of_card (SBc11.card_of_isAlt_six h.1) (by norm_num)).elim
   ·
     exfalso
     rcases h with ⟨hB | hB, -⟩ | ⟨hB | hB, -⟩
-    · obtain ⟨V, hVn, hY, hdvd, -⟩ := hD.dvd_of_isExt hB pow_of_isE2
-      exact hD.false_of_dvd (card_alt_five hY ▸ hdvd) (by norm_num)
-    · obtain ⟨V, hVn, hY, hdvd, -⟩ := hD.dvd_of_isExt hB pow_of_isE2
-      exact hD.false_of_dvd (card_alt_six hY ▸ hdvd) (by norm_num)
-    · obtain ⟨V, hVn, hY, hdvd, -⟩ := hD.dvd_of_isExt hB pow_of_isE2
-      exact hD.false_of_dvd (card_alt_five hY ▸ hdvd) (by norm_num)
-    · obtain ⟨V, hVn, hY, hdvd, -⟩ := hD.dvd_of_isExt hB pow_of_isE2
+    · obtain ⟨V, hVn, hY, hdvd, -⟩ := hD.dvd_of_isExt hB Ch4.A312SL3Data.pV_E2
+      exact hD.false_of_dvd (L32A.C.card_of_isAlt_five hY ▸ hdvd) (by norm_num)
+    · obtain ⟨V, hVn, hY, hdvd, -⟩ := hD.dvd_of_isExt hB Ch4.A312SL3Data.pV_E2
+      exact hD.false_of_dvd (SBc11.card_of_isAlt_six hY ▸ hdvd) (by norm_num)
+    · obtain ⟨V, hVn, hY, hdvd, -⟩ := hD.dvd_of_isExt hB Ch4.A312SL3Data.pV_E2
+      exact hD.false_of_dvd (L32A.C.card_of_isAlt_five hY ▸ hdvd) (by norm_num)
+    · obtain ⟨V, hVn, hY, hdvd, -⟩ := hD.dvd_of_isExt hB Ch4.A312SL3Data.pV_E2
       exact hD.false_of_dvd (card_hat_six hY ▸ hdvd) (by norm_num)
   ·
     obtain ⟨hB, hK⟩ := h
@@ -282,7 +256,7 @@ theorem of_case
     rcases hB with hM | hB | hB | hB | hB | hB | hB
     ·
       have := hD.odd_part (e := 7) (m := 3465) (by decide)
-        (by rw [card_isSporadic_M22 hM]; norm_num)
+        (by rw [Vol2.Ch10.A312C.card_m22 hM]; norm_num)
       omega
     ·
       exfalso
@@ -301,22 +275,22 @@ theorem of_case
         rw [hO] at h2
         exact h2.of_equiv Subgroup.topEquiv
     ·
-      obtain ⟨V, hVn, hY, hdvd, -⟩ := hD.dvd_of_isExt hB pow_of_isE2
-      rw [card_alt_seven hY] at hdvd
+      obtain ⟨V, hVn, hY, hdvd, -⟩ := hD.dvd_of_isExt hB Ch4.A312SL3Data.pV_E2
+      rw [S146zX.card_isAlt_seven hY] at hdvd
       rcases hc with rfl | rfl | rfl
       · rfl
       · norm_num at hdvd
       · norm_num at hdvd
-    · obtain ⟨V, hVn, hY, hdvd, -⟩ := hD.dvd_of_isExt hB pow_of_isE2
+    · obtain ⟨V, hVn, hY, hdvd, -⟩ := hD.dvd_of_isExt hB Ch4.A312SL3Data.pV_E2
       exact (hD.false_of_dvd (Vol2.Ch11.SecB.card_isPSL_three_two_one hY ▸ hdvd)
         (by norm_num)).elim
-    · obtain ⟨V, hVn, hY, hdvd, -⟩ := hD.dvd_of_isExt hB pow_of_isE2
+    · obtain ⟨V, hVn, hY, hdvd, -⟩ := hD.dvd_of_isExt hB Ch4.A312SL3Data.pV_E2
       exact (hD.false_of_dvd (Vol2.Ch11.SecB.card_isPSL_three_two_one hY ▸ hdvd)
         (by norm_num)).elim
-    · obtain ⟨V, hVn, hY, hdvd, -⟩ := hD.dvd_of_isExt hB pow_of_isE2
-      exact (hD.false_of_dvd (card_alt_six hY ▸ hdvd) (by norm_num)).elim
-    · obtain ⟨V, hVn, hY, hdvd, -⟩ := hD.dvd_of_isExt hB pow_of_isE2
-      exact (hD.false_of_dvd (card_alt_five hY ▸ hdvd) (by norm_num)).elim
+    · obtain ⟨V, hVn, hY, hdvd, -⟩ := hD.dvd_of_isExt hB Ch4.A312SL3Data.pV_E2
+      exact (hD.false_of_dvd (SBc11.card_of_isAlt_six hY ▸ hdvd) (by norm_num)).elim
+    · obtain ⟨V, hVn, hY, hdvd, -⟩ := hD.dvd_of_isExt hB Ch4.A312SL3Data.pV_E2
+      exact (hD.false_of_dvd (L32A.C.card_of_isAlt_five hY ▸ hdvd) (by norm_num)).elim
   ·
     exfalso
     obtain ⟨hB, -⟩ := h
@@ -324,40 +298,40 @@ theorem of_case
     ·
       obtain ⟨V, hVn, hV, hY⟩ := hB
       obtain ⟨hs, hn2⟩ := simple_of_l42_or_l34 (Or.inl hY)
-      have hV2 : IsPGroup 2 ↥V := IsPGroup.of_card (Vol2.Ch11.SecA.card_isE2 hV)
+      have hV2 : IsPGroup 2 ↥V := IsPGroup.of_card (Ch4.L4314Row.card_isE2 hV)
       have := hD.eq_of_simple_quot hV2 hs hn2
-      rw [card_isPSL_four_two_one hY] at this
+      rw [Vol2.Ch11.SecB.card_isPSL_four_two_one hY] at this
       exact hD.false_of_eq this (by norm_num)
-    · obtain ⟨V, hVn, hY, hdvd, -⟩ := hD.dvd_of_isExt hB pow_of_isE2
+    · obtain ⟨V, hVn, hY, hdvd, -⟩ := hD.dvd_of_isExt hB Ch4.A312SL3Data.pV_E2
       exact hD.false_of_dvd (Vol2.Ch11.SecB.card_isPSL_three_two_one hY ▸ hdvd) (by norm_num)
-    · obtain ⟨V, hVn, hY, hdvd, -⟩ := hD.dvd_of_isExt hB pow_of_isExtraspecial2
+    · obtain ⟨V, hVn, hY, hdvd, -⟩ := hD.dvd_of_isExt hB Ch4.A312SL3Data.pV_extra
       exact hD.false_of_dvd (Vol2.Ch11.SecB.card_isPSL_three_two_one hY ▸ hdvd) (by norm_num)
-    · obtain ⟨V, hVn, hY, hdvd, -⟩ := hD.dvd_of_isExt hB pow_of_isE2
+    · obtain ⟨V, hVn, hY, hdvd, -⟩ := hD.dvd_of_isExt hB Ch4.A312SL3Data.pV_E2
       exact hD.false_of_dvd (card_hat_six hY ▸ hdvd) (by norm_num)
   ·
-    exact (hD.false_of_card (card_alt_five h.1) (by norm_num)).elim
+    exact (hD.false_of_card (L32A.C.card_of_isAlt_five h.1) (by norm_num)).elim
   ·
-    obtain ⟨V, hVn, hY, hdvd, -⟩ := hD.dvd_of_isExt h.1 pow_of_isExtraspecial2
-    exact (hD.false_of_dvd (card_alt_five hY ▸ hdvd) (by norm_num)).elim
+    obtain ⟨V, hVn, hY, hdvd, -⟩ := hD.dvd_of_isExt h.1 Ch4.A312SL3Data.pV_extra
+    exact (hD.false_of_dvd (L32A.C.card_of_isAlt_five hY ▸ hdvd) (by norm_num)).elim
   ·
     exfalso
     obtain ⟨-, hB⟩ := h
     rcases hB with hB | hB | hB | hB | hB | hB
     ·
-      obtain ⟨V, hVn, hY, -, m, hm⟩ := hD.dvd_of_isExt hB pow_of_isExtraspecial2
+      obtain ⟨V, hVn, hY, -, m, hm⟩ := hD.dvd_of_isExt hB Ch4.A312SL3Data.pV_extra
       rw [card_hat_M22 hY] at hm
       have := hD.odd_part (e := m + 7) (m := 10395) (by decide)
         (by rw [hm, pow_add]; ring)
       omega
     ·
-      obtain ⟨V, hVn, hY, -, m, hm⟩ := hD.dvd_of_isExt hB pow_of_isE2
-      rw [card_isSporadic_M24 hY] at hm
+      obtain ⟨V, hVn, hY, -, m, hm⟩ := hD.dvd_of_isExt hB Ch4.A312SL3Data.pV_E2
+      rw [Vol2.Ch10.A312C.card_m24 hY] at hm
       have := hD.odd_part (e := m + 10) (m := 239085) (by decide)
         (by rw [hm, pow_add]; ring)
       omega
-    · exact hD.false_of_eq (hD.cardQ.symm.trans (card_alt_five hB)) (by norm_num)
+    · exact hD.false_of_eq (hD.cardQ.symm.trans (L32A.C.card_of_isAlt_five hB)) (by norm_num)
     · exact hD.false_of_eq (hD.cardQ.symm.trans (card_hat_six hB)) (by norm_num)
-    · exact hD.false_of_eq (hD.cardQ.symm.trans (card_isPSL_four_two_one hB)) (by norm_num)
+    · exact hD.false_of_eq (hD.cardQ.symm.trans (Vol2.Ch11.SecB.card_isPSL_four_two_one hB)) (by norm_num)
     · exact hD.false_of_eq (hD.cardQ.symm.trans (Vol2.Ch11.SecB.card_isPSL_three_two_one hB))
         (by norm_num)
   ·
@@ -365,24 +339,24 @@ theorem of_case
     obtain ⟨hB, -⟩ := h
     rcases hB with hB | hB
     · obtain ⟨V, hVn, hY, hdvd, -⟩ := hD.dvd_of_isExt hB
-        (fun V _ _ h => Vol2.Ch11.SecA.card_isZ4StarExtra2 h)
-      exact hD.false_of_dvd (card_alt_five hY ▸ hdvd) (by norm_num)
+        (fun V _ _ h => Ch4.L4314Row.card_isZ4StarExtra2 h)
+      exact hD.false_of_dvd (L32A.C.card_of_isAlt_five hY ▸ hdvd) (by norm_num)
     · obtain ⟨V, hVn, hY, hdvd, -⟩ := hD.dvd_of_isExt hB
-        (fun V _ _ h => ⟨6, Vol2.Ch11.SecA.card_isZ4Cubed h⟩)
+        (fun V _ _ h => ⟨6, Ch4.L4314Row.card_isZ4Cubed h⟩)
       exact hD.false_of_dvd (Vol2.Ch11.SecB.card_isPSL_three_two_one hY ▸ hdvd) (by norm_num)
   ·
     exfalso
     obtain ⟨hB, -⟩ := h
     rcases hB with hB | hB
-    · obtain ⟨V, hVn, hY, hdvd, -⟩ := hD.dvd_of_isExt hB pow_of_isExtraspecial2
+    · obtain ⟨V, hVn, hY, hdvd, -⟩ := hD.dvd_of_isExt hB Ch4.A312SL3Data.pV_extra
       exact hD.false_of_dvd (Vol2.Ch11.SecB.card_isPSL_three_two_one hY ▸ hdvd) (by norm_num)
-    · obtain ⟨V, hVn, hY, hdvd, -⟩ := hD.dvd_of_isExt hB pow_of_isE2
+    · obtain ⟨V, hVn, hY, hdvd, -⟩ := hD.dvd_of_isExt hB Ch4.A312SL3Data.pV_E2
       exact hD.false_of_dvd (card_hat_six hY ▸ hdvd) (by norm_num)
   ·
     exfalso
     obtain ⟨hB, -, -⟩ := h
     rcases hB with hB | hB
-    · exact hD.false_of_eq (hD.cardQ.symm.trans (card_alt_five hB)) (by norm_num)
+    · exact hD.false_of_eq (hD.cardQ.symm.trans (L32A.C.card_of_isAlt_five hB)) (by norm_num)
     · exact hD.false_of_eq (hD.cardQ.symm.trans (Vol2.Ch11.SecB.card_isPSL_three_two_one hB))
         (by norm_num)
 
@@ -400,7 +374,7 @@ theorem card
     (h : IsA7J2M23 Y) :
     Nat.card Y = 2520 ∨ Nat.card Y = 604800 ∨ Nat.card Y = 10200960 := by
   rcases h with h | h | h
-  · exact Or.inl (card_alt_seven h)
+  · exact Or.inl (S146zX.card_isAlt_seven h)
   · obtain ⟨f⟩ := h
     refine Or.inr (Or.inl ?_)
     rw [Nat.card_congr f.toEquiv]

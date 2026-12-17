@@ -71,7 +71,7 @@ theorem twinYPatternAtL3_b_ge5 (u : ℕ) (h3 : OddThreeFreeInput) :
   obtain ⟨nd, h0, h1⟩ := exists_dnodes_of_pair_odd3_ge4 (by omega : 4 ≤ u + 5) c hsingle hβΩ ht
     hcfg.linear hJΩ hKJ hcfg.comm_J
   have hnodeW : ∀ a : Fin (u + 5), nd.J a ∈ centralizingMembers (conjClass3 K) {w} := fun a =>
-    mem_centralizingMembers_of_commutes (nd.mem a) hcfg.clsJ.mem (commutes_symm (nd.commK a))
+    mem_centralizingMembers_of_commutes (nd.mem a) hcfg.clsJ.mem (Commutes.symm (nd.commK a))
   have hneJ' : ∀ a : Fin (u + 5), nd.J a ≠ J' := by
     intro a h
     obtain ⟨b, hab⟩ := exists_adj_node3 (by omega : 4 ≤ u + 5) a
@@ -80,8 +80,8 @@ theorem twinYPatternAtL3_b_ge5 (u : ℕ) (h3 : OddThreeFreeInput) :
     rw [← h] at this
     exact nd.not_commutes_of_adj hab this
   have hnodeu : ∀ a : Fin (u + 5), nd.J a ∈ centralizingMembers (conjClass3 K) {e'.u} := fun a =>
-    e'.mem_centralizingMembers_u (nd.mem a) (commutes_symm (nd.commK a))
-      (commutes_symm (hcfg.twinJ.comm_T (nd.J a) (hnodeW a) (hneJ' a)))
+    e'.mem_centralizingMembers_u (nd.mem a) (Commutes.symm (nd.commK a))
+      (Commutes.symm (hcfg.twinJ.comm_T (nd.J a) (hnodeW a) (hneJ' a)))
   obtain ⟨N₁, hN₁, N₂, hN₂, hNc, hN₁4, hN₁5, hN₂4, hN₂5, hN₁₂, hne₁₂⟩ := exists_bridges_group3
     hΩ hex hP1u' hO3u' hty' nd hnodeu
   obtain ⟨Rz, RzM, hch⟩ := exists_layerChain3 c nd h0 hJz hcfg.J_ne_K hJQ
@@ -102,7 +102,7 @@ theorem twinYPatternAtL3_b_ge5 (u : ℕ) (h3 : OddThreeFreeInput) :
     exact congrArg (fun S => S.map c.d.ψ) (hxR 0 (by omega))
   exact pattern_odd3 hm3 c htz (nd.mem ⟨2, by omega⟩)
     (node_commutes_K3 nd h0 (a := 2) (by omega) (by omega))
-    ⟨W₁, linearBlockStandardPair_symm hW₁⟩ hn2 hαθ hg₀O hconj hε hscal
+    ⟨W₁, Generic.linearBlockStandardPair_symm hW₁⟩ hn2 hαθ hg₀O hconj hε hscal
 
 theorem twinYPatternAtL3_b_all (h3 : OddThreeFreeInput) :
     ∀ m, 3 ≤ m → TwinYPatternAtL3 .POmegaOdd m

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.SevenSixteenConfB
+import CFSG.Shared.LocalAnalysis.WeakClosure81.SevenKDefs
+import CFSG.Shared.Open.LocalVocabulary_4
 
 public section
 
@@ -77,13 +79,13 @@ theorem seven_sixteen (hF₁ : PSUThreeRootFacts) (hF₂ : PerfectPSUThreeFact)
     have hx' : (⟨x, hXK hx⟩ : ↥(kSub V H E)) ^ Nat.card ↥X = 1 := Subtype.ext (hpow x hx)
     have hw' : (⟨w, hAK hw⟩ : ↥(kSub V H E)) * ⟨w, hAK hw⟩ = 1 :=
       Subtype.ext (CFSG.Open.IsElemAbelian.mul_self_eq_one
-        (isElemAbelian_conjSubgroup' h.elemAbelian (a : G)) hw)
+        (Quasithin.conjSubgroup_isElemAbelian h.elemAbelian (a : G)) hw)
     exact commutator_mem_of_odd hφ hXodd hx' hw' (hXA ⟨x, hXK hx⟩ ⟨w, hAK hw⟩ hx hw)
   have hXY : ∀ x ∈ X, pairY V (conjSubgroup V (a : G)) ≤ Subgroup.centralizer ({x} : Set G) :=
     fun x hx => pairY_le_centralizer h ha hP' hN1 (fun w hw => hXA' x hx w hw)
       (fun w hw => hxI w hw x hx)
   have hRg : conjSubgroup (barSub (kSub V H E) φ V) (φ a) =
-      barSub (kSub V H E) φ (conjSubgroup V (a : G)) := (barSub_conjSubgroup φ V a).symm
+      barSub (kSub V H E) φ (conjSubgroup V (a : G)) := (DichCfg.w16q_barSub_conjSubgroup φ V a).symm
   have hRL : barSub (kSub V H E) φ V ⊔ conjSubgroup (barSub (kSub V H E) φ V) (φ a) =
       barSub (kSub V H E) φ (V ⊔ conjSubgroup V (a : G)) := by
     rw [hRg, barSub_sup hVK hAK φ]

@@ -3,8 +3,11 @@ module
 public import CFSG.HardMathSupport.Dickson.Bal207.LocalBalRows
 public import CFSG.HardMathSupport.Dickson.Bal207.Fam3D42
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.TriD4Outer
-public import Certificates.Certificate17526
 import CFSG.HardMathSupport.Dickson.Bal207.CoreFreeInner
+import Certificates.Kernel.D4.Facts
+import Certificates.Kernel.D4.LocalUFacts
+public import Certificates.Data.Fam3D42Local
+public meta import Certificates.Data.Fam3D42Local
 
 public section
 
@@ -39,6 +42,7 @@ theorem noNormalPPrime_centralizer_of_mulEquiv {G H : Type*} [Group G] [Group H]
     · rwa [Subgroup.card_map_of_injective e.injective]
   exact (Subgroup.map_eq_bot_iff_of_injective _ e.injective).1 hmap
 
+set_option maxRecDepth 100000 in
 theorem evalW_mem_closure {m : ℕ} {gs : Array (Array ℕ)} (hm : m ≤ gs.size) :
     ∀ w : List (Fin m × Bool), CFSG.RankThree.PartTwo.Sec4.Census.CoverCenterThreeRest.evalW
       (fun i : Fin m => permOfArr 2457 gs[i.val]!) w ∈ closure (permsA 2457 gs)
@@ -80,12 +84,12 @@ theorem localU_spec :
       d4UA ≠ d4X 0 ^ 2) ∧
     (d4UB ∈ closure (permsA 2457 d4CBGens) ∧ d4UB ^ 3 = 1 ∧ d4UB ≠ 1 ∧ d4UB ≠ d4X 1 ∧
       d4UB ≠ d4X 1 ^ 2) := by
-  have h := Certificates.certificate17526
+  have h := CertificateChecks.KernelD4.localU_ok
   simp only [localUCheck, Bool.and_eq_true] at h
   have hA := rep_evalWA (m := 3) (gs := d4CAGens)
-    (fun k hk => enumOK_gens_valid (centOKP_enum d4_caseA_check) hk) (by simp [d4CAGens]) uWordA
+    (fun k hk => enumOK_gens_valid (centOKP_enum CertificateChecks.KernelD4.caseA_ok) hk) (by simp [d4CAGens]) uWordA
   have hB := rep_evalWA (m := 5) (gs := d4CBGens)
-    (fun k hk => enumOK_gens_valid (centOKP_enum d4_caseB_check.2) hk) (by simp [d4CBGens])
+    (fun k hk => enumOK_gens_valid (centOKP_enum Certificates.certificate9545.2) hk) (by simp [d4CBGens])
     uWordB
   exact ⟨⟨evalW_mem_closure (by simp [d4CAGens]) uWordA,
       of_uFlag (rep_of_validA (d4Lines_valid (by norm_num))) hA h.1⟩,
@@ -123,6 +127,7 @@ theorem noNormalPPrime_of_local {gs : Array (Array ℕ)} {c : ArrCert} {x : Arra
     (Subgroup.le_normalizer_map d4P.subtype ⟨u, hun, rfl⟩)
   exact (Subgroup.map_eq_bot_iff_of_injective _ d4P.subtype_injective).1 hD
 
+set_option maxRecDepth 100000 in
 theorem noNormalPPrime_centralizer_d4P
     (y : ↥d4P) (hy : orderOf y = 3) : NoNormalPPrime 3 (centralizer {y}) := by
   have hyo : orderOf (y : Equiv.Perm (Fin 2457)) = 3 := by rw [orderOf_coe]; exact hy
@@ -146,11 +151,11 @@ theorem noNormalPPrime_centralizer_d4P
   rcases (by omega : d4Rec.getD j 0 = 0 ∨ d4Rec.getD j 0 = 1) with h | h
   · rw [h] at hz
     exact noNormalPPrime_of_local (rep_of_validA (d4Lines_valid (by norm_num)))
-      (d4X_cube (by norm_num)) (centOKP_enum d4_caseA_check) d4_local_check.1 d4_caseA.1 hA he
+      (d4X_cube (by norm_num)) (centOKP_enum CertificateChecks.KernelD4.caseA_ok) Certificates.certificate9544.1 d4_caseA.1 hA he
       _ hz
   · rw [h] at hz
     exact noNormalPPrime_of_local (rep_of_validA (d4Lines_valid (by norm_num)))
-      (d4X_cube (by norm_num)) (centOKP_enum d4_caseB_check.2) d4_local_check.2 d4_caseB.1 hB he
+      (d4X_cube (by norm_num)) (centOKP_enum Certificates.certificate9545.2) Certificates.certificate9544.2 d4_caseB.1 hB he
       _ hz
 
 section TriD4Two

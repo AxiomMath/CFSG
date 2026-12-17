@@ -22,7 +22,7 @@ theorem isTypeL2_of_threeComponent {C J : Subgroup S} (hJ : GLAPComponent 3 C J)
     (hJc : CFSG.Open.IsComponentOf J C) {q : ℕ} (hT : IsTypeL2 q (barOf 3 J)) : IsTypeL2 q ↥J := by
   have hbar : CFSG.Open.IsQuasisimple (barOf 3 J) := isQuasisimple_quotient_of_glaPComponent hJ
   have hq : CFSG.IsQuasisimple ↥J :=
-    ⟨⟨hJc.2.2.1⟩, hJc.2.2.2, CFSG.HardMathSupport.Dickson.Sec6.I923.exists_not_comm_of_quasisimple
+    ⟨⟨hJc.2.2.1⟩, hJc.2.2.2, ChevQ.SeitzBridgeAux.exists_noncomm_quot
       hJc.2.2⟩
   let π : ↥J →* barOf 3 J := QuotientGroup.mk' (GLAPPrimeCore 3 ↥J)
   have hπ : Function.Surjective π := QuotientGroup.mk'_surjective _

@@ -15,23 +15,6 @@ section Basic
 
 variable {Q : Type} [Group Q]
 
-theorem isSylowTwoOf_eq_of_le [Finite Q] {R S L : Subgroup Q} (hR : IsSylowTwoOf R L)
-    (hS : IsSylowTwoOf S L) (hRS : R ≤ S) : R = S := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h1 : R.relIndex S * S.relIndex L = R.relIndex L :=
-    Subgroup.relIndex_mul_relIndex R S L hRS hS.1
-  have hodd : ¬ 2 ∣ R.relIndex S := fun hd =>
-    isSylowTwoOf_odd_relIndex hR (h1 ▸ hd.mul_right _)
-  obtain ⟨k, hk⟩ := hS.2.1.index (R.subgroupOf S)
-  have hk0 : k = 0 := by
-    by_contra hk0
-    have h2 : 2 ∣ (R.subgroupOf S).index := hk ▸ dvd_pow_self 2 hk0
-    exact hodd h2
-  have h2 : R.relIndex S = 1 := by
-    change (R.subgroupOf S).index = 1
-    rw [hk, hk0, pow_zero]
-  exact le_antisymm hRS (Subgroup.relIndex_eq_one.mp h2)
-
 @[expose] def IsSzSub (L : Subgroup Q) : Prop :=
   ∃ n : ℕ, 1 ≤ n ∧ Nonempty (↥L ≃* ↥(Sz n))
 
@@ -53,7 +36,7 @@ theorem isComponent_of_cComp_suzuki [Finite Q] {L : Subgroup Q}
     push Not at hcomm
     exact not_isSolvable_of_mem_cComp hL (Group.isSolvable_of_comm hcomm)
   exact ⟨(CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hnonab).1,
-    A3.subnormal_top_iff.mp (subnormal_of_mem_cComp hL)⟩
+    IsSubnormal.top_iff.mp (subnormal_of_mem_cComp hL)⟩
 
 end Basic
 
@@ -69,9 +52,9 @@ theorem conjSub_inf_eq_inf_conjSub {T Hh L : Subgroup Q}
     conjSub_mem_cComp_of_mem hL (Subgroup.mem_top h)
   obtain ⟨n, hn, ⟨e⟩⟩ := isSzSub_conjSub hSz h
   have hSyl : IsSylowTwoOf (T ⊓ conjSub h L) (conjSub h L) :=
-    zm_isSylowTwoOf_inf_of_isSubnormal (subnormal_of_mem_cComp hL') hT
+    L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp hL') hT
   have hSyl0 : IsSylowTwoOf (T ⊓ L) L :=
-    zm_isSylowTwoOf_inf_of_isSubnormal (subnormal_of_mem_cComp hL) hT
+    L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp hL) hT
   have hR : IsSylowTwoOf (conjSub h (T ⊓ L)) (conjSub h L) := isSylowTwoOf_conj hSyl0 h
   have hAs : Group.IsSolvable ↥(Hh ⊓ conjSub h L) :=
     Group.isSolvable_of_isSolvable_injective
@@ -90,7 +73,7 @@ theorem conjSub_inf_eq_inf_conjSub {T Hh L : Subgroup Q}
   have hSylA : IsSylowTwoOf (T ⊓ conjSub h L) (Hh ⊓ conjSub h L) :=
     F7.isSylowTwoOf_mono_right hSyl hSA inf_le_right
   obtain ⟨x, hxA, hle⟩ := F7.isSylowTwoOf_exists_conj_le hSylA hRA hR.2.1
-  rw [F7.conjSub_eq_of_mem_normalizer (hnorm hxA)] at hle
+  rw [SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hnorm hxA)] at hle
   exact isSylowTwoOf_eq_of_le hR hSyl hle
 
 theorem conjSub_borOf_of_mem {T Hh L : Subgroup Q}

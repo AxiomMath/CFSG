@@ -5,6 +5,8 @@ public import CFSG.Certificates.Kernel.BabyMonster.PktDecode
 public import CFSG.Certificates.Kernel.Spor.TextAtSound
 public import CFSG.Certificates.Kernel.Spor.F3LaneSepSound
 public import CFSG.Monster.B.Co2.PermArr
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.F3.Spec
 
 public section
 
@@ -102,10 +104,6 @@ theorem get_lt_three (a : V) (j : Nat) : a.get j < 3 := by
   unfold V.get
   split_ifs <;> omega
 
-theorem natCast_inj3 {x y : Nat} (hx : x < 3) (hy : y < 3) (h : (x : ZMod 3) = y) : x = y := by
-  rw [ZMod.natCast_eq_natCast_iff'] at h
-  rwa [Nat.mod_eq_of_lt hx, Nat.mod_eq_of_lt hy] at h
-
 theorem coefOK_of {C : Array V} {b : ByteArray} {off : Nat}
     (h : toMat 77 C + (toMat 77 C).transpose =
       toMat 77 (formRows b off) + (toMat 77 (formRows b off)).transpose) :
@@ -126,7 +124,7 @@ theorem coefOK_of {C : Array V} {b : ByteArray} {off : Nat}
     · subst e'
       rw [ite_eq_left rfl]
       rw [ite_eq_left le_rfl] at e
-      apply natCast_inj3 (get_lt_three _ _) ht
+      apply rc_cast_inj (get_lt_three _ _) ht
       have h4 : (2 : ZMod 3) * 2 = 1 := by decide
       have e2 : (2 : ZMod 3) * C[i]!.val i = 2 * (trit b off (pairIdx i i) : ZMod 3) := by
         rw [two_mul, two_mul]
@@ -158,9 +156,6 @@ theorem pullback_of_polar {b b' : ByteArray} {off off' : Nat} {A : Array V} (hAw
     ← toMat_polarRows b off, ← h, toMat_polarRows]
   simp only [Matrix.transpose_mul, Matrix.transpose_transpose, Matrix.mul_add, Matrix.add_mul,
     Matrix.mul_assoc]
-
-theorem rowsWF_unlane {L : V} (h : L.wf = true) : RowsWF (unlane 77 L) :=
-  RowsWF.of_canonM (canonM_unlane 77 h)
 
 theorem pullback_of_lanes {A : Array V} {LA LAt Sg Sr : V} (hA : A = unlane 77 LA)
     (hLA : LA.wf = true) (htr : trLane 77 LA = LAt) {b b' : ByteArray} {off off' : Nat}

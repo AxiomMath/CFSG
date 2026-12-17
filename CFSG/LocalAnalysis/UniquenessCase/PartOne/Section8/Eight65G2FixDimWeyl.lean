@@ -102,7 +102,7 @@ private noncomputable def xEnd {L : Type} [Field L]
 
 private theorem single_inr_eq_rootVec {L : Type} [Field L] {α : Fin Tag.G2.rank → ℤ} (hα : IsRoot .G2 α) :
     Finsupp.single (Sum.inr ⟨α, hα⟩) 1 = rootVec .G2 L α :=
-  (rootVec_eq_single_of_isRoot hα).symm
+  (Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot hα).symm
 
 private theorem yq_hVec_ia {L : Type} [Field L] :
     ((yq : ModGL .G2 L) : Module.End L (RootModule .G2 L)) (hVec .G2 L ia)
@@ -161,31 +161,34 @@ private theorem ir_ne_ia : ir ≠ ia := by decide
 
 private theorem rootVec_apply_inl {L : Type} [Field L] {α : Fin Tag.G2.rank → ℤ} (hα : IsRoot .G2 α)
     (i : Fin Tag.G2.rank) : (rootVec .G2 L α) (Sum.inl i) = 0 := by
-  rw [rootVec_eq_single_of_isRoot hα, Finsupp.single_apply]
+  rw [Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot hα, Finsupp.single_apply]
   simp
 
 private theorem rootVec_apply_inr {L : Type} [Field L] (β : Fin Tag.G2.rank → ℤ) (hβ : IsRoot .G2 β)
     {α : Fin Tag.G2.rank → ℤ} (hα : IsRoot .G2 α) :
     (rootVec .G2 L α) (Sum.inr ⟨β, hβ⟩) = if α = β then 1 else 0 := by
-  rw [rootVec_eq_single_of_isRoot hα, Finsupp.single_apply]
-  by_cases h : α = β <;> simp [h]
+  rw [Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot hα, Finsupp.single_apply]
+  by_cases h : α = β
+  · subst h; simp
+  · simp [h, Ne.symm h]
 
 private theorem lapply_inl_rootVec {L : Type} [Field L] (i : Fin Tag.G2.rank) {α : Fin Tag.G2.rank → ℤ}
     (hα : IsRoot .G2 α) :
-    (Finsupp.lapply (Sum.inl i) : RootModule .G2 L →ₗ[L] L) (rootVec .G2 L α) = 0 := by
-  rw [Finsupp.lapply_apply]
+    FunLike.evalLinearMap L (RootModule .G2 L) (Sum.inl i) (rootVec .G2 L α) = 0 := by
+  rw [FunLike.evalLinearMap_apply]
   exact rootVec_apply_inl hα i
 
 private theorem lapply_inr_rootVec {L : Type} [Field L] (β : Fin Tag.G2.rank → ℤ) (hβ : IsRoot .G2 β)
     {α : Fin Tag.G2.rank → ℤ} (hα : IsRoot .G2 α) :
-    (Finsupp.lapply (Sum.inr ⟨β, hβ⟩) : RootModule .G2 L →ₗ[L] L) (rootVec .G2 L α)
+    FunLike.evalLinearMap L (RootModule .G2 L) (Sum.inr ⟨β, hβ⟩) (rootVec .G2 L α)
       = if α = β then 1 else 0 := by
-  rw [Finsupp.lapply_apply]
+  rw [FunLike.evalLinearMap_apply]
   exact rootVec_apply_inr β hβ hα
 
 private theorem ellH0 {L : Type} [Field L] (s t : Lˣ) :
-    (Finsupp.lapply (Sum.inl ia)).comp (xEnd s t) =
-      Finsupp.lapply (Sum.inl ia) + (3 : L) • Finsupp.lapply (Sum.inl ir) := by
+    (FunLike.evalLinearMap L (RootModule .G2 L) (Sum.inl ia)).comp (xEnd s t) =
+      FunLike.evalLinearMap L (RootModule .G2 L) (Sum.inl ia) +
+        (3 : L) • FunLike.evalLinearMap L (RootModule .G2 L) (Sum.inl ir) := by
   refine Finsupp.lhom_ext' fun b => LinearMap.ext_ring ?_
   simp only [LinearMap.comp_apply, Finsupp.lsingle_apply]
   rcases b with j | ⟨α, hα⟩
@@ -205,8 +208,9 @@ private theorem ellH0 {L : Type} [Field L] (s t : Lˣ) :
     simp
 
 private theorem ellH1 {L : Type} [Field L] (s t : Lˣ) :
-    (Finsupp.lapply (Sum.inl ir)).comp (xEnd s t) =
-      -(Finsupp.lapply (Sum.inl ia)) - (2 : L) • Finsupp.lapply (Sum.inl ir) := by
+    (FunLike.evalLinearMap L (RootModule .G2 L) (Sum.inl ir)).comp (xEnd s t) =
+      -(FunLike.evalLinearMap L (RootModule .G2 L) (Sum.inl ia)) -
+        (2 : L) • FunLike.evalLinearMap L (RootModule .G2 L) (Sum.inl ir) := by
   refine Finsupp.lhom_ext' fun b => LinearMap.ext_ring ?_
   simp only [LinearMap.comp_apply, Finsupp.lsingle_apply]
   rcases b with j | ⟨α, hα⟩
@@ -229,8 +233,8 @@ private theorem ellRoot {L : Type} [Field L]
     (s t : Lˣ) {α : Fin Tag.G2.rank → ℤ} (hα : IsRoot .G2 α)
     {hσ : IsRoot .G2 (sigma α)} (d : L)
     (hd : xEnd s t (rootVec .G2 L α) = d • rootVec .G2 L (sigma α)) :
-    (Finsupp.lapply (Sum.inr ⟨sigma α, hσ⟩)).comp (xEnd s t) =
-      d • Finsupp.lapply (Sum.inr ⟨α, hα⟩) := by
+    (FunLike.evalLinearMap L (RootModule .G2 L) (Sum.inr ⟨sigma α, hσ⟩)).comp (xEnd s t) =
+      d • FunLike.evalLinearMap L (RootModule .G2 L) (Sum.inr ⟨α, hα⟩) := by
   refine Finsupp.lhom_ext' fun b => LinearMap.ext_ring ?_
   simp only [LinearMap.comp_apply, Finsupp.lsingle_apply]
   rcases b with j | ⟨γ, hγ⟩
@@ -277,9 +281,9 @@ private theorem coord_ir {L : Type} [Field L]
     (s t : Lˣ) (h3 : (3 : L) ≠ 0) {v : RootModule .G2 L} (hv : xEnd s t v = v) :
     v (Sum.inl ir) = 0 := by
   have h0 := congrArg (fun w : RootModule .G2 L =>
-    ((Finsupp.lapply (Sum.inl ia) : RootModule .G2 L →ₗ[L] L)) w) hv
+    (FunLike.evalLinearMap L (RootModule .G2 L) (Sum.inl ia)) w) hv
   simp only [← LinearMap.comp_apply, ellH0, LinearMap.add_apply, LinearMap.smul_apply,
-    Finsupp.lapply_apply, smul_eq_mul] at h0
+    FunLike.evalLinearMap_apply, smul_eq_mul] at h0
   have h3B : (3 : L) * v (Sum.inl ir) = 0 := by
     have h' := congrArg (fun x : L => x - v (Sum.inl ia)) h0
     simpa using h'.symm
@@ -290,9 +294,9 @@ private theorem coord_ia {L : Type} [Field L]
     v (Sum.inl ia) = 0 := by
   have hir := coord_ir (L := L) s t h3 hv
   have h1 := congrArg (fun w : RootModule .G2 L =>
-    ((Finsupp.lapply (Sum.inl ir) : RootModule .G2 L →ₗ[L] L)) w) hv
+    (FunLike.evalLinearMap L (RootModule .G2 L) (Sum.inl ir)) w) hv
   simp only [← LinearMap.comp_apply, ellH1, LinearMap.sub_apply, LinearMap.neg_apply,
-    LinearMap.smul_apply, Finsupp.lapply_apply, smul_eq_mul] at h1
+    LinearMap.smul_apply, FunLike.evalLinearMap_apply, smul_eq_mul] at h1
   rw [hir] at h1
   have : -v (Sum.inl ia) = 0 := by simpa using h1.symm
   exact neg_eq_zero.mp this
@@ -303,8 +307,8 @@ private theorem coord_sigma_eq {L : Type} [Field L]
     (hd : xEnd s t (rootVec .G2 L α) = d • rootVec .G2 L (sigma α)) :
     v (rl (sigma α)) = d * v (rl α) := by
   have h := LinearMap.congr_fun (ellRoot (L := L) (hσ := hσ) s t hα d hd) v
-  rw [LinearMap.comp_apply, hv, LinearMap.smul_apply, Finsupp.lapply_apply,
-    Finsupp.lapply_apply, smul_eq_mul] at h
+  rw [LinearMap.comp_apply, hv, LinearMap.smul_apply, FunLike.evalLinearMap_apply,
+    FunLike.evalLinearMap_apply, smul_eq_mul] at h
   simpa only [rl_of_isRoot hσ, rl_of_isRoot hα] using h
 
 private theorem coord_step {L : Type} [Field L]
@@ -375,7 +379,7 @@ private noncomputable def Phi {L : Type} [Field L]
     (s t : Lˣ) :
     (LinearMap.ker (xEnd s t - 1)) →ₗ[L] (Fin 4 → L) :=
   LinearMap.pi fun i =>
-    (Finsupp.lapply (Sum.inr ⟨rep i, rep_isRoot i⟩)).comp
+    (FunLike.evalLinearMap L (RootModule .G2 L) (Sum.inr ⟨rep i, rep_isRoot i⟩)).comp
       (LinearMap.ker (xEnd s t - 1)).subtype
 
 private theorem Phi_injective {L : Type} [Field L]
@@ -398,7 +402,7 @@ private theorem Phi_injective {L : Type} [Field L]
     intro i
     have hui : (u : RootModule .G2 L) (Sum.inr ⟨rep i, rep_isRoot i⟩) =
         (w : RootModule .G2 L) (Sum.inr ⟨rep i, rep_isRoot i⟩) := congrFun h i
-    rw [rl_of_isRoot (rep_isRoot i), Finsupp.sub_apply, hui, sub_self]
+    rw [rl_of_isRoot (rep_isRoot i), sub_apply, hui, sub_self]
   have hzero := eq_zero_of_fixed (L := L) s t h3 hvw hrep
   rwa [sub_eq_zero] at hzero
 

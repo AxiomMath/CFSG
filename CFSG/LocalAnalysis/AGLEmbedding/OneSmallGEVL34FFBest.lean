@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVL34FFRep
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -13,24 +15,20 @@ namespace L34FF
 
 variable {G : Type*} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem isElemAbelian_mono_two {E F : Subgroup G} (hFE : F ≤ E) (hE : IsElemAbelian 2 E) :
-    IsElemAbelian 2 F := CFSG.Open.IsElemAbelian.mono hE hFE
-
 theorem card_mul_card_inf_centralizer_le {V A B W : Subgroup G} (hA : IsMaxElemAbelian V A)
     (hBA : B ≤ A)
     (hW : IsElemAbelian 2 W) (hWV : W ≤ V) :
     Nat.card B * Nat.card (W ⊓ Subgroup.centralizer (B : Set G) : Subgroup G) ≤
       Nat.card A * Nat.card (W ⊓ Subgroup.centralizer (A : Set G) : Subgroup G) := by
   set D := W ⊓ Subgroup.centralizer (B : Set G) with hD
-  have hDe : IsElemAbelian 2 D := isElemAbelian_mono_two inf_le_left hW
-  have hBe : IsElemAbelian 2 B := isElemAbelian_mono_two hBA hA.2.1
+  have hDe : IsElemAbelian 2 D := Fan86.Sigma3.elem_mono inf_le_left hW
+  have hBe : IsElemAbelian 2 B := Fan86.Sigma3.elem_mono hBA hA.2.1
   have hBD : B ≤ Subgroup.centralizer (D : Set G) := fun b hb =>
     Subgroup.mem_centralizer_iff.mpr fun d hd => (Subgroup.mem_centralizer_iff.mp hd.2 b hb).symm
   have hE := isElemAbelian_two_sup_of_le_centralizer hDe hBe hBD
   have hEV : D ⊔ B ≤ V := sup_le (inf_le_left.trans hWV) (hBA.trans hA.1)
   have hEcard : Nat.card (D ⊔ B : Subgroup G) ≤ Nat.card A := hA.2.2 _ hEV hE
-  have hprod := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer
+  have hprod := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
     (hBD.trans (Subgroup.centralizer_le_normalizer _))
   have hinf : D ⊓ B ≤ W ⊓ Subgroup.centralizer (A : Set G) := by
     intro x hx

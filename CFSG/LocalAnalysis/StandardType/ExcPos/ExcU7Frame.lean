@@ -68,14 +68,13 @@ import CFSG.RankThree.PartOne.S11d.OutLinear
 import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
 import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
-import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 import CFSG.Sporadic.Schreier.J4SProfileNode
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
-import Certificates.Certificate1
 import Certificates.Certificate1953
 import Certificates.Certificate1954
-import Certificates.Certificate2
 import Certificates.Kernel.SporSch.Th.Plane2320
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -100,15 +99,6 @@ open scoped MatrixGroups commutatorElement
       (∀ v ∈ excCurve α w, ∀ v' ∈ (excCurve α w).map S.D.step, v * v' = v' * v) ∧
       A ≤ excCurve α w ⊔ (excCurve α w).map S.D.step
 
-
-private lemma u7frame_frame_dim {ν r : ℕ} (h : ν * (ν - 1) = r * (r + 1)) (hν : 3 ≤ ν) :
-    ν = r + 1 := by
-  obtain ⟨m, rfl⟩ : ∃ m, ν = m + 1 := ⟨ν - 1, by omega⟩
-  rw [Nat.add_sub_cancel] at h
-  have hm : m = r := by
-    by_contra hne
-    rcases Nat.lt_or_gt_of_ne hne with hlt | hgt <;> nlinarith
-  omega
 
 theorem excSuClass_frame {p₀ : ℕ} (S : LangSetup Tag.E6 GGL p₀) (a : Fin Tag.E6.rank → GGLˣ)
     (i : KernelComponent (rootCharHom a)) (f p : ℕ) (h : ExcSuClass S a i f p) :
@@ -160,7 +150,7 @@ theorem excSuClass_frame {p₀ : ℕ} (S : LangSetup Tag.E6 GGL p₀) (a : Fin T
       (compRank (componentRoots (rootCharHom a) i) + 1) := by
     rw [← hcard, ← hΨ, hrn.2]
   have hνr : ν = compRank (componentRoots (rootCharHom a) i) + 1 :=
-    u7frame_frame_dim hEq _hν3
+    frame_dim hEq _hν3
   have hν6 : ν = 6 := by rw [hνr, hrank]
   subst hν6
   obtain ⟨π, hπperm⟩ :=
@@ -182,14 +172,14 @@ theorem excSuClass_frame {p₀ : ℕ} (S : LangSetup Tag.E6 GGL p₀) (a : Fin T
       (by norm_num : 0 < 6) i hΨ hzmem)
   have hWi : ∀ X : SL(6, GGL), ψ X = z * ψ (conjSLn W⁻¹ X) * z⁻¹ := fun X => by
     rw [hW (conjSLn W⁻¹ X),
-      ← CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSGen.conjSLn_mul_apply,
+      ← RankThree.Classical2.conjSLn_mul,
       mul_inv_cancel,
-      CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSGen.conjSLn_one_apply]
+      RankThree.Classical2.conjSLn_one]
   have hWsurj : Function.Surjective (conjSLn W : SL(6, GGL) →* SL(6, GGL)) := fun X =>
     ⟨conjSLn W⁻¹ X, by
-      rw [← CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSGen.conjSLn_mul_apply,
+      rw [← RankThree.Classical2.conjSLn_mul,
         mul_inv_cancel,
-        CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSGen.conjSLn_one_apply]⟩
+        RankThree.Classical2.conjSLn_one]⟩
   have h32 : ((6 : ℕ), 2 ^ f) ≠ (3, 2) := by
     intro hcon
     exact (by norm_num : (6 : ℕ) ≠ 3) (congrArg Prod.fst hcon)
@@ -258,7 +248,7 @@ theorem excSuClass_frame {p₀ : ℕ} (S : LangSetup Tag.E6 GGL p₀) (a : Fin T
     · show stdUnitary σQ.toRingHom ⁅Y₁, Y₂⁆ = ⁅Y₁, Y₂⁆
       rw [map_commutatorElement, ← inv_mul_cancel_right (stdUnitary σQ.toRingHom Y₁) Y₁,
         ← inv_mul_cancel_right (stdUnitary σQ.toRingHom Y₂) Y₂]
-      exact CycFamily.commutatorElement_central_mul (hζ hc₁ _) (hζ hc₁ _) (hζ hc₁ _)
+      exact commutatorElement_central_mul (hζ hc₁ _) (hζ hc₁ _) (hζ hc₁ _)
         (hζ hc₂ _) (hζ hc₂ _)
     · show z * ψ ⁅Y₁, Y₂⁆ * z⁻¹ = ⁅z * ψ Y₁ * z⁻¹, z * ψ Y₂ * z⁻¹⁆
       rw [map_commutatorElement]

@@ -1,7 +1,8 @@
 module
 
-public import Certificates.Certificate7052
 public import CFSG.Open.StatedAPI
+import Certificates.Kernel.F4M3B.Final
+public import CFSG.Quasithin.Vol2.Ch12Sec2Lem8L34Inputs
 
 public section
 
@@ -25,9 +26,6 @@ theorem mem_all (A : M3) : A ∈ all := by
   simp only [all, List.bind_eq_flatMap, List.pure_def, List.mem_flatMap, List.mem_singleton]
   exact ⟨a00, mem_xs _, a01, mem_xs _, a02, mem_xs _, a10, mem_xs _, a11, mem_xs _, a12,
     mem_xs _, a20, mem_xs _, a21, mem_xs _, a22, mem_xs _, rfl⟩
-
-theorem all_check : all.all check = true :=
-  Certificates.certificate7052
 
 end M3
 
@@ -92,7 +90,7 @@ theorem cert_F4 (A : Matrix (Fin 3) (Fin 3) F4) (hdet : A.det = 1)
     (∃ c : F4, A ^ 5 = Matrix.scalar (Fin 3) c) ∨ ∃ c : F4, A ^ 3 = Matrix.scalar (Fin 3) c := by
   set R := M3.ofMat A with hR
   have hRA : M3.toMat R = A := M3.toMat_ofMat A
-  have hc : M3.check R = true := List.all_eq_true.mp M3.all_check R (M3.mem_all R)
+  have hc : M3.check R = true := List.all_eq_true.mp KC.F4M3B.all_check R (M3.mem_all R)
   have h2 : M3.toMat (M3.mul R R) = A ^ 2 := by rw [M3.toMat_mul, hRA, pow_two]
   have h3 : M3.toMat (M3.mul (M3.mul R R) R) = A ^ 3 := by
     rw [M3.toMat_mul, h2, hRA, ← pow_succ]
@@ -123,11 +121,6 @@ section Transport
 variable {K : Type} [Field K] [Finite K]
 
 omit [Finite K] in
-theorem det_eq_one_of_mem_statedSL {n : ℕ} {g : GL (Fin n) K} (hg : g ∈ StatedSL n K) :
-    (g : Matrix (Fin n) (Fin n) K).det = 1 :=
-  CFSG.Open.StatedAPI.det_of_mem_statedSL hg
-
-omit [Finite K] in
 theorem mem_statedScalars_iff {n : ℕ} {g : GL (Fin n) K} :
     g ∈ StatedScalars (Fin n) K ↔
       ∃ c : Kˣ, (g : Matrix (Fin n) (Fin n) K) = Matrix.scalar (Fin n) (c : K) := by
@@ -136,11 +129,6 @@ theorem mem_statedScalars_iff {n : ℕ} {g : GL (Fin n) K} :
     exact ⟨c, rfl⟩
   · rintro ⟨c, hc⟩
     exact ⟨c, Units.ext hc.symm⟩
-
-theorem nonempty_ringEquiv_F4 (hK : Nat.card K = 4) : Nonempty (K ≃+* F4) := by
-  have := Fintype.ofFinite K
-  exact ⟨FiniteField.ringEquivOfCardEq (K := K) (K' := F4)
-    (by rw [Fintype.card_eq_nat_card, hK, F4.card])⟩
 
 omit [Finite K] in
 theorem pow_mk_eq_one_iff (g : ↥(StatedSL 3 K)) (k : ℕ) :
@@ -154,10 +142,10 @@ theorem no_orderOf_eq_fifteen (hK : Nat.card K = 4)
     (x : StatedProj (StatedSL 3 K)) :
     orderOf x ≠ 15 := by
   intro h15
-  obtain ⟨φ⟩ := nonempty_ringEquiv_F4 hK
+  obtain ⟨φ⟩ := EvenSmallLie.UnitarySix.YamadaPar.exists_ringEquiv_F4 hK
   obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective x
   set B : Matrix (Fin 3) (Fin 3) K := ((g : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) with hB
-  have hBdet : B.det = 1 := det_eq_one_of_mem_statedSL g.2
+  have hBdet : B.det = 1 := det_eq_one_of_mem_statedSL_ch615 g.2
   set A : Matrix (Fin 3) (Fin 3) F4 := B.map φ with hA
   have hAdet : A.det = 1 := by
     have h := RingHom.map_det (φ : K →+* F4) B

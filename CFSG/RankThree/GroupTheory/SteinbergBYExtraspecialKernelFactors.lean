@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergBXExtraspecialOddAction
 public import CFSG.LinearAlgebra.SteinbergBQShearGroup
 public import CFSG.LocalAnalysis.ComponentClassification.CentralCoverLemmasAFaithful
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -85,7 +87,7 @@ theorem sqVal_centerQuotientHom (H : CommPairHyp K z) (hz : center K = zpowers z
   rw [CFSG.ComponentClassification.CentralCover.centerQuotientHom_apply_mk, H.sqVal_mk hz,
     H.sqVal_mk hz, ← map_pow]
   have hx2 : x ^ 2 = 1 ∨ x ^ 2 = z :=
-    eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two H.orderOf_eq (hz ▸ H.sq_mem_center x)
+    ProperTwoGeneratedCore.involution_zpowers_elements H.orderOf_eq (hz ▸ H.sq_mem_center x)
   rcases hx2 with h | h <;> rw [h]
   · rw [map_one]
   · rw [mulAut_apply_eq_of_center_eq hz H.orderOf_eq]

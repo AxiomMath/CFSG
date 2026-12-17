@@ -12,11 +12,6 @@ open scoped Pointwise
 
 variable {J : Set (Fin 4)}
 
-theorem nativeParabolic_eq'
-    (J : Set (Fin 4)) :
-    nativeParabolic J = graphFixedParabolic TwistTag.E6 K barHom (foldedIndex '' J) :=
-  nativeParabolic_eq J
-
 theorem stdRadical_le_stdUnipotent0
     (J : Set (Fin 4)) : stdRadical J ≤ stdUnipotent0 := by
   rw [stdRadical_eq]
@@ -32,7 +27,7 @@ theorem stdRadical_le_stdBorel
 
 theorem stdBorel_le_nativeParabolic
     (J : Set (Fin 4)) : stdBorel ≤ nativeParabolic J := by
-  rw [nativeParabolic_eq']
+  rw [CFSG.LieType.Chevalley.C2E6Std.nativeParabolic_eq]
   exact graphFixedRootBorel_le_graphFixedParabolic _ _ _ _
 
 theorem stdRadical_le_nativeParabolic
@@ -45,7 +40,7 @@ theorem stdRadical_normal
   have h := (diagram_fixed_parabolic_root_radical_Levi_factors TwistTag.E6 K barEquiv
     (foldedIndex '' J)).2.2.2.2.2.2.2.2.2.1
   rw [barEquiv_toRingHom] at h
-  rw [stdRadical_eq, nativeParabolic_eq']
+  rw [stdRadical_eq, CFSG.LieType.Chevalley.C2E6Std.nativeParabolic_eq]
   exact h
 
 theorem stdLevi_le_nativeParabolic
@@ -53,7 +48,7 @@ theorem stdLevi_le_nativeParabolic
   have h := (diagram_fixed_parabolic_root_radical_Levi_factors TwistTag.E6 K barEquiv
     (foldedIndex '' J)).2.2.2.2.2.2.2.2.2.2.1
   rw [barEquiv_toRingHom] at h
-  rw [stdLevi_eq hJ, nativeParabolic_eq']
+  rw [stdLevi_eq hJ, CFSG.LieType.Chevalley.C2E6Std.nativeParabolic_eq]
   exact h
 
 theorem stdLevi_le_parabolicLevi
@@ -88,7 +83,7 @@ theorem existsUnique_stdRadical_mul_stdLevi
     (foldedIndex '' J)).2.2.2.2.2.2.2.2.2.2.2.1
   rw [barEquiv_toRingHom] at h
   rw [stdRadical_eq, stdLevi_eq hJ]
-  rw [nativeParabolic_eq'] at hg
+  rw [CFSG.LieType.Chevalley.C2E6Std.nativeParabolic_eq] at hg
   exact h g hg
 
 theorem stdTorus_le_normalizer_stdLeviUnipotent

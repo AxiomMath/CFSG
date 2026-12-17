@@ -1,21 +1,16 @@
 module
 
 public import CFSG.CharacterTheory.Semidihedral.UnitaryDValueThreeAdicFusion
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
 namespace CFSG.Semidihedral.UnitaryDValue
-
-theorem centralizer_zpowers_eq {G : Type*} [Group G] (v : G) :
-    Subgroup.centralizer (Subgroup.zpowers v : Set G) = Subgroup.centralizer {v} := by
-  ext x
-  rw [Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    exact (h v (Subgroup.mem_zpowers v)).symm
-  · intro h y hy
-    obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-    exact ((Commute.zpow_left (h.symm : Commute v x) n)).eq
 
 namespace DValueData
 
@@ -136,7 +131,7 @@ theorem factorization_card_centralizer (hgw : D.GWStep) {v : G} (hv : v ∈ D.QT
     have hidx : (D.primaryPart 3).relIndex R' ≤ 3 := by
       have h1 : (D.primaryPart 3).relIndex D.QT = 3 := by
         have h2 := Subgroup.card_mul_index ((D.primaryPart 3).subgroupOf D.QT)
-        rw [card_subgroupOf_of_le' D.P_le_QT, E.card_P_eq, E.card_QT_eq] at h2
+        rw [natCard_subgroupOf D.P_le_QT, E.card_P_eq, E.card_QT_eq] at h2
         rw [Subgroup.relIndex]
         rw [pow_succ] at h2
         rw [show E.h + 2 = (E.h + 1) + 1 by omega, pow_succ] at h2
@@ -182,7 +177,7 @@ theorem factorization_card_centralizer (hgw : D.GWStep) {v : G} (hv : v ∈ D.QT
     have hp : IsPGroup 3 (Subgroup.zpowers
         (⟨g * v * g⁻¹, hgv⟩ : Subgroup.centralizer ({w} : Set G))) := by
       apply IsPGroup.of_card (n := k)
-      rw [Nat.card_zpowers, Subgroup.orderOf_mk, orderOf_conj_eq, hk]
+      rw [Nat.card_zpowers, Subgroup.orderOf_mk, Monster.GMS.orderOf_conj_aux, hk]
     obtain ⟨R₁, hR₁⟩ := hp.exists_le_sylow
     obtain ⟨c, hc⟩ := MulAction.exists_smul_eq (Subgroup.centralizer ({w} : Set G)) R₁ Rw
     have hmem : (⟨g * v * g⁻¹, hgv⟩ : Subgroup.centralizer ({w} : Set G)) ∈
@@ -241,7 +236,7 @@ theorem comm_of_normalizes_CQ (hgw : D.GWStep) {v : G} (hv : v ∈ D.QT)
     have h3 := Subgroup.mem_centralizer_singleton_iff.mp h1.2
     exact conj_eq_of_comm h3.symm
   have hnN : n ∈ Subgroup.normalizer (E.Z : Set G) :=
-    mem_normalizer_of_conj_mem_of_finite hnZ
+    mem_normalizer_of_forall hnZ
   have htZ : ∀ u ∈ Subgroup.zpowers (E.u₀ ^ 3), D.t * u * D.t⁻¹ ∈ Subgroup.zpowers (E.u₀ ^ 3) :=
     fun u hu => by rw [E.t_conj_Z hu]; exact hu
   have hodd : Odd (orderOf n) := by
@@ -264,7 +259,7 @@ theorem comm_of_normalizes_CQ (hgw : D.GWStep) {v : G} (hv : v ∈ D.QT)
       exact (Nat.not_even_iff_odd.mpr hodd) heven
   obtain ⟨j, z, hz, rfl⟩ := E.exists_of_mem_CQ hv hvP hs
   have h1 : Commute n (v ^ j) := (Commute.zpow_right (hnv : Commute n v) j)
-  have h2 : Commute n z := comm_of_conj_eq (hcentZ z hz)
+  have h2 : Commute n z := commute_of_conj_eq (hcentZ z hz)
   exact (h1.mul_right h2).eq
 
 include E in
@@ -272,10 +267,10 @@ theorem hasNormalPComplement_centralizer (hgw : D.GWStep) {v : G} (hv : v ∈ D.
     (hvP : v ∉ D.primaryPart 3) :
     CFSG.HasNormalPComplement 3 (Subgroup.centralizer (Subgroup.zpowers v : Set G)) := by
   set K := Subgroup.centralizer (Subgroup.zpowers v : Set G) with hK
-  have hKv : K = Subgroup.centralizer {v} := centralizer_zpowers_eq v
+  have hKv : K = Subgroup.centralizer {v} := centralizer_zpowers_om v
   have hCQK : D.CQ v ≤ K := hKv ▸ inf_le_right
   have hcard : Nat.card ((D.CQ v).subgroupOf K) = 3 ^ (Nat.card K).factorization 3 := by
-    rw [card_subgroupOf_of_le' hCQK, E.card_CQ hgw hv hvP, hKv,
+    rw [natCard_subgroupOf hCQK, E.card_CQ hgw hv hvP, hKv,
       E.factorization_card_centralizer hgw hv hvP]
   let S : Sylow 3 K := Sylow.ofCard _ hcard
   apply CFSG.hasNormalPComplement_of_sylow_le_center_normalizer 3 S

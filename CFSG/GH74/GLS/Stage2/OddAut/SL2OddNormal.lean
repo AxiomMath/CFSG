@@ -2,6 +2,8 @@ module
 
 public import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -12,29 +14,6 @@ open scoped MatrixGroups commutatorElement
 namespace SL2Odd
 
 variable {K : Type} [Field K]
-
-theorem card_sl2 [Finite K] : Nat.card SL(2, K) = Nat.card K * (Nat.card K ^ 2 - 1) := by
-  let := Fintype.ofFinite K
-  have hq : 1 < Fintype.card K := Fintype.one_lt_card
-  rw [Matrix.card_SL_field, Fin.prod_univ_two, Fin.val_zero, Fin.val_one, pow_zero, pow_one,
-    Nat.card_eq_fintype_card, show Fintype.card K ^ 2 - Fintype.card K =
-      Fintype.card K * (Fintype.card K - 1) by rw [Nat.mul_sub_one, sq], ← mul_assoc,
-    Nat.mul_div_cancel _ (by omega), mul_comm]
-
-theorem even_card_sl2 [Finite K] : Even (Nat.card SL(2, K)) := by
-  rw [card_sl2]
-  by_cases hq : Even (Nat.card K)
-  · exact hq.mul_right _
-  · rw [Nat.not_even_iff_odd] at hq
-    exact Even.mul_left (Nat.Odd.sub_odd hq.pow odd_one) _
-
-theorem mul_self_eq_one_of_mem_center {z : SL(2, K)} (hz : z ∈ Subgroup.center SL(2, K)) :
-    z * z = 1 := by
-  obtain ⟨r, hr, hrz⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hz
-  rw [Fintype.card_fin] at hr
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_mul, ← hrz, ← map_mul, ← sq, hr, map_one]
-  rfl
 
 theorem eq_bot_of_four_le [Finite K] (h4 : 4 ≤ Nat.card K) (N : Subgroup SL(2, K)) [N.Normal]
     (hN : Odd (Nat.card N)) : N = ⊥ := by
@@ -58,7 +37,7 @@ theorem eq_bot_of_four_le [Finite K] (h4 : 4 ≤ Nat.card K) (N : Subgroup SL(2,
       rw [hbot, Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hmem
       exact hmem
     refine (Subgroup.eq_bot_iff_forall N).2 fun n hn => ?_
-    have hsq : n * n = 1 := mul_self_eq_one_of_mem_center (hle hn)
+    have hsq : n * n = 1 := center_mul_self (hle hn)
     obtain ⟨m, hm⟩ := hN
     have hpow : n ^ Nat.card N = 1 :=
       congrArg Subtype.val (pow_card_eq_one' (G := N) (x := ⟨n, hn⟩))
@@ -94,11 +73,6 @@ theorem eq_bot_of_four_le [Finite K] (h4 : 4 ≤ Nat.card K) (N : Subgroup SL(2,
       exact Subgroup.commutator_le.2 fun a _ b _ => hcomm a b
     rw [hNtop, Subgroup.card_top] at hN
     exact (Nat.not_even_iff_odd.mpr hN) even_card_sl2
-
-theorem three_eq_zero [Finite K] (h3 : Nat.card K = 3) : (3 : K) = 0 := by
-  have := card_nsmul_eq_zero' (G := K) (x := (1 : K))
-  rw [h3, nsmul_eq_mul, mul_one] at this
-  exact_mod_cast this
 
 theorem mem_of_pow_three_eq_one {G : Type*} [Group G] [Finite G] (hG : Nat.card G = 24)
     (N : Subgroup G) [N.Normal] (hN : Nat.card N = 3) {x : G} (hx : x ^ 3 = 1) : x ∈ N := by
@@ -152,11 +126,11 @@ theorem eq_one_or_three_of_odd_dvd {c : ℕ} (hc : Odd c) (hd : c ∣ 24) : c = 
 
 theorem eq_bot_of_card_three [Finite K] (h3 : Nat.card K = 3) (N : Subgroup SL(2, K)) [N.Normal]
     (hN : Odd (Nat.card N)) : N = ⊥ := by
-  have hcard : Nat.card SL(2, K) = 24 := by rw [card_sl2, h3]; norm_num
+  have hcard : Nat.card SL(2, K) = 24 := by rw [card_specialLinearGroup_two, h3]; norm_num
   rcases eq_one_or_three_of_odd_dvd hN (hcard ▸ N.card_subgroup_dvd_card) with h1 | h3'
   · exact Subgroup.eq_bot_of_card_eq N h1
   · exfalso
-    obtain ⟨u, v, hu, hv, huv⟩ := exists_pow_three_eq_one_mul_ne (three_eq_zero h3)
+    obtain ⟨u, v, hu, hv, huv⟩ := exists_pow_three_eq_one_mul_ne (three_eq_zero_of_card h3)
     have huN := mem_of_pow_three_eq_one hcard N h3' hu
     have hvN := mem_of_pow_three_eq_one hcard N h3' hv
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩

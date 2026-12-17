@@ -7,8 +7,6 @@ public section
 
 namespace CFSG.EvenSporadicStandard.Fin76b.W16
 
-theorem eT_lt : eT < 32 := by decide
-
 theorem eT_ne : eT ≠ 0 := by decide
 
 theorem eT_sq : mulE0 eT eT = 0 := by decide +kernel
@@ -31,8 +29,6 @@ theorem ixP_decD : ∀ c < 128, (decD c < 8 ∧ c % 32 < 32) ∧ ixP (decD c) (c
 
 theorem mulC_eq_ixP (a b : ℕ) : mulC a b = ixP (dMul (decD a) (decD b)) (mulE0 (a % 32) (b % 32)) :=
   rfl
-
-theorem dMul_lt : ∀ i < 8, ∀ j < 8, dMul i j < 8 := by decide +kernel
 
 section Lab
 
@@ -216,7 +212,7 @@ theorem tabLab : TabLab (D ⊔ E) (labD eD eltE) where
   mul a ha b hb := by
     obtain ⟨⟨ha1, ha2⟩, -⟩ := ixP_decD a ha
     obtain ⟨⟨hb1, hb2⟩, -⟩ := ixP_decD b hb
-    have hm1 := dMul_lt _ ha1 _ hb1
+    have hm1 := CertificateChecks.KernelPg.pgc_dL _ ha1 _ hb1
     have hm2 := h.L.lt (a % 32) ha2 (b % 32) hb2
     rw [mulC_eq_ixP, h.lab_ixP hm1 hm2]
     exact (h.val_mul ha1 ha2 hb1 hb2).symm

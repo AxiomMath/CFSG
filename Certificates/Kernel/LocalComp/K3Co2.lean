@@ -1,7 +1,6 @@
 module
 
 public import Certificates.Kernel.LocalComp.K3Co2Data
-public import CFSG.Certificates.Kernel.K3Sound
 public import Certificates.Kernel.LocalComp.BlockGen
 public import Certificates.Kernel.LocalComp.K3Co2P0
 public import Certificates.Kernel.LocalComp.K3Co2P1
@@ -29,10 +28,12 @@ public import Certificates.Kernel.LocalComp.K3Co2MP1
 public import Certificates.Kernel.LocalComp.K3Co2MP2
 public import Certificates.Kernel.LocalComp.K3Co2MP3
 public import Certificates.Kernel.LocalComp.BlockJoin
-public import CFSG.Certificates.Kernel.LBindSound
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
 public import CFSG.Certificates.Kernel.Spor.RawOrbGrp
+public import CFSG.Certificates.Kernel.K3ProgProved
+public import CFSG.Certificates.Kernel.K3Proved
+public import CFSG.Certificates.Kernel.LBindProved
 
 public section
 
@@ -92,7 +93,7 @@ theorem aM : ∀ t < 729, fM t = true := by
 theorem prog_eq : co2K3.prog = (List.range K.N).map (instrOf K) := by
   change parseProg co2K3Prog = _
   rw [Co2T.eq]
-  exact progK_sound kProg aS
+  exact CFSG.KC.K3.progK_sound_proved kProg aS
 
 theorem gens_eq : ∀ i < K.g, co2K3.gens[i]! = tblOf K (K.GP i) := by
   intro i hi
@@ -110,10 +111,10 @@ theorem gens_eq : ∀ i < K.g, co2K3.gens[i]! = tblOf K (K.GP i) := by
       List.getElem!_toArray, List.getElem!_cons_succ, List.getElem!_cons_zero]
   have h0 : CFSG.Sporadic.Co2Cert.co2OrigArrs[0]! = CFSG.KS.Raw.unpack K.n K.w (K.GP 0) := by
     rw [e0]
-    exact CFSG.KS.Raw.lbindK_sound (by quickRfl)
+    exact CFSG.KS.Raw.lbindK_sound_proved (by quickRfl)
   have h1 : CFSG.Sporadic.Co2Cert.co2OrigArrs[1]! = CFSG.KS.Raw.unpack K.n K.w (K.GP 1) := by
     rw [e1]
-    exact CFSG.KS.Raw.lbindK_sound (by quickRfl)
+    exact CFSG.KS.Raw.lbindK_sound_proved (by quickRfl)
   interval_cases i
   · rw [tblOf, ← h0]
     simp only [co2K3, List.getElem!_toArray, List.getElem!_cons_zero]
@@ -121,7 +122,7 @@ theorem gens_eq : ∀ i < K.g, co2K3.gens[i]! = tblOf K (K.GP i) := by
     simp only [co2K3, List.getElem!_toArray, List.getElem!_cons_succ, List.getElem!_cons_zero]
 
 theorem check_ok : check co2K3 = true :=
-  k3_sound (K := K) rfl rfl prog_eq rfl gens_eq rfl rfl rfl rfl kHead
+  CFSG.KC.K3.k3_sound_proved (K := K) rfl rfl prog_eq rfl gens_eq rfl rfl rfl rfl kHead
     aS
     (cover_of_blocks (B := 74) (nb := 1) (by omega) (by decide) BF.all)
     aE

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotQ2FieldFamily
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotQ2RowFieldCover
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -156,7 +157,7 @@ theorem e6TwoFieldFamilyInput_holds : E6TwoFieldFamilyInput := by
   intro G _ _ L K _ _ _ σ hq e t hw A hAJ hA X hX htX D hD hk
   have hk2 : Nat.card (fixSubfield σ) = 2 := by rw [hw.card_eq, pow_one]
   have hK4 : Nat.card K = 2 ^ 2 := by rw [hq.card_eq]
-  have : CharP (fixSubfield σ) 2 := F4Pilot.charP_two_of_natCard_eq_two_pow hw.card_eq
+  have : CharP (fixSubfield σ) 2 := charTwo_of_natCard_eq_two_pow hw.card_eq
   obtain ⟨p, hps, hpker, hpodd, hpfix⟩ :=
     exists_normalized_cover_nonsplit_E6_two hq e hw hAJ hA hX htX hD hk
   set EN : E6Neighbour → Subgroup G := fun N => centralizerPerfectCore (q2NeighbourGE6 e A N)

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.E6CentThree
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -24,28 +27,6 @@ theorem e6IsThreeCentral_map {Q Q' : Type} [Group Q] [Finite Q] [Group Q'] (φ :
   have h := Subgroup.mem_centralizer_singleton_iff.1 (hS hy)
   show φ y * φ z = φ z * φ y
   rw [← map_mul, ← map_mul, h]
-
-theorem map_centralizer_mulEquiv_e6 {Q Q' : Type*} [Group Q] [Group Q'] (e : Q ≃* Q')
-    (H : Subgroup Q) :
-    (Subgroup.centralizer (H : Set Q)).map e.toMonoidHom =
-      Subgroup.centralizer ((H.map e.toMonoidHom : Subgroup Q') : Set Q') := by
-  ext y
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro h h' hh'
-    obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.1 hh'
-    have := congrArg e (h x hx)
-    simpa using this
-  · intro h x hx
-    apply e.injective
-    simpa using h (e x) (Subgroup.mem_map_of_mem _ hx)
-
-theorem map_map_symm_e6 {Q Q' : Type*} [Group Q] [Group Q'] (e : Q ≃* Q') (H : Subgroup Q) :
-    (H.map e.toMonoidHom).map e.symm.toMonoidHom = H := by
-  rw [Subgroup.map_map]
-  convert Subgroup.map_id H
-  ext x
-  simp
 
 section Small
 
@@ -125,10 +106,10 @@ theorem e6_threeCentral_shape_strong
   have hzsymm : κ.symm (D.z0 hω) = z := by rw [← hκ]; exact κ.symm_apply_apply z
   have hcent : (Subgroup.centralizer ({z} : Set Q)).map κ.toMonoidHom =
       Subgroup.centralizer ({D.z0 hω} : Set ↥D.S.Γ) := by
-    rw [CFSG.HardMathSupport.Dickson.I271.map_centralizer_singleton, hκ]
+    rw [lmap_centralizer, hκ]
   have hcent' : (Subgroup.centralizer ({D.z0 hω} : Set ↥D.S.Γ)).map κ.symm.toMonoidHom =
       Subgroup.centralizer ({z} : Set Q) := by
-    rw [CFSG.HardMathSupport.Dickson.I271.map_centralizer_singleton, hzsymm]
+    rw [lmap_centralizer, hzsymm]
   refine ⟨fun k => (T k).map κ.symm.toMonoidHom, ?_, fun J => ⟨fun hJ => ?_, ?_⟩, ?_, ?_, ?_, ?_,
     ?_⟩
   · exact fun k l h => hinj (Subgroup.map_injective κ.symm.injective h)
@@ -137,7 +118,7 @@ theorem e6_threeCentral_shape_strong
     obtain ⟨k, hk⟩ := (hcomp _).1 h
     refine ⟨k, ?_⟩
     show J = (T k).map κ.symm.toMonoidHom
-    rw [← hk, map_map_symm_e6]
+    rw [← hk, map_symm_map_mulEquiv]
   · rintro ⟨k, rfl⟩
     have h := CFSG.HardMathSupport.Dickson.I271.glaPComponent_map_equiv Nat.prime_three κ.symm
       ((hcomp (T k)).2 ⟨k, rfl⟩)
@@ -147,7 +128,7 @@ theorem e6_threeCentral_shape_strong
     have e : ↥((T k).map κ.symm.toMonoidHom) ≃* ↥(T k) :=
       ((T k).equivMapOfInjective κ.symm.toMonoidHom κ.symm.injective).symm
     exact ⟨CFSG.Open.IsQuasisimple.of_mulEquiv e (hqs k).1,
-      isLieQuot_of_mulEquiv_e6 e.symm (hqs k).2⟩
+      Dickson.Bal207.Glue.isLieQuot_congr e.symm (hqs k).2⟩
   · intro k l hkl u hu v hv
     obtain ⟨t, ht, rfl⟩ := Subgroup.mem_map.1 hu
     obtain ⟨t', ht', rfl⟩ := Subgroup.mem_map.1 hv
@@ -161,7 +142,7 @@ theorem e6_threeCentral_shape_strong
     have hc : (Subgroup.centralizer ((⨆ k, T k : Subgroup ↥D.S.Γ) : Set ↥D.S.Γ)).map
         κ.symm.toMonoidHom = Subgroup.centralizer
           (((⨆ k, T k).map κ.symm.toMonoidHom : Subgroup Q) : Set Q) :=
-      map_centralizer_mulEquiv_e6 κ.symm _
+      map_centralizer_of_equiv κ.symm _
     have hg : IsPGroup 3 ↥((Subgroup.centralizer
         ((⨆ k, T k : Subgroup ↥D.S.Γ) : Set ↥D.S.Γ)).map κ.symm.toMonoidHom) :=
       hgrp.of_equiv (Subgroup.equivMapOfInjective _ κ.symm.toMonoidHom κ.symm.injective)

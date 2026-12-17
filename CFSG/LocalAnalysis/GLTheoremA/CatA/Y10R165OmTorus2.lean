@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R165OmTorus
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R165OmDefs
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -73,9 +74,9 @@ private theorem planeBasis_injective (D : PlaneFrame Q) : Function.Injective (pl
   have h3 : polar Q ((x - y) 0 • D.u + (x - y) 1 • D.v) D.v = 0 := by
     rw [h2]; exact polar_zero_left Q _
   have huu : polar Q D.u D.u = 0 := by
-    rw [polar_self_eq_two_mul, CharTwo.two_eq_zero, zero_mul]
+    rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, CharTwo.two_eq_zero, zero_mul]
   have hvv : polar Q D.v D.v = 0 := by
-    rw [polar_self_eq_two_mul, CharTwo.two_eq_zero, zero_mul]
+    rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, CharTwo.two_eq_zero, zero_mul]
   rw [polar_add_left, polar_smul_left_eq, polar_smul_left_eq, huu,
     polar_comm Q D.v D.u] at h1
   rw [polar_add_left, polar_smul_left_eq, polar_smul_left_eq, hvv] at h3

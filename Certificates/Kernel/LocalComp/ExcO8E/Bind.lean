@@ -6,9 +6,9 @@ public import Certificates.Kernel.LocalComp.E8Tables
 public import CFSG.Certificates.Kernel.Spor.PackWord
 import CFSG.Certificates.Kernel.Spor.PcompFacts
 import CFSG.Certificates.Kernel.Common.Harness
-public import CFSG.Certificates.Kernel.BfsPinSound
 public import CFSG.Certificates.Kernel.BfsPinUnpack
 public import CFSG.LocalAnalysis.ComponentClassification.J2CoverAutCheckBase
+import CFSG.Certificates.Kernel.Spor.RawOrbHead
 
 public section
 
@@ -44,9 +44,6 @@ theorem wordArr_unpack : ∀ (l : List Nat), (∀ r ∈ l, r < 240) →
     rw [wordArr, ih, CertificateChecks.KernelLC.E8.refl_eq r hr]
     exact CFSG.KC.BfsPin.compA_unpack hc ihc
 
-theorem unpack_get {n w P i : Nat} (hi : i < n) : (unpack n w P)[i]! = pg w (mask w) P i := by
-  rw [unpack, getElem!_pos _ i (by simpa using hi), Array.getElem_ofFn]
-
 theorem pairA_unpack {P Q E : Nat}
     (h1 : allN 240 (fun j => Nat.beq (pg 9 (mask 9) E j) (pg 8 (mask 8) P j)) = true)
     (h2 : allN 240 (fun j => Nat.beq (pg 9 (mask 9) E (Nat.add j 240))
@@ -56,18 +53,16 @@ theorem pairA_unpack {P Q E : Nat}
       else (unpack 240 8 Q)[j.val - 240]! + 240) = pg 9 (mask 9) E j.val := by
     intro j
     by_cases hlt : j.val < 240
-    · rw [ite_eq_left hlt, unpack_get hlt]
+    · rw [ite_eq_left hlt, SporSch.unpack_getT hlt]
       exact (Nat.eq_of_beq_eq_true (allN_spec h1 j.val hlt)).symm
     · have hj := j.isLt
-      rw [ite_eq_right hlt, unpack_get (by omega : j.val - 240 < 240)]
+      rw [ite_eq_right hlt, SporSch.unpack_getT (by omega : j.val - 240 < 240)]
       have e := Nat.eq_of_beq_eq_true (allN_spec h2 (j.val - 240) (by omega))
       have hi' : Nat.add (j.val - 240) 240 = j.val := by change j.val - 240 + 240 = j.val; omega
       rw [hi'] at e
       exact e.symm
   unfold pairA unpack
   exact congrArg (Array.ofFn (n := 480)) (funext key)
-
-theorem omWords_lt : ∀ k < 8, ∀ r ∈ omWords.getD k [], r < 240 := by decide +kernel
 
 theorem rho_lt : ∀ i < 8, rhoPerm.getD i 0 < 8 := by decide +kernel
 
@@ -84,10 +79,10 @@ theorem kE : allN 8 (fun i => bAnd(
         (Nat.add (pg 8 (mask 8) W j) 240))))) = true := by quickRfl
 
 theorem eArrs_eq (i : Nat) (hi : i < 8) : eArrs[i]! = unpack 480 9 (lget EL i) := by
-  obtain ⟨h1, h2⟩ := and_of_bAnd (allN_spec kE i hi)
+  obtain ⟨h1, h2⟩ := SporSch.CodesImg.bAnd_true (allN_spec kE i hi)
   rw [CFSG.KS.PF.strictB_eqP] at h1 h2
-  rw [eArrs_get i hi, (wordArr_unpack _ (omWords_lt _ (rho_lt i hi))).1,
-    (wordArr_unpack _ (omWords_lt i hi)).1]
+  rw [eArrs_get i hi, (wordArr_unpack _ (KernelOm2.omWords_lt _ (rho_lt i hi))).1,
+    (wordArr_unpack _ (KernelOm2.omWords_lt i hi)).1]
   exact pairA_unpack h1 h2
 
 theorem kZ1a : allN 240 (fun j => Nat.beq (pg 9 (mask 9) Z1 j) (pg 8 (mask 8) E8.NEG j)) = true :=

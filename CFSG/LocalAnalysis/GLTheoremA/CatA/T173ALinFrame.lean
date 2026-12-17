@@ -16,7 +16,7 @@ open scoped MatrixGroups
 theorem lin_exists_frame {p n d : ℕ} {F : Type} [Field F] [Finite F] (h : LinArith p n d F)
     {Q : Type} [Group Q] (θ : Q ≃* LinPSL d F) {Bbar : Subgroup Q} (hB : IsElemAbelian p Bbar) :
     ∃ (ψ : Q ≃* LinPSL d F) (A : Subgroup (GL (Fin d) F)), LinDiagFrame p d F ψ Bbar A := by
-  have hB' : IsElemAbelian p (Bbar.map θ.toMonoidHom) := lin_isElemAbelian_map _ hB
+  have hB' : IsElemAbelian p (Bbar.map θ.toMonoidHom) := StandardType.ggK1Sa_isElemAbelian_map _ hB
   obtain ⟨A₀, hA₀S, hA₀e, hA₀B⟩ := lin_lift_torsion h hB'
   obtain ⟨g, hg⟩ := lin_simul_diag h hA₀e
   obtain ⟨φ, hφ⟩ := lin_conj_psl (F := F) g
@@ -25,7 +25,7 @@ theorem lin_exists_frame {p n d : ℕ} {F : Type} [Field F] [Finite F] (h : LinA
   · rintro _ ⟨a, ha, rfl⟩
     rw [hconj]
     exact lin_conj_mem_SL g (hA₀S ha)
-  · exact lin_isElemAbelian_map _ hA₀e
+  · exact StandardType.ggK1Sa_isElemAbelian_map _ hA₀e
   · rintro _ ⟨a, ha, rfl⟩ i j hij
     rw [hconj]
     exact hg a ha i j hij

@@ -78,7 +78,7 @@ theorem noSqE1_of_pCore_centralizer_le {G : Type} [Group G] {D : Set G}
   have hPCnormal : PC.Normal := ConjAct.normal_of_characteristic_of_normal
   have hPCp : IsPGroup 2 PC := CFSG.pCore_isPGroup.map KC.subtype
   have hPCle : PC ≤ CFSG.pCore 2 C :=
-    CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup hPCnormal hPCp
+    Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup hPCnormal hPCp
   have hcomp : C.subtype.comp KC.subtype = K.subtype.comp e.toMonoidHom := by
     ext z
     rfl
@@ -288,62 +288,12 @@ private theorem pCore_symmetryCentralizer_le [Finite K] (hd : 4 ≤ d) :
     (CFSG.pCore_normal (p := 2)).map ρ hρ
   have hp : IsPGroup 2 ((CFSG.pCore 2 (symmetryCentralizer Q v)).map ρ) :=
     CFSG.pCore_isPGroup.map ρ
-  have hle := CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup hnormal hp
+  have hle := Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup hnormal hp
   rw [hSbot, le_bot_iff, Subgroup.map_eq_bot_iff, MonoidHom.ker_codRestrict,
     ker_symmetryRestrict hQ hv] at hle
   exact hle
 
 end Centralizer
-
-private theorem mul_self_eq_one_of_rank_eq_one {K : Type} [Field K] [CharP K 2] {d : ℕ}
-    {Q : QuadraticForm K (Fin d → K)} (hQ : Q.polarBilin.Nondegenerate) {s : GL (Fin d) K}
-    (hs : s ∈ matrixIsometries Q) (hr : ((s : Matrix (Fin d) (Fin d) K) - 1).rank = 1) :
-    s * s = 1 := by
-  set S : Matrix (Fin d) (Fin d) K := (s : Matrix (Fin d) (Fin d) K) with hSdef
-  have hiso : ∀ x, Q (S *ᵥ x) = Q x := (mem_matrixIsometries_iff Q s).mp hs
-  have hpol : ∀ x y, polar Q (S *ᵥ x) (S *ᵥ y) = polar Q x y := fun x y => by
-    rw [polar, polar, ← Matrix.mulVec_add, hiso, hiso, hiso]
-  rw [Matrix.rank] at hr
-  obtain ⟨w, hw0, hw⟩ := finrank_eq_one_iff'.mp hr
-  set w' : Fin d → K := (w : Fin d → K) with hw'def
-  have hw'0 : w' ≠ 0 := fun h => hw0 (Subtype.ext h)
-  have hc : ∀ x, ∃ a : K, S *ᵥ x = x + a • w' := by
-    intro x
-    obtain ⟨a, ha⟩ := hw ⟨_, LinearMap.mem_range_self (S - 1).mulVecLin x⟩
-    refine ⟨a, ?_⟩
-    have h : a • w' = (S - 1) *ᵥ x := congrArg Subtype.val ha
-    rw [h, Matrix.sub_mulVec, Matrix.one_mulVec]
-    abel
-  have hww : polar Q w' w' = 0 := by rw [polar_self, two_nsmul, CharTwo.add_self_eq_zero]
-  obtain ⟨μ, hμ⟩ := hc w'
-  have hkey : ∀ y, μ * polar Q y w' = 0 := by
-    intro y
-    obtain ⟨a, ha⟩ := hc y
-    have h := hpol y w'
-    rw [ha, hμ] at h
-    simp only [polar_add_left, polar_add_right, polar_smul_left, polar_smul_right, hww,
-      smul_eq_mul] at h
-    linear_combination h
-  have hSw : S *ᵥ w' = w' := by
-    by_cases hμ0 : μ = 0
-    · rw [hμ, hμ0, zero_smul, add_zero]
-    · exfalso
-      apply hw'0
-      apply hQ.1
-      intro y
-      rw [polarBilin_apply_apply, polar_comm]
-      exact (mul_eq_zero.mp (hkey y)).resolve_left hμ0
-  have hSS : ∀ x, S *ᵥ (S *ᵥ x) = x := by
-    intro x
-    obtain ⟨a, ha⟩ := hc x
-    rw [ha, Matrix.mulVec_add, Matrix.mulVec_smul, ha, hSw, add_assoc, ← add_smul,
-      CharTwo.add_self_eq_zero, zero_smul, add_zero]
-  apply Units.ext
-  rw [Units.val_mul, Units.val_one]
-  apply Matrix.toLin'.injective
-  refine LinearMap.ext fun x => ?_
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply, ← Matrix.mulVec_mulVec, Matrix.one_mulVec]
-  exact hSS x
 
 private theorem pCore_centralizer_le_of_injective {G M : Type} [Group G] [Group M]
     {φ : G →* M} (hφ : Function.Injective φ) {X : Subgroup M} (hX : φ.range = X) {x : G}
@@ -380,29 +330,6 @@ private theorem pCore_centralizer_le_of_injective {G M : Type} [Group G] [Group 
   rw [Subgroup.coe_zpow] at hval
   rw [map_zpow]
   exact hval
-
-private theorem nondegenerate_reindexQuadraticForm {ι K : Type} [Field K] {d : ℕ}
-    (e : ι ≃ Fin d) {Q₀ : QuadraticForm K (ι → K)} (hQ₀ : Q₀.polarBilin.Nondegenerate) :
-    (reindexQuadraticForm e Q₀).polarBilin.Nondegenerate := by
-  have hpol : ∀ y z, polar (reindexQuadraticForm e Q₀) y z =
-      polar Q₀ ((reindexVectorEquiv (K := K) e).symm y)
-        ((reindexVectorEquiv (K := K) e).symm z) := by
-    intro y z
-    simp only [polar, reindexQuadraticForm, QuadraticMap.comp_apply, LinearEquiv.coe_coe,
-      map_add]
-  have hsep : ∀ x : Fin d → K, (∀ y, polar (reindexQuadraticForm e Q₀) x y = 0) → x = 0 := by
-    intro x hx
-    have h0 : (reindexVectorEquiv (K := K) e).symm x = 0 := by
-      apply hQ₀.1
-      intro y
-      have h := hx (reindexVectorEquiv e y)
-      rwa [hpol, LinearEquiv.symm_apply_apply, ← polarBilin_apply_apply] at h
-    exact ((reindexVectorEquiv (K := K) e).symm.map_eq_zero_iff).mp h0
-  refine ⟨fun x hx => hsep x fun y => ?_, fun x hx => hsep x fun y => ?_⟩
-  · rw [← polarBilin_apply_apply]
-    exact hx y
-  · rw [polar_comm, ← polarBilin_apply_apply]
-    exact hx y
 
 private theorem noSqE1_of_rankOne_model {G ι F : Type} [Group G] [Fintype ι] [DecidableEq ι]
     [Field F] [Finite F] [CharP F 2] {D : Set G} (hcls : ∃ d₀ : G, D = {g | IsConj d₀ g})

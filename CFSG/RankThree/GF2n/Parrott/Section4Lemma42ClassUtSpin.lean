@@ -53,9 +53,9 @@ private theorem orderOf_uA_mul_tA : orderOf (uA * tA) = 2 := by
   have hut1 : uA * tA ≠ 1 :=
     CFSG.GroupTheory.ne_one_of_card_centralizer_ne (by rw [hC2, hA]; omega)
   have hut2 : (uA * tA) * (uA * tA) = 1 := by
-    have hcomm : Commute tA uA := Subtype.ext t_commute_u
-    have htt : tA * tA = 1 := Subtype.ext t_sq
-    have huu : uA * uA = 1 := Subtype.ext u_sq
+    have hcomm : Commute tA uA := Subtype.ext CertificateChecks.Parrott946.Alg.t_commute_u
+    have htt : tA * tA = 1 := Subtype.ext CertificateChecks.Parrott946.Alg.t_sq
+    have huu : uA * uA = 1 := Subtype.ext CertificateChecks.Parrott946.Alg.u_sq
     rw [Commute.mul_mul_mul_comm hcomm uA tA, huu, htt, one_mul]
   exact orderOf_eq_prime (by rw [pow_two]; exact hut2) hut1
 
@@ -92,7 +92,7 @@ theorem exists_order_four_mem_sylow_d8 :
     have := congrArg e h1
     simpa [a₀'] using this
   have hut : ((a₀' * a₀' : ↥S) : A45) = uA * tA := by
-    rcases CFSG.GF2Type.Aschbacher1976Full.Z4Q8.mem_zpowers_two orderOf_uA_mul_tA hcen with h1 | h1
+    rcases eq_one_or_eq_of_mem_zpowers_two orderOf_uA_mul_tA hcen with h1 | h1
     · exact absurd (Subtype.ext h1) hsq1
     · exact h1
   refine ⟨a₀', a₀'.2, congrArg Subtype.val h4, hut, fun x hx => ?_⟩

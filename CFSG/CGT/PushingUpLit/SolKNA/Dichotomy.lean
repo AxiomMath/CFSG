@@ -37,18 +37,6 @@ theorem le_sylow_of_normalizer {R K A : Subgroup G} (hR : IsSylowOf 2 R K)
   rw [hQQ', hQ] at h2
   exact h2
 
-omit [Finite G] in
-theorem le_sylow_of_le_normalizer {P K A : Subgroup G} (hP : IsSylowOf 2 P K) (hAK : A ≤ K)
-    (hKA : K ≤ Subgroup.normalizer (A : Set G)) (hA : IsPGroup 2 A) : A ≤ P := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨Q, hQ⟩ := hP.exists_sylow_eq_subgroupOf
-  have : (Subgroup.comap K.subtype A).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hAK).mpr hKA
-  have hle : A.subgroupOf K ≤ (Q : Subgroup K) := (hA.comap_subtype (K := K)).le_sylow_of_normal Q
-  rw [hQ] at hle
-  intro x hx
-  exact hle (show (⟨x, hAK hx⟩ : K) ∈ A.subgroupOf K from hx)
-
 theorem eq_of_normal_sylow {K R : Subgroup G} (hK : oUpperTwoPrime K = K)
     (hR : IsSylowOf 2 R K) (hKR : K ≤ Subgroup.normalizer (R : Set G)) : K = R := by
   refine le_antisymm ?_ hR.le
@@ -83,7 +71,7 @@ theorem caseI_not_normal (h : NAConfig G K R T g) (I : CaseI K R T)
   have hKP : K ≤ Subgroup.normalizer (pCoreOf 2 K : Set G) :=
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 K
   have hPR : pCoreOf 2 K ≤ R :=
-    le_sylow_of_le_normalizer h.sylowR (CFSG.LieType.BorelTits.pCoreOf_le 2 K) hKP
+    le_sylow_of_le_normalizer_aux h.sylowR (CFSG.LieType.BorelTits.pCoreOf_le 2 K) hKP
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K)
   have hcardR : 2 * Nat.card ↥(R ⊓ Subgroup.normalizer (T : Set G)) = Nat.card ↥R := by
     have := Subgroup.relIndex_mul_card (R ⊓ Subgroup.normalizer (T : Set G)) R
@@ -142,7 +130,7 @@ theorem caseII5_not_normal (h : NAConfig G K R T g) {H : Subgroup G} (h5 : CaseI
   have hKP : K ≤ Subgroup.normalizer (pCoreOf 2 K : Set G) :=
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 K
   have hPR : pCoreOf 2 K ≤ R :=
-    le_sylow_of_le_normalizer h.sylowR (CFSG.LieType.BorelTits.pCoreOf_le 2 K) hKP
+    le_sylow_of_le_normalizer_aux h.sylowR (CFSG.LieType.BorelTits.pCoreOf_le 2 K) hKP
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K)
   have hcardR : 2 * Nat.card ↥H = Nat.card ↥R := by
     have := Subgroup.relIndex_mul_card H R

@@ -105,7 +105,7 @@ theorem permLattice_mem_parabolicPosRoots
     permLattice t.perm α ∈ parabolicPosRoots t.tag (t.orbitUnion J) := by
   obtain ⟨⟨hr, hz⟩, -, hp⟩ := hα
   have hr' := hr.permLattice t.cartan_perm
-  refine ⟨⟨hr', fun i hi => ?_⟩, hr', by rwa [height_permLattice]⟩
+  refine ⟨⟨hr', fun i hi => ?_⟩, hr', by rwa [ToralSign.height_permLattice]⟩
   have hi' : t.perm.symm i ∉ t.orbitUnion J := fun h => hi (by
     rw [mem_orbitUnion_iff_orbitIndex] at h ⊢
     rwa [← t.orbitIndex_perm, Equiv.apply_symm_apply] at h)
@@ -117,7 +117,7 @@ theorem permLattice_symm_mem_parabolicPosRoots
     permLattice t.perm.symm α ∈ parabolicPosRoots t.tag (t.orbitUnion J) := by
   obtain ⟨⟨hr, hz⟩, -, hp⟩ := hα
   have hr' := hr.permLattice (cartan_perm_symm t.cartan_perm)
-  refine ⟨⟨hr', fun i hi => ?_⟩, hr', by rwa [height_permLattice]⟩
+  refine ⟨⟨hr', fun i hi => ?_⟩, hr', by rwa [ToralSign.height_permLattice]⟩
   have hi' : t.perm i ∉ t.orbitUnion J := fun h => hi (by
     rw [mem_orbitUnion_iff_orbitIndex] at h ⊢
     rwa [t.orbitIndex_perm] at h)

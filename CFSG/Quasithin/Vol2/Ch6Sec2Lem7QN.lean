@@ -4,6 +4,14 @@ public import CFSG.Quasithin.Background.CommVBasics
 public import CFSG.Quasithin.Background.B5Statement
 public import CFSG.Quasithin.Background.C118NoOuterAlg
 public import CFSG.Quasithin.Vol2.Ch6Sec2Lem5A
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Data.Fintype.Card
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -92,11 +100,6 @@ theorem natData627_of {Ks : Subgroup (MulAut Q)} (h : BinaryNaturalSL Ks (commV 
     rw [hψapp, hψapp]
     exact h3
 
-theorem mem_commV_of_mem_normalizer627 {Ks : Subgroup (MulAut Q)} {f : MulAut Q}
-    (hf : f ∈ Subgroup.normalizer (Ks : Set (MulAut Q))) {w : Q} (hw : w ∈ commV Ks) :
-    f w ∈ commV Ks :=
-  CFSG.Quasithin.commV_apply_mem_of_mem_normalizer hf hw
-
 @[expose] def unitri627 (F : Type) [Field F] : Subgroup (SpecialLinearGroup (Fin 2) F) where
   carrier := {γ | (γ : Matrix (Fin 2) (Fin 2) F) 1 0 = 0 ∧ (γ : Matrix (Fin 2) (Fin 2) F) 0 0 = 1}
   one_mem' := by simp
@@ -166,16 +169,9 @@ section Tri
 
 variable {F : Type} [Field F]
 
-theorem ringAut_mul_apply627 (σ τ : F ≃+* F) (c : F) : (σ * τ) c = σ (τ c) := rfl
-
 theorem ringAut_apply_inv627 (σ : F ≃+* F) (c : F) : σ (σ⁻¹ c) = c := σ.apply_symm_apply c
 
 theorem ringAut_inv_apply627 (σ : F ≃+* F) (c : F) : σ⁻¹ (σ c) = c := σ.symm_apply_apply c
-
-theorem ringAut_one_apply627 (c : F) : (1 : F ≃+* F) c = c := rfl
-
-theorem perm_apply_inv627 {α : Type*} (X : Equiv.Perm α) (v : α) : X (X⁻¹ v) = v :=
-  X.apply_symm_apply v
 
 @[expose] def Tri627 (X : Equiv.Perm (Fin 2 → F)) (σ : F ≃+* F) (a κ : F) : Prop :=
   (∀ v w, X (v + w) = X v + X w) ∧ IsSemilinearWith X σ ∧
@@ -188,7 +184,7 @@ theorem Tri627.mul {X Y : Equiv.Perm (Fin 2 → F)} {σ τ : F ≃+* F} {a κ b 
   obtain ⟨hYa, hYs, hY0, hY1⟩ := hY
   refine ⟨fun v w => by simp only [Equiv.Perm.mul_apply, hYa, hXa], hXs.mul hYs, ?_, fun v => ?_⟩
   · rw [Equiv.Perm.mul_apply, hY0, hXs, hX0, smul_smul]
-  · rw [Equiv.Perm.mul_apply, hX1, hY1, map_mul, ringAut_mul_apply627]
+  · rw [Equiv.Perm.mul_apply, hX1, hY1, map_mul, ringAut_mul_apply]
     ring
 
 theorem Tri627.inv {X : Equiv.Perm (Fin 2 → F)} {σ : F ≃+* F} {a κ : F}
@@ -197,12 +193,12 @@ theorem Tri627.inv {X : Equiv.Perm (Fin 2 → F)} {σ : F ≃+* F} {a κ : F}
   obtain ⟨hXa, hXs, hX0, hX1⟩ := hX
   refine ⟨perm_inv_add X hXa, fun c v => ?_, ?_, fun v => ?_⟩
   · apply X.injective
-    rw [perm_apply_inv627, hXs, ringAut_apply_inv627, perm_apply_inv627]
+    rw [perm_apply_inv_self, hXs, ringAut_apply_inv627, perm_apply_inv_self]
   · apply X.injective
-    rw [perm_apply_inv627, hXs, ringAut_apply_inv627, hX0, smul_smul,
+    rw [perm_apply_inv_self, hXs, ringAut_apply_inv627, hX0, smul_smul,
       inv_mul_cancel₀ ha, one_smul]
   · have h1 := hX1 (X⁻¹ v)
-    rw [perm_apply_inv627] at h1
+    rw [perm_apply_inv_self] at h1
     have h2 : σ ((X⁻¹ v) 1) = v 1 * κ⁻¹ := by
       rw [h1, mul_assoc, mul_inv_cancel₀ hκ, mul_one]
     have h3 := congrArg (fun x => (σ⁻¹ : F ≃+* F) x) h2
@@ -226,7 +222,7 @@ theorem Tri627.pow {X : Equiv.Perm (Fin 2 → F)} {a κ : F} (hX : Tri627 X 1 a 
   | zero => simpa using Tri627.one
   | succ n ih =>
     have h := ih.mul hX
-    rw [mul_one, ringAut_one_apply627, ringAut_one_apply627, ← pow_succ', ← pow_succ',
+    rw [mul_one, ringEquiv_one_apply, ringEquiv_one_apply, ← pow_succ', ← pow_succ',
       ← pow_succ] at h
     exact h
 
@@ -247,14 +243,6 @@ theorem Tri627.κ_ne_zero {X : Equiv.Perm (Fin 2 → F)} {σ : F ≃+* F} {a κ 
   simp at h1
 
 end Tri
-
-theorem mem_normalizer_of_conj_mem627 {X : Type*} [Group X] {S : Subgroup X} [Finite S] {y : X}
-    (h : ∀ x ∈ S, y * x * y⁻¹ ∈ S) : y ∈ Subgroup.normalizer (S : Set X) := by
-  have hle : S.map (MulAut.conj y).toMonoidHom ≤ S := by
-    rintro _ ⟨x, hx, rfl⟩
-    exact h x hx
-  exact Subgroup.mem_normalizer_iff_map_conj_eq.mpr (Subgroup.eq_of_le_of_card_ge hle
-    (by rw [Subgroup.card_map_of_injective (MulAut.conj y).injective]))
 
 theorem mem_normalizer_of_inner627 {X : Type*} [Group X] [Finite X] {G₀ K R : Subgroup X}
     (hKG : K ≤ G₀) (hRG : R ≤ G₀) (hR2 : IsPGroup 2 R)
@@ -337,7 +325,7 @@ theorem mem_normalizer_of_inner627 {X : Type*} [Group X] [Finite X] {G₀ K R : 
     exact ⟨m, Subtype.ext (by simpa using hm)⟩
   have hAB : A ≤ Subgroup.normalizer (B : Set X) := by
     intro a ha
-    refine mem_normalizer_of_conj_mem627 fun x hx => ?_
+    refine StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem fun x hx => ?_
     have e : a * x * a⁻¹ = x := by rw [(hCK x hx.1 a ha.1).eq, mul_inv_cancel_right]
     rw [e]
     exact hx
@@ -349,7 +337,7 @@ theorem mem_normalizer_of_inner627 {X : Type*} [Group X] [Finite X] {G₀ K R : 
       (Subgroup.mem_sup_right ⟨hc, k, hk, hr⟩)
   have hABG : A ⊔ B ≤ G₀ := sup_le (fun a ha => hKG ha.1) (fun c hc => hc.1.1)
   have hAR : A ≤ R := (hRmax _ hAB2 hRAB hABG) ▸ le_sup_left
-  refine mem_normalizer_of_conj_mem627 fun r hr => ?_
+  refine StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem fun r hr => ?_
   obtain ⟨k, hk, c, hc, rfl⟩ := hdec r hr
   have hkR : k ∈ R := hAR ⟨hk, c, hc, hr⟩
   have hcR : c ∈ R := by
@@ -405,13 +393,13 @@ theorem eq_of_agree {x y : MulAut Q} (hx : x ∈ Ks) (hy : y ∈ Ks)
 @[expose] noncomputable def hatFun (f : MulAut Q)
     (hf : f ∈ Subgroup.normalizer (Ks : Set (MulAut Q))) (v : Fin 2 → D.F) : Fin 2 → D.F :=
   Classical.choose
-    (D.exists_ψ (mem_commV_of_mem_normalizer627 hf (D.ψ_mem (Multiplicative.ofAdd v))))
+    (D.exists_ψ (LRed4.commV_invariant_of_normalizer hf (D.ψ_mem (Multiplicative.ofAdd v))))
 
 theorem hatFun_spec (f : MulAut Q) (hf : f ∈ Subgroup.normalizer (Ks : Set (MulAut Q)))
     (v : Fin 2 → D.F) :
     D.ψ (Multiplicative.ofAdd (D.hatFun f hf v)) = f (D.ψ (Multiplicative.ofAdd v)) :=
   Classical.choose_spec
-    (D.exists_ψ (mem_commV_of_mem_normalizer627 hf (D.ψ_mem (Multiplicative.ofAdd v))))
+    (D.exists_ψ (LRed4.commV_invariant_of_normalizer hf (D.ψ_mem (Multiplicative.ofAdd v))))
 
 theorem hatFun_eq_iff (f : MulAut Q) (hf : f ∈ Subgroup.normalizer (Ks : Set (MulAut Q)))
     (v w : Fin 2 → D.F) :
@@ -480,7 +468,7 @@ theorem exists_inner_of_linear (f : ↥(Subgroup.normalizer (Ks : Set (MulAut Q)
     rfl
   have hdet := semilinMatrix_det_ne_zero (D.hat_add f) hσ
   set lam := M.det ^ 2 with hlam
-  have hlam2 : lam ^ 2 = M.det := sq_sq_ch625 D.card M.det
+  have hlam2 : lam ^ 2 = M.det := sq_sq_eq D.card M.det
   have hlam0 : lam ≠ 0 := pow_ne_zero 2 hdet
   have hdet0 : (lam⁻¹ • M).det = 1 := by
     rw [Matrix.det_smul, Fintype.card_fin, inv_pow, hlam2, inv_mul_cancel₀ hdet]
@@ -625,8 +613,8 @@ theorem exists_fpf627 {S : Subgroup (MulAut Q)} (hSK : S ≤ Ks) [Finite S]
     ∃ y ∈ Ks, y ∈ Subgroup.normalizer (S : Set (MulAut Q)) ∧ y ^ 3 = 1 ∧
       ∀ v : Fin 2 → D.F, y (D.ψ (Multiplicative.ofAdd v)) = D.ψ (Multiplicative.ofAdd v) →
         v = 0 := by
-  obtain ⟨ω, hω0, hω1⟩ := exists_ne_zero_ne_one_ch625 D.card
-  have hω3 : ω ^ 3 = 1 := pow_three_ch625 D.card hω0
+  obtain ⟨ω, hω0, hω1⟩ := exists_ne_zero_one_of_card_four D.card
+  have hω3 : ω ^ 3 = 1 := StandardType.QTwoFrameTorus.frame_pow_three_eq_one D.card hω0
   obtain ⟨t₀, ht₀⟩ : ∃ t : SpecialLinearGroup (Fin 2) D.F,
       (t : Matrix (Fin 2) (Fin 2) D.F) = !![ω, 0; 0, ω⁻¹] :=
     ⟨⟨!![ω, 0; 0, ω⁻¹], by simp [Matrix.det_fin_two, hω0]⟩, rfl⟩
@@ -641,7 +629,7 @@ theorem exists_fpf627 {S : Subgroup (MulAut Q)} (hSK : S ≤ Ks) [Finite S]
     fin_cases i <;> fin_cases j <;> simp [hω0]
   have ht0inv : t₀⁻¹ = t₁ := (eq_inv_of_mul_eq_one_right ht01).symm
   refine ⟨D.π t₀, (D.π t₀).2, ?_, ?_, ?_⟩
-  · refine mem_normalizer_of_conj_mem627 fun x hx => ?_
+  · refine StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem fun x hx => ?_
     obtain ⟨γ, hγ⟩ := D.surj ⟨x, hSK hx⟩
     have hγU : γ ∈ unitri627 D.F := (hS γ).mp (by rw [hγ]; exact hx)
     have e : ((D.π t₀ : ↥Ks) : MulAut Q) * x * ((D.π t₀ : ↥Ks) : MulAut Q)⁻¹ =
@@ -752,13 +740,6 @@ theorem tri_hat627 {S : Subgroup (MulAut Q)} (hSK : S ≤ Ks)
     conv_lhs => rw [hv, D.hat_add, hσ, hσ]
     simp [h1]
 
-theorem eq_one_of_pow_three_of_pow_two_pow627 {M : Type*} [Monoid M] {a : M} (h3 : a ^ 3 = 1)
-    {n : ℕ} (h2 : a ^ 2 ^ n = 1) : a = 1 := by
-  have hcop : Nat.Coprime 3 (2 ^ n) := Nat.Coprime.pow_right n (by norm_num)
-  have hd := Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one h3) (orderOf_dvd_of_pow_eq_one h2)
-  rw [hcop.gcd_eq_one] at hd
-  exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp hd)
-
 theorem hat_eq_one_of_outer627 {S : Subgroup (MulAut Q)} (hSK : S ≤ Ks)
     (hS : ∀ γ : SpecialLinearGroup (Fin 2) D.F,
       ((D.π γ : ↥Ks) : MulAut Q) ∈ S ↔ γ ∈ unitri627 D.F)
@@ -770,7 +751,7 @@ theorem hat_eq_one_of_outer627 {S : Subgroup (MulAut Q)} (hSK : S ≤ Ks)
     (hc : ∃ n : ℕ, (r * d * r⁻¹ * d⁻¹) ^ 2 ^ n = 1) : D.hat d = 1 := by
   classical
   have hK := D.card
-  obtain ⟨ω, hω0, hω1⟩ := exists_ne_zero_ne_one_ch625 hK
+  obtain ⟨ω, hω0, hω1⟩ := exists_ne_zero_one_of_card_four hK
   obtain ⟨σd, hσd⟩ := D.exists_semilinear d
   obtain ⟨σr, hσr⟩ := D.exists_semilinear r
   set X := D.hat d with hX
@@ -785,8 +766,8 @@ theorem hat_eq_one_of_outer627 {S : Subgroup (MulAut Q)} (hSK : S ≤ Ks)
       have h4 := congrFun (h3 ω (Pi.single 0 1)) 0
       rw [hXX] at h4
       simp only [Equiv.Perm.coe_one, id_eq, Pi.smul_apply, Pi.single_eq_same, smul_eq_mul,
-        mul_one, ringAut_mul_apply627, h] at h4
-      rw [sq_sq_ch625 hK] at h4
+        mul_one, CFSG.ringAut_mul_apply, h] at h4
+      rw [sq_sq_eq hK] at h4
       apply hω1
       have h5 : ω * (ω - 1) = 0 := by linear_combination -h4
       rcases mul_eq_zero.mp h5 with h6 | h6
@@ -799,7 +780,7 @@ theorem hat_eq_one_of_outer627 {S : Subgroup (MulAut Q)} (hSK : S ≤ Ks)
     · exact h
   have hσrinv : ∀ c, σr⁻¹ c = c ^ 2 := by
     intro c
-    have h1 : σr (c ^ 2) = c := by rw [hσr2, sq_sq_ch625 hK]
+    have h1 : σr (c ^ 2) = c := by rw [hσr2, sq_sq_eq hK]
     rw [← h1, ringAut_inv_apply627, h1]
   rw [hσd1] at hσd
   have hTX := D.tri_hat627 hSK hS d hdS hσd
@@ -821,12 +802,12 @@ theorem hat_eq_one_of_outer627 {S : Subgroup (MulAut Q)} (hSK : S ≤ Ks)
   rw [hτ] at hTc
   have hα : (σr * 1 * σr⁻¹) ((1 : D.F ≃+* D.F)⁻¹ a⁻¹) *
       ((σr * 1) (σr⁻¹ p⁻¹) * (σr a * p)) = a := by
-    simp only [ringAut_mul_apply627, ringAut_one_apply627, ringAut_apply_inv627, inv_one]
+    simp only [CFSG.ringAut_mul_apply, ringEquiv_one_apply, ringAut_apply_inv627, inv_one]
     rw [hσr2 a]
     field_simp
   have hκ' : (σr * 1 * σr⁻¹) ((1 : D.F ≃+* D.F)⁻¹ κ⁻¹) *
       ((σr * 1) (σr⁻¹ s⁻¹) * (σr κ * s)) = κ := by
-    simp only [ringAut_mul_apply627, ringAut_one_apply627, ringAut_apply_inv627, inv_one]
+    simp only [CFSG.ringAut_mul_apply, ringEquiv_one_apply, ringAut_apply_inv627, inv_one]
     rw [hσr2 κ]
     field_simp
   rw [hα, hκ'] at hTc
@@ -835,8 +816,8 @@ theorem hat_eq_one_of_outer627 {S : Subgroup (MulAut Q)} (hSK : S ≤ Ks)
   have hTcn := hTc.pow (2 ^ n)
   rw [hc1] at hTcn
   obtain ⟨han, hκn⟩ := hTcn.unique Tri627.one
-  have ha1 : a = 1 := eq_one_of_pow_three_of_pow_two_pow627 (pow_three_ch625 hK ha0) han
-  have hκ1 : κ = 1 := eq_one_of_pow_three_of_pow_two_pow627 (pow_three_ch625 hK hκ0) hκn
+  have ha1 : a = 1 := eq_one_of_pow_three_of_pow_two_pow627 (StandardType.QTwoFrameTorus.frame_pow_three_eq_one hK ha0) han
+  have hκ1 : κ = 1 := eq_one_of_pow_three_of_pow_two_pow627 (StandardType.QTwoFrameTorus.frame_pow_three_eq_one hK hκ0) hκn
   obtain ⟨hXa, hXs, hX0, hX1⟩ := hTX
   rw [ha1, one_smul] at hX0
   set b := X (Pi.single 1 1) 0 with hb
@@ -845,10 +826,10 @@ theorem hat_eq_one_of_outer627 {S : Subgroup (MulAut Q)} (hSK : S ≤ Ks)
     fin_cases i
     · simp [hb]
     · have := hX1 (Pi.single 1 1)
-      simp only [Pi.single_eq_same, ringAut_one_apply627, one_mul, hκ1] at this
+      simp only [Pi.single_eq_same, ringEquiv_one_apply, one_mul, hκ1] at this
       simp [this]
   have hXX1 : X (X (Pi.single 1 1)) = Pi.single 1 1 := by
-    rw [hXe1, hXa, hXs, ringAut_one_apply627, hX0, hXe1, ← add_assoc, ← add_smul,
+    rw [hXe1, hXa, hXs, ringEquiv_one_apply, hX0, hXe1, ← add_assoc, ← add_smul,
       add_self_ch625 hK, zero_smul, zero_add]
   have hX2 : X * X = 1 := by
     refine Equiv.ext fun v => ?_
@@ -856,8 +837,8 @@ theorem hat_eq_one_of_outer627 {S : Subgroup (MulAut Q)} (hSK : S ≤ Ks)
       ext i
       fin_cases i <;> simp
     rw [Equiv.Perm.mul_apply, Equiv.Perm.coe_one, id_eq]
-    conv_lhs => rw [hv, hXa, hXs, hXs, ringAut_one_apply627, ringAut_one_apply627, hXa, hXs,
-      hXs, ringAut_one_apply627, ringAut_one_apply627, hX0, hX0, hXX1]
+    conv_lhs => rw [hv, hXa, hXs, hXs, ringEquiv_one_apply, ringEquiv_one_apply, hXa, hXs,
+      hXs, ringEquiv_one_apply, ringEquiv_one_apply, hX0, hX0, hXX1]
     exact hv.symm
   calc X = X * X * X := by rw [hX2, one_mul]
     _ = X ^ 3 := by rw [pow_three, mul_assoc]
@@ -878,7 +859,7 @@ theorem eq_one_of_central627 {k : MulAut Q} (hk : k ∈ Ks) (hc : ∀ x ∈ Ks, 
   obtain ⟨r, hr2, hr⟩ := hγc
   rw [Fintype.card_fin] at hr2
   have hr1 : r = 1 := by
-    have h2 := two_eq_zero_ch625 D.card
+    have h2 := two_eq_zero_of_natCard D.card
     have h3 : (r + 1) * (r + 1) = 0 := by linear_combination hr2 + (r + 1) * h2
     have h4 := mul_self_eq_zero.mp h3
     linear_combination h4 - h2

@@ -8,6 +8,8 @@ public import CFSG.LieType.SeitzGeneration.OrthManyMaster
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerTwModel
 public import CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Transport
 public import CFSG.HardMathSupport.Lang.AnisoF4.B4Planes
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -218,12 +220,12 @@ theorem iSup_b4Chain_le_closure_centralizers_two {K : Type} [Field K] [Finite K]
     rw [← hEc]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hE_le).toEquiv
   have hcardE' : Nat.card E' = p ^ 2 := by
-    rw [← card_map_eq_of_disjoint_ker Ψ' hdisE', hmapE', hcardE1]
+    rw [← card_map_of_disjoint_ker Ψ' hdisE', hmapE', hcardE1]
   set Ebar : Subgroup _ := E'.map π with hEbar
   have hEbarea : IsElemAbelian p Ebar :=
     CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_map p hE'ea π
   have hcardEbar : Nat.card Ebar = p ^ 2 := by
-    rw [hEbar, card_map_eq_of_disjoint_ker π (disjoint_ker_of_exponent π hπcop hE'ea.2), hcardE']
+    rw [hEbar, card_map_of_disjoint_ker π (disjoint_ker_of_exponent π hπcop hE'ea.2), hcardE']
   have hmodel := orthogonalOddPlanes 4 p K (by norm_num) hp hp5 hpK h2 Ebar hEbarea hcardEbar
   have hG := closure_centralizers_of_quotient π hπsurj hZ.le hπcop hperf E' hE'ea.2 hmodel
   have hdisΨ : Disjoint E' Ψ.ker := hΨ'ker ▸ hdisE'
@@ -284,7 +286,7 @@ theorem iSup_b4Chain_le_closure_centralizers_of_sp_two {K : Type} [Field K] [Fin
   have hcardE1 : Nat.card E1 = p ^ 2 := by
     rw [hE1def, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hE_le).toEquiv, hEc]
   have hcardE' : Nat.card E' = p ^ 2 := by
-    rw [← hcardE1, ← hmapE', card_map_eq_of_disjoint_ker Ψ' hdisE']
+    rw [← hcardE1, ← hmapE', card_map_of_disjoint_ker Ψ' hdisE']
   have : CFSG.IsElementaryAbelian p E' :=
     { toIsMulCommutative := hE'ea.1
       exponent_dvd_p := Monoid.exponent_dvd_iff_forall_pow_eq_one.2 fun x =>

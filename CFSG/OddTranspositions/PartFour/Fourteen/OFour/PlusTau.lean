@@ -87,7 +87,7 @@ theorem rank_tauMat_sub_one [CharP F 2] :
       exact ⟨_, rfl⟩
     · rintro ⟨c, rfl⟩
       exact ⟨c • Pi.single (Sum.inl 1) 1, by simp⟩
-  rw [Matrix.rank, hrange, finrank_span_singleton hu0]
+  rw [← Matrix.finrank_range_mulVecLin, hrange, finrank_span_singleton hu0]
 
 theorem tauMat_not_mem_range [CharP F 2] :
     (tauMat : GL (Fin 2 ⊕ Fin 2) F) ∉ (jProd (F := F)).range := by

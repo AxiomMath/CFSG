@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.LayerA10Perm
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.ResidueDefs
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.LayerA10Fix
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection1.CentralizerLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -71,7 +73,7 @@ theorem not_hasElemAbThree81_of_layer_alt8 {X : Type} [Group X] [Finite X] {z : 
         zpowers (QuotientGroup.mk' (fusionOddCore X) z) := by
       rw [← hQ]
       exact (normal_centralizer (H := egaLayer (X ⧸ fusionOddCore X))).conj_mem _ htQ y
-    rcases eq_one_or_eq_of_mem_zpowers ho hy with h | h
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements ho hy with h | h
     · rw [conj_eq_one_iff] at h
       rw [h, orderOf_one] at ho
       exact absurd ho (by norm_num)

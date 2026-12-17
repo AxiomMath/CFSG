@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Sixteen4FNtIndexTwo
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Sixteen4FNtOmegaStruct
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Sixteen4FNtOmegaBig
 public import CFSG.RankThree.OrthogonalInvolutions.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -98,10 +99,10 @@ private theorem w183_polar_invariant {r : ℕ}
   have hpres : ∀ v, Φ.Q (Matrix.toLin' (g : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K) v) =
       Φ.Q v := by
     intro v
-    rw [hQeq, Matrix.toLin'_apply]
+    rw [hQeq, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     exact orthGroup_preserves (StatedQuadPlus r K) hg v
   have hpol := Φ.polar_map_of_Q hpres x y
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply] at hpol
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply] at hpol
   simpa [Q, Φ, CFSG.RankThree.OrthogonalInvolutions.toQuadForm_polar_β,
     QuadraticMap.polarBilin_apply_apply] using hpol
 
@@ -129,10 +130,10 @@ private theorem w183_polar_invariant_minus {r : ℕ} {b c : K}
   have hpres : ∀ v, Φ.Q (Matrix.toLin' (g : Matrix (Fin (r - 1) ⊕ Fin (r - 1) ⊕ Fin 2)
       (Fin (r - 1) ⊕ Fin (r - 1) ⊕ Fin 2) K) v) = Φ.Q v := by
     intro v
-    rw [hQeq, Matrix.toLin'_apply]
+    rw [hQeq, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     exact orthGroup_preserves (StatedQuadMinus r K b c) hg v
   have hpol := Φ.polar_map_of_Q hpres x y
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply] at hpol
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply] at hpol
   simpa [Q, Φ, CFSG.RankThree.OrthogonalInvolutions.toQuadForm_polar_β,
     QuadraticMap.polarBilin_apply_apply] using hpol
 
@@ -145,7 +146,7 @@ private theorem w183_normal_subgroupOf_omega (Q : (ι → K) → K) :
 theorem s16nt_cover_omPlus {K : Type} [Field K] [Finite K] {r a : ℕ} (hr : 3 ≤ r)
     (hK : Nat.card K = 2 ^ a) :
     S16BoundCover (FFModel.nat (StatedOmega (StatedQuadPlus r K))) (2 * a) := by
-  have ha1 : 1 ≤ a := s16nt_one_le_of_card hK
+  have ha1 : 1 ≤ a := one_le_of_card_field hK
   have : Fintype K := Fintype.ofFinite K
   have hF : Fintype.card K = 2 ^ a := by rw [← Nat.card_eq_fintype_card]; exact hK
   have : CharP K 2 := charP_of_card_eq_prime_pow hF
@@ -225,7 +226,7 @@ theorem s16nt_cover_omPlus {K : Type} [Field K] [Finite K] {r a : ℕ} (hr : 3 �
 theorem s16nt_cover_omMinus {K : Type} [Field K] [Finite K] {r a : ℕ} (hr : 3 ≤ r)
     (hK : Nat.card K = 2 ^ a) {b c : K} (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) :
     S16BoundCover (FFModel.nat (StatedOmega (StatedQuadMinus r K b c))) (2 * a) := by
-  have ha1 : 1 ≤ a := s16nt_one_le_of_card hK
+  have ha1 : 1 ≤ a := one_le_of_card_field hK
   have : Fintype K := Fintype.ofFinite K
   have hF : Fintype.card K = 2 ^ a := by rw [← Nat.card_eq_fintype_card]; exact hK
   have : CharP K 2 := charP_of_card_eq_prime_pow hF

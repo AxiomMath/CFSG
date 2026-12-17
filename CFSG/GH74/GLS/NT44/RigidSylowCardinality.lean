@@ -5,6 +5,7 @@ import CFSG.GH74.GLS.NT44.RigidCenterInclusion
 import CFSG.GH74.GLS.Stage1.Thm4.Alt51Q1
 import CFSG.GroupTheory.Frattini.PSubgroupLift
 public import CFSG.GH74.GLS.Stage1.Thm2.Recip.Hat
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 set_option autoImplicit false
 
@@ -44,7 +45,7 @@ theorem two_pow_dvd_card_sylow_zStar_kz_of_mem_rigidSet
         (Nat.card_congr (Subgroup.subgroupOfEquivOfLe hZK).toEquiv).symm
       _ = Nat.card ((Subgroup.center (HatT J)).comap (hatMk J)) := by rw [hZeq]
       _ = Nat.card (hatMk J).ker * Nat.card (Subgroup.center (HatT J)) :=
-        CFSG.GroupTheory.card_comap_eq_card_ker_mul_card (hatMk J)
+        Semidihedral.FixedFieldCentralizer.preimage_card (hatMk J)
           (hatMk_surjective J) (Subgroup.center (HatT J))
   have hdivZ : 2 ^ n ∣ Nat.card (zStar J) := by
     rw [hcardZ]

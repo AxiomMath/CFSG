@@ -5,6 +5,7 @@ public import Certificates.Data.GH74.PSp43NoQ8
 public import Certificates.Data.TL4MF163U3Inv
 public import Certificates.Data.TL4LieZ2Inv
 public import Certificates.Data.Kernel.ONanSmall.P43Gen
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_2
 
 public section
 
@@ -19,10 +20,6 @@ include hf
 
 theorem memB_map (l : List M) (x : M) : memB (l.map f) (f x) = memB l x := by
   simp only [memB, List.any_map, Function.comp_def, hf.eq_iff]
-
-omit [DecidableEq M] [DecidableEq N] hf in
-theorem q8B_map (t a b : M) : q8B (f t) (f a) (f b) = (q8B t a b).map f := by
-  simp [q8B, map_mul]
 
 theorem centB_map (L : List M) (t : M) : centB (L.map f) (f t) = (centB L t).map f := by
   simp only [centB, List.filter_map, Function.comp_def, ← map_mul, hf.eq_iff]

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeUC.GN15Layer
 public import CFSG.LocalAnalysis.RankThreeUC.GN15DQNormal
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -12,16 +14,6 @@ open CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData CFSG.Quasithin CFSG.Quas
 open scoped commutatorElement
 
 section Dgen
-
-private theorem exists_mul_of_mem_sup_of_le_centralizer'' {G : Type*} [Group G] {A K : Subgroup G}
-    (hAK : A ≤ Subgroup.centralizer (K : Set G)) {x : G} (hx : x ∈ A ⊔ K) :
-    ∃ a ∈ A, ∃ k ∈ K, x = a * k := by
-  have h := Subgroup.coe_mul_of_left_le_normalizer_right A K
-    (hAK.trans (Subgroup.centralizer_le_normalizer _))
-  have hx' : x ∈ ((A ⊔ K : Subgroup G) : Set G) := hx
-  rw [h] at hx'
-  obtain ⟨a, ha, k, hk, rfl⟩ := hx'
-  exact ⟨a, ha, k, hk, rfl⟩
 
 private theorem mem_or_commutator_eq_bot_of_component {G : Type*} [Group G] [Finite G]
     {N L : Subgroup G} (hN : N.Normal) (hL : CFSG.IsComponent L) {u : G} (hu : u ∈ L)
@@ -64,14 +56,6 @@ private theorem mem_or_commutator_eq_bot_of_component {G : Type*} [Group G] [Fin
     exact Subgroup.mem_bot.mp hmem
 
 
-private theorem comm_of_mem_sup_aux {G : Type*} [Group G] {A B : Subgroup G} {z : G}
-    (hA : ∀ a ∈ A, z * a = a * z) (hB : ∀ b ∈ B, z * b = b * z) :
-    ∀ g ∈ A ⊔ B, z * g = g * z := fun g hg => by
-  have h : A ⊔ B ≤ Subgroup.centralizer ({z} : Set G) :=
-    sup_le (fun a ha => Subgroup.mem_centralizer_singleton_iff.2 (hA a ha).symm)
-      (fun b hb => Subgroup.mem_centralizer_singleton_iff.2 (hB b hb).symm)
-  exact (Subgroup.mem_centralizer_singleton_iff.1 (h hg)).symm
-
 theorem exists_mul_of_forall_commutator_mem {G : Type*} [Group G] [Finite G] {N : Subgroup G}
     (hN : N.Normal) (F : Finset (Subgroup G)) (hF : ∀ L ∈ F, CFSG.Open.IsComponentOf L ⊤) :
     ∀ x ∈ (⨆ L ∈ F, L : Subgroup G), (∀ y ∈ (⨆ L ∈ F, L : Subgroup G), ⁅x, y⁆ ∈ N) →
@@ -105,7 +89,7 @@ theorem exists_mul_of_forall_commutator_mem {G : Type*} [Group G] [Finite G] {N 
     have hL₀S : L₀ ≤ Subgroup.centralizer (S : Set G) := Subgroup.le_centralizer_iff.1 hSc
     have hcomm : ∀ u ∈ L₀, ∀ s ∈ S, u * s = s * u := fun u hu s hs =>
       (Subgroup.mem_centralizer_iff.mp (hL₀S hu) s hs).symm
-    obtain ⟨u, hu, s, hs, rfl⟩ := exists_mul_of_mem_sup_of_le_centralizer'' hL₀S hx
+    obtain ⟨u, hu, s, hs, rfl⟩ := exists_mul_of_mem_sup_of_le_centralizer' hL₀S hx
     have hcs : ∀ y ∈ S, ⁅s, y⁆ ∈ N := by
       intro y hy
       have h1 := hc y (Subgroup.mem_sup_right hy)
@@ -132,12 +116,12 @@ theorem exists_mul_of_forall_commutator_mem {G : Type*} [Group G] [Finite G] {N 
     obtain ⟨β', hβ', ζ', hζ', hζc, rfl⟩ := ih hFc s hs hcs
     rcases mem_or_commutator_eq_bot_of_component hN hL₀c hu hcu with huN | hu1
     · refine ⟨u * β', N.mul_mem huN hβ', ζ', Subgroup.mem_sup_right hζ', ?_, by group⟩
-      exact comm_of_mem_sup_aux (fun a ha => (hcomm a ha ζ' hζ').symm) hζc
+      exact commutes_sup (fun a ha => (hcomm a ha ζ' hζ').symm) hζc
     · have hu1' : ∀ y ∈ L₀, u * y = y * u := fun y hy =>
         (commutatorElement_eq_one_iff_mul_comm.1 (hu1 y hy))
       refine ⟨u * β' * u⁻¹, hN.conj_mem β' hβ' u, u * ζ',
         (L₀ ⊔ S).mul_mem (Subgroup.mem_sup_left hu) (Subgroup.mem_sup_right hζ'), ?_, by group⟩
-      refine comm_of_mem_sup_aux (fun a ha => ?_) (fun b hb => ?_)
+      refine commutes_sup (fun a ha => ?_) (fun b hb => ?_)
       · calc u * ζ' * a = u * (ζ' * a) := by group
           _ = u * (a * ζ') := by rw [(hcomm a ha ζ' hζ')]
           _ = (u * a) * ζ' := by group
@@ -163,13 +147,8 @@ theorem gnC_le_gnHPre_cover : gnC T ≤ gnHPre T := fun z hz => by
   exact Subgroup.one_mem _
 
 omit [Finite X] in
-private theorem gnDStar_le_layer_cover :
-    gnDStar T ≤ rankThreeLayer (⊤ : Subgroup (X ⧸ gnC T)) :=
-  iSup₂_le fun _ hL => le_sSup hL.1
-
-omit [Finite X] in
 theorem gnDPre_le_gnLayerPre_cover : gnDPre T ≤ gnLayerPre T := fun _ hd =>
-  Subgroup.mem_comap.2 (gnDStar_le_layer_cover (Subgroup.mem_comap.1 hd))
+  Subgroup.mem_comap.2 (gnDStar_le_layer (Subgroup.mem_comap.1 hd))
 
 omit [Finite X] in
 private theorem commutator_mem_gnC_of_mem_gnHPre {k e : X} (hk : k ∈ gnHPre T)
@@ -177,7 +156,7 @@ private theorem commutator_mem_gnC_of_mem_gnHPre {k e : X} (hk : k ∈ gnHPre T)
   have hk' : toStar T k ∈ Subgroup.centralizer
       ((rankThreeLayer (⊤ : Subgroup (X ⧸ gnC T)) : Subgroup (X ⧸ gnC T)) : Set (X ⧸ gnC T)) := hk
   have he' : toStar T e ∈ rankThreeLayer (⊤ : Subgroup (X ⧸ gnC T)) :=
-    gnDStar_le_layer_cover (Subgroup.mem_comap.1 he)
+    gnDStar_le_layer (Subgroup.mem_comap.1 he)
   have hc : toStar T e * toStar T k = toStar T k * toStar T e :=
     Subgroup.mem_centralizer_iff.mp hk' (toStar T e) he'
   refine (QuotientGroup.eq_one_iff _).1 ?_

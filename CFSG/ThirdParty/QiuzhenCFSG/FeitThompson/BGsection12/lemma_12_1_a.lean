@@ -2,6 +2,7 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection11.theorem_11_7
 import Mathlib.GroupTheory.Schreier
+import CFSG.Mathlib.GroupTheory.Complement
 
 namespace CFSG
 end CFSG
@@ -120,150 +121,12 @@ section Section12
 
 variable {G : Type*} [Group G] [Finite G] [IsMinCE G]
 
-omit [IsMinCE G] in
-public theorem CFSG.section12_primeRank_le_card {R : Type*} [Group R] [Finite R] (q : ℕ) :
-    primeRank q R ≤ Nat.card R := by
-  rw [primeRank]
-  refine csSup_le ?_ ?_
-  · exact ⟨0, ⊥, IsPGroup.of_bot (p := q) (G := R), inferInstance, Nat.zero_le _⟩
-  · intro n hn
-    rcases hn with ⟨A, _hAq, _hAcomm, hnA⟩
-    exact hnA.trans <|
-      (section8_generatorRank_le_natCard A).trans (Subgroup.card_le_card_group A)
-
-omit [IsMinCE G] in
-public theorem CFSG.section12_primeRank_le_groupRank {R : Type*} [Group R] [Finite R] {q : ℕ}
-    (hq : Nat.Prime q) :
-    primeRank q R ≤ groupRank R := by
-  let S : Set ℕ := {n : ℕ | ∃ q' : ℕ, Nat.Prime q' ∧ n ≤ primeRank q' R}
-  have hSbdd : BddAbove S := by
-    refine ⟨Nat.card R, ?_⟩
-    intro n hn
-    rcases hn with ⟨q', _hq', hnq'⟩
-    exact hnq'.trans (section12_primeRank_le_card (R := R) q')
-  have hmem : primeRank q R ∈ S := ⟨q, hq, le_rfl⟩
-  simpa [groupRank, S] using (le_csSup hSbdd hmem)
-
-omit [IsMinCE G] in
-public theorem CFSG.section12_generatorRank_le_of_equiv {R S : Type*} [Group R] [Finite R]
-    [Group S] [Finite S] (e : R ≃* S) :
-    generatorRank S ≤ generatorRank R := by
-  rw [generatorRank_eq_group_rank, generatorRank_eq_group_rank]
-  exact (Group.rank_congr e).ge
-
-omit [IsMinCE G] in
-public theorem CFSG.section12_primeRank_le_of_equiv {R S : Type*} [Group R] [Finite R]
-    [Group S] [Finite S] (q : ℕ) (e : R ≃* S) :
-    primeRank q S ≤ primeRank q R := by
-  let T : Set ℕ :=
-    {n : ℕ | ∃ A : Subgroup S, IsPGroup q A ∧ IsMulCommutative A ∧ n ≤ generatorRank A}
-  have hTbdd : BddAbove T := by
-    refine ⟨Nat.card S, ?_⟩
-    intro n hn
-    rcases hn with ⟨A, _hAq, _hAcomm, hnA⟩
-    exact hnA.trans <|
-      (section8_generatorRank_le_natCard A).trans (Subgroup.card_le_card_group A)
-  by_cases hT : T.Nonempty
-  · have hsSup_mem : sSup T ∈ T := Nat.sSup_mem hT hTbdd
-    rcases hsSup_mem with ⟨A, hAq, hAcomm, hsSup_le⟩
-    let A' : Subgroup R := A.map e.symm.toMonoidHom
-    have hA'q : IsPGroup q A' :=
-      IsPGroup.map (p := q) (H := A) hAq e.symm.toMonoidHom
-    have hA'comm : IsMulCommutative A' := by
-      let : IsMulCommutative A := hAcomm
-      infer_instance
-    have hgen_le : generatorRank A ≤ generatorRank A' := by
-      let eA : A ≃* A' :=
-        Subgroup.equivMapOfInjective A e.symm.toMonoidHom e.symm.injective
-      exact section12_generatorRank_le_of_equiv (R := A') (S := A) eA.symm
-    have hmem : generatorRank A ∈
-        {n : ℕ | ∃ B : Subgroup R, IsPGroup q B ∧ IsMulCommutative B ∧
-          n ≤ generatorRank B} :=
-      ⟨A', hA'q, hA'comm, hgen_le⟩
-    have hprimeRank : generatorRank A ≤ primeRank q R := by
-      simpa [primeRank] using le_csSup
-        (show BddAbove
-            {n : ℕ | ∃ B : Subgroup R, IsPGroup q B ∧ IsMulCommutative B ∧
-              n ≤ generatorRank B} from
-          ⟨Nat.card R, by
-            intro n hn
-            rcases hn with ⟨B, _hBp, _hBcomm, hnB⟩
-            exact hnB.trans <|
-              (section8_generatorRank_le_natCard B).trans
-                (Subgroup.card_le_card_group B)⟩)
-        hmem
-    rw [primeRank]
-    exact hsSup_le.trans hprimeRank
-  · have hTempty : T = ∅ := Set.not_nonempty_iff_eq_empty.mp hT
-    have hSet :
-        {n : ℕ | ∃ A : Subgroup S, IsPGroup q A ∧ IsMulCommutative A ∧
-          n ≤ generatorRank A} = ∅ := by
-      simpa [T] using hTempty
-    rw [primeRank, hSet]
-    simp
-
-omit [IsMinCE G] in
-public theorem CFSG.section12_exists_pSubgroup_two_le_generatorRank_of_two_le_primeRank
-    {p : ℕ} {R : Type*} [Group R] [Finite R] (hrank : 2 ≤ primeRank p R) :
-    ∃ A : Subgroup R, IsPGroup p A ∧ IsMulCommutative A ∧ 2 ≤ generatorRank A := by
-  let T : Set ℕ :=
-    {n : ℕ | ∃ A : Subgroup R, IsPGroup p A ∧ IsMulCommutative A ∧
-      n ≤ generatorRank A}
-  have hrank' : 1 < sSup T := by
-    exact lt_of_lt_of_le (by decide : 1 < 2) (by simpa [primeRank, T] using hrank)
-  have hTbdd : BddAbove T := by
-    refine ⟨Nat.card R, ?_⟩
-    intro n hn
-    rcases hn with ⟨A, _hAp, _hAcomm, hnA⟩
-    exact hnA.trans <|
-      (section8_generatorRank_le_natCard A).trans (Subgroup.card_le_card_group A)
-  have hTnonempty : T.Nonempty := by
-    by_contra hT
-    have hTempty : T = ∅ := Set.not_nonempty_iff_eq_empty.mp hT
-    have : ¬ 1 < sSup T := by simp [hTempty]
-    exact this hrank'
-  have htSup_mem : sSup T ∈ T := Nat.sSup_mem hTnonempty hTbdd
-  rcases htSup_mem with ⟨A, hAp, hAcomm, htSup_le⟩
-  exact ⟨A, hAp, hAcomm, Nat.succ_le_of_lt (lt_of_lt_of_le hrank' htSup_le)⟩
-
-omit [IsMinCE G] in
-public theorem CFSG.section12_groupRank_le_of_equiv {R S : Type*} [Group R] [Finite R]
-    [Group S] [Finite S] (e : R ≃* S) :
-    groupRank S ≤ groupRank R := by
-  let U : Set ℕ := {n : ℕ | ∃ q : ℕ, Nat.Prime q ∧ n ≤ primeRank q S}
-  have hUbdd : BddAbove U := by
-    refine ⟨Nat.card S, ?_⟩
-    intro n hn
-    rcases hn with ⟨q, _hq, hnq⟩
-    exact hnq.trans (section12_primeRank_le_card (R := S) q)
-  by_cases hU : U.Nonempty
-  · have hsSup_mem : sSup U ∈ U := Nat.sSup_mem hU hUbdd
-    rcases hsSup_mem with ⟨q, hq, hsSup_le⟩
-    have hqle : primeRank q S ≤ groupRank R :=
-      (section12_primeRank_le_of_equiv (R := R) (S := S) q e).trans
-        (section12_primeRank_le_groupRank (R := R) hq)
-    rw [groupRank]
-    exact hsSup_le.trans hqle
-  · have hUempty : U = ∅ := Set.not_nonempty_iff_eq_empty.mp hU
-    have hSet :
-        {n : ℕ | ∃ q : ℕ, Nat.Prime q ∧ n ≤ primeRank q S} = ∅ := by
-      simpa [U] using hUempty
-    rw [groupRank, hSet]
-    simp
-
 omit [Finite G] [IsMinCE G] in
 public theorem CFSG.section12Msigma_subgroupOf_eq {M : Subgroup G} :
     (section10Msigma M).subgroupOf M = section10MsigmaSubgroup M := by
   change (piCoreIn (section10SigmaPrimes M) M).subgroupOf M =
     piCore (section10SigmaPrimes M) M
   exact piCore_map_subtype_subgroupOf (G := G) (section10SigmaPrimes M) M
-
-omit [Finite G] [IsMinCE G] in
-private theorem CFSG.section12Malpha_subgroupOf_eq {M : Subgroup G} :
-    (section10Malpha M).subgroupOf M = section10MalphaSubgroup M := by
-  change (piCoreIn (section10AlphaPrimes M) M).subgroupOf M =
-    piCore (section10AlphaPrimes M) M
-  exact piCore_map_subtype_subgroupOf (G := G) (section10AlphaPrimes M) M
 
 omit [Finite G] [IsMinCE G] in
 public theorem CFSG.section12_complement_to_msigma_isComplement'
@@ -338,7 +201,7 @@ public theorem CFSG.section12_groupRank_E_le_two
   have hEsub_rank : groupRank (E.subgroupOf M) ≤ 2 :=
     section10_hall_compl_sigma_groupRank_le_two hM
       (section12_msigma_complement_isHall_sigma_compl hM hcomp)
-  exact (section12_groupRank_le_of_equiv eE).trans hEsub_rank
+  exact (CFSG.groupRank_le_of_equiv eE).trans hEsub_rank
 
 public theorem CFSG.section12_solvable_of_complement
     {M E : Subgroup G}
@@ -362,83 +225,13 @@ public theorem CFSG.section12_nilpotent_ambientDerivedSubgroup
     (Subgroup.equivMapOfInjective (f := E.subtype) (derivedSubgroup E) E.subtype_injective)
 
 omit [Finite G] [IsMinCE G] in
-public theorem CFSG.section12_ambientDerivedSubgroup_le
-    {E : Subgroup G} :
-    ambientDerivedSubgroup E ≤ E := by
-  intro x hx
-  rcases Subgroup.mem_map.mp hx with ⟨y, _hy, rfl⟩
-  exact (y : E).property
-
-omit [Finite G] [IsMinCE G] in
-public theorem CFSG.section12_ambientDerivedSubgroup_mono {H K : Subgroup G} (hHK : H ≤ K) :
-    ambientDerivedSubgroup H ≤ ambientDerivedSubgroup K := by
-  intro x hx
-  rcases Subgroup.mem_map.mp hx with ⟨y, hy, rfl⟩
-  let f : H →* K := H.subtype.codRestrict K (fun h => hHK h.property)
-  have hyK : f y ∈ derivedSubgroup K := by
-    exact (Subgroup.map_derivedSeries_le_derivedSeries f 1) (Subgroup.mem_map_of_mem f hy)
-  change ((y : H) : G) ∈ ambientDerivedSubgroup K
-  exact Subgroup.mem_map_of_mem K.subtype hyK
-
-omit [Finite G] [IsMinCE G] in
-public theorem CFSG.section12_ambientDerivedSubgroup_subgroupOf_eq
-    {E : Subgroup G} :
-    (ambientDerivedSubgroup E).subgroupOf E = derivedSubgroup E := by
-  ext x
-  constructor
-  · intro hx
-    change (x : G) ∈ ambientDerivedSubgroup E at hx
-    rcases Subgroup.mem_map.mp hx with ⟨y, hy, hyx⟩
-    have hy_eq : y = x := by
-      apply Subtype.ext
-      simpa using hyx
-    simpa [hy_eq] using hy
-  · intro hx
-    change (x : G) ∈ ambientDerivedSubgroup E
-    exact Subgroup.mem_map_of_mem E.subtype hx
-
-omit [Finite G] [IsMinCE G] in
 public theorem CFSG.section12_ambientDerivedSubgroup_eq_commutator {H : Subgroup G} :
     ambientDerivedSubgroup H = ⁅H, H⁆ := by
   rw [ambientDerivedSubgroup, derivedSubgroup]
   rw [Subgroup.derivedSeries_one, Subgroup.map_subtype_commutator]
 
 omit [Finite G] [IsMinCE G] in
-public theorem CFSG.section12_normalIn_ambientDerivedSubgroup
-    {E : Subgroup G} :
-    section10NormalIn (ambientDerivedSubgroup E) E := by
-  refine ⟨section12_ambientDerivedSubgroup_le, ?_⟩
-  rw [section12_ambientDerivedSubgroup_subgroupOf_eq]
-  change (Subgroup.derivedSeries ↑E 1).Normal
-  infer_instance
-
-omit [Finite G] [IsMinCE G] in
-private theorem CFSG.section12_quotient_mk_injective_on_complement
-    {R : Type*} [Group R] {K N : Subgroup R} [N.Normal]
-    (hcomp : K.IsComplement' N) {x y : K}
-    (hxy : (QuotientGroup.mk' N (x : R) : R ⧸ N) = QuotientGroup.mk' N (y : R)) :
-    x = y := by
-  have hdiv : (x : R) * (y : R)⁻¹ ∈ N := by
-    rw [← QuotientGroup.eq_one_iff (N := N)]
-    simpa [map_mul, map_inv] using
-      congrArg (fun q => q * (QuotientGroup.mk' N (y : R))⁻¹) hxy
-  have hxyK : (x : R) * (y : R)⁻¹ ∈ K :=
-    K.mul_mem x.property (K.inv_mem y.property)
-  have htop : ((x : R) * (y : R)⁻¹ : R) = 1 :=
-    Subgroup.disjoint_def.mp hcomp.disjoint hxyK hdiv
-  exact Subtype.ext (mul_inv_eq_one.mp htop)
-
-omit [Finite G] [IsMinCE G] in
-private theorem CFSG.section12_quotient_equiv_complement_apply
-    {R : Type*} [Group R] {K N : Subgroup R} [N.Normal]
-    (hcomp : K.IsComplement' N) (x : K) :
-    hcomp.QuotientMulEquiv (QuotientGroup.mk' N (x : R)) = x := by
-  apply section12_quotient_mk_injective_on_complement hcomp
-  rw [Subgroup.IsComplement'.QuotientMulEquiv_apply]
-  exact Subgroup.IsComplement.quotientGroupMk_leftQuotientEquiv hcomp _
-
-omit [Finite G] [IsMinCE G] in
-private theorem CFSG.section12_map_derived_quotient
+public theorem CFSG.section12_map_derived_quotient
     {R : Type*} [Group R] {N : Subgroup R} [N.Normal] :
     (derivedSubgroup R).map (QuotientGroup.mk' N) = derivedSubgroup (R ⧸ N) := by
   change (Subgroup.derivedSeries R 1).map (QuotientGroup.mk' N) =
@@ -446,14 +239,14 @@ private theorem CFSG.section12_map_derived_quotient
   exact Subgroup.map_derivedSeries_eq (f := QuotientGroup.mk' N) (QuotientGroup.mk'_surjective N) 1
 
 omit [Finite G] [IsMinCE G] in
-private theorem CFSG.section12_map_derived_mulEquiv
+public theorem CFSG.section12_map_derived_mulEquiv
     {R S : Type*} [Group R] [Group S] (e : R ≃* S) :
     (derivedSubgroup R).map e.toMonoidHom = derivedSubgroup S := by
   change (Subgroup.derivedSeries R 1).map e.toMonoidHom = Subgroup.derivedSeries S 1
   exact Subgroup.map_derivedSeries_eq (f := e.toMonoidHom) e.surjective 1
 
 omit [Finite G] [IsMinCE G] in
-private theorem CFSG.section12_complement_inf_derived_eq
+public theorem CFSG.section12_complement_inf_derived_eq
     {R : Type*} [Group R] {K N : Subgroup R} [N.Normal]
     (hcomp : K.IsComplement' N) :
     K ⊓ derivedSubgroup R = (derivedSubgroup K).map K.subtype := by
@@ -479,7 +272,7 @@ private theorem CFSG.section12_complement_inf_derived_eq
         at hxmap
       exact hxmap
     have heqx : e (q x) = ⟨x, hxK⟩ :=
-      section12_quotient_equiv_complement_apply hcomp ⟨x, hxK⟩
+      CFSG.quotientMulEquiv_mk_apply_of_isComplement' hcomp ⟨x, hxK⟩
     refine ⟨⟨x, hxK⟩, ?_, rfl⟩
     simpa [heqx] using hex_der
   · intro x hx
@@ -508,7 +301,7 @@ public theorem CFSG.section12_complement_inter_ambientDerived_eq
     let xm : M := ⟨x, hEM hxE⟩
     have hxlocal_der : xm ∈ derivedSubgroup M := by
       have : xm ∈ (ambientDerivedSubgroup M).subgroupOf M := hxMder
-      simpa [section12_ambientDerivedSubgroup_subgroupOf_eq] using this
+      simpa [CFSG.section15_ambientDerived_subgroupOf_eq] using this
     have hxlocal_E : xm ∈ E.subgroupOf M := hxE
     have hxlocal_inf : xm ∈ E.subgroupOf M ⊓ derivedSubgroup M :=
       ⟨hxlocal_E, hxlocal_der⟩
@@ -530,31 +323,8 @@ public theorem CFSG.section12_complement_inter_ambientDerived_eq
     rw [← hey_val]
     exact Subgroup.mem_map_of_mem E.subtype hey
   · intro x hx
-    exact ⟨section12_ambientDerivedSubgroup_le hx,
-      section12_ambientDerivedSubgroup_mono hEM hx⟩
-
-omit [Finite G] [IsMinCE G] in
-public theorem CFSG.section12_generatorRank_at_least_two_of_elementaryAbelian_card_p_sq
-    {p : ℕ} [Fact p.Prime] {A : Type*} [Group A] [Finite A]
-    [IsElementaryAbelian p A] (hA : Nat.card A = p ^ 2) :
-    2 ≤ generatorRank A := by
-  let : CommGroup A := IsMulCommutative.instCommGroup
-  have hcard_dvd : Nat.card A ∣ p ^ Group.rank A := by
-    simpa using card_dvd_exponent_pow_rank' (G := A) (n := p) (fun a =>
-      Monoid.exponent_dvd_iff_forall_pow_eq_one.mp
-        (show Monoid.exponent A ∣ p by simpa using IsElementaryAbelian.exponent_dvd_p p A) a)
-  rw [hA] at hcard_dvd
-  have hle_rank : 2 ≤ Group.rank A := by
-    exact (Nat.pow_dvd_pow_iff_le_right (Nat.Prime.one_lt (Fact.out : Nat.Prime p))).mp hcard_dvd
-  simpa [generatorRank_eq_group_rank] using hle_rank
-
-omit [Finite G] [IsMinCE G] in
-public theorem CFSG.section12_not_isCyclic_of_two_le_generatorRank
-    {H : Type*} [Group H] [Finite H] (hHrank : 2 ≤ generatorRank H) :
-    ¬ IsCyclic H := by
-  intro hcyc
-  have hle : generatorRank H ≤ 1 := generatorRank_le_one_of_isCyclic (G := H) hcyc
-  omega
+    exact ⟨CFSG.section15_ambientDerived_le hx,
+      CFSG.section10_ambientDerivedSubgroup_le_of_le hEM hx⟩
 
 omit [Finite G] [IsMinCE G] in
 public theorem CFSG.section12_generatorRank_le_primeRank_of_subgroup
@@ -567,15 +337,8 @@ public theorem CFSG.section12_generatorRank_le_primeRank_of_subgroup
     intro n hn
     rcases hn with ⟨B, _hBp, _hBcomm, hnB⟩
     exact hnB.trans <|
-      (section8_generatorRank_le_natCard B).trans (Subgroup.card_le_card_group B)
+      (CFSG.generatorRank_le_natCard_local B).trans (Subgroup.card_le_card_group B)
   · exact ⟨A, hAp, hAcomm, le_rfl⟩
-
-omit [Finite G] [IsMinCE G] in
-public theorem CFSG.section12_isElementaryAbelian_map
-    {p : ℕ} [Fact p.Prime] {R S : Type*} [Group R] [Group S]
-    {A : Subgroup R} [IsElementaryAbelian p A] (f : R →* S) :
-    IsElementaryAbelian p (A.map f) := by
-  exact IsElementaryAbelian.map (p := p) (A := A) f
 
 omit [Finite G] [IsMinCE G] in
 public theorem CFSG.section12_isPiSubgroup_of_isPGroup_of_mem
@@ -659,7 +422,7 @@ private theorem CFSG.section12_tau3_prime_mem_derived
   have hp_dvd_D : p.val ∣ Nat.card D := by
     simpa [D] using hpMder
   have hNsub_card : Nat.card (N.subgroupOf D) = Nat.card N := by
-    exact natCard_subgroupOf_eq N D hN_le_D
+    exact CFSG.rankThree_card_subgroupOf_eq N D hN_le_D
   have hp_dvd_quot : p.val ∣ Nat.card (D ⧸ N.subgroupOf D) := by
     have hmul : Nat.card D = Nat.card (D ⧸ N.subgroupOf D) * Nat.card (N.subgroupOf D) := by
       simpa using (Subgroup.card_eq_card_quotient_mul_card_subgroup (α := D) (s := N.subgroupOf D))
@@ -699,8 +462,8 @@ public theorem CFSG.section12_tau3_primeRank_E_le_one
   rcases hp with ⟨_hpσ, _hpMder, hprank⟩
   have hEM : E ≤ M := hcomp.2.1
   let e : E.subgroupOf M ≃* E := Subgroup.subgroupOfEquivOfLe (H := E) (K := M) hEM
-  exact (section12_primeRank_le_of_equiv (R := E.subgroupOf M) (S := E) p.val e).trans
-    (by simpa [hprank] using section8_primeRank_le_of_subgroup (S := E.subgroupOf M) p.val)
+  exact (CFSG.primeRank_le_of_equiv (R := E.subgroupOf M) (S := E) p.val e).trans
+    (by simpa [hprank] using CFSG.primeRank_le_of_subgroup (S := E.subgroupOf M) p.val)
 
 omit [IsMinCE G] in
 public theorem CFSG.section12_sylow_cyclic_of_primeRank_le_one
@@ -721,7 +484,7 @@ public theorem CFSG.section12_sylow_cyclic_of_primeRank_le_one
   have hAmap_comm : IsMulCommutative Amap := by
     simpa [Amap] using (Subgroup.map_isMulCommutative (f := (P : Subgroup E).subtype) (H := A))
   have hgen_A : 2 ≤ generatorRank A :=
-    section12_generatorRank_at_least_two_of_elementaryAbelian_card_p_sq (p := p.val) hAcard
+    CFSG.section9_c92_generatorRank_at_least_two_of_elementaryAbelian_card_p_sq (p := p.val) hAcard
   have hgen_eq : generatorRank Amap = generatorRank A := by
     rw [generatorRank_eq_group_rank, generatorRank_eq_group_rank]
     let e : A ≃* Amap :=
@@ -824,7 +587,7 @@ public theorem CFSG.section12_tau3_piCore_hall_in_E
   refine isHallSubgroup_of (G := E) π Dπ ?_ ?_
   · intro q hqDπ
     have hcard : Nat.card (Dπ.subgroupOf D) = Nat.card Dπ :=
-      natCard_subgroupOf_eq Dπ D hDπ_le_D
+      CFSG.rankThree_card_subgroupOf_eq Dπ D hDπ_le_D
     exact hDπHallD'.p_in_pi_of_p_dvd_card q (by simpa [hcard] using hqDπ)
   · intro q hqπ hq_dvd_idx
     have hnot_dvd_Didx : ¬ q.val ∣ D.index := by
@@ -851,7 +614,7 @@ public theorem CFSG.section12_tau3_piCore_hall_in_E
 omit [Finite G] [IsMinCE G] in
 public theorem CFSG.section12_card_subgroupOf_eq {H K : Subgroup G} (hHK : H ≤ K) :
     Nat.card (H.subgroupOf K) = Nat.card H :=
-  natCard_subgroupOf_eq H K hHK
+  CFSG.rankThree_card_subgroupOf_eq H K hHK
 
 public theorem CFSG.section12_sigmaPrimes_mem_of_alphaPrimes_mem
     {M : Subgroup G} (hM : M ∈ section9MaximalSubgroups G) {p : Nat.Primes}
@@ -881,7 +644,7 @@ public theorem CFSG.section12_sigmaPrimes_mem_of_alphaPrimes_mem
       have hsub_dvd : Nat.card (A.subgroupOf S) ∣ Nat.card S :=
         Subgroup.card_subgroup_dvd_card (A.subgroupOf S)
       have hcard : Nat.card (A.subgroupOf S) = Nat.card A :=
-        natCard_subgroupOf_eq _ _ hAS
+        CFSG.rankThree_card_subgroupOf_eq _ _ hAS
       rwa [hcard] at hsub_dvd
     exact hHallS.p_in_pi_of_p_dvd_card p (hpA.trans hA_card_dvd_S)
 
@@ -900,7 +663,7 @@ public theorem CFSG.section12_not_sigma_of_mem_complement
     section12_complement_to_msigma_isComplement' (M := M) (E := E) hcomp
   have hpEc : p.val ∣ Nat.card Ec := by
     have hcard : Nat.card Ec = Nat.card E :=
-      natCard_subgroupOf_eq _ _ hcomp.2.1
+      CFSG.rankThree_card_subgroupOf_eq _ _ hcomp.2.1
     simpa [Ec, hcard] using hpE
   have hpNidx : p.val ∣ N.index := by
     simpa [hcomp'.index_eq_card] using hpEc
@@ -908,7 +671,7 @@ public theorem CFSG.section12_not_sigma_of_mem_complement
   exact (hHallN.p_in_pi_of_p_dvd_index p hpNidx) hpσ
 
 omit [IsMinCE G] in
-private theorem CFSG.section12_one_le_generatorRank_of_nontrivial
+public theorem CFSG.section12_one_le_generatorRank_of_nontrivial
     {R : Type*} [Group R] [Finite R] [Nontrivial R] :
     1 ≤ generatorRank R := by
   classical
@@ -1014,7 +777,7 @@ private theorem CFSG.section12_not_dvd_card_of_mem_hall_bot
     simpa [Subgroup.index_bot] using hpdiv
   exact (hHall.p_in_pi_of_p_dvd_index p hpidx) hpπ
 
-private theorem CFSG.section12_complement_ne_bot
+public theorem CFSG.section12_complement_ne_bot
     {M E : Subgroup G} (hM : M ∈ section9MaximalSubgroups G)
     (hcomp : section12ComplementToMsigma M E) :
     E ≠ ⊥ := by
@@ -1078,13 +841,13 @@ public theorem CFSG.section12_ambientDerivedSubgroup_lt
     change Subgroup.derivedSeries ↑E 1 < ⊤
     rw [Subgroup.derivedSeries_one]
     exact Group.IsSolvable.commutator_lt_top_of_nontrivial (G := E)
-  refine lt_of_le_of_ne section12_ambientDerivedSubgroup_le ?_
+  refine lt_of_le_of_ne CFSG.section15_ambientDerived_le ?_
   intro hEq
   have hDtop : derivedSubgroup E = (⊤ : Subgroup E) := by
     have hsubtop : (ambientDerivedSubgroup E).subgroupOf E = ⊤ := by
       rw [hEq]
       exact Subgroup.subgroupOf_eq_top.2 le_rfl
-    simpa [section12_ambientDerivedSubgroup_subgroupOf_eq] using hsubtop
+    simpa [CFSG.section15_ambientDerived_subgroupOf_eq] using hsubtop
   exact hDlt.ne hDtop
 
 omit [IsMinCE G] in
@@ -1111,7 +874,7 @@ public theorem CFSG.section12_E12_eq_bot_of_E1_E2_eq_bot
   apply section12_card_eq_one_of_no_prime_dvd
   intro p hpdiv
   have hpdiv_sub : p.val ∣ Nat.card (E₁₂.subgroupOf E) := by
-    simpa [natCard_subgroupOf_eq _ _ hE12E] using hpdiv
+    simpa [CFSG.rankThree_card_subgroupOf_eq _ _ hE12E] using hpdiv
   have hpτ12 : p ∈ section12Tau1Primes M ∪ section12Tau2Primes M :=
     hHallE12.p_in_pi_of_p_dvd_card p hpdiv_sub
   rcases hpτ12 with hpτ1 | hpτ2
@@ -1171,50 +934,6 @@ public theorem CFSG.section12_prime_dvd_card_of_nontrivial_pSubgroup
   rw [hcard]
   exact dvd_pow_self p.val hn_pos.ne'
 
-omit [IsMinCE G] in
-private theorem CFSG.section12_prime_dvd_card_of_primeRank_pos
-    {R : Type*} [Group R] [Finite R] {p : Nat.Primes}
-    (hpos : 0 < primeRank p.val R) :
-    p.val ∣ Nat.card R := by
-  classical
-  let T : Set ℕ :=
-    {n : ℕ | ∃ A : Subgroup R, IsPGroup p.val A ∧ IsMulCommutative A ∧
-      n ≤ generatorRank A}
-  have hTbdd : BddAbove T := by
-    refine ⟨Nat.card R, ?_⟩
-    intro n hn
-    rcases hn with ⟨A, _hAp, _hAcomm, hnA⟩
-    exact hnA.trans <|
-      (section8_generatorRank_le_natCard A).trans (Subgroup.card_le_card_group A)
-  have hTnonempty : T.Nonempty :=
-    ⟨0, ⊥, IsPGroup.of_bot (p := p.val) (G := R), inferInstance, Nat.zero_le _⟩
-  have hSup_mem : sSup T ∈ T := Nat.sSup_mem hTnonempty hTbdd
-  rcases hSup_mem with ⟨A, hAp, _hAcomm, hAgen⟩
-  have hAgen_pos : 0 < generatorRank A := by
-    have hSup_pos : 0 < sSup T := by
-      simpa [primeRank, T] using hpos
-    exact lt_of_lt_of_le hSup_pos hAgen
-  have hAnontrivial : Nontrivial A := by
-    rw [← not_subsingleton_iff_nontrivial]
-    intro hsub
-    have : Subsingleton A := hsub
-    have hgen0 : generatorRank A = 0 := by
-      rw [generatorRank_eq_group_rank]
-      have : Group.FG A := inferInstance
-      apply le_antisymm ?_ (Nat.zero_le _)
-      refine Group.rank_le (G := A) (S := ∅) ?_
-      rw [Finset.coe_empty, Subgroup.closure_empty]
-      exact (Subsingleton.elim (⊤ : Subgroup A) ⊥).symm
-    omega
-  have : Fact p.val.Prime := ⟨p.property⟩
-  have hpA : p.val ∣ Nat.card A := by
-    rcases (IsPGroup.nontrivial_iff_card (p := p.val) (G := A) (hG := hAp)).1
-        hAnontrivial with
-      ⟨n, hn_pos, hcard⟩
-    rw [hcard]
-    exact dvd_pow_self p.val hn_pos.ne'
-  exact hpA.trans (Subgroup.card_subgroup_dvd_card A)
-
 public theorem CFSG.section12_prime_mem_E_of_mem_tau13
     {M E E₁₂ E₁ E₂ E₃ : Subgroup G}
     (hM : M ∈ section9MaximalSubgroups G)
@@ -1232,18 +951,18 @@ public theorem CFSG.section12_prime_mem_E_of_mem_tau13
     · have hpos : 0 < primeRank p.val M := by
         rw [hpτ1.2.2]
         decide
-      exact section12_prime_dvd_card_of_primeRank_pos hpos
+      exact CFSG.section12_prime_dvd_card_of_primeRank_pos hpos
     · have hpambient : p ∈ subgroupPrimeSet (ambientDerivedSubgroup M) := by
         have hcardD :
             Nat.card ((ambientDerivedSubgroup M).subgroupOf M) =
               Nat.card (ambientDerivedSubgroup M) :=
-          natCard_subgroupOf_eq _ _ section12_ambientDerivedSubgroup_le
+          CFSG.rankThree_card_subgroupOf_eq _ _ CFSG.section15_ambientDerived_le
         have hpambient_sub : p.val ∣
             Nat.card ((ambientDerivedSubgroup M).subgroupOf M) := by
-          simpa [subgroupPrimeSet, section12_ambientDerivedSubgroup_subgroupOf_eq]
+          simpa [subgroupPrimeSet, CFSG.section15_ambientDerived_subgroupOf_eq]
             using hpτ3.2.1
         simpa [subgroupPrimeSet, hcardD] using hpambient_sub
-      exact section8_subgroupPrimeSet_mono section12_ambientDerivedSubgroup_le hpambient
+      exact section8_subgroupPrimeSet_mono CFSG.section15_ambientDerived_le hpambient
   change p.val ∣ Nat.card M at hpM
   have hHall :
       IsHallSubgroup (section10SigmaPrimes M)ᶜ (E.subgroupOf M) :=
@@ -1259,7 +978,7 @@ public theorem CFSG.section12_prime_mem_E_of_mem_tau13
   rcases p.property.dvd_or_dvd hp_prod with hpidx | hpEsub
   · exact False.elim (hp_not_index hpidx)
   · have hcard : Nat.card (E.subgroupOf M) = Nat.card E :=
-      natCard_subgroupOf_eq _ _ hE.1.2.1
+      CFSG.rankThree_card_subgroupOf_eq _ _ hE.1.2.1
     simpa [subgroupPrimeSet, hcard] using hpEsub
 
 omit [IsMinCE G] in
@@ -1271,8 +990,8 @@ public theorem CFSG.section12_tau1_primeRank_E_le_one
   rcases hp with ⟨_hpσ, _hpMder, hprank⟩
   have hEM : E ≤ M := hcomp.2.1
   let e : E.subgroupOf M ≃* E := Subgroup.subgroupOfEquivOfLe (H := E) (K := M) hEM
-  exact (section12_primeRank_le_of_equiv (R := E.subgroupOf M) (S := E) p.val e).trans
-    (by simpa [hprank] using section8_primeRank_le_of_subgroup (S := E.subgroupOf M) p.val)
+  exact (CFSG.primeRank_le_of_equiv (R := E.subgroupOf M) (S := E) p.val e).trans
+    (by simpa [hprank] using CFSG.primeRank_le_of_subgroup (S := E.subgroupOf M) p.val)
 
 public theorem CFSG.section12_isZGroup_of_prime_support_rank_le_one
     {E K : Subgroup G} {π : Set Nat.Primes}
@@ -1333,7 +1052,7 @@ public theorem CFSG.section12_E1_inf_ambientDerivedSubgroup_M_eq_bot
     have hsub_dvd : Nat.card (I.subgroupOf E₁) ∣ Nat.card E₁ :=
       Subgroup.card_subgroup_dvd_card (I.subgroupOf E₁)
     have hcard : Nat.card (I.subgroupOf E₁) = Nat.card I :=
-      natCard_subgroupOf_eq _ _ inf_le_left
+      CFSG.rankThree_card_subgroupOf_eq _ _ inf_le_left
     have hpI : p.val ∣ Nat.card I := by
       simpa [I] using hpdiv
     have hpIsub : p.val ∣ Nat.card (I.subgroupOf E₁) := by
@@ -1341,14 +1060,14 @@ public theorem CFSG.section12_E1_inf_ambientDerivedSubgroup_M_eq_bot
     exact hpIsub.trans hsub_dvd
   have hpτ1 : p ∈ section12Tau1Primes M :=
     hHallE1.p_in_pi_of_p_dvd_card p (by
-      simpa [natCard_subgroupOf_eq _ _ hE1E12] using hpE1)
+      simpa [CFSG.rankThree_card_subgroupOf_eq _ _ hE1E12] using hpE1)
   have hp_not_derived : p ∉ subgroupPrimeSet (derivedSubgroup M) := hpτ1.2.1
   have hp_derived : p ∈ subgroupPrimeSet (derivedSubgroup M) := by
     have hsub_dvd : Nat.card (I.subgroupOf (ambientDerivedSubgroup M)) ∣
         Nat.card (ambientDerivedSubgroup M) :=
       Subgroup.card_subgroup_dvd_card (I.subgroupOf (ambientDerivedSubgroup M))
     have hcard : Nat.card (I.subgroupOf (ambientDerivedSubgroup M)) = Nat.card I :=
-      natCard_subgroupOf_eq _ _ inf_le_right
+      CFSG.rankThree_card_subgroupOf_eq _ _ inf_le_right
     have hpI : p.val ∣ Nat.card I := by
       simpa [I] using hpdiv
     have hpIsub : p.val ∣ Nat.card (I.subgroupOf (ambientDerivedSubgroup M)) := by
@@ -1358,10 +1077,10 @@ public theorem CFSG.section12_E1_inf_ambientDerivedSubgroup_M_eq_bot
     have hcardD :
         Nat.card ((ambientDerivedSubgroup M).subgroupOf M) =
           Nat.card (ambientDerivedSubgroup M) :=
-      natCard_subgroupOf_eq _ _ section12_ambientDerivedSubgroup_le
+      CFSG.rankThree_card_subgroupOf_eq _ _ CFSG.section15_ambientDerived_le
     have hpambient_sub : p.val ∣ Nat.card ((ambientDerivedSubgroup M).subgroupOf M) := by
       rwa [hcardD]
-    simpa [subgroupPrimeSet, section12_ambientDerivedSubgroup_subgroupOf_eq]
+    simpa [subgroupPrimeSet, CFSG.section15_ambientDerived_subgroupOf_eq]
       using hpambient_sub
   exact hp_not_derived hp_derived
 
@@ -1386,20 +1105,9 @@ public theorem CFSG.section12_E1_commutator_eq_bot
   have hxD1 : x ∈ ambientDerivedSubgroup E₁ := by
     simpa [section12_ambientDerivedSubgroup_eq_commutator] using hx
   have hxD : x ∈ ambientDerivedSubgroup M :=
-    section12_ambientDerivedSubgroup_mono hE1M hxD1
+    CFSG.section10_ambientDerivedSubgroup_le_of_le hE1M hxD1
   have hxinf : x ∈ E₁ ⊓ ambientDerivedSubgroup M := ⟨hxE1, hxD⟩
   simpa [hInfBot] using hxinf
-
-omit [Finite G] [IsMinCE G] in
-public theorem CFSG.section12_isMulCommutative_of_commutator_eq_bot
-    {H : Subgroup G} (hcomm : ⁅H, H⁆ = ⊥) :
-    IsMulCommutative H := by
-  rw [Subgroup.commutator_eq_bot_iff_le_centralizer] at hcomm
-  refine ⟨⟨fun x y => Subtype.ext ?_⟩⟩
-  have hyc : (y : G) ∈ Subgroup.centralizer (H : Set G) := hcomm y.property
-  have hxy : (x : G) * y = y * x := by
-    simpa [Subgroup.mem_centralizer_iff] using hyc x x.property
-  exact hxy
 
 end Section12
 
@@ -1421,9 +1129,139 @@ public theorem CFSG.lemma_12_1_a
   have hcomp : section12ComplementToMsigma M E := hE.1
   have hsolv : Group.IsSolvable E := section12_solvable_of_complement hM hcomp
   have hodd : Odd (Nat.card E) :=
-    odd_of_card_dvd IsMinCE.odd_order (Subgroup.card_subgroup_dvd_card E)
+    Odd.of_dvd_nat IsMinCE.odd_order (Subgroup.card_subgroup_dvd_card E)
   have hrank : groupRank E ≤ 2 := section12_groupRank_E_le_two hM hcomp
   exact section12_nilpotent_ambientDerivedSubgroup
     (theorem_4_20_a (G := E) hsolv hodd (Or.inl hrank))
 
 end Section12
+
+namespace CFSG.Section8
+universe u
+
+end CFSG.Section8
+
+namespace CFSG.Section10
+universe u
+
+public theorem frobeniusJoin_complement_ne_bot
+    {G : Type u}
+    [Group G]
+    [Finite G]
+    {K R : Subgroup G}
+    (hfrob : section12FrobeniusJoinWithKernel K R) :
+    R ≠ ⊥ := by
+  intro hRbot
+  let L : Subgroup G := K ⊔ R
+  let Rsub : Subgroup L := R.subgroupOf L
+  have hfrobL :
+      IsFrobeniusGroupWithKernelComplement (K.subgroupOf L) Rsub := by
+    simpa [section12FrobeniusJoinWithKernel, L, Rsub] using hfrob
+  have hRsubBot : Rsub = ⊥ := by
+    apply le_antisymm
+    · intro x hx
+      have hxR : (x : G) ∈ R := by
+        simpa [Rsub, Subgroup.mem_subgroupOf, L] using hx
+      have hxBot : (x : G) ∈ (⊥ : Subgroup G) := by
+        simpa [hRbot] using hxR
+      ext
+      simpa using hxBot
+    · exact bot_le
+  exact IsFrobeniusGroupWithKernelComplement.complement_ne_bot hfrobL hRsubBot
+
+end CFSG.Section10
+
+namespace CFSG.Section8
+universe u w
+
+/-- In a cyclic internal direct product, the two factors have coprime orders. -/
+public theorem section8_natCard_coprime_of_section12InternalDirectProduct_cyclic
+    {G : Type u} [Group G] [Finite G]
+    {W1 W2 W : Subgroup G}
+    (hprod : section12InternalDirectProduct W1 W2 W)
+    (hcyc : IsCyclic W) :
+    Nat.Coprime (Nat.card W1) (Nat.card W2) := by
+  classical
+  rcases hprod with ⟨hW1le, hW2le, hW, hdisj, hcent⟩
+  let J : Subgroup G := W1 ⊔ W2
+  have hW1_norm_W2 : W1 ≤ Subgroup.normalizer (W2 : Set G) :=
+    hcent.trans (centralizer_le_normalizer W2)
+  let W1J : Subgroup J := W1.subgroupOf J
+  let W2J : Subgroup J := W2.subgroupOf J
+  have : W2J.Normal := by
+    simpa [J, W2J] using
+      (Subgroup.normal_subgroupOf_sup_of_le_normalizer
+        (H := W1) (N := W2) hW1_norm_W2)
+  let f : W1 × W2 →* W :=
+    { toFun := fun p =>
+        ⟨(p.1 : G) * (p.2 : G), W.mul_mem (hW1le p.1.2) (hW2le p.2.2)⟩
+      map_one' := by
+        ext
+        simp
+      map_mul' := by
+        intro p q
+        ext
+        have hcomm : (q.1 : G) * (p.2 : G) = (p.2 : G) * (q.1 : G) :=
+          (Subgroup.mem_centralizer_iff.mp (hcent q.1.2) (p.2 : G) p.2.2).symm
+        change ((p.1 : G) * (q.1 : G)) * ((p.2 : G) * (q.2 : G)) =
+          ((p.1 : G) * (p.2 : G)) * ((q.1 : G) * (q.2 : G))
+        calc
+          ((p.1 : G) * (q.1 : G)) * ((p.2 : G) * (q.2 : G)) =
+              (p.1 : G) * ((q.1 : G) * (p.2 : G)) * (q.2 : G) := by
+                simp [mul_assoc]
+          _ = (p.1 : G) * ((p.2 : G) * (q.1 : G)) * (q.2 : G) := by
+                rw [hcomm]
+          _ = ((p.1 : G) * (p.2 : G)) * ((q.1 : G) * (q.2 : G)) := by
+                simp [mul_assoc] }
+  have hf_inj : Function.Injective f := by
+    rintro ⟨h₁, k₁⟩ ⟨h₂, k₂⟩ heq
+    have hmul : (h₁ : G) * (k₁ : G) = (h₂ : G) * (k₂ : G) :=
+      Subtype.ext_iff.mp heq
+    have hleft_eq_right : (h₂ : G)⁻¹ * (h₁ : G) = (k₂ : G) * (k₁ : G)⁻¹ := by
+      calc
+        (h₂ : G)⁻¹ * (h₁ : G) =
+            (h₂ : G)⁻¹ * ((h₁ : G) * (k₁ : G)) * (k₁ : G)⁻¹ := by
+              simp [mul_assoc]
+        _ = (h₂ : G)⁻¹ * ((h₂ : G) * (k₂ : G)) * (k₁ : G)⁻¹ := by
+              rw [hmul]
+        _ = (k₂ : G) * (k₁ : G)⁻¹ := by
+              simp
+    have hmemW1 : (h₂ : G)⁻¹ * (h₁ : G) ∈ W1 :=
+      W1.mul_mem (W1.inv_mem h₂.2) h₁.2
+    have hmemW2 : (h₂ : G)⁻¹ * (h₁ : G) ∈ W2 := by
+      rw [hleft_eq_right]
+      exact W2.mul_mem k₂.2 (W2.inv_mem k₁.2)
+    have hh_eq_one : (h₂ : G)⁻¹ * (h₁ : G) = 1 :=
+      Subgroup.disjoint_def.mp hdisj hmemW1 hmemW2
+    have hh : h₁ = h₂ := by
+      apply Subtype.ext
+      calc
+        (h₁ : G) = (h₂ : G) * ((h₂ : G)⁻¹ * (h₁ : G)) := by simp
+        _ = (h₂ : G) := by simp [hh_eq_one]
+    have hk : k₁ = k₂ := by
+      apply Subtype.ext
+      have hmul' := congrArg (fun z : G => (h₂ : G)⁻¹ * z) hmul
+      simpa [hh, mul_assoc] using hmul'
+    exact Prod.ext hh hk
+  have hf_surj : Function.Surjective f := by
+    intro w
+    let j : J := ⟨(w : G), by simp [J, ← hW, w.2]⟩
+    have htop : W1J ⊔ W2J = ⊤ := by
+      simpa [J, W1J, W2J] using
+        (Subgroup.subgroupOf_sup (A := W1) (A' := W2) (B := J)
+          le_sup_left le_sup_right).symm
+    have hjmem : j ∈ W1J ⊔ W2J := by
+      rw [htop]
+      trivial
+    rcases (Subgroup.mem_sup_of_normal_right.mp hjmem) with ⟨x, hx, y, hy, hxy⟩
+    refine ⟨(⟨(x : G), by simpa [W1J, Subgroup.mem_subgroupOf] using hx⟩,
+      ⟨(y : G), by simpa [W2J, Subgroup.mem_subgroupOf] using hy⟩), ?_⟩
+    ext
+    change (x : G) * (y : G) = (w : G)
+    simpa [j] using congrArg Subtype.val hxy
+  let e : W1 × W2 ≃* W := MulEquiv.ofBijective f ⟨hf_inj, hf_surj⟩
+  have hprodcyc : IsCyclic (W1 × W2) := e.isCyclic.mpr hcyc
+  let : IsCyclic (W1 × W2) := hprodcyc
+  simpa [Nat.card_eq_fintype_card] using coprime_card_of_isCyclic_prod W1 W2
+
+end CFSG.Section8

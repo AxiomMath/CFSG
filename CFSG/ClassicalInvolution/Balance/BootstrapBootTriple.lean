@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Balance.BootstrapAuditFamily
 public import CFSG.ClassicalInvolution.Balance.BootstrapDischarge
 public import CFSG.ClassicalInvolution.Balance.BootstrapGeneration
 import CFSG.ClassicalInvolution.ModelFacts.ClauseZero
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 

@@ -30,7 +30,7 @@ theorem normal1 (h : S8Data V1 V2 φ1 φ2 α β) : V1.Normal := by
   refine ⟨fun x hx g => ?_⟩
   obtain ⟨v, hv, rfl⟩ := h.coord1.surj x hx
   rw [h.act1 g v hv]
-  exact h.coord1.mem _ (s8_isEvenVec_permVec _ hv)
+  exact h.coord1.mem _ (kl_even_perm _ hv)
 
 theorem normal2 (h : S8Data V1 V2 φ1 φ2 α β) : V2.Normal :=
   h.swap.normal1
@@ -40,7 +40,7 @@ theorem alpha_V1 (h : S8Data V1 V2 φ1 φ2 α β) {x : P} (hx : x ∈ V1) : α x
   intro v hv
   have h2 : x * φ1 v * x⁻¹ = φ1 v := by
     rw [h.coord1.comm_mem hx (h.coord1.mem v hv)]; group
-  apply h.coord1.eq_of_eq' (s8_isEvenVec_permVec _ hv) hv
+  apply h.coord1.eq_of_eq' (kl_even_perm _ hv) hv
   rw [← h.act1 x v hv, h2]
 
 theorem beta_V1 (h : S8Data V1 V2 φ1 φ2 α β) {x : P} (hx : x ∈ V1) : β x = 1 := by
@@ -48,7 +48,7 @@ theorem beta_V1 (h : S8Data V1 V2 φ1 φ2 α β) {x : P} (hx : x ∈ V1) : β x 
   intro v hv
   have h2 : x * φ2 v * x⁻¹ = φ2 v := by
     rw [h.comm x hx _ (h.coord2.mem v hv)]; group
-  apply h.coord2.eq_of_eq' (s8_isEvenVec_permVec _ hv) hv
+  apply h.coord2.eq_of_eq' (kl_even_perm _ hv) hv
   rw [← h.act2 x v hv, h2]
 
 theorem alpha_V2 (h : S8Data V1 V2 φ1 φ2 α β) {x : P} (hx : x ∈ V2) : α x = 1 :=
@@ -66,7 +66,7 @@ theorem cent_V2 (h : S8Data V1 V2 φ1 φ2 α β) : centralizer (V2 : Set P) = β
     intro v hv
     have h2 : g * φ2 v * g⁻¹ = φ2 v := by
       rw [← hg (φ2 v) (h.coord2.mem v hv)]; group
-    apply h.coord2.eq_of_eq' (s8_isEvenVec_permVec _ hv) hv
+    apply h.coord2.eq_of_eq' (kl_even_perm _ hv) hv
     rw [← h.act2 g v hv, h2]
   · intro hg y hy
     obtain ⟨v, hv, rfl⟩ := h.coord2.surj y hy

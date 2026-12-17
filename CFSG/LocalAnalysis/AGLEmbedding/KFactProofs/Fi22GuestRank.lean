@@ -2,7 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallKFacts
 public import CFSG.Sporadic.Bridge.Fi22Surj
-public import Certificates.Certificate9400
+import Certificates.Kernel.Fi22Guest.Final
+public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.Fi22GuestRankData
 
 public section
 
@@ -205,21 +206,11 @@ theorem wordProd_winv (g : ℕ → G) (w : Word) : wordProd g (winv w) = (wordPr
     obtain ⟨i, s⟩ := l
     cases s <;> simp [wordProd]
 
-theorem eq_of_rep [FaithfulSMul G (Fin n)] {T : Table} {g h : G} (hg : Rep n T g)
-    (hh : Rep n T h) : g = h := by
-  refine FaithfulSMul.eq_of_smul_eq_smul (M := G) (α := Fin n) fun i => ?_
-  apply Fin.ext
-  have h1 := hg i.val i.isLt
-  have h2 := hh i.val i.isLt
-  rw [idx_of_lt g i.isLt] at h1
-  rw [idx_of_lt h i.isLt] at h2
-  exact h1.symm.trans h2
-
 theorem ne_one_of_movesPt {T : Table} {g : G} (h : movesPt n T = true) (hT : Rep n T g) :
     g ≠ 1 := by
   rintro rfl
   have h1 : allIn 0 n (fun i => ap T i == i) = true := by
-    rw [allIn_eq_true]
+    rw [KS.PK.mth_allIn_iff]
     intro i _ hi
     rw [beq_iff_eq, hT i hi, idx_one]
   simp [movesPt, h1] at h
@@ -356,14 +347,11 @@ end Soundness
 
 open CFSG.Sporadic.Fi22 (J rep_alpha rep_beta actionChecks_parts)
 
-theorem guest_check : fi22GuestCheck = true :=
-  Certificates.certificate9400
-
 theorem guestData_J :
     ∃ (X Y : J) (q : ℕ → J) (e : Fin 4 → J), GuestData X Y q e :=
   guestData_of_check (n := 3510) (by norm_num) rep_alpha
     CFSG.Sporadic.Bridge.Fi22.rep_alpha_inv rep_beta
-    (CFSG.Sporadic.Th.Rep.inv_of_invOK rep_beta actionChecks_parts.2.2.2.2.1) guest_check
+    (CFSG.Sporadic.Th.Rep.inv_of_invOK rep_beta actionChecks_parts.2.2.2.2.1) CertificateChecks.KernelFi22Guest.guest_check
 
 end CFSG.AGLEmbedding.KFactProofs.Fi22Guest
 

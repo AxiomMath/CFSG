@@ -40,7 +40,7 @@ private theorem mem_centralizer_of_mem_sup_of_noTransvection {E C : Subgroup G}
   have hfC : ∀ b : E, (f b : G) ∈ C := by
     intro b
     have hFcomm := commutator_sup_le_of_isElemAbelian hE hEC
-    let a : ↥(E ⊔ C) := ⟨(b : G)⁻¹, inv_mem (mem_sup_left b.2)⟩
+    let a : ↥(E ⊔ C) := ⟨(b : G)⁻¹, inv_mem (Subgroup.mem_sup_left b.2)⟩
     let v : ↥(E ⊔ C) := ⟨u, hu⟩
     have hmem : ⁅a, v⁆ ∈ C.subgroupOf (E ⊔ C) :=
       hFcomm (Subgroup.commutator_mem_commutator (mem_top a) (mem_top v))
@@ -95,7 +95,7 @@ private theorem le_centralizer_of_mem_sup_of_noTransvection {E C S : Subgroup G}
   have hQ : S ⊓ centralizer (E : Set G) = S := by
     by_contra hne
     obtain ⟨v, hvS, hvN, hvQ⟩ :=
-      exists_mem_normalizer_not_mem hS (lt_of_le_of_ne inf_le_left hne)
+      kx_exists_mem_normalizer_not_mem_of_lt hS (lt_of_le_of_ne inf_le_left hne)
     apply hvQ
     refine ⟨hvS, hN v hvS ?_⟩
     have hle : E.map (MulAut.conj v).toMonoidHom ≤ E := by
@@ -105,7 +105,7 @@ private theorem le_centralizer_of_mem_sup_of_noTransvection {E C S : Subgroup G}
       refine hSC _ hconj.2 ?_
       change (v * e * v⁻¹) ^ p = 1
       rw [conj_pow, hE.2 e he, mul_one, mul_inv_cancel]
-    exact mem_normalizer_iff_map_conj.mpr (Subgroup.eq_of_le_of_card_ge hle
+    exact sz32b_mem_normalizer_iff_map.mpr (Subgroup.eq_of_le_of_card_ge hle
       (Subgroup.card_map_of_injective (MulAut.conj v).injective).ge)
   exact fun s hs => (hQ ▸ hs).2
 
@@ -164,7 +164,7 @@ theorem ggSCNoTV_isCyclic (hp2 : p ≠ 2) {E C : Subgroup G} (hE : IsElemAbelian
     exact Subtype.ext (by simpa using hE.2 e (Subgroup.mem_subgroupOf.mp e.2))
   obtain ⟨T, hET⟩ := hEp.exists_le_sylow
   let S : Subgroup G := (T : Subgroup F).map F.subtype
-  have hES : E ≤ S := fun e he => ⟨⟨e, mem_sup_left he⟩, hET he, rfl⟩
+  have hES : E ≤ S := fun e he => ⟨⟨e, Subgroup.mem_sup_left he⟩, hET he, rfl⟩
   have hSF : S ≤ E ⊔ C := Subgroup.map_subtype_le _
   have hS : IsPGroup p S := T.isPGroup.map F.subtype
   have hSE : S ≤ centralizer (E : Set G) :=

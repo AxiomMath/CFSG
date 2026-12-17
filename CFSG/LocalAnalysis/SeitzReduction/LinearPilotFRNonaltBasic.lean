@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBUProjectivePlaneCoor
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotRigidityFieldRigid
 public import CFSG.RankThree.SteinbergR3ECASymplecticPrimeSubfield
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -188,7 +190,7 @@ theorem mem_autFixSubgroup_dualAut_iff (hn3 : 3 ≤ n) {x : projectiveSL n K} :
   · obtain ⟨B, rfl⟩ := proj_surjective n K x
     have hcomm : Commute (dualAut n K) (conjAut n K (Matrix.SpecialLinearGroup.toGL B)) := by
       rw [conjAut_toGL]
-      have h := CFSG.RankThree.CASymplecticSubfield.mul_conj_eq (dualAut n K) (proj n K B)
+      have h := aut_mul_conj (dualAut n K) (proj n K B)
       rw [show dualAut n K (proj n K B) = proj n K B from hx] at h
       exact h
     obtain ⟨g, hg, hgB⟩ := (commute_dualAut_conjAut_iff hn3 _).mp hcomm

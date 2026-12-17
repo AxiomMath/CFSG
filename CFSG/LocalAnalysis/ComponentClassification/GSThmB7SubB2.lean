@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmB7S3e
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB58SubQ
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB7S3a
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB7S3d
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -82,7 +83,7 @@ theorem isPComponent_subQ_of_normalizer_B2 {g : ↥(h.secG0 y)} (hgH : (g : X) �
   have hYH : Y ≤ h.secSub y := inf_le_right
   have hYG : Y ≤ h.secG0 y := hYH.trans (h.secSub_le_G0 y)
   have h1 : IsPComponent 2 (N.subgroupOf Y) :=
-    UnbalancedCorr.isPComponent_subgroupOf_of_le hNY inf_le_left hN
+    B5a.isPComponent_subgroupOf_of_le hNY inf_le_left hN
   have h2 := Hyp52.secImage_isPComponent hNY hYG hNc h1
   have hYI : h.secImage y Y ≤ h.secSubImg y := Hyp52.secImage_mono hYH
   have h3 : IsPComponent 2 (((h.secImage y N).subgroupOf (h.secSubImg y)).subgroupOf
@@ -204,7 +205,7 @@ theorem not_fixedLayer_le_sub (hc : h.SecCond y)
   set N' := (N.subgroupOf (h.secSub y)).map (h.subQ y) with hN'
   have hpc := isPComponent_subQ_of_normalizer_B2 hgH hg1 hg2 hNN hNc hN
   have hWt : normalizer ((zpowers (h.subQ y ⟨g, hgH⟩) : Subgroup (h.subQuot y)) :
-      Set (h.subQuot y)) = C := UnbalancedCorr.normalizer_zpowers_eq_centralizer ht
+      Set (h.subQuot y)) = C := normalizer_zpowers_eq ht
   have hN'C : N' ≤ C := by
     rw [hC, centralizer_subQ_eq hgH hg1 hg2]
     exact map_mono fun w hw => mem_subgroupOf.mpr (hNN (mem_subgroupOf.mp hw))
@@ -221,7 +222,7 @@ theorem not_fixedLayer_le_sub (hc : h.SecCond y)
     exact (AssemblyBPredicates.isComponentOf_top_iff_native _).mp
       (hLB _ hne h2 _ (isTwoPComponent_of_isPComponent' hpc))
   have hN'a : conjugate N' (h.subQ y ⟨h.a, haH⟩) = N' := by
-    rw [hN', ← map_conjugate, conjugate_subgroupOf_eq]
+    rw [hN', ← Quasithin.H13.NQRigid.map_conjugate_hom, conjugate_subgroupOf_eq]
     simp only
     rw [hNa]
   have hcomm := commutator_sup_eq_bot_of_components hN'C hMC hcomp hM hN'a hMa
@@ -307,7 +308,7 @@ theorem conjugate_K_ne_of_B2_sub (hc : h.SecCond y)
   have hJK : GSLit.fixedLayer h₂.J h₂.B ≤ h₂.K := by
     rw [hlay, ← h₂.conjClosure_eq]
     refine le_iSup₂_of_le (1 : X) (one_mem _) fun w hw => ?_
-    rw [mem_conjugate_iff, one_mul, inv_one, mul_one]
+    rw [SolAltLit.mem_conjugate_iff_conj, one_mul, inv_one, mul_one]
     exact hw
   rw [ha, hJ, hB] at *
   exact not_fixedLayer_le_sub hc hLB hZJ hgH hgP hg1 hg2 ht hMC hM hMa hJM hKW hKpc hKa hJK

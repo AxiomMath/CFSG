@@ -21,7 +21,7 @@ theorem StdHyp.center_eq_bot (h : StdHyp G L) : center G = ⊥ := by
 
 theorem StdHyp.isKGroupCat_of_ne_top (h : StdHyp G L) {P : Subgroup G} (hP : P ≠ ⊤) :
     CFSG.SectionRank.IsKGroupCat P :=
-  CFSG.QuasithinUnique.isKGroupCat_of_kProper h.kProper hP
+  HSStd.Zassenhaus.isKGroupCat_of_kProper_aux h.kProper hP
 
 theorem StdHyp.isKGroupCat_centralizer (h : StdHyp G L) {β : G} (hβ : β ≠ 1) :
     CFSG.SectionRank.IsKGroupCat ↥(centralizer ({β} : Set G)) := by

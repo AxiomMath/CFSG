@@ -75,3 +75,15 @@ theorem conjSub_rankOne_of_actsAs {k : K} {W₀ : (coxeterMatrix D.isFiniteType)
 end Weyl
 
 end CFSG.ClassicalInvolution.RouteD
+
+end
+
+namespace CFSG.ClassicalInvolution.RouteD.Gaps
+
+public theorem charOf_comp_equiv {r m : ℕ} (e : Fin r ≃ Fin m) (v : Fin m → ZMod 2) (γ : Fin r → ℤ) :
+    charOf (v ∘ e) γ = ∑ i, ((γ ∘ e.symm) i : ZMod 2) * v i := by
+  unfold charOf
+  rw [← Equiv.sum_comp e (fun j : Fin m => ((γ ∘ e.symm) j : ZMod 2) * v j)]
+  simp
+
+end CFSG.ClassicalInvolution.RouteD.Gaps

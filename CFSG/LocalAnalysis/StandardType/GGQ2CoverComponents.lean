@@ -9,6 +9,8 @@ import CFSG.ClassicalInvolution.Balance.PassTwoFinal
 import CFSG.LieType.Ree.SmallReeModelSchreier
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOddLieClassical
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOddLieE6E7Triality
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -20,32 +22,6 @@ open scoped commutatorElement
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 noncomputable section
-
-theorem commutatorElement_mul_left_central {H : Type*} [Group H]
-    {z : H} (hz : z ∈ Subgroup.center H) (a b : H) :
-    ⁅a * z, b⁆ = ⁅a, b⁆ := by
-  have h1 : ⁅a * z, b⁆ = a * ⁅z, b⁆ * a⁻¹ * ⁅a, b⁆ := by
-    rw [commutatorElement_def, commutatorElement_def, commutatorElement_def]; group
-  have h2 : ⁅z, b⁆ = 1 := by
-    rw [commutatorElement_eq_one_iff_mul_comm]
-    exact (Subgroup.mem_center_iff.mp hz b).symm
-  rw [h1, h2]; group
-
-theorem commutatorElement_mul_right_central {H : Type*} [Group H]
-    {z : H} (hz : z ∈ Subgroup.center H) (a b : H) :
-    ⁅a, b * z⁆ = ⁅a, b⁆ := by
-  have h1 : ⁅a, b * z⁆ = ⁅a, b⁆ * b * ⁅a, z⁆ * b⁻¹ := by
-    rw [commutatorElement_def, commutatorElement_def, commutatorElement_def]; group
-  have h2 : ⁅a, z⁆ = 1 := by
-    rw [commutatorElement_eq_one_iff_mul_comm]
-    exact Subgroup.mem_center_iff.mp hz a
-  rw [h1, h2]; group
-
-theorem commutatorElement_mul_central {H : Type*} [Group H]
-    {z₁ z₂ : H} (hz₁ : z₁ ∈ Subgroup.center H) (hz₂ : z₂ ∈ Subgroup.center H) (c₁ c₂ : H) :
-    ⁅c₁ * z₁, c₂ * z₂⁆ = ⁅c₁, c₂⁆ := by
-  rw [commutatorElement_mul_left_central hz₁ c₁ (c₂ * z₂),
-    commutatorElement_mul_right_central hz₂ c₁ c₂]
 
 @[expose] def fixedSubgroup {H : Type*} [Group H] (φ : MulAut H) : Subgroup H where
   carrier := {x | φ x = x}
@@ -73,16 +49,9 @@ theorem mulAut_fixes_commutator {H : Type*} [Group H]
       rw [Subgroup.mem_center_iff.mp (h q₁ hq₁) q₁]; group
     have e₂ : φ q₂ = q₂ * (φ q₂ * q₂⁻¹) := by
       rw [Subgroup.mem_center_iff.mp (h q₂ hq₂) q₂]; group
-    rw [e₁, e₂, commutatorElement_mul_central (h q₁ hq₁) (h q₂ hq₂)]
+    rw [e₁, e₂, commutator_mul_central_gc (h q₁ hq₁) (h q₂ hq₂)]
   intro z hz
   exact hle hz
-
-theorem commutatorElement_mul_central' {H : Type*} [Group H]
-    {z₁ z₂ : H} (hz₁ : z₁ ∈ Subgroup.center H) (hz₂ : z₂ ∈ Subgroup.center H) (c₁ c₂ : H) :
-    ⁅z₁ * c₁, z₂ * c₂⁆ = ⁅c₁, c₂⁆ := by
-  rw [show z₁ * c₁ = c₁ * z₁ from (Subgroup.mem_center_iff.mp hz₁ c₁).symm,
-    show z₂ * c₂ = c₂ * z₂ from (Subgroup.mem_center_iff.mp hz₂ c₂).symm,
-    commutatorElement_mul_central hz₁ hz₂]
 
 theorem isQuasisimple_map_injective {P Q : Type*} [Group P] [Group Q]
     (f : P →* Q) (hf : Function.Injective f) {K : Subgroup P}
@@ -232,7 +201,7 @@ theorem mapCentralizerEq_holds :
       Subgroup.mem_centralizer_iff.mp hhA a a.2
     have hconj : H.normalizerMonoidHom ⟨(a : G), hAN a.2⟩ h = h := by
       apply Subtype.ext
-      rw [normalizerMonoidHom_coe, hacomm]
+      rw [nmh_coe, hacomm]
       group
     have h1 : ρ a * π h * (ρ a)⁻¹ = π h := by
       rw [← hEq a h, hconj]
@@ -246,7 +215,7 @@ theorem mapCentralizerEq_holds :
     have hφ_coe : ∀ (a : ↥A) (h : ↥H),
         ((φ a h : ↥H) : G) = (a : G) * (h : G) * (a : G)⁻¹ := by
       intro a h
-      rw [hφ_apply a h, normalizerMonoidHom_coe]
+      rw [hφ_apply a h, nmh_coe]
     have hramem : ∀ a : ↥A, ρ a ∈ ρ.range := by
       intro a
       rw [MonoidHom.range_eq_map]
@@ -398,7 +367,7 @@ private theorem l02qcov_isComponentOf_commutator_comap {G : Type} [Group G] [Fin
     have hfix := l02qcov_mulAut_fixes_comap_commutator hAN π ρ hker hEq hYle a hz
     have hc : ((H.normalizerMonoidHom ⟨(a : G), hAN a.2⟩ z : ↥H) : G)
         = (a : G) * (z : G) * (a : G)⁻¹ := by
-      rw [normalizerMonoidHom_coe]
+      rw [nmh_coe]
     have hcoe : (a : G) * (z : G) * (a : G)⁻¹ = (z : G) := by rw [← hc, hfix]
     exact mul_inv_eq_iff_eq_mul.mp hcoe
   have hXq : CFSG.Open.IsQuasisimple ↥(Z.map H.subtype) :=
@@ -423,7 +392,7 @@ theorem commuteCoverIff_holds : CommuteCoverIff := by
     obtain ⟨x, hx, rfl⟩ := hy
     have hconj : H.normalizerMonoidHom ⟨(e : G), hAN e.2⟩ x = x := by
       apply Subtype.ext
-      rw [normalizerMonoidHom_coe, hXe x hx]
+      rw [nmh_coe, hXe x hx]
       group
     have h1 : ρ e * π x * (ρ e)⁻¹ = π x := by
       rw [← hEq e x, hconj]
@@ -448,7 +417,7 @@ theorem commuteCoverIff_holds : CommuteCoverIff := by
       hφfix (x : ↥H) (by rw [Subgroup.commutator_eq_self]; exact hx)
     have hc : ((φ (x : ↥H) : ↥H) : G) = (e : G) * (x : G) * (e : G)⁻¹ := by
       rw [show φ (x : ↥H) = H.normalizerMonoidHom ⟨(e : G), hAN e.2⟩ (x : ↥H) from rfl,
-        normalizerMonoidHom_coe]
+        nmh_coe]
     have hcoe : (e : G) * (x : G) * (e : G)⁻¹ = (x : G) := by
       rw [← hc, congrArg Subtype.val hperf]
     exact mul_inv_eq_iff_eq_mul.mp hcoe

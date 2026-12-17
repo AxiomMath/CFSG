@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.PartI.I1122Holds
 public import CFSG.LocalAnalysis.GLTheoremA.S10.CatDistinct
 public import CFSG.HardMathSupport.Solomon.Coordinator.I713
 public import CFSG.HardMathSupport.Solomon.Coordinator.I18_10
+import CFSG.Shared.RankThree.PartOne.TCB.SchreierFinal_2
 
 public section
 
@@ -65,7 +66,7 @@ theorem Lemma102CatInputs.toLemma102Inputs
     (hsimple : IsSimpleGroup G)
     (hnonab : ∃ a b : G, a * b ≠ b * a) (hKP : CFSG.Open.IsKProper G) (hp : p.Prime) (hp2 : p ≠ 2)
     (h : Lemma102CatInputs G p) : Lemma102Inputs G p :=
-  ⟨CFSG.LocalAnalysis.GLTheoremA.input18_3_4_holds,
+  ⟨HardMathSupport.Solomon.Coordinator.input18_3_4_holds,
     CFSG.LocalAnalysis.GLTheoremA.i1131At_holds hsimple hnonab hKP hp hp2,
     CFSG.LocalAnalysis.GLTheoremA.i1122IsoAt_holds hsimple hnonab hKP hp hp2,
     h.chev2, h.dich, h.aut, h.indep, h.cent, h.i148, h.i155⟩
@@ -77,7 +78,7 @@ theorem S12CatInputs.toS12Inputs
     (h11 : Stage11 G m) (hp : p ∈ Mu G m) (h : S12CatInputs G p) : S12Inputs G p := by
   have hp2 : p ≠ 2 := (S12Ctx.of_ctx hctx hsf h11 hp).ctx.ctx.odd
   exact ⟨CFSG.HardMathSupport.Solomon.Coordinator.i_7_13_1_pPrime_holds, h.i145, h.bal,
-    CFSG.LocalAnalysis.GLTheoremA.input18_3_4_holds, h.chev2, h.i171one, h.rank, h.i171two,
+    HardMathSupport.Solomon.Coordinator.input18_3_4_holds, h.chev2, h.i171one, h.rank, h.i171two,
     h.i265, h.i269, h.i269six, h.level2, h.smallBridge,
     CFSG.LocalAnalysis.GLTheoremA.lBalanceAt_holds G p hp.1.1,
     h.l102.toLemma102Inputs hctx.1.simple hctx.1.nonabelian hctx.1.kProper hp.1.1 hp2, h.i112,

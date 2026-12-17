@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.EvenBN.U4.RootQ1
 public import CFSG.LocalAnalysis.EvenBN.U4.Prelim.OrbitShape
 public import CFSG.LocalAnalysis.EvenBN.U4.Model.TorusTransitive
 public import CFSG.LocalAnalysis.EvenBN.Common.NormalizerQuotient
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -11,7 +13,6 @@ namespace CFSG.LocalAnalysis.EvenBN.U4
 
 open Subgroup CFSG.Open CFSG.LocalAnalysis CFSG.LocalAnalysis.ComponentInitial
   CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
-open CFSG.LocalAnalysis.EvenBN.Common (mem_normalizer_sup)
 open CFSG.LocalAnalysis.EvenBN.Common.NormalizerQuotient
 
 namespace Setting
@@ -40,7 +41,7 @@ theorem P1_le_normalizer_F1 (hS : Setting h L η t Q T) :
 theorem t_not_mem_P1 (hS : Setting h L η t Q T) : t ∉ miyamotoF1G h L η t ⊔ miyamotoPG h L η := by
   intro ht
   obtain ⟨f₀, hf₀, p, hp, e⟩ :=
-    exists_mul_of_mem_sup_of_le_normalizer' hS.PG_le_normalizer_F1 ht
+    exists_mul_of_sup hS.PG_le_normalizer_F1 ht
   have hpT : p ∈ T := (hS.P_le_Q.trans hS.Q_le_T) hp
   have hf₀T : f₀ ∈ T := by
     have := mul_mem hS.t_mem_T (inv_mem hpT)
@@ -55,14 +56,14 @@ theorem mem_P1_or_of_mem_Q1 (hS : Setting h L η t Q T) {x : G}
     x ∈ miyamotoF1G h L η t ⊔ miyamotoPG h L η ∨
       t * x ∈ miyamotoF1G h L η t ⊔ miyamotoPG h L η := by
   have hQF : Q ≤ normalizer (miyamotoF1G h L η t : Set G) := hS.Q_le_T.trans hS.T_le_normalizer_F1
-  obtain ⟨f₀, hf₀, q, hq, rfl⟩ := exists_mul_of_mem_sup_of_le_normalizer' hQF hx
+  obtain ⟨f₀, hf₀, q, hq, rfl⟩ := exists_mul_of_sup hQF hx
   rw [hS.Q_eq] at hq
-  obtain ⟨p, hp, u, hu, rfl⟩ := exists_mul_of_mem_sup_of_commute hS.P_comm_zpowers hq
+  obtain ⟨p, hp, u, hu, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hS.P_comm_zpowers hq
   obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hu
   rcases hS.zpow_t_eq k with hk | hk <;> rw [hk]
   · left
     rw [mul_one]
-    exact mul_mem (mem_sup_left hf₀) (mem_sup_right hp)
+    exact mul_mem (Subgroup.mem_sup_left hf₀) (Subgroup.mem_sup_right hp)
   · right
     have htf : t * f₀ * t⁻¹ ∈ miyamotoF1G h L η t :=
       (mem_normalizer_iff.1 hS.t_mem_normalizer_F1 f₀).1 hf₀
@@ -71,7 +72,7 @@ theorem mem_P1_or_of_mem_Q1 (hS : Setting h L η t Q T) {x : G}
       rw [hpt, hS.t_inv]
       group
     rw [e]
-    exact mul_mem (mem_sup_left htf) (mem_sup_right hp)
+    exact mul_mem (Subgroup.mem_sup_left htf) (Subgroup.mem_sup_right hp)
 
 theorem IG_le_normalizer_PG (_hS : Setting h L η t Q T) :
     miyamotoIG h L η ≤ normalizer (miyamotoPG h L η : Set G) := by
@@ -88,9 +89,9 @@ theorem IG_le_normalizer_Q1 (hS : Setting h L η t Q T) :
   intro x hx
   have hxQ : x ∈ normalizer (Q : Set G) := by
     rw [hS.Q_eq]
-    exact mem_normalizer_sup (hS.IG_le_normalizer_PG hx)
-      (mem_normalizer_zpowers_of_comm (mem_centralizer_singleton_iff.1 (hS.IG_le_C hx)))
-  exact mem_normalizer_sup (hS.IG_le_normalizer_F1 hx) hxQ
+    exact BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes (hS.IG_le_normalizer_PG hx)
+      (Quasithin.F6.mem_normalizer_zpowers_of_commute (mem_centralizer_singleton_iff.1 (hS.IG_le_C hx)))
+  exact BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes (hS.IG_le_normalizer_F1 hx) hxQ
 
 theorem exists_IG_conj_mul_inv_mem_F1 (hS : Setting h L η t Q T) {x x' : G}
     (hx : x ∈ miyamotoF1G h L η t ⊔ miyamotoPG h L η) (hxF : x ∉ miyamotoF1G h L η t)
@@ -98,9 +99,9 @@ theorem exists_IG_conj_mul_inv_mem_F1 (hS : Setting h L η t Q T) {x x' : G}
     ∃ i ∈ miyamotoIG h L η, i⁻¹ * x * i * x'⁻¹ ∈ miyamotoF1G h L η t := by
   have : CharP K 2 := h.charP
   obtain ⟨f₀, hf₀, p, hp, rfl⟩ :=
-    exists_mul_of_mem_sup_of_le_normalizer' hS.PG_le_normalizer_F1 hx
+    exists_mul_of_sup hS.PG_le_normalizer_F1 hx
   obtain ⟨f₁, hf₁, p', hp', rfl⟩ :=
-    exists_mul_of_mem_sup_of_le_normalizer' hS.PG_le_normalizer_F1 hx'
+    exists_mul_of_sup hS.PG_le_normalizer_F1 hx'
   have hpA : p ∉ miyamotoA1G h L η := fun e => hxF (mul_mem hf₀ (hS.A1_le_F1 e))
   have hp'A : p' ∉ miyamotoA1G h L η := fun e => hx'F (mul_mem hf₁ (hS.A1_le_F1 e))
   obtain ⟨g, hg, rfl⟩ := (mem_miyamotoPull h L η).1 hp
@@ -153,7 +154,7 @@ theorem exists_isPGroup_gt_T1 (hS : Setting h L η t Q T) :
       exact mem_subgroupOf.1 this
     exact absurd (card_le_of_le hle) (not_le.2 hcard)
   have : Group.IsNilpotent (S₀ : Subgroup G) := S₀.isPGroup.isNilpotent
-  obtain ⟨y, hyN, hyT⟩ := IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
+  obtain ⟨y, hyN, hyT⟩ := exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
   have hyN' : (y : G) ∈ normalizer ((miyamotoF1G h L η t ⊔ T : Subgroup G) : Set G) :=
     mem_normalizer_fintype fun n hn =>
       mem_subgroupOf.1 ((mem_normalizer_iff.1 hyN ⟨n, hTS₀ hn⟩).1 (mem_subgroupOf.2 hn))
@@ -165,7 +166,7 @@ theorem exists_isPGroup_gt_T1 (hS : Setting h L η t Q T) :
   refine lt_of_not_ge fun hle => hyT' ?_
   have heq := eq_of_le_of_card_ge (le_sup_left : miyamotoF1G h L η t ⊔ T ≤ _) hle
   rw [heq]
-  exact mem_sup_right (mem_zpowers _)
+  exact Subgroup.mem_sup_right (mem_zpowers _)
 
 theorem mem_normalizer_B1_of_crossed_mem_F1 (hS : Setting h L η t Q T) {g : G}
     (hgF : g ∈ normalizer (miyamotoF1G h L η t : Set G))
@@ -220,7 +221,7 @@ theorem orbit_shape_bar (hS : Setting h L η t Q T) :
   have hFQ : F₁ ≤ Q₁ := le_sup_left
   have hFP : F₁ ≤ P₁ := le_sup_left
   set tb : Bar F₁ := hS.tBar with htb
-  have htQ : tb ∈ bar F₁ Q₁ := (mem_bar_iff hFQ _).2 (mem_sup_right hS.t_mem_Q)
+  have htQ : tb ∈ bar F₁ Q₁ := (mem_bar_iff hFQ _).2 (Subgroup.mem_sup_right hS.t_mem_Q)
   have htA : tb ∉ bar F₁ P₁ := fun e => hS.t_not_mem_P1 ((mem_bar_iff hFP _).1 e)
   have ht2 : tb * tb = 1 := by
     rw [htb, ← map_mul, proj_eq_one_iff]

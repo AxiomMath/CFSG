@@ -28,9 +28,6 @@ theorem decodeC4_colsOf4 (M : Mat4) : decodeC4 (colsOf4 M) = M := by
   ext i j
   fin_cases j <;> simp [decodeC4, colsOf4, vec4_enc4]
 
-theorem vec4_lt_inj {m n : ℕ} (hm : m < 16) (hn : n < 16) (h : vec4 m = vec4 n) : m = n :=
-  vec4_inj hm hn h
-
 theorem getD_lt {A : List ℕ} (hA : ValidC4 A) (j : ℕ) : A.getD j 0 < 16 := by
   by_cases hj : j < A.length
   · rw [List.getD_eq_getElem _ _ hj]
@@ -47,7 +44,7 @@ theorem decodeC4_injOn {A A' : List ℕ} (hA : ValidC4 A) (hA' : ValidC4 A')
     ext i
     have := congrFun (congrFun h i) ⟨j, hj4⟩
     simpa [decodeC4] using this
-  have h1 := vec4_lt_inj (getD_lt hA j) (getD_lt hA' j) hcol
+  have h1 := CFSG.Quasithin.H13.KGCert.vec4_inj (getD_lt hA j) (getD_lt hA' j) hcol
   rwa [List.getD_eq_getElem _ _ hj, List.getD_eq_getElem _ _ hj'] at h1
 
 theorem colsOf4_decodeC4 {A : List ℕ} (hA : ValidC4 A) : colsOf4 (decodeC4 A) = A :=
@@ -64,8 +61,6 @@ theorem decodeC4_mulVec {A : List ℕ} (hA : A.length = 4) (v : ℕ) :
     Matrix.of_apply]
   simp only [vec4, bt, e0, e1, e2, e3]
   ring
-
-theorem length_mulC (A B : List ℕ) : (mulC A B).length = B.length := List.length_map _
 
 theorem decodeC4_mulC {A B : List ℕ} (hA : A.length = 4) (hB : B.length = 4) :
     decodeC4 (mulC A B) = decodeC4 A * decodeC4 B := by
@@ -101,7 +96,7 @@ theorem mulVecC_lt16 {A : List ℕ} (hA : ValidC4 A) (v : ℕ) : mulVecC A v < 1
     (hite _ _ (h16 ▸ getD_lt hA 2))) (hite _ _ (h16 ▸ getD_lt hA 3))
 
 theorem validC4_mulC {A B : List ℕ} (hA : ValidC4 A) (hB : ValidC4 B) : ValidC4 (mulC A B) := by
-  refine ⟨(length_mulC A B).trans hB.1, fun c hc => ?_⟩
+  refine ⟨(KGCert.length_mulC A B).trans hB.1, fun c hc => ?_⟩
   obtain ⟨v, -, rfl⟩ := List.mem_map.mp hc
   exact mulVecC_lt16 hA v
 

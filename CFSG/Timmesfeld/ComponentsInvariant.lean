@@ -111,7 +111,7 @@ theorem exists_conj_of_mem_ncComp [Finite Y] {D : Set Y}
       (⊤ : Subgroup Y) ≤ Subgroup.normalizer (P : Set Y) → P = ⊥ := by
     intro P _ hP hnorm
     have hPn : P.Normal := Subgroup.normalizer_eq_top_iff.mp (top_le_iff.mp hnorm)
-    exact le_bot_iff.mp (hO2 ▸ CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup hPn hP)
+    exact le_bot_iff.mp (hO2 ▸ Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup hPn hP)
   exact components_conj (⊤ : Subgroup Y) D (fun _ _ => Subgroup.mem_top _)
     (fun x _ d hd => hN x d hd) (fun d hd => hD.orderOf_eq_two hd) h4
     (fun d hd e he h4' => hD.sq_mem hd he h4') hO2' d hd e he

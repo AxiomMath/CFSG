@@ -2,6 +2,9 @@ module
 
 public import CFSG.CGT.PushingUpLit.BHS.SymNatOrbits
 public import CFSG.CGT.PushingUpLit.BHS.SymNatSwaps
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Data.Finset.Card
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -17,16 +20,16 @@ variable {n : ℕ}
   mul_mem' := fun {a b} ha hb x => by rw [Equiv.Perm.mul_apply, ha, hb]
   inv_mem' := fun {a} ha x => by
     show a⁻¹ x ∈ S ↔ x ∈ S
-    rw [← ha (a⁻¹ x), perm_apply_inv_self]
+    rw [← ha (a⁻¹ x), evenb_apply_inv_self]
 
 theorem mem_setStab {S : Finset (Fin n)} {a : Equiv.Perm (Fin n)} :
     a ∈ setStab S ↔ ∀ x, a x ∈ S ↔ x ∈ S := Iff.rfl
 
 theorem disjoint_support_of_commute {t t' : Equiv.Perm (Fin n)} (ht : t.IsSwap)
-    (ht' : t'.IsSwap) (hc : t * t' = t' * t) (hne : t ≠ t') : Disjoint t.support t'.support :=
+    (ht' : t'.IsSwap) (hc : t * t' = t' * t) (hne : t ≠ t') : Disjoint t.supportFinset t'.supportFinset :=
   Finset.disjoint_left.2 fun _ hx hx' =>
-    Equiv.Perm.mem_support.1 hx' (apply_eq_of_commute_swap ht ht' hc hne
-      (Equiv.Perm.mem_support.1 hx))
+    Equiv.Perm.mem_supportFinset_iff.1 hx' (apply_eq_of_commute_swap ht ht' hc hne
+      (Equiv.Perm.mem_supportFinset_iff.1 hx))
 
 theorem exists_setStab_swaps (hn : Odd n) {T : Set (Equiv.Perm (Fin n))}
     (hT : ∀ t ∈ T, t.IsSwap) (hc : ∀ t ∈ T, ∀ t' ∈ T, t * t' = t' * t)
@@ -36,24 +39,24 @@ theorem exists_setStab_swaps (hn : Odd n) {T : Set (Equiv.Perm (Fin n))}
   have hfin : T.Finite := Set.toFinite T
   set Tf := hfin.toFinset with hTf
   have hTfc : Tf.card = (n - 1) / 2 := by rw [← hcard, Set.ncard_eq_toFinset_card T hfin]
-  have hsupp : ∀ t ∈ Tf, t.support.card = 2 := fun t ht =>
-    Equiv.Perm.card_support_eq_two.2 (hT t (hfin.mem_toFinset.1 ht))
-  have hdisj : ∀ s ⊆ Tf, (s : Set (Equiv.Perm (Fin n))).PairwiseDisjoint Equiv.Perm.support :=
+  have hsupp : ∀ t ∈ Tf, t.supportFinset.card = 2 := fun t ht =>
+    Equiv.Perm.card_supportFinset_eq_two.2 (hT t (hfin.mem_toFinset.1 ht))
+  have hdisj : ∀ s ⊆ Tf, (s : Set (Equiv.Perm (Fin n))).PairwiseDisjoint Equiv.Perm.supportFinset :=
     fun s hs t ht t' ht' hne => disjoint_support_of_commute
       (hT t (hfin.mem_toFinset.1 (hs ht))) (hT t' (hfin.mem_toFinset.1 (hs ht')))
       (hc t (hfin.mem_toFinset.1 (hs ht)) t' (hfin.mem_toFinset.1 (hs ht'))) hne
-  have hcardU : ∀ s ⊆ Tf, (s.biUnion Equiv.Perm.support).card = 2 * s.card := by
+  have hcardU : ∀ s ⊆ Tf, (s.biUnion Equiv.Perm.supportFinset).card = 2 * s.card := by
     intro s hs
     rw [Finset.card_biUnion (hdisj s hs), Finset.sum_congr rfl fun t ht => hsupp t (hs ht),
       Finset.sum_const, smul_eq_mul, mul_comm]
-  obtain ⟨v₀, hv₀⟩ : ∃ v₀, v₀ ∉ Tf.biUnion Equiv.Perm.support := by
-    apply exists_notMem_finset
+  obtain ⟨v₀, hv₀⟩ : ∃ v₀, v₀ ∉ Tf.biUnion Equiv.Perm.supportFinset := by
+    apply exists_not_mem
     rw [hcardU Tf le_rfl, hTfc]
     obtain ⟨j, rfl⟩ := hn
     omega
   obtain ⟨T₀, hT₀, hT₀c⟩ := Finset.exists_subset_card_eq (s := Tf) (n := r / 2)
     (by rw [hTfc]; obtain ⟨j, rfl⟩ := hn; omega)
-  set B := T₀.biUnion Equiv.Perm.support with hB
+  set B := T₀.biUnion Equiv.Perm.supportFinset with hB
   have hBc : B.card = 2 * (r / 2) := by rw [hcardU T₀ hT₀, hT₀c]
   have hv₀B : v₀ ∉ B := fun h => hv₀ (Finset.biUnion_subset_biUnion_of_subset_left _ hT₀ h)
   refine ⟨if r % 2 = 1 then insert v₀ B else B, ?_, fun t ht => ?_⟩
@@ -68,14 +71,14 @@ theorem exists_setStab_swaps (hn : Odd n) {T : Set (Equiv.Perm (Fin n))}
       obtain ⟨t₁, ht₁, hx₁⟩ := Finset.mem_biUnion.1 hx
       by_cases h₁ : t₁ = t
       · subst h₁
-        exact Finset.mem_biUnion.2 ⟨t₁, ht₁, Equiv.Perm.apply_mem_support.2 hx₁⟩
+        exact Finset.mem_biUnion.2 ⟨t₁, ht₁, Equiv.Perm.apply_mem_supportFinset.2 hx₁⟩
       · have ht₁T := hfin.mem_toFinset.1 (hT₀ ht₁)
         rw [apply_eq_of_commute_swap (hT t₁ ht₁T) (hT t ht) (hc t₁ ht₁T t ht) h₁
-          (Equiv.Perm.mem_support.1 hx₁)]
+          (Equiv.Perm.mem_supportFinset_iff.1 hx₁)]
         exact hx
     have htv₀ : t v₀ = v₀ := by
       by_contra hne
-      exact hv₀ (Finset.mem_biUnion.2 ⟨t, htT, Equiv.Perm.mem_support.2 hne⟩)
+      exact hv₀ (Finset.mem_biUnion.2 ⟨t, htT, Equiv.Perm.mem_supportFinset_iff.2 hne⟩)
     have hinto : ∀ x ∈ (if r % 2 = 1 then insert v₀ B else B), t x ∈
         (if r % 2 = 1 then insert v₀ B else B) := by
       intro x hx
@@ -111,8 +114,8 @@ theorem exists_conjSub_le_setStab (hn : Odd n) {Y : Subgroup (Equiv.Perm (Fin n)
   have hy0 := hY' hy
   intro x
   have h1 : y x = g ((g⁻¹ * y * g) (g⁻¹ x)) := by
-    simp only [Equiv.Perm.mul_apply, perm_apply_inv_self]
-  rw [h1, hg, hy0, ← hg, perm_apply_inv_self]
+    simp only [Equiv.Perm.mul_apply, evenb_apply_inv_self]
+  rw [h1, hg, hy0, ← hg, evenb_apply_inv_self]
 
 theorem pairwise_disjoint_of_swaps {S : Set (Equiv.Perm (Fin n))} (hS : ∀ t ∈ S, t.IsSwap)
     (hc : ∀ t ∈ S, ∀ t' ∈ S, t * t' = t' * t) : S.Pairwise Equiv.Perm.Disjoint := by
@@ -140,7 +143,7 @@ theorem exists_prod_swaps {T : Set (Equiv.Perm (Fin n))} (hT : ∀ t ∈ T, t.Is
       Set.ncard_eq_toFinset_card T hfin, Multiset.eq_replicate]
     refine ⟨by rw [Multiset.card_map, Finset.card_val], fun b hb => ?_⟩
     obtain ⟨t, ht, rfl⟩ := Multiset.mem_map.1 hb
-    exact Equiv.Perm.card_support_eq_two.2 (hT t (hfin.mem_toFinset.1 ht))
+    exact Equiv.Perm.card_supportFinset_eq_two.2 (hT t (hfin.mem_toFinset.1 ht))
 
 theorem exists_conjSub_eq_of_isMaxSwapGroup {Y Y' : Subgroup (Equiv.Perm (Fin n))}
     (hY : IsMaxSwapGroup Y) (hY' : IsMaxSwapGroup Y') :

@@ -3,24 +3,11 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.GH73.PerfectGroups
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.GH73.MinimalNormal
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.GH73.CentralOdd
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
 namespace CFSG.EvenSporadicStandard.HNRecog.GH73
-
-private theorem exists_minimal_normal_le {G : Type*} [Group G] [Finite G]
-    {Q : Subgroup G} (hQn : Q.Normal) (hQ : Q ≠ ⊥) :
-    ∃ P : Subgroup G, P.Normal ∧ P ≠ ⊥ ∧ P ≤ Q ∧ ∀ R ≤ P, R.Normal → R = ⊥ ∨ R = P := by
-  classical
-  have hex : ∃ n, ∃ R : Subgroup G, R.Normal ∧ R ≠ ⊥ ∧ R ≤ Q ∧ Nat.card R = n :=
-    ⟨_, Q, hQn, hQ, le_rfl, rfl⟩
-  obtain ⟨P, hPn, hP1, hPQ, hPc⟩ := Nat.find_spec hex
-  refine ⟨P, hPn, hP1, hPQ, fun R hRP hRn => ?_⟩
-  by_cases hR : R = ⊥
-  · exact Or.inl hR
-  · refine Or.inr (Subgroup.eq_of_le_of_card_ge hRP ?_)
-    rw [hPc]
-    exact Nat.find_min' hex ⟨R, hRn, hR, hRP.trans hPQ, rfl⟩
 
 private theorem quotient_card_eq_four_mul_odd {X : Type*} [Group X] [Finite X] (V : Subgroup X)
     [V.Normal] (S : Sylow 2 X) (hS : Nat.card ↥(S : Subgroup X) = 64)
@@ -72,7 +59,7 @@ theorem isSimpleGroup_quotient_of_perfect {X : Type*} [Group X] [Finite X] (V : 
   by_cases hRb : R = ⊥
   · exact Or.inl hRb
   · right
-    obtain ⟨N, hNn, hNne, hNR, hNmin⟩ := exists_minimal_normal_le hR hRb
+    obtain ⟨N, hNn, hNne, hNR, hNmin⟩ := exists_normal_minimal_le hR hRb
     have hmin' : ∀ Rn : Subgroup (X ⧸ V), Rn.Normal → Rn ≤ N → Rn = ⊥ ∨ Rn = N :=
       fun Rn hRnn hRnle => hNmin Rn hRnle hRnn
     have hNtop : N = ⊤ := by

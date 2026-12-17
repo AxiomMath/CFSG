@@ -37,6 +37,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Data.Fintype.Quotient
 
 public section
 
@@ -77,22 +78,6 @@ theorem exists_fixed_mem_coset {G : Type*} [Group G] [Finite G] (σ : G ≃* G)
   obtain ⟨x, hx⟩ := Equiv.Perm.exists_fixed_point_of_prime hcard hτ
   exact ⟨x.1, x.2, congrArg Subtype.val hx⟩
 
-theorem fpf_inverts {V : Type*} [Group V] [Finite V] (φ : V ≃* V) (hφ : ∀ v, φ (φ v) = v)
-    (hfix : ∀ v, φ v = v → v = 1) : ∀ v, φ v = v⁻¹ := by
-  have hinj : Function.Injective (fun x : V => x⁻¹ * φ x) := by
-    intro x y hxy
-    have h1 : x⁻¹ * φ x = y⁻¹ * φ y := hxy
-    have h : φ (y * x⁻¹) = y * x⁻¹ := by
-      rw [map_mul, map_inv]
-      calc φ y * (φ x)⁻¹ = y * (y⁻¹ * φ y) * (x⁻¹ * φ x)⁻¹ * x⁻¹ := by group
-        _ = y * (x⁻¹ * φ x) * (x⁻¹ * φ x)⁻¹ * x⁻¹ := by rw [← h1]
-        _ = y * x⁻¹ := by group
-    exact (mul_inv_eq_one.1 (hfix _ h)).symm
-  intro v
-  obtain ⟨x, hx⟩ := Finite.injective_iff_surjective.1 hinj v
-  rw [← hx, map_mul, map_inv, hφ]
-  group
-
 theorem fpf_comm {V : Type*} [Group V] [Finite V] (φ : V ≃* V) (hφ : ∀ v, φ (φ v) = v)
     (hfix : ∀ v, φ v = v → v = 1) (u v : V) : u * v = v * u := by
   have h := fpf_inverts φ hφ hfix
@@ -111,15 +96,6 @@ theorem exists_decomp_of_odd {V : Type*} [CommGroup V] [Finite V] (hodd : Odd (N
   · rw [map_mul, hφ, mul_comm]
   · rw [map_mul, map_inv, hφ, mul_inv_rev, inv_inv, mul_comm]
   · rw [← hw', pow_two, mul_mul_mul_comm, mul_inv_cancel, mul_one]
-
-theorem mem_of_sq_mem_of_odd {G : Type*} [Group G] {c : G} (hc : Odd (orderOf c))
-    {S : Subgroup G} (h : c * c ∈ S) : c ∈ S := by
-  obtain ⟨k, hk⟩ := hc
-  have h2 : c ^ (2 * k + 1) = 1 := by rw [← hk]; exact pow_orderOf_eq_one c
-  have h1 : (c * c) ^ (k + 1) = c := by
-    rw [← sq, ← pow_mul, show 2 * (k + 1) = (2 * k + 1) + 1 by ring, pow_succ, h2, one_mul]
-  rw [← h1]
-  exact S.pow_mem h _
 
 theorem exists_decomp_of_inverting {H : Type*} [Group H] [Finite H] (hodd : Odd (Nat.card H))
     {Z : Subgroup H} (hZ : Z ≤ Subgroup.center H) (σ τ : H ≃* H)

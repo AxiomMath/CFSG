@@ -8,6 +8,7 @@ public import Certificates.Kernel.Tower.E14Data
 public import Certificates.Data.Kernel.Tower.Chunk
 import CFSG.Certificates.Kernel.Common.Each
 import CFSG.Certificates.Kernel.Common.ForallTree
+import CFSG.Init.Prelude
 
 public section
 
@@ -99,15 +100,6 @@ theorem ch36409_l3_of {D : Nat → Nat} {a g c1 c2 n1 : Nat} (h : e14CL D a g c1
     !Nat.beq c 0 && Nat.blt 0 (oe OT c) && Nat.blt (mul c c) n &&
       Nat.beq (oe OT (mul c c)) (Nat.sub (oe OT c) 1)
 
-theorem ch36409_sqK_succ (mul : Nat → Nat → Nat) (x k : Nat) :
-    sqK mul x (k + 1) = sqK mul (mul x x) k := by
-  induction k with
-  | zero => rfl
-  | succ k ih =>
-    change mul (sqK mul x (k + 1)) (sqK mul x (k + 1)) =
-      mul (sqK mul (mul x x) k) (sqK mul (mul x x) k)
-    rw [ih]
-
 theorem ch36409_ordOK_of {n : Nat} {mul : Nat → Nat → Nat} {OT : Nat}
     (h : allB n (ch36409_ordS n mul OT) = true) : ordOK n mul OT = true := by
   have key : ∀ e c, c < n → oe OT c = e → ordC mul c e = true := by
@@ -133,7 +125,7 @@ theorem ch36409_ordOK_of {n : Nat} {mul : Nat → Nat → Nat} {OT : Nat}
           (Nat.eq_of_beq_eq_true hs.2).trans (Nat.add_sub_cancel e 1)
         have ihc := ih (mul c c) hc' hoe
         rw [ordC, Bool.and_eq_true] at ihc
-        rw [ordC, ch36409_sqK_succ, Bool.and_eq_true]
+        rw [ordC, ch36408_sqK_succ, Bool.and_eq_true]
         refine ⟨ihc.1, ?_⟩
         cases e with
         | zero =>
@@ -145,7 +137,7 @@ theorem ch36409_ordOK_of {n : Nat} {mul : Nat → Nat → Nat} {OT : Nat}
           change (false && Nat.beq (mul c c) 0 || true && !Nat.beq (sqK mul (mul c c) k) 0) =
             true at h2
           change (false && Nat.beq c 0 || true && !Nat.beq (sqK mul c (k + 1)) 0) = true
-          rw [ch36409_sqK_succ]
+          rw [ch36408_sqK_succ]
           rw [Bool.false_and, Bool.false_or, Bool.true_and] at h2 ⊢
           exact h2
       · rw [hc0] at hs
@@ -192,17 +184,13 @@ theorem ch36409_ordOK_of {n : Nat} {mul : Nat → Nat → Nat} {OT : Nat}
 #kc_forall_tree ch36409_elabH_all (fun e => ch36409_elabH e = true) 4
   Certificates.KernelTower.ch36409_elabH
 
-theorem ch36409_chunk_div {e q : Nat} (hq : q < 32) : (32 * e + q) / 32 = e := by omega
-
-theorem ch36409_chunk_mod {e q : Nat} (hq : q < 32) : (32 * e + q) % 32 = q := by omega
-
 theorem ch36409_chunk_lt {e q : Nat} (he : e < 4) (hq : q < 32) : 32 * e + q < 128 := by omega
 
 theorem ch36409_eord_lt (e : Nat) (he : e < 4) : e14Ord (slED e) (slEA e) (slEG e) = true := by
   have hC : ∀ q < 32, chunkB (ch36409_ordS 16384 (slEM e) (slED e 0)) q = true := by
     intro q hq
     have h := ch36409_eordC_all (32 * e + q) (ch36409_chunk_lt he hq)
-    rw [ch36409_eordC, ch36409_chunk_div hq, ch36409_chunk_mod hq] at h
+    rw [ch36409_eordC, CFSG.chunk_div hq, CFSG.chunk_mod hq] at h
     exact h
   rw [e14Ord]
   exact ch36409_ordOK_of (allB_of_chunks (m := 32) hC)
@@ -213,7 +201,7 @@ theorem ch36409_elab_lt (e : Nat) (he : e < 4) :
       (slED e 2) (slEN e)) q = true := by
     intro q hq
     have h := ch36409_elabC_all (32 * e + q) (ch36409_chunk_lt he hq)
-    rw [ch36409_elabC, ch36409_chunk_div hq, ch36409_chunk_mod hq] at h
+    rw [ch36409_elabC, CFSG.chunk_div hq, CFSG.chunk_mod hq] at h
     exact h
   have hH := ch36409_elabH_all e he
   rw [ch36409_elabH, Bool.and_eq_true, Bool.and_eq_true] at hH

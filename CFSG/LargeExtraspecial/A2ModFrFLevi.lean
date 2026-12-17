@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.A2ModFrFFrame
 public import CFSG.LargeExtraspecial.A2ModCfg
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -27,15 +28,8 @@ theorem commutator_zpowers_eq {a b : G} (ha : a * a = 1) (hb : b * b = 1) :
   by_cases hy1 : y = 1
   · rw [hy1, commutatorElement_one_right]
     exact one_mem _
-  rw [eq_of_mem_zpowers ha hx hx1, eq_of_mem_zpowers hb hy hy1]
+  rw [eq_of_mem_zpowers_of_mul_self ha hx hx1, eq_of_mem_zpowers_of_mul_self hb hy hy1]
   exact Subgroup.mem_zpowers _
-
-theorem commuting_zpowers {a b : G} (h : Commute a b) :
-    Commuting (Subgroup.zpowers a) (Subgroup.zpowers b) := by
-  intro x hx y hy
-  obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  exact h.zpow_zpow m n
 
 end Invol
 

@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartOne.KF.SymScalar
 public import CFSG.RankThree.PartOne.KF.W10Ctx
 public import CFSG.RankThree.PartOne.KF.D8Normalizer
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
@@ -122,7 +125,7 @@ theorem exists_symAct_mul_pow_of_w10Normalizer [Finite K] (hp : p.Prime) (hp5 : 
     rw [injective_iff_map_eq_one]
     intro σ hσ
     have hc : α (1, σ) = (η σ, 1) := by rw [hαι]; exact Prod.ext rfl hσ
-    apply perm_four_center
+    apply center_perm_four
     intro τ
     have h1 : α ((1, σ) * (1, τ)) = α ((1, τ) * (1, σ)) := by
       rw [hαmul, hαmul, hc]
@@ -132,7 +135,7 @@ theorem exists_symAct_mul_pow_of_w10Normalizer [Finite K] (hp : p.Prime) (hp5 : 
   obtain ⟨π, hπ⟩ := hinner ᾱ hᾱinj
   have hηswap : ∀ a b : Fin 4, a ≠ b → η (Equiv.swap a b) = 1 := by
     intro a b hab
-    rcases cases_zmod_two (η (Equiv.swap a b)) with h | h
+    rcases zmodTwo_cases (η (Equiv.swap a b)) with h | h
     · exact h
     · exfalso
       have hsw : ᾱ (Equiv.swap a b) = Equiv.swap (π a) (π b) := by

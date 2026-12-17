@@ -85,14 +85,6 @@ theorem mem_normX_iff {K T : Subgroup G} {z g : G} :
     g ∈ normX K T z ↔ conjSub g (xGen K T z) = xGen K T z :=
   G2D4Models.normalizer_iff_conjSub_eq
 
-theorem conjSub_iSup₂ (g : G) (s : Set (Subgroup G)) :
-    conjSub g (⨆ N ∈ s, N) = ⨆ N ∈ conjSub g '' s, N := by
-  rw [iSup_image]
-  unfold conjSub
-  rw [Subgroup.map_iSup]
-  refine iSup_congr fun N => ?_
-  rw [Subgroup.map_iSup]
-
 end Defs
 
 section Count
@@ -162,7 +154,7 @@ theorem conjSub_xGen_eq (S : RouteDSetup p f K z) (hrow : TwinRow tY nY)
     (hg : ∀ N ∈ phi K T z, Commutes (conjSub g K) N) :
     conjSub g (xGen K T z) = xGen K T z := by
   unfold xGen
-  rw [conjSub_iSup₂, conjSub_phi_eq S hrow hshape hT g hg]
+  rw [Q3.Q3TZ.conjSub_iSup₂3, conjSub_phi_eq S hrow hshape hT g hg]
 
 end Count
 

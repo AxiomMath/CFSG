@@ -4,6 +4,11 @@ public import CFSG.Quasithin.EmptyFaithful.S14612GA2
 public import CFSG.Quasithin.EmptyFaithful.S14612EF
 public import CFSG.Quasithin.EmptyFaithful.S146P19
 public import CFSG.Quasithin.EmptyFaithful.F918C1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -213,7 +218,7 @@ theorem class_data_of_lemma1435 (h35 : Lemma1435) (S : Setting146 G T M)
     intro S' hS'n hS'2 x hx
     have hle : S'.map H.subtype ≤ pCoreOf 2 H := by
       refine le_pCoreOf 2 (Subgroup.map_subtype_le S') ?_ (hS'2.map H.subtype)
-      rw [map_subtype_subgroupOf']
+      rw [map_subtype_subgroupOf_eq]
       exact hS'n
     exact (hker x).mpr (hle ⟨x, hx, rfl⟩)
   have hpp : ∀ x ∈ PQ.subgroupOf H, ∃ k : ℕ, rhoH h (x ^ p ^ k) = 1 := by
@@ -233,8 +238,8 @@ theorem class_data_of_lemma1435 (h35 : Lemma1435) (S : Setting146 G T M)
       exact Subgroup.mem_subgroupOf.mp (hNP hy)
     have h3 : H ≤ Subgroup.normalizer ((N.map H.subtype : Subgroup G) : Set G) :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer (Subgroup.map_subtype_le N)).mp
-        (by rw [map_subtype_subgroupOf']; exact hNn)
-    have e : N = (N.map H.subtype).subgroupOf H := (map_subtype_subgroupOf' N).symm
+        (by rw [map_subtype_subgroupOf_eq]; exact hNn)
+    have e : N = (N.map H.subtype).subgroupOf H := (map_subtype_subgroupOf_eq N).symm
     rcases hred.minimal _ h1 h2 h3 with h4 | h4
     · left
       rw [e, h4, hkerEq]
@@ -242,7 +247,7 @@ theorem class_data_of_lemma1435 (h35 : Lemma1435) (S : Setting146 G T M)
       rw [e, h4]
   have hlt : ¬ PQ.subgroupOf H ≤ (rhoH h).ker := by
     intro hle
-    obtain ⟨x, hxPQ, hxQ⟩ := IsConcreteLE.exists_of_lt hred.lt
+    obtain ⟨x, hxPQ, hxQ⟩ := exists_mem_notMem_of_lt hred.lt
     have hxH : x ∈ H := hPQH hxPQ
     have hx : (⟨x, hxH⟩ : ↥H) ∈ (rhoH h).ker := hle (Subgroup.mem_subgroupOf.mpr hxPQ)
     rw [hkerEq] at hx
@@ -432,7 +437,7 @@ theorem Setting146.relIndex_uK_sup_Z_le_two (S : Setting146 G T M) (hH : IsHTM T
   have hZV : Z ≤ VZ T M := le_conjClosure _ _
   have hVU : VZ T M ≤ conjClosure (VZ T M) H := le_conjClosure _ _
   have hKU : uK T M H ≤ conjClosure (VZ T M) H :=
-    S145.commutator_le_of_le_normalizer (le_normalizer_conjClosure _ _)
+    commutator_le_left_of_le_normalizer (le_normalizer_conjClosure _ _)
   have hYU : Y ≤ conjClosure (VZ T M) H := sup_le hKU (hZV.trans hVU)
   have hUeq : VZ T M ⊔ Y = conjClosure (VZ T M) H := by
     refine le_antisymm (sup_le hVU hYU) ?_

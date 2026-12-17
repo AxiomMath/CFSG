@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.KGFactG2RuNorm
 public import Certificates.Certificate7164
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public noncomputable section
 
@@ -16,9 +17,9 @@ section Tests
 theorem normalizer_W_of_g2NormW {t : Array ℕ} {g : Equiv.Perm (Fin 4060)} (ht : Rep 4060 t g)
     (h : g2NormW t = true) : g ∈ Subgroup.normalizer (g2W : Set (Equiv.Perm (Fin 4060))) := by
   rw [g2NormW, allLt_iff] at h
-  refine mem_normalizer_of_closure fun x hx => ?_
+  refine mem_normalizer_closure fun x hx => ?_
   obtain ⟨k, hk, rfl⟩ := hx
-  exact mem_g2W_of_g2InW (rep_compA (rep_compA ht (rep_g2WGenA hk)) (rep_invCand' ht)) (h k hk)
+  exact mem_g2W_of_g2InW (rep_compA (rep_compA ht (rep_g2WGenA hk)) (ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om2.pr2_rep_invCand ht)) (h k hk)
 
 theorem conj_eq_of_closure {s : Set (Equiv.Perm (Fin 4060))} {g g' : Equiv.Perm (Fin 4060)}
     (h : ∀ x ∈ s, g * x * g⁻¹ = g' * x * g'⁻¹) {x : Equiv.Perm (Fin 4060)}
@@ -89,7 +90,7 @@ theorem g2N_spec {j : ℕ} (hj : j < 2) :
   obtain ⟨h1, h2, h3⟩ := Certificates.certificate7164.2.2.1 j hj
   refine ⟨ruC_le (g2CElt_mem _), normalizer_W_of_g2NormW (rep_g2NA hj) h1,
     normalizer_V_of_g2NormV (rep_g2NA hj) h2, normalizer_W_of_g2NormW ?_ h3⟩
-  exact rep_compA (rep_ruConjA (rep_g2NA hj) rep_g2XA) (rep_invCand' rep_g2XA)
+  exact rep_compA (rep_ruConjA (rep_g2NA hj) rep_g2XA) (ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om2.pr2_rep_invCand rep_g2XA)
 
 @[expose] def g2D (m : ℕ) : Equiv.Perm (Fin 4060) :=
   g2VGen (g2DIdx.getD m (0, 0)).2 * ((g2N (g2DIdx.getD m (0, 0)).1)⁻¹ *
@@ -98,7 +99,7 @@ theorem g2N_spec {j : ℕ} (hj : j < 2) :
 theorem rep_g2DA {m : ℕ} (hm : m < 3) : Rep 4060 (g2DA m) (g2D m) := by
   have hj : (g2DIdx.getD m (0, 0)).1 < 2 := by interval_cases m <;> decide
   have hk : (g2DIdx.getD m (0, 0)).2 < 3 := by interval_cases m <;> decide
-  have h := rep_ruConjA (rep_invCand' (rep_g2NA hj)) (rep_g2VGenA hk)
+  have h := rep_ruConjA (ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om2.pr2_rep_invCand (rep_g2NA hj)) (rep_g2VGenA hk)
   rw [inv_inv] at h
   exact rep_compA (rep_g2VGenA hk) h
 

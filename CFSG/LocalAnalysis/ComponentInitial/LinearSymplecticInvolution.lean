@@ -4,6 +4,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
 public import CFSG.LocalAnalysis.ComponentInitial.LinearIsometry
 public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -12,12 +13,6 @@ namespace CFSG.LocalAnalysis.ComponentInitial
 open Module
 
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
-
-theorem add_self_eq_zero_zmod_two (x : V) : x + x = 0 := by
-  rw [← two_smul (ZMod 2) x, show (2 : ZMod 2) = 0 from rfl, zero_smul]
-
-theorem sub_eq_add_zmod_two (x y : V) : x - y = x + y := by
-  rw [sub_eq_add_neg, neg_eq_of_add_eq_zero_left (add_self_eq_zero_zmod_two y)]
 
 variable {b : LinearMap.BilinForm (ZMod 2) V}
 
@@ -73,7 +68,7 @@ theorem range_sub_one_le_ker_sub_one {a : LinearMap.GeneralLinearGroup (ZMod 2) 
     one_apply_eq_self, map_sub, haa]
   calc v - (a : V →ₗ[ZMod 2] V) v - ((a : V →ₗ[ZMod 2] V) v - v) =
       (v + v) - ((a : V →ₗ[ZMod 2] V) v + (a : V →ₗ[ZMod 2] V) v) := by abel
-    _ = 0 := by rw [add_self_eq_zero_zmod_two, add_self_eq_zero_zmod_two, sub_zero]
+    _ = 0 := by rw [f2_add_self, f2_add_self, sub_zero]
 
 theorem mul_sub_one_apply {W : Submodule (ZMod 2) V} (hW : b.orthogonal W ≤ W)
     {g h : bilinIsometryGroup b} (hg : g ∈ pointwiseStabilizer b W)
@@ -157,7 +152,7 @@ theorem binary_symplectic_involution_fixed_space_pointwise_stabilizer
     apply hinj
     rw [map_pow, map_one]
     apply Multiplicative.toAdd.injective
-    rw [toAdd_pow, toAdd_one, two_smul, add_self_eq_zero_zmod_two]
+    rw [toAdd_pow, toAdd_one, two_smul, f2_add_self]
   have hEA : IsElementaryAbelian 2 (pointwiseStabilizer b W) :=
     { toIsMulCommutative := ⟨⟨hcomm⟩⟩
       exponent_dvd_p := Monoid.exponent_dvd_iff_forall_pow_eq_one.mpr hsq }
@@ -168,3 +163,27 @@ theorem binary_symplectic_involution_fixed_space_pointwise_stabilizer
     exact Finite.of_injective _ hinj
 
 end CFSG.LocalAnalysis.ComponentInitial
+
+end
+
+namespace CFSG.LargeExtraspecial.DW
+open Module
+open Submodule
+
+public theorem eq_of_finrank_le_one' {M : Type*} [AddCommGroup M] [Module (ZMod 2) M]
+    {U : Submodule (ZMod 2) M} [FiniteDimensional (ZMod 2) U] (hU : finrank (ZMod 2) U ≤ 1)
+    {v v' : M} (hv : v ∈ U) (hv' : v' ∈ U) (hv0 : v ≠ 0) (hv'0 : v' ≠ 0) : v = v' := by
+  have hspan : ZMod 2 ∙ v = U := by
+    refine Submodule.eq_of_le_of_finrank_le ?_ ?_
+    · rw [Submodule.span_le, Set.singleton_subset_iff]
+      exact hv
+    · rw [finrank_span_singleton hv0]
+      exact hU
+  rw [← hspan] at hv'
+  obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp hv'
+  rcases zmod2_cases c with rfl | rfl
+  · rw [zero_smul] at hv'0
+    exact absurd rfl hv'0
+  · rw [one_smul]
+
+end CFSG.LargeExtraspecial.DW

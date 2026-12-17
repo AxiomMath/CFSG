@@ -5,6 +5,7 @@ import CFSG.RankThree.PartOne.S10.CentralCoverPreimageSylow
 import CFSG.RankThree.PartOne.S9.OddCore.RecognitionLifting
 import CFSG.RankThree.PartOne.S9.Planes.Basic
 import CFSG.RankThree.OddKernel.ThreeComplementQuotient
+import CFSG.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -13,17 +14,6 @@ namespace CFSG.RankThree.PartOne
 open CFSG CFSG.Assembly.RankThreeEven CFSG.RankThree.CentralCover
 
 namespace CentralCoverObstruction
-
-theorem isElementaryAbelian_of_mulEquiv_of_isElementaryAbelian {p : ℕ} {G G' : Type*} [Group G]
-    [Group G'] (e : G ≃* G') (hG : IsElementaryAbelian p G) : IsElementaryAbelian p G' := by
-  have hc : IsMulCommutative G' := ⟨⟨fun a b => by
-    have h := hG.is_comm.comm (e.symm a) (e.symm b)
-    simpa using congrArg e h⟩⟩
-  refine { toIsMulCommutative := hc, exponent_dvd_p := ?_ }
-  refine Monoid.exponent_dvd_iff_forall_pow_eq_one.2 fun h => ?_
-  have h1 := Monoid.exponent_dvd_iff_forall_pow_eq_one.mp
-    (IsElementaryAbelian.exponent_dvd_p p G) (e.symm h)
-  simpa using congrArg e h1
 
 theorem exists_card_omegaOne_eq_pow {P : Type*} [Group P] [Finite P] {A : Subgroup P}
     (hA : A ≤ Subgroup.center P) {p : ℕ} (hp : p.Prime) :
@@ -55,7 +45,7 @@ theorem exact_case_of_surjection {P E : Type*} [Group P] [Finite P] [Group E] {p
     (QuotientGroup.quotientMulEquivOfEq hker.symm).trans
       (QuotientGroup.quotientKerEquivOfSurjective g hg)
   have hW : IsElementaryAbelian p (P ⧸ A) :=
-    isElementaryAbelian_of_mulEquiv_of_isElementaryAbelian eqv.symm hE
+    IsElementaryAbelian.of_mulEquiv eqv.symm hE
   have hcard : Nat.card (P ⧸ A) = p ^ 4 := (Nat.card_congr eqv.toEquiv).trans hEc
   obtain ⟨d, hd⟩ := exists_card_omegaOne_eq_pow hAc hp
   have hmain := (central_odd_prime_extension_exact_elementary_rank hp hp2 hP A hAc hW

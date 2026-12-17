@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.G117A6Norm
+import CFSG.Init.Core
 
 public section
 
@@ -15,19 +16,19 @@ private theorem natCard_fixedPoints_of_mul_self (σ : Equiv.Perm (Fin 6)) (h2 : 
     (h1 : σ ≠ 1) (hs : ¬ σ.IsSwap) :
     (Nat.card (Function.fixedPoints σ) : ℤ) = 1 + ((Equiv.Perm.sign σ : ℤˣ) : ℤ) := by
   have hsq : σ ^ 2 = 1 := by rw [sq]; exact h2
-  have hfix : Nat.card (Function.fixedPoints σ) = 6 - σ.support.card := by
+  have hfix : Nat.card (Function.fixedPoints σ) = 6 - σ.supportFinset.card := by
     have h := Equiv.Perm.card_fixedPoints σ
     rw [Fintype.card_eq_nat_card, Equiv.Perm.sum_cycleType, Fintype.card_fin] at h
     exact h
   have hsign := Equiv.Perm.sign_of_pow_two_eq_one hsq
   rw [Fintype.card_fin, Fintype.card_eq_nat_card, hfix] at hsign
-  have heven := Equiv.Perm.two_dvd_card_support hsq
-  have hle : σ.support.card ≤ 6 := by
-    simpa using Finset.card_le_univ σ.support
-  have h0 : σ.support.card ≠ 0 := by
-    rwa [Ne, Finset.card_eq_zero, Equiv.Perm.support_eq_empty_iff]
-  have h2' : σ.support.card ≠ 2 := fun h => hs (Equiv.Perm.card_support_eq_two.1 h)
-  obtain h | h : σ.support.card = 4 ∨ σ.support.card = 6 := by omega
+  have heven := Equiv.Perm.two_dvd_card_supportFinset hsq
+  have hle : σ.supportFinset.card ≤ 6 := by
+    simpa using Finset.card_le_univ σ.supportFinset
+  have h0 : σ.supportFinset.card ≠ 0 := by
+    rwa [Ne, Finset.card_eq_zero, Equiv.Perm.supportFinset_eq_empty_iff]
+  have h2' : σ.supportFinset.card ≠ 2 := fun h => hs (Equiv.Perm.card_supportFinset_eq_two.1 h)
+  obtain h | h : σ.supportFinset.card = 4 ∨ σ.supportFinset.card = 6 := by omega
   · rw [hfix, hsign, h]
     decide
   · rw [hfix, hsign, h]
@@ -115,11 +116,6 @@ private theorem eq_or_eq_of_pairVec_eq {a b c d : Fin 6} (hab : a ≠ b)
   push Not at hne
   simp [hab.symm, hne.1.symm, hne.2.symm] at h'
 
-private theorem exists_ne_four (a b c d : Fin 6) :
-    ∃ m : Fin 6, m ≠ a ∧ m ≠ b ∧ m ≠ c ∧ m ≠ d := by
-  revert a b c d
-  decide
-
 theorem ActsAs.unique {β : ↥(permCore 6) →ₗ[ZMod 2] U}
     (hker : ∀ u : ↥(permCore 6), β u = 0 ↔
       (u = 0 ∨ (Even 6 ∧ ∀ i, (u : Fin 6 → ZMod 2) i = 1)))
@@ -133,7 +129,7 @@ theorem ActsAs.unique {β : ↥(permCore 6) →ₗ[ZMod 2] U}
       rw [permAct_pairVec, permAct_pairVec] at e'
       exact sub_eq_zero.1 e'
     · exfalso
-      obtain ⟨m, h1m, h2m, h3m, h4m⟩ := exists_ne_four (σ i) (σ j) (τ i) (τ j)
+      obtain ⟨m, h1m, h2m, h3m, h4m⟩ := u62lb_phi_exists_fifth (σ i) (σ j) (τ i) (τ j)
       have e' : permAct σ (pairVec i j) m - permAct τ (pairVec i j) m = 1 := e m
       rw [permAct_pairVec, permAct_pairVec, pairVec_apply, pairVec_apply] at e'
       simp [h1m.symm, h2m.symm, h3m.symm, h4m.symm] at e'

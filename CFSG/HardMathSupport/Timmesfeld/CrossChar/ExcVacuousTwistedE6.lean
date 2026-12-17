@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcVacuous
 public import CFSG.LieType.SeitzGeneration.ExcTwistedClasses
 public import CFSG.LieType.SeitzGeneration.ExcTorusTwE6Three
 public import CFSG.LieType.SeitzGeneration.ExcTorusTwE6Four
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public section
 
@@ -52,7 +53,7 @@ theorem crossCharFamAt_twistedE6 :
   obtain ⟨Θ, hΘ⟩ := exists_hom_ringAut_twistedE6 q.prime_p q.exponent_pos K hK σ hσ hp
     (by omega)
   have : IsCyclic (RingAut K) :=
-    CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic K
+    fieldAut_isCyclic K
   exact isLocallyBalancedAbs_of_rankLE1 e Θ hp hΘ (conj_injective_cat_twistedE6 q hv)
     (rankLE1_cat_twistedE6 q hv hp hpq hcnt)
 
@@ -65,7 +66,7 @@ theorem rankLE2_cat_twistedE6 (q : TauCeti.PrimePower)
   obtain ⟨n, hn⟩ : ∃ n, orderOf (((q.p ^ q.exponent : ℕ)) : ZMod p) = n := ⟨_, rfl⟩
   rw [hn] at hcnt
   refine RankLE2.of_mulEquiv e.symm ?_
-  rcases degCountTw_eq_two hcnt with rfl | rfl
+  rcases LocalAnalysis.RankThreeTheoremC.WeakClosureHeis.degCountTw_eq_two' hcnt with rfl | rfl
   · exact (sylowTorus_twistedE6_three q.prime_p q.exponent_pos K hK σ hσ hp hn).rankLE2 hp le_rfl
   · exact (sylowTorus_twistedE6_four q.prime_p q.exponent_pos K hK σ hσ hp hn).rankLE2 hp le_rfl
 

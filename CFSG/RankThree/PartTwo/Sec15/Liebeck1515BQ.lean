@@ -4,49 +4,15 @@ public import CFSG.RankThree.PartTwo.Sec4.Vocabulary
 import CFSG.RankThree.PartTwo.Sec14.Item14Res9ProofPair
 import CFSG.RankThree.PartTwo.Sec14.Item148HJProofCover
 import CFSG.RankThree.PartTwo.Sec14.Item148PtResProofA6Aut
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec15.Liebeck1515
 
 open CFSG.ComponentClassification
-
-private theorem exists_hom_ker_eq_right {Q : Type*} [Group Q] [Finite Q] {U V : Subgroup Q}
-    (hP : Sec14.Res9Pair.IsPair U V) :
-    ∃ π : Q →* alternatingGroup (Fin 6), π.ker = V := by
-  have := hP.normal_left
-  have := hP.normal_right
-  obtain ⟨-, ⟨e⟩⟩ := hP.cover_left
-  let φ : ↥U →* Q ⧸ V := (QuotientGroup.mk' V).comp U.subtype
-  have hker : φ.ker = Subgroup.center ↥U := by
-    ext u
-    rw [MonoidHom.mem_ker]
-    change QuotientGroup.mk' V (u : Q) = 1 ↔ u ∈ Subgroup.center ↥U
-    rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
-    have h1 : (u : Q) ∈ V ↔ (u : Q) ∈ U ⊓ V := ⟨fun h => ⟨u.2, h⟩, fun h => h.2⟩
-    rw [h1, hP.inf_eq]
-    constructor
-    · intro h
-      obtain ⟨_, h'⟩ := Sec14.Item148PtRes.mem_centerIn_iff.mp h
-      exact h'
-    · intro h
-      exact Sec14.Item148PtRes.mem_centerIn_iff.mpr ⟨u.2, h⟩
-  have hsurj : Function.Surjective φ := by
-    intro x
-    obtain ⟨g, rfl⟩ := QuotientGroup.mk'_surjective V x
-    obtain ⟨y, hy, v, hv, rfl⟩ := Sec14.Item148PtRes.exists_mul_eq hP.sup_eq g
-    refine ⟨⟨y, hy⟩, ?_⟩
-    change QuotientGroup.mk' V y = QuotientGroup.mk' V (y * v)
-    rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq]
-    simpa using hv
-  let χ : Q ⧸ V ≃* alternatingGroup (Fin 6) :=
-    ((QuotientGroup.quotientKerEquivOfSurjective φ hsurj).symm.trans
-      (QuotientGroup.quotientMulEquivOfEq hker)).trans e
-  refine ⟨χ.toMonoidHom.comp (QuotientGroup.mk' V), ?_⟩
-  ext x
-  rw [MonoidHom.mem_ker]
-  change χ (QuotientGroup.mk' V x) = 1 ↔ x ∈ V
-  rw [χ.map_eq_one_iff, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
 
 private theorem normal_le_center_or_eq_top_of_quasisimple {K : Type*} [Group K]
     (hK : CFSG.IsQuasisimple K) {N : Subgroup K} [N.Normal] :
@@ -76,7 +42,7 @@ private theorem normal_le_center_or_eq_top_of_quasisimple {K : Type*} [Group K]
       intro g₁ _ g₂ _
       obtain ⟨n₁, hn₁, z₁, hz₁, rfl⟩ := hdec g₁
       obtain ⟨n₂, hn₂, z₂, hz₂, rfl⟩ := hdec g₂
-      rw [Sec14.Item148HJ.commutatorElement_mul_central hz₁ hz₂]
+      rw [commutatorElement_mul_center hz₁ hz₂]
       exact Subgroup.commutator_le_self N (Subgroup.commutator_mem_commutator hn₁ hn₂)
     have htop : ⁅(⊤ : Subgroup K), ⊤⁆ = ⊤ :=
       (commutator_def K).symm.trans Group.IsPerfect.commutator_eq_top
@@ -104,10 +70,10 @@ private theorem forall_exists_mem_eq_of_card {Q : Type*} [Group Q] {K : Subgroup
     rw [← h1]
     exact Nat.mul_le_mul_right _ hkerN
   have h4 : Nat.card ψ.range ≤ 360 := by
-    rw [← Sec14.Item148HJ.card_alternatingGroup_six]
+    rw [← CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
     exact Subgroup.card_le_card_group _
   have h5 : Nat.card ψ.range = Nat.card (alternatingGroup (Fin 6)) := by
-    rw [Sec14.Item148HJ.card_alternatingGroup_six]
+    rw [CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
     omega
   have htop : ψ.range = ⊤ := Subgroup.eq_top_of_card_eq _ h5
   intro a
@@ -222,8 +188,8 @@ theorem eq_or_eq_of_centralizer {Q : Type*} [Group Q] [Finite Q] {U V : Subgroup
     K = U ∨ K = V := by
   have hP : Sec14.Res9Pair.IsPair U V :=
     ⟨inferInstance, inferInstance, hUV, hc, h3, hU, hV⟩
-  obtain ⟨πV, hπV⟩ := exists_hom_ker_eq_right hP
-  obtain ⟨πU, hπU⟩ := exists_hom_ker_eq_right hP.symm
+  obtain ⟨πV, hπV⟩ := exists_hom_ker_eq hP
+  obtain ⟨πU, hπU⟩ := exists_hom_ker_eq hP.symm
   have hcU : Nat.card ↥U = 1080 := Sec14.Item148PtRes.card_eq_of_isTripleCover hU
   have hcV : Nat.card ↥V = 1080 := Sec14.Item148PtRes.card_eq_of_isTripleCover hV
   by_cases hKV : K ≤ V

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.AschbacherFactsL2PGL
 public import CFSG.Quasithin.Background.A1bBasic
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGammaL2PSLRangeCentralizer
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2PerfectOfCard
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -15,33 +16,15 @@ open CFSG.ComponentClassification.AschbacherKnownGroup.FactsL2 (pslRange pslRang
 
 variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K] [Finite K]
 
-omit [Fact p.Prime] [Field K] [Finite K] in
-theorem e22pl2pgl_sixteen_dvd {q : ℕ} (hq : q % 8 = 1 ∨ q % 8 = 7) : 16 ∣ q * (q ^ 2 - 1) := by
-  rcases hq with h | h
-  · obtain ⟨k, rfl⟩ : ∃ k, q = 8 * k + 1 := ⟨q / 8, by omega⟩
-    have h2 : (8 * k + 1) ^ 2 = 16 * (4 * k ^ 2 + k) + 1 := by ring
-    have h3 : (8 * k + 1) ^ 2 - 1 = 16 * (4 * k ^ 2 + k) := by omega
-    rw [h3]
-    exact Dvd.dvd.mul_left (dvd_mul_right _ _) _
-  · obtain ⟨k, rfl⟩ : ∃ k, q = 8 * k + 7 := ⟨q / 8, by omega⟩
-    have h2 : (8 * k + 7) ^ 2 = 16 * (4 * k ^ 2 + 7 * k + 3) + 1 := by ring
-    have h3 : (8 * k + 7) ^ 2 - 1 = 16 * (4 * k ^ 2 + 7 * k + 3) := by omega
-    rw [h3]
-    exact Dvd.dvd.mul_left (dvd_mul_right _ _) _
-
 omit [Field K] [Finite K] in
 theorem e22pl2pgl_isOddPrimePower (hp7 : 7 ≤ p) (hK : Nat.card K = p) :
     IsOddPrimePower (Nat.card K) :=
   ⟨p, 1, Fact.out, (Fact.out : p.Prime).odd_of_ne_two (by omega), le_rfl, by rw [hK, pow_one]⟩
 
-omit [Fact p.Prime] in
-theorem e22pl2pgl_finite (K : Type) [Field K] [Finite K] : Finite (PGL2 K) :=
-  Finite.of_surjective Matrix.ProjGenLinGroup.mk Matrix.ProjGenLinGroup.mk_surjective
-
 theorem e22pl2pgl_sixteen_dvd_card_q (hq8 : Nat.card K % 8 = 1 ∨ Nat.card K % 8 = 7) :
     16 ∣ Nat.card (PGL2 K) := by
   rw [pgl2_card_formula K]
-  exact e22pl2pgl_sixteen_dvd hq8
+  exact sixteen_dvd_of_mod_eight hq8
 
 omit [Finite K] in
 theorem e22pl2pgl_simple_J (hcard : 3 < Nat.card K) : IsSimpleGroup ↥(pslRange K) := by
@@ -85,7 +68,7 @@ theorem e22pl2pgl_card_J (hodd : IsOddPrimePower (Nat.card K)) :
 
 theorem e22pl2pgl_not_le_J (hodd : IsOddPrimePower (Nat.card K)) {T : Subgroup (PGL2 K)}
     (hT : IsSylowIn 2 T ⊤) : ¬ T ≤ pslRange K := by
-  have := e22pl2pgl_finite K
+  have := LocalAnalysis.EvenBN.Tits.I21L.pglP_finite K
   intro hle
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hindex : ¬ 2 ∣ T.index := by
@@ -148,7 +131,7 @@ theorem e22pl2pgl_sylow_dihedral_q (hodd : IsOddPrimePower (Nat.card K))
     (hq8 : Nat.card K % 8 = 1 ∨ Nat.card K % 8 = 7) {T : Subgroup (PGL2 K)}
     (hT : IsSylowIn 2 T ⊤) :
     ∃ m : ℕ, 3 ≤ m ∧ Nonempty (↥T ≃* DihedralGroup (2 ^ m)) := by
-  have := e22pl2pgl_finite K
+  have := LocalAnalysis.EvenBN.Tits.I21L.pglP_finite K
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hindex : ¬ 2 ∣ T.index := by
     rw [← Subgroup.relIndex_top_right]
@@ -162,7 +145,7 @@ theorem e22pl2pgl_sylow_dihedral_q (hodd : IsOddPrimePower (Nat.card K))
 theorem e22pl2pgl_sylow_dihedral_J_q (hodd : IsOddPrimePower (Nat.card K))
     (hq8 : Nat.card K % 8 = 1 ∨ Nat.card K % 8 = 7) (S : Sylow 2 ↥(pslRange K)) :
     ∃ m : ℕ, 2 ≤ m ∧ Nonempty (↥(S : Subgroup ↥(pslRange K)) ≃* DihedralGroup (2 ^ m)) := by
-  have := e22pl2pgl_finite K
+  have := LocalAnalysis.EvenBN.Tits.I21L.pglP_finite K
   have hD : HasDihedralSylowTwo ↥(pslRange K) :=
     hasDihedralSylowTwo_of_mulEquiv
       (MonoidHom.ofInjective

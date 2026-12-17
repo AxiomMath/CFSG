@@ -5,6 +5,12 @@ public import CFSG.Quasithin.EmptyFaithful.S152VL2
 public import CFSG.Quasithin.H13.J4TypeFinal
 public import CFSG.Quasithin.EmptyFaithful.R3c3Base
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Transport
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Adapters.StatedClassicalSmallOrders
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
 
 public section
 
@@ -39,33 +45,6 @@ theorem card_eq_of_centerBot {X Y : Type} [Group X] [Group Y] (hZ : Subgroup.cen
 section Action
 
 variable {G : Type} [Group G]
-
-theorem inner_mul_self_eq_one {L : Subgroup G} {z l : G} (hZ : Subgroup.center ↥L = ⊥) (hz2 : z ^ 2 = 1)
-    (hl : l ∈ L) (h : ∀ x ∈ L, z⁻¹ * x * z = l⁻¹ * x * l) : l * l = 1 := by
-  have hzz : z * z = 1 := by rw [← pow_two]; exact hz2
-  have hzinv : z⁻¹ = z := inv_eq_of_mul_eq_one_right hzz
-  have hc : ∀ x ∈ L, (l * l) * x = x * (l * l) := by
-    intro x hx
-    have hy : z⁻¹ * x * z = l⁻¹ * x * l := h x hx
-    have hyL : l⁻¹ * x * l ∈ L := L.mul_mem (L.mul_mem (L.inv_mem hl) hx) hl
-    have h1 : z⁻¹ * (z⁻¹ * x * z) * z = x := by
-      rw [hzinv]
-      calc z * (z * x * z) * z = (z * z) * x * (z * z) := by group
-        _ = x := by rw [hzz]; group
-    have h2 : z⁻¹ * (z⁻¹ * x * z) * z = l⁻¹ * (l⁻¹ * x * l) * l := by
-      rw [hy]
-      exact h _ hyL
-    have h3 : x = (l * l)⁻¹ * x * (l * l) := by
-      calc x = l⁻¹ * (l⁻¹ * x * l) * l := h1.symm.trans h2
-        _ = (l * l)⁻¹ * x * (l * l) := by group
-    calc (l * l) * x = (l * l) * ((l * l)⁻¹ * x * (l * l)) := by rw [← h3]
-      _ = x * (l * l) := by group
-  have hmem : (⟨l * l, L.mul_mem hl hl⟩ : ↥L) ∈ Subgroup.center ↥L := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    exact Subtype.ext (hc g g.2).symm
-  rw [hZ] at hmem
-  exact congrArg Subtype.val (Subgroup.mem_bot.1 hmem)
 
 theorem commute_of_commutator_centralizes {L P : Subgroup G} {l : G} (hZ : Subgroup.center ↥L = ⊥)
     (hPL : P ≤ L) (hl : l ∈ L) (hcom : ∀ p ∈ P, ⁅p, l⁆ ∈ Subgroup.centralizer (L : Set G)) {p : G}
@@ -123,7 +102,7 @@ theorem map_subgroupOf_centralizer_eq {L : Subgroup G} {z l : G} {Y : Type} [Gro
     ((L ⊓ Subgroup.centralizer ({z} : Set G)).subgroupOf L).map e.toMonoidHom =
       Subgroup.centralizer ({e ⟨l, hl⟩} : Set Y) := by
   rw [subgroupOf_centralizer_eq hl h]
-  exact H13.J4.map_centralizer_singleton e _
+  exact map_centralizer_singleton_eq e _
 
 noncomputable def centralizerEquiv {L : Subgroup G} {z l : G} {Y : Type} [Group Y] (e : ↥L ≃* Y)
     (hl : l ∈ L) (h : ∀ x ∈ L, z⁻¹ * x * z = l⁻¹ * x * l) :
@@ -169,7 +148,7 @@ theorem tail15215J4_of :
   have hcardJ : Nat.card NativeSporadic.J4 = 86775571046077562880 := CFSG.Sporadic.J4.card_J4
   have hsimL : IsSimpleGroup ↥L := @MulEquiv.isSimpleGroup ↥L _ NativeSporadic.J4 _ hsimJ e
   have hperfL : Group.IsPerfect ↥L := (BenderBranch.isQuasisimple_of_isComponentIn cfg.comp).1
-  have hZ : Subgroup.center ↥L = ⊥ := CFSG.Quasithin.R3c3.center_eq_bot_of_simple_perfect hsimL hperfL
+  have hZ : Subgroup.center ↥L = ⊥ := w183_center_eq_bot_of_simple_perfect hsimL hperfL
   have hcardL : Nat.card ↥L = 86775571046077562880 := by
     rw [Nat.card_congr e.toEquiv]
     exact hcardJ
@@ -181,18 +160,18 @@ theorem tail15215J4_of :
     · exact absurd hZ hne
     · exfalso
       have h6 := card_eq_of_centerBot hZ φ
-      rw [hcardL, card_alternatingGroup_six'] at h6
+      rw [hcardL, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at h6
       omega
     · exfalso
       have h7 := card_eq_of_centerBot hZ φ
-      rw [hcardL, card_alternatingGroup_seven'] at h7
+      rw [hcardL, card_alt7] at h7
       omega
     · exfalso
       rcases hmodel with h | ⟨p, hFM, h⟩
       · have h33 := CFSG.Quasithin.F420.card_of_l33 (Or.inl h)
         rw [hcardL] at h33
         omega
-      · have h2 := CFSG.Quasithin.F420.two_mul_card_of_statedPSL_two_odd hFM.1 (fm_ne_two hFM) h
+      · have h2 := StatedAPI.two_mul_card_of_statedClassicalModel_psl_two_prime hFM.1 (fm_ne_two hFM) h
         rw [hcardL] at h2
         exact two_mul_card_J4_ne p h2
     · exact hF
@@ -239,7 +218,7 @@ theorem tail15215J4_of :
     rw [← hmax]
     exact Subgroup.mem_sup_right (Subgroup.mem_zpowers lam)
   have hlamC : lam ∈ (Subgroup.center (Sy : Subgroup ↥L)).map (Sy : Subgroup ↥L).subtype :=
-    H13.J4.mem_center_map_iff.2 ⟨hlamS, hSy⟩
+    SteinbergBQ.mem_map_center_subtype.2 ⟨hlamS, hSy⟩
   exact @hasSectionIso_of_isAutTripleM22 G _ _ L z l NativeSporadic.J4 Units.instGroup e hl hlz
     (j4_twoCentral_aut e hordlam Sy hlamC)
 

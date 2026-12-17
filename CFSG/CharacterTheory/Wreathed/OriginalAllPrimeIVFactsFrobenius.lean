@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Wreathed.OriginalAllPrimeIVFactsMap
 public import CFSG.CharacterTheory.Wreathed.OriginalAllPrimeIVFactsTorus
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -13,14 +14,6 @@ open CFSG.Wreathed.OddFieldTorus CFSG.Semidihedral.ProjectiveSL2Cover
 open CFSG.Wreathed.OriginalAllPrime.ModelSignalizers
 
 variable {G : Type} [Group G]
-
-theorem mem_normalizer_of_conj_mem [Finite G] {K : Subgroup G} {x : G}
-    (h : ∀ k ∈ K, x * k * x⁻¹ ∈ K) : x ∈ Subgroup.normalizer (K : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  apply Subgroup.eq_of_le_of_card_ge
-  · rintro _ ⟨k, hk, rfl⟩
-    exact h k hk
-  · rw [Subgroup.card_map_of_injective (MulAut.conj x).injective]
 
 namespace IsWModel
 
@@ -132,7 +125,7 @@ theorem frobenius_section [Finite G] (hW : IsWModel σ φ) :
     rw [Subgroup.relIndex, ← hker, Subgroup.index_ker, hrange, hKb,
       Subgroup.card_map_of_injective hIκ, Nat.card_zpowers, hord]
   ·
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall_conj_mem
     intro g hg
     obtain ⟨hgN, k, hk, hgk⟩ := hmemK₀.mp hg
     refine hmemK₀.mpr ⟨σ.N.mul_mem (σ.N.mul_mem hwN hgN) (σ.N.inv_mem hwN), ?_⟩

@@ -77,14 +77,6 @@ theorem ellLine_mem_planeLines : ellLine ∈ planeLines := by
   rw [ellLine_eq]
   exact lineSet_mem_planeLines 0
 
-theorem genPt_eq : ∀ (k : Fin 6) (i : Fin 21), genPt k i =
-    normIdx (CFSG.Monster.B.Classical.ThreePlane.pairVec (genMat k) (genFrob k) (Ω i)) :=
-  Certificates.certificate16015.1
-
-theorem genLn_spec : ∀ (k : Fin 6) (b : Fin 21),
-    (projLine b).image (genPt k) = projLine (genLn k b) :=
-  Certificates.certificate16015.2.1
-
 theorem genLn_surjective : ∀ k : Fin 6, Function.Surjective (genLn k) := by
   decide
 
@@ -92,12 +84,12 @@ theorem genElt_smul_Ωproj
     (k : Fin 6) (i : Fin 21) : genElt k • Ωproj i = Ωproj (genPt k i) := by
   rw [genElt, Ωproj_apply, pairElt_smul_mk]
   apply Ωproj.symm.injective
-  rw [Ωproj_symm_mk, Equiv.symm_apply_apply, genPt_eq]
+  rw [Ωproj_symm_mk, Equiv.symm_apply_apply, CertificateChecks.Batch16015.genPt_eq_0]
   rfl
 
 theorem genElt_smul_lineSet (k : Fin 6) (b : Fin 21) :
     genElt k • lineSet b = lineSet (genLn k b) := by
-  rw [lineSet, lineSet, ← genLn_spec, Finset.coe_image, Set.image_image, ← Set.image_smul,
+  rw [lineSet, lineSet, ← CertificateChecks.Batch16015.genLn_spec_1, Finset.coe_image, Set.image_image, ← Set.image_smul,
     Set.image_image]
   exact Set.image_congr fun i _ => genElt_smul_Ωproj k i
 
@@ -114,10 +106,6 @@ theorem wordElt_smul_lineSet (w : List (Fin 6)) (b : Fin 21) :
   | nil => rw [List.map_nil, List.prod_nil, one_smul, List.foldr_nil]
   | cons k w ih => rw [List.map_cons, List.prod_cons, mul_smul, ih, List.foldr_cons,
       genElt_smul_lineSet]
-
-theorem flagCert_spec : ∀ i b : Fin 21, i ∈ projLine b →
-    ∃ e ∈ flagCert, e.1 = i ∧ e.2.1 = b ∧ e.2.2.foldr genPt 5 = i ∧ e.2.2.foldr genLn 0 = b :=
-  Certificates.certificate16015.2.2
 
 theorem genElt_mem_stabilizer (k : Fin 6) :
     genElt k ∈ MulAction.stabilizer SigmaL3 (Set.range lineSet) := by
@@ -151,7 +139,7 @@ theorem exists_smul_flag
     (hx : x ∈ S) : ∃ s : SigmaL3, s • pPt = x ∧ s • ellLine = S := by
   obtain ⟨b, rfl⟩ := mem_planeLines_iff.1 hS
   obtain ⟨i, rfl⟩ := Ωproj.surjective x
-  obtain ⟨e, -, -, -, h1, h2⟩ := flagCert_spec i b (Ωproj_mem_lineSet.1 hx)
+  obtain ⟨e, -, -, -, h1, h2⟩ := CertificateChecks.Batch16015.flagCert_spec_2 i b (Ωproj_mem_lineSet.1 hx)
   refine ⟨(e.2.2.map genElt).prod, ?_, ?_⟩
   · rw [pPt_eq, wordElt_smul_Ωproj, h1]
   · rw [ellLine_eq, wordElt_smul_lineSet, h2]

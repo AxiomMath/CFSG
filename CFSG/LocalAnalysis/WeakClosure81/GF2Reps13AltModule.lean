@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.A5Semilinear
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -83,53 +84,9 @@ theorem index_fixV_of_inv_fpf (hW : ∀ w : W, w ^ 2 = 1) {z t : MulAut W} (hz :
   exact CFSG.Quasithin.H13.A5.index_fixV_of_semilinear hW z.toMonoidHom t ht hθ hcard
 
 omit [Finite W] in
-theorem card_fixV_zpowers_conj (g x : MulAut W) :
-    Nat.card ↥(fixV (Subgroup.zpowers (g * x * g⁻¹))) =
-      Nat.card ↥(fixV (Subgroup.zpowers x)) := by
-  have hgg : ∀ a : W, g⁻¹ (g a) = a := fun a => by
-    rw [← MulAut.mul_apply, inv_mul_cancel, MulAut.one_apply]
-  have hgg' : ∀ a : W, g (g⁻¹ a) = a := fun a => by
-    rw [← MulAut.mul_apply, mul_inv_cancel, MulAut.one_apply]
-  have hto : ∀ v : W, v ∈ fixV (Subgroup.zpowers (g * x * g⁻¹)) →
-      g⁻¹ v ∈ fixV (Subgroup.zpowers x) := by
-    intro v hv
-    rw [mem_fixV_zpowers_iff_apply, MulAut.mul_apply, MulAut.mul_apply] at hv
-    rw [mem_fixV_zpowers_iff_apply]
-    calc x (g⁻¹ v) = g⁻¹ (g (x (g⁻¹ v))) := (hgg _).symm
-      _ = g⁻¹ v := by rw [hv]
-  have hfrom : ∀ w : W, w ∈ fixV (Subgroup.zpowers x) →
-      g w ∈ fixV (Subgroup.zpowers (g * x * g⁻¹)) := by
-    intro w hw
-    rw [mem_fixV_zpowers_iff_apply] at hw
-    rw [mem_fixV_zpowers_iff_apply, MulAut.mul_apply, MulAut.mul_apply, hgg, hw]
-  exact Nat.card_congr
-    { toFun := fun v => ⟨g⁻¹ v.1, hto v.1 v.2⟩
-      invFun := fun w => ⟨g w.1, hfrom w.1 w.2⟩
-      left_inv := fun v => Subtype.ext (hgg' v.1)
-      right_inv := fun w => Subtype.ext (hgg w.1) }
-
-omit [Finite W] in
-private theorem comm_apply {g h : MulAut W} (hgh : g * h = h * g) (v : W) :
-    g (h v) = h (g v) := by
-  have := congrArg (fun m : MulAut W => m v) hgh
-  simpa only [MulAut.mul_apply] using this
-
-omit [Finite W] in
-private theorem cube_apply {g : MulAut W} (hg : g ^ 3 = 1) (w : W) : g (g (g w)) = w := by
-  have h : g * (g * g) = 1 := by rw [← pow_three]; exact hg
-  have h2 := congrArg (fun m : MulAut W => m w) h
-  simpa only [MulAut.mul_apply, MulAut.one_apply] using h2
-
-omit [Finite W] in
-private theorem apply_mem_fixV {g h : MulAut W} (hgh : g * h = h * g) {v : W}
-    (hv : v ∈ fixV (Subgroup.zpowers g)) : h v ∈ fixV (Subgroup.zpowers g) := by
-  rw [mem_fixV_zpowers_iff_apply] at hv ⊢
-  rw [comm_apply hgh, hv]
-
-omit [Finite W] in
 private theorem apply_trace3 {g : MulAut W} (hg : g ^ 3 = 1) (w : W) :
     g (w * g w * g (g w)) = w * g w * g (g w) := by
-  rw [map_mul, map_mul, cube_apply hg]
+  rw [map_mul, map_mul, z_cube_apply hg]
   ac_rfl
 
 omit [Finite W] in
@@ -157,11 +114,11 @@ private theorem trace3_eq_one_of_apply {g z : MulAut W} (hgz : g * z = z * g) (h
     (hz : z ^ 3 = 1) (hfix : fixV (Subgroup.zpowers z) = ⊥) {b : W} (hb : g (z b) = b) :
     b * g b * g (g b) = 1 := by
   have hgg : g (g b) = z b := by
-    have h := cube_apply hg (z b)
+    have h := z_cube_apply hg (z b)
     rwa [hb] at h
   have hgb : g b = z (z b) := by
     have h1 : z (g (g b)) = z (z b) := by rw [hgg]
-    rwa [comm_apply hgz.symm, comm_apply hgz.symm, hb] at h1
+    rwa [CGT.PushingUpLit.CGT6.Diag.Cons.apply_comm hgz.symm, CGT.PushingUpLit.CGT6.Diag.Cons.apply_comm hgz.symm, hb] at h1
   calc b * g b * g (g b) = b * z (z b) * z b := by rw [hgg, hgb]
     _ = b * z b * z (z b) := by ac_rfl
     _ = 1 := trace3_eq_one hz hfix b
@@ -172,9 +129,9 @@ private theorem trace3_eq_one_of_apply_apply {g z : MulAut W} (hgz : g * z = z *
     (hc : g (z (z c)) = c) : c * g c * g (g c) = 1 := by
   have hgc : g c = z c := by
     have h1 : z (g (z (z c))) = z c := by rw [hc]
-    rwa [comm_apply hgz.symm, cube_apply hz] at h1
+    rwa [CGT.PushingUpLit.CGT6.Diag.Cons.apply_comm hgz.symm, z_cube_apply hz] at h1
   have hggc : g (g c) = z (z c) := by
-    rw [hgc, ← comm_apply hgz.symm, hgc]
+    rw [hgc, ← CGT.PushingUpLit.CGT6.Diag.Cons.apply_comm hgz.symm, hgc]
   calc c * g c * g (g c) = c * z c * z (z c) := by rw [hggc, hgc]
     _ = 1 := trace3_eq_one hz hfix c
 
@@ -190,8 +147,8 @@ private theorem trace3_prod_eq (hW : ∀ w : W, w ^ 2 = 1) {x z : MulAut W}
     (hfix : fixV (Subgroup.zpowers z) = ⊥) (w : W) :
     (w * x w * x (x w)) * (w * (x * z) w * (x * z) ((x * z) w)) *
       (w * (x * z ^ 2) w * (x * z ^ 2) ((x * z ^ 2) w)) = w := by
-  have hzx := comm_apply hxz
-  have hz3 := cube_apply hz
+  have hzx := CGT.PushingUpLit.CGT6.Diag.Cons.apply_comm hxz
+  have hz3 := z_cube_apply hz
   have e1 : z (x (z w)) = x (z (z w)) := (hzx (z w)).symm
   have e2 : z (z (x (z (z w)))) = x (z w) := by
     rw [← hzx (z (z w)), ← hzx (z (z (z w))), hz3 (z w)]
@@ -237,7 +194,7 @@ private theorem proj_snd (hW : ∀ w : W, w ^ 2 = 1) {x z : MulAut W}
   have hgz : (x * z) * z = z * (x * z) := by rw [← mul_assoc, ← hxz]
   have ha' : x a = a := mem_fixV_zpowers_iff_apply.1 ha
   have ha2 : (x * z) (z (z a)) = a := by
-    rw [MulAut.mul_apply, cube_apply hz, ha']
+    rw [MulAut.mul_apply, z_cube_apply hz, ha']
   have hb' : (x * z) b = b := mem_fixV_zpowers_iff_apply.1 hb
   have hc2 : (x * z) (z c) = c := by
     simpa only [MulAut.mul_apply, pow_two] using mem_fixV_zpowers_iff_apply.1 hc
@@ -258,12 +215,12 @@ private theorem proj_thd (hW : ∀ w : W, w ^ 2 = 1) {x z : MulAut W}
   have ha' : x a = a := mem_fixV_zpowers_iff_apply.1 ha
   have ha2 : (x * z ^ 2) (z a) = a := by
     simp only [MulAut.mul_apply, pow_two]
-    rw [cube_apply hz, ha']
+    rw [z_cube_apply hz, ha']
   have hb' : x (z b) = b := by
     simpa only [MulAut.mul_apply] using mem_fixV_zpowers_iff_apply.1 hb
   have hb2 : (x * z ^ 2) (z (z b)) = b := by
     simp only [MulAut.mul_apply, pow_two]
-    rw [cube_apply hz (z b), hb']
+    rw [z_cube_apply hz (z b), hb']
   have hc' : (x * z ^ 2) c = c := mem_fixV_zpowers_iff_apply.1 hc
   rw [trace3_mul (x * z ^ 2) a b c, trace3_eq_one_of_apply hgz hxz23 hz hfix ha2,
     trace3_eq_one_of_apply_apply hgz hz hfix hb2, trace3_of_fixed hW hc', one_mul, one_mul]
@@ -315,8 +272,8 @@ theorem card_fixV_le_index_of_inv (hW : ∀ w : W, w ^ 2 = 1) {x z t : MulAut W}
     (htz : t * z = z * t) :
     Nat.card ↥(fixV (Subgroup.zpowers (x * z))) ≤ (fixV (Subgroup.zpowers t)).index := by
   have hww : ∀ w : W, w * w = 1 := fun w => by rw [← pow_two]; exact hW w
-  have hzt : ∀ v : W, z (t v) = t (z v) := comm_apply htz.symm
-  have hzx : ∀ v : W, x (z v) = z (x v) := comm_apply hxz
+  have hzt : ∀ v : W, z (t v) = t (z v) := CGT.PushingUpLit.CGT6.Diag.Cons.apply_comm htz.symm
+  have hzx : ∀ v : W, x (z v) = z (x v) := CGT.PushingUpLit.CGT6.Diag.Cons.apply_comm hxz
   have hxt : ∀ v : W, x (t v) = t (x (x v)) := by
     have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht
     have hxinv : x⁻¹ = x * x := inv_eq_of_mul_eq_one_right (by rw [← pow_three]; exact hx)
@@ -399,11 +356,11 @@ private theorem fixes_of_card_four {z u : MulAut W} (hz : z ^ 3 = 1)
     have h : v ∈ fixV (Subgroup.zpowers z) := mem_fixV_zpowers_iff_apply.2 hv
     rw [hfix] at h
     exact Subgroup.mem_bot.1 h
-  have hz3 := cube_apply hz
+  have hz3 := z_cube_apply hz
   have huu : ∀ v : W, u (u v) = v := fun v => by
     have := congrArg (fun m : MulAut W => m v) hu
     simpa only [MulAut.mul_apply, MulAut.one_apply] using this
-  have huzc : ∀ v : W, u (z v) = z (u v) := comm_apply huz
+  have huzc : ∀ v : W, u (z v) = z (u v) := CGT.PushingUpLit.CGT6.Diag.Cons.apply_comm huz
   have hzinj : ∀ p q : W, z p = z q → p = q := fun p q h => EquivLike.injective z h
   have h_za : z a ≠ a := fun h => ha1 (hz1 a h)
   have h_zza : z (z a) ≠ a := fun h => h_za (by
@@ -498,13 +455,13 @@ theorem eq_one_of_card_fixV_eq_four (hW : ∀ w : W, w ^ 2 = 1) {x z u : MulAut 
     (cux.symm.mul_left (cuz.symm.pow_left 2)).eq
   have f1 : ∀ w ∈ fixV (Subgroup.zpowers x), u w = w := fun w hw =>
     fixes_of_card_four hz hfix huz hu (U := fixV (Subgroup.zpowers x))
-      (fun v hv => apply_mem_fixV hxz hv) (fun v hv => apply_mem_fixV hux.symm hv) h1 hw
+      (fun v hv => Z4d.mem_fixV_zpowers_of_comm hxz hv) (fun v hv => Z4d.mem_fixV_zpowers_of_comm hux.symm hv) h1 hw
   have f2 : ∀ w ∈ fixV (Subgroup.zpowers (x * z)), u w = w := fun w hw =>
     fixes_of_card_four hz hfix huz hu (U := fixV (Subgroup.zpowers (x * z)))
-      (fun v hv => apply_mem_fixV cz1 hv) (fun v hv => apply_mem_fixV cu1 hv) h2 hw
+      (fun v hv => Z4d.mem_fixV_zpowers_of_comm cz1 hv) (fun v hv => Z4d.mem_fixV_zpowers_of_comm cu1 hv) h2 hw
   have f3 : ∀ w ∈ fixV (Subgroup.zpowers (x * z ^ 2)), u w = w := fun w hw =>
     fixes_of_card_four hz hfix huz hu (U := fixV (Subgroup.zpowers (x * z ^ 2)))
-      (fun v hv => apply_mem_fixV cz2 hv) (fun v hv => apply_mem_fixV cu2 hv) h3 hw
+      (fun v hv => Z4d.mem_fixV_zpowers_of_comm cz2 hv) (fun v hv => Z4d.mem_fixV_zpowers_of_comm cu2 hv) h3 hw
   have hsurj := (bijective_mul_fixV_of_fpf hW hxz hx hz hfix).2
   refine MulEquiv.ext fun w => ?_
   obtain ⟨⟨⟨a, ha⟩, ⟨b, hb⟩, ⟨c, hc⟩⟩, hw⟩ := hsurj w

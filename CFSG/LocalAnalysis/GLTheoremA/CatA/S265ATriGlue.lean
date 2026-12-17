@@ -10,6 +10,8 @@ import CFSG.LocalAnalysis.GLTheoremA.CatA.S265ATriLift
 import CFSG.LocalAnalysis.GLTheoremA.CatA.S265ATwE6Inv
 import CFSG.LocalAnalysis.GLTheoremA.CatB.TriD4Main
 import CFSG.LocalAnalysis.GLTheoremA.CatA.I264bO8
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.LocalAnalysis.GLTheoremA.Lemma44
 
 public section
 
@@ -27,13 +29,13 @@ private theorem center_pQuot_eq_bot_of_d4two {X J : Subgroup Ω} (hJ : GLAPCompo
     (hT : catalogIs (PSimple 3 J) S9.isD4two) : Subgroup.center (PQuot 3 J) = ⊥ := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ := D4XF.statedModel_of_d4two hT
-  have := CFSG.SeitzReduction.SeitzQ2.charTwo_of_natCard_eq_two_pow hF
+  have := charTwo_of_natCard_eq_two_pow hF
   have hS := (CFSG.SeitzReduction.SeitzQ2.oddSchurTrivial_statedProj_omegaPlus (by norm_num)
     F).of_mulEquiv e.symm
   have hq := isQuasisimple_pQuot_of_glaPComponent Nat.prime_three hJ
   have hodd : Odd (Nat.card ↥(QuotientGroup.mk' (Subgroup.center (PQuot 3 J))).ker) := by
     rw [QuotientGroup.ker_mk']
-    obtain ⟨k, hk⟩ := (I2611.isPGroup_center_pQuot' Nat.prime_three J).exists_card_eq
+    obtain ⟨k, hk⟩ := (l227_isPGroup_center_pQuot Nat.prime_three J).exists_card_eq
     rw [hk]
     exact Odd.pow (by decide)
   have hinj := hS (PQuot 3 J) ⟨hq.1⟩ (QuotientGroup.mk' _) (QuotientGroup.mk'_surjective _)
@@ -69,7 +71,7 @@ theorem QSNL.false_of_d4two_outer (h : QSNL 3 S B T x D K)
   have hCD : Subgroup.centralizer (D : Set Ω) ≤ Subgroup.normalizer (K : Set Ω) := fun c hc => by
     rw [hKL]
     exact S12.mem_normalizer_glaLayer'
-      (S12.mem_normalizer_inf' (hSN c) (Subgroup.le_normalizer hc))
+      (WeakClosure81.seven_twelve_root_mem_normalizer_inf (hSN c) (Subgroup.le_normalizer hc))
   have hZ := center_pQuot_eq_bot_of_d4two hN.comp hJ
   have hF := D4XF.d4TwoFacts_of_residual D4YB.d4TwoAutNormInn_holds hJ
   obtain ⟨hB27, hTB, -⟩ := tri_residual hN h.cfg.elem hDJ hCD hZ hF hout' h.cfg.two h.cfg.bnorm
@@ -90,9 +92,9 @@ theorem QSNL.false_of_d4two_outer (h : QSNL 3 S B T x D K)
     have h1 := Subgroup.relIndex_mul_card (H := (chevAut 3 S).ker)
       (K := B.subgroupOf (Subgroup.normalizer (S : Set Ω)))
     rw [Subgroup.relIndex_ker, hker,
-      D4T.card_subgroupOf_of_le (N := Subgroup.normalizer (S : Set Ω))
-        (Y := Subgroup.zpowers x) (fun g _ => hSN g),
-      D4T.card_subgroupOf_of_le (N := Subgroup.normalizer (S : Set Ω)) (Y := B)
+      toAConfig_aux_card (X := Subgroup.normalizer (S : Set Ω))
+        (H := Subgroup.zpowers x) (fun g _ => hSN g),
+      toAConfig_aux_card (X := Subgroup.normalizer (S : Set Ω)) (H := B)
         (fun g _ => hSN g),
       Nat.card_zpowers, orderOf_eq_prime (h.cfg.elem.2 x h.cfg.xB) h.cfg.x1, hB27, hD9] at h1
     norm_num at h1 ⊢

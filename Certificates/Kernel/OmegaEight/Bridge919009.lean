@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.OmegaEight.C919009
 public import Certificates.Kernel.OmegaEight.Bridge3002
 import CFSG.Certificates.Kernel.Spor.RawSiftK
+import CFSG.Shared.Init.Data.Bool
 
 public section
 
@@ -85,19 +86,6 @@ theorem quad_ne_zero (c : ℕ) :
 
 theorem at8_lt (P i : ℕ) : at8 P i < 256 :=
   Nat.lt_of_le_of_lt Nat.and_le_right (by decide)
-
-theorem anyN_spec {n : ℕ} {f : ℕ → Bool} (h : CFSG.KLie.CT.anyN n f = true) :
-    ∃ i < n, f i = true := by
-  induction n with
-  | zero => exact absurd h Bool.false_ne_true
-  | succ n ih =>
-    have e : CFSG.KLie.CT.anyN (n + 1) f = CFSG.KLie.CT.orB (f n) (CFSG.KLie.CT.anyN n f) := rfl
-    rw [e] at h
-    cases hf : f n
-    · rw [hf] at h
-      obtain ⟨i, hi, h'⟩ := ih h
-      exact ⟨i, by omega, h'⟩
-    · exact ⟨n, by omega, hf⟩
 
 theorem b8K_lt2 (v w : ℕ) : b8K true v w < 2 := by
   have hbit : ∀ y j, bitN y j ≤ 1 := fun y j => Nat.and_le_right
@@ -190,7 +178,7 @@ theorem qLink_k : qLinkCheck () = true := by
   have hc' := List.mem_range.1 hc
   simp only [Bool.and_eq_true, quad_ne_zero, beq_self_eq_true, true_and, List.any_eq_true,
     List.mem_range]
-  obtain ⟨j, hj, h⟩ := anyN_spec (allN_spec ch919009q c hc')
+  obtain ⟨j, hj, h⟩ := CFSG.KC.FixBoundK.Pair.fbkP_anyN (allN_spec ch919009q c hc')
   refine ⟨j, hj, ?_⟩
   have e : nsArr[j]! = at8 NSM j := ns_bindM j hj
   rw [e, formM.1 _ (Nat.xor_lt_two_pow (n := 8) (at8_lt NSM j) hc'), beq_iff_eq]
@@ -218,7 +206,7 @@ theorem transMem_k : transMemCheck () = true := by
   have e : nsArr[j]! = at8 NSM j := ns_bindM j hj'
   rw [e]
   obtain ⟨ht, -, hr⟩ := transArr_eqK (at8_lt NSM j) h.1
-  exact Orb.siftA_of_K bindsAQM (perm_of_head AQM.head) AQM.hl ht hr h.2
+  exact Orb.siftA_of_K bindsAQM (CFSG.KC.O8.perm_head AQM.head) AQM.hl ht hr h.2
 
 theorem eich_lists : ∀ i < 10, (decide ((eichRefl.getD i []).length % 2 = 0) &&
     (eichRefl.getD i []).all fun c => decide (c < 256) && qNat c) = true := by
@@ -248,11 +236,6 @@ theorem eich_k : eichCheck () = true := by
     rw [genM_get (by decide), ht, eqA_pcM (cnAM (by decide)) hcn]
     exact he3
 
-theorem bIf_ne {b : Bool} (h : bIf(b, false, true) = true) : b = false := by
-  cases b
-  · rfl
-  · exact absurd h Bool.false_ne_true
-
 theorem type_k : typeCheck () = true := by
   unfold typeCheck
   rw [List.all_eq_true]
@@ -270,8 +253,8 @@ theorem type_k : typeCheck () = true := by
   dsimp only
   rw [hy, omegaW_eqM hlet, conjArr_cjM hgcn hgicn hgpm hycn, compA_pcM hycn hcj,
     powArr_pcM hzcn, powArr_pcM hzcn, powArr_pcM hzcn, idA_eqM, eqA_pcM h2cn kPidM'.1,
-    eqA_pcM h3cn kPidM'.1, Nat.eq_of_beq_eq_true h12, eqA_pcM kPidM'.1 kPidM'.1, bIf_ne h2,
-    bIf_ne h3, isInvA_ofM hgpm, Nat.beq_refl]
+    eqA_pcM h3cn kPidM'.1, Nat.eq_of_beq_eq_true h12, eqA_pcM kPidM'.1 kPidM'.1, MaxD2.bnot_e h2,
+    MaxD2.bnot_e h3, isInvA_ofM hgpm, Nat.beq_refl]
   rfl
 
 theorem reflRep_k : reflRepCheck () = true := by

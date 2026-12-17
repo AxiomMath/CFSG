@@ -40,12 +40,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate11
 public import Certificates.Certificate12
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate42
@@ -176,7 +173,7 @@ set_option linter.unusedSectionVars false
 theorem lieBorelFacts_f4 : LieBorelFacts .twistedF4 0 := by
   intro Y _ _ f hpar hY U hU
   obtain ⟨-, hX⟩ :=
-    CFSG.LieType.Steinberg.CentralExt.GriessNative.reeTits_of_lieModel hY (by decide)
+    LieModel.reeTitsModel hY (by decide)
   have hS := ReeTag.large_Ree_model_Schreier Y 2 f hX
   obtain ⟨hadm, a, hfa, hmodel⟩ := hX
   have ha : 1 ≤ a := by have := hadm.2.2.2.2.2; omega

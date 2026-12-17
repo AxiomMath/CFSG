@@ -43,7 +43,7 @@ theorem false_of_pt (h311 : Theorem311Stmt) (h331 : Stmt3_3_1)
   set W := quasithinOmegaOneCenter (T1 T L) with hW
   have hTP : T ≤ preIn Ψ (A.prod A) ⊔ T := le_sup_right
   have hTN := T1_normal h.h37 h.h38 hyp
-  have hNW := normalizer_le_normalizer_omega (T1 T L)
+  have hNW := normalizer_le_normalizer_quasithinOmegaOneCenter (T1 T L)
   have hKW : K₁ ⊔ CFSG.conjugate K₁ s ≤ Subgroup.centralizer (W : Set G) := by
     rw [← hK]
     exact conjClosure_le_centralizer
@@ -93,7 +93,7 @@ theorem false_of_pt (h311 : Theorem311Stmt) (h331 : Stmt3_3_1)
   have hK₂ : CFSG.conjugate K₁ s ∈
       cComp (Subgroup.normalizer (T1 T L : Set G) ⊔ (preIn Ψ (A.prod A) ⊔ T)) := by
     have h1 := cComp_map_mulEquiv (MulAut.conj s⁻¹) hK₁
-    rwa [A38.map_conj_eq_iff.mpr (Subgroup.le_normalizer (Subgroup.inv_mem _ hsG₀))] at h1
+    rwa [LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr (Subgroup.le_normalizer (Subgroup.inv_mem _ hsG₀))] at h1
   have hT1G₀ : T1 T L ≤ Subgroup.normalizer (T1 T L : Set G) ⊔ (preIn Ψ (A.prod A) ⊔ T) :=
     Subgroup.le_normalizer.trans le_sup_left
   obtain ⟨e₂⟩ := nonempty_modO2_conjugate K₁ s

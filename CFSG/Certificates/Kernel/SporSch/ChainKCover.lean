@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Certificates.Kernel.SporSch.ChainKClassEq
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 

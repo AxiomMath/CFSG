@@ -7,6 +7,7 @@ public import CFSG.Blueprint.SourceClassicalTransport
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.UniquenessCase.UCInspL2Abs
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -18,19 +19,6 @@ open scoped MatrixGroups commutatorElement
 section Core
 
 variable {K : Type} [Field K] [Finite K] {p : ℕ} [Fact p.Prime] [CharP K p]
-
-omit [Finite K] in
-theorem center_SL3_eq_bot (hcube : ∀ c : K, c ^ 3 = 1 → c = 1) :
-    Subgroup.center SL(3, K) = ⊥ := by
-  rw [eq_bot_iff]
-  intro A hA
-  obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 hA
-  rw [Fintype.card_fin] at hr
-  rw [Subgroup.mem_bot]
-  have hr1 : r = 1 := hcube r hr
-  apply Subtype.ext
-  rw [← hrA, hr1, map_one]
-  rfl
 
 theorem inspL3_core_L {f : ℕ} (hf : 1 ≤ f) (hpf : Nat.card K = p ^ f)
     (hq : Nat.card K % 3 = 2) (D : Subgroup SL(3, K)) (hD : Nat.card D = 3) :

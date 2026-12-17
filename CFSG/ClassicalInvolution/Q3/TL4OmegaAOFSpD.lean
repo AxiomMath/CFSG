@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL4OmegaAOFSpC
 public import CFSG.ClassicalInvolution.Q3.TL4OmegaAOFSpAut
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 public section
 
@@ -36,7 +37,7 @@ include hef in
 theorem theta_mul_comm (X : SL(2, GaussField F)) :
     theta hω hωa hef X * A = A * theta hω hωa hef X := by
   apply Units.ext
-  apply Matrix.toLin'.injective
+  apply Matrix.mulVecLin_injective
   refine LinearMap.ext fun v => ?_
   have h1 : (((theta hω hωa hef X : GL (Fin 2 ⊕ Fin 2) F) :
       Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F) *
@@ -49,7 +50,7 @@ theorem theta_mul_comm (X : SL(2, GaussField F)) :
       glLin A (((theta hω hωa hef X : GL (Fin 2 ⊕ Fin 2) F) :
         Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F) *ᵥ v) := by
     rw [← mulVec_mulVec, glLin_apply]
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply, Units.val_mul, Units.val_mul, h1, h2, ← hω, ← hω,
+  rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Units.val_mul, Units.val_mul, h1, h2, ← hω, ← hω,
     theta_mulVec, theta_mulVec, map_smul, mulVec_smul, map_smul]
 
 include hef in
@@ -63,8 +64,8 @@ theorem theta_injective : Function.Injective (theta hω hωa hef) := by
     simp only [theta_mulVec, LinearEquiv.symm_apply_apply] at h2
     exact (phiEquiv hω hωa hef).injective h2
   apply Subtype.ext
-  apply Matrix.toLin'.injective
-  exact LinearMap.ext fun x => by rw [Matrix.toLin'_apply, Matrix.toLin'_apply, h1]
+  apply Matrix.mulVecLin_injective
+  exact LinearMap.ext fun x => by rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, h1]
 
 include hef in
 theorem exists_theta_of_comm {b : GL (Fin 2 ⊕ Fin 2) F} (hb : b ∈ StatedSp 2 F)
@@ -91,10 +92,10 @@ theorem exists_theta_of_comm {b : GL (Fin 2 ⊕ Fin 2) F} (hb : b ∈ StatedSp 2
     simpa using h1
   let X : SL(2, GaussField F) := ⟨M, hdet⟩
   refine ⟨X, Units.ext ?_⟩
-  apply Matrix.toLin'.injective
+  apply Matrix.mulVecLin_injective
   refine LinearMap.ext fun v => ?_
   obtain ⟨x, rfl⟩ := φ.surjective v
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply, theta_mulVec, ← hφ, LinearEquiv.symm_apply_apply,
+  rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, theta_mulVec, ← hφ, LinearEquiv.symm_apply_apply,
     ← glEquiv_apply, hνφ]
 
 end Theta

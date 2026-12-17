@@ -4,6 +4,8 @@ import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec9SMHom
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec9SMLift
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec9SN
+import CFSG.Mathlib.Data.Finset.Sum
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -15,17 +17,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G] [Finite G] {t t₀ z g : G} {L S B : Subgroup G}
-
-omit [Finite G] in
-private theorem sec9f_conj_centralizer {H : Subgroup G} {s c : G}
-    (hs : s ∈ normalizer (H : Set G)) (hc : c ∈ centralizer (H : Set G)) :
-    s * c * s⁻¹ ∈ centralizer (H : Set G) := by
-  rw [Subgroup.mem_centralizer_iff] at hc ⊢
-  intro l hl
-  have hl' : s⁻¹ * l * s ∈ H := (Subgroup.mem_normalizer_iff''.mp hs l).mp hl
-  calc l * (s * c * s⁻¹) = s * ((s⁻¹ * l * s) * c) * s⁻¹ := by group
-    _ = s * (c * (s⁻¹ * l * s)) * s⁻¹ := by rw [hc (s⁻¹ * l * s) hl']
-    _ = (s * c * s⁻¹) * l := by group
 
 theorem sec9f_autIn_le_inf (hT : Asc82Tab9M) (h6 : Asc82Tab6M)
     (hctx : Sec9Ctx G t L S z g B t₀) :
@@ -51,7 +42,7 @@ theorem sec9f_autIn_le_inf (hT : Asc82Tab9M) (h6 : Asc82Tab6M)
     have hm' : (ρ xK) ^ (2 ^ m) = 1 := by
       rw [hρx]
       simpa [Subgroup.coe_pow] using congrArg Subtype.val hm
-    obtain ⟨y, hy2, hyρ⟩ := sec9m_exists_twoPart ρ xK hm'
+    obtain ⟨y, hy2, hyρ⟩ := exists_two_elem_lift ρ xK hm'
     obtain ⟨r, hyr⟩ := hy2
     have hyr' : (y : G) ^ (2 ^ r) = 1 := by
       have h := congrArg Subtype.val hyr
@@ -172,7 +163,7 @@ theorem sec9f_range_bot_or_top (hT : Asc82Tab9M) (h6 : Asc82Tab6M)
           ((centMod (Asub9 t t₀ B) B).mul_mem hnN x₀.2.1)
           ((centMod (Asub9 t t₀ B) B).inv_mem hnN)
       have hx'cent : n * (x₀ : G) * n⁻¹ ∈ centralizer (B : Set G) :=
-        sec9f_conj_centralizer hnB x₀.2.2
+        EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hnB x₀.2.2
       let x' : ↥(centMod (Asub9 t t₀ B) B ⊓ centralizer (B : Set G)) :=
         ⟨n * (x₀ : G) * n⁻¹, hx'N, hx'cent⟩
       have hna : n⁻¹ * t * n * t⁻¹ ∈ B := by

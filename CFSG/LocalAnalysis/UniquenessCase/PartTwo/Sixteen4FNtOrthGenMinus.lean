@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Sixteen4FNtOrthGenBase
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Sixteen4FNtOrthGenMinusAux2
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -9,7 +11,7 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open CFSG.LieType.BorelTits CFSG.Open
 
-private theorem w183Gen_congrM {K : Type} [Field K] {ι : Type}
+public theorem w183Gen_congrM {K : Type} [Field K] {ι : Type}
     {Q : (ι → K) → K} {P P' : (ι → K) → (ι → K) → K}
     (h : ∀ v w, P v w = P' v w) (S : Set (ι → K)) :
     w183Gen Q P S ↔ w183Gen Q P' S := by
@@ -19,7 +21,7 @@ private theorem w183Gen_congrM {K : Type} [Field K] {ι : Type}
   · intro hg T hST hcl
     exact hg T hST fun v hv w hw qv qw hp => hcl v hv w hw qv qw ((h v w).trans hp)
 
-private theorem w183NonemptyOfGenM {K : Type} [Field K] {ι : Type}
+public theorem w183NonemptyOfGenM {K : Type} [Field K] {ι : Type}
     {Q : (ι → K) → K} {P : (ι → K) → (ι → K) → K} {S : Set (ι → K)}
     (hgen : w183Gen Q P S) (hex : ∃ v, Q v = 1) : S.Nonempty := by
   by_contra h
@@ -55,7 +57,7 @@ theorem s16nt_gen_minus_main {K : Type} [Field K] [Finite K] {r : ℕ} (hr : 2 �
       (∀ v ∈ S, StatedQuadMinus r K b c v = 1) ∧ S16ntNormOneGen (StatedQuadMinus r K b c) S := by
   classical
   have h2 : (2 : K) = 0 := by
-    rcases w183EqZeroOrOne hK (2 : K) with h | h
+    rcases eq_zero_or_one_of_card_two hK (2 : K) with h | h
     · exact h
     · exfalso
       have h1 : (1 : K) = 0 := by
@@ -66,7 +68,7 @@ theorem s16nt_gen_minus_main {K : Type} [Field K] [Finite K] {r : ℕ} (hr : 2 �
   have h11 : (1 : K) + 1 = 0 := by
     rw [← show (2 : K) = 1 + 1 by norm_num]; exact h2
   have hc : c = 1 := by
-    rcases w183EqZeroOrOne hK c with hc0 | hc1
+    rcases eq_zero_or_one_of_card_two hK c with hc0 | hc1
     · exfalso
       have h := hirr 0
       rw [hc0] at h
@@ -74,7 +76,7 @@ theorem s16nt_gen_minus_main {K : Type} [Field K] [Finite K] {r : ℕ} (hr : 2 �
       exact h hzero
     · exact hc1
   have hb : b = 1 := by
-    rcases w183EqZeroOrOne hK b with hb0 | hb1
+    rcases eq_zero_or_one_of_card_two hK b with hb0 | hb1
     · exfalso
       have h := hirr 1
       rw [hb0, hc] at h
@@ -84,7 +86,7 @@ theorem s16nt_gen_minus_main {K : Type} [Field K] [Finite K] {r : ℕ} (hr : 2 �
   subst hc
   subst hb
   have hirr' : ∀ s : K, s ^ 2 + 1 * s + 1 ≠ 0 := hirr
-  have hK01 : ∀ x : K, x = 0 ∨ x = 1 := w183EqZeroOrOne hK
+  have hK01 : ∀ x : K, x = 0 ∨ x = 1 := eq_zero_or_one_of_card_two hK
   let e : K ≃+* ZMod 2 := CFSG.Quasithin.G64.ringEquivZModTwo K hK
   obtain ⟨S₀, hS₀card, hS₀q, hS₀gen⟩ := s16nt_gen_base_minus
   have hirrZ : ∀ s : ZMod 2, s ^ 2 + 1 * s + 1 ≠ 0 := by decide

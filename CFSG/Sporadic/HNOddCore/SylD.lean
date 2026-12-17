@@ -1,20 +1,11 @@
 module
 
 public import CFSG.Sporadic.HNOddCore.SylC
-public import Certificates.Certificate2083
-public import Certificates.Certificate2084
-public import Certificates.Certificate2086
-public import Certificates.Certificate2087
-public import Certificates.Certificate2088
-public import Certificates.Certificate2089
-public import Certificates.Certificate2093
-public import Certificates.Certificate2094
 public import Certificates.Certificate2096
-public import Certificates.Certificate2099
 public import Certificates.Certificate2100
-public import Certificates.Certificate2102
 public import Certificates.Certificate2104
 public import Certificates.Certificate2107
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public noncomputable section
 
@@ -22,24 +13,6 @@ namespace CFSG.Sporadic.HNOddCore
 
 open CFSG.Sporadic.HNSchreier CFSG.Sporadic.HNSchreier.Native CFSG.ONSchreier
 open CFSG.ONSchreier.Native CFSG.Sporadic.HNOddCore.Native Equiv
-
-open scoped Pointwise in
-theorem exists_conj_mem_of_index {G : Type*} [Group G] [Finite G] {P : Subgroup G}
-    (hP : IsPGroup 2 P) (hidx : ¬ 2 ∣ P.index) {e : G} (he : e ^ 2 = 1) :
-    ∃ g : G, g * e * g⁻¹ ∈ P := by
-  by_cases h1 : e = 1
-  · exact ⟨1, by rw [h1, mul_one, inv_one, mul_one]; exact P.one_mem⟩
-  have hord : orderOf e = 2 := orderOf_eq_prime he h1
-  have hE : IsPGroup 2 (Subgroup.zpowers e) :=
-    IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hord, pow_one])
-  obtain ⟨Q, hQ⟩ := hE.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G Q (hP.toSylow hidx)
-  refine ⟨g, ?_⟩
-  have h2 : MulAut.conj g • e ∈ MulAut.conj g • (Q : Subgroup G) :=
-    Subgroup.smul_mem_pointwise_smul e _ _ (hQ (Subgroup.mem_zpowers e))
-  rw [← Sylow.coe_subgroup_smul, hg, IsPGroup.toSylow_coe, MulAut.smul_def,
-    MulAut.conj_apply] at h2
-  exact h2
 
 theorem fix_of_conj_fix {G α : Type*} [Group G] [MulAction G α] {a b : G} {p : α}
     (h : (b⁻¹ * a * b) • p = p) : a • (b • p) = b • p := by
@@ -169,18 +142,10 @@ theorem card_PR :
     Nat.card PR = 32768 := by
   rw [Subgroup.card_map_of_injective C4.subtype_injective, card_Pc]
 
-theorem card_RH :
-    Nat.card RH = 546061824000000 := by
-  have h := card_of_split (C := ⊤) (K := ⊤) fun r =>
-    ⟨fun _ => (exists_jR_or r).imp (fun ⟨g, hg⟩ => ⟨g, Subgroup.mem_top g, hg⟩)
-      (fun ⟨g, hg⟩ => ⟨g, Subgroup.mem_top g, hg⟩), fun _ => Subgroup.mem_top r⟩
-  rw [Subgroup.card_top, Subgroup.card_top, card_JH] at h
-  exact h.trans (by norm_num)
-
 theorem index_PR :
     PR.index = 16664484375 := by
   have h := PR.card_mul_index
-  rw [card_PR, card_RH] at h
+  rw [card_PR, CFSG.Sporadic.HNSchreier.card_RH] at h
   generalize PR.index = x at h ⊢
   omega
 
@@ -203,7 +168,7 @@ theorem wit_parts :
       ¬ (InvData.witRep[w]! = 0 ∧ InvData.witKer[w]! = 0)) ∧
     (∀ w < 39, ∀ w' < 39, InvData.witRep[w]! = InvData.witRep[w']! →
       InvData.witKer[w]! = InvData.witKer[w']! → w = w') := by
-  have h := wit_cert
+  have h := CertificateChecks.KernelSpor.HN2093.facts2093
   unfold witCoverChecks at h
   simp only [Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩ := h

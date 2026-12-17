@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecBFacts21
 public import CFSG.Quasithin.Vol2.Ch11SecB21Cent
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -13,20 +14,6 @@ open scoped IsMulCommutative commutatorElement
 section General
 
 variable {G : Type} [Group G]
-
-theorem commutatorElement_mul_central_left {Q : Type*} [Group Q] (a b z : Q)
-    (hz : ∀ g : Q, g * z = z * g) : ⁅a * z, b⁆ = ⁅a, b⁆ := by
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * z * b * (a * z)⁻¹ * b⁻¹ = a * (z * b) * z⁻¹ * a⁻¹ * b⁻¹ := by group
-    _ = a * (b * z) * z⁻¹ * a⁻¹ * b⁻¹ := by rw [hz b]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
-
-theorem commutatorElement_mul_central_right {Q : Type*} [Group Q] (a b z : Q)
-    (hz : ∀ g : Q, g * z = z * g) : ⁅a, b * z⁆ = ⁅a, b⁆ := by
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * (b * z) * a⁻¹ * (b * z)⁻¹ = a * b * (z * a⁻¹) * z⁻¹ * b⁻¹ := by group
-    _ = a * b * (a⁻¹ * z) * z⁻¹ * b⁻¹ := by rw [hz a⁻¹]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
 
 theorem eq_or_central_of_normal [Finite G] {X N : Subgroup G} (hX : ⁅X, X⁆ = X)
     (hq : CFSG.IsQuasisimple (↥X ⧸ CFSG.pCore 2 ↥X)) (hNX : N ≤ X)
@@ -71,8 +58,8 @@ theorem eq_or_central_of_normal [Finite G] {X N : Subgroup G} (hX : ⁅X, X⁆ =
       obtain ⟨h₁, hh₁, z₁, hz₁, rfl⟩ := hHZ a
       obtain ⟨h₂, hh₂, z₂, hz₂, rfl⟩ := hHZ b
       have e : ⁅h₁ * z₁, h₂ * z₂⁆ = ⁅h₁, h₂⁆ := by
-        rw [commutatorElement_mul_central_left _ _ _ (Subgroup.mem_center_iff.mp hz₁),
-          commutatorElement_mul_central_right _ _ _ (Subgroup.mem_center_iff.mp hz₂)]
+        rw [m1f_comm_mul_left_central _ _ _ (Subgroup.mem_center_iff.mp hz₁),
+          comm_central_mul _ _ _ (Subgroup.mem_center_iff.mp hz₂)]
       rw [e, commutatorElement_def]
       exact H.mul_mem (H.mul_mem (H.mul_mem hh₁ hh₂) (H.inv_mem hh₁)) (H.inv_mem hh₂)
     set N' := N.subgroupOf X

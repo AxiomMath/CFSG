@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GU6Diag
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GU6Burg
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -56,7 +57,7 @@ theorem model_fix [Finite F] (hF : Nat.card F = (2 ^ 2) ^ 2) {g : ↥(StatedSU 6
   have hKC : J.map (MulAut.conj P).toMonoidHom ≤
       Subgroup.centralizer ({g'} : Set ↥(StatedSU 6 (2 ^ 2) F)) := by
     intro x hx
-    rw [mem_conj_map'] at hx
+    rw [gamma_le_of_le_lift_aux_mem_map_conj] at hx
     rw [hcentr]
     have hx' : x = P * (P⁻¹ * x * P) * P⁻¹ := by group
     rw [hx']
@@ -71,7 +72,7 @@ theorem model_fix [Finite F] (hF : Nat.card F = (2 ^ 2) ^ 2) {g : ↥(StatedSU 6
         c * j * c⁻¹ ∈ J.map (MulAut.conj P).toMonoidHom := by
     intro c hc j hj
     rw [hcentr] at hc
-    rw [mem_conj_map'] at hj ⊢
+    rw [gamma_le_of_le_lift_aux_mem_map_conj] at hj ⊢
     have hc0 : P⁻¹ * c * P ∈ Subgroup.centralizer ({g} : Set ↥(StatedSU 6 (2 ^ 2) F)) := by
       rw [hcentr]
       have h1 : c * g' = g' * c := hc.symm
@@ -108,7 +109,7 @@ theorem model_fix [Finite F] (hF : Nat.card F = (2 ^ 2) ^ 2) {g : ↥(StatedSU 6
   have hfix : ∀ x : ↥(StatedSU 6 (2 ^ 2) F), x ∈ Ug d l0 → αP x = x := by
     intro x hx
     have hxK : x ∈ J.map (MulAut.conj P).toMonoidHom := hUg hx
-    rw [mem_conj_map'] at hxK
+    rw [gamma_le_of_le_lift_aux_mem_map_conj] at hxK
     have h1 := hαJ _ hxK
     show P * α (P⁻¹ * x * P⁻¹⁻¹) * P⁻¹ = x
     rw [inv_inv, h1]

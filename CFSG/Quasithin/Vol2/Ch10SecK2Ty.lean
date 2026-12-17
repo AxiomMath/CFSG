@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecK2Tx
 public import CFSG.Quasithin.Vol2.Ch10SecK2Tv
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -35,11 +37,11 @@ theorem exists_equivJ {J V : Subgroup Γ} [IsMulCommutative ↥V]
     apply Subtype.ext
     show g * (f₀ w' : Γ) * g⁻¹ = (f₀ ⟨(k : MulAut ↥V) (w' : ↥V), hkw⟩ : Γ)
     rw [Subgroup.coe_equivMapOfInjective_apply, Subgroup.coe_equivMapOfInjective_apply]
-    exact (Setup.coe_conjAct_apply (G := Γ) (V := V) ⟨g, hJV hg⟩ w').symm
+    exact (F95gens_conjAct_apply (G := Γ) (V := V) ⟨g, hJV hg⟩ w').symm
   rw [h2, MulEquiv.trans_apply, MulEquiv.symm_apply_apply, MulEquiv.trans_apply, h1,
     MulEquiv.trans_apply, MulEquiv.symm_apply_apply, MulEquiv.trans_apply,
     Subgroup.coe_equivMapOfInjective_apply, Subgroup.coe_equivMapOfInjective_apply]
-  exact Setup.coe_conjAct_apply (G := Γ) (V := V) ⟨g, hJV hg⟩ (e w')
+  exact F95gens_conjAct_apply (G := Γ) (V := V) ⟨g, hJV hg⟩ (e w')
 
 section Case1ii
 
@@ -89,8 +91,8 @@ theorem torus_case1ii {R J L V₁ V : Subgroup Γ} {n m : ℕ} (hV : IsElemAbeli
     Subgroup.comap_map_eq_self_of_injective V.subtype_injective _
   have hinv : ∀ i, ∀ σ ∈ autOn J V, ∀ u ∈ I i, σ u ∈ I i :=
     fun i σ hσ u hu => (hreal i).2.2.2.1 ⟨σ, hσ⟩ u hu
-  have hJ₁ := Ch11.SecC.B51.le_normalizer_map_of_inv hJV (hinv 0)
-  have hJ₂ := Ch11.SecC.B51.le_normalizer_map_of_inv hJV (hinv 1)
+  have hJ₁ := H13.le_normalizer_map_of_invariant hJV (hinv 0)
+  have hJ₂ := H13.le_normalizer_map_of_invariant hJV (hinv 1)
   have h12 : (I 0).map V.subtype ⊓ (I 1).map V.subtype = ⊥ := by
     rw [← Subgroup.map_inf_eq _ _ _ V.subtype_injective,
       disjoint_iff.mp (hind.pairwiseDisjoint (by decide)), Subgroup.map_bot]
@@ -101,9 +103,9 @@ theorem torus_case1ii {R J L V₁ V : Subgroup Γ} {n m : ℕ} (hV : IsElemAbeli
     · exact le_sup_left
     · exact le_sup_right
   have hU : (I 0).map V.subtype ⊔ (I 1).map V.subtype = ⁅V, J⁆ := by
-    rw [← Subgroup.map_sup, h01, Ch11.SecC.B51.map_commV_autOn hJV]
-  have : IsMulCommutative ↥((I 0).map V.subtype) := Ch11.SecC.B51.isMulCommutative_of_le h₁
-  have : IsMulCommutative ↥((I 1).map V.subtype) := Ch11.SecC.B51.isMulCommutative_of_le h₂
+    rw [← Subgroup.map_sup, h01, H13.NQRigid.commV_autOn_map hJV]
+  have : IsMulCommutative ↥((I 0).map V.subtype) := isMulCommutative_of_le' h₁
+  have : IsMulCommutative ↥((I 1).map V.subtype) := isMulCommutative_of_le' h₂
   have hW2 : ∀ i, ∀ w : ↥((I i).map V.subtype), w ^ 2 = 1 := fun i w =>
     Subtype.ext (by simpa using hV.2 w (Subgroup.map_subtype_le _ w.2))
   have hHZ : ∀ {W : Subgroup Γ} [IsMulCommutative ↥W], ∀ h ∈ autOn J W,

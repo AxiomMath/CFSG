@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.Centralization
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.PrimeRecognition
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.NonabelianCube
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -13,21 +16,6 @@ namespace CFSG.SectionRank.Ccomm
 
 open Subgroup CFSG.Open CFSG.SectionRank Matrix
 open scoped commutatorElement
-
-theorem map_center_mulEquiv {G G' : Type*} [Group G] [Group G'] (e : G ≃* G') :
-    (center G).map e.toMonoidHom = center G' := by
-  ext h
-  constructor
-  · rintro ⟨g, hg, rfl⟩
-    rw [mem_center_iff]
-    intro h'
-    obtain ⟨g', rfl⟩ := e.surjective h'
-    simp only [MulEquiv.coe_toMonoidHom]
-    rw [← map_mul, ← map_mul, mem_center_iff.1 hg g']
-  · intro hh
-    refine ⟨e.symm h, mem_center_iff.2 fun g => e.injective ?_, by simp⟩
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact mem_center_iff.1 hh (e g)
 
 variable {p : ℕ} [hp : Fact p.Prime]
 
@@ -96,7 +84,7 @@ theorem critical_rank_two_action_recognition
     intro a _ b _
     apply (elemAutEquivGL e).injective
     rw [map_mul, map_mul]
-    exact GL_comm_of_le_one (by omega) _ _
+    exact gl_comm_of_le_one (by omega) _ _
   subst hk2'
   set ψ := elemAutEquivGL e with hψ
   set J' := J.map ψ.toMonoidHom with hJ'
@@ -108,7 +96,7 @@ theorem critical_rank_two_action_recognition
   have heJ : ∀ g : J, ((eJ g : J') : GL (Fin 2) (ZMod p)) = ψ g := fun _ => rfl
   obtain ⟨h5, hcen', hquasi', ⟨s, hs, hs5, hsp, ⟨eQ⟩⟩, -, -⟩ :=
     perfect_prime_linear_recognition hp2 J' hJ'ne
-  have hcenmap : (center J).map eJ.toMonoidHom = center J' := map_center_mulEquiv eJ
+  have hcenmap : (center J).map eJ.toMonoidHom = center J' := center_map_mulEquiv eJ
   let eQuot : J ⧸ center J ≃* J' ⧸ center J' := QuotientGroup.congr _ _ eJ hcenmap
   have hcenJ : ∀ g : J, g ∈ center J ↔ eJ g ∈ center J' := by
     intro g

@@ -6,6 +6,7 @@ public import CFSG.Sporadic.Schreier.J4SBinaryBase
 public import CFSG.Sporadic.Schreier.J4SCheck
 public import CFSG.Sporadic.Schreier.J4SCols
 public import CFSG.Sporadic.Schreier.J4SNative
+import Certificates.Kernel.J4Q.Mat
 
 public noncomputable section
 
@@ -18,7 +19,7 @@ open scoped Matrix
 theorem u_facts : (∀ j, u j ^ 2 = 1) ∧ (∀ i j, Commute (u i) (u j)) ∧
     ∀ a : Fin 11 → Fin 2, a ≠ 0 → (List.ofFn fun i => u i ^ (a i : ℕ)).prod ≠ 1 :=
   OpsSpecFacts.elem2_of_ok Sp φ φ_injective u (fun j => (Un j).1)
-    (fun j => ⟨(rep_u matFacts j).1, (rep_u matFacts j).2.2.1⟩) elemCheck_eq
+    (fun j => ⟨(rep_u CertificateChecks.KernelJ4Q.matFacts j).1, (rep_u CertificateChecks.KernelJ4Q.matFacts j).2.2.1⟩) elemCheck_eq
 
 theorem u_sq (j : Fin 11) : u j ^ 2 = 1 := u_facts.1 j
 
@@ -101,8 +102,8 @@ theorem x_conj_u
   rw [List.all_eq_true] at h
   have hj := h j (List.mem_finRange j)
   rw [Bool.and_eq_true] at hj
-  exact eq_of_rep (rep_mulP (rep_mulP (rep_x matFacts) (rep_u matFacts j))
-    (rep_invP (rep_x matFacts))) (rep_etaP matFacts _) hj.1
+  exact eq_of_rep (rep_mulP (rep_mulP (rep_x CertificateChecks.KernelJ4Q.matFacts) (rep_u CertificateChecks.KernelJ4Q.matFacts j))
+    (rep_invP (rep_x CertificateChecks.KernelJ4Q.matFacts))) (rep_etaP CertificateChecks.KernelJ4Q.matFacts _) hj.1
 
 theorem y_conj_u
     (j : Fin 11) : y * u j * y⁻¹ = η yColumns[j.val]! := by
@@ -111,8 +112,8 @@ theorem y_conj_u
   rw [List.all_eq_true] at h
   have hj := h j (List.mem_finRange j)
   rw [Bool.and_eq_true] at hj
-  exact eq_of_rep (rep_mulP (rep_mulP (rep_y matFacts) (rep_u matFacts j))
-    (rep_invP (rep_y matFacts))) (rep_etaP matFacts _) hj.2
+  exact eq_of_rep (rep_mulP (rep_mulP (rep_y CertificateChecks.KernelJ4Q.matFacts) (rep_u CertificateChecks.KernelJ4Q.matFacts j))
+    (rep_invP (rep_y CertificateChecks.KernelJ4Q.matFacts))) (rep_etaP CertificateChecks.KernelJ4Q.matFacts _) hj.2
 
 theorem conj_η_of_cols
     {g : J} {C : Array ℕ} (hg : ∀ j : Fin 11, g * u j * g⁻¹ = η C[j.val]!)
@@ -138,3 +139,24 @@ theorem y_conj_η
     (a : ℕ) : y * η a * y⁻¹ = η (app11 yColumns a) := conj_η_of_cols y_conj_u a
 
 end CFSG.Sporadic.J4Schreier
+
+end
+
+namespace CFSG.Quasithin.H13.J4Classes
+open CFSG.Sporadic.J4
+open CFSG.Sporadic.J4Schreier
+
+public theorem η_mul_self
+    (a : ℕ) : η a * η a = 1 := by rw [← η_xor, Nat.xor_self, η_zero]
+
+end CFSG.Quasithin.H13.J4Classes
+
+namespace CFSG.KC.J4FixC
+open CFSG.Sporadic.J4
+open CFSG.Sporadic.J4Schreier
+
+public theorem η_inv_self (a : ℕ) : (η a)⁻¹ = η a := by
+  have h : η a * η a = 1 := by rw [← η_xor, Nat.xor_self, η_zero]
+  exact inv_eq_of_mul_eq_one_right h
+
+end CFSG.KC.J4FixC

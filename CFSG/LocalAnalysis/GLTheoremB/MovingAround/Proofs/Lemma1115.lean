@@ -64,7 +64,7 @@ theorem exists_sylow_in_inter [Finite G] {M H : Subgroup G}
     ∃ R : Subgroup G, IsSylowIn 3 M R ∧ R ≤ H := by
   classical
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hOM : GLAPPrimeCoreOf 3 M ≤ M := Lemma1114.glaPPrimeCoreOf_le_self' M
+  have hOM : GLAPPrimeCoreOf 3 M ≤ M := HardMathSupport.Solomon.UniquenessMaximal.core_le_self M
   have hMh : M ⊓ H ≤ M := inf_le_left
   obtain ⟨P⟩ : Nonempty (Sylow 3 ↥(M ⊓ H)) := inferInstance
   set R : Subgroup G := P.toSubgroup.map (M ⊓ H).subtype with hRdef
@@ -90,14 +90,14 @@ theorem exists_sylow_in_inter [Finite G] {M H : Subgroup G}
   have hOM' : O ⊓ M = O := inf_eq_left.2 hOM
   have hqeq : barX 3 M (M ⊓ H) = barX 3 M M := by
     apply le_antisymm
-    · exact barX_mono (p := 3) (C := M) inf_le_left
+    · exact Lemma129.barX_mono129 (p := 3) (C := M) inf_le_left
     · have h1 : barX 3 M (⊤ : Subgroup G) ≤ barX 3 M (M ⊓ H) := by
         refine hcov.trans ?_
         have h2 := barX_inf_self (p := 3) M H
         rw [inf_comm] at h2
         exact le_of_eq h2.symm
       have h3 : barX 3 M (M : Subgroup G) ≤ barX 3 M (⊤ : Subgroup G) :=
-        barX_mono (p := 3) (C := M) le_top
+        Lemma129.barX_mono129 (p := 3) (C := M) le_top
       exact h3.trans h1
   rw [hqeq] at hMhcard
   rw [hOM'] at hMcard
@@ -149,7 +149,7 @@ theorem _root_.CFSG.LocalAnalysis.GLTheoremB.MovingAround.lemma1115_iii_of_input
   have hE4M : E4 ≤ M := hE4E.trans hEM.1.1.1
   have hE4p : IsPGroup 3 ↥E4 := CFSG.Open.IsElemAbelian.isPGroup hE4ab
   have hcop : Nat.Coprime 3 (Nat.card (GLAPPrimeCoreOf 3 M)) :=
-    sec11_glaPPrimeCoreOf_coprime M
+    HardMathSupport.Solomon.UniquenessMaximal.coprime_card_glaPPrimeCoreOf M
   obtain ⟨R, hRsyl, hRH⟩ := exists_sylow_in_inter hcop hcov
   obtain ⟨x, hx, S, hSp, hSM, hRS, hES⟩ :=
     exists_conj_le_pGroup' (p := 3) (K := M) (X := R) (Y := E4) hRsyl.1 hRsyl.2.1 hE4M hE4p
@@ -176,7 +176,7 @@ theorem _root_.CFSG.LocalAnalysis.GLTheoremB.MovingAround.lemma1115_iii_of_input
   have hB1H : B1 ≤ H := hB1R.trans hRH
   have hI1 := hG h H hH B1 hB1ek hB1H
   have hcovM : Covers 3 H M (jLayer a H) :=
-    le_trans hI1 (barX_mono (p := 3) (C := H) (inf_le_left.trans hcoreB1))
+    le_trans hI1 (Lemma129.barX_mono129 (p := 3) (C := H) (inf_le_left.trans hcoreB1))
   exact h.notM (hC h H hH hcovM)
 
 end Lemma1115

@@ -14,14 +14,6 @@ namespace CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.T517
 
 variable {Γ : Type*} [Group Γ]
 
-theorem map_conj_map_conj (J : Subgroup Γ) (a b : Γ) :
-    (J.map (MulAut.conj a).toMonoidHom).map (MulAut.conj b).toMonoidHom =
-      J.map (MulAut.conj (b * a)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext y
-  simp [mul_assoc]
-
 theorem mem_centralizer_sSup {T : Set (Subgroup Γ)} {x : Γ}
     (h : ∀ J ∈ T, ∀ j ∈ J, x * j = j * x) :
     x ∈ Subgroup.centralizer ((sSup T : Subgroup Γ) : Set Γ) := by
@@ -63,28 +55,6 @@ theorem centralizes_of_centralizes_inf [Finite Γ] {S : Set (Subgroup Γ)} {L A 
   rw [hyy, hyj] at hcoord
   calc x * j = (x * j * x⁻¹) * x := by group
     _ = j * x := by rw [← hcoord]
-
-theorem mem_normalizer_sSup_of_normalizes {T : Set (Subgroup Γ)} {v : Γ}
-    (hv : ∀ K ∈ T, v ∈ Subgroup.normalizer (K : Set Γ)) :
-    v ∈ Subgroup.normalizer ((sSup T : Subgroup Γ) : Set Γ) := by
-  have key : ∀ w : Γ, (∀ K ∈ T, w ∈ Subgroup.normalizer (K : Set Γ)) →
-      ∀ y ∈ sSup T, w * y * w⁻¹ ∈ sSup T := by
-    intro w hw
-    have : sSup T ≤ (sSup T).comap (MulAut.conj w).toMonoidHom :=
-      sSup_le fun K hK z hz => le_sSup hK ((Subgroup.mem_normalizer_iff.mp (hw K hK) z).mp hz)
-    exact fun y hy => this hy
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨key v hv y, fun hy => ?_⟩
-  have := key v⁻¹ (fun K hK => inv_mem (hv K hK)) _ hy
-  rwa [show v⁻¹ * (v * y * v⁻¹) * v⁻¹⁻¹ = y by group] at this
-
-theorem mem_normalizer_inf {X Y : Subgroup Γ} {g : Γ}
-    (hX : g ∈ Subgroup.normalizer (X : Set Γ)) (hY : g ∈ Subgroup.normalizer (Y : Set Γ)) :
-    g ∈ Subgroup.normalizer ((X ⊓ Y : Subgroup Γ) : Set Γ) := by
-  rw [Subgroup.mem_normalizer_iff] at hX hY ⊢
-  intro x
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, hX x, hY x]
 
 theorem mem_normalizer_centralizer_of_commute {E : Subgroup Γ} {v : Γ}
     (hv : ∀ a ∈ E, v * a = a * v) :

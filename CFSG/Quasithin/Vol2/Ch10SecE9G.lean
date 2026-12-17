@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecE9B
 public import CFSG.Quasithin.Vol2.Ch10SecE9C
 public import CFSG.Quasithin.Vol2.Ch10SecQ34LK
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -46,7 +49,7 @@ theorem pCoreOf_map_snd_eq_bot {φ : ↥Kc →* Q₁ × Q₂}
     exact hb'
   have hNV : X ≤ Subgroup.normalizer (V : Set G) := by
     intro g hg
-    refine C10P34.mem_normalizer_of_forall_conj_mem fun v hv => ?_
+    refine mem_normalizer_of_forall fun v hv => ?_
     obtain ⟨hvX, ⟨k, hk, rfl⟩⟩ := hv
     have hg' : φ₁ ⟨g, hXK hg⟩ ∈ Y₁ := ⟨⟨g, hXK hg⟩, hg, rfl⟩
     refine ⟨X.mul_mem (X.mul_mem hg hvX) (X.inv_mem hg),
@@ -121,7 +124,7 @@ theorem mem_normalizer_of_inner {X T : Subgroup G}
   have hgen : ∀ x ∈ X, Odd (orderOf x) → n * x * n⁻¹ ∈ X := by
     intro x hx hxo
     have hxK := hXK hx
-    have hx' := conj_mem_of_mem_normalizer hnK hxK
+    have hx' := conj_mem_of_mem_normalizer' hnK hxK
     refine C10P34.mem_of_odd_of_mem_map hker hON hXO hx' ?_ ?_
     · rw [show n * x * n⁻¹ = MulAut.conj n x from rfl, MulEquiv.orderOf_eq]
       exact hxo
@@ -134,6 +137,6 @@ theorem mem_normalizer_of_inner {X T : Subgroup G}
     refine (Subgroup.closure_le _).mpr ?_
     rintro _ ⟨x, ⟨hx, hxo⟩, rfl⟩
     exact hgen x hx hxo
-  exact C10P34.mem_normalizer_of_forall_conj_mem fun x hx => hle ⟨x, hx, rfl⟩
+  exact mem_normalizer_of_forall fun x hx => hle ⟨x, hx, rfl⟩
 
 end CFSG.Quasithin.Vol2.Ch10.SecB.E9

@@ -106,7 +106,7 @@ theorem Setting.compatible_sup_of_permute (h : Setting p A θ) {X Y : Subgroup G
     rw [hperm]
     exact hz
   obtain ⟨x, hx, y, hy, hxy, hxf, hyf⟩ := fixed_product_decomposition p h.prime S₀
-    (elementary_abelian_isPGroup p S₀ (elementary_abelian_of_le p h.elementary hS₀.1)) G X Y
+    (RankThreeCoreUniqueness.Helpers.elementary_isPGroup p S₀ (elementary_abelian_of_le p h.elementary hS₀.1)) G X Y
     (fun s e he => Subgroup.le_normalizer_iff.mp hX.1 s.1 (hS₀.1 s.2) e he)
     (fun s e he => Subgroup.le_normalizer_iff.mp hY.1 s.1 (hS₀.1 s.2) e he)
     ((h.coprime_card hX).of_dvd_right (Subgroup.card_dvd_of_le inf_le_left)) z

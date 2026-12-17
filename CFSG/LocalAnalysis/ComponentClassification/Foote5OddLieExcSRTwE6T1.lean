@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofQ81P2L33SRE1Comp
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneE2TwE6T1Row
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieExcTools
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 
 public noncomputable section
 
@@ -23,8 +26,8 @@ theorem outerCoreAt_of_component_induced {S : Type} [Group S] [Finite S] (hZ : c
   intro R hRodd hRi hRc r₁ h₁ r₂ h₂
   have hfix : ∀ r ∈ R, ∀ y ∈ X, r y = y := fun r hr _ hy =>
     fix_of_isComponentOf hRi hRc hZ hRodd hr hX hy
-  obtain ⟨z₁, hz₁, hr₁⟩ := hind r₁ (odd_orderOf_of_mem hRodd h₁) (hRi r₁ h₁) (hfix r₁ h₁)
-  obtain ⟨z₂, hz₂, hr₂⟩ := hind r₂ (odd_orderOf_of_mem hRodd h₂) (hRi r₂ h₂) (hfix r₂ h₂)
+  obtain ⟨z₁, hz₁, hr₁⟩ := hind r₁ (ABGTheoremB.odd_orderOf_of_mem hRodd h₁) (hRi r₁ h₁) (hfix r₁ h₁)
+  obtain ⟨z₂, hz₂, hr₂⟩ := hind r₂ (ABGTheoremB.odd_orderOf_of_mem hRodd h₂) (hRi r₂ h₂) (hfix r₂ h₂)
   refine MulEquiv.ext fun s => hΦ ?_
   rw [MulAut.mul_apply, MulAut.mul_apply, hr₁, hr₂, hr₂, hr₁]
   calc z₁ * (z₂ * Φ s * z₂⁻¹) * z₁⁻¹ = (z₁ * z₂) * Φ s * (z₁ * z₂)⁻¹ := by group
@@ -86,7 +89,7 @@ theorem outerCoreAt_t1 {p f : ℕ} [Fact p.Prime] {K : Type} [Field K] [Finite K
       have h := hCAn y⁻¹ (inv_mem (hNle hy)) _ hv
       rwa [show y⁻¹ * (y * v * y⁻¹) * y⁻¹⁻¹ = v by group] at h
   obtain ⟨hX, -⟩ := HarrisLit.L33.SR.E1.isComponentOf_oddFixed_of_map (MulAut.conj t) Φ hΦinj
-    hmap hCAH hCAnorm.isSubnormal (HarrisLit.L33.SR.E1.gw_isQuasisimple_of_isQuasisimple hqCA)
+    hmap hCAH hCAnorm.isSubnormal (Quasithin.SBc3.gwQuasisimple hqCA)
   refine outerCoreAt_of_component_induced (exceptional_fixed_center_trivial TwistTag.E6 K σ) hX
     hΦinj (Set.range (rootDiagUnit TwistTag.E6.tag)) ?_ ?_
   · intro r hr _ hfix

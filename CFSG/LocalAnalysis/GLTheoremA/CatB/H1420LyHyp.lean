@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.BMTypeGen3
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.BMTypeRows
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -30,7 +31,7 @@ theorem typeHyp3_mcl (hOrd : SporadicOrdersTable) (hOut : SporadicOuterLeTwo)
       rw [Nat.card_congr e.toEquiv, hOrd .McL]
       rfl
     have hnab : ∃ a b : T, a * b ≠ b * a :=
-      S8.HNRows.exists_noncomm_of_simple (by rw [hcard]; norm_num)
+      RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card (by rw [hcard]; norm_num)
     have h2 : Nat.card (Outer T) ≤ 2 := hOut T inferInstance hnab .McL ⟨e⟩
     have hpos : 0 < Nat.card (Outer T) := by
       have : Finite (MulAut T) :=

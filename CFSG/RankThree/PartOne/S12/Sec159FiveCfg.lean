@@ -47,7 +47,7 @@ theorem Cfg5.pow_E (h : Cfg5 p X E A P N θ x) : ∀ e ∈ E, e ^ p = 1 := fun e
   exact CFSG.elemPow_eq_one_of_isElementaryAbelian (p := p) (A := E) e he
 
 theorem Cfg5.Ael (h : Cfg5 p X E A P N θ x) : IsElementaryAbelian p ↥A :=
-  Sec159.isElementaryAbelian_of_le h.Eel h.AE
+  AlphaTheory.isElementaryAbelian_of_le_alpha h.Eel h.AE
 
 theorem Cfg5.orderOf_x (h : Cfg5 p X E A P N θ x) : orderOf x = p := by
   have : Fact p.Prime := ⟨h.prime⟩

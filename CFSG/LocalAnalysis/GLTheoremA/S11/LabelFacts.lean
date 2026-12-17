@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.S11.InputsElim
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -40,14 +42,6 @@ structure Excl13 (p : ℕ) (lab : GLALabel) : Prop extends Excl12 p lab where
 structure Excl (p : ℕ) (lab : GLALabel) : Prop extends Excl13 p lab where
   l14 : ¬ (lab.tag = .twA ∧ lab.rank = 5 ∧ 2 ≤ lab.n)
 
-theorem not_dvd_pow_sub_add {p n : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h1 : p ∣ 2 ^ n - 1) (h2 : p ∣ 2 ^ n + 1) : False := by
-  have h3 : p ∣ (2 ^ n + 1) - (2 ^ n - 1) := Nat.dvd_sub h2 h1
-  have h4 : (2 ^ n + 1) - (2 ^ n - 1) = 2 := by
-    have : 1 ≤ 2 ^ n := Nat.one_le_two_pow
-    omega
-  rw [h4] at h3
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 h3)
-
 theorem dvd_two_pow_sub_one_of_dvd {p a b : ℕ} (hab : a ∣ b) (h : p ∣ 2 ^ a - 1) : p ∣ 2 ^ b - 1 := by
   obtain ⟨k, rfl⟩ := hab
   have h1 : 1 ≤ 2 ^ a := Nat.one_le_two_pow
@@ -56,16 +50,6 @@ theorem dvd_two_pow_sub_one_of_dvd {p a b : ℕ} (hab : a ∣ b) (h : p ∣ 2 ^ 
     rw [pow_mul]
     simpa using h2.pow k
   exact (Nat.modEq_iff_dvd' Nat.one_le_two_pow).1 h3
-
-theorem two_le_of_dvd_two_pow_sub_one {p n : ℕ} (hp : p.Prime) (hn : 1 ≤ n) (h : p ∣ 2 ^ n - 1) : 2 ≤ n := by
-  by_contra hlt
-  have h1 : n = 1 := by omega
-  subst h1
-  have h2 : p ∣ 1 := by simpa using h
-  exact hp.one_lt.ne' (Nat.dvd_one.1 h2)
-
-private theorem three_dvd_two_pow_add_one {n : ℕ} (hn : Odd n) : 3 ∣ 2 ^ n + 1 := by
-  simpa using hn.nat_add_dvd_pow_add_pow 2 1
 
 theorem lab_eq_of {lab : GLALabel} {t : GLALieTag} {r n : ℕ} (ht : lab.tag = t) (hr : lab.rank = r) (hn : lab.n = n) :
     lab = ⟨t, r, n⟩ := by
@@ -302,7 +286,7 @@ theorem lemma1012a (hs : LStep m p lab p' lab' labJ) (htw : lab.tag = .twE6) (hn
       · have := eF4 htf hn2'; omega
       · have := eE7 hte7 hn2'; omega
       · have := eE8 hte8 hn2'; omega
-    · exact not_dvd_pow_sub_add ht'.prime ht'.odd (dvd_two_pow_sub_one_of_dvd hdvd hdiv) hp'n
+    · exact not_dvd_both ht'.prime ht'.odd (dvd_two_pow_sub_one_of_dvd hdvd hdiv) hp'n
     · rcases hc with ⟨htg, hr⟩ | htg
       · obtain ⟨-, -, -, -, eA52, -⟩ := ht'.e
         have := eA52 (lab_eq_of htg hr h2) trivial
@@ -353,7 +337,7 @@ theorem lemma1013 (hs : LStep m p lab p' lab' labJ) (hA : TypeA p lab) (hx : Exc
         · exfalso
           have hd := hA'.2
           rw [h] at hd
-          exact not_dvd_pow_sub_add ht'.prime ht'.odd hp'n hd
+          exact not_dvd_both ht'.prime ht'.odd hp'n hd
       exact hIH hA' hlt
     · rcases hb with ⟨htg, hr⟩ | htg
       · have := hneg.2.1 ⟨htg, hr⟩
@@ -368,7 +352,7 @@ theorem lemma1013 (hs : LStep m p lab p' lab' labJ) (hA : TypeA p lab) (hx : Exc
     rcases hrel with ⟨htg, hrk⟩ | ⟨-, -, -, hjt⟩
     · rcases ht'.l110.cases with hA' | ⟨hb, hdiv⟩ | ⟨hc, h2, -, hp5⟩ | ⟨h1, h2, h3, h4⟩ | ⟨h1, h2, h3⟩
       · have h1 := dvd_two_pow_sub_one_of_dvd (Dvd.intro_left p hn'.symm) hp'n
-        exact not_dvd_pow_sub_add ht'.prime ht'.odd h1 hA'.2
+        exact not_dvd_both ht'.prime ht'.odd h1 hA'.2
       all_goals rcases hcJ.2 with h | h | ⟨h, hr3⟩ <;> simp_all [TypeA]
     · rcases hcJ.2 with h | h | ⟨h, hr3⟩ <;> rw [h] at hjt <;> simp at hjt
 
@@ -387,7 +371,7 @@ theorem lemma1014 (hs : LStep m p lab p' lab' labJ) (hU : lab.tag = .twA ∧ lab
   · rw [hJn] at hdvd
     rcases ht'.l110.cases with hA' | ⟨hb, hdiv⟩ | ⟨hc, h2, -, hp5⟩ | ⟨h1, h2, h3, h4⟩ | ⟨h1, h2, h3⟩
     · exact hx.l13 hA'
-    · exact not_dvd_pow_sub_add ht'.prime ht'.odd (dvd_two_pow_sub_one_of_dvd hdvd hdiv) hp'n
+    · exact not_dvd_both ht'.prime ht'.odd (dvd_two_pow_sub_one_of_dvd hdvd hdiv) hp'n
     · rcases hc with ⟨htg', hr'⟩ | htg'
       · exact hx.l10i ⟨hp5, lab_eq_of htg' hr' h2⟩
       · exact hx.l12b (lab_eq_of htg' (rank_zero_of_lam ht'.lam (Or.inl htg')) h2)

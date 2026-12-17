@@ -1,6 +1,8 @@
 module
 
 public import CFSG.SignalizerFunctorTheorem.MinimalAction.HallHigman
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -11,25 +13,6 @@ namespace CFSG.SignalizerFunctorTheorem.MinimalAction
 section Auxiliary
 
 variable {G : Type*} [Group G]
-
-private theorem mem_normalizer_commutator_self {P : Subgroup G} {n : G}
-    (hn : n ∈ Subgroup.normalizer (P : Set G)) :
-    n ∈ Subgroup.normalizer ((⁅P, P⁆ : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hn
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, Subgroup.map_commutator, hn]
-
-private theorem commutatorElement_mul_mul_of_commute {z₁ z₂ a b : G} (h₁a : Commute z₁ a)
-    (h₁b : Commute z₁ b) (h₂a : Commute z₂ a) (h₂b : Commute z₂ b) (h₁₂ : Commute z₁ z₂) :
-    ⁅z₁ * a, z₂ * b⁆ = ⁅a, b⁆ := by
-  have hcomm : ∀ {z : G}, Commute z a → Commute z b → Commute z ⁅a, b⁆ := by
-    intro z hza hzb
-    rw [commutatorElement_def]
-    exact ((hza.mul_right hzb).mul_right hza.inv_right).mul_right hzb.inv_right
-  have h2 : ⁅a, z₂ * b⁆ = ⁅a, b⁆ := by
-    rw [commutatorElement_mul_right_eq_mul_conj, h₂a.symm.commutator_eq, one_mul,
-      (hcomm h₂a h₂b).mul_inv_cancel]
-  rw [commutatorElement_mul_left_eq_conj_mul, h2, (h₁₂.mul_right h₁b).commutator_eq, mul_one,
-    (hcomm h₁a h₁b).mul_inv_cancel]
 
 private theorem dvd_card_of_forall_dvd_index_stabilizer {B X : Type*} [Group B] [MulAction B X]
     [Finite X] {n : ℕ} (hn : ∀ a : X, n ∣ (MulAction.stabilizer B a).index) :

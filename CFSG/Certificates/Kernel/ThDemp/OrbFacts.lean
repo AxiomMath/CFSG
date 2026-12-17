@@ -70,7 +70,7 @@ private theorem jz_rep_lt {x : ℕ} (hx : x < 2 ^ 64) (n : ℕ) : rep x 64 n < 2
 
 private theorem jz_rep_succ {x : ℕ} (hx : x < 2 ^ 64) (n : ℕ) :
     rep x 64 (n + 1) = 2 ^ (64 * n) * x + rep x 64 n := by
-  rw [Nat.two_pow_add_eq_or_of_lt (jz_rep_lt hx n) x, Rows.rep_succ_eq, Nat.shiftLeft_eq,
+  rw [Nat.two_pow_add_eq_or_of_lt (jz_rep_lt hx n) x, Spec.rep_succ_eq, Nat.shiftLeft_eq,
     Nat.mul_comm x (2 ^ (64 * n)), Nat.or_comm]
 
 private theorem jz_mul_rep {k : ℕ} (hk : k < 2 ^ 64) : ∀ n, k * rep 1 64 n = rep k 64 n
@@ -201,7 +201,7 @@ private theorem batch_recAnd {P : List ℕ → Bool} : ∀ gs : List (List ℕ),
     ∀ g ∈ gs, P g = true
   | [], _, g, hg => by simp at hg
   | _ :: gs, h, g, hg => by
-    obtain ⟨h1, h2⟩ := Unfold.andB_split h
+    obtain ⟨h1, h2⟩ := Spec.andB_split h
     rcases List.mem_cons.1 hg with rfl | hg
     · exact h1
     · exact batch_recAnd gs h2 g hg
@@ -234,18 +234,18 @@ private theorem batch_core {H C KY KX y3 : ℕ} {gs : List (List ℕ)}
             (maskOf g.tail))) ih) gs) = true) :
     ∀ p < 512, ∀ y < 26040, keyAt KX p = keyAt KY y →
       ∃ g ∈ gs, lget g 0 = 512 * y3 + p ∧ ∃ e ∈ g.tail, e >>> 25 = y := by
-  obtain ⟨h1, h2⟩ := Unfold.andB_split h
+  obtain ⟨h1, h2⟩ := Spec.andB_split h
   intro p hp y hy hmatch
   obtain ⟨hclear, hHbit⟩ := batch_match hH hC hy hmatch
   have hflag : bitB (flagsOf gs) p = true := by
     cases hb : bitB (flagsOf gs) p
     · exfalso
-      have h3 := Unfold.allBelow_spec h1 (by decide) p hp
+      have h3 := allBelow_demp h1 (by decide) p hp
       rw [hb] at h3
       exact batch_match_ne hH hC hy hmatch (Nat.eq_of_beq_eq_true h3)
     · rfl
   obtain ⟨g, hg, hgp⟩ := batch_flagsOf gs p (batch_testBit_of_bitB hflag)
-  obtain ⟨h6, h7⟩ := Unfold.andB_split (batch_recAnd gs h2 g hg)
+  obtain ⟨h6, h7⟩ := Spec.andB_split (batch_recAnd gs h2 g hg)
   have hdiv : lget g 0 / 512 = y3 := Nat.eq_of_beq_eq_true h6
   have hmask : jz H C KY (keyAt KX (lget g 0 % 512)) ^^^ H = maskOf g.tail :=
     Nat.eq_of_beq_eq_true h7
@@ -262,7 +262,7 @@ private theorem batch_cross_core {H C KY KX : ℕ}
     ∀ p < 512, ∀ y < 26040, keyAt KX p ≠ keyAt KY y := by
   intro p hp y hy hmatch
   exact batch_match_ne hH hC hy hmatch
-    (Nat.eq_of_beq_eq_true (Unfold.allBelow_spec h (by decide) p hp))
+    (Nat.eq_of_beq_eq_true (allBelow_demp h (by decide) p hp))
 
 end BatchHelpers
 
@@ -322,8 +322,8 @@ private theorem low_pairOK {Z W : Nat → Nat} {x e : Nat} (h : pairOK D Z W x e
     x < 12288 ∧ e >>> 25 < 26040 ∧ ∃ G, combChk D.rm (Z x) (W (e >>> 25)) G = true := by
   change andB (Nat.blt x 12288) (andB (Nat.blt (e >>> 25) 26040)
     (combChk D.rm (Z x) (W (e >>> 25)) (bitsN e 0 25))) = true at h
-  obtain ⟨h1, h2⟩ := Unfold.andB_split h
-  obtain ⟨h2, h3⟩ := Unfold.andB_split h2
+  obtain ⟨h1, h2⟩ := Spec.andB_split h
+  obtain ⟨h2, h3⟩ := Spec.andB_split h2
   exact ⟨Nat.blt_eq.mp h1, Nat.blt_eq.mp h2, _, h3⟩
 
 private theorem low_groupRun_cons {Z W : Nat → Nat} {x e : Nat} {es : List Nat} {prev : Nat}
@@ -336,7 +336,7 @@ private theorem low_groupRun_cons {Z W : Nat → Nat} {x e : Nat} {es : List Nat
   cases hb : andB (Nat.blt prev (low_code (x, e >>> 25))) (pairOK D Z W x e)
   · rw [hc, hb] at h
     exact absurd h (lt_irrefl 0)
-  · obtain ⟨h1, h2⟩ := Unfold.andB_split hb
+  · obtain ⟨h1, h2⟩ := Spec.andB_split hb
     exact ⟨h1, h2, by rw [hc, hb]⟩
 
 private theorem low_groupRun {Z W : Nat → Nat} {x : Nat} :
@@ -471,7 +471,7 @@ theorem lowChk_sound {i : Nat} (h : lowChk D O i = true) :
   unfold lowChk at h
   beta_reduce at h
   rw [Batches.strictB_eq] at h
-  obtain ⟨h1, h2⟩ := Unfold.andB_split h
+  obtain ⟨h1, h2⟩ := Spec.andB_split h
   have hlen : pairsLen (lgetL3 O.grp i) = lget O.sb i := Nat.eq_of_beq_eq_true h1
   cases hc : Nat.blt 1000 (lget O.sb i)
   · rw [hc] at h2
@@ -537,7 +537,7 @@ private theorem orb_qBuild_succ (m : ℕ) :
   have e : qBuild D O (m + 1) = strictN (qBuild D O m) (fun S' => S' ||| (mulB (cR 5) D.rm
       (ptAt S' (lget O.par (m + 1) &&& 255)) (gen D (lget O.par (m + 1) >>> 8))) <<<
       (1280 * (m + 1))) := rfl
-  exact e.trans (Lanes.strictN_eq _ _)
+  exact e.trans (KS.Ord.strictN_eqO _ _)
 
 private theorem orb_qBuild_lt (hrm : D.rm = 2 ^ 248 - 1) (h9 : pt D O 9 < 2 ^ 1280) :
     ∀ m, qBuild D O m < 2 ^ (1280 * (m + 1))
@@ -632,15 +632,15 @@ theorem orbChk_sound (h : orbChk D O = true) (hrm : D.rm = 2 ^ 248 - 1)
   have hstab : ∀ k ≤ 247, ptAt (qStack D O) k = ptAt (qBuild D O k) k := fun k hk =>
     orb_ptAt_stable D O hrm h9 hk
   unfold orbChk at h
-  obtain ⟨hfx, h⟩ := Unfold.andB_split h
-  obtain ⟨-, h⟩ := Unfold.andB_split h
-  obtain ⟨-, h⟩ := Unfold.andB_split h
-  obtain ⟨-, h⟩ := Unfold.andB_split h
-  obtain ⟨hpar, h⟩ := Unfold.andB_split h
+  obtain ⟨hfx, h⟩ := Spec.andB_split h
+  obtain ⟨-, h⟩ := Spec.andB_split h
+  obtain ⟨-, h⟩ := Spec.andB_split h
+  obtain ⟨-, h⟩ := Spec.andB_split h
+  obtain ⟨hpar, h⟩ := Spec.andB_split h
   simp only [Batches.strictB_eq] at h
-  obtain ⟨hord, h⟩ := Unfold.andB_split h
-  obtain ⟨hkey, h⟩ := Unfold.andB_split h
-  obtain ⟨hedge, hfix⟩ := Unfold.andB_split h
+  obtain ⟨hord, h⟩ := Spec.andB_split h
+  obtain ⟨hkey, h⟩ := Spec.andB_split h
+  obtain ⟨hedge, hfix⟩ := Spec.andB_split h
   refine ⟨Nat.eq_of_beq_eq_true hfx, ?_, ?_, ?_, ?_, ?_⟩
   ·
     rw [hstab 0 (by omega)]
@@ -651,7 +651,7 @@ theorem orbChk_sound (h : orbChk D O = true) (hrm : D.rm = 2 ^ 248 - 1)
     intro k hk0 hk
     obtain ⟨m, rfl⟩ : ∃ m, k = m + 1 := ⟨k - 1, by omega⟩
     have hm : m < 247 := by omega
-    obtain ⟨hp1, hp2⟩ := Unfold.andB_split (Unfold.allBelow_spec hpar (by decide) m hm)
+    obtain ⟨hp1, hp2⟩ := Spec.andB_split (allBelow_demp hpar (by decide) m hm)
     have hp1' : lget O.par (m + 1) &&& 255 < m + 1 := Nat.blt_eq.mp hp1
     refine ⟨lget O.par (m + 1) &&& 255, hp1', lget O.par (m + 1) >>> 8, Nat.blt_eq.mp hp2, ?_⟩
     rw [hstab (m + 1) (by omega), (orb_ptAt_succ D O hrm h9 m).2, hstab _ (by omega),
@@ -662,7 +662,7 @@ theorem orbChk_sound (h : orbChk D O = true) (hrm : D.rm = 2 ^ 248 - 1)
         combChk D.rm (mulB (cR 5) D.rm (ptAt (qStack D O) (t >>> 1)) (gen D (t &&& 1)))
           (ptAt (qStack D O) (lget O.edges t &&& 255)) (lget O.edges t >>> 8) = true := by
       intro t ht
-      obtain ⟨h1, h2⟩ := Unfold.andB_split (Unfold.allBelow_spec hedge (by decide) t ht)
+      obtain ⟨h1, h2⟩ := Spec.andB_split (allBelow_demp hedge (by decide) t ht)
       exact ⟨Nat.blt_eq.mp h1, h2⟩
     obtain ⟨he1, he2⟩ := he (2 * q + g) (by omega)
     have e1 : (2 * q + g) >>> 1 = q := by omega
@@ -672,12 +672,12 @@ theorem orbChk_sound (h : orbChk D O = true) (hrm : D.rm = 2 ^ 248 - 1)
   ·
     refine orb_key_inj (lget O.ord) (keyAt (keys248 D (qStack D O))) (fun t ht => ?_)
       (fun t ht => ?_)
-    · exact Nat.blt_eq.mp (Unfold.allBelow_spec hord (by decide) t ht)
-    · exact Nat.blt_eq.mp (Unfold.allBelow_spec hkey (by decide) t ht)
+    · exact Nat.blt_eq.mp (allBelow_demp hord (by decide) t ht)
+    · exact Nat.blt_eq.mp (allBelow_demp hkey (by decide) t ht)
   ·
     intro k hk e
     by_contra hmem
-    have hk' := Unfold.allBelow_spec hfix (by decide) k hk
+    have hk' := allBelow_demp hfix (by decide) k hk
     have hb : bitB (bitsOf O.fx5) k = false := by
       cases hb : bitB (bitsOf O.fx5) k
       · rfl

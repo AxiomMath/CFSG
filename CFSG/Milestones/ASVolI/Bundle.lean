@@ -12,7 +12,6 @@ public import CFSG.Milestones.ASVolI.A4
 public import CFSG.Milestones.ASVolI.A5
 public import CFSG.Milestones.ASVolI.A6
 public import CFSG.Milestones.ASVolI.B1
-public import CFSG.Milestones.ASVolI.B1Holds
 public import CFSG.Milestones.ASVolI.B2
 public import CFSG.Milestones.ASVolI.B3
 public import CFSG.Milestones.ASVolI.B4
@@ -22,7 +21,6 @@ public import CFSG.Milestones.ASVolI.B4Natural
 public import CFSG.Milestones.ASVolI.B4SmallModules
 public import CFSG.Milestones.ASVolI.B5
 public import CFSG.Milestones.ASVolI.B6
-public import CFSG.Milestones.ASVolI.B6Holds
 public import CFSG.Milestones.ASVolI.B6Baumann
 public import CFSG.Milestones.ASVolI.B7
 public import CFSG.Milestones.ASVolI.C1
@@ -64,14 +62,10 @@ public import CFSG.Milestones.ASVolI.F1
 public import CFSG.Milestones.ASVolI.F2
 public import CFSG.Milestones.ASVolI.F3
 public import CFSG.Milestones.ASVolI.F4
-public import CFSG.Milestones.ASVolI.F411
-public import CFSG.Milestones.ASVolI.F423
 public import CFSG.Milestones.ASVolI.F429
-public import CFSG.Milestones.ASVolI.F431Lemmas
 public import CFSG.Milestones.ASVolI.F435
 public import CFSG.Milestones.ASVolI.F437
 public import CFSG.Milestones.ASVolI.F438
-public import CFSG.Milestones.ASVolI.F48
 public import CFSG.Milestones.ASVolI.F4Aut
 public import CFSG.Milestones.ASVolI.F4Conjugacy
 public import CFSG.Milestones.ASVolI.F4Corollaries
@@ -207,11 +201,9 @@ public import CFSG.LieType.SeitzGeneration.ExcVacuousTits
 public import CFSG.LieType.SeitzGeneration.Hyper
 public import CFSG.LieType.SeitzGeneration.HyperBridge
 public import CFSG.LieType.SeitzGeneration.OrthExLift
-public import CFSG.LieType.Universal.Spin
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.JStarElimLieGeneric
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.JStarElimThree
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanDiagOuterE6Adj
-public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanMonsterThreeCase
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanMonsterThreeIdent
 public import CFSG.LocalAnalysis.AGLEmbedding.Norton.OrdinaryProofs.MonsterCarrierSimple
 public import CFSG.LocalAnalysis.AGLEmbedding.Norton.OrdinaryProofs.MonsterCaseThreeAssembly
@@ -248,12 +240,9 @@ public import CFSG.Quasithin.Background.C31Open
 public import CFSG.Quasithin.Background.C48Inputs
 public import CFSG.Quasithin.Background.F7TwoFix
 public import CFSG.Quasithin.Background.G117Lt5
-public import CFSG.Quasithin.Background.G8
 public import CFSG.Quasithin.Background.H12OneHatM22
-public import CFSG.Quasithin.Background.Harris.Ln2.Final
 public import CFSG.Quasithin.Background.RonanF57Nsu
 public import CFSG.Quasithin.Background.RonanF918FiveO2
-public import CFSG.Quasithin.Background.RonanG73Certs
 public import CFSG.Quasithin.Background.SimsG4OrthPlusOmega
 public import CFSG.Quasithin.Background.SzG11SSeven
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtH23P4OutBase
@@ -293,7 +282,6 @@ public import CFSG.Quasithin.Vol2.Ch11SecB35F
 public import CFSG.Quasithin.Vol2.Ch11SecB414Z
 public import CFSG.Quasithin.Vol2.Ch11SecBK5Base10
 public import CFSG.Quasithin.Vol2.Ch11SecBK5Base12
-public import CFSG.Quasithin.Vol2.Ch11SecD552
 public import CFSG.Quasithin.Vol2.Ch11SecD556
 public import CFSG.Quasithin.Vol2.Ch11SecD556I
 public import CFSG.Quasithin.Vol2.Ch11SecS12R
@@ -306,8 +294,6 @@ public import CFSG.Quasithin.Vol2.KGFact12614NoFF
 public import CFSG.Quasithin.Vol2.KGFact12618
 public import CFSG.Quasithin.Vol2.KGFact12618c
 public import CFSG.Quasithin.Vol2.KGFact1262
-public import CFSG.Quasithin.Vol2.KGFactC31HeRefBase
-public import CFSG.Quasithin.Vol2.KGFactC31M23RefBase
 public import CFSG.RankThree.Chevalley.SteinbergBID4CentralKernel
 public import CFSG.RankThree.Lattice.SteinbergBIE6EvenBruhat
 public import CFSG.RankThree.Lattice.SteinbergBIE6OrderThreeTools
@@ -331,8 +317,6 @@ public import CFSG.SignalizerFunctorTheorem.CatalogBridge.FixedFieldCard
 public import CFSG.SignalizerFunctorTheorem.CatalogBridge.NormalFormStabilizer
 public import CFSG.Sporadic.Recognition.LyonsFinalDist2
 public import Certificates.Certificate19780
-public import Certificates.Certificate19800
-public import Certificates.Certificate295200
 public import Certificates.Certificate310101
 public import Certificates.Certificate490011
 public import Certificates.Certificate490012
@@ -343,6 +327,11 @@ public import Certificates.Certificate7227
 public import Certificates.Certificate7247
 public import Certificates.Certificate7260
 public import Certificates.Data.CFSGNative.J4Tree.Top
+public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.B113K.Holds
+public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.B69Full.Holds
+public import CFSG.LocalAnalysis.RankThreeTheoremC.D1AlphaListLiftsG2Data
+public import CFSG.Milestones.ASVolI.F411.TMain
+public import CFSG.Milestones.ASVolI.F4N.L23Top
 
 public section
 
@@ -1171,7 +1160,7 @@ theorem partone_holds
   b_1_10 := CFSG.ASVolI.as_B_1_10
   b_1_11 := CFSG.ASVolI.as_B_1_11
   b_1_12 := CFSG.ASVolI.as_B_1_12
-  b_1_13 := CFSG.ASVolI.as_B_1_13
+  b_1_13 := CFSG.Quasithin.b_1_13_holds
   b_2_2 := CFSG.ASVolI.as_B_2_2
   b_2_3 := CFSG.ASVolI.as_B_2_3
   b_2_4 := CFSG.ASVolI.as_B_2_4
@@ -1219,7 +1208,7 @@ theorem partone_holds
   b_6_5 := CFSG.ASVolI.as_B_6_5
   b_6_6 := CFSG.ASVolI.as_B_6_6
   b_6_8 := CFSG.ASVolI.as_B_6_8
-  b_6_9 := CFSG.ASVolI.as_B_6_9
+  b_6_9 := CFSG.Quasithin.b_6_9_holds
   b_6_10 := CFSG.ASVolI.as_B_6_10
   b_7_1 := CFSG.ASVolI.as_B_7_1
   b_7_2 := CFSG.ASVolI.as_B_7_2
@@ -1433,7 +1422,7 @@ theorem partthree_holds
   e_6_27 := CFSG.ASVolI.as_E_6_27
   e_6_28 := CFSG.ASVolI.as_E_6_28
   f_1_2 := CFSG.ASVolI.as_F_1_2
-  f_1_3 := CFSG.ASVolI.as_F_1_3
+  f_1_3 := f13_main
   f_1_5 := CFSG.ASVolI.as_F_1_5
   f_1_6 := CFSG.ASVolI.as_F_1_6
   f_1_10 := CFSG.ASVolI.as_F_1_10
@@ -1457,33 +1446,33 @@ theorem partthree_holds
   f_4_4 := CFSG.ASVolI.as_F_4_4
   f_4_5 := CFSG.ASVolI.as_F_4_5
   f_4_6 := CFSG.ASVolI.as_F_4_6
-  f_4_8 := CFSG.ASVolI.as_F_4_8
+  f_4_8 := CFSG.ASVolI.burnsideF48d_F_4_8
   f_4_9 := CFSG.ASVolI.as_F_4_9
-  f_4_11 := CFSG.ASVolI.as_F_4_11
+  f_4_11 := CFSG.ASVolI.burnsideF411T_F_4_11
   f_4_12 := CFSG.ASVolI.as_F_4_12
   f_4_13 := CFSG.ASVolI.as_F_4_13
   f_4_14 := CFSG.ASVolI.as_F_4_14
   f_4_15 := CFSG.ASVolI.as_F_4_15
   f_4_16 := CFSG.ASVolI.as_F_4_16
-  f_4_17 := CFSG.ASVolI.as_F_4_17
+  f_4_17 := CFSG.ASVolI.burnsideF48d_F_4_17
   f_4_19 := CFSG.ASVolI.as_F_4_19
   f_4_20 := CFSG.ASVolI.as_F_4_20
   f_4_21 := CFSG.ASVolI.as_F_4_21
   f_4_22 := CFSG.ASVolI.as_F_4_22
-  f_4_23 := CFSG.ASVolI.as_F_4_23
+  f_4_23 := CFSG.ASVolI.burnsideF423s_F_4_23
   f_4_24 := CFSG.ASVolI.as_F_4_24
   f_4_25 := CFSG.ASVolI.as_F_4_25
   f_4_26 := CFSG.ASVolI.as_F_4_26
   f_4_27 := CFSG.ASVolI.as_F_4_27
   f_4_29 := CFSG.ASVolI.as_F_4_29
   f_4_30 := CFSG.ASVolI.as_F_4_30
-  f_4_33 := CFSG.ASVolI.as_F_4_33
+  f_4_33 := CFSG.ASVolI.burnsideF4m_F_4_33
   f_4_34 := CFSG.ASVolI.as_F_4_34
   f_4_35 := CFSG.ASVolI.as_F_4_35
-  f_4_36 := CFSG.ASVolI.as_F_4_36
+  f_4_36 := CFSG.ASVolI.burnsideF4m_F_4_36
   f_4_37 := CFSG.ASVolI.as_F_4_37
   f_4_38 := CFSG.ASVolI.as_F_4_38
-  f_4_39 := CFSG.ASVolI.as_F_4_39
+  f_4_39 := CFSG.ASVolI.burnsideF4m_F_4_39
   f_4_40 := CFSG.ASVolI.as_F_4_40
   f_4_42 := CFSG.ASVolI.as_F_4_42
   f_4_43 := CFSG.ASVolI.as_F_4_43
@@ -1500,7 +1489,7 @@ theorem partthree_holds
   f_5_5 := CFSG.ASVolI.as_F_5_5
   f_5_6 := CFSG.ASVolI.as_F_5_6
   f_5_7 := CFSG.ASVolI.as_F_5_7
-  f_5_8 := CFSG.ASVolI.as_F_5_8
+  f_5_8 := ChF5S.F_5_8_proved
   f_6_3 := CFSG.ASVolI.as_F_6_3
   f_6_4 := CFSG.ASVolI.as_F_6_4
   f_6_5 := CFSG.ASVolI.as_F_6_5

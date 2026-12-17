@@ -13,10 +13,10 @@ section Perm
 variable {α : Type*} [DecidableEq α] [Fintype α]
 
 theorem card_supp_eq_two_of_mem_cycleFactorsFinset {σ c : Perm α} (h2 : σ * σ = 1)
-    (hc : c ∈ σ.cycleFactorsFinset) : c.support.card = 2 := by
-  have hmem : c.support.card ∈ σ.cycleType := by
+    (hc : c ∈ σ.cycleFactorsFinset) : c.supportFinset.card = 2 := by
+  have hmem : c.supportFinset.card ∈ σ.cycleType := by
     rw [cycleType_def]
-    exact Multiset.mem_map_of_mem (Finset.card ∘ support) hc
+    exact Multiset.mem_map_of_mem (Finset.card ∘ supportFinset) hc
   rw [cycleType_eq_replicate_two h2] at hmem
   exact Multiset.eq_of_mem_replicate hmem
 

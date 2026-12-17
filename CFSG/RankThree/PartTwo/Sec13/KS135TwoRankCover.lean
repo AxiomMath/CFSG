@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec13.KS135TwoRankCoverSporadic
 import CFSG.RankThree.PartTwo.Sec13.KS135TwoRankCoverLinear
 import CFSG.RankThree.PartTwo.Sec13.KS135TwoRankCoverUnitary
 import CFSG.RankThree.PartTwo.Sec13.Item13Models
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -33,7 +34,7 @@ theorem ks135TwoRankCover :
           _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf2
       exact KS135Cover.three_le_pRank_of_projSL_cover hK
         (φ := e.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center J)))
-        (e.surjective.comp (QuotientGroup.mk'_surjective _)) (KS135Cover.ker_comp_mk' e) hZ2
+        (e.surjective.comp (QuotientGroup.mk'_surjective _)) (ker_quotientMap e) hZ2
         hZ1
     ·
       by_cases hf1 : f = 1
@@ -45,7 +46,7 @@ theorem ks135TwoRankCover :
         have hsJ : Group.IsSolvable J :=
           Group.isSolvable_of_ker_le_range (Subgroup.center J).subtype
             (e.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center J)))
-            (by rw [KS135Cover.ker_comp_mk' e, Subgroup.range_subtype])
+            (by rw [ker_quotientMap e, Subgroup.range_subtype])
         have : Nontrivial J := CFSG.LocalCores.isQuasisimple_nontrivial hq
         have : Group.IsPerfect J := hq.1
         exact Group.IsPerfect.not_isSolvable J hsJ
@@ -55,6 +56,6 @@ theorem ks135TwoRankCover :
           norm_num at h3
         exact KS135Cover.three_le_pRank_of_projSU_cover hf3 h3
           (φ := e.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center J)))
-          (e.surjective.comp (QuotientGroup.mk'_surjective _)) (KS135Cover.ker_comp_mk' e).le
+          (e.surjective.comp (QuotientGroup.mk'_surjective _)) (ker_quotientMap e).le
 
 end CFSG.RankThree.PartTwo.Sec13

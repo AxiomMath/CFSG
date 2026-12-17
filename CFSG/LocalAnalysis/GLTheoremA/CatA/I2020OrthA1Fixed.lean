@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalFourQuasisimpleNorma
 public import CFSG.RankThree.PartOne.KC.OrthogonalFixedDerivedImage
 public import CFSG.LocalAnalysis.GLTheoremA.S9.Basic
 public import CFSG.RankThree.PartOne.S11d.OrthCaseH
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -122,8 +123,8 @@ theorem card_pSimple_fixedFactor_of_finrank_four (hp : p.Prime) (hq : q.Prime) (
       (QuotientGroup.mk' ((scalars K V).subgroupOf (orthDerived Q)))) :=
     CFSG.LocalCores.isQuasisimple_of_surjective hFq f hfsurj hfker
   obtain ⟨eP⟩ := CFSG.LocalAnalysis.GLTheoremA.S9.nonempty_pSimple_equiv hp hJ
-    (CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.open_isQuasisimple hJq)
-  obtain ⟨eC⟩ := CFSG.RankThree.PartOne.nonempty_centerQuotientEquiv_of_surjective hFq.1
+    (T263.DX.open_of_native hJq)
+  obtain ⟨eC⟩ := Goldschmidt.G37.nonempty_centerQuotientEquiv hFq.1
     f hfsurj hfker
   have hcard : Nat.card (PSimple p ((F.subgroupOf (orthDerived Q)).map
       (QuotientGroup.mk' ((scalars K V).subgroupOf (orthDerived Q))))) =

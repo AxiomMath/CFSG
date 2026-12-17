@@ -12,16 +12,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 open CFSG.Quasithin CFSG.Open Subgroup
 open scoped commutatorElement
 
-private theorem s16h_cx_isElemAbelian_of_card_eq_prime {A : Type*} [Group A] {p : ℕ}
-    (hp : p.Prime) {H : Subgroup A} (hH : Nat.card ↥H = p) : IsElemAbelian p H := by
-  have : Fact p.Prime := ⟨hp⟩
-  have : IsCyclic ↥H := isCyclic_of_prime_card hH
-  refine ⟨inferInstance, ?_⟩
-  intro x hx
-  have h := pow_card_eq_one' (G := ↥H) (x := ⟨x, hx⟩)
-  rw [hH] at h
-  simpa using Subtype.ext_iff.mp h
-
 theorem s16h_closure_of_le_commutator {A : Type*} [Group A] [Finite A] {Mb Lb : Subgroup A}
     {p : ℕ} (hp : p.Prime) (hLb : Nat.card ↥Lb = p) (hLd : Lb ≤ ⁅Mb, Mb⁆)
     (hcomm : ∀ q ∈ Mb, ∀ q' ∈ Mb,
@@ -84,7 +74,7 @@ theorem s16h_closure_of_le_commutator {A : Type*} [Group A] [Finite A] {Mb Lb : 
             rw [Finset.prod_const, Finset.card_univ, ← Nat.card_eq_fintype_card,
               Nat.card_coe_set_eq]
   have hmemEA : ∀ ω : ↥S, IsElemAbelian p (ω : Subgroup A) :=
-    fun ω => s16h_cx_isElemAbelian_of_card_eq_prime hp (hcard_mem ω)
+    fun ω => s16h_isElemAbelian_of_card_eq_prime hp (hcard_mem ω)
   have hcomm_pair : ∀ ω ω' : ↥S, ω ≠ ω' →
       ∀ x y : A, x ∈ (ω : Subgroup A) → y ∈ (ω' : Subgroup A) → x * y = y * x :=
     fun ω ω' hne x y hx hy => (hcommS hne x y hx hy).eq

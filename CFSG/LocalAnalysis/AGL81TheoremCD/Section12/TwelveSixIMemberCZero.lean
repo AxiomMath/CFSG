@@ -7,6 +7,9 @@ import CFSG.LocalAnalysis.AGLEmbedding.CZeroBasic
 import CFSG.Quasithin.Background.GoldschmidtS146RAux
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81JOneSolvPrimes
 import CFSG.HardMathSupport.Solomon.Proving.SU32Carrier
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -38,20 +41,6 @@ theorem not_isPGroup_of_isTwoPrimeComponent {I : Subgroup G}
   exact not_subsingleton (↥(⊥ : Subgroup (↥I ⧸ CFSG.pCore 2 ↥I)) ⧸
     Subgroup.center ↥(⊥ : Subgroup (↥I ⧸ CFSG.pCore 2 ↥I))) inferInstance
 
-theorem two_dvd_card_of_isSymThreeOrSUThreeTwo {K : Type} [Group K]
-    (h : IsSymThreeOrSUThreeTwo K) : 2 ∣ Nat.card K := by
-  rcases h with ⟨f⟩ | ⟨K', _, _, hK, ⟨f⟩⟩
-  · rw [Nat.card_congr f.some.toEquiv, Nat.card_perm, Nat.card_eq_fintype_card,
-      Fintype.card_fin]
-    decide
-  · have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    have := CFSG.HardMathSupport.Solomon.Proving.charP_two_of_card_four K' hK
-    have h2 := CFSG.SectionRank.OddCover.card_statedSU_three (K := K') (p := 2) (f := 1)
-      (by rw [hK]; norm_num)
-    rw [Nat.card_congr f.toEquiv, pow_one] at *
-    rw [h2]
-    norm_num
-
 theorem map_subgroupOf_perfectCore {X : Subgroup G} {D : Type} [Group D] [Finite D]
     (ψ : ↥X →* D) (hψ : Function.Surjective ψ) :
     ((CFSG.Quasithin.perfectCore X).subgroupOf X).map ψ =
@@ -61,7 +50,7 @@ theorem map_subgroupOf_perfectCore {X : Subgroup G} {D : Type} [Group D] [Finite
     rw [CFSG.Quasithin.map_perfectCore, Subgroup.map_top, Subgroup.range_subtype]
   have hsub : (CFSG.Quasithin.perfectCore X).subgroupOf X =
       CFSG.Quasithin.perfectCore (⊤ : Subgroup ↥X) := by
-    rw [← h₁, CZeroLift.subgroupOf_map_subtype']
+    rw [← h₁, map_subtype_subgroupOf_eq]
   rw [hsub, CFSG.Quasithin.map_perfectCore, Subgroup.map_top_of_surjective ψ hψ]
 
 namespace Aux
@@ -207,7 +196,7 @@ theorem false_of_symThree_member {X : Subgroup G} {D : Type} [Group D] [Finite D
   have hKO : CFSG.pCore 2 ↥K = ⊥ := CZeroLift.pCore_eq_bot_of_isSubnormal hKsub hD
   obtain ⟨-, ⟨e⟩⟩ := CZeroLift.pCore_eq_and_equiv ψ hIX hker hKO
   have hbK : IsSymThreeOrSUThreeTwo ↥K := IsSymThreeOrSUThreeTwo.of_mulEquiv e hb
-  have h2K : 2 ∣ Nat.card ↥K := two_dvd_card_of_isSymThreeOrSUThreeTwo hbK
+  have h2K : 2 ∣ Nat.card ↥K := RankOne.two_dvd_card_of_symThree hbK
   have hKsubC : IsSubnormal (K ⊓ C) C := by
     have := hKsub.inf_of_le (le_top : C ≤ ⊤)
     simpa only [inf_comm] using this
@@ -279,11 +268,6 @@ private theorem false_of_isTwoPrimeComponent_mem_cZero_of_perfectCore_eq_bot
   exact not_isPGroup_of_isTwoPrimeComponent hc
     (Aux.isPGroup_of_map_eq_bot hψ hker hD hI.le hKbot)
 
-private theorem card_eq_six_of_mulEquiv_perm_three {D : Type} [Group D] [Finite D]
-    (e : D ≃* Equiv.Perm (Fin 3)) : Nat.card D = 6 := by
-  rw [Nat.card_congr e.toEquiv, Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_fin]
-  norm_num
-
 private theorem card_eq_six_of_isSymThreeOrSUThreeTwo_of_le_perm_three
     {D : Type} [Group D] [Finite D] (e : D ≃* Equiv.Perm (Fin 3))
     {K : Subgroup D} (h : IsSymThreeOrSUThreeTwo ↥K) : Nat.card ↥K = 6 := by
@@ -297,7 +281,7 @@ private theorem card_eq_six_of_isSymThreeOrSUThreeTwo_of_le_perm_three
     let : Field K' := hfield
     let : Finite K' := hfin
     have h216 : Nat.card ↥(StatedSU 3 2 K') = 216 := by
-      have := CFSG.HardMathSupport.Solomon.Proving.charP_two_of_card_four K' hK4
+      have := charTwo_of_card_four K' hK4
       have h := CFSG.SectionRank.OddCover.card_statedSU_three (K := K') (p := 2) (f := 1)
         (by rw [hK4]; norm_num)
       rw [pow_one] at h

@@ -9,6 +9,11 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSporadicCases
 public import CFSG.Monster.SteinbergMSporadicOddCoreFree
 public import CFSG.Sporadic.ONOddCore.LocalComp
 public import CFSG.Sporadic.ONOddCore.ONan
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Adapters.StatedPSLTwo
+import CFSG.Shared.LocalAnalysis.ComponentClassification.HarrisLitKGField
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -32,11 +37,11 @@ theorem rowFor_spor_of_comps_simple {s : TauCeti.SporadicName}
   exfalso
   have hsimp := h.simple_bar
   obtain ⟨B, hB, hsB⟩ := h.exists_small (h.pPrimeCore_bar_eq_bot hodd e)
-  have hZ : center (G ⧸ center G) = ⊥ := CatLeaf.center_eq_bot_of_simple h.nonabelian_bar
+  have hZ : center (G ⧸ center G) = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative h.nonabelian_bar
   by_cases hinn : quotAut τ ∈ innAut (G ⧸ center G)
   · obtain ⟨t, ht⟩ := hinn
     have ht2 : orderOf t = 2 := by
-      rw [← orderOf_injective _ (Hin.conj_injective_of_center hZ) t, ht]
+      rw [← orderOf_injective _ (conj_inj_of_center_bot hZ) t, ht]
       exact h.orderOf_bar
     have heq : fixedPoints (quotAut τ) = centralizer ({t} : Set (G ⧸ center G)) := by
       rw [Hin.centralizer_eq_fixedPoints_conj, ht]
@@ -96,8 +101,8 @@ theorem exists_comp_card (h : Config G p m τ K)
   obtain ⟨hB, hL⟩ := h.isComponent_bar hO
   obtain ⟨q, -, -, hq⟩ := h.card_bar hO
   refine ⟨_, hB, q, ?_⟩
-  have := isSimpleGroup_of_lieModel_psl2 hL
-  have hZ := CatLeaf.center_eq_bot_of_simple (nonabelian_of_lieModel_psl2 hL)
+  have := LieModel.isSimpleGroup_psl_two hL
+  have hZ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative (nonabelian_of_lieModel_psl2 hL)
   rw [Nat.card_congr ((QuotientGroup.quotientMulEquivOfEq hZ).trans
     QuotientGroup.quotientBot).toEquiv, ← hq]
   congr 1
@@ -126,12 +131,12 @@ theorem rowFor_spor_of_card {s : TauCeti.SporadicName}
   exfalso
   have hsimp := h.simple_bar
   obtain ⟨B, hB, q, hq⟩ := h.exists_comp_card (h.pPrimeCore_bar_eq_bot hodd e)
-  have hZ : center (G ⧸ center G) = ⊥ := CatLeaf.center_eq_bot_of_simple h.nonabelian_bar
+  have hZ : center (G ⧸ center G) = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative h.nonabelian_bar
   suffices hmem : Nat.card (↥B ⧸ center ↥B) ∈ S from hS q _ hmem (by rw [← hq]; ring)
   by_cases hinn : quotAut τ ∈ innAut (G ⧸ center G)
   · obtain ⟨t, ht⟩ := hinn
     have ht2 : orderOf t = 2 := by
-      rw [← orderOf_injective _ (Hin.conj_injective_of_center hZ) t, ht]
+      rw [← orderOf_injective _ (conj_inj_of_center_bot hZ) t, ht]
       exact h.orderOf_bar
     have heq : fixedPoints (quotAut τ) = centralizer ({t} : Set (G ⧸ center G)) := by
       rw [Hin.centralizer_eq_fixedPoints_conj, ht]

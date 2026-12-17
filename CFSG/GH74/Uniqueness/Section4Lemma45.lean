@@ -4,6 +4,12 @@ public import CFSG.GH74.Uniqueness.Section4Basic
 public import CFSG.GH74.Uniqueness.Section4Data
 public import CFSG.GH74.Uniqueness.Section4Lift
 public import CFSG.GH74.Uniqueness.Section4Bender
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -43,11 +49,6 @@ theorem IsInvariantInvolutionSet.map_mk' (hZ : IsInvariantInvolutionSet Z) (N : 
   · rintro _ ⟨z, hz, rfl⟩ g
     obtain ⟨g, rfl⟩ := QuotientGroup.mk'_surjective N g
     exact ⟨g⁻¹ * z * g, hZ.2 z hz g, by simp⟩
-
-omit [Finite X] in
-theorem closure_image_mk' (N : Subgroup X) [N.Normal] (hgen : Subgroup.closure Z = ⊤) :
-    Subgroup.closure ((QuotientGroup.mk' N) '' Z) = ⊤ := by
-  rw [← MonoidHom.map_closure, hgen, Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective N)]
 
 end Quotient
 
@@ -135,12 +136,6 @@ section Lift
 
 variable {X : Type} [Group X] [Finite X] {Z : Set X} {M : Subgroup X}
 
-omit [Finite X] in
-theorem map_commutator_of_surjective {G G' : Type*} [Group G] [Group G'] (f : G →* G')
-    (hf : Function.Surjective f) : (commutator G).map f = commutator G' := by
-  rw [commutator_def, Subgroup.map_commutator, Subgroup.map_top_of_surjective f hf,
-    ← commutator_def]
-
 theorem ZDSetup.hlift_odd (S : ZDSetup X Z M) {N : Subgroup X} [N.Normal] (hN : Odd (Nat.card N)) :
     ∀ x ∈ Z, ∀ y ∈ Z, x * y * x⁻¹ * y⁻¹ ∈ N →
       ∃ x' ∈ Z, ∃ y' ∈ Z, x'⁻¹ * x ∈ N ∧ y'⁻¹ * y ∈ N ∧ x' * y' = y' * x' := by
@@ -213,7 +208,7 @@ variable {X : Type} [Group X]
     ↥(commutator X) →* ↥(commutator (X ⧸ N)) :=
   ((QuotientGroup.mk' N).comp (commutator X).subtype).codRestrict (commutator (X ⧸ N))
     (fun d => by
-      rw [← map_commutator_of_surjective (QuotientGroup.mk' N) (QuotientGroup.mk'_surjective N)]
+      rw [← map_commutator_top (QuotientGroup.mk' N) (QuotientGroup.mk'_surjective N)]
       exact Subgroup.mem_map_of_mem _ d.2)
 
 theorem commutatorQuotHom_apply (N : Subgroup X) [N.Normal] (d : ↥(commutator X)) :
@@ -222,7 +217,7 @@ theorem commutatorQuotHom_apply (N : Subgroup X) [N.Normal] (d : ↥(commutator 
 theorem commutatorQuotHom_surjective (N : Subgroup X) [N.Normal] :
     Function.Surjective (commutatorQuotHom N) := by
   rintro ⟨x, hx⟩
-  rw [← map_commutator_of_surjective (QuotientGroup.mk' N) (QuotientGroup.mk'_surjective N)] at hx
+  rw [← map_commutator_top (QuotientGroup.mk' N) (QuotientGroup.mk'_surjective N)] at hx
   obtain ⟨d, hd, rfl⟩ := hx
   exact ⟨⟨d, hd⟩, rfl⟩
 
@@ -274,26 +269,6 @@ section LiftData2
 
 variable {X : Type} [Group X] [Finite X] {Z : Set X} {M : Subgroup X}
 
-omit [Finite X] in
-theorem eq_one_of_mem_of_sq_eq_one {N : Subgroup X} (hN : Odd (Nat.card N)) {y : X} (hy : y ∈ N)
-    (hy2 : y * y = 1) : y = 1 := by
-  have hfin : Finite N := Nat.finite_of_card_ne_zero
-    (by rintro h; rw [h] at hN; exact absurd hN (by decide))
-  have hodd : Odd (orderOf y) := by
-    refine Odd.of_dvd_nat hN ?_
-    have := orderOf_dvd_natCard (⟨y, hy⟩ : N)
-    rwa [Subgroup.orderOf_mk] at this
-  have hd : orderOf y ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact hy2)
-  rcases (Nat.dvd_prime Nat.prime_two).mp hd with h | h
-  · exact orderOf_eq_one_iff.mp h
-  · rw [h] at hodd; exact absurd hodd (by decide)
-
-omit [Finite X] in
-theorem zpow_involution_mul_self {u : X} (hu : u * u = 1) (k : ℤ) : u ^ k * u ^ k = 1 := by
-  rw [← zpow_add, ← two_mul, zpow_mul]
-  have : u ^ (2 : ℤ) = 1 := by rw [zpow_two, hu]
-  rw [this, one_zpow]
-
 theorem ZDSetup.zdData_of_quot (S : ZDSetup X Z M) {N : Subgroup X} [N.Normal]
     (hkerO : N = pPrimeCore 2 X) (hNM : N ≤ M) {ub : X ⧸ N}
     (h : ZDData (X ⧸ N) ((QuotientGroup.mk' N) '' Z) (M.map (QuotientGroup.mk' N)) ub) :
@@ -308,7 +283,7 @@ theorem ZDSetup.zdData_of_quot (S : ZDSetup X Z M) {N : Subgroup X} [N.Normal]
   obtain ⟨u, hu2, hfu⟩ := exists_involution_lift hNodd hub2
   have huM : u ∈ M := (mem_map_mk'_iff hNM).mp (hfu ▸ h.mem)
   have hDmap : (commutator X).map (QuotientGroup.mk' N) = commutator (X ⧸ N) :=
-    map_commutator_of_surjective _ (QuotientGroup.mk'_surjective N)
+    map_commutator_top _ (QuotientGroup.mk'_surjective N)
   have hzdec : ∀ z ∈ Z, ∃ d ∈ commutator X, ∃ n ∈ N, z = u * d * n := by
     intro z hz
     obtain ⟨⟨db, hdb, hzd⟩, -⟩ := h.zset (QuotientGroup.mk' N z) ⟨z, hz, rfl⟩
@@ -334,8 +309,8 @@ theorem ZDSetup.zdData_of_quot (S : ZDSetup X Z M) {N : Subgroup X} [N.Normal]
     have h2 : QuotientGroup.mk' N (u ^ k) ∈ commutator (X ⧸ N) ⊓ zpowers ub :=
       ⟨hk, by rw [map_zpow, hfu]; exact Subgroup.zpow_mem _ (Subgroup.mem_zpowers ub) _⟩
     rw [h.inf, Subgroup.mem_bot] at h2
-    exact eq_one_of_mem_of_sq_eq_one hNodd ((QuotientGroup.eq_one_iff _).mp h2)
-      (zpow_involution_mul_self hu2 k)
+    exact eq_one_of_mul_self_of_odd hNodd ((QuotientGroup.eq_one_iff _).mp h2)
+      (zpow_mul_self_eq_one hu2 k)
   have hND : N ≤ commutator X := by
     intro n hn
     have hn' : n ∈ commutator X ⊔ zpowers u := hsup ▸ Subgroup.mem_top n
@@ -461,9 +436,6 @@ theorem ZDSetup.two_le_pRank_zHull_top (S : ZDSetup X Z M) :
   rw [this]
   exact S.two_le_twoRank
 
-theorem odd_card_pPrimeCore (X : Type*) [Group X] [Finite X] : Odd (Nat.card (pPrimeCore 2 X)) :=
-  Nat.coprime_two_left.mp (pPrimeCore_coprime_card (p := 2) (G := X))
-
 theorem ZDSetup.pPrimeCore_le (S : ZDSetup X Z M) : pPrimeCore 2 X ≤ M := by
   obtain ⟨z, hz, hzM⟩ := S.exists_mem_inter
   have hnorm : normalizer ((pPrimeCore 2 X : Subgroup X) : Set X) = ⊤ :=
@@ -471,20 +443,20 @@ theorem ZDSetup.pPrimeCore_le (S : ZDSetup X Z M) : pPrimeCore 2 X ≤ M := by
   have hrank : 2 ≤ Open.pRank 2 (zHull Z (normalizer ((pPrimeCore 2 X : Subgroup X) : Set X))) := by
     rw [hnorm]
     exact S.two_le_pRank_zHull_top
-  exact S.lemma313 (odd_card_pPrimeCore X) hrank hz (by rw [hnorm]; exact Subgroup.mem_top z)
+  exact S.lemma313 (EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore X) hrank hz (by rw [hnorm]; exact Subgroup.mem_top z)
     (self_mem_omega M) ((S.prodDisc.conjugate_eq_iff_mem (self_mem_omega M)).mpr hzM)
 
 theorem ZDSetup.pPrimeCore_eq_bot (S : ZDSetup X Z M) : pPrimeCore 2 X = ⊥ := by
   by_contra hne
   have hNM := S.pPrimeCore_le
-  have hNodd := odd_card_pPrimeCore X
+  have hNodd := EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore X
   have hZN : ∀ z ∈ Z, z ∉ pPrimeCore 2 X := by
     intro z hz hzN
     have := S.prodDisc.zN_eq_empty inferInstance hNM
     exact (Set.eq_empty_iff_forall_notMem.mp this) z ⟨hz, hzN⟩
   have hpd := S.isProductDisconnected_quot hNM (S.hlift_odd hNodd)
   have hinv := S.invariant.map_mk' (pPrimeCore 2 X) hZN
-  have hgen := closure_image_mk' (pPrimeCore 2 X) S.gen
+  have hgen := OddTranspositions.image_closure_eq_top_quotient (pPrimeCore 2 X) S.gen
   have hlt : Nat.card (X ⧸ pPrimeCore 2 X) < Nat.card X := by
     have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (pPrimeCore 2 X)
     have h2 : 1 < Nat.card (pPrimeCore 2 X) := (Subgroup.one_lt_card_iff_ne_bot _).mpr hne
@@ -510,28 +482,6 @@ end PartI
 section PartIIIAux
 
 variable {X : Type} [Group X]
-
-theorem mem_zpowers_involution {v w : X} (hv : v * v = 1) (hw : w ∈ zpowers v) :
-    w = 1 ∨ w = v := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw
-  rcases Int.even_or_odd' k with ⟨m, rfl | rfl⟩
-  · left
-    rw [zpow_mul]
-    have : v ^ (2 : ℤ) = 1 := by rw [zpow_two, hv]
-    rw [this, one_zpow]
-  · right
-    rw [zpow_add, zpow_mul, zpow_one]
-    have : v ^ (2 : ℤ) = 1 := by rw [zpow_two, hv]
-    rw [this, one_zpow, one_mul]
-
-theorem normal_of_le_center' {A : Subgroup X} (hAc : A ≤ center X) : A.Normal := by
-  refine ⟨fun n hn g => ?_⟩
-  have := Subgroup.mem_center_iff.mp (hAc hn) g
-  rw [this]
-  simpa using hn
-
-theorem map_subtype_commutator' (D : Subgroup X) : (commutator ↥D).map D.subtype = ⁅D, D⁆ := by
-  rw [commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
 
 end PartIIIAux
 
@@ -602,7 +552,7 @@ theorem ZDSetup.false_of_central_involution
   have hAM : A ≤ M := (Subgroup.zpowers_le).mpr hvM
   have hZA : ∀ z ∈ Z, z ∉ A := by
     intro z hz hzA
-    rcases mem_zpowers_involution hvv hzA with h1 | h1
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hvv hzA with h1 | h1
     · have := S.invariant.1 z hz
       rw [h1, orderOf_one] at this
       exact absurd this (by norm_num)
@@ -619,7 +569,7 @@ theorem ZDSetup.false_of_central_involution
       ∃ x' ∈ Z, ∃ y' ∈ Z, x'⁻¹ * x ∈ A ∧ y'⁻¹ * y ∈ A ∧ x' * y' = y' * x' := by
     intro x hx y hy hxy
     refine ⟨x, hx, y, hy, by simp, by simp, ?_⟩
-    rcases mem_zpowers_involution hvv hxy with h1 | h1
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hvv hxy with h1 | h1
     · calc x * y = (x * y * x⁻¹ * y⁻¹) * (y * x) := by group
         _ = y * x := by rw [h1, one_mul]
     · exfalso
@@ -632,7 +582,7 @@ theorem ZDSetup.false_of_central_involution
       exact hvzZ y hy (hxyx ▸ this)
   have hpd := S.isProductDisconnected_quot hAM hlift
   have hinv := S.invariant.map_mk' A hZA
-  have hgen := closure_image_mk' A S.gen
+  have hgen := OddTranspositions.image_closure_eq_top_quotient A S.gen
   have hlt : Nat.card (X ⧸ A) < Nat.card X := by
     have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup A
     have h3 : 0 < Nat.card (X ⧸ A) := Nat.card_pos
@@ -692,7 +642,7 @@ theorem ZDSetup.false_of_central_involution
       simpa using h2
     have hcomm : ∀ g : X, g * z₀ * g⁻¹ = z₀ := by
       intro g
-      rcases mem_zpowers_involution hvv (hcen g) with h1 | h1
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hvv (hcen g) with h1 | h1
       · calc g * z₀ * g⁻¹ = (g * z₀ * g⁻¹ * z₀⁻¹) * z₀ := by group
           _ = z₀ := by rw [h1, one_mul]
       · exfalso
@@ -722,14 +672,14 @@ theorem ZDSetup.false_of_central_involution
       have hperf : commutator X ≤ ⁅commutator X, commutator X⁆ ⊔ A := by
         intro d hd
         have hmapc : (commutator ↥(commutator X)).map φ = ⊤ := by
-          rw [map_commutator_of_surjective φ hφs, hKperf]
+          rw [map_commutator_top φ hφs, hKperf]
         have hmem : φ ⟨d, hd⟩ ∈ (commutator ↥(commutator X)).map φ := hmapc ▸ Subgroup.mem_top _
         obtain ⟨e, he, hed⟩ := hmem
         have hker : (⟨d, hd⟩ : ↥(commutator X)) * e⁻¹ ∈ φ.ker := by
           rw [MonoidHom.mem_ker, map_mul, map_inv, ← hed, mul_inv_cancel]
         rw [hφk, Subgroup.mem_subgroupOf] at hker
         have he' : (e : X) ∈ ⁅commutator X, commutator X⁆ := by
-          rw [← map_subtype_commutator']
+          rw [← map_commutator_subtype]
           exact Subgroup.mem_map_of_mem _ he
         have hd' : d = ((d : X) * (e : X)⁻¹) * (e : X) := by group
         rw [hd']
@@ -744,7 +694,7 @@ theorem ZDSetup.false_of_central_involution
         let e : (↥(commutator X) ⧸ A.subgroupOf (commutator X)) ≃* K :=
           (QuotientGroup.quotientMulEquivOfEq hφk.symm).trans
             (QuotientGroup.quotientKerEquivOfSurjective φ hφs)
-        exact isBenderGroup_of_mulEquiv e hKB
+        exact CGT.Timmesfeld75.isBenderGroup_of_mulEquiv e hKB
       obtain ⟨T, hTM, hzT, hcomm⟩ := S.exists_sylow_central hz₀ hz₀M
       obtain ⟨P, hP⟩ := exists_sylow_map_subtype_eq_inf (inferInstance : (commutator X).Normal) T
       have hcentD : ∀ k ∈ commutator X, z₀ * k * z₀⁻¹ = k := by
@@ -790,13 +740,13 @@ theorem ZDSetup.false_of_central_involution
     ·
       have hAD : ∀ w ∈ A, w ∈ commutator X → w = 1 := by
         intro w hwA hwD
-        rcases mem_zpowers_involution hvv hwA with h1 | h1
+        rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hvv hwA with h1 | h1
         · exact h1
         · exact absurd (h1 ▸ hwD) hvD
       have hz₀dec : ∃ d ∈ commutator X, z₀ = d * v := by
         have hvX : v ∈ commutator X ⊔ zpowers z₀ := hXD ▸ Subgroup.mem_top v
         obtain ⟨d, hd, w, hw, hdw⟩ := Subgroup.mem_sup_of_normal_left.mp hvX
-        rcases mem_zpowers_involution hz₀2 hw with h1 | h1
+        rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hz₀2 hw with h1 | h1
         · exfalso
           rw [h1, mul_one] at hdw
           exact hvD (hdw ▸ hd)

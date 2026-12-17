@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitL2KDBase
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitL2KE
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public noncomputable section
 
@@ -189,14 +194,6 @@ theorem conj_eq_or_of_mem_L2E_kd (S : Gens A) (C : A.CaseKD) (hκ : κ = C.k ∨
   · right
     rw [hv, pow_one]
 
-theorem isPGroup_zpowers_of_pow {G : Type*} [Group G] {g : G} {m : ℕ} (hg : g ^ 2 ^ m = 1) :
-    IsPGroup 2 (zpowers g) := by
-  intro h
-  obtain ⟨n, hn⟩ := mem_zpowers_iff.mp h.2
-  refine ⟨m, Subtype.ext ?_⟩
-  rw [SubgroupClass.coe_pow, OneMemClass.coe_one, ← hn, ← zpow_natCast, ← zpow_mul, mul_comm,
-    zpow_mul, zpow_natCast, hg, one_zpow]
-
 theorem two_elem (S : Gens A) (C : A.CaseKD) (hκ : κ = C.k ∨ κ = S.z * C.k) {w : X}
     (hwV : w ∈ Fr.V) (hw2 : w ^ 2 = 1) (hw1 : w ≠ 1) (hwz : w ≠ S.z) {g : X}
     (hgC : g ∈ centralizer ({t} : Set X)) (hgN : g ∈ normalizer (L2E S.z w t C.k : Set X))
@@ -205,14 +202,14 @@ theorem two_elem (S : Gens A) (C : A.CaseKD) (hκ : κ = C.k ∨ κ = S.z * C.k)
   have hET := Gens.L2E_le_T_kd S C hwR
   have hE2 : IsPGroup 2 (L2E S.z w t C.k) := A.isPGroup_T.to_le hET
   have hQ : IsPGroup 2 (zpowers g ⊔ L2E S.z w t C.k : Subgroup X) :=
-    (isPGroup_zpowers_of_pow hgm).to_sup_of_normal_right' hE2 (zpowers_le.mpr hgN)
+    (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hgm).to_sup_of_normal_right' hE2 (zpowers_le.mpr hgN)
   have hQC : zpowers g ⊔ L2E S.z w t C.k ≤ centralizer ({t} : Set X) :=
     sup_le (zpowers_le.mpr hgC) (hET.trans A.T_le_centralizer)
   obtain ⟨c, hcC, hcT⟩ := exists_conj_le_T (A := A) hQ hQC
   have hconjT : ∀ q ∈ (zpowers g ⊔ L2E S.z w t C.k : Subgroup X), c * q * c⁻¹ ∈ A.T :=
     fun q hq => hcT ⟨q, hq, rfl⟩
-  have hhT : c * g * c⁻¹ ∈ A.T := hconjT g (mem_sup_left (mem_zpowers g))
-  have hET' : ∀ e ∈ L2E S.z w t C.k, c * e * c⁻¹ ∈ A.T := fun e he => hconjT e (mem_sup_right he)
+  have hhT : c * g * c⁻¹ ∈ A.T := hconjT g (Subgroup.mem_sup_left (mem_zpowers g))
+  have hET' : ∀ e ∈ L2E S.z w t C.k, c * e * c⁻¹ ∈ A.T := fun e he => hconjT e (Subgroup.mem_sup_right he)
   set h := c * g * c⁻¹ with hhdef
   have hzE := mem_L2E_one S.z w t C.k
   have hwE := mem_L2E_two S.z w t C.k

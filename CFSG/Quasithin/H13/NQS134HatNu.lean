@@ -4,6 +4,7 @@ public import CFSG.Quasithin.H13.A6S13833e
 public import CFSG.Quasithin.Vol2.GoldschmidtKGHatA6F4
 public import CFSG.GroupTheory.ABGLocalTools.PStabilityModule
 public import CFSG.GroupTheory.FrattiniQuotient
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -34,7 +35,7 @@ theorem four_pow_three_le_nu [Finite G] {L O Y : Subgroup G} (hLp : ⁅L, L⁆ =
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set N := L ⊔ Y with hNdef
   have hNY : N ≤ normalizer (Y : Set G) := sup_le hLY le_normalizer
-  have hcN : c ∈ N := mem_sup_left hcL
+  have hcN : c ∈ N := Subgroup.mem_sup_left hcL
   obtain ⟨U, ⟨hUY, hNU, u₀, hu₀U, hu₀c⟩, hUmin⟩ := (Set.toFinite {U : Subgroup G |
     U ≤ Y ∧ N ≤ normalizer (U : Set G) ∧ ∃ u ∈ U, c * u ≠ u * c}).exists_minimal
       ⟨Y, le_rfl, hNY, hcY⟩
@@ -67,7 +68,7 @@ theorem four_pow_three_le_nu [Finite G] {L O Y : Subgroup G} (hLp : ⁅L, L⁆ =
     rw [mem_bot]
     exact congrArg Subtype.val this
   have hFN : N ≤ normalizer (F : Set G) :=
-    hNU.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _)
+    hNU.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map _)
   have hcommF : ∀ x ∈ U, ∀ y ∈ U, ⁅x, y⁆ ∈ F := by
     intro x hx y hy
     refine ⟨⁅(⟨x, hx⟩ : U), ⟨y, hy⟩⁆, ?_, rfl⟩
@@ -103,10 +104,10 @@ theorem four_pow_three_le_nu [Finite G] {L O Y : Subgroup G} (hLp : ⁅L, L⁆ =
   have hQN : Q ≤ N := sup_le (hOL.trans le_sup_left) le_sup_right
   have hNQ : N ≤ normalizer (Q : Set G) := by
     refine sup_le ?_ (le_sup_right.trans le_normalizer)
-    refine fun l hl => mem_normalizer_of_conj_mem_fin fun x hx => ?_
+    refine fun l hl => mem_normalizer_of_forall_conj_mem fun x hx => ?_
     have hle : Q ≤ Q.comap (MulAut.conj l).toMonoidHom := sup_le
-      (fun o ho => mem_comap.2 (mem_sup_left ((mem_normalizer_iff.mp (hLO hl) o).mp ho)))
-      (fun y hy => mem_comap.2 (mem_sup_right ((mem_normalizer_iff.mp (hLY hl) y).mp hy)))
+      (fun o ho => mem_comap.2 (Subgroup.mem_sup_left ((mem_normalizer_iff.mp (hLO hl) o).mp ho)))
+      (fun y hy => mem_comap.2 (Subgroup.mem_sup_right ((mem_normalizer_iff.mp (hLY hl) y).mp hy)))
     exact mem_comap.1 (hle hx)
   have hQU := comm_mem_of_maximal hQ2 (hUY.trans le_sup_right) hlt hQN hNQ hNU hNW hmaxW
   have hWn : (W.subgroupOf U).Normal := hchief.normal
@@ -124,7 +125,7 @@ theorem four_pow_three_le_nu [Finite G] {L O Y : Subgroup G} (hLp : ⁅L, L⁆ =
   have hcomm : ∀ n : ↥N, (n : G) ∈ L → ρ n * ρ ⟨c, hcN⟩ = ρ ⟨c, hcN⟩ * ρ n := by
     intro n hn
     have ho : ((n * ⟨c, hcN⟩ * n⁻¹ * (⟨c, hcN⟩ : ↥N)⁻¹ : ↥N) : G) ∈ Q :=
-      mem_sup_left (hcO n hn)
+      Subgroup.mem_sup_left (hcO n hn)
     have h1 := htriv _ ho
     calc ρ n * ρ ⟨c, hcN⟩ = ρ (n * ⟨c, hcN⟩) := (map_mul ρ _ _).symm
       _ = ρ ((n * ⟨c, hcN⟩ * n⁻¹ * (⟨c, hcN⟩ : ↥N)⁻¹) * (⟨c, hcN⟩ * n)) := by
@@ -137,9 +138,9 @@ theorem four_pow_three_le_nu [Finite G] {L O Y : Subgroup G} (hLp : ⁅L, L⁆ =
     have hmem : ∀ n : ↥N, n ∈ C' ↔ ρ n * ρ ⟨c, hcN⟩ = ρ ⟨c, hcN⟩ * ρ n := fun n => by
       rw [hC', mem_comap, mem_centralizer_singleton_iff, commute_iff_eq]
     have hle : N ≤ C'.map N.subtype := by
-      refine sup_le (fun l hl => ⟨⟨l, mem_sup_left hl⟩, (hmem _).2 (hcomm _ hl), rfl⟩)
-        (fun y hy => ⟨⟨y, mem_sup_right hy⟩, (hmem _).2 ?_, rfl⟩)
-      rw [htriv _ (mem_sup_right hy), one_mul, mul_one]
+      refine sup_le (fun l hl => ⟨⟨l, Subgroup.mem_sup_left hl⟩, (hmem _).2 (hcomm _ hl), rfl⟩)
+        (fun y hy => ⟨⟨y, Subgroup.mem_sup_right hy⟩, (hmem _).2 ?_, rfl⟩)
+      rw [htriv _ (Subgroup.mem_sup_right hy), one_mul, mul_one]
     intro n
     obtain ⟨n', hn', hnn'⟩ := hle n.2
     have : n' = n := Subtype.ext hnn'

@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotTPGraphFieldCore
 import CFSG.LocalAnalysis.SteinbergSFLinearUnitaryThreeBaseField
 import CFSG.LocalAnalysis.EvenBN.LinearThree.ModelAut
 import CFSG.RankThree.PartOne.AUTSL.Interface
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public noncomputable section
 
@@ -232,7 +234,7 @@ theorem field_false [Finite K] (hf : 2 ≤ f) (hK : Nat.card K = 2 ^ (2 * f)) (�
   have h2 : Nat.card (projectiveSL 3 k) ∣ Nat.card (Matrix.SpecialLinearGroup (Fin 3) k) :=
     Subgroup.card_dvd_of_surjective (proj_surjective 3 k)
   have h3 := h1.trans h2
-  rw [CFSG.LocalAnalysis.ComponentInitial.OrthogonalTwoPart.card_SL_three, hkcard] at h3
+  rw [card_SL_three, hkcard] at h3
   exact nt_field f hf _ (CFSG.LocalAnalysis.EvenBN.GMSK.card_mul_gcd_of_lieModel_PSU3 hB) h3
 
 theorem dual_false [Finite K] [CharP K 2] (hf : 1 ≤ f) (hK : Nat.card K = 2 ^ (2 * f))
@@ -248,7 +250,7 @@ theorem dual_false [Finite K] [CharP K 2] (hf : 1 ≤ f) (hK : Nat.card K = 2 ^ 
   have h1 : Nat.card B ∣ Nat.card (Matrix.SpecialLinearGroup (Fin 2) K) := by
     refine (Subgroup.card_dvd_of_le hle).trans ?_
     rw [Nat.card_congr (MonoidHom.ofInjective hj).symm.toEquiv]
-  rw [CFSG.LocalAnalysis.SymplecticFourStandard.LinearUnitaryThree.card_SL_two, hK] at h1
+  rw [card_specialLinear_two, hK] at h1
   have := CFSG.LocalAnalysis.EvenBN.GMSK.finite_of_lieModel_PSU3 hB
   exact nt_dual f hf (Nat.card B)
     (CFSG.LocalAnalysis.EvenBN.GMSK.factorization_two_card_of_lieModel_PSU3 hB)
@@ -302,7 +304,7 @@ theorem canonical_form (hf : 2 ≤ f) {X : Type} [Group X] {A : Subgroup X}
       (∀ x, e (τ x) = (fieldAut 3 K σ * dualAut 3 K) (e x)) ∧
       A.map e.toMonoidHom = unitaryCore 2 f K 3 := by
   obtain ⟨K, hF, hfin, hK, ⟨e₀⟩⟩ :=
-    CFSG.RankThree.PartOne.AUTSL.exists_projectiveSL_equiv_of_lieModel hX
+    LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hX
   have h : UnitaryFieldData 2 f K := ⟨Nat.prime_two, by omega, hK⟩
   have : CharP K 2 := h.charP
   have hy2 : (MulAut.congr e₀ τ) ^ 2 = 1 := by

@@ -7,6 +7,8 @@ public import CFSG.Quasithin.EmptyFaithful.S1422Basic
 public import CFSG.Quasithin.Vol2.Ch12Sec6Frame
 public import CFSG.Quasithin.Vol2.Ch12Sec6Statements
 public import CFSG.Quasithin.Vol2.Ch5Statements
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -41,10 +43,6 @@ theorem supp_permAct (σ : Perm (Fin 8)) (x : PermMod 8) :
 
 theorem wt_permAct (σ : Perm (Fin 8)) (x : PermMod 8) : wt (permAct 8 σ x) = wt x := by
   rw [wt_eq_card_supp, wt_eq_card_supp, supp_permAct, Finset.card_map]
-
-theorem zmod2_eq_of_ne {a b : ZMod 2} (h : a ≠ 0 ↔ b ≠ 0) : a = b := by
-  revert a b
-  decide
 
 theorem exists_perm {x y : PermMod 8} {k : ℕ} (hk : k ≤ 6) (hx : wt x = k) (hy : wt y = k) :
     ∃ σ : ↥(alternatingGroup (Fin 8)), permAct 8 (σ : Perm (Fin 8)) x = y := by
@@ -120,10 +118,6 @@ theorem mk_mul_allOnes (m : ↥(coreMod 8)) (h : (allOnes 8 : PermMod 8) ∈ cor
   refine (QuotientGroup.eq_one_iff _).2 ?_
   change (allOnes 8 : PermMod 8) ∈ Subgroup.zpowers (allOnes 8)
   exact Subgroup.mem_zpowers _
-
-theorem allOnes_mem : (allOnes 8 : PermMod 8) ∈ coreMod 8 := by
-  rw [mem_coreMod]
-  decide
 
 theorem cases_of_ne_one {y : D8} (hy : y ≠ 1) : IsNonsing y ∨ HasWt 4 y := by
   obtain ⟨m, rfl⟩ := QuotientGroup.mk_surjective y
@@ -240,7 +234,7 @@ theorem part1 (F : Frame126 T L V) :
   intro u w hu hw
   constructor
   · rintro ⟨l, hlL, hl, hlw⟩
-    have ha : conjAct V ⟨l, hl⟩ ∈ autOn L V := mem_autOn_iff_exists.mpr ⟨l, hl, hlL, rfl⟩
+    have ha : conjAct V ⟨l, hl⟩ ∈ autOn L V := FLc.mem_autOn_iff.mpr ⟨l, hl, hlL, rfl⟩
     obtain ⟨σ, hσ⟩ := F.π_surj ⟨_, ha⟩
     have h1 := F.equi σ u
     rw [hσ] at h1
@@ -256,17 +250,9 @@ theorem part1 (F : Frame126 T L V) :
       · rcases cases_of_ne_one hw with h2w | h4w
         · exact absurd (hiff.2 h2w) fun h => not_nonsing_and_wt4 h h4u
         · exact exists_dAct (by norm_num) h4u h4w
-    obtain ⟨l, hl, hlL, hla⟩ := mem_autOn_iff_exists.mp (F.π σ).2
+    obtain ⟨l, hl, hlL, hla⟩ := FLc.mem_autOn_iff.mp (F.π σ).2
     refine ⟨l, hlL, hl, ?_⟩
     rw [hla, F.equi σ u, hσ]
-
-theorem card_A8 : Nat.card (alternatingGroup (Fin 8)) = 20160 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  decide
-
-theorem card_of_lieModel_psl32 {Y : Type} [Group Y] (h : LieModel Y .PSL 3 2 1) :
-    Nat.card Y = 168 :=
-  CFSG.Blueprint.LieModel.card_psl_three_two h
 
 omit [IsMulCommutative ↥V] in
 theorem part5 (h1222 : Stmt12_2_2) (h1228 : Stmt12_2_8) (hH : Hyp126 G T L V) :
@@ -287,7 +273,7 @@ theorem part5 (h1222 : Stmt12_2_2) (h1228 : Stmt12_2_8) (hH : Hyp126 G T L V) :
       exact hx
     exact ⟨x, hx', rfl⟩
   have hdvd : 20160 ∣ Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) := by
-    rw [← card_A8]
+    rw [← card_alt8]
     exact Subgroup.card_dvd_of_surjective (f := QuotientGroup.lift _ φ hle)
       (QuotientGroup.lift_surjective_of_surjective _ _ hφ _)
   rcases h1228 G T L V hyp with h | (h | h) | ⟨⟨n, hn, -, hZ, he⟩, -⟩
@@ -297,7 +283,7 @@ theorem part5 (h1222 : Stmt12_2_2) (h1228 : Stmt12_2_8) (hH : Hyp126 G T L V) :
     rw [Nat.card_congr e.toEquiv, nat_card_alternatingGroup] at hdvd
     norm_num [Nat.factorial] at hdvd
   · exfalso
-    rw [card_of_lieModel_psl32 h] at hdvd
+    rw [LieModel.card_psl_three_two h] at hdvd
     exact absurd hdvd (by decide)
   · exfalso
     obtain ⟨e⟩ := he

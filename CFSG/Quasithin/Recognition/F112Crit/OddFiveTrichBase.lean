@@ -47,7 +47,7 @@ theorem trichFor_γ₁ (hs : Setting L₁ L₂ S Z) {q i : ℕ} (hK : IsBenderQu
   have hπ_one : ∀ z : ↥L₂, π z = 1 ↔ (z : G) ∈ pCoreOf 2 L₂ := by
     intro z
     rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff,
-      ← CFSG.mem_openPCoreOf_iff_open]
+      ← RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff]
   have hπ_conj : ∀ a b : ↥L₂, π (a * b * a⁻¹) = π a * π b * (π a)⁻¹ := by
     intro a b
     simp only [map_mul, map_inv]

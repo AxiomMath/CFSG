@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit35AltPermIm
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit35AltConf
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public noncomputable section
 
@@ -12,13 +13,13 @@ open CFSG Subgroup Equiv Equiv.Perm GrSLit.L34Facts CFSG.ComponentClassification
 theorem eq_altOn_of_isTwoComponentIn {m : ℕ} {π : Perm (Fin m)}
     (hππ : π * π = 1) {J : Subgroup (Perm (Fin m))}
     (hJ : IsTwoComponentIn J (centralizer {π} ⊓ alternatingGroup (Fin m))) :
-    J = altOn π.supportᶜ ∧ 5 ≤ π.supportᶜ.card := by
+    J = altOn π.supportFinsetᶜ ∧ 5 ≤ π.supportFinsetᶜ.card := by
   classical
   have hLP := hJ
   have hLPle := le_altOn_of_isTwoComponentIn hππ hJ
   set LP := J with hLPdef
-  set T := π.supportᶜ with hTdef
-  have hLPperf : ⁅LP, LP⁆ = LP := commutator_self_of_isPerfect hLP.2.2.1
+  set T := π.supportFinsetᶜ with hTdef
+  have hLPperf : ⁅LP, LP⁆ = LP := RankThree.PartTwo.Sec6.commutator_self_eq_of_isPerfect hLP.2.2.1
   have hLPne : LP ≠ ⊥ := by
     intro hb
     apply not_odd_card_of_isTwoQuasisimple hLP.2.2
@@ -33,13 +34,13 @@ theorem eq_altOn_of_isTwoComponentIn {m : ℕ} {π : Perm (Fin m)}
       by_contra hx
       have hfix : g x = x := by
         by_contra hne
-        exact hx (hgT (Perm.mem_support.mpr hne))
+        exact hx (hgT (Perm.mem_supportFinset_iff.mpr hne))
       exact hx (hfix ▸ hgx)
     · intro hx
       by_contra hgx
       have hfix : g (g x) = g x := by
         by_contra hne
-        exact hgx (hgT (Perm.mem_support.mpr hne))
+        exact hgx (hgT (Perm.mem_supportFinset_iff.mpr hne))
       exact hgx (by rw [g.injective hfix]; exact hx)
   have hT5 : 5 ≤ T.card := by
     by_contra hlt
@@ -55,7 +56,7 @@ theorem eq_altOn_of_isTwoComponentIn {m : ℕ} {π : Perm (Fin m)}
     · exact hfixT g hg x hx
     · have hgT := (mem_altOn.mp (hLPle hg)).2
       by_contra hne
-      exact hx (hgT (Perm.mem_support.mpr hne))
+      exact hx (hgT (Perm.mem_supportFinset_iff.mpr hne))
   refine ⟨?_, hT5⟩
   have hAC : altOn T ≤ centralizer {π} ⊓ alternatingGroup (Fin m) := fun g hg => by
     obtain ⟨hgA, hgT⟩ := mem_altOn.mp hg
@@ -85,7 +86,7 @@ theorem seven_fixed_of_full_a7_quotient {m : ℕ} {π : Perm (Fin m)}
     (hππ : π * π = 1) {J : Subgroup (Perm (Fin m))}
     (hJ : IsTwoComponentIn J (centralizer {π} ⊓ alternatingGroup (Fin m)))
     (e : (↥J ⧸ pPrimeCore 2 ↥J) ≃* alternatingGroup (Fin 7)) :
-    J = altOn π.supportᶜ ∧ π.supportᶜ.card = 7 ∧ pPrimeCore 2 ↥J = ⊥ := by
+    J = altOn π.supportFinsetᶜ ∧ π.supportFinsetᶜ.card = 7 ∧ pPrimeCore 2 ↥J = ⊥ := by
   obtain ⟨hEq, h5⟩ := eq_altOn_of_isTwoComponentIn hππ hJ
   have hs : IsSimpleGroup ↥J := by
     rw [hEq]
@@ -105,16 +106,16 @@ theorem seven_fixed_of_full_a7_quotient {m : ℕ} {π : Perm (Fin m)}
   have hcardJ : Nat.card ↥J = 2520 := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (pPrimeCore 2 ↥J), hcardQ,
       hO, card_bot, mul_one]
-  have hfac : (π.supportᶜ.card).factorial / 2 = 2520 := by
+  have hfac : (π.supportFinsetᶜ.card).factorial / 2 = 2520 := by
     rw [hEq, card_altOn _ (by omega)] at hcardJ
     exact hcardJ
-  have h7 : π.supportᶜ.card = 7 := by
+  have h7 : π.supportFinsetᶜ.card = 7 := by
     by_contra hn
     rcases lt_or_gt_of_ne hn with hl | hg
-    · have hf := Nat.factorial_le (show π.supportᶜ.card ≤ 6 by omega)
+    · have hf := Nat.factorial_le (show π.supportFinsetᶜ.card ≤ 6 by omega)
       norm_num [Nat.factorial] at hf
       omega
-    · have hf := Nat.factorial_le (show 8 ≤ π.supportᶜ.card by omega)
+    · have hf := Nat.factorial_le (show 8 ≤ π.supportFinsetᶜ.card by omega)
       norm_num [Nat.factorial] at hf
       omega
   exact ⟨hEq, h7, hO⟩
@@ -125,13 +126,13 @@ theorem odd_degree_ge_nine_of_full_a7_quotient {m : ℕ} {π : Perm (Fin m)}
     (e : (↥J ⧸ pPrimeCore 2 ↥J) ≃* alternatingGroup (Fin 7)) :
     Odd m ∧ 9 ≤ m := by
   have h7 := (seven_fixed_of_full_a7_quotient hππ hJ e).2.1
-  obtain ⟨k, hk⟩ := two_dvd_card_support (by rw [pow_two]; exact hππ)
-  have hsum := Finset.card_add_card_compl π.support
+  obtain ⟨k, hk⟩ := two_dvd_card_supportFinset (by rw [pow_two]; exact hππ)
+  have hsum := Finset.card_add_card_compl π.supportFinset
   rw [Fintype.card_fin] at hsum
   have hkpos : 0 < k := by
     by_contra hn
-    have hempty : π.support = ∅ := Finset.card_eq_zero.mp (by omega)
-    exact hπne (support_eq_empty_iff.mp hempty)
+    have hempty : π.supportFinset = ∅ := Finset.card_eq_zero.mp (by omega)
+    exact hπne (supportFinset_eq_empty_iff.mp hempty)
   constructor
   · exact ⟨k + 3, by omega⟩
   · omega
@@ -217,7 +218,7 @@ theorem map_hat_le_altOn (h : Config G p w v L K) {m : ℕ}
       (e' y : Perm (Fin m)) * π = π * (e' y : Perm (Fin m))) {J : Subgroup G}
     (hJ : IsTwoComponentIn J (K ⊓ centralizer {v})) :
     IsTwoComponentIn ((hatOf K J).map (iota e')) (centralizer {π} ⊓ alternatingGroup (Fin m)) ∧
-      (hatOf K J).map (iota e') ≤ altOn π.supportᶜ := by
+      (hatOf K J).map (iota e') ≤ altOn π.supportFinsetᶜ := by
   have h1 := isTwoComponentIn_map_of_injective (iota e') (iota_injective e')
     (h.isTwoComponentIn_hat hJ)
   rw [h.map_fixedPoints_eq e' hmemC] at h1
@@ -226,14 +227,14 @@ theorem map_hat_le_altOn (h : Config G p w v L K) {m : ℕ}
 theorem compLK (h : Config G p w v L K) : IsTwoComponentIn L (K ⊓ centralizer {v}) := by
   have hle : L ≤ K ⊓ centralizer {v} := le_inf h.L_le (h.compL.1.trans inf_le_right)
   rw [isTwoComponentIn_iff hle]
-  exact UnbalancedCorr.isPComponent_subgroupOf_of_le hle
+  exact GSThmB.B5a.isPComponent_subgroupOf_of_le hle
     (inf_le_inf_right _ h.compK.1) ((isTwoComponentIn_iff h.compL.1).mp h.compL)
 
 theorem map_hat_eq_altOn (h : Config G p w v L K) {m : ℕ}
     (e' : (↥K ⧸ pPrimeCore 2 ↥K) ⧸ center (↥K ⧸ pPrimeCore 2 ↥K) ≃* alternatingGroup (Fin m))
     {π : Perm (Fin m)} (hππ : π * π = 1) (hmemC : ∀ y, y ∈ fixedPoints (quotAut h.tau) ↔
       (e' y : Perm (Fin m)) * π = π * (e' y : Perm (Fin m))) :
-    (hatOf K L).map (iota e') = altOn π.supportᶜ ∧ 5 ≤ (π.supportᶜ).card := by
+    (hatOf K L).map (iota e') = altOn π.supportFinsetᶜ ∧ 5 ≤ (π.supportFinsetᶜ).card := by
   obtain ⟨hLP, -⟩ := h.map_hat_le_altOn e' hππ hmemC h.compLK
   exact eq_altOn_of_isTwoComponentIn hππ hLP
 

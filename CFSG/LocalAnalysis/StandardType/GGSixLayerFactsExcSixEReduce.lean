@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerFactsOmegaDefs
 public import CFSG.RankThree.PartOne.S11d.LieComponentLift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -39,42 +41,11 @@ theorem commutatorElement_mul_central_left {x z y : L} (hz : z ∈ Subgroup.cent
     _ = x * (y * z) * z⁻¹ * x⁻¹ * y⁻¹ := by rw [h]
     _ = x * y * x⁻¹ * y⁻¹ := by group
 
-theorem commutatorElement_mul_central_right {x y w : L} (hw : w ∈ Subgroup.center L) :
-    ⁅x, y * w⁆ = ⁅x, y⁆ := by
-  have h : x⁻¹ * w = w * x⁻¹ := Subgroup.mem_center_iff.mp hw x⁻¹
-  rw [commutatorElement_def, commutatorElement_def]
-  calc x * (y * w) * x⁻¹ * (y * w)⁻¹ = x * y * (w * x⁻¹) * w⁻¹ * y⁻¹ := by group
-    _ = x * y * (x⁻¹ * w) * w⁻¹ * y⁻¹ := by rw [h]
-    _ = x * y * x⁻¹ * y⁻¹ := by group
-
-theorem conj_mem_commutator_self {M : Subgroup L} {u : L} (hu : u ∈ M) {s : L}
-    (hs : s ∈ ⁅M, M⁆) : u * s * u⁻¹ ∈ ⁅M, M⁆ := by
-  have hle : ⁅M, M⁆ ≤ (⁅M, M⁆).comap (MulAut.conj u).toMonoidHom := by
-    rw [Subgroup.commutator_le]
-    intro a ha b hb
-    rw [Subgroup.mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    have e : u * ⁅a, b⁆ * u⁻¹ = ⁅u * a * u⁻¹, u * b * u⁻¹⁆ := by
-      simp only [commutatorElement_def]
-      group
-    rw [e]
-    exact Subgroup.commutator_mem_commutator (M.mul_mem (M.mul_mem hu ha) (M.inv_mem hu))
-      (M.mul_mem (M.mul_mem hu hb) (M.inv_mem hu))
-  exact hle hs
-
 end Central
 
 section Pullback
 
 variable {L C : Type*} [Group L] [Group C]
-
-theorem eq_one_of_sq_eq_one_of_odd {N : Subgroup L} (hodd : Odd (Nat.card N)) {z : L}
-    (hz : z ∈ N) (hz2 : z ^ 2 = 1) : z = 1 := by
-  have h1 : orderOf z ∣ 2 := orderOf_dvd_of_pow_eq_one hz2
-  have h2 : orderOf z ∣ Nat.card N := Subgroup.orderOf_dvd_natCard N hz
-  rcases (Nat.dvd_prime Nat.prime_two).mp h1 with h | h
-  · exact orderOf_eq_one_iff.mp h
-  · rw [h] at h2
-    exact absurd (Nat.odd_iff.mp hodd) (by omega)
 
 theorem isSubCoreFamily_comap_of_central (π : L →* C) (hπ : Function.Surjective π)
     (hker : π.ker ≤ Subgroup.center L) (hodd : Odd (Nat.card π.ker)) {Y : Subgroup C}
@@ -94,9 +65,9 @@ theorem isSubCoreFamily_comap_of_central (π : L →* C) (hπ : Function.Surject
     refine ⟨n, hn, n⁻¹ * x, hker ?_, by group⟩
     rw [MonoidHom.mem_ker, map_mul, map_inv, hnx, inv_mul_cancel]
   refine ⟨fun c => (derivedPreimage_le_comap π (S c)).trans (Subgroup.comap_mono (hle c)),
-    fun c => LayerCores.ggSubnormal_trans
+    fun c => IsSubnormal.trans
       (LayerCores.ggSubnormal_of_normal (derivedPreimage_le_comap π (S c))
-        fun u hu s hs => conj_mem_commutator_self hu hs)
+        fun u hu s hs => twE6Two_conj_mem_commutator hu hs)
       (LayerCores.ggSubnormal_comap π (hn c)),
     fun c => isQuasisimple_derivedPreimage hπ hker (hq c), ⟨k + 1, ?_⟩, ?_⟩
   ·
@@ -110,7 +81,7 @@ theorem isSubCoreFamily_comap_of_central (π : L →* C) (hπ : Function.Surject
     intro x hx y hy
     obtain ⟨n, hn, z, hz, rfl⟩ := hdec x hx
     obtain ⟨n', hn', z', hz', rfl⟩ := hdec y hy
-    rw [commutatorElement_mul_central_left hz, commutatorElement_mul_central_right hz']
+    rw [commutatorElement_mul_central_left hz, TwoLocalAt.commutatorElement_mul_center_right hz']
     exact Subgroup.commutator_le_self _ (Subgroup.commutator_mem_commutator hn hn')
   ·
     intro z hzS hzc hz2
@@ -120,7 +91,7 @@ theorem isSubCoreFamily_comap_of_central (π : L →* C) (hπ : Function.Surject
       rw [← hsupmap] at hy
       obtain ⟨y', hy', rfl⟩ := hy
       rw [← map_mul, ← map_mul, hzc y' hy']
-    exact eq_one_of_sq_eq_one_of_odd hodd (MonoidHom.mem_ker.mpr hπz) hz2
+    exact secTwo_eq_one_of_sq hodd (MonoidHom.mem_ker.mpr hπz) hz2
 
 end Pullback
 
@@ -313,7 +284,7 @@ theorem ggLayer_of_model [Finite L] {π : L →* C} (hπ : Function.Surjective �
       calc ⁅y₁', y₂'⁆ = ⁅y₁ * (y₁⁻¹ * y₁'), y₂ * (y₂⁻¹ * y₂')⁆ := by
             rw [mul_inv_cancel_left, mul_inv_cancel_left]
         _ = ⁅y₁, y₂⁆ := by
-            rw [commutatorElement_mul_central_left hz₁, commutatorElement_mul_central_right hz₂]
+            rw [commutatorElement_mul_central_left hz₁, TwoLocalAt.commutatorElement_mul_center_right hz₂]
     rw [hc] at hconj
     calc e * ψ ⁅y₁, y₂⁆ = e * ψ ⁅y₁, y₂⁆ * e⁻¹ * e := by group
       _ = ψ ⁅y₁, y₂⁆ * e := by rw [← hconj]
@@ -326,7 +297,7 @@ theorem ggLayer_of_model [Finite L] {π : L →* C} (hπ : Function.Surjective �
     rw [Subgroup.normal_subgroupOf_iff hC₀H]
     rintro _ k ⟨s, hs, rfl⟩ hk
     obtain ⟨u, hu, rfl⟩ := hHM hk
-    exact ⟨u * s * u⁻¹, conj_mem_commutator_self hu hs, by rw [map_mul, map_mul, map_inv]⟩
+    exact ⟨u * s * u⁻¹, twE6Two_conj_mem_commutator hu hs, by rw [map_mul, map_mul, map_inv]⟩
   have hcommH : ⁅H, H⁆ ≤ (⁅M, M⁆).map ψ := by
     rw [Subgroup.map_commutator]
     exact Subgroup.commutator_mono hHM hHM
@@ -337,3 +308,18 @@ end Model
 end LayerSixE
 
 end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType.LayerPDivExc
+open scoped commutatorElement
+variable {C : Type*} [Group C]
+
+public theorem mem_autFix_zpowers {α : MulAut C} {x : C} :
+    x ∈ LayerSixE.autFix (Subgroup.zpowers α) ↔ α x = x := by
+  refine ⟨fun h => h α (Subgroup.mem_zpowers α), fun h β hβ => ?_⟩
+  have hle : Subgroup.zpowers α ≤ MulAction.stabilizer (MulAut C) x :=
+    Subgroup.zpowers_le.mpr (MulAction.mem_stabilizer_iff.mpr h)
+  exact MulAction.mem_stabilizer_iff.mp (hle hβ)
+
+end CFSG.StandardType.LayerPDivExc

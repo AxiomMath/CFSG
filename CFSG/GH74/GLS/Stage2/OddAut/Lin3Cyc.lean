@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.Stage2.OddAut.Lin3Basic
 public import CFSG.GroupTheory.WeirSylow.GL
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -118,26 +120,6 @@ theorem mem_closure_pair_pow {G : Type*} [Group G] {a b : G} (hab : a * b = b * 
       _ = a ^ (i + (r - 1) * i) * b ^ (j + (r - 1) * j) := by rw [pow_add, pow_add]; group
       _ = 1 := by rw [e1, e2, pow_mul, pow_mul, ha, hb]; simp
 
-theorem eq_of_dvd_add_sub {r i i' : ℕ} (hi : i < r) (hi' : i' < r) (h : r ∣ i + (r - i')) :
-    i = i' := by
-  obtain ⟨k, hk⟩ := h
-  have h1 : r * k < r * 2 := by omega
-  have h2 : k < 2 := Nat.lt_of_mul_lt_mul_left h1
-  have h3 : 0 < k := by
-    rcases Nat.eq_zero_or_pos k with h | h
-    · subst h; omega
-    · exact h
-  have : k = 1 := by omega
-  subst this
-  omega
-
-theorem comm_pow_mul {G : Type*} [Group G] {a b : G} (hab : a * b = b * a) (m n p q : ℕ) :
-    a ^ m * b ^ n * (a ^ p * b ^ q) = a ^ (m + p) * b ^ (n + q) := by
-  have hc : Commute a b := hab
-  have h1 : b ^ n * a ^ p = a ^ p * b ^ n := (Commute.pow_pow hc p n).eq.symm
-  rw [pow_add, pow_add, mul_assoc, ← mul_assoc (b ^ n), h1]
-  group
-
 theorem lin3_false_of_not_dvd {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) (hrK : ¬ r ∣ Nat.card K)
     (hrK1 : ¬ r ∣ Nat.card K - 1) (a b : GL (Fin 3) K) (ua ub : Kˣ)
     (ha : a ^ r = GeneralLinearGroup.scalar (Fin 3) ua) (hb : b ^ r = GeneralLinearGroup.scalar (Fin 3) ub)
@@ -216,7 +198,7 @@ theorem lin3_false_of_not_dvd {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) (hrK : ¬
     have h1 : a' ^ (i : ℕ) * b' ^ (j : ℕ) = a' ^ (i' : ℕ) * b' ^ (j' : ℕ) :=
       congrArg (fun x => ((x.1 : ↥(P : Subgroup (GL (Fin 3) K))) : GL (Fin 3) K)) h
     have h2 : a' ^ ((i : ℕ) + (r - i')) * b' ^ ((j : ℕ) + (r - j')) = 1 := by
-      rw [← comm_pow_mul hab', h1, comm_pow_mul hab']
+      rw [← pw_mul hab', h1, pw_mul hab']
       have e1 : (i' : ℕ) + (r - i') = r := by omega
       have e2 : (j' : ℕ) + (r - j') = r := by omega
       rw [e1, e2, ha', hb', mul_one]

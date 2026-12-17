@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10FBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -10,15 +11,6 @@ open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremB
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem glaPPrimeCore_ne_top {r : ℕ} (hr : r.Prime) {X K : Subgroup G} (hKr : GLAPComponent r X K) :
-    GLAPPrimeCore r ↥K ≠ ⊤ := by
-  have hQr : CFSG.Open.IsQuasisimple (PQuot r K) := isQuasisimple_pQuot_of_glaPComponent hr hKr
-  have : Nontrivial (PQuot r K) := isQuasisimple_nontrivial hQr
-  intro htop
-  have : Subsingleton (↥K ⧸ GLAPPrimeCore r ↥K) := by
-    rw [htop]; exact QuotientGroup.subsingleton_quotient_top
-  exact (not_subsingleton _ ‹Subsingleton (↥K ⧸ GLAPPrimeCore r ↥K)›)
 
 theorem mix_sup_ne_top {p r : ℕ} (hp : p.Prime) (hr : r.Prime) {X K : Subgroup G}
     (hKp : GLAPComponent p X K) (hKr : GLAPComponent r X K) :
@@ -33,7 +25,7 @@ theorem mix_sup_ne_top {p r : ℕ} (hp : p.Prime) (hr : r.Prime) {X K : Subgroup
     rw [← hJ, heq, Subgroup.map_top, Subgroup.range_subtype]
   have hJsub : IsSubnormal J K := by
     refine IsSubnormal.step hJK ?_ (IsSubnormal.refl K)
-    rw [hJ, map_subtype_subgroupOf]
+    rw [hJ, EvenSporadicStandard.TwoFi22.DS81.Reifart.subgroupOf_map_subtype_eq]
     infer_instance
   have hJX : IsSubnormal J X := hJsub.trans hKp.2.1
   have hcore : GLAPPrimeCoreOf p K ≤ GLAPPrimeCoreOf p X := by

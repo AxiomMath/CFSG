@@ -227,7 +227,7 @@ theorem PhiSL_injective : Function.Injective (PhiSL : SL(2, QE F) →* SL(4, F))
 
 theorem slayer_u0_ns [Fact (¬ IsSquare (-1 : F))] [Finite F] (h4 : 4 ≤ Nat.card F) :
     SLayer (u0 F) (Qns F) := by
-  have hq : CFSG.IsQuasisimple SL(2, QE F) := isQuasisimple_sl2 (four_le_card_QE h4)
+  have hq : CFSG.IsQuasisimple SL(2, QE F) := LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.weightThree_isQuasisimple_sl2 (four_le_card_QE h4)
   have hperfSL : Group.IsPerfect SL(2, QE F) := hq.1
   have hperf : Group.IsPerfect (Qns F) := Group.IsPerfect.range (PhiSL : SL(2, QE F) →* SL(4, F))
   refine ⟨fun p hp => Qns_comm hp, ?_, (Subgroup.commutator_eq_self (H := Qns F)).symm.le, ?_⟩
@@ -255,7 +255,7 @@ theorem slayer_u0_ns [Fact (¬ IsSquare (-1 : F))] [Finite F] (h4 : 4 ≤ Nat.ca
     · intro H hH
       rw [Set.mem_singleton_iff] at hH
       subst hH
-      refine ⟨le_rfl, isQuasisimple_of_equiv (MonoidHom.ofInjective PhiSL_injective) hq, ?_⟩
+      refine ⟨le_rfl, LocalCores.isQuasisimple_of_mulEquiv (MonoidHom.ofInjective PhiSL_injective) hq, ?_⟩
       intro p hp h hh
       exact (Qns F).mul_mem ((Qns F).mul_mem hp hh) ((Qns F).inv_mem hp)
     · exact le_iSup₂_of_le (Qns F) rfl le_rfl

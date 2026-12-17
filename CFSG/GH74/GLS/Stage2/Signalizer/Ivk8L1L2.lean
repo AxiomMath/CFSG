@@ -46,7 +46,7 @@ theorem exists_four_le_of_FL2 {J : Subgroup A} (hZ : center ↥J = ⊥)
   have : Finite (GorensteinWalter.PSL2 F) := Finite.of_equiv _ eJ.toEquiv
   have hdihP : GorensteinWalter.HasDihedralSylowTwo (GorensteinWalter.PSL2 F) :=
     GorensteinWalter.psl2_odd_hasDihedralSylowTwo_model F
-      (IVK.isOddPrimePower_of_odd_card hFL.1)
+      (ABGLocalTools.isOddPrimePower_card hFL.1)
   have hdih : GorensteinWalter.HasDihedralSylowTwo ↥J :=
     IVK.hasDihedralSylowTwo_of_equiv eJ.symm hdihP
   obtain ⟨S⟩ : Nonempty (Sylow 2 ↥J) := Sylow.nonempty
@@ -69,7 +69,7 @@ theorem card_of_model {Y : Type} [Group Y] {F : Type} [Field F] [Finite F] (hF :
   have h2 : Nat.card (IVK.L2 F) = Nat.card (GorensteinWalter.PSL2 F) :=
     Nat.card_congr (IVK.L2.equivPSL F).toEquiv
   rw [h1, h2]
-  exact GorensteinWalter.psl2_card_formula F (IVK.isOddPrimePower_of_odd_card hF.1)
+  exact GorensteinWalter.psl2_card_formula F (ABGLocalTools.isOddPrimePower_card hF.1)
 
 end FL2
 

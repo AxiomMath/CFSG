@@ -23,8 +23,8 @@ theorem seg27_pair_six_six {H : Type} [Group H] [Finite H] {θ : H →* Equiv.Pe
   have hg₂ : g ∈ seg27AltFix {p', q'} := (Subgroup.mem_inf.mp hg).2
   have hs₀ : g ∈ (derivedOf K₀).map θ := by rw [hY₀]; exact hg₁
   have hs₁ : g ∈ (derivedOf K₁).map θ := by rw [hY₁]; exact hg₂
-  obtain ⟨k, hk, hk2⟩ := seg27_lift_comm φ hθ (seg27_derivedOf_le_commutator K₀)
-    (seg27_derivedOf_le_commutator K₁) hs₀ hs₁ hg2
+  obtain ⟨k, hk, hk2⟩ := seg27_lift_comm φ hθ (Section3Model.derivedOf_le_commutator K₀)
+    (Section3Model.derivedOf_le_commutator K₁) hs₀ hs₁ hg2
   have hk₀ : k ∈ derivedOf K₀ := (Subgroup.mem_inf.mp hk).1
   have hk₁ : k ∈ derivedOf K₁ := (Subgroup.mem_inf.mp hk).2
   exact ⟨k, Subgroup.mem_inf.mpr ⟨derivedOf_le K₀ hk₀, derivedOf_le K₁ hk₁⟩, hk2⟩
@@ -47,8 +47,8 @@ theorem seg27_pair_five_six {H : Type} [Group H] [Finite H] {θ : H →* Equiv.P
     · exact htp
     · exact htq
   have ht₁ : t ∈ (derivedOf K₁).map θ := by rw [hY₁]; exact htfix
-  obtain ⟨k, hk, hk2⟩ := seg27_lift_comm φ hθ (seg27_derivedOf_le_commutator K₀)
-    (seg27_derivedOf_le_commutator K₁) ht ht₁ ht2
+  obtain ⟨k, hk, hk2⟩ := seg27_lift_comm φ hθ (Section3Model.derivedOf_le_commutator K₀)
+    (Section3Model.derivedOf_le_commutator K₁) ht ht₁ ht2
   have hk₀ : k ∈ derivedOf K₀ := (Subgroup.mem_inf.mp hk).1
   have hk₁ : k ∈ derivedOf K₁ := (Subgroup.mem_inf.mp hk).2
   exact ⟨k, Subgroup.mem_inf.mpr ⟨derivedOf_le K₀ hk₀, derivedOf_le K₁ hk₁⟩, hk2⟩

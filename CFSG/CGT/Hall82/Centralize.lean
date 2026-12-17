@@ -3,6 +3,8 @@ module
 public import CFSG.CGT.Hall82.Transfer
 public import CFSG.GroupTheory.PCore.OpenTransport
 public import CFSG.Quasithin.EmptyFaithfulMultiple.L3213Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -36,28 +38,6 @@ theorem conj_pow_eq_of_conj_eq {W : Subgroup G} {a c : G}
       _ = a * (c ^ n * w * (c ^ n)⁻¹) * a⁻¹ := by rw [ih w hw]
       _ = c * (c ^ n * w * (c ^ n)⁻¹) * c⁻¹ := h _ hz
       _ = c ^ (n + 1) * w * (c ^ (n + 1))⁻¹ := by group
-
-theorem mul_comm_of_mul_self_eq_one {W : Subgroup G} (h : ∀ w ∈ W, w * w = 1)
-    {a b : G} (ha : a ∈ W) (hb : b ∈ W) : a * b = b * a := by
-  have ha' : a⁻¹ = a := (eq_inv_of_mul_eq_one_right (h a ha)).symm
-  have hb' : b⁻¹ = b := (eq_inv_of_mul_eq_one_right (h b hb)).symm
-  have hab : (a * b) * (a * b) = 1 := h (a * b) (W.mul_mem ha hb)
-  calc a * b = (a * b)⁻¹ := eq_inv_of_mul_eq_one_right hab
-    _ = b⁻¹ * a⁻¹ := mul_inv_rev a b
-    _ = b * a := by rw [ha', hb']
-
-theorem mul_inv_mem_of_relIndex_eq_two {H K : Subgroup G} (h : H.relIndex K = 2)
-    {x y : G} (hx : x ∈ K) (hy : y ∈ K) (hxH : x ∉ H) (hyH : y ∉ H) :
-    x * y⁻¹ ∈ H := by
-  have hy'H : y⁻¹ ∉ H := fun h' => hyH (by simpa using H.inv_mem h')
-  have hidx : (H.subgroupOf K).index = 2 := h
-  have hiff : ((⟨x, hx⟩ : ↥K) ∈ H.subgroupOf K ↔
-      (⟨y⁻¹, K.inv_mem hy⟩ : ↥K) ∈ H.subgroupOf K) := by
-    rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
-    exact ⟨fun h' => absurd h' hxH, fun h' => absurd h' hy'H⟩
-  have hmem := (Subgroup.mul_mem_iff_of_index_two hidx
-    (a := (⟨x, hx⟩ : ↥K)) (b := (⟨y⁻¹, K.inv_mem hy⟩ : ↥K))).mpr hiff
-  simpa [Subgroup.mem_subgroupOf] using hmem
 
 theorem coprime_two_relIndex_of_forall_isPGroup_le [Finite G] {C W : Subgroup G}
     (_hW : W ≤ C) (hW2 : IsPGroup 2 W)
@@ -227,7 +207,7 @@ theorem mem_centralizer_of_mem_M1 (S : Setting G M L)
   have hWleH : W ≤ H := fun w hw => by
     rw [Subgroup.mem_centralizer_iff]
     intro v hv
-    exact mul_comm_of_mul_self_eq_one hWel hv hw
+    exact four_comm hWel hv hw
   have hLleH : L ≤ H := by
     intro l hl
     rw [Subgroup.mem_centralizer_iff]
@@ -256,7 +236,7 @@ theorem mem_centralizer_of_mem_M1 (S : Setting G M L)
   have hcop : Nat.Coprime (2 ^ k) (W.relIndex C) :=
     (S.coprime_two_relIndex_pCoreOf_centralizer hW2).pow_left k
   have hcH : c ∈ H :=
-    CFSG.Quasithin.EmptyFaithfulMultiple.L3213.mem_of_pow_mem_of_pow_mem
+    mem_of_pow_mem_of_pow_mem
       hcop hc_pow_H hc_r_H
   have hxH : x ∈ H := by
     rw [← hxlc]
@@ -279,7 +259,7 @@ theorem commute_of_pow_two_pow_eq_one (S : Setting G M L)
   let W : Subgroup G := CFSG.Open.pCoreOf 2 C
   let H : Subgroup G := Subgroup.centralizer (W : Set G)
   have hWab : ∀ a ∈ W, ∀ b ∈ W, a * b = b * a :=
-    fun a ha b hb => mul_comm_of_mul_self_eq_one (by simpa [W, C] using hWel) ha hb
+    fun a ha b hb => four_comm (by simpa [W, C] using hWel) ha hb
   have hW1 : W ≠ ⊥ := by
     intro h
     have h1 : Nat.card W = 4 := by simpa [W, C] using hcard
@@ -299,7 +279,7 @@ theorem commute_of_pow_two_pow_eq_one (S : Setting G M L)
   have hWleH : W ≤ H := fun v hv => by
     rw [Subgroup.mem_centralizer_iff]
     intro u hu
-    exact mul_comm_of_mul_self_eq_one (by simpa [W, C] using hWel) hu hv
+    exact four_comm (by simpa [W, C] using hWel) hu hv
   have hcop : Nat.Coprime (2 ^ k) (W.relIndex C) :=
     (S.coprime_two_relIndex_pCoreOf_centralizer hW2).pow_left k
   rcases S.relIndex_M1 hF hc with hrel | hrel
@@ -353,7 +333,7 @@ theorem commute_of_pow_two_pow_eq_one (S : Setting G M L)
       exact (Subgroup.mem_centralizer_iff.mp (by simpa [H, W, C] using hxH) w
         (by simpa [W, C] using hw)).symm
     · have hxx0 : x * x₀⁻¹ ∈ S.M1 hc :=
-        mul_inv_mem_of_relIndex_eq_two hrel hx hx0M hxM1 hx0M1
+        mul_inv_mem_of_relIndex_two hrel hx hx0M hxM1 hx0M1
       have hxLC : x * x₀⁻¹ ∈ L ⊔ C := by
         have h := hxx0
         rw [S.M1_eq hF hc] at h
@@ -404,7 +384,7 @@ theorem commute_of_pow_two_pow_eq_one (S : Setting G M L)
       have hc_r_H : c ^ W.relIndex C ∈ H :=
         hWleH (by simpa [W, C] using S.pow_relIndex_pCoreOf_centralizer_mem hcC)
       have hcH : c ∈ H :=
-        CFSG.Quasithin.EmptyFaithfulMultiple.L3213.mem_of_pow_mem_of_pow_mem
+        mem_of_pow_mem_of_pow_mem
           hcop hc_pow_H hc_r_H
       have hxH : x ∈ H := by
         rw [hx_eq]

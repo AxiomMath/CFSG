@@ -3,6 +3,14 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.HarInvol
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.CoverOf
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.HSInvolutions
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.FeitThompson.Representations.ColumnOrthogonalityCentralizerOrders
+import Certificates.Kernel.HSMult.Bounds
+import Certificates.Kernel.HSMult.Tab
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -31,18 +39,7 @@ theorem exists_conj_pi_z1E {E : Type} [Group E] (M : CoverModel E) :
   have hz1 : Rep 3850 (tUX [3, 3, 3, 3]) (M.π M.z1E : Equiv.Perm (Fin 3850)) := by
     rw [M.z1E_eq]
     exact M.rep_tUX _ (by decide)
-  exact ⟨c, hcP, rep_unique hz1 hc⟩
-
-theorem exists_mulEquiv_of_ker_eq {E Y Y' : Type} [Group E] [Group Y] [Group Y'] (q : E →* Y)
-    (π : E →* Y') (hq : Function.Surjective q) (hπ : Function.Surjective π) (h : q.ker = π.ker) :
-    ∃ θ : Y ≃* Y', ∀ x, θ (q x) = π x := by
-  refine ⟨((QuotientGroup.quotientKerEquivOfSurjective q hq).symm.trans
-    (QuotientGroup.quotientMulEquivOfEq h)).trans (QuotientGroup.quotientKerEquivOfSurjective π hπ),
-    fun x => ?_⟩
-  have : (QuotientGroup.quotientKerEquivOfSurjective q hq).symm (q x) = (x : E ⧸ q.ker) :=
-    (MulEquiv.symm_apply_eq _).2 rfl
-  simp [this]
-  rfl
+  exact ⟨c, hcP, TwoFi22.DS81.RouteP.Model.rep_unique hz1 hc⟩
 
 theorem card_centralizer_eq_of_sq_eq_one {E Y : Type} [Group E] [Finite E] [Group Y]
     (hperf : Group.IsPerfect E) (hZ : Nat.card (center E) = 2)
@@ -50,7 +47,7 @@ theorem card_centralizer_eq_of_sq_eq_one {E Y : Type} [Group E] [Finite E] [Grou
     (hqk : q.ker = center E) {m : E} (hm : m ^ 2 = 1) (hm1 : q m ≠ 1) :
     Nat.card (centralizer ({q m} : Set Y)) = 7680 := by
   obtain ⟨M⟩ := exists_coverModel hperf hZ hq
-  obtain ⟨θ, hθ⟩ := exists_mulEquiv_of_ker_eq q M.π hqs M.π_surj (by rw [hqk, M.ker_pi_eq])
+  obtain ⟨θ, hθ⟩ := exists_equiv_of_ker_eq q M.π hqs M.π_surj (by rw [hqk, M.ker_pi_eq])
   have hmt : m ≠ M.tE := fun h => hm1 (by
     rw [h]; exact (MonoidHom.mem_ker.1 (hqk ▸ M.tE_mem_center)))
   have hm1' : m ≠ 1 := fun h => hm1 (by rw [h, map_one])
@@ -75,7 +72,7 @@ theorem card_centralizer_eq_of_sq_eq_one {E Y : Type} [Group E] [Finite E] [Grou
     rw [card_centralizer_hsP]
     exact hs_reps.2.2.1
   rw [← card_centralizer_equiv θ (q m), hθ, ← h7680]
-  exact (card_centralizer_eq_of_isConj hconj).symm
+  exact (FeitThompson.natCard_centralizer_eq_of_isConj hconj).symm
 
 end KeyLemma
 
@@ -88,7 +85,7 @@ theorem card_center_eq_two_of_ne_bot
     (hq : IsSporadic (E ⧸ center E) .HS) (hne : center E ≠ ⊥) : Nat.card (center E) = 2 := by
   obtain ⟨e₀⟩ := hq
   have e : E ⧸ center E ≃* NativeSporadic.HS := e₀
-  obtain ⟨hfin, hle⟩ := cover_card_le
+  obtain ⟨hfin, hle⟩ := CertificateChecks.KernelHSMult.card_cover
   have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (center E)
   rw [Nat.card_congr e.toEquiv, CFSG.Sporadic.HS.card_HS] at h1
   have hk : 2 ≤ Nat.card (center E) := by
@@ -100,7 +97,7 @@ theorem card_center_eq_two_of_ne_bot
   have := hfin
   obtain ⟨f⟩ := TwoHS.nonempty_mulEquiv_presentedCover
     isPresentation_hsGen_of_certificate
-    hsCommW_mem_commutator (lift_hsCommW hsTabCheck_eq_true) hE
+    hsCommW_mem_commutator (lift_hsCommW CertificateChecks.KernelHSMult.tab) hE
     (e.trans CFSG.Sporadic.Bridge.HS.nativeEquiv) (le_trans hle hcard)
   have h2 : Nat.card E ≤ 88704000 := by rw [← Nat.card_congr f.toEquiv]; exact hle
   omega
@@ -125,7 +122,7 @@ theorem isPerfect_of_isSporadic_hs {Y : Type} [Group Y]
     have : y ∈ center Y := mem_center_iff.2 fun g => h g y
     rw [hc, mem_bot] at this
     exact hy this
-  exact TwoHS.isPerfect_of_simple_noncomm hnc
+  exact Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hnc
 
 end Perfect
 
@@ -247,22 +244,6 @@ section CommutatorLemmas
 
 variable {G : Type} [Group G]
 
-theorem commutatorElement_mul_central_left {a z y : G} (h : z * y = y * z) :
-    ⁅a * z, y⁆ = ⁅a, y⁆ := by
-  have h' : z * y * z⁻¹ = y := mul_inv_eq_iff_eq_mul.2 h
-  rw [commutatorElement_def, commutatorElement_def, mul_inv_rev]
-  calc a * z * y * (z⁻¹ * a⁻¹) * y⁻¹ = a * (z * y * z⁻¹) * a⁻¹ * y⁻¹ := by group
-    _ = a * y * a⁻¹ * y⁻¹ := by rw [h']
-
-theorem commutatorElement_mul_central_right {a b w : G} (h : w * a = a * w) :
-    ⁅a, b * w⁆ = ⁅a, b⁆ := by
-  have h' : w * a⁻¹ * w⁻¹ = a⁻¹ := by
-    have : w * a⁻¹ = a⁻¹ * w := (Commute.inv_right (show Commute w a from h)).eq
-    rw [this, mul_inv_cancel_right]
-  rw [commutatorElement_def, commutatorElement_def, mul_inv_rev]
-  calc a * (b * w) * a⁻¹ * (w⁻¹ * b⁻¹) = a * b * (w * a⁻¹ * w⁻¹) * b⁻¹ := by group
-    _ = a * b * a⁻¹ * b⁻¹ := by rw [h']
-
 end CommutatorLemmas
 
 set_option linter.unusedVariables false in
@@ -320,7 +301,7 @@ theorem isSporadic_commutator_of_quotient_hs
     have h1 : z₁ * ((m₂ : G) * z₂) = ((m₂ : G) * z₂) * z₁ :=
       hZc z₁ hz₁ _ (J.mul_mem (hMJ m₂.2) (hZJ hz₂))
     have h2 : z₂ * (m₁ : G) = (m₁ : G) * z₂ := hZc z₂ hz₂ _ (hMJ m₁.2)
-    rw [commutatorElement_mul_central_left h1, commutatorElement_mul_central_right h2]
+    rw [OddStandard.SmallF3.Omega.commutatorElement_mul_left_central h1, s151t_comm_mul_of_central h2]
     exact Subgroup.commutator_mem_commutator m₁.2 m₂.2
   have hMperf' : Group.IsPerfect ↥(⁅J, J⁆) := Subgroup.isPerfect_iff.2 hMperf
   have hcenter : center ↥(⁅J, J⁆) = qM.ker := by

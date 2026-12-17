@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3TJCl
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalModelOuterTwoPart
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -105,12 +108,6 @@ theorem exists_card_outer_dvd_two_pow_orth (T : Type) [Group T] (t : StatedLieTa
       (coordinate_model_intrinsic_minus h K hK b c hirr e).1 hE
     exact ⟨a, hout ▸ ha⟩
 
-theorem two_ne_zero_galoisField_three : (2 : GaloisField 3 1) ≠ 0 := by
-  intro h
-  have h' : ((2 : ℕ) : GaloisField 3 1) = 0 := by exact_mod_cast h
-  rw [CharP.cast_eq_zero_iff (GaloisField 3 1) 3] at h'
-  norm_num at h'
-
 theorem exists_eq_conj_POmegaOdd {X : Type} [Group X] {n : ℕ}
     (hadm : StatedLieAdmissible .POmegaOdd n 3 1) (hZ : Subgroup.center X = ⊥)
     (f : (Generic.modelUniv .POmegaOdd n 3 1 Nat.prime_three).K →* X)
@@ -125,8 +122,8 @@ theorem exists_eq_conj_POmegaOdd {X : Type} [Group X] {n : ℕ}
     (QuotientGroup.mk'_surjective _) (QuotientGroup.ker_mk' _)
   have hT : StatedClassicalModel X .POmegaOdd n 3 1 :=
     ⟨hadm, GaloisField 3 1, inferInstance, inferInstance,
-      by rw [natCard_galoisField_three, pow_one],
-      ⟨e.trans (spinQuotientCenterEquivQuadOdd two_ne_zero_galoisField_three hn)⟩⟩
+      by rw [Q3Z.natCard_galoisField_three, pow_one],
+      ⟨e.trans (spinQuotientCenterEquivQuadOdd two_ne_zero_gf3 hn)⟩⟩
   obtain ⟨a, ha⟩ := exists_card_outer_dvd_two_pow_orth X .POmegaOdd n (Or.inl rfl) hT
   exact exists_eq_conj_of_card_outer_dvd ha α hodd
 
@@ -145,7 +142,7 @@ theorem exists_eq_conj_POmegaPlus {X : Type} [Group X] {n : ℕ} (hn4 : n ≠ 4)
     (QuotientGroup.mk'_surjective _) (QuotientGroup.ker_mk' _)
   have hT : StatedClassicalModel X .POmegaPlus (m + 3) 3 1 :=
     ⟨hadm, GaloisField 3 1, inferInstance, inferInstance,
-      by rw [natCard_galoisField_three, pow_one],
+      by rw [Q3Z.natCard_galoisField_three, pow_one],
       ⟨e.trans (spinQuotientCenterEquivQuadPlus (by omega))⟩⟩
   obtain ⟨a, ha⟩ := exists_card_outer_dvd_two_pow_orth X .POmegaPlus (m + 3)
     (Or.inr (Or.inl ⟨rfl, hn4⟩)) hT
@@ -167,7 +164,7 @@ theorem exists_eq_conj_POmegaMinus {X : Type} [Group X] {n : ℕ}
     (QuotientGroup.mk'_surjective _) (QuotientGroup.ker_mk' _)
   have hT : StatedClassicalModel X .POmegaMinus n 3 1 :=
     ⟨hadm, GaloisField 3 1, inferInstance, inferInstance,
-      by rw [natCard_galoisField_three, pow_one], b, c, LieType.Universal.minusCoeffs_irr 3 1,
+      by rw [Q3Z.natCard_galoisField_three, pow_one], b, c, LieType.Universal.minusCoeffs_irr 3 1,
       ⟨e.trans (spinQuotientCenterEquivQuadMinus hn (LieType.Universal.minusCoeffs_irr 3 1))⟩⟩
   obtain ⟨a, ha⟩ := exists_card_outer_dvd_two_pow_orth X .POmegaMinus n (Or.inr (Or.inr rfl)) hT
   exact exists_eq_conj_of_card_outer_dvd ha α hodd

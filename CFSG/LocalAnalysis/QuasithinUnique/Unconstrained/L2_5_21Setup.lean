@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.A6Datum
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_16Aux
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_21Facts
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -48,7 +50,7 @@ theorem concl2521_of_autA6 (h : Lv2520 N t zK) (e6 : ↥N.K ≃* alternatingGrou
     N.center_K_trivial hsimple hx hc
   have hcard : Nat.card ↥N.K = 360 := by
     rw [Nat.card_congr e6.toEquiv]
-    exact Unc25K1.card_alt_six
+    exact ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
   let Φ : ↥N.H →* ↥A6Models.autA6 := ψ₀.toMonoidHom.comp (N.actHom hKH)
   have hsurj : Function.Surjective Φ := ψ₀.surjective.comp (N.actHom_surjective hKH)
   have hker : ∀ x : ↥N.H, Φ x = 1 ↔ ∀ k ∈ N.K, (x : G) * k = k * (x : G) := by

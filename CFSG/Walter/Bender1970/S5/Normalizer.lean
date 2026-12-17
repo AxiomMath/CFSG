@@ -4,6 +4,8 @@ public import CFSG.Walter.Bender1970.S5.Solvable
 public import CFSG.Walter.Transitivity
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.QCoreConjugate
 import CFSG.FeitThompson.OddOrderTheorem
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -19,7 +21,7 @@ theorem componentLayerOf_eq_bot_of_isSolvable {X : Subgroup G} (hX : Group.IsSol
     componentLayerOf X = ⊥ := by
   refine le_bot_iff.mp (sSup_le fun K hK => ?_)
   have := isPerfect_of_isComponentOf hK
-  exact absurd (eq_bot_of_isPerfect_of_le_isSolvable hK.1 hX) (ne_bot_of_isComponentOf hK)
+  exact absurd (eq_bot_of_isPerfect_of_le_isSolvable hK.1 hX) (Bender37.ne_bot_of_isComponentOf hK)
 
 theorem le_oddCoreOf_of_isSolvable {M D : Subgroup G} (hMs : Group.IsSolvable M)
     (T : Sylow 2 G) (hTM : (T : Subgroup G) ≤ M) (hTab : IsMulCommutative (T : Subgroup G))
@@ -43,9 +45,9 @@ theorem le_oddCoreOf_of_isSolvable {M D : Subgroup G} (hMs : Group.IsSolvable M)
   have hFT : F ≤ Tb := by
     rw [hF, generalizedFittingSubgroupOf, hEb, sup_bot_eq]
     have hn : (CFSG.fittingSubgroupOf (⊤ : Subgroup (M ⧸ Q))).Normal :=
-      normal_of_isNormalIn_top' (fittingSubgroupOf_isNormalIn ⊤)
+      normal_of_isNormalIn_top (fittingSubgroupOf_isNormalIn ⊤)
     have hp : IsPGroup 2 (CFSG.fittingSubgroupOf (⊤ : Subgroup (M ⧸ Q))) :=
-      CFSG.isPGroup_of_nilpotent_normal _ hn (CFSG.fittingSubgroupOf_isNilpotent _)
+      CFSG.isPGroup_of_nilpotent_normal _ hn (OddStandard.HigherRank.YamadaG23.litFit_nilpotent _)
         (pPrimeCore_quotient_pPrimeCore_eq_bot 2)
     have h := hp.le_sylow_of_normal (T'.mapSurjective hπs)
     rwa [Sylow.coe_mapSurjective] at h
@@ -66,7 +68,7 @@ theorem le_oddCoreOf_of_isSolvable {M D : Subgroup G} (hMs : Group.IsSolvable M)
     have h1 : orderOf d ∣ Nat.card (D.subgroupOf M) := by
       have := orderOf_dvd_natCard (⟨d, hd⟩ : D.subgroupOf M)
       rwa [Subgroup.orderOf_mk] at this
-    rw [natCard_subgroupOf_of_le hDM] at h1
+    rw [LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hDM] at h1
     exact Odd.of_dvd_nat hD h1
   have hinter : ∀ x ∈ Db, x ∈ Tb → x = 1 := by
     intro x hxD hxT
@@ -122,7 +124,7 @@ theorem oddCoreOf_le_centralizer_of_le {X : Subgroup G} {t : G} (htX : t ∈ X)
     intro f hf
     exact (Subgroup.mem_centralizer_singleton_iff.mp (hF (hFY hf)))
   have hUY : U ≤ Subgroup.normalizer (Y : Set G) :=
-    Subgroup.zpowers_le.mpr (le_normalizer_of_isNormalIn hYn htX)
+    Subgroup.zpowers_le.mpr (GorensteinWalter.le_normalizer_of_isNormalIn_local hYn htX)
   have hcop : Nat.Coprime (Nat.card U) (Nat.card Y) := by
     rw [hU, Nat.card_zpowers, ht]
     exact Nat.coprime_two_left.mpr hYodd
@@ -192,7 +194,7 @@ theorem mem_qCoreOf_two
   rw [generalizedFittingSubgroupOf, componentLayerOf_eq_bot_of_isSolvable hHs, sup_bot_eq] at hF
   obtain ⟨t', ht', rfl⟩ := hF
   have h2 : (H.subtype t') ^ 2 = 1 := by rw [← ht]; exact pow_orderOf_eq_one _
-  refine ⟨t', mem_pCore_of_mem_normal_nilpotent Nat.prime_two inferInstance inferInstance ht'
+  refine ⟨t', Quasithin.He16.mem_pCore_of_mem_normal_nilpotent Nat.prime_two inferInstance inferInstance ht'
     (k := 1) ?_, rfl⟩
   rw [pow_one]
   exact Subtype.ext h2
@@ -231,7 +233,7 @@ theorem le_of_isPGroup
     exact ⟨P, ⟨hPℱ, fun S hPS hS =>
       (Subgroup.eq_of_le_of_card_ge hPS (hPmax S ⟨hS, hRP.trans hPS⟩)).symm⟩, hRP⟩
   obtain ⟨P, hP, hOP⟩ := hmax (qCoreOf H p) (hmemℱ (qCoreOf_isPGroup H p)
-    (hTH.trans (le_normalizer_of_isNormalIn (qCoreOf_normal_in H p))))
+    (hTH.trans (GorensteinWalter.le_normalizer_of_isNormalIn_local (qCoreOf_normal_in H p))))
   have hPp := hpg P hP.1
   have hTP : (T : Subgroup G) ≤ Subgroup.normalizer (P : Set G) := hP.1.2.2
   have hNO : Subgroup.normalizer (qCoreOf H p : Set G) = H :=
@@ -240,7 +242,7 @@ theorem le_of_isPGroup
     (Subgroup.centralizer_le (le_inf hOP (qCoreOf_normal_in H p).1)).trans
       ((Subgroup.centralizer_le_normalizer _).trans hNO.le)
   have htPH : ⁅P ⊓ H, Subgroup.zpowers t⁆ = ⊥ := by
-    rw [Subgroup.commutator_eq_bot_iff_le_centralizer, centralizer_zpowers_eq']
+    rw [Subgroup.commutator_eq_bot_iff_le_centralizer, centralizer_zpowers_om]
     intro x hx
     rw [Subgroup.mem_centralizer_singleton_iff]
     have hc1 : t * x * t⁻¹ * x⁻¹ ∈ qCoreOf H 2 := by
@@ -340,7 +342,7 @@ theorem bender1970_5_2
         exact bot_le
       have hle : qCoreOf H' q.1.1 ≤ H := Bender52.le_of_isPGroup hG ht hH T htT hq hq2 hOq
         (qCoreOf_isPGroup H' q.1.1)
-        (hTH'.trans (le_normalizer_of_isNormalIn (qCoreOf_normal_in H' q.1.1)))
+        (hTH'.trans (GorensteinWalter.le_normalizer_of_isNormalIn_local (qCoreOf_normal_in H' q.1.1)))
       intro x hx
       rw [Subgroup.mem_centralizer_singleton_iff]
       have hc1 : t * x * t⁻¹ * x⁻¹ ∈ qCoreOf H 2 := by
@@ -356,7 +358,7 @@ theorem bender1970_5_2
   have hO'H : oddCoreOf H' ≤ H :=
     (oddCoreOf_le_centralizer_of_le (hTH' htT) ht hFt).trans (centralizer_le_of_mem_benderM hH)
   have hO'O : oddCoreOf H' ≤ oddCoreOf H := le_oddCoreOf_of_isSolvable hHs T hTH hTab hO'H
-    (hTH'.trans (le_normalizer_of_isNormalIn (oddCoreOf_isNormalIn' H')))
+    (hTH'.trans (GorensteinWalter.le_normalizer_of_isNormalIn_local (oddCoreOf_isNormalIn' H')))
     (odd_card_oddCoreOf H')
   have hcard : Nat.card (oddCoreOf H) ≤ Nat.card (oddCoreOf H') := by
     rw [hH'def, oddCoreOf_map_conj, Subgroup.card_map_of_injective (MulAut.conj g).injective]

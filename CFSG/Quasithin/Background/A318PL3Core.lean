@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.A318PSkel
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -231,21 +232,6 @@ section Action
 
 variable {X : Type} [Group X] {Y : Subgroup X} [Y.Normal]
 
-theorem conjNormal_coe (s : ↥Y) : (MulAut.conjNormal (s : X) : MulAut ↥Y) = MulAut.conj s := by
-  ext y
-  simp [MulAut.conjNormal_apply]
-
-theorem conjNormal_injective (hC : ∀ c : X, (∀ s ∈ Y, c * s = s * c) → c = 1) :
-    Function.Injective (MulAut.conjNormal : X →* MulAut ↥Y) := by
-  rw [injective_iff_map_eq_one]
-  intro x hx
-  apply hC
-  intro s hs
-  have := congrArg (fun φ : MulAut ↥Y => (φ ⟨s, hs⟩ : X)) hx
-  simp only [MulAut.conjNormal_apply, MulAut.one_apply] at this
-  calc x * s = x * s * x⁻¹ * x := by group
-    _ = s * x := by rw [this]
-
 theorem map_conjNormal_eq_inner : Y.map (MulAut.conjNormal : X →* MulAut ↥Y) = inner ↥Y := by
   ext α
   constructor
@@ -266,7 +252,7 @@ theorem fld_not_induced {X : Type} [Group X] [Finite X] {S : Subgroup X} [S.Norm
     (MulAut.conjNormal x₀ : MulAut ↥S) ≠ F.fld c := by
   intro hx₀
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hinj := conjNormal_injective hC
+  have hinj := conjNormal_injective_of_cent_trivial hC
   have hord : orderOf x₀ = 3 := by
     rw [← orderOf_injective _ hinj x₀, hx₀, orderOf_injective _ F.fld_injective c, hc]
   have hx₀S : x₀ ∉ S := by
@@ -316,7 +302,7 @@ theorem l3_core [IsSimpleGroup ↥Y] (hC : ∀ c : X, (∀ s ∈ Y, c * s = s * 
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   let _ : CommGroup C := IsCyclic.commGroup
   set θ : X →* MulAut ↥Y := MulAut.conjNormal with hθ
-  have hinj : Function.Injective θ := conjNormal_injective hC
+  have hinj : Function.Injective θ := conjNormal_injective_of_cent_trivial hC
   set T : Subgroup X := oPrimeResidualOf 3 (⊤ : Subgroup X) with hT
   set H : Subgroup (MulAut ↥Y) := T.map θ with hH
   have hYT : Y ≤ T := A318P.le_oPrimeResidualOf_of_isSimpleGroup Nat.prime_three h3Y

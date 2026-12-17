@@ -211,9 +211,11 @@ theorem mem_Ntriv_of_cols {g : MulAut W11} {cols : List ℕ} (hg : ActsBy g cols
   obtain ⟨m, hm, rfl⟩ := toW_surj 11 v
   rw [hg m, beta2_toW, beta2_toW, h m hm]
 
+set_option maxRecDepth 100000 in
 theorem gA_mem_Ntriv : gA ∈ Ntriv :=
   mem_Ntriv_of_cols actsBy_gA (by decide +kernel)
 
+set_option maxRecDepth 100000 in
 theorem gB_mem_Ntriv : gB ∈ Ntriv :=
   mem_Ntriv_of_cols actsBy_gB (by decide +kernel)
 
@@ -231,7 +233,7 @@ theorem maskSub_v9_le_commV :
   intro b hb
   obtain ⟨i, hi, m', hm', rfl⟩ := v9_comm b hb
   have hk : ktRho i ∈ img11 trQ ⊓ centSub UT := ⟨ktRho_mem_img i, ktRho_mem_cent hi⟩
-  have := mem_commV hk (toW 11 m')
+  have := AGLEmbeddingD2.GN.mem_commV_gen' hk (toW 11 m')
   have e : ktRho i (toW 11 m') * (toW 11 m')⁻¹ = toW 11 (actM (ktCols i) m' ^^^ m') :=
     comm_toW (actsBy_ktRho hi) m'
   have e' : (MaskCoords.std 11).vm (actM (ktCols i) m' ^^^ m') =

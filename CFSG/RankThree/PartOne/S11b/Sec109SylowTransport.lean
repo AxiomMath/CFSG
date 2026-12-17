@@ -26,11 +26,6 @@ noncomputable def projectiveSLEquivSL_two {K : Type} [Field K] [Finite K] (hK : 
   exact MulEquiv.ofBijective (proj n K)
     ⟨(MonoidHom.ker_eq_bot_iff _).mp (by rw [ker_proj, hscal]), proj_surjective n K⟩
 
-theorem exists_mulEquiv_sl_two {H : Type} [Group H] {n : ℕ}
-    (h : StatedClassicalModel H .PSL n 2 1) :
-    Nonempty (H ≃* Matrix.SpecialLinearGroup (Fin n) (ZMod 2)) :=
-  CFSG.Open.StatedAPI.nonempty_mulEquiv_specialLinear_zmod_two_of_psl h
-
 @[expose] def LnTwoSylowSevenModel : Prop :=
   ∀ n : ℕ, (n = 6 ∨ n = 7) →
     ∃ B₀ : Subgroup (Matrix.SpecialLinearGroup (Fin n) (ZMod 2)),
@@ -64,7 +59,7 @@ theorem lnTwoSylowSeven_of_model (hmodel : LnTwoSylowSevenModel) : LnTwoSylowSev
   intro G _ _ L B n hn hLmodel hBL _ hBcard
   have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
   obtain ⟨B₀, hB₀c, hB₀s⟩ := hmodel n hn
-  obtain ⟨θ⟩ := exists_mulEquiv_sl_two hLmodel
+  obtain ⟨θ⟩ := Open.StatedAPI.nonempty_mulEquiv_specialLinear_zmod_two_of_psl hLmodel
   have hM : ¬ 7 ^ 3 ∣ Nat.card (Matrix.SpecialLinearGroup (Fin n) (ZMod 2)) := by
     rw [card_SL_eq (by omega), Nat.card_zmod]
     rcases hn with rfl | rfl <;> decide +kernel

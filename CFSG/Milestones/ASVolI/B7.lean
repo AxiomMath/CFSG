@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Milestones.ASVolI.B1
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -41,26 +42,6 @@ private theorem burnsideB7a_rk_eq_rkIdx_of_not_strong {V : Type*} [CommGroup V] 
     fun h => hns ⟨hAut, h⟩
   exact CFSG.Quasithin.B1.rk_eq_rkIdx_of_rAV_eq_one hAut.isA2 (le_antisymm hr1 (not_lt.1 hr2))
 
-private theorem burnsideB7a_allTwoChiefFactorsCentral {G : Type*} [Group G] [Finite G] {X :
-    Subgroup G}
-    (h : CFSG.ASVolI.ChB.TwoChiefFactorsCentral X) :
-    CFSG.Quasithin.AllTwoChiefFactorsCentral X := by
-  intro A B hAB
-  obtain ⟨hBA, hAX, hXA, hXB, hmin, h2⟩ := hAB
-  have hBX : B ≤ X := hBA.le.trans hAX
-  have hnA : (A.subgroupOf X).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hAX).2 hXA
-  have hnB : (B.subgroupOf X).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hBX).2 hXB
-  have hnJ : ∀ J : Subgroup G, B ≤ J → J ≤ A → (J.subgroupOf X).Normal → J = B ∨ J = A := by
-    intro J hBJ hJA hJn
-    have hXJ : X ≤ Subgroup.normalizer (J : Set G) :=
-      (Subgroup.normal_subgroupOf_iff_le_normalizer (hJA.trans hAX)).1 hJn
-    by_contra hne
-    push Not at hne
-    exact hmin J (lt_of_le_of_ne hBJ (Ne.symm hne.1)) (lt_of_le_of_ne hJA hne.2) hXJ
-  have hrel : ∃ k : ℕ, B.relIndex A = 2 ^ k :=
-    CFSG.Quasithin.B6.exists_relIndex_eq_two_pow (hAX.trans hXB) h2
-  exact h B A hBA hAX hnB hnA hnJ hrel
-
 private theorem burnsideB7a_oTwoUpper_eq_of_twoResidual {G : Type*} [Group G] [Finite G] {H :
     Subgroup G}
     (h : CFSG.Quasithin.twoResidual H = H) : CFSG.Quasithin.oTwoUpper H = H := by
@@ -94,7 +75,7 @@ theorem as_B_7_2 : B_7_2 := by
   intro V _ _ hV G A hA H _hH0 _hHG hH hHA hCF
   have hoT : CFSG.Quasithin.oTwoUpper H = H := burnsideB7a_oTwoUpper_eq_of_twoResidual hH
   have hAll : CFSG.Quasithin.AllTwoChiefFactorsCentral H :=
-    burnsideB7a_allTwoChiefFactorsCentral hCF
+    burnsideB1b_allTCF hCF
   refine ⟨fun a ha hz I hI => ?_, fun hmin => ?_⟩
   · refine CFSG.Quasithin.B7_2_1 hV hA hoT hHA hAll ha ?_ hI
     rw [CFSG.Quasithin.commV_eq_commSub]

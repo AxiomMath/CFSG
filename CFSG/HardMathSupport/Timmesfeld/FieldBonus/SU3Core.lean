@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.SectionRank.ClassicalEven.Torus
 public import CFSG.RankThree.Classical.SteinbergBTUnitarySubfield
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
 public import CFSG.Sporadic.Suz.Simple
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -99,14 +101,6 @@ theorem fieldSU_tS (σ : K ≃+* K) : primeFormFieldSU h hC σ (tS h) = tS h := 
   simp only [Matrix.map_apply, Equiv.Perm.permMatrix, PEquiv.toMatrix_apply]
   split_ifs <;> simp
 
-theorem three_dvd_two_pow_add_one {f : ℕ} (hf : Odd f) : 3 ∣ 2 ^ f + 1 := by
-  obtain ⟨k, rfl⟩ := hf
-  have h1 : 2 ^ (2 * k + 1) % 3 = 2 := by
-    rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-    norm_num
-  generalize 2 ^ (2 * k + 1) = N at h1 ⊢
-  omega
-
 include h in
 theorem exists_fixed_cube_root (hf : Odd f) {σ : K ≃+* K} (hσ : orderOf σ = 3) :
     ∃ ω : Kˣ, ω ^ 3 = 1 ∧ ω ≠ 1 ∧ ω ^ (2 ^ f + 1) = 1 ∧ σ (ω : K) = ω := by
@@ -167,20 +161,6 @@ theorem zS_comm (ω : Kˣ) (hω3 : ω ^ 3 = 1) (hωq : ω ^ (2 ^ f + 1) = 1) :
     zS h ω hω3 hωq * aS h ω hω3 hωq = aS h ω hω3 hωq * zS h ω hω3 hωq := by
   apply Subtype.ext
   exact ((Commute.all _ _).map (torusDiag (ι := Fin 3) (K := K))).eq
-
-theorem zmod3_pow_three : ∀ b : Multiplicative (ZMod 3 × ZMod 3), b ^ 3 = 1 := by decide
-
-theorem isElemAbelian_range_of_comm_pow {p : ℕ} {A G : Type*} [Group A] [Group G]
-    (hcomm : ∀ a b : A, a * b = b * a) (hpow : ∀ a : A, a ^ p = 1) (g : A →* G) :
-    IsElemAbelian p g.range := by
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, fun y hy => ?_⟩
-  · obtain ⟨x, hx⟩ := MonoidHom.mem_range.1 a.2
-    obtain ⟨z, hz⟩ := MonoidHom.mem_range.1 b.2
-    apply Subtype.ext
-    change (a : G) * b = b * a
-    rw [← hx, ← hz, ← map_mul, ← map_mul, hcomm]
-  · obtain ⟨x, rfl⟩ := MonoidHom.mem_range.1 hy
-    rw [← map_pow, hpow, map_one]
 
 theorem card_range_pairHom {X : Type*} [Group X] (A B : X) (hA : A ^ 3 = 1) (hB : B ^ 3 = 1)
     (hAB : A * B = B * A)
@@ -256,7 +236,7 @@ theorem fbCore_fieldSU [Finite K] (hf : Odd f) (hm : CFSG.Open.pRank 3 (⊤ : Su
       _root_.one_zpow]
   · intro a b
     exact mul_comm a b
-  · exact zmod3_pow_three
+  · exact LocalAnalysis.UniquenessCase.PartOne.Section7.ThreeKIB.cube_nine
   · rw [Subgroup.zpowers_le]
     refine Subgroup.mem_normalizer_iff.2 (fun y => ?_)
     have hcen : z * y * z⁻¹ = y := by

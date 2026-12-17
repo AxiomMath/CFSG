@@ -228,7 +228,7 @@ theorem leviAt_projectiveSL (hn : 3 ≤ n) (K₀ : Subgroup (projectiveSL n K)) 
         (by rw [Finset.card_univ, ← Nat.card_eq_fintype_card]; exact hq4)
       exact ⟨s, hs⟩
   have hX : CFSG.Open.IsQuasisimple ↥(linBlockSL K n I a) :=
-    isQuasisimple_of_mulEquiv (slEquivToGLRange (K := K) (linBlockLen n I a))
+    GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv (slEquivToGLRange (K := K) (linBlockLen n I a))
       ⟨(CFSG.LinearGroups.special_linear_isPerfect hm2 hq).commutator_eq_top,
         (CFSG.LinearGroups.linear_projective_simple hm2 hq).2.1⟩
   obtain ⟨Y, W, hYK, hsec, hrel, hWr⟩ := exists_levi_section_linear (K := K) hn1 I a hm2 hb hX

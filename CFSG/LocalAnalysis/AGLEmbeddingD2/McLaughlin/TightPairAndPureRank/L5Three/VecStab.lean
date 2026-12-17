@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.L5Three.VecStab1
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.L5Three.Dim34
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.L5Three.FreeAction
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -69,8 +70,8 @@ theorem sq_eq_one_of_kernel {v : V} {k : V ≃ₗ[ZMod 2] V}
   change k (k u) = u
   rw [h1, map_add, map_smul, hkv, hc]
   calc k u + (k u - u) = (k u + k u) - u := by abel
-    _ = 0 - u := by rw [add_self_vec]
-    _ = u := by rw [zero_sub]; exact neg_eq_of_add_eq_zero_right (add_self_vec u)
+    _ = 0 - u := by rw [f2_add_self]
+    _ = u := by rw [zero_sub]; exact neg_eq_of_add_eq_zero_right (f2_add_self u)
 
 theorem kill_4960_158720 (hV : finrank (ZMod 2) V = 5) {Y : Subgroup (V ≃ₗ[ZMod 2] V)}
     (h3 : ¬ 3 ∣ Nat.card Y) (hcard : Nat.card Y = 4960 ∨ Nat.card Y = 158720) : False := by
@@ -183,7 +184,7 @@ theorem kill_4960_158720 (hV : finrank (ZMod 2) V = 5) {Y : Subgroup (V ≃ₗ[Z
       apply LinearEquiv.ext
       intro u
       show x (tvec v f2 hf2v (x.symm u)) = tvec w g hgw u
-      simp only [tvec_apply, map_add, map_smul, hg, LinearMap.comp_apply, LinearEquiv.coe_coe]
+      simp only [tvec_apply, map_add, map_smul, hg, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
       rw [LinearEquiv.apply_symm_apply]
     have haY : tvec v f hfv * tvec w g hgw ∈ Y := by
       rw [← ht2]; exact Y.mul_mem (hKrYv ht1) ht2Y

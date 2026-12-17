@@ -6,6 +6,7 @@ import CFSG.RankThree.PartTwo.Sec18.Item189StepProofOddL2
 import CFSG.RankThree.PartTwo.Sec18.Item189KType
 import CFSG.RankThree.PartTwo.Sec18.Item183NMProofTools
 import CFSG.Adapters.WholeGroupLayer
+import CFSG.Shared.GroupTheory.Fitting.CharacteristicP
 
 public section
 
@@ -55,21 +56,6 @@ theorem aschbacherSolvableCore_eq_pCore_of_pPrimeCore_eq {Y : Type*} [Group Y] [
   refine le_antisymm ?_ (hr 2 Nat.prime_two (by norm_num))
   rw [← hY]
   exact le_sSup ⟨inferInstance, (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr h3⟩
-
-private theorem isPGroup_quotient_of_sup_eq_top189 {X : Type*} [Group X] {Kb Sb : Subgroup X}
-    [Kb.Normal] (hsup : Kb ⊔ Sb = ⊤) (hS : IsPGroup 2 Sb) : IsPGroup 2 (X ⧸ Kb) := by
-  refine hS.of_surjective ((QuotientGroup.mk' Kb).comp Sb.subtype) ?_
-  intro q
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective Kb q
-  have hx : x ∈ ((Kb ⊔ Sb : Subgroup X) : Set X) := by rw [hsup]; trivial
-  rw [Subgroup.normal_mul] at hx
-  obtain ⟨k, hk, s, hs, rfl⟩ := hx
-  refine ⟨⟨s, hs⟩, ?_⟩
-  simp only [MonoidHom.coe_comp, Function.comp_apply, Subgroup.coe_subtype,
-    QuotientGroup.mk'_apply]
-  rw [QuotientGroup.eq]
-  have := (inferInstance : Kb.Normal).conj_mem k hk s⁻¹
-  simpa [mul_assoc] using this
 
 theorem pPrimeCore_sk189_eq_of
     (hK3 : inSubgroup (CFSG.pPrimeCore 3) (normalClosureIn M c) =
@@ -273,7 +259,7 @@ theorem hyp1411_sk189 (hmax : s189 M H ∈ maxInvariantPiSubgroups ⊤ A (piOf 2
   refine ⟨?_, hKn, ?_, ?_, (isPGroup_s189 M H).comap_subtype, ?_, ?_, ?_⟩
   ·
     have hM2 : CFSG.Open.IsTwoLocal M := (mem_scriptM_iff.mp h.mem_scriptM).1.1
-    exact Item183NMProof.generalizedFitting_eq_of_pCoreOf_le h.charTwoType hM2
+    exact Sec20.generalizedFitting_eq_of_pCoreOf_le h.charTwoType hM2
       (sup_le (s189_le M H) (normalClosureIn_le_of_sec18H189 h))
       ((pCoreOf_le_s189_of189 hmax h).trans le_sup_left)
   ·

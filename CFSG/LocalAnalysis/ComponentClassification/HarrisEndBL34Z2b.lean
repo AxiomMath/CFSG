@@ -34,7 +34,7 @@ theorem exists_y_of_not_sylow (hKC : AutPSL2CentralizerInput) (hs : Setting46e t
     have hle : W ⊔ zpowers y ≤ centralizer ({w ^ (orderOf w / 2) * t ^ i * z ^ j} : Set X) :=
       sup_le hW.le (zpowers_le.mpr hyM)
     have := hW.eq_of_le le_sup_left hle hy2grp
-    exact hyW (this ▸ mem_sup_right (mem_zpowers y))
+    exact hyW (this ▸ Subgroup.mem_sup_right (mem_zpowers y))
   obtain ⟨hβZ, hZle⟩ := Standing.Setup42.center_W hKC hs.setup hs.sylow_V hs.le_V hs.beta hW hUW
   have hβ2 : (w ^ (orderOf w / 2) * t ^ i * z ^ j) ^ 2 = 1 :=
     hs.setup.sq_eq_one_of_mem_X (beta_mem_X i j)
@@ -84,7 +84,7 @@ theorem false_of_lambda (hKC : AutPSL2CentralizerInput) (hs : Setting46e t L p f
   have hβS : w ^ (orderOf w / 2) * t ^ i * z ^ j ∈ S :=
     hs.setup.T_le (hs.setup.X_le_T (beta_mem_X i j))
   have hβL : w ^ (orderOf w / 2) * t ^ i * z ^ j ∉ L :=
-    fun h => hs.beta.not_mem (mem_sup_right (mem_inf.mpr ⟨hβS, h⟩))
+    fun h => hs.beta.not_mem (Subgroup.mem_sup_right (mem_inf.mpr ⟨hβS, h⟩))
   have hz1 : z ≠ 1 := by
     intro h
     have := hs.setup.z_order
@@ -92,7 +92,7 @@ theorem false_of_lambda (hKC : AutPSL2CentralizerInput) (hs : Setting46e t L p f
     norm_num at this
   have hβnz : w ^ (orderOf w / 2) * t ^ i * z ^ j ≠ z := fun h => hs.beta.not_mem (by
     rw [h]
-    exact mem_sup_right hs.lemma45.z_mem.1)
+    exact Subgroup.mem_sup_right hs.lemma45.z_mem.1)
   have hlH : l ∈ centralizer ({t} : Set X) := by
     rw [mem_centralizer_singleton_iff]
     calc l * t = (l * t * l⁻¹) * l := by group
@@ -173,7 +173,7 @@ theorem false_of_Z2a [IsSimpleGroup X]
   obtain ⟨y, hyN, hyM, hzZ⟩ := exists_y_of_not_sylow hKC hs hW hUW hnot
   have htM := hs.setup.t_mem_centralizer_beta i j
   have hTW : zpowers t ⊔ (S ⊓ L) ⊔ zpowers w ≤ W := hs.beta.lt.le.trans hUW
-  have htW : t ∈ W := hTW (mem_sup_left (mem_sup_left (mem_zpowers t)))
+  have htW : t ∈ W := hTW (Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers t)))
   have hτW : y * t * y⁻¹ ∈ W := conj_mem_W y hyN t htW
   have hτM := hW.le hτW
   have hT1 := hs.lemma45.isSylowOf_T
@@ -214,7 +214,7 @@ theorem false_of_Z2a [IsSimpleGroup X]
     intro c hc
     have hcM : c * t * c⁻¹ ∈ centralizer ({w ^ (orderOf w / 2) * t ^ i * z ^ j} : Set X) :=
       hc ▸ mul_mem hβM hzM
-    refine hL.false_of_conj_inner hZ hQc c hcM (mem_sup_left ?_)
+    refine hL.false_of_conj_inner hZ hQc c hcM (Subgroup.mem_sup_left ?_)
     have : (QuotientGroup.mk ⟨c * t * c⁻¹, hcM⟩ : MBar (w ^ (orderOf w / 2) * t ^ i * z ^ j)) =
         betaBar (w ^ (orderOf w / 2) * t ^ i * z ^ j) * QuotientGroup.mk ⟨z, hzM⟩ := by
       rw [betaBar, ← QuotientGroup.mk_mul]
@@ -225,7 +225,7 @@ theorem false_of_Z2a [IsSimpleGroup X]
   have htβ := EndB.not_conj_tbeta hKF hs htz hs.setup.conj_t_ne_z hβz'
   have hl0 : (q * y) * t * (q * y)⁻¹ = b * t := by
     rw [show (q * y) * t * (q * y)⁻¹ = q * (y * t * y⁻¹) * q⁻¹ by group, hqb]
-  have hqN : q ∈ normalizer (W : Set X) := le_normalizer_self hqW
+  have hqN : q ∈ normalizer (W : Set X) := Subgroup.le_normalizer hqW
   have hnotM : ∀ w₁ ∈ W,
       w₁ * y ∉ centralizer ({w ^ (orderOf w / 2) * t ^ i * z ^ j} : Set X) := by
     intro w₁ hw₁ h
@@ -234,7 +234,7 @@ theorem false_of_Z2a [IsSimpleGroup X]
     exact mul_mem (inv_mem (hW.le hw₁)) h
   have htβc : t * (w ^ (orderOf w / 2) * t ^ i * z ^ j) =
       (w ^ (orderOf w / 2) * t ^ i * z ^ j) * t := mem_centralizer_singleton_iff.mp htM
-  have htS : t ∈ S := hs.setup.T_le (mem_sup_left (mem_sup_left (mem_zpowers t)))
+  have htS : t ∈ S := hs.setup.T_le (Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers t)))
   have hzt : t * z = z * t := hs.setup.z_comm htS
   rcases hb with rfl | rfl | rfl | rfl
   · exact false_of_lambda hKC hs hW hUW hzZ htz htβ (mul_mem hqN hyN) (hnotM q hqW)
@@ -246,7 +246,7 @@ theorem false_of_Z2a [IsSimpleGroup X]
     · exact htz v h
     · have hvW : v ∈ W := hUW hv
       refine false_of_lambda hKC hs hW hUW hzZ htz htβ
-        (mul_mem (inv_mem (le_normalizer_self hvW)) (mul_mem hqN hyN)) ?_ ?_
+        (mul_mem (inv_mem (Subgroup.le_normalizer hvW)) (mul_mem hqN hyN)) ?_ ?_
       · rw [← mul_assoc]
         exact hnotM _ (mul_mem (inv_mem hvW) hqW)
       · calc v⁻¹ * (q * y) * t * (v⁻¹ * (q * y))⁻¹ = v⁻¹ * ((q * y) * t * (q * y)⁻¹) * v := by

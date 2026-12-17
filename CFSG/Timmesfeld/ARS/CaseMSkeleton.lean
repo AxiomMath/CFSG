@@ -2,6 +2,8 @@ module
 
 public import CFSG.Timmesfeld.ARS.CaseBSkeleton
 public import CFSG.Timmesfeld.ARS.CaseERootSys
+public import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -98,8 +100,6 @@ theorem exists_hom_D [Finite G] (hR : IsRootClass R) (hiso : NoIsolated R) {n : 
     rw [MonoidHom.mem_ker] at hx ⊢
     exact H.subtype_injective (by rw [map_one]; exact hx)
 
-theorem three_le_four : 3 ≤ 4 := by norm_num
-
 theorem cartanForm_D4_add (u v : Fin 4 → ℤ) (a b : ℕ) :
     cartanForm (Spin.cartanD 4) (a • u + b • v) =
       (a : ℤ) ^ 2 * cartanForm (Spin.cartanD 4) u + (b : ℤ) ^ 2 * cartanForm (Spin.cartanD 4) v +
@@ -124,43 +124,43 @@ abbrev rootTheta : Fin 4 → ℤ := ![1, 2, 1, 1]
 
 variable {F : Type} [Field F]
 
-theorem mem_roots_B₁ : rootB₁ ∈ (Spin.plusDatum 4 F three_le_four).roots := by
+theorem mem_roots_B₁ : rootB₁ ∈ (Spin.plusDatum 4 F CFSG.three_le_four).roots := by
   have e : (reflection (Spin.cartanD 4) (0 : Fin 4)) (Pi.single (1 : Fin 4) 1) = rootB₁ := by
     ext j; fin_cases j <;> simp [reflection_apply, Fin.sum_univ_four, Spin.cartanD]
   rw [← e]
-  exact LevisExtras.reflection_mem_roots (D := Spin.plusDatum 4 F three_le_four) (0 : Fin 4)
+  exact StandardType.PsiDiag.reflection_mem_roots (D := Spin.plusDatum 4 F three_le_four) (0 : Fin 4)
     (LevisExtras.single_mem_roots (D := Spin.plusDatum 4 F three_le_four) (1 : Fin 4))
 
-theorem mem_roots_B₂ : rootB₂ ∈ (Spin.plusDatum 4 F three_le_four).roots := by
+theorem mem_roots_B₂ : rootB₂ ∈ (Spin.plusDatum 4 F CFSG.three_le_four).roots := by
   have e : (reflection (Spin.cartanD 4) (2 : Fin 4)) rootB₁ = rootB₂ := by
     ext j; fin_cases j <;> simp [reflection_apply, Fin.sum_univ_four, Spin.cartanD]
   rw [← e]
-  exact LevisExtras.reflection_mem_roots (D := Spin.plusDatum 4 F three_le_four) (2 : Fin 4)
+  exact StandardType.PsiDiag.reflection_mem_roots (D := Spin.plusDatum 4 F three_le_four) (2 : Fin 4)
     mem_roots_B₁
 
-theorem mem_roots_B₃ : rootB₃ ∈ (Spin.plusDatum 4 F three_le_four).roots := by
+theorem mem_roots_B₃ : rootB₃ ∈ (Spin.plusDatum 4 F CFSG.three_le_four).roots := by
   have e : (reflection (Spin.cartanD 4) (3 : Fin 4)) rootB₂ = rootB₃ := by
     ext j; fin_cases j <;> simp [reflection_apply, Fin.sum_univ_four, Spin.cartanD]
   rw [← e]
-  exact LevisExtras.reflection_mem_roots (D := Spin.plusDatum 4 F three_le_four) (3 : Fin 4)
+  exact StandardType.PsiDiag.reflection_mem_roots (D := Spin.plusDatum 4 F three_le_four) (3 : Fin 4)
     mem_roots_B₂
 
-theorem mem_roots_theta : rootTheta ∈ (Spin.plusDatum 4 F three_le_four).roots := by
+theorem mem_roots_theta : rootTheta ∈ (Spin.plusDatum 4 F CFSG.three_le_four).roots := by
   have e : (reflection (Spin.cartanD 4) (1 : Fin 4)) rootB₃ = rootTheta := by
     ext j; fin_cases j <;> simp [reflection_apply, Fin.sum_univ_four, Spin.cartanD]
   rw [← e]
-  exact LevisExtras.reflection_mem_roots (D := Spin.plusDatum 4 F three_le_four) (1 : Fin 4)
+  exact StandardType.PsiDiag.reflection_mem_roots (D := Spin.plusDatum 4 F three_le_four) (1 : Fin 4)
     mem_roots_B₃
 
 theorem commutator_x_D4 [CharP F 2] {α β : Fin 4 → ℤ}
-    (hα : α ∈ (Spin.plusDatum 4 F three_le_four).roots)
-    (hβ : β ∈ (Spin.plusDatum 4 F three_le_four).roots)
-    (hαβ : α + β ∈ (Spin.plusDatum 4 F three_le_four).roots)
+    (hα : α ∈ (Spin.plusDatum 4 F CFSG.three_le_four).roots)
+    (hβ : β ∈ (Spin.plusDatum 4 F CFSG.three_le_four).roots)
+    (hαβ : α + β ∈ (Spin.plusDatum 4 F CFSG.three_le_four).roots)
     (hq : ∀ a b : ℕ, cartanForm (Spin.cartanD 4) (a • α + b • β) =
       2 * (a : ℤ) ^ 2 + 2 * (b : ℤ) ^ 2 - 2 * a * b)
     (hq' : cartanForm (Spin.cartanD 4) (β - α) = 6) (c d : F) :
-    ⁅SpinPlus.x 4 F three_le_four α c, SpinPlus.x 4 F three_le_four β d⁆ =
-      SpinPlus.x 4 F three_le_four (α + β) (c * d) := by
+    ⁅SpinPlus.x 4 F CFSG.three_le_four α c, SpinPlus.x 4 F CFSG.three_le_four β d⁆ =
+      SpinPlus.x 4 F CFSG.three_le_four (α + β) (c * d) := by
   have hsymm : ∀ i j, Spin.cartanD 4 i j = Spin.cartanD 4 j i := fun i j => by
     fin_cases i <;> fin_cases j <;> rfl
   obtain ⟨O⟩ := nonempty_commOrder_ofCartan
@@ -190,9 +190,9 @@ theorem commutator_x_D4 [CharP F 2] {α β : Fin 4 → ℤ}
     (fun α _ β _ _ _ => SpinPlus.commC_natAbs α β (1, 1)) hα hβ hne hexp c d).1 hαβ hβα
 
 theorem commutator_x_α₀_α₁ [CharP F 2] (c d : F) :
-    ⁅SpinPlus.x 4 F three_le_four (Pi.single 0 1) c,
-      SpinPlus.x 4 F three_le_four (Pi.single 1 1) d⁆ =
-      SpinPlus.x 4 F three_le_four rootB₁ (c * d) := by
+    ⁅SpinPlus.x 4 F CFSG.three_le_four (Pi.single 0 1) c,
+      SpinPlus.x 4 F CFSG.three_le_four (Pi.single 1 1) d⁆ =
+      SpinPlus.x 4 F CFSG.three_le_four rootB₁ (c * d) := by
   have e : (Pi.single 0 1 + Pi.single 1 1 : Fin 4 → ℤ) = rootB₁ := by
     rw [single_D4, single_D4]; ext j; fin_cases j <;> rfl
   rw [← e]
@@ -207,8 +207,8 @@ theorem commutator_x_α₀_α₁ [CharP F 2] (c d : F) :
     simp [cartanForm, coroot_apply, Fin.sum_univ_four, Spin.cartanD]
 
 theorem commutator_x_β₁_α₂ [CharP F 2] (c d : F) :
-    ⁅SpinPlus.x 4 F three_le_four rootB₁ c, SpinPlus.x 4 F three_le_four (Pi.single 2 1) d⁆ =
-      SpinPlus.x 4 F three_le_four rootB₂ (c * d) := by
+    ⁅SpinPlus.x 4 F CFSG.three_le_four rootB₁ c, SpinPlus.x 4 F CFSG.three_le_four (Pi.single 2 1) d⁆ =
+      SpinPlus.x 4 F CFSG.three_le_four rootB₂ (c * d) := by
   have e : (rootB₁ + Pi.single 2 1 : Fin 4 → ℤ) = rootB₂ := by
     rw [single_D4]; ext j; fin_cases j <;> rfl
   rw [← e]
@@ -222,8 +222,8 @@ theorem commutator_x_β₁_α₂ [CharP F 2] (c d : F) :
     simp [cartanForm, coroot_apply, Fin.sum_univ_four, Spin.cartanD]
 
 theorem commutator_x_β₂_α₃ [CharP F 2] (c d : F) :
-    ⁅SpinPlus.x 4 F three_le_four rootB₂ c, SpinPlus.x 4 F three_le_four (Pi.single 3 1) d⁆ =
-      SpinPlus.x 4 F three_le_four rootB₃ (c * d) := by
+    ⁅SpinPlus.x 4 F CFSG.three_le_four rootB₂ c, SpinPlus.x 4 F CFSG.three_le_four (Pi.single 3 1) d⁆ =
+      SpinPlus.x 4 F CFSG.three_le_four rootB₃ (c * d) := by
   have e : (rootB₂ + Pi.single 3 1 : Fin 4 → ℤ) = rootB₃ := by
     rw [single_D4]; ext j; fin_cases j <;> rfl
   rw [← e]
@@ -237,8 +237,8 @@ theorem commutator_x_β₂_α₃ [CharP F 2] (c d : F) :
     simp [cartanForm, coroot_apply, Fin.sum_univ_four, Spin.cartanD]
 
 theorem commutator_x_β₃_α₁ [CharP F 2] (c d : F) :
-    ⁅SpinPlus.x 4 F three_le_four rootB₃ c, SpinPlus.x 4 F three_le_four (Pi.single 1 1) d⁆ =
-      SpinPlus.x 4 F three_le_four rootTheta (c * d) := by
+    ⁅SpinPlus.x 4 F CFSG.three_le_four rootB₃ c, SpinPlus.x 4 F CFSG.three_le_four (Pi.single 1 1) d⁆ =
+      SpinPlus.x 4 F CFSG.three_le_four rootTheta (c * d) := by
   have e : (rootB₃ + Pi.single 1 1 : Fin 4 → ℤ) = rootTheta := by
     rw [single_D4]; ext j; fin_cases j <;> rfl
   rw [← e]
@@ -254,17 +254,17 @@ theorem commutator_x_β₃_α₁ [CharP F 2] (c d : F) :
 theorem commute_of_commute_legs [CharP F 2] {H : Type*} [Group H]
     (Ψ : ↥(spinGroup (Spin.quadPlus 4 F)) →* H) {z : H}
     (hleg : ∀ k : Fin 4, k ≠ 1 → ∀ c,
-      Commute z (Ψ (SpinPlus.x 4 F three_le_four (Pi.single k 1) c)))
-    (hE : ∀ c, ∃ d, z * Ψ (SpinPlus.x 4 F three_le_four (Pi.single 1 1) c) * z⁻¹ =
-      Ψ (SpinPlus.x 4 F three_le_four (Pi.single 1 1) d))
-    (hinj : Function.Injective fun c => Ψ (SpinPlus.x 4 F three_le_four rootB₁ c))
-    (hinjθ : Function.Injective fun c => Ψ (SpinPlus.x 4 F three_le_four rootTheta c))
-    (hθ : ∀ c, Commute z (Ψ (SpinPlus.x 4 F three_le_four rootTheta c))) (c : F) :
-    Commute z (Ψ (SpinPlus.x 4 F three_le_four (Pi.single 1 1) c)) := by
+      Commute z (Ψ (SpinPlus.x 4 F CFSG.three_le_four (Pi.single k 1) c)))
+    (hE : ∀ c, ∃ d, z * Ψ (SpinPlus.x 4 F CFSG.three_le_four (Pi.single 1 1) c) * z⁻¹ =
+      Ψ (SpinPlus.x 4 F CFSG.three_le_four (Pi.single 1 1) d))
+    (hinj : Function.Injective fun c => Ψ (SpinPlus.x 4 F CFSG.three_le_four rootB₁ c))
+    (hinjθ : Function.Injective fun c => Ψ (SpinPlus.x 4 F CFSG.three_le_four rootTheta c))
+    (hθ : ∀ c, Commute z (Ψ (SpinPlus.x 4 F CFSG.three_le_four rootTheta c))) (c : F) :
+    Commute z (Ψ (SpinPlus.x 4 F CFSG.three_le_four (Pi.single 1 1) c)) := by
   choose φ hφ using hE
   set x := SpinPlus.x 4 F three_le_four with hx
   have conj_comm : ∀ a b : H, z * ⁅a, b⁆ * z⁻¹ = ⁅z * a * z⁻¹, z * b * z⁻¹⁆ := fun a b =>
-    (FrameSL3.commutatorElement_conj z a b).symm
+    (commutatorElement_conj z a b).symm
   have fix : ∀ {g : H}, Commute z g → z * g * z⁻¹ = g := fun h => by
     rw [h.eq, mul_inv_cancel_right]
   have r1 : ∀ a b, Ψ (x rootB₁ (a * b)) = ⁅Ψ (x (Pi.single 0 1) a), Ψ (x (Pi.single 1 1) b)⁆ :=

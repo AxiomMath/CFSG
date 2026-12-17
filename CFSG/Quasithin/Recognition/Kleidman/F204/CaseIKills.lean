@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Recognition.Kleidman.F204.CaseIOff
 public import CFSG.Quasithin.Recognition.Kleidman.F204.LocalLemmaN
 public import CFSG.Quasithin.Recognition.Kleidman.F204.LocalDichZ
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -32,7 +33,7 @@ theorem false_of_mixed (F : Frame L1 L2 S D X) {x y : Geo (P1 L1 L2 S) (P2 L1 L2
       intro u hu
       obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hu
       rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hww, one_zpow]
-    exact hA.le_Qv_of_ZFaithful hfx (Subgroup.zpowers_le.mpr hwx) (isPGroup_two_of_sq hsq)
+    exact hA.le_Qv_of_ZFaithful hfx (Subgroup.zpowers_le.mpr hwx) (OddStandard.Solomon75.isPGroup_two_of_sq hsq)
       (Subgroup.zpowers_le.mpr (hle hwx)) (Subgroup.mem_zpowers w)
   have hQC : Qv x ≤ Subgroup.centralizer (Zv x : Set G) := fun q hq =>
     Subgroup.mem_centralizer_iff.mpr fun v hv =>

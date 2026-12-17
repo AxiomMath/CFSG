@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeLem125
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.GammaLemmas
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.S2B1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -39,10 +41,10 @@ theorem star {P₂ : A5Pi (cj t L)} (hE : P₂.im (baum S) = Estd) (hI : P₂.im
       h.isShort.2.2.2.1.resolve_right (L238.card_ne_three_of_isAltType le_rfl h.alt5)
     exact C1GN.mem_cComp_of_short h.isShort hq (A3.subnormal_of_normal hLH₁ hN)
   · have hSIlt : s2SI S L < S₁ :=
-      lt_of_le_of_ne hSI₁ fun heq => hS₁N (heq ▸ Data.SI_le_normalizer_L)
+      lt_of_le_of_ne hSI₁ fun heq => hS₁N (heq ▸ AppCS2.s2SI_le_normalizer)
     have hcardS : Nat.card S = 2 * Nat.card (s2SI S L) :=
-      GammaExtra.card_eq_two_mul_of_relIndex_eq_two s2SI_le_S h.relIndex_SI
-    have hS₁ge : 2 * Nat.card (s2SI S L) ≤ Nat.card S₁ := GammaExtra.two_mul_card_le_of_lt hSIlt
+      card_of_relIndex_two s2SI_le_S h.relIndex_SI
+    have hS₁ge : 2 * Nat.card (s2SI S L) ≤ Nat.card S₁ := two_mul_card_le_of_lt hSIlt
     have htwo : twoPart H ≤ twoPart H₁ := by
       rw [← h.cs.sylow.card_eq, ← hS₁.card_eq]
       omega
@@ -52,7 +54,7 @@ theorem star {P₂ : A5Pi (cj t L)} (hE : P₂.im (baum S) = Estd) (hI : P₂.im
       intro hbot
       apply c.phi_ne hE hI
       have : s2Phi S L ≤ pCoreOf 2 H₁ :=
-        le_pCoreOf_of_normalizes hφH₁ hH₁φ c.phi_isPGroup
+        GroupTheory.le_pCoreOf_of_le_normalizer' hφH₁ hH₁φ c.phi_isPGroup
       rw [hbot] at this
       exact le_bot_iff.1 this
     have hpair : IsWitnessPair M (s2SI S L) H₁ :=
@@ -74,7 +76,7 @@ theorem star {P₂ : A5Pi (cj t L)} (hE : P₂.im (baum S) = Estd) (hI : P₂.im
     have hKM : ¬ K ≤ M := fun hle => h.cs.not_le (hLK.trans hle)
     have hKblock := hP1 G T M H₁ K h.cs.setting hΓ₀ hH₁c hKc hKM
     have hLKeq := hP2 G H₁ S₁ (s2SI S L) K L hH₁c hS₁ hSI₁ hidx hKc hKblock h.isShort h.alt5
-      hLK Data.SI_le_normalizer_L c.local_SI
+      hLK AppCS2.s2SI_le_normalizer c.local_SI
     rw [hLKeq]
     exact hKc
 

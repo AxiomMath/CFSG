@@ -39,17 +39,17 @@ theorem A2sub_eq_inf_centSub {A : Subgroup (MulAut V)} (hc : ∀ a ∈ A, ∀ b 
   · rintro ⟨hb, h⟩
     refine ⟨hb, fun u hu => ?_⟩
     have hle : commV A ≤ MonoidHom.eqLocus b.toMonoidHom (MonoidHom.id V) :=
-      G6.commV_le_iff.2 fun a ha v => A2sub_fix_comm hc (mem_A2sub.2 ⟨hb, h⟩) ha v
+      FixVLat.commV_le_iff.2 fun a ha v => A2sub_fix_comm hc (mem_A2sub.2 ⟨hb, h⟩) ha v
     exact hle hu
   · rintro ⟨hb, h⟩
     refine ⟨hb, fun v a ha => ?_⟩
     rw [cv_eq]
-    exact apply_mul_inv_eq_of_comm (hc b hb a ha) v (h _ (G6.mem_commV_of_mem ha v))
+    exact apply_mul_inv_eq_of_comm (hc b hb a ha) v (h _ (AGLEmbeddingD2.GN.mem_commV_gen' ha v))
 
 theorem commSub_commV_zpowers_eq_bot {A : Subgroup (MulAut V)}
     (hc : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a) {b : MulAut V} (hb : b ∈ A2sub A) :
     commSub (commV (Subgroup.zpowers b)) A = ⊥ := by
-  rw [commSub_eq_bot_iff, G6.commV_le_iff]
+  rw [commSub_eq_bot_iff, FixVLat.commV_le_iff]
   intro x hx v
   have hbT : b ∈ trivQuot (fixV A) := mem_trivQuot.2 fun v a ha => A2sub_comm_fix hc hb ha v
   exact mem_trivQuot.1 ((Subgroup.zpowers_le.2 hbT) hx) v
@@ -157,7 +157,7 @@ theorem top_mem_irrPlus_of_fixed {G A K : Subgroup (MulAut V)} (hK : IsComponent
     (⊤ : Subgroup V) ∈ IrrPlus (Kspan A K) (⊤ : Subgroup V) := by
   have hne : commV (Kspan A K) ≠ ⊥ := by
     intro h
-    have hbot : Kspan A K = ⊥ := eq_bot_of_commV_eq_bot h
+    have hbot : Kspan A K = ⊥ := FixVLat.eq_bot_of_commV_eq_bot h
     exact ne_bot_of_isComponentOf hK (eq_bot_iff.2 ((le_Kspan A K).trans hbot.le))
   obtain ⟨I, hI⟩ := B1Red.exists_mem_irrPlus (Kspan_perfect hK hAG) hne
   have hIA : ∀ a ∈ A, ∀ w ∈ I, a w ∈ I := by

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.C3.Layer1.St1P41Fus
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -18,7 +20,7 @@ theorem exists_twisted_commutator_central
   have ht1 : t ≠ 1 := (orderOf_eq_prime_iff.1 hc.orderOf_t).2
   have htt₁ : t₁ = t := by
     have hmem : t₁ ∈ zpowers t := hc.center_eq ▸ ht₁c
-    rcases eq_one_or_eq_of_mem_zpowers hc.orderOf_t hmem with h1 | h1
+    rcases GH72.eq_one_or_eq_of_mem_zpowers hc.orderOf_t hmem with h1 | h1
     · exfalso
       rw [h1, orderOf_one] at ht₁2
       omega
@@ -29,7 +31,7 @@ theorem exists_twisted_commutator_central
     have hmem : σ t₁ ∈ center L := by
       have : σ t₁ ∈ (center L).map (σ : L →* L) := ⟨t₁, ht₁c, rfl⟩
       rwa [Subgroup.map_center_eq σ] at this
-    rcases eq_one_or_eq_of_mem_zpowers hc.orderOf_t (hc.center_eq ▸ hmem) with h1 | h1
+    rcases GH72.eq_one_or_eq_of_mem_zpowers hc.orderOf_t (hc.center_eq ▸ hmem) with h1 | h1
     · exfalso
       exact ht1 (σ.injective (by rw [h1, map_one]))
     · exact h1
@@ -51,7 +53,7 @@ theorem exists_twisted_commutator_central
       rw [hu] at h1
       calc x * u = (u * x * u⁻¹) * u := by rw [h1]
         _ = u * x := by group
-    rcases eq_one_or_eq_of_mem_zpowers hc.orderOf_t (hc.center_eq ▸ huu) with h1 | h1
+    rcases GH72.eq_one_or_eq_of_mem_zpowers hc.orderOf_t (hc.center_eq ▸ huu) with h1 | h1
     ·
       exfalso
       have hπuu : π u * π u = 1 := by rw [← map_mul, h1, map_one]

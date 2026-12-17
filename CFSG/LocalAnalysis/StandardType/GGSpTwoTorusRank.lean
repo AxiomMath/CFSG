@@ -70,7 +70,7 @@ private theorem card_eq_pow_of_selfCent_two {K : Type} [Field K] [Finite K] (hK 
   have hp2 : (3 : ℕ) ≠ 2 := by norm_num
   have hpq : 3 ∣ Nat.card K + 1 := by rw [hK]
   have : Fact (3 : ℕ).Prime := ⟨hp⟩
-  have hpK : ((3 : ℕ) : K) ≠ 0 := TableBSymp.natCast_ne_zero_of_charTwo hp hp2
+  have hpK : ((3 : ℕ) : K) ≠ 0 := natCast_ne_zero_of_odd hp hp2
   have hne : ¬ IsUnit (cyclotomic 3 K) := by
     rw [Polynomial.isUnit_iff_degree_eq_zero, degree_eq_natDegree (cyclotomic_ne_zero 3 _),
       natDegree_cyclotomic, Nat.totient_prime hp]

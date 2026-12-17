@@ -27,6 +27,7 @@ public import CFSG.FeitThompson.Representations.NormalInducedSupportBasis
 public import CFSG.FeitThompson.Representations.SchurLemmaIntertwiningMaps
 public import Mathlib
 import CFSG.FeitThompson.Representations.InducedFamilyIrreducibleRowOrthogonal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -76,7 +77,7 @@ theorem FTS_other_line_normalizer_alpha_centralization
     rw [← Subgroup.subgroupOf_sup (sigmaCore_le T) hAT]
     exact (Subgroup.normal_subgroupOf_iff_le_normalizer (sup_le (sigmaCore_le T) hAT)).2 hnorm
   have hKA : A.subgroupOf T ≤ normalizer ((K.subgroupOf T : Subgroup ↥T) : Set ↥T) :=
-    OrientedCoreFamily.le_normalizer_subgroupOf hAK
+    normalizer_subgroupOf_of_le hAK
   have hkey := commutator_le_inf_of_sup_normal (D := (sigmaCore T).subgroupOf T)
     (A := A.subgroupOf T) (K := K.subgroupOf T) hp hApg hDA hcop hKA
   have hmapS := Subgroup.map_mono (f := T.subtype) (hkey.trans inf_le_right)

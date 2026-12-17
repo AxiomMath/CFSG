@@ -13,25 +13,11 @@ namespace L14325
 
 variable {G : Type} [Group G]
 
-theorem mem_conjugate_iff {X : Subgroup G} {g x : G} :
-    x ∈ CFSG.conjugate X g ↔ g * x * g⁻¹ ∈ X := by
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simpa [mul_assoc] using hy
-  · intro hx
-    exact ⟨g * x * g⁻¹, hx, by simp [mul_assoc]⟩
-
-theorem conjugate_eq_of_mem_normalizer {X : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (X : Set G)) : CFSG.conjugate X g = X := by
-  ext x
-  rw [mem_conjugate_iff]
-  exact (Subgroup.mem_normalizer_iff.mp hg x).symm
-
 theorem comm_of_mem_conj {T V : Subgroup G} {g x : G}
     (hx : x ∈ CFSG.conjugate (centerOf (fsuU T V)) g) {z : G}
     (hz : z ∈ centerOf (fsuU T V) ⊓ CFSG.conjugate (fsuU T V) g) : x * z = z * x := by
-  have hx' := mem_conjugate_iff.mp hx
-  have hz' := mem_conjugate_iff.mp hz.2
+  have hx' := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hx
+  have hz' := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hz.2
   have hc := Subgroup.mem_centralizer_iff.mp hx'.2 _ hz'
   calc x * z = g⁻¹ * ((g * x * g⁻¹) * (g * z * g⁻¹)) * g := by group
     _ = g⁻¹ * ((g * z * g⁻¹) * (g * x * g⁻¹)) * g := by rw [← hc]
@@ -63,19 +49,19 @@ theorem relIndex_inf_conj (h12810 : Lemma12_8_10) :
     constructor
     · rintro ⟨hxN, h1⟩
       refine Subgroup.mem_inf.mpr ⟨hx, C.zUg_le hx,
-        L14332.normalizer_le_normalizer_centerOf _ hxN, fun u hu => ?_⟩
+        normalizer_le_normalizer_centerOf_self _ hxN, fun u hu => ?_⟩
       exact (L128A.HatU.rho_eq_one_iff D ⟨x, hxN⟩).mp h1 u hu
     · intro h1
       obtain ⟨-, ⟨-, -, h2⟩⟩ := Subgroup.mem_inf.mp h1
       exact ⟨hN hx, (L128A.HatU.rho_eq_one_iff D ⟨x, hN hx⟩).mpr h2⟩
   rw [L128A.HatU.card_img_eq_relIndex D hN hker]
   have hgI : g ∈ Subgroup.normalizer (ZI : Set G) :=
-    L14332.normalizer_le_normalizer_centerOf _ (le_normalizer_conjClosure _ _ C.gP)
+    normalizer_le_normalizer_centerOf_self _ (le_normalizer_conjClosure _ _ C.gP)
   have hconj : CFSG.conjugate (ZI ⊔ fsuV1 T V) g = ZI ⊔ CFSG.conjugate (fsuV1 T V) g := by
     unfold CFSG.conjugate
     rw [Subgroup.map_sup]
     congr 1
-    have := conjugate_eq_of_mem_normalizer hgI
+    have := CGT.PushingUpLit.CGT6.Nine7.conjugate_eq_of_mem_normalizer hgI
     unfold CFSG.conjugate at this
     exact this
   have hZ0 : centerOf (fsuU T V) ⊓ CFSG.conjugate (fsuU T V) g = ZI ⊔ fsuV1 T V := by

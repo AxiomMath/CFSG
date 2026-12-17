@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankSetup
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.RelativePairGeometry
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -87,7 +88,7 @@ theorem exists_largeObstruction_isSylowOf (hS : Setting G) (hU0 : FullCoreLocal 
       set Q : Subgroup G := S ⊓ normalizer (((P : Subgroup G) ⊓ C : Subgroup G) : Set G)
         with hQdef
       have hQ : (P : Subgroup G) ⊓ C < Q :=
-        pGroup_proper_subgroup_lt_internal_normalizer p hprime S _ hSsyl.isPGroup hlt
+        pgroup_normalizer_strict_growth p hprime S _ hSsyl.isPGroup hlt
       obtain ⟨m, hm⟩ := pGroup_conjugate_into_sylow_within_overgroup p hprime P M hPM Q
         hSsyl.isPGroup.to_inf_left (inf_le_right.trans hNM)
       have hxQ : x ∈ Q := hQ.le ⟨hxP, mem_centralizer_singleton_iff.mpr rfl⟩

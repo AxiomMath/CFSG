@@ -9,7 +9,7 @@ import CFSG.LocalAnalysis.StandardType.GGTwE6CubeNodeCoords
 import CFSG.LocalAnalysis.StandardType.GGTwE6EndNodeThreeFrame
 import CFSG.LocalAnalysis.StandardType.GGTwE6RootKillWeyl
 import CFSG.LocalAnalysis.ComponentClassification.AssemblyBPredicates
-import TauCeti.GroupTheory.ExponentPrime
+import TauCeti.GroupTheory.ExponentPrime.Basic
 
 public section
 
@@ -62,7 +62,7 @@ theorem cube_row_bound (hCore : TwE6RootAs.TwE6CorootCore) (hD5 : TwE6RootAs.TwE
       rfl
     have hx3 := (TwE6DD2.isElemAbelian_langCube hn hK σ hσ Fr hFr g).2 _ hx
     obtain ⟨τ, hτY, hτ1, X, D, hfix, hXc, hXD, hDq, -⟩ := exists_coroot_data_of_mem hCore hn hK
-      σ hσ h3 hFr hg hgn (CFSG.Open.isElemAbelian_zpowers hx3) (Subgroup.zpowers_le.2 hx) hγ hζ
+      σ hσ h3 hFr hg hgn (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hx3) (Subgroup.zpowers_le.2 hx) hγ hζ
       hζ1 hd' (by rw [hxx _ hd' e]; exact Subgroup.mem_zpowers _)
     refine ⟨X, D, ?_, hXc, hXD, hDq⟩
     have hzp := TauCeti.zpowers_eq_zpowers_of_mem_zpowers Nat.prime_three hx3 hτ1 hτY

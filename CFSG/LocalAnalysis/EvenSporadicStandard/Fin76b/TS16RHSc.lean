@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS16RHarada
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -31,7 +33,7 @@ theorem sc_step {G : Type} [Group G] {z σ c d : G} {V0 : Subgroup G}
     exact mul_mem (Subgroup.mem_sup_left h) (Subgroup.mem_sup_right (mem_zpowers σ))
   have hV0u : ∀ x ∈ V0, x ∈ zpowers (z * σ) → x = 1 := by
     intro x hx hxu
-    rcases mem_zpowers_sq_eq_one hu2 hxu with h | h
+    rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases hu2 hxu with h | h
     · exact h
     · rw [h] at hx
       exact absurd hx huV0

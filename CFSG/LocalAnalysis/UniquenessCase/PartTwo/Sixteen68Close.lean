@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Sixteen65
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenGlueB
+import CFSG.Shared.LocalAnalysis.UniquenessCase.PartTwo.DefsBridge
 
 public section
 
@@ -11,30 +12,6 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem s1668_comm_eq_bot_of_conj_le (D : Data G) {V₀ V : Subgroup G} (h : Hyp125 D V₀ V)
-    (hW : ⁅E3.wClos V 0 D.T, V⁆ = ⊥) {g : G} (hg : conjSubgroup V g ≤ D.M) :
-    ⁅V, conjSubgroup V g⁆ = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hV2 : IsPGroup 2 V := h.isElemAbelian.isPGroup
-  obtain ⟨m, hmM, hm⟩ := UC6.exists_conj_le_of_isSylowOf D.sylowM hg
-    (E3.isPGroup_conjSubgroup hV2 g)
-  have hle : conjSubgroup V (g * m) ≤ D.T := by
-    rw [← conjSubgroup_conjSubgroup]
-    intro x hx
-    rw [mem_conjSubgroup_iff] at hx
-    have := hm _ hx
-    simpa [mul_assoc] using this
-  have hle0 : conjSubgroup V (g * m) ≤ E3.wClos V 0 D.T :=
-    E3.le_wClos ⟨hle, g * m, le_rfl, E3.mQuot_self _⟩
-  have h1 : ⁅V, conjSubgroup V (g * m)⁆ = ⊥ := by
-    rw [Subgroup.commutator_comm]
-    exact le_bot_iff.1 ((Subgroup.commutator_mono hle0 le_rfl).trans hW.le)
-  have hVm : conjSubgroup V m⁻¹ = V :=
-    Subgroup.mem_normalizer_iff_map_conj_eq.1 (h.pairFacts.le_normalizer (by simpa using hmM))
-  have h2 := E3.conjSubgroup_commutator V (conjSubgroup V (g * m)) m⁻¹
-  rw [h1, E3.conjSubgroup_bot, hVm, conjSubgroup_conjSubgroup, mul_inv_cancel_right] at h2
-  exact h2.symm
 
 theorem s1668_gammaOneBar_le (D : Data G) (h22 : R1622 D) {V₀ V : Subgroup G}
     (h : Hyp16 D V₀ V) (hr : ((2 + mSub V₀ : ℕ) : ℕ∞) < rMV D.M V) {A : Subgroup G}
@@ -114,7 +91,7 @@ theorem r16_68_close_holds (D : Data G) (hSg : UC6S846.SigmaStd D) (h61 : UC6.R6
     rw [s1667_card_wSub D hS hs.1, Subgroup.card_bot, mul_one]
   have hW₂ : Nat.card W₂ = 4 := by
     change Nat.card (conjSubgroup (wSub ⊥ V hV L) x) = 4
-    rw [E3.card_conjSubgroup (wSub ⊥ V hV L) x]
+    rw [S153E.card_conjSubgroup153 (wSub ⊥ V hV L) x]
     exact hW₁
   have hAea : IsElemAbelian 2 A := (E3.isElemAbelian_conjSubgroup hV g).mono hAg
   have hperm : ∀ a ∈ A, (conjSubgroup W a = W ∧ conjSubgroup W₂ a = W₂) ∨
@@ -173,7 +150,7 @@ theorem r16_68_close_holds (D : Data G) (hSg : UC6S846.SigmaStd D) (h61 : UC6.R6
     have hW0 : ⁅E3.wClos V 0 D.T, V⁆ = ⊥ :=
       (sixteen_sixtyThree D hSg h129 h61 h159 ⊥ V L hV hS ⟨Or.inr hs.1, hs.2⟩).1
     have hcomm : ⁅V, conjSubgroup V g⁻¹⁆ = ⊥ :=
-      s1668_comm_eq_bot_of_conj_le D hS.setting.hyp16.hyp125 hW0 hconj
+      s16b_comm_eq_bot_of_le_M D hS.setting.hyp16.hyp125 hW0 hconj
     have hcomm' : ⁅conjSubgroup V g, V⁆ = ⊥ := by
       have hconj2 := E3.conjSubgroup_commutator V (conjSubgroup V g⁻¹) g
       rw [hcomm, E3.conjSubgroup_bot, E3.conjSubgroup_inv_conj] at hconj2

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Recognition.GoldschmidtF112FA5Transv
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -11,21 +12,6 @@ namespace FA5
 section World
 
 variable {G : Type*} [Group G]
-
-theorem normalizerMonoidHom_eq_one_iff (V : Subgroup G) (n : Subgroup.normalizer (V : Set G)) :
-    V.normalizerMonoidHom n = 1 ↔ (n : G) ∈ Subgroup.centralizer (V : Set G) := by
-  constructor
-  · intro h a ha
-    have := congrArg (fun f : MulAut V => (f ⟨a, ha⟩ : G)) h
-    simp only [Subgroup.normalizerMonoidHom_apply_apply_coe, MulAut.one_apply] at this
-    calc a * (n : G) = ((n : G) * a * (n : G)⁻¹) * (n : G) := by rw [this]
-      _ = (n : G) * a := by group
-  · intro h
-    ext a
-    simp only [Subgroup.normalizerMonoidHom_apply_apply_coe, MulAut.one_apply]
-    have := Subgroup.mem_centralizer_iff.mp h a a.2
-    calc (n : G) * (a : G) * (n : G)⁻¹ = (a : G) * (n : G) * (n : G)⁻¹ := by rw [this]
-      _ = a := by group
 
 theorem fixSub_normalizerMonoidHom (V : Subgroup G) (n : Subgroup.normalizer (V : Set G)) :
     fixSub (V.normalizerMonoidHom n) = (V ⊓ Subgroup.centralizer {(n : G)}).subgroupOf V := by
@@ -64,14 +50,14 @@ theorem centralizes_of_inverted_transvection {V : Subgroup G}
   let nq : Subgroup.normalizer (V : Set G) :=
     ⟨q, Subgroup.centralizer_le_normalizer (V : Set G) hq⟩
   have hV2' : ∀ a : V, a * a = 1 := fun a => Subtype.ext (hV2 a a.2)
-  have hρq : ρ nq = 1 := (normalizerMonoidHom_eq_one_iff V nq).mpr hq
+  have hρq : ρ nq = 1 := (normalizerMonoidHom_eq_one_iff_mem_centralizer V nq).mpr hq
   have hξ5 : ρ nx ^ 5 = 1 := by
     rw [← map_pow]
     have : nx ^ 5 = 1 := Subtype.ext (by simpa using hx5)
     rw [this, map_one]
   have hζ2 : ρ nz ^ 2 = 1 := by
     rw [← map_pow]
-    apply (normalizerMonoidHom_eq_one_iff V _).mpr
+    apply (normalizerMonoidHom_eq_one_iff_mem_centralizer V _).mpr
     simpa [pow_two] using hz2
   have hinv' : ρ nz * ρ nx * (ρ nz)⁻¹ = (ρ nx)⁻¹ := by
     rw [← map_inv, ← map_mul, ← map_mul]
@@ -83,7 +69,7 @@ theorem centralizes_of_inverted_transvection {V : Subgroup G}
     rw [this]
     exact hidx
   have := eq_one_of_inverted_transvection hV2' hξ5 hζ2 hinv' hidx'
-  exact (normalizerMonoidHom_eq_one_iff V nx).mp this
+  exact (normalizerMonoidHom_eq_one_iff_mem_centralizer V nx).mp this
 
 theorem centralizes_of_alt5_transvection {V L : Subgroup G}
     (hV2 : ∀ a ∈ V, a * a = 1)
@@ -96,7 +82,7 @@ theorem centralizes_of_alt5_transvection {V L : Subgroup G}
   let ρ : L →* MulAut V := V.normalizerMonoidHom.comp (Subgroup.inclusion hLV)
   have hV2' : ∀ a : V, a * a = 1 := fun a => Subtype.ext (hV2 a a.2)
   have hρ1 : ∀ n : L, ρ n = 1 ↔ (n : G) ∈ Subgroup.centralizer (V : Set G) := fun n =>
-    normalizerMonoidHom_eq_one_iff V (Subgroup.inclusion hLV n)
+    normalizerMonoidHom_eq_one_iff_mem_centralizer V (Subgroup.inclusion hLV n)
   have hle : φ.ker ≤ ρ.ker := fun n hn => (hρ1 n).mpr (hker n (MonoidHom.mem_ker.mp hn))
   let ρ' : alternatingGroup (Fin 5) →* MulAut V := MonoidHom.liftOfSurjective φ hφ ⟨ρ, hle⟩
   have hρ' : ∀ n : L, ρ' (φ n) = ρ n := fun n =>

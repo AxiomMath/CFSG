@@ -8,6 +8,7 @@ import CFSG.GroupTheory.PermFinThree
 import CFSG.Quasithin.Vol2.Ch11SecU1Mem3
 import CFSG.GroupTheory.CyclicNormalizerInvolution
 import CFSG.GroupTheory.NormalSimpleTwoQuotient
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -101,7 +102,7 @@ private theorem eCaseII_and_pow_mem_of_isSimpleGroup_branch {T A K L₀ τ : Sub
     hτ2.comap_of_injective K.subtype K.subtype_injective
   have : J'.Normal := hJn
   have hK2sub : ∀ q : ↥K, ∃ k : ℕ, q ^ 2 ^ k ∈ J' :=
-    CFSG.Quasithin.F6.exists_pow_mem_of_sup_eq_top hτ2sub hsup
+    exists_pow_mem_of_sup_eq_top hτ2sub hsup
   have hK2 : ∀ x ∈ K, ∃ k : ℕ, x ^ 2 ^ k ∈ L₀ := by
     intro x hx
     obtain ⟨k, hk⟩ := hK2sub ⟨x, hx⟩

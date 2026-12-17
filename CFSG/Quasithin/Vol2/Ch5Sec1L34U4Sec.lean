@@ -6,6 +6,11 @@ public import CFSG.Quasithin.Background.InternalSecTwo
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2Cardinality
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Cardinality
 public import CFSG.Walter.PSL2Facts.Even
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -73,7 +78,7 @@ theorem NSSecThree.of_ker [Finite G] (f : G →* G') (hk : IsPGroup 2 f.ker) (h 
           simpa using h3
         rw [← map_pow, hx1, map_one]
       obtain ⟨a, b, hab⟩ := hnc
-      exact hab (InternalSec.commute_of_isPGroup_two h2 a b)
+      exact hab (commute_of_isPGroup_two h2 a b)
   let g : ↥L →* ↥(L.map f) := fL.codRestrict (L.map f) fun x => ⟨x, x.2, rfl⟩
   have hg : Function.Surjective g := by
     rintro ⟨_, x, hx, rfl⟩
@@ -157,7 +162,7 @@ theorem three_dvd_of_card_dvd (hs : IsSimpleGroup S) (hnc : ∃ x y : S, x * y �
   obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h2
   have hp : IsPGroup 2 S := IsPGroup.of_card hk
   obtain ⟨x, y, hxy⟩ := hnc
-  exact hxy (InternalSec.commute_of_isPGroup_two hp x y)
+  exact hxy (commute_of_isPGroup_two hp x y)
 
 theorem card_quotient_of_isSimpleGroup {L : Type} [Group L] [IsSimpleGroup L] (N : Subgroup L)
     [N.Normal] (hs : IsSimpleGroup (L ⧸ N)) : Nat.card (L ⧸ N) = Nat.card L := by
@@ -187,16 +192,9 @@ theorem card_psl2_of_charTwo :
   have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup
     (Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F))
   have hc : Nat.card (Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F)) = 1 := by
-    rw [CFSG.Walter.sl2_center_eq_bot_of_charTwo, Subgroup.card_bot]
+    rw [ShultStronglyClosedTI.linearCover_sl_center_eq_bot, Subgroup.card_bot]
   rw [hc, mul_one] at h1
   rw [← CFSG.GorensteinWalter.sl2_card_formula F, h1]
-
-theorem three_dvd_card_mul (m : ℕ) : 3 ∣ 2 ^ m * ((2 ^ m) ^ 2 - 1) := by
-  refine Dvd.dvd.mul_left ?_ _
-  have h := Nat.sub_dvd_pow_sub_pow 4 1 m
-  rw [one_pow] at h
-  rw [← pow_mul, mul_comm, pow_mul]
-  exact h
 
 end SL2
 
@@ -254,7 +252,7 @@ theorem nsSecThree_psl2 {F : Type} [Field F] [Finite F] [CharP F 2] :
     exact (false_of_comm (fun a b => (IsCyclic.commGroup (α := ↥L)).mul_comm a b) hnc).elim
   ·
     have : NeZero z := ⟨by omega⟩
-    have := CFSG.LinearGroups.isSolvable_dihedralGroup z
+    have := isSolvable_dihedralGroup z
     have : Group.IsSolvable ↥L :=
       Group.isSolvable_of_surjective (f := e.symm.toMonoidHom) e.symm.surjective
     exact (false_of_isSolvable hs hnc).elim
@@ -344,7 +342,7 @@ theorem nsSecThree_psl2 {F : Type} [Field F] [Finite F] [CharP F 2] :
 
 theorem nsSecThree_sl2 {F : Type} [Field F] [Finite F] [CharP F 2] :
     NSSecThree (Matrix.SpecialLinearGroup (Fin 2) F) := by
-  have hZ := CFSG.Walter.sl2_center_eq_bot_of_charTwo (K := F)
+  have hZ := ShultStronglyClosedTI.linearCover_sl_center_eq_bot (K := F)
   let e : CFSG.BenderSuzuki.MatrixGroups.PSL2MatrixGroup F ≃* Matrix.SpecialLinearGroup (Fin 2) F :=
     (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
   exact nsSecThree_psl2.of_mulEquiv e.symm

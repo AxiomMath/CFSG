@@ -4,6 +4,7 @@ public import CFSG.Timmesfeld.Orders.ClassicalLinear
 public import CFSG.Timmesfeld.Orders.Bang
 public import CFSG.RankThree.GF2n.Stroth80.Sec7TailLieStmts
 public import CFSG.Monster.B.Fischer.Fi22Order
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -20,14 +21,6 @@ theorem card_statedProj_statedSL_mul_gcd {K : Type} [Field K] [Finite K] {a : �
   have h2 : Nat.card K - 1 ∣ Nat.card K ^ 2 - 1 := by
     simpa using Nat.sub_dvd_pow_sub_pow (Nat.card K) 1 2
   exact h2.trans (Finset.dvd_prod_of_mem _ (Finset.mem_Icc.mpr ⟨le_rfl, ha⟩))
-
-theorem two_pow_sub_one_odd {m : ℕ} (hm : 1 ≤ m) : ¬ 2 ∣ 2 ^ m - 1 := by
-  intro h
-  have h1 : 2 ∣ 2 ^ m := dvd_pow_self 2 (by omega)
-  have h2 : 1 ≤ 2 ^ m := Nat.one_le_two_pow
-  have h3 : 2 ∣ 2 ^ m - (2 ^ m - 1) := Nat.dvd_sub h1 h
-  rw [Nat.sub_sub_self h2] at h3
-  omega
 
 theorem prod_two_pow_sub_one_odd {f a : ℕ} (hf : 1 ≤ f) :
     ¬ 2 ∣ ∏ j ∈ Finset.Icc 2 a, ((2 ^ f) ^ j - 1) := by

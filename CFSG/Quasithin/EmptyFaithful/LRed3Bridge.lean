@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.F918J2
 public import CFSG.Quasithin.Background.F918M5
 public import CFSG.Quasithin.Background.InternalSecFF
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -13,16 +14,6 @@ open CFSG.Open CFSG.Assembly.LowTwoRank CFSG.QuasithinUnique
 section Bridge
 
 variable {W : Type} [CommGroup W] [Finite W] {M Mp T L : Subgroup (MulAut W)} {V : Subgroup W}
-
-private theorem lred3_le_normalizer {G : Type*} [Group G] {H N : Subgroup G}
-    (h : ∀ g ∈ H, ∀ n ∈ N, g * n * g⁻¹ ∈ N) : H ≤ Subgroup.normalizer (N : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro n
-  refine ⟨h g hg n, fun hn => ?_⟩
-  have h1 := h g⁻¹ (H.inv_mem hg) _ hn
-  have e : g⁻¹ * (g * n * g⁻¹) * g⁻¹⁻¹ = n := by group
-  rwa [e] at h1
 
 omit [Finite W] in
 theorem lred3_sup_le_normalizer (hD : D31 M Mp T L V) (hMp : Mp = L) :
@@ -42,25 +33,13 @@ theorem lred3_exists_ne (hD : D31 M Mp T L V) (hMp : Mp = L) : ∃ l ∈ L, ∃ 
   intro v hv
   exact ⟨hv, fun m hm => hcon m (hMp ▸ hm) v hv⟩
 
-omit [Finite W] in
-theorem lred3_isQuasisimple_autSub (hLs : L ≤ stabSub V) (hq : CFSG.IsQuasisimple ↥L)
-    (hne : ∃ l ∈ L, ∃ v ∈ V, l v ≠ v) : CFSG.IsQuasisimple ↥(autSub L V) := by
-  obtain ⟨l, hl, v, hv, hlv⟩ := hne
-  have hq' : CFSG.IsQuasisimple ↥(resHomOn V hLs).range := by
-    refine CFSG.LieType.CurtisTits.isQuasisimple_of_surjective (φ := (resHomOn V hLs).rangeRestrict)
-      hq (MonoidHom.rangeRestrict_surjective _) ⟨⟨l, hl⟩, fun h => hlv ?_⟩
-    have h1 : resHomOn V hLs ⟨l, hl⟩ = 1 := congrArg Subtype.val h
-    exact congrArg (fun φ : MulAut ↥V => ((φ ⟨v, hv⟩ : ↥V) : W)) h1
-  exact CFSG.LocalCores.isQuasisimple_of_mulEquiv
-    (MulEquiv.subgroupCongr (autSub_eq_range_resHomOn hLs)).symm hq'
-
 theorem lred3_pCoreOf_autSub_eq_bot {X : Subgroup (MulAut W)} (hLX : L ≤ X)
     (hN : X ⊓ stabSub V ≤ Subgroup.normalizer (L : Set (MulAut W))) (hO2 : pCoreOf 2 (autSub X V) = ⊥) :
     pCoreOf 2 (autSub L V) = ⊥ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hle : autSub L V ≤ autSub X V := autSub_mono hLX V
   have hnorm : autSub X V ≤ Subgroup.normalizer ((autSub L V : Subgroup (MulAut ↥V)) : Set (MulAut ↥V)) :=
-    lred3_le_normalizer (insp5a_sec_normal hN)
+    le_normalizer_of_forall_conj (insp5a_sec_normal hN)
   have h1 : pCoreOf 2 (autSub L V) ≤ pCoreOf 2 (autSub X V) :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
       ((CFSG.LieType.BorelTits.pCoreOf_le 2 _).trans hle)
@@ -85,7 +64,7 @@ theorem lred3_qsec (hD : D31 M Mp T L V) (hMp : Mp = L)
   have hact := lred3_act (V := V) hMp
   have hN : (Mp ⊔ T) ⊓ stabSub V ≤ Subgroup.normalizer (L : Set (MulAut W)) :=
     inf_le_left.trans (lred3_sup_le_normalizer hD hMp)
-  have hLMp : L ≤ Mp ⊔ T := (insp5a_sec_L_le_Mp hD).trans le_sup_left
+  have hLMp : L ≤ Mp ⊔ T := (n1_L_le_Mp hD).trans le_sup_left
   have hle : autSub L V ≤ autSub (Mp ⊔ T) V := autSub_mono hLMp V
   have hstab := insp5a_sec_stab hD
   have hfix := insp5a_sec_fix hD
@@ -101,12 +80,12 @@ theorem lred3_qsec (hD : D31 M Mp T L V) (hMp : Mp = L)
       lt := insp5a_sec_lt hD
       irr := insp5a_sec_irr hD hact
       faithful := InternalSec.inf_centSec_eq_bot_of_pCoreOf hexp (hle.trans hstab) hfix hO2K
-      quasi := lred3_isQuasisimple_autSub hLs hD.quasi (lred3_exists_ne hD hMp) }
+      quasi := n7_isQuasisimple_autSub hLs hD.quasi (lred3_exists_ne hD hMp) }
 
 theorem lred3_sqtk (hA21 : AsA21SQTKSection) (hD : D31 M Mp T L V) (hMp : Mp = L) :
     SQTKGroup ↥(autSub L V) := by
   have hLs : L ≤ stabSub V := insp5a_le_stabSub hD
-  have hq := lred3_isQuasisimple_autSub hLs hD.quasi (lred3_exists_ne hD hMp)
+  have hq := n7_isQuasisimple_autSub hLs hD.quasi (lred3_exists_ne hD hMp)
   obtain ⟨S, _, _, hSQT, hK, φ, hφ⟩ := hD.qsqtk
   have hS : SQTKGroup S := ⟨fun p hp hp2 => hSQT p hp hp2, hK⟩
   have hSL : SQTKGroup ↥L := B69.sqtk_subgroup hA21 hS φ hφ (le_of_mem_cComp hD.comp) hD.quasi

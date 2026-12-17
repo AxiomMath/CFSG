@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.H13.L32A773g
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_4
 
 public section
 
@@ -45,7 +49,7 @@ theorem exists_theta1 : ∃ θ : ↥L →* H6.Γ, Function.Surjective θ ∧
   obtain ⟨hcard, hsq, -⟩ := h1281.card_sq
   have : IsMulCommutative ↥V := (C.hMod G T L V C.hyp.hyp C.hyp.fsu).1.1
   obtain ⟨e⟩ : Nonempty (↥V ≃* Multiplicative (Fin 3 → ZMod 2)) :=
-    Vol2.Ch10.SecA.nonempty_mulEquiv_pi_of_sq_eq_one
+    nonempty_mulEquiv_vec
       (fun x => Subtype.ext (by simpa using hsq x x.2)) hcard
   have hρs := repV_surjective hLV e (autOn_eq_top_of_hyp1281One h1281)
   obtain ⟨z, hzV1, hz1, hgen⟩ := exists_gen_of_card_two hV1
@@ -70,7 +74,7 @@ theorem QH_le_l1 : pCoreOf 2 (hz T V) ≤ L₁Of L (fsuV1 T V) := by
   obtain ⟨θ, hθs, hθk, hθLl⟩ := C.exists_theta1
   have hTH : T ≤ hz T V := le_sup_right.trans C.hF.L₁T_le_H
   have hQL : pCoreOf 2 (hz T V) ≤ L := (pCoreOf_le_of_le C.hyp hTH).trans C.T_le_L
-  have hNC := normalizer_eq_centralizer_of_card_two hV1
+  have hNC := CFSG.normalizer_eq_centralizer_of_card_two hV1
   intro q hq
   set lq : ↥L := ⟨q, hQL hq⟩ with hlq
   have hqH : q ∈ hz T V := pCoreOf_le 2 _ hq

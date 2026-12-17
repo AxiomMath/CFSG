@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.RowAssembly
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.MonsterLargePrime
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -10,8 +11,7 @@ namespace CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator
 open CFSG.Blueprint CFSG.RankThree.PerfectCover CFSG.AGLEmbedding Subgroup
 open CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster
 open CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Proving (factorization_2_two
-  factorization_2_three factorization_3_two factorization_3_three factorization_6_two
-  factorization_6_three)
+  factorization_3_two)
 
 @[expose] def CarrierFacts (s : TauCeti.SporadicName) : Prop :=
   Finite (NativeSporadic.Carrier s) ∧ IsSimpleGroup (NativeSporadic.Carrier s) ∧
@@ -61,9 +61,9 @@ theorem nativeRow_of_two_zero_three_zero {s : TauCeti.SporadicName}
   obtain ⟨hfin, hsimp, hperf, hnc⟩ := hC
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   refine nativeRow_of_parts hnc hrow ?_ ?_ hB
-  · rw [hs, Nat.factorization_one, Finsupp.zero_apply, pow_zero]
+  · rw [hs, Nat.factorization_one, zero_apply, pow_zero]
     exact one_dvd _
-  · rw [hs, Nat.factorization_one, Finsupp.zero_apply]
+  · rw [hs, Nat.factorization_one, zero_apply]
     exact primaryCentralKernelOrder_zero_of_kernelTrivialAt h3
 
 theorem nativeRow_of_two_one_three_one {s : TauCeti.SporadicName}
@@ -74,7 +74,7 @@ theorem nativeRow_of_two_one_three_one {s : TauCeti.SporadicName}
     Nat.card (hopfMultiplier (NativeSporadic.Carrier s)) = sporadicMultiplierOrder s := by
   obtain ⟨hfin, hsimp, hperf, hnc⟩ := hC
   refine nativeRow_of_parts hnc hrow ?_ ?_ hB
-  · rw [hs, factorization_6_two, pow_one]
+  · rw [hs, fac_two_six, pow_one]
     exact hlow
   · rw [hs, factorization_6_three]
     exact h3

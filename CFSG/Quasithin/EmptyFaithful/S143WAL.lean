@@ -2,15 +2,14 @@ module
 
 public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.LinearAlgebra.DFinsupp
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
 namespace CFSG.Quasithin.S143W
 
 variable {M : Type*} [AddCommGroup M] [Module (ZMod 2) M]
-
-private theorem odd_nsmul_eq_self {n : ℕ} (hn : Odd n) (x : M) : n • x = x := by
-  rw [← Nat.cast_smul_eq_nsmul (ZMod 2), hn.natCast_zmod_two, one_smul]
 
 theorem coprime_decomp_of_odd (S : Subgroup (M ≃ₗ[ZMod 2] M)) (hS : Odd (Nat.card S)) :
     (∀ x : M, ∃ n ∈ Submodule.span (ZMod 2) {y : M | ∃ g ∈ S, ∃ w : M, y = g w - w},

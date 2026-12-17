@@ -4,6 +4,7 @@ public import CFSG.Milestones.ASVolI.C31.J4KWRed
 public import CFSG.Assembly.Dichotomy
 public import CFSG.Sporadic.J4.QT2LocRadMain
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
+import CFSG.Milestones.CLS_involution_centralizers_characteristic_two_transfer
 
 public section
 
@@ -41,7 +42,7 @@ theorem burnsideJ4KW_charP_centralizer
 
 theorem burnsideJ4KW_isCharTwoType :
     CFSG.Assembly.IsCharTwoType ↥J :=
-  CFSG.Assembly.Dichotomy.charTwoType_of_involution_centralizers ↥J fun t ht =>
+  Milestones.cls_involution_centralizers_characteristic_two_transfer ↥J fun t ht =>
     burnsideJ4KW_charP_centralizer t ht
 
 @[expose] def burnsideJ4KW_MaxNonParabolicCore : Prop :=

@@ -26,7 +26,7 @@ private lemma apply_pow_eq_prod_of_eigen (π : Equiv.Perm (Fin n)) (d : Fin n �
 private lemma eq_zero_of_forall_apply_rep_eq_zero {π : Equiv.Perm (Fin n)} {d : Fin n → ZMod p}
     (hd : ∀ j, π j = j → d j ≠ 1) {K : Submodule (ZMod p) (Fin n → ZMod p)}
     (hK : ∀ v ∈ K, ∀ j, v (π j) = d j * v j)
-    (rep : π.cycleFactorsFinset → Fin n) (hrep : ∀ c, rep c ∈ c.val.support)
+    (rep : π.cycleFactorsFinset → Fin n) (hrep : ∀ c, rep c ∈ c.val.supportFinset)
     {z : Fin n → ZMod p} (hz : z ∈ K) (hzrep : ∀ c, z (rep c) = 0) : z = 0 := by
   classical
   funext j
@@ -38,15 +38,15 @@ private lemma eq_zero_of_forall_apply_rep_eq_zero {π : Equiv.Perm (Fin n)} {d :
     have h3 : (d j - 1) * z j = 0 := by
       rw [sub_mul, one_mul, ← h1, sub_self]
     exact (mul_eq_zero.mp h3).resolve_left (sub_ne_zero.mpr hdj)
-  · have hsupp : j ∈ π.support := by
-      simpa [Equiv.Perm.mem_support] using hfix
+  · have hsupp : j ∈ π.supportFinset := by
+      simpa [Equiv.Perm.mem_supportFinset_iff] using hfix
     let c : π.cycleFactorsFinset :=
       ⟨π.cycleOf j, (Equiv.Perm.cycleOf_mem_cycleFactorsFinset_iff (f := π)).mpr hsupp⟩
-    have hjc : j ∈ c.val.support := by
-      show j ∈ (π.cycleOf j).support
-      rw [Equiv.Perm.mem_support, Equiv.Perm.cycleOf_apply_self]
+    have hjc : j ∈ c.val.supportFinset := by
+      show j ∈ (π.cycleOf j).supportFinset
+      rw [Equiv.Perm.mem_supportFinset_iff, Equiv.Perm.cycleOf_apply_self]
       exact hfix
-    obtain ⟨k, -, hk⟩ := (Equiv.Perm.isCycleOn_support_of_mem_cycleFactorsFinset c.2).exists_pow_eq
+    obtain ⟨k, -, hk⟩ := (Equiv.Perm.isCycleOn_supportFinset_of_mem_cycleFactorsFinset c.2).exists_pow_eq
       (a := rep c) (b := j) (hrep c) hjc
     have hpow := apply_pow_eq_prod_of_eigen π d (hK z hz) (rep c) k
     rw [hk, hzrep c] at hpow
@@ -58,18 +58,18 @@ private lemma finrank_le_card_cycleFactors (π : Equiv.Perm (Fin n)) (d : Fin n 
     Module.finrank (ZMod p) K ≤ π.cycleFactorsFinset.card := by
   classical
   let rep : π.cycleFactorsFinset → Fin n := fun c =>
-    Classical.choose (Equiv.Perm.IsCycle.nonempty_support (Equiv.Perm.mem_cycleFactorsFinset_iff.mp c.2).1)
-  have hrep : ∀ c, rep c ∈ c.val.support := fun c =>
+    Classical.choose (Equiv.Perm.IsCycle.nonempty_supportFinset (Equiv.Perm.mem_cycleFactorsFinset_iff.mp c.2).1)
+  have hrep : ∀ c, rep c ∈ c.val.supportFinset := fun c =>
     Classical.choose_spec
-      (Equiv.Perm.IsCycle.nonempty_support (Equiv.Perm.mem_cycleFactorsFinset_iff.mp c.2).1)
+      (Equiv.Perm.IsCycle.nonempty_supportFinset (Equiv.Perm.mem_cycleFactorsFinset_iff.mp c.2).1)
   have hrep_inj : Function.Injective rep := by
     intro c c' hcc'
     by_contra hne
     have hdis : Equiv.Perm.Disjoint c.val c'.val :=
       Equiv.Perm.cycleFactorsFinset_pairwise_disjoint π c.2 c'.2
         (fun h => hne (Subtype.ext h))
-    have hmem : rep c ∈ c'.val.support := by simpa [hcc'] using hrep c'
-    exact (Finset.disjoint_left.mp hdis.disjoint_support) (hrep c) hmem
+    have hmem : rep c ∈ c'.val.supportFinset := by simpa [hcc'] using hrep c'
+    exact (Finset.disjoint_left.mp hdis.disjoint_supportFinset) (hrep c) hmem
   let R : Finset (Fin n) := Finset.univ.image rep
   have hRcard : R.card = π.cycleFactorsFinset.card := by
     dsimp [R]
@@ -99,25 +99,25 @@ private lemma finrank_le_card_cycleFactors (π : Equiv.Perm (Fin n)) (d : Fin n 
     _ = π.cycleFactorsFinset.card := hRcard
 
 private lemma card_cycleFactorsFinset_le_support_div_two (π : Equiv.Perm (Fin n)) :
-    π.cycleFactorsFinset.card ≤ π.support.card / 2 := by
+    π.cycleFactorsFinset.card ≤ π.supportFinset.card / 2 := by
   classical
   have hdis : (π.cycleFactorsFinset : Set (Equiv.Perm (Fin n))).PairwiseDisjoint
-      (fun c => c.support) := by
+      (fun c => c.supportFinset) := by
     intro c hc c' hc' hne
-    exact (Equiv.Perm.cycleFactorsFinset_pairwise_disjoint π hc hc' hne).disjoint_support
-  have hunion : π.cycleFactorsFinset.biUnion (fun c => c.support) = π.support := by
+    exact (Equiv.Perm.cycleFactorsFinset_pairwise_disjoint π hc hc' hne).disjoint_supportFinset
+  have hunion : π.cycleFactorsFinset.biUnion (fun c => c.supportFinset) = π.supportFinset := by
     ext x
     rw [Finset.mem_biUnion,
-      Equiv.Perm.mem_support_iff_mem_support_of_mem_cycleFactorsFinset (g := π)]
-  have hsum : π.support.card = ∑ c ∈ π.cycleFactorsFinset, c.support.card := by
+      Equiv.Perm.mem_supportFinset_iff_mem_supportFinset_of_mem_cycleFactorsFinset (g := π)]
+  have hsum : π.supportFinset.card = ∑ c ∈ π.cycleFactorsFinset, c.supportFinset.card := by
     rw [← Finset.card_biUnion hdis, hunion]
   have htwo : π.cycleFactorsFinset.card * 2 ≤
-      ∑ c ∈ π.cycleFactorsFinset, c.support.card := by
+      ∑ c ∈ π.cycleFactorsFinset, c.supportFinset.card := by
     calc π.cycleFactorsFinset.card * 2 = ∑ _c ∈ π.cycleFactorsFinset, 2 := by
           rw [Finset.sum_const, smul_eq_mul]
-      _ ≤ ∑ c ∈ π.cycleFactorsFinset, c.support.card :=
+      _ ≤ ∑ c ∈ π.cycleFactorsFinset, c.supportFinset.card :=
           Finset.sum_le_sum fun c hc =>
-            (Equiv.Perm.mem_cycleFactorsFinset_iff.mp hc).1.two_le_card_support
+            (Equiv.Perm.mem_cycleFactorsFinset_iff.mp hc).1.two_le_card_supportFinset
   rw [Nat.le_div_iff_mul_le Nat.zero_lt_two, hsum]
   exact htwo
 
@@ -187,10 +187,10 @@ theorem eq_one_of_linRefl_sub_smul_perm_mem_span (hn : 5 ≤ n)
     n_sub_two_le_finrank_ker_one_sub_smul hr c w h
   have hup : Module.finrank (ZMod p) (LinearMap.ker T) ≤ π.cycleFactorsFinset.card :=
     finrank_le_card_cycleFactors π (fun _ => c) (fun _ _ => hc) (LinearMap.ker T) hK
-  have hcyc : π.cycleFactorsFinset.card ≤ π.support.card / 2 :=
+  have hcyc : π.cycleFactorsFinset.card ≤ π.supportFinset.card / 2 :=
     card_cycleFactorsFinset_le_support_div_two π
-  have hsupp : π.support.card ≤ n := by simpa using Finset.card_le_univ π.support
-  have hhalf : π.support.card / 2 ≤ n / 2 := Nat.div_le_div_right hsupp
+  have hsupp : π.supportFinset.card ≤ n := by simpa using Finset.card_le_univ π.supportFinset
+  have hhalf : π.supportFinset.card / 2 ≤ n / 2 := Nat.div_le_div_right hsupp
   have hfin : n - 2 ≤ n / 2 := hlow.trans (hup.trans (hcyc.trans hhalf))
   omega
 
@@ -224,18 +224,18 @@ theorem eq_one_or_eq_neg_one_of_linRefl_sub_smul_signedPerm (hn : 4 ≤ n) {i0 :
     n_sub_two_le_finrank_ker_one_sub_smul hr c w h
   have hup : Module.finrank (ZMod p) (LinearMap.ker T) ≤ π.cycleFactorsFinset.card :=
     finrank_le_card_cycleFactors π (fun j => c * ε j) hd (LinearMap.ker T) hK
-  have hcyc : π.cycleFactorsFinset.card ≤ π.support.card / 2 :=
+  have hcyc : π.cycleFactorsFinset.card ≤ π.supportFinset.card / 2 :=
     card_cycleFactorsFinset_le_support_div_two π
-  have hsupp : π.support.card ≤ n - 1 := by
-    have hsub : π.support ⊆ Finset.univ.erase i0 := by
+  have hsupp : π.supportFinset.card ≤ n - 1 := by
+    have hsub : π.supportFinset ⊆ Finset.univ.erase i0 := by
       intro x hx
       rw [Finset.mem_erase]
       refine ⟨?_, Finset.mem_univ x⟩
       intro hxi
-      exact (Equiv.Perm.mem_support.mp hx) (by rw [hxi]; exact hπ)
-    calc π.support.card ≤ (Finset.univ.erase i0).card := Finset.card_le_card hsub
+      exact (Equiv.Perm.mem_supportFinset_iff.mp hx) (by rw [hxi]; exact hπ)
+    calc π.supportFinset.card ≤ (Finset.univ.erase i0).card := Finset.card_le_card hsub
       _ = n - 1 := by simp
-  have hhalf : π.support.card / 2 ≤ (n - 1) / 2 := Nat.div_le_div_right hsupp
+  have hhalf : π.supportFinset.card / 2 ≤ (n - 1) / 2 := Nat.div_le_div_right hsupp
   have hfin : n - 2 ≤ (n - 1) / 2 := hlow.trans (hup.trans (hcyc.trans hhalf))
   omega
 

@@ -8,6 +8,8 @@ import CFSG.LocalAnalysis.ComponentInitial.QTNQRLinearUnitaryOuterDerivedLinear
 import CFSG.Sporadic.Schreier.MathieuOddCoreM22
 import CFSG.LocalAnalysis.ComponentInitial.LinearHigherConjAutInner
 import CFSG.RankThree.PartTwo.KFacts.AutPSUInner
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.RankThree.PartTwo.Sec4.LThreePiKind
 
 public section
 
@@ -98,7 +100,7 @@ theorem of_mulEquiv {Y : Type*} [Group Y] (e : X ≃* Y) (hY : OutThreeClosed Y)
     OutThreeClosed X :=
   of_injective (MulAut.congr e).toMonoidHom (MulAut.congr e).injective
     (fun y => ⟨e.symm y, by
-      rw [MulEquiv.coe_toMonoidHom, KFacts.congr_mulAutConj, MulEquiv.apply_symm_apply]⟩) hY
+      rw [MulEquiv.coe_toMonoidHom, congr_mulAutConj, MulEquiv.apply_symm_apply]⟩) hY
 
 end OutThreeClosed
 
@@ -106,14 +108,6 @@ namespace Step196Proof
 
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.LinearFlag
 open CFSG.ClassicalGroups.UnitaryFlag Matrix
-
-theorem centerDescend_conj {S : Type*} [Group S] (g : S) :
-    KFacts.centerDescend S (MulAut.conj g) = MulAut.conj (g : S ⧸ Subgroup.center S) := by
-  ext x
-  induction x using QuotientGroup.induction_on with
-  | H x =>
-    rw [KFacts.centerDescend_mk, MulAut.conj_apply, MulAut.conj_apply, QuotientGroup.mk_mul,
-      QuotientGroup.mk_mul, QuotientGroup.mk_inv]
 
 section Linear
 
@@ -129,18 +123,12 @@ theorem outThreeClosed_projectiveSL [Finite K] : OutThreeClosed (projectiveSL 3 
     (fun σ τ => OuterDerived.commutator_mem_linearAutGroup le_rfl σ τ)
     (fun _ hd => pow_three_mem_range_conj_of_mem_linearAutGroup hd)
 
-theorem descendAut_conj (g : SpecialLinearGroup (Fin 3) K) :
-    descendAut 3 K (MulAut.conj g) = MulAut.conj (proj 3 K g) := by
-  ext x
-  obtain ⟨y, rfl⟩ := proj_surjective 3 K x
-  rw [descendAut_proj, MulAut.conj_apply, MulAut.conj_apply, map_mul, map_mul, map_inv]
-
 theorem outThreeClosed_specialLinearGroup [Finite K] :
     OutThreeClosed (SpecialLinearGroup (Fin 3) K) :=
   OutThreeClosed.of_injective (descendAut 3 K) (fun _ _ h => KFacts.eq_of_descendAut_eq h)
     (fun x => by
       obtain ⟨g, rfl⟩ := proj_surjective 3 K x
-      exact ⟨g, descendAut_conj g⟩)
+      exact ⟨g, HardMathSupport.Solomon.UniquenessMaximal.Sec6KI2320.descend_conj g⟩)
     outThreeClosed_projectiveSL
 
 end Linear
@@ -168,7 +156,7 @@ theorem outThreeClosed_unitarySU (h : UnitaryFieldData p f K) (hq2 : 2 < p ^ f) 
   obtain ⟨y, rfl⟩ := (KFacts.suCenterEquiv h hq2).surjective x
   obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective y
   refine ⟨g, ?_⟩
-  rw [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, centerDescend_conj, KFacts.congr_mulAutConj]
+  rw [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, KFacts.centerDescend_conj, congr_mulAutConj]
 
 end Unitary
 
@@ -239,7 +227,7 @@ theorem outThreeClosed_of_isTripleCover {X Y : Type*} [Group X] [Group Y] [Finit
   obtain ⟨x, hx⟩ := QuotientGroup.mk_surjective (e.symm y)
   have hdesc : KFacts.centerDescend X σ = KFacts.centerDescend X (MulAut.conj x) := by
     apply (MulAut.congr e).injective
-    rw [hy, centerDescend_conj, KFacts.congr_mulAutConj, hx, MulEquiv.apply_symm_apply]
+    rw [hy, KFacts.centerDescend_conj, congr_mulAutConj, hx, MulEquiv.apply_symm_apply]
   have : Group.IsPerfect X := hXp
   refine ⟨x, Sec4.mulAut_eq_of_inv_mul_mem_center fun s => ?_⟩
   have h1 := congrArg (fun τ : MulAut (X ⧸ Subgroup.center X) =>
@@ -254,13 +242,13 @@ theorem outThreeClosed_of_isTripleCover_alternatingGroup {X : Type} [Group X]
     rw [Nat.card_eq_fintype_card, Fintype.card_fin]
     norm_num
   refine outThreeClosed_of_isTripleCover hXq.1 hX (alternatingGroup.center_eq_bot h4) ?_
-  rw [KFacts.KS14.card_mulAut_alternatingGroup_seven,
+  rw [EvenSporadicStandard.HSStd.InvCent.Harada.card_mulAut_alt_seven,
     KFacts.KS14.card_alternatingGroup_five_seven_ten.2.1]
 
 theorem outThreeClosed_of_isTripleCover_m22
     {X : Type} [Group X] (hXq : IsQuasisimple X)
     (hX : Sec4.IsTripleCover X CFSG.Blueprint.NativeSporadic.M22) : OutThreeClosed X :=
-  outThreeClosed_of_isTripleCover hXq.1 hX CFSG.Sporadic.Schreier.m22_center_eq_bot'
+  outThreeClosed_of_isTripleCover hXq.1 hX Quasithin.H13.J4.center_M22
     CFSG.Sporadic.Schreier.m22_mulAut_card
 
 end Step196Proof

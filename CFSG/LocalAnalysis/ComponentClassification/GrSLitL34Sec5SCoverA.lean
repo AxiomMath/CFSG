@@ -19,7 +19,7 @@ theorem card_comm_le_two
     {c : Equiv.Perm (Fin 42)} (hcW : c ∈ W) (hc2 : c * c = 1) (hcT : c ∉ T0)
     (hrcT : r₄ * c ∉ T0) :
     Nat.card {g // g ∈ T0 ∧ (g * c = c * g ∧ g * r₄ = r₄ * g)} ≤ 2 := by
-  have h := Certificates.certificate23960
+  have h := CertificateChecks.Batch23960.unitCommOK_0
   simp only [unitCommOK] at h
   obtain ⟨hcr, hcTR⟩ := mem_inf.mp hcW
   have h1 := List.all_eq_true.mp h (code c) ((mem_TR_iff_code c).mp hcTR)

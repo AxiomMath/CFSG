@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.F151Defs
 import CFSG.LocalAnalysis.GLTheoremA.CatA.L154ExcSmall
 public import CFSG.Sporadic.Schreier.TitsOuter
+import CFSG.Shared.LocalAnalysis.ComponentClassification.UnbalancedGSCSuzukiOddCore
 
 public section
 
@@ -10,26 +11,10 @@ namespace CFSG.LocalAnalysis.GLTheoremA.F151
 
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremA.S10
 open CFSG.LocalAnalysis.GLTheoremA.I171
-open CFSG.LocalAnalysis.GLTheoremA.K155X
-  (l154ExcSuz l154_suzukiModel_of_catalogIs l154_false_of_suzuki_centralizer)
+open CFSG.LocalAnalysis.GLTheoremA.K155X (l154ExcSuz l154_suzukiModel_of_catalogIs)
 open CFSG.RankThree.PartOne.CTP (reeTitsModel_tits)
 open CFSG.RankThree.PartOne.Census3 (IsoLie)
 open CFSG.Sporadic.Schreier.Tits (titsD titsModelEquiv)
-open CFSG.HardMathSupport.Solomon.Coordinator.LieComp (isSolvable_centralizer_titsD)
-
-private theorem false_of_glaPComponent_of_isSolvable {G : Type} [Group G] [Finite G] {p : ℕ}
-    {X J : Subgroup G} (hX : Group.IsSolvable ↥X) (hJ : GLAPComponent p X J) : False := by
-  have : Group.IsSolvable ↥X := hX
-  have hJX : J ≤ X := hJ.1
-  have : Group.IsPerfect ↥J :=
-    Subgroup.isPerfect_iff.mpr (CFSG.LocalAnalysis.GLTheoremB.glaPComponent_perfect hJ)
-  have : Group.IsSolvable ↥J :=
-    Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hJX)
-      (Subgroup.inclusion_injective hJX)
-  have : Nontrivial ↥J :=
-    (Subgroup.nontrivial_iff_ne_bot J).2
-      (CFSG.LocalAnalysis.GLTheoremA.glaPComponent_ne_bot' hJ)
-  exact Group.IsPerfect.not_isSolvable (G := ↥J) inferInstance
 
 private theorem shapeModel_suzuki {S : Type} [Group S] [Finite S] (p : ℕ)
     (hp : p.Prime) (hp2 : p ≠ 2) (hSz : ∃ f : ℕ, CFSG.Blueprint.SuzukiModel S 2 f)
@@ -40,7 +25,7 @@ private theorem shapeModel_suzuki {S : Type} [Group S] [Finite S] (p : ℕ)
   have hne : J ≠ ⊥ := CFSG.LocalAnalysis.GLTheoremA.glaPComponent_ne_bot' hJ
   have hcent : ∀ t ∈ J, t * x = x * t := fun t ht =>
     Subgroup.mem_centralizer_singleton_iff.mp (hJ.1 ht)
-  exact l154_false_of_suzuki_centralizer hSzf hp hp2 hxp hx1 hperf hne hcent
+  exact StandardType.fniSz_false_of_suzuki_centralizer hSzf hp hp2 hxp hx1 hperf hne hcent
 
 private theorem shapeModel_tits {S : Type} [Group S] [Finite S]
     (p : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) {hv : TauCeti.LieTypeIndex.tits.Valid}
@@ -53,7 +38,7 @@ private theorem shapeModel_tits {S : Type} [Group S] [Finite S]
   have hx'p : eTD x ^ p = 1 := by rw [← map_pow, hxp, map_one]
   have hx'1 : eTD x ≠ 1 := fun h => hx1 (eTD.injective (by rw [h, map_one]))
   have hsolv' : Group.IsSolvable ↥(Subgroup.centralizer ({eTD x} : Set titsD)) :=
-    isSolvable_centralizer_titsD hp hp2 hx'p hx'1
+    HardMathSupport.Solomon.Coordinator.LieComp.isSolvable_centralizer_of_orderOf_prime hp hp2 hx'p hx'1
   let f : ↥(Subgroup.centralizer ({x} : Set S)) →*
       ↥(Subgroup.centralizer ({eTD x} : Set titsD)) :=
   { toFun := fun y =>
@@ -71,7 +56,7 @@ private theorem shapeModel_tits {S : Type} [Group S] [Finite S]
   have hsolv : Group.IsSolvable ↥(Subgroup.centralizer ({x} : Set S)) := by
     have : Group.IsSolvable ↥(Subgroup.centralizer ({eTD x} : Set titsD)) := hsolv'
     exact Group.isSolvable_of_isSolvable_injective (f := f) hfinj
-  exact false_of_glaPComponent_of_isSolvable hsolv hJ
+  exact HardMathSupport.Dickson.Bal207.excVac_false_of_solvable hsolv hJ
 
 theorem simpleModel_suzTits_holds :
     SimpleModel (CharTwoOf isSuzTitsIdx) :=

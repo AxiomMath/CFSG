@@ -4,6 +4,7 @@ public import CFSG.GroupTheory.CommutingProductFixedSubgroup
 public import Mathlib.Data.Finset.Erase
 public import Mathlib.Data.Finset.Insert
 public import Mathlib.Data.Fintype.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,31 +13,6 @@ namespace CFSG.HardMathSupport.Solomon.Coordinator
 open scoped commutatorElement
 
 variable {Ω : Type*} [Group Ω]
-
-theorem i224_conj_mem_centralizer {A : Subgroup Ω} {h z : Ω} (hh : h ∈ Subgroup.normalizer (A : Set Ω))
-    (hz : z ∈ Subgroup.centralizer (A : Set Ω)) : h * z * h⁻¹ ∈ Subgroup.centralizer (A : Set Ω) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro t ht
-  have h1 : h⁻¹ * t * h ∈ A := by
-    have := (Subgroup.mem_normalizer_iff.1 ((Subgroup.normalizer (A : Set Ω)).inv_mem hh) t).1 ht
-    simpa using this
-  have h2 := Subgroup.mem_centralizer_iff.1 hz _ h1
-  calc t * (h * z * h⁻¹) = h * ((h⁻¹ * t * h) * z) * h⁻¹ := by group
-    _ = h * (z * (h⁻¹ * t * h)) * h⁻¹ := by rw [h2]
-    _ = h * z * h⁻¹ * t := by group
-
-theorem i224_comm_mem_centralizer_left {A : Subgroup Ω} {g h : Ω}
-    (hg : g ∈ Subgroup.centralizer (A : Set Ω)) (hh : h ∈ Subgroup.normalizer (A : Set Ω)) :
-    g * h * g⁻¹ * h⁻¹ ∈ Subgroup.centralizer (A : Set Ω) := by
-  have := (Subgroup.centralizer (A : Set Ω)).mul_mem hg
-    (i224_conj_mem_centralizer hh ((Subgroup.centralizer (A : Set Ω)).inv_mem hg))
-  simpa [mul_assoc] using this
-
-theorem i224_comm_mem_centralizer_right {A : Subgroup Ω} {g h : Ω}
-    (hg : g ∈ Subgroup.normalizer (A : Set Ω)) (hh : h ∈ Subgroup.centralizer (A : Set Ω)) :
-    g * h * g⁻¹ * h⁻¹ ∈ Subgroup.centralizer (A : Set Ω) :=
-  (Subgroup.centralizer (A : Set Ω)).mul_mem (i224_conj_mem_centralizer hg hh)
-    ((Subgroup.centralizer (A : Set Ω)).inv_mem hh)
 
 @[expose] def i224Adm (H W Q : Subgroup Ω) : Subgroup Ω where
   carrier := {x | x ∈ H ∧ ∃ q ∈ W ⊓ Q, x⁻¹ * q ∈ Subgroup.centralizer (H : Set Ω)}
@@ -101,8 +77,8 @@ theorem i224_iso {J : Type*} [Fintype J] [DecidableEq J] (L : J → Subgroup Ω)
       x₂⁻¹ * q₂ ∈ Subgroup.centralizer (L i : Set Ω) →
       ⁅q₁, q₂⁆ = ⁅x₁, x₂⁆ * ⁅x₁⁻¹ * q₁, x₂⁻¹ * q₂⁆ := by
     intro x₁ hx₁ x₂ hx₂ q₁ q₂ hq₁i hq₂i
-    have h3 := CFSG.GroupTheory.commutatorElement_mul_of_commute
-      (A := L i) (B := Subgroup.centralizer (L i : Set Ω)) hcc hx₁ hx₂ hq₁i hq₂i
+    have h3 := commutatorElement_mul_ch615
+      (M := L i) (N := Subgroup.centralizer (L i : Set Ω)) hcc hx₁ hx₂ hq₁i hq₂i
     have hq₁' : q₁ = x₁ * (x₁⁻¹ * q₁) := by group
     have hq₂' : q₂ = x₂ * (x₂⁻¹ * q₂) := by group
     rw [← h3, ← hq₁', ← hq₂']

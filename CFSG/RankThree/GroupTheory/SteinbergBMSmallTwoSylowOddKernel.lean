@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.GroupTheory.SteinbergBMFrattiniNormalizerTwoCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -10,16 +13,6 @@ open Subgroup
 open scoped Pointwise
 
 variable {C : Type*} [Group C]
-
-theorem eq_bot_of_isPGroup_two_of_le_odd [Finite C] {H L : Subgroup C} (hH : IsPGroup 2 H)
-    (hHL : H ≤ L) (hL : Odd (Nat.card L)) : H = ⊥ := by
-  obtain ⟨k, hk⟩ := hH.exists_card_eq
-  have hdvd : 2 ^ k ∣ Nat.card L := hk ▸ card_dvd_of_le hHL
-  rcases k with _ | k
-  · rw [pow_zero] at hk
-    exact eq_bot_of_card_eq H hk
-  · exact absurd ((dvd_pow_self 2 (Nat.succ_ne_zero k)).trans hdvd)
-      (Nat.two_dvd_ne_zero.mpr (Nat.odd_iff.mp hL))
 
 theorem small_two_sylow_normal_prime_complement_odd [Finite C] {p : ℕ} (hp : p.Prime)
     (hp5 : 5 ≤ p) (hp7 : p ≠ 7) {b : C} (hb : orderOf b = p)
@@ -52,7 +45,7 @@ theorem small_two_sylow_normal_prime_complement_odd [Finite C] {p : ℕ} (hp : p
   set B' : Subgroup C := (B : Subgroup K).map K.subtype with hB'def
   have hB'2 : IsPGroup 2 B' := B.isPGroup.map _
   have hZB' : Z ≤ normalizer (B' : Set C) := by
-    refine le_normalizer_of_forall_conj_mem fun g hg x hx => ?_
+    refine HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward fun g hg x hx => ?_
     obtain ⟨k, hk, rfl⟩ := hx
     have heq : (⟨g, hg⟩ : Z) • (B : Subgroup K) = (B : Subgroup K) := by
       rw [← Sylow.pointwise_smul_def, hB]
@@ -74,7 +67,7 @@ theorem small_two_sylow_normal_prime_complement_odd [Finite C] {p : ℕ} (hp : p
       rw [mem_centralizer_singleton_iff]
       calc (y : C) * b = b * (y : C) * b⁻¹ * b := by rw [h]
         _ = b * y := by group
-    have hbot := eq_bot_of_isPGroup_two_of_le_odd (H := B' ⊓ centralizer ({b} : Set C))
+    have hbot := eq_bot_of_isPGroup_two_of_le_odd (R := B' ⊓ centralizer ({b} : Set C))
       (hB'2.to_le inf_le_left) inf_le_right hodd
     have hy1 : (y : C) = 1 := (mem_bot.mp (hbot ▸ (⟨y.2, hyc⟩ : (y : C) ∈ B' ⊓ _)))
     exact Subtype.ext hy1

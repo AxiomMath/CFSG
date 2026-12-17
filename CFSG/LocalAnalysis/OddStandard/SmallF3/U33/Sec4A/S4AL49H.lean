@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4ARemFus
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4ARemFusB
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4ARemXB
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AA4
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -22,7 +23,7 @@ private lemma exists_mem_ctxM_conj_t_eq_tz (h : Ctx t L S x₁ x₂ lam rho tau)
   obtain ⟨𝒮, h𝒮⟩ := exists_sylow_gt h.toCtx0.isPGroup h2
   obtain ⟨hinv, _hidx, _hodd⟩ := sylow_facts_of_l42 h h2 𝒮 h𝒮
   obtain ⟨α, hαSyl, hαN, hα_notS⟩ :=
-    exists_mem_normalizer_not_mem (show IsPGroup 2 (𝒮 : Subgroup G) from 𝒮.isPGroup) h𝒮
+    exists_mem_normalizer_not_mem_of_lt_isPGroup_two (show IsPGroup 2 (𝒮 : Subgroup G) from 𝒮.isPGroup) h𝒮
   have hαS1 : α ∈ ctxS1 S (𝒮 : Subgroup G) := Subgroup.mem_inf.mpr ⟨hαN, hαSyl⟩
   refine ⟨α, hS1 𝒮 h𝒮 hαS1, ?_⟩
   have htZ : t ∈ S ⊓ centralizer (S : Set G) :=

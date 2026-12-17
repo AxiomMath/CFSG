@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.LinearAlgebra.Matrix.Rank
+import CFSG.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -20,16 +21,8 @@ theorem mem_kerL {A : Matrix (Fin n) (Fin n) K} {y : Fin n → K} : y ∈ kerL A
 theorem finrank_kerL (A : Matrix (Fin n) (Fin n) K) : finrank K (kerL A) + A.rank = n := by
   have h := LinearMap.finrank_range_add_finrank_ker Aᵀ.mulVecLin
   rw [Module.finrank_fin_fun] at h
-  rw [kerL, ← Matrix.rank_transpose A, Matrix.rank]
+  rw [kerL, ← Matrix.rank_transpose A, ← Matrix.finrank_range_mulVecLin]
   omega
-
-theorem card_le_rank {A : Matrix (Fin n) (Fin n) K} {ι : Type*} [Fintype ι] (f : ι → Fin n)
-    (h : LinearIndependent K fun i => A (f i)) : Fintype.card ι ≤ A.rank := by
-  rw [Matrix.rank_eq_finrank_span_row]
-  let b : ι → Submodule.span K (Set.range A.row) :=
-    fun i => ⟨A (f i), Submodule.subset_span ⟨f i, rfl⟩⟩
-  have hb : LinearIndependent K ((Submodule.span K (Set.range A.row)).subtype ∘ b) := h
-  exact (LinearIndependent.of_comp _ hb).fintype_card_le_finrank
 
 theorem card_le_kerL {A : Matrix (Fin n) (Fin n) K} {ι : Type*} [Fintype ι] (v : ι → Fin n → K)
     (hv : ∀ i, v i ᵥ* A = 0) (h : LinearIndependent K v) : Fintype.card ι ≤ finrank K (kerL A) := by
@@ -44,21 +37,6 @@ theorem mem_span_of_finrank_le_one {S : Submodule K (Fin n → K)} (h : finrank 
       (h.trans (finrank_span_singleton hf0).ge)
   rw [← hspan] at hy
   exact Submodule.mem_span_singleton.1 hy
-
-theorem rowMul (P A : Matrix (Fin n) (Fin n) K) (i : Fin n) : (P * A) i = P i ᵥ* A := by
-  funext j
-  rw [Matrix.mul_apply, Matrix.vecMul, dotProduct]
-
-theorem card_lt (m k : ℕ) (hk : k ≤ m) : Fintype.card {i : Fin m // i.val < k} = k := by
-  rw [Fintype.card_subtype]
-  have := Fin.card_filter_val_lt (n := m) (m := k)
-  rw [this]
-  omega
-
-theorem card_ge (m k : ℕ) (hk : k ≤ m) : Fintype.card {i : Fin m // k ≤ i.val} = m - k := by
-  have e : Fintype.card {i : Fin m // k ≤ i.val} = Fintype.card {i : Fin m // ¬ i.val < k} :=
-    Fintype.card_congr (Equiv.subtypeEquivRight fun i => not_lt.symm)
-  rw [e, Fintype.card_subtype_compl, card_lt m k hk, Fintype.card_fin]
 
 end CertificateChecks.KernelBM.Fix
 

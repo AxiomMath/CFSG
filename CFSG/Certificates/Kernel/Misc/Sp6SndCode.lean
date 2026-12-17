@@ -2,6 +2,7 @@ module
 
 public import CFSG.Certificates.Kernel.Misc.Sp6SndLin
 public import CFSG.LocalAnalysis.ComponentInitial.ChevSp6EpsOneOqDataKill
+import CFSG.Shared.Mathlib.Data.Nat.Cast.Order.Ring
 
 public section
 
@@ -85,7 +86,7 @@ theorem compK_eq (A B : ℕ) : compK A B = codeL (compT (dec A) (dec B)) := by
       evalV (dec A) (imgK B 5)] := by
     rw [compT, dec_eq B]; rfl
   rw [hc, codeL6]
-  simp only [compK, letN_eq, key]
+  simp only [compK, KS.PK.letN_val, key]
   have b0 := evalV_lt' hl (imgK B 0)
   have b1 := evalV_lt' hl (imgK B 1)
   have b2 := evalV_lt' hl (imgK B 2)
@@ -123,7 +124,7 @@ theorem invK_eq {A : ℕ} (hA : A < 2 ^ 36) : invK A = isInvT (dec A) := by
     · intro h; rw [h]; exact dec_idK
     · intro h; rw [← codeL_dec hA, h, idK_eq]
   apply Bool.eq_iff_iff.2
-  simp only [invK, isInvT, andB_eq_true, notB_eq_true, Bool.and_eq_true, beq_iff_eq, bne_iff_ne,
+  simp only [invK, isInvT, KS.SlpPc.slw_and, KS.SlpPc.slw_not, Bool.and_eq_true, beq_iff_eq, bne_iff_ne,
     ne_eq, Nat.beq_eq]
   have h3 : A.beq idK = false ↔ ¬ A = idK := by
     rw [← Bool.not_eq_true]; simp [Nat.beq_eq]

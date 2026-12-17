@@ -2,6 +2,9 @@ module
 
 public import CFSG.Sporadic.Recognition.LyonsAmalgamExtOutMcL
 public import CFSG.Quasithin.Vol2.Ch11SecJ4MultA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -9,34 +12,6 @@ namespace CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator
 
 open Subgroup CFSG.Quasithin.Vol2.Ch11.SecS.J4Mult CFSG.Sporadic.Recognition
 open scoped commutatorElement
-
-theorem mem_center_of_perfect_central_ext {K Q : Type*} [Group K] [Group Q] [Group.IsPerfect K]
-    (π : K →* Q) (hker : π.ker ≤ center K) {z : K} (hz : π z ∈ center Q) : z ∈ center K := by
-  have hc : ∀ g : K, ⁅z, g⁆ ∈ center K := fun g => hker (by
-    rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
-    exact (Subgroup.mem_center_iff.1 hz (π g)).symm)
-  let φ : K →* ↥(center K) :=
-    { toFun := fun g => ⟨⁅z, g⁆, hc g⟩
-      map_one' := Subtype.ext (by simp)
-      map_mul' := fun a b => Subtype.ext (by
-        change ⁅z, a * b⁆ = ⁅z, a⁆ * ⁅z, b⁆
-        have hb := Subgroup.mem_center_iff.1 (hc b) a
-        have e : ⁅z, a * b⁆ = ⁅z, a⁆ * (a * ⁅z, b⁆ * a⁻¹) := by
-          simp only [commutatorElement_def]
-          group
-        rw [e, hb, mul_inv_cancel_right]) }
-  have hker' : commutator K ≤ φ.ker := Group.Abelianization.commutator_le_ker φ
-  rw [Group.IsPerfect.commutator_eq_top] at hker'
-  refine Subgroup.mem_center_iff.2 fun g => ?_
-  have h1 : φ g = 1 := hker' (Subgroup.mem_top g)
-  have h2 : ⁅z, g⁆ = 1 := congrArg Subtype.val h1
-  rw [commutatorElement_eq_one_iff_mul_comm] at h2
-  exact h2.symm
-
-theorem card_eq_card_mul_card_ker' {G H : Type*} [Group G] [Group H] (f : G →* H)
-    (hf : Function.Surjective f) : Nat.card G = Nat.card H * Nat.card f.ker := by
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup f.ker,
-    Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective f hf).toEquiv]
 
 theorem noPerfectCentralCover_three_of_central_quotient {Q J : Type} [Group Q] [Group J]
     [Finite Q] (q : Q →* J) (hq : Function.Surjective q) (hqc : q.ker ≤ center Q)
@@ -52,10 +27,10 @@ theorem noPerfectCentralCover_three_of_central_quotient {Q J : Type} [Group Q] [
   have : Finite J := Finite.of_surjective q hq
   have hf : Function.Surjective (q.comp π) := hq.comp hπ
   have hfc : (q.comp π).ker ≤ center K := fun z hz =>
-    mem_center_of_perfect_central_ext π hc (hqc (MonoidHom.mem_ker.1 hz))
-  have h1 := card_eq_card_mul_card_ker' π hπ
-  have h2 := card_eq_card_mul_card_ker' q hq
-  have h3 := card_eq_card_mul_card_ker' (q.comp π) hf
+    mem_center_of_map_mem_center π hc (hqc (MonoidHom.mem_ker.1 hz))
+  have h1 := card_eq_mul_card_ker π hπ
+  have h2 := card_eq_mul_card_ker q hq
+  have h3 := card_eq_mul_card_ker (q.comp π) hf
   rw [hcard] at h1
   rw [hq3] at h2
   have hJpos : 0 < Nat.card J := Nat.card_pos
@@ -79,7 +54,7 @@ theorem noPerfectCentralCover_three_mclCover :
   refine noPerfectCentralCover_three_of_central_quotient
     (CFSG.LieType.Multipliers.coverMap hP hwg) (CFSG.LieType.Multipliers.coverMap_surjective hP hwg)
     hqc ?_ ?_
-  · rw [LyonsSims.ker_eq_center_of_central_ker _ (CFSG.LieType.Multipliers.coverMap_surjective hP hwg)
+  · rw [ker_eq_center_of_surjective _ (CFSG.LieType.Multipliers.coverMap_surjective hP hwg)
       hqc hS]
     exact LyonsSims.card_center_mclCover
   · intro E _ _ f hf hfc

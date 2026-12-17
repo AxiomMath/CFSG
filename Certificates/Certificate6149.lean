@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.ONanB2Facts
 import Certificates.Kernel.ONanB2.Glue
+import CFSG.Shared.Certificates.Kernel.ONanB2.Glue
 
 public section
 

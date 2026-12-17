@@ -21,28 +21,6 @@ theorem c25_ker_coprime (K A : Subgroup G) :
   exact Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_le inf_le_right)
     CFSG.pPrimeCore_coprime_card
 
-theorem c25_core_le {K A : Subgroup G} (hAK : A ≤ K) :
-    GLAPPrimeCoreOf 3 (barX 3 K A) ≤ barX 3 K (GLAPPrimeCoreOf 3 A) := by
-  set ψ : ↥K →* barOf 3 K := QuotientGroup.mk' (GLAPPrimeCore 3 ↥K) with hψ
-  set A₀ : Subgroup ↥K := A.subgroupOf K with hA₀
-  have h1 := glaPPrimeCore_map_subgroupMap (p := 3) Nat.prime_three ψ A₀ (c25_ker_coprime K A)
-  intro y hy
-  obtain ⟨hyF, hy'⟩ := mem_glaPPrimeCoreOf_iff.1 hy
-  have hy'' : (⟨y, hyF⟩ : ↥(Subgroup.map ψ A₀)) ∈ GLAPPrimeCore 3 ↥(Subgroup.map ψ A₀) := hy'
-  rw [← h1] at hy''
-  obtain ⟨a₀, ha₀, ha₀eq⟩ := hy''
-  let e : ↥A₀ ≃* ↥A := Subgroup.subgroupOfEquivOfLe hAK
-  have h2 := glaPPrimeCore_map_iso 3 e
-  have hea : e a₀ ∈ GLAPPrimeCore 3 ↥A := by
-    rw [← h2]
-    exact ⟨a₀, ha₀, rfl⟩
-  have hmemA : ((a₀ : ↥K) : G) ∈ A := Subgroup.mem_subgroupOf.1 a₀.2
-  have hmem : ((a₀ : ↥K) : G) ∈ GLAPPrimeCoreOf 3 A :=
-    mem_glaPPrimeCoreOf_iff.2 ⟨hmemA, hea⟩
-  refine ⟨(a₀ : ↥K), Subgroup.mem_subgroupOf.2 hmem, ?_⟩
-  have := congrArg Subtype.val ha₀eq
-  exact this
-
 theorem c25_layer_le {K A : Subgroup G} (hAK : A ≤ K) :
     GLAPLayer 3 (barX 3 K A) ≤ barX 3 K (GLAPLayer 3 A) := by
   set ψ : ↥K →* barOf 3 K := QuotientGroup.mk' (GLAPPrimeCore 3 ↥K) with hψ

@@ -29,7 +29,7 @@ theorem singerNoConj_of_quot {G : Type} [Group G] {L₁ L V : Subgroup G} (h1 : 
     intro o ho
     apply Units.ext
     rw [eGL_coe, Units.val_one, eMat_eq_one_iff, hvV]
-    exact hO ((mem_pCore_iff_mem_pCoreOf o).mp ho)
+    exact hO ((szN4_mem_pCore_iff o).mp ho)
   set o : ↥L := (Subgroup.inclusion h1 y₁)⁻¹ * y with ho
   have hy_eq : y = Subgroup.inclusion h1 y₁ * o := by rw [ho, mul_inv_cancel_left]
   have hinc : ∀ x : ↥L₁, Subgroup.inclusion hLE (Subgroup.inclusion h1 x) =

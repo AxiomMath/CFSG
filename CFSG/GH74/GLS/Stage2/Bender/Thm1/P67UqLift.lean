@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67UqBase
 import CFSG.GH74.GLS.Stage2.OddAut.LinNSmall
 import CFSG.RankThree.PartOne.KF.UnitaryDiag
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -115,10 +116,10 @@ theorem uq_toral_frame {r : ℕ} (hn : 3 ≤ n) (hrn : n < 2 * r) (hr : r.Prime)
   set c := primeFormConjHom h ((1 : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) with hc
   have haM : ((a : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) ^ r = (ua : K) •
       (1 : Matrix (Fin n) (Fin n) K) := by
-    rw [← Units.val_pow_eq_pow_val, hau, coe_scalar_smul_n]
+    rw [← Units.val_pow_eq_pow_val, hau, coe_scalarGL]
   have hbM : ((b : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) ^ r = (ub : K) •
       (1 : Matrix (Fin n) (Fin n) K) := by
-    rw [← Units.val_pow_eq_pow_val, hbu, coe_scalar_smul_n]
+    rw [← Units.val_pow_eq_pow_val, hbu, coe_scalarGL]
   have habM : ((a : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) *
       ((b : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) =
       ((b : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) *
@@ -132,7 +133,7 @@ theorem uq_toral_frame {r : ℕ} (hn : 3 ≤ n) (hrn : n < 2 * r) (hr : r.Prime)
     apply hind i j
     refine ⟨Units.mk0 c hc0, Units.ext ?_⟩
     rw [Units.val_mul, Units.val_pow_eq_pow_val, Units.val_pow_eq_pow_val, hij,
-      coe_scalar_smul_n]
+      coe_scalarGL]
     rfl
   have hrK : r ∣ Nat.card K - 1 := by
     have h1 : Nat.card K - 1 = (p ^ f + 1) * (p ^ f - 1) := by

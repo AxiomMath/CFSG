@@ -8,6 +8,10 @@ public import CFSG.RankThree.PartTwo.Sec16.Item1617StepsProofCore
 public import CFSG.RankThree.PartTwo.Sec16.Item1617StepsProofTools
 public import CFSG.RankThree.PartTwo.Sec16.Item16Tail19
 public import CFSG.RankThree.PartTwo.Sec16.Item16TailMore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -47,7 +51,7 @@ theorem step1620Gen_of (h138 : Item138N) (h1612 : Step1612) (h1619 : Step1619One
   have hCN := Proof1617.centralizer_le_normalizer_L h hz
   set D := A ⊓ L with hDdef
   have hDab : CFSG.Assembly.IsElemAbelian 3 D :=
-    Proof169.isElemAbelian_of_le h.isElemAbelian inf_le_left
+    LocalAnalysis.GLTheoremB.MovingAround.l1110_isElemAbelian_of_le h.isElemAbelian inf_le_left
   have hbA : b ∈ A := hD.mem_A
   have hbL : b ∈ L := hD.mem_L
   have hbD : b ∈ D := ⟨hbA, hbL⟩
@@ -69,7 +73,7 @@ theorem step1620Gen_of (h138 : Item138N) (h1612 : Step1612) (h1619 : Step1619One
     Proof1617.mem_normalizer_of_mem_normalizer_inf hAeq hLc hwLN
   have hNC : Subgroup.normalizer (A : Set G) ⊓ Subgroup.normalizer (S : Set G) ≤
       Subgroup.normalizer ((Subgroup.centralizer (A : Set G) : Subgroup G) : Set G) :=
-    inf_le_left.trans (Proof169.normalizer_le_normalizer_centralizer A)
+    inf_le_left.trans (normalizer_le_normalizer_CE A)
   have hw' : w ∈ ((Subgroup.normalizer (A : Set G) ⊓ Subgroup.normalizer (S : Set G) :
       Subgroup G) : Set G) * (Subgroup.centralizer (A : Set G) : Set G) := by
     rw [← Subgroup.coe_mul_of_left_le_normalizer_right _ _ hNC]
@@ -138,8 +142,8 @@ theorem step1620Gen_of (h138 : Item138N) (h1612 : Step1612) (h1619 : Step1619One
   have hXw' : X.map (MulAut.conj w').toMonoidHom = Y.map (MulAut.conj w).toMonoidHom := by
     rw [hY, Late.map_conj_map_conj, hw'eq]
   set DX : Subgroup ↥L := D.subgroupOf L with hDX
-  have hDXab : CFSG.Assembly.IsElemAbelian 3 DX := Proof1617.isElemAbelian_subgroupOf hDab L
-  have hDX9 : Nat.card DX = 9 := by rw [Proof1617.card_subgroupOf_of_le inf_le_right, h9]
+  have hDXab : CFSG.Assembly.IsElemAbelian 3 DX := Open.IsElemAbelian.subgroupOf hDab L
+  have hDX9 : Nat.card DX = 9 := by rw [natCard_subgroupOf inf_le_right, h9]
   set bX : ↥L := ⟨b, hbL⟩ with hbX
   set wX : ↥L := ⟨w, hwL⟩ with hwX
   set UX : Subgroup ↥L := X.subgroupOf L with hUX
@@ -200,7 +204,7 @@ theorem step1620Gen_of (h138 : Item138N) (h1612 : Step1612) (h1619 : Step1619One
       Subgroup.one_mem _
     have := le_iSup₂_of_le (f := fun v (_ : v ∈ Subgroup.normalizer (A : Set G) ⊓
       Subgroup.normalizer (S : Set G)) => X.map (MulAut.conj v).toMonoidHom) 1 h1 le_rfl
-    rwa [Late.map_conj_one] at this
+    rwa [LieType.Steinberg.map_conj_one] at this
   have hXw'J : X.map (MulAut.conj w').toMonoidHom ≤ J :=
     le_iSup₂_of_le (f := fun v (_ : v ∈ Subgroup.normalizer (A : Set G) ⊓
       Subgroup.normalizer (S : Set G)) => X.map (MulAut.conj v).toMonoidHom) w' hw'NS le_rfl

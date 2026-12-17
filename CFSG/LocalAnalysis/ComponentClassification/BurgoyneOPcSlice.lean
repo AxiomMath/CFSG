@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneOSliceGen
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneOPcLeft
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneOPcCore
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -13,7 +14,7 @@ open CFSG.ComponentClassification.TBLit
 open CFSG.ComponentClassification.CatalogueBOrthogonalSemilinear
 open CFSG.ComponentClassification.CatalogueBHigherLinearField (glFieldAut)
 open CFSG.ComponentClassification.Burgoyne.Proj
-open CFSG.ComponentClassification.Burgoyne.PSL (diagGL coe_diagGL signMat mul_conj_mul_inv)
+open CFSG.ComponentClassification.Burgoyne.PSL (diagGL coe_diagGL signMat)
 open scoped MatrixGroups
 
 variable {K : Type} [Field K]
@@ -65,7 +66,7 @@ theorem kappa_conj_oSlice [Finite K] (h2 : (2 : K) ≠ 0) (hK4 : 4 ≤ Nat.card 
     (x : SL(2, K)) :
     oκ _ g * conjProjH (matrixDerived (oQ (diagGL hw))) (oSliceH h2 hK4 hd hw hW x) * (oκ _ g)⁻¹ =
       conjProjH (matrixDerived (oQ (diagGL hw))) (oSliceH h2 hK4 hd hw hW (conjSL P x)) := by
-  rw [MonoidHom.comp_apply, mul_conj_mul_inv, kappa_lift]
+  rw [MonoidHom.comp_apply, Fischer.mul_conj_mul_inv, kappa_lift]
   change MulAut.conj (projH _ _) = MulAut.conj (projH _ _)
   congr 2
   apply Subtype.ext
@@ -93,7 +94,7 @@ theorem slice_pc_propAConclusionIn (hK : ringChar K ≠ 2) (hK5 : 5 ≤ Nat.card
   have hd4 : 4 ≤ 2 * n := by omega
   have hK4 : 4 ≤ Nat.card K := by omega
   set A := blkDiag n (jMat c) with hA
-  have hA2 : A * A = c • 1 := by rw [hA, blkDiag_mul, jMat_mul_self, blkDiag_smul, blkDiag_one']
+  have hA2 : A * A = c • 1 := by rw [hA, blkDiag_mul, jMat_mul_self, blkDiag_smul, blkDiag_one]
   have hAc : A * embed4 K hd4 (-1) = embed4 K hd4 (-1) * A := blkDiag_commute_embed4 (by omega) _
   have hAblk : blk4 hd4 A = qLeftMat h2 hW.ha (qXGL hW.ha) := blk4_blkDiag_jMat h2 (by omega) hc
   have hp00 : (pairEquiv n (⟨0, by omega⟩, 0)) ≠ pairEquiv n (⟨0, by omega⟩, 1) := by

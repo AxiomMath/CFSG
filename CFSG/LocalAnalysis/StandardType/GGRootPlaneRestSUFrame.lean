@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSUNonsplitTwoBlockFrame
+import CFSG.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -190,20 +191,6 @@ theorem frameVec3_orthonormal (he₁ : ∀ i, e₁ i ∈ U₁) (he₂ : ∀ i, e
     · rw [ite_eq_right (by omega), ite_eq_right hij]
 
 end Frame
-
-theorem card_filter_le_val (n k : ℕ) :
-    (Finset.univ.filter fun c : Fin n => k ≤ (c : ℕ)).card = n - k := by
-  have h : (Finset.univ.filter fun c : Fin n => k ≤ (c : ℕ)).map Fin.valEmbedding =
-      Finset.Ico k n := by
-    ext x
-    simp only [Finset.mem_map, Finset.mem_filter, Finset.mem_univ, true_and,
-      Fin.valEmbedding_apply, Finset.mem_Ico]
-    constructor
-    · rintro ⟨c, hc, rfl⟩
-      exact ⟨hc, c.isLt⟩
-    · rintro ⟨h1, h2⟩
-      exact ⟨⟨x, h2⟩, h1, rfl⟩
-  rw [← Finset.card_map Fin.valEmbedding, h, Nat.card_Ico]
 
 section Core
 

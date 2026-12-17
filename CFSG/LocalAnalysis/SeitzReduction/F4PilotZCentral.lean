@@ -4,6 +4,7 @@ public import CFSG.GroupTheory.PCore.Defs
 import CFSG.GroupTheory.CyclicSylowNormalOddComplement
 import CFSG.Dihedral.DisconnectedInvolutionGraph.OddCore
 public import CFSG.Assembly.Subnormal
+import CFSG.Shared.GroupTheory.PCore.Defs
 
 public section
 
@@ -88,48 +89,11 @@ end OddCoreFree
 
 section Quasisimple
 
-private theorem isSimpleGroup_of_isQuasisimple {Q : Type*} [Group Q]
-    (hQ : CFSG.Open.IsQuasisimple Q) (hZ : center Q = ⊥) : IsSimpleGroup Q := by
-  have := hQ.2
-  exact ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm.isSimpleGroup
-
-private theorem isQuasisimple_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (hA : CFSG.Open.IsQuasisimple A) : CFSG.Open.IsQuasisimple B :=
-  hA.of_mulEquiv e.symm
-
 end Quasisimple
 
 section Quotient
 
 variable {H : Type*} [Group H] [Finite H]
-
-private theorem odd_card_oddCore (X : Type*) [Group X] [Finite X] :
-    Odd (Nat.card (oddCore X)) :=
-  CFSG.DisconnectedInvolutionGraph.Helpers.oddCore_odd
-
-private theorem oddCore_quotient_eq_bot : oddCore (H ⧸ oddCore H) = ⊥ := by
-  set π := QuotientGroup.mk' (oddCore H) with hπ
-  set N := (oddCore (H ⧸ oddCore H)).comap π with hN
-  have hNn : N.Normal := (CFSG.oddCore_normal _).comap π
-  have hidx : N.index = (oddCore (H ⧸ oddCore H)).index :=
-    index_comap_of_surjective _ (QuotientGroup.mk'_surjective _)
-  have h1 := N.card_mul_index
-  have h2 := (oddCore (H ⧸ oddCore H)).card_mul_index
-  have h3 := card_eq_card_quotient_mul_card_subgroup (oddCore H)
-  have hcard : Nat.card N = Nat.card (oddCore (H ⧸ oddCore H)) * Nat.card (oddCore H) := by
-    have hidx0 : N.index ≠ 0 := index_ne_zero_of_finite
-    apply Nat.eq_of_mul_eq_mul_right (Nat.pos_of_ne_zero hidx0)
-    rw [h1, h3, ← h2, hidx]
-    ring
-  have hNodd : Odd (Nat.card N) := by
-    rw [hcard]
-    exact (odd_card_oddCore _).mul (odd_card_oddCore H)
-  have hNle : N ≤ oddCore H := le_sSup ⟨hNn, hNodd⟩
-  rw [eq_bot_iff]
-  intro x hx
-  obtain ⟨h, rfl⟩ := QuotientGroup.mk'_surjective (oddCore H) x
-  rw [mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
-  exact hNle hx
 
 omit [Finite H] in
 private theorem mk_mem_centralizer_map_oddCore {t : H} {D : Subgroup H}
@@ -169,7 +133,7 @@ theorem centralizer_map_oddCore_eq_zpowers {t : H} (ht : orderOf t = 2) {D : Sub
     rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
     have h2 := (oddCore H).orderOf_dvd_natCard h1
     rw [ht] at h2
-    exact (Nat.not_even_iff_odd.2 (odd_card_oddCore H)) (even_iff_two_dvd.2 h2)
+    exact (Nat.not_even_iff_odd.2 (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore H)) (even_iff_two_dvd.2 h2)
   symm
   refine eq_of_le_of_card_ge (zpowers_le.2 (mk_mem_centralizer_map_oddCore hDt)) ?_
   rw [Nat.card_zpowers, hord]
@@ -184,7 +148,7 @@ theorem mk_apply_mem_center_of_mk_mem_center (h : MulAut H) {t : H}
       (CFSG.oddCore_normal H).map h.toMonoidHom h.surjective
     have hodd : Odd (Nat.card ((oddCore H).map h.toMonoidHom)) := by
       rw [card_map_of_injective h.injective]
-      exact odd_card_oddCore H
+      exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore H
     have hle : (oddCore H).map h.toMonoidHom ≤ oddCore H := le_sSup ⟨hn, hodd⟩
     exact hle ⟨z, hz, rfl⟩
   rw [mem_center_iff]
@@ -216,7 +180,7 @@ theorem mk_not_mem_center_of_mem {D : Subgroup H} (hDq : CFSG.Open.IsQuasisimple
         exact mem_subgroupOf.1 this
       have h2 := (oddCore H).orderOf_dvd_natCard hyO
       rw [hy] at h2
-      exact (Nat.not_even_iff_odd.2 (odd_card_oddCore H)) (even_iff_two_dvd.2 h2)
+      exact (Nat.not_even_iff_odd.2 (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore H)) (even_iff_two_dvd.2 h2)
   have hyZ : (⟨y, hyD⟩ : D) ∈ center D := by
     rw [mem_center_iff]
     intro d
@@ -267,33 +231,6 @@ section Neighbour
 
 variable {G : Type*} [Group G] [Finite G]
 
-omit [Finite G] in
-private theorem mem_normalizer_centralizer_of_mem_normalizer {X : Subgroup G} {g : G}
-    (hg : g ∈ normalizer (X : Set G)) : g ∈ normalizer (centralizer (X : Set G) : Set G) := by
-  have hX : ∀ x, x ∈ X ↔ g * x * g⁻¹ ∈ X := mem_normalizer_iff.1 hg
-  rw [mem_normalizer_iff]
-  intro c
-  constructor
-  · intro hc
-    rw [mem_centralizer_iff]
-    intro x hx
-    have hx' : g⁻¹ * x * g ∈ X := by
-      rw [hX]
-      have e : g * (g⁻¹ * x * g) * g⁻¹ = x := by group
-      rw [e]
-      exact hx
-    have hcx := mem_centralizer_iff.1 hc _ hx'
-    calc x * (g * c * g⁻¹) = g * ((g⁻¹ * x * g) * c) * g⁻¹ := by group
-      _ = g * (c * (g⁻¹ * x * g)) * g⁻¹ := by rw [hcx]
-      _ = g * c * g⁻¹ * x := by group
-  · intro hc
-    rw [mem_centralizer_iff]
-    intro x hx
-    have hcx := mem_centralizer_iff.1 hc _ ((hX x).1 hx)
-    calc x * c = g⁻¹ * ((g * x * g⁻¹) * (g * c * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * c * g⁻¹) * (g * x * g⁻¹)) * g := by rw [hcx]
-      _ = c * x := by group
-
 theorem not_normal_map_oddCore_of_mem_normalizer {H : Subgroup G} {t : G} (htH : t ∈ H)
     {D : Subgroup G} (hDH : D ≤ H) (hDq : CFSG.Open.IsQuasisimple D) (hZD : center D = ⊥)
     (hDt : D ≤ centralizer ({t} : Set G))
@@ -304,7 +241,7 @@ theorem not_normal_map_oddCore_of_mem_normalizer {H : Subgroup G} {t : G} (htH :
     (hty : g⁻¹ * t * g = t * y ∨ g⁻¹ * t * g = y) :
     ¬ ((D.subgroupOf H).map (QuotientGroup.mk' (oddCore H))).Normal := by
   set e : D ≃* D.subgroupOf H := (subgroupOfEquivOfLe hDH).symm with he
-  have hDq' : CFSG.Open.IsQuasisimple (D.subgroupOf H) := isQuasisimple_of_mulEquiv e hDq
+  have hDq' : CFSG.Open.IsQuasisimple (D.subgroupOf H) := RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e hDq
   have hZD' : center (D.subgroupOf H) = ⊥ := by
     rw [← map_center_eq e, hZD, Subgroup.map_bot]
   have hDt' : D.subgroupOf H ≤ centralizer ({⟨t, htH⟩} : Set H) := fun d hd =>
@@ -334,7 +271,7 @@ theorem not_normal_map_oddCore_centralizer {X : Subgroup G} {t : G}
     ¬ ((D.subgroupOf (centralizer (X : Set G))).map
         (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))).Normal :=
   not_normal_map_oddCore_of_mem_normalizer htX hDX hDq hZD hDt hsyl
-    (mem_normalizer_centralizer_of_mem_normalizer hg) hyD hy hty
+    (RankThree.GF2n.mem_normalizer_centralizer hg) hyD hy hty
 
 end Neighbour
 

@@ -188,9 +188,9 @@ theorem ggSixRootCentralizerQuotientInput_of_subnormal (h : GGSixRootCentralizer
   obtain ⟨X, hXM, hXN, hX⟩ := h G p B Bs x L D J t n f ψ hctx s1 s2 E r hch
   set N := Subgroup.centralizer ({r} : Set G)
   have hsub : IsSubnormal (X.subgroupOf N) ⊤ := by
-    have : IsSubnormal (X.subgroupOf N) (N.subgroupOf N) := ggIsSubnormal_comap N.subtype hXN
+    have : IsSubnormal (X.subgroupOf N) (N.subgroupOf N) := LayerCores.ggSubnormal_comap N.subtype hXN
     rwa [Subgroup.subgroupOf_self] at this
-  have hmap := ggIsSubnormal_map (QuotientGroup.mk' (CFSG.Assembly.pCore 2 ↥N)) hsub
+  have hmap := LayerCores.ggSubnormal_map (QuotientGroup.mk' (CFSG.Assembly.pCore 2 ↥N)) hsub
   rw [Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective _)] at hmap
   refine ⟨_, Subgroup.map_mono fun y hy => Subgroup.mem_subgroupOf.mpr
     (hXM (Subgroup.mem_subgroupOf.mp hy)), hmap, fun y hy hyp =>

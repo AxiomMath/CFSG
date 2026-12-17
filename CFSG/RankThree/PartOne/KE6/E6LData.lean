@@ -2,7 +2,6 @@ module
 
 public import CFSG.RankThree.PartOne.KD4T.Emb
 public import CFSG.LieType.Steinberg.Minuscule.CertInputs
-public import CFSG.RankThree.PartOne.KD4T.Certs
 
 public noncomputable section
 

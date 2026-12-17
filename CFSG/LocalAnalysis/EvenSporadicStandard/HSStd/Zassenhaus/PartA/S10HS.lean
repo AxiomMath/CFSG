@@ -3,6 +3,7 @@ module
 public import CFSG.Sporadic.SmallOddCore.HSAut
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Assembly.LowTwoRankDefs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -13,25 +14,6 @@ open Subgroup CFSG.Sporadic.SmallOddCore CFSG.Sporadic.Schreier
 section General
 
 variable {M : Type*} [Group M]
-
-theorem card_inf_centralizer_conj {Z : Subgroup M} {u : M} (hu : u ∈ normalizer (Z : Set M))
-    (a : M) :
-    Nat.card ↥(Z ⊓ centralizer ({u * a * u⁻¹} : Set M)) =
-      Nat.card ↥(Z ⊓ centralizer ({a} : Set M)) := by
-  symm
-  refine Nat.card_congr (Equiv.subtypeEquiv (MulAut.conj u).toEquiv fun x => ?_)
-  have key : ∀ x y : M, u * x * u⁻¹ * (u * y * u⁻¹) = u * (x * y) * u⁻¹ := fun x y => by group
-  have hcomm : x * a = a * x ↔ u * x * u⁻¹ * (u * a * u⁻¹) = u * a * u⁻¹ * (u * x * u⁻¹) := by
-    rw [key, key]
-    constructor
-    · intro h
-      rw [h]
-    · intro h
-      have := congrArg (fun z => u⁻¹ * z * u) h
-      simpa [mul_assoc] using this
-  rw [mem_inf, mem_inf, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff, commute_iff_eq,
-    commute_iff_eq, show (MulAut.conj u).toEquiv x = u * x * u⁻¹ from rfl, hcomm,
-    mem_normalizer_iff.1 hu x]
 
 end General
 
@@ -75,11 +57,11 @@ theorem hsR_invol_cent_order
   have hmemconj : ∀ {h x : Equiv.Perm (Fin 3850)}, h ∈ hsP → (h * x * h⁻¹ ∈ hsP ↔ x ∈ hsP) :=
     fun {h x} hh => (mem_normalizer_iff.1 (hgnorm hh) x).symm
   have hc1 : Nat.card ↥(hsP ⊓ centralizer ({τ} : Set (Equiv.Perm (Fin 3850)))) = r.centOrder := by
-    rw [← hrcard, hgr, card_inf_centralizer_conj (hgnorm hg)]
+    rw [← hrcard, hgr, card_inf_centralizer_conj_eq_sixS (hgnorm hg)]
   have hc2 : Nat.card ↥(hsP ⊓ centralizer ({hsU * τ * hsU⁻¹} : Set (Equiv.Perm (Fin 3850)))) =
       r'.centOrder := by
-    rw [← hrcard', hgr', card_inf_centralizer_conj (hgnorm hg')]
-  have hc12 := card_inf_centralizer_conj hUnorm τ
+    rw [← hrcard', hgr', card_inf_centralizer_conj_eq_sixS (hgnorm hg')]
+  have hc12 := card_inf_centralizer_conj_eq_sixS hUnorm τ
   have hcen : r.centOrder = r'.centOrder := by rw [← hc1, ← hc2, hc12]
   have hout : r.outer = r'.outer := by
     have h1 : τ ∈ hsP ↔ hsU * τ * hsU⁻¹ ∈ hsP := mem_normalizer_iff.1 hUnorm τ

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch6Sec2Lem7T1
 public import CFSG.Quasithin.Vol2.Ch6Sec2Lem11G
 public import CFSG.Quasithin.Vol2.Ch10SecG31J
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -137,7 +138,7 @@ theorem eq_one_of_fix0_627 [Finite V] (hV : ∀ v : V, v ^ 2 = 1) (hO2 : pCoreOf
     rw [mem_fixingSubgroup_iff]
     intro v hv
     exact hle hv
-  have hNle : N ≤ Gm := inf_le_left.trans (g31G_le Gm _)
+  have hNle : N ≤ Gm := inf_le_left.trans (G31.g31G_le Gm _)
   have hmove : ∀ x ∈ G₀, ∀ v : V, x v * v⁻¹ ∈ W₀ := fun x hx v =>
     g31G_le_moveIn627 Gm _ hx v
   have hW₀inv : ∀ y ∈ Gm, ∀ w ∈ W₀, y w ∈ W₀ := fun y hy w hw =>
@@ -541,11 +542,6 @@ section PartA2
 
 variable {Q : Type} [CommGroup Q]
 
-theorem eq_of_ne_one_of_card_two627 {X : Type*} [Group X] (hX : Nat.card X = 2) {a b : X}
-    (ha : a ≠ 1) (hb : b ≠ 1) : a = b := by
-  obtain ⟨y, -, hy⟩ := (Nat.card_eq_two_iff' (1 : X)).mp hX
-  exact (hy a ha).trans (hy b hb).symm
-
 theorem sq_eq_one_of_moves627 (hQ : ∀ q : Q, q ^ 2 = 1) {X : Subgroup Q}
     (hX : Nat.card X = 2) {g : MulAut Q} (hg : ∀ q : Q, g q * q⁻¹ ∈ X) : g ^ 2 = 1 := by
   have hfixX : ∀ x ∈ X, g x = x := by
@@ -553,7 +549,7 @@ theorem sq_eq_one_of_moves627 (hQ : ∀ q : Q, q ^ 2 = 1) {X : Subgroup Q}
     by_contra hne
     have hx1 : x ≠ 1 := fun h0 => hne (by rw [h0, map_one])
     have hc1 : g x * x⁻¹ ≠ 1 := fun h0 => hne (by rwa [mul_inv_eq_one] at h0)
-    have heq := eq_of_ne_one_of_card_two627 hX (a := ⟨g x * x⁻¹, hg x⟩) (b := ⟨x, hx⟩)
+    have heq := eq_of_ne_one_of_card_two hX (a := ⟨g x * x⁻¹, hg x⟩) (b := ⟨x, hx⟩)
       (fun h0 => hc1 (congrArg Subtype.val h0)) (fun h0 => hx1 (congrArg Subtype.val h0))
     have heq' : g x * x⁻¹ = x := congrArg Subtype.val heq
     have hgx : g x = 1 := by

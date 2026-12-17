@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.Seitz2313Cover
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.SeitzBridge
 import CFSG.LocalAnalysis.StandardType.GGOppositeRadicalExcTwTag
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -22,21 +23,12 @@ namespace Seitz2313TwoAux
 
 open CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.SeitzBridgeAux
 
-theorem le_normalizer_of_conj {G : Type*} [Group G] {H T : Subgroup G}
-    (h : ∀ g ∈ H, ∀ y ∈ T, g * y * g⁻¹ ∈ T) : H ≤ Subgroup.normalizer (T : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨fun hy => h g hg y hy, fun hy => ?_⟩
-  have := h g⁻¹ (H.inv_mem hg) _ hy
-  simpa [mul_assoc] using this
-
 variable {S : Type} [Group S] {E : Subgroup (MulAut S)}
 
 theorem holE_le_normalizer_map {U : Subgroup S} (hU : ∀ φ ∈ E, ∀ u ∈ U, φ u ∈ U) :
     holE S E ≤ Subgroup.normalizer
       ((U.map (SemidirectProduct.inl : S →* Hol S E) : Subgroup (Hol S E)) : Set (Hol S E)) := by
-  refine le_normalizer_of_conj fun g hg y hy => ?_
+  refine le_normalizer_of_forall_conj fun g hg y hy => ?_
   obtain ⟨f, rfl⟩ := mem_holE.1 hg
   obtain ⟨u, hu, rfl⟩ := hy
   rw [inr_mul_inl_mul_inr_inv]

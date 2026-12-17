@@ -14,8 +14,7 @@ namespace CFSG.SeitzReduction.OmegaPilot
 open CFSG Subgroup CFSG.Blueprint CFSG.Assembly.LowTwoRank
 open CFSG.Open (ordD ordTwistedD)
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
-open CFSG.ComponentClassification.CatLeaf (MonsterInnerInput MonsterLocalComponentsInput
-  isComponent_map_mulEquiv mulAut_conj_injective_of_simple)
+open CFSG.ComponentClassification.CatLeaf (MonsterInnerInput MonsterLocalComponentsInput)
 
 theorem evenLieOrder_POmega_six_one {t : StatedLieTag}
     (ht : t = .POmegaPlus ∨ t = .POmegaMinus) :

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93Quasi
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -52,10 +54,10 @@ theorem perfect (h : Ivk93W x q B) : Group.IsPerfect ↥B := by
 
 theorem card (h : Ivk93W x q B) :
     Nat.card ↥B = q * (q ^ 2 - 1) * Nat.card ↥(pPrimeCore 2 ↥B) := by
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (pPrimeCore 2 ↥B), card_of_hasSL2Model h.sl]
+  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (pPrimeCore 2 ↥B), Ivk93Adapt.card_eq_of_hasSL2Model h.sl]
 
 theorem sl2_card_ge (h : Ivk93W x q B) : 120 ≤ q * (q ^ 2 - 1) := by
-  have := sl2_card_mono h.five
+  have := mul_sq_sub_one_mono h.five
   norm_num at this
   omega
 
@@ -150,7 +152,7 @@ theorem normal_in (h : Ivk93W x q B) :
     show c * x * c⁻¹ = x
     rw [hcx]; group
   have hmapC : C.map (MulAut.conj c).toMonoidHom = C := by
-    rw [hC, map_centralizer_singleton_equiv', hφx]
+    rw [hC, map_centralizer_singleton_eq, hφx]
   have hcomp : IsPCompIn 2 C (B.map (MulAut.conj c).toMonoidHom) := by
     refine ⟨?_, ?_⟩
     · rw [← hmapC]
@@ -192,7 +194,7 @@ theorem unique_involution (h : Ivk93W x q B) {u : J} (hu : u ∈ B) (hu2 : u * u
       ((e.symm (QuotientGroup.mk v : ↥B ⧸ pPrimeCore 2 ↥B) : SL(2, F)) :
         Matrix (Fin 2) (Fin 2) F) = -1 := by
     intro v hv2 hv1
-    apply CFSG.LinearGroups.SL2_coe_eq_neg_one_of_sq h2F
+    apply SL2_coe_eq_neg_one_of_sq h2F
     · rw [pow_two, ← map_mul, ← QuotientGroup.mk_mul, hv2, QuotientGroup.mk_one, map_one]
     · intro h1
       apply hv1

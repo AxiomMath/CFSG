@@ -2,6 +2,9 @@ module
 
 public import Mathlib.GroupTheory.PGroup
 public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_2
 
 public section
 
@@ -12,10 +15,6 @@ open scoped MatrixGroups
 namespace S153P
 
 namespace PC
-
-theorem card_perm_three : Nat.card (Equiv.Perm (Fin 3)) = 6 := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
-  decide
 
 theorem words_of_closure {Q : Type*} [Group Q] {a b : Q} (ha : a * a = 1) (hb : b * b = 1)
     (hc : (b * a) * b * (b * a)⁻¹ * a⁻¹ = 1) {q : Q} (hq : q ∈ Subgroup.closure ({a, b} : Set Q)) :
@@ -59,23 +58,9 @@ theorem injective_of_dihedral {Q : Type*} [Group Q] {a b : Q} (ha : a * a = 1) (
     simpa using Nat.card_le_card_of_surjective w hw
   exact (hφ.bijective_of_nat_card_le hcard).1
 
-theorem sl2_pow_six : ∀ c : SL(2, ZMod 2), c ^ 6 = 1 := by decide
-
 theorem sl2_exists_conj :
     ∀ b : SL(2, ZMod 2), b ≠ 1 → ∃ g : SL(2, ZMod 2), (b * (g * b * g⁻¹)) ^ 2 ≠ 1 := by
   decide
-
-theorem sl2_sq_eq_one {c : SL(2, ZMod 2)} {k : ℕ} (h : c ^ 2 ^ k = 1) : c ^ 2 = 1 := by
-  have h1 : orderOf c ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one h
-  have h2 : orderOf c ∣ 6 := orderOf_dvd_of_pow_eq_one (sl2_pow_six c)
-  obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 h1
-  have hi1 : i ≤ 1 := by
-    by_contra hlt
-    have h4 : 2 ^ 2 ∣ 2 ^ i := pow_dvd_pow 2 (by omega)
-    rw [← hi] at h4
-    have := h4.trans h2
-    omega
-  exact orderOf_dvd_iff_pow_eq_one.1 (hi ▸ pow_dvd_pow 2 hi1)
 
 end PC
 
@@ -152,7 +137,7 @@ theorem normal_two_sub_trivial {J P : Subgroup G} (β : ↥J →* SL(2, ZMod 2))
     have := congrArg Subtype.val hk
     simpa using this
   apply hg
-  apply PC.sl2_sq_eq_one (k := k)
+  apply H13.L32NSet14.sl2_sq_of_two (k := k)
   have hβk : β ((x * (y * x * y⁻¹)) ^ 2 ^ k) = 1 := by rw [hk', map_one]
   simpa only [map_pow, map_mul, map_inv] using hβk
 

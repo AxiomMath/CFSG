@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog5Fus
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -14,7 +16,7 @@ theorem one_le_pow_sub_one {q i : ℕ} (hq : 2 ≤ q) (hi : 1 ≤ i) : 1 ≤ q ^
 
 theorem lt_ordA_three {N q : ℕ} (hq : 2 ≤ q) (hN : 4 * (N + 1) ≤ q ^ 6) : N < Open.ordA 3 q := by
   unfold Open.ordA
-  refine lt_div_of_mul_succ_le (Nat.gcd_pos_of_pos_left _ (by norm_num))
+  refine lt_div_aux (Nat.gcd_pos_of_pos_left _ (by norm_num))
     (Nat.gcd_le_left _ (by norm_num)) ?_
   have hP : 1 ≤ ∏ i ∈ Finset.Icc 2 (3 + 1), (q ^ i - 1) :=
     Finset.one_le_prod fun i hi => one_le_pow_sub_one hq (le_trans (by norm_num)
@@ -26,7 +28,7 @@ theorem lt_ordA_three {N q : ℕ} (hq : 2 ≤ q) (hN : 4 * (N + 1) ≤ q ^ 6) : 
 theorem lt_ordTwistedA_three {N q : ℕ} (hq : 2 ≤ q) (hN : 4 * (N + 1) ≤ q ^ 6) :
     N < Open.ordTwistedA 3 q := by
   unfold Open.ordTwistedA
-  refine lt_div_of_mul_succ_le (Nat.gcd_pos_of_pos_left _ (by norm_num))
+  refine lt_div_aux (Nat.gcd_pos_of_pos_left _ (by norm_num))
     (Nat.gcd_le_left _ (by norm_num)) ?_
   have hP : 1 ≤ ∏ i ∈ Finset.Icc 2 (3 + 1), ((q : ℤ) ^ i - (-1 : ℤ) ^ i).toNat := by
     refine Finset.one_le_prod fun i hi => ?_
@@ -45,7 +47,7 @@ theorem lt_ordTwistedA_three {N q : ℕ} (hq : 2 ≤ q) (hN : 4 * (N + 1) ≤ q 
 
 theorem lt_ordBC_two {N q : ℕ} (hq : 2 ≤ q) (hN : 2 * (N + 1) ≤ q ^ 4) : N < Open.ordBC 2 q := by
   unfold Open.ordBC
-  refine lt_div_of_mul_succ_le (Nat.gcd_pos_of_pos_left _ (by norm_num))
+  refine lt_div_aux (Nat.gcd_pos_of_pos_left _ (by norm_num))
     (Nat.gcd_le_left _ (by norm_num)) ?_
   have hP : 1 ≤ ∏ i ∈ Finset.Icc 1 2, (q ^ (2 * i) - 1) :=
     Finset.one_le_prod fun i hi => one_le_pow_sub_one hq (by
@@ -57,7 +59,7 @@ theorem lt_ordBC_two {N q : ℕ} (hq : 2 ≤ q) (hN : 2 * (N + 1) ≤ q ^ 4) : N
 theorem lt_ordTwistedD_four {N q : ℕ} (hq : 2 ≤ q) (hN : 4 * (N + 1) ≤ q ^ 12) :
     N < Open.ordTwistedD 4 q := by
   unfold Open.ordTwistedD
-  refine lt_div_of_mul_succ_le (Nat.gcd_pos_of_pos_left _ (by norm_num))
+  refine lt_div_aux (Nat.gcd_pos_of_pos_left _ (by norm_num))
     (Nat.gcd_le_left _ (by norm_num)) ?_
   have hP : 1 ≤ ∏ i ∈ Finset.Icc 1 (4 - 1), (q ^ (2 * i) - 1) :=
     Finset.one_le_prod fun i hi => one_le_pow_sub_one hq (by
@@ -88,22 +90,22 @@ theorem card_of_cf23Exception {N J : Type} [Group N] [Group J] (h : CF23Exceptio
     · refine ⟨n + 4, ?_, hN⟩
       omega
   · right
-    have h3 := three_le_pow_of_odd_prime hp hp2 hf
+    have h3 := three_le_prime_pow hp hp2 hf
     have hc := fun {t : Assembly.LowTwoRank.StatedLieTag} {m e : ℕ} (hm : m ≠ 0)
         (h : Blueprint.LieModel N t m p e) =>
       ClassicalInvolution.card_statedClassicalModel_of_ne_two hp2
-        (statedClassicalModel_of_lieModel_ne_zero hm h)
+        (Blueprint.LieModel.statedClassicalModel_of_ne_zero hm h)
     rcases hN with hN | hN | ⟨e, he, hN⟩ | hN
     · exact ⟨p ^ f, h3, Or.inl ((hc (by norm_num) hN).1 rfl)⟩
     · exact ⟨p ^ f, h3, Or.inr (Or.inl ((hc (by norm_num) hN).2.1 rfl))⟩
-    · refine ⟨p ^ e, three_le_pow_of_odd_prime hp hp2 (by omega), Or.inr (Or.inr (Or.inl ?_))⟩
+    · refine ⟨p ^ e, three_le_prime_pow hp hp2 (by omega), Or.inr (Or.inr (Or.inl ?_))⟩
       exact (hc (by norm_num) hN).2.2.2.2.2 rfl
     · exact ⟨p ^ f, h3, Or.inr (Or.inr (Or.inr (Or.inl ((hc (by norm_num) hN).2.2.1 rfl))))⟩
   · right
-    refine ⟨p ^ (2 * f), three_le_pow_of_odd_prime hp hp2 (by omega), Or.inr (Or.inr (Or.inr
+    refine ⟨p ^ (2 * f), three_le_prime_pow hp hp2 (by omega), Or.inr (Or.inr (Or.inr
       (Or.inr ?_)))⟩
     exact (ClassicalInvolution.card_statedClassicalModel_of_ne_two hp2
-      (statedClassicalModel_of_lieModel_ne_zero (by norm_num) hN)).1 rfl
+      (Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hN)).1 rfl
 
 theorem not_cf23Exception_of_card {S J : Type} [Group S] [Group J] {N : ℕ} (hS : Nat.card S = N)
     (hA : ∀ k, (k = 7 ∨ k = 8 ∨ k = 9 ∨ k = 10 ∨ k = 11) → k.factorial / 2 ≠ N)

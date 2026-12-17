@@ -296,9 +296,6 @@ theorem exists_mu (h : UnitaryFieldData 2 3 K) {σ : K ≃+* K} (hσ : orderOf �
   obtain ⟨μ, hμ, hσμ⟩ := exists_normOne_field_mul_eq (q₀ := 2) hK σ hfix hω hω3
   exact ⟨μ, hμ, hσμ⟩
 
-theorem card_GF4_fintype : Fintype.card GF4 = 4 := by
-  rfl
-
 theorem exists_iota (h : UnitaryFieldData 2 3 K) {σ : K ≃+* K} (hσ : orderOf σ = 3) :
     ∃ ι : GF4 →+* K, (∀ a, σ (ι a) = ι a) ∧ (∀ y : K, σ y = y → ∃ a, ι a = y) := by
   obtain ⟨f₀, hf, hf₀, hcard⟩ := exists_card_fixedField_of_orderOf_eq_three h hσ

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecFS4
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -105,7 +106,7 @@ theorem T1_le_centralizer_vOne (h37 : Vol2Native.A37ForSQTKCat)
   have hxT : x ∈ T := hx.1
   have hxN : x⁻¹ ∈ Subgroup.normalizer (L : Set G) := Subgroup.inv_mem _ hx.2
   have hT1N : Ch10.T1 T L ≤ Subgroup.normalizer (fsuUL T L I : Set G) :=
-    SecA.le_normalizer_commutator (inf_le_left.trans (SecA.le_normalizer_fsuVM T L I))
+    A5.le_normalizer_commutator (inf_le_left.trans (SecA.le_normalizer_fsuVM T L I))
       inf_le_right
   have hU : x * vOne D * x⁻¹ ∈ fsuUL T L I :=
     (Subgroup.mem_normalizer_iff.mp (hT1N hx) _).mp (vOne_mem_fsuUL D h37 h38 h2 ht htn)
@@ -148,7 +149,7 @@ theorem T1_le_centralizer_vTwo (h37 : Vol2Native.A37ForSQTKCat)
     Ch10.T1 T L ≤ Subgroup.centralizer ({t⁻¹ * vOne D * t} : Set G) := by
   intro x hx
   have hx' : t * x * t⁻¹ ∈ Ch10.T1 T L :=
-    (Subgroup.mem_normalizer_iff.mp (SecE.le_normalizer_T1 h37 h38 hyp ht) x).mp hx
+    (Subgroup.mem_normalizer_iff.mp (SecB.T1_normal h37 h38 hyp ht) x).mp hx
   have h1 := Subgroup.mem_centralizer_iff.mp
     (T1_le_centralizer_vOne D h37 h38 h322 h2 ht htn hx') (vOne D) rfl
   rw [Subgroup.mem_centralizer_iff]

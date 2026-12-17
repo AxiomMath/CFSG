@@ -24,6 +24,14 @@ public import CFSG.RankThree.PartTwo.Sec4.T444.DiagL34OddGL2
 import CFSG.Adapters.LieModelSmallOrders
 import CFSG.Quasithin.EmptyFaithful.S1422Basic
 import CFSG.Quasithin.EmptyFaithful.T1515C4Mod
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.ConjAct_2
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -68,7 +76,7 @@ theorem three_le_pRank_centralizer_of_pRank_mulAut_le_one
     rw [Subgroup.card_map_of_injective B.subtype_injective]
     exact hKc
   have hB₀el : IsElemAbelian p B₀ := hBel.mono hB₀B
-  have hNO := UC6S846.normalizer_le_normalizer_pCoreOf L
+  have hNO := RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf L
   obtain ⟨A', hA'C, hA'le, ⟨eA⟩⟩ := UC6S846.exists_centralizing_copy hq hq2 hp hp2
     (pCoreOf 2 L) B₀ E (UC6S846.isPGroup_pCoreOf L) ((hB₀B.trans hBN).trans hNO)
     ((hEL.trans Subgroup.le_normalizer).trans hNO) hB₀el.isPGroup hE (fun e he a ha => by
@@ -127,14 +135,14 @@ theorem s7_rank_one_of_three_le
   obtain ⟨P, hPN, hPK, T, hT, hGamma⟩ :=
     exists_sylow_glbCore_ne_top_of_isStronglyPEmbedded hO hK1 hN
   have hAut : 3 ≤ CFSG.Open.pRank p (⊤ : Subgroup (MulAut ↥K)) := by
-    have hinj := CFSG.RankThree.PartOne.CTP.conjNormal_injective_of_centralizer K hKC
+    have hinj := conjNormal_injective_of_centralizer K hKC
     exact h3.trans (by
       simpa only [Subgroup.map_top] using
         (CFSG.SectionRank.pRank_le_map hp.one_lt (MulAut.conjNormal (H := K)) hinj
           (⊤ : Subgroup X)).trans (CFSG.SectionRank.pRank_mono hp.one_lt le_top))
   have hcyc : ¬ IsCyclic (T : Subgroup ↥K) := by
     intro hc
-    have hZ := CFSG.HardMathSupport.Timmesfeld.ComponentBalance.center_eq_bot_of_simple_nonabelian
+    have hZ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative
       hKnab
     have h2 := CFSG.LocalAnalysis.RankThreeTheoremC.pRank_mulAut_le_two_of_isCyclic_sylow hp hZ T hc
       (hOut ↥K hKs hKnab hcat p hp hp2 T hc)
@@ -160,7 +168,7 @@ theorem s7_not_hasSection_psl_three_four_psl_two
   let E := Census.Res5L34.eOne (GaloisField 2 2)
   have hE2 : ∀ x ∈ E, x ^ 2 = 1 := fun x hx => Census.Res5L34.sq_eq_one_of_mem_eOne hx
   have h0 : TwoQuot 2 (projectiveSL 3 (GaloisField 2 2)) E :=
-    TwoQuot.of_isPGroup E (isPGroup_two_of_sq_eq_one E hE2)
+    TwoQuot.of_isPGroup E (GLTheoremA.kd_isPGroup_two E hE2)
   have h1 := TwoQuot.of_surjective e.toMonoidHom e.surjective h0
   have h2 := TwoQuot.of_surjective (QuotientGroup.mk' N) (QuotientGroup.mk'_surjective N) h1
   have h3 := TwoQuot.of_subgroup A h2
@@ -173,7 +181,7 @@ theorem s7_not_hasSection_psl_three_four_psl_two
   have hsq : ∀ x : E, x ^ 2 = 1 := fun x => Subtype.ext (hE2 x x.2)
   have h8 := card_le_eight_of_quotient B hBc hBi hB2 hsq rho hrho
   have hcard : Nat.card E = 16 := by
-    rw [Census.Res5L34.card_eOne, CFSG.RankThree.PartTwo.KFacts.L34.card_galoisField_two_two]
+    rw [Census.Res5L34.card_eOne, card_galoisField_two_two]
   omega
 
 theorem s7_not_hasSection_psl_three_four_unitary
@@ -245,7 +253,7 @@ theorem s7_876_dataOfSetup4_of_high_rank
   have : Fact S.p.Prime := ⟨hp⟩
   have hAut : CFSG.Open.pRank S.p (⊤ : Subgroup (MulAut (Bar2 L))) ≤ 1 := by
     obtain ⟨F, _, _, hF, ⟨e⟩⟩ :=
-      CFSG.RankThree.PartOne.AUTSL.exists_projectiveSL_equiv_of_lieModel c.base.loc.shape
+      ComponentInitial.LinearCover.exists_mulEquiv_projectiveSL_of_lieModel c.base.loc.shape
     have hF4 : Nat.card F = 4 := by rw [hF]; norm_num
     refine CFSG.QuasithinUnique.Id2519.pRank_le_one_of_not_sq_dvd hp ?_
     rw [Nat.card_congr (MulAut.congr e).toEquiv, CFSG.RankThree.PartTwo.KFacts.L34.card_mulAut hF4]

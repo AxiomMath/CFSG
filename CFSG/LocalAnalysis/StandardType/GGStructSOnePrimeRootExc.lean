@@ -13,6 +13,7 @@ public import CFSG.GH74.Generic.Context
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Basic
 public import CFSG.HardMathSupport.Curtis.Coordinator.SeitzOuter.RankCube
 public import CFSG.HardMathSupport.Dickson.DefCharOuter.Export.SporthGeneric
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -44,7 +45,7 @@ theorem isChevTwoLayered_C3Levi {f : ℕ} (hK : Nat.card K = 2 ^ f) :
   obtain ⟨-, K', _, _, hK', ⟨e⟩⟩ :=
     CFSG.GH74.Generic.stated_of_lieModel_PSp (F4Pilot.lieModel_C3Levi hK)
   have : Finite ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.B 3 q, hv⟩) :=
-    CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField ⟨.B 3 q, hv⟩
+    TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField ⟨.B 3 q, hv⟩
   have : Fintype K' := Fintype.ofFinite K'
   have : Fintype ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.B 3 q, hv⟩) :=
     Fintype.ofFinite _
@@ -68,7 +69,7 @@ theorem isChevTwoLayered_C3Levi {f : ℕ} (hK : Nat.card K = 2 ^ f) :
   let eZ : ↥(F4Pilot.C3Levi K) ⧸ Subgroup.center ↥(F4Pilot.C3Levi K) ≃* ↥(F4Pilot.C3Levi K) :=
     (QuotientGroup.quotientMulEquivOfEq F4Pilot.center_C3Levi_eq_bot).trans
       QuotientGroup.quotientBot
-  exact isChevSimple_of_mulEquiv eZ hchev
+  exact LocalAnalysis.GLTheoremA.chev_isChevSimple_of_mulEquiv eZ hchev
 
 end C3
 
@@ -96,7 +97,7 @@ theorem isChevTwoLayered_a5Levi {f : ℕ} (hK : Nat.card K = 2 ^ f) :
   let eZ : ↥(E6Pilot.a5Levi K) ⧸ Subgroup.center ↥(E6Pilot.a5Levi K) ≃* ↥(E6Pilot.a5Levi K) :=
     (QuotientGroup.quotientMulEquivOfEq E6Pilot.center_a5Levi_eq_bot).trans
       QuotientGroup.quotientBot
-  exact isChevSimple_of_mulEquiv eZ hchev
+  exact LocalAnalysis.GLTheoremA.chev_isChevSimple_of_mulEquiv eZ hchev
 
 end A5
 
@@ -114,7 +115,7 @@ theorem isChevTwoLayered_perpLevi_E7 {f : ℕ} (hK : Nat.card K = 2 ^ f) :
       ↥(EPilot.perpLevi .E7 K) :=
     (QuotientGroup.quotientMulEquivOfEq E7Pilot.center_perpLevi_E7_eq_bot).trans
       QuotientGroup.quotientBot
-  exact isChevSimple_of_mulEquiv eZ hchev
+  exact LocalAnalysis.GLTheoremA.chev_isChevSimple_of_mulEquiv eZ hchev
 
 end D6
 
@@ -140,7 +141,7 @@ theorem isChevTwoLayered_e7Levi {f : ℕ} (hK : Nat.card K = 2 ^ f) :
       ↥(E8Pilot.e7Levi K) :=
     (QuotientGroup.quotientMulEquivOfEq E8Pilot.center_e7Levi_eq_bot).trans
       QuotientGroup.quotientBot
-  exact isChevSimple_of_mulEquiv eZ hchev
+  exact LocalAnalysis.GLTheoremA.chev_isChevSimple_of_mulEquiv eZ hchev
 
 end E7
 

@@ -3,6 +3,7 @@ module
 
 public import Certificates.Kernel.Sporadic.ON3.Strong
 public import Certificates.Kernel.Sporadic.ON4.Defs
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -32,18 +33,12 @@ theorem fold_X {N k : Nat} {X : Nat → Nat} {G GI Gi GIi : Nat → Nat → Nat}
       have := h ((-l).toNat - 1) (by omega) _ hlt
       exact ⟨this.2.2.1, this.2.2.2⟩
 
-theorem blt_false {a b : Nat} (h : b ≤ a) : Nat.blt a b = false := by
-  rw [Bool.eq_false_iff]
-  intro e
-  have : a < b := by simpa using e
-  omega
-
 theorem xAt_spec {N s m i : Nat} {X P : Nat → Nat} {I II O D : Nat → Nat → Nat}
     (h : xAt N s m X P I II O D i = true) : X i < 245520 ∧ P (X i) = i ∧ ∀ j < s,
       I j i < N ∧ II j i < N ∧ I j (II j i) = i ∧ (j < m → X (I j i) = O j (X i)) ∧
       (m ≤ j → I j i = D j i) := by
   unfold xAt at h
-  simp only [strictB_eq'', bAnd_iff, Nat.beq_eq] at h
+  simp only [CFSG.KS.Raw.strictB_eq, bAnd_iff, Nat.beq_eq] at h
   obtain ⟨h1, h2, h3⟩ := h
   refine ⟨by simpa using h1, h2, fun j hj => ?_⟩
   have h4 := allN_spec h3 j hj
@@ -53,14 +48,14 @@ theorem xAt_spec {N s m i : Nat} {X P : Nat → Nat} {I II O D : Nat → Nat →
   · have hb : Nat.blt j m = true := by simpa using hjm
     rw [hb] at a4
     simpa using a4
-  · have hb : Nat.blt j m = false := blt_false hjm
+  · have hb : Nat.blt j m = false := CFSG.blt_f hjm
     rw [hb] at a4
     simpa using a4
 
 theorem pxAt_spec {N x : Nat} {X P : Nat → Nat} (h : pxAt N X P x = true) (hp : P x < N) :
     X (P x) = x := by
   unfold pxAt at h
-  simp only [strictB_eq''] at h
+  simp only [CFSG.KS.Raw.strictB_eq] at h
   have hb : Nat.blt (P x) N = true := by simpa using hp
   rw [hb] at h
   simpa using h
@@ -101,7 +96,7 @@ theorem fastX_eq {N s m : Nat} {X P : Nat → Nat} {I II O D F FI : Nat → Nat 
     intro T Tslow hT
     funext j x
     unfold fastX
-    rw [strictN_eq']
+    rw [QMdlK.strictN_q]
     by_cases hc : j < s ∧ x < 245520 ∧ P x < N
     · obtain ⟨c1, c2, c3⟩ := hc
       have hb : bAnd(Nat.blt j s, bAnd(Nat.blt x 245520, Nat.blt (P x) N)) = true := by

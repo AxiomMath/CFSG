@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3WALoc
 public import CFSG.ClassicalInvolution.Balance.FuzzyAdj
 public import CFSG.ClassicalInvolution.Uniform.USat
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -19,7 +20,7 @@ variable {G : Type} [Group G] [Finite G]
 theorem oddCoreIn_centralizer_conj {z : G} (g : G)
     (h : Balance.oddCoreIn (Subgroup.centralizer ({z} : Set G)) = ⊥) :
     Balance.oddCoreIn (Subgroup.centralizer ({g * z * g⁻¹} : Set G)) = ⊥ := by
-  rw [← map_conj_centralizer_singleton g z]
+  rw [← map_conj_cen g z]
   have h1 := oddCoreIn_conjSub_eq g (Subgroup.centralizer ({z} : Set G))
   rw [h] at h1
   exact h1.trans (Subgroup.map_bot _)
@@ -76,7 +77,7 @@ theorem oddCoreIn_eq_of_intrinsic3 {K : Subgroup G} {z : G} (hz : IsClassicalMem
     Balance.oddCoreIn K = Balance.oddCoreIn (Subgroup.centralizer ({z} : Set G)) :=
   le_antisymm (Balance.oddCoreIn_le_of_isSubnormal hz.subnormal)
     (Balance.le_oddCoreIn_of_normalizes hint
-      ((isSubnormal_le hz.subnormal).trans (Balance.normalizer_oddCoreIn _))
+      ((IsSubnormal.le hz.subnormal).trans (Balance.normalizer_oddCoreIn _))
       (Balance.odd_card_oddCoreIn _))
 
 theorem oddCentralizerFree_of_exact_intrinsic {K : Subgroup G} {z : G}
@@ -87,10 +88,5 @@ theorem oddCentralizerFree_of_exact_intrinsic {K : Subgroup G} {z : G}
   rw [← oddCoreIn_eq_of_intrinsic3 hz hint]
   show Subgroup.map _ (classicalInvolutionOddCore ↥K) = ⊥
   rw [hex, Subgroup.map_bot]
-
-theorem satU_three_eq_of_oddCentralizerFree {K : Subgroup G} {z : G}
-    (h : Balance.oddCoreIn (Subgroup.centralizer ({z} : Set G)) = ⊥) :
-    satU (.sl2 3 1) K z = K := by
-  rw [satU_of_isSolvableType (MemberType.isSolvableType_sl2.mpr (by norm_num)), h, sup_bot_eq]
 
 end CFSG.ClassicalInvolution.Q3.Q3DB

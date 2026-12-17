@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Basic245Single
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -19,14 +21,14 @@ theorem card_le_of_rank1_data {G : Type*} [Group G] [Finite G] {Q U D Z : Subgro
   have hDQ : D ≤ Q := hQ ▸ le_sup_right
   have h1 : Nat.card Q * Nat.card Z = Nat.card U * Nat.card D := by
     have := C5.card_sup_mul_card_inf_of_le_normalizer (A := U) (B := D)
-      (C5.le_normalizer_of_commute hDc)
+      (shift_le_normalizer_of_comm hDc)
     rw [← hQ, hUD] at this
     exact this
   have h2 : Nat.card Q = Nat.card (Q ⊓ conjSubgroup Q x : Subgroup G) * q := by
     rw [← hidx]
     exact C5.card_eq_card_mul_relIndex inf_le_left
   have hcommDDx : D ≤ normalizer ((conjSubgroup D x : Subgroup G) : Set G) :=
-    C5.le_normalizer_of_commute fun a ha b hb => hQab a (hDQ ha) b (hD2 hb)
+    shift_le_normalizer_of_comm fun a ha b hb => hQab a (hDQ ha) b (hD2 hb)
   have h3 : Nat.card (D ⊔ conjSubgroup D x : Subgroup G) = Nat.card D * Nat.card D := by
     have := C5.card_sup_mul_card_inf_of_le_normalizer hcommDDx
     rw [hDD, C5.card_conjSubgroup] at this
@@ -96,7 +98,7 @@ theorem c61_single_bound (hN : NaturalModuleStructure)
   obtain ⟨-, -, -, -, -, -, -, -, o8', -, -, -⟩ := hmain x₀⁻¹ (inv_mem hx₀) hxinvS
   set Q := baum S ⊓ centralizer (blockU L : Set G) with hQdef
   set D := Q ⊓ centralizer (L : Set G) with hDdef
-  have hUL : blockU L ≤ L := (C1.blockU_le_blockQ hLsh).trans (C1.blockQ_le L)
+  have hUL : blockU L ≤ L := (H13.Ch4.G2Ru.blockU_le_blockQ hLsh).trans (Setup.Campbell.blockQ_le_self L)
   have hUQ : blockU L ≤ Q := by
     rw [o1]
     exact le_sup_left

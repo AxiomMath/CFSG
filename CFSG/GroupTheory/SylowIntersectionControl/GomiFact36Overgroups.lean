@@ -10,6 +10,7 @@ public import CFSG.Adapters.LinearCatalogStated
 public import CFSG.Adapters.StatedPSLTwoSeven
 public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.TypeB2Carrier
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Shared.LocalAnalysis.ComponentInitial.SmallLinearIsomorphisms
 
 public section
 
@@ -118,7 +119,7 @@ theorem gomiTwoOvergroups_sl3 (K : Type) [Field K] [Finite K] [CharP K 2] :
     fun P hNP hPt => ?_⟩
   rw [hU, normalizer_unitriangular] at hNP
   have hB : upperTriangular 3 K = flagStabilizer 3 K {1, 2} := by
-    rw [CFSG.QuasithinUnique.Vol2Native.A312L.upperTriangular_eq_flagStabilizer_full]
+    rw [SzN2.upperTriangular_eq_flagStabilizer_full]
     congr 1
     ext i
     simp only [Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff]

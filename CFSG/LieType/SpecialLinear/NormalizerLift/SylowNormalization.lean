@@ -4,6 +4,7 @@ public import CFSG.LieType.SpecialLinear.NormalizerLift.Borel
 public import CFSG.LieType.SpecialLinear.NormalizerLift.Lift
 public import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
 public import CFSG.ClassicalGroups.SpecialLinear.QuasisimpleCartanRank
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -119,7 +120,7 @@ theorem liftAut_mapsTo_unitriangular (hker : π.ker ≤ scalars n F) (hn : 3 ≤
     rw [← hP0]
     exact P0.isPGroup
   have hZodd : Odd (Nat.card (scalars n F)) :=
-    (CFSG.ClassicalGroups.SpecialLinear.odd_card_sub_one_of_char_two (F := F)).of_dvd_nat
+    (odd_card_sub_one (F := F)).of_dvd_nat
       (card_scalars_dvd (K := F) (n := n) (by omega))
   intro u hu
   let Φ := liftAut π hker hn e

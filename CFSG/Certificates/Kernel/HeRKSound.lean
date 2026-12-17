@@ -4,6 +4,9 @@ public import Certificates.Data.Kernel.HeRK
 public import Certificates.Data.HeRCentCheck
 import CFSG.Certificates.Kernel.LocalQTCovTPrim
 public import CFSG.Certificates.Kernel.BfsPinUnpack
+import CFSG.Init.GetElem
+import CFSG.Init.Prelude
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_15
 
 public section
 
@@ -48,27 +51,13 @@ open CFSG.ComponentClassification.AS81.HePres.Native
   buildStrong 8330 (heRChainOrigG g) heRChainWords
 
 
-private theorem szOK_he : szOK 8330 14 = true := by decide
-
-private theorem strictN_eq_he (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
-private theorem strictB_eq_he (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
-private theorem andB_eq_he (a b : Bool) : CFSG.KLie.CT.andB a b = (a && b) := by
-  cases a <;> rfl
-
-private theorem notB_eq_he (a : Bool) : CFSG.KLie.CT.notB a = !a := by
-  cases a <;> rfl
-
 private theorem canon_of_permOK {p q : Nat}
     (h : permOK 8330 14 (mask 14) (8330 * 14) p q = true) :
     canonK 8330 14 (mask 14) (8330 * 14) p = true := by
   obtain ⟨h1, -, h3⟩ := CFSG.KS.Raw.Orb.permOK_facts h
   unfold canonK
   simp only [bAnd_iff]
-  exact ⟨szOK_he, Nat.beq_eq.mpr h1,
+  exact ⟨CertificateChecks.KernelHeLoc.Seven.dihSz, Nat.beq_eq.mpr h1,
     CFSG.KS.Raw.Orb.allN_iff.2 fun i hi => Nat.blt_eq.mpr (h3 i hi).1⟩
 
 private theorem canon_inv_of_permOK {p q : Nat}
@@ -78,21 +67,26 @@ private theorem canon_inv_of_permOK {p q : Nat}
   obtain ⟨-, hs⟩ := CFSG.KC.LQT.Cov.T.perm_facts h
   unfold canonK
   simp only [bAnd_iff]
-  refine ⟨szOK_he, Nat.beq_eq.mpr h2, CFSG.KS.Raw.Orb.allN_iff.2 fun j hj => Nat.blt_eq.mpr ?_⟩
+  refine ⟨CertificateChecks.KernelHeLoc.Seven.dihSz, Nat.beq_eq.mpr h2, CFSG.KS.Raw.Orb.allN_iff.2 fun j hj => Nat.blt_eq.mpr ?_⟩
   obtain ⟨i, hi, e⟩ := hs j hj
   rw [← e, (h3 i hi).2]
   exact hi
 
+set_option maxRecDepth 100000 in
+set_option shiftLeft.threshold 120000 in
 private theorem canon_pidn : canonK 8330 14 (mask 14) (8330 * 14) (pidn 8330 14) = true := by
   unfold canonK
   simp only [bAnd_iff]
-  refine ⟨szOK_he, Nat.beq_eq.mpr (CFSG.KS.PF.pidn_shr (by norm_num) (by norm_num)),
+  have key : ∀ n w : Nat, n < 16777216 → n + 1 < 2 ^ w →
+      ((pidn n w).shiftRight (n * w)).beq 0 = true :=
+    fun n w a b => Nat.beq_eq.mpr (CFSG.KS.PF.pidn_shr a b)
+  refine ⟨CertificateChecks.KernelHeLoc.Seven.dihSz, key 8330 14 (by norm_num) (by norm_num),
     CFSG.KS.Raw.Orb.allN_iff.2 fun i hi => Nat.blt_eq.mpr ?_⟩
   rw [CFSG.KS.PF.pg_pidn (by norm_num) (by norm_num) hi]
   exact hi
 
 private theorem idA_he : idA 8330 = unpack 8330 14 (pidn 8330 14) :=
-  (CFSG.KC.LQT.Cov.T.unpack_pidn (by norm_num) (by norm_num)).symm
+  (SporSch.unpack_pidn₀ (by norm_num) (by norm_num)).symm
 
 private theorem canon_mul {p q : Nat} (hp : canonK 8330 14 (mask 14) (8330 * 14) p = true)
     (hq : canonK 8330 14 (mask 14) (8330 * 14) q = true) :
@@ -117,7 +111,7 @@ private theorem fixR_eq (p : Nat) : ∀ k, k ≤ 8330 →
   | 0, _ => rfl
   | k + 1, hk => by
     rw [List.range_succ, List.countP_append, ← fixR_eq p k (by omega)]
-    simp only [List.countP_singleton, CFSG.KS.Raw.Orb.unpack_get (by omega : k < 8330)]
+    simp only [List.countP_singleton, SporSch.unpack_getT (by omega : k < 8330)]
     show nIf(Nat.beq (pg 14 (mask 14) p k) k, Nat.succ _, _) = _
     cases h : Nat.beq (pg 14 (mask 14) p k) k
     · have h' := Nat.ne_of_beq_eq_false h
@@ -178,13 +172,7 @@ private theorem codeK_nil (G GI : Nat → Nat) : codeK G GI [] = pidn 8330 14 :=
 
 private theorem codeK_cons (G GI : Nat → Nat) (c : Nat) (w : List Nat) :
     codeK G GI (c :: w) = CFSG.KC.HexaK.mul 8330 14 (letC G GI c) (codeK G GI w) :=
-  strictN_eq_he _ _
-
-private theorem pair_get0 {α : Type} [Inhabited α] (x y : α) : (#[x, y])[0]! = x := rfl
-
-private theorem pair_get1 {α : Type} [Inhabited α] (x y : α) : (#[x, y])[1]! = y := rfl
-
-private theorem pair_size {α : Type} (x y : α) : (#[x, y]).size = 2 := rfl
+  PF.strictN_eqP _ _
 
 private theorem word_eq {g : Array (Array Nat)} {G GI : Nat → Nat}
     (hs : g.size = 8) (hg : ∀ i < 8, g[i]! = unpack 8330 14 (G i))
@@ -265,7 +253,7 @@ theorem heRK_sound {g : Array (Array Nat)} {G GI PS PSI : Nat → Nat}
   have hW : ∀ w, heWordArrG g w = unpack 8330 14 (codeK G GI w) := fun w => (W w).1
   have hC : ∀ w, canonK 8330 14 (mask 14) (8330 * 14) (codeK G GI w) = true := fun w => (W w).2
   unfold heRK1 invol346 at hK1
-  simp only [strictB_eq_he, andB_eq_he, notB_eq_he, Bool.and_eq_true, Bool.not_eq_true'] at hK1
+  simp only [Raw.strictB_eq, CertificateChecks.KernelCo1B.andB_eq_and, O8.PA.ctNotB_eq, Bool.and_eq_true, Bool.not_eq_true'] at hK1
   obtain ⟨⟨h11, h12, h13⟩, ⟨h21, h22, h23⟩, h4, ⟨h51, h52, h53⟩, h6, h7⟩ := hK1
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   ·
@@ -293,14 +281,14 @@ theorem heRK_sound {g : Array (Array Nat)} {G GI PS PSI : Nat → Nat}
     obtain ⟨k, hk, rfl⟩ := List.getElem_of_mem hu
     have h := hK2 k (hl ▸ hk)
     unfold heRK2 at h
-    simp only [strictB_eq_he, andB_eq_he, Bool.and_eq_true, List.getD_eq_getElem _ _ hk] at h
+    simp only [Raw.strictB_eq, CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, List.getD_eq_getElem _ _ hk] at h
     obtain ⟨hpk, hc1, hc2⟩ := h
     simp only [hW, commutesA, compA_mul, eqA_beq, hC, CFSG.KC.LQT.Cov.T.invCand_unpack hpk,
       CFSG.KS.Raw.Orb.isInvA_unpack hpk, canon_mul, hc1, hc2]
     decide
   ·
     unfold heRK4 at hK4
-    rw [andB_eq_he, Bool.and_eq_true] at hK4
+    rw [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true] at hK4
     have hpS : ∀ j < 9, permOK 8330 14 (mask 14) (8330 * 14) (PS j) (PSI j) = true :=
       fun j hj => CFSG.KS.Raw.Orb.allN_iff.1 hK4.1 j hj
     have hwS : ∀ j < 7, wordEqK 8330 14 (mask 14) (pidn 8330 14) PS PSI (2 + j)
@@ -312,7 +300,7 @@ theorem heRK_sound {g : Array (Array Nat)} {G GI PS PSI : Nat → Nat}
       intro a ha
       have h := hK2 a ha
       unfold heRK2 at h
-      simp only [strictB_eq_he, andB_eq_he, Bool.and_eq_true] at h
+      simp only [Raw.strictB_eq, CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true] at h
       exact h.1
     have hcomm : ∀ a < 4, ∀ b < 4, commArr 8330 (heWordArrG g (heRCentWords.getD a []))
         (heWordArrG g (heRCentWords.getD b [])) = unpack 8330 14
@@ -332,12 +320,12 @@ theorem heRK_sound {g : Array (Array Nat)} {G GI PS PSI : Nat → Nat}
         (codeK G GI (codeInv (heRCentWords.getD 2 []))) (codeK G GI (heRCentWords.getD 3 []))
         (codeK G GI (codeInv (heRCentWords.getD 3 [])))) = true := hK3 1 (by decide)
     have hO0 : (heRChainOrigG g)[0]! = unpack 8330 14 (PS 0) := by
-      rw [heRChainOrigG, pair_get0, hcomm 0 (by decide) 1 (by decide),
+      rw [heRChainOrigG, arr2_get0, hcomm 0 (by decide) 1 (by decide),
         Nat.eq_of_beq_eq_true h30]
     have hO1 : (heRChainOrigG g)[1]! = unpack 8330 14 (PS 1) := by
-      rw [heRChainOrigG, pair_get1, hcomm 2 (by decide) 3 (by decide),
+      rw [heRChainOrigG, arr2_get1, hcomm 2 (by decide) 3 (by decide),
         Nat.eq_of_beq_eq_true h31]
-    have hOs : (heRChainOrigG g).size = 2 := by rw [heRChainOrigG, pair_size]
+    have hOs : (heRChainOrigG g).size = 2 := by rw [heRChainOrigG, size_pair]
     have hWs : heRChainWords.size = 9 := rfl
     have hO : ∀ j < (heRChainOrigG g).size, (heRChainOrigG g)[j]! = unpack 8330 14 (PS j) := by
       intro j hj

@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotCoverUnique
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -14,27 +18,6 @@ open CFSG.ComponentClassification (OuterAutomorphisms.inner OuterAutomorphisms.O
 open CFSG.SeitzReduction.EPilot (normalizerQuotMulAut normalizerQuotMulAut_apply)
 open CFSG.Quasithin (perfectCore)
 
-theorem card_eq_card_map_mul_card_inf_ker {A B : Type*} [Group A] [Group B] (φ : A →* B)
-    (S : Subgroup A) :
-    Nat.card S = Nat.card (S.map φ) * Nat.card (S ⊓ φ.ker : Subgroup A) := by
-  set φ' : S →* S.map φ := (φ.comp S.subtype).codRestrict (S.map φ) fun x => ⟨x, x.2, rfl⟩
-    with hφ'
-  have hsurj : Function.Surjective φ' := by
-    rintro ⟨_, ⟨x, hx, rfl⟩⟩
-    exact ⟨⟨x, hx⟩, rfl⟩
-  have hker : φ'.ker = φ.ker.subgroupOf S := by
-    ext x
-    rw [MonoidHom.mem_ker, mem_subgroupOf, MonoidHom.mem_ker]
-    constructor
-    · intro h
-      exact congrArg Subtype.val h
-    · intro h
-      exact Subtype.ext h
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup φ'.ker,
-    Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective φ' hsurj).toEquiv, hker]
-  congr 1
-  rw [← card_map_of_injective S.subtype_injective, subgroupOf_map_subtype, inf_comm]
-
 section Factor
 
 
@@ -47,8 +30,8 @@ theorem exists_le_inf_centralizer_of_inner_quot_E6 {M : Subgroup G} (hMp : ⁅M,
     (hin : normalizerQuotMulAut eM ⟨t, htM⟩ ∈
       (MulAut.conj : adjointGroup .E6 k →* MulAut (adjointGroup .E6 k)).range) :
     ∃ X : Subgroup G, X ≤ M ⊓ centralizer ({t} : Set G) ∧ 2 ^ (26 * f) ∣ Nat.card X := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hk
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hk
+  have := finite_of_card_eq_two_pow hk
+  have := charTwo_of_natCard_eq_two_pow hk
   obtain ⟨c, hc⟩ := hin
   set β := M.normalizerMonoidHom ⟨t, htM⟩ with hβdef
   have hβ : ∀ m : M, ((β m : M) : G) = t * m * t⁻¹ := fun m =>
@@ -153,8 +136,8 @@ theorem dvd_card_inf_centralizer_of_outer_quot_E6 {M : Subgroup G}
         D * Nat.card (perfectCore (M ⊓ centralizer ({t} : Set G)) ⊓
             (center M).map M.subtype : Subgroup G) ∣
           Nat.card (perfectCore (M ⊓ centralizer ({t} : Set G))) := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hk
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hk
+  have := finite_of_card_eq_two_pow hk
+  have := charTwo_of_natCard_eq_two_pow hk
   have : Finite (adjointGroup .E6 k) := by
     have : Finite (ModGL Tag.E6 k) := finite_modGL
     infer_instance
@@ -187,7 +170,7 @@ theorem dvd_card_inf_centralizer_of_outer_quot_E6 {M : Subgroup G}
     rw [MulEquiv.map_eq_one_iff, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
   have hPZ : Nat.card (perfectCore X) = Nat.card (perfectCore (fixSubgroup α)) *
       Nat.card (perfectCore X ⊓ (center M).map M.subtype : Subgroup G) := by
-    rw [← hPX, card_map_of_injective M.subtype_injective, card_eq_card_map_mul_card_inf_ker π₀,
+    rw [← hPX, card_map_of_injective M.subtype_injective, LocalAnalysis.UniquenessCase.PartTwo.s15_Three_card_eq_card_map_mul_card_ker π₀,
       hPfix, hkerπ, ← map_inf_eq _ _ _ M.subtype_injective,
       card_map_of_injective M.subtype_injective]
   have hDL : ∀ β₀ : MulAut C, ∀ φ, φ * α * φ⁻¹ = β₀ →
@@ -254,7 +237,7 @@ theorem exists_le_inf_centralizer_E6_factor {M : Subgroup G} (hMp : ⁅M, M⁆ =
   · rcases dvd_card_inf_centralizer_of_outer_quot_E6 hZ hf hk eM ht htM hin with h | h
     · exact ⟨_, le_rfl, Or.inl h⟩
     · obtain ⟨e', he', hfe, D, hD, hdvd⟩ := h
-      have := F4Pilot.finite_of_natCard_eq_two_pow hk
+      have := finite_of_card_eq_two_pow hk
       exact ⟨_, CFSG.Quasithin.perfectCore_le _, Or.inr ⟨e', he', hfe,
         CFSG.Quasithin.perfectCore_perfect _, D, hD, hdvd⟩⟩
 

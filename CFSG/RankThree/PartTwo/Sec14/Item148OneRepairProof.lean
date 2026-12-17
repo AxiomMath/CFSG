@@ -29,15 +29,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec13
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem isLThreePi_of_mulEquiv148 {X X' : Type} [Group X] [Group X'] (φ : X ≃* X')
-    (h : IsLThreePi X') : IsLThreePi X := by
-  obtain ⟨p, f, hp, hf, hcase⟩ := h
-  refine ⟨p, f, hp, hf, ?_⟩
-  rcases hcase with ⟨hq, ⟨ψ⟩⟩ | ⟨hq, ⟨ψ⟩⟩
-  · exact Or.inl ⟨hq, ⟨φ.trans ψ⟩⟩
-  · exact Or.inr ⟨hq, ⟨φ.trans ψ⟩⟩
-
 theorem type148Pi_of_kType148 (hσ : Step148KTypeSigma) {A : Subgroup G} {c : G}
     {L : Subgroup G} (h : Sec14Std G A c L) {Y : Subgroup G} (hY : Y ∈ scriptY A)
     (hs : ¬ Group.IsSolvable ↥Y)

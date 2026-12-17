@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Recognition.Stroth.Str83G4S1B7
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -11,24 +14,6 @@ open CFSG.LieType.BorelTits CFSG.Blueprint CFSG.LieType.Ree
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem s1_commute_of_conj {g a b : G}
-    (h : g * a * g⁻¹ * (g * b * g⁻¹) = g * b * g⁻¹ * (g * a * g⁻¹)) : a * b = b * a := by
-  have e1 : g * a * g⁻¹ * (g * b * g⁻¹) = g * (a * b) * g⁻¹ := by group
-  have e2 : g * b * g⁻¹ * (g * a * g⁻¹) = g * (b * a) * g⁻¹ := by group
-  rw [e1, e2] at h
-  simpa using h
-
-private theorem s1_relIndex_ne_zero (H K : Subgroup G) : H.relIndex K ≠ 0 :=
-  Subgroup.index_ne_zero_of_finite
-
-omit [Finite G] in
-private theorem s1_relIndex_inf_left_of_le {H K X : Subgroup G} (h : H ≤ K) :
-    (K ⊓ X).relIndex H = X.relIndex H := by
-  have e := Subgroup.relIndex_inf_mul_relIndex (H := X) (K := K) (L := H)
-  rw [inf_eq_right.mpr h, Subgroup.relIndex_eq_one.mpr h, mul_one, inf_comm] at e
-  exact e.symm
 
 section Step1
 
@@ -43,7 +28,7 @@ theorem str83G4_s1_not_mem_normalizer
     rw [str83G4_normalizer_z2_eq hfr]
     exact ⟨hg, hgS⟩
   apply hc
-  rw [CFSG.conjugate_eq_self_of_mem_normalizer h.2]
+  rw [SteinbergBS.conjugate_of_mem_normalizer h.2]
   exact fun x hx => Subgroup.mem_centralizer_iff.mpr fun y hy =>
     A4.mul_comm_of_mem_omegaOneCenterOf hy hx
 
@@ -86,7 +71,7 @@ private theorem s1_facts
   have hgq1 : ∀ y ∈ Q1 L1 L2 S, g * y * g⁻¹ ∈ Q1 L1 L2 S := fun y hy =>
     (Subgroup.mem_normalizer_iff.mp hgQ1 y).mp hy
   have hcZ1 : CFSG.conjugate (Z1 L1 L2 S) g = Z1 L1 L2 S :=
-    CFSG.conjugate_eq_self_of_mem_normalizer hgZ1
+    SteinbergBS.conjugate_of_mem_normalizer hgZ1
   have hB6 := str83G4_centralizer_conjugate_z2 hfr' hg
   have hB6i := str83G4_relIndex_q1_conjugate_q2 hfr' hg
   have hB6n := str83G4_normalizer_conjugate_z2 hfr' hg hgN
@@ -94,7 +79,7 @@ private theorem s1_facts
   rw [← hZg] at hc hB6 hB6n ⊢
   have hmemZg : ∀ y, y ∈ Zg ↔ g * y * g⁻¹ ∈ Z2 L1 L2 S := fun y => by
     rw [hZg]
-    exact CFSG.mem_conjugate_iff _ _ _
+    exact ComponentClassification.LiteratureLocal.mem_conjugate_iff' _ _ _
   have hZgQ1 : Zg ≤ Q1 L1 L2 S := fun y hy => by
     have hgi : g⁻¹ ∈ Subgroup.normalizer (Q1 L1 L2 S : Set G) :=
       (Subgroup.normalizer (Q1 L1 L2 S : Set G)).inv_mem hgQ1
@@ -105,9 +90,9 @@ private theorem s1_facts
   have hZgS : Zg ≤ S := hZgQ1.trans hQ1S
   have hZ1Zg : Z1 L1 L2 S ≤ Zg := fun y hy => by
     rw [← hcZ1] at hy
-    exact (hmemZg y).mpr (hZ1Z2 ((CFSG.mem_conjugate_iff _ _ _).mp hy))
+    exact (hmemZg y).mpr (hZ1Z2 ((ComponentClassification.LiteratureLocal.mem_conjugate_iff' _ _ _).mp hy))
   have hZgab : ∀ x ∈ Zg, ∀ y ∈ Zg, x * y = y * x := fun x hx y hy =>
-    s1_commute_of_conj (g := g) (hZ2ab _ ((hmemZg x).mp hx) _ ((hmemZg y).mp hy))
+    comm_of_conj_comm (g := g) (hZ2ab _ ((hmemZg x).mp hx) _ ((hmemZg y).mp hy))
   have hQ1NZg : Q1 L1 L2 S ≤ Subgroup.normalizer (Zg : Set G) := by
     intro y hy
     rw [Subgroup.mem_normalizer_iff]
@@ -123,12 +108,12 @@ private theorem s1_facts
     intro y hy
     rw [Subgroup.mem_centralizer_iff]
     intro w hw
-    exact s1_commute_of_conj (g := g) ((Subgroup.mem_centralizer_iff.mp
-      (hQ2C ((CFSG.mem_conjugate_iff _ _ _).mp hy))) _ ((hmemZg w).mp hw))
-  obtain ⟨t, htZg, htQ2⟩ := IsConcreteLE.not_le_iff_exists.mp fun h : Zg ≤ Q2 L1 L2 S =>
+    exact comm_of_conj_comm (g := g) ((Subgroup.mem_centralizer_iff.mp
+      (hQ2C ((ComponentClassification.LiteratureLocal.mem_conjugate_iff' _ _ _).mp hy))) _ ((hmemZg w).mp hw))
+  obtain ⟨t, htZg, htQ2⟩ := not_le_iff_exists_mem_notMem.mp fun h : Zg ≤ Q2 L1 L2 S =>
     hc (Subgroup.le_centralizer_iff.mpr (h.trans hQ2C))
   obtain ⟨t', ht'Z2, ht'Q2⟩ :=
-    IsConcreteLE.not_le_iff_exists.mp fun h : Z2 L1 L2 S ≤ CFSG.conjugate (Q2 L1 L2 S) g =>
+    not_le_iff_exists_mem_notMem.mp fun h : Z2 L1 L2 S ≤ CFSG.conjugate (Q2 L1 L2 S) g =>
       hc (h.trans hQ2gC)
   have hidx : ∀ x ∈ S, x ∉ Q2 L1 L2 S →
       (Subgroup.centralizer ({x} : Set G)).relIndex (Z2 L1 L2 S) = 2 ^ (2 * a + 1) := by
@@ -141,7 +126,7 @@ private theorem s1_facts
     intro y hy hyQ
     have hx : g * y * g⁻¹ ∈ S := hQ1S (hgq1 y hy)
     have hxQ : g * y * g⁻¹ ∉ Q2 L1 L2 S := fun h =>
-      hyQ ((CFSG.mem_conjugate_iff _ _ _).mpr h)
+      hyQ ((ComponentClassification.LiteratureLocal.mem_conjugate_iff' _ _ _).mpr h)
     have hcomm : ⁅Zg, Subgroup.zpowers y⁆ = Z1 L1 L2 S := by
       have h := congrArg (Subgroup.map (MulAut.conj g⁻¹).toMonoidHom)
         (str83G4_commutator_z2_zpowers hfr' hx hxQ)

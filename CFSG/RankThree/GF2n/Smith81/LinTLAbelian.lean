@@ -74,3 +74,26 @@ theorem LinSetup.comm_eq_one_V₂ (hc : Ctx M Q Z B) (hS : LinSetup M Q Z B n V�
   LinSetup.comm_eq_one_V₁ hc hS.symm hn hu hv
 
 end CFSG.RankThree.GF2n.Smith81
+
+end
+
+namespace CFSG.RankThree.GF2n.Smith81
+open CFSG
+open CFSG.CGT.Timmesfeld75
+open CFSG.Open
+open CFSG.RankThree.GF2n
+open CFSG.RankThree.GF2n.Stroth80
+open scoped commutatorElement Matrix
+variable {G : Type} [Group G] [Finite G] {M : Subgroup G} {Q : Subgroup G} {Z : Subgroup G} {B : Subgroup G} {n : ℕ} {V₁ : Subgroup G} {V₂ : Subgroup G}
+
+omit [Finite G] in
+public theorem _root_.CFSG.RankThree.GF2n.Smith81.LinSetup.facts_card (hS : LinSetup M Q Z B n V₁ V₂) :
+    Z ≤ V₁ ∧ V₁ ≤ Q ∧ Z ≤ V₂ ∧ V₂ ≤ Q ∧ V₁ ⊓ V₂ = Z ∧
+      Lgen M (LB M Q B) ≤ Subgroup.normalizer (V₁ : Set G) ∧
+      Lgen M (LB M Q B) ≤ Subgroup.normalizer (V₂ : Set G) := by
+  obtain ⟨K, _, _, -, φ, -, -, hZV₁, hV₁Q, hZV₂, hV₂Q, hint, -, hs₁, hs₂, -, -⟩ := hS
+  obtain ⟨hN₁, -⟩ := hs₁
+  obtain ⟨hN₂, -⟩ := hs₂
+  exact ⟨hZV₁, hV₁Q, hZV₂, hV₂Q, hint, hN₁, hN₂⟩
+
+end CFSG.RankThree.GF2n.Smith81

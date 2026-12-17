@@ -25,7 +25,7 @@ theorem ffE8Syl_act_eq (hQ : Q.Nondegenerate) (h2 : 2 ≤ Module.finrank (ZMod 3
     intro y hy w hw
     obtain ⟨p, hp, rfl⟩ := Subgroup.mem_map.mp hw
     have h1 : ffOmegaToSim hQ (ffSimOmegaAct hQ h2 y p) ∈ ffP1Sim hQ fr := by
-      rw [ff_omegaToSim_act]
+      rw [ffOutMono_omegaToSim_act]
       exact (mem_normalizer_iff.mp hy _).mp (Subgroup.mem_map_of_mem _ hp)
     obtain ⟨q, hq, hqe⟩ := Subgroup.mem_map.mp h1
     rw [ffOmegaToSim_injective hQ hqe] at hq

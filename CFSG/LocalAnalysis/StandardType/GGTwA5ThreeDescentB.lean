@@ -18,17 +18,6 @@ private lemma twd_pow_mod_three {G : Type} [Group G] (c : G) (hc : c ^ 3 = 1) (m
   conv_lhs => rw [h]
   rw [pow_add, pow_mul, hc, one_pow, one_mul]
 
-private lemma twd_ofAdd_one_cube :
-    (Multiplicative.ofAdd (1 : ZMod 3) : Multiplicative (ZMod 3)) ^ 3 = 1 := by
-  decide
-
-private theorem twd_mu3_cube (θ : Multiplicative (ZMod 3)) : θ ^ 3 = 1 := by
-  have hgen : (Multiplicative.ofAdd (1 : ZMod 3) : Multiplicative (ZMod 3)) ^ (θ.toAdd).val =
-      θ := by
-    rw [← ofAdd_nsmul, nsmul_eq_mul, ZMod.natCast_zmod_val, mul_one]
-    rfl
-  rw [← hgen, ← pow_mul, Nat.mul_comm (θ.toAdd).val 3, pow_mul, twd_ofAdd_one_cube, one_pow]
-
 private def twd_zmodHom {G : Type} [Group G] (c : G) (hc : c ^ 3 = 1) :
     Multiplicative (ZMod 3) →* G where
   toFun z := c ^ (z.toAdd).val

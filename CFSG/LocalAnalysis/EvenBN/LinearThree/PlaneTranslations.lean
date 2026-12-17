@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenBN.LinearThree.PlaneDesign
 public import Mathlib.FieldTheory.Finite.Basic
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -23,12 +24,6 @@ theorem slPerm_apply (M : SL(2, k)) (v : Fin 2 → k) :
     slPerm M v = (M : Matrix (Fin 2) (Fin 2) k) *ᵥ v :=
   rfl
 
-theorem vec_ext {α : Type*} {x y : Fin 2 → α} (h0 : x 0 = y 0) (h1 : x 1 = y 1) : x = y := by
-  funext i
-  fin_cases i
-  · exact h0
-  · exact h1
-
 theorem sl_smul_smul (M : SL(2, k)) (a : k) (v : Fin 2 → k) : M • (a • v) = a • (M • v) :=
   Matrix.mulVec_smul _ _ _
 
@@ -37,7 +32,7 @@ theorem sl_smul_smul (M : SL(2, k)) (a : k) (v : Fin 2 → k) : M • (a • v) 
 @[expose] def kLine (v : Fin 2 → k) : Set (Fin 2 → k) := {w | ∃ a : k, w = a • v}
 
 theorem eq_smul_e₁ {v : Fin 2 → k} (hv : v ∈ axisLine k) : v = v 0 • ![1, 0] :=
-  vec_ext (by simp) (by simpa [axisLine] using hv)
+  vec2_ext (by simp) (by simpa [axisLine] using hv)
 
 theorem smul_e₁_mem (a : k) : a • ![(1 : k), 0] ∈ axisLine k := by
   simp [axisLine]
@@ -46,7 +41,7 @@ theorem smul_e₁_mem (a : k) : a • ![(1 : k), 0] ∈ axisLine k := by
   ⟨!![1, a; 0, 1], by simp [Matrix.det_fin_two]⟩
 
 theorem rootSL_smul (a : k) (v : Fin 2 → k) : rootSL a • v = ![v 0 + a * v 1, v 1] := by
-  refine vec_ext ?_ ?_ <;>
+  refine vec2_ext ?_ ?_ <;>
     simp [rootSL, HSMul.hSMul, SMul.smul, Matrix.mulVec,
       dotProduct, Fin.sum_univ_two]
 
@@ -66,7 +61,7 @@ theorem rootSL_zero : rootSL (0 : k) = 1 := by
 
 theorem rootSL_smul_of_mem {a : k} {v : Fin 2 → k} (hv : v ∈ axisLine k) : rootSL a • v = v := by
   rw [rootSL_smul]
-  exact vec_ext (by simp [show v 1 = 0 from hv]) (by simp)
+  exact vec2_ext (by simp [show v 1 = 0 from hv]) (by simp)
 
 theorem mem_axisLine_of_rootSL_one {v : Fin 2 → k} (hv : rootSL (1 : k) • v = v) :
     v ∈ axisLine k := by
@@ -77,12 +72,12 @@ theorem mem_axisLine_of_rootSL_one {v : Fin 2 → k} (hv : rootSL (1 : k) • v 
 
 theorem exists_sl_smul_e₁ {v : Fin 2 → k} (hv : v ≠ 0) : ∃ M : SL(2, k), M • ![1, 0] = v := by
   by_cases h0 : v 0 = 0
-  · have h1 : v 1 ≠ 0 := fun h1 => hv (vec_ext (by simp [h0]) (by simp [h1]))
+  · have h1 : v 1 ≠ 0 := fun h1 => hv (vec2_ext (by simp [h0]) (by simp [h1]))
     refine ⟨⟨!![0, -(v 1)⁻¹; v 1, 0], by simp [Matrix.det_fin_two, h1]⟩, ?_⟩
-    refine vec_ext ?_ ?_ <;>
+    refine vec2_ext ?_ ?_ <;>
       simp [HSMul.hSMul, SMul.smul, Matrix.mulVec, dotProduct, Fin.sum_univ_two, h0]
   · refine ⟨⟨!![v 0, 0; v 1, (v 0)⁻¹], by simp [Matrix.det_fin_two, h0]⟩, ?_⟩
-    refine vec_ext ?_ ?_ <;>
+    refine vec2_ext ?_ ?_ <;>
       simp [HSMul.hSMul, SMul.smul, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
 
 theorem exists_sl_smul {v w : Fin 2 → k} (hv : v ≠ 0) (hw : w ≠ 0) :
@@ -94,7 +89,7 @@ theorem exists_sl_smul {v w : Fin 2 → k} (hv : v ≠ 0) (hw : w ≠ 0) :
 
 theorem sl_smul_of_fix {M : SL(2, k)} {b : Fin 2 → k} (hb : b ∈ axisLine k) (hb0 : b ≠ 0)
     (hM : M • b = b) {v : Fin 2 → k} (hv : v ∈ axisLine k) : M • v = v := by
-  have hb00 : b 0 ≠ 0 := fun h => hb0 (vec_ext (by simp [h]) (by simpa [axisLine] using hb))
+  have hb00 : b 0 ≠ 0 := fun h => hb0 (vec2_ext (by simp [h]) (by simpa [axisLine] using hb))
   have he : M • ![(1 : k), 0] = ![1, 0] := by
     rw [eq_smul_e₁ hb, sl_smul_smul] at hM
     exact smul_right_injective _ hb00 hM
@@ -230,7 +225,7 @@ theorem stab (h : NaturalAffine Γ) {a : Fin 2 → k} (ha : a ∈ axisLine k) :
   obtain ⟨σ, hσ, hmaps, hσ0⟩ := h.line (a 0)
   refine ⟨σ, hσ, image_axisLine_eq hmaps, ?_⟩
   rw [hσ0]
-  exact vec_ext (by simp) (by simpa [axisLine] using ha.symm)
+  exact vec2_ext (by simp) (by simpa [axisLine] using ha.symm)
 
 theorem goodLineQ (h : NaturalAffine Γ) :
     GoodLineQ Γ (axisLine k) 0 (Fintype.card k) where
@@ -419,11 +414,11 @@ theorem addRight_mem_of_involution (h : NaturalAffine Γ) {z : Perm (Fin 2 → k
     intro a y
     have e1 : rootSL a • (y • ![(0 : k), 1]) = (a * y) • ![1, 0] + y • ![0, 1] := by
       rw [rootSL_smul]
-      refine vec_ext ?_ ?_ <;> simp
+      refine vec2_ext ?_ ?_ <;> simp
     have e2 : ∀ w : Fin 2 → k, rootSL a • w = w + (a * w 1) • ![1, 0] := by
       intro w
       rw [rootSL_smul]
-      refine vec_ext ?_ ?_ <;> simp
+      refine vec2_ext ?_ ?_ <;> simp
     have := hAr a (y • ![0, 1])
     rw [e1, hA, e2] at this
     exact add_right_cancel (this.trans (add_comm _ _))
@@ -472,15 +467,15 @@ theorem addRight_mem_of_involution (h : NaturalAffine Γ) {z : Perm (Fin 2 → k
     rw [hAe₂, Pi.smul_apply, smul_eq_mul, ← hμ, hμ1, mul_one] at h1
     rw [ha, h1]
   set b := (z ![0, 1] - c) 0 with hb
-  have he₂ : z ![0, 1] - c = ![b, 1] := vec_ext (by simp [hb]) (by simp [← hμ, hμ1])
+  have he₂ : z ![0, 1] - c = ![b, 1] := vec2_ext (by simp [hb]) (by simp [← hμ, hμ1])
   have hform : ∀ v, z v = rootSL b • v + c := by
     intro v
-    have hv : v = v 0 • ![1, 0] + v 1 • ![0, 1] := vec_ext (by simp) (by simp)
+    have hv : v = v 0 • ![1, 0] + v 1 • ![0, 1] := vec2_ext (by simp) (by simp)
     have := hA (v 0 • ![1, 0]) (v 1 • ![0, 1])
     rw [← hv, hAe₁, hlin, he₂] at this
     rw [eq_add_of_sub_eq this, rootSL_smul]
     congr 1
-    refine vec_ext ?_ ?_ <;> simp [mul_comm]
+    refine vec2_ext ?_ ?_ <;> simp [mul_comm]
   have hτ : Equiv.addRight c = z * (slPerm (rootSL b))⁻¹ := by
     refine Equiv.ext fun v => ?_
     rw [Perm.mul_apply, ← map_inv, hform, Equiv.coe_addRight]
@@ -693,7 +688,7 @@ theorem conj_mem_coset (ht : t * t = 1) (hWt : W ≤ centralizer ({t} : Set G))
     sup_le (fun w hw => Or.inl hw) (zpowers_le.mpr (Or.inr (by rw [inv_mul_cancel]; exact
       W.one_mem)))
   have hy : x * t * x⁻¹ ∈ W ⊔ zpowers t :=
-    (mem_normalizer_iff.mp hxE t).mp (mem_sup_right (mem_zpowers t))
+    (mem_normalizer_iff.mp hxE t).mp (Subgroup.mem_sup_right (mem_zpowers t))
   rcases hES hy with hy | hy
   ·
     have htW : t ∈ W := by
@@ -775,7 +770,7 @@ theorem exists_conj_eq_mul_of_natural (ι : Multiplicative (Fin 2 → k) ≃* W)
       obtain ⟨x, hx, hmaps, hxt⟩ := hline c
       refine ⟨ρ ⟨x, hx⟩, ⟨_, rfl⟩, fun v hv => ?_, cosetPt_injective (ι := ι) (t := t) ?_⟩
       · obtain ⟨b, hb⟩ := hmaps (v 0)
-        have hv' : v = ![v 0, 0] := vec_ext (by simp) (by simpa [axisLine] using hv)
+        have hv' : v = ![v 0, 0] := vec2_ext (by simp) (by simpa [axisLine] using hv)
         have : ρ ⟨x, hx⟩ v = ![b, 0] := by
           apply cosetPt_injective (ι := ι) (t := t)
           rw [hρ, cosetPt_cosetAction]

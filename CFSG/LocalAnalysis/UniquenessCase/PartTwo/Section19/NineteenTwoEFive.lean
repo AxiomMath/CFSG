@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section19.NineteenTwoE
 public import CFSG.RankThree.PartTwo.Sec12.Hering129HBasic
 import CFSG.GH74.Generic.S45.GL42
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section19.NineteenTwo
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.LocalCore_2
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -87,7 +89,7 @@ theorem two_le_pRank_five_of_le_centralizer_barImage {D : Data G} {E : Subgroup 
   have hQcard : Nat.card ↥(Q.map gGD) = 5 ^ 2 := by
     rw [Subgroup.card_map_of_injective hgGDinj]
     have h1 : Nat.card ↥Q = Nat.card ↥(Q.map f) :=
-      (CFSG.LocalAnalysis.UniquenessCase.UC6S846.card_map_of_disjoint_ker f Q hQdisj).symm
+      (RankThree.PartTwo.Sec13.F135Last.lift_card_map_of_disjoint f Q hQdisj).symm
     rw [h1, hQmap,
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hQbC_le).toEquiv, hQbcard]
     norm_num
@@ -195,8 +197,8 @@ theorem two_le_pRank_five_of_centralizes_L (D : Data G)
       exact ((show Commute (l : Bar2 D.M) f from hlf).zpow_left m).zpow_right n
     have hQbel : IsElemAbelian 5 Qb :=
       IsElemAbelian.sup_of_commute
-        (CFSG.Open.isElemAbelian_zpowers (by simpa [hl5] using pow_orderOf_eq_one (l : Bar2 D.M)))
-        (CFSG.Open.isElemAbelian_zpowers (by simpa [hf5] using pow_orderOf_eq_one f)) hcommQ
+        (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (by simpa [hl5] using pow_orderOf_eq_one (l : Bar2 D.M)))
+        (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (by simpa [hf5] using pow_orderOf_eq_one f)) hcommQ
     have hdisjQ : Disjoint (Subgroup.zpowers (l : Bar2 D.M)) (Subgroup.zpowers f) := by
       rw [Subgroup.disjoint_def]
       intro x hxl hxf
@@ -248,14 +250,14 @@ theorem barImage_le_centralizer_of_ctx19_1 (D : Data G) {V₀ V : Subgroup G} {p
     barImage D.M L ≤ Subgroup.centralizer
       (barImage D.M (Subgroup.zpowers z ⊔ Subgroup.zpowers a) : Set (Bar2 D.M)) := by
   classical
-  obtain ⟨hzM, hzc⟩ := mem_centOverO2_iff.mp hz
+  obtain ⟨hzM, hzc⟩ := Inputs1719.UC410.mem_centOverO2_iff_uc410.mp hz
   have hLC : L ∈ calC D.M := h.hyp.hL.1
   have haM : a ∈ D.M := h.hK.1.le haK
   have hO2 : pCoreOf 2 (S17.Lp D 5) ≤ pCoreOf 2 D.M :=
-    uc22p21c_pCoreOf_le_of_subnormal (CFSG.Open.IsSubnormal.step (S17.Lp_le_M D 5)
+    PartOne.Section8.r873s52_pCoreOf_le_pCoreOf_of_isSubnormal (CFSG.Open.IsSubnormal.step (S17.Lp_le_M D 5)
       (s13_Lp_normal D.M 5) (CFSG.Open.IsSubnormal.refl D.M))
   rw [Subgroup.le_centralizer_iff]
-  rw [s13_barImage_sup (Subgroup.zpowers_le.mpr hzM) (Subgroup.zpowers_le.mpr haM)]
+  rw [UC22.u4x_barImage_sup (Subgroup.zpowers_le.mpr hzM) (Subgroup.zpowers_le.mpr haM)]
   refine sup_le ?_ ?_
   · intro e he
     obtain ⟨m, hm, rfl⟩ := uc22p21c_mem_barImage.1 he
@@ -267,7 +269,7 @@ theorem barImage_le_centralizer_of_ctx19_1 (D : Data G) {V₀ V : Subgroup G} {p
     have hc : (z : G) * n * z⁻¹ * (n : G)⁻¹ ∈ pCoreOf 2 D.M := hO2 (hzc _ hnLp)
     have hmz : m = (⟨z, hzM⟩ : ↥D.M) ^ i := Subtype.ext (by rw [← hi]; simp)
     have hc' : (⟨z, hzM⟩ : ↥D.M) * n * (⟨z, hzM⟩ : ↥D.M)⁻¹ * n⁻¹ ∈ CFSG.pCore 2 ↥D.M :=
-      (CFSG.mem_openPCoreOf_iff _).1 hc
+      (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff _).1 hc
     have h1 : uc22p21cPi D.M ⟨z, hzM⟩ * uc22p21cPi D.M n * (uc22p21cPi D.M ⟨z, hzM⟩)⁻¹ *
         (uc22p21cPi D.M n)⁻¹ = 1 := by
       have h0 : uc22p21cPi D.M ((⟨z, hzM⟩ : ↥D.M) * n * (⟨z, hzM⟩ : ↥D.M)⁻¹ * n⁻¹) = 1 :=
@@ -350,7 +352,7 @@ theorem exists_E9_of_ctx19_1 (D : Data G) {V₀ V : Subgroup G} {p : ℕ} {L K :
   have hR3 : IsPGroup 3 ↥R := hS.isPGroup.to_le inf_le_left
   have hRcyc : IsCyclic ↥R := by
     simpa [R] using isCyclic_inf_centOverO2 h hSg hk h642 hK hS
-  obtain ⟨z, hzR, hzord⟩ := CFSG.Quasithin.exists_orderOf_eq_of_isPGroup_ne_bot hR3 hRne
+  obtain ⟨z, hzR, hzord⟩ := rcn_exists_orderOf_eq hR3 hRne
   have hRcentA : R ≤ Subgroup.centralizer (A : Set G) := by
     have hcommRA : ⁅R, A⁆ = ⊥ := by rw [Subgroup.commutator_comm]; exact hcommAR
     exact Subgroup.commutator_eq_bot_iff_le_centralizer.mp hcommRA
@@ -422,7 +424,7 @@ theorem exists_E9_of_ctx19_1 (D : Data G) {V₀ V : Subgroup G} {p : ℕ} {L K :
   have hCne : (S ⊓ K) ⊓ Subgroup.centralizer (A : Set G) ≠ ⊥ :=
     CFSG.SignalizerFunctorTheorem.Glauberman.Steps678.inf_centralizer_ne_bot Nat.prime_three
       hA3 hSK3 hSKne hAnorm
-  obtain ⟨a, haC, haord⟩ := CFSG.Quasithin.exists_orderOf_eq_of_isPGroup_ne_bot
+  obtain ⟨a, haC, haord⟩ := rcn_exists_orderOf_eq
     (hSK3.to_le inf_le_left) hCne
   have haSK : a ∈ S ⊓ K := haC.1
   have haA : a ∈ A := hSKA haSK
@@ -445,8 +447,8 @@ theorem exists_E9_of_ctx19_1 (D : Data G) {V₀ V : Subgroup G} {p : ℕ} {L K :
     exact h.symm
   have hEel : CFSG.Open.IsElemAbelian 3 (Subgroup.zpowers z ⊔ Subgroup.zpowers a) := by
     refine CFSG.Open.IsElemAbelian.sup_of_commute
-      (CFSG.Open.isElemAbelian_zpowers hzpow)
-      (CFSG.Open.isElemAbelian_zpowers hapow) ?_
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hzpow)
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hapow) ?_
     intro x hx y hy
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy

@@ -7,6 +7,7 @@ public import CFSG.ClassicalInvolution.Q3.ONanTA3SmallU33
 public import CFSG.GH74.KGroups.Generic6
 public import CFSG.ClassicalInvolution.Q3.TL4ExitTwoS1
 public import Certificates.Certificate55113
+import Certificates.Kernel.Misc.KGroups.U33Valid
 
 public section
 
@@ -44,7 +45,7 @@ theorem socleTransitive_u33 : SocleTransitive IsU33 := by
   obtain ⟨e⟩ := U33.equiv_of_lieModel hL
   obtain ⟨M, hMP, hMA⟩ := U33.autModel e
   have hPA : M.P ≤ M.A := by
-    rw [hMP, hMA, QP_closure, u33_QA_closure]
+    rw [hMP, hMA, QP_closure, CFSG.GH74.KGroups.U33.QA_closure]
     exact Subgroup.closure_mono fun x hx => by
       rcases hx with rfl | rfl
       · exact Or.inl rfl
@@ -56,7 +57,7 @@ theorem socleTransitive_u33 : SocleTransitive IsU33 := by
     show (M.Φ (MulAut.conjNormal n) : Equiv.Perm (Fin 28)) = _
     rw [show (MulAut.conjNormal n : MulAut N) = MulAut.conj ⟨n, hn⟩ from
       MulAut.conjNormal_val (h := ⟨n, hn⟩)]
-    exact autModel_Φ_conj_eq M hPA ⟨n, hn⟩
+    exact OddStandard.SmallF3.Omega.autModel_phi_conj M hPA ⟨n, hn⟩
   have hle1 : QP.originalSubgroup ≤ ψ.range := by
     intro m hm
     rw [← hMP] at hm
@@ -101,7 +102,7 @@ theorem socleTransitive_u33 : SocleTransitive IsU33 := by
   · exact U3.eq_of_same_type hψi hL0' hF hΔ hK hK' hKt (hp.mono hP.1) (hp'.mono hP'.1) hty
   exfalso
   have hP6 : Nat.card QP.originalSubgroup = 6048 := by rw [card_group QP QP_ok, QP_valid.2]
-  have hA : Nat.card QA.originalSubgroup = 12096 := by rw [card_group QA QA_ok, QA_valid.2]
+  have hA : Nat.card QA.originalSubgroup = 12096 := by rw [card_group QA CertificateChecks.KernelMisc.U33AC.valid, QA_valid.2]
   obtain ⟨k, hk⟩ : 6048 ∣ Nat.card ψ.range := hP6 ▸ Subgroup.card_dvd_of_le hle1
   have h2 : Nat.card ψ.range ∣ 12096 := hA ▸ Subgroup.card_dvd_of_le hle2
   have hk2 : k ∣ 2 := by
@@ -116,9 +117,9 @@ theorem socleTransitive_u33 : SocleTransitive IsU33 := by
       exact hty (iff_of_true ⟨hall a, hall b⟩ ⟨hall a', hall b'⟩)
     · exact Subgroup.eq_of_le_of_card_ge hle2 (by rw [hk, hA])
   have hLs : ∀ m, m ∈ elemsT QA ↔ ∃ y, ψ y = m := fun m => by
-    rw [mem_elemsT QA QA_ok, ← hR]
+    rw [mem_elemsT QA CertificateChecks.KernelMisc.U33AC.valid, ← hR]
     rfl
-  have hck9 := u33_check_9744
+  have hck9 := Certificates.certificate9744
   obtain ⟨r, hr, g, hg⟩ := cover_of_coverB hψi hLs (Bool.and_eq_true_iff.1 hck9).1 (ho ht)
   have hVP := verdictPred_of_check hψi hLs (by norm_num : 100 < 243) hLN hck9 hr
   have hNO : NoOddNormalAt3 t := MF163.U3.noOddNormalAt3_of_conj g (hg ▸ hVP.1)

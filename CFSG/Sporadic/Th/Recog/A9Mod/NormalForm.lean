@@ -92,8 +92,8 @@ theorem equivFun_toLin (b : Basis (Fin 8) (ZMod 2) V) (T : V →ₗ[ZMod 2] V) (
     (hT : ∀ j, b.equivFun (T (b j)) = bv (N.getD j 0)) (x : V) :
     b.equivFun (T x) = toLin N (b.equivFun x) := by
   have : b.equivFun.toLinearMap ∘ₗ T = toLin N ∘ₗ b.equivFun.toLinearMap := b.ext fun j => by
-    simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_coe, hT]
-    rw [Basis.equivFun_apply, Basis.repr_self, Finsupp.single_eq_pi_single, toLin_single]
+    simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_toLinearMap, hT]
+    rw [Basis.equivFun_apply, Basis.repr_self, Finsupp.coe_single, toLin_single]
   exact LinearMap.congr_fun this x
 
 theorem exists_nf (hV : Module.finrank (ZMod 2) V = 8) (T : V →ₗ[ZMod 2] V) (h9 : T ^ 9 = 1)
@@ -176,7 +176,7 @@ theorem exists_nf (hV : Module.finrank (ZMod 2) V = 8) (T : V →ₗ[ZMod 2] V) 
     rw [hR6] at h1
     by_contra hne6
     have hlt : R < KB := lt_of_le_of_ne hRKB fun h => hne6 (by rw [← h]; exact hR6)
-    obtain ⟨w, hwKB, hwR⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+    obtain ⟨w, hwKB, hwR⟩ := _root_.exists_mem_notMem_of_lt hlt
     have hw : (T ^ 6) w = (T ^ 3) w + w := (mKB w).1 hwKB
     have hw0 : w ≠ 0 := fun h => hwR (h ▸ R.zero_mem)
     have hR'6 : finrank (ZMod 2) (LinearMap.range (evalPoly T w)) = 6 := by
@@ -274,7 +274,7 @@ theorem exists_nf (hV : Module.finrank (ZMod 2) V = 8) (T : V →ₗ[ZMod 2] V) 
   let b := basisOfLinearIndependentOfCardEqFinrank hlif (by simp [hV])
   have hb : ∀ i, b i = f i := fun i => by simp [b]
   have hbe : ∀ i, b.equivFun (f i) = Pi.single i 1 := fun i => by
-    rw [← hb, Basis.equivFun_apply, Basis.repr_self, Finsupp.single_eq_pi_single]
+    rw [← hb, Basis.equivFun_apply, Basis.repr_self, Finsupp.coe_single]
   have e1 : T (f 0) = f 1 := rfl
   have e2 : T (f 1) = f 2 := by
     show T (T v) = (T ^ 2) v

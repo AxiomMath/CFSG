@@ -87,7 +87,7 @@ theorem incomplete_abelian_hall_product_weak_closure_sylow (fixedActor kernel : 
   have core_solvable : Group.IsSolvable core := by
     let := local_solvable
     exact Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective core_le_local)
-  have actor_prime := elementary_abelian_isPGroup prime actor datum.elementary
+  have actor_prime := RankThreeCoreUniqueness.Helpers.elementary_isPGroup prime actor datum.elementary
   obtain ⟨coreSylow, weak_coreSylow, coreSylow_actor, coreSylow_factor⟩ := jointly_normalized_sylow_containing
     prime groupPrime kernelPrime datum.prime_prime datum.groupPrime_prime kernelPrime_prime actor localFactor core weak
     actor_prime (datum.factor_pgroup.to_le inf_le_left) localFactor_normalized core_solvable core_coprime core_second_coprime

@@ -7,6 +7,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBri
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecPerm
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecPermBridge
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecStdAlt
+import CFSG.Mathlib.GroupTheory.GroupAction.Quotient
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -128,18 +131,18 @@ theorem eq_altSub_of_normal_quasisimple {t : Perm (Fin n)} (ht : orderOf t = 2)
       isQuasisimple_of_alt hf eK⟩
   obtain ⟨hdeg, hK⟩ := ordinary_permutation_local_component_fixed_support
     (T := alternatingGroup (Fin n)) le_rfl Nat.prime_two (zpowers_le.2 htA)
-    (isPGroup_zpowers_of_orderOf_eq_two ht) hcomp
+    (isPGroup_zpowers_of_orderOf_two ht) hcomp
   have hset : MulAction.fixedPoints (zpowers t) (Fin n) =
       ((Finset.univ.filter fun i => t i = i : Finset (Fin n)) : Set (Fin n)) := by
     ext i
-    rw [mem_fixedPoints_zpowers_iff]
+    rw [mem_fixedPoints_zpowers]
     simp
   refine ⟨?_, ?_⟩
   · rw [hK]
     convert map_ofSubtype_alternatingGroup_eq_altSub
       (fun i => i ∈ MulAction.fixedPoints (zpowers t) (Fin n))
       (Finset.univ.filter fun i => t i = i) (fun i => by
-        rw [Finset.mem_filter, mem_fixedPoints_zpowers_iff]
+        rw [Finset.mem_filter, mem_fixedPoints_zpowers]
         simp)
   · rw [hset, Nat.card_coe_set_eq, Set.ncard_coe_finset] at hdeg
     exact hdeg

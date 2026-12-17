@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.F918Q1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -31,10 +32,6 @@ variable {Y : Type} [CommGroup Y] [Finite Y]
 @[expose] def TightSwap (X : Subgroup (MulAut Y)) (U U' : Subgroup Y) (A : Subgroup (MulAut Y)) : Prop :=
   A ∈ QhatStar X ∧ ¬ A ≤ stabSub U ∧
     rk ↥U ≤ rk ↥(commModSub U (A ⊓ stabSub U) (U ⊓ U')) + 1
-
-private theorem exists_rat_of_qhatOf_leR6 {X : Subgroup (MulAut Y)} {c : ℚ}
-    (h : qhatOf X ≤ (c : WithTop ℚ)) : ∃ r : ℚ, qhatOf X = (r : WithTop ℚ) ∧ r ≤ c :=
-  D36.exists_rat_of_qhatOf_le h
 
 private theorem case_swapR6 {X A : Subgroup (MulAut Y)} {U U' : Subgroup Y}
     (hP : GluedPair X U U') (hUU' : U ≠ U') {r : ℚ} (hr2 : r ≤ 2) (hA : A ∈ QhatStar X)
@@ -128,7 +125,7 @@ private theorem case_swapR6 {X A : Subgroup (MulAut Y)} {U U' : Subgroup Y}
     rw [← hc, Nat.padicValNat_def, Nat.multiplicity_mul Nat.card_pos.ne' (by norm_num),
       Nat.Prime.multiplicity_self, Nat.padicValNat_def]
   have hFeq : fixV A = fixV A₀ ⊓ fixV (Subgroup.zpowers a) := by
-    rw [hAeq, fixV_sup_eq_inf_fixV]
+    rw [hAeq, RankThree.S4Free.Stell.fixV_sup_eq_inf]
   have hrA : rkIdx (fixV A) ≤ 2 * rk ↥A := by
     have h1 := hA2.rAV_mul
     have h2 : (rkIdx (fixV A) : ℚ) ≤ 2 * (rk ↥A : ℚ) := by
@@ -201,7 +198,7 @@ private theorem case_swapR6 {X A : Subgroup (MulAut Y)} {U U' : Subgroup Y}
 theorem glued_qhat_le_or_tight (hY : ∀ y : Y, y ^ 2 = 1) {X : Subgroup (MulAut Y)} {U U' : Subgroup Y}
     (hP : GluedPair X U U') (hUU' : U ≠ U') (hq : qhatOf X ≤ ((2 : ℚ) : WithTop ℚ)) :
     qhatOf (autSub X U) ≤ ((2 : ℚ) : WithTop ℚ) ∨ ∃ A, TightSwap X U U' A := by
-  obtain ⟨r, hr, hr2⟩ := exists_rat_of_qhatOf_leR6 hq
+  obtain ⟨r, hr, hr2⟩ := D36.exists_rat_of_qhatOf_le hq
   obtain ⟨A, hA⟩ := QhatStar_nonempty hr hr2
   obtain ⟨r', hr', -, hAk, -⟩ := QhatStar_spec hA
   have hrr : r' = r := WithTop.coe_injective (hr'.symm.trans hr)

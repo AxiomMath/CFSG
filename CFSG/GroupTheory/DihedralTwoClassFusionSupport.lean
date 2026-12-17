@@ -3,6 +3,7 @@ module
 public import Mathlib.GroupTheory.SpecificGroups.Dihedral
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.DihedralCore
 import Mathlib.Tactic.LinearCombination
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 

@@ -15,3 +15,16 @@ theorem nm6_eqP : nm6 = (gm6P ++ gm6P.map sigP).map B6.ofP := by
 end CFSG.KP.S1277ML
 
 end
+
+namespace CFSG.KP.C7214
+open CFSG.Quasithin.H13.S127.Mod
+open CFSG.KC.S1277Gm
+open CFSG.KC.S1277ML
+open CFSG.KD.S1277Gm
+
+public theorem of_nm6 {f : List B6 → Bool} (h : f ((gm6P ++ gm6P.map sigP).map B6.ofP) = true) :
+    f nm6 = true := by
+  rw [CFSG.KP.S1277ML.nm6_eqP]
+  exact h
+
+end CFSG.KP.C7214

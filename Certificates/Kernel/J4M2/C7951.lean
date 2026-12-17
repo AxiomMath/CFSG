@@ -23,14 +23,11 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -43,7 +40,6 @@ public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.A3Structure37Base
 public import CFSG.Quasithin.Background.A3Structure37Comm
 public import CFSG.Quasithin.Background.A3Structure37Frattini
-public import CFSG.Quasithin.Background.A3Structure37KeyBase
 public import CFSG.Quasithin.Background.A3Structure37Schur
 public import CFSG.Quasithin.Background.A3Structure38Part3
 public import CFSG.Quasithin.Background.B1MoreElevenE
@@ -52,7 +48,6 @@ public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B4ModelsIso
 public import CFSG.Quasithin.Background.C2Basic
 public import CFSG.Quasithin.Background.C2Inputs
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -64,7 +59,6 @@ public import CFSG.Quasithin.Vol2.Ch1Local
 public import CFSG.Sporadic.J4.QT2LocCntMainBase
 public import CFSG.Sporadic.J4.QTOutChar
 public import CFSG.Sporadic.J4.QTRankInvProof
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
@@ -72,6 +66,11 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Contragredient
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2RootGroups
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ProjectiveSemilinear
 public import Certificates.Certificate43
+import CFSG.Init.Data.Nat.Basic
+import Certificates.Kernel.J4NP7850.SoundBase
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -102,8 +101,6 @@ theorem pt77_vec {t η u : J} (hc : t⁻¹ * η * t * u = u * (t⁻¹ * η * t))
     simp only [map_mul, vecMul_vecMul]
   rw [e1, e2, pt77_conj hc]
 
-theorem pt77_shl (k : Nat) : Nat.shiftLeft 1 k = 2 ^ k := (Nat.shiftLeft_eq 1 k).trans (one_mul _)
-
 section Sound
 
 
@@ -112,17 +109,17 @@ theorem pt77One_sound {i : Nat} (hi : i < 77) {x : Nat × Nat × Nat × Nat}
     ∃ c ∈ pt77Masks, (ptElt i)⁻¹ * eta uJ 11 c * ptElt i ∉ Eg uJ 11 := by
   obtain ⟨ci, j, k, w⟩ := x
   unfold pt77One at h
-  simp only [andB_eq, Bool.and_eq_true, strictB_eq, notB_eq, Bool.not_eq_true'] at h
+  simp only [andB_eq, Bool.and_eq_true, CFSG.KC.J4NPV.vj_strictB_eq, notB_eq, Bool.not_eq_true'] at h
   obtain ⟨hci, hj, hk, hw, ha, hb⟩ := h
-  have hci' := lt_of_blt hci
-  have hj' := lt_of_blt hj
-  have hk' := lt_of_blt hk
+  have hci' := CFSG.lt_of_blt hci
+  have hj' := CFSG.lt_of_blt hj
+  have hk' := CFSG.lt_of_blt hk
   have hw' : w < 2 ^ 112 := by
-    have := lt_of_blt hw
-    rwa [pt77_shl] at this
+    have := CFSG.lt_of_blt hw
+    rwa [CFSG.shl_one] at this
   have hl : pt77Masks.length = 7 := rfl
   have hmem : getN 0 pt77Masks ci ∈ pt77Masks := by
-    rw [getN_eq_getD, List.getD_eq_getElem _ _ (by rw [hl]; exact hci')]
+    rw [KernelJ4NP7850.getN_eq7850, List.getD_eq_getElem _ _ (by rw [hl]; exact hci')]
     exact List.getElem_mem _
   refine ⟨getN 0 pt77Masks ci, hmem, fun hx => ?_⟩
   have hM := j4Facts.mat
@@ -137,7 +134,7 @@ theorem pt77One_sound {i : Nat} (hi : i < 77) {x : Nat × Nat × Nat × Nat}
   have hMe := (rowsMatrix_etaM hM (getN 0 pt77Masks ci)).symm
   have hk2 : (2 : Nat) ^ k < 2 ^ 112 := Nat.pow_lt_pow_right (by norm_num) hk'
   have hv : Nat.shiftLeft 1 k = v2N (natToV2 (2 ^ k)) := by
-    rw [pt77_shl, v2N_natToV2 hk2]
+    rw [CFSG.shl_one, v2N_natToV2 hk2]
   have hV : (natToV2 (2 ^ k)).wf = true := wf_of_lt (by rw [v2N_natToV2 hk2]; exact hk2)
   have hW : (natToV2 w).wf = true := wf_of_lt (by rw [v2N_natToV2 hw']; exact hw')
   have hwv : w = v2N (natToV2 w) := (v2N_natToV2 hw').symm
@@ -148,7 +145,7 @@ theorem pt77One_sound {i : Nat} (hi : i < 77) {x : Nat × Nat × Nat × Nat}
   rw [← v2N_frApply hK hE.1 hV, ← v2N_frApply hK hT.1 (wf_frApply hE.1 _),
     ← v2N_frApply hK hU.1 (wf_frApply hT.1 _), ← v2N_frApply hK hE.1 hW,
     ← v2N_frApply hK hT.1 (wf_frApply hE.1 _)] at hb
-  have ha' := congrArg V2.toVec (CFSG.KC.J4Q.VOrbBFS.v2N_inj (Nat.eq_of_beq_eq_true ha))
+  have ha' := congrArg V2.toVec (CFSG.KC.J4Q.v2N_inj (Nat.eq_of_beq_eq_true ha))
   simp only [frApply_toVec_eq_vecMul, ← hMt, ← hMu] at ha'
   have hc := Eg_comm (elem_uJ hM) hx (u_mem_Eg hj')
   have key := pt77_vec hc ha'

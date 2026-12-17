@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowX2E6Pieces
 public import CFSG.LocalAnalysis.GLTheoremA.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -142,15 +143,6 @@ theorem three_nsmul_eq_zero_coords (a : Fin 6 → ZMod 3) : (3 : ℕ) • a = 0 
   have : ∀ x : ZMod 3, ((3 : ℕ) : ZMod 3) * x = 0 := by decide
   exact this (a i)
 
-theorem card_toAddSubgroup_eq {A : Type} [AddGroup A] (S : Subgroup (Multiplicative A)) :
-    Nat.card (Subgroup.toAddSubgroup' S) = Nat.card S := by
-  refine Nat.card_congr
-    { toFun := fun x => ⟨Multiplicative.ofAdd (x : A), (Subgroup.mem_toAddSubgroup' S _).1 x.2⟩
-      invFun := fun y => ⟨Multiplicative.toAdd (y : Multiplicative A),
-        (Subgroup.mem_toAddSubgroup' S _).2 (by simp)⟩
-      left_inv := fun x => rfl
-      right_inv := fun y => rfl }
-
 theorem isElemAbelian_top_mult :
     IsElemAbelian 3 (⊤ : Subgroup (Multiplicative (Fin 6 → ZMod 3))) := by
   refine ⟨⟨⟨fun a b => ?_⟩⟩, fun x _ => ?_⟩
@@ -193,8 +185,8 @@ theorem weyl_rank0 (U : AddSubgroup (Fin 6 → ZMod 3)) (hU : 3 ^ 5 ≤ Nat.card
   let L : Subgroup (Multiplicative (Fin 6 → ZMod 3)) := h.ker.map Um.subtype
   have hLcard : Nat.card L = Nat.card h.ker :=
     Subgroup.card_map_of_injective Subtype.val_injective
-  have hLab : IsElemAbelian 3 L := isElemAbelian_mono isElemAbelian_top_mult le_top
-  obtain ⟨j, hj⟩ := exists_card_eq_pow_of_isElemAbelian Nat.prime_three hLab
+  have hLab : IsElemAbelian 3 L := GLTheoremB.MovingAround.l1110_isElemAbelian_of_le isElemAbelian_top_mult le_top
+  obtain ⟨j, hj⟩ := RankThreeUC.S15.two_le_pRank_centralizer_aux_card_pow Nat.prime_three hLab
   have h9' : 9 ≤ 3 ^ j := by rw [← hj, hLcard]; exact hker9
   have hj2 : 2 ≤ j := by
     by_contra! hlt

@@ -33,14 +33,6 @@ theorem dLeafEndR3_holds :
     DLeafEndR3 :=
   Sec13.dLeafEnd_three _
 
-theorem frameCaseITG_holds :
-    PhilipHall.Frame.FrameAEmptyPf.FrameCaseITG :=
-  PhilipHall.Frame.FrameAEmptyPf.frameCaseITG_proved
-
-theorem frameCaseIITG_holds :
-    PhilipHall.Frame.FrameAEmptyPf.FrameCaseIITG :=
-  PhilipHall.Frame.FrameAEmptyPf.frameCaseIITG_proved
-
 theorem twinThinAll_holds :
     TwinThinAll :=
   PhilipHall.Frame.twinThinAll_proved
@@ -75,9 +67,5 @@ theorem tables1711Om_holds :
     Tables1711Om :=
   ⟨PhilipHall.Frame.Twin1711.Om1.om1_proved, PhilipHall.Frame.Twin1711.Om2.om2_proved,
     PhilipHall.Frame.Twin1711.Om2.om2p_proved⟩
-
-theorem model1524Twin3Om_holds :
-    TL4.Model1524Twin3Om :=
-  CFSG.ClassicalInvolution.Q3.TL4.E3S3O.model1524Twin3Om_proved
 
 end CFSG.Yardstones.M1c8bff0b777b

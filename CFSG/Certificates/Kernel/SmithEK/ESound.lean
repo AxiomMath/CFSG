@@ -4,6 +4,8 @@ public import Certificates.Data.Kernel.SmithEKE
 public import CFSG.LargeExtraspecial.S14SMKE23aCheck
 public import CFSG.Certificates.Kernel.SmithL6KWedge
 public import CFSG.Certificates.Kernel.SmithEK.SpanSound
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
@@ -27,16 +29,13 @@ theorem c8ap_xor (A : List Nat) (a b : Nat) : c8ap A (a ^^^ b) = c8ap A a ^^^ c8
 theorem applyCols_arr (X : Array Nat) (c : Nat) : applyCols X c = c8ap X.toList c := by
   rw [c8ap_eq, ← applyCols_toArray, Array.toArray_toList]
 
-theorem arr_get (a : Array Nat) (i : Nat) : a[i]! = a.toList.getD i 0 := by
-  rw [← getElem!_toArray, Array.toArray_toList]
-
 theorem arr_contains (a : Array Nat) (s : Nat) : a.contains s = a.toList.contains s := by
   rw [Bool.eq_iff_iff]
   simp
 
 theorem commuteB_toArray (A B : List Nat) : commuteB A.toArray B.toArray = c8comm A B := by
   unfold commuteB c8comm
-  simp only [getElem!_toArray, applyCols_arr]
+  simp only [arr_get, applyCols_arr]
 
 theorem zip_map_self (f : Nat → List Nat) :
     ∀ l : List Nat, l.zip (l.map f) = l.map fun r => (r, f r)
@@ -47,11 +46,6 @@ theorem zip_map_self (f : Nat → List Nat) :
 theorem c8_split {c : Nat} (hc : c < 2 ^ 20) : (c &&& 255) ^^^ (c &&& 1048320) = c := by
   rw [← Nat.and_xor_distrib_left, (by decide : (255 ^^^ 1048320 : Nat) = 2 ^ 20 - 1),
     Nat.and_two_pow_sub_one_eq_mod, Nat.mod_eq_of_lt hc]
-
-theorem xorAdd_zero {F : Nat → Nat} (hF : ∀ a b, F (a ^^^ b) = F a ^^^ F b) : F 0 = 0 := by
-  have h := hF 0 0
-  rw [Nat.xor_self] at h
-  rw [h, Nat.xor_self]
 
 theorem c8_low {F : Nat → Nat} (hF : ∀ a b, F (a ^^^ b) = F a ^^^ F b)
     (h8 : ∀ m < 8, F (2 ^ m) = 2 ^ m) : ∀ c < 2 ^ 20, F (c &&& 255) = c &&& 255 := by
@@ -64,7 +58,7 @@ theorem c8_low {F : Nat → Nat} (hF : ∀ a b, F (a ^^^ b) = F a ^^^ F b)
   · simp only [h1]
     exact h8 m h2
   · simp only [h1]
-    exact xorAdd_zero hF
+    exact lin_zero hF
 
 theorem c8_high (c : Nat) :
     c &&& 1048320 = 256 * ((c &&& 1048320) / 256) ∧ (c &&& 1048320) / 256 < 4096 := by
@@ -87,11 +81,6 @@ theorem c8_lt_iff {c : Nat} (hc : c < 2 ^ 20) : c < 256 ↔ c &&& 1048320 = 0 :=
     rw [h, Nat.xor_zero] at e
     rw [← e]
     exact lt_of_le_of_lt Nat.and_le_right (by decide)
-
-theorem c8_xor_cancel {a x y : Nat} (h : a ^^^ x = a ^^^ y) : x = y := by
-  have := congrArg (a ^^^ ·) h
-  simp only [← Nat.xor_assoc, Nat.xor_self, Nat.zero_xor] at this
-  exact this
 
 theorem c8_fix_iff {F : Nat → Nat} (hF : ∀ a b, F (a ^^^ b) = F a ^^^ F b)
     (h8 : ∀ m < 8, F (2 ^ m) = 2 ^ m) {c : Nat} (hc : c < 2 ^ 20) :
@@ -197,7 +186,7 @@ theorem chkC8Restr_of (hL : C.length = 693)
   unfold c8RestrB c8R c8Q at hb
   rw [zip_map_self, List.all_map] at hb
   simp only [Function.comp_def] at hb
-  simp only [← Array.all_toList, hC, getElem!_toArray, commuteB_toArray]
+  simp only [← Array.all_toList, hC, arr_get, commuteB_toArray]
   exact hb
 
 theorem c8Step_eq (s x : Nat) : c8Step s x = c8StepK (C.getD 0 []) (c8Q C) s x := by
@@ -205,7 +194,7 @@ theorem c8Step_eq (s x : Nat) : c8Step s x = c8StepK (C.getD 0 []) (c8Q C) s x :
     unfold c8Q
     rw [List.getD_map]
   unfold c8Step c8StepK
-  rw [e, arr_get, ap_tv hC]
+  rw [e, get!_nat, ap_tv hC]
 
 theorem chkC8Irr_of (h : c8IrrK (C.getD 0 []) (c8Q C) = true) : chkC8Irr = true := by
   have hp : c8Path = c8PathK (C.getD 0 []) (c8Q C) := by
@@ -244,7 +233,7 @@ theorem chkRigid_of (h8 : ∀ m < 8, c8ap (C.getD 0 []) (2 ^ m) = 2 ^ m)
     exact h1 _ (c8_high e).2
   · rw [← Array.all_toList]
     simpa only [arr_contains] using g6
-  · simpa only [applyCols_arr, Array.toList_append, Array.toList_map, arr_get] using g7
+  · simpa only [applyCols_arr, Array.toList_append, Array.toList_map, get!_nat] using g7
 
 end Cols
 

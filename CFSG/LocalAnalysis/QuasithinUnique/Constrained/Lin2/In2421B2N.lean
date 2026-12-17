@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In2421Cfg2
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In2421Cfg3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -24,7 +28,7 @@ theorem card_centerOf_R_inf_centralizer_le (hc : centerOf L ≠ ⊥) {x : G} (hx
     Nat.card (centerOf (thompsonJ S) ⊓ Subgroup.centralizer ({a} : Set G) : Subgroup G) ≤ 2 ^ n := by
   set Z := lin2Z L (thompsonJ S) with hZdef
   have hRlt : thompsonJ S < S :=
-    lt_of_le_of_ne (thompsonJ_le_self S) (fun h => haR (by rw [h]; exact haS))
+    lt_of_le_of_ne (Setup.Campbell.thompsonJ_le_self' S) (fun h => haR (by rw [h]; exact haS))
   obtain ⟨-, hZS⟩ := (E.Zbasic hcfg hZdef).2
   rcases E.Zcases hcfg (Z := Z) hZdef hx hxS with ⟨hc', -⟩ | ⟨-, hZR2, hZinf⟩
   · exact absurd hc' hc
@@ -47,13 +51,13 @@ theorem card_centerOf_R_inf_centralizer_le (hc : centerOf L ≠ ⊥) {x : G} (hx
       (Z ⊓ Subgroup.centralizer ({a} : Set G)) ⊔ (conjR Z x ⊓ Subgroup.centralizer ({a} : Set G)) := by
     intro y hy
     have hy' : y ∈ Z ⊔ conjR Z x := hZR2 ▸ hy.1
-    obtain ⟨z, hz, z', hz', rfl⟩ := (mem_sup_iff_of_le_normalizer
-      (N := Z) (H := conjR Z x) (le_normalizer_of_commute fun z hz y hy => (hcomm y hy z hz).symm)).1 hy'
+    obtain ⟨z, hz, z', hz', rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer'
+      (Q := Z) (P := conjR Z x) (le_normalizer_of_elementwise_commute fun z hz y hy => (hcomm y hy z hz).symm)).1 hy'
     have hya : z * z' * a = a * (z * z') := Subgroup.mem_centralizer_singleton_iff.1 hy.2
     have e : (a * z * a⁻¹) * (a * z' * a⁻¹) = z * z' := by
       calc (a * z * a⁻¹) * (a * z' * a⁻¹) = a * (z * z') * a⁻¹ := by group
         _ = z * z' := by rw [← hya]; group
-    obtain ⟨e1, e2⟩ := unique_decomp hZinf (haZ z hz) hz (haZx z' hz') hz' e
+    obtain ⟨e1, e2⟩ := eq_of_mul_eq_mul hZinf (haZ z hz) hz (haZx z' hz') hz' e
     refine Subgroup.mul_mem _ (Subgroup.mem_sup_left ⟨hz, ?_⟩) (Subgroup.mem_sup_right ⟨hz', ?_⟩)
     · show z ∈ Subgroup.centralizer ({a} : Set G)
       rw [Subgroup.mem_centralizer_singleton_iff]
@@ -84,8 +88,8 @@ theorem card_centerOf_R_inf_centralizer_le (hc : centerOf L ≠ ⊥) {x : G} (hx
       simpa using this
   have hN : (Z ⊓ Subgroup.centralizer ({a} : Set G)) ≤
       Subgroup.normalizer ((conjR Z x ⊓ Subgroup.centralizer ({a} : Set G) : Subgroup G) : Set G) :=
-    le_normalizer_of_commute fun y hy z hz => hcomm y hy.1 z hz.1
-  have h1 := card_sup_mul_card_inf hN
+    le_normalizer_of_elementwise_commute fun y hy z hz => hcomm y hy.1 z hz.1
+  have h1 := LocalAnalysis.UniquenessCase.PartTwo.s16t3_card_sup_mul_card_inf_of_le_normalizer hN
   have h2 : 0 < Nat.card (Z ⊓ Subgroup.centralizer ({a} : Set G) ⊓
       (conjR Z x ⊓ Subgroup.centralizer ({a} : Set G)) : Subgroup G) := Nat.card_pos
   have h3 := Subgroup.card_le_of_le hle
@@ -146,8 +150,8 @@ theorem not_commutative_of_mem_S_ne (hc : centerOf L ≠ ⊥) {x : G} (hx : x �
   have hV2n := hgt _ hgV
   have hAel : IsElemAbelian 2 ((blockU L ⊓ Subgroup.centralizer ({a} : Set G)) ⊔
       (conjR (blockU L) x ⊓ Subgroup.centralizer ({a} : Set G))) :=
-    isElemAbelian_sup_commute (IsElemAbelian.mono inf_le_left hUe)
-      (IsElemAbelian.mono inf_le_left hVe)
+    isElemAbelian_sup_commute (Fan86.Sigma3.elem_mono inf_le_left hUe)
+      (Fan86.Sigma3.elem_mono inf_le_left hVe)
       (fun a' ha' b' hb' => hcomm a' ⟨hUR ha'.1, ha'.2⟩ b' ⟨hVR hb'.1, hb'.2⟩)
   have hAR : (blockU L ⊓ Subgroup.centralizer ({a} : Set G)) ⊔
       (conjR (blockU L) x ⊓ Subgroup.centralizer ({a} : Set G)) ≤ thompsonJ S :=

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.F4ExplicitPos.JointShapesPart1
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 @[expose] public section
 
@@ -51,7 +52,7 @@ theorem f4_joint_six_shape_generic
   have hγa : γ ∈ kernelRoots (rootCharHom a) := hsub hγ
   let j : KernelComponent (rootCharHom a) := (⟦⟨γ, hγa⟩⟧ : KernelComponent (rootCharHom a))
   have hγj : γ ∈ componentRoots (rootCharHom a) j := ⟨hγa, rfl⟩
-  have hpΩ : (p : Ω) ≠ 0 := natCast_ne_zero_of_odd hpodd
+  have hpΩ : (p : Ω) ≠ 0 := natCast_ne_zero_of_charTwo hpodd
   by_cases h2 : compRank (componentRoots (rootCharHom a) j) ≤ 2
   · obtain ⟨v, hshape⟩ :=
       f4_rank_le_two_component_shape_odd_of_coord hp hpodd hpΩ ha j h2
@@ -77,10 +78,10 @@ theorem f4_joint_six_shape_generic
     rcases hJ with hJ | hJ
     · subst hJ
       exact proper_levi_case hp hpodd χ a d hinter hd v f4LeviB3
-        ⟨f4Index 3, by rw [mem_f4LeviB3_narrow]; decide⟩ hH hγ hγj rfl
+        ⟨f4Index 3, by rw [CFSG.HardMathSupport.Solomon.Coordinator.LieComp.mem_f4LeviB3]; decide⟩ hH hγ hγj rfl
     · subst hJ
       exact proper_levi_case hp hpodd χ a d hinter hd v f4LeviC3
-        ⟨f4Index 0, by rw [mem_f4LeviC3_narrow]; decide⟩ hH hγ hγj rfl
+        ⟨f4Index 0, by rw [CFSG.HardMathSupport.Solomon.Coordinator.LieComp.mem_f4LeviC3]; decide⟩ hH hγ hγj rfl
 
 theorem f4_joint_component_six_shape
     {Ω : Type} [Field Ω] [IsAlgClosed Ω] [CharP Ω 2]

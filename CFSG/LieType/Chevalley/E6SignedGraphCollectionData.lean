@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.Chevalley.E6SignedGraphRankOneGroups
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public noncomputable section
 
@@ -13,7 +14,7 @@ variable {K : Type} [Field K]
 
 theorem height_rho
     (v : E6Vec) : height (rho v) = height v :=
-  height_permLattice _ _
+  ToralSign.height_permLattice _ _
 
 theorem height_orbitVec_diagramOrbit
     (α : E6Vec) :
@@ -133,17 +134,11 @@ theorem twistA_conj_mem_rootSpan
   rcases orbit_pair_or_single a with ⟨-, -, hword⟩ | ⟨-, -, hword⟩
   · obtain ⟨c, d, rfl⟩ := exists_eq_pair hword hy
     rw [conj_conj_mul, twistA_conj_canonicalRep_xUnit hw, twistA_conj_canonicalRep_xUnit hw,
-      ← conj_mul]
+      ← aux_conj_mul]
     exact ⟨_, mul_mem (hgen _ hj _) (hgen _ hjj _), rfl⟩
   · obtain ⟨c, rfl⟩ := exists_eq_single hword hy
     rw [twistA_conj_canonicalRep_xUnit hw]
     exact ⟨_, hgen _ hj _, rfl⟩
-
-theorem conj_ofFn_prod {G : Type*} [Group G] (p : G) {k : ℕ} (v : Fin k → G) :
-    p * (List.ofFn v).prod * p⁻¹ = (List.ofFn fun j => p * v j * p⁻¹).prod := by
-  have h := map_list_prod (MulAut.conj p).toMonoidHom (List.ofFn v)
-  rw [List.map_ofFn] at h
-  exact h
 
 theorem grouped_pos
     {k : ℕ} (F : Fin k → Finset E6Vec) (hF : Function.Injective F)
@@ -371,12 +366,6 @@ theorem isNilpotent_negUnipotent
     ↥(rootSpan TwistTag.E6.tag K {α | IsRoot TwistTag.E6.tag α ∧ height α < 0})
   rw [← h]
   exact hnil
-
-theorem mem_normalizer_sup_of_mem {G : Type*} [Group G] {H H' : Subgroup G} {g : G}
-    (h : g ∈ Subgroup.normalizer (H : Set G)) (h' : g ∈ Subgroup.normalizer (H' : Set G)) :
-    g ∈ Subgroup.normalizer ((H ⊔ H' : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at h h' ⊢
-  rw [Subgroup.map_sup, h, h']
 
 theorem conj_mem_fixedGroup_iff {h : ModGL TwistTag.E6.tag K} (hh : h ∈ fixedGroup K)
     (x : ModGL TwistTag.E6.tag K) : x ∈ fixedGroup K ↔ h * x * h⁻¹ ∈ fixedGroup K := by

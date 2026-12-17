@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenThirtySixAN3
 public import CFSG.SignalizerFunctorTheorem.NonLocalExc.SmallIndex
 public import CFSG.Quasithin.Vol2.Ch10SecQ3CI
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -59,8 +60,8 @@ theorem exists_permuting_E9_of_two_conj
   have hK₂C : K₂ ∈ calC X := mem_calC_of_mem_conjSetOf_of_calC hL hX hK₂
   let C₁ : Subgroup (Bar2 X) := barImage X K₁
   let C₂ : Subgroup (Bar2 X) := barImage X K₂
-  have hC₁comp : CFSG.IsComponent C₁ := s13_barImage_isComponent hK₁C
-  have hC₂comp : CFSG.IsComponent C₂ := s13_barImage_isComponent hK₂C
+  have hC₁comp : CFSG.IsComponent C₁ := UC22.uc22p22l_barImage_isComponent hK₁C
+  have hC₂comp : CFSG.IsComponent C₂ := UC22.uc22p22l_barImage_isComponent hK₂C
   have hCne : C₁ ≠ C₂ := by
     have hc₁ : K₁ ∈ CFSG.Quasithin.cComp X := uc22p20e_cComp_of_calC hK₁C
     have hc₂ : K₂ ∈ CFSG.Quasithin.cComp X := uc22p20e_cComp_of_calC hK₂C
@@ -110,14 +111,14 @@ theorem exists_permuting_E9_of_two_conj
   have hx₁Nbar : (x₁ : Bar2 X) ∈ Subgroup.normalizer (Sbar : Set (Bar2 X)) := by
     have hx₁Ninf : (x₁ : Bar2 X) ∈ Subgroup.normalizer
         ((Sbar ⊓ C₁ : Subgroup (Bar2 X)) : Set (Bar2 X)) :=
-      CFSG.Quasithin.Vol2.Ch10.SecB.C11AmS.coe_mem_normalizer (K := C₁)
+      OddStandard.Solomon75.ec_mem_normalizer_of_subgroupOf (K := C₁)
         (S := Sbar ⊓ C₁) inf_le_right hx₁N
     exact normalizer_inf_component_le_normalizer_sylow hSylBar hlayer hO2 hC₁comp
       ⟨x₁.2, hx₁Ninf⟩
   have hx₂Nbar : (x₂ : Bar2 X) ∈ Subgroup.normalizer (Sbar : Set (Bar2 X)) := by
     have hx₂Ninf : (x₂ : Bar2 X) ∈ Subgroup.normalizer
         ((Sbar ⊓ C₂ : Subgroup (Bar2 X)) : Set (Bar2 X)) :=
-      CFSG.Quasithin.Vol2.Ch10.SecB.C11AmS.coe_mem_normalizer (K := C₂)
+      OddStandard.Solomon75.ec_mem_normalizer_of_subgroupOf (K := C₂)
         (S := Sbar ⊓ C₂) inf_le_right hx₂N
     exact normalizer_inf_component_le_normalizer_sylow hSylBar hlayer hO2 hC₂comp
       ⟨x₂.2, hx₂Ninf⟩
@@ -203,8 +204,8 @@ theorem exists_permuting_E9_of_two_conj
   have hE9 : ∃ F : Subgroup (Bar2 X), F ≤ Nbar ∧ IsElemAbelian 3 F ∧ Nat.card F = 9 := by
     by_cases hind : z₂ ∈ Subgroup.zpowers z₁
     ·
-      have hcases := CFSG.SignalizerFunctorTheorem.NonLocalExc.eq_one_or_eq_or_eq_inv_of_mem_zpowers
-        (a := z₁) (b := z₂) hz₁pow hind
+      have hcases := eq_one_or_eq_or_eq_inv_of_mem_zpowers
+        (w := z₁) (u := z₂) hz₁pow hind
       have hz₂ne1 : z₂ ≠ 1 := by
         intro h; rw [h, orderOf_one] at hz₂ord; omega
       have hz₁C₂ : z₁ ∈ C₂ := by
@@ -220,7 +221,7 @@ theorem exists_permuting_E9_of_two_conj
         obtain ⟨F, hFel, hFcard, hFN⟩ :=
           CFSG.SectionRank.QTK.CoverB.exists_elemAbelian_sup (r := 3) (k := 1)
             Nat.prime_three (E := Subgroup.zpowers z₁) (x := y) (K := Nbar)
-            (CFSG.SectionRank.QTK.CoverB.isElemAbelian_zpowers_of_pow hz₁pow)
+            (SectionRank.QTK.isElemAbelian_zpowers hz₁pow)
             (by rw [Nat.card_zpowers, hz₁ord]; norm_num) hy3 hyComm hyNot hyN
             (Subgroup.zpowers_le.mpr hz₁N)
         exact ⟨F, hFN, hFel, by simpa using hFcard⟩
@@ -305,7 +306,7 @@ theorem exists_permuting_E9_of_two_conj
       obtain ⟨F, hFel, hFcard, hFN⟩ :=
         CFSG.SectionRank.QTK.CoverB.exists_elemAbelian_sup (r := 3) (k := 1)
           Nat.prime_three (E := Subgroup.zpowers z₁) (x := z₂) (K := Nbar)
-          (CFSG.SectionRank.QTK.CoverB.isElemAbelian_zpowers_of_pow hz₁pow)
+          (SectionRank.QTK.isElemAbelian_zpowers hz₁pow)
           (by rw [Nat.card_zpowers, hz₁ord]; norm_num) hz₂pow
           (fun e he => by
             obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp he

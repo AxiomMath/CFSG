@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneClassicalLinearInnerRigid
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneClassicalBasic
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofSquareZero
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public noncomputable section
 
@@ -166,13 +167,14 @@ variable {ι : Type*} (b : Module.Basis ι K (Fin n → K))
 
 theorem dualVec_dotProduct (j : ι) (v : Fin n → K) : dualVec b j ⬝ᵥ v = b.repr v j := by
   conv_rhs => rw [pi_eq_sum_univ' v]
-  simp only [map_sum, map_smul, Finsupp.coe_finsetSum, Finset.sum_apply, Finsupp.coe_smul,
+  simp only [map_sum, map_smul, FunLike.coe_sum, Finset.sum_apply, FunLike.coe_smul,
     Pi.smul_apply, smul_eq_mul, dotProduct, dualVec]
   exact Finset.sum_congr rfl fun k _ => mul_comm _ _
 
 theorem dualVec_dotProduct_basis [DecidableEq ι] (j i : ι) :
     dualVec b j ⬝ᵥ b i = if i = j then 1 else 0 := by
   rw [dualVec_dotProduct, b.repr_self, Finsupp.single_apply]
+  exact if_congr eq_comm rfl rfl
 
 theorem eq_sum_dualVec [Fintype ι] (m : Fin n → K) : m = ∑ j, (m ⬝ᵥ b j) • dualVec b j := by
   funext k
@@ -489,7 +491,7 @@ theorem exists_rankOne_mem_closure_odd_fixed [Finite K] [CharP K 2] (hn : 4 ≤ 
       rw [Units.val_one, ← sub_eq_zero]
       apply Matrix.toLin'.injective
       refine LinearMap.ext fun v => ?_
-      rw [Matrix.toLin'_apply, map_zero, LinearMap.zero_apply]
+      rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, map_zero, LinearMap.zero_apply]
       exact hall v
     exact ⟨⟨N *ᵥ v, v, rfl⟩, fun h => hv (congrArg Subtype.val h)⟩
   have hr : 0 < r := by
@@ -513,7 +515,7 @@ theorem exists_rankOne_mem_closure_odd_fixed [Finite K] [CharP K 2] (hn : 4 ≤ 
   have hreprL : ∀ x ∈ LinearMap.ker f, ∀ i, b.repr x (.inl i) = 0 := by
     intro x hx i
     have hx' : N *ᵥ x = 0 := hx
-    rw [← repr_mulVec_inr_inl b hbX hbL, hx', map_zero, Finsupp.zero_apply]
+    rw [← repr_mulVec_inr_inl b hbX hbL, hx', map_zero, zero_apply]
   refine ⟨dualVec b (.inl i₀), b (.inl i₀), b (.inr (.inl i₀)), b (.inr (.inr k₀)), ?_, ?_,
     ⟨b (.inl i₀), hb1 i₀⟩, b.ne_zero _, hb2 _, ?_, ?_, ?_⟩
   · rw [mem_dotOrth]

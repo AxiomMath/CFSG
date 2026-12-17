@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HypOne.B68Defs
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -23,7 +25,7 @@ theorem del_commute (hA : Arith N sz) (hT4 : TableIV (G := G) N sz) {x : G} (hx 
     u * v = v * u ∧ Inv N 3 (u * v) := by
   obtain ⟨hcov, hconj, hcard⟩ := hT4 u hu.1
   obtain ⟨k, hk⟩ := hcov v hv.1 huv.symm
-  have hxuv : u * v * x = x * (u * v) := commute_mul_of_commute hu.2 hv.2
+  have hxuv : u * v * x = x * (u * v) := mul_comm_mul hu.2 hv.2
   fin_cases k
   · exfalso
     have hk' : Inv N 1 (u * v) := hk
@@ -101,7 +103,7 @@ theorem del_three (hA : Arith N sz) (hT4 : TableIV (G := G) N sz) (hCap : Cap (G
     · exact hmemT _ rfl hu.2
     · exact hmemT _ hcuv.symm hv.2
     · exact hmemT _ hcuw.symm hw.2
-    · exact hmemT _ (by rw [mul_assoc, ← hcuv]) (commute_mul_of_commute hu.2 hv.2)
+    · exact hmemT _ (by rw [mul_assoc, ← hcuv]) (mul_comm_mul hu.2 hv.2)
   have h4 := ncard_le_four_of_pow_four hxT (fun t ht => mem_centralizer_singleton_iff.1 ht.2) hx
     (hCap hu.1 hx hu.2) hS (fun g hg => by
       simp only [Finset.coe_insert, Finset.coe_singleton, Set.mem_insert_iff,
@@ -217,7 +219,7 @@ theorem exists_pair (hA : Arith N sz) (hT3 : TableIII (G := G) N) (hT4 : TableIV
     have h1 : r * c = c * r := mem_centralizer_singleton_iff.1 hr.1
     have h2 : r * e = e * r := mem_centralizer_singleton_iff.1 hr.2
     rw [mem_centralizer_singleton_iff, ← hce]
-    exact (commute_mul_of_commute h1.symm h2.symm).symm
+    exact (mul_comm_mul h1.symm h2.symm).symm
   have hcardR : Nat.card (centralizer ({d} : Set G)) =
       2 * Nat.card (centralizer ({c} : Set G) ⊓ centralizer ({e} : Set G) : Subgroup G) := by
     rw [hd.2]

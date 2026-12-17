@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch10SecEE3Alt
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS
 public import CFSG.Quasithin.Vol2.Ch10SecB6C23
 public import CFSG.Quasithin.Vol2.Ch10SecEBlock
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -14,43 +15,11 @@ open scoped IsMulCommutative
 
 variable {G : Type} [Group G]
 
-theorem relIndex_sup_eq_relIndex [Finite G] {B R : Subgroup G}
-    (h : R ≤ Subgroup.normalizer (B : Set G)) : R.relIndex (B ⊔ R) = R.relIndex B := by
-  have : (B.subgroupOf R).Normal := Subgroup.normal_subgroupOf_of_le_normalizer h
-  have : (B.subgroupOf (R ⊔ B)).Normal := Subgroup.normal_subgroupOf_sup_of_le_normalizer h
-  have h4 : Nat.card (B ⊔ R : Subgroup G) * Nat.card (B ⊓ R : Subgroup G) =
-      Nat.card B * Nat.card R := by
-    have e := Nat.card_congr (QuotientGroup.quotientInfEquivProdNormalizerQuotient R B h).toEquiv
-    have h1 := Subgroup.relIndex_mul_card B (R ⊔ B)
-    have h2 := Subgroup.relIndex_mul_card B R
-    rw [inf_eq_left.mpr (le_sup_right : B ≤ R ⊔ B)] at h1
-    have e' : B.relIndex R = B.relIndex (R ⊔ B) := e
-    rw [sup_comm, ← h1, ← h2, e']
-    ring
-  have h1 := Subgroup.relIndex_mul_card R (B ⊔ R)
-  have h3 := Subgroup.relIndex_mul_card R B
-  rw [inf_eq_left.mpr (le_sup_right : R ≤ B ⊔ R)] at h1
-  rw [inf_comm] at h3
-  have hpos : 0 < Nat.card R * Nat.card (B ⊓ R : Subgroup G) :=
-    Nat.mul_pos Nat.card_pos Nat.card_pos
-  apply Nat.eq_of_mul_eq_mul_right hpos
-  calc R.relIndex (B ⊔ R) * (Nat.card R * Nat.card (B ⊓ R : Subgroup G))
-      = Nat.card (B ⊔ R : Subgroup G) * Nat.card (B ⊓ R : Subgroup G) := by rw [← h1]; ring
-    _ = R.relIndex B * (Nat.card R * Nat.card (B ⊓ R : Subgroup G)) := by rw [h4, ← h3]; ring
-
-theorem isSylowTwoOf_sup_of_inf [Finite G] {B R : Subgroup G}
-    (hRN : R ≤ Subgroup.normalizer (B : Set G)) (hR : IsPGroup 2 R)
-    (hsyl : IsSylowTwoOf (R ⊓ B) B) : IsSylowTwoOf R (B ⊔ R) := by
-  refine ⟨le_sup_right, hR, ?_⟩
-  show ¬ 2 ∣ R.relIndex (B ⊔ R)
-  rw [relIndex_sup_eq_relIndex hRN, ← Subgroup.inf_relIndex_right]
-  exact hsyl.2.2
-
 variable [Finite G] {T L I : Subgroup G}
 
 theorem isSylowTwoOf_T1_sup (hyp : Hyp10 G T L I) :
     IsSylowTwoOf (Ch10.T1 T L) (L ⊔ Ch10.T1 T L) := by
-  refine isSylowTwoOf_sup_of_inf inf_le_right (hyp.fsu.sylow.1.to_le inf_le_left) ?_
+  refine S151S4.sylow_sup_of_normalizes inf_le_right (hyp.fsu.sylow.1.to_le inf_le_left) ?_
   have e : Ch10.T1 T L ⊓ L = T ⊓ L :=
     le_antisymm (inf_le_inf_right _ inf_le_left)
       (le_inf (le_inf inf_le_left (inf_le_right.trans Subgroup.le_normalizer)) inf_le_right)
@@ -72,7 +41,7 @@ theorem pCoreOf_L0T_le_pCoreOf (hyp : Hyp10 G T L I) :
 
 omit [Finite G] in
 theorem T1_le_normalizer_blockU : Ch10.T1 T L ≤ Subgroup.normalizer (blockU L : Set G) :=
-  SecA.le_normalizer_commutator
+  A5.le_normalizer_commutator
     (inf_le_right.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 L))
     inf_le_right
 
@@ -85,7 +54,7 @@ theorem blockU_eq_fsuUL (h113 : ASInputs.AS_C_1_13) (hyp : Hyp10 G T L I)
     (h113 G L (Ch10.T1 T L) (isSylowTwoOf_T1_sup hyp) inf_le_right hb.1).2.1 5 (Or.inr rfl) hb.2
   set C := Ch10.T1 T L ⊓ Subgroup.centralizer (L : Set G) with hC
   have hLU : L ≤ Subgroup.normalizer (blockU L : Set G) :=
-    SecA.le_normalizer_commutator (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 L)
+    A5.le_normalizer_commutator (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 L)
       Subgroup.le_normalizer
   have hle : fsuUL T L I ≤ blockU L := by
     have h1 : fsuVM T L I ≤ blockU L ⊔ C := by

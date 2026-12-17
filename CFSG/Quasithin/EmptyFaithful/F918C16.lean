@@ -27,14 +27,14 @@ theorem hZ_of_cComp_le {H K₀ : Subgroup G} (hodd : OddCoreModTwoTrivial H) (hK
     have hzL : (z : G) ∈ L := Subgroup.mem_subgroupOf.mp hz
     have hc := hcomm _ (hle L hL hzL)
     have hc' : (⟨x, hxH⟩ * z * ⟨x, hxH⟩⁻¹ * z⁻¹ : ↥H) ∈ CFSG.pCore 2 ↥H := by
-      rw [← subgroupOf_pCoreOf, Subgroup.mem_subgroupOf]
+      rw [← subgroupOf_pCoreOf_eq, Subgroup.mem_subgroupOf]
       exact hc
     have h2 : QuotientGroup.mk' (CFSG.pCore 2 ↥H) (⟨x, hxH⟩ * z * ⟨x, hxH⟩⁻¹ * z⁻¹) = 1 :=
       (QuotientGroup.eq_one_iff _).2 hc'
     simp only [map_mul, map_inv] at h2
     exact mul_inv_eq_one.mp (mul_inv_eq_one.mp (by simpa [mul_assoc] using h2))
   have h3 : (⟨x, hxH⟩ : ↥H) ∈ CFSG.pCore 2 ↥H := (QuotientGroup.eq_one_iff _).1 h1
-  rw [← subgroupOf_pCoreOf, Subgroup.mem_subgroupOf] at h3
+  rw [← subgroupOf_pCoreOf_eq, Subgroup.mem_subgroupOf] at h3
   exact h3
 
 end Center
@@ -253,7 +253,7 @@ theorem commutator_le_of_h7 (h : HypF918 T V L V₁ Vp H K) (hIU : I ≤ conjClo
       (X := conjClosure Vp H) (x := ⟨x, hUUN hx⟩) hx
     have hqm := secMk_mem_secImg (A := Subgroup.normalizer (V₁ : Set G)) (B := V₁)
       (X := conjClosure Vp H) (x := ⟨q, hUUN hq⟩) hq
-    have hc := isElemAbelian_comm hfa.out hxm hqm
+    have hc := StandardType.a8nr_comm_of_mem hfa.out hxm hqm
     exact commutator_mem_of_secMk_commute (A := Subgroup.normalizer (V₁ : Set G)) (B := V₁)
       (x := ⟨x, hUUN hx⟩) (y := ⟨q, hUUN hq⟩) hc
   have hUK₀ : ⁅conjClosure Vp H, conjClosure K T⁆ ≤ conjClosure I H := by

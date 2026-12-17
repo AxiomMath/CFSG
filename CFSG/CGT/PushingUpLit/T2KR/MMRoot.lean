@@ -38,7 +38,7 @@ theorem exists_rootGrp_le {f : ℕ} (hf : Nat.card F = 2 ^ f)
       nlinarith
     have hodd : ¬ 2 ∣ (2 ^ f) ^ 2 - 1 := by omega
     have hne : (2 ^ f) ^ 2 - 1 ≠ 0 := by omega
-    rw [Nat.factorization_mul (by positivity) hne, Finsupp.add_apply,
+    rw [Nat.factorization_mul (by positivity) hne, add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd hodd, add_zero]
   obtain ⟨p, hp⟩ := exists_point_eq_rootGrp Nat.prime_two hf (P := P.toSubgroup) hP
@@ -259,7 +259,7 @@ theorem card_CV_eq (X : Subgroup G) (hX : X ≤ L ⊔ QM L M) (hX2 : ∀ x ∈ X
     (hne : ¬ X ≤ QM L M) :
     Nat.card ↥(blockU L ⊓ Subgroup.centralizer (X : Set G)) = Nat.card (Fq n) := by
   obtain ⟨p, hp⟩ := H.exists_root_point X hX hX2
-  obtain ⟨x, hxX, hxQ⟩ := IsConcreteLE.not_le_iff_exists.1 hne
+  obtain ⟨x, hxX, hxQ⟩ := not_le_iff_exists_mem_notMem.1 hne
   have hXM : X ≤ M := hX.trans (H.LQ_le)
   have hρ : ∀ y (hy : y ∈ X), H.rho ⟨y, hX hy⟩ ∈ rootGrp p := fun y hy => hp ⟨⟨y, hy⟩, rfl⟩
   have hx1 : H.rho ⟨x, hX hxX⟩ ≠ 1 := fun h => hxQ ((H.rho_eq_one_iff ⟨x, hX hxX⟩).1 h)

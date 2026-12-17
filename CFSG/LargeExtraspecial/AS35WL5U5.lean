@@ -4,6 +4,9 @@ public import CFSG.LargeExtraspecial.AS35WList
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FL5Block
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FU5
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FU3Card
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -60,22 +63,12 @@ theorem W2Data.card_dvd_of_le {X : Type} [Group X] {z : X} (hz : W2Data X z) {H 
     (hH : H ≤ centralizer ({z} : Set X)) : Nat.card H ∣ 2 ^ 8 * 3 ^ 2 * 5 :=
   (Subgroup.card_dvd_of_le hH).trans hz.card_dvd
 
-theorem ne_two_of_mod_four {p f : ℕ} (hf : 1 ≤ f) (h : p ^ f % 4 = 3 ∨ p ^ f % 4 = 1) :
-    p ≠ 2 := by
-  rintro rfl
-  obtain ⟨g, rfl⟩ : ∃ g, f = g + 1 := ⟨f - 1, by omega⟩
-  rcases g with _ | g
-  · simp at h
-  · have : 2 ^ (g + 1 + 1) = 4 * 2 ^ g := by ring
-    rw [this] at h
-    omega
-
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.LinearFlag
   CFSG.GH74.GLS.Stage2.Signalizer in
 theorem l5W2Input : L5W2Input := by
   intro X _ _ p f hp hf hq h z hz
   exfalso
-  have hp2 : p ≠ 2 := ne_two_of_mod_four hf (Or.inl hq)
+  have hp2 : p ≠ 2 := ne_two_of_pow_mod_four hf (Or.inl hq)
   obtain ⟨K, _, _, hK, ⟨e⟩⟩ := LinearCover.exists_mulEquiv_projectiveSL_of_lieModel h
   have hz' := hz.map e
   obtain ⟨g, hg⟩ := proj_surjective 5 K (e z)
@@ -110,7 +103,7 @@ open CFSG.GH74.GLS.Stage2.Signalizer CFSG.ClassicalGroups.UnitaryFlag in
 theorem u5W2Input : U5W2Input := by
   intro X _ _ p f hp hf hq h z hz
   exfalso
-  have hp2 : p ≠ 2 := ne_two_of_mod_four hf (Or.inr hq)
+  have hp2 : p ≠ 2 := ne_two_of_pow_mod_four hf (Or.inr hq)
   obtain ⟨K, _, _, hdat, -, ⟨e⟩⟩ := Odd87.exists_unitaryData_equiv hp hf h
   have hz' := hz.map e
   have hz2 : e z ^ 2 = 1 := by

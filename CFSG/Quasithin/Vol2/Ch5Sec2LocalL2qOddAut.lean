@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch5Sec2LocalLem522NeC2Z
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2KleinFourCentralizerEqSelf
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.GW1965
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListL2
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -333,7 +334,7 @@ theorem factL2qOddAutNormalizes_holds :
         Subgroup.centralizer ((S' : Subgroup ↥R) : Set ↥R) := by
       intro x hx
       have hxN : (x : Q) ∈ N := by
-        refine mem_normalizer_of_conj_mem' fun y hy => ?_
+        refine mem_normalizer_of_forall_conj_mem fun y hy => ?_
         have h1 : (⟨y, hPR' hy⟩ : ↥R) ∈ ((S' : Subgroup ↥R) : Set ↥R) := by
           rw [hS']
           exact hy

@@ -7,6 +7,8 @@ import CFSG.RankThree.PartTwo.Sec14.Item14Tools
 import CFSG.RankThree.PartTwo.Sec13.Item134Residual
 import CFSG.RankThree.PartTwo.Sec13.Item13Sporadic
 import CFSG.RankThree.PartTwo.Sec19.Step1914Tri
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -83,7 +85,7 @@ theorem exists_pair_of_twin_big {A : Subgroup G} {c : G} {L : Subgroup G} (h : S
     have hxO : (⟨x, hYH hxY⟩ : ↥(M ⊔ A)) ∈ CFSG.pPrimeCore 3 ↥(M ⊔ A) :=
       h0 (Subgroup.mem_subgroupOf.mpr hxY)
     have hx1 : (⟨x, hYH hxY⟩ : ↥(M ⊔ A)) = 1 := by
-      refine Sec13.eq_one_of_pow_three_pow_of_not_dvd
+      refine eq_one_of_mem_of_pow_three_pow
         ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp CFSG.pPrimeCore_coprime_card) hxO
         (k := 1) ?_
       apply Subtype.ext
@@ -236,7 +238,7 @@ theorem twinTypesAt_of_big
           Group.IsPerfect W → W ≠ ⊥ → W ≤ V₀ → Nat.card W = 60 := by
         intro W hW hWp hW1 hWV
         rw [eq_of_le_simple_factor hA5Z eV hW hWp hW1 hWV, Nat.card_congr eV.toEquiv,
-          card_alternatingGroup_five]
+          card_alternatingGroup_fin_five]
       rcases le_or_le_of_commutator_eq_bot hsup hcomm hψ₁ hk₁ (φ₁ := MonoidHom.id ↥U₀)
           Function.surjective_id (ψ₂ := MonoidHom.id (alternatingGroup (Fin 5)))
           Function.surjective_id (hid _) (φ₂ := eV.symm.toMonoidHom) eV.symm.surjective hU hUp
@@ -287,11 +289,11 @@ theorem twinTypesAt_of_big
       ⟨⟨ψ₁⟩, ⟨ψ₂⟩⟩ | ⟨⟨ψ₁⟩, ⟨ψ₂⟩⟩
     · have h1 := Nat.card_congr ψ₁.toEquiv
       have h2 := Nat.card_congr ψ₂.toEquiv
-      rw [hcU, hcard, ← hcV, h2, card_alternatingGroup_five, CFSG.Sporadic.J2.card_J2] at h1
+      rw [hcU, hcard, ← hcV, h2, card_alternatingGroup_fin_five, CFSG.Sporadic.J2.card_J2] at h1
       norm_num at h1
     · have h1 := Nat.card_congr ψ₁.toEquiv
       have h2 := Nat.card_congr ψ₂.toEquiv
-      rw [hcU, hcard, ← hcV, h2, card_alternatingGroup_five, CFSG.Sporadic.J2.card_J2] at h1
+      rw [hcU, hcard, ← hcV, h2, card_alternatingGroup_fin_five, CFSG.Sporadic.J2.card_J2] at h1
       norm_num at h1
   ·
     exact (claim153TwinCase7_of_item148R h148 G A c L hR Y hY hE M hM hMY hAN h7').elim

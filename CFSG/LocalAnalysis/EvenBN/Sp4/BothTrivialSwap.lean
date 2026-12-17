@@ -69,11 +69,11 @@ theorem odd_of_conj_mul_pow_maps_rootU {g : antiSp K} {j : ℕ}
     obtain ⟨b, hb⟩ := h1
     have hb0 : b ≠ 0 := by
       rintro rfl
-      rw [uElt_zero_eq_one, mul_inv_eq_one] at hb
+      rw [UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one, mul_inv_eq_one] at hb
       have h2 : uElt (0 : K) 0 1 0 = 1 := by
         have := congrArg (fun y => g⁻¹ * y) hb
         simpa using this
-      rw [← uElt_zero_eq_one] at h2
+      rw [← UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one] at h2
       exact one_ne_zero (uElt_inj h2).2.2.1
     apply mul_uElt_ne_of_ne_zero g⁻¹ (c := 1) hb0
     calc g⁻¹ * uElt 0 b 0 0 = g⁻¹ * (g * uElt 0 0 1 0 * g⁻¹) := by rw [hb]

@@ -22,7 +22,7 @@ variable {G : Type} [Group G] [Finite G]
 omit [Finite G] in
 theorem barPCore_normal (z : G) : (barPCore z).Normal := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact Subgroup.Normal.map pCore_normal (toBar z) (toBar_surjective z)
+  exact Subgroup.Normal.map pCore_normal (toBar z) (Stage1.Thm6.Prod.toBar_surj z)
 
 omit [Finite G] in
 theorem barPCore_isPGroup (z : G) : IsPGroup 2 ↥(barPCore z) := by
@@ -105,11 +105,11 @@ theorem isSolvable_cen_of_m12 (h : Stage1M12 G z S) : Group.IsSolvable ↥(Cen z
   have hQs : Group.IsSolvable (CentralizerBar z ⧸ WBar z) :=
     Group.isSolvable_of_isSolvable_injective (f := e.toMonoidHom) e.injective
   have hC : Group.IsSolvable (CentralizerBar z) :=
-    CFSG.isSolvable_of_normal_subgroup_and_quotient (WBar z)
+    Group.isSolvable_of_subgroup_quotient (WBar z)
   have hodd : Odd (Nat.card ↥(pPrimeCore 2 ↥(Cen z))) :=
     Nat.coprime_two_left.mp (pPrimeCore_coprime_card (p := 2) (G := ↥(Cen z)))
   have hO : Group.IsSolvable ↥(pPrimeCore 2 ↥(Cen z)) := CFSG.FeitThompson.isSolvable_of_odd_natCard _ hodd
-  exact CFSG.isSolvable_of_normal_subgroup_and_quotient (pPrimeCore 2 ↥(Cen z))
+  exact Group.isSolvable_of_subgroup_quotient (pPrimeCore 2 ↥(Cen z))
 
 theorem exists_unique_inv {k : Kind} (ctx : Stage2Ctx G z k S)
     (hns : ¬ Group.IsSolvable ↥(Cen z)) : UniqueInvCover z := by

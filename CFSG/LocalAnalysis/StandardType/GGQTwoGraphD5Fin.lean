@@ -3,6 +3,7 @@ module
 public import Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 public import Mathlib.Data.ZMod.Basic
 import CFSG.Mathlib.Decide.Bounded
+import CFSG.Mathlib.MeasureTheory.Constructions.Cylinders
 
 public section
 
@@ -11,7 +12,7 @@ namespace CFSG.StandardType
 @[expose] def ggg5_C : Fin 5 → Fin 5 → ZMod 3 :=
   ![![2, 2, 0, 0, 0], ![2, 2, 2, 0, 0], ![0, 2, 2, 2, 2], ![0, 0, 2, 2, 0], ![0, 0, 2, 0, 2]]
 
-theorem ggg5_C_eq (i j : Fin 5) : ((CartanMatrix.D 5 i j : ℤ) : ZMod 3) = ggg5_C i j := by
+theorem ggg5_C_eq (i j : Fin 5) : ((CartanMatrix.D 5 i.rev j.rev : ℤ) : ZMod 3) = ggg5_C i j := by
   fin_cases i <;> fin_cases j <;> simp [CartanMatrix.D, ggg5_C] <;> decide
 
 @[expose] def ggg5_S (j : Fin 5) (v : Fin 5 → ZMod 3) : Fin 5 → ZMod 3 :=
@@ -93,9 +94,6 @@ theorem ggg5_T_y (g gi : Fin 5 → Fin 5) (hg : ggg5_pair g gi) (s t : ZMod 3)
   rcases hg with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> rcases hs with rfl | rfl <;>
     rcases ht with rfl | rfl <;> decide +kernel
 
-theorem ggg5_eta (v : Fin 5 → ZMod 3) : v = ![v 0, v 1, v 2, v 3, v 4] := by
-  funext i; fin_cases i <;> rfl
-
 @[expose] noncomputable def ggg5_Tl (g : Fin 5 → Fin 5) (s t : ZMod 3) :
     (Fin 5 → ZMod 3) →ₗ[ZMod 3] (Fin 5 → ZMod 3) :=
   Fintype.linearCombination (ZMod 3) (ggg5_img g s t)
@@ -117,7 +115,7 @@ theorem ggg5_T_inv (g gi : Fin 5 → Fin 5) (hg : ggg5_pair g gi) (s t : ZMod 3)
         (![a, b, c, d, e] : Fin 5 → ZMod 3) := by
     rcases hg with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> rcases hs with rfl | rfl <;>
       rcases ht with rfl | rfl <;> decide +kernel
-  rw [ggg5_eta v]
+  rw [vec5_eq v]
   exact key _ _ _ _ _
 
 theorem ggg5_cert (g gi : Fin 5 → Fin 5) (hg : ggg5_pair g gi) (s t : ZMod 3)

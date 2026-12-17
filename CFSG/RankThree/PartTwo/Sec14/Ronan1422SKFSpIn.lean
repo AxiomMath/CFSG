@@ -10,7 +10,6 @@ public import CFSG.RankThree.PartTwo.KFacts.K72Centralizer
 public import CFSG.RankThree.PartTwo.Sec4.Item47Bridges
 public import CFSG.RankThree.PartTwo.Sec6.BThreeCensusSp4Main
 public import CFSG.RankThree.PartTwo.Sec8.Item812Res10ProofSp48
-public import CFSG.Foundations
 public import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Coordinator.KF148Sig.Transport
 public import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedField
@@ -21,9 +20,12 @@ public import CFSG.RankThree.PartTwo.Sec4.Item47Statement
 public import CFSG.RankThree.PartTwo.Sec4.Item47Witness
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiItem411
 public import CFSG.RankThree.PartTwo.Sec4.ProjSLEquiv
-public import Certificates.Certificate3029
-public import Certificates.Certificate3086
-public import Certificates.Certificate3139
+import CFSG.Mathlib.Algebra.Quandle
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+public import Certificates.Data.CFSGNative.Mathieu.M22
+public import Certificates.Data.CFSGNative.J2.Certificate
+public import Certificates.Data.CFSGNative.Mathieu.M12
+import CFSG.Shared.Models.PGLOrders
 
 public section
 
@@ -150,14 +152,6 @@ theorem sp48_nonempty_mulEquiv {Y : Type} [Group Y] {J N : Subgroup Y}
   exact ⟨(Subgroup.subgroupOfEquivOfLe hNJ).symm.trans
     (((N.subgroupOf J).equivMapOfInjective eJ.toMonoidHom eJ.injective).trans eS)⟩
 
-theorem sp48_pow_nine_mult : ∀ g : Multiplicative (ZMod 9 × ZMod 9), g ^ 9 = 1 := by
-  decide
-
-theorem sp48_card_three_mult :
-    Nat.card {g : Multiplicative (ZMod 9 × ZMod 9) // g ^ 3 = 1} = 9 := by
-  rw [Nat.card_eq_fintype_card]
-  decide
-
 theorem sp48_mem_of_three_torsion {H : Subgroup (Multiplicative (ZMod 9 × ZMod 9))}
     (hH : ∀ h ∈ H, h ^ 3 = 1) (hcard : Nat.card H = 9) :
     ∀ g : Multiplicative (ZMod 9 × ZMod 9), g ^ 3 = 1 → g ∈ H := by
@@ -165,7 +159,7 @@ theorem sp48_mem_of_three_torsion {H : Subgroup (Multiplicative (ZMod 9 × ZMod 
     MonoidHom.ker (powMonoidHom 3 : Multiplicative (ZMod 9 × ZMod 9) →*
       Multiplicative (ZMod 9 × ZMod 9))
   have hΩ : Nat.card Ω = 9 :=
-    (Nat.card_congr (Equiv.subtypeEquivRight fun g => Iff.rfl)).trans sp48_card_three_mult
+    (Nat.card_congr (Equiv.subtypeEquivRight fun g => Iff.rfl)).trans card_cube_zmod9sq
   have heq : H = Ω := Subgroup.eq_of_le_of_card_ge (fun h hh => hH h hh) (by omega)
   intro g hg
   rw [heq]
@@ -263,7 +257,7 @@ theorem sp48_sylow_inputs {Y : Type} [Group Y] [Finite Y] {J : Subgroup Y} (hJn 
   · intro x hx
     have h1 : (⟨x, hx⟩ : ↥(P ⊓ J)) ^ 9 = 1 := by
       apply φ.injective
-      rw [map_pow, sp48_pow_nine_mult (φ ⟨x, hx⟩), map_one]
+      rw [map_pow, pow_nine_zmod9sq (φ ⟨x, hx⟩), map_one]
     exact congrArg Subtype.val h1
   · intro x hx hx3
     have hEJP : E ⊓ J ≤ P ⊓ J := fun y hy =>

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.SwapPartner.InputLShape
 public import CFSG.LocalAnalysis.OddStandard.SwapPartner.UAction
 
 import CFSG.LocalAnalysis.OddStandard.SwapPartner.TrichotomySetup
+import CFSG.Shared.LocalAnalysis.OddStandard.SwapPartner.InputLShape
 
 public section
 

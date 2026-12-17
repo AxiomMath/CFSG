@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenFifteenOuterPGL
 import CFSG.GroupTheory.PGL2Basic
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.GF2RepsC
+import CFSG.Shared.Quasithin.Background.F6SQTK
 
 public section
 

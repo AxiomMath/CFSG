@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.FS81.E7CentHeis
 public import CFSG.LocalAnalysis.SeitzReduction.E7PilotQ2OverlapCent
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -45,7 +46,7 @@ variable [CharP K 2]
 
 private theorem e7Cent_iform_sub_right (μ β : Fin (Tag.rank .E7) → ℤ) :
     iform (μ - β) d6HighRoot = iform μ d6HighRoot - iform β d6HighRoot := by
-  rw [sub_eq_add_neg, iform_add_left, iform_neg_left]
+  rw [sub_eq_add_neg, iform_add_left, HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst]
   ring
 
 omit [CharP K 2] in
@@ -189,10 +190,6 @@ private theorem e7Cent_rootSpan_commutator_le (k : ℤ) :
       exact (Subgroup.mem_normalizer_iff.1 (Subgroup.inv_mem _ (hN x hxr)) _).1
         (Subgroup.inv_mem _ (ih y hy))
 
-private theorem e7Cent_iform_d6HighRoot_self :
-    iform (d6HighRoot : Fin (Tag.rank .E7) → ℤ) d6HighRoot = 2 := by
-  decide
-
 private theorem e7Cent_sigma_commutator_mem_F {k : ℤ} {q : ModGL .E7 K}
     (hq : q ∈ e7CentF (K := K) k) :
     ⁅q, pinnedX .E7 K d6HighRoot (1 : K)⁆ ∈ e7CentF (K := K) (k + 2) := by
@@ -211,7 +208,7 @@ private theorem e7Cent_sigma_commutator_mem_F {k : ℤ} {q : ModGL .E7 K}
   have hμroot : μ ∈ rootFinset .E7 := mem_rootFinset.2 hμ.1
   have hzero : heisCoord .E7 K q (μ - d6HighRoot) = 0 :=
     e7Cent_coord_sub_eq_zero hq (by
-      rw [e7Cent_iform_d6HighRoot_self]
+      rw [E7Pilot.iform_d6HighRoot_self]
       omega)
   rw [e7Cent_heisCoord_commutator_sigma hq.1]
   simp only [shiftRoot, hμroot, ite_eq_left]
@@ -227,7 +224,7 @@ private theorem e7Cent_shift_sigma_eq_zero_of_F_zero {q : ModGL .E7 K}
   · rw [ite_eq_left hμroot]
     by_cases hμD : μ ∈ Deg1 .E7
     · have hlt : iform (μ - d6HighRoot) d6HighRoot < 0 := by
-        rw [e7Cent_iform_sub_right, e7Cent_iform_d6HighRoot_self]
+        rw [e7Cent_iform_sub_right, E7Pilot.iform_d6HighRoot_self]
         rcases e7Cent_deg1_iform_d6HighRoot hμD with h | h | h <;> omega
       by_cases hsub : μ - d6HighRoot ∈ Deg1 .E7
       · exact hq.2 (μ - d6HighRoot) hsub hlt
@@ -274,7 +271,7 @@ private theorem e7Cent_F_zero_of_sigma_commutator_mem_U {q : ModGL .E7 K}
     rcases e7Cent_deg1_iform_d6HighRoot hμ with h' | h' | h' <;> omega
   have hne : μ ≠ -d6HighRoot := by
     intro he
-    rw [he, iform_neg_left, e7Cent_iform_d6HighRoot_self] at hd
+    rw [he, HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst, E7Pilot.iform_d6HighRoot_self] at hd
     omega
   have hroot : IsRoot .E7 (μ + d6HighRoot) :=
     isRoot_add_of_iform_neg hμ.1 isRoot_d6HighRoot hne (by omega)
@@ -283,11 +280,6 @@ private theorem e7Cent_F_zero_of_sigma_commutator_mem_U {q : ModGL .E7 K}
   simp only [shiftRoot, hν, ite_eq_left, Pi.zero_apply] at hval
   have hsub : μ + d6HighRoot - d6HighRoot = μ := by abel
   rwa [hsub] at hval
-
-private theorem e7Cent_zmod2_zero_or_one (c : ZMod 2) : c = 0 ∨ c = 1 := by
-  rcases eq_or_ne c 0 with h | h
-  · exact Or.inl h
-  · exact Or.inr (((Nat.card_eq_two_iff' (0 : ZMod 2)).1 (by simp)).unique h one_ne_zero)
 
 private theorem e7Cent_mem_highRadical_of_mem_Qθ {x : ↥(adjointGroup .E7 (ZMod 2))}
     (hx : (x : ModGL .E7 (ZMod 2)) ∈ Qθ .E7 (ZMod 2)) :
@@ -316,7 +308,7 @@ private theorem e7Cent_commutator_pinnedX_mem_Wm {δ : Fin (Tag.rank .E7) → �
   let q : ↥(adjointGroup .E7 (ZMod 2)) :=
     ⟨pinnedX .E7 (ZMod 2) δ 1, pinnedX_mem_adjointGroup δ 1⟩
   have hqQ : (q : ModGL .E7 (ZMod 2)) ∈ Qθ .E7 (ZMod 2) :=
-    pinnedX_mem_Qθ_of_mem_Deg1 hδ 1
+    HardMathSupport.Foote.Coordinator.TwistedFrame.IrredE6Aux.pinnedX_mem_Qθ_of_Deg1 hδ 1
   have hqHR : q ∈ highRadical .E7 (ZMod 2) := e7Cent_mem_highRadical_of_mem_Qθ hqQ
   have hmem : ⁅q, e7CentSigma⁆ ∈
       fs81CommSet (highRadical .E7 (ZMod 2)) e7CentSigma := ⟨q, hqHR, rfl⟩
@@ -328,7 +320,7 @@ private theorem e7Cent_commutator_pinnedX_mem_Wm {δ : Fin (Tag.rank .E7) → �
 private theorem e7Cent_Uθ_le_Wm : Uθ .E7 (ZMod 2) ≤ e7CentWm := by
   intro u hu
   obtain ⟨c, rfl⟩ := mem_rootSubgroup.1 hu
-  rcases e7Cent_zmod2_zero_or_one c with rfl | rfl
+  rcases zmod2_cases c with rfl | rfl
   · rw [pinnedX_zero]
     exact Subgroup.one_mem _
   · exact e7Cent_highInv_mem_Wm
@@ -359,7 +351,7 @@ private theorem e7Cent_F_one_le_rootSpan :
 private theorem e7Cent_commutator_pinnedX_mem_Qθ {δ : Fin (Tag.rank .E7) → ℤ}
     (hδ : δ ∈ Deg1 .E7) :
     ⁅pinnedX .E7 K δ 1, pinnedX .E7 K d6HighRoot (1 : K)⁆ ∈ Qθ .E7 K := by
-  have hq : pinnedX .E7 K δ 1 ∈ Qθ .E7 K := pinnedX_mem_Qθ_of_mem_Deg1 hδ 1
+  have hq : pinnedX .E7 K δ 1 ∈ Qθ .E7 K := HardMathSupport.Foote.Coordinator.TwistedFrame.IrredE6Aux.pinnedX_mem_Qθ_of_Deg1 hδ 1
   have hqinv : (pinnedX .E7 K δ 1)⁻¹ ∈ Qθ .E7 K := Subgroup.inv_mem _ hq
   have hconj := e7Cent_conj_d6HighRoot (K := K) hqinv
   have hcomm : ⁅pinnedX .E7 K δ 1, pinnedX .E7 K d6HighRoot (1 : K)⁆ =
@@ -375,7 +367,7 @@ private theorem e7Cent_pinnedX_D1_mem_Wm {α : Fin (Tag.rank .E7) → ℤ}
     pinnedX .E7 (ZMod 2) α 1 ∈ e7CentWm := by
   have hne : α ≠ d6HighRoot := by
     intro he
-    rw [he, e7Cent_iform_d6HighRoot_self] at hα1
+    rw [he, E7Pilot.iform_d6HighRoot_self] at hα1
     omega
   set δ : Fin (Tag.rank .E7) → ℤ := α - d6HighRoot with hδdef
   have hδroot : IsRoot .E7 δ := by
@@ -390,13 +382,13 @@ private theorem e7Cent_pinnedX_D1_mem_Wm {α : Fin (Tag.rank .E7) → ℤ}
     ⁅pinnedX .E7 (ZMod 2) δ 1, pinnedX .E7 (ZMod 2) d6HighRoot 1⁆ with hq₁
   set q₂ : ModGL .E7 (ZMod 2) := pinnedX .E7 (ZMod 2) α 1 with hq₂
   have hqQ : pinnedX .E7 (ZMod 2) δ 1 ∈ Qθ .E7 (ZMod 2) :=
-    pinnedX_mem_Qθ_of_mem_Deg1 hδD 1
+    HardMathSupport.Foote.Coordinator.TwistedFrame.IrredE6Aux.pinnedX_mem_Qθ_of_Deg1 hδD 1
   have hq₁Q : q₁ ∈ Qθ .E7 (ZMod 2) := by
     rw [hq₁]
     exact e7Cent_commutator_pinnedX_mem_Qθ hδD
   have hq₂Q : q₂ ∈ Qθ .E7 (ZMod 2) := by
     rw [hq₂]
-    exact pinnedX_mem_Qθ_of_mem_Deg1 hαD 1
+    exact HardMathSupport.Foote.Coordinator.TwistedFrame.IrredE6Aux.pinnedX_mem_Qθ_of_Deg1 hαD 1
   have hw : q₁ ∈ e7CentWm := by
     rw [hq₁]
     exact e7Cent_commutator_pinnedX_mem_Wm hδD
@@ -423,7 +415,7 @@ private theorem e7Cent_rootSpan_D1_le_Wm :
   rw [rootSpan_eq_closure (ZMod 2) _]
   refine (Subgroup.closure_le _).2 ?_
   rintro x ⟨α, hα, c, rfl⟩
-  rcases e7Cent_zmod2_zero_or_one c with rfl | rfl
+  rcases zmod2_cases c with rfl | rfl
   · rw [pinnedX_zero]
     exact Subgroup.one_mem _
   · rcases hα with ⟨hαD, hα1⟩ | hαθ
@@ -526,20 +518,6 @@ private theorem e7Cent_alpha7_gen_commutator_mem_U {γ : Fin (Tag.rank .E7) → 
     ring
 
 omit [CharP K 2] in
-private theorem e7Cent_rootSpan_pair (α : Fin (Tag.rank .E7) → ℤ) :
-    rootSpan .E7 K {α, -α} = rootSubgroup .E7 K α ⊔ rootSubgroup .E7 K (-α) := by
-  refine le_antisymm ?_ ?_
-  · rw [rootSpan_eq_closure K _]
-    refine (Subgroup.closure_le _).2 ?_
-    rintro x ⟨β, hβ, c, rfl⟩
-    rw [Set.mem_insert_iff, Set.mem_singleton_iff] at hβ
-    rcases hβ with rfl | rfl
-    · exact Subgroup.mem_sup_left (Subgroup.subset_closure ⟨c, rfl⟩)
-    · exact Subgroup.mem_sup_right (Subgroup.subset_closure ⟨c, rfl⟩)
-  · exact sup_le (rootSubgroup_le_rootSpan_of_mem (Set.mem_insert _ _))
-      (rootSubgroup_le_rootSpan_of_mem (Set.mem_insert_of_mem _ rfl))
-
-omit [CharP K 2] in
 private theorem e7Cent_rootSpan_alpha7_centralizes_Uθ :
     rootSpan .E7 K ({e7Alpha7, -e7Alpha7} : Set (Fin (Tag.rank .E7) → ℤ)) ≤
       Subgroup.centralizer (Uθ .E7 K : Set (ModGL .E7 K)) := by
@@ -550,7 +528,7 @@ private theorem e7Cent_rootSpan_alpha7_centralizes_Uθ :
       · exact ⟨isRoot_single .E7 6, by decide⟩
       · rw [Set.mem_singleton_iff] at hα
         subst hα
-        exact ⟨IsRoot.neg (isRoot_single .E7 6), by rw [iform_neg_left]; decide⟩)
+        exact ⟨IsRoot.neg (isRoot_single .E7 6), by rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst]; decide⟩)
   intro x hx
   refine Subgroup.mem_centralizer_iff.2 fun u hu => ?_
   exact Subgroup.mem_centralizer_iff.1 (h hx) u (Subgroup.mem_sup_left hu)
@@ -685,7 +663,7 @@ private theorem e7Cent_mem_rootSpan_pair_of_mem_A1 {x : ↥(adjointGroup .E7 (ZM
     (x : ModGL .E7 (ZMod 2)) ∈
       rootSpan .E7 (ZMod 2) ({e7Alpha7, -e7Alpha7} : Set (Fin (Tag.rank .E7) → ℤ)) := by
   have h := Subgroup.mem_subgroupOf.1 hx
-  rw [e7Cent_rootSpan_pair (K := ZMod 2) e7Alpha7]
+  rw [E7Pilot.rootSpan_pair_E7 (K := ZMod 2) e7Alpha7]
   exact h
 
 private theorem e7CentS_centralizes_sigma {s : ↥(adjointGroup .E7 (ZMod 2))}
@@ -710,7 +688,7 @@ private theorem e7CentA1_centralizes_sigma {x : ↥(adjointGroup .E7 (ZMod 2))}
       · exact ⟨isRoot_single .E7 6, by decide⟩
       · rw [Set.mem_singleton_iff] at hα
         subst hα
-        exact ⟨IsRoot.neg (isRoot_single .E7 6), by rw [iform_neg_left]; decide⟩)
+        exact ⟨IsRoot.neg (isRoot_single .E7 6), by rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst]; decide⟩)
   have hσ : pinnedX .E7 (ZMod 2) d6HighRoot 1 ∈
       (rootSubgroup .E7 (ZMod 2) d6HighRoot ⊔
         rootSubgroup .E7 (ZMod 2) (-d6HighRoot) : Subgroup (ModGL .E7 (ZMod 2))) :=
@@ -842,7 +820,7 @@ private theorem e7CentS_isPGroup : IsPGroup 2 e7CentS := by
   have hP : IsPGroup 2 (rootSpan .E7 (ZMod 2) (radicalRoots .E7 d6HighRoot)) :=
     isPGroup_rootSpan_radicalRoots 2 (Or.inr (Or.inl rfl)) isRoot_d6HighRoot
   have hle : rootSpan .E7 (ZMod 2) (radicalRoots .E7 d6HighRoot) ≤
-      adjointGroup .E7 (ZMod 2) := rootSpan_le_adjointGroup' _
+      adjointGroup .E7 (ZMod 2) := HardMathSupport.Timmesfeld.LangTorus.outer_rootSpan_le_adjoint _
   have hroot : IsPGroup 2 ↥(rootRadical .E7 (ZMod 2) d6HighRoot) :=
     hP.of_equiv (Subgroup.subgroupOfEquivOfLe hle).symm
   exact (hroot.to_subgroup

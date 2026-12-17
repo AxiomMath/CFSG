@@ -160,7 +160,7 @@ theorem fixV_conjSup_eq_bot {L : Subgroup (MulAut W)} (hperf : Group.IsPerfect �
     rw [← hJ, hJtop]
     exact Subgroup.mem_map.2 ⟨⟨g, hg⟩, Subgroup.mem_top _, rfl⟩
   exact eq_bot_iff.2 (fun v hv => by
-    have : v ∈ fixV L := fixV_anti hLle hv
+    have : v ∈ fixV L := LocalAnalysis.UniquenessCase.PartTwo.s16t_blk_fixV_anti hLle hv
     rw [fixV_eq_bot_of_irr hirr hL] at this
     exact this)
 
@@ -223,8 +223,8 @@ theorem tight_chain_false (hW : ∀ w : W, w * w = 1) {L E : Subgroup (MulAut W)
       rw [h3, ← Nat.card_coe_set_eq] at h4
       exact h4
     have h5 := two_pow_five_le_index hW hirr hKL hKel e hgen11 hK3
-    have hFK : fixV E ≤ fixV K := fixV_anti inf_le_left
-    have hF'K : fixV (conjSub (ĝ : MulAut W) E) ≤ fixV K := fixV_anti inf_le_right
+    have hFK : fixV E ≤ fixV K := LocalAnalysis.UniquenessCase.PartTwo.s16t_blk_fixV_anti inf_le_left
+    have hF'K : fixV (conjSub (ĝ : MulAut W) E) ≤ fixV K := LocalAnalysis.UniquenessCase.PartTwo.s16t_blk_fixV_anti inf_le_right
     exact index_inf_le_of_le hFK hF'K hidx ((index_fixV_conjSub _ _).trans hidx)
       (by simpa using h5)
   obtain ⟨ĝ₂, h2⟩ := redHom_surjective L e g₂
@@ -251,7 +251,7 @@ theorem tight_chain_false (hW : ∀ w : W, w * w = 1) {L E : Subgroup (MulAut W)
       (fixV E ⊓ fixV (conjSub (ĝ₃ : MulAut W) E)) = ⊥ := by
     rw [← hbot]
     ext v
-    simp only [conjSup, liftW, List.map_cons, List.map_nil, Subgroup.coe_one, fixV_sup, fixV_bot,
+    simp only [conjSup, liftW, List.map_cons, List.map_nil, Subgroup.coe_one, LocalAnalysis.RankThreeUC.fixV_sup_RT, CGT.PushingUpLit.CGT6.fixV_bot,
       hc1, Subgroup.mem_inf, Subgroup.mem_top, and_true]
     tauto
   have h256 := index_inf_inf_le (F := fixV E) inf_le_left inf_le_left hidx hX hY

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.Stellmacher.L3YC.Row4AFinal
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.L3YC.Row4AStep1
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.L3YC.Row4AStep2
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.L3YC.L3YCRow4AMain
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -43,7 +44,7 @@ theorem row4a_false
     rw [Subgroup.mem_centralizer_singleton_iff]
     exact Subgroup.mem_centralizer_iff.mp (Subgroup.mem_inf.mp hc₀).2 l hl
   have hev : CFSG.Assembly.evenRank G ≤ 2 := c.ctx.hyp.hyp.qtfe.qtke.2.2
-  have hCQ := (row4a_cq_le_pCore hLH hLL₁ le_sup_left (CD.L3YC.sup_le_normalizer hSL) hq hperf h4
+  have hCQ := (row4a_cq_le_pCore hLH hLL₁ le_sup_left (sup_le_normalizer_L hSL) hq hperf h4
     h42).2
   have h3 := row4a_three_mem_centralizer hc₀1 hc₀2 hev hL₁n h42
   have hB3 : IsPSL 3 2 1 (ModO2 (modO2Image (Subgroup.centralizer ({c₀} : Set G)) L)) :=

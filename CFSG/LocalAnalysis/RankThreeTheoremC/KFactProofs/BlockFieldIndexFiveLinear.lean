@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockLinCuts
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.BlockFieldIndexFiveAbstract
 public import CFSG.Monster.B.TwoA.Base.ElemAut
 public import CFSG.RankThree.PartOne.S11d.OutLinear
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public section
 

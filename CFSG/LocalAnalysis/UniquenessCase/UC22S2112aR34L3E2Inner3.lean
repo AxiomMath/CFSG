@@ -33,7 +33,7 @@ private theorem uc22s2112r34_l3E2Inner3_fixed_odd {D : Data G} (hKF7 : KF7Use D)
   have hp2Y : p ^ 2 ∣ Nat.card ↥Y := hEc ▸ Subgroup.card_dvd_of_le hEY
   have hpY : p ∣ Nat.card ↥Y := (dvd_pow_self p two_ne_zero).trans hp2Y
   have hrank : 2 ≤ Open.pRank p (signalizerFixedSubgroup (inducedBarInfAutHom L ⟨y, hBN hy⟩)) :=
-    UC6S846.le_pRank' hp (hEY.trans hY) hEel hEc
+    GLTheoremA.S11.y10xE_le_pRank hp (hEY.trans hY) hEel hEc
   have := hYs
   refine uc22s2112r34_false_of_fixed_odd hKF7 hH c hL hpσ hMs hy (hBN hy)
     (hy3 ▸ (Nat.prime_three : Nat.Prime 3)) (by rw [hy3]; norm_num) hpN hrank hY ?_

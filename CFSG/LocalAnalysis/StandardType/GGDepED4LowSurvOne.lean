@@ -12,22 +12,6 @@ open CFSG CFSG.Assembly
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private lemma l05nS1E_hlroots_reindex {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
-    [Module (ZMod p) V] {ι κ : Type} (e : ι ≃ κ) (r : κ → V ≃ₗ[ZMod p] V) (h : κ → V) :
-    ggHLRoots (fun i : ι => r (e i)) (fun i : ι => h (e i)) = ggHLRoots r h := by
-  ext v
-  constructor
-  · rintro ⟨w, hw, i, rfl⟩
-    exact ⟨w, by
-      rw [show Set.range (fun i : ι => r (e i)) = Set.range r from
-        Function.Surjective.range_comp e.surjective r] at hw
-      exact hw, e i, rfl⟩
-  · rintro ⟨w, hw, i, rfl⟩
-    exact ⟨w, by
-      rw [show Set.range (fun i : ι => r (e i)) = Set.range r from
-        Function.Surjective.range_comp e.surjective r]
-      exact hw, e.symm i, by simp⟩
-
 private lemma l05nS1_fixedJ_aux : ∀ v : GGDepAE 3 6,
     (ggDepAdot (ggDepELα 1) v = 0 → ggDepAdot (ggDepELα 2) v = 0 →
       ggDepAdot (ggDepELα 3) v = 0 → ggDepAdot (ggDepELα 4) v = 0 →
@@ -140,7 +124,7 @@ theorem ggDepELSurv1_cell {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
   let CK' : Matrix (Option {c : Fin 6 // GGDepED4In c})
       (Option {c : Fin 6 // GGDepED4In c}) ℤ := fun o o' => CK (F.symm o) (F.symm o')
   have hWMK' : GGIsWeylMatrix MK' := l05nDP4_weyl_reindex hWMK F
-  have hCK' : GGIntCartan MK' CK' := l05nBL_intCartan_reindex hCK F.symm
+  have hCK' : GGIntCartan MK' CK' := l05nTA_intCartan_reindex hCK F.symm
   have hsomeF : ∀ c : {c : Fin 6 // GGDepED4In c}, F.symm (some c) = Sum.inl (eJ.symm c) :=
     fun c => rfl
   have hnoneF : F.symm none = Sum.inr a := rfl
@@ -285,7 +269,7 @@ theorem ggDepELSurv1_cell {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
       funext i
       rw [← hθh i, LinearEquiv.symm_apply_apply]
     rw [h1]
-    exact l05nS1E_hlroots_reindex e (fun i : Λ => r (Sum.inl i))
+    exact l05nS1_hlroots_reindex e (fun i : Λ => r (Sum.inl i))
       (fun i : Λ => h (Sum.inl i))
   have hHL' : ∀ g ∈ Subgroup.closure (Set.range rF ∪ rN '' news), GGLinRefl g →
       g xV = xV → GGHLLines (ggHLRoots rF (fun i => θ.symm (ggDepELh i))) xV g := by
@@ -340,7 +324,7 @@ theorem ggDepELSurv1_cell {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
         have ht : t.1 = (ha, αa) := Set.mem_singleton_iff.mp t.2
         rw [ht, show ha = θ (h (Sum.inr a)) from rfl, LinearEquiv.symm_apply_apply]
     rw [← hf, ← hh]
-    exact l05nS1E_hlroots_reindex φ
+    exact l05nS1_hlroots_reindex φ
       (fun o : {i : Λ // i ≠ b₁ ∧ i ≠ b₂} ⊕ Λa => r (o.map Subtype.val id))
       (fun o : {i : Λ // i ≠ b₁ ∧ i ≠ b₂} ⊕ Λa => h (o.map Subtype.val id))
   exact ⟨θ, a, c0, ha, αa, lam, mu, news, rN, hθx, hθh, hθα, rfl, hleaf, hpairs, hha, hxne,

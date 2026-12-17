@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.QuatPack
 public import Certificates.Data.E4QuatCheck
 public import CFSG.Certificates.Kernel.Spor.RawOrbHead
+import CFSG.Batteries.Data.List.Basic
 
 public section
 
@@ -40,12 +41,6 @@ theorem beq_eq (hw : 0 < w) {P Q : Nat} {g h : Equiv.Perm (Fin n)} (hP : CRep n 
     · have e' := Nat.eq_of_beq_eq_true e
       subst e'
       exact absurd (Equiv.ext fun x => Fin.ext ((hP.1 x).symm.trans (hQ.1 x))) hgh
-
-theorem all_f2 {α β : Type} {R : α → β → Prop} {f : α → Bool} {g : β → Bool}
-    (hfg : ∀ a b, R a b → f a = g b) : ∀ {l₁ : List α} {l₂ : List β}, List.Forall₂ R l₁ l₂ →
-      l₁.all f = l₂.all g
-  | _, _, .nil => rfl
-  | _, _, .cons h t => by rw [List.all_cons, List.all_cons, hfg _ _ h, all_f2 hfg t]
 
 theorem any_f2 {α β : Type} {R : α → β → Prop} {f : α → Bool} {g : β → Bool}
     (hfg : ∀ a b, R a b → f a = g b) : ∀ {l₁ : List α} {l₂ : List β}, List.Forall₂ R l₁ l₂ →

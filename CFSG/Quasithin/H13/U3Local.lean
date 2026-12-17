@@ -4,6 +4,9 @@ public import CFSG.Quasithin.H13.U3LocalSylow
 public import CFSG.Quasithin.H13.AssemblyLocal
 public import CFSG.Quasithin.H13.Statements
 public import CFSG.Quasithin.SteinbergCBIrreducibleTI
+import CFSG.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.LocalCore
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -44,18 +47,6 @@ variable {G : Type} [Group G]
         normalizer (Q : Set G) ≤ normalizer (L : Set G) ∧
           UniqueMaxTwoLocal (normalizer (Q : Set G)) (normalizer (L : Set G))
 
-theorem pCoreOf_ne_bot_of_isFaithfulLocal {T L : Subgroup G} (hL : quasithinIsFaithfulLocal T L) :
-    pCoreOf 2 L ≠ ⊥ := by
-  intro h
-  apply hL.2.2.2
-  rw [quasithinV2, h]
-  have h1 : closure {z : G | z ∈ (⊥ : Subgroup G) ⊓ centralizer ((⊥ : Subgroup G) : Set G) ∧
-      z ^ 2 = 1} = ⊥ := by
-    rw [eq_bot_iff, closure_le]
-    rintro z ⟨⟨hz, -⟩, -⟩
-    exact hz
-  rw [h1, commutator_bot_left]
-
 theorem u3_original_local_maximality_and_unique_normalizer
     (hD : LocalDoubleEmbeddingExclusion) (h137 : Stmt13_1_7) (h1323 : Stmt13_1_2_three)
     (hord : FiveQuotientExactOrders) (hgrow : LocalTwoCoreQuotientStrictGrowth)
@@ -78,7 +69,7 @@ theorem u3_original_local_maximality_and_unique_normalizer
   obtain ⟨hle, heq⟩ := hgrow G T L K hs hnab hqtke hLf.1 hKmax.1 hLK hTL
   have hLKeq : L = K := heq.1 (by omega)
   subst hLKeq
-  have hO2 := pCoreOf_ne_bot_of_isFaithfulLocal hLf
+  have hO2 := Vol2.Ch11.SecE.pCoreOf_ne_bot_of_faithful hLf
   obtain ⟨h1, h2, h3⟩ := hA7 G T L hs hnab hqtke hsyl hKmax hTL hO2
   exact ⟨⟨hKmax, hLf⟩, hTL, h1, h2, h3⟩
 
@@ -103,7 +94,7 @@ theorem u3_selected_local_normalizer_and_TI
     have : IsSimpleGroup G := hH.simple
     refine lt_top_iff_ne_top.2 (ne_top_of_pCoreOf_ne_bot_of_simple hH.nonabelian ?_)
     intro hbot
-    have hO2 := pCoreOf_ne_bot_of_isFaithfulLocal hH.faithful
+    have hO2 := Vol2.Ch11.SecE.pCoreOf_ne_bot_of_faithful hH.faithful
     apply hO2
     rw [eq_bot_iff]
     have h1 : pCoreOf 2 L ≤ pCoreOf 2 M := by
@@ -125,7 +116,7 @@ theorem u3_selected_local_normalizer_and_TI
     SteinbergCB.irreducible_local_module_is_TI_in_local_normalizer hLM hLn hV1 hVe hLV hirr
   have hconj : ∀ m : G, MulAut.conj m⁻¹ • V = CFSG.conjugate V m := fun m => by
     ext x
-    rw [SteinbergCB.mem_conj_inv_smul_iff, mem_conjugate_iff']
+    rw [A7.mem_conj_smul_iff, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
   refine ⟨hMtop, hVM, fun m hm => ?_, fun U hU1 hUV H hH => hHM hVM U hU1 hUV H hH,
     fun v hv hv1 => ?_⟩
   · rcases hTI m hm with h | h

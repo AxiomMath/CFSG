@@ -41,11 +41,6 @@ theorem q2nPE_cell_eq_mul (w : W) :
     subst hy
     exact ⟨b₁, hb₁, b₂, hb₂, rfl⟩
 
-private theorem q2nPE_n_mem_simple_cell (i : Fin D.rank) :
-    n i ∈ bruhatCell hct ((cs).simple i) := by
-  rw [← nrep_simple hct i]
-  exact nrep_mem_bruhatCell hct _
-
 private theorem q2nPE_borel_mul_cell (w : W) :
     (borel D H : Set K) * bruhatCell hct w = bruhatCell hct w := by
   apply le_antisymm
@@ -68,7 +63,7 @@ private theorem q2nPE_borel_sub_simple_cell_mul_self (i : Fin D.rank) :
     (borel D H : Set K) ⊆
       bruhatCell hct ((cs).simple i) * bruhatCell hct ((cs).simple i) := by
   intro b hb
-  have hni := q2nPE_n_mem_simple_cell hct i
+  have hni := StandardType.SteinbergAut.n_mem_bruhatCell hct i
   have hT : n i * n i ∈ (borel D H : Set K) :=
     iSup_le_borel (by rw [← pow_two]; exact sq_n_mem_iSup hct i)
   have hsq : n i * n i ∈
@@ -106,7 +101,7 @@ private theorem q2nPE_simple_cell_sub_mul_self (i : Fin D.rank) :
     bruhatCell hct ((cs).simple i) ⊆
       bruhatCell hct ((cs).simple i) * bruhatCell hct ((cs).simple i) := by
   let S : Set K := bruhatCell hct ((cs).simple i) * bruhatCell hct ((cs).simple i)
-  have hni := q2nPE_n_mem_simple_cell hct i
+  have hni := StandardType.SteinbergAut.n_mem_bruhatCell hct i
   have hsqS : n i * n i ∈ S := Set.mul_mem_mul hni hni
   have hbi : ∀ c ∈ (borel D H : Set K), ∀ d ∈ (borel D H : Set K),
       ∀ g ∈ S, c * g * d ∈ S := by
@@ -200,7 +195,7 @@ theorem q2nPE_simple_cell_mul_add {w : W} {i : Fin D.rank} (hw : ¬ (cs).IsLeftD
     obtain ⟨b₁, hb₁, b₂, hb₂, rfl⟩ := hg
     rw [nrep_simple_mul hct hw]
     refine Set.mem_mul.2 ⟨b₁ * n i, ?_, nrep hct w * b₂, ?_, ?_⟩
-    · exact mul_mem_bruhatCell hct hb₁ (q2nPE_n_mem_simple_cell hct i)
+    · exact mul_mem_bruhatCell hct hb₁ (StandardType.SteinbergAut.n_mem_bruhatCell hct i)
     · exact mul_mem_bruhatCell_right hct (nrep_mem_bruhatCell hct w) hb₂
     · group
 

@@ -13,6 +13,7 @@ public import CFSG.Adapters.ClassicalCatalogLinearUnitary
 public import CFSG.RankThree.GF2n.Item310BridgesLie
 public import CFSG.RankThree.PartTwo.Sec19.SimsSolEvenEightTI
 public import CFSG.RankThree.PartTwo.Sec19.SimsSolEvenEightX
+import CFSG.Shared.CGT.Timmesfeld75.FinalNodeRest
 
 public section
 
@@ -40,17 +41,17 @@ theorem inCatalog_of_extraspecial_w4
     hW4 G S.nonab S.charTwo S.kProper z hz (hF ▸ hext) (by rw [hF, hcard])
   rcases h with h | h | h | h | h | h | h | h | h | h
   · exact CFSG.ClassicalModels.statedClassicalModel_PSL_inCatalog_all G 6 2 1
-      (CFSG.RankThree.GF2n.statedClassicalModel_of_lieModel (by decide) h)
+      (ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h)
   · exact CFSG.ClassicalModels.statedClassicalModel_PSU_inCatalog G 6 2 1
-      (CFSG.RankThree.GF2n.statedClassicalModel_of_lieModel (by decide) h)
+      (ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h)
   · exact CFSG.RankThree.GF2n.pOmegaPlusBridge G 4 2 1 le_rfl
-      (CFSG.RankThree.GF2n.statedClassicalModel_of_lieModel (by decide) h)
+      (ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h)
   · exact CFSG.RankThree.GF2n.pOmegaMinusBridge G 4 2 1 le_rfl
-      (CFSG.RankThree.GF2n.statedClassicalModel_of_lieModel (by decide) h)
+      (ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h)
   · exact CFSG.RankThree.GF2n.chevalleyEvenBridge_trialityD4 G 1
-      (CFSG.RankThree.GF2n.chevalleyExceptionalModel_of_lieModel (by decide) h)
+      (ComponentClassification.ExcSelector.chevalleyExceptionalModel_of_lieModel_tag (by decide) h)
   · exact CFSG.RankThree.GF2n.pOmegaPlusBridge G 4 3 1 le_rfl
-      (CFSG.RankThree.GF2n.statedClassicalModel_of_lieModel (by decide) h)
+      (ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h)
   · exact CFSG.RankThree.GF2n.sporadicBridge_Co2 G h
   · exact CFSG.RankThree.GF2n.sporadicBridge_Co1 G h
   · exact CFSG.RankThree.GF2n.sporadicBridge_Th G h

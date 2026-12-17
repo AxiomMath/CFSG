@@ -4,6 +4,9 @@ public import CFSG.HardMathSupport.Cooperstein.Coordinator.EightFive.ExitLargeEq
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.EightFive.ExitLargeFpf
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.EightFive.ExitQuot
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.EightFive.StepLarge
+import CFSG.Mathlib.Data.Finset.Card
+import CFSG.Mathlib.GroupTheory.GroupAction.OfQuotient
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -96,7 +99,7 @@ theorem exitLargeExotic : ExitLargeExotic := by
       push Not at h
       have hsub : orbit ((A.subgroupOf H).map ψ) (ι 0) ⊆ {ι 0} := by
         intro y hy
-        obtain ⟨g, hg, rfl⟩ := mem_orbit_iff_perm.1 hy
+        obtain ⟨g, hg, rfl⟩ := mem_orbit_perm_iff.1 hy
         exact h g hg
       have h2 := Set.ncard_le_ncard hsub (Set.finite_singleton _)
       rw [Set.ncard_singleton, ← Nat.card_coe_set_eq] at h2
@@ -125,7 +128,7 @@ theorem exitLargeExotic : ExitLargeExotic := by
     intro σ w hw
     have hx : ((autSubHom hKW (e σ) : ↥(autSub (largeK ψ ι R') W)) : MulAut ↥W) ∈ altPre ψW :=
       coe_mem_altPre_iff.2 (by rw [hψW, autSubLift_apply, he]; exact σ.2)
-    exact ⟨_, mul_inv_mem_commV hx ⟨w, hw⟩, rfl⟩
+    exact ⟨_, H13.M338.gen_mem_commV hx ⟨w, hw⟩, rfl⟩
   have hVP : ∀ σ : alternatingGroup (Fin 8), ∀ v, ρE σ v * v⁻¹ ∈ P := by
     intro σ v
     have key := sub_mem_of_perfect (commutator_alternatingGroup_eq_top
@@ -145,7 +148,7 @@ theorem exitLargeExotic : ExitLargeExotic := by
   have hfixle : ∀ σ τ : alternatingGroup (Fin 8), (σ : Perm (Fin 8)).IsThreeCycle → σ * τ = τ * σ →
       fixV (Subgroup.zpowers (ρE σ)) ≤ fixV (Subgroup.zpowers (ρE τ)) := by
     intro σ τ hσ hστ v hv
-    rw [mem_fixV_zpowers_iff] at hv ⊢
+    rw [Quasithin.mem_fixV_zpowers_iff_apply] at hv ⊢
     obtain ⟨u', hu', hu'eq⟩ := hVP τ v
     have hfix : ρE σ (ρE τ v * v⁻¹) = ρE τ v * v⁻¹ := by
       have hc : ρE σ * ρE τ = ρE τ * ρE σ := by rw [← map_mul, ← map_mul, hστ]
@@ -159,7 +162,7 @@ theorem exitLargeExotic : ExitLargeExotic := by
       have hmem : u' ∈ fixV (Subgroup.zpowers
           ((autSubHom hKW (e σ) : ↥(autSub (largeK ψ ι R') W)) : MulAut ↥W)) ⊓
             commV (altPre ψW) := by
-        refine ⟨mem_fixV_zpowers_iff.2 (Subtype.ext ?_), hu'⟩
+        refine ⟨Quasithin.mem_fixV_zpowers_iff_apply.2 (Subtype.ext ?_), hu'⟩
         rw [coe_autSubHom_apply]
         change ρE σ (u' : V) = u'
         rw [show (u' : V) = ρE τ v * v⁻¹ from hu'eq]

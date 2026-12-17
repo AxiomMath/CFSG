@@ -6,6 +6,7 @@ public import CFSG.Certificates.Kernel.SporSch.RuPairSound
 public import CFSG.Sporadic.Schreier.RuTreeElt
 import Certificates.Kernel.SporSch.Ru.I2250F
 import CFSG.Sporadic.Schreier.RuWitReps
+import CFSG.Certificates.Kernel.Spor.TabWords
 
 public section
 
@@ -19,11 +20,11 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KC.Misc.RuInv CFSG.KC.Misc.RuBase CFS
 theorem tr_unpack (P : Nat) : TR 4060 (tblOfArr (unpack 4060 12 P)) (apP P) := by
   have h := tr_tblOfArr (n := 4060) (a := unpack 4060 12 P) (by simp [unpack])
     (fun x hx => by
-      rw [Orb.unpack_get hx]
+      rw [SporSch.unpack_getT hx]
       exact Nat.lt_trans (CFSG.KS.PackFld.pg_lt 12 _ _) (by decide))
   refine ⟨h.1, fun x hx => ?_⟩
   rw [h.2 x hx]
-  exact Orb.unpack_get hx
+  exact SporSch.unpack_getT hx
 
 theorem bij_of_pk {P Q : Nat} (h : RuG.pk P Q = true) : Bij 4060 (apP P) (apP Q) := by
   obtain ⟨-, -, h3⟩ := Orb.permOK_facts h
@@ -78,7 +79,7 @@ theorem pairCheck : ruPairCheck = true := by
   simp only [ruPairCheck, pairTabG, pairTabH, Bool.and_eq_true]
   refine ⟨⟨invOK_of tG tGI bG, invOK_of tH tHI bH⟩, ?_⟩
   unfold CFSG.Sporadic.Schreier.Native.tblEq
-  rw [allIn_iff, e15]
+  rw [TW.allIn_iff, e15]
   intro y hy
   have k1 := tK.2 y hy
   have k2 := tR.2 y hy

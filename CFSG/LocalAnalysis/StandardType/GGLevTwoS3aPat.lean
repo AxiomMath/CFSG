@@ -190,21 +190,21 @@ theorem levTwoS3a_trans_F4 :
 
 theorem levTwoS3a_det_E8 (p : ℕ) (hp : p.Prime) (_hp2 : p ≠ 2) :
     ¬ (p : ℤ) ∣ (Tag.cartan Tag.E8).det := by
-  rw [det_cartan_E8]
+  rw [CFSG.LieType.Chevalley.det_cartan_E8]
   intro h
   have h1 : p ∣ 1 := by exact_mod_cast h
   exact hp.not_dvd_one h1
 
 theorem levTwoS3a_det_E7 (p : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) :
     ¬ (p : ℤ) ∣ (Tag.cartan Tag.E7).det := by
-  rw [det_cartan_E7]
+  rw [CFSG.LieType.Chevalley.det_cartan_E7]
   intro h
   have h1 : p ∣ 2 := by exact_mod_cast h
   exact hp2 (le_antisymm (Nat.le_of_dvd (by norm_num) h1) hp.two_le)
 
 theorem levTwoS3a_det_F4 (p : ℕ) (hp : p.Prime) (_hp2 : p ≠ 2) :
     ¬ (p : ℤ) ∣ (Tag.cartan Tag.F4).det := by
-  rw [det_cartan_F4]
+  rw [CFSG.LieType.Chevalley.det_cartan_F4]
   intro h
   have h1 : p ∣ 1 := by exact_mod_cast h
   exact hp.not_dvd_one h1

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch9KGFFSpModel
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListSp4
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 

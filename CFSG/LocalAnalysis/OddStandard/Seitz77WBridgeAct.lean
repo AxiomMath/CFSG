@@ -32,13 +32,13 @@ theorem mem_normalizer_E_of_normalizer_W {a : G} (ha : a ∈ A)
   have hat' : a * t * a⁻¹ = t := by rw [hat]; group
   refine Subgroup.mem_normalizer_fintype fun e he => ?_
   rcases S.mem_E_iff.mp he with hW | ⟨w, hw, rfl⟩
-  · exact mem_sup_left ((mem_normalizer_iff.mp hn e).mp hW)
+  · exact Subgroup.mem_sup_left ((mem_normalizer_iff.mp hn e).mp hW)
   · have : a * (w * t) * a⁻¹ = (a * w * a⁻¹) * t := by
       calc a * (w * t) * a⁻¹ = (a * w * a⁻¹) * (a * t * a⁻¹) := by group
         _ = (a * w * a⁻¹) * t := by rw [hat']
     rw [this]
-    exact mul_mem (mem_sup_left ((mem_normalizer_iff.mp hn w).mp hw))
-      (mem_sup_right (mem_zpowers t))
+    exact mul_mem (Subgroup.mem_sup_left ((mem_normalizer_iff.mp hn w).mp hw))
+      (Subgroup.mem_sup_right (mem_zpowers t))
 
 theorem Z_le_O : A ⊓ centralizer (A : Set G) ≤ O := by
   intro z hz
@@ -60,7 +60,7 @@ theorem Z_le_O : A ⊓ centralizer (A : Set G) ≤ O := by
     rw [S.O_sup]
     exact hzE
   obtain ⟨o, ho, e, he, hz_eq⟩ :=
-    mem_sup_of_forall_comm (fun o ho e he => S.O_comm ho he) hzOE
+    LocalAnalysis.RankThreeTheoremC.u3l42_decomp (fun o ho e he => S.O_comm ho he) hzOE
   have hoe : Commute o e := S.O_comm ho he
   have hzodd : Odd (orderOf z) :=
     S.odd_inf.of_dvd_nat (Subgroup.orderOf_dvd_natCard _ (Subgroup.mem_inf.mpr ⟨hzA, hzC⟩))

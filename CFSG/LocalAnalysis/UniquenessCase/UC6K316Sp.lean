@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UC6K316Frame
 public import CFSG.LocalAnalysis.UniquenessCase.UC6K316Flag
 public import CFSG.LieType.SeitzGeneration.OuterSpData
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.LinearAlgebra.Isomorphisms
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.RankThree.PartTwo.KFacts.AutPSp
 
 public section
 
@@ -15,44 +19,6 @@ open CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag (proj)
 section Sp
 
 variable {K : Type} [Field K] [Finite K]
-
-theorem eq_zero_or_eq_one_of_card_two (hK : Nat.card K = 2) (x : K) : x = 0 ∨ x = 1 := by
-  classical
-  by_contra h
-  push Not at h
-  have := Fintype.ofFinite K
-  have h3 : ({0, 1, x} : Finset K).card = 3 := by
-    rw [Finset.card_insert_of_notMem, Finset.card_pair h.2.symm]
-    simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-    exact ⟨zero_ne_one, h.1.symm⟩
-  have hle := Finset.card_le_univ ({0, 1, x} : Finset K)
-  rw [h3, ← Nat.card_eq_fintype_card, hK] at hle
-  omega
-
-theorem units_eq_one_of_card_two (hK : Nat.card K = 2) (u : Kˣ) : u = 1 := by
-  ext
-  rcases eq_zero_or_eq_one_of_card_two hK (u : K) with h | h
-  · exact absurd h u.ne_zero
-  · simpa using h
-
-theorem ringEquiv_eq_one_of_card_two (hK : Nat.card K = 2) (σ : K ≃+* K) : σ = 1 := by
-  ext x
-  rcases eq_zero_or_eq_one_of_card_two hK x with rfl | rfl <;> simp
-
-theorem exists_eq_conj_statedProj_sp (hK : Nat.card K = 2) {r : ℕ} (hr : 3 ≤ r)
-    (α : MulAut (StatedProj (StatedSp r K))) : ∃ x : StatedProj (StatedSp r K), α = MulAut.conj x := by
-  obtain ⟨A, σ, rfl⟩ := (SymplecticHigher.automorphism_generation (K := K) hr).2 α
-  have hσ : σ = 1 := ringEquiv_eq_one_of_card_two hK σ
-  obtain ⟨μ, hμ⟩ := A.2
-  have hμ1 : (μ : K) = 1 := by rw [units_eq_one_of_card_two hK μ, Units.val_one]
-  rw [hμ1, one_smul] at hμ
-  have hA : (A : GL (Fin r ⊕ Fin r) K) ∈ StatedSp r K := SymplecticTorusWeyl.mem_statedSp_iff.mpr hμ
-  refine ⟨proj r K ⟨A, hA⟩, ?_⟩
-  rw [hσ, map_one, mul_one]
-  ext x
-  obtain ⟨g, rfl⟩ := SymplecticHigher.proj_surjective (r := r) (K := K) x
-  rw [SymplecticHigher.conjAut_proj, MulAut.conj_apply, ← map_inv, ← map_mul, ← map_mul]
-  congr 1
 
 theorem center_eq_bot_of_isSimpleGroup {P : Type*} [Group P] [Finite P] [IsSimpleGroup P]
     (h2 : 2 ∣ Nat.card P) (hne : Nat.card P ≠ 2) : Subgroup.center P = ⊥ := by
@@ -121,14 +87,6 @@ theorem card_statedProj_sp (hK : Nat.card K = 2) (r : ℕ) (hr : 1 ≤ r) :
       ⟨hinj, SymplecticHigher.proj_surjective (r := r) (K := K)⟩).toEquiv,
     SymplecticFlag.card_statedSp, hK]
 
-theorem card_sylow_eq {X : Type*} [Group X] [Finite X] {p : ℕ} [Fact p.Prime] (S : Sylow p X) {k m : ℕ}
-    (hX : Nat.card X = p ^ k * m) (hm : ¬ p ∣ m) : Nat.card (S : Subgroup X) = p ^ k := by
-  have h := S.card_eq_multiplicity
-  rw [h, hX, Nat.factorization_mul (pow_ne_zero _ (Fact.out : p.Prime).ne_zero)
-      (fun h0 => hm (by rw [h0]; exact dvd_zero p)), Finsupp.add_apply,
-    Nat.Prime.factorization_pow (Fact.out : p.Prime), Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd hm, add_zero]
-
 theorem twoSigTriv_statedProj_sp_of_num (hK : Nat.card K = 2) {r k m : ℕ} (hr : 3 ≤ r)
     (hcard : 2 ^ (r ^ 2) * ∏ j ∈ Finset.Icc 1 r, (2 ^ (2 * j) - 1) = 3 ^ k * m) (hm : ¬ 3 ∣ m)
     (hnum : ∀ a, 1 ≤ a → a ≤ r → ¬ 3 ^ k ∣ (∏ i : Fin a, (2 ^ a - 2 ^ (i : ℕ))) *
@@ -176,7 +134,7 @@ theorem twoSigTriv_statedProj_sp_of_num (hK : Nat.card K = 2) {r k m : ℕ} (hr 
   have hUW : U.map (MulAut.conj : P →* MulAut P) = W := by
     apply le_antisymm (Subgroup.map_comap_le _ _)
     intro w hw
-    obtain ⟨x, rfl⟩ := exists_eq_conj_statedProj_sp hK hr w
+    obtain ⟨x, rfl⟩ := StandardType.SpTwoThree.all_inner_statedProj hK hr w
     exact ⟨x, hw, rfl⟩
   have hU2 : IsPGroup 2 U := hW.comap_of_injective _ hconj
   by_contra hWne

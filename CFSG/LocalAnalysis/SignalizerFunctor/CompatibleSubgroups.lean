@@ -23,16 +23,6 @@ variable {GroupType : Type groupUniverse} [Group GroupType]
   Subgroup.centralizer (actor : Set GroupType) ⊓
     ⨅ subgroup ∈ signalizerFunctorEk prime rank actor, values subgroup
 
-theorem normalizer_inf_of_le (actor first second : Subgroup GroupType)
-    (first_normalized : actor ≤ Subgroup.normalizer (first : Set GroupType))
-    (second_normalized : actor ≤ Subgroup.normalizer (second : Set GroupType)) :
-    actor ≤ Subgroup.normalizer ((first ⊓ second : Subgroup GroupType) : Set GroupType) := by
-  apply Subgroup.le_normalizer_iff.mpr
-  intro actorElement actor_member element member
-  exact ⟨Subgroup.le_normalizer_iff.mp first_normalized actorElement actor_member
-    element member.1, Subgroup.le_normalizer_iff.mp second_normalized actorElement
-    actor_member element member.2⟩
-
 theorem elementary_abelian_le_centralizer (prime : ℕ)
     (actor subgroup : Subgroup GroupType) (elementary : IsElemAbelian prime actor)
     (contained : subgroup ≤ actor) :
@@ -137,3 +127,29 @@ theorem signalizer_compatible_conjugate (prime rank : ℕ) (actor : Subgroup Gro
     exact all_values member
 
 end CFSG.SignalizerFunctor.Helpers
+
+end
+
+namespace CFSG.SignalizerFunctorTheorem.Glauberman.Steps678
+open CFSG.Open
+open CFSG.SignalizerFunctor.Helpers
+variable {G : Type*} [Group G] [Finite G] {p : ℕ} {A : Subgroup G} {θ : Subgroup G → Subgroup G}
+
+omit [Finite G] in
+public theorem commonFixed_le_centralizer :
+    signalizerCommonFixed p 1 A θ ≤ Subgroup.centralizer (A : Set G) :=
+  inf_le_left
+
+end CFSG.SignalizerFunctorTheorem.Glauberman.Steps678
+
+namespace CFSG.SignalizerFunctorTheorem.Glauberman.Steps678
+open CFSG.Open
+open CFSG.SignalizerFunctor.Helpers
+variable {G : Type*} [Group G] [Finite G] {p : ℕ} {A : Subgroup G} {θ : Subgroup G → Subgroup G}
+
+omit [Finite G] in
+public theorem commonFixed_le_value {S : Subgroup G} (hS : S ∈ signalizerFunctorEk p 1 A) :
+    signalizerCommonFixed p 1 A θ ≤ θ S :=
+  inf_le_right.trans ((iInf_le _ S).trans (iInf_le _ hS))
+
+end CFSG.SignalizerFunctorTheorem.Glauberman.Steps678

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenBN.TrialityD4.LeviModules
 public import CFSG.LocalAnalysis.EvenBN.TrialityD4.InvariantsAut
 public import CFSG.LocalAnalysis.EvenBN.TrialityD4.LeviCentralizers
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -16,18 +18,6 @@ theorem map_rangeSubgroup_le_D4 {X : Type*} [Group X] {A : Type*} [AddGroup A] {
     (rangeSubgroup hx).map α.toMonoidHom ≤ rangeSubgroup hx := by
   rintro _ ⟨_, ⟨a, rfl⟩, rfl⟩
   exact ⟨c a, (hc a).symm⟩
-
-theorem conj_mem_commutator_of_mem_normalizer_D4 {G : Type*} [Group G] {A B : Subgroup G}
-    {g : G} (hA : g ∈ normalizer (A : Set G)) (hB : g ∈ normalizer (B : Set G)) {x : G}
-    (hx : x ∈ ⁅A, B⁆) : g * x * g⁻¹ ∈ ⁅A, B⁆ := by
-  have h : ⁅A, B⁆ ≤ ⁅A, B⁆.comap (MulAut.conj g).toMonoidHom := by
-    rw [commutator_le]
-    intro a ha b hb
-    rw [mem_comap, MulEquiv.coe_toMonoidHom, map_commutatorElement, MulAut.conj_apply,
-      MulAut.conj_apply]
-    exact commutator_mem_commutator ((mem_normalizer_iff.1 hA a).1 ha)
-      ((mem_normalizer_iff.1 hB b).1 hb)
-  simpa using h hx
 
 namespace TrialityD4Data
 
@@ -165,7 +155,7 @@ theorem centralizer_V_eq : centralizer (d.V : Set X) = d.D ⊔ d.leviShort := by
       have := mul_mem (inv_mem (mul_mem hnV hsV)) hg
       rwa [show (n * s)⁻¹ * (n * s * j) = j by group] at this
     rw [d.eq_one_of_mem_J₁_of_mem_centralizer_V hj hjV, mul_one]
-    exact mul_mem (mem_sup_left hn) (mem_sup_right hs)
+    exact mul_mem (Subgroup.mem_sup_left hn) (Subgroup.mem_sup_right hs)
   · exact sup_le (d.D_le_S.trans d.S_le_centralizer_V) d.leviShort_le_centralizer_V
 
 theorem leviShort_le_of_U₁_le {N : Subgroup X} (hU : d.U₁ ≤ N)
@@ -234,17 +224,11 @@ theorem U₁_le_commutator_leviShort : d.U₁ ≤ ⁅d.leviShort, d.leviShort⁆
   rw [← h2]
   exact commutator_mem_commutator hJ (d.x₁_mem_leviShort _)
 
-theorem commutator_self_le_D4 {G : Type*} [Group G] (H : Subgroup G) : ⁅H, H⁆ ≤ H := by
-  rw [commutator_le]
-  intro a ha b hb
-  rw [commutatorElement_def]
-  exact mul_mem (mul_mem (mul_mem ha hb) (inv_mem ha)) (inv_mem hb)
-
 theorem commutator_leviShort : ⁅d.leviShort, d.leviShort⁆ = d.leviShort := by
   have := d.finite
-  refine le_antisymm (commutator_self_le_D4 _) (d.leviShort_le_of_U₁_le
+  refine le_antisymm (Subgroup.commutator_le_self _) (d.leviShort_le_of_U₁_le
     d.U₁_le_commutator_leviShort fun s hs => mem_normalizer_fintype fun x hx => ?_)
-  exact conj_mem_commutator (le_normalizer hs) hx
+  exact conj_mem_commutator_of_mem_normalizer (le_normalizer hs) hx
 
 theorem D_le_commutator_sup_V : d.D ≤ ⁅d.D, d.leviShort⁆ ⊔ d.V := by
   have := d.finite
@@ -256,7 +240,7 @@ theorem D_le_commutator_sup_V : d.D ≤ ⁅d.D, d.leviShort⁆ ⊔ d.V := by
     rw [commutatorElement_def, show n * s * n⁻¹ * s⁻¹ = n * (s * n⁻¹ * s⁻¹) by group]
     exact mul_mem hn ((mem_normalizer_iff.1 (d.leviShort_le_normalizer_D hs) _).1 (inv_mem hn))
   have hN : d.leviShort ≤ normalizer ((⁅d.D, d.leviShort⁆ ⊔ d.V : Subgroup X) : Set X) :=
-    fun s hs => mem_normalizer_sup (mem_normalizer_fintype fun x hx =>
+    fun s hs => conj_sup_mem (mem_normalizer_fintype fun x hx =>
       conj_mem_commutator_of_mem_normalizer_D4 (d.leviShort_le_normalizer_D hs)
         (le_normalizer hs) hx) (d.leviShort_le_normalizer_V hs)
   rcases d.leviShort_irreducible_D_mod_V le_sup_right hTD hN with hT | hT
@@ -268,13 +252,13 @@ theorem D_le_commutator_sup_V : d.D ≤ ⁅d.D, d.leviShort⁆ ⊔ d.V := by
       rw [d.comm₁₄, one_mul] at this
       change d.x₅ (d.tr b) ∈ _ at this
       rwa [hb] at this
-    have h2 : d.x₅ 1 ∈ d.V := hT ▸ mem_sup_left h1
+    have h2 : d.x₅ 1 ∈ d.V := hT ▸ Subgroup.mem_sup_left h1
     exact one_ne_zero (d.x₅_mem_V_iff.1 h2)
   · exact hT.ge
 
 theorem commutator_D_sup_leviShort :
     ⁅d.D ⊔ d.leviShort, d.D ⊔ d.leviShort⁆ = d.D ⊔ d.leviShort := by
-  refine le_antisymm (commutator_self_le_D4 _) (sup_le ?_ ?_)
+  refine le_antisymm (Subgroup.commutator_le_self _) (sup_le ?_ ?_)
   · refine d.D_le_commutator_sup_V.trans (sup_le (commutator_mono le_sup_left le_sup_right) ?_)
     rw [← d.commutator_D_eq]
     exact commutator_mono le_sup_left le_sup_left
@@ -443,7 +427,7 @@ theorem exists_of_centralizes_V {g : X} {k : ℕ}
   subst hl
   refine ⟨?_, fun c => by simpa using hcoord c⟩
   rw [show d.torus (1, 1) = 1 from map_one d.torus, mul_one]
-  exact mul_mem (mem_sup_left hn) (mem_sup_right hs)
+  exact mul_mem (Subgroup.mem_sup_left hn) (Subgroup.mem_sup_right hs)
 
 theorem φ_pow_apply_of_mem_J₁ {k : ℕ} (hk : ∀ c : d.Γ₀, c ^ 2 ^ k = c) {j : X}
     (hj : j ∈ d.J₁) : (d.φ ^ k) j = j := by

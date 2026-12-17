@@ -165,7 +165,7 @@ theorem commQ_eq {i : Nat} (hi : i < 1920) : commQ (EC.T i) = centIdx.elem i := 
   have e : Nat.add (Nat.mul (i / 32) 32) (i % 32) = i := by
     change i / 32 * 32 + i % 32 = i
     omega
-  rw [CFSG.KS.PEnum.strictB_app', e] at h
+  rw [KC.C690.gcSB, e] at h
   have hb : Nat.blt i 1920 = true := Nat.blt_eq.mpr hi
   rw [hb] at h
   exact beq_iff_eq.1 h
@@ -203,7 +203,7 @@ theorem outerCheck_true : outerCheck = true := by
     rw [Bool.and_eq_true]
     refine ⟨CFSG.KD.LQT.HN.cent_perm (by omega) (cent_parts (by omega)).2, ?_⟩
     rw [(cent_parts (k := k + 35) (by omega)).1]
-    simp [CFSG.KS.PEnum.unpack_size]
+    simp [SporSch.RuOrbKS.unpack_sizeR]
   rw [hp]
   decide
 

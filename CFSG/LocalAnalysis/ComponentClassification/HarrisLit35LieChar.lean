@@ -15,7 +15,7 @@ theorem char_eq_of_pslTwo
     (h5 : 5 ≤ p ^ m) (hr2 : r ≠ 2) (hX : Blueprint.LieModel X .PSL 2 p m)
     (hL : Blueprint.LieModel X t n r f) : r = p := by
   by_contra hrp
-  have hadm := admissible_of_lieModel' hL
+  have hadm := Blueprint.LieModel.admissible hL
   obtain ⟨-, hmul, hfac⟩ := CatLeafProof.lieOrderFormulasInput X t n r f hadm hL
   have hr : r.Prime := hadm.1
   have hr3 : 3 ≤ r := by have := hr.two_le; omega

@@ -1,6 +1,12 @@
 module
 
 public import CFSG.HardMathSupport.Meierfrankenfeld.FFToolkit.Heisenberg
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Monoid
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -32,32 +38,11 @@ theorem list_prod_ofFn_mul {n : ℕ} (f g : Fin n → M)
       _ = f 0 * (g 0 * F') * G' := by rw [← hcomm.eq]
       _ = f 0 * g 0 * (F' * G') := by simp only [mul_assoc]
 
-theorem list_prod_ofFn_eq_of_eq_one {n : ℕ} (f : Fin n → M) (i : Fin n)
-    (hf : ∀ j, j ≠ i → f j = 1) : (List.ofFn f).prod = f i := by
-  induction n with
-  | zero => exact i.elim0
-  | succ n ih =>
-    rw [List.ofFn_succ, List.prod_cons]
-    cases i using Fin.cases with
-    | zero =>
-      have h1 : (List.ofFn fun j : Fin n => f j.succ).prod = 1 :=
-        List.prod_eq_one fun a ha => by
-          obtain ⟨j, rfl⟩ := List.mem_ofFn.1 ha
-          exact hf _ (Fin.succ_ne_zero j)
-      rw [h1, mul_one]
-    | succ i =>
-      rw [hf 0 (Fin.succ_ne_zero i).symm, one_mul]
-      exact ih (fun j => f j.succ) i fun j hj => hf _ fun e => hj (Fin.succ_injective _ e)
-
 end ListLemmas
 
 section ZModPow
 
 variable {M : Type*} [Monoid M] {g : M}
-
-theorem pow_val_add (hg : g ^ 3 = 1) (a b : ZMod 3) :
-    g ^ (a + b).val = g ^ a.val * g ^ b.val := by
-  rw [ZMod.val_add, ← pow_eq_pow_mod _ hg, pow_add]
 
 theorem pow_val_mul (hg : g ^ 3 = 1) (a b : ZMod 3) : g ^ (a * b).val = g ^ (a.val * b.val) := by
   rw [ZMod.val_mul, ← pow_eq_pow_mod _ hg]
@@ -68,22 +53,13 @@ theorem list_prod_ofFn_pow_val (hg : g ^ 3 = 1) {n : ℕ} (t : Fin n → ZMod 3)
   | zero => simp
   | succ n ih =>
     rw [List.ofFn_succ, List.prod_cons, ih (fun j => t j.succ), Fin.sum_univ_succ,
-      pow_val_add hg]
+      pow_val_add3 hg]
 
 end ZModPow
-
-theorem zmod3_val_one : (1 : ZMod 3).val = 1 := rfl
-
-theorem zmod3_val_two : (2 : ZMod 3).val = 2 := rfl
 
 theorem zmod3_add_two_mul_add (c a : ZMod 3) : c + 2 * a + a = c := by revert c a; decide
 
 theorem zmod3_add_two_mul_add' (c b : ZMod 3) : c + 2 * (c + b) + b = 0 := by revert c b; decide
-
-theorem zmod3_add_add_self (c : ZMod 3) : c + (c + c) = 0 := by revert c; decide
-
-theorem pow_two_eq_inv {G : Type*} [Group G] {g : G} (hg : g ^ 3 = 1) : g ^ 2 = g⁻¹ :=
-  eq_inv_of_mul_eq_one_right (by rw [← pow_succ' g 2, hg])
 
 theorem pow_mul_pow_of_mul_eq {M : Type*} [Monoid M] {X Y W : M} (hYX : Y * X = X * Y * W)
     (hWX : Commute W X) (hWY : Commute W Y) (b a : ℕ) :
@@ -124,8 +100,8 @@ theorem local_mul {G : Type*} [Group G] {X Y Z : G} (hX : X ^ 3 = 1) (hY : Y ^ 3
   have hYX : Y * X = X * Y * Z ^ 2 := by rw [hZ2, hXY, mul_inv_cancel_right]
   have h1 := pow_mul_pow_of_mul_eq hYX (hZX.pow_left 2) (hZY.pow_left 2) b.val a'.val
   have hW : (Z ^ 2) ^ (b.val * a'.val) = Z ^ (2 * (b * a')).val := by
-    rw [pow_val_mul hZ, zmod3_val_two, pow_mul Z 2, pow_val_mul hZ23]
-  rw [← hW, pow_val_add hX, pow_val_add hY]
+    rw [pow_val_mul hZ, val_two3, pow_mul Z 2, pow_val_mul hZ23]
+  rw [← hW, pow_val_add3 hX, pow_val_add3 hY]
   calc X ^ a.val * Y ^ b.val * (X ^ a'.val * Y ^ b'.val)
       = X ^ a.val * (Y ^ b.val * X ^ a'.val) * Y ^ b'.val := by simp only [mul_assoc]
     _ = X ^ a.val * (X ^ a'.val * Y ^ b.val * (Z ^ 2) ^ (b.val * a'.val)) * Y ^ b'.val := by
@@ -181,15 +157,6 @@ theorem heisBasis_mem (k : Fin (n + n)) : heisBasis x y k ∈ heisSub x y := by
   · rw [heisBasis_castAdd]; exact x_mem_heisSub i
   · rw [heisBasis_natAdd]; exact y_mem_heisSub i
 
-theorem castAdd_ne_natAdd (i j : Fin n) : Fin.castAdd n i ≠ Fin.natAdd n j := by
-  intro e
-  have := congrArg Fin.val e
-  simp only [Fin.val_castAdd, Fin.val_natAdd] at this
-  omega
-
-theorem natAdd_ne_castAdd (j i : Fin n) : Fin.natAdd n j ≠ Fin.castAdd n i :=
-  (castAdd_ne_natAdd i j).symm
-
 theorem orderOf_z (h : HeisCfg 3 n x y z) : orderOf z = 3 :=
   orderOf_eq_prime h.zp h.z1
 
@@ -216,7 +183,7 @@ theorem heisNF_zero_left (c : ZMod 3) : heisNF x y z 0 c = z ^ c.val := by
 theorem heisNF_add_right (hz3 : z ^ 3 = 1) (v : Fin (n + n) → ZMod 3) (c t : ZMod 3) :
     heisNF x y z v (c + t) = heisNF x y z v c * z ^ t.val := by
   unfold heisNF
-  rw [pow_val_add hz3, ← mul_assoc]
+  rw [pow_val_add3 hz3, ← mul_assoc]
 
 theorem heisNF_single_x (i : Fin n) :
     heisNF x y z (Pi.single (Fin.castAdd n i) 1) 0 = x i := by
@@ -224,8 +191,8 @@ theorem heisNF_single_x (i : Fin n) :
   have h1 : (List.ofFn fun j : Fin n => x j ^
       ((Pi.single (Fin.castAdd n i) (1 : ZMod 3) : Fin (n + n) → ZMod 3)
         (Fin.castAdd n j)).val).prod = x i := by
-    rw [list_prod_ofFn_eq_of_eq_one _ i]
-    · simp only [Pi.single_eq_same, zmod3_val_one, pow_one]
+    rw [list_prod_ofFn_eq_of_ne_one _ i]
+    · simp only [Pi.single_eq_same, CFSG.val_one3, pow_one]
     · intro j hj
       rw [Pi.single_eq_of_ne (fun e => hj (Fin.castAdd_injective _ _ e)), ZMod.val_zero, pow_zero]
   have h2 : (List.ofFn fun j : Fin n => y j ^
@@ -233,7 +200,7 @@ theorem heisNF_single_x (i : Fin n) :
         (Fin.natAdd n j)).val).prod = 1 := by
     refine List.prod_eq_one fun a ha => ?_
     obtain ⟨j, rfl⟩ := List.mem_ofFn.1 ha
-    rw [Pi.single_eq_of_ne (natAdd_ne_castAdd j i), ZMod.val_zero, pow_zero]
+    rw [Pi.single_eq_of_ne (LieType.SeitzGeneration.HeisP.natAdd_ne_castAdd_fin j i), ZMod.val_zero, pow_zero]
   rw [h1, h2]
   simp
 
@@ -249,8 +216,8 @@ theorem heisNF_single_y (i : Fin n) :
   have h2 : (List.ofFn fun j : Fin n => y j ^
       ((Pi.single (Fin.natAdd n i) (1 : ZMod 3) : Fin (n + n) → ZMod 3)
         (Fin.natAdd n j)).val).prod = y i := by
-    rw [list_prod_ofFn_eq_of_eq_one _ i]
-    · simp only [Pi.single_eq_same, zmod3_val_one, pow_one]
+    rw [list_prod_ofFn_eq_of_ne_one _ i]
+    · simp only [Pi.single_eq_same, CFSG.val_one3, pow_one]
     · intro j hj
       rw [Pi.single_eq_of_ne (fun e => hj (Fin.natAdd_injective _ _ e)), ZMod.val_zero, pow_zero]
   rw [h1, h2]
@@ -306,7 +273,7 @@ theorem heisNF_mul (h : HeisCfg 3 n x y z) (hy3 : ∀ i, y i ^ 3 = 1)
   have hz3 := h.zp
   have hz23 : (z ^ 2) ^ 3 = 1 := by rw [← pow_mul, mul_comm, pow_mul, hz3, one_pow]
   have e3 : ∀ s : ZMod 3, z ^ (2 * s).val = (z ^ 2) ^ s.val := fun s => by
-    rw [pow_val_mul hz3, zmod3_val_two, pow_mul]
+    rw [pow_val_mul hz3, val_two3, pow_mul]
   have key : (List.ofFn (heisLoc x y v)).prod * (List.ofFn (heisLoc x y v')).prod =
       (List.ofFn (heisLoc x y (v + v'))).prod * z ^ (heisCocycle v v').val := by
     rw [list_prod_ofFn_mul _ _ fun i j hij => heisCfg_commute_loc h v' v hij]
@@ -336,8 +303,8 @@ theorem heisNF_mul (h : HeisCfg 3 n x y z) (hy3 : ∀ i, y i ^ 3 = 1)
           z ^ c'.val := by rw [key]
     _ = (List.ofFn (heisLoc x y (v + v'))).prod *
           z ^ (c + c' + heisCocycle v v').val := by
-        rw [show c + c' + heisCocycle v v' = heisCocycle v v' + c + c' by ring, pow_val_add hz3,
-          pow_val_add hz3]
+        rw [show c + c' + heisCocycle v v' = heisCocycle v v' + c + c' by ring, pow_val_add3 hz3,
+          pow_val_add3 hz3]
         simp only [mul_assoc]
 
 theorem exists_heisNF_aux (h : HeisCfg 3 n x y z) (hy3 : ∀ i, y i ^ 3 = 1) :
@@ -360,7 +327,7 @@ theorem exists_heisNF_aux (h : HeisCfg 3 n x y z) (hy3 : ∀ i, y i ^ 3 = 1) :
     have h1 := heisNF_mul h hy3 v (v + v) c (2 * (c + heisCocycle v (v + v)))
     have h2 : v + (v + v) = 0 := by
       funext i
-      exact zmod3_add_add_self (v i)
+      exact StandardType.E6Dep.zmod_three_self (v i)
     rw [h2, zmod3_add_two_mul_add', heisNF_zero_left, ZMod.val_zero, pow_zero] at h1
     exact (eq_inv_of_mul_eq_one_right h1).symm
 
@@ -393,7 +360,7 @@ theorem heisCocycle_single_castAdd_left (j : Fin n) (v : Fin (n + n) → ZMod 3)
   have : ∀ k ∈ (Finset.univ : Finset (Fin n)),
       (Pi.single (Fin.castAdd n j) (1 : ZMod 3) : Fin (n + n) → ZMod 3) (Fin.natAdd n k) *
         v (Fin.castAdd n k) = 0 := fun k _ => by
-    rw [Pi.single_eq_of_ne (natAdd_ne_castAdd k j), zero_mul]
+    rw [Pi.single_eq_of_ne (LieType.SeitzGeneration.HeisP.natAdd_ne_castAdd_fin k j), zero_mul]
   rw [Finset.sum_eq_zero this, mul_zero]
 
 theorem heisCocycle_single_castAdd_right (v : Fin (n + n) → ZMod 3) (j : Fin n) :

@@ -7,6 +7,12 @@ import CFSG.Quasithin.Background.G11Basic
 import CFSG.CGT.Foote82.SetupLayer
 import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofOMinusFacts
 public import CFSG.LocalAnalysis.AGLEmbedding.WeakBlockInputs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -18,78 +24,6 @@ open scoped commutatorElement
 open Matrix
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem le_pCoreOf_of_normalizes {D R : Subgroup G} (hRD : R ≤ D)
-    (hDR : D ≤ Subgroup.normalizer (R : Set G)) (hR : IsPGroup 2 R) : R ≤ pCoreOf 2 D := by
-  have : (R.subgroupOf D).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hRD).mpr hDR
-  have hS : IsPGroup 2 (R.subgroupOf D) := hR.of_equiv (Subgroup.subgroupOfEquivOfLe hRD).symm
-  intro x hx
-  exact ⟨⟨x, hRD hx⟩, le_pCore_of_normal (R.subgroupOf D) hS (Subgroup.mem_subgroupOf.mpr hx), rfl⟩
-
-omit [Finite G] in
-theorem map_conj_eq_self_of_mem_normalizer {C : Subgroup G} {g : G}
-    (hC : g ∈ Subgroup.normalizer (C : Set G)) : C.map (MulAut.conj g).toMonoidHom = C := by
-  ext x
-  simp only [Subgroup.mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.mp hC y).mp hy
-  · intro hx
-    refine ⟨g⁻¹ * x * g, ?_, by group⟩
-    have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hC) x).mp hx
-    simpa using this
-
-omit [Finite G] in
-theorem mem_normalizer_of_map_conj_eq {C : Subgroup G} {g : G}
-    (h : C.map (MulAut.conj g).toMonoidHom = C) : g ∈ Subgroup.normalizer (C : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [← h]
-    exact ⟨x, hx, rfl⟩
-  · intro hx
-    rw [← h] at hx
-    obtain ⟨y, hy, hyx⟩ := hx
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, mul_left_inj, mul_right_inj] at hyx
-    rwa [← hyx]
-
-omit [Finite G] in
-theorem mem_normalizer_pCoreOf {D : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (D : Set G)) :
-    g ∈ Subgroup.normalizer (pCoreOf 2 D : Set G) := by
-  have key : ∀ c ∈ Subgroup.normalizer (D : Set G),
-      (pCoreOf 2 D).map (MulAut.conj c).toMonoidHom ≤ pCoreOf 2 D := by
-    intro c hc
-    refine le_pCoreOf_of_normalizes ?_ (fun d hd => ?_)
-      ((CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 D).map _)
-    · have := Subgroup.map_mono (f := (MulAut.conj c).toMonoidHom)
-        (CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 D)
-      rwa [map_conj_eq_self_of_mem_normalizer hc] at this
-    · apply mem_normalizer_of_map_conj_eq
-      have hd' : c⁻¹ * d * c ∈ D := by
-        have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hc) d).mp hd
-        simpa using this
-      have hN := CFSG.RankThreeCoreUniqueness.Helpers.localGroup_le_normalizer_pCoreOf 2 D hd'
-      rw [Subgroup.map_map]
-      have e : (MulAut.conj d).toMonoidHom.comp (MulAut.conj c).toMonoidHom =
-          (MulAut.conj c).toMonoidHom.comp (MulAut.conj (c⁻¹ * d * c)).toMonoidHom := by
-        ext x
-        simp [MulAut.conj_apply, mul_assoc]
-      rw [e, ← Subgroup.map_map, map_conj_eq_self_of_mem_normalizer hN]
-  apply mem_normalizer_of_map_conj_eq
-  refine le_antisymm (key g hg) fun x hx => ?_
-  have := key g⁻¹ (Subgroup.inv_mem _ hg) ⟨x, hx, rfl⟩
-  exact ⟨g⁻¹ * x * g⁻¹⁻¹, this, by simp [MulAut.conj_apply, mul_assoc]⟩
-
-omit [Finite G] in
-theorem mem_normalizer_commutator {A B : Subgroup G} {g : G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((⁅A, B⁆ : Subgroup G) : Set G) := by
-  apply mem_normalizer_of_map_conj_eq
-  rw [Subgroup.map_commutator, map_conj_eq_self_of_mem_normalizer hA,
-    map_conj_eq_self_of_mem_normalizer hB]
 
 namespace ChiefHyp
 
@@ -179,8 +113,8 @@ theorem pCoreOf_kClosure : pCoreOf 2 (kClosure N K) = kClosure N K ⊓ pCoreOf 2
   · refine le_inf (CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 _) ?_
     refine h.le_core_of_isPGroup (CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 _)
       ((CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 _).trans h.kClosure_le_footeX)
-      fun x hx => mem_normalizer_pCoreOf ((CFSG.CGT.Foote82.ChiefHyp.footeX_le_normalizer_kClosure (G := G) (N := N) (K := K)) hx)
-  · refine le_pCoreOf_of_normalizes inf_le_left (fun d hd => ?_)
+      fun x hx => Quasithin.zb_normalizes_pCoreOf ((CFSG.CGT.Foote82.ChiefHyp.footeX_le_normalizer_kClosure (G := G) (N := N) (K := K)) hx)
+  · refine StandardType.ggLe_pCoreOf_two inf_le_left (fun d hd => ?_)
       (CFSG.CGT.Foote82.ChiefHyp.core_isPGroup.to_le inf_le_right)
     rw [Subgroup.mem_normalizer_iff]
     intro x
@@ -210,7 +144,7 @@ theorem blockU_kClosure_le_wOne : blockU (kClosure N K) ≤ wOne N K Q := by
 
 theorem gam_le_normalizer_blockU_kClosure :
     footeX N K ⊔ Q ≤ Subgroup.normalizer (blockU (kClosure N K) : Set G) := fun _ hγ =>
-  mem_normalizer_commutator (mem_normalizer_pCoreOf (h.gam_le_normalizer_kClosure hγ))
+  mem_normalizer_commutator_of_mem (Quasithin.zb_normalizes_pCoreOf (h.gam_le_normalizer_kClosure hγ))
     (h.gam_le_normalizer_kClosure hγ)
 
 theorem commutator_pCoreOf_kClosure_K : ⁅pCoreOf 2 (kClosure N K), K⁆ = blockU K := by
@@ -253,7 +187,7 @@ theorem isComponentOf_barIn_kClosure :
         simp [MulAut.conj_apply, mul_assoc]
       rw [e]
       exact Subgroup.mul_mem _ ht h1
-    refine mem_normalizer_of_map_conj_eq (Subgroup.eq_of_le_of_card_ge hle ?_)
+    refine mem_normalizer_of_map_conj_eq_self (Subgroup.eq_of_le_of_card_ge hle ?_)
     rw [Subgroup.card_map_of_injective (MulAut.conj x).injective]
   have hsub : IsSubnormal K C' := by
     have := CFSG.Open.IsSubnormal.inf_of_le h.subnormal hC'N
@@ -261,7 +195,7 @@ theorem isComponentOf_barIn_kClosure :
   refine ⟨Subgroup.map_mono fun y hy => hKC' hy, ?_, ?_⟩
   · exact CFSG.Open.IsSubnormal.map _
       (CFSG.Open.IsSubnormal.comap (kClosure N K).subtype hsub)
-  · exact isQuasisimple_open_of_native (isQuasisimple_of_block h.block (hatMap hKD)
+  · exact LocalAnalysis.GLTheoremA.T263.DX.open_of_native (isQuasisimple_of_block h.block (hatMap hKD)
       (hatMap_surjective hKD) (ker_hatMap_le hKD) fun k hk =>
         (mem_ker_hatMap hKD k).mpr (h.blockU_le_pCoreOf_kClosure hk))
 
@@ -313,11 +247,6 @@ theorem img_le_img_self (A : Subgroup G) : lin.img A ≤ lin.img Γ := by
   exact le_top
 
 end ChiefLin
-
-omit [Finite G] in
-theorem isPerfect_of_commutator_eq {D : Subgroup G} (hD : ⁅D, D⁆ = D) : Group.IsPerfect ↥D := by
-  refine ⟨Subgroup.map_injective D.subtype_injective ?_⟩
-  rw [commutator_def, Subgroup.map_commutator, Subgroup.map_top, Subgroup.range_subtype, hD]
 
 theorem isQuasisimple_of_isSimpleGroup_of_commutator_eq_top {S : Type*} [Group S]
     (hS : IsSimpleGroup S) (hp : commutator S = ⊤) : CFSG.Open.IsQuasisimple S := by
@@ -388,20 +317,20 @@ theorem ChiefHyp.eq_bot_or_eq_top_img_kClosure {U : Submodule (ZMod 2) V}
   have hS := h.setup6Irr_img hW₀ lin
   exact eq_bot_or_eq_top_of_le_normalClosure hS.irr (h.img_kClosure_normal lin)
     (CFSG.CGT.Foote82.ChiefHyp.img_K_le_img_kClosure lin) (h.img_kClosure_le_normalClosure lin)
-    (commutator_eq_of_isPerfect ⟨hS.component.2.2.1⟩) hS.irrTilde hU
+    (Sec6.commutator_self_eq_of_isPerfect ⟨hS.component.2.2.1⟩) hS.irrTilde hU
 
 theorem ChiefHyp.fixedSpace_img_kClosure : fixedSpace (lin.img (kClosure N K)) = ⊥ := by
   have hS := h.setup6Irr_img hW₀ lin
   exact fixedSpace_eq_bot_of_le_normalClosure hS.irr (h.img_kClosure_normal lin)
     (CFSG.CGT.Foote82.ChiefHyp.img_K_le_img_kClosure lin) (h.img_kClosure_le_normalClosure lin)
-    (commutator_eq_of_isPerfect ⟨hS.component.2.2.1⟩) hS.irrTilde
+    (Sec6.commutator_self_eq_of_isPerfect ⟨hS.component.2.2.1⟩) hS.irrTilde
 
 theorem ChiefHyp.imgVec_blockU_kClosure : lin.imgVec (blockU (kClosure N K)) = ⊤ := by
   have hinv : Invariant (lin.img (footeX N K ⊔ Q)) (lin.imgVec (blockU (kClosure N K))) :=
     lin.invariant_imgVec h.gam_le_normalizer_blockU_kClosure
   rcases IsIrr.eq_bot_or_eq (h.setup6Irr_img hW₀ lin).irr hinv le_top with hb | ht
   · exfalso
-    obtain ⟨u, hu, hu0⟩ := IsConcreteLE.not_le_iff_exists.mp hW₀.1.2.2
+    obtain ⟨u, hu, hu0⟩ := not_le_iff_exists_mem_notMem.mp hW₀.1.2.2
     have huW : u ∈ wOne N K Q := CFSG.CGT.Foote82.ChiefHyp.blockU_le_wOne hu
     have hmem : lin.vec ⟨u, huW⟩ ∈ lin.imgVec (blockU (kClosure N K)) :=
       ⟨⟨u, huW⟩, h.blockU_le_blockU_kClosure hu, rfl⟩
@@ -473,7 +402,7 @@ theorem ChiefHyp.chief_kClosure : blockZ (kClosure N K) < blockU (kClosure N K) 
 theorem ChiefHyp.ker_restr_kClosure :
     (lin.restr h.kClosure_le_gam).ker = CFSG.pCore 2 ↥(kClosure N K) := by
   ext d
-  rw [MonoidHom.mem_ker, mem_pCore_iff, h.pCoreOf_kClosure]
+  rw [MonoidHom.mem_ker, Quasithin.szN4_mem_pCore_iff, h.pCoreOf_kClosure]
   have hdX : ((Subgroup.inclusion h.kClosure_le_gam d : ↥(footeX N K ⊔ Q)) : G) ∈ footeX N K :=
     h.kClosure_le_footeX d.2
   constructor
@@ -565,7 +494,7 @@ theorem ChiefHyp.isFooteBlock_kClosure
     ((QuotientGroup.quotientMulEquivOfEq (h.ker_restr_kClosure hW₀ lin).symm).trans
       (QuotientGroup.quotientKerEquivOfSurjective _ (lin.restr_surjective h.kClosure_le_gam))).trans
       (MulEquiv.subgroupCongr himg)
-  have hp : Group.IsPerfect ↥(kClosure N K) := isPerfect_of_commutator_eq h.commutator_kClosure
+  have hp : Group.IsPerfect ↥(kClosure N K) := isPerfect_of_comm_eq_self h.commutator_kClosure
   refine ⟨h.kClosure_le, h.isSubnormal_kClosure, fun M _ h2 => ?_, ?_, h.chief_kClosure hW₀ lin⟩
   · have : Group.IsPerfect (↥(kClosure N K) ⧸ M) :=
       Group.IsPerfect.ofSurjective (QuotientGroup.mk'_surjective M)
@@ -662,7 +591,7 @@ theorem ChiefHyp.isAltNaturalType_six_of_card (hKF : IsFPrimeType K)
     exact ⟨lin.restr h.K_le_gam k, MonoidHom.liftOfRightInverse_comp_apply _ _ _ _ k⟩
   have hdvd : Nat.card (↥K ⧸ CFSG.pCore 2 ↥K) ∣ 360 := h360 ▸ Subgroup.card_dvd_of_surjective hg
   rcases hKF with ⟨m, hm, hA⟩ | hA | hO | hO | hO | hA
-  · rw [card_quot_of_isAltNaturalType hA, card_alternatingGroup_fin (by omega)] at hdvd
+  · rw [card_quot_of_isAltNaturalType hA, card_altGroup (by omega)] at hdvd
     have hle := Nat.le_of_dvd (by norm_num) hdvd
     obtain rfl : m = 6 := by
       by_contra hne
@@ -731,7 +660,7 @@ theorem ChiefHyp.climb (hKP : CFSG.Assembly.KProper CFSG.Assembly.InCatalog G) (
     have h1 := Nat.card_congr eK.toEquiv
     have h2 := Nat.card_congr φ.toEquiv
     rw [hKE] at h1
-    rw [h1, card_alternatingGroup_fin (by omega), card_alternatingGroup_fin (by omega)] at h2
+    rw [h1, card_altGroup (by omega), card_altGroup (by omega)] at h2
     have hlt : n.factorial < (n + 2 * k).factorial := (Nat.factorial_lt (by omega)).mpr (by omega)
     have hd : 2 ∣ (n + 2 * k).factorial := Nat.dvd_factorial (by norm_num) (by omega)
     have := Nat.div_lt_div_of_lt_of_dvd hd hlt
@@ -747,7 +676,7 @@ theorem ChiefHyp.climb (hKP : CFSG.Assembly.KProper CFSG.Assembly.InCatalog G) (
     have hEs : IsSimpleGroup ↥(layerIn (lin.img (footeX N K ⊔ Q))) := φ.isSimpleGroup
     have himg := h.img_kClosure_eq_layerIn hW₀ lin hEs
     have h360 : Nat.card ↥(lin.img K) = 360 := by
-      rw [Nat.card_congr eK.toEquiv, card_alternatingGroup_fin (by norm_num)]
+      rw [Nat.card_congr eK.toEquiv, card_altGroup (by norm_num)]
       decide
     refine ⟨h.isFooteBlock_kClosure hW₀ lin hEs, (CFSG.CGT.Foote82.ChiefHyp.K_le_kClosure (N := N) (K := K)), h.Q_le_normalizer_kClosure,
       h.kClosure_eq_closure, Or.inr ⟨fun hDK => ?_, h.footeArrow_kClosure,

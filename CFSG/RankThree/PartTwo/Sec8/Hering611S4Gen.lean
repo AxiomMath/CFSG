@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec8.Hering611S4Tab
 public import CFSG.RankThree.PartTwo.Sec18.Components
 public import CFSG.RankThree.PartTwo.Sec18.Notation
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -59,10 +61,6 @@ theorem mem_normalizer_of_conj_gens [Finite G] {V : Subgroup G} {S : Set G}
   exact eq_of_le_of_card_ge hle (by
     rw [card_map_of_injective (MulAut.conj x).injective])
 
-theorem conj_mem_of_mem_normalizer {V : Subgroup G} {x : G} (hx : x ∈ normalizer (V : Set G))
-    {s : G} (hs : s ∈ V) : x * s * x⁻¹ ∈ V :=
-  ((mem_normalizer_iff.1 hx) s).1 hs
-
 theorem normalizer_inf_eq [Finite G] {P V M C : Subgroup G} {t : G} {S : Set G}
     (hS : closure S = V) (hVcard : Nat.card V = 16) (ht : t ∈ V) (ht1 : t ≠ 1)
     (hMP : M ≤ P) (hMN : M ≤ normalizer (V : Set G)) (hMcard : Nat.card M = 2880)
@@ -75,7 +73,7 @@ theorem normalizer_inf_eq [Finite G] {P V M C : Subgroup G} {t : G} {S : Set G}
   have hcls : (CFSG.Sporadic.SmallOddCore.conjClass N t).ncard ≤ 15 := by
     have hsub : CFSG.Sporadic.SmallOddCore.conjClass N t ⊆ (V : Set G) \ {1} := by
       rintro _ ⟨g, hg, rfl⟩
-      refine ⟨conj_mem_of_mem_normalizer hg.1 ht, fun h1 => ht1 ?_⟩
+      refine ⟨conj_mem_of_norm hg.1 ht, fun h1 => ht1 ?_⟩
       have : g * t * g⁻¹ = 1 := h1
       calc t = g⁻¹ * (g * t * g⁻¹) * g := by group
         _ = 1 := by rw [this]; group
@@ -90,7 +88,7 @@ theorem normalizer_inf_eq [Finite G] {P V M C : Subgroup G} {t : G} {S : Set G}
         {x | x ∈ C ∧ ∀ s ∈ S, x * s * x⁻¹ ∈ V} := by
       intro x hx
       refine ⟨by rw [hC]; exact ⟨hx.1.2, hx.2⟩, fun s hs => ?_⟩
-      exact conj_mem_of_mem_normalizer hx.1.1 (hS ▸ subset_closure hs)
+      exact conj_mem_of_norm hx.1.1 (hS ▸ subset_closure hs)
     calc Nat.card ↥(N ⊓ centralizer ({t} : Set G))
         = ((N ⊓ centralizer ({t} : Set G) : Subgroup G) : Set G).ncard :=
           (Nat.card_coe_set_eq _)
@@ -108,28 +106,6 @@ section Elem
 
 variable {G : Type*} [Group G]
 
-theorem isElemAbelian_closure {S : Set G} {p : ℕ} (hcomm : S.Pairwise Commute)
-    (hp : ∀ a ∈ S, a ^ p = 1) : CFSG.Open.IsElemAbelian p (closure S) := by
-  have := isMulCommutative_closure hcomm
-  refine ⟨inferInstance, fun x hx => ?_⟩
-  induction hx using Subgroup.closure_induction with
-  | mem x hx => exact hp x hx
-  | one => exact one_pow p
-  | mul x y hx hy ihx ihy =>
-    have hc : Commute x y := Subtype.ext_iff.1
-      (IsMulCommutative.is_comm.comm (⟨x, hx⟩ : closure S) ⟨y, hy⟩)
-    rw [hc.mul_pow, ihx, ihy, mul_one]
-  | inv x hx ih => rw [inv_pow, ih, inv_one]
-
-theorem mem_map_conj_iff {K : Subgroup G} {g x : G} :
-    x ∈ K.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * x * g ∈ K := by
-  rw [mem_map_equiv]
-  rfl
-
-theorem conj_mem_map {K : Subgroup G} {g y : G} (hy : y ∈ K) :
-    g * y * g⁻¹ ∈ K.map (MulAut.conj g).toMonoidHom :=
-  ⟨y, hy, rfl⟩
-
 end Elem
 
 section Conj
@@ -139,7 +115,7 @@ variable {G : Type*} [Group G]
 @[expose] def cj (g : G) (K : Subgroup G) : Subgroup G := K.map (MulAut.conj g).toMonoidHom
 
 theorem mem_cj {K : Subgroup G} {g x : G} : x ∈ cj g K ↔ g⁻¹ * x * g ∈ K :=
-  mem_map_conj_iff
+  mem_map_conj_iff'
 
 theorem conj_mem_cj {K : Subgroup G} {g y : G} (hy : y ∈ K) : g * y * g⁻¹ ∈ cj g K :=
   conj_mem_map hy
@@ -225,13 +201,6 @@ section Pull
 
 variable {G : Type*} [Group G] {P : Subgroup G}
 
-theorem subgroupOf_le_subgroupOf {X Y : Subgroup G} (h : X ≤ Y) :
-    X.subgroupOf P ≤ Y.subgroupOf P := fun _ hx => h hx
-
-theorem card_subgroupOf_of_le {X : Subgroup G} (hX : X ≤ P) :
-    Nat.card (X.subgroupOf P) = Nat.card X :=
-  Nat.card_congr (subgroupOfEquivOfLe hX).toEquiv
-
 theorem isElemAbelian_subgroupOf {X : Subgroup G} {p : ℕ} (_hX : X ≤ P)
     (h : CFSG.Open.IsElemAbelian p X) : CFSG.Open.IsElemAbelian p (X.subgroupOf P) := by
   refine ⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => ?_⟩
@@ -239,32 +208,6 @@ theorem isElemAbelian_subgroupOf {X : Subgroup G} {p : ℕ} (_hX : X ≤ P)
     exact Subtype.ext (Subtype.ext (congrArg (fun z : X => (z : G)) this))
   · have h2 := h.2 (x : G) hx
     exact Subtype.ext (by simpa using h2)
-
-theorem normalizer_subgroupOf {X : Subgroup G} (hX : X ≤ P) :
-    normalizer ((X.subgroupOf P : Subgroup P) : Set P) =
-      (normalizer (X : Set G)).subgroupOf P := by
-  ext x
-  simp only [mem_subgroupOf, mem_normalizer_iff]
-  constructor
-  · intro h n
-    constructor
-    · intro hn
-      have := (h ⟨n, hX hn⟩).1 hn
-      simpa using this
-    · intro hn
-      have hnP : n ∈ P := by
-        have h1 : (x : G)⁻¹ * ((x : G) * n * (x : G)⁻¹) * (x : G) ∈ P :=
-          P.mul_mem (P.mul_mem (P.inv_mem x.2) (hX hn)) x.2
-        simpa [mul_assoc] using h1
-      have := (h ⟨n, hnP⟩).2 (by simpa using hn)
-      simpa using this
-  · intro h n
-    have h1 := h (n : G)
-    constructor
-    · intro hn
-      simpa using h1.1 hn
-    · intro hn
-      simpa using h1.2 (by simpa using hn)
 
 theorem centralizer_inf_subgroupOf {X : Subgroup G} (y : P) :
     centralizer ({y} : Set P) ⊓ X.subgroupOf P =
@@ -320,39 +263,6 @@ theorem exists_conj_mem_of_card_prime [Finite M] (p : ℕ) [Fact p.Prime] {R S :
   simp only [Subgroup.coe_mul, Subgroup.coe_inv] at e'
   rw [e']
   exact hsS
-
-theorem mem_closure_pair_pow {x y : M} (hxy : Commute x y) (hx : x ^ 3 = 1) (hy : y ^ 3 = 1)
-    {s : M} (hs : s ∈ closure ({x, y} : Set M)) :
-    ∃ a b : ℕ, a < 3 ∧ b < 3 ∧ s = x ^ a * y ^ b := by
-  have hx' : x⁻¹ = x ^ 2 := inv_eq_of_mul_eq_one_right (by rw [← pow_succ']; exact hx)
-  have hy' : y⁻¹ = y ^ 2 := inv_eq_of_mul_eq_one_right (by rw [← pow_succ']; exact hy)
-  have red : ∀ a b : ℕ, ∃ a' b' : ℕ, a' < 3 ∧ b' < 3 ∧ x ^ a * y ^ b = x ^ a' * y ^ b' := by
-    intro a b
-    exact ⟨a % 3, b % 3, Nat.mod_lt _ (by norm_num), Nat.mod_lt _ (by norm_num), by
-      rw [pow_eq_pow_mod a hx, pow_eq_pow_mod b hy]⟩
-  induction hs using Subgroup.closure_induction with
-  | mem z hz =>
-    rcases hz with rfl | rfl
-    · exact ⟨1, 0, by norm_num, by norm_num, by simp⟩
-    · exact ⟨0, 1, by norm_num, by norm_num, by simp⟩
-  | one => exact ⟨0, 0, by norm_num, by norm_num, by simp⟩
-  | mul z w hz hw ihz ihw =>
-    obtain ⟨a, b, -, -, rfl⟩ := ihz
-    obtain ⟨c, d, -, -, rfl⟩ := ihw
-    have : x ^ a * y ^ b * (x ^ c * y ^ d) = x ^ (a + c) * y ^ (b + d) := by
-      calc x ^ a * y ^ b * (x ^ c * y ^ d) = x ^ a * (y ^ b * x ^ c) * y ^ d := by
-            simp only [mul_assoc]
-        _ = x ^ a * (x ^ c * y ^ b) * y ^ d := by rw [(hxy.symm.pow_pow b c).eq]
-        _ = x ^ (a + c) * y ^ (b + d) := by rw [pow_add, pow_add]; simp only [mul_assoc]
-    rw [this]
-    exact red _ _
-  | inv z hz ih =>
-    obtain ⟨a, b, -, -, rfl⟩ := ih
-    have : (x ^ a * y ^ b)⁻¹ = x ^ (2 * a) * y ^ (2 * b) := by
-      rw [mul_inv_rev, ← inv_pow, ← inv_pow, hx', hy', ← pow_mul, ← pow_mul]
-      exact (hxy.symm.pow_pow (2 * b) (2 * a)).eq
-    rw [this]
-    exact red _ _
 
 end SylowPair
 

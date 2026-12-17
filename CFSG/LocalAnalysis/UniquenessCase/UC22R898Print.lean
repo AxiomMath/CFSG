@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22S219R898
 import CFSG.LocalAnalysis.UniquenessCase.UC22InE229G898
 import CFSG.LocalAnalysis.StronglyEmbedded.PSubgroups
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846c
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -69,7 +70,7 @@ theorem r898GammaPrint_of_r76Sig (D : Data G) (hSg : UC6S846.SigmaStd D) (hCen :
           rw [h1, map_one, MulAut.one_apply])
       have hAel' : IsElemAbelian p A := hAel hPbel
       have hAc : Nat.card A = p ^ 2 := hAcard.trans hPbc
-      have hNO := UC6S846.normalizer_le_normalizer_pCoreOf L
+      have hNO := RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf L
       obtain ⟨A', hA'C, hA'le, ⟨eA⟩⟩ := UC6S846.exists_centralizing_copy Nat.prime_three
         (by norm_num) hp hp2 (pCoreOf 2 L) A E (UC6S846.isPGroup_pCoreOf L)
         ((hAL.trans Subgroup.le_normalizer).trans hNO) ((hEL.trans Subgroup.le_normalizer).trans hNO)
@@ -91,7 +92,7 @@ theorem r898GammaPrint_of_r76Sig (D : Data G) (hSg : UC6S846.SigmaStd D) (hCen :
         hA'le.trans (sup_le (hAL.trans hLM) ((Subgroup.map_subtype_le _).trans hLM))
       have hA'el : IsElemAbelian p A' := UC6S846.isElemAbelian_of_mulEquiv eA hAel'
       have hA'c : Nat.card A' = p ^ 2 := by rw [Nat.card_congr eA.toEquiv, hAc]
-      exact UC6S846.le_pRank' hp (le_inf hA'M hA'C) hA'el hA'c
+      exact GLTheoremA.S11.y10xE_le_pRank hp (le_inf hA'M hA'C) hA'el hA'c
     ·
       have hp5 : 5 ≤ p := hp.five_le_of_ne_two_of_ne_three hp2 hp3
       obtain ⟨B, hBM, hBel, hBc⟩ :=

@@ -7,32 +7,16 @@ public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs273d2
 public import CFSG.RankThree.PartTwo.Sec19.Census194.RonanC194SpBlocks
 public import CFSG.LocalAnalysis.StandardType.GGSixAutStructurePSpRank
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
 namespace CFSG.LocalAnalysis.GLTheoremA.KD264Lie.X1Sp
 
 open CFSG.Open
-
-theorem isQuasisimple_alt6 : CFSG.Open.IsQuasisimple (alternatingGroup (Fin 6)) := by
-  have hs : IsSimpleGroup (alternatingGroup (Fin 6)) :=
-    alternatingGroup.isSimpleGroup (by simp)
-  have hnc : ¬ IsMulCommutative (alternatingGroup (Fin 6)) := by
-    rw [alternatingGroup.isMulCommutative_iff_card_le_three]
-    simp
-  have hcen : Subgroup.center (alternatingGroup (Fin 6)) = ⊥ :=
-    alternatingGroup.center_eq_bot (by simp)
-  have hperf : commutator (alternatingGroup (Fin 6)) = ⊤ :=
-    commutator_alternatingGroup_eq_top (by simp)
-  refine ⟨hperf, ?_⟩
-  exact ((QuotientGroup.quotientMulEquivOfEq hcen).trans
-    (QuotientGroup.quotientBot (G := alternatingGroup (Fin 6)))).isSimpleGroup
-
-theorem exists_noncomm_of_not_mulCommutative {G : Type*} [Group G] (h : ¬ IsMulCommutative G) :
-    ∃ a b : G, a * b ≠ b * a := by
-  by_contra hc
-  push Not at hc
-  exact h ⟨⟨fun a b => hc a b⟩⟩
 
 theorem kd264X1SpPart_holds : KD264X1SpPart := by
   intro d n q hd inst
@@ -78,7 +62,7 @@ theorem kd264X1SpPart_holds : KD264X1SpPart := by
     have hβ : β = MulAut.congr ψ.symm (MulAut.congr ψ β) := by
       ext x
       simp [MulAut.congr_apply]
-    rw [hβ, hg, CFSG.RankThree.PartTwo.KFacts.congr_mulAutConj]
+    rw [hβ, hg, congr_mulAutConj]
   let instV : @Module (ZMod 2) (Fin n ⊕ Fin n → ZMod 2) _ AddCommGroup.toAddCommMonoid :=
     Pi.module _ _ _
   have hfd : FiniteDimensional (ZMod 2) (Fin n ⊕ Fin n → ZMod 2) := Module.Finite.pi
@@ -124,30 +108,30 @@ theorem kd264X1SpPart_holds : KD264X1SpPart := by
       obtain ⟨g, rfl⟩ := hinn a
       exact ⟨g, ha, rfl⟩
   have hEel : IsElemAbelian 3 E :=
-    isElemAbelian_of_map_injective _ hinj (by rw [hEA]; exact hA)
+    om_isElemAbelian_of_map_injective _ hinj (by rw [hEA]; exact hA)
   have hEcard : Nat.card E = Nat.card A := by
     have h := Subgroup.card_map_of_injective (K := E)
       (f := (MulAut.conj : (TauCeti.CFSGIndex.lie ⟨TauCeti.LieTypeIndex.B n q, hv⟩).Group →* _)) hinj
     rw [hEA] at h
     exact h.symm
-  obtain ⟨kA, hkA⟩ := Gen.card_eq_three_pow' hA
-  have hpA : CFSG.Open.pRank 3 A = kA := pRank_eq_of_card Nat.prime_three hA hkA
+  obtain ⟨kA, hkA⟩ := HardMathSupport.Timmesfeld.Tables.T1b.exists_card_pow_of_isElemAbelian hA
+  have hpA : CFSG.Open.pRank 3 A = kA := HardMathSupport.Solomon.Coordinator.i224_pRank_eq Nat.prime_three hA hkA
   obtain ⟨ιs⟩ := exists_stdIso n
   let ι := ψ.trans ιs
-  let E' : Subgroup ↥(LinearMap.BilinForm.isometryGroup (stdForm n)) := E.map ι.toMonoidHom
-  have hE'el : IsElemAbelian 3 E' := isElemAbelian_map_hom 3 _ hEel
+  let E' : Subgroup ↥(LinearMap.isometryGroup (stdForm n)) := E.map ι.toMonoidHom
+  have hE'el : IsElemAbelian 3 E' := UniquenessCase.PartOne.Section8.k1566l2b_isElemAbelian_map 3 _ hEel
   have : Fintype E' := Fintype.ofFinite _
   have hE'card : Nat.card E' = 3 ^ kA := by
     rw [Subgroup.card_map_of_injective (f := ι.toMonoidHom) ι.injective, hEcard, hkA]
   let EΓ : Subgroup ((Fin n ⊕ Fin n → ZMod 2) ≃ₗ[ZMod 2] (Fin n ⊕ Fin n → ZMod 2)) :=
-    E'.map (LinearMap.BilinForm.isometryGroup (stdForm n)).subtype
+    E'.map (LinearMap.isometryGroup (stdForm n)).subtype
   have : Fintype EΓ := Fintype.ofFinite _
-  have hEΓel : IsElemAbelian 3 EΓ := isElemAbelian_map_hom 3 _ hE'el
+  have hEΓel : IsElemAbelian 3 EΓ := UniquenessCase.PartOne.Section8.k1566l2b_isElemAbelian_map 3 _ hE'el
   have hEΓcard : Fintype.card EΓ = 3 ^ kA := by
     rw [← Nat.card_eq_fintype_card, Subgroup.card_map_of_injective Subtype.val_injective, hE'card]
   have hGL := card_le_three_pow_half EΓ hEΓel
   have hfin : Module.finrank (ZMod 2) (Fin n ⊕ Fin n → ZMod 2) / 2 = n := by
-    rw [stdForm_finrank]
+    rw [finrank_sp]
     omega
   have hkn : kA ≤ n := by
     rw [hfin, hEΓcard] at hGL
@@ -157,7 +141,7 @@ theorem kd264X1SpPart_holds : KD264X1SpPart := by
   have hE'card' : Fintype.card E' = 3 ^ n := by
     rw [← Nat.card_eq_fintype_card, hE'card, hkeq]
   obtain ⟨F', hF'E, hF'el, hF'rank, L', hL'sub, hL'iso⟩ :=
-    sp_core_G (stdForm n) (stdForm_isAlt n) (stdForm_nondeg n) n hn4 (stdForm_finrank n) E'
+    sp_core_G (stdForm n) (stdForm_isAlt n) (stdForm_nondeg n) n hn4 (finrank_sp n) E'
       hE'el hE'card'
   obtain ⟨χ0⟩ := hL'iso
   let FS : Subgroup (TauCeti.CFSGIndex.lie ⟨TauCeti.LieTypeIndex.B n q, hv⟩).Group :=
@@ -177,7 +161,7 @@ theorem kd264X1SpPart_holds : KD264X1SpPart := by
           Subgroup.map_mono hFSE
       _ = A := hEA
   have hFel : IsElemAbelian 3 (FS.map (MulAut.conj : (TauCeti.CFSGIndex.lie ⟨TauCeti.LieTypeIndex.B n q, hv⟩).Group →* _)) :=
-    isElemAbelian_map_hom 3 _ (isElemAbelian_map_hom 3 _ hF'el)
+    UniquenessCase.PartOne.Section8.k1566l2b_isElemAbelian_map 3 _ (UniquenessCase.PartOne.Section8.k1566l2b_isElemAbelian_map 3 _ hF'el)
   have hFS2 : 2 ≤ CFSG.Open.pRank 3 FS := by
     have h := pRank_map_mulEquiv 3 ι.symm F'
     show 2 ≤ CFSG.Open.pRank 3 (F'.map ι.symm.toMonoidHom)
@@ -192,23 +176,23 @@ theorem kd264X1SpPart_holds : KD264X1SpPart := by
     L'.map ι.symm.toMonoidHom
   have hLsub : CFSG.Open.IsSubnormal LS (Subgroup.centralizer (FS : Set _)) := by
     have h := CFSG.SignalizerFunctorTheorem.TransportA.isSubnormal_map ι.symm hL'sub
-    rw [centralizer_map_mulEquiv ι.symm F'] at h
+    rw [om_centralizer_map_mulEquiv ι.symm F'] at h
     exact h
   let χ : ↥LS ≃* alternatingGroup (Fin 6) :=
     (MulEquiv.subgroupMap ι.symm L').symm.trans χ0
   have hq : CFSG.Open.IsQuasisimple ↥LS :=
-    CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv χ.symm isQuasisimple_alt6
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv χ.symm HardMathSupport.Dickson.I271.alt6_isQuasisimple
   have : IsSimpleGroup (alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)
   have hsimpL : IsSimpleGroup ↥LS := χ.isSimpleGroup
   have hnc6 : ¬ IsMulCommutative (alternatingGroup (Fin 6)) := by
     rw [alternatingGroup.isMulCommutative_iff_card_le_three]
     simp
-  obtain ⟨a6, b6, hab6⟩ := exists_noncomm_of_not_mulCommutative hnc6
+  obtain ⟨a6, b6, hab6⟩ := exists_mul_ne_mul hnc6
   have hncL : ∃ a b : ↥LS, a * b ≠ b * a :=
     ⟨χ.symm a6, χ.symm b6, fun h => hab6 (by
       have := congrArg χ h
       simpa using this)⟩
-  have hcenL : Subgroup.center ↥LS = ⊥ := center_eq_bot_of_simple_nonabelian hncL
+  have hcenL : Subgroup.center ↥LS = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hncL
   have h360 : Nat.card ↥LS = 360 := by
     rw [Nat.card_congr χ.toEquiv]
     have h2 := two_mul_nat_card_alternatingGroup (α := Fin 6)

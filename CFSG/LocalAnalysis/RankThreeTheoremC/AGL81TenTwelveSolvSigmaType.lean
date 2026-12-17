@@ -114,8 +114,8 @@ theorem not_comm_of_suThreeTwo {H I₀ : Subgroup G} (hI₀H : I₀ ≤ H)
     exact sZ_ne_one o (e.symm.injective (h1.trans (map_one e.symm).symm))
   obtain ⟨s₁, hs₁⟩ := QuotientGroup.mk'_surjective O S
   obtain ⟨d₁, hd₁⟩ := QuotientGroup.mk'_surjective O D
-  obtain ⟨a, ha⟩ := exists_two_pow_mem_oUpperTwo (I := I₀) (y := (s₁ : G)) s₁.2
-  obtain ⟨b, hb₂⟩ := exists_two_pow_mem_oUpperTwo (I := I₀) (y := (d₁ : G)) d₁.2
+  obtain ⟨a, ha⟩ := SUPair.exists_two_pow_mem (T := I₀) (t := (s₁ : G)) s₁.2
+  obtain ⟨b, hb₂⟩ := SUPair.exists_two_pow_mem (T := I₀) (t := (d₁ : G)) d₁.2
   set s : ↥I₀ := s₁ ^ 2 ^ a with hs
   set d : ↥I₀ := d₁ ^ 2 ^ b with hd
   have hsU : ((s : ↥I₀) : G) ∈ CFSG.ComponentClassification.AS76b.oUpperTwo I₀ := by

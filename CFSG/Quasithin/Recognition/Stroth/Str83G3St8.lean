@@ -7,6 +7,7 @@ public import CFSG.Quasithin.MS93.S38EAZ
 public import CFSG.GroupTheory.CardSupInf
 public import CFSG.CGT.PushingUpLit.Transport
 public import CFSG.Quasithin.Recognition.Stroth.Str86ChiefModBot
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -162,7 +163,7 @@ theorem str83_bottom_st8_false
     have hā2 : ā * ā = 1 := by
       have hmem : (⟨t, htH⟩ * ⟨t, htH⟩ : ↥(L2 ⊔ S)) ∈ φ.ker := by
         rw [hkerφ]
-        exact (CFSG.mem_openPCoreOf_iff (⟨t, htH⟩ * ⟨t, htH⟩)).mp
+        exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (⟨t, htH⟩ * ⟨t, htH⟩)).mp
           (by rw [hpCore2]; simpa using httQ2)
       have h1 : φ (⟨t, htH⟩ * ⟨t, htH⟩) = 1 := by
         have := hmem
@@ -179,7 +180,7 @@ theorem str83_bottom_st8_false
         exact h1
       have h3 : (⟨t, htH⟩ : ↥(L2 ⊔ S)) ∈ CFSG.Open.pCore 2 ↥(L2 ⊔ S) :=
         (QuotientGroup.eq_one_iff (N := CFSG.Open.pCore 2 ↥(L2 ⊔ S)) _).mp h2
-      have h4 : t ∈ pCoreOf 2 (L2 ⊔ S) := (CFSG.mem_openPCoreOf_iff ⟨t, htH⟩).mpr h3
+      have h4 : t ∈ pCoreOf 2 (L2 ⊔ S) := (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff ⟨t, htH⟩).mpr h3
       rwa [hpCore2] at h4
     have hnum1' := hnum1 ā hā1 hā2
     have hfixT : Nat.card
@@ -225,7 +226,7 @@ theorem str83_bottom_st8_false
         (Z2 L1 L2 S) = (Subgroup.centralizer ({t} : Set G)).relIndex (Z2 L1 L2 S) := by
       rw [inf_comm, Subgroup.inf_relIndex_right]
     rw [h1, h2]
-    exact Subgroup.relIndex_le_of_le_right hYZ (D15Proof.relIndex_ne_zero _ _)
+    exact Subgroup.relIndex_le_of_le_right hYZ (relIndex_ne_zero_of_finite' _ _)
   have hnff : ¬ IsFFInt (L2 ⊔ S) (Z2 L1 L2 S) hVz2 := by
     apply not_isFFInt_of_disp_sub (hV := hVz2) (hG₁V := hG1Z) (hT := hSyl)
     intro A hAS hquad hAnc
@@ -306,7 +307,7 @@ theorem str83_bottom_st8_false
           exact Subgroup.one_mem _⟩
       have hker : x * x ∈ φ.ker := by
         rw [hkerφ]
-        exact (CFSG.mem_openPCoreOf_iff (x * x)).mp (by rw [hpCore2]; simpa using hsq)
+        exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (x * x)).mp (by rw [hpCore2]; simpa using hsq)
       have h1 : φ (x * x) = 1 := by
         have := hker
         rwa [MonoidHom.mem_ker] at this
@@ -325,11 +326,11 @@ theorem str83_bottom_st8_false
         exact Subgroup.mem_bot.mp himg
       rw [hkerφ] at hxker
       have hxQ2 : x ∈ Q2 L1 L2 S := by
-        have := (CFSG.mem_openPCoreOf_iff ⟨x, hxH⟩).mpr hxker
+        have := (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff ⟨x, hxH⟩).mpr hxker
         rwa [hpCore2] at this
       exact hQ2Z hxQ2
     have hcardĒ : Nat.card Ē = (E ⊓ Q2 L1 L2 S).relIndex E := by
-      have h1 := CFSG.Quasithin.Ch3E215M.card_map_eq_relIndex_ker φ (E.subgroupOf (L2 ⊔ S))
+      have h1 := relIndex_ker_eq φ (E.subgroupOf (L2 ⊔ S))
       rw [hkerφ] at h1
       have h2 : (CFSG.Open.pCore 2 ↥(L2 ⊔ S)).relIndex (E.subgroupOf (L2 ⊔ S)) =
           (E ⊓ pCoreOf 2 (L2 ⊔ S)).relIndex E := by
@@ -394,7 +395,7 @@ theorem str83_bottom_st8_false
     have hmonoE : (Y ⊓ Subgroup.centralizer (E : Set G)).relIndex Y ≤
         (Subgroup.centralizer (E : Set G)).relIndex (Z2 L1 L2 S) := by
       rw [inf_comm, Subgroup.inf_relIndex_right]
-      exact Subgroup.relIndex_le_of_le_right hYZ (D15Proof.relIndex_ne_zero _ _)
+      exact Subgroup.relIndex_le_of_le_right hYZ (relIndex_ne_zero_of_finite' _ _)
     have hboundY : (E ⊓ Q2 L1 L2 S).relIndex E ^ 2 ≤
         (Y ⊓ Subgroup.centralizer (E : Set G)).relIndex Y := by
       rcases hcases with hk2 | hk4 | hk8
@@ -419,7 +420,7 @@ theorem str83_bottom_st8_false
               intro x hx
               rw [Set.mem_singleton_iff] at hx
               exact hx ▸ htE)))
-            (D15Proof.relIndex_ne_zero _ _)
+            (relIndex_ne_zero_of_finite' _ _)
         calc (E ⊓ Q2 L1 L2 S).relIndex E ^ 2 = 4 := by rw [hk2]; norm_num
           _ ≤ 16 := by norm_num
           _ = (Y ⊓ Subgroup.centralizer ({t} : Set G)).relIndex Y := h16.symm
@@ -457,7 +458,7 @@ theorem str83_bottom_st8_false
       rw [hinfE]
     rw [hCeq]
     exact hboundY.trans hmonoE
-  exact str83_st8_false hF hB (by norm_num) hSz hL2 hZI hJ1 hQrc hnff hndual
+  exact qrc_false_of_not_ff hF hB (by norm_num) hSz hL2 hZI hJ1 hQrc hnff hndual
 
 end CFSG.Quasithin.Stroth
 

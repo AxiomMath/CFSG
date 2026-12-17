@@ -67,9 +67,6 @@ private theorem eq_nodesOf_blkSet_of_isNodeConnected {F : Type} [Field F] [Finit
   refine ⟨a.castSucc, ?_⟩
   rw [blkSet_eq_Icc (i := a) hCab ha, nodesOf_Icc, hCab]
 
-private theorem odd_two_pow_add_one {f : ℕ} (hf : f ≠ 0) : Odd (2 ^ f + 1) :=
-  (Even.pow_of_ne_zero (show Even (2 : ℕ) by norm_num) (n := f) hf).add_one
-
 private theorem odd_card_center_su {F : Type} [Field F] [Finite F] [CharP F 2] {f N : ℕ}
     (hF : Nat.card F = (2 ^ f) ^ 2) (hN : 4 ≤ N) :
     Odd (Nat.card (Subgroup.center (SU (unitaryInvolution F 2 f) N))) := by
@@ -81,18 +78,18 @@ private theorem odd_card_center_su {F : Type} [Field F] [Finite F] [CharP F 2] {
   have hcenter := (isQuasisimple_statedSU_of_card (p := 2) hF hN3 hnq).2
   have hcard : Nat.card (Subgroup.center (SU (unitaryInvolution F 2 f) N)) =
       Nat.card (Subgroup.center (StatedSU N (2 ^ f) F)) := by
-    have hmap := map_center_mulEquiv (equivStatedSU (p := 2) (f := f) hF N)
+    have hmap := ComponentClassification.OuterAutomorphisms.center_map_equiv (equivStatedSU (p := 2) (f := f) hF N)
     rw [← hmap,
       Subgroup.card_map_of_injective (equivStatedSU (p := 2) (f := f) hF N).injective]
   have h : CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData 2 f F :=
-    { prime := Nat.prime_two, one_le := one_le_f hF
+    { prime := Nat.prime_two, one_le := StandardType.ClassicalPosition.fePSU_f_pos hF
       card := by rw [hF, ← pow_mul, Nat.mul_comm] }
   rw [hcard, hcenter]
   have huc : (StatedScalars (Fin N) F).subgroupOf (StatedSU N (2 ^ f) F) =
       unitaryScalars h N :=
     (unitaryScalars_eq h (by omega : 1 ≤ N)).symm
   rw [huc, card_unitaryScalars h (by omega : 1 ≤ N)]
-  exact (odd_two_pow_add_one (f := f) (by have := one_le_f hF; omega)).of_dvd_nat
+  exact (Monster.B.Recog.GoldschmidtArith.odd_two_pow_add_one (k := f) (by have := StandardType.ClassicalPosition.fePSU_f_pos hF; omega)).of_dvd_nat
     (Nat.gcd_dvd_right N (2 ^ f + 1))
 
 private theorem gomiLeviFactor_gbU_su {F : Type} [Field F] [Finite F] [CharP F 2] {f : ℕ}
@@ -117,7 +114,7 @@ private theorem gomiLeviFactor_gbU_su {F : Type} [Field F] [Finite F] [CharP F 2
       Set.ncard_le_ncard hsub
     rw [Set.ncard_coe_finset] at h1
     omega
-  have hf1 : 1 ≤ f := one_le_f hF
+  have hf1 : 1 ≤ f := StandardType.ClassicalPosition.fePSU_f_pos hF
   have h4F : 4 ≤ Nat.card F := by
     rw [hF]
     calc 4 = 2 ^ 2 := by norm_num

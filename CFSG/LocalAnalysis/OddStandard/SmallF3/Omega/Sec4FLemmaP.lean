@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4FSwap
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec7Helpers
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -13,11 +14,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
-
-private theorem conjugate_one_eq (H : Subgroup G) : CFSG.conjugate H 1 = H := by
-  ext x
-  rw [mem_conjugate_iff]
-  simp
 
 private theorem inf_centralizer_singleton_mul_of_mem_centralizer {H : Subgroup G} {a b : G}
     (ha : a ∈ centralizer (H : Set G)) :
@@ -66,14 +62,14 @@ theorem sec4_lemmaP (_h36 : Asc82Lemma36) (h39 : Asc82Lemma39) (hk6 : Asc82FactK
     exact (mem_conjugate_iff L g w).mp (Subgroup.mem_inf.mp hwU.1).2
   have hu₀2 : orderOf u₀ = 2 := by
     show orderOf (g * w * g⁻¹) = 2
-    have h := orderOf_conjugate_eq w g⁻¹
+    have h := GF2Type.CenterFour.orderOf_conj_eq' w g⁻¹
     simp only [inv_inv] at h
     exact h.trans hwU.2.1
   have hu₀6 : InducesTypeSome L u₀ 7 1 6 (-1) := by
     have h := inducesTypeSome_conjugate hw6' g⁻¹
     have hL₂inv : CFSG.conjugate L₂ g⁻¹ = L := by
       dsimp only [L₂]
-      rw [sec4F_conjugate_conjugate L g g⁻¹, mul_inv_cancel, conjugate_one_eq]
+      rw [GF2Type.CenterFour.cj_conj_conj L g g⁻¹, mul_inv_cancel, sec5b517_conjugate_one]
     rw [hL₂inv] at h
     show InducesTypeSome L (g * w * g⁻¹) 7 1 6 (-1)
     simpa only [inv_inv] using h
@@ -134,7 +130,7 @@ theorem sec4_no_triangle (_h36 : Asc82Lemma36) (h39 : Asc82Lemma39) (hk6 : Asc82
     rw [h1, ← hk'm]
   have hconjL₂ : CFSG.conjugate L₂ g' = L₃ := by
     dsimp only [L₂, L₃, g']
-    rw [sec4F_conjugate_conjugate L g (g⁻¹ * k), show g * (g⁻¹ * k) = k by group]
+    rw [GF2Type.CenterFour.cj_conj_conj L g (g⁻¹ * k), show g * (g⁻¹ * k) = k by group]
   have hm_self : m ∈ centralizer ({m} : Set G) :=
     Subgroup.mem_centralizer_singleton_iff.mpr rfl
   have ht_in_cent_m : t ∈ centralizer ({m} : Set G) :=

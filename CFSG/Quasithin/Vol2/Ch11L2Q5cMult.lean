@@ -4,6 +4,12 @@ public import CFSG.Quasithin.Vol2.Ch11SecHInputs
 public import CFSG.Quasithin.Vol2.Ch11L2Q5cMultForm
 public import CFSG.Quasithin.Vol2.Ch10SecALiftSyl
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34SL2Borel
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal_2
 
 public section
 
@@ -75,9 +81,6 @@ section OddSylow
 
 variable {F : Type} [Field F]
 
-theorem center_SL2_char_two_eq_bot [CharP F 2] : Subgroup.center SL(2, F) = ⊥ :=
-  eq_bot_iff.mpr fun _ hz => Subgroup.mem_bot.mpr (CFSG.Quasithin.H13.eq_one_of_mem_center hz)
-
 theorem isCyclic_of_isPGroup_odd [Finite F] [CharP F 2] {n : ℕ} (hn : 2 ≤ n)
     (hF : Nat.card F = 2 ^ n) {r : ℕ} [hr : Fact r.Prime] (hr2 : r ≠ 2)
     {Q : Subgroup SL(2, F)} (hQ : IsPGroup r Q) : IsCyclic Q := by
@@ -109,7 +112,7 @@ theorem isCyclic_of_isPGroup_odd [Finite F] [CharP F 2] {n : ℕ} (hn : 2 ≤ n)
       calc 7 ≤ 2 ^ 3 := by norm_num
         _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn3
     let ι : SL(2, F) ≃* CFSG.BenderSuzuki.MatrixGroups.PSL2MatrixGroup F :=
-      ((QuotientGroup.quotientMulEquivOfEq center_SL2_char_two_eq_bot).trans
+      ((QuotientGroup.quotientMulEquivOfEq center_SL2_eq_bot').trans
         QuotientGroup.quotientBot).symm
     have hQ' : IsPGroup r (Q.map ι.toMonoidHom) := hQ.map _
     obtain ⟨R, hR⟩ := hQ'.exists_le_sylow
@@ -200,22 +203,6 @@ theorem commutator_eq_of_ker {Y : Type*} [Group Y] (π : X →* Y)
       _ = a * b * a⁻¹ * b⁻¹ := by rw [hw']
   rw [commutatorElement_def, commutatorElement_def, key]
 
-theorem commutatorElement_mul_left_of_central {a a' b : X}
-    (h : ⁅a', b⁆ ∈ Subgroup.center X) : ⁅a * a', b⁆ = ⁅a', b⁆ * ⁅a, b⁆ := by
-  have hc := Subgroup.mem_center_iff.mp h a
-  calc ⁅a * a', b⁆ = a * ⁅a', b⁆ * a⁻¹ * ⁅a, b⁆ := by
-        simp only [commutatorElement_def]
-        group
-    _ = ⁅a', b⁆ * ⁅a, b⁆ := by rw [hc, mul_inv_cancel_right]
-
-theorem commutatorElement_mul_right_of_central {a b b' : X}
-    (h : ⁅a, b'⁆ ∈ Subgroup.center X) : ⁅a, b * b'⁆ = ⁅a, b⁆ * ⁅a, b'⁆ := by
-  have hc := Subgroup.mem_center_iff.mp h b
-  calc ⁅a, b * b'⁆ = ⁅a, b⁆ * (b * ⁅a, b'⁆ * b⁻¹) := by
-        simp only [commutatorElement_def]
-        group
-    _ = ⁅a, b⁆ * ⁅a, b'⁆ := by rw [hc, mul_inv_cancel_right]
-
 theorem commutator_eq_bot_of_sq_eq_one {S : Subgroup X} (h : ∀ a ∈ S, a ^ 2 = 1) :
     ⁅S, S⁆ = ⊥ := by
   rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
@@ -250,15 +237,6 @@ theorem mem_range_unipHom {g : SL(2, F)} :
   · rintro ⟨x, rfl⟩
     exact ⟨Multiplicative.ofAdd x, by rw [unipHom_apply, toAdd_ofAdd]⟩
 
-theorem exists_sq_eq_of_char_two [Finite F] [CharP F 2] (c : F) : ∃ μ : F, μ ^ 2 = c := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hinj : Function.Injective (fun μ : F => μ ^ 2) := fun a b hab => by
-    have h1 : (a - b) ^ 2 = 0 := by
-      rw [sub_pow_char, sub_eq_zero]
-      exact hab
-    exact sub_eq_zero.mp ((pow_eq_zero_iff two_ne_zero).mp h1)
-  exact Finite.surjective_of_injective hinj c
-
 variable (π : X →* SL(2, F)) (hπs : Function.Surjective π) (hZ : π.ker ≤ Subgroup.center X)
 
 @[expose] noncomputable def liftU (x : F) : X := Function.surjInv hπs (unipSL x)
@@ -278,7 +256,7 @@ theorem commForm_add_left (x x' y : F) :
     commForm π hπs (x + x') y = commForm π hπs x y * commForm π hπs x' y := by
   have h1 : commForm π hπs (x + x') y = ⁅liftU π hπs x * liftU π hπs x', liftU π hπs y⁆ :=
     commutator_eq_of_ker π hZ (by rw [map_liftU, map_mul, map_liftU, map_liftU, unipSL_add]) rfl
-  rw [h1, commutatorElement_mul_left_of_central (commForm_mem_center π hπs hZ x' y)]
+  rw [h1, LocalAnalysis.GLTheoremA.H301.commutatorElement_mul_left_of_central (commForm_mem_center π hπs hZ x' y)]
   exact Subgroup.mem_center_iff.mp (commForm_mem_center π hπs hZ x y) _
 
 include hZ in
@@ -286,7 +264,7 @@ theorem commForm_add_right (x y y' : F) :
     commForm π hπs x (y + y') = commForm π hπs x y * commForm π hπs x y' := by
   have h1 : commForm π hπs x (y + y') = ⁅liftU π hπs x, liftU π hπs y * liftU π hπs y'⁆ :=
     commutator_eq_of_ker π hZ rfl (by rw [map_liftU, map_mul, map_liftU, map_liftU, unipSL_add])
-  exact h1.trans (commutatorElement_mul_right_of_central (commForm_mem_center π hπs hZ x y'))
+  exact h1.trans (commutatorElement_mul_right_of_mem_center (commForm_mem_center π hπs hZ x y'))
 
 include hZ in
 theorem commForm_zero_right (x : F) : commForm π hπs x 0 = 1 := by
@@ -300,7 +278,7 @@ theorem commForm_sq [CharP F 2] (x y : F) : commForm π hπs x y ^ 2 = 1 := by
     rw [MonoidHom.mem_ker, map_mul, map_liftU, unipSL_mul_self])
   have h1 : ⁅liftU π hπs x * liftU π hπs x, liftU π hπs y⁆ =
       ⁅liftU π hπs x, liftU π hπs y⁆ * ⁅liftU π hπs x, liftU π hπs y⁆ :=
-    commutatorElement_mul_left_of_central (commForm_mem_center π hπs hZ x y)
+    LocalAnalysis.GLTheoremA.H301.commutatorElement_mul_left_of_central (commForm_mem_center π hπs hZ x y)
   have h2 : ⁅liftU π hπs x * liftU π hπs x, liftU π hπs y⁆ = 1 := by
     rw [commutatorElement_def, ← Subgroup.mem_center_iff.mp hsq (liftU π hπs y),
       mul_inv_cancel_right, mul_inv_cancel]
@@ -310,7 +288,7 @@ theorem commForm_sq [CharP F 2] (x y : F) : commForm π hπs x y ^ 2 = 1 := by
 include hZ in
 theorem commForm_smul [Finite F] [CharP F 2] (c x y : F) (hc : c ≠ 0) :
     commForm π hπs (c * x) (c * y) = commForm π hπs x y := by
-  obtain ⟨μ, hμ⟩ := exists_sq_eq_of_char_two c
+  obtain ⟨μ, hμ⟩ := exists_sq_eq c
   have hμ0 : μ ≠ 0 := by
     rintro rfl
     rw [zero_pow two_ne_zero] at hμ
@@ -379,7 +357,7 @@ theorem isPGroup_comap_unip {n : ℕ} (hF : Nat.card F = 2 ^ n) (π : X →* SL(
 theorem as_I_1_3_L2_holds : AS_I_1_3_L2 := by
   intro n hn F _ _ hF X _ _ hPf Z _ hZ ⟨e⟩
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : CharP F 2 := CFSG.ProperTwoGeneratedCore.LocalCriterionSquareField.char_two_of_card hF
+  have : CharP F 2 := char_two_of_card hF
   have hX : commutator X = ⊤ := hPf.commutator_eq_top
   set π : X →* SL(2, F) := e.toMonoidHom.comp (QuotientGroup.mk' Z) with hπ
   have hπs : Function.Surjective π := fun y => by
@@ -505,7 +483,7 @@ theorem as_I_1_3_L2_holds : AS_I_1_3_L2 := by
       · have haZ : a ∈ Z := by
           rw [← hker, MonoidHom.mem_ker, hy, hy0, unipSL_zero]
         exact hZ2 a haZ
-      · obtain ⟨μ, hμ⟩ := exists_sq_eq_of_char_two (y * b⁻¹)
+      · obtain ⟨μ, hμ⟩ := exists_sq_eq (y * b⁻¹)
         have hμ0 : μ ≠ 0 := by
           rintro rfl
           rw [zero_pow two_ne_zero] at hμ

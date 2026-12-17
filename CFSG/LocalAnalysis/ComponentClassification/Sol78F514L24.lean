@@ -8,13 +8,13 @@ public import CFSG.GH74.GLS.Stage1.Thm6.Sec12b.Statements129
 public import CFSG.LocalAnalysis.ComponentClassification.Sol78F514Cent
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.AschbacherCanonicalRemaining
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.ExceptionalEightPlaneCentralizer
-public import CFSG.Permutation.BurnsideSchur
 public import CFSG.Sporadic.Th.Max3.Involutions
 public import CFSG.Timmesfeld.Moufang.Three
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Special.TwoCore
-public import Certificates.Certificate10089Base
-public import Certificates.Certificate10091Base
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -42,12 +42,12 @@ theorem conj_t_mem_Q_or_of_conjugate_R_le {g : G} (hR₂S : conjugate (S ⊓ L) 
   obtain ⟨t₂, ht₂⟩ : ∃ t₂, g⁻¹ * t * g = t₂ := ⟨_, rfl⟩
   rw [ht₂]
   have ht₂R₂ : t₂ ∈ conjugate (S ⊓ L) g := by
-    rw [mem_conjugate_iff, ← ht₂, show g * (g⁻¹ * t * g) * g⁻¹ = t by group]
+    rw [SolAltLit.mem_conjugate_iff_conj, ← ht₂, show g * (g⁻¹ * t * g) * g⁻¹ = t by group]
     exact h.tR
   have ht₂S := hR₂S ht₂R₂
   have ht₂Z : ∀ x ∈ conjugate (S ⊓ L) g, t₂ * x = x * t₂ := by
     intro x hx
-    rw [mem_conjugate_iff] at hx
+    rw [SolAltLit.mem_conjugate_iff_conj] at hx
     have h1 := h.tZ _ (mem_inf.mp hx).1
     calc t₂ * x = g⁻¹ * (t * (g * x * g⁻¹)) * g := by rw [← ht₂]; group
       _ = g⁻¹ * ((g * x * g⁻¹) * t) * g := by rw [h1]
@@ -111,7 +111,7 @@ theorem conj_t_mem_Q_or_of_conjugate_R_le {g : G} (hR₂S : conjugate (S ⊓ L) 
           (inv_mem (inv_mem hx)), h.conj_mem_Q (inv_mem (hR₂S hx)) (mem_inf.mp hy).2⟩
         rwa [show x⁻¹ * (x * y * x⁻¹) * x⁻¹⁻¹ = y by group] at h1
     obtain ⟨e, he, he2, heZ⟩ := exists_involution_center hP inf_le_left hN hR₂Q
-    have hgeR : g * e * g⁻¹ ∈ S ⊓ L := mem_conjugate_iff.mp (mem_inf.mp he).1
+    have hgeR : g * e * g⁻¹ ∈ S ⊓ L := SolAltLit.mem_conjugate_iff_conj.mp (mem_inf.mp he).1
     have hgeZ : ∀ r ∈ S ⊓ L, g * e * g⁻¹ * r = r * (g * e * g⁻¹) := by
       intro r hr
       have h1 := heZ (g⁻¹ * r * g) (conj_inv_mem_conjugate hr)
@@ -138,29 +138,29 @@ theorem conj_z_eq_of_conjugate_Rs_le {g : G}
   have h1 : conjugate (S ⊓ L) (s * g) ≤ S := by
     intro x hx
     apply hle
-    rw [mem_conjugate_iff, mem_conjugate_iff]
-    rw [mem_conjugate_iff] at hx
+    rw [SolAltLit.mem_conjugate_iff_conj, SolAltLit.mem_conjugate_iff_conj]
+    rw [SolAltLit.mem_conjugate_iff_conj] at hx
     rwa [show s * (g * x * g⁻¹) * s⁻¹ = s * g * x * (s * g)⁻¹ by group]
   have hA := H.conj_t_mem_Q_or_of_conjugate_R_le h1
   rw [show (s * g)⁻¹ * t * (s * g) = g⁻¹ * (s⁻¹ * t * s) * g by group, H.conj_s_inv_t] at hA
   have h2 : conjugate (S ⊓ L) (s * g * s⁻¹) ≤ S := by
     intro x hx
-    rw [mem_conjugate_iff] at hx
+    rw [SolAltLit.mem_conjugate_iff_conj] at hx
     have h3 : s⁻¹ * x * s ∈ conjugate (conjugate (S ⊓ L) s) g := by
-      rw [mem_conjugate_iff, mem_conjugate_iff]
+      rw [SolAltLit.mem_conjugate_iff_conj, SolAltLit.mem_conjugate_iff_conj]
       rwa [show s * (g * (s⁻¹ * x * s) * g⁻¹) * s⁻¹ = s * g * s⁻¹ * x * (s * g * s⁻¹)⁻¹ by
         group]
     have h4 := hle h3
-    have h5 := conj_mem_of_mem_normalizer (inv_mem H.s_mem_normalizer) h4
+    have h5 := conj_inv_mem_of_mem_normalizer (inv_mem H.s_mem_normalizer) h4
     rwa [inv_inv, show s * (s⁻¹ * x * s) * s⁻¹ = x by group] at h5
   have hB := H.conj_t_mem_Q_or_of_conjugate_R_le h2
   rw [show (s * g * s⁻¹)⁻¹ * t * (s * g * s⁻¹) = s * (g⁻¹ * (s⁻¹ * t * s) * g) * s⁻¹ by group,
     H.conj_s_inv_t] at hB
   have hB' : y ∈ conjugate Q s ∨ y * z ∈ conjugate Q s := by
     rcases hB with hB | hB
-    · left; exact mem_conjugate_iff.mpr hB
+    · left; exact SolAltLit.mem_conjugate_iff_conj.mpr hB
     · right
-      rw [mem_conjugate_iff]
+      rw [SolAltLit.mem_conjugate_iff_conj]
       rwa [show s * (y * z) * s⁻¹ = s * y * s⁻¹ * (s * z * s⁻¹) by group, H.conj_s_z]
   have hzQ := H.sec5.zQ
   have htQs : t ∈ conjugate Q s := H.R_le_conjugate_Q H.sec5.tR
@@ -200,9 +200,9 @@ theorem conjugate_Rs_le_S {g : G} (hle : conjugate (conjugate (S ⊓ L) s) g ≤
     intro r hr hr2
     by_cases hr1 : r = 1
     · rw [hr1, mul_one, inv_mul_cancel]; exact one_mem S
-    have h1 : s * r * s⁻¹ ∈ S ⊓ L := mem_conjugate_iff.mp hr
+    have h1 : s * r * s⁻¹ ∈ S ⊓ L := SolAltLit.mem_conjugate_iff_conj.mp hr
     have h2 : orderOf (s * r * s⁻¹) = 2 := by
-      rw [orderOf_conj']
+      rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]
       exact orderOf_eq_prime (by rw [sq]; exact hr2) hr1
     obtain ⟨k, -, hk⟩ := H.sec5.exists_conj_t h1 h2
     have h3 : g⁻¹ * r * g = (s * k⁻¹ * s * g)⁻¹ * z * (s * k⁻¹ * s * g) := by
@@ -212,7 +212,7 @@ theorem conjugate_Rs_le_S {g : G} (hle : conjugate (conjugate (S ⊓ L) s) g ≤
     rw [h3] at h5 ⊢
     exact H.l512 _ h5
   intro x hx
-  have hgx : g * x * g⁻¹ ∈ conjugate (S ⊓ L) s := mem_conjugate_iff.mp hx
+  have hgx : g * x * g⁻¹ ∈ conjugate (S ⊓ L) s := SolAltLit.mem_conjugate_iff_conj.mp hx
   obtain ⟨c₁, hc₁, c₂, hc₂, h1, h2, he⟩ := hD.prod_inv _ hgx
   have hx' : x = (g⁻¹ * c₁ * g) * (g⁻¹ * c₂ * g) := by
     calc x = g⁻¹ * (g * x * g⁻¹) * g := by group

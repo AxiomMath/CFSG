@@ -4,6 +4,7 @@ public import CFSG.Milestones.ASVolI.C135.NC
 public import CFSG.Milestones.ASVolI.C135.P4a
 public import CFSG.Milestones.ASVolI.C135.P4c
 public import CFSG.Quasithin.Vol2.Ch4Sec3C135Fin
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -13,9 +14,9 @@ open CFSG.QuasithinUnique CFSG.LieType.BorelTits CFSG.Quasithin CFSG.Quasithin.A
 open CFSG.Open hiding StatedSL
 open CFSG.Assembly.LowTwoRank
 open CFSG.ASVolI.ChC
-open CFSG.Quasithin.H13.Ch4 (le_normalizer_c134Q mem_pCoreOf_iff')
+open CFSG.Quasithin.H13.Ch4 (le_normalizer_c134Q)
 open CFSG.Quasithin.H13.Ch4.C135 (QC cnj coe_cnj slNat slNat_surjective dualHom coe_dualHom
-  dualHom_dualHom moduleAct_true_eq le_normalizer_centerOf le_normalizer_bot fixAll msPair_facts)
+  dualHom_dualHom moduleAct_true_eq le_normalizer_centerOf fixAll msPair_facts)
 open scoped Matrix commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G]
@@ -35,7 +36,7 @@ theorem burnsideC135_exists_H1 {X R L : Subgroup G} {F : Type} [Field F] [Fintyp
   have : CharP F 2 := charP_of_card_eq_prime hF
   have hLX : L ≤ X := le_of_mem_cComp hL
   obtain ⟨hRX, hTR, hRp⟩ := msPair_facts hMS
-  obtain ⟨S₀, hS₀, hRS₀⟩ := CFSG.QuasithinUnique.EscapingLocal.exists_isSylowTwoOf_ge hRX hRp
+  obtain ⟨S₀, hS₀, hRS₀⟩ := Loc442Q.exists_sylowTwo_ge hRX hRp
   have hQT : c134Q X L ≤ pCoreOf 2 X :=
     (MS93.commutator_le_pCoreOf hLX hXL).trans
       (MS93.pCoreOf_le_pCoreOf_of_le_normalizer hLX hXL)
@@ -262,7 +263,7 @@ theorem card_inf_U_le {A : Subgroup G} (hAX : A ≤ X) (hA : IsElemAbelian 2 A) 
       Nat.card (fixAll (H.q0.rep (hAX.trans H.normU) (le_normalizer_bot A))) := by
   refine Nat.card_le_card_of_injective (fun x => ⟨H.q0.κ ⟨x, x.2.2⟩, fun a =>
     H.q0.rep_κ_of_commute (hAX.trans H.normU) (le_normalizer_bot A) a ⟨x, x.2.2⟩
-      (CFSG.Quasithin.H13.Ch4.C135.mul_comm_of_isElemAbelian hA a.2 x.2.1)⟩) ?_
+      (ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hA a.2 x.2.1)⟩) ?_
   intro x y hxy
   have h : Multiplicative.toAdd (βU ⟨x, x.2.2⟩) = Multiplicative.toAdd (βU ⟨y, y.2.2⟩) :=
     Subtype.ext_iff.mp hxy
@@ -288,7 +289,7 @@ theorem card_inf_W_le {A : Subgroup G} (hAX : A ≤ X) (hA : IsElemAbelian 2 A) 
       intro a
       rw [← hx]
       exact H.q1.rep_κ_of_commute _ _ a (Subgroup.inclusion hle x)
-        (CFSG.Quasithin.H13.Ch4.C135.mul_comm_of_isElemAbelian hA a.2 x.2.1)
+        (ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hA a.2 x.2.1)
     · intro x y h
       have h' := Subtype.ext_iff.mp h
       exact Subtype.ext (Multiplicative.toAdd.injective h')

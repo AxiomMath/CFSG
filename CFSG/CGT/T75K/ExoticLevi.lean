@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.Timmesfeld75.Sec6TwoSetup
 public import CFSG.CGT.T75K.ExoticData
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -30,7 +31,7 @@ theorem mul_comm_T (hc : Sec6Ctx T T₁ n m) {t s : G} (ht : t ∈ T) (hs : s �
   elemAbelian_mul_comm hc.hy.pair.wc.1 ht hs
 
 theorem mul_self_T₁ (hc : Sec6Ctx T T₁ n m) {u : G} (hu : u ∈ T₁) : u * u = 1 :=
-  elemAbelian_mul_self hc.sec3.cfg.wc₁.1 hu
+  Sporadic.Co2Heavy.mul_self_of_isElemAbelian hc.sec3.cfg.wc₁.1 hu
 
 theorem comm_L_L₁ (hc : Sec6Ctx T T₁ n m) {c u : G} (hc' : c ∈ normIn T T₁)
     (hu : u ∈ normIn T₁ T) : c * u = u * c :=

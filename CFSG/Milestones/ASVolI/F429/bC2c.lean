@@ -4,6 +4,7 @@ public import CFSG.Milestones.ASVolI.F429.bC4C2
 public import CFSG.Milestones.ASVolI.F429.bC5
 public import CFSG.LieType.Chevalley.EvenTrialityOuterInvolutions
 import all CFSG.Milestones.ASVolI.F4
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -21,9 +22,9 @@ theorem burnsideF429b_inner_conj_of_conj {α β ψ S : MulAut Y} {h : Y}
     (hψ : ψ = MulAut.conj h * S) (hSβ : S * β = β * S) (hconj : ψ * α * ψ⁻¹ = β) :
     α = MulAut.conj (S⁻¹ h⁻¹) * β * (MulAut.conj (S⁻¹ h⁻¹))⁻¹ := by
   have e1 : ψ⁻¹ = MulAut.conj (S⁻¹ h⁻¹) * S⁻¹ := by
-    rw [hψ, mul_inv_rev, ← map_inv MulAut.conj h, burnsideF429b_mul_conj]
+    rw [hψ, mul_inv_rev, ← map_inv MulAut.conj h, mulAut_mul_conj_eq]
   have e2 : ψ = S * (MulAut.conj (S⁻¹ h⁻¹))⁻¹ := by
-    rw [hψ, ← map_inv MulAut.conj, ← map_inv S⁻¹ h⁻¹, inv_inv, burnsideF429b_mul_conj,
+    rw [hψ, ← map_inv MulAut.conj, ← map_inv S⁻¹ h⁻¹, inv_inv, mulAut_mul_conj_eq,
       MulAut.apply_inv_self]
   have hSβ' : S⁻¹ * β * S = β := by
     rw [mul_assoc, ← hSβ, ← mul_assoc, inv_mul_cancel, one_mul]
@@ -221,7 +222,7 @@ theorem burnsideF429b_c2c_D4tw {f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : Su
         ⟨sigma.injective, Finite.surjective_of_injective sigma.injective⟩, rfl⟩
     have hσ' : ∀ c, σ c = c ^ (2 ^ f) := hσ
     obtain ⟨-, -, -, -, -, hD, hZ, -⟩ := even_triality_exact_automorphism_normal_form hf K hK σ hσ'
-    obtain ⟨e, he⟩ := burnsideF4gD4_exists_derivedEquiv _ _ hD hZ
+    obtain ⟨e, he⟩ := burnsideF4h_tits_exists_derivedEquiv _ _ hD hZ
     let Ψ : graphFixedRootGroup TwistTag.D4 K σ.toRingHom ≃* ↥Gp := e.symm.trans ι
     obtain ⟨⟨m, hm⟩, δ, k, hδ, hcoe, hαk⟩ := burnsideF429b_D4_outer_involution hf K hK σ hσ' _
       (burnsideF429b_conjAut_sq Ψ ht2)

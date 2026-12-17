@@ -1,7 +1,6 @@
 module
 
 public import CFSG.LocalAnalysis.AGL81TheoremCD.Section14.ChoiceExists
-public import Certificates.Certificate2022
 import CFSG.Models.PGLSimple
 import CFSG.Open.StatedDefs
 import CFSG.LocalAnalysis.ComponentClassification.PSL3FourAlternatingExclusion
@@ -349,7 +348,7 @@ private theorem alternatingGroup_le_of_prime {n p : ℕ} (hp : Nat.Prime p) (hp3
     · rwa [hgperm]
     · rw [hcard, hgperm]
       omega
-  have hsupp : ((g : Y) : Perm β).support.card = p := by
+  have hsupp : ((g : Y) : Perm β).supportFinset.card = p := by
     rw [← hcyc.orderOf, hgperm]
   have hp3' : p + 3 ≤ Nat.card β := by
     rw [Nat.card_eq_fintype_card, hcard]

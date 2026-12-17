@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.SlotFrontier
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank62zGlue
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -44,9 +45,9 @@ theorem fitting628_five {P : Sylow 5 G} {M : Subgroup G} {x z : G} {T : Subgroup
     CFSG.LocalAnalysis.RankThreeUC.rankThreePrimeCore_spec 2 D
   have hCO : C ≤ normalizer (O : Set G) := sr628_centralizer_le_normalizer_oddCore 5 x
   have hOF : normalizer (O : Set G) ≤ normalizer (F : Set G) :=
-    CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+    Holt.General.NoRelevant.normalizer_le_normalizer_map
       (CFSG.fittingSubgroup O)
-  have : Group.IsNilpotent F := sr628_isNilpotent_fitting O
+  have : Group.IsNilpotent F := Goldschmidt.Sec8.isNilpotent_fittingSubgroupOf O
   obtain ⟨Q₀, hQ₀p, hQ₀F, hgQ₀, hFQ₀⟩ := sr628_exists_pGroup hgF hgo
   have hCQ₀ : C ≤ normalizer (Q₀ : Set G) := hCO.trans (hOF.trans hFQ₀)
   have hFO : F ≤ O := Subgroup.map_subtype_le _
@@ -93,7 +94,7 @@ theorem fitting628_five {P : Sylow 5 G} {M : Subgroup G} {x z : G} {T : Subgroup
     by_contra hQM
     have hlt : pCoreOf q D ⊓ M < pCoreOf q D :=
       lt_of_le_of_ne inf_le_left fun heq => hQM (heq.symm.le.trans inf_le_right)
-    obtain ⟨y, hyQ, hyN, hyY⟩ := sr628_exists_mem_normalizer_not_mem hQp hlt
+    obtain ⟨y, hyQ, hyN, hyY⟩ := kx_exists_mem_normalizer_not_mem_of_lt hQp hlt
     exact hyY ⟨hyQ, hN₁ hyN⟩
   rw [inf_eq_left.mpr hQM] at hN₁
   exact hf.point.not_centralizer_le (hCQ.trans hN₁)
@@ -142,7 +143,7 @@ theorem evasion_five {P : Sylow 5 G} {M : Subgroup G} {x z : G} {T : Subgroup G}
     by_contra hEM
     have hlt : E ⊓ M < E :=
       lt_of_le_of_ne inf_le_left fun heq => hEM (heq.symm.le.trans inf_le_right)
-    obtain ⟨y, hyE, hyN, hyX⟩ := sr628_exists_mem_normalizer_not_mem hE.2.1 hlt
+    obtain ⟨y, hyE, hyN, hyX⟩ := kx_exists_mem_normalizer_not_mem_of_lt hE.2.1 hlt
     exact hyX ⟨hyE, hN hyN⟩
   refine hFne (eq_bot_iff.mpr ?_)
   calc smallRankF 5 f x ≤ smallRankF 5 f x ⊓ M := le_inf le_rfl (hFE.trans hEM)

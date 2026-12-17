@@ -4,7 +4,6 @@ public import Certificates.Kernel.LocalQT.HS4089.SD
 public import Certificates.Kernel.SporSch.Ru.RowsGen
 public import Certificates.Data.Kernel.LocalQT.BaseT
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.SporadicHSInputs
-public import CFSG.Foundations
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.LayerMultiplication
@@ -18,6 +17,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.K1.SporadicRep
 public import CFSG.Sporadic.HS
 public import CFSG.Sporadic.Th.F2Spec
 public import Certificates.Certificate113
+public import CFSG.Foundations.Catalog
 
 set_option maxRecDepth 100000
 
@@ -27,10 +27,6 @@ namespace CFSG.KD.LQT.H4089S
 
 @[expose] noncomputable def famN (c : Nat) : Bool :=
   CFSG.KC.LQT.BT.nodesT 1100 11 CFSG.QuasithinUnique.K1.SporadicPerm.hsProg TF (Nat.mul c 8) 8
-
-theorem valid : CFSG.QuasithinUnique.K1.SporadicPerm.slpValidAux
-    CFSG.QuasithinUnique.K1.SporadicPerm.hsProg 2 = true := by
-  decide +kernel
 
 end CFSG.KD.LQT.H4089S
 

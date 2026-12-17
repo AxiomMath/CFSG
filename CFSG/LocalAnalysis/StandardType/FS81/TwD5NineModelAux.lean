@@ -12,6 +12,8 @@ public import CFSG.LieType.SeitzGeneration.OrthNonsplitTools
 public import CFSG.LieType.SeitzGeneration.HyperLinear
 public import CFSG.LieType.SeitzGeneration.OrthCubeBlocks
 public import CFSG.LieType.SeitzGeneration.OrthExLift
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -24,79 +26,12 @@ open QuadraticMap Module CFSG.Open CFSG.Assembly CFSG.SignalizerFunctorTheorem
 open CFSG.RankThree.Classical2 (orthDerived)
 open scoped Matrix commutatorElement
 
-private theorem realized_centralizer_subset_evenFix0_of_recOutTwD5 {G : Type} [Group G]
-    [Finite G] {b₀ : G} {B : Basis3 G (5 + 1)} (hb0 : B.b 0 = b₀)
-    (hrec : RecOutTwD5 B b₀) :
-    B.realized (Subgroup.centralizer ({b₀} : Set G)) ⊆ evenFix0 5 := by
-  intro A hA
-  obtain ⟨g, hgC, hActs⟩ := hA
-  have hgcomm : g * b₀ = b₀ * g := Subgroup.mem_centralizer_singleton_iff.mp hgC
-  have hgN : g ∈ Subgroup.normalizer (Subgroup.zpowers b₀ : Set G) := by
-    rw [Subgroup.mem_normalizer_iff_map_conj_eq, MonoidHom.map_zpowers]
-    have hconj : MulAut.conj g b₀ = b₀ := by
-      rw [MulAut.conj_apply, hgcomm, mul_assoc, mul_inv_cancel, mul_one]
-    simpa using congrArg Subgroup.zpowers hconj
-  have hAall : A ∈ evenAll0 5 := by
-    rw [← hrec.2.1]
-    exact ⟨g, hgN, hActs⟩
-  obtain ⟨σ, s, hsign, hσs, hAeq⟩ := hAall
-  obtain ⟨hσ0, hprod⟩ := hσs
-  have hcol : (fun i : Fin (5 + 1) => A i 0) =
-      Pi.single (0 : Fin (5 + 1)) (s 0) := by
-    funext i
-    by_cases hi : i = 0
-    · subst hi
-      simp [hAeq, spMat, hσ0]
-    · simp [hAeq, spMat, hσ0, hi]
-  have hvec : B.vec (fun i : Fin (5 + 1) => A i 0) = b₀ := by
-    rw [← hActs 0, hb0, hgcomm]
-    group
-  have hsingle : (Pi.single (0 : Fin (5 + 1)) (s 0) : Coords (5 + 1)) =
-      Pi.single (0 : Fin (5 + 1)) (1 : ZMod 3) := by
-    apply B.vec_injective
-    rw [← hcol, hvec, B.vec_single, hb0]
-  have hs0 : s 0 = 1 := by
-    simpa using congrFun hsingle 0
-  have hsprod : ∏ i : Fin 5, s i.succ = 1 := by
-    have h := Fin.prod_univ_succ (fun i : Fin (5 + 1) => s i)
-    rw [hprod, hs0, one_mul] at h
-    exact h.symm
-  rw [evenFix0, spSet]
-  exact ⟨σ, s, hsign, ⟨hσ0, hs0, hsprod⟩, hAeq⟩
-
 theorem realized_K_subset_evenFix0_of_recOutTwD5 {G : Type} [Group G] [Finite G]
     {b₀ : G} {K E : Subgroup G} {B : Basis3 G (5 + 1)} (hB : Adapted B b₀ K E)
     (hKC : K ≤ Subgroup.centralizer ({b₀} : Set G)) (hrec : RecOutTwD5 B b₀) :
     B.realized K ⊆ evenFix0 5 :=
   fun _ hA => realized_centralizer_subset_evenFix0_of_recOutTwD5 hB.2.1 hrec
     (realized_mono B hKC hA)
-
-theorem Basis3.b_ne_b_ne_inv {G : Type} [Group G] {k : ℕ} (B : Basis3 G k)
-    {a b : Fin k} (hab : a ≠ b) : B.b a ≠ B.b b ∧ B.b a ≠ (B.b b)⁻¹ := by
-  constructor
-  · intro h
-    have h1 : B.vec (Pi.single a 1 - Pi.single b 1) = 1 := by
-      have h2 : B.vec (Pi.single a 1 - Pi.single b 1) = B.b a * (B.b b)⁻¹ := by
-        calc B.vec (Pi.single a 1 - Pi.single b 1)
-            = B.vec (Pi.single a 1) * B.vec (-(Pi.single b 1 : Coords k)) := by
-              rw [sub_eq_add_neg, B.vec_add]
-          _ = B.b a * (B.b b)⁻¹ := by
-              rw [B.vec_single, show B.vec (-(Pi.single b 1 : Coords k)) =
-                (B.vec (Pi.single b 1 : Coords k))⁻¹ from Basis3.vec_neg B _, B.vec_single]
-      rw [h2, h, mul_inv_cancel]
-    have h0 : (Pi.single a 1 - Pi.single b 1 : Coords k) = 0 := B.indep _ h1
-    have h2 : (Pi.single a 1 - Pi.single b 1 : Coords k) a = 0 := by rw [h0]; rfl
-    simp only [Pi.sub_apply, Pi.single_eq_same, Pi.single_eq_of_ne hab, sub_zero] at h2
-    exact one_ne_zero h2
-  · intro h
-    have h1 : B.vec (Pi.single a 1 + Pi.single b 1) = 1 := by
-      have h2 : B.vec (Pi.single a 1 + Pi.single b 1) = B.b a * B.b b := by
-        rw [B.vec_add, B.vec_single, B.vec_single]
-      rw [h2, h, inv_mul_cancel]
-    have h0 : (Pi.single a 1 + Pi.single b 1 : Coords k) = 0 := B.indep _ h1
-    have h2 : (Pi.single a 1 + Pi.single b 1 : Coords k) a = 0 := by rw [h0]; rfl
-    simp only [Pi.add_apply, Pi.single_eq_same, Pi.single_eq_of_ne hab, add_zero] at h2
-    exact one_ne_zero h2
 
 abbrev V5 : Type := Fin 4 ⊕ Fin 4 ⊕ Fin 2 → ZMod 2
 
@@ -218,8 +153,8 @@ theorem centralizer_decomp_of_plane_commutator {V : Type} [AddCommGroup V]
       intro g hg g' hg'
       obtain ⟨i, hi⟩ := hdec g hg
       obtain ⟨i', hi'⟩ := hdec g' hg'
-      have key := commutatorElement_mul_mul_of_commute (c := x ^ i) (c' := x ^ i')
-        (a := (x ^ i)⁻¹ * g) (a' := (x ^ i')⁻¹ * g') (hcomm _ (hAC hi) i)
+      have key := CFSG.commutatorElement_mul_mul_of_commute (c := x ^ i) (d := x ^ i')
+        (k := (x ^ i)⁻¹ * g) (k' := (x ^ i')⁻¹ * g') (hcomm _ (hAC hi) i)
         (hcomm _ (hAC hi') i) (hcomm _ (hAC hi) i') (hcomm _ (hAC hi') i')
         ((Commute.refl x).pow_pow i i')
       rw [mul_inv_cancel_left, mul_inv_cancel_left] at key

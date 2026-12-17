@@ -25,7 +25,7 @@ theorem blockQ_comm_pCoreOf (hcs : burnsideC56_CS G T M H S L) (hj : conjJoin S 
     q * n = n * q := by
   have hL : IsShort2 L := C56.isShort hcs
   have hqC : ∀ u ∈ blockU L, q * u = u * q := fun u hu => pCoreOf_comm_blockU hcs hj hq hu
-  have hnL : n ∈ L := C1.blockQ_le L hn
+  have hnL : n ∈ L := Setup.Campbell.blockQ_le_self L hn
   set e : G := q * n * q⁻¹ * n⁻¹ with he
   have heU : e ∈ blockU L := C56.bb1 hcs q hq n hnL
   have hcent : ∀ ℓ ∈ L, ℓ * e * ℓ⁻¹ = e := by
@@ -82,7 +82,7 @@ theorem blockD_le_pCoreOf (hcs : burnsideC56_CS G T M H S L) (hj : conjJoin S L 
   have hdS : d ∈ S := hd.1
   have hdC : d ∈ Subgroup.centralizer (L : Set G) := by simpa [hj] using hd.2
   have hUL : (blockU L : Set G) ⊆ (L : Set G) := fun u hu =>
-    C1.blockQ_le L (C1.blockU_le_blockQ (C56.isShort hcs) hu)
+    Setup.Campbell.blockQ_le_self L (H13.Ch4.G2Ru.blockU_le_blockQ (C56.isShort hcs) hu)
   have hdH : d ∈ H ⊓ Subgroup.centralizer (blockU L : Set G) :=
     ⟨hcs.sylow.le hdS, Subgroup.centralizer_le hUL hdC⟩
   rw [C56.inf_centralizer_eq hcs hj] at hdH
@@ -134,7 +134,7 @@ theorem exists_split (hcs : burnsideC56_CS G T M H S L) (hj : conjJoin S L = L)
     have hαk : P.α k = 1 := Subtype.ext hk
     have hk' : k ∈ P.α.ker := hαk
     rw [P.hαk] at hk'
-    have hkQ : (k : G) ∈ blockQ L := (mem_pCore_iff_mem_blockQ k).1 hk'
+    have hkQ : (k : G) ∈ blockQ L := (ModA5.mem_pCore_iff_mem_blockQ' k).1 hk'
     have hcomm := blockQ_comm_pCoreOf hcs hj h5 hq hkQ
     have hc1 : cU k = 1 := by
       apply Subtype.ext

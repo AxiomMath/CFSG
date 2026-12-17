@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafAlt
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotCatStatement
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -11,29 +13,15 @@ open CFSG Subgroup CFSG.Blueprint CFSG.Assembly.LowTwoRank
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 open CFSG.SeitzReduction.LinearPilot (FixedCentralizerTwoSmall)
 
-theorem fixedSubgroup_conj_eq_centralizerOf {S : Type*} [Group S] (t : S) :
-    fixedSubgroup (MulAut.conj t) = centralizer ({t} : Set S) := by
-  ext x
-  rw [mem_centralizer_singleton_iff]
-  change t * x * t⁻¹ = x ↔ x * t = t * x
-  rw [mul_inv_eq_iff_eq_mul]
-  exact eq_comm
-
 theorem card_quotient_center_dvd_card_fixedSubgroup {S : Type} [Group S] {σ : MulAut S}
     (D : Subgroup (fixedSubgroup σ)) : Nat.card (D ⧸ center D) ∣ Nat.card (fixedSubgroup σ) :=
   (card_quotient_dvd_card _).trans (card_subgroup_dvd_card D)
 
-theorem nonempty_quotient_center_map_equiv {X Y : Type*} [Group X] [Group Y] (φ : X ≃* Y)
-    (D : Subgroup X) :
-    Nonempty (D ⧸ center D ≃* (D.map φ.toMonoidHom) ⧸ center (D.map φ.toMonoidHom)) :=
-  ⟨QuotientGroup.congr _ _ (D.equivMapOfInjective φ.toMonoidHom φ.injective)
-    (Subgroup.map_center_eq _)⟩
-
 theorem lieModel_map_of_mulEquiv {X Y : Type} [Group X] [Group Y] (φ : X ≃* Y)
     {D : Subgroup X} {t : StatedLieTag} {n p f : ℕ} (h : LieModel (D ⧸ center D) t n p f) :
     LieModel ((D.map φ.toMonoidHom) ⧸ center (D.map φ.toMonoidHom)) t n p f := by
-  obtain ⟨ψ⟩ := nonempty_quotient_center_map_equiv φ D
-  exact LieType.CurtisTits.lieModel_of_mulEquiv ψ h
+  obtain ⟨ψ⟩ := quotientCenter_map_equiv φ D
+  exact LieModel.of_mulEquiv ψ h
 
 theorem not_fixedCentralizerTwoSmall_of_normal {S : Type} [Group S] [Finite S] {σ : MulAut S}
     {D : Subgroup (fixedSubgroup σ)} (hD : IsComponent D) {N : Subgroup (fixedSubgroup σ)}
@@ -75,7 +63,7 @@ theorem not_lieModel_psl_three_two_of_orderOf_six {X : Type}
     [Group X] {x : X} (hx : orderOf x = 6) : ¬ LieModel X .PSL 3 2 2 := by
   intro h
   obtain ⟨-, hcent, -⟩ := ComponentClassification.PSL3Four.excludes_alternating_models_stated.{0} X
-    (ComponentClassification.CatLeaf.statedClassicalModel_of_lieModel_psl h)
+    (GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSL h)
   have ht : orderOf (x ^ 3) = 2 := by
     rw [orderOf_pow' x (by norm_num), hx]
     decide
@@ -93,7 +81,7 @@ theorem card_centralizer_dvd_of_lieModel_psl_three_two {X : Type}
     Nat.card (centralizer ({x} : Set X)) ∣ 64 := by
   obtain ⟨hcard, hcent, -⟩ :=
     ComponentClassification.PSL3Four.excludes_alternating_models_stated.{0} X
-      (ComponentClassification.CatLeaf.statedClassicalModel_of_lieModel_psl h)
+      (GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSL h)
   have : Finite X := Nat.finite_of_card_ne_zero (by rw [hcard]; norm_num)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨t, ht⟩ := exists_prime_orderOf_dvd_card' (G := centralizer ({x} : Set X)) 2 h2
@@ -122,15 +110,6 @@ theorem card_centralizer_dvd_of_lieModel_psl_three_two {X : Type}
   rw [← hcent _ hy2]
   exact card_dvd_of_le hle
 
-theorem card_centralizer_mul_card_conjClass {X : Type*} [Group X] [Finite X] (x : X) :
-    Nat.card (centralizer ({x} : Set X)) * Nat.card (ConjClasses.mk x).carrier = Nat.card X := by
-  have h1 : (MulAction.stabilizer (ConjAct X) x).index = Nat.card (ConjClasses.mk x).carrier := by
-    rw [MulAction.index_stabilizer, ConjAct.orbit_eq_carrier_conjClasses, Nat.card_coe_set_eq]
-  have h2 := (MulAction.stabilizer (ConjAct X) x).card_mul_index
-  rw [← Subgroup.nat_card_centralizer_nat_card_stabilizer, h1] at h2
-  rw [h2]
-  exact Nat.card_congr ConjAct.ofConjAct.toEquiv
-
 theorem not_lieModel_psl_three_two_of_conjClass {X : Type}
     [Group X] [Finite X] (c : ConjClasses X) {m : ℕ} (hc1 : Nat.card c.carrier ≠ 1)
     (hm : m * Nat.card c.carrier = Nat.card X) (hm2 : 2 ∣ m) (hm64 : ¬ m ∣ 64) :
@@ -141,7 +120,7 @@ theorem not_lieModel_psl_three_two_of_conjClass {X : Type}
     have : Nonempty (ConjClasses.mk x).carrier := ⟨⟨x, ConjClasses.mem_carrier_mk⟩⟩
     exact Nat.card_pos
   have hcm : Nat.card (centralizer ({x} : Set X)) = m := by
-    have := card_centralizer_mul_card_conjClass x
+    have := EvenSporadicStandard.Solomon78.card_centralizer_mul_card_class x
     rw [← hm] at this
     exact Nat.eq_of_mul_eq_mul_right hpos this
   have hx : x ≠ 1 := by
@@ -157,6 +136,6 @@ theorem not_lieModel_psl_three_two_of_conjClass {X : Type}
 theorem not_lieModel_psl_three_two_of_mulEquiv_orderOf_six
     {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) {y : Y} (hy : orderOf y = 6) :
     ¬ LieModel X .PSL 3 2 2 := fun h =>
-  not_lieModel_psl_three_two_of_orderOf_six hy (LieType.CurtisTits.lieModel_of_mulEquiv e h)
+  not_lieModel_psl_three_two_of_orderOf_six hy (LieModel.of_mulEquiv e h)
 
 end CFSG.SeitzReduction.SporadicRefine

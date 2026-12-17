@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaOmega
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -10,19 +13,10 @@ attribute [-instance] instCommGroupOfIsSimpleGroupOfIsNilpotent
 namespace CFSG.EvenSmallLie.UnitarySix.Yamada
 
 open Subgroup CFSG.Quasithin CFSG.Sporadic.Schreier
-open SolomonWong (mul_comm_of_sq_eq_one)
 
 section G
 
 variable {G : Type} [Group G]
-
-theorem conj_mem_closure_of_invariant {S : Set G} {c : G} (hS : ∀ s ∈ S, c * s * c⁻¹ ∈ S)
-    {b : G} (hb : b ∈ closure S) : c * b * c⁻¹ ∈ closure S := by
-  have hle : (closure S).map (MulAut.conj c).toMonoidHom ≤ closure S := by
-    rw [MonoidHom.map_closure, closure_le]
-    rintro _ ⟨s, hs, rfl⟩
-    exact subset_closure (hS s hs)
-  exact hle ⟨b, hb, by simp⟩
 
 end G
 
@@ -90,7 +84,7 @@ theorem normalizer_le_of_orbit_subset (h : Setting G L D t)
     rintro _ ⟨c, hc, rfl⟩
     exact conj_mem_conjOrbit' (h.toddK_le_X hc) (self_mem_conjOrbit _ _)
   intro x hx
-  refine mem_normalizer_of_conj (fun a ha => ?_) (fun a ha => ?_)
+  refine mem_normalizer_of_conj' (fun a ha => ?_) (fun a ha => ?_)
   · rw [← hcl] at ha ⊢
     exact conj_mem_closure_of_invariant (fun s hs => conj_mem_conjOrbit' hx hs) ha
   · rw [← hcl] at ha ⊢

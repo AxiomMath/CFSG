@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Walter.Ree.Thompson2.BaseGrp.JT
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -11,10 +12,6 @@ open CFSG.Walter.Ward
 section A4
 
 variable {G : Type*} [Group G] {a t : G}
-
-theorem inv_eq_mul_self (ht : t ^ 3 = 1) : t⁻¹ = t * t := by
-  rw [inv_eq_iff_mul_eq_one, ← pow_three]
-  exact ht
 
 theorem A4_rel₁ (ha : a * a = 1) (h : (a * t) ^ 3 = 1) : a * t * a = t⁻¹ * a * t⁻¹ := by
   have hai : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
@@ -200,7 +197,7 @@ theorem exists_c
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hfac : (168 : ℕ).factorization 7 = 1 := by
     rw [show (168 : ℕ) = 7 ^ 1 * 24 by norm_num, Nat.factorization_mul (by norm_num)
-      (by norm_num), Finsupp.add_apply, Nat.Prime.factorization_pow (by norm_num),
+      (by norm_num), add_apply, Nat.Prime.factorization_pow (by norm_num),
       Finsupp.single_eq_same, Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   have h7card : ∀ Q : Sylow 7 NS, Nat.card Q = 7 := by
     intro Q

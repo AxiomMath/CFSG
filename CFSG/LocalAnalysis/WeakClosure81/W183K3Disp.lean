@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.W183K3DispTwo
 public import CFSG.LocalAnalysis.WeakClosure81.W183FourConj
 public import CFSG.LocalAnalysis.WeakClosure81.W183Q
 public import CFSG.LocalAnalysis.WeakClosure81.GF2RepsAsch54Dynkin
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 

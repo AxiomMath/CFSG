@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.StandardType.GGNsq2QuotNorm
 import CFSG.LocalAnalysis.StandardType.GGQTwoDOrthBase
 import CFSG.LocalAnalysis.StandardType.GGNsq2QuotAut
 import CFSG.LocalAnalysis.StandardType.GGLabelRigid
+import CFSG.Shared.LocalAnalysis.StandardType.GGOneFiveDefs_2
 
 public section
 
@@ -50,7 +51,7 @@ theorem Datum.map_automizer_le (hD : Datum p N f L Bs Z) {X : Subgroup G} (hXN :
   · intro q
     obtain ⟨b, rfl⟩ := hD.tau.surjective q
     change ((MulAut.congr hD.tau φ (hD.tau b) : ↥(img N f Bs)) : Q) = _
-    rw [congr_apply_tau, Datum.tau_apply, Datum.tau_apply]
+    rw [CFSG.mulAut_congr_apply_apply, Datum.tau_apply, Datum.tau_apply]
     have hφb : ((φ b : ↥Bs) : G) = g * b * g⁻¹ := hφ b
     have hmemN : (⟨((φ b : ↥Bs) : G), hD.BsN (φ b).2⟩ : ↥N) = ⟨g, hgN'⟩ *
         ⟨(b : G), hD.BsN b.2⟩ * ⟨g, hgN'⟩⁻¹ := Subtype.ext hφb

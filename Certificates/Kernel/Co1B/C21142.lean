@@ -7,6 +7,7 @@ public import Certificates.Kernel.Co1B.Twist
 public import Certificates.Kernel.Co1B.Weyl
 import CFSG.Certificates.Kernel.Co1BMulSound
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Shared.Certificates.Kernel.Co1BMulSound_3
 
 public section
 
@@ -52,9 +53,6 @@ theorem len_sel {α : Type} (l : List α) (f g : α → Bool) (s : Bool) :
     (l.filter fun p => (f p && !s) || (g p && s)).length =
       Bool.rec (motive := fun _ => Nat) (l.filter f).length (l.filter g).length s := by
   cases s <;> simp
-
-theorem mul_unpackWK (A B : Nat) : mul (unpackR 24 A) (unpackR 24 B) = unpackR 24 (mulWK A B) :=
-  CFSG.KC.F2W.mul_unpackW A B
 
 theorem AL_eq : getL oneK IRS 23 = AL42 :=
   Nat.eq_of_beq_eq_true (CFSG.KC.Co1B.andB_true consts_chk).1

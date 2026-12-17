@@ -5,6 +5,10 @@ public import CFSG.RankThree.PartOne.TCX.E.AnFamily
 public import CFSG.RankThree.PartOne.KE.FiniteFieldAlgClosure
 public import CFSG.RankThree.PartOne.KE.E8TwoA2Family
 public import CFSG.RankThree.PartOne.TCX.E.ExchangeBlock
+import CFSG.Mathlib.Algebra.Group.Hom.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public noncomputable section
 
@@ -24,7 +28,7 @@ theorem exists_frobenius_aut {k : Type} [Field k] [Finite k] {p g : ℕ} (hp : p
   obtain ⟨φ, hφ, hφord, -, -, -⟩ :=
     CFSG.LocalAnalysis.ComponentInitial.finite_field_automorphism_fixed_field_cardinality
       Nat.prime_two hpg hk
-  refine ⟨φ ^ g, ?_, pow_apply_of_squaring hφ g⟩
+  refine ⟨φ ^ g, ?_, excTw_pow_sq_apply hφ g⟩
   rw [orderOf_pow' _ (by omega : g ≠ 0), hφord, Nat.gcd_eq_right (dvd_mul_left g p)]
   exact Nat.mul_div_cancel p hg
 
@@ -146,22 +150,12 @@ theorem twist_rootSpan_le_w (Fr : L →+* L) (n : ModGL τ L) (hn : n ∈ monomi
   rw [Subgroup.mem_comap] at this
   simpa [hTm, MulAut.conj_apply] using this
 
-theorem pow_smul_mem {w : WeylGroup τ} {S : Set (Fin τ.rank → ℤ)}
-    (h : ∀ r ∈ S, w • r ∈ S) : ∀ (k : ℕ), ∀ r ∈ S, (w ^ k) • r ∈ S := by
-  intro k
-  induction k with
-  | zero => intro r hr; simpa using hr
-  | succ k ih =>
-    intro r hr
-    rw [pow_succ, mul_smul]
-    exact ih _ (h r hr)
-
 theorem odd_pow_smul_mem {w : WeylGroup τ} {S₁ S₂ : Set (Fin τ.rank → ℤ)}
     (h₁₂ : ∀ r ∈ S₁, w • r ∈ S₂) (hsq : ∀ r ∈ S₁, (w ^ 2) • r ∈ S₁) {p : ℕ} (hp : Odd p) :
     ∀ r ∈ S₁, (w ^ p) • r ∈ S₂ := by
   obtain ⟨k, rfl⟩ := hp
   intro r hr
-  have h2 : ∀ k : ℕ, ∀ r ∈ S₁, ((w ^ 2) ^ k) • r ∈ S₁ := pow_smul_mem hsq
+  have h2 : ∀ k : ℕ, ∀ r ∈ S₁, ((w ^ 2) ^ k) • r ∈ S₁ := LieType.AlgebraicGroups.pow_smul_mem_of_forall hsq
   rw [pow_succ', pow_mul, mul_smul]
   exact h₁₂ _ (h2 k r hr)
 
@@ -316,7 +310,7 @@ theorem exchange_hfamily (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8)
     obtain ⟨hyQ, hyR⟩ := Subgroup.mem_inf.1 hy
     have hyT : n * Φ y * n⁻¹ = y := mem_twistedFixedPoints.1 hyR
     have hQ₁N₂ : Q₁ ≤ Subgroup.normalizer (Q₂ : Set (ModGL τ L)) := fun x hx =>
-      mem_normalizer_of_forall_commute fun k hk => hcomm x hx k hk
+      mem_normalizer_of_commutes fun k hk => hcomm x hx k hk
     rw [rootSpan_union_eq] at hyQ
     have hyQ' : y ∈ ((Q₁ ⊔ Q₂ : Subgroup (ModGL τ L)) : Set (ModGL τ L)) := hyQ
     rw [Subgroup.coe_mul_of_left_le_normalizer_right Q₁ Q₂ hQ₁N₂] at hyQ'
@@ -386,10 +380,10 @@ theorem exchange_hfamily (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8)
       simp [hF₀m, MulAut.conj_apply]
     have hfun : (⇑F₀m) = fun v => n₀ * Units.map (entrywiseHom Φ₀) v * n₀⁻¹ := funext hF₀app
     have hTF : ∀ u, Tm u = (⇑F₀m)^[p] u := fun u => by
-      rw [hTapp, hfun, iterate_F0 (Units.map (entrywiseHom Φ₀)) hn₀fix p u, hΦK u]
+      rw [hTapp, hfun, iterate_conj_map_eq (Units.map (entrywiseHom Φ₀)) hn₀fix p u, hΦK u]
     have hF₀₂ : ∀ u, (⇑F₀m)^[2] u = n₀ ^ 2 *
         Units.map (entrywiseHom (iterateFrobenius L 2 (2 * f₀))) u * (n₀ ^ 2)⁻¹ := fun u => by
-      rw [hfun, iterate_F0 (Units.map (entrywiseHom Φ₀)) hn₀fix 2 u, mul_comm 2 f₀,
+      rw [hfun, iterate_conj_map_eq (Units.map (entrywiseHom Φ₀)) hn₀fix 2 u, mul_comm 2 f₀,
         units_map_entrywiseHom_iterateFrobenius_mul]
     have hcompat₂ : ∀ d, (⇑F₀m)^[2] (ρ' d) = ρ' (τ' d) := fun d => by
       rw [hF₀₂]; exact hcompat d

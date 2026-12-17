@@ -155,3 +155,44 @@ theorem diagGL_inv (a b c : Fˣ) : (diagGL F a b c)⁻¹ = diagGL F a⁻¹ b⁻�
   Subgroup.closure (↑(sc F) ∪ {monomGL F lam, diagGL F 1 ω (ω ^ 2)})
 
 end CFSG.HardMathSupport.Malle.Coordinator.CoverThreeNoInner
+
+end
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.SeitzOuterCube.U3Heis
+open Matrix
+open CFSG.HardMathSupport.Malle.Coordinator.CoverThreeNoInner (monomGL diagGL)
+variable {F : Type} [Field F]
+
+public theorem diagGL_val (a b c : Fˣ) :
+    ((diagGL F a b c : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) =
+      diagonal ![(a : F), b, c] := rfl
+
+end CFSG.HardMathSupport.Solomon.Coordinator.SeitzOuterCube.U3Heis
+
+namespace CFSG.HardMathSupport.Malle.Coordinator.CoverThreeNoInner.RankTwoGU
+open scoped MatrixGroups
+open Matrix
+open CFSG.HardMathSupport.Malle.Coordinator.CoverThreeNoInner
+variable {K : Type} [Field K]
+
+public theorem diagGL_one_one_one : (diagGL K 1 1 1 : GL (Fin 3) K) = 1 := by
+  apply Units.ext
+  simp only [diagGL, Units.val_one]
+  rw [← Matrix.diagonal_one]
+  congr 1
+  ext k
+  fin_cases k <;> simp
+
+end CFSG.HardMathSupport.Malle.Coordinator.CoverThreeNoInner.RankTwoGU
+
+namespace CFSG.HardMathSupport.Malle.Coordinator.CoverThreeNoInner
+open scoped MatrixGroups
+variable {F : Type} [Field F]
+
+public theorem scal_injective : Function.Injective (scal : Fˣ → GL (Fin 3) F) := by
+  intro a b h
+  apply Units.ext
+  have := congrArg (fun g : GL (Fin 3) F => (g : Matrix (Fin 3) (Fin 3) F) 0 0) h
+  simpa [coe_scal, Matrix.scalar_apply] using this
+
+end CFSG.HardMathSupport.Malle.Coordinator.CoverThreeNoInner

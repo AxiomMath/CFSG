@@ -93,9 +93,6 @@ section Case1
 
 variable {Y : Type} [Group Y] [Finite Y] {Pb : Subgroup Y} {a c y : Y}
 
-theorem szh3_Q0_le (hY : Sz32Case2Data Pb a c y) : sz32Q0 a c ≤ Pb :=
-  sup_le (Subgroup.zpowers_le.mpr hY.pres.a_mem) (Subgroup.zpowers_le.mpr hY.pres.c_mem)
-
 theorem szh3_dvd_of_pow5_eq_one (hY : Sz32Case2Data Pb a c y) {s t : ℤ}
     (h : (a ^ s * c ^ t) ^ 5 = 1) : 5 ∣ s ∧ 5 ∣ t := by
   rw [szh3_pow_five hY.pres.ac] at h
@@ -111,7 +108,7 @@ theorem szh3_conj_Q0_mem (hY : Sz32Case2Data Pb a c y) {h : Y}
   have hB : (sz32Q0 a c).map (MulAut.conj h).toMonoidHom = sz32Q0 a c := by
     apply hY.facts.Q0_unique
     · rintro _ ⟨q, hq, rfl⟩
-      exact (Subgroup.mem_normalizer_iff.mp hh q).mp (szh3_Q0_le hY hq)
+      exact (Subgroup.mem_normalizer_iff.mp hh q).mp (szh1_Q0_le hY hq)
     · have := hY.facts.Q0_comm
       infer_instance
     · rw [Subgroup.card_map_of_injective (MulAut.conj h).injective, hY.facts.Q0_card]
@@ -198,7 +195,7 @@ theorem szh3_mem_Q0_of_commute (hY : Sz32Case2Data Pb a c y) {v : Y} (hv : v ∈
     Subgroup.le_centralizer_iff_isMulCommutative.mp (sup_le h7 h4)
   have hB : sz32Q0 a c ⊔ Subgroup.zpowers v = sz32Q0 a c := by
     apply hY.facts.Q0_unique
-    · exact sup_le (szh3_Q0_le hY) (Subgroup.zpowers_le.mpr hv)
+    · exact sup_le (szh1_Q0_le hY) (Subgroup.zpowers_le.mpr hv)
     · exact hcommB
     · rw [← hY.facts.Q0_card]
       exact Subgroup.card_le_of_le le_sup_left
@@ -219,7 +216,7 @@ theorem szh3_centralizer_le (hY : Sz32Case2Data Pb a c y) (hN : (sz32Q0 a c).Nor
     apply le_antisymm
     · intro v hv
       exact szh3_mem_Q0_of_commute hY hv.1 (fun q hq => (Subgroup.mem_centralizer_iff.mp hv.2 q hq))
-    · exact le_inf (szh3_Q0_le hY) hQD
+    · exact le_inf (szh1_Q0_le hY) hQD
   have hSyl : CFSG.ABGLocalTools.IsSylowOf 5 Pb ⊤ := by
     rw [CFSG.ABGLocalTools.isSylowOf_iff]
     refine ⟨le_top, ?_, ?_⟩
@@ -270,7 +267,7 @@ theorem szh3_coprime_centralizes (hY : Sz32Case2Data Pb a c y) (hN : (sz32Q0 a c
   rw [Subgroup.mem_centralizer_iff]
   intro q hq
   have hq' : k * q * k⁻¹ ∈ sz32Q0 a c := hN.conj_mem q hq k
-  have hq5 : q ^ 5 ∈ sz32Z a c := hY.facts.pow5 q (szh3_Q0_le hY hq)
+  have hq5 : q ^ 5 ∈ sz32Z a c := hY.facts.pow5 q (szh1_Q0_le hY hq)
   have hfix : k * q ^ 5 * k⁻¹ = q ^ 5 := by
     have h1 := Subgroup.mem_centralizer_iff.mp hkZ (q ^ 5) hq5
     rw [← h1, mul_assoc, mul_inv_cancel, mul_one]
@@ -331,7 +328,7 @@ theorem szh3_isPGroup_centralizer_Z (hY : Sz32Case2Data Pb a c y) (hN : (sz32Q0 
     have hcop : Nat.Coprime (orderOf (x : Y)) 5 := by
       rw [Subgroup.orderOf_coe, hx]; exact (Nat.coprime_primes hd Nat.prime_five).mpr hd5
     have h1 := szh3_coprime_centralizes hY hN x.2 hcop
-    have h2 : (x : Y) ∈ Pb := szh3_Q0_le hY (hcent h1)
+    have h2 : (x : Y) ∈ Pb := szh1_Q0_le hY (hcent h1)
     obtain ⟨j, hj⟩ := IsPGroup.iff_orderOf.mp hPb5 (⟨x, h2⟩ : Pb)
     have hj' : d = 5 ^ j := by
       rw [← hx, ← Subgroup.orderOf_coe x, ← hj]
@@ -353,7 +350,7 @@ theorem szh3_false_of_pCore_eq (hY : Sz32Case2Data Pb a c y)
     have hmap : (sz32Z a c).map (MulAut.conj g).toMonoidHom = sz32Z a c := by
       apply hY.wc g
       rintro _ ⟨w, hw, rfl⟩
-      exact szh3_Q0_le hY (hN.conj_mem w (szh3_Z_le_Q0 hw) g)
+      exact szh1_Q0_le hY (hN.conj_mem w (szh3_Z_le_Q0 hw) g)
     rw [← hmap]
     exact ⟨z, hz, rfl⟩
   have := hZN
@@ -363,7 +360,7 @@ theorem szh3_false_of_pCore_eq (hY : Sz32Case2Data Pb a c y)
   have hPK : y ∈ Subgroup.centralizer (sz32Z a c : Set Y) := by
     rw [Subgroup.mem_centralizer_iff]
     intro z hz
-    have hzQ : z ∈ Pb := szh3_Q0_le hY (szh3_Z_le_Q0 hz)
+    have hzQ : z ∈ Pb := szh1_Q0_le hY (szh3_Z_le_Q0 hz)
     exact ((hY.facts.center z hzQ).mpr hz y hY.pres.y_mem).symm
   have hy : y ∈ sz32Q0 a c := hQ ▸ hKle hPK
   exact hY.pres.y_not hy
@@ -397,11 +394,6 @@ theorem szh3_case1_claim (hY : Sz32Case2Data Pb a c y) (ha : a ∈ pCoreOf 5 (�
     rw [← hRP'] at ht ⊢
     exact (inferInstance : (CFSG.pCore 5 Y).Normal).conj_mem t ht g
   · exact (szh3_false_of_pCore_eq hY (szh3_pCore_eq_Q0 hY hQR hRP hRP')).elim
-
-theorem sz32_case1_claim' {Y : Type} [Group Y] [Finite Y] {Pb : Subgroup Y} {a c y : Y}
-    (hY : Sz32Case2Data Pb a c y) (ha : a ∈ pCoreOf 5 (⊤ : Subgroup Y)) :
-    ∀ g : Y, ∀ t ∈ Pb, g * t * g⁻¹ ∈ Pb :=
-  szh3_case1_claim hY ha
 
 end Case1
 

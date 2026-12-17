@@ -27,7 +27,7 @@ theorem glbPrimeCore_eq_pCoreOf (hp : p.Prime) (hp2 : p ≠ 2) (H : Subgroup G)
         (CFSG.AGLEmbedding.le_normalizer_glbPrimeCore p H)
     have h2' : IsPGroup 2 ((GLBPrimeCore p H).subgroupOf H) := h2.comap_subtype
     have h1 := Subgroup.map_mono (f := H.subtype)
-      (CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup hn h2')
+      (Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup hn h2')
     rwa [Subgroup.map_subgroupOf_eq_of_le (CFSG.AGLEmbedding.glbPrimeCore_le p H)] at h1
   · have hHn : H ≤ normalizer (pCoreOf 2 H : Set G) :=
       CFSG.RankThreeCoreUniqueness.Helpers.localGroup_le_normalizer_pCoreOf 2 H

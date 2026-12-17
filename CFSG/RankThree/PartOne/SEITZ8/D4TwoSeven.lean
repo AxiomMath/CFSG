@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.SEITZ8.D4TwoGam
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -141,7 +142,7 @@ theorem comm2 (hσ : ∀ c, σ (σ (σ c)) = c) (c₄ c₇ : K) {μ : K} (hμ : 
       ordT σ (mkT 0 (μ * c₄) 0 (μ * c₄ * σ c₄)
         (μ ^ 2 * (c₄ * σ c₄ * σ (σ c₄)) + μ * c₇) (μ * (c₄ * σ c₄ * σ (σ c₄)))) := by
   have hm : xAB σ c₄ * xH c₇ = nB K * (xA σ c₄ * xN c₇) * (nB K)⁻¹ := by
-    rw [conj_mul_eq, nB_xA, nB_xN]
+    rw [aux_conj_mul, nB_xA, nB_xN]
   have hc : xA σ c₄ * xN c₇ = ordT σ (mkT 0 c₄ 0 0 c₇ 0) := by
     rw [ordT_mkT]
     simp only [xB, xAB, xAAB, xH, map_zero, xd_zero, one_mul, mul_one]
@@ -156,7 +157,7 @@ theorem comm2 (hσ : ∀ c, σ (σ (σ c)) = c) (c₄ c₇ : K) {μ : K} (hμ : 
     group
   rw [e, comm0 hσ _ hμ, ordT_mkT]
   simp only [mkT]
-  rw [conj_mul_eq, conj_mul_eq, conj_mul_eq, nB_xAB, nB_xAAB, nB_xN, nB_xH]
+  rw [aux_conj_mul, aux_conj_mul, aux_conj_mul, nB_xAB, nB_xAAB, nB_xN, nB_xH]
   simp only [xB, xAB, map_zero, xd_zero, one_mul]
   unfold xA xAAB xN xH
   d4coll

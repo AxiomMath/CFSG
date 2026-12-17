@@ -6,6 +6,7 @@ import CFSG.FeitThompson.Representations.FixedPointFreeComplementOrderBounds
 import CFSG.FeitThompson.Local.FixedFreeComplementNilpotentSections
 import CFSG.FeitThompson.Foundations.QuotientOrderByNormal
 import CFSG.FeitThompson.Foundations.OrderDescentProperSubgroup
+import CFSG.Mathlib.GroupTheory.Complement
 
 public section
 
@@ -61,7 +62,7 @@ theorem two_mul_index_dvd_relIndex_sub_one [Finite L] [H.Normal] [K.Normal] [N.N
     [Group.IsNilpotent ↥H] (hL : Odd (Nat.card L)) (hHE : H.IsComplement' E) (hKH : K ≤ H)
     (hC : ∀ v ∈ E, v ≠ 1 → H ⊓ Subgroup.centralizer {v} = ⊥) :
     2 * H.index ∣ N.relIndex K - 1 := by
-  rw [index_eq_natCard_of_isComplement' hHE]
+  rw [index_eq_card_of_isComplement' hHE]
   exact two_mul_natCard_dvd_relIndex_sub_one (H := H) (E := E) hL hKH hC
 
 theorem relIndex_sub_one_pos [Finite L] (hNK : N < K) : 0 < N.relIndex K - 1 := by
@@ -82,7 +83,7 @@ theorem two_mul_index_add_one_le_relIndex [Finite L] [H.Normal] [K.Normal] [N.No
     [Group.IsNilpotent ↥H] (hL : Odd (Nat.card L)) (hHE : H.IsComplement' E) (hNK : N < K)
     (hKH : K ≤ H) (hC : ∀ v ∈ E, v ≠ 1 → H ⊓ Subgroup.centralizer {v} = ⊥) :
     2 * H.index + 1 ≤ N.relIndex K := by
-  rw [index_eq_natCard_of_isComplement' hHE]
+  rw [index_eq_card_of_isComplement' hHE]
   exact two_mul_natCard_add_one_le_relIndex (H := H) (E := E) hL hNK hKH hC
 
 end CFSG.FeitThompson

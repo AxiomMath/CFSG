@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatLeafL34Swap
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafL34Fixed
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafOddLie
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeMax
+import CFSG.Shared.ClassicalInvolution.LBalance.Main_2
 
 public section
 
@@ -14,19 +15,6 @@ open CFSG Subgroup
 open scoped commutatorElement
 
 variable {M : Type} [Group M] [Finite M]
-
-theorem le_pLayer_of_isPComponent_centralizer {a : M} (ha : orderOf a = 2) {J : Subgroup M}
-    (hJa : J ≤ centralizer ({a} : Set M))
-    (hJ : IsPComponent 2 (J.subgroupOf (centralizer ({a} : Set M)))) : J ≤ pLayer M 2 := by
-  have h1 : J.subgroupOf (centralizer ({a} : Set M)) ≤
-      pLayer ↥(centralizer ({a} : Set M)) 2 := le_sSup hJ
-  have h2 := map_mono (f := (centralizer ({a} : Set M)).subtype) h1
-  rw [map_subgroupOf_eq_of_le hJa] at h2
-  have hza : IsPGroup 2 (zpowers a) := IsPGroup.of_card (n := 1) (by
-    rw [Nat.card_zpowers, ha, pow_one])
-  have h3 := ClassicalInvolution.l2PrimeBalance M (zpowers a) hza
-  rw [UnbalancedLayer.centralizer_zpowers_eq] at h3
-  exact h2.trans h3
 
 theorem map_pPrimeCore_le_of_isPComponent {K : Subgroup M} (hK : IsPComponent 2 K) :
     (pPrimeCore 2 K).map K.subtype ≤ pPrimeCore 2 M := by
@@ -59,7 +47,7 @@ theorem nonempty_held_of_strict (hUc : CatalogueU.CatalogAlmostSimpleUnbalancedO
   obtain ⟨σ, P, hPF, ⟨eP⟩⟩ :=
     exists_properFixedComponent_of_stable ha hK hKa (le_inf hJK hJa) hJp hlt
   have hP34 : GrSLit.IsL34Type (P ⧸ Open.fusionZStar P) :=
-    LieType.CurtisTits.lieModel_of_mulEquiv eP hJL
+    Blueprint.LieModel.of_mulEquiv eP hJL
   obtain ⟨s, hs, hs2⟩ := exists_involution_of_isL34Type hJL
   have hJperf : ⁅J, J⁆ = J := by
     have := CatalogueBHeldSmallCore.pComponent_perfect 2 _ hJ
@@ -131,13 +119,13 @@ theorem l34UnbalancedKGroupInput_of_catalogU
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨ha, -, -, hJa, hJ, -, -⟩ := UnbalancedLayer.gsUnbalancingTriple_iff.mp hT
   obtain ⟨K, hK, hJK, hJp⟩ := UnbalancedLayer.two_layer_fixed_component_orbit_location ha hJa hJ
-    (le_pLayer_of_isPComponent_centralizer ha hJa hJ)
+    (FooteLit.le_pLayer_of_isPComponent_centralizer_singleton ha hJa hJ)
   have hJC : J ≤ (K ⊔ conjugate K a) ⊓ centralizer ({a} : Set M) := le_inf hJK hJa
   by_cases hKa : conjugate K a = K
   swap
   ·
     obtain ⟨e⟩ := swap_case_type ha K hK (Ne.symm hKa) J hJC hJp
-    exact ⟨K, hK, Or.inr (Or.inr ⟨LieType.CurtisTits.lieModel_of_mulEquiv e hJL, hKa,
+    exact ⟨K, hK, Or.inr (Or.inr ⟨Blueprint.LieModel.of_mulEquiv e hJL, hKa,
       hJK.trans le_sup_left⟩)⟩
   obtain ⟨hle, -, heq⟩ :=
     UnbalancedGS.involution_orbit_fixed_component_quotient_comparison ha K hK _ rfl _ rfl J hJC hJp
@@ -161,7 +149,7 @@ theorem l34UnbalancedKGroupInput_of_catalogU
       CatalogueBPrimeJoin.quasisimple_primeCore_quotient_of_equiv 2 (subgroupOfEquivOfLe hJa)
         (CatalogueBHeldSmallCore.pComponent_coreQuotient_quasisimple 2 _ hJ)
     obtain ⟨e⟩ := stable_case_type hK hJK' hJq hcov
-    refine ⟨K, hK, Or.inl ⟨LieType.CurtisTits.lieModel_of_mulEquiv e hJL,
+    refine ⟨K, hK, Or.inl ⟨Blueprint.LieModel.of_mulEquiv e hJL,
       le_antisymm (sup_le_sup_right hJK' _) (sup_le ?_ le_sup_right)⟩⟩
     calc K = J ⊔ (pPrimeCore 2 K).map K.subtype := hcov.symm
       _ ≤ J ⊔ pPrimeCore 2 M := sup_le_sup_left (map_pPrimeCore_le_of_isPComponent hK) _

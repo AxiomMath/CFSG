@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.GLS.LU.Local.FiveL83b
 public import CFSG.GH74.GLS.LU.Local.FiveL83a
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -21,7 +24,7 @@ theorem Cfg2W.X1_comm_XB (c : Cfg2W G p f z S K₁ K₂ t u H w₁ X₁) :
 
 theorem Cfg2W.XX_comm2 (c : Cfg2W G p f z S K₁ K₂ t u H w₁ X₁) :
     ∀ a ∈ XX t X₁, ∀ b ∈ XX t X₁, a * b = b * a :=
-  commute_sup (comm_of_card_five c.b82.X₁_card) (comm_of_card_five c.card_X2) c.X1_comm_XB
+  comm_sup_of (comm_of_card_five c.b82.X₁_card) (comm_of_card_five c.card_X2) c.X1_comm_XB
 
 theorem Cfg2W.XX_pow (c : Cfg2W G p f z S K₁ K₂ t u H w₁ X₁) : ∀ a ∈ XX t X₁, a ^ 5 = 1 :=
   sup_pow_eq_one c.X1_comm_XB (fun _ ha => pow_five_of_card c.b82.X₁_card ha)
@@ -36,7 +39,7 @@ theorem Cfg2W.X1_inf_XB (c : Cfg2W G p f z S K₁ K₂ t u H w₁ X₁) : X₁ �
   exact this
 
 theorem Cfg2W.XX_card2 (c : Cfg2W G p f z S K₁ K₂ t u H w₁ X₁) : Nat.card ↥(XX t X₁) = 25 := by
-  rw [XX, card_sup_of_commute_disjoint c.X1_comm_XB c.X1_inf_XB, c.b82.X₁_card, c.card_X2]
+  rw [XX, card_sup_eq_mul c.X1_comm_XB c.X1_inf_XB, c.b82.X₁_card, c.card_X2]
 
 theorem Cfg2W.XX_le_Cz (c : Cfg2W G p f z S K₁ K₂ t u H w₁ X₁) :
     XX t X₁ ≤ centralizer ({z} : Set G) := by
@@ -154,7 +157,7 @@ theorem Cfg2W.card_C0_two (c : Cfg2W G p f z S K₁ K₂ t u H w₁ X₁) :
   rw [h2] at h1
   rw [← h1, Nat.factorization_mul (by
     intro h0; rw [h0] at hnd; exact hnd (dvd_zero 2)) (by norm_num)]
-  simp only [Finsupp.add_apply]
+  simp only [add_apply]
   rw [Nat.factorization_eq_zero_of_not_dvd hnd]
   have : (4 : ℕ).factorization 2 = 2 := by
     have h4 : (4 : ℕ) = 2 ^ 2 := by norm_num

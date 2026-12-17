@@ -105,3 +105,33 @@ theorem concrete_axis_involution_orbit_data :
     finite_shortClass, tStar_mem_shortClass, fun _ => rfl⟩
 
 end CFSG.Monster.B.Short
+
+end
+
+namespace CFSG.YGroups.Y443.Overgroup
+open CFSG.Monster
+open CFSG.Monster.Spin
+open CFSG.Monster.Griess
+open CFSG.Monster.Visible
+open CFSG.Monster.Generated
+
+public theorem mem_Gvis_of_mem_Gmat_of_comm {g : SpaceB ≃ₗ[ℚ] SpaceB} (hg : g ∈ Gmat)
+    (h : g * xmat = xmat * g) : g ∈ Gvis := by
+  have h1 : g ∈ Gmat ⊓ Subgroup.centralizer {xmat} :=
+    ⟨hg, Subgroup.mem_centralizer_singleton_iff.2 h⟩
+  rw [Gmat_inf_centralizer_xmat] at h1
+  exact h1
+
+end CFSG.YGroups.Y443.Overgroup
+
+namespace CFSG.Monster.B
+open CFSG.Monster
+open CFSG.Monster.Code
+open CFSG.Monster.Spin
+open CFSG.Monster.Griess
+open CFSG.Monster.B.Short
+
+public theorem isShortCoord_zQ_mul_rStar : IsShortCoord (coordOf (zQ * rStar)) :=
+  isShortCoord_zQ_mul isShortCoord_rStar
+
+end CFSG.Monster.B

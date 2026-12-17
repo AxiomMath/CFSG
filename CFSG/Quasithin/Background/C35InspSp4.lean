@@ -16,6 +16,7 @@ public import CFSG.Sporadic.Schreier.TitsOther
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.KleinFourMapInjective
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2KleinFourSelfCentralizer
 public import CFSG.Walter.Cited.PSL2Small
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -96,7 +97,7 @@ theorem sp4_holds_base : ∀ (A : Type) [Group A] [Finite A] (K Y M₀ V : Subgr
     obtain ⟨k, rfl⟩ := QuotientGroup.mk'_surjective (Subgroup.center ↥K) x
     exact ⟨k, hx⟩
   obtain ⟨P, hP⟩ := exists_sylow_unipotent (K := F) 2 2
-  have hU : IsSylowTwoOf (unipotent 2 F) ⊤ := hP ▸ isSylowTwoOf_top_of_sylow P
+  have hU : IsSylowTwoOf (unipotent 2 F) ⊤ := hP ▸ H13.L32A.C.SkPf.isSylowTwoOf_sylow P
   obtain ⟨g, hNY, hne, hns⟩ := hD.exists_conj_normalizer φ hφker.le hφs hU
   set θ := (MulAut.conj g⁻¹).toMonoidHom.comp φ with hθ
   have hθker : θ.ker = Subgroup.center ↥K := by
@@ -130,7 +131,7 @@ theorem sp4_holds_base : ∀ (A : Type) [Group A] [Finite A] (K Y M₀ V : Subgr
     have := congrArg (fun z : ↥(Subgroup.center ↥K) => ((z : ↥K) : A)) hk
     simpa using this
   obtain ⟨act, c, hacts, hactker, hcmul, hcent, hceq⟩ := sp_radical_data hK hK4 j
-  have hMV := le_normalizer_of_comm hD.V_comm
+  have hMV := le_normalizer_of_commutator_eq1521 hD.V_comm
   obtain ⟨hVO, -⟩ := hD.le_pCoreOf
   have hVZ : ¬ V ≤ V ⊓ Subgroup.centralizer (M₀ : Set A) := by
     intro h

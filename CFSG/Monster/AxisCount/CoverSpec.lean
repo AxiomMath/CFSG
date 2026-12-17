@@ -208,10 +208,6 @@ theorem mem_labelSet_of_mem_foundSet {v : ℕ} (hv : v ∈ foundSet T) :
   simp only [labelSet, foundSet, Finset.mem_filter, Finset.mem_range] at hv ⊢
   exact ⟨hv.1, trivial⟩
 
-theorem injOn_dec (hdec : ∀ a b, a < 2 ^ 24 → b < 2 ^ 24 → dec a = dec b → a = b)
-    (s : Finset ℕ) (hs : s ⊆ Finset.range (2 ^ 24)) : Set.InjOn dec (s : Set ℕ) :=
-  fun a ha b hb hab => hdec a b (Finset.mem_range.1 (hs ha)) (Finset.mem_range.1 (hs hb)) hab
-
 theorem orbit_eq (hF : CoverFacts T rows seeds sizes)
     (hk : ∀ g < 2, ∀ p, dec (cvImg rows g p) = gens g • dec p) {r : ℕ} (hr : r < seeds.size) :
     MulAction.orbit (Subgroup.closure (gens '' Set.Iio 2)) (dec seeds[r]!) =
@@ -236,7 +232,7 @@ theorem ncard_orbit (hF : CoverFacts T rows seeds sizes)
     (MulAction.orbit (Subgroup.closure (gens '' Set.Iio 2)) (dec seeds[r]!)).ncard =
       sizes[r]! := by
   rw [hF.orbit_eq hk hr,
-    (injOn_dec hdec (labelSet T (r + 1)) (Finset.filter_subset _ _)).ncard_image,
+    (CFSG.Monster.VisCert.FrameFacts.injOn_dec hdec (labelSet T (r + 1)) (Finset.filter_subset _ _)).ncard_image,
     Set.ncard_coe_finset, hF.card_label r hr]
 
 theorem image_foundSet_eq_iUnion (hF : CoverFacts T rows seeds sizes)
@@ -278,7 +274,7 @@ theorem disjoint_orbit (hF : CoverFacts T rows seeds sizes)
 theorem ncard_image_foundSet (hF : CoverFacts T rows seeds sizes)
     (hdec : ∀ a b, a < 2 ^ 24 → b < 2 ^ 24 → dec a = dec b → a = b) :
     (dec '' (foundSet T : Set ℕ)).ncard = deltaCount := by
-  rw [(injOn_dec hdec (foundSet T) (Finset.filter_subset _ _)).ncard_image, Set.ncard_coe_finset,
+  rw [(CFSG.Monster.VisCert.FrameFacts.injOn_dec hdec (foundSet T) (Finset.filter_subset _ _)).ncard_image, Set.ncard_coe_finset,
     hF.card_found]
 
 end CoverFacts

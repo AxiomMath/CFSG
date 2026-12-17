@@ -24,12 +24,6 @@ private theorem s16t3_tilde_sup_fixV (J : Subgroup W) :
   rw [Subgroup.map_sup, s16t3_fixV_map_mk_eq_bot, sup_bot_eq]
 
 omit [Finite W] in
-private theorem s16t3_tilde_iSup {ι : Sort*} (J : ι → Subgroup W) :
-    (⨆ i, tilde L (⊤ : Subgroup W) (J i)) = tilde L (⊤ : Subgroup W) (⨆ i, J i) := by
-  unfold tilde
-  rw [Subgroup.map_iSup]
-
-omit [Finite W] in
 theorem s16t3_quot_summands (hq : CFSG.Open.IsQuasisimple ↥L)
     (hsum : SumOfNatShape L (⊤ : Subgroup W) (fixV L) 3) :
     ∃ I : Fin 3 → Subgroup W, (∀ i, SumOfNatShape L (I i) (fixV L) 1) ∧
@@ -56,7 +50,7 @@ theorem s16t3_quot_summands (hq : CFSG.Open.IsQuasisimple ↥L)
       (mem_tilde_iff (X := L) (W := (⊤ : Subgroup W)) (I := I i)).1 hqi
     have h2 : (⨆ (j : Fin 3) (_ : j ≠ i), tilde L (⊤ : Subgroup W) (I j)) =
         tilde L (⊤ : Subgroup W) (⨆ (j : Fin 3) (_ : j ≠ i), I j) := by
-      simp_rw [s16t3_tilde_iSup]
+      simp_rw [s16h_zcount_tilde_iSup]
     rw [h2] at hqj
     obtain ⟨b, hb, hbq⟩ :=
       (mem_tilde_iff (X := L) (W := (⊤ : Subgroup W))
@@ -80,7 +74,7 @@ theorem s16t3_quot_summands (hq : CFSG.Open.IsQuasisimple ↥L)
     exact (QuotientGroup.eq_one_iff a).2 (by rwa [hZ])
   · have hgen : (⨆ i, tilde L (⊤ : Subgroup W) (I i)) =
         tilde L (⊤ : Subgroup W) (⨆ i, I i) := by
-      simp_rw [s16t3_tilde_iSup]
+      simp_rw [s16h_zcount_tilde_iSup]
     rw [hgen]
     calc tilde L (⊤ : Subgroup W) (⨆ i, I i)
         = tilde L (⊤ : Subgroup W) (fixV L ⊔ ⨆ i, I i) := by

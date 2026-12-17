@@ -26,11 +26,6 @@ open CFSG.ClassicalGroups.UnitaryFlag
 
 variable {F : Type} [Field F] {σ : F ≃+* F} {n : ℕ}
 
-theorem uForm_mulVec_of_isometry {M : Matrix (Fin n) (Fin n) F}
-    (hM : conjTr σ M * antidiag n * M = antidiag n) (x y : Fin n → F) :
-    uForm σ (M *ᵥ x) (M *ᵥ y) = uForm σ x y :=
-  (CFSG.LieType.Steinberg.CentralExt.SUOddFieldThree.aform_isometry_iff σ M).2 hM x y
-
 private theorem map_antidiag (φ : F ≃+* F) (n : ℕ) :
     (antidiag n : Matrix (Fin n) (Fin n) F).map φ = antidiag n := by
   ext i j
@@ -433,7 +428,7 @@ theorem exists_isSemilinearLift [Finite F] [CharP F 2] {f : ℕ}
       IsSemilinearLift Φ y A φ α := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  let h : UnitaryFieldData 2 f F := CFSG.StandardType.RootDetectSU.unitaryFieldData_two hF hf
+  let h : UnitaryFieldData 2 f F := SeitzReduction.SymplecticPilot.ctua_unitaryFieldData hF hf
   let C : GL (Fin n) F := ⟨antidiag n, antidiag n, antidiag_mul_antidiag, antidiag_mul_antidiag⟩
   have hCa : (C : Matrix (Fin n) (Fin n) F) = antidiag n := rfl
   have hCg : IsPrimeFormGram C :=

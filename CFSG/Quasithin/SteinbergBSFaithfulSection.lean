@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.ReducedCore
 public import CFSG.LocalAnalysis.SectionRank.SectionAssembly
 public import CFSG.Quasithin.SteinbergBSDihedralPair
 public import CFSG.Quasithin.SteinbergBSCubicPair
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -90,7 +92,7 @@ theorem qrc_original_single_core_faithful_section_preselector
     exact Nat.eq_of_mul_eq_mul_right hpos (h2.trans (h1.symm.trans (mul_comm _ _)))
   have hKn : K.Normal := hKn₀.map π hπs
   have hK1 : K ≠ ⊥ := by
-    obtain ⟨x, hxK, hxJ⟩ := IsConcreteLE.exists_of_lt hJK
+    obtain ⟨x, hxK, hxJ⟩ := exists_mem_notMem_of_lt hJK
     intro hbot
     apply hxJ
     have h1 : π x ∈ K := mem_map_of_mem π hxK
@@ -180,7 +182,7 @@ theorem qrc_original_single_core_faithful_section_preselector
     le_normalizer.trans (normalizer_le_normalizer_map_characteristic M (pCore 2 M))
   have hEO : V.map π ≤ inSubgroup (pCore 2) (M.map π) := by
     refine (map_mono hVM).trans (le_inSubgroup_pCore (map_mono (map_subtype_le _)) ?_ ?_)
-    · refine le_normalizer_of_forall_conj_mem ?_
+    · refine LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem ?_
       rintro _ ⟨m, hm, rfl⟩ _ ⟨o, ho, rfl⟩
       refine ⟨m * o * m⁻¹, (mem_normalizer_iff.mp (hMO hm) o).mp ho, ?_⟩
       rw [map_mul, map_mul, map_inv]
@@ -224,7 +226,7 @@ theorem qrc_original_single_core_faithful_section_preselector
     simp only [MulAut.conjNormal_apply, MulAut.one_apply] at h1
     calc k * a = a * k * a⁻¹ * a := by rw [h1]
       _ = a * k := by group
-  · refine le_normalizer_of_forall_conj_mem ?_
+  · refine LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem ?_
     rintro _ ⟨t, ht, rfl⟩ _ ⟨v, hv, rfl⟩
     refine ⟨t * v * t⁻¹, (mem_normalizer_iff.mp (hTV ht) v).mp hv, ?_⟩
     rw [map_mul, map_mul, map_inv]

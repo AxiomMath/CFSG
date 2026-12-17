@@ -43,7 +43,7 @@ theorem false_of_tM_twelve (h : Ctx t L S x₁ x₂ lam rho tau) (h43 : twoCore 
     obtain ⟨g, c, hcE, hgc⟩ := exists_mem_tG_of_normal_E8 h h43 h44 htau httau hEnS hEe hEc
     exact hno g c hcE hgc
   · have hCE : 4 ≤ Nat.card ↥(E ⊓ invCent t) :=
-      four_le_card_inf_centralizer hE𝒮 hEn hEe hEc (h𝒮.le htS) (t_mul_self h.hyp)
+      four_le_card_inf_centralizer hE𝒮 hEn hEe hEc (h𝒮.le htS) (S4B.p12a_hyp_t_sq h.hyp)
     have hEF : E ⊓ S = fourGrp x₁ x₂ :=
       inf_S_eq_fourGrp_of h h43 h44 h2 h𝒮.le hC hE𝒮 hEn hEe hEc hno hES hCE
     obtain ⟨u, hu, hucent⟩ :=

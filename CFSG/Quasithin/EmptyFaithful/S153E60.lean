@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S153EGen
 public import CFSG.Quasithin.EmptyFaithful.S153EDefs3
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent_3
 
 public section
 
@@ -31,7 +34,7 @@ theorem N8Data153.sylow_centralizer {cx : Ctx15350 T Mc M V₁ V₂ t} {DM JM : 
   have hTJ : T ⊓ JM ≤ M ⊓ Subgroup.centralizer (DM : Set G) := inf_le_right.trans hJK
   refine ⟨hTJ, hN.TJ_syl.2.1, ?_⟩
   have hcard : Nat.card ↥(DM ⊔ JM) * Nat.card ↥(DM ⊓ JM) = Nat.card DM * Nat.card JM :=
-    B2F.card_sup_mul_card_inf_of_commute hN.comm
+    card_sup_mul_card_inf_of_comm hN.comm
   rw [hN.inf_eq, Subgroup.card_bot, mul_one, hN.card_DM] at hcard
   have h1 := Subgroup.relIndex_mul_card JM (M ⊓ Subgroup.centralizer (DM : Set G))
   rw [inf_eq_left.mpr hJK, hK, hcard] at h1
@@ -96,17 +99,6 @@ section Sylow
 
 variable {G : Type} [Group G] [Finite G] {T Mc M V₁ V₂ : Subgroup G} {t : G}
 
-omit [Finite G] in
-theorem eq_one_or_eq_of_mem_zpowers_sq {b x : G} (hb : b * b = 1) (hx : x ∈ Subgroup.zpowers b) :
-    x = 1 ∨ x = b := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  have hb2 : b ^ 2 = 1 := by rw [pow_two]; exact hb
-  rcases Int.even_or_odd' k with ⟨n, rfl | rfl⟩
-  · left
-    rw [zpow_mul, zpow_ofNat, hb2, one_zpow]
-  · right
-    rw [zpow_add, zpow_mul, zpow_ofNat, hb2, one_zpow, one_mul, zpow_one]
-
 theorem card_sylow_centralizer_DM (cx : Ctx15350 T Mc M V₁ V₂ t) {DM JM : Subgroup G} {v z : G}
     (hN : N8Data153 cx DM JM v z) {R' : Subgroup G}
     (hR' : R' ≤ Subgroup.centralizer (DM : Set G) ∧ IsPGroup 2 R' ∧
@@ -128,7 +120,7 @@ theorem card_sylow_centralizer_DM (cx : Ctx15350 T Mc M V₁ V₂ t) {DM JM : Su
   have heq : R'' = R₀ := by
     by_contra hne
     have hlt : R₀ < R'' := lt_of_le_of_ne hR₀R'' (Ne.symm hne)
-    obtain ⟨x, hxR'', hxN, hxnot⟩ := exists_mem_normalizer_not_mem_of_lt hR''2 hlt
+    obtain ⟨x, hxR'', hxN, hxnot⟩ := AGLEmbeddingD2.Tits.MsideParabolicEscape.exists_mem_normalizer_of_lt hR''2 hlt
     have hvZ : v ∈ centerOf R₀ := hR₀Z ▸ Subgroup.mem_zpowers v
     have hxvZ : x * v * x⁻¹ ∈ centerOf R₀ := by
       refine ⟨(Subgroup.mem_normalizer_iff.mp hxN v).mp hvZ.1, Subgroup.mem_centralizer_iff.mpr ?_⟩
@@ -143,7 +135,7 @@ theorem card_sylow_centralizer_DM (cx : Ctx15350 T Mc M V₁ V₂ t) {DM JM : Su
         _ = (x * v * x⁻¹) * w := by group
     rw [hR₀Z] at hxvZ
     have hxv : x * v * x⁻¹ = v := by
-      rcases eq_one_or_eq_of_mem_zpowers_sq hN.v_mul_self hxvZ with h1 | h1
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hN.v_mul_self hxvZ with h1 | h1
       · exfalso
         apply hN.v_ne
         have : x * v * x⁻¹ = 1 := h1
@@ -195,7 +187,7 @@ theorem lemma_15_3_60_one (cx : Ctx15350 T Mc M V₁ V₂ t) {DM JM : Subgroup G
       _ = g⁻¹ * ((g * r * g⁻¹) * (g * d * g⁻¹)) * g := by rw [hcomm]
       _ = r * d := by group
   obtain ⟨R3, hRgR3, hR3C, hR3_2, hR3i⟩ :=
-    exists_sylow_ge (p := 2) (isPGroup_conjSubgroup153 hR'.2.1 g) hRgC
+    exists_sylow_ge (p := 2) (E3.isPGroup_conjSubgroup hR'.2.1 g) hRgC
   have h8 := card_sylow_centralizer_DM cx hN ⟨hR3C, hR3_2, hR3i⟩
   have h16 : Nat.card (conjSubgroup R g) = 16 := by rw [card_conjSubgroup153, hR16]
   have := Subgroup.card_le_of_le hRgR3
@@ -226,7 +218,7 @@ theorem lemma_15_3_60_two_z (cx : Ctx15350 T Mc M V₁ V₂ t) {DM JM : Subgroup
     calc z * x = g⁻¹ * ((g * z * g⁻¹) * (g * x * g⁻¹)) * g := by group
       _ = g⁻¹ * ((g * x * g⁻¹) * (g * z * g⁻¹)) * g := by rw [← hcomm]
       _ = x * z := by group
-  have hD3 : IsPGroup 3 (conjSubgroup DM g) := isPGroup_conjSubgroup153 hN.DM_syl.2.1 g
+  have hD3 : IsPGroup 3 (conjSubgroup DM g) := E3.isPGroup_conjSubgroup hN.DM_syl.2.1 g
   obtain ⟨k, hkMc, hkle⟩ := exists_conj_of_isSylow (p := 3) hDH hD3 hDMg
   have hc1 : Nat.card (conjSubgroup DM g) = 3 := by rw [card_conjSubgroup153, hN.card_DM]
   have hc2 : Nat.card (conjSubgroup DH k) = 3 := by rw [card_conjSubgroup153, hDHc]
@@ -248,30 +240,13 @@ section Transvection
 
 variable {G : Type} [Group G] {V : Subgroup G} (hV : IsElemAbelian 2 V)
 
-theorem autI_zpowers_eq {g : G} (hg : g ∈ Subgroup.normalizer (V : Set G)) :
-    autI hV (Subgroup.zpowers g) = Subgroup.zpowers (convI hV ⟨g, hg⟩) := by
-  ext φ
-  rw [mem_autI hV]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hx
-    refine Subgroup.mem_zpowers_iff.mpr ⟨k, ?_⟩
-    rw [← map_zpow]
-    congr 1
-    exact Subtype.ext hk
-  · rintro hφ
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hφ
-    refine ⟨⟨g ^ k, Subgroup.zpow_mem _ hg k⟩, Subgroup.zpow_mem_zpowers g k, ?_⟩
-    rw [← map_zpow]
-    rfl
-
 theorem rk_commV_zpowers_convI {g : G} (hg : g ∈ Subgroup.normalizer (V : Set G))
     (h : Nat.card ↥⁅V, Subgroup.zpowers g⁆ = 2) :
     rk (commV (Subgroup.zpowers (convI hV ⟨g, hg⟩))) = 1 := by
   have hz : Subgroup.zpowers g ≤ Subgroup.normalizer (V : Set G) := by
     rw [Subgroup.zpowers_le]; exact hg
   have h1 := commutator_eq_map_commV hV hz
-  rw [autI_zpowers_eq hV hg] at h1
+  rw [Vol2.Ch11.SecB.autI_zpowers hV hg] at h1
   have h2 : Nat.card ↥(commV (Subgroup.zpowers (convI hV ⟨g, hg⟩))) = 2 := by
     rw [← h]
     have := Nat.card_congr (Subgroup.equivMapOfInjective
@@ -323,7 +298,7 @@ theorem lemma_15_3_60_two_UCT (cx : Ctx15350 T Mc M V₁ V₂ t) (h51 : Concl153
     have huT : u ∈ T := by
       have hUT : UH153 T M V₁ Mc ≤ T :=
         (cx.hF.conjClosure_Vp_le_pCoreOf).trans
-          (pCoreOf_two_le_of_isSylowTwoOf cx.hF.sylow_H)
+          (F53Push.pCoreOf_le_of_sylow cx.hF.sylow_H)
       exact hUT hu
     exact hMN (hTM huT)
   have hφ : convI hVe ⟨t₂, ht₂N⟩ = convI hVe ⟨u, huN⟩ := by
@@ -387,7 +362,7 @@ theorem lemma_15_3_61_one (cx : Ctx15350 T Mc M V₁ V₂ t) {DM JM : Subgroup G
       _ = g⁻¹ * ((g * x * g⁻¹) * (g * v * g⁻¹)) * g := by rw [h1]
       _ = x * v := by group
   have hD₃p : IsPGroup 3 (conjSubgroup (conjSubgroup DH h⁻¹) g) :=
-    isPGroup_conjSubgroup153 (isPGroup_conjSubgroup153 hDH.2.1 h⁻¹) g
+    E3.isPGroup_conjSubgroup (E3.isPGroup_conjSubgroup hDH.2.1 h⁻¹) g
   obtain ⟨k, -, hkle⟩ := exists_conj_of_isSylow (p := 3) hN.DM_syl_v hD₃p hD₃le
   have hc1 : Nat.card (conjSubgroup (conjSubgroup DH h⁻¹) g) = 3 := by
     rw [card_conjSubgroup153, card_conjSubgroup153, hDHc]

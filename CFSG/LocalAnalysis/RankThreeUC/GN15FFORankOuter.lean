@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeUC.GN15FFORankSplit
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.AltFiveRankTools
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneUModel
 public import CFSG.Sporadic.HNSchreier.Algebra
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public section
 
@@ -69,7 +70,7 @@ theorem mem_range_uConjAut_of_inverted {p f m : ℕ} {K : Type} [Field K]
     have h1 : Θ βa * Θ βy * (Θ βa)⁻¹ = (Θ βy)⁻¹ := by
       rw [← map_inv, ← map_mul, ← map_mul, hrel, map_inv]
     have h2 : Θ βa * Θ βy * (Θ βa)⁻¹ = Θ βy := by
-      rw [CFSG.RankThree.PartOne.OutStructure.ringAut_comm K (Θ βa) (Θ βy),
+      rw [ringAut_comm K (Θ βa) (Θ βy),
         mul_inv_cancel_right]
     rw [h2] at h1
     rw [pow_two]
@@ -130,18 +131,13 @@ private theorem exists_zpow_mul_pow_five_of_not_fifth_power {G : Type*} [CommGro
       have hμz : μ ^ 5 = z := by simpa [powMonoidHom_apply] using hμ
       exact hμz.symm
 
-private theorem unitary_norm_mul {p f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData p f K)
-    (a b : K) : h.norm (a * b) = h.norm a * h.norm b := by
-  simp only [UnitaryFieldData.norm, map_mul]
-  ring
-
 private theorem unitary_norm_zpow_eq_one {p f : ℕ} {K : Type} [Field K]
     (h : UnitaryFieldData p f K) {z : Kˣ} (hz : h.norm (z : K) = 1) (k : ℤ) :
     h.norm ((z ^ k : Kˣ) : K) = 1 := by
   have hz_inv : h.norm (((z⁻¹ : Kˣ) : K)) = 1 := by
     have h1 : h.norm ((z : K) * ((z⁻¹ : Kˣ) : K)) =
         h.norm (z : K) * h.norm (((z⁻¹ : Kˣ) : K)) :=
-      unitary_norm_mul h (z : K) ((z⁻¹ : Kˣ) : K)
+      ClassicalGroups.UnitaryFlag.norm_mul_eq h (z : K) ((z⁻¹ : Kˣ) : K)
     rw [← Units.val_mul, mul_inv_cancel, Units.val_one, UnitaryFieldData.norm, map_one, one_mul]
       at h1
     rw [hz, one_mul] at h1
@@ -149,14 +145,14 @@ private theorem unitary_norm_zpow_eq_one {p f : ℕ} {K : Type} [Field K]
   refine zpow_induction_right (P := fun a : Kˣ => h.norm (a : K) = 1) ?_ ?_ ?_ k
   · simp [UnitaryFieldData.norm]
   · intro a ha
-    rw [Units.val_mul, unitary_norm_mul, ha, hz, mul_one]
+    rw [Units.val_mul, ClassicalGroups.UnitaryFlag.norm_mul_eq, ha, hz, mul_one]
   · intro a ha
-    rw [Units.val_mul, unitary_norm_mul, ha, hz_inv, mul_one]
+    rw [Units.val_mul, ClassicalGroups.UnitaryFlag.norm_mul_eq, ha, hz_inv, mul_one]
 
 private theorem diagGL_mem_uU_of_norm_one {f : ℕ} {K : Type} [Field K]
     (h : UnitaryFieldData 2 f K) {n : ℕ} (u : Fin n → Kˣ)
-    (hu : ∀ i, h.norm (u i : K) = 1) : TauCeti.diagGL u ∈ uU h n := by
-  rw [CFSG.ComponentClassification.Burgoyne.U.mem_uU, TauCeti.diagGL_coe,
+    (hu : ∀ i, h.norm (u i : K) = 1) : Matrix.GeneralLinearGroup.diagonal u ∈ uU h n := by
+  rw [CFSG.ComponentClassification.Burgoyne.U.mem_uU, Matrix.GeneralLinearGroup.coe_diagonal_apply,
     Matrix.diagonal_map (f := h.bar) (map_zero h.bar),
     Matrix.diagonal_transpose, Matrix.diagonal_mul_diagonal, ← Matrix.diagonal_one]
   congr 1
@@ -167,7 +163,7 @@ private theorem diagGL_mem_uU_of_norm_one {f : ℕ} {K : Type} [Field K]
 private theorem diagGL_mem_statedSU_of_norm_one {f : ℕ} {K : Type} [Field K]
     (h : UnitaryFieldData 2 f K) {n : ℕ} (u : Fin n → Kˣ)
     (hu : ∀ i, h.norm (u i : K) = 1) (hprod : ∏ i, u i = 1) :
-    TauCeti.diagGL u ∈ StatedSU n (2 ^ f) K := by
+    Matrix.GeneralLinearGroup.diagonal u ∈ StatedSU n (2 ^ f) K := by
   rw [CFSG.ComponentClassification.Burgoyne.U.statedSU_eq_gramSU h,
     CFSG.ClassicalGroups.UnitaryFlag.mem_gramSU]
   refine ⟨?_, ?_⟩
@@ -177,12 +173,12 @@ private theorem diagGL_mem_statedSU_of_norm_one {f : ℕ} {K : Type} [Field K]
 
 private noncomputable def diagU {f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K)
     (u : Fin 5 → Kˣ) (hu : ∀ i, h.norm (u i : K) = 1) : uU h 5 :=
-  ⟨TauCeti.diagGL u, diagGL_mem_uU_of_norm_one h u hu⟩
+  ⟨Matrix.GeneralLinearGroup.diagonal u, diagGL_mem_uU_of_norm_one h u hu⟩
 
 private noncomputable def diagSU {f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K)
     (u : Fin 5 → Kˣ) (hu : ∀ i, h.norm (u i : K) = 1) (hprod : ∏ i, u i = 1) :
     StatedSU 5 (2 ^ f) K :=
-  ⟨TauCeti.diagGL u, diagGL_mem_statedSU_of_norm_one h u hu hprod⟩
+  ⟨Matrix.GeneralLinearGroup.diagonal u, diagGL_mem_statedSU_of_norm_one h u hu hprod⟩
 
 private theorem norm_mulSingle_family {f : ℕ} {K : Type} [Field K]
     (h : UnitaryFieldData 2 f K) {ζ : Kˣ} (hζ : h.norm (ζ : K) = 1) (i : Fin 5) :
@@ -194,31 +190,16 @@ private theorem norm_mulSingle_family {f : ℕ} {K : Type} [Field K]
   · simp [Pi.mulSingle, hji, UnitaryFieldData.norm]
 
 private theorem diagGL_mul_comm {n : ℕ} {K : Type} [Field K] (u v : Fin n → Kˣ) :
-    TauCeti.diagGL u * TauCeti.diagGL v = TauCeti.diagGL v * TauCeti.diagGL u := by
-  rw [← map_mul (TauCeti.diagGL), ← map_mul (TauCeti.diagGL)]
+    Matrix.GeneralLinearGroup.diagonal u * Matrix.GeneralLinearGroup.diagonal v = Matrix.GeneralLinearGroup.diagonal v * Matrix.GeneralLinearGroup.diagonal u := by
+  rw [← map_mul (Matrix.GeneralLinearGroup.diagonal), ← map_mul (Matrix.GeneralLinearGroup.diagonal)]
   congr 1
   exact mul_comm u v
 
 private theorem diagGL_conj_eq_self {n : ℕ} {K : Type} [Field K] (u v : Fin n → Kˣ) :
-    TauCeti.diagGL v * TauCeti.diagGL u * (TauCeti.diagGL v)⁻¹ = TauCeti.diagGL u := by
-  rw [← map_inv (TauCeti.diagGL), ← map_mul (TauCeti.diagGL), ← map_mul (TauCeti.diagGL)]
+    Matrix.GeneralLinearGroup.diagonal v * Matrix.GeneralLinearGroup.diagonal u * (Matrix.GeneralLinearGroup.diagonal v)⁻¹ = Matrix.GeneralLinearGroup.diagonal u := by
+  rw [← map_inv (Matrix.GeneralLinearGroup.diagonal), ← map_mul (Matrix.GeneralLinearGroup.diagonal), ← map_mul (Matrix.GeneralLinearGroup.diagonal)]
   congr 1
   rw [mul_comm v u, mul_assoc, mul_inv_cancel, mul_one]
-
-private theorem uConjAut_coe_SU_eq_conjProjH {p f : ℕ} {K : Type} [Field K]
-    (h : UnitaryFieldData p f K) {n : ℕ} (hn : 1 ≤ n) (g : StatedSU n (p ^ f) K) :
-    uConjAut h hn
-        ⟨(g : GL (Fin n) K), CFSG.ComponentClassification.Burgoyne.U.statedSU_le_uU h g.2⟩ =
-      CFSG.ComponentClassification.Burgoyne.Proj.conjProjH (StatedSU n (p ^ f) K) g := by
-  ext x
-  obtain ⟨y, rfl⟩ := CFSG.ComponentClassification.Burgoyne.Proj.projH_surjective x
-  rw [CFSG.ComponentClassification.Burgoyne.U.uConjAut_proj]
-  change CFSG.ComponentClassification.Burgoyne.Proj.projH _ _ =
-    CFSG.ComponentClassification.Burgoyne.Proj.projH _ g *
-      CFSG.ComponentClassification.Burgoyne.Proj.projH _ y *
-      (CFSG.ComponentClassification.Burgoyne.Proj.projH _ g)⁻¹
-  rw [← map_mul, ← map_inv, ← map_mul]
-  rfl
 
 private noncomputable def diagClass {f : ℕ} {K : Type} [Field K]
     (h : UnitaryFieldData 2 f K) (ζ : Kˣ) (hζ : h.norm (ζ : K) = 1) (i : Fin 4) :
@@ -227,14 +208,14 @@ private noncomputable def diagClass {f : ℕ} {K : Type} [Field K]
     (diagU h (Pi.mulSingle (Fin.castSucc i) ζ) (norm_mulSingle_family h hζ (Fin.castSucc i)))
 
 private theorem prod_four_diagGL {K : Type} [Field K] (ζ : Kˣ) (a : Fin 4 → ℕ) :
-    TauCeti.diagGL (Pi.mulSingle (Fin.castSucc (0 : Fin 4)) ζ) ^ a 0 *
-        TauCeti.diagGL (Pi.mulSingle (Fin.castSucc (1 : Fin 4)) ζ) ^ a 1 *
-        TauCeti.diagGL (Pi.mulSingle (Fin.castSucc (2 : Fin 4)) ζ) ^ a 2 *
-        TauCeti.diagGL (Pi.mulSingle (Fin.castSucc (3 : Fin 4)) ζ) ^ a 3 =
-      TauCeti.diagGL (fun j : Fin 5 => if h : (j : ℕ) < 4 then ζ ^ a ⟨j, h⟩ else 1) := by
-  rw [← map_pow (TauCeti.diagGL), ← map_pow (TauCeti.diagGL), ← map_pow (TauCeti.diagGL),
-    ← map_pow (TauCeti.diagGL)]
-  rw [← map_mul (TauCeti.diagGL), ← map_mul (TauCeti.diagGL), ← map_mul (TauCeti.diagGL)]
+    Matrix.GeneralLinearGroup.diagonal (Pi.mulSingle (Fin.castSucc (0 : Fin 4)) ζ) ^ a 0 *
+        Matrix.GeneralLinearGroup.diagonal (Pi.mulSingle (Fin.castSucc (1 : Fin 4)) ζ) ^ a 1 *
+        Matrix.GeneralLinearGroup.diagonal (Pi.mulSingle (Fin.castSucc (2 : Fin 4)) ζ) ^ a 2 *
+        Matrix.GeneralLinearGroup.diagonal (Pi.mulSingle (Fin.castSucc (3 : Fin 4)) ζ) ^ a 3 =
+      Matrix.GeneralLinearGroup.diagonal (fun j : Fin 5 => if h : (j : ℕ) < 4 then ζ ^ a ⟨j, h⟩ else 1) := by
+  rw [← map_pow (Matrix.GeneralLinearGroup.diagonal), ← map_pow (Matrix.GeneralLinearGroup.diagonal), ← map_pow (Matrix.GeneralLinearGroup.diagonal),
+    ← map_pow (Matrix.GeneralLinearGroup.diagonal)]
+  rw [← map_mul (Matrix.GeneralLinearGroup.diagonal), ← map_mul (Matrix.GeneralLinearGroup.diagonal), ← map_mul (Matrix.GeneralLinearGroup.diagonal)]
   congr 1
   funext j
   fin_cases j <;> simp [Pi.mulSingle]
@@ -281,18 +262,18 @@ private theorem exists_scalar_eq_one_of_diagU_mul_inv {f : ℕ} {K : Type} [Fiel
     ∃ c : Kˣ, c = 1 ∧ ∀ j, u j * (v j)⁻¹ = c := by
   obtain ⟨c, hc⟩ :=
     (CFSG.ComponentClassification.Burgoyne.U.uConjAut_eq_one_iff h (by norm_num) _).1 hker
-  have hdiag : TauCeti.diagGL (fun j => u j * (v j)⁻¹) =
+  have hdiag : Matrix.GeneralLinearGroup.diagonal (fun j => u j * (v j)⁻¹) =
       Matrix.GeneralLinearGroup.scalar (Fin 5) c := by
-    calc TauCeti.diagGL (fun j => u j * (v j)⁻¹)
-        = TauCeti.diagGL u * (TauCeti.diagGL v)⁻¹ := by
-          rw [← map_inv (TauCeti.diagGL), ← map_mul (TauCeti.diagGL)]
+    calc Matrix.GeneralLinearGroup.diagonal (fun j => u j * (v j)⁻¹)
+        = Matrix.GeneralLinearGroup.diagonal u * (Matrix.GeneralLinearGroup.diagonal v)⁻¹ := by
+          rw [← map_inv (Matrix.GeneralLinearGroup.diagonal), ← map_mul (Matrix.GeneralLinearGroup.diagonal)]
           rfl
       _ = Matrix.GeneralLinearGroup.scalar (Fin 5) c := by
           simpa [diagU] using hc
-  have hdiag' : TauCeti.diagGL (fun j => u j * (v j)⁻¹) =
-      TauCeti.diagGL (fun _ => c) := by
+  have hdiag' : Matrix.GeneralLinearGroup.diagonal (fun j => u j * (v j)⁻¹) =
+      Matrix.GeneralLinearGroup.diagonal (fun _ => c) := by
     rw [hdiag, TauCeti.diagGL_const]
-  have hfun := TauCeti.diagGL_injective hdiag'
+  have hfun := Matrix.GeneralLinearGroup.diagonal_injective hdiag'
   have hc1 : c = 1 := by
     have hlast' := congrFun hfun (Fin.last 4)
     rw [hlast] at hlast'
@@ -391,7 +372,7 @@ private theorem diagClass_pow_five_eq_one {f : ℕ} {K : Type} [Field K]
       (norm_mulSingle_family h hζ _)) ^ 5 = 1 := by
     apply Subtype.ext
     simp only [Subgroup.coe_pow, OneMemClass.coe_one, diagU]
-    rw [← map_pow (TauCeti.diagGL)]
+    rw [← map_pow (Matrix.GeneralLinearGroup.diagonal)]
     have hfun : (Pi.mulSingle (Fin.castSucc i) ζ : Fin 5 → Kˣ) ^ 5 = 1 := by
       funext j
       by_cases hji : j = Fin.castSucc i
@@ -564,7 +545,7 @@ private theorem exists_diag_split {f : ℕ} {K : Type} [Field K]
     (hdA : d = Matrix.GeneralLinearGroup.det (A : GL (Fin 5) K)) :
     ∃ (δFun : Fin 5 → Kˣ) (δ : uU h 5) (s : StatedProj (StatedSU 5 (2 ^ f) K))
       (α : MulAut (StatedProj (StatedSU 5 (2 ^ f) K))),
-      δFun = Pi.mulSingle (0 : Fin 5) d ∧ (δ : GL (Fin 5) K) = TauCeti.diagGL δFun ∧
+      δFun = Pi.mulSingle (0 : Fin 5) d ∧ (δ : GL (Fin 5) K) = Matrix.GeneralLinearGroup.diagonal δFun ∧
       α = uConjAut h (by norm_num) δ ∧ uConjAut h (by norm_num) A = MulAut.conj s * α := by
   have hnorm_d : h.norm (d : K) = 1 := by
     rw [hdA]
@@ -574,7 +555,7 @@ private theorem exists_diag_split {f : ℕ} {K : Type} [Field K]
     simpa [δFun] using norm_mulSingle_family h hnorm_d (0 : Fin 5)
   let δ : uU h 5 := diagU h δFun hδnorm
   have hdetδ : Matrix.GeneralLinearGroup.det (δ : GL (Fin 5) K) = d := by
-    change Matrix.GeneralLinearGroup.det (TauCeti.diagGL δFun) = d
+    change Matrix.GeneralLinearGroup.det (Matrix.GeneralLinearGroup.diagonal δFun) = d
     rw [TauCeti.det_diagGL]
     simp [δFun]
   obtain ⟨s₀, hs₀⟩ := exists_SU_mul_diag h hdA hdetδ
@@ -615,7 +596,7 @@ private theorem norm_of_diag_torus_factor {f : ℕ} {K : Type} [Field K]
   have hμj : h.norm (((fun _ : Fin 5 => μ⁻¹) j : Kˣ) : K) = 1 := by
     simpa using unitary_norm_zpow_eq_one h hμ (-1)
   simp only [Units.val_mul]
-  rw [unitary_norm_mul, unitary_norm_mul, hζj, hδj, hμj, mul_one, one_mul]
+  rw [ClassicalGroups.UnitaryFlag.norm_mul_eq, ClassicalGroups.UnitaryFlag.norm_mul_eq, hζj, hδj, hμj, mul_one, one_mul]
 
 private theorem prod_of_diag_torus_factor {K : Type} [Field K]
     {ζ μ d : Kˣ} {k : ℤ} {δFun : Fin 5 → Kˣ}
@@ -692,7 +673,7 @@ private theorem diagSU_fixes_diagClass {f : ℕ} {K : Type} [Field K]
     (h : UnitaryFieldData 2 f K) {u : Fin 4 → Fin 5 → Kˣ}
     (hu : ∀ i j, h.norm ((u i j : Kˣ) : K) = 1)
     (hprod : ∀ i, ∏ j, u i j = 1) {δFun : Fin 5 → Kˣ}
-    {δ : uU h 5} (hδ : (δ : GL (Fin 5) K) = TauCeti.diagGL δFun)
+    {δ : uU h 5} (hδ : (δ : GL (Fin 5) K) = Matrix.GeneralLinearGroup.diagonal δFun)
     {α : MulAut (StatedProj (StatedSU 5 (2 ^ f) K))}
     (hα : α = uConjAut h (by norm_num) δ) :
     ∀ z ∈ Subgroup.closure (Set.range (fun i : Fin 4 =>
@@ -722,21 +703,21 @@ private theorem diagGL_coordinate_eq_torus {K : Type} [Field K]
     {ζ μ : Kˣ} {k : ℤ} {δFun : Fin 5 → Kˣ} {u : Fin 4 → Fin 5 → Kˣ}
     (hudef : ∀ i, u i = Pi.mulSingle (Fin.castSucc i) ζ * (δFun ^ (-k)) *
       (fun _ : Fin 5 => μ⁻¹)) (i : Fin 4) :
-    TauCeti.diagGL (Pi.mulSingle (Fin.castSucc i) ζ) =
-      TauCeti.diagGL (u i) * (TauCeti.diagGL δFun) ^ k *
-        TauCeti.diagGL (fun _ : Fin 5 => μ) := by
-  calc TauCeti.diagGL (Pi.mulSingle (Fin.castSucc i) ζ)
-      = TauCeti.diagGL (u i * (δFun ^ k) * (fun _ : Fin 5 => μ)) := by
+    Matrix.GeneralLinearGroup.diagonal (Pi.mulSingle (Fin.castSucc i) ζ) =
+      Matrix.GeneralLinearGroup.diagonal (u i) * (Matrix.GeneralLinearGroup.diagonal δFun) ^ k *
+        Matrix.GeneralLinearGroup.diagonal (fun _ : Fin 5 => μ) := by
+  calc Matrix.GeneralLinearGroup.diagonal (Pi.mulSingle (Fin.castSucc i) ζ)
+      = Matrix.GeneralLinearGroup.diagonal (u i * (δFun ^ k) * (fun _ : Fin 5 => μ)) := by
         congr 1
         funext j
         have hk : (δFun ^ (-k)) j = ((δFun ^ k) j)⁻¹ := by simp
         rw [hudef i]
         simp only [Pi.mul_apply, hk]
         exact eq_mul_inv_mul_inv _ _ _
-    _ = TauCeti.diagGL (u i) * TauCeti.diagGL (δFun ^ k) *
-        TauCeti.diagGL (fun _ : Fin 5 => μ) := by rw [map_mul, map_mul]
-    _ = TauCeti.diagGL (u i) * (TauCeti.diagGL δFun) ^ k *
-        TauCeti.diagGL (fun _ : Fin 5 => μ) := by rw [map_zpow]
+    _ = Matrix.GeneralLinearGroup.diagonal (u i) * Matrix.GeneralLinearGroup.diagonal (δFun ^ k) *
+        Matrix.GeneralLinearGroup.diagonal (fun _ : Fin 5 => μ) := by rw [map_mul, map_mul]
+    _ = Matrix.GeneralLinearGroup.diagonal (u i) * (Matrix.GeneralLinearGroup.diagonal δFun) ^ k *
+        Matrix.GeneralLinearGroup.diagonal (fun _ : Fin 5 => μ) := by rw [map_zpow]
 
 private theorem diagClass_eq_conj_mul_zpow {f : ℕ} {K : Type} [Field K]
     (h : UnitaryFieldData 2 f K) {ζ : Kˣ} (hζ : h.norm (ζ : K) = 1)
@@ -748,7 +729,7 @@ private theorem diagClass_eq_conj_mul_zpow {f : ℕ} {K : Type} [Field K]
       (fun _ : Fin 5 => μ⁻¹))
     (hu : ∀ i j, h.norm ((u i j : Kˣ) : K) = 1)
     (hprod : ∀ i, ∏ j, u i j = 1) {δ : uU h 5}
-    (hδ : (δ : GL (Fin 5) K) = TauCeti.diagGL δFun)
+    (hδ : (δ : GL (Fin 5) K) = Matrix.GeneralLinearGroup.diagonal δFun)
     {α : MulAut (StatedProj (StatedSU 5 (2 ^ f) K))}
     (hα : α = uConjAut h (by norm_num) δ) :
     ∀ i : Fin 4, diagClass h ζ hζ i =
@@ -801,7 +782,7 @@ private theorem diagClass_mem_torus_sup {f : ℕ} {K : Type} [Field K]
       (fun _ : Fin 5 => μ⁻¹))
     (hu : ∀ i j, h.norm ((u i j : Kˣ) : K) = 1)
     (hprod : ∀ i, ∏ j, u i j = 1) {δ : uU h 5}
-    (hδ : (δ : GL (Fin 5) K) = TauCeti.diagGL δFun)
+    (hδ : (δ : GL (Fin 5) K) = Matrix.GeneralLinearGroup.diagonal δFun)
     {α : MulAut (StatedProj (StatedSU 5 (2 ^ f) K))}
     (hα : α = uConjAut h (by norm_num) δ) :
     ∀ i : Fin 4, diagClass h ζ hζ i ∈
@@ -822,7 +803,7 @@ private theorem exists_diag_torus {f : ℕ} {K : Type} [Field K] [Finite K]
     {d : Kˣ} (hd : h.norm (d : K) = 1) {k : ℤ} {μ : Kˣ}
     (hμ : h.norm (μ : K) = 1) (hζeq : ζ = d ^ k * μ ^ 5)
     {δFun : Fin 5 → Kˣ} (hδFun : δFun = Pi.mulSingle (0 : Fin 5) d) {δ : uU h 5}
-    (hδ : (δ : GL (Fin 5) K) = TauCeti.diagGL δFun)
+    (hδ : (δ : GL (Fin 5) K) = Matrix.GeneralLinearGroup.diagonal δFun)
     {α : MulAut (StatedProj (StatedSU 5 (2 ^ f) K))}
     (hα : α = uConjAut h (by norm_num) δ) :
     ∃ D : Subgroup (StatedProj (StatedSU 5 (2 ^ f) K)),

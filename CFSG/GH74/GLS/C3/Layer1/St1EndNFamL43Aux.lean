@@ -16,16 +16,10 @@ section Det
 
 variable {K : Type*} [Field K]
 
-theorem det_coe_scalar {n : ℕ} (c : Kˣ) :
-    ((GeneralLinearGroup.scalar (Fin n) c : GL (Fin n) K) : Matrix (Fin n) (Fin n) K).det =
-      (c : K) ^ n := by
-  rw [GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.det_diagonal, Finset.prod_const,
-    Finset.card_univ, Fintype.card_fin]
-
 theorem det_pow_mul_scalar_inv {n : ℕ} (A : GL (Fin n) K) :
     (((A ^ n * GeneralLinearGroup.scalar (Fin n) (GeneralLinearGroup.det A)⁻¹ : GL (Fin n) K)) :
       Matrix (Fin n) (Fin n) K).det = 1 := by
-  rw [Units.val_mul, Matrix.det_mul, det_coe_scalar, Units.val_pow_eq_pow_val, Matrix.det_pow,
+  rw [Units.val_mul, Matrix.det_mul, LocalAnalysis.RankFourTheoremC.PEmpty.I292CaseA.det_scalar_eq, Units.val_pow_eq_pow_val, Matrix.det_pow,
     ← GeneralLinearGroup.val_det_apply, ← Units.val_pow_eq_pow_val, ← Units.val_pow_eq_pow_val,
     ← Units.val_mul, inv_pow, mul_inv_cancel, Units.val_one]
 
@@ -145,7 +139,7 @@ theorem pPrimeCore_eq_bot_of_proj2 (h : Lem711Cfg X L K x y) {E : Type} [Field E
     exact ⟨a', b', fun hc => hab (by rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, hc])⟩
   refine ⟨hsimple, ?_⟩
   rw [h.pPrimeCore_eq_center]
-  exact LocalAnalysis.ComponentInitial.center_eq_bot_of_isSimpleGroup hnab
+  exact HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnab
 
 
 end Lem711Cfg
@@ -236,7 +230,7 @@ theorem lem711_l43_five {X : Type} [Group X] [Finite X] {L K : Subgroup X} {x y 
       obtain ⟨u, hu⟩ := exists_prime_orderOf_dvd_card' (G := ↥K) 2 h.two_dvd_card_K
       have hu' : u ∈ N0 := by rw [htop]; exact Subgroup.mem_top u
       rw [Subgroup.mem_subgroupOf] at hu'
-      have := odd_orderOf_of_mem_pPrimeCoreOf hu'
+      have := LU.Local.odd_orderOf_pPrimeCoreOf hu'
       rw [Subgroup.orderOf_coe, hu] at this
       exact absurd this (by decide)
   · let N : Subgroup ↥K := O.subgroupOf K
@@ -244,7 +238,7 @@ theorem lem711_l43_five {X : Type} [Group X] [Finite X] {L K : Subgroup X} {x y 
       refine a6_fixed_odd eA6 α hαα hα1 κ hκ1 hκodd hκα N ?_ ?_ ?_
       · intro n hn
         rw [Subgroup.mem_subgroupOf] at hn
-        have := odd_orderOf_of_mem_pPrimeCoreOf hn
+        have := LU.Local.odd_orderOf_pPrimeCoreOf hn
         rwa [Subgroup.orderOf_coe] at this
       · intro g hg n hn
         rw [Subgroup.mem_subgroupOf] at hn ⊢
@@ -295,7 +289,7 @@ theorem lem711_l43_aux
   have hyy : y * y = 1 := by
     have := pow_orderOf_eq_one y
     rwa [h.hy, pow_two] at this
-  have hwy : w ∈ centralizer ({y} : Set X) := (TwoThin.pPrimeCoreOf_le _) hwO
+  have hwy : w ∈ centralizer ({y} : Set X) := (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le _) hwO
   set z0 : X := w ^ (orderOf w / 5) with hz0
   have hz0O : z0 ∈ O := pow_mem hwO _
   have hz0ord : orderOf z0 = 5 := orderOf_pow_orderOf_div (orderOf_pos w).ne' h5w
@@ -383,7 +377,7 @@ theorem lem711_l43_aux
   have hb₁O : ((gL : ↥L) : X) * ((eP.symm (ζ ^ i) : ↥L) : X) * ((gL : ↥L) : X)⁻¹ ∈ O :=
     TwoThin.mul_mem_pPrimeCoreOf_of_mem_normalizer (Subgroup.le_normalizer hgC) ha₁O
   have hprodO := O.mul_mem ha₁O hb₁O
-  have hodd := odd_orderOf_of_mem_pPrimeCoreOf hprodO
+  have hodd := LU.Local.odd_orderOf_pPrimeCoreOf hprodO
   have hζi : ζ ^ i = s⁻¹ * zS * s := by
     rw [← hs]; group
   have hprod : ((eP.symm (ζ ^ i) : ↥L) : X) * (((gL : ↥L) : X) * ((eP.symm (ζ ^ i) : ↥L) : X) * ((gL : ↥L) : X)⁻¹) =

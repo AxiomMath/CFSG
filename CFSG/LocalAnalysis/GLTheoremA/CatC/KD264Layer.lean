@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264RowData
 public import CFSG.GH74.Uniqueness.SU.KI1r4EComp
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.PerfectCore
 public import CFSG.RankThree.PartTwo.Sec21.Item2113ProofStatements
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -23,7 +24,7 @@ theorem layer_quasisimple_normal {T : Type} [Group T] (C : Subgroup T)
   have eE : ↥(CFSG.layer ↥C) ≃* ↥E :=
     (CFSG.layer ↥C).equivMapOfInjective C.subtype C.subtype_injective
   have hperf : Group.IsPerfect ↥(CFSG.layer ↥C) :=
-    (CFSG.AGLEmbeddingD2.Wilson.NormalizerAction.isPerfect_iff_commutator_eq _).2
+    (isPerfect_iff_commutator_eq _).2
       CFSG.GH74.Uniqueness.SU.K.R4.layer_perfect
   have hperfE : commutator ↥E = ⊤ := by
     have h1 : commutator ↥(CFSG.layer ↥C) = ⊤ := hperf.commutator_eq_top
@@ -31,7 +32,7 @@ theorem layer_quasisimple_normal {T : Type} [Group T] (C : Subgroup T)
       commutator_def, Subgroup.map_commutator, Subgroup.map_top_of_surjective _ eE.surjective]
   refine ⟨⟨hperfE, hs⟩, hEC, ?_⟩
   rw [hsub]
-  exact CFSG.GH74.Uniqueness.SU.K.R4.layer_normal _
+  exact RankFourTheoremC.PEmpty.L6KD.layer_normal_of_group _
 
 theorem kd264RowData_of_layer {T : Type} [Group T] [Finite T]
     (hfac : (Nat.card T).factorization 3 = 3)
@@ -46,7 +47,7 @@ theorem kd264RowData_of_layer {T : Type} [Group T] [Finite T]
   have hT0 : Nat.card T ≠ 0 := Nat.card_pos.ne'
   have hno3 : ∀ S : Subgroup T, IsElemAbelian 3 S → Nat.card S < 3 ^ 3 := by
     intro S hS
-    obtain ⟨k, hk⟩ := (isPGroup_of_isElemAbelian hS).exists_card_eq
+    obtain ⟨k, hk⟩ := (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hS).exists_card_eq
     have hdvd : 3 ^ k ∣ Nat.card T := hk ▸ Subgroup.card_subgroup_dvd_card S
     have hk3 : k ≤ 3 := by
       have := (Nat.prime_three.pow_dvd_iff_le_factorization hT0).1 hdvd

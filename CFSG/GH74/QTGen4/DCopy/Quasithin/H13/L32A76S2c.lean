@@ -361,7 +361,7 @@ theorem rank_one_F4 [Fact (IsElemAbelian 2 (tildeOf (fsuV1 T V) (conjClosure V H
     rw [← mul_assoc, (Commute.pow_right hc₁ a).eq, mul_assoc, (Commute.pow_right hc₂ c).eq,
       ← mul_assoc]
   have hpos' : 0 < mIdx (conjClosure V H) (F8.DH V (fsuV1 T V) H (g : G)) :=
-    mIdx_pos_of_lt_of_isPGroup (isPGroup_of_isElemAbelian C.h98.F911_3)
+    mIdx_pos_of_lt_of_isPGroup (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' C.h98.F911_3)
       (C.h98.lemma_14_5_17 s)
   rcases hL.offender hB hne hquad hr hE hfaith with ⟨b, hb, hBz, hcase⟩ |
       ⟨b₁, hb₁, b₂, hb₂, hb₁1, hb₂1, hc₁, hc₂, hrkB, hfix⟩

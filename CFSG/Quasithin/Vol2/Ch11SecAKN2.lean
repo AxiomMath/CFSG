@@ -2,6 +2,7 @@ module
 
 public import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -50,11 +51,6 @@ theorem eq_unipotent_mul_dgSL {g : SpecialLinearGroup (Fin 2) F}
 
 variable [CharP F 2]
 
-theorem eq_of_sq_eq_sq {a b : F} (h : a ^ 2 = b ^ 2) : a = b := by
-  have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
-  have h3 : (a - b) ^ 2 = 0 := by linear_combination h + (b ^ 2 - a * b) * h2
-  exact sub_eq_zero.mp (pow_eq_zero_iff two_ne_zero |>.mp h3)
-
 @[expose] def wSL : SpecialLinearGroup (Fin 2) F :=
   ⟨!![0, 1; 1, 0], by simp [det_fin_two_of, CharTwo.neg_eq]⟩
 
@@ -88,7 +84,7 @@ theorem antidiag_of_conj {g : SpecialLinearGroup (Fin 2) F} {t : F} (ht : t ≠ 
       have := congrArg (· * t) h0
       simp only [sub_mul, inv_mul_cancel₀ ht, zero_mul] at this
       linear_combination this
-    exact ht1 (eq_of_sq_eq_sq (by rw [sq, h1, one_pow]))
+    exact ht1 (sq_eq_sq_char_two (by rw [sq, h1, one_pow]))
   have e0 := congrArg (fun A : SpecialLinearGroup (Fin 2) F => (A : Matrix (Fin 2) (Fin 2) F) 0 0) h
   have e1 := congrArg (fun A : SpecialLinearGroup (Fin 2) F => (A : Matrix (Fin 2) (Fin 2) F) 1 1) h
   simp [coe_dgSL, Matrix.mul_apply, Fin.sum_univ_two] at e0 e1
@@ -142,7 +138,7 @@ theorem eq_unipotent_of_comm {g : SpecialLinearGroup (Fin 2) F}
   have hdet := Matrix.SpecialLinearGroup.det_coe g
   rw [det_fin_two, h10, mul_zero, sub_zero] at hdet
   have h00 : (g : Matrix (Fin 2) (Fin 2) F) 0 0 = 1 := by
-    apply eq_of_sq_eq_sq
+    apply sq_eq_sq_char_two
     rw [one_pow, sq]
     nth_rewrite 2 [show (g : Matrix (Fin 2) (Fin 2) F) 0 0 = (g : Matrix (Fin 2) (Fin 2) F) 1 1 by
       linear_combination h01]
@@ -172,7 +168,7 @@ theorem exists_eq_conj_of_fix [Finite F] (hF : 2 < Nat.card F)
   have hsq : 1 + t₀ ^ 2 ≠ 0 := by
     intro h
     apply ht₀1
-    exact eq_of_sq_eq_sq (by linear_combination h - h2)
+    exact sq_eq_sq_char_two (by linear_combination h - h2)
   set g₀ := α (dgSL t₀ ht₀) with hg₀
   have hg₀u : g₀ * unipotent 1 = unipotent (t₀ ^ 2) * g₀ := by
     have := congrArg α (dgSL_mul_unipotent t₀ ht₀ 1)
@@ -184,7 +180,7 @@ theorem exists_eq_conj_of_fix [Finite F] (hF : 2 < Nat.card F)
   have hdet := Matrix.SpecialLinearGroup.det_coe g₀
   rw [det_fin_two, h10, mul_zero, sub_zero] at hdet
   have ha : (g₀ : Matrix (Fin 2) (Fin 2) F) 0 0 = t₀ := by
-    apply eq_of_sq_eq_sq
+    apply sq_eq_sq_char_two
     linear_combination (g₀ : Matrix (Fin 2) (Fin 2) F) 0 0 * h01 + t₀ ^ 2 * hdet
   have ha0 : (g₀ : Matrix (Fin 2) (Fin 2) F) 0 0 ≠ 0 := by rw [ha]; exact ht₀
   have hg₀eq := eq_unipotent_mul_dgSL h10 ha0

@@ -21,6 +21,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.Compl
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
+import CFSG.Shared.LocalAnalysis.SeitzReduction.F4PilotMainGraphOmegaMinusPiecesOrders
 
 public section
 
@@ -29,7 +30,7 @@ namespace CFSG.LocalAnalysis.UniquenessCase.UC22.KOm
 open CFSG.Open Matrix
 open CFSG.ClassicalGroups.Orthogonal (rootGroupGL lineStabilizer mem_lineStabilizer_iff
   conj_mem_rootGroupGL)
-open CFSG.GroupTheory.WeirSylow (statedOmega_le_isometryCore apply_mulVec_of_mem_isometryCore)
+open CFSG.GroupTheory.WeirSylow (apply_mulVec_of_mem_isometryCore)
 open CFSG.LieType.Universal.Spin (quadMinus)
 
 local notation "ιM" => Fin (2 - 1) ⊕ Fin (2 - 1) ⊕ Fin 2
@@ -45,12 +46,12 @@ theorem rootGroupGL_le_statedOmega_minus [Finite K] [CharP K 2] {b c : K}
         hirr)).mpr
     (CFSG.ClassicalGroups.Orthogonal.rootGroup_le_elementaryGroup _ u hA)
 
-private theorem isometry_of_mem_statedOmega_minus {b c : K} {g : GL ιM K}
+public theorem isometry_of_mem_statedOmega_minus {b c : K} {g : GL ιM K}
     (hg : g ∈ StatedOmega (StatedQuadMinus 2 K b c)) :
     ∀ v, quadMinus 2 K b c ((g : Matrix ιM ιM K) *ᵥ v) = quadMinus 2 K b c v := by
   intro v
   have h := apply_mulVec_of_mem_isometryCore
-    (Q₀ := StatedQuadMinus 2 K b c) (statedOmega_le_isometryCore _ hg) v
+    (Q₀ := StatedQuadMinus 2 K b c) (RankFourTheoremC.crossExcCl_statedOmega_le _ hg) v
   rwa [← CFSG.LieType.Universal.Spin.coe_quadMinus 2 K b c] at h
 
 private theorem card_rootGroupGL_e1M [Finite K] {b c : K}

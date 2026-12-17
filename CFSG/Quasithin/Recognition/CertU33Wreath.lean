@@ -9,31 +9,6 @@ namespace CFSG.Quasithin
 
 open CFSG.CosetTable CFSG.Sporadic.Bridge CFSG.Open
 
-theorem u33C_check :
-    Finite (PG 3 u33CRels) ∧ Nat.card (PG 3 u33CRels) ≤ 32 :=
-  Certificates.certificate8082
-
-theorem u33C_card_le :
-    Finite (PG 3 u33CRels) ∧ Nat.card (PG 3 u33CRels) ≤ 32 :=
-  u33C_check
-
-theorem lift_mk' {G : Type*} [Group G] {m : ℕ} (img : ℕ → G) (w : List (Fin m × Bool)) :
-    FreeGroup.lift (fun i : Fin m => img i.val) (FreeGroup.mk w) =
-      wordProd img (w.map fun l => (l.1.val, l.2)) := by
-  induction w with
-  | nil => rfl
-  | cons x w ih =>
-    rw [show FreeGroup.mk (x :: w) = FreeGroup.mk [x] * FreeGroup.mk w from rfl, map_mul, ih]
-    obtain ⟨i, b⟩ := x
-    cases b with
-    | true =>
-      rw [show FreeGroup.mk [(i, true)] = FreeGroup.of i from rfl, FreeGroup.lift_apply_of]
-      simp only [wordProd, List.map_cons, List.prod_cons, ↓reduceIte]
-    | false =>
-      rw [show FreeGroup.mk [(i, false)] = (FreeGroup.of i)⁻¹ from rfl, map_inv,
-        FreeGroup.lift_apply_of]
-      simp only [wordProd, List.map_cons, List.prod_cons, Bool.false_eq_true, ↓reduceIte]
-
 theorem u33CRels_perm : ∀ w ∈ u33CRels, wordProd u33GenP (w.map fun l => (l.1.val, l.2)) = 1 := by
   decide +kernel
 
@@ -42,7 +17,7 @@ noncomputable def u33CHom :
   PresentedGroup.toGroup (f := fun i : Fin 3 => u33GenPG i.val) (by
     intro r hr
     obtain ⟨w, hw, rfl⟩ := List.mem_map.1 hr
-    rw [lift_mk']
+    rw [ComponentClassification.GMS78.RuPi7.lift_mk_eq_wordProd]
     apply u33PresHom_injective
     rw [map_one, u33PresHom_wordProd']
     exact u33CRels_perm w hw)
@@ -74,7 +49,7 @@ theorem range_u33CHom :
 
 theorem u33C_mulEquiv_T :
     Nonempty (PG 3 u33CRels ≃* u33Data.T) := by
-  obtain ⟨hfin, hle⟩ := u33C_card_le
+  obtain ⟨hfin, hle⟩ := Certificates.certificate8082
   have hbij : Function.Bijective u33CHom.rangeRestrict :=
     u33CHom.rangeRestrict_surjective.bijective_of_nat_card_le (by
       rw [range_u33CHom, u33_card_T]; exact hle)
@@ -103,7 +78,7 @@ noncomputable def wrHom : PG 3 u33CRels →* WreathedTwoGroup 2 :=
   PresentedGroup.toGroup (f := fun i : Fin 3 => wrGen i.val) (by
     intro r hr
     obtain ⟨w, hw, rfl⟩ := List.mem_map.1 hr
-    rw [lift_mk']
+    rw [ComponentClassification.GMS78.RuPi7.lift_mk_eq_wordProd]
     exact wrGen_relators w hw)
 
 theorem wrHom_of (i : Fin 3) : wrHom (PresentedGroup.of i) = wrGen i.val := by
@@ -112,17 +87,6 @@ theorem wrHom_of (i : Fin 3) : wrHom (PresentedGroup.of i) = wrGen i.val := by
 theorem wr_inj : ∀ i j : Fin 32, wordProd wrGen (u33TelW i) = wordProd wrGen (u33TelW j) →
     i = j := by
   decide +kernel
-
-theorem card_wreathed_two : Nat.card (WreathedTwoGroup 2) = 32 := by
-  have h := RegularWreathProduct.card (D := Multiplicative (ZMod (2 ^ 2)))
-    (Q := Multiplicative (ZMod 2))
-  have h1 : Nat.card (Multiplicative (ZMod (2 ^ 2))) = 4 := by
-    rw [Nat.card_congr (Multiplicative.toAdd (α := ZMod (2 ^ 2))), Nat.card_zmod]; norm_num
-  have h2 : Nat.card (Multiplicative (ZMod 2)) = 2 := by
-    rw [Nat.card_congr (Multiplicative.toAdd (α := ZMod 2)), Nat.card_zmod]
-  change Nat.card (Multiplicative (ZMod (2 ^ 2)) ≀ᵣ Multiplicative (ZMod 2)) = 32
-  rw [h, h1, h2]
-  norm_num
 
 theorem wrHom_surjective : Function.Surjective wrHom := by
   let genC : ℕ → PG 3 u33CRels := fun i => if h : i < 3 then PresentedGroup.of ⟨i, h⟩ else 1
@@ -151,7 +115,7 @@ theorem wrHom_surjective : Function.Surjective wrHom := by
 
 theorem u33C_mulEquiv_wreathed :
     Nonempty (PG 3 u33CRels ≃* WreathedTwoGroup 2) := by
-  obtain ⟨hfin, hle⟩ := u33C_card_le
+  obtain ⟨hfin, hle⟩ := Certificates.certificate8082
   exact ⟨MulEquiv.ofBijective wrHom (wrHom_surjective.bijective_of_nat_card_le (by
     rw [card_wreathed_two]; exact hle))⟩
 

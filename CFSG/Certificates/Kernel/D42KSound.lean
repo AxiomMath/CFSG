@@ -8,10 +8,6 @@ namespace CFSG.KC.D42K
 
 open CFSG.Quasithin CFSG.AGLEmbedding.D4Two CFSG.AGLEmbedding.ChevOuter
 
-theorem toNat_add (a b : GF8) : (a + b).toNat = a.toNat ^^^ b.toNat := by
-  revert a b
-  decide
-
 theorem toNat_mul (a b : GF8) : (a * b).toNat = gmK a.toNat b.toNat := by
   revert a b
   decide

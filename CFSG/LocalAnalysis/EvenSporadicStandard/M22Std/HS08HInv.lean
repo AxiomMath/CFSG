@@ -14,7 +14,7 @@ theorem outInvProp : OutInvProp :=
   of_decide_eq_true Certificates.certificate26883
 
 theorem genInvProp : GenInvProp :=
-  of_decide_eq_true Certificates.certificate26884
+  of_decide_eq_true CertificateChecks.Batch26884.genInvCheck_0
 
 end CFSG.EvenSporadicStandard.M22Std.HS08Check
 

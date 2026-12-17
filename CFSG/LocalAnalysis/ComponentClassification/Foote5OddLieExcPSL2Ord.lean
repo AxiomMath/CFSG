@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneX10Ord
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -20,7 +23,7 @@ theorem NoPSL2Odd.of_mulEquiv {L M : Type} [Group L] [Group M] (e : L ≃* M)
   have hc : Nat.card (center M) = Nat.card (center L) :=
     (Nat.card_congr ((MulEquiv.subgroupCongr (Subgroup.map_center_eq e)).symm.trans
       ((center L).equivMapOfInjective e.toMonoidHom e.injective).symm).toEquiv)
-  exact h p f hp h5 (hc ▸ hodd) (LieType.CurtisTits.lieModel_of_mulEquiv
+  exact h p f hp h5 (hc ▸ hodd) (LieModel.of_mulEquiv
     (QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)) hL)
 
 theorem card_mul_gcd_of_psl_two (hO : LieOrderFormulasInput) {X : Type} [Group X] {p f : ℕ}
@@ -81,7 +84,7 @@ theorem false_of_psl_two_of_cofactor_le (hO : LieOrderFormulasInput) {X : Type} 
   obtain ⟨hcX, -⟩ := card_mul_gcd_of_psl_two hO hp h5 hX
   obtain ⟨-, hc', hfac'⟩ := hO X τ' n' r e hadm' hX'
   rw [hN] at hfac'
-  have hQ3 : 3 ≤ r ^ e := three_le_pow hr hr2 hadm'.2.1
+  have hQ3 : 3 ≤ r ^ e := three_le_prime_pow hr hr2 hadm'.2.1
   have hXle : Nat.card X ≤ (r ^ e) ^ N * (r ^ e) ^ C := by
     have hdiv := Nat.pos_of_ne_zero (lieOrderDivisor_ne_zero hadm')
     calc Nat.card X ≤ Nat.card X * lieOrderDivisor τ' n' (r ^ e) :=
@@ -140,7 +143,7 @@ theorem false_of_psl_two_of_excCompTag (hO : LieOrderFormulasInput) {X : Type} [
     (hX' : LieModel X τ' n' r e) (hp : p.Prime) (hX : LieModel X .PSL 2 p f)
     (h5 : 5 ≤ p ^ f) : False := by
   have hr : r.Prime := hadm'.1
-  have hQ3 : 3 ≤ r ^ e := three_le_pow hr hr2 hadm'.2.1
+  have hQ3 : 3 ≤ r ^ e := three_le_prime_pow hr hr2 hadm'.2.1
   have hQ2 : 2 ≤ r ^ e := by omega
   have s1 : ∀ k, (r ^ e) ^ k - 1 ≤ (r ^ e) ^ k := fun k => Nat.sub_le _ _
   have a1 : ∀ k, (r ^ e) ^ k + 1 ≤ (r ^ e) ^ (k + 1) := pow_add_one_le hQ2
@@ -148,54 +151,54 @@ theorem false_of_psl_two_of_excCompTag (hO : LieOrderFormulasInput) {X : Type} [
     ⟨rfl, rfl | rfl | rfl⟩ | ⟨rfl, rfl⟩ | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
   · exact hA1 ⟨rfl, rfl⟩
   · exact false_of_psl_two_of_cofactor_le (N := 15) (C := 20) hO hr2 hadm' hX' hp hX h5 rfl
-      (by norm_num) ((prod_pow_sub_one_le _ _ fun i => i).trans_eq (by rfl)) (by norm_num)
+      (by norm_num) ((prod_sub_one_le _ _ fun i => i).trans_eq (by rfl)) (by norm_num)
   · exact false_of_psl_two_of_cofactor_le (N := 28) (C := 35) hO hr2 hadm' hX' hp hX h5 rfl
-      (by norm_num) ((prod_pow_sub_one_le _ _ fun i => i).trans_eq (by rfl)) (by norm_num)
+      (by norm_num) ((prod_sub_one_le _ _ fun i => i).trans_eq (by rfl)) (by norm_num)
   · exact false_of_psl_two_of_cofactor_le (N := 15) (C := 22) hO hr2 hadm' hX' hp hX h5 rfl
       (by norm_num) ((prod_unitary_le hQ2 _).trans_eq (by rfl)) (by norm_num)
   · exact false_of_psl_two_of_cofactor_le (N := 28) (C := 38) hO hr2 hadm' hX' hp hX h5 rfl
       (by norm_num) ((prod_unitary_le hQ2 _).trans_eq (by rfl)) (by norm_num)
   · exact false_of_psl_two_of_cofactor_le (N := 9) (C := 12) hO hr2 hadm' hX' hp hX h5 rfl
-      (by norm_num) ((prod_pow_sub_one_le _ _ fun i => 2 * i).trans_eq (by rfl)) (by norm_num)
+      (by norm_num) ((prod_sub_one_le _ _ fun i => 2 * i).trans_eq (by rfl)) (by norm_num)
   · exact false_of_psl_two_of_cofactor_le (N := 16) (C := 20) hO hr2 hadm' hX' hp hX h5 rfl
-      (by norm_num) ((prod_pow_sub_one_le _ _ fun i => 2 * i).trans_eq (by rfl)) (by norm_num)
+      (by norm_num) ((prod_sub_one_le _ _ fun i => 2 * i).trans_eq (by rfl)) (by norm_num)
   · exact false_of_psl_two_of_cofactor_le (N := 16) (C := 20) hO hr2 hadm' hX' hp hX h5 rfl
-      (by norm_num) ((prod_pow_sub_one_le _ _ fun i => 2 * i).trans_eq (by rfl)) (by norm_num)
+      (by norm_num) ((prod_sub_one_le _ _ fun i => 2 * i).trans_eq (by rfl)) (by norm_num)
   · exact false_of_psl_two_of_cofactor_le (N := 20) (C := 25) hO hr2 hadm' hX' hp hX h5 rfl
-      (by norm_num) ((mul_le_pow (s1 5) (prod_pow_sub_one_le _ _ fun i => 2 * i)).trans_eq
+      (by norm_num) ((mul_le_pow_add (s1 5) (prod_sub_one_le _ _ fun i => 2 * i)).trans_eq
         (by rfl)) (by norm_num)
   · exact false_of_psl_two_of_cofactor_le (N := 30) (C := 36) hO hr2 hadm' hX' hp hX h5 rfl
-      (by norm_num) ((mul_le_pow (s1 6) (prod_pow_sub_one_le _ _ fun i => 2 * i)).trans_eq
+      (by norm_num) ((mul_le_pow_add (s1 6) (prod_sub_one_le _ _ fun i => 2 * i)).trans_eq
         (by rfl)) (by norm_num)
   · exact false_of_psl_two_of_cofactor_le (N := 56) (C := 64) hO hr2 hadm' hX' hp hX h5 rfl
-      (by norm_num) ((mul_le_pow (s1 8) (prod_pow_sub_one_le _ _ fun i => 2 * i)).trans_eq
+      (by norm_num) ((mul_le_pow_add (s1 8) (prod_sub_one_le _ _ fun i => 2 * i)).trans_eq
         (by rfl)) (by norm_num)
   · exact false_of_psl_two_of_cofactor_le (N := 20) (C := 26) hO hr2 hadm' hX' hp hX h5 rfl
-      (by norm_num) ((mul_le_pow (a1 5) (prod_pow_sub_one_le _ _ fun i => 2 * i)).trans_eq
+      (by norm_num) ((mul_le_pow_add (a1 5) (prod_sub_one_le _ _ fun i => 2 * i)).trans_eq
         (by rfl)) (by norm_num)
   · exact false_of_psl_two_of_cofactor_le (N := 6) (C := 8) hO hr2 hadm' hX' hp hX h5 rfl
-      (by norm_num) (mul_le_pow (s1 6) (s1 2)) (by norm_num)
+      (by norm_num) (mul_le_pow_add (s1 6) (s1 2)) (by norm_num)
   · exact false_of_psl_two_of_cofactor_le (N := 24) (C := 28) hO hr2 hadm' hX' hp hX h5 rfl
-      (by norm_num) (mul_le_pow (mul_le_pow (mul_le_pow (s1 12) (s1 8)) (s1 6)) (s1 2))
+      (by norm_num) (mul_le_pow_add (mul_le_pow_add (mul_le_pow_add (s1 12) (s1 8)) (s1 6)) (s1 2))
       (by norm_num)
   · exact false_of_psl_two_of_cofactor_le (N := 36) (C := 42) hO hr2 hadm' hX' hp hX h5 rfl
-      (by norm_num) (mul_le_pow (mul_le_pow (mul_le_pow (mul_le_pow (mul_le_pow (s1 12) (s1 9))
+      (by norm_num) (mul_le_pow_add (mul_le_pow_add (mul_le_pow_add (mul_le_pow_add (mul_le_pow_add (s1 12) (s1 9))
         (s1 8)) (s1 6)) (s1 5)) (s1 2)) (by norm_num)
   · exact false_of_psl_two_of_cofactor_le (N := 63) (C := 70) hO hr2 hadm' hX' hp hX h5 rfl
-      (by norm_num) (mul_le_pow (mul_le_pow (mul_le_pow (mul_le_pow (mul_le_pow (mul_le_pow
+      (by norm_num) (mul_le_pow_add (mul_le_pow_add (mul_le_pow_add (mul_le_pow_add (mul_le_pow_add (mul_le_pow_add
         (s1 18) (s1 14)) (s1 12)) (s1 10)) (s1 8)) (s1 6)) (s1 2)) (by norm_num)
   · exact false_of_psl_two_of_cofactor_le (N := 120) (C := 128) hO hr2 hadm' hX' hp hX h5 rfl
-      (by norm_num) (mul_le_pow (mul_le_pow (mul_le_pow (mul_le_pow (mul_le_pow (mul_le_pow
-        (mul_le_pow (s1 30) (s1 24)) (s1 20)) (s1 18)) (s1 14)) (s1 12)) (s1 8)) (s1 2))
+      (by norm_num) (mul_le_pow_add (mul_le_pow_add (mul_le_pow_add (mul_le_pow_add (mul_le_pow_add (mul_le_pow_add
+        (mul_le_pow_add (s1 30) (s1 24)) (s1 20)) (s1 18)) (s1 14)) (s1 12)) (s1 8)) (s1 2))
       (by norm_num)
   · exact false_of_psl_two_of_cofactor_le (N := 36) (C := 44) hO hr2 hadm' hX' hp hX h5 rfl
-      (by norm_num) (mul_le_pow (mul_le_pow (mul_le_pow (mul_le_pow (mul_le_pow (s1 12) (a1 9))
+      (by norm_num) (mul_le_pow_add (mul_le_pow_add (mul_le_pow_add (mul_le_pow_add (mul_le_pow_add (s1 12) (a1 9))
         (s1 8)) (s1 6)) (a1 5)) (s1 2)) (by norm_num)
   · exact false_of_psl_two_of_cofactor_le (N := 12) (C := 17) hO hr2 hadm' hX' hp hX h5 rfl
-      (by norm_num) (mul_le_pow (mul_le_pow (triality_factor_le hQ2) (s1 6)) (s1 2))
+      (by norm_num) (mul_le_pow_add (mul_le_pow_add (cof_triality_le hQ2) (s1 6)) (s1 2))
       (by norm_num)
   · exact false_of_psl_two_of_cofactor_le (N := 3) (C := 5) hO hr2 hadm' hX' hp hX h5 rfl
-      (by norm_num) (mul_le_pow (a1 3) ((Nat.sub_le _ _).trans (pow_one _).ge)) (by norm_num)
+      (by norm_num) (mul_le_pow_add (a1 3) ((Nat.sub_le _ _).trans (pow_one _).ge)) (by norm_num)
 
 theorem noPSL2Odd_of_lieModel (hO : LieOrderFormulasInput) {L : Type} [Group L]
     {τ' : StatedLieTag} {n' r e : ℕ} (hr2 : r ≠ 2) (ht : ExcCompTag τ' n')

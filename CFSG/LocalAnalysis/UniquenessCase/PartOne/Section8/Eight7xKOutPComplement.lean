@@ -12,6 +12,7 @@ import CFSG.RankThree.PartOne.AUTSL.SpTwoAut
 import CFSG.RankThree.PartOne.AUTSL.OddOutRee
 import CFSG.HardMathSupport.Timmesfeld.Tables.T1b.PSL2Odd
 import CFSG.HardMathSupport.Timmesfeld.Tables.T1b.OrthOdd
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -170,7 +171,7 @@ theorem hasNormalPComplement_outer_of_pRank_le_one
         exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (hp.dvd_of_dvd_pow hd))
       · cases h
     · exact outPNice_lie_of_pRank_le_one hadm hmodel ht hp hp2 hrank
-  · have hbr := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+  · have hbr := RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
     obtain ⟨e'⟩ := hbr s
     apply CFSG.LocalAnalysis.GLTheoremB.MovingAround.InputsMisc7.hasNormalPComplement_of_not_dvd_card
     rw [Nat.card_congr

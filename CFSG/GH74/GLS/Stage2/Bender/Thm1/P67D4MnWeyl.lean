@@ -21,6 +21,7 @@ public import CFSG.RankThree.PartOne.KC.UnitaryPlaneOrthogonal
 public import CFSG.RankThree.PartOne.KGD.D4QFrame
 public import CFSG.RankThree.PartOne.KGD.D4T36Frame
 public import CFSG.Sporadic.ThSchreier.AutCore
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -248,7 +249,7 @@ theorem d4Minus_weyl_cases {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 �
       rw [← hen]
       have h := hVcomm e heV ι hιV
       rw [← hv] at h
-      have h1 : e * MulAut.conj v = MulAut.conj (e v) * e := mulAut_mul_conj e v
+      have h1 : e * MulAut.conj v = MulAut.conj (e v) * e := aut_mul_conj e v
       rw [h] at h1
       exact (hinj (mul_right_cancel h1)).symm
     · exfalso

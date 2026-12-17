@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5InvolutionFactors
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5InvolutionRankOne
+import CFSG.Shared.Open.AschbacherComponentTypeTheorem5MilestoneDefs
 
 public section
 
@@ -191,7 +192,7 @@ theorem exists_perfect_lift {t : G} (ht : t ∈ Subgroup.normalizer (D : Set G))
     rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq] at hsame
     have hcore := Subgroup.mem_subgroupOf.mp hsame
     have h2 : ((z' : H)⁻¹ * Subgroup.inclusion Subgroup.le_normalizer d : H).val ∈ D :=
-      core_le D hcore
+      AS76b.Lemma22Full.core_le D hcore
     have h3 : (z' : G) = ((Subgroup.inclusion Subgroup.le_normalizer d : H) : G) *
         (((z' : H)⁻¹ * Subgroup.inclusion Subgroup.le_normalizer d : H) : G)⁻¹ := by
       simp

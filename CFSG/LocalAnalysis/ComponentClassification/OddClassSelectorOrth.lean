@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.OddClassSelectorOrthFie
 public import CFSG.LocalAnalysis.ComponentClassification.OddClassSelectorOrthPaired
 public import CFSG.RankThree.PartOne.KC.OrthogonalFieldDescentDisplayed
 public import CFSG.LocalAnalysis.ComponentClassification.OddClassSelectorOrthSplit
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -75,7 +78,7 @@ theorem orth_core_false {ℓ e : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) (he
     have hc0 : c' ≠ 0 := by
       rintro rfl
       have h0 := LinearMap.congr_fun h (Pi.single ⟨0, by omega⟩ 1)
-      rw [zero_smul, LinearMap.zero_apply, LinearEquiv.coe_coe,
+      rw [zero_smul, LinearMap.zero_apply, LinearEquiv.coe_toLinearMap,
         LinearEquiv.map_eq_zero_iff] at h0
       simpa using congrFun h0 ⟨0, by omega⟩
     apply hlin hσ1 (Units.mk0 c' hc0)
@@ -84,7 +87,7 @@ theorem orth_core_false {ℓ e : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) (he
     change matrixLinearEquiv (GeneralLinearGroup.scalar (Fin d) (Units.mk0 c' hc0)) v = Aₗ v
     rw [LocalAnalysis.ComponentInitial.OddOrthogonal.matrixLinearEquiv_scalar]
     have := LinearMap.congr_fun h v
-    rw [LinearEquiv.coe_coe] at this
+    rw [LinearEquiv.coe_toLinearMap] at this
     rw [this]
     rfl
   obtain ⟨hpm, -, -, -⟩ :=
@@ -150,9 +153,9 @@ theorem orth_socle_false {A : Type} [Group A] {W : Subgroup A} [W.Normal]
     obtain ⟨x, y, hxy⟩ := hWnab
     refine ⟨θ x, θ y, fun h => hxy (θ.injective ?_)⟩
     rw [map_mul, map_mul, h]
-  have hZ := OutcomeLocal.center_eq_bot_of_isSimpleGroup hnab
+  have hZ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab
   obtain ⟨ρ, X, hinj, hinn, hX, hLX, ⟨eLX⟩⟩ := fixed_component_of_socle hCW θ hZ hLCW
-  have hW := noTightWitness_of_isStandardSubgroup hinj hinn (conj_injective hZ) hstd hLX
+  have hW := noTightWitness_of_isStandardSubgroup hinj hinn (conj_injective_of_center_bot hZ) hstd hLX
   have hαα : ρ a * ρ a = 1 := by
     rw [← map_mul, ← pow_two, ← ha, pow_orderOf_eq_one, map_one]
   have hα1 : ρ a ≠ 1 := by

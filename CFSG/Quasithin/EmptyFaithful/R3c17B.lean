@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.R3c17A
 public import CFSG.Quasithin.EmptyFaithful.R3c16TriA
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Even
+import CFSG.Shared.LinearAlgebra.LinearGroups.Perfect_3
 
 public section
 
@@ -46,7 +50,7 @@ theorem triality_overgroup_shape
     rw [hJe, graphFixedParabolic_empty, CFSG.LieType.Chevalley.graphFixedRootBorel_eq_sup σ.surjective] at hle
     exact hle
   · right
-    obtain ⟨a₀, ha₀⟩ := Set.nonempty_iff_ne_empty.2 hJe
+    obtain ⟨a₀, ha₀⟩ := Set.ne_empty_iff_nonempty.1 hJe
     have hJsub : J ⊆ {a₀} := by
       intro a ha
       by_contra hne
@@ -68,7 +72,7 @@ theorem triality_overgroup_shape
     have hnL : canonicalRep (coxeterSystem TwistTag.D4.tag) K
         (TwistTag.D4.orbitReflection a₀) ∈ R.range := ⟨WSL, by rw [hRW, hn]⟩
     have hperf : Group.IsPerfect ↥R.range := by
-      have := isPerfect_SL2_of_four_le (h4 a₀)
+      have := ComponentClassification.RankTwoL3Even.isPerfect_SL2 (h4 a₀)
       exact Group.IsPerfect.range R
     have hNle : fixedPosWeylGroup TwistTag.D4 K σ.toRingHom a₀ ≤
         graphFixedPosUnipotent TwistTag.D4 K σ.toRingHom ⊔ R.range :=
@@ -112,7 +116,7 @@ theorem triality_x6_central
   have hc : Commute (trialityX₁ K τ₀ a * trialityX₂ K τ₀ b * trialityX₃ K τ₀ d *
       trialityX₄ K τ₀ e * trialityX₅ K τ₀ f * trialityX₆ K τ₀ g) (trialityX₆ K τ₀ c) :=
     Commute.mul_left (Commute.mul_left (Commute.mul_left (Commute.mul_left (Commute.mul_left
-      (c16 a c) (c26 b c)) (c36 d c)) (c46 e c)) (c56 f c)) (comm_self_of_add _ a₆ g c)
+      (c16 a c) (c26 b c)) (c36 d c)) (c46 e c)) (c56 f c)) (commute_of_add _ a₆ g c)
   have hzz : ((trialityX₁ K τ₀ a * trialityX₂ K τ₀ b * trialityX₃ K τ₀ d *
       trialityX₄ K τ₀ e * trialityX₅ K τ₀ f * trialityX₆ K τ₀ g : adjointGroup TwistTag.D4.tag K) :
         ModGL TwistTag.D4.tag K) = u := hzN

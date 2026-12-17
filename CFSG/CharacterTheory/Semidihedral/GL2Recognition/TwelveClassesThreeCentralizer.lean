@@ -2,6 +2,10 @@ module
 
 public import CFSG.CharacterTheory.Semidihedral.GL2Recognition.Order5616Simplicity
 public import CFSG.CharacterTheory.Semidihedral.Principal.OrderTwentySevenNineCycles
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -10,7 +14,6 @@ open scoped Classical
 namespace CFSG.Semidihedral.GL2Recognition
 
 open CFSG.Semidihedral.Principal CFSG.Semidihedral.Principal.GL2ThreeCharacters
-open CFSG.TwoRankLowerBound.Helpers (orderOf_eq_of_isConj)
 
 section Classes
 
@@ -70,7 +73,7 @@ variable {G : Type*} [Group G] {t : G}
 
 theorem factorization_5616_three : Nat.factorization 5616 3 = 3 := by
   have h : (5616 : ℕ) = 3 ^ 3 * 208 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
@@ -82,7 +85,7 @@ theorem card_sylow_three_of_card_eq_5616 [Finite G] (hG : Nat.card G = 5616) (P 
 
 theorem factorization_54_three : Nat.factorization 54 3 = 3 := by
   have h : (54 : ℕ) = 3 ^ 3 * 2 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
@@ -91,11 +94,6 @@ theorem pow_three_eq_one_of_dvd_27 (hno : ∀ g : G, orderOf g ≠ 9 ∧ orderOf
   have hmem : orderOf x ∈ Nat.divisors 27 := Nat.mem_divisors.mpr ⟨hx, by norm_num⟩
   have key : ∀ m ∈ Nat.divisors 27, m ≠ 9 → m ≠ 27 → m ∣ 3 := by decide
   exact orderOf_dvd_iff_pow_eq_one.mp (key _ hmem (hno x).1 (hno x).2)
-
-theorem exists_ne_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : ∃ a b : A, a * b ≠ b * a) : ∃ a b : B, a * b ≠ b * a := by
-  obtain ⟨a, b, hab⟩ := h
-  exact ⟨e a, e b, fun h' => hab (e.injective (by rw [map_mul, map_mul, h']))⟩
 
 theorem twelve_classes_produce_exponent_three_centralizer_data [Finite G]
     (hG : Nat.card G = 5616) (hperf : commutator G = ⊤) (h12 : Nat.card (ConjClasses G) = 12)
@@ -147,13 +145,13 @@ theorem twelve_classes_produce_exponent_three_centralizer_data [Finite G]
       (Or.inr (Or.inr hg))
     have h1 : IsConj y (g ^ 3) := by
       rcases hall (g ^ 3) (Or.inr (Or.inl hg3)) with h | h
-      · exact absurd (orderOf_eq_of_isConj h) (by rw [hg, hg3]; norm_num)
+      · exact absurd (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five h) (by rw [hg, hg3]; norm_num)
       · exact h
     have h2 : IsConj y (g ^ 9) := by
       rcases hall (g ^ 9) (Or.inl hg9) with h | h
-      · exact absurd (orderOf_eq_of_isConj h) (by rw [hg, hg9]; norm_num)
+      · exact absurd (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five h) (by rw [hg, hg9]; norm_num)
       · exact h
-    have := orderOf_eq_of_isConj (h1.symm.trans h2)
+    have := EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five (h1.symm.trans h2)
     rw [hg3, hg9] at this
     norm_num at this
   have hno9 : ∀ g : G, orderOf g ≠ 9 := by
@@ -164,11 +162,11 @@ theorem twelve_classes_produce_exponent_three_centralizer_data [Finite G]
     have hall3 : ∀ g : G, orderOf g = 3 → IsConj (x ^ 3) g := by
       have hy3 : IsConj y (x ^ 3) := by
         rcases hall (x ^ 3) (Or.inl hx3) with h | h
-        · exact absurd (orderOf_eq_of_isConj h) (by rw [hx, hx3]; norm_num)
+        · exact absurd (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five h) (by rw [hx, hx3]; norm_num)
         · exact h
       intro g hg
       rcases hall g (Or.inl hg) with h | h
-      · exact absurd (orderOf_eq_of_isConj h) (by rw [hx, hg]; norm_num)
+      · exact absurd (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five h) (by rw [hx, hg]; norm_num)
       · exact hy3.symm.trans h
     have hall9 : ∀ g : G, orderOf g = 9 → IsConj x g := by
       intro g hg
@@ -177,9 +175,9 @@ theorem twelve_classes_produce_exponent_three_centralizer_data [Finite G]
       · exfalso
         have hy3 : IsConj y (x ^ 3) := by
           rcases hall (x ^ 3) (Or.inl hx3) with h' | h'
-          · exact absurd (orderOf_eq_of_isConj h') (by rw [hx, hx3]; norm_num)
+          · exact absurd (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five h') (by rw [hx, hx3]; norm_num)
           · exact h'
-        have := orderOf_eq_of_isConj (hy3.symm.trans h)
+        have := EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five (hy3.symm.trans h)
         rw [hx3, hg] at this
         norm_num at this
     have hN3 := card_eq_card_conjClass (fun g : G => orderOf g = 3) (hinvar (· = 3)) hx3 hall3
@@ -370,7 +368,7 @@ theorem twelve_classes_produce_exponent_three_centralizer_data [Finite G]
       rw [hQ27, hcy9] at h
       norm_num at h
     intro P
-    obtain ⟨a, b, hab⟩ := exists_ne_of_mulEquiv (Sylow.equiv Q P) hQna
+    obtain ⟨a, b, hab⟩ := exists_noncomm_of_mulEquiv' (Sylow.equiv Q P) hQna
     exact ⟨a, a.2, b, b.2, fun h => hab (Subtype.ext h)⟩
   refine ⟨hno, hS', hN3, fun P => ⟨card_sylow_three_of_card_eq_5616 hG P, hnonab P, hexp P⟩,
     h2cl3, ⟨z₀, y, hz₀3, hy3, h104, h624, hcz54, hcy9, hclasses⟩, ?_⟩
@@ -384,10 +382,10 @@ theorem twelve_classes_produce_exponent_three_centralizer_data [Finite G]
   have ha54 : Nat.card (Subgroup.centralizer ({a} : Set G)) = 54 := by
     rcases hclasses a ha3 with h | h
     · obtain ⟨c, rfl⟩ := isConj_iff.mp h.symm
-      rw [card_centralizer_conj, hcz54]
+      rw [natCard_centralizer_conj, hcz54]
     · exfalso
       obtain ⟨c, rfl⟩ := isConj_iff.mp h.symm
-      rw [card_centralizer_conj, hcy9] at h2a
+      rw [natCard_centralizer_conj, hcy9] at h2a
       norm_num at h2a
   refine ⟨ha54, ?_⟩
   set H := Subgroup.centralizer ({a} : Set G) with hH

@@ -2,20 +2,15 @@ module
 
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.LayerA10Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Open.FusionDefs_3
 
 public section
 
 namespace CFSG.EvenSporadicStandard.M24Std
 
 open Subgroup CFSG.Open
-
-theorem eq_one_or_eq_of_mem_zpowers {Y : Type*} [Group Y] {t x : Y} (ht : orderOf t = 2)
-    (hx : x ∈ zpowers t) : x = 1 ∨ x = t := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hx
-  rw [← zpow_mod_orderOf, ht, Nat.cast_ofNat]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · exact Or.inl (by rw [h, zpow_zero])
-  · exact Or.inr (by rw [h, zpow_one])
 
 theorem quotient_facts_of_centralizer_eq {X : Type*} [Group X] [Finite X] {z : X}
     {H : Subgroup X} [IsSimpleGroup H] (hnab : ∃ a b : H, a * b ≠ b * a) (hz : orderOf z = 2)
@@ -30,7 +25,7 @@ theorem quotient_facts_of_centralizer_eq {X : Type*} [Group X] [Finite X] {z : X
       centralizer ({QuotientGroup.mk' (fusionOddCore X) z} : Set (X ⧸ fusionOddCore X)) =
         H.map (QuotientGroup.mk' (fusionOddCore X)) ⊔
           zpowers (QuotientGroup.mk' (fusionOddCore X) z) := by
-  obtain ⟨hHq, hZ⟩ := isQuasisimple_center_eq_bot_of_isSimpleGroup hnab
+  obtain ⟨hHq, hZ⟩ := SeitzReduction.RankOne.isQuasisimple_and_center_eq_bot_of_isSimpleGroup hnab
   obtain ⟨eH⟩ := nonempty_map_fusionOddCore_mulEquiv (disjoint_fusionOddCore hHq hZ)
   have hs : IsSimpleGroup (H.map (QuotientGroup.mk' (fusionOddCore X))) := eH.isSimpleGroup
   have hnab' : ∃ a b : H.map (QuotientGroup.mk' (fusionOddCore X)), a * b ≠ b * a := by
@@ -41,8 +36,8 @@ theorem quotient_facts_of_centralizer_eq {X : Type*} [Group X] [Finite X] {z : X
     intro hzO
     have h2 := Subgroup.orderOf_dvd_natCard (fusionOddCore X) hzO
     rw [hz] at h2
-    exact Nat.not_even_iff_odd.2 (odd_natCard_fusionOddCore X) (even_iff_two_dvd.2 h2)
-  refine ⟨hs, (isQuasisimple_center_eq_bot_of_isSimpleGroup hnab').2, Nat.card_congr eH.toEquiv,
+    exact Nat.not_even_iff_odd.2 (CGT.Timmesfeld75.odd_card_fusionOddCore X) (even_iff_two_dvd.2 h2)
+  refine ⟨hs, (SeitzReduction.RankOne.isQuasisimple_and_center_eq_bot_of_isSimpleGroup hnab').2, Nat.card_congr eH.toEquiv,
     orderOf_eq_prime (by rw [← map_pow, ← hz, pow_orderOf_eq_one, map_one]) hz1, ?_,
     centralizer_mk_fusionOddCore_eq hz hC hz'⟩
   rw [mem_centralizer_iff]
@@ -98,7 +93,7 @@ theorem eq_zpowers_of_inf_centralizer_le_zpowers {Y : Type*} [Group Y] [Finite Y
     have hcz : ((c : (P : Subgroup Q)) : Q) * t' = t' * ((c : (P : Subgroup Q)) : Q) :=
       (congrArg Subtype.val (mem_center_iff.1 c.2 ⟨t', htP⟩)).symm
     have hct : ((c : (P : Subgroup Q)) : Q) = t' := by
-      rcases eq_one_or_eq_of_mem_zpowers ht' (hcomm _ hcz) with h | h
+      rcases ProperTwoGeneratedCore.involution_zpowers_elements ht' (hcomm _ hcz) with h | h
       · exact absurd (Subtype.ext (Subtype.ext h)) hc
       · exact h
     intro x hx

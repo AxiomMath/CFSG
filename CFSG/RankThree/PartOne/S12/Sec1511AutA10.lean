@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartOne.S12.Sec1511AutCore
 public import CFSG.RankThree.PartOne.K159.AutA10
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
 public import CFSG.RankThree.PartOne.CTP.OutEmbed
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.ConjAct_2
 
 public section
 
@@ -66,7 +68,7 @@ theorem a10_row {H : Type} [Group H] [Finite H] {S : Subgroup H} [S.Normal]
   have hbij := CFSG.GroupTheory.AutAlternating.aut_alternatingGroup_bijective_conj 10 (by norm_num)
     (by norm_num)
   have hinj : Function.Injective (MulAut.conjNormal (H := S) : H →* MulAut S) :=
-    CTP.conjNormal_injective_of_centralizer S hC
+    conjNormal_injective_of_centralizer S hC
   have h2 : Nat.card H ∣ Nat.card (Equiv.Perm (Fin 10)) := by
     have h1 : Nat.card H ∣ Nat.card (MulAut S) := Subgroup.card_dvd_of_injective _ hinj
     have h3 : Nat.card (MulAut S) = Nat.card (Equiv.Perm (Fin 10)) :=

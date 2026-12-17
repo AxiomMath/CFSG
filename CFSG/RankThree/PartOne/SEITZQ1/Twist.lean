@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.SEITZQ1.Roots
 public import CFSG.RankThree.PartOne.KLR.TwistClosure
 public import CFSG.RankThree.PartOne.KLR.A1Swap
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public noncomputable section
 
@@ -25,16 +26,6 @@ theorem transpose_transvection {i j : Fin 3} (hij : i ≠ j) (c : L) :
   rw [Matrix.SpecialLinearGroup.coe_transpose, CFSG.LinearGroups.coe_transvection,
     CFSG.LinearGroups.coe_transvection, Matrix.transpose_add, Matrix.transpose_one,
     Matrix.transpose_single]
-
-theorem inv_transvection {i j : Fin 3} (hij : i ≠ j) (c : L) :
-    (Matrix.SpecialLinearGroup.transvection hij c)⁻¹ =
-      Matrix.SpecialLinearGroup.transvection hij (-c) := by
-  rw [inv_eq_iff_mul_eq_one]
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_mul, CFSG.LinearGroups.coe_transvection,
-    CFSG.LinearGroups.coe_transvection,
-    (CFSG.LinearGroups.elementary_matrix_identities hij).2.1, add_neg_cancel]
-  simp
 
 theorem map_transvection {i j : Fin 3} (hij : i ≠ j) (f : L →+* L) (c : L) :
     Matrix.SpecialLinearGroup.map f (Matrix.SpecialLinearGroup.transvection hij c) =
@@ -234,5 +225,29 @@ theorem q1Psi0_mem_twistedFixed (hF : IsReeFrob a F) (Fr : L →+* L)
   ⟨q1Psi0_mem_adjoint hF g, q1Psi0_fixed hF Fr hFr hg⟩
 
 end Twist
+
+end CFSG.RankThree.PartOne.SEITZQ1
+
+end
+
+namespace CFSG.RankThree.PartOne.SEITZQ1
+open Matrix
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Ree
+open CFSG.RankThree.PartOne.KLR
+open scoped MatrixGroups
+variable {L : Type} [Field L] [CharP L 2] {a : ℕ} {F : MulAut (adjointGroup ReeTag.F4.tag L)}
+
+public theorem q1_mem_center_of_psi0 (hF : IsReeFrob a F) {g : SL(3, L)} (hg : q1Psi0 hF g = 1) :
+    g ∈ Subgroup.center SL(3, L) := by
+  rw [Subgroup.mem_center_iff]
+  intro k
+  apply q1Rho_injective
+  have h1 : q1Rho L g = (q1PsiRho F a g)⁻¹ :=
+    eq_inv_of_mul_eq_one_left (by rw [← q1Psi0_apply]; exact hg)
+  have h2 : Commute (q1Rho L k) (q1PsiRho F a g) := q1PsiRho_commute hF k g
+  rw [map_mul, map_mul, h1]
+  exact h2.inv_right.eq
 
 end CFSG.RankThree.PartOne.SEITZQ1

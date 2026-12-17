@@ -3,8 +3,6 @@ module
 public import CFSG.OddTranspositions.PartThree.EightOne.Defs
 public import CFSG.Timmesfeld.Bridge.Asc72Central
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.SolQuot.Hom
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
 public import CFSG.Timmesfeld.Bridge.Asc72Width
@@ -15,27 +13,6 @@ namespace CFSG.OddTranspositions.PartThree.EightOne
 
 open CFSG.Timmesfeld.Bridge.Asc72
 
-theorem odd_card_oddCore {X : Type} [Group X] [Finite X] :
-    Odd (Nat.card (CFSG.oddCore X)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h : CFSG.oddCore X = CFSG.pPrimeCore 2 X :=
-    (CFSG.oddCore_eq_piCore X).trans (CFSG.pPrimeCore_eq_piCore X 2).symm
-  rw [h]
-  exact Nat.coprime_two_left.mp CFSG.pPrimeCore_coprime_card
-
-theorem not_mem_of_isBenderGroup {G : Type} [Group G] [Finite G] {D : Set G} (hS : Setup G D)
-    {R : Subgroup G} [R.Normal] (hB : CFSG.BenderSuzuki.IsBenderGroup (G ⧸ R)) {d : G}
-    (hd : d ∈ D) : d ∉ R := by
-  rintro hdR
-  rcases hS.subset_or_disjoint R with hsub | hdisj
-  · have htop : R = ⊤ := hS.eq_top_of_subset R hsub
-    have hsimple : IsSimpleGroup (G ⧸ R) :=
-      CFSG.Timmesfeld.Bridge.Asc72.IsBenderGroup.isSimpleGroup hB
-    have : Subsingleton (G ⧸ R) := QuotientGroup.subsingleton_iff.mpr htop
-    obtain ⟨x, y, hxy⟩ := (inferInstance : Nontrivial (G ⧸ R)).exists_pair_ne
-    exact hxy (Subsingleton.elim x y)
-  · exact hdisj d hd hdR
-
 theorem setup_quotient_of_le_solvableRadical {G : Type} [Group G] [Finite G] {D : Set G}
     (hS : Setup G D) (hB : CFSG.BenderSuzuki.IsBenderGroup (G ⧸ CFSG.solvableRadical G))
     {Q : Subgroup G} [Q.Normal] (hQ : Q ≤ CFSG.solvableRadical G) :
@@ -43,7 +20,7 @@ theorem setup_quotient_of_le_solvableRadical {G : Type} [Group G] [Finite G] {D 
   refine hS.map (QuotientGroup.mk' Q) (QuotientGroup.mk'_surjective Q) ?_
   intro d hd h1
   rw [QuotientGroup.mk'_apply] at h1
-  exact not_mem_of_isBenderGroup hS hB hd (hQ ((QuotientGroup.eq_one_iff d).mp h1))
+  exact not_mem_of_isBenderGroup_quotient hS hB hd (hQ ((QuotientGroup.eq_one_iff d).mp h1))
 
 theorem map_solvableRadical_eq {G : Type} [Group G] [Finite G] {Q : Subgroup G} [Q.Normal]
     (hQ : Q ≤ CFSG.solvableRadical G) :
@@ -81,7 +58,7 @@ theorem oddCore_le_of_isBenderGroup {G : Type} [Group G] [Finite G] {R : Subgrou
   have hKn : K.Normal :=
     (CFSG.oddCore_normal (G := G)).map (QuotientGroup.mk' R) (QuotientGroup.mk'_surjective R)
   have hKodd : Odd (Nat.card K) := by
-    refine (odd_card_oddCore (X := G)).of_dvd_nat ?_
+    refine (oddCore_odd_cfsg (X := G)).of_dvd_nat ?_
     rw [hK]
     exact Subgroup.card_map_dvd (CFSG.oddCore G) (QuotientGroup.mk' R)
   have hNotOdd : ¬ Odd (Nat.card (G ⧸ R)) := by

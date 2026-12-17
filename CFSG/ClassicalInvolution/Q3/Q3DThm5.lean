@@ -15,20 +15,6 @@ section Alpha
 
 variable {G : Type} [Group G]
 
-theorem alphaOf_eq_bot_of_oddCentralizers {A : Subgroup G} (hA : ∃ a ∈ A, a ≠ 1)
-    (h : ∀ a ∈ A, a ≠ 1 → oddCoreOf (Subgroup.centralizer ({a} : Set G)) = ⊥) :
-    alphaOf A = ⊥ := by
-  unfold alphaOf
-  have h1 : (⨆ a ∈ A, ⨆ (_ : a ≠ 1), ⁅oddCoreOf (Subgroup.centralizer ({a} : Set G)), A⁆) =
-      ⊥ := by
-    refine le_bot_iff.mp (iSup₂_le fun a ha => iSup_le fun hne => ?_)
-    exact (by rw [h a ha hne, Subgroup.commutator_bot_left] :
-      ⁅oddCoreOf (Subgroup.centralizer ({a} : Set G)), A⁆ = ⊥).le
-  have h2 : (⨅ a ∈ A, ⨅ (_ : a ≠ 1), oddCoreOf (Subgroup.centralizer ({a} : Set G))) = ⊥ := by
-    obtain ⟨a, ha, hne⟩ := hA
-    exact le_bot_iff.mp ((iInf₂_le a ha).trans ((iInf_le _ hne).trans (h a ha hne).le))
-  rw [h1, h2, sup_bot_eq]
-
 end Alpha
 
 section Generated

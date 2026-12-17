@@ -13,6 +13,7 @@ public import CFSG.Monster.B.GSide.HSylowCenter
 public import CFSG.Monster.B.TwoA.Amalgam.CentralExt
 public import CFSG.Monster.B.TwoA.Amalgam.DistThreeCentDefs
 public import CFSG.LocalAnalysis.ComponentInitial.Finkelstein1977Commuting
+import CFSG.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -40,12 +41,6 @@ theorem bFix_NE_le_commutator : NE ≤ commutator Eam := by
   rw [map_commutator_vStabEam] at h
   exact h
 
-theorem bFix_xhat_pow_val (a : ZMod 2) : xhat ^ a.val = 1 ∨ xhat ^ a.val = xhat := by
-  have h := ZMod.val_lt a
-  rcases (by omega : a.val = 0 ∨ a.val = 1) with h0 | h1
-  · exact Or.inl (by rw [h0, pow_zero])
-  · exact Or.inr (by rw [h1, pow_one])
-
 theorem bFix_sq_or_of_mem_NE (n : NE) :
     n * n = 1 ∨ n * n = (⟨xhatEam, bFix_xhatEam_mem_NE⟩ : NE) := by
   have hn := N1_le_Ehat (bFix_coe_mem_N1_of_mem_NE n.2)
@@ -59,7 +54,7 @@ theorem bFix_comm_or_of_mem_NE (n m : NE) :
   have hm := N1_le_Ehat (bFix_coe_mem_N1_of_mem_NE m.2)
   obtain ⟨a, ha⟩ : ∃ a : ZMod 2, ((n : Eam) : Dfull) * ((m : Eam) : Dfull) * ((n : Eam) : Dfull)⁻¹ *
       ((m : Eam) : Dfull)⁻¹ = xhat ^ a.val := ⟨_, Ehat_commutator hn hm⟩
-  rcases bFix_xhat_pow_val a with h | h
+  rcases GSide.xhat_pow_val_cases a with h | h
   · exact Or.inl (Subtype.ext (Subtype.ext (ha.trans h)))
   · exact Or.inr (Subtype.ext (Subtype.ext (ha.trans (h.trans coe_xhatEam.symm))))
 
@@ -125,12 +120,6 @@ theorem bFix_inner {g : Eam} (hg : g ∈ commutator Eam) (hg2 : g * g = 1) :
   · rw [Subgroup.card_map_of_injective (MulAut.conj h⁻¹).injective]
     exact hA₀8
 
-theorem bFix_cE'_mul_cE' : cE' * cE' = 1 := by
-  rw [← vStabEam_cV0, ← map_mul, cV0_mul_self, map_one]
-
-theorem bFix_mul_cE'_comm : ∀ x : Eam, x * cE' = cE' * x := fun x =>
-  Subgroup.mem_center_iff.1 cE'_mem_center x
-
 theorem bFix_isConj_mul_of_central {Y : Type*} [Group Y] {c y w : Y} (hc : ∀ x : Y, x * c = c * x)
     (h : IsConj y w) : IsConj (c * y) (c * w) := by
   obtain ⟨g, hg⟩ := isConj_iff.1 h
@@ -140,30 +129,25 @@ theorem bFix_isConj_mul_of_central {Y : Type*} [Group Y] {c y w : Y} (hc : ∀ x
     _ = c * (g * y * g⁻¹) := by group
     _ = c * w := by rw [hg]
 
-theorem bFix_isConj_of_mulEquiv_isConj {α β : Type*} [Group α] [Group β] (f : α ≃* β) {a b : α}
-    (h : IsConj (f a) (f b)) : IsConj a b := by
-  have := f.symm.toMonoidHom.map_isConj h
-  simpa using this
-
 theorem bFix_not_isConj_of_pair {a : vStab cv0} (hnc : ¬ IsConj a (cStab cv0 * a)) {y : Eam}
     (hc : IsConj (cE' * y) y)
     (h : IsConj y (vStabEam a) ∨ IsConj y (vStabEam (cStab cv0 * a))) : False := by
   have hcE : vStabEam (cStab cv0) = cE' := vStabEam_cV0
   rcases h with h | h
-  · have h1 : IsConj (cE' * y) (cE' * vStabEam a) := bFix_isConj_mul_of_central bFix_mul_cE'_comm h
+  · have h1 : IsConj (cE' * y) (cE' * vStabEam a) := bFix_isConj_mul_of_central Stroth21Aux.cE'_comm h
     have h2 : IsConj (cE' * vStabEam a) (vStabEam a) := h1.symm.trans (hc.trans h)
     have h3 : IsConj (vStabEam (cStab cv0 * a)) (vStabEam a) := by
       rw [map_mul, hcE]
       exact h2
-    exact hnc (bFix_isConj_of_mulEquiv_isConj vStabEam h3).symm
+    exact hnc (isConj_of_equiv vStabEam h3).symm
   · have h1 : IsConj (cE' * y) (cE' * vStabEam (cStab cv0 * a)) :=
-      bFix_isConj_mul_of_central bFix_mul_cE'_comm h
+      bFix_isConj_mul_of_central Stroth21Aux.cE'_comm h
     have h2 : IsConj (cE' * vStabEam (cStab cv0 * a)) (vStabEam (cStab cv0 * a)) :=
       h1.symm.trans (hc.trans h)
     have h4 : cE' * vStabEam (cStab cv0 * a) = vStabEam a := by
       rw [map_mul, hcE, ← mul_assoc, bFix_cE'_mul_cE', one_mul]
     rw [h4] at h2
-    exact hnc (bFix_isConj_of_mulEquiv_isConj vStabEam h2)
+    exact hnc (isConj_of_equiv vStabEam h2)
 
 theorem bFix_not_isConj_cE'_mul_of_outer {y : Eam} (hy : y ∉ commutator Eam) (hy2 : y * y = 1) :
     ¬ IsConj (cE' * y) y := by
@@ -195,12 +179,12 @@ theorem bFix_outer {g : Eam} (hg : g ∉ commutator Eam) (hg2 : g * g = 1) :
   have hcV : cE' ∉ V := fun h =>
     bFix_not_isConj_cE'_mul_of_outer hg hg2 (hVconj cE' h cE'_ne_one)
   obtain ⟨A, hVA, hcA, hAcard, hAmem⟩ :=
-    bFix_exists_sup_central (V := V) (c := cE') bFix_mul_cE'_comm bFix_cE'_mul_cE' hcV
+    bFix_exists_sup_central (V := V) (c := cE') Stroth21Aux.cE'_comm bFix_cE'_mul_cE' hcV
   have hAsplit : ∀ a ∈ A, ∃ v ∈ V, a = v ∨ a = cE' * v := fun a ha => by
     rcases hAmem a ha with h | h
     · exact ⟨a, h, Or.inl rfl⟩
     · exact ⟨cE' * a, h, Or.inr (by rw [← mul_assoc, bFix_cE'_mul_cE', one_mul])⟩
-  have Cc : ∀ y : Eam, Commute cE' y := fun y => (bFix_mul_cE'_comm y).symm
+  have Cc : ∀ y : Eam, Commute cE' y := fun y => (Stroth21Aux.cE'_comm y).symm
   have Cv : ∀ v ∈ V, ∀ w ∈ V, Commute v w := hVcomm
   have Cg : ∀ v ∈ V, Commute g v := fun v hv => (mem_centralizer_singleton_iff.1 (hVg hv)).symm
   refine ⟨A, ?_, ?_, ?_, ?_, ?_⟩
@@ -222,7 +206,7 @@ theorem bFix_outer {g : Eam} (hg : g ∉ commutator Eam) (hg2 : g * g = 1) :
       exact hVsq v hv
     · rw [h]
       calc cE' * v * (cE' * v) = cE' * (v * cE') * v := by group
-        _ = cE' * (cE' * v) * v := by rw [bFix_mul_cE'_comm v]
+        _ = cE' * (cE' * v) * v := by rw [Stroth21Aux.cE'_comm v]
         _ = (cE' * cE') * (v * v) := by group
         _ = 1 := by rw [bFix_cE'_mul_cE', hVsq v hv, one_mul]
   · intro a ha b hb

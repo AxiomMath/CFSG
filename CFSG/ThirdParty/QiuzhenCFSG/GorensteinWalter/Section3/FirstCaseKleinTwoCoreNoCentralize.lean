@@ -37,10 +37,10 @@ public theorem firstCase_klein_twoCore_not_centralize_inverted_subgroup
   let B : Subgroup G := V ⊔ c.U
   have hXinf : X ⊓ B = ⊥ := by
     simpa [V, B] using
-      firstCase_klein_inverted_subgroup_inf_VU_eq_bot
+      probe_X_inf_B_bot
         hmin c hfirst hklein hy hyH hXle hXinv
   have hVK : IsKleinFour V := by
-    simpa [V] using firstCase_klein_V_klein c hklein
+    simpa [V] using twoCoreOf_isKleinFour_of_centralizerStructure c hklein
   have hvI : IsInvolution v := by
     refine ⟨hvne, ?_⟩
     simpa [pow_two, V] using
@@ -59,7 +59,7 @@ public theorem firstCase_klein_twoCore_not_centralize_inverted_subgroup
     omega
   have hUne : c.U ≠ ⊥ := (lemma_2_2 hmin c).2
   have hNormU : Subgroup.normalizer (c.U : Set G) = c.Hhat :=
-    theorem26_normalizer_U_eq_Hhat hmin c hVne hUne
+    branch_one_normalizer_U_eq_Hhat hmin c hVne hUne
   have htV : c.t ∈ V := by
     exact centralizerStructure_t_mem_twoCore c (theorem_2_6 hmin c)
   have hvC : v ∈ (c.S : Subgroup G) ⊓
@@ -68,7 +68,7 @@ public theorem firstCase_klein_twoCore_not_centralize_inverted_subgroup
   have htC : c.t ∈ (c.S : Subgroup G) ⊓
       Subgroup.centralizer (c.U : Set G) :=
     ⟨hVleS htV, hVcent htV⟩
-  obtain ⟨a, haH, hav⟩ := theorem26_involutions_in_C_conjugate
+  obtain ⟨a, haH, hav⟩ := branch_one_involutions_in_C_conjugate
     hmin c hNormU hvI c.t_involution hvC htC
   let Xa : Subgroup G := conjugateSubgroup X a
   have hXaH : Xa ≤ c.H := by

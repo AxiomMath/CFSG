@@ -47,7 +47,7 @@ theorem symplecticKernel_pComponent_quasisimple (hodd : Odd (Nat.card K))
   have hG := symplecticKernel_quasisimple hodd
   have htop := CatalogueBAlternatingIsometry.pComponent_eq_top_of_quasisimple hG p L hL
   exact CatalogueBAlternating.quasisimple_iff_native.mpr
-    (Components.quasisimple_of_equiv
+    (Open.IsQuasisimple.of_mulEquiv
       ((MulEquiv.subgroupCongr htop).trans Subgroup.topEquiv)
       (CatalogueBAlternating.quasisimple_iff_native.mp hG))
 
@@ -96,7 +96,7 @@ theorem orthogonal_five_actual_p_component_verification (hodd : Odd (Nat.card K)
   have hmap := CatalogueBAlternating.pComponent_map_equiv p e L hL
   have hquasi := selfAdjoint_pComponent_quasisimple hodd p (L.map e.toMonoidHom) hmap
   exact CatalogueBAlternating.quasisimple_iff_native.mpr
-    (Components.quasisimple_of_equiv (L.equivMapOfInjective e.toMonoidHom e.injective)
+    (Open.IsQuasisimple.of_mulEquiv (L.equivMapOfInjective e.toMonoidHom e.injective)
       (CatalogueBAlternating.quasisimple_iff_native.mp hquasi))
 
 end CFSG.ComponentClassification.CatalogueBOrthogonalFive

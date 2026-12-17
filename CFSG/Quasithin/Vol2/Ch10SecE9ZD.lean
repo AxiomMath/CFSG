@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecE9ZC
 public import CFSG.Quasithin.Vol2.Ch10SecB6Pair
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.QTKECore
+import CFSG.Shared.Quasithin.Vol2.Ch1ModO2_2
 
 public section
 
@@ -84,13 +86,13 @@ theorem false_of_components (hList : Vol2Native.A312ListFactsCat)
     have hc : ⁅modO2Image H K₁, modO2Image H K₂⁆ ≤
         pCoreOf 2 (modO2Image H K₁) ⊓ pCoreOf 2 (modO2Image H K₂) := by
       refine (commutator_modO2Image_le hcomm).trans ?_
-      exact le_inf ((modO2Image_mono' inf_le_left).trans modO2Image_pCoreOf_le)
-        ((modO2Image_mono' inf_le_right).trans modO2Image_pCoreOf_le)
+      exact le_inf ((L32A.modO2Image_mono inf_le_left).trans modO2Image_pCoreOf_le)
+        ((L32A.modO2Image_mono inf_le_right).trans modO2Image_pCoreOf_le)
     exact hF1 _ hQ (modO2Image H (T1 T L)) (modO2Image H I₁) (modO2Image H K₁)
-      (modO2Image H K₂) (isSylowTwoOf_modO2Image hS) (modO2Image_mem_cComp hI₁)
+      (modO2Image H K₂) (P134.sylow_bar hS) (modO2Image_mem_cComp hI₁)
       (modO2Image_mem_lFamily hS hK₁H hfam₁) (modO2Image_mem_lFamily hS hK₂H hfam₂)
       (modO2Image_le_normalizer' hN₁) (modO2Image_le_normalizer' hN₂)
-      (modO2Image_mono' hKI₁) (modO2Image_mono' (h ▸ hKI₂))
+      (L32A.modO2Image_mono hKI₁) (L32A.modO2Image_mono (h ▸ hKI₂))
       hc ⟨(f₁.trans e₁).trans (f₂.trans e₂).symm⟩
   have := E9.isSimpleGroup_psl2 h24 (p := p)
   have h3K : ∀ {K : Subgroup G}, (ModO2 K ≃* PSL(2, ZMod p)) → 3 ∣ Nat.card (ModO2 K) :=

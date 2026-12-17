@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S146yL3Par
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -59,23 +60,6 @@ theorem mem_zpowers_of_commute {L : Type*} [Group L] (e : L ≃* SL3F2) {y : L} 
   · have : z = y ^ 2 := e.injective (by rw [h, map_pow])
     rw [this]; exact Subgroup.pow_mem _ (Subgroup.mem_zpowers y) 2
 
-theorem mem_zpowers_cases {Q : Type*} [Group Q] {y : Q} (hy3 : y ^ 3 = 1) {z : Q}
-    (hz : z ∈ Subgroup.zpowers y) : z = 1 ∨ z = y ∨ z = y ^ 2 := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
-  have h : y ^ k = y ^ (k % 3) := by
-    have hk : k = 3 * (k / 3) + k % 3 := (Int.mul_ediv_add_emod k 3).symm
-    conv_lhs => rw [hk, _root_.zpow_add, _root_.zpow_mul]
-    have : y ^ (3 : ℤ) = 1 := by exact_mod_cast hy3
-    rw [this, _root_.one_zpow, one_mul]
-  rw [h]
-  have h0 : 0 ≤ k % 3 := Int.emod_nonneg k (by norm_num)
-  have h3 : k % 3 < 3 := Int.emod_lt_of_pos k (by norm_num)
-  have : k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2 := by omega
-  rcases this with h | h | h <;> rw [h]
-  · left; simp
-  · right; left; simp
-  · right; right; simp [pow_two]
-
 theorem exists_inv_of_card_24 {Q : Type*} [Group Q] [Finite Q] (hQ : Nat.card Q = 24) {y : Q}
     (hy : orderOf y = 3) (hC : ∀ z : Q, z * y = y * z → z ∈ Subgroup.zpowers y) :
     ∃ g : Q, g * y * g⁻¹ = y⁻¹ := by
@@ -95,7 +79,7 @@ theorem exists_inv_of_card_24 {Q : Type*} [Group Q] [Finite Q] (hQ : Nat.card Q 
   have hN : Subgroup.normalizer (P : Set Q) = P := by
     refine le_antisymm (fun g hg => ?_) Subgroup.le_normalizer
     have hg' : g * y * g⁻¹ ∈ P := (Subgroup.mem_normalizer_iff.mp hg y).mp (Subgroup.mem_zpowers y)
-    rcases mem_zpowers_cases hy3 hg' with h | h | h
+    rcases LocalAnalysis.UniquenessCase.PartTwo.s1614_sh_zpowers_three hy3 hg' with h | h | h
     · exact absurd (by simpa using h) hy1
     · apply hC
       calc g * y = g * y * g⁻¹ * g := by group

@@ -4,6 +4,7 @@ public import CFSG.Monster.Tri.CoverFactsGBase
 public import CFSG.Monster.Tri.GmatF1Type
 public import CFSG.YGroups.Y443.Tri.Final
 public import CFSG.YGroups.Y443.Native.EdgeNoncomm
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -88,7 +89,7 @@ theorem y443H'_map_fM_eq_centralizer
     (hN : Q343N ≤ Nat.card (y443H.map fM)) :
     y443H'.map fM = Subgroup.centralizer {fM y443C'} := by
   rw [y443H'_map_fM, Hbar_eq_centralizer hN, fM_y443C'_conj]
-  exact map_conj_centralizer _ _
+  exact map_centralizer_conj _ _
 
 theorem y443R_map_fM_eq_inf
     (hN : Q343N ≤ Nat.card (y443H.map fM))

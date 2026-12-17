@@ -8,7 +8,6 @@ public import CFSG.RankThree.PartOne.S12.ModelTransport
 public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
-public import CFSG.Foundations
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockToralCensusDispatch
 public import CFSG.LocalAnalysis.AGLEmbedding.D1GlobalU
@@ -82,7 +81,7 @@ theorem idPSU_holds :
   have hchar : CharP K 2 :=
     CFSG.SectionRank.ClassicalOdd.charP_of_card (f := f * 2) (by rw [hK, pow_mul])
   have : Group.IsPerfect Y := hR.quasisimple.1
-  have hodd : Odd (Nat.card (Subgroup.center Y)) := odd_card_center_of_pCore_eq_bot hR.pCore_two
+  have hodd : Odd (Nat.card (Subgroup.center Y)) := GroupTheory.odd_card_center_of_pCore hR.pCore_two
   obtain ⟨φ, -, -, hmap⟩ :=
     evenSU_perfect_odd_cover_map (n := 4) hK (by norm_num) (by decide) hodd e
   have hcen : Subgroup.center Y = ⊥ := by

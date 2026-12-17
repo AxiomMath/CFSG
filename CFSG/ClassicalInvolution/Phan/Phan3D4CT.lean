@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Phan.Phan3D4Sound
 public import CFSG.ClassicalInvolution.Phan.Phan3SL3Pres
 public import CFSG.ClassicalInvolution.Phan.Phan3D4Order
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -41,35 +42,6 @@ theorem eq_comm_of_wordVal_commWord8 {Y : Type*} [Group Y] (x : Fin 8 → Y) {g 
   have h1 : x g * x h * ((x g)⁻¹ * (x h)⁻¹) = 1 := by rw [mul_assoc]; exact hw
   rw [← mul_inv_rev] at h1
   exact mul_inv_eq_one.1 h1
-
-theorem commutes_closure {X : Type*} [Group X] {S T : Set X}
-    (h : ∀ s ∈ S, ∀ t ∈ T, s * t = t * s) :
-    ∀ a ∈ Subgroup.closure S, ∀ b ∈ Subgroup.closure T, a * b = b * a := by
-  have h1 : ∀ s ∈ S, ∀ b ∈ Subgroup.closure T, s * b = b * s := by
-    intro s hs b hb
-    have : Subgroup.closure T ≤ Subgroup.centralizer {s} := by
-      rw [Subgroup.closure_le]
-      intro t ht
-      rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-      intro g hg
-      rw [Set.mem_singleton_iff] at hg
-      rw [hg]
-      exact h s hs t ht
-    have hb' := this hb
-    rw [Subgroup.mem_centralizer_iff] at hb'
-    exact hb' s rfl
-  intro a ha b hb
-  have : Subgroup.closure S ≤ Subgroup.centralizer {b} := by
-    rw [Subgroup.closure_le]
-    intro s hs
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-    intro g hg
-    rw [Set.mem_singleton_iff] at hg
-    rw [hg]
-    exact (h1 s hs b hb).symm
-  have ha' := this ha
-  rw [Subgroup.mem_centralizer_iff] at ha'
-  exact (ha' b rfl).symm
 
 @[expose] def ctIdx (k : Fin 4) (u : Fin 2) : Fin 8 := ⟨2 * k.val + u.val, by omega⟩
 
@@ -196,7 +168,7 @@ theorem ctNode_commutes (i j : Fin 4)
   have hgen : ∀ u v : Fin 2, ctG π (ctIdx i u) * ctG π (ctIdx j v) =
       ctG π (ctIdx j v) * ctG π (ctIdx i u) := fun u v =>
     eq_comm_of_wordVal_commWord8 _ (wordVal_ctG_eq_one hc hnab π hπ (hmem u v))
-  refine commutes_closure ?_
+  refine LieType.Chevalley.closure_commute ?_
   intro s hs t ht
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hs ht
   rcases hs with rfl | rfl <;> rcases ht with rfl | rfl

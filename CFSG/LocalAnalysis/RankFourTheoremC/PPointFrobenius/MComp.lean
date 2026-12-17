@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.PPointFrobenius.CaseIIComp
 public import CFSG.LocalAnalysis.RankFourTheoremC.PPointFrobenius.HypDefs
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic5MComp
 import CFSG.RankThree.PartOne.D4RC.Burnside
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -69,7 +70,7 @@ theorem isPGroup_sup (h : FrobMCompHyp p n x U σ) :
     IsPGroup p (U ⊔ zpowers x : Subgroup Y) :=
   CFSG.RankThreeCoreUniqueness.Helpers.elementary_isPGroup p _
     (CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_sup_of_commuting p h.isElemAbelian
-      (isElemAbelian_zpowers h.pow_eq_one) (le_centralizer_iff.mpr (zpowers_le.mpr
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one h.pow_eq_one) (le_centralizer_iff.mpr (zpowers_le.mpr
         (mem_centralizer_iff.mpr fun _ hu => mem_centralizer_singleton_iff.mp
           (h.le_centralizer hu)))))
 
@@ -82,7 +83,7 @@ theorem exists_decomp (h : FrobMCompHyp p n x U σ) (hInn : KFactInnerAction)
   have hZ := h.center_eq_bot hK
   obtain ⟨hsimple, hnonab⟩ := isSimpleGroup_of_isComponentOf_of_center_eq_bot hK hZ
   obtain ⟨Q, hQ, P, hP⟩ := exists_sylow_le_subgroupOf h.isPGroup_sup (h.sup_le_normalizer hK)
-  have hxQ : x ∈ (Q : Subgroup Y) := hQ (mem_sup_right (mem_zpowers x))
+  have hxQ : x ∈ (Q : Subgroup Y) := hQ (Subgroup.mem_sup_right (mem_zpowers x))
   have hP1 : (P : Subgroup K) ≠ ⊥ := by
     obtain ⟨t, htQK, hto, -⟩ :=
       exists_mem_sylow_inf_component Fact.out h.ne_two h.core_eq_bot Q hK
@@ -95,13 +96,13 @@ theorem exists_decomp (h : FrobMCompHyp p n x U σ) (hInn : KFactInnerAction)
     exact (Fact.out : p.Prime).one_lt.ne hto
   obtain ⟨r, hrQK, hc⟩ := exists_inv_mul_mem_centralizer hInn h.ne_two hsimple hnonab
     (h.catalog.simple_subgroup K hsimple hnonab) (h.abelian Q) hP hP1 hxQ
-    (h.sup_le_normalizer hK (mem_sup_right (mem_zpowers x))) h.pow_eq_one
+    (h.sup_le_normalizer hK (Subgroup.mem_sup_right (mem_zpowers x))) h.pow_eq_one
   refine ⟨Q, le_sup_left.trans hQ, hxQ, P, hP, hP1, r, hrQK, hc, ?_⟩
   have hrc : Commute r (r⁻¹ * x) := mem_centralizer_iff.mp hc r hrQK.2
   have hrp : r ^ p = 1 := by
     have h1 : r ^ p * (r⁻¹ * x) ^ p = 1 := by
       rw [← hrc.mul_pow, mul_inv_cancel_left, h.pow_eq_one]
-    exact eq_one_of_mem_of_mem_centralizer hZ (pow_mem hrQK.2 p)
+    exact thc_eq_one hZ (pow_mem hrQK.2 p)
       ((eq_inv_of_mul_eq_one_left h1) ▸ inv_mem (pow_mem hc p))
   refine orderOf_eq_prime hrp fun hr1 => h.not_mem_centralizer hK ?_
   rwa [hr1, inv_one, one_mul] at hc
@@ -212,7 +213,7 @@ theorem eq_of_isComponentOf (h : FrobMCompHyp p n x U σ) (hWC : KFactWeakClosur
   by_contra hne
   have hC : K' ≤ centralizer (K : Set Y) := commutator_eq_bot_iff_le_centralizer.mp
     (CFSG.ComponentClassification.LocalComponents.commute_of_ne _ _ hK' hK hne)
-  exact h.ne_one (eq_one_of_mem_of_mem_centralizer (h.center_eq_bot hK)
+  exact h.ne_one (thc_eq_one (h.center_eq_bot hK)
     (h.mem_of_isComponentOf hWC hInn hK) (hC (h.mem_of_isComponentOf hWC hInn hK')))
 
 theorem le_centralizer_of_normal (h : FrobMCompHyp p n x U σ) (hInn : KFactInnerAction)

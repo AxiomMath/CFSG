@@ -4,8 +4,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3B0Coord
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2Act
 public import CFSG.Assembly.OddCoreSpan
 public import CFSG.Fischer.Uniq.CompTau
-public import CFSG.Foundations
-public import CFSG.LargeExtraspecial.OrthoF2
 public import CFSG.LargeExtraspecial.OrthoF2Fixed
 public import CFSG.LargeExtraspecial.OrthoF2SpRadical
 public import CFSG.LargeExtraspecial.S12FourteenB
@@ -50,14 +48,10 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2S0LeQuotientTorus
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Special.TwoCore
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate11
 public import Certificates.Certificate12
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate42
@@ -67,6 +61,7 @@ public import Certificates.Certificate6
 public import Certificates.Certificate7
 public import Certificates.Certificate8
 public import Certificates.Certificate9
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -160,7 +155,7 @@ noncomputable def rhoEquiv (c : K) : (Fin 6 → ZMod 2) ≃ₗ[ZMod 2] (Fin 6 �
         by group]
     exact C.psi_mul (C.conj_mem_Q hK c ha) (C.conj_mem_Q hK c hb)
   map_smul' r u := by
-    rcases CFSG.RankThree.Literature.FSmith.zmod2_eq_zero_or_eq_one r with rfl | rfl
+    rcases zmod2_cases r with rfl | rfl
     · rw [zero_smul, RingHom.id_apply, zero_smul, ← Sec2.psi_one C.psi_add',
         Sec2.act_psi C.psi_add' C.psi_surj C.psi_ker' (hK c.2).1 (hK c.2).2 C.Q.one_mem, mul_one,
         mul_inv_cancel]
@@ -201,8 +196,8 @@ theorem rho_mem_orthogonalGroup (c : K) :
       rw [h]
       group
   have key := (C.mul_self_eq_one_iff hca).symm.trans (h3.trans (C.mul_self_eq_one_iff ha))
-  rcases CFSG.RankThree.Literature.FSmith.zmod2_eq_zero_or_eq_one (qMinus (ψ a)) with h | h <;>
-    rcases CFSG.RankThree.Literature.FSmith.zmod2_eq_zero_or_eq_one
+  rcases zmod2_cases (qMinus (ψ a)) with h | h <;>
+    rcases zmod2_cases
       (qMinus (ψ ((c : H) * a * (c : H)⁻¹))) with h' | h'
   · rw [h, h']
   · exact absurd (key.mpr h) (by rw [h']; exact one_ne_zero)
@@ -252,7 +247,7 @@ theorem commutator_eq_top (hQK : C.Q ≤ K) (hrange : (C.rho hK).range = timmesf
       zero_mem' := ⟨1, Q'.one_mem, D.one_mem, Sec2.psi_one C.psi_add'⟩
       smul_mem' := by
         rintro r _ ⟨a, haQ, haD, rfl⟩
-        rcases CFSG.RankThree.Literature.FSmith.zmod2_eq_zero_or_eq_one r with rfl | rfl
+        rcases zmod2_cases r with rfl | rfl
         · exact ⟨1, Q'.one_mem, D.one_mem, by rw [zero_smul]; exact Sec2.psi_one C.psi_add'⟩
         · exact ⟨a, haQ, haD, (one_smul _ _).symm⟩ }
   have hDn : D.Normal := inferInstance

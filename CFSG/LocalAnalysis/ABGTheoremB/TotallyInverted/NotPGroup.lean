@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.ABGTheoremB.TotallyInverted.Conjugacy
 public import CFSG.LocalAnalysis.ABGTheoremB.TotallyInverted.NotPGroupInputs
 public import CFSG.LocalAnalysis.ABGTheoremB.Facts
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -26,18 +30,18 @@ theorem Ps_le_genP (i : Fin 3) : σ.Ps r i ≤ genP σ r := by
 
 omit [Finite G] in
 theorem C_le_normalizer_genP : σ.C ≤ Subgroup.normalizer (genP σ r : Set G) := fun _ hc =>
-  mem_normalizer_sup (mem_normalizer_sup (C_le_normalizer_Ps 0 hc) (C_le_normalizer_Ps 1 hc))
+  b5_mem_normalizer_sup (b5_mem_normalizer_sup (C_le_normalizer_Ps 0 hc) (C_le_normalizer_Ps 1 hc))
     (C_le_normalizer_Ps 2 hc)
 
 theorem a_mem_normalizer_genP (Δ : Data σ r) :
     Δ.a ∈ Subgroup.normalizer (genP σ r : Set G) := by
-  rw [← conjSub_eq_self_iff, genP, conjSub_sup, conjSub_sup, Δ.P_conj 0, Δ.P_conj 1, Δ.P_conj 2]
+  rw [← DataConstruction.conjSub_eq_self_iff, genP, conjSub_sup, conjSub_sup, Δ.P_conj 0, Δ.P_conj 1, Δ.P_conj 2]
   change σ.Ps r 1 ⊔ σ.Ps r 2 ⊔ σ.Ps r 0 = σ.Ps r 0 ⊔ σ.Ps r 1 ⊔ σ.Ps r 2
   rw [sup_comm (σ.Ps r 1 ⊔ σ.Ps r 2), ← sup_assoc]
 
 theorem d_mem_normalizer_genP (hσ : σ.IsValid) (Δ : Data σ r) :
     Δ.d ∈ Subgroup.normalizer (genP σ r : Set G) := by
-  rw [← conjSub_eq_self_iff, genP, conjSub_sup, conjSub_sup, conjSub_d_Ps_zero Δ,
+  rw [← DataConstruction.conjSub_eq_self_iff, genP, conjSub_sup, conjSub_sup, conjSub_d_Ps_zero Δ,
     conjSub_d_Ps_one Δ, conjSub_d_Ps_two hσ Δ, sup_assoc, sup_comm (σ.Ps r 2), ← sup_assoc]
 
 theorem M_le_normalizer_genP (hσ : σ.IsValid) (Δ : Data σ r) :
@@ -59,12 +63,12 @@ theorem T_le_normalizer_genP (hσ : σ.IsValid) :
   (σ.T_le_C hσ).trans C_le_normalizer_genP
 
 theorem genP_ne_bot (Δ : Data σ r) : genP σ r ≠ ⊥ :=
-  fun h => Ps_ne_bot Δ (eq_bot_iff.mpr (h ▸ Ps_le_genP 0))
+  fun h => Sec11.Ps_zero_ne_bot Δ (eq_bot_iff.mpr (h ▸ Ps_le_genP 0))
 
 theorem normalizer_Ps_mem_familyL (hσ : σ.IsValid) (Δ : Data σ r) :
     Subgroup.normalizer (σ.Ps r 0 : Set G) ∈ σ.familyL r := by
   have hN : σ.N ≤ Subgroup.normalizer (σ.Ps r 0 : Set G) := le_normalizer_pCoreIn r (σ.Ns 0)
-  refine ⟨⟨σ.Ps r 0, Ps_ne_bot Δ, isPGroup_Ps 0, rfl⟩, fun l hl => ?_,
+  refine ⟨⟨σ.Ps r 0, Sec11.Ps_zero_ne_bot Δ, isPGroup_Ps 0, rfl⟩, fun l hl => ?_,
     (σ.D_le_N hσ).trans hN, ⟨σ.Ps r 0, Δ.P_sylow, Subgroup.le_normalizer⟩⟩
   exact ⟨l, hN (hσ.L₀_le_N hl), 1, σ.ON.one_mem, mul_one l⟩
 
@@ -75,7 +79,7 @@ include hσ Δ hFp
 
 omit hσ in
 theorem genP_le_oddCore : genP σ r ≤ oddCoreIn (Subgroup.normalizer (genP σ r : Set G)) :=
-  le_oddCoreIn Subgroup.le_normalizer le_rfl (odd_card_of_isPGroup Δ.prime Δ.ne_two hFp)
+  le_oddCoreIn Subgroup.le_normalizer le_rfl (odd_card_of_pgroup_ne_two Δ.prime Δ.ne_two hFp)
 
 omit hσ in
 theorem oddCore_ne_bot : oddCoreIn (Subgroup.normalizer (genP σ r : Set G)) ≠ ⊥ :=
@@ -218,7 +222,7 @@ theorem le_genP_of_mem_signalizers (hF : σ.ChapterIIFacts) (homni : Omnibus Δ)
     Y ≤ genP σ r := by
   obtain ⟨U, hU, hYU⟩ := exists_le_mem_maximals
     (mem_signalizersPerm_of_mem_signalizers (σ.T_le_C hσ) hY)
-  refine le_of_comp_subset hσ (odd_card_of_isPGroup Δ.prime Δ.ne_two hY.2.1)
+  refine le_of_comp_subset hσ (odd_card_of_pgroup_ne_two Δ.prime Δ.ne_two hY.2.1)
     ((σ.T_le_C hσ).trans hY.2.2.1) hY.2.2.2 fun i u hu => ?_
   exact Ps_le_genP i (comp_subset_Ps hσ Δ hFp hF homni hU i (comp_mono hYU i hu))
 
@@ -226,7 +230,7 @@ theorem U₀_mem_signalizersPerm : Δ.P ⊔ genP σ r ∈ signalizersPerm ⊤ σ
   have hPC : Δ.P ≤ σ.C := Δ.P_sylowC.le
   have hp : IsPGroup r (Δ.P ⊔ genP σ r : Subgroup G) :=
     IsPGroup.to_sup_of_normal_right' Δ.P_sylowC.isPGroup hFp (hPC.trans C_le_normalizer_genP)
-  refine ⟨⟨le_top, hp, fun t ht => mem_normalizer_sup ?_ (T_le_normalizer_genP hσ ht),
+  refine ⟨⟨le_top, hp, fun t ht => b5_mem_normalizer_sup ?_ (T_le_normalizer_genP hσ ht),
     inf_T_eq_bot hσ Δ.prime Δ.ne_two hp⟩, mul_comm_sup_of_le hPC C_le_normalizer_genP⟩
   exact Subgroup.centralizer_le_normalizer _
     (Subgroup.mem_centralizer_iff.mpr fun p hp => (comm_of_mem_C (hPC hp) ht).symm)
@@ -248,7 +252,7 @@ theorem U₀_mem_maximals (hF : σ.ChapterIIFacts) (homni : Omnibus Δ) :
       eq_bot_iff.mpr ((inf_le_inf_right σ.C inf_le_left).trans hVmax.1.2.2.2.le)⟩
   have hVF : pCoreIn r (X' ⊔ σ.C) = genP σ r := by
     by_contra hne
-    have hlt := lt_inf_normalizer hVmax.1.2.1 (lt_of_le_of_ne hFV (Ne.symm hne))
+    have hlt := fail614_lt_inf_normalizer hVmax.1.2.1 (lt_of_le_of_ne hFV (Ne.symm hne))
     exact lt_irrefl _ (hlt.trans_le hVK)
   have hX'K : X' ∈ maximals (signalizersPerm K σ.T σ.C r) := by
     refine mem_maximals_of_subset (signalizersPerm_mono le_top) hX' ⟨⟨?_, hX'.1.1.2⟩, hX'.1.2⟩
@@ -268,13 +272,13 @@ theorem le_U₀ (hF : σ.ChapterIIFacts) (homni : Omnibus Δ) (h91 : ConjugateMa
   obtain ⟨V', hV', hVV'⟩ := exists_le_mem_maximals hV
   obtain ⟨m, hm, e⟩ := h91 _ (U₀_mem_maximals hσ Δ hFp hF homni) V' hV'
   have hmF : conjSub m (genP σ r) = genP σ r :=
-    conjSub_eq_self_iff.mpr (M_le_normalizer_genP hσ Δ hm)
+    DataConstruction.conjSub_eq_self_iff.mpr (M_le_normalizer_genP hσ Δ hm)
   have hVC : V' ⊓ σ.C = Δ.P := Δ.P_sylowC.eq_of_le (le_inf (hPV.trans hVV') Δ.P_sylowC.le)
     inf_le_right (hV'.1.1.2.1.to_le inf_le_left)
   have hmP : conjSub m Δ.P = Δ.P := by
     refine Subgroup.eq_of_le_of_card_ge ?_ (card_conjSub m Δ.P).ge
     calc conjSub m Δ.P ≤ V' ⊓ σ.C := le_inf ((conjSub_mono le_sup_left).trans e.le)
-          ((conjSub_mono Δ.P_sylowC.le).trans (conjSub_eq_self_iff.mpr hm).le)
+          ((conjSub_mono Δ.P_sylowC.le).trans (DataConstruction.conjSub_eq_self_iff.mpr hm).le)
       _ = Δ.P := hVC
   rw [← e, conjSub_sup, hmP, hmF] at hVV'
   exact hVV'
@@ -308,8 +312,8 @@ theorem normalizer_genP_mem_familyL (hF : σ.ChapterIIFacts) (homni : Omnibus Δ
   have hDH : σ.D ≤ H := hHX.2.2.1
   have hTH : σ.T ≤ H := (σ.T_le_D hσ).trans hDH
   have hXO : X ≤ oddCoreIn H := le_oddCoreIn Subgroup.le_normalizer le_rfl
-    (odd_card_of_isPGroup Δ.prime Δ.ne_two (hFp.to_le hXF))
-  have hOH : oddCoreIn H ≠ ⊥ := fun h => Ps_ne_bot Δ (eq_bot_iff.mpr (h ▸ hPX.trans hXO))
+    (odd_card_of_pgroup_ne_two Δ.prime Δ.ne_two (hFp.to_le hXF))
+  have hOH : oddCoreIn H ≠ ⊥ := fun h => Sec11.Ps_zero_ne_bot Δ (eq_bot_iff.mpr (h ▸ hPX.trans hXO))
   have hHN : oddCoreIn H ⊔ (H ⊓ σ.N) = H := (hF.cover_qgroup H hTH hOH hHX.2.1).2
   have hinv : ∀ v ∈ H, Odd (orderOf v) → σ.x * v * σ.x⁻¹ = v⁻¹ → v ∈ oddCoreIn H := by
     intro v hv hodd hxv
@@ -323,7 +327,7 @@ theorem normalizer_genP_mem_familyL (hF : σ.ChapterIIFacts) (homni : Omnibus Δ
     have hxo : σ.x * o⁻¹ * σ.x⁻¹ ∈ oddCoreIn H :=
       (Subgroup.mem_normalizer_iff.mp (le_normalizer_oddCoreIn H (hTH σ.x_mem_T)) o⁻¹).mp
         ((oddCoreIn H).inv_mem ho)
-    apply mem_of_sq_mem hodd
+    apply Sec11.mem_of_sq_mem hodd
     have hsq : (o * n) ^ 2 = o * (σ.x * o⁻¹ * σ.x⁻¹) :=
       calc (o * n) ^ 2 = (o * n) * (σ.x * (o * n) * σ.x⁻¹)⁻¹ := by
             rw [hxv, inv_inv, pow_two]
@@ -334,15 +338,15 @@ theorem normalizer_genP_mem_familyL (hF : σ.ChapterIIFacts) (homni : Omnibus Δ
     exact (oddCoreIn H).mul_mem ho hxo
   have hR₁p : IsPGroup r (F ⊓ H : Subgroup G) := hFp.to_le inf_le_left
   have hR₁odd : Odd (Nat.card (F ⊓ H : Subgroup G)) :=
-    odd_card_of_isPGroup Δ.prime Δ.ne_two hR₁p
-  have hXR : X < F ⊓ H := lt_inf_normalizer hFp hlt
+    odd_card_of_pgroup_ne_two Δ.prime Δ.ne_two hR₁p
+  have hXR : X < F ⊓ H := fail614_lt_inf_normalizer hFp hlt
   have hR₁O : F ⊓ H ≤ oddCoreIn H := by
     have hTR : σ.T ≤ Subgroup.normalizer ((F ⊓ H : Subgroup G) : Set G) := fun t ht =>
       mem_normalizer_inf (T_le_normalizer_genP hσ ht) (Subgroup.le_normalizer (hTH ht))
     have hR₁C : F ⊓ H ⊓ σ.C = ⊥ :=
       eq_bot_iff.mpr ((inf_le_inf_right σ.C inf_le_left).trans (genP_inf_C Δ hFp).le)
     refine le_of_comp_subset hσ hR₁odd hTR hR₁C fun i u hu => ?_
-    have hodd := odd_orderOf_of_mem hR₁odd hu.1
+    have hodd := odd_orderOf_of_odd_card hR₁odd hu.1
     have hi : i = 0 ∨ i = 1 ∨ i = 2 := by fin_cases i <;> simp
     rcases hi with rfl | rfl | rfl
     · exact hXO (hPX (comp_subset_Ps hσ Δ hFp hF homni hUK 0
@@ -368,7 +372,7 @@ theorem normalizer_genP_mem_familyL (hF : σ.ChapterIIFacts) (homni : Omnibus Δ
   have hPX' : Δ.P ⊔ X ∈ signalizersPerm H σ.T σ.C r := by
     have hp : IsPGroup r (Δ.P ⊔ X : Subgroup G) :=
       hUmax.1.1.2.1.to_le (sup_le_sup_left hXF _)
-    refine ⟨⟨sup_le (hPC.trans hCH) Subgroup.le_normalizer, hp, fun t ht => mem_normalizer_sup
+    refine ⟨⟨sup_le (hPC.trans hCH) Subgroup.le_normalizer, hp, fun t ht => b5_mem_normalizer_sup
       ?_ (hCX ((σ.T_le_C hσ) ht)), inf_T_eq_bot hσ Δ.prime Δ.ne_two hp⟩,
       mul_comm_sup_of_le hPC hCX⟩
     exact Subgroup.centralizer_le_normalizer _
@@ -404,7 +408,7 @@ theorem normalizer_genP_mem_familyL (hF : σ.ChapterIIFacts) (homni : Omnibus Δ
     exact hR₀
   have hDR : σ.D ≤ Subgroup.normalizer ((F ⊓ H : Subgroup G) : Set G) := fun g hg =>
     mem_normalizer_inf (D_le_normalizer_genP hσ Δ hg) (Subgroup.le_normalizer (hDH hg))
-  have hR₁L := h462 H hHX (F ⊓ H) (ne_bot_of_le_ne_bot (Ps_ne_bot Δ) (hPX.trans hXR.le)) hR₁p
+  have hR₁L := h462 H hHX (F ⊓ H) (ne_bot_of_le_ne_bot (Sec11.Ps_zero_ne_bot Δ) (hPX.trans hXR.le)) hR₁p
     hR₁O hDR (subset_normalizer_mul hR₁S (le_normalizer_oddCoreIn H))
     ⟨F ⊓ H, hR₁S, Subgroup.le_normalizer⟩
   have hR₁X : F ⊓ H ∈ 𝓧 := ⟨inf_le_left, fun c hc => mem_normalizer_inf (hCK hc)

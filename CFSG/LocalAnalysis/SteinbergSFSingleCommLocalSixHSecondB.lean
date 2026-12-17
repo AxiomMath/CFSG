@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.SteinbergSFSingleCommLocalSixHSecond
 public import CFSG.LocalAnalysis.SteinbergSFSingleCommLocalSixHCenterB
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -24,10 +29,6 @@ omit [Finite G] [Finite K] in
 theorem sixH_h8_t_ne_one (h : FullCenter.FCHyp L K n φ t) : t ≠ 1 := by
   intro ht
   exact h.not_conj 1 (by simp [ht])
-
-omit [Finite G] [Finite K] in
-theorem sixH_h8_t_mul_t (h : FullCenter.FCHyp L K n φ t) : t * t = 1 :=
-  h.setup.t_mul_t
 
 theorem sixH_h8_Mhat_le_Tplus (hS : SCSetting L K n φ t i) :
     Mhat φ t i i ≤ Tplus φ t i := by
@@ -120,7 +121,7 @@ theorem sixH_h8_S_le_Tplus (hS : SCSetting L K n φ t i) (h7 : H7Concl φ t i) :
 
 theorem sixH_h8_card_S (hS : SCSetting L K n φ t i) (h7 : H7Concl φ t i) :
     Nat.card (S φ t i) = Nat.card K ^ 10 := by
-  have hcard := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer
+  have hcard := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
     (sixH_h8_hBN hS h7)
   have c1 : Nat.card (Mhat φ t i i) = Nat.card K ^ 7 :=
     SixF.card_Mhat hS.fc i hS.ne_bot hS.eq_bot
@@ -180,7 +181,7 @@ theorem sixH_h8_inf_t (hS : SCSetting L K n φ t i) (h7 : H7Concl φ t i) :
   obtain ⟨hxS, hxt⟩ := Subgroup.mem_inf.mp hx
   obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hxt
   rw [Subgroup.mem_bot]
-  rcases RootAxisTwoCore.zpow_eq_one_or_eq (sixH_h8_t_mul_t hS.fc) k with h | h
+  rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq (SixF.t_mul_t hS.fc) k with h | h
   · rw [hk] at h
     exact h
   · rw [hk] at h
@@ -196,10 +197,10 @@ theorem sixH_h8_sup_t (hS : SCSetting L K n φ t i) (h7 : H7Concl φ t i)
       (NextCores.t_mem_P₂ hS.fc i hS.ne_bot hS.eq_bot)
   have htZ : zpowers t ≤ normalizer ((S φ t i : Subgroup G) : Set G) :=
     zpowers_le.mpr (sixH_h8_t_mem_normalizer_S hS)
-  have hcard := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer htZ
+  have hcard := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf htZ
   have ht2 : Nat.card (zpowers t) = 2 := by
     rw [Nat.card_zpowers]
-    exact orderOf_eq_prime (by rw [pow_two]; exact sixH_h8_t_mul_t hS.fc)
+    exact orderOf_eq_prime (by rw [pow_two]; exact SixF.t_mul_t hS.fc)
       (sixH_h8_t_ne_one hS.fc)
   rw [sixH_h8_inf_t hS h7, Subgroup.card_bot, ht2, sixH_h8_card_S hS h7, mul_one] at hcard
   have hX : Nat.card (S φ t i ⊔ zpowers t : Subgroup G) = 2 * Nat.card K ^ 10 :=
@@ -222,18 +223,6 @@ theorem sixH_h8 (hS : SCSetting L K n φ t i) (hM2 : ∀ x ∈ Mc φ t i, x * x 
   unfold H8Concl
   exact ⟨sixH_h8_inf_P2 hS, sixH_h8_one_two hS, sixH_h8_card_S hS h7,
     sixH_h8_sup_t hS h7 hM2, sixH_h8_inf_t hS h7, sixH_h8_normal hS h7 hM2⟩
-
-theorem sixH_h9_axis_cases (i k : Axis) : k = i ∨ k = i.swap := by
-  cases i <;> cases k <;> simp [Axis.swap]
-
-theorem sixH_h9_swap_swap (i : Axis) : i.swap.swap = i := by cases i <;> rfl
-
-omit [Finite G] [Finite K] in
-theorem sixH_h9_U_central (h1 : H1Concl φ t i) {u g : G} (hu : u ∈ U φ i)
-    (hg : g ∈ Tplus φ t i) : g * u = u * g := by
-  rw [← h1] at hu
-  obtain ⟨c, hc, rfl⟩ := Subgroup.mem_map.mp hu
-  exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hc ⟨g, hg⟩)
 
 omit [Finite G] in
 theorem sixH_h9_Cu {T N : Subgroup G} (hN : ∀ u ∈ N, ∀ g ∈ T, g * u = u * g) (y : G) :
@@ -279,7 +268,7 @@ theorem sixH_h9_comm (hS : SCSetting L K n φ t i) (hM2 : ∀ x ∈ Mc φ t i, x
   have hBT : Bstar φ t i ≤ Tplus φ t i := hB.1
   have hMB : Mc φ t i ≤ Bstar φ t i := le_sup_left
   obtain ⟨C, hC⟩ := sixH_h9_Cu (T := Tplus φ t i) (N := U φ i)
-    (fun u hu g hg => sixH_h9_U_central h1 hu hg) m
+    (fun u hu g hg => sixH_h6_U_central h1 hu hg) m
   have hK : ∀ k : Axis, Kc φ t k ≤ C := by
     intro k z hz
     have hzB : z ∈ Bstar φ t i := by
@@ -289,8 +278,8 @@ theorem sixH_h9_comm (hS : SCSetting L K n φ t i) (hM2 : ∀ x ∈ Mc φ t i, x
         · exact le_sup_right
       exact (le_sup_right : Kstar φ t ≤ Bstar φ t i) (hk hz)
     refine (hC z).mpr ⟨hBT hzB, ?_⟩
-    rcases sixH_h9_axis_cases i k with rfl | rfl
-    · exact h3.1 z (sixH_h4a_K_le_Mhat hS hz) m ((le_sup_left : Mc φ t k ≤ Mhat φ t k k) hm)
+    rcases CFSG.LocalAnalysis.SymplecticFourStandard.SingleComm.eq_or_eq_swap i k with rfl | rfl
+    · exact h3.1 z (sixK_k2_aux_K_le_Mhat hS hz) m ((le_sup_left : Mc φ t k ≤ Mhat φ t k k) hm)
     · have hc : z * m = m * z :=
         h6 z hz m ((le_sup_left : Mc φ t i ≤ Mhat φ t i i.swap) hm)
       have e : z⁻¹ * m⁻¹ * z * m = (m * z)⁻¹ * (z * m) := by group
@@ -306,7 +295,7 @@ theorem sixH_h9_comm (hS : SCSetting L K n φ t i) (hM2 : ∀ x ∈ Mc φ t i, x
 
 theorem sixH_h9_A_le_normalizer (h : FullCenter.FCHyp L K n φ t) (i : Axis) :
     A φ i.swap ≤ normalizer (A φ i : Set G) :=
-  sixH_h5_le_normalizer_of_conj fun _ hx _ ha =>
+  W_le_normalizer_of fun _ hx _ ha =>
     FullCenterWeyl.conj_H_mem_A h i (FullCenterWeyl.A_le_H h _ hx) ha
 
 omit [Finite G] [Finite K] in
@@ -386,7 +375,7 @@ theorem sixH_h9_mem_M (hS : SCSetting L K n φ t i) (hM2 : ∀ x ∈ Mc φ t i, 
   have hab : ∀ y ∈ Bstar φ t i, (a * b)⁻¹ * y⁻¹ * (a * b) * y ∈ U φ i := by
     intro y hy
     obtain ⟨C, hC⟩ := sixH_h9_Cu (T := Tplus φ t i) (N := U φ i)
-      (fun u hu g hg => sixH_h9_U_central h1 hu hg) y
+      (fun u hu g hg => sixH_h6_U_central h1 hu hg) y
     have hxC : m * (a * b) ∈ C := (hC _).mpr ⟨hBT hxB, hx y hy⟩
     have hmC : m ∈ C :=
       (hC _).mpr ⟨hBT hmB, sixH_h9_comm hS hM2 h1 h2a h3 h6 hm hy⟩
@@ -403,7 +392,7 @@ theorem sixH_h9_mem_M (hS : SCSetting L K n φ t i) (hM2 : ∀ x ∈ Mc φ t i, 
     have hbT : b ∈ Tplus φ t i := hBT (sixH_h9_A_le_Bstar _ hb)
     have hcU : a⁻¹ * y⁻¹ * a * y ∈ U φ i := by
       have e : a⁻¹ * y⁻¹ * a * y = b * (b⁻¹ * (a⁻¹ * y⁻¹ * a * y) * b) * b⁻¹ := by group
-      rw [e, sixH_h9_U_central h1 hu hbT, mul_inv_cancel_right]
+      rw [e, sixH_h6_U_central h1 hu hbT, mul_inv_cancel_right]
       exact hu
     have hS1 := sixH_s1_pairing i ha haZ hy hyZ
     exact sixH_h9_not_mem_U hS1.2.1 hS1.2.2 hcU
@@ -413,7 +402,7 @@ theorem sixH_h9_mem_M (hS : SCSetting L K n φ t i) (hM2 : ∀ x ∈ Mc φ t i, 
     have hu := hab y (sixH_h9_A_le_Bstar _ hy)
     have hac : a * y = y * a := FullCenterRadical.A_mul_comm hS.fc i ha hy
     rw [sixH_h9_comm_mul_left hac] at hu
-    have hS1 := sixH_s1_pairing i.swap hb hbZ (by rw [sixH_h9_swap_swap]; exact hy) hyZ
+    have hS1 := sixH_s1_pairing i.swap hb hbZ (by rw [FullCenterMutual.swap_swap_axis]; exact hy) hyZ
     exact sixH_h9_not_mem_U hS1.2.1 hS1.2.2 hu
   exact mul_mem hm (mul_mem (hZM haZ) (hZM hbZ))
 
@@ -429,7 +418,7 @@ theorem sixH_h9 (hS : SCSetting L K n φ t i) (hM2 : ∀ x ∈ Mc φ t i, x * x 
   rw [Subgroup.normal_subgroupOf_iff_le_normalizer hMT]
   have hBN : Tplus φ t i ≤ normalizer (Bstar φ t i : Set G) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hBT).mp hB.2.1
-  refine sixH_h5_le_normalizer_of_conj fun g hg x hx => ?_
+  refine W_le_normalizer_of fun g hg x hx => ?_
   have hxB : x ∈ Bstar φ t i := hMB hx
   refine sixH_h9_mem_M hS hM2 h1 h2a h3 h6
     ((Subgroup.mem_normalizer_iff.mp (hBN hg) x).mp hxB) fun y hy => ?_
@@ -438,7 +427,7 @@ theorem sixH_h9 (hS : SCSetting L K n φ t i) (hM2 : ∀ x ∈ Mc φ t i, x * x 
   have hc := sixH_h9_comm hS hM2 h1 h2a h3 h6 hx hy'
   have e : (g * x * g⁻¹)⁻¹ * y⁻¹ * (g * x * g⁻¹) * y =
       g * (x⁻¹ * (g⁻¹ * y * g)⁻¹ * x * (g⁻¹ * y * g)) * g⁻¹ := by group
-  rw [e, sixH_h9_U_central h1 hc hg, mul_inv_cancel_right]
+  rw [e, sixH_h6_U_central h1 hc hg, mul_inv_cancel_right]
   exact hc
 
 omit [Finite G] [CharP K 2] [Finite K] in
@@ -517,7 +506,7 @@ theorem sixH_h10_central_M (hS : SCSetting L K n φ t i) (h1 : H1Concl φ t i)
       _ = (m * m')⁻¹ * u⁻¹ * (u * (m * m')) := by rw [hz u huH]
       _ = 1 := by group
   have e3 : m'⁻¹ * (m⁻¹ * u⁻¹ * m * u) * m' = m⁻¹ * u⁻¹ * m * u := by
-    rw [mul_assoc, ← sixH_h9_U_central h1 hdU hm'T, inv_mul_cancel_left]
+    rw [mul_assoc, ← sixH_h6_U_central h1 hdU hm'T, inv_mul_cancel_left]
   rw [e3] at e1
   have hd : m⁻¹ * u⁻¹ * m * u ∈ Wk φ t i.swap := by
     have h := eq_inv_of_mul_eq_one_left (e1.symm.trans e2)
@@ -683,7 +672,7 @@ theorem sixH_h10_A_le_sq (hS : SCSetting L K n φ t i) (h2a : H2aConcl φ t i)
   have hPT : P φ ≤ Tplus φ t i :=
     (le_sup_left : P φ ≤ Q φ t).trans ((SixG.Q_le_Tbar hS.fc i).trans le_sup_left)
   have hUA : U φ i ≤ A φ i.swap :=
-    pull_mono φ ((FullCenter.rootU_le_center i).trans (FullCenter.center_le_rootA i.swap))
+    pull_mono φ ((OneAxisRadical.rootU_le_center i).trans (FullCenter.center_le_rootA i.swap))
   have hUsq : U φ i ≤ closure {x : G | ∃ y ∈ Mhat φ t i i.swap, x = y * y} := by
     rw [← h2a.sq_M]
     exact Subgroup.closure_mono fun x ⟨y, hy, hx⟩ =>
@@ -719,7 +708,7 @@ theorem sixH_h10_sq (hS : SCSetting L K n φ t i) (hM2 : ∀ x ∈ Mc φ t i, x 
     have hTN : Tplus φ t i ≤ normalizer ((Mhat φ t i i.swap : Subgroup G) : Set G) :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer h7.2.1).mp h7.2.2.1
     have hTA : Tplus φ t i ≤ normalizer (A φ i.swap : Set G) := by
-      refine sixH_h5_le_normalizer_of_conj fun g hg c hc => ?_
+      refine W_le_normalizer_of fun g hg c hc => ?_
       rw [← h] at hc ⊢
       exact sixH_h10_sq_conj (hTN hg) hc
     have hle : Tplus φ t i ≤ T₀ φ t i.swap := by

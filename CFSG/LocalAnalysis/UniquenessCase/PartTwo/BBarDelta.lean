@@ -6,6 +6,8 @@ public import CFSG.Quasithin.EmptyFaithful.S152N2Fix
 public import CFSG.Quasithin.Vol2.Ch9Sec2SL
 public import CFSG.Quasithin.AppendixH.H9.H92.RadCard.ElemAbelianMap
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.LocalAnalysis.UniquenessCase.PartTwo.DefsModule
 
 public section
 
@@ -124,7 +126,7 @@ theorem odd_card_center_of_mulEquiv_of_isSimpleGroup {A B : Type*} [Group A] [Gr
   have hperfect : ⁅(⊤ : Subgroup A), (⊤ : Subgroup A)⁆ = ⊤ := by
     simpa [commutator_def] using hperf
   have hcenterA : Subgroup.center A = ⊥ :=
-    CFSG.Quasithin.H13.Ch9.center_eq_bot_of_commutator_eq_top hperfect
+    center_eq_bot_of_commutator_eq_top hperfect
   have hcenter : Subgroup.center B = ⊥ := by
     have h := Subgroup.map_center_eq e
     rw [hcenterA, Subgroup.map_bot] at h
@@ -142,7 +144,7 @@ theorem bParam_le_of_normal {W : Type} [CommGroup W] [Finite W]
   · refine csSup_le hne ?_
     rintro k ⟨hk0, A, hA, hneA⟩
     obtain ⟨g, hgY, hle⟩ := exists_conj_le_of_quasithin_isSylowIn hT hA.1
-      (E3.isPGroup_of_isElemAbelian2 hA.2.2.1)
+      (IsElemAbelian2.isPGroup hA.2.2.1)
     have hYconj : Y.map (MulAut.conj g).toMonoidHom = Y :=
       Subgroup.mem_normalizer_iff_map_conj_eq.1 (Subgroup.le_normalizer hgY)
     have hLconj : L.map (MulAut.conj g).toMonoidHom = L :=
@@ -161,7 +163,7 @@ theorem bParam_le_of_normal {W : Type} [CommGroup W] [Finite W]
       rw [← hconj] at hbot
       exact (Subgroup.map_eq_bot_iff_of_injective _ (MulAut.conj g).injective).1 hbot
     exact le_bParam hk0 hA' hne'
-  · rw [Set.not_nonempty_iff_eq_empty.1 hne, csSup_empty]
+  · rw [Set.not_nonempty_iff_eq_empty.1 hne, sSup_empty]
     exact Nat.zero_le _
 
 theorem bBar_le_of_sup_bound {D : Data G} {V₀ V : Subgroup G} (hV : Hyp125 D V₀ V)

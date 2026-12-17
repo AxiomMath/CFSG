@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.Uniqueness.SU.KI6BCase1
+import CFSG.Shared.Assembly.Subnormal
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -30,14 +32,14 @@ theorem Cfg.layer_eq_sup_of_two (h : Cfg H T H₀) {K₁ K₂ : Subgroup H} (hK�
   have hsub : ({K₁, K₂} : Set (Subgroup H)) ⊆ {L : Subgroup H | Open.IsComponentOf L ⊤} := by
     intro L hL
     rcases hL with rfl | rfl
-    · exact isComponentOf_top_of_isComponent hK₁
-    · exact isComponentOf_top_of_isComponent hK₂
+    · exact LocalAnalysis.UniquenessCase.PartOne.Section8.g211_isComponentOf_top_of_isComponent hK₁
+    · exact LocalAnalysis.UniquenessCase.PartOne.Section8.g211_isComponentOf_top_of_isComponent hK₂
   have hcard : ({K₁, K₂} : Set (Subgroup H)).ncard = 2 := Set.ncard_pair hne.symm
   have heq := Set.eq_of_subset_of_ncard_le hsub (by rw [hcard]; exact hbound.2) (Set.toFinite _)
   apply le_antisymm
   · refine sSup_le fun L hL => ?_
     have : L ∈ ({K₁, K₂} : Set (Subgroup H)) := by
-      rw [heq]; exact isComponentOf_top_of_isComponent hL
+      rw [heq]; exact LocalAnalysis.UniquenessCase.PartOne.Section8.g211_isComponentOf_top_of_isComponent hL
     rcases this with rfl | rfl
     · exact le_sup_left
     · exact le_sup_right
@@ -69,7 +71,7 @@ theorem Cfg.generalizedFitting_eq_sup_of_two (F : KI6BFacts) (h : Cfg H T H₀)
     have hyC : y ∈ centralizer (K₁ : Set H) := by
       rw [Subgroup.mem_centralizer_iff]
       intro k hk
-      exact components_commute hK₁ hK₂ hne.symm k hk y hyK
+      exact RankThree.GF2n.Stroth80.comm_of_ne_component hK₁ hK₂ hne.symm k hk y hyK
     have hwC : w ∈ centralizer (K₁ : Set H) := by
       rw [Subgroup.mem_centralizer_iff]
       intro k hk
@@ -93,15 +95,15 @@ theorem Cfg.mem_generalizedFitting_of_involution (F : KI6BFacts) (h : Cfg H T H�
   obtain ⟨k₁, hk₁, hc₁⟩ := h.exists_inner F hr htc ht2 hK₁ hK₁H huT hu2
   obtain ⟨k₂, hk₂, hc₂⟩ := h.exists_inner F hr htc ht2 hK₂ hK₂H huT hu2
   have hcomm12 : ∀ a ∈ K₂, ∀ b ∈ K₁, a * b = b * a := fun a ha b hb =>
-    (components_commute hK₁ hK₂ hne.symm b hb a ha).symm
+    (RankThree.GF2n.Stroth80.comm_of_ne_component hK₁ hK₂ hne.symm b hb a ha).symm
   have hK₂C : K₂ ≤ centralizer (K₁ : Set H) := fun x hx => by
     rw [Subgroup.mem_centralizer_iff]
     intro k hk
-    exact components_commute hK₁ hK₂ hne.symm k hk x hx
+    exact RankThree.GF2n.Stroth80.comm_of_ne_component hK₁ hK₂ hne.symm k hk x hx
   have hK₁C : K₁ ≤ centralizer (K₂ : Set H) := fun x hx => by
     rw [Subgroup.mem_centralizer_iff]
     intro k hk
-    exact (components_commute hK₁ hK₂ hne.symm x hx k hk).symm
+    exact (RankThree.GF2n.Stroth80.comm_of_ne_component hK₁ hK₂ hne.symm x hx k hk).symm
   set w : H := u * k₁⁻¹ * k₂⁻¹ with hw
   have hw1 : w ∈ centralizer (K₁ : Set H) :=
     Subgroup.mul_mem _ hc₁ (Subgroup.inv_mem _ (hK₂C hk₂))

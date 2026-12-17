@@ -5,8 +5,9 @@ public import Mathlib.Basic.Finite.Defs
 
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderGlauberman.Defs
-import CFSG.ThirdParty.QiuzhenCFSG.BenderGlauberman.FinalTheorem
 import all CFSG.ThirdParty.QiuzhenCFSG.BenderGlauberman.Lemma19
+import CFSG.ThirdParty.QiuzhenCFSG.BenderGlauberman.TheoremBProof
+import CFSG.ThirdParty.QiuzhenCFSG.BenderGlauberman.TheoremC
 
 namespace CFSG
 end CFSG

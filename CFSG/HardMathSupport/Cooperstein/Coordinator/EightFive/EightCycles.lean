@@ -11,30 +11,30 @@ open Equiv Equiv.Perm
 theorem exists_isThreeCycle_commute_commute {n : ℕ} (hn : 8 ≤ n) {σ τ : Perm (Fin n)}
     (hσ : σ.IsThreeCycle) (hτ : τ.IsThreeCycle) :
     ∃ ρ : Perm (Fin n), ρ.IsThreeCycle ∧ Commute ρ σ ∧ Commute ρ τ := by
-  by_cases hd : _root_.Disjoint σ.support τ.support
-  · exact ⟨σ, hσ, Commute.refl σ, (disjoint_iff_disjoint_support.2 hd).commute⟩
+  by_cases hd : _root_.Disjoint σ.supportFinset τ.supportFinset
+  · exact ⟨σ, hσ, Commute.refl σ, (disjoint_iff_disjoint_supportFinset.2 hd).commute⟩
   · obtain ⟨i, hi⟩ := Finset.not_disjoint_iff_nonempty_inter.1 hd
-    have hcard : (σ.support ∪ τ.support).card ≤ 5 := by
-      have h1 := Finset.card_union_add_card_inter σ.support τ.support
-      have h2 : 1 ≤ (σ.support ∩ τ.support).card := Finset.card_pos.2 ⟨i, hi⟩
-      rw [hσ.card_support, hτ.card_support] at h1
+    have hcard : (σ.supportFinset ∪ τ.supportFinset).card ≤ 5 := by
+      have h1 := Finset.card_union_add_card_inter σ.supportFinset τ.supportFinset
+      have h2 : 1 ≤ (σ.supportFinset ∩ τ.supportFinset).card := Finset.card_pos.2 ⟨i, hi⟩
+      rw [hσ.card_supportFinset, hτ.card_supportFinset] at h1
       omega
-    have hcompl : 2 < (σ.support ∪ τ.support)ᶜ.card := by
+    have hcompl : 2 < (σ.supportFinset ∪ τ.supportFinset)ᶜ.card := by
       rw [Finset.card_compl, Fintype.card_fin]
       omega
     obtain ⟨a, b, c, ha, hb, hc, hab, hac, hbc⟩ := Finset.two_lt_card_iff.1 hcompl
-    have hsub : (swap a b * swap a c).support ⊆ (σ.support ∪ τ.support)ᶜ := by
+    have hsub : (swap a b * swap a c).supportFinset ⊆ (σ.supportFinset ∪ τ.supportFinset)ᶜ := by
       intro x hx
-      have hx' := support_mul_le (swap a b) (swap a c) hx
-      rw [support_swap hab, support_swap hac] at hx'
+      have hx' := supportFinset_mul_subset (swap a b) (swap a c) hx
+      rw [supportFinset_swap hab, supportFinset_swap hac] at hx'
       simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton] at hx'
       rcases hx' with (rfl | rfl) | (rfl | rfl) <;> assumption
     have hdσ : (swap a b * swap a c).Disjoint σ := by
-      rw [disjoint_iff_disjoint_support]
+      rw [disjoint_iff_disjoint_supportFinset]
       exact Finset.disjoint_left.2 fun x hx hxσ =>
         Finset.mem_compl.1 (hsub hx) (Finset.mem_union_left _ hxσ)
     have hdτ : (swap a b * swap a c).Disjoint τ := by
-      rw [disjoint_iff_disjoint_support]
+      rw [disjoint_iff_disjoint_supportFinset]
       exact Finset.disjoint_left.2 fun x hx hxτ =>
         Finset.mem_compl.1 (hsub hx) (Finset.mem_union_right _ hxτ)
     exact ⟨_, isThreeCycle_swap_mul_swap_same hab hac hbc, hdσ.commute, hdτ.commute⟩

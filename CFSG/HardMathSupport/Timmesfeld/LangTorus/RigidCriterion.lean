@@ -38,7 +38,7 @@ theorem bigComponentSet_subset_Γ (S : LangSetup τ L p) (D₁ : Subgroup (ModGL
     bigComponentSet S D₁ ⊆ S.Γ := by
   rintro x ⟨a, -, -, i, -, hx⟩
   exact (inf_le_right : rationalSpan S.ρ S.Γ (rootCharHom a) i ≤ S.Γ)
-    (commutator_self_le_self _ hx)
+    (Subgroup.commutator_le_self _ hx)
 
 theorem rigidTestSet_subset_Γ (S : LangSetup τ L p) {D₁ : Subgroup (ModGL τ L)} (hD₁E : D₁ ≤ S.E) :
     rigidTestSet S D₁ ⊆ S.Γ := by
@@ -73,7 +73,7 @@ theorem setupRigid_of_model_gen (S : LangSetup τ L p) {K : Type} [Field K] [Fin
       baseChangeGL (algebraMap K L) (Units.map (entrywiseHom σ.toRingHom) g) =
         Units.map (entrywiseHom σ') (baseChangeGL (algebraMap K L) g) := fun g => by
     have h1 : σ'.comp (algebraMap K L) = (algebraMap K L).comp σ.toRingHom := RingHom.ext hσ'ι
-    rw [units_map_entrywiseHom_eq_baseChangeGL_self, units_map_entrywiseHom_eq_baseChangeGL_self,
+    rw [Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
       baseChangeGL_baseChangeGL, baseChangeGL_baseChangeGL, h1]
   obtain ⟨z, hz⟩ : ∃ z : ModGL τ L, z = S.D.g0⁻¹ * baseChangeGL (algebraMap K L) y *
       Units.map (entrywiseHom σ') S.D.g0 := ⟨_, rfl⟩
@@ -161,9 +161,9 @@ theorem setupRigid_of_descends_E78 (S : LangSetup τ L p) (hτ : τ = .E7 ∨ τ
   obtain ⟨g, a, σ, ε, hα⟩ := (ordinary_E_exact_automorphism_normal_form τ hτ' K).2.2 α
   have hQ : exactQ τ K ε = 1 := by rcases hτ with rfl | rfl <;> rfl
   refine ⟨(g : ModGL τ K) * rootDiagUnit τ a, σ, ?_, fun h => ?_⟩
-  · rw [map_mul, baseChangeGL_rootDiagUnit]
+  · rw [map_mul, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
     exact mul_mem (LieType.Chevalley.baseChangeGL_mem_adjointGroup _ g.2)
-      (torusGroup_le_adjointGroup' (rootDiagUnit_mem_torusGroup _))
+      (LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (rootDiagUnit_mem_torusGroup _))
   · rw [hα h, hQ, mul_one, inv_one, mul_one, mul_inv_rev]
     group
 

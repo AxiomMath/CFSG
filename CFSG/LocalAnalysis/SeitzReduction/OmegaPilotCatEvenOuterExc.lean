@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotCatEvenOuter
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotCatEvenExc
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
 
 public section
 
@@ -19,7 +20,7 @@ theorem no_omega_component_of_excInput {m : ℕ} (hdet : OmegaEvenTypeDetAt m) {
     (hσ : orderOf σ = 2) (hout : σ ∉ (MulAut.conj : S →* MulAut S).range) {t : StatedLieTag}
     (ht : t = .POmegaPlus ∨ t = .POmegaMinus) {f : ℕ} {D : Subgroup (fixedSubgroup σ)}
     (hD : IsComponent D) (hDm : LieModel (D ⧸ center D) t m 2 f) : False := by
-  have hP := LocalAnalysis.ComponentInitial.isPComponent_two_of_isComponent hD
+  have hP := GH74.E2.isPComponent_two_of_component hD
   have hX := h S n e hadm hmS σ hσ hout D hP
   have hZ : Open.fusionZStar D = center D :=
     ComponentClassification.CatLeaf.fusionZStar_eq_center_of_quasisimple hD.1
@@ -27,11 +28,11 @@ theorem no_omega_component_of_excInput {m : ℕ} (hdet : OmegaEvenTypeDetAt m) {
   let E : D ⧸ Open.fusionZStar D ≃* D ⧸ center D := QuotientGroup.quotientMulEquivOfEq hZ
   rcases hX with ⟨τ', e', hτ', hadm', hm'⟩ | hU
   · obtain ⟨-, h0, -⟩ :=
-      hdet (D ⧸ center D) t f τ' 0 e' ht hDm hadm' (LieType.CurtisTits.lieModel_of_mulEquiv E hm')
+      hdet (D ⧸ center D) t f τ' 0 e' ht hDm hadm' (LieModel.of_mulEquiv E hm')
     have := four_le_of_lieModel_POmega ht hDm
     omega
   · have h1 := GH74.card_of_lieModel_PSU (by norm_num) (by norm_num)
-      (LieType.CurtisTits.lieModel_of_mulEquiv E hU)
+      (LieModel.of_mulEquiv E hU)
     rw [show Open.ordTwistedA (3 - 1) (3 ^ 1) = 6048 by decide] at h1
     have h12 := two_pow_twelve_dvd_card_of_lieModel_POmega ht hDm
     rw [h1] at h12

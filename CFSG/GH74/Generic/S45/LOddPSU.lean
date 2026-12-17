@@ -41,27 +41,25 @@ public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalStandardFormsRegular
 public import CFSG.LocalAnalysis.ComponentInitial.ProjectiveEigenspaceComponent
 public import CFSG.LocalAnalysis.ComponentInitial.SylowPointRecovery
 public import CFSG.LocalAnalysis.QuasithinUnique.Setting
-public import CFSG.Permutation.AlternatingAutomorphism
 public import CFSG.Sporadic.Bridge.LyData
 public import CFSG.Sporadic.Bridge.TableSurj
 public import CFSG.Sporadic.HN.LevelChainSpec
 public import CFSG.Sporadic.Ly.ActionBase
-public import CFSG.Sporadic.Ly.CertificateBase
 public import CFSG.Sporadic.Ly.FaithSpec
 public import CFSG.Sporadic.Ly.OrbitSpec
 public import CFSG.Sporadic.Ly.Simple
-public import CFSG.Sporadic.LyBase
-public import CFSG.Sporadic.McL
 public import CFSG.Sporadic.Presentation.Common
-public import CFSG.Sporadic.Presentation.Ly
 public import CFSG.Sporadic.Schreier.LyChain11
-public import Certificates.Certificate3085Base
 public import Certificates.Kernel.J4Count.FixC
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
 public import Certificates.Kernel.SporSch.J4S.NoCP
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
+public import CFSG.Sporadic.Presentation.LyInputs
 
 public section
 
@@ -74,21 +72,13 @@ open CFSG.ComponentClassification.OuterAutomorphisms (inner_normal)
 
 local notation "Inn" => CFSG.ComponentClassification.OuterAutomorphisms.inner
 
-theorem isComponentOf_of_normal_inf' {G : Type*} [Group G] {T H B : Subgroup G} (hT : T.Normal)
-    (hB : CFSG.Assembly.IsComponentOf B (T ⊓ H)) : CFSG.Assembly.IsComponentOf B H := by
-  refine ⟨hB.1.trans inf_le_right, CFSG.LocalAnalysis.ComponentInitial.assembly_isSubnormal_trans
-    hB.2.1 (CFSG.Assembly.IsSubnormal.step inf_le_right ?_ (CFSG.Assembly.IsSubnormal.refl H)),
-    hB.2.2⟩
-  rw [inf_subgroupOf_right]
-  exact hT.subgroupOf H
-
 theorem psu_ge_five_false {S : Type} [Group S] [Finite S] (hS : IsSimpleGroup S)
     (hnab : ∃ a b : S, a * b ≠ b * a) {p f n : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f)
     (hn : 5 ≤ n) (hM : LieModel S .PSU n p f) {ya : MulAut S} {Lb : Subgroup S} {q : ℕ}
     (hQ : QData S ya Lb q) : False := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hZ : Subgroup.center S = ⊥ := center_eq_bot_of_simple_nonab hS hnab
+  have hZ : Subgroup.center S = ⊥ := center_eq_bot_of_simple' hS hnab
   obtain ⟨L', hL', ⟨eLb⟩⟩ := exists_component_conj hZ ya hQ.le hQ.sub hQ.simple hQ.nonab
   have hι : Function.Injective (MulAut.conj : S →* MulAut S) := by
     intro g g' h
@@ -125,11 +115,11 @@ theorem psu_ge_five_false {S : Type} [Group S] [Finite S] (hS : IsSimpleGroup S)
   have ha : orderOf ya = 2 := orderOf_eq_prime (by rw [pow_two]; exact hQ.sq) hQ.ne
   have hLW : L' ≤ Inn S := hL'.1.trans inf_le_left
   have hL : CFSG.Assembly.IsComponentOf L' (Subgroup.centralizer ({ya} : Set (MulAut S))) :=
-    isComponentOf_of_normal_inf' (inner_normal S) hL'
+    LocalAnalysis.ComponentInitial.isComponentOf_of_normal_inf (inner_normal S) hL'
   have hs : SmallSource L' := (smallSource_iff L').2 ((smallType_congr eLb).1 hQ.smallQ8.1)
   exact CFSG.ComponentClassification.OddClassSelector.su_family_false (A := MulAut S)
     (W := Inn S) hWs hWnab hCW ha hLW hL hs hp hp2 hf hn
-    (CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e hM)
+    (LieModel.of_mulEquiv e hM)
 
 theorem oddRow_psu_ge_five {K : Type} [Group K] [Finite K] {y : MulAut K} {L : Subgroup K}
     (hyp : Hyp1310 K y L) {r n f : ℕ} (hr2 : r ≠ 2) (hn : 5 ≤ n)

@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartOne.Q1327S.Center
 public import CFSG.RankThree.PartOne.Census3.NativeForm
 public import CFSG.RankThree.PartOne.KF.F128SU
 import CFSG.RankThree.PartTwo.Sec4.Census.Item43Narrow
+import CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.Models
 
 public section
 
@@ -84,7 +85,7 @@ theorem five_dvd_center_cases (hGA : CFSG.Open.GriessAllModelsStatement) {Q : Ty
       have hdvd' : Nat.card (center Q) ∣
           CFSG.RankThree.PartTwo.Sec4.Census.tableOrder .PSU 5 2 q.exponent :=
         CFSG.RankThree.PartTwo.Sec4.Census.card_center_dvd_tableOrder hGA' hq (MulEquiv.refl _)
-          (CFSG.RankThree.PartTwo.Sec4.Census.lieModel_of_statedClassicalModel hmod)
+          (Quasithin.B69K.OddCovers.lieModel_of_stated hmod)
       have htab : CFSG.RankThree.PartTwo.Sec4.Census.tableOrder .PSU 5 2 q.exponent =
           Nat.gcd 5 (2 ^ q.exponent + 1) := by
         have := exceptionalOrders_psu (n := 5) (f := q.exponent)

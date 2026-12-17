@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4TCInner
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -30,30 +31,11 @@ theorem even_card_center_E1 (h2 : (2 : F) ≠ 0) : Even (Nat.card (center (E1 F)
   rw [Subgroup.orderOf_mk]
   exact orderOf_eq_prime (by rw [pow_two]; exact u1_mul_u1) (u1_ne_one h2)
 
-omit [Field F] in
-theorem E2_le_centralizer_u1' [Field F] (h2 : (2 : F) ≠ 0) : E2 F ≤ centralizer {u1 F} := by
-  intro z hz
-  obtain ⟨x, hx, rfl⟩ := E2_le_map_E1 hz
-  rw [mem_centralizer_singleton_iff]
-  have hx1 : x * u1 F = u1 F * x := (mem_centralizer_singleton_iff.1 (E1_le_centralizer_u1 h2 hx))
-  have hu : u2 F * u1 F = u1 F * u2 F := u2_mul_u1
-  have hu' : (u2 F)⁻¹ * u1 F = u1 F * (u2 F)⁻¹ := by
-    calc (u2 F)⁻¹ * u1 F = (u2 F)⁻¹ * (u1 F * u2 F) * (u2 F)⁻¹ := by group
-      _ = (u2 F)⁻¹ * (u2 F * u1 F) * (u2 F)⁻¹ := by rw [hu]
-      _ = u1 F * (u2 F)⁻¹ := by group
-  change u2 F * x * (u2 F)⁻¹ * u1 F = u1 F * (u2 F * x * (u2 F)⁻¹)
-  calc u2 F * x * (u2 F)⁻¹ * u1 F = u2 F * x * (u1 F * (u2 F)⁻¹) := by rw [mul_assoc, hu']
-    _ = u2 F * (x * u1 F) * (u2 F)⁻¹ := by group
-    _ = u2 F * (u1 F * x) * (u2 F)⁻¹ := by rw [hx1]
-    _ = (u2 F * u1 F) * x * (u2 F)⁻¹ := by group
-    _ = (u1 F * u2 F) * x * (u2 F)⁻¹ := by rw [hu]
-    _ = u1 F * (u2 F * x * (u2 F)⁻¹) := by group
-
 theorem even_card_center_E2 (h2 : (2 : F) ≠ 0) : Even (Nat.card (center (E2 F))) := by
   have hz : (⟨u1 F, u1_mem_E2⟩ : E2 F) ∈ center (E2 F) := by
     rw [Subgroup.mem_center_iff]
     intro g
-    have := mem_centralizer_singleton_iff.1 (E2_le_centralizer_u1' h2 g.2)
+    have := mem_centralizer_singleton_iff.1 (ComponentClassification.CatFactsSp4.E2_le_centralizer_u1 h2 g.2)
     exact Subtype.ext this
   refine even_card_center_of_order_two hz ?_
   rw [Subgroup.orderOf_mk]
@@ -67,14 +49,14 @@ theorem psp4_inner_false (hodd : Odd (Nat.card F)) {W : Type} [Group W]
     (hterm : ∀ w : W, orderOf w = 2 → w ∈ centralizer (K₀ : Set W) →
       K₀ ≤ centralizer {w} ∧ CFSG.IsPComponent 2 (K₀.subgroupOf (centralizer {w})))
     {v : W} (hv : orderOf v = 2) (hvK : v ∈ centralizer (K₀ : Set W)) : False := by
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   have key : ∀ (φ : W ≃* StatedProj (StatedSp 2 F)) (w : W), orderOf w = 2 →
       w ∈ centralizer (K₀ : Set W) → φ w = u1 F → False := by
     intro φ w hw hwK hφ
     obtain ⟨hle, hcomp⟩ := hterm w hw hwK
     have hmap := isPComponent_map_subgroupOf 2 φ hle hcomp
     have hC : (centralizer {w}).map φ.toMonoidHom = centralizer {u1 F} := by
-      rw [map_centralizer_singleton, hφ]
+      rw [map_centralizer_singleton_eq, hφ]
     rw [hC] at hmap
     have hMX : K₀.map φ.toMonoidHom ≤ centralizer {u1 F} := by
       rw [← hC]
@@ -100,7 +82,7 @@ theorem psp4_inner_false (hodd : Odd (Nat.card F)) {W : Type} [Group W]
   · obtain ⟨hle, hcomp⟩ := hterm v hv hvK
     have hmap := isPComponent_map_subgroupOf 2 (ψ.trans φ) hle hcomp
     have hC : (centralizer {v}).map (ψ.trans φ).toMonoidHom = centralizer {u2 F} := by
-      rw [map_centralizer_singleton]
+      rw [map_centralizer_singleton_eq]
       exact congrArg _ (congrArg _ h)
     rw [hC] at hmap
     have hMX : K₀.map (ψ.trans φ).toMonoidHom ≤ centralizer {u2 F} := by

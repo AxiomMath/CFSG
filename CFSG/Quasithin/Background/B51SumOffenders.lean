@@ -26,20 +26,6 @@ theorem eq_of_card_le_two [Finite V] {S : Subgroup V} (hS : Nat.card S ≤ 2) {x
   rw [hcard, Fintype.card_eq_nat_card] at h
   omega
 
-theorem apply_mem_commSub {B : Subgroup (MulAut V)} {M : Subgroup V}
-    (hBM : ∀ b ∈ B, ∀ x ∈ M, b x ∈ M) {b : MulAut V} (hb : b ∈ B) {d : V}
-    (hd : d ∈ commSub M B) : b d ∈ commSub M B := by
-  unfold commSub at hd ⊢
-  induction hd using Subgroup.closure_induction with
-  | mem d hd =>
-    obtain ⟨x, hx, w, hw, rfl⟩ := hd
-    refine Subgroup.subset_closure ⟨b * x * b⁻¹, B.mul_mem (B.mul_mem hb hx) (B.inv_mem hb),
-      b w, hBM b hb w hw, ?_⟩
-    simp only [MulAut.mul_apply, MulAut.inv_apply_self, map_mul, map_inv]
-  | one => rw [map_one]; exact Subgroup.one_mem _
-  | mul d e _ _ hd he => rw [map_mul]; exact Subgroup.mul_mem _ hd he
-  | inv d _ hd => rw [map_inv]; exact Subgroup.inv_mem _ hd
-
 theorem apply_eq_of_mem_commSub [Finite V] {B : Subgroup (MulAut V)} {M : Subgroup V}
     (hBM : ∀ b ∈ B, ∀ x ∈ M, b x ∈ M) (hc : Nat.card (commSub M B) ≤ 2) {b : MulAut V}
     (hb : b ∈ B) {d : V} (hd : d ∈ commSub M B) : b d = d := by
@@ -128,27 +114,6 @@ theorem card_le_relIndex [Finite V] {B : Subgroup (MulAut V)} {M : Subgroup V}
     (hBM : ∀ b ∈ B, ∀ x ∈ M, b x ∈ M) (hf : ∀ b ∈ B, (∀ x ∈ M, b x = x) → b = 1)
     (hc : Nat.card (commSub M B) ≤ 2) : Nat.card B ≤ (fixV B ⊓ M).relIndex M :=
   card_le_relIndex_aux _ B rfl hBM hf hc
-
-theorem fixV_inf_sup_le {B : Subgroup (MulAut V)} {I₁ I₂ : Subgroup V} (hI : I₁ ⊓ I₂ = ⊥)
-    (h₁ : ∀ b ∈ B, ∀ x ∈ I₁, b x ∈ I₁) (h₂ : ∀ b ∈ B, ∀ x ∈ I₂, b x ∈ I₂) :
-    fixV B ⊓ (I₁ ⊔ I₂) ≤ (fixV B ⊓ I₁) ⊔ (fixV B ⊓ I₂) := by
-  rintro x ⟨hxB, hx⟩
-  obtain ⟨x₁, hx₁, x₂, hx₂, rfl⟩ := Subgroup.mem_sup.1 hx
-  have key : ∀ b ∈ B, b x₁ = x₁ ∧ b x₂ = x₂ := by
-    intro b hb
-    have hb' : b x₁ * b x₂ = x₁ * x₂ := by rw [← map_mul]; exact hxB b hb
-    have hd : b x₁ * x₁⁻¹ ∈ I₁ ⊓ I₂ := by
-      refine ⟨I₁.mul_mem (h₁ b hb x₁ hx₁) (I₁.inv_mem hx₁), ?_⟩
-      have e : b x₁ * x₁⁻¹ = x₂ * (b x₂)⁻¹ := by
-        have h3 : b x₁ = x₁ * x₂ * (b x₂)⁻¹ := by rw [← hb', mul_inv_cancel_right]
-        rw [h3, mul_assoc x₁, mul_comm x₁, mul_inv_cancel_right]
-      rw [e]
-      exact I₂.mul_mem hx₂ (I₂.inv_mem (h₂ b hb x₂ hx₂))
-    rw [hI, Subgroup.mem_bot, mul_inv_eq_one] at hd
-    refine ⟨hd, ?_⟩
-    rw [hd] at hb'
-    exact mul_left_cancel hb'
-  exact Subgroup.mul_mem_sup ⟨fun b hb => (key b hb).1, hx₁⟩ ⟨fun b hb => (key b hb).2, hx₂⟩
 
 theorem commSub_ne_bot {B : Subgroup (MulAut V)} {I : Subgroup V} (hB : B ≠ ⊥)
     (hf : ∀ b ∈ B, (∀ x ∈ I, b x = x) → b = 1) : commSub I B ≠ ⊥ := by

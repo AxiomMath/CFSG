@@ -4,6 +4,9 @@ public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic.Co2Cut
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFSection
 public import CFSG.HardMathSupport.Meierfrankenfeld.FFToolkit.HeisLift
 public import CFSG.Quasithin.Background.D2Offenders
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -265,21 +268,6 @@ structure Co2CutData (G : Type) [Group G] where
   heisC : ∃ (x y : Fin (0 + 1) → G) (w : G), HeisCfg 5 (0 + 1) x y w ∧ (∀ i, y i ^ 5 = 1) ∧
     t2 * x 0 * t2⁻¹ = (x 0)⁻¹
 
-theorem orderOf_two_zmod_three_co2 : orderOf (2 : ZMod 3) = 2 := by
-  rw [orderOf_eq_iff (by norm_num)]
-  refine ⟨by decide, fun m hm hm0 => ?_⟩
-  interval_cases m
-  decide
-
-theorem orderOf_two_zmod_five_co2 : orderOf (2 : ZMod 5) = 4 := by
-  rw [orderOf_eq_iff (by norm_num)]
-  refine ⟨by decide, fun m hm hm0 => ?_⟩
-  interval_cases m <;> decide
-
-theorem conj_inj_co2 {G : Type*} [Group G] (c : G) :
-    Function.Injective (MulAut.conj c).toMonoidHom := fun a b h => by
-  simpa using h
-
 theorem noIrrFFOffender_of_co2CutData {G : Type} [Group G] (D : Co2CutData G)
     (hAut : ∀ φ : G ≃* G, ∃ s : G, ∀ x, φ x = s * x * s⁻¹)
     (hZ : ∀ (L : Type) [Group L] [Finite L], Group.IsPerfect L →
@@ -301,7 +289,7 @@ theorem noIrrFFOffender_of_co2CutData {G : Type} [Group G] (D : Co2CutData G)
     exact h1
   have hπs : Function.Surjective π := e.surjective.comp (QuotientGroup.mk'_surjective _)
   let φ : ↥L ≃* G := MulEquiv.ofBijective π ⟨hπi, hπs⟩
-  have hL : L ≠ ⊥ := ne_bot_of_isQuasisimple hq
+  have hL : L ≠ ⊥ := LocalAnalysis.RankThreeTheoremC.Generic41Spor.a10t1_sub_quasi_ne_bot hq
   have hfix : fixV L = ⊥ := fixV_eq_bot_of_irr hirr hL
   have hEL : E ≤ L := le_of_autInner hW hperf hirr hEN hel e hAut
   have hEsq : ∀ x ∈ E, x * x = 1 := fun x hx => by rw [← sq]; exact hel.2 x hx
@@ -363,7 +351,7 @@ theorem noIrrFFOffender_of_co2CutData {G : Type} [Group G] (D : Co2CutData G)
     have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
     have h1 := two_pow_le_index_sq_of_heisCfg hW (p := 3) (n := 1) (by norm_num)
       (hc.map (psi φ) hfz) hg2 hinvb
-    rw [orderOf_two_zmod_three_co2] at h1
+    rw [CFSG.orderOf_two_zmod_three] at h1
     exact two_pow_le_of_pow_le (index_fixV_eq_two_pow hW _) h1 (by norm_num)
   have hdispN : ∀ g : G, g * g = 1 → g ≠ 1 → ¬ IsConj D.z0 g →
       2 ^ 8 ≤ (fixV (Subgroup.zpowers (psi φ g))).index := by
@@ -379,7 +367,7 @@ theorem noIrrFFOffender_of_co2CutData {G : Type} [Group G] (D : Co2CutData G)
         exact this
       have h1 := two_pow_le_index_sq_of_heisCfg hW (p := 5) (n := 0) (by norm_num)
         (hc.map (psi φ) hfz) hg2 hinvb
-      rw [orderOf_two_zmod_five_co2] at h1
+      rw [orderOf_two_zmod_five] at h1
       exact two_pow_le_of_pow_le (index_fixV_eq_two_pow hW _) h1 (by norm_num)
     · obtain ⟨x, y, w, hc, hy, hinv⟩ := heis_conj hC D.heisC
       have hfz : psi φ w ≠ 1 := fun h1 => hc.z1 (psi_inj φ (by rw [h1, map_one]))
@@ -389,7 +377,7 @@ theorem noIrrFFOffender_of_co2CutData {G : Type} [Group G] (D : Co2CutData G)
         exact this
       have h1 := two_pow_le_index_sq_of_heisCfg hW (p := 5) (n := 0) (by norm_num)
         (hc.map (psi φ) hfz) hg2 hinvb
-      rw [orderOf_two_zmod_five_co2] at h1
+      rw [orderOf_two_zmod_five] at h1
       exact two_pow_le_of_pow_le (index_fixV_eq_two_pow hW _) h1 (by norm_num)
   have hmono : ∀ b ∈ E, (fixV (Subgroup.zpowers b)).index ≤ (fixV E).index := by
     intro b hbE
@@ -461,7 +449,7 @@ theorem noIrrFFOffender_of_co2CutData {G : Type} [Group G] (D : Co2CutData G)
           _ = 1 := by rw [hsqEb e1 he1]; group
       have hBcard : Nat.card B = Nat.card Eb := by
         rw [hBdef]
-        exact Subgroup.card_map_of_injective (conj_inj_co2 h⁻¹)
+        exact Subgroup.card_map_of_injective (conj_hom_injective h⁻¹)
       have := D.Q_rank B hBQ hcommB hsqB
       rw [hBcard, hEbcard] at this
       exact this

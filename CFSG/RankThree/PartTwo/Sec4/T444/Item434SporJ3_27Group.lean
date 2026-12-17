@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434Kit
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.J3OuterInvGroup
 import CFSG.RankThree.PartTwo.Sec5.Tools
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -15,18 +17,6 @@ open CFSG.AGLEmbedding.KFactProofs.J3OuterInv
 section Aut
 
 variable {X : Type*} [Group X]
-
-theorem aut_mul_conj_mul_inv (y : MulAut X) (b : X) :
-    y * MulAut.conj b * y⁻¹ = MulAut.conj (y b) := by
-  ext x
-  simp [MulAut.conj_apply]
-
-theorem fix_of_commute_conj (hcen : Subgroup.center X = ⊥) {y : MulAut X} {b : X}
-    (h : MulAut.conj b * y = y * MulAut.conj b) : y b = b := by
-  apply Item434Kit.conj_injective_of_center_eq_bot hcen
-  have h1 := aut_mul_conj_mul_inv y b
-  rw [← h, mul_inv_cancel_right] at h1
-  exact h1.symm
 
 theorem mem_centralizer_of_conj_fix {B : Subgroup X} {w : X}
     (hw : ∀ b ∈ B, (MulAut.conj w) b = b) : w ∈ Subgroup.centralizer (B : Set X) := by
@@ -50,16 +40,6 @@ theorem sq_mem_range_of_card_outer_le_two [Finite X] (hOut : Nat.card (Outer X) 
   have hq2 : q (y ^ 2) = 1 := by rw [map_pow]; exact hq
   exact (QuotientGroup.eq_one_iff (y ^ 2)).mp hq2
 
-theorem eq_one_of_coprime_of_isPGroup {C : Subgroup X} (hC : IsPGroup 3 C) {x : X} (hx : x ∈ C)
-    {m : ℕ} (hm : Nat.Coprime 3 m) (hxm : x ^ m = 1) : x = 1 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨k, hk⟩ := IsPGroup.iff_orderOf.mp hC ⟨x, hx⟩
-  rw [Subgroup.orderOf_mk] at hk
-  have h3 : 3 ^ k ∣ m := hk ▸ orderOf_dvd_of_pow_eq_one hxm
-  have h4 : 3 ^ k = 1 := Nat.Coprime.eq_one_of_dvd (Nat.Coprime.pow_left k hm) h3
-  rw [h4] at hk
-  exact orderOf_eq_one_iff.mp hk
-
 end Aut
 
 section Normalized
@@ -79,7 +59,7 @@ theorem eq_bot_of_normalized (hcen : Subgroup.center X = ⊥)
     Y = ⊥ := by
   have hp : Nat.Prime 3 := Nat.prime_three
   have : Fact (Nat.Prime 3) := ⟨hp⟩
-  have hinj := Item434Kit.conj_injective_of_center_eq_bot hcen
+  have hinj := conj_injective_of_center_bot hcen
   set V := P.map (MulAut.conj : X →* MulAut X) with hV
   have hVe : CFSG.Assembly.IsElemAbelian 3 V :=
     CFSG.RankThreeEvenClassification.Helpers.isElemAbelian_map 3 _ P ⟨hP, hP3⟩
@@ -102,11 +82,11 @@ theorem eq_bot_of_normalized (hcen : Subgroup.center X = ⊥)
   have hB9 : Nat.card B = 9 := by
     rw [← Subgroup.card_map_of_injective hinj, hBH, hH9]
     norm_num
-  have hBe := Sec5.isElemAbelian_of_le (E := B) (F := P) ⟨hP, hP3⟩ inf_le_left
+  have hBe := Sec5.isElemAbelian_of_le (E := B) (E₀ := P) ⟨hP, hP3⟩ inf_le_left
   rintro y ⟨hyY, hyC⟩
   have hfix : ∀ b ∈ B, y b = b := by
     intro b hb
-    refine fix_of_commute_conj hcen ?_
+    refine apply_eq_of_conj_comm hcen ?_
     have hbH : MulAut.conj b ∈ H := hBH ▸ Subgroup.mem_map_of_mem _ hb
     exact Subgroup.mem_centralizer_iff.mp hyC _ hbH
   have hCB := hE9 B hBe.1 hBe.2 hB9
@@ -123,7 +103,7 @@ theorem eq_bot_of_normalized (hcen : Subgroup.center X = ⊥)
     have hxm : x ^ orderOf y = 1 := by
       apply hinj
       rw [map_pow, hx, map_one, ← pow_mul, mul_comm, pow_mul, pow_orderOf_eq_one, one_pow]
-    have hx1 : x = 1 := eq_one_of_coprime_of_isPGroup hCB hxB hcop hxm
+    have hx1 : x = 1 := eq_one_of_pow_eq_one_of_isPGroup hCB hxB hcop hxm
     rw [← hx, hx1, map_one]
   by_cases hyin : y ∈ (MulAut.conj : X →* MulAut X).range
   · obtain ⟨w, hw⟩ := hyin
@@ -134,7 +114,7 @@ theorem eq_bot_of_normalized (hcen : Subgroup.center X = ⊥)
     have hw2 : w ^ 2 = 1 := by
       apply hinj
       rw [map_pow, hw, hy2, map_one]
-    have hw1 : w = 1 := eq_one_of_coprime_of_isPGroup hCB hwB (by norm_num) hw2
+    have hw1 : w = 1 := eq_one_of_pow_eq_one_of_isPGroup hCB hwB (by norm_num) hw2
     rw [← hw, hw1, map_one]
     rfl
   · obtain ⟨b, hb, hne⟩ := hOuter y hy2 hyin B hBe.1 hBe.2 hB9

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S153EN8G
 public import CFSG.Quasithin.EmptyFaithful.S153EN8A
 public import CFSG.Quasithin.EmptyFaithful.S153EN8F
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -44,10 +45,10 @@ theorem exists_lift_J {ℓ : MulAut (IntMod (VZ T M) cx.c.hyp.elemAbelian)} (h�
     refine eq_one_of_cube_of_mem_T hT2 (Q_le_T c.toChain15358 hx.2) ?_
     rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hd3, one_zpow]
   have hQD : Subgroup.zpowers d ≤ Subgroup.normalizer (Qg : Set G) :=
-    Subgroup.zpowers_le.2 (le_normalizer_Q hMN hdM)
+    Subgroup.zpowers_le.2 (normalizer_inf_centralizer hMN hdM)
   have hsyl : ¬ 3 ∣ (Subgroup.zpowers d).relIndex (Subgroup.zpowers d ⊔ Qg) := by
     have h1 := Subgroup.relIndex_mul_card (Subgroup.zpowers d) (Subgroup.zpowers d ⊔ Qg)
-    have h2 := S153E59.card_sup_mul_card_inf_of_normalizes hQD
+    have h2 := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf hQD
     rw [inf_eq_left.2 le_sup_left] at h1
     rw [hDQ, Subgroup.card_bot, mul_one, hD3] at h2
     obtain ⟨n, hn⟩ := hQ2.exists_card_eq
@@ -92,13 +93,13 @@ theorem inf_centralizer_Jgp :
     have hxC : x ∈ Subgroup.centralizer (VZ T M : Set G) := by
       rw [Subgroup.mem_centralizer_iff]
       intro v hv
-      exact B2F.isElemAbelian_comm hV hv hxV
+      exact LocalAnalysis.RankThreeTheoremC.parity_comm hV hv hxV
     refine Subgroup.mem_inf.2 ⟨?_, hxC⟩
     rw [mem_Jgp]
     refine ⟨⟨hxM, ?_⟩, ?_⟩
     · rw [Subgroup.mem_centralizer_iff]
       intro v hv
-      exact B2F.isElemAbelian_comm hV (cx.c.decomp.le₂ hv) hxV
+      exact LocalAnalysis.RankThreeTheoremC.parity_comm hV (cx.c.decomp.le₂ hv) hxV
     · exact Subgroup.mem_centralizer_iff.1 (d_mem_M₂ B hdM hbd).2 x hx
 
 include c B hd3 hd1 hbd in
@@ -133,27 +134,8 @@ theorem mem_normalizer_V₁ {x : G} (hx : x ∈ M ⊓ Subgroup.centralizer (V₂
   have hxN := cx.c.hyp.le_normalizer hxM
   rw [← B.hV₁]
   refine (mem_normalizer_map_inclMod_iff hV hxN (commV B.L₁)).2 ?_
-  exact mem_stabSub_of_forall (fun u hu => commV_stable B.L₁ hbx hu)
+  exact mem_stabSub_of_invariant (fun u hu => commV_stable B.L₁ hbx hu)
     (fun u hu => commV_stable B.L₁ (B.L₁.inv_mem hbx) hu)
-
-omit [Finite G] in
-theorem autI_zpowers_eq' {V : Subgroup G} (hV : IsElemAbelian 2 V) {x : G}
-    (hx : x ∈ Subgroup.normalizer (V : Set G)) :
-    autI hV (Subgroup.zpowers x) = Subgroup.zpowers (convI hV ⟨x, hx⟩) := by
-  ext φ
-  rw [mem_autI hV]
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hz
-    refine Subgroup.mem_zpowers_iff.mpr ⟨k, ?_⟩
-    rw [← map_zpow]
-    congr 1
-    exact Subtype.ext hk
-  · rintro hφ
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hφ
-    refine ⟨⟨x ^ k, Subgroup.zpow_mem _ hx k⟩, Subgroup.zpow_mem_zpowers x k, ?_⟩
-    rw [← map_zpow]
-    rfl
 
 include h113 c B hdM hd3 hd1 hbd in
 theorem V₁_le_Jgp : V₁ ≤ Jgp M V₂ d := by
@@ -206,7 +188,7 @@ theorem pCoreOf_Jgp : pCoreOf 2 (Jgp M V₂ d) = V₁ := by
     exact Subgroup.mem_inf.2 ⟨hxJ, h2⟩
   · exact le_pCoreOf_of_le_normalizer 2 (V₁_le_Jgp h113 c B hdM hd3 hd1 hbd)
       (fun x hx => mem_normalizer_V₁ B (hJM x hx))
-      ((B2F.isPGroup_of_isElemAbelian hV).to_le cx.c.decomp.le₁)
+      ((G92.isPGroup_two_of_elem hV).to_le cx.c.decomp.le₁)
 
 end JPart
 

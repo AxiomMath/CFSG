@@ -9,19 +9,6 @@ namespace CFSG.Quasithin.Vol2.Ch11.SecH
 open CFSG.Open CFSG.Blueprint CFSG.Quasithin.H13 CFSG.Assembly.LowTwoRank
 open scoped IsMulCommutative
 
-theorem charP_two_of_card {F : Type} [Field F] [Finite F] {n : ℕ} (hF : Nat.card F = 2 ^ n) :
-    CharP F 2 := by
-  have := Fintype.ofFinite F
-  obtain ⟨p, hp⟩ := CharP.exists F
-  have hpp : p.Prime := CharP.char_is_prime F p
-  have : Fact p.Prime := ⟨hpp⟩
-  obtain ⟨k, hk, hk'⟩ := FiniteField.card F p
-  have h1 : (p : ℕ) ^ (k : ℕ) = 2 ^ n := by rw [← hk', ← Nat.card_eq_fintype_card, hF]
-  have h2 : p ∣ 2 ^ n := ⟨p ^ ((k : ℕ) - 1), by
-    rw [← h1, ← pow_succ']; congr 1; have := k.pos; omega⟩
-  have h3 : p = 2 := (Nat.prime_dvd_prime_iff_eq hpp Nat.prime_two).1 (hpp.dvd_of_dvd_pow h2)
-  exact h3 ▸ hp
-
 section Coords
 
 variable {W : Type*} [CommGroup W] {F : Type} [Field F] {φ : W → (Fin 3 → F)}
@@ -75,7 +62,7 @@ theorem comm_mem_B (i : Inp32) {v p : G} (hv : v ∈ fsuV T I) (hp : p ∈ pOf T
   refine Subgroup.mem_inf.mpr ⟨d.comm_mem_P i hv hp, ?_⟩
   rw [Subgroup.mem_centralizer_iff]
   intro u hu
-  exact comm_of_isElemAbelian (SecA.isElemAbelian_fsuV d.c.s.hyp) hu (d.comm_mem_V i hv hp)
+  exact ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian (SecA.isElemAbelian_fsuV d.c.s.hyp) hu (d.comm_mem_V i hv hp)
 
 end Data
 

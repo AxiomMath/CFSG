@@ -55,12 +55,6 @@ theorem eq_sq_pow_of_odd {G : Type*} [Monoid G] {x : G} (hx : Odd (orderOf x)) :
   rw [h1, ← pow_two, ← pow_mul, show 2 * (k + 1) = orderOf x + 1 by omega, pow_succ,
     pow_orderOf_eq_one, one_mul]
 
-theorem relIndex_map_le {G G' : Type*} [Group G] [Group G'] [Finite G] (f : G →* G')
-    (A B : Subgroup G) : (A.map f).relIndex (B.map f) ≤ A.relIndex B := by
-  rw [← Subgroup.relIndex_comap]
-  exact Subgroup.relIndex_le_of_le_left (Subgroup.le_comap_map f A)
-    (Subgroup.index_ne_zero_of_finite (H := A.subgroupOf B))
-
 theorem normal_map_subgroupOf {G G' : Type*} [Group G] [Group G'] (f : G →* G')
     {A B : Subgroup G} (hAB : A ≤ B) (hA : ∀ x ∈ A, ∀ y ∈ B, y * x * y⁻¹ ∈ A) :
     ((A.map f).subgroupOf (B.map f)).Normal := by

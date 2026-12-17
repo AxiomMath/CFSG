@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3E6TSplit
 public import CFSG.ClassicalInvolution.Q3.Q3E8BShape
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -55,7 +56,7 @@ theorem le_centralizer_mul_of_overlap (hK : Nat.card K = (p ^ f) ^ 2) (hp : p �
     (hnc2 : ¬ Commutes B R₂) :
     B ≤ Subgroup.centralizer ({i₁ * i₂} : Set (Su K p f n)) := by
   classical
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP_ne_two hp
+  have h2 : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP hp
   obtain ⟨hM1, hM2, hM12⟩ := spaces_of_commutes_su hK hp hn3 h₁ h₂ hne hc12
   have hL1 : minusSpaceSU iB ⊓ minusSpaceSU i₁ ≠ ⊥ :=
     inf_ne_bot_of_not_commutes_su h2 hB h₁ hB1 hnc1
@@ -134,7 +135,7 @@ theorem not_subset_center_mul3 [IsSimpleGroup G] (hnab : ∃ a b : G, a * b ≠ 
     apply hne
     have h2 : nd.w 0 = z⁻¹ := eq_inv_of_mul_eq_one_right h1
     rw [h2, inv_eq_of_mul_eq_one_right hz2]
-  exact CoreAssembly.singleton_not_subset_center hnab hxne
+  exact not_subset_center_of_ne_one hnab hxne
 
 theorem partner_le_centralizer_mul3 (c : UCtx3 5 (conjClass3 K) K z) (nd : UNodes3 c)
     {β : Subgroup G} (hβ : IsPartnerU3 c nd β) :
@@ -187,7 +188,7 @@ theorem partner_le_centralizer_mul3 (c : UCtx3 5 (conjClass3 K) K z) (nd : UNode
     (c.commutes_iff_root hKz hjz hRK hKimg hjimg).mp
       ((commutes_conjSub_iff g⁻¹).mpr (nd.commK 0 h0))
   have hnc1 : ¬ Commutes R_β R_K := fun h =>
-    hβ.nK (Gaps.commutes_symm ((commutes_conjSub_iff g⁻¹).mp
+    hβ.nK (Commutes.symm ((commutes_conjSub_iff g⁻¹).mp
       ((c.commutes_iff_root hβz hKz hRβ hβimg hKimg).mpr h)))
   have hnc2 : ¬ Commutes R_β R_0 := fun h =>
     hβ.n0 ((commutes_conjSub_iff g⁻¹).mp

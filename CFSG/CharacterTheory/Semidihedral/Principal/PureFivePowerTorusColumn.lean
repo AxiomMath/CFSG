@@ -3,6 +3,8 @@ module
 public import CFSG.CharacterTheory.Semidihedral.Principal.PureFivePowerTorusColumnSupport
 public import CFSG.CharacterTheory.Semidihedral.Principal.CyclicFivePowerDefectColumn
 public import CFSG.CharacterTheory.Semidihedral.Principal.FieldFactorOneTorusNormalizer
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -132,7 +134,7 @@ theorem perfect_pure_five_power_alternating_five_torus_column_aligns_two_odd_pri
     exact (hcomm w hw j hj).symm
   have htJ : t ∈ J := by
     have hKle : K ≤ W ⊔ J := hWJ.ge
-    obtain ⟨w, hw, j, hj, hwj⟩ := exists_mul_eq_of_mem_sup_of_le_centralizer hWleCJ (hKle htK)
+    obtain ⟨w, hw, j, hj, hwj⟩ := GroupTheory.exists_mul_of_mem_sup_of_le_centralizer hWleCJ (hKle htK)
     have hwjc : w * j = j * w := hcomm w hw j hj
     have ht1 : t ^ 2 = 1 := by rw [← ht2, pow_orderOf_eq_one]
     have hw2 : w ^ 2 = (j ^ 2)⁻¹ := by
@@ -209,7 +211,7 @@ theorem perfect_pure_five_power_alternating_five_torus_column_aligns_two_odd_pri
       exact hgenord w hw
     have hyY : (⟨w, hWC w.2⟩ : C t) ∈
         ((CFSG.generalizedFitting (Gamma t)).comap (barKappa t)).comap (nu t) :=
-      mem_of_index_eq_two_of_odd_orderOf hY (by rw [hy]; exact Odd.pow (by decide))
+      mem_of_odd_of_index_two hY (by rw [hy]; exact Odd.pow (by decide))
     exact local_degree_q_value_of_five_power n hn S fS hG t ht2 hnonab hcentral hnc p f hp hpodd
       hf hmodel hN ha he hqe ideal₂ localBasis localPrincipal hlocalPrincipal lφ hlφB hφdeg hφker
       ⟨w, hWC w.2⟩ hy hyY

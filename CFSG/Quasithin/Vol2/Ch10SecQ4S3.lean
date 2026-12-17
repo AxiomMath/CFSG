@@ -8,10 +8,6 @@ namespace CFSG.Quasithin.Vol2.Ch10.SecF.C10P4F
 
 open CFSG.QuasithinUnique.A5.Delta5 Equiv
 
-theorem sq_or_cube_of_pow_six : ∀ g : Perm (Fin 5), Perm.sign g = 1 → g ^ 6 = 1 →
-    g ^ 2 = 1 ∨ g ^ 3 = 1 := by
-  decide +kernel
-
 @[expose] def fixSet (σ : Perm (Fin 5)) : Finset (Fin 5 → ZMod 2) :=
   Finset.univ.filter fun x => isEven x ∧ pact σ x = x
 
@@ -38,9 +34,6 @@ theorem card_fixSet_pair_le : ∀ a b : Perm (Fin 5), Perm.sign a = 1 → Perm.s
     intro k
     fin_cases k <;> decide +kernel
   exact fun a b => c (a 0) a b rfl
-
-theorem sq_of_pow_four : ∀ g : Perm (Fin 5), Perm.sign g = 1 → g ^ 4 = 1 → g ^ 2 = 1 := by
-  decide +kernel
 
 theorem exists_three_normalizing : ∀ a b : Perm (Fin 5), a * a = 1 → b * b = 1 →
     a * b = b * a → a ≠ 1 → b ≠ 1 → a ≠ b → Perm.sign a = 1 → Perm.sign b = 1 →

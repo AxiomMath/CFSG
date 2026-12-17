@@ -169,7 +169,7 @@ theorem exists_connected_nilpotent_cover_of_diagonal_quotient
     exact hgt
   let : IsReduced Q := inferInstanceAs (IsReduced (CommHopfAlgCat.quotient H.obj I))
   let : Algebra.Smooth k Q := (smoothCommHopfAlgProperty_iff Q.obj).mp
-    (smoothCommHopfAlgProperty_of_isAlgClosed_of_isReduced k Q.obj)
+    (smoothCommHopfAlgProperty_of_perfectField_of_isReduced k Q.obj)
   let P := FiniteTypeCommHopfAlgCat.identityComponent Q
   let q₀ : Q →ₐc[k] P := (FiniteTypeCommHopfAlgCat.mkQuotient Q
     (HopfAlgebra.identityComponentHopfIdeal (k := k) (H := Q))).hom.hom

@@ -6,6 +6,9 @@ public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.ENatToNat
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
+import CFSG.Mathlib.Data.Finset.Card
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
 
 public section
 
@@ -56,14 +59,6 @@ theorem xL_map_sigma (σ : L →ₐ[K] L) (x : Matrix.SpecialLinearGroup (Fin 6)
   ext i j
   simp [Matrix.map_apply, AlgHom.commutes]
 
-theorem diag_mul_apply {M N : Matrix (Fin 6) (Fin 6) L}
-    (hM : ∀ i j, i ≠ j → M i j = 0) (_hN : ∀ i j, i ≠ j → N i j = 0) (i : Fin 6) :
-    (M * N) i i = M i i * N i i := by
-  rw [Matrix.mul_apply, Finset.sum_eq_single i]
-  · intro k _ hk
-    rw [hM i k (Ne.symm hk), zero_mul]
-  · intro h; exact absurd (Finset.mem_univ i) h
-
 theorem diag_mul_off {M N : Matrix (Fin 6) (Fin 6) L}
     (hM : ∀ i j, i ≠ j → M i j = 0) (hN : ∀ i j, i ≠ j → N i j = 0) :
     ∀ i j, i ≠ j → (M * N) i j = 0 := by
@@ -90,63 +85,6 @@ theorem diag_pow_apply {M : Matrix (Fin 6) (Fin 6) L}
     · rw [pow_succ]
       exact diag_mul_off ih1 hM i j hij
     · rw [pow_succ, diag_mul_apply ih1 hM, ih2, pow_succ]
-
-omit [Field L] in
-theorem card_filter_eq_count {ι : Type} [Fintype ι] (f : ι → L) (a : L) :
-    (univ.filter fun i => f i = a).card = Multiset.count a (univ.val.map f) := by
-  rw [Multiset.count_map, Finset.card, Finset.filter_val]
-  congr 1
-  apply Multiset.filter_congr
-  intro i _
-  exact eq_comm
-
-theorem count_symm {ι : Type} [Fintype ι] [DecidableEq ι] {ζ : L} (σ : L →ₐ[K] L) (hσζ : σ ζ = ζ ^ 2)
-    (hσσ : ∀ u, σ (σ u) = u) (hζ3 : ζ ^ 3 = 1) (D : ι → L) (M : Matrix ι ι L)
-    (hM : M.charpoly = ∏ i, (Polynomial.X - Polynomial.C (D i)))
-    (hσM : M.map σ = M) :
-    (univ.filter fun i => D i = ζ).card = (univ.filter fun i => D i = ζ ^ 2).card := by
-  have hσM' : M.map σ.toRingHom = M := hσM
-  have hcp : (∏ i, (Polynomial.X - Polynomial.C (D i))).map σ.toRingHom =
-      ∏ i, (Polynomial.X - Polynomial.C (D i)) := by
-    rw [← hM]
-    have := Matrix.charpoly_map M σ.toRingHom
-    rw [hσM'] at this
-    exact this.symm
-  have hmul : (∏ i, (Polynomial.X - Polynomial.C (D i))) =
-      ((univ.val.map D).map fun a => Polynomial.X - Polynomial.C a).prod := by
-    rw [Multiset.map_map]
-    rfl
-  have hpoly : ((univ.val.map fun i => σ (D i)).map fun a => Polynomial.X - Polynomial.C a).prod =
-      (((univ.val.map D).map fun a => Polynomial.X - Polynomial.C a).prod).map σ.toRingHom := by
-    rw [Polynomial.map_multiset_prod, Multiset.map_map, Multiset.map_map, Multiset.map_map]
-    congr 1
-    apply Multiset.map_congr rfl
-    intro i _
-    simp [Function.comp_def, Polynomial.map_sub, Polynomial.map_X, Polynomial.map_C]
-  have h2 : ((univ.val.map fun i => σ (D i)).map fun a => Polynomial.X - Polynomial.C a).prod =
-      ((univ.val.map D).map fun a => Polynomial.X - Polynomial.C a).prod := by
-    rw [hpoly]
-    rw [hmul] at hcp
-    exact hcp
-  have hroots : univ.val.map (fun i => σ (D i)) = univ.val.map D := by
-    have h1 := congrArg Polynomial.roots h2
-    rwa [Polynomial.roots_multiset_prod_X_sub_C, Polynomial.roots_multiset_prod_X_sub_C] at h1
-  have hcount : Multiset.count ζ (univ.val.map (fun i => σ (D i))) =
-      Multiset.count ζ (univ.val.map D) := by
-    rw [hroots]
-  rw [card_filter_eq_count D ζ, ← hcount, ← card_filter_eq_count (fun i => σ (D i)) ζ]
-  congr 1
-  apply Finset.filter_congr
-  intro i _
-  constructor
-  · intro h
-    calc D i = σ (σ (D i)) := (hσσ _).symm
-      _ = σ ζ := by rw [h]
-      _ = ζ ^ 2 := hσζ
-  · intro h
-    rw [h, map_pow, hσζ]
-    calc (ζ ^ 2) ^ 2 = ζ * ζ ^ 3 := by ring
-      _ = ζ := by rw [hζ3, mul_one]
 
 @[expose] noncomputable def Dm (A : Matrix.GeneralLinearGroup (Fin 6) L) (x : Matrix.SpecialLinearGroup (Fin 6) K) :
     Matrix (Fin 6) (Fin 6) L :=

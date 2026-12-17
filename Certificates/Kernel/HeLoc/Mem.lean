@@ -2,6 +2,8 @@ module
 
 public import Certificates.Kernel.HeLoc.MemDefs
 public import Certificates.Kernel.HeLoc.FiveFacts
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Shared.Certificates.Kernel.SporSch.HeT.Out2116
 
 public section
 
@@ -33,7 +35,7 @@ theorem mem_of_memB
   · have he : g = Five.El F := hRF.unique fun x hx => by
       have h1 := hall x hx
       unfold memAt at h1
-      rw [CFSG.KS.SporSch.blt_true hx] at h1
+      rw [CFSG.blt_t hx] at h1
       exact (Nat.eq_of_beq_eq_true h1).trans (Five.El_rep hF x hx)
     have hm := Five.El_mem hF
     rw [← he] at hm
@@ -41,7 +43,7 @@ theorem mem_of_memB
   · have he : g * heAutU = Five.El F := (hRF.comp Five.hU).unique fun x hx => by
       have h1 := hall x hx
       unfold memAt at h1
-      rw [CFSG.KS.SporSch.blt_true hx] at h1
+      rw [CFSG.blt_t hx] at h1
       exact (Nat.eq_of_beq_eq_true h1).trans (Five.El_rep hF x hx)
     have hm := Five.El_mem hF
     have e : g = Five.El F * heAutU⁻¹ := by rw [← he, mul_inv_cancel_right]

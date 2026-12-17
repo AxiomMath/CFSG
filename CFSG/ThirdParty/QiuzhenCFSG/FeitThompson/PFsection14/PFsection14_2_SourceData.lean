@@ -57,7 +57,7 @@ public theorem section14_case_9_7_b_for_section13_of_sourceData
   have hUM : U ≤ M := by
     rcases h92 with ⟨_hMmax, _hMF, htypeP, _htype, _hW1card⟩
     rcases htypeP with ⟨_hMF, hcommon⟩
-    exact hcommon.2.2.1.2.1.trans section12_ambientDerivedSubgroup_le
+    exact hcommon.2.2.1.2.1.trans section15_ambientDerived_le
   exact ⟨hCU.trans hUM, hp, hq, hcop, hdiv⟩
 
 public theorem section14_isCyclic_of_case_9_7_b_sourceData_card_eq_one
@@ -82,19 +82,6 @@ public theorem section14_isCyclic_of_case_9_7_b_sourceData_card_eq_one
     e1.trans (QuotientGroup.quotientBot (G := U))
   exact e.isCyclic.mp hcyc
 
-public theorem section14_section12InternalDirectProduct_swap
-    {G : Type u} [Group G]
-    {W1 W2 W : Subgroup G}
-    (hprod : section12InternalDirectProduct W1 W2 W) :
-    section12InternalDirectProduct W2 W1 W := by
-  rcases hprod with ⟨hW1le, hW2le, hW, hdisj, hcent⟩
-  refine ⟨hW2le, hW1le, ?_, hdisj.symm, ?_⟩
-  · simpa [sup_comm] using hW
-  · intro x hx
-    rw [Subgroup.mem_centralizer_iff]
-    intro y hy
-    exact (Subgroup.mem_centralizer_iff.mp (hcent hy) x hx).symm
-
 
 public theorem section14_theorem_3_2_map_statement_swap
     {G : Type u} [Group G] [Finite G]
@@ -112,20 +99,6 @@ public theorem section14_theorem_3_2_map_statement_swap
   · intro χ hχ hnot x hx
     exact hvanish χ hχ hnot x
       (by simpa [Section3.cyclicTISet_swap W1 W2 W] using hx)
-
-public theorem section14_hypothesis_13_1_omegaNotationData_swap
-    {G : Type u} [Group G] [Finite G]
-    {W W1 W2 : Subgroup G} {p q : ℕ}
-    {ω : ℕ → ℕ → Section1.ClassFunction W}
-    (hω : Section13.hypothesis_13_1_omegaNotationData W W1 W2 p q ω) :
-    Section13.hypothesis_13_1_omegaNotationData W W2 W1 q p
-      (fun i j => ω j i) := by
-  rcases hω with ⟨h31, hqpos, hppos, ωFin, hnotation, hωeq⟩
-  refine ⟨Section3.hypothesis_3_1_statement_swap h31, hppos, hqpos,
-    (fun i j => ωFin j i), ?_, ?_⟩
-  · exact Section3.notation_3_3_statement_swap hnotation
-  · intro i j hi hj
-    exact hωeq j i hj hi
 
 public theorem section14_hypothesis_13_1_characterNotationDataFor_swap
     {G : Type u} [Group G] [Finite G]
@@ -150,7 +123,7 @@ public theorem section14_hypothesis_13_1_characterNotationDataFor_swap
       hνzero_nonprincipal, hμind, hνind, hμsum, hνsum, hbaseS, hbaseT,
       hμzeroDegree, hνzeroDegree⟩
   refine
-    ⟨section14_hypothesis_13_1_omegaNotationData_swap hω,
+    ⟨Section13.hypothesis_13_1_omegaNotationData_swap_local hω,
       section14_theorem_3_2_map_statement_swap hσ, ?_, ?_, ?_, ?_, ?_,
       ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro i j hi hj
@@ -183,20 +156,6 @@ public theorem section14_hypothesis_13_1_characterNotationDataFor_swap
     exact hμzeroDegree i k hi0 hip hk0 hkp
 
 
-public theorem section14_hypothesis_13_1_sourceData_swap
-    {G : Type u} [Group G] [Finite G]
-    {Smax Tmax W W1 W2 P Q U V C D : Subgroup G}
-    {Sfam : Finset (Section1.ClassFunction Smax)}
-    {Tfam : Finset (Section1.ClassFunction Tmax)}
-    {τS : Section1.ClassFunction Smax →ₗ[ℂ] Section1.ClassFunction G}
-    {τT : Section1.ClassFunction Tmax →ₗ[ℂ] Section1.ClassFunction G}
-    {p q u v c d : ℕ}
-    (h13 : Section13.hypothesis_13_1_sourceData Smax Tmax W W1 W2 P Q U V C D
-      Sfam Tfam τS τT p q u v c d) :
-    Section13.hypothesis_13_1_sourceData Tmax Smax W W2 W1 Q P V U D C
-      Tfam Sfam τT τS q p v u d c := by
-  exact Section13.section13_hypothesis_13_1_sourceData_swap h13
-
 public theorem section14_theorem_14_2_b_Q_elementary_of_sourceData
     {G : Type u} [Group G] [Finite G]
     {Smax Tmax W W1 W2 P Q U V C D : Subgroup G}
@@ -210,7 +169,7 @@ public theorem section14_theorem_14_2_b_Q_elementary_of_sourceData
     IsElementaryAbelian q Q :=
   (Section13.theorem_13_2 Tmax Smax W W2 W1 Q P V U D C
     Tfam Sfam τT τS q p v u d c
-    (section14_hypothesis_13_1_sourceData_swap h13)).2.2.2.2.2.1
+    (Section13.section13_hypothesis_13_1_sourceData_swap h13)).2.2.2.2.2.1
 
 public theorem section14_theorem_14_2_b_W2_le_normalizer_Q_of_sourceData
     {G : Type u} [Group G] [Finite G]

@@ -106,7 +106,7 @@ theorem no_invariant_complement_spRad_general {n : ℕ} (hn : 2 ≤ n) {F : Type
   obtain ⟨s, hs⟩ := exists_graph_fun ha hT hS hsup hinf
   obtain ⟨x₀, -, hax₀, hx₀a⟩ := exists_perp_vec_not_smul hn ha
   obtain ⟨u, hau, hxu⟩ := exists_perp_spForm_ne_zero hx₀a
-  obtain ⟨l, hl0, hl1⟩ := CFSG.Timmesfeld.Bridge.Higman.exists_ne_zero_ne_one (K := F)
+  obtain ⟨l, hl0, hl1⟩ := LocalAnalysis.UniquenessCase.UC22.KTabA.exists_ne_zero_one (K := F)
     (by omega)
   have hnot : ∀ y : Fin n ⊕ Fin n → F, spForm x₀ y ≠ 0 → ∀ c : F, y ≠ c • a := by
     intro y hy c hc
@@ -132,16 +132,6 @@ theorem no_invariant_complement_spRad_general {n : ℕ} (hn : 2 ≤ n) {F : Type
   rcases mul_eq_zero.1 hβ with h | h
   · exact hl1 (sub_eq_zero.1 h)
   · exact hxu h
-
-theorem spNoInvCompGeneralStatement_holds :
-    ∀ {n : ℕ}, 2 ≤ n → ∀ {F : Type} [Field F] [CharP F 2] [Finite F], 4 ≤ Nat.card F →
-      ∀ {a : Fin n ⊕ Fin n → F}, a ≠ 0 →
-      ∀ {T S : Subgroup (StatedSp n F)}, CaseM.IsTransGroup a T → S ≤ spRad a →
-        S ⊔ T = spRad a → S ⊓ T = ⊥ →
-        (∀ (w : Fin n ⊕ Fin n → F) (μ : F) (g : StatedSp n F), CaseM.spForm a w = 0 →
-          SpExtras.mat n F g = CaseM.spTrans w μ → ∀ x ∈ S, g * x * g⁻¹ ∈ S) → False := by
-  intro n hn F _ _ _ hF a ha T S hT hS hsup hinf hinv
-  exact no_invariant_complement_spRad_general hn hF ha hT hS hsup hinf hinv
 
 end CFSG.RankThree.GF2n.Tim79a
 

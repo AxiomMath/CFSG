@@ -1,6 +1,10 @@
 module
 
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12b.Lemma12_9g
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -112,7 +116,7 @@ theorem case3b (H : Hyp129 G x z S T P Q Rd F) (A : Ph0 G x z S T P a)
     intro hw
     have h1 : w ∈ F' ⊓ Rd := ⟨hwF, hw⟩
     rw [B.F_inf] at h1
-    rcases zpowers_sq_cases H.base.x_sq h1 with h | h
+    rcases mem_zpowers_involution H.base.x_sq h1 with h | h
     · exact H.base.x_ne_one (by
         calc x = w * w := hww.symm
           _ = 1 := by rw [h, one_mul])
@@ -208,14 +212,14 @@ theorem case3b (H : Hyp129 G x z S T P Q Rd F) (A : Ph0 G x z S T P a)
   have hp'P : p' ∈ P₁ := by
     have hβRd : β ∈ Rd := hm
     rw [← B.sup_x] at hβRd
-    obtain ⟨q, hq, c, hc, hβq⟩ := mem_sup_of_commute
+    obtain ⟨q, hq, c, hc, hβq⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
       (comm_zpowers (fun u hu => H.base.x_central u (B.P1_le_T H hu))) hβRd
     have hq₂ : w * q⁻¹ * w⁻¹ ∈ P₁ := B.P1_normalS H A w hwS q⁻¹ (P₁.inv_mem hq)
     have hq₃ : (b * q * b⁻¹)⁻¹ ∈ P₁ := P₁.inv_mem (B.P1_normalS H A b hbS q hq)
     have e0 : p' = (w * β⁻¹ * w⁻¹) * (b * β * b⁻¹)⁻¹ := by
       rw [hp'def, hu]; group
     rw [e0]
-    rcases zpowers_sq_cases H.base.x_sq hc with h1 | h1
+    rcases mem_zpowers_involution H.base.x_sq hc with h1 | h1
     · rw [h1, mul_one] at hβq
       rw [hβq]
       exact P₁.mul_mem hq₂ hq₃

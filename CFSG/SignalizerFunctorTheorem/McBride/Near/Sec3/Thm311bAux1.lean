@@ -3,6 +3,8 @@ module
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec3.IntrThm32Aux
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Lemma212Final
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Lemma27Aux7
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -39,23 +41,23 @@ theorem map_conj_eq_self_of_commute {J : Subgroup Γ} {r b : Γ} (hrb : r * b = 
       have hcomm : r * b ^ k = b ^ k * r := (Commute.pow_right (show Commute r b from hrb) k).eq
       calc J.map (MulAut.conj (r ^ (k + 1))).toMonoidHom
           = (J.map (MulAut.conj (r ^ k)).toMonoidHom).map (MulAut.conj r).toMonoidHom := by
-            rw [Thm210.map_conj_map_conj, pow_succ']
+            rw [Subgroup.map_conj_map_conj, pow_succ']
         _ = (J.map (MulAut.conj (b ^ k)).toMonoidHom).map (MulAut.conj r).toMonoidHom := by
             rw [ih]
-        _ = J.map (MulAut.conj (r * b ^ k)).toMonoidHom := Thm210.map_conj_map_conj J _ _
+        _ = J.map (MulAut.conj (r * b ^ k)).toMonoidHom := Subgroup.map_conj_map_conj J _ _
         _ = J.map (MulAut.conj (b ^ k * r)).toMonoidHom := by rw [hcomm]
         _ = (J.map (MulAut.conj r).toMonoidHom).map (MulAut.conj (b ^ k)).toMonoidHom :=
-            (Thm210.map_conj_map_conj J r (b ^ k)).symm
+            (Subgroup.map_conj_map_conj J r (b ^ k)).symm
         _ = (J.map (MulAut.conj b).toMonoidHom).map (MulAut.conj (b ^ k)).toMonoidHom := by
             rw [hJ]
-        _ = J.map (MulAut.conj (b ^ k * b)).toMonoidHom := Thm210.map_conj_map_conj J b (b ^ k)
+        _ = J.map (MulAut.conj (b ^ k * b)).toMonoidHom := Subgroup.map_conj_map_conj J b (b ^ k)
         _ = J.map (MulAut.conj (b ^ (k + 1))).toMonoidHom := by rw [pow_succ]
   have hm : b ^ orderOf r ∈ Subgroup.normalizer (J : Set Γ) := by
-    rw [Lemma212.mem_normalizer_iff_map_conj, ← hk, pow_orderOf_eq_one, Thm210.map_conj_one]
+    rw [mem_normalizer_iff_map_eq, ← hk, pow_orderOf_eq_one, map_conj_one']
   obtain ⟨k, hk'⟩ := exists_pow_eq_self_of_coprime hcop
   have hb : b ∈ Subgroup.normalizer (J : Set Γ) := hk' ▸ pow_mem hm k
   rw [hJ]
-  exact (Lemma212.mem_normalizer_iff_map_conj J b).mp hb
+  exact (mem_normalizer_iff_map_eq J b).mp hb
 
 theorem not_le_centralizer_map_conj {D J : Subgroup Γ} (g : Γ)
     (h : ¬ D ≤ Subgroup.centralizer (J : Set Γ)) :
@@ -138,7 +140,7 @@ theorem exists_diag (hyp : Lemma212.Hyp p A G) (hBA : Bf ≤ A)
   rw [hyp.lcal_kOf] at hPU
   have hTsub : ∀ T ∈ P, T ⊆ lcal G := fun T hT => hPU ▸ Set.subset_sUnion_of_mem hT
   have hTne : ∀ T ∈ P, T.Nonempty := fun T hT =>
-    Set.nonempty_iff_ne_empty.mpr fun h => hP0 (h ▸ hT)
+    Set.ne_empty_iff_nonempty.mp fun h => hP0 (h ▸ hT)
   have hnot : ∀ T ∈ P, ∀ J ∈ T,
       ¬ cenIn (kOf G) (Bf : Set Γ) ⊓ sSup T ≤ Subgroup.centralizer (J : Set Γ) := by
     intro T hT J hJ hle
@@ -265,17 +267,17 @@ theorem eq_one_of_centralizes (hyp : Lemma212.Hyp p A G) (hBA : Bf ≤ A)
     have hΩsub : Ω ⊆ lcal G := by
       rintro _ ⟨b, hb, rfl⟩
       exact hyp.A_perm_lcal (hBA hb) hJ
-    have hJΩ : J ∈ Ω := ⟨1, one_mem _, (Thm210.map_conj_one J).symm⟩
+    have hJΩ : J ∈ Ω := ⟨1, one_mem _, (map_conj_one' J).symm⟩
     have hΩperm : ∀ b ∈ Bf, ∀ K ∈ Ω, K.map (MulAut.conj b).toMonoidHom ∈ Ω := by
       rintro b hb _ ⟨b', hb', rfl⟩
-      exact ⟨b * b', mul_mem hb hb', Thm210.map_conj_map_conj J b' b⟩
+      exact ⟨b * b', mul_mem hb hb', Subgroup.map_conj_map_conj J b' b⟩
     have hproj : projIn Ω J (orbitClosure J Bf ⊓ Subgroup.centralizer (Bf : Set Γ)) = J := by
       refine (projIn_centralizer_eq hΩ hΩperm hJΩ).trans (inf_eq_left.mpr fun j hj => ?_)
       rw [Subgroup.mem_centralizer_iff]
       intro x hx
       exact (Subgroup.mem_centralizer_iff.mp (hfree J hJ hx) j hj).symm
     have hOK : orbitClosure J Bf ≤ kOf G :=
-      Lemma212.orbitClosure_le_of_normalizer (hK.le hJ) (hBA.trans hyp.A_le_normalizer)
+      Lemma27.orbitClosure_le_of_le_of_normalizes (hK.le hJ) (hBA.trans hyp.A_le_normalizer)
     have key : ∀ j ∈ J, ∃ x : Γ, ∃ hxK : x ∈ kOf G, x ∈ orbitClosure J Bf ∧
         x ∈ cenIn (kOf G) (Bf : Set Γ) ∧ ((hK.coord hJ ⟨x, hxK⟩ : ↥J) : Γ) = j := by
       intro j hj
@@ -367,9 +369,9 @@ theorem sol_cenIn_eq_bot (hyp : Lemma212.Hyp p A G) (hBA : Bf ≤ A)
     have hAS := isASimple_cenIn hyp hBA hfree
     have hnorm : ((R ⊓ Z).subgroupOf Z).Normal := by
       rw [Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_right]
-      exact hZC.trans (Thm32.le_normalizer_inf hCR hCZ)
+      exact hZC.trans (le_normalizer_inf_of_le hCR hCZ)
     have hH : A ⊔ C ≤ Subgroup.normalizer ((R ⊓ Z : Subgroup Γ) : Set Γ) :=
-      sup_le (Thm32.le_normalizer_inf hAR hAZ) (Thm32.le_normalizer_inf hCR hCZ)
+      sup_le (le_normalizer_inf_of_le hAR hAZ) (le_normalizer_inf_of_le hCR hCZ)
     rcases hAS.2.2 (R ⊓ Z) inf_le_right hnorm hH with h | h
     · exact h
     · exfalso

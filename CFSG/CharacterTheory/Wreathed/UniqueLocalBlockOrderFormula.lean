@@ -59,7 +59,7 @@ theorem transportCharacterBasis_projection (e : A ≃* A')
     (function : A → ℂ) (x : A) :
     characterSubsetProjection (transportCharacterBasis e basis) support function x =
       characterSubsetProjection basis support (fun y => function (e.symm y)) (e x) := by
-  rw [characterSubsetProjection_apply', characterSubsetProjection_apply']
+  rw [Semidihedral.Principal.BrauerSecondMain.characterSubsetProjection_apply_sum, Semidihedral.Principal.BrauerSecondMain.characterSubsetProjection_apply_sum]
   refine Finset.sum_congr rfl fun θ _ => ?_
   rw [transportCharacterBasis_character]
   congr 1

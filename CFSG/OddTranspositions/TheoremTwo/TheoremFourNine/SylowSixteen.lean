@@ -1,6 +1,8 @@
 module
 
 public import CFSG.OddTranspositions.FourEightBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -10,13 +12,6 @@ open CFSG.Timmesfeld CFSG.Timmesfeld.Bridge CFSG.Timmesfeld.Bridge.Asc72
 open CFSG.OddTranspositions CFSG.OddTranspositions.QZ
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem card_mulAut_alternatingGroup_five : Nat.card (MulAut (alternatingGroup (Fin 5))) = 120 := by
-  have h := CFSG.GroupTheory.AutAlternating.aut_alternatingGroup_bijective_conj 5 le_rfl
-    (by norm_num)
-  rw [← Nat.card_congr (Equiv.ofBijective _ h)]
-  simp [Nat.card_eq_fintype_card, Fintype.card_perm]
-  decide
 
 variable {D : Set G} {u w v z a : G} {K₁ S' : Subgroup G}
 
@@ -34,7 +29,7 @@ theorem conj_mem_K₁_of_commute (hQ : Config D u w v z a K₁ S') {s : G} (hs :
 omit [Finite G] in
 theorem mem_normalizer_K₁_of_commute (hQ : Config D u w v z a K₁ S') {s : G}
     (hs : Commute s z) : s ∈ Subgroup.normalizer (K₁ : Set G) :=
-  mem_normalizer_of_conj (hQ.conj_mem_K₁_of_commute hs)
+  keyRR_mem_normalizer_of (hQ.conj_mem_K₁_of_commute hs)
     (hQ.conj_mem_K₁_of_commute (hs.inv_left))
 
 omit [Finite G] in
@@ -84,7 +79,7 @@ theorem card_sylow_inf_K₁ (hQ : Config D u w v z a K₁ S') : Nat.card (S' ⊓
   rw [this]
   have h60 : (60 : ℕ).factorization 2 = 2 := by
     rw [show (60 : ℕ) = 2 ^ 2 * 15 by norm_num, Nat.factorization_mul (by norm_num) (by norm_num),
-      Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_two]
+      add_apply, Nat.Prime.factorization_pow Nat.prime_two]
     simp [Nat.factorization_eq_zero_of_not_dvd (show ¬ 2 ∣ 15 by norm_num)]
   rw [h60]; norm_num
 
@@ -140,7 +135,7 @@ theorem card_sylow_eq_sixteen (hQ : Config D u w v z a K₁ S')
     have ht' : (T₁.subtype t) ∈ φ.ker := ht
     rw [hker, Subgroup.mem_subgroupOf] at ht'
     have htK : ((t : S') : G) ∈ K₁ := (Subgroup.mem_inf.mp t.2).2
-    rcases eq_one_or_eq_of_mem_zpowers hz2 ht' with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hz2 ht' with h | h
     · exact Subtype.ext (Subtype.ext h)
     · exact absurd (h ▸ htK) hQ.z_not_mem_K₁
   have hmapcard : Nat.card (T₁.map φ) = 4 := by
@@ -158,7 +153,7 @@ theorem card_sylow_eq_sixteen (hQ : Config D u w v z a K₁ S')
     have h1 := Subgroup.card_lt_of_lt hlt
     rw [hmapcard] at h1
     have h2 : Nat.card φ.range ∣ 120 := by
-      rw [← card_mulAut_alternatingGroup_five, ← Nat.card_congr (MulAut.congr eK).toEquiv]
+      rw [← CFSG.EvenSporadicStandard.HSStd.InvCent.Harada.card_mulAut_alternatingGroup_five, ← Nat.card_congr (MulAut.congr eK).toEquiv]
       exact Subgroup.card_subgroup_dvd_card _
     obtain ⟨k, hk⟩ := (hQ.sylow.1.of_surjective φ.rangeRestrict φ.rangeRestrict_surjective).exists_card_eq
     rw [hk] at h1 h2 ⊢

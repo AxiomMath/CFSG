@@ -78,3 +78,85 @@ theorem constrainedBranch_of_parts (hsetup : ConstrainedSetup) (hlin : Lin2Block
   · exact ha5 G T' M H' S L hcs h5
 
 end CFSG.QuasithinUnique
+
+end
+
+namespace CFSG.QuasithinUnique.A5.G3
+open CFSG.QuasithinUnique
+open scoped commutatorElement
+variable {G : Type} [Group G]
+
+public theorem _root_.CFSG.QuasithinUnique.Setup.Lift.PieceDel.self_le_conjJoin (S K : Subgroup G) : K ≤ conjJoin S K := by
+  refine le_trans ?_ (le_iSup _ (⟨1, S.one_mem⟩ : S))
+  intro y hy
+  exact ⟨y, hy, by simp⟩
+
+end CFSG.QuasithinUnique.A5.G3
+
+namespace CFSG.QuasithinUnique.A5.G3
+open CFSG.QuasithinUnique
+open scoped commutatorElement
+variable {G : Type} [Group G]
+
+public theorem _root_.CFSG.QuasithinUnique.Lin2.S_le_normalizer_conjJoin' (S L : Subgroup G) :
+    S ≤ Subgroup.normalizer (conjJoin S L : Set G) := by
+  refine Subgroup.le_normalizer_iff.mpr fun s hs y hy => ?_
+  have key : (conjJoin S L).map (MulAut.conj s).toMonoidHom ≤ conjJoin S L := by
+    unfold conjJoin
+    rw [Subgroup.map_iSup]
+    refine iSup_le fun g => ?_
+    rw [Subgroup.map_map]
+    refine le_trans ?_ (le_iSup _ (⟨s, hs⟩ * g))
+    refine le_of_eq ?_
+    congr 1
+    ext w
+    simp [MulAut.conj_apply, mul_assoc]
+  have := key (Subgroup.mem_map_of_mem _ hy)
+  simpa [MulAut.conj_apply] using this
+
+end CFSG.QuasithinUnique.A5.G3
+
+namespace CFSG.QuasithinUnique
+variable {G : Type*} [Group G]
+
+public theorem _root_.CFSG.Quasithin.SteinbergBN.le_normalizer_conjJoin' (S L : Subgroup G) :
+    S ≤ Subgroup.normalizer (conjJoin S L : Set G) := by
+  refine Subgroup.le_normalizer_iff.mpr fun s hs y hy => ?_
+  have key : (conjJoin S L).map (MulAut.conj s).toMonoidHom ≤ conjJoin S L := by
+    unfold conjJoin
+    rw [Subgroup.map_iSup]
+    refine iSup_le fun g => ?_
+    rw [Subgroup.map_map]
+    refine le_trans ?_ (le_iSup _ (⟨s, hs⟩ * g))
+    refine le_of_eq ?_
+    congr 1
+    ext w
+    simp [MulAut.conj_apply, mul_assoc]
+  have := key (Subgroup.mem_map_of_mem _ hy)
+  simpa [MulAut.conj_apply] using this
+
+end CFSG.QuasithinUnique
+
+namespace CFSG.Quasithin
+open CFSG.QuasithinUnique
+open scoped Pointwise commutatorElement
+variable {G : Type} [Group G]
+
+public theorem _root_.CFSG.QuasithinUnique.L246Double.le_conjJoin_self {S K : Subgroup G} : K ≤ conjJoin S K := by
+  intro x hx
+  refine Subgroup.mem_iSup_of_mem (⟨1, S.one_mem⟩ : S) ?_
+  exact ⟨x, hx, by simp⟩
+
+end CFSG.Quasithin
+
+namespace CFSG.Quasithin
+open CFSG.QuasithinUnique
+open scoped Pointwise commutatorElement
+variable {G : Type} [Group G]
+
+public theorem _root_.CFSG.QuasithinUnique.L246Double.conjJoin_le_of_le {S K P : Subgroup G} (hK : K ≤ P) (hS : S ≤ P) : conjJoin S K ≤ P := by
+  refine iSup_le fun s => ?_
+  rintro _ ⟨x, hx, rfl⟩
+  simpa using P.mul_mem (P.mul_mem (hS s.2) (hK hx)) (P.inv_mem (hS s.2))
+
+end CFSG.Quasithin

@@ -27,7 +27,6 @@ public import Certificates.Certificate6001
 public import Certificates.Certificate6002
 public import Certificates.Certificate6003
 public import Certificates.Certificate6004
-public import Certificates.Certificate6005
 public import Certificates.Certificate6007
 public import Certificates.Certificate16026
 public import CFSG.GH74.KGroups.L34Aut
@@ -59,6 +58,14 @@ public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Prop1310a5b
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3M11Defs
 public import Certificates.Certificate41501
 public import Certificates.Data.TabCo1ThreeE
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import Certificates.Kernel.B3S3.M24Facts
+import CFSG.Shared.CharacterTheory.Burnside
+import CFSG.Shared.Quasithin.Recognition.CertF8
+import CFSG.Shared.Sporadic.Bridge.BBound
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.Glauberman.DicksonClassification
 
 public section
 
@@ -74,25 +81,6 @@ section Seven
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem prime_dvd_card_pSimple {p : ℕ} (hp : p.Prime) {X I : Subgroup G}
-    (hI : GLAPComponent p X I) : p ∣ Nat.card (PSimple p I) := by
-  have : Fact p.Prime := ⟨hp⟩
-  have : Group.IsPerfect (PQuot p I) :=
-    ⟨(CFSG.LocalAnalysis.GLTheoremA.isQuasisimple_pQuot_of_glaPComponent hp hI).1⟩
-  by_contra h
-  exact CFSG.RankThree.PerfectCover.perfect_central_quotient_prime_support hp h
-    (CFSG.LocalAnalysis.GLTheoremA.dvd_card_pQuot_of_component hp hI)
-
-theorem isElemAbelian_two_of_sq {H : Type*} [Group H] {V : Subgroup H}
-    (h : ∀ x ∈ V, x ^ 2 = 1) : IsElemAbelian 2 V := by
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, h⟩
-  have hinv : ∀ x ∈ V, x⁻¹ = x := fun x hx =>
-    inv_eq_of_mul_eq_one_right (by rw [← pow_two]; exact h x hx)
-  apply Subtype.ext
-  have e := hinv _ (V.mul_mem a.2 b.2)
-  rw [mul_inv_rev, hinv _ b.2, hinv _ a.2] at e
-  exact e.symm
-
 theorem false_of_pSimple_L28 {p : ℕ} {C I : Subgroup G} (hIC : I ≤ C)
     (h16 : ¬ 16 ∣ Nat.card C) (hR : CFSG.HardMathSupport.Dickson.I271.RankOK 7 C)
     (e : PSimple p I ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 2) (GaloisField 2 3)) :
@@ -105,7 +93,7 @@ theorem false_of_pSimple_L28 {p : ℕ} {C I : Subgroup G} (hIC : I ≤ C)
     e.toMonoidHom.comp π
   have hφ : Function.Surjective φ := e.surjective.comp hπ
   have hT : Nat.card (Matrix.ProjectiveSpecialLinearGroup (Fin 2) (GaloisField 2 3)) = 504 := by
-    have h := CFSG.Walter.psl2_even_card (f := 3) (by norm_num)
+    have h := EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow (f := 3) (by norm_num)
     norm_num at h
     exact h
   have hker : Nat.card φ.ker * 504 = Nat.card ↥I := by
@@ -151,7 +139,7 @@ theorem false_of_pSimple_L28 {p : ℕ} {C I : Subgroup G} (hIC : I ≤ C)
     rw [h, Subgroup.card_bot] at hV8
     norm_num at hV8
   exact hR 2 Nat.prime_two (by norm_num) V ((Subgroup.map_subtype_le _).trans hIC)
-    (isElemAbelian_two_of_sq hVsq) hVne (by rw [hV8])
+    (EvenSporadicStandard.HNRecog.Section3.gzNo_isElemAbelian hVsq) hVne (by rw [hV8])
 
 end Seven
 
@@ -166,9 +154,9 @@ theorem downCompOK_seven {s : TauCeti.SporadicName} {Q : Type} [Group Q] [Finite
     DownCompOK s 7 k := by
   intro I hI q hq hq2 hq7 hC
   exfalso
-  obtain ⟨hsI, hnab⟩ := CFSG.LocalAnalysis.GLTheoremA.KDSpor.pSimple_simple_nonab (by norm_num) hI
+  obtain ⟨hsI, hnab⟩ := GLTheoremA.chev_pSimple_simple_nonabelian (by norm_num) hI
   have := hsI
-  have h7 := prime_dvd_card_pSimple (by norm_num : Nat.Prime 7) hI
+  have h7 := Inputs2711c.dvd_card_pSimple (by norm_num : Nat.Prime 7) hI
   rcases CFSG.LocalAnalysis.GLTheoremA.I1416Rows.chev_card_dvd_2520_cases
       CFSG.HardMathSupport.Solomon.Coordinator.lieOrderBridge_holds hnab hC (hd I hI) with
     h | h | ⟨h, -⟩ | ⟨-, ⟨e⟩⟩
@@ -192,7 +180,7 @@ section RowCo1Seven
 
 theorem sporDownRow_Co1_seven : SporDownRow .Co1 7 := by
   obtain ⟨hfin, -, -, ⟨b⟩⟩ := CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co1S.co1_model
-    CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+    RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
   have hrow := @sporDownRow_of_model' .Co1 7 (by norm_num) ↥CFSG.Sporadic.Co1Schreier.GA _ hfin b
   refine hrow fun k hk => downCompOK_seven ?_ ?_ fun I hI =>
     CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co1S.card_pSimple_dvd_2520 k hk hI
@@ -209,7 +197,7 @@ section RowFi24Seven
 
 theorem sporDownRow_Fi24_seven : SporDownRow .Fi24Prime 7 := by
   obtain ⟨hfin, -, -, ⟨b⟩⟩ := CFSG.HardMathSupport.Dickson.I271.Fi7.fi24_model
-    CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+    RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
   have hrow := @sporDownRow_of_model' .Fi24Prime 7 (by norm_num) ↥CFSG.Sporadic.Fi24.J _ hfin b
   refine hrow fun k hk => downCompOK_seven
     (CFSG.HardMathSupport.Dickson.I271.Fi7.fi7_rankOK
@@ -235,7 +223,7 @@ theorem downTypeOK_of_goodSpor_suz {s : TauCeti.SporadicName} {T : Type} [Group 
   · exact downTypeOK_of_chevP (by norm_num) (isChevSimple_three_of_A6 f)
   · rw [List.mem_singleton] at hS
     subst hS
-    obtain ⟨b⟩ := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group .Suz
+    obtain ⟨b⟩ := RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group .Suz
     have hc : Nat.card T = 448345497600 :=
       (Nat.card_congr (f.trans b.symm).toEquiv).trans CFSG.Sporadic.Suz.card_Suz
     have : Finite T := Nat.finite_of_card_ne_zero (by rw [hc]; norm_num)
@@ -248,14 +236,14 @@ section RowCo1Three
 
 
 theorem sporDownRow_Co1_three : SporDownRow .Co1 3 := by
-  obtain ⟨b⟩ := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group .Co1
+  obtain ⟨b⟩ := RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group .Co1
   exact sporDownRow_of_centShape Nat.prime_three b
     (CFSG.HardMathSupport.Dickson.I271.CentShape.of_centShapeRk
       (CFSG.HardMathSupport.Dickson.I271.TabCo1.centShapeRk_Co1_three
-        CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+        RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
         (CFSG.HardMathSupport.Dickson.I271.TabCo1.co1ThreeAShape_holds
           CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds
-          CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group)))
+          RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group)))
     fun _ _ h => downTypeOK_of_goodSpor_suz h
 
 end RowCo1Three
@@ -292,7 +280,7 @@ theorem normal_of_component_card_sixty {L : Subgroup X} (hL : CFSG.IsComponent L
           = Nat.card ((L ⊓ L.map (MulAut.conj g).toMonoidHom).subgroupOf L) :=
             (Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_left).toEquiv).symm
         _ ≤ _ := Subgroup.card_le_of_le hle
-    have h1 := CFSG.Sporadic.Recognition.JankoWong.card_sup_mul_card_inf_ge L
+    have h1 := card_mul_card_le_sup L
       (L.map (MulAut.conj g).toMonoidHom)
     have h2 : Nat.card ↥(L ⊔ L.map (MulAut.conj g).toMonoidHom) ≤ 2160 :=
       (Subgroup.card_le_card_group _).trans (Nat.le_of_dvd (by norm_num) hX)
@@ -320,7 +308,7 @@ theorem false_of_component_card_sixty {L : Subgroup X}
     have h2 := congrArg (fun φ : MulAut ↥L => ((φ ⟨l, hl⟩ : ↥L) : X)) h1
     simpa [MulAut.conjNormal_apply] using h2
   obtain ⟨fA⟩ :=
-    CFSG.LargeExtraspecial.S12Tri.nonempty_mulEquiv_alternatingGroup_five_of_card_sixty h60
+    QuasithinUnique.K1.Alt.nonempty_mulEquiv_alternatingGroup_five_of_card_sixty h60
   obtain ⟨e5⟩ := CFSG.GH74.KGroups.A5.equiv_of_alt fA
   have hrange : Nat.card ψ.range ∣ 120 := by
     rw [← CFSG.GH74.KGroups.A5.card_mulAut e5]
@@ -390,7 +378,7 @@ theorem false_of_component_card_sixty {L : Subgroup X}
     calc r * (y : X) = r * (y : X) * r⁻¹ * r := by group
       _ = (y : X) * r := by rw [h1]
   have hge : 3 * Nat.card R ≤ Nat.card ↥(R ⊔ Q₀) := by
-    have hJ := CFSG.Sporadic.Recognition.JankoWong.card_sup_mul_card_inf_ge R Q₀
+    have hJ := card_mul_card_le_sup R Q₀
     have hpos : 0 < Nat.card ↥(R ⊓ Q₀) := Nat.card_pos
     refine Nat.le_of_mul_le_mul_right ?_ hpos
     calc 3 * Nat.card R * Nat.card ↥(R ⊓ Q₀)
@@ -447,15 +435,6 @@ open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem card_map_of_ker_inf {H K : Type*} [Group H] [Group K] (f : H →* K) (P : Subgroup H)
-    (h : ∀ x ∈ P, f x = 1 → x = 1) : Nat.card (P.map f) = Nat.card P := by
-  have hinj : Function.Injective (f.comp P.subtype) := by
-    rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-    intro x hx
-    exact Subtype.ext (h x x.2 hx)
-  rw [Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv, MonoidHom.range_comp,
-    Subgroup.range_subtype]
-
 theorem false_of_glaPComponent_sixty {C I : Subgroup G}
     (hI : GLAPComponent 3 C I) (h60 : Nat.card (PSimple 3 I) = 60)
     (hC : Nat.card C ∣ 2160) (h27 : 27 ∣ Nat.card C)
@@ -506,7 +485,7 @@ theorem false_of_glaPComponent_sixty {C I : Subgroup G}
     · exact absurd ((dvd_pow_self 3 (Nat.succ_ne_zero k)).trans hdO)
         ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).1 hcop)
   have hPcard : Nat.card (P : Subgroup ↥B') = 27 := by
-    rw [← card_map_of_ker_inf πB _ hinj, ← Sylow.coe_mapSurjective hπB P,
+    rw [← card_map_of_forall_eq_one πB _ hinj, ← Sylow.coe_mapSurjective hπB P,
       Sylow.card_eq_multiplicity, hB, show (27 : ℕ) = 3 ^ 3 by norm_num,
       Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same]
   let ι : ↥B' →* G := C.subtype.comp B'.subtype
@@ -585,11 +564,11 @@ theorem not_isChevSimple_of_card_dvd_720 {T : Type} [Group T] [Finite T] [IsSimp
       omega
     interval_cases c <;> omega
   rcases hcases with h | h | h | h | h | h | h | h | h
-  · exact (hns (CFSG.LocalAnalysis.GLTheoremA.KDSpor.isSolvable_of_card_eq Nat.prime_two
+  · exact (hns (SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard Nat.prime_two
       Nat.prime_three (by norm_num) (a := 3) (b := 2) (by rw [h]; norm_num))).elim
-  · exact (hns (CFSG.LocalAnalysis.GLTheoremA.KDSpor.isSolvable_of_card_eq Nat.prime_two
+  · exact (hns (SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard Nat.prime_two
       Nat.prime_five (by norm_num) (a := 4) (b := 1) (by rw [h]; norm_num))).elim
-  · exact (hns (CFSG.LocalAnalysis.GLTheoremA.KDSpor.isSolvable_of_card_eq Nat.prime_two
+  · exact (hns (SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard Nat.prime_two
       Nat.prime_three (by norm_num) (a := 4) (b := 2) (by rw [h]; norm_num))).elim
   · exact fun q _ _ _ => CFSG.LocalAnalysis.GLTheoremA.I1416QRows.not_isChevSimple_of_not_lieOrder
       CFSG.HardMathSupport.Solomon.Coordinator.lieOrderBridge_holds h
@@ -612,7 +591,7 @@ theorem downCompOK_three_of_card_dvd_2160 {s : TauCeti.SporadicName} {Q : Type} 
   intro I hI q hq hq2 hq3 hChev
   exfalso
   obtain ⟨hsI, hnab⟩ :=
-    CFSG.LocalAnalysis.GLTheoremA.KDSpor.pSimple_simple_nonab Nat.prime_three hI
+    GLTheoremA.chev_pSimple_simple_nonabelian Nat.prime_three hI
   have := hsI
   have h3 : 3 * Nat.card (PSimple 3 I) ∣ 2160 :=
     (CFSG.LocalAnalysis.GLTheoremA.I1416Rows.prime_mul_card_pSimple_dvd_cent Nat.prime_three hk3
@@ -628,7 +607,7 @@ theorem downCompOK_three_of_card_dvd_504 {s : TauCeti.SporadicName} (hs : s = .M
     (hk : Nat.card (Subgroup.centralizer ({k} : Set Q)) ∣ 504) : DownCompOK s 3 k := by
   intro I hI
   obtain ⟨hs', hnab⟩ :=
-    CFSG.LocalAnalysis.GLTheoremA.KDSpor.pSimple_simple_nonab Nat.prime_three hI
+    GLTheoremA.chev_pSimple_simple_nonabelian Nat.prime_three hI
   have := hs'
   have h3 : 3 * Nat.card (PSimple 3 I) ∣ 504 :=
     (CFSG.LocalAnalysis.GLTheoremA.I1416Rows.prime_mul_card_pSimple_dvd_cent Nat.prime_three hk3
@@ -681,9 +660,9 @@ section RowM24Three
 
 theorem sporDownRow_M24_three : SporDownRow .M24 3 :=
   sporDownRow_three_of_check CFSG.HardMathSupport.Solomon.Coordinator.B3S3.m24S3Data
-    Certificates.certificate13512 CFSG.HardMathSupport.Solomon.Coordinator.rep_m24A
+    CertificateChecks.KernelB3S3.M24.m24_ok CFSG.HardMathSupport.Solomon.Coordinator.rep_m24A
     CFSG.HardMathSupport.Solomon.Coordinator.rep_m24B
-    (CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group .M24).some
+    (RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group .M24).some
     CFSG.HardMathSupport.Timmesfeld.Tables.Census.pair_M24_three
     (by rw [show CFSG.HardMathSupport.Solomon.Coordinator.B3S3.m24S3Data.ord = 244823040 from rfl]
         norm_num)
@@ -703,7 +682,7 @@ theorem sporDownRow_J2_three : SporDownRow .J2 3 := by
     CFSG.Sporadic.Schreier.j2PermEquiv
   exact sporDownRow_three_of_check CFSG.HardMathSupport.Solomon.Coordinator.B3S3.j2S3Data h
     (CFSG.RankThree.Native.rep_of_validA hvA) (CFSG.RankThree.Native.rep_of_validA hvB)
-    (e.symm.trans (CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group .J2).some)
+    (e.symm.trans (RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group .J2).some)
     (CFSG.RankThree.PartOne.StrongP.HasNoncommPair.map e.toMonoidHom e.injective
       CFSG.HardMathSupport.Timmesfeld.Tables.Census.pair_J2_three)
     (by rw [show CFSG.HardMathSupport.Solomon.Coordinator.B3S3.j2S3Data.ord = 604800 from rfl]
@@ -725,9 +704,9 @@ theorem sporDownRow_Ru_three : SporDownRow .Ru 3 := by
   have hc : Nat.card ↥ruP = 145926144000 :=
     (Nat.card_congr e.toEquiv).symm.trans CFSG.Sporadic.Ru.card_Ru
   have b : ↥ruP ≃* (TauCeti.CFSGIndex.sporadic .Ru).Group :=
-    e.symm.trans (CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group .Ru).some
+    e.symm.trans (RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group .Ru).some
   let φ : CFSG.Blueprint.NativeSporadic.Carrier .Ru ≃* ↥ruP :=
-    (CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group .Ru).some.trans b.symm
+    (RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group .Ru).some.trans b.symm
   have hnc : CFSG.RankThree.PartOne.StrongP.HasNoncommPair 3 ↥ruP :=
     CFSG.RankThree.PartOne.StrongP.HasNoncommPair.map φ.toMonoidHom φ.injective
       CFSG.HardMathSupport.Timmesfeld.Tables.Census.pair_Ru_three
@@ -746,7 +725,7 @@ theorem sporDownRow_Ru_three : SporDownRow .Ru 3 := by
       Subgroup.centralizer ({c * ruThreeX0 * c⁻¹} : Set ↥ruP) :=
     (CFSG.HardMathSupport.Solomon.Coordinator.centralizer_singleton_eq_of_zpowers hcz).symm
   have hck : Nat.card (Subgroup.centralizer ({k} : Set ↥ruP)) = 2160 := by
-    rw [hcent, CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.centralizer_conj c ruThreeX0,
+    rw [hcent, centralizer_conj_eq c ruThreeX0,
       Subgroup.card_map_of_injective (MulAut.conj c).injective, hcard0]
   exact downCompOK_three_of_card_dvd_2160 hk (by rw [hck]) (by rw [hck]; norm_num)
     (noncomm_of_card_27 hnc hf)

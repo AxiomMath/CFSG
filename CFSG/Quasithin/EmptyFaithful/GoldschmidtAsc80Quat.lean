@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312U3Q8Sub
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 public section
 
@@ -9,44 +10,6 @@ namespace CFSG.Quasithin.E2P.Asc80
 open Matrix CFSG.Quasithin.A312U3
 
 variable {F : Type*} [Field F]
-
-theorem eq_neg_one_of_sq_eq_one (h2 : (2 : F) ≠ 0) {S : Matrix (Fin 2) (Fin 2) F}
-    (hS : S * S = 1) (hdet : S.det = 1) (hne : S ≠ 1) : S = -1 := by
-  have e00 := congrFun (congrFun hS 0) 0
-  have e01 := congrFun (congrFun hS 0) 1
-  have e10 := congrFun (congrFun hS 1) 0
-  have e11 := congrFun (congrFun hS 1) 1
-  simp [Matrix.mul_apply, Fin.sum_univ_two] at e00 e01 e10 e11
-  rw [Matrix.det_fin_two] at hdet
-  by_cases hsum : S 0 0 + S 1 1 = 0
-  · exfalso
-    have h11 : S 1 1 = -S 0 0 := by linear_combination hsum
-    rw [h11] at hdet
-    apply h2
-    linear_combination -hdet - e00
-  · have hq : S 0 1 = 0 := by
-      have : S 0 1 * (S 0 0 + S 1 1) = 0 := by linear_combination e01
-      exact (mul_eq_zero.mp this).resolve_right hsum
-    have hr : S 1 0 = 0 := by
-      have : S 1 0 * (S 0 0 + S 1 1) = 0 := by linear_combination e10
-      exact (mul_eq_zero.mp this).resolve_right hsum
-    rw [hq, hr] at hdet e00 e11
-    have hpt : S 0 0 = S 1 1 := by
-      have hp0 : S 0 0 ≠ 0 := fun h => by rw [h] at hdet; simp at hdet
-      apply mul_left_cancel₀ hp0
-      linear_combination e00 - hdet
-    have hp1 : S 0 0 = 1 ∨ S 0 0 = -1 := by
-      have : (S 0 0 - 1) * (S 0 0 + 1) = 0 := by linear_combination e00
-      rcases mul_eq_zero.mp this with h | h
-      · left; linear_combination h
-      · right; linear_combination h
-    rcases hp1 with h | h
-    · exfalso
-      apply hne
-      ext i j
-      fin_cases i <;> fin_cases j <;> simp [hq, hr, h, ← hpt]
-    · ext i j
-      fin_cases i <;> fin_cases j <;> simp [hq, hr, h, ← hpt]
 
 theorem quat_relations (h2 : (2 : F) ≠ 0) {c d : GL (Fin 2) F}
     (hc : (c : Matrix (Fin 2) (Fin 2) F).det = 1) (h : QuatPair c d) :

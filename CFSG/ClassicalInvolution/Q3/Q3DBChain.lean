@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3DBEdge
 public import CFSG.ClassicalInvolution.Q3.Q3WAComp
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -28,12 +29,12 @@ theorem commutes_or_eq_at_involution (hnab : ∃ x y : G, x * y ≠ y * x)
     rw [hyg]
     exact oddCoreIn_centralizer_conj g hW
   have hΩ : InClass3 (CoreAssembly.conjClass K) := inClass3_conjugates hK
-  obtain ⟨ι, hι, ⟨D⟩⟩ := hIH {y} (Q3W.not_subset_center_of_ne_one hnab hy.ne_one)
+  obtain ⟨ι, hι, ⟨D⟩⟩ := hIH {y} (not_subset_center_of_ne_one hnab hy.ne_one)
   exact Q3W.commutes_or_eq_of_involution3 (RouteD.Gaps.fundNoncentral 3) hΩ
     (exactMembers3_of_oddCentralizerFree hK hW)
     (localOddCentral_of_oddCentralizerFree hΩ.conjInvariant hWy)
     (localOddThreeFree3_of_oddCentralizerFree hΩ.conjInvariant hWy) D
-    ⟨hN, isSubnormal_le hy.subnormal⟩ hL hy
+    ⟨hN, IsSubnormal.le hy.subnormal⟩ hL hy
 
 theorem commutes_or_eq_of_dAdj (hnab : ∃ x y : G, x * y ≠ y * x) (hK : IsClassicalMember3 K z)
     (hW : Balance.oddCoreIn (Subgroup.centralizer ({z} : Set G)) = ⊥)

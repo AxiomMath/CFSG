@@ -6,6 +6,11 @@ public import CFSG.GroupTheory.ChiefSectionPGroup
 public import CFSG.Quasithin.Recognition.HSTypeZQ
 public import CFSG.Quasithin.Recognition.St84.Gen.Sec48U4qTypes
 public import CFSG.GH74.QTGen4.DSGen4.Leaf.DSBS3Vertex
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -50,7 +55,7 @@ private theorem s48e_mem_normalizer_relCent {E Z A : Subgroup G} {g : G}
       simp only [commutatorElement_def]; group
     rw [e]
     exact (Subgroup.mem_normalizer_iff.mp hZ _).mp (hx _ ha')
-  refine B6.mem_normalizer_of_forall_mem (key g hgE hgZ hgA) ?_
+  refine r5e_mem_normalizer_of_conj (key g hgE hgZ hgA) ?_
   intro x hx
   simpa using key g⁻¹ (Subgroup.inv_mem _ hgE) (Subgroup.inv_mem _ hgZ)
     (Subgroup.inv_mem _ hgA) x hx
@@ -175,7 +180,7 @@ private theorem s48e_le_normalizer_relCent {P Z0 Z1 Z4 : Subgroup G}
     rw [e]
     exact hyc z hz
   intro p hp
-  refine B6.mem_normalizer_of_forall_mem (key p hp) ?_
+  refine r5e_mem_normalizer_of_conj (key p hp) ?_
   intro y hy
   simpa using key p⁻¹ (P.inv_mem hp) y hy
 
@@ -343,7 +348,7 @@ private theorem natPre_Q_zero_Vk_zero (C : X.Comm48 s r d)
   have hkodd : Odd (orderOf k) := by
     rw [hkord]
     exact CFSG.Timmesfeld.Orders.odd_two_pow_sub_one (by have := C.hyp.two_le_n 0; omega)
-  have hQ02 : IsPGroup 2 (X.Q 0) := pCoreOf_isPGroup' (X.Gi 0)
+  have hQ02 : IsPGroup 2 (X.Q 0) := ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 0)
   have hnpos : 1 ≤ X.n 0 := by have := C.hyp.two_le_n 0; omega
   have hntE : ∃ l ∈ X.L 0, ∃ e ∈ X.Q 0, ⁅l, e⁆ ∉ X.Vk 0 :=
     natQuot_exists_commutatorElement_notMem hnat hQ02 hnpos hkL hkodd hk1
@@ -392,7 +397,7 @@ private theorem natPre_Vk_zero_Z_zero (C : X.Comm48 s r d)
     rw [hkord]
     exact CFSG.Timmesfeld.Orders.odd_two_pow_sub_one (by have := C.hyp.two_le_n 0; omega)
   have hVk2 : IsPGroup 2 (X.Vk 0) :=
-    (pCoreOf_isPGroup' (X.Gi 0)).to_le (hV0le.trans inf_le_left)
+    (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 0)).to_le (hV0le.trans inf_le_left)
   have hnpos : 1 ≤ X.n 0 := by have := C.hyp.two_le_n 0; omega
   have hntV : ∃ l ∈ X.L 0, ∃ e ∈ X.Vk 0, ⁅l, e⁆ ∉ X.Z 0 :=
     natQuot_exists_commutatorElement_notMem hnatV0 hVk2 hnpos hkL hkodd hk1
@@ -554,7 +559,7 @@ private theorem L_one_le_normalizer_WQ (C : X.Comm48 s r d)
     ((X.Q_le_Gi_adj 1).trans inf_le_right).trans
       (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (X.Gi 2))
   have hQ1normW : X.Q 1 ≤ Subgroup.normalizer (X.WQ : Set G) :=
-    F7.le_normalizer_inf hQ1normQ0 hQ1normQ2
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hQ1normQ0 hQ1normQ2
   have hS0norm : X.edgeSylow 0 ≤ Subgroup.normalizer (X.WQ : Set G) := by
     rw [← X.sup_Q_eq_edgeSylow C.hyp.char 0]
     exact sup_le hQ0normW hQ1normW
@@ -659,7 +664,7 @@ private theorem PQ_card_eq_and_sup_card_eq (C : X.Comm48 s r d)
     exact Nat.eq_of_mul_eq_mul_right (Nat.pow_pos (by norm_num)) h
   have hcardsup : Nat.card (X.Vk 0 ⊔ X.WQ : Subgroup G) = 2 ^ (4 * X.n 0) := by
     have hrelsup : (X.Vk 0).relIndex (X.WQ ⊔ X.Vk 0) = (X.Vk 0).relIndex (X.WQ) :=
-      CFSG.Quasithin.B2F.relIndex_sup_eq_of_le_normalizer' hWnormV0
+      relIndex_sup_of_le_normalizer_ctl hWnormV0
     have h := Subgroup.relIndex_mul_card (H := X.Vk 0) (K := X.WQ ⊔ X.Vk 0)
     rw [inf_eq_left.mpr le_sup_right, hrelsup, hrelVW, hV0card] at h
     rw [sup_comm]
@@ -747,7 +752,7 @@ private theorem sup_commutator_Q1_lt (C : X.Comm48 s r d)
   have hQ1L : X.Q 1 ≤ X.L 1 := Q_one_le_L_one (X := X)
   have hQ12 : IsPGroup 2 (X.Q 1) := by
     rw [← hQ1eq]
-    exact pCoreOf_isPGroup' (X.L 1)
+    exact ASVolI.burnsideI23x_pCoreOf_isPGroup (X.L 1)
   have hWQleQ1 : X.WQ ≤ X.Q 1 := WQ_le_Q_one C
   have hYQ1 : Y ≤ X.Q 1 := hYW.trans hWQleQ1
   have hZ1Q1 : X.Z 1 ≤ X.Q 1 := hZY.trans hYQ1
@@ -830,7 +835,7 @@ private theorem L_one_le_normalizer_sup_commutator (_C : X.Comm48 s r d)
     (X.hyp.isLocL2_oTwoPrime (X.vert 1)).pCoreOf_eq
   exact CFSG.GroupTheory.HuppertProduct.le_normalizer_sup
     (L_one_le_normalizer_Z_one (X := X))
-    (CFSG.GroupTheory.FT63ChII.le_normalizer_commutator hNY
+    (le_normalizer_commutator_of_le_normalizer₂ hNY
       (by rw [← hQ1eq]; exact CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (X.L 1)))
 
 private theorem L_one_le_normalizer_sup_closure_sq {Y V : Subgroup G}
@@ -995,7 +1000,7 @@ private theorem commutator_WQ_Ki_one_le_Z_one (C : X.Comm48 s r d)
       have : Finite ↥Y :=
         finite_of_le_stabilizer X.hyp (H := Y) (hYQ1.trans (X.Q_le_Gi 1))
       have hY2 : IsPGroup 2 ↥Y :=
-        ((pCoreOf_isPGroup' (X.Gi 0)).to_le (hYW.trans inf_le_left))
+        ((ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 0)).to_le (hYW.trans inf_le_left))
       have hVlt : X.Z 1 ⊔ ⁅Y, X.Q 1⁆ < Y :=
         sup_commutator_Q1_lt C hH hZY hYW hNY hYne
       set V : Subgroup G := X.Z 1 ⊔ ⁅Y, X.Q 1⁆ with hVdef
@@ -1108,7 +1113,7 @@ private theorem Z_neg_two_inf_centralizer_Ki_one (C : X.Comm48 s r d)
   have hPS : X.Z (-2) ⊔ X.Q 2 = X.edgeSylow 1 :=
     X.sup_Q_eq_edgeSylow_of_gen (i := 1) (A := X.Z (-2)) (inf_le_left.trans hKZ)
       (hle1.trans (X.Q_le_edgeSylow_left 1)) hnot2
-  have hP : IsPGroup 2 (X.Z (-2)) := (pCoreOf_isPGroup' (X.Gi (-2))).to_le (X.Z_le_Q (-2))
+  have hP : IsPGroup 2 (X.Z (-2)) := (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi (-2))).to_le (X.Z_le_Q (-2))
   have hfix2 : ∀ w, Γ.Adj (X.vert 2) w → ∀ x ∈ X.Ki 1, x • w = w :=
     (X.fix_nbrs_of_centralizes C.hyp.char 2 (U := X.Ki 1) (P := X.Z (-2)) inf_le_left hP
       (Or.inr hPS) hZC).1
@@ -1260,7 +1265,7 @@ private theorem YQ_sup_Vk_zero_eq_PQ (C : X.Comm48 s r d)
       (Subgroup.inclusion ((show X.PQ ≤ X.Q 0 from inf_le_left).trans (X.Q_le_Gi 0)))
       (Subgroup.inclusion_injective _)
   have hrelsup : X.YQ.relIndex (X.Vk 0 ⊔ X.YQ) = X.YQ.relIndex (X.Vk 0) :=
-    CFSG.Quasithin.B2F.relIndex_sup_eq_of_le_normalizer' hV0normY
+    relIndex_sup_of_le_normalizer_ctl hV0normY
   have hrelV : X.YQ.relIndex (X.Vk 0) = 2 ^ X.n 0 := by
     have h := Subgroup.relIndex_mul_card (H := X.YQ) (K := X.Vk 0)
     rw [he1, hZ1card, hV0card] at h
@@ -1397,9 +1402,9 @@ private theorem YQ_eq_WQ (C : X.Comm48 s r d)
   have hV0normY : X.YQ ≤ Subgroup.normalizer (X.Vk 0 : Set G) :=
     (hYle.trans (inf_le_left.trans (X.Q_le_Gi 0))).trans (X.Gi_le_normalizer_Vk 0)
   have hr1 : (X.Vk 0).relIndex (X.YQ ⊔ X.Vk 0) = (X.Vk 0).relIndex X.YQ :=
-    CFSG.Quasithin.B2F.relIndex_sup_eq_of_le_normalizer' hV0normY
+    relIndex_sup_of_le_normalizer_ctl hV0normY
   have hr2 : (X.Vk 0).relIndex (X.WQ ⊔ X.Vk 0) = (X.Vk 0).relIndex X.WQ :=
-    CFSG.Quasithin.B2F.relIndex_sup_eq_of_le_normalizer' hWnormV0
+    relIndex_sup_of_le_normalizer_ctl hWnormV0
   have hrYW : (X.Vk 0).relIndex X.YQ = (X.Vk 0).relIndex X.WQ := by
     rw [← hr1, ← hr2, hYVsup, sup_comm X.WQ, ← hPeq]
   have hcYW : Nat.card ↥X.YQ = Nat.card ↥X.WQ := by
@@ -1545,8 +1550,8 @@ private theorem s48e_Z_four_inf_Z_one (C : X.Comm48 s r d)
   have hZ4normZ1 : X.Z 4 ≤ Subgroup.normalizer (X.Z 1 : Set G) := fun z hz =>
     Subgroup.centralizer_le_normalizer _ <| Subgroup.mem_centralizer_iff.mpr fun c hc =>
       (hV2elem.comm (hZ4leV2 hz) (hZ1leV2 hc)).symm
-  have hprod := CFSG.Quasithin.HSType.card_sup_mul_card_inf_of_le_normalizer
-    (X := X.Z 4) (N := X.Z 1) hZ4normZ1
+  have hprod := card_sup_mul_card_inf_of_normalizes
+    (H := X.Z 4) (N := X.Z 1) hZ4normZ1
   have hsup : X.Z 4 ⊔ X.Z 1 = X.Vk 2 := by rw [hV2eq, sup_comm]
   rw [hsup, hV2card, hZ4card, hZ1card] at hprod
   have hpow : 2 ^ X.n 0 * 2 ^ (2 * X.n 0) = 2 ^ (3 * X.n 0) := by
@@ -1558,20 +1563,6 @@ private theorem s48e_Z_four_inf_Z_one (C : X.Comm48 s r d)
     Nat.eq_of_mul_eq_mul_left (Nat.pow_pos (n := 3 * X.n 0) (by norm_num : 0 < 2))
       (by simpa using hprod)
   exact (Subgroup.eq_bot_iff_card (H := X.Z 4 ⊓ X.Z 1)).mpr hc
-
-private theorem s48e_Z_four_inf_Q_zero (C : X.Comm48 s r d)
-    (hH : X.ZQ d ≤ X.Q ((d : ℤ) + 2)) : X.Z 4 ⊓ X.Q 0 = ⊥ := by
-  obtain ⟨hV2eq, hV2inf, -⟩ := X.s48_13 C hH
-  have hZ1Z4 : X.Z 1 ⊓ X.Z 4 = ⊥ := by
-    rw [inf_comm]
-    exact s48e_Z_four_inf_Z_one C hH
-  refine le_bot_iff.mp ?_
-  calc X.Z 4 ⊓ X.Q 0 ≤ X.Z 1 ⊓ X.Z 4 := by
-        refine le_inf ?_ inf_le_left
-        calc X.Z 4 ⊓ X.Q 0 ≤ X.Vk 2 ⊓ X.Q 0 :=
-              inf_le_inf_right _ (hV2eq ▸ le_sup_right)
-          _ = X.Z 1 := hV2inf
-    _ = ⊥ := hZ1Z4
 
 private theorem s48e_relIndex_Vk_zero_PQ (C : X.Comm48 s r d)
     (hH : X.ZQ d ≤ X.Q ((d : ℤ) + 2)) : (X.Vk 0).relIndex X.PQ = 2 ^ X.n 0 := by
@@ -1702,7 +1693,7 @@ private theorem s48e_exists_mul_commutator_mem_Z_zero (C : X.Comm48 s r d)
     (s48e_isNatSecOf_Q_zero_Vk_zero C hH hα hker hF)
     (s48e_isNatSecOf_Vk_zero_Z_zero C hH hα hker hF)
     hV0le inf_le_left (s48e_relIndex_Vk_zero_PQ C hH)
-    (s48e_Z_four_le_L_zero C hH) (s48e_Z_four_inf_Q_zero C hH) hZ4card hAU
+    (s48e_Z_four_le_L_zero C hH) (Z_four_inf_Q_zero C hH) hZ4card hAU
     (s48e_Z_four_le_normalizer_PQ C hH) (commutator_Q_zero_le_Z_zero C hH)
     (s48e_torus C hH hker hU hF)
 
@@ -1730,7 +1721,7 @@ private theorem s48e_relIndex_YQ_PQ_le (C : X.Comm48 s r d)
   have hV0normY : X.Vk 0 ≤ Subgroup.normalizer (X.YQ : Set G) :=
     hV0le.trans (PQ_le_normalizer_YQ C hH)
   have hrelsup : X.YQ.relIndex (X.Vk 0 ⊔ X.YQ) = X.YQ.relIndex (X.Vk 0) :=
-    CFSG.Quasithin.B2F.relIndex_sup_eq_of_le_normalizer' hV0normY
+    relIndex_sup_of_le_normalizer_ctl hV0normY
   have hrelV : X.YQ.relIndex (X.Vk 0) = 2 ^ X.n 0 := by
     have h := Subgroup.relIndex_mul_card (H := X.YQ) (K := X.Vk 0)
     rw [he1, hZ1card, hV0card] at h

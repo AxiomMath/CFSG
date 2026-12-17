@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4Chain
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4Orders
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec6ShapesDef
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -17,24 +18,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem m6e8_le_centralizer_pair {K : Subgroup G} {x y : G}
-    (hx : K ≤ centralizer ({x} : Set G)) (hy : K ≤ centralizer ({y} : Set G)) :
-    K ≤ centralizer ({x, y} : Set G) := by
-  intro z hz
-  rw [Subgroup.mem_centralizer_iff]
-  intro w hw
-  rcases hw with rfl | hw
-  · exact Subgroup.mem_centralizer_iff.mp (hx hz) _ (Set.mem_singleton _)
-  · rw [Set.mem_singleton_iff.mp hw]
-    exact Subgroup.mem_centralizer_iff.mp (hy hz) _ (Set.mem_singleton _)
-
-omit [Finite G] in
-private theorem m6e8_centralizer_pair_le_right (x y : G) :
-    centralizer ({x, y} : Set G) ≤ centralizer ({y} : Set G) :=
-  Subgroup.centralizer_le
-    (Set.singleton_subset_iff.mpr (Set.mem_insert_of_mem x (Set.mem_singleton y)))
 
 theorem m6e8_dichotomy (h61 : Asc82Lemma61) (h63 : Asc82Lemma63) (hsh : Asc82Shapes)
     {t : G} {L : Subgroup G} {y : G} {X Y T : Subgroup G} {r : G}
@@ -76,9 +59,9 @@ theorem m6e8_dichotomy (h61 : Asc82Lemma61) (h63 : Asc82Lemma63) (hsh : Asc82Sha
       intro a ha
       exact Subgroup.mem_centralizer_singleton_iff.mpr
         (Subgroup.mem_centralizer_iff.mp hyI a ha)
-    have hle : I ≤ centralizer ({y, r} : Set G) := m6e8_le_centralizer_pair hy_le hI.1
+    have hle : I ≤ centralizer ({y, r} : Set G) := le_centralizer_pair_clB hy_le hI.1
     have hI' : IsComponentIn I (centralizer ({y, r} : Set G)) :=
-      hI.mono hle (m6e8_centralizer_pair_le_right y r)
+      hI.mono hle (centralizer_pair_le y r)
     have hJI' : layerCent Y r = I := d.comp.eq_of_le hI' hJI
     have hJu : ctrQ (layerCent Y r) = 25920 := ctrQ_of_psp4 hJq d.omega5
     have hIu : ctrQ I = 3265920 := ctrQ_of_u43 hIq h6mI

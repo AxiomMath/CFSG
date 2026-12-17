@@ -1,12 +1,14 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.TitsThreeOvergroup
-public import Certificates.Certificate31072
 import CFSG.Adapters.TauCetiLieModels
 import CFSG.Models.Blueprint
 public import CFSG.Certificates.CosetTablePresented
 public import CFSG.GH74.KGroups.L33Inputs
 import CFSG.HardMathSupport.Dickson.BMRows.M13L33Base
+import Certificates.Kernel.TitsOver.L33.Glue
+import Certificates.Kernel.TitsOver.Three.Glue
+public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ThreeFourTwoTitsData
 
 public section
 
@@ -55,7 +57,7 @@ theorem nonempty_pairSide_mulEquiv_catL33
     Nonempty (↥(pairSide pairData titsS k) ≃*
       (TauCeti.CFSGIndex.lie threeFourTwoL33Index).Group) := by
   classical
-  have hc : titsThreeCheck () = true := Certificates.certificate465005
+  have hc : titsThreeCheck () = true := CertificateChecks.KernelTitsOver.Three.titsThree_check
   obtain ⟨hpair, -, hloc⟩ := titsThreeCheck_parts hc
   obtain ⟨hInv, -, -, -, hSide, -, -, -⟩ := pairCheck_parts hpair
   have hS := sound_pairData hInv
@@ -69,8 +71,8 @@ theorem nonempty_pairSide_mulEquiv_catL33
   have hrep : ∀ w, TabRep (Certificates.MaxD2Perm.wT (lLocalData k ()) w)
       (wordVal (sideGensVals k) w) := CFSG.AGLEmbedding.MaxD2.wT_rep hgs hgi
   have h31 : l33CheckAt k = true := by
-    have h := Certificates.certificate31072
-    simp only [titsL33Check, allBelow_eq_true] at h
+    have h := CertificateChecks.KernelTitsOver.L33.check
+    simp only [titsL33Check, KS.BfsReplay.allBelow_iff] at h
     exact h k hk
   simp only [l33CheckAt, Bool.and_eq_true, List.all_eq_true, beq_iff_eq, Bool.not_eq_true',
     beq_eq_false_iff_ne] at h31

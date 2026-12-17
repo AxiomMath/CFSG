@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.S11d.FactsInner
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -292,25 +293,6 @@ theorem coe_mem_zpowers {F : Subgroup G} {c : G} (hcF : c ∈ F) {b : F}
   rw [Subgroup.coe_zpow]
   exact Subgroup.zpow_mem _ (Subgroup.mem_zpowers c) j
 
-theorem mem_normalizer_zpowers {y c : G} (h1 : y * c * y⁻¹ ∈ Subgroup.zpowers c)
-    (h2 : y⁻¹ * c * y ∈ Subgroup.zpowers c) :
-    y ∈ Subgroup.normalizer (Subgroup.zpowers c : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hh
-    rw [← conj_zpow]
-    exact Subgroup.zpow_mem _ h1 j
-  · intro hh
-    have h' : h = y⁻¹ * (y * h * y⁻¹) * y := by group
-    obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.1 hh
-    rw [h', ← hj]
-    have h'' := conj_zpow (i := j) (a := y⁻¹) (b := c)
-    rw [inv_inv] at h''
-    rw [← h'']
-    exact Subgroup.zpow_mem _ h2 j
-
 theorem exists_three_element [Finite G] {K F : Subgroup G} {c : G} (hcF : c ∈ F) (hc1 : c ≠ 1)
     {ξ w : MulAut F} (hwΓ : w ∈ torusImage F K) (hw3 : w ^ 3 = 1) (hξw : ξ * w = w * ξ)
     (hξc : ξ ⟨c, hcF⟩ = ⟨c, hcF⟩) (hwfix : ∀ b : F, w b = b → b = 1)
@@ -364,7 +346,7 @@ theorem exists_three_element [Finite G] {K F : Subgroup G} {c : G} (hcF : c ∈ 
   have hc2' : ((w ^ m)⁻¹ ⟨c, hcF⟩ : G) = (z : G)⁻¹ * c * (z : G) := by
     rw [← hφz, ← map_inv]
     simp
-  refine ⟨z, hzK, mem_normalizer_zpowers ?_ ?_, ⟨e, ?_⟩, ?_⟩
+  refine ⟨z, hzK, mem_normalizer_zpowers_of ?_ ?_, ⟨e, ?_⟩, ?_⟩
   · rw [← hc1']
     exact coe_mem_zpowers hcF (hmem _ hξu)
   · rw [← hc2']

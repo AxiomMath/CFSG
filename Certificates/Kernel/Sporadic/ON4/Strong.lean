@@ -3,6 +3,7 @@ module
 
 public import Certificates.Kernel.Sporadic.ON4.Defs
 public import Certificates.Kernel.Sporadic.ON4.Words
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -95,40 +96,40 @@ theorem pair_ext {k : Nat} {G GI : Nat → Nat → Nat} {G' GI' : Nat → Nat �
 
 theorem mcF_pair : InvPair 245520 5 mcF mcFI := by
   have p4 : InvPair 245520 4 mcO4 mcOI4 := pair_ext mcO_pair
-    (fun i hi => ⟨by funext x; unfold mcO4; rw [nIf_t (blt_of hi)],
-      by funext x; unfold mcOI4; rw [nIf_t (blt_of hi)]⟩) ⟨rfl, rfl⟩ lets4.1
+    (fun i hi => ⟨by funext x; unfold mcO4; rw [nIf_t (CFSG.blt_t hi)],
+      by funext x; unfold mcOI4; rw [nIf_t (CFSG.blt_t hi)]⟩) ⟨rfl, rfl⟩ lets4.1
     (fun x => tr4_word _ _ (k := 0) (by norm_num) x) (fun x => tr4_inv _ _ (k := 0) (by norm_num) x)
   exact pair_ext p4
-    (fun i hi => ⟨by funext x; unfold mcF; rw [nIf_t (blt_of hi)],
-      by funext x; unfold mcFI; rw [nIf_t (blt_of hi)]⟩) ⟨rfl, rfl⟩ lets4.2.1
+    (fun i hi => ⟨by funext x; unfold mcF; rw [nIf_t (CFSG.blt_t hi)],
+      by funext x; unfold mcFI; rw [nIf_t (CFSG.blt_t hi)]⟩) ⟨rfl, rfl⟩ lets4.2.1
     (fun x => tr4_word _ _ (k := 1) (by norm_num) x) (fun x => tr4_inv _ _ (k := 1) (by norm_num) x)
 
 theorem lcF_pair : InvPair 245520 6 lcF lcFI := by
   have p4 : InvPair 245520 4 lcO4 lcOI4 := pair_ext lcO_pair
-    (fun i hi => ⟨by funext x; unfold lcO4; rw [nIf_t (blt_of hi)],
-      by funext x; unfold lcOI4; rw [nIf_t (blt_of hi)]⟩) ⟨rfl, rfl⟩ lets4.2.2.1
+    (fun i hi => ⟨by funext x; unfold lcO4; rw [nIf_t (CFSG.blt_t hi)],
+      by funext x; unfold lcOI4; rw [nIf_t (CFSG.blt_t hi)]⟩) ⟨rfl, rfl⟩ lets4.2.2.1
     (fun x => tr4_word _ _ (k := 2) (by norm_num) x) (fun x => tr4_inv _ _ (k := 2) (by norm_num) x)
   have p5 : InvPair 245520 5 lcO5 lcOI5 := pair_ext p4
-    (fun i hi => ⟨by funext x; unfold lcO5; rw [nIf_t (blt_of hi)],
-      by funext x; unfold lcOI5; rw [nIf_t (blt_of hi)]⟩) ⟨rfl, rfl⟩ lets4.2.2.2.1
+    (fun i hi => ⟨by funext x; unfold lcO5; rw [nIf_t (CFSG.blt_t hi)],
+      by funext x; unfold lcOI5; rw [nIf_t (CFSG.blt_t hi)]⟩) ⟨rfl, rfl⟩ lets4.2.2.2.1
     (fun x => tr4_word _ _ (k := 3) (by norm_num) x) (fun x => tr4_inv _ _ (k := 3) (by norm_num) x)
   exact pair_ext p5
-    (fun i hi => ⟨by funext x; unfold lcF; rw [nIf_t (blt_of hi)],
-      by funext x; unfold lcFI; rw [nIf_t (blt_of hi)]⟩) ⟨rfl, rfl⟩ lets4.2.2.2.2.1
+    (fun i hi => ⟨by funext x; unfold lcF; rw [nIf_t (CFSG.blt_t hi)],
+      by funext x; unfold lcFI; rw [nIf_t (CFSG.blt_t hi)]⟩) ⟨rfl, rfl⟩ lets4.2.2.2.2.1
     (fun x => tr4_word _ _ (k := 4) (by norm_num) x) (fun x => tr4_inv _ _ (k := 4) (by norm_num) x)
 
 theorem jF_pair : InvPair 245520 9 jF jFI := by
   have p7 : InvPair 245520 7 jO7 jOI7 := pair_ext jO_pair
-    (fun i hi => ⟨by funext x; unfold jO7; rw [nIf_t (blt_of hi)],
-      by funext x; unfold jOI7; rw [nIf_t (blt_of hi)]⟩) ⟨rfl, rfl⟩ lets4.2.2.2.2.2.1
+    (fun i hi => ⟨by funext x; unfold jO7; rw [nIf_t (CFSG.blt_t hi)],
+      by funext x; unfold jOI7; rw [nIf_t (CFSG.blt_t hi)]⟩) ⟨rfl, rfl⟩ lets4.2.2.2.2.2.1
     (fun x => tr4_word _ _ (k := 5) (by norm_num) x) (fun x => tr4_inv _ _ (k := 5) (by norm_num) x)
   have p8 : InvPair 245520 8 jO8 jOI8 := pair_ext p7
-    (fun i hi => ⟨by funext x; unfold jO8; rw [nIf_t (blt_of hi)],
-      by funext x; unfold jOI8; rw [nIf_t (blt_of hi)]⟩) ⟨rfl, rfl⟩ lets4.2.2.2.2.2.2.1
+    (fun i hi => ⟨by funext x; unfold jO8; rw [nIf_t (CFSG.blt_t hi)],
+      by funext x; unfold jOI8; rw [nIf_t (CFSG.blt_t hi)]⟩) ⟨rfl, rfl⟩ lets4.2.2.2.2.2.2.1
     (fun x => tr4_word _ _ (k := 6) (by norm_num) x) (fun x => tr4_inv _ _ (k := 6) (by norm_num) x)
   exact pair_ext p8
-    (fun i hi => ⟨by funext x; unfold jF; rw [nIf_t (blt_of hi)],
-      by funext x; unfold jFI; rw [nIf_t (blt_of hi)]⟩) ⟨rfl, rfl⟩ lets4.2.2.2.2.2.2.2
+    (fun i hi => ⟨by funext x; unfold jF; rw [nIf_t (CFSG.blt_t hi)],
+      by funext x; unfold jFI; rw [nIf_t (CFSG.blt_t hi)]⟩) ⟨rfl, rfl⟩ lets4.2.2.2.2.2.2.2
     (fun x => tr4_word _ _ (k := 7) (by norm_num) x) (fun x => tr4_inv _ _ (k := 7) (by norm_num) x)
 
 end CertificateChecks.KernelSpor.ON4K

@@ -104,7 +104,7 @@ theorem ThCyc.exists_conj_t {r : G} (hr : r ∈ normalizer ((W5 A t : Subgroup G
     ∃ a ∈ A, r * t * r⁻¹ = a * t := by
   have hA : A ≤ L := le_trans (fun x hx => (W.mem_A_iff x).1 hx |>.1) W.S_le
   have hrt : r * t * r⁻¹ ∈ W5 A t :=
-    (mem_normalizer_iff.1 hr t).1 (mem_sup_right (mem_zpowers t))
+    (mem_normalizer_iff.1 hr t).1 (Subgroup.mem_sup_right (mem_zpowers t))
   rcases (H.mem_W5_iff hA).1 hrt with h | ⟨a', ha', h⟩
   · exfalso
     apply H.not_conj_mem r⁻¹

@@ -81,7 +81,7 @@ theorem card_V_gt_unitary (hRU : UnitaryRootCommutatorRank) (d : ShapeData V H T
     exact h13.1
   have hcard : Nat.card V = 2 ^ rk ↥V :=
     card_eq_two_pow_of_isPGroup
-      (CFSG.CGT.Timmesfeld75.isPGroup_two_of_isElemAbelian d.hyp83.elemAbelian)
+      (G92.isPGroup_two_of_elem d.hyp83.elemAbelian)
   rw [hcard]
   calc (2 ^ n) ^ 2 = 2 ^ (2 * n) := by rw [← pow_mul, mul_comm]
     _ < 2 ^ (2 * n + 1) := (Nat.pow_lt_pow_iff_right (by norm_num)).2 (by omega)

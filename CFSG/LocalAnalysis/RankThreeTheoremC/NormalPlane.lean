@@ -14,25 +14,13 @@ open CFSG.RankThreeCoreUniqueness.Helpers (aschCore_normalizer_le pRank_attained
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-private theorem isPGroup_of_isElemAbelian {p : ℕ} {E : Subgroup G} (hE : IsElemAbelian p E) :
-    IsPGroup p E := CFSG.Open.IsElemAbelian.isPGroup hE
-
-private theorem le_pRank_of_isElemAbelian {p : ℕ} (hp : p.Prime) {A K : Subgroup G}
-    (hAK : A ≤ K) (hA : IsElemAbelian p A) {k : ℕ} (hcard : Nat.card A = p ^ k) :
-    k ≤ pRank p K := CFSG.SectionRank.le_pRank hp.one_lt hAK hA hcard
-
 private theorem three_le_pRank_of_lt_card {p : ℕ} (hp : p.Prime) {A K : Subgroup G}
     (hAK : A ≤ K) (hA : IsElemAbelian p A) (hcard : p ^ 2 < Nat.card A) : 3 ≤ pRank p K := by
   have := Fact.mk hp
-  obtain ⟨k, hk⟩ := (isPGroup_of_isElemAbelian hA).exists_card_eq
+  obtain ⟨k, hk⟩ := (isPGroup_of_openIsElemAbelian hA).exists_card_eq
   rw [hk] at hcard
   exact (Nat.pow_lt_pow_iff_right hp.one_lt).1 hcard |>.trans_le
-    (le_pRank_of_isElemAbelian hp hAK hA hk)
-
-omit [Finite G] in
-private theorem isElemAbelian_of_le {p : ℕ} {A B : Subgroup G} (hB : IsElemAbelian p B)
-    (hAB : A ≤ B) : IsElemAbelian p A := CFSG.Open.IsElemAbelian.mono hB hAB
+    (RankFourTheoremC.PEmpty.p65r3_le_pRank hp hAK hA hk)
 
 omit [Finite G] in
 private theorem isElemAbelian_sup {p : ℕ} {A B : Subgroup G} (hA : IsElemAbelian p A)
@@ -173,7 +161,7 @@ theorem three_le_pRank_sup_centralizer_of_normal_elemAbelian {p : ℕ} (hp : p.P
     rw [hEcard]
     exact Nat.pow_le_pow_right hp.pos hrank
   have hidx := card_le_mul_card_inf_centralizer hp (hEP.trans hnorm)
-    (isPGroup_of_isElemAbelian hE) hX hXcard
+    (isPGroup_of_openIsElemAbelian hE) hX hXcard
   have hE₁ : p ^ 2 ≤ Nat.card ↥(E ⊓ centralizer (X : Set G)) := by
     have h : p * p ^ 2 ≤ p * Nat.card ↥(E ⊓ centralizer (X : Set G)) :=
       calc p * p ^ 2 = p ^ 3 := by ring
@@ -187,7 +175,7 @@ theorem three_le_pRank_sup_centralizer_of_normal_elemAbelian {p : ℕ} (hp : p.P
     have hE₁C : E ⊓ centralizer (X : Set G) ≤ centralizer (X : Set G) := inf_le_right
     refine three_le_pRank_of_lt_card hp
       (sup_le_sup_left (le_inf (hE₁E.trans hEP) hE₁C) X)
-      (isElemAbelian_sup hX (isElemAbelian_of_le hE hE₁E) hE₁C) ?_
+      (isElemAbelian_sup hX (Quasithin.S153D.isElemAbelian_mono_152 hE hE₁E) hE₁C) ?_
     by_contra hle
     push Not at hle
     have hXA : X = X ⊔ E ⊓ centralizer (X : Set G) :=

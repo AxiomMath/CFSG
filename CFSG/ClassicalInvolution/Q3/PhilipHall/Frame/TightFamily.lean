@@ -2,6 +2,11 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL3GlueJ
 public import CFSG.ClassicalInvolution.Asc77.AscT8V4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.ClassicalInvolution.Asc77.AscOddCoreNormalEng
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -71,7 +76,7 @@ theorem hypOmegaGen_restrict {Λ : Set (Subgroup G)} (hΛ : HypOmegaGen Λ) (X :
     have hKJ : K ≠ J := fun h => hne (by rw [h])
     obtain ⟨h1, h2⟩ := hΛ.omega4 K hK J hJ hKJ
     have hcard : Nat.card ↥(K.subgroupOf X ⊓ J.subgroupOf X) = Nat.card ↥(K ⊓ J) := by
-      rw [inf_subgroupOf_eq]
+      rw [subgroupOf_inf_subgroupOf]
       exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_left.trans hKX)).toEquiv
     rw [hcard]
     refine ⟨h1, fun h => ?_⟩
@@ -107,18 +112,6 @@ variable {Y : Type} [Group Y] [Finite Y]
   {R | ∃ J ∈ Ω, tightCore J = R}
 
 omit [Finite Y] in
-theorem tightCore_tightCore (R : Subgroup Y) : tightCore (tightCore R) = tightCore R := by
-  refine le_antisymm (tightCore_le _) ?_
-  refine (Subgroup.closure_le _).mpr ?_
-  rintro x ⟨hxR, hx2⟩
-  exact Subgroup.subset_closure ⟨Subgroup.subset_closure ⟨hxR, hx2⟩, hx2⟩
-
-omit [Finite Y] in
-theorem isUniqueInvolution_mono {J R : Subgroup Y} {z : Y} (h : IsUniqueInvolution J z)
-    (hRJ : R ≤ J) (hz : z ∈ R) : IsUniqueInvolution R z :=
-  ⟨hz, h.ne_one, h.sq, fun y hy hyy => h.unique y (hRJ hy) hyy⟩
-
-omit [Finite Y] in
 theorem isSylow2In_tightCore {P J : Subgroup Y} (h : IsSylow2In P J) :
     IsSylow2In P (tightCore J) :=
   ⟨le_tightCore_of_isPGroup h.1 h.2.1, h.2.1,
@@ -137,30 +130,12 @@ theorem mem_tightCore_of_member {J : Subgroup Y} {z : Y}
 
 theorem isUniqueInvolution_tightCore {J : Subgroup Y} {z : Y}
     (hz : Uniform.IsClassicalMemberU (.sl2 3 1) J z) : IsUniqueInvolution (tightCore J) z :=
-  isUniqueInvolution_mono (hz.isUniqueInvolution (Uniform.MemberType.cert_sl2 3 1))
+  AscL62.isUniqueInvolution_of_le (hz.isUniqueInvolution (Uniform.MemberType.cert_sl2 3 1))
     (tightCore_le J) (mem_tightCore_of_member hz)
 
-omit [Finite Y] in
-theorem le_normalizer_of_conj_mem {M H : Subgroup Y}
-    (h : ∀ m ∈ M, ∀ x ∈ H, m * x * m⁻¹ ∈ H) : M ≤ Subgroup.normalizer (H : Set Y) := by
-  intro m hm
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => h m hm x hx, fun hx => ?_⟩
-  have := h m⁻¹ (M.inv_mem hm) _ hx
-  simpa [mul_assoc] using this
-
-omit [Finite Y] in
-theorem conj_mem_oddCoreOf {J : Subgroup Y} {j x : Y} (hj : j ∈ J) (hx : x ∈ oddCoreOf J) :
-    j * x * j⁻¹ ∈ oddCoreOf J := by
-  obtain ⟨x', hx', rfl⟩ := hx
-  refine ⟨⟨j, hj⟩ * x' * ⟨j, hj⟩⁻¹,
-    (inferInstance : (classicalInvolutionOddCore ↥J).Normal).conj_mem x' hx' ⟨j, hj⟩, ?_⟩
-  simp
-
 theorem inf_oddCoreOf_le {R J : Subgroup Y} (hRJ : R ≤ J) : R ⊓ oddCoreOf J ≤ oddCoreOf R := by
-  refine T8V.le_oddCoreOf_of_normal_odd' inf_le_left
-    (le_normalizer_of_conj_mem fun r hr x hx =>
+  refine S1911.le_oddCoreOf_of_le_of_odd inf_le_left
+    (le_normalizer_of_conj fun r hr x hx =>
       ⟨R.mul_mem (R.mul_mem hr hx.1) (R.inv_mem hr), conj_mem_oddCoreOf (hRJ hr) hx.2⟩) ?_
   exact (oddCoreOf_odd_natCard J).of_dvd_nat (Subgroup.card_dvd_of_le inf_le_right)
 
@@ -232,7 +207,7 @@ theorem hypOmegaGen_tightFamily (hΩ : Uniform.HypOmegaModU (.sl2 3 1) Ω) :
     obtain ⟨-, P, hP, hPnc⟩ := hG.omega1 J hJ
     exact ⟨⟨z, isUniqueInvolution_tightCore hz⟩, P, isSylow2In_tightCore hP, hPnc⟩
   · rintro _ ⟨J, hJ, rfl⟩
-    exact Or.inl (tightCore_tightCore J)
+    exact Or.inl (TwinEdge.tightCore_idem J)
   · rintro _ ⟨J, hJ, rfl⟩ _ ⟨J', hJ', rfl⟩ P Q hP hQ
     exact hG.omega3 J hJ J' hJ' P Q (isSylow2In_of_tightCore hP) (isSylow2In_of_tightCore hQ)
   · rintro _ ⟨J, hJ, rfl⟩ _ ⟨J', hJ', rfl⟩ hne
@@ -320,18 +295,6 @@ section Quotient
 
 variable {Y : Type} [Group Y] [Finite Y]
 
-private theorem sl2Three_pow_four_mul :
-    ∀ a b : SL(2, ZMod 3), a ^ 4 = 1 → b ^ 4 = 1 → (a * b) ^ 4 = 1 := by
-  decide +kernel
-
-private theorem sl2Three_pow_four_of_pow_eight :
-    ∀ a : SL(2, ZMod 3), a ^ 8 = 1 → a ^ 4 = 1 := by
-  decide +kernel
-
-private theorem natCard_sl2Three' : Nat.card SL(2, ZMod 3) = 24 := by
-  rw [Nat.card_eq_fintype_card]
-  decide
-
 theorem pow_four_mem_oddCoreOf_tightCore {J : Subgroup Y} {z : Y} (hz : IsClassicalMember3 J z)
     {g : Y} (hg : g ∈ tightCore J) : g ^ 4 ∈ oddCoreOf (tightCore J) := by
   obtain ⟨e⟩ := hz.nonempty_equiv
@@ -346,7 +309,7 @@ theorem pow_four_mem_oddCoreOf_tightCore {J : Subgroup Y} {z : Y} (hz : IsClassi
       mul_mem' := by
         rintro a b ⟨ha, ha4⟩ ⟨hb, hb4⟩
         refine ⟨J.mul_mem ha hb, ?_⟩
-        have := sl2Three_pow_four_mul _ _ ha4 hb4
+        have := kl_q8_mul _ _ ha4 hb4
         rwa [← map_mul] at this
       one_mem' := ⟨J.one_mem, by
         change φ 1 ^ 4 = 1
@@ -359,14 +322,14 @@ theorem pow_four_mem_oddCoreOf_tightCore {J : Subgroup Y} {z : Y} (hz : IsClassi
   have hTH : tightCore J ≤ H := by
     refine (Subgroup.closure_le _).mpr ?_
     rintro x ⟨hxJ, hx2⟩
-    refine ⟨hxJ, sl2Three_pow_four_of_pow_eight _ ?_⟩
+    refine ⟨hxJ, Q3T6.exponent_aux _ ?_⟩
     obtain ⟨n, hn⟩ := hx2.exists_card_eq
     rw [Nat.card_zpowers] at hn
     have h1 : orderOf (φ ⟨x, hxJ⟩) ∣ 2 ^ n := by
       have := orderOf_map_dvd φ (⟨x, hxJ⟩ : ↥J)
       rwa [Subgroup.orderOf_mk, hn] at this
     obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h1
-    have h2 : orderOf (φ ⟨x, hxJ⟩) ∣ 24 := natCard_sl2Three' ▸ orderOf_dvd_natCard _
+    have h2 : orderOf (φ ⟨x, hxJ⟩) ∣ 24 := sl23_card ▸ orderOf_dvd_natCard _
     have hi3 : i ≤ 3 := by
       by_contra hlt
       push Not at hlt
@@ -492,7 +455,7 @@ theorem frameTightDatum_of_frame {T : Subgroup Y} [hTn : T.Normal] [IsSimpleGrou
       hyp := ?_
       selfGen := ?_
       twin := ?_ }
-  · rw [tightCore_subgroupOf hKT, tightCore_tightCore]
+  · rw [tightCore_subgroupOf hKT, TwinEdge.tightCore_idem]
   · intro P hP
     have h1 : IsSylow2In (P.map T.subtype) (tightCore K) := by
       have := isSylow2In_map_subtype_iff.mpr hP
@@ -508,11 +471,11 @@ theorem frameTightDatum_of_frame {T : Subgroup Y} [hTn : T.Normal] [IsSimpleGrou
     exact (isPGroup_tightCore_quotient hz3).of_equiv
       (QuotientGroup.congr _ _ φ.symm (CFSG.ComponentClassification.OddCore.equiv_invariant φ.symm))
   · have hcK : IsSubnormal (tightCore K) K :=
-      isSubnormal_of_normal_subgroupOf (tightCore_le K) (normal_tightCore_subgroupOf K)
+      Quasithin.A3.subnormal_of_normal (tightCore_le K) (normal_tightCore_subgroupOf K)
     have h0 : IsSubnormal (tightCore K) (Subgroup.centralizer ({z} : Set Y)) :=
-      isSubnormal_trans hcK hz.subnormal
+      IsSubnormal.trans hcK hz.subnormal
     have h1 : IsSubnormal (tightCore K) (Subgroup.centralizer ({z} : Set Y) ⊓ T) := by
-      have := isSubnormal_inf h0 T
+      have := IsSubnormal.inf h0 T
       rwa [inf_eq_left.mpr hKT] at this
     have h2 : (Subgroup.centralizer ({z} : Set Y) ⊓ T).subgroupOf T =
         Subgroup.centralizer
@@ -522,7 +485,7 @@ theorem frameTightDatum_of_frame {T : Subgroup Y} [hTn : T.Normal] [IsSimpleGrou
         Set.mem_singleton_iff, forall_eq]
       exact ⟨fun hx => Subtype.ext hx.1, fun hx => ⟨congrArg Subtype.val hx, x.2⟩⟩
     rw [← h2]
-    exact isSubnormal_subgroupOf h1 T
+    exact ComponentClassification.LBalance.subnormal_subgroupOf h1 T
   · rw [hcl]
     exact hypOmegaGen_restrict (hypOmegaGen_tightFamily hΩ) T
   · set R : Subgroup T := (tightCore K).subgroupOf T with hR
@@ -568,7 +531,7 @@ theorem frameTightDatum_of_frame {T : Subgroup Y} [hTn : T.Normal] [IsSimpleGrou
       have heq' : tightCore (conjSub g K) = tightCore K := by
         have := congrArg (Subgroup.map T.subtype) heq
         rwa [Subgroup.map_subgroupOf_eq_of_le hK'T, Subgroup.map_subgroupOf_eq_of_le hKT] at this
-      obtain ⟨P, hP⟩ := Uniform.exists_isSylow2In K
+      obtain ⟨P, hP⟩ := Sec7.exists_isSylow2In K
       obtain ⟨S', hS'⟩ := exists_sylow_map_eq hP
       obtain ⟨e⟩ := Q3T6.quaternion_sylow_of_isClassicalMember3 hz3 S'
       have hP8 : Nat.card ↥P = 8 := by

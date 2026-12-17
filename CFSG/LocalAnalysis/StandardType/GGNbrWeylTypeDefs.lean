@@ -83,3 +83,31 @@ open CFSG CFSG.Assembly TableB
 end CFSG.StandardType
 
 end
+
+namespace CFSG.StandardType
+open CFSG
+open CFSG.Assembly
+open TableB
+
+public theorem ggWTVac_ggTorusWeylTypeW_of_card_lt {p r : ℕ} {R : Type} [Group R]
+    {I : Set (MulAut R)}
+    (hX : ∀ X : Subgroup (MulAut R), (X : Set (MulAut R)) ⊆ I → IsElemAbelian p X →
+      Nat.card X < p ^ 3) : GGTorusWeylTypeW p r R I := by
+  classical
+  intro L' _ _ ψ A hA
+  obtain ⟨hψ, hker, hperf, hAe, hAI, -, h3, -⟩ := hA
+  exfalso
+  have hXA : IsElemAbelian p (TypeA.inducedSub ψ A) := TypeA.isElemAbelian_inducedSub hψ hAe
+  have hXI : ((TypeA.inducedSub ψ A : Subgroup (MulAut R)) : Set (MulAut R)) ⊆ I := by
+    rintro x ⟨a, ha, hxa⟩
+    obtain ⟨φa, hφaI, hφa⟩ := hAI a ha
+    exact TypeA.induced_unique ψ hψ hφa hxa ▸ hφaI
+  have hcardX : Nat.card (TypeA.inducedSub ψ A) = Nat.card A :=
+    TypeA.card_inducedSub hψ hker hperf (fun a ha => by
+      obtain ⟨φa, -, hφa⟩ := hAI a ha
+      exact ⟨φa, hφa⟩)
+  have hlt := hX _ hXI hXA
+  rw [hcardX] at hlt
+  omega
+
+end CFSG.StandardType

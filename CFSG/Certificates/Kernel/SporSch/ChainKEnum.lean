@@ -22,7 +22,7 @@ open CFSG.Sporadic.Th.Native CFSG.Monster.B.Mathieu
 theorem enumFrom_zero (n w m nw : Nat) (LR TR : Nat → Nat) (p : Nat → Bool) (i g s : Nat) :
     enumFrom n w m nw LR TR p 0 i g s = if p g = true then s + 1 else s := by
   change nIf(p g, Nat.succ s, s) = _
-  rw [Orb.nIf_eq]
+  rw [KC.SlpM.chk_nIf]
 
 theorem enumFrom_succ (n w m nw : Nat) (LR TR : Nat → Nat) (p : Nat → Bool) (d i g s : Nat) :
     enumFrom n w m nw LR TR p (d + 1) i g s = (List.range (rcnt (LR i))).foldl
@@ -31,10 +31,10 @@ theorem enumFrom_succ (n w m nw : Nat) (LR TR : Nat → Nat) (p : Nat → Bool) 
   have e : enumFrom n w m nw LR TR p (d + 1) i g s = strictN (LR i) (fun R =>
       foldUp (rcnt R) (fun k s => strictN (pcomp n w m g (TR (Nat.add (roff n nw R) k)))
         (fun h => enumFrom n w m nw LR TR p d (Nat.succ i) h s)) s) := rfl
-  rw [e, Orb.strictN_eq, foldUp_eq]
+  rw [e, QMdlK.strictN_q, foldUp_eq]
   congr 1
   funext s k
-  rw [Orb.strictN_eq]
+  rw [QMdlK.strictN_q]
   rfl
 
 theorem enumLast_zero (n w m nw : Nat) (LR TR : Nat → Nat) (q : Nat → Nat → Bool) (i g s : Nat) :
@@ -43,7 +43,7 @@ theorem enumLast_zero (n w m nw : Nat) (LR TR : Nat → Nat) (q : Nat → Nat �
   have e : enumLast n w m nw LR TR q 0 i g s = strictN (LR i) (fun R =>
       foldUp (rcnt R) (fun k s => nIf(q g (TR (Nat.add (roff n nw R) k)), Nat.succ s, s)) s) :=
     rfl
-  rw [e, Orb.strictN_eq, foldUp_eq]
+  rw [e, QMdlK.strictN_q, foldUp_eq]
   congr 1
   funext s k
   change nIf(q g (TR (roff n nw (LR i) + k)), Nat.succ s, s) = _
@@ -56,10 +56,10 @@ theorem enumLast_succ (n w m nw : Nat) (LR TR : Nat → Nat) (q : Nat → Nat �
   have e : enumLast n w m nw LR TR q (d + 1) i g s = strictN (LR i) (fun R =>
       foldUp (rcnt R) (fun k s => strictN (pcomp n w m g (TR (Nat.add (roff n nw R) k)))
         (fun h => enumLast n w m nw LR TR q d (Nat.succ i) h s)) s) := rfl
-  rw [e, Orb.strictN_eq, foldUp_eq]
+  rw [e, QMdlK.strictN_q, foldUp_eq]
   congr 1
   funext s k
-  rw [Orb.strictN_eq]
+  rw [QMdlK.strictN_q]
   rfl
 
 theorem foldl_eq_add {f : Nat → Nat → Nat} {X : Nat → Nat} :
@@ -196,7 +196,7 @@ theorem cntOrdK_eq {g₀ : Equiv.Perm (Fin n)} {G₀ e : Nat} (hg₀ : PRep n w 
           (fun g t => ordIs2 n w (mask w) (pidn n w) g t (e - 1))
           (k - 2) 1 (pcomp n w (mask w) G₀ (TR (roff n (n * w) (LR 0) + k₀))) 0 := by
       unfold cntOrdK
-      rw [Orb.strictN_eq]
+      rw [QMdlK.strictN_q]
       dsimp only
       rw [hb]
       rfl
@@ -213,7 +213,7 @@ theorem cntOrdK_eq {g₀ : Equiv.Perm (Fin n)} {G₀ e : Nat} (hg₀ : PRep n w 
         enumFrom n w (mask w) (n * w) LR TR (fun g => ordIsK n w (mask w) (pidn n w) g (e - 1))
           (k - 1) 1 (pcomp n w (mask w) G₀ (TR (roff n (n * w) (LR 0) + k₀))) 0 := by
       unfold cntOrdK
-      rw [Orb.strictN_eq]
+      rw [QMdlK.strictN_q]
       dsimp only
       rw [hb]
       rfl
@@ -299,7 +299,7 @@ theorem chainK_cosetCount2' {g₀ : Equiv.Perm (Fin n)} {G₀ e : Nat}
         (k - 2) 2 (pcomp n w (mask w) (pcomp n w (mask w) G₀ (TR (roff n (n * w) (LR 0) + k₀)))
           (TR (roff n (n * w) (LR 1) + k₁))) 0 := by
     unfold cntOrd2K start2
-    rw [Orb.strictN_eq, Orb.strictN_eq]
+    rw [QMdlK.strictN_q, QMdlK.strictN_q]
     rfl
   rw [e1, enumFrom_spec hQ (q := fun x => decide (orderOf x = e))
     (fun P x hP sP => ordIs_eq hsz hP sP he) (k - 2) 2 (by omega) _ _ 0
@@ -341,7 +341,7 @@ theorem chainK_commCount' {g₀ gA gB : Equiv.Perm (Fin n)} {G₀ A B : Nat}
         (k - 2) 2 (pcomp n w (mask w) (pcomp n w (mask w) G₀ (TR (roff n (n * w) (LR 0) + k₀)))
           (TR (roff n (n * w) (LR 1) + k₁))) 0 := by
     unfold cntCommK start2
-    rw [Orb.strictN_eq, Orb.strictN_eq]
+    rw [QMdlK.strictN_q, QMdlK.strictN_q]
     simp only [bAnd_eq]
     rfl
   rw [e1, enumFrom_spec hQ (q := q) (fun P x hP _ => by

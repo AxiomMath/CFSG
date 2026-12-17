@@ -25,7 +25,7 @@ theorem conjSub_centralizer (H : Subgroup G) (g : G) :
   have := Subgroup.map_mono (f := (MulAut.conj g).toMonoidHom) (key (conjSub H g) g⁻¹)
   change conjSub (conjSub (Subgroup.centralizer ((conjSub H g : Subgroup G) : Set G)) g⁻¹) g ≤
     conjSub (Subgroup.centralizer ((conjSub (conjSub H g) g⁻¹ : Subgroup G) : Set G)) g at this
-  rwa [Plane.conjSub_inv_conjSub, Plane.conjSub_conjSub_inv] at this
+  rwa [Plane.conjSub_inv_conjSub, RankThree.PartOne.SEITZ3.conjSub_conjSub_inv'] at this
 
 theorem conjSub_shortRoot' (hR : IsRootClass R) (X Y Z : Subgroup G) (g : G) :
     conjSub (shortRoot R X Y Z) g = shortRoot R (conjSub X g) (conjSub Y g) (conjSub Z g) := by

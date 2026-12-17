@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Lang.TwE6Step3.LangTorusMonomial
 public import CFSG.RankThree.PartOne.KE6.Tw6Transport
 public import CFSG.LieType.Chevalley.E7SupportedBruhatTorus
 public import CFSG.RankThree.PartOne.KE6.Phi3Lattice
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public noncomputable section
 
@@ -43,11 +44,6 @@ theorem dotProduct_mulVec_reflect {C : Matrix ι ι ℤ} (hC : Cᵀ = C) (h2 : �
 end Form
 
 section Weyl
-
-theorem E6_cartan_transpose : Tag.E6.cartanᵀ = Tag.E6.cartan := by
-  ext i j
-  simp only [Matrix.transpose_apply]
-  fin_cases i <;> fin_cases j <;> rfl
 
 theorem weyl_dotProduct_mulVec (w : WeylGroup Tag.E6) (u v : Fin Tag.E6.rank → ℤ) :
     (w • u) ⬝ᵥ Tag.E6.cartan *ᵥ (w • v) = u ⬝ᵥ Tag.E6.cartan *ᵥ v := by
@@ -128,7 +124,7 @@ theorem rectMono_rectMono {ι' : Type*} [Fintype ι'] (A : Matrix κ ι' ℤ) (B
   simp only [h1]
   rw [Finset.prod_comm]
   refine Finset.prod_congr rfl fun l _ => ?_
-  rw [← zpow_finsetSum]
+  rw [← zpow_finset_sum]
   congr 1
   exact Finset.sum_congr rfl fun j _ => mul_comm _ _
 
@@ -151,13 +147,9 @@ theorem rootChar_rectMono (A : Matrix (Fin Tag.E6.rank) J ℤ) (a : J → Ωˣ)
   simp only [h1]
   rw [Finset.prod_comm]
   refine Finset.prod_congr rfl fun j _ => ?_
-  rw [← zpow_finsetSum]
+  rw [← zpow_finset_sum]
   congr 1
   exact Finset.sum_congr rfl fun l _ => mul_comm _ _
-
-theorem rootChar_single (b : Fin Tag.E6.rank → Ωˣ) (i : Fin Tag.E6.rank) :
-    rootChar b (Pi.single i 1) = b i := by
-  simp [rootChar, Pi.single_apply]
 
 theorem supportedTorusHom_eq (a : J → Ωˣ) :
     supportedTorusHom Tag.E6 Ω J a = rootDiagUnit Tag.E6 (rectMono (cartanJ J) a) := by
@@ -365,7 +357,7 @@ theorem tw6ThetaConj_supportedTorusHom (hFr : ∀ c, Fr c = c ^ q) (x : WeylGrou
   have hb'eq : b' = rectMono (cartanJ J * ((q : ℤ) • latN x J)) a := by
     funext i
     have h1 := hchar (Pi.single i 1)
-    rw [rootChar_single, ← psiMat_mulVec, rootChar_rectMono] at h1
+    rw [StandardType.E6ThreeModel.rootChar_single_E6, ← psiMat_mulVec, rootChar_rectMono] at h1
     rw [h1, rectMono_apply, ← Finset.prod_pow]
     refine Finset.prod_congr rfl fun j _ => ?_
     rw [← zpow_natCast, ← _root_.zpow_mul, hsum, cartan_psiMat_mulVec hJ]

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightF8Red
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightF8Rank
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -65,7 +66,7 @@ private theorem s16g_card_le_norm_omegaMinus_two {b c : K} (hK : Nat.card K = 8)
     Nat.card E ≤ p ^ 2 := by
   subst hm
   have : Nonempty (Fin (2 - 1) ⊕ Fin (2 - 1) ⊕ Fin 2) := ⟨Sum.inr (Sum.inr 0)⟩
-  have := s16g_charP_two hK
+  have := charP_two_of_card_eight hK
   have hΓ := addCommutantScalar_statedOmegaMinus (m := 2) (K := K) (by norm_num) hirr
   obtain ⟨μ, hμ⟩ := s16g_exists_mult_omegaMinus (m := 2) (by norm_num) hirr
   rcases hp with rfl | rfl
@@ -89,7 +90,7 @@ private theorem s16g_card_le_norm_omegaMinus_three_seven {b c : K} (hK : Nat.car
     Nat.card E ≤ 7 ^ 3 := by
   subst hm
   have : Nonempty (Fin (3 - 1) ⊕ Fin (3 - 1) ⊕ Fin 2) := ⟨Sum.inr (Sum.inr 0)⟩
-  have := s16g_charP_two hK
+  have := charP_two_of_card_eight hK
   have hΓ := addCommutantScalar_statedOmegaMinus (m := 3) (K := K) (by norm_num) hirr
   obtain ⟨μ, hμ⟩ := s16g_exists_mult_omegaMinus (m := 3) (by norm_num) hirr
   obtain ⟨F, hFN, hF, hcard, hμF⟩ := s16g_exists_iso_elem_seven hΓ hK μ hEN hE
@@ -106,7 +107,7 @@ private theorem s16g_card_le_norm_omegaMinus_three_three {b c : K} (hK : Nat.car
     (hEL : E ≤ s16gLin (Fin (m - 1) ⊕ Fin (m - 1) ⊕ Fin 2) K) (hE : IsElemAbelian 3 E) :
     Nat.card E ≤ 3 ^ 3 := by
   subst hm
-  have := s16g_charP_two hK
+  have := charP_two_of_card_eight hK
   obtain ⟨μ, hμ⟩ := s16g_exists_mult_omegaMinus (m := 3) (by norm_num) hirr
   obtain ⟨F, hFN, hF, hcard, hμF⟩ := s16g_exists_iso_elem_of_lin hK μ Nat.prime_three
     (by norm_num) hEN hEL hE
@@ -130,23 +131,6 @@ private theorem s16g_not_sq_dvd_orth {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h
   have hp8 : p ≤ 8 := by nlinarith
   interval_cases p <;> first | omega | (norm_num at hp)
 
-omit [Finite K] in
-private theorem s16g_card_dvd_orthogonal {m : ℕ} {b c : K}
-    {F : Subgroup (GL (Fin (m - 1) ⊕ Fin (m - 1) ⊕ Fin 2) K)}
-    (hFQ : ∀ x ∈ F, ∀ v : Fin (m - 1) ⊕ Fin (m - 1) ⊕ Fin 2 → K,
-      StatedQuadMinus m K b c ((x : Matrix _ _ K) *ᵥ v) = StatedQuadMinus m K b c v) :
-    Nat.card F ∣ Nat.card (TauCeti.QuadraticMap.orthogonalGroup (quadMinus m K b c)) := by
-  have hQ : ⇑(quadMinus m K b c) = StatedQuadMinus m K b c := coe_quadMinus m K b c
-  have hle : F.map (toLinEquiv (Fin (m - 1) ⊕ Fin (m - 1) ⊕ Fin 2) K).toMonoidHom ≤
-      TauCeti.QuadraticMap.orthogonalGroup (quadMinus m K b c) := by
-    rintro _ ⟨x, hx, rfl⟩
-    refine TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mpr fun v => ?_
-    rw [MulEquiv.coe_toMonoidHom, toLinEquiv_apply, hQ]
-    exact hFQ x hx v
-  have h := Subgroup.card_dvd_of_le hle
-  rwa [Subgroup.card_map_of_injective
-    (toLinEquiv (Fin (m - 1) ⊕ Fin (m - 1) ⊕ Fin 2) K).injective] at h
-
 private theorem s16g_card_le_norm_omegaMinus_two_generic {b c : K} (hK : Nat.card K = 8)
     (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) {m : ℕ} (hm : m = 2) {p : ℕ} (hp : p.Prime)
     (hp2 : p ≠ 2) (hp3 : p ≠ 3) (hp7 : p ≠ 7)
@@ -156,7 +140,7 @@ private theorem s16g_card_le_norm_omegaMinus_two_generic {b c : K} (hK : Nat.car
   subst hm
   have : Fact p.Prime := ⟨hp⟩
   have : Nonempty (Fin (2 - 1) ⊕ Fin (2 - 1) ⊕ Fin 2) := ⟨Sum.inr (Sum.inr 0)⟩
-  have := s16g_charP_two hK
+  have := charP_two_of_card_eight hK
   have hΓ := addCommutantScalar_statedOmegaMinus (m := 2) (K := K) (by norm_num) hirr
   obtain ⟨μ, hμ⟩ := s16g_exists_mult_omegaMinus (m := 2) (by norm_num) hirr
   obtain ⟨F, hFN, hF, hcard, hμF⟩ := s16g_exists_iso_elem_generic hΓ hK μ hp hp3 hp7 hEN hE

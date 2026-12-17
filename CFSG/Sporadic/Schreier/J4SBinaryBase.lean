@@ -1,9 +1,11 @@
 
 module
 
-public import CFSG.Sporadic.Schreier.J4SCheckBase
 public import CFSG.Sporadic.Schreier.J4SCols
 public import CFSG.Sporadic.Schreier.J4SNative
+import CFSG.Mathlib.Data.Array
+public meta import CFSG.Sporadic.Schreier.J4SCols
+public meta import CFSG.Sporadic.Schreier.J4SNative
 
 @[expose] public noncomputable section
 
@@ -28,10 +30,6 @@ theorem toVecD_binOf (a : Fin 11 → ZMod 2) : toVecD 11 (binOf a) = a := by
 theorem ofFn_eq_map_range {α : Type*} {n : ℕ} (G : ℕ → α) :
     List.ofFn (fun j : Fin n => G j) = (List.range n).map G := by
   rw [List.ofFn_eq_pmap, List.pmap_eq_map]
-
-theorem getElem!_eq_getD' (C : Array ℕ) (j : ℕ) : C[j]! = C[j]?.getD 0 := by
-  rw [getElem!_def]
-  cases C[j]? <;> rfl
 
 theorem prod_bits_eq (f : ℕ → J)
     (hf : ∀ a b, f (a ^^^ b) = f a * f b) (C : Array ℕ) (a : ℕ) :
@@ -58,6 +56,6 @@ theorem prod_bits_eq (f : ℕ → J)
   rw [app11, vecMulN, key, hf0, one_mul,
     ofFn_eq_map_range (fun j => if a.testBit j then f C[j]! else 1)]
   refine congrArg List.prod (List.map_congr_left fun j _ => ?_)
-  rw [getElem!_eq_getD']
+  rw [KS.SporSch.J4B.get!_eq]
 
 end CFSG.Sporadic.J4Schreier

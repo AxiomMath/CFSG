@@ -9,6 +9,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsStated
 public import CFSG.Blueprint.LieModelAPI
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.KInputs811K1Holds
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.K2LieHolds
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -251,7 +253,7 @@ theorem lieModel_psl2_27_of_outer_three {X : Type} [Group X] [Finite X]
       norm_num at hcard
     · intro hLie
       have hLieLb : CFSG.Blueprint.LieModel ↥Lb .PSL 2 3 3 :=
-        CFSG.Blueprint.LieModel.of_quotient_center hcenterLb hLie
+        GH74.E2.lieModel_of_center_bot hcenterLb hLie
       exact hnot227 (hLieLb.of_mulEquiv eB.symm)
   have hLb3' : CFSG.Open.pRank 3 Lb = 3 := by
     rw [CFSG.SectionRank.pRank_eq_pRank_top_subgroup (p := 3) Lb]

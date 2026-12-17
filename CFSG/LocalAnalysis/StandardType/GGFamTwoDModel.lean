@@ -7,7 +7,6 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.CompsPTwoDRec
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.CompsPTwoDChainO
 public import CFSG.ClassicalInvolution.Q3.Q3TWWMinus
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431Lie
-public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Certs
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.CompsPD4Rank4
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.CompsPD4Rank4All
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.TriD4
@@ -208,7 +207,7 @@ private theorem famTwoDModel_lieModel_of_export
     have h := hCart (ε.symm j) (ε.symm k)
     rw [Equiv.apply_symm_apply, Equiv.apply_symm_apply] at h
     rw [← h]
-    exact (CompsPTwoDBase.corootPair_eq_iform (hbroot j)
+    exact (LangRat.langRatCI_corootPair_eq_iform (hbroot j)
       (hsl _ (simpleRoots_subset (ε.symm j).2)) _).symm
   have hrange : Set.range (fun j : Fin m => (ε.symm j : Fin τ.rank → ℤ)) =
       ((simpleRoots (componentRoots χ i) : Finset (Fin τ.rank → ℤ)) :
@@ -221,7 +220,7 @@ private theorem famTwoDModel_lieModel_of_export
       exact ⟨ε ⟨β, hβ⟩, by simp⟩
   have hsw := hswap ⟨m - 2, by omega⟩ ⟨m - 1, by omega⟩ (by simp only; omega)
     (by simp only; omega)
-  have hlie := CFSG.LocalAnalysis.GLTheoremA.KD264Lie.ExcUntw.lieModel_orbitGroup_of_datum_four
+  have hlie := LocalAnalysis.GLTheoremA.KD264Lie.ExcUntw.lieModel_orbitGroup_of_datum_four_of_root_data
     hτ D (by omega) (by rw [hDe]; exact hrec r e m he hm5 hQ')
     (fun j : Fin m => (ε.symm j : Fin τ.rank → ℤ)) hbroot hbinj hG (hDs.trans hrange.symm) hfix
     hsw.1 hsw.2 hframes

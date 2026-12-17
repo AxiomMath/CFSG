@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.Generic.BProg.B2.GenLocL3Good
 public import CFSG.GH74.Generic.BProg.B2.GenLocL3Lin
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -14,25 +16,6 @@ open scoped MatrixGroups
 namespace GenLocL3Seven
 
 open GenLocL3Good
-
-theorem eq_one_of_card_prime {K : Type} [Field K] [Finite K] {p : ℕ} (hp : p.Prime)
-    (hK : Nat.card K = p) (σ : K ≃+* K) : σ = 1 := by
-  have : Fact p.Prime := ⟨hp⟩
-  have : Fintype K := Fintype.ofFinite K
-  have hK' : Fintype.card K = p := by rw [Fintype.card_eq_nat_card]; exact hK
-  let e := ZMod.ringEquivOfPrime K hp hK'
-  have h1 : (σ : K →+* K).comp (e : ZMod p →+* K) = (e : ZMod p →+* K) := Subsingleton.elim _ _
-  ext x
-  obtain ⟨z, rfl⟩ := e.surjective x
-  have := congrArg (fun f : ZMod p →+* K => f z) h1
-  simpa using this
-
-theorem not_isSquare_neg_one_of_card_seven {K : Type} [Field K] [Finite K] (hK : Nat.card K = 7) :
-    ¬ IsSquare (-1 : K) := by
-  have : Fintype K := Fintype.ofFinite K
-  have hK' : Fintype.card K = 7 := by rw [Fintype.card_eq_nat_card]; exact hK
-  rw [FiniteField.isSquare_neg_one_iff, hK']
-  norm_num
 
 theorem eq_of_sq_eq_of_isSquare {K : Type} [Field K] {a b : K} (hb : b ≠ 0) (h : a * a = b * b)
     (hs : IsSquare (a * b)) (hneg : ¬ IsSquare (-1 : K)) : a = b := by
@@ -68,7 +51,7 @@ theorem blk_trivial_of_inner {K : Type} [Field K] [Finite K] (hK : Nat.card K = 
     (noDual K).comap α ≤ ((rest i).comp (toFrame α hα)).ker := by
   intro a ha
   obtain ⟨x, σ, hx, hax⟩ := ha
-  have hσ : σ = 1 := eq_one_of_card_prime (by norm_num) hK σ
+  have hσ : σ = 1 := Quasithin.H13.S126C.ringAut_eq_one (by norm_num) hK σ
   rw [hσ, map_one, mul_one] at hax
   obtain ⟨u, rfl⟩ := exists_diag3 hx
   have hsq1 : LinearFlag.conjAut 3 K (diag3 u) * LinearFlag.conjAut 3 K (diag3 u) = 1 := by
@@ -141,7 +124,7 @@ section PSL3
 theorem genProp_psl3_seven
     {J : Type} [Group J] {p f : ℕ} (h7 : p ^ f = 7)
     (hJ : LieModel J .PSL 3 p f) : GenProp J := by
-  obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ := GenLocL5Out.stated_PSL hJ
+  obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ := T4.T4OutCore.stated_PSL hJ
   let ψ : J ≃* LinearFlag.projectiveSL 3 F :=
     e.trans ((CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 3 F).symm.trans
       (CFSG.LocalAnalysis.ComponentInitial.LinearCover.projectiveSpecialLinearEquivProjectiveSL

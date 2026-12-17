@@ -4,12 +4,14 @@ public import CFSG.LargeExtraspecial.S8A5C
 public import CFSG.LargeExtraspecial.S8A5B
 public import CFSG.LargeExtraspecial.S8ThreeD
 public import CFSG.LargeExtraspecial.S9TIX
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
 
 public section
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
   instCommGroupOfIsSimpleGroupOfIsNilpotent
-attribute [-instance] CFSG.BenderSuzuki.PFAppendixIII.instFactNatPrimeTwo
 
 namespace CFSG.LargeExtraspecial.S8
 
@@ -36,7 +38,7 @@ theorem card_le_card_inf_centralizer_sq [Finite X] {A : Subgroup X} (hA : ∀ a 
     {s : X} (hs : s ∈ normalizer (A : Set X)) (hss : s * s = 1) :
     Nat.card A ≤ Nat.card (A ⊓ centralizer ({s} : Set X) : Subgroup X) ^ 2 := by
   have hcomm : ∀ {a b : X}, a ∈ A → b ∈ A → a * b = b * a := fun ha hb =>
-    S9.TIX.comm_of_sq hA ha hb
+    comm_of_sq hA ha hb
   have hsA : ∀ a ∈ A, s * a * s⁻¹ ∈ A := fun a ha => (mem_normalizer_iff.mp hs a).mp ha
   have hsinv : s⁻¹ = s := inv_eq_of_mul_eq_one_right hss
   let φ : A →* A :=
@@ -343,11 +345,11 @@ theorem conj_Abar_eq_of_inf_A5 (D : Std H C ht ht1 hVQ) (hm2 : D.m = 2) (hmin : 
     have hpolβ : ∀ u w : Vt S g t, polar D.Q u w = beta H C ht ht1 hVQ u w := fun u w => by
       rw [← polarBilin_apply_apply, D.hpol]
     have hβ : beta H C ht ht1 hVQ (aV ht) α = 1 := by
-      rcases zmod2_eq_zero_or_eq_one (beta H C ht ht1 hVQ (aV ht) α) with h0 | h1
+      rcases A2Mod.zmodTwo_eq_zero_or_one (beta H C ht ht1 hVQ (aV ht) α) with h0 | h1
       · exfalso
         have hli : LinearIndependent (ZMod 2) ![aV ht, α] := by
           refine (LinearIndependent.pair_iff' (aV_ne_zero H ht)).mpr fun c hc => ?_
-          rcases zmod2_eq_zero_or_eq_one c with rfl | rfl
+          rcases A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl
           · rw [zero_smul] at hc; exact hα0 hc.symm
           · rw [one_smul] at hc; exact hαa hc.symm
         have hT : ∀ w ∈ Submodule.span (ZMod 2) {aV ht, α}, D.Q w = 0 := by

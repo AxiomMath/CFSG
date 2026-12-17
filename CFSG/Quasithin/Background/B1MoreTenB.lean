@@ -19,7 +19,7 @@ theorem conj_mem_sup_of_conj_mem {Y Z : Subgroup Ω}
     (hZY : Z ≤ Subgroup.normalizer (Y : Set Ω)) {a : Ω} (haY : ∀ y ∈ Y, a * y * a⁻¹ ∈ Y)
     (haZ : ∀ z ∈ Z, a * z * a⁻¹ ∈ Z) : ∀ x ∈ Y ⊔ Z, a * x * a⁻¹ ∈ Y ⊔ Z := by
   intro x hx
-  obtain ⟨y, hy, z, hz, rfl⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hZY).1 hx
+  obtain ⟨y, hy, z, hz, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hZY).1 hx
   have e : a * (y * z) * a⁻¹ = (a * y * a⁻¹) * (a * z * a⁻¹) := by group
   rw [e]
   exact Subgroup.mul_mem_sup (haY y hy) (haZ z hz)
@@ -68,7 +68,7 @@ theorem perfect_le_of_nilpotent_quotient {N F M K : Subgroup Ω} (hFN : F ≤ N)
       have e : f⁻¹ * (f * m * f⁻¹) * f⁻¹⁻¹ = m := by group
       rw [e] at h2
       exact h2
-    obtain ⟨m, hm, f, hf, hkmf⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hFnM).1 hFM
+    obtain ⟨m, hm, f, hf, hkmf⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hFnM).1 hFM
     refine ⟨⟨f, hFN hf⟩, hf, ?_⟩
     have hmk : (⟨m, hMN hm⟩ : ↥N) ∈ M.subgroupOf N := hm
     have : (k : ↥N) = ⟨m, hMN hm⟩ * ⟨f, hFN hf⟩ := Subtype.ext hkmf
@@ -108,17 +108,17 @@ theorem centralizer_fittingOf_le_fittingOf {G K A : Subgroup (MulAut V)}
   have hFn : ∀ g ∈ G, ∀ f ∈ F, g * f * g⁻¹ ∈ F := fun g hg f hf => conj_mem_fittingOf hg hf
   have hFnil : Group.IsNilpotent ↥F := fittingOf_nilpotent G
   have hKnF : K ≤ Subgroup.normalizer (F : Set (MulAut V)) :=
-    le_normalizer_of_conj fun k hk f hf => hFn k (hKG hk) f hf
+    LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem fun k hk f hf => hFn k (hKG hk) f hf
   set N := F ⊔ K with hNdef
   have hNG : N ≤ G := sup_le hFG hKG
   have hAN : ∀ a ∈ A, ∀ n ∈ N, a * n * a⁻¹ ∈ N := fun a ha n hn =>
     conj_mem_sup_of_conj_mem hKnF (fun f hf => hFn a (hAG ha) f hf)
       (fun k hk => hAK a ha k hk) n hn
-  have hAnormN : A ≤ Subgroup.normalizer (N : Set (MulAut V)) := le_normalizer_of_conj hAN
+  have hAnormN : A ≤ Subgroup.normalizer (N : Set (MulAut V)) := LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem hAN
   have hGN : G ≤ N ⊔ A := by rw [hNdef, sup_assoc]; exact hG
   have hNn : ∀ g ∈ G, ∀ n ∈ N, g * n * g⁻¹ ∈ N := by
     intro g hg n hn
-    obtain ⟨n', hn', a, ha, rfl⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hAnormN).1 (hGN hg)
+    obtain ⟨n', hn', a, ha, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hAnormN).1 (hGN hg)
     have e : n' * a * n * (n' * a)⁻¹ = n' * (a * n * a⁻¹) * n'⁻¹ := by group
     rw [e]
     exact N.mul_mem (N.mul_mem hn' (hAN a ha n hn)) (N.inv_mem hn')
@@ -142,7 +142,7 @@ theorem centralizer_fittingOf_le_fittingOf {G K A : Subgroup (MulAut V)}
   have hdec : ∀ x ∈ M, ∃ f ∈ F, ∃ k ∈ K, x = f * k ∧ ∀ k' ∈ K, k * k' = k' * k := by
     rcases hK with hq | h3
     · have hMnF : M ≤ Subgroup.normalizer (F : Set (MulAut V)) :=
-        le_normalizer_of_conj fun m hm f hf => by
+        LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem fun m hm f hf => by
           rw [show m * f * m⁻¹ = f from by rw [hMF m hm f hf]; group]
           exact hf
       have hXn : ∀ k ∈ K, ∀ x ∈ F ⊔ M, k * x * k⁻¹ ∈ F ⊔ M := fun k hk =>
@@ -167,7 +167,7 @@ theorem centralizer_fittingOf_le_fittingOf {G K A : Subgroup (MulAut V)}
         exact this.2
       have hcen := CFSG.ComponentClassification.Quasisimple.normal_le_center_of_ne_top hq _ hproper
       intro x hx
-      obtain ⟨f, hf, k, hk, hxfk⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hKnF).1 hx.1
+      obtain ⟨f, hf, k, hk, hxfk⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hKnF).1 hx.1
       refine ⟨f, hf, k, hk, hxfk, fun k' hk' => ?_⟩
       have hkX : k ∈ F ⊔ M := by
         have e : k = f⁻¹ * x := by rw [hxfk]; group
@@ -177,7 +177,7 @@ theorem centralizer_fittingOf_le_fittingOf {G K A : Subgroup (MulAut V)}
       have := Subgroup.mem_center_iff.mp (hcen hmem) ⟨k', hk'⟩
       exact (congrArg Subtype.val this).symm
     · intro x hx
-      obtain ⟨f, hf, k, hk, hxfk⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hKnF).1 hx.1
+      obtain ⟨f, hf, k, hk, hxfk⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hKnF).1 hx.1
       refine ⟨f, hf, k, hk, hxfk, fun k' hk' => ?_⟩
       have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
       have hcyc : IsCyclic ↥K := isCyclic_of_prime_card h3

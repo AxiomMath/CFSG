@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.GF2n.Stroth80.Sec108LeviX
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -125,29 +127,6 @@ private theorem commute_iff_mem_N_of_mem_L (hC : Levi108 K L R N Y ρ μ T) {n l
       Subgroup.le_centralizer_iff_isMulCommutative.mpr hC.elemAb_N.1
     exact ((Subgroup.mem_centralizer_iff.mp (hNcomm hlN)) n hn).symm
 
-private theorem mem_normalizer_of_conj_mem {G : Type*} [Group G] [Finite G] {H : Subgroup G}
-    {g : G} (h : ∀ x ∈ H, g * x * g⁻¹ ∈ H) :
-    g ∈ Subgroup.normalizer (H : Set G) := by
-  have hle : H.map (MulAut.conj g).toMonoidHom ≤ H := by
-    rintro _ ⟨x, hx, rfl⟩
-    simpa [MulAut.conj_apply] using h x hx
-  have hcard : Nat.card H ≤ Nat.card (H.map (MulAut.conj g).toMonoidHom) := by
-    rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
-  have heq : H.map (MulAut.conj g).toMonoidHom = H :=
-    Subgroup.eq_of_le_of_card_ge hle hcard
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  exact heq
-
-private theorem commute_of_commute_mul_of_commute {G : Type*} [Group G] {a b c : G}
-    (h1 : a * (b * c) = (b * c) * a) (h2 : a * b = b * a) : a * c = c * a := by
-  have h : b * (a * c) = b * (c * a) := by
-    calc b * (a * c) = b * a * c := by rw [mul_assoc]
-      _ = a * b * c := by rw [← h2]
-      _ = a * (b * c) := by rw [mul_assoc]
-      _ = (b * c) * a := h1
-      _ = b * (c * a) := by rw [mul_assoc]
-  exact mul_left_cancel h
-
 omit [Finite 𝓜] in
 private theorem mem_Nfrak_iff (hC : Levi108 K L R N Y ρ μ T) (g : ↥(NL L)) :
     mkG L g ∈ Nfrak L Y ↔ (g : 𝓜) ∈ Subgroup.normalizer (Y : Set 𝓜) := by
@@ -182,15 +161,6 @@ private theorem N_normal_subgroupOf_R (hC : Levi108 K L R N Y ρ μ T) :
     (N.subgroupOf R).Normal := by
   rw [← hC.ker_rho]
   exact MonoidHom.normal_ker ρ
-
-omit [Finite 𝓜] in
-private theorem conj_mem_N_of_mem_R (hC : Levi108 K L R N Y ρ μ T) {r n : 𝓜}
-    (hr : r ∈ R) (hn : n ∈ N) : r * n * r⁻¹ ∈ N := by
-  let : (N.subgroupOf R).Normal := N_normal_subgroupOf_R hC
-  have hnR : n ∈ R := hC.N_le_R hn
-  have hconj : (⟨r, hr⟩ * ⟨n, hnR⟩ * ⟨r, hr⟩⁻¹ : ↥R) ∈ N.subgroupOf R :=
-    Subgroup.Normal.conj_mem ⟨n, hnR⟩ (Subgroup.mem_subgroupOf.mpr hn) ⟨r, hr⟩
-  exact Subgroup.mem_subgroupOf.mp hconj
 
 omit [Finite 𝓜] in
 private theorem matrix_conj_eq_of_fixed (hC : Levi108 K L R N Y ρ μ T) {l : 𝓜}
@@ -368,7 +338,7 @@ private theorem mu_row_fixed_by_X (hC : Levi108 K L R N Y ρ μ T) {l : 𝓜} (h
   intro A
   obtain ⟨g, hgX, hgR, hblock⟩ := hC.exists_Xlevi_block A
   have hfixg : (g : 𝓜) * l * (g : 𝓜)⁻¹ = l := hfix g hgX
-  have hl' : (g : 𝓜) * l * (g : 𝓜)⁻¹ ∈ N := conj_mem_N_of_mem_R hC hgR hlN
+  have hl' : (g : 𝓜) * l * (g : 𝓜)⁻¹ ∈ N := N_conj_mem hC hgR hlN
   have hmuc := hC.mu_conj (g : 𝓜) hgR l hlN ((g : 𝓜) * l * (g : 𝓜)⁻¹) hl' rfl
   have hmu_eq : Multiplicative.toAdd (μ ⟨(g : 𝓜) * l * (g : 𝓜)⁻¹, hl'⟩) =
       Multiplicative.toAdd (μ ⟨l, hlN⟩) := by
@@ -508,7 +478,7 @@ theorem Levi108.centralizer_le_Nfrak (hC : Levi108 K L R N Y ρ μ T) {r : GG L}
   obtain ⟨l₀, hl₀, hconjN⟩ := exists_l0_of_centralizing hC hcomm
   have hmem_inf := conj_mem_inf_of_conj_eq hC hnN hnL hl₀ hconjN
   have hgN : (g : 𝓜) ∈ Subgroup.normalizer ((L ⊓ N : Subgroup 𝓜) : Set 𝓜) :=
-    mem_normalizer_of_conj_mem hmem_inf
+    mem_normalizer_of_forall hmem_inf
   exact (mem_Nfrak_iff hC g).mpr (hC.normalizer_inf_le hgN)
 
 omit [Finite 𝓜] in
@@ -594,12 +564,12 @@ theorem Levi108.normalizer_Yhat_le_Nfrak (hC : Levi108 K L R N Y ρ μ T) :
   obtain ⟨n₀, hn₀N, hn₀L⟩ := exists_mem_N_not_mem_L hC
   have hmemK := conj_mem_sup_of_mem_normalizer_Yhat hC g hk
   have hgK : (g : 𝓜) ∈ Subgroup.normalizer ((N ⊔ L : Subgroup 𝓜) : Set 𝓜) :=
-    mem_normalizer_of_conj_mem hmemK
+    mem_normalizer_of_forall hmemK
   obtain ⟨n₁, hn₁N, l₁, hl₁L, hn₁l₁, hn₁L⟩ :=
     exists_conj_n0_decomp hC g hgK n₀ hn₀N hn₀L
   have hmem_inf := conj_mem_inf_of_normalizes_sup hC g hn₀N hn₀L hn₁N hl₁L hn₁L hn₁l₁
   have hgN : (g : 𝓜) ∈ Subgroup.normalizer ((L ⊓ N : Subgroup 𝓜) : Set 𝓜) :=
-    mem_normalizer_of_conj_mem hmem_inf
+    mem_normalizer_of_forall hmem_inf
   exact (mem_Nfrak_iff hC g).mpr (hC.normalizer_inf_le hgN)
 
 private theorem mem_N_of_fixed_by_X (hC : Levi108 K L R N Y ρ μ T) {l : 𝓜} (hl : l ∈ L)
@@ -749,7 +719,7 @@ theorem Levi108.Kfrak_le_Nfrak (hC : Levi108 K L R N Y ρ μ T) : Kfrak L R ≤ 
       (Subgroup.mem_normalizer_iff.mp g.2 y).mp hyL
     have hconj := fixed_by_X_of_centralizes_X hC hk hy hyL hgyL
     exact (hC.fix_Xlevi_iff hgyL).mp hconj
-  exact (mem_Nfrak_iff hC g).mpr (mem_normalizer_of_conj_mem hmem)
+  exact (mem_Nfrak_iff hC g).mpr (mem_normalizer_of_forall hmem)
 
 theorem Levi108.normalizer_le_of_normal (hC : Levi108 K L R N Y ρ μ T)
     (hX : (Xlevi L R).Normal) :
@@ -779,6 +749,6 @@ theorem Levi108.normalizer_le_of_normal (hC : Levi108 K L R N Y ρ μ T)
               group
         _ = g * y * g⁻¹ := by rw [hinner]
     exact (hC.fix_Xlevi_iff hgyL).mp hconj
-  exact mem_normalizer_of_conj_mem hmem
+  exact mem_normalizer_of_forall hmem
 
 end CFSG.RankThree.GF2n.Stroth80.Sec108

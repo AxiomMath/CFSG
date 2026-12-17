@@ -2,19 +2,14 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBTypeATransport
 public import CFSG.LocalAnalysis.StandardType.GGTableB
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.LocalAnalysis.StandardType.GGTableBTypeATransport
 
 public section
 
 namespace CFSG.StandardType
 
 open CFSG.Assembly TableB TypeA CFSG.LocalAnalysis.ComponentInitial.LinearFlag
-
-theorem TypeA.prime_ne_two_of_dvd_two_pow_sub_one {p m : ℕ} (hm : 1 ≤ m) (h : p ∣ 2 ^ m - 1) :
-    p ≠ 2 := by
-  rintro rfl
-  have h1 : 2 ∣ 2 ^ m := dvd_pow_self 2 (by omega)
-  have h2 : 1 ≤ 2 ^ m := Nat.one_le_two_pow
-  omega
 
 theorem recipeLinear_tableB {d N p : ℕ} (hp : p.Prime) (hpN : p ∣ N - 1) (hN : ∃ m, N = 2 ^ m)
     (hd : 2 ≤ d) (hpd : ¬ p ∣ d) {Q : LargeEvenRawCont} (h : LargeEvenRecipeLinear d N Q) :
@@ -31,7 +26,7 @@ theorem recipeLinear_tableB {d N p : ℕ} (hp : p.Prime) (hpN : p ∣ N - 1) (hN
     · rw [h0, pow_zero] at hK
       omega
     · exact h0
-  have hp2 : p ≠ 2 := prime_ne_two_of_dvd_two_pow_sub_one hm (hK ▸ hpK)
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_sub_one hm (hK ▸ hpK)
   have hp3 : 3 ≤ p := by
     have := hp.two_le
     omega
@@ -43,14 +38,14 @@ theorem recipeLinear_tableB {d N p : ℕ} (hp : p.Prime) (hpN : p ∣ N - 1) (hN
       MulAut.congr (recipeEquiv d K) φ ∈ Set.range (conjAut d K) := fun _ hφ =>
     congr_recipeEquiv_mem hφ
   rcases (show d ≤ 3 ∨ 4 ≤ d by omega) with hd3 | hd4
-  · exact ⟨0, ggTorusLift_of_mulEquiv (recipeEquiv d K)
+  · exact ⟨0, TableBF4.ggTorusLift_of_mulEquiv (recipeEquiv d K)
         (ggTorusLift_zero (two_dvd_card_projectiveSL hd)),
       ggBstarBound_of_mulEquiv (recipeEquiv d K) hI
         (ggBstarBound_small hp hpK (by omega) hd3 hpd'),
       ggEndNode_of_mulEquiv (recipeEquiv d K) hI (ggEndNode_small hp hpK (by omega) hd3 hpd')⟩
   · have hsec : SLHasSections d K :=
       slHasSections_of_card (by omega) (by omega) (by omega) (by omega)
-    exact ⟨d - 1, ggTorusLift_of_mulEquiv (recipeEquiv d K)
+    exact ⟨d - 1, TableBF4.ggTorusLift_of_mulEquiv (recipeEquiv d K)
         (ggTorusLift_coprime hp hpK hd hpd' hsec),
       ggBstarBound_of_mulEquiv (recipeEquiv d K) hI
         (ggBstarBound_coprime hp hp2 hpK (by omega) hpd'),
@@ -84,7 +79,7 @@ theorem largeEvenLabelAll_typeA {p : ℕ} (hp : p.Prime) {lab : LargeEvenLabel}
     subst h hl
     dsimp only [LargeEvenRawDatum] at hQ ⊢
     rw [ite_eq_left rfl] at hQ ⊢
-    have hp2 := prime_ne_two_of_dvd_two_pow_sub_one hn hpn
+    have hp2 := ne_two_of_dvd_two_pow_sub_one hn hpn
     refine recipeLinear_tableB hp hpn ⟨n, rfl⟩ (by norm_num) (fun h4 => hp2 ?_) hQ
     have h1 : p ∣ 2 ^ 2 := by norm_num; exact h4
     exact (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow h1)
@@ -93,7 +88,7 @@ theorem largeEvenLabelAll_typeA {p : ℕ} (hp : p.Prime) {lab : LargeEvenLabel}
     dsimp only [LargeEvenRawDatum] at hQ ⊢
     rw [ite_eq_left rfl] at hQ ⊢
     have hpn' : p ∣ 2 ^ (2 * n) - 1 := by rw [mul_comm, pow_mul]; exact hpn
-    have hp2 := prime_ne_two_of_dvd_two_pow_sub_one (by omega) hpn'
+    have hp2 := ne_two_of_dvd_two_pow_sub_one (by omega) hpn'
     refine recipeLinear_tableB hp hpn ⟨2 * n, by rw [mul_comm, pow_mul]⟩ le_rfl
       (fun h2 => hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h2)) hQ
 
@@ -195,7 +190,7 @@ theorem exists_stdSubPre_of_marking {p : ℕ} {B : Subgroup G} {x : G} {L : Subg
     rw [hD, inf_centralizer_sup_zpowers hLx]
     exact map_ggFix_ggGamma L hBN d
   have hDB : D ≤ B := sup_le (Subgroup.zpowers_le.mpr hxB) (Subgroup.zpowers_le.mpr d.2)
-  refine ⟨D, J'.map L.subtype, hDB, isElemAbelian_mono hS.1.1 hDB, ?_,
+  refine ⟨D, J'.map L.subtype, hDB, RankThree.PartTwo.Sec5.isElemAbelian_of_le hS.1.1 hDB, ?_,
     Subgroup.mem_sup_left (Subgroup.mem_zpowers x), ?_, ?_, ?_⟩
   ·
     have hN : Subgroup.zpowers (d : G) ≤
@@ -230,7 +225,7 @@ theorem exists_stdSubPre_of_marking {p : ℕ} {B : Subgroup G} {x : G} {L : Subg
     rw [← hfix, largeEvenLayer_map_of_injective _ L.subtype_injective]
   ·
     rw [← hfix]
-    exact isComponentOf_map_of_injective _ L.subtype_injective hcomp
+    exact E6ThreeModel.isComponentOf_map_of_injective _ L.subtype_injective hcomp
   ·
     apply le_antisymm
     · refine le_inf hDB (sup_le ?_ ?_)
@@ -283,5 +278,93 @@ theorem ggBstarInputOn_typeA : GGBstarInputOn GGTypeALabel :=
 theorem ggStdSubPreInputOn_typeA : GGStdSubPreInputOn GGTypeALabel :=
   ggStdSubPreInputOn_of_labels fun _ _ hp hlab h =>
     (largeEvenLabelAll_typeA hp hlab h).mono fun _ _ _ _ ⟨r, h1, _, h3⟩ => ⟨r, h1, h3⟩
+
+end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType
+open CFSG
+open CFSG.Assembly
+open CFSG.LocalAnalysis.ComponentInitial
+
+public theorem q1CentLin_congr_linConjAut {N : ℕ} {K : Type} [Field K] (A : GL (Fin N) K) :
+    MulAut.congr (TypeA.recipeEquiv N K) (TableB.linConjAut (Fin N) K A) =
+      LinearFlag.conjAut N K A := by
+  ext x
+  obtain ⟨g, rfl⟩ := LinearFlag.proj_surjective N K x
+  set h : ↥(LargeEvenSLGroup (Fin N) K) := (TypeA.slKerEquiv N K).symm g with hh
+  have h1 : (TypeA.slKerEquiv N K) h = g := by
+    rw [hh, MulEquiv.apply_symm_apply]
+  have hx : TypeA.recipeEquiv N K (LargeEvenProjMk (LargeEvenSLGroup (Fin N) K) h) =
+      LinearFlag.proj N K g := by
+    rw [TypeA.recipeEquiv_mk, h1]
+  have hsymm : (TypeA.recipeEquiv N K).symm (LinearFlag.proj N K g) =
+      LargeEvenProjMk (LargeEvenSLGroup (Fin N) K) h := by
+    rw [MulEquiv.symm_apply_eq]
+    exact hx.symm
+  have hlin : (TableB.linConjAut (Fin N) K A)
+      (LargeEvenProjMk (LargeEvenSLGroup (Fin N) K) h) =
+      LargeEvenProjMk (LargeEvenSLGroup (Fin N) K) (MulAut.conjNormal A h) := by
+    change (TableB.linConjAut (Fin N) K A)
+        (h : LargeEvenProj (LargeEvenSLGroup (Fin N) K)) =
+      (MulAut.conjNormal A h : LargeEvenProj (LargeEvenSLGroup (Fin N) K))
+    exact TableB.linConjAut_mk A h
+  rw [MulAut.congr_apply, MulEquiv.trans_apply, hsymm, MulEquiv.trans_apply, hlin,
+    TypeA.recipeEquiv_mk, LinearFlag.conjAut_proj]
+  apply congrArg (LinearFlag.proj N K)
+  apply Matrix.SpecialLinearGroup.toGL_injective
+  have htoGL : Matrix.SpecialLinearGroup.toGL
+      ((TypeA.slKerEquiv N K) (MulAut.conjNormal A h)) =
+      (MulAut.conjNormal A h : GL (Fin N) K) := by
+    apply Units.ext
+    exact TypeA.coe_slKerEquiv (MulAut.conjNormal A h)
+  have hg : Matrix.SpecialLinearGroup.toGL g = (h : GL (Fin N) K) := by
+    rw [← h1]
+    rfl
+  rw [htoGL, CFSG.ComponentClassification.CatalogueBHigherLinearAction.toGL_slConjugation,
+    hg, MulAut.conjNormal_apply]
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+open CFSG
+open CFSG.Assembly
+open CFSG.ComponentClassification.CatalogueBHigherLinearAction (slConjugation toGL_slConjugation)
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+open CFSG
+open CFSG.Assembly
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.ComponentClassification.CatalogueBHigherLinearAction (slConjugation toGL_slConjugation)
+
+public theorem kgLangS1ALinContAux_recipeEquiv_linConjAut {d : ℕ} {K : Type} [Field K]
+    (A : GL (Fin d) K) (x : LargeEvenProj (LargeEvenSLGroup (Fin d) K)) :
+    TypeA.recipeEquiv d K (TableB.linConjAut (Fin d) K A x) =
+      LinearFlag.conjAut d K A (TypeA.recipeEquiv d K x) := by
+  obtain ⟨h, rfl⟩ := QuotientGroup.mk_surjective x
+  rw [TableB.linConjAut_mk]
+  rw [show (TypeA.recipeEquiv d K) (↑(MulAut.conjNormal A h)) =
+      LinearFlag.proj d K (TypeA.slKerEquiv d K (MulAut.conjNormal A h))
+    from TypeA.recipeEquiv_mk (MulAut.conjNormal A h)]
+  rw [show (TypeA.recipeEquiv d K) (↑h) = LinearFlag.proj d K (TypeA.slKerEquiv d K h)
+    from TypeA.recipeEquiv_mk h]
+  rw [LinearFlag.conjAut_proj, kgLangS1ALinContAux_slKerEquiv_conjNormal]
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+
+public theorem l02qq2lb_recipeEquiv_symm_linConjAut {d : ℕ} {K : Type} [Field K]
+    (A : GL (Fin d) K) (z : CFSG.LocalAnalysis.ComponentInitial.LinearFlag.projectiveSL d K) :
+    TableB.linConjAut (Fin d) K A ((CFSG.StandardType.TypeA.recipeEquiv d K).symm z) =
+      (CFSG.StandardType.TypeA.recipeEquiv d K).symm
+        (CFSG.LocalAnalysis.ComponentInitial.LinearFlag.conjAut d K A z) := by
+  apply (CFSG.StandardType.TypeA.recipeEquiv d K).injective
+  have h := kgLangS1ALinContAux_recipeEquiv_linConjAut (d := d) (K := K) A
+    ((CFSG.StandardType.TypeA.recipeEquiv d K).symm z)
+  rw [h, MulEquiv.apply_symm_apply, MulEquiv.apply_symm_apply]
 
 end CFSG.StandardType

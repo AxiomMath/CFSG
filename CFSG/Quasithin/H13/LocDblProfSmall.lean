@@ -46,14 +46,14 @@ private theorem card_filter_fix_modEq_five {y : Γ} (hy5 : y ^ 5 = 1) (B : Finse
       rfl
     rw [hσ, Equiv.Perm.subtypePerm_pow]
     exact key _ hf5 _
-  have hmod := Equiv.Perm.card_compl_support_modEq (p := 5) (n := 1) (σ := σ)
+  have hmod := Equiv.Perm.card_compl_supportFinset_modEq (p := 5) (n := 1) (σ := σ)
     (by simpa using hσ5)
   have hcardB : Fintype.card {x : Fin 24 // x ∈ B} = B.card := Fintype.card_coe B
   rw [hcardB] at hmod
-  have hbij : σ.supportᶜ.card = (B.filter fun p => y • p = p).card := by
+  have hbij : σ.supportFinsetᶜ.card = (B.filter fun p => y • p = p).card := by
     apply Finset.card_bij (fun (a : {x : Fin 24 // x ∈ B}) _ => a.1)
     · intro a ha
-      rw [Finset.mem_compl, Equiv.Perm.mem_support, not_not] at ha
+      rw [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not] at ha
       have hval : f a.1 = a.1 := (hσapp a).symm.trans (congrArg Subtype.val ha)
       exact Finset.mem_filter.2 ⟨a.2, (hfx a.1).symm.trans hval⟩
     · intro a _ b _ hab
@@ -61,7 +61,7 @@ private theorem card_filter_fix_modEq_five {y : Γ} (hy5 : y ^ 5 = 1) (B : Finse
     · intro p hp
       obtain ⟨hpB, hpy⟩ := Finset.mem_filter.1 hp
       refine ⟨⟨p, hpB⟩, ?_, rfl⟩
-      rw [Finset.mem_compl, Equiv.Perm.mem_support, not_not]
+      rw [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not]
       apply Subtype.ext
       rw [hσapp]
       exact (hfx p).trans hpy

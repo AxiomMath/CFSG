@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.A38c16Sec
 public import CFSG.Quasithin.Background.S1549DBr
 public import CFSG.Quasithin.Background.S1549DGen
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -54,15 +56,6 @@ section Cent
 
 open CFSG.ComponentClassification CFSG.QuasithinUnique.Setup.Family
 
-theorem sl3_central_eq_one (c : SL(3, ZMod 2)) (hc : ∀ s : SL(3, ZMod 2), c * s = s * c) : c = 1 := by
-  have h1 : (slEquivGL 3 c) ∈ Subgroup.center GL32 := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    obtain ⟨s, rfl⟩ := (slEquivGL 3).surjective g
-    rw [← map_mul, ← map_mul, hc s]
-  rw [center_GL32, Subgroup.mem_bot] at h1
-  exact (slEquivGL 3).injective (h1.trans (map_one _).symm)
-
 variable {Gm : Type} [Group Gm]
 
 theorem central_eq_one_of_equiv {L : Subgroup Gm} (θ : ↥L ≃* SL(3, ZMod 2)) :
@@ -77,27 +70,6 @@ theorem central_eq_one_of_equiv {L : Subgroup Gm} (θ : ↥L ≃* SL(3, ZMod 2))
   have := θ.injective (h1.trans (map_one θ).symm)
   exact congrArg Subtype.val this
 
-theorem mem_sup_of_comm {L₁ L₂ : Subgroup Gm} (hcomm : ∀ k ∈ L₁, ∀ y ∈ L₂, k * y = y * k)
-    {x : Gm} (hx : x ∈ L₁ ⊔ L₂) : ∃ k ∈ L₁, ∃ y ∈ L₂, x = k * y := by
-  let P : Subgroup Gm :=
-    { carrier := {x | ∃ k ∈ L₁, ∃ y ∈ L₂, x = k * y}
-      mul_mem' := by
-        rintro _ _ ⟨k₁, hk₁, y₁, hy₁, rfl⟩ ⟨k₂, hk₂, y₂, hy₂, rfl⟩
-        refine ⟨k₁ * k₂, L₁.mul_mem hk₁ hk₂, y₁ * y₂, L₂.mul_mem hy₁ hy₂, ?_⟩
-        have : y₁ * k₂ = k₂ * y₁ := (hcomm k₂ hk₂ y₁ hy₁).symm
-        calc k₁ * y₁ * (k₂ * y₂) = k₁ * (y₁ * k₂) * y₂ := by group
-          _ = k₁ * (k₂ * y₁) * y₂ := by rw [this]
-          _ = k₁ * k₂ * (y₁ * y₂) := by group
-      one_mem' := ⟨1, L₁.one_mem, 1, L₂.one_mem, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨k, hk, y, hy, rfl⟩
-        refine ⟨k⁻¹, L₁.inv_mem hk, y⁻¹, L₂.inv_mem hy, ?_⟩
-        rw [mul_inv_rev]
-        exact (hcomm k⁻¹ (L₁.inv_mem hk) y⁻¹ (L₂.inv_mem hy)).symm }
-  have hle : L₁ ⊔ L₂ ≤ P := sup_le (fun k hk => ⟨k, hk, 1, L₂.one_mem, by simp⟩)
-    (fun y hy => ⟨1, L₁.one_mem, y, hy, by simp⟩)
-  exact hle hx
-
 theorem case3_cent [Finite Gm] {Γ L₁ L₂ T₀ : Subgroup Gm} (hL₁ : L₁ ≤ Γ) (hL₂ : L₂ ≤ Γ)
     (hn₁ : ∀ g ∈ Γ, ∀ k ∈ L₁, g * k * g⁻¹ ∈ L₁) (hn₂ : ∀ g ∈ Γ, ∀ k ∈ L₂, g * k * g⁻¹ ∈ L₂)
     (hcomm : ∀ k ∈ L₁, ∀ y ∈ L₂, k * y = y * k)
@@ -109,7 +81,7 @@ theorem case3_cent [Finite Gm] {Γ L₁ L₂ T₀ : Subgroup Gm} (hL₁ : L₁ �
   have hnorm : ((L₁ ⊔ L₂).subgroupOf Γ).Normal := by
     refine ⟨fun n hn g => ?_⟩
     rw [Subgroup.mem_subgroupOf] at hn ⊢
-    obtain ⟨k, hk, y, hy, hky⟩ := mem_sup_of_comm hcomm hn
+    obtain ⟨k, hk, y, hy, hky⟩ := exists_mul_of_mem_sup_of_comm hcomm hn
     have e : ((g * n * g⁻¹ : ↥Γ) : Gm) = ((g : Gm) * k * (g : Gm)⁻¹) * ((g : Gm) * y * (g : Gm)⁻¹) := by
       simp only [Subgroup.coe_mul, Subgroup.coe_inv, hky]
       group
@@ -117,7 +89,7 @@ theorem case3_cent [Finite Gm] {Γ L₁ L₂ T₀ : Subgroup Gm} (hL₁ : L₁ �
     exact Subgroup.mul_mem_sup (hn₁ g g.2 k hk) (hn₂ g g.2 y hy)
   have hZ : ∀ x ∈ L₁ ⊔ L₂, (∀ y ∈ L₁ ⊔ L₂, x * y = y * x) → x = 1 := by
     intro x hx hxc
-    obtain ⟨k, hk, y, hy, rfl⟩ := mem_sup_of_comm hcomm hx
+    obtain ⟨k, hk, y, hy, rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm hx
     have hk1 : k = 1 := by
       refine hZ₁ k hk fun k' hk' => ?_
       have h1 := hxc k' (Subgroup.mem_sup_left hk')
@@ -145,7 +117,7 @@ theorem case3_cent [Finite Gm] {Γ L₁ L₂ T₀ : Subgroup Gm} (hL₁ : L₁ �
   intro γ hγ hk hy
   have hγc : γ ∈ Γ ⊓ Subgroup.centralizer ((L₁ ⊔ L₂ : Subgroup Gm) : Set Gm) := by
     refine ⟨hγ, Subgroup.mem_centralizer_iff.2 fun x hx => ?_⟩
-    obtain ⟨k, hk', y, hy', rfl⟩ := mem_sup_of_comm hcomm hx
+    obtain ⟨k, hk', y, hy', rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm hx
     calc k * y * γ = k * (y * γ) := by group
       _ = k * (γ * y) := by rw [hy y hy']
       _ = (k * γ) * y := by group

@@ -2,18 +2,16 @@ module
 
 public import CFSG.GH74.GLS.Stage4.T2Cent
 public import CFSG.GH74.GLS.Stage4.T2Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
 namespace CFSG.GH74.GLS.Stage4.Rest.Rem.Swap
 
 variable {G : Type} [Group G]
-
-theorem exists_mem_notMem_finset [Finite G] (P : Subgroup G) (s : Finset G)
-    (h : s.card < Nat.card ↥P) : ∃ k ∈ P, k ∉ s := by
-  obtain ⟨e, he, hes⟩ := Set.exists_mem_notMem_of_ncard_lt_ncard (s := (s : Set G))
-    (t := (P : Set G)) (by rwa [Set.ncard_coe_finset, ← Nat.card_coe_set_eq])
-  exact ⟨e, he, by simpa using hes⟩
 
 def swapNorm (t k : G) : G := k * (t * k * t⁻¹)
 
@@ -69,7 +67,7 @@ theorem swapNorm_eq_one_iff {z t : G} {K₁ K₂ : Subgroup G} (hz : z * z = 1)
       have e : k = (t * k * t⁻¹)⁻¹ := eq_inv_of_mul_eq_one_left h
       rw [e]
       exact K₂.inv_mem (hswap k hk)
-    exact t2C_zpowers_cases hz (hinter ⟨hk, hk2⟩)
+    exact zpowers_cases hz (hinter ⟨hk, hk2⟩)
   · rintro (h | h)
     · rw [h]
       exact swapNorm_one t
@@ -85,7 +83,7 @@ theorem swapNorm_ne_z {z t : G} {K₁ K₂ : Subgroup G} (hz : z * z = 1) (hz1 :
     rw [e]
     exact K₂.mul_mem hz₂ (K₂.inv_mem (hswap k hk))
   have h1 : swapNorm t k = 1 := (swapNorm_eq_one_iff hz hinter htz hswap hk).2
-    (t2C_zpowers_cases hz (hinter ⟨hk, hk2⟩))
+    (zpowers_cases hz (hinter ⟨hk, hk2⟩))
   exact hz1 (h.symm.trans h1)
 
 theorem isPGroup_sup_conj_zpowers [Finite G] {t : G} {K₁ K₂ : Subgroup G}
@@ -117,12 +115,12 @@ theorem isPGroup_sup_conj_zpowers [Finite G] {t : G} {K₁ K₂ : Subgroup G}
   set Q : Subgroup G := P ⊔ P' with hQ
   have hQexp : ∀ w ∈ Q, w ^ (2 ^ a) = 1 := by
     intro w hw
-    obtain ⟨x, hx, y, hy, rfl⟩ := (mem_sup_iff_of_comm hcPP' w).1 hw
+    obtain ⟨x, hx, y, hy, rfl⟩ := (mem_sup_iff_of_comm' hcPP' w).1 hw
     have hxy : Commute x y := hcPP' x hx y hy
     rw [hxy.mul_pow, hPexp x hx, hP'exp y hy, mul_one]
   have hn : ∀ w ∈ Q, t * w * t⁻¹ ∈ Q := by
     intro w hw
-    obtain ⟨x, hx, y, hy, rfl⟩ := (mem_sup_iff_of_comm hcPP' w).1 hw
+    obtain ⟨x, hx, y, hy, rfl⟩ := (mem_sup_iff_of_comm' hcPP' w).1 hw
     obtain ⟨y', hy', rfl⟩ := hP'mem y hy
     have e : t * (x * (t * y' * t⁻¹)) * t⁻¹ = (t * x * t⁻¹) * y' := by
       rw [ht]

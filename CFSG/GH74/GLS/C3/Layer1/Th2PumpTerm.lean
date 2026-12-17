@@ -7,6 +7,8 @@ public import CFSG.GH74.GLS.C3.Layer1.Th2A7
 public import CFSG.GH74.GLS.IVK.Proofs2.LocalUnbalancing
 import CFSG.Adapters.GeneralizedFitting
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -14,16 +16,6 @@ namespace CFSG.GH74.GLS.Th2.PumpTerm
 
 open Subgroup CFSG CFSG.ABGLocalTools CFSG.GH74.GLS CFSG.GH74.GLS.Th2
 open scoped commutatorElement
-
-theorem comp_le_centralizer_of_ne {H : Type} [Group H] [Finite H] {A B : Subgroup H}
-    (hA : CFSG.IsComponent A) (hB : CFSG.IsComponent B) (hne : A ≠ B) :
-    A ≤ Subgroup.centralizer (B : Set H) := by
-  have hA' : CFSG.GorensteinWalter.IsComponentOf A ⊤ :=
-    (CFSG.Adapters.isComponentOf_top_iff A).1 ((CFSG.isComponent_iff_open A).1 hA)
-  have hB' : CFSG.GorensteinWalter.IsComponentOf B ⊤ :=
-    (CFSG.Adapters.isComponentOf_top_iff B).1 ((CFSG.isComponent_iff_open B).1 hB)
-  have := CFSG.GorensteinWalter.component_commute_of_ne hA' hB' hne
-  exact Subgroup.commutator_eq_bot_iff_le_centralizer.1 this
 
 section Lift
 
@@ -105,7 +97,7 @@ theorem eq_one_of_mem_of_cSec {M : Subgroup G} (hMcen : CenterlessBar M) {t : G}
   have hxp : IsPGroup 2 ↥(zpowers t) := IsPGroup.of_card (n := 1) (by
     rw [Nat.card_zpowers, ht2]; norm_num)
   have hcop : Nat.Coprime 2 (Nat.card ↥(pPrimeCoreOf 2 M)) :=
-    Nat.coprime_two_left.mpr (TwoThin.card_pPrimeCoreOf_odd M)
+    Nat.coprime_two_left.mpr (Stage2.Signalizer.L52Two.odd_card_O M)
   exact IVK.Proofs2.eq_one_of_mem_of_coprime hcop hxp h3 (Subgroup.mem_zpowers t)
 
 theorem false_of_commuting_cover (hr4 : pRank 2 G = 4) {u' : G} (hu'o : orderOf u' = 2)
@@ -128,7 +120,7 @@ theorem false_of_commuting_cover (hr4 : pRank 2 G = 4) {u' : G} (hu'o : orderOf 
     (LocalAnalysis.ComponentInitial.two_le_pRank_of_isQuasisimple_of_odd_center hMq
       (by rw [center_eq_bot_of_centerlessBar hMcen, Subgroup.card_bot]; exact odd_one))
   have hVsq : ∀ v ∈ V, v * v = 1 := fun v hv => by
-    have := (GH74.Uniqueness.SU.SU1.isElemAbelian_iff.1 hVel).2 v hv
+    have := (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.1 hVel).2 v hv
     rwa [sq] at this
   obtain ⟨E, hEΛ, hEsq, hE4⟩ := exists_lift_klein_cover hΛM hcover V hVsq (by rw [hV4])
   have hu'E : u' ∉ E := fun h =>
@@ -139,7 +131,7 @@ theorem false_of_commuting_cover (hr4 : pRank 2 G = 4) {u' : G} (hu'o : orderOf 
   have hBea : CFSG.IsElementaryAbelian 2 ↥B := IVK.Proofs2.isElementaryAbelian_two_of_mul_self B hBsq
   have hu'sec : u' ∈ centralizerSection K'' (pPrimeCoreOf 2 K'') :=
     C3.Layer1.Back.mem_centralizerSection_of_centralizes
-      (fun k hk => (mem_centralizer_singleton_iff.1 (hK''.1 hk)).symm) (TwoThin.pPrimeCoreOf_le K'')
+      (fun k hk => (mem_centralizer_singleton_iff.1 (hK''.1 hk)).symm) (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le K'')
   have hBsec : B ≤ centralizerSection K'' (pPrimeCoreOf 2 K'') :=
     sup_le ((Subgroup.zpowers_le).2 hu'sec) (fun e he => hcomm e (hEΛ he))
   have hq'' : CFSG.IsQuasisimple (kBar K'') := TwoThin.isQuasisimple_hat hK''
@@ -147,7 +139,7 @@ theorem false_of_commuting_cover (hr4 : pRank 2 G = 4) {u' : G} (hu'o : orderOf 
     (LocalAnalysis.ComponentInitial.two_le_pRank_of_isQuasisimple_of_odd_center hq''
       (by rw [center_eq_bot_of_centerlessBar hcen'', Subgroup.card_bot]; exact odd_one))
   have hV''sq : ∀ v ∈ V'', v * v = 1 := fun v hv => by
-    have := (GH74.Uniqueness.SU.SU1.isElemAbelian_iff.1 hV''el).2 v hv
+    have := (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.1 hV''el).2 v hv
     rwa [sq] at this
   obtain ⟨m, Q, hm2, hQsq, hQcard⟩ := IVK.Proofs2.exists_big_elemAbelian K'' B hBea hBsec V''
     hV''sq (by rw [hV''4]) hcen''
@@ -203,7 +195,7 @@ theorem false_of_commuting_cover_smallQ {u' : G} (hu'o : orderOf u' = 2)
     (LocalAnalysis.ComponentInitial.two_le_pRank_of_isQuasisimple_of_odd_center hMq
       (by rw [center_eq_bot_of_centerlessBar hMcen, Subgroup.card_bot]; exact odd_one))
   have hVsq : ∀ v ∈ V, v * v = 1 := fun v hv => by
-    have := (GH74.Uniqueness.SU.SU1.isElemAbelian_iff.1 hVel).2 v hv
+    have := (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.1 hVel).2 v hv
     rwa [sq] at this
   obtain ⟨E, hEΛ, hEsq, hE4⟩ := exists_lift_klein_cover hΛM hcover V hVsq (by rw [hV4])
   have hu'E : u' ∉ E := fun h =>
@@ -215,7 +207,7 @@ theorem false_of_commuting_cover_smallQ {u' : G} (hu'o : orderOf u' = 2)
   have hB2 : IsPGroup 2 ↥B := CFSG.IsElementaryAbelian.isPGroup 2 ↥B
   have hu'sec : u' ∈ centralizerSection K'' (pPrimeCoreOf 2 K'') :=
     C3.Layer1.Back.mem_centralizerSection_of_centralizes
-      (fun k hk => (mem_centralizer_singleton_iff.1 (hK''.1 hk)).symm) (TwoThin.pPrimeCoreOf_le K'')
+      (fun k hk => (mem_centralizer_singleton_iff.1 (hK''.1 hk)).symm) (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le K'')
   have hBsec : B ≤ centralizerSection K'' (pPrimeCoreOf 2 K'') :=
     sup_le ((Subgroup.zpowers_le).2 hu'sec) (fun e he => hcomm e (hEΛ he))
   have hBcen : B ≤ centralizer ({u'} : Set G) := by
@@ -267,9 +259,9 @@ private theorem bar_pumpup_eq_core {u : G} {M : Subgroup G}
     have := congrArg (conjSub (sbar u huY)) h
     rwa [conjSub_conjSub_inv, hSstab] at this
   have hLC : L ≤ Subgroup.centralizer ((bar u' K'' : Subgroup _) : Set _) :=
-    comp_le_centralizer_of_ne hL hSc hLS
+    LocalAnalysis.RankThreeTheoremC.thc_le_centralizer hL hSc hLS
   have hL'C : conjSub (sbar u huY)⁻¹ L ≤ Subgroup.centralizer ((bar u' K'' : Subgroup _) : Set _) :=
-    comp_le_centralizer_of_ne hL'c hSc hL'S
+    LocalAnalysis.RankThreeTheoremC.thc_le_centralizer hL'c hSc hL'S
   have hΛC : bar u' Λ ≤ Subgroup.centralizer ((bar u' K'' : Subgroup _) : Set _) := by
     rcases hcases with ⟨-, hΛL⟩ | ⟨-, hAB, hAD⟩
     · exact hΛL.trans hLC
@@ -343,7 +335,7 @@ theorem bar_pumpup_eq_smallQ {x u : G} {K M Q : Subgroup G}
   have hK''norm : ∀ c ∈ centralizer ({u'} : Set G), ∀ k ∈ K'', c * k * c⁻¹ ∈ K'' :=
     normal_of_A7_pumpup hK''c ⟨e''.trans e7⟩ hQK'' hQ4
   have hN : ∀ a ∈ centralizer ({u'} : Set G), a ∈ normalizer (K'' : Set G) := fun a ha =>
-    CFSG.GH74.GLS.Th2Tstar.mem_normalizer_of_conj_mem (hK''norm a ha)
+    keyRR_mem_normalizer_of (hK''norm a ha)
       (hK''norm a⁻¹ ((centralizer ({u'} : Set G)).inv_mem ha))
   obtain ⟨-, ⟨eM⟩⟩ := hterm.2.1 u M hltM
   have hMcen : CenterlessBar M := centerlessBar_of_equiv hcenK eM
@@ -377,22 +369,6 @@ theorem CxK_eq_of_bar_eq {t : G} {K₁ K₂ : Subgroup G}
     rw [h] at hw
     exact centralizes_of_mem_CxK h₂ hqY hq w hw
 
-omit [Finite G] in
-theorem CxK_cmap' (c x : G) (K : Subgroup G) :
-    CxK (c * x * c⁻¹) (cmap c K) = cmap c (CxK x K) := by
-  ext z
-  rw [mem_cmap]
-  unfold CxK
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, pPrimeCoreOf_cmap]
-  have h1 : z ∈ centralizer ({c * x * c⁻¹} : Set G) ↔ c⁻¹ * z * c ∈ centralizer ({x} : Set G) := by
-    rw [← mem_cmap, ← Stage1.Thm2.Recip.map_centralizer_singleton_conj x c]
-  have h2 : z ∈ centralizerSection (cmap c K) (cmap c (pPrimeCoreOf 2 K)) ↔
-      c⁻¹ * z * c ∈ centralizerSection K (pPrimeCoreOf 2 K) := by
-    have := mem_centralizerSection_cmap_iff (c := c) (z := c⁻¹ * z * c) (K := K)
-      (M := pPrimeCoreOf 2 K)
-    rwa [show c * (c⁻¹ * z * c) * c⁻¹ = z by group] at this
-  rw [h1, h2]
-
 theorem b_thm2_pump_terminal_of (hL34 : B_gen4_noL34_elem) (h102 : B_ivk_10_2) :
     B_thm2_pump_terminal := by
   intro G _ _ hG x y K T S h hrk2 u hu huc hu2 M hltM hMN
@@ -411,7 +387,7 @@ theorem b_thm2_pump_terminal_of (hL34 : B_gen4_noL34_elem) (h102 : B_ivk_10_2) :
     intro u' M' hlt' g hgC
     have hgY : g ∈ centralizer ({u} : Set G) := (Subgroup.mem_inf.1 hgC).1
     have hgN : g ∈ normalizer (M : Set G) := (Subgroup.mem_inf.1 hgC).2.1
-    have hgu : g * u * g⁻¹ = u := conj_fix_of_mem_centralizer hgY
+    have hgu : g * u * g⁻¹ = u := t_conj_of_mem_C hgY
     have hgM : cmap g M = M := Subgroup.mem_normalizer_iff_map_conj_eq.mp hgN
     have := pumpUpLT_cmap hlt' g
     rwa [hgu, hgM] at this
@@ -425,7 +401,7 @@ theorem b_thm2_pump_terminal_of (hL34 : B_gen4_noL34_elem) (h102 : B_ivk_10_2) :
       IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hu'o]; norm_num)
     obtain ⟨g, hgC, hg⟩ := Th2.exists_cj_le_of_isSylowOf hQ (Subgroup.zpowers_le.2 hu'C) hW
     have hgY : g ∈ centralizer ({u} : Set G) := (Subgroup.mem_inf.1 hgC).1
-    have hgu : g * u * g⁻¹ = u := conj_fix_of_mem_centralizer hgY
+    have hgu : g * u * g⁻¹ = u := t_conj_of_mem_C hgY
     have hu''Q : g * u' * g⁻¹ ∈ T ⊓ CxK x K :=
       hg ⟨u', Subgroup.mem_zpowers u', by simp [MulAut.conj_apply]⟩
     have hlt'' := hfix hlt' hgC
@@ -474,7 +450,7 @@ theorem b_thm2_pump_terminal_of (hL34 : B_gen4_noL34_elem) (h102 : B_ivk_10_2) :
     have hS' := isSylowOf_cmap hS2 g⁻¹
     have e1 : cmap g⁻¹ (T ⊓ CxK x K) = Q' := by rw [← hgQ, cmap_inv_cancel]
     have e2 : cmap g⁻¹ (CxK (g * u' * g⁻¹) (cmap g M')) = CxK u' M' := by
-      rw [CxK_cmap', cmap_inv_cancel]
+      rw [CxK_cmap, cmap_inv_cancel]
     rw [e1, e2] at hS'
     exact hS'
 
@@ -510,7 +486,7 @@ theorem isTwoTerminal_of_A7_smallQ {x u : G} {K M Q : Subgroup G}
     intro u' M' hlt' g hgC
     have hgY : g ∈ centralizer ({u} : Set G) := (Subgroup.mem_inf.1 hgC).1
     have hgN : g ∈ normalizer (M : Set G) := (Subgroup.mem_inf.1 hgC).2.1
-    have hgu : g * u * g⁻¹ = u := conj_fix_of_mem_centralizer hgY
+    have hgu : g * u * g⁻¹ = u := t_conj_of_mem_C hgY
     have hgM : cmap g M = M := Subgroup.mem_normalizer_iff_map_conj_eq.mp hgN
     have := pumpUpLT_cmap hlt' g
     rwa [hgu, hgM] at this
@@ -526,7 +502,7 @@ theorem isTwoTerminal_of_A7_smallQ {x u : G} {K M Q : Subgroup G}
       IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hu'o]; norm_num)
     obtain ⟨g, hgC, hg⟩ := Th2.exists_cj_le_of_isSylowOf hQM (Subgroup.zpowers_le.2 hu'C) hW
     have hgY : g ∈ centralizer ({u} : Set G) := (Subgroup.mem_inf.1 hgC).1
-    have hgu : g * u * g⁻¹ = u := conj_fix_of_mem_centralizer hgY
+    have hgu : g * u * g⁻¹ = u := t_conj_of_mem_C hgY
     have hu''Q : g * u' * g⁻¹ ∈ Q :=
       hg ⟨u', Subgroup.mem_zpowers u', by simp [MulAut.conj_apply]⟩
     have hlt'' := hfix hlt' hgC
@@ -556,7 +532,7 @@ theorem isTwoTerminal_of_A7_smallQ {x u : G} {K M Q : Subgroup G}
     have huCv : u ∈ centralizer ({g * u' * g⁻¹} : Set G) :=
       TwoThin.mem_centralizer_symm hlt''.2.2.1
     have huN'' : u ∈ normalizer ((cmap g M' : Subgroup G) : Set G) :=
-      CFSG.GH74.GLS.Th2Tstar.mem_normalizer_of_conj_mem (hM''norm u huCv)
+      keyRR_mem_normalizer_of (hM''norm u huCv)
         (hM''norm u⁻¹ ((centralizer ({g * u' * g⁻¹} : Set G)).inv_mem huCv))
     refine ⟨?_, ⟨(nonempty_quot_cmap g M').some.symm.trans eM''⟩⟩
     have := (mem_normalizer_cmap_iff (c := g) (y := u) (K := M')).1 (by rw [hgu]; exact huN'')
@@ -591,7 +567,7 @@ theorem isTwoTerminal_of_A7_smallQ {x u : G} {K M Q : Subgroup G}
     have hS' := isSylowOf_cmap hS2 g⁻¹
     have e1 : cmap g⁻¹ Q = Q' := by rw [← hgQ, cmap_inv_cancel]
     have e2 : cmap g⁻¹ (CxK (g * u' * g⁻¹) (cmap g M')) = CxK u' M' := by
-      rw [CxK_cmap', cmap_inv_cancel]
+      rw [CxK_cmap, cmap_inv_cancel]
     rw [e1, e2] at hS'
     exact hS'
 
@@ -678,16 +654,16 @@ theorem isSylow_T_of_A7_card_Q_four {x y : G} {K T S : Subgroup G}
   have hdisj : zpowers x ⊓ zpowers u = ⊥ := by
     refine eq_bot_iff.2 fun z hz => ?_
     rw [Subgroup.mem_bot]
-    rcases CFSG.GH74.GLS.mem_zpowers_two h.orderOf_x hz.1 with h0 | h0
+    rcases eq_one_or_eq_of_mem_zpowers_two h.orderOf_x hz.1 with h0 | h0
     · exact h0
-    · rcases CFSG.GH74.GLS.mem_zpowers_two hu2 hz.2 with h1 | h1
+    · rcases eq_one_or_eq_of_mem_zpowers_two hu2 hz.2 with h1 | h1
       · exact h1
       · exact absurd (h0.symm.trans h1) (Ne.symm hux)
   have hcd : CommDisj (zpowers x) (zpowers u) := by
     refine ⟨fun a ha b hb => ?_, hdisj⟩
-    rcases CFSG.GH74.GLS.mem_zpowers_two h.orderOf_x ha with rfl | rfl
+    rcases eq_one_or_eq_of_mem_zpowers_two h.orderOf_x ha with rfl | rfl
     · simp
-    · rcases CFSG.GH74.GLS.mem_zpowers_two hu2 hb with rfl | rfl
+    · rcases eq_one_or_eq_of_mem_zpowers_two hu2 hb with rfl | rfl
       · simp
       · exact hxu'
   have hzelx : CFSG.IsElementaryAbelian 2 ↥(zpowers x) :=

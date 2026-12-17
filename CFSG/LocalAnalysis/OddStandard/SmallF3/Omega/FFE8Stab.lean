@@ -39,7 +39,7 @@ theorem ffE8_model_stab (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 3) V
   have hts : ffTs fr ∈ normalizer (Ē : Set (ProjSim Q)) := by
     rw [hĒ]
     exact ffE8Stab_ts_mem_normalizer fr' fr ht
-  have hYN := ffE8Syl_eq_normalizers hQ hdim hsgn fr (ffE8_normalizer_mult hQ hdim hsgn h) hbad
+  have hYN := ffE8Syl_eq_normalizers hQ hdim hsgn fr (ffOutFFE8Cent_main hQ hdim hsgn h) hbad
     hts hY hYP hYE
   obtain ⟨γ, μ, hγ, hμ, hγP⟩ := ffE8Stab_exists_lift hQ hdim hsgn h2 fr hε
   have hB0 := ffE8Stab_conj_mem_normalizer hε fr' fr ht hγ hμ
@@ -53,7 +53,7 @@ theorem ffE8_model_stab (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 3) V
     obtain ⟨b, hb, rfl⟩ := Subgroup.mem_map.mp hu
     obtain ⟨g, hg, rfl⟩ := (mem_ffStar_iff hQ).mp hb
     change ffOmegaToSim hQ (ffSimOmegaAct hQ h2 (QuotientGroup.mk γ) (omegaToProj hQ g)) ∈ _
-    rw [ff_omegaToSim_act,
+    rw [ffOutMono_omegaToSim_act,
       show ffOmegaToSim hQ (omegaToProj hQ g) = ffSim Q (g : OGroup Q) from rfl,
       ← ffE8Stab_ffSim_simAct, hĒ]
     exact Subgroup.le_normalizer_map (ffSim Q) (Subgroup.mem_map_of_mem _ (hB0 g hg))
@@ -72,11 +72,11 @@ theorem ffE8_model_stab (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 3) V
     have hk' : k ∈ normalizer (ffP1Sim hQ fr : Set (ProjSim Q)) ⊓
         normalizer (Ē : Set (ProjSim Q)) := by rw [← hYN]; exact hk
     have hmap := ffE8Syl_map_eq_of_normalE16 hQ hdim hsgn h2 fr
-      (ffE8_normalizer_mult hQ hdim hsgn h k hk'.2) (ffE8Syl_act_eq hQ h2 fr hk'.1) hUn
+      (ffOutFFE8Cent_main hQ hdim hsgn h k hk'.2) (ffE8Syl_act_eq hQ h2 fr hk'.1) hUn
     have hmem : ffSimOmegaAct hQ h2 k u ∈ U.map (ffSimOmegaAct hQ h2 k).toMonoidHom :=
       Subgroup.mem_map_of_mem _ hu
     rw [hmap] at hmem
-    rw [← ff_omegaToSim_act hQ h2 k u]
+    rw [← ffOutMono_omegaToSim_act hQ h2 k u]
     exact Subgroup.mem_map_of_mem _ hmem
   · rw [hYN]
     exact ⟨ffE8Syl_ts_mem_normalizer hQ hdim hsgn fr, hts⟩

@@ -3,6 +3,10 @@ module
 public import CFSG.ClassicalInvolution.SmallCases.NDBE3SAlpha
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15Aut
 public import CFSG.LocalAnalysis.ComponentInitial.SLTwoInvolution
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -79,7 +83,7 @@ theorem le_commutator_of_layerGenOn {S : Submodule F V} (h : LayerGenOn Q S) :
   obtain ⟨𝓗, hH, hle⟩ := h
   refine hle.trans (iSup₂_le fun H hH' => ?_)
   obtain ⟨hHle, hHq, -⟩ := hH H hH'
-  rw [← commutator_self_of_perfect hHq.1]
+  rw [← commutator_self_eq_of_commutator_eq_top hHq.1]
   exact Subgroup.commutator_mono hHle hHle
 
 theorem top_le_of_pieces (hrange : (spinAction Q).range = elementaryGroup Q)
@@ -131,7 +135,7 @@ theorem top_le_of_pieces (hrange : (spinAction Q).range = elementaryGroup Q)
     intro x _ y _
     obtain ⟨m, hm, z, hz, rfl⟩ := hdec x
     obtain ⟨m', hm', z', hz', rfl⟩ := hdec y
-    rw [commutatorElement_mul_central hz hz', commutatorElement_def]
+    rw [commutator_mul_central_gc hz hz', commutatorElement_def]
     exact M.mul_mem (M.mul_mem (M.mul_mem hm hm') (M.inv_mem hm)) (M.inv_mem hm')
   refine eq_top_iff.mpr (htop.trans (sup_le (sup_le ?_ ?_) ?_))
   · exact (hcen J₁ w₁ hc₁).trans (le_sup_left.trans le_sup_left)

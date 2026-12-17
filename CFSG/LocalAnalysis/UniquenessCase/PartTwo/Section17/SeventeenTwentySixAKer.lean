@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.J2Centralizer
 public import CFSG.LocalAnalysis.WeakClosure81.NineStep6
 public import CFSG.RankThree.GF2n.Tim77Prop24TwoSz
 public import CFSG.RankThree.PartTwo.Sec21.FF84S3BCoprime
+import CFSG.Shared.Open.LocalVocabulary_4
 
 public section
 
@@ -32,9 +33,9 @@ theorem config17_26a_II_gammaSet_facts {D : Data G} {V₀ V : Subgroup G}
     · exact h0.2.2.2.1
   have hV0el : IsElemAbelian 2 V₀ := h125.pairFacts.elemAbelian₀
   obtain ⟨hAT, g, hAg, hmq⟩ := hA
-  have hconjel : IsElemAbelian 2 (conjSubgroup V₀ g) := isElemAbelian_conjSubgroup' hV0el g
+  have hconjel : IsElemAbelian 2 (conjSubgroup V₀ g) := Quasithin.conjSubgroup_isElemAbelian hV0el g
   have hAeq : A = conjSubgroup V₀ g :=
-    (E3.mQuot_eq_zero_iff (CFSG.CGT.Timmesfeld75.isPGroup_two_of_isElemAbelian hconjel)
+    (E3.mQuot_eq_zero_iff (G92.isPGroup_two_of_elem hconjel)
       hAg).mp hmq
   have hAel : IsElemAbelian 2 A := hAeq.symm ▸ hconjel
   have hATI : CFSG.CGT.Timmesfeld75.IsTI A := hAeq.symm ▸ isTI_conj hTI0 g
@@ -149,7 +150,7 @@ theorem config17_26a_II_inf_le_ker
     rw [hEq, E3.mQuot_self] at hmqU
     omega
   have hlt : nVSub A h < A := lt_of_le_of_ne inf_le_left hne
-  obtain ⟨a, haA, haU⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+  obtain ⟨a, haA, haU⟩ := _root_.exists_mem_notMem_of_lt hlt
   have hAhN : ¬ conjSubgroup A h ≤ normalizer (A : Set G) := hO1.1.1
   have hex : ∃ a' ∈ conjSubgroup A h, a' ∉ normalizer (A : Set G) := by
     by_contra hc

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbK18Cop
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzB3F
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -26,7 +27,7 @@ private lemma fzbs_3h_conj_t {g r : G} (hg : g * t * g⁻¹ = t)
       show g * (t * u ^ 2) * g⁻¹ = (g * t * g⁻¹) * (g * u ^ 2 * g⁻¹) by group, hg]
 
 omit [Finite G] in
-private lemma fzbs_3h_y_mem (hS : FzbsStr t q tau lam rho u Z E X W R T) {r₃ y : G}
+public lemma fzbs_3h_y_mem (hS : FzbsStr t q tau lam rho u Z E X W R T) {r₃ y : G}
     (hy : y = 1 ∨ y = r₃ ∨ y = rho * r₃ * rho⁻¹ ∨ y = rho ^ 2 * r₃ * (rho ^ 2)⁻¹)
     (hr₃ : r₃ ∈ ⁅R, zpowers rho⁆) : y ∈ ⁅R, zpowers rho⁆ := by
   rcases hy with h | h | h | h
@@ -49,17 +50,6 @@ private lemma fzbs_3h_decomp_step (hS : FzbsStr t q tau lam rho u Z E X W R T) {
       _ = y⁻¹ * (y * t * y⁻¹) * y := by rw [← hyp]
       _ = t := by group
   · exact (⁅R, zpowers rho⁆).mul_mem ((⁅R, zpowers rho⁆).inv_mem hyP) hp
-
-private lemma fzbs_3h_mem_normalizer_of_conj_mem {H : Subgroup G} {g : G}
-    (h : ∀ y ∈ H, g * y * g⁻¹ ∈ H) : g ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  refine Subgroup.eq_of_le_of_card_ge ?_ ?_
-  · intro x hx
-    obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.mp hx
-    show g * y * g⁻¹ ∈ H
-    exact h y hy
-  · exact le_of_eq (Subgroup.card_map_of_injective (f := (MulAut.conj g).toMonoidHom)
-      (MulAut.conj g).injective).symm
 
 theorem fzbs_P_decomp (hS : FzbsStr t q tau lam rho u Z E X W R T) {r₃ : G}
     (hr₃ : r₃ ∈ ⁅R, zpowers rho⁆) (hr₃t : r₃ * t * r₃⁻¹ = t * u ^ 2) {p : G}
@@ -147,7 +137,7 @@ theorem fzbs_t_notin_P (hS : FzbsStr t q tau lam rho u Z E X W R T)
     (hsq : ∀ p ∈ ⁅R, zpowers rho⁆, p ^ 2 ∈ E) : t ∉ ⁅R, zpowers rho⁆ := by
   intro htP
   have hρR : rho ∈ Subgroup.normalizer (R : Set G) :=
-    fzbs_3h_mem_normalizer_of_conj_mem (fun r hr => hS.rho_R r hr)
+    mem_normalizer_of_forall_conj_mem (fun r hr => hS.rho_R r hr)
   have hPeq : ⁅⁅R, zpowers rho⁆, zpowers rho⁆ = ⁅R, zpowers rho⁆ :=
     CFSG.OddStandard.SmallF3.HarrisU33.S4B.commutator_commutator_zpowers_eq
       (A := R) (ρ := rho) hS.rho_cube hS.pgroup_R hρR

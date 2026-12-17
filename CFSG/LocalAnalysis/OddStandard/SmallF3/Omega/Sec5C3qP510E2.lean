@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5C3qP510E
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5C3qP510Cls
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -14,15 +17,6 @@ open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {z r ρ : G}
   {B A : Subgroup G} {φ : (Fin 6 → ZMod 2) → G} {Q₁ Q₂ : Subgroup G} {a b : G}
-
-omit [Finite G] in
-theorem sec5p510_E_normal {E R : Subgroup G} (hle : E ≤ R) (hrel : E.relIndex R = 2) :
-    ∀ d ∈ R, ∀ e ∈ E, d * e * d⁻¹ ∈ E := by
-  have : (E.subgroupOf R).Normal := Subgroup.normal_of_index_eq_two hrel
-  intro d hd e he
-  have hmem : (⟨d, hd⟩ : ↥R) * ⟨e, hle he⟩ * (⟨d, hd⟩ : ↥R)⁻¹ ∈ E.subgroupOf R :=
-    Subgroup.Normal.conj_mem _ (Subgroup.mem_subgroupOf.mpr he) _
-  exact Subgroup.mem_subgroupOf.mp hmem
 
 theorem sec5p510_conj_mem_ab (h : Sec510Ctx G t L S z r ρ B A φ) (hab : Sec510Ab t z a b φ A)
     {R : Subgroup G}
@@ -65,29 +59,6 @@ theorem sec5p510_conj_mem_ab (h : Sec510Ctx G t L S z r ρ B A φ) (hab : Sec510
   · exact Or.inl hxa
   · exact Or.inr hxb
 
-omit [Finite G] in
-private theorem sec5p510_closure_comm {s : Set G} (hs : ∀ x ∈ s, ∀ y ∈ s, x * y = y * x) :
-    ∀ x ∈ Subgroup.closure s, ∀ y ∈ Subgroup.closure s, x * y = y * x := by
-  have h1 : ∀ x ∈ s, ∀ y ∈ Subgroup.closure s, x * y = y * x := by
-    intro x hx y hy
-    have hle : Subgroup.closure s ≤ centralizer ({x} : Set G) := by
-      refine (Subgroup.closure_le _).mpr ?_
-      intro w hw
-      rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
-      exact hs w hw x hx
-    have := hle hy
-    rw [Subgroup.mem_centralizer_singleton_iff] at this
-    exact this.symm
-  intro x hx y hy
-  have hle : Subgroup.closure s ≤ centralizer ({y} : Set G) := by
-    refine (Subgroup.closure_le _).mpr ?_
-    intro w hw
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
-    exact h1 w hw y hy
-  have := hle hx
-  rw [Subgroup.mem_centralizer_singleton_iff] at this
-  exact this
-
 theorem sec5p510_false_of_centralizes (hy : Sec5B59Hyp) (hD : Asc82FactQCentOrd6)
     (h4 : Asc82FactReflCentQ6) (hCS : S ⊓ centralizer (L : Set G) = zpowers t)
     (h : Sec510Ctx G t L S z r ρ B A φ) (hQ : Sec510Q G L z Q₁ Q₂)
@@ -115,7 +86,7 @@ theorem sec5p510_false_of_centralizes (hy : Sec5B59Hyp) (hD : Asc82FactQCentOrd6
     · rw [Set.mem_singleton_iff.mp hx]
       exact (Subgroup.mem_centralizer_singleton_iff.mp (hEd hy)).symm
     · rw [Set.mem_singleton_iff.mp hx, Set.mem_singleton_iff.mp hy]
-  have hcomm := sec5p510_closure_comm hs
+  have hcomm := GH74.GLS.Stage2.Signalizer.Odd87.closure_comm hs
   have hEE' : sec5p510_E t a b ≤ Subgroup.closure s :=
     fun x hx => Subgroup.subset_closure (Or.inl hx)
   have hdE' : d ∈ Subgroup.closure s := Subgroup.subset_closure (Or.inr rfl)

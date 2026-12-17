@@ -26,7 +26,7 @@ theorem NU_transitive :
   · exact ⟨1, (wSetStab Uplane).one_mem, by rw [wAct_one, one_apply_eq_self]⟩
   · refine ⟨alpha23K * sgnK, (wSetStab Uplane).mul_mem alpha23K_mem_NU sgnK_mem_NU, ?_⟩
     rw [wAct_mul, mul_apply_eq_comp, alpha23K_wFr, map_add, sgnK_wFr, sgnK_sW, ← add_assoc,
-      two_smul_W, zero_add]
+      Unitary.add_self_W, zero_add]
   · exact ⟨alpha23K, alpha23K_mem_NU, alpha23K_wFr⟩
 
 theorem natCard_H3 :

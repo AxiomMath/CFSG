@@ -13,12 +13,6 @@ open CFSG.Open CFSG.Quasithin CFSG.Quasithin.H13 CFSG.QuasithinUnique
 
 variable {G : Type} [Group G] [Finite G] {T L I : Subgroup G}
 
-theorem twoResidual_eq_oTwoUpper (X : Subgroup G) : twoResidual X = oTwoUpper X := by
-  unfold twoResidual
-  exact le_antisymm (iInf₂_le _ ⟨oTwoUpper_le X, le_normalizer_oTwoUpper X,
-    fun _ hx => exists_pow_mem_oTwoUpper X hx⟩)
-    (le_iInf₂ fun _ hN => oTwoUpper_le_of_pow_mem hN.2.2)
-
 theorem fsuL0_perfect (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38ForSQTKCat)
     (hyp : Hyp10 G T L I) {t : G} (ht : t ∈ T) (htn : t ∉ Subgroup.normalizer (L : Set G)) :
     ⁅fsuL0 T L, fsuL0 T L⁆ = fsuL0 T L := by
@@ -43,7 +37,7 @@ theorem oTwoUpper_fsuL0_sup (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A
 
 theorem twoResidual_fsuL0_sup (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38ForSQTKCat)
     (hyp : Hyp10 G T L I) : twoResidual (fsuL0 T L ⊔ T) = fsuL0 T L := by
-  rw [twoResidual_eq_oTwoUpper, oTwoUpper_fsuL0_sup h37 h38 hyp]
+  rw [H13.twoResidual_eq_oTwoUpper', oTwoUpper_fsuL0_sup h37 h38 hyp]
 
 omit [Finite G] in
 theorem fsuL0_sup_le_normalizer (T L I : Subgroup G) :
@@ -91,7 +85,7 @@ theorem autI_fsuL0 (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38ForSQTK
       autI (SecA.isElemAbelian_fsuVM hyp) L ⊔
         autI (SecA.isElemAbelian_fsuVM hyp) (CFSG.conjugate L t) := by
   rw [SecA.fsuL0_eq_sup h37 h38 hyp ht htn]
-  exact SecA.autOn_sup_eq
+  exact S127.Mod.autOn_sup
     ((SecA.le_fsuL0 T L).trans (SecA.fsuL0_le_normalizer_fsuVM T L I))
     ((SecA.conjugate_le_fsuL0 ht).trans (SecA.fsuL0_le_normalizer_fsuVM T L I))
 
@@ -124,7 +118,7 @@ theorem ident_L0T
     (autI_commute h37 h322 hyp ht htn) ?_ ?_ hcard hJeq hcomm hind htrans
   · rw [oTwoUpper_fsuL0_sup h37 h38 hyp]
     exact autI_fsuL0 h37 h38 hyp ht htn
-  · rw [← twoResidual_eq_oTwoUpper]
+  · rw [← H13.twoResidual_eq_oTwoUpper']
     exact hKJ
 
 end CFSG.Quasithin.Vol2.Ch10.SecE

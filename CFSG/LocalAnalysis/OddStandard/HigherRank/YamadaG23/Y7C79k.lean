@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y7C79h
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y7C79j
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -11,12 +13,6 @@ open Subgroup CFSG.Open CFSG.OddStandard.HigherRank.G2Three.Sec1
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {M L1 L2 J : Subgroup G}
-
-omit [Finite G] in
-private lemma mem_normalizer_commutator_self {A : Subgroup G} {x : G}
-    (hx : x ∈ normalizer (A : Set G)) : x ∈ normalizer (⁅A, A⁆ : Subgroup G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hx ⊢
-  rw [Subgroup.map_commutator (f := (MulAut.conj x : G →* G)), hx]
 
 omit [Finite G] in
 private lemma exists_mul_of_mem_sup {A B M : Subgroup G} (hAM : A ≤ M) (hBM : B ≤ M)
@@ -106,7 +102,7 @@ theorem y7c_comm_inf_eq
     exact hinf.le
   have hX0card : Nat.card ↥(⁅L1, L1⁆ ⊓ M)
       = Nat.card ↥(centIn M L2) * Nat.card ↥(⁅L1, L1⁆ ⊓ M ⊓ centIn M L1) := by
-    have hc := y7c_card_sup_of_commute hWcomm hWinf
+    have hc := card_sup_eq_mul hWcomm hWinf
     rwa [show centIn M L2 ⊔ (⁅L1, L1⁆ ⊓ M ⊓ centIn M L1) = ⁅L1, L1⁆ ⊓ M
       from hX0mod.symm] at hc
   have hWle2 : Nat.card ↥(⁅L1, L1⁆ ⊓ M ⊓ centIn M L1) ≤ 2 := by
@@ -118,7 +114,7 @@ theorem y7c_comm_inf_eq
   have hX0norm : L2 ≤ normalizer ((⁅L1, L1⁆ ⊓ M : Subgroup G) : Set G) := by
     intro y hy
     exact Subgroup.inf_normalizer_le_normalizer_inf (H := ⁅L1, L1⁆) (K := M)
-      ⟨mem_normalizer_commutator_self (Gl3Pair.L1_le_normalizer_L2 h.symm hy),
+      ⟨elemMod_normalizer_comm (Gl3Pair.L1_le_normalizer_L2 h.symm hy),
         Gl3Pair.le_normalizer_M h.symm hy⟩
   have hWnorm : L2 ≤ normalizer ((⁅L1, L1⁆ ⊓ M ⊓ centIn M L1 : Subgroup G) : Set G) := by
     intro y hy

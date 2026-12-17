@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec10.Item107ProofBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -62,7 +65,7 @@ variable {G : Type} [Group G] [Finite G] {A : Subgroup G} {c : G} {L : Subgroup 
 theorem mem_normalizer_D_of (h : Sec10Std G A c L a R) {y : G} (hyc : y * c = c * y)
     (hyN : y ∈ Subgroup.normalizer ((R ⊓ L : Subgroup G) : Set G)) :
     y ∈ Subgroup.normalizer ((sec10D c R L : Subgroup G) : Set G) := by
-  apply Sec11.mem_normalizer_of_forall_conj_mem
+  apply uc611_fus_mem_normalizer_of_conj_le
   intro u hu
   obtain ⟨k, e, he, rfl⟩ := exists_zpow_mul_of_mem_sup_zpowers
     (fun z hz => h.commute_c_of_mem_inf hz) hu
@@ -132,7 +135,7 @@ theorem card_mulAut_inf (h : Sec10Std G A c L a R) :
   have hcomm : ∀ x y : (R ⊓ L : Subgroup G), x * y = y * x := fun x y => hE.1.is_comm.comm x y
   have hpow : ∀ x : (R ⊓ L : Subgroup G), x ^ 3 = 1 := fun x =>
     Subtype.ext (by simpa using hE.2 x x.2)
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 3) hcomm hpow
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := 3) hcomm hpow
     (n := 3) (by rw [h.card_inf]; norm_num)
   rw [CFSG.SectionRank.Ccomm.card_mulAut_eq_card_GL e, CFSG.SectionRank.Ccomm.card_GL_zmod,
     Fin.prod_univ_three]
@@ -148,7 +151,7 @@ theorem sq_conj_c_eq (h45 : Sec4.Item4_5) (h97 : Sec9.Item97) (h : Sec10Std G A 
     (fun y hy => h.commute_c_of_mem_inf hy) (conj_c_mem_D h hm)
   have he3 : e ^ 3 = 1 := h.isElemAbelian_inf.2 e he
   have hce : e * c = c * e := h.commute_c_of_mem_inf he
-  rcases zpow_cases_of_pow_three hc3 k with hk | hk | hk <;> rw [hk] at hke
+  rcases Sec15.Sylow155R3.zpow_cases_of_pow_three hc3 k with hk | hk | hk <;> rw [hk] at hke
   ·
     exfalso
     rw [one_mul] at hke
@@ -300,7 +303,7 @@ theorem false_of_bad (h45 : Sec4.Item4_5) (h97 : Sec9.Item97) (h98 : Sec9.Item98
       calc c = (m : G)⁻¹ * ((m : G) * c * (m : G)⁻¹) * m := by group
         _ = 1 := by rw [h2]; group
     obtain ⟨i, hi⟩ := Subgroup.mem_zpowers_iff.mp h1
-    rcases zpow_cases_of_pow_three (h.pow_three h.mem_A) i with h2 | h2 | h2 <;> rw [h2] at hi
+    rcases Sec15.Sylow155R3.zpow_cases_of_pow_three (h.pow_three h.mem_A) i with h2 | h2 | h2 <;> rw [h2] at hi
     · exact absurd hi.symm hF1
     · exact Or.inl hi.symm
     · exact Or.inr hi.symm

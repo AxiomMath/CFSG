@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Dickson.Bal207.LocalBalRows
 public import CFSG.HardMathSupport.Dickson.Bal207.ExcReeShape
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcFieldReeF4Core
 import CFSG.HardMathSupport.Timmesfeld.DefChar.LieOuterTwisted
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -80,7 +82,7 @@ theorem noNormalPPrime_centralizer_reeGamma_two_five (hK : Nat.card K = 2 ^ (2 *
       rw [hsup]
       exact hRC hr
     obtain ⟨a, ha, s₀, hs₀, hr'⟩ :=
-      CFSG.HardMathSupport.Malle.LocalAction.mem_sup_of_commute hcomm hrAN
+      mem_sup_of_comm hcomm hrAN
     have hs₁ : s₀ * s * s₀⁻¹ ∈ N := N.mul_mem (N.mul_mem hs₀ hs) (N.inv_mem hs₀)
     have h1 : r * s * r⁻¹ ∈ N := by
       rw [← hr']
@@ -106,7 +108,7 @@ theorem noNormalPPrime_centralizer_reeGamma_two_five (hK : Nat.card K = 2 ^ (2 *
     rw [hsup]
     exact hRC hr
   obtain ⟨a, ha, s₀, hs₀, rfl⟩ :=
-    CFSG.HardMathSupport.Malle.LocalAction.mem_sup_of_commute hcomm hrAN
+    mem_sup_of_comm hcomm hrAN
   have hs₀Z : (⟨s₀, hs₀⟩ : ↥N) ∈ Subgroup.center ↥N := by
     rw [Subgroup.mem_center_iff]
     intro t

@@ -4,6 +4,8 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55StepH3Tr
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55StepH3LAlg
 public import CFSG.RankThree.PartTwo.KFacts.AutPSLOrderThree
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55StepHStmts
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -176,12 +178,6 @@ theorem ord3_psl {r : ℕ} [Fact r.Prime] [CharP K r] [Finite K] (h2 : (2 : K) �
       CFSG.RankThree.PartTwo.KFacts.linear_order_three_field_descent hn α hα hD
     exact Or.inl (exists_rgroup_of_field (by omega) H σ)
 
-theorem two_ne_zero_of_charP {r : ℕ} [CharP K r] (hr : r.Prime) (hr2 : r ≠ 2) : (2 : K) ≠ 0 := by
-  intro h
-  have h' : ((2 : ℕ) : K) = 0 := by exact_mod_cast h
-  exact hr2 ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_two).mp
-    ((CharP.cast_eq_zero_iff K r 2).mp h'))
-
 theorem exists_model {r f : ℕ} (hr : r.Prime) {Y : Type} [Group Y]
     (h : CFSG.Blueprint.LieModel Y .PSL n r f) :
     ∃ (K : Type) (_ : Field K) (_ : Finite K) (_ : CharP K r),
@@ -206,7 +202,7 @@ theorem ord3_fl4d : Ord3 FL4d := by
     rw [← hb]
     exact pow_orderOf_eq_one b
   have hα : (MulAut.congr e b) ^ 3 = 1 := by rw [← map_pow, hb3, map_one]
-  rcases StepH3L.ord3_psl (StepH3L.two_ne_zero_of_charP hr hr2) (by norm_num) _ hα with
+  rcases StepH3L.ord3_psl (two_ne_zero_of_charP_odd hr hr2) (by norm_num) _ hα with
     h | ⟨h43, -⟩
   · exact Or.inl h
   · exact absurd h43 (by norm_num)
@@ -225,7 +221,7 @@ theorem ord3_fl3d_of_noR
     rw [← hb]
     exact pow_orderOf_eq_one b
   have hα : (MulAut.congr e b) ^ 3 = 1 := by rw [← map_pow, hb3, map_one]
-  rcases StepH3L.ord3_psl (StepH3L.two_ne_zero_of_charP hr hr2) le_rfl _ hα with h | ⟨-, hobs⟩
+  rcases StepH3L.ord3_psl (two_ne_zero_of_charP_odd hr hr2) le_rfl _ hα with h | ⟨-, hobs⟩
   · exact Or.inl h
   · exact Or.inr ⟨2, hobs, fun _ => NoR.of_mulEquiv e.symm hNY⟩
 

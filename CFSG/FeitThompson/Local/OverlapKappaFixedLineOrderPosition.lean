@@ -10,6 +10,9 @@ public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Presheaf
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.FeitThompson.Statements.KappaCandidateStatements_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -42,7 +45,7 @@ theorem commutator_le_of_sup_eq_of_isMulCommutative {H P R : Subgroup G} (hPH : 
     (hRab : IsMulCommutative ↥R) : ⁅H, H⁆ ≤ P := by
   have := hPn
   have hsup' : P.subgroupOf H ⊔ R.subgroupOf H = ⊤ :=
-    CFSG.FeitThompson.Proofs.sup_subgroupOf_eq_top_of_sup_eq hPH hRH hsup
+    sup_subgroupOf_eq_top_of_sup_eq hPH hRH hsup
   have hRab' : IsMulCommutative ↥(R.subgroupOf H) := isMulCommutative_subgroupOf_of_le hRH hRab
   have key : _root_.commutator ↥H ≤ P.subgroupOf H := by
     have : IsMulCommutative ↥(R.subgroupOf H) := hRab'
@@ -68,10 +71,6 @@ theorem natCard_dvd_sub_one_of_forall_inf_centralizer [Finite G] {K Z C : Subgro
   have hmem2 : (z : G) ∈ C ⊓ Z := ⟨hC (k : G) k.2 hk1' hmem, z.2⟩
   rw [hCZ, Subgroup.mem_bot] at hmem2
   exact hz (Subtype.ext hmem2)
-
-private theorem fittingIn_eq_mixedFitting [Finite G] (M : Subgroup G) :
-    CFSG.FeitThompson.fittingIn M = mixedFitting M := by
-  rw [mixedFitting_eq]; exact rfl
 
 end CFSG.FeitThompson
 

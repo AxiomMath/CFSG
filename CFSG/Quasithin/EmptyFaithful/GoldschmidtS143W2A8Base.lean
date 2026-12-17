@@ -78,19 +78,19 @@ theorem card_centralizer8_two (σ : Perm (Fin 8)) (h : σ.cycleType = Multiset.r
 
 theorem exists_odd_centralizer8 (σ : Perm (Fin 8)) (h : σ.cycleType = Multiset.replicate 2 2) :
     ∃ τ : Perm (Fin 8), τ * σ = σ * τ ∧ Perm.sign τ = -1 := by
-  have hsupp : σ.support.card = 4 := by
+  have hsupp : σ.supportFinset.card = 4 := by
     rw [← Equiv.Perm.sum_cycleType, h]
     simp
-  have hfix : 1 < (Finset.univ \ σ.support).card := by
+  have hfix : 1 < (Finset.univ \ σ.supportFinset).card := by
     rw [Finset.card_sdiff_of_subset (Finset.subset_univ _), Finset.card_univ, hsupp]
     simp
   obtain ⟨a, ha, b, hb, hab⟩ := Finset.one_lt_card.mp hfix
   have ha' : σ a = a := by
     by_contra hne
-    exact (Finset.mem_sdiff.mp ha).2 (Equiv.Perm.mem_support.mpr hne)
+    exact (Finset.mem_sdiff.mp ha).2 (Equiv.Perm.mem_supportFinset_iff.mpr hne)
   have hb' : σ b = b := by
     by_contra hne
-    exact (Finset.mem_sdiff.mp hb).2 (Equiv.Perm.mem_support.mpr hne)
+    exact (Finset.mem_sdiff.mp hb).2 (Equiv.Perm.mem_supportFinset_iff.mpr hne)
   refine ⟨swap a b, ?_, Equiv.Perm.sign_swap hab⟩
   have h1 := swap_apply_apply σ a b
   rw [ha', hb'] at h1

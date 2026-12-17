@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.HPairBridge
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.HSL3Fix
+import CFSG.Mathlib.Data.Nat.ModEq
 
 public section
 
@@ -75,12 +76,6 @@ theorem eq_one_of_card_fix (u : MulAut W) (h : Nat.card {w : W // u w = w} = Nat
   have : w ∈ fixSub u := htop ▸ Subgroup.mem_top w
   exact this
 
-omit [Finite W] in
-theorem eq_one_or_eq_of_dvd_sixteen {n : ℕ} (hn : n ∣ 16) (h5 : n ≡ 1 [MOD 5]) :
-    n = 1 ∨ n = 16 := by
-  have key : ∀ m : ℕ, m ≤ 16 → m ∣ 16 → m % 5 = 1 → m = 1 ∨ m = 16 := by decide
-  exact key n (Nat.le_of_dvd (by norm_num) hn) hn h5
-
 theorem card_fix_eq_one_of_pow_five (hW : Nat.card W = 16) {u : MulAut W} (hu : u ^ 5 = 1)
     (hu1 : u ≠ 1) : Nat.card {w : W // u w = w} = 1 := by
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
@@ -88,7 +83,7 @@ theorem card_fix_eq_one_of_pow_five (hW : Nat.card W = 16) {u : MulAut W} (hu : 
   rw [hW] at hmod
   have hdvd := card_fix_dvd u
   rw [hW] at hdvd
-  rcases eq_one_or_eq_of_dvd_sixteen hdvd hmod with h | h
+  rcases eq_one_or_sixteen hdvd hmod with h | h
   · exact h
   · exact absurd (eq_one_of_card_fix u (h.trans hW.symm)) hu1
 
@@ -147,7 +142,7 @@ theorem card_fix_of_commute_five (hW : Nat.card W = 16) {u v : MulAut W} (hu : u
   rw [hfix, card_fixSub] at hmod
   have hdvd := card_fix_dvd v
   rw [hW] at hdvd
-  rcases eq_one_or_eq_of_dvd_sixteen hdvd hmod.symm with h | h
+  rcases eq_one_or_sixteen hdvd hmod.symm with h | h
   · exact Or.inl h
   · exact Or.inr (eq_one_of_card_fix v (h.trans hW.symm))
 

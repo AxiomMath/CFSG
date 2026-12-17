@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGK1CCoDefs
 public import CFSG.LocalAnalysis.StandardType.GGK1CBlFF
+import CFSG.Mathlib.Algebra.GroupWithZero.Nat
 
 public section
 
@@ -18,10 +19,6 @@ open CFSG.RankThree.PartOne.KCOrthogonal (reciprocalPolynomial)
     (x : ↥(StatedSp r K)) : Finset K[X] := by
   classical
   exact (primaryFactors (spEnd x)).filter (fun h => reciprocalPolynomial h = h ∧ h ≠ X - 1)
-
-private theorem ggK1Rk_sum_eq_headD_add_sum_tail (m : List ℕ) :
-    m.sum = m.headD 0 + m.tail.sum := by
-  cases m <;> rfl
 
 private theorem ggK1Rk_sum_filter_ne_zero (l : List ℕ) :
     (l.filter (fun j => decide (j ≠ 0))).sum = l.sum := by
@@ -207,7 +204,7 @@ theorem ggK1CBl_rank_d1 {p nf r : ℕ} {K : Type} [Field K] [Finite K]
     rw [h1, ← h2]
     exact h3
   have hsum1 : r = s + ∑ h ∈ P, M h := by
-    rw [← hm.sum_eq, ggK1Rk_sum_eq_headD_add_sum_tail m, hs, hMsum]
+    rw [← hm.sum_eq, ggK1On_sum_eq_headD_add_sum_tail m, hs, hMsum]
   have hrankP := hrank P hP
   rw [← hSDdef] at hrankP
   have hrankP' := hrankP
@@ -384,7 +381,7 @@ theorem ggK1CBl_rank_d2 {p nf r : ℕ} {K : Type} [Field K] [Finite K]
         rw [h1, ← h2]
         exact h3
       have hsum1 : r = s + ∑ k ∈ T, M k := by
-        rw [← hm.sum_eq, ggK1Rk_sum_eq_headD_add_sum_tail m, hsum_head, hMsum]
+        rw [← hm.sum_eq, ggK1On_sum_eq_headD_add_sum_tail m, hsum_head, hMsum]
       have hrankP := hrank P₀ hP₀
       rw [← hSDdef] at hrankP
       have hrankP' := hrankP

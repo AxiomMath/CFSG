@@ -30,7 +30,7 @@ theorem exists_mem_conj_not_mem {N : Subgroup G} {h : G} (hne : conjSubgroup h N
     ∃ s ∈ conjSubgroup h N, s ∉ N := by
   by_contra hcon
   push Not at hcon
-  exact hne (Subgroup.eq_of_le_of_card_ge hcon (by rw [card_conjSubgroup]))
+  exact hne (Subgroup.eq_of_le_of_card_ge hcon (by rw [natCard_conjSubgroup]))
 
 theorem Env.Q1_conj_eq (I : Inputs) (e : Env hc n t m X) {h : G} (hhM : h ∈ M) {s : G}
     (hs : s ∈ conjSubgroup h (hc.CN t)) (hsQ : s ∉ Q) :
@@ -155,7 +155,7 @@ theorem Env.exists_conj_LB_le (I : Inputs) (e : Env hc n t m X) (hg : OmegaGeom 
   have hBV : B ≤ Vt M (LB M Q B) B Z t := hc.B_le_Vt ht
   have hhρ : h⁻¹ * (ρ : G) ∈ M := M.mul_mem (M.inv_mem hhM) hρM
   have hle : conjSubgroup (h⁻¹ * (ρ : G)) B ⊔ Z ≤ Vt M (LB M Q B) B Z t := by
-    refine sup_le (fun y hy => ?_) sec39_Z_le_Vt
+    refine sup_le (fun y hy => ?_) aux_Z_le_Vt
     rw [mem_conjSubgroup] at hy
     have hbB : (h⁻¹ * (ρ : G))⁻¹ * y * (h⁻¹ * (ρ : G)) ∈ B := hy
     set b := (h⁻¹ * (ρ : G))⁻¹ * y * (h⁻¹ * (ρ : G)) with hb
@@ -225,7 +225,7 @@ theorem Env.step1b (I : Inputs) (e : Env hc n t m X) (hg : OmegaGeom Q' m)
   have hRle : Rt M (LB M Q B) t ≤ conjSubgroup h (Rt M (LB M Q B) t) :=
     hgen.trans (sup_le (hN1.trans hρ₁R) (sup_le hρ₁R hρ₂R))
   have hReq : conjSubgroup h (Rt M (LB M Q B) t) = Rt M (LB M Q B) t :=
-    (Subgroup.eq_of_le_of_card_ge hRle (by rw [card_conjSubgroup])).symm
+    (Subgroup.eq_of_le_of_card_ge hRle (by rw [natCard_conjSubgroup])).symm
   exact hne (e.conj_CN_eq_of_Rt I hhM hhL hReq)
 
 omit [Finite K] [CharP K 2] in

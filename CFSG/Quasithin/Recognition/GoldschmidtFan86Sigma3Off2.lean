@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sigma3Gen
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -83,7 +84,7 @@ theorem nQ_fix {x : H} (hx3 : x * x * x = 1) {n : H} (hn : n ∈ nQ H x)
 
 theorem Sig3.nQ_normal [Finite H] (h : Sig3 H S) {x : H} (hx : orderOf x = 3) :
     (nQ H x).Normal := by
-  have hx3 := mul_mul_eq_one_of_orderOf hx
+  have hx3 := mul_self_mul_self_eq_one hx
   have hQn : (oQ H).Normal := inferInstance
   refine normal_of_gen hx3 (h.gen hx) (nQ H x) ?_ ?_
   · intro s hs _ hk

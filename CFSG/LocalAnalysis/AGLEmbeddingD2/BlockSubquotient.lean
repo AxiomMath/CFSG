@@ -5,18 +5,17 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.LeviSection
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
 public import CFSG.Assembly.QuasithinDefs
-public import CFSG.Foundations
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseThreeFamilies
 public import CFSG.LocalAnalysis.AGLEmbedding.ResidualTools
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.ScalarTorus
-public import CFSG.LocalAnalysis.AGLEmbeddingD2.Survivor
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.LayerMultiplication
 public import CFSG.LocalAnalysis.ComponentClassification.MinimalBCenter
 public import CFSG.LocalAnalysis.ComponentClassification.OrdinaryComponentJoins
 public import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 public import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
+import CFSG.Shared.LocalAnalysis.AGLEmbedding.ResidualFiveOddCore
 
 public section
 
@@ -107,7 +106,7 @@ theorem hasSubquotient_parabImage {M S L U : Subgroup G}
   refine hasSubquotient_of_inner_quotient hPL (barElt M hUM)
     (fun u => (sup_le Subgroup.le_normalizer (Subgroup.centralizer_le_normalizer _))
       (hUL (barElt_mem_barM hUM u))) (fun u => ?_) φ hφ hker
-  exact exists_mem_of_inner hSL hB (mem_normalizer_barM_of_mem_barM_normalizer (hUK u))
+  exact exists_mem_of_inner hSL hB (AGLEmbedding.mem_normalizer_barM_of_mem_barM_normalizer (hUK u))
     (hUL (barElt_mem_barM hUM u))
 
 end Block

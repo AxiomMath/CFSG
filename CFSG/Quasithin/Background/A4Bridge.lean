@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.A4Defs
 public import CFSG.Quasithin.Background.A1cTransfer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 

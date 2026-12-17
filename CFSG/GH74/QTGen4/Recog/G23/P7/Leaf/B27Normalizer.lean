@@ -4,6 +4,10 @@ public import CFSG.GH74.QTGen4.Recog.G23.P7.Leaf.B27NormalizerA
 public import CFSG.GH74.QTGen4.Recog.G23.P7.Leaf.GL3Facts
 public import CFSG.GH74.QTGen4.Recog.G23.P7.OpenLeaves
 public import CFSG.GroupTheory.BurnsideNormalComplement
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -249,7 +253,7 @@ theorem Core.E_maximal [Finite G] (C : Core a b t z H H₁ H₂ M₁ M₂ Pb) {t
   have : Group.IsNilpotent ↥R := hR2.isNilpotent
   have hNC := Group.normalizerCondition_of_isNilpotent (G := ↥R)
   have hlt' := hNC _ hlt
-  obtain ⟨x, hxN, hxE⟩ := _root_.IsConcreteLE.exists_of_lt hlt'
+  obtain ⟨x, hxN, hxE⟩ := _root_.exists_mem_notMem_of_lt hlt'
   have hxR : (x : G) ∈ R := x.2
   have hxNorm : (x : G) ∈ Subgroup.normalizer (Pb : Set G) := hRN hxR
   have hgE : ∀ e ∈ Subgroup.closure ({t, z} : Set G),
@@ -267,7 +271,7 @@ theorem Core.E_maximal [Finite G] (C : Core a b t z H H₁ H₂ M₁ M₂ Pb) {t
   have hcent := C.cent_of_normE ht' hW hxNorm (hgE z hzE) (hgE t' htE)
   have hgH : (x : G) ∈ H := (C.cent_z _).mp hcent.1
   have hPE := C.norm_inter_H hxNorm hgH
-  obtain ⟨p, hp, e', he', hpe⟩ := (mem_sup_of_normalizes (fun e' he' p hp => C.E_norm_P he' hp)).mp hPE
+  obtain ⟨p, hp, e', he', hpe⟩ := (loc5_mem_sup (fun e' he' p hp => C.E_norm_P he' hp)).mp hPE
   have hpR : p ∈ R := by
     have : p = (x : G) * e'⁻¹ := by rw [← hpe]; group
     rw [this]
@@ -405,7 +409,7 @@ theorem Core.exists_Mf [Finite G] (C : Core a b t z H H₁ H₂ M₁ M₂ Pb) {t
       have hgtop : (⟨g, hg⟩ : ↥(Subgroup.normalizer (Pb : Set G))) ∈
           K ⊔ (P : Subgroup ↥(Subgroup.normalizer (Pb : Set G))) := by
         rw [hsup]; exact Subgroup.mem_top _
-      obtain ⟨k, hk, p, hp, hkp⟩ := (mem_sup_of_normalizes hB).mp hgtop
+      obtain ⟨k, hk, p, hp, hkp⟩ := (loc5_mem_sup hB).mp hgtop
       have hg' : g = (k : G) * (p : G) := by
         have := congrArg Subtype.val hkp
         simpa using this.symm
@@ -727,31 +731,6 @@ theorem Core.three_mem_Mf [Finite G] (C : Core a b t z H H₁ H₂ M₁ M₂ Pb)
   have hxK : x ∈ K := (QuotientGroup.eq_one_iff x).mp hπ
   exact Subgroup.mem_subgroupOf.mp hxK
 
-theorem inv_conj_involution {g x : G} (hg : g * g = 1) : g * (g * x * g⁻¹) * g⁻¹ = x := by
-  have hgg : g⁻¹ * g⁻¹ = 1 := by rw [← mul_inv_rev, hg, inv_one]
-  calc g * (g * x * g⁻¹) * g⁻¹ = (g * g) * x * (g⁻¹ * g⁻¹) := by group
-    _ = x := by rw [hg, hgg, one_mul, mul_one]
-
-theorem mem_normalizer_of_involution {S : Subgroup G} {g : G} (hg : g * g = 1)
-    (hf : ∀ x ∈ S, g * x * g⁻¹ ∈ S) : g ∈ Subgroup.normalizer (S : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  refine ⟨hf h, fun hh => ?_⟩
-  have h2 := hf _ hh
-  rwa [inv_conj_involution hg] at h2
-
-theorem conj_mem_of_norm {S : Subgroup G} {x : G} (hx : x ∈ Subgroup.normalizer (S : Set G))
-    {p : G} (hp : p ∈ S) : x * p * x⁻¹ ∈ S :=
-  (Subgroup.mem_normalizer_iff.mp hx p).mp hp
-
-theorem eq_one_of_sq_cube {g : G} (h2 : g * g = 1) (h3 : g ^ 3 = 1) : g = 1 := by
-  calc g = g ^ 3 * (g * g)⁻¹ := by group
-    _ = 1 := by rw [h3, h2, inv_one, mul_one]
-
-theorem comm_of_conj_eq {c p : G} (h : c * p * c⁻¹ = p) : p * c = c * p := by
-  calc p * c = (c * p * c⁻¹) * c := by rw [h]
-    _ = c * p := by group
-
 theorem Core.t_conj_zpow_b (C : Core a b t z H H₁ H₂ M₁ M₂ Pb) (k : ℤ) :
     t * b ^ k * t⁻¹ = b ^ (-k) := by
   rw [← conj_zpow, C.t_b, inv_zpow, zpow_neg]
@@ -768,17 +747,17 @@ theorem Core.t_norm_MM (C : Core a b t z H H₁ H₂ M₁ M₂ Pb) :
       (∀ k : ℤ, v * b ^ k * v⁻¹ ∈ Subgroup.zpowers b) →
       ∀ x ∈ M₁ ⊔ Subgroup.zpowers b, v * x * v⁻¹ ∈ M₁ ⊔ Subgroup.zpowers b := by
     intro v hv1 hv2 x hx
-    obtain ⟨m, hm, c, hc, rfl⟩ := (mem_sup_of_normalizes C.zpow_b_norm_M₁).mp hx
+    obtain ⟨m, hm, c, hc, rfl⟩ := (loc5_mem_sup C.zpow_b_norm_M₁).mp hx
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hc
     have e : v * (m * b ^ k) * v⁻¹ = (v * m * v⁻¹) * (v * b ^ k * v⁻¹) := by group
     rw [e]
     exact Subgroup.mul_mem _ (Subgroup.mem_sup_left (hv1 m hm)) (Subgroup.mem_sup_right (hv2 k))
   have hT : t ∈ Subgroup.normalizer ((M₁ ⊔ Subgroup.zpowers b : Subgroup G) : Set G) :=
-    mem_normalizer_of_involution C.t_mul
+    normalizer_of_stable C.t_mul
       (hfwd t (fun x hx => C.M₁_t x hx) (fun k => by
         rw [C.t_conj_zpow_b k]; exact Subgroup.zpow_mem _ (Subgroup.mem_zpowers b) _))
   have hZ : z ∈ Subgroup.normalizer ((M₁ ⊔ Subgroup.zpowers b : Subgroup G) : Set G) :=
-    mem_normalizer_of_involution C.z_mul
+    normalizer_of_stable C.z_mul
       (hfwd z (fun x hx => C.z_conj_M₁ hx) (fun k => by
         rw [C.z_conj_zpow_b k]; exact Subgroup.zpow_mem _ (Subgroup.mem_zpowers b) _))
   exact (Subgroup.closure_le _).mpr
@@ -832,7 +811,7 @@ theorem Core.Mf_inf_norm_a [Finite G] (C : Core a b t z H H₁ H₂ M₁ M₂ Pb
   apply le_antisymm
   · intro x hx
     obtain ⟨hxM, hxN⟩ := Subgroup.mem_inf.mp hx
-    obtain ⟨m, hm, e, he, hme⟩ := (mem_sup_of_normalizes
+    obtain ⟨m, hm, e, he, hme⟩ := (loc5_mem_sup
       (fun e he m hm => C.Enorm_MM he hm)).mp (C.norm_inter_norm_a (hM.le hxM) hxN)
     have hmMf : m ∈ Mf := C.MM_le_Mf ht' hM hm
     have heMf : e ∈ Mf := by
@@ -885,7 +864,7 @@ theorem Core.u_ne_one (C : Core a b t z H H₁ H₂ M₁ M₂ Pb) {t' : G}
   have ha : z * a * z⁻¹ = a := by rw [C.comm_za, mul_inv_cancel_right]
   rw [ha] at h1
   apply C.a_ne
-  apply eq_one_of_sq_cube _ C.a_cube
+  apply eq_one_of_mul_self_of_pow_three _ C.a_cube
   calc a * a = a * a⁻¹ := by rw [← h1]
     _ = 1 := mul_inv_cancel a
 
@@ -923,13 +902,13 @@ theorem Core.u_comm_Pb [Finite G] (C : Core a b t z H H₁ H₂ M₁ M₂ Pb) {t
   rw [← C.cent_Pb_eq, Subgroup.mem_centralizer_iff]
   intro p hp
   have hq : x⁻¹ * p * x ∈ Pb := by
-    have h := conj_mem_of_norm (Subgroup.inv_mem _ hx) hp
+    have h := conj_mem_of_normalizer (Subgroup.inv_mem _ hx) hp
     rwa [inv_inv] at h
   have hinvq : (t' * z)⁻¹ * (x⁻¹ * p * x) * (t' * z) = (x⁻¹ * p * x)⁻¹ := by
     have h := C.u_inv_Pb ht' hW hq
     rw [huu] at h ⊢
     exact h
-  apply comm_of_conj_eq
+  apply mul_comm_of_conj_eq
   calc t' * z * x * (t' * z)⁻¹ * x⁻¹ * p * (t' * z * x * (t' * z)⁻¹ * x⁻¹)⁻¹
       = t' * z * (x * ((t' * z)⁻¹ * (x⁻¹ * p * x) * (t' * z)) * x⁻¹) * (t' * z)⁻¹ := by group
     _ = t' * z * (x * (x⁻¹ * p * x)⁻¹ * x⁻¹) * (t' * z)⁻¹ := by rw [hinvq]
@@ -943,7 +922,7 @@ theorem Core.lift_z [Finite G] (C : Core a b t z H H₁ H₂ M₁ M₂ Pb) {x p 
   have hpinv : p⁻¹ = p ^ 2 := by rw [inv_eq_iff_mul_eq_one, ← pow_succ', hp3]
   have hzp : z * p * z⁻¹ = p⁻¹ := by
     have h1 : z * (x * p) * z⁻¹ = x := by
-      rw [← h]; exact inv_conj_involution C.z_mul
+      rw [← h]; exact EvenSporadicStandard.HNRecog.Section4.conj_mul_conj_inv C.z_mul
     have h3 : (z * x * z⁻¹) * (z * p * z⁻¹) = x := by
       rw [← (show z * (x * p) * z⁻¹ = (z * x * z⁻¹) * (z * p * z⁻¹) by group)]
       exact h1
@@ -968,7 +947,7 @@ theorem Core.fix_z_mem_Pb [Finite G] (C : Core a b t z H H₁ H₂ M₁ M₂ Pb)
       e * p * e⁻¹ ∈ Subgroup.closure ({a, b} : Set G) :=
     fun e he p hp => C.Enorm_P he hp
   obtain ⟨p, hp, e, he, hpe⟩ :=
-    (mem_sup_of_normalizes hEP).mp (C.norm_inter_H (hM.le hx) hxH)
+    (loc5_mem_sup hEP).mp (C.norm_inter_H (hM.le hx) hxH)
   have hpM : p ∈ Mf := C.P_le_Mf ht' hM hp
   have heM : e ∈ Mf := by
     have h1 : e = p⁻¹ * x := by rw [← hpe]; group
@@ -1012,7 +991,7 @@ theorem Core.Mf_inf_cent_t' [Finite G] (C : Core a b t z H H₁ H₂ M₁ M₂ P
         _ = z * x * z⁻¹ := by rw [hxt]
     have hcx := C.u_comm_Pb ht' hW (hM.le hxM)
     have hp : x⁻¹ * (t' * z * x * (t' * z)⁻¹ * x⁻¹) * x ∈ Pb := by
-      have h := conj_mem_of_norm (Subgroup.inv_mem _ (hM.le hxM)) hcx
+      have h := conj_mem_of_normalizer (Subgroup.inv_mem _ (hM.le hxM)) hcx
       rwa [inv_inv] at h
     have hzx : z * x * z⁻¹ = x * (x⁻¹ * (t' * z * x * (t' * z)⁻¹ * x⁻¹) * x) := by
       rw [hu]; group
@@ -1076,9 +1055,9 @@ theorem Core.card_Mf [Finite G] (C : Core a b t z H H₁ H₂ M₁ M₂ Pb) {t' 
       rw [hup] at h
       exact h
     have hpp : p * p = 1 := mul_eq_one_iff_eq_inv.mpr heq
-    exact Subgroup.mem_bot.mpr (eq_one_of_sq_cube hpp (C.Pb_cube hpPb))
+    exact Subgroup.mem_bot.mpr (eq_one_of_mul_self_of_pow_three hpp (C.Pb_cube hpPb))
   have hnorm : ∀ s ∈ Mf ⊓ Subgroup.centralizer {t' * z}, ∀ p ∈ Pb, s * p * s⁻¹ ∈ Pb :=
-    fun s hs p hp => conj_mem_of_norm (hM.le (Subgroup.mem_inf.mp hs).1) hp
+    fun s hs p hp => conj_mem_of_normalizer (hM.le (Subgroup.mem_inf.mp hs).1) hp
   have hcard : Nat.card ↥Mf = 27 * Nat.card ↥(Mf ⊓ Subgroup.centralizer {t' * z}) := by
     have h1 : Nat.card ↥Mf = Nat.card ↥(Pb ⊔ (Mf ⊓ Subgroup.centralizer {t' * z})) :=
       congrArg (fun K : Subgroup G => Nat.card ↥K) hsup
@@ -1170,7 +1149,7 @@ theorem Core.t'_mod_M₁ [Finite G] (C : Core a b t z H H₁ H₂ M₁ M₂ Pb) 
   have hy : t' * (t' * x * t'⁻¹ * x) * t'⁻¹ = t' * x * t'⁻¹ * x := by
     calc t' * (t' * x * t'⁻¹ * x) * t'⁻¹
         = (t' * (t' * x * t'⁻¹) * t'⁻¹) * (t' * x * t'⁻¹) := by group
-      _ = x * (t' * x * t'⁻¹) := by rw [inv_conj_involution (C.t'_mul ht')]
+      _ = x * (t' * x * t'⁻¹) := by rw [EvenSporadicStandard.HNRecog.Section4.conj_mul_conj_inv (C.t'_mul ht')]
       _ = (t' * x * t'⁻¹) * x := C.M₁_comm x hx _ hn
   have hyM : t' * x * t'⁻¹ * x ∈ M₁ := M₁.mul_mem hn hx
   have hyc : t' * x * t'⁻¹ * x ∈ Subgroup.centralizer {t'} := by
@@ -1480,7 +1459,7 @@ theorem Core.Mf_fix_wOne [Finite G] (C : Core a b t z H H₁ H₂ M₁ M₂ Pb) 
   have hzx : z * x * z⁻¹ = (t' * z * x * (t' * z)⁻¹ * x⁻¹) * x * w := by
     rw [hu]; group
   have hp : x⁻¹ * (t' * z * x * (t' * z)⁻¹ * x⁻¹) * x * w ∈ Pb := by
-    have h1 := conj_mem_of_norm (Subgroup.inv_mem _ (hM.le hx)) hcx
+    have h1 := conj_mem_of_normalizer (Subgroup.inv_mem _ (hM.le hx)) hcx
     rw [inv_inv] at h1
     exact Pb.mul_mem h1 (C.wOne_le_Pb hw)
   obtain ⟨p, hpPb, hzxp⟩ : ∃ p ∈ Pb, z * x * z⁻¹ = x * p :=
@@ -1520,7 +1499,7 @@ theorem Core.Mf_fix_wOne [Finite G] (C : Core a b t z H H₁ H₂ M₁ M₂ Pb) 
   have hzq : z * q * z⁻¹ = q := C.z_fix_P hq
   have hzq' : z * q * z⁻¹ = q⁻¹ := ((mem_wOne C).mp hqW).1.2
   have hqq : q * q = 1 := mul_eq_one_iff_eq_inv.mpr (hzq.symm.trans hzq')
-  have hq1 : q = 1 := eq_one_of_sq_cube hqq hq3
+  have hq1 : q = 1 := eq_one_of_mul_self_of_pow_three hqq hq3
   rw [← hxq, hq1, mul_one]
   exact hw₀
 
@@ -1579,7 +1558,7 @@ theorem Core.Mf_commutator_le [Finite G] (C : Core a b t z H H₁ H₂ M₁ M₂
     congr 1
     apply Subtype.ext
     show t' * (t' * (x : G) * t'⁻¹) * t'⁻¹ = x
-    exact inv_conj_involution (C.t'_mul ht')
+    exact EvenSporadicStandard.HNRecog.Section4.conj_mul_conj_inv (C.t'_mul ht')
   have hfix : ∀ y, α y = y → y = 1 := by
     intro y hy
     obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective y

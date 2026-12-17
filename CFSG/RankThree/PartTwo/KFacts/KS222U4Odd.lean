@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec21.Item222ProofStatements
 public import CFSG.RankThree.PartTwo.KFacts.KS222U4OddCent
 import CFSG.RankThree.PartTwo.Sec21.Item222ProofCases
 import CFSG.RankThree.PartTwo.Sec21.Item222ProofKZero
+import CFSG.Open.PGLModelStated
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
 
 public section
 
@@ -30,13 +32,13 @@ theorem ks222U4Odd : KS222U4Odd := by
   have h2L : 2 ∣ Nat.card L := by
     rw [Nat.card_congr eL.toEquiv]
     apply dvd_of_one_le_multiplicity
-    rw [← Nat.padicValNat_def, Item222Proof.padicValNat_card_projSU_four (by omega)]
+    rw [← Nat.padicValNat_def, Item218Proof.padicValNat_card_projSU_four (by omega)]
     omega
   have h3L : 3 ∣ Nat.card L := by
     have h27 : Nat.card (A ⊓ L : Subgroup G) ∣ Nat.card L := Subgroup.card_dvd_of_le inf_le_right
     rw [hAL] at h27
     exact (dvd_pow_self 3 (by norm_num)).trans h27
-  obtain ⟨x, y, hxy⟩ := Item222Proof.exists_not_commute_of_isSimpleGroup h2L h3L
+  obtain ⟨x, y, hxy⟩ := exists_mul_ne_of_simple h2L h3L
   have hZ : Subgroup.center L = ⊥ := by
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center L) with h | h
     · exact h
@@ -44,7 +46,7 @@ theorem ks222U4Odd : KS222U4Odd := by
       exact hxy (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top y) x)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   let e₀ : projSU 4 2 n ≃* StatedProj (StatedSU 4 (2 ^ n) K) :=
-    (MulEquiv.subgroupCongr (Census.projImage_statedSU 4 2 n).symm).trans
+    (MulEquiv.subgroupCongr (PGLModel.projImage_statedSU 4 2 n).symm).trans
       (Census.statedProjEquivProjImage _).symm
   let e : ↥L ⧸ Subgroup.center ↥L ≃* StatedProj (StatedSU 4 (2 ^ n) K) :=
     (QuotientGroup.quotientMulEquivOfEq hZ).trans
@@ -92,7 +94,7 @@ theorem ks222U4Odd : KS222U4Odd := by
     rw [← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card, hU.card_fixedField,
       GaloisField.card 2 n (by omega)]
   have hchar : CharP hU.fixedField 2 :=
-    CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hU.card_fixedField
+    HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hU.card_fixedField
   exact ⟨e₁.trans ((CFSG.Adapters.RankTwoModelTransports.specialLinearGroupCongr (Fin 2)
     (FiniteField.ringEquivOfCardEq hcard)).trans (projSLTwoEquivSL _).symm)⟩
 

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesBasic
 public import CFSG.LieType.BorelTits.Basic
 public import CFSG.GroupTheory.BaerSuzuki.Helpers
 public import CFSG.Adapters.ProjectiveSpecialLinear
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -31,12 +32,6 @@ variable {X : Type} [Group X]
   inv_mem' := fun {a} ha x => by
     show x ∈ S ↔ a.symm x ∈ S
     rw [ha (a.symm x), MulEquiv.apply_symm_apply]
-
-theorem mul_conj_mul_inv (α : MulAut X) (t : X) :
-    α * MulAut.conj t * α⁻¹ = MulAut.conj (α t) := by
-  ext x
-  show α (t * α.symm x * t⁻¹) = α t * x * (α t)⁻¹
-  rw [map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply]
 
 theorem conj_mem_setStab {S : Subgroup X} {t : X}
     (ht : t ∈ Subgroup.normalizer (S : Set X)) : MulAut.conj t ∈ setStab (S : Set X) :=
@@ -100,7 +95,7 @@ theorem fix_of_commute [Finite X] (hO : CFSG.pCore 2 X = ⊥) {T : Subgroup X}
       _ = t⁻¹ * β t * x := by group
   have hT' : t⁻¹ * β t ∈ T := T.mul_mem (T.inv_mem ht) ((hβT t).mp ht)
   have hle : T ⊓ Subgroup.center X ≤ CFSG.pCore 2 X :=
-    CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup
+    SteinbergCC.le_pCore_of_normal_of_isPGroup
       (Subgroup.normal_of_le_center inf_le_right) (hT.isPGroup.to_inf_left)
   have h4 : t⁻¹ * β t = 1 := by
     have := hle ⟨hT', hc'⟩

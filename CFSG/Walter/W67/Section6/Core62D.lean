@@ -2,6 +2,8 @@ module
 
 public import CFSG.Walter.W67.Section6.Core62C
 public import CFSG.Walter.W67.Section6.PlaneGL
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -27,7 +29,7 @@ include h
 
 theorem exists_d_y₀ : ∃ m : ℕ, d * y₀ * d⁻¹ = y₀ ^ m := by
   have h1 : d * y₀ * d⁻¹ ∈ P₁ := (Subgroup.mem_normalizer_iff.mp h.d_P₁ y₀).mp h.y₀_mem
-  have h2 := zpowers_eq_of_cyclic h.P₁_cyc h1 h.y₀_mem (orderOf_conj_mul d y₀)
+  have h2 := zpowers_eq_of_cyclic h.P₁_cyc h1 h.y₀_mem (Monster.GMS.orderOf_conj_aux d y₀)
   have h3 : d * y₀ * d⁻¹ ∈ Subgroup.zpowers y₀ := h2 ▸ Subgroup.mem_zpowers _
   obtain ⟨m, hm⟩ := (isOfFinOrder_of_finite y₀).mem_powers_iff_mem_zpowers.mpr h3
   exact ⟨m, hm.symm⟩
@@ -107,7 +109,7 @@ theorem le_M_of_plane {N : Subgroup G}
     have := congrArg Subtype.val hk
     rw [hρ, conjHom_apply] at this
     simpa [he_def] using this.symm
-  apply JT.mem_normalizer_of_conj_mem
+  apply CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem
   intro z hz
   obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
   rw [← conj_zpow, hgx, ← zpow_mul]

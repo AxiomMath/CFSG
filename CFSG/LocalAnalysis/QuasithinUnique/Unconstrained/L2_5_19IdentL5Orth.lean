@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentL5Inner
 public import CFSG.LinearAlgebra.SteinbergBQWidthBound
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticFlagOrder
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -138,16 +139,16 @@ variable {c : M5} {ℓ : V5}
 noncomputable abbrev actEquiv (g : S) : V5 ≃ₗ[ZMod 2] V5 := Matrix.SpecialLinearGroup.toLin' g
 
 theorem actEquiv_apply (g : S) (x : V5) : actEquiv g x = (g : M5) *ᵥ x := by
-  rw [Matrix.SpecialLinearGroup.toLin'_apply, Matrix.toLin'_apply]
+  rw [Matrix.SpecialLinearGroup.toLin'_apply]
 
 theorem actEquiv_symm_apply (g : S) (x : V5) : (actEquiv g).symm x = ((g⁻¹ : S) : M5) *ᵥ x := by
-  rw [Matrix.SpecialLinearGroup.toLin'_symm_apply, Matrix.toLin'_apply]
+  rw [Matrix.SpecialLinearGroup.toLin'_symm_apply]
 
 theorem preserves_form {g : S} (hg : (g : M5)ᵀ * c * g = c) (x y : V5) :
     formOf c ((g : M5) *ᵥ x) ((g : M5) *ᵥ y) = formOf c x y := by
   have h := congrArg (fun B : LinearMap.BilinForm (ZMod 2) V5 => B x y)
     (Matrix.toBilin'_comp c (g : M5) (g : M5))
-  simp only [LinearMap.BilinForm.comp_apply, Matrix.toLin'_apply] at h
+  simp only [LinearMap.BilinForm.comp_apply, Matrix.mulVecLin_apply] at h
   rw [hg] at h
   exact h
 
@@ -224,15 +225,15 @@ theorem card_dvd_of_form {c : M5} (hsym : cᵀ = c) (hdet : c.det ≠ 0) (H : Su
   have hstab : ∀ g ∈ H, ∀ w ∈ hyper c ℓ, (g : M5) *ᵥ w ∈ hyper c ℓ := fun g hg w hw =>
     mem_hyper_of_preserves (hH g hg) (fixes_charVector hdet hℓ (hH g hg)) hw
   have hmem : ∀ g : H, restrictHom (hyper c ℓ) H hstab g ∈
-      LinearMap.BilinForm.isometryGroup (formW c ℓ) := by
+      LinearMap.isometryGroup (formW c ℓ) := by
     intro g
-    rw [LinearMap.BilinForm.mem_isometryGroup_iff]
+    rw [LinearMap.mem_isometryGroup_iff]
     intro w w'
     show formOf c ((restrictHom (hyper c ℓ) H hstab g w : hyper c ℓ) : V5)
       ((restrictHom (hyper c ℓ) H hstab g w' : hyper c ℓ) : V5) = formOf c (w : V5) (w' : V5)
     rw [coe_restrictHom, coe_restrictHom]
     exact preserves_form (hH g g.2) _ _
-  let Θ : H →* LinearMap.BilinForm.isometryGroup (formW c ℓ) :=
+  let Θ : H →* LinearMap.isometryGroup (formW c ℓ) :=
     (restrictHom (hyper c ℓ) H hstab).codRestrict _ hmem
   have hinj : Function.Injective Θ := by
     rw [injective_iff_map_eq_one]
@@ -246,7 +247,7 @@ theorem card_dvd_of_form {c : M5} (hsym : cᵀ = c) (hdet : c.det ≠ 0) (H : Su
       simp only [coe_restrictHom] at h3
       exact h3
     exact Subtype.ext h2
-  have hcard : Nat.card (LinearMap.BilinForm.isometryGroup (formW c ℓ)) = 720 := by
+  have hcard : Nat.card (LinearMap.isometryGroup (formW c ℓ)) = 720 := by
     rw [CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_isometryGroup (K := ZMod 2) 2
       (formW c ℓ) (formW_isAlt hℓ) (formW_nondegenerate hsym hdet hℓ1)
       (by rw [finrank_hyper hℓ1]), Nat.card_zmod]

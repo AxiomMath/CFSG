@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSigReduce
 public import CFSG.LocalAnalysis.ComponentClassification.Sol78Generation
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -10,22 +15,6 @@ namespace CFSG.ComponentClassification.SolMax
 open CFSG Subgroup
 
 variable {G : Type*} [Group G]
-
-theorem inf_eq_bot_of_two_odd [Finite G] {E O : Subgroup G} (hE : IsPGroup 2 E)
-    (hO : Odd (Nat.card O)) :
-    E ⊓ O = ⊥ := by
-  obtain ⟨a, ha⟩ := hE.exists_card_eq
-  refine disjoint_iff.mp (Subgroup.disjoint_of_coprime_natCard ?_)
-  rw [ha]
-  exact Nat.Coprime.pow_left _ (Nat.coprime_two_left.mpr hO)
-
-theorem map_conj_mul (g h : G) (H : Subgroup G) :
-    H.map (MulAut.conj (g * h)).toMonoidHom =
-      (H.map (MulAut.conj h).toMonoidHom).map (MulAut.conj g).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
 
 theorem normalizer_sup_odd_le [Finite G] {E O : Subgroup G} [hOn : O.Normal]
     (hE : IsPGroup 2 E) (hO : Odd (Nat.card O)) :
@@ -38,8 +27,8 @@ theorem normalizer_sup_odd_le [Finite G] {E O : Subgroup G} [hOn : O.Normal]
     have hEN : E ≤ normalizer (O : Set G) := by
       rw [normalizer_eq_top_iff.mpr hOn]
       exact le_top
-    have h := Sol78.card_sup_mul_card_inf' hEN
-    rw [inf_eq_bot_of_two_odd hE hO, Subgroup.card_bot, mul_one] at h
+    have h := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf hEN
+    rw [RankThree.OddKernel.inf_eq_bot_of_odd hE hO, Subgroup.card_bot, mul_one] at h
     exact h
   set φ := MulAut.conj x with hφ
   have hKx : K.map φ.toMonoidHom = K := mem_normalizer_iff_map_conj_eq.mp hx
@@ -52,7 +41,7 @@ theorem normalizer_sup_odd_le [Finite G] {E O : Subgroup G} [hOn : O.Normal]
   have hfact : (Nat.card K).factorization 2 = a := by
     rw [hcardK, ha, Nat.factorization_mul (by positivity) (by omega),
       Nat.Prime.factorization_pow Nat.prime_two]
-    simp only [Finsupp.add_apply, Finsupp.single_eq_same]
+    simp only [add_apply, Finsupp.single_eq_same]
     rw [Nat.factorization_eq_zero_of_not_dvd (by
       intro h2
       exact (Nat.not_even_iff_odd.mpr hO) (even_iff_two_dvd.mpr h2)), add_zero]
@@ -91,18 +80,18 @@ theorem normalizer_sup_odd_le [Finite G] {E O : Subgroup G} [hOn : O.Normal]
     mem_normalizer_iff_map_conj_eq.mp (le_normalizer he)
   set o' := e * o * e⁻¹ with ho'def
   have hEo : E.map (MulAut.conj o').toMonoidHom = E' := by
-    rw [← hkE, hk', map_conj_mul o' e E, hconjE]
+    rw [← hkE, hk', LieType.Chevalley.map_conj_mul o' e E, hconjE]
   have hnx : o'⁻¹ * x ∈ normalizer (E : Set G) := by
     rw [mem_normalizer_iff_map_conj_eq]
     change E.map (MulAut.conj (o'⁻¹ * x)).toMonoidHom = E
-    rw [map_conj_mul o'⁻¹ x E]
+    rw [LieType.Chevalley.map_conj_mul o'⁻¹ x E]
     change E'.map (MulAut.conj o'⁻¹).toMonoidHom = E
-    rw [← hEo, ← map_conj_mul o'⁻¹ o' E, inv_mul_cancel]
+    rw [← hEo, ← LieType.Chevalley.map_conj_mul o'⁻¹ o' E, inv_mul_cancel]
     ext g
     simp
   have hx' : x = o' * (o'⁻¹ * x) := by group
   rw [hx']
-  exact mul_mem (mem_sup_right ho') (mem_sup_left hnx)
+  exact mul_mem (Subgroup.mem_sup_right ho') (Subgroup.mem_sup_left hnx)
 
 theorem normalizer_sup_normalizer_sup_odd_eq_top [Finite G] {Q : Type*} [Group Q] (π : G →* Q)
     (hπ : Function.Surjective π) (hO : Odd (Nat.card π.ker)) {E F : Subgroup G}
@@ -142,28 +131,6 @@ theorem card_map_of_inf_ker {Q : Type*} [Group Q] (f : G →* Q) (A : Subgroup G
   rw [← hr]
   exact (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm
 
-theorem map_normalizer_subgroupOf_le {H K : Subgroup G} (hHK : H ≤ K) :
-    (normalizer ((H.subgroupOf K : Subgroup K) : Set K)).map K.subtype ≤
-      normalizer (H : Set G) := by
-  intro g hg
-  obtain ⟨x, hx, rfl⟩ := hg
-  have hx' : x ∈ normalizer ((H.subgroupOf K : Subgroup K) : Set K) := hx
-  rw [mem_normalizer_iff] at hx' ⊢
-  intro h
-  by_cases hhK : h ∈ K
-  · have h1 := hx' ⟨h, hhK⟩
-    simpa only [SetLike.mem_coe, mem_subgroupOf, Subgroup.coe_mul, Subgroup.coe_inv,
-      Subgroup.coe_subtype] using h1
-  · constructor
-    · intro h1
-      exact absurd (hHK h1) hhK
-    · intro h1
-      exfalso
-      apply hhK
-      have h2 : (x : G) * h * (x : G)⁻¹ ∈ K := hHK h1
-      have h3 := K.mul_mem (K.mul_mem (K.inv_mem x.2) h2) x.2
-      simpa [mul_assoc] using h3
-
 theorem le_normalizer_sup_normalizer_sup_core {X : Type} [Group X] [Finite X] {J : Subgroup X}
     {n : ℕ} (hn : 9 ≤ n) (e : J ⧸ pPrimeCore 2 J ≃* alternatingGroup (Fin n))
     {E F : Subgroup X} (hEJ : E ≤ J) (hFJ : F ≤ J) (hE : Nat.card E = 4) (hF : Nat.card F = 4)
@@ -199,7 +166,7 @@ theorem le_normalizer_sup_normalizer_sup_core {X : Type} [Group X] [Finite X] {J
       rw [Nat.card_congr (subgroupOfEquivOfLe hAJ).toEquiv, hA4]
     have hp : IsPGroup 2 (A.subgroupOf J) := IsPGroup.of_card (n := 2) (by rw [hcardA]; norm_num)
     refine ⟨hp, ?_, ?_, ?_⟩
-    · rw [card_map_of_inf_ker π _ (inf_eq_bot_of_two_odd hp hO), hcardA]
+    · rw [card_map_of_inf_ker π _ (RankThree.OddKernel.inf_eq_bot_of_odd hp hO), hcardA]
     · rintro _ ⟨x, hx, rfl⟩
       rw [← map_pow]
       have : x ^ 2 = 1 := Subtype.ext (by rw [Subgroup.coe_pow]; exact hA2 _ hx)
@@ -244,7 +211,7 @@ theorem support_kleinOn {n : ℕ} {D : Finset (Fin n)} {hD : D.card = 4} :
   have h1 := (alternatingGroup.mem_range_ofSubtype_iff D (alternatingGroup.ofSubtype D τ)).mp
     ⟨τ, rfl⟩
   by_contra hc
-  exact hω (h1 (Equiv.Perm.mem_support.mpr hc))
+  exact hω (h1 (Equiv.Perm.mem_supportFinset_iff.mpr hc))
 
 theorem commute_of_support {n : ℕ} {D D' : Finset (Fin n)} (hdisj : Disjoint D D')
     {σ τ : Equiv.Perm (Fin n)} (hσ : ∀ ω ∉ D, σ ω = ω) (hτ : ∀ ω ∉ D', τ ω = ω) :

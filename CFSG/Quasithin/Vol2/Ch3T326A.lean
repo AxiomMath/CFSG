@@ -7,7 +7,7 @@ public section
 namespace CFSG.Quasithin.H13.T326
 
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
-open T325 (V₀_le_V V_le_VM T_le_NV M_le_NVM isSylowTwoOf_of_le)
+open T325 (V₀_le_V V_le_VM T_le_NV M_le_NVM)
 
 variable {G : Type} [Group G]
 
@@ -88,7 +88,7 @@ theorem VM_eq : conjClosure (conjClosure V₀ T) (Subgroup.normalizer (conjClosu
   exact (Subgroup.mem_normalizer_iff.mp hmem v).mp (conjClosure_mono le_rfl c.T_le_M hv)
 
 theorem sylowM : IsSylowTwoOf T (Subgroup.normalizer (conjClosure L T : Set G)) :=
-  isSylowTwoOf_of_le c.fsu.sylow c.T_le_M
+  isSylowTwoOf_of_isSylowTwo c.fsu.sylow c.T_le_M
 
 theorem VM_le_M : conjClosure (conjClosure V₀ T) (Subgroup.normalizer (conjClosure L T : Set G)) ≤
     Subgroup.normalizer (conjClosure L T : Set G) :=

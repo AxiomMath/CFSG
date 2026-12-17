@@ -39,8 +39,8 @@ theorem exists_central_unbalancing
       oddIn L ⊓ centralizer ({l⁻¹ * u * l} : Set G) := by
     rw [show conjugate (oddIn L ⊓ centralizer ({u} : Set G)) l =
         conjugate (oddIn L) l ⊓ conjugate (centralizer ({u} : Set G)) l from
-      Subgroup.map_inf_eq _ _ _ (MulAut.conj l⁻¹).injective, conjugate_eq_self hlN,
-      conjugate_centralizer_singleton]
+      Subgroup.map_inf_eq _ _ _ (MulAut.conj l⁻¹).injective, CGT.PushingUpLit.CGT6.Nine7.conjugate_eq_of_mem_normalizer hlN,
+      ASVolI.burnsideJ410_conj_centralizer]
   have hcard : Nat.card ↥(oddIn L ⊓ centralizer ({l⁻¹ * u * l} : Set G)) =
       Nat.card ↥(oddIn L ⊓ centralizer ({u} : Set G)) := by
     rw [← hCX]
@@ -70,7 +70,7 @@ theorem exists_central_unbalancing
     exact mul_mem (inv_mem (zpow_mem htS i)) hlS
   have hu'S₀ : l⁻¹ * u * l ∈ S ⊓ L ⊔ zpowers t := by
     rw [sup_comm, hu'eq]
-    exact mul_mem (mem_sup_left (zpow_mem (mem_zpowers t) i)) (mem_sup_right hhl)
+    exact mul_mem (Subgroup.mem_sup_left (zpow_mem (mem_zpowers t) i)) (Subgroup.mem_sup_right hhl)
   have hu'2 : orderOf (l⁻¹ * u * l) = 2 := by
     rw [show l⁻¹ * u * l = MulAut.conj l⁻¹ u by simp, MulEquiv.orderOf_eq, hu2]
   exact ⟨l⁻¹ * u * l, ⟨hu'S₀, hu'2, hn'⟩, hlc, fun v hv => (hmax v hv).trans hcard.ge⟩

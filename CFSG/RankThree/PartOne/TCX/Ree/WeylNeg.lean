@@ -141,11 +141,6 @@ section Stab
 
 variable {τ : Tag} {L : Type} [Field L]
 
-theorem rootChar_neg_apply (a : Fin τ.rank → Lˣ) (v : Fin τ.rank → ℤ) :
-    rootChar a (-v) = (rootChar a v)⁻¹ := by
-  have h := rootChar_sub a 0 v
-  rwa [zero_sub, rootChar_zero, one_mul] at h
-
 theorem eq_one_of_stab_negAct {a : Fin τ.rank → Lˣ} {u : WeylGroup τ}
     (hu : u ∈ rootCharStabilizer a) (hneg : NegAct u) {m : ℕ} (hm : Odd m)
     (ham : ∀ j, a j ^ m = 1) : a = 1 := by
@@ -159,7 +154,7 @@ theorem eq_one_of_stab_negAct {a : Fin τ.rank → Lˣ} {u : WeylGroup τ}
       rcases hneg with h | h
       · rw [← h (Pi.single j 1), hu', h1]
       · rw [← h (Pi.single j 1), hu', hu', h1]
-    rw [rootChar_neg_apply, h1] at h2
+    rw [ClassicalInvolution.G2D4Models.rootChar_neg_inv, h1] at h2
     calc a j * a j = a j * (a j)⁻¹ := by rw [h2]
       _ = 1 := mul_inv_cancel (a j)
   obtain ⟨k, rfl⟩ := hm

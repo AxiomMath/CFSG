@@ -38,7 +38,6 @@ public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.CentralInvolutionStructu
 public import CFSG.LocalAnalysis.SectionRank.BruhatLift
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SLTwo
 public import CFSG.LocalAnalysis.SectionRank.LargeReeCover
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldPrimeOrderFixedSubfield
@@ -52,7 +51,6 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
 public import Certificates.Certificate10
 public import Certificates.Certificate11
 public import Certificates.Certificate12
@@ -93,7 +91,7 @@ theorem Cl24Q.mono {p : ℕ} {R R' : ℕ → Prop} {L : Type} [Group L] (h : Cl2
 theorem cl24_of_mulEquiv {p : ℕ} {R : ℕ → Prop} {L L' : Type} [Group L] [Group L']
     (e : L ≃* L') (h : Cl24Q p R L') : Cl24Q p R L := by
   obtain ⟨τ', n', f', hf, hadm, hL⟩ := h
-  exact ⟨τ', n', f', hf, hadm, LieType.CurtisTits.lieModel_of_mulEquiv
+  exact ⟨τ', n', f', hf, hadm, LieModel.of_mulEquiv
     (QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)).symm hL⟩
 
 theorem cl24_of_component_equiv {X Y : Type} [Group X] [Group Y] (Φ : X ≃* Y) {p : ℕ}
@@ -105,11 +103,11 @@ theorem cl24_of_component_equiv {X Y : Type} [Group X] [Group Y] (Φ : X ≃* Y)
 theorem cl24_of_centerQuotient_equiv {p : ℕ} {R : ℕ → Prop} {L M : Type} [Group L] [Group M]
     (e : L ⧸ center L ≃* M ⧸ center M) (h : Cl24Q p R M) : Cl24Q p R L := by
   obtain ⟨τ', n', f', hf, hadm, hM⟩ := h
-  exact ⟨τ', n', f', hf, hadm, LieType.CurtisTits.lieModel_of_mulEquiv e.symm hM⟩
+  exact ⟨τ', n', f', hf, hadm, LieModel.of_mulEquiv e.symm hM⟩
 
 theorem cl24_of_isQuasisimple {G : Type} [Group G] (hG : IsQuasisimple G) {p : ℕ}
     {R : ℕ → Prop} (h : Cl24Q p R G) {L : Subgroup G} (hL : IsComponent L) : Cl24Q p R L := by
-  obtain rfl := OddClassSelector.eq_top_of_isComponent_of_quasisimple hG hL
+  obtain rfl := OddSelector.eq_top_of_isComponent_quasisimple hG hL
   exact cl24_of_mulEquiv Subgroup.topEquiv h
 
 theorem cl24_of_commutator_le {X : Type} [Group X] [Finite X] {S : Subgroup X}
@@ -134,8 +132,8 @@ theorem cl24_of_simple_model {L Y : Type} [Group L] [Group Y] [IsSimpleGroup Y]
     (hnab : ∃ a b : Y, a * b ≠ b * a) (E : L ≃* Y) {t : StatedLieTag} {n p e : ℕ}
     (hadm : StatedLieAdmissible t n p e) (hY : LieModel Y t n p e) {R : ℕ → Prop}
     (hR : R e := by cl24_rel_at) : Cl24Q p R L := by
-  have hZ : center Y = ⊥ := ExcSelector.center_eq_bot_of_isSimpleGroup' hnab
-  exact cl24_of_mulEquiv E ⟨t, n, e, hR, hadm, LieType.CurtisTits.lieModel_of_mulEquiv
+  have hZ : center Y = ⊥ := HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnab
+  exact cl24_of_mulEquiv E ⟨t, n, e, hR, hadm, LieModel.of_mulEquiv
     ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm hY⟩
 
 theorem cl24_of_equiv_psl_two {M : Type} [Group M] {F : Type} [Field F] [Finite F] {p e : ℕ}
@@ -145,7 +143,7 @@ theorem cl24_of_equiv_psl_two {M : Type} [Group M] {F : Type} [Field F] [Finite 
   have hadm : StatedLieAdmissible .PSL 2 p e :=
     ⟨hp, he, le_rfl, fun h => hF2 (hF.trans (Prod.mk.inj h).2),
       fun h => hF3 (hF.trans (Prod.mk.inj h).2)⟩
-  exact ⟨.PSL, 2, e, hR, hadm, LieType.CurtisTits.lieModel_of_mulEquiv E.symm
+  exact ⟨.PSL, 2, e, hR, hadm, LieModel.of_mulEquiv E.symm
     (Or.inl ⟨by decide, ⟨hadm, F, inferInstance, inferInstance, hF,
       ⟨projectiveSpecialLinearGroupEquivStatedProj 2 F⟩⟩⟩)⟩
 

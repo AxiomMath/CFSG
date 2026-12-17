@@ -6,6 +6,11 @@ public import CFSG.Fischer.Classification.Recognition.Basic
 public import CFSG.LargeExtraspecial.BridgeNat
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846d
 public import CFSG.RankThree.OrthogonalInvolutions.SuzukiTypes
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -38,10 +43,10 @@ theorem uc22p22qj_layer_map (m : G) (K : Subgroup G) :
   intro N
   constructor
   · intro h
-    have h1 := CFSG.Fischer.Classification.Recognition.IsComponentOf.map_mulEquiv (MulAut.conj m).symm h
+    have h1 := S2MathAs3_1619Final.ltrspb3b_isComponentOf_map (MulAut.conj m).symm h
     rwa [uc22p22qj_map_map_symm, uc22p22qj_map_map_symm] at h1
   · intro h
-    exact CFSG.Fischer.Classification.Recognition.IsComponentOf.map_mulEquiv (MulAut.conj m) h
+    exact S2MathAs3_1619Final.ltrspb3b_isComponentOf_map (MulAut.conj m) h
 
 omit [Finite G] in
 theorem uc22p22qj_relPPrimeCore_map (p : ℕ) (m : G) (K : Subgroup G) :
@@ -59,31 +64,23 @@ theorem uc22p22qj_relPPrimeCore_map (p : ℕ) (m : G) (K : Subgroup G) :
   · rintro ⟨h1, h2, h3⟩
     have h1' : N ≤ K := (Subgroup.map_le_map_iff_of_injective (MulAut.conj m).injective).1 h1
     refine ⟨h1', ?_, by rwa [hc] at h3⟩
-    have h4 := CFSG.LargeExtraspecial.Bridge.normal_subgroupOf_map (MulAut.conj m).symm h1 h2
+    have h4 := normal_subgroupOf_map (MulAut.conj m).symm h1 h2
     rwa [uc22p22qj_map_map_symm, uc22p22qj_map_map_symm] at h4
   · rintro ⟨h1, h2, h3⟩
-    exact ⟨Subgroup.map_mono h1, CFSG.LargeExtraspecial.Bridge.normal_subgroupOf_map (MulAut.conj m) h1 h2,
+    exact ⟨Subgroup.map_mono h1, normal_subgroupOf_map (MulAut.conj m) h1 h2,
       by rwa [hc]⟩
 
 theorem uc22p22qj_normalizer_map (m : G) {Y N : Subgroup G}
     (h : normalizer ((Y.map (MulAut.conj m⁻¹).toMonoidHom : Subgroup G) : Set G) ≤ N) :
     normalizer (Y : Set G) ≤ N.map (MulAut.conj m).toMonoidHom := by
   intro g hg
-  rw [uc22p22qi_mem_map]
+  rw [burnsideJ27_mem_map_conj]
   apply h
-  refine uc22p22qk_mem_normalizer fun w hw => ?_
+  refine mem_normalizer_of_forall_conj_mem fun w hw => ?_
   obtain ⟨y, hy, rfl⟩ := hw
   refine ⟨g * y * g⁻¹, (mem_normalizer_iff.1 hg y).1 hy, ?_⟩
   simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
   group
-
-omit [Finite G] in
-theorem uc22p22qj_map_map_inv (m : G) (K : Subgroup G) :
-    (K.map (MulAut.conj m⁻¹).toMonoidHom).map (MulAut.conj m).toMonoidHom = K := by
-  ext x
-  rw [uc22p22qi_mem_map, uc22p22qi_mem_map]
-  simp only [inv_inv]
-  rw [show m * (m⁻¹ * x * m) * m⁻¹ = x by group]
 
 theorem uc22p22qj_clauseTwo_map {N P P₀ : Subgroup G} {p : ℕ} (m : G)
     (h : CFSG.Open.uniqueFourClauseTwo N P P₀ p) :
@@ -92,7 +89,7 @@ theorem uc22p22qj_clauseTwo_map {N P P₀ : Subgroup G} {p : ℕ} (m : G)
   obtain ⟨h1, h2, h3, ⟨hf, n, hn, ⟨e⟩⟩, h5, h6, h7, h8⟩ := h
   have hinj : Function.Injective (MulAut.conj m).toMonoidHom := (MulAut.conj m).injective
   have hC : centralizer ((P₀.map (MulAut.conj m).toMonoidHom : Subgroup G) : Set G) =
-      (centralizer (P₀ : Set G)).map (MulAut.conj m).toMonoidHom := uc22p22qi_centralizer_map m P₀
+      (centralizer (P₀ : Set G)).map (MulAut.conj m).toMonoidHom := s39a1_conj_r_centralizer_map m P₀
   have hLay : uniqueFourLayer (centralizer ((P₀.map (MulAut.conj m).toMonoidHom : Subgroup G) : Set G)) =
       (uniqueFourLayer (centralizer (P₀ : Set G))).map (MulAut.conj m).toMonoidHom := by
     rw [hC]
@@ -107,7 +104,7 @@ theorem uc22p22qj_clauseTwo_map {N P P₀ : Subgroup G} {p : ℕ} (m : G)
   · intro S hS hSp
     have hS' : S ≤ (centralizer (P₀ : Set G) ⊓
         centralizer (uniqueFourLayer (centralizer (P₀ : Set G)) : Set G)).map (MulAut.conj m).toMonoidHom := by
-      rw [Subgroup.map_inf _ _ _ hinj, ← uc22p22qi_centralizer_map m, ← uc22p22qi_centralizer_map m, ← hLay]
+      rw [Subgroup.map_inf _ _ _ hinj, ← s39a1_conj_r_centralizer_map m, ← s39a1_conj_r_centralizer_map m, ← hLay]
       exact hS
     have hS₀ : S.map (MulAut.conj m).symm.toMonoidHom ≤ centralizer (P₀ : Set G) ⊓
         centralizer (uniqueFourLayer (centralizer (P₀ : Set G)) : Set G) := by
@@ -122,7 +119,7 @@ theorem uc22p22qj_clauseTwo_map {N P P₀ : Subgroup G} {p : ℕ} (m : G)
     have e1 : uniqueFourPrimeCore p (N.map (MulAut.conj m).toMonoidHom) =
         (uniqueFourPrimeCore p N).map (MulAut.conj m).toMonoidHom := uc22p22qj_relPPrimeCore_map p m N
     have e2 : pCoreOf 2 (N.map (MulAut.conj m).toMonoidHom) = (pCoreOf 2 N).map (MulAut.conj m).toMonoidHom :=
-      CFSG.LargeExtraspecial.Bridge.pCoreOf_map 2 (MulAut.conj m) N
+      HardMathSupport.Cooperstein.Transport.pCoreOf_map_mulEquiv 2 (MulAut.conj m) N
     have e3 : uniqueFourPrimeCore p (centralizer ((P₀.map (MulAut.conj m).toMonoidHom : Subgroup G) : Set G)) =
         (uniqueFourPrimeCore p (centralizer (P₀ : Set G))).map (MulAut.conj m).toMonoidHom := by
       rw [hC]
@@ -133,12 +130,12 @@ theorem uc22p22qj_clauseTwo_map {N P P₀ : Subgroup G} {p : ℕ} (m : G)
     refine uc22p22qj_normalizer_map m ?_
     have hY₀P : P₁.map (MulAut.conj m⁻¹).toMonoidHom ≤ P := by
       rintro _ ⟨y, hy, rfl⟩
-      have := uc22p22qi_mem_map.1 (hP₁ hy)
+      have := burnsideJ27_mem_map_conj.1 (hP₁ hy)
       simpa [MulAut.conj_apply, mul_assoc] using this
     refine h8 _ hY₀P (by rw [Subgroup.card_map_of_injective (MulAut.conj m⁻¹).injective]; exact hcard) ?_
     intro heq
     apply hne
-    rw [← uc22p22qj_map_map_inv m P₁, heq]
+    rw [← pairMap_conj_conj_inv m P₁, heq]
 
 theorem uc22p22qj_exists_conj (hU : CFSG.Open.uniqueFourUnique G) {M N : Subgroup G}
     (hM : CFSG.Open.uniqueFourIsMaxTwoLocal M) (hN : CFSG.Open.uniqueFourIsMaxTwoLocal N) {p : ℕ}
@@ -182,7 +179,7 @@ theorem uc22p22qj_exists_pair (hS : Standing4 G) (hU : CFSG.Open.uniqueFourUniqu
   refine ⟨(P' : Subgroup G).map (MulAut.conj g⁻¹).toMonoidHom, P₀'.map (MulAut.conj g⁻¹).toMonoidHom,
     ⟨hp, hPsyl, hcl'.1, hcl'.2.1, ?_⟩, h5, ?_, hcl'⟩
   · intro hle
-    exact hcl'.2.2.2.2.1 ((uc22p22q_layer_le _).trans hle)
+    exact hcl'.2.2.2.2.1 ((RankThreeTheoremC.rankThreeLayer_le _).trans hle)
   · refine ⟨⟨fun a b => ?_⟩⟩
     obtain ⟨x, hx, hxa⟩ := a.2
     obtain ⟨y, hy, hyb⟩ := b.2

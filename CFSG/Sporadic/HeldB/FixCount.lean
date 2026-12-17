@@ -2,6 +2,8 @@ module
 
 public import Mathlib.GroupTheory.Perm.Cycle.Type
 public import CFSG.Monster.B.Co2.PermArr
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Data.Finset.Card
 
 public noncomputable section
 
@@ -12,15 +14,6 @@ open Finset CFSG.Monster.B.Co2
 variable {n : ℕ}
 
 @[expose] def fixCard (x : Equiv.Perm (Fin n)) : ℕ := (univ.filter fun q => x q = q).card
-
-theorem countP_range_eq_card (p : ℕ → Bool) :
-    (List.range n).countP p = ((Finset.range n).filter fun i => p i = true).card := by
-  rw [Finset.card_filter]
-  induction n with
-  | zero => rfl
-  | succ k ih =>
-    rw [List.range_succ, List.countP_append, ih, Finset.sum_range_succ]
-    simp [List.countP_cons]
 
 theorem fixCard_eq_countP {t : Array ℕ} {x : Equiv.Perm (Fin n)} (h : Rep n t x) :
     fixCard x = (List.range n).countP (fun i => t[i]! == i) := by
@@ -38,12 +31,6 @@ theorem fixCard_eq_countP {t : Array ℕ} {x : Equiv.Perm (Fin n)} (h : Rep n t 
     rw [← h ⟨i, hi⟩]
     exact hti
 
-theorem inv_apply_self_perm {α : Type*} (f : Equiv.Perm α) (x : α) : f⁻¹ (f x) = x :=
-  f.symm_apply_apply x
-
-theorem apply_inv_self_perm {α : Type*} (f : Equiv.Perm α) (x : α) : f (f⁻¹ x) = x :=
-  f.apply_symm_apply x
-
 theorem fixCard_conj (c x : Equiv.Perm (Fin n)) : fixCard (c * x * c⁻¹) = fixCard x := by
   unfold fixCard
   refine Finset.card_nbij' (fun q => c⁻¹ q) (fun q => c q) (fun q hq => ?_) (fun q hq => ?_)
@@ -51,12 +38,12 @@ theorem fixCard_conj (c x : Equiv.Perm (Fin n)) : fixCard (c * x * c⁻¹) = fix
   · rw [Finset.mem_coe, Finset.mem_filter] at hq ⊢
     refine ⟨mem_univ _, ?_⟩
     have h := congrArg (⇑c⁻¹) hq.2
-    rwa [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, inv_apply_self_perm] at h
+    rwa [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, pinv_apply_self] at h
   · rw [Finset.mem_coe, Finset.mem_filter] at hq ⊢
     refine ⟨mem_univ _, ?_⟩
-    rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, inv_apply_self_perm, hq.2]
-  · exact apply_inv_self_perm c q
-  · exact inv_apply_self_perm c q
+    rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, pinv_apply_self, hq.2]
+  · exact CFSG.perm_apply_inv_self c q
+  · exact pinv_apply_self c q
 
 theorem card_fixedPoints_eq (x : Equiv.Perm (Fin n)) :
     Fintype.card (Function.fixedPoints x) = fixCard x := by
@@ -93,10 +80,10 @@ theorem sum_fixCard_eq {G : Subgroup (Equiv.Perm (Fin n))} (b : Fin n)
       refine ⟨?_, ?_⟩
       · have := hX x hx.1 h⁻¹ (G.inv_mem hG)
         rwa [inv_inv] at this
-      · rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, hq, hx.2, ← hq, inv_apply_self_perm]
+      · rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, hq, hx.2, ← hq, pinv_apply_self]
     · rw [Finset.mem_coe, Finset.mem_filter] at hx ⊢
       refine ⟨hX x hx.1 h hG, ?_⟩
-      rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, ← hq, inv_apply_self_perm, hx.2]
+      rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, ← hq, pinv_apply_self, hx.2]
     · group
     · group
   calc ∑ x ∈ X, fixCard x = ∑ x ∈ X, ∑ q : Fin n, if x q = q then 1 else 0 := by

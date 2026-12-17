@@ -23,10 +23,6 @@ theorem l34NoFrobeniusFact :
     L34NoFrobeniusFact :=
   L34Facts.noFrobenius
 
-theorem l34GraphInvertCoverFact :
-    L34GraphInvertCoverFact :=
-  L34Facts.l34GraphInvertCoverFact
-
 theorem l34SylowCentralizerFact :
     L34SylowCentralizerFact :=
   L34Facts.sylowCentralizer

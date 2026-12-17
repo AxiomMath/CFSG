@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.D1AlphaListLiftsAlg
 public import CFSG.LieType.Multipliers.U43Action
 public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.UnitaryTauCeti
 public import CFSG.Fischer.Classification.Recognition.PSU6
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -99,10 +100,6 @@ theorem val_su_pow (A : StatedSU 4 3 F9) (k : ℕ) :
       ((A : GL (Fin 4) F9) : Matrix (Fin 4) (Fin 4) F9) ^ k := by
   rw [Subgroup.coe_pow, Units.val_pow_eq_pow_val]
 
-theorem su_ext {A B : StatedSU 4 3 F9}
-    (h : ((A : GL (Fin 4) F9) : Matrix (Fin 4) (Fin 4) F9) = (B : GL (Fin 4) F9)) : A = B :=
-  Subtype.ext (Units.ext h)
-
 theorem exists_smul_of_mk_eq_one {x : StatedSU 4 3 F9} (h : (QuotientGroup.mk x : X₀) = 1) :
     ∃ a : F9, ((x : GL (Fin 4) F9) : Matrix (Fin 4) (Fin 4) F9) = a • 1 := by
   rw [QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf, StatedScalars, MonoidHom.mem_range] at h
@@ -131,7 +128,7 @@ theorem exists_smul_of_mk_eq_one {x : StatedSU 4 3 F9} (h : (QuotientGroup.mk x 
 theorem mk_eq_of_val_eq {A B : StatedSU 4 3 F9}
     (h : ((A : GL (Fin 4) F9) : Matrix (Fin 4) (Fin 4) F9) = (B : GL (Fin 4) F9)) :
     (QuotientGroup.mk A : X₀) = QuotientGroup.mk B := by
-  rw [su_ext h]
+  rw [HardMathSupport.Timmesfeld.Tables.Multiplier.U43Six.ext_matrix h]
 
 theorem mk_mul_eq_mk_mul {A B C D : StatedSU 4 3 F9}
     (h : ((A : GL (Fin 4) F9) : Matrix (Fin 4) (Fin 4) F9) * (B : GL (Fin 4) F9) =

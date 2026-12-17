@@ -21,9 +21,9 @@ theorem Sec6Ctx.zalpha_facts (hc : Sec6Ctx T T₁ n m) {b α : G} (hb2 : b * b =
   have hS3 := hc.sec3
   have hα' : b * α * b ∈ normIn T₁ T := mem_normIn_swap hb2 hswap hα
   have hcomm : α * (b * α * b) = (b * α * b) * α := hS3.cfg.comm_L_L₁ hα hα'
-  have hα2 : α * α = 1 := elemAbelian_mul_self hc.hy.pair.wc.1 (normIn_le _ _ hα)
+  have hα2 : α * α = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hc.hy.pair.wc.1 (normIn_le _ _ hα)
   have hα'2 : (b * α * b) * (b * α * b) = 1 :=
-    elemAbelian_mul_self hS3.cfg.wc₁.1 (normIn_le _ _ hα')
+    Sporadic.Co2Heavy.mul_self_of_isElemAbelian hS3.cfg.wc₁.1 (normIn_le _ _ hα')
   refine ⟨hcomm, ?_, ?_⟩
   · calc (α * (b * α * b)) * (α * (b * α * b))
         = α * ((b * α * b) * α) * (b * α * b) := by group
@@ -72,7 +72,7 @@ theorem Sec6Ctx.mul_zalpha (hc : Sec6Ctx T T₁ n m) {b α : G} (hb2 : b * b = 1
     b * (α * (b * α * b)) = α * b * α := by
   have := hc.finite
   obtain ⟨hcomm, -, -⟩ := hc.zalpha_facts hb2 hswap hα
-  have hα2 : α * α = 1 := elemAbelian_mul_self hc.hy.pair.wc.1 (normIn_le _ _ hα)
+  have hα2 : α * α = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hc.hy.pair.wc.1 (normIn_le _ _ hα)
   calc b * (α * (b * α * b)) = b * ((b * α * b) * α) := by rw [hcomm]
     _ = (b * b) * α * (b * α) := by group
     _ = α * (b * α) := by rw [hb2, one_mul]
@@ -200,7 +200,7 @@ theorem Sec6Ctx.sec74_aux (h66 : Sec66) (h62 : Sec62) (h63 : Sec63)
   by_cases hbU : b ∈ conjSubgroup u₀ T
   · refine ⟨u₀, hbU, ?_⟩
     have hza := hzU a haL
-    have hai : a⁻¹ = a := inv_eq_of_mul_eq_one_right (elemAbelian_mul_self hTab ha)
+    have hai : a⁻¹ = a := inv_eq_of_mul_eq_one_right (Sporadic.Co2Heavy.mul_self_of_isElemAbelian hTab ha)
     have e : a⁻¹ * b * a = (a * (b * a * b)) * b := by
       rw [hai]
       calc a * b * a = a * (b * a * (b * b)) := by rw [hb2, mul_one]; group
@@ -228,7 +228,7 @@ theorem Sec6Ctx.sec74_aux (h66 : Sec66) (h62 : Sec62) (h63 : Sec63)
         have hαD : α ∈ classD T := mem_classD_of_mem (normIn_le _ _ hα) hα1
         have hbz : (u₀⁻¹ * b * u₀) * (u₀⁻¹ * (α * (b * α * b)) * u₀) ∈ classD T := by
           have hαi : α⁻¹ = α := inv_eq_of_mul_eq_one_right
-            (elemAbelian_mul_self hTab (normIn_le _ _ hα))
+            (Sporadic.Co2Heavy.mul_self_of_isElemAbelian hTab (normIn_le _ _ hα))
           have h1' : α * b * α ∈ classD T := by
             have := classD_conj_mul hbD α
             rwa [hαi] at this

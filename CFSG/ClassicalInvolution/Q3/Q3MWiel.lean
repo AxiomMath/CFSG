@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3MProd
 public import CFSG.ClassicalInvolution.Q3.Q3MFin
 import CFSG.Walter.AStar.Subnormal
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -11,12 +13,6 @@ namespace CFSG.ClassicalInvolution.Q3.M
 open scoped MatrixGroups
 
 variable {C : Type*} [Group C]
-
-private theorem factorization_24_three : Nat.factorization 24 3 = 1 := by
-  have h : (24 : ℕ) = 3 * 8 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_self Nat.prime_three,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
 theorem sylow_smul_mem (P : Sylow 3 C) (g x : C) :
     x ∈ ((g • P : Sylow 3 C) : Subgroup C) ↔ g⁻¹ * x * g ∈ (P : Subgroup C) := by
@@ -57,17 +53,6 @@ theorem exists_ne_one_of_card_three {S : Subgroup G} (hS : Nat.card S = 3) :
   have : a ^ Nat.card S = 1 := pow_card_eq_one'
   rw [hS] at this
   simpa using congrArg Subtype.val this
-
-theorem eq_zpowers_of_card_three {S : Subgroup G} (hS : Nat.card S = 3) {y : G} (hy : y ∈ S)
-    (hy1 : y ≠ 1) : S = Subgroup.zpowers y := by
-  have : Finite S := Nat.finite_of_card_ne_zero (by omega)
-  have hy3 : y ^ 3 = 1 := by
-    have : (⟨y, hy⟩ : S) ^ Nat.card S = 1 := pow_card_eq_one'
-    rw [hS] at this
-    simpa using congrArg Subtype.val this
-  have hord : orderOf y = 3 := orderOf_eq_prime hy3 hy1
-  refine (Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr hy) ?_).symm
-  rw [Nat.card_zpowers, hord, hS]
 
 theorem mem_zpowers_of_pow_three {s : G} (hs : s ^ 3 = 1) {y : G} (hy : y ∈ Subgroup.zpowers s) :
     y = 1 ∨ y = s ∨ y = s⁻¹ := by
@@ -118,7 +103,7 @@ theorem sylImg_card {L : Subgroup C} (hL : L.IsSubnormal) {φ : L →* SL(2, ZMo
     rw [Sylow.coe_mapSurjective, hRP]
     rfl
   rw [hS, (R.mapSurjective hφ).card_eq_multiplicity, CFSG.ClassicalInvolution.natCard_sl2Three,
-    factorization_24_three]
+    factorization_24]
   norm_num
 
 omit [Finite C] in

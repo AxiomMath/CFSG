@@ -30,19 +30,19 @@ theorem blockOn_glBlockCentralizer_of_mul_eq_self {U ι F : Type} [Group U] [Fin
   have hse' : e * (s : Matrix ι ι F) = (s : Matrix ι ι F) * e := hcomm_se.eq.symm
   have htoLin : Matrix.toLin' e * Matrix.toLin' e = Matrix.toLin' e := by
     change Matrix.toLin' e ∘ₗ Matrix.toLin' e = Matrix.toLin' e
-    rw [← Matrix.toLin'_mul, he.2.1.eq]
+    rw [Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, he.2.1.eq]
   have hcompl : IsCompl W E := LinearMap.IsIdempotentElem.isCompl htoLin
   have hSW : ∀ w : ι → F, w ∈ W → (s : Matrix ι ι F).mulVec w = w := by
     intro w hw
     change w ∈ LinearMap.range (Matrix.toLin' e) at hw
     rw [LinearMap.mem_range] at hw
     obtain ⟨y, hy⟩ := hw
-    rw [← hy, Matrix.toLin'_apply, Matrix.mulVec_mulVec y (s : Matrix ι ι F) e, hse]
+    rw [← hy, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_mulVec y (s : Matrix ι ι F) e, hse]
   have hSE : ∀ x : ι → F, x ∈ E → (s : Matrix ι ι F).mulVec x ∈ E := by
     intro x hx
     change Matrix.toLin' e x = 0 at hx
     change Matrix.toLin' e ((s : Matrix ι ι F).mulVec x) = 0
-    rw [Matrix.toLin'_apply]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     calc e.mulVec ((s : Matrix ι ι F).mulVec x)
         = (e * (s : Matrix ι ι F)).mulVec x :=
           Matrix.mulVec_mulVec x e (s : Matrix ι ι F)
@@ -50,11 +50,11 @@ theorem blockOn_glBlockCentralizer_of_mul_eq_self {U ι F : Type} [Group U] [Fin
       _ = (s : Matrix ι ι F).mulVec (e.mulVec x) :=
           (Matrix.mulVec_mulVec x (s : Matrix ι ι F) e).symm
       _ = 0 := by
-          rw [show e.mulVec x = 0 from by rwa [← Matrix.toLin'_apply], Matrix.mulVec_zero]
+          rw [show e.mulVec x = 0 from by rwa [← Matrix.mulVecLin_apply, ← Matrix.toLin'_apply'], Matrix.mulVec_zero]
   have hsubE : ∀ v : ι → F, (1 - e).mulVec v ∈ E := by
     intro v
     change Matrix.toLin' e ((1 - e).mulVec v) = 0
-    rw [Matrix.toLin'_apply]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     calc e.mulVec ((1 - e).mulVec v) = (e * (1 - e)).mulVec v :=
           Matrix.mulVec_mulVec v e (1 - e)
       _ = 0 := by
@@ -88,17 +88,18 @@ theorem blockOn_glBlockCentralizer_of_mul_eq_self {U ι F : Type} [Group U] [Fin
       obtain ⟨y, hy⟩ := hw
       refine ⟨U.mulVec y, ?_⟩
       calc Matrix.toLin' e (U.mulVec y)
-          = e.mulVec (U.mulVec y) := Matrix.toLin'_apply e _
+          = e.mulVec (U.mulVec y) := Matrix.mulVecLin_apply e _
         _ = (e * U).mulVec y := Matrix.mulVec_mulVec y e U
         _ = (U * e).mulVec y := by rw [hUe]
         _ = U.mulVec (e.mulVec y) := (Matrix.mulVec_mulVec y U e).symm
-        _ = U.mulVec w := by rw [← Matrix.toLin'_apply e y, hy]
+        _ = U.mulVec w := by rw [← Matrix.mulVecLin_apply e y, ← Matrix.toLin'_apply', hy]
     · intro x hx
       change Matrix.toLin' e x = 0 at hx
       change U.mulVec x = x
       have hfix' : U * (1 - e) = 1 - e := hfix
       have hx' : (1 - e).mulVec x = x := by
-        rw [Matrix.sub_mulVec, Matrix.one_mulVec, ← Matrix.toLin'_apply e x, hx, sub_zero]
+        rw [Matrix.sub_mulVec, Matrix.one_mulVec, ← Matrix.mulVecLin_apply e x, ← Matrix.toLin'_apply', hx,
+          sub_zero]
       calc U.mulVec x = U.mulVec ((1 - e).mulVec x) := by rw [hx']
         _ = (U * (1 - e)).mulVec x := Matrix.mulVec_mulVec x U (1 - e)
         _ = (1 - e).mulVec x := by rw [hfix']
@@ -156,10 +157,10 @@ theorem polar_eq_zero_of_formAdj_eq_self {ι F : Type} [Fintype ι] [DecidableEq
   let G : Matrix ι ι F := LinearMap.toMatrix₂' F (QuadraticMap.polarBilin Q)
   have hww : w = e.mulVec w := by
     obtain ⟨y, rfl⟩ := LinearMap.mem_range.mp hw
-    rw [Matrix.toLin'_apply, Matrix.mulVec_mulVec, he.eq]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, he.eq]
   have hx' : e.mulVec x = 0 := by
     have h := LinearMap.mem_ker.mp hx
-    rwa [Matrix.toLin'_apply] at h
+    rwa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] at h
   have htrans : Matrix.transpose e * G = G * e := by
     have h1 : G⁻¹ * Matrix.transpose e * G = e := by
       simpa [G, formAdj, Matrix.map_id] using hadj

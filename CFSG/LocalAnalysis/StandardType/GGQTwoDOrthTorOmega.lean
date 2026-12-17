@@ -327,7 +327,7 @@ private theorem plh_factor_ge_four (E : QuadExt F K (unitaryInvolution K 2 1))
       exists_label_rawDatum_of_lieModel hZ hmodel
     have hprops := plh_label_props ha4 (Or.inl htag) hrank hdeg
     exact ⟨lab, hΛ,
-      ggHasLabel_of_mulEquiv (CFSG.RankThree.PartOne.Sec66T.centerQuotientEquivSelf hZ).symm hraw,
+      ggTP_hasLabel_of_mulEquiv (CFSG.RankThree.PartOne.Sec66T.centerQuotientEquivSelf hZ).symm hraw,
       hprops.1, hprops.2.1, hprops.2.2⟩
   · have hirr := plh_hirr E hF
     have e := Qn.isometryEquivQuadMinus E ho hirr
@@ -339,7 +339,7 @@ private theorem plh_factor_ge_four (E : QuadExt F K (unitaryInvolution K 2 1))
       exists_label_rawDatum_of_lieModel hZ hmodel
     have hprops := plh_label_props ha4 (Or.inr htag) hrank hdeg
     exact ⟨lab, hΛ,
-      ggHasLabel_of_mulEquiv (CFSG.RankThree.PartOne.Sec66T.centerQuotientEquivSelf hZ).symm hraw,
+      ggTP_hasLabel_of_mulEquiv (CFSG.RankThree.PartOne.Sec66T.centerQuotientEquivSelf hZ).symm hraw,
       hprops.1, hprops.2.1, hprops.2.2⟩
 
 theorem torOmega_factor (E : QuadExt F K (unitaryInvolution K 2 1)) (hF : Nat.card F = 2)

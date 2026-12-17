@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.FiveCatEvenBasic
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafEven
+import CFSG.Shared.Adapters.WholeGroupLayer
 
 public section
 
@@ -63,7 +64,7 @@ theorem oddCore_eq_bot_of_evenLie
     (hL : Blueprint.LieModel S τ n 2 f) {t : S} (ht : orderOf t = 2) :
     CFSG.oddCore (centralizer ({t} : Set S)) = ⊥ := by
   by_contra hcore
-  have hFt : GeneralizedFitting.subgroup S = ⊤ := generalizedFitting_subgroup_eq_top_of_simple
+  have hFt : GeneralizedFitting.subgroup S = ⊤ := GSLit.generalizedFitting_eq_top_of_simple
   have hF : CFSG.generalizedFitting S = GeneralizedFitting.subgroup S :=
     CFSG.generalizedFitting_eq_componentClassification S
   let eF : GeneralizedFitting.subgroup S ≃* S := (MulEquiv.subgroupCongr hFt).trans topEquiv

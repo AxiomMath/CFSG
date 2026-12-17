@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.ExcOuter
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.OutTriD4
 public import CFSG.HardMathSupport.Dickson.Sec6.I923Fam.D4Aux.Normal
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -44,7 +45,7 @@ theorem noL34Layer_entrywiseAdjointAut_D4 {d : ℕ} (hd : 1 ≤ d) {K : Type} [F
     (σ : K ≃+* K) (hk : Nat.card (fixSubfield σ) = 2 ^ d) :
     NoL34Layer (entrywiseAdjointAut Tag.D4 σ) := by
   have : Finite ↥(fixSubfield σ) := Subtype.finite
-  obtain ⟨hs, hnab⟩ := isSimple_adjointD4 (fixSubfield σ)
+  obtain ⟨hs, hnab⟩ := MovingAround.Inputs141d.isSimpleGroup_adjointGroup_D4' (fixSubfield σ)
   exact noL34Layer_entrywise σ hs hnab fun h =>
     not_isLThreeFour_of_lieModel_two (lieModel_adjointD4 Nat.prime_two hd (fixSubfield σ) hk)
       (by decide) h
@@ -107,10 +108,10 @@ theorem noL34Layer_of_fieldType {f : ℕ} (hf : 1 ≤ f)
   have : CharP K 2 := CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic
     Nat.prime_two hf hK
   obtain ⟨d, T, hd0, hdf, hT, hT3, hσT⟩ := exists_frobenius_of_cube Nat.prime_two hf K hK σ hσ3 hσ1
-  rw [d4Graph_zero, mul_one] at hαeq
+  rw [LocalTwoBalance.Cross.d4Graph_zero_f, mul_one] at hαeq
   have hK4 : 4 ≤ Nat.card K := by
     rw [hK]
-    exact four_le_card Nat.prime_two (by omega)
+    exact four_le_pow_of_two_le Nat.prime_two (by omega)
   have hKd : Nat.card K = (2 ^ d) ^ 3 := by rw [hK, ← pow_mul, hdf]
   have hfix : Nat.card (fixSubfield T) = 2 ^ d :=
     CFSG.RankThree.PartOne.KGD.card_fixSubfield_cube Nat.prime_two hd0 hKd T hT
@@ -151,7 +152,7 @@ theorem noL34Layer_of_graphFieldType {f : ℕ} (hf : 1 ≤ f)
     hK σ hord
   have hK4 : 4 ≤ Nat.card K := by
     rw [hK]
-    exact four_le_card Nat.prime_two (by omega)
+    exact four_le_pow_of_two_le Nat.prime_two (by omega)
   have hKe : Nat.card K = (2 ^ e) ^ 3 := by rw [hK, ← pow_mul, hef]
   have hε' : ε = 1 ∨ ε = 2 := by omega
   rcases hσT with hσ | hσ
@@ -186,7 +187,7 @@ theorem noL34Layer_of_graphType {f : ℕ} (hf : 1 ≤ f) (K : Type) [Field K] [F
   obtain ⟨K₃, _, _, Fr, hK₃, hFr, φ, hφ3, hφout, ⟨e⟩⟩ :=
     CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.D4Dual.exists_dual_fixEquiv hf K hK α
       hα3 g a hε hαeq
-  have := finite_graphFixedRootGroup_D4 Fr
+  have := Bal207.Fam3D42.finite_graphFixedRootGroup Fr
   rcases noL34Layer_three_D4_outer_two hf hK₃ Fr hFr φ hφ3 hφout with h2 | hno
   · exact Or.inl h2
   · exact Or.inr (noL34Layer_of_fixEquiv e hno)

@@ -25,7 +25,6 @@ public import CFSG.HardMathSupport.Seitz.G2Anisotropic.ExceptionsTransport.Famil
 public import CFSG.HardMathSupport.Seitz.G2Noninner.Descent.OddNeThree
 public import CFSG.HardMathSupport.Seitz.G2Noninner.SubfieldPair.Final
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Basic
-public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Certs
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.KacDAll
 public import CFSG.HardMathSupport.Timmesfeld.Balance.Alt.Setup
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerTwE6ThreeDiag
@@ -68,18 +67,13 @@ public import CFSG.LocalAnalysis.SeitzReduction.F4PilotXiCaseLTorus
 public import CFSG.Monster.GMS.Fi23Gen
 public import CFSG.Monster.GMS.Fi23GenIso
 public import CFSG.Monster.GMS.Fi23GenSix
-public import CFSG.Monster.GMS.LeechCoh
 public import CFSG.Monster.GMS.LeechCohGroup
 public import CFSG.Monster.GMS.S365Center
-public import CFSG.Monster.GMS.S37
 public import CFSG.Monster.GMS.S4Assembly
-public import CFSG.Monster.GMS.S4CohB
 public import CFSG.Monster.GMS.S5Inputs
 public import CFSG.Quasithin.Background.B216Quotient
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Dihedral
 public import CFSG.Quasithin.Background.E3OffenderB
-public import CFSG.Quasithin.EmptyFaithful.S14117
 public import CFSG.Quasithin.EmptyFaithful.S14117Coprime
 public import CFSG.Quasithin.EmptyFaithful.S14117Rank
 public import CFSG.Quasithin.EmptyFaithful.S1414Defs
@@ -132,13 +126,8 @@ public import CFSG.SignalizerFunctorTheorem.CatalogBridge.NormalFormStabilizer
 public import CFSG.SignalizerFunctorTheorem.CatalogBridge.StabilizerLift
 public import CFSG.Sporadic.Co1.Module.Co2Stab
 public import CFSG.Sporadic.J4.QT2LocProof
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
-public import Certificates.Certificate10050
 public import Certificates.Certificate16005
 public import Certificates.Certificate17002
 public import Certificates.Certificate17951
@@ -154,6 +143,13 @@ public import Certificates.Certificate3179
 public import Certificates.Certificate8117
 public import Certificates.Certificate8160
 public import Certificates.Certificate9124
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
+public import CFSG.RankThree.PartOne.KE.TitsFiveCheckInputs
+public import CFSG.LocalAnalysis.ComponentClassification.AschbacherShapeExclusionTools
+public import CFSG.Monster.GMS.S46A12
+public import CFSG.Monster.GMS.S4FamilyTwoB
 
 public section
 
@@ -281,7 +277,7 @@ theorem twisted_setup_plus
       rw [MulAut.conj_apply]
       simp
     have hσ' : ∀ c : K, σ.toRingHom c = c ^ 2 ^ f := fun c => by
-      rw [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom]
+      rw [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe]
       exact hσ c
     have hbC : b ∈ Subgroup.centralizer
         ((twistedE6RootGroup K σ).map (baseChangeGL (algebraMap K L))) := by

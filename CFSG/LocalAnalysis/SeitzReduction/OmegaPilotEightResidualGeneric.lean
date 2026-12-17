@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotResidualRigid
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -11,7 +14,7 @@ open CFSG.Quasithin (perfectCore perfectCore_le le_perfectCore_of_perfect perfec
   map_perfectCore)
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
 open LinearPilot (autFixSubgroup mem_autFixSubgroup conjChart conjChart_apply conjugateToSelf
-  coe_conjugateToSelf coe_conjugateToSelf_symm mem_conjugate_iff_mul_mul_inv_mem)
+  coe_conjugateToSelf coe_conjugateToSelf_symm)
 
 section Chart
 
@@ -137,7 +140,7 @@ theorem exists_conj_eq_mul_of_fp_ne_one_E (hset : StandardSetting G L)
     refine hfp ?_
     have hC := (E6Pilot.normalizerAut_eq_one_iff e _).1 h1'
     have hmem : g * t * g⁻¹ ∈ zpowers t := hKt ▸ mem_inf.2 ⟨hC, hgtC⟩
-    rcases F4Pilot.eq_one_or_eq_of_mem_zpowers ht hmem with h4 | h4
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements ht hmem with h4 | h4
     · exfalso
       have h0 : t = 1 := by
         have e1 : t = g⁻¹ * (g * t * g⁻¹) * g := by group
@@ -167,7 +170,7 @@ theorem exists_conj_eq_mul_of_fp_ne_one_E (hset : StandardSetting G L)
   have hyL' : y ∈ L' := by
     rw [← hzy]
     exact (e'.symm z).2
-  have hgyL : g * y * g⁻¹ ∈ L := mem_conjugate_iff_mul_mul_inv_mem.1 hyL'
+  have hgyL : g * y * g⁻¹ ∈ L := GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 hyL'
   refine ⟨g * φ₁ m * g⁻¹, ⟨g * y * g⁻¹, hgyL⟩, ?_, ?_⟩
   · have hzy' : ((e'.symm z : L') : G) = y := hzy
     have h1 : (⟨g * y * g⁻¹, hgyL⟩ : L) = conjugateToSelf L g (e'.symm z) :=
@@ -387,7 +390,7 @@ theorem exists_conj_eq_mul_of_residual_E (hset : SeitzSetting G L)
           exact h4
         have hfp'' : fp ⟨_, htE⟩ = 1 :=
           hfp1 δ _ hgt' ⟨g⁻¹, by rw [inv_inv]⟩ htE
-        have hC1 := conj_not_mem_centralizer' ht hKt hgtC hne
+        have hC1 := LinearPilot.conj_not_mem_centralizer ht hKt hgtC hne
         have hC2 : g * t * g⁻¹ ∉ centralizer (L : Set G) := by
           have hg' : (g⁻¹)⁻¹ * t * g⁻¹ ∈ centralizer ({t} : Set G) := by
             rw [inv_inv]
@@ -398,7 +401,7 @@ theorem exists_conj_eq_mul_of_residual_E (hset : SeitzSetting G L)
             apply hne
             calc g⁻¹ * t * g = g⁻¹ * (g * t * g⁻¹) * g := by rw [h]
               _ = t := by group
-          have h7 := conj_not_mem_centralizer' ht hKt hg' hne'
+          have h7 := LinearPilot.conj_not_mem_centralizer ht hKt hg' hne'
           rwa [inv_inv] at h7
         have hα₁2 := normalizerAut_sq_eq_one' e (hCN hgtC) (LinearPilot.conj_mul_conj_eq_one ht g)
         have hα₂2 : (δ * E6Pilot.normalizerAut e ⟨g * t * g⁻¹, hCN hgt'⟩ * δ⁻¹) ^ 2 = 1 := by
@@ -424,7 +427,7 @@ theorem exists_conj_eq_mul_of_residual_E (hset : SeitzSetting G L)
         rw [hFOR]
         exact hst _ _ (hSE _ hgy) hyE
   have := hset.standardSetting.simple
-  exact CFSG.SeitzReduction.RankOne.Endings.not_exists_normal_index_two
+  exact not_exists_normal_index_two
     hset.standardSetting.nonab ⟨N, hN, hNi⟩
 
 end Residual

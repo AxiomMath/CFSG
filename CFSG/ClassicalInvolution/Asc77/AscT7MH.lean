@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT7MG
 import CFSG.ClassicalInvolution.Orders.OrthogonalNeg
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -34,11 +35,11 @@ theorem twinSqAlpha_odd (hp2 : p ≠ 2) (hq : 5 ≤ p ^ e) {n : ℕ}
     isPerfect_spinGroup_quadOdd h2 hn3
   have hperf := Gaps.fundPerfect_modelUniv hp2 (t := .POmegaOdd) (n := n) (e := e) trivial hadm
     (by omega)
-  have hnc := fund_noncentral_modelUniv (p := p) (e := e) (t := .POmegaOdd) (n := n) trivial hadm
+  have hnc := S28.fund_noncentral_center (p := p) (f := e) (t := .POmegaOdd) (n := n) trivial hadm
     (by simp)
   show TwinSqAlphaOn .POmegaOdd ⟨spinGroup (quadOdd n (GaloisField p e)),
     oddDatum n (GaloisField p e)⟩
-  refine twinSqAlphaOn_of_spin_neg hodd (five_le_card_galoisField hq)
+  refine twinSqAlphaOn_of_spin_neg hodd (five_le_card_gf hq)
     (nondegenerate_polarBilin_quadOdd n _ h2) (range_spinAction_quadOdd h2 hn3)
     (centerScalar_quadOdd h2 hn3) (by omega) (neg_not_mem_elementaryGroup_quadOdd h2 hn3)
     (fun F₁ F₂ h => ?_) (fun H _ _ ψ hψ => liftSim_quadOdd hp2 hn3 he ψ hψ) _
@@ -65,11 +66,11 @@ theorem twinSqAlpha_minus_of_nonsq (hp2 : p ≠ 2) (hq : 5 ≤ p ^ e) {n : ℕ}
       (minusCoeffs p e).2)) := isPerfect_spinGroup_quadMinus hn4 (minusCoeffs_irr p e)
   have hperf := Gaps.fundPerfect_modelUniv hp2 (t := .POmegaMinus) (n := n) (e := e) trivial hadm
     (by omega)
-  have hnc := fund_noncentral_modelUniv (p := p) (e := e) (t := .POmegaMinus) (n := n) trivial
+  have hnc := S28.fund_noncentral_center (p := p) (f := e) (t := .POmegaMinus) (n := n) trivial
     hadm (by simp)
   show TwinSqAlphaOn .POmegaMinus ⟨spinGroup (quadMinus n (GaloisField p e)
     (minusCoeffs p e).1 (minusCoeffs p e).2), Twisted.minusDatum n (minusCoeffs_irr p e)⟩
-  exact twinSqAlphaOn_of_spin_neg hodd (five_le_card_galoisField hq)
+  exact twinSqAlphaOn_of_spin_neg hodd (five_le_card_gf hq)
     (nondegenerate_polarBilin_quadMinus_of_finite n _ (minusCoeffs_irr p e))
     (range_spinAction_quadMinus hn4 (minusCoeffs_irr p e))
     (centerScalar_quadMinus hn4 (minusCoeffs_irr p e)) (by omega)
@@ -94,7 +95,7 @@ theorem twinSqAlpha_plus_of_nonsq (hp2 : p ≠ 2) (hq : 5 ≤ p ^ e) {n : ℕ}
     isPerfect_spinGroup_quadPlus hn3
   have hperf := Gaps.fundPerfect_modelUniv hp2 (t := .POmegaPlus) (n := n) (e := e) trivial hadm
     (by omega)
-  have hnc := fund_noncentral_modelUniv (p := p) (e := e) (t := .POmegaPlus) (n := n) trivial hadm
+  have hnc := S28.fund_noncentral_center (p := p) (f := e) (t := .POmegaPlus) (n := n) trivial hadm
     (by simp)
   have key : ∀ M : LieUniversal, M = ⟨spinGroup (quadPlus n (GaloisField p e)),
       plusDatum n (GaloisField p e) hn3⟩ →
@@ -103,7 +104,7 @@ theorem twinSqAlpha_plus_of_nonsq (hp2 : p ≠ 2) (hq : 5 ≤ p ^ e) {n : ℕ}
         TwinSqAlphaOn .POmegaPlus M := by
     intro M hM hperf hnc
     subst hM
-    refine twinSqAlphaOn_of_spin_neg hodd (five_le_card_galoisField hq)
+    refine twinSqAlphaOn_of_spin_neg hodd (five_le_card_gf hq)
       (nondegenerate_polarBilin_quadPlus n _) (range_spinAction_quadPlus hn3)
       (centerScalar_quadPlus hn3) (by omega)
       (fun hmem => hns ((neg_mem_elementaryGroup_quadPlus_iff h2 hn3).mp hmem))

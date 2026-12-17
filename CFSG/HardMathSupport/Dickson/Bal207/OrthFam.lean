@@ -13,6 +13,7 @@ import CFSG.HardMathSupport.Dickson.Bal207.OrthInnerField
 import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentA6ClOmegaPlus
 import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7StdOm8Neg
 import CFSG.RankThree.PartOne.KC.OrthogonalD4WitnessTransport
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -59,11 +60,6 @@ open CFSG.ComponentClassification.GSThmB.Catalog7Std.Om8 (not_isPlusType_coordin
         B ≤ Subgroup.normalizer (J : Set X) → IsLieQuot ↥J IsD4EightIdx →
           NoTrialityOn NonSemilinD4Eight (B.subgroupOf (Subgroup.centralizer ({a} : Set X)))
             (J.subgroupOf (Subgroup.centralizer ({a} : Set X)))
-
-theorem mulAut_congr_conj {S S' : Type*} [Group S] [Group S'] (e : S ≃* S') (s : S) :
-    MulAut.congr e (MulAut.conj s) = MulAut.conj (e s) := by
-  ext y
-  simp [MulAut.congr_apply, MulAut.conj_apply]
 
 theorem compShape_of_unique {T : ∀ (Q : Type) [Group Q], Prop} {S : Type} [Group S]
     {β : MulAut S} (hl : PerfectInLayer β)
@@ -131,7 +127,7 @@ theorem compShapeOn_top_of_model (hInner : OrthInnerShapeInput) (hU2 : OrthInner
       rcases hf with rfl | rfl
       · exact Or.inl (by rw [hF]; norm_num)
       · exact Or.inr (by rw [hF]; norm_num)
-    have hes : MulAut.conj (e s) = MulAut.congr e (MulAut.conj s) := (mulAut_congr_conj e s).symm
+    have hes : MulAut.conj (e s) = MulAut.congr e (MulAut.conj s) := (congr_conj_eq e s).symm
     have h1 : MulAut.conj (e s) ≠ 1 := by
       rw [hes]
       intro h

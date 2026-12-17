@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Recognition.CertTitsJTable
 public import CFSG.Quasithin.Recognition.CertTitsTwoLocal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public noncomputable section
 
@@ -74,7 +75,7 @@ theorem titsH_flag_orbit
     exact h1.symm
   have hcard : Set.ncard (MulAction.orbit titsH (0 : Fin 8775)) = 5 := by
     have h1 := Subgroup.card_mul_index (titsS.subgroupOf titsH)
-    rw [card_subgroupOf_eq titsS_le_titsH, titsQS_facts.2.2.2, titsQH_facts.2.2.2] at h1
+    rw [natCard_subgroupOf titsS_le_titsH, titsQS_facts.2.2.2, titsQH_facts.2.2.2] at h1
     have h2 : (titsS.subgroupOf titsH).index = 5 := by omega
     rw [← MulAction.index_stabilizer titsH (0 : Fin 8775), hstab, h2]
   have heq : MulAction.orbit titsH (0 : Fin 8775) = titsF5 :=
@@ -88,11 +89,11 @@ theorem pCoreOf_titsH_le_titsS
     : pCoreOf 2 titsH ≤ titsS := by
   have hSp : IsPGroup 2 (titsS.subgroupOf titsH) :=
     IsPGroup.of_card (n := 11) (by
-      rw [card_subgroupOf_eq titsS_le_titsH, titsQS_facts.2.2.2]
+      rw [natCard_subgroupOf titsS_le_titsH, titsQS_facts.2.2.2]
       norm_num)
   have hidx : ¬ 2 ∣ (titsS.subgroupOf titsH).index := by
     have h := Subgroup.card_mul_index (titsS.subgroupOf titsH)
-    rw [card_subgroupOf_eq titsS_le_titsH, titsQS_facts.2.2.2, titsQH_facts.2.2.2] at h
+    rw [natCard_subgroupOf titsS_le_titsH, titsQS_facts.2.2.2, titsQH_facts.2.2.2] at h
     have : (titsS.subgroupOf titsH).index = 5 := by omega
     rw [this]
     decide
@@ -153,7 +154,7 @@ theorem pCoreOf_titsH
 
 theorem titsVertexFacts
     : TitsLikeVertexFacts titsH titsN := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hC⟩ := jModel_check
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hC⟩ := Certificates.certificate8073
   exact titsLikeVertexFacts_of_table jVTable hC jC jC_mem jC_pow_five jEl_cc jGen jGen_mem jEl_cj
 
 end CFSG.Quasithin

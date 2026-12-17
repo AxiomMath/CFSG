@@ -37,7 +37,7 @@ theorem invariant_action_commutator_normalized (parent : Subgroup GroupType)
   let _action := invariantSubgroupAction parent invariant
   let internal := actionCommutator (ActorType := ActorType) (GroupType := parent)
   let _normal : internal.Normal := action_commutator_normal
-  have formula := normalizer_subtype_map parent internal
+  have formula := subgroup_normalizer_map parent internal
   rw [Subgroup.normalizer_eq_top, ← MonoidHom.range_eq_map, Subgroup.range_subtype] at formula
   exact formula.le.trans inf_le_right
 

@@ -19,7 +19,7 @@ theorem asc82Fact107c_of_pockets
   have hK2 := hctx.pocket2
   have hzL : z ∈ L := (Subgroup.mem_inf.1 (hK1.2.1 hK1.1)).1
   have hzP : z ∈ centerIn (S ⊓ L) :=
-    mem_centerIn_iff.2 ⟨Subgroup.mem_inf.2 ⟨hctx.mem_S, hzL⟩, fun y hy =>
+    sec5_mem_centerIn_iff.2 ⟨Subgroup.mem_inf.2 ⟨hctx.mem_S, hzL⟩, fun y hy =>
       (hctx.central y (Subgroup.mem_inf.1 hy).1).symm⟩
   obtain ⟨F, hFP, hQL, hQ⟩ := exists_frame_Q32 hP5 hL hP hzP hz2 hK1 hK2 hctx.ne
   have ht2 : orderOf t = 2 := hctx.involution

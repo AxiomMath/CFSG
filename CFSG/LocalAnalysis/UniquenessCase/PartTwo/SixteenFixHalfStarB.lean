@@ -41,7 +41,7 @@ theorem s16fh_delta_le_two_of_star_sum
       (wTil ⊥ V h.isElemAbelian L ⊓ (s16fhKappa D h).ker) 2 :=
     s16fh_sumOfNat_pull (s16fhKappa D h) hP hsum'
   have hrk := hAlt (Vtil ⊥ V h.isElemAbelian)
-    (s15_Infra_vtil_sq_eq_one (⊥ : Subgroup G) V h.isElemAbelian)
+    (s15_LP_vtil_sq_eq_one (⊥ : Subgroup G) V h.isElemAbelian)
     (lBar ⊥ V h.isElemAbelian L) (wTil ⊥ V h.isElemAbelian L)
     (wTil ⊥ V h.isElemAbelian L ⊓ (s16fhKappa D h).ker) n hn6 hn8 hLn
     (s16fh_wTil_stable D h) (s16fh_wTil_comm D h) (s16fh_ker_wTil_le_fixV D h) hsum''

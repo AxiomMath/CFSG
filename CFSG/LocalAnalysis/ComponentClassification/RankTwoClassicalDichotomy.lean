@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalSetup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -11,45 +16,15 @@ open CFSG.ComponentClassification.AS76b CFSG.Goldschmidt AS76b.Lemma36
 
 variable {G : Type} [Group G]
 
-theorem rightConjugate_le_iff {Q S : Subgroup G} {x : G} :
-    rightConjugate Q x ≤ S ↔ Q ≤ rightConjugate S x⁻¹ := by
-  constructor
-  · intro h q hq
-    rw [mem_rightConjugate_iff]
-    apply h
-    rw [mem_rightConjugate_iff]
-    simpa [mul_assoc] using hq
-  · intro h z hz
-    rw [mem_rightConjugate_iff] at hz
-    have := h hz
-    rw [mem_rightConjugate_iff] at this
-    simpa [mul_assoc] using this
-
 theorem rightConjugate_le_rightConjugate_iff {Q S : Subgroup G} {x : G} :
     rightConjugate Q x ≤ rightConjugate S x ↔ Q ≤ S := by
-  rw [rightConjugate_le_iff, rightConjugate_mul, mul_inv_cancel, rightConjugate_one]
-
-theorem rightConjugate_rightConjugate_inv (Q : Subgroup G) (x : G) :
-    rightConjugate (rightConjugate Q x) x⁻¹ = Q := by
-  rw [rightConjugate_mul, mul_inv_cancel, rightConjugate_one]
-
-theorem rightConjugate_inv_rightConjugate (Q : Subgroup G) (x : G) :
-    rightConjugate (rightConjugate Q x⁻¹) x = Q := by
-  rw [rightConjugate_mul, inv_mul_cancel, rightConjugate_one]
+  rw [Asc76.Sec4.rightConjugate_le_iff, rightConjugate_mul, mul_inv_cancel, rightConjugate_one]
 
 theorem rightConjugate_zpowers (y x : G) :
     rightConjugate (zpowers y) x = zpowers (x⁻¹ * y * x) := by
   rw [rightConjugate, MonoidHom.map_zpowers]
   congr 1
   simp
-
-theorem rightConjugate_sup (Q S : Subgroup G) (x : G) :
-    rightConjugate (Q ⊔ S) x = rightConjugate Q x ⊔ rightConjugate S x :=
-  Subgroup.map_sup _ _ _
-
-theorem rightConjugate_inf (Q S : Subgroup G) (x : G) :
-    rightConjugate (Q ⊓ S) x = rightConjugate Q x ⊓ rightConjugate S x :=
-  Subgroup.map_inf_eq _ _ _ (MulAut.conj x⁻¹).injective
 
 theorem sec3W_rightConjugate (R T : Subgroup G) (x : G) :
     sec3W (rightConjugate R x) (rightConjugate T x) = rightConjugate (sec3W R T) x := by
@@ -62,12 +37,12 @@ theorem sec3W_rightConjugate (R T : Subgroup G) (x : G) :
       group
     rw [h1]
     refine map_mono (le_sec3W ?_)
-    rw [← rightConjugate_sup, centralizer_rightConjugate, h1,
+    rw [← AS81.rightConjugate_sup, centralizer_rightConjugate, h1,
       rightConjugate_le_rightConjugate_iff] at hy
     exact hy
-  · rw [rightConjugate_le_iff]
+  · rw [Asc76.Sec4.rightConjugate_le_iff]
     refine iSup₂_le fun z hz => ?_
-    rw [← rightConjugate_le_iff]
+    rw [← Asc76.Sec4.rightConjugate_le_iff]
     have h1 : rightConjugate (rightConjugate R z) x =
         rightConjugate (rightConjugate R x) (x⁻¹ * z * x) := by
       rw [rightConjugate_mul, rightConjugate_mul]
@@ -75,7 +50,7 @@ theorem sec3W_rightConjugate (R T : Subgroup G) (x : G) :
       group
     rw [h1]
     refine le_sec3W ?_
-    rw [← h1, ← rightConjugate_sup, centralizer_rightConjugate,
+    rw [← h1, ← AS81.rightConjugate_sup, centralizer_rightConjugate,
       rightConjugate_le_rightConjugate_iff]
     exact hz
 
@@ -93,9 +68,9 @@ theorem sec3V_rightConjugate (R T : Subgroup G) (x : G) :
     rw [sec3W_rightConjugate, centralizer_rightConjugate, h1,
       rightConjugate_le_rightConjugate_iff] at hy
     exact hy
-  · rw [rightConjugate_le_iff]
+  · rw [Asc76.Sec4.rightConjugate_le_iff]
     refine iSup₂_le fun z hz => ?_
-    rw [← rightConjugate_le_iff]
+    rw [← Asc76.Sec4.rightConjugate_le_iff]
     have h1 : rightConjugate (rightConjugate R z) x =
         rightConjugate (rightConjugate R x) (x⁻¹ * z * x) := by
       rw [rightConjugate_mul, rightConjugate_mul]
@@ -133,28 +108,12 @@ theorem sec3V_symm {R T : Subgroup G} {w : G} (hT : T = rightConjugate R w) :
     rw [h1]
     exact le_sec3V hz
 
-theorem mem_normalizer_sup {H K : Subgroup G} {x : G} (hH : x ∈ normalizer (H : Set G))
-    (hK : x ∈ normalizer (K : Set G)) : x ∈ normalizer ((H ⊔ K : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff_map_conj_eq] at hH hK ⊢
-  rw [Subgroup.map_sup, hH, hK]
-
-theorem mem_centralizer_sup {H K : Subgroup G} {x : G} (hH : x ∈ centralizer (H : Set G))
-    (hK : x ∈ centralizer (K : Set G)) : x ∈ centralizer ((H ⊔ K : Subgroup G) : Set G) := by
-  have h : zpowers x ≤ centralizer ((H ⊔ K : Subgroup G) : Set G) := by
-    rw [le_centralizer_iff]
-    refine sup_le ?_ ?_
-    · rw [← le_centralizer_iff, zpowers_le]
-      exact hH
-    · rw [← le_centralizer_iff, zpowers_le]
-      exact hK
-  exact h (mem_zpowers x)
-
 theorem _root_.CFSG.ComponentClassification.AS76b.Lemma36.ConjData.rightConjugate [Finite G]
     {V Q B : Subgroup G} {y : G} (d : ConjData V Q B y) (x : G) :
     ConjData (rightConjugate V x) (rightConjugate Q x) (rightConjugate B x) (x⁻¹ * y * x) where
   elem := isElemAbelian_rightConjugate d.elem x
   le := map_mono d.le
-  sup_eq := by rw [← rightConjugate_inf, ← rightConjugate_sup, d.sup_eq]
+  sup_eq := by rw [← AschbacherTheorem3.rightConjugate_inf, ← AS81.rightConjugate_sup, d.sup_eq]
   le_centralizer := by
     rw [centralizer_rightConjugate]
     exact map_mono d.le_centralizer
@@ -170,7 +129,7 @@ theorem _root_.CFSG.ComponentClassification.AS76b.Lemma36.ConjData.rightConjugat
     exact d.odd
   trans := by
     intro b hb c hc' hb1 hc1
-    rw [← rightConjugate_inf, mem_rightConjugate_iff] at hb hc'
+    rw [← AschbacherTheorem3.rightConjugate_inf, mem_rightConjugate_iff] at hb hc'
     obtain ⟨k, hk⟩ := d.trans _ hb _ hc' (by simpa using hb1) (by simpa using hc1)
     refine ⟨k, ?_⟩
     have h1 : (x⁻¹ * y * x) ^ k = x⁻¹ * y ^ k * x := by
@@ -232,7 +191,7 @@ theorem exists_mul_of_mem {p y : G} {J : Subgroup G} (hJ : JData A R T p J y) {z
     (hs : s ∈ rightConjugate R z) : ∃ r ∈ R, r⁻¹ * s ∈ A ⊓ centralizer (J : Set G) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hSR : rightConjugate R z ≤ centralizer (R : Set G) :=
-    hz.trans (centralizer_le fun r hr => mem_sup_left hr)
+    hz.trans (centralizer_le fun r hr => Subgroup.mem_sup_left hr)
   have hSAK := conj_le_sup_centralizer (lemma33Two_of h32 h4 h34) hc.hyp hc.sylowR ⟨z, rfl⟩ hSR
   have hRS : IsPGroup 2 ↥(R ⊔ rightConjugate R z) :=
     IsPGroup.to_sup_of_normal_left' hc.sylowR.isPGroup (hc.sylowR.isPGroup.map _)
@@ -240,7 +199,7 @@ theorem exists_mul_of_mem {p y : G} {J : Subgroup G} (hJ : JData A R T p J y) {z
   have hle := le_sup_of_isSylowOf (centralizer_le_normalizer _) hc.sylowR le_sup_left hRS
     (sup_le (hc.sylowR.le.trans le_sup_right) hSAK)
   have hRA : R ≤ normalizer (A : Set G) := hc.sylowR.le.trans (centralizer_le_normalizer _)
-  have hs' : s ∈ ((R ⊔ A : Subgroup G) : Set G) := hle (mem_sup_right hs)
+  have hs' : s ∈ ((R ⊔ A : Subgroup G) : Set G) := hle (Subgroup.mem_sup_right hs)
   rw [coe_mul_of_left_le_normalizer_right R A hRA] at hs'
   obtain ⟨r, hr, a, ha, rfl⟩ := hs'
   refine ⟨r, hr, ?_⟩
@@ -248,9 +207,9 @@ theorem exists_mul_of_mem {p y : G} {J : Subgroup G} (hJ : JData A R T p J y) {z
   obtain ⟨t, ht, hρ⟩ := hJ.aPart_mem
   have hsC := hz hs
   have hst : Commute (r * a) t :=
-    (mem_centralizer_iff.mp hsC t (mem_sup_right ht)).symm
+    (mem_centralizer_iff.mp hsC t (Subgroup.mem_sup_right ht)).symm
   have hsρ : Commute (r * a) (t⁻¹ * p) :=
-    (mem_centralizer_iff.mp hsC _ (mem_sup_left hρ)).symm
+    (mem_centralizer_iff.mp hsC _ (Subgroup.mem_sup_left hρ)).symm
   have hrt : Commute r t := (hc.commute_T_R ht hr).symm
   have hrρ : Commute r (t⁻¹ * p) := hc.commute_R h32 hr hρ
   have hat : Commute a t := by
@@ -385,7 +344,7 @@ theorem inf_sec3V_le {p y : G} {J : Subgroup G} (hJ : JData A R T p J y) :
       exact mem_centralizer_singleton_iff.mp this
     have hT'W : rightConjugate T b⁻¹ ≤ sec3W R T := by
       have hcen : rightConjugate T b⁻¹ ≤ centralizer ((R ⊔ T : Subgroup G) : Set G) := by
-        refine le_centralizer_sup ?_ ?_
+        refine ClassicalInvolution.Q3.TL4.le_centralizer_sup ?_ ?_
         · intro u hu
           rw [mem_centralizer_iff]
           intro r hr
@@ -455,7 +414,7 @@ theorem y_mem_normalizer {p y : G} {J : Subgroup G} (hJ : JData A R T p J y) :
     y ∈ normalizer (sec3V R T : Set G) := by
   obtain ⟨hyA, hyJ⟩ := mem_inf.mp hJ.y_mem
   rw [hc.sec3V_eq_sup h32 h4 h34 hJ]
-  refine mem_normalizer_sup (centralizer_le_normalizer _ ?_) hyJ
+  refine mem_normalizer_sup_of_mem (centralizer_le_normalizer _ ?_) hyJ
   rw [mem_centralizer_iff]
   intro r hr
   exact (hc.commute_of_mem hyA hr).eq.symm
@@ -463,7 +422,7 @@ theorem y_mem_normalizer {p y : G} {J : Subgroup G} (hJ : JData A R T p J y) :
 omit h32 h4 h34 in
 theorem card_mul_le : Nat.card R * Nat.card R ≤ Nat.card (sec3V R T) := by
   obtain ⟨w, hw⟩ := hc.exists_conj
-  have h1 := card_sup_eq_mul hc.le_normalizer_R hc.inf_eq_bot
+  have h1 := inv_card_sup hc.le_normalizer_R hc.inf_eq_bot
   rw [hc.card_eq] at h1
   rw [← h1]
   exact card_le_of_le (le_sec3V_of ⟨w, hw⟩)
@@ -528,15 +487,15 @@ theorem normalizer_R {p y : G} {J : Subgroup G} (hJ : JData A R T p J y) :
     exact (hc.commute_of_mem hkA hr).eq.symm
   have : z⁻¹ * y * z = y ^ k * ((y ^ k)⁻¹ * (z⁻¹ * y * z)) := by group
   rw [this]
-  exact mul_mem (mem_sup_left (pow_mem (mem_zpowers y) k)) (mem_sup_right hkV)
+  exact mul_mem (Subgroup.mem_sup_left (pow_mem (mem_zpowers y) k)) (Subgroup.mem_sup_right hkV)
 
 theorem conjData_T {p' y' : G} {J' : Subgroup G}
     (hJ' : JData A (rightConjugate T g⁻¹) (rightConjugate R g⁻¹) p' J' y') :
     ConjData (sec3V R T) T (rightConjugate A g) (g⁻¹ * y' * g) := by
   obtain ⟨w, hw⟩ := hc.exists_conj
   have d := (hc.swap.conjData_R h32 h4 h34 hJ').rightConjugate g
-  rwa [sec3V_rightConjugate, rightConjugate_inv_rightConjugate,
-    rightConjugate_inv_rightConjugate, sec3V_symm hw] at d
+  rwa [sec3V_rightConjugate, Asc76.L28.rightConjugate_inv_cancel',
+    Asc76.L28.rightConjugate_inv_cancel', sec3V_symm hw] at d
 
 theorem normalizer_T {p' y' : G} {J' : Subgroup G}
     (hJ' : JData A (rightConjugate T g⁻¹) (rightConjugate R g⁻¹) p' J' y') :
@@ -559,8 +518,8 @@ theorem normalizer_T {p' y' : G} {J' : Subgroup G}
       rightConjugate (zpowers y' ⊔ centralizer (rightConjugate (sec3V R T) g⁻¹ : Set G)) g := by
     rw [mem_rightConjugate_iff]
     simpa [mul_assoc] using h
-  rw [rightConjugate_sup, rightConjugate_zpowers, centralizer_rightConjugate,
-    rightConjugate_inv_rightConjugate] at h2
+  rw [AS81.rightConjugate_sup, rightConjugate_zpowers, centralizer_rightConjugate,
+    Asc76.L28.rightConjugate_inv_cancel'] at h2
   have h3 : g⁻¹ * ((g * z * g⁻¹)⁻¹ * y' * (g * z * g⁻¹)) * g = z⁻¹ * (g⁻¹ * y' * g) * z := by
     group
   rwa [h3] at h2

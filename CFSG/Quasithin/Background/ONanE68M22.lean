@@ -52,7 +52,6 @@ public import CFSG.Quasithin.Background.B216Quotient
 public import CFSG.Quasithin.Background.B5CompA
 public import CFSG.Quasithin.Background.B5CompB
 public import CFSG.Quasithin.Background.C129NativeMain
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3OffenderB
 public import CFSG.Quasithin.Background.E3Uniq
@@ -66,7 +65,6 @@ public import CFSG.Quasithin.Background.ONanE68L42
 public import CFSG.Quasithin.Background.ThreePrimeGroup
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtF112ListC
 public import CFSG.Quasithin.EmptyFaithful.S14110
-public import CFSG.Quasithin.EmptyFaithful.S14117
 public import CFSG.Quasithin.EmptyFaithful.S1414Defs
 public import CFSG.Quasithin.EmptyFaithful.S142Statements
 public import CFSG.Quasithin.EmptyFaithful.S153D44
@@ -93,12 +91,12 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
 public import CFSG.Timmesfeld.Final.Orders
-public import CFSG.Walter.J1
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -211,9 +209,6 @@ theorem hexad_excl_aux (hC129 : ∀ (G : Type) [Group G] [Finite G], ASC129State
   exact Subgroup.mem_centralizer_iff.2 fun v hv =>
     (Subgroup.mem_centralizer_iff.1 (hVC hv) l hl).symm
 
-theorem isSimpleGroup_alt {m : ℕ} (hm : 5 ≤ m) : IsSimpleGroup (alternatingGroup (Fin m)) :=
-  alternatingGroup.isSimpleGroup (by rw [Nat.card_eq_fintype_card, Fintype.card_fin]; omega)
-
 theorem e68M22Excl (hC129 : ∀ (G : Type) [Group G] [Finite G], ASC129Statement G)
     (hSpor : Ch1.SporadicAutInner) (hm22 : L239M22Parabolic) (hm23 : L239M23Parabolic)
     (hnot : L239NotRankOne) (h121 : Id2519.Prop121Three) : E68M22Excl := by
@@ -226,9 +221,9 @@ theorem e68M22Excl (hC129 : ∀ (G : Type) [Group G] [Finite G], ASC129Statement
     (e6_5_one h hU).1.trans hCN
   rcases hiso with ⟨⟨e⟩⟩ | ⟨⟨e⟩⟩
   · exact hexad_excl_aux hC129 hSpor (s := .M22) (Or.inr (Or.inr (Or.inl rfl)))
-      (hexadPar_m22 hm22) (isSimpleGroup_alt (by norm_num)) (Or.inl card_alt_six) h hU hL hQN e
+      (hexadPar_m22 hm22) (CFSG.QuasithinUnique.Bridge.alt_isSimple (by norm_num)) (Or.inl ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six) h hU hL hQN e
   · exact hexad_excl_aux hC129 hSpor (s := .M23) (Or.inr (Or.inr (Or.inr (Or.inl rfl))))
-      (hexadPar_m23 hm23) (isSimpleGroup_alt (by norm_num)) (Or.inr card_alt_seven) h hU hL hQN e
+      (hexadPar_m23 hm23) (CFSG.QuasithinUnique.Bridge.alt_isSimple (by norm_num)) (Or.inr card_alt7) h hU hL hQN e
 
 end M22
 

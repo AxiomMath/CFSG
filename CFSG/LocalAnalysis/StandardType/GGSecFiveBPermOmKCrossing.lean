@@ -12,6 +12,7 @@ import CFSG.LocalAnalysis.StandardType.GGSecFiveTier1OfPrim
 import CFSG.ClassicalGroups.Orthogonal.UnitaryOmega.Chamber
 import CFSG.ClassicalGroups.Orthogonal.UnitaryOmega.BlockCommuteAnchor
 import CFSG.Permutation.SymmetricCoxeter
+import CFSG.Shared.LocalAnalysis.StandardType.GGTBRowSignedFrameAux
 
 public section
 

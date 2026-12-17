@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S146xU1
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -26,7 +29,7 @@ theorem Setting146.le_normalizer_U₁_of_decomp (S : Setting146 G T M) {K U₁ U
   · rcases hnat with ⟨-, hirr, -⟩ | ⟨-, hcomm⟩
     · exact hirr.2.1
     · rw [← hcomm]
-      exact le_normalizer_sup_of_le (Subgroup.normalizer_commutator_ge_right U₁ K) hKZ
+      exact H13.Ch4.CentK.le_normalizer_sup_centKU5 (Subgroup.normalizer_commutator_ge_right U₁ K) hKZ
 
 omit [Finite G] in
 theorem le_U_of_decomp {K U₁ U₂ : Subgroup G} {s : G}
@@ -35,7 +38,7 @@ theorem le_U_of_decomp {K U₁ U₂ : Subgroup G} {s : G}
   have hKG : K ≤ mcOf T := le_of_mem_cComp hK
   have hKU : K ≤ Subgroup.normalizer (uOfL22 T M : Set G) :=
     hKG.trans (le_normalizer_conjClosure _ _)
-  have h1 : ⁅uOfL22 T M, K⁆ ≤ uOfL22 T M := S145.commutator_le_of_le_normalizer hKU
+  have h1 : ⁅uOfL22 T M, K⁆ ≤ uOfL22 T M := commutator_le_left_of_le_normalizer hKU
   have hZU : Zz ≤ uOfL22 T M := Z_le_conjClosure_VZ T M (mcOf T)
   have h2 : U₁ ⊔ U₂ ≤ uOfL22 T M := by
     rw [← hdec.sup]
@@ -56,10 +59,6 @@ theorem commutator_zpowers_le_of_forall {K : Subgroup G} {u : G}
     group
   rw [e]
   exact Subgroup.inv_mem _ h2
-
-omit [Finite G] in
-theorem isElemAbelian_two_of_le {E F : Subgroup G} (hE : IsElemAbelian 2 E) (hFE : F ≤ E) :
-    IsElemAbelian 2 F := CFSG.Open.IsElemAbelian.mono hE hFE
 
 end Common
 
@@ -106,7 +105,7 @@ theorem Setting146.eq_of_commutators_mem (hgen : A6CoverGen) (S : Setting146 G T
       have hUab : IsElemAbelian 2 (uOfL22 T M) := S.lemma_14_5_15_two hG
       have hQK : pCoreOf 2 K ≤ pCoreOf 2 (mcOf T) :=
         A4.pCoreOf_le_of_subnormal 2 (subnormal_of_mem_cComp hK)
-      exact hgen G K Zz U₁ u hA h5 hcomm hdec.Z₁ (isElemAbelian_two_of_le hUab hU₁U)
+      exact hgen G K Zz U₁ u hA h5 hcomm hdec.Z₁ (OddStandard.SmallF3.HarrisU33.S4A.pt_elem_of_le hUab hU₁U)
         (fun k hk => S.normalizer_Z.ge (hKG hk)) (S.le_normalizer_U₁_of_decomp hK hdec)
         (fun p hp w hw => S.comm_mem_Z hG (hU₁U hw) (hQK hp)) huU hnc W hZW hWU hKW hW
 

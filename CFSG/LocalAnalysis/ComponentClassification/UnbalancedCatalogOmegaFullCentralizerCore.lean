@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogOmegaOddCoreLemmas
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogOmegaTriality
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSLGraphCoset
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -131,7 +133,7 @@ theorem oddCore_centralizer_of_full {X : Type} [Group X] [Finite X]
       rw [Subgroup.mem_center_iff]
       intro y
       exact Subtype.ext (Subgroup.mem_centralizer_iff.mp hxC y y.2)
-    rw [EvenLinearSL.center_eq_bot_of_simple hnonab, Subgroup.mem_bot] at hcen
+    rw [GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnonab, Subgroup.mem_bot] at hcen
     exact congrArg Subtype.val hcen
   have hinner : inner P ≤ ρ.range := by
     rintro _ ⟨p, rfl⟩

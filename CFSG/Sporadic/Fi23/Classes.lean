@@ -1,8 +1,11 @@
 module
 
 public import CFSG.Sporadic.Fi23.Pair
-public import CFSG.Sporadic.Fi23.ClassesCert
 public import CFSG.Fischer.Pairs
+import Certificates.Kernel.Fi23S.Fact1013
+public import Certificates.Data.CFSGNative.Fi23.Classes
+public meta import Certificates.Data.CFSGNative.Fi23.Classes
+import CFSG.Shared.Sporadic.Fi23.Simple
 
 public section
 
@@ -25,7 +28,7 @@ theorem classes_parts :
     chainOK 31671 LS sylBase chainQ sylQb TS 3 = true ∧ orbitSizes TS = [512, 512] ∧
     (∀ W ∈ WS, invOK 31671 W.1 W.2.1 = true) ∧
     ∀ k < (tabS 0).size, ∀ B ∈ tabS 1, pairOK WS (tabS 0)[k]! B = true := by
-  have h : sylChecks orb 3 = true := classes_certificate
+  have h : sylChecks orb 3 = true := CertificateChecks.KernelFi23S.classes_ok
   unfold sylChecks at h
   simp only [Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq, Array.all_eq_true',
     List.all_eq_true] at h
@@ -82,8 +85,6 @@ theorem syl_facts :
         ∏ l ∈ Finset.Ico i sylBase.size, TS[l]!.pts.size :=
   chain_facts rep_LS sep classes_parts.2.1
 
-theorem sylBase_size : sylBase.size = 2 := rfl
-
 theorem TS_size
     {l v : ℕ} (hv : [512, 512][l]? = some v) : TS[l]!.pts.size = v := by
   have h2 := congrArg (fun L : List ℕ => L[l]?) classes_parts.2.2.1
@@ -100,15 +101,15 @@ theorem TS_size
 
 theorem card_slvl_zero :
     Nat.card (slvl 0) = 262144 := by
-  rw [syl_facts.2.2 0 (by rw [sylBase_size]; norm_num), sylBase_size]
+  rw [syl_facts.2.2 0 (by rw [CertificateChecks.KernelFi23Y.KSY.sylBase_size]; norm_num), CertificateChecks.KernelFi23Y.KSY.sylBase_size]
   have hs : ∀ l ∈ Finset.Ico 0 2, TS[l]!.pts.size = [512, 512].getD l 0 := fun l hl =>
     TS_size (by have := (Finset.mem_Ico.mp hl).2; interval_cases l <;> rfl)
   rw [Finset.prod_congr rfl hs]
   decide
 
 theorem slvl_two : slvl 2 = ⊥ := by
-  have h := syl_facts.2.2 2 (by rw [sylBase_size])
-  rw [sylBase_size, Finset.Ico_self, Finset.prod_empty] at h
+  have h := syl_facts.2.2 2 (by rw [CertificateChecks.KernelFi23Y.KSY.sylBase_size])
+  rw [CertificateChecks.KernelFi23Y.KSY.sylBase_size, Finset.Ico_self, Finset.prod_empty] at h
   exact Subgroup.eq_bot_of_card_eq _ h
 
 theorem exists_tree_mul
@@ -167,7 +168,7 @@ theorem isIdT_of_eq_one
     {P : Table} {g : J} (hP : Rep 31671 P g) (h : g = 1) :
     isIdT P = true := by
   unfold isIdT
-  rw [allIn_eq_true]
+  rw [KS.PK.mth_allIn_iff]
   intro i _ hi
   rw [beq_iff_eq, hP i hi, h, idx_one]
 
@@ -175,7 +176,7 @@ theorem invoOK_of_sq
     {P : Table} {g : J} (hP : Rep 31671 P g) (h : g ^ 2 = 1) :
     invoOK 31671 P = true := by
   unfold invoOK
-  rw [allIn_eq_true]
+  rw [KS.PK.mth_allIn_iff]
   intro i _ hi
   rw [beq_iff_eq, hP i hi, hP _ (idx_lt g hi), ← idx_mul, ← pow_two, h, idx_one]
 
@@ -183,7 +184,7 @@ theorem order3OK_of_cube
     {P : Table} {g : J} (hP : Rep 31671 P g) (h : g ^ 3 = 1) :
     order3OK 31671 P = true := by
   unfold order3OK
-  rw [allIn_eq_true]
+  rw [KS.PK.mth_allIn_iff]
   intro i _ hi
   rw [beq_iff_eq, hP i hi, hP _ (idx_lt g hi), hP _ (idx_lt g (idx_lt g hi)), ← idx_mul,
     ← idx_mul, ← pow_three', h, idx_one]
@@ -197,7 +198,7 @@ theorem invo2OK_of_sq
     {A B : Table} {x y : J} (hA : Rep 31671 A x) (hB : Rep 31671 B y)
     (h : (x * y) ^ 2 = 1) : invo2OK 31671 A B = true := by
   unfold invo2OK
-  rw [allIn_eq_true]
+  rw [KS.PK.mth_allIn_iff]
   intro i _ hi
   have h1 := idx_lt y hi
   have h2 := idx_lt x h1
@@ -236,12 +237,6 @@ theorem orderOf_notMem
   · have := pow_orderOf_eq_one y
     rw [h] at this
     exact h3 this
-
-theorem wordG_dLetters : wordG genG dLetters = wordJ dWord := by
-  unfold wordG dLetters wordJ
-  rw [List.map_map]
-  exact congrArg List.prod
-    (List.map_congr_left fun x _ => by by_cases hx : x = 0 <;> simp [hx, genG])
 
 theorem rep_dTab : Rep 31671 (dTab orb) d := by
   have h := Rep.powT (by norm_num)
@@ -296,15 +291,15 @@ theorem invClass_of_pairOK
 
 theorem invClass_of_mem
     {g : J} (hg : g ∈ slvl 0) : InvClass g := by
-  obtain ⟨k0, hk0, h, hh, rfl⟩ := exists_tree_mul (i := 0) (by rw [sylBase_size]; norm_num) hg
-  obtain ⟨k1, hk1, h', hh', rfl⟩ := exists_tree_mul (i := 1) (by rw [sylBase_size]; norm_num) hh
+  obtain ⟨k0, hk0, h, hh, rfl⟩ := exists_tree_mul (i := 0) (by rw [CertificateChecks.KernelFi23Y.KSY.sylBase_size]; norm_num) hg
+  obtain ⟨k1, hk1, h', hh', rfl⟩ := exists_tree_mul (i := 1) (by rw [CertificateChecks.KernelFi23Y.KSY.sylBase_size]; norm_num) hh
   have hh'' : h' ∈ slvl 2 := hh'
   rw [slvl_two, Subgroup.mem_bot] at hh''
   rw [hh'', mul_one]
   have hmem : (tabS 1)[k1]! ∈ tabS 1 := by
     rw [getElem!_pos _ k1 (by rw [tabS_size]; exact hk1)]; exact Array.getElem_mem _
-  exact invClass_of_pairOK (rep_tabS (by rw [sylBase_size]; norm_num) hk0)
-    (rep_tabS (by rw [sylBase_size]; norm_num) hk1)
+  exact invClass_of_pairOK (rep_tabS (by rw [CertificateChecks.KernelFi23Y.KSY.sylBase_size]; norm_num) hk0)
+    (rep_tabS (by rw [CertificateChecks.KernelFi23Y.KSY.sylBase_size]; norm_num) hk1)
     (classes_parts.2.2.2.2 k0 (by rw [tabS_size]; exact hk0) _ hmem)
 
 theorem slvl_index :

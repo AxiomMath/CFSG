@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.K1327.ClaimA
 public import CFSG.RankThree.PartOne.K1327.Basic
 import CFSG.RankThree.PartOne.HNB.Tools
 public import CFSG.RankThree.PartOne.K1320.L4Core
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -28,7 +29,7 @@ theorem moved_le_L (h : Sec12Hyp G p A c L E) (hF13 : Sec13Facts G p A c L E)
     have hw' : conjAut E w hwN = fr.r₀ := hw
     rw [← hw', Equivariance.autMovedInG_conj fr.r₁ hwN]
     have h2 : conjBy w (autMovedInG E fr.r₁) ≤ conjBy w L := Subgroup.map_mono h1
-    rwa [conjBy_eq_self_of_mem' hwL] at h2
+    rwa [K1320.conjBy_eq_self_of_mem hwL] at h2
 
 
 theorem commute_of_third (hp : p.Prime) (h : Sec12Hyp G p A c L E) (hF : Sec12Facts G p A c L E)

@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.F7TwoInvAutWrap
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticEvenAllInvolutionFourGroup
 public import CFSG.ClassicalGroups.Symplectic.ProjectivePerfect
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -30,10 +32,6 @@ theorem invAutGen_congr_iff {A B : Type*} [Group A] [Group B] (e : A ≃* B) (φ
     have h1 : MulAut.congr e φ = (e.symm.trans φ).trans e := MulEquiv.ext fun _ => rfl
     rw [h1]
     exact InvAutGen.congr e h
-
-theorem congr_conj_apply {A B : Type*} [Group A] [Group B] (e : A ≃* B) (x : A) :
-    MulAut.congr e (MulAut.conj x) = MulAut.conj (e x) :=
-  MulEquiv.ext fun y => by simp [MulAut.congr_apply, MulAut.conj_apply]
 
 variable {K : Type} [Field K]
 
@@ -81,7 +79,7 @@ theorem exists_inner_involution [CharP K 2] (hs : IsSimpleGroup (StatedProj (Sta
   obtain ⟨p, rfl⟩ := hβi
   set g := (projSpEquiv K).symm p with hg
   have hβg : MulAut.conj p = MulAut.congr (projSpEquiv K) (MulAut.conj g) := by
-    rw [congr_conj_apply, hg, MulEquiv.apply_symm_apply]
+    rw [congr_conj_eq, hg, MulEquiv.apply_symm_apply]
   have hpp : p * p = 1 := by
     have hc : p * p ∈ Subgroup.center (StatedProj (StatedSp 2 K)) := by
       rw [Subgroup.mem_center_iff]
@@ -90,7 +88,7 @@ theorem exists_inner_involution [CharP K 2] (hs : IsSimpleGroup (StatedProj (Sta
       simp only [MulAut.mul_apply, MulAut.conj_apply, MulAut.one_apply] at h1
       calc y * (p * p) = (p * (p * y * p⁻¹) * p⁻¹) * (p * p) := by rw [h1]
         _ = p * p * y := by group
-    rw [center_eq_bot_of_isSimpleGroup hs hnonab, Subgroup.mem_bot] at hc
+    rw [sd_center_eq_bot_of_simple hs hnonab, Subgroup.mem_bot] at hc
     exact hc
   refine ⟨g, ?_, ?_, hβg⟩
   · apply (projSpEquiv K).injective

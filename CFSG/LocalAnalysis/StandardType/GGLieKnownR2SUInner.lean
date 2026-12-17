@@ -8,7 +8,6 @@ public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2GeoSU
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindCTUAlignAut
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindCTUnitaryMain
 public import CFSG.Timmesfeld.Transvection.ModelSUCore
-public import CFSG.LieType.Universal.Unitary
 public import CFSG.Timmesfeld.LieEmbed.UnitaryIsometry
 public import CFSG.Timmesfeld.Transvection.ModelSUTransitiveWitt
 public import CFSG.Timmesfeld.Transvection.ModelSUBlock
@@ -25,7 +24,6 @@ public import CFSG.CharacterTheory.Semidihedral.Principal.DegreeZeroGram
 public import CFSG.CharacterTheory.TwoRankLowerBound.BrauerCharacterCriterion
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
 public import CFSG.ClassicalInvolution.QuaternionStructure
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Statements
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Defs
@@ -105,14 +103,10 @@ public import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
 public import CFSG.Sporadic.Bridge.LyData
 public import CFSG.Sporadic.Fi24.Faithful
 public import CFSG.Sporadic.Fi24.SepSpec
-public import CFSG.Sporadic.HN.CertificateBase
 public import CFSG.Sporadic.Ly.ActionBase
-public import CFSG.Sporadic.Ly.CertificateBase
 public import CFSG.Sporadic.Ly.FaithSpec
 public import CFSG.Sporadic.Ly.OrbitSpec
 public import CFSG.Sporadic.Ly.Simple
-public import CFSG.Sporadic.LyBase
-public import CFSG.Sporadic.Presentation.Ly
 public import CFSG.Sporadic.Schreier.LyChain11
 public import CFSG.Sporadic.Schreier.TitsOther
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldPrimeOrderFixedSubfield
@@ -126,14 +120,11 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
 public import Certificates.Certificate10
-public import Certificates.Certificate1016Base
 public import Certificates.Certificate1021
 public import Certificates.Certificate11
 public import Certificates.Certificate12
 public import Certificates.Certificate3
-public import Certificates.Certificate3085Base
 public import Certificates.Certificate4
 public import Certificates.Certificate42
 public import Certificates.Certificate44
@@ -142,6 +133,12 @@ public import Certificates.Certificate6
 public import Certificates.Certificate7
 public import Certificates.Certificate8
 public import Certificates.Certificate9
+public import CFSG.Sporadic.Presentation.LyInputs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LieType.Steinberg.CentralExt.SUOddFieldThreeRadical
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -152,59 +149,6 @@ open CFSG.LieType.BorelTits (unitaryInvolution)
 open CFSG.LieType.Universal.Unitary
 open CFSG.LieType.Universal.Unitary.SUExtras CFSG.LieType.Steinberg
 open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher (glAut)
-
-private theorem l10su1_innerZ_map_mulEquiv {K K' : Type*} [Group K] [Group K'] (e : K ≃* K')
-    {R : Subgroup K} (h : PSL.GGRootNormInnerZ R) : PSL.GGRootNormInnerZ (R.map e.toMonoidHom) := by
-  intro y' hy'2 hy'R hy'mod
-  set y : MulAut K := (MulAut.congr e).symm y' with hy_def
-  have hycongr : MulAut.congr e y = y' := by
-    rw [hy_def]; exact MulEquiv.apply_symm_apply _ _
-  have hyapply : ∀ x : K, y' (e x) = e (y x) := by
-    intro x
-    rw [← hycongr]
-    change e (y (e.symm (e x))) = e (y x)
-    simp
-  have hy2 : ∃ k : ℕ, y ^ 2 ^ k = 1 := by
-    obtain ⟨k, hk⟩ := hy'2
-    refine ⟨k, ?_⟩
-    have hh := congrArg ((MulAut.congr e).symm) hk
-    rw [map_pow, map_one] at hh
-    simpa [hy_def] using hh
-  have hyR : R.map y.toMonoidHom = R := by
-    have h1 : (R.map y.toMonoidHom).map e.toMonoidHom
-        = (R.map e.toMonoidHom).map y'.toMonoidHom := by
-      rw [Subgroup.map_map, Subgroup.map_map]
-      have hh : e.toMonoidHom.comp y.toMonoidHom = y'.toMonoidHom.comp e.toMonoidHom := by
-        ext x; exact (hyapply x).symm
-      rw [hh]
-    rw [hy'R] at h1
-    exact Subgroup.map_injective e.injective h1
-  have hymod : ∀ n ∈ Subgroup.normalizer (R : Set K),
-      y n * n⁻¹ ∈ pCoreOf 2 (Subgroup.normalizer (R : Set K)) ⊔ Subgroup.center K := by
-    intro n hn
-    have hen : e n ∈ Subgroup.normalizer ((R.map e.toMonoidHom : Subgroup K') : Set K') := by
-      rw [GGRootNorm.normalizer_map_mulEquiv e R, Subgroup.mem_map_equiv]
-      simpa using hn
-    have hmod := hy'mod (e n) hen
-    have hcenter : (Subgroup.center K).map e.toMonoidHom = Subgroup.center K' := by
-      rw [MulEquiv.toMonoidHom_eq_coe e]
-      exact Subgroup.map_center_eq e
-    have hmapcenter : pCoreOf 2 (Subgroup.normalizer
-          ((R.map e.toMonoidHom : Subgroup K') : Set K')) ⊔ Subgroup.center K' =
-        ((pCoreOf 2 (Subgroup.normalizer (R : Set K)) ⊔
-          Subgroup.center K).map e.toMonoidHom) := by
-      rw [GGRootNorm.normalizer_map_mulEquiv e R,
-        GGRootNorm.pCoreOf_map_mulEquiv e (Subgroup.normalizer (R : Set K)),
-        ← hcenter, ← Subgroup.map_sup]
-    rw [hmapcenter] at hmod
-    rw [Subgroup.mem_map_equiv] at hmod
-    have heq : e.symm (y' (e n) * (e n)⁻¹) = y n * n⁻¹ := by
-      rw [map_mul, map_inv, hyapply n]
-      simp
-    rwa [heq] at hmod
-  obtain ⟨k, hk⟩ := h y hy2 hyR hymod
-  refine ⟨e k, ?_⟩
-  rw [← hycongr, hk, GGRootNorm.congr_conj]
 
 open CFSG.Timmesfeld.LieEmbed Matrix in
 private def l10su1_basis {F : Type} [Zero F] [One F] {n : ℕ} (i : Fin n) : Fin n → F :=
@@ -295,15 +239,6 @@ private theorem l10su1_rev_eq_self_unique {n : ℕ} {i j : Fin n}
   have h2 := congrArg Fin.val hj
   simp only [Fin.val_rev] at h1 h2
   exact Fin.ext (by omega)
-
-open CFSG.Timmesfeld.LieEmbed Matrix in
-private theorem l10su1_uForm_isometry {F : Type} [Field F] {σ : F ≃+* F} {n : ℕ}
-    {B : Matrix (Fin n) (Fin n) F}
-    (hB : conjTr σ B * antidiag n * B = antidiag n) (x y : Fin n → F) :
-    uForm σ (B *ᵥ x) (B *ᵥ y) = uForm σ x y := by
-  have h : uForm σ (B *ᵥ x) (B *ᵥ y) = uRow σ (B *ᵥ x) ⬝ᵥ (B *ᵥ y) :=
-    (uRow_dotProduct σ _ _).symm
-  rw [h, Matrix.dotProduct_mulVec, uRow_mulVec_vecMul_of_isometry hB, uRow_dotProduct]
 
 private theorem l10su1_isometry_pow {F : Type} [Field F] {σ : F ≃+* F} {n : ℕ}
     {A : GL (Fin n) F}
@@ -785,7 +720,7 @@ theorem inner_of_isometry {F : Type} [Field F] [Finite F] [CharP F 2] {f : ℕ}
     simpa [smul_smul, inv_mul_cancel₀ hBu] using h3
   have hisoB : ∀ x y : Fin n → F, uForm σ ((B : Matrix (Fin n) (Fin n) F) *ᵥ x)
       ((B : Matrix (Fin n) (Fin n) F) *ᵥ y) = uForm σ x y :=
-    l10su1_uForm_isometry (σ := σ) hBisom
+    Timmesfeld.Transvection.ModelRank.uForm_mulVec_of_isometry (σ := σ) hBisom
   have htr : ∃ c : F, c + σ c = 1 :=
     CFSG.LieType.BorelTits.exists_add_unitaryInvolution_eq hF (map_one σ)
   obtain ⟨lam, hBscalar⟩ := l10su1_scalar_of_commute_isometry (σ := σ) hn htr hisoB hline
@@ -1192,22 +1127,6 @@ private theorem l10su1b_exists_SU_eigen {F : Type} [Field F] [Finite F] [CharP F
   rw [map_mul, map_mul, ← mulVec_mulVec, ← mulVec_mulVec, hg0inv,
     show suMat σ n t0 *ᵥ e0 = lam • e0 from ht0, mulVec_smul, hg0]
 
-private theorem l10su1c_toStd_weylAction_long {n : ℕ}
-    (w : (coxeterMatrix (isFiniteType_cartan n)).Group)
-    {γ : Fin (n / 2) → ℤ} {i : Fin n} (hi : i ≠ Fin.rev i) (h : toStd n γ = 2 • weight n i) :
-    ∃ j : Fin n, j ≠ Fin.rev j ∧
-      toStd n (weylAction (isFiniteType_cartan n) w γ) = 2 • weight n j := by
-  induction w using (coxeterMatrix (isFiniteType_cartan n)).toCoxeterSystem.simple_induction_left
-    with
-  | one =>
-    rw [map_one, one_apply_eq_self]
-    exact ⟨i, hi, h⟩
-  | mul_simple_left w k ih =>
-    obtain ⟨j, hj, hj'⟩ := ih
-    refine ⟨levelPerm k j, levelPerm_ne_rev k hj, ?_⟩
-    rw [weylAction_mul_apply, weylAction_simple, toStd_reflection, hj', stdRefl_nsmul,
-      weight_levelPerm]
-
 private theorem l10su1c_exists_highest {n : ℕ} (hn : 2 ≤ n) :
     ∃ θ : Fin (n / 2) → ℤ,
       toStd n θ = 2 • weight n (lowIdx (⟨0, by omega⟩ : Fin (n / 2))) := by
@@ -1237,43 +1156,6 @@ private theorem l10su1c_exists_highest {n : ℕ} (hn : 2 ≤ n) :
       have hne : ¬ (a = ⟨0, hm⟩) := fun e => h0 (by rw [e])
       simp [h1, hne]
 
-private theorem l10su1c_exists_weight_of_ggLongRoot {F : Type} [Field F] [Finite F] {f : ℕ}
-    [CharP F 2] (hc : Nat.card F = (2 ^ f) ^ 2) {n : ℕ}
-    {β : Fin (rootDatum hc n).rank → ℤ} (hβ : β ∈ (rootDatum hc n).roots)
-    (hl : GGLongRoot (rootDatum hc n) β) :
-    ∃ i : Fin n, i ≠ Fin.rev i ∧ toStd n β = 2 • weight n i := by
-  have hn : 2 ≤ n := by
-    have hβ' : β ∈ roots (isFiniteType_cartan n) (divisible n) := hβ
-    rcases hβ' with ⟨_, l, _⟩ | ⟨_, l, _, _⟩ <;> have := l.isLt <;> omega
-  obtain ⟨w, γ₀, hγ₀, hmax, rfl⟩ := hl
-  have hγ' : γ₀ ∈ roots (isFiniteType_cartan n) (divisible n) := hγ₀
-  have hm : 0 < n / 2 := by omega
-  obtain ⟨θ, hθ⟩ := l10su1c_exists_highest hn
-  have hθr : θ ∈ roots (isFiniteType_cartan n) (divisible n) := by
-    rw [roots_eq]
-    exact Or.inr (Or.inl ⟨lowIdx ⟨0, hm⟩, lowIdx_ne_rev _ _, hθ⟩)
-  have hle : ht (ι := Fin (n / 2)) θ ≤ ht (ι := Fin (n / 2)) γ₀ := hmax θ hθr
-  have hθ2 : ht (ι := Fin (n / 2)) θ = (n : ℤ) - 1 := by
-    have h := two_mul_ht θ
-    have h0 : (lowIdx (⟨0, hm⟩ : Fin (n / 2))).val = 0 := rfl
-    rw [hθ, map_nsmul, lv_weight, h0] at h
-    simp only [nsmul_eq_mul, Nat.cast_ofNat, Nat.cast_zero, mul_zero, sub_zero] at h
-    omega
-  have h2 := two_mul_ht γ₀
-  have hγ'' := hγ'
-  rw [roots_eq] at hγ''
-  rcases hγ'' with ⟨i, j, hij, hi, hj, hji, h⟩ | ⟨i, hi, h⟩ | ⟨he, i, hi, h⟩
-  · exfalso
-    rw [h, map_sub, lv_weight, lv_weight] at h2
-    have hi' := i.isLt
-    have hj' := j.isLt
-    exact hji (Fin.ext (by rw [Fin.val_rev]; omega))
-  · exact l10su1c_toStd_weylAction_long w hi h
-  · exfalso
-    rw [h, lv_weight] at h2
-    have hi' := i.isLt
-    omega
-
 private theorem l10su1_field_aut_of_div_pow {F : Type} [Field F] [Finite F] [CharP F 2] {f : ℕ}
     (hF : Nat.card F = (2 ^ f) ^ 2) {n : ℕ} (φ : F ≃+* F)
     (h : ∀ c : F, c ≠ 0 → (φ c / c) ^ Nat.gcd n (2 ^ f + 1) = 1) :
@@ -1291,7 +1173,7 @@ private theorem l10su1_field_aut_of_div_pow {F : Type} [Field F] [Finite F] [Cha
     omega
   let : Algebra (ZMod 2) F := ZMod.algebra F 2
   let algφ : F ≃ₐ[ZMod 2] F :=
-    AlgEquiv.ofRingEquiv (f := φ) (by
+    AlgEquiv.ofCommutes (e := φ) (by
       intro x
       change φ (ZMod.cast x) = ZMod.cast x
       rw [ZMod.cast_eq_val, map_natCast])
@@ -1778,15 +1660,6 @@ private theorem l10su1_field_part {F : Type} [Field F] [Finite F] [CharP F 2] {f
     rw [hratio, hzpow]
   exact ⟨A, φ, hA, hyA, l10su1_field_aut_of_div_pow hF φ hmain⟩
 
-private theorem l10su1d_eq_one_of_mem_inf_of_isPGroup_two_of_odd {G : Type*} [Group G]
-    {K R : Subgroup G} (hKodd : Odd (Nat.card K)) (hR : IsPGroup 2 R)
-    {x : G} (hxR : x ∈ R) (hxK : x ∈ K) : x = 1 := by
-  obtain ⟨k, hk⟩ := (isPGroup_iff_orderOf_dvd_pow.mp hR) ⟨x, hxR⟩
-  rw [Subgroup.orderOf_mk] at hk
-  have hdvd : orderOf x ∣ Nat.card K := Subgroup.orderOf_dvd_natCard K hxK
-  exact orderOf_eq_one_iff.mp
-    (Nat.eq_one_of_dvd_coprimes (hKodd.coprime_two_left.pow_left k) hk hdvd)
-
 open CFSG.Open in
 private theorem l10su1d_mul_inv_mem_pCoreOf {K : Type} [Group K] [Finite K]
     {N : Subgroup K} {y : MulAut K} (hodd : Odd (Nat.card (Subgroup.center K)))
@@ -1825,7 +1698,7 @@ private theorem l10su1d_mul_inv_mem_pCoreOf {K : Type} [Group K] [Finite K]
     exact (pCoreOf 2 N).inv_mem hrmsq
   have hz2Z : z ^ 2 ∈ Subgroup.center K := (Subgroup.center K).pow_mem hzZ 2
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hz2 : z ^ 2 = 1 := l10su1d_eq_one_of_mem_inf_of_isPGroup_two_of_odd hodd
+  have hz2 : z ^ 2 = 1 := lr2h2_eq_one_of_mem_inf_of_isPGroup_two_of_odd_card hodd
     (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 N) hz2P hz2Z
   have hz1 : z = 1 := by
     have hdvd1 : orderOf z ∣ 2 := by
@@ -1851,13 +1724,10 @@ private theorem l10su1d_B_uForm {F : Type} [Field F] {n : ℕ} {σ φ : F ≃+* 
     {A : Matrix (Fin n) (Fin n) F}
     (hA : conjTr σ A * antidiag n * A = antidiag n) (x y : Fin n → F) :
     uForm σ (A *ᵥ (fun i => φ (x i))) (A *ᵥ (fun i => φ (y i))) = φ (uForm σ x y) := by
-  rw [l10su1_uForm_isometry hA, l10su1d_uForm_phi hcomm]
+  rw [Timmesfeld.Transvection.ModelRank.uForm_mulVec_of_isometry hA, l10su1d_uForm_phi hcomm]
 
 private theorem l10su1d_rev_ne {n : ℕ} {p q : Fin n} (h : p ≠ Fin.rev q) : Fin.rev p ≠ q :=
   fun hh => h (by have := congrArg Fin.rev hh; rwa [Fin.rev_rev] at this)
-
-private theorem l10su1d_rev_ne_rev {n : ℕ} {p q : Fin n} (h : p ≠ q) :
-    Fin.rev p ≠ Fin.rev q := fun hh => h (Fin.rev_injective hh)
 
 open CFSG.Timmesfeld.LieEmbed in
 private theorem l10su1d_uForm_single_apply {F : Type} [Field F] {σ : F ≃+* F} {n : ℕ}
@@ -1942,7 +1812,7 @@ private theorem l10su1_not_bar {F : Type} [Field F] [Finite F] [CharP F 2] {f : 
   have hβ : β ∈ (Unitary.rootDatum hF n).roots := by
     obtain ⟨w, γ₀, hγ₀, hmax, rfl⟩ := hl
     exact CFSG.LieType.CurtisTits.weylAction_mem_roots (D := Unitary.rootDatum hF n) hγ₀ w
-  obtain ⟨i, hi, hβi⟩ := l10su1c_exists_weight_of_ggLongRoot hF hβ hl
+  obtain ⟨i, hi, hβi⟩ := Geo.exists_weight_of_ggLongRoot hF hβ hl
   let v : Fin n → F := Pi.single i 1
   let w : Fin n → F := Pi.single (Fin.rev i) 1
   have hvv : uForm σ v v = 0 := by
@@ -2228,7 +2098,7 @@ private theorem l10su1_not_bar {F : Type} [Field F] [Finite F] [CharP F 2] {f : 
       l10su1d_uForm_single_eq_zero hc2]
   have h_vec' : uForm σ v ec' = 0 := by
     rw [show v = Pi.single i 1 from rfl, show ec' = Pi.single (Fin.rev cIdx) 1 from rfl,
-      l10su1d_uForm_single_eq_zero (l10su1d_rev_ne_rev hc1)]
+      l10su1d_uForm_single_eq_zero (rev_ne_rev_of_ne hc1)]
   have h_wec : uForm σ w ec = 0 := by
     rw [show w = Pi.single (Fin.rev i) 1 from rfl, show ec = Pi.single cIdx 1 from rfl,
       l10su1d_uForm_single_eq_zero (by rw [Fin.rev_rev]; exact hc1)]
@@ -2241,10 +2111,10 @@ private theorem l10su1_not_bar {F : Type} [Field F] [Finite F] [CharP F 2] {f : 
   have hec'iso : uForm σ ec' ec' = 0 := h_ec'ec'
   have hec0 : ec ≠ 0 := by
     rw [show ec = Pi.single cIdx 1 from rfl]
-    exact CFSG.Timmesfeld.LieEmbed.single_one_ne_zero cIdx
+    exact LocalAnalysis.ComponentInitial.ProjectiveGeometry.single_ne_zero cIdx
   have hec'0 : ec' ≠ 0 := by
     rw [show ec' = Pi.single (Fin.rev cIdx) 1 from rfl]
-    exact CFSG.Timmesfeld.LieEmbed.single_one_ne_zero (Fin.rev cIdx)
+    exact LocalAnalysis.ComponentInitial.ProjectiveGeometry.single_ne_zero (Fin.rev cIdx)
   obtain ⟨α, β, hαβ⟩ := hBu_all ec hecW heciso hec0
   obtain ⟨α', β', hα'β'⟩ := hBu_all ec' hec'W hec'iso hec'0
   have hn5 : 5 ≤ n := by
@@ -2298,12 +2168,12 @@ private theorem l10su1_not_bar {F : Type} [Field F] [Finite F] [CharP F 2] {f : 
       · exact l10su1d_uForm_single_eq_zero hp4
       · exact l10su1d_uForm_single_eq_zero (by rw [Fin.rev_rev]; exact hp3)
       · exact l10su1d_uForm_single_eq_zero ((l10su1d_rev_ne hp4).symm)
-      · exact l10su1d_uForm_single_eq_zero ((l10su1d_rev_ne_rev hp3).symm)
+      · exact l10su1d_uForm_single_eq_zero ((rev_ne_rev_of_ne hp3).symm)
     · refine ⟨(1 : F) • Pi.single p 1 + s • Pi.single (Fin.rev p) 1, ?_, ?_, ?_, ?_, ?_, ?_⟩
       · refine mem_perpPair.mpr ⟨?_, ?_⟩
         · rw [uForm_add_right, uForm_smul_right, uForm_smul_right,
             l10su1d_uForm_single_eq_zero hp2,
-            l10su1d_uForm_single_eq_zero (l10su1d_rev_ne_rev hp1)]
+            l10su1d_uForm_single_eq_zero (rev_ne_rev_of_ne hp1)]
           ring
         · rw [uForm_add_right, uForm_smul_right, uForm_smul_right,
             l10su1d_uForm_single_eq_zero (by rw [Fin.rev_rev]; exact hp1),
@@ -2318,7 +2188,7 @@ private theorem l10su1_not_bar {F : Type} [Field F] [Finite F] [CharP F 2] {f : 
         exact hs
       · rw [uForm_add_right, uForm_smul_right, uForm_smul_right,
           l10su1d_uForm_single_eq_zero hp4,
-          l10su1d_uForm_single_eq_zero (l10su1d_rev_ne_rev hp3)]
+          l10su1d_uForm_single_eq_zero (rev_ne_rev_of_ne hp3)]
         ring
       · rw [uForm_add_right, uForm_smul_right, uForm_smul_right,
           l10su1d_uForm_single_eq_zero (by rw [Fin.rev_rev]; exact hp3),
@@ -2329,7 +2199,7 @@ private theorem l10su1_not_bar {F : Type} [Field F] [Finite F] [CharP F 2] {f : 
           l10su1d_uForm_single_eq_zero (by rw [Fin.rev_rev]; exact hp3.symm)]
         ring
       · rw [uForm_add_left, uForm_smul_left, uForm_smul_left,
-          l10su1d_uForm_single_eq_zero ((l10su1d_rev_ne_rev hp3).symm),
+          l10su1d_uForm_single_eq_zero ((rev_ne_rev_of_ne hp3).symm),
           l10su1d_uForm_single_eq_zero (by rw [Fin.rev_rev]; exact fun h => hp4 h.symm)]
         ring
   obtain ⟨u0, hu0W, hu0norm, hecu0, hec'u0, hu0ec, hu0ec'⟩ := hu0exists
@@ -2458,6 +2328,6 @@ theorem ggRootNormInnerZ_su_long {F : Type} [Field F] [Finite F] [CharP F 2] {f 
       rw [hyA x, hrefl, h1]
       simp
     · exact (l10su1_not_bar hF hn hnf hdvd hl y hyR hyC A hA φ hbar hyA).elim
-  exact l10su1_innerZ_map_mulEquiv (MulAut.conj u) hroot
+  exact PSL.lr2z_rootNormInnerZ_map_mulEquiv (MulAut.conj u) hroot
 
 end CFSG.StandardType.LieKnownR2.PSU

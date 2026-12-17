@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3R1P34f
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3SylowLift
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3U3Lemma42
 import CFSG.LocalAnalysis.RankThreeTheoremC.GenericLayerRank
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -134,7 +135,7 @@ theorem l28wc_of_central (hS : Setting G) (hU0 : FullCoreLocal G) (hD1 : Theorem
       rw [h]
       exact zpow_mem hmx j
     rw [show m * (t * c) * m⁻¹ = (m * t * m⁻¹) * (m * c * m⁻¹) by group]
-    exact Subgroup.mul_mem _ (mem_sup_left h1) (mem_sup_right h2)
+    exact Subgroup.mul_mem _ (Subgroup.mem_sup_left h1) (Subgroup.mem_sup_right h2)
   have hnZ : n ∈ normalizer ((L28Z (P : Subgroup G) : Subgroup G) : Set G) := by
     rw [mem_normalizer_iff]
     intro w
@@ -168,13 +169,13 @@ theorem l28wc_of_central (hS : Setting G) (hU0 : FullCoreLocal G) (hD1 : Theorem
   have hkx : k * x = x * k := l28z_comm hxZ hkT.1
   have hyD : y ∈ zpowers k ⊔ zpowers x := by
     rw [hyeq]
-    exact Subgroup.mul_mem _ (mem_sup_left (mem_zpowers k)) (mem_sup_right hv)
+    exact Subgroup.mul_mem _ (Subgroup.mem_sup_left (mem_zpowers k)) (Subgroup.mem_sup_right hv)
   have hxo : orderOf x = 3 := orderOf_eq_prime hx3 hx1
   have hyk : y ∉ zpowers k := fun h => by
     have hv' : v ∈ zpowers k := by
       rw [hyeq] at h
       simpa using Subgroup.mul_mem _ (Subgroup.inv_mem _ (mem_zpowers k)) h
-    have hcx : zpowers v = zpowers x := p34_zpowers_eq_of_mem hxo hv hv1
+    have hcx : zpowers v = zpowers x := zpowers_eq_of_mem hxo hv hv1
     have hxv : x ∈ zpowers v := by
       rw [hcx]
       exact mem_zpowers x
@@ -183,7 +184,7 @@ theorem l28wc_of_central (hS : Setting G) (hU0 : FullCoreLocal G) (hD1 : Theorem
     have hk' : k ∈ zpowers x := by
       rw [hyeq] at h
       simpa using Subgroup.mul_mem _ h (Subgroup.inv_mem _ hv)
-    have hcx : zpowers k = zpowers x := p34_zpowers_eq_of_mem hxo hk' hk1
+    have hcx : zpowers k = zpowers x := zpowers_eq_of_mem hxo hk' hk1
     have hxk' : x ∈ zpowers k := by
       rw [hcx]
       exact mem_zpowers x
@@ -222,7 +223,7 @@ theorem l28_prop34_weakClosure (hS : Setting G) (hU0 : FullCoreLocal G) (hD1 : T
   · rcases l28wc_of_central hS hU0 hD1 K1 K2 K3 K4 hno hKM hKA hL hA1 hA3 hE1 hE3 hInv hp hM hgen
       hJ hPC hZc hshear.1 hZ3 hyLO hyZ with hyx | hyJ
     · left
-      exact p34_zpowers_eq_of_mem (orderOf_eq_prime hx3 hx1) hyx hyLO.2.1
+      exact zpowers_eq_of_mem (orderOf_eq_prime hx3 hx1) hyx hyLO.2.1
     · right
       exact zpowers_le.mpr hyJ
   · exact (l28wc_false_of_noncentral hS hU0 hD1 K1 K2 K3 K4 hno hKM hKA hL hA1 hA3 hE1 hE3 hp hM

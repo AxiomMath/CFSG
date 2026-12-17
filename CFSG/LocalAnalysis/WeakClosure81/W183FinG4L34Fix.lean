@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.W183FinG4L34Str
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
@@ -227,13 +228,6 @@ private theorem w183finL34_ncard_fixSet {A : Subgroup (Equiv.Perm (Fin 42))} {ma
   rw [hset, Set.ncard_coe_finset,
     w183finL34_card_filter_range mask lo hlo]
 
-private theorem w183finL34_c1N_getD {k : ℕ} (hk : k < 64) :
-    c1N.getD k 0 = wN (c1W.getD k []) := by
-  have hkN : k < (c1W.map wN).length := by rw [List.length_map, c1W_length]; exact hk
-  rw [c1N, List.getD_eq_getElem (l := c1W.map wN) (d := 0) (n := k) hkN, List.getElem_map,
-    List.getD_eq_getElem (l := c1W) (d := ([] : List ℕ)) (n := k)
-      (by rw [c1W_length]; exact hk)]
-
 private theorem w183finL34_invI_lt (i : ℕ) : invI.getD i 0 < 64 := by
   by_cases hi : i < invI.length
   · have hmem : invI[i] ∈ invI := List.getElem_mem _
@@ -242,17 +236,11 @@ private theorem w183finL34_invI_lt (i : ℕ) : invI.getD i 0 < 64 := by
   · rw [List.getD_eq_default (l := invI) (d := 0) (n := i) (by omega)]
     decide
 
-private theorem w183finL34_getD_map (f : ℕ → ℕ) {l : List ℕ} {n : ℕ} (hn : n < l.length) :
-    (l.map f).getD n 0 = f (l.getD n 0) := by
-  rw [List.getD_eq_getElem (l := l.map f) (d := 0) (n := n)
-      (by rw [List.length_map]; exact hn),
-    List.getElem_map, ← List.getD_eq_getElem (l := l) (d := 0) (n := n) hn]
-
 private theorem w183finL34_invN_getD {i : ℕ} (hi : i < invI.length) :
     invN.getD i 0 = wN (c1W.getD (invI.getD i 0) []) := by
   have h1 : invN.getD i 0 = c1N.getD (invI.getD i 0) 0 := by
     rw [invN]
-    exact w183finL34_getD_map (fun j => c1N.getD j 0) hi
+    exact getD_map_lt (fun j => c1N.getD j 0) hi
   rw [h1]
   exact w183finL34_c1N_getD (w183finL34_invI_lt i)
 
@@ -266,7 +254,7 @@ private theorem w183finL34_fixM_testBit {i : ℕ} (hi : i < 27) (p : Fin 42) :
   have hiN : i < invN.length := by rw [invN, List.length_map]; rw [invI_length]; exact hi
   have h1 : fixM.getD i 0 = fixMask (invN.getD i 0) := by
     rw [fixM]
-    exact w183finL34_getD_map fixMask hiN
+    exact getD_map_lt fixMask hiN
   rw [h1, w183finL34_testBit_fixMask]
   constructor
   · rintro ⟨-, hget⟩
@@ -310,27 +298,13 @@ private theorem w183finL34_mem_span3_fix {x y z : Equiv.Perm (Fin 42)} {p : Fin 
     · rw [Equiv.Perm.mul_apply, hz, hy]
     · rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, hz, hy, hx]
 
-private theorem w183finL34_e16N_length : e16N.length = 2 := by decide +kernel
-
-private theorem w183finL34_e16N_getD_zero :
-    e16N.getD 0 [] = (e16Idx.getD 0 []).map (fun i => c1N.getD i 0) := by decide +kernel
-
-private theorem w183finL34_e16N_getD_one :
-    e16N.getD 1 [] = (e16Idx.getD 1 []).map (fun i => c1N.getD i 0) := by decide +kernel
+public theorem w183finL34_e16N_length : e16N.length = 2 := by decide +kernel
 
 private theorem w183finL34_e16N_getD (m : ℕ) (hm : m < 2) :
     e16N.getD m [] = (e16Idx.getD m []).map (fun i => c1N.getD i 0) := by
   rcases (by omega : m = 0 ∨ m = 1) with rfl | rfl
   · exact w183finL34_e16N_getD_zero
   · exact w183finL34_e16N_getD_one
-
-private theorem w183finL34_e16Idx_lt {m i : ℕ} (hm : m < 2) (hi : i ∈ e16Idx.getD m []) :
-    i < 64 := by
-  rcases (by omega : m = 0 ∨ m = 1) with rfl | rfl
-  · have h : (e16Idx.getD 0 []).all (fun i => decide (i < 64)) = true := by decide +kernel
-    exact of_decide_eq_true (List.all_eq_true.1 h i hi)
-  · have h : (e16Idx.getD 1 []).all (fun i => decide (i < 64)) = true := by decide +kernel
-    exact of_decide_eq_true (List.all_eq_true.1 h i hi)
 
 theorem fix_counts {A : Subgroup (Equiv.Perm (Fin 42))}
     (hAC : A ≤ C₁) (hel : IsElemAbelian 2 A) (h8 : 8 ≤ Nat.card A) :

@@ -96,12 +96,6 @@ theorem gm6_pow60 : ∀ B ∈ gm6, B.pow 60 = B6.id := by
   obtain ⟨hv, -, hp⟩ := hall A hA
   rw [← toB6_pow hv, hp, toB6_one]
 
-theorem gm6_valid : ∀ B ∈ gm6, B.Valid := by
-  intro B hB
-  obtain ⟨A, hA, rfl⟩ := List.mem_map.1 hB
-  have hall := cert_gmList_mem
-  exact toB6_valid (hall A hA).1
-
 section Coding
 
 variable {W : Type} [CommGroup W] [Finite W] (C : Coding W)
@@ -147,7 +141,7 @@ variable {G : Type} [Group G] {V : Subgroup G} [IsMulCommutative ↥V]
 omit [IsMulCommutative ↥V] in
 theorem commutator_eq_coe {x : G} (hx : x ∈ Subgroup.normalizer (V : Set G)) (v : ↥V) :
     ⁅(v : G), x⁆ = ((v * (conjAct V ⟨x, hx⟩ v)⁻¹ : ↥V) : G) := by
-  rw [commutatorElement_def, Subgroup.coe_mul, Subgroup.coe_inv, conjAct_val]
+  rw [commutatorElement_def, Subgroup.coe_mul, Subgroup.coe_inv, SimsF5.tr_conjAct_apply]
   group
 
 theorem cd_commutator (C : Coding ↥V) {x : G} (hx : x ∈ Subgroup.normalizer (V : Set G))
@@ -183,7 +177,7 @@ theorem Std.s0_surj {C : Coding ↥V} (hC : Std C T L) :
 omit [IsMulCommutative ↥V] in
 theorem TL_le_normalizer (h : Hyp1271 G T L V) :
     T ⊓ L ≤ Subgroup.normalizer (V : Set G) :=
-  inf_le_right.trans (L_le_normalizer h)
+  inf_le_right.trans (L5.le_normalizer_V h)
 
 theorem V1_eq (h : Hyp1271 G T L V) {C : Coding ↥V}
     (hC : Std C T L) : V1 T L V = C.subG p1c p1c_zero p1c_xor := by
@@ -226,7 +220,7 @@ theorem cB_mem_zs6_of_mem_XOf
     (h1222 : Stmt12_2_2) (h : Hyp1271 G T L V) {C : Coding ↥V} (hC : IdentL C (autOn L V))
     {x : G} (hxX : x ∈ XOf L) (hx : x ∈ Subgroup.normalizer (V : Set G)) :
     C.cB (conjAct V ⟨x, hx⟩) ∈ zs6 := by
-  have hxL : x ∈ L := XOf_le L hxX
+  have hxL : x ∈ L := L5.XOf_le L hxX
   have hxm : C.cB (conjAct V ⟨x, hx⟩) ∈ gm6 := (hC.1 _).1 (conjAct_mem_autOn hxL hx)
   refine cert_center _ hxm fun D hD => ?_
   obtain ⟨a, rfl⟩ := hC.2 D hD
@@ -251,7 +245,7 @@ omit [IsMulCommutative ↥V] in
 theorem Q_le_centralizer (h1222 : Stmt12_2_2) (h : Hyp1271 G T L V) :
     pCoreOf 2 (L ⊔ T) ≤ Subgroup.centralizer (V : Set G) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hLV := L_le_normalizer h
+  have hLV := L5.le_normalizer_V h
   have hTV := T_le_normalizer h1222 h
   set Q := pCoreOf 2 (L ⊔ T) with hQ
   have hQp : IsPGroup 2 Q := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _
@@ -290,8 +284,8 @@ theorem Q_le_centralizer (h1222 : Stmt12_2_2) (h : Hyp1271 G T L V) :
 omit [IsMulCommutative ↥V] in
 theorem LQ_le_normalizer (h1222 : Stmt12_2_2) (h : Hyp1271 G T L V) :
     L ⊔ pCoreOf 2 (L ⊔ T) ≤ Subgroup.normalizer (V : Set G) :=
-  sup_le (L_le_normalizer h) ((CFSG.LieType.BorelTits.pCoreOf_le 2 _).trans
-    (sup_le (L_le_normalizer h) (T_le_normalizer h1222 h)))
+  sup_le (L5.le_normalizer_V h) ((CFSG.LieType.BorelTits.pCoreOf_le 2 _).trans
+    (sup_le (L5.le_normalizer_V h) (T_le_normalizer h1222 h)))
 
 omit [IsMulCommutative ↥V] in
 theorem autOn_LQ (h1222 : Stmt12_2_2) (h : Hyp1271 G T L V) :
@@ -304,12 +298,12 @@ theorem autOn_LQ (h1222 : Stmt12_2_2) (h : Hyp1271 G T L V) :
   have hx' : x ∈ ((L ⊔ pCoreOf 2 (L ⊔ T) : Subgroup G) : Set G) := hxK
   rw [Subgroup.coe_mul_of_left_le_normalizer_right L _ hLQ] at hx'
   obtain ⟨l, hl, q, hq, rfl⟩ := hx'
-  have hlN := L_le_normalizer h hl
+  have hlN := L5.le_normalizer_V h hl
   have hqN : q ∈ Subgroup.normalizer (V : Set G) :=
     (CFSG.LieType.BorelTits.pCoreOf_le 2 _).trans
-      (sup_le (L_le_normalizer h) (T_le_normalizer h1222 h)) hq
+      (sup_le (L5.le_normalizer_V h) (T_le_normalizer h1222 h)) hq
   have e : conjAct V ⟨l * q, hx⟩ = conjAct V ⟨l, hlN⟩ := by
-    rw [conjAct_mul' hlN hqN, (conjAct_eq_one' hqN).2 (Q_le_centralizer h1222 h hq), mul_one]
+    rw [N1246.conjAct_mul_mem hlN hqN, (conjAct_eq_one' hqN).2 (Q_le_centralizer h1222 h hq), mul_one]
   rw [e]
   exact conjAct_mem_autOn hl hlN
 

@@ -45,9 +45,9 @@ theorem sec710_lemma61 (h56 : Stroth56NatStatement) (hc : Ctx M Q Z B) {n : ℕ}
   have hnormQ : ∀ ρ ∈ Rt M (LB M Q B) t, ∀ y ∈ Q, ρ * y * ρ⁻¹ ∈ Q := fun ρ hρ y hy =>
     (Subgroup.mem_normalizer_iff.mp (hc.hyp.Q_normal.2 (hc.Rt_le_M t hρ)) y).mp hy
   have hr₀Z : conjSubgroup r₀ Z0 = Z0 :=
-    conjSubgroup_eq_self_iff.mpr (hZ0.mem_normalizer hnormQ hr₀)
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hZ0.mem_normalizer hnormQ hr₀)
   have hrZ : conjSubgroup r Z0 = Z0 :=
-    conjSubgroup_eq_self_iff.mpr (hZ0.mem_normalizer hnormQ hr)
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hZ0.mem_normalizer hnormQ hr)
   have h5 : conjSubgroup g Z0 ≤ conjSubgroup r (LB M Q B) := by
     rw [h4, conjSubgroup_mul]
     calc conjSubgroup g Z0 = conjSubgroup g (conjSubgroup r₀ Z0) := by rw [hr₀Z]

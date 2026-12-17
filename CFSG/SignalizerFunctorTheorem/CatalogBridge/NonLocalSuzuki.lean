@@ -4,6 +4,7 @@ public import CFSG.SignalizerFunctorTheorem.NonLocalExc.Assembly
 public import CFSG.SignalizerFunctorTheorem.NonLocal.Engine
 public import CFSG.LieType.SteinbergBRSuzukiNormalizer
 public import CFSG.GroupTheory.OrderBelowSixtySolvable
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -25,15 +26,6 @@ theorem suzukiRep_injective (F : Type) [Field F] [Algebra K F] :
   apply Units.ext
   exact CFSG.SignalizerFunctorTheorem.NonLocal.extendScalars_injective K F (Fin 4) hgh
 
-theorem le_normalizer_of_conj_mem {X : Type*} [Group X] {J E : Subgroup X}
-    (hnorm : ∀ j ∈ J, ∀ e ∈ E, j * e * j⁻¹ ∈ E) : J ≤ Subgroup.normalizer (E : Set X) := by
-  intro j hj
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => hnorm j hj x hx, fun hx => ?_⟩
-  have := hnorm j⁻¹ (J.inv_mem hj) _ hx
-  simpa [mul_assoc] using this
-
 theorem nonLocalized_suzuki_of_simple
     [Finite K] (hK : Nat.card K = 2 ^ (2 * a + 1))
     {J : Subgroup (suzukiGroup a K)} (hJ : IsSimpleGroup J) (hns : ¬ Group.IsSolvable J)
@@ -51,7 +43,7 @@ theorem nonLocalized_suzuki_of_simple
       CFSG.LieType.suzuki_nontrivial_two_subgroup_normalizer_solvable hK E hE hE0
     apply hns
     exact Group.isSolvable_of_isSolvable_injective
-      (Subgroup.inclusion_injective (le_normalizer_of_conj_mem hnorm))
+      (Subgroup.inclusion_injective (le_normalizer_of_forall_conj hnorm))
   · have hfin : Finite J := inferInstance
     have h60 : 60 ≤ Nat.card J := by
       by_contra hlt

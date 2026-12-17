@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67CoreTools
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -57,7 +59,7 @@ theorem fix_step [Finite Y] {r : ℕ} {V Z : Subgroup (MulAut Y)}
     (hMinv : ∀ z ∈ Z, ∀ c ∈ M, z c ∈ M) (hM : NoOddNormal M r) :
     ∀ z ∈ Z, ∀ c ∈ M, z c = c := by
   obtain ⟨-, -, -, -, hZab, hZodd, hZcop, -, -⟩ := h2
-  have hinj := mulAut_conj_injective_of_center_bot hcen
+  have hinj := conj_injective_of_center_bot hcen
   set N : Subgroup Y := M ⊓ Z.comap (MulAut.conj : Y →* MulAut Y) with hNdef
   have hNM : N ≤ M := inf_le_left
   have hNZ : ∀ n ∈ N, MulAut.conj n ∈ Z := fun n hn => hn.2
@@ -91,7 +93,7 @@ theorem fix_step [Finite Y] {r : ℕ} {V Z : Subgroup (MulAut Y)}
     Subgroup.mul_mem _ h1 (Subgroup.inv_mem _ hz)
   have h5 : MulAut.conj c * z * (MulAut.conj c)⁻¹ * z⁻¹ = MulAut.conj (c * z c⁻¹) := by
     have : z * (MulAut.conj c)⁻¹ * z⁻¹ = MulAut.conj (z c⁻¹) := by
-      have := mulAut_conj_conj z c⁻¹
+      have := mul_conj_mul_inv z c⁻¹
       simpa [map_inv] using this
     calc MulAut.conj c * z * (MulAut.conj c)⁻¹ * z⁻¹
         = MulAut.conj c * (z * (MulAut.conj c)⁻¹ * z⁻¹) := by group

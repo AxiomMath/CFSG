@@ -2,16 +2,11 @@ module
 
 public import CFSG.Sporadic.HNOddCore.FusB
 public import CFSG.LocalAnalysis.ComponentClassification.SymmetricLocalInvolutionOddCore
-public import Certificates.Certificate2084
-public import Certificates.Certificate2087
-public import Certificates.Certificate2091
-public import Certificates.Certificate2094
 public import Certificates.Certificate2096
-public import Certificates.Certificate2099
 public import Certificates.Certificate2100
-public import Certificates.Certificate2102
 public import Certificates.Certificate2104
 public import Certificates.Certificate2107
+import CFSG.Mathlib.Algebra.Group.Conj
 
 public noncomputable section
 
@@ -34,7 +29,7 @@ theorem oddCore_bot_of_mulEquiv {G K : Type*} [Group G] [Group K] (e : G ≃* K)
 
 theorem card_fixed_of_type {σ : Perm (Fin 12)} {k : ℕ} (h : σ.cycleType = Multiset.replicate k 2) :
     Nat.card {ω // σ ω = ω} + 2 * k = 12 := by
-  have hs : σ.support.card = 2 * k := by
+  have hs : σ.supportFinset.card = 2 * k := by
     rw [← Equiv.Perm.sum_cycleType, h, Multiset.sum_replicate, smul_eq_mul, mul_comm]
   have e : Nat.card {ω // σ ω = ω} = (Finset.univ.filter fun ω => σ ω = ω).card := by
     rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
@@ -177,9 +172,6 @@ theorem t2_ne_oneR :
   have h : (t2V : RH) ≠ 1 := ne_one_of_thetaR (by norm_num) thetaR_t2V
   exact h
 
-theorem isConj_conj_inv {G : Type*} [Group G] (a g : G) : IsConj a (g⁻¹ * a * g) :=
-  isConj_iff.2 ⟨g⁻¹, by rw [inv_inv]⟩
-
 theorem stabilizer_t2
     {p : X} (hp : t2J • p = p) :
     ∃ (g : JH) (hx : g⁻¹ * t2J * g ∈ HJ), g • x0 = p ∧
@@ -193,7 +185,7 @@ theorem stabilizer_t2
   subst hgp
   have hx : g⁻¹ * t2J * g ∈ HJ := conj_mem_HJ_of_fix hp
   have hxV : jR (g⁻¹ * t2J * g) ∈ RV := (jR_mem_RV_iff _).2 hx
-  have hconj : IsConj (jR t2J) (jR (g⁻¹ * t2J * g)) := isConj_jR (isConj_conj_inv t2J g)
+  have hconj : IsConj (jR t2J) (jR (g⁻¹ * t2J * g)) := isConj_jR (isConj_of_conj t2J g)
   have htype := (conj_t2_iff (r := ⟨_, hxV⟩) (sq_of_isConj hconj t2_sqR)
     (ne_one_of_isConj hconj t2_ne_oneR)).1 hconj
   rw [thetaR_jR hx] at htype

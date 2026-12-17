@@ -69,15 +69,6 @@ theorem y7c_fpf_of_cent_t {Γ : Type} [Group Γ] {W A : Subgroup Γ} (hW : IsEle
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
 
-omit [Finite G] in
-private theorem y7c_zL_le_normIn {X : Subgroup G} (hX : X ≤ L) : zL L ≤ normIn L X := by
-  intro z hz
-  obtain ⟨hzL, hzC⟩ := mem_zL_iff.mp hz
-  refine Subgroup.mem_inf.mpr ⟨hzL, ?_⟩
-  exact Subgroup.centralizer_le_normalizer (X : Set G)
-    (Subgroup.mem_centralizer_iff.mpr fun x hx =>
-      Subgroup.mem_centralizer_iff.mp hzC x (hX hx))
-
 private theorem y7c_NLB_le_NLF {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) :
     normIn L s.fr.B ≤ normIn L s.fr.F := by
   obtain ⟨⟨_, _, _⟩, ⟨_, h3b, _, _, _, _⟩, _, _⟩ := hH.hLF.fact18
@@ -93,21 +84,21 @@ private theorem y7c_le_NC3 {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp 
   have hgF : g ∈ normalizer (s.fr.F : Set G) :=
     (Subgroup.mem_inf.mp (y7c_NLB_le_NLF hH hg)).2
   have hFt : g ∈ normalizer ((s.fr.F ⊔ zpowers s.t : Subgroup G) : Set G) :=
-    mem_normalizer_sup hgF (mem_normalizer_zpowers hgt)
+    b5_mem_normalizer_sup hgF (RankThree.PartTwo.Sec11.TheoremO.mem_normalizer_zpowers_of_conj_eq hgt)
   have hcent : g ∈ normalizer
       ((centIn (normalizer ((s.fr.F ⊔ zpowers s.t : Subgroup G) : Set G)) s.fr.F :
         Subgroup G) : Set G) := by
     rw [centIn]
-    exact mem_normalizer_inf (mem_normalizer_normalizer hFt) (mem_normalizer_centralizer hgF)
+    exact mem_normalizer_inf_of (mem_normalizer_normalizer hFt) (mem_normalizer_centralizer hgF)
   have hHF : g ∈ normalizer ((normIn s.H s.fr.F : Subgroup G) : Set G) := by
     rw [normIn]
-    exact mem_normalizer_inf (Subgroup.le_normalizer hgH) (mem_normalizer_normalizer hgF)
+    exact mem_normalizer_inf_of (Subgroup.le_normalizer hgH) (mem_normalizer_normalizer hgF)
   have hpc : g ∈ normalizer ((pCoreOf 2
       ⁅centIn (normalizer ((s.fr.F ⊔ zpowers s.t : Subgroup G) : Set G)) s.fr.F,
         normIn s.H s.fr.F⁆ : Subgroup G) : Set G) :=
-    mem_normalizer_pCoreOf (mem_normalizer_commutator hcent hHF)
+    mem_normalizer_pCoreOf (cf_mem_normalizer_commutator hcent hHF)
   rw [C3]
-  exact mem_normalizer_sup hpc hFt
+  exact b5_mem_normalizer_sup hpc hFt
 
 private theorem y7c_le_NM3 {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) :
     normIn L s.fr.B ≤ normalizer (M3 s : Set G) := by
@@ -119,11 +110,11 @@ private theorem y7c_le_NM3 {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp 
   have hgNL : g ∈ normalizer (L : Set G) := Subgroup.le_normalizer hgL
   have hgNF : g ∈ normalizer ((normIn L s.fr.F : Subgroup G) : Set G) := by
     rw [normIn]
-    exact mem_normalizer_inf hgNL (mem_normalizer_normalizer hgF)
+    exact mem_normalizer_inf_of hgNL (mem_normalizer_normalizer hgF)
   have hcomm : g ∈ normalizer ((⁅C3 s, normIn L s.fr.F⁆ : Subgroup G) : Set G) :=
-    mem_normalizer_commutator hgC3 hgNF
+    cf_mem_normalizer_commutator hgC3 hgNF
   rw [M3]
-  exact mem_normalizer_sup hcomm hgF
+  exact b5_mem_normalizer_sup hcomm hgF
 
 private theorem y7c_le_NX7 {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) :
     normIn L s.fr.B ≤ normalizer (X7 s : Set G) := by
@@ -132,12 +123,12 @@ private theorem y7c_le_NX7 {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp 
   have hgC3 : g ∈ normalizer (C3 s : Set G) := y7c_le_NC3 hH hg
   have hgM3 : g ∈ normalizer (M3 s : Set G) := y7c_le_NM3 hH hg
   have hBC3 : g ∈ normalizer ((s.fr.B ⊔ C3 s : Subgroup G) : Set G) :=
-    mem_normalizer_sup hgB hgC3
+    b5_mem_normalizer_sup hgB hgC3
   have hBM3 : g ∈ normalizer ((s.fr.B ⊔ M3 s : Subgroup G) : Set G) :=
-    mem_normalizer_sup hgB hgM3
+    b5_mem_normalizer_sup hgB hgM3
   rw [X7]
-  exact mem_normalizer_inf
-    (mem_normalizer_inf (mem_normalizer_normalizer hBC3) (mem_normalizer_normalizer hgM3))
+  exact mem_normalizer_inf_of
+    (mem_normalizer_inf_of (mem_normalizer_normalizer hBC3) (mem_normalizer_normalizer hgM3))
     (mem_normalizer_centralizerSection hBM3 hgM3)
 
 private theorem y7c_le_NC7 {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) :
@@ -149,13 +140,13 @@ private theorem y7c_le_NC7 {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp 
   have hgC3 : g ∈ normalizer (C3 s : Set G) := y7c_le_NC3 hH hg
   have hgNHB : g ∈ normalizer ((normIn s.H s.fr.B : Subgroup G) : Set G) := by
     rw [normIn]
-    exact mem_normalizer_inf (Subgroup.le_normalizer hgH) (mem_normalizer_normalizer hgB)
+    exact mem_normalizer_inf_of (Subgroup.le_normalizer hgH) (mem_normalizer_normalizer hgB)
   have hcomm : g ∈ normalizer ((⁅X7 s, normIn s.H s.fr.B⁆ : Subgroup G) : Set G) :=
-    mem_normalizer_commutator hgX7 hgNHB
+    cf_mem_normalizer_commutator hgX7 hgNHB
   have hBC3 : g ∈ normalizer ((s.fr.B ⊔ C3 s : Subgroup G) : Set G) :=
-    mem_normalizer_sup hgB hgC3
+    b5_mem_normalizer_sup hgB hgC3
   rw [C7]
-  exact mem_normalizer_sup (mem_normalizer_pCoreOf hcomm) hBC3
+  exact b5_mem_normalizer_sup (mem_normalizer_pCoreOf hcomm) hBC3
 
 theorem y7c_exists_yA {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) :
     ∃ k ∈ normIn L s.fr.A ⊓ normIn L s.fr.F, IsPGroup 3 ↥(zpowers k) ∧ k ≠ 1 := by
@@ -184,12 +175,12 @@ theorem y7c_NLB_le_NM7 {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e)
   have hgNL : g ∈ normalizer (L : Set G) := Subgroup.le_normalizer hgL
   have hgNLB : g ∈ normalizer ((normIn L s.fr.B : Subgroup G) : Set G) := by
     rw [normIn]
-    exact mem_normalizer_inf hgNL (mem_normalizer_normalizer hgB)
+    exact mem_normalizer_inf_of hgNL (mem_normalizer_normalizer hgB)
   have hcomm : g ∈ normalizer ((⁅C7 s, normIn L s.fr.B⁆ : Subgroup G) : Set G) :=
-    mem_normalizer_commutator hgC7 hgNLB
+    cf_mem_normalizer_commutator hgC7 hgNLB
   have hBM3 : g ∈ normalizer ((s.fr.B ⊔ M3 s : Subgroup G) : Set G) :=
-    mem_normalizer_sup hgB hgM3
+    b5_mem_normalizer_sup hgB hgM3
   rw [M7]
-  exact mem_normalizer_sup hcomm hBM3
+  exact b5_mem_normalizer_sup hcomm hBM3
 
 end CFSG.OddStandard.HigherRank.YamadaG23

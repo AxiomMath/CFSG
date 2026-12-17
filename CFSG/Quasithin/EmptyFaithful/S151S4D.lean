@@ -3,6 +3,11 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S151S4C
 public import CFSG.Quasithin.EmptyFaithful.S151ZD
 public import CFSG.Quasithin.Background.E1Amb
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -13,31 +18,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G]
 
-theorem sylow_sup_of_normalizes [Finite G] {L S : Subgroup G} (hSN : S ≤ Subgroup.normalizer (L : Set G))
-    (hS2 : IsPGroup 2 ↥S) (hsyl : IsSylowTwoOf (S ⊓ L) L) : IsSylowTwoOf S (L ⊔ S) := by
-  have e1 := zb_relIndex_sup hSN
-  have e2 := Subgroup.relIndex_mul_relIndex (S ⊓ L) L (L ⊔ S) inf_le_right le_sup_left
-  have e3 := Subgroup.relIndex_mul_relIndex (S ⊓ L) S (L ⊔ S) inf_le_left le_sup_right
-  have e4 : (S ⊓ L).relIndex S = L.relIndex S := by
-    rw [inf_comm]
-    exact Subgroup.inf_relIndex_right L S
-  have hr : L.relIndex S ≠ 0 := by
-    intro h0
-    have h1 := Subgroup.relIndex_mul_card L S
-    rw [h0, zero_mul] at h1
-    exact (Nat.card_pos (α := ↥S)).ne' h1.symm
-  have e5 : S.relIndex (L ⊔ S) = (S ⊓ L).relIndex L := by
-    rw [e1] at e2
-    rw [e4] at e3
-    have : (S ⊓ L).relIndex L * L.relIndex S = L.relIndex S * S.relIndex (L ⊔ S) := by
-      rw [e2, e3]
-    rw [mul_comm (L.relIndex S)] at this
-    exact (Nat.eq_of_mul_eq_mul_right (Nat.pos_of_ne_zero hr) this).symm
-  refine ⟨le_sup_right, hS2, ?_⟩
-  have h3 : (S.subgroupOf (L ⊔ S)).index = (S ⊓ L).relIndex L := e5
-  rw [h3]
-  exact hsyl.2.2
-
 theorem l2_isMinParabolic [Finite G] {L S : Subgroup G} {n : ℕ} (hn : 2 ≤ n)
     (hL : IsPSL 2 2 n (↥L ⧸ CFSG.pCore 2 ↥L)) (hS2 : IsPGroup 2 ↥S)
     (hSN : S ≤ Subgroup.normalizer (L : Set G)) (hsyl : IsSylowTwoOf (S ⊓ L) L) :
@@ -45,7 +25,7 @@ theorem l2_isMinParabolic [Finite G] {L S : Subgroup G} {n : ℕ} (hn : 2 ≤ n)
   obtain ⟨Bor, hBorL, hBBor, hBorne, hmax, hnn⟩ := l2_rank_one hn hL hsyl
   have hSH : IsSylowTwoOf S (L ⊔ S) := sylow_sup_of_normalizes hSN hS2 hsyl
   have hSB : ∀ s ∈ S, s ∈ Subgroup.normalizer ((S ⊓ L : Subgroup G) : Set G) :=
-    fun s hs => zb_mem_normalizer_inf (Subgroup.le_normalizer hs) (hSN hs)
+    fun s hs => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hs) (hSN hs)
   have hconj : ∀ s ∈ S, ∀ x ∈ Bor, s * x * s⁻¹ ∈ Bor := by
     intro s hs
     have hKL : B6.conjSub s Bor ≤ L := by
@@ -70,7 +50,7 @@ theorem l2_isMinParabolic [Finite G] {L S : Subgroup G} {n : ℕ} (hn : 2 ≤ n)
       have : s * y * s⁻¹ ∈ B6.conjSub s Bor := h ▸ hy'
       simpa [mul_assoc] using B6.mem_conjSub.mp this
   have hSBor : S ≤ Subgroup.normalizer (Bor : Set G) := fun s hs =>
-    B6.mem_normalizer_of_forall_mem (hconj s hs) (fun x hx => by
+    r5e_mem_normalizer_of_conj (hconj s hs) (fun x hx => by
       simpa using hconj s⁻¹ (S.inv_mem hs) x hx)
   have hX_le : Bor ⊔ S ≤ L ⊔ S := sup_le (hBorL.trans le_sup_left) le_sup_right
   have hXne : Bor ⊔ S ≠ L ⊔ S := by
@@ -78,7 +58,7 @@ theorem l2_isMinParabolic [Finite G] {L S : Subgroup G} {n : ℕ} (hn : 2 ≤ n)
     apply hBorne
     refine le_antisymm hBorL (fun l hl => ?_)
     have hl' : l ∈ Bor ⊔ S := hXeq ▸ Subgroup.mem_sup_left hl
-    obtain ⟨b, hb, s, hs, hbs⟩ := zb_mem_sup hSBor hl'
+    obtain ⟨b, hb, s, hs, hbs⟩ := SBd8.mem_sup_of_le_normalizer hSBor hl'
     have hsL : s ∈ L := by
       have : s = b⁻¹ * l := by rw [hbs]; group
       rw [this]
@@ -101,7 +81,7 @@ theorem l2_isMinParabolic [Finite G] {L S : Subgroup G} {n : ℕ} (hn : 2 ≤ n)
           exact hx'.1
         exact absurd (sup_le hLY hSY) (not_le_of_gt hYH)
     intro y hy
-    obtain ⟨l, hl, s, hs, rfl⟩ := zb_mem_sup hSN (hYH.le hy)
+    obtain ⟨l, hl, s, hs, rfl⟩ := SBd8.mem_sup_of_le_normalizer hSN (hYH.le hy)
     have hlY : l ∈ Y := by
       have := Y.mul_mem hy (Y.inv_mem (hSY hs))
       simpa [mul_assoc] using this
@@ -110,7 +90,7 @@ theorem l2_isMinParabolic [Finite G] {L S : Subgroup G} {n : ℕ} (hn : 2 ≤ n)
     intro hH
     apply hnn
     intro l hl
-    exact zb_mem_normalizer_inf (hH (Subgroup.mem_sup_left hl)) (Subgroup.le_normalizer hl)
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hH (Subgroup.mem_sup_left hl)) (Subgroup.le_normalizer hl)
   have hmaxX' : IsMaxSubgroupIn (L ⊔ S) (Bor ⊔ S) := by
     refine ⟨hXH, fun K hXK hKH => ?_⟩
     by_contra hne
@@ -124,17 +104,9 @@ theorem l2_isMinParabolic [Finite G] {L S : Subgroup G} {n : ℕ} (hn : 2 ≤ n)
     exact absurd (hN.1.2 _ (lt_of_le_of_ne hNX hne) hXH.le) (ne_of_lt hXH)
   exact (minParabolic_iff.mp ⟨hSH, hnn', huniq⟩).1
 
-theorem isPerfect_of_commutator_eq' {L : Subgroup G} (h : ⁅L, L⁆ = L) : Group.IsPerfect ↥L := by
-  rw [Group.isPerfect_def]
-  have h1 : (commutator ↥L).map L.subtype = ⁅L, L⁆ := by
-    rw [commutator_def, Subgroup.map_commutator, Subgroup.map_top, Subgroup.range_subtype]
-  have h2 : (commutator ↥L).map L.subtype = (⊤ : Subgroup ↥L).map L.subtype := by
-    rw [h1, h, Subgroup.map_top, Subgroup.range_subtype]
-  exact Subgroup.map_injective L.subtype_injective h2
-
 theorem twoResidual_eq_self_of_perfect [Finite G] {L : Subgroup G} (h : ⁅L, L⁆ = L) :
     twoResidual L = L := by
-  have hp : Group.IsPerfect ↥L := isPerfect_of_commutator_eq' h
+  have hp : Group.IsPerfect ↥L := isPerfect_of_comm_eq_self h
   have hpt : Group.IsPerfect ↥(⊤ : Subgroup ↥L) :=
     Group.IsPerfect.ofSurjective (f := (Subgroup.topEquiv : (⊤ : Subgroup ↥L) ≃* ↥L).symm.toMonoidHom)
       Subgroup.topEquiv.symm.surjective

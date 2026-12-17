@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Background.FFC4Five
 public import CFSG.Quasithin.Vol2.Ch10SecAShape
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -13,9 +16,6 @@ section Perm5
 
 set_option synthInstance.maxHeartbeats 400000
 set_option synthInstance.maxSize 2000
-
-private theorem lred2_perm5_pow_eight : ∀ g : Perm (Fin 5), g ^ 8 = 1 → g ^ 4 = 1 := by
-  decide +kernel
 
 private theorem lred2_perm5_odd_two (σ p : Perm (Fin 5)) (hσ1 : σ ≠ 1) (hσ3 : σ ^ 3 = 1)
     (hp4 : p ^ 4 = 1) (hps : sign p = -1) (hpp : (p * (σ * p * σ⁻¹)) ^ 4 = 1) :
@@ -34,27 +34,6 @@ private theorem lred2_perm5_card_comm : ∀ p : Perm (Fin 5), sign p = -1 → p 
     (Finset.univ.filter (fun g : Perm (Fin 5) => g * p = p * g)).card = 12 := by
   decide +kernel
 
-private theorem lred2_pow_eight {P : Subgroup (Perm (Fin 5))} (hP : IsPGroup 2 ↥P) {p : Perm (Fin 5)}
-    (hp : p ∈ P) : p ^ 8 = 1 := by
-  obtain ⟨m, hm⟩ := hP.exists_card_eq
-  have hdvd : 2 ^ m ∣ 120 := by
-    have := Subgroup.card_subgroup_dvd_card P
-    rw [hm, Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_fin] at this
-    simpa [Nat.factorial] using this
-  have hm3 : m ≤ 3 := by
-    by_contra h
-    have h4 : 2 ^ 4 ∣ 120 := (pow_dvd_pow 2 (by omega)).trans hdvd
-    norm_num at h4
-  have h8 : 2 ^ m ∣ 8 := by
-    have : 2 ^ m ∣ 2 ^ 3 := pow_dvd_pow 2 hm3
-    simpa using this
-  have h1 : (⟨p, hp⟩ : ↥P) ^ (2 ^ m) = 1 := by
-    rw [← hm]
-    exact pow_card_eq_one'
-  obtain ⟨k, hk⟩ := h8
-  have h2 : (⟨p, hp⟩ : ↥P) ^ 8 = 1 := by rw [hk, pow_mul, h1, one_pow]
-  simpa using congrArg Subtype.val h2
-
 theorem lred2_perm5_even_of_normalized {P S₀ : Subgroup (Perm (Fin 5))} {σ : Perm (Fin 5)}
     (hP : IsPGroup 2 ↥P) (hσ1 : σ ≠ 1) (hσ3 : σ ^ 3 = 1) (hσP : ∀ p ∈ P, σ * p * σ⁻¹ ∈ P)
     (hS₀ : ∀ s ∈ S₀, ∀ p ∈ P, s * p * s⁻¹ ∈ P) (h8 : Nat.card ↥S₀ = 8) :
@@ -67,9 +46,9 @@ theorem lred2_perm5_even_of_normalized {P S₀ : Subgroup (Perm (Fin 5))} {σ : 
     · exact h
   have key : ∀ q ∈ P, sign q = -1 → q ^ 2 = 1 ∧ q * σ = σ * q := by
     intro q hq hqs
-    have hq4 : q ^ 4 = 1 := lred2_perm5_pow_eight _ (lred2_pow_eight hP hq)
+    have hq4 : q ^ 4 = 1 := pow_four_of_pow_eight _ (o2_pow_eight hP hq)
     have hqq : (q * (σ * q * σ⁻¹)) ^ 4 = 1 :=
-      lred2_perm5_pow_eight _ (lred2_pow_eight hP (P.mul_mem hq (hσP q hq)))
+      pow_four_of_pow_eight _ (o2_pow_eight hP (P.mul_mem hq (hσP q hq)))
     exact lred2_perm5_odd_two σ q hσ1 hσ3 hq4 hqs hqq
   obtain ⟨hp2, hpσ⟩ := key p hp hps
   have hcard := lred2_perm5_card_odd_comm σ hσ1 hσ3
@@ -115,8 +94,8 @@ theorem lred2_false_of_sym5_offender {X H : Subgroup (MulAut W)} {U Z : Subgroup
     (hlift : ∀ a ∈ A, ∃ σ : Perm (Fin 5), σ ∈ alternatingGroup (Fin 5) ∧
       ((π σ : ↥H) : MulAut W) = a) : False := by
   have hinj : Function.Injective π :=
-    FFC.injective_of_faithful_sec (FFC.symDn_faithful (by norm_num)) hπ
-  obtain ⟨q, hqs, hqr, hqk, hqe⟩ := FFC.exists_modelHom FFC.symDn_ker_five hπ hα hUZ
+    FFModel.RealizesVia.injective_of_faithful_on (FFC.symDn_faithful (by norm_num)) hπ
+  obtain ⟨q, hqs, hqr, hqk, hqe⟩ := FFC.exists_modelHom B42L2.symDn_five_ker hπ hα hUZ
   have hker : q.ker = fixV H := by
     ext w
     exact hqk w
@@ -144,7 +123,7 @@ theorem lred2_false_of_sym5_offender {X H : Subgroup (MulAut W)} {U Z : Subgroup
     obtain ⟨σ, hσ, hσa⟩ := hlift a ha
     exact ⟨⟨σ, hσ⟩, hσa⟩
   have hbot := hoff ⊥ bot_le
-  rw [B1.fixV_bot, Subgroup.card_bot, Subgroup.card_top, one_mul] at hbot
+  rw [S146zU.UF0.fixV_bot, Subgroup.card_bot, Subgroup.card_top, one_mul] at hbot
   have hA4 : Nat.card A ≤ 4 := by
     have hpg : IsPGroup 2 ↥A := fun g => ⟨1, Subtype.ext (by simpa using hsq g g.2)⟩
     obtain ⟨m, hm⟩ := hpg.exists_card_eq
@@ -156,7 +135,7 @@ theorem lred2_false_of_sym5_offender {X H : Subgroup (MulAut W)} {U Z : Subgroup
       exact ⟨σ, hσ, hσa⟩
     have hH60 : Nat.card ↥((alternatingGroup (Fin 5)).map ρ) = 60 := by
       rw [Subgroup.card_map_of_injective hρinj]
-      exact FFC.card_alt_five
+      exact card_alternatingGroup_fin_five
     have hdvd : 2 ^ m ∣ 60 := by
       rw [← hm, ← hH60]
       exact Subgroup.card_dvd_of_le hAle
@@ -200,7 +179,7 @@ theorem lred2_false_of_sym5_offender {X H : Subgroup (MulAut W)} {U Z : Subgroup
     have h2 : orderOf (x : MulAut W) ≤ 2 :=
       Nat.le_of_dvd two_pos (orderOf_dvd_of_pow_eq_one (hsq x x.2))
     omega
-  obtain ⟨y, hyA, hy⟩ := IsConcreteLE.not_le_iff_exists.1 hnle
+  obtain ⟨y, hyA, hy⟩ := not_le_iff_exists_mem_notMem.1 hnle
   have hy1 : y ≠ 1 := fun h => hy (h ▸ Subgroup.one_mem _)
   have hyx : (x : MulAut W) ≠ y := fun h => hy (h ▸ Subgroup.mem_zpowers _)
   obtain ⟨τ, hτ⟩ := hlift₀ y hyA
@@ -265,7 +244,7 @@ theorem lred2_false_of_sym5 {X J S Q B : Subgroup (MulAut V)} {U Z : Subgroup V}
     (hα : U ⊔ fixV J = ⊤) (hUZ : U ⊓ fixV J = Z) {π : Perm (Fin 5) →* ↥J}
     (hπ : (FFModel.symDn 5).RealizesVia J U Z π) : False := by
   have hinj : Function.Injective π :=
-    FFC.injective_of_faithful_sec (FFC.symDn_faithful (by norm_num)) hπ
+    FFModel.RealizesVia.injective_of_faithful_on (FFC.symDn_faithful (by norm_num)) hπ
   have hsurj : Function.Surjective π := hπ.1
   set ρ : Perm (Fin 5) →* MulAut V := J.subtype.comp π with hρ
   have hρinj : Function.Injective ρ := J.subtype_injective.comp hinj

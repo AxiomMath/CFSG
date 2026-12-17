@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.StandardType.GGSecFiveOrthWeylOrdD
 public import CFSG.LocalAnalysis.StandardType.GGTwoNodeSmallPosModelled
 public import CFSG.CharacterTheory.Semidihedral.CyclicPairFrattini
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveZSInputs
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
 
 public section
 
@@ -25,24 +27,6 @@ theorem pws_card_coxeterD (n : ℕ) (hn : 4 ≤ n) :
     Nat.card (CFSG.StandardType.ggCoxeterMatrixD n).Group = 2 ^ (n - 1) * natFact n := by
   rw [CFSG.StandardType.OrthF3.card_coxeterD_eq n hn, ← natFact_eq]
 
-theorem pws_card_coxeterE7 :
-    Nat.card (CoxeterMatrix.E₇).Group = 2903040 := by
-  have hc : CFSG.Blueprint.Chevalley.Tag.cartan .E7 = CartanMatrix.E 7 :=
-    CFSG.LieType.Chevalley.cartanE_eq 7
-  have hmat : CoxeterMatrix.E₇ =
-      CFSG.LieType.RootSystem.coxeterMatrix (CFSG.LieType.Chevalley.isFiniteType_cartan .E7) := by
-    have h := CFSG.StandardType.coxeterMatrix_eq_of_ggIntCartan
-      (C := CFSG.Blueprint.Chevalley.Tag.cartan .E7)
-      (M := CoxeterMatrix.E₇) (CFSG.LieType.Chevalley.isFiniteType_cartan .E7)
-      (hc.symm ▸ CFSG.StandardType.ggIntCartan_E₇)
-    exact h.symm
-  have hgroup : CFSG.LieType.Chevalley.WeylGroup .E7 = (CoxeterMatrix.E₇).Group :=
-    congrArg CoxeterMatrix.Group hmat.symm
-  have hcardW : Nat.card (CFSG.LieType.Chevalley.WeylGroup .E7) =
-      Nat.card (CoxeterMatrix.E₇).Group := Nat.card_congr (Equiv.cast hgroup)
-  rw [← hcardW]
-  exact CFSG.StandardType.NoOffExc.card_weyl_E7
-
 theorem pws_finite_coxeterA (n : ℕ) : Finite (CoxeterMatrix.A n).Group := by
   apply Nat.finite_of_card_ne_zero
   rw [pws_card_coxeterA n, natFact_eq]
@@ -61,45 +45,13 @@ theorem pws_finite_coxeterD (n : ℕ) (hn : 4 ≤ n) : Finite (CFSG.StandardType
 theorem pws_finite_coxeterE7 :
     Finite (CoxeterMatrix.E₇).Group := by
   apply Nat.finite_of_card_ne_zero
-  rw [pws_card_coxeterE7]
+  rw [StandardType.OrthF3.ct_od2_card_coxeterE7]
   norm_num
-
-theorem pws_reindex_refl {ι : Type} (N : CoxeterMatrix ι) :
-    N.reindex (Equiv.refl ι) = N := by
-  apply CoxeterMatrix.ext
-  funext i j
-  simp only [CoxeterMatrix.reindex_apply, Equiv.refl_symm, Equiv.refl_apply]
-
-theorem pws_ggIsWeylMatrix_A (n : ℕ) (hn : 1 ≤ n) :
-    CFSG.StandardType.GGIsWeylMatrix (CoxeterMatrix.A n) :=
-  Or.inl ⟨n, Equiv.refl (Fin n), hn, Or.inl (pws_reindex_refl _).symm⟩
-
-theorem pws_ggIsWeylMatrix_B (n : ℕ) (hn : 2 ≤ n) :
-    CFSG.StandardType.GGIsWeylMatrix (CoxeterMatrix.B n) :=
-  Or.inl ⟨n, Equiv.refl (Fin n), le_trans (by norm_num : 1 ≤ 2) hn,
-    Or.inr (Or.inl ⟨hn, (pws_reindex_refl _).symm⟩)⟩
 
 theorem pws_ggIsWeylMatrix_D (n : ℕ) (hn : 4 ≤ n) :
     CFSG.StandardType.GGIsWeylMatrix (CFSG.StandardType.ggCoxeterMatrixD n) :=
   Or.inl ⟨n, Equiv.refl (Fin n), le_trans (by norm_num : 1 ≤ 4) hn,
     Or.inr (Or.inr ⟨hn, (pws_reindex_refl _).symm⟩)⟩
-
-theorem pws_ggIsWeylMatrix_E7 : CFSG.StandardType.GGIsWeylMatrix CoxeterMatrix.E₇ :=
-  Or.inr (Or.inr (Or.inl ⟨Equiv.refl (Fin 7), (pws_reindex_refl _).symm⟩))
-
-private theorem pws_sigma_sq {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
-    [Module (ZMod p) V] {ι : Type} (σ : ι → V ≃ₗ[ZMod p] V) (c : ι → V)
-    (β : ι → Module.Dual (ZMod p) V)
-    (hσ : ∀ i v, σ i v = v - β i v • c i) (hβc : ∀ i, β i (c i) = 2) (i : ι) :
-    σ i * σ i = 1 := by
-  ext v
-  change σ i (σ i v) = v
-  have hβσ : β i (σ i v) = β i v - β i v * β i (c i) := by
-    rw [hσ i v, map_sub, map_smul, smul_eq_mul]
-  rw [hσ i (σ i v), hβσ, hβc i, hσ i v]
-  have hs : (β i v - β i v * 2 : ZMod p) = -(β i v) := by ring
-  rw [hs, neg_smul, sub_neg_eq_add]
-  exact sub_add_cancel _ _
 
 private theorem pws_sigma_sub_range {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
     [Module (ZMod p) V] {ι : Type} (σ : ι → V ≃ₗ[ZMod p] V) (c : ι → V)
@@ -108,7 +60,7 @@ private theorem pws_sigma_sub_range {p : ℕ} [Fact p.Prime] {V : Type} [AddComm
     LinearMap.range ((σ i : V →ₗ[ZMod p] V) - LinearMap.id) ≤
       Submodule.span (ZMod p) ({c i} : Set V) := by
   rintro x ⟨v, rfl⟩
-  rw [LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply, hσ i v]
+  rw [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply, hσ i v]
   have h : v - β i v • c i - v = -(β i v) • c i := by module
   rw [h]
   exact Submodule.smul_mem _ _ (Submodule.subset_span (Set.mem_singleton (c i)))
@@ -162,7 +114,7 @@ theorem pws_linWeyl_of_simple_system {p : ℕ} [Fact p.Prime] {V : Type} [AddCom
     (hrel : ∀ i j, i ≠ j → (σ i * σ j) ^ (M i j) = 1)
     (hgen : R ≤ Subgroup.closure (Set.range σ)) (hcard : Nat.card M.Group ≤ Nat.card R) :
     CFSG.StandardType.ZS.LinWeyl p R := by
-  have hσ2 : ∀ i, σ i * σ i = 1 := fun i => pws_sigma_sq σ c β hσ hβc i
+  have hσ2 : ∀ i, σ i * σ i = 1 := fun i => lna_sq σ c β hσ hβc i
   have hfam : CoxeterMatrix.IsLiftable M σ := by
     intro i j
     by_cases hij : i = j

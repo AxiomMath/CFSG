@@ -31,7 +31,7 @@ theorem isChevTwoLayeredBy_of_isChevTwoLayered_of_isQuasisimple
     ⟨le_rfl, CFSG.Open.IsSubnormal.refl ⊤,
       CFSG.Open.IsQuasisimple.of_mulEquiv (Subgroup.topEquiv (G := W)) hW⟩
   have hchev : CFSG.Yardstones.Md0ec50421ce4.IsChevSimple 2 (W ⧸ Subgroup.center W) :=
-    isChevSimple_of_mulEquiv
+    LocalAnalysis.GLTheoremA.chev_isChevSimple_of_mulEquiv
       (CFSG.GorensteinWalter.FieldTransport.quotientCenterMulEquiv
         (Subgroup.topEquiv (G := W))).symm (h.2 ⊤ htop)
   have hb := isChevTwoLayeredBy_of_isQuasisimple hW hchev
@@ -153,7 +153,7 @@ theorem isChevTwoLayeredBy_su6Levi_subgroupOf {f : ℕ} (hf : 1 ≤ f)
   have hZsu : Subgroup.center (TwistedE6Pilot.su6Levi σ) = ⊥ :=
     (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hnc).2
   have hZ : Subgroup.center ↥L = ⊥ :=
-    F4Pilot.center_eq_bot_congr
+    center_eq_bot_congr
       (Subgroup.subgroupOfEquivOfLe (TwistedE6Pilot.su6Levi_le_graphFixedRootGroup σ)).symm hZsu
   have hsc : StatedClassicalModel ((TwistedE6Pilot.su6Levi σ).subgroupOf C₀) .PSU 6 2 f :=
     (TwistedE6Pilot.lieModel_su6Levi_subgroupOf hf hk hK hσ).statedClassicalModel (by decide)
@@ -384,7 +384,7 @@ theorem derivedAt_twE6_typedBy {f : ℕ} (hf : 1 ≤ f) {X : Type} [Group X] [Fi
     rw [AutSt.ker_eq_center hker hC]
     refine le_antisymm (RootDetectTwE6.ker_le_center f π hπvalT) fun z hz => ?_
     rw [MonoidHom.mem_ker]
-    have hzc := RootCentExc.map_mem_center_of_surjective hπ hz
+    have hzc := map_mem_center_of_surjective hπ hz
     rw [hZ, Subgroup.mem_bot] at hzc
     exact hzc
   obtain ⟨x, c, hcθ, hc⟩ := hzx

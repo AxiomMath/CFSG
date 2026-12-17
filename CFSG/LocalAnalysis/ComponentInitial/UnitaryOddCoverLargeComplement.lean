@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryOddCoverLargeSplit
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public noncomputable section
 
@@ -18,12 +21,6 @@ theorem commutatorElement_mul_comm_identity (g₀ y y' : G) :
       y * y' * ⁅(g₀ * y' * g₀⁻¹)⁻¹, y⁻¹⁆ * y⁻¹ * y'⁻¹ := by
   simp only [commutatorElement_def]
   group
-
-theorem commutatorElement_central_mul_left {c : G} (hc : c ∈ Subgroup.center G) (a b : G) :
-    ⁅c * a, b⁆ = ⁅a, b⁆ := by
-  rw [commutatorElement_def, commutatorElement_def,
-    show c * a * b * (c * a)⁻¹ * b⁻¹ = c * (a * b * a⁻¹) * c⁻¹ * b⁻¹ by group,
-    conj_eq_of_mem_center hc]
 
 variable {g₀ : G} {M V : Subgroup G} (hg₀ : ∀ y ∈ M, g₀ * y * g₀⁻¹ ∈ M)
   (hMV : ∀ y ∈ M, ∀ y' ∈ M, ⁅y, y'⁆ ∈ V) (hVM : ∀ v ∈ V, ∀ y ∈ M, v * y = y * v)
@@ -178,7 +175,7 @@ theorem exists_radical_complement_even [Finite E] (hf : 2 ≤ f) (hr : 2 ≤ r)
               rw [hzc, pow_succ]
               group
     obtain ⟨w, hw, hwn⟩ := hk (Nat.card Kˣ)
-    rw [conj_eq_of_mem_center (hC hg₀m)] at hwn
+    rw [center_conj_eq (hC hg₀m)] at hwn
     have hzw : z ^ Nat.card Kˣ * w = 1 := mul_eq_right.mp hwn.symm
     have hzn : z ^ Nat.card Kˣ = 1 := by
       have hmem : z ^ Nat.card Kˣ ∈ Vt := by

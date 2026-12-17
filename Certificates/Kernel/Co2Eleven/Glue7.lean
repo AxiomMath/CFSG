@@ -5,6 +5,7 @@ public import Certificates.Kernel.Co2Eleven.Glue
 import CFSG.Certificates.Kernel.Common.Harness
 import CFSG.Certificates.Kernel.Common.StrLits
 import CFSG.Certificates.Kernel.Spor.TabWords
+import CFSG.Certificates.Kernel.Co2ElevenSnd.Main
 
 public section
 
@@ -45,7 +46,7 @@ theorem seven_ok : co2SevenOK co2SevenData 7 56 = true := by
   have hd : co2SevenData.id.toList = idW7 := rfl
   have hi : co2SevenData.is = 3 := rfl
   have hh : co2SevenData.ih = 4 := rfl
-  refine sevenK_sound (A := AP 0) (B := AP 1) (WV := WV7) (WVI := WVI7) (R := R7) (szs := SZ7)
+  refine Snd.co2SevenOK_of (A := AP 0) (B := AP 1) (WV := WV7) (WVI := WVI7) (R := R7) (szs := SZ7)
     (gen_eq (by norm_num)) (gen_eq (by norm_num)) slp7_ok rfl ?_ ?_
   · rw [words7_eq, List.toList_toArray, hc, hi, hh]
     unfold elevenK

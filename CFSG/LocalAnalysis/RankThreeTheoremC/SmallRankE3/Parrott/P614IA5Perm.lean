@@ -3,6 +3,7 @@ module
 public import Mathlib.GroupTheory.Perm.Cycle.Type
 public import Mathlib.Data.Finite.Perm
 public import Mathlib.Data.Nat.Totient
+import Mathlib.GroupTheory.Perm.Closure
 
 public section
 
@@ -46,7 +47,7 @@ theorem isCycle_cAdA : (cA * dA).IsCycle := by
   have h5 : orderOf (cA * dA) = 5 := orderOf_eq_prime (by decide) (by decide)
   exact Equiv.Perm.isCycle_of_prime_order (by rw [h5]; exact Nat.prime_five) (by rw [h5]; decide)
 
-theorem support_cAdA : (cA * dA).support = Finset.univ := by decide
+theorem support_cAdA : (cA * dA).supportFinset = Finset.univ := by decide
 
 theorem cAdA_three : (cA * dA) 3 = 4 := by decide
 
@@ -59,18 +60,6 @@ theorem eq_top_of_mem {L : Subgroup (Perm (Fin 5))} (hc : cA ∈ L) (hd : dA ∈
   rcases hg with rfl | rfl
   · exact L.mul_mem hc hd
   · exact hs
-
-theorem pow_eight_eq_one {g : Perm (Fin 5)} {k : ℕ} (h : g ^ 2 ^ k = 1) : g ^ 8 = 1 := by
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 (orderOf_dvd_of_pow_eq_one h)
-  have hcard : Nat.card (Perm (Fin 5)) = 120 := by
-    rw [Nat.card_perm, Nat.card_fin]
-    decide
-  have hdvd : 2 ^ j ∣ 120 := hcard ▸ hj ▸ orderOf_dvd_natCard g
-  have hj3 : j ≤ 3 := by
-    by_contra hj3
-    have : 2 ^ 4 ∣ 120 := (pow_dvd_pow 2 (by omega)).trans hdvd
-    norm_num at this
-  exact orderOf_dvd_iff_pow_eq_one.1 (hj ▸ pow_dvd_pow 2 hj3)
 
 abbrev Rest (x : Fin 5) : Prop := x ≠ 0 ∧ x ≠ 1
 

@@ -23,7 +23,7 @@ theorem false_of_image {F Q : Type} [Group F] [Finite F] [Group Q] (K₁ : Subgr
   have hP := hK₁sn.comap ρ
   have hmapcomap : (K₁.comap ρ).map ρ = K₁ := by
     rw [Subgroup.map_comap_eq, inf_eq_right.mpr hle]
-  rcases Sec6.subnormal_le_center_or_eq_top_of_isQuasisimple hQ hP with hPZ | hPtop
+  rcases OddStandard.SmallF3.Omega.subnormal_le_center_or_eq_top_of_isQuasisimple' hQ hP with hPZ | hPtop
   · apply hK₁ne
     have hcomm : ⁅K₁, K₁⁆ = ⊥ := by
       rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
@@ -170,7 +170,7 @@ theorem false_of_trivial {Y K : Subgroup G} {c : G} (hcN : c ∈ Subgroup.normal
     have : u ^ 3 = 1 := Subtype.ext (diagTau_pow_three hτ)
     rw [this, map_one]
   · rw [← map_pow]
-    have : v ^ 3 = 1 := Subtype.ext cycThree_pow_three
+    have : v ^ 3 = 1 := Subtype.ext Sec13.RonanItem137PGL.cycThree_cube
     rw [this, map_one]
   · intro h1
     have h2 := congrArg (fun x : F => ((x : projImage (slPi π 3 (p ^ f) Kf)) :

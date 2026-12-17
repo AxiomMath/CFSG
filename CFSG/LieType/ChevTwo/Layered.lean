@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.I142NLift
 public import CFSG.Yardstones.Md0ec50421ce4.Definitions
 public import CFSG.Dihedral.GorensteinWalter.FieldTransport
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CentralizerSup
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -14,46 +17,6 @@ open CFSG.Open CFSG.ComponentClassification CFSG.ComponentClassification.LocalCo
 open scoped commutatorElement
 
 variable {W W' : Type}
-
-theorem isChevSimple_of_mulEquiv {r : ℕ} {A B : Type} [Group A] [Group B] (e : A ≃* B)
-    (h : CFSG.Yardstones.Md0ec50421ce4.IsChevSimple r B) :
-    CFSG.Yardstones.Md0ec50421ce4.IsChevSimple r A := by
-  rcases h with ⟨i, hi, ⟨f⟩⟩ | ⟨i, hi, ⟨f⟩⟩
-  · exact Or.inl ⟨i, hi, ⟨e.trans f⟩⟩
-  · exact Or.inr ⟨i, hi, ⟨e.trans f⟩⟩
-
-theorem nonempty_quotCenter_equiv_of_surjective {A B : Type} [Group A] [Group B]
-    [Group.IsPerfect A] (f : A →* B) (hf : Function.Surjective f)
-    (hk : f.ker ≤ Subgroup.center A) :
-    Nonempty ((A ⧸ Subgroup.center A) ≃* (B ⧸ Subgroup.center B)) := by
-  have hZ : Subgroup.map f (Subgroup.center A) = Subgroup.center B :=
-    CFSG.ComponentClassification.Quasisimple.center_map_of_central_kernel f hf hk
-  let g : A →* B ⧸ Subgroup.center B := (QuotientGroup.mk' (Subgroup.center B)).comp f
-  have hg : Function.Surjective g := by
-    intro y
-    obtain ⟨b, rfl⟩ := QuotientGroup.mk'_surjective (Subgroup.center B) y
-    obtain ⟨a, rfl⟩ := hf b
-    exact ⟨a, rfl⟩
-  have hker : Subgroup.center A = g.ker := by
-    ext a
-    constructor
-    · intro ha
-      rw [MonoidHom.mem_ker]
-      show (QuotientGroup.mk (f a) : B ⧸ Subgroup.center B) = 1
-      rw [QuotientGroup.eq_one_iff, ← hZ]
-      exact Subgroup.mem_map_of_mem f ha
-    · intro ha
-      rw [MonoidHom.mem_ker] at ha
-      have h1 : f a ∈ Subgroup.map f (Subgroup.center A) := by
-        rw [hZ]
-        exact (QuotientGroup.eq_one_iff (f a)).mp ha
-      obtain ⟨z, hz, hfz⟩ := h1
-      have h2 : z⁻¹ * a ∈ f.ker := by
-        rw [MonoidHom.mem_ker, map_mul, map_inv, hfz]
-        simp
-      have h3 : z⁻¹ * a ∈ Subgroup.center A := hk h2
-      simpa using (Subgroup.center A).mul_mem hz h3
-  exact ⟨QuotientGroup.liftEquiv (Subgroup.center A) hg hker⟩
 
 @[expose] def IsChevTwoLayered (W : Type) [Group W] : Prop :=
   (∀ P : Subgroup W, ⁅P, P⁆ = P → P ≤ CFSG.Open.GLALayer ⊤) ∧
@@ -96,7 +59,7 @@ theorem of_mulEquiv (e : W ≃* W') (h : IsChevTwoLayered W') : IsChevTwoLayered
     have hK' : CFSG.Open.IsComponentOf (K.map (e : W →* W')) ⊤ :=
       (LocalComponents.equiv_iff e K).mpr hK
     have hq := h.2 (K.map (e : W →* W')) hK'
-    exact isChevSimple_of_mulEquiv
+    exact LocalAnalysis.GLTheoremA.chev_isChevSimple_of_mulEquiv
       (CFSG.GorensteinWalter.FieldTransport.quotientCenterMulEquiv
         (Subgroup.equivMapOfInjective K (e : W →* W') e.injective)) hq
 
@@ -122,7 +85,7 @@ theorem isChevTwoLayered_of_isSolvable [Group W] [Finite W] (h : Group.IsSolvabl
   · intro K hK
     have : Group.IsPerfect ↥K :=
       Subgroup.isPerfect_iff.mpr
-        (CFSG.LocalAnalysis.GLTheoremA.I142N.comm_self_eq_of_commutator_top hK.2.2.1)
+        (commutator_self_eq_of_commutator_eq_top hK.2.2.1)
     have : Nontrivial ↥K := Quasisimple.nontrivial hK.2.2
     have : Group.IsSolvable ↥K :=
       Group.isSolvable_of_isSolvable_injective (f := K.subtype) K.subtype_injective
@@ -135,7 +98,7 @@ theorem isChevTwoLayered_of_isQuasisimple [Group W] (hW : CFSG.Open.IsQuasisimpl
     ⟨le_rfl, CFSG.Open.IsSubnormal.refl ⊤,
       CFSG.Open.IsQuasisimple.of_mulEquiv (Subgroup.topEquiv (G := W)) hW⟩
   have hlayer : CFSG.Open.GLALayer (⊤ : Subgroup W) = ⊤ :=
-    le_antisymm (CFSG.LocalAnalysis.GLTheoremA.I142N.GLALayer_le ⊤)
+    le_antisymm (HardMathSupport.Solomon.Coordinator.i25_layer_le ⊤)
       (CFSG.LocalAnalysis.GLTheoremA.I142N.le_GLALayer htop)
   constructor
   · intro P _
@@ -144,12 +107,12 @@ theorem isChevTwoLayered_of_isQuasisimple [Group W] (hW : CFSG.Open.IsQuasisimpl
   · intro K hK
     have : Group.IsPerfect ↥K :=
       Subgroup.isPerfect_iff.mpr
-        (CFSG.LocalAnalysis.GLTheoremA.I142N.comm_self_eq_of_commutator_top hK.2.2.1)
+        (commutator_self_eq_of_commutator_eq_top hK.2.2.1)
     have : Nontrivial ↥K := Quasisimple.nontrivial hK.2.2
     rcases Quasisimple.perfect_subnormal_eq_bot_or_eq_top hW K hK.2.1 with hbot | htop'
     · exact absurd hbot ((Subgroup.nontrivial_iff_ne_bot K).mp inferInstance)
     · rw [htop']
-      exact isChevSimple_of_mulEquiv
+      exact LocalAnalysis.GLTheoremA.chev_isChevSimple_of_mulEquiv
         (CFSG.GorensteinWalter.FieldTransport.quotientCenterMulEquiv
           (Subgroup.topEquiv (G := W))) h
 
@@ -188,7 +151,7 @@ theorem IsChevTwoLayered.of_normal_of_solvable_quotient [Group W] [Finite W] (N 
       rw [hg1]
       exact Subgroup.one_mem _
     have h1 := CFSG.LocalAnalysis.GLTheoremA.I142N.isComponentOf_map N.subtype hker hK
-    rw [CFSG.LocalAnalysis.GLTheoremA.I142N.map_subtype_top] at h1
+    rw [map_top_subtype_eq] at h1
     exact CFSG.LocalAnalysis.GLTheoremA.I142N.le_GLALayer
       (CFSG.LocalAnalysis.GLTheoremA.I142N.isComponentOf_trans h1 hNsub)
   constructor
@@ -203,11 +166,11 @@ theorem IsChevTwoLayered.of_normal_of_solvable_quotient [Group W] [Finite W] (N 
       _ ≤ CFSG.Open.GLALayer (⊤ : Subgroup W) := hmapLayer
   · intro K hK
     have hKN : K ≤ N := key K
-      (CFSG.LocalAnalysis.GLTheoremA.I142N.comm_self_eq_of_commutator_top hK.2.2.1)
+      (commutator_self_eq_of_commutator_eq_top hK.2.2.1)
     have hKsub : CFSG.Open.IsComponentOf (K.subgroupOf N) (⊤ : Subgroup ↥N) :=
       LocalComponents.of_overgroup hK hKN
     have hq' := hN.2 (K.subgroupOf N) hKsub
-    exact isChevSimple_of_mulEquiv
+    exact LocalAnalysis.GLTheoremA.chev_isChevSimple_of_mulEquiv
       (CFSG.GorensteinWalter.FieldTransport.quotientCenterMulEquiv
         (Subgroup.subgroupOfEquivOfLe hKN).symm) hq'
 
@@ -255,13 +218,13 @@ theorem IsChevTwoLayered.quotient [Group W] [Finite W] (h : IsChevTwoLayered W) 
     have : Group.IsPerfect ↥(⊤ : Subgroup ↥Pbar) :=
       Group.IsPerfect.top_iff.mpr
         (Group.isPerfect_def.mpr
-          (CFSG.LocalAnalysis.GLTheoremA.I142N.commutator_top_of_comm_self_eq hPbar))
+          (Quasithin.H13.Ch4.E443.F4411.commutator_eq_top_of_perfect hPbar))
     obtain ⟨L, -, hLmap, hLcomm, -⟩ :=
       CFSG.ComponentClassification.Components.perfect_subnormal_lift φ hφ ⊤
         Subgroup.IsSubnormal.top
     have hLperf : ⁅L.map M.subtype, L.map M.subtype⁆ = L.map M.subtype := by
       have h1 : ⁅L, L⁆ = L :=
-        CFSG.LocalAnalysis.GLTheoremA.I142N.comm_self_eq_of_commutator_top hLcomm
+        commutator_self_eq_of_commutator_eq_top hLcomm
       have h2 := congrArg (Subgroup.map M.subtype) h1
       simpa only [Subgroup.map_commutator] using h2
     exact ⟨L.map M.subtype, hLperf, h.1 _ hLperf, by
@@ -269,7 +232,7 @@ theorem IsChevTwoLayered.quotient [Group W] [Finite W] (h : IsChevTwoLayered W) 
         ext x
         rfl
       rw [Subgroup.map_map, hcomp, ← Subgroup.map_map, hLmap,
-        CFSG.LocalAnalysis.GLTheoremA.I142N.map_subtype_top]⟩
+        map_top_subtype_eq]⟩
   constructor
   · intro Pbar hPbar
     obtain ⟨L, hLperf, hLle, hLmap⟩ := hLift Pbar hPbar
@@ -279,7 +242,7 @@ theorem IsChevTwoLayered.quotient [Group W] [Finite W] (h : IsChevTwoLayered W) 
       _ ≤ CFSG.Open.GLALayer (⊤ : Subgroup (W ⧸ T)) := hLayerMap
   · intro Kbar hKbar
     have hKbarPerf : ⁅Kbar, Kbar⁆ = Kbar :=
-      CFSG.LocalAnalysis.GLTheoremA.I142N.comm_self_eq_of_commutator_top hKbar.2.2.1
+      commutator_self_eq_of_commutator_eq_top hKbar.2.2.1
     have hexists : ∃ K : Subgroup W, CFSG.Open.IsComponentOf K ⊤ ∧
         Kbar = K.map (QuotientGroup.mk' T) := by
       obtain ⟨L, hLperf, hLle, hLmap⟩ := hLift Kbar hKbarPerf
@@ -319,7 +282,7 @@ theorem IsChevTwoLayered.quotient [Group W] [Finite W] (h : IsChevTwoLayered W) 
         (Quasisimple.nontrivial hKbar.2.2))
     obtain ⟨K, hK, hKeq⟩ := hexists
     have : Group.IsPerfect ↥K := Subgroup.isPerfect_iff.mpr
-      (CFSG.LocalAnalysis.GLTheoremA.I142N.comm_self_eq_of_commutator_top hK.2.2.1)
+      (commutator_self_eq_of_commutator_eq_top hK.2.2.1)
     have hq := h.2 K hK
     let f : ↥K →* ↥Kbar :=
       { toFun := fun x => ⟨QuotientGroup.mk' T x.1, hKeq ▸ Subgroup.mem_map_of_mem _ x.2⟩
@@ -347,7 +310,7 @@ theorem IsChevTwoLayered.quotient [Group W] [Finite W] (h : IsChevTwoLayered W) 
       rw [Subgroup.mem_centralizer_iff] at hy
       exact Subtype.ext (hy (x : W) hxT).symm
     obtain ⟨e⟩ := nonempty_quotCenter_equiv_of_surjective f hfsurj hfker
-    exact isChevSimple_of_mulEquiv e.symm hq
+    exact LocalAnalysis.GLTheoremA.chev_isChevSimple_of_mulEquiv e.symm hq
 
 theorem IsChevTwoLayered.prod [Group W] [Group W'] [Finite W] [Finite W']
     (h : IsChevTwoLayered W) (h' : IsChevTwoLayered W') : IsChevTwoLayered (W × W') := by
@@ -455,7 +418,7 @@ theorem IsChevTwoLayered.prod [Group W] [Group W'] [Finite W] [Finite W']
         Subgroup.commutator_eq_bot_iff_le_centralizer.mpr
           (hjoin.trans (Subgroup.centralizer_le (Set.subset_univ (K : Set (W × W')))))
       have hperf : ⁅K, K⁆ = K :=
-        CFSG.LocalAnalysis.GLTheoremA.I142N.comm_self_eq_of_commutator_top hK.2.2.1
+        commutator_self_eq_of_commutator_eq_top hK.2.2.1
       have hbot : K = ⊥ := by rw [← hperf, habel]
       exact absurd hbot ((Subgroup.nontrivial_iff_ne_bot K).mp (Quasisimple.nontrivial hK.2.2))
     by_cases hKN₁ : K ≤ N₁
@@ -481,7 +444,7 @@ theorem IsChevTwoLayered.prod [Group W] [Group W'] [Finite W] [Finite W']
         intro x hx
         exact hfker x (MonoidHom.mem_ker.mp hx)
       have : Group.IsPerfect ↥K := Subgroup.isPerfect_iff.mpr
-        (CFSG.LocalAnalysis.GLTheoremA.I142N.comm_self_eq_of_commutator_top hK.2.2.1)
+        (commutator_self_eq_of_commutator_eq_top hK.2.2.1)
       have hKfst : CFSG.Open.IsComponentOf (K.map (MonoidHom.fst W W')) ⊤ := by
         refine ⟨le_top, ?_, CFSG.LocalAnalysis.GLTheoremA.I142N.isQuasisimple_of_surjective f
           hfsurj hfker hK.2.2⟩
@@ -490,7 +453,7 @@ theorem IsChevTwoLayered.prod [Group W] [Group W'] [Finite W] [Finite W']
         rwa [Subgroup.map_top_of_surjective _ (fun x => ⟨(x, 1), rfl⟩)] at hsub
       have hq := h.2 (K.map (MonoidHom.fst W W')) hKfst
       obtain ⟨e⟩ := nonempty_quotCenter_equiv_of_surjective f hfsurj hfker'
-      exact isChevSimple_of_mulEquiv e hq
+      exact LocalAnalysis.GLTheoremA.chev_isChevSimple_of_mulEquiv e hq
     · by_cases hKN₂ : K ≤ N₂
       · let f : ↥K →* ↥(K.map (MonoidHom.snd W W')) :=
           { toFun := fun x => ⟨(MonoidHom.snd W W') x.1, Subgroup.mem_map_of_mem _ x.2⟩
@@ -513,7 +476,7 @@ theorem IsChevTwoLayered.prod [Group W] [Group W'] [Finite W] [Finite W']
           intro x hx
           exact hfker x (MonoidHom.mem_ker.mp hx)
         have : Group.IsPerfect ↥K := Subgroup.isPerfect_iff.mpr
-          (CFSG.LocalAnalysis.GLTheoremA.I142N.comm_self_eq_of_commutator_top hK.2.2.1)
+          (commutator_self_eq_of_commutator_eq_top hK.2.2.1)
         have hKsnd : CFSG.Open.IsComponentOf (K.map (MonoidHom.snd W W')) ⊤ := by
           refine ⟨le_top, ?_, CFSG.LocalAnalysis.GLTheoremA.I142N.isQuasisimple_of_surjective f
             hfsurj hfker hK.2.2⟩
@@ -522,7 +485,7 @@ theorem IsChevTwoLayered.prod [Group W] [Group W'] [Finite W] [Finite W']
           rwa [Subgroup.map_top_of_surjective _ (fun x => ⟨(1, x), rfl⟩)] at hsub
         have hq := h'.2 (K.map (MonoidHom.snd W W')) hKsnd
         obtain ⟨e⟩ := nonempty_quotCenter_equiv_of_surjective f hfsurj hfker'
-        exact isChevSimple_of_mulEquiv e hq
+        exact LocalAnalysis.GLTheoremA.chev_isChevSimple_of_mulEquiv e hq
       · exact (hcontra hKN₁ hKN₂ hK.2.2).elim
 
 end CFSG.LieType.ChevTwo

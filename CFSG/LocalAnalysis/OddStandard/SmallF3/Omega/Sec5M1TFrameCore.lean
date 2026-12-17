@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5M1TDiagOdd
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec9STDiag
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FFSimFaith
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -15,10 +17,6 @@ open Subgroup
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V]
   {Q : QuadraticForm (ZMod 3) V}
-
-private theorem sec5m1t_aux_mul_self (x : ZMod 3) (hx : x ≠ 0) : x * x = 1 := by
-  revert x
-  decide
 
 theorem sec5m1t_core_frame (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 3) V = 6)
     (fr : NFrame Q (Fin 6) 1) {x : simGroup Q}
@@ -74,7 +72,7 @@ theorem sec5m1t_core_frame (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 3
       exact h
     have hL : ((x * x : simGroup Q) : V ≃ₗ[ZMod 3] V) (fr.b 0) = fr.b 0 := by
       rw [Subgroup.coe_mul, mul_apply_eq_comp, ha 0 (by decide), map_smul, ha 0 (by decide),
-        ← smul_assoc, smul_eq_mul, sec5m1t_aux_mul_self a ha0, one_smul]
+        ← smul_assoc, smul_eq_mul, zmod3_sq_eq_one a ha0, one_smul]
     have hR : ((orthToSim Q t0 : simGroup Q) : V ≃ₗ[ZMod 3] V) (fr.b 0) = -fr.b 0 := by
       rw [coe_orthToSim, show (t0 : V ≃ₗ[ZMod 3] V) (fr.b 0) =
         (if (0 : Fin 6) ∈ ({0, 1, 2, 3} : Finset (Fin 6)) then -fr.b 0 else fr.b 0) from

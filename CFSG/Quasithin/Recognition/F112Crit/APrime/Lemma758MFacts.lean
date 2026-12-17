@@ -250,7 +250,7 @@ private theorem conjClosure_commutator_mem (hA : AmalgamS3 G₀ G₁ G₂ T L)
     refine ⟨hxG₂, fun q hq => ?_⟩
     have hx_conjQ₁ : g * z * g⁻¹ ∈ conjSub g Q₁ := mul_mem_conjSub hz
     have hQ₂conj : conjSub g Q₂ = Q₂ :=
-      conjSub_eq_of_mem_normalizer (le_normalizer_pCoreOf 2 G₂ hg)
+      SzVB.OddAux.conjSub_eq_of_mem_normalizer' (le_normalizer_pCoreOf 2 G₂ hg)
     have hq_conjG₁ : q ∈ conjSub g G₁ := by
       have hq' : q ∈ conjSub g Q₂ := by rw [hQ₂conj]; exact hq
       exact conjSub_mono g hQ₂G₁ hq'
@@ -269,7 +269,7 @@ private theorem conjClosure_commutator_mem (hA : AmalgamS3 G₀ G₁ G₂ T L)
       have hqx₂ : (g * z * g⁻¹) * q * (g * z * g⁻¹)⁻¹ ∈ Q₂ :=
         (Subgroup.mem_normalizer_iff.mp hxN q).mp hq
       exact Q₂.mul_mem hqx₂ (Q₂.inv_mem hq)
-    have hDconj : conjSub g D = D := conjSub_eq_of_mem_normalizer (hD hg)
+    have hDconj : conjSub g D = D := SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hD hg)
     have hinter : conjSub g Q₁ ⊓ Q₂ = D := by
       rw [← hQ₂conj, ← conjSub_inf]
       simpa [D] using hDconj
@@ -381,11 +381,11 @@ private theorem conjClosure_charTwo (hA : AmalgamS3 G₀ G₁ G₂ T L)
   have hMcent : M ≤
       Subgroup.normalizer (Subgroup.centralizer (D : Set G) : Set G) := by
     intro m hm
-    apply CosetGeom.mem_normalizer_of_conjSub_eq
-    have hmD : conjSub m D = D := conjSub_eq_of_mem_normalizer (hMD hm)
+    apply SBc13.mem_normalizer_of_conjSub_eq_self
+    have hmD : conjSub m D = D := SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hMD hm)
     rw [← conjSub_centralizer m D, hmD]
   have hCnorm : M ≤ Subgroup.normalizer (C : Set G) :=
-    le_normalizer_inf Subgroup.le_normalizer hMcent
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer hMcent
   have hCle : C ≤ pCoreOf 2 M :=
     le_pCoreOf_of_le_normalizer 2 inf_le_left hCnorm hCp
   rw [hpceq] at hCle

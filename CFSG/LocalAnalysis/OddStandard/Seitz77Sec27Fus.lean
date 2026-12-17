@@ -33,7 +33,7 @@ theorem Sy_le_normalizer_inf_Wt : Sy ≤ normalizer ((Sy ⊓ Wt : Subgroup G) : 
   exact mem_subgroupOf.mp h
 
 theorem t_mem_normalizer_inf_Wt : t ∈ normalizer ((Sy ⊓ Wt : Subgroup G) : Set G) :=
-  Sy_le_normalizer_inf_Wt hSy hWt (S.E_le_sylow hSy (mem_sup_right (mem_zpowers t)))
+  Sy_le_normalizer_inf_Wt hSy hWt (S.E_le_sylow hSy (Subgroup.mem_sup_right (mem_zpowers t)))
 
 theorem mem_R_of_mul_t_sq {c : G} (hc : c ∈ Sy ⊓ Wt) (h : (c * t) * (c * t) = 1) : c ∈ R := by
   have hWab := S.elem_inf_Wt hSy hWt
@@ -107,7 +107,7 @@ theorem mem_normalizer_of_mem_normalizer_W_cent {c : G}
   refine ⟨hN, Subgroup.mem_normalizer_fintype fun e he => ?_⟩
   have he' : e ∈ R ⊔ zpowers t := he
   rcases (S.mem_E_iff).mp he' with heR | ⟨r, hr, rfl⟩
-  · exact mem_sup_left (hcR e heR)
+  · exact Subgroup.mem_sup_left (hcR e heR)
   · have : c * (r * t) * c⁻¹ = (c * r * c⁻¹) * t := by
       calc c * (r * t) * c⁻¹ = c * r * (c⁻¹ * c) * t * c⁻¹ := by group
         _ = c * r * c⁻¹ * (c * t * c⁻¹) := by group
@@ -116,7 +116,7 @@ theorem mem_normalizer_of_mem_normalizer_W_cent {c : G}
           group
     show c * (r * t) * c⁻¹ ∈ R ⊔ zpowers t
     rw [this]
-    exact mul_mem (mem_sup_left (hcR r hr)) (mem_sup_right (mem_zpowers t))
+    exact mul_mem (Subgroup.mem_sup_left (hcR r hr)) (Subgroup.mem_sup_right (mem_zpowers t))
 
 end Fus
 
@@ -133,7 +133,7 @@ theorem padicValNat_card_qPi_add {M : Type*} [Group M] [Finite M] (K : Subgroup 
   have hO0 : Nat.card (CFSG.oddCore (M ⧸ K)) ≠ 0 := Nat.card_pos.ne'
   have hQ0 : Nat.card ((M ⧸ K) ⧸ CFSG.oddCore (M ⧸ K)) ≠ 0 := Nat.card_pos.ne'
   have hodd : multiplicity 2 (Nat.card (CFSG.oddCore (M ⧸ K))) = 0 :=
-    multiplicity_eq_zero_of_not_dvd (Odd.not_two_dvd_nat odd_card_oddCore_s27)
+    multiplicity_eq_zero_of_not_dvd (Odd.not_two_dvd_nat GH74.GLS.SP.Local.zstar_odd_card_oddCore)
   simp only [Nat.padicValNat_def]
   rw [← h1, Nat.multiplicity_mul (mul_ne_zero hK0 hO0) hQ0, Nat.multiplicity_mul hK0 hO0, hodd]
   omega
@@ -161,7 +161,7 @@ theorem padicValNat_image_lt {M : Type*} [Group M] [Finite M] (K : Subgroup M) [
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hTP : IsPGroup 2 T := hT.isPGroup
   have h1 := padicValNat_card_qPi_add K
-  have hS := L34.isSylowOf_map hT (qPi K)
+  have hS := ChengHeld.isSylowOf_map hT (qPi K)
   have h2 : Nat.card (T.map (qPi K)) = 2 ^ padicValNat 2 (Nat.card (Y.map (qPi K))) := by
     rw [hS.card_eq, Nat.factorization_def _ Nat.prime_two, Nat.padicValNat_def]
   have h3 := card_map_qPi_mul_card K hTP hKT

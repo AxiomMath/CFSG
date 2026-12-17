@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.SmallLocalFourGroup
 public import CFSG.LocalAnalysis.LyonsUnitaryFour.CentralHall
 public import CFSG.LocalAnalysis.ComponentInitial.LocalComponents
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
 
 public section
 
@@ -102,7 +104,7 @@ theorem betaHom_eq_one_iff [Group.IsPerfect (OddQuot E)] (h : H) :
     betaHom E h = 1 ↔ actA E h = 1 := by
   constructor
   · intro h1
-    apply CFSG.LocalAnalysis.ComponentInitial.perfect_central_quotient_automorphism_faithful
+    apply PerfectAutomorphisms.centerQuotientHom_injective
       (OddQuot E)
     rw [map_one]
     exact h1
@@ -117,14 +119,14 @@ theorem oddCore_inf_eq [Finite H] : oddCore H ⊓ E = oddCoreIn E := by
       rw [← card_map_of_injective E.subtype_injective, subgroupOf_map_subtype]
       exact card_dvd_of_le inf_le_left
     have hle : (oddCore H).subgroupOf E ≤ oddCore E :=
-      CFSG.ComponentClassification.SmallLocal.le_oddCore_of_normal_odd
+      UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal
         (Normal.subgroupOf inferInstance E)
-        (CFSG.ComponentClassification.SmallLocal.odd_card_oddCore.of_dvd_nat hdvd)
+        (GH74.GLS.SP.Local.zstar_odd_card_oddCore.of_dvd_nat hdvd)
     exact (mem_oddCoreIn E).mpr ⟨hxE, hle (mem_subgroupOf.mpr hxU)⟩
   · refine le_inf ?_ (oddCoreIn_le E)
-    apply CFSG.ComponentClassification.SmallLocal.le_oddCore_of_normal_odd (oddCoreIn_normal E)
+    apply UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal (oddCoreIn_normal E)
     rw [card_map_of_injective E.subtype_injective]
-    exact CFSG.ComponentClassification.SmallLocal.odd_card_oddCore
+    exact GH74.GLS.SP.Local.zstar_odd_card_oddCore
 
 theorem commutator_mem_of_mem_oddCore [Finite H] {u : H} (hu : u ∈ oddCore H) (e : H)
     (he : e ∈ E) : ⁅e, u⁆ ∈ oddCoreIn E := by
@@ -146,39 +148,6 @@ theorem commutator_mem_of_mem_center {a : H} (ha : a ∈ center H) (e : H) :
   rw [commutatorElement_def, h, mul_inv_cancel_right, mul_inv_cancel]
   exact one_mem _
 
-theorem card_sup_mul_card_inf_of_commute [Finite H] (L R : Subgroup H)
-    (hc : ∀ x ∈ L, ∀ y ∈ R, x * y = y * x) :
-    Nat.card (L ⊔ R : Subgroup H) * Nat.card (L ⊓ R : Subgroup H) = Nat.card L * Nat.card R := by
-  let μ : L × R →* H := MonoidHom.noncommCoprod L.subtype R.subtype fun x y => hc x x.2 y y.2
-  have hμ : ∀ x : L × R, μ x = (x.1 : H) * x.2 := fun _ => rfl
-  have hrange : μ.range = L ⊔ R := by
-    apply le_antisymm
-    · rintro _ ⟨x, rfl⟩
-      rw [hμ]
-      exact mul_mem (Subgroup.mem_sup_left x.1.2) (Subgroup.mem_sup_right x.2.2)
-    · refine sup_le (fun l hl => ⟨(⟨l, hl⟩, 1), by rw [hμ]; simp⟩)
-        (fun r hr => ⟨(1, ⟨r, hr⟩), by rw [hμ]; simp⟩)
-  have hker : Nat.card μ.ker = Nat.card (L ⊓ R : Subgroup H) := by
-    refine Nat.card_congr
-      { toFun := fun x => ⟨(x.1.1 : H), x.1.1.2, ?_⟩
-        invFun := fun z => ⟨(⟨z, z.2.1⟩, ⟨(z : H)⁻¹, inv_mem z.2.2⟩), ?_⟩
-        left_inv := fun x => ?_
-        right_inv := fun z => rfl }
-    · have h := x.2
-      rw [MonoidHom.mem_ker, hμ, mul_eq_one_iff_eq_inv] at h
-      rw [h]
-      exact R.inv_mem x.1.2.2
-    · rw [MonoidHom.mem_ker, hμ]
-      exact mul_inv_cancel _
-    · apply Subtype.ext
-      have h := x.2
-      rw [MonoidHom.mem_ker, hμ, mul_eq_one_iff_inv_eq] at h
-      exact Prod.ext rfl (Subtype.ext h)
-  have := Subgroup.card_ker_mul_card_range μ
-  rw [hrange, hker, Nat.card_prod] at this
-  rw [mul_comm]
-  exact this
-
 theorem kernel_decomposition [Finite H] {a : H} (haZ : a ∈ center H) (ha2 : orderOf a = 2)
     (K : Subgroup H) (hK : ∀ h, h ∈ K ↔ ∀ e ∈ E, ⁅e, h⁆ ∈ oddCoreIn E)
     (hP : ∃ P : Sylow 2 K, Nat.card P = 2) :
@@ -188,7 +157,7 @@ theorem kernel_decomposition [Finite H] {a : H} (haZ : a ∈ center H) (ha2 : or
     (hK u).mpr fun e he => commutator_mem_of_mem_oddCore E hu e he
   have haK : a ∈ K := (hK a).mpr fun e _ => commutator_mem_of_mem_center E haZ e
   have hzK : zpowers a ≤ K := (zpowers_le).mpr haK
-  have hUodd := CFSG.ComponentClassification.SmallLocal.odd_card_oddCore (H := H)
+  have hUodd := GH74.GLS.SP.Local.zstar_odd_card_oddCore (H := H)
   have hinf : oddCore H ⊓ zpowers a = ⊥ := by
     apply disjoint_iff.mp
     apply Subgroup.disjoint_of_coprime_natCard
@@ -238,7 +207,7 @@ theorem kernel_decomposition [Finite H] {a : H} (haZ : a ∈ center H) (ha2 : or
   have hW'normal : W'.Normal := ConjAct.normal_of_characteristic_of_normal
   have hW'card : Nat.card W' = m := by rw [hW', card_map_of_injective K.subtype_injective, hWcard]
   have hW'le : W' ≤ oddCore H :=
-    CFSG.ComponentClassification.SmallLocal.le_oddCore_of_normal_odd hW'normal (by
+    UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal hW'normal (by
       rw [hW'card]
       exact Nat.coprime_two_left.mp hmodd)
   have hleW' : oddCore H ≤ W' := by
@@ -258,7 +227,7 @@ theorem kernel_decomposition [Finite H] {a : H} (haZ : a ∈ center H) (ha2 : or
     rw [le_antisymm hleW' hW'le, hW'card]
   have hcomm : ∀ x ∈ oddCore H, ∀ y ∈ zpowers a, x * y = y * x := fun x _ y hy =>
     (mem_center_iff.mp (zpowers_le.mpr haZ hy) x)
-  have hsup := card_sup_mul_card_inf_of_commute (oddCore H) (zpowers a) hcomm
+  have hsup := k3_card_sup_mul_card_inf (oddCore H) (zpowers a) hcomm
   rw [hinf, card_bot, mul_one, Nat.card_zpowers, ha2, hUcard] at hsup
   exact eq_of_le_of_card_ge (sup_le hUK hzK) (by rw [hKcard, hsup, mul_comm])
 
@@ -278,7 +247,7 @@ theorem center_oddQuotT_eq_bot [Group.IsPerfect (OddQuot E)] : center (OddQuotT 
       change QuotientGroup.mk' _ w * QuotientGroup.mk' _ x = QuotientGroup.mk' _ x *
         QuotientGroup.mk' _ w at this
       rw [← this, mul_inv_cancel_right]
-  have h1 := CFSG.LocalAnalysis.ComponentInitial.perfect_central_quotient_automorphism_faithful
+  have h1 := PerfectAutomorphisms.centerQuotientHom_injective
     (OddQuot E) (h.trans (map_one _).symm)
   have hx : x ∈ center (OddQuot E) := by
     refine mem_center_iff.mpr fun g => ?_
@@ -304,19 +273,6 @@ theorem betaHom_of_mem (e : E) :
         rfl
       rw [hv]
       rfl
-
-theorem conj_eq_one_iff_mem_center {G : Type*} [Group G] (g : G) :
-    MulAut.conj g = 1 ↔ g ∈ center G := by
-  constructor
-  · intro h
-    refine mem_center_iff.mpr fun z => ?_
-    have h2 := congrArg (fun φ : MulAut G => φ z) h
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h2
-    calc z * g = g * z * g⁻¹ * g := by rw [h2]
-      _ = g * z := by group
-  · intro h
-    refine MulEquiv.ext fun z => ?_
-    rw [MulAut.conj_apply, MulAut.one_apply, ← mem_center_iff.mp h z, mul_inv_cancel_right]
 
 theorem map_betaHom_eq_range :
     E.map (betaHom E) = (MulAut.conj : OddQuotT E →* MulAut (OddQuotT E)).range := by
@@ -358,7 +314,7 @@ theorem ker_betaHom_restrict [Group.IsPerfect (OddQuot E)] {a : H} (haE : a ∈ 
     ((betaHom E).comp E.subtype).ker = (oddCoreIn E ⊔ zpowers a).subgroupOf E := by
   ext e
   rw [MonoidHom.mem_ker, MonoidHom.comp_apply, Subgroup.coe_subtype, betaHom_of_mem,
-    mem_subgroupOf, conj_eq_one_iff_mem_center, center_oddQuotT_eq_bot, mem_bot,
+    mem_subgroupOf, HardMathSupport.Dickson.ElementCaseBp.conj_eq_one_iff_mem_center, center_oddQuotT_eq_bot, mem_bot,
     QuotientGroup.eq_one_iff, hZ, mk_mem_zpowers_iff E haE haZ]
 
 theorem exists_map_mk_equiv [Finite H] :

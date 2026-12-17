@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.Uniqueness.Bender.Unitary
 public import CFSG.GH74.Uniqueness.Bender.Sylow2Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -34,7 +36,7 @@ theorem BenderType.exists_psl2_pair_of_mem
   have hn2 : 2 ≤ n := h.two_le.2
   have hJ : BenderType J n 1 1 := BenderType.linear n hn2 φ
   have : IsSimpleGroup J := hJ.isSimple
-  obtain ⟨S, hzS⟩ := (isPGroup_two_zpowers_of_mul_self_eq_one (G := J) (z := ⟨z, hzJ⟩)
+  obtain ⟨S, hzS⟩ := (isPGroup_two_zpowers_of_mul_self (G := J) (a := ⟨z, hzJ⟩)
     (Subtype.ext hz)).exists_le_sylow
   obtain ⟨t₂, hc₂⟩ := hJ.exists_benderCore S
   have hSZ : rootCenter (S : Subgroup J) = (S : Subgroup J) :=
@@ -58,7 +60,7 @@ theorem BenderType.exists_psl2_pair_of_mem
     exact congrArg Subtype.val this
   have hZcard : Nat.card Z = 2 ^ n := by
     rw [hZdef, Subgroup.card_map_of_injective J.subtype_injective, hc₂.card_eq, pow_one]
-  obtain ⟨Q, hZQ⟩ := (isPGroup_two_of_mul_self_eq_one hZsq).exists_le_sylow
+  obtain ⟨Q, hZQ⟩ := (isPGroup_of_mul_self hZsq).exists_le_sylow
   obtain ⟨t₀, hc₀⟩ := h.exists_benderCore Q
   have hZle : Z ≤ rootCenter (Q : Subgroup K) := hc₀.elemAbelian_le_rootCenter hZQ hZsq
   have hZeq : Z = rootCenter (Q : Subgroup K) :=

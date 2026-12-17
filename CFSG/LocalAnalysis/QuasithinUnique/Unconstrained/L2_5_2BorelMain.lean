@@ -5,20 +5,13 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_2BorelL3
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_2BorelSp4
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_2BorelA6
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_7FinMain
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
 namespace CFSG.QuasithinUnique
 
 open CFSG.Open
-
-theorem isPGroup_ker_of_injective {A B : Type*} [Group A] [Group B] (π : A →* B)
-    (h : Function.Injective π) : IsPGroup 2 π.ker := by
-  intro x
-  refine ⟨0, ?_⟩
-  have hx : (x : A) = 1 := h (by rw [map_one]; exact MonoidHom.mem_ker.mp x.2)
-  apply Subtype.ext
-  simpa using hx
 
 theorem rankTwoBorelFacts : RankTwoBorelFacts := by
   intro G _ _ L P hq hrk hS

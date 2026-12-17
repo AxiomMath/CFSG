@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.S1549EA
 public import CFSG.Quasithin.Background.FLcLnSetup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -84,7 +85,7 @@ theorem lnParabolicOvergroups_holds : LnParabolicOvergroups := by
     · have hP₀S : P₀ ⊔ S ≤ X := sup_le (hP₀L.trans hLX) hS.1
       have hPSL : ∀ l ∈ L, l ∈ P₀ ⊔ S → l ∈ P₀ := by
         intro l hl hlPS
-        obtain ⟨p, hp, t, ht, rfl⟩ := FLc.mem_sup_prod_of_conj hP₀n l hlPS
+        obtain ⟨p, hp, t, ht, rfl⟩ := mem_sup_prod_of_conj hP₀n l hlPS
         have htL : t ∈ L := by
           have := L.mul_mem (L.inv_mem (hP₀L hp)) hl
           simpa [mul_assoc] using this
@@ -130,7 +131,7 @@ theorem lnParabolicOvergroups_holds : LnParabolicOvergroups := by
           exfalso
           apply hlt.not_ge
           intro x hx
-          obtain ⟨l, hl, t, ht, rfl⟩ := FLc.mem_sup_prod_of_conj hSn x (hXLS (hKX hx))
+          obtain ⟨l, hl, t, ht, rfl⟩ := mem_sup_prod_of_conj hSn x (hXLS (hKX hx))
           have hlK : l ∈ K := by
             have := K.mul_mem hx (K.inv_mem (hSK ht))
             simpa [mul_assoc] using this

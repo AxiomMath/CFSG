@@ -17,7 +17,7 @@ theorem exists_prime_five_le_dvd_card_sl2 {F : Type} [Field F] [Finite F]
   have hfin : Fintype F := Fintype.ofFinite F
   obtain ⟨n, hp, hn⟩ := FiniteField.card F (ringChar F)
   have hq : Nat.card F = ringChar F ^ (n : ℕ) := by rw [Nat.card_eq_fintype_card]; exact hn
-  rw [CFSG.RankThree.SubgroupLists.card_sl2_field, hq]
+  rw [BenderSuzuki.External.huppert614_card_specialLinearGroup, hq]
   rw [hq] at hodd h5
   have hn0 : (n : ℕ) ≠ 0 := by
     rintro h0
@@ -124,7 +124,7 @@ theorem false_of_four {A : Type} [Group A] [Finite A] {zb : A} {Sb Vb : Subgroup
         _ = (ι y * ι y) * (ι x * ι x) := by group
         _ = 1 := by rw [hy2', hx2', one_mul]
   have hU4 : IVK.IsFourSubgroup U :=
-    ⟨CFSG.GH74.GLS.Stage1.Thm3.Sec8.Basic.isElemAbelian2_of_sq_one hUsq, hUcard⟩
+    ⟨RankThree.PartTwo.KFacts.KP4.isElementaryAbelian_of_sq hUsq, hUcard⟩
   have hcent : ∀ g : SL(2, F), ι (c g) ∈ centralizer (U : Set A) := by
     intro g
     rw [Subgroup.mem_centralizer_iff]
@@ -175,7 +175,7 @@ theorem false_of_four {A : Type} [Group A] [Finite A] {zb : A} {Sb Vb : Subgroup
     rw [map_mul, map_mul, map_inv]
     exact hNnorm _ (hcent z) _ hm
   have hq4 : 4 ≤ Nat.card F := by omega
-  rcases CFSG.LocalCores.quasisimple_normal_subgroups (isQuasisimple_sl2 hq4) hMnorm with
+  rcases CFSG.LocalCores.quasisimple_normal_subgroups (ComponentClassification.CatFactsSp4.isQuasisimple_SL2' hq4) hMnorm with
     htop | hle
   ·
     have hrange : (ι.comp c).range ≤ N := by
@@ -194,7 +194,7 @@ theorem false_of_four {A : Type} [Group A] [Finite A] {zb : A} {Sb Vb : Subgroup
       rwa [h2c] at h1
     have hmul := Subgroup.card_ker_mul_card_range (ι.comp c)
     have h8 : 8 ∣ Nat.card SL(2, F) := by
-      rw [CFSG.RankThree.SubgroupLists.card_sl2_field]
+      rw [BenderSuzuki.External.huppert614_card_specialLinearGroup]
       obtain ⟨k, hk⟩ := hodd
       refine Dvd.dvd.mul_left ?_ _
       rw [hk]

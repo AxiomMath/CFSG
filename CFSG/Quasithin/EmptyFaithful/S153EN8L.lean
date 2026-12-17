@@ -86,7 +86,7 @@ theorem card_TJ : Nat.card ↥(T ⊓ Jgp M V₂ d) = 8 := by
       refine Subgroup.mem_inf.2 ⟨Subgroup.mem_inf.2 ⟨cx.c.hyp.VZ_le_T hxV, hVJ⟩, ?_⟩
       rw [Subgroup.mem_centralizer_iff]
       intro v hv
-      exact B2F.isElemAbelian_comm hV hv hxV
+      exact LocalAnalysis.RankThreeTheoremC.parity_comm hV hv hxV
   have h := card_autI_mul_card_inf hV hRN
   rw [autI_TJ c B hdM hd3 hd1 hbd, inf_L₁_eq_zpowers B, card_zpowers_s₁ B, hRC,
     cx.c.decomp.card₁] at h

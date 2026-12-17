@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabMFiveHN
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -65,7 +67,7 @@ theorem exists_fiveFrame
   have hu2B : IsTwoBCentralizer u := by
     rcases hcls u huo with h | h
     · exfalso
-      have h1 := TabMSeven.card_centralizer_eq_of_isConj (hαA.symm.trans h)
+      have h1 := natCard_centralizer_eq_of_isConj (hαA.symm.trans h)
       rw [hαc, huc] at h1
       norm_num [twoBCentralizerOrder, monsterBabyOrder] at h1
     · exact hB u h

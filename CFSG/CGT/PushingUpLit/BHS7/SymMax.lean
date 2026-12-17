@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.BHS7.OmegaMaxSwapCore
 public import CFSG.CGT.PushingUpLit.BHS7.OmegaSL
+import CFSG.Shared.RankThree.PartOne.S9.Defs
 
 public section
 
@@ -40,7 +41,7 @@ theorem card_autOn_baum_of_isBTBlock (h : MinCex G T) {E : Subgroup Γ} (hE : Is
     have hR2 : IsPGroup 2 ↥(T₁ ⊓ E) := hT₁.2.1.to_le inf_le_left
     have heq : S₀ ⊓ E = T₁ ⊓ E := OMS.eq_of_isSylowTwoOf_le hSE inf_le_right hR2 hle
     rwa [← heq]
-  have hmain := card_autOn_baum_of_isSylowTwoOf hG (isSylowOf_of_isSylowTwoOf hT₁) hE₁ hm2 hnat hS₁
+  have hmain := card_autOn_baum_of_isSylowTwoOf hG (AGLEmbedding.LocalCGT.isSylowOf_of_isSylowTwoOf hT₁) hE₁ hm2 hnat hS₁
     (fun c hc hcW => by
       rw [hb] at hc
       exact exists_pow_two_eq_one_of_centralizes hchar hE.elemAbelian.1 hB2 hBE hc hcW)

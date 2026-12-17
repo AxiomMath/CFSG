@@ -6,6 +6,10 @@ public import CFSG.Sporadic.SmallOddCore.HSLocal
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitN36SporC
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitN36SporInputs
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -93,12 +97,12 @@ theorem rowFor_spor_HS
   set σ := quotAut τ with hσdef
   have hO := h.pPrimeCore_bar_eq_bot CatalogueU.sporadicOddCoreFree_HS e
   have hq := h.card_bar_pow hO
-  have hZ : center (G ⧸ center G) = ⊥ := CatLeaf.center_eq_bot_of_simple h.nonabelian_bar
+  have hZ : center (G ⧸ center G) = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative h.nonabelian_bar
   by_cases hinn : σ ∈ innAut (G ⧸ center G)
   ·
     obtain ⟨t, ht⟩ := hinn
     have ht2 : orderOf t = 2 := by
-      rw [← orderOf_injective _ (conj_injective_of_center hZ) t, ht]
+      rw [← orderOf_injective _ (conj_inj_of_center_bot hZ) t, ht]
       exact h.orderOf_bar
     have hle : K.map (QuotientGroup.mk' (center G)) ≤ centralizer ({t} : Set (G ⧸ center G)) := by
       rw [centralizer_eq_fixedPoints_conj, ht]

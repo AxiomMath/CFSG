@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.TitsFiveLocal
 public import CFSG.LocalAnalysis.EvenBN.Tits.Model.E32OrbitsTwo
 public import CFSG.RankThree.PartOne.KE.TitsFiveCentralizer
 public import Certificates.Certificate27585
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -14,13 +15,6 @@ open Certificates.TitsAschbacherParrott Certificates.TitsAschbacherE32
   Certificates.TitsAschbacherFive
 open CFSG.PSL3Four.Native CFSG.ComponentClassification.PSL3Four CFSG.RankThree.PartOne.KE
 
-theorem mul_pow_mul_inv {M : Type*} [Group M] (g a : M) (n : ℕ) :
-    g * a ^ n * g⁻¹ = (g * a * g⁻¹) ^ n :=
-  conj_pow.symm
-
-theorem fiveCheck_eq_true : fiveCheck () = true :=
-  Certificates.certificate27585
-
 theorem fiveCheck_parts :
     hLetters u2Word = true ∧ hLetters deltaHWord = true ∧
       eqA 1755 (compA 1755 (u2Arr ()) xArr) (compA 1755 (powA xArr 3) (u2Arr ())) = true ∧
@@ -30,7 +24,7 @@ theorem fiveCheck_parts :
           Certificates.MaxD2Perm.titsDData.uW))
         (compA 1755 xArr (deltaArr ())) = true ∧
       transCheck () = true := by
-  have h := fiveCheck_eq_true
+  have h := CertificateChecks.Batch27585.five_ok
   unfold fiveCheck at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩ := h
@@ -413,7 +407,7 @@ noncomputable abbrev fiveGensL : List (Equiv.Perm (Fin 1755)) := [titsDGen 0, ti
 theorem tabRep_wT_D (w : List ℤ) :
     TabRep (Certificates.MaxD2Perm.wT Certificates.MaxD2Perm.titsDData w)
       (CFSG.AGLEmbedding.FusD2.wordVal fiveGensL w) := by
-  have h := CFSG.AGLEmbeddingD2.tits_five_local_check_d
+  have h := CertificateChecks.KernelMaxD2.TitsD.titsD_check
   simp only [Certificates.MaxD2Perm.check, Bool.and_eq_true] at h
   exact CFSG.AGLEmbedding.MaxD2.wT_rep CFSG.AGLEmbeddingD2.titsD_hS
     (CFSG.AGLEmbedding.MaxD2.giT_rep CFSG.AGLEmbeddingD2.titsD_hS h.1.1.1.1.1.1.1) w
@@ -444,7 +438,7 @@ theorem exists_conj_fiveU
     {y : Equiv.Perm (Fin 1755)} (hy : y ∈ fiveR) (hy1 : y ≠ 1) :
     ∃ n ∈ fiveN, n * fiveU * n⁻¹ = y := by
   obtain ⟨-, -, -, -, -, h6⟩ := fiveCheck_parts
-  have h := CFSG.AGLEmbeddingD2.tits_five_local_check_d
+  have h := CertificateChecks.KernelMaxD2.TitsD.titsD_check
   simp only [Certificates.MaxD2Perm.check, Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨hInv, hR⟩, hN⟩, -⟩, -⟩, -⟩, -⟩, -⟩ := h
   have hgi := CFSG.AGLEmbedding.MaxD2.giT_rep CFSG.AGLEmbeddingD2.titsD_hS hInv
@@ -454,7 +448,7 @@ theorem exists_conj_fiveU
   have hu : TabRep (Certificates.MaxD2Perm.wT Certificates.MaxD2Perm.titsDData
       Certificates.MaxD2Perm.titsDData.uW) fiveU := tabRep_wT_D _
   unfold transCheck at h6
-  simp only [allBelow_eq_true, Bool.or_eq_true, beq_iff_eq, anyBelow_eq_true] at h6
+  simp only [KS.BfsReplay.allBelow_iff, Bool.or_eq_true, beq_iff_eq, KS.MaxD2.anyBelow_iff] at h6
   rcases h6 k hk with h1 | ⟨j, hj, hj'⟩
   · exact absurd ((hky.eq_iff TabRep.idTab).1 h1) hy1
   · obtain ⟨n, hn, hnr⟩ := hNe.exists_elt hj
@@ -466,7 +460,7 @@ theorem exists_conj_fiveU
 theorem exists_sylow_fiveR :
     ∃ P : Sylow 5 titsD, (P : Subgroup titsD) = fiveR.subgroupOf titsD := by
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
-  have h := CFSG.AGLEmbeddingD2.tits_five_local_check_d
+  have h := CertificateChecks.KernelMaxD2.TitsD.titsD_check
   simp only [Certificates.MaxD2Perm.check, Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨hInv, hR⟩, -⟩, -⟩, -⟩, -⟩, -⟩, -⟩ := h
   have hgi := CFSG.AGLEmbedding.MaxD2.giT_rep CFSG.AGLEmbeddingD2.titsD_hS hInv

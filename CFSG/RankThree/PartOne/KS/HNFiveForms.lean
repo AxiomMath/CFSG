@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.KS.HNFiveBasic
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -31,7 +32,7 @@ theorem quad_skew (f : Fin 4 → Fin 4 → ZMod 5) (c : Fin 4 → ZMod 5)
     have e : c i * f i j * c j + c j * f j i * c i = (f i j + f j i) * (c i * c j) := by ring
     rw [e, hs i j, zero_mul]
   rw [hS]
-  have := fact5
+  have := CFSG.instFactPrimeFive
   exact (mul_eq_zero.1 h2).resolve_left h2'
 
 theorem alt_iff (F : Matrix (Fin 4) (Fin 4) (ZMod 5)) :
@@ -111,7 +112,7 @@ variable {k : ℕ} {q : Fin 4 → G} {z x : G} {r : Fin k → G} {M : Matrix (Fi
 include hR
 
 theorem cAb_injective [Finite G] : Function.Injective (cAb hR.commData) := by
-  have := fact5
+  have := CFSG.instFactPrimeFive
   rw [injective_iff_map_eq_zero]
   intro v hv
   obtain ⟨u, rfl⟩ := ab_surjective v

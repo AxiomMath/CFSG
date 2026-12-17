@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowVTools
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429CfgTypes
 public import CFSG.RankThree.PartTwo.Sec4.Item4ResProof429
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -124,7 +127,7 @@ theorem noCfgS429_of_inner_quasi {S : Type} [Group S] [Finite S] (hZ : Subgroup.
         ext x
         simp [Subgroup.mem_subgroupOf]
       rwa [heq] at h
-    have hKeq : K = H := Res429.eq_of_le_of_isSubnormal_of_isQuasisimple hKH hq hc.isPerfect hK1 hsn
+    have hKeq : K = H := Sec14.Main148.eq_of_le_of_isSubnormal_of_isQuasisimple hKH hq hc.isPerfect hK1 hsn
     have hzK : z ∈ K := hKeq ▸ hz
     set X := K ⧸ CFSG.pCore 2 K with hX
     have hXdvd : Nat.card X ∣ N₂ :=
@@ -138,7 +141,7 @@ theorem noCfgS429_of_inner_quasi {S : Type} [Group S] [Finite S] (hZ : Subgroup.
       rcases hc.isType with ⟨p, e, hp, he, h⟩ | h | h | h | h
       · exact center_eq_bot_of_isoLThreePi he h
       · obtain ⟨φ⟩ := h
-        exact center_eq_bot_of_mulEquiv φ Sec13.isPerfect_center_alt7.2
+        exact GorensteinWalter.center_eq_bot_of_mulEquiv φ Sec13.isPerfect_center_alt7.2
       · obtain ⟨φ⟩ := h
         exact absurd (((Nat.card_congr φ.toEquiv).trans KS14.card_nativeM12) ▸ hXdvd) h12'
       · obtain ⟨φ⟩ := h

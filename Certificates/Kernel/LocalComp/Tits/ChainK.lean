@@ -6,6 +6,10 @@ public import Certificates.Kernel.LocalComp.Tits.Chain1
 public import Certificates.Kernel.LocalComp.Tits.ChainBfs
 import CFSG.Certificates.Kernel.Common.Harness
 import CFSG.Certificates.Kernel.Spor.Loops
+import CFSG.Certificates.Kernel.LocalCompTits.Chain
+import CFSG.Certificates.Kernel.LocalCompTits.Orbit
+import CFSG.Certificates.Kernel.LocalCompTits.Span
+import CFSG.Certificates.Kernel.LocalCompTits.TabP
 
 set_option maxRecDepth 400000
 
@@ -40,12 +44,12 @@ theorem kCPV : ∀ t < CP.length, CP.getD t 0 < 1755 ∧ TP (CP.getD t 0) < 2 ^ 
   decide +kernel
 
 theorem letters_eq : chainLetters = Array.ofFn (n := 28) fun l => tabP 1755 (TL l.val) :=
-  letters_sound gens_eq kLetters
+  CFSG.KC.LocalComp.TitsSound.letters_sound gens_eq kLetters
 
 theorem chainFacts :
     chainOK 1755 chainLetters chainBase checkPts checkBase chainTreesT 3 = true ∧
       orbitSizes chainTreesT = (List.range 4).map szf :=
-  chain_sound (TT := TTf) (TS := TSf) (TW := TWf) letters_eq (fun j hj => allN_spec kPairs j hj)
+  CFSG.KC.LocalComp.TitsSound.chain_sound (TT := TTf) (TS := TSf) (TW := TWf) letters_eq (fun j hj => allN_spec kPairs j hj)
     rfl (fun t ht => (kCPV t ht).1) base_eq check_eq (by simp [checkBase, chainBase, baseVecs])
     (fun i hi => by
       match i, hi with
@@ -67,12 +71,12 @@ theorem chainFacts :
 
 theorem h1 : orbitOK nPts orbitPts genCols genTables = true := by
   rw [pts_eq, gens_eq]
-  exact (orbit_sound kOrbit).2.2
+  exact (CFSG.KC.LocalComp.TitsSound.orbit_sound kOrbit).2.2
 
 theorem h3 : allIn 0 4 (fun s => invOK nPts genTables[s]! (invT nPts genTables[s]!)) = true := by
   rw [gens_eq]
   have e : ∀ s < 4, invOK 1755 (tabP 1755 (TG s)) (invT 1755 (tabP 1755 (TG s))) = true :=
-    fun s hs => invOK_tabP (allN_spec kGens s hs) (by decide)
+    fun s hs => CFSG.KC.LocalComp.TitsSound.invOK_tabP (allN_spec kGens s hs) (by decide)
   simp only [allIn, Nat.all_succ, Nat.all_zero, Bool.true_and, Bool.and_eq_true]
   refine ⟨⟨⟨?_, ?_⟩, ?_⟩, ?_⟩
   · exact e 0 (by decide)
@@ -84,7 +88,7 @@ theorem h7 : spanOK checkVecs (spanMasks checkVecs) = true := by
   change spanOK (checkPts.map fun i => orbitPts[i]!) (spanMasks (checkPts.map fun i => orbitPts[i]!)) =
     true
   rw [check_eq, pts_eq]
-  exact span_sound kCPV kSpan
+  exact CFSG.KC.LocalComp.TitsSound.span_sound kCPV kSpan
 
 theorem h8 : allIn 0 4 (fun s => chainWords[s]! == [(s : Int) + 1]) = true := by
   simp only [allIn, Nat.all_succ, Nat.all_zero, Bool.true_and]

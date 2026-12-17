@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.QTGen4.Recog.Ku.OpenLeaves
 public import CFSG.GH74.QTGen4.Recog.Ku.HStruct
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -21,7 +24,7 @@ private theorem mem_of_orderOf_three_of_three_dvd [Finite G] {H D : Subgroup G} 
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hfacH : (Nat.card H).factorization 3 = 1 := by
     rw [hH, show (384 : ℕ) = 3 * 2 ^ 7 by norm_num,
-      Nat.factorization_mul (by norm_num) (by positivity), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by positivity), add_apply,
       Nat.Prime.factorization_self Nat.prime_three, Nat.factorization_pow,
       Nat.Prime.factorization Nat.prime_two]
     simp
@@ -49,7 +52,7 @@ variable [Finite G] {T M H P : Subgroup G} {z : G}
 omit [Finite G] in
 theorem H_le_normalizer_inf_centralizer_kuW (h : KuHyp G T M H P z) :
     H ≤ Subgroup.normalizer ((H ⊓ Subgroup.centralizer (kuW P H : Set G) : Subgroup G) : Set G) :=
-  le_normalizer_inf_of Subgroup.le_normalizer (le_normalizer_centralizer_of h.H_le_normalizer_kuW)
+  le_normalizer_inf_of Subgroup.le_normalizer (le_normalizer_centralizer_of_le_normalizer h.H_le_normalizer_kuW)
 
 theorem not_three_dvd_card_inf_centralizer_kuW (h : KuHyp G T M H P z) :
     ¬ 3 ∣ Nat.card ↥(H ⊓ Subgroup.centralizer (kuW P H : Set G)) := by

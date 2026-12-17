@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesExtraBasic
 public import CFSG.GroupTheory.CyclicSylowNormalOddComplement
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamilies
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -36,27 +39,9 @@ theorem exists_involution_of_ne_bot [Finite G] {Z : Subgroup G} (hZ : IsPGroup 2
   rw [h1, orderOf_one] at hy'
   omega
 
-theorem two_mul_card_le_of_lt [Finite G] {S V : Subgroup G} (hSV : S < V) :
-    2 * Nat.card S ≤ Nat.card V := by
-  obtain ⟨k, hk⟩ := Subgroup.card_dvd_of_le hSV.le
-  have hlt : Nat.card S < Nat.card V := Subgroup.card_lt_of_lt hSV
-  have hS0 : 0 < Nat.card S := Nat.card_pos
-  rw [hk] at hlt ⊢
-  have hk2 : 2 ≤ k := by
-    by_contra hk2
-    have hk2' : k < 2 := not_le.mp hk2
-    interval_cases k <;> simp at hlt
-  nlinarith [Nat.mul_le_mul_left (Nat.card S) hk2]
-
 theorem card_eq_two_mul_of_lt_of_le [Finite G] {S V : Subgroup G} (hSV : S ≤ V) (hne : S ≠ V)
     (hle : Nat.card V ≤ 2 * Nat.card S) : Nat.card V = 2 * Nat.card S :=
   le_antisymm hle (two_mul_card_le_of_lt (lt_of_le_of_ne hSV hne))
-
-theorem card_eq_two_mul_of_relIndex_eq_two {R S : Subgroup G} (hRS : R ≤ S)
-    (h : R.relIndex S = 2) : Nat.card S = 2 * Nat.card R := by
-  have := Subgroup.relIndex_mul_card R S
-  rw [inf_eq_left.mpr hRS, h] at this
-  exact this.symm
 
 end GammaExtra
 
@@ -82,7 +67,7 @@ theorem IsGamma.core_normalizer_isGamma {H : Subgroup G} (hH : IsGamma M H) :
   obtain ⟨hcore, U, HU, hp, hle⟩ := hH
   refine ⟨fun hbot => hcore (le_bot_iff.mp ?_), U, HU, hp, hle.trans hHN⟩
   have : pCoreOf 2 H ≤ pCoreOf 2 (Subgroup.normalizer (pCoreOf 2 H : Set G)) :=
-    le_pCoreOf_of_normalizes Subgroup.le_normalizer le_rfl
+    GroupTheory.le_pCoreOf_of_le_normalizer' Subgroup.le_normalizer le_rfl
       (CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 H)
   rwa [hbot] at this
 
@@ -142,7 +127,7 @@ theorem IsGamma0.normalizer_thompsonJ_le (h : UniqueSetting G T M) {H S : Subgro
   have hcoreK : pCoreOf 2 K ≠ ⊥ := by
     intro hbot
     have : thompsonJ S ≤ pCoreOf 2 K :=
-      le_pCoreOf_of_normalizes Subgroup.le_normalizer le_rfl hJ2
+      GroupTheory.le_pCoreOf_of_le_normalizer' Subgroup.le_normalizer le_rfl hJ2
     rw [hbot] at this
     exact hJ1 (le_bot_iff.mp this)
   have hpair : IsWitnessPair M S K := ⟨hSc, hSK, hcoreK, hJchar, hnot⟩
@@ -159,7 +144,7 @@ theorem IsGamma0.isConfining_of_relIndex_two (h : UniqueSetting G T M) {H S R : 
     (hH : IsGamma0 M H) (hS : IsSylowTwoOf S (H ⊓ M)) (hJR : thompsonJ S ≤ R) (hRS : R ≤ S)
     (hidx : R.relIndex S = 2) (hC : pCoreOf 2 M ⊓ Subgroup.centralizer (R : Set G) ≤ R) :
     IsConfining M R := by
-  have hidx' : Nat.card S = 2 * Nat.card R := GammaExtra.card_eq_two_mul_of_relIndex_eq_two hRS hidx
+  have hidx' : Nat.card S = 2 * Nat.card R := card_of_relIndex_two hRS hidx
   obtain ⟨hSH, hSc, -⟩ := IsGamma.sylow_properties h hH.isGamma hS
   have hJ := hH.isS2e_thompsonJ h hS
   have hJR2 : thompsonJ R = thompsonJ S := GammaExtra.thompsonJ_eq_of_le hJR hRS
@@ -207,13 +192,13 @@ theorem IsGamma0.isConfining_of_relIndex_two (h : UniqueSetting G T M) {H S R : 
   have hcoreV : pCoreOf 2 (Subgroup.normalizer (V : Set G)) ≠ ⊥ := by
     intro hbot
     have : V ≤ pCoreOf 2 (Subgroup.normalizer (V : Set G)) :=
-      le_pCoreOf_of_normalizes Subgroup.le_normalizer le_rfl hV2
+      GroupTheory.le_pCoreOf_of_le_normalizer' Subgroup.le_normalizer le_rfl hV2
     rw [hbot] at this
     exact hV1 (le_bot_iff.mp this)
   have hpair : IsWitnessPair M W (Subgroup.normalizer (V : Set G)) :=
     ⟨hWβ, inf_le_right, hcoreV, hVchar, hVn⟩
-  have hRV' := GammaExtra.two_mul_card_le_of_lt hRVlt
-  have hVW' := GammaExtra.two_mul_card_le_of_lt hVW
+  have hRV' := two_mul_card_le_of_lt hRVlt
+  have hVW' := two_mul_card_le_of_lt hVW
   have hRpos : 0 < Nat.card R := Nat.card_pos
   have hWS : Nat.card S < Nat.card W := by omega
   have hWle : Nat.card W ≤ Nat.card S := by
@@ -270,7 +255,7 @@ theorem UniqueSetting.card_sylow_ne_two (h : UniqueSetting G T M) : Nat.card T �
 theorem isConfining_of_relIndex_two_of_exists_local (h : UniqueSetting G T M) {S : Subgroup G}
     (hST : S ≤ T) (hidx : S.relIndex T = 2)
     (hH : ∃ H : Subgroup G, pCoreOf 2 H ≠ ⊥ ∧ S ≤ H ∧ ¬ H ≤ M) : IsConfining M S := by
-  have hidx' : Nat.card T = 2 * Nat.card S := GammaExtra.card_eq_two_mul_of_relIndex_eq_two hST hidx
+  have hidx' : Nat.card T = 2 * Nat.card S := card_of_relIndex_two hST hidx
   have hS2 : IsPGroup 2 S := h.isPGroup.to_le hST
   have hSM : S ≤ M := hST.trans h.le
   have hS1 : S ≠ ⊥ := by
@@ -324,7 +309,7 @@ theorem isConfining_of_relIndex_two_of_exists_local (h : UniqueSetting G T M) {S
         refine ⟨?_, hSH.trans hQn, fun hle => hHM (hQn.trans hle)⟩
         intro hbot
         have : Q ≤ pCoreOf 2 (Subgroup.normalizer (Q : Set G)) :=
-          le_pCoreOf_of_normalizes Subgroup.le_normalizer le_rfl hQ2
+          GroupTheory.le_pCoreOf_of_le_normalizer' Subgroup.le_normalizer le_rfl hQ2
         rw [hbot] at this
         exact hH1 (le_bot_iff.mp this)
       exact Subgroup.eq_of_le_of_card_ge hQn (hHmax _ hmem)
@@ -370,7 +355,7 @@ theorem isConfining_of_relIndex_two_of_exists_local (h : UniqueSetting G T M) {S
         (le_inf inf_le_right
           (inf_le_left.trans (CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 M)))
         ?_ ((CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 M).to_le inf_le_left)
-      exact CFSG.RankThreeCoreUniqueness.Helpers.common_normalizer_le_normalizer_inf (H ⊓ M)
+      exact SignalizerFunctor.Helpers.normalizer_inf_of_le (H ⊓ M)
         (pCoreOf 2 M) H
         (inf_le_right.trans
           (CFSG.RankThreeCoreUniqueness.Helpers.localGroup_le_normalizer_pCoreOf 2 M))

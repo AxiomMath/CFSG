@@ -8,6 +8,8 @@ import Mathlib.Data.Nat.Factorization.Defs
 import Mathlib.GroupTheory.Subgroup.Center
 import Mathlib.GroupTheory.Subgroup.Centralizer
 import Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -41,14 +43,6 @@ private theorem commute_of_mem_normal_card_two
       m * a = (m * a * m⁻¹) * m := by group
       _ = a * m := by rw [hba]
   exact hmul.symm
-
-private theorem eq_of_ne_one_of_card_two {G : Type*} [Group G] {H : Subgroup G}
-    (hH : Nat.card H = 2) {a b : G} (ha : a ∈ H) (hb : b ∈ H) (ha1 : a ≠ 1)
-    (hb1 : b ≠ 1) : a = b := by
-  obtain ⟨y, _, hy_uniq⟩ := (Nat.card_eq_two_iff' (1 : H)).mp hH
-  have h := (hy_uniq ⟨a, ha⟩ (by simpa using ha1)).trans
-    (hy_uniq ⟨b, hb⟩ (by simpa using hb1)).symm
-  exact congrArg Subtype.val h
 
 theorem gk7c_centralizer_le_of_core {K : Type*} [Group K] {p : ℕ} {e t : K} {J : Subgroup K}
     (hJ : J ≤ Subgroup.centralizer ({e} : Set K))
@@ -167,7 +161,7 @@ theorem gk7c_babyInv_of_core
     have hα'ord : orderOf α' = 2 := hα'.1
     rw [h, orderOf_one] at hα'ord
     exact absurd hα'ord (by norm_num)
-  have ht_eq : t = α' := eq_of_ne_one_of_card_two h2 ht hα'J ht1 hα'ne
+  have ht_eq : t = α' := LieType.Multipliers.L34Upper.eq_of_card_two h2 ht hα'J ht1 hα'ne
   rw [ht_eq]
   exact hα'
 

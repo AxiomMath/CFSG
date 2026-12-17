@@ -28,7 +28,7 @@ theorem hZS_of_nonab_L {G : Type} [Group G] [Finite G]
   have h4n : 4 ≤ 2 ^ n :=
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn2
-  have hsimple : IsSimpleGroup (OTwoQuot K1) := S1421NS.isSimpleGroup_of_isL2Quot hn2 hLn
+  have hsimple : IsSimpleGroup (OTwoQuot K1) := Stroth.Rq.Track.isSimpleGroup_oTwoQuot_of_isL2Quot hn2 hLn
   exact hZS_of_famCtx C (by omega) (act_ker_le_pCore C hodd (by omega) hsimple) hKZ
 
 end CFSG.Quasithin.SzSurvLoc

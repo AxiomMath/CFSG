@@ -155,10 +155,5 @@ theorem exists_pow_involution {G : Type*} [Group G] {σ : G} (hσ : σ ≠ 1) {k
     rw [← he]
     exact pow_orderOf_eq_one σ
 
-theorem ringEquiv_pow_fix {K : Type*} [Field K] {σ : K ≃+* K} {x : K} (hx : σ x = x) (m : ℕ) : (σ ^ m) x = x := by
-  induction m with
-  | zero => simp
-  | succ m ih => rw [pow_succ, RingAut.mul_apply, hx, ih]
-
 
 end CFSG.GH74.KGroups.L3Eps

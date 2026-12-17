@@ -60,7 +60,7 @@ theorem dim_ge_of_period [Module.Finite k V] {n : ℕ} (hn : 1 ≤ n) (hK : Nat.
       exact ⟨e, he, he0, hes⟩) (fun i i' j j' b b' hb hb' hd => by
     have hlam : ∀ (r : Fin 12) (r' : Fin 8), ∀ c, (gh : ℤ) ∣ (wF s r • (uF s r' • lamF a)) c := by
       intro r r'
-      exact weyl_dvdF _ _ _ (weyl_dvdF _ _ _ (lamF_dvd a gh hghA))
+      exact CurtisExc.weyl_dvd _ _ _ (CurtisExc.weyl_dvd _ _ _ (lamF_dvd a gh hghA))
     have h3 : ∀ c, (gh : ℤ) ∣ (2 : ℤ) ^ b * (wF s i • (Pi.single s (1 : ℤ) : Fin Tag.F4.rank → ℤ)) c -
         (2 : ℤ) ^ b' * (wF s i' • (Pi.single s (1 : ℤ) : Fin Tag.F4.rank → ℤ)) c := by
       intro c

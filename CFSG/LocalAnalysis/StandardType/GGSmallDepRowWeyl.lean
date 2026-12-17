@@ -106,7 +106,7 @@ theorem false_of_linWeyl
             (CFSG.LieType.Chevalley.isFiniteType_cartan .E6) = CoxeterMatrix.E₆ :=
           coxeterMatrix_eq_of_ggIntCartan (CFSG.LieType.Chevalley.isFiniteType_cartan .E6) hC
         have h : Nat.card (CFSG.LieType.Chevalley.WeylGroup .E6) = 51840 :=
-          NoOffExc.card_weyl_E6
+          HardMathSupport.Timmesfeld.Tables.T1b.card_weylGroup_E6
         change Nat.card ((CFSG.LieType.RootSystem.coxeterMatrix
           (CFSG.LieType.Chevalley.isFiniteType_cartan .E6)).Group) = 51840 at h
         rw [hM] at h

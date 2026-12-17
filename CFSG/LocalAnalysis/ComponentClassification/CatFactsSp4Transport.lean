@@ -10,21 +10,6 @@ open Subgroup
 
 variable {G H : Type*} [Group G] [Group H]
 
-theorem map_centralizer_singleton (φ : G ≃* H) (t : G) :
-    (centralizer {t}).map φ.toMonoidHom = centralizer {φ t} := by
-  ext y
-  rw [mem_map, mem_centralizer_singleton_iff]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    rw [mem_centralizer_singleton_iff] at hx
-    change φ x * φ t = φ t * φ x
-    rw [← map_mul, ← map_mul, hx]
-  · intro hy
-    refine ⟨φ.symm y, ?_, φ.apply_symm_apply y⟩
-    rw [mem_centralizer_singleton_iff]
-    apply φ.injective
-    rw [map_mul, map_mul, φ.apply_symm_apply, hy]
-
 theorem isPComponent_map_subgroupOf (p : ℕ) (φ : G ≃* H) {C M : Subgroup G} (hMC : M ≤ C)
     (hM : CFSG.IsPComponent p (M.subgroupOf C)) :
     CFSG.IsPComponent p ((M.map φ.toMonoidHom).subgroupOf (C.map φ.toMonoidHom)) := by

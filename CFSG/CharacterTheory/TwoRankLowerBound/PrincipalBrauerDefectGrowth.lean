@@ -4,6 +4,8 @@ public import CFSG.CharacterTheory.TwoRankLowerBound.NormalComplementBlock
 public import CFSG.CharacterTheory.TwoRankLowerBound.SylowPrincipalBrauer
 public import CFSG.CharacterTheory.TwoRankLowerBound.LocalBlockExistence
 public import CFSG.CharacterTheory.TwoRankLowerBound.BrauerProjectionTower
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -48,11 +50,6 @@ theorem normalizer_principal_preimage_defect_ne_primary {group : Type*} [Group g
   exact sylowNormalizer_principal_residue_preimage basis ideal prime primary hsylow normalizerBasis
     principal hprincipal normalizerPrincipal hnormalizerPrincipal label himage
 
-theorem primary_centralizer_join_le_normalizer {group : Type*} [Group group]
-    (primary : Subgroup group) :
-    primary ⊔ Subgroup.centralizer (primary : Set group) ≤ Subgroup.normalizer (primary : Set group) :=
-  sup_le Subgroup.le_normalizer (Subgroup.centralizer_le_normalizer _)
-
 theorem nested_primary_join_le_first_normalizer {group : Type*} [Group group]
     (primary larger : Subgroup group) (hprimary : primary ≤ larger)
     (hlarger : larger ≤ Subgroup.normalizer (primary : Set group)) :
@@ -66,7 +63,7 @@ theorem relativeCentralizer_le_join_subgroupOf {group : Type*} [Group group]
       (primary ⊔ Subgroup.centralizer (primary : Set group)).subgroupOf intermediate := by
   intro element hmember
   exact (show Subgroup.centralizer (primary : Set group) ≤ primary ⊔ Subgroup.centralizer (primary : Set group)
-    from le_sup_right) ((relativeCentralizer_mem_iff primary intermediate hprimary element).mp hmember)
+    from le_sup_right) ((centralizer_subgroupOf_iff primary intermediate hprimary element).mp hmember)
 
 theorem relativeNormalizer_join_subgroupOf {group : Type*} [Group group]
     (primary intermediate : Subgroup group) (hprimary : primary ≤ intermediate) :

@@ -10,7 +10,7 @@ open CFSG.Open
 
 private theorem ppdE6_dvd_pow_sub_one_iff {r n m : ℕ} (hr : IsPrimitivePrimeDivisor r (m * n))
     (hm : 0 < m) (hn : 0 < n) (e : ℕ) : r ∣ (2 ^ n) ^ e - 1 ↔ m ∣ e := by
-  rw [PrimDiv.dvd_pow_sub_one_iff hr (Nat.mul_pos hm hn), mul_comm m n]
+  rw [SeitzReduction.RankOne.LieTwo.ppd_dvd_pow_sub_one_iff hr (Nat.mul_pos hm hn), mul_comm m n]
   exact Nat.mul_dvd_mul_iff_left hn
 
 private theorem ppdE6_not_dvd_pow {r n m : ℕ} (hr : IsPrimitivePrimeDivisor r (m * n))

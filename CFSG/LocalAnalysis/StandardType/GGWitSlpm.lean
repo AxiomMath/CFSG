@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveZSInputs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -8,42 +9,29 @@ namespace CFSG.StandardType.ZS
 
 open Subgroup
 
-private theorem wSlpm_two_ne_zero {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) : (2 : ZMod p) ≠ 0 := by
-  have hp : p.Prime := Fact.out
-  intro h
-  have h' : ((2 : ℕ) : ZMod p) = 0 := h
-  have hd : p ∣ 2 := (CharP.cast_eq_zero_iff (ZMod p) p 2).mp h'
-  rcases (Nat.dvd_prime Nat.prime_two).mp hd with h1 | h2
-  · exact hp.ne_one h1
-  · exact hp2 h2
-
 private theorem wSlpm_one_sub_two (p : ℕ) : (1 : ZMod p) - 2 = -1 := by ring
 
 private theorem wSlpm_one_add_one (p : ℕ) : (1 : ZMod p) + 1 = 2 := by ring
 
-private theorem wSlpm_inv_two_mul_two {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) :
-    (2 : ZMod p)⁻¹ * 2 = 1 :=
-  inv_mul_cancel₀ (wSlpm_two_ne_zero hp2)
-
 private theorem wSlpm_x_mul_inv_two_mul_two {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
     (x : ZMod p) : x * (2 : ZMod p)⁻¹ * 2 = x := by
-  rw [mul_assoc, wSlpm_inv_two_mul_two hp2, mul_one]
+  rw [mul_assoc, inv_two_mul_two hp2, mul_one]
 
 private theorem wSlpm_two_mul_inv_two {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) :
     (2 : ZMod p) * 2⁻¹ = 1 := by
-  rw [mul_comm, wSlpm_inv_two_mul_two hp2]
+  rw [mul_comm, inv_two_mul_two hp2]
 
 private theorem wSlpm_mul_inv_two_eq_zero {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
     {t : ZMod p} (h : t * (2 : ZMod p)⁻¹ = 0) : t = 0 := by
   rcases mul_eq_zero.mp h with h | h
   · exact h
-  · exact absurd h (inv_ne_zero (wSlpm_two_ne_zero hp2))
+  · exact absurd h (inv_ne_zero (two_ne_zero_of_ne_two hp2))
 
 private theorem wSlpm_mul_two_eq_zero {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {s : ZMod p}
     (h : s * 2 = 0) : s = 0 := by
   rcases mul_eq_zero.mp h with h | h
   · exact h
-  · exact absurd h (wSlpm_two_ne_zero hp2)
+  · exact absurd h (two_ne_zero_of_ne_two hp2)
 
 private theorem wSlpm_smul_eq_zero_left {K : Type*} [Field K] {V : Type*} [AddCommGroup V]
     [Module K V] {t : K} {b : V} (hb : b ≠ 0) (h : t • b = 0) : t = 0 := by
@@ -89,7 +77,7 @@ private theorem wSlpm_det_preReflection {p : ℕ} [Fact p.Prime] {U : Type}
     ext i j
     rw [LinearMap.toMatrix_apply, LinearMap.smulRight_apply, Matrix.mul_apply]
     simp only [A, B, Fin.sum_univ_one]
-    rw [map_smul, Finsupp.smul_apply, smul_eq_mul]
+    rw [map_smul, smul_apply, smul_eq_mul]
     ring
   have hsum : (∑ i, α (b i) * b.repr a i) = α a := by
     conv_rhs => rw [← b.sum_repr a]
@@ -176,7 +164,7 @@ theorem slpmRefl_isRefl_det {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {U : Type} 
     [Module (ZMod p) U] [Module.Finite (ZMod p) U] (a : U) (α : U →ₗ[ZMod p] ZMod p)
     (hα : α a = 2) :
     IsRefl p (slpmRefl a α hα) ∧ LinearEquiv.det (slpmRefl a α hα) = -1 := by
-  have h2 : (2 : ZMod p) ≠ 0 := wSlpm_two_ne_zero hp2
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp2
   have ha0 : a ≠ 0 := by
     intro h; rw [h, map_zero] at hα; exact h2 hα.symm
   have hα0 : α ≠ 0 := by
@@ -210,7 +198,7 @@ theorem slpm_exists_partner {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {U : Type} 
     [Module (ZMod p) U] [Module.Finite (ZMod p) U] (hd : 3 ≤ Module.finrank (ZMod p) U)
     (a : U) (α : U →ₗ[ZMod p] ZMod p) (hα : α a = 2) :
     ∃ (b : U) (β : U →ₗ[ZMod p] ZMod p) (_hβ : β b = 2), α b = 0 ∧ β a = 1 := by
-  have h2 : (2 : ZMod p) ≠ 0 := wSlpm_two_ne_zero hp2
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp2
   have ha0 : a ≠ 0 := by
     intro h; rw [h, map_zero] at hα; exact h2 hα.symm
   have hspan_ne : Submodule.span (ZMod p) {a} ≠ ⊤ := by

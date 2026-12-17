@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S151S8B
 public import CFSG.Quasithin.Background.A4Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -15,7 +18,7 @@ theorem isPGroup_sup_of_comm {E F : Subgroup G} (hE : IsPGroup 2 ↥E) (hF : IsP
     (hc : ∀ x ∈ E, ∀ y ∈ F, x * y = y * x) (hEF : E ⊓ F = ⊥) : IsPGroup 2 ↥(E ⊔ F) := by
   obtain ⟨a, ha⟩ := hE.exists_card_eq
   obtain ⟨b, hb⟩ := hF.exists_card_eq
-  exact IsPGroup.of_card (n := a + b) (by rw [card_sup_of_comm hc hEF, ha, hb, pow_add])
+  exact IsPGroup.of_card (n := a + b) (by rw [card_sup_of_commute_of_inf hc hEF, ha, hb, pow_add])
 
 omit [Finite G] in
 theorem isPGroup_part {X Y A : Subgroup G} (hc : ∀ x ∈ X, ∀ y ∈ Y, x * y = y * x)
@@ -58,20 +61,6 @@ theorem sylow_split {H L C S : Subgroup G} (hc : ∀ l ∈ L, ∀ c ∈ C, l * c
         rw [hQeq]
         exact sup_le_sup_left (le_inf hPS (part_le_left _)) _
 
-omit [Finite G] in
-theorem eq_one_of_odd_orderOf_of_isPGroup {K : Subgroup G} (hK : IsPGroup 2 ↥K) {x : G}
-    (hx : x ∈ K) (hodd : Odd (orderOf x)) : x = 1 := by
-  obtain ⟨k, hk⟩ := hK ⟨x, hx⟩
-  have h1 : x ^ 2 ^ k = 1 := congrArg Subtype.val hk
-  have h2 : orderOf x ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one h1
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h2
-  have hj0 : j = 0 := by
-    by_contra hne
-    rw [hj] at hodd
-    exact (Nat.not_even_iff_odd.mpr hodd) (Nat.even_pow.mpr ⟨even_two, hne⟩)
-  rw [hj0, pow_zero, orderOf_eq_one_iff] at hj
-  exact hj
-
 theorem oTwoUpper_normalizer_le_centralizer {H L C S : Subgroup G}
     (hc : ∀ l ∈ L, ∀ c ∈ C, l * c = c * l) (hbot : L ⊓ C = ⊥) (hHLC : H ≤ L ⊔ C)
     (hsplit : S ≤ (S ⊓ L) ⊔ (S ⊓ C))
@@ -80,7 +69,7 @@ theorem oTwoUpper_normalizer_le_centralizer {H L C S : Subgroup G}
       Subgroup.centralizer (L : Set G) := by
   refine (Subgroup.closure_le _).mpr ?_
   rintro n ⟨⟨hnH, hnN⟩, hodd⟩
-  obtain ⟨l, hl, c, hcC, rfl⟩ := mem_sup_comm hc (hHLC hnH)
+  obtain ⟨l, hl, c, hcC, rfl⟩ := exists_mul_of_mem_sup_of_comm hc (hHLC hnH)
   have hJeq : thompsonJ S ⊓ L = thompsonJ (S ⊓ L) := thompsonJ_inf_eq hc hbot hsplit
   have hJle : thompsonJ (S ⊓ L) ≤ L := (thompsonJ_le_self (S ⊓ L)).trans inf_le_right
   have hlodd : Odd (orderOf l) := by
@@ -121,7 +110,7 @@ theorem oTwoUpper_normalizer_le_centralizer {H L C S : Subgroup G}
         rw [e] at h3
         exact absurd h3 hxL
   have hl1 : l = 1 :=
-    eq_one_of_odd_orderOf_of_isPGroup hN ⟨hl, hlN⟩ hlodd
+    F53Push.eq_one_of_odd_of_mem hN ⟨hl, hlN⟩ hlodd
   rw [hl1, one_mul]
   exact Subgroup.mem_centralizer_iff.mpr fun x hx => hc x hx c hcC
 

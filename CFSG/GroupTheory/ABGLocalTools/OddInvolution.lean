@@ -5,6 +5,8 @@ public import Mathlib.GroupTheory.SpecificGroups.KleinFour
 import CFSG.GroupTheory.FourGroupOddOrderIdentity
 public import Mathlib.Data.Rat.Floor
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Coset.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -63,17 +65,9 @@ theorem odd_fixed_mul_inverted {K : Subgroup G} (hK : Odd (Nat.card K)) {a : G}
   obtain ⟨h1, h2, -⟩ := OddInversion.odd_involution_product_decomposition hK ha haK
   exact ⟨by rw [← Set.image_mul_prod, h1.image_eq], by rw [← Set.image_mul_prod, h2.image_eq]⟩
 
-theorem mem_normalizer_inf {K L : Subgroup G} {a : G} (hK : a ∈ normalizer (K : Set G))
-    (hL : a ∈ normalizer (L : Set G)) : a ∈ normalizer ((K ⊓ L : Subgroup G) : Set G) :=
-  Subgroup.inf_normalizer_le_normalizer_inf ⟨hK, hL⟩
-
 theorem mem_normalizer_centralizer_self (a : G) :
     a ∈ normalizer ((centralizer {a} : Subgroup G) : Set G) :=
   Subgroup.le_normalizer (Subgroup.mem_centralizer_singleton_iff.mpr rfl)
-
-theorem mem_normalizer_normalizer {F : Subgroup G} {a : G} (ha : a ∈ normalizer (F : Set G)) :
-    a ∈ normalizer ((normalizer (F : Set G) : Subgroup G) : Set G) :=
-  Subgroup.le_normalizer ha
 
 theorem exists_inverted_centralizing_fixed {p : ℕ} [Fact p.Prime] {K : Subgroup G}
     (hKp : IsPGroup p K) (hK : Odd (Nat.card K)) {a : G} (ha : orderOf a = 2)
@@ -94,13 +88,13 @@ theorem exists_inverted_centralizing_fixed {p : ℕ} [Fact p.Prime] {K : Subgrou
     exact this
   have hnorm := Group.normalizerCondition_of_isNilpotent (G := K) _ hlt'
   rw [← Subgroup.subgroupOf_normalizer_eq hFK] at hnorm
-  obtain ⟨⟨n, hnK⟩, hnN, hnF⟩ := IsConcreteLE.exists_of_lt hnorm
+  obtain ⟨⟨n, hnK⟩, hnN, hnF⟩ := exists_mem_notMem_of_lt hnorm
   set N : Subgroup G := normalizer (F : Set G) ⊓ K with hN
   have hnN' : n ∈ N := ⟨hnN, hnK⟩
   have hnF' : n ∉ F := hnF
   have haF : a ∈ normalizer (F : Set G) :=
     mem_normalizer_inf haK (mem_normalizer_centralizer_self a)
-  have haN : a ∈ normalizer (N : Set G) := mem_normalizer_inf (mem_normalizer_normalizer haF) haK
+  have haN : a ∈ normalizer (N : Set G) := mem_normalizer_inf (LocalAnalysis.EvenBN.TrialityD4.ProductCase.ProductN1LayerD6Aux.mem_normalizer_normalizer' haF) haK
   have hNK : N ≤ K := inf_le_right
   have hNodd : Odd (Nat.card N) := hK.of_dvd_nat (Subgroup.card_dvd_of_le hNK)
   have hdec := (odd_fixed_mul_inverted hNodd ha haN).1
@@ -162,14 +156,6 @@ theorem kleinFour_comm {a b : G} (ha : a ∈ T) (hb : b ∈ T) : a * b = b * a :
 
 theorem kleinFour_orderOf {a : G} (ha : a ∈ T) (h1 : a ≠ 1) : orderOf a = 2 :=
   orderOf_eq_prime (by rw [pow_two]; exact kleinFour_mul_self ha) h1
-
-theorem kleinFour_eq_mul {a b c : G} (ha : a ∈ T) (hb : b ∈ T) (hc : c ∈ T) (ha1 : a ≠ 1)
-    (hb1 : b ≠ 1) (hab : a ≠ b) (hc1 : c ≠ 1) (hca : c ≠ a) (hcb : c ≠ b) : c = a * b := by
-  have := IsKleinFour.eq_mul_of_ne_all (G := T) (x := ⟨a, ha⟩) (y := ⟨b, hb⟩) (z := ⟨c, hc⟩)
-    (fun h => ha1 (congrArg Subtype.val h)) (fun h => hb1 (congrArg Subtype.val h))
-    (fun h => hab (congrArg Subtype.val h)) (fun h => hc1 (congrArg Subtype.val h))
-    (fun h => hca (congrArg Subtype.val h)) (fun h => hcb (congrArg Subtype.val h))
-  exact congrArg Subtype.val this
 
 theorem kleinFour_mem_cases {a b t : G} (ha : a ∈ T) (hb : b ∈ T) (ht : t ∈ T) (ha1 : a ≠ 1)
     (hb1 : b ≠ 1) (hab : a ≠ b) : t = 1 ∨ t = a ∨ t = b ∨ t = a * b := by
@@ -539,22 +525,6 @@ section TDecomposition
 
 @[expose] def fourInverted (K : Subgroup G) (ai aj : G) : Set G :=
   {k | k ∈ K ∧ ai * k * ai⁻¹ = k ∧ aj * k * aj⁻¹ = k⁻¹}
-
-theorem coe_mul_coe_of_le {H L : Subgroup G} (h : H ≤ L) : (L : Set G) * H = L := by
-  ext x
-  constructor
-  · rintro ⟨l, hl, k, hk, rfl⟩
-    exact L.mul_mem hl (h hk)
-  · intro hx
-    exact ⟨x, hx, 1, H.one_mem, mul_one x⟩
-
-theorem coe_mul_coe_of_le' {H L : Subgroup G} (h : H ≤ L) : (H : Set G) * L = L := by
-  ext x
-  constructor
-  · rintro ⟨k, hk, l, hl, rfl⟩
-    exact L.mul_mem (h hk) hl
-  · intro hx
-    exact ⟨1, H.one_mem, x, hx, one_mul x⟩
 
 theorem centralizer_eq_mul_fourInverted [Finite G] {K T : Subgroup G} [IsKleinFour T]
     (hK : Odd (Nat.card K)) (hTK : T ≤ normalizer (K : Set G)) {ai aj : G} (hi : ai ∈ T)

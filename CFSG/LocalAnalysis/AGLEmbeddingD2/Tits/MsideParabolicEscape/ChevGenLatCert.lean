@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.ChevGenYLevel
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -27,11 +28,6 @@ theorem color_of_mem_closure {n : ℕ} {gens : List (Perm (Fin n))} (color : Fin
 section Main
 
 variable {n : ℕ}
-
-theorem exists_orderOf_two_pow {G : Type*} [Group G] {g : G} {k : ℕ} (h : g ^ 2 ^ k = 1) :
-    ∃ j : ℕ, orderOf g = 2 ^ j := by
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 (orderOf_dvd_of_pow_eq_one h)
-  exact ⟨j, hj⟩
 
 theorem yData_of_latCert {A : Subgroup (Perm (Fin n))} (c : LatCert (Perm (Fin n)))
     (hM : Subgroup.closure {g | g ∈ c.mGens} = A)
@@ -238,7 +234,7 @@ theorem yData_of_latCert {A : Subgroup (Perm (Fin n))} (c : LatCert (Perm (Fin n
     intro g hg
     have hgA : g ∈ A := hLA (Subgroup.subset_closure hg)
     have hgP : (⟨g, hgA⟩ : ↥A) ∈ P := Subgroup.mem_subgroupOf.2 (Subgroup.subset_closure hg)
-    obtain ⟨j, hj⟩ := exists_orderOf_two_pow (hexp g hg)
+    obtain ⟨j, hj⟩ := RankThree.PartOne.TCF.exists_orderOf_two_pow (hexp g hg)
     refine ⟨⟨g, hgA⟩, Subgroup.subset_closure ⟨hgP, j, ?_⟩, rfl⟩
     rw [← hj, ← Subgroup.orderOf_coe]
   have hP1p := hpElt L₁ hL1A hexp1

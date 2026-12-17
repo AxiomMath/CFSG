@@ -9,6 +9,7 @@ import CFSG.OddTranspositions.PartFour.Fourteen.TableE1
 import CFSG.OddTranspositions.PartFour.Fourteen.TableWreath
 import CFSG.OddTranspositions.BenderMeetsSq
 import CFSG.Quasithin.Recognition.Stroth.BenderNoFF
+import CFSG.Shared.Open.Catalog
 
 public section
 

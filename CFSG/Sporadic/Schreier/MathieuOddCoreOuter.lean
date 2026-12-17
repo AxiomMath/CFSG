@@ -22,17 +22,6 @@ theorem conj_mem_of_closure {M : Type*} [Group M] {H : Subgroup M} {S : Set M}
 
 variable {n : ℕ}
 
-theorem commT_iff {x y : Table} {xg yg : Equiv.Perm (Fin n)} (hx : Rep n x xg)
-    (hy : Rep n y yg) : commT n x y = true ↔ xg * yg = yg * xg := by
-  refine ⟨eq_of_commT hx hy, fun h => ?_⟩
-  have h1 := Rep.compT hx hy
-  have h2 := Rep.compT hy hx
-  rw [h] at h1
-  change tblEq n (compT n x y) (compT n y x) = true
-  rw [tblEq_iff]
-  intro i hi
-  rw [h1 i hi, h2 i hi]
-
 theorem not_centralizes_of_count (hn : n < 2 ^ 32) (Q : RawSchreierDatum n)
     (hQ : ValidSchreier Q) {a b δ : Equiv.Perm (Fin n)} (ha : a ∈ Q.originalSubgroup)
     (hb : b ∈ Q.originalSubgroup)
@@ -43,7 +32,7 @@ theorem not_centralizes_of_count (hn : n < 2 ^ 32) (Q : RawSchreierDatum n)
     (P := fun y : Equiv.Perm (Fin n) => y * a = a * y ∧ y * b = b * y)
     (f := commAll n [toTable a, toTable b]) (fun T y hT => by
       simp only [commAll, List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
-      rw [commT_iff hT (rep_toTable hn a), commT_iff hT (rep_toTable hn b)])
+      rw [OddStandard.commT_iff hT (rep_toTable hn a), OddStandard.commT_iff hT (rep_toTable hn b)])
     (forall₂_levelTables hn Q) (rep_toTable hn δ)
   rw [h, eq_comm, List.countP_eq_zero] at hspec
   have hgL : g ∈ enumeration Q := (mem_enumeration_iff Q hQ g).2 hg

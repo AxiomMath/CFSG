@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtEnd1222Basic
 public import CFSG.Quasithin.EmptyFaithfulMultiple.FixFactsG2
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -38,9 +40,6 @@ theorem zornAct_g2τ_u0 [CharP K 2] :
   apply zmk_congr <;> ring_nf
 
 
-theorem zmk_eq_pair (r : K) : zmk r 0 0 0 0 0 0 r = (r, 0, 0, r) := by
-  refine Prod.ext rfl (Prod.ext ?_ (Prod.ext ?_ rfl)) <;> funext i <;> fin_cases i <;> rfl
-
 theorem unique_fixed_of_zmk [CharP K 2] [Finite K] (hK : Nat.card K = 2)
     {Γ : Subgroup (quasithinZorn K ≃ₗ[K] quasithinZorn K)} (τ : ↥Γ)
     (hτ : ∀ r a b c d e f s : K, (τ : quasithinZorn K ≃ₗ[K] quasithinZorn K)
@@ -59,7 +58,7 @@ theorem unique_fixed_of_zmk [CharP K 2] [Finite K] (hK : Nat.card K = 2)
   obtain ⟨r, a, b, c, d, e, f, s, rfl⟩ :
       ∃ r a b c d e f s : K, x = zmk r a b c d e f s :=
     ⟨_, _, _, _, _, _, _, _, zorn_eta x⟩
-  rw [hτ, ← zmk_eq_pair, zmk_add] at ht2
+  rw [hτ, ← MS93.zmk_R, zmk_add] at ht2
   obtain ⟨-, ha, hb, hc, -, he, hf, -⟩ := zmk_inj ht2
   have htr' : r + s = 0 := htr
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
@@ -70,13 +69,13 @@ theorem unique_fixed_of_zmk [CharP K 2] [Finite K] (hK : Nat.card K = 2)
   have hf0 : f = 0 := by linear_combination -hf + hc0 + hd + he0
   have hs : s = r := by linear_combination htr' - r * h2
   subst hb0 hc0 hd he0 hf0 hs
-  rcases G64.eq_zero_or_eq_one_of_card_two hK a with rfl | rfl
+  rcases eq_zero_or_eq_one_of_natCard_two hK a with rfl | rfl
   · left
-    exact ⟨s, zmk_eq_pair s⟩
+    exact ⟨s, MS93.zmk_R s⟩
   · right
     refine ⟨s, ?_⟩
     change zmk s 1 0 0 0 0 0 s + -(zmk 0 1 0 0 0 0 0 0) = (s, 0, 0, s)
-    rw [← zmk_eq_pair]
+    rw [← MS93.zmk_R]
     have hneg : ∀ y : K, -y = y := CharTwo.neg_eq
     simp only [zmk, Prod.mk_add_mk, Prod.neg_mk]
     refine Prod.ext (by simp) (Prod.ext ?_ (Prod.ext ?_ (by simp [hneg]))) <;>

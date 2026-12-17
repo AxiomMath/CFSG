@@ -119,10 +119,6 @@ theorem map_scalars_subgroupOf (hQ : ∀ v, Q' (φ ∘ v) = φ (Q v)) :
 
 end FieldMap
 
-theorem statedQuadPlus_map {K K' : Type} [Field K] [Field K'] (φ : K ≃+* K') (n : ℕ)
-    (v : Fin n ⊕ Fin n → K) : StatedQuadPlus n K' (φ ∘ v) = φ (StatedQuadPlus n K v) := by
-  simp [StatedQuadPlus, map_sum, map_mul]
-
 theorem exists_galois_coordinatePlus {G : Type} [Group G] {n p f : ℕ} [Fact p.Prime]
     (h : StatedClassicalModel G .POmegaPlus n p f) :
     Nonempty (G ≃* matrixProjectiveDerived (coordinateQuadPlus n (GaloisField p f))) := by
@@ -133,7 +129,7 @@ theorem exists_galois_coordinatePlus {G : Type} [Group G] {n p f : ℕ} [Fact p.
     rw [← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card, hKc,
       GaloisField.card p f (by omega)]
   let φ : K ≃+* GaloisField p f := FiniteField.ringEquivOfCardEq hcard
-  exact ⟨(e.trans (statedProjOmegaMapEquiv φ (statedQuadPlus_map φ n))).trans
+  exact ⟨(e.trans (statedProjOmegaMapEquiv φ (Blueprint.EvenSource.statedQuadPlus_map φ n))).trans
     (plusCoordinateEquiv n _)⟩
 
 end CFSG.ComponentClassification.Burgoyne.DX

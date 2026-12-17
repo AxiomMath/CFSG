@@ -26,7 +26,7 @@ theorem fpf_of_odd (h : Hyp10 G T L I) (h3 : Case10_1_1Three T L I) (hc : fsuCVM
   obtain ⟨-, hcm, -⟩ := h3'
   set c : MulAut ↥(fsuUL T L I) := conjAct (fsuUL T L I) ⟨x, hxN⟩ with hcdef
   have hcv : ∀ y : ↥(fsuUL T L I), ((c y : ↥(fsuUL T L I)) : G) = x * y * x⁻¹ := fun y =>
-    A1b.conjAct_coe (fsuUL T L I) ⟨x, hxN⟩ y
+    AutOn.coe_conjAct_apply (fsuUL T L I) ⟨x, hxN⟩ y
   have hodd : Odd (orderOf c) := by
     have h1 : c ^ orderOf x = 1 := by
       rw [hcdef, ← map_pow]

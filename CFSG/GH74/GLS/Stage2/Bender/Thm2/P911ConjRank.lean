@@ -48,7 +48,7 @@ theorem exists_conj_mem_of_rank {G : Type} [Group G] [Finite G] {z : G} (hz : Is
   have hlt : E < E ⊔ zpowers t := by
     refine lt_of_le_of_ne le_sup_left fun heq => hnot ?_
     rw [heq]
-    exact mem_sup_right (mem_zpowers t)
+    exact Subgroup.mem_sup_right (mem_zpowers t)
   have hcard : 2 ^ 4 < Nat.card ↥(E ⊔ zpowers t) := by
     have := Subgroup.card_lt_of_lt hlt
     omega

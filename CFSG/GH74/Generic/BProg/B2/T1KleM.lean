@@ -18,19 +18,6 @@ section Quot
 
 variable {X : Type} [Group X] [Finite X]
 
-theorem eq_one_of_mem_pPrimeCore {c : X} (hc : c ∈ pPrimeCore 2 X) {n : ℕ} (hcn : c ^ (2 ^ n) = 1) :
-    c = 1 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h1 : orderOf c ∣ 2 ^ n := orderOf_dvd_of_pow_eq_one hcn
-  have h2 : orderOf c ∣ Nat.card (pPrimeCore 2 X) := Subgroup.orderOf_dvd_natCard _ hc
-  have h3 : orderOf c = 1 :=
-    Nat.eq_one_of_dvd_coprimes ((CFSG.pPrimeCore_coprime_card (p := 2) (G := X)).pow_left n) h1 h2
-  exact orderOf_eq_one_iff.1 h3
-
-theorem odd_card_pPrimeCore : Odd (Nat.card (pPrimeCore 2 X)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact Nat.coprime_two_left.mp pPrimeCore_coprime_card
-
 theorem card_map_mk_of_isPGroup {U : Subgroup X} (hU : IsPGroup 2 ↥U) :
     Nat.card ↥(U.map (QuotientGroup.mk' (pPrimeCore 2 X))) = Nat.card ↥U := by
   have : (pPrimeCore 2 X).Normal := pPrimeCore_normal
@@ -54,7 +41,7 @@ theorem eq_top_of_cover (M' : Subgroup X) (hN : pPrimeCore 2 X ≤ M') (S : Set 
     (hcov : (⨆ U ∈ S, centralizer ((U.map (QuotientGroup.mk' (pPrimeCore 2 X)) :
       Subgroup (X ⧸ pPrimeCore 2 X)) : Set (X ⧸ pPrimeCore 2 X))) = ⊤) : M' = ⊤ := by
   have : (pPrimeCore 2 X).Normal := pPrimeCore_normal
-  have hodd : Odd (Nat.card (pPrimeCore 2 X)) := odd_card_pPrimeCore
+  have hodd : Odd (Nat.card (pPrimeCore 2 X)) := Stage2.Signalizer.Odd87.SubAbs.pPrimeCore_odd
   have h1 : (⨆ U ∈ S, centralizer ((U.map (QuotientGroup.mk' (pPrimeCore 2 X)) :
       Subgroup (X ⧸ pPrimeCore 2 X)) : Set (X ⧸ pPrimeCore 2 X))) ≤
       M'.map (QuotientGroup.mk' (pPrimeCore 2 X)) := by
@@ -97,8 +84,8 @@ theorem pPrimeCoreOf_le_M (hs : Stage2Setup G x K A M P Q) (hAK : A ≤ K ⊔ zp
   have hKC : K ≤ centralizer ({x} : Set G) := hs.pair.1.1.1.2.2.1
   have hx : x ∈ normalizer (pPrimeCoreOf 2 K : Set G) :=
     Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.2 fun n hn =>
-      Subgroup.mem_centralizer_singleton_iff.1 (hKC (TwoThin.pPrimeCoreOf_le K hn)))
-  exact le_of_inU0_of_odd (inU0_A hs) (TwoThin.card_pPrimeCoreOf_odd K)
+      Subgroup.mem_centralizer_singleton_iff.1 (hKC (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le K hn)))
+  exact le_of_inU0_of_odd (inU0_A hs) (Stage2.Signalizer.L52Two.odd_card_O K)
     (hAK.trans (sup_le hKnorm (zpowers_le.2 hx)))
 
 end Setup
@@ -212,9 +199,9 @@ theorem K_le_M_s1 (h1 : GenConj QShape1 8) (hs : Stage2Setup G x K A M P Q) (hAK
     obtain ⟨E, hE2, rfl⟩ := hUS
     have hBc := hBel.1
     have hEA : CFSG.IsElementaryAbelian 2 ↥E :=
-      WeakSigGen.isElementaryAbelian_of_forall (fun u _ v _ => mul_comm' u v)
+      Stage2.Signalizer.Odd87.isElementaryAbelian_two_of_forall (fun u _ v _ => mul_comm' u v)
         (fun u _ => WeakSigGen.mul_self_eq_one_of_isElementaryAbelian hBel u)
-    have hEcard : Nat.card ↥E = 2 ^ pRank 2 ↥E := WeakSigGen.card_eq_two_pow_pRank hEA
+    have hEcard : Nat.card ↥E = 2 ^ pRank 2 ↥E := C3.Layer1.Back.card_eq_two_pow_pRank hEA
     have hsub : E.map B.subtype ≤ (A' ⊓ (E.map B.subtype).comap π).map π := by
       rintro _ ⟨e, he, rfl⟩
       obtain ⟨a, ha, hae⟩ := e.2
@@ -229,11 +216,11 @@ theorem K_le_M_s1 (h1 : GenConj QShape1 8) (hs : Stage2Setup G x K A M P Q) (hAK
     have hVA : V ≤ A := by
       rintro _ ⟨u, hu, rfl⟩
       exact Subgroup.mem_subgroupOf.1 hu.1
-    have hVel : CFSG.IsElementaryAbelian 2 ↥V := Th2Sig6.isElementaryAbelian_of_le hAel hVA
+    have hVel : CFSG.IsElementaryAbelian 2 ↥V := RankThree.PartTwo.Sec21.FF84.S4.isEA_of_le hAel hVA
     have hVcard : Nat.card ↥V = Nat.card ↥(A' ⊓ (E.map B.subtype).comap π) :=
       Subgroup.card_map_of_injective K.subtype_injective
     have hVrank : 2 ≤ pRank 2 ↥V := by
-      have h2 := Th2Sig6.card_eq_two_pow_pRank hVel
+      have h2 := C3.Layer1.Back.card_eq_two_pow_pRank hVel
       rw [hVcard] at h2
       by_contra hlt
       have : 2 ^ pRank 2 ↥V ≤ 2 ^ 1 := Nat.pow_le_pow_right (by norm_num) (by omega)

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.Fi24Branch.CocodeXE
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -208,10 +210,6 @@ theorem invUnder_preS_preS_iff {T S : Subgroup (MulAut ↥E)} (hT : T ≤ S44.XE
     rw [h3, map_mul, map_mul, map_inv]
     exact h _ hnT _ huS
 
-theorem map_subgroupOf_subtype {U : Subgroup G} (hU : U ≤ E) :
-    (U.subgroupOf E).map E.subtype = U :=
-  Subgroup.map_subgroupOf_eq_of_le hU
-
 theorem eq_map_subtype_iff {U : Subgroup G} (hU : U ≤ E) (W : Subgroup ↥E) :
     U = W.map E.subtype ↔ U.subgroupOf E = W := by
   constructor
@@ -289,10 +287,6 @@ theorem map_actN_commutator_preS {T : Subgroup (MulAut ↥E)} (hT : T ≤ S44.XE
     ((⁅preS T, preS T⁆).subgroupOf (normalizer (E : Set G))).map (S44.actN E) = ⁅T, T⁆ := by
   rw [commutator_preS_subgroupOf, Subgroup.map_commutator, map_actN_preS hT]
 
-theorem commutator_self_le (S : Subgroup G) : ⁅S, S⁆ ≤ S :=
-  Subgroup.commutator_le.2 fun _ ha _ hb =>
-    S.mul_mem (S.mul_mem (S.mul_mem ha hb) (S.inv_mem ha)) (S.inv_mem hb)
-
 theorem commutator_preS_eq_iff (hCE : centralizer (E : Set G) = E) {T : Subgroup (MulAut ↥E)}
     (hT : T ≤ S44.XE E) :
     ⁅preS T, preS T⁆ = preS T ↔ ⁅T, T⁆ = T ∧ E ≤ ⁅preS T, preS T⁆ := by
@@ -301,7 +295,7 @@ theorem commutator_preS_eq_iff (hCE : centralizer (E : Set G) = E) {T : Subgroup
     refine ⟨?_, by rw [h]; exact E_le_preS hCE T⟩
     rw [← map_actN_commutator_preS hT, h, map_actN_preS hT]
   · rintro ⟨h1, h2⟩
-    refine le_antisymm (commutator_self_le _) fun s hs => ?_
+    refine le_antisymm (sd_commutator_self_le _) fun s hs => ?_
     have hsN := preS_le_normalizer T hs
     have hsT : S44.actN E ⟨s, hsN⟩ ∈ ⁅T, T⁆ := by
       rw [h1]
@@ -318,14 +312,6 @@ theorem commutator_preS_eq_of (hm : M24Out G E t) {T : Subgroup (MulAut ↥E)} (
   rw [h2, Subgroup.map_top, Subgroup.range_subtype] at h3
   calc E = ⁅E, preS T⁆ := h3.symm
     _ ≤ ⁅preS T, preS T⁆ := Subgroup.commutator_mono_left (E_le_preS hm.centralizer_eq T)
-
-theorem mem_map_E_subtype_iff {W : Subgroup ↥E} {h : G} :
-    h ∈ W.map E.subtype ↔ ∃ hE : h ∈ E, (⟨h, hE⟩ : ↥E) ∈ W := by
-  constructor
-  · rintro ⟨w, hw, rfl⟩
-    exact ⟨w.2, hw⟩
-  · rintro ⟨hE, hw⟩
-    exact ⟨⟨h, hE⟩, hw, rfl⟩
 
 theorem mem_normalizer_map_E_subtype_iff {W : Subgroup ↥E} {y : G}
     (hy : y ∈ normalizer (E : Set G)) :

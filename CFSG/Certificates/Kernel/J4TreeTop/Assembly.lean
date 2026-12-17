@@ -4,6 +4,10 @@ public import CFSG.Certificates.Kernel.J4TreeTop.Node1EClass
 public import CFSG.Certificates.Kernel.J4TreeTop.UneqSound
 public import CFSG.Certificates.Kernel.J4TreeTop.LagrangeSound
 public import CFSG.Milestones.ASVolI.C31.J4NP.TopNodeFacts
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Sporadic.J4_5
 
 public section
 
@@ -48,7 +52,7 @@ theorem is2A_sq {x : J} (h : burnsideJ4NP_Is2A x) : x * x = 1 := by
   obtain ⟨g, rfl⟩ := h
   calc g * CFSG.Quasithin.J4Loc.z0 * g⁻¹ * (g * CFSG.Quasithin.J4Loc.z0 * g⁻¹)
       = g * (CFSG.Quasithin.J4Loc.z0 * CFSG.Quasithin.J4Loc.z0) * g⁻¹ := by group
-    _ = 1 := by rw [burnsideJ4NP_z0_sq]; group
+    _ = 1 := by rw [Quasithin.H13.S126C.z0_mul_self]; group
 
 theorem merge_child {k k' : ℕ} {y : J} (hm : burnsideJ4NP_MergeFact k k' y) (ht : TopTgt k') :
     Nat.card ↥(Hj ⊓ Subgroup.centralizer (burnsideJ4NP_Rep k' : Set J)) = treeOrd k' ∧
@@ -59,8 +63,8 @@ theorem merge_child {k k' : ℕ} {y : J} (hm : burnsideJ4NP_MergeFact k k' y) (h
       (((burnsideJ4NP_Rep k').map (MulAut.conj h).toMonoidHom : Subgroup J) : Set J) =
       (Hj ⊓ Subgroup.centralizer (burnsideJ4NP_Rep k' : Set J)).map
         (MulAut.conj h).toMonoidHom := by
-    rw [burnsideJ4NP_centralizer_map_conj, burnsideJ4NP_map_conj_inf,
-      burnsideJ4NP_map_conj_of_mem hh]
+    rw [centralizer_map_conj_eq_map_centralizer, burnsideJ4NP_map_conj_inf,
+      map_conj_self_of_mem hh]
   have hTle : Hj ⊓ Subgroup.centralizer
       (((burnsideJ4NP_Rep k').map (MulAut.conj h).toMonoidHom : Subgroup J) : Set J) ≤
       Hj ⊓ Subgroup.centralizer
@@ -130,7 +134,7 @@ theorem walk_topCover {T : Tabs} (hT : tabsOK T = true)
   · left
     refine ⟨eta uJ 11 dd, hdH, ?_⟩
     rw [hconj]
-    exact hnon v (by rw [← forall₂_length hB2]; exact hv)
+    exact hnon v (by rw [← List.Forall₂.length_eq hB2]; exact hv)
   · right
     refine ⟨burnsideJ4NP_treeElt (d.children.getD j default).y, ?_, n * eta uJ 11 dd,
       Hj.mul_mem hnH hdH, ?_,
@@ -226,7 +230,7 @@ theorem topGlob_lower {T : Tabs} (hT : tabsOK T = true) (hq : Nat.beq (M QK QiK)
     intro x hx
     obtain ⟨j, -, rfl⟩ := List.mem_map.mp hx
     by_cases hj : j < (topGs g).length
-    · exact hGC _ (getD_mem hj)
+    · exact hGC _ (getD_mem_of_lt hj)
     · rw [List.getD_eq_default _ _ (by omega)]
       exact Subgroup.one_mem _
   have hcop' : coprimeAll (2 ^ a :: g.odd.map Prod.fst) = true := by

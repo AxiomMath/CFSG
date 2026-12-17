@@ -139,7 +139,7 @@ theorem commutator_le_img148_deltaZero_of_point_le (h142 : Concl142S14) {A L : S
   have hQle : ⁅W, A⁆ ≤ deltaZero A (lB A) U := le_deltaZero hQ0 (hcommW.trans hWU)
   calc ⁅V, img148 A Y A⁆ = ⁅img148 A Y W, img148 A Y A⁆ := by rw [hWV]
     _ = img148 A Y ⁅W, A⁆ :=
-      (HJRes2.img148_commutator_eq hWM (le_sup_right : A ≤ Y ⊔ A)).symm
+      (Item148PtRes.img148_commutator hWM (le_sup_right : A ≤ Y ⊔ A)).symm
     _ ≤ img148 A Y (deltaZero A (lB A) U) := img148_mono hQle
 
 section Certificates
@@ -198,14 +198,14 @@ theorem jalpha_le_of_member148
   have hYdC : img148 A Y Yd ≤ Subgroup.centralizer {dα} := hYdeq ▸ inf_le_right
   have h3YB : 3 ∣ Nat.card YB := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (aschbacherSolvableCore 3 ↥YB),
-      HJRes2.card_of_isTripleCover_six hYB6]
+      Res7DescFix.card_eq_of_isTripleCover_a6 hYB6]
     exact Dvd.dvd.mul_right (by norm_num) _
   have hYBα : img148 A Y YB = img148 A Y Yd := by
     refine Subgroup.eq_of_le_of_card_ge (img148_mono hYBYd) ?_
     have h1 := Ronan148J.card_theta_quot_le_card_img148 (A := A) (Y := Y) hYBM
-      (isPerfect_of_mem_thetaComponentsIn hYB) (Sec6.isQuasisimple_of_mem_thetaComponentsIn hYB)
+      (isPerfect_of_mem_thetaComponentsIn hYB) (Sec18.quasisimple_of_mem_thetaComponentsIn hYB)
       h3YB
-    rw [HJRes2.card_of_isTripleCover_six hYB6] at h1
+    rw [Res7DescFix.card_eq_of_isTripleCover_a6 hYB6] at h1
     rw [hYd1080]
     exact h1
   have hYdb : img148 A Y Yd ≤ img148 A Y (U ⊓ Subgroup.centralizer ({b} : Set G)) := by
@@ -297,7 +297,7 @@ theorem jalpha_le_of_member148
   have hNJ : N ≤ img148 A Y J := inf_le_right
   have hNn : (N.subgroupOf (img148 A Y J)).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hNJ).mpr
-      (Late.le_normalizer_inf hJN Subgroup.le_normalizer)
+      (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hJN Subgroup.le_normalizer)
   have hJN' : img148 A Y J ≤ N := by
     rcases hNn.eq_bot_or_eq_top with h | h
     · exfalso
@@ -393,7 +393,7 @@ theorem step148HJCentPoint1_of_two (h142 : Concl142S14) (h134 : Item134) (h48 : 
         refine jalpha_le_of_member148 h142 h134 h48 hS hY ih hB hYB hc hJ hAJ hYd hYBYd hYdJ hA6
           hθ hdc hYB6 hdYB hdA φ (U := Y ⊓ Subgroup.centralizer ({a} : Set G)) inf_le_left
           (fun h => hYa (h ▸ inf_le_right)) ?_ ?_ ?_
-        · exact Late.le_normalizer_inf hY.2 fun x hx =>
+        · exact LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hY.2 fun x hx =>
             Subgroup.le_normalizer (Subgroup.mem_centralizer_singleton_iff.mpr (hAab x hx))
         · refine le_inf (hYBC.trans inf_le_left) ((hYBC.trans inf_le_right).trans ?_)
           exact Subgroup.centralizer_le (Set.singleton_subset_iff.mpr haB)

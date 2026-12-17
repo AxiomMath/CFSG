@@ -13,10 +13,6 @@ open scoped commutatorElement
 variable {K : Type} [Group K] [Finite K] {w : K}
 
 omit [Finite K] in
-private theorem H_commute_w {y : K} (hy : y ∈ H w) : y * w = w * y :=
-  Subgroup.mem_centralizer_singleton_iff.mp hy
-
-omit [Finite K] in
 theorem relIndex_normalizer_inf_H_eq_21 {E K' : Subgroup K} (hEH : E ≤ H w)
     (hcard : Nat.card E = 2 ^ 9)
     (hrel : E.relIndex (Subgroup.normalizer (E : Set K) ⊓ H w) = 1920)

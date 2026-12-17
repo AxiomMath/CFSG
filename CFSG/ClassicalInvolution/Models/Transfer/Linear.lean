@@ -187,7 +187,7 @@ theorem map_mem_normalizer_of_isLongRootSL2 (h2 : (2 : K) ≠ 0) {L : Subgroup S
     {i : SL(n, K)} (h : IsLongRootSL2 hn L i) {g : SL(n, K)}
     (hg : g ∈ Subgroup.centralizer ({i} : Set SL(n, K))) :
     θ g ∈ Subgroup.normalizer ((L.map θ : Subgroup X) : Set X) :=
-  map_mem_normalizer θ ((h.isClassicalSL2 h2).centralizer_le_normalizer hg)
+  StandardType.mem_normalizer_map_aux θ ((h.isClassicalSL2 h2).centralizer_le_normalizer hg)
 
 omit [Finite K] in
 theorem IsLongRootImage.conj (hsurj : Function.Surjective θ) {L' : Subgroup X} {i' : X}

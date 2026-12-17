@@ -1,6 +1,9 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Q3T6DHexC
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -37,7 +40,7 @@ theorem late_keyGen (hΩ : HypOmegaGen Ω)
   have hM₂N : M₂ ≤ Subgroup.normalizer (M₁ : Set G) :=
     Sec6Gen.le_normalizer_of_twin hΩg hM₂ hM₁ hne.symm he₂ he₁
   rw [sup_comm] at hzM
-  obtain ⟨y₂, hy₂, y₁, hy₁, hzy⟩ := Sec6Gen.exists_mul_of_mem_sup_of_le_normalizer hM₁N hzM
+  obtain ⟨y₂, hy₂, y₁, hy₁, hzy⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hM₁N hzM
   have hc₁ : ⁅s, y₁⁆ ∈ oddCoreOf M₁ := h₁ (Subgroup.commutator_mem_commutator hs hy₁)
   have hc₂ : ⁅s, y₂⁆ ∈ oddCoreOf M₂ := h₂ (Subgroup.commutator_mem_commutator hs hy₂)
   have hc₁' : y₂ * ⁅s, y₁⁆ * y₂⁻¹ ∈ oddCoreOf M₁ :=
@@ -58,7 +61,7 @@ theorem late_keyGen (hΩ : HypOmegaGen Ω)
   have hle : oddCoreOf M₁ ≤ Subgroup.normalizer (oddCoreOf M₂ : Set G) := fun g hg =>
     Disconnected.AschTight.mem_normalizer_oddCoreOf_of_mem_normalizer
       (hM₁N (oddCoreOf_le_self M₁ hg))
-  have hcard := Sec6Gen.card_sup_mul_card_inf_of_le_normalizer hle
+  have hcard := nfCard_sup_mul_card_inf hle
   have hQ : Odd (Nat.card ↥(oddCoreOf M₁ ⊔ oddCoreOf M₂)) := by
     have : Odd (Nat.card ↥(oddCoreOf M₁ ⊔ oddCoreOf M₂) *
         Nat.card ↥(oddCoreOf M₁ ⊓ oddCoreOf M₂)) := by
@@ -149,7 +152,7 @@ theorem Std20Three.late_a_mem_Z (d : Std20Three K K' J S R R' W V z t) {u r v t�
     have h1 : IsUniqueInvolution (conjSub w K) t := hwz ▸ d.viol.hzK.conj w
     have h2 : IsUniqueInvolution (conjSub w K') t := hwz ▸ d.late_hzK'.conj w
     have hzM : z ∈ conjSub w K ⊔ conjSub w K' := by
-      rw [← late_conjSub_sup, mem_conjSub_iff]
+      rw [← Sec7.conjSub_sup_eq, mem_conjSub_iff]
       have : w⁻¹ * z * w = t := by
         calc w⁻¹ * z * w = w⁻¹ * (w * t * w⁻¹) * w := by rw [hwt]
           _ = t := by group
@@ -175,7 +178,7 @@ theorem Std20Three.late_a_mem_Z (d : Std20Three K K' J S R R' W V z t) {u r v t�
     have h1 : IsUniqueInvolution (conjSub t₀ K) (z * t) := hh.htz ▸ d.viol.hzK.conj t₀
     have h2 : IsUniqueInvolution (conjSub t₀ K') (z * t) := hh.htz ▸ d.late_hzK'.conj t₀
     have hzM : z ∈ conjSub t₀ K ⊔ conjSub t₀ K' := by
-      rw [← late_conjSub_sup, mem_conjSub_iff]
+      rw [← Sec7.conjSub_sup_eq, mem_conjSub_iff]
       have : t₀⁻¹ * z * t₀ = z * t := by
         calc t₀⁻¹ * z * t₀ = t₀⁻¹ * (t₀ * (z * t) * t₀⁻¹) * t₀ := by rw [hwz]
           _ = z * t := by group

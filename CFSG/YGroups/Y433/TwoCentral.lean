@@ -3,22 +3,14 @@ module
 public import CFSG.YGroups.Y433.Central
 public import CFSG.YGroups.Y433.CyclicArm
 public import CFSG.YGroups.Y443.OddInvolutionDiagram
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
 namespace CFSG.YGroups
 
 open CFSG.Certificates.CosetEnumeration (evalWord)
-
-theorem mem_zpowers_involution {G : Type*} [Group G] {x w : G} (hx : x * x = 1)
-    (hw : w ∈ Subgroup.zpowers x) : w = 1 ∨ w = x := by
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hw
-  have hx2 : x ^ 2 = 1 := by rw [pow_two, hx]
-  rcases Int.even_or_odd' n with ⟨k, rfl | rfl⟩
-  · left
-    rw [zpow_mul, zpow_two, ← pow_two, hx2, one_zpow]
-  · right
-    rw [zpow_add, zpow_mul, zpow_two, ← pow_two, hx2, one_zpow, one_mul, zpow_one]
 
 theorem normalClosure_singleton_eq_zpowers_of_mem_center {G : Type*} [Group G] {x : G}
     (hx : x ∈ Subgroup.center G) : Subgroup.normalClosure {x} = Subgroup.zpowers x := by

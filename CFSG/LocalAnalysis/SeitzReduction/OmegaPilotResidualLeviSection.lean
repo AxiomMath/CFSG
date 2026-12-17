@@ -76,7 +76,7 @@ theorem trace_eq_trace_kerQuotMap [CharP K 2] (N g : V →ₗ[K] V) (hNN : ∀ x
     obtain ⟨z, rfl⟩ := (N.quotKerEquivRange).surjective y
     obtain ⟨x, rfl⟩ := Submodule.Quotient.mk_surjective _ z
     apply Subtype.ext
-    simp only [LinearEquiv.conj_apply, LinearMap.comp_apply, LinearEquiv.coe_coe,
+    simp only [LinearEquiv.conj_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
       LinearEquiv.symm_apply_apply, Submodule.mapQ_apply, LinearMap.quotKerEquivRange_apply_mk,
       LinearMap.restrict_apply]
     exact (hgN x).symm
@@ -118,7 +118,7 @@ theorem projLift_sub_one_of_mem_autFixSubgroup {d : ℕ} {Q : QuadraticForm K (F
     (hx : x ∈ autFixSubgroup (isometryConjugationHom Q s)) (v : Fin d → K) :
     projLift hQ x ((((matrixLinearEquiv s.val : (Fin d → K) →ₗ[K] (Fin d → K))) - 1) v) =
       (((matrixLinearEquiv s.val : (Fin d → K) →ₗ[K] (Fin d → K))) - 1) (projLift hQ x v) := by
-  simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self, map_sub]
+  simp only [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, one_apply_eq_self, map_sub]
   rw [projLift_apply_isometry_of_mem_autFixSubgroup hQ s hx]
 
 variable [Finite K] {n f : ℕ}

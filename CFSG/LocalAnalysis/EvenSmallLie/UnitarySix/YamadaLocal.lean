@@ -2,6 +2,7 @@ module
 
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Assembly.LowTwoRankDefs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -94,18 +95,6 @@ theorem commutator_commutator_le_of_relIndex_dvd_six {G : Type*} [Group G] {H N 
   have hmap := Subgroup.map_mono (f := H.subtype) hle
   simp only [Subgroup.map_commutator] at hmap
   rwa [Subgroup.map_subgroupOf_eq_of_le hFH, Subgroup.map_subgroupOf_eq_of_le hNH] at hmap
-
-theorem isMulCommutative_of_card_dvd_four {E : Type*} [Group E] [Finite E]
-    (h : Nat.card E ∣ 4) : IsMulCommutative E := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h4 : Nat.card E ∣ 2 ^ 2 := h
-  obtain ⟨k, hk, hE⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 h4
-  interval_cases k
-  · have : Subsingleton E := (Nat.card_eq_one_iff_unique.mp (by simpa using hE)).1
-    exact ⟨⟨fun a b => Subsingleton.elim _ _⟩⟩
-  · have : IsCyclic E := isCyclic_of_prime_card (p := 2) (by simpa using hE)
-    infer_instance
-  · exact IsPGroup.isMulCommutative_of_card_eq_prime_sq hE
 
 theorem not_mem_commutator_of_card_dvd_twelve {E : Type*} [Group E] [Finite E]
     (h12 : Nat.card E ∣ 12) {z : E} (hz : orderOf z = 2) (hzc : z ∈ center E) :

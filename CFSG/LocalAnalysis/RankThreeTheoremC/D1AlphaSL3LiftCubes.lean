@@ -3,20 +3,13 @@ module
 public import Mathlib.LinearAlgebra.Matrix.Charpoly.Minpoly
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 public import Mathlib.Algebra.Polynomial.SpecificDegree
+import CFSG.Mathlib.LinearAlgebra.Matrix.HadamardMatrix
 
 public section
 
 namespace CFSG.LocalAnalysis.RankThreeTheoremC.SL3Lift
 
 open Matrix Polynomial
-
-private theorem cayley_hamilton_three {R : Type*} [CommRing R] (A : Matrix (Fin 3) (Fin 3) R) :
-    A ^ 3 - A.trace • A ^ 2 + (adjugate A).trace • A -
-      A.det • (1 : Matrix (Fin 3) (Fin 3) R) = 0 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [pow_succ, Matrix.mul_apply, Fin.sum_univ_three, Matrix.trace_fin_three,
-      Matrix.adjugate_fin_three, Matrix.det_fin_three] <;> ring
 
 set_option linter.unusedVariables false in
 theorem cube_eq_one_of_conj_eq_smul {k : Type*} [Field k]
@@ -64,7 +57,7 @@ theorem cube_eq_one_of_conj_eq_smul {k : Type*} [Field k]
     rcases mul_eq_zero.1 h5 with h4 | h4
     · exact absurd (sub_eq_zero.1 h4).symm hw1
     · exact h4
-  have hCH := cayley_hamilton_three t
+  have hCH := cayley_hamilton_fin_three t
   rw [h1, h2, hdet] at hCH
   simp only [zero_smul, one_smul, sub_zero, add_zero] at hCH
   exact sub_eq_zero.1 hCH

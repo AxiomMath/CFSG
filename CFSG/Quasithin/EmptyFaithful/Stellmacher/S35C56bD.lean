@@ -23,7 +23,7 @@ theorem claim6b (hS : Sit H M S) (hI : CaseI H M) : Claim6b H M := by
   intro β l δ E hβ hl hlδ hδ hE hVE hEW hEL
   refine le_antisymm ?_ (le_inf inf_le_left (inf_le_right.trans hVE))
   rintro b hb
-  have hlt : vtype l = true := Std.vtype_nbr_S5 hβ hl
+  have hlt : vtype l = true := S34.cii_vtype_true hβ hl
   have hirr : ∀ U : Subgroup G, Zv β ≤ U → U ≤ Vn β → Lr β ≤ Subgroup.normalizer (U : Set G) →
       U = Zv β ∨ U = Vn β := fun U h1 h2 h3 =>
     (orthZ hS hI hβ).eq_or_eq_of_oTwoRes h1 h2 h3
@@ -33,7 +33,7 @@ theorem claim6b (hS : Sit H M S) (hI : CaseI H M) : Claim6b H M := by
   have hδl : δ ∈ nbrs l := Std.mem_nbrs_symm.mpr hlδ
   obtain ⟨δ', hδ', h2, h3, -⟩ := Std.nbrs_S3_third hS hlt hβl hδl hδ.symm
   have htβ : t ∈ Qv β := Q_le_Qv β htQ
-  have hsw : (⟨t, stab_le β (Qv_le_stab_self β htβ)⟩ : ↥(H ⊔ M)) • δ = δ' :=
+  have hsw : (⟨t, stab_le β (S29.S29Step5.Qv_le_stab_self β htβ)⟩ : ↥(H ⊔ M)) • δ = δ' :=
     C1.smul_eq_third hS hlt hβl hδl hδ' hδ.symm h2.symm h3.symm htβ htl
   have h1 : t * b * t⁻¹ ∈ Vn δ' := by
     rw [← hsw, Vn_smul, mem_conjSub]
@@ -41,7 +41,7 @@ theorem claim6b (hS : Sit H M S) (hI : CaseI H M) : Claim6b H M := by
   have hzt : ⁅t, b⁆ ∈ Zv β := by
     rw [← commutatorElement_inv]
     exact (Zv β).inv_mem (hZ t htQ)
-  have hzV : Zv β ≤ Vn δ := (Std.Zv_le_Zv_of_nbr hS hβ hl).trans (Std.Zv_le_Vn hlδ)
+  have hzV : Zv β ≤ Vn δ := (Std.Zv_le_Zv_of_nbr hS hβ hl).trans (S34.Zv_le_Vn_nbr hlδ)
   have e : t * b * t⁻¹ = ⁅t, b⁆ * b := by
     simp only [commutatorElement_def]
     group

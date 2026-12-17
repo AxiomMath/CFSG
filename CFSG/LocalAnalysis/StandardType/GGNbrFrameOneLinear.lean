@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGNbrFrameOneEltDefs
 public import CFSG.LocalAnalysis.StandardType.GGSixStepTwoCoordModelSpNsBlock
 public import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerLinearNsFrame
+import CFSG.Mathlib.RingTheory.Polynomial.Cyclotomic.Basic
 
 public section
 

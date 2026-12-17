@@ -4,6 +4,7 @@ public import Mathlib.LinearAlgebra.Matrix.SchurComplement
 public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 public import Mathlib.Tactic.LinearCombination
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -16,15 +17,9 @@ variable {K : Type} [Field K] {n : ℕ}
 @[expose] def rk1 (u ψ : Fin n → K) (a : K) : Matrix (Fin n) (Fin n) K :=
   1 + a • Matrix.vecMulVec u ψ
 
-theorem rk1_vecMulVec_mulVec (a b v : Fin n → K) :
-    Matrix.vecMulVec a b *ᵥ v = (b ⬝ᵥ v) • a := by
-  ext i
-  simp [Matrix.mulVec, Matrix.vecMulVec, dotProduct, Finset.mul_sum, mul_comm,
-    mul_left_comm]
-
 theorem rk1_mulVec (u ψ : Fin n → K) (a : K) (v : Fin n → K) :
     rk1 u ψ a *ᵥ v = v + (a * (ψ ⬝ᵥ v)) • u := by
-  rw [rk1, Matrix.add_mulVec, Matrix.one_mulVec, Matrix.smul_mulVec, rk1_vecMulVec_mulVec,
+  rw [rk1, Matrix.add_mulVec, Matrix.one_mulVec, Matrix.smul_mulVec, vecMulVec_mulVec_apply,
     smul_smul]
 
 theorem rk1_zero (u ψ : Fin n → K) : rk1 u ψ 0 = 1 := by

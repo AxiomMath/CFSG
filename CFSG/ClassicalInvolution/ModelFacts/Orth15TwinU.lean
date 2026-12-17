@@ -5,6 +5,9 @@ import CFSG.ClassicalInvolution.Asc77.AscP1SevenOmega
 import CFSG.ClassicalInvolution.Asc77.WP3FrameChain
 import CFSG.ClassicalInvolution.Asc77.AscE187Img
 public import CFSG.ClassicalInvolution.Asc77.AscT7AHyp51Cases
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -83,7 +86,7 @@ theorem TwinFrameSettingCore.u_not_mem_closure (hs : TwinFrameSettingCore p f Ω
   have hnt := hd.t_not_mem_closure hs.odd hs.five hs.hyp
   have hzcl : z ∈ Subgroup.closure ({z, u} : Set G) := Subgroup.subset_closure (by simp)
   have hucl : u ∈ Subgroup.closure ({z, u} : Set G) := Subgroup.subset_closure (by simp)
-  rcases ChainFrame.mem_closure_four hz2 ht2 hzt hu with h | h | h | h
+  rcases mem_closure_pair_of_comm hz2 ht2 hzt hu with h | h | h | h
   · exact hd.hu1 h
   · exact hd.huz h
   · exact hnt (h ▸ hucl)
@@ -119,7 +122,7 @@ theorem TwinFrameSettingCore.UCoset_exists_w (hs : TwinFrameSettingCore p f Ω K
   · refine ⟨t, Or.inr (Or.inr (Or.inl rfl)), hc, ?_⟩
     rw [hc, mul_assoc, ht2, mul_one]
   · refine ⟨t * z, Or.inr (Or.inr (Or.inr rfl)), by rw [hc, mul_assoc], ?_⟩
-    have h1 : (t * z) * (t * z) = 1 := mul_involution_of_commute ht2 hz2 hzt.symm
+    have h1 : (t * z) * (t * z) = 1 := mul_self_of_commute ht2 hz2 hzt.symm
     rw [hc]
     calc u = u * ((t * z) * (t * z)) := by rw [h1, mul_one]
       _ = u * t * z * (t * z) := by group
@@ -386,11 +389,11 @@ theorem TwinFrameSettingCore.hyp51At_u_of {G : Type} [Group G] [Finite G] [IsSim
   have htc : t ≠ c := hs.t_ne_uc hc
   have hzc : z ≠ c := hs.z_ne_uc hc
   have hztc : z * t ≠ c := hs.zt_ne_uc hc
-  have hcc : c * c = 1 := Lemma52Proof.mul_self_eq_one_of_mem hBab hcB
+  have hcc : c * c = 1 := Q3.PhilipHall.Frame.FrameAEmptyPf.elem_sq hBab hcB
   have hc2 : IsPGroup 2 (Subgroup.zpowers c) := isPGroup_zpowers_of_sq_eq_one hcc
   have hnonab : ∃ x y : G, x * y ≠ y * x := exists_noncomm_of_isClassicalMember hcK
   have hnc : ¬ ({c} : Set G) ⊆ Subgroup.center G :=
-    Balance.not_subset_center_of_ne_one hnonab hc1
+    not_subset_center_of_ne_one hnonab hc1
   obtain ⟨J', hJ'tw, hJ'ne⟩ := hs.exists_twin_J
   have hJΩ : J ∈ Ω := hd.hJ.1
   have hJ'Ω : J' ∈ Ω := hJ'tw.1
@@ -419,7 +422,7 @@ theorem TwinFrameSettingCore.hyp51At_u_of {G : Type} [Group G] [Finite G] [IsSim
   obtain ⟨RK, RK', hRK, hRK', hcommK, hRKt, hRK't, x, hx, y, hy, hx2, hy2, hxy⟩ :=
     hs.exists_sylow_frame
   have hzK' : IsUniqueInvolution K' z := isUniqueInvolution_of_mem_twinSet hz hd.hK'
-  have hKz : K ≤ Subgroup.centralizer ({z} : Set G) := isSubnormal_le hcK.subnormal
+  have hKz : K ≤ Subgroup.centralizer ({z} : Set G) := Open.IsSubnormal.le hcK.subnormal
   have hxz : x * z = z * x := Subgroup.mem_centralizer_singleton_iff.mp (hKz (hRK.1 hx))
   have hxt : x * t = t * x := hRKt x hx
   have hxy_c : x * y = y * x := hcommK x hx y hy
@@ -652,7 +655,7 @@ theorem twinFrameHyp51u_of (hres : TwinSmallOuter p) (hex : G2D4VertexExcl p f) 
     have hcB : c ∈ Subgroup.closure ({z, u, t} : Set G) := hc.mem_closure
     have hc1 : c ≠ 1 := hs.uc_ne_one hc
     have htc : t ≠ c := hs.t_ne_uc hc
-    have hcc : c * c = 1 := Lemma52Proof.mul_self_eq_one_of_mem hBab hcB
+    have hcc : c * c = 1 := Q3.PhilipHall.Frame.FrameAEmptyPf.elem_sq hBab hcB
     have hc2 : IsPGroup 2 (Subgroup.zpowers c) := isPGroup_zpowers_of_sq_eq_one hcc
     have hJΩ : J ∈ Ω := hd.hJ.1
     have hJt : IsUniqueInvolution J t := hd.ht

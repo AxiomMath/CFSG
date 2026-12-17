@@ -18,12 +18,31 @@ public import CFSG.GH74.GLS.Statements
 public meta import CFSG.GH74.GLS.Statements
 public import CFSG.LinearAlgebra.LinearGroups.CoordinateData
 public meta import CFSG.LinearAlgebra.LinearGroups.CoordinateData
-public meta import CFSG.LocalAnalysis.SignalizerFunctor
-public import CFSG.LocalAnalysis.SignalizerFunctor
-public meta import CFSG.Walter.J1
-public import CFSG.Walter.J1
 public meta import Certificates.Certificate5007
 public import Certificates.Certificate5007
+public import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+public meta import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+public import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+public meta import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+public import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+public meta import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+public meta import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+public meta import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+public meta import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+public meta import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+public import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+public import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+public meta import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+public import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+public meta import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+public import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
+public meta import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
+public import CFSG.Walter.J1.Local
+public meta import CFSG.Walter.J1.Local
 
 public section
 
@@ -44,14 +63,10 @@ theorem l28_QP_le_QA : L28.QP.originalSubgroup ≤ L28.QA.originalSubgroup := by
     subst hg
     simp
 
-theorem l28_oddCore_check :
-    oddCoreCheck 189 (elemsT L28.QA) (elemsT L28.QP) = true :=
-  Certificates.certificate5095
-
 theorem locBal2_L28 :
     LocBal2 ShapeL28 :=
   locBal2_of_chains ShapeL28 L28.QA L28.QP L28.QA_ok L28.QP_ok l28_QP_le_QA (a := 3) (m := 189)
     (by decide) (by rw [card_group L28.QA L28.QA_ok, L28.QA_valid.2]; norm_num)
-    (fun _ _ h => L28.autModel h) l28_oddCore_check
+    (fun _ _ h => L28.autModel h) Certificates.certificate5095
 
 end CFSG.GH74.GLS.Prop27

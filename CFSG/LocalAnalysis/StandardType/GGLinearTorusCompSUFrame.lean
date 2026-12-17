@@ -14,14 +14,6 @@ namespace SUTorus
 
 variable {K : Type} [Field K] {f n : ℕ}
 
-theorem not_dvd_two_pow_sub_one {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hpq : p ∣ 2 ^ f + 1) :
-    ¬ p ∣ 2 ^ f - 1 := by
-  intro h
-  have h1 : 1 ≤ 2 ^ f := Nat.one_le_two_pow
-  have h2 : p ∣ 2 ^ f + 1 - (2 ^ f - 1) := Nat.dvd_sub hpq h
-  rw [show 2 ^ f + 1 - (2 ^ f - 1) = 2 by omega] at h2
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h2)
-
 theorem pow_add_one_eq_one_of_pow (h : UnitaryFieldData 2 f K) {p : ℕ} (hp : p.Prime)
     (hp2 : p ≠ 2) (hpq : p ∣ 2 ^ f + 1) {l c : Kˣ} (hl : l ^ p = c)
     (hc : c ^ (2 ^ f + 1) = 1) : l ^ (2 ^ f + 1) = 1 := by

@@ -6,6 +6,8 @@ import CFSG.FeitThompson.Representations.ConjugationTransportsDadeSignalizers
 public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_3
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -37,7 +39,7 @@ theorem isInternalSemidirectProduct_commutator_self {X W : Subgroup G}
     (hsup : ⁅X, X⁆ ⊔ W = X) (hdisj : Disjoint (⁅X, X⁆ : Subgroup G) W) :
     FreeCore.IsInternalSemidirectProduct X (⁅X, X⁆ : Subgroup G) W where
   sup_eq := hsup
-  le_normalizer := le_normalizer_commutator_self Subgroup.le_normalizer
+  le_normalizer := RankThree.PartTwo.Sec17.PropU.le_normalizer_commutator_self Subgroup.le_normalizer
   disjoint := hdisj
 
 theorem exists_isTypePPair_of_exists_not_isTypeI [Finite G]

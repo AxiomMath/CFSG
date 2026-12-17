@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartOne.S9.StatementsAlpha
 import CFSG.RankThree.PartOne.S9.Planes.Basic
 import CFSG.RankThree.PartOne.S9.Planes.NormalPlane
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,25 +14,6 @@ open Subgroup
 open scoped commutatorElement
 
 variable {P : Type*} [Group P]
-
-theorem pow_mul_mul_inv_pow_of_commute {x y : P} (hc : Commute ⁅x, y⁆ x) :
-    ∀ n : ℕ, x ^ n * y * (x ^ n)⁻¹ = ⁅x, y⁆ ^ n * y
-  | 0 => by simp
-  | n + 1 => by
-    have ih := pow_mul_mul_inv_pow_of_commute hc n
-    have hxy : x * y * x⁻¹ = ⁅x, y⁆ * y := by rw [commutatorElement_def]; group
-    calc x ^ (n + 1) * y * (x ^ (n + 1))⁻¹ = x * (x ^ n * y * (x ^ n)⁻¹) * x⁻¹ := by
-          rw [pow_succ']; group
-      _ = x * (⁅x, y⁆ ^ n * y) * x⁻¹ := by rw [ih]
-      _ = ⁅x, y⁆ ^ n * (x * y * x⁻¹) := by
-          rw [show x * (⁅x, y⁆ ^ n * y) * x⁻¹ = (x * ⁅x, y⁆ ^ n) * y * x⁻¹ by group,
-            ((hc.pow_left n).eq).symm]
-          group
-      _ = ⁅x, y⁆ ^ (n + 1) * y := by rw [hxy, pow_succ, mul_assoc]
-
-theorem commutatorElement_pow_left {x y : P} (hc : Commute ⁅x, y⁆ x) (n : ℕ) :
-    ⁅x ^ n, y⁆ = ⁅x, y⁆ ^ n := by
-  rw [commutatorElement_def, pow_mul_mul_inv_pow_of_commute hc n, mul_inv_cancel_right]
 
 theorem mul_pow_of_commute_commutator {x y : P} (hx : Commute ⁅y, x⁆ x)
     (hy : Commute ⁅y, x⁆ y) : ∀ n : ℕ, (x * y) ^ n = x ^ n * y ^ n * ⁅y, x⁆ ^ (n.choose 2)
@@ -75,7 +58,7 @@ theorem mem_upperCentralSeries_two_iff {x : P} :
     have hcx : Commute ⁅y, x⁆ x := (mem_center_iff.1 hc x).symm
     have hcy : Commute ⁅y, x⁆ y := (mem_center_iff.1 hc y).symm
     have hcp : ⁅y, x⁆ ^ p = 1 := by
-      rw [← commutatorElement_pow_left hcy, hyp, commutatorElement_one_left]
+      rw [← commutator_pow_left_of_commute hcy, hyp, commutatorElement_one_left]
     have hdvd : p ∣ p.choose 2 :=
       hp.dvd_choose_self (by norm_num) (lt_of_le_of_ne hp.two_le (Ne.symm hp2))
     obtain ⟨m, hm⟩ := hdvd
@@ -117,7 +100,7 @@ theorem pgOddSecondCenterPrimeTorsion : PGOddSecondCenterPrimeTorsion := by
     obtain ⟨hwZ, hwp⟩ := (hmem w).1 hw
     have hc : ⁅w, g⁆ ∈ center P := Planes.mem_upperCentralSeries_two_iff.1 hwZ g
     refine ⟨hc, ?_⟩
-    rw [← Planes.commutatorElement_pow_left (mem_center_iff.1 hc w).symm, hwp,
+    rw [← commutator_pow_left_of_commute (mem_center_iff.1 hc w).symm, hwp,
       commutatorElement_one_left]
   · intro hnc hcyc
     have hpF : Fact p.Prime := ⟨hp⟩
@@ -127,7 +110,7 @@ theorem pgOddSecondCenterPrimeTorsion : PGOddSecondCenterPrimeTorsion := by
       intro v hv
       rw [hmem]
       exact ⟨Planes.mem_upperCentralSeries_two_iff.2 fun y => hUZ (hcomm v hv y),
-        ((Planes.isElementaryAbelian_iff p V).1 hV).2 v hv⟩
+        ((PartTwo.Sec21.FF79.isElementaryAbelian_iff p V).1 hV).2 v hv⟩
     exact Planes.not_isCyclic_of_isElementaryAbelian hp hVW hV (by rw [hVc]) hcyc
 
 end CFSG.RankThree.PartOne

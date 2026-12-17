@@ -10,6 +10,7 @@ import CFSG.LocalAnalysis.StandardType.ZS.OrthClassGenTrans
 import CFSG.LocalAnalysis.StandardType.ZS.OrthClass
 import CFSG.ClassicalGroups.Orthogonal.Represents
 import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalOrthIso
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -162,7 +163,7 @@ private lemma ocg_dim_three [Module.Finite (ZMod p) U] (hp : p ≠ 2) (hp3 : p �
     have hsq : ¬ IsSquare (c / Q xx) := by
       rintro ⟨s, hs⟩
       refine hcaseA ⟨s • xx, ?_, P.e, P.e_ne_zero, P.Q_e, ?_⟩
-      · rw [map_smul_eq_sq, pow_two, ← hs]
+      · rw [ClassicalGroups.Orthogonal.map_smul_eq_sq, pow_two, ← hs]
         exact div_mul_cancel₀ c hQxx
       · rw [polar_smul_left_eq, polar_comm Q xx P.e, (HypPair.mem_perp.mp hxxperp).1, mul_zero]
     by_cases hp5 : p = 5

@@ -62,7 +62,7 @@ theorem exists_conj_jq_eq {K M : Subgroup X} (hKM : K ≤ M)
   · refine ⟨1, Or.inl ?_⟩
     rw [inv_one, one_mul, mul_one,
       jq_eq_of_psi_eq hKM hOKM hψker (x' := 1) (by rw [hk1, map_one]), map_one, map_one]
-  · have hψb : ψ b ≠ 1 := fun h => hb1 (eq_one_of_mem_pPrimeCore_of_two_pow ((hψker b).mp h)
+  · have hψb : ψ b ≠ 1 := fun h => hb1 (HarrisLit.T1.F3L226S.eq_one_of_mem_pPrimeCore ((hψker b).mp h)
       (n := 1) (by rw [pow_one, pow_two]; exact hb2))
     obtain ⟨σ, hσ⟩ := exists_conj_of_involution_S ⟨ψ k, hψS k⟩ ⟨ψ b, hψS b⟩
       (Subtype.ext (show ψ k * ψ k = 1 by rw [← map_mul]; exact hk2))
@@ -180,7 +180,7 @@ theorem exists_conj_of_involution_mem_sup_of_models
     exfalso
     have h1 : L34Facts.jq M ⟨((h₁ : X) * h₂)⁻¹ * y * (h₁ * h₂), hy'M⟩ = 1 := by
       rw [hconj, h₁1, h₂1, mul_one]
-    have h2 := eq_one_of_mem_pPrimeCore_of_two_pow ((hjq _).mp h1) (n := 1)
+    have h2 := HarrisLit.T1.F3L226S.eq_one_of_mem_pPrimeCore ((hjq _).mp h1) (n := 1)
       (by rw [pow_one, pow_two]; exact Subtype.ext hy'2)
     have h3 : ((h₁ : X) * h₂)⁻¹ * y * (h₁ * h₂) = 1 := congrArg Subtype.val h2
     apply hy1
@@ -232,15 +232,15 @@ theorem exists_conj_of_involution_mem_sup {a : X}
     · refine absurd ?_ hKu
       ext x
       have h1 := SetLike.ext_iff.mp h (u⁻¹ * x * u)
-      rw [mem_conjugate_iff, mem_conjugate_iff,
+      rw [SolAltLit.mem_conjugate_iff_conj, SolAltLit.mem_conjugate_iff_conj,
         show u * u * (u⁻¹ * x * u) * (u * u)⁻¹ = u * x * u⁻¹ by group,
         show u * (u⁻¹ * x * u) * u⁻¹ = x by group] at h1
-      rw [mem_conjugate_iff]
+      rw [SolAltLit.mem_conjugate_iff_conj]
       exact h1
   have hbK : u⁻¹ * a * u ∈ K := by
-    rw [← hKuu, mem_conjugate_iff,
+    rw [← hKuu, SolAltLit.mem_conjugate_iff_conj,
       show u * u * (u⁻¹ * a * u) * (u * u)⁻¹ = u * a * u⁻¹ by group]
-    exact mem_conjugate_iff.mp haKu
+    exact SolAltLit.mem_conjugate_iff_conj.mp haKu
   have hbb : u⁻¹ * a * u * (u⁻¹ * a * u) = 1 := by
     rw [show u⁻¹ * a * u * (u⁻¹ * a * u) = u⁻¹ * (a * a) * u by group, haa]
     group

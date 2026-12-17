@@ -241,10 +241,6 @@ section S4
 
 variable {τ : Tag} {K : Type} [Field K]
 
-theorem neg_mem_parabolicRoots' {J : Set (Fin τ.rank)} {α : Fin τ.rank → ℤ}
-    (hα : α ∈ parabolicRoots τ J) : -α ∈ parabolicRoots τ J :=
-  ⟨IsRoot.neg hα.1, fun i hi => by simp [hα.2 i hi]⟩
-
 theorem rootSubgroup_le_parabolicLevi' {J : Set (Fin τ.rank)} {α : Fin τ.rank → ℤ}
     (hα : α ∈ parabolicRoots τ J) : rootSubgroup τ K α ≤ parabolicLevi τ K J := by
   rcases IsRoot.height_pos_or_neg hα.1 with hpos | hneg
@@ -252,7 +248,7 @@ theorem rootSubgroup_le_parabolicLevi' {J : Set (Fin τ.rank)} {α : Fin τ.rank
       rootSubgroup τ K α ≤ parabolicLeviUnipotent τ K J).trans
       (parabolicLeviUnipotent_le_parabolicLevi J)
   · have hmem : -α ∈ parabolicPosRoots τ J :=
-      ⟨neg_mem_parabolicRoots' hα, IsRoot.neg hα.1, by rw [height_neg]; omega⟩
+      ⟨LieType.Chevalley.neg_mem_parabolicRoots hα, IsRoot.neg hα.1, by rw [height_neg]; omega⟩
     obtain ⟨w, hw, j, hj, hwj⟩ := exists_mem_parabolicWeylGroup_smul _ (-α) rfl hmem
     have hα' : α = w • (-Pi.single j 1 : Fin τ.rank → ℤ) := by
       rw [smul_neg, hwj, neg_neg]
@@ -268,7 +264,7 @@ theorem rootSubgroup_le_parabolicLevi' {J : Set (Fin τ.rank)} {α : Fin τ.rank
 
 theorem rootRankOneGroup_le_parabolicLevi {J : Set (Fin τ.rank)} {β : Fin τ.rank → ℤ}
     (hβ : β ∈ parabolicRoots τ J) : rootRankOneGroup τ K β ≤ parabolicLevi τ K J := by
-  have hβ' : -β ∈ parabolicRoots τ J := neg_mem_parabolicRoots' hβ
+  have hβ' : -β ∈ parabolicRoots τ J := LieType.Chevalley.neg_mem_parabolicRoots hβ
   rintro _ ⟨A, rfl⟩
   have hcl : (Subgroup.closure (Set.range (sl2Upper K) ∪ Set.range (sl2Lower K))) = ⊤ :=
     sl2_closure_upper_lower
@@ -296,12 +292,6 @@ section S5
 
 variable {τ : Tag} {K : Type} [Field K]
 
-theorem rootReflection_smul_of_iform_eq_zero {α v : Fin τ.rank → ℤ} (hα : IsRoot τ α)
-    (h : iform α v = 0) : rootReflection α • v = v := by
-  rw [rootReflection_smul hα]
-  have : corootPair α v = 0 := by simp [corootPair, h]
-  rw [this, zero_smul, sub_zero]
-
 theorem prod_rootReflection_smul_of_orth (βs : List (Fin τ.rank → ℤ))
     (hroots : ∀ β ∈ βs, IsRoot τ β) {v : Fin τ.rank → ℤ} (hv : ∀ β ∈ βs, iform β v = 0) :
     (βs.map rootReflection).prod • v = v := by
@@ -311,7 +301,7 @@ theorem prod_rootReflection_smul_of_orth (βs : List (Fin τ.rank → ℤ))
     rw [List.map_cons, List.prod_cons, mul_smul,
       ih (fun β hβ => hroots β (List.mem_cons_of_mem _ hβ))
         (fun β hβ => hv β (List.mem_cons_of_mem _ hβ)),
-      rootReflection_smul_of_iform_eq_zero (hroots a List.mem_cons_self)
+      LieType.Chevalley.rootReflection_smul_of_iform_eq_zero (hroots a List.mem_cons_self)
         (hv a List.mem_cons_self)]
 
 theorem prod_rootReflection_smul_mem (βs : List (Fin τ.rank → ℤ))
@@ -329,7 +319,7 @@ theorem prod_rootReflection_smul_mem (βs : List (Fin τ.rank → ℤ))
         (fun γ hγ => by rw [iform_comm]; exact (hpair.1 γ hγ).1),
         rootReflection_smul_self (hroots β List.mem_cons_self)]
     · rw [ih (fun β hβ => hroots β (List.mem_cons_of_mem _ hβ)) hpair.2 β hβ', smul_neg,
-        rootReflection_smul_of_iform_eq_zero (hroots a List.mem_cons_self) (hpair.1 β hβ').1]
+        LieType.Chevalley.rootReflection_smul_of_iform_eq_zero (hroots a List.mem_cons_self) (hpair.1 β hβ').1]
 
 theorem exists_levi_conj_mem_torusGroup [IsAlgClosed K] (hK : ringChar K ≠ 2)
     {J : Set (Fin τ.rank)} {n : ModGL τ K} (hn : n ∈ monomialSubgroup τ K)

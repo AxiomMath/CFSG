@@ -42,8 +42,8 @@ public import CFSG.Quasithin.MS93.SkItems
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Hyp
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86UnivStab
 public import CFSG.RankThree.PartOne.S8.Statements
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Transvection.Statement
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -378,7 +378,7 @@ theorem k_Omega6Minus_aSet_isometry_holds :
   obtain ⟨M, hM⟩ := bo_exists_matrix (hlinA a ha)
   have h2a : coord a + coord a = 0 := hB2 (coord a) ⟨a, ha, rfl⟩
   have hMM : M * M = 1 := by
-    apply bo_matrix_eq_of_mulVec
+    apply gl_ext
     intro x
     rw [Matrix.one_mulVec, ← Matrix.mulVec_mulVec, hM, hM]
     exact bo_invol_apply h2a x

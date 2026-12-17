@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.KFacts.AutPSLOrderThree
 public import CFSG.RankThree.PartTwo.KFacts.AutPSUOrderThree
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -100,7 +101,7 @@ theorem isInnerAut_descendAut_iff (hn : 3 ≤ n)
     {τ : MulAut (Matrix.SpecialLinearGroup (Fin n) K)} :
     IsInnerAut (descendAut n K τ) ↔ IsInnerAut τ := by
   refine ⟨fun hτ => ?_, isInnerAut_descendAut⟩
-  have := CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (K := K) hn
+  have := ClassicalModels.specialLinear_isPerfect_of_three_le (K := K) hn
   obtain ⟨x, hx⟩ := hτ
   obtain ⟨g, rfl⟩ := proj_surjective n K x
   refine isInnerAut_of_forall_mem_center g fun s => ?_
@@ -209,3 +210,70 @@ end Unitary
 end Induced
 
 end CFSG.RankThree.PartTwo.KFacts
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.SL3LiftUnitaryField
+open Matrix
+open CFSG.ClassicalGroups.UnitaryFlag
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.RankThree.PartTwo.KFacts
+variable {p : ℕ} {f : ℕ} {F : Type} [Field F]
+
+public theorem _root_.CFSG.RankThree.PartTwo.KFacts.eq_of_centerDescend_eq (h : UnitaryFieldData p f F) (hq : 2 < p ^ f)
+    {θ θ' : MulAut (unitarySU p f F 3)}
+    (hd : MulAut.congr (suCenterEquiv h hq) (centerDescend _ θ) =
+      MulAut.congr (suCenterEquiv h hq) (centerDescend _ θ')) : θ = θ' := by
+  have hdesc : centerDescend _ θ = centerDescend _ θ' :=
+    (MulAut.congr (suCenterEquiv h hq)).injective hd
+  have : Group.IsPerfect (unitarySU p f F 3) := isPerfect_unitarySU_three h hq
+  have hτ : θ * θ'⁻¹ = 1 := by
+    apply eq_one_of_forall_mul_inv_mem_center
+    intro s
+    have h1 := congrArg (fun τ : MulAut (unitarySU p f F 3 ⧸ Subgroup.center _) =>
+      τ (((θ'⁻¹ s : unitarySU p f F 3)) : unitarySU p f F 3 ⧸ Subgroup.center _)) hdesc
+    simp only [centerDescend_mk] at h1
+    rw [MulAut.apply_inv_self] at h1
+    exact QuotientGroup.eq.1 h1.symm
+  exact mul_inv_eq_one.1 hτ
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.SL3LiftUnitaryField
+
+namespace CFSG.RankThree.PartTwo.Sec16.KS165UProof
+open CFSG.RankThree.PartTwo.KFacts
+variable {Q : Type} [Group Q]
+
+public theorem _root_.CFSG.HardMathSupport.Dickson.Sec6.I923.centerDescend_injective_of_perfect [Group.IsPerfect Q] :
+    Function.Injective (centerDescend Q) := by
+  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
+  intro τ hτ
+  rw [MonoidHom.mem_ker] at hτ
+  rw [Subgroup.mem_bot]
+  apply eq_one_of_forall_mul_inv_mem_center
+  intro s
+  have h1 := congrArg (fun α : MulAut (Q ⧸ Subgroup.center Q) => α (s : Q ⧸ Subgroup.center Q)) hτ
+  simp only [centerDescend_mk, MulAut.one_apply] at h1
+  rw [← QuotientGroup.eq]
+  exact h1.symm
+
+end CFSG.RankThree.PartTwo.Sec16.KS165UProof
+
+namespace CFSG.Quasithin.F6.G22M12Ident
+open CFSG.RankThree.PartTwo.KFacts
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+open Matrix
+variable {F : Type} [Field F]
+
+public theorem descendAut_injective_three : Function.Injective (descendAut 3 F) := by
+  have : Group.IsPerfect (SpecialLinearGroup (Fin 3) F) :=
+    ClassicalModels.specialLinear_isPerfect_of_three_le (by norm_num)
+  rw [injective_iff_map_eq_one]
+  intro τ hτ
+  refine eq_one_of_forall_mul_inv_mem_center fun s => ?_
+  have h := congrArg (fun φ : MulAut (projectiveSL 3 F) => φ (proj 3 F s)) hτ
+  simp only [descendAut_proj, MulAut.one_apply] at h
+  rw [eq_comm, proj_eq_proj_iff] at h
+  exact scalars_le_center 3 F h
+
+end CFSG.Quasithin.F6.G22M12Ident

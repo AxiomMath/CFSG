@@ -66,12 +66,12 @@ theorem mem_M_and_mem_normalizer_inf_of_mem_normalizer_imgK (h : RootHyp M V)
       rwa [xOf_inf_centralizer_Pc_eq_V h] at hx'
   have hzV : (z : G) ∈ Subgroup.normalizer (V : Set G) := by
     rw [hV_eq]
-    exact mem_normalizer_inf (Tim79a.H_le_normalizer_xOf V H z.2)
+    exact ABGLocalTools.mem_normalizer_inf (Tim79a.H_le_normalizer_xOf V H z.2)
       (mem_normalizer_centralizer hzG)
   have hzM : (z : G) ∈ M := by
     rw [← h.toHyp.normalizer_eq]
     exact hzV
-  exact ⟨hzM, mem_normalizer_inf (h.toHyp.le_normalizer_Pc hzM) (le_normalizer_kOf V H z.2)⟩
+  exact ⟨hzM, ABGLocalTools.mem_normalizer_inf (h.toHyp.le_normalizer_Pc hzM) (le_normalizer_kOf V H z.2)⟩
 
 @[expose] def TransitiveFixed (_hPH : Pc M V ≤ H) (hW : Assembly.IsElemAbelian 2 (Tim79a.xOf V H))
     {X : Type} [Group X] (ψ : HBar V H ≃* X)

@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.KInputP1
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.KInputP1ParabCore
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.KInputP1ParabDickson
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.KInputP1ParabU3
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
+import CFSG.Shared.Mathlib.Tactic.NormNum.Pow_2
 
 public section
 
@@ -11,13 +14,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82
 
 set_option linter.unusedSectionVars false
 
-
-theorem odd_of_two_pow_mod_three {f : ℕ} (h : 2 ^ f % 3 = 2) : Odd f := by
-  rcases Nat.even_or_odd f with ⟨k, rfl⟩ | ho
-  · exfalso
-    rw [← two_mul, pow_mul, Nat.pow_mod] at h
-    norm_num at h
-  · exact ho
 
 theorem l3EvenParabolic_holds : L3EvenParabolic := by
   intro X _ _ hX J K hJ hpar hKJ hK hne

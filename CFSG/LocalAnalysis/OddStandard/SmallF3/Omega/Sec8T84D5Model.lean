@@ -11,12 +11,6 @@ open Subgroup CFSG.Blueprint
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
   instCommGroupOfIsSimpleGroupOfIsNilpotent
 
-private theorem ds_odd_card_oddCore (X : Type) [Group X] [Finite X] :
-    Odd (Nat.card (CFSG.oddCore X)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [CFSG.oddCore_eq_piCore, ← CFSG.pPrimeCore_eq_piCore 2 (G := X)]
-  exact Nat.coprime_two_left.mp (CFSG.pPrimeCore_coprime_card (p := 2) (G := X))
-
 theorem sec8t84_sylow_model {G : Type} [Group G] [Finite G] {L P : Subgroup G} (hL : IsOm6M L)
     (hP : IsSylow2Of P L) :
     Nat.card ↥P = 2 ^ 7 ∧ ∃ (V : Type) (_ : AddCommGroup V) (_ : Module (ZMod 3) V)
@@ -35,7 +29,7 @@ theorem sec8t84_sylow_model {G : Type} [Group G] [Finite G] {L P : Subgroup G} (
   have hZ : center ↥L = oddCore ↥L := ff_center_eq_oddCore_six_minus hL
   have hZodd : Odd (Nat.card (center ↥L)) := by
     rw [hZ]
-    exact ds_odd_card_oddCore ↥L
+    exact ff_odd_card_oddCore ↥L
   have hctr : Nat.card (↥L ⧸ center ↥L) = 3265920 := by
     have h := ctrQ_of_u43 (G := G) (Y := L) hL.1 hL.2
     unfold ctrQ at h
@@ -107,7 +101,7 @@ theorem sec8t84_sylow_model {G : Type} [Group G] [Finite G] {L P : Subgroup G} (
       Subgroup.orderOf_dvd_natCard (oddCore ↥L) hyOdd
     have hcop : Nat.Coprime (Nat.card (P.subgroupOf L)) (Nat.card (oddCore ↥L)) := by
       rw [hcardP]
-      exact (Nat.coprime_two_left.mpr (ds_odd_card_oddCore ↥L)).pow_left n
+      exact (Nat.coprime_two_left.mpr (ff_odd_card_oddCore ↥L)).pow_left n
     have hy1 : Subgroup.inclusion hP.1 x = 1 :=
       orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hcop hdvdP hdvdO)
     exact Subtype.ext (by simpa using congrArg (fun z : ↥L => (z : G)) hy1)

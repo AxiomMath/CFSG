@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixAlternatingEightCharacteristic
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymmetricThreeLinear
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public noncomputable section
 
@@ -13,19 +16,11 @@ namespace CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSix.AlternatingEig
 open Subgroup Matrix FusionOrbits
 open scoped Pointwise
 
-theorem natCard_vecThree : Nat.card (Fin 3 → ZMod 2) = 8 := by
-  rw [Nat.card_fun, Nat.card_zmod, Nat.card_fin]
-  rfl
-
-theorem le_four_of_dvd_eight {c : ℕ} (h : c ∣ 8) (hne : c ≠ 8) : c ≤ 4 := by
-  have key : ∀ c, c ≤ 8 → c ∣ 8 → c ≠ 8 → c ≤ 4 := by decide
-  exact key c (Nat.le_of_dvd (by norm_num) h) h hne
-
 theorem mat_eq_one_of_forall_mulVec {M : Matrix (Fin 3) (Fin 3) (ZMod 2)}
     (h : ∀ v : Fin 3 → ZMod 2, M *ᵥ v = v) : M = 1 := by
-  rw [← Matrix.toLin'.injective.eq_iff]
+  rw [← Matrix.mulVecLin_injective.eq_iff]
   refine LinearMap.ext fun v => ?_
-  rw [Matrix.toLin'_apply, h, Matrix.toLin'_one, LinearMap.id_apply]
+  rw [Matrix.mulVecLin_apply, h, Matrix.mulVecLin_one, LinearMap.id_apply]
 
 @[expose] def fixVec (D : GL (Fin 3) (ZMod 2)) : AddSubgroup (Fin 3 → ZMod 2) :=
   (LinearMap.eqLocus (Matrix.mulVecLin (D : Matrix (Fin 3) (Fin 3) (ZMod 2)))
@@ -52,15 +47,9 @@ theorem mem_fixSym {D : GL (Fin 3) (ZMod 2)} {B : binarySymMatrices 3} :
     B ∈ fixSym D ↔ symThreeCongr D B = B :=
   Iff.rfl
 
-theorem altLabel_mem_altSym (v : Fin 3 → ZMod 2) :
-    DegreeEight.altLabel v ∈ BinarySymThreeOrbit.altSym := by
-  rw [BinarySymThreeOrbit.mem_altSym_iff]
-  funext i
-  fin_cases i <;> rfl
-
 theorem natCard_altSym : Nat.card BinarySymThreeOrbit.altSym = 8 := by
   have e : (Fin 3 → ZMod 2) ≃ BinarySymThreeOrbit.altSym :=
-    Equiv.ofBijective (fun v => ⟨DegreeEight.altLabel v, altLabel_mem_altSym v⟩)
+    Equiv.ofBijective (fun v => ⟨DegreeEight.altLabel v, CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSix.AlternatingEight.AltTranslationData.altLabel_mem_altSym v⟩)
       ⟨fun v w h => DegreeEight.altLabel_injective (congrArg Subtype.val h), fun B =>
         ⟨symThreeOff ((B : binarySymMatrices 3) : Matrix (Fin 3) (Fin 3) (ZMod 2)),
           Subtype.ext (eq_altLabel_of_diag_eq_zero
@@ -82,7 +71,7 @@ theorem card_fixAlt_le {D : GL (Fin 3) (ZMod 2)} (hD : D ≠ 1) :
     intro v
     have h : DegreeEight.altLabel v ∈ fixSym D ⊓ BinarySymThreeOrbit.altSym := by
       rw [heq]
-      exact altLabel_mem_altSym v
+      exact CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSix.AlternatingEight.AltTranslationData.altLabel_mem_altSym v
     have h2 := mem_fixSym.1 (AddSubgroup.mem_inf.1 h).1
     rw [DegreeEight.symThreeCongr_altLabel] at h2
     exact DegreeEight.altLabel_injective h2
@@ -136,7 +125,7 @@ theorem card_le_four_of_mul_self (U : Subgroup (GL (Fin 3) (ZMod 2)))
     intro P hP
     obtain ⟨n, hn⟩ := hP.exists_card_eq
     have hdvd : 2 ^ n ∣ 168 := by
-      rw [← hn, ← card_GL_three_two]
+      rw [← hn, ← card_gl32]
       exact Subgroup.card_subgroup_dvd_card P
     have hn3 : n ≤ 3 := by
       by_contra h
@@ -185,19 +174,5 @@ theorem card_le_four_of_mul_self (U : Subgroup (GL (Fin 3) (ZMod 2)))
   apply hw2
   calc w * w = g * ((g⁻¹ * w * g) * (g⁻¹ * w * g)) * g⁻¹ := by group
     _ = 1 := by rw [h, mul_one, mul_inv_cancel]
-
-theorem eq_bot_of_normal_isPGroup_two (N : Subgroup (GL (Fin 3) (ZMod 2))) (hN : N.Normal)
-    (hN2 : IsPGroup 2 N) : N = ⊥ := by
-  have := hN
-  rcases isSimpleGroup_GL_three_two.eq_bot_or_eq_top_of_normal N with h | h
-  · exact h
-  · exfalso
-    obtain ⟨n, hn⟩ := hN2.exists_card_eq
-    rw [h, Subgroup.card_top, card_GL_three_two] at hn
-    rcases le_or_gt n 7 with h7 | h8
-    · have := Nat.pow_le_pow_right (by norm_num : 1 ≤ 2) h7
-      omega
-    · have := Nat.pow_le_pow_right (by norm_num : 1 ≤ 2) (Nat.succ_le_of_lt h8)
-      omega
 
 end CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSix.AlternatingEight

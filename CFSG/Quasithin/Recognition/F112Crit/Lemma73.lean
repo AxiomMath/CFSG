@@ -31,7 +31,7 @@ theorem stab_sup_stab_eq (hc : CritAmalgam G₀ G₁ G₂ T Z) {γ δ : CosetGeo
   obtain ⟨g, rfl, rfl⟩ := exists_edge_conj hγ hδ
   rw [CosetGeom.stab_smul, CosetGeom.stab_smul, hc.stab_γ₀_eq, hc.stab_γ₁_eq, ← conjSub_sup,
     ← hc.amalgam.gen]
-  exact conjSub_eq_of_mem_normalizer (Subgroup.le_normalizer g.2)
+  exact SzVB.OddAux.conjSub_eq_of_mem_normalizer' (Subgroup.le_normalizer g.2)
 
 omit [Finite G] in
 theorem lemma73_1 (hc : CritAmalgam G₀ G₁ G₂ T Z) {δ : CosetGeom G₀ G₁ G₂}
@@ -100,7 +100,7 @@ theorem lemma73_2 (hc : CritAmalgam G₀ G₁ G₂ T Z) {δ : CosetGeom G₀ G�
     rw [conjSub_inf, ← CosetGeom.stab_smul, ← CosetGeom.stab_smul, ha, haδ']
     exact hM.symm
   have haM : (a : G) ∈ Subgroup.normalizer ((stab γ ⊓ stab δ : Subgroup G) : Set G) :=
-    CosetGeom.mem_normalizer_of_conjSub_eq hconj
+    SBc13.mem_normalizer_of_conjSub_eq_self hconj
   have haN : (a : G) ∉ ballStab 1 δ := by
     intro haN
     have : a • γ = γ :=
@@ -124,7 +124,7 @@ theorem lemma73_2 (hc : CritAmalgam G₀ G₁ G₂ T Z) {δ : CosetGeom G₀ G�
     · exact hm.2
     · obtain ⟨g, hg, hgμ⟩ := CosetGeom.stab_transitive_on_nbrs hγ hμδ
       have hconj' : conjSub (g : G) (stab γ ⊓ stab δ) = stab γ ⊓ stab δ :=
-        F7.conjSub_eq_of_mem_normalizer (hδM hg)
+        SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hδM hg)
       have hsub : stab γ ⊓ stab δ ≤ stab μ := by
         rw [← hgμ, CosetGeom.stab_smul]
         calc stab γ ⊓ stab δ = conjSub (g : G) (stab γ ⊓ stab δ) := hconj'.symm
@@ -167,7 +167,7 @@ theorem lemma73_3 (hc : CritAmalgam G₀ G₁ G₂ T Z) {δ : CosetGeom G₀ G�
       (Subgroup.centralizer_le_normalizer _)
   have hyδ : y ∈ Vv Z δ := Vv_le_Vv_of_mem_nbrs hδ hγ hy
   have hpg : IsPGroup 2 (Subgroup.zpowers y) :=
-    (isPGroup_of_isElemAbelian (lemma63_2' hc hδ).1).to_le ((Subgroup.zpowers_le).mpr hyδ)
+    (G92.isPGroup_two_of_elem (lemma63_2' hc hδ).1).to_le ((Subgroup.zpowers_le).mpr hyδ)
   have hyG : y ∈ G₀ :=
     CosetGeom.stab_le γ (pCoreOf_le 2 _ ((lemma63_1 hc hγt).1 hy))
   have hle : Subgroup.zpowers y ≤ pCoreOf 2 G₀ :=

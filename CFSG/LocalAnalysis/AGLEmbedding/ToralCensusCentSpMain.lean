@@ -68,7 +68,7 @@ theorem exists_factor_of_lt (HB : SpPrimaryBlocks 2 f 3 x a) (hx3 : x ^ 3 = 1) {
       Finset.filter_false_of_mem fun h hh hc => hc.2 (hsd h hh hc.1)
     rw [hF, Finset.sum_empty, add_zero] at key
     obtain ⟨h₀, hh₀P⟩ : P₀.Nonempty := by
-      rw [Finset.nonempty_iff_ne_empty]
+      rw [← Finset.ne_empty_iff_nonempty]
       rintro rfl
       rw [Finset.sum_empty] at key
       omega

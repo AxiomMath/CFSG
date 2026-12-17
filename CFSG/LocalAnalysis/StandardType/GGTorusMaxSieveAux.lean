@@ -8,16 +8,8 @@ public import CFSG.Assembly.OrderReductions.OddInversion
 public import CFSG.CharacterTheory.Semidihedral.DihedralQuaternion
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LieType.Chevalley.RootCommutator
-public import CFSG.LieType.Steinberg.Classical.SpinFrame
 public import CFSG.LieType.Steinberg.Exceptional.E6E7
 public import CFSG.LieType.Steinberg.Families
-public import CFSG.LieType.Steinberg.G2
-public import CFSG.LieType.Universal.Spin.Generation
-public import CFSG.LieType.Universal.Spin.OddCT
-public import CFSG.LieType.Universal.Spin.PlusCT
-public import CFSG.LieType.Universal.Spin.Structure
-public import CFSG.LieType.Universal.SpinOmega
-public import CFSG.LieType.Universal.Unitary
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalFamilyLemmasFive
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalFamilyLemmasSix
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalReflectionSplitting
@@ -25,9 +17,15 @@ public import CFSG.LocalAnalysis.ComponentInitial.SylowPointRecovery
 public import CFSG.LocalAnalysis.SectionRank.ClassicalOdd
 public import CFSG.LocalAnalysis.SectionRank.EvenCover.LinearStep
 public import CFSG.LocalAnalysis.SectionRank.SporadicCover
-public import CFSG.Sporadic.M23.M23Group
 public import CFSG.Sporadic.Th.F2Spec
 public import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
+import CFSG.Init.Data.List.Basic
+public import CFSG.LieType.Steinberg.G2.Perfect
+public import CFSG.LieType.Universal.Spin.Structure.Entries
+public import CFSG.LieType.Universal.Spin.Structure.Levels
+public import CFSG.LieType.Universal.Spin.Structure.Spinor
+public import CFSG.LieType.Universal.Unitary.Clause0
+import CFSG.Shared.Open.Defs_3
 
 public section
 
@@ -51,14 +49,14 @@ theorem tmExp_dvd {t : StatedLieTag} {n : ℕ} (hn : tmMin t ≤ n) (q : ℕ) :
   · exact pow_dvd_ordTwistedA (by omega) q
   · exact pow_dvd_ordBC (by omega) q
   · exact pow_dvd_ordBC (by omega) q
-  · exact pow_dvd_ordD n q
-  · exact pow_dvd_ordTwistedD n q
+  · exact AGLEmbedding.pow_dvd_ordD n q
+  · exact AGLEmbedding.pow_dvd_ordTwistedD n q
   · unfold ordG2; simp only [mul_assoc]; exact dvd_mul_right _ _
   · unfold ordF4; simp only [mul_assoc]; exact dvd_mul_right _ _
   · exact pow_dvd_ordE6 q
   · exact pow_dvd_ordE7 q
   · unfold ordE8; simp only [mul_assoc]; exact dvd_mul_right _ _
-  · exact pow_dvd_ordTwistedE6 q
+  · exact ggoPowDvdOrdTwistedE6 q
   · unfold ordTrialityD4; simp only [mul_assoc]; exact dvd_mul_right _ _
   · unfold ordSuzuki; simp only [mul_assoc]; exact dvd_mul_right _ _
   · unfold ordRee; simp only [mul_assoc]; exact dvd_mul_right _ _
@@ -103,12 +101,6 @@ theorem tm_one_le_lieExp {t : StatedLieTag} (ht : t ∈ searchTags) {n : ℕ} (h
 @[expose] def tmSearch (ns : List ℕ) (ps : List ℕ) (N : ℕ)
     (C : StatedLieTag → ℕ → ℕ → ℕ → ℕ → Bool) : Bool :=
   tmSearchOn ns searchTags ps N C
-
-theorem tmList_all_and {α : Type} (l : List α) (p q : α → Bool) :
-    (l.all fun a => p a && q a) = (l.all p && l.all q) := by
-  induction l with
-  | nil => rfl
-  | cons a l ih => rw [List.all_cons, List.all_cons, List.all_cons, ih]; ac_rfl
 
 theorem tmSearchOn_append (ns : List ℕ) (l₁ l₂ : List StatedLieTag) (ps : List ℕ) (N : ℕ)
     (C : StatedLieTag → ℕ → ℕ → ℕ → ℕ → Bool) :

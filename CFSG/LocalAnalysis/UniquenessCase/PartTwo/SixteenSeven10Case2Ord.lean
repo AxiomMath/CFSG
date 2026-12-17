@@ -26,7 +26,7 @@ theorem s16c1610_card_of_isSpn_six {X : Type} [Group X] (h : IsSpn X 6 1) :
 theorem s16c1610_card_of_isOmegaMinus_eight {Y : Type} [Group Y] (h : IsOmegaMinus Y 8 1) :
     Nat.card Y = 197406720 := by
   obtain ⟨-, K, _, _, b, c, hK, hirr, ⟨e⟩⟩ := h
-  have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have h8 := CFSG.Timmesfeld.ClassicalOrders.card_statedProj_statedOmega_quadMinus (K := K)
     (n := 4) (by norm_num) hirr
   rw [hK] at h8

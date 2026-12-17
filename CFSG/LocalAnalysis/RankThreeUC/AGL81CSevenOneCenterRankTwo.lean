@@ -28,10 +28,8 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3Defs
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3Orbit
 public import CFSG.Milestones.ASVolI.F431.Final4
 public import CFSG.Quasithin.Background.B15P4LayerDict
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Dihedral
 public import CFSG.Quasithin.Background.E3OffenderB
-public import CFSG.Quasithin.EmptyFaithful.S14117
 public import CFSG.Quasithin.EmptyFaithful.S14117Coprime
 public import CFSG.Quasithin.EmptyFaithful.S14117Rank
 public import CFSG.Quasithin.EmptyFaithful.S152N11
@@ -48,7 +46,6 @@ public import CFSG.RankThree.PartOne.K159.AutCore
 public import CFSG.RankThree.PartOne.KC.OrthogonalHighWittFixedSpace
 public import CFSG.RankThree.PartOne.KC.OrthogonalSubfieldFixed
 public import CFSG.RankThree.PartOne.KC.SymplecticInnerPlaneCore
-public import CFSG.RankThree.PartOne.KD4T.Certs
 public import CFSG.RankThree.PartOne.S11d.OddOutPSL2
 public import CFSG.RankThree.PartOne.S11d.OutEsix
 public import CFSG.RankThree.PartOne.S11d.PSLDescent

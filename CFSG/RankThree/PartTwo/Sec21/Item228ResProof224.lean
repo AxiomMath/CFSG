@@ -35,7 +35,7 @@ theorem card_eq_of_mem_centralizer {A E U L : Subgroup G} {c : G}
     (huA : u ∈ Subgroup.centralizer (A : Set G)) : Nat.card A = 3 ^ 3 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨hAe, -, E₀, hE₀, hE₀A⟩ := hpair.mem_S.1
-  obtain ⟨k, hk⟩ := (Sec5.isPGroup_of_isElemAbelian hAe).exists_card_eq
+  obtain ⟨k, hk⟩ := (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hAe).exists_card_eq
   have hAu : A ≤ Subgroup.centralizer ({u} : Set G) := fun a ha =>
     Subgroup.mem_centralizer_singleton_iff.mpr (Subgroup.mem_centralizer_iff.mp huA a ha)
   have hk3 : k ≤ 3 := by
@@ -49,12 +49,6 @@ theorem card_eq_of_mem_centralizer {A E U L : Subgroup G} {c : G}
     exact (Nat.pow_dvd_pow_iff_le_right (by norm_num)).mp hdvd
   rw [hk, show k = 3 by omega]
 
-theorem mem_partTwoE_of_card {A E U L : Subgroup G} {c : G} (hpair : Sec21Pair G A E U c L)
-    (hA27 : Nat.card A = 3 ^ 3) : A ∈ partTwoE G := by
-  have hEA : E = A := Subgroup.eq_of_le_of_card_ge hpair.mem_E.2
-    (by rw [hA27, hpair.mem_E.1.2.1]; norm_num)
-  exact hEA ▸ hpair.mem_E.1
-
 theorem exists_fourGroup_le_pCore (h310 : CFSG.RankThree.GF2n.Item3_10_small)
     (hG : PartTwoStanding G) {A : Subgroup G} (hAe : IsElemAbelian 3 A) (hA27 : Nat.card A = 27)
     {M : Subgroup G} (hM : IsMaximalTwoLocal M) (hAM : A ≤ M) :
@@ -65,7 +59,7 @@ theorem exists_fourGroup_le_pCore (h310 : CFSG.RankThree.GF2n.Item3_10_small)
     ⟨bot_le, fun m _ => Subgroup.mem_normalizer_iff.mpr fun x => by simp,
       ⟨⟨fun a b => Subsingleton.elim _ _⟩⟩, fun x hx => by rw [Subgroup.mem_bot.mp hx, one_pow]⟩
   obtain ⟨hVM, hMV, hVab⟩ := hVmax.prop
-  have hV2 : IsPGroup 2 V := Sec5.isPGroup_of_isElemAbelian hVab
+  have hV2 : IsPGroup 2 V := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hVab
   obtain ⟨k, hk⟩ := hV2.exists_card_eq
   have hk2 : 2 ≤ k := by
     by_contra hlt

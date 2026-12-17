@@ -40,19 +40,6 @@ theorem card_eq_two_mul_card_inf_centralizer {X : Type*} [Group X] {N : Subgroup
   rw [← h1]
   exact mul_comm _ _
 
-theorem eq_or_eq_inv_of_mem_zpowers {X : Type*} [Group X] {s y : X} (hs : orderOf s = 3)
-    (hy : y ∈ zpowers s) (hy1 : y ≠ 1) : y = s ∨ y = s⁻¹ := by
-  classical
-  have hfin : IsOfFinOrder s := orderOf_pos_iff.mp (by rw [hs]; norm_num)
-  rw [hfin.mem_zpowers_iff_mem_range_orderOf, hs, Finset.mem_image] at hy
-  obtain ⟨k, hk, rfl⟩ := hy
-  have hs3 : s ^ 3 = 1 := hs ▸ pow_orderOf_eq_one s
-  rw [Finset.mem_range] at hk
-  interval_cases k
-  · exact absurd (pow_zero s) hy1
-  · exact Or.inl (pow_one s)
-  · exact Or.inr (eq_inv_of_mul_eq_one_left (by rw [← pow_succ, hs3]))
-
 theorem exists_conj_mem_zpowers {X : Type*} [Group X] [Finite X] (K : Subgroup X) {m : ℕ}
     (hK : Nat.card K = m * 3 ^ 1) (hm : ¬ 3 ∣ m) {x s : X} (hx : x ∈ K) (hs : s ∈ K)
     (hox : orderOf x = 3) (hos : orderOf s = 3) : ∃ c ∈ K, c * x * c⁻¹ ∈ zpowers s := by

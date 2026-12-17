@@ -4,27 +4,18 @@ public import CFSG.Quasithin.H13.L32AC45b
 public import CFSG.Quasithin.H13.L32ACSk6
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4L4IsPSL
 import CFSG.Adapters.StatedClassicalSmallOrders
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_11
 
 public section
 
 namespace CFSG.Quasithin.H13.L32A.C
 
 open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.Quasithin CFSG.LieType.BorelTits
-
-theorem card_of_alt7_or_hat {X : Type} [Group X]
-    (h : IsAlt 7 X ∨ IsHat X ↥(alternatingGroup (Fin 7))) :
-    Nat.card X = 2520 ∨ Nat.card X = 7560 := by
-  have h7 : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-    rw [A7.card_alternating_fin 7 (by norm_num)]
-    decide
-  rcases h with ⟨⟨e⟩⟩ | ⟨-, hZ3, ⟨eZ⟩⟩
-  · exact Or.inl (by rw [Nat.card_congr e.toEquiv, h7])
-  · refine Or.inr ?_
-    rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center X),
-      Nat.card_congr eZ.toEquiv, h7, hZ3]
-
-theorem card_of_isPSL_three_two {X : Type} [Group X] (h : IsPSL 3 2 1 X) : Nat.card X = 168 :=
-  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_three_two h
 
 theorem card_of_isPSL_five_two {X : Type} [Group X] (h : IsPSL 5 2 1 X) :
     Nat.card X = 9999360 :=
@@ -80,7 +71,7 @@ theorem l1_le_of_stabilizesFive (S : Setting147 G T L V H) {K K₁ : Subgroup G}
     have e : x = (a : G) * ((a : G)⁻¹ * x) := by group
     rw [e]
     exact Subgroup.mul_mem_sup haK hq
-  exact mem_of_odd_of_sup_pGroup hP2 (hPT.trans hTK) hxs hx.2
+  exact odd_mem_of_sup hP2 (hPT.trans hTK) hxs hx.2
 
 theorem lemma14_7_45_two_of
     (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (h1334 : A6.Stmt13_3_4) (h36 : A36ForSQTK)
@@ -103,7 +94,7 @@ theorem lemma14_7_45_two_of
   have hKn := le_normalizer_of_setting h37 h38 S hK hTK
   have hA5 : IsAlt 5 (cStar K) := h45 G T L V H S K hK hHeq n hn hLie
   have hTsyl : IsSylowTwoOf T (A6.g1 T V) :=
-    isSylowTwoOf_of_quasithinIsSylowTwo S.hyp.fsu.sylow hTG
+    isSylowTwoOf_of_isSylowTwo S.hyp.fsu.sylow hTG
   have hKl : K ∈ lFamily T := cComp_subset_lFamily hTH hK
   obtain ⟨K₁, hK₁, hKK₁⟩ := CFSG.Quasithin.lemma_1_2_4_exists S.hyp.fsu.qtke S.hyp.fsu.simple
     S.hyp.fsu.nonabelian h37 h39 S₁.hz.1.2 hTsyl (hKH.trans hHG) hKl
@@ -126,7 +117,7 @@ theorem lemma14_7_45_two_of
   have hcard := Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center (cStar K₁))
   have hdvd : 60 ∣ Nat.card (cStar K₁) := h60 ▸ (card_dvd_of_le hKK₁).1
   obtain ⟨I, hV₁I, hIU, W, hW, hirrU⟩ := exists_isIrrPlusTildeU hF₁
-  have h4 := (F918_4_fine' hF₁ (sqtkGroup_of_setting S₁') (conjClosure_T_eq_self hTK₁) hV₁I hIU
+  have h4 := (F918_4_fine' hF₁ (sqtkGroup_of_setting S₁') (L1295B.conjClosure_eq hTK₁) hV₁I hIU
     W hW hirrU hD310 hD391 hI4 hFine).1
   obtain ⟨eA⟩ := L1295B.nonempty_mulEquiv_autIH hF₁
   obtain ⟨hlist, h7⟩ := fourList_of_mulEquiv ((cStarEquiv K₁).trans eA) h4
@@ -137,7 +128,7 @@ theorem lemma14_7_45_two_of
       c = 360 ∨ c = 20160 ∨ c = 9999360 → A7.List1222 (cStar K₁) → False := by
     intro c hc hc' hl
     obtain ⟨⟨eL⟩, -, h7L, -⟩ := hres hl
-    have h1 := card_of_alt7_or_hat h7L
+    have h1 := Vol2.Ch10.SecB.C11AmS.K7.card_A7 h7L
     rw [← Nat.card_congr eL.toEquiv, hcard, hc] at h1
     rcases hz with hz | hz <;> rw [hz] at h1 <;> omega
   rcases hlist with ⟨m, hm, h | h | h⟩ | ⟨m, hm, h⟩ | ⟨m, hm, h⟩ | h | ⟨m, hm, h⟩ | h | h | h |
@@ -150,25 +141,25 @@ theorem lemma14_7_45_two_of
     rcases Nat.lt_or_ge 1 m with hm1 | hm1
     · exact (htrick m hm1 (Or.inr (Or.inl h))).elim
     · obtain rfl : m = 1 := le_antisymm hm1 hm
-      rw [hcard, card_of_isPSL_three_two h] at hdvd
+      rw [hcard, SBc11.card_of_isPSL_three_two h] at hdvd
       exfalso
       rcases hz with hz | hz <;> rw [hz] at hdvd <;> omega
   · exact (htrick m (by omega) (Or.inr (Or.inr (Or.inr (Or.inl h))))).elim
   ·
     obtain ⟨e6⟩ := h
     have hc6 : Nat.card (cStar K₁ ⧸ Subgroup.center (cStar K₁)) = 360 := by
-      rw [Nat.card_congr e6.toEquiv, A7.card_alternating_fin 6 (by norm_num)]
+      rw [Nat.card_congr e6.toEquiv, Vol2.Ch10.SecA.card_alt 6 (by norm_num)]
       decide
     exact (hnot7 360 hc6 (Or.inl rfl) (list1222_of_quot (by norm_num) (by norm_num) e6)).elim
   · exact (htrick m (by omega) (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h)))))).elim
   ·
-    rw [hcard, SBc11.card_of_isPSU_three_three h] at hdvd
+    rw [hcard, Vol2.Ch11.SecA.card_of_isPSU_three h] at hdvd
     exfalso
     rcases hz with hz | hz <;> rw [hz] at hdvd <;> omega
   ·
     obtain ⟨e8⟩ := CFSG.Quasithin.J4L4.alt8_of_isPSL h
     have hc8 : Nat.card (cStar K₁ ⧸ Subgroup.center (cStar K₁)) = 20160 := by
-      rw [Nat.card_congr e8.toEquiv, A7.card_alternating_fin 8 (by norm_num)]
+      rw [Nat.card_congr e8.toEquiv, Vol2.Ch10.SecA.card_alt 8 (by norm_num)]
       decide
     exact (hnot7 20160 hc8 (Or.inr (Or.inl rfl))
       (list1222_of_quot (by norm_num) (by norm_num) e8)).elim
@@ -190,7 +181,7 @@ theorem lemma14_7_45_two_of
     obtain ⟨⟨eL⟩, hB5, -, hst⟩ := hres (list1222_of_quot (by norm_num) (by norm_num) e7)
     have hZL : Subgroup.center ↥(modO2Image (A6.g1 T V) K₁) = ⊥ := by
       apply Subgroup.card_eq_one.mp
-      rw [← card_center_eq_of_mulEquiv eL, hZb, Subgroup.card_bot]
+      rw [← card_center_congr eL, hZb, Subgroup.card_bot]
     have hl1K₁ : l1 T L V ≤ K₁ := by
       have hQ' : CFSG.IsQuasisimple (↥K₁ ⧸ CFSG.pCore 2 ↥K₁) :=
         CFSG.LocalCores.isQuasisimple_of_mulEquiv (cStarEquiv K₁) hq₁

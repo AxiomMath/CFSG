@@ -16,12 +16,6 @@ open CFSG.LieType.Steinberg (sl2Upper sl2Lower)
 open CFSG.SeitzReduction.LinearPilot (diagUnit)
 open scoped MatrixGroups
 
-private lemma spCI_coe_sl2Upper {K : Type*} [Field K] (c : K) :
-    (sl2Upper c : Matrix (Fin 2) (Fin 2) K) = !![1, c; 0, 1] := rfl
-
-private lemma spCI_coe_sl2Lower {K : Type*} [Field K] (c : K) :
-    (sl2Lower c : Matrix (Fin 2) (Fin 2) K) = !![1, 0; c, 1] := rfl
-
 theorem sl2Upper_mul_sl2Lower_of_ne {K : Type*} [Field K] {a b : K} (h : 1 + a * b ≠ 0) :
     sl2Upper a * sl2Lower b =
       sl2Lower (b / (1 + a * b)) * diagUnit (Units.mk0 (1 + a * b) h) *
@@ -31,7 +25,7 @@ theorem sl2Upper_mul_sl2Lower_of_ne {K : Type*} [Field K] {a b : K} (h : 1 + a *
     exact h
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [Matrix.SpecialLinearGroup.coe_mul, spCI_coe_sl2Upper, spCI_coe_sl2Lower,
+    simp [Matrix.SpecialLinearGroup.coe_mul, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe,
       CFSG.SeitzReduction.LinearPilot.coe_diagUnit, Matrix.mul_apply, Fin.sum_univ_two,
       Units.val_mk0] <;>
     field_simp [hba]; ring
@@ -46,7 +40,7 @@ theorem sl2Upper_mul_sl2Lower_of_eq {K : Type*} [Field K] {a b : K} (ha : a ≠ 
   rw [hb]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [Matrix.SpecialLinearGroup.coe_mul, spCI_coe_sl2Upper, spCI_coe_sl2Lower,
+    simp [Matrix.SpecialLinearGroup.coe_mul, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe,
       CFSG.SeitzReduction.LinearPilot.coe_diagUnit, Matrix.mul_apply, Fin.sum_univ_two,
       Units.val_mk0, Units.val_inv_eq_inv_val] <;>
     field_simp [ha]; ring

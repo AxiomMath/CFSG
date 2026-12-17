@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InBorel
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.Derived
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InExclusive
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -16,23 +18,10 @@ variable {F : Type} [Field F]
 
 theorem two_eq_zero_of_card [Fintype F] {n : ℕ} (hn : 0 < n) (hcard : Fintype.card F = 2 ^ n) :
     (2 : F) = 0 := by
-  have h := FiniteField.cast_card_eq_zero F
+  have h := Nat.cast_card_eq_zero F
   rw [hcard] at h
   push_cast at h
   exact pow_eq_zero_iff (by omega) |>.1 h
-
-theorem neg_eq_self_of_two_eq_zero (h2 : (2 : F) = 0) (a : F) : -a = a := by
-  have : a + a = 0 := by
-    have : a + a = 2 * a := by ring
-    rw [this, h2, zero_mul]
-  exact neg_eq_of_add_eq_zero_right this
-
-theorem eq_one_of_sq_eq_one (h2 : (2 : F) = 0) {a : F} (h : a ^ 2 = 1) : a = 1 := by
-  have h1 : (a - 1) * (a + 1) = 0 := by linear_combination h
-  rcases mul_eq_zero.1 h1 with h3 | h3
-  · exact sub_eq_zero.1 h3
-  · have : a = -1 := eq_neg_of_add_eq_zero_left h3
-    rw [this, neg_eq_self_of_two_eq_zero h2]
 
 end Basics
 
@@ -40,13 +29,9 @@ section Coordinates
 
 variable {G : Type} [Group G] {n : ℕ} {F : Type} [Field F] [Fintype F]
 
-theorem mem_blockU_conj {L : Subgroup G} {ℓ u : G} (hℓ : ℓ ∈ L) (hu : u ∈ blockU L) :
-    ℓ * u * ℓ⁻¹ ∈ blockU L :=
-  (Subgroup.mem_normalizer_iff.1 (le_normalizer_blockU L hℓ) u).1 hu
-
 theorem Adapted.toAdd_beta_conj {L P : Subgroup G} {n : ℕ} (A : Adapted L P n F) (ℓ : L) {u : G}
     (hu : u ∈ blockU L) :
-    Multiplicative.toAdd (A.β ⟨(ℓ : G) * u * (ℓ : G)⁻¹, mem_blockU_conj ℓ.2 hu⟩) =
+    Multiplicative.toAdd (A.β ⟨(ℓ : G) * u * (ℓ : G)⁻¹, H13.conj_mem_blockU_ch6 ℓ.2 hu⟩) =
       (A.α ℓ : Matrix (Fin 2) (Fin 2) F).mulVec (Multiplicative.toAdd (A.β ⟨u, hu⟩)) :=
   A.β_equiv ℓ ⟨u, hu⟩ _ rfl
 
@@ -72,7 +57,7 @@ theorem Adapted.chi_mul {L P : Subgroup G} {n : ℕ} (A : Adapted L P n F) {ℓ�
 theorem Adapted.chi_ne_zero {L P : Subgroup G} {n : ℕ} (A : Adapted L P n F) {ℓ : L}
     (h : (A.α ℓ : Matrix (Fin 2) (Fin 2) F) 1 0 = 0) : A.chi ℓ ≠ 0 := by
   intro h0
-  have := apply_zero_zero_mul_apply_one_one h
+  have := diag_mul_diag h
   unfold Adapted.chi at h0
   rw [h0, zero_mul] at this
   exact zero_ne_one this
@@ -104,7 +89,7 @@ theorem Lin2Cfg.eq_one_of_chi_eq_one (h : Lin2Cfg G T M H S L n D) (A : Adapted 
   set dL : L := ⟨d, h.D_le_L hd⟩ with hdL
   have hup : (A.α dL : Matrix (Fin 2) (Fin 2) F) 1 0 = 0 := h.upper_of_mem_D A hd
   have h11 : (A.α dL : Matrix (Fin 2) (Fin 2) F) 1 1 = 1 := by
-    have := apply_zero_zero_mul_apply_one_one hup
+    have := diag_mul_diag hup
     have h00 : (A.α dL : Matrix (Fin 2) (Fin 2) F) 0 0 = 1 := h1
     rw [h00, one_mul] at this
     exact this
@@ -214,7 +199,7 @@ theorem Lin2Cfg.mem_pCore_of_comm (h : Lin2Cfg G T M H S L n D) {d p : G} (hd : 
   have hpL : p ∈ L := hp.2
   have hup : (A.α ⟨d, hdL⟩ : Matrix (Fin 2) (Fin 2) F) 1 0 = 0 := h.upper_of_mem_D A hd
   have ha1 : A.chi ⟨d, hdL⟩ ≠ 1 := fun h1 => hd1 (h.eq_one_of_chi_eq_one A hd h1)
-  have hsq : A.chi ⟨d, hdL⟩ ^ 2 ≠ 1 := fun h1 => ha1 (eq_one_of_sq_eq_one h2 h1)
+  have hsq : A.chi ⟨d, hdL⟩ ^ 2 ≠ 1 := fun h1 => ha1 (l154_sq_eq_one_char_two h2 h1)
   obtain ⟨t, ht⟩ := mem_slUni.1 ((A.mem_P ⟨p, hpL⟩).1 hp)
   have hcomm : A.α (⟨d, hdL⟩ * ⟨p, hpL⟩ * ⟨d, hdL⟩⁻¹ * ⟨p, hpL⟩⁻¹) = 1 :=
     (A.mem_pCoreOf_iff _).1 hc
@@ -238,13 +223,13 @@ theorem Lin2Cfg.mem_blockZ_of_comm (h : Lin2Cfg G T M H S L n D) {d u : G} (hd :
   have hup : (A.α ⟨d, hdL⟩ : Matrix (Fin 2) (Fin 2) F) 1 0 = 0 := h.upper_of_mem_D A hd
   have ha1 : A.chi ⟨d, hdL⟩ ≠ 1 := fun h1 => hd1 (h.eq_one_of_chi_eq_one A hd h1)
   have hcU : d * u * d⁻¹ * u⁻¹ ∈ blockU L :=
-    Subgroup.mul_mem _ (mem_blockU_conj hdL hu) (Subgroup.inv_mem _ hu)
+    Subgroup.mul_mem _ (H13.conj_mem_blockU_ch6 hdL hu) (Subgroup.inv_mem _ hu)
   have h1 := (A.mem_blockZ_iff hcU).1 hc
   have e : (⟨d * u * d⁻¹ * u⁻¹, hcU⟩ : blockU L) =
-      ⟨d * u * d⁻¹, mem_blockU_conj hdL hu⟩ * ⟨u, hu⟩⁻¹ := rfl
+      ⟨d * u * d⁻¹, H13.conj_mem_blockU_ch6 hdL hu⟩ * ⟨u, hu⟩⁻¹ := rfl
   rw [e, map_mul, map_inv, toAdd_mul, toAdd_inv, A.toAdd_beta_conj ⟨d, hdL⟩ hu] at h1
   set v : Fin 2 → F := Multiplicative.toAdd (A.β ⟨u, hu⟩) with hv
-  have hdet := apply_zero_zero_mul_apply_one_one hup
+  have hdet := diag_mul_diag hup
   have ha' : (A.α ⟨d, hdL⟩ : Matrix (Fin 2) (Fin 2) F) 1 1 ≠ 1 := by
     intro h5
     rw [h5, mul_one] at hdet

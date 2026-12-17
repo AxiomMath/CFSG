@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartTwo.Sec16.Item16Res6ProofActLin
 import CFSG.RankThree.PartTwo.Sec16.SuzukiSectionProofRank
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.OddCritical
 public import CFSG.Monster.B.TwoA.Base.ElemAut
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -83,7 +85,7 @@ theorem fix_pCore {X S : Type} [Group X] [Finite X] [Group S] [Finite S] (hS : A
     intro a ha b _ c hc
     have h := hDcomm (Subgroup.commutator_mem_commutator ha (Subgroup.mem_top b))
     exact (Subgroup.mem_centralizer_iff.mp h.2 c hc).symm
-  have hclass : commutator ↥D ≤ Subgroup.center ↥D := Sec3.commutator_le_center_of_forall hDcl
+  have hclass : commutator ↥D ≤ Subgroup.center ↥D := commutator_le_center_of_forall hDcl
   obtain ⟨hchar, hVcomm, -, hVelem, -, -, -⟩ := CFSG.GroupTheory.frattini_elementary_quotient hDp
   have : Finite (Additive (↥D ⧸ frattini ↥D)) := inferInstanceAs (Finite (↥D ⧸ frattini ↥D))
   have : FiniteDimensional (ZMod r) (Additive (↥D ⧸ frattini ↥D)) := Module.Finite.of_finite
@@ -101,7 +103,7 @@ theorem fix_pCore {X S : Type} [Group X] [Finite X] [Group S] [Finite S] (hS : A
   have hrankD : CFSG.pRank r ↥(fixedSubgroupOf (1 : MulAut ↥D)) ≤ 2 :=
     calc CFSG.pRank r ↥(fixedSubgroupOf (1 : MulAut ↥D))
         ≤ CFSG.Open.pRank r (⊤ : Subgroup ↥P) :=
-          SuzukiSectionProof.pRank_le_of_le hr.out.one_lt (le_top : D ≤ ⊤) _
+          LocalAnalysis.UniquenessCase.UC6.K318.pRank_le_of_le hr.out.one_lt (le_top : D ≤ ⊤) _
       _ ≤ CFSG.Open.pRank r (⊤ : Subgroup X) :=
           CFSG.SectionRank.pRank_top_le_of_injective hr.out.one_lt P.subtype P.subtype_injective
       _ ≤ 2 := hrank

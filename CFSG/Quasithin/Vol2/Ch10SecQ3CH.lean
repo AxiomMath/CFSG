@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecQ3CG
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -80,7 +81,7 @@ theorem exists_orderOf_dvd_of_map {X Y : Type} [Group X] [Group Y] [Finite X] (�
     rw [injective_iff_map_eq_one]
     intro z hz
     have h1 : (z : X) ∈ φ.ker := hz
-    have h2 := eq_one_of_mem_of_odd hker h1
+    have h2 := F53Push.eq_one_of_odd_of_mem hker h1
       (Odd.of_dvd_nat hB (Subgroup.orderOf_dvd_natCard _ z.2))
     exact Subtype.ext h2
   have hcardB : Nat.card (B.map φ) = Nat.card B := by
@@ -94,7 +95,7 @@ theorem exists_orderOf_dvd_of_map {X Y : Type} [Group X] [Group Y] [Finite X] (�
   refine ⟨b, hb, ?_⟩
   have h1 : y ^ orderOf b ∈ φ.ker := by
     rw [MonoidHom.mem_ker, map_pow, ← hbe, ← map_pow, pow_orderOf_eq_one, map_one]
-  have h2 := eq_one_of_mem_of_odd hker h1 (Odd.of_dvd_nat hy (orderOf_pow_dvd _))
+  have h2 := F53Push.eq_one_of_odd_of_mem hker h1 (Odd.of_dvd_nat hy (orderOf_pow_dvd _))
   exact orderOf_dvd_of_pow_eq_one h2
 
 theorem exists_mem_orderOf_dvd {X T B₀ B : Subgroup G} (hT : IsSylowTwoOf T X)

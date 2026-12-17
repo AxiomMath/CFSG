@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.FiCover
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.H35Second
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -15,16 +17,6 @@ open scoped commutatorElement
 section Lift
 
 variable {K K' : Type} [Group K] [Group K'] (π : K →* K')
-
-theorem fi24in_eq_one_of_odd {N : Subgroup K} (hodd : Odd (Nat.card N)) {c : K} (hc : c ∈ N)
-    (h2 : c * c = 1) : c = 1 := by
-  have h1 : orderOf c ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact h2)
-  have h3 : orderOf c ∣ Nat.card N := by
-    have : orderOf (⟨c, hc⟩ : N) ∣ Nat.card N := orderOf_dvd_natCard _
-    rwa [Subgroup.orderOf_mk] at this
-  have h4 : orderOf c ∣ Nat.gcd 2 (Nat.card N) := Nat.dvd_gcd h1 h3
-  rw [Nat.coprime_two_left.2 hodd] at h4
-  exact orderOf_eq_one_iff.1 (Nat.dvd_one.1 h4)
 
 theorem fi24in_mul_self_eq_one (hcent : ∀ x ∈ π.ker, x ∈ Subgroup.center K)
     (hodd : Odd (Nat.card π.ker)) {x y : K} (hx : x * x = 1) (hy : y * y = 1)
@@ -56,7 +48,7 @@ theorem fi24in_mul_self_eq_one (hcent : ∀ x ∈ π.ker, x ∈ Subgroup.center 
       have hcen' := Subgroup.mem_center_iff.1 ((Subgroup.center K).inv_mem (hcent c hπc))
       rw [hcen' x, mul_assoc, hx, mul_one]
     exact mul_eq_one_iff_eq_inv.2 (h1.trans h2)
-  have hc1 : c = 1 := fi24in_eq_one_of_odd hodd hπc hcc
+  have hc1 : c = 1 := eq_one_of_mul_self_of_odd hodd hπc hcc
   rw [← hc1, hc]
   exact (mul_assoc (x * y) x y).symm
 
@@ -134,7 +126,7 @@ theorem fi24in_involutionFixesElem_of_central_odd [Finite K] (hπ : Function.Sur
     have hxy1 : x * y ∈ π.ker := by
       rw [MonoidHom.mem_ker, map_mul, ← hxy]
       rw [← map_mul, hx.2, map_one]
-    have h1 : x * y = 1 := fi24in_eq_one_of_odd hodd hxy1 (E.mul_mem hx hy).2
+    have h1 : x * y = 1 := eq_one_of_mul_self_of_odd hodd hxy1 (E.mul_mem hx hy).2
     calc x = x * (y * y) := by rw [hy.2, mul_one]
       _ = (x * y) * y := by rw [mul_assoc]
       _ = y := by rw [h1, one_mul]

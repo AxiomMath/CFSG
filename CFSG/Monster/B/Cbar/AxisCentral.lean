@@ -44,7 +44,7 @@ theorem trace_conj_comp_gmul {g : SpaceB ≃ₗ[ℚ] SpaceB} (hg : g ∈ AutO)
       (g : SpaceB →ₗ[ℚ] SpaceB) ∘ₗ (T ∘ₗ gmul (g.symm v)) ∘ₗ (g.symm : SpaceB →ₗ[ℚ] SpaceB) := by
     apply LinearMap.ext
     intro u
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
     congr 2
     have h := (mem_AutO.1 (inv_mem hg)).1 v u
     exact h
@@ -138,7 +138,7 @@ theorem commute_tAxis_iff {a : SpaceB} (ha : a ∈ axisOrbit) {g : SpaceB ≃ₗ
     apply LinearMap.ext
     intro u
     have := LinearMap.congr_fun hconj (g u)
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply] at this
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply] at this
     exact this.symm
 
 theorem commute_iff_of_eq_tAxis {a : SpaceB} (ha : a ∈ axisOrbit) {t : SpaceB ≃ₗ[ℚ] SpaceB}

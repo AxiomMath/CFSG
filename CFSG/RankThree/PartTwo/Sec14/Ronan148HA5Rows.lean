@@ -8,6 +8,8 @@ public import CFSG.RankThree.PartTwo.Sec14.Item148PtResProofA6Aut
 public import CFSG.LargeExtraspecial.S12Seven
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148HCensusE16Alt
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148HCensusSpor
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
+import CFSG.Shared.Open.StatedAPI_2
 
 public section
 
@@ -55,7 +57,7 @@ theorem exists_E16_of_isExtOf {T S : Type} [Group T] [Group S] [Finite T]
     rw [Sylow.card_eq_multiplicity, hWcard]
     have : (48 : ℕ).factorization 2 = 4 := by
       rw [show (48 : ℕ) = 2 ^ 4 * 3 by norm_num, Nat.factorization_mul (by norm_num) (by norm_num),
-        Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
+        add_apply, Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
     rw [this]
     norm_num
@@ -169,7 +171,7 @@ theorem a5Row_alt_le_four {n : ℕ} (hn : n ≤ 4) :
   intro T _ _ hd ⟨φ⟩
   have hsol : Group.IsSolvable (alternatingGroup (Fin n)) :=
     alternatingGroup.isSolvable (by simpa using hn)
-  exact Sec4.false_of_isQuasisimple_of_isSolvable hd.qs
+  exact Quasithin.H13.A5.false_of_isQuasisimple_isSolvable hd.qs
     (Group.isSolvable_of_surjective (f := φ.symm.toMonoidHom) φ.symm.surjective)
 
 theorem a5Row_alt_five : A5Row (fun T _ => Nonempty (T ≃* alternatingGroup (Fin 5))) :=
@@ -393,7 +395,7 @@ theorem a5Row_spor_M11 :
   have : Finite (Blueprint.NativeSporadic.Carrier .M11) :=
     inferInstanceAs (Finite Blueprint.NativeSporadic.M11)
   have : Finite (Outer (Blueprint.NativeSporadic.Carrier .M11)) :=
-    Sec13.Res5Proof.finite_outer _
+    LocalAnalysis.RankThreeTheoremC.Hyp111.finite_outer _
   exact hd.false_of_iso_outer φ (Sec13.Res5Proof.not_three_dvd_of_card_le_two
     CFSG.Sporadic.Schreier.at_m11_schreier.1) fun x => Sec4.Ronan148R.orderOf_ne_fifteen_m11 x
 
@@ -445,7 +447,7 @@ theorem a5Row_cover_ON :
   apply hd.ne
   rw [card_of_isExtOf_three hext]
   change Nat.card Blueprint.NativeSporadic.ON * 3 = _
-  rw [CFSG.Sporadic.ON.card_ON]
+  rw [CFSG.Sporadic.ON.card_ON_eq]
 
 end Spor
 

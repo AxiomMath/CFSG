@@ -7,6 +7,7 @@ public import CFSG.RankThree.PartTwo.Census.OddClassical.SymplecticComponent
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Complement
 public import CFSG.Adapters.ClassicalCatalogReverse
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 open CFSG.Open
 open CFSG.Yardstones.Mf4cdcdf2e013 (Standing4)
@@ -140,7 +141,7 @@ theorem not_uniqueFour_of_statedPSp_odd (hS : Standing4 G) {n p f : ℕ} (hp : p
   by_cases hn : n = 2
   · subst hn
     by_cases hq3 : p ^ f = 3
-    · obtain ⟨rfl, rfl⟩ := CFSG.ClassicalModels.eq_three_one_of_pow_eq_three hpp hf hq3
+    · obtain ⟨rfl, rfl⟩ := eq_three_of_pow_eq_three hpp hf hq3
       exact not_uniqueFour_of_statedPSU hS
         (CFSG.ClassicalModels.statedClassicalModel_PSU_four_two_of_PSp_two_three h')
     · intro _

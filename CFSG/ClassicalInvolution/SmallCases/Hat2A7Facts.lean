@@ -4,6 +4,7 @@ public import Mathlib
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7FactsInputs
 public import Certificates.Certificate9300
 public meta import Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Certificates.Kernel.Hat2A7.Facts
 
 public section
 
@@ -167,24 +168,9 @@ theorem card_D8 : Nat.card D8 = 8 := by
   obtain ⟨c, hc⟩ := hdvd
   omega
 
-theorem a7_involution_conj :
-    ∀ y : A7, y ≠ 1 → y * y = 1 → ∃ g : A7, g * tD * g⁻¹ = y := by
-  exact Certificates.certificate9300.1
-
-private theorem sq_eq_one_of_commute_gens :
-    ∀ σ : Perm (Fin 7), σ * (sD : Perm (Fin 7)) = (sD : Perm (Fin 7)) * σ →
-      σ * (tD : Perm (Fin 7)) = (tD : Perm (Fin 7)) * σ → σ * σ = 1 := by
-  exact Certificates.certificate9300.2.1
-
 theorem sq_eq_one_of_commute_D8 {σ : Perm (Fin 7)}
     (hσ : ∀ d : A7, d ∈ D8 → (d : Perm (Fin 7)) * σ = σ * d) : σ * σ = 1 :=
-  sq_eq_one_of_commute_gens σ (hσ sD sD_mem_D8).symm (hσ tD tD_mem_D8).symm
-
-theorem exists_commuting_conj :
-    ∀ σ : Perm (Fin 7), σ * σ = 1 → σ ≠ 1 →
-      ∃ a : A7, (a : Perm (Fin 7))⁻¹ * σ * a ≠ σ ∧
-        ((a : Perm (Fin 7))⁻¹ * σ * a) * σ = σ * ((a : Perm (Fin 7))⁻¹ * σ * a) := by
-  exact Certificates.certificate9300.2.2.1
+  Certificates.Kernel.Hat2A7.sq_eq_one_of_commute_gens σ (hσ sD sD_mem_D8).symm (hσ tD tD_mem_D8).symm
 
 @[expose] def evenCentralizer (σ : Perm (Fin 7)) : Subgroup A7 where
   carrier := {a | (a : Perm (Fin 7)) * σ = σ * a}

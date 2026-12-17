@@ -162,67 +162,6 @@ theorem transpositionData (hZ : ∀ c ∈ center L, c * c = 1 → c = 1) {D : Se
 
 end Center
 
-theorem exists_prime_five_le_of_not_isSolvable {H : Type*} [Group H] [Finite H]
-    (h : ¬ Group.IsSolvable H) : ∃ p : ℕ, p.Prime ∧ 5 ≤ p ∧ p ∣ Nat.card H := by
-  classical
-  by_contra hc
-  push Not at hc
-  apply h
-  let := Fintype.ofFinite H
-  have hsupp : (Nat.card H).factorization.support ⊆ {2, 3} := by
-    intro p hp
-    rw [Nat.support_factorization] at hp
-    have hpp := Nat.prime_of_mem_primeFactors hp
-    have hdvd := Nat.dvd_of_mem_primeFactors hp
-    have h2 := hpp.two_le
-    have h4 : p ≠ 4 := by
-      rintro rfl
-      norm_num at hpp
-    by_contra hne
-    simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hne
-    exact hc p hpp (by omega) hdvd
-  have hcard : Nat.card H =
-      2 ^ (Nat.card H).factorization 2 * 3 ^ (Nat.card H).factorization 3 := by
-    conv_lhs => rw [← Nat.prod_factorization_pow_eq_self Nat.card_pos.ne']
-    rw [Finsupp.prod_of_support_subset _ hsupp _ fun _ _ => pow_zero _]
-    simp
-  exact CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow Nat.prime_two
-    Nat.prime_three (by norm_num) (by rw [← Nat.card_eq_fintype_card]; exact hcard)
-
-theorem mem_normalizer_of_conj_mem {Y : Type*} [Group Y] [Finite Y] {K : Subgroup Y} {g : Y}
-    (h : ∀ k ∈ K, g * k * g⁻¹ ∈ K) : g ∈ normalizer (K : Set Y) := by
-  let f : K → K := fun k => ⟨g * k * g⁻¹, h k k.2⟩
-  have hf : Function.Injective f := fun p q hpq => by
-    have h1 : g * (p : Y) * g⁻¹ = g * q * g⁻¹ := congrArg Subtype.val hpq
-    exact Subtype.ext (mul_left_cancel (mul_right_cancel h1))
-  have hs := Finite.injective_iff_surjective.mp hf
-  rw [mem_normalizer_iff]
-  intro k
-  refine ⟨fun hk => h k hk, fun hk => ?_⟩
-  obtain ⟨q, hq⟩ := hs ⟨_, hk⟩
-  have : g * q * g⁻¹ = g * k * g⁻¹ := congrArg Subtype.val hq
-  have hqk : (q : Y) = k := by simpa using this
-  rw [← hqk]
-  exact q.2
-
-theorem outcome_of_mulEquiv {G G' : Type} [Group G] [Group G'] (e : G ≃* G')
-    (h : CFSG.Timmesfeld.Outcome G) : CFSG.Timmesfeld.Outcome G' := by
-  open CFSG.LieType.CurtisTits in
-  rcases h with ⟨n, f, hn, hf, h⟩ | ⟨n, f, hn, hf, h⟩ | ⟨n, f, hn, hf, h | h⟩ | ⟨f, hf, h⟩ |
-      ⟨f, hf, t, ht, h⟩ | h | h | h
-  · exact Or.inl ⟨n, f, hn, hf, lieModel_of_mulEquiv e h⟩
-  · exact Or.inr (Or.inl ⟨n, f, hn, hf, lieModel_of_mulEquiv e h⟩)
-  · exact Or.inr (Or.inr (Or.inl ⟨n, f, hn, hf, Or.inl (lieModel_of_mulEquiv e h)⟩))
-  · exact Or.inr (Or.inr (Or.inl ⟨n, f, hn, hf, Or.inr (lieModel_of_mulEquiv e h)⟩))
-  · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨f, hf, lieModel_of_mulEquiv e h⟩)))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨f, hf, t, ht, lieModel_of_mulEquiv e h⟩))))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (lieModel_of_mulEquiv e h))))))
-  · obtain ⟨e'⟩ := h
-    exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨e.symm.trans e'⟩))))))
-  · obtain ⟨e'⟩ := h
-    exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
-      (show Nonempty _ from ⟨e.symm.trans e'⟩)))))))
-
 section Fischer
 
 variable {G G' : Type} [Group G] [Group G'] (e : G ≃* G') {D : Set G} {D' : Set G'}

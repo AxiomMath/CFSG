@@ -2,6 +2,13 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12b.Dihedral
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12b.Lemma12_8Aux
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -167,7 +174,7 @@ theorem card_inf_centralizer_le_of_sup [Finite G] {T D : Subgroup G} {x d : G} (
       2 * Nat.card (D ⊓ Subgroup.centralizer {d} : Subgroup G) := by
   have hzc : ∀ b ∈ Subgroup.zpowers x, ∀ t ∈ T, b * t = t * b := by
     intro b hb t ht
-    rcases zpowers_sq_cases hx2 hb with rfl | rfl
+    rcases mem_zpowers_involution hx2 hb with rfl | rfl
     · simp
     · exact hxc t ht
   have hc' : ∀ a ∈ D, ∀ b ∈ Subgroup.zpowers x, a * b = b * a :=
@@ -178,7 +185,7 @@ theorem card_inf_centralizer_le_of_sup [Finite G] {T D : Subgroup G} {x d : G} (
       (D ⊓ Subgroup.centralizer {d}) ⊔ Subgroup.zpowers x := by
     rintro t ⟨htT, htc⟩
     rw [← hT] at htT
-    obtain ⟨e, he, b, hb, rfl⟩ := mem_sup_of_commute hc' htT
+    obtain ⟨e, he, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc' htT
     have hbc : b * d = d * b := hzc b hb d hdT
     have hec : e * d = d * e := by
       have h1 : (e * b) * d = d * (e * b) := Subgroup.mem_centralizer_singleton_iff.1 htc
@@ -199,7 +206,7 @@ theorem card_inf_centralizer_le_of_sup [Finite G] {T D : Subgroup G} {x d : G} (
       ≤ Nat.card ((D ⊓ Subgroup.centralizer {d}) ⊔ Subgroup.zpowers x : Subgroup G) :=
         Subgroup.card_le_of_le hle
     _ = Nat.card (D ⊓ Subgroup.centralizer {d} : Subgroup G) * Nat.card (Subgroup.zpowers x) :=
-        card_sup_of_commute hc hd
+        card_sup_of_comm hc hd
     _ ≤ Nat.card (D ⊓ Subgroup.centralizer {d} : Subgroup G) * 2 := Nat.mul_le_mul_left _ hx
     _ = 2 * Nat.card (D ⊓ Subgroup.centralizer {d} : Subgroup G) := by ring
 

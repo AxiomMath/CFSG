@@ -11,6 +11,13 @@ import CFSG.RankThree.PartTwo.Source.MinimalFaithfulCentralProduct
 public import CFSG.RankThree.Asc83Table.E9
 public import CFSG.RankThree.PartTwo.Sec8.Item86ResProofOmega
 public import CFSG.RankThree.PartTwo.Sec8.Standing
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.RankThree.PartTwo.Sec13.Item131Transport
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -23,68 +30,6 @@ open scoped commutatorElement
 section Helpers
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem card_sup_dvd_mul_of_le_normalizer (N I : Subgroup G)
-    (hI : I ≤ Subgroup.normalizer (N : Set G)) :
-    Nat.card ↥(N ⊔ I) ∣ Nat.card ↥N * Nat.card ↥I := by
-  set M := N ⊔ I with hM
-  have hNM : N ≤ M := le_sup_left
-  have hIM : I ≤ M := le_sup_right
-  have hMn : M ≤ Subgroup.normalizer (N : Set G) := sup_le Subgroup.le_normalizer hI
-  have hnorm : (N.subgroupOf M).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hNM).mpr hMn
-  have htop : N.subgroupOf M ⊔ I.subgroupOf M = ⊤ := by
-    rw [← Subgroup.subgroupOf_sup hNM hIM, hM, Subgroup.subgroupOf_self]
-  have h1 : (N.subgroupOf M).index = (N.subgroupOf M).relIndex (I.subgroupOf M) := by
-    have := Subgroup.relIndex_sup_right (H := I.subgroupOf M) (K := N.subgroupOf M)
-    rw [sup_comm, htop, Subgroup.relIndex_top_right] at this
-    exact this
-  have h2 : (N.subgroupOf M).relIndex (I.subgroupOf M) ∣ Nat.card ↥(I.subgroupOf M) :=
-    Subgroup.index_dvd_card _
-  have h3 : Nat.card ↥(N.subgroupOf M) * (N.subgroupOf M).index = Nat.card ↥M :=
-    Subgroup.card_mul_index _
-  have hcN : Nat.card ↥(N.subgroupOf M) = Nat.card ↥N :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hNM).toEquiv
-  have hcI : Nat.card ↥(I.subgroupOf M) = Nat.card ↥I :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hIM).toEquiv
-  rw [← h3, hcN, h1]
-  rw [hcI] at h2
-  exact Nat.mul_dvd_mul_left _ h2
-
-omit [Finite G] in
-theorem mem_normalizer_sup {H K : Subgroup G} {g : G}
-    (hH : g ∈ Subgroup.normalizer (H : Set G)) (hK : g ∈ Subgroup.normalizer (K : Set G)) :
-    g ∈ Subgroup.normalizer ((H ⊔ K : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, Subgroup.map_sup,
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp hH, Subgroup.mem_normalizer_iff_map_conj_eq.mp hK]
-
-theorem inf_theta_le_theta {K H : Subgroup G} (hKH : K ≤ H) :
-    K ⊓ inSubgroup (aschbacherSolvableCore 3) H ≤ inSubgroup (aschbacherSolvableCore 3) K := by
-  obtain ⟨-, -, -, hθmax, -⟩ :=
-    solvable_prime_complement_core_characterization (H := K) Nat.prime_three
-  obtain ⟨hθHs, -, hθH3, -⟩ :=
-    solvable_prime_complement_core_characterization (H := H) Nat.prime_three
-  set N := (aschbacherSolvableCore 3 H).comap (Subgroup.inclusion hKH) with hN
-  set ι : N →* aschbacherSolvableCore 3 H :=
-    { toFun := fun x => ⟨Subgroup.inclusion hKH x, x.2⟩
-      map_one' := rfl
-      map_mul' := fun _ _ => rfl } with hι
-  have hιinj : Function.Injective ι := by
-    intro u v huv
-    have h := congrArg (fun w : aschbacherSolvableCore 3 H => ((w : H) : G)) huv
-    exact Subtype.ext (Subtype.ext h)
-  have hNs : Group.IsSolvable N := Group.isSolvable_of_isSolvable_injective hιinj
-  have hN3 : ¬ 3 ∣ Nat.card N := fun h3 =>
-    hθH3 (h3.trans (Subgroup.card_dvd_of_injective ι hιinj))
-  have hNθ : N ≤ aschbacherSolvableCore 3 K :=
-    hθmax N (Subgroup.Normal.comap inferInstance _) hNs hN3
-  rintro x ⟨hxK, ⟨y, hy, hyx⟩⟩
-  refine ⟨⟨x, hxK⟩, hNθ ?_, rfl⟩
-  have hy' : (⟨x, hKH hxK⟩ : H) = y := Subtype.ext hyx.symm
-  change (⟨x, hKH hxK⟩ : H) ∈ aschbacherSolvableCore 3 H
-  rw [hy']
-  exact hy
 
 theorem le_theta_of_commutator_le {K T : Subgroup G} (hTK : T ≤ K) (hT2 : IsPGroup 2 T)
     (hNT : NoThetaNormal (K ⧸ aschbacherSolvableCore 3 K))
@@ -138,18 +83,6 @@ theorem le_theta_of_commutator_le {K T : Subgroup G} (hTK : T ≤ K) (hT2 : IsPG
   have hmem : q ⟨t, hTK ht⟩ ∈ T' := ⟨⟨t, hTK ht⟩, Subgroup.mem_subgroupOf.mpr ht, rfl⟩
   rw [hbot, Subgroup.mem_bot, hq, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hmem
   exact ⟨_, hmem, rfl⟩
-
-theorem eq_bot_of_isPGroup_two_of_le {T M : Subgroup G} (hT : IsPGroup 2 T) (hTM : T ≤ M)
-    (hM : Odd (Nat.card M)) : T = ⊥ := by
-  obtain ⟨k, hk⟩ := hT.exists_card_eq
-  have hdvd : Nat.card T ∣ Nat.card M := Subgroup.card_dvd_of_le hTM
-  rw [hk] at hdvd
-  rcases k with _ | k
-  · rw [pow_zero] at hk
-    exact Subgroup.eq_bot_of_card_eq T hk
-  · exfalso
-    have h2 : 2 ∣ Nat.card M := (dvd_pow_self 2 (Nat.succ_ne_zero k)).trans hdvd
-    exact (Nat.not_even_iff_odd.mpr hM) (even_iff_two_dvd.mpr h2)
 
 theorem mem_thetaQuotCentralizer_of_eq_sup {X K : Subgroup G} {c : G}
     (hcX : c ∈ Subgroup.normalizer (X : Set G)) (hKc : ∀ k ∈ K, c * k = k * c) (hKX : K ≤ X)
@@ -269,9 +202,9 @@ theorem pair85Exists_of (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) (hKB : KF83KBa
   have hcy : ∀ y ∈ L, c * y = y * c := fun y hy =>
     (Subgroup.mem_centralizer_singleton_iff.mp (hcL hy)).symm
   set K := inSubgroup perfectResidual (L ⊓ Subgroup.centralizer ({d} : Set G)) with hKdef
-  have hKL : K ≤ L := (Item87Proof.residual_le _).trans inf_le_left
+  have hKL : K ≤ L := (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left
   have hKd : K ≤ Subgroup.centralizer ({d} : Set G) :=
-    (Item87Proof.residual_le _).trans inf_le_right
+    (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_right
   have hcK : ∀ k ∈ K, c * k = k * c := fun k hk => hcy k (hKL hk)
   have hdK : ∀ k ∈ K, d * k = k * d := fun k hk =>
     (Subgroup.mem_centralizer_singleton_iff.mp (hKd hk)).symm
@@ -333,7 +266,7 @@ theorem pair85Exists_of (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) (hKB : KF83KBa
       apply hb1
       rw [hbij, this, pow_zero]
     have hcmem : c ∈ Subgroup.zpowers b :=
-      hbij ▸ Item82OneProof.mem_zpowers_pow_of_not_three_dvd (h3 c hcA) hi0
+      hbij ▸ mem_zpowers_pow (h3 c hcA) hi0
     apply hV
     rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
     intro r hr
@@ -386,7 +319,7 @@ theorem pair85Exists_of (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) (hKB : KF83KBa
       exact Item87Proof.NoThetaNormal.of_mulEquiv φ
         (Item87Proof.noThetaNormal_projSL_two (by omega))
   have hKb : K ≤ Subgroup.centralizer ({b} : Set G) :=
-    (Item87Proof.residual_le _).trans (hLb ▸ inf_le_right)
+    (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans (hLb ▸ inf_le_right)
   have hKTK : ⁅K, T⁆ ≤ K := by
     rw [Subgroup.commutator_le]
     intro k hk t ht
@@ -396,8 +329,8 @@ theorem pair85Exists_of (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) (hKB : KF83KBa
       inSubgroup (aschbacherSolvableCore 3) (Subgroup.centralizer ({b} : Set G)) := by
     intro hle
     have h1 : ⁅K, T⁆ ≤ inSubgroup (aschbacherSolvableCore 3) K :=
-      (le_inf hKTK hle).trans (inf_theta_le_theta hKb)
-    exact hT1 (eq_bot_of_isPGroup_two_of_le hT2 (le_theta_of_commutator_le hTK hT2 hNT h1)
+      (le_inf hKTK hle).trans (Sec13.inf_inSubgroup_theta_le hKb)
+    exact hT1 (eq_bot_of_isPGroup_of_le_of_odd hT2 (le_theta_of_commutator_le hTK hT2 hNT h1)
       hθKodd)
   have hcθ : c ∈ Sec4.thetaQuotCentralizer X :=
     mem_thetaQuotCentralizer_of_eq_sup (hAX hcA) hcK hKX hXeq
@@ -406,7 +339,7 @@ theorem pair85Exists_of (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) (hKB : KF83KBa
     intro g hg
     have hgb : g ∈ Subgroup.centralizer ({b} : Set G) := hg.2
     have hgT : g ∈ Subgroup.centralizer (T : Set G) := hQT hg.1
-    have hX' := Sec6.map_conj_mem_thetaComponentsAt hgb hX
+    have hX' := Sec13.conj_mem_thetaComponentsAt_of_mem_centralizer hgb hX
     have hTX' : T ≤ X.map (MulAut.conj g).toMonoidHom := by
       intro t ht
       have hgt : t * g = g * t := Subgroup.mem_centralizer_iff.mp hgT t ht
@@ -429,7 +362,7 @@ theorem pair85Exists_of (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) (hKB : KF83KBa
   have hcT : c ∈ Subgroup.centralizer (T : Set G) := hBT (Subgroup.subset_closure (by simp))
   have hcR : c ∈ Subgroup.normalizer (R : Set G) := by
     have hcQ : c ∈ Subgroup.normalizer (Q : Set G) :=
-      CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+      Holt.General.NoRelevant.normalizer_le_normalizer_map
         (CFSG.pCore 2 (Subgroup.centralizer (T : Set G))) (Subgroup.le_normalizer hcT)
     have hcb : c ∈ Subgroup.normalizer (Subgroup.centralizer ({b} : Set G) : Set G) :=
       Subgroup.le_normalizer (hAb hcA)
@@ -510,7 +443,7 @@ theorem pair85Exists_of (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) (hKB : KF83KBa
     have heCT : e ∈ Subgroup.normalizer (Subgroup.centralizer (T : Set G) : Set G) :=
       Source.mem_normalizer_centralizer (hET he)
     have heQ : e ∈ Subgroup.normalizer (Q : Set G) :=
-      CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+      Holt.General.NoRelevant.normalizer_le_normalizer_map
         (CFSG.pCore 2 (Subgroup.centralizer (T : Set G))) heCT
     have heCb : e ∈ Subgroup.normalizer (Subgroup.centralizer ({b} : Set G) : Set G) :=
       Subgroup.le_normalizer (hAb heA)
@@ -520,11 +453,11 @@ theorem pair85Exists_of (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) (hKB : KF83KBa
       refine Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun z hz => ?_)
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
       exact (Commute.zpow_left (hcomm c hcA e heA) k).eq
-    exact mem_normalizer_sup heθ (Source.mem_normalizer_commutator heR hec)
+    exact mem_normalizer_sup_of_mem heθ (Source.mem_normalizer_commutator heR hec)
   have hyP : (y : G) ∈ Subgroup.normalizer (P : Set G) := by
     have hyX : (y : G) ∈ X := hKX y.2
     have hyθ := Sec6.le_normalizer_theta X hyX
-    refine mem_normalizer_of_conj_mem fun p hp => ?_
+    refine mem_normalizer_of_forall_conj_mem fun p hp => ?_
     have hle : P ≤ P.comap (MulAut.conj (y : G)).toMonoidHom := by
       refine sup_le (fun t ht => ?_) (fun v hv => ?_)
       · exact Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.mp hyθ t).mp ht)

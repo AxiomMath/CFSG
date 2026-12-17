@@ -6,7 +6,6 @@ public import CFSG.Quasithin.EmptyFaithful.S152NBasic
 public import CFSG.Quasithin.EmptyFaithful.SzR2Cent
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
-public import CFSG.ClassicalGroups
 public import CFSG.LieType.SteinbergBROddSylowCore
 public import CFSG.LocalAnalysis.ComponentClassification.BlockTwoProductAction
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwoAllFields
@@ -38,12 +37,10 @@ public import CFSG.LocalAnalysis.SectionRank.SectionAssembly
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.Open.SplitBNPair
-public import CFSG.Permutation.AlternatingAutomorphism
 public import CFSG.Quasithin.Background.A1cA132Action
 public import CFSG.Quasithin.Background.A1cA133Three
 public import CFSG.Quasithin.Background.A3Structure312Facts
 public import CFSG.Quasithin.Background.A3Structure318Red
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BPrimeDataBase
 public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.B1More13Defs
@@ -65,7 +62,6 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtF112ListC
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtRes2Cases
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtRes2Four
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtRes2Qrc
-public import CFSG.Quasithin.EmptyFaithful.GoldschmidtX1512Delta
 public import CFSG.Quasithin.EmptyFaithful.S151cA2
 public import CFSG.Quasithin.EmptyFaithful.S151cCases
 public import CFSG.Quasithin.EmptyFaithful.S152N11
@@ -101,10 +97,14 @@ public import CFSG.Sporadic.Schreier.M11
 public import CFSG.Sporadic.Schreier.M22
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 public import CFSG.Walter.JRFacts
-public import CFSG.Walter.PSL2Facts
-public import Certificates.Certificate1
-public import Certificates.Certificate2
-public import Certificates.Certificate8026Base
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.ClassicalGroups.Symplectic.Perfect
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
+public import CFSG.Walter.PSL2Facts.FieldAut
 
 public section
 
@@ -136,7 +136,7 @@ theorem NonBorelK.atom_good (h : quasithinQTFE14Cat G T Mc) (hMf : IsMf T Mc M)
   have hAM : ¬ A ≤ M := hNV ▸ hnA
   have hAK : A ≤ K := hAN.trans hK.N_lt_K.le
   have hZT : quasithinOmegaOneCenter T ≤ T :=
-    (quasithinOmegaOneCenter_le_center T).trans inf_le_left
+    (SzF53B2.B2Base.zb_le_S T).trans inf_le_left
   have hZA : quasithinOmegaOneCenter T ≤ pCoreOf 2 A :=
     le_pCoreOf_of_le_normalizer 2 (hZT.trans hTA)
       (fun x hx => Subgroup.centralizer_le_normalizer _ (hK.le_centralizer (hAK hx)))
@@ -154,7 +154,7 @@ theorem nonBorelV2d_of_kfact2d (hK2d : KFact2dAtoms) (h15111 : StageLemma15111) 
     NonBorelV2d := by
   intro G _ _ T Mc M h hMf hCE h15 h157 h158 h159 K N hK hmin hJ hns hVK K0 hK0 hKK0 hq hc
   have hel : IsElemAbelian 2 (V154 T Mc M) := h15.reduced.2.2.1
-  have hVT : V154 T Mc M ≤ T := (V154_le_VZ T Mc M).trans (isTwoReducedIn_VZ h hMf.1.1).2
+  have hVT : V154 T Mc M ≤ T := (V154_le_VZ T Mc M).trans (s14118_isTwoReducedIn h hMf.1.1).2
   have hTV : T ≤ Subgroup.normalizer (V154 T Mc M : Set G) :=
     hMf.1.1.2.trans (le_normalizer_V154 T Mc M)
   exact hK2d G T N K K0 (V154 T Mc M) hK.minParabolic (hK.charTwo h) hK0 hKK0 hq hc hel hVT hTV

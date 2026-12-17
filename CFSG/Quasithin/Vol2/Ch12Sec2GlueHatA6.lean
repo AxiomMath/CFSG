@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec2Inputs
 public import CFSG.Quasithin.H13.L1332Inputs
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -17,10 +20,10 @@ theorem card_mod_three_of_fpf {W : Type*} [Group W] [Finite W] (ζ : MulAut W) (
   have : Fintype W := Fintype.ofFinite W
   have hσ : MulAut.toPerm W ζ ^ 3 ^ 1 = 1 := by
     rw [pow_one, ← map_pow, h3, map_one]
-  have hmod := Equiv.Perm.card_compl_support_modEq (p := 3) (n := 1) hσ
-  have hsupp : (MulAut.toPerm W ζ).supportᶜ = {1} := by
+  have hmod := Equiv.Perm.card_compl_supportFinset_modEq (p := 3) (n := 1) hσ
+  have hsupp : (MulAut.toPerm W ζ).supportFinsetᶜ = {1} := by
     ext w
-    simp only [Finset.mem_compl, Equiv.Perm.mem_support, not_not, Finset.mem_singleton]
+    simp only [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not, Finset.mem_singleton]
     constructor
     · exact hfp w
     · rintro rfl
@@ -48,13 +51,9 @@ variable {V : Type} [CommGroup V]
 
 theorem mem_normKer {z : MulAut V} {v : V} : v ∈ normKer z ↔ v * z v * z (z v) = 1 := Iff.rfl
 
-theorem zzz_eq {z : MulAut V} (h3 : z ^ 3 = 1) (v : V) : z (z (z v)) = v := by
-  have h := congrArg (fun f : MulAut V => f v) h3
-  simpa [pow_succ, MulAut.mul_apply] using h
-
 theorem inv_mul_mem_normKer {z : MulAut V} (h3 : z ^ 3 = 1) (v : V) : v⁻¹ * z v ∈ normKer z := by
   rw [mem_normKer]
-  simp only [map_mul, map_inv, zzz_eq h3]
+  simp only [map_mul, map_inv, z_cube_apply h3]
   group
 
 variable (hsq : ∀ v : V, v ^ 2 = 1)
@@ -72,7 +71,7 @@ theorem zz_eq_of_fpf {z : MulAut V} (h3 : z ^ 3 = 1) {W : Subgroup V}
     z (z w) = w * z w := by
   have hN : w * z w * z (z w) ∈ W := W.mul_mem (W.mul_mem hw (hzW w hw)) (hzW _ (hzW w hw))
   have hfix : z (w * z w * z (z w)) = w * z w * z (z w) := by
-    simp only [map_mul, zzz_eq h3]
+    simp only [map_mul, z_cube_apply h3]
     simp only [mul_comm, mul_left_comm]
   have h1 := hfp _ hN hfix
   have h2 : w * z w * (w * z w) = 1 := by rw [← pow_two]; exact hsq _
@@ -96,7 +95,7 @@ theorem coe_restrictMulAut (z : MulAut V) (S : Subgroup V) (h1 : ∀ s ∈ S, z 
 
 omit hsq in
 theorem inv_apply_eq_of_pow_three {z : MulAut V} (h3 : z ^ 3 = 1) (v : V) : z⁻¹ v = z (z v) := by
-  have h := zzz_eq h3 (z⁻¹ v)
+  have h := z_cube_apply h3 (z⁻¹ v)
   rw [MulAut.apply_inv_self] at h
   exact h.symm
 
@@ -110,7 +109,7 @@ theorem card_mod_three_of_sub {z : MulAut V} (h3 : z ^ 3 = 1) [Finite V] {S : Su
   · refine MulEquiv.ext fun s => Subtype.ext ?_
     simp only [pow_succ, pow_zero, one_mul, MulAut.mul_apply, MulAut.one_apply,
       coe_restrictMulAut]
-    exact zzz_eq h3 (s : V)
+    exact z_cube_apply h3 (s : V)
   · intro s hs
     exact Subtype.ext (hfp s s.2 (congrArg Subtype.val hs))
 
@@ -356,7 +355,7 @@ theorem hatA6SixIrreducible : HatA6SixIrreducible := by
     simpa using this
   have hH : Nat.card H = 1080 := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center ↥H),
-      Nat.card_congr e.toEquiv, card_alternatingGroup_fin 6 (by norm_num), hZ]
+      Nat.card_congr e.toEquiv, Vol2.Ch10.SecA.card_alt 6 (by norm_num), hZ]
     decide
   have hZ1 : Subgroup.center ↥H ≠ ⊥ := by
     intro h

@@ -7,6 +7,7 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtL2BlockData
 public import CFSG.Fischer.Classification.Recognition.Main
 public import CFSG.RankThree.PartOne.S11d.Common
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListRank2
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -129,10 +130,6 @@ theorem goodLocal_liftQ {L : Subgroup G} {A : Subgroup (↥L ⧸ CFSG.pCore 2 �
     simpa using this
   exact hA G _ φ hφs hφk
 
-theorem four_le_pow_two {m : ℕ} (hm : 2 ≤ m) : 4 ≤ 2 ^ m :=
-  calc 4 = 2 ^ 2 := by norm_num
-    _ ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) hm
-
 theorem ker_eq_pCore_of_sl2 {H : Type} [Group H] [Finite H] {F : Type} [Field F] [Finite F]
     [CharP F 2] (h4 : 4 ≤ Nat.card F) (ψ : H →* Matrix.SpecialLinearGroup (Fin 2) F)
     (hs : Function.Surjective ψ) (hk : IsPGroup 2 ψ.ker) : ψ.ker = CFSG.pCore 2 H := by
@@ -160,7 +157,7 @@ theorem ker_eq_pCore_of_sl2 {H : Type} [Group H] [Finite H] {F : Type} [Field F]
 theorem isPSL_of_equiv_sl2 {X : Type} [Group X] {F : Type} [Field F] [Finite F] [CharP F 2]
     {m : ℕ} (hF : Nat.card F = 2 ^ m) (hm : 2 ≤ m)
     (e : X ≃* Matrix.SpecialLinearGroup (Fin 2) F) : IsPSL 2 2 m X := by
-  have h4 := four_le_pow_two hm
+  have h4 := four_le_two_pow hm
   refine ⟨⟨Nat.prime_two, by omega, le_rfl, ?_, ?_⟩, F, inferInstance, inferInstance, hF,
     ⟨e.trans (((QuotientGroup.quotientMulEquivOfEq (S151S4.center_sl2_eq_bot F)).trans
       QuotientGroup.quotientBot).symm.trans (projectiveSpecialLinearGroupEquivStatedProj 2 F))⟩⟩
@@ -175,15 +172,15 @@ theorem isQuasisimple_of_isPSL_two_two {X : Type} [Group X] [Finite X] {m : ℕ}
     (h : IsPSL 2 2 m X) : CFSG.IsQuasisimple X := by
   have hs : IsSimpleGroup X := SBc6.isSimpleGroup_of_psl (by omega) h
   have hnc := L246.nonab_of_isPSL h
-  have hq := CFSG.Fischer.Classification.Recognition.isQuasisimple_of_isSimpleGroup hnc
-  exact CFSG.RankThree.PartOne.S11d.isQuasisimple_of_perfect_of_simple ⟨hq.1⟩ hq.2
+  have hq := HardMathSupport.Solomon.Coordinator.b3Lie_isQuasisimple_of_simple hnc
+  exact ComponentClassification.GrSLit.isQuasisimple_of_perfect_of_simple_quot ⟨hq.1⟩ hq.2
 
 theorem sl2_quotient {H : Type} [Group H] [Finite H] {F : Type} [Field F] [Finite F]
     [CharP F 2] {m : ℕ} (hF : Nat.card F = 2 ^ m) (hm : 2 ≤ m)
     (ψ : H →* Matrix.SpecialLinearGroup (Fin 2) F) (hs : Function.Surjective ψ)
     (hk : IsPGroup 2 ψ.ker) :
     IsPSL 2 2 m (H ⧸ CFSG.pCore 2 H) ∧ CFSG.IsQuasisimple (H ⧸ CFSG.pCore 2 H) := by
-  have h4 : 4 ≤ Nat.card F := hF ▸ four_le_pow_two hm
+  have h4 : 4 ≤ Nat.card F := hF ▸ four_le_two_pow hm
   have hker := ker_eq_pCore_of_sl2 h4 ψ hs hk
   have e : (H ⧸ CFSG.pCore 2 H) ≃* Matrix.SpecialLinearGroup (Fin 2) F :=
     (QuotientGroup.quotientMulEquivOfEq hker.symm).trans

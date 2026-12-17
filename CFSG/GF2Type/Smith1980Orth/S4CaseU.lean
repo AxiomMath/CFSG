@@ -62,7 +62,7 @@ theorem eq_one_or_eq_of_mem_of_commute (h0 : SixAt S) {kv θ : G}
     have h2 : (⟨_, hvC⟩ : D.Cbar) = 1 := Subtype.ext h1
     rw [h2, map_one]
   have hvz := h0.e34a _ (isConj_iff.mpr ⟨kv, rfl⟩) hvM hvQ
-  have hfixv := SMK.fixQt_eq_of_not_isConj S hvM hvz
+  have hfixv := SmithTypeE.E7.fixQt_eq_of_not_isConj S hvM hvz
   have hΔle := SMK.clSub_Dl_le_commQt S hvM hvQ hvz
   obtain ⟨a₀, ha₀, ha₀P⟩ := D.exists_fix_not_comm h0.six_le hvU
   have hKC := D.lbar_mem_Cbar hvM hvC hfixv hΔle ha₀ ha₀P

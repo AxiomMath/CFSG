@@ -4,13 +4,15 @@ public import CFSG.LocalAnalysis.AGL81I.Section3.ThreeNineOrders
 public import CFSG.LocalAnalysis.AGL81I.Section3.ThreeNineExclude
 public import CFSG.LocalAnalysis.AGL81I.Section3.ThreeNineThreeFamilies
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6KI2320Main
-public import Certificates.Certificate2022
 public import Certificates.Certificate465003
 import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6DSylow
 import CFSG.GH74.GLS.Stage2.Signalizer.L46EAutD1Aut
 import CFSG.Adapters.StatedClassicalSmallOrders
 import CFSG.LocalAnalysis.StandardType.L34OvergroupSeven
 import CFSG.LocalAnalysis.StandardType.SolvableOrSimpleDerivedSylow
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Adapters.StatedClassicalOrders
+import CFSG.Shared.LocalAnalysis.GLTheoremB.UniqDefs_2
 
 public section
 
@@ -146,7 +148,7 @@ theorem le_sup_centralizer (h : ThreeNineHyp K E D X₁ 3 d)
     apply h.not_K_le
     intro c hc
     exact h.c25GammaCl_le h9 (hgen _
-      (CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6KI2320.isElemAbelian_map_hom _ h.elem)
+      (RankThreeTheoremC.r1s_isElemAbelian_map _ h.elem)
       h9 hni (Subgroup.mem_top ⟨c, hc⟩))
   intro e he
   obtain ⟨k, hk⟩ := hinn ⟨e, he, rfl⟩

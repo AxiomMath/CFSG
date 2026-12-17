@@ -4,8 +4,10 @@ public import Certificates.Certificate441603
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.InvClasses
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.OfMulEquivAux
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.TableISpec
-public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.FixPrimes
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.ShapeCongrK
+import Certificates.Kernel.HN1408.InvClassK
+import Certificates.Kernel.HN1408.SylFacts
+public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.FixPrime
 
 public section
 
@@ -33,9 +35,9 @@ section Cert
 
 
 theorem cent3Facts_P (hP : Nat.card ↥P1408 = 177408000) : Cent3Facts := by
-  have hpf := primeFacts3 hP
+  have hpf := KD.HN1408.FixR.prime3 hP
   obtain ⟨hodd, hperf, hcard, hw⟩ :=
-    Certificates.certificate441603 hpf (not_isConj_inv hP)
+    Certificates.certificate441603 hpf (KD.HN1408.CzInv.not_isConj_K hP)
   have key : ∀ x : ↥P1408, orderOf x = 3 → IsConj (repP fix3) x := fun x hx => by
     obtain ⟨d, hd, hc⟩ := hpf.2 x hx
     obtain rfl : d = fix3 := by simpa using hd

@@ -3,6 +3,8 @@ module
 public import Certificates.Data.Kernel.E6Syl3
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.TwE6Order3Core
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.TwE6Order3Defs
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Init.Data.List.Basic
 
 public section
 
@@ -21,7 +23,7 @@ theorem wordW_cons (i : ℕ) (w : List ℕ) (h : i < 6) :
 
 theorem rep_tImg {t : List ℕ} {x : WeylGroup Tag.E6} (hx : e6Certificate.Represents t x) {i : ℕ}
     (hi : i < 6) : e6Certificate.Represents (tImg i t) (simple Tag.E6 ⟨i, hi⟩ * x) :=
-  RootCertificate.represents_tupleImage e6Certificate_check hx ⟨i, hi⟩
+  RootCertificate.represents_tupleImage CertificateChecks.Batch113.e6Certificate_check hx ⟨i, hi⟩
 
 theorem rep_wordT {t : List ℕ} {x : WeylGroup Tag.E6} (hx : e6Certificate.Represents t x) :
     ∀ w : List ℕ, (∀ i ∈ w, i < 6) → e6Certificate.Represents (wordT w t) (wordW w * x)
@@ -49,7 +51,7 @@ theorem tuple_unique {t t' : List ℕ} {x : WeylGroup Tag.E6} (h : e6Certificate
   have e1 := h.2 ⟨j, hj6⟩
   have e2 := h'.2 ⟨j, hj6⟩
   rw [← List.getD_eq_getElem t 0 hj, ← List.getD_eq_getElem t' 0 hj']
-  exact root_inj (len72 ▸ e1.1) (len72 ▸ e2.1) (e1.2.trans e2.2.symm)
+  exact root_inj (C2E6Std.length_e6Certificate ▸ e1.1) (C2E6Std.length_e6Certificate ▸ e2.1) (e1.2.trans e2.2.symm)
 
 theorem nodup_of_nodupB : ∀ L : List (List ℕ), nodupB L = true → L.Nodup
   | [], _ => List.nodup_nil
@@ -76,19 +78,11 @@ theorem wordW_getD_mem (gw : List (List ℕ)) (k : ℕ) : wordW (gw.getD k []) �
   · rw [List.getD_eq_default _ _ (by omega)]
     simp [wordW]
 
-theorem letters_getD {gw : List (List ℕ)} (hl : ∀ w ∈ gw, ∀ i ∈ w, i < 6) (k : ℕ) :
-    ∀ i ∈ gw.getD k [], i < 6 := by
-  by_cases hk : k < gw.length
-  · rw [List.getD_eq_getElem _ _ hk]
-    exact hl _ (List.getElem_mem hk)
-  · rw [List.getD_eq_default _ _ (by omega)]
-    simp
-
 theorem exists_mem_of_mem_qTups {gw : List (List ℕ)} (hl : ∀ w ∈ gw, ∀ i ∈ w, i < 6)
     {t : List ℕ} (ht : t ∈ qTups gw) : ∃ x ∈ qSub gw, e6Certificate.Represents t x := by
   simp only [qTups, List.mem_flatMap, List.mem_map, List.mem_range] at ht
   obtain ⟨a, -, b, -, c, -, d, -, rfl⟩ := ht
-  have h1 := RootCertificate.represents_one (C := e6Certificate) e6Certificate_check
+  have h1 := RootCertificate.represents_one (C := e6Certificate) CertificateChecks.Batch113.e6Certificate_check
   refine ⟨wordW (gw.getD 0 []) ^ a * (wordW (gw.getD 1 []) ^ b * (wordW (gw.getD 2 []) ^ c *
     (wordW (gw.getD 3 []) ^ d * 1))), ?_, ?_⟩
   · have m := fun k => wordW_getD_mem gw k
@@ -120,7 +114,7 @@ theorem exists_subgroup_of_qCheck {gw : List (List ℕ)} (h : qCheckWith gw (qTu
   have hcover : ∀ g ∈ qSub gw, ∃ t ∈ Q, e6Certificate.Represents t g := by
     intro g hg
     induction hg using Subgroup.closure_induction_left with
-    | one => exact ⟨_, hid, RootCertificate.represents_one e6Certificate_check⟩
+    | one => exact ⟨_, hid, RootCertificate.represents_one CertificateChecks.Batch113.e6Certificate_check⟩
     | mul_left x hx z _ ih =>
       obtain ⟨w, hw, rfl⟩ := hx
       exact hstep w hw z ih
@@ -147,8 +141,6 @@ theorem exists_subgroup_of_qCheck {gw : List (List ℕ)} (h : qCheckWith gw (qTu
       obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem ht
       exact ⟨⟨i, hlen ▸ hi⟩, Subtype.ext (RootCertificate.represents_unique (hyR _) hrep)⟩⟩
   rw [← Nat.card_congr e, Nat.card_eq_fintype_card, Fintype.card_fin]
-
-theorem range6 : List.range 6 = [0, 1, 2, 3, 4, 5] := rfl
 
 theorem ofFn6 (v : Fin Tag.E6.rank → ℤ) :
     List.ofFn v = [v 0, v 1, v 2, v 3, v 4, v 5] :=
@@ -177,13 +169,6 @@ theorem zeroV_eq : zeroV = List.ofFn (0 : Fin Tag.E6.rank → ℤ) := by
   rw [ofFn6]
   rfl
 
-theorem ofFn_inj' {u v : Fin Tag.E6.rank → ℤ} (h : List.ofFn u = List.ofFn v) : u = v :=
-  List.ofFn_injective h
-
-theorem getD_ofFn6 (v : Fin Tag.E6.rank → ℤ) (j : Fin Tag.E6.rank) :
-    (List.ofFn v).getD j 0 = v j := by
-  rw [List.getD_eq_getElem _ _ (by simp), List.getElem_ofFn]
-
 theorem actV_ofFn {t : List ℕ} {w : WeylGroup Tag.E6} (hrep : e6Certificate.Represents t w)
     (v : Fin Tag.E6.rank → ℤ) : actV t (List.ofFn v) = List.ofFn (w • v) := by
   rw [← RootCertificate.tupleVec_eq hrep v]
@@ -205,7 +190,7 @@ theorem notOrd3_sound {t : List ℕ} {w : WeylGroup Tag.E6} (hrep : e6Certificat
   simp only [notOrd3, Bool.or_eq_true, beq_iff_eq, List.any_eq_true, bne_iff_ne, ne_eq] at h
   rcases h with h | ⟨j, hj, hne⟩
   · exact hw1 (RootCertificate.represents_unique hrep (h ▸
-      RootCertificate.represents_one e6Certificate_check))
+      RootCertificate.represents_one CertificateChecks.Batch113.e6Certificate_check))
   · have hj6 : j < Tag.E6.rank := List.mem_range.1 hj
     apply hne
     rw [show j = ((⟨j, hj6⟩ : Fin Tag.E6.rank) : ℕ) from rfl, eV_eq, actV_ofFn hrep,
@@ -238,7 +223,7 @@ theorem kA2B_sound {t : List ℕ} {w : WeylGroup Tag.E6} (hrep : e6Certificate.R
   have hj72 : (j : ℕ) < 72 := by have := j.2; simp only [Tag.rank] at this; omega
   obtain ⟨h1lt, h1⟩ := reflIdx_spec 72 b (by omega) hb j hj72
   obtain ⟨-, h2⟩ := reflIdx_spec 72 a (by omega) ha _ h1lt
-  rw [mul_smul, ← root_basis j, ← h1, ← h2, ← h.2 j j.2, root_basis j]
+  rw [mul_smul, ← Monster.B.E6.StdF4.certRoot_simple j, ← h1, ← h2, ← h.2 j j.2, Monster.B.E6.StdF4.certRoot_simple j]
   exact ((hrep.2 j).2).symm
 
 theorem k2B_sound {t : List ℕ} {w : WeylGroup Tag.E6} (hrep : e6Certificate.Represents t w)

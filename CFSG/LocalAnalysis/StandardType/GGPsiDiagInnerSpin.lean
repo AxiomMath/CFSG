@@ -5,7 +5,6 @@ public import CFSG.LocalAnalysis.StandardType.GGInterfaceFive
 public import CFSG.LieType.Steinberg.Classical.SpinPlus
 public import CFSG.LieType.Steinberg.PartBAssembly
 public import TauCeti.LinearAlgebra.IntegralLattice.RootLattice.TypeD.SimpleRoots
-public import CFSG.LieType.Steinberg.Classical.SpinFrame
 
 public section
 
@@ -28,7 +27,9 @@ theorem coe_x_eq (hn : 3 ≤ n) {γ : Fin n → ℤ} (hγ : γ ∈ roots (isFini
   rw [SpinPlus.x, rootElt_eq _ hij he, HypFrame.coe_longRoot, smul_smul, mul_comm]
 
 theorem det_cartanD (hn : 2 ≤ n) : (cartanD n).det = 2 ^ 2 := by
-  rw [cartanD_eq, CartanMatrix.D_det hn]
+  rw [cartanD_eq, show (CartanMatrix.D n).submatrix Fin.rev Fin.rev =
+      (CartanMatrix.D n).submatrix Fin.revPerm Fin.revPerm from rfl,
+    Matrix.det_submatrix_equiv_self, CartanMatrix.D_det hn]
   norm_num
 
 theorem exists_mem_centralizer [Finite K] [CharP K 2] (hn : 3 ≤ n) {G : Type*} [Group G]
@@ -41,11 +42,11 @@ theorem exists_mem_centralizer [Finite K] [CharP K 2] (hn : 3 ≤ n) {G : Type*}
   have hE := SpinPlus.chevalleyExtras hn O SpinPlus.commC (SpinPlus.commutatorFormula hn O)
   refine exists_mem_centralizer_of_ggPsiInnerDiag hE rfl (plusDatum_iSup_eq_top n K hn)
     (det_cartanD (by omega)) (fun i h hh => ?_) ψ hker hc
-  obtain ⟨N, hN⟩ := coe_x_eq (K := K) hn (single_mem_roots (D := plusDatum n K hn) i)
+  obtain ⟨N, hN⟩ := coe_x_eq (K := K) hn (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem (D := plusDatum n K hn) i)
   refine conj_eq_of_affine (spinGroup (quadPlus n K)).subtype Subtype.val_injective
-    ((hE.param _ (single_mem_roots i)).1) hN ?_
+    ((hE.param _ (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem i)).1) hN ?_
   simp only [ggTorus, Subgroup.mem_iInf] at hh
-  exact hh _ (single_mem_roots i)
+  exact hh _ (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem i)
 
 end PsiDiag.SpinP
 

@@ -7,6 +7,9 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LieType.SeitzGeneration.Basic
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.RankThree.PartOne.CTP.SeitzExcModels
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Order.Star.Int
 
 public section
 
@@ -45,7 +48,7 @@ theorem two_le_pRank_three_of_extraspecial {G : Type*} [Group G] [Finite G] {x y
   have hind : z ∉ Subgroup.zpowers x := by
     intro hm
     have hxy' : Commute x y → False := fun h => hz (commutatorElement_eq_one_iff_commute.2 h)
-    rcases CFSG.SectionRank.eq_one_or_of_mem_zpowers_three hx hm with h | h | h
+    rcases mem_zpowers_cube hx hm with h | h | h
     · exact hz h
     · exact hxy' (h ▸ hzy)
     · have hc : Commute (x ^ 2) y := h ▸ hzy
@@ -70,3 +73,26 @@ theorem pRank_three_ne_one_tits {S : Type} [Group S] [Finite S]
   omega
 
 end CFSG.AGLEmbeddingD2.Tits.MsideParabolicEscape.ThreeRank
+
+end
+
+namespace CFSG.LocalAnalysis.RankFourTheoremC.PEmpty
+open CFSG.Open
+open TauCeti
+open CFSG.AGLEmbeddingD2.Tits.MsideParabolicEscape.ThreeRank
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+set_option linter.unusedSectionVars false
+
+public theorem two_le_pRank_three_of_tits {S : Type} [Group S] [Finite S]
+    (hv : (LieTypeIndex.tits).Valid) (e : S ≃* ValidLieTypeIndex.Group ⟨.tits, hv⟩) :
+    2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup S) := by
+  have hmod := CFSG.RankThree.PartOne.CTP.reeTitsModel_tits ⟨hv, ⟨e⟩⟩
+  obtain ⟨K, _, _, _, hK, ⟨φ⟩⟩ := CFSG.SectionRank.exists_mulEquiv_titsGroup_of_model hmod
+  obtain ⟨x, y, h, hx, -, hz, hzx, hzy, -⟩ := CFSG.SectionRank.Tits_sylow3_cubic_witness hK
+  have := two_le_pRank_three_of_extraspecial hx hz hzx hzy
+  rw [← CFSG.SectionRank.pRank_top_eq_of_mulEquiv (by norm_num) φ] at this
+  omega
+
+end CFSG.LocalAnalysis.RankFourTheoremC.PEmpty

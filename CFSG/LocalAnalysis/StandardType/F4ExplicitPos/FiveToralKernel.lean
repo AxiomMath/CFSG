@@ -309,39 +309,6 @@ open CFSG.LieType.AlgebraicGroups CFSG.HardMathSupport.Timmesfeld.LangTorus
   CFSG.HardMathSupport.Timmesfeld.CrossChar CFSG.StandardType.F4ExplicitPos
   CFSG.RankThree.PartOne.KF4
 
-private theorem ncard_pair (j : Fin Tag.F4.rank) :
-    ({Pi.single j 1, -Pi.single j 1} : Set (Fin Tag.F4.rank → ℤ)).ncard = 2 := by
-  rw [Set.ncard_pair]
-  intro h
-  have := congrFun h j
-  simp at this
-
-private theorem ncard_long :
-    (parabolicRoots Tag.F4 f4LongSupport).ncard = 6 := by
-  have h : (parabolicRoots Tag.F4
-      (↑({f4Index 0, f4Index 1} : Finset (Fin Tag.F4.rank)) : Set _)).ncard = 6 := by
-    rw [CFSG.RankThree.PartOne.KF4.f4_parabolic_card]
-    decide +kernel
-  simpa [CFSG.RankThree.PartOne.KF4.f4LongSupport] using h
-
-private theorem ncard_short :
-    (parabolicRoots Tag.F4 f4ShortSupport).ncard = 6 := by
-  have h : (parabolicRoots Tag.F4
-      (↑({f4Index 2, f4Index 3} : Finset (Fin Tag.F4.rank)) : Set _)).ncard = 6 := by
-    rw [CFSG.RankThree.PartOne.KF4.f4_parabolic_card]
-    decide +kernel
-  simpa [CFSG.RankThree.PartOne.KF4.f4ShortSupport] using h
-
-private theorem ncard_b2 :
-    (CFSG.SeitzReduction.F4Pilot.b2LeviRoots).ncard = 8 := by
-  rw [CFSG.SeitzReduction.F4Pilot.b2LeviRoots]
-  have hset : (↑({f4Index 1, f4Index 2} : Finset (Fin Tag.F4.rank)) : Set _) =
-      CFSG.SeitzReduction.F4Pilot.nodesTU := by
-    ext j
-    fin_cases j <;> simp [CFSG.SeitzReduction.F4Pilot.nodesTU, f4Index] <;> decide +kernel
-  rw [← hset, CFSG.RankThree.PartOne.KF4.f4_parabolic_card]
-  decide +kernel
-
 private theorem five_ne_zero_of_charP_two
     {Ω : Type} [Field Ω] [CharP Ω 2] : (5 : Ω) ≠ 0 := by
   intro h
@@ -362,13 +329,13 @@ private theorem compRank_ge_three_of_ncard_eighteen
   obtain ⟨v, hcases⟩ := f4_rank_le_two_component_shape
     (p := 5) (by norm_num) hNΩ (a := a) hap i h2
   rcases hcases with ⟨j, hj⟩ | hlong | hshort | hb2
-  · rw [hj, ncard_image_smul, ncard_pair j] at h18
+  · rw [hj, ncard_image_smul, RCKRP.spB2_ncard_pair j] at h18
     omega
   · rw [hlong, ncard_image_smul, ncard_long] at h18
     omega
   · rw [hshort, ncard_image_smul, ncard_short] at h18
     omega
-  · rw [hb2, ncard_image_smul, ncard_b2] at h18
+  · rw [hb2, ncard_image_smul, LieCore.l10lG3_card_b2LeviRoots] at h18
     omega
 
 public theorem compRank_eq_three_and_shape_of_ncard_eighteen

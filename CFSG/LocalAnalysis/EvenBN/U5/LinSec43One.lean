@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.U5.LinSec42E
 public import CFSG.LocalAnalysis.EvenBN.U5.LinNaturalSection
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 
@@ -28,7 +29,7 @@ theorem lin_comm_Bc_Kt {b y : G} (hb : b ∈ c.Bc) (hy : y ∈ c.Kt) :
   obtain ⟨-, hinf, -⟩ := lin_s12 hl k c
   have hyL : y ∈ d.L₁ := lin_Kt_le_L₁ hl k c hy
   have hbL : b ∈ d.L₁ := lin_D_le_L₁ hl k c (lin_Bc_le_D hl k c hb)
-  have hyKt : y ∈ d.F ⊔ c.Kt := mem_sup_right hy
+  have hyKt : y ∈ d.F ⊔ c.Kt := Subgroup.mem_sup_right hy
   have h1 : y * b * y⁻¹ * b⁻¹ ∈ d.F ⊔ c.Kc :=
     mul_mem ((mem_normalizer_iff.1 (lin_L₁_le_normalizer_FK hl k c hyL) b).1
       (lin_Bc_le_FK hl k c hb)) (inv_mem (lin_Bc_le_FK hl k c hb))
@@ -41,7 +42,7 @@ theorem lin_comm_Bc_Kt {b y : G} (hb : b ∈ c.Bc) (hy : y ∈ c.Kt) :
   rwa [hinf] at this
 
 theorem lin_map_conj_t_M₁ : d.M₁.map (MulAut.conj d.t).toMonoidHom = d.M₁ :=
-  map_conj_eq_of_mem_normalizer hl.hyp.t_mem_normalizer_M₁
+  map_conj_eq_of_mem_normalizer' hl.hyp.t_mem_normalizer_M₁
 
 theorem lin_natural_Bt : IsNaturalSection (d.M₁ ⊓ c.Kt) c.Bt d.F c.k := by
   obtain ⟨-, -, hnat⟩ := lin_s12 hl k c
@@ -59,7 +60,7 @@ theorem lin_inf_centralizer_Bc (h42 : c.Sec42) {b : G} (hb : b ∈ c.Bc) (hbt : 
   have hFcent : ∀ f₀ ∈ d.F, ∀ x ∈ d.D, f₀ * x = x * f₀ := fun f₀ hf₀ x hx =>
     mem_centralizer_iff.1 (lin_D_le_centralizer_F hl k c hx) f₀ hf₀
   have hBcomm : ∀ x ∈ c.Bc, ∀ y ∈ c.Bc, x * y = y * x := fun x hx y hy =>
-    LinearThree.comm_of_isElemAbelian (CFSG.Open.isElemAbelian_of_isElementaryAbelian
+    RankThreeTheoremC.parity_comm (CFSG.Open.isElemAbelian_of_isElementaryAbelian
       (h := h42.elem)) hx hy
   apply le_antisymm
   · rintro x ⟨hxD, hxc⟩

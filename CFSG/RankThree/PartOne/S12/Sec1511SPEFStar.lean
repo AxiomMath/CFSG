@@ -27,15 +27,6 @@ theorem pCore_eq_bot_of_spe {p : ℕ} (hp : p.Prime) {Y : Subgroup H}
   rw [Subgroup.normalizer_eq_top] at hn
   exact (hY.conj g).1 (top_le_iff.1 hn)
 
-theorem le_pPrimeCore_of_isSubnormal_p {p : ℕ} [Fact p.Prime] {N : Subgroup H} (hN : N.IsSubnormal)
-    (hcop : Nat.Coprime p (Nat.card N)) : N ≤ pPrimeCore p H := by
-  have htop : pPrimeCore p N = ⊤ :=
-    top_unique (le_sSup ⟨inferInstance, by rwa [Subgroup.card_top]⟩)
-  have h := CFSG.LocalCores.prime_set_core_subnormal_intersection {q : Nat.Primes | q.val ≠ p} hN
-  rw [← pPrimeCore_eq_piCore, ← pPrimeCore_eq_piCore, htop, ← MonoidHom.range_eq_map,
-    Subgroup.range_subtype] at h
-  exact inf_eq_left.mp h.symm
-
 theorem p_dvd_card_component {p : ℕ} [Fact p.Prime] (hO : pPrimeCore p H = ⊥) {K : Subgroup H}
     (hK : IsComponent K) : p ∣ Nat.card K := by
   by_contra h

@@ -106,7 +106,7 @@ theorem uc22ine229_s13xn_false_setup4 (hSE : StronglyEmbeddedFive)
     Subgroup.mem_inf.mpr ⟨hyN, hyM⟩
   have hJ := PartTwo.s13_Layer13_inf_centralizer_eq_bot
     (PartTwo.s13_normalSimple hThin (UC6.dataOfSetup4 hS4 hU S) hS)
-    (PartTwo.s13_barImage_isComponent hL)
+    (uc22p22l_barImage_isComponent hL)
   have hr : 1 < CFSG.Open.pRank p (normalizer (B : Set G) ⊓ (UC6.dataOfSetup4 hS4 hU S).M) := by
     have h1 := uc22s13xm_succ_le_pRank (M := (UC6.dataOfSetup4 hS4 hU S).M)
       (K := normalizer (B : Set G) ⊓ (UC6.dataOfSetup4 hS4 hU S).M) hpp hp2 inf_le_right hJ

@@ -32,10 +32,10 @@ public theorem theorem_8_2_a
     ⟨_hsolvM, hoddM, _hMF, _hMFne, _hMFM, _hUne, hcomp, _hU1leU, _hU1comm,
       _hU1norm, _hcent, hU0leU, hexpU0U, hFrob⟩
   have hU0leM : U0 ≤ M := hU0leU.trans hcomp.2.1
-  have hU0_odd : Odd (Nat.card U0) := odd_of_card_dvd hoddM (Subgroup.card_dvd_of_le hU0leM)
+  have hU0_odd : Odd (Nat.card U0) := Odd.of_dvd_nat hoddM (Subgroup.card_dvd_of_le hU0leM)
   let S : Subgroup G := MF ⊔ U0
   have hU0sub_odd : Odd (Nat.card (U0.subgroupOf S)) := by
-    simpa [S, natCard_subgroupOf_eq U0 S le_sup_right] using hU0_odd
+    simpa [S, rankThree_card_subgroupOf_eq U0 S le_sup_right] using hU0_odd
   have hZ : IsZGroup (U0.subgroupOf S) :=
     isZGroup_of_frobenius_complement_of_odd
       (K := MF.subgroupOf S) (R := U0.subgroupOf S) hFrob hU0sub_odd
@@ -43,7 +43,7 @@ public theorem theorem_8_2_a
     calc
       Nat.card U0 = Nat.card (U0.subgroupOf S) := by
         symm
-        exact natCard_subgroupOf_eq U0 S le_sup_right
+        exact rankThree_card_subgroupOf_eq U0 S le_sup_right
       _ = Monoid.exponent (U0.subgroupOf S) := by
         let : IsZGroup (U0.subgroupOf S) := hZ
         exact (IsZGroup.exponent_eq_card (U0.subgroupOf S)).symm

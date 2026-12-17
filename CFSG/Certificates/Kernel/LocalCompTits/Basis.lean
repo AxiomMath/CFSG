@@ -3,6 +3,8 @@ module
 public import CFSG.Certificates.Kernel.LocalCompTits.Bsearch
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
 import CFSG.Certificates.Kernel.Spor.TBfsSound
+import CFSG.Init.Data.List.Basic
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -97,20 +99,9 @@ private theorem good_insK {t v : Nat} {ps : List (Nat × Nat)} (hg : Good ps)
   · exact h
   · exact hg y hy
 
-private theorem bit_eq (v b : Nat) : (Nat.land (Nat.shiftRight v b) 1 = 1) ↔ v.testBit b = true := by
-  rw [Nat.testBit_eq_decide_div_mod_eq]
-  simp only [decide_eq_true_eq]
-  change (v >>> b &&& 1 = 1) ↔ _
-  rw [Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow]
-
-private theorem bit_eq' (v b : Nat) :
-    Nat.beq (Nat.land (Nat.shiftRight v b) 1) 1 = true ↔ v.testBit b = true := by
-  rw [Nat.beq_eq]
-  exact bit_eq v b
-
 private theorem redK_cons (b p : Nat) (ps : List (Nat × Nat)) (v : Nat) :
     redK ((b, p) :: ps) v = redK ps (if v.testBit b = true then v ^^^ p else v) := by
-  simp only [redK, CFSG.KS.Raw.Orb.nIf_eq, bit_eq']
+  simp only [redK, SlpM.chk_nIf, OrbRow.lvBit_iff]
   rfl
 
 private theorem redK_lt {ps : List (Nat × Nat)} (hg : Good ps) :
@@ -171,7 +162,7 @@ private theorem redK_clear {ps : List (Nat × Nat)} (hs : Sorted ps) (hg : Good 
 private theorem topK_eq : ∀ (c v : Nat), v < 2 ^ c → v ≠ 0 → topK c v = v.log2
   | 0, v, h, h0 => by simp at h; omega
   | c + 1, v, h, h0 => by
-    simp only [topK, CFSG.KS.Raw.Orb.nIf_eq, bit_eq']
+    simp only [topK, SlpM.chk_nIf, OrbRow.lvBit_iff]
     by_cases hv : v.testBit c = true
     · rw [ite_eq_left hv]
       have h2 := Nat.ge_two_pow_of_testBit hv
@@ -187,11 +178,6 @@ private theorem topK_eq : ∀ (c v : Nat), v < 2 ^ c → v ≠ 0 → topK c v = 
 
 private def stepb (piv : Array Nat) (b v : Nat) : Nat :=
   if (v.testBit b && piv[b]! != 0) = true then v ^^^ piv[b]! else v
-
-private theorem foldr_range_succ' (f : Nat → Nat → Nat) (M s : Nat) :
-    (List.range (M + 1)).foldr f s = (List.range M).foldr f (f M s) := by
-  rw [List.range_succ, List.foldr_append]
-  rfl
 
 private theorem foldl_desc (g : Nat → Nat → Nat) : ∀ n s,
     (List.range n).foldl (fun s k => g (n - 1 - k) s) s = (List.range n).foldr g s
@@ -284,15 +270,6 @@ private theorem inner_eq (piv : Array Nat) (v0 : Nat) :
   have := foldl_desc (stepb piv) 52 v0
   exact this
 
-private theorem get_set! {a : Array Nat} {i j v : Nat} (hj : j < a.size) :
-    (a.set! i v)[j]! = if i = j then v else a[j]! := by
-  rw [Array.set!_eq_setIfInBounds, getElem!_pos _ j (by simp; omega), getElem!_pos a j hj]
-  by_cases e : i = j
-  · subst e
-    simp
-  · rw [Array.getElem_setIfInBounds_ne hj e]
-    simp [e]
-
 private theorem step_rel {piv : Array Nat} {ps : List (Nat × Nat)} (hr : Rel piv ps) (hs : Sorted ps)
     (hg : Good ps) {v0 : Nat} (h0 : v0 < 2 ^ 52) :
     Id.run (forIn (List.range' 0 52) v0 (innerBody piv)) = redK ps v0 ∧
@@ -321,7 +298,7 @@ private theorem step_rel {piv : Array Nat} {ps : List (Nat × Nat)} (hr : Rel pi
     have hsz := hr.1
     rw [lk_insK hnk, get_set! (by omega), hr.2 b hb]
 
-private theorem checks_basis {N : Nat} {TP : Nat → Nat} (hlt : ∀ i < N, TP i < 2 ^ 52) :
+public theorem checks_basis {N : Nat} {TP : Nat → Nat} (hlt : ∀ i < N, TP i < 2 ^ 52) :
     basisIdx (Array.ofFn (n := N) fun i => TP i.val) =
       (basisK TP N 0 [] []).reverse.toArray := by
   rw [basisIdx_eq']
@@ -363,10 +340,6 @@ private theorem checks_basis {N : Nat} {TP : Nat → Nat} (hlt : ∀ i < N, TP i
     · simp [lk, hb]
     · simp
 
-theorem basisIdx_eq {N : Nat} {TP : Nat → Nat} (hlt : ∀ i < N, TP i < 2 ^ 52) :
-    basisIdx (Array.ofFn (n := N) fun i => TP i.val) = (basisK TP N 0 [] []).reverse.toArray :=
-  checks_basis hlt
-
 theorem checkPts_sound {N : Nat} {TP : Nat → Nat} {bv CP : List Nat} {pts : Array Nat}
     (hp : pts = Array.ofFn (n := N) (fun i => TP i.val)) (h : checkK N TP bv CP = true) :
     bv.toArray.map (bsearch pts) = (CP.take bv.length).toArray ∧
@@ -393,7 +366,7 @@ theorem checkPts_sound {N : Nat} {TP : Nat → Nat} {bv CP : List Nat} {pts : Ar
       (basisK TP N 0 [] []).reverse := by
     exact List.drop_left' (by simp)
   rw [e1, e2]
-  refine ⟨?_, basisIdx_eq hlt⟩
+  refine ⟨?_, checks_basis hlt⟩
   rw [← List.map_toArray]
   congr 1
   exact funext fun v => bsearch_ofFn hlt hinc v

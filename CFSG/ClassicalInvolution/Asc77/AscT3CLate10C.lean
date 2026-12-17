@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.KFacts.AutKindsCentral
 public import CFSG.LocalAnalysis.ComponentInitial.DiagonalSemilinear
 public import CFSG.ClassicalInvolution.SL2Facts
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -11,16 +12,6 @@ namespace CFSG.ClassicalInvolution.Asc77.T3CII
 open CFSG.RankThree.PartTwo.KFacts CFSG.GorensteinWalter
   CFSG.ComponentClassification.CatalogueSchreierLinearTwo
 open scoped MatrixGroups
-
-theorem card_sl2_eq {F : Type} [Field F] [Finite F] :
-    Nat.card SL(2, F) = Nat.card F * (Nat.card F ^ 2 - 1) := by
-  classical
-  have := Fintype.ofFinite F
-  have hq : 1 < Fintype.card F := Fintype.one_lt_card
-  rw [Matrix.card_SL_field, Fin.prod_univ_two, Fin.val_zero, Fin.val_one, pow_zero, pow_one,
-    Nat.card_eq_fintype_card, show Fintype.card F ^ 2 - Fintype.card F =
-      Fintype.card F * (Fintype.card F - 1) by rw [Nat.mul_sub_one, sq], ← mul_assoc,
-    Nat.mul_div_cancel _ (by omega), mul_comm]
 
 theorem card_dvd_mulAut_of_equiv_sl2 {F : Type} [Field F] [Finite F] {p n : ℕ} (hp : p.Prime)
     (hodd : Odd p) (hn : 1 ≤ n) (hF : Nat.card F = p ^ n) (h4 : 4 ≤ Nat.card F)
@@ -100,7 +91,7 @@ theorem card_dvd_eight_of_equiv_sl2 {p f : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (
   have hdvd := card_dvd_mulAut_of_equiv_sl2 (Fact.out : p.Prime) hodd
     (Nat.one_le_iff_ne_zero.mpr hf0) hF (by rw [hF]; omega) e A
   have hP : Nat.card P = p ^ f * ((p ^ f) ^ 2 - 1) := by
-    rw [Nat.card_congr e.toEquiv, card_sl2_eq, hF]
+    rw [Nat.card_congr e.toEquiv, card_specialLinearGroup_two, hF]
   rw [hP] at h3
   have hfodd : Odd f := odd_of_factorization_two_eq_three hodd h3
   rw [hF] at hdvd

@@ -4,6 +4,9 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpSmQ3LBase
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpSmPair
 public import CFSG.ClassicalInvolution.Q3.TA3LeafQ3G2Core
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinSmallM2
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -18,19 +21,19 @@ open CFSG CFSG.Open CFSG.ClassicalInvolution CFSG.Blueprint CFSG.ClassicalInvolu
 theorem leaf_d43 {n : ℕ} : TwinLeafS n fun F _ => LieModel F .trialityD4 0 3 1 :=
   TwinLeafS.of_no fun Y _ _ R S t h _ hm => by
     have := h.core.simple
-    have hTn : (genFittingFStar Y).Normal := genFittingFStar_normal Y
+    have hTn : (genFittingFStar Y).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal Y
     have hC : Subgroup.centralizer ((genFittingFStar Y : Subgroup Y) : Set Y) = ⊥ :=
-      Nobq.centralizer_genFittingFStar_eq_bot h.core.nonab
+      centralizer_genFittingFStar_eq_bot h.core.nonab
     obtain ⟨htN, s, hsK, hsN, hs4⟩ := exists_u1_of_outTwoCyclic h hC
       (outTwoCyclic_trialityD4 (by decide)
-        (Q5G2D4.chevalleyExceptionalModel_of_lieModel hm (by decide) (by decide) (by decide)))
+        (LocalAnalysis.GLTheoremA.I1431C2.u42Exc_chevalleyExceptionalModel hm (by decide) (by decide) (by decide)))
     have ht : orderOf (⟨t, htN⟩ : genFittingFStar Y) = 2 := by
       rw [Subgroup.orderOf_mk]; exact h.core.datum.order
     obtain ⟨F₁, F₂, _, _, _, _, Sh, hc₁, hc₂, hz⟩ :=
       GH74.GLS.IVK.GHInv.exists_shape_D4 Nat.prime_three (by decide) hm _ ht
     have hF₂ : Nat.card F₂ = 3 := by rw [hc₂, pow_one]
     have hF₁ : Nat.card F₁ = 27 := by rw [hc₁]; norm_num
-    have h3 : (3 : F₂) = 0 := LieType.HighestRoot.three_eq_zero hF₂
+    have h3 : (3 : F₂) = 0 := three_eq_zero_of_card hF₂
     have hzt : ((Sh.z : genFittingFStar Y) : Y) = t := by rw [hz]
     set P := Q3Sh.toCentShape htN Sh hzt h3 (two_ne_zero_of_three h3) with hP
     have hAq : CFSG.IsQuasisimple ↥P.A :=

@@ -81,3 +81,18 @@ structure EvenSL2BlockOutput (X R V : Subgroup G) (hX : X ≤ Subgroup.normalize
       EvenSL2BlockOutput X R V hS.reduced.2.1 n r Lc
 
 end CFSG.QuasithinUnique.Setup.Lift
+
+end
+
+namespace CFSG.QuasithinUnique.Setup.Lift.PieceDel
+open CFSG.QuasithinUnique
+open CFSG.QuasithinUnique.Setup
+open scoped commutatorElement
+variable {G : Type} [Group G]
+
+public theorem modComm_le_V (V : Subgroup G) (A : Subgroup (MulAut V)) : modComm V A ≤ V := by
+  refine (Subgroup.closure_le _).2 ?_
+  rintro g ⟨a, -, v, rfl⟩
+  exact V.mul_mem (a v).2 (V.inv_mem v.2)
+
+end CFSG.QuasithinUnique.Setup.Lift.PieceDel

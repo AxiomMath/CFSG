@@ -44,7 +44,6 @@ public import CFSG.RankThree.PartOne.FOC.PSLLie
 public import CFSG.RankThree.PartOne.FOCD.G2OddQPlus
 public import CFSG.RankThree.PartOne.FOCD.PRank
 public import CFSG.RankThree.PartOne.KC.UnitaryDefining
-public import CFSG.RankThree.PartOne.KD4T.Certs
 public import CFSG.RankThree.PartOne.N143.LowTwoRankSplit
 public import CFSG.RankThree.PartOne.N143.SectionCenter
 public import CFSG.RankThree.PartOne.N143.SectionRankBound
@@ -76,14 +75,14 @@ public import CFSG.RankThree.PartTwo.Sec4.Item4Res6ProofL364
 public import CFSG.RankThree.PartTwo.Sec4.Item4Res6ProofSeitzOther
 public import CFSG.RankThree.PartTwo.Sec4.Item4Res6ProofSeitzRest
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434RowsProofSeitzSz
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
 public import CFSG.Sporadic.Schreier.J4SNoCompCover
 public import Certificates.Certificate17002
 public import Certificates.Certificate17951
 public import Certificates.Certificate8160
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
 
 set_option linter.unusedSectionVars false
 
@@ -113,7 +112,7 @@ theorem cen_le_closure_classX_odd (P : D4ParOdd ℓ f X σ) {E : Subgroup (MulAu
   have hbxC : b * x = x * b := by
     apply hinj
     rw [map_mul, map_mul]
-    exact comm_of_isElemAbelian hE hbE hx
+    exact StandardType.a8nr_comm_of_mem hE hbE hx
   have ha'x : b ∉ Subgroup.zpowers x := by
     rintro ⟨k, rfl⟩
     exact hbx ⟨k, by rw [map_zpow]⟩
@@ -132,7 +131,7 @@ theorem cen_le_closure_classX_odd (P : D4ParOdd ℓ f X σ) {E : Subgroup (MulAu
       y ∉ Subgroup.zpowers (MulAut.conj x : MulAut (C0 σ)) ∧ y l = l} := by
     refine (layer_le_closure_fixed_odd P hE hcard hx hx1 hxX).trans (Subgroup.closure_mono ?_)
     rintro l ⟨hl, hrest⟩
-    exact ⟨layerSub_le_self _ hl, hrest⟩
+    exact ⟨Subgroup.commutator_le_self _ hl, hrest⟩
   have hΓ : ∀ l ∈ cenX σ x, l * b = b * l → l ∈ Subgroup.closure {l | l ∈ cenX σ x ∧
       ∃ y ∈ E, y ∉ Subgroup.zpowers (MulAut.conj x : MulAut (C0 σ)) ∧ y l = l} := by
     intro l hl hlb

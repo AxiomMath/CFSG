@@ -5,6 +5,9 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ParabCommGTwoModel
 import CFSG.LocalAnalysis.StandardType.GGRecipeFieldExcLangCore
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabAutIrrG2
 public import CFSG.Blueprint.Catalog
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Star.Rat
 
 public section
 
@@ -93,7 +96,7 @@ private theorem orderOf_g2FieldHom_dvd_orderOf {K : Type} [Field K] [Finite K] [
     (CFSG.RankThree.PartTwo.KFacts.g2FieldHom K σ ^ i) g).prod with hg''
   have hden : α ^ n = MulAut.conj g'' *
       CFSG.RankThree.PartTwo.KFacts.g2FieldHom K (σ ^ n) := by
-    rw [hgσ, CFSG.RankThree.PartOne.KE.conj_mul_pow_aut, ← map_pow]
+    rw [hgσ, conj_mul_pow_aut, ← map_pow]
   have hn1 : α ^ n = 1 := by rw [hn, pow_orderOf_eq_one]
   have hinner' : CFSG.RankThree.PartTwo.KFacts.IsInnerAut
       (CFSG.RankThree.PartTwo.KFacts.g2FieldHom K (σ ^ n)) := by
@@ -165,7 +168,7 @@ private theorem exists_frobenius_pow_zpowers_eq {K : Type} [Field K] [Finite K] 
   set T := φ ^ e with hTdef
   have hT : ∀ c, T c = c ^ (2 ^ e) := by
     intro c
-    rw [hTdef, CFSG.LieType.Chevalley.ringEquiv_pow_apply]
+    rw [hTdef, ringAut_pow_apply]
     have hit : ∀ n : ℕ, (⇑φ)^[n] c = c ^ (2 ^ n) := by
       intro n
       induction n with
@@ -230,7 +233,7 @@ private theorem exists_conj_g2FieldHom_of_order {K : Type} [Field K] [Finite K] 
     with hg'def
   have hαt : α ^ t = MulAut.conj g' *
       CFSG.RankThree.PartTwo.KFacts.g2FieldHom K T := by
-    rw [hgσ, CFSG.RankThree.PartOne.KE.conj_mul_pow_aut, ← map_pow, ht]
+    rw [hgσ, conj_mul_pow_aut, ← map_pow, ht]
   obtain ⟨htuα, hαtp⟩ := pow_eq_one_and_pow_eq_of_zpowers hαord ht hu
   obtain ⟨c, hc⟩ :=
     exists_conj_g2FieldHom_of_lang (f := f) (e := e) (p := orderOf σ) hKf hK4 he1 hp1
@@ -254,21 +257,6 @@ private theorem exists_conj_g2FieldHom_of_order {K : Type} [Field K] [Finite K] 
     _ = MulAut.conj c⁻¹ *
           CFSG.RankThree.PartTwo.KFacts.g2FieldHom K (T ^ u) *
           (MulAut.conj c⁻¹)⁻¹ := by rw [← map_pow]
-
-private theorem exists_card_eq_two_pow_of_four_le_card {K : Type} [Field K] [Finite K]
-    [CharP K 2] (hK : 4 ≤ Nat.card K) :
-    ∃ f : ℕ, 2 ≤ f ∧ Nat.card K = 2 ^ f := by
-  let : Fintype K := Fintype.ofFinite K
-  obtain ⟨n, -, hcard⟩ := FiniteField.card K 2
-  have hcard' : Nat.card K = 2 ^ (n : ℕ) := by
-    rw [Nat.card_eq_fintype_card]
-    exact hcard
-  refine ⟨(n : ℕ), ?_, hcard'⟩
-  have h4 : 4 ≤ 2 ^ (n : ℕ) := by rw [← hcard']; exact hK
-  have h2 : 2 ^ 2 ≤ 2 ^ (n : ℕ) := by
-    calc 2 ^ 2 = 4 := by norm_num
-      _ ≤ 2 ^ (n : ℕ) := h4
-  exact (Nat.pow_le_pow_iff_right (by norm_num : 1 < 2)).mp h2
 
 private theorem eq_one_of_eq_conj_mul_g2FieldHom_of_field_eq_one {K : Type} [Field K]
     {α : MulAut (CFSG.Blueprint.Chevalley.adjointGroup .G2 K)}
@@ -313,7 +301,7 @@ theorem oddAutSylowFixAt_g2 {K : Type} [Field K] [Finite K] [CharP K 2] (hK : 4 
     {Y : Type} [Group Y] [Finite Y] (e : Y ≃* CFSG.Blueprint.AdjointQuotient .G2 K) {r : ℕ}
     (hr : r.Prime) (hr5 : 5 ≤ r) : OddAutSylowFixAt r Y := by
   classical
-  obtain ⟨f, hf2, hKf⟩ := exists_card_eq_two_pow_of_four_le_card hK
+  obtain ⟨f, hf2, hKf⟩ := exists_card_eq_two_pow_of_four_le hK
   let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   let : Finite ↥(CFSG.Blueprint.Chevalley.adjointGroup .G2 K) :=
     CFSG.LieType.Chevalley.generated_group_finite .G2 K

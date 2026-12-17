@@ -15,16 +15,6 @@ variable {K : Type} [Field K] [Finite K] (f : ℕ) [CharP K 2]
   okL p L := p ⊓ Vsub 4 3 = ⊥ ∧ (L ⊓ Vsub 4 3) ⊓ sgS K f 4 (L ⊓ Vsub 4 3) = ⊥
 
 omit [Finite K] [CharP K 2] in
-private theorem plh_mem_Vsub_three_iff (v : Fin 4 → K) : v ∈ Vsub 4 3 ↔ v 3 = 0 := by
-  constructor
-  · intro hv
-    exact hv 3 (by norm_num)
-  · intro hv j hj
-    have hj3 : j = 3 := Fin.ext (by omega)
-    subst hj3
-    exact hv
-
-omit [Finite K] [CharP K 2] in
 private theorem plh_tailProj_mem_Vsub_three_iff (v : Fin 4 → K) :
     tailProj v ∈ Vsub 4 3 ↔ v ∈ Vsub 4 3 := by
   rw [plh_mem_Vsub_three_iff, plh_mem_Vsub_three_iff]
@@ -37,12 +27,6 @@ private theorem plh_comap_Vsub_three :
   ext v
   rw [Submodule.mem_comap]
   exact plh_tailProj_mem_Vsub_three_iff v
-
-omit [Finite K] [CharP K 2] in
-private theorem plh_map_tailProj_le_Vtail (A : Submodule K (Fin 4 → K)) :
-    A.map tailProj ≤ Vtail := by
-  rintro w ⟨a, -, rfl⟩
-  exact tailProj_mem a
 
 private theorem plh_tailProj_sgv (v : Fin 4 → K) :
     tailProj (sgv K f 4 v) = sgv K f 4 (tailProj v) := by
@@ -57,24 +41,6 @@ private theorem plh_sgS_comap_tailProj (X : Submodule K (Fin 4 → K)) :
   ext v
   simp only [sgS, Submodule.mem_comap]
   rw [plh_tailProj_sgv]
-
-omit [Finite K] [CharP K 2] in
-private theorem plh_comap_eq_Vsub_iff {Z : Submodule K (Fin 4 → K)} (hZ : Z ≤ Vtail) :
-    Z.comap tailProj = Vsub 4 1 ↔ Z = ⊥ := by
-  constructor
-  · intro h
-    rw [eq_bot_iff]
-    intro z hz
-    have hz1 : z ∈ Vsub 4 1 := by
-      have hzmem : z ∈ Z.comap tailProj := by
-        rw [Submodule.mem_comap, tailProj_of_mem (hZ hz)]
-        exact hz
-      rwa [h] at hzmem
-    have hmem : z ∈ (Vtail : Submodule K (Fin 4 → K)) ⊓ Vsub 4 1 := ⟨hZ hz, hz1⟩
-    rw [Vtail_inf_Vsub] at hmem
-    simpa using hmem
-  · intro h
-    rw [h, Submodule.comap_bot, ker_tailProj]
 
 omit [Finite K] [CharP K 2] in
 private theorem plh_inf_Vsub_three_iff_map {X : Submodule K (Fin 4 → K)}
@@ -124,7 +90,7 @@ private theorem plh_key121 (L : Submodule K (Fin 4 → K)) :
   have hstep : (L ⊓ Vsub 4 3) ⊔ Vsub 4 1 =
       (L.map tailProj ⊓ Vsub 4 3).comap tailProj := hmod.trans hcomap
   have hMle : L.map tailProj ⊓ Vsub 4 3 ≤ Vtail :=
-    inf_le_left.trans (plh_map_tailProj_le_Vtail L)
+    inf_le_left.trans (plh_map_le_Vtail L)
   have hZle : (L.map tailProj ⊓ Vsub 4 3) ⊓
       sgS K f 4 (L.map tailProj ⊓ Vsub 4 3) ≤ Vtail :=
     inf_le_left.trans hMle

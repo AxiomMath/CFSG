@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.S152Y14
 public import CFSG.Quasithin.EmptyFaithful.S152NAbs
 public import CFSG.Quasithin.EmptyFaithful.S152Y03
 public import CFSG.Quasithin.EmptyFaithful.S152Y13
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
@@ -19,20 +20,6 @@ variable {G : Type} [Group G] [Finite G]
 section Small
 
 variable {Γ : Type*} [Group Γ]
-
-theorem exists_involution_of_equiv_dihedral' {A : Subgroup Γ} {n : ℕ} [NeZero n]
-    (e : ↥A ≃* DihedralGroup n) : ∃ u ∈ A, u ^ 2 = 1 ∧ u ≠ 1 := by
-  refine ⟨((e.symm (DihedralGroup.sr 0) : ↥A) : Γ), (e.symm (DihedralGroup.sr 0)).2, ?_, ?_⟩
-  · have h : e.symm (DihedralGroup.sr 0) ^ 2 = 1 := by
-      rw [← map_pow, pow_two, DihedralGroup.sr_mul_self, map_one]
-    exact congrArg Subtype.val h
-  · intro h1
-    have h2 : e.symm (DihedralGroup.sr 0) = 1 := Subtype.ext h1
-    have h3 : DihedralGroup.sr (0 : ZMod n) = 1 := by
-      have := congrArg e h2
-      simpa using this
-    rw [DihedralGroup.one_def] at h3
-    cases h3
 
 theorem exists_involution_of_ne_bot [Finite Γ] {P : Subgroup Γ} (hP : IsPGroup 2 P) (hne : P ≠ ⊥) :
     ∃ b ∈ P, b ≠ 1 ∧ b ^ 2 = 1 := by
@@ -78,12 +65,12 @@ theorem involution_mem_mBar0 (h : Data T Mc M)
   have hM0le := mBar0_le T Mc M
   have hnorm := mBar0_normalized T Mc M
   rcases hc with ⟨-, hA, ⟨e⟩⟩ | ⟨-, ⟨e⟩, ⟨e'⟩⟩ | ⟨-, ⟨e⟩, hT, -⟩
-  · obtain ⟨u, hu, hu2, hu1⟩ := exists_involution_of_equiv_dihedral' e
+  · obtain ⟨u, hu, hu2, hu1⟩ := exists_involution_of_equiv_dihedral e
     refine involution_mem_of_card hsyl ?_ hM0le hnorm hu hu2 hu1
     have : Nat.card (autOn M (V154 T Mc M)) = 6 := by
       rw [hA, Nat.card_congr e.toEquiv, DihedralGroup.nat_card]
     omega
-  · obtain ⟨u, hu, hu2, hu1⟩ := exists_involution_of_equiv_dihedral' e
+  · obtain ⟨u, hu, hu2, hu1⟩ := exists_involution_of_equiv_dihedral e
     refine involution_mem_of_card hsyl ?_ hM0le hnorm hu hu2 hu1
     have : Nat.card (autOn M (V154 T Mc M)) = 18 := by
       rw [Nat.card_congr e'.toEquiv, Nat.card_prod, DihedralGroup.nat_card]
@@ -91,7 +78,7 @@ theorem involution_mem_mBar0 (h : Data T Mc M)
         rw [Nat.card_eq_fintype_card]; rfl
       rw [this]
     omega
-  · obtain ⟨u, hu, hu2, hu1⟩ := exists_involution_of_equiv_dihedral' e
+  · obtain ⟨u, hu, hu2, hu1⟩ := exists_involution_of_equiv_dihedral e
     have huniq : ∀ a ∈ autOn T (V154 T Mc M), ∀ b ∈ autOn T (V154 T Mc M), a ^ 2 = 1 →
         b ^ 2 = 1 → a ≠ 1 → b ≠ 1 → a = b := by
       have key : ∀ {n : ℕ} (f : ↥(autOn T (V154 T Mc M)) ≃* Multiplicative (ZMod n)),

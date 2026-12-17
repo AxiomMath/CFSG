@@ -2,22 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.ClassicalPosition.FEPSU
 import all CFSG.LocalAnalysis.StandardType.ClassicalPosition.FEPSU
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
 namespace CFSG.StandardType.ClassicalPosition
 
 open CFSG.LieType.Universal
-
-private lemma rckRPfeu_commutator_self_of_isPerfect {G : Type} [Group G] {H : Subgroup G}
-    (hperf : Group.IsPerfect ↥H) : ⁅H, H⁆ = H := by
-  have hmap : (commutator ↥H).map H.subtype = H := by
-    rw [Group.isPerfect_def.mp hperf, Subgroup.map_top, Subgroup.range_subtype]
-  have hmap2 : (commutator ↥H).map H.subtype = ⁅H, H⁆ := by
-    show (⁅(⊤ : Subgroup ↥H), (⊤ : Subgroup ↥H)⁆ : Subgroup ↥H).map H.subtype = ⁅H, H⁆
-    rw [Subgroup.map_commutator, Subgroup.map_top, Subgroup.range_subtype]
-  rw [← hmap2]
-  exact hmap
 
 private lemma rckRPfeu_derived_eq {F : Type} [Field F] [Finite F] [CharP F 2]
     {f : ℕ} {n : ℕ} (hc : Nat.card F = (2 ^ f) ^ 2) (S : Set (GL (Fin n) F))
@@ -65,7 +56,7 @@ private lemma rckRPfeu_derived_eq {F : Type} [Field F] [Finite F] [CharP F 2]
       have hle := Subgroup.commutator_mono
         (fePSU_dualPair_unitBlockCentralizer_commutator_le_Geps (f := f) (ε := ε) S)
         (fePSU_dualPair_unitBlockCentralizer_commutator_le_Geps (f := f) (ε := ε) S)
-      rw [rckRPfeu_commutator_self_of_isPerfect hperf, hGG] at hle
+      rw [commutator_eq_self_of_perfect hperf, hGG] at hle
       exact hntU (le_bot_iff.mp hle)
     rw [hGG, hUU]
   · exact fePSU_dualPair_Geps_derived_eq hc S hS hSU hε he heε hpair hεeq d hdeg K hKfr π hπsurj

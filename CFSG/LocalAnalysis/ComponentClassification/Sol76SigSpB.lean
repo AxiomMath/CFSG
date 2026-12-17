@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76SigSpA
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76SigConn
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76SigSplit
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -39,11 +43,11 @@ theorem mem_sup_oddCoreIn_of_forced {R : SigOrientation} (hK : K ∈ kStarCompon
     Nat.coprime_two_left.mp (coprime_card_oddCoreIn N)
   have hOQ : oddCoreIn N ≤ coreActionKernel K := oddCoreIn_le_coreActionKernel hK.1
   have hOQ' : oddCoreIn N ≤ coreActionKernel K' := oddCoreIn_le_coreActionKernel hK'.1
-  have he2' := Sig.sq_eq_one_of_orderOf_eq_two he2
-  have hf2' := Sig.sq_eq_one_of_orderOf_eq_two hf2
+  have he2' := OddStandard.Solomon75.Sec6Fus.sq_eq_one_of_orderOf he2
+  have hf2' := OddStandard.Solomon75.Sec6Fus.sq_eq_one_of_orderOf hf2
   have hP2 : ∀ x ∈ zpowers e ⊔ zpowers f, x ^ 2 = 1 :=
-    FooteLit.sq_eq_one_of_mem_sup (fun y hy => FooteLit.sq_eq_one_of_mem_zpowers he2' hy)
-      (fun y hy => FooteLit.sq_eq_one_of_mem_zpowers hf2' hy) fun x hx y hy => by
+    FooteLit.sq_eq_one_of_mem_sup (fun y hy => Asc75T4.sq_eq_one_of_mem_zpowers he2' hy)
+      (fun y hy => Asc75T4.sq_eq_one_of_mem_zpowers hf2' hy) fun x hx y hy => by
         obtain ⟨i, rfl⟩ := mem_zpowers_iff.mp hx
         obtain ⟨j, rfl⟩ := mem_zpowers_iff.mp hy
         exact (Commute.zpow_zpow hfe.symm i j).eq
@@ -54,7 +58,7 @@ theorem mem_sup_oddCoreIn_of_forced {R : SigOrientation} (hK : K ∈ kStarCompon
       FooteLit.oddCoreIn_le_of_isTwoComponentIn hK'.1
         ((mem_coreActionKernel.mp hwQ').2 f hfK')⟩)
   obtain ⟨c, hc2, hwc, hcP⟩ := exists_involution_mem_coset hOodd
-    (le_normalizer_oddCoreIn N hwN) hw2 hwO (isPGroup_of_sq_eq_one hP2) hPx
+    (le_normalizer_oddCoreIn N hwN) hw2 hwO (OddStandard.Solomon75.isPGroup_two_of_sq hP2) hPx
   have hc : c = w * (w⁻¹ * c) := by group
   have hcN : c ∈ N := by
     rw [hc]
@@ -65,11 +69,11 @@ theorem mem_sup_oddCoreIn_of_forced {R : SigOrientation} (hK : K ∈ kStarCompon
   have hcQ' : c ∈ coreActionKernel K' := by
     rw [hc]
     exact mul_mem hwQ' (hOQ' hwc)
-  have hcK := hX c ⟨⟨hcN, hcQ⟩, hcQ'⟩ hc2 (hcP e (mem_sup_left (mem_zpowers e))).symm
-    (hcP f (mem_sup_right (mem_zpowers f))).symm
+  have hcK := hX c ⟨⟨hcN, hcQ⟩, hcQ'⟩ hc2 (hcP e (Subgroup.mem_sup_left (mem_zpowers e))).symm
+    (hcP f (Subgroup.mem_sup_right (mem_zpowers f))).symm
   have hw : w = c * (w⁻¹ * c)⁻¹ := by group
   rw [hw]
-  exact mul_mem (mem_sup_left hcK.1) (mem_sup_right (inv_mem hwc))
+  exact mul_mem (Subgroup.mem_sup_left hcK.1) (Subgroup.mem_sup_right (inv_mem hwc))
 
 theorem exists_sq_mem_coset_of_three_le {R : SigOrientation} (hK : K ∈ kStarComponents N)
     (hK' : K' ∈ kStarComponents N) (hne : K ≠ K') (hR : R G N K K') (hR' : R G N K' K)
@@ -96,7 +100,7 @@ theorem exists_sq_mem_coset_of_three_le {R : SigOrientation} (hK : K ∈ kStarCo
   have hak : a = k * w := by rw [hw, mul_inv_cancel_left]
   have hwKO : w ∉ K ⊔ oddCoreIn N := fun h => haKO (by
     rw [hak]
-    exact mul_mem (mem_sup_left hkK) h)
+    exact mul_mem (Subgroup.mem_sup_left hkK) h)
   have hkw : Commute (QuotientGroup.mk' (pPrimeCore 2 ↥N) ⟨k, hkN⟩)
       (QuotientGroup.mk' (pPrimeCore 2 ↥N) ⟨w, hwN⟩) :=
     commute_mk_of_mem_coreActionKernel hK.1 hkK hwQ
@@ -132,7 +136,7 @@ theorem exists_sq_mem_coset_of_three_le {R : SigOrientation} (hK : K ∈ kStarCo
       have e : w ^ 2 = (k⁻¹ * k⁻¹) * ((w * w)⁻¹ * (k⁻¹ * k⁻¹))⁻¹ := by group
       rw [e]
       exact mul_mem (hOK hyO) (inv_mem hyw)
-    have hwO : w ∉ oddCoreIn N := fun h => hwKO (mem_sup_right h)
+    have hwO : w ∉ oddCoreIn N := fun h => hwKO (Subgroup.mem_sup_right h)
     exact hwKO (mem_sup_oddCoreIn_of_forced hK hK' hne hR hR' heK he2 hfK' hf2 hfe hF hwN hwQ
       hwQ' hw2 hwO)
   · refine ⟨w, hwN, hwQ, hwQ', ?_, hwKO⟩
@@ -158,14 +162,14 @@ theorem false_of_sq_mem_coset {R : SigOrientation} (hK : K ∈ kStarComponents N
       have hrank := two_le_pRank_inf_centralizer hK hf2' hfQ
       have hbY : b ∈ K ⊓ centralizer ((zpowers f : Subgroup G) : Set G) := by
         refine mem_inf.mpr ⟨hbK, ?_⟩
-        rw [Sig.centralizer_zpowers_eq]
+        rw [centralizer_zpowers']
         exact mem_centralizer_singleton_iff.mpr hbf
       obtain ⟨F, hFY, hF4, hbF⟩ := exists_isKleinFour_mem hrank hbY hb2
       obtain ⟨s, hsF, hsz⟩ := exists_not_mem_zpowers_of_isKleinFour hF4 hbF
       have hs1 : s ≠ 1 := fun h => hsz (h ▸ one_mem _)
       have hsC := (hFY hsF).2
-      rw [Sig.centralizer_zpowers_eq] at hsC
-      refine ⟨s, (hFY hsF).1, orderOf_eq_two_of_isKleinFour hF4 hsF hs1,
+      rw [centralizer_zpowers'] at hsC
+      refine ⟨s, (hFY hsF).1, Walter.Bender44.orderOf_eq_two_of_isKleinFour hF4 hsF hs1,
         fun h => hsz (h ▸ mem_zpowers b), comm_of_isKleinFour hF4 s hsF b hbF,
         mem_centralizer_singleton_iff.mp hsC, ?_⟩
       rw [heb]
@@ -204,7 +208,7 @@ theorem false_of_sq_mem_coset {R : SigOrientation} (hK : K ∈ kStarComponents N
     rw [hwx₀]
     have e : k⁻¹ * x₀ = (k⁻¹ * y) * (y⁻¹ * x₀) := by group
     rw [e]
-    exact mul_mem (mem_sup_left (mul_mem (inv_mem hkK) hy)) (mem_sup_right h))
+    exact mul_mem (Subgroup.mem_sup_left (mul_mem (inv_mem hkK) hy)) (Subgroup.mem_sup_right h))
   set π := QuotientGroup.mk' (pPrimeCore 2 ↥N) with hπ
   have hx₀π : π ⟨x₀, hx₀N⟩ = π ⟨k, hkN⟩ * π ⟨w, hwN⟩ := by
     rw [← map_mul]
@@ -222,7 +226,7 @@ theorem false_of_sq_mem_coset {R : SigOrientation} (hK : K ∈ kStarComponents N
       Subtype.ext (by
         change b * b = 1
         rw [← sq]
-        exact Sig.sq_eq_one_of_orderOf_eq_two hb2)
+        exact OddStandard.Solomon75.Sec6Fus.sq_eq_one_of_orderOf hb2)
     rw [h1, map_one]
   have hx₀2 : x₀ ^ 2 ∈ oddCoreIn N := by
     have h : π ⟨x₀ * x₀, mul_mem hx₀N hx₀N⟩ = 1 := by
@@ -249,7 +253,7 @@ theorem false_of_sq_mem_coset {R : SigOrientation} (hK : K ∈ kStarComponents N
     hcomm f hfN (commute_mk_of_mem_coreActionKernel hK'.1 hfK' (hKQ' hkK))
       (commute_mk_of_mem_coreActionKernel hK'.1 hfK' hwQ')
   have hEfz : E ≤ centralizer ((zpowers f : Subgroup G) : Set G) := by
-    rw [Sig.centralizer_zpowers_eq]
+    rw [centralizer_zpowers']
     exact hEf
   have hP2 : IsPGroup 2 (E ⊔ zpowers f : Subgroup G) :=
     isPGroup_sup_of_le_centralizer (isPGroup_of_isKleinFour hE) hf2' hEfz
@@ -273,8 +277,8 @@ theorem false_of_sq_mem_coset {R : SigOrientation} (hK : K ∈ kStarComponents N
     rw [e]
     exact inv_mem hx₀x)
   have hEx : E ≤ centralizer ({x} : Set G) := fun y hy =>
-    mem_centralizer_singleton_iff.mpr (hxP y (mem_sup_left hy))
-  have hxf : x * f = f * x := (hxP f (mem_sup_right (mem_zpowers f))).symm
+    mem_centralizer_singleton_iff.mpr (hxP y (Subgroup.mem_sup_left hy))
+  have hxf : x * f = f * x := (hxP f (Subgroup.mem_sup_right (mem_zpowers f))).symm
   have hconn := involutionGraph_preconnected_of_central hK' (isPGroup_of_isKleinFour hE)
     (hEK.trans hKQ') hbK' hb2 hbQ'
   exact hF.1 hR (Or.inr (Or.inr ⟨E, hE, hEK, heE, hfE, hconn, f, x, hfE, hf2, hxN, hxQ', hx2,

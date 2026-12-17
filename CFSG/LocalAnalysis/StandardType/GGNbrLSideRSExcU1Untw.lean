@@ -17,6 +17,7 @@ import CFSG.HardMathSupport.Timmesfeld.LangTorus.Assembly
 import CFSG.HardMathSupport.Timmesfeld.LangTorus.PlanesSetup
 import CFSG.HardMathSupport.Timmesfeld.LocalTwo.ExcInnerTorus
 import CFSG.HardMathSupport.Timmesfeld.LocalTwo.LangFrame
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -126,7 +127,7 @@ private theorem ggNbrLSideRSExcU1Untw_model
       exact FiniteField.pow_card c
     change Units.map (entrywiseHom (iterateFrobenius L ℓ (f : ℕ))) (baseChangeGL ι₁ y) =
       baseChangeGL ι₁ y
-    rw [CFSG.LieType.Chevalley.units_map_entrywiseHom_eq_baseChangeGL,
+    rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
       CFSG.LieType.Chevalley.baseChangeGL_baseChangeGL, hcomp]
   set u : ModGL τ L := baseChangeGL ι₁ h with hu
   set u' : ModGL τ L := baseChangeGL ι₁ h' with hu'
@@ -139,7 +140,7 @@ private theorem ggNbrLSideRSExcU1Untw_model
     RecipeExcLang.baseChangeGL_mem_adjointGroup_of_mem_inndiag ι₁ w'.2
   have hconj : ∃ g ∈ adjointGroup τ L, g⁻¹ * u * g ∈ torusGroup τ L :=
     exists_conj_torusGroup_of_pow_eq_one Nat.prime_three hmon hℓ3
-      (isAlgebraic_zmod_algebraicClosure_of_finite K ℓ)
+      (OddE6AllInvolution.isAlgebraic_zmod_algebraicClosure K ℓ)
       (RecipeExcLang.baseChangeGL_mem_adjointGroup_of_mem_inndiag ι₁ w.2) hu3
   obtain ⟨D, hΦ, hDq, hmem⟩ :=
     exists_langDatum_of_toral_untw (f : ℕ) hf1 hpq hu3 (hFix h) hconj

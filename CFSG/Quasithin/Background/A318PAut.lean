@@ -38,7 +38,7 @@ theorem a318AutFact_of
     by_cases hp3 : p = 3
     · subst hp3
       exact h3 rfl x ⟨k, hk⟩
-    · exact ql p hp (five_le_of_prime hp hp2 hp3) X S hC hSimple (h5 (five_le_of_prime hp hp2 hp3))
+    · exact ql p hp (Nat.Prime.five_le_of_ne_two_of_ne_three hp hp2 hp3) X S hC hSimple (h5 (Nat.Prime.five_le_of_ne_two_of_ne_three hp hp2 hp3))
         hrS hX x ⟨k, hk⟩
   rcases hList with ⟨n, hn5, hn8, ⟨e⟩⟩ | ⟨p₀, hp₀, hp₀2, hL⟩ | ⟨⟨f, hcases⟩ | htits⟩ |
     ⟨n, hn, hm⟩ | ⟨s, hs, ⟨e⟩⟩
@@ -66,7 +66,7 @@ theorem a318AutFact_of
         (fun _ => Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨f, hf, hm⟩)))))
     · exact lieHard (fun h => by subst h; exact ql3 X S hC hSimple ⟨f, hodd, hf, hm⟩ hrS hX)
         (fun _ => Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨f, hodd, hf, hm⟩)))))
-    · exact (key2 (pRank_le_one_suzuki' hm hp hp2)).elim
+    · exact (key2 (QuasithinUnique.Id2519.pRank_le_one_suzuki hm hp hp2)).elim
   ·
     exact key (not_dvd_outer_tits htits hp hp2)
   ·

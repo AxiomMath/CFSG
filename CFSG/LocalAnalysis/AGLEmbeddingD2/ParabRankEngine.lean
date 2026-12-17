@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.RealThreeRank
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.ParabRealThree
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabPrimeTwo
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 

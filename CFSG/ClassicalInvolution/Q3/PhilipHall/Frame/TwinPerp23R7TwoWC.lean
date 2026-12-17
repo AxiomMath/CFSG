@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R7TwoWT
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3Pf67Print
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R7TwoW
 public import CFSG.ClassicalInvolution.SmallCases.A7T22Main
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -22,19 +23,12 @@ section Gen
 
 variable {G : Type} [Group G]
 
-theorem orderOf_eq_four_of_sq {y : G} (h2 : y * y ≠ 1) (h4 : y * y * (y * y) = 1) :
-    orderOf y = 4 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h := orderOf_eq_prime_pow (p := 2) (n := 1) (x := y) (by rw [pow_one, sq]; exact h2)
-    (by rw [show (2 : ℕ) ^ (1 + 1) = 2 + 2 from rfl, pow_add, sq]; exact h4)
-  simpa using h
-
 theorem exists_eq_mul_of_q8 {R₁ R₂ : Subgroup G} (e₁ : ↥R₁ ≃* QuaternionGroup 2)
     (hc : Commutes R₁ R₂) {x a : G} (hx : x ∈ R₁) (hx2 : x * x ≠ 1)
     (hR₂ : ∀ r ∈ R₂, r * r = 1 → r = 1 ∨ r = x * x) (ha : a ∈ R₁ ⊔ R₂)
     (hax : a * x = x * a) (ha2 : a * a = 1) (ha1 : a ≠ 1) (hat : a ≠ x * x) :
     ∃ y ∈ R₂, y * y = x * x ∧ (a = x * y ∨ a = x⁻¹ * y) := by
-  obtain ⟨r₁, hr₁, r₂, hr₂, rfl⟩ := AscE186.exists_mul_of_mem_sup_of_commutes hc ha
+  obtain ⟨r₁, hr₁, r₂, hr₂, rfl⟩ := ModelFacts.TG3.mem_sup_of_commutes hc ha
   have ht : x * x * (x * x) = 1 := sq_sq_eq_one_of_q8 e₁ hx
   have hti : (x * x)⁻¹ = x * x := inv_eq_of_mul_eq_one_right ht
   have hc₁ : r₁ * x = x * r₁ := by
@@ -87,13 +81,6 @@ section Assembly
 variable {n : ℕ} {Y : Type} [Group Y] [Finite Y] {R : Subgroup Y} {S : Sylow 2 R} {t : Y}
   {K' W : Subgroup Y} {u e g : Y}
 
-theorem hyp23Setting_of_cfg (hc : P23Cfg n Y R S t K' W u e g) :
-    CFSG.ClassicalInvolution.Q8P.Asc77.Hyp23Setting (Om R) (tightCore R) K' t := by
-  have hC := CoreData.of_S hc.std.perp.core
-  exact ⟨CFSG.ClassicalInvolution.Q8P.ascStand_of_twinCore hC, hc.std.perp.disc,
-    Inner.isUniqueInvolution_core hC.datum, hc.std.hK', hc.std.hne,
-    hc.std.perp.perp.trans (twinSet_eq_pair hc.std.two hc.std.hK' hc.std.hne)⟩
-
 theorem cx_of_wProd (hc : P23Cfg n Y R S t K' W u e g) (hWP : P23WProd n) :
     ∀ W₁ ∈ WSet (Om R), t ∈ W₁ → ∀ R₁ R₂ : Subgroup Y, IsSylow2In R₁ (tightCore R) →
       IsSylow2In R₂ K' → Commutes R₁ R₂ → ∀ x ∈ R₁, ∀ y ∈ R₂, x ∈ W₁ → y ∈ W₁ → orderOf x = 4 →
@@ -132,7 +119,7 @@ theorem cent_twin (hc : P23Cfg n Y R S t K' W u e g) (hWP : P23WProd n) {W₁ : 
   swap
   · subst hcm
     exact hat (hR₁.1 (by simpa using ha))
-  have hxx : x * x = t := TwinPerp.sq_eq_of_orderOf_four hzM (hR₁.1 hx) ox
+  have hxx : x * x = t := U4.mul_self_eq_of_orderOf_four hzM (hR₁.1 hx) ox
   have hx2 : x * x ≠ 1 := by rw [hxx]; exact hzM.ne_one
   by_cases hat' : a = t
   · rw [hat']; exact le_sup_right
@@ -163,7 +150,7 @@ theorem centPairs_of_wProd (hc : P23Cfg n Y R S t K' W u e g) (hWP : P23WProd n)
       (Subgroup.centralizer ({u} : Set Y) ⊔ Subgroup.centralizer ({t} : Set Y)) := by
   intro M hM _ J hJ R₁ R₂ hR₁ hR₁M hR₁S hR₂ hR₂J _ hcm a ha haW ha1 ha2
   set H := Subgroup.centralizer ({u} : Set Y) ⊔ Subgroup.centralizer ({t} : Set Y) with hH
-  have hs := hyp23Setting_of_cfg hc
+  have hs := hs_of_cfg hc
   have hC := CoreData.of_S hc.std.perp.core
   have hΩ : HypOmegaGen (Om R) := hC.hyp
   have hK : tightCore R ∈ Om R := CoreAssembly.mem_conjClass_self _
@@ -240,7 +227,7 @@ theorem p23Two_of_wTrans (hE : TwinThmEW.ThmEQ8) (hcit : CIT3Below n)
     (hP : TL4.TightBelowRPlus 3 n) (hT : P23WTrans n) : P23Two n := by
   intro Y _ _ R S t K' W u e g hc
   have hWP := p23WProd_of_wTrans hT
-  have hs := hyp23Setting_of_cfg hc
+  have hs := hs_of_cfg hc
   have hC := CoreData.of_S hc.std.perp.core
   have hΩ : HypOmegaGen (Om R) := hC.hyp
   have hK : tightCore R ∈ Om R := CoreAssembly.mem_conjClass_self _

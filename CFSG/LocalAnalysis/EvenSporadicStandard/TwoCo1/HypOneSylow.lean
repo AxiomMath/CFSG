@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoCo1.HypOneInputs
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HypOne.SylowFour
 public import CFSG.Sporadic.Co1Block.CentQ
 public import CFSG.Sporadic.Co1Block.Co1Equiv
+import CFSG.Mathlib.Data.Array
 
 public section
 
@@ -19,7 +20,7 @@ theorem validRows_of_gtOK {G : Array (Array ℕ)} {T : GTree} (h : gtOK G T = tr
   simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at h
   obtain ⟨⟨⟨⟨⟨-, -⟩, -⟩, hall⟩, -⟩, -⟩ := h
   intro i hi
-  have hp := CFSG.Sporadic.Th.allIn_eq_true.1 hall i (Nat.zero_le _) hi
+  have hp := KS.PK.mth_allIn_iff.1 hall i (Nat.zero_le _) hi
   simp only [gtPointOK, Bool.and_eq_true] at hp
   exact hp.1
 

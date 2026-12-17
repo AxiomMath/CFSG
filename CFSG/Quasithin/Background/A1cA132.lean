@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.A1cA132Aux
 public import CFSG.Quasithin.Background.A1cA132Struct
 public import CFSG.Quasithin.Background.A1cA133Two
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 

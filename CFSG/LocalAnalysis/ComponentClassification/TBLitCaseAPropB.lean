@@ -2,6 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.TBLitCoreBasics
 public import CFSG.LocalAnalysis.ComponentClassification.TBLitQuotSL
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public noncomputable section
 
@@ -12,26 +18,12 @@ open scoped commutatorElement Pointwise MatrixGroups
 
 variable {X : Type} [Group X] [Finite X]
 
-omit [Finite X] in
-theorem map_centralizer_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H) (u : G) :
-    (centralizer ({u} : Set G)).map e.toMonoidHom = centralizer ({e u} : Set H) := by
-  ext y
-  rw [mem_map_equiv, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    have h1 := congrArg e h
-    rwa [map_mul, map_mul, MulEquiv.apply_symm_apply] at h1
-  · intro h
-    apply e.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact h
-
 theorem isPComponent_centralizer_map {G H : Type*} [Group G] [Group H] [Finite G] [Finite H]
     (e : G ≃* H) {u : G} {S : Subgroup G} (hS : S ≤ centralizer ({u} : Set G))
     (h : IsPComponent 2 (S.subgroupOf (centralizer ({u} : Set G)))) :
     S.map e.toMonoidHom ≤ centralizer ({e u} : Set H) ∧
       IsPComponent 2 ((S.map e.toMonoidHom).subgroupOf (centralizer ({e u} : Set H))) := by
-  have hC := map_centralizer_mulEquiv e u
+  have hC := map_centralizer_singleton_eq e u
   refine ⟨hC ▸ map_mono hS, ?_⟩
   let e' : centralizer ({u} : Set G) ≃* centralizer ({e u} : Set H) :=
     (e.subgroupMap _).trans (MulEquiv.subgroupCongr hC)
@@ -72,10 +64,10 @@ theorem autFixed_quotAutOfChar_surjective {K : Type*} [Group K] [Finite K] (σ :
       ∃ k ∈ autFixed σ, (k : K ⧸ pPrimeCore 2 K) = q := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hA : IsPGroup 2 (zpowers σ) := isPGroup_zpowers_of_sq_eq_one (by rw [pow_two, hσ])
+  have hA : IsPGroup 2 (zpowers σ) := GroupTheory.isPGroup_zpowers_of_sq_eq_one (by rw [pow_two, hσ])
   have hN : ∀ g : zpowers σ, ∀ n ∈ pPrimeCore 2 K, ((zpowers σ).subtype g) n ∈ pPrimeCore 2 K :=
     fun g n hn => by
-      have h1 := map_mulAut_eq_of_characteristic (pPrimeCore 2 K) ((zpowers σ).subtype g)
+      have h1 := characteristic_map_equiv_eq (pPrimeCore 2 K) ((zpowers σ).subtype g)
       rw [← h1]
       exact mem_map_of_mem _ hn
   have hcop : ¬ 2 ∣ Nat.card (pPrimeCore 2 K) := fun h =>
@@ -88,7 +80,7 @@ theorem autFixed_quotAutOfChar_surjective {K : Type*} [Group K] [Finite K] (σ :
         (pPrimeCore 2 K) hN g q = q} := by
     intro g
     have hq1 : quotAutOfChar (pPrimeCore 2 K) σ q = q := hq
-    rcases eq_one_or_eq_of_mem_zpowers (by rw [pow_two, hσ]) g.2 with hg | hg
+    rcases mem_zpowers_of_sq (by rw [pow_two, hσ]) g.2 with hg | hg
     · rw [show g = 1 from Subtype.ext hg, map_one]
       rfl
     · rw [show g = ⟨σ, mem_zpowers σ⟩ from Subtype.ext hg]
@@ -98,35 +90,6 @@ theorem autFixed_quotAutOfChar_surjective {K : Type*} [Group K] [Finite K] (σ :
   obtain ⟨c, hc, hcq⟩ := hq'
   exact ⟨c, (hc ⟨σ, mem_zpowers σ⟩), hcq⟩
 
-theorem comap_pPrimeCore_of_odd_ker {N R : Type*} [Group N] [Group R] [Finite N] [Finite R]
-    (f : N →* R) (hf : Function.Surjective f) (hker : Odd (Nat.card f.ker)) :
-    (pPrimeCore 2 R).comap f = pPrimeCore 2 N := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  apply le_antisymm _ (fun x hx => map_pPrimeCore_le f hf (mem_map_of_mem f hx))
-  set P := (pPrimeCore 2 R).comap f with hP
-  have hPn : P.Normal := (pPrimeCore_normal (p := 2) (G := R)).comap f
-  let g : P →* pPrimeCore 2 R := (f.comp P.subtype).codRestrict _ (fun x => x.2)
-  have hg : Function.Surjective g := by
-    rintro ⟨y, hy⟩
-    obtain ⟨x, rfl⟩ := hf y
-    exact ⟨⟨x, hy⟩, rfl⟩
-  have hkerg : Nat.card g.ker = Nat.card f.ker := by
-    refine Nat.card_congr
-      { toFun := fun x => ⟨(x : P), MonoidHom.mem_ker.mpr
-          (congrArg Subtype.val (MonoidHom.mem_ker.mp x.2))⟩
-        invFun := fun y => ⟨⟨y, show f y ∈ pPrimeCore 2 R by
-            rw [MonoidHom.mem_ker.mp y.2]; exact one_mem _⟩,
-          MonoidHom.mem_ker.mpr (Subtype.ext (MonoidHom.mem_ker.mp y.2))⟩
-        left_inv := fun _ => rfl
-        right_inv := fun _ => rfl }
-  have hcard : Nat.card P = Nat.card g.ker * Nat.card (pPrimeCore 2 R) := by
-    rw [Subgroup.card_eq_card_quotient_mul_card_subgroup g.ker,
-      Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective g hg).toEquiv, mul_comm]
-  have hodd : Odd (Nat.card P) := by
-    rw [hcard, hkerg]
-    exact hker.mul (Nat.coprime_two_left.mp pPrimeCore_coprime_card)
-  exact le_sSup ⟨hPn, Nat.coprime_two_left.mpr hodd⟩
-
 theorem exists_quotient_pPrimeCore_equiv {N R : Type*} [Group N] [Group R] [Finite N] [Finite R]
     (f : N →* R) (hf : Function.Surjective f) (hker : Odd (Nat.card f.ker)) :
     ∃ e : N ⧸ pPrimeCore 2 N ≃* R ⧸ pPrimeCore 2 R,
@@ -134,7 +97,7 @@ theorem exists_quotient_pPrimeCore_equiv {N R : Type*} [Group N] [Group R] [Fini
   let φ : N →* R ⧸ pPrimeCore 2 R := (QuotientGroup.mk' (pPrimeCore 2 R)).comp f
   have hφ : Function.Surjective φ := (QuotientGroup.mk'_surjective _).comp hf
   have hφker : φ.ker = pPrimeCore 2 N := by
-    rw [← comap_pPrimeCore_of_odd_ker f hf hker, ← MonoidHom.comap_ker, QuotientGroup.ker_mk']
+    rw [← GH74.GLS.Stage2.Signalizer.Odd87.L29Quot.comap_pPrimeCore_of_odd_ker f hf hker, ← MonoidHom.comap_ker, QuotientGroup.ker_mk']
   exact ⟨(QuotientGroup.quotientMulEquivOfEq hφker.symm).trans
     (QuotientGroup.quotientKerEquivOfSurjective φ hφ), fun x => rfl⟩
 
@@ -181,7 +144,7 @@ theorem forall_quotImage_iff {M S : Subgroup X} (hSM : S ≤ M) {g : X}
         (pPrimeCore 2 (quotImage M S)).map (quotImage M S).subtype) ↔
       ∀ x ∈ S, ⁅x, g⁆ ∈ oddCoreIn S := by
   obtain ⟨ψ, hψ, hψv, hψk⟩ := exists_quotImage_hom hSM
-  have hcomap := comap_pPrimeCore_of_odd_ker ψ hψ hψk
+  have hcomap := GH74.GLS.Stage2.Signalizer.Odd87.L29Quot.comap_pPrimeCore_of_odd_ker ψ hψ hψk
   have hgx : ∀ x ∈ S, g * x * g⁻¹ * x⁻¹ ∈ S := fun x hx =>
     mul_mem ((mem_normalizer_iff.mp hgS x).mp hx) (inv_mem hx)
   have hval : ∀ x (hx : x ∈ S), ((ψ ⟨g * x * g⁻¹ * x⁻¹, hgx x hx⟩ : quotImage M S) :
@@ -316,7 +279,7 @@ theorem map_center_subtype_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃
     (T : Subgroup G) :
     (center ↥(T.map e.toMonoidHom)).map (T.map e.toMonoidHom).subtype =
       ((center ↥T).map T.subtype).map e.toMonoidHom := by
-  have h := map_center_mulEquiv (e.subgroupMap T)
+  have h := center_map_mulEquiv (e.subgroupMap T)
   change (center ↥(T.map (e : G →* H))).map (T.map (e : G →* H)).subtype = _
   rw [← h, Subgroup.map_map, Subgroup.map_map]
   rfl
@@ -353,7 +316,7 @@ theorem caseA_propB (hI : TBInputs) {a b γ : X} {S E : Subgroup X}
   set K := M.subgroupOf (hull M a E) with hK
   set ι := Correspondence.quotientPPrimeCoreCongr 2 (subgroupOfEquivOfLe hMJ) with hι
   have hJM : ∀ g : hull M a E, (g : X) ∈ normalizer (M : Set X) := fun g =>
-    UnbalancedLayer.mem_normalizer_of_subgroupOf hMJ (by
+    AGLEmbedding.ParabHub.mem_normalizer_of_subgroupOf hMJ (by
       rw [normalizer_eq_top_iff.mpr hYn]
       exact mem_top g)
   have hdict : ∀ (g : hull M a E) (q : K ⧸ pPrimeCore 2 K),
@@ -478,7 +441,7 @@ theorem caseA_propB (hI : TBInputs) {a b γ : X} {S E : Subgroup X}
         rw [← hC.hγ, pow_orderOf_eq_one])
       rw [hγ2, QuotientGroup.mk_one]
     · rw [hcγ, Ne, QuotientGroup.eq_one_iff]
-      exact not_mem_pPrimeCore_of_orderOf_two (by rw [Subgroup.orderOf_mk]; exact hC.hγ)
+      exact FooteLit.not_mem_pPrimeCore_two_of_orderOf (by rw [Subgroup.orderOf_mk]; exact hC.hγ)
   have hcγQ : cγ ∈ quotImage M S := ⟨⟨γ, hγM⟩, hC.hγS, rfl⟩
   have hcZ : ι.symm cγ ∈ center (K ⧸ pPrimeCore 2 K) :=
     map_mem_center_of_surjective (f := ι.symm.toMonoidHom) ι.symm.surjective hcγZ

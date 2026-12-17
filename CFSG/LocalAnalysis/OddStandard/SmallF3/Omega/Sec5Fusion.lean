@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5Growth
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5Facts
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec7Helpers2
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5Statements
 
 public section
 
@@ -14,14 +17,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
-
-private theorem mem_normalizer_of_conj_le [Finite G] {S : Subgroup G} {e : G}
-    (h : ∀ s ∈ S, e * s * e⁻¹ ∈ S) : e ∈ normalizer (S : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  apply Subgroup.eq_of_le_of_card_ge
-  · rintro x ⟨s, hs, rfl⟩
-    simpa [MulAut.conj_apply] using h s hs
-  · rw [Subgroup.card_map_of_injective (MulAut.conj e).injective]
 
 theorem sec5_fusion_central [Finite G] {t z : G} {S : Subgroup G}
     (hS : IsSylow2Of S (centralizer ({t} : Set G))) (ht2 : orderOf t = 2) (hz2 : orderOf z = 2)
@@ -91,7 +86,7 @@ theorem sec5_fusion_central [Finite G] {t z : G} {S : Subgroup G}
     have heq : e * s * e⁻¹ = c * (h⁻¹ * s * h) * c⁻¹ := by simp only [e]; group
     rw [heq]
     exact hcs
-  have he_norm : e ∈ normalizer (S : Set G) := mem_normalizer_of_conj_le he
+  have he_norm : e ∈ normalizer (S : Set G) := mem_normalizer_of_forall_conj_mem he
   let d : G := e⁻¹
   have hd_norm : d ∈ normalizer (S : Set G) := by
     rw [show d = e⁻¹ from rfl]
@@ -109,7 +104,7 @@ theorem sec5_fusion_central [Finite G] {t z : G} {S : Subgroup G}
   have hu_mem : d⁻¹ * t * d ∈ zpowers t ⊔ zpowers z := by
     rw [← hΩ]
     exact hu_omega
-  have hu_ord : orderOf (d⁻¹ * t * d) = 2 := by rw [orderOf_conjugate_eq, ht2]
+  have hu_ord : orderOf (d⁻¹ * t * d) = 2 := by rw [GF2Type.CenterFour.orderOf_conj_eq', ht2]
   rcases sec5_klein_involutions ht2 hz2 htz hu_mem hu_ord with h | h | h
   · refine ⟨d, ?_, hd_z⟩
     rw [Subgroup.mem_centralizer_singleton_iff]

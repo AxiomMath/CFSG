@@ -7,6 +7,7 @@ public import CFSG.GH74.GLS.Stage4.Q9.DFactsInputs
 public meta import CFSG.GH74.GLS.Stage4.Q9.DFactsInputs
 public import Certificates.Certificate5099
 public import Certificates.Certificate5100
+import CFSG.Certificates.Kernel.Q9LgSound
 
 public section
 
@@ -21,17 +22,6 @@ theorem mem_f9List (x : F9) : x ∈ f9List := by
   revert a b
   decide
 
-theorem mem_sl2List (M : SL2) : M ∈ sl2List := by
-  have h := M.det_coe
-  rw [Matrix.det_fin_two] at h
-  simp only [sl2List, List.mem_flatMap, List.mem_filterMap]
-  refine ⟨(M : 𝕄) 0 0, mem_f9List _, (M : 𝕄) 0 1, mem_f9List _, (M : 𝕄) 1 0, mem_f9List _,
-    (M : 𝕄) 1 1, mem_f9List _, ?_⟩
-  split
-  · exact congrArg some (Subtype.ext (Matrix.eta_fin_two _).symm)
-  · rename_i hne
-    exact absurd h hne
-
 theorem impB_eq_true {a b : Bool} : impB a b = true ↔ (a = true → b = true) := by
   cases a <;> simp [impB]
 
@@ -44,7 +34,7 @@ theorem orderOf_SL2_eq (M : SL2) : orderOf M = ordL (innerL M) := by
   rw [← orderOf_injective innerL innerL_injective M, orderOf_Lg]
 
 theorem mem_cent {M N : SL2} : N ∈ cent M ↔ M * N = N * M := by
-  simp [cent, mem_sl2List]
+  simp [cent, KC.Q9Lg.mem_sl2]
 
 theorem chkSqOne_true : chkSqOne = true :=
   Certificates.certificate5099.1
@@ -204,7 +194,7 @@ theorem natCard_monomialSL2 : Nat.card monomialSL2 = 16 := by
   have e3 : (Finset.univ.filter fun g : SL2 => g ∈ monomialSL2) =
       (sl2List.filter inQ16b).toFinset := by
     ext g
-    simp [mem_sl2List, mem_monomialSL2]
+    simp [KC.Q9Lg.mem_sl2, mem_monomialSL2]
   rw [h, e3]
   simpa only [chkQ16card, beq_iff_eq] using chkQ16card_true
 
@@ -234,7 +224,7 @@ end DFacts
 
 theorem sl2_sq_eq_one_F9 :
     ∀ M : SL2, M * M = 1 → M = 1 ∨ M = minusOne :=
-  fun M => DFacts.chkSqOne_spec M (DFacts.mem_sl2List M)
+  fun M => DFacts.chkSqOne_spec M (KC.Q9Lg.mem_sl2 M)
 
 theorem q8cycle_sl2 :
     ∀ p q : SL2, p * p = minusOne → q * q = minusOne →
@@ -244,7 +234,7 @@ theorem q8cycle_sl2 :
   intro p q hp hq hpq
   rw [mul_inv_eq_iff_eq_mul] at hpq
   obtain ⟨r, -, h1, h2⟩ :=
-    DFacts.chkQ8_spec p (DFacts.mem_sl2List p) hp q (DFacts.mem_sl2List q) hq hpq
+    DFacts.chkQ8_spec p (KC.Q9Lg.mem_sl2 p) hp q (KC.Q9Lg.mem_sl2 q) hq hpq
   exact ⟨r, by simpa only [mul_inv_eq_iff_eq_mul] using h1,
     by simpa only [mul_inv_eq_iff_eq_mul] using h2⟩
 
@@ -260,7 +250,7 @@ theorem conj_fixed5 :
     ∀ M : SL2, orderOf M = 5 →
     ∃ k : SL2, sigmaAut (k * M * k⁻¹) = k * M * k⁻¹ := by
   intro M hM
-  obtain ⟨k, -, hk⟩ := DFacts.chkConjFixed5_spec M (DFacts.mem_sl2List M)
+  obtain ⟨k, -, hk⟩ := DFacts.chkConjFixed5_spec M (KC.Q9Lg.mem_sl2 M)
     (by rw [← DFacts.orderOf_SL2_eq, hM])
   exact ⟨k, by simpa only [DFacts.invSL_eq] using hk⟩
 
@@ -269,20 +259,20 @@ theorem card_centralizer_order5 :
     Nat.card (Subgroup.centralizer ({M} : Set SL2)) = 10 := by
   intro M hM
   rw [DFacts.natCard_centralizer_singleton]
-  exact DFacts.chkCent5_spec M (DFacts.mem_sl2List M) (by rw [← DFacts.orderOf_SL2_eq, hM])
+  exact DFacts.chkCent5_spec M (KC.Q9Lg.mem_sl2 M) (by rw [← DFacts.orderOf_SL2_eq, hM])
 
 theorem card_centralizer_order3 :
     ∀ M : SL2, orderOf M = 3 →
     Nat.card (Subgroup.centralizer ({M} : Set SL2)) = 18 := by
   intro M hM
   rw [DFacts.natCard_centralizer_singleton]
-  exact DFacts.chkCent3_spec M (DFacts.mem_sl2List M) (by rw [← DFacts.orderOf_SL2_eq, hM])
+  exact DFacts.chkCent3_spec M (KC.Q9Lg.mem_sl2 M) (by rw [← DFacts.orderOf_SL2_eq, hM])
 
 theorem centralizer_order5_odd :
     ∀ M : SL2, orderOf M = 5 →
     ∀ N ∈ Subgroup.centralizer ({M} : Set SL2), Odd (orderOf N) → N ∈ Subgroup.zpowers M := by
   intro M hM N hN hodd
-  have h := DFacts.chkCentOdd5_spec M (DFacts.mem_sl2List M)
+  have h := DFacts.chkCentOdd5_spec M (KC.Q9Lg.mem_sl2 M)
     (by rw [← DFacts.orderOf_SL2_eq, hM]) N (DFacts.mem_cent_of_mem_centralizer hN)
   have hodd' : ordL (innerL N) % 2 = 1 := by
     rw [← DFacts.orderOf_SL2_eq]
@@ -302,7 +292,7 @@ theorem centralizer_order3_odd :
     ∀ M : SL2, orderOf M = 3 →
     ∀ N ∈ Subgroup.centralizer ({M} : Set SL2), Odd (orderOf N) → ∃ n : ℕ, orderOf N = 3 ^ n := by
   intro M hM N hN hodd
-  have h := DFacts.chkCentOdd3_spec M (DFacts.mem_sl2List M)
+  have h := DFacts.chkCentOdd3_spec M (KC.Q9Lg.mem_sl2 M)
     (by rw [← DFacts.orderOf_SL2_eq, hM]) N (DFacts.mem_cent_of_mem_centralizer hN)
   have hodd' : ordL (innerL N) % 2 = 1 := by
     rw [← DFacts.orderOf_SL2_eq]
@@ -317,8 +307,8 @@ theorem sigma_not_conj_order3 :
     ∀ k : SL2, k * sigmaAut M * k⁻¹ ≠ M := by
   intro M hM k h
   rw [mul_inv_eq_iff_eq_mul] at h
-  exact DFacts.chkSigmaNotConj_spec M (DFacts.mem_sl2List M)
-    (by rw [← DFacts.orderOf_SL2_eq, hM]) k (DFacts.mem_sl2List k) h
+  exact DFacts.chkSigmaNotConj_spec M (KC.Q9Lg.mem_sl2 M)
+    (by rw [← DFacts.orderOf_SL2_eq, hM]) k (KC.Q9Lg.mem_sl2 k) h
 
 theorem exists_sq_minusOne : ∃ k : SL2, k * k = minusOne :=
   ⟨DFacts.jSL, DFacts.jSL_sq⟩
@@ -327,7 +317,7 @@ theorem exists_inverting_order3 :
     ∀ M : SL2, orderOf M = 3 →
     ∃ k : SL2, k * k = minusOne ∧ k * M * k⁻¹ = M⁻¹ := by
   intro M hM
-  obtain ⟨k, -, hk1, hk2⟩ := DFacts.chkInvert3_spec M (DFacts.mem_sl2List M)
+  obtain ⟨k, -, hk1, hk2⟩ := DFacts.chkInvert3_spec M (KC.Q9Lg.mem_sl2 M)
     (by rw [← DFacts.orderOf_SL2_eq, hM])
   exact ⟨k, hk1, by rw [mul_inv_eq_iff_eq_mul, hk2, DFacts.invSL_eq]⟩
 
@@ -338,7 +328,7 @@ theorem exists_Q16 :
   refine ⟨DFacts.monomialSL2, DFacts.natCard_monomialSL2, DFacts.minusOne_mem_monomialSL2, ?_,
     fun s _ hs => sl2_sq_eq_one_F9 s hs⟩
   intro s hs hc
-  exact DFacts.chkQ16_spec s (DFacts.mem_sl2List s) (DFacts.mem_monomialSL2.mp hs)
+  exact DFacts.chkQ16_spec s (KC.Q9Lg.mem_sl2 s) (DFacts.mem_monomialSL2.mp hs)
     (fun w _ hw => hc w (DFacts.mem_monomialSL2.mpr hw))
 
 end CFSG.GH74.GLS.Stage4.Q9

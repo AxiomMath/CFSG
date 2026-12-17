@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotGraphLinearEnd
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotGraphLinearNeighbour
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotParamField
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2GraphFix
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -113,10 +115,10 @@ theorem exists_normalForm_of_lieModel_PSp (hε : ε ≤ 1) {m : ℕ}
           LinearFlag.dualAut (2 * m + 0) F)) .PSp m 2 1 := by
         have hcon : MulAut.congr (LinearFlag.conjAut (2 * m + 0) F H)⁻¹ μ =
             LinearFlag.conjAut (2 * m + 0) F C * LinearFlag.dualAut (2 * m + 0) F := by
-          rw [hμHC, LinearPilot.mulAut_congr_eq_mul]
+          rw [hμHC, mulAut_congr_eq]
           group
         rw [← hcon]
-        exact LieType.CurtisTits.lieModel_of_mulEquiv
+        exact LieModel.of_mulEquiv
           (CFSG.ComponentClassification.CatLeafProof.fixedSubgroupCongrEquiv _ μ) hμfix
       exact not_lieModel_PSp_fixedSubgroup_dualAut_one le_rfl hF' (by omega)
         ⟨m, by omega⟩ h1 hfix'
@@ -142,7 +144,7 @@ theorem exists_eq_mul_q2GraphBlock_mul_inv [CharP K 2]
     · rw [h]; exact Fin.ne_of_val_ne (by simp; omega)
     · exact Ne.symm h⟩
   obtain ⟨p', hp'k, hp'p⟩ : ∃ p' : Fin (m + 1), p' ≠ k ∧ p' ≠ p := by
-    obtain ⟨p', hp'⟩ := exists_ne_ne_of_three_le (by omega : 3 ≤ m + 1) k p
+    obtain ⟨p', hp'⟩ := exists_ne_ne (by omega : 3 ≤ m + 1) k p
     exact ⟨p', hp'.1, hp'.2⟩
   have hγγ : q2GraphBlock ε hK ({k} : Finset (Fin (m + 1))) * q2GraphBlock ε hK {k} = 1 := by
     ext1 x
@@ -164,8 +166,8 @@ theorem exists_eq_mul_q2GraphBlock_mul_inv [CharP K 2]
             (LinearFlag.conjAut (2 * m + ε) F H)⁻¹ := by
     intro μ hμμ hμo hμfix
     refine exists_normalForm_of_lieModel_PSp hε hm hF (by rw [← map_mul, hμμ, map_one])
-      (fun h => hμo ((FixedFourGroup.congr_mem_inner_iff χ μ).1 h)) ?_
-    exact LieType.CurtisTits.lieModel_of_mulEquiv
+      (fun h => hμo ((HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv χ μ).1 h)) ?_
+    exact LieModel.of_mulEquiv
       (CFSG.ComponentClassification.CatLeafProof.fixedSubgroupCongrEquiv χ μ) hμfix
   obtain ⟨H₁, C₁, hC₁, h₁⟩ := htr α hαα hαo hαfix
   obtain ⟨H₂, C₂, hC₂, h₂⟩ := htr _ hγγ hγo hγfix

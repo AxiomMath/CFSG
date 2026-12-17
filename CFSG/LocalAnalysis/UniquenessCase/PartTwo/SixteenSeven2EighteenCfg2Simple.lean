@@ -11,13 +11,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 open scoped commutatorElement Pointwise
 
-theorem s16c167_cfg2_simple_alt {X : Type} [Group X] {n : ℕ} (hn : 5 ≤ n)
-    (h : UC22.IsAlt X n) : IsSimpleGroup X := by
-  obtain ⟨e⟩ := h
-  have : IsSimpleGroup (alternatingGroup (Fin n)) :=
-    alternatingGroup.isSimpleGroup (by rw [Nat.card_eq_fintype_card, Fintype.card_fin]; exact hn)
-  exact e.isSimpleGroup
-
 theorem s16c167_cfg2_simple_ln {X : Type} [Group X] {m : ℕ} (h : IsLn X m 1) :
     IsSimpleGroup X :=
   CFSG.Blueprint.LieModel.isSimpleGroup_of_mem_classicalTags (by decide) h
@@ -52,7 +45,7 @@ theorem s16c167_cfg2_simple {G : Type} [Group G] [Finite G] (D : Data G)
   obtain ⟨-, ⟨L₀, -, hfam⟩, -⟩ := h2
   rcases hfam with ⟨n, hn5, -, -, hA, -⟩ | ⟨m, -, -, -, hL, -⟩ | ⟨-, hS, -⟩ | ⟨-, hO, -⟩ |
     ⟨-, hO, -⟩
-  · exact s16c167_cfg2_simple_alt hn5 hA
+  · exact UCK.K332Route.isSimpleGroup_of_isAlt hn5 hA
   · exact s16c167_cfg2_simple_ln hL
   · exact s16c167_cfg2_simple_sp hS
   · exact s16c1_isSimpleGroup_of_isOmegaMinus_six hO

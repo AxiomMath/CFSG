@@ -3,6 +3,9 @@ module
 public import CFSG.Certificates.Kernel.AS35QTS.PairSound
 public import CFSG.Certificates.Kernel.AS35QTS.CountSound
 public import Certificates.Data.Kernel.LceSTab
+import CFSG.Init.Prelude
+import CFSG.Init.Data.Bool
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -64,13 +67,13 @@ include hg hG
 
 theorem lane1 {c : Nat} (hc : c < 82944) :
     laneOf 0 (atLane 1 (ofIx (lanePl G)) c) = ofCd (dcG G c) := by
-  rw [lane_atLane one_tb0, lane_dc hg hG hc]
+  rw [lane_atLane Nat.testBit_one_zero, lane_dc hg hG hc]
 
 theorem laneT_dc {IL S INV : List Nat} (h : invOK G IL S INV = true) : dcG G laneT = tau0 := by
   unfold invOK at h
-  simp only [Bool.and_eq_true, frc_eqL, lanesK_eq] at h
+  simp only [Bool.and_eq_true, F4M3B.frc_eq, lanesK_eq] at h
   have hb := beq_one_tb h.1
-  rw [eqP_lane one_tb0, lane1 hg hG laneT_lt, lane_cst one_tb0, decN_ixT, eqP_e] at hb
+  rw [eqP_lane Nat.testBit_one_zero, lane1 hg hG laneT_lt, lane_cst Nat.testBit_one_zero, decN_ixT, eqP_e] at hb
   exact hb
 
 theorem dl_eq {IL S INV : List Nat} (hs : slOK G S = true) (h : invOK G IL S INV = true) :
@@ -109,11 +112,11 @@ theorem invOK_spec {IL S INV : List Nat} (hil : ilOK G IL = true) (hs : slOK G S
   obtain ⟨l, hl, rfl⟩ := List.mem_map.1 hc
   have hlN := incIL hil l hl
   unfold invOK at h
-  simp only [Bool.and_eq_true, frc_eqL, lanesK_eq] at h
+  simp only [Bool.and_eq_true, F4M3B.frc_eq, lanesK_eq] at h
   obtain ⟨-, hW, hZ⟩ := h
   have ht := allT_testBit hlN
   have hb := tb_zero hZ l
-  rw [tb_land, ind_testBit, decide_eq_true hl, Bool.true_and, bnot_natOps, tb_xor, ht,
+  rw [tb_land, ind_testBit, decide_eq_true hl, Bool.true_and, bnot_natOps, testBit_nxor, ht,
     Bool.xor_true, tb_lor, Dmask_tb, Bool.not_eq_false', Bool.or_eq_true] at hb
   rcases hb with hb | hb
   · rcases List.mem_cons.1 (of_decide_eq_true hb) with rfl | hb
@@ -134,12 +137,12 @@ theorem invOK_spec {IL S INV : List Nat} (hil : ilOK G IL = true) (hs : slOK G S
       rw [this, Nat.beq_refl] at hne
       exact absurd hne (by decide)
     · have h1 := beq_one_tb hcomm
-      rw [commP_lane one_tb0, lane_mulP _ _ (lane1 hg hG (hD _ ha')) (lane1 hg hG (hD _ hb2)),
+      rw [commP_lane Nat.testBit_one_zero, lane_mulP _ _ (lane1 hg hG (hD _ ha')) (lane1 hg hG (hD _ hb2)),
         lane_mulP _ _ (lane1 hg hG (hD _ hb2)) (lane1 hg hG (hD _ ha')), eqP_e] at h1
       exact h1
     · rw [mulK_frc] at hprod
       have h1 := beq_one_tb hprod
-      rw [eqP_lane one_tb0, lane_mulP _ _ (lane1 hg hG (hD _ ha')) (lane1 hg hG (hD _ hb2)),
+      rw [eqP_lane Nat.testBit_one_zero, lane_mulP _ _ (lane1 hg hG (hD _ ha')) (lane1 hg hG (hD _ hb2)),
         lane1 hg hG hlN, eqP_e] at h1
       exact h1
 
@@ -156,7 +159,7 @@ theorem rootOK_spec {IL R : List Nat} (hil : ilOK G IL = true) (h : rootOK G IL 
   rw [List.getElem_map] at hm ⊢
   have hlN := incIL hil IL[j] (List.getElem_mem _)
   unfold rootOK at h
-  simp only [Bool.and_eq_true, frc_eqL, lanesK_eq, mulK_frc, bindP_eq] at h
+  simp only [Bool.and_eq_true, F4M3B.frc_eq, lanesK_eq, mulK_frc, bindP_eq] at h
   obtain ⟨hR, hr1, hr2⟩ := h
   have hRb := incB_lt hR
   have htj : (ones (lenR IL)).testBit j = true := by
@@ -166,8 +169,8 @@ theorem rootOK_spec {IL R : List Nat} (hil : ilOK G IL = true) (h : rootOK G IL 
     rw [lane_cmpP hj, lane_dc hg hG (by simpa [List.getD_eq_getElem?_getD, hj] using hlN)]
     simp [List.getD_eq_getElem?_getD, hj]
   have hb := tb_zero hr2 j
-  rw [tb_land, bnot_natOps, tb_xor, htj, isI3_lane htj, hXj, isI3_beq,
-    beq_eq_false_iff_ne.2 hm, bnot_natOps, tb_xor, htj, anyComm_tb] at hb
+  rw [tb_land, bnot_natOps, testBit_nxor, htj, isI3_lane htj, hXj, isI3_beq,
+    beq_eq_false_iff_ne.2 hm, bnot_natOps, testBit_nxor, htj, anyComm_tb] at hb
   have hany : (R.any fun r => (commP (ones (lenR IL)) (cmpP (ofIx (lanePl G)) IL)
       (atLane (ones (lenR IL)) (ofIx (lanePl G)) r)).testBit j) = true := by
     revert hb
@@ -181,7 +184,7 @@ theorem rootOK_spec {IL R : List Nat} (hil : ilOK G IL = true) (h : rootOK G IL 
   rw [commP_lane htj, lane_mulP _ _ hXj hAr, lane_mulP _ _ hAr hXj, eqP_e] at hcr
   have ht := allT_testBit hrN
   have hb1 := tb_zero hr1 r
-  rw [tb_land, ind_testBit, decide_eq_true hr, Bool.true_and, bnot_natOps, tb_xor, ht,
+  rw [tb_land, ind_testBit, decide_eq_true hr, Bool.true_and, bnot_natOps, testBit_nxor, ht,
     tb_land, isI3_lane ht, hXr, isI3_beq, eqP_lane ht, lane_mulP _ _ hXr hXr, lane_cst ht,
     decN_ixT, eqP_beq] at hb1
   refine ⟨dcG G r, mem_codes hg hG hrN, ?_, ?_, hcr.symm⟩
@@ -217,7 +220,7 @@ theorem classOK_spec {S CLS : List Nat} (hs : slOK G S = true) (h : classOK G S 
   obtain ⟨hmN, he⟩ := hf
   have hsN : (s0 :: S')[j] < 82944 := hSb _ (List.getElem_mem _)
   have h1 := beq_one_tb he
-  rw [eqP_lane one_tb0, lane_mulP _ _ (lane1 hg hG hmN) (lane1 hg hG hs0),
+  rw [eqP_lane Nat.testBit_one_zero, lane_mulP _ _ (lane1 hg hG hmN) (lane1 hg hG hs0),
     lane_mulP _ _ (lane1 hg hG hsN) (lane1 hg hG hmN), eqP_e] at h1
   exact ⟨_, mem_codes hg hG hmN, h1⟩
 
@@ -233,7 +236,7 @@ theorem ordOK_spec {IL S INV : List Nat} (hs : slOK G S = true) (hi : invOK G IL
   rw [List.length_map] at hi' hk
   rw [List.getElem_map, List.getElem_map]
   unfold ordOK at h
-  simp only [frc_eqL, lanesK_eq, mulK_frc, bindP_eq, lenR_eq, Nat.mul_eq] at h
+  simp only [F4M3B.frc_eq, lanesK_eq, mulK_frc, bindP_eq, lenR_eq, Nat.mul_eq] at h
   set D := laneT :: S with hDdef
   have hn : 0 < D.length := by simp [hDdef]
   set c := i * D.length + k with hc

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem19T
+import CFSG.Mathlib.Algebra.CharZero.Quotient
 
 public section
 
@@ -238,53 +239,6 @@ theorem exists_abelian_sylow_of_commute {E D : Type*} [Group E] [Finite E] [Grou
     _ = β₂ * κ₂ * (β₁ * κ₁) := by group
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem conj_eq_of_mem_zpowers {x r : G} (hx3 : x ^ 3 = 1) (hx1 : x ≠ 1) {m : ℕ}
-    (hr : r ^ 3 ^ m = 1) (hmem : r * x * r⁻¹ ∈ Subgroup.zpowers x) : r * x * r⁻¹ = x := by
-  have hord : orderOf x = 3 := orderOf_eq_prime hx3 hx1
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hmem
-  have hk' : r * x * r⁻¹ = x ^ (k % 3) := by
-    rw [← hk, ← zpow_mod_orderOf, hord]; norm_cast
-  have hmod : k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2 := by omega
-  rcases hmod with h0 | h1 | h2
-  · exfalso
-    rw [h0, zpow_zero] at hk'
-    have : x = 1 := by
-      have e : x = r⁻¹ * (r * x * r⁻¹) * r := by group
-      rw [e, hk']; group
-    exact hx1 this
-  · rw [h1, zpow_one] at hk'; exact hk'
-  · exfalso
-    rw [h2] at hk'
-    have h2' : x ^ ((2 : ℤ)) = x⁻¹ := by
-      rw [eq_inv_iff_mul_eq_one, ← zpow_add_one, show (2 : ℤ) + 1 = (3 : ℕ) by norm_num,
-        zpow_natCast, hx3]
-    have hinv : r * x * r⁻¹ = x⁻¹ := hk'.trans h2'
-    have hpow : ∀ j : ℕ, r ^ (2 * j + 1) * x * (r ^ (2 * j + 1))⁻¹ = x⁻¹ := by
-      intro j
-      induction j with
-      | zero => simpa using hinv
-      | succ j ih =>
-        have e : r ^ (2 * (j + 1) + 1) = r * r * r ^ (2 * j + 1) := by
-          rw [show 2 * (j + 1) + 1 = 2 + (2 * j + 1) by ring, pow_add, pow_two]
-        calc r ^ (2 * (j + 1) + 1) * x * (r ^ (2 * (j + 1) + 1))⁻¹
-            = r * (r * (r ^ (2 * j + 1) * x * (r ^ (2 * j + 1))⁻¹) * r⁻¹) * r⁻¹ := by
-              rw [e]; group
-          _ = r * (r * x⁻¹ * r⁻¹) * r⁻¹ := by rw [ih]
-          _ = r * (r * x * r⁻¹)⁻¹ * r⁻¹ := by group
-          _ = x⁻¹ := by rw [hinv, inv_inv, hinv]
-    obtain ⟨j, hj⟩ : ∃ j, 3 ^ m = 2 * j + 1 := (Odd.pow (by decide : Odd 3)).exists_bit1
-    have := hpow j
-    rw [← hj, hr, one_mul, inv_one, mul_one] at this
-    have hx2 : x ^ 2 = 1 := by
-      rw [pow_two]
-      calc x * x = x * x⁻¹ := by rw [← this]
-        _ = 1 := mul_inv_cancel x
-    have : x = 1 := by
-      calc x = x ^ 3 * (x ^ 2)⁻¹ := by group
-        _ = 1 := by rw [hx3, hx2]; group
-    exact hx1 this
 
 theorem three_le_pRank_of_two_comps {J I D A₁ A₂ : Subgroup G} (hA₁ : ThreeComp J A₁)
     (hA₂ : ThreeComp J A₂) (hinf : A₁ ⊓ A₂ ≤ pCoreOf 2 A₁)

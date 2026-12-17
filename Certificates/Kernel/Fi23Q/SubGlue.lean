@@ -94,7 +94,7 @@ theorem nv_zero9 (x : ℕ → G) : nv x 9 0 = 1 := by
   intro g hg
   simp only [List.mem_map, List.mem_range] at hg
   obtain ⟨m, -, rfl⟩ := hg
-  rw [dg_eq, Nat.zero_div, Nat.zero_mod, pow_zero]
+  rw [CFSG.KS.Pc3.pc3S_dg, Nat.zero_div, Nat.zero_mod, pow_zero]
 
 theorem nv_congr9 {x y : ℕ → G} (h : ∀ k < 9, x k = y k) (v : ℕ) : nv x 9 v = nv y 9 v := by
   unfold nv
@@ -106,7 +106,7 @@ theorem nv_congr9 {x y : ℕ → G} (h : ∀ k < 9, x k = y k) (v : ℕ) : nv x 
 end Words
 
 theorem vecOK9_13 {u : ℕ} (h : vecOK 9 u = true) : vecOK 13 u = true := by
-  obtain ⟨h1, h2⟩ := band_true h
+  obtain ⟨h1, h2⟩ := CFSG.KS.SporSch.Pf.band_t h
   unfold vecOK
   rw [CFSG.KS.PK.bAnd_eq, Bool.and_eq_true]
   refine ⟨?_, h2⟩
@@ -255,7 +255,7 @@ theorem card_S_le :
   refine (pc_card_le (p := 3) (by norm_num) sa sa_gen (fun i => ?_) (fun i j hij => ?_)).2
   · apply mem_pcSubS
     have hw := (hd.2 i i.isLt).2.1
-    rw [lowV_eq] at hw
+    rw [CFSG.KS.Pc3.pc3S_low] at hw
     have hw' := Nat.eq_of_beq_eq_true hw
     have e : (((sa i) ^ 3 : SubS) : J) = (nv sE 9 (f32 CFSG.KD.Fi23Q.SubPW i))⁻¹ := by
       rw [SubgroupClass.coe_pow, sa, inv_pow, hP.cube i i.isLt]
@@ -269,8 +269,8 @@ theorem card_S_le :
     have hc := Nat.eq_of_beq_eq_true hcj.2
     have h4 : Nat.shiftLeft 1 (Nat.shiftLeft j.val 1) = 4 ^ j.val := by
       change 1 <<< (j.val <<< 1) = _
-      rw [Nat.shiftLeft_eq 1, one_mul, pow4]
-    rw [lowV_eq, h4] at hc
+      rw [Nat.shiftLeft_eq 1, one_mul, CFSG.KS.Pc3.pc3S_four_pow]
+    rw [CFSG.KS.Pc3.pc3S_low, h4] at hc
     have hc' : f32 CFSG.KD.Fi23Q.SubCJ (16 * i + j) % 4 ^ j.val = 0 := by
       rw [← Nat.mod_mod_of_dvd _ (pow_dvd_pow 4 (Nat.le_succ j.val)), hc, Nat.mod_self]
     have e : ((sa i * sa j * (sa i)⁻¹ : SubS) : J) =

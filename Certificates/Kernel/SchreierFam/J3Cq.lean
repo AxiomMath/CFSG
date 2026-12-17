@@ -14,6 +14,8 @@ import CFSG.Certificates.Kernel.Spor.PackFld
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
 import CFSG.Certificates.Kernel.Spor.PinvSPcomp
 import CFSG.Certificates.Kernel.Spor.RawOrbHead
+import CFSG.Init.Prelude
+import CFSG.Shared.Init.Data.Bool
 
 set_option maxRecDepth 400000
 set_option Elab.async false
@@ -180,8 +182,8 @@ theorem fld_fldJ (p a b w L : Nat) (h : b + w ≤ L) :
 
 theorem rdBlk_eq (w p i : Nat) : rdBlk w p i = fld(p, Nat.mul w i, mask w) := by
   unfold rdBlk
-  rw [CFSG.KS.PackFld.strictN_eqP]
-  simp only [CFSG.KS.PackFld.mask_eq]
+  rw [QMdlK.strictN_q]
+  simp only [Orb.mask_eq']
   have e1 : Nat.land i (nat_lit 1023) = i % 2 ^ 10 := Nat.and_two_pow_sub_one_eq_mod i 10
   have e2 : Nat.shiftRight i (nat_lit 10) = i / 2 ^ 10 := Nat.shiftRight_eq_div_pow i 10
   have e3 : Nat.shiftLeft w (nat_lit 10) = w * 2 ^ 10 := Nat.shiftLeft_eq w 10
@@ -197,8 +199,8 @@ theorem rdBlk_eq (w p i : Nat) : rdBlk w p i = fld(p, Nat.mul w i, mask w) := by
 theorem rdLeaf8_eq (w q lo k : Nat) (hk : k < 8) :
     fld(rdLeaf8 w q lo, Nat.mul w k, mask w) = fld(q, Nat.mul w (Nat.add lo k), mask w) := by
   unfold rdLeaf8
-  rw [CFSG.KS.PackFld.strictN_eqP]
-  simp only [CFSG.KS.PackFld.mask_eq]
+  rw [QMdlK.strictN_q]
+  simp only [Orb.mask_eq']
   have e1 : Nat.land lo (nat_lit 1023) = lo % 2 ^ 10 := Nat.and_two_pow_sub_one_eq_mod lo 10
   have e2 : Nat.shiftRight lo (nat_lit 10) = lo / 2 ^ 10 := Nat.shiftRight_eq_div_pow lo 10
   have e3 : Nat.shiftLeft w (nat_lit 10) = w * 2 ^ 10 := Nat.shiftLeft_eq w 10
@@ -244,7 +246,7 @@ theorem pmkH8Q_eq (w p q : Nat) : pmkH8Q w p q = pmkH8 w (mask w) p q := by
               (Nat.shiftLeft (rdBlk w p fld(Q, Nat.mul w (nat_lit 7), mask w)) w))
             (Nat.mul w (nat_lit 2))))
         (Nat.mul w (nat_lit 4))) := rfl
-    rw [e, CFSG.KS.PackFld.strictN_eqP, rdLeaf8_eq w q lo (nat_lit 0) (by decide),
+    rw [e, QMdlK.strictN_q, rdLeaf8_eq w q lo (nat_lit 0) (by decide),
       rdLeaf8_eq w q lo (nat_lit 1) (by decide), rdLeaf8_eq w q lo (nat_lit 2) (by decide),
       rdLeaf8_eq w q lo (nat_lit 3) (by decide), rdLeaf8_eq w q lo (nat_lit 4) (by decide),
       rdLeaf8_eq w q lo (nat_lit 5) (by decide), rdLeaf8_eq w q lo (nat_lit 6) (by decide),
@@ -324,7 +326,7 @@ theorem wordAccK_consJ (n w m acc : Nat) (S SI : Nat → Nat) (z : Int) (l : Lis
           SI (Nat.sub (Nat.shiftRight c (nat_lit 1)) (nat_lit 1)))) T)) := rfl
   rw [e]
   unfold letVJ
-  simp only [CFSG.KS.PackFld.strictN_eqP]
+  simp only [QMdlK.strictN_q]
 
 theorem wordAccK_appJ (n w m acc : Nat) (S SI : Nat → Nat) (a b : List Int) :
     wordAccK n w m acc S SI (a ++ b) = wordAccK n w m (wordAccK n w m acc S SI b) S SI a := by
@@ -335,7 +337,7 @@ theorem wordAccK_appJ (n w m acc : Nat) (S SI : Nat → Nat) (a b : List Int) :
 theorem PermJ3_letVJ {n w : Nat} {S SI : Nat → Nat} (hS : ∀ h, PermJ3 n w (S h))
     (hSI : ∀ h, PermJ3 n w (SI h)) (z : Int) : PermJ3 n w (letVJ S SI z) := by
   unfold letVJ
-  rw [CFSG.KS.PackFld.strictN_eqP]
+  rw [QMdlK.strictN_q]
   generalize Nat.beq (Nat.land (CFSG.KS.Mathieu.icode z) (nat_lit 1)) (nat_lit 0) = b
   cases b with
   | false => exact hSI _
@@ -458,18 +460,6 @@ theorem cqWSel_sub (a : Nat) : ∀ p ∈ cqWSel a, p ∈ cqWS := by
 @[expose] noncomputable def cqT (a : Nat) : Bool :=
   cqTG 20520 15 A (cqWSel a) (trAt 20520 (20520 * 15) SY.LR SY.TR) a
 
-theorem strictB_eqJ (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
-
-theorem bAnd_tJ {a b : Bool} (h : bAnd(a, b) = true) : a = true ∧ b = true := by
-  cases a with
-  | false => exact absurd h Bool.false_ne_true
-  | true => exact ⟨rfl, h⟩
-
-theorem bIf_fJ {c : Bool} (h : bIf(c, false, true) = true) : c = false := by
-  cases c with
-  | false => rfl
-  | true => exact absurd h Bool.false_ne_true
-
 theorem cqC3_eq {n w t0 t1 t2 x : Nat} (hn : n < 2 ^ 32) (hx : x < n)
     (h2 : pg w (mask w) t2 x < n) :
     pg w (mask w) (pcomp n w (mask w) (pcomp n w (mask w) t0 t1) t2) x = cqC3 w t0 t1 t2 x := by
@@ -485,7 +475,7 @@ theorem cqK_of_cqKP {n w R : Nat} {G : Nat → Nat} {L : List (List Nat)} {WS : 
   unfold cqK
   cases hs : sqNe n w R t0 t1 t2 x with
   | false =>
-    rw [hs, strictB_eqJ] at h
+    rw [hs, CFSG.KS.PF.strictB_eqP] at h
     obtain ⟨p, hp, hX⟩ := List.any_eq_true.1 h
     obtain ⟨l, hl, hW, hWI⟩ := hWS p hp
     generalize pcomp n w (mask w) (pcomp n w (mask w) t0 t1) t2 = C at hX ⊢
@@ -498,15 +488,15 @@ theorem cqK_of_cqKP {n w R : Nat} {G : Nat → Nat} {L : List (List Nat)} {WS : 
       exact hX
   | true =>
     unfold sqNe at hs
-    obtain ⟨hx, hs⟩ := bAnd_tJ hs
-    obtain ⟨h2, hs⟩ := bAnd_tJ hs
-    obtain ⟨h3, hs⟩ := bAnd_tJ hs
-    obtain ⟨h4, hs⟩ := bAnd_tJ hs
+    obtain ⟨hx, hs⟩ := Pf.band_t hs
+    obtain ⟨h2, hs⟩ := Pf.band_t hs
+    obtain ⟨h3, hs⟩ := Pf.band_t hs
+    obtain ⟨h4, hs⟩ := Pf.band_t hs
     have hx := Nat.blt_eq.mp hx
     have h2 := Nat.blt_eq.mp h2
     have h3 := Nat.blt_eq.mp h3
     have h4 := Nat.blt_eq.mp h4
-    have hne := Nat.ne_of_beq_eq_false (bIf_fJ hs)
+    have hne := Nat.ne_of_beq_eq_false (MaxD2.bnot_e hs)
     have hC : pcomp n w (mask w) (pcomp n w (mask w) (pcomp n w (mask w) t0 t1) t2)
         (pcomp n w (mask w) (pcomp n w (mask w) t0 t1) t2) ≠ R := by
       intro e
@@ -610,6 +600,7 @@ theorem rv21 : Nat.beq (KRV 21) K0 = true := by quickRfl
 
 theorem rv28 : Nat.beq (KRV 28) K1 = true := by quickRfl
 
+set_option shiftLeft.threshold 310000 in
 theorem k0_wordJ : wordK 20520 15 (mask 15) (pidn 20520 15) AB ABI kWordsAB[0]! = K0 := by
   have ew : kWordsAB[0]! = exG rlJ 29 24 := by decide +kernel
   have hv := slp_val 29 24 (by decide +kernel)
@@ -619,6 +610,7 @@ theorem k0_wordJ : wordK 20520 15 (mask 15) (pidn 20520 15) AB ABI kWordsAB[0]! 
   rw [ew, hv.2 _ (PermJ3_of_canon cnPid), pcomp_pidnJ (by norm_num) (by norm_num) hv.1.1]
   exact Nat.eq_of_beq_eq_true rv21
 
+set_option shiftLeft.threshold 310000 in
 theorem k1_wordJ : wordK 20520 15 (mask 15) (pidn 20520 15) AB ABI kWordsAB[1]! = K1 := by
   have ew : kWordsAB[1]! = exG rlJ 29 31 := by decide +kernel
   have hv := slp_val 29 31 (by decide +kernel)
@@ -720,21 +712,25 @@ theorem sWordJ {wd : List Int} {z : Int} {k : Nat} (ew : wd = exG rlSJ 16 z)
   change wordAccK 20520 15 (mask 15) (pidn 20520 15) KK KKI wd = SRV k
   rw [ew, hv.2 _ (PermJ3_of_canon cnPid), pcomp_pidnJ (by norm_num) (by norm_num) hv.1.1]
 
+set_option shiftLeft.threshold 310000 in
 theorem s0_eq :
     Nat.beq (SY.S 0) (wordK 20520 15 (mask 15) (pidn 20520 15) KK KKI sWordsK[0]!) = true := by
   rw [sWordJ (wd := sWordsK[0]!) (z := 9) (k := 6) (by decide +kernel) (by decide +kernel) rfl]
   exact srvS0
 
+set_option shiftLeft.threshold 310000 in
 theorem s1_eq :
     Nat.beq (SY.S 1) (wordK 20520 15 (mask 15) (pidn 20520 15) KK KKI sWordsK[1]!) = true := by
   rw [sWordJ (wd := sWordsK[1]!) (z := 11) (k := 8) (by decide +kernel) (by decide +kernel) rfl]
   exact srvS1
 
+set_option shiftLeft.threshold 310000 in
 theorem s2_eq :
     Nat.beq (SY.S 2) (wordK 20520 15 (mask 15) (pidn 20520 15) KK KKI sWordsK[2]!) = true := by
   rw [sWordJ (wd := sWordsK[2]!) (z := 14) (k := 11) (by decide +kernel) (by decide +kernel) rfl]
   exact srvS2
 
+set_option shiftLeft.threshold 310000 in
 theorem s3_eq :
     Nat.beq (SY.S 3) (wordK 20520 15 (mask 15) (pidn 20520 15) KK KKI sWordsK[3]!) = true := by
   rw [sWordJ (wd := sWordsK[3]!) (z := 18) (k := 15) (by decide +kernel) (by decide +kernel) rfl]
@@ -773,6 +769,7 @@ theorem cqW1I_eq : Nat.beq W1I (pinvS 20520 15 (mask 15) W1) = true := by
   rw [CFSG.KS.PinvS.pinvS_of_pcomp cnW1 cnW1I pcW1]
   exact Nat.beq_refl W1I
 
+set_option shiftLeft.threshold 310000 in
 theorem cqWS_ok : ∀ p ∈ cqWS, ∃ l ∈ cqWords,
     wordK 20520 15 KK l = p.1 ∧ pinvS 20520 15 (mask 15) p.1 = p.2 := by
   intro p hp
@@ -801,7 +798,7 @@ theorem cqK_of_cqKQ {n w R a c1 c2 : Nat} {G : Nat → Nat} {L : List (List Nat)
     allN c1 (fun b => allN c2 fun c =>
       cqK n w R G L (pcomp n w (mask w) (pcomp n w (mask w) (T 0 a) (T 1 b)) (T 2 c))) = true := by
   unfold cqTG at h
-  obtain ⟨h0, h⟩ := bAnd_tJ h
+  obtain ⟨h0, h⟩ := Pf.band_t h
   open CFSG.KS.Raw.Orb in
   refine allN_iff.2 fun b hb => allN_iff.2 fun c hc => ?_
   obtain rfl : b = 0 := Nat.lt_one_iff.1 (lt_of_lt_of_eq hb (Nat.eq_of_beq_eq_true r1))
@@ -868,6 +865,7 @@ theorem pg4J {C W WI i : Nat} (hi : i < 20520) :
   rw [CFSG.KS.PF.pg_pcomp hn hi, CFSG.KS.PF.pg_pcomp hn hi, CFSG.KS.PF.pg_pcomp hn hi]
   rfl
 
+set_option shiftLeft.threshold 310000 in
 theorem cqWS_inv : ∀ p ∈ cqWS, CFSG.KS.Prim.canonK 20520 15 (mask 15) (20520 * 15) p.1 = true ∧
     CFSG.KS.Prim.canonK 20520 15 (mask 15) (20520 * 15) p.2 = true ∧
     pcomp 20520 15 (mask 15) p.1 p.2 = pidn 20520 15 := by
@@ -889,7 +887,7 @@ theorem cqTG_wit {n w R a : Nat} {WS : List (Nat × Nat)} {T : Nat → Nat → N
     WS.any (fun p => invoNeI n w R (T 1 0)
       (pcompB n w (T 0 a) (pcompB n w p.1 (pcompB n w (T 0 a) p.2)))) = true := by
   unfold cqTG at h
-  obtain ⟨-, h⟩ := bAnd_tJ h
+  obtain ⟨-, h⟩ := Pf.band_t h
   unfold cqKQ at h
   rw [hs] at h
   exact h
@@ -908,21 +906,21 @@ theorem cqS_sec {a b : Nat}
   have hn' : (20520 : Nat) < 16777216 := by norm_num
   have hw : (20520 : Nat) + 1 < 2 ^ 15 := by norm_num
   unfold cqV at h
-  obtain ⟨-, h⟩ := bAnd_tJ h
-  obtain ⟨-, h⟩ := bAnd_tJ h
-  obtain ⟨heq, h⟩ := bAnd_tJ h
-  obtain ⟨hsq, hpt⟩ := bAnd_tJ h
-  rw [strictB_eqJ] at hpt
+  obtain ⟨-, h⟩ := Pf.band_t h
+  obtain ⟨-, h⟩ := Pf.band_t h
+  obtain ⟨heq, h⟩ := Pf.band_t h
+  obtain ⟨hsq, hpt⟩ := Pf.band_t h
+  rw [CFSG.KS.PF.strictB_eqP] at hpt
   obtain ⟨hp1, hp2⟩ := bIf2_fJ hpt
   obtain ⟨p, hp, hX⟩ := List.any_eq_true.1 (cqTG_wit (n := 20520) (w := 15) (R := A)
-    (WS := cqWSel b) (T := trAt 20520 (20520 * 15) SY.LR SY.TR) hb (bIf_fJ hsq))
+    (WS := cqWSel b) (T := trAt 20520 (20520 * 15) SY.LR SY.TR) hb (MaxD2.bnot_e hsq))
   rw [← cqWSel_hd b p hp] at hp1 hp2
   obtain ⟨cW, cWI, pW⟩ := cqWS_inv p (cqWSel_sub b p hp)
   obtain ⟨-, -, hinv⟩ := CFSG.KS.PinvS.inv_of_pcomp cW cWI pW
   have rW := (CFSG.KS.PF.canon_facts cW).2.2.2
   have rWI := (CFSG.KS.PF.canon_facts cWI).2.2.2
   unfold invoNeI at hX
-  obtain ⟨hXX, -⟩ := bAnd_tJ hX
+  obtain ⟨hXX, -⟩ := Pf.band_t hX
   rw [pcompB_eq, Nat.eq_of_beq_eq_true tr1_id] at hXX
   have hXX := Nat.eq_of_beq_eq_true hXX
   obtain ⟨shra, -, fa⟩ := CFSG.KS.Raw.Orb.permOK_facts hpa
@@ -1018,12 +1016,12 @@ theorem cqSAll
     have hV : cqV s (cqParJ s) = true := hU
     have h' := hV
     unfold cqV at h'
-    obtain ⟨hlt, h'⟩ := bAnd_tJ h'
-    obtain ⟨hsb, -⟩ := bAnd_tJ h'
+    obtain ⟨hlt, h'⟩ := Pf.band_t h'
+    obtain ⟨hsb, -⟩ := Pf.band_t h'
     have hb := Nat.blt_eq.mp hlt
     have hbU := cqUAll _ hb
     unfold cqU at hbU
-    rw [bIf_fJ hsb] at hbU
+    rw [MaxD2.bnot_e hsb] at hbU
     exact cqS_sec (hP s hs) (hP _ hb) hbU hV
 
 end CertificateChecks.KernelSchreierFam.J3Cq

@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.Generic.BProg.B2.T4P151G
 public import CFSG.GH74.Generic.S1.TQ3BarMain
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.FeitThompson.OddOrderTheorem
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -51,7 +54,7 @@ theorem exists_hom_quot {Q : Type} [Group Q] [Finite Q] (f : I →* Q) (hf : Fun
     exact ⟨i, (QuotientGroup.eq_one_iff i).1 h1, rfl⟩
   have hodd : Odd (Nat.card h.ker) :=
     Odd.of_dvd_nat (Odd.of_dvd_nat hN (Subgroup.card_map_dvd N f)) (Subgroup.card_dvd_of_le hker)
-  exact ⟨h, hs, Prop31.normal_le_center_of_odd hq inferInstance hodd, hodd, hfi⟩
+  exact ⟨h, hs, Quasithin.Gold14610.normal_le_center_of_odd hq inferInstance hodd, hodd, hfi⟩
 
 theorem odd_card_sup_ker {Q₁ Q₂ : Type} [Group Q₁] [Group Q₂] (f₁ : I →* Q₁) (f₂ : I →* Q₂)
     (ho₁ : Odd (Nat.card f₁.ker)) (ho₂ : Odd (Nat.card f₂.ker)) : Odd (Nat.card ↥(f₁.ker ⊔ f₂.ker)) := by
@@ -59,7 +62,7 @@ theorem odd_card_sup_ker {Q₁ Q₂ : Type} [Group Q₁] [Group Q₂] (f₁ : I 
     Subgroup.mem_normalizer_iff.2 fun n => ⟨fun hn => (f₁.normal_ker).conj_mem n hn x, fun hn => by
       have := (f₁.normal_ker).conj_mem _ hn x⁻¹
       simpa [mul_assoc] using this⟩
-  have hc := card_sup_mul_card_inf₀ hN
+  have hc := GroupTheory.card_sup_mul_card_inf_of_normalizes hN
   have hdvd : Nat.card ↥(f₁.ker ⊔ f₂.ker) ∣ Nat.card f₁.ker * Nat.card f₂.ker := ⟨_, hc.symm⟩
   exact Odd.of_dvd_nat (ho₁.mul ho₂) hdvd
 
@@ -195,7 +198,7 @@ theorem layer151F_of_pumpGen3 (hB : B_B2_g4) (hP : PumpGen3) : Layer151F := by
   set C := centralizer ({a} : Set G) with hC
   obtain ⟨-, hAel, -, -⟩ := hs.src
   have hAC : A ≤ C := fun b hb =>
-    Subgroup.mem_centralizer_singleton_iff.2 (P151Model.ea_comm hAel hb haA)
+    Subgroup.mem_centralizer_singleton_iff.2 (LocalAnalysis.RankThreeUC.S15.GN15.FFO.elem_mul_comm hAel hb haA)
   have hO : pPrimeCoreOf 2 C ≤ M := pPrimeCoreOf_le_of_inU0 (inU0_A hs) hAC
   have hCtop : C ≠ ⊤ := by
     intro hCt
@@ -274,8 +277,8 @@ theorem layer151F_of_pumpGen3 (hB : B_B2_g4) (hP : PumpGen3) : Layer151F := by
     rw [hē₁, hē₂, ← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext hF.e₁e₂
-  have hē₁1 : ē₁ ≠ 1 := fun h => hF.e₁1 (S45.eq_one_of_proj_eq_one_of_sq he₁C h hF.e₁e₁)
-  have hē₂1 : ē₂ ≠ 1 := fun h => hF.e₂1 (S45.eq_one_of_proj_eq_one_of_sq he₂C h hF.e₂e₂)
+  have hē₁1 : ē₁ ≠ 1 := fun h => hF.e₁1 (B3.Thm9S45Fusion.eq_one_of_proj_one_sq he₁C h hF.e₁e₁)
+  have hē₂1 : ē₂ ≠ 1 := fun h => hF.e₂1 (B3.Thm9S45Fusion.eq_one_of_proj_one_sq he₂C h hF.e₂e₂)
   have he₁₂sq : e₁ * e₂ * (e₁ * e₂) = 1 := by
     calc e₁ * e₂ * (e₁ * e₂) = e₁ * (e₂ * e₁) * e₂ := by group
       _ = e₁ * (e₁ * e₂) * e₂ := by rw [hF.e₁e₂]
@@ -284,7 +287,7 @@ theorem layer151F_of_pumpGen3 (hB : B_B2_g4) (hP : PumpGen3) : Layer151F := by
   have hē₁ne : ē₁ ≠ ē₂ := by
     intro h
     have h12 : proj a ⟨e₁ * e₂, he₁₂C⟩ = 1 := by rw [hē₁₂d, ← h, hē₁₁]
-    have h0 := S45.eq_one_of_proj_eq_one_of_sq he₁₂C h12 he₁₂sq
+    have h0 := B3.Thm9S45Fusion.eq_one_of_proj_one_sq he₁₂C h12 he₁₂sq
     apply hF.e₁₂
     calc e₁ = e₁ * (e₁ * e₂) := by rw [h0, mul_one]
       _ = e₂ := by rw [← mul_assoc, hF.e₁e₁, one_mul]

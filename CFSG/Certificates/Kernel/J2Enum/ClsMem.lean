@@ -6,6 +6,8 @@ public import CFSG.Certificates.Kernel.Child3Reps
 import all CFSG.Certificates.Kernel.J2Enum.Classes
 import CFSG.Certificates.Kernel.J2CoverSnd.Chain
 import CFSG.Certificates.Kernel.KGC31PSound
+import CFSG.Batteries.Data.List.Basic
+import CFSG.Certificates.Kernel.SporSch.ChainKPack
 
 public section
 
@@ -16,15 +18,6 @@ open CFSG.Certificates.Native CFSG.Sporadic.Th.Native CFSG.Sporadic.Schreier.Nat
 open CFSG.ComponentClassification.J2Cover CFSG.KC.J2Enum
 open CFSG.Sporadic.Th (Rep idx_of_lt Rep.compT Rep.idT)
 open CFSG.Sporadic.SmallOddCore (conjClass self_mem_conjClass)
-
-theorem exists_of_forall₂' {α β : Type*} {R : α → β → Prop} :
-    ∀ {l₁ : List α} {l₂ : List β}, List.Forall₂ R l₁ l₂ → ∀ a ∈ l₁, ∃ b ∈ l₂, R a b
-  | _, _, .nil, _, h => absurd h List.not_mem_nil
-  | _, _, .cons hr hs, a, h => by
-    rcases List.mem_cons.1 h with rfl | h
-    · exact ⟨_, List.mem_cons_self, hr⟩
-    · obtain ⟨b, hb, hab⟩ := exists_of_forall₂' hs a h
-      exact ⟨b, List.mem_cons_of_mem _ hb, hab⟩
 
 theorem mem_records' {n w kS kO BP NS CH g N cap mx : ℕ} {PS PSI LR TR TRI : ℕ → ℕ}
     {D : List (List ℤ)} {S : Array (Array ℕ)} {base : Array ℕ}
@@ -102,7 +95,7 @@ theorem mem_records' {n w kS kO BP NS CH g N cap mx : ℕ} {PS PSI LR TR TRI : �
       ε = fun j => Classical.epsilon (Raw.Orb.PRep n w (E j)) := ⟨_, rfl⟩
   have hε : ∀ j γ, Raw.Orb.PRep n w (E j) γ → ε j = γ := fun j γ hγ => by
     rw [hεd]
-    exact prep_unique (Classical.epsilon_spec (p := Raw.Orb.PRep n w (E j)) ⟨γ, hγ⟩) hγ
+    exact Suz27216.suzPrep_eq (Classical.epsilon_spec (p := Raw.Orb.PRep n w (E j)) ⟨γ, hγ⟩) hγ
   have hρ : ∀ i < CS.length, Raw.Orb.PRep n w (E (lget OFF i)) (ε (lget OFF i)) ∧
       ε (lget OFF i) ∈ G ∧ ordS (ε (lget OFF i)) mx = true := by
     intro i hi
@@ -165,7 +158,7 @@ theorem mem_records' {n w kS kO BP NS CH g N cap mx : ℕ} {PS PSI LR TR TRI : �
     obtain ⟨j, hj, rfl⟩ := List.mem_map.1 hy
     exact hεxs j (List.mem_range.1 hj)
   intro T hTm
-  obtain ⟨x, hx, hTx⟩ := exists_of_forall₂' hX T hTm
+  obtain ⟨x, hx, hTx⟩ := forall₂_mem_left hX T hTm
   obtain ⟨j, hj, rfl⟩ := List.mem_map.1 (hperm.symm.subset hx)
   have hj' := List.mem_range.1 hj
   refine ⟨j, hj', ?_⟩
@@ -173,7 +166,7 @@ theorem mem_records' {n w kS kO BP NS CH g N cap mx : ℕ} {PS PSI LR TR TRI : �
     CFSG.KC.KGC31P.filterProducts_size _ (idT n) [] (by simp [idT])
       (fun _ h => absurd h List.not_mem_nil) T hTm
   exact CFSG.KC.KGC31P.eq_tabP_of_rep hn32 hsz hTx
-    (CFSG.KC.KGC31P.imageList_of_prep (hεG j hj').1)
+    (SporSch.MOC.imageList_of_prep (hεG j hj').1)
 
 end CFSG.KC.J2Enum.CntPf
 

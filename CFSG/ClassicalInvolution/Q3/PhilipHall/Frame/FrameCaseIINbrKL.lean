@@ -85,12 +85,12 @@ theorem omegaOfSet_subset_of_kl {Ω : Set (Subgroup G)} (hΩ : HypOmegaGen Ω)
   have hLΩ : L ∈ Ω := hLset.1
   have hLnbr : L ∈ omegaNbr Ω M := hLset.2 M hMT
   obtain ⟨-, hLM, T, hTR, hTL, hTN⟩ := id hLnbr
-  have hTsyl : IsSylow2In T L := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hLΩ hTR hTL
+  have hTsyl : IsSylow2In T L := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hLΩ hTR hTL
   have hT2 : IsPGroup 2 T := hTsyl.2.1
   have h8 : 8 ≤ Nat.card T := Sec6Gen.eight_le_of_mem_RSet hΩ hTR
   have hLMs : L ≠ Ms := (hLset.2 Ms hMsT).2.1
   have hTC : T ≤ Subgroup.centralizer ({zM} : Set G) :=
-    Sec6Gen.le_centralizer_of_le_normalizer' hv.hzK hTN
+    T3.le_centralizer_of_le_normalizer' hv.hzK hTN
   have hTMs : T ≤ Subgroup.normalizer (Ms : Set G) :=
     Sec6Gen.le_normalizer_of_le_centralizer hΩ hMsΩ hLΩ (Ne.symm hLMs) hzMs hTL hT2
       (by omega) hTC

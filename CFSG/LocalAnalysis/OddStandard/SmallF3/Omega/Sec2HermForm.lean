@@ -77,7 +77,7 @@ theorem omegaOrth_mul_self (n : ℕ) : omegaOrth n * omegaOrth n = piOrth (hermF
   exact (coe_piOrth_apply x).symm
 
 theorem quadSign_hermForm_four : quadSign (hermForm 4) = 1 := by
-  have h := (exists_mul_self_eq_piOrth_iff (hermForm_nondegenerate 4)).mp
+  have h := (aux_exists_mul_self_eq_piOrth_iff (hermForm_nondegenerate 4)).mp
     ⟨omegaOrth 4, omegaOrth_mul_self 4⟩
   rw [finrank_hermSpace] at h
   rw [h.2]

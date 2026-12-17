@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec4N6L1
 import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.Quasithin.Vol2.Ch4Sec1Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -15,24 +18,6 @@ open scoped IsMulCommutative Pointwise
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem isElemAbelian_sup {X Y : Subgroup G} (hX : IsElemAbelian 2 X) (hY : IsElemAbelian 2 Y)
-    (hXY : ∀ x ∈ X, ∀ y ∈ Y, x * y = y * x) : IsElemAbelian 2 (X ⊔ Y) :=
-  CFSG.Open.IsElemAbelian.sup_of_commute hX hY hXY
-
-omit [Finite G] in
-theorem conj_mem_closure {X : Set G} {h : G} (hX : ∀ s ∈ X, h * s * h⁻¹ ∈ Subgroup.closure X)
-    {x : G} (hx : x ∈ Subgroup.closure X) : h * x * h⁻¹ ∈ Subgroup.closure X := by
-  induction hx using Subgroup.closure_induction with
-  | mem s hs => exact hX s hs
-  | one => simp
-  | mul a b _ _ ha hb =>
-    have := Subgroup.mul_mem _ ha hb
-    simpa [mul_assoc] using this
-  | inv a _ ha =>
-    have := Subgroup.inv_mem _ ha
-    simpa [mul_assoc] using this
-
 abbrev sqSub (X : Subgroup G) : Subgroup G := Subgroup.closure {x | ∃ y ∈ X, y * y = x}
 
 omit [Finite G] in
@@ -40,7 +25,7 @@ theorem mem_normalizer_sqSub {X : Subgroup G} {h : G}
     (hh : h ∈ Subgroup.normalizer (X : Set G)) : h ∈ Subgroup.normalizer (sqSub X : Set G) := by
   have key : ∀ g ∈ Subgroup.normalizer (X : Set G), ∀ x ∈ sqSub X, g * x * g⁻¹ ∈ sqSub X := by
     intro g hg x hx
-    refine conj_mem_closure (fun s hs => ?_) hx
+    refine fiveInv_conj_closure (fun s hs => ?_) hx
     obtain ⟨y, hy, rfl⟩ := hs
     refine Subgroup.subset_closure ⟨g * y * g⁻¹, (Subgroup.mem_normalizer_iff.1 hg y).1 hy, ?_⟩
     group
@@ -108,7 +93,7 @@ theorem CR1L1_le (hQ : pCoreOf 2 (L ⊔ T) = V ⊔ (T ⊓ Subgroup.centralizer (
   rw [← bv_rho]
   congr 1
   apply Subtype.ext
-  rw [hγa, conjAct_coe]
+  rw [hγa, AutOn.coe_conjAct_apply]
   simp only
   rw [hwa, mul_inv_cancel_right]
 
@@ -134,13 +119,13 @@ theorem CTL_le_V (hQ : pCoreOf 2 (L ⊔ T) = V ⊔ (T ⊓ Subgroup.centralizer (
   have hNsq : Subgroup.normalizer (c.R1 : Set G) ≤ Subgroup.normalizer (sqSub C : Set G) := by
     intro h hh
     rw [← hsq]
-    refine mem_normalizer_sqSub (mem_normalizer_inf hh ?_)
+    refine mem_normalizer_sqSub (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hh ?_)
     exact F7.normalizer_le_normalizer_centralizer c.L1 (hL1 hh)
   have hLTsq : L ⊔ T ≤ Subgroup.normalizer (sqSub C : Set G) := by
     refine sup_le (fun l hl => mem_normalizer_sqSub ?_) (fun t ht => mem_normalizer_sqSub ?_)
     · exact Subgroup.centralizer_le_normalizer (C : Set G)
         (Subgroup.mem_centralizer_iff.2 fun y hy => (Subgroup.mem_centralizer_iff.1 hy.2 l hl).symm)
-    · exact mem_normalizer_inf (Subgroup.le_normalizer ht)
+    · exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer ht)
         (F7.normalizer_le_normalizer_centralizer L (hyp.normalizes ht))
   have hsq1 : sqSub C = ⊥ := by
     by_contra hne
@@ -192,7 +177,7 @@ theorem inf_centralizer_a {a : G} (haR : a ∈ c.R1) (ha2 : a ^ 2 = 1)
   classical
   obtain ⟨D⟩ := c.nat.toL3Coord
   have h16 : Nat.card ↥V = 16 := by rw [c.card16]; norm_num
-  have hcommGr := commV_autOn_eq_top c.f.normalizes c.f.commutator
+  have hcommGr := Vol2.Ch11.SecB.BK4.commV_autOn_top c.f.normalizes c.f.commutator
   have hind := Vol2.Ch10.SecD.isIndecompModule_of D hcommGr h16
   have hW : ∀ w : ↥V, w ^ 2 = 1 := fun w => Subtype.ext (by simpa using c.f.sq w w.2)
   obtain ⟨-, -, -, h4⟩ := B4_8_2 hW h16 c.nat hind
@@ -218,14 +203,14 @@ theorem inf_centralizer_a {a : G} (haR : a ∈ c.R1) (ha2 : a ^ 2 = 1)
     constructor
     · intro hu
       have h1 := congrArg Subtype.val (mem_fixV.mp hu _ (Subgroup.mem_zpowers _))
-      rw [conjAct_coe] at h1
+      rw [AutOn.coe_conjAct_apply] at h1
       calc (u : G) * a = a * u * a⁻¹ * a := by rw [h1]
         _ = a * u := by group
     · intro hu
       refine mem_fixV.mpr fun y hy => ?_
       have hfix : conjAct V ⟨a, haN⟩ u = u := by
         apply Subtype.ext
-        rw [conjAct_coe]
+        rw [AutOn.coe_conjAct_apply]
         simp only
         rw [← hu, mul_inv_cancel_right]
       have hst : conjAct V ⟨a, haN⟩ ∈ MulAction.stabilizer (MulAut ↥V) u := by
@@ -234,7 +219,7 @@ theorem inf_centralizer_a {a : G} (haR : a ∈ c.R1) (ha2 : a ^ 2 = 1)
       have := (Subgroup.zpowers_le.mpr hst) hy
       rwa [MulAction.mem_stabilizer_iff, MulAut.smul_def] at this
   have hcard : Nat.card ↥(V ⊓ Subgroup.centralizer ({a} : Set G)) = 4 := by
-    rw [← card_subgroupOf_eq_card_inf, ← hfixeq, hfix4]
+    rw [← uc22p22w_card_subgroupOf, ← hfixeq, hfix4]
   have hEle : E ≤ V ⊓ Subgroup.centralizer ({a} : Set G) := by
     refine le_inf c.EV fun e he => ?_
     rw [Subgroup.mem_centralizer_singleton_iff]
@@ -244,8 +229,8 @@ theorem inf_centralizer_a {a : G} (haR : a ∈ c.R1) (ha2 : a ^ 2 = 1)
 theorem inf_centralizer_eq {A : Subgroup G} (hAR : A ≤ c.R1)
     (hA : autOn A V = autOn c.R1 V) : V ⊓ Subgroup.centralizer (A : Set G) = E := by
   rw [← c.inf_centralizer_R1]
-  have h1 := fixV_autOn_eq (hAR.trans c.R1_le_NV)
-  have h2 := fixV_autOn_eq c.R1_le_NV
+  have h1 := Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf (hAR.trans c.R1_le_NV)
+  have h2 := Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf c.R1_le_NV
   rw [hA, h2] at h1
   ext u
   constructor
@@ -281,7 +266,7 @@ theorem false_of_Q_eq_V (hQV : pCoreOf 2 (L ⊔ T) = V)
       rw [B6.isElemAbelian_iff]
       refine ⟨fun a ha b hb => ?_, fun a ha => c.f.sq a (c.EV ha)⟩
       exact (Subgroup.mem_centralizer_iff.1 (c.f.le_centralizer (c.EV hb)) a (c.EV ha))
-    have hsup := isElemAbelian_sup hEe hA.2.1 hEc
+    have hsup := S151S8.isElemAbelian_sup_of_comm hEe hA.2.1 hEc
     have hle := hA.2.2 _ (sup_le c.E_le_R1 hA.1) hsup
     have heq : A = E ⊔ A := Subgroup.eq_of_le_of_card_ge le_sup_right hle
     exact heq ▸ le_sup_left
@@ -401,7 +386,7 @@ theorem false_of_Q_eq_V (hQV : pCoreOf 2 (L ⊔ T) = V)
     refine ⟨hVR, hVe, fun B hBR hBe => (hA₀.2.2 B hBR hBe).trans ?_⟩
     have hA₀' := c2 A₀ hA₀ hA₀V
     have hcardA : Nat.card (autOn A₀ V) = 4 := by rw [hA₀', c.card_autOn_R1]
-    rw [card_autOn_eq_relIndex (hA₀.1.trans c.R1_le_NV)] at hcardA
+    rw [AutOn.card_autOn_eq_relIndex (hA₀.1.trans c.R1_le_NV)] at hcardA
     have hle : A₀ ⊓ Subgroup.centralizer (V : Set G) ≤ E := by
       rw [← c.inf_centralizer_eq hA₀.1 hA₀']
       intro x hx

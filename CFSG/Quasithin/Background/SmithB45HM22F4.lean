@@ -106,7 +106,7 @@ theorem isIrreducible_repOfHom [Fact (IsF4Gen z)] {Γ : Type*} [Group Γ]
     (hψ : ∀ γ v, (ψ γ : MulAut V) (z v) = z ((ψ γ : MulAut V) v))
     (hirr : XMod.IsIrrSec ↥L (⊥ : Subgroup V) ⊤) : (repOfHom ψ hψ).IsIrreducible := by
   have hnt : Nontrivial (F4Of z) := by
-    obtain ⟨v, -, hv⟩ := IsConcreteLE.exists_of_lt hirr.1
+    obtain ⟨v, -, hv⟩ := exists_mem_notMem_of_lt hirr.1
     refine ⟨⟨of v, 0, fun h => hv ?_⟩⟩
     have h1 : v = 1 := by
       have := congrArg toV h

@@ -59,7 +59,7 @@ theorem relIndex_ne_six [Finite X] (hKF : AutPSL2FusionInput) (hσ : Setup42 h h
       (normalizer ((zpowers t ⊔ (S ⊓ L) ⊔ zpowers w : Subgroup X) : Set X)) ≠ 6 := by
   classical
   intro hk
-  have htT : t ∈ zpowers t ⊔ (S ⊓ L) ⊔ zpowers w := mem_sup_left (mem_sup_left (mem_zpowers t))
+  have htT : t ∈ zpowers t ⊔ (S ⊓ L) ⊔ zpowers w := Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers t))
   have htM : t ∈ normalizer ((zpowers t ⊔ (S ⊓ L) ⊔ zpowers w : Subgroup X) : Set X) :=
     Subgroup.le_normalizer htT
   have hMX := hσ.normalizer_T_le_normalizer_X
@@ -233,7 +233,7 @@ theorem relIndex_ne_six [Finite X] (hKF : AutPSL2FusionInput) (hσ : Setup42 h h
       have heq := hXsyl.eq_of_le le_sup_right hle hP
       have hmem : n ^ b ∈ closure {t, w ^ (orderOf w / 2), z} := by
         rw [← heq]
-        exact mem_sup_left (mem_zpowers _)
+        exact Subgroup.mem_sup_left (mem_zpowers _)
       exact mem_centralizer_iff.mpr fun x hx => hσ.X_comm hx hmem
   have hNX : N ≤ normalizer ((closure {t, w ^ (orderOf w / 2), z} : Subgroup X) : Set X) :=
     fun n hn => hMX (Subgroup.mem_inf.mp hn).1
@@ -377,7 +377,7 @@ theorem exists_conj_V [Finite X] (hKF : AutPSL2FusionInput) (hσ : Setup42 h hS 
     (hn : n ∈ normalizer ((zpowers t ⊔ (S ⊓ L) ⊔ zpowers w : Subgroup X) : Set X)) :
     ∃ v ∈ V, v * t * v⁻¹ = n * t * n⁻¹ := by
   classical
-  have htT : t ∈ zpowers t ⊔ (S ⊓ L) ⊔ zpowers w := mem_sup_left (mem_sup_left (mem_zpowers t))
+  have htT : t ∈ zpowers t ⊔ (S ⊓ L) ⊔ zpowers w := Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers t))
   have htM : t ∈ normalizer ((zpowers t ⊔ (S ⊓ L) ⊔ zpowers w : Subgroup X) : Set X) :=
     Subgroup.le_normalizer htT
   have htV : t ∈ V := hSV (h.t_mem hS)

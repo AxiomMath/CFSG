@@ -22,6 +22,6 @@ open Equiv Perm Subgroup CFSG.GH74.GLS.C3.Prop121 CFSG.GH74.GLS.C3.Layer2 CFSG.G
 theorem certificate5143 : 
     tabCheck sh1M sh1Code (buildTab sh1M sh1Code) (buildInv sh1M sh1Code)
     (buildOne sh1M sh1Code) = true := by
-  exact tabCheck_build sh1M_complete (by rw [sh1M_codes]; exact sh1WW_chk.2.2)
+  exact tabCheck_build sh1M_complete (by rw [sh1M_codes]; exact CertificateChecks.Batch5057.sh1WW_chk_0.2.2)
 
 end Certificates

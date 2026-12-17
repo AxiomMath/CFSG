@@ -37,7 +37,6 @@ import CFSG.CGT.Timmesfeld75.ListWCBasic
 import CFSG.Certificates.Kernel.LocalCompTits.Span
 import CFSG.CharacterTheory.Wreathed.BrauerWongTypes
 import CFSG.CharacterTheory.Wreathed.WreathCentralSquare
-import CFSG.ClassicalGroups
 import CFSG.Dihedral.DihedralFusionPrefixes
 import CFSG.GH74.Statements
 import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.ExactSU
@@ -128,7 +127,6 @@ import CFSG.Quasithin.EmptyFaithful.S1421Defs
 import CFSG.Quasithin.EmptyFaithful.S142Statements
 import CFSG.Quasithin.H13.A5S1326
 import CFSG.Quasithin.H13.A5Top
-import CFSG.Quasithin.H13.J4Order
 import CFSG.Quasithin.Vol2.Ch11SecAFacts02
 import CFSG.Quasithin.Vol2.Ch11SecAFacts03
 import CFSG.Quasithin.Vol2.Ch11StatementsB
@@ -144,7 +142,6 @@ import CFSG.RankThree.PartOne.KC.OrthogonalD4WitnessEven
 import CFSG.RankThree.PartOne.KC.OrthogonalD4WitnessOdd
 import CFSG.RankThree.PartOne.KC.UnitaryHigherCrossPrimeTorus
 import CFSG.RankThree.PartOne.KC.UnitaryPlaneEndpoints
-import CFSG.RankThree.PartOne.KD4T.Certs
 import CFSG.RankThree.PartOne.KE.StabGeneral
 import CFSG.RankThree.PartOne.N143.Weyl613Defs
 import CFSG.RankThree.PartOne.N143X.KF64WSimple
@@ -153,18 +150,16 @@ import CFSG.RankThree.PartOne.S11d.OutLinear
 import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
 import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
-import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.TheoremB
 import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.TheoremC
 import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.ZJTheorem
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.GW1965RemarkDGroup
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29Helpers
-import Certificates.Certificate1
-import Certificates.Certificate2
 import Certificates.Kernel.J4Count.FixCE
-import Certificates.Kernel.J4Count.FixCPairBase1
-import Certificates.Kernel.J4Count.KFactsBase
+import Certificates.Certificate7014
+import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
 
 public section
 

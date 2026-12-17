@@ -71,7 +71,7 @@ theorem six_facts_of_cols (c₁ c₂ c₃ : locC)
     intro t ht
     rw [hl63_size] at ht
     rw [hl63_get ht]
-    refine rep_word63 _ fun i hi => hgen i (hlWords_letters _ ?_ i hi)
+    refine rep_word63 _ fun i hi => hgen i (CertificateChecks.KernelCo2I301.hlWords_lt _ ?_ i hi)
     rw [List.getD_eq_getElem _ _ ht]
     exact List.getElem_mem ht
   intro g hg hgg hg1

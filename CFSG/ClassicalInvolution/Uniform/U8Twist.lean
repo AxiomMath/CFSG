@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Uniform.U8Adj
 public import CFSG.ClassicalInvolution.Q3.Q3ExcCenterE6
 public import CFSG.ClassicalInvolution.Q3.Q3ExcE6Tw
+import CFSG.Mathlib.RingTheory.RegularLocalRing.Defs
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -50,11 +52,11 @@ theorem exists_mask2_datum3 (hp : p ≠ 2)
   have hD : (adjointGroup t.tag k).map (MulAut.conj (diagramMap t k)).toMonoidHom =
       adjointGroup t.tag k := map_conj_diagramMap t k (Or.inl rfl)
   have hMG : M ≤ adjointGroup t.tag k :=
-    sup_le torusGroup_le_adjointGroup (iSup₂_le fun α _ => rootSubgroup_le_adjointGroup α)
+    sup_le LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (iSup₂_le fun α _ => rootSubgroup_le_adjointGroup α)
   have hχE : χ = signMaskChar Tag.E6 2 := hχ.trans rfl
   have hne : (kernelRoots χ).Nonempty := ⟨e6Theta, hχE ▸ layerShape_E6_mask2.mem_e⟩
   have hA := t.cartan_perm
-  have hB := symmetrizedCartan_perm_E6
+  have hB := StandardType.TwE6SplitFold.tf_symmetrizedCartan_perm
   obtain ⟨D, h, hhT, hDχ, hDe, hDθ, hDF, hX⟩ :=
     CFSG.ClassicalInvolution.ModelFacts.exists_pinned_datum p hp hk he (τ := t.tag)
       (Or.inr (Or.inl rfl)) (ρ := t.perm) hA hB (h6.theta _ hr [] hr0) (Q₀ :=
@@ -269,7 +271,7 @@ theorem exists_twisted_layer3 (hp : p ≠ 2)
   obtain ⟨J₁, J₂, hne, hJ, h1, h2⟩ := exists_two_orbits D hDχ hDθ
   have hC₁ := orbitGroup_J₁_eq D hDχ hDθ h1 he hDe hconj
   have hx := involX_mem_rankOneFix D hDχ hDθ h1 he hDe hconj
-  have hqs₂ := CFSG.ClassicalInvolution.ModelFacts.open_isQuasisimple
+  have hqs₂ := LocalAnalysis.GLTheoremA.T263.DX.open_of_native
     (isQuasisimple_orbitGroup_J₂ D hDχ hDθ h2)
   have hcard := card_orbitGroup_ne3 D hDχ hDθ h1 h2 hq hDe
   have hq3D : p ^ D.e = 3 := by rw [hDe]; exact hq
@@ -278,7 +280,7 @@ theorem exists_twisted_layer3 (hp : p ≠ 2)
     rootSpan TwistTag.E6.tag k (kernelRoots (signMaskChar TwistTag.E6.tag 2)) with hMk
   set Fk := frobTwistGL TwistTag.E6.tag k p e (diagramMap TwistTag.E6 k) with hFk
   have hMG : Mk ≤ adjointGroup TwistTag.E6.tag k :=
-    sup_le torusGroup_le_adjointGroup (iSup₂_le fun α _ => rootSubgroup_le_adjointGroup α)
+    sup_le LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (iSup₂_le fun α _ => rootSubgroup_le_adjointGroup α)
   set c := h * diagramMap TwistTag.E6 k with hc_def
   have hdn : diagramMap TwistTag.E6 k ∈
       Subgroup.normalizer (torusGroup TwistTag.E6.tag k : Set (ModGL TwistTag.E6.tag k)) :=
@@ -313,7 +315,7 @@ theorem exists_twisted_layer3 (hp : p ≠ 2)
     exact hm
   have hLR : L ≤ twistedR p k e := hLM.trans (inf_le_inf_right _ hMG)
   have hqL : CFSG.Open.IsQuasisimple ↥L :=
-    (open_isQuasisimple_congr (Subgroup.equivMapOfInjective C₂ (MulAut.conj u⁻¹).toMonoidHom
+    (Open.IsQuasisimple.congr (Subgroup.equivMapOfInjective C₂ (MulAut.conj u⁻¹).toMonoidHom
       (MulAut.conj u⁻¹).injective)).1 hqs₂
   have hLperf : L ≤ ⁅L, L⁆ := by
     have : Group.IsPerfect ↥L := ⟨hqL.1⟩
@@ -399,7 +401,7 @@ theorem hasLayer3_twistedE6 (hadm : StatedLieAdmissible .twistedE6 n 3 1) :
   set K0 := GaloisField 3 (2 * 1) with hK0
   set k := AlgebraicClosure K0 with hk
   have hChark : CharP k 3 := charP_of_injective_algebraMap (algebraMap K0 k).injective 3
-  have halg := CFSG.LieType.AlgebraicGroups.isAlgebraic_zmod_of_isAlgClosure 3 K0 k
+  have halg := RankThree.PartOne.KD4L.isAlgebraic_zmod_of_isAlgClosure' 3 K0 k
   obtain ⟨L, hLR, hLq, hLC, hL3, hLcard⟩ :=
     exists_twisted_layer3 (k := k) hp2 halg hf (by norm_num)
   set Φ := CFSG.ClassicalInvolution.ModelFacts.twistedE6Phi 3 1 k with hΦ
@@ -433,7 +435,7 @@ theorem hasLayer3_twistedE6 (hadm : StatedLieAdmissible .twistedE6 n 3 1) :
       (fundamentalSubgroups .twistedE6 (modelUniv .twistedE6 0 3 1 Fact.out).D) Rθ := by
     have eML : ↥M ≃* ↥L := (Subgroup.equivMapOfInjective M Φ hΦinj).trans
       (MulEquiv.subgroupCongr hMmap)
-    refine ⟨M, (open_isQuasisimple_congr eML).2 hLq, ?_, ?_, ?_⟩
+    refine ⟨M, (Open.IsQuasisimple.congr eML).2 hLq, ?_, ?_, ?_⟩
     · intro x hx
       refine Subgroup.mem_centralizer_iff.2 fun r hr => ?_
       apply hΦinj

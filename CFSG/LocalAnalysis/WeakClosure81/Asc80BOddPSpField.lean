@@ -16,23 +16,6 @@ open CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag (proj)
 open CFSG.RankThree.Classical.SteinbergBY CFSG.ComponentClassification.CatalogueBHigherLinearField
   CFSG.ComponentClassification.CatalogueBSymplecticRepresentation
 
-private lemma spScalars_le_center {r : ℕ} {K : Type} [Field K] :
-    spScalars r K ≤ Subgroup.center (StatedSp r K) := by
-  intro z hz
-  rw [Subgroup.mem_center_iff]
-  intro g
-  rw [Subgroup.mem_subgroupOf, StatedScalars, MonoidHom.mem_range] at hz
-  obtain ⟨c, hc⟩ := hz
-  have hzmat : ((z : StatedSp r K) : GL (Fin r ⊕ Fin r) K) =
-      GeneralLinearGroup.scalar (Fin r ⊕ Fin r) c := hc.symm
-  apply Subtype.ext
-  apply Units.ext
-  rw [Subgroup.coe_mul, Subgroup.coe_mul, Units.val_mul, Units.val_mul, hzmat,
-    GeneralLinearGroup.coe_scalar, Matrix.scalar_apply]
-  ext i j
-  rw [Matrix.mul_diagonal, Matrix.diagonal_mul]
-  exact mul_comm _ _
-
 theorem planeGen_of_fixed_unipotent_sp {F : Type} [Field F] [Finite F] {r : ℕ}
     (hF : ringChar F ≠ 2) {E : Subgroup (MulAut (StatedProj (StatedSp r F)))}
     (hE : IsElemAbelian 2 E) (h4 : Nat.card E = 4) (X : StatedSp r F) (hX1 : X ≠ 1)
@@ -126,7 +109,7 @@ theorem planeGen_of_fixed_unipotent_sp {F : Type} [Field F] [Finite F] {r : ℕ}
       MonoidHom.range_eq_top.mpr (proj_surjective (r := r) (K := F))
     have hker : (proj r F).ker ≤ Subgroup.center (StatedSp r F) := by
       rw [ker_proj]
-      exact spScalars_le_center
+      exact SymplecticHigher.spScalars_le_center
     rw [← htop] at hQ ⊢
     exact CFSG.LieType.SeitzGeneration.hasGoodOppositePRadicals_of_statedSp (proj r F) hker hQne hQ
   exact CFSG.LieType.SeitzGeneration.planeGen_of_normalized_rSubgroup_of_hasGoodOppositePRadicals

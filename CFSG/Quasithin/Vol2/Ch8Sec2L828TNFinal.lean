@@ -17,14 +17,6 @@ namespace CFSG.Quasithin.H13
 open CFSG.Open CFSG.Quasithin CFSG.Quasithin.E3 CFSG.Quasithin.H CFSG.Quasithin.H13.L828N
 open scoped IsMulCommutative
 
-private theorem pCore_two_le_solvableRadical_828N (X : Type) [Group X] [Finite X] :
-    CFSG.pCore 2 X ≤ CFSG.solvableRadical X := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : (CFSG.pCore 2 X).Normal := CFSG.pCore_normal
-  have hp : IsPGroup 2 ↥(CFSG.pCore 2 X) := CFSG.pCore_isPGroup
-  have : Group.IsNilpotent ↥(CFSG.pCore 2 X) := hp.isNilpotent
-  exact le_sSup ⟨inferInstance, inferInstance⟩
-
 theorem stmt8_2_9_three_of (hE214 : ASInputs.AS_E_2_14)
     (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQTK)
     (h3228 : Stmt3_2_2_eight) (h325 : Stmt3_2_5) (h331 : Stmt3_3_1) (hC58 : TheoremC58)
@@ -43,7 +35,7 @@ theorem stmt8_2_9_three_of (hE214 : ASInputs.AS_E_2_14)
   obtain ⟨K, hLUK, hKN, hNK, hq, hcc⟩ :=
     s828N_K h37 h38 h39 hmod h711n hcard hLU h825 h827 hyp h731 h821 hrow hH hh hC
   have hD5 := s828_six_a hMB2 hLU hcard hyp hrow hr c
-  have hAp : IsPGroup 2 ↥(ch82A (fsuV T I) h) := B6.isPGroup_of_isElemAbelian c.hAe
+  have hAp : IsPGroup 2 ↥(ch82A (fsuV T I) h) := G92.isPGroup_two_of_elem c.hAe
   have hX6 := (hlu82_82 hLU hcard hrow c.hL0 c.hV c.hLN c.hC5 c.hAN c.hAL hAp c.hAe).2.2.1 hr
   have hKf := s828N_Kfacts c hX6 (s828N_card_U c hr) hLUK hKN hq hcc
   have hrH := s828N_pRank hmod (p := 5) (hp := ⟨by norm_num⟩) (by norm_num) hyp hH hC c.hC5

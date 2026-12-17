@@ -39,8 +39,8 @@ theorem sylow_max_of_sl2_normal {Γ₀ : Type*} [Group Γ₀] [Finite Γ₀]
     obtain ⟨l, hl, s, hs, hls⟩ := hGLP g hg
     have he : (⟨g, hg⟩ : ↥G₀) = ⟨l, hLG hl⟩ * ⟨s, hPG hs⟩ := Subtype.ext hls
     rw [he]
-    exact mul_mem (mem_sup_left (show (⟨l, hLG hl⟩ : ↥G₀) ∈ L₀.subgroupOf G₀ from hl))
-      (mem_sup_right (show (⟨s, hPG hs⟩ : ↥G₀) ∈ P₀.subgroupOf G₀ from hs))
+    exact mul_mem (Subgroup.mem_sup_left (show (⟨l, hLG hl⟩ : ↥G₀) ∈ L₀.subgroupOf G₀ from hl))
+      (Subgroup.mem_sup_right (show (⟨s, hPG hs⟩ : ↥G₀) ∈ P₀.subgroupOf G₀ from hs))
   have hLn : (L₀.subgroupOf G₀).Normal := (normal_subgroupOf_iff_le_normalizer hLG).mpr hGL
   have e1 : L₀.relIndex G₀ = L₀.relIndex P₀ := by
     have h := relIndex_sup_left (P₀.subgroupOf G₀) (L₀.subgroupOf G₀)

@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Generic.Base
 public import CFSG.ClassicalInvolution.Generic.Induction
 public import CFSG.ClassicalInvolution.SubnormalClosure.Basic
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -21,7 +22,7 @@ theorem IsClassicalMember.subgroupOf {L : Subgroup G} {z : G} (h : IsClassicalMe
   · have := h.perfect
     exact Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom) e.symm.surjective
   · have h1 : IsSubnormal L (Subgroup.centralizer ({z} : Set G) ⊓ H) := by
-      have := isSubnormal_inf h.subnormal H
+      have := IsSubnormal.inf h.subnormal H
       rwa [inf_eq_left.mpr hLH] at this
     have h2 : (Subgroup.centralizer ({z} : Set G) ⊓ H).subgroupOf H =
         Subgroup.centralizer ({(⟨z, hLH h.mem⟩ : H)} : Set H) := by
@@ -30,7 +31,7 @@ theorem IsClassicalMember.subgroupOf {L : Subgroup G} {z : G} (h : IsClassicalMe
         Set.mem_singleton_iff, forall_eq]
       exact ⟨fun hx => Subtype.ext hx.1, fun hx => ⟨congrArg Subtype.val hx, x.2⟩⟩
     rw [← h2]
-    exact isSubnormal_subgroupOf h1 H
+    exact ComponentClassification.LBalance.subnormal_subgroupOf h1 H
   · obtain ⟨e'⟩ := h.nonempty_equiv
     have hO : (classicalInvolutionOddCore (L.subgroupOf H)).map e.toMonoidHom =
         classicalInvolutionOddCore L :=

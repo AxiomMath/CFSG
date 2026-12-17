@@ -8,6 +8,9 @@ public import CFSG.Quasithin.Vol2.Ch4Sec4G443J4A
 public import CFSG.Quasithin.Vol2.Ch4Sec4G443J4D
 public import CFSG.Quasithin.Vol2.Ch4Sec4L443E1Basic
 public import CFSG.Quasithin.Vol2.Ch4Sec4L443EIn
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Sporadic.J4_4
 
 public section
 
@@ -48,7 +51,7 @@ theorem gap443J4_of
   set X := conjClosure B T with hXdef
   have hT := s.hyp.sylow
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hKs : IsSimpleGroup ↥K := isSimpleGroup_of_isSporadic_j4 hJ
+  have hKs : IsSimpleGroup ↥K := NoJ4.isSimpleGroup_of_isSporadic hJ
   have hout := all_inner_of_isSporadic_j4 hJ
   have hKp : ⁅K, K⁆ = K := by
     have h' := congrArg (Subgroup.map K.subtype) (Group.isPerfect_def.1 hq.1)
@@ -108,15 +111,15 @@ theorem gap443J4_of
   have hHO : pCoreOf 2 H ≠ ⊥ := by
     have hzH : Subgroup.zpowers z ≤ H := Subgroup.zpowers_le.mpr
       (Subgroup.mem_centralizer_singleton_iff.mpr rfl)
-    have h1 := le_pCoreOf_of_le_normalizer 2 hzH (centralizer_le_normalizer_zpowers z)
+    have h1 := le_pCoreOf_of_le_normalizer 2 hzH (ggCentralizer_le_normalizer_zpowers z)
       (isPGroup_zpowers hz1 hz2)
-    exact fun h => zpowers_ne_bot hz1 (le_bot_iff.mp (h ▸ h1))
+    exact fun h => LocalAnalysis.UniquenessCase.PartOne.Section8.ne_bot_zpowers hz1 (le_bot_iff.mp (h ▸ h1))
   obtain ⟨LZ, hLZ, hKZLZ, hHLZ⟩ := exists_normal_cComp_ge_of s.hyp.qtke s.hyp.simple
     s.hyp.nonabelian h39 hA21 hHO hKZH hKZp g hg hgk hM22
   have hsqtk : IsSQTKIn H :=
     sqtkGroup_of_pCoreOf_ne_bot s.hyp.qtke s.hyp.simple s.hyp.nonabelian hHO
   have hchar : CharTwo H := charTwo_of_isSylowTwoOf_le_of_pCore_ne_bot s.hyp.qtke.2.1
-    (isSylowTwoOf_of_le hT le_top) hTH hHO
+    (isSylowTwoOf_of_isSylowTwo hT le_top) hTH hHO
   have hLZB : ⁅LZ, B⁆ ≤ pCoreOf 2 LZ := hLoc G H LZ KZ B hsqtk hHO hchar hLZ hKZLZ hhat hBH
     (hBH.trans hHLZ) hB6 (hBCK.trans (Subgroup.centralizer_le hKZK))
   have hMpX : Mp ≤ Subgroup.normalizer (X : Set G) :=
@@ -144,6 +147,6 @@ theorem gap443J4_of
   exact false_of_le_normalizer hT hKs hKp hout hTK hU
     (sup_le (hLK.trans le_sup_left) ((inf_le_left.trans s.hyp.Tp_le).trans le_sup_right)) hKM hKC
     s.hyp.B_le s.hyp.B_ne_bot s.hyp.B_odd
-    (pCoreOf_two_le_of_isSylowTwoOf (isSylowTwoOf_of_le hT s.hyp.T_le)) hcharM
+    (F53Push.pCoreOf_le_of_sylow (isSylowTwoOf_of_isSylowTwo hT s.hyp.T_le)) hcharM
 
 end CFSG.Quasithin.H13.Ch4.G443J4

@@ -91,10 +91,6 @@ theorem s_y
   have h := c.mA_sy i hi (c.mA (frS (2 * i + 1)) m)
   rwa [c.mA_s2 i hi] at h
 
-theorem comm_frS
-    {k l : ℕ} (hk : k < 6) (hl : l < 6) (hkl : k / 2 ≠ l / 2) :
-    frS k * frS l = frS l * frS k := frS_comm' hk hl hkl
-
 theorem yy0
     (m : c.M) : c.mA (frS 0) (c.mA (frS 0) m) = m * c.mA (frS 0) m :=
   c.yy_eq (Or.inl rfl) c.y1_fpf m
@@ -117,7 +113,7 @@ theorem y1_vv
 theorem y2_vv
     (e0 e1 e2 : Bool) : c.mA (frS 2) (c.vv e0 e1 e2) =
     if e1 then c.vv e0 false e2 * c.vv e0 true e2 else c.vv e0 true e2 := by
-  rw [vv, c.yb_conj (comm_frS (k := 2) (l := 0) (by norm_num) (by norm_num) (by norm_num))]
+  rw [vv, c.yb_conj (CFSG.Sporadic.Co2Smith.frS_comm' (k := 2) (l := 0) (by norm_num) (by norm_num) (by norm_num))]
   cases e1
   · rfl
   · simp only [↓reduceIte]
@@ -127,8 +123,8 @@ theorem y2_vv
 theorem y3_vv
     (e0 e1 e2 : Bool) : c.mA (frS 4) (c.vv e0 e1 e2) =
     if e2 then c.vv e0 e1 false * c.vv e0 e1 true else c.vv e0 e1 true := by
-  rw [vv, c.yb_conj (comm_frS (k := 4) (l := 0) (by norm_num) (by norm_num) (by norm_num)),
-    c.yb_conj (comm_frS (k := 4) (l := 2) (by norm_num) (by norm_num) (by norm_num))]
+  rw [vv, c.yb_conj (CFSG.Sporadic.Co2Smith.frS_comm' (k := 4) (l := 0) (by norm_num) (by norm_num) (by norm_num)),
+    c.yb_conj (CFSG.Sporadic.Co2Smith.frS_comm' (k := 4) (l := 2) (by norm_num) (by norm_num) (by norm_num))]
   cases e2
   · rfl
   · simp only [↓reduceIte]
@@ -139,8 +135,8 @@ theorem s1_vv
     (e0 e1 e2 : Bool) : c.mA (frS 1) (c.vv e0 e1 e2) =
     if e0 then c.vv false e1 e2 * c.vv true e1 e2 else c.vv false e1 e2 := by
   have hfix : c.mA (frS 1) (c.yb 2 e1 (c.yb 4 e2 c.w)) = c.yb 2 e1 (c.yb 4 e2 c.w) := by
-    rw [c.yb_conj (comm_frS (k := 1) (l := 2) (by norm_num) (by norm_num) (by norm_num)),
-      c.yb_conj (comm_frS (k := 1) (l := 4) (by norm_num) (by norm_num) (by norm_num)), c.s1_w]
+    rw [c.yb_conj (CFSG.Sporadic.Co2Smith.frS_comm' (k := 1) (l := 2) (by norm_num) (by norm_num) (by norm_num)),
+      c.yb_conj (CFSG.Sporadic.Co2Smith.frS_comm' (k := 1) (l := 4) (by norm_num) (by norm_num) (by norm_num)), c.s1_w]
   cases e0
   · exact hfix
   · show c.mA (frS 1) (c.mA (frS 0) _) = _
@@ -154,9 +150,9 @@ theorem s2_vv
     (e0 e1 e2 : Bool) : c.mA (frS 3) (c.vv e0 e1 e2) =
     if e1 then c.vv e0 false e2 * c.vv e0 true e2 else c.vv e0 false e2 := by
   have hfix : c.mA (frS 3) (c.yb 4 e2 c.w) = c.yb 4 e2 c.w := by
-    rw [c.yb_conj (comm_frS (k := 3) (l := 4) (by norm_num) (by norm_num) (by norm_num)),
+    rw [c.yb_conj (CFSG.Sporadic.Co2Smith.frS_comm' (k := 3) (l := 4) (by norm_num) (by norm_num) (by norm_num)),
       c.s2_w]
-  rw [vv, c.yb_conj (comm_frS (k := 3) (l := 0) (by norm_num) (by norm_num) (by norm_num))]
+  rw [vv, c.yb_conj (CFSG.Sporadic.Co2Smith.frS_comm' (k := 3) (l := 0) (by norm_num) (by norm_num) (by norm_num))]
   cases e1
   · rw [yb_false, hfix]
     rfl
@@ -170,8 +166,8 @@ theorem s2_vv
 theorem s3_vv
     (e0 e1 e2 : Bool) : c.mA (frS 5) (c.vv e0 e1 e2) =
     if e2 then c.vv e0 e1 false * c.vv e0 e1 true else c.vv e0 e1 false := by
-  rw [vv, c.yb_conj (comm_frS (k := 5) (l := 0) (by norm_num) (by norm_num) (by norm_num)),
-    c.yb_conj (comm_frS (k := 5) (l := 2) (by norm_num) (by norm_num) (by norm_num))]
+  rw [vv, c.yb_conj (CFSG.Sporadic.Co2Smith.frS_comm' (k := 5) (l := 0) (by norm_num) (by norm_num) (by norm_num)),
+    c.yb_conj (CFSG.Sporadic.Co2Smith.frS_comm' (k := 5) (l := 2) (by norm_num) (by norm_num) (by norm_num))]
   cases e2
   · rw [yb_false, c.s3_w]
     rfl

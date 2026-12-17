@@ -196,35 +196,6 @@ end Cyclic
 
 section Center
 
-theorem mulAut_mul_conj_mul_inv {X : Type} [Group X] (α : MulAut X) (y : X) :
-    α * MulAut.conj y * α⁻¹ = MulAut.conj (α y) := by
-  ext m
-  simp [MulAut.mul_apply, map_mul, map_inv, MulAut.conj_apply]
-
-theorem center_eq_bot_of_simple_of_not_prime {G : Type} [Group G] [Finite G]
-    (hs : IsSimpleGroup G) (hcard : ¬ (Nat.card G).Prime) : Subgroup.center G = ⊥ := by
-  rcases hs.eq_bot_or_eq_top_of_normal (Subgroup.center G) with h | h
-  · exact h
-  · exfalso
-    let : CommGroup G :=
-      { (inferInstance : Group G) with
-        mul_comm := fun a b => Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b) a }
-    exact hcard (IsSimpleGroup.prime_card (α := G))
-
-theorem center_eq_bot_of_mulEquiv {G H : Type} [Group G] [Group H] (e : G ≃* H)
-    (h : Subgroup.center G = ⊥) : Subgroup.center H = ⊥ := by
-  rw [eq_bot_iff]
-  intro z hz
-  have hz' : e.symm z ∈ Subgroup.center G := by
-    rw [Subgroup.mem_center_iff] at hz ⊢
-    intro g
-    apply e.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact hz (e g)
-  rw [h, Subgroup.mem_bot] at hz'
-  rw [Subgroup.mem_bot]
-  simpa using congrArg e hz'
-
 theorem conj_injective_of_mulEquiv {Z Y : Type} [Group Z] [Group Y] (e : Z ≃* Y)
     (hY : Subgroup.center Y = ⊥) : Function.Injective (MulAut.conj : Z →* MulAut Z) := by
   intro a b hab

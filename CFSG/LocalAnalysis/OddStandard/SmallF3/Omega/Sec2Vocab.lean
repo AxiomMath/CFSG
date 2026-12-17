@@ -60,3 +60,30 @@ variable {G : Type} [Group G]
       InducesViaP L (Subgroup.center ↥L) hQ e s x ∧ SimHasType x r α
 
 end CFSG.OddStandard.SmallF3.Omega
+
+end
+
+namespace CFSG.OddStandard.SmallF3.Omega
+open Subgroup
+variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V] {Q : QuadraticForm (ZMod 3) V}
+
+public theorem simHasType_ne_one {x : ProjSim Q} {r : ℕ} {α : ℤˣ} (h : SimHasType x r α) :
+    x ≠ 1 := by
+  rintro hx
+  obtain ⟨y, hyx, hy1, -⟩ := h
+  exact hy1 (projOrthToProjSim_injective (by rw [hyx, hx, map_one]))
+
+end CFSG.OddStandard.SmallF3.Omega
+
+namespace CFSG.OddStandard.SmallF3.Omega
+open Subgroup
+variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {r : G}
+
+omit [Finite G] in
+public theorem inducesTypeSome_mem_normalizer {L : Subgroup G} {s : G} {n : ℕ} {ε : ℤˣ}
+    {r : ℕ} {α : ℤˣ} (h : InducesTypeSome L s n ε r α) :
+    s ∈ normalizer (L : Set G) := by
+  obtain ⟨V, _, _, _, Q, hQ, e, x, -, -, hind, -⟩ := h
+  exact hind.1
+
+end CFSG.OddStandard.SmallF3.Omega

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotGraphSpinAgree
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -247,7 +248,7 @@ theorem commute_pieceCore_one_three_of_linear6 {t : G} {f : ℕ} (hw : F4Work L 
     rw [hw.card_eq]
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
-  obtain ⟨a₀, ha₀⟩ := exists_units_sq_ne_one_of_four_le hq
+  obtain ⟨a₀, ha₀⟩ := exists_unit_sq_ne_one_fin hq
   obtain ⟨ΦA, hrA, hkA, -, hnA⟩ := exists_graphParamA_normalized_X hw hf e hX
   set Θ := graphParamEquiv K (RingEquiv.refl K) with hΘ
   set Ψ : SpecialLinearGroup (Fin 6) K →* G := ΦA.comp Θ.toMonoidHom with hΨ

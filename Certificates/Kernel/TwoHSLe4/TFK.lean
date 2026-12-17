@@ -227,14 +227,8 @@ theorem nrmK_sound {tl w : List R4} {M P : Nat}
         simp at h2'
     · exact nrmK_sound hM sr si ht b' hb'
 
-theorem rmul_assoc (a b c : R4) : rmul (rmul a b) c = rmul a (rmul b c) :=
-  ofR4_inj (wf_rmul _ _) (wf_rmul _ _) (by rw [ofR4_rmul, ofR4_rmul, ofR4_rmul, ofR4_rmul, mul_assoc])
-
 theorem rmul_one' {a : R4} (ha : a.wf) : rmul a R4.one = a :=
   ofR4_inj (wf_rmul _ _) ha (by rw [ofR4_rmul, ofR4_one, mul_one])
-
-theorem one_rmul' {a : R4} (ha : a.wf) : rmul R4.one a = a :=
-  ofR4_inj (wf_rmul _ _) ha (by rw [ofR4_rmul, ofR4_one, one_mul])
 
 @[expose] def starB (vd : List RV) (tl : List R4) : Bool :=
   allL (fun b => r4eq b R4.one || !r4eq (rmul b b) R4.one ||
@@ -328,7 +322,7 @@ theorem traw_of {sr tl gl ts w si sh : List R4} {tb : List (R4 × R4 × R4)} {f 
       have hmem : b ∈ conjR (invPairsR tl) b := by
         refine List.mem_dedup.2 (List.mem_map.2 ⟨(R4.one, R4.one), hone_ip, ?_⟩)
         change rmul (rmul R4.one b) R4.one = b
-        rw [one_rmul' hbw, rmul_one' hbw]
+        rw [rmul_one_left hbw, rmul_one' hbw]
       exact le_trans hx (le_trans (imCardR_ge hvd b)
         (List.le_sum_of_mem (List.mem_map.2 ⟨b, hmem, rfl⟩)))
   · intro v hv

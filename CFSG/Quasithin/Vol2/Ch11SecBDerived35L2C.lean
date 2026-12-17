@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecBDerived35L2
 public import CFSG.Quasithin.Vol2.Ch11SecB35C
 public import CFSG.Quasithin.Vol2.Ch11SecBHBMain
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -23,7 +24,7 @@ theorem derivedL2ListC_of_parts (h701 : Stmt7_0_1) (hd : L2Faithful) (ho : L2Ove
   have hHO : H ≤ Subgroup.normalizer (pCoreOf 2 H : Set G) :=
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H
   have hOJ : pCoreOf 2 H ≤ kerIn X H :=
-    le_kerIn_of_le_normalizer ((B6.pCoreOf_two_le_of_isSylowTwoOf hTS).trans hTX) hHO
+    le_kerIn_of_le_normalizer ((pCoreOf_le_of_isSylowTwoOf hTS).trans hTX) hHO
   have hOK : pCoreOf 2 K ≤ kerIn X H :=
     (CFSG.RankThreeEvenClassification.Helpers.pCoreOf_le_pCoreOf_of_subnormal 2
       (subnormal_of_mem_cComp hKc)).trans hOJ
@@ -50,7 +51,7 @@ theorem derivedL2ListC_of_parts (h701 : Stmt7_0_1) (hd : L2Faithful) (ho : L2Ove
     have hcent : ∀ k' ∈ K, k' ∈ kerIn X H → ∀ y ∈ K, k' * y * k'⁻¹ * y⁻¹ ∈ pCoreOf 2 K := by
       intro k' hk hkJ y hy
       rw [hJ] at hkJ
-      refine inf_pCoreOf_le_pCoreOf hKH ⟨K.mul_mem (K.mul_mem (K.mul_mem hk hy) (K.inv_mem hk))
+      refine U3.inf_pCoreOf_le_pCoreOf_of_le hKH ⟨K.mul_mem (K.mul_mem (K.mul_mem hk hy) (K.inv_mem hk))
         (K.inv_mem hy), ?_⟩
       have h3 : y * k'⁻¹ * y⁻¹ ∈ pCoreOf 2 H :=
         (Subgroup.mem_normalizer_iff.mp (hHO (hKH hy)) _).mp ((pCoreOf 2 H).inv_mem hkJ)
@@ -66,7 +67,7 @@ theorem derivedL2ListC_of_parts (h701 : Stmt7_0_1) (hd : L2Faithful) (ho : L2Ove
   ·
     have hcent : ∀ k' ∈ K, k' ∈ kerIn X H → ∀ y ∈ K, k' * y * k'⁻¹ * y⁻¹ ∈ pCoreOf 2 K := by
       intro k' hk hkJ y hy
-      refine inf_pCoreOf_le_pCoreOf hKH ⟨K.mul_mem (K.mul_mem (K.mul_mem hk hy) (K.inv_mem hk))
+      refine U3.inf_pCoreOf_le_pCoreOf_of_le hKH ⟨K.mul_mem (K.mul_mem (K.mul_mem hk hy) (K.inv_mem hk))
         (K.inv_mem hy), ?_⟩
       exact ((hJ k').mp hkJ).2 y (Subgroup.mem_sup_left hy)
     rcases h2 with ⟨n', hBen, -, hle, -⟩ | ⟨n', -, htype, hdiag, -, hle, -⟩ |

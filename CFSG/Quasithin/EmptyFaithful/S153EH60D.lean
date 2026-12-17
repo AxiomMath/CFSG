@@ -38,10 +38,6 @@ section Fixed
 
 variable {V : Type*} [CommGroup V]
 
-theorem mem_fixV_zpowers_iff (g : MulAut V) (v : V) :
-    v ∈ fixV (Subgroup.zpowers g) ↔ g v = v :=
-  CFSG.Quasithin.mem_fixV_zpowers_iff_apply
-
 theorem card_fixV_inf_eq {W : Subgroup V} {M : Type} [CommGroup M] (e : ↥W ≃* M) (g : MulAut V)
     (f : M → M) (hW : ∀ w ∈ W, g w ∈ W)
     (he : ∀ (u : ↥W) (hu : g (u : V) ∈ W), e ⟨g (u : V), hu⟩ = f (e u)) :
@@ -51,11 +47,11 @@ theorem card_fixV_inf_eq {W : Subgroup V} {M : Type} [CommGroup M] (e : ↥W ≃
       invFun := fun m => ⟨((e.symm m.1 : ↥W) : V), ?_, (e.symm m.1).2⟩
       left_inv := fun x => ?_
       right_inv := fun m => ?_ }
-  · have hx := (mem_fixV_zpowers_iff g x.1).mp x.2.1
+  · have hx := (ASVolI.ChH.mem_fixV_zpowers g x.1).mp x.2.1
     rw [← he ⟨x.1, x.2.2⟩ (hW _ x.2.2)]
     congr 1
     exact Subtype.ext hx
-  · refine (mem_fixV_zpowers_iff g _).mpr ?_
+  · refine (ASVolI.ChH.mem_fixV_zpowers g _).mpr ?_
     have h1 := he (e.symm m.1) (hW _ (e.symm m.1).2)
     rw [MulEquiv.apply_symm_apply, m.2] at h1
     have h2 := e.injective (h1.trans (MulEquiv.apply_symm_apply e m.1).symm)
@@ -107,7 +103,7 @@ theorem card_fixV_zpowers_eq_four {K : Subgroup (MulAut V)} {W₁ W₂ : Subgrou
     · intro v hv
       have hv' : v ∈ W₁ ⊔ W₂ := by rw [hsup]; trivial
       obtain ⟨w₁, hw₁, w₂, hw₂, rfl⟩ := Subgroup.mem_sup.mp hv'
-      have hfix : a (w₁ * w₂) = w₁ * w₂ := (mem_fixV_zpowers_iff a _).mp hv
+      have hfix : a (w₁ * w₂) = w₁ * w₂ := (ASVolI.ChH.mem_fixV_zpowers a _).mp hv
       rw [map_mul] at hfix
       have h3 : a w₁ * w₁⁻¹ = w₂ * (a w₂)⁻¹ := by
         rw [← div_eq_mul_inv, ← div_eq_mul_inv, div_eq_div_iff_mul_eq_mul, hfix, mul_comm]
@@ -116,14 +112,14 @@ theorem card_fixV_zpowers_eq_four {K : Subgroup (MulAut V)} {W₁ W₂ : Subgrou
       rw [hinf, Subgroup.mem_bot, mul_inv_eq_one] at h4
       have h5 : w₂ * (a w₂)⁻¹ = 1 := by rw [← h3, mul_inv_eq_one.mpr h4]
       have h6 : a w₂ = w₂ := (mul_inv_eq_one.mp h5).symm
-      exact Subgroup.mul_mem_sup ⟨(mem_fixV_zpowers_iff a _).mpr h4, hw₁⟩
-        ⟨(mem_fixV_zpowers_iff a _).mpr h6, hw₂⟩
+      exact Subgroup.mul_mem_sup ⟨(ASVolI.ChH.mem_fixV_zpowers a _).mpr h4, hw₁⟩
+        ⟨(ASVolI.ChH.mem_fixV_zpowers a _).mpr h6, hw₂⟩
   have hT : F₁ ≤ Subgroup.normalizer (F₂ : Set V) := by
     intro x _
     rw [Subgroup.mem_normalizer_iff]
     intro h
     rw [mul_comm x h, mul_assoc, mul_inv_cancel, mul_one]
-  have hcard := S153E59.card_sup_mul_card_inf_of_normalizes hT
+  have hcard := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf hT
   rw [hsup', hinf', Subgroup.card_bot, mul_one, c₁, c₂] at hcard
   exact hcard
 

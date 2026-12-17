@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Background.F918Fine4PfCore
 public import CFSG.Quasithin.Background.F918Fine4Hat6
 public import CFSG.Quasithin.Background.SmithB45HatA6
 public import CFSG.Quasithin.Background.F918Fine4PfIrr
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -15,14 +17,6 @@ open CFSG.Open CFSG.QuasithinUnique
 namespace F918Fine4Pf
 
 section Module
-
-private theorem sec_sq_eq_one_h6 {Y : Type} [CommGroup Y] (hY : ∀ y : Y, y ^ 2 = 1)
-    (A C : Subgroup Y) : ∀ q : Sec A C, q ^ 2 = 1 := by
-  intro q
-  induction q using QuotientGroup.induction_on with
-  | H a =>
-    rw [← QuotientGroup.mk_pow, show a ^ 2 = 1 from Subtype.ext (by simpa using hY a),
-      QuotientGroup.mk_one]
 
 variable {W : Type} [CommGroup W] [Finite W] {M Mp T L : Subgroup (MulAut W)} {V : Subgroup W}
 
@@ -35,7 +29,7 @@ theorem hat6_card_and_model (hA21 : AsA21SQTKSection) {Q : Type} [Group Q]
   have hb4 := lred3_b4Hyp hA21 hD.hyp hMp hO2
   have hexp : ∀ w : ↥V, w ^ 2 = 1 := fun w => Subtype.ext (by simp [hD.hyp.exp])
   have hsv : ∀ v : Sec (⊤ : Subgroup ↥V) ((V ⊓ fixV Mp).subgroupOf V), v ^ 2 = 1 :=
-    sec_sq_eq_one_h6 hexp ⊤ _
+    CGT.PushingUpLit.BHS.sec_sq_eq_one' hexp ⊤ _
   let e₃ := B5.secEquiv (autSub L V) (InternalSec.le_stabSub_top _) hQS.stabKC hQS.faithful
   have hP : IsHat ↥(autSec (autSub L V) ⊤ ((V ⊓ fixV Mp).subgroupOf V))
       ↥(alternatingGroup (Fin 6)) := IsHat.of_mulEquiv (e.symm.trans e₃) hQ
@@ -67,7 +61,7 @@ theorem card_of_isHat_alt6 {Q : Type} [Group Q] [Finite Q]
     (hQ : IsHat Q ↥(alternatingGroup (Fin 6))) : Nat.card Q = 1080 := by
   obtain ⟨-, hZ, ⟨e⟩⟩ := hQ
   rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center Q), hZ,
-    Nat.card_congr e.toEquiv, card_alternatingGroup1527d 6 (by norm_num)]
+    Nat.card_congr e.toEquiv, Vol2.Ch10.SecA.card_alt 6 (by norm_num)]
   norm_num [Nat.factorial]
 
 theorem mem_center_iff_of_surjective {A B : Type*} [Group A] [Group B] (f : A →* B)

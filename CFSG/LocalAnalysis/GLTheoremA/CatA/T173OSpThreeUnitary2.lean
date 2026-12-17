@@ -45,15 +45,12 @@ public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.TypeB2
 public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.Unitary
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19Defs
 public import CFSG.Open.SplitBNPair
-public import CFSG.Permutation.UnitaryThreeRecognition.Model
 public import CFSG.Quasithin.Background.A3Structure314Defs
 public import CFSG.Quasithin.Background.A3Structure319
 public import CFSG.Quasithin.Background.C1PackS15212C
 public import CFSG.Quasithin.Background.C1PackS1531Top
 public import CFSG.Quasithin.Background.C2PushThree
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Cyclic
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F918H5
@@ -73,7 +70,6 @@ public import CFSG.Quasithin.EmptyFaithful.S152Y19
 public import CFSG.Quasithin.EmptyFaithful.S153E59A
 public import CFSG.Quasithin.EmptyFaithful.T1515Der
 public import CFSG.Quasithin.EmptyFaithful.T1531Final
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.Quasithin.Recognition.ModelBridges
 public import CFSG.Quasithin.Vol2.Ch10SecB4
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS
@@ -100,6 +96,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2NormalizedRootSylowCount
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
+public import Certificates.Certificate7014
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Polynomial.Basic
 
 public section
 
@@ -144,14 +143,14 @@ theorem spEnd_eq_self_on_quad_of_mem_fixed [CharP F 2]
     ∀ v ∈ primaryComponent (spEnd d) (X ^ 2 + X + 1), spEnd g v = v :=
   (mem_spSupported.mp hg).2 _ (mem_primaryFactors_quad hF hd3 hd1) (by
     simp only [Set.mem_singleton_iff]
-    exact CFSG.HardMathSupport.Dickson.Bal207.X_sq_add_X_add_one_ne)
+    exact phi_ne)
 
 omit [Finite F] in
 theorem commute_spSupported_of_disjoint [CharP F 2] {d : ↥(StatedSp ℓ F)}
     (hd3 : d ^ 3 = 1) {O O' : Set F[X]} (hd : Disjoint O O') {g g' : ↥(StatedSp ℓ F)}
     (hg : g ∈ spSupported d O) (hg' : g' ∈ spSupported d O') : g * g' = g' * g := by
   have H := CFSG.RankThree.Classical.altPrimaryData_spLin (p := 3) (x := d)
-    three_ne_zero_of_charP_two hd3
+    three_ne_zero_char_two hd3
   have hc : Commute (spLin ℓ F g) (spLin ℓ F g') :=
     CFSG.RankThree.Classical.AltPrimaryData.commute_of_disjoint (H := H) hd hg hg'
   exact spLin_injective (by rw [map_mul, map_mul]; exact hc.eq)
@@ -165,7 +164,7 @@ theorem spSupported_fixed_le_centralizer_quad [CharP F 2] {d : ↥(StatedSp ℓ 
   intro h hh
   have hO : Disjoint ({X - 1} : Set F[X]) {X ^ 2 + X + 1} := by
     rw [Set.disjoint_singleton_left, Set.mem_singleton_iff]
-    exact fun h => CFSG.HardMathSupport.Dickson.Bal207.X_sq_add_X_add_one_ne h.symm
+    exact fun h => phi_ne h.symm
   exact (commute_spSupported_of_disjoint hd3 hO hg hh).symm
 
 omit [Finite F] in
@@ -187,7 +186,7 @@ omit [Finite F] in
 theorem nondegenerate_primaryComponent_fixed [CharP F 2] {d : ↥(StatedSp ℓ F)} (hd3 : d ^ 3 = 1) :
     ((spForm ℓ F).restrict (primaryComponent (spEnd d) (X - 1))).Nondegenerate := by
   rw [primaryComponent_sub_one_eq_fixSub]
-  exact nondegenerate_fixSub (K := F) three_ne_zero_of_charP_two hd3
+  exact nondegenerate_fixSub (K := F) three_ne_zero_char_two hd3
 
 omit [Finite F] in
 theorem finrank_primaryComponent_fixed_add_quad [CharP F 2] {d : ↥(StatedSp ℓ F)}

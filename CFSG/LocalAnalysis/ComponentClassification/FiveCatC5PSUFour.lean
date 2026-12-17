@@ -341,7 +341,7 @@ theorem psu_graph_descent_four {K : Type} [Field K] {f : ℕ} (h : UnitaryFieldD
     have h2' : (2 : h.fixedField) ≠ 0 := fun h0 => by
       have h1 := congrArg h.fixedField.subtype h0
       rw [map_ofNat, map_zero] at h1
-      exact UnitaryHigher.two_ne_zero_of_odd h (by norm_num) h1
+      exact GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h (by norm_num) h1
     have hQ₀ : (CatalogueBOrthogonalDescent.originalQuadratic B').polarBilin.Nondegenerate := by
       rw [CatalogueBOrthogonalDescent.originalQuadratic_polarBilin B' hsym h2']
       exact hnd

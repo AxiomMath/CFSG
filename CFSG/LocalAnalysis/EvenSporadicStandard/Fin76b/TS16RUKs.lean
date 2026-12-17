@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS16RUCos
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS16RUCover
 public import Certificates.Certificate27827
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS16RUOut
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import Certificates.Kernel.CU43Aut.ModelFacts
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.CardCommute_2
 
 public section
 
@@ -95,7 +98,7 @@ theorem ord8W_iff {k : ℕ} (hk : k < 8) (hV : InV k) {w : List (Array ℕ)}
     {g : Equiv.Perm (Fin 820)} (hw : RepW 820 w g) (hg : g ∈ P) :
     ord8W baseArr.toList (tArr k) w = true ↔ orderOf (g * tP k) = 8 := by
   have hx : g * tP k ∈ U43ExtStar := ⟨g, hg, k, hk, hV, rfl⟩
-  have hv : RepW 820 (tArr k :: w) (g * tP k) := RepW.cons (rep_tArr k) hw
+  have hv : RepW 820 (tArr k :: w) (g * tP k) := RepW.cons (CertificateChecks.KernelCU43Aut.rep_tA k) hw
   have key : ∀ e : ℕ, (g * tP k) ^ e ∈ P →
       (fixB baseArr.toList (tArr k :: w) e = true ↔ (g * tP k) ^ e = 1) := by
     intro e he
@@ -139,7 +142,7 @@ theorem card_cent_Ks {r : Array ℕ} {R : Equiv.Perm (Fin 820)} (hr : Rep 820 r 
     rw [card_eq_countW_P (f := commW (tArr k) [r])
       (Pr := fun g => g * tP k * R = R * (g * tP k))]
     intro w g hw _
-    have hH : RepW 820 (tArr k :: w) (g * tP k) := RepW.cons (rep_tArr k) hw
+    have hH : RepW 820 (tArr k :: w) (g * tP k) := RepW.cons (CertificateChecks.KernelCU43Aut.rep_tA k) hw
     simp only [commW, List.all_cons, List.all_nil, Bool.and_true]
     exact allLt_comm_iff hH hr
   rw [h 0 (by norm_num), h 2 (by norm_num), h 5 (by norm_num), h 7 (by norm_num)]
@@ -251,7 +254,7 @@ theorem cover_ks8_gen {n : ℕ} (js : Fin n → ℕ) {k : ℕ} (hk : k < 8) (hV 
         have := ks8_inCos (hjs a).1
         rwa [(hjs a).2] at this⟩)
     (fun x => Nat.card ↥(centralizer ({x} : Set ↥U43ExtStar)))
-    (fun c g => card_centralizer_conj c g)
+    (fun c g => natCard_centralizer_conj c g)
     (fun a b hab => hdist a b (by rw [← hcr a, ← hcr b]; exact hab))
     (by
       rw [card_Ord8Cos hk hV, hN, hcardKs]
@@ -301,7 +304,7 @@ theorem ks8_classes {y : Equiv.Perm (Fin 820)} (hy : y ∈ U43ExtStar) (h8 : ord
     intro j _hj hjk c hc hyc
     refine ⟨j, _hj, by rw [hjk]; exact hyk, c, hc, hyc, ?_⟩
     have h1 : (⟨y, hy⟩ : ↥U43ExtStar) = ⟨c, hc⟩ * ks8Elt j _hj * ⟨c, hc⟩⁻¹ := Subtype.ext hyc
-    rw [h1, card_centralizer_conj, card_centralizer_ks8 _hj]
+    rw [h1, natCard_centralizer_conj, card_centralizer_ks8 _hj]
   rcases hV with rfl | rfl | rfl | rfl
   · obtain ⟨a, c, hc, hyc⟩ := cover_ks8_coset_zero y hy h8 hyk
     exact hfin _ (by fin_cases a; decide) (by fin_cases a; decide) c hc hyc

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.TriOddOpen
 public import CFSG.RankThree.Chevalley.SteinbergCFTrialityToralRankOne
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 

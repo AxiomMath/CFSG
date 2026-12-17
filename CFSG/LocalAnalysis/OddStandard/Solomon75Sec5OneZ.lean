@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5OneSetup
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5CentMirror
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -12,14 +14,6 @@ open scoped commutatorElement
 
 variable {X : Type} [Group X] [Finite X] {n : ℕ} {z : X} {Z : Subgroup X}
   {S : Sylow 2 ↥(normalizer (Z : Set X))} {s : X}
-
-omit [Finite X] in
-theorem isPGroup_zpowers_of_mul_self {G : Type*} [Group G] {x : G} (hx : x * x = 1) :
-    IsPGroup 2 ↥(Subgroup.zpowers x) := by
-  have h1 : orderOf x ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact hx)
-  rcases (Nat.dvd_prime Nat.prime_two).mp h1 with h | h
-  · exact IsPGroup.of_card (n := 0) (by rw [Nat.card_zpowers, h, pow_zero])
-  · exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, h, pow_one])
 
 omit [Finite X] in
 theorem mk_mem_center_of_comm {A : Subgroup X} {u : X} (hu : u ∈ A)
@@ -112,11 +106,11 @@ theorem Sec5Data.exists_mem_Z_inf (h : Sec5Data X n z Z S) {A : Subgroup X}
       rw [← map_mul]
       have : yD * yD = 1 := Subtype.ext hy2
       rw [this, map_one]
-    have hle := CFSG.LocalAnalysis.ComponentInitial.le_pCore hnorm
-      (isPGroup_zpowers_of_mul_self hsq)
+    have hle := Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup hnorm
+      (isPGroup_two_zpowers_of_mul_self hsq)
     exact ⟨yD, Subgroup.mem_comap.2 (hle (Subgroup.mem_zpowers _)), rfl⟩
   have hyN : (y : X) ∈ normalizer (Z : Set X) := hDN hyD
-  exact ⟨y, h.l52.a.2.mem_of_mem_normalizer hyW (isPGroup_zpowers_of_mul_self hy2) hyN, y.2, hy1⟩
+  exact ⟨y, h.l52.a.2.mem_of_mem_normalizer hyW (isPGroup_two_zpowers_of_mul_self hy2) hyN, y.2, hy1⟩
 
 theorem Sec5S.comm_of_mem_Z (hS : Sec5S X n z Z S s) {A : Subgroup X}
     (hA : Sec5Comp X n (normalizer (Z : Set X)) A) {w : X} (hwZ : w ∈ Z) (hwA : w ∈ A)

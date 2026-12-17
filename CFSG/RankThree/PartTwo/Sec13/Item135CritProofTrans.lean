@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec13.Item135CritProofThree
 import CFSG.RankThree.PartTwo.Sec13.Item13Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -13,19 +14,11 @@ namespace TransProof
 
 variable {G : Type} [Group G]
 
-theorem exists_mul_of_mem_sup {H K : Subgroup G} (hcomm : ∀ h ∈ H, ∀ k ∈ K, h * k = k * h)
-    {x : G} (hx : x ∈ H ⊔ K) : ∃ h ∈ H, ∃ k ∈ K, h * k = x := by
-  have comm : ∀ (m : H) (n : K), Commute (H.subtype m) (K.subtype n) := fun m n =>
-    hcomm m m.2 n n.2
-  rw [← H.range_subtype, ← K.range_subtype, ← MonoidHom.noncommCoprod_range _ _ comm] at hx
-  obtain ⟨⟨h, k⟩, rfl⟩ := hx
-  exact ⟨h, h.2, k, k.2, rfl⟩
-
 theorem mem_of_mem_wStar {A L : Subgroup G}
     (hN : Subgroup.normalizer (A : Set G) ≤ Subgroup.normalizer ((A ⊓ L : Subgroup G) : Set G))
     {φ : MulAut A} (hφ : φ ∈ wStar A) {x : A} (hx : (x : G) ∈ L) : ((φ x : A) : G) ∈ L := by
   obtain ⟨h, hhN, -, rfl⟩ := Sec4.mem_autIn_iff.mp hφ
-  rw [Sec4.normalizerMonoidHom_apply_coe]
+  rw [StandardType.GGRootNorm.coe_normalizerMonoidHom]
   have := (Subgroup.mem_normalizer_iff.mp (hN hhN) x).mp ⟨x.2, hx⟩
   exact this.2
 
@@ -134,7 +127,7 @@ theorem exists_pow_mul_of_mem_sup' {K : Subgroup G} {c : G} (hc3 : c ^ 3 = 1)
     intro h hh k hk
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hh
     exact ((Commute.zpow_left (hcomm k hk : Commute c k) i)).eq
-  obtain ⟨h, hh, k, hk, rfl⟩ := exists_mul_of_mem_sup hcomm' hx
+  obtain ⟨h, hh, k, hk, rfl⟩ := exists_mul_of_mem_sup' hcomm' hx
   have hfin : IsOfFinOrder c := isOfFinOrder_iff_pow_eq_one.mpr ⟨3, by norm_num, hc3⟩
   obtain ⟨m, hm⟩ := hfin.mem_powers_iff_mem_zpowers.mpr hh
   have hm : c ^ m = h := hm
@@ -309,7 +302,7 @@ theorem item135A7ThreeTrans : Item135A7ThreeTrans := by
   obtain ⟨w, hwN, -, hwφ⟩ := Sec4.mem_autIn_iff.mp (hPW φ.2)
   have hwx : ∀ x : A, w * (x : G) * w⁻¹ = (((φ : MulAut A) x : A) : G) := by
     intro x
-    rw [← hwφ, Sec4.normalizerMonoidHom_apply_coe]
+    rw [← hwφ, StandardType.GGRootNorm.coe_normalizerMonoidHom]
   have hwc : w * c * w⁻¹ = c * a := (hwx ⟨c, hcA⟩).trans hφc
   have hwa : ∀ x ∈ A ⊓ L, w * x * w⁻¹ = x := fun x hx =>
     (hwx ⟨x, hx.1⟩).trans (congrArg Subtype.val (hfix φ φ.2 ⟨x, hx.1⟩ hx.2))

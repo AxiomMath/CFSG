@@ -6,6 +6,9 @@ public import CFSG.Walter.W67.Section5.MaxClass
 public import CFSG.GH74.GLS.C3.Layer1.BkP34N
 public import CFSG.GH74.GLS.C3.Layer1.Thm1L3Aux
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Divisibility.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -17,26 +20,6 @@ section JGlue
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem exists_mul_of_mem_sup_of_normalizes {A B : Subgroup G}
-    (h : ∀ a ∈ A, ∀ b ∈ B, a * b * a⁻¹ ∈ B) {x : G} (hx : x ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  let S : Subgroup G :=
-    { carrier := {x | ∃ a ∈ A, ∃ b ∈ B, x = a * b}
-      one_mem' := ⟨1, A.one_mem, 1, B.one_mem, by simp⟩
-      mul_mem' := by
-        rintro _ _ ⟨a₁, ha₁, b₁, hb₁, rfl⟩ ⟨a₂, ha₂, b₂, hb₂, rfl⟩
-        refine ⟨a₁ * a₂, A.mul_mem ha₁ ha₂, (a₂⁻¹ * b₁ * a₂⁻¹⁻¹) * b₂, B.mul_mem ?_ hb₂, ?_⟩
-        · exact h a₂⁻¹ (A.inv_mem ha₂) b₁ hb₁
-        · group
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, A.inv_mem ha, a * b⁻¹ * a⁻¹, h a ha b⁻¹ (B.inv_mem hb), ?_⟩
-        group }
-  have hle : A ⊔ B ≤ S :=
-    sup_le (fun a ha => ⟨a, ha, 1, B.one_mem, by simp⟩) (fun b hb => ⟨1, A.one_mem, b, hb, by simp⟩)
-  exact hle hx
-
 theorem kBar_pumpJ_equiv {K : Subgroup G} {f : G}
     (hsup : pumpJ K f = layerI K f ⊔ pPrimeCoreOf 2 (pumpJ K f)) :
     Nonempty (kBar (layerI K f) ≃* kBar (pumpJ K f)) := by
@@ -46,8 +29,8 @@ theorem kBar_pumpJ_equiv {K : Subgroup G} {f : G}
     have hk' : k ∈ layerI K f ⊔ pPrimeCoreOf 2 (pumpJ K f) := by rw [← hsup]; exact hk
     exact exists_mul_of_mem_sup_of_normalizes
       (fun a ha b hb => by
-        have := (Subgroup.mem_normalizer_iff.1 (Back.Setup91.mem_normalizer_pPrimeCoreOf_self
-          (M := pumpJ K f) (hIJ ha)) b).1 hb
+        have := (Subgroup.mem_normalizer_iff.1 (Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem
+          (J := pumpJ K f) (hIJ ha)) b).1 hb
         exact this) hk'
   have hsurj := TwoThin.hatMap_surjective hIJ hcov
   have hker := TwoThin.ker_hatMap_eq_pPrimeCore hIJ hcov
@@ -77,11 +60,11 @@ theorem z_not_mem_secD {K : Subgroup G} {f z : G} {V : Subgroup G}
     hcenJ (by rw [h1, map_one])
   have h3 : (⟨z, hzJ⟩ : ↥(pumpJ K f)) ∈ pPrimeCore 2 ↥(pumpJ K f) :=
     (QuotientGroup.eq_one_iff _).1 h2
-  have h4 : z ∈ pPrimeCoreOf 2 (pumpJ K f) := Back.Setup91.mem_pPrimeCoreOf_iff.2 ⟨hzJ, h3⟩
+  have h4 : z ∈ pPrimeCoreOf 2 (pumpJ K f) := Bg.Iii2.mem_pPrimeCoreOf_iff.2 ⟨hzJ, h3⟩
   have hdvd : Nat.card ↥(zpowers z) ∣ Nat.card ↥(pPrimeCoreOf 2 (pumpJ K f)) :=
     Subgroup.card_dvd_of_le ((zpowers_le).2 h4)
   rw [Nat.card_zpowers, hz2] at hdvd
-  exact (Nat.not_even_iff_odd.2 (TwoThin.card_pPrimeCoreOf_odd (pumpJ K f)))
+  exact (Nat.not_even_iff_odd.2 (Stage2.Signalizer.L52Two.odd_card_O (pumpJ K f)))
     (even_iff_two_dvd.2 hdvd)
 
 
@@ -128,21 +111,6 @@ theorem inf_eq_bot_of_normal {V P D : Subgroup G} {z : G} (hV2 : IsPGroup 2 ↥V
   · exact hzD (h ▸ hwD)
 
 omit [Finite G] in
-theorem commute_of_inf_eq_bot {V P D : Subgroup G} (hPV : P ≤ V) (hDV : D ≤ V)
-    (hPn : ∀ v ∈ V, ∀ p ∈ P, v * p * v⁻¹ ∈ P) (hDn : ∀ v ∈ V, ∀ d ∈ D, v * d * v⁻¹ ∈ D)
-    (hPD : P ⊓ D = ⊥) : ∀ p ∈ P, ∀ d ∈ D, p * d = d * p := by
-  intro p hp d hd
-  have h1 : p * d * p⁻¹ * d⁻¹ ∈ P ⊓ D := by
-    refine ⟨?_, ?_⟩
-    · have : p * d * p⁻¹ * d⁻¹ = p * (d * p⁻¹ * d⁻¹) := by group
-      rw [this]
-      exact P.mul_mem hp (hPn d (hDV hd) p⁻¹ (P.inv_mem hp))
-    · exact D.mul_mem (hDn p (hPV hp) d hd) (D.inv_mem hd)
-  rw [hPD, Subgroup.mem_bot] at h1
-  calc p * d = (p * d * p⁻¹ * d⁻¹) * (d * p) := by group
-    _ = d * p := by rw [h1, one_mul]
-
-omit [Finite G] in
 theorem two_elt_mul {a b : G} (hab : Commute a b) (ha : ∃ k : ℕ, a ^ (2 ^ k) = 1)
     (hb : ∃ k : ℕ, b ^ (2 ^ k) = 1) : ∃ k : ℕ, (a * b) ^ (2 ^ k) = 1 := by
   obtain ⟨k₁, h₁⟩ := ha
@@ -160,8 +128,8 @@ theorem two_elt_zpow {a : G} (ha : ∃ k : ℕ, a ^ (2 ^ k) = 1) (n : ℤ) :
 theorem mem_zpowers_of_two_element {x : G} {Q : Subgroup G} (hS : IsSylowOf 2 (zpowers x) Q)
     (hQ : ∀ k ∈ Q, k * x = x * k) {w : G} (hwQ : w ∈ Q) (hw2 : ∃ k : ℕ, w ^ (2 ^ k) = 1) :
     w ∈ zpowers x := by
-  obtain ⟨k, hkQ, hk⟩ := exists_conj_le_of_isSylowOf hS ((zpowers_le).2 hwQ)
-    (isPGroup_zpowers_of_pow_eq_one hw2)
+  obtain ⟨k, hkQ, hk⟩ := U1a.exists_mem_conj_le hS ((zpowers_le).2 hwQ)
+    (CGT.PushingUpLit.LIT.Foote.L54.isPGroup_zpowers hw2)
   have hu : k⁻¹ * w * k ∈ zpowers x := hk w (mem_zpowers w)
   obtain ⟨m, hm⟩ := mem_zpowers_iff.1 hu
   have hkc : k * x ^ m = x ^ m * k :=
@@ -245,12 +213,6 @@ theorem isMaximalClassTwoGroup_of_card_centralizer {D : Type} [Group D] [Finite 
 
 
 omit [Finite G] in
-theorem coe_mem_zpowers {D : Subgroup G} {a b : ↥D} (h : b ∈ zpowers a) :
-    (b : G) ∈ zpowers (a : G) := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 h
-  exact mem_zpowers_iff.2 ⟨k, by simp⟩
-
-omit [Finite G] in
 theorem mem_zpowers_of_coe {D : Subgroup G} {a b : ↥D} (h : (b : G) ∈ zpowers (a : G)) :
     b ∈ zpowers a := by
   obtain ⟨k, hk⟩ := mem_zpowers_iff.1 h
@@ -303,7 +265,7 @@ theorem secD_shape {x f : G} {V D : Subgroup G}
   rcases P34.QShape.classify hf2' hfc (Or.inr hmax) with hcyc | ⟨h4, -⟩ | ⟨a, S⟩
   · exfalso
     have := hcyc
-    have h := P34.QShape.cyclic_involution_unique (H := ↥D) (u := ⟨x, hxD⟩) (v := ⟨f, hfD⟩)
+    have h := eq_of_mul_self_eq_one_of_isCyclic (G := ↥D) (a := ⟨x, hxD⟩) (b := ⟨f, hfD⟩)
       (Subtype.ext (by show x * x = 1; rw [← sq]; exact hxsq))
       (Subtype.ext (by show f * f = 1; rw [← sq]; exact hfsq))
       (fun h => hx1 (congrArg Subtype.val h)) (fun h => hf1 (congrArg Subtype.val h))
@@ -345,21 +307,21 @@ theorem secD_shape {x f : G} {V D : Subgroup G}
         apply Subtype.ext
         have := congrArg Subtype.val h
         simpa [φ] using this
-      exact coe_mem_zpowers (S.phi_mem hu2 hnc φ hφ)
+      exact mem_zpowers_val (S.phi_mem hu2 hnc φ hφ)
     · rw [Subgroup.orderOf_coe, hk]
       exact (pow_dvd_pow 2 hk2 : 2 ^ 2 ∣ 2 ^ k)
     · intro hxa
       exact S.not_mem_of_noncentral hu2 hnc (mem_zpowers_of_coe hxa)
     · intro d hd
       by_cases hda : (⟨d, hd⟩ : ↥D) ∈ zpowers a
-      · exact Or.inl (coe_mem_zpowers hda)
+      · exact Or.inl (mem_zpowers_val hda)
       · right
         have hxa : (⟨x, hxD⟩ : ↥D)⁻¹ ∉ zpowers a := fun h =>
           S.not_mem_of_noncentral hu2 hnc (by simpa using (zpowers a).inv_mem h)
         have h1 : (⟨x, hxD⟩ : ↥D)⁻¹ * ⟨d, hd⟩ ∈ zpowers a := by
           rw [Subgroup.mul_mem_iff_of_index_two hidx]
           exact iff_of_false hxa hda
-        exact coe_mem_zpowers h1
+        exact mem_zpowers_val h1
     · have hn2 : 2 ∣ orderOf a := by
         rw [hk]
         exact dvd_pow_self 2 (by omega)
@@ -371,17 +333,8 @@ theorem secD_shape {x f : G} {V D : Subgroup G}
       rcases S.center_eq (a ^ m) (fun y => S.invol_central hu₀mem hu₀sq hu₀1 y) with h | h
       · exact absurd h hu₀1
       · have : (⟨f, hfD⟩ : ↥D) ∈ zpowers a := h ▸ hu₀mem
-        exact coe_mem_zpowers this
+        exact mem_zpowers_val this
 
-
-theorem isSylowOf_of_le {G : Type} [Group G] [Finite G] {P X K : Subgroup G}
-    (hPK : IsSylowOf 2 P K) (hPX : P ≤ X) (hXK : X ≤ K) : IsSylowOf 2 P X := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [isSylowOf_iff] at hPK ⊢
-  obtain ⟨-, hP2, hdvd⟩ := hPK
-  refine ⟨hPX, hP2, fun h => hdvd ?_⟩
-  rw [← Subgroup.relIndex_mul_relIndex P X K hPX hXK]
-  exact h.mul_right _
 
 theorem z_mem_layerI {G : Type} [Group G] [Finite G] {K P : Subgroup G} {f z : G} {r : ℕ}
     (hPK : IsSylowOf 2 P K) (hfP : ∀ p ∈ P, f * p = p * f)
@@ -392,7 +345,7 @@ theorem z_mem_layerI {G : Type} [Group G] [Finite G] {K P : Subgroup G} {f z : G
   set X : Subgroup G := K ⊓ centralizer ({f} : Set G) with hX
   set I := layerI K f with hIdef
   have hPX : P ≤ X := le_inf hPK.le (fun p hp => mem_centralizer_singleton_iff.2 (hfP p hp).symm)
-  have hIX : I ≤ X := TwoThin.pLayerOf_le 2 X
+  have hIX : I ≤ X := Stage2.Local.P27.pLayerOf_le_P27 2 X
   have hIconj : ∀ g ∈ X, ∀ i ∈ I, g * i * g⁻¹ ∈ I := by
     intro g hg i hi
     have h : (MulAut.conj g) i ∈ pLayerOf 2 X :=
@@ -403,7 +356,7 @@ theorem z_mem_layerI {G : Type} [Group G] [Finite G] {K P : Subgroup G} {f z : G
   have hIeven : 2 ∣ Nat.card ↥I := by
     have h1 := Thm1L34.card_kBar_of_hasL2Model hI
     obtain ⟨k, rfl⟩ := hr
-    rw [PumpClass.ordA_one_odd] at h1
+    rw [ClassicalInvolution.Q3.PhilipHall.Thm3Step.S7G23.ordA_one_odd] at h1
     have h2 : 2 ∣ Nat.card (kBar I) := by
       rw [h1]
       exact ⟨k * (k + 1) * (2 * k + 1), by ring⟩
@@ -414,7 +367,7 @@ theorem z_mem_layerI {G : Type} [Group G] [Finite G] {K P : Subgroup G} {f z : G
   have htX : (t : G) ∈ X := hIX htI
   have hzpow : IsPGroup 2 ↥(zpowers (t : G)) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, ht2, pow_one])
-  obtain ⟨k, hkX, hk⟩ := exists_conj_le_of_isSylowOf hPXsyl ((zpowers_le).2 htX) hzpow
+  obtain ⟨k, hkX, hk⟩ := U1a.exists_mem_conj_le hPXsyl ((zpowers_le).2 htX) hzpow
   have huP : k⁻¹ * (t : G) * k ∈ P := hk _ (mem_zpowers _)
   have huI : k⁻¹ * (t : G) * k ∈ I := by
     have := hIconj k⁻¹ (X.inv_mem hkX) _ htI

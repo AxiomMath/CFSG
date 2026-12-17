@@ -220,13 +220,4 @@ theorem le_sup_conj_of_subgroupProduct_eq {S R X : Subgroup G}
       _ = x := by group
   rwa [h5] at h4
 
-theorem isSolvable_of_prime_support [Finite G] {q r : ℕ} (hq : q.Prime) (hr : r.Prime)
-    (hqr : q ≠ r) {X : Subgroup G}
-    (hsupp : ∀ ℓ : ℕ, ℓ.Prime → ℓ ∣ Nat.card X → ℓ = q ∨ ℓ = r) : Group.IsSolvable X := by
-  have : Fintype X := Fintype.ofFinite X
-  refine CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow hq hr hqr
-    (a := (Nat.card X).factorization q) (b := (Nat.card X).factorization r) ?_
-  rw [← Nat.card_eq_fintype_card]
-  exact eq_pow_mul_pow_of_prime_support hqr (Nat.card_pos (α := X)).ne' hsupp
-
 end CFSG.SignalizerFunctorTheorem.Glauberman

@@ -10,23 +10,6 @@ namespace CFSG.RankThree.PartOne.KGD
 open Subgroup CFSG CFSG.RankThree.LocalRank CFSG.RankThree.PartOne
 open scoped Pointwise
 
-theorem d4Q_exists_ne_one_ker_of_card_sq {A : Type*} [Group A] [Finite A] {L : Type*} [Field L]
-    {p : ℕ} (hp : p.Prime) (hA : Nat.card A = p ^ 2) (χ : A →* Lˣ) (hχ : ∀ a, χ a ^ p = 1) :
-    ∃ a : A, a ≠ 1 ∧ χ a = 1 := by
-  have : NeZero p := ⟨hp.ne_zero⟩
-  by_contra hcon
-  push Not at hcon
-  have hinj : Function.Injective χ := (injective_iff_map_eq_one χ).2 fun a ha => by
-    by_contra hne
-    exact hcon a hne ha
-  have hle : Nat.card A ≤ Nat.card (rootsOfUnity p L) :=
-    Nat.card_le_card_of_injective (fun a => (⟨χ a, (mem_rootsOfUnity p (χ a)).2 (hχ a)⟩ :
-      rootsOfUnity p L)) fun a b hab => hinj (congrArg Subtype.val hab)
-  have h2 := card_rootsOfUnity L p
-  have hp2 := hp.two_le
-  rw [hA] at hle
-  nlinarith
-
 theorem mem_centralizer_of_mem_autCore {M : Type*} [Group M] {p : ℕ} {B : Subgroup M} {a s : M}
     (hs : s ∈ inSubgroup (aschbacherSolvableCore p) (B ⊓ centralizer ({a} : Set M))) :
     s * a = a * s := by
@@ -34,16 +17,6 @@ theorem mem_centralizer_of_mem_autCore {M : Type*} [Group M] {p : ℕ} {B : Subg
   have h := (Subgroup.mem_inf.1 s'.2).2
   rw [Subgroup.mem_centralizer_iff] at h
   exact (h a rfl).symm
-
-theorem apply_eq_of_comm_conj {C : Type*} [Group C]
-    (hinj : Function.Injective (MulAut.conj : C →* MulAut C)) (η : MulAut C) (x : C)
-    (h : η * (MulAut.conj x : MulAut C) = (MulAut.conj x : MulAut C) * η) : η x = x := by
-  apply hinj
-  refine MulEquiv.ext fun y => ?_
-  have h1 := congrArg (fun φ : MulAut C => φ (η.symm y)) h
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv,
-    MulEquiv.apply_symm_apply] at h1
-  simpa [MulAut.conj_apply] using h1
 
 theorem innerCorePreimage {C : Type*} [Group C] [Finite C] {p : ℕ} (hp : p.Prime)
     (hinj : Function.Injective (MulAut.conj : C →* MulAut C)) {B : Subgroup (MulAut C)}

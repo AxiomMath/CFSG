@@ -6,6 +6,8 @@ public import CFSG.Quasithin.Recognition.St84.Gen.L3qAmalCoord
 import CFSG.Quasithin.Recognition.St84.Gen.SL2Semilinear
 import CFSG.ClassicalGroups.PCoreSection
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2ProjectiveLine
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -46,12 +48,6 @@ private lemma upperTri_mulVec_zero {F : Type*} [Field F] (ν : Fˣ) (r w : F) :
       ![(ν : F) * w, 0] := by
   funext i
   fin_cases i <;> simp [Matrix.mulVec]
-
-omit [Finite G] in
-private lemma conj_mem_of_mem_normalizer {Q : Subgroup G} {b x : G}
-    (hb : b ∈ Subgroup.normalizer (Q : Set G)) (hx : x ∈ Q) :
-    b * x * b⁻¹ ∈ Q :=
-  (Subgroup.mem_normalizer_iff.mp hb x).mp hx
 
 private theorem exists_gl_of_mem_borel {F : Type*} [Field F] [Finite F]
     (hH : Hyp111 L1 L2 S) (hD : L3qLocalData L1 L2 S f)
@@ -121,7 +117,7 @@ private theorem exists_gl_of_mem_borel {F : Type*} [Field F] [Finite F]
     have hx'Q1 : (x' : G) ∈ Subgroup.normalizer (Q1 : Set G) :=
       CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 L1 x'.2
     let y : ↥Q1 := ⟨(x' : G) * (ψ u : G) * (x' : G)⁻¹,
-      conj_mem_of_mem_normalizer hx'Q1 (ψ u).2⟩
+      conj_mem_of_mem_normalizer' hx'Q1 (ψ u).2⟩
     have hψw : ψ w = y := by
       apply Subtype.ext
       rw [hψ_apply w]
@@ -194,7 +190,7 @@ private theorem exists_gl_of_mem_borel {F : Type*} [Field F] [Finite F]
     let z2 : ↥(pCoreOf 2 L2) := ⟨z.1, z.2.2⟩
     obtain ⟨hz1_2, hz2_2, hz_first⟩ := h₁ z1 z2 rfl
     let y : G := b * (z1 : G) * b⁻¹
-    have hyQ1 : y ∈ Q1 := conj_mem_of_mem_normalizer hbQ1 z1.2
+    have hyQ1 : y ∈ Q1 := conj_mem_of_mem_normalizer' hbQ1 z1.2
     have hyQ2 : y ∈ pCoreOf 2 L2 := PCoreSection.conj_mem_pCoreOf hbL2 z2.2
     let y1 : ↥Q1 := ⟨y, hyQ1⟩
     let y2 : ↥(pCoreOf 2 L2) := ⟨y, hyQ2⟩
@@ -308,7 +304,7 @@ private theorem exists_gl_of_mem_borel {F : Type*} [Field F] [Finite F]
   have hxβ2 : Multiplicative.toAdd (c₁.β ⟨x, hxQ1⟩) 1 = e₂ * ρ t :=
     h₂ ⟨x, hxQ1⟩ xL2 t rfl ht
   let y : G := b * x * b⁻¹
-  have hyQ1 : y ∈ Q1 := conj_mem_of_mem_normalizer hbQ1 hxQ1
+  have hyQ1 : y ∈ Q1 := conj_mem_of_mem_normalizer' hbQ1 hxQ1
   have hyL2 : y ∈ L2 := L2.mul_mem (L2.mul_mem hbL2 hxL2) (L2.inv_mem hbL2)
   let yL2 : ↥L2 := ⟨y, hyL2⟩
   have hb_borel : c₂.α ⟨b, hbL2⟩ ∈ CFSG.GorensteinWalter.sl2Borel F := by
@@ -427,7 +423,7 @@ theorem L3qLocalData.linAction_left_of_pairing (hH : Hyp111 L1 L2 S)
       have hnormb : ∀ u : ↥(pCoreOf 2 L1), ∃ y : ↥(pCoreOf 2 L1),
           (y : G) = b * u * b⁻¹ := by
         intro u
-        exact ⟨⟨b * (u : G) * b⁻¹, conj_mem_of_mem_normalizer hbQ1 u.2⟩, rfl⟩
+        exact ⟨⟨b * (u : G) * b⁻¹, conj_mem_of_mem_normalizer' hbQ1 u.2⟩, rfl⟩
       have hcomp := ActsByMatrix.mul hnormb (actsByMatrix_alpha c₁ ⟨x, hxL1⟩) hMact
       simpa [Ax, Matrix.GeneralLinearGroup.coe_mul,
         Matrix.SpecialLinearGroup.coe_GL_coe_matrix] using hcomp
@@ -484,7 +480,7 @@ theorem L3qLocalData.linAction_left_of_pairing (hH : Hyp111 L1 L2 S)
           (y : G) = (bL2 : G) * u * (bL2 : G)⁻¹ := by
         intro u
         exact ⟨⟨(bL2 : G) * (u : G) * (bL2 : G)⁻¹,
-          conj_mem_of_mem_normalizer hbQ1 u.2⟩, rfl⟩
+          conj_mem_of_mem_normalizer' hbQ1 u.2⟩, rfl⟩
       have hcomp := ActsByMatrix.mul hnormb (actsByMatrix_alpha c₁ x) hMact
       have hmat : (c₁.α x : Matrix (Fin 2) (Fin 2) (GaloisField 2 f)) *
           (M : Matrix (Fin 2) (Fin 2) (GaloisField 2 f)) =

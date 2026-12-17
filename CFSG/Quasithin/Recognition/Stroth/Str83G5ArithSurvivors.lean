@@ -145,9 +145,6 @@ private theorem exists_mem_cls_eq {g : Coord n → Coord n} {μ : Multiset (Coor
   obtain ⟨ψ, hψ, e⟩ := Multiset.mem_map.mp hm
   exact ⟨ψ, hψ, e⟩
 
-private theorem smul_neg_coord (a : ZMod (2 ^ n - 1)) (v : Coord n) : a • -v = -(a • v) := by
-  ext <;> simp
-
 private theorem smul_zero_coord (a : ZMod (2 ^ n - 1)) : a • (0 : Coord n) = 0 := by
   ext <;> simp
 
@@ -162,9 +159,9 @@ private theorem cls_neg_eq_neg_iff (hn : n ≠ 0) {v w : Coord n} :
   rw [cls_eq_cls_iff hn, cls_eq_cls_iff hn]
   constructor
   · rintro ⟨u, hu⟩
-    exact ⟨u, by rw [smul_neg_coord] at hu; exact neg_inj.mp hu⟩
+    exact ⟨u, by rw [smul_neg_vec] at hu; exact neg_inj.mp hu⟩
   · rintro ⟨u, rfl⟩
-    exact ⟨u, by rw [smul_neg_coord]⟩
+    exact ⟨u, by rw [smul_neg_vec]⟩
 
 private theorem eq_zero_of_cls_zero (hn : n ≠ 0) {v : Coord n} (h : cls 0 = cls v) : v = 0 := by
   obtain ⟨u, hu⟩ := (cls_eq_cls_iff hn).mp h
@@ -480,7 +477,7 @@ private theorem cls_comp_or {g : Coord n → Coord n}
   have hgφ : g φ ≠ 0 := fun h => hφ0 (by rw [← hgg φ, h, hg0])
   have hneg' : (μ.map fun v => -g v).map cls = μ.map cls :=
     map_cls_comp (f := fun v => -g v) (g := g) (h := fun v => -v) (fun v => rfl)
-      (fun a v => (smul_neg_coord a v).symm) hgi hneg
+      (fun a v => (smul_neg_vec a v).symm) hgi hneg
   obtain ⟨b, hbμ, hb⟩ := exists_mem_cls_eq hneg hφ
   obtain ⟨c, hcμ, hc⟩ := exists_mem_cls_eq hgi hφ
   obtain ⟨d, hdμ, hd⟩ := exists_mem_cls_eq hneg' hφ
@@ -555,7 +552,7 @@ private theorem eq_pm_of_cls (hn : Odd n) (h3 : 3 ≤ n) {g : Coord n → Coord 
     left
     rw [hu', this, one_smul]
   · obtain ⟨u, hu'⟩ := (cls_eq_cls_iff hn0).mp h.symm
-    have := key (-1) u (by ring) (by rw [hu', smul_neg_coord, neg_one_mul, neg_smul_coord])
+    have := key (-1) u (by ring) (by rw [hu', smul_neg_vec, neg_one_mul, neg_smul_coord])
     right
     rw [hu', this, one_smul]
 

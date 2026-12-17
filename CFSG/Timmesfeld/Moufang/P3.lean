@@ -57,7 +57,7 @@ theorem lineConfig_of_signedProd {n : ℕ} {ov : Bool} {d c : G} {x : Fin n → 
     simpa using this
   · have := hline i [letterD, letterX i, letterD, letterX i] (by simp)
     simp only [signedProd_letterD, signedProd_letterX, signedProd_nil, mul_one] at this
-    rw [commute_iff_mul_sq_eq_one hd2 (hx2 i), pow_two, mul_assoc]
+    rw [commute_iff_sq_eq_one hd2 (hx2 i), pow_two, mul_assoc]
     exact this
   · rcases lt_or_gt_of_ne hij with hlt | hgt
     · exact hpq i j hlt
@@ -131,7 +131,7 @@ theorem index_sub_le : sub.FiniteIndex ∧ sub.index ≤ 1120 := by
     (refs := P3Data.refs) (pl := P3Data.pl) (ffi := P3Data.ffi) (live := P3Data.live)
     (lineRels 3 false) subWords P3Data.words (fun w hw => ⟨w, hw, rfl⟩) subWords_mem
     (by decide +kernel) P3Data.live_zero (by norm_num)
-    (by rw [codes_subWords]; exact P3Data.facts_all) P3Data.cover_all
+    (by rw [codes_subWords]; exact P3Data.facts_all) CFSG.Timmesfeld.Moufang.P3Data.cover_0
   rw [P3Data.liveCount_eq] at h
   exact h
 
@@ -245,15 +245,6 @@ theorem conjPoint_def (w : List (Fin 5 × Bool)) :
       signedProd PresentedGroup.of w * PresentedGroup.of 0 * (signedProd PresentedGroup.of w)⁻¹ :=
   rfl
 
-theorem wordProd_append {M : Type*} [Group M] (x : ℕ → M) (u v : List (ℕ × Bool)) :
-    CFSG.Sporadic.Bridge.wordProd x (u ++ v) =
-      CFSG.Sporadic.Bridge.wordProd x u * CFSG.Sporadic.Bridge.wordProd x v := by
-  simp [CFSG.Sporadic.Bridge.wordProd]
-
-theorem wordProd_cons_true {M : Type*} [Group M] (x : ℕ → M) (k : ℕ) (v : List (ℕ × Bool)) :
-    CFSG.Sporadic.Bridge.wordProd x ((k, true) :: v) = x k * CFSG.Sporadic.Bridge.wordProd x v := by
-  simp [CFSG.Sporadic.Bridge.wordProd]
-
 open CFSG.Sporadic.Bridge.J2 (idL lwordL) in
 theorem toSeed_conjPoint {w : List (Fin 5 × Bool)} {k : ℕ} (hk : k < 7)
     (hw : lwordL J2.genL J2.genL (codes5 w ++ [(0, true)]) idL =
@@ -264,7 +255,7 @@ theorem toSeed_conjPoint {w : List (Fin 5 × Bool)} {k : ℕ} (hk : k < 7)
     apply Units.ext
     rw [val_wordProd_of_lwordL genL_wf genL_wf unitGen_val unitGen_inv rfl,
       val_wordProd_of_lwordL genL_wf genL_wf unitGen_val unitGen_inv rfl, hw]
-  rw [wordProd_append, wordProd_cons_true unitGen 0, wordProd_cons_true unitGen k,
+  rw [HardMathSupport.Dickson.I271.TabMThreeA.km_wordProd_append, wordProd_cons_true unitGen 0, wordProd_cons_true unitGen k,
     show CFSG.Sporadic.Bridge.wordProd unitGen [] = 1 from rfl, mul_one] at hm
   apply Subtype.ext
   rw [conjPoint, map_mul, map_mul, map_inv, Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv,

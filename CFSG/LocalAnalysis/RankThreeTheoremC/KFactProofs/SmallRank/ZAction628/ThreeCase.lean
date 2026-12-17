@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.SmallRank.ZAction628.Basic
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.SmallRank.ZAction628.Q8D8
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -15,52 +17,12 @@ open scoped commutatorElement
 variable {K : Type} [Group K] [Finite K]
 
 omit [Finite K] in
-theorem threeComm_mem_zpowers {t g : K} (ht2 : t ^ 2 = 1) (hg : g ∈ zpowers t) : g = 1 ∨ g = t := by
-  obtain ⟨n, rfl⟩ := hg
-  have h1 : t ^ (2 : ℤ) = 1 := by exact_mod_cast ht2
-  have h2 : t ^ n = (t ^ (2 : ℤ)) ^ (n / 2) * t ^ (n % 2) := by
-    rw [← zpow_mul, ← zpow_add, Int.mul_ediv_add_emod]
-  show t ^ n = 1 ∨ t ^ n = t
-  rw [h2, h1, one_zpow, one_mul]
-  have h3 : n % 2 = 0 ∨ n % 2 = 1 := by omega
-  rcases h3 with h3 | h3
-  · left
-    rw [h3]
-    simp
-  · right
-    rw [h3]
-    simp
-
-omit [Finite K] in
-theorem threeComm_mul_self {t g : K} (ht2 : t ^ 2 = 1) (hg : g ∈ zpowers t) : g * g = 1 := by
-  rcases threeComm_mem_zpowers ht2 hg with rfl | rfl
-  · simp
-  · rw [← pow_two]
-    exact ht2
-
-omit [Finite K] in
-theorem threeComm_inv_eq {t g : K} (ht2 : t ^ 2 = 1) (hg : g ∈ zpowers t) : g⁻¹ = g :=
-  inv_eq_of_mul_eq_one_right (threeComm_mul_self ht2 hg)
-
-omit [Finite K] in
-theorem threeComm_cent {t r g : K} (hr : r * t = t * r) (hg : g ∈ zpowers t) : r * g = g * r := by
-  obtain ⟨n, rfl⟩ := hg
-  exact ((show Commute r t from hr).zpow_right n).eq
-
-omit [Finite K] in
-theorem threeComm_zpowers_comm {t g h : K} (hg : g ∈ zpowers t) (hh : h ∈ zpowers t) :
-    g * h = h * g := by
-  obtain ⟨m, rfl⟩ := hg
-  obtain ⟨n, rfl⟩ := hh
-  exact (Commute.zpow_zpow_self t m n).eq
-
-omit [Finite K] in
 theorem threeComm_coset {R : Subgroup K} {t : K} (hR : IsExt2 R t) {g h : K} (hg : g ∈ R)
     (hgh : g * h ∈ zpowers t) : h = g ∨ h = g * t := by
   have hsq : (g ^ 2)⁻¹ ∈ zpowers t := inv_mem (hR.sq_mem g hg)
   have hs : (g ^ 2)⁻¹ * (g * h) ∈ zpowers t := mul_mem hsq hgh
   have e : h = g * ((g ^ 2)⁻¹ * (g * h)) := by group
-  rcases threeComm_mem_zpowers hR.t_sq hs with h1 | h1
+  rcases eq_one_or_eq_of_mem_zpowers_of_sq hR.t_sq hs with h1 | h1
   · left
     calc h = g * ((g ^ 2)⁻¹ * (g * h)) := e
       _ = g * 1 := by rw [h1]
@@ -73,7 +35,7 @@ omit [Finite K] in
 theorem threeComm_nmem {t w : K} (ht2 : t ^ 2 = 1) {l : List K} (h1 : (1 : K) ∈ l) (ht : t ∈ l)
     (hw : w ∉ l) : w ∉ zpowers t := by
   intro h
-  rcases threeComm_mem_zpowers ht2 h with rfl | rfl
+  rcases eq_one_or_eq_of_mem_zpowers_of_sq ht2 h with rfl | rfl
   · exact hw h1
   · exact hw ht
 
@@ -113,29 +75,13 @@ theorem threeComm_comm_mul_left {R : Subgroup K} {t : K} (hR : IsExt2 R t) {a b 
     rw [threeComm_cent (hR.t_comm a ha) (hR.comm_mem b hb c hc)]
     simp
   rw [h1, h2]
-  exact threeComm_zpowers_comm (hR.comm_mem b hb c hc) (hR.comm_mem a ha c hc)
+  exact OddStandard.SmallF3.Omega.sec4F_commute_mem_zpowers (hR.comm_mem b hb c hc) (hR.comm_mem a ha c hc)
 
 omit [Finite K] in
 theorem threeComm_comm_symm {R : Subgroup K} {t : K} (hR : IsExt2 R t) {a b : K} (ha : a ∈ R)
     (hb : b ∈ R) : ⁅b, a⁆ = ⁅a, b⁆ := by
   rw [← commutatorElement_inv a b]
-  exact threeComm_inv_eq hR.t_sq (hR.comm_mem a ha b hb)
-
-omit [Finite K] in
-theorem threeComm_conj_comm (z : K) {a b : K} (h : a * b = b * a) :
-    (z * a * z⁻¹) * (z * b * z⁻¹) = (z * b * z⁻¹) * (z * a * z⁻¹) := by
-  have h1 : (z * a * z⁻¹) * (z * b * z⁻¹) = z * (a * b) * z⁻¹ := by group
-  have h2 : (z * b * z⁻¹) * (z * a * z⁻¹) = z * (b * a) * z⁻¹ := by group
-  rw [h1, h2, h]
-
-omit [Finite K] in
-theorem threeComm_conj3 {z : K} (hz : z ^ 3 = 1) (x : K) :
-    z * (z * (z * x * z⁻¹) * z⁻¹) * z⁻¹ = x := by
-  have h : z * (z * (z * x * z⁻¹) * z⁻¹) * z⁻¹ = z ^ 3 * x * (z ^ 3)⁻¹ := by
-    simp only [pow_succ, pow_zero, one_mul]
-    group
-  rw [h, hz]
-  simp
+  exact fiveInv_inv_eq hR.t_sq (hR.comm_mem a ha b hb)
 
 omit [Finite K] in
 theorem threeComm_triple_central {R : Subgroup K} {z x x₁ x₂ : K} (hz : z ^ 3 = 1)
@@ -198,7 +144,7 @@ theorem threeComm_triple_central {R : Subgroup K} {z x x₁ x₂ : K} (hz : z ^ 
     intro g
     refine ⟨hfwd g, fun hg => ?_⟩
     have h2 := hfwd _ (hfwd _ hg)
-    rwa [threeComm_conj3 hz g] at h2
+    rwa [StandardType.GGFF.alpha_three hz g] at h2
   have hAcomm : ∀ a ∈ closure ({x, x₁, x₂} : Set K), ∀ b ∈ closure ({x, x₁, x₂} : Set K),
       a * b = b * a := by
     have := Subgroup.isMulCommutative_closure (k := ({x, x₁, x₂} : Set K))
@@ -215,7 +161,7 @@ theorem comm_conj_eq_t {R : Subgroup K} {t z : K} (hR : IsExt2 R t) (hz : z ^ 3 
     (hxt : x ∉ zpowers t) : ⁅x, z * x * z⁻¹⁆ = t := by
   have hx1 : z * x * z⁻¹ ∈ R := (Subgroup.mem_normalizer_iff.mp hzR x).mp hx
   have hx2 : z * (z * x * z⁻¹) * z⁻¹ ∈ R := (Subgroup.mem_normalizer_iff.mp hzR _).mp hx1
-  rcases threeComm_mem_zpowers hR.t_sq (hR.comm_mem x hx _ hx1) with h1 | h1
+  rcases eq_one_or_eq_of_mem_zpowers_of_sq hR.t_sq (hR.comm_mem x hx _ hx1) with h1 | h1
   swap
   · exact h1
   exfalso
@@ -223,7 +169,7 @@ theorem comm_conj_eq_t {R : Subgroup K} {t z : K} (hR : IsExt2 R t) (hz : z ^ 3 
   apply hfix x hx
   have hc01 : x * (z * x * z⁻¹) = (z * x * z⁻¹) * x :=
     commutatorElement_eq_one_iff_mul_comm.mp h1
-  exact threeComm_triple_central hz hstar hx hx1 hx2 rfl rfl (threeComm_conj3 hz x) hc01
+  exact threeComm_triple_central hz hstar hx hx1 hx2 rfl rfl (StandardType.GGFF.alpha_three hz x) hc01
 
 omit [Finite K] in
 theorem triple_mem {R : Subgroup K} {t z : K} (hR : IsExt2 R t) (hz : z ^ 3 = 1)
@@ -266,14 +212,14 @@ theorem triple_mem {R : Subgroup K} {t z : K} (hR : IsExt2 R t) (hz : z ^ 3 = 1)
   have hzc : z * c * z⁻¹ = c := by
     rw [threeComm_cent hzt hc]
     simp
-  have hcc : c * c = 1 := threeComm_mul_self hR.t_sq hc
+  have hcc : c * c = 1 := fiveInv_mul_self hR.t_sq hc
   have e2 : z * (z * u * z⁻¹) * z⁻¹ = u := by
     calc z * (z * u * z⁻¹) * z⁻¹ = z * (u * c) * z⁻¹ := by rw [hzu]
       _ = (z * u * z⁻¹) * (z * c * z⁻¹) := by group
       _ = (u * c) * c := by rw [hzu, hzc]
       _ = u := by rw [mul_assoc, hcc, mul_one]
   have e3 : z * u * z⁻¹ = u := by
-    have := threeComm_conj3 hz u
+    have := StandardType.GGFF.alpha_three hz u
     rwa [e2] at this
   exact hfix u huR (mul_inv_eq_iff_eq_mul.mp e3)
 
@@ -309,8 +255,8 @@ theorem comm_eq_t_of_three {R : Subgroup K} {t z : K} (hR : IsExt2 R t) (hz : z 
   have hP := hR.comm_mem x hx _ hy1
   have hQ := hR.comm_mem y hy _ hx1
   have hPQ : ⁅x, z * y * z⁻¹⁆ * ⁅y, z * x * z⁻¹⁆ = t := by
-    rcases threeComm_mem_zpowers hR.t_sq hP with hP' | hP' <;>
-      rcases threeComm_mem_zpowers hR.t_sq hQ with hQ' | hQ' <;> rw [hP', hQ'] at hC ⊢
+    rcases eq_one_or_eq_of_mem_zpowers_of_sq hR.t_sq hP with hP' | hP' <;>
+      rcases eq_one_or_eq_of_mem_zpowers_of_sq hR.t_sq hQ with hQ' | hQ' <;> rw [hP', hQ'] at hC ⊢
     · exfalso
       simp [ht2'] at hC
       exact hR.t_ne hC.symm
@@ -387,21 +333,6 @@ open Subgroup CFSG.LocalAnalysis.RankThreeTheoremC CFSG.Open
 open scoped commutatorElement
 
 variable {K : Type} [Group K] [Finite K]
-
-omit [Finite K] in
-theorem shapeThree_mem_zpowers {t : K} (ht2 : t ^ 2 = 1) {a : K} (ha : a ∈ zpowers t) :
-    a = 1 ∨ a = t := by
-  obtain ⟨n, rfl⟩ := mem_zpowers_iff.mp ha
-  have h2 : ∀ m : ℤ, t ^ (2 * m) = 1 := by
-    intro m
-    rw [zpow_mul, zpow_two, ← pow_two, ht2, one_zpow]
-  have hn : t ^ n = t ^ (n % 2) := by
-    conv_lhs => rw [← Int.mul_ediv_add_emod n 2, zpow_add, h2, one_mul]
-  rcases Int.emod_two_eq_zero_or_one n with h | h
-  · left
-    rw [hn, h, zpow_zero]
-  · right
-    rw [hn, h, zpow_one]
 
 omit [Finite K] in
 theorem shapeThree_central {R : Subgroup K} {t : K} (hR : IsExt2 R t) {a r : K} (ha : a ∈ zpowers t)

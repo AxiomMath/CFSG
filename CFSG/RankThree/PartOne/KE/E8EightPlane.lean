@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartOne.KE.PlaneToral
 public import CFSG.RankThree.PartOne.KE.E6FourPlane
 public import CFSG.RankThree.PartOne.KE.E8EightArith
 public import CFSG.RankThree.PartOne.KE.E8EightBlock
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public noncomputable section
 
@@ -198,7 +200,7 @@ theorem e8_eight_inner_trivial (hD4 : D4TranspositionLayer Tag.E8) (K : Type) [F
   have hC : Subgroup.center (adjointGroup .E8 K) = ⊥ := center_adjointGroup_eq_bot
   have hIntinj : Function.Injective
       (MulAut.conj : adjointGroup .E8 K →* MulAut (adjointGroup .E8 K)) :=
-    conj_injective_of_center_eq_bot hC
+    conj_injective_of_center_bot hC
   have hinj0 : Function.Injective (rootDiagUnitHom .E8 L) := rootDiagUnit_injective
   let φ : A₀ →* ModGL .E8 L := (MulAut.conj g0⁻¹).toMonoidHom.comp
     ((adjEmb .E8 K L).comp ((MulAut.conj c).toMonoidHom.comp A₀.subtype))
@@ -223,7 +225,7 @@ theorem e8_eight_inner_trivial (hD4 : D4TranspositionLayer Tag.E8) (K : Type) [F
       { toFun := fun q => β q i
         map_one' := by rw [hβone]; rfl
         map_mul' := fun q q' => by rw [hβmul]; rfl }
-    refine exists_ne_one_ker_of_card_sq hp hA₀ χ fun q => ?_
+    refine exists_ne_one_ker hp hA₀ χ fun q => ?_
     have h1 : rootDiagUnit .E8 (β q) ^ p = 1 := by
       rw [← hβ, ← map_pow]
       have : q ^ p = 1 := Subtype.ext (hA₀exp q q.2)
@@ -324,7 +326,7 @@ theorem e8_eight_hI (hD4 : D4TranspositionLayer Tag.E8) (K : Type) [Field K] [Fi
   have hC : Subgroup.center (adjointGroup .E8 K) = ⊥ := center_adjointGroup_eq_bot
   have hIntinj : Function.Injective
       (MulAut.conj : adjointGroup .E8 K →* MulAut (adjointGroup .E8 K)) :=
-    conj_injective_of_center_eq_bot hC
+    conj_injective_of_center_bot hC
   set A₀ : Subgroup (adjointGroup .E8 K) :=
     A.comap (MulAut.conj : adjointGroup .E8 K →* MulAut (adjointGroup .E8 K)) with hA₀
   have hA₀map : A₀.map (MulAut.conj : adjointGroup .E8 K →* MulAut (adjointGroup .E8 K)) = A := by
@@ -362,12 +364,12 @@ theorem e8_eight_hI (hD4 : D4TranspositionLayer Tag.E8) (K : Type) [Field K] [Fi
   let χ : A₀ →* Lˣ :=
     { toFun := fun q => rootChar (β q) α₀
       map_one' := by rw [hβone]; exact CTTorus.rootChar_one α₀
-      map_mul' := fun q q' => by rw [hβmul, CTTorus.rootChar_mul] }
+      map_mul' := fun q q' => by rw [hβmul, ClassicalInvolution.ModelFacts.Levi.rootChar_mul] }
   have hχp : ∀ q : A₀, χ q ^ p = 1 := fun q => by
     rw [← map_pow]
     have h3 : q ^ p = 1 := Subtype.ext (hA₀exp q q.2)
     rw [h3, map_one]
-  obtain ⟨q₀, hq₀1, hq₀χ⟩ := exists_ne_one_ker_of_card_sq hp hA₀card χ hχp
+  obtain ⟨q₀, hq₀1, hq₀χ⟩ := exists_ne_one_ker hp hA₀card χ hχp
   set x₀ : adjointGroup .E8 K := (q₀ : adjointGroup .E8 K) with hx₀def
   have hx₀1 : x₀ ≠ 1 := fun h => hq₀1 (Subtype.ext h)
   have hx₀ : orderOf x₀ = p := orderOf_eq_prime (hA₀exp _ q₀.2) hx₀1

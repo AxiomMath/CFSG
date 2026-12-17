@@ -67,13 +67,13 @@ theorem blockQ_le_blockU (hGA : GriessAllModelsStatement) {L : Subgroup G} (hL :
     exact h.symm
   have : Group.IsPerfect ↥L := Group.isPerfect_def.2 hperf
   set U' : Subgroup ↥L := (blockU L).subgroupOf L with hU'
-  have hUL : blockU L ≤ L := (C1.blockU_le_blockQ hS).trans (C1.blockQ_le L)
+  have hUL : blockU L ≤ L := (Ch4.G2Ru.blockU_le_blockQ hS).trans (Setup.Campbell.blockQ_le_self L)
   have : U'.Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hUL).mpr (C1.le_normalizer_blockU L)
   have hUker : U' ≤ α.ker := by
     intro u hu
     rw [hαk]
-    have h1 : (u : G) ∈ blockQ L := C1.blockU_le_blockQ hS hu
+    have h1 : (u : G) ∈ blockQ L := Ch4.G2Ru.blockU_le_blockQ hS hu
     rw [blockQ, pCoreOf] at h1
     obtain ⟨u', hu', hue⟩ := h1
     rwa [show u = u' from Subtype.ext hue.symm]
@@ -141,7 +141,7 @@ theorem card_blockU {L : Subgroup G} (hL : IsSp4Block L) :
 theorem card_pCoreOf_le (hGA : GriessAllModelsStatement) (hZ : FactSp4BlockZ) {L : Subgroup G}
     (hL : IsSp4Block L) : Nat.card ↥(pCoreOf 2 L) ≤ 2 ^ 10 := by
   have h1 : pCoreOf 2 L = blockU L :=
-    le_antisymm (blockQ_le_blockU hGA hL) (C1.blockU_le_blockQ hL.1)
+    le_antisymm (blockQ_le_blockU hGA hL) (Ch4.G2Ru.blockU_le_blockQ hL.1)
   rw [h1, card_blockU hL]
   calc Nat.card ↥(blockZ L) * 2 ^ 8 ≤ 4 * 2 ^ 8 := Nat.mul_le_mul_right _ (hZ G L hL)
     _ = 2 ^ 10 := by norm_num

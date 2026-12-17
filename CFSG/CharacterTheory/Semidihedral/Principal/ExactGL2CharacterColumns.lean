@@ -2,6 +2,8 @@ module
 
 public import CFSG.CharacterTheory.Semidihedral.Principal.GL2ColumnsSupport
 public import CFSG.CharacterTheory.Wreathed.WeightedCentralInvolutionSum
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.CharacterTheory.TwoRankLowerBound.NormalComplementBlock
 
 public section
 
@@ -22,20 +24,6 @@ theorem card_centralizer_eq_of_le {G : Type*} [Group G] (C : Subgroup G) (s : C)
     exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp g.2)
   · rw [Subgroup.mem_centralizer_singleton_iff]
     exact congrArg Subtype.val (Subgroup.mem_centralizer_singleton_iff.mp x.2)
-
-theorem card_centralizer_mulEquiv {C H : Type*} [Group C] [Group H] (π : C ≃* H) (s : C) :
-    Nat.card (Subgroup.centralizer ({s} : Set C)) =
-      Nat.card (Subgroup.centralizer ({π s} : Set H)) := by
-  refine Nat.card_congr
-    { toFun := fun x => ⟨π x, ?_⟩
-      invFun := fun y => ⟨π.symm y, ?_⟩
-      left_inv := fun x => Subtype.ext (π.symm_apply_apply x)
-      right_inv := fun y => Subtype.ext (π.apply_symm_apply y) }
-  · exact Subgroup.mem_centralizer_singleton_iff.mpr
-      ((Subgroup.mem_centralizer_singleton_iff.mp x.2).map π)
-  · rw [Subgroup.mem_centralizer_singleton_iff]
-    apply π.injective
-    rw [map_mul, map_mul, π.apply_symm_apply, Subgroup.mem_centralizer_singleton_iff.mp y.2]
 
 theorem exact_GL2_centralizer_produces_two_character_columns {G : Type} [Group G] [Fintype G]
     (t : G) (ht : orderOf t = 2)
@@ -113,10 +101,10 @@ theorem exact_GL2_centralizer_produces_two_character_columns {G : Type} [Group G
   have hcirr : ∀ k, c k ∈ CFSG.BlocksIrr G := by
     intro k
     fin_cases k
-    exacts [principal_mem_blocksIrr G, χ₁.2, χ₂.2, χ₃.2, χ₄.2, χ₅.2, χ₆.2, χ₇.2]
+    exacts [DirectProduct.one_mem_blocksIrr G, χ₁.2, χ₂.2, χ₃.2, χ₄.2, χ₅.2, χ₆.2, χ₇.2]
   have hcinj : Function.Injective c :=
     GL2Columns.injective_of_nodup hnd h1 h2 h3 h4 h5 h6 h7
-  choose l hl using fun k => GL2Columns.exists_label_of_mem_blocksIrr basis (hcirr k)
+  choose l hl using fun k => Walter.WardLocal.mem_range_basis basis (hcirr k)
   have hlinj : Function.Injective l := fun i j h => hcinj (by rw [← hl i, ← hl j, h])
   have hsymm1 : π.symm (-1) = GL2OddKernel.tC t := by
     rw [MulEquiv.symm_apply_eq]
@@ -172,7 +160,7 @@ theorem exact_GL2_centralizer_produces_two_character_columns {G : Type} [Group G
   have hcardq : Nat.card (Subgroup.centralizer ({t * q} : Set G)) = 6 := by
     have e := card_centralizer_eq_of_le C (GL2OddKernel.tC t * π.symm p) hcentq
     have hπt'' : π (GL2OddKernel.tC t) = -1 := hπt
-    rw [card_centralizer_mulEquiv π, map_mul, hπt'', MulEquiv.apply_symm_apply,
+    rw [card_centralizer_congr π, map_mul, hπt'', MulEquiv.apply_symm_apply,
       GL2Columns.card_centralizer_neg_one_mul ha hp hb hbz] at e
     exact e
   have hqq : ∑ i, (basis.representation i).character (t * q) ^ 2 = 6 := by
@@ -207,7 +195,7 @@ theorem exact_GL2_centralizer_produces_two_character_columns {G : Type} [Group G
   · ext k
     fin_cases k
     exacts [b1, b2, b3, b4, b5, b6, b7]
-  · obtain ⟨i, hi⟩ := GL2Columns.exists_label_of_mem_blocksIrr basis hψ
+  · obtain ⟨i, hi⟩ := Walter.WardLocal.mem_range_basis basis hψ
     have hni : ∀ k, l k ≠ i := by
       intro k hk
       have e : ψ = c k := by rw [← hi, ← hk, hl k]

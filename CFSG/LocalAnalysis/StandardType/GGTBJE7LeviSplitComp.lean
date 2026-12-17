@@ -12,15 +12,6 @@ open CFSG CFSG.Assembly CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private theorem monomial_conj_frameDiag_gen_e7
-    {L : Type} [Field L] {p : ℕ} [NeZero p]
-    {ζ : Lˣ} (hζ : ζ ^ p = 1) {m : ModGL .E7 L} (hm : m ∈ monomialSubgroup .E7 L)
-    {w : WeylGroup .E7} (hmw : MapsRootLines m w) (s : Fin Tag.E7.rank → ZMod p) :
-    m * ExcFrames.frameDiag ζ hζ s * m⁻¹ =
-      ExcFrames.frameDiag ζ hζ (TableBExc.torusAct .E7 p w s) := by
-  rw [ExcFrames.frameDiag, TableBExc.E6Three.monomial_conj_rootDiagUnit_weylTuple hm hmw,
-    TableBExc.E6Three.weylTuple_zetaVec, ExcFrames.adAct_frameCoord, ExcFrames.frameDiag]
-
 theorem e7Split_class
     {K : Type} [Field K] [Finite K] [CharP K 2] (hK : 4 ≤ Nat.card K)
     {p : ℕ} [Fact p.Prime] [NeZero p] {ζ : Kˣ} {hζ : ζ ^ p = 1}
@@ -124,7 +115,7 @@ theorem e7Split_lower
   simp only [Subgroup.coe_mul, Subgroup.coe_inv]
   have hgc : (g : ModGL .E7 K) = rootSL2 .E7 K c WSL := hg
   rw [hgc, hιι₀, hιι₀ (TableBExc.torusAct .E7 p (rootReflection c) s)]
-  exact monomial_conj_frameDiag_gen_e7 hζ
+  exact e7Monomial_conj_frameDiag_gen hζ
     (CFSG.ClassicalInvolution.ModelFacts.Levi.rootSL2_WSL_mem_monomialSubgroup
       (τ := .E7) (K := K) hcr)
     (CFSG.ClassicalInvolution.ModelFacts.Levi.mapsRootLines_rootSL2_WSL

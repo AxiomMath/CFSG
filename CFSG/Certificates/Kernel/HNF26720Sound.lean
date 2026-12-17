@@ -2,6 +2,8 @@ module
 
 public import Certificates.Data.Kernel.HNF26720K
 public import CFSG.Certificates.Kernel.HNLocalSound
+import CFSG.Certificates.Kernel.HNLocal.Gat
+import CFSG.Certificates.Kernel.HNLocal.Mat
 
 public section
 
@@ -15,9 +17,6 @@ local instance : Fact (Nat.Prime 5) := ⟨by norm_num⟩
 
 private theorem andB_true {a b : Bool} (h : andB a b = true) : a = true ∧ b = true := by
   cases a <;> cases b <;> simp_all [andB]
-
-theorem strictN_eq (y : Nat) (k : Nat → Nat) : CFSG.KC.Loop.strictN y k = k y := by
-  cases y <;> rfl
 
 theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
   cases y <;> rfl
@@ -68,7 +67,7 @@ theorem wgo_sound {A B Bi : Nat} (hA : Canon 5 133 13 A) (hB : Canon 5 133 13 B)
     have e : wgo (mulR 5 13 1729 133 9 L H CM RM) A B Bi (l :: w) acc =
         wgo (mulR 5 13 1729 133 9 L H CM RM) A B Bi w (mulR 5 13 1729 133 9 L H CM RM acc
           (ltr A B Bi l)) :=
-      strictN_eq _ _
+      Ord.strictN_eqO _ _
     obtain ⟨h3, h4⟩ := wgo_sound hA hB hBi w _ h1
     rw [e]
     exact ⟨h3, by rw [h4, h2, List.map_cons, List.prod_cons, mul_assoc]⟩
@@ -89,7 +88,7 @@ theorem wprod_sound {A B Bi : Nat} (hA : Canon 5 133 13 A) (hB : Canon 5 133 13 
 theorem diagR_sound {r : Nat} :
     OM (diagR ONE r) = diagonal fun i : Fin 133 => if i.val < r then (1 : ZMod 5) else 0 := by
   obtain ⟨h1, h2⟩ := one_sound hc
-  have hr := (rows_sound (m := 0) (n := r) h1).2
+  have hr := (MatPf.rows_sound' (m := 0) (n := r) h1).2
   funext i j
   unfold diagR
   rw [hr i j, diagonal_apply]
@@ -127,7 +126,7 @@ theorem rk_sound {M P Q U V r : Nat} (hM : Canon 5 133 13 M)
   have cQ : Canon 5 133 13 Q := validM_canon (d := 133) (S := 1729) hc hQ
   have cU : Canon 5 133 13 U := validM_canon (d := 133) (S := 1729) hc hU
   have cV : Canon 5 133 13 V := validM_canon (d := 133) (S := 1729) hc hV
-  have cD : Canon 5 133 13 (diagR ONE r) := (rows_sound (m := 0) (n := r) (one_sound hc).1).1
+  have cD : Canon 5 133 13 (diagR ONE r) := (MatPf.rows_sound' (m := 0) (n := r) (one_sound hc).1).1
   obtain ⟨cPM, ePM⟩ := mul_sound hc cP hM
   obtain ⟨-, ePMQ⟩ := mul_sound hc cPM cQ
   obtain ⟨cUD, eUD⟩ := mul_sound hc cU cD
@@ -160,9 +159,9 @@ theorem pair_sound {A B Bi : Nat} {PS QS US VS KS : Nat → Nat} {w : List Int} 
   obtain ⟨h1, h2⟩ := andB_true h
   rw [strictB_eq] at h2
   generalize xw (mulR 5 13 1729 133 9 L H CM RM) A B Bi ONE w = X at cX h1 h2 ⊢
-  obtain ⟨cS, eS⟩ := subOne_sound (X := X) hc cX
+  obtain ⟨cS, eS⟩ := MatPf.subOne_sound' (X := X) hc cX
   obtain ⟨cXX, eXX⟩ := mul_sound hc cX cX
-  obtain ⟨cS2, eS2⟩ := subOne_sound (X := mulR 5 13 1729 133 9 L H CM RM X X) hc cXX
+  obtain ⟨cS2, eS2⟩ := MatPf.subOne_sound' (X := mulR 5 13 1729 133 9 L H CM RM X X) hc cXX
   refine ⟨?_, ?_⟩
   · rw [← eS]
     exact rk_sound hc cS h1

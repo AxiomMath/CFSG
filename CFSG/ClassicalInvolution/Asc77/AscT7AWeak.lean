@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscT7AExclude
 public import CFSG.ClassicalInvolution.Asc77.AscT7AAlphaTwin
 public import CFSG.ClassicalInvolution.Asc77.AscT7AStep14
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -159,7 +160,7 @@ theorem stdCent_normalizer_alpha' (hs : AlphaSteps p f) (h13 : C21_13_N p f)
         _ = z := by group
     have h2 : conjSub g (Subgroup.closure ({z, t} : Set G)) =
         Subgroup.closure ({z, g * t * g⁻¹} : Set G) := by
-      rw [T7A.conjSub_closure_pair, hgz]
+      rw [conjSub_closure_pair, hgz]
     have hαz := hs.alpha_zt h
     have hαeq : alphaOf (Subgroup.closure ({x * y, z} : Set G)) =
         alphaOf (Subgroup.closure ({u, z} : Set G)) := by

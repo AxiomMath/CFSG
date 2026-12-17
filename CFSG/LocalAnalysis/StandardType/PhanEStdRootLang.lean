@@ -133,7 +133,7 @@ theorem spinToE7_fieldAut (σ : K ≃+* K) :
     spinToE7_x hγ, spinToE7_x hγ]
   apply Subtype.ext
   simpa only [coe_adjointBaseChangeHom, coe_d6LeviPar, RingEquiv.toRingHom_eq_coe,
-    RingEquiv.coe_toRingHom] using
+    RingHom.coe_coe] using
     baseChangeGL_pinnedX (f := σ.toRingHom) (τ := .E7) (d6Embed γ) c
 
 theorem spinToE7_perpSpinNeg_conj {γ : Fin 6 → ℤ}

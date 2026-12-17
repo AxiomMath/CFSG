@@ -20,12 +20,6 @@ theorem t2A_ext {A B : SL2 F}
   ext i j
   fin_cases i <;> fin_cases j <;> assumption
 
-theorem t2A_det (x : SL2 F) :
-    (x : Matrix (Fin 2) (Fin 2) F) 0 0 * (x : Matrix (Fin 2) (Fin 2) F) 1 1 -
-      (x : Matrix (Fin 2) (Fin 2) F) 0 1 * (x : Matrix (Fin 2) (Fin 2) F) 1 0 = 1 := by
-  have h := x.2
-  rwa [Matrix.det_fin_two] at h
-
 theorem sl2D_mul (a b : Fˣ) : sl2D a * sl2D b = (sl2D (a * b) : SL2 F) := by
   apply t2A_ext <;> simp [Matrix.mul_apply, Fin.sum_univ_two, mul_comm]
 
@@ -35,18 +29,9 @@ theorem sl2D_one : (sl2D (1 : Fˣ) : SL2 F) = 1 := by
 theorem sl2D_neg_one : (sl2D (-1 : Fˣ) : SL2 F) = negOne F := by
   apply t2A_ext <;> simp
 
-theorem t2A_sl2D_inv (t : Fˣ) : (sl2D t : SL2 F)⁻¹ = sl2D t⁻¹ := by
-  apply t2A_ext <;> simp [Matrix.SpecialLinearGroup.coe_inv, Matrix.adjugate_fin_two]
-
-theorem t2A_conj_U (t : Fˣ) (c : F) :
-    (sl2D t : SL2 F) * sl2U c * (sl2D t : SL2 F)⁻¹ = sl2U ((t : F) ^ 2 * c) := by
-  rw [t2A_sl2D_inv]
-  apply t2A_ext <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
-  field_simp
-
 theorem t2A_conj_L (t : Fˣ) (c : F) :
     (sl2D t : SL2 F) * sl2L c * (sl2D t : SL2 F)⁻¹ = sl2L (((t⁻¹ : Fˣ) : F) ^ 2 * c) := by
-  rw [t2A_sl2D_inv]
+  rw [SP.Local.sl2D_inv']
   apply t2A_ext <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
   field_simp
 
@@ -111,8 +96,6 @@ theorem mem_tSub {x : SL2 F} : x ∈ tSub F ↔ ∃ t : Fˣ, x = sl2D t := by
     apply t2A_ext <;> simp [h01, h10]
   · rintro ⟨t, rfl⟩
     exact ⟨by simp, by simp⟩
-
-theorem sl2U_mem_uSub (c : F) : sl2U c ∈ uSub F := mem_uSub.2 ⟨c, rfl⟩
 
 theorem sl2L_mem_lSub (c : F) : sl2L c ∈ lSub F := mem_lSub.2 ⟨c, rfl⟩
 
@@ -211,7 +194,7 @@ theorem tSub_normalizes_uSub : ∀ h ∈ tSub F, ∀ x ∈ uSub F, h * x * h⁻�
   intro h hh x hx
   obtain ⟨t, rfl⟩ := mem_tSub.1 hh
   obtain ⟨c, rfl⟩ := mem_uSub.1 hx
-  rw [t2A_conj_U]
+  rw [SP.Local.sl2D_conj_sl2U]
   exact sl2U_mem_uSub _
 
 theorem tSub_normalizes_lSub : ∀ h ∈ tSub F, ∀ x ∈ lSub F, h * x * h⁻¹ ∈ lSub F := by
@@ -236,7 +219,7 @@ theorem tSub_fpf_uSub : ∀ h ∈ tSub F, h ≠ 1 → h ≠ negOne F → ∀ x �
   intro h hh h1 hn x hx hfix
   obtain ⟨t, rfl⟩ := mem_tSub.1 hh
   obtain ⟨c, rfl⟩ := mem_uSub.1 hx
-  rw [t2A_conj_U] at hfix
+  rw [SP.Local.sl2D_conj_sl2U] at hfix
   have hc : (t : F) ^ 2 * c = c := sl2U_injective hfix
   by_cases hc0 : c = 0
   · rw [hc0, sl2U_zero]
@@ -253,10 +236,10 @@ theorem tSub_fpf_lSub : ∀ h ∈ tSub F, h ≠ 1 → h ≠ negOne F → ∀ x �
   · rw [hc0, sl2L_zero]
   · have hsq : ((t⁻¹ : Fˣ) : F) ^ 2 = 1 := mul_right_cancel₀ hc0 (hc.trans (one_mul c).symm)
     refine (t2A_sq_eq_one (t := t⁻¹) hsq ?_ ?_).elim
-    · rw [← t2A_sl2D_inv]
+    · rw [← SP.Local.sl2D_inv']
       intro h'
       exact h1 (inv_eq_one.1 h')
-    · rw [← t2A_sl2D_inv]
+    · rw [← SP.Local.sl2D_inv']
       intro h'
       exact hn ((inv_eq_iff_eq_inv.1 h').trans (inv_eq_of_mul_eq_one_right negOne_mul_self))
 
@@ -320,6 +303,6 @@ theorem sl2W_conj_lSub : ∀ x ∈ lSub F, sl2W F * x * (sl2W F)⁻¹ ∈ uSub F
 theorem sl2W_inv_tSub : ∀ h ∈ tSub F, sl2W F * h * (sl2W F)⁻¹ = h⁻¹ := by
   intro h hh
   obtain ⟨t, rfl⟩ := mem_tSub.1 hh
-  rw [t2A_W_conj_D, t2A_sl2D_inv]
+  rw [t2A_W_conj_D, SP.Local.sl2D_inv']
 
 end CFSG.GH74.GLS.Stage4.Rest.T2

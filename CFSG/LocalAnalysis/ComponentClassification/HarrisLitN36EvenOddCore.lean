@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitN36LieInputs
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafEven
 public import CFSG.Timmesfeld.Final.Simple
+import CFSG.Shared.Adapters.WholeGroupLayer
+import CFSG.Shared.LieType.Simplicity.ExceptionalConverse
 
 public section
 
@@ -12,12 +14,6 @@ namespace EvenOddCore
 
 open CFSG Subgroup CFSG.Blueprint CFSG.Assembly.LowTwoRank
 open CFSG.ComponentClassification.CatalogueU
-
-theorem oddCore_eq_pPrimeCore_two (X : Type*) [Group X] : CFSG.oddCore X = pPrimeCore 2 X := by
-  unfold CFSG.oddCore pPrimeCore
-  congr 1
-  ext K
-  simp only [Set.mem_ofPred_eq, Nat.coprime_two_left]
 
 theorem oddCore_eq_bot_of_exceptional
     {X : Type} [Group X] [Finite X] [IsSimpleGroup (CFSG.generalizedFitting X)]
@@ -61,13 +57,13 @@ theorem oddCore_eq_bot_of_exceptional
 theorem evenLieInvolutionOddCoreFact_holds :
     EvenLieInvolutionOddCoreFact := by
   intro J _ _ t n f hL x hx
-  have hs : IsSimpleGroup J := Timmesfeld.isSimpleGroup_of_lieModel hL
-  rw [← oddCore_eq_pPrimeCore_two]
+  have hs : IsSimpleGroup J := Evidence.isSimpleGroup_of_lieModel hL
+  rw [← BMCase.gmat_oddCore_eq_pPrimeCore_two]
   by_contra hcore
   by_cases hnab : ∃ a b : J, a * b ≠ b * a
   ·
     have hFt : GeneralizedFitting.subgroup J = ⊤ :=
-      CatLeaf.generalizedFitting_subgroup_eq_top_of_simple
+      GSLit.generalizedFitting_eq_top_of_simple
     have hF : CFSG.generalizedFitting J = GeneralizedFitting.subgroup J :=
       CFSG.generalizedFitting_eq_componentClassification J
     let eG : GeneralizedFitting.subgroup J ≃* J := (MulEquiv.subgroupCongr hFt).trans topEquiv
@@ -78,9 +74,9 @@ theorem evenLieInvolutionOddCoreFact_holds :
         rw [map_mul, map_mul, h]))⟩
     have hsimple' : IsSimpleGroup (CFSG.generalizedFitting J) := hF ▸ hsimple
     have hnonab' : ∃ a b : CFSG.generalizedFitting J, a * b ≠ b * a := hF ▸ hnonab
-    have hadm := admissible_of_lieModel' hL
+    have hadm := LieModel.admissible hL
     have hLG : LieModel (GeneralizedFitting.subgroup J) t n 2 f :=
-      LieType.CurtisTits.lieModel_of_mulEquiv eG.symm hL
+      LieModel.of_mulEquiv eG.symm hL
     rcases hLG with ⟨ht, hcl⟩ | ⟨-, ht, hex⟩ | ⟨-, ht, hrt⟩ | ⟨-, rfl, hsz⟩
     · have hcl' : StatedClassicalModel (CFSG.generalizedFitting J) t n 2 f := hF ▸ hcl
       simp only [classicalTags, Finset.mem_insert, Finset.mem_singleton] at ht
@@ -123,7 +119,7 @@ theorem evenLieInvolutionOddCoreFact_holds :
         rw [Subgroup.orderOf_mk, ← Subgroup.orderOf_coe, ← hx]
         exact congrArg orderOf hox
       have hodd : Odd (Nat.card ↥(CFSG.oddCore ↥C)) := by
-        rw [oddCore_eq_pPrimeCore_two]
+        rw [BMCase.gmat_oddCore_eq_pPrimeCore_two]
         exact Nat.coprime_two_left.mp (pPrimeCore_coprime_card (p := 2))
       have h2d : 2 ∣ Nat.card ↥(CFSG.oddCore ↥C) := h2 ▸ orderOf_dvd_natCard _
       exact (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr h2d)

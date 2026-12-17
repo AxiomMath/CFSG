@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscS24BHyp
 public import CFSG.ClassicalInvolution.Asc77.AscS24Alpha2
 public import CFSG.ClassicalInvolution.Asc77.AscT7AEnd
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -138,7 +140,7 @@ theorem s_mem_normalizer_B {s : G} (hs : s ∈ H.T₃) (hsU : s ∉ Subgroup.zpo
   have hsj : s * H.C.D.F.j * s⁻¹ = H.C.D.F.j := by
     rw [(e189_commute_of_mem H.C.hjJ (H.hT.1 hs)).symm]; group
   have hsa : s * H.a * s⁻¹ = H.a := by rw [H.comm_T hs]; group
-  refine mem_normalizer_closure fun x hx => ?_
+  refine mem_normalizer_of_maps_gens fun x hx => ?_
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
   rcases hx with h | h | h <;> rw [h]
   · have e : s * (H.C.D.F.j * H.a) * s⁻¹ = (s * H.C.D.F.j * s⁻¹) * (s * H.a * s⁻¹) := by group
@@ -179,7 +181,7 @@ theorem centralizer_z_le_gamma2 :
   refine Subgroup.mul_mem _ ((sup_le hK hK') hq) ?_
   have hcz : z * c₀ = c₀ * z := (Subgroup.mem_centralizer_singleton_iff.mp hc₀).symm
   exact T7K.le_gamma2 H.closure_jz_le_B H.closure_jz
-    ⟨hc₀, T7B.mem_centralizer_closure_pair hcomm.symm hcz⟩
+    ⟨hc₀, mem_centralizer_closure_pair hcomm.symm hcz⟩
 
 theorem alphaOf_eq_bot [IsSimpleGroup G] :
     ∀ A : Subgroup G, A ≤ H.B → IsElemAbelian2 A 2 → alphaOf A = ⊥ := by

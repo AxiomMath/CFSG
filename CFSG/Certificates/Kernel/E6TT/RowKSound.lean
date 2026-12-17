@@ -2,6 +2,8 @@ module
 
 public import CFSG.Certificates.Kernel.E6TT.RowSound
 public import CFSG.LocalAnalysis.StandardType.GGTablePThreeE6TwoTableTBridge
+import CFSG.Init.Prelude
+import CFSG.Certificates.Kernel.Spor.PackFld
 
 public section
 
@@ -13,13 +15,9 @@ open Certificates.Data.E6TableTTwo (cosetW orbitLen inOrbit rankOf)
 open CFSG CFSG.Blueprint.Chevalley CFSG.LieType.AlgebraicGroups CFSG.LieType.Chevalley
 open CFSG.HardMathSupport.Timmesfeld.LangTorus (twistInner compRank componentOrbitLength)
 open CFSG.StandardType.TablePThreeKG (classSet E6Admissible E6KerComponent E6SolvTwo E6RowTwoW
-  E6RowTwoT E6CosetW E6TableTTwoAt repZ bList act_bList_ofFn e6Two_classes_facts
-  e6KerComponent_iff_classes classSet_ncard classes_lengths classes_compRank_eq_rankOf
-  e6CosetW_iff_cosetW isRoot_iff_mem_roots)
-
-theorem bIf_cases {c t e : Bool} (h : Bool.rec (motive := fun _ => Bool) e t c = true) :
-    (c = true ∧ t = true) ∨ (c = false ∧ e = true) := by
-  cases c <;> simp_all
+  E6RowTwoT E6CosetW E6TableTTwoAt repZ bList act_bList_ofFn e6KerComponent_iff_classes
+  classSet_ncard classes_lengths classes_compRank_eq_rankOf e6CosetW_iff_cosetW
+  isRoot_iff_mem_roots)
 
 theorem permK_lt {π : List Nat} {n : Nat} (h : permK π n = true) {i : Nat} (hi : i < π.length) :
     π.getD i 0 < n := by
@@ -116,7 +114,7 @@ theorem hdK_mem (k : Fin 5)
     {l : List Vec} (hl : l ∈ classes (reps.getD k [])) {H : List Nat} {O : List (List Nat)}
     (hc : classK l H O = true) : hdK H ∈ l := by
   obtain ⟨hΔl, -, -, -⟩ := classK_spec hc
-  obtain ⟨-, hlen, hne, -, -⟩ := (e6Two_classes_facts k).1 l hl
+  obtain ⟨-, hlen, hne, -, -⟩ := (StandardType.TablePThreeKG.classes_facts k).1 l hl
   obtain ⟨x, hx⟩ := List.exists_mem_of_ne_nil l hne
   have hm := meet_of_mem (class_roots k hl) hc hx (hlen x hx)
   unfold meetK at hm
@@ -292,7 +290,7 @@ theorem rowK_sound (k : Fin 5)
         (piK Hs (bList fun i => ρ (Pi.single i 1))) (cosetW (bList fun i => ρ (Pi.single i 1)))
         j = true := List.all_eq_true.1 (rowK_zero hr) j (List.mem_range.2 (by omega))
     unfold rowA2 at hA
-    simp only [strictB_eqE] at hA
+    simp only [KS.PackFld.strictB_eqP] at hA
     rcases bIf_cases hA with ⟨hA1, -⟩ | ⟨-, hA⟩
     ·
       obtain ⟨ho, hout1⟩ := bAnd_true hA1

@@ -15,7 +15,7 @@ variable {G : Type} [Group G] [Finite G]
 theorem le_pRank_of_index {B F : Subgroup G} (r : ℕ) (hFB : F ≤ B)
     (hBel : CFSG.IsElementaryAbelian 2 ↥B) (hB : r + 1 ≤ pRank 2 ↥B)
     (h : ∀ a ∈ B, ∀ b ∈ B, a ∉ F → b ∉ F → a * b ∈ F) : r ≤ pRank 2 ↥F := by
-  have hFel : CFSG.IsElementaryAbelian 2 ↥F := Th2.elemAbelian_of_le hBel hFB
+  have hFel : CFSG.IsElementaryAbelian 2 ↥F := RankThree.PartTwo.Sec21.FF84.S4.isEA_of_le hBel hFB
   have h1 := card_le_two_mul_of_mul_mem hFB h
   rw [C3.Layer1.Back.card_eq_two_pow_pRank hBel,
     C3.Layer1.Back.card_eq_two_pow_pRank hFel] at h1

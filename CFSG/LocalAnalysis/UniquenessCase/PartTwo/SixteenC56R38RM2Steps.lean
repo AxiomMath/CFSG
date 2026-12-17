@@ -49,7 +49,7 @@ theorem r38_m2_false_of_steps' (D : Data G) (hSg : UC6S846.SigmaStd D) (h1219 : 
     intro x hx
     rw [Subgroup.mem_centralizer_iff]
     intro y hy
-    exact B2F.isElemAbelian_comm (E3.isElemAbelian_conjSubgroup hV g) hy.2.1 hx
+    exact RankThreeTheoremC.parity_comm (E3.isElemAbelian_conjSubgroup hV g) hy.2.1 hx
   have hUC : ¬ centralizer (NOf D.M V g : Set G) ≤ D.M := fun hle =>
     hO.1.1.1 (hVgC.trans hle)
   have hle : centralizer (NOf D.M V g : Set G) ≤ centralizer ({v} : Set G) :=

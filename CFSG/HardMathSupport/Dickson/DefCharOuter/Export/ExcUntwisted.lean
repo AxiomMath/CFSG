@@ -8,6 +8,7 @@ import CFSG.SignalizerFunctorTheorem.CatalogBridge.FieldChevalleyE
 import CFSG.RankThree.Chevalley.SteinbergCFOddE8InnerField
 import CFSG.Adapters.StatedSmallProjOrders
 public import CFSG.Adapters.TauCetiExceptional.B1Exceptional
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -24,86 +25,11 @@ section Generic
 
 variable {p : ℕ} {S : Type} [Group S]
 
-theorem mulAut_congr_self (δ φ : MulAut S) : MulAut.congr δ φ = δ * φ * δ⁻¹ := by
-  ext x
-  rfl
-
-theorem mul_conj_mul_inv (φ : MulAut S) (z : S) :
-    φ * MulAut.conj z * φ⁻¹ = MulAut.conj (φ z) := by
-  ext x
-  simp [MulAut.conj_apply, MulAut.mul_apply, map_mul, map_inv]
-
-theorem fixSubgroup_le_pow (α : MulAut S) (n : ℕ) : fixSubgroup α ≤ fixSubgroup (α ^ n) := by
-  intro x hx
-  rw [mem_fixSubgroup] at hx ⊢
-  induction n with
-  | zero => rfl
-  | succ n ih => rw [pow_succ, MulAut.mul_apply, hx]; exact ih
-
 theorem fixSubgroup_pow_eq {α : MulAut S} {r j : ℕ} (h : (α ^ r) ^ j = α) :
     fixSubgroup (α ^ r) = fixSubgroup α :=
   le_antisymm (by
-    have := fixSubgroup_le_pow (α ^ r) j
-    rwa [h] at this) (fixSubgroup_le_pow α r)
-
-theorem outerCentData_of_pow {β : MulAut S} (r : ℕ) (h : OuterCentData p (β ^ r))
-    (hfix : fixSubgroup (β ^ r) = fixSubgroup β) : OuterCentData p β where
-  unique I J hI hJ := h.unique I J (hfix ▸ hI) (hfix ▸ hJ)
-  chev I hI := h.chev I (hfix ▸ hI)
-  core hexc := hfix ▸ h.core hexc
-  cent hexc w hw hwβ hfixw :=
-    h.cent hexc w hw (Commute.pow_right (show Commute w β from hwβ) r).eq
-      (fun x hx => hfixw x (hfix ▸ hx))
-  noHatSix hp3 I hI := h.noHatSix hp3 I (hfix ▸ hI)
-  l227 hp3 I hI hL β' hβ3 hββ' hmap :=
-    h.l227 hp3 I (hfix ▸ hI) hL β' hβ3 (Commute.pow_right (show Commute β' β from hββ') r).eq
-      hmap
-
-theorem outerCentData_of_conj (hp : p.Prime) [Finite S] {β : MulAut S} (δ : MulAut S)
-    (h : OuterCentData p (δ * β * δ⁻¹)) : OuterCentData p β := by
-  refine OuterCentData.of_congr hp δ ?_
-  rw [mulAut_congr_self]
-  exact h
-
-theorem eq_one_of_conj_mem_zpowers [Finite S] (hp : p.Prime) {α : MulAut S} (hα : orderOf α = p)
-    (hout : α ∉ innerAut S) (hZ : Subgroup.center S = ⊥) {x : S}
-    (hx : MulAut.conj x ∈ Subgroup.zpowers α) : x = 1 := by
-  by_contra hx1
-  have hne : MulAut.conj x ≠ 1 := by
-    intro h
-    apply hx1
-    have : x ∈ Subgroup.center S := by
-      rw [Subgroup.mem_center_iff]
-      intro y
-      have := congrArg (fun f : MulAut S => f y) h
-      simp only [MulAut.conj_apply, MulAut.one_apply] at this
-      exact (mul_inv_eq_iff_eq_mul.1 this).symm
-    rwa [hZ, Subgroup.mem_bot] at this
-  have hdvd : orderOf (MulAut.conj x) ∣ p := hα ▸ orderOf_dvd_of_mem_zpowers hx
-  have hord : orderOf (MulAut.conj x) = p := by
-    rcases (Nat.dvd_prime hp).1 hdvd with h | h
-    · exact absurd (orderOf_eq_one_iff.1 h) hne
-    · exact h
-  have hle : Subgroup.zpowers (MulAut.conj x) ≤ Subgroup.zpowers α := Subgroup.zpowers_le.2 hx
-  have hcard : Nat.card (Subgroup.zpowers α) ≤ Nat.card (Subgroup.zpowers (MulAut.conj x)) := by
-    rw [Nat.card_zpowers, Nat.card_zpowers, hord, hα]
-  have heq : Subgroup.zpowers (MulAut.conj x) = Subgroup.zpowers α :=
-    Subgroup.eq_of_le_of_card_ge hle hcard
-  have hαm : α ∈ Subgroup.zpowers (MulAut.conj x) := by
-    rw [heq]
-    exact Subgroup.mem_zpowers α
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 hαm
-  apply hout
-  refine ⟨x ^ k, ?_⟩
-  rw [map_zpow]
-  exact hk
-
-theorem card_of_isLTwoTwentySeven {X : Type} [Group X] (h : IsLTwoTwentySeven X) :
-    Nat.card X = 9828 := by
-  obtain ⟨F, _, _, hF, ⟨e⟩⟩ := h
-  rw [Nat.card_congr e.toEquiv,
-    CFSG.Open.StatedAPI.card_statedProj_statedSL_two_of_odd (by rw [hF]; decide), hF]
-  norm_num
+    have := ExcTwistedE6.fixSubgroup_le_pow (α ^ r) j
+    rwa [h] at this) (ExcTwistedE6.fixSubgroup_le_pow α r)
 
 end Generic
 
@@ -188,7 +114,7 @@ theorem outerCentData_entrywise (τ : Tag) {ℓ : ℕ} (hℓ : ℓ.Prime) {K : T
     group
   refine OuterCentData.ofSimpleNormal hℓ
     ⟨hJC, hJn, hsJ, hncJ, hsol, hcentr,
-      CFSG.HardMathSupport.Dickson.I271.isChevSimple_of_mulEquiv eJ.symm hchev,
+      LocalAnalysis.GLTheoremA.I141F.isChevSimple_congr' eJ.symm hchev,
       by rw [Nat.card_congr eJ.toEquiv]; exact hdvd⟩ ?_ ?_
   ·
     intro _ w hw _ hfixw
@@ -373,7 +299,7 @@ theorem outerCentData_adjoint
           hℓ hℓ2 α hαp hnd
       exact ⟨r, j, ψ, T, hTord, hαβ, hψ⟩
   refine outerCentData_of_pow r ?_ (fixSubgroup_pow_eq hrj)
-  refine outerCentData_of_conj hℓ δ ?_
+  refine OuterCentData.of_conj_aut hℓ δ ?_
   rw [hδ]
   have hσord : orderOf (entrywiseAdjointAut τ σ) = ℓ := by
     rw [CFSG.RankThree.Chevalley.SteinbergBT.orderOf_entrywiseAdjointAut τ.rank_pos σ, hσ]

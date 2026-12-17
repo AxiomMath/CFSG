@@ -5,6 +5,15 @@ public import Certificates.Certificate4137
 public import Certificates.Certificate24864
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.CResSqCheck
 public import CFSG.Certificates.Kernel.LocalQTSylLSound
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Certificates.Kernel.LocalQTSylProved
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -14,26 +23,11 @@ open Equiv CFSG.KC.Ord CFSG.KC.LQT.P CFSG.KC.LQT.W CFSG.KC.LQT.Syl
   CFSG.QuasithinUnique.Setup.X1 CFSG.Sporadic.Schreier CFSG.Sporadic.Mathieu CFSG.Blueprint
   CFSG.EvenSporadicStandard.M24Std CFSG.EvenSporadicStandard.M24Std.Sym6
 
-theorem strictA_eq {α : Type} (y : ℕ) (k : ℕ → α) : strictA y k = k y := by
-  cases y <;> rfl
-
-theorem forceA_eq {α : Type} (L : List ℕ) (k : List ℕ → α) : forceA L k = k L := by
-  unfold forceA
-  induction L generalizing k with
-  | nil => rfl
-  | cons x L ih =>
-    rw [← ih (fun L' => k (x :: L'))]
-    exact strictA_eq x _
-
 theorem revApp_eq : ∀ (l r : List (ℕ × ℕ)), revApp l r = l.reverse ++ r
   | [], _ => rfl
   | x :: l, r => by
     rw [List.reverse_cons, List.append_assoc]
     exact revApp_eq l (x :: r)
-
-theorem lenK_len {α : Type} : ∀ l : List α, lenK l = l.length
-  | [] => rfl
-  | _ :: l => congrArg Nat.succ (lenK_len l)
 
 theorem cmS (x y : S24) : mul 24 (codeP (x : Perm (Fin 24))) (codeP (y : Perm (Fin 24))) =
     codeP ((x * y : S24) : Perm (Fin 24)) := LQT.P.code_mul (by norm_num) _ _
@@ -61,7 +55,7 @@ theorem idxK_map (L : List S24) (z : S24) :
   | nil => simp [idxK]
   | cons a L ih =>
     have key : Nat.beq (codeP (a : Perm (Fin 24))) (codeP (z : Perm (Fin 24))) = (a == z) := by
-      rw [Bool.eq_iff_iff, beq_iff_eq, LQT.P.beq_iff]
+      rw [Bool.eq_iff_iff, beq_iff_eq, beq_eq_true]
       exact ⟨cinjS, fun h => h ▸ rfl⟩
     rw [List.map_cons, idxK_cons, key, List.idxOf_cons, ih]
     cases a == z <;> rfl
@@ -69,7 +63,7 @@ theorem idxK_map (L : List S24) (z : S24) :
 @[expose] def cpair (p : S24 × Perm (Fin 6)) : ℕ × ℕ := (codeP (p.1 : Perm (Fin 24)), codeP p.2)
 
 theorem key6_eq (c : ℕ) : key6 c = ∑ i ∈ Finset.range 6, img c i * 6 ^ i :=
-  LQT.P.rec_sum (fun i => img c i * 6 ^ i) 6
+  rec_sum (fun i => img c i * 6 ^ i) 6
 
 theorem key6_code (σ : Perm (Fin 6)) : key6 (codeP σ) = ∑ i : Fin 6, (σ i : ℕ) * 6 ^ (i : ℕ) := by
   rw [key6_eq, ← Fin.sum_univ_eq_sum_range (fun i => img (codeP σ) i * 6 ^ i)]
@@ -124,12 +118,6 @@ theorem symStep_eq (st : List (S24 × Perm (Fin 6)) × List (S24 × Perm (Fin 6)
   ∃ M, st = ((acc.map cpair).reverse, ((acc.drop acc0.length).map cpair).reverse, M) ∧
     MK M acc ∧ acc0.length ≤ acc.length
 
-theorem shl1 (v : ℕ) : Nat.shiftLeft 1 v = 2 ^ v := by
-  change 1 <<< v = _
-  rw [Nat.one_shiftLeft]
-
-theorem shl1' (v : ℕ) : Nat.shiftLeft (nat_lit 1) v = 2 ^ v := shl1 v
-
 theorem addK_eq (a b : ℕ) (A N : List (ℕ × ℕ)) (M : ℕ) :
     addK a b (A, N, M) = strictA (Nat.shiftLeft 1 (key6 b)) fun bit =>
       Bool.rec (motive := fun _ => List (ℕ × ℕ) × List (ℕ × ℕ) × ℕ)
@@ -140,8 +128,8 @@ theorem addK_if (a b : ℕ) (A N : List (ℕ × ℕ)) (M : ℕ) :
     addK a b (A, N, M) = if M.testBit (key6 b) = true then (A, N, M)
       else ((a, b) :: A, (a, b) :: N, M ||| 2 ^ key6 b) := by
   rw [addK_eq]
-  simp only [strictA_eq]
-  rw [LQT.P.bit_eq, LQT.P.lor_eq]
+  simp only [SmithL6D.strictA_eq]
+  rw [CoPair.blt_land_shiftLeft, cctOr_eq]
   cases M.testBit (key6 b) <;> simp
 
 theorem addK_rel {acc0 acc : List (S24 × Perm (Fin 6))}
@@ -200,7 +188,7 @@ theorem genK_rel (acc0 : List (S24 × Perm (Fin 6))) (p : S24 × Perm (Fin 6)) :
   | [], _, _, h => h
   | g :: Gs, acc, st, h => by
     rw [List.map_cons, List.map_cons, List.foldl_cons, genK_cons]
-    simp only [strictA_eq]
+    simp only [SmithL6D.strictA_eq]
     rw [cpair_mul1, cpair_mul2]
     exact genK_rel acc0 p Gs _ _ (addK_rel h _)
 
@@ -242,7 +230,7 @@ theorem iter_inv : ∀ n : ℕ, ∃ M, (Nat.rec (motive := fun _ => List (ℕ ×
     · have e : cpair (1, 1) = (one 24, one 6) := Prod.ext c1S.symm c16.symm
       simp [e]
     · intro σ
-      rw [shl1', Nat.testBit_two_pow, decide_eq_true_iff, c16]
+      rw [bmS_shl, Nat.testBit_two_pow, decide_eq_true_iff, c16]
       simp only [Function.iterate_zero, id_eq, List.mem_singleton, exists_eq_left]
       exact ⟨fun h => key6_inj h, fun h => by rw [h]⟩
   | n + 1 => by
@@ -307,8 +295,8 @@ theorem good_iter : ∀ n : ℕ,
   | n + 1 => by
     obtain ⟨h1, h2, h3⟩ := good_iter n
     rw [Function.iterate_succ_apply', symStep_eq]
-    have hS : QdNorm sxS := Certificates.certificate24864.2.2.2.2.2.1.norm
-    have hT : QdNorm sxT := Certificates.certificate24864.2.2.2.2.2.2.1.norm
+    have hS : QdNorm sxS := CertificateChecks.Batch24864.sym6PinData_0.2.2.2.2.2.1.norm
+    have hT : QdNorm sxT := CertificateChecks.Batch24864.sym6PinData_0.2.2.2.2.2.2.1.norm
     have hL : ∀ x ∈ (symStep^[n] ([(1, 1)], [(1, 1)])).2.flatMap
         (fun p => symGens.map fun g => (g.1 * p.1, g.2 * p.2)), QdNorm x.1 := by
       intro x hx
@@ -364,11 +352,6 @@ theorem rP_mem {L : List S24} (hL : ∀ b ∈ L, b ∈ E) : ∀ d, rP L d ∈ E 
     split_ifs
     exacts [hL b List.mem_cons_self, hE1]
 
-theorem xor_div_two (a b : ℕ) : (a ^^^ b) / 2 = a / 2 ^^^ b / 2 :=
-  Nat.eq_of_testBit_eq fun i => by
-    rw [Nat.testBit_div_two, Nat.testBit_xor, Nat.testBit_xor, Nat.testBit_div_two,
-      Nat.testBit_div_two]
-
 include hE1 hmul hsq hcomm in
 theorem rP_xor {L : List S24} (hL : ∀ b ∈ L, b ∈ E) : ∀ a b, rP L (a ^^^ b) = rP L a * rP L b := by
   induction L with
@@ -378,7 +361,7 @@ theorem rP_xor {L : List S24} (hL : ∀ b ∈ L, b ∈ E) : ∀ a b, rP L (a ^^^
     have hx : x ∈ E := hL x List.mem_cons_self
     have hL' : ∀ y ∈ L, y ∈ E := fun y hy => hL y (List.mem_cons_of_mem _ hy)
     simp only [rP]
-    rw [xor_div_two, ih hL', Nat.testBit_xor]
+    rw [div_two_xor, ih hL', Nat.testBit_xor]
     have hc : (if b.testBit 0 = true then x else 1) * rP L (a / 2) =
         rP L (a / 2) * (if b.testBit 0 = true then x else 1) := by
       refine hcomm _ ?_ _ (rP_mem hE1 hmul hL' _)
@@ -411,8 +394,8 @@ theorem linK_cons (a : ℕ) (y : List ℕ) (d : ℕ) :
       (Bool.rec (motive := fun _ => ℕ) 0 a (Nat.beq (d % 2) 1)) ^^^ linK y (d / 2) := rfl
   rw [e, Nat.testBit_zero]
   by_cases h : d % 2 = 1
-  · rw [LQT.P.beq_iff.2 h, ite_eq_left (decide_eq_true h)]
-  · rw [Bool.eq_false_iff.2 fun e => h (LQT.P.beq_iff.1 e), ite_eq_right (by simpa using h)]
+  · rw [beq_eq_true.2 h, ite_eq_left (decide_eq_true h)]
+  · rw [Bool.eq_false_iff.2 fun e => h (beq_eq_true.1 e), ite_eq_right (by simpa using h)]
 
 theorem linK_lt : ∀ (y : List ℕ), (∀ a ∈ y, a < 64) → ∀ d, linK y d < 64
   | [], _, _ => by
@@ -441,9 +424,9 @@ theorem fixL_eq (y : List ℕ) :
         (Bool.rec (motive := fun _ => ℕ) 0 1 (Nat.beq (linK y m) m))) n) _ = _
       rw [ih, List.range_succ, List.filter_append, List.length_append]
       by_cases h : linK y n = n
-      · rw [LQT.P.beq_iff.2 h]
+      · rw [beq_eq_true.2 h]
         simp [h]
-      · rw [Bool.eq_false_iff.2 fun e => h (LQT.P.beq_iff.1 e)]
+      · rw [Bool.eq_false_iff.2 fun e => h (beq_eq_true.1 e)]
         simp [h]
   exact key 64
 
@@ -535,11 +518,11 @@ theorem sqRun_sound (E B W : List ℕ) (e o : ℕ) : ∀ T : List (ℕ × ℕ), 
     ∀ p ∈ T, mul 6 p.2 p.2 = one 6 → ∀ w ∈ W, liftK E B e o (mul 24 w p.1) p.2 = true
   | [], _ => by simp
   | p :: T, h => by
-    rw [sqRun_cons, LQT.P.andB_iff, LQT.P.impB_iff, LQT.P.beq_iff, LQT.P.allL_iff] at h
+    rw [sqRun_cons, LQT.P.andB_iff, LQT.P.impB_iff, beq_eq_true, LQT.P.allL_iff] at h
     intro q hq hq2 w hw
     rcases List.mem_cons.1 hq with rfl | hq
     · have := h.1 hq2 w hw
-      rwa [strictA_eq] at this
+      rwa [SmithL6D.strictA_eq] at this
     · exact sqRun_sound E B W e o T h.2 q hq hq2 w hw
 
 theorem cntK_eq (E B : List ℕ) (h hi c : ℕ) : cntK E B h hi c =
@@ -555,7 +538,7 @@ theorem cntK_eq (E B : List ℕ) (h hi c : ℕ) : cntK E B h hi c =
       rw [List.map_cons]
       exact congrArg _ ih
   unfold cntK
-  rw [forceA_eq, e]
+  rw [SmithL6D.forceA_eq, e]
 
 theorem mem_iff (z : S24) :
     idxK (m24E1l.map fun x : S24 => codeP (x : Perm (Fin 24))) (codeP (z : Perm (Fin 24))) < 64 ↔
@@ -570,15 +553,15 @@ theorem lift_sound (h : S24) (σ : Perm (Fin 6)) (e o : ℕ)
     (m24E1l.filter fun x => decide (h * x * h⁻¹ = x)).length =
       if Perm.sign σ = 1 then e else o := by
   unfold liftK at hk
-  rw [LQT.P.impB_iff, LQT.P.andB_iff, LQT.P.notB_iff, LQT.P.blt_iff, LQT.P.blt_iff, cmS, mem_iff, mem_iff] at hk
+  rw [LQT.P.impB_iff, LQT.P.andB_iff, LQT.P.notB_iff, blt_eq_true, blt_eq_true, cmS, mem_iff, mem_iff] at hk
   have hc := hk ⟨h2, hn⟩
-  rw [cntK_eq, LQT.P.andB_iff, LQT.P.beq_iff, ciS, List.map_map] at hc
+  rw [cntK_eq, LQT.P.andB_iff, beq_eq_true, ciS, List.map_map] at hc
   simp only [Function.comp_def, cmS, idxK_map] at hc
   obtain ⟨hb, hf⟩ := hc
   unfold below64 at hb
   rw [LQT.P.allL_iff] at hb
   have hlt : ∀ b ∈ m24E1B, m24E1l.idxOf (h * b * h⁻¹) < 64 := fun b hb' =>
-    LQT.P.blt_iff.1 (hb _ (List.mem_map_of_mem hb'))
+    blt_eq_true.1 (hb _ (List.mem_map_of_mem hb'))
   rw [count_eq h hlt, ← fixL_eq, hf]
   have hev : even 6 (codeP σ) = true ↔ Perm.sign σ = 1 := LQT.P.even_code (by norm_num) σ
   cases hb' : even 6 (codeP σ)
@@ -623,12 +606,12 @@ theorem normChk_sound {G : List ℕ}
     (hG : [m24a, m24b].map (fun x : S24 => codeP (x : Perm (Fin 24))) = G)
     (h : normChk G m24RGens m24E1Bw wordQdOmega = true) : QdNormChk qdOmega := by
   unfold normChk at h
-  rw [forceA_eq, ← codesE hG, ← codeO hG] at h
+  rw [SmithL6D.forceA_eq, ← codesE hG, ← codeO hG] at h
   unfold CFSG.KC.Sym6Sq.normK at h
-  rw [strictA_eq, ciS, LQT.P.allL_iff] at h
+  rw [SmithL6D.strictA_eq, ciS, LQT.P.allL_iff] at h
   intro x hx
   have := h _ (List.mem_map_of_mem hx)
-  rw [LQT.P.andB_iff, LQT.P.blt_iff, LQT.P.blt_iff, cmS, cmS, cmS, cmS, mem_iff, mem_iff] at this
+  rw [LQT.P.andB_iff, blt_eq_true, blt_eq_true, cmS, cmS, cmS, cmS, mem_iff, mem_iff] at this
   exact this
 
 theorem qdNorm_w (hΩ : QdNormChk qdOmega) {w : S24}
@@ -657,7 +640,7 @@ theorem sqChk_run {G : List ℕ}
         (m24E1B.map fun x : S24 => codeP (x : Perm (Fin 24))) 16 8
         (codeP ((w * p.1 : S24) : Perm (Fin 24))) (codeP p.2) = true := by
   unfold sqChk at h
-  simp only [forceA_eq, strictA_eq] at h
+  simp only [SmithL6D.forceA_eq, SmithL6D.strictA_eq] at h
   rw [← codesE hG, ← codesB hG, ← codeO hG, ← codeS hG, ← codeT hG, bfsK_eq] at h
   intro p hp hp2 w hw
   have hW : [one 24, codeP (qdOmega : Perm (Fin 24)), inv 24 (codeP (qdOmega : Perm (Fin 24)))] =
@@ -694,9 +677,9 @@ theorem sym6InvData_of {G : List ℕ}
   have hsd := sym6SqData_of hG hom hsq
   have h1 : (1 : S24) ∈ m24E1l := Certificates.certificate4137.1.2.2.1
   unfold bfsChk at hbfs
-  simp only [strictA_eq] at hbfs
+  simp only [SmithL6D.strictA_eq] at hbfs
   rw [← codeS hG, ← codeT hG] at hbfs
-  rw [bfsK_eq, LQT.P.andB_iff, LQT.P.beq_iff, LQT.P.beq_iff, lenK_len, List.length_reverse,
+  rw [bfsK_eq, LQT.P.andB_iff, beq_eq_true, beq_eq_true, LQT.Cov.Eqns.lenK_eq, List.length_reverse,
     List.length_map, cmS, c1S] at hbfs
   obtain ⟨hlen, hss⟩ := hbfs
   refine ⟨fun σ => ?_, fun p hp hp2 k hk hinv hn => hsd p hp hp2 k hk (hinv ▸ h1) hn, ?_⟩

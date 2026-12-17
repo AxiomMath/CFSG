@@ -116,19 +116,6 @@ section Invariance
 
 variable {X Y : Type} [Group X] [Group Y]
 
-theorem isSLThreePiAt_of_mulEquiv (e : X ≃* Y) {q : ℕ} (h : Sec4.IsSLThreePiAt X q) :
-    Sec4.IsSLThreePiAt Y q := by
-  obtain ⟨K, _, _, h⟩ := h
-  rcases h with ⟨hK, hq, ⟨f⟩⟩ | ⟨hK, hq, ⟨f⟩⟩
-  · exact ⟨K, inferInstance, inferInstance, Or.inl ⟨hK, hq, ⟨e.symm.trans f⟩⟩⟩
-  · exact ⟨K, inferInstance, inferInstance, Or.inr ⟨hK, hq, ⟨e.symm.trans f⟩⟩⟩
-
-theorem isoLThreePi_of_mulEquiv (e : X ≃* Y) {p f : ℕ} [Fact p.Prime]
-    (h : Sec4.IsoLThreePi X p f) : Sec4.IsoLThreePi Y p f := by
-  rcases h with ⟨hq, ⟨g⟩⟩ | ⟨hq, ⟨g⟩⟩
-  · exact Or.inl ⟨hq, ⟨e.symm.trans g⟩⟩
-  · exact Or.inr ⟨hq, ⟨e.symm.trans g⟩⟩
-
 theorem isExtOf_of_mulEquiv (e : X ≃* Y) {S B : Type*} [Group S] [Group B]
     (h : Sec4.IsExtOf X S B) : Sec4.IsExtOf Y S B := by
   obtain ⟨K, hK, ⟨eK⟩, ⟨eQ⟩⟩ := h

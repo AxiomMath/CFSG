@@ -133,25 +133,6 @@ theorem word_fix_lin {α : Type} {n d : Nat} {P : Nat → Nat}
   obtain ⟨h1, h2⟩ := foldr_transfer hact hx
   exact hP _ h1 _ hx (by rw [h2, hfix _ (hPd x hx)])
 
-theorem inj_of_strict {n : Nat} {P : Nat → Nat} (h : ∀ i, i + 1 < n → P i < P (i + 1)) :
-    ∀ x < n, ∀ y < n, P x = P y → x = y := by
-  have hlt : ∀ i k, i + k + 1 < n → P i < P (i + k + 1) := by
-    intro i k
-    induction k with
-    | zero => exact h i
-    | succ k ih => exact fun hk => Nat.lt_trans (ih (by omega)) (h _ (by omega))
-  intro x hx y hy e
-  rcases Nat.lt_trichotomy x y with hxy | hxy | hxy
-  · have e : x + (y - x - 1) + 1 = y := by omega
-    have := hlt x (y - x - 1) (by omega)
-    rw [e] at this
-    omega
-  · exact hxy
-  · have e : y + (x - y - 1) + 1 = x := by omega
-    have := hlt y (x - y - 1) (by omega)
-    rw [e] at this
-    omega
-
 @[expose] noncomputable def bitDisjK (D : Nat → Nat) (T : Nat) (m : Nat) : Nat → Nat → Bool :=
   Nat.rec (motive := fun _ => Nat → Nat → Bool) (fun _ acc => Nat.beq acc T)
     (fun _ ih l acc => Nat.beq (Nat.land acc (D l)) 0 && ih (Nat.succ l) (Nat.lor acc (D l))) m

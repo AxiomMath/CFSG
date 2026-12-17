@@ -2,6 +2,8 @@ module
 
 public import CFSG.LieType.ChevTwo.OppCl.Defs
 public import CFSG.LieType.ChevTwo.OppCl.Toolkit
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.LieType.ChevTwo.OppCl.ToolkitAutLift
 
 public section
 
@@ -51,31 +53,6 @@ theorem ord7_linear_of_isPGroup {F V : Type} [Field F] [AddCommGroup V] [Module 
   have hsigma1 : σ = 1 := orderOf_eq_one_iff.mp horder
   rw [hsigma1] at hσ
   simpa using hσ c v
-
-private lemma lr2olb_induces_functional {F V H K : Type} [Field F] [AddCommGroup V] [Module F V]
-    [Group H] [Group K] (π : H →* K) (ρ : H →* Module.End F V)
-    (hπ : Function.Surjective π) (hρ : Function.Injective ρ)
-    {r : Equiv.Perm V} {α β : MulAut K} (hα : Induces π ρ r α) (hβ : Induces π ρ r β) :
-    α = β := by
-  apply MulEquiv.ext
-  intro k
-  obtain ⟨h, rfl⟩ := hπ k
-  obtain ⟨h', hh', hα'⟩ := hα.1 h
-  obtain ⟨h'', hh'', hβ'⟩ := hβ.1 h
-  have hρeq : ρ h' = ρ h'' := by
-    apply LinearMap.ext
-    intro v
-    obtain ⟨w, rfl⟩ := r.surjective v
-    rw [← hh' w, ← hh'' w]
-  have hh : h' = h'' := hρ hρeq
-  rw [hα', hβ', hh]
-
-private lemma lr2olb_card_eq {H K : Type} [Group H] [Group K] (π : H →* K)
-    (hπ : Function.Surjective π) :
-    Nat.card H = Nat.card K * Nat.card π.ker := by
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup π.ker]
-  congr 1
-  exact Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective π hπ).toEquiv
 
 private lemma lr2olb_card_rh_dvd {F V H : Type} [Field F] [AddCommGroup V] [Module F V]
     [Group H] (ρ : H →* Module.End F V) (hρ : Function.Injective ρ)
@@ -148,7 +125,7 @@ theorem ord7_factorization_le_of_lift {F V H K : Type} [Field F] [AddCommGroup V
   have hS : Nat.card R = 7 ^ (Nat.card (MulAut K)).factorization 7 := by
     simpa only [R] using Sylow.card_eq_multiplicity S
   obtain ⟨Rh, hRh_le, hRh_P, hRh_p, hRh_norm, hInd, hInd'⟩ :=
-    autLift_of_induced (P := P) hP1 hPm hPi 7 R hR (hind R hR)
+    TK.autLift_of_induced (P := P) hP1 hPm hPi 7 R hR (hind R hR)
   have : Finite Rh := inferInstance
   have hchoose : ∀ α : R, ∃ r ∈ Rh, Induces π ρ r (α : MulAut K) :=
     fun α => hInd α α.2
@@ -173,7 +150,7 @@ theorem ord7_factorization_le_of_lift {F V H K : Type} [Field F] [AddCommGroup V
     · exact hRh_p.to_le (Subgroup.zpowers_le.mpr hr)
   have hdvd : Nat.card Rh ∣ Nat.card H := lr2olb_card_rh_dvd ρ hρ Rh hlin_all
   obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hRh_p
-  have hcardH : Nat.card H = Nat.card K * Nat.card π.ker := lr2olb_card_eq π hπ
+  have hcardH : Nat.card H = Nat.card K * Nat.card π.ker := GH74.Generic.card_eq_card_mul_card_ker π hπ
   have h7cop : Nat.Coprime 7 (Nat.card π.ker) :=
     (Nat.Prime.coprime_iff_not_dvd Nat.prime_seven).mpr h7k
   have hpow_dvd : 7 ^ n ∣ Nat.card K := by

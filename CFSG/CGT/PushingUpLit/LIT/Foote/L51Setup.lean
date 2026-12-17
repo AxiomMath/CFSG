@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.PushingUpLit.LIT.Foote.Blocks
 public import CFSG.CGT.PushingUpLit.LIT.Foote.GroupAux2
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -97,7 +99,7 @@ theorem Tx_comm : ∀ a ∈ rightConjugate T x, ∀ b ∈ rightConjugate T x, a 
 
 theorem mem_W_iff (z : G) : z ∈ W ↔ ∃ a ∈ T, ∃ b ∈ rightConjugate T x, z = a * b := by
   rw [c.hWdef]
-  exact mem_sup_iff_of_commute c.hcomm
+  exact reduce_mem_sup_of_commute c.hcomm
 
 theorem W_comm : ∀ a ∈ W, ∀ b ∈ W, a * b = b * a := by
   intro a ha b hb
@@ -281,20 +283,6 @@ theorem blockU_le_centralizer_T (hne : ⁅T, K⁆ ≠ ⊥) :
     blockU K ≤ Subgroup.centralizer (T : Set G) := fun _ hu =>
   (Subgroup.centralizer_le c.T_le_W) (c.blockU_le_centralizer_W hne hu)
 
-omit c [Finite G] in
-theorem conj_mem_centralizer_of_mem_normalizer {N : Subgroup G} {g y : G}
-    (hg : g ∈ Subgroup.normalizer (N : Set G)) (hy : y ∈ Subgroup.centralizer (N : Set G)) :
-    g * y * g⁻¹ ∈ Subgroup.centralizer (N : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro t ht
-  have ht0 : g⁻¹ * t * g ∈ N := by
-    have := (Subgroup.mem_normalizer_iff.1 ((Subgroup.normalizer (N : Set G)).inv_mem hg) t).1 ht
-    simpa using this
-  have h := Subgroup.mem_centralizer_iff.1 hy _ ht0
-  calc t * (g * y * g⁻¹) = g * ((g⁻¹ * t * g) * y) * g⁻¹ := by group
-    _ = g * (y * (g⁻¹ * t * g)) * g⁻¹ := by rw [h]
-    _ = g * y * g⁻¹ * t := by group
-
 theorem sylow_blockU (hne : ⁅T, K⁆ ≠ ⊥) :
     IsSylowOf 2 (blockU K) (K ⊓ Subgroup.centralizer (T : Set G)) := by
   have hW : IsSylowOf 2 W ((K ⊔ T) ⊓ Subgroup.normalizer (T : Set G)) := by
@@ -311,10 +299,10 @@ theorem sylow_blockU (hne : ⁅T, K⁆ ≠ ⊥) :
     have hK := Subgroup.mem_normalizer_iff.1 (c.KT_norm_K hg.1) y
     constructor
     · intro hy
-      exact ⟨(hK.1 hy.1), conj_mem_centralizer_of_mem_normalizer hg.2 hy.2⟩
+      exact ⟨(hK.1 hy.1), EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hg.2 hy.2⟩
     · intro hy
       refine ⟨hK.2 hy.1, ?_⟩
-      have h1 := conj_mem_centralizer_of_mem_normalizer
+      have h1 := EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer
         ((Subgroup.normalizer (T : Set G)).inv_mem hg.2) hy.2
       simpa [mul_assoc] using h1
   have hS := IsSylowOf.inf_of_le_normalizer hW hCK hN

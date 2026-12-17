@@ -15,7 +15,6 @@ public import CFSG.CharacterTheory.Burnside
 public import Certificates.Certificate148014
 public import CFSG.Certificates.CosetTableShort
 public import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedField
-public import CFSG.LocalAnalysis.SignalizerFunctor
 public import CFSG.RankThree.PartTwo.Sec11.Data
 public import CFSG.RankThree.PartTwo.Sec14.Item148StepCases
 public import CFSG.RankThree.PartTwo.Sec14.Item148StepOne
@@ -32,12 +31,24 @@ public import CFSG.RankThree.PartTwo.Sec4.ProjSLEquiv
 public import CFSG.RankThree.PartTwo.Sec6.Statements
 public import CFSG.RankThree.S4Free.SuzukiEight
 public import CFSG.Sporadic.Co1Block.TwoBTri
-public import Certificates.Certificate2202
 public import Certificates.Certificate2326
-public import Certificates.Certificate3171
-public import Certificates.Certificate3171Base
 public import Certificates.Certificate8166
 public import Certificates.Certificate8169
+public import CFSG.LocalAnalysis.SignalizerFunctor.AxiomaticZJCharacteristic
+public import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+public import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+public import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+public import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+public import CFSG.LocalAnalysis.SignalizerFunctor.SignalizerNormalizerFactorizationComplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+public import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+public import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
+public import CFSG.Sporadic.Schreier.MathieuOddCoreM22Data
+public meta import CFSG.Sporadic.Schreier.MathieuOddCoreM22Data
 
 public section
 
@@ -95,14 +106,14 @@ theorem VJ_mem_inv {j : ℕ} (hj : j < 6) : VJ j ∈ invariantPiSubgroups ⊤ (E
     E0_le_normalizer_VJ hj⟩
 
 theorem sup_VJ_eq_top : VJ 0 ⊔ VJ 1 ⊔ VJ 2 = ⊤ := by
-  apply eq_top_of_gen (s := 3) (by norm_num)
+  apply CFSG.AGLEmbeddingD2.Wilson.Coordinator.KF148Sig.J2.gen_spec (s := 3) (by norm_num)
   intro j hj q hq
   simp only [genSets, List.getD_cons_succ, List.getD_cons_zero, List.mem_cons, List.not_mem_nil,
     or_false] at hj
   rcases hj with rfl | rfl | rfl
-  · exact mem_sup_left (mem_sup_left (tJ_mem_VJ 0 hq))
-  · exact mem_sup_left (mem_sup_right (tJ_mem_VJ 1 hq))
-  · exact mem_sup_right (tJ_mem_VJ 2 hq)
+  · exact Subgroup.mem_sup_left (Subgroup.mem_sup_left (tJ_mem_VJ 0 hq))
+  · exact Subgroup.mem_sup_left (Subgroup.mem_sup_right (tJ_mem_VJ 1 hq))
+  · exact Subgroup.mem_sup_right (tJ_mem_VJ 2 hq)
 
 theorem sigGenConcl_top : SigGenConcl (Ej 0) ⊤ := by
   have hsig : ∀ j < 6, VJ j ≤ sSup {W : Subgroup GJ | W ≤ ⊤ ∧

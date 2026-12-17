@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec11.LSSolvableProof
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 

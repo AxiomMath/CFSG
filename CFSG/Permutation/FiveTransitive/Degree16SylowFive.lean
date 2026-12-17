@@ -40,10 +40,10 @@ private theorem perm_order_ne_twenty_five_of_card_sixteen
   have hcle : c ≤ 16 := by
     rw [Equiv.Perm.cycleType_def] at hc
     obtain ⟨d, hd, rfl⟩ := Multiset.mem_map.mp hc
-    change d.support.card ≤ 16
+    change d.supportFinset.card ≤ 16
     calc
-      d.support.card ≤ Fintype.card X :=
-        Finset.card_le_univ d.support
+      d.supportFinset.card ≤ Fintype.card X :=
+        Finset.card_le_univ d.supportFinset
       _ = 16 := hcard
   let c' : Fin 17 := ⟨c, by omega⟩
   have hfinite :
@@ -108,17 +108,17 @@ private theorem nonidentity_sylow_five_fixed_point_cases
   have hsum := g.sum_cycleType
   rw [hm, Multiset.sum_replicate, nsmul_eq_mul,
     Nat.cast_id, hgorder] at hsum
-  have hsupportLe : g.support.card ≤ 16 := by
+  have hsupportLe : g.supportFinset.card ≤ 16 := by
     calc
-      g.support.card ≤ Fintype.card X :=
-        Finset.card_le_univ g.support
+      g.supportFinset.card ≤ Fintype.card X :=
+        Finset.card_le_univ g.supportFinset
       _ = 16 := hcard
   have hmLe : m + 1 ≤ 3 := by
     nlinarith
   have hmCases : m + 1 = 1 ∨ m + 1 = 2 ∨ m + 1 = 3 := by
     omega
   rcases hmCases with hmOne | hmTwo | hmThree
-  · have hsupport : g.support.card = 5 := by
+  · have hsupport : g.supportFinset.card = 5 := by
       omega
     have hgNe : g ≠ 1 := by
       intro hg
@@ -127,15 +127,15 @@ private theorem nonidentity_sylow_five_fixed_point_cases
     exact (hnotAlt
       (Helpers.alternatingGroup_le_of_nontrivial_card_support_le_five
         X P h5 (by omega) (u : P).prop hgNe (by
-          change g.support.card ≤ 5
+          change g.supportFinset.card ≤ 5
           omega))).elim
   · left
     rw [Degree15.card_fixedBy_subgroup_perm, hcard]
-    change 16 - g.support.card = 6
+    change 16 - g.supportFinset.card = 6
     omega
   · right
     rw [Degree15.card_fixedBy_subgroup_perm, hcard]
-    change 16 - g.support.card = 1
+    change 16 - g.supportFinset.card = 1
     omega
 
 @[expose] def DoubleFiveElements

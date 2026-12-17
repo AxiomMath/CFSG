@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.RelPair2A7_Embed
 public import CFSG.LocalAnalysis.RankThreeTheoremC.RelPair2A7_Struct
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -44,16 +47,16 @@ theorem a7_quotient_structure {Y : Type} [Group Y] [Finite Y] {K : Subgroup Y} [
     rw [← hcard]
     exact hrk E' hE'
   obtain ⟨ι, hι, hA7⟩ := exists_injective_hom_perm_seven h3 h3' hrk' hJ e
-  have hinfD : Dy ⊓ π.ker = ⊥ := inf_eq_bot_of_isPGroup_of_coprime Nat.prime_three hD3 hkerc
+  have hinfD : Dy ⊓ π.ker = ⊥ := l93_inter_eq_bot Nat.prime_three hD3 hkerc
   have hDbar9 : Nat.card (Dy.map π) = 9 := by
-    have := card_eq_card_map_mul_card_inf_ker π Dy
+    have := GH74.GLS.Stage2.Signalizer.Odd87.card_eq_card_map_mul π Dy
     rw [hinfD, Subgroup.card_bot, mul_one, hD9] at this
     exact this.symm
   have hVbar := rankTwoMaximalInvariantTwoSubgroup_map_of_ker Nat.prime_three (by norm_num) π hπs
     hkerc hD3 hV
   obtain ⟨hV4, nbar, hnbar, hjoin⟩ := a7_structure_of_embedding hι hA7 hDbar9 hVbar
   refine ⟨?_, ?_⟩
-  · have := card_eq_card_map_mul_card_inf_ker π Vy
+  · have := GH74.GLS.Stage2.Signalizer.Odd87.card_eq_card_map_mul π Vy
     rw [hV4, hker] at this
     exact this
   · obtain ⟨m, hm, d, hd, hmd⟩ :=
@@ -63,7 +66,7 @@ theorem a7_quotient_structure {Y : Type} [Group Y] [Finite Y] {K : Subgroup Y} [
     have hVm : (Vy.map π).map (MulAut.conj (π m)).toMonoidHom =
         (Vy.map π).map (MulAut.conj nbar).toMonoidHom := by
       ext x
-      rw [mem_map_conj_iff_implicit, mem_map_conj_iff_implicit, hmd]
+      rw [mem_conj_map, mem_conj_map, hmd]
       have h1 := mem_normalizer_iff.mp (inv_mem hdN) (nbar⁻¹ * x * nbar)
       rw [h1]
       have : (nbar * d)⁻¹ * x * (nbar * d) = d⁻¹ * (nbar⁻¹ * x * nbar) * d⁻¹⁻¹ := by group

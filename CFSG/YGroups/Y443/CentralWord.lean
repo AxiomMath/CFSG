@@ -178,10 +178,6 @@ theorem zY_central :
   Relabel.mem_center_of_commute_yGen fun _ hc => zY_comm hc
 
 
-theorem z2_mul_self' (a : Multiplicative (ZMod 2)) : a * a = 1 := by
-  revert a
-  decide
-
 theorem mul_z_mul_z {G : Type*} [Group G] {z : G} (hz : ∀ g, g * z = z * g) (hzz : z * z = 1)
     (a b : G) : (a * z) * (b * z) = a * b := by
   calc a * z * (b * z) = a * (z * b) * z := by simp only [mul_assoc]

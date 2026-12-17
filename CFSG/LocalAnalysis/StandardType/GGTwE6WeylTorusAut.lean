@@ -11,6 +11,7 @@ public import CFSG.RankThree.Chevalley.SteinbergBNG2QPlusLocalCore
 public import CFSG.RankThree.Chevalley.SteinbergBNF4NativeB2
 public import CFSG.RankThree.Chevalley.SteinbergBUF4B2QuarticDescent
 public import CFSG.RankThree.Chevalley.SteinbergBUF4CyclotomicFourTools
+import CFSG.Mathlib.LinearAlgebra.AffineSpace.MidpointZero
 
 public section
 
@@ -23,10 +24,6 @@ open CFSG CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 
 section Diag
 
-
-theorem rootDiagUnit_mem_adjointGroup {τ : Tag} {L : Type} [Field L] [IsAlgClosed L]
-    (a : Fin τ.rank → Lˣ) : rootDiagUnit τ a ∈ adjointGroup τ L :=
-  CFSG.RankThree.Chevalley.torusGroup_le_adjointGroup_of_any (rootDiagUnit_mem_torusGroup a)
 
 end Diag
 
@@ -53,8 +50,8 @@ private theorem units_map_entrywiseHom_frameDiag_of_nsmul
     (s : Fin τ.rank → ZMod p) :
     Units.map (entrywiseHom (δL : L →+* L)) (frameDiag (τ := τ) ζ hζ s) =
       frameDiag (τ := τ) ζ hζ (m • s) := by
-  rw [CFSG.RankThree.Chevalley.units_map_entrywiseHom_eq_baseChangeGL_self]
-  rw [frameDiag, CFSG.LieType.Chevalley.baseChangeGL_rootDiagUnit]
+  rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL]
+  rw [frameDiag, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
   congr 1
   funext i
   show Units.map (δL : L →+* L).toMonoidHom
@@ -151,7 +148,7 @@ private theorem langFrame_core
   let y : ModGL TwistTag.E6.tag L := g₀⁻¹ * xL * δg
   have hxL_adj : xL ∈ adjointGroup TwistTag.E6.tag L := by
     dsimp only [xL, xK]
-    rw [map_mul, CFSG.LieType.Chevalley.baseChangeGL_rootDiagUnit]
+    rw [map_mul, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
     refine mul_mem ?_ (rootDiagUnit_mem_adjointGroup _)
     exact CFSG.LieType.Chevalley.baseChangeGL_mem_adjointGroup (algebraMap K L)
       (twistedFixedGroup_le_adjointGroup TwistTag.E6 K σ
@@ -287,7 +284,7 @@ theorem langFrame_aut {f p : ℕ} [Fact p.Prime] [NeZero p] (hp5 : 5 ≤ p) (hf 
       change δ (c' : K) = (c' : K)
       have hc'K : (c' : K) ^ p = 1 := by
         rw [← Units.val_pow_eq_pow_val, hc', Units.val_one]
-      exact OrdPRest.ringAut_fix_of_pow_eq_one hp hδp hc'K
+      exact ringAut_fix_of_pow_eq_one hp hδp hc'K
     have hδm : Units.map δ.toMonoidHom ζK = ζK ^ 1 := hm ζK hζK_unit
     obtain ⟨w, hw⟩ :=
       langFrame_core (p := p) hp5 hf K hK σ hσ L hζKord hζ hg₀C ι₀ hbase β hstab g b δ hnf 1

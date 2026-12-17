@@ -4,6 +4,8 @@ public import CFSG.GH74.GLS.C3.Layer1.BkL114WCent
 public import CFSG.GH74.GLS.C3.Layer1.BkL114Epw
 public import CFSG.GH74.GLS.C3.Layer2.L4End
 public import CFSG.GroupTheory.SteinbergBSQuotientLifting
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -223,7 +225,7 @@ theorem ti_data_M {n : ℕ} (hn : n = 5 ∨ n = 6 ∨ n = 7) (hAM : AModel (n + 
     exact hΨinj.eq_iff
   have hxv_ord : orderOf (x * v) = 2 := by
     obtain ⟨c, hc⟩ := isConj_iff.1 hxz
-    rw [← hc, orderOf_conj_eq, hx]
+    rw [← hc, Monster.GMS.orderOf_conj_aux, hx]
   have hΨxv : numMoved (Ψ (x₀ * v₀) : Equiv.Perm (Fin (n + 4))) = 4 :=
     (hcls4 (x₀ * v₀) hxv_ord).1 hxz
   have hxE : x ∈ E := by
@@ -282,7 +284,7 @@ theorem ti_data_M {n : ℕ} (hn : n = 5 ∨ n = 6 ∨ n = 7) (hAM : AModel (n + 
       have hyv : y ≠ v := fun h => hxv (h ▸ hxy)
       have hyvord : orderOf (y * v) = 2 := by
         obtain ⟨c, hc⟩ := isConj_iff.1 hxyv
-        rw [← hc, orderOf_conj_eq, hx]
+        rw [← hc, Monster.GMS.orderOf_conj_aux, hx]
       have hy4 : numMoved (Ψ y₀ : Equiv.Perm (Fin (n + 4))) = 4 := (hcls4 y₀ hyord).1 hxy
       have hyv4 : numMoved (Ψ (y₀ * v₀) : Equiv.Perm (Fin (n + 4))) = 4 :=
         (hcls4 (y₀ * v₀) hyvord).1 hxyv
@@ -344,7 +346,7 @@ theorem ti_data_M {n : ℕ} (hn : n = 5 ∨ n = 6 ∨ n = 7) (hAM : AModel (n + 
       exact h2
     have hyord : orderOf y = 2 := by
       refine orderOf_eq_prime (by rw [sq]; exact hEsq y hyE) hy1
-    have hcxord : orderOf (c₁ * x * c₁⁻¹) = 2 := by rw [orderOf_conj_eq, hx]
+    have hcxord : orderOf (c₁ * x * c₁⁻¹) = 2 := by rw [Monster.GMS.orderOf_conj_aux, hx]
     have hcxv : (c₁ * x * c₁⁻¹) * v = v * (c₁ * x * c₁⁻¹) := by
       have hxvc : x * v = v * x := hvc x (hQS hxQ)
       have hc₁v' : c₁⁻¹ * v = v * c₁⁻¹ := by
@@ -589,7 +591,7 @@ theorem O_cent_mem_W {G : Type} [Group G] [Finite G] (x : G) (o : ↥(NW x))
     have h2 := Subgroup.card_dvd_of_le h1
     rw [Subgroup.card_map_of_injective hinj] at h2
     exact Nat.Coprime.coprime_dvd_right h2 pPrimeCore_coprime_card
-  have hle := le_pPrimeCore_of_normal_coprime hDn hDcop
+  have hle := LocalAnalysis.ComponentInitial.le_pPrimeCore hDn hDcop
   have hoC : (o : G) ∈ centralizer ({x} : Set G) := mem_centralizer_singleton_iff.2 hox
   have hoD : (⟨o, hoC⟩ : ↥(centralizer ({x} : Set G))) ∈ D := ho
   exact ⟨⟨o, hoC⟩, hle hoD, rfl⟩
@@ -699,7 +701,7 @@ theorem centralizer_v_le_NW (hZD : CFSG.GH74.Uniqueness.S_ZD)
       exact this
     obtain ⟨c, hc⟩ := exists_conj_mem_of_isSylowOf hSyl hsq
     have hu2 : orderOf (c * (⟨t, htN⟩ : ↥(NW x)) * c⁻¹) = 2 := by
-      rw [orderOf_conj_eq, ht2']
+      rw [Monster.GMS.orderOf_conj_aux, ht2']
     have key : ∀ y : G, ∀ hyN : y ∈ NW x,
         IsConj (c * (⟨t, htN⟩ : ↥(NW x)) * c⁻¹) (⟨y, hyN⟩ : ↥(NW x)) →
           ∃ c' ∈ NW x, c' * y * c'⁻¹ = t := by
@@ -726,7 +728,7 @@ theorem centralizer_v_le_NW (hZD : CFSG.GH74.Uniqueness.S_ZD)
         _ = v := by rw [← hc]; group
   have hF2 : ∀ g : G, g * x * g⁻¹ ∈ NW x → g ∈ NW x := by
     intro g hg
-    have hord : orderOf (g * x * g⁻¹) = 2 := by rw [orderOf_conj_eq, hxord]
+    have hord : orderOf (g * x * g⁻¹) = 2 := by rw [Monster.GMS.orderOf_conj_aux, hxord]
     obtain ⟨m, hmN, hm⟩ := hF1 _ hg hord (isConj_iff.2 ⟨g, rfl⟩)
     have hmg : m⁻¹ * g ∈ centralizer ({x} : Set G) := by
       rw [mem_centralizer_singleton_iff]
@@ -840,7 +842,7 @@ theorem centralizer_v_le_NW (hZD : CFSG.GH74.Uniqueness.S_ZD)
       constructor
       · rintro ⟨g, hg⟩
         have hgy : (g : G) * x * (g : G)⁻¹ = (y : G) := congrArg Subtype.val hg
-        have hy2 : orderOf (y : G) = 2 := by rw [← hgy, orderOf_conj_eq, hxord]
+        have hy2 : orderOf (y : G) = 2 := by rw [← hgy, Monster.GMS.orderOf_conj_aux, hxord]
         have hyG2 : (y : G) * (y : G) = 1 := by
           have h1 := pow_orderOf_eq_one (y : G)
           rw [hy2, sq] at h1
@@ -864,7 +866,7 @@ theorem centralizer_v_le_NW (hZD : CFSG.GH74.Uniqueness.S_ZD)
             _ = (g : G) * (x * v) * (g : G)⁻¹ := by group
             _ = (g : G) * (a * x * a⁻¹) * (g : G)⁻¹ := by rw [hxxv]
             _ = ((g : G) * a) * x * ((g : G) * a)⁻¹ := by group
-        have hyv2 : orderOf ((y : G) * v) = 2 := by rw [hyvG, orderOf_conj_eq, hxord]
+        have hyv2 : orderOf ((y : G) * v) = 2 := by rw [hyvG, Monster.GMS.orderOf_conj_aux, hxord]
         have hyvN : (y : G) * v ∈ NW x := (NW x).mul_mem hyN hvN
         obtain ⟨c₁, hc₁N, hc₁⟩ := hF1 _ hyN hy2 hxy
         obtain ⟨c₂, hc₂N, hc₂⟩ := hF1 _ hyvN hyv2 (isConj_iff.2 ⟨(g : G) * a, hyvG.symm⟩)

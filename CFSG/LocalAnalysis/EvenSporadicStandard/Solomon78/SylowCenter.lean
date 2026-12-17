@@ -10,8 +10,8 @@ namespace CFSG.EvenSporadicStandard.Solomon78
 open Subgroup CFSG.Sporadic.Th CFSG.Sporadic.Th.Native CFSG.Sporadic.Schreier.Native
 open CFSG.Sporadic.Schreier CFSG.Sporadic.SmallOddCore.Native CFSG.ComponentClassification.M12Cover
 open CFSG.EvenSporadicStandard.HypOne
-open CFSG.Sporadic.SmallOddCore (tp rep_tp rep_invT enum_spec commTT_iff tblEq_iff_eq
-  tblEq_idT_iff permOK commTT)
+open CFSG.Sporadic.SmallOddCore (tp rep_tp rep_invT enum_spec commTT_iff tblEq_idT_iff permOK
+  commTT)
 
 @[expose] def sylowCenterOK (n capS : ℕ) (memK : Table → Bool) (cg sg : Array Table)
     (sylowOrder : ℕ) (t : Table) : Bool :=
@@ -72,6 +72,6 @@ theorem centerInv_of_sylowCenterOK {n : ℕ} (hn : n < 2 ^ 32)
   simp only [Bool.not_true, Bool.false_or, Bool.or_eq_true] at h5
   rcases h5 with h6 | h6
   · exact Or.inl ((tblEq_idT_iff hn hkrep).1 h6)
-  · exact Or.inr ((tblEq_iff_eq hkrep hτ).1 h6)
+  · exact Or.inr ((KS.Tbl.tblEq_iff_eq hkrep hτ).1 h6)
 
 end CFSG.EvenSporadicStandard.Solomon78

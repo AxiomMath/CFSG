@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Ree.LargeReeCenterTrivial
 public import CFSG.LieType.Simplicity.TitsModel
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -49,12 +50,6 @@ theorem involution_mem_reeGamma
         xUnit F4.tag K largeReeI1 0 * xUnit F4.tag K largeReeI4 0 := by
       rw [h, xUnit_zero, xUnit_zero, mul_one]
     exact one_ne_zero (largeRee_x_inj h').1
-
-theorem not_two_dvd_of_odd {G : Type*} [Group G] {M : Subgroup G} (hodd : Odd (Nat.card M))
-    {y : G} (hy : y ∈ M) (hy2 : orderOf y = 2) : False := by
-  have h := orderOf_dvd_natCard (⟨y, hy⟩ : M)
-  rw [Subgroup.orderOf_mk, hy2] at h
-  exact (Nat.not_even_iff_odd.2 hodd) (even_iff_two_dvd.2 h)
 
 theorem eq_bot_of_normal_of_odd
     {m : ℕ} (hK : Nat.card K = 2 ^ (2 * m + 1))
@@ -108,3 +103,29 @@ theorem F4_Ree_fixed_group_odd_core_including_field_two
   exact ⟨h, by rw [← CFSG.oddCore_eq_piCore, h]⟩
 
 end CFSG.LieType.Ree.ReeTag
+
+end
+
+namespace CFSG.StandardType
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Ree
+
+public theorem gff_isSimpleGroup_reeGamma {b : ℕ} (hb : 1 ≤ b) {k : Type} [Field k] [Finite k]
+    [CharP k ReeTag.F4.prime] (hk : Nat.card k = 2 ^ (2 * b + 1)) :
+    IsSimpleGroup ↥(ReeTag.F4.reeGamma k b) := by
+  set e := ReeTag.reeFixedEquivReeGamma k b
+  have hZ : Subgroup.center (reeFixed ReeTag.F4 k b) = ⊥ := by
+    rw [eq_bot_iff]
+    intro z hz
+    have hz' : e z ∈ Subgroup.center (ReeTag.F4.reeGamma k b) :=
+      (MulEquivClass.apply_mem_center_iff e).2 hz
+    rw [ReeTag.large_Ree_fixed_group_center_trivial b k hk, Subgroup.mem_bot] at hz'
+    exact Subgroup.mem_bot.2 (e.injective (hz'.trans (map_one e).symm))
+  have : IsSimpleGroup (reeFixed ReeTag.F4 k b ⧸ Subgroup.center (reeFixed ReeTag.F4 k b)) :=
+    CFSG.LieType.Simplicity.isSimpleGroup_quotient_center_reeFixed_F4 b hb hk
+  have hs : IsSimpleGroup (reeFixed ReeTag.F4 k b) :=
+    ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm.isSimpleGroup
+  exact e.symm.isSimpleGroup
+
+end CFSG.StandardType

@@ -296,9 +296,9 @@ theorem card_le_four [Finite G] {E : Subgroup G} (hEP : E ≤ P) (hE : ∀ e ∈
         intro e he
         rcases hP.mem_of_comm j (hEP he) (hcomm e he _ huE) with h1 | h1 | h1 | h1
         · rw [h1]; exact one_mem _
-        · rw [h1]; exact mem_sup_left (mem_zpowers _)
-        · rw [h1]; exact mem_sup_right (mem_zpowers _)
-        · rw [h1]; exact mul_mem (mem_sup_left (mem_zpowers _)) (mem_sup_right (mem_zpowers _))
+        · rw [h1]; exact Subgroup.mem_sup_left (mem_zpowers _)
+        · rw [h1]; exact Subgroup.mem_sup_right (mem_zpowers _)
+        · rw [h1]; exact mul_mem (Subgroup.mem_sup_left (mem_zpowers _)) (Subgroup.mem_sup_right (mem_zpowers _))
       have hcomm' : ∀ x ∈ zpowers a, ∀ y ∈ zpowers (p ^ j * b), x * y = y * x := by
         intro x hx y hy
         obtain ⟨s, rfl⟩ := mem_zpowers_iff.mp hx

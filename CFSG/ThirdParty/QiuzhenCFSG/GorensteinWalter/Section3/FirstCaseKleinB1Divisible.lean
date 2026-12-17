@@ -60,23 +60,6 @@ private theorem inverted_card_conj
         group }
   exact Nat.card_congr e
 
-private theorem isInvolution_conj
-    {G : Type u} [Group G] {s x : G} (hx : IsInvolution x) :
-    IsInvolution (s * x * s⁻¹) := by
-  refine ⟨?_, ?_⟩
-  · intro h
-    apply hx.1
-    calc
-      x = s⁻¹ * (s * x * s⁻¹) * s := by group
-      _ = 1 := by simp [h]
-  · calc
-      (s * x * s⁻¹) ^ 2 = (s * x * s⁻¹) * (s * x * s⁻¹) := by rw [pow_two]
-      _ = s * (x * x) * s⁻¹ := by group
-      _ = s * 1 * s⁻¹ := by
-        rw [show x * x = 1 from (by simpa [pow_two] using hx.2)]
-      _ = 1 := by
-        group
-
 private theorem mem_inverted_card_one
     {G : Type u} [Group G] [Finite G]
     (H : Subgroup G) {z : G}

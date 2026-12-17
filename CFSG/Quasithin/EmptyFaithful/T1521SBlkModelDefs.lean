@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.A4Defs
 public import CFSG.CharacterTheory.PSL2Table.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -16,7 +17,7 @@ theorem mk_injective_of_charTwo1521 {K : Type} [Field K] [CharP K 2] :
   rcases (CFSG.PSL2Table.mk_eq_mk_iff A B).1 h with h | h
   · exact h.symm
   · have hneg : -A = A := by
-      apply CFSG.PSL2Table.SL_ext <;> simp [CharTwo.neg_eq]
+      apply SL_ext_entries <;> simp [CharTwo.neg_eq]
     rw [hneg] at h
     exact h.symm
 

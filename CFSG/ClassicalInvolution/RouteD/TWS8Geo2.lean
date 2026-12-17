@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.RouteD.TWS8Geo1
 public import CFSG.ClassicalInvolution.Asc77.AscE189OrthV
 public import CFSG.ClassicalGroups.Orthogonal.Restrict
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -18,15 +19,6 @@ local notation "OFrame" => CFSG.ClassicalInvolution.Models.OrthogonalPairs.Frame
 section Stable
 
 variable {F V : Type} [Field F] [AddCommGroup V] [Module F V] {Q : QuadraticForm F V}
-
-theorem exists_map_ne_zero_of_nondeg {C : Submodule F V} (hC : PolarNondegOn Q C) {c : V}
-    (hc : c ∈ C) (hc0 : c ≠ 0) : ∃ v ∈ C, Q v ≠ 0 := by
-  obtain ⟨y, hy, hcy⟩ := hC.exists_polar_ne_zero hc hc0
-  by_contra hcon
-  push Not at hcon
-  have h1 := hcon (c + y) (C.add_mem hc hy)
-  rw [QuadraticMap.map_add Q, hcon c hc, hcon y hy] at h1
-  exact hcy (by simpa using h1)
 
 theorem eichler_smul_sub_self {u v : V} (hu : Q u = 0) (hv : polar Q u v = 0) (t : F) (b : V) :
     eichler Q u (t • v) b - b =
@@ -96,7 +88,7 @@ theorem stable_eq (h2 : (2 : F) ≠ 0) (P : HypPair Q) {C N : Submodule F V}
     (haC : polar Q a P.e ≠ 0 ∨ polar Q a P.f ≠ 0 ∨ a ∈ C) :
     P.e ∈ N ∧ P.f ∈ N ∧ ∀ v ∈ C, v ∈ N := by
   obtain ⟨c₀, hc₀, hc₀0⟩ := hCne
-  obtain ⟨v₀, hv₀, hQv₀⟩ := exists_map_ne_zero_of_nondeg hCnd hc₀ hc₀0
+  obtain ⟨v₀, hv₀, hQv₀⟩ := LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3.OmMinus.exists_mem_map_ne_zero hCnd hc₀ hc₀0
   have hev : ∀ v ∈ C, polar Q P.e v = 0 := fun v hv => by
     rw [polar_comm]; exact (hC v hv).1
   have hfv : ∀ v ∈ C, polar Q P.f v = 0 := fun v hv => by
@@ -200,19 +192,13 @@ theorem polarNondegOn_wPlane (hQ : (polarBilin Q).Nondegenerate) (fr : OFrame Q)
   CFSG.ClassicalInvolution.Asc77.polarNondegOn_of_isCompl hQ fr.isCompl_span_perp
     (fun _ hx _ hy => polar_wPlane_perp hy hx)
 
-omit [FiniteDimensional F V] [Finite F] in
-theorem polarNondegOn_perp' (hQ : (polarBilin Q).Nondegenerate) (fr : OFrame Q) :
-    PolarNondegOn Q fr.perp :=
-  CFSG.ClassicalInvolution.Asc77.polarNondegOn_of_isCompl hQ fr.isCompl_span_perp.symm
-    (fun _ hx _ hy => polar_perp_wPlane hx hy)
-
 theorem eichler_mem_of_mixed (hodd : Odd (Nat.card F)) (hQ : (polarBilin Q).Nondegenerate)
     (fr : OFrame Q) {H : Subgroup (V ≃ₗ[F] V)} (hH : stabE fr ≤ H)
     (h3 : 3 ≤ Module.finrank F fr.perp) {a : V} (ha : a ∈ fr.perp) (ha0 : a ≠ 0)
     (haH : eichler Q fr.e₁ a ∈ H) : ∀ w, polar Q fr.e₁ w = 0 → eichler Q fr.e₁ w ∈ H := by
   classical
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card hodd
-  have hnd := polarNondegOn_perp' hQ fr
+  have h2 : (2 : F) ≠ 0 := nb_two_ne_zero_of_odd_card hodd
+  have hnd := ModelFacts.polarNondegOn_perp hQ fr
   obtain ⟨P, hPe, hPf⟩ := CFSG.ClassicalInvolution.Asc77.exists_hypPair_le hodd hnd h3
   have hCnd : PolarNondegOn Q (fr.perp ⊓ P.perp) := hnd.inf_perp P hPe hPf
   have hdim := CFSG.ClassicalInvolution.Asc77.finrank_inf_perp_hypPair hQ P hPe hPf

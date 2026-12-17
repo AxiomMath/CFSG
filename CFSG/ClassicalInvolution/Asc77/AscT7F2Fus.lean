@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT7F2D8
 public import CFSG.ClassicalInvolution.Asc77.AscT7F2Trans
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -64,7 +65,7 @@ theorem conj_K_of_mem_C {a : G} (ha : a ∈ Csub S R) : conjSub a K = K := by
   rcases hc with hc | hc
   · exact hc
   · exfalso
-    have hRa : conjSub a R = R := conjSub_eq_of_centralizes (mem_Csub.mp ha).2
+    have hRa : conjSub a R = R := conjSub_eq_of_forall_commute (mem_Csub.mp ha).2
     have hle : R ≤ (S : Subgroup G) ⊓ K' := by
       refine le_inf h.hRS ?_
       have := conjSub_mono (n := a) h.hRsyl.1
@@ -85,7 +86,7 @@ theorem sq_mem_R' {a : G}
   have haN : a ∈ Nsub S R := h.C_le_N ha
   have haP : a ∈ Psub S R := (le_sup_right : Csub S R ≤ Psub S R) ha
   have h1 : a * a ∈ Psub S R' := by
-    rw [mul_mem_iff_of_relIndex_two d.hPi' haN haN]
+    rw [mul_mem_iff_relIndex_two d.hPi' haN haN]
   have h2 : a * a ∈ Psub S R := (Psub S R).mul_mem haP haP
   have h3 : a * a ∈ R ⊔ R' := h.P_inf_P' h11 ⟨h2, h1⟩
   exact h.mem_R'_of_mem_RR_of_mem_C h11 h3 ((Csub S R).mul_mem ha ha)

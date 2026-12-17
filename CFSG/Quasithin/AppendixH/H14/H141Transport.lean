@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.AppendixH.H14.H142Group
 public import CFSG.Quasithin.AppendixH.H14.H142Conj
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -11,20 +13,10 @@ namespace CFSG.Quasithin.AppendixH.H14
 
 open CFSG.ASVolI.ChH CFSG.Open CFSG.Quasithin
 
-theorem map_conj_M24g {c : S24} (hc : c ∈ M24g) :
-    M24g.map (MulAut.conj c).toMonoidHom = M24g := by
-  apply le_antisymm
-  · rintro x ⟨y, hy, rfl⟩
-    exact M24g.mul_mem (M24g.mul_mem hc hy) (M24g.inv_mem hc)
-  · intro x hx
-    refine ⟨c⁻¹ * x * c, M24g.mul_mem (M24g.mul_mem (M24g.inv_mem hc) hx) hc, ?_⟩
-    show c * (c⁻¹ * x * c) * c⁻¹ = x
-    group
-
 theorem MY_smul {α : Type*} [MulAction S24 α] {c : S24} (hc : c ∈ M24g) (Y : α) :
     MY M24g (c • Y) = (MY M24g Y).map (MulAut.conj c).toMonoidHom := by
   unfold MY
-  rw [map_conj_inf_stabilizer c M24g Y, map_conj_M24g hc]
+  rw [map_conj_inf_stabilizer c M24g Y, H13.AS91.ResM24T.map_conj_M24g hc]
 
 theorem KY_smul {α : Type*} [MulAction S24 α] {c : S24} (hc : c ∈ M24g) (Y : α) :
     KY M24g (c • Y) = (KY M24g Y).map (MulAut.conj c).toMonoidHom := by
@@ -129,7 +121,7 @@ theorem clause26_of_map_conj (c : S24) {MS KS KO : Subgroup S24}
       rw [Subgroup.map_inf KO KS (MulAut.conj c).toMonoidHom hf]
       exact hE2k.1
     · have hcard := hE2k.2
-      rw [← Subgroup.map_inf KO KS (MulAut.conj c).toMonoidHom hf, card_map_conj] at hcard
+      rw [← Subgroup.map_inf KO KS (MulAut.conj c).toMonoidHom hf, LocalAnalysis.GLTheoremA.H1017.card_map_conj] at hcard
       exact hcard
   · obtain ⟨w, hwne, hw⟩ := hLine
     refine ⟨w, hwne, ?_⟩
@@ -165,5 +157,24 @@ theorem clause26_of_map_conj (c : S24) {MS KS KO : Subgroup S24}
     rw [← hmap]
     exact (Set.ncard_image_of_injective _
       (Subgroup.map_injective hf)).symm
+
+end CFSG.Quasithin.AppendixH.H14
+
+end
+
+namespace CFSG.Quasithin.AppendixH.H14
+open scoped Pointwise Matrix
+open CFSG.ASVolI.ChH
+open CFSG.Quasithin
+open CFSG.Open
+
+public theorem pCoreOf_le_of_sylow_in {Γ M T : Subgroup S24} (hTM : T ≤ M) (hMΓ : M ≤ Γ)
+    (hT : IsSylowIn 2 T Γ) : pCoreOf 2 M ≤ T := by
+  refine pCoreOf_le_of_sylow (H := M) (P := T) hTM hT.2.1 ?_
+  intro h2
+  apply hT.2.2
+  have hdvd : T.relIndex M ∣ T.relIndex Γ :=
+    ⟨M.relIndex Γ, (Subgroup.relIndex_mul_relIndex T M Γ hTM hMΓ).symm⟩
+  exact h2.trans hdvd
 
 end CFSG.Quasithin.AppendixH.H14

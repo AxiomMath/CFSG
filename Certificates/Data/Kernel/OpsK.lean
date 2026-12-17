@@ -54,3 +54,24 @@ open CFSG.KC.Loop CFSG.SectionRank.Native CFSG.Sporadic.GLQ
 end CFSG.KC.OpsK
 
 end
+
+namespace CFSG.KC.J3Rec
+open CFSG.KC.OpsK
+
+public theorem forceB_eq (y : Nat) (k : Nat → Bool) : forceB y k = k y := by
+  cases y <;> rfl
+
+end CFSG.KC.J3Rec
+
+namespace CertificateChecks.KernelCensus.W4Ly
+open CFSG.KC.OpsK
+set_option maxRecDepth 400000
+
+public theorem lyForceL_eq (xs : List Nat) (k : List Nat → Bool) : forceL xs k = k xs := by
+  induction xs generalizing k with
+  | nil => rfl
+  | cons x xs ih =>
+    change forceB x (fun x' => forceL xs (fun l => k (x' :: l))) = _
+    rw [CFSG.KC.J3Rec.forceB_eq, ih]
+
+end CertificateChecks.KernelCensus.W4Ly

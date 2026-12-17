@@ -3,6 +3,10 @@ module
 public import CFSG.RankThree.PartOne.S11c.Sec66Exc
 public import CFSG.RankThree.PartOne.S11c.Sec66TModelsTw
 public import CFSG.RankThree.Chevalley.SteinbergBTTwistedE6Noninner
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -26,7 +30,7 @@ theorem exists_canonical_generator_odd {K : Type} [Field K] {f p f' : ℕ} (hf :
   have hp3 : 3 ≤ p := by
     have := hp.two_le
     omega
-  refine ⟨φ ^ (f' * (p + 1)), ringAut_pow_apply_of_frobenius hφ _, ?_⟩
+  refine ⟨φ ^ (f' * (p + 1)), pow_apply_eq_pow_of_frobenius hφ _, ?_⟩
   have hεp : (φ ^ (f' * (p + 1))) ^ p = 1 := by
     rw [← pow_mul, ← orderOf_dvd_iff_pow_eq_one, hφord]
     exact ⟨j + 1, by rw [hff', hj]; ring⟩
@@ -114,11 +118,11 @@ theorem sec66T_K1_twistedE6 :
   obtain ⟨κ, hκdef⟩ : ∃ κ, φ ^ (2 * f') = κ := ⟨_, rfl⟩
   have hκ : ∀ c, κ c = c ^ 2 ^ (2 * f') := fun c => by
     rw [← hκdef]
-    exact ringAut_pow_apply_of_frobenius hφ _ c
+    exact pow_apply_eq_pow_of_frobenius hφ _ c
   obtain ⟨T, hTdef⟩ : ∃ T, φ ^ f' = T := ⟨_, rfl⟩
   have hT : ∀ c, T c = c ^ 2 ^ f' := fun c => by
     rw [← hTdef]
-    exact ringAut_pow_apply_of_frobenius hφ _ c
+    exact pow_apply_eq_pow_of_frobenius hφ _ c
   set σ₀ : fixSubfield κ ≃+* fixSubfield κ := fixSubfieldRestrict T κ with hσ₀def
   have hσ₀ : ∀ c : fixSubfield κ, (σ₀ c : K) = (c : K) ^ 2 ^ f' := fun c => by
     rw [hσ₀def, coe_fixSubfieldRestrict, hT]
@@ -149,7 +153,7 @@ theorem sec66T_K1_twistedE6 :
     exact hnc
   have hJperf : Group.IsPerfect ↥J := by
     have := hsimple
-    exact isPerfect_of_simple_nonabelian hnc'
+    exact Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hnc'
   have hNperf : Group.IsPerfect ↥N :=
     Group.IsPerfect.ofSurjective (f := (Subgroup.subgroupOfEquivOfLe hJC).symm.toMonoidHom)
       (Subgroup.subgroupOfEquivOfLe hJC).symm.surjective

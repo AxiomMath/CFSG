@@ -18,18 +18,6 @@ open Subgroup Matrix QuadraticMap CFSG.Open CFSG.LieType.SeitzGeneration
   CFSG.ClassicalGroups.Orthogonal CFSG.ComponentClassification.CatalogueBOrthogonalSemilinear
 open CFSG.RankThree.Classical2 (orthDerived)
 
-private theorem polar_similarity {K : Type} [Field K] {d : ℕ} {Q : QuadraticForm K (Fin d → K)}
-    (g : similarityPairs Q) (x y : Fin d → K) :
-    polar Q (coordinateSemilinearMap g.val x) (coordinateSemilinearMap g.val y) =
-      (multiplier Q g : K) * g.val.right (polar Q x y) := by
-  have h1 := QuadraticMap.map_add Q x y
-  have h2 := QuadraticMap.map_add Q (coordinateSemilinearMap g.val x)
-    (coordinateSemilinearMap g.val y)
-  rw [← map_add] at h2
-  rw [multiplier_spec Q g (x + y), h1, multiplier_spec Q g x, multiplier_spec Q g y] at h2
-  simp only [map_add] at h2
-  linear_combination -h2
-
 private theorem matrixConjugation_vector' {K : Type} [Field K] {d : ℕ}
     (g : coordinateSemilinearGroup d K) (A : GL (Fin d) K) (v : Fin d → K) :
     matrixLinearIso (matrixConjugation g A) v =
@@ -263,7 +251,7 @@ theorem planeGen_of_stable_singular {K : Type} [Field K] [Finite K] {d : ℕ}
     rw [hcardG, hcardS, hcardker, h4, Nat.card_units]
   have hq : (Nat.card K : K) = 0 := by
     rw [Nat.card_eq_fintype_card]
-    exact FiniteField.cast_card_eq_zero K
+    exact Nat.cast_card_eq_zero K
   have hunit : ((Nat.card K - 1 : ℕ) : K) = -1 := by
     have h1 : Nat.card K = Nat.card Kˣ + 1 := by
       rw [Nat.card_units]
@@ -379,7 +367,7 @@ theorem planeGen_of_stable_singular {K : Type} [Field K] [Finite K] {d : ℕ}
               rw [show A.val * A.val = GeneralLinearGroup.scalar (Fin d) c from by
                 rw [← pow_two]; exact hAval2]
         _ = ((c : K)) • v := by
-              rw [CFSG.RankThree.PartOne.KCOrthogonalAut.matrixLinearIso_apply,
+              rw [RankThree.PartOne.AUTSL.matrixLinearIso_apply,
                 GeneralLinearGroup.coe_scalar]
               ext i
               simp [Matrix.scalar_apply, Matrix.mulVec_diagonal]
@@ -447,7 +435,7 @@ theorem planeGen_of_stable_singular {K : Type} [Field K] [Finite K] {d : ℕ}
     elementaryGroup_le_eichlerRad_sup hnd h2 hW hYsing hYcompl hW0 hdim
   have hlinH : linH.range = (matrixDerived Q).map matrixLinearIso.toMonoidHom := by
     ext x
-    simp [linH, MonoidHom.mem_range, Subgroup.mem_map]
+    simp [linH, Subgroup.mem_map]
   have hmapW : ((eichlerRad Q W).comap linH).map linH = eichlerRad Q W := by
     rw [Subgroup.map_comap_eq, hlinH, CFSG.RankThree.PartOne.KCOrthComm.map_matrixDerived,
       ← hder, inf_eq_right]

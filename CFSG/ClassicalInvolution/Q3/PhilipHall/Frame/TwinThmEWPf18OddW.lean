@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmEWPf18Lift
 public import CFSG.ClassicalInvolution.AschTight.Sec7L713C
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -14,19 +15,11 @@ namespace TwinThmEW
 
 section OddW
 
-theorem relIndex_two_of_card {G : Type} [Group G] [Finite G] {A R : Subgroup G} (hAR : A ≤ R)
-    (hcard : Nat.card R = 2 * Nat.card A) : A.relIndex R = 2 :=
-  Sec7.relIndex_eq_two_of_card hAR hcard
-
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {N : Subgroup G} [N.Normal]
 
 theorem inf_bot_of_isPGroup (hN : Odd (Nat.card N)) {K : Subgroup G} (hK : IsPGroup 2 K) :
     K ⊓ N = ⊥ :=
   AscQuot.inf_eq_bot_of_isPGroup_of_odd N hK le_rfl (odd_natCard_inf hN K)
-
-theorem natCard_map_of_isPGroup (hN : Odd (Nat.card N)) {K : Subgroup G} (hK : IsPGroup 2 K) :
-    Nat.card ↥(K.map (QuotientGroup.mk' N)) = Nat.card K :=
-  (Nat.card_congr (AscQuot.quotRestrictEquiv (inf_bot_of_isPGroup hN hK)).toEquiv).symm
 
 theorem map_mem_USet (hN : Odd (Nat.card N)) {U : Subgroup G} (hU : U ∈ USet Ω) :
     U.map (QuotientGroup.mk' N) ∈ USet (quotFamily Ω N) := by
@@ -43,8 +36,8 @@ theorem map_mem_USet (hN : Odd (Nat.card N)) {U : Subgroup G} (hU : U ∈ USet �
   refine ⟨R.map (QuotientGroup.mk' N), mem_RSet_of_isSylow2In (map_mem_quotFamily hJ)
     (isSylow2In_map_mk hN hRJ), Subgroup.map_mono hUR, ?_, ?_⟩
   · exact ((AscQuot.quotRestrictEquiv (inf_bot_of_isPGroup hN hU2)).isCyclic).mp hcyc
-  · refine relIndex_two_of_card (Subgroup.map_mono hUR) ?_
-    rw [natCard_map_of_isPGroup hN hR2, natCard_map_of_isPGroup hN hU2, hcard]
+  · refine relIndex_eq_two_of_card (Subgroup.map_mono hUR) ?_
+    rw [TwinPerp23.LemL.natCard_map_mk_of_isPGroup hN hR2, TwinPerp23.LemL.natCard_map_mk_of_isPGroup hN hU2, hcard]
 
 theorem lift_USet (_hΩ' : HypOmegaGen (quotFamily Ω N)) (hΩ : HypOmegaGen Ω)
     (hN : Odd (Nat.card N)) {T : Subgroup G} (hT : IsPGroup 2 T)
@@ -92,13 +85,13 @@ theorem lift_USet (_hΩ' : HypOmegaGen (quotFamily Ω N)) (hΩ : HypOmegaGen Ω)
     have := isSylow2In_map_mk hN hR'
     rwa [hM'map] at this
   have hcardR' : Nat.card R' = Nat.card Rb := by
-    rw [← natCard_map_of_isPGroup hN hR'.2.1, hR'b.natCard_eq hRbJ]
+    rw [← TwinPerp23.LemL.natCard_map_mk_of_isPGroup hN hR'.2.1, hR'b.natCard_eq hRbJ]
   have hcardU : Nat.card Ub = Nat.card U := by
-    rw [← hmap, natCard_map_of_isPGroup hN hU2]
+    rw [← hmap, TwinPerp23.LemL.natCard_map_mk_of_isPGroup hN hU2]
   refine ⟨R', mem_RSet_of_isSylow2In hM'Ω hR', hUR', ?_, ?_⟩
   · have hcycU : IsCyclic ↥(U.map π) := by rw [hmap]; exact hcyc
     exact ((AscQuot.quotRestrictEquiv (inf_bot_of_isPGroup hN hU2)).isCyclic).mpr hcycU
-  · refine relIndex_two_of_card hUR' ?_
+  · refine relIndex_eq_two_of_card hUR' ?_
     rw [hcardR', hRbcard, hcardU]
 
 theorem inf_comap_map_eq (hN : Odd (Nat.card N)) {T U : Subgroup G} (hT : IsPGroup 2 T) (hUT : U ≤ T) :

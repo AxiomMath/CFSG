@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.NQBlockCanonicalWitnesses
+import CFSG.Mathlib.GroupTheory.Exponent
 
 public section
 
@@ -364,7 +365,7 @@ theorem eq_closure_odd_of_normalized {K : Type*} [Group K] [Finite K] {X : Subgr
     have hk' : n ^ 2 ^ k = 1 := by
       have h1 := congrArg Subtype.val hk
       rwa [SubgroupClass.coe_pow] at h1
-    have hnE : n ∈ E := hE ▸ mem_sup_left hn
+    have hnE : n ∈ E := hE ▸ Subgroup.mem_sup_left hn
     have h1 : ((⟨e, he⟩ : E) : E ⧸ X.subgroupOf E) ^ 2 ^ k = 1 := by
       have e1 : (⟨e, he⟩ : E) = ⟨n, hnE⟩ * ⟨x, hXE hx⟩ := Subtype.ext hnx.symm
       rw [e1, QuotientGroup.mk_mul,

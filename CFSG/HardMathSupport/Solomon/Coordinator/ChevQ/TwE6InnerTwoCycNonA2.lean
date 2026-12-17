@@ -5,8 +5,9 @@ public import CFSG.LieType.SeitzGeneration.ExcWideThree.TwE6Order3Defs
 import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.TwE6InnerTwoFixedRootVec
 import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.TwE6InnerTwoShadow
 import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.TwE6InnerTwoShadowDim
-import CFSG.LieType.SeitzGeneration.ExcWideThree.TwE6Order3Kinds
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import Certificates.Kernel.E6Syl3.Assembly
 
 public section
 
@@ -77,7 +78,7 @@ theorem twE6CaseIICycNonA2_of_kinds (hk : E6Order3Kinds) : TwE6CaseIICycNonA2 :=
     exact not_kind3A2_of_twE6FixDim_ne hK3 hE₀.2 hII hx₁ ht₁ hw₁ hk3
 
 theorem twE6CaseIICycNonA2_holds : TwE6CaseIICycNonA2 :=
-  twE6CaseIICycNonA2_of_kinds e6Order3Kinds_holds
+  twE6CaseIICycNonA2_of_kinds KD.E6Syl3.e6Order3Kinds
 
 end CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner
 

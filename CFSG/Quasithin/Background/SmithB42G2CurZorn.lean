@@ -39,6 +39,7 @@ public import Certificates.Certificate75
 public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
+import CFSG.Shared.LieType.Chevalley.PinnedBridge
 
 public noncomputable section
 
@@ -93,16 +94,6 @@ theorem dC_eq
   simp only [inv_neg, inv_one, Units.val_neg, Units.val_one, neg_neg]
   rfl
 
-theorem coe_xPar_mem
-    {γ : Fin Tag.G2.rank → ℤ}
-    (hγ : IsRoot .G2 γ) (c : K) :
-    ((xPar (rootOperatorFamily .G2) γ c : adjointGroup .G2 K) : ModGL .G2 K) ∈
-      rootSubgroup .G2 K γ := by
-  have e := pinnedX_eq_coe_xPar (K := K) hγ (((rootOperatorFamily .G2).pinnedFamilySign γ : K) * c)
-  rw [← mul_assoc, (rootOperatorFamily .G2).pinnedFamilySign_mul_self K γ, one_mul] at e
-  rw [← e]
-  exact Subgroup.subset_closure ⟨_, rfl⟩
-
 theorem g2Datum_U_eq_closure
     [Finite K] [CharP K 2] :
     (g2Datum K).U = Subgroup.closure {g | ∃ γ : Fin Tag.G2.rank → ℤ,
@@ -121,7 +112,7 @@ theorem g2Datum_U_eq_closure
     rwa [show u = g from Subtype.ext e.symm]
   · rw [Subgroup.closure_le]
     rintro _ ⟨γ, hγ, c, rfl⟩
-    exact rootSubgroup_le_posUnipotent' hγ.1 hγ.2 (coe_xPar_mem hγ.1 c)
+    exact rootSubgroup_le_posUnipotent' hγ.1 hγ.2 (HardMathSupport.Solomon.Coordinator.LieSemisimple.coe_xPar_mem_rootSubgroup_G2 hγ.1 c)
 
 section Zorn
 
@@ -183,7 +174,7 @@ theorem psi_dC
 theorem exists_hexRoot_of_pos
     {γ : Fin Tag.G2.rank → ℤ} (hγ : IsRoot .G2 γ)
     (hpos : 0 < height γ) : ∃ j, γ = hexRoot j := by
-  obtain ⟨j, h | h⟩ := g2_root_cases hγ
+  obtain ⟨j, h | h⟩ := Timmesfeld.ARS.CaseH.g2_root_cases hγ
   · exact ⟨j, h⟩
   · exfalso
     subst h

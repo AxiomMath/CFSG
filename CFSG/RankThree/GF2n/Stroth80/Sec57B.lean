@@ -131,8 +131,8 @@ theorem Ctx.card_QB_inf_QB (h34 : Stroth34Statement) (hc : Ctx M Q Z B) {n : ℕ
   have key : conjSubgroup g⁻¹ (QB B ⊓ QB Y) = conjSubgroup m (Q ⊓ QB B) := by
     rw [conjSubgroup_inf, conjSubgroup_inf, hgQB, hc.conj_Q_eq hmM, hmQB]
   have hcard : Nat.card ↥(Q ⊓ QB B) = Nat.card ↥(QB B ⊓ QB Y) := by
-    have h1 := card_conjSubgroup g⁻¹ (QB B ⊓ QB Y)
-    rw [key, card_conjSubgroup] at h1
+    have h1 := natCard_conjSubgroup g⁻¹ (QB B ⊓ QB Y)
+    rw [key, natCard_conjSubgroup] at h1
     exact h1
   exact hcard.symm.trans (stroth_3_5 h34 hc hw hn hno hgen).2.2.2
 
@@ -226,7 +226,7 @@ theorem Ctx.W_le_Vt (hc : Ctx M Q Z B) {t : G} (ht : t ∈ LB M Q B) {Y : Subgro
   have htm : t ∈ conjSubgroup m (LB M Q B) := by
     rw [← hc.LB_conj hm, hmB]
     exact htLB
-  exact sec39_conjB_le_Vt hm htm (by rw [hmB]; exact hαg')
+  exact aux_le_Vt hm htm (by rw [hmB]; exact hαg')
 
 theorem Ctx.comm_Ut_QB_mem (hc : Ctx M Q Z B) {t : G} {Y : Subgroup G} (hs : Sit M Q Z Y t)
     (hUc : Ut Q Z t ≤ Subgroup.centralizer ({t} : Set G)) {u l : G} (hu : u ∈ Ut Q Z t)
@@ -297,7 +297,7 @@ theorem stroth_5_7_caseB_core (h34 : Stroth34Statement) (hc : Ctx M Q Z B) {n : 
   have hW : Q ⊓ QB Y ⊓ Ut Q Z t ≤ Vt M (LB M Q B) B Z t :=
     hc.W_le_Vt ht hs hRT fun u hu => hc.exists_conj_eq_mul_of_not_caseA ht hB hu
   have hLR : LB M Q B ≤ Rt M (LB M Q B) t := by
-    have := conjSubgroup_le_Rt (M := M) (L := LB M Q B) (t := t) M.one_mem
+    have := aux_le_Rt (M := M) (L := LB M Q B) (t := t) M.one_mem
       (by rw [conjSubgroup_one]; exact ht)
     rwa [conjSubgroup_one] at this
   have hΛCN : ∀ l ∈ QB B ⊓ QB Y ⊓ M, l ∈ hc.CN t := fun l hl =>

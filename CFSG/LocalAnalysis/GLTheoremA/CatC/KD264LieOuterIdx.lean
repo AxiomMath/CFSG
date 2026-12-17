@@ -65,7 +65,7 @@ theorem idxCoreAt_of_conj {p : ℕ} {d : TauCeti.LieTypeIndex} {S : Type} [Group
   have hfix : fixSubgroup x = (fixSubgroup δ).map ((δ'⁻¹ : MulAut S) : S →* S) := by
     rw [← hx]
     rw [show δ'⁻¹ * δ * δ'⁻¹⁻¹ = MulAut.congr (δ'⁻¹ : MulAut S) δ from by ext y; rfl]
-    exact CFSG.HardMathSupport.Solomon.Coordinator.LieComp.fixSubgroup_congr _ _
+    exact GLTheoremB.MovingAround.Inputs256k.fixSubgroup_congr_k _ _
   refine ⟨T.map ((δ'⁻¹ : MulAut S) : S →* S), ?_, ?_, ?_, ?_, i, ⟨?_, hsub⟩⟩
   · rw [hfix]
     exact Subgroup.map_mono hTF
@@ -190,3 +190,38 @@ theorem kd264OuterIdx_of_families (h1 : LieOuterIdx isLinearIdx) (h2 : LieOuterI
 end CFSG.LocalAnalysis.GLTheoremA.KD264Lie
 
 end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.I141FU9UC
+open CFSG.Open
+open CFSG.Yardstones.Md0ec50421ce4
+open CFSG.LocalAnalysis.GLTheoremA
+variable {Γ : Type} [Group Γ] [Finite Γ]
+
+omit [Finite Γ] in
+public theorem u9_mem_stab {K J : Subgroup Γ} {a : Γ} (_hJK : J ≤ K)
+    (haN : a ∈ Subgroup.normalizer (K : Set Γ)) (haJ : a ∈ Subgroup.normalizer (J : Set Γ)) :
+    chevAut 3 K ⟨a, haN⟩ ∈ CFSG.GroupActions.subgroupStabAut (chevTransfer 3 K J) := by
+  have key : ∀ (b : Γ) (hbN : b ∈ Subgroup.normalizer (K : Set Γ))
+      (_ : b ∈ Subgroup.normalizer (J : Set Γ)),
+      (chevTransfer 3 K J).map (chevAut 3 K ⟨b, hbN⟩).toMonoidHom ≤ chevTransfer 3 K J := by
+    intro b hbN hbJ
+    rintro _ ⟨_, ⟨k, hk, rfl⟩, rfl⟩
+    have hkJ : (k : Γ) ∈ J := Subgroup.mem_subgroupOf.1 hk
+    have hbk : b * k * b⁻¹ ∈ J := (Subgroup.mem_normalizer_iff.1 hbJ k).1 hkJ
+    refine ⟨K.normalizerMonoidHom ⟨b, hbN⟩ k, Subgroup.mem_subgroupOf.2 ?_, ?_⟩
+    · rw [chev_coe_normalizerMonoidHom]
+      exact hbk
+    · exact (chevAut_chevQuotHom 3 K ⟨b, hbN⟩ k).symm
+  have h1 := key a haN haJ
+  have h2 := key a⁻¹ (Subgroup.inv_mem _ haN) (Subgroup.inv_mem _ haJ)
+  change (chevTransfer 3 K J).map (chevAut 3 K ⟨a, haN⟩).toMonoidHom = chevTransfer 3 K J
+  refine le_antisymm h1 ?_
+  intro s hs
+  refine ⟨chevAut 3 K ⟨a⁻¹, Subgroup.inv_mem _ haN⟩ s, h2 ⟨s, hs, rfl⟩, ?_⟩
+  change chevAut 3 K ⟨a, haN⟩ (chevAut 3 K ⟨a⁻¹, Subgroup.inv_mem _ haN⟩ s) = s
+  rw [← MulAut.mul_apply, ← map_mul]
+  have : (⟨a, haN⟩ : ↥(Subgroup.normalizer (K : Set Γ))) * ⟨a⁻¹, Subgroup.inv_mem _ haN⟩ = 1 :=
+    Subtype.ext (mul_inv_cancel a)
+  rw [this, map_one, MulAut.one_apply]
+
+end CFSG.LocalAnalysis.GLTheoremA.I141FU9UC

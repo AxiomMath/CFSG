@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTBE6
 public import CFSG.LocalAnalysis.StandardType.GGTBTorLiftRowsHolds
 public import CFSG.LocalAnalysis.StandardType.GGLabelRigid
 public import CFSG.LocalAnalysis.StandardType.GGResThreeCensusLabel
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 

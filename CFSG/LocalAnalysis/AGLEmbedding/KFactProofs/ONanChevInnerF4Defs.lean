@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanChevInnerCover
 public import Certificates.Data.F4TwoSeitz
 import CFSG.LieType.Ree.EndoRoots
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.LieType.Ree.EndoRoots
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -92,35 +95,6 @@ private theorem f4Eq_iff (u v : List ℕ) : f4Eq u v = true ↔ elt K u = elt K 
   rw [beq_iff_eq, evalG_eq_evalG_iff]
   rfl
 
-private theorem eq_zero_or_eq_one (hK : Nat.card K = 2) (c : K) : c = 0 ∨ c = 1 := by
-  have : Finite K := Nat.finite_of_card_ne_zero (by omega)
-  have : Fintype K := Fintype.ofFinite K
-  have h := FiniteField.pow_card c
-  rw [← Nat.card_eq_fintype_card, hK, sq] at h
-  have h' : c * (c - 1) = 0 := by rw [mul_sub, h, mul_one, sub_self]
-  rcases mul_eq_zero.1 h' with h0 | h1
-  · exact Or.inl h0
-  · exact Or.inr (sub_eq_zero.1 h1)
-
-private theorem xElement_one_mul_self (i : Fin ReeTag.F4.tag.rank) :
-    xElement (τ := ReeTag.F4.tag) (K := K) i 1 * xElement i 1 = 1 := by
-  rw [← xElement_add, CharTwo.add_self_eq_zero, xElement_zero]
-
-private theorem yElement_one_eq (i : Fin ReeTag.F4.tag.rank) :
-    yElement (τ := ReeTag.F4.tag) (K := K) i 1 =
-      xElement i 1 * weylElement ReeTag.F4.tag K i * xElement i 1 := by
-  have hn : weylElement ReeTag.F4.tag K i =
-      xElement (τ := ReeTag.F4.tag) (K := K) i 1 * yElement i 1 * xElement i 1 := by
-    have h := ReeTag.weylElementOf_eq (t := ReeTag.F4) (K := K) i 1
-    simp only [inv_one, Units.val_one, CharTwo.neg_eq] at h
-    exact h
-  rw [hn]
-  have hx := xElement_one_mul_self (K := K) i
-  calc yElement (τ := ReeTag.F4.tag) (K := K) i 1
-      = (xElement i 1 * xElement i 1) * yElement i 1 * (xElement i 1 * xElement i 1) := by
-        rw [hx]; simp
-    _ = xElement i 1 * (xElement i 1 * yElement i 1 * xElement i 1) * xElement i 1 := by group
-
 private theorem elt_targetWord_x (i : Fin 4) :
     elt K (targetWord i.val) = xElement (idx i) 1 := by
   have h1 : i.val < 4 := i.2
@@ -190,7 +164,7 @@ theorem liftableNormalizerGen_of_f4InnerCheck (hK : Nat.card K = 2) (d : F4Inner
     exact pow_mem (Subgroup.subset_closure hz) _
   have hgW : elt K d.gW ∈ Subgroup.normalizer
       (Subgroup.closure (Set.range Z) : Set (adjointGroup ReeTag.F4.tag K)) := by
-    refine mem_normalizer_closure_of_conj_mem_inv (fun t ht => ?_) (fun t ht => ?_)
+    refine CFSG.mem_normalizer_closure_of_conj (fun t ht => ?_) (fun t ht => ?_)
     · obtain ⟨i, rfl⟩ := ht
       have := (f4Eq_iff (K := K) _ _).1 (hconj i i.2).1
       rw [elt_append, elt_append, ← elt_reverse] at this
@@ -237,14 +211,14 @@ theorem liftableNormalizerGen_of_f4InnerCheck (hK : Nat.card K = 2) (d : F4Inner
     exact hprod _
   rw [eq_top_iff, ← closure_xElement_yElement (τ := ReeTag.F4.tag) (K := K), Subgroup.closure_le]
   rintro _ ⟨i, c, rfl | rfl⟩
-  · rcases eq_zero_or_eq_one hK c with rfl | rfl
+  · rcases c8_zero_or_one hK c with rfl | rfl
     · rw [xElement_zero]
       exact one_mem _
     · have hi : i.val < 4 := i.2
       have := htargetmem i.val (by omega)
       rwa [show targetWord i.val = targetWord (⟨i.val, hi⟩ : Fin 4).val from rfl,
         elt_targetWord_x (K := K) ⟨i.val, hi⟩] at this
-  · rcases eq_zero_or_eq_one hK c with rfl | rfl
+  · rcases c8_zero_or_one hK c with rfl | rfl
     · rw [show yElement (τ := ReeTag.F4.tag) (K := K) i 0 = 1 from
         Subtype.ext (Units.ext (yOp_zero i))]
       exact one_mem _

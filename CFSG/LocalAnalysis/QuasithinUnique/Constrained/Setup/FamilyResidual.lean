@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyAction
 public import CFSG.LocalAnalysis.SectionRank.AlternatingCover
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -50,24 +51,6 @@ theorem isSolvable_inf_centralizer {G : Type*} [Group G] {H L : Subgroup G}
   exact Group.isSolvable_of_ker_le_range (φ.ker.subtype) φ (by
     intro x hx
     exact ⟨⟨x, hx⟩, rfl⟩)
-
-theorem normal_inf_centralizer {G : Type*} [Group G] {H L : Subgroup G} (hLH : L ≤ H)
-    (hLn : (L.subgroupOf H).Normal) :
-    ((H ⊓ Subgroup.centralizer (L : Set G)).subgroupOf H).Normal := by
-  refine ⟨fun c hc h => ?_⟩
-  rw [Subgroup.mem_subgroupOf] at hc ⊢
-  refine ⟨(h * c * h⁻¹ : ↥H).2, ?_⟩
-  show _ ∈ Subgroup.centralizer (L : Set G)
-  rw [Subgroup.mem_centralizer_iff]
-  intro l hl
-  have hl' : (h : G)⁻¹ * l * (h : G) ∈ L := by
-    have := (Subgroup.normal_subgroupOf_iff hLH).1 hLn l (h : G)⁻¹ hl (inv_mem h.2)
-    simpa using this
-  have hc2 := Subgroup.mem_centralizer_iff.1 hc.2 _ hl'
-  calc l * ((h * c * h⁻¹ : ↥H) : G)
-      = (h : G) * (((h : G)⁻¹ * l * (h : G)) * c) * (h : G)⁻¹ := by simp [mul_assoc]
-    _ = (h : G) * (c * ((h : G)⁻¹ * l * (h : G))) * (h : G)⁻¹ := by rw [hc2]
-    _ = _ := by simp [mul_assoc]
 
 theorem isSolvable_subgroupOf_of_le {G : Type*} [Group G] (H C : Subgroup G) (hCH : C ≤ H)
     [Group.IsSolvable ↥C] : Group.IsSolvable ↥(C.subgroupOf H) :=
@@ -191,7 +174,7 @@ theorem oneQuasisimpleResidual (hlayer : ActorLayerProp) (hfam : FamilyRestricti
     apply le_antisymm
     · have := hLn
       have := isSolvable_inf_centralizer (H := H) (L := L) hquot
-      exact le_radIn_of_normal_solvable inf_le_left (normal_inf_centralizer hLH hLn)
+      exact le_radIn_of_normal_solvable inf_le_left (normal_subgroupOf_inf_centralizer hLH hLn)
     · rw [hLay.rad_eq_fitting, hLay.fitting_eq_center, hKeq]
       exact fun x hx => ⟨hLH hx.1, hx.2⟩
   have hfitting : fittingIn H = centerIn L := by rw [hLay.fitting_eq_center, hKeq]

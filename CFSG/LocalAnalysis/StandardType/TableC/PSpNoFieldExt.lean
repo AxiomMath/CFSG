@@ -3,7 +3,6 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSixLSixFiveKnownForms
 public import CFSG.Open.StatedDefs
 public import Certificates.Certificate2264
-public import Certificates.Certificate2267
 public import Certificates.Certificate8033
 import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotSetup
 import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotCatTypeDet
@@ -26,6 +25,8 @@ import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 import CFSG.Sporadic.Schreier.TitsOther
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 import CFSG.Walter.JRFacts
+public meta import Certificates.Certificate2264
+public meta import Certificates.Data.CFSGNative.SectionRank.TitsChain
 
 public section
 

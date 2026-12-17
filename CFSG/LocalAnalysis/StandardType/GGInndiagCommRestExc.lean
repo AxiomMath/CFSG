@@ -25,9 +25,9 @@ theorem ggOutComm_suzuki {a : ℕ} (ha : 1 ≤ a) {K : Type} [Field K]
     [Finite K] (hK : Nat.card K = 2 ^ (2 * a + 1)) :
     GGOutComm (LargeEvenCenterQuot (LargeEvenSzGroup a K)) := by
   suffices key : ∀ H : Subgroup (GL (Fin 4) K), H = suzukiGroup a K →
-      GGOutComm (LargeEvenCenterQuot H) from key _ (largeEvenSzGroup_eq a K)
+      GGOutComm (LargeEvenCenterQuot H) from key _ (Assembly.largeEvenSzGroup_eq_suzukiGroup a K)
   rintro H rfl
-  have hZ := CFSG.RankThree.PartOne.KE.suzuki_center_eq_bot ha hK
+  have hZ := Quasithin.Vol2.Ch10.SecD.C10P06.center_suzuki_eq_bot ha hK
   have := (CFSG.LieType.Suzuki.suzukiGroup_outer_isCyclic_card_dvd ha hK).1
   have hO : GGOutCyclic (suzukiGroup a K) :=
     ggOutCyclic_of_hom (QuotientGroup.mk' (inner _)) (QuotientGroup.mk'_surjective _)

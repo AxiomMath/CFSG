@@ -22,6 +22,9 @@ public import CFSG.RankThree.GroupTheory.ClassTwoThree
 public import CFSG.RankThree.OrthogonalInvolutions.SuzukiTypes
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Utils
 public import CFSG.Timmesfeld.Outcome
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.NumberTheory.LucasPrimality
+import CFSG.Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
 
 public section
 
@@ -40,15 +43,10 @@ theorem polarBilin_isAlt (q : QuadraticForm (ZMod 2) W) :
     LinearMap.BilinForm.IsAlt (polarBilin q) := fun v => by
   rw [polarBilin_apply_apply, polar_self, two_nsmul, CharTwo.add_self_eq_zero]
 
-theorem map_add_eq (q : QuadraticForm (ZMod 2) W) (x y : W) :
-    q (x + y) = q x + q y + polar q x y := by
-  unfold QuadraticMap.polar
-  ring
-
 theorem map_transvection {q : QuadraticForm (ZMod 2) W} {x : W} (hx : q x = 1) (v : W) :
     q ((binarySymplecticTransvection (polarBilin q) (polarBilin_isAlt q) x :
       W →ₗ[ZMod 2] W) v) = q v := by
-  rw [binarySymplecticTransvection_apply, map_add_eq, QuadraticMap.map_smul, hx,
+  rw [binarySymplecticTransvection_apply, q_add, QuadraticMap.map_smul, hx,
     polar_smul_right, polarBilin_apply_apply, smul_eq_mul, smul_eq_mul, mul_one, add_assoc,
     ← two_mul, show (2 : ZMod 2) = 0 from rfl, zero_mul, add_zero]
 
@@ -61,7 +59,7 @@ theorem exists_anisotropic_pair [FiniteDimensional (ZMod 2) W] {q : QuadraticFor
   set B : LinearMap.BilinForm (ZMod 2) W := polarBilin q with hB_def
   have hpB : ∀ u w, B u w = polar q u w := fun u w => polarBilin_apply_apply q u w
   obtain ⟨f, hf⟩ := alternating_pairing_surjectivity hq
-    (BinaryPointFix.linearIndependent_pair_of_ne hv₀ hℓ0 (Ne.symm hℓv)) ![0, 1]
+    (linearIndependent_pair_zmod_two hv₀ hℓ0 (Ne.symm hℓv)) ![0, 1]
   have hf0 : polar q v₀ f = 0 := by
     have := congrFun hf 0
     simpa only [LinearMap.pi_apply, Matrix.cons_val_zero, hpB] using this
@@ -69,9 +67,9 @@ theorem exists_anisotropic_pair [FiniteDimensional (ZMod 2) W] {q : QuadraticFor
     have := congrFun hf 1
     simpa only [LinearMap.pi_apply, Matrix.cons_val_one, Matrix.cons_val_zero, hpB] using this
   obtain ⟨x, hqx, hvx, hℓx⟩ : ∃ x, q x = 1 ∧ polar q v₀ x = 0 ∧ polar q ℓ x = 1 := by
-    rcases zmod_two_cases (q f) with h0 | h1
+    rcases zmod2_cases (q f) with h0 | h1
     · refine ⟨f + ℓ, ?_, ?_, ?_⟩
-      · rw [map_add_eq, h0, hqℓ, polar_comm, hf1, zero_add, zero_add]
+      · rw [q_add, h0, hqℓ, polar_comm, hf1, zero_add, zero_add]
       · rw [polar_add_right, hf0, hvℓ, add_zero]
       · rw [polar_add_right, hf1, polar_self, hqℓ, smul_zero, add_zero]
     · exact ⟨f, h1, hf0, hf1⟩
@@ -84,13 +82,13 @@ theorem exists_anisotropic_pair [FiniteDimensional (ZMod 2) W] {q : QuadraticFor
   obtain ⟨t, htM, hqt⟩ : ∃ t ∈ M, q t = 1 := by
     by_contra hno
     push Not at hno
-    have hzero : ∀ t ∈ M, q t = 0 := fun t ht => (zmod_two_cases (q t)).resolve_right (hno t ht)
+    have hzero : ∀ t ∈ M, q t = 0 := fun t ht => (zmod2_cases (q t)).resolve_right (hno t ht)
     have hle : M ≤ LinearMap.BilinForm.orthogonal B M := by
       intro s hs
       rw [LinearMap.BilinForm.mem_orthogonal_iff]
       intro u hu
       rw [hpB]
-      have h := map_add_eq q u s
+      have h := q_add q u s
       rw [hzero _ (M.add_mem hu hs), hzero u hu, hzero s hs, zero_add, zero_add] at h
       exact h.symm
     have h1 := Submodule.finrank_mono hle
@@ -103,7 +101,7 @@ theorem exists_anisotropic_pair [FiniteDimensional (ZMod 2) W] {q : QuadraticFor
   have htℓ : polar q ℓ t = 0 := hmemN ℓ (by simp)
   have htx : polar q x t = 0 := hmemN x (by simp)
   refine ⟨x, ℓ + t, hqx, ?_, ?_, hvx, ?_, hℓx⟩
-  · rw [map_add_eq, hqℓ, hqt, htℓ, zero_add, add_zero]
+  · rw [q_add, hqℓ, hqt, htℓ, zero_add, add_zero]
   · rw [polar_add_right, polar_comm, hℓx, htx, add_zero]
   · rw [polar_add_right, hvℓ, htv, add_zero]
 
@@ -160,7 +158,7 @@ theorem false_of_commute_of_natural_omega {ι : Type} [Fintype ι] [DecidableEq 
   have hℓv : π ℓ ≠ π a := fun h => hℓa (hinj' ℓ hℓU a haU h)
   have hqℓ : qW (π ℓ) = 0 := by rw [hQW ℓ hℓU, hLsing ℓ hℓL]
   have hvℓ : polar qW (π a) (π ℓ) = 0 := by
-    have h := OmegaFix.map_add_eq qW (π a) (π ℓ)
+    have h := q_add qW (π a) (π ℓ)
     rw [← map_add, hQW _ (U.add_mem haU hℓU), hQW a haU, hQW ℓ hℓU,
       hLsing _ ((commSpace (ρ α)).add_mem ha hℓL), hLsing a ha, hLsing ℓ hℓL, zero_add,
       zero_add] at h

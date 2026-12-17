@@ -21,18 +21,6 @@ namespace K7
 
 variable {G : Type} [Group G] {L V : Subgroup G}
 
-theorem fix_of_autOn : ∀ h ∈ autOn L V,
-    ∀ z ∈ (Subgroup.centralizer (L : Set G)).subgroupOf V, h z = z := by
-  intro h hh z hz
-  obtain ⟨y, hyL, hyV, rfl⟩ := SecA.mem_autOn_iff.mp hh
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_iff] at hz
-  apply Subtype.ext
-  rw [SecA.conjV_apply_coe, hz y hyL, mul_inv_cancel_right]
-
-theorem commV_autOn_eq_top [IsMulCommutative ↥V] (hLV : L ≤ Subgroup.normalizer (V : Set G))
-    (hc : ⁅V, L⁆ = V) : commV (autOn L V) = ⊤ := by
-  rw [Ch10.SecA.commV_autOn_eq hLV, hc, Subgroup.subgroupOf_self]
-
 theorem exists_coord_flag24 [Finite G] {X T V₁ V₂ : Subgroup G} {n : ℕ}
     (hfl : Flag24 L V X T V₁ V₂ n) (hk : KindSp4 L V n) :
     ∃ (_ : IsMulCommutative ↥V) (K : Type) (_ : Field K) (_ : Finite K) (_ : CharP K 2),
@@ -62,11 +50,11 @@ theorem exists_coord_flag24 [Finite G] {X T V₁ V₂ : Subgroup G} {n : ℕ}
           (specialLinearGroupEquivStatedSL 3 K).symm⟩⟩ hk).elim
     · exact h
     · have : CharP K 2 := KGNat.charP_two_of_card (by omega) hK
-      obtain ⟨c₀, hc0, hc1⟩ := G2Q8.exists_ne_zero_ne_one_of_card hn hK
+      obtain ⟨c₀, hc0, hc1⟩ := LocalAnalysis.UniquenessCase.PartTwo.s16h_exists_ne_zero_ne_one hn hK
       obtain ⟨f, hf⟩ := exists_isCoord (G2Q8.lmG K) hπ
       have hbij : Function.Bijective π := by
         refine ⟨fun a b hab => ?_, hf.onto⟩
-        set e := MulEquiv.subgroupCongr (G2Q8.g2Derived_eq hc0 hc1).symm with he
+        set e := MulEquiv.subgroupCongr (KGNat.commutator_quasithinG2_eq hc0 hc1).symm with he
         obtain ⟨a', rfl⟩ := e.surjective a
         obtain ⟨b', rfl⟩ := e.surjective b
         exact congrArg e ((G2Q8.rhoG_bijective hf hc0 hc1).1

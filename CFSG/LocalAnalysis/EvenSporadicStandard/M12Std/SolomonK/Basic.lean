@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.SolomonK.Defs
 public import CFSG.GH74.M12.T1NonSimple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple_2
 
 public section
 
@@ -10,14 +13,6 @@ namespace CFSG.EvenSporadicStandard.M12Std.SolomonK
 open Subgroup
 
 variable {K : Type} [Group K]
-
-theorem comm_of_sq_eq_one {A : Subgroup K} (hsq : ∀ x ∈ A, x * x = 1) {x y : K} (hx : x ∈ A)
-    (hy : y ∈ A) : x * y = y * x := by
-  have h1 := hsq (x * y) (A.mul_mem hx hy)
-  have hxi : x⁻¹ = x := inv_eq_of_mul_eq_one_right (hsq x hx)
-  have hyi : y⁻¹ = y := inv_eq_of_mul_eq_one_right (hsq y hy)
-  have h2 : x * y = (x * y)⁻¹ := (inv_eq_of_mul_eq_one_right h1).symm
-  rw [h2, mul_inv_rev, hxi, hyi]
 
 structure GoodE (E : Subgroup K) : Prop where
   sq : ∀ x ∈ E, x * x = 1
@@ -35,7 +30,7 @@ namespace GoodE
 variable {E : Subgroup K}
 
 theorem comm (hE : GoodE E) : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x := fun _ hx _ hy =>
-  comm_of_sq_eq_one hE.sq hx hy
+  four_comm hE.sq hx hy
 
 theorem isPGroup [Finite K] (hE : GoodE E) : IsPGroup 2 E :=
   IsPGroup.of_card (n := 6) hE.card
@@ -49,7 +44,7 @@ theorem card_normalizer [Finite K] (hE : GoodE E) :
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe (Subgroup.le_normalizer (H := E))).toEquiv
   have h3 : Nat.card
       (↥(normalizer (E : Set K)) ⧸ E.subgroupOf (normalizer (E : Set K))) = 168 := by
-    rw [Nat.card_congr e.toEquiv, card_gl_three_two]
+    rw [Nat.card_congr e.toEquiv, card_GL_three_two]
   rw [h1, h2, h3, hE.card]
   ring
 
@@ -67,7 +62,7 @@ theorem eq_or_eq [Finite K] (hE : GoodE E) {M : Subgroup K} (hEM : E ≤ M)
   have : (M'.map (QuotientGroup.mk' E')).Normal :=
     hM'normal.map _ (QuotientGroup.mk'_surjective E')
   obtain ⟨e⟩ := hE.iso
-  have : IsSimpleGroup (GL (Fin 3) (ZMod 2)) := CFSG.GH74.M12.Thm1.isSimpleGroup_GL3_two
+  have : IsSimpleGroup (GL (Fin 3) (ZMod 2)) := ProperTwoGeneratedCore.CosetNormalizerSinger.isSimpleGroup_GL_three_zmod_two
   have : IsSimpleGroup (N ⧸ E') := e.isSimpleGroup
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (M'.map (QuotientGroup.mk' E')) with
     hbot | htop
@@ -123,7 +118,7 @@ theorem exists_commutator_not_mem [Finite K] (hE : GoodE E) :
   let E' : Subgroup N := E.subgroupOf N
   have : E'.Normal := Subgroup.normal_in_normalizer
   obtain ⟨e⟩ := hE.iso
-  have : IsSimpleGroup (GL (Fin 3) (ZMod 2)) := CFSG.GH74.M12.Thm1.isSimpleGroup_GL3_two
+  have : IsSimpleGroup (GL (Fin 3) (ZMod 2)) := ProperTwoGeneratedCore.CosetNormalizerSinger.isSimpleGroup_GL_three_zmod_two
   have : IsSimpleGroup (N ⧸ E') := e.isSimpleGroup
   have hcomm' : ∀ a b : N, a * b * a⁻¹ * b⁻¹ ∈ E' := fun a b =>
     (Subgroup.mem_subgroupOf).mpr (h a a.2 b b.2)
@@ -144,7 +139,7 @@ theorem exists_commutator_not_mem [Finite K] (hE : GoodE E) :
   have hprime : (Nat.card (N ⧸ E')).Prime :=
     (Group.is_simple_iff_prime_card (α := N ⧸ E')).mp inferInstance
   have h168 : Nat.card (N ⧸ E') = 168 := by
-    rw [Nat.card_congr e.toEquiv, card_gl_three_two]
+    rw [Nat.card_congr e.toEquiv, card_GL_three_two]
   rw [h168] at hprime
   exact (by norm_num : ¬ (Nat.Prime 168)) hprime
 

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.SteinbergR3ELinearFieldDescent
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -109,12 +110,6 @@ theorem coe_semilinGLAct (g : SemiGL (Fin n) K) (X : GL (Fin n) K) :
   rw [semilinGLAct_mk, semilinAct_mk]
   simp only [Units.val_mul, coe_glAut]
 
-
-theorem commute_scalar_gl (c : Kˣ) (g : GL (Fin n) K) :
-    Commute (GeneralLinearGroup.scalar (Fin n) c) g := by
-  refine Units.ext ?_
-  rw [Units.val_mul, Units.val_mul, GeneralLinearGroup.coe_scalar]
-  exact (Matrix.scalar_commute _ (fun r => Commute.all _ r) _).eq
 
 theorem scalar_eq_one_iff (hn : 1 ≤ n) (c : Kˣ) :
     GeneralLinearGroup.scalar (Fin n) c = 1 ↔ c = 1 := by
@@ -225,7 +220,7 @@ theorem semilin_conj_eq_self {p : ℕ} (hn : 3 ≤ n)
   have hcp : c ^ p = 1 := by
     have h2 : b ^ p = 1 := by
       rw [hb, conj_pow, ← map_pow, hap, map_one, mul_one, mul_inv_cancel]
-    rw [hbc, (commute_scalar_gl c a).mul_pow, hap, mul_one, ← map_pow] at h2
+    rw [hbc, (StandardType.TypeA.commute_scalar_GL c a).mul_pow, hap, mul_one, ← map_pow] at h2
     exact (scalar_eq_one_iff (by omega) _).mp h2
   rw [hbc, hZp c hcp hcn, map_one, one_mul]
 

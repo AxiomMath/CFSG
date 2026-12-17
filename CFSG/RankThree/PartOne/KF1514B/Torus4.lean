@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartOne.KF1514B.OddMem
 public import CFSG.RankThree.PartOne.KF1514B.Sylow
 public import CFSG.RankThree.PartOne.KF1514B.Numbers
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalTailCharTwoSign
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 set_option linter.unusedSectionVars false
 
@@ -248,7 +249,7 @@ variable {K : Type} [Field K] [Finite K] [CharP K 2] {b c : K} [AnisoPair b c]
 
 theorem odd_card_Tns3 : Odd (Nat.card (Tns b c × Tns b c × Tns b c)) := by
   rw [Nat.card_prod, Nat.card_prod, card_Tns]
-  have : Odd (Nat.card K + 1) := (even_card_of_charTwo (K := K)).add_one
+  have : Odd (Nat.card K + 1) := (card_F_even (F := K)).add_one
   exact this.mul (this.mul this)
 
 theorem torusHom_mem_G0 (t : Tns b c × Tns b c × Tns b c) : torusHom b c t ∈ G0 b c :=

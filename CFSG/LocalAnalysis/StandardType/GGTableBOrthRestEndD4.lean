@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBOrthRestTailBstar
 public import CFSG.LocalAnalysis.StandardType.GGTableBOrthRestCenter
 public import CFSG.LocalAnalysis.StandardType.GGSixAutSteinbergTrialityHolds
 public import CFSG.LocalAnalysis.StandardType.GGHypSixD4RankClass
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.LinearAlgebra.Isomorphisms
 
 public section
 
@@ -63,20 +65,11 @@ section Two
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
 
-omit [CharP K 2] in
-theorem ringEquiv_eq_one (hK : Nat.card K = 2) (σ : K ≃+* K) : σ = 1 :=
-  RingEquiv.ext fun x => by
-    rcases OrthRest.eq_zero_or_eq_one_of_card_two hK x with rfl | rfl
-    · rw [map_zero]
-      rfl
-    · rw [map_one]
-      rfl
-
 theorem mul_self_of_mem_plusCompl (hK : Nat.card K = 2) {c : MulAut (Om8 K)}
     (hc : c ∈ AutOm.plusCompl (K := K) one_le_four) : c * c = 1 := by
   obtain ⟨σ, rfl | rfl⟩ := hc
-  · rw [ringEquiv_eq_one hK σ, map_one, mul_one]
-  · rw [ringEquiv_eq_one hK σ, map_one, mul_one]
+  · rw [LocalAnalysis.GLTheoremA.CatB.U42Cat.E81C.ringEquiv_eq_one hK σ, map_one, mul_one]
+  · rw [LocalAnalysis.GLTheoremA.CatB.U42Cat.E81C.ringEquiv_eq_one hK σ, map_one, mul_one]
     exact AutOm.plusRefl_mul_self one_le_four
 
 theorem conjAct_ne_of_not_mem_inner (hK : Nat.card K = 2) {α : MulAut (Om8 K)}
@@ -96,8 +89,8 @@ theorem exists_inner_mul_pow (hK : Nat.card K = 2) {θ : MulAut (Om8 K)}
   obtain ⟨ι, hι, k, c, hc, rfl⟩ := hgen β
   obtain ⟨σ, rfl | rfl⟩ := hc
   · refine ⟨ι, hι, k, ?_⟩
-    rw [ringEquiv_eq_one hK σ, map_one, mul_one]
-  · rw [ringEquiv_eq_one hK σ, map_one, mul_one] at hβ ⊢
+    rw [LocalAnalysis.GLTheoremA.CatB.U42Cat.E81C.ringEquiv_eq_one hK σ, map_one, mul_one]
+  · rw [LocalAnalysis.GLTheoremA.CatB.U42Cat.E81C.ringEquiv_eq_one hK σ, map_one, mul_one] at hβ ⊢
     set ρ := AutOm.plusRefl (K := K) one_le_four with hρ
     have hρρ : ρ * ρ = 1 := AutOm.plusRefl_mul_self one_le_four
     have hρi : ρ⁻¹ = ρ := inv_eq_of_mul_eq_one_right hρρ
@@ -112,21 +105,6 @@ theorem exists_inner_mul_pow (hK : Nat.card K = 2) {θ : MulAut (Om8 K)}
 
 end Two
 
-theorem center_eq_bot_of_mulEquiv {H R : Type*} [Group H] [Group R] (e : H ≃* R)
-    (hZ : Subgroup.center H = ⊥) : Subgroup.center R = ⊥ := by
-  rw [eq_bot_iff]
-  intro z hz
-  obtain ⟨h, rfl⟩ := e.surjective z
-  have hh : h ∈ Subgroup.center H := by
-    rw [Subgroup.mem_center_iff] at hz ⊢
-    intro g
-    apply e.injective
-    rw [map_mul, map_mul]
-    exact hz (e g)
-  rw [hZ, Subgroup.mem_bot] at hh
-  rw [hh, map_one]
-  exact one_mem _
-
 section Main
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
@@ -136,8 +114,8 @@ theorem card_le_of_elemAbelian_mulAut (hK : Nat.card K = 2)
     Nat.card Eh ≤ 3 ^ 4 := by
   have hZ : Subgroup.center (OrthRest.RPlus K 4) = ⊥ := by
     obtain ⟨hbij, hZ⟩ := OrthRest.spinPlus_bij (K := K) (n := 4) (by norm_num)
-    exact center_eq_bot_of_mulEquiv (MulEquiv.ofBijective _ hbij) hZ
-  have hinj := OrthRest.conj_injective hZ
+    exact center_eq_bot_congr (MulEquiv.ofBijective _ hbij) hZ
+  have hinj := conj_inj_of_center_bot hZ
   set I := ComponentClassification.OuterAutomorphisms.inner (OrthRest.RPlus K 4) with hI
   have : I.Normal := inner_normal _
   by_cases hin : Eh ≤ I
@@ -146,8 +124,8 @@ theorem card_le_of_elemAbelian_mulAut (hK : Nat.card K = 2)
       rw [Subgroup.card_map_of_injective hinj]
     rw [← hcE]
     exact OrthRest.card_le_plus (by norm_num) Nat.prime_three (by norm_num) _
-      (D4Rank.isElemAbelian_comap hinj hEh)
-  obtain ⟨α, hαE, hαI⟩ := IsConcreteLE.not_le_iff_exists.mp hin
+      (LocalAnalysis.UniquenessCase.PartTwo.s16g_isElemAbelian_comap hinj hEh)
+  obtain ⟨α, hαE, hαI⟩ := not_le_iff_exists_mem_notMem.mp hin
   have hα3 : α ^ 3 = 1 := hEh.2 α hαE
   have : Finite (GL (Fin 4 ⊕ Fin 4) K) := Finite.of_injective
     (fun u : GL (Fin 4 ⊕ Fin 4) K => (u : Matrix (Fin 4 ⊕ Fin 4) (Fin 4 ⊕ Fin 4) K))
@@ -164,7 +142,7 @@ theorem card_le_of_elemAbelian_mulAut (hK : Nat.card K = 2)
     obtain ⟨ι, ⟨y, rfl⟩, k, hk⟩ := exists_inner_mul_pow hK hρθ hgen hβ3
     refine ⟨MulAut.conj (e.symm y), ⟨_, rfl⟩, k, ?_⟩
     apply (MulAut.congr e).injective
-    rw [map_mul, map_pow, MulEquiv.apply_symm_apply, hk, congr_conj, MulEquiv.apply_symm_apply]
+    rw [map_mul, map_pow, MulEquiv.apply_symm_apply, hk, congr_conj', MulEquiv.apply_symm_apply]
   have h2 : Nat.card (Eh ⊓ I : Subgroup _) ≤ 9 := by
     set A := (Eh ⊓ I).comap (MulAut.conj : OrthRest.RPlus K 4 →* _) with hA
     have hcA : Nat.card A = Nat.card (Eh ⊓ I : Subgroup _) := by
@@ -188,14 +166,14 @@ theorem card_le_of_elemAbelian_mulAut (hK : Nat.card K = 2)
       apply hαI
       refine ⟨e.symm y, ?_⟩
       apply (MulAut.congr e).injective
-      rw [congr_conj, MulEquiv.apply_symm_apply, hy]
+      rw [congr_conj', MulEquiv.apply_symm_apply, hy]
     have hfix : ∀ x ∈ A.map e.toMonoidHom, MulAut.congr e α x = x := by
       rintro _ ⟨a, ha, rfl⟩
       change MulAut.congr e α (e a) = e a
-      rw [CFSG.RankThree.PartOne.AUTSL.congr_apply_apply', hfixR a ha]
+      rw [CFSG.mulAut_congr_apply_apply, hfixR a ha]
     have h9 := D4Rank.card_le_nine_of_classInput D4Rank.ggD4TrialityClassInput_holds _ hα'3
       (conjAct_ne_of_not_mem_inner hK hα'3 hα'I) _
-      (D4Rank.isElemAbelian_map _ (D4Rank.isElemAbelian_comap hinj hEI)) hfix
+      (ExcFrames.isElemAbelian_map_frame _ (LocalAnalysis.UniquenessCase.PartTwo.s16g_isElemAbelian_comap hinj hEI)) hfix
     rw [Subgroup.card_map_of_injective e.injective] at h9
     rw [← hcA]
     exact h9

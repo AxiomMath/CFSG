@@ -29,10 +29,10 @@ theorem s13_three_case_three (h : HAb A X Q t 3)
         (⟨(b : MulAut W), h.hQX b.2⟩ : ↥X)
       simpa using congrArg Subtype.val h')
   have hQrank : IsElemAbelianOfRank 3 2 ↥Q :=
-    w16g_isElemAbelianOfRank_of_card (p := 3) (n := 2) hcomm
+    UniquenessCase.PartTwo.s168e3_isElemAbelianOfRank_of_card (p := 3) (n := 2) hcomm
       (fun a => Subtype.ext (h.hXe.2 (a : MulAut W) (h.hQX a.2))) hQ9
   have hind : sSupIndep (conjSubs A (commSub ⊤ Q)) :=
-    sSupIndep_conjSubs_of_s13Supp h.hW hp3 (by norm_num) h.hXe h.hXA h.hQX hblocks
+    w16g_sSupIndep_conjSubs_of_s13Supp h.hW hp3 (by norm_num) h.hXe h.hXA h.hQX hblocks
   refine ⟨Q, h.hQX, ?_, hQeq⟩
   exact ⟨3, hp3, h.hQX.trans h.hXO, hinv, hind,
     Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨hQrank, hrk, h.hQinv⟩)))))⟩
@@ -48,7 +48,7 @@ theorem s13_three_orthogonal (h : HAb A X Q t 3)
   have hQ3' : Nat.card ↥(Q.map (MulAut.conj a).toMonoidHom) = 3 := by
     rw [Subgroup.card_map_of_injective (MulAut.conj a).injective, hQ3]
   have he' : (s13Supp X (Q.map (MulAut.conj a).toMonoidHom)).ncard = 3 := by
-    have h1 := s13Supp_conj (X := X) (L := Q) (g := a)
+    have h1 := w16g_s13Supp_conj (X := X) (L := Q) (g := a)
       (h.hXA a ha) (by simpa using h.hXA a⁻¹ (A.inv_mem ha))
     rw [h1, Set.ncard_image_of_injective _ (Subgroup.map_injective a.injective), he]
   exact w16g_three_orth_core h' hH0 hQ3' he' hl q hq x
@@ -155,7 +155,7 @@ theorem s13_three_case_two_blocks (h : HAb A X Q t 3)
   have hinv := w16g_three_inv_ne_bot h
   have hcyc : IsCyclicOrd ↥Q 3 := ⟨isCyclic_of_prime_card hQ3, hQ3⟩
   have hind : sSupIndep (conjSubs A (commSub ⊤ Q)) :=
-    sSupIndep_conjSubs_of_s13Supp h.hW hp3 (by norm_num) h.hXe h.hXA h.hQX hblk
+    w16g_sSupIndep_conjSubs_of_s13Supp h.hW hp3 (by norm_num) h.hXe h.hXA h.hQX hblk
   refine ⟨Q, h.hQX, ?_, hQeq⟩
   exact ⟨3, hp3, h.hQX.trans h.hXO, hinv, hind,
     Or.inl ⟨hcyc, Or.inr (Or.inr hrk)⟩⟩

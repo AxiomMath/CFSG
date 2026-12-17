@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.CSideFacts
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.ShapeCongr
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Type
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -35,11 +38,6 @@ private lemma sigmaC2_ne_one : sigmaC2 ≠ 1 := by decide
 private lemma sigmaC2_inv : sigmaC2⁻¹ = sigmaC2 := by decide
 
 private lemma sigmaC2_mul_self : sigmaC2 * sigmaC2 = 1 := by decide
-
-private theorem isThreeCycle_swap :
-    Equiv.Perm.IsThreeCycle (Equiv.swap (1 : Fin 5) 0 * Equiv.swap (1 : Fin 5) 2) :=
-  Equiv.Perm.isThreeCycle_swap_mul_swap_same (a := (1 : Fin 5)) (b := (0 : Fin 5))
-    (c := (2 : Fin 5)) (by decide) (by decide) (by decide)
 
 private def threeCycleD5 : a5g :=
   ⟨Equiv.swap (1 : Fin 5) 0 * Equiv.swap (1 : Fin 5) 2, isThreeCycle_swap.mem_alternatingGroup⟩
@@ -269,14 +267,6 @@ theorem mem_Qz_of_shape (hC : CSideFacts) {G : Type} [Group G] {w a : G}
   rw [hQz]
   exact Subgroup.mem_map_of_mem (Gx w).subtype haQ
 
-private lemma eq_of_mem_center_of_card_two {Q : Type*} [Group Q]
-    (hcard : Nat.card (Subgroup.center Q) = 2) {u v : Q}
-    (hu : u ∈ Subgroup.center Q) (hv : v ∈ Subgroup.center Q) (hu1 : u ≠ 1) (hv1 : v ≠ 1) :
-    u = v := by
-  obtain ⟨m, hm, huniq⟩ := (Nat.card_eq_two_iff' (1 : Subgroup.center Q)).mp hcard
-  exact Subtype.ext_iff.mp ((huniq ⟨u, hu⟩ (by simpa using hu1)).trans
-    (huniq ⟨v, hv⟩ (by simpa using hv1)).symm)
-
 theorem isConj_mul_of_mem_Qz {G : Type} [Group G] {w a : G}
     (hw : IsExtraspecialPlusByA5WrTwo (Subgroup.centralizer ({w} : Set G))) (hw2 : orderOf w = 2)
     (ha2 : orderOf a = 2) (haw : a ≠ w) (haQ : a ∈ Qz w) : IsConj a (a * w) := by
@@ -348,19 +338,9 @@ theorem isConj_mul_of_mem_Qz {G : Type} [Group G] {w a : G}
   simp only [map_mul, map_inv] at hcong
   simpa [aQ, wQ] using hcong
 
-private lemma natCard_Elem2 (n : ℕ) : Nat.card (Elem2 n) = 2 ^ n := by
-  rw [Elem2, Nat.card_congr Multiplicative.toAdd, Nat.card_fun, Nat.card_fin, Nat.card_zmod]
-
-private theorem perm5_normal (M : Subgroup (Equiv.Perm (Fin 5))) [M.Normal] :
-    M = ⊥ ∨ alternatingGroup (Fin 5) ≤ M := by
-  by_cases h : M = ⊥
-  · exact Or.inl h
-  · exact Or.inr (Equiv.Perm.alternatingGroup_le_of_normal (by simp)
-      ((Subgroup.nontrivial_iff_ne_bot M).2 h))
-
 private theorem eq_bot_of_normal_isPGroup_perm5 (M : Subgroup (Equiv.Perm (Fin 5))) [M.Normal]
     (hM : IsPGroup 2 M) : M = ⊥ := by
-  rcases perm5_normal M with h | h
+  rcases burnsideI22P46_perm5_normal M with h | h
   · exact h
   · exact absurd (IsPGroup.of_injective hM (Subgroup.inclusion h)
       (Subgroup.inclusion_injective h)) not_isPGroup_two_a5g
@@ -381,63 +361,6 @@ private lemma pCore_le_of_normal_quotient_perm5 {X : Type*} [Group X] {N : Subgr
     rwa [Subgroup.map_eq_bot_iff_of_injective (H := (CFSG.pCore 2 X).map π) e.injective] at hsub
   rw [Subgroup.map_eq_bot_iff] at hmap
   rwa [QuotientGroup.ker_mk'] at hmap
-
-private lemma card_centralizer_extraspecial {H : Type*} [Group H] [Finite H]
-    (hcent : Nat.card (Subgroup.center H) = 2)
-    (hcomm : _root_.commutator H ≤ Subgroup.center H)
-    (hcard : Nat.card H = 2 ^ 9) {a : H} (ha_not_cent : a ∉ Subgroup.center H) :
-    Nat.card (Subgroup.centralizer ({a} : Set H)) = 2 ^ 8 := by
-  obtain ⟨w, hw, huniq⟩ := (Nat.card_eq_two_iff' (1 : Subgroup.center H)).mp hcent
-  have hw1 : (w : H) ≠ 1 := fun h => hw (Subtype.ext h)
-  have hcenter : ∀ c : H, c ∈ Subgroup.center H → c ≠ 1 → c = (w : H) := fun c hc hc1 =>
-    Subtype.ext_iff.mp (huniq ⟨c, hc⟩ (by simpa using hc1))
-  have hcomm_u : ∀ c : H, c * a * c⁻¹ = a ∨ c * a * c⁻¹ = (w : H) * a := by
-    intro c
-    have hc : ⁅c, a⁆ ∈ Subgroup.center H :=
-      hcomm (Subgroup.commutator_mem_commutator (Subgroup.mem_top c) (Subgroup.mem_top a))
-    have key : c * a * c⁻¹ = ⁅c, a⁆ * a := by
-      rw [← MulAut.conj_apply, conj_eq_commutatorElement_mul]
-    rcases eq_or_ne ⁅c, a⁆ 1 with h1 | h1
-    · left; rw [key, h1, one_mul]
-    · right; rw [key, hcenter _ hc h1]
-  have hnc : ∃ c : H, c * a * c⁻¹ ≠ a := by
-    by_contra hcon
-    simp only [not_exists, not_not] at hcon
-    refine ha_not_cent ?_
-    rw [Subgroup.mem_center_iff]
-    intro x
-    rw [← commutatorElement_eq_one_iff_mul_comm]
-    have h := hcon x
-    rw [← MulAut.conj_apply, conj_eq_commutatorElement_mul] at h
-    calc ⁅x, a⁆ = ⁅x, a⁆ * a * a⁻¹ := by group
-      _ = a * a⁻¹ := by rw [h]
-      _ = 1 := by group
-  have hne : a ≠ (w : H) * a := by
-    intro h
-    have h1 : (w : H) = 1 := by
-      have h' := congrArg (fun t => t * a⁻¹) h
-      simpa [mul_assoc] using h'.symm
-    exact hw1 h1
-  have hclass : conjugatesOf a = {a, (w : H) * a} := by
-    ext b
-    constructor
-    · intro hb
-      obtain ⟨c, hc⟩ := isConj_iff.mp hb
-      rcases hcomm_u c with h | h
-      · left; exact hc.symm.trans h
-      · right; exact hc.symm.trans h
-    · intro hb
-      rcases hb with rfl | rfl
-      · exact mem_conjugatesOf_self
-      · obtain ⟨c, hc⟩ := hnc
-        rcases hcomm_u c with h | h
-        · exact absurd h hc
-        · exact isConj_iff.mpr ⟨c, h⟩
-  have hindex : (Subgroup.centralizer ({a} : Set H)).index = 2 := by
-    rw [Subgroup.index_centralizer_eq_ncard, hclass, Set.ncard_pair hne]
-  have hmain := Subgroup.card_mul_index (Subgroup.centralizer ({a} : Set H))
-  rw [hindex, hcard] at hmain
-  omega
 
 theorem pCoreOf_Gxy_eq {G : Type} [Group G] {w a : G}
     (hw : IsExtraspecialPlusByA5WrTwo (Subgroup.centralizer ({w} : Set G))) (hw2 : orderOf w = 2)
@@ -465,7 +388,7 @@ theorem pCoreOf_Gxy_eq {G : Type} [Group G] {w a : G}
     exact Subgroup.map_subtype_le (H := Gx w) Q
   have hExtQz : CFSG.IsExtraspecial 2 ↥(Qz w) := by
     rw [hQz]
-    exact TwoHSData.isExtraspecial_of_mulEquiv
+    exact ASVolI.a1b4_isExtraspecial_of_mulEquiv
       (Subgroup.equivMapOfInjective Q (Gx w).subtype Subtype.coe_injective) hExtQ
   have hQzcard : Nat.card ↥(Qz w) = 2 ^ 9 := by
     rw [hQz, ← Nat.card_congr (Subgroup.equivMapOfInjective Q (Gx w).subtype
@@ -519,10 +442,10 @@ theorem pCoreOf_Gxy_eq {G : Type} [Group G] {w a : G}
     have hNcard : Nat.card N = 2 ^ 8 := by
       have hVcard : Nat.card V = 2 ^ 2 := by
         obtain ⟨e⟩ := hVshape
-        rw [Nat.card_congr e.toEquiv, natCard_Elem2]
+        rw [Nat.card_congr e.toEquiv, card_Elem2_eq]
       have hNVcard : Nat.card (N ⧸ V.subgroupOf N) = 2 ^ 6 := by
         obtain ⟨e⟩ := hNVshape
-        rw [Nat.card_congr e.toEquiv, natCard_Elem2]
+        rw [Nat.card_congr e.toEquiv, card_Elem2_eq]
       have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (V.subgroupOf N)
       have hVsub : Nat.card (V.subgroupOf N) = Nat.card V :=
         Nat.card_congr (Subgroup.subgroupOfEquivOfLe hVN).toEquiv

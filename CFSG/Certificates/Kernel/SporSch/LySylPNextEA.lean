@@ -3,6 +3,8 @@ module
 public import CFSG.Certificates.Kernel.SporSch.LySylDefs
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
 public import CFSG.Sporadic.Schreier.LyCheckSylow
+import CFSG.Init.Data.List.Basic
+import CFSG.Shared.Certificates.Kernel.SporSch.LySylDefs
 
 public section
 
@@ -21,10 +23,6 @@ private theorem testBit_maskL (E : List Nat) (i : Nat) :
     by_cases h : i = x
     · subst h; simp
     · simp [h, Ne.symm h]
-
-private theorem lenL_eq : ∀ E : List Nat, lenL E = E.length
-  | [] => rfl
-  | _ :: E => congrArg Nat.succ (lenL_eq E)
 
 private noncomputable def incG : List Nat → Nat → Bool :=
   List.rec (motive := fun _ => Nat → Bool) (fun _ => true)
@@ -51,46 +49,9 @@ private theorem incG_spec : ∀ (E : List Nat) (p : Nat), incG E p = true →
 private theorem incL_spec {E : List Nat} (h : incL E = true) : E.Pairwise (· < ·) :=
   (incG_spec E 0 h).2
 
-private theorem allLtN_iff (n : Nat) :
-    ∀ l : List Nat, CFSG.KS.Mathieu.allLtN n l = true ↔ ∀ x ∈ l, x < n
-  | [] => by simp [CFSG.KS.Mathieu.allLtN]
-  | x :: l => by
-    change bAnd(Nat.blt x n, CFSG.KS.Mathieu.allLtN n l) = true ↔ _
-    rw [CFSG.KS.Raw.Orb.bAnd_eq, Bool.and_eq_true, Nat.blt_eq, allLtN_iff n l,
-      List.forall_mem_cons]
-
-private theorem eq_of_inc : ∀ {A B : List Nat}, A.Pairwise (· < ·) → B.Pairwise (· < ·) →
-    (∀ a, a ∈ A ↔ a ∈ B) → A = B
-  | [], [], _, _, _ => rfl
-  | [], b :: _, _, _, h => absurd ((h b).2 (List.mem_cons.2 (Or.inl rfl))) List.not_mem_nil
-  | a :: _, [], _, _, h => absurd ((h a).1 (List.mem_cons.2 (Or.inl rfl))) List.not_mem_nil
-  | a :: A, b :: B, hA, hB, h => by
-    rw [List.pairwise_cons] at hA hB
-    have hab : a = b := by
-      rcases List.mem_cons.1 ((h a).1 (List.mem_cons.2 (Or.inl rfl))) with e | e
-      · exact e
-      rcases List.mem_cons.1 ((h b).2 (List.mem_cons.2 (Or.inl rfl))) with e' | e'
-      · exact e'.symm
-      have := hA.1 b e'
-      have := hB.1 a e
-      omega
-    subst hab
-    rw [eq_of_inc hA.2 hB.2 fun x => ?_]
-    constructor
-    · intro hx
-      have hne : x ≠ a := fun e => by have := hA.1 x hx; omega
-      rcases List.mem_cons.1 ((h x).1 (List.mem_cons_of_mem _ hx)) with e | e
-      · exact absurd e hne
-      · exact e
-    · intro hx
-      have hne : x ≠ a := fun e => by have := hB.1 x hx; omega
-      rcases List.mem_cons.1 ((h x).2 (List.mem_cons_of_mem _ hx)) with e | e
-      · exact absurd e hne
-      · exact e
-
 private theorem eq_of_maskL {A B : List Nat} (hA : A.Pairwise (· < ·)) (hB : B.Pairwise (· < ·))
     (h : maskL A = maskL B) : A = B :=
-  eq_of_inc hA hB fun a => by
+  eq_of_pairwise_lt hA hB fun a => by
     have := testBit_maskL A a
     rw [h, testBit_maskL B a] at this
     exact (decide_eq_decide.1 this).symm
@@ -103,14 +64,6 @@ private theorem nodup_of_len {R S : List Nat} (hR : R.Nodup) (hm : ∀ y, y ∈ 
   rw [← e]
   exact List.nodup_dedup S
 
-private theorem tm_TBL {MT : Nat → Nat} {n i j : Nat} (hi : i < n) (hj : j < n) :
-    tm (TBL MT n) i j = tmK MT i j := by
-  unfold tm TBL
-  rw [getElem!_pos (Array.ofFn (n := n) fun i => Array.ofFn (n := n) fun j => tmK MT i.val j.val)
-      i (by simpa using hi), Array.getElem_ofFn,
-    getElem!_pos (Array.ofFn (n := n) fun j => tmK MT i j.val) j (by simpa using hj),
-    Array.getElem_ofFn]
-
 section Checks
 
 variable {MT : Nat → Nat} {n : Nat} {E : List Nat}
@@ -120,23 +73,23 @@ private theorem extK_eq (hE : ∀ e ∈ E, e < n) {x : Nat} (hx : x < n) :
   rw [Bool.eq_iff_iff]
   unfold extK extendsBy isInv
   simp only [CFSG.KS.Raw.Orb.bAnd_eq]
-  simp only [CFSG.KS.Raw.Orb.bIf_eq, CFSG.KS.Raw.Orb.hasBit_eq, testBit_maskL,
+  simp only [CFSG.KS.Raw.Orb.bIf_eq, PK.hasBit_eq, testBit_maskL,
     CFSG.KS.Raw.Orb.allN_iff, Bool.and_eq_true, Bool.not_eq_true', Bool.eq_false_iff,
     Nat.beq_eq, bne_iff_ne, beq_iff_eq, decide_eq_true_eq, ne_eq, List.contains_iff_mem,
-    List.all_eq_true, tm_TBL hx hx]
+    List.all_eq_true, Derived.tm_eq hx hx]
   constructor
   · rintro ⟨h0, h1, h2, h3⟩
     refine ⟨⟨⟨h0, h1⟩, h2⟩, fun e he => ?_⟩
     have := h3 e (hE e he)
     rw [ite_eq_left he, Nat.beq_eq] at this
-    rw [tm_TBL hx (hE e he), tm_TBL (hE e he) hx]
+    rw [Derived.tm_eq hx (hE e he), Derived.tm_eq (hE e he) hx]
     exact this
   · rintro ⟨⟨⟨h0, h1⟩, h2⟩, h3⟩
     refine ⟨h0, h1, h2, fun e he => ?_⟩
     split
     · next hm =>
       have := h3 e hm
-      rw [tm_TBL hx (hE e hm), tm_TBL (hE e hm) hx] at this
+      rw [Derived.tm_eq hx (hE e hm), Derived.tm_eq (hE e hm) hx] at this
       rw [Nat.beq_eq]
       exact this
     · rfl
@@ -165,7 +118,7 @@ private theorem spanM_eq (hE : ∀ e ∈ E, e < n) {x : Nat} (hx : x < n) :
     rw [CFSG.KS.Raw.Orb.foldN_eq]
     congr 1
     funext e acc
-    rw [CFSG.KS.Raw.Orb.nIf_eq, CFSG.KS.Raw.Orb.hasBit_eq]
+    rw [KC.SlpM.chk_nIf, PK.hasBit_eq]
     split
     · exact congrArg (Nat.lor acc) (Nat.one_shiftLeft _)
     · rfl
@@ -181,10 +134,10 @@ private theorem spanM_eq (hE : ∀ e ∈ E, e < n) {x : Nat} (hx : x < n) :
   constructor
   · rintro (h | ⟨e, -, he, rfl⟩)
     · exact Or.inl h
-    · exact Or.inr ⟨e, he, tm_TBL hx (hE e he)⟩
+    · exact Or.inr ⟨e, he, Derived.tm_eq hx (hE e he)⟩
   · rintro (h | ⟨e, he, rfl⟩)
     · exact Or.inl h
-    · exact Or.inr ⟨e, hE e he, he, (tm_TBL hx (hE e he)).symm⟩
+    · exact Or.inr ⟨e, hE e he, he, (Derived.tm_eq hx (hE e he)).symm⟩
 
 private theorem popN_eq (M n : Nat) :
     popN M n = ((List.range n).filter fun i => M.testBit i).length := by
@@ -194,7 +147,7 @@ private theorem popN_eq (M n : Nat) :
   induction l with
   | nil => rfl
   | cons a l ih =>
-    rw [List.foldr_cons, ih, CFSG.KS.Raw.Orb.nIf_eq, CFSG.KS.Raw.Orb.hasBit_eq, List.filter_cons]
+    rw [List.foldr_cons, ih, KC.SlpM.chk_nIf, PK.hasBit_eq, List.filter_cons]
     split <;> simp_all
 
 end Checks
@@ -226,7 +179,7 @@ private theorem findM_spec (NM : Nat → Nat) (cnt m : Nat) :
     rw [CFSG.KS.Raw.Orb.foldN_eq]
     congr 1
     funext i s
-    rw [CFSG.KS.Raw.Orb.nIf_eq]
+    rw [KC.SlpM.chk_nIf]
     simp only [Nat.beq_eq]
   rw [e]
   rcases key (List.range cnt) cnt with ⟨h1, h2⟩ | ⟨h1, h2⟩
@@ -250,7 +203,7 @@ private theorem eaOne_eq (MT NM : Nat → Nat) (n nN M k cnt : Nat) :
   congr 1
   funext c x
   unfold eaStep
-  simp only [CFSG.KS.Raw.Orb.nIf_eq, CFSG.KS.Raw.Orb.strictN_eq, CFSG.KS.Raw.Orb.bAnd_eq,
+  simp only [KC.SlpM.chk_nIf, QMdlK.strictN_q, CFSG.KS.Raw.Orb.bAnd_eq,
     Nat.ble_eq, Nat.blt_eq, Nat.beq_eq, Bool.and_eq_true]
   rfl
 
@@ -312,7 +265,7 @@ private theorem eaStep_good (hrows : ∀ i < n, ∀ j < n, tmK MT i j < n) {E : 
     rcases List.mem_append.1 hz with hz | hz
     · exact hE z hz
     · obtain ⟨e, he, rfl⟩ := List.mem_map.1 hz
-      rw [tm_TBL hx (hE e he)]
+      rw [Derived.tm_eq hx (hE e he)]
       exact hrows x hx e (hE e he)
   have hyS : ∀ z, z ∈ y ↔ z ∈ S := fun z => (List.mergeSort_perm _ _).mem_iff
   have hSnd : S.Nodup := by
@@ -320,7 +273,7 @@ private theorem eaStep_good (hrows : ∀ i < n, ∀ j < n, tmK MT i j < n) {E : 
       (List.nodup_range.filter _) (fun z => ?_) ?_
     · rw [List.mem_filter, testBit_maskL, decide_eq_true_eq, List.mem_range, hyS]
       exact ⟨fun h => h.2, fun h => ⟨hSn z h, h⟩⟩
-    · rw [← popN_eq, hpop, lenL_eq, hS, List.length_append, List.length_map]
+    · rw [← popN_eq, hpop, LyGLQ.ksGWlenL, hS, List.length_append, List.length_map]
   have hyi : y.Pairwise (· < ·) := by
     have h1 : y.Pairwise (fun a b => decide (a ≤ b) = true) :=
       List.pairwise_mergeSort (fun a b c h1 h2 => by simp at *; omega)
@@ -407,7 +360,7 @@ theorem nextEA_sound {n nN : Nat} {MT NM : Nat → Nat} {L L' : List (List Nat)}
         rw [List.getD_eq_getElem _ _ htl]
         exact List.getElem_mem htl
       obtain ⟨h1, h2⟩ := hL _ hmem
-      have hE := (allLtN_iff n _).1 h2
+      have hE := (VOrb.TowerLib.allLtN_iff n _).1 h2
       rw [← hrun t htl, eaOne_eq]
       have e : L.take (t + 1) = L.take t ++ [L.getD t []] := by
         rw [List.take_add_one, List.getElem?_eq_getElem htl, List.getD_eq_getElem _ _ htl]

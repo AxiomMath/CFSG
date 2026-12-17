@@ -2,7 +2,6 @@ module
 
 public import CFSG.RankThree.PartOne.KD4T.Normal
 public import CFSG.RankThree.Chevalley.SteinbergBID4TrialityDescent
-public import CFSG.RankThree.PartOne.KD4T.Certs
 
 public noncomputable section
 

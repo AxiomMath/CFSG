@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.Sol76F316Beta
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76False316Cover
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76Hq4Final
 public import CFSG.RankThree.PartOne.SPOR.Final
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -35,7 +38,7 @@ theorem mem_normalizer_of_pow_modO
   have htQ : t ∈ coreActionKernel K := mem_coreActionKernel_of_commutator_mem_oddCoreIn hK htM htK
   have hL := twoLayerIn_centralizer_le_normalizer_of_pow_of_mem hq hG hCb hK htk ht1 htQ
   have hLg : twoLayerIn (centralizer ({g⁻¹ * t * g} : Set G)) ≤ conjugate M g := by
-    have e1 := map_conj_centralizer_singleton g⁻¹ t
+    have e1 := map_centralizer_conj g⁻¹ t
     rw [inv_inv] at e1
     rw [← e1, ← map_twoLayerIn]
     exact map_mono hL
@@ -53,7 +56,7 @@ theorem mem_normalizer_of_pow_modO
   set t' := g⁻¹ * t * g with ht'
   have ht'Q : t' ∈ coreActionKernel K' :=
     mem_coreActionKernel_of_commutator_mem_oddCoreIn hK' htgM htgK'
-  have hT2 : IsPGroup 2 (zpowers t') := isPGroup_zpowers_of_pow hpow
+  have hT2 : IsPGroup 2 (zpowers t') := HSFLit.Sec8.isPGroup_zpowers_of_pow hpow
   have hTne : zpowers t' ≠ ⊥ := fun h => htg1 (zpowers_eq_bot.mp h)
   have hTQ : zpowers t' ≤ coreActionKernel K' := zpowers_le.mpr ht'Q
   have hCT : centralizer ((zpowers t' : Subgroup G) : Set G) = centralizer ({t'} : Set G) := by
@@ -78,7 +81,7 @@ theorem mem_normalizer_of_pow_modO
   have ha' : a ∈ oddCoreIn K' ⊔ Y := by
     rw [sup_comm, hYsup']
     exact ha
-  obtain ⟨o, ho, y, hy, rfl⟩ := exists_mul_of_mem_sup_normalizer hYO ha'
+  obtain ⟨o, ho, y, hy, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hYO ha'
   have h1 : y⁻¹ * o * y ∈ oddCoreIn K' := by
     have := (mem_normalizer_iff.mp (hYO (inv_mem hy)) o).mp ho
     rwa [inv_inv] at this
@@ -129,12 +132,12 @@ theorem false_of_le_sup_oddCoreIn {N K₁ K₂ K' : Subgroup G} (hK₁ : K₁ �
     have hk' : k ∈ oddCoreIn K' ⊔ K₂ := by
       rw [sup_comm]
       exact hcov (h₁ hk)
-    obtain ⟨o, ho, k₂, hk₂, rfl⟩ := exists_mul_of_mem_sup_normalizer hK₂O hk'
+    obtain ⟨o, ho, k₂, hk₂, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hK₂O hk'
     have hoN : o ∈ N := by
       have e : o = o * k₂ * k₂⁻¹ := by group
       rw [e]
       exact mul_mem (hK₁.1.1 hk) (inv_mem (hK₂.1.1 hk₂))
-    exact mul_mem (mem_sup_left (hOY o ho hoN)) (mem_sup_right hk₂)
+    exact mul_mem (Subgroup.mem_sup_left (hOY o ho hoN)) (Subgroup.mem_sup_right hk₂)
   exact hne (Sol76.eq_of_le_oddCoreIn_sup hK₁Y hK₂Y hle
     (exists_orderOf_eq_two_of_mem_solomonKStar hK₁.2))
 
@@ -190,7 +193,7 @@ theorem false_of_semisimple_family
       g ∈ Subgroup.normalizer (D : Set G))
     (hH : Subgroup.normalizer (D : Set G) ≠ ⊤)
     (hrank : ∀ i, 2 ≤ CFSG.pRank 2 (aschbacherThm5Preimage D (Abar i))) : False := by
-  rcases Thm.aschbacher_component_type_theorem_five G D r (by omega) Abar hdistinct hsemisimple
+  rcases Milestones.cl_lit_aschbacher_component_type_theorem_5 G D r (by omega) Abar hdistinct hsemisimple
     hcomm hgen hperm hi hii hH with h | ⟨-, hrank'⟩
   · omega
   · have h3 := (hrank' ⟨0, by omega⟩ ⟨1, by omega⟩ (by simp)).2.1
@@ -262,13 +265,13 @@ theorem false_of_lemma313_at
     fun i => ((K i).subgroupOf D).map (QuotientGroup.mk' _) with hAbar
   have hpre : ∀ i, aschbacherThm5Preimage D (Abar i) = K i ⊔ oddCoreIn D := fun i =>
     aschbacherThm5Preimage_map_subgroupOf (hKD i)
-  have hcore : aschbacherThm5Core D = oddCoreIn D := aschbacherThm5Core_eq_oddCoreIn D
+  have hcore : aschbacherThm5Core D = oddCoreIn D := FooteLit.aschbacherThm5Core_eq D
   have hq : ∀ i, CFSG.IsQuasisimple ↥(Abar i) := fun i =>
-    isQuasisimple_image (hKtwo i) _ (aschbacherThm5OddCore_eq_pPrimeCore' _)
+    isQuasisimple_image (hKtwo i) _ (GH74.GLS.PU3.Thm5.oddCore_eq _)
   have hcomm : ∀ i j, i ≠ j → ∀ x ∈ Abar i, ∀ y ∈ Abar j, x * y = y * x := by
     rintro i j hij _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
     rw [← map_mul, ← map_mul, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply,
-      QuotientGroup.eq, aschbacherThm5OddCore_eq_pPrimeCore']
+      QuotientGroup.eq, GH74.GLS.PU3.Thm5.oddCore_eq]
     have hmem : ((a * b)⁻¹ * (b * a) : D) ∈ ((oddCoreIn D).subgroupOf D) := by
       rw [mem_subgroupOf]
       have h3 : (((a * b)⁻¹ * (b * a) : D) : G) = ⁅(b : G)⁻¹, (a : G)⁻¹⁆ := by
@@ -325,7 +328,7 @@ theorem false_of_lemma313_at
     have htgH := hcov j _ htg htj
     rw [hcore, hpre] at hti htj
     exact h1 (K i) (hKmem i) (K j) (hKmem j) t g htH htgH ht htZ
-      (fun a ha => hti a (mem_sup_left ha)) (fun a ha => htj a (mem_sup_left ha))
+      (fun a ha => hti a (Subgroup.mem_sup_left ha)) (fun a ha => htj a (Subgroup.mem_sup_left ha))
   have hii : ∀ (i : Fin r) (g : G) (X : Subgroup G),
       X ≤ (normalizer (D : Set G)).map (MulAut.conj g⁻¹).toMonoidHom →
       (∀ a ∈ aschbacherThm5Preimage D (Abar i), ∃ x ∈ X, ∃ o ∈ aschbacherThm5Core D,
@@ -333,7 +336,7 @@ theorem false_of_lemma313_at
       g ∈ normalizer (D : Set G) := by
     intro i g X hX hXa
     rw [hcore, hpre] at hXa
-    exact h2 (K i) (hKmem i) g X hX (fun a ha => hXa a (mem_sup_left ha))
+    exact h2 (K i) (hKmem i) g X hX (fun a ha => hXa a (Subgroup.mem_sup_left ha))
   have hrank : ∀ i, 2 ≤ CFSG.pRank 2 (aschbacherThm5Preimage D (Abar i)) := by
     intro i
     rw [hpre]

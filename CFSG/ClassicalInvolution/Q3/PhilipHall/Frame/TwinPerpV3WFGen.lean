@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3WFCore
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Generation
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3WFF4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -127,7 +129,7 @@ theorem c7_core {s t b₁ b₂ : Y} {J : Fin 4 → Subgroup Y} {N : Subgroup Y}
     rw [map_mul]; exact h))
   let A : Subgroup (↥C ⧸ P.subgroupOf C) := Subgroup.closure {mk ub₁, mk ub₂}
   have hAel : ∀ a ∈ A, a = 1 ∨ a = mk ub₁ ∨ a = mk ub₂ ∨ a = mk ub₁ * mk ub₂ :=
-    klein_closure hq1 hq2 hc12
+    RankThree.PartTwo.Sec21.Hering214.klein_closure hq1 hq2 hc12
   have hAab : CFSG.Open.IsElemAbelian 2 A := by
     refine ⟨IsMulCommutative.of_setLike_mul_comm fun a ha b hb =>
       klein_comm hc12 a b (hAel a ha) (hAel b hb), fun x hx => ?_⟩

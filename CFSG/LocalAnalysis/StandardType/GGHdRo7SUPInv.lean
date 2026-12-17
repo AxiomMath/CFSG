@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGHdRo7SULinDefs
+import CFSG.Mathlib.Algebra.Module.LinearMap.DivisionRing
+import CFSG.Mathlib.LinearAlgebra.Alternating.DomCoprod
 
 public section
 
@@ -10,35 +12,10 @@ open CFSG.StandardType.HdRo7C
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private theorem hdRo7SUPInvAux_coord_equiv {p : ℕ} {V : Type} [AddCommGroup V] [Module (ZMod p) V]
-    {m : ℕ} (b : Module.Basis (Fin m) (ZMod p) V) (σ : Equiv.Perm (Fin m)) (w : V) (j : Fin m) :
-    b.coord j ((b.equiv b σ) w) = b.coord (σ.symm j) w := by
-  have h : (b.coord j).comp ((b.equiv b σ).toLinearMap) = b.coord (σ.symm j) := by
-    refine b.ext (fun i => ?_)
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, Module.Basis.equiv_apply,
-      Module.Basis.coord_apply, Module.Basis.repr_self_apply]
-    by_cases hij : σ i = j
-    · have hji : i = σ.symm j := by rw [← hij, Equiv.symm_apply_apply]
-      simp [hji]
-    · have hji : i ≠ σ.symm j := by
-        intro h'
-        exact hij (by rw [h', Equiv.apply_symm_apply])
-      simp [hij, hji]
-  simpa only [LinearMap.comp_apply, LinearEquiv.coe_coe] using
-    congrArg (fun φ : V →ₗ[ZMod p] (ZMod p) => φ w) h
-
 private theorem hdRo7SUPInvAux_repr_equiv {p : ℕ} {V : Type} [AddCommGroup V] [Module (ZMod p) V]
     {m : ℕ} (b : Module.Basis (Fin m) (ZMod p) V) (σ : Equiv.Perm (Fin m)) (w : V) (j : Fin m) :
     (b.repr ((b.equiv b σ) w)) j = (b.repr w) (σ.symm j) := by
-  rw [← Module.Basis.coord_apply, hdRo7SUPInvAux_coord_equiv, Module.Basis.coord_apply]
-
-private theorem hdRo7SUPInvAux_coord_ones {p : ℕ} {V : Type} [AddCommGroup V] [Module (ZMod p) V]
-    {m : ℕ} (b : Module.Basis (Fin m) (ZMod p) V) (k : Fin m) :
-    b.coord k (SUOnes p b) = 1 := by
-  unfold SUOnes
-  rw [map_sum]
-  simp only [Module.Basis.coord_apply, Module.Basis.repr_self_apply]
-  simp
+  rw [← Module.Basis.coord_apply, hdRo7SUNormAux_coord_equiv, Module.Basis.coord_apply]
 
 private theorem hdRo7SUPInvAux_sub_swap {p : ℕ} {V : Type} [AddCommGroup V] [Module (ZMod p) V]
     {m : ℕ} (b : Module.Basis (Fin m) (ZMod p) V) (v : V) {i j : Fin m} (hij : i ≠ j) :
@@ -46,7 +23,7 @@ private theorem hdRo7SUPInvAux_sub_swap {p : ℕ} {V : Type} [AddCommGroup V] [M
       (b.repr v i - b.repr v j) • (b i - b j) := by
   apply b.repr.injective
   ext k
-  simp only [map_sub, map_smul, Finsupp.sub_apply, Finsupp.smul_apply]
+  simp only [map_sub, map_smul, sub_apply, smul_apply]
   rw [hdRo7SUPInvAux_repr_equiv b (Equiv.swap i j) v k]
   rw [show (Equiv.swap i j).symm = Equiv.swap i j from Equiv.swap_inv i j]
   simp only [Module.Basis.repr_self_apply]
@@ -110,33 +87,6 @@ private theorem hdRo7SUPInvAux_aug_eq_span {p : ℕ} {V : Type} [AddCommGroup V]
       simp only [Module.Basis.coord_apply, Module.Basis.repr_self_apply]
       simp
     rw [h1, h2, sub_self]
-
-private theorem hdRo7SUPInvAux_le_span_singleton {F : Type} [Field F] {M : Type} [AddCommGroup M]
-    [Module F M] (x : M) (W : Submodule F M) (h : W ≤ Submodule.span F {x}) :
-    W = ⊥ ∨ W = Submodule.span F {x} := by
-  by_cases hbot : W = ⊥
-  · exact Or.inl hbot
-  · right
-    apply le_antisymm h
-    have hnz : ∃ w ∈ W, w ≠ 0 := by
-      by_contra hc
-      apply hbot
-      rw [Submodule.eq_bot_iff]
-      intro z hz
-      by_contra hz0
-      exact hc ⟨z, hz, hz0⟩
-    obtain ⟨w, hwW, hw0⟩ := hnz
-    obtain ⟨c, hc⟩ := (Submodule.mem_span_singleton).mp (h hwW)
-    have hc0 : c ≠ 0 := by
-      intro h0
-      rw [h0, zero_smul] at hc
-      exact hw0 hc.symm
-    rw [Submodule.span_le]
-    rintro y hy
-    simp only [Set.mem_singleton_iff] at hy
-    subst hy
-    have hmem : c⁻¹ • w ∈ W := W.smul_mem _ hwW
-    rwa [← hc, inv_smul_smul₀ hc0] at hmem
 
 private theorem hdRo7SUPInvAux_sup_span_eq_top {F : Type} [Field F] {M : Type} [AddCommGroup M]
     [Module F M] (φ : M →ₗ[F] F) (x : M) (hx : φ x ≠ 0) :
@@ -249,7 +199,7 @@ theorem su_pInv_holds : SUPInvLeaf := by
       exact hspread k
     have hxnotU : SUOnes 3 b ∉ SUAug 3 b := by
       rw [SUAug, LinearMap.mem_ker, LinearMap.sum_apply]
-      simp only [hdRo7SUPInvAux_coord_ones]
+      simp only [hdRo7SUNormAux_coord_ones]
       have hsum1 : (∑ _k : Fin m, (1 : ZMod 3)) = (m : ZMod 3) := by
         rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin]
         simp

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NSplitFox
+import CFSG.Mathlib.Algebra.Field.ZMod
+import Certificates.Kernel.OmegaEight.C3850Gam
 
 public section
 
@@ -47,7 +49,7 @@ theorem foxMCode_lt (ε : Eps) {d : ℕ → ℕ} (hd : ∀ i, d i < 2 ^ nM ε) :
   | i :: w, hw => by
     have hi := hw i List.mem_cons_self
     have h2 : actMCode ε i (foxMCode ε d w) < 2 ^ nM ε := by
-      rw [actMCode_eq, nM, Nat.mul_comm]
+      rw [KC.O8Split.actM_eq, nM, Nat.mul_comm]
       exact foldOr_lt (by norm_num) _ fun g _ => actECode_lt ε hi (blkN_lt 7 _ _)
     exact Nat.xor_lt_two_pow (hd i) h2
 
@@ -287,7 +289,7 @@ theorem fox_split (ε : Eps) (m : Fin 7 → Fin (mOf ε) → V7) (c : List (Fin 
 theorem fox_h1 (ε : Eps) (e : Fin 7 → V7) (he : ∀ w ∈ rels7, foxSum (aE ε) e w = 0) :
     ∃ x : V7, ∀ i, e i = aE ε i x + x := by
   have hc : nsH1Check ε = true := by
-    cases ε; exact nsH1Check_plus; exact nsH1Check_minus
+    cases ε; exact CertificateChecks.KernelO8.C3850.h1_plus; exact CertificateChecks.KernelO8.C3850.h1_minus
   rw [nsH1Check] at hc
   have hmem : ∀ j : Fin 29, rels7.getD j [] ∈ rels7 := fun j => by
     rw [List.getD_eq_getElem _ _ (by rw [rels7_length]; exact j.2)]

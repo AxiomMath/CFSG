@@ -4,6 +4,7 @@ public import CFSG.RankThree.GF2n.Tim79a34BigModel
 public import CFSG.RankThree.GF2n.Tim79a34TwWSplit
 public import CFSG.RankThree.GF2n.Tim79a34TwBound
 public import CFSG.RankThree.GF2n.Tim79a34SpRad
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -22,7 +23,7 @@ theorem spRad_mul_self_eq_one [CharP F 2] {a : Fin n ⊕ Fin n → F} (ha : a �
     {g : StatedSp n F} (hg : g ∈ spRad a) : g * g = 1 := by
   obtain ⟨w, l, haw, hx⟩ := exists_param_of_mem_spRad ha hg
   refine eq_of_mat_mulVec_eq fun v => ?_
-  rw [map_one, Matrix.one_mulVec, mat_mul_mulVec_of_param haw haw hx hx v, vec_add_self,
+  rw [map_one, Matrix.one_mulVec, mat_mul_mulVec_of_param haw haw hx hx v, add_self_vec,
     spForm_zero_left, CaseM.spForm_self, CharTwo.add_self_eq_zero]
   simp
 
@@ -120,7 +121,7 @@ theorem bigPLocalStatement_of_spRad (hR : SpRadGeneralStatement) : BigPLocalStat
   have hfwd : ∀ w : Fin n ⊕ Fin n → GaloisField 2 f,
       ((Additive.toMul (ψ w) : ↥(wOf V H)) : G) ∈ P → CaseM.spForm a w = 0 := by
     intro w hw
-    obtain ⟨v, hvV, hvW⟩ := IsConcreteLE.not_le_iff_exists.mp hc.not_V_le_wOf
+    obtain ⟨v, hvV, hvW⟩ := not_le_iff_exists_mem_notMem.mp hc.not_V_le_wOf
     have hvX : v ∈ xOf V H := le_xOf (V_mem_omegaOf V H) hvV
     have hxmem : xToXbar hVH ⟨v, hvX⟩ ∈ Vy V H :=
       Subgroup.mem_subgroupOf.mpr

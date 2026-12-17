@@ -14,14 +14,6 @@ set_option linter.unusedSectionVars false
 
 @[expose] def ExcTLSimplyLaced (τ : Tag) : Prop := τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8
 
-theorem excTL_iform_neg_left {τ : Tag} (x y : Fin τ.rank → ℤ) : iform (-x) y = -iform x y := by
-  rw [← neg_one_smul ℤ x, iform_smul_left]
-  ring
-
-theorem excTL_iform_neg_right {τ : Tag} (x y : Fin τ.rank → ℤ) : iform x (-y) = -iform x y := by
-  rw [← neg_one_smul ℤ y, iform_smul_right]
-  ring
-
 theorem excTL_norm_two {τ : Tag} (hτ : ExcTLSimplyLaced τ) {v : Fin τ.rank → ℤ}
     (hv : IsRoot τ v) : iform v v = 2 := by
   obtain ⟨j, hj⟩ := iform_self_of_isRoot hv
@@ -73,7 +65,7 @@ theorem excTL_a2_of_iform (hτ : τ ≠ .G2) {α β : Fin τ.rank → ℤ} {h : 
   have hh := excTL_h_cases hτ hα nα
   have hβα : iform β α = -h := by rw [iform_comm]; exact hab
   have hne' : α ≠ -β := fun e => by
-    rw [e, excTL_iform_neg_left, nβ] at hab
+    rw [e, Timmesfeld.CrossChar.iform_neg_fst, nβ] at hab
     omega
   refine ⟨isRoot_add_of_iform_neg hα hβ hne' (by omega), fun hr => ?_, fun hr => ?_,
     fun hr => ?_⟩
@@ -116,7 +108,7 @@ theorem excTL_commute_pinnedX_pos (hτ : τ ≠ .G2) {α β : Fin τ.rank → �
     subst e
     omega
   have hne' : α ≠ -β := fun e => by
-    rw [e, excTL_iform_neg_left, nβ] at hab
+    rw [e, Timmesfeld.CrossChar.iform_neg_fst, nβ] at hab
     omega
   exact commute_of_forall_not_isRoot hα hβ hne hne'
     (fun a b ha hb => excTL_no_root_of_iform_pos hτ hα nα nβ hab ha hb) K _
@@ -142,7 +134,7 @@ theorem excTL_two_commute_orth (hτ : τ ≠ .G2) {K : Type} [Field K] [Finite K
     subst e
     omega
   have hne' : α ≠ -β := fun e => by
-    rw [e, excTL_iform_neg_left, nβ] at hab
+    rw [e, Timmesfeld.CrossChar.iform_neg_fst, nβ] at hab
     omega
   have hno : ∀ a b : ℕ, 0 < a → 0 < b → ¬ (a = 1 ∧ b = 1) → ¬ IsRoot τ (a • α + b • β) := by
     intro a b ha hb hab11 hr
@@ -271,9 +263,9 @@ theorem excTLHex_norm {γ δ : Fin τ.rank → ℤ} {h : ℤ} (nγ : iform γ γ
   · exact nγ
   · exact nδ
   · simp only [iform_add_left, iform_add_right, nγ, nδ, hγδ, hδγ]; omega
-  · simp only [excTL_iform_neg_left, excTL_iform_neg_right, nγ]; omega
-  · simp only [excTL_iform_neg_left, excTL_iform_neg_right, nδ]; omega
-  · simp only [excTL_iform_neg_left, excTL_iform_neg_right, iform_add_left, iform_add_right, nγ,
+  · simp only [Timmesfeld.CrossChar.iform_neg_fst, Timmesfeld.CrossChar.iform_neg_snd, nγ]; omega
+  · simp only [Timmesfeld.CrossChar.iform_neg_fst, Timmesfeld.CrossChar.iform_neg_snd, nδ]; omega
+  · simp only [Timmesfeld.CrossChar.iform_neg_fst, Timmesfeld.CrossChar.iform_neg_snd, iform_add_left, iform_add_right, nγ,
       nδ, hγδ, hδγ]; omega
 
 theorem excTLHex_nbrs {γ δ : Fin τ.rank → ℤ} {h : ℤ} (nγ : iform γ γ = 2 * h)
@@ -285,21 +277,21 @@ theorem excTLHex_nbrs {γ δ : Fin τ.rank → ℤ} {h : ℤ} (nγ : iform γ γ
   simp only [excTLHex, Set.mem_insert_iff, Set.mem_singleton_iff] at hα
   rcases hα with e | e | e | e | e | e <;> rw [e]
   · exact ⟨δ, by simp [excTLHex], -(γ + δ), by simp [excTLHex], hγδ,
-      by simp only [excTL_iform_neg_right, iform_add_right, nγ, hγδ]; omega, by abel⟩
+      by simp only [Timmesfeld.CrossChar.iform_neg_snd, iform_add_right, nγ, hγδ]; omega, by abel⟩
   · exact ⟨γ, by simp [excTLHex], -(γ + δ), by simp [excTLHex], hδγ,
-      by simp only [excTL_iform_neg_right, iform_add_right, hδγ, nδ]; omega, by abel⟩
+      by simp only [Timmesfeld.CrossChar.iform_neg_snd, iform_add_right, hδγ, nδ]; omega, by abel⟩
   · exact ⟨-γ, by simp [excTLHex], -δ, by simp [excTLHex],
-      by simp only [excTL_iform_neg_right, iform_add_left, nγ, hδγ]; omega,
-      by simp only [excTL_iform_neg_right, iform_add_left, hγδ, nδ]; omega, by abel⟩
+      by simp only [Timmesfeld.CrossChar.iform_neg_snd, iform_add_left, nγ, hδγ]; omega,
+      by simp only [Timmesfeld.CrossChar.iform_neg_snd, iform_add_left, hγδ, nδ]; omega, by abel⟩
   · exact ⟨-δ, by simp [excTLHex], γ + δ, by simp [excTLHex],
-      by simp only [excTL_iform_neg_left, excTL_iform_neg_right, hγδ]; omega,
-      by simp only [excTL_iform_neg_left, iform_add_right, nγ, hγδ]; omega, by abel⟩
+      by simp only [Timmesfeld.CrossChar.iform_neg_fst, Timmesfeld.CrossChar.iform_neg_snd, hγδ]; omega,
+      by simp only [Timmesfeld.CrossChar.iform_neg_fst, iform_add_right, nγ, hγδ]; omega, by abel⟩
   · exact ⟨-γ, by simp [excTLHex], γ + δ, by simp [excTLHex],
-      by simp only [excTL_iform_neg_left, excTL_iform_neg_right, hδγ]; omega,
-      by simp only [excTL_iform_neg_left, iform_add_right, hδγ, nδ]; omega, by abel⟩
+      by simp only [Timmesfeld.CrossChar.iform_neg_fst, Timmesfeld.CrossChar.iform_neg_snd, hδγ]; omega,
+      by simp only [Timmesfeld.CrossChar.iform_neg_fst, iform_add_right, hδγ, nδ]; omega, by abel⟩
   · exact ⟨γ, by simp [excTLHex], δ, by simp [excTLHex],
-      by simp only [excTL_iform_neg_left, iform_add_left, nγ, hδγ]; omega,
-      by simp only [excTL_iform_neg_left, iform_add_left, hγδ, nδ]; omega, by abel⟩
+      by simp only [Timmesfeld.CrossChar.iform_neg_fst, iform_add_left, nγ, hδγ]; omega,
+      by simp only [Timmesfeld.CrossChar.iform_neg_fst, iform_add_left, hγδ, nδ]; omega, by abel⟩
 
 theorem excTLHex_iform_ne_zero {γ δ : Fin τ.rank → ℤ} {h : ℤ} (hh : 0 < h)
     (nγ : iform γ γ = 2 * h) (nδ : iform δ δ = 2 * h) (hγδ : iform γ δ = -h)
@@ -309,11 +301,8 @@ theorem excTLHex_iform_ne_zero {γ δ : Fin τ.rank → ℤ} {h : ℤ} (hh : 0 <
   simp only [excTLHex, Set.mem_insert_iff, Set.mem_singleton_iff] at hx hα
   rcases hx with e | e | e | e | e | e <;> rcases hα with e' | e' | e' | e' | e' | e' <;>
     rw [e, e'] <;>
-    simp only [excTL_iform_neg_left, excTL_iform_neg_right, iform_add_left, iform_add_right, nγ,
+    simp only [Timmesfeld.CrossChar.iform_neg_fst, Timmesfeld.CrossChar.iform_neg_snd, iform_add_left, iform_add_right, nγ,
       nδ, hγδ, hδγ] <;> omega
-
-theorem excTL_iform_neg_neg (x y : Fin τ.rank → ℤ) : iform (-x) (-y) = iform x y := by
-  rw [excTL_iform_neg_left, excTL_iform_neg_right, neg_neg]
 
 theorem excTLHex_subset (hτ : τ ≠ .G2) {Ψ : Set (Fin τ.rank → ℤ)} (hΨ : IsRootComponent Ψ)
     {γ δ : Fin τ.rank → ℤ} {h : ℤ} (hγ : γ ∈ Ψ) (hδ : δ ∈ Ψ) (nγ : iform γ γ = 2 * h)
@@ -349,8 +338,8 @@ theorem excTL_chain_same (hτ : τ ≠ .G2) {Ψ : Set (Fin τ.rank → ℤ)} (h�
     have : iform α β = -h ∨ iform α β = h := by omega
     rcases this with h1 | h1
     · exact ⟨β, hβΨ, hβH, h1, nβ⟩
-    · refine ⟨-β, hΨ.neg_mem _ hβΨ, fun hneg => hβH ?_, by rw [excTL_iform_neg_right, h1],
-        by rw [excTL_iform_neg_neg, nβ]⟩
+    · refine ⟨-β, hΨ.neg_mem _ hβΨ, fun hneg => hβH ?_, by rw [Timmesfeld.CrossChar.iform_neg_snd, h1],
+        by rw [StandardType.LangRat.j4cSix_iform_neg_neg, nβ]⟩
       have := excTLHex_neg hneg
       rwa [neg_neg] at this
   obtain ⟨α₁, hα₁H, α₂, hα₂H, h1, h2, hsum12⟩ := excTLHex_nbrs nγ nδ hγδ hαH
@@ -364,7 +353,7 @@ theorem excTL_chain_same (hτ : τ ≠ .G2) {Ψ : Set (Fin τ.rank → ℤ)} (h�
   obtain ⟨b1, b1'⟩ := bound α₁ hα₁H
   obtain ⟨b2, b2'⟩ := bound α₂ hα₂H
   have hsumform : iform α₁ β' + iform α₂ β' = h := by
-    rw [← iform_add_left, hsum12, excTL_iform_neg_left, hαβ']
+    rw [← iform_add_left, hsum12, Timmesfeld.CrossChar.iform_neg_fst, hαβ']
     ring
   have hval1 := excTL_iform_same hτ (hΨ.isRoot α₁ (hHΨ hα₁H)) hβ'r (excTLHex_norm nγ nδ hγδ hα₁H)
     nβ' (fun e => hβ'H (e ▸ hα₁H)) (fun e => hβ'H (by

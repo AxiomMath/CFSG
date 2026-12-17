@@ -29,7 +29,7 @@ theorem pCoreOf_le_range_of_longRoot_minus {K : Type} [Field K] [Finite K] [Char
       {ψ ((minusFrame n b c).longRoot (i := ⟨0, by omega⟩) (j := ⟨1, by omega⟩) (by simp) true
         true (.ofAdd 1))}) ≤ ψ.range := by
   intro a ha
-  have ha_norm : a ∈ Subgroup.normalizer (ψ.range : Set G) := (GGRootNorm.pCoreOf_le _ ha).1
+  have ha_norm : a ∈ Subgroup.normalizer (ψ.range : Set G) := (RCKC1.rckGL1_pCoreOf_le _ ha).1
   obtain ⟨γ, φ, k, hconj, hφA⟩ := exists_conj_minusSemi_of_mem_normalizer hn4 hirr hψ ha_norm
   have h01 : (⟨0, by omega⟩ : Fin (n - 1)) ≠ ⟨1, by omega⟩ := by simp
   have hc0 := map_longRoot_of_minusSemi (by omega) hirr hφA h01 true true 1

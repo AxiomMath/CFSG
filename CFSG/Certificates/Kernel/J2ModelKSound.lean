@@ -3,6 +3,8 @@ module
 public import Certificates.Data.Kernel.J2ModelK
 public import CFSG.Certificates.Kernel.KGC31PBSound
 public import CFSG.Certificates.Kernel.Misc.ArrEnumUnpack
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -38,7 +40,7 @@ theorem wordT_tabP_of (hsz : szOK n w = true) {gens : ℤ → Table} {G : ℤ �
     obtain ⟨hl, hlp⟩ := h l List.mem_cons_self
     have e : wordT n gens (l :: wd) = (wordT n gens wd).map (fun t => (gens l)[t.toNat]!) := rfl
     refine ⟨?_, hlp.pc ihp⟩
-    rw [e, ih, map_eq_compT (tabP_size n w _), hl, compT_tabP' hlp ihp]
+    rw [e, ih, Ivk8N.map_eq_compT' (tabP_size n w _), hl, compT_tabP' hlp ihp]
     rfl
 
 theorem PP_genK (hA : PP n w A) (hB : PP n w B) (z : ℤ) : PP n w (genK n w A B z) := by
@@ -68,12 +70,12 @@ theorem ap_tabP_eq {X : Nat} (hX : PP n w X) {i : Nat} (hi : i < n) : ap (tabP n
 
 theorem movesSome_tabP {X : Nat} (hX : PP n w X) : movesSome n (tabP n w X) = movesK n w X := by
   unfold movesSome movesK
-  exact any_congr' fun i hi => by rw [ap_tabP_eq hX (List.mem_range.1 hi)]
+  exact KTabPack.any_congr_mem fun i hi => by rw [ap_tabP_eq hX (List.mem_range.1 hi)]
 
 theorem differSome_tabP {X Y : Nat} (hX : PP n w X) (hY : PP n w Y) :
     differSome n (tabP n w X) (tabP n w Y) = differK n w X Y := by
   unfold differSome differK
-  exact any_congr' fun i hi => by
+  exact KTabPack.any_congr_mem fun i hi => by
     rw [ap_tabP_eq hX (List.mem_range.1 hi), ap_tabP_eq hY (List.mem_range.1 hi)]
 
 theorem lettersOK_spec {wd : List ℤ} (h : lettersOK wd = true) :

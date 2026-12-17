@@ -7,6 +7,7 @@ public import CFSG.RankThree.PartOne.KF.ClsSU3
 public import CFSG.RankThree.PartOne.KF.ClsSpUpper
 public import CFSG.RankThree.PartOne.Q1327C.BBase
 public import CFSG.RankThree.PartOne.Q1327C.BRows
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -56,7 +57,7 @@ theorem psu_four_B (h : Q1327.T123Base p X A₀ F) {f : ℕ}
   by_cases hq' : p ∣ 2 ^ f + 1
   · exact Or.inr hq'
   exfalso
-  have h1 : ¬ p ∣ (2 ^ f) ^ 2 - 1 := not_dvd_sq_sub_one hp Nat.one_le_two_pow hq hq'
+  have h1 : ¬ p ∣ (2 ^ f) ^ 2 - 1 := CFSG.not_dvd_sq_sub_one hp Nat.one_le_two_pow hq hq'
   have hrank := T123Base.two_le_localRank_of_mulEquiv h e
   have hgcd : ¬ p ∣ Nat.gcd 4 (2 ^ f + 1) := fun hd => hq' (hd.trans (Nat.gcd_dvd_right _ _))
   have h2 := localRank_statedProj_statedSU_le hK (by norm_num : 1 ≤ 4) hp hp2 hgcd
@@ -83,7 +84,7 @@ theorem psu_five_B (h : Q1327.T123Base p X A₀ F) {f : ℕ}
   by_cases hq' : p ∣ 2 ^ f + 1
   · exact Or.inr hq'
   exfalso
-  have h1 : ¬ p ∣ (2 ^ f) ^ 2 - 1 := not_dvd_sq_sub_one hp Nat.one_le_two_pow hq hq'
+  have h1 : ¬ p ∣ (2 ^ f) ^ 2 - 1 := CFSG.not_dvd_sq_sub_one hp Nat.one_le_two_pow hq hq'
   have hgcd : ¬ p ∣ Nat.gcd 5 (2 ^ f + 1) := fun hd => hq' (hd.trans (Nat.gcd_dvd_right _ _))
   have h2 := localRank_statedProj_statedSU_le hK (by norm_num : 1 ≤ 5) hp hp2 hgcd
   have h3 := localRank_statedSU_five_le_one hK hp hp2 h1
@@ -104,7 +105,7 @@ theorem psu_six_false_B
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     exact charP_of_card_eq_prime_pow (p := 2) (f := f * 2)
       (by rw [Fintype.card_eq_nat_card, hK, pow_mul])
-  have hU : UnitaryFieldData 2 f K := unitaryFieldData_two hK hf1
+  have hU : UnitaryFieldData 2 f K := SeitzReduction.SymplecticPilot.ctua_unitaryFieldData hK hf1
   rcases (show f = 1 ∨ f = 3 ∨ (2 ≤ f ∧ f ≠ 3) by omega) with rfl | rfl | ⟨hf2, hf3⟩
   · have hrank := T123Base.two_le_localRank_of_mulEquiv h e
     have hgcd : ¬ p ∣ Nat.gcd 6 (2 ^ 1 + 1) := by
@@ -166,8 +167,8 @@ theorem psu_large_false_B
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     exact charP_of_card_eq_prime_pow (p := 2) (f := f * 2)
       (by rw [Fintype.card_eq_nat_card, hK, pow_mul])
-  have hU : UnitaryFieldData 2 f K := unitaryFieldData_two hK hf1
-  obtain ⟨r, hr, hr2, hrq⟩ := CFSG.RankThree.PartTwo.Census.exists_odd_prime_dvd_two_pow_add_one hf1
+  have hU : UnitaryFieldData 2 f K := SeitzReduction.SymplecticPilot.ctua_unitaryFieldData hK hf1
+  obtain ⟨r, hr, hr2, hrq⟩ := StandardType.ggK1Dl_odd_prime_dvd hf1
   have h4 := CFSG.RankThree.PartOne.KFU.le_localRank_of_surjective_statedSU_torus (k := 3) hU hr
     hrq (by omega) (Or.inl (by omega)) ρ hρs hρk
   have h3 := (CFSG.RankThree.OddKernel.localRank_le_evenRank hr hr2).trans h.evenRank_le

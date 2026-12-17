@@ -43,15 +43,13 @@ public import CFSG.LocalAnalysis.GLTheoremB.Lemma911Defs
 public import CFSG.LocalAnalysis.GLTheoremB.SchreierTools
 public import CFSG.LocalAnalysis.LargeEvenClassification.CyclicCongruenceCut
 public import CFSG.LocalAnalysis.LargeEvenClassification.TopScalarLiftSquare
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.RankThree.Native.Fi22FiveCheckInputs
 public import CFSG.RankThree.PartOne.S8.Statements
 public import CFSG.Sporadic.Co2Schreier.ThirdChain
 public import CFSG.Sporadic.FischerOddCore.Fi23T2Card
 public import CFSG.Walter.JRFacts
-public import Certificates.Certificate131101Base
-public import Certificates.Certificate13620Base
-public import Certificates.Certificate13622Base
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+public import Certificates.Certificate7014
 
 public section
 
@@ -89,7 +87,7 @@ theorem exists_cent_smul_of_noncomm {x : CFSG.Sporadic.Fi23.J} {a b : Fin 31671}
   have hB := D23_mul_self hDb
   have hA' : (conjPt a.val)⁻¹ = conjPt a.val := inv_eq_of_mul_eq_one_right hA
   have hB' : (conjPt b.val)⁻¹ = conjPt b.val := inv_eq_of_mul_eq_one_right hB
-  refine ⟨conjPt a.val * conjPt b.val, cen_iff' ?_, (smul_eq_iff _ a b).2 ?_⟩
+  refine ⟨conjPt a.val * conjPt b.val, mem_centralizer_singleton_of_comm ?_, (smul_eq_iff _ a b).2 ?_⟩
   · calc conjPt a.val * conjPt b.val * x = conjPt a.val * (conjPt b.val * x) := by rw [mul_assoc]
       _ = conjPt a.val * (x * conjPt b.val) := by rw [hb']
       _ = (conjPt a.val * x) * conjPt b.val := by rw [mul_assoc]
@@ -118,7 +116,7 @@ theorem card_cent_eq_mul_stab {x : CFSG.Sporadic.Fi23.J} {p : Fin 31671} (hp : x
     · rintro ⟨g, rfl⟩
       show x • ((g : CFSG.Sporadic.Fi23.J) • p) = (g : CFSG.Sporadic.Fi23.J) • p
       have hg : (g : CFSG.Sporadic.Fi23.J) * x = x * (g : CFSG.Sporadic.Fi23.J) := by
-        have h := cen_iff g.2
+        have h := comm_of_mem_centralizer g.2
         exact h
       rw [← mul_smul, ← hg, mul_smul, hp]
     · intro hr
@@ -133,11 +131,11 @@ theorem card_cent_eq_mul_stab {x : CFSG.Sporadic.Fi23.J} {p : Fin 31671} (hp : x
         right_inv := fun g => rfl }
     · have hg : (g : ↥C) • p = p := g.2
       have h2 := (smul_eq_iff ((g : ↥C).1) p p).1 hg
-      refine cen_iff' ?_
+      refine mem_centralizer_singleton_of_comm ?_
       calc ((g : ↥C).1) * conjPt p.val = (((g : ↥C).1) * conjPt p.val * ((g : ↥C).1)⁻¹) *
             ((g : ↥C).1) := by group
         _ = conjPt p.val * ((g : ↥C).1) := by rw [h2]
-    · have h2 := cen_iff g.2.2
+    · have h2 := comm_of_mem_centralizer g.2.2
       show (g.1 : CFSG.Sporadic.Fi23.J) • p = p
       refine (smul_eq_iff g.1 p p).2 ?_
       rw [h2]
@@ -152,16 +150,6 @@ theorem card_cent_eq_mul_stab {x : CFSG.Sporadic.Fi23.J} {p : Fin 31671} (hp : x
 end Orbit
 
 section Check
-
-theorem card_fin_subtype_eq_countP' (N : ℕ) (q : ℕ → Bool) :
-    Nat.card {x : Fin N // q x = true} = (List.range N).countP q := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_subtype, Finset.card_filter,
-    Fin.sum_univ_eq_sum_range (fun i => if q i = true then 1 else 0) N]
-  induction N with
-  | zero => rfl
-  | succ N ih =>
-    rw [Finset.sum_range_succ, ih, List.range_succ, List.countP_append]
-    simp [List.countP_cons]
 
 theorem ap_eq_smul {x : CFSG.Sporadic.Fi23.J} {T : Table} (hT : Rep 31671 T x) (r : Fin 31671) :
     ap T r.val = (x • r).val := by

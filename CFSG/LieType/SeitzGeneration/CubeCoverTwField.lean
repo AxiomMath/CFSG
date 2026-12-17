@@ -70,7 +70,7 @@ theorem twFJ_le_closure_uni_of_plane {k : Type} [Field k] [Finite k] (σ : k ≃
     rcases Nat.lt_or_ge q 2 with hq | hq
     · interval_cases q <;> norm_num at h2
     · exact hq
-  obtain ⟨hℓ, f, hf, hqf⟩ := prime_ringChar_and_eq_pow_of_card_sq k q hkq hq2
+  obtain ⟨hℓ, f, hf, hqf⟩ := ExcHighThree.exists_pow_ringChar_of_card_sq k q hkq hq2
   subst q
   have hK2f : Nat.card k = ringChar k ^ (2 * f) := by
     rw [hkq, ← pow_mul, mul_comm]
@@ -197,7 +197,7 @@ theorem seitzHyperGamma_eq_top_twE6_field_cube {K : Type} [Group K] [Finite K]
     rcases Nat.lt_or_ge q 2 with hq | hq
     · interval_cases q <;> norm_num at h2
     · exact hq
-  obtain ⟨hℓ, f, hf, hqf⟩ := prime_ringChar_and_eq_pow_of_card_sq k q hkq hq2
+  obtain ⟨hℓ, f, hf, hqf⟩ := ExcHighThree.exists_pow_ringChar_of_card_sq k q hkq hq2
   subst q
   have hK2f : Nat.card k = ringChar k ^ (2 * f) := by
     rw [hkq, ← pow_mul, mul_comm]

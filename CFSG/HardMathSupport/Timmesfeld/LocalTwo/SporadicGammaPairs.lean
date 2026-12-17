@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.SporadicRest
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.SporadicGamma
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanIdentSporDefs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -21,23 +22,16 @@ theorem OPrimeCoreLeTwoAt.of_mulEquiv {p : ℕ} {K K' : Type*} [Group K] [Group 
   intro s hs
   have hmap := map_glaPPrimeCoreOf_of_injective p e.toMonoidHom e.injective
     (Subgroup.centralizer ({s} : Set K))
-  have hc := map_inf_centralizer_of_injective e.toMonoidHom e.injective ⊤ s
+  have hc := map_inf_centralizer_singleton e.toMonoidHom e.injective ⊤ s
   rw [top_inf_eq, Subgroup.map_top_of_surjective _ e.surjective, top_inf_eq] at hc
   rw [hc] at hmap
   have h' := h (e s) (by rw [← hs]; exact orderOf_injective e.toMonoidHom e.injective s)
   rw [← Subgroup.card_map_of_injective (f := e.toMonoidHom) e.injective, hmap]
   exact h'
 
-theorem innerAut_eq_top_of_allInner {K : Type*} [Group K]
-    (h : ∀ α : MulAut K, ∃ g : K, α = MulAut.conj g) : innerAut K = ⊤ := by
-  rw [eq_top_iff]
-  intro σ _
-  obtain ⟨g, hg⟩ := h σ
-  exact ⟨g, hg.symm⟩
-
 theorem innerAut_eq_top_of_mulEquiv {K K' : Type*} [Group K] [Group K'] (e : K ≃* K')
     (h : innerAut K' = ⊤) : innerAut K = ⊤ := by
-  refine innerAut_eq_top_of_allInner fun σ => ?_
+  refine SporadicBalance.innerAut_eq_top_of_forall fun σ => ?_
   have : MulAut.congr e σ ∈ innerAut K' := h ▸ Subgroup.mem_top _
   obtain ⟨g', hg'⟩ := this
   refine ⟨e.symm g', ?_⟩
@@ -54,7 +48,7 @@ theorem sporadicTwoPairHolds_of_gamma (hB : SporadicBridges) {name : TauCeti.Spo
     (hO : OPrimeCoreLeTwoAt p (NativeSporadic.Carrier name)) : SporadicTwoPairHolds name p := by
   intro S _ _ _ hnab he
   obtain ⟨e⟩ := he
-  refine isLocallyBalancedAbs_two_of_gamma hp (center_eq_bot_of_isSimpleGroup hnab)
+  refine isLocallyBalancedAbs_two_of_gamma hp (Solomon.Coordinator.b3Lie_center_eq_bot hnab)
     (hinn S ⟨e⟩) (by rw [Nat.card_congr e.toEquiv]; exact hp3) ?_
     (fun s hs => OPrimeCoreLeTwoAt.of_mulEquiv e hO s hs)
   intro T

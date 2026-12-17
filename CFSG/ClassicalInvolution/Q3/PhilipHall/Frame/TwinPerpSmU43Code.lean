@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinLeafLocU43Pairs
 public import Certificates.Data.U43TwinCheck
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -104,10 +105,6 @@ theorem map_ev_q8Elts {p q : Array ℕ} (hp : rawValid p = true) (hq : rawValid 
   simp only [q8Elts, q8List, List.map_cons, List.map_nil, ev_idCode, h2.2, h3.2,
     ev_mulRaw hq hp, ev_mulRaw hq h2.1, ev_mulRaw hq h3.1]
 
-theorem q8_cases : ∀ g : QuaternionGroup 2, g = .a 0 ∨ g = .a 1 ∨ g = .a 2 ∨ g = .a 3 ∨
-    g = .xa 0 ∨ g = .xa 1 ∨ g = .xa 2 ∨ g = .xa 3 := by
-  decide
-
 theorem closure_pair_eq_range {X : Type} [Group X] {p q : X} (h : IsQ8Pair p q) :
     Subgroup.closure ({p, q} : Set X) = (q8Hom h).range := by
   apply le_antisymm
@@ -140,7 +137,7 @@ theorem mem_closure_pair_iff {X : Type} [Group X] {p q : X} (h : IsQ8Pair p q) (
   have v3 : (3 : ZMod 4).val = 3 := by decide
   constructor
   · rintro ⟨g, rfl⟩
-    rcases q8_cases g with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+    rcases TA3.q8_cases g with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
       simp only [e, e', v0, v1, v2, v3, pow_zero, pow_one, mul_one, q8List, List.mem_cons,
         List.not_mem_nil, true_or, or_true]
   · intro hx
@@ -160,13 +157,11 @@ theorem card_closure_pair {X : Type} [Group X] {p q : X} (h : IsQ8Pair p q) :
   rw [closure_pair_eq_range h, ← Nat.card_congr (MonoidHom.ofInjective (q8Hom_injective h)).toEquiv,
     Nat.card_eq_fintype_card, QuaternionGroup.card]
 
-theorem q8_pow_four : ∀ g : QuaternionGroup 2, g ^ 4 = 1 := by decide
-
 theorem pow_four_of_mem_closure_pair {X : Type} [Group X] {p q : X} (h : IsQ8Pair p q) {x : X}
     (hx : x ∈ Subgroup.closure ({p, q} : Set X)) : x ^ 4 = 1 := by
   rw [closure_pair_eq_range h] at hx
   obtain ⟨g, rfl⟩ := hx
-  rw [← map_pow, q8_pow_four, map_one]
+  rw [← map_pow, quaternion_pow_four, map_one]
 
 theorem isQ8Pair_of_rel {X : Type} [Group X] {p q t : X} (ht : t * t = 1) (ht1 : t ≠ 1)
     (hp : p ^ 2 = t) (hq : q ^ 2 = t) (hqp : q * p = t * p * q) : IsQ8Pair p q := by

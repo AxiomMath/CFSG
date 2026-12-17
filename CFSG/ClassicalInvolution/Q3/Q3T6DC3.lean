@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Q3T6DC4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -60,7 +62,7 @@ theorem W_le_V_sup_K (hex : Hex20 (CoreAssembly.conjClass K) K J W) : W ≤ V �
   have hKΩ : K ∈ CoreAssembly.conjClass K := CoreAssembly.mem_conjClass_self K
   have hWc := d.late_hWc
   have hJWK : W ⊓ J ≤ Subgroup.normalizer ((W ⊓ K : Subgroup G) : Set G) :=
-    le_normalizer_of_commutes fun x hx y hy => hWc x hx.1 y hy.1
+    q_normalizes_of_comm fun x hx y hy => hWc x hx.1 y hy.1
   have hcV := Q3T6.Gen612.natCard_eq_two_mul_of_mem_USet hΩ d.hV hKΩ d.hR
   have hcJ := Q3T6.Gen612.natCard_eq_two_mul_of_mem_USet hΩ hex.JW hKΩ d.hR
   have hcard : Nat.card ↥(J ⊓ W) = Nat.card ↥V := by omega
@@ -162,7 +164,7 @@ theorem exists_conj_le_S {U : Subgroup G} (hU2 : IsPGroup 2 U)
     (hUC : U ≤ Subgroup.centralizer ({z} : Set G)) :
     ∃ c ∈ Subgroup.centralizer ({z} : Set G), conjSub c U ≤ (S : Subgroup G) := by
   obtain ⟨V₂, hV₂, hUV₂⟩ := IsSylow2In.exists_ge hU2 hUC
-  obtain ⟨x, hx, hxS⟩ := Sec6Gen.exists_conjSub_eq_of_isSylow2In d.late_isSylow2In_S hV₂
+  obtain ⟨x, hx, hxS⟩ := Thompson.exists_conj_of_isSylow2In d.late_isSylow2In_S hV₂
   refine ⟨x⁻¹, (Subgroup.centralizer _).inv_mem hx, ?_⟩
   have := conjSub_mono (n := x⁻¹) hUV₂
   rwa [← hxS, conjSub_inv_conjSub] at this

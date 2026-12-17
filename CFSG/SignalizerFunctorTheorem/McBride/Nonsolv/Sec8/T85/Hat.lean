@@ -3,6 +3,8 @@ module
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Defs
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.RegFam.FixedAux
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Projection
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -61,9 +63,9 @@ theorem map_conj_lHat {H L : Subgroup G} {g : G} (hg : g ∈ Subgroup.normalizer
       lHat H (L.map (MulAut.conj g).toMonoidHom) := by
   refine le_antisymm (map_conj_lHat_le hg) ?_
   have h1 := map_conj_lHat_le (H := H) (L := L.map (MulAut.conj g).toMonoidHom) (inv_mem hg)
-  rw [Near.Lemma212.map_conj_map_conj_inv] at h1
+  rw [conj_conj_inv] at h1
   have h2 := Subgroup.map_mono (f := (MulAut.conj g).toMonoidHom) h1
-  have h3 := Near.Lemma212.map_conj_map_conj_inv
+  have h3 := conj_conj_inv
     (lHat H (L.map (MulAut.conj g).toMonoidHom)) g⁻¹
   rw [inv_inv] at h3
   rwa [h3] at h2

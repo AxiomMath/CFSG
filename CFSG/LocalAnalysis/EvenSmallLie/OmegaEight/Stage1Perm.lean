@@ -174,7 +174,7 @@ theorem affB_lt (d : Array ℕ × ℕ) (hd : d.2 < 64) (x : ℕ) : affB d x < 64
 
 theorem toVec_affB (d : Array ℕ × ℕ) (v : V6) :
     toVec 6 (affB d (vecBits v)) = toMat 6 6 d.1 *ᵥ v + toVec 6 d.2 := by
-  rw [affB, toVec_xor, ← mulVec_toVec, toVec_vecBits]
+  rw [affB, KC.O8.DickPf.dtoVec_xor, ← mulVec_toVec, toVec_vecBits]
 
 @[expose] def affPerm (d d' : Array ℕ × ℕ) (hd : d.2 < 64) (hd' : d'.2 < 64)
     (h1 : ∀ x < 64, affB d' (affB d x) = x) (h2 : ∀ x < 64, affB d (affB d' x) = x) :

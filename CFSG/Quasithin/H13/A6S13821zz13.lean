@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.A6S13821zz12
 public import CFSG.Quasithin.EmptyFaithful.Insp9Cases1
 public import CFSG.Quasithin.H13.A6S13821zz11
+import CFSG.GroupTheory.Fitting.LayerTopBot
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -24,7 +26,7 @@ theorem fixProp_of_component (hA21 : AsA21SQTKSection) (hB51 : AsB51) {V : Type}
     (hsyl : IsSylowTwoOf T₀ ⊤) (hNT : N ≤ T₀) (hO : ∀ x ∈ N, κ x = 1) :
     S1565.FixProp (L.subtype.comp κ) (Subgroup.normalizer (T₀ : Set X)) ⊥ ⊤ := by
   classical
-  have hLo : CFSG.Open.IsQuasisimple ↥L := Insp9.open_of_isQuasisimple hq
+  have hLo : CFSG.Open.IsQuasisimple ↥L := LocalAnalysis.GLTheoremA.T263.DX.open_of_native hq
   have : Group.IsPerfect ↥L := hq.1
   have : Nontrivial ↥L := CFSG.ComponentClassification.Quasisimple.nontrivial hLo
   have hLnG : (L.subgroupOf G).Normal := ⟨fun l hl g => by
@@ -54,7 +56,7 @@ theorem fixProp_of_component (hA21 : AsA21SQTKSection) (hB51 : AsB51) {V : Type}
   have : Nontrivial ↥(FFC.B59.Kr L A) := CFSG.ComponentClassification.Quasisimple.nontrivial hLbq
   have hSQr : SQTKGroup ↥(FFC.B59.Kr L A) := by
     have hlayer : CFSG.layer ↥(⊤ : Subgroup ↥(FFC.B59.Kr L A)) = ⊤ :=
-      B5.layer_eq_top_of_quasisimple
+      WholeGroup.layer_eq_top_of_isQuasisimple
         (CFSG.LocalCores.isQuasisimple_of_mulEquiv Subgroup.topEquiv.symm hKrq)
     have h2 : IsPGroup 2 (↥(FFC.B59.Kr L A) ⧸ (⊤ : Subgroup ↥(FFC.B59.Kr L A))) := by
       intro q
@@ -66,10 +68,10 @@ theorem fixProp_of_component (hA21 : AsA21SQTKSection) (hB51 : AsB51) {V : Type}
       (fun y => by
         obtain ⟨x, hx⟩ := hκ's y
         exact ⟨⟨x, Subgroup.mem_top x⟩, hx⟩) ⊤ hlayer h2
-  have hZ : centerOf (FFC.B59.Xr L A) ≤ FFC.B59.Kr L A := hFb ▸ FFC.B59.centerOf_le_genFitting _
+  have hZ : centerOf (FFC.B59.Xr L A) ≤ FFC.B59.Kr L A := hFb ▸ InternalSec.centerOf_le_quasithinGenFitting _
   have hKJ : FFC.B59.Kr L A ≤ ffJ (FFC.B59.Xr L A) := B1Red.K_le_ffJ hLbH hoff hcomm
   have hJ : FFC.B59.Xr L A = ffJ (FFC.B59.Xr L A) :=
-    le_antisymm (hsup.le.trans (sup_le hKJ (B6.le_ffJ hoff))) (B6.ffJ_le _)
+    le_antisymm (hsup.le.trans (sup_le hKJ (B19.le_ffJ hoff))) (B6.ffJ_le _)
   have hV2' : ∀ w : ↥(FFC.B59.W0 L A), w ^ 2 = 1 := fun w => Subtype.ext (hV2 w)
   have hc := hB51 ↥(FFC.B59.W0 L A) hV2' (FFC.B59.Xr L A) (FFC.B59.Kr L A)
     ⟨by rw [hFb, sup_eq_left.2 hZ], hKrq, hSQr, hLbH, hO2b, hJ⟩

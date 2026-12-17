@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Reduction
 public import CFSG.LocalAnalysis.SectionRank.NativeKGroup
 public import CFSG.Dihedral.DisconnectedInvolutionGraph.OddCore
 import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -16,20 +17,17 @@ theorem kProper_of_injective {C : GroupProp}
     [Group H] (f : G →* H) (hf : Function.Injective f) (hH : KProper C H) : KProper C G :=
   CFSG.KCore.KProperNonab.of_injective hC hH f hf
 
-theorem card_oddCore_odd (H : Type*) [Group H] [Finite H] : Odd (Nat.card (CFSG.oddCore H)) :=
-  CFSG.DisconnectedInvolutionGraph.Helpers.oddCore_odd (G := H)
-
 theorem oddCore_map_le_mulEquiv {X Y : Type} [Group X] [Group Y] [Finite X] (e : X ≃* Y) :
     (CFSG.oddCore X).map e.toMonoidHom ≤ CFSG.oddCore Y := by
   refine le_sSup ⟨Subgroup.Normal.map inferInstance _ e.surjective, ?_⟩
   rw [Subgroup.card_map_of_injective e.injective]
-  exact card_oddCore_odd X
+  exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore X
 
 theorem oddCore_map_subtype_le {Y : Type} [Group Y] [Finite Y] (Q : Subgroup Y) [Q.Normal] :
     (CFSG.oddCore ↥Q).map Q.subtype ≤ CFSG.oddCore Y := by
   have hodd : Odd (Nat.card ((CFSG.oddCore ↥Q).map Q.subtype)) := by
     rw [Subgroup.card_map_of_injective Q.subtype_injective]
-    exact card_oddCore_odd Q
+    exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore Q
   have hnorm : ((CFSG.oddCore ↥Q).map Q.subtype).Normal := by
     refine ⟨fun n hn y => ?_⟩
     obtain ⟨q, hq, rfl⟩ := hn
@@ -48,26 +46,6 @@ theorem oddCore_map_le_of_injective {R Y : Type} [Group R] [Group Y] [Finite R] 
     rfl
   rw [h1]
   exact (Subgroup.map_mono (oddCore_map_le_mulEquiv e)).trans (oddCore_map_subtype_le f.range)
-
-theorem exists_noncomm_of_quasisimple_open {G : Type*} [Group G] (h : CFSG.Open.IsQuasisimple G) :
-    ∃ a b : G, a * b ≠ b * a := by
-  by_contra hcon
-  push Not at hcon
-  obtain ⟨h1, h2⟩ := h
-  have hbot : commutator G = ⊥ := by
-    rw [_root_.commutator_def]
-    exact Subgroup.commutator_eq_bot_iff_le_centralizer.2 fun x _ =>
-      mem_centralizer_iff.2 fun y _ => hcon y x
-  rw [hbot] at h1
-  have key : ∀ a : G, a = 1 := fun a => by
-    have : a ∈ (⊥ : Subgroup G) := by
-      rw [h1]
-      exact Subgroup.mem_top a
-    exact Subgroup.mem_bot.1 this
-  have hsub : Subsingleton G := ⟨fun a b => (key a).trans (key b).symm⟩
-  have hsub' : Subsingleton (G ⧸ center G) :=
-    Function.Surjective.subsingleton (QuotientGroup.mk_surjective (s := center G))
-  exact not_subsingleton _ hsub'
 
 theorem le_commutator_of_quasisimple_open {H : Type} [Group H] (A : Subgroup H)
     (hq : CFSG.Open.IsQuasisimple ↥A) : A ≤ commutator H := by
@@ -91,51 +69,18 @@ section Subgroup
 
 variable {H : Type} [Group H] {N A : Subgroup H}
 
-theorem centralizer_subgroupOf (hAN : A ≤ N) :
-    centralizer ((A.subgroupOf N : Subgroup N) : Set N) =
-      (centralizer (A : Set H)).subgroupOf N := by
-  ext x
-  simp only [mem_centralizer_iff, mem_subgroupOf]
-  constructor
-  · intro h a ha
-    have := h ⟨a, hAN ha⟩ ha
-    exact congrArg Subtype.val this
-  · intro h a ha
-    exact Subtype.ext (h (a : H) ha)
-
 theorem sylow_card_centralizer_subgroupOf [Finite H] (hAN : A ≤ N)
     (hCN : centralizer (A : Set H) ≤ N)
     (hsyl : ∀ S : Sylow 2 (centralizer (A : Set H)), Nat.card S = 2)
     (S : Sylow 2 (centralizer ((A.subgroupOf N : Subgroup N) : Set N))) : Nat.card S = 2 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   let e : ↥(centralizer ((A.subgroupOf N : Subgroup N) : Set N)) ≃* ↥(centralizer (A : Set H)) :=
-    (MulEquiv.subgroupCongr (centralizer_subgroupOf hAN)).trans
+    (MulEquiv.subgroupCongr (centralizer_subgroupOf_of_le hAN)).trans
       (Subgroup.subgroupOfEquivOfLe hCN)
   have h := hsyl (Sylow.mapSurjective (f := e.toMonoidHom) e.surjective S)
   have h2 : Nat.card ↥(Sylow.mapSurjective (f := e.toMonoidHom) e.surjective S) = Nat.card S :=
     Subgroup.card_map_of_injective e.injective
   exact h2.symm.trans h
-
-theorem mem_normalizer_subgroupOf_iff {X : Subgroup H} (hXN : X ≤ N) (g : N) :
-    g ∈ normalizer ((X.subgroupOf N : Subgroup N) : Set N) ↔
-      (g : H) ∈ normalizer (X : Set H) := by
-  rw [mem_normalizer_iff, mem_normalizer_iff]
-  constructor
-  · intro h x
-    by_cases hx : x ∈ N
-    · have := h ⟨x, hx⟩
-      simpa [mem_subgroupOf] using this
-    · constructor
-      · intro hxX
-        exact absurd (hXN hxX) hx
-      · intro hconj
-        refine absurd ?_ hx
-        have h1 : (g : H)⁻¹ * ((g : H) * x * (g : H)⁻¹) * (g : H) ∈ N :=
-          N.mul_mem (N.mul_mem (N.inv_mem g.2) (hXN hconj)) g.2
-        simpa [mul_assoc] using h1
-  · intro h x
-    have := h (x : H)
-    simpa [mem_subgroupOf] using this
 
 theorem standard_subgroupOf (hAN : A ≤ N) (hCN : centralizer (A : Set H) ≤ N)
     (hA : CFSG.Open.standardComponentIsStandard A) :
@@ -179,7 +124,7 @@ theorem stdHyp_subgroupOf [Finite H] (hN : N.Normal) (hsimple : IsSimpleGroup N)
     StdHyp N (A.subgroupOf N) := by
   have hstd := standard_subgroupOf hAN hCN hA
   refine ⟨hsimple, ?_, ?_, hstd, ?_, ?_, hcenter⟩
-  · obtain ⟨a, b, hab⟩ := exists_noncomm_of_quasisimple_open hstd.1
+  · obtain ⟨a, b, hab⟩ := HardMathSupport.Solomon.Coordinator.b3Lie_exists_noncomm_of_isQuasisimple hstd.1
     exact ⟨a, b, fun h => hab (Subtype.ext h)⟩
   · exact kProper_of_injective (fun e h => CFSG.SectionRank.catalog_of_mulEquiv e h) N.subtype
       N.subtype_injective hkp

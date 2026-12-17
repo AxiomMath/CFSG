@@ -33,12 +33,6 @@ open CFSG.KLie.CT (andB orB notB)
     (andB (canonK 1755 11 (mask 11) (1755 * 11) (pinvS 1755 11 (mask 11) x))
       (permOK 1755 11 (mask 11) (1755 * 11) x (pinvS 1755 11 (mask 11) x)))
 
-theorem andB_eq (a b : Bool) : andB a b = (a && b) := by cases a <;> rfl
-
-theorem orB_eq (a b : Bool) : orB a b = (a || b) := by cases a <;> rfl
-
-theorem notB_eq (a : Bool) : notB a = !a := by cases a <;> rfl
-
 @[expose] noncomputable def sH (x : Nat) : Bool :=
   siftK 1755 11 (mask 11) (1755 * 11) (pidn 1755 11) TitsH.LR TitsH.TRI TitsH.BP 5 0 x
 @[expose] noncomputable def sJ (x : Nat) : Bool :=
@@ -87,13 +81,10 @@ theorem kCC : (Nat.beq (maskOf CCL) TitsMN.MC && ascK (tot5 TitsN.LR) CCL 0) = t
 
 theorem kCen : allN 8 cenK = true := by quickRfl
 
-theorem strictB_app (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
 theorem okP_spec {x : Nat} (h : okP x = true) :
     C x ∧ C (pinvS 1755 11 (mask 11) x) ∧
       permOK 1755 11 (mask 11) (1755 * 11) x (pinvS 1755 11 (mask 11) x) = true := by
-  simpa only [okP, andB_eq, Bool.and_eq_true] using h
+  simpa only [okP, KernelCo1B.andB_eq_and, Bool.and_eq_true] using h
 
 theorem mcomm_eq {a b : Nat} (ha : okP a = true) (hb : okP b = true) :
     mcommA (unpack 1755 11 a) (unpack 1755 11 b) = unpack 1755 11 (cm a b) := by
@@ -111,14 +102,14 @@ theorem cm_canon {a b : Nat} (ha : okP a = true) (hb : okP b = true) : C (cm a b
 theorem w_facts {i : Nat} (hi : i < 8) :
     wA (wd i) = unpack 1755 11 (Tits8W i) ∧ lettersOK 13 (wd i) = true ∧ okP (Tits8W i) = true := by
   have h := allN_spec kW i hi
-  simp only [andB_eq, Bool.and_eq_true] at h
+  simp only [KernelCo1B.andB_eq_and, Bool.and_eq_true] at h
   obtain ⟨e, l⟩ := wordEqK_sound ⟨bindsD.2.2.2.1, bindsD.2.2.2.2.1⟩ permD h.1
   exact ⟨(wa_def _).trans e, l, h.2⟩
 
 theorem u_facts {j : Nat} (hj : j < 4) :
     Tits8U j = cm (Tits8W (2 * j)) (Tits8W (2 * j + 1)) ∧ okP (Tits8U j) = true := by
   have h := allN_spec kU j hj
-  simp only [andB_eq, Bool.and_eq_true] at h
+  simp only [KernelCo1B.andB_eq_and, Bool.and_eq_true] at h
   exact ⟨Nat.eq_of_beq_eq_true h.1, h.2⟩
 
 theorem invOK_of {x : Nat} (h : okP x = true) : invOK (unpack 1755 11 x) = true :=
@@ -194,7 +185,7 @@ theorem tCheck : titsSec8TCheck = true := by
     intro i hi
     obtain ⟨e, l, ok⟩ := w_facts (i := 4 + i) (by omega)
     have h := allN_spec kSN i hi
-    simp only [andB_eq, Bool.and_eq_true] at h
+    simp only [KernelCo1B.andB_eq_and, Bool.and_eq_true] at h
     have cw := (okP_spec ok).1
     have hn : inN (unpack 1755 11 (Tits8W (4 + i))) = true :=
       siftK_sound bindsN permN TitsN.hl rfl (range_of_canonK cw) h.1
@@ -243,8 +234,8 @@ theorem centreCheck : titsSec8CentreCheck = true := by
   rw [List.mem_range] at hi
   have h := allN_spec kCen i hi
   unfold cenK at h
-  rw [strictB_app] at h
-  simp only [andB_eq, orB_eq, notB_eq, Bool.and_eq_true, Bool.or_eq_true, Bool.not_eq_true']
+  rw [CFSG.KS.PF.strictB_eqP] at h
+  simp only [KernelCo1B.andB_eq_and, CFSG.KC.HeAutK.oB_eq, CFSG.KC.O8.PA.ctNotB_eq, Bool.and_eq_true, Bool.or_eq_true, Bool.not_eq_true']
     at h
   simp only [Bool.or_eq_true, Bool.not_eq_true']
   obtain ⟨cx, h⟩ := h
@@ -257,10 +248,10 @@ theorem centreCheck : titsSec8CentreCheck = true := by
   · left
     left
     left
-    rw [strictB_app] at h
+    rw [CFSG.KS.PF.strictB_eqP] at h
     simp only [Bool.and_eq_true] at h
     obtain ⟨hk, hM, h⟩ := h
-    rw [strictB_app] at h
+    rw [CFSG.KS.PF.strictB_eqP] at h
     simp only [Bool.and_eq_true, Bool.not_eq_true'] at h
     obtain ⟨cy, hne⟩ := h
     have hmem := cnt_mem (Eq.mp Nat.blt_eq hk) hM

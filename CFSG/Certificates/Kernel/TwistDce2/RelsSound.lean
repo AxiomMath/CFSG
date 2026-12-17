@@ -12,60 +12,14 @@ import Mathlib.Tactic.NormNum.Abs
 import Mathlib.Tactic.NormNum.DivMod
 import Mathlib.Tactic.NormNum.OfScientific
 import Mathlib.Tactic.NormNum.Pow
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Certificates.Kernel.TwistDce.Words
 
 public section
 
 namespace CFSG.Certificates.TwDce2.Rels
 
 open CFSG.KC.TwDce2 CFSG.KC.TwDce CFSG.Certificates.TwDce.Words CFSG.KC.YModel
-
-private theorem fld15' (x j : ℕ) : fld x (4 * j) 15 = x / 16 ^ j % 16 := by
-  unfold fld
-  show (x >>> (4 * j)) &&& (2 ^ 4 - 1) = _
-  rw [Nat.and_two_pow_sub_one_eq_mod, Nat.shiftRight_eq_div_pow, pow_mul]
-  norm_num
-
-private theorem lst_eq' (w : ℕ) :
-    lst w = (List.range (wLen w)).map (fun i => wStr w / 16 ^ i % 16) := by
-  unfold lst
-  exact List.map_congr_left fun i _ => fld15' (wStr w) i
-
-private theorem digs_succ' (s n : ℕ) : (List.range (n + 1)).map (fun i => s / 16 ^ i % 16) =
-    s % 16 :: (List.range n).map (fun i => (s / 16) / 16 ^ i % 16) := by
-  rw [List.range_succ_eq_map, List.map_cons, List.map_map]
-  congr 1
-  · simp
-  · apply List.map_congr_left
-    intro i _
-    show s / 16 ^ (i + 1) % 16 = _
-    rw [pow_succ, Nat.div_div_eq_div_mul, Nat.mul_comm]
-
-private theorem land15' (s : ℕ) : Nat.land s 15 = s % 16 := by
-  show s &&& (2 ^ 4 - 1) = _
-  rw [Nat.and_two_pow_sub_one_eq_mod]
-
-private theorem shr4' (s : ℕ) : Nat.shiftRight s 4 = s / 16 := by
-  rw [show Nat.shiftRight s 4 = s >>> 4 from rfl, Nat.shiftRight_eq_div_pow]
-
-private theorem evP_loop' (F : ℕ → ℕ) : ∀ (n s x : ℕ),
-    (Nat.rec (motive := fun _ => ℕ → ℕ → ℕ) (fun _ x => x)
-      (fun _ ih s x => sN (fieldAt 11 (F (Nat.land s 15)) x) (fun y =>
-        sN (Nat.shiftRight s 4) (fun s' => ih s' y))) n) s x =
-    ((List.range n).map (fun i => s / 16 ^ i % 16)).foldl
-      (fun p c => fieldAt 11 (F c) p) x := by
-  intro n
-  induction n with
-  | zero => intro s x; rfl
-  | succ n ih =>
-    intro s x
-    rw [digs_succ', List.foldl_cons]
-    simp only [sN_eq] at ih ⊢
-    rw [ih, land15', shr4']
-
-theorem evP_eq (F : ℕ → ℕ) (w x : ℕ) :
-    CFSG.KC.TwDce2.evP F w x = (lst w).foldl (fun p c => fieldAt 11 (F c) p) x := by
-  rw [lst_eq']
-  exact evP_loop' F (wLen w) (wStr w) x
 
 private theorem wMk_zero : wMk 0 0 = 0 := by
   unfold wMk

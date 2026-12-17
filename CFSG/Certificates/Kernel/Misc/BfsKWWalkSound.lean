@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.Misc.BfsKWWalk
 public import CFSG.Certificates.Kernel.Misc.BfsKWStepSound
+import CFSG.Init.Prelude
 
 public section
 
@@ -11,17 +12,6 @@ open CFSG.KD.BfsK CFSG.KD.BfsKW CFSG.KC.Loop
 
 theorem strictW_eq (y : ℕ) (k : ℕ → Bool) : strictW y k = k y := by
   cases y <;> rfl
-
-theorem bAnd_ttW {a b : Bool} (h : Bool.rec (motive := fun _ => Bool) false b a = true) :
-    a = true ∧ b = true := by
-  cases a
-  · exact absurd h Bool.false_ne_true
-  · exact ⟨rfl, h⟩
-
-theorem bIf_ttW {c : Bool} {a : Bool} (h : Bool.rec (motive := fun _ => Bool) true a c = true)
-    (hc : c = true) : a = true := by
-  rw [hc] at h
-  exact h
 
 theorem walkLW_succ (R : ℕ → ℕ) (o : ℕ) (P : ℕ → ℕ) (B : ℕ → ℕ → ℕ → ℕ → ℕ → Bool) (b m rn qn : ℕ) :
     walkLW R o P B b (m + 1) rn qn = strictW (R (o + (b + m))) fun r =>
@@ -35,7 +25,7 @@ theorem walkLW_at {R : ℕ → ℕ} {o : ℕ} {P : ℕ → ℕ} {B : ℕ → ℕ
   | 0, _, l, hl => absurd hl (Nat.not_lt_zero l)
   | m + 1, h, l, hl => by
     rw [walkLW_succ, strictW_eq, strictW_eq] at h
-    obtain ⟨h1, h2⟩ := bAnd_ttW h
+    obtain ⟨h1, h2⟩ := KS.SporSch.Pf.band_t h
     rcases Nat.lt_succ_iff_lt_or_eq.mp hl with hl | rfl
     · exact walkLW_at m h2 l hl
     · exact h1
@@ -53,7 +43,7 @@ theorem slW_at {R : ℕ → ℕ} {o : ℕ} {P : ℕ → ℕ} {B : ℕ → ℕ �
       (Nat.add (Nat.mul j 1024) (Nat.mul c 64)) 64, ih)) 16 = true) (l : ℕ) (hl : l < 1024) :
     B (1024 * j + l) (R (o + (1024 * j + l))) (R (o + (1024 * j + l + 1)))
       (R (o + P (R (o + (1024 * j + l))))) (R (o + P (R (o + (1024 * j + l + 1))))) = true := by
-  have h1 := walkW_at (CFSG.KC.G2Three.recAnd_g2 (fun c => walkW R o P B
+  have h1 := walkW_at (recAnd (fun c => walkW R o P B
     (Nat.add (Nat.mul j 1024) (Nat.mul c 64)) 64) 16 h (l / 64) (by omega)) (l % 64)
     (Nat.mod_lt _ (by norm_num))
   have e : Nat.add (Nat.mul j 1024) (Nat.mul (l / 64) 64) + l % 64 = 1024 * j + l := by
@@ -81,7 +71,7 @@ theorem buildG_of_slW {R : ℕ → ℕ} {st : ℕ → ℕ → ℕ} {o n k hi S :
   have h1 := slW_at (P := fun r => fldW r 0) (B := buildAtW st n k) (h _ hj) _ hl
   rw [e] at h1
   unfold buildAtW at h1
-  have h2 := bIf_ttW h1 (Nat.blt_eq.mpr hi)
+  have h2 := CertificateChecks.KernelO8.bImp h1 (Nat.blt_eq.mpr hi)
   rw [strictW_eq] at h2
   exact h2
 
@@ -94,7 +84,7 @@ theorem sortK_of_slW {R : ℕ → ℕ} {o n hi S : ℕ} (hS : n ≤ 1024 * S)
   have h1 := slW_at (P := fun r => fldW r 2) (B := sortAtW R o n) (h _ hj) _ hl
   rw [e] at h1
   unfold sortAtW at h1
-  have h2 := bIf_ttW h1 (Nat.blt_eq.mpr hi)
+  have h2 := CertificateChecks.KernelO8.bImp h1 (Nat.blt_eq.mpr hi)
   rw [strictW_eq] at h2
   exact h2
 

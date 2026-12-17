@@ -810,7 +810,7 @@ theorem as_D_2_26 : D_2_26 := by
   obtain ⟨h1, h2, h3, h4, h5⟩ := CFSG.Quasithin.inverted_data hV c hX1' ht hxR hx1 hxinv
   refine ⟨⟨Subgroup.zpowers_le.mpr hxR, by rw [Nat.card_zpowers, h1], h2⟩, ⟨h5.symm, ?_, ?_⟩, ?_⟩
   · rw [commSub_eq_bot_iff]
-    exact fun w hw => CFSG.Quasithin.mem_fixV_zpowers_iff.mpr (h3 w hw)
+    exact fun w hw => Quasithin.mem_fixV_zpowers_iff_apply.mpr (h3 w hw)
   · intro y hy hyc hyu
     exact h4 y hy (hyc x hxmem) hyu
   ·

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitBlowup
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConj
 
 public section
 
@@ -10,25 +13,6 @@ open CFSG Subgroup
 open scoped commutatorElement
 
 variable {G : Type*} [Group G]
-
-theorem exists_two_mul_odd [Finite G] (g : G) :
-    ∃ a ∈ zpowers g, ∃ b ∈ zpowers g, g = a * b ∧ (∃ k : ℕ, a ^ 2 ^ k = 1) ∧
-      Odd (orderOf b) := by
-  obtain ⟨k, m, hm, hn⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos g).ne'
-  have hcop : Nat.Coprime (2 ^ k) m := Nat.Coprime.pow_left _ (Nat.coprime_two_left.mpr hm)
-  obtain ⟨u, v, huv⟩ := Nat.isCoprime_iff_coprime.mpr hcop
-  have hg : g ^ ((2 ^ k * m : ℕ) : ℤ) = 1 := by
-    rw [zpow_natCast, ← hn, pow_orderOf_eq_one]
-  refine ⟨g ^ (v * m), zpow_mem (mem_zpowers g) _, g ^ (u * 2 ^ k),
-    zpow_mem (mem_zpowers g) _, ?_, ⟨k, ?_⟩, ?_⟩
-  · rw [← zpow_add, show v * (m : ℤ) + u * 2 ^ k = 1 by push_cast at huv; linear_combination huv,
-      zpow_one]
-  · rw [← zpow_natCast, ← zpow_mul, show v * (m : ℤ) * ((2 ^ k : ℕ) : ℤ) =
-      ((2 ^ k * m : ℕ) : ℤ) * v by push_cast; ring, zpow_mul, hg, one_zpow]
-  · apply Odd.of_dvd_nat hm
-    apply orderOf_dvd_of_pow_eq_one
-    rw [← zpow_natCast, ← zpow_mul, show u * (2 : ℤ) ^ k * (m : ℤ) =
-      ((2 ^ k * m : ℕ) : ℤ) * u by push_cast; ring, zpow_mul, hg, one_zpow]
 
 @[expose] def iterComm (N A : Subgroup G) : ℕ → Subgroup G
   | 0 => N
@@ -163,7 +147,7 @@ theorem isSubnormal_map_center {X : Type*} [Group X] {t : X} {J : Subgroup X}
   have hγn : γ.range.Normal := by rw [hγr]; exact hC0n
   have hJle : J.map σ ≤ Ct := (map_mono hJt).trans hC0
   refine ⟨hJle, ?_⟩
-  have h1 := isSubnormal_map_of_range_normal γ hγn hJs
+  have h1 := isSubnormal_map_of_normal_range γ hγn hJs
   convert h1 using 1
   ext ⟨y, hy⟩
   constructor
@@ -171,27 +155,6 @@ theorem isSubnormal_map_center {X : Type*} [Group X] {t : X} {J : Subgroup X}
     exact ⟨⟨x, hJt hx⟩, hx, rfl⟩
   · rintro ⟨c, hc, hcy⟩
     exact ⟨c, hc, congrArg Subtype.val hcy⟩
-
-theorem eq_of_inv_mul_mem_center {Y H : Type*} [Group Y] [Group H] [Group.IsPerfect Y]
-    (a b : Y →* H) (hab : ∀ y, (a y)⁻¹ * b y ∈ center H) : a = b := by
-  let χ : Y →* center H :=
-    { toFun := fun y => ⟨(a y)⁻¹ * b y, hab y⟩
-      map_one' := Subtype.ext (by simp)
-      map_mul' := fun y y' => by
-        apply Subtype.ext
-        have hc : (a y')⁻¹ * ((a y)⁻¹ * b y) = ((a y)⁻¹ * b y) * (a y')⁻¹ :=
-          Subgroup.mem_center_iff.1 (hab y) ((a y')⁻¹)
-        change (a (y * y'))⁻¹ * b (y * y') = (a y)⁻¹ * b y * ((a y')⁻¹ * b y')
-        rw [map_mul, map_mul, _root_.mul_inv_rev]
-        calc (a y')⁻¹ * (a y)⁻¹ * (b y * b y') = ((a y')⁻¹ * ((a y)⁻¹ * b y)) * b y' := by
-              simp only [mul_assoc]
-          _ = ((a y)⁻¹ * b y) * (a y')⁻¹ * b y' := by rw [hc]
-          _ = (a y)⁻¹ * b y * ((a y')⁻¹ * b y') := by simp only [mul_assoc] }
-  have hker : _root_.commutator Y ≤ χ.ker := Group.Abelianization.commutator_le_ker χ
-  have htop : _root_.commutator Y = ⊤ := Group.IsPerfect.commutator_eq_top
-  refine MonoidHom.ext fun y => ?_
-  have hy : y ∈ χ.ker := hker (htop ▸ Subgroup.mem_top y)
-  exact inv_mul_eq_one.1 (congrArg Subtype.val (MonoidHom.mem_ker.1 hy))
 
 theorem commute_of_inv_mul_mem_center {E : Subgroup G} [Group.IsPerfect ↥E] {x : G}
     (hxE : ∀ e ∈ E, x * e * x⁻¹ ∈ E)

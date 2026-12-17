@@ -32,7 +32,7 @@ theorem t263CI_layer_ne_bot_of_core {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {Ω
   set Xb : Subgroup (PSimple p S) := Xs.map (chevQuotHom p S) with hXb
   have hX : FR.SubfieldGrp (indAut p S b hb) Xb := FR.fieldOn_lift hp hp2 hb hbp
   have hperfE : Group.IsPerfect ↥E :=
-    Group.isPerfect_def.mpr (GL83.PiGen.isQuasisimple_of_simple_nonabelian hEn).1
+    Group.isPerfect_def.mpr (HardMathSupport.Solomon.Coordinator.b3Lie_isQuasisimple_of_simple hEn).1
   have hEperf : ⁅E, E⁆ = E := Subgroup.isPerfect_iff.1 hperfE
   have hEXb : E ≤ Xb :=
     calc E = ⁅E, E⁆ := hEperf.symm
@@ -79,7 +79,7 @@ theorem t263CI_layer_ne_bot_of_perfect_core {p : ℕ} (hp : p.Prime) (hp2 : p �
     (hpE : p ∣ Nat.card ↥E) : GLAPLayer p (S ⊓ Subgroup.centralizer ({b} : Set Ω)) ≠ ⊥ := by
   have hEperf : ⁅E, E⁆ = E :=
     Subgroup.isPerfect_iff.1
-      (Group.isPerfect_def.mpr (GL83.PiGen.isQuasisimple_of_simple_nonabelian hEn).1)
+      (Group.isPerfect_def.mpr (HardMathSupport.Solomon.Coordinator.b3Lie_isQuasisimple_of_simple hEn).1)
   refine t263CI_layer_ne_bot_of_core hp hp2 hSp hb hbp hEn hEC (fun c hc y hy => ?_) hpE
   have hle : E.map (MulAut.conj c).toMonoidHom ≤ E := by
     refine hperf _ ?_ (by rw [← Subgroup.map_commutator, hEperf])

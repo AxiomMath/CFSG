@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.GF2n.Parrott.ActionV
 public import CFSG.RankThree.GF2n.Parrott.Setup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 

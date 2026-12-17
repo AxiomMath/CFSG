@@ -81,7 +81,7 @@ theorem false_of_sq_eq_z_of_inv [IsSimpleGroup G] {σ : G} (hσM : σ ∈ S.M) (
     exact hgS s hs
   have hK'card : Nat.card (T ⊓ centralizer {y} : Subgroup G) ≤ Nat.card K' := by
     rw [card_map_of_injective (MulAut.conj g⁻¹).injective, card_eq_of_sylowIn hext,
-      card_eq_of_sylowIn hS₁, hy, card_centralizer_conj]
+      card_eq_of_sylowIn hS₁, hy, ComponentClassification.CatFactsSp4.card_centralizer_conj']
   have hK'eq := Subgroup.eq_of_le_of_card_ge hK'le hK'card
   have hzT : S.z ∈ T ⊓ centralizer {y} :=
     ⟨Config.QG_le_of_sylowIn hT S.z_mem_QG,

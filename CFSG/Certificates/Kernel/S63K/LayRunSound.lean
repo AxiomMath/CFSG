@@ -2,6 +2,9 @@ module
 
 public import Certificates.Data.D4HexGeoCheck
 public import CFSG.Certificates.Kernel.S63K.OrbRunSound
+import CFSG.Mathlib.Data.Array
+import CFSG.Init.Data.List.Control
+import CFSG.Init.Prelude
 
 public section
 
@@ -19,11 +22,6 @@ abbrev LSt := Array ℕ × Array ℕ × Array ℕ
 @[expose] def lH (pts ptL : Array ℕ) (s : LSt) (h : ℕ) : LSt :=
   if h < s.2.2.size then (hexNbr pts ptL s.2.2[h]!).foldl (lY s.2.2[h]!) s else s
 
-theorem forIn_yieldL {β : Type} (g : β → ℕ → β) (f : ℕ → β → Id (ForInStep β))
-    (hf : ∀ a b, f a b = ForInStep.yield (g b a)) :
-    ∀ (l : List ℕ) (init : β), forIn (m := Id) l init f = l.foldl g init :=
-  forIn_yield g f hf
-
 theorem hexLayBFS_eq (pts ptL : Array ℕ) (b : ℕ) :
     hexLayBFS pts ptL b = (fun s : LSt => (s.1, s.2.1))
       ((List.range' 0 3276).foldl (lH pts ptL)
@@ -38,7 +36,7 @@ theorem hexLayBFS_eq (pts ptL : Array ℕ) (b : ℕ) :
     unfold lH
     dsimp only
     split
-    · rw [forIn_yieldL (lY q[h]!)]
+    · rw [forIn_yield (lY q[h]!)]
       · rfl
       · intro y t
         obtain ⟨a, b, c⟩ := t
@@ -65,7 +63,7 @@ structure LCons (Q QI Lay Par : ℕ → ℕ) : Prop where
 
 theorem lCons_of (h : layConsK 3276 Q QI Lay Par = true) : LCons Q QI Lay Par := by
   unfold layConsK at h
-  simp only [MatL.bAnd_eq, Bool.and_eq_true, MatL.allN_iff, Nat.blt_eq, Nat.beq_eq] at h
+  simp only [C690.gcBA, Bool.and_eq_true, MatL.allN_iff, Nat.blt_eq, Nat.beq_eq] at h
   exact ⟨h.1, h.2.1, h.2.2.1, h.2.2.2⟩
 
 theorem layRowK_cons (x y : ℕ) (ys : List ℕ) (c : ℕ) :
@@ -80,7 +78,7 @@ theorem layRowK_cons (x y : ℕ) (ys : List ℕ) (c : ℕ) :
       nIf(Nat.blt y 3276, nIf(Nat.blt w c, layRowK 3276 QI Lay Par x ys c,
         nIf(bAnd(Nat.beq w c, bAnd(Nat.beq (Par y) x, Nat.beq (Lay y) (Nat.succ (Lay x)))),
           layRowK 3276 QI Lay Par x ys (Nat.succ c), nat_lit 0)), nat_lit 0)) = _
-  simp only [MatL.strictN_eq, MatL.nIf_eq, MatL.bAnd_eq, Nat.blt_eq, Nat.beq_eq,
+  simp only [KS.QMdlK.strictN_q, nIf_eq, C690.gcBA, Nat.blt_eq, Nat.beq_eq,
     Bool.and_eq_true]
 
 theorem layRowK_mono (x : ℕ) :
@@ -111,7 +109,7 @@ theorem layRunK_succ (nb : ℕ → List ℕ) (fuel h c : ℕ) :
       strictN (layRowK 3276 QI Lay Par (Q h) (nb (Q h)) c) fun c' =>
         nIf(Nat.beq c' (nat_lit 0), nat_lit 0, layRunK 3276 Q QI Lay Par nb fuel (Nat.succ h) c'),
       c) = _
-  simp only [MatL.strictN_eq, MatL.nIf_eq, Nat.blt_eq, Nat.beq_eq]
+  simp only [KS.QMdlK.strictN_q, nIf_eq, Nat.blt_eq, Nat.beq_eq]
 
 theorem layRunK_mono (nb : ℕ → List ℕ) :
     ∀ fuel h c, layRunK 3276 Q QI Lay Par nb fuel h c ≠ 0 →

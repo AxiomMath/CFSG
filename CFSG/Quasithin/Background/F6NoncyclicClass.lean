@@ -2,6 +2,7 @@ module
 
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Quasithin.Background.A1cRankLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -15,24 +16,6 @@ namespace F6
 section Commutator
 
 variable {G : Type*} [Group G]
-
-theorem commutatorElement_mul_right' (g h₁ h₂ : G) :
-    ⁅g, h₁ * h₂⁆ = ⁅g, h₁⁆ * (h₁ * ⁅g, h₂⁆ * h₁⁻¹) := by
-  simp only [commutatorElement_def]
-  group
-
-theorem commutatorElement_mul_left' (g₁ g₂ h : G) :
-    ⁅g₁ * g₂, h⁆ = g₁ * ⁅g₂, h⁆ * g₁⁻¹ * ⁅g₁, h⁆ := by
-  simp only [commutatorElement_def]
-  group
-
-theorem commutatorElement_inv_right' (g h : G) : ⁅g, h⁻¹⁆ = h⁻¹ * ⁅g, h⁆⁻¹ * h := by
-  simp only [commutatorElement_def]
-  group
-
-theorem commutatorElement_inv_left' (g h : G) : ⁅g⁻¹, h⁆ = g⁻¹ * ⁅g, h⁆⁻¹ * g := by
-  simp only [commutatorElement_def]
-  group
 
 theorem commutator_closure_pair_le (x y : G) (M : Subgroup G) [M.Normal]
     (h : ⁅⁅Subgroup.closure ({x, y} : Set G), Subgroup.closure ({x, y} : Set G)⁆,
@@ -92,7 +75,7 @@ theorem commutator_closure_pair_le (x y : G) (M : Subgroup G) [M.Normal]
     | one => intro h _; rw [commutatorElement_one_left]; exact Subgroup.one_mem _
     | mul g₁ g₂ hg₁ hg₂ ih₁ ih₂ =>
       intro h hh
-      rw [commutatorElement_mul_left', hcent _ (Subgroup.commutator_mem_commutator
+      rw [commutatorElement_mul_left_eq_conj_mul, hcent _ (Subgroup.commutator_mem_commutator
         (hL' ▸ hg₂) hh) _ (hL' ▸ hg₁)]
       exact Subgroup.mul_mem _ (ih₂ h hh) (ih₁ h hh)
     | inv g hg ih =>
@@ -100,7 +83,7 @@ theorem commutator_closure_pair_le (x y : G) (M : Subgroup G) [M.Normal]
       have h1 := hcent _ (Subgroup.inv_mem _ (Subgroup.commutator_mem_commutator (hL' ▸ hg) hh))
         _ (Subgroup.inv_mem _ (hL' ▸ hg))
       rw [inv_inv] at h1
-      rw [commutatorElement_inv_left', h1]
+      rw [commutator_inv_eq_conjugate, h1]
       exact Subgroup.inv_mem _ (ih h hh)
   have hle : ⁅L', L'⁆ ≤ Subgroup.zpowers c := Subgroup.commutator_le.mpr hleft
   rw [hL'def, ← Subgroup.map_commutator, hc, ← map_commutatorElement, ← MonoidHom.map_zpowers,
@@ -112,18 +95,6 @@ end Commutator
 section ClassThree
 
 variable {G : Type*} [Group G]
-
-theorem commute_of_mem_closure_pair {u w z₁ z₂ : G} (huw : Commute u w)
-    (h₁ : z₁ ∈ Subgroup.closure ({u, w} : Set G)) (h₂ : z₂ ∈ Subgroup.closure ({u, w} : Set G)) :
-    Commute z₁ z₂ := by
-  have hk : ({u, w} : Set G).Pairwise Commute := by
-    rintro a (rfl | rfl) b (rfl | rfl) _
-    · exact Commute.refl _
-    · exact huw
-    · exact huw.symm
-    · exact Commute.refl _
-  have hc := Subgroup.closure_le_centralizer_centralizer ({u, w} : Set G)
-  exact Set.centralizer_centralizer_comm_of_comm hk _ (hc h₁) _ (hc h₂)
 
 theorem conj_eq_inv_of_mem_closure_pair {t u w z : G} (huw : Commute u w)
     (hu : t * u * t⁻¹ = u⁻¹) (hw : t * w * t⁻¹ = w⁻¹)
@@ -322,7 +293,7 @@ theorem false_of_class_three [Finite G] {x₁ x₂ a b : G} {L : Subgroup G}
     have h1 : b * c * b⁻¹ = ⁅x₁⁻¹, x₂⁆ := by
       rw [hcdef, ← MulAut.conj_apply, map_commutatorElement, MulAut.conj_apply,
         MulAut.conj_apply, hb₁, hb₂]
-    rw [h1, commutatorElement_inv_left', map_mul, map_mul, map_inv, map_inv, ← hcdef]
+    rw [h1, commutator_inv_eq_conjugate, map_mul, map_mul, map_inv, map_inv, ← hcdef]
     have h2 := hcent x₁ hx₁L c hcγ
     calc (π x₁)⁻¹ * (π c)⁻¹ * π x₁ = (π x₁)⁻¹ * ((π c)⁻¹ * π x₁) := by group
       _ = (π x₁)⁻¹ * (π x₁ * (π c)⁻¹) := by

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyGL3Fixe
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyGL3Classify
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyGL3Ext
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyGL3Sub
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 

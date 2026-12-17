@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecAKA1
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts15b
 public import CFSG.Quasithin.Vol2.Ch11SecQ9aCartE
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -27,18 +28,11 @@ theorem blkQ0_qSp (x y : K) (h : qSp x y 0 ∈ Q2 K 0) : blkQ 0 ⟨qSp x y 0, h�
   ext i k
   fin_cases i <;> fin_cases k <;> simp [blkIdx, sigma2, qMat, symm3]
 
-theorem blkQ0_nSp (r : K) (h : nSp r ∈ Q2 K 0) : blkQ 0 ⟨nSp r, h⟩ = 1 := by
-  rw [blkQ_apply]
-  change blkIdx (sigma2 0) (mat 2 K (lSp K (uGL r))) = 1
-  rw [mat_lSp]
-  ext i k
-  fin_cases i <;> fin_cases k <;> simp [blkIdx, sigma2, uGL]
-
 variable [Finite K] [CharP K 2]
 
 theorem nSp_mem_pCoreOf (hK4 : ∃ s : Finset K, s.card = 4) (r : K) :
     nSp r ∈ pCoreOf 2 (perfectCore (Q2 K 0)) :=
-  (mem_pCoreOf_N_iff hK4 0 (usp_le_perfectCore hK4 (nSp_mem_Usp r))).mpr (blkQ0_nSp r _)
+  (mem_pCoreOf_N_iff hK4 0 (usp_le_perfectCore hK4 (nSp_mem_Usp r))).mpr (Ch11.SecS.C11AmS.blkQ_nSp r _)
 
 theorem qSp_mem_pCoreOf (hK4 : ∃ s : Finset K, s.card = 4) (x y : K) :
     qSp x y 0 ∈ pCoreOf 2 (perfectCore (Q2 K 0)) :=

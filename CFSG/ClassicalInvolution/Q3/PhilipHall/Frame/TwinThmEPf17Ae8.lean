@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmEPf16AeM
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -278,7 +279,7 @@ theorem e189_ae_exact {Y : Type} [Group Y] [Finite Y] {Δ : Set (Subgroup Y)}
       hco (Subgroup.commutator_mem_commutator ha hb)
     have hb0 : ⁅a, b⁆ = 1 :=
       TwinExitPf12.eq_one_of_odd_orderOf_of_pGroup (htwo _ hKx) (oddCoreOf_le_self _ h0.1)
-        (TwinExitPf12.odd_orderOf_of_mem_odd (odd_natCard_oddCoreOf _) h0.1)
+        (TwinExitPf12.odd_orderOf_of_mem_odd (Asc77.oddCoreOf_odd_natCard _) h0.1)
     rw [commutatorElement_def] at hb0
     calc a * b = (a * b * a⁻¹ * b⁻¹) * (b * a) := by group
       _ = b * a := by rw [hb0, one_mul]
@@ -338,7 +339,7 @@ theorem e189_aeM_alt2_all {Y : Type} [Group Y] [Finite Y] {Δ : Set (Subgroup Y)
   · intro σ hσ
     have hxr : AE.mkQ m (AE.Wr.ofPerm σ) ∈ I.φ.range := by
       rw [I.range_eq]
-      exact Subgroup.mem_map_of_mem _ (AeM.ofPerm_mem_aeSub hσ)
+      exact Subgroup.mem_map_of_mem _ (Sec13.AE8End.ae8b1_ofPerm_mem hσ)
     obtain ⟨x', hx'⟩ := hxr
     exact ⟨(x' : Y), hx'⟩
 

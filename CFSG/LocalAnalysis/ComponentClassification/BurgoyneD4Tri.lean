@@ -18,29 +18,6 @@ open CFSG.ComponentClassification.Burgoyne.Proj
 open CFSG.ComponentClassification.Burgoyne.O
 open scoped Pointwise
 
-theorem map_oddCoreIn_equiv {G G' : Type} [Group G] [Group G'] (φ : G ≃* G')
-    (B : Subgroup G) (t : G) :
-    (oddCoreIn B t).map φ.toMonoidHom = oddCoreIn (B.map φ.toMonoidHom) (φ t) := by
-  set C := B ⊓ centralizer ({t} : Set G) with hC
-  set D := B.map φ.toMonoidHom ⊓ centralizer ({φ t} : Set G') with hD
-  have hCD : C.map φ.toMonoidHom = D := by
-    rw [hC, hD, Subgroup.map_inf_eq _ _ φ.toMonoidHom φ.injective]
-    congr 1
-    ext y
-    simp only [mem_map_equiv, mem_centralizer_singleton_iff, commute_iff_eq]
-    constructor
-    · intro h
-      have := congrArg φ h
-      simpa only [map_mul, MulEquiv.apply_symm_apply] using this
-    · intro h
-      apply φ.injective
-      simpa only [map_mul, MulEquiv.apply_symm_apply] using h
-  let e : C ≃* D := (C.equivMapOfInjective φ.toMonoidHom φ.injective).trans
-    (MulEquiv.subgroupCongr hCD)
-  have hcore := CFSG.pPrimeCore_map_iso 2 e
-  rw [oddCoreIn, oddCoreIn, Subgroup.map_map, ← hC, ← hD, ← hcore, Subgroup.map_map]
-  rfl
-
 variable {K : Type} [Field K] {d : ℕ}
 
 section Defs
@@ -185,7 +162,7 @@ theorem Sit.transport {B : Subgroup (MulAut (StatedProj (matrixDerived Q)))}
   · rintro _ ⟨x, rfl⟩
     obtain ⟨x, rfl⟩ := Θ.surjective x
     exact ⟨MulAut.conj x, h.inn ⟨x, rfl⟩, congr_conj S ν hS x⟩
-  · rw [← map_oddCoreIn_equiv]
+  · rw [← GH74.Generic.BProg.B3.SolvKG.oddCoreIn_map]
     exact ⟨y, h.core, rfl⟩
   · exact (smul_ptFam_ne_iff S ν hS y).2 h.move
 

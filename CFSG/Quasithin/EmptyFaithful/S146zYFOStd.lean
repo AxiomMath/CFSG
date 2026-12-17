@@ -12,9 +12,6 @@ open Matrix CFSG.SectionRank.OddCover CFSG.Assembly.LowTwoRank CFSG.Quasithin.F1
 
 variable {K : Type} [Field K] {H : Subgroup (GL (Fin 3) K)} {M : Subgroup Kˣ}
 
-theorem diagHom_pow' (d : Fin 3 → Kˣ) (n : ℕ) : diagHom 3 d ^ n = diagHom 3 (d ^ n) :=
-  (map_pow _ _ _).symm
-
 theorem pow_eq_pow_iff_mod {ζ : Kˣ} (hζ : orderOf ζ = 5) {m n : ℕ} :
     ζ ^ m = ζ ^ n ↔ m % 5 = n % 5 := by
   rw [pow_eq_pow_iff_modEq, hζ]
@@ -29,7 +26,7 @@ variable {ζ : Kˣ}
 
 theorem dd_pow (n a b : ℕ) : dd ζ a b ^ n = dd ζ (n * a) (n * b) := by
   unfold dd
-  rw [diagHom_pow']
+  rw [F134.LieOdd.diagHom_pow]
   congr 1
   funext i
   fin_cases i
@@ -80,7 +77,7 @@ theorem exists_dd_of_mem_omega5 (hζ : orderOf ζ = 5) {y : GL (Fin 3) K} (hy : 
   have hprim : IsPrimitiveRoot ζ 5 := hζ ▸ IsPrimitiveRoot.orderOf ζ
   obtain ⟨hyT, hy5⟩ := hy
   obtain ⟨d, -, hd, rfl⟩ := (mem_torus3 M).1 hyT
-  rw [diagHom_pow'] at hy5
+  rw [F134.LieOdd.diagHom_pow] at hy5
   have hd5 : d ^ 5 = 1 := diagHom_injective 3 (hy5.trans (map_one _).symm)
   have hroot : ∀ i, ∃ k < 5, ζ ^ k = d i := fun i => by
     apply hprim.eq_pow_of_mem_rootsOfUnity

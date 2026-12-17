@@ -10,6 +10,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieInnGoodLangTorus
 public import CFSG.LieType.SeitzGeneration.ExcHigh.Classes
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.ExcInnerTorus
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.SeitzRows.F4Six
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -73,7 +74,7 @@ theorem exists_conj_into_langTorus_F4_neg (K : Type) [Field K] [Finite K] {p : �
   have hfac : (Nat.card (adjointGroup Tag.F4 K)).factorization p =
       (Nat.card S).factorization p := by
     rw [card_adjointGroup_F4, factorization_ordF4_of_dvd_add_one hp hp5 hq2 hpd, hScard,
-      Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul, show Tag.F4.rank = 4 from rfl]
+      Nat.factorization_pow, smul_apply, smul_eq_mul, show Tag.F4.rank = 4 from rfl]
   refine ⟨Fr, hFr, g0, hg0C, hg0, fun A hA => ?_⟩
   have hord : (Nat.card (⊤ : Subgroup (adjointGroup Tag.F4 K))).factorization p =
       (Nat.card S).factorization p := by
@@ -147,17 +148,17 @@ theorem perfectCentralizerPlanes_cat_F4 (q : TauCeti.PrimePower)
       by_cases hcnt : 2 ≤ degCount Tag.F4 (orderOf ((Nat.card K : ℕ) : ZMod p))
       · rcases degCount_F4_ge_two hcnt with h1 | h2' | h3' | h4' | h6
         · have hd : p ∣ Nat.card K - 1 :=
-            CFSG.HardMathSupport.Timmesfeld.LocalTwo.dvd_sub_one_of_orderOf_eq_one Nat.card_pos h1
+            dvd_sub_one_of_orderOf_eq_one' Nat.card_pos h1
           exact perfectCentralizerPlanes_of_conj_into_torus hp hp2 hd
             (fun A hA hAp => exists_conj_into_torus_F4 hp hp5 hd hA hAp)
         · exact perfectCentralizerPlanes_adjointGroup_F4_of_dvd_add_one K hp hp5
-            (CFSG.LieType.SeitzGeneration.ExcHigh.dvd_add_one_of_orderOf_eq_two hp h2')
+            (dvd_add_one_of_orderOf_eq_two hp h2')
         · exact perfectCentralizerPlanes_adjointGroup_F4_three K hp (by omega)
-            (dvd_sq_add_self_add_one_of_orderOf_eq_three hp h3')
+            (dvd_sq_add_add_one_of_orderOf hp h3')
         · exact perfectCentralizerPlanes_adjointGroup_F4_four K hp hp5
-            (dvd_sq_add_one_of_orderOf_eq_four hp h4')
+            (dvd_sq_add_one_of_orderOf hp h4')
         · exact perfectCentralizerPlanes_adjointGroup_F4_six K hp (by omega)
-            (dvd_sq_sub_self_add_one_of_orderOf_eq_six hp h6)
+            (dvd_sq_sub_add_one_of_orderOf hp h6)
       ·
         exact PerfectCentralizerPlanes.of_rankLE1 hp (rankLE1_F4 K hp hpK (by omega))
   exact PerfectCentralizerPlanes.of_mulEquiv e.symm hplanes

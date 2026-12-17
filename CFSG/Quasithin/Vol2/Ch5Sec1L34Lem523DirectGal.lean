@@ -1,6 +1,8 @@
 module
 
 public import Mathlib.FieldTheory.Finite.Extension
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -9,27 +11,6 @@ namespace CFSG.Quasithin.H13.Direct523Gal
 open Polynomial
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
-
-theorem exists_pow_two_pow (σ : K ≃+* K) : ∃ i : ℕ, ∀ x : K, σ x = x ^ (2 ^ i) := by
-  let : Algebra (ZMod 2) K := ZMod.algebra K 2
-  let σa : K ≃ₐ[ZMod 2] K :=
-    { σ with
-      commutes' := fun r => by
-        have h := RingHom.ext_zmod (σ.toRingHom.comp (algebraMap (ZMod 2) K))
-          (algebraMap (ZMod 2) K)
-        exact congrArg (fun f => f r) h }
-  obtain ⟨i, hi⟩ := FiniteField.exists_forall_apply_eq_pow (ZMod 2) 2 K σa
-  refine ⟨i, fun x => ?_⟩
-  have h2 : Nat.card (ZMod 2) = 2 := by simp
-  have := hi x
-  rw [h2] at this
-  exact this
-
-omit [CharP K 2] in
-theorem pow_natCard (x : K) : x ^ Nat.card K = x := by
-  let := Fintype.ofFinite K
-  rw [Nat.card_eq_fintype_card]
-  exact FiniteField.pow_card x
 
 omit [CharP K 2] in
 theorem not_forall_pow {m : ℕ} (hm : 2 ≤ m) (hK : m < Nat.card K) :
@@ -89,7 +70,7 @@ theorem pow_four_pow {μ : K} (h : μ ^ 4 = μ) (j : ℕ) : μ ^ (4 ^ j) = μ :=
 
 theorem fix_F4_of_sq (hK : Nat.card K = 16) (σ : K ≃+* K) (hσ : ∀ x, σ (σ x) = x) :
     ∀ μ : K, μ ^ 4 = μ → σ μ = μ := by
-  obtain ⟨i, hi⟩ := exists_pow_two_pow σ
+  obtain ⟨i, hi⟩ := exists_frob_pow σ
   have hK' : Nat.card K = 2 ^ 4 := by rw [hK]; norm_num
   have e : (2 : ℕ) ^ i * 2 ^ i = 2 ^ (2 * i) := by
     rw [← pow_add]; congr 1; ring
@@ -109,7 +90,7 @@ theorem fix_F4_of_sq (hK : Nat.card K = 16) (σ : K ≃+* K) (hσ : ∀ x, σ (�
 
 theorem eq_id_of_pow_three {a : ℕ} (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ a)
     (hco : Nat.Coprime 3 a) (σ : K ≃+* K) (h3 : ∀ x, σ (σ (σ x)) = x) : ∀ x, σ x = x := by
-  obtain ⟨i, hi⟩ := exists_pow_two_pow σ
+  obtain ⟨i, hi⟩ := exists_frob_pow σ
   have e3 : (2 : ℕ) ^ i * (2 ^ i * 2 ^ i) = 2 ^ (3 * i) := by
     rw [← pow_add, ← pow_add]; congr 1; ring
   have h3' : ∀ x : K, x ^ (2 ^ (3 * i)) = x := by

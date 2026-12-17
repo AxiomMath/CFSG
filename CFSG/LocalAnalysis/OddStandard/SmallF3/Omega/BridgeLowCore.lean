@@ -5,6 +5,7 @@ public import CFSG.Foundations.Basic
 import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofX10LinOrthHigh
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.BridgeDefs
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.TypesWeir
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -19,20 +20,12 @@ open CFSG.LieType.Universal.Spin (quadPlus)
 variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V]
   {Q : QuadraticForm (ZMod 3) V}
 
-private theorem odd_card_zmod3 : Odd (Nat.card (ZMod 3)) := by
-  rw [Nat.card_eq_fintype_card, ZMod.card]
-  norm_num
-
-private theorem card_zmod3_eq_three_pow_one : Nat.card (ZMod 3) = 3 ^ 1 := by
-  rw [Nat.card_eq_fintype_card, ZMod.card]
-  norm_num
-
 theorem isQuasisimple_omegaGroup_five (hQ : Q.Nondegenerate)
     (hdim : Module.finrank (ZMod 3) V = 5) : CFSG.IsQuasisimple (omegaGroup hQ) := by
   have hQ' : Q.polarBilin.Nondegenerate := QuadraticMap.nondegenerate_polar_iff.mpr hQ
   obtain ⟨-, -, -, -, -, -, hq, -⟩ :=
     CFSG.LocalAnalysis.ComponentInitial.orthogonal_five_derived
-      (K := ZMod 3) (W := V) odd_card_zmod3 Q hQ' hdim
+      (K := ZMod 3) (W := V) odd_natCard_zmod_three Q hQ' hdim
   rw [omegaGroup_eq_commutator hQ (by omega)]
   exact hq
 
@@ -107,7 +100,7 @@ theorem isQuasisimple_omegaGroup_six_minus (hQ : Q.Nondegenerate)
     norm_num at hc
   obtain ⟨-, -, -, -, -, -, -, -, hq, -⟩ :=
     CFSG.LocalAnalysis.ComponentInitial.orthogonal_nonsplit_six_derived
-      (K := ZMod 3) (W := V) odd_card_zmod3 Q hQ' hdim hno
+      (K := ZMod 3) (W := V) odd_natCard_zmod_three Q hQ' hdim hno
   rw [omegaGroup_eq_commutator hQ (by omega)]
   exact hq
 

@@ -17,12 +17,12 @@ public import Certificates.Certificate121
 public import Certificates.Certificate122
 public import Certificates.Certificate1952
 public import Certificates.Certificate2264
-public import Certificates.Certificate2267
 public import Certificates.Certificate3951
 public import Certificates.Certificate8033
-public import Certificates.Certificate8064
 public import Certificates.Certificate13659
 public import Certificates.Certificate13660
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -55,38 +55,12 @@ private theorem rckPS_map_centralizer_eq_inf {G H : Type*} [Group G] [Group H]
       rw [map_mul, map_mul]
       exact Subgroup.mem_centralizer_iff.mp hgc' (ι x) ⟨x, hx, rfl⟩, rfl⟩
 
-private theorem rckPS_bilinIsometryGroup_map_generalLinearEquiv
-    {F : Type} [Field F] {V : Type} [AddCommGroup V] [Module F V] (B : BilinForm F V) :
-    (CFSG.LocalAnalysis.ComponentInitial.bilinIsometryGroup B).map
-        (LinearMap.GeneralLinearGroup.generalLinearEquiv F V).toMonoidHom =
-      LinearMap.BilinForm.isometryGroup B := by
-  ext g
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨u, hu, rfl⟩
-    rw [LinearMap.BilinForm.mem_isometryGroup_iff]
-    intro x y
-    change B (((LinearMap.GeneralLinearGroup.generalLinearEquiv F V) u : V →ₗ[F] V) x)
-        (((LinearMap.GeneralLinearGroup.generalLinearEquiv F V) u : V →ₗ[F] V) y) = B x y
-    rw [LinearMap.GeneralLinearGroup.generalLinearEquiv_to_linearMap]
-    exact (CFSG.LocalAnalysis.ComponentInitial.mem_bilinIsometryGroup.mp hu) x y
-  · intro h
-    have hsymm : (((LinearMap.GeneralLinearGroup.generalLinearEquiv F V).symm g :
-        V →ₗ[F] V)) = (g : V →ₗ[F] V) := by
-      rw [← LinearMap.GeneralLinearGroup.generalLinearEquiv_to_linearMap]
-      rw [MulEquiv.apply_symm_apply]
-    refine ⟨(LinearMap.GeneralLinearGroup.generalLinearEquiv F V).symm g, ?_, ?_⟩
-    · exact CFSG.LocalAnalysis.ComponentInitial.mem_bilinIsometryGroup.mpr (fun x y => by
-        rw [hsymm]
-        exact (LinearMap.BilinForm.mem_isometryGroup_iff.mp h) x y)
-    · exact MulEquiv.apply_symm_apply (LinearMap.GeneralLinearGroup.generalLinearEquiv F V) g
-
 private noncomputable def rckPS_gspIsometryGroupEquiv
     {F : Type} [Field F] {V : Type} [AddCommGroup V] [Module F V] (B : BilinForm F V) :
-    CFSG.ClassicalGroups.Alternating.Gsp B ≃* LinearMap.BilinForm.isometryGroup B :=
+    CFSG.ClassicalGroups.Alternating.Gsp B ≃* LinearMap.isometryGroup B :=
   ((LinearMap.GeneralLinearGroup.generalLinearEquiv F V).subgroupMap
       (CFSG.LocalAnalysis.ComponentInitial.bilinIsometryGroup B)).trans
-    (MulEquiv.subgroupCongr (rckPS_bilinIsometryGroup_map_generalLinearEquiv B))
+    (MulEquiv.subgroupCongr (A6Red.ggA6sp_bilinIsometryGroup_map_generalLinearEquiv B))
 
 private theorem rckPS_hom_of_inner {X : Type} [Group X] (G₀ D : Subgroup X)
     (_hDN : D ≤ Subgroup.normalizer (G₀ : Set X))
@@ -190,86 +164,6 @@ private theorem rckPS_hom_of_inner {X : Type} [Group X] (G₀ D : Subgroup X)
   intro d h
   exact hconjφ d h
 
-private theorem rckPS_card_alternatingGroup_six :
-    Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [nat_card_alternatingGroup, Nat.card_fin]
-  norm_num
-
-private theorem rckPS_simple_statedSp {K : Type} [Field K] [Finite K] [CharP K 2]
-    {n e : ℕ} (hn : 2 ≤ n) (hK : Nat.card K = 2 ^ e) (hne : (n, 2 ^ e) ≠ (2, 2)) :
-    GGA6CharTwoLie (StatedSp n K) ∧ IsSimpleGroup (StatedSp n K) := by
-  have hK2 : 2 ≤ Nat.card K := by
-    have := Finite.one_lt_card (α := K)
-    omega
-  have he : 1 ≤ e := by
-    rcases Nat.eq_zero_or_pos e with h | h
-    · subst h; simp at hK; omega
-    · exact h
-  have hadm : StatedLieAdmissible .PSp n 2 e := ⟨Nat.prime_two, he, hn, hne⟩
-  have hZ : Subgroup.center (StatedSp n K) = ⊥ :=
-    CFSG.ClassicalGroups.Symplectic.center_statedSp_eq_bot_of_charP_two (m := n) (F := K) (by omega)
-  have hmodel : StatedClassicalModel
-      (StatedSp n K ⧸ Subgroup.center (StatedSp n K)) .PSp n 2 e :=
-    CFSG.LieType.Universal.Symplectic.statedClassicalModel_center_quotient (n := n) (F := K)
-      hadm hK
-  have q : StatedSp n K ≃* (StatedSp n K ⧸ Subgroup.center (StatedSp n K)) :=
-    ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm
-  have hclass : StatedClassicalModel (StatedSp n K) .PSp n 2 e :=
-    CFSG.Open.StatedAPI.statedClassicalModel_of_mulEquiv q.symm hmodel
-  refine ⟨⟨.PSp, n, e, Or.inl ⟨by decide, hmodel⟩⟩, ?_⟩
-  exact CFSG.ClassicalGroups.Symplectic.isSimpleGroup_of_statedClassicalModel_PSp _ n 2 e hclass
-
-private theorem rckPS_simple_statedSp_one {K : Type} [Field K] [Finite K] [CharP K 2] {e : ℕ}
-    (hK : Nat.card K = 2 ^ e) (h4 : 4 ≤ Nat.card K) :
-    GGA6CharTwoLie (StatedSp 1 K) ∧ IsSimpleGroup (StatedSp 1 K) := by
-  have he : 1 ≤ e := by
-    rcases Nat.eq_zero_or_pos e with h | h
-    · subst h; simp at hK; omega
-    · exact h
-  have hne2 : (2, 2 ^ e) ≠ (2, 2) := by
-    rintro h
-    have h2 : 2 ^ e = 2 := congrArg Prod.snd h
-    rw [hK, h2] at h4
-    omega
-  have hne3 : (2, 2 ^ e) ≠ (2, 3) := by
-    rintro h
-    have h2 : 2 ^ e = 3 := congrArg Prod.snd h
-    have hdvd : 2 ∣ 2 ^ e := dvd_pow_self 2 (by omega)
-    rw [h2] at hdvd
-    norm_num at hdvd
-  have hadm : StatedLieAdmissible .PSL 2 2 e := ⟨Nat.prime_two, he, le_rfl, hne2, hne3⟩
-  have hmodel :=
-    CFSG.LieType.Universal.SpecialLinear.statedClassicalModel_center_quotient 1 K hadm hK
-  have hcenter : Subgroup.center (StatedSL 2 K) =
-      (StatedScalars (Fin 2) K).subgroupOf (StatedSL 2 K) :=
-    (Subgroup.map_center_eq (specialLinearGroupEquivStatedSL 2 K)).symm.trans
-      (map_center_eq_statedScalars 2 K)
-  let e2 : StatedSL 2 K ⧸ Subgroup.center (StatedSL 2 K) ≃*
-      Matrix.ProjectiveSpecialLinearGroup (Fin 2) K :=
-    (QuotientGroup.quotientMulEquivOfEq hcenter).trans
-      (projectiveSpecialLinearGroupEquivStatedProj 2 K).symm
-  have hmodelSL : StatedClassicalModel
-      (StatedSL 2 K ⧸ Subgroup.center (StatedSL 2 K)) .PSL 2 2 e :=
-    CFSG.Open.StatedAPI.statedClassicalModel_of_mulEquiv e2.symm hmodel
-  have hshapeSL : GGA6CharTwoLie (StatedSL 2 K) :=
-    ⟨.PSL, 2, e, Or.inl ⟨by decide, hmodelSL⟩⟩
-  have hshape : GGA6CharTwoLie (StatedSp 1 K) :=
-    GGA6CharTwoLie.of_mulEquiv
-      (CFSG.RankThree.GF2n.Stroth80.nonempty_statedSp_one_mulEquiv_statedSL_two K).some.symm hshapeSL
-  have hZ : Subgroup.center (StatedSp 1 K) = ⊥ :=
-    CFSG.ClassicalGroups.Symplectic.center_statedSp_eq_bot_of_charP_two (m := 1) (F := K) (by omega)
-  have hsub : (StatedScalars (Fin 1 ⊕ Fin 1) K).subgroupOf (StatedSp 1 K) = ⊥ := by
-    rw [← CFSG.LieType.Universal.Symplectic.center_eq 1 K, hZ]
-  have hproj : IsSimpleGroup (StatedProj (StatedSp 1 K)) :=
-    CFSG.ClassicalGroups.Symplectic.isSimpleGroup_statedProj_statedSp K 1 (by omega)
-      (Or.inl (Or.inr h4))
-  have : IsSimpleGroup
-      (StatedSp 1 K ⧸ (StatedScalars (Fin 1 ⊕ Fin 1) K).subgroupOf (StatedSp 1 K)) := hproj
-  have q : (StatedSp 1 K ⧸ (StatedScalars (Fin 1 ⊕ Fin 1) K).subgroupOf (StatedSp 1 K)) ≃*
-      StatedSp 1 K :=
-    (QuotientGroup.quotientMulEquivOfEq hsub).trans QuotientGroup.quotientBot
-  exact ⟨hshape, MulEquiv.isSimpleGroup q.symm⟩
-
 private theorem rckPS_fixer_center_bot {F : Type} [Field F] {V : Type} [AddCommGroup V]
     [Module F V] [Finite F] [CharP F 2] [FiniteDimensional F V]
     (B : BilinForm F V) (hB : B.IsAlt) (hnd : B.Nondegenerate) (W : Submodule F V)
@@ -300,7 +194,7 @@ private theorem rckPS_fixer_center_bot {F : Type} [Field F] {V : Type} [AddCommG
   have hJcardZ : Nat.card ↥J = 360 * Nat.card (Subgroup.center ↥J) := by
     obtain ⟨eA⟩ := hA6
     have h1 : Nat.card (↥J ⧸ Subgroup.center ↥J) = 360 := by
-      rw [Nat.card_congr eA.toEquiv, rckPS_card_alternatingGroup_six]
+      rw [Nat.card_congr eA.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
     calc Nat.card ↥J
         = Nat.card (↥J ⧸ Subgroup.center ↥J) * Nat.card (Subgroup.center ↥J) :=
           Subgroup.card_eq_card_quotient_mul_card_subgroup _
@@ -325,7 +219,7 @@ private theorem rckPS_fixer_center_bot {F : Type} [Field F] {V : Type} [AddCommG
     omega
   · have hZH : Subgroup.center ↥H = ⊥ := by
       have hZSp : Subgroup.center (StatedSp r F) = ⊥ :=
-        CFSG.ClassicalGroups.Symplectic.center_statedSp_eq_bot_of_charP_two (m := r) (F := F) (by omega)
+        Timmesfeld.Transvection.center_statedSp_eq_bot (n := r) (K := F) (by omega)
       have hmap := Subgroup.map_center_eq e
       rw [hZSp] at hmap
       exact (Subgroup.map_eq_bot_iff_of_injective (Subgroup.center ↥H) e.injective).mp hmap
@@ -367,7 +261,7 @@ private theorem rckPS_fixer_center_bot {F : Type} [Field F] {V : Type} [AddCommG
           calc 4 = 2 ^ 2 := by norm_num
             _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf2
         have : IsSimpleGroup (StatedSp 1 F) :=
-          (rckPS_simple_statedSp_one (K := F) hcard h4).2
+          (A6Red.ggA6ShapeSimple_statedSp_one (K := F) hcard h4).2
         exact hsimple_goal (MulEquiv.isSimpleGroup e)
     · by_cases hr2 : r = 2
       · subst hr2
@@ -404,7 +298,7 @@ private theorem rckPS_fixer_center_bot {F : Type} [Field F] {V : Type} [AddCommG
             intro h
             exact hF2 (hcard.trans (congrArg Prod.snd h))
           have : IsSimpleGroup (StatedSp 2 F) :=
-            (rckPS_simple_statedSp (K := F) (n := 2) (e := f) (by omega) hcard hne).2
+            (A6Red.ggA6ShapeSimple_statedSp (K := F) (n := 2) (e := f) (by omega) hcard hne).2
           exact hsimple_goal (MulEquiv.isSimpleGroup e)
       · have hr3 : 3 ≤ r := by omega
         have hne : (r, 2 ^ f) ≠ (2, 2) := by
@@ -412,59 +306,17 @@ private theorem rckPS_fixer_center_bot {F : Type} [Field F] {V : Type} [AddCommG
           have := congrArg Prod.fst h
           omega
         have : IsSimpleGroup (StatedSp r F) :=
-          (rckPS_simple_statedSp (K := F) (n := r) (e := f) (by omega) hcard hne).2
+          (A6Red.ggA6ShapeSimple_statedSp (K := F) (n := r) (e := f) (by omega) hcard hne).2
         exact hsimple_goal (MulEquiv.isSimpleGroup e)
-
-private theorem rckPS_fixer_orthogonal_le_centralizer
-    {F : Type} [Field F] {V : Type} [AddCommGroup V] [Module F V] [FiniteDimensional F V]
-    (B : BilinForm F V) (hB : B.IsAlt) (hnd : B.Nondegenerate)
-    (U : Submodule F V) (hU : (B.restrict U).Nondegenerate)
-    (A : Subgroup (V ≃ₗ[F] V)) (hA : A ≤ ggA6SpFixer B U) :
-    ggA6SpFixer B (B.orthogonal U) ≤ Subgroup.centralizer (A : Set (V ≃ₗ[F] V)) := by
-  intro h hh
-  rw [Subgroup.mem_centralizer_iff]
-  intro a ha
-  have hcompl : IsCompl U (B.orthogonal U) :=
-    LinearMap.BilinForm.isCompl_orthogonal_of_restrict_nondegenerate hB.isRefl hU
-  have horth : B.orthogonal (B.orthogonal U) = U :=
-    LinearMap.BilinForm.orthogonal_orthogonal hnd hB.isRefl U
-  have hhU : ∀ u ∈ U, h u ∈ U := by
-    intro u hu
-    rw [← horth, LinearMap.BilinForm.mem_orthogonal_iff]
-    intro x hx
-    have hxh : h x = x := hh.2 x hx
-    have hiso : B (h x) (h u) = B x u :=
-      LinearMap.BilinForm.mem_isometryGroup_iff.mp hh.1 x u
-    rw [hxh] at hiso
-    rw [hiso]
-    exact hB.eq_iff.mpr (hx u hu)
-  have haUorth : ∀ x ∈ B.orthogonal U, a x ∈ B.orthogonal U := by
-    intro x hx
-    rw [LinearMap.BilinForm.mem_orthogonal_iff]
-    intro u hu
-    have hafix : a u = u := (hA ha).2 u hu
-    have hiso : B (a u) (a x) = B u x :=
-      LinearMap.BilinForm.mem_isometryGroup_iff.mp (hA ha).1 u x
-    rw [hafix] at hiso
-    rw [hiso]
-    exact hx u hu
-  apply LinearEquiv.ext
-  intro v
-  change a (h v) = h (a v)
-  obtain ⟨w, hw, z, hz, hwz⟩ := Submodule.mem_sup.mp
-    (show v ∈ U ⊔ B.orthogonal U by rw [hcompl.sup_eq_top]; exact Submodule.mem_top)
-  rw [← hwz]
-  simp only [map_add, hh.2 z hz, (hA ha).2 w hw, hh.2 (a z) (haUorth z hz),
-    (hA ha).2 (h w) (hhU w hw)]
 
 private theorem rckPS_center_bot_of_component {F : Type} [Field F] {V : Type} [AddCommGroup V]
     [Module F V] [Finite F] [CharP F 2] [FiniteDimensional F V]
     (B : BilinForm F V) (hB : B.IsAlt) (hnd : B.Nondegenerate)
-    (P : Subgroup (V ≃ₗ[F] V)) (hPB : P ≤ LinearMap.BilinForm.isometryGroup B)
+    (P : Subgroup (V ≃ₗ[F] V)) (hPB : P ≤ LinearMap.isometryGroup B)
     (hodd : Odd (Nat.card P)) (hab : ∀ a ∈ P, ∀ b ∈ P, a * b = b * a)
     {f : ℕ} (hcard : Nat.card F = 2 ^ f)
     {J : Subgroup (V ≃ₗ[F] V)}
-    (hJ : IsComponentOf J (LinearMap.BilinForm.isometryGroup B ⊓
+    (hJ : IsComponentOf J (LinearMap.isometryGroup B ⊓
       Subgroup.centralizer (P : Set (V ≃ₗ[F] V))))
     (hA6 : Nonempty (↥J ⧸ Subgroup.center ↥J ≃* alternatingGroup (Fin 6)))
     (hZ : Odd (Nat.card (Subgroup.center ↥J))) :
@@ -482,10 +334,10 @@ private theorem rckPS_center_bot_of_component {F : Type} [Field F] {V : Type} [A
     have hPfixW : P ≤ ggA6SpFixer B W := by
       intro p hp
       exact ⟨hPB hp, fun v hv => hv p hp⟩
-    have hFixer_le : ggA6SpFixer B W' ≤ LinearMap.BilinForm.isometryGroup B ⊓
+    have hFixer_le : ggA6SpFixer B W' ≤ LinearMap.isometryGroup B ⊓
         Subgroup.centralizer (P : Set (V ≃ₗ[F] V)) := by
       have hcent : ggA6SpFixer B W' ≤ Subgroup.centralizer (P : Set (V ≃ₗ[F] V)) :=
-        rckPS_fixer_orthogonal_le_centralizer B hB hnd W hWnd P hPfixW
+        A6Red.ggA6SpFixer_orthogonal_le_centralizer B hB hnd W hWnd P hPfixW
       intro g hg
       exact ⟨hg.1, hcent hg⟩
     have hJcomp : IsComponentOf J (ggA6SpFixer B W') :=
@@ -517,8 +369,8 @@ theorem rck_A6_PSp_center
   have hG₀' : GGPresentsG0 G₀ (ggU .PSp n f).D .PSp n f ψ := hG₀
   obtain ⟨⟨hadm, hrk⟩, ⟨hr, hk⟩, hperf, hLie⟩ := hG₀
   have hcenterK : Subgroup.center (ggU .PSp n f).K = ⊥ :=
-    CFSG.ClassicalGroups.Symplectic.center_statedSp_eq_bot_of_charP_two (m := n)
-      (F := GaloisField 2 f) (by have := hadm.2.2.1; omega)
+    Timmesfeld.Transvection.center_statedSp_eq_bot (n := n)
+      (K := GaloisField 2 f) (by have := hadm.2.2.1; omega)
   have hkerbot : ψ.ker = ⊥ := le_bot_iff.mp (hk.trans_eq hcenterK)
   have hinj : Function.Injective ψ := by
     rw [← MonoidHom.ker_eq_bot_iff]
@@ -603,7 +455,7 @@ theorem rck_A6_PSp_center
   let F := GaloisField 2 f
   let V := Fin n ⊕ Fin n → F
   let B : BilinForm F V := CFSG.ClassicalGroups.Symplectic.spForm n F
-  let H₀ : Subgroup (V ≃ₗ[F] V) := LinearMap.BilinForm.isometryGroup B
+  let H₀ : Subgroup (V ≃ₗ[F] V) := LinearMap.isometryGroup B
   let φsp : (ggU .PSp n f).K ≃* H₀ :=
     (CFSG.ClassicalGroups.Symplectic.spEquiv (m := n) (K := F)).trans
       (rckPS_gspIsometryGroupEquiv B)
@@ -621,11 +473,11 @@ theorem rck_A6_PSp_center
       simp [ι]
   let Piso : Subgroup (V ≃ₗ[F] V) := Dhat.map ι
   let Jiso : Subgroup (V ≃ₗ[F] V) := Jg.map ι
-  have hPisoB : Piso ≤ LinearMap.BilinForm.isometryGroup B := by
+  have hPisoB : Piso ≤ LinearMap.isometryGroup B := by
     intro p hp
     rcases hp with ⟨q, -, rfl⟩
     exact (φe q).2
-  have hJiso : IsComponentOf Jiso (LinearMap.BilinForm.isometryGroup B ⊓
+  have hJiso : IsComponentOf Jiso (LinearMap.isometryGroup B ⊓
       Subgroup.centralizer (Piso : Set (V ≃ₗ[F] V))) := by
     have h := (CFSG.LocalAnalysis.ComponentInitial.isComponentOf_map_iff (f := ι) hι_inj
       (Q := Jg) (K := Subgroup.centralizer (Dhat : Set ↥G₀))).mpr hJg

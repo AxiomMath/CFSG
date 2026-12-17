@@ -2,72 +2,21 @@ module
 
 public import CFSG.ClassicalInvolution.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
 namespace CFSG.ComponentClassification.StandardRecognition
 
 open Subgroup
-open CFSG.ClassicalInvolution (orderOf_conj_eq)
 
 variable {G : Type*} [Group G]
 
 section FourGroup
 
 variable {t p : G}
-
-theorem mem_closure_pair_iff (htt : t * t = 1) (hpp : p * p = 1) (htp : t * p = p * t)
-    {x : G} : x ∈ Subgroup.closure ({t, p} : Set G) ↔ x = 1 ∨ x = t ∨ x = p ∨ x = t * p := by
-  have htt' : ∀ y, t * (t * y) = y := fun y => by rw [← mul_assoc, htt, one_mul]
-  have hpt : p * t = t * p := htp.symm
-  have hpt' : ∀ y, p * (t * y) = t * (p * y) := fun y => by rw [← mul_assoc, hpt, mul_assoc]
-  constructor
-  · intro hx
-    induction hx using Subgroup.closure_induction with
-    | mem x hx =>
-      rcases hx with rfl | rfl
-      · exact Or.inr (Or.inl rfl)
-      · exact Or.inr (Or.inr (Or.inl rfl))
-    | one => exact Or.inl rfl
-    | mul x y _ _ hx hy =>
-      rcases hx with rfl | rfl | rfl | rfl <;> rcases hy with rfl | rfl | rfl | rfl <;>
-        simp only [mul_assoc, one_mul, mul_one, htt, hpp, htt', hpt, hpt', true_or, or_true]
-    | inv x _ hx =>
-      have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_right htt
-      have hpinv : p⁻¹ = p := inv_eq_of_mul_eq_one_right hpp
-      rcases hx with rfl | rfl | rfl | rfl <;>
-        simp only [inv_one, htinv, hpinv, mul_inv_rev, hpt, true_or, or_true]
-  · rintro (rfl | rfl | rfl | rfl)
-    · exact one_mem _
-    · exact subset_closure (by simp)
-    · exact subset_closure (by simp)
-    · exact mul_mem (subset_closure (by simp)) (subset_closure (by simp))
-
-theorem commute_and_mul_self_of_mem_closure_pair (htt : t * t = 1) (hpp : p * p = 1)
-    (htp : t * p = p * t) {x y : G} (hx : x ∈ Subgroup.closure ({t, p} : Set G))
-    (hy : y ∈ Subgroup.closure ({t, p} : Set G)) : x * y = y * x ∧ x * x = 1 := by
-  have htt' : ∀ y, t * (t * y) = y := fun y => by rw [← mul_assoc, htt, one_mul]
-  have hpt : p * t = t * p := htp.symm
-  have hpt' : ∀ y, p * (t * y) = t * (p * y) := fun y => by rw [← mul_assoc, hpt, mul_assoc]
-  rw [mem_closure_pair_iff htt hpp htp] at hx hy
-  rcases hx with rfl | rfl | rfl | rfl <;> rcases hy with rfl | rfl | rfl | rfl <;>
-    simp only [mul_assoc, one_mul, mul_one, htt, hpp, htt', hpt, hpt', and_self]
-
-theorem card_closure_pair_of_involutions (htt : t * t = 1) (hpp : p * p = 1) (htp : t * p = p * t)
-    (ht1 : t ≠ 1) (hp1 : p ≠ 1) (hne : t ≠ p) :
-    Nat.card (Subgroup.closure ({t, p} : Set G)) = 4 := by
-  have hset : ((Subgroup.closure ({t, p} : Set G) : Subgroup G) : Set G) = {1, t, p, t * p} := by
-    ext x
-    simp only [SetLike.mem_coe, mem_closure_pair_iff htt hpp htp, Set.mem_insert_iff,
-      Set.mem_singleton_iff]
-  have htp1 : t * p ≠ 1 := fun h => hne (by
-    rw [eq_inv_of_mul_eq_one_right h, inv_eq_of_mul_eq_one_right htt])
-  change Nat.card ((Subgroup.closure ({t, p} : Set G) : Subgroup G) : Set G) = 4
-  rw [Nat.card_coe_set_eq, hset, Set.ncard_insert_of_notMem, Set.ncard_insert_of_notMem,
-    Set.ncard_insert_of_notMem, Set.ncard_singleton]
-  · simpa using ht1
-  · simpa [not_or] using ⟨hne, hp1⟩
-  · simpa [not_or, eq_comm] using ⟨ht1, hp1, htp1⟩
 
 theorem isElementaryAbelian_closure_pair (htt : t * t = 1) (hpp : p * p = 1)
     (htp : t * p = p * t) : CFSG.IsElementaryAbelian 2 (Subgroup.closure ({t, p} : Set G)) where
@@ -76,37 +25,12 @@ theorem isElementaryAbelian_closure_pair (htt : t * t = 1) (hpp : p * p = 1)
   exponent_dvd_p := Monoid.exponent_dvd_of_forall_pow_eq_one fun x => Subtype.ext (by
     simpa [sq] using (commute_and_mul_self_of_mem_closure_pair htt hpp htp x.2 x.2).2)
 
-theorem conj_mem_closure_pair_of_conj_mem {g : G}
-    (hgt : g * t * g⁻¹ ∈ Subgroup.closure ({t, p} : Set G))
-    (hgp : g * p * g⁻¹ ∈ Subgroup.closure ({t, p} : Set G)) {x : G}
-    (hx : x ∈ Subgroup.closure ({t, p} : Set G)) :
-    g * x * g⁻¹ ∈ Subgroup.closure ({t, p} : Set G) := by
-  have hle : Subgroup.closure ({t, p} : Set G) ≤
-      (Subgroup.closure ({t, p} : Set G)).comap (MulAut.conj g).toMonoidHom := by
-    rw [closure_le]
-    rintro y (rfl | rfl)
-    · simpa [MulAut.conj_apply] using hgt
-    · simpa [MulAut.conj_apply] using hgp
-  simpa [MulAut.conj_apply] using hle hx
-
-theorem mem_normalizer_closure_pair_of_conj_mem {g : G}
-    (h₁ : g * t * g⁻¹ ∈ Subgroup.closure ({t, p} : Set G))
-    (h₂ : g * p * g⁻¹ ∈ Subgroup.closure ({t, p} : Set G))
-    (h₃ : g⁻¹ * t * g ∈ Subgroup.closure ({t, p} : Set G))
-    (h₄ : g⁻¹ * p * g ∈ Subgroup.closure ({t, p} : Set G)) :
-    g ∈ normalizer ((Subgroup.closure ({t, p} : Set G) : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff]
-  intro x
-  refine ⟨conj_mem_closure_pair_of_conj_mem h₁ h₂, fun hx => ?_⟩
-  have := conj_mem_closure_pair_of_conj_mem (g := g⁻¹) (by simpa using h₃) (by simpa using h₄) hx
-  simpa [mul_assoc] using this
-
 theorem mulAut_closure_pair_ext (htt : t * t = 1) (hpp : p * p = 1) (htp : t * p = p * t)
     {σ τ : MulAut (Subgroup.closure ({t, p} : Set G))}
     (hσt : σ ⟨t, subset_closure (by simp)⟩ = τ ⟨t, subset_closure (by simp)⟩)
     (hσp : σ ⟨p, subset_closure (by simp)⟩ = τ ⟨p, subset_closure (by simp)⟩) : σ = τ := by
   refine MulEquiv.ext fun ⟨x, hx⟩ => ?_
-  rcases (mem_closure_pair_iff htt hpp htp).mp hx with rfl | rfl | rfl | rfl
+  rcases (mem_four_iff htt hpp htp).mp hx with rfl | rfl | rfl | rfl
   · exact (map_one σ).trans (map_one τ).symm
   · exact hσt
   · exact hσp
@@ -124,7 +48,7 @@ theorem normalizerMonoidHom_closure_pair_surjective (htt : t * t = 1) (hpp : p *
   have hpV : p ∈ V := subset_closure (by simp)
   have htpV : t * p ∈ V := mul_mem htV hpV
   have hmem : ∀ {x : G}, x ∈ V ↔ x = 1 ∨ x = t ∨ x = p ∨ x = t * p :=
-    mem_closure_pair_iff htt hpp htp
+    mem_four_iff htt hpp htp
   have hia : a⁻¹ * t * a = t := by
     calc a⁻¹ * t * a = a⁻¹ * (a * t * a⁻¹) * a := by rw [hat]
       _ = t := by group
@@ -210,8 +134,8 @@ theorem exists_swap_of_external_fusion {t p : G} {K : Subgroup G} (ht : orderOf 
     rw [this]
     exact htK
   have hp2 : orderOf p = 2 := by
-    rw [← hg, show g⁻¹ * t * g = g⁻¹ * t * g⁻¹⁻¹ by rw [inv_inv], orderOf_conj_eq, ht]
-  have hy2 : orderOf (g * t * g⁻¹) = 2 := by rw [orderOf_conj_eq, ht]
+    rw [← hg, show g⁻¹ * t * g = g⁻¹ * t * g⁻¹⁻¹ by rw [inv_inv], Monster.GMS.orderOf_conj_aux, ht]
+  have hy2 : orderOf (g * t * g⁻¹) = 2 := by rw [Monster.GMS.orderOf_conj_aux, ht]
   obtain ⟨h, hhH, hh⟩ := hext p _ hpH hpK hp2 hyH hyK hy2
   have hht : h * t = t * h := mem_centralizer_singleton_iff.mp hhH
   refine ⟨g⁻¹ * h⁻¹, ?_, ?_⟩
@@ -238,7 +162,7 @@ theorem external_involution_fusion_full_four_group_normalizer {t p : G} {K : Sub
   obtain ⟨b, hbt, hbp⟩ := exists_swap_of_external_fusion ht htK hfus hext hpH hpK hpt
   obtain ⟨g, hg⟩ := hpt
   have hp2 : orderOf p = 2 := by
-    rw [← hg, show g⁻¹ * t * g = g⁻¹ * t * g⁻¹⁻¹ by rw [inv_inv], orderOf_conj_eq, ht]
+    rw [← hg, show g⁻¹ * t * g = g⁻¹ * t * g⁻¹⁻¹ by rw [inv_inv], Monster.GMS.orderOf_conj_aux, ht]
   have htt : t * t = 1 := (sq t).symm.trans (orderOf_eq_prime_iff.mp ht).1
   have hpp : p * p = 1 := (sq p).symm.trans (orderOf_eq_prime_iff.mp hp2).1
   have htp : t * p = p * t := (mem_centralizer_singleton_iff.mp hpH).symm
@@ -257,7 +181,7 @@ theorem external_involution_fusion_full_four_group_normalizer {t p : G} {K : Sub
     · rw [eq_inv_of_mul_eq_one_right h, inv_eq_of_mul_eq_one_right htt]
   obtain ⟨h, hhH, hh⟩ := hext p (t * p) hpH hpK hp2 htpH htpK htp2
   have hht : h * t = t * h := mem_centralizer_singleton_iff.mp hhH
-  refine ⟨card_closure_pair_of_involutions htt hpp htp ht1 hp1 hne,
+  refine ⟨Monster.B.GSide.natCard_closure_pair htt hpp htp ht1 hp1 hne,
     isElementaryAbelian_closure_pair htt hpp htp,
     normalizerMonoidHom_closure_pair_surjective htt hpp htp ht1 hp1 hne (a := h⁻¹) ?_ ?_ hbt hbp,
     fun n => ?_⟩

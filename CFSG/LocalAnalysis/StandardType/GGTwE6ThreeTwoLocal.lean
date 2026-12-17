@@ -103,7 +103,7 @@ theorem eq_bot_of_isPGroup_two_of_tFrame {n : ℕ} (hn : 1 ≤ n)
   have hVpow : ∀ r ∈ D.V0, r ^ 3 = 1 := by
     rintro r ⟨-, v, hv, hrv⟩
     obtain ⟨t, -, ht3, htv⟩ := hgood.inner v hv
-    have hrt : r = t := CFSG.mulAut_conj_injective hgood.center (hrv.trans htv.symm)
+    have hrt : r = t := conj_injective_of_center_bot hgood.center (hrv.trans htv.symm)
     rwa [hrt]
   have hVE : IsElemAbelian 3 D.V0 := by
     refine ⟨⟨⟨fun a b => Subtype.ext (hgood.torus.1 a a.2.1 b b.2.1)⟩⟩, hVpow⟩

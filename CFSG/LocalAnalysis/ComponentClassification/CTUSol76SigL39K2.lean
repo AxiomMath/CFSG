@@ -20,7 +20,7 @@ theorem isInvolutionCoreFreeInv_coreQuot_of_pRank_le_two
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hO : pPrimeCore 2 (coreQuot K) = ⊥ :=
     CFSG.pPrimeCore_quotient_pPrimeCore_eq_bot (G := ↥K) 2
-  obtain ⟨τ, hτ, hτ2⟩ := exists_orderOf_eq_two_mem_center hO hZ
+  obtain ⟨τ, hτ, hτ2⟩ := GH74.Uniqueness.SU.K.R6.exists_central_involution hO hZ
   have hr : CFSG.pRank 2 (coreQuot K) = 2 := by
     rw [FooteLit.pRank_quotient_pPrimeCore, pRank_coe_eq]
     have := two_le_pRank_of_mem_solomonKStar hK.2

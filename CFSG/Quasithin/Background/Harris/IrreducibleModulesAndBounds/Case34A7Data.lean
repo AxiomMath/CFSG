@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.Harris.IrreducibleModulesAndBounds.Case34A7Rank
 public import CFSG.Quasithin.Background.Harris.IrreducibleModulesAndBounds.Case34A7Class
 public import CFSG.Quasithin.Background.Harris.IrreducibleModulesAndBounds.Exclusion
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -27,10 +29,6 @@ theorem exists_equiv_of_center_bot {L : Subgroup (GLV V)} (hZ : Subgroup.center 
     rw [QuotientGroup.eq, hZ, Subgroup.mem_bot] at h1
     exact (inv_mul_eq_one.1 h1)
   exact ⟨MulEquiv.ofBijective ρ ⟨hinj, hρsurj⟩, fun l => rfl⟩
-
-theorem orderOf_two_zmod_five : orderOf (2 : ZMod 5) = 4 := by
-  rw [orderOf_eq_iff (by norm_num)]
-  decide
 
 theorem four_le_finrank {L : Subgroup (GLV V)}
     (e : (↥L ⧸ Subgroup.center ↥L) ≃* alternatingGroup (Fin 7)) :
@@ -74,13 +72,13 @@ theorem data {Γ A L : Subgroup (GLV V)} {m : ℕ} (h : G93Hyp Γ A L L m)
   let ι : ↥(toMulSub L) ≃* ↥(alternatingGroup (Fin 7)) := (toMulSubEquiv L).symm.trans f
   have hirr := isIrrOn_toMulSub h.H_irr
   have hL : toMulSub L ≠ ⊥ :=
-    ne_bot_of_isQuasisimple (isQuasisimple_toMulSub h.L_comp.2.2)
+    LocalAnalysis.RankThreeTheoremC.Generic41Spor.a10t1_sub_quasi_ne_bot (isQuasisimple_toMulSub h.L_comp.2.2)
   have hfix := fixV_eq_bot_of_irr hirr hL
   let : Module (ZMod 2) (Additive (Multiplicative V)) :=
     AddCommGroup.zmodModule (n := 2) fun x => by
       have h3 : Additive.toMul (2 • x) = 1 := by
         rw [toMul_nsmul]
-        exact multiplicative_sq_eq_one _
+        exact LocalAnalysis.WeakClosure81.multiplicative_sq_eq_one _
       exact toMul_eq_one.1 h3
   have hirr' : ∀ J : Subgroup (Multiplicative V), (∀ l ∈ toMulSub L, ∀ v ∈ J, l v ∈ J) →
       J = ⊥ ∨ J = ⊤ := hirr.2
@@ -108,7 +106,7 @@ theorem data {Γ A L : Subgroup (GLV V)} {m : ℕ} (h : G93Hyp Γ A L L m)
       { toFun := B
         map_add' := B.map_add
         map_smul' := fun c u => by
-          rcases zmod2_eq_zero_or_one c with rfl | rfl
+          rcases zmod2_cases c with rfl | rfl
           · simp
           · simp }
     have hβ : ∀ u, β u = Multiplicative.toAdd

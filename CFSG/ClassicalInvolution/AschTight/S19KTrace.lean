@@ -40,11 +40,4 @@ theorem trace_eq_of_conj [Finite F] (hodd : Odd (Nat.card F)) (h5 : 5 ≤ Nat.ca
 theorem trace_traceSL (c : F) : ((traceSL c : SL(2, F)) : Matrix (Fin 2) (Fin 2) F).trace = c := by
   simp [traceSL, Matrix.trace_fin_two]
 
-theorem trace_inv (A : SL(2, F)) :
-    ((A⁻¹ : SL(2, F)) : Matrix (Fin 2) (Fin 2) F).trace =
-      ((A : SL(2, F)) : Matrix (Fin 2) (Fin 2) F).trace := by
-  rw [Matrix.SpecialLinearGroup.coe_inv, Matrix.adjugate_fin_two, Matrix.trace_fin_two,
-    Matrix.trace_fin_two]
-  simp [add_comm]
-
 end CFSG.ClassicalInvolution.Disconnected.AschTight.S19K

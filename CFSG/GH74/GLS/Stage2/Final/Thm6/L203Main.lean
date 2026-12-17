@@ -7,6 +7,9 @@ public import CFSG.GH74.GLS.Stage2.Final.Thm6.L203Conj
 public import CFSG.GH74.GLS.Stage2.Final.Thm6.Lemmas1
 import CFSG.GH74.GLS.Stage2.Local.P27.QIdArith
 public import CFSG.GH74.GLS.Stage2.Final.Thm6.L203Core
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -32,14 +35,6 @@ namespace CFSG.GH74.GLS.Stage2.Final.Thm6.L203
       ∃ x : G, orderOf x = 2 ∧ ¬ IsConj z x ∧ FullCL4 x q ∧ HasNormal2Compl (CxK x (Jx x))
 
 section Abstract
-
-theorem isPerfect_of_equiv {A B : Type} [Group A] [Group B] (e : A ≃* B) (h : Group.IsPerfect A) :
-    Group.IsPerfect B :=
-  Group.IsPerfect.ofSurjective (f := e.toMonoidHom) e.surjective
-
-theorem isSolvable_of_equiv' {A B : Type} [Group A] [Group B] (e : A ≃* B) (h : Group.IsSolvable A) :
-    Group.IsSolvable B :=
-  Group.isSolvable_of_surjective (f := e.toMonoidHom) e.surjective
 
 theorem eq_bot_of_normal_odd {Y : Type} [Group Y] [Finite Y] [IsSimpleGroup Y]
     (hns : ¬ Group.IsSolvable Y) (N : Subgroup Y) [N.Normal] (hodd : Odd (Nat.card N)) : N = ⊥ := by
@@ -191,10 +186,6 @@ theorem card_L2_sq_not_dvd {q : ℕ} (hq : Odd q) (hq5 : 5 ≤ q) :
       _ ≤ q ^ 2 * (2 * a * a + 2 * a) := Nat.mul_le_mul_left _ (by nlinarith)
   omega
 
-theorem card_A7 : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  decide
-
 end Arith
 
 section TypeAB
@@ -228,7 +219,7 @@ theorem not_dvd_card_of_fullCL4 {t : G} {q : ℕ} (hq : Odd q) (hq5 : 5 ≤ q) (
   · rw [Stage2.Local.P27.QId.card_isL2 (hq.pow (n := 2)) hL2]
     exact card_L2_sq_not_dvd hq hq5
   · subst hq5'
-    rw [Nat.card_congr f.toEquiv, card_A7]
+    rw [Nat.card_congr f.toEquiv, card_alt7]
     norm_num
 
 theorem typeA_false {t : G} {q : ℕ}
@@ -285,7 +276,7 @@ theorem typeB_false {t : G} {q : ℕ}
   have hIXs : IsSimpleGroup ↥(I.subgroupOf (centralizer ({t} : Set G))) :=
     eI.isSimpleGroup_congr.2 hIsimple
   have hIXns : ¬ Group.IsSolvable ↥(I.subgroupOf (centralizer ({t} : Set G))) :=
-    fun h => hInsI (isSolvable_of_equiv' eI h)
+    fun h => hInsI (ff_solvable_congr eI h)
   have hIXp : Group.IsPerfect ↥(I.subgroupOf (centralizer ({t} : Set G))) :=
     isPerfect_of_simple_nonsolvable hIXns
   have hIodd := noOdd_of_simple (I.subgroupOf (centralizer ({t} : Set G))) hIXns
@@ -384,7 +375,7 @@ theorem lemma20_3_of_parts
         rw [Subgroup.mem_center_iff]
         intro e
         exact (Subtype.ext (hcomm (e : G) e.2).symm)
-      rw [center_eq_bot_of_simple hEn', Subgroup.mem_bot] at hcen
+      rw [center_eq_bot_of_nonabelian hEn', Subgroup.mem_bot] at hcen
       exact congrArg Subtype.val hcen
     have hB : Group.IsSolvable ↥(M ⊓ centralizer ((Em M : Subgroup G) : Set G)) := by
       have hle : M ⊓ centralizer ((Em M : Subgroup G) : Set G) ≤ pPrimeCoreOf 2 M := by

@@ -40,10 +40,10 @@ theorem exists_sylow_le_of_cover {X : Type*} [Group X] [Finite X] (p : ℕ) [Fac
   have ha0 : Nat.card (X ⧸ O) ≠ 0 := Nat.card_pos.ne'
   have hO0 : Nat.card O ≠ 0 := Nat.card_pos.ne'
   have hv1 : (Nat.card N).factorization p = (Nat.card (X ⧸ O)).factorization p := by
-    rw [← hcard1, Nat.factorization_mul hker0 ha0, Finsupp.add_apply,
+    rw [← hcard1, Nat.factorization_mul hker0 ha0, add_apply,
       Nat.factorization_eq_zero_of_not_dvd hker, zero_add]
   have hv2 : (Nat.card X).factorization p = (Nat.card (X ⧸ O)).factorization p := by
-    rw [← hcard2, Nat.factorization_mul ha0 hO0, Finsupp.add_apply,
+    rw [← hcard2, Nat.factorization_mul ha0 hO0, add_apply,
       Nat.factorization_eq_zero_of_not_dvd hOp, add_zero]
   have hcardP : Nat.card (P₀.map N.subtype) = p ^ (Nat.card X).factorization p := by
     rw [Subgroup.card_map_of_injective N.subtype_injective, Sylow.card_eq_multiplicity, hv1, hv2]

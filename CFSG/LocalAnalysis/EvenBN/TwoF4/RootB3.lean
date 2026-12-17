@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.TwoF4.RootS3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -222,7 +224,7 @@ variable {h : Setup G} (d : LevelOneData h)
   carrier := {x | x ∈ centralizer (h.S₃ : Set G) ∧ x ∈ centralizer (d.B1 : Set G) ∧
     ⁅x, h.t⁆ ∈ h.S₃}
   mul_mem' := fun {x y} hx hy => ⟨mul_mem hx.1 hy.1, mul_mem hx.2.1 hy.2.1, by
-    rw [commutatorElement_mul_left_eq]
+    rw [commutatorElement_mul_left_eq_conj_mul]
     have hc : x * ⁅y, h.t⁆ * x⁻¹ = ⁅y, h.t⁆ := by
       rw [← mem_centralizer_iff.1 hx.1 _ hy.2.2, mul_inv_cancel_right]
     rw [hc]
@@ -237,7 +239,7 @@ variable {h : Setup G} (d : LevelOneData h)
 
 theorem comm_t_mul_B3 {x y : G} (hx : x ∈ d.B3) (hy : y ∈ d.B3) :
     ⁅x * y, h.t⁆ = ⁅x, h.t⁆ * ⁅y, h.t⁆ := by
-  rw [commutatorElement_mul_left_eq, ← mem_centralizer_iff.1 hx.1 _ hy.2.2,
+  rw [commutatorElement_mul_left_eq_conj_mul, ← mem_centralizer_iff.1 hx.1 _ hy.2.2,
     mul_inv_cancel_right, h.S₃_comm hy.2.2 hx.2.2]
 
 theorem comm_t_inv_B3 {x : G} (hx : x ∈ d.B3) : ⁅x⁻¹, h.t⁆ = ⁅x, h.t⁆⁻¹ := by
@@ -290,8 +292,8 @@ theorem conj_Kp_mem_B3 {k : G} (hk : k ∈ h.Kp) {x : G} (hx : x ∈ d.B3) :
   have hk1 := d.Kp_le_normalizer_B1 hk
   have hkt : k * h.t * k⁻¹ = h.t := by
     rw [mem_centralizer_singleton_iff.1 hkC, mul_inv_cancel_right]
-  refine ⟨(mem_normalizer_iff.1 (mem_normalizer_centralizer hk3) x).1 hx.1,
-    (mem_normalizer_iff.1 (mem_normalizer_centralizer hk1) x).1 hx.2.1, ?_⟩
+  refine ⟨(mem_normalizer_iff.1 (mem_normalizer_centralizer_of_mem hk3) x).1 hx.1,
+    (mem_normalizer_iff.1 (mem_normalizer_centralizer_of_mem hk1) x).1 hx.2.1, ?_⟩
   have e : ⁅k * x * k⁻¹, h.t⁆ = k * ⁅x, h.t⁆ * k⁻¹ := by
     calc ⁅k * x * k⁻¹, h.t⁆ = ⁅k * x * k⁻¹, k * h.t * k⁻¹⁆ := by rw [hkt]
       _ = k * ⁅x, h.t⁆ * k⁻¹ := by simp only [commutatorElement_def]; group
@@ -465,7 +467,7 @@ theorem comm_W7_WA9_mem {x y : G} (hx : x ∈ d.W7) (hy : y ∈ d.WA .i9) :
       rw [d.comm_t_mul_A1 hz.1 (inv_mem (hlam c)).1, d.comm_t_inv_A1 (hlam c).1, hzc, hlamt,
         mul_inv_cancel])
   have hred : ∀ {v z : G}, v ∈ h.S₃ → z ∈ d.B3 → ⁅x, v * z⁆ = ⁅x, z⁆ := fun {v z} hv hz => by
-    rw [commutatorElement_mul_right_eq, commutatorElement_eq_one_iff_mul_comm.2
+    rw [commutatorElement_mul_right', commutatorElement_eq_one_iff_mul_comm.2
       (mem_centralizer_iff.1 hxB.1 v hv).symm, one_mul,
       h.S₃_comm hv (d.comm_mem_S₃ hxB hz), mul_inv_cancel_right]
   have hΨ : ∀ c, ⁅x, lam c⁆ ∈ h.S₃ := fun c => d.comm_mem_S₃ hxB (hlB c)
@@ -480,7 +482,7 @@ theorem comm_W7_WA9_mem {x y : G} (hx : x ∈ d.W7) (hy : y ∈ d.WA .i9) :
       rwa [mul_inv_rev, inv_inv] at this
     have e1 : lam (c + c') = (lam (c + c') * (lam c * lam c')⁻¹) * (lam c * lam c') := by group
     rw [e1, hred (h.V_le_S₃ (by decide) hv) (mul_mem (hlB c) (hlB c')),
-      commutatorElement_mul_right_eq, ← mem_centralizer_iff.1 (hlB c).1 _ (hΨ c'),
+      commutatorElement_mul_right', ← mem_centralizer_iff.1 (hlB c).1 _ (hΨ c'),
       mul_inv_cancel_right]
   have hequiv : ∀ t : h.Kˣ × h.Kˣ, torusPair h.a t ∈ torusHi h.K h.a .i7 → ∀ c,
       ⁅x, lam ((rootChar h.K h.a .i9 t : h.K) * c)⁆ =
@@ -505,7 +507,7 @@ theorem comm_W7_WA9_mem {x y : G} (hx : x ∈ d.W7) (hy : y ∈ d.WA .i9) :
         (lam ((rootChar h.K h.a .i9 t : h.K) * c) * (b * lam c * b⁻¹)⁻¹) *
           (b * lam c * b⁻¹) := by group
     rw [e1, hred (h.V_le_S₃ (by decide) hv) (d.WA_le_B3 (Or.inl rfl) hz),
-      commutatorElement_conj_of_commute hxb]
+      conj_comm_central hxb]
   have hΨR : ∀ c, ⁅x, lam c⁆ ∈ h.R₁ :=
     h.mem_R₁_of_equivariant_S₃ (j := .i9) (by decide) hΨ hadd hequiv
   have hrow : ∀ {k : Idx}, k.isR1 = true → Idx.brace .i7 .i9 ≠ Idx.brace .i7 k → ∀ c,
@@ -721,9 +723,9 @@ theorem B3_inf_centralizer_S₄ : d.B3 ⊓ centralizer (h.S₄ : Set G) = d.B2 :
     (h.V_le_CH rfl (Or.inl rfl)) hv10
   have e12' : ⁅w₁₂, h.t⁆ = v₁₂ := by
     rw [commutatorElement_def, e12, ← h.mul_t_comm (h.V12_le_L hv12), mul_inv_cancel_right]
-  have h11B : w₁₁ ∈ d.B2 := mem_sup_right (d.W11_le_B1 hw11)
-  have h12B : w₁₂ ∈ d.B2 := mem_sup_right (d.W12_le_B1 hw12)
-  have h10B : w₁₀ ∈ d.B2 := mem_sup_left hw10
+  have h11B : w₁₁ ∈ d.B2 := Subgroup.mem_sup_right (d.W11_le_B1 hw11)
+  have h12B : w₁₂ ∈ d.B2 := Subgroup.mem_sup_right (d.W12_le_B1 hw12)
+  have h10B : w₁₀ ∈ d.B2 := Subgroup.mem_sup_left hw10
   have hwB : w₁₁ * w₁₂ * w₁₀ ∈ d.B2 := mul_mem (mul_mem h11B h12B) h10B
   have hB := fun {z} (hz : z ∈ d.B2) => d.B2_le_B3 hz
   have hwt : ⁅w₁₁ * w₁₂ * w₁₀, h.t⁆ = ⁅x, h.t⁆ := by
@@ -738,8 +740,8 @@ theorem B3_inf_centralizer_S₄ : d.B3 ⊓ centralizer (h.S₄ : Set G) = d.B2 :
 
 theorem Kp_le_normalizer_B2 : h.Kp ≤ normalizer (d.B2 : Set G) := fun k hk => by
   rw [← d.B3_inf_centralizer_S₄]
-  exact mem_normalizer_inf (d.Kp_le_normalizer_B3 hk)
-    (mem_normalizer_centralizer (h.Kp_le_normalizer_S₂_S₃_S₄.2.2 hk))
+  exact mem_normalizer_inf_of_mem (d.Kp_le_normalizer_B3 hk)
+    (mem_normalizer_centralizer_of_mem (h.Kp_le_normalizer_S₂_S₃_S₄.2.2 hk))
 
 end LevelOneData
 

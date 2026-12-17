@@ -8,6 +8,9 @@ import CFSG.RankThree.PartTwo.KFacts.K72SylowL3
 import CFSG.RankThree.PartTwo.Sec4.LThreePiAct
 import CFSG.RankThree.PartTwo.Sec14.Item148Res4ProofA10
 import CFSG.RankThree.PartTwo.Sec13.Item13Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Coset.Card_3
 
 public section
 
@@ -150,7 +153,7 @@ theorem step148KTypeSigmaThree_of (hKF : KF148InnerSection) : Step148KTypeSigmaT
   have hcardT : Nat.card ↥T = Nat.card ↥(A ⊓ K) := by
     rw [hT, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hRP).toEquiv]
     exact Nat.card_congr (MonoidHom.ofInjective hιinj).toEquiv.symm
-  have hAK3 : Nat.card ↥(A ⊓ K) ≤ 3 := hcardT ▸ card_le_three_of_isCyclic hT3
+  have hAK3 : Nat.card ↥(A ⊓ K) ≤ 3 := hcardT ▸ Quasithin.card_le_three_OrbI151c hT3
   have hN : A ⊓ K ≤ Subgroup.normalizer (Subgroup.zpowers e : Set G) := by
     intro a ha
     refine Subgroup.centralizer_le_normalizer (Subgroup.zpowers e : Set G) ?_
@@ -158,7 +161,7 @@ theorem step148KTypeSigmaThree_of (hKF : KF148InnerSection) : Step148KTypeSigmaT
     intro y hy
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
     exact (Commute.zpow_left (hAc e he a ha.1) k).eq
-  have hdvd := card_sup_dvd_of_le_normalizer (Subgroup.zpowers e) (A ⊓ K) hN
+  have hdvd := GroupTheory.CoprimeActionSupport.NormalizingJoinCardDividesProduct.card_dvd_product (Subgroup.zpowers e) (A ⊓ K) hN
   rw [← hAeq] at hdvd
   have he3 : Nat.card (Subgroup.zpowers e) ≤ 3 := by
     rw [Nat.card_zpowers]

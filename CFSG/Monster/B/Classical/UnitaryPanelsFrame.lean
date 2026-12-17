@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherPairExtension
+import CFSG.Mathlib.LinearAlgebra.GeneralLinearGroup.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.GeneralLinearGroup.Basic
 
 public section
 
@@ -99,8 +101,8 @@ theorem exists_frame_of_flag [FiniteDimensional K V] (hB : B.IsSymm) (hBl : B.Se
       H = Submodule.span K {e 0, e 1} ∧ T = Submodule.span K {e 0, e 1, e 2} := by
   have hsymm : ∀ x y, B y x = h.bar (B x y) := fun x y => (hB.eq x y).symm
   obtain ⟨a₁, ha₁0, hRa⟩ := exists_eq_span_singleton_of_finrank_eq_one hR
-  obtain ⟨a₂, ha₂H, ha₂R⟩ := IsConcreteLE.exists_of_lt hRH
-  obtain ⟨a₃, ha₃T, ha₃H⟩ := IsConcreteLE.exists_of_lt hHT
+  obtain ⟨a₂, ha₂H, ha₂R⟩ := exists_mem_notMem_of_lt hRH
+  obtain ⟨a₃, ha₃T, ha₃H⟩ := exists_mem_notMem_of_lt hHT
   have ha₁R : a₁ ∈ R := hRa ▸ Submodule.mem_span_singleton_self a₁
   have ha₁H : a₁ ∈ H := hRH.le ha₁R
   have ha₁T : a₁ ∈ T := hHT.le ha₁H
@@ -284,7 +286,7 @@ theorem center_eq_smul [FiniteDimensional K V] (hB : B.IsSymm) (hBl : B.Separati
   have h00 := hα (.inl 0)
   rw [h0, zero_smul] at h00
   apply w.ne_zero (.inl 0)
-  have hinv := generalLinearGroup_apply_inv_apply (z : LinearMap.GeneralLinearGroup K V)⁻¹
+  have hinv := coe_apply_inv_apply (z : LinearMap.GeneralLinearGroup K V)⁻¹
     (w (.inl 0))
   rw [inv_inv, ← hzl, h00, map_zero] at hinv
   exact hinv.symm

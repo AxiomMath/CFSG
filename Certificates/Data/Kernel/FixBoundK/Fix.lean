@@ -153,3 +153,10 @@ abbrev FixD := List Nat × List Nat × List Nat × List (List Nat)
 end CFSG.KC.FixBoundK
 
 end
+
+namespace CFSG.KC.FixBoundK
+
+public theorem withN_eq {α : Type} (y : Nat) (k : Nat → α) : withN y k = k y := by
+  cases y <;> rfl
+
+end CFSG.KC.FixBoundK

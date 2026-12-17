@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGKGAdjDefs
 public import CFSG.LocalAnalysis.StandardType.GGE6ThreeModelHoldsE
 public import CFSG.LocalAnalysis.StandardType.GGE6ThreeModelKGFrameAux
 public import CFSG.LocalAnalysis.StandardType.GGE6ThreeModelAbelianLift
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -109,7 +110,7 @@ theorem kgFrame_core {K : Type} [Field K] [Finite K] [CharP K 2] {ζ : Kˣ} (hζ
   have hDH : D.H = (hatAut Tag.E6 K).range := rfl
   have hgood : D.Good := eFrame_good hζo hζ
   have hZ : ψ₀.ker = Subgroup.center L' :=
-    BstarDesc.ker_eq_center hψ₀ hker (eFrame_center (K := K))
+    ComponentClassification.RankTwoL3Four.ker_eq_center hψ₀ hker (eFrame_center (K := K))
   let ρ : MulAut L' →* MulAut ↥(adjointGroup Tag.E6 K) := BstarDesc.descAut hψ₀ hZ
   have hρ : ∀ a l, ρ a (ψ₀ l) = ψ₀ (a l) := fun a l => BstarDesc.descAut_apply hψ₀ hZ a l
   have hρinj : Function.Injective ρ := BstarDesc.descAut_injective hψ₀ hZ hperf

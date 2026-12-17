@@ -3,7 +3,6 @@ module
 public meta import CFSG.RankThree.Native.ONSevenArrays
 public meta import Certificates.Kernel.Sporadic.RawGen
 public meta import CFSG.Certificates.NativeSchreierCard
-public meta import CFSG.Sporadic.Schreier.ONCheckChain
 public import Certificates.Kernel.Sporadic.RawGen
 public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 public import Mathlib.Data.Nat.Totient

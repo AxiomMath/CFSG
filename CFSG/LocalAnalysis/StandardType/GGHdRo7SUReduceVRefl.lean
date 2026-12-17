@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.StandardType.GGHdRo7SULinDefs
 public import CFSG.RankThree.PartOne.S12.Sec138LocLinear
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.LinearCombination
+import CFSG.Mathlib.Data.Finset.Card
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Data.Fintype.Card
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent_5
 
 public section
 
@@ -14,15 +18,9 @@ open CFSG.RankThree.PartOne.ReflF
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-theorem hdRo7SUReduceVAux_two_ne_zero : (2 : ZMod 3) ≠ 0 := by decide +revert
-
-theorem hdRo7SUReduceVAux_neg_one_ne_zero : (-1 : ZMod 3) ≠ 0 := by decide +revert
-
-theorem hdRo7SUReduceVAux_neg_two_ne_zero : (-2 : ZMod 3) ≠ 0 := by decide +revert
-
 theorem hdRo7SUReduceVAux_reflData {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [Module.Finite (ZMod 3) V] (r : V ≃ₗ[ZMod 3] V)
     (hr : GGLinRefl (p := 3) r) : ∃ (u : V) (φ : V →ₗ[ZMod 3] ZMod 3), ReflData r u φ := by
-  have h2 : (2 : ZMod 3) ≠ 0 := hdRo7SUReduceVAux_two_ne_zero
+  have h2 : (2 : ZMod 3) ≠ 0 := two_ne_zero_z3
   have hrank : Module.finrank (ZMod 3) (LinearMap.range (Nop r)) = 1 := by
     have h : Nop r = -(r.toLinearMap - LinearMap.id) := by
       ext x; simp [Nop]
@@ -53,7 +51,7 @@ theorem hdRo7SUReduceVAux_swap_reflData {V : Type} [AddCommGroup V] [Module (ZMo
       intro p
       rw [LinearMap.sub_apply, LinearMap.id_apply, LinearMap.smulRight_apply,
         LinearMap.sub_apply]
-      simp only [LinearEquiv.coe_coe, Module.Basis.equiv_apply]
+      simp only [LinearEquiv.coe_toLinearMap, Module.Basis.equiv_apply]
       by_cases hpi : p = i
       · rw [hpi, Equiv.swap_apply_left]
         rw [hdRo7SUReduceVAux_coord_basis b i i, hdRo7SUReduceVAux_coord_basis b j i,
@@ -110,7 +108,7 @@ theorem hdRo7SUReduceVAux_sq_transv {V : Type} [AddCommGroup V] [Module (ZMod 3)
   have hφ0 : φ ≠ 0 := by
     intro h
     rw [h] at hr
-    exact hdRo7SUReduceVAux_two_ne_zero hr.pair.symm
+    exact two_ne_zero_z3 hr.pair.symm
   constructor
   · have hmap : ((t * r) ^ 2 : V ≃ₗ[ZMod 3] V).toLinearMap - LinearMap.id =
         (-(ψ u)) • φ.smulRight k := by
@@ -175,14 +173,6 @@ theorem hdRo7SUReduceVAux_coord_ones {V : Type} [AddCommGroup V] [Module (ZMod 3
   rw [SUOnes, map_sum]
   simp [Module.Basis.coord_apply, Module.Basis.repr_self]
 
-theorem hdRo7SUReduceVAux_exists_notMem {m : ℕ} {s : Finset (Fin m)} (h : s.card < m) :
-    ∃ k, k ∉ s := by
-  by_contra hc
-  push Not at hc
-  have hs : s = Finset.univ := Finset.eq_univ_iff_forall.mpr hc
-  rw [hs, Finset.card_univ, Fintype.card_fin] at h
-  exact absurd h (lt_irrefl m)
-
 theorem hdRo7SUReduceVAux_indep_of_two_coords {V : Type} [AddCommGroup V] [Module (ZMod 3) V] {m : ℕ} [NeZero m]
     (b : Module.Basis (Fin m) (ZMod 3) V)
     {w0 wl : V} {k : Fin m} (_hk : k ≠ 0) {A0 B0 c : ZMod 3}
@@ -239,7 +229,7 @@ theorem hdRo7SUReduceVAux_second_form_not_refl {V : Type} [AddCommGroup V] [Modu
     intro h
     exact hm3 ((CharP.cast_eq_zero_iff (ZMod 3) 3 m).mp h)
   have hc : (2 / (m : ZMod 3)) ≠ 0 :=
-    div_ne_zero hdRo7SUReduceVAux_two_ne_zero hm_ne
+    div_ne_zero two_ne_zero_z3 hm_ne
   have hcm : (m : ZMod 3) * (2 / (m : ZMod 3)) = 2 := by
     rw [mul_comm]; exact div_mul_cancel₀ 2 hm_ne
   have hcx : r (SUOnes 3 b) = SUOnes 3 b := by
@@ -298,7 +288,7 @@ theorem hdRo7SUReduceVAux_second_form_not_refl {V : Type} [AddCommGroup V] [Modu
   · have hcard : ({z, o, σ o} : Finset (Fin m)).card < m := by
       have := hdRo7SUReduceVAux_card_three z o (σ o)
       omega
-    obtain ⟨k, hk⟩ := hdRo7SUReduceVAux_exists_notMem hcard
+    obtain ⟨k, hk⟩ := exists_not_mem hcard
     have hkz : k ≠ z := fun h => hk (by rw [h]; simp)
     have hko : k ≠ o := fun h => hk (by rw [h]; simp)
     have hkσo : k ≠ σ o := fun h => hk (by rw [h]; simp)
@@ -326,13 +316,13 @@ theorem hdRo7SUReduceVAux_second_form_not_refl {V : Type} [AddCommGroup V] [Modu
       have h1 := Finset.card_insert_le z ({σ z} : Finset (Fin m))
       have h2 : ({σ z} : Finset (Fin m)).card ≤ 1 := by simp
       omega
-    obtain ⟨l, hl⟩ := hdRo7SUReduceVAux_exists_notMem hcard
+    obtain ⟨l, hl⟩ := exists_not_mem hcard
     have hlz : l ≠ z := fun h => hl (by rw [h]; simp)
     have hlσz : l ≠ σ z := fun h => hl (by rw [h]; simp)
     have hcard2 : ({z, σ z, l, σ l} : Finset (Fin m)).card < m := by
       have := hdRo7SUReduceVAux_card_four z (σ z) l (σ l)
       omega
-    obtain ⟨k, hk⟩ := hdRo7SUReduceVAux_exists_notMem hcard2
+    obtain ⟨k, hk⟩ := exists_not_mem hcard2
     have hkz : k ≠ z := fun h => hk (by rw [h]; simp)
     have hkj : k ≠ σ z := fun h => hk (by rw [h]; simp)
     have hkl : k ≠ l := fun h => hk (by rw [h]; simp)
@@ -354,7 +344,7 @@ theorem hdRo7SUReduceVAux_second_form_not_refl {V : Type} [AddCommGroup V] [Modu
       (by rw [hw z k, ite_eq_right hkj, ite_eq_right hkz]; ring)
       (by rw [hw l k, ite_eq_right hkσl, ite_eq_right hkl]; ring)
       (by have : (2 / (m : ZMod 3)) - 1 - 2 / (m : ZMod 3) = -1 := by ring
-          rw [this]; exact hdRo7SUReduceVAux_neg_one_ne_zero) hc
+          rw [this]; exact FrameRoute.UnitaryModel.zmod3_neg_one_ne_zero) hc
     exact contra (w z) (w l) hind (hmem z) (hmem l)
 
 theorem hdRo7SUReduceVAux_phi_const_of_root_const {V : Type} [AddCommGroup V] [Module (ZMod 3) V] {m : ℕ} (b : Module.Basis (Fin m) (ZMod 3) V)

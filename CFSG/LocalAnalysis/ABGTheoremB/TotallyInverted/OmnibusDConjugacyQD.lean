@@ -20,8 +20,6 @@ public import CFSG.CharacterTheory.Semidihedral.NormalForm
 public import CFSG.CharacterTheory.Semidihedral.KleinFourOddKernel
 public import CFSG.CharacterTheory.Semidihedral.CenterAndOrders
 public import CFSG.GroupTheory.QuasiDihedralFusion.SemidihedralModel
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 public import Certificates.Certificate7
 public import Certificates.Certificate3
 public import Certificates.Certificate4
@@ -36,6 +34,16 @@ public import Certificates.Certificate42
 public import Certificates.Certificate43
 public import Certificates.Certificate44
 public import CFSG.Adapters.QiuzhenLegacy.Compat.G7.ASeven
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.Coset.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.GroupTheory.PCore.Defs_2
+import CFSG.Shared.LocalAnalysis.ABGTheoremB.Setting
 
 public noncomputable section
 
@@ -64,30 +72,10 @@ private theorem dSig_conjSub_maximals {T C : Subgroup K} {r : ℕ} {n : K}
   refine ⟨dSig_conjSub hnT hnC hY.1, fun Z hZ hle => ?_⟩
   have hZ' := dSig_conjSub (Subgroup.inv_mem _ hnT) (Subgroup.inv_mem _ hnC) hZ
   have hYZ : Y ≤ conjSub n⁻¹ Z := by
-    rw [← conjSub_le_conjSub_iff (g := n), conjSub_conjSub_inv]
+    rw [← Sec10.conjSub_le_conjSub_iff (g := n), conjSub_conjSub_inv]
     exact hle
   have := hY.2 _ hZ' hYZ
   rw [← this, conjSub_conjSub_inv]
-
-private theorem mem_normalizer_centralizer {T : Subgroup K} {n : K}
-    (hn : n ∈ Subgroup.normalizer (T : Set K)) :
-    n ∈ Subgroup.normalizer ((Subgroup.centralizer (T : Set K) : Subgroup K) : Set K) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  simp only [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro hc t ht
-    have ht' : n⁻¹ * t * n ∈ T := (Subgroup.mem_normalizer_iff''.mp hn t).mp ht
-    have h := hc _ ht'
-    calc t * (n * c * n⁻¹) = n * ((n⁻¹ * t * n) * c) * n⁻¹ := by group
-      _ = n * (c * (n⁻¹ * t * n)) * n⁻¹ := by rw [h]
-      _ = n * c * n⁻¹ * t := by group
-  · intro hc t ht
-    have ht' : n * t * n⁻¹ ∈ T := (Subgroup.mem_normalizer_iff.mp hn t).mp ht
-    have h := hc _ ht'
-    calc t * c = n⁻¹ * ((n * t * n⁻¹) * (n * c * n⁻¹)) * n := by group
-      _ = n⁻¹ * ((n * c * n⁻¹) * (n * t * n⁻¹)) * n := by rw [h]
-      _ = c * t := by group
 
 private theorem exists_conjSub_eq_of_unique {T : Subgroup K} {r : ℕ} {X X' : Subgroup K}
     {t t' : K} (hX' : X' ∈ maximals (dSig T (Subgroup.centralizer (T : Set K)) r))
@@ -98,8 +86,8 @@ private theorem exists_conjSub_eq_of_unique {T : Subgroup K} {r : ℕ} {X X' : S
     ∃ n ∈ Subgroup.normalizer (T : Set K), conjSub n X' = X := by
   rcases h with h | ⟨n, hn, hnt⟩
   · exact ⟨1, Subgroup.one_mem _, by rw [conjSub_one, h]⟩
-  refine ⟨n, hn, huniq _ (dSig_conjSub_maximals hn (mem_normalizer_centralizer hn) hX') ?_⟩
-  calc conjSub n X' ≤ conjSub n (Subgroup.centralizer ({t'} : Set K)) := conjSub_mono ht'X'
+  refine ⟨n, hn, huniq _ (dSig_conjSub_maximals hn (mem_normalizer_centralizer_of_mem_normalizer hn) hX') ?_⟩
+  calc conjSub n X' ≤ conjSub n (Subgroup.centralizer ({t'} : Set K)) := Conjugacy.conjSub_mono ht'X'
     _ = Subgroup.centralizer ({t} : Set K) := by rw [conjSub_centralizer, hnt]
 
 end Abstract
@@ -202,7 +190,7 @@ private theorem exists_conj_of_surjective {V : Subgroup K} [IsKleinFour V]
   obtain ⟨n, hn⟩ := hs φ
   refine ⟨n, n.2, ?_⟩
   have h := congrArg (fun ψ : MulAut V => ((ψ a : V) : K)) hn
-  simp only [normalizerMonoidHom_apply_coe] at h
+  simp only [CFSG.nmh_coe] at h
   rw [h]
   change ((Equiv.swap a b a : V) : K) = w
   rw [Equiv.swap_apply_left]
@@ -237,7 +225,7 @@ private theorem exists_fixedPointFree_of_sylow [Finite K] (P : Sylow 2 K)
     obtain ⟨v, hvP, hv1, hgv⟩ := hne g hg
     set a := (P : Subgroup K).normalizerMonoidHom ⟨g, hg⟩ with hadef
     have hafix : a ⟨v, hvP⟩ = ⟨v, hvP⟩ := Subtype.ext hgv
-    have ha2 : a ^ 2 = 1 := CFSG.GorensteinWalter.mulAut_sq_eq_one_of_fixed_ne_one a
+    have ha2 : a ^ 2 = 1 := mulAut_sq_eq_one_of_kleinFour a
       (fun h => hv1 (congrArg Subtype.val h)) hafix
     have hg2 : g ^ 2 ∈ Subgroup.centralizer ((P : Subgroup K) : Set K) := by
       have hker : (⟨g, hg⟩ : Subgroup.normalizer ((P : Subgroup K) : Set K)) ^ 2 ∈
@@ -274,12 +262,6 @@ section PGroup
 
 variable {K : Type} [Group K]
 
-private theorem odd_orderOf_of_isPGroup {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) {Y : Subgroup K}
-    (hY : IsPGroup r Y) {y : K} (hy : y ∈ Y) : Odd (orderOf y) := by
-  obtain ⟨k, hk⟩ := hY ⟨y, hy⟩
-  have hk' : y ^ r ^ k = 1 := by simpa using congrArg Subtype.val hk
-  exact Odd.of_dvd_nat (hr.odd_of_ne_two hr2).pow (orderOf_dvd_of_pow_eq_one hk')
-
 private theorem eq_bot_or_eq_of_le_card_three [Finite K] {Y U : Subgroup K} (hYU : Y ≤ U)
     (hU : Nat.card U = 3) : Y = ⊥ ∨ Y = U := by
   have hdvd : Nat.card Y ∣ 3 := hU ▸ Subgroup.card_dvd_of_le hYU
@@ -301,14 +283,6 @@ private def dq7g₂ : A₇ := ⟨Equiv.swap (0 : Fin 7) 4 * Equiv.swap 1 5, by s
 
 private def dq7c : Fin 3 → A₇ := ![a7a, dq7g₁ * a7a * dq7g₁⁻¹, dq7g₂ * a7a * dq7g₂⁻¹]
 
-private theorem dq7_pow_three_eq_one_of_odd {M : Type*} [Monoid M] {x : M}
-    (hx : Odd (orderOf x)) (h12 : x ^ 12 = 1) : x ^ 3 = 1 := by
-  have hdvd : orderOf x ∣ 3 * 4 := orderOf_dvd_of_pow_eq_one h12
-  have hcop : Nat.Coprime (orderOf x) 4 := by
-    rw [show (4 : ℕ) = 2 ^ 2 by norm_num]
-    exact (Nat.coprime_two_right.mpr hx).pow_right 2
-  exact orderOf_dvd_iff_pow_eq_one.mp (hcop.dvd_of_dvd_mul_right hdvd)
-
 private theorem dq7_involution_cases {v : A₇} (hv : v ∈ a7S) (hv1 : v ≠ 1) (hv2 : v ^ 2 = 1) :
     v = a7t ∨ v = a7u ∨ v = a7t * a7u ∨ v = dq7g₁ * a7t * dq7g₁⁻¹ ∨
       v = dq7g₂ * a7t * dq7g₂⁻¹ := by
@@ -324,28 +298,6 @@ private theorem dq7_involution_cases {v : A₇} (hv : v ∈ a7S) (hv1 : v ≠ 1)
   · right; right; right; right; decide +kernel
   · right; right; left; decide +kernel
 
-private theorem dq7_eq_of_commute_conj_a7t {g x : A₇} (hx : Odd (orderOf x))
-    (hc : x * (g * a7t * g⁻¹) = g * a7t * g⁻¹ * x) :
-    x = 1 ∨ x = g * a7a * g⁻¹ ∨ x = (g * a7a * g⁻¹) ^ 2 := by
-  set y := g⁻¹ * x * g with hy
-  have hxy : x = g * y * g⁻¹ := by rw [hy]; group
-  have hyc : y * a7t = a7t * y := by
-    rw [hy]
-    calc g⁻¹ * x * g * a7t = g⁻¹ * (x * (g * a7t * g⁻¹)) * g := by group
-      _ = g⁻¹ * (g * a7t * g⁻¹ * x) * g := by rw [hc]
-      _ = a7t * (g⁻¹ * x * g) := by group
-  have hyo : orderOf y = orderOf x := by
-    rw [hy, show g⁻¹ * x * g = MulAut.conj g⁻¹ x by simp, MulEquiv.orderOf_eq]
-  obtain ⟨h12, h3⟩ := (CFSG.ABGDGroups.aSeven_centralizer_involution_a7V_certificate y).1 hyc
-  rcases h3 (dq7_pow_three_eq_one_of_odd (hyo ▸ hx) h12) with h | h | h
-  · left
-    rw [hxy, h]
-    group
-  · right; left
-    rw [hxy, h]
-  · right; right
-    rw [hxy, h, conj_pow]
-
 private theorem dq7_exists_index_of_involution {v : A₇} (hv : v ∈ a7S) (hv1 : v ≠ 1)
     (hv2 : v ^ 2 = 1) :
     ∃ i : Fin 3, ∀ x : A₇, x * v = v * x → Odd (orderOf x) →
@@ -358,8 +310,8 @@ private theorem dq7_exists_index_of_involution {v : A₇} (hv : v ∈ a7S) (hv1 
       (dq7_pow_three_eq_one_of_odd hx ((hcert x).2.1 hc).1)⟩
   · exact ⟨0, fun x hc hx => ((hcert x).2.2 hc).2
       (dq7_pow_three_eq_one_of_odd hx ((hcert x).2.2 hc).1)⟩
-  · exact ⟨1, fun x hc hx => dq7_eq_of_commute_conj_a7t hx hc⟩
-  · exact ⟨2, fun x hc hx => dq7_eq_of_commute_conj_a7t hx hc⟩
+  · exact ⟨1, fun x hc hx => ABGDGroups.eq_of_commute_conj_a7t hx hc⟩
+  · exact ⟨2, fun x hc hx => ABGDGroups.eq_of_commute_conj_a7t hx hc⟩
 
 private theorem dq7c_certificate : ∀ i : Fin 3, dq7c i ^ 3 = 1 ∧ dq7c i ≠ 1 := by
   decide +kernel
@@ -433,8 +385,8 @@ private theorem aSeven_exists_conj (e : K ≃* A₇) {T : Subgroup K} (hT : IsKl
   obtain ⟨m, -, ⟨eS⟩⟩ := hD S
   have hcardS : Nat.card (S : Subgroup K) = 8 := by
     rw [Sylow.card_eq_multiplicity, Nat.card_congr e.toEquiv,
-      CFSG.ABGDGroups.card_alternatingGroup_fin_seven,
-      CFSG.GorensteinWalter.factorization_two_2520]
+      card_alt7,
+      factorization_two_2520]
     norm_num
   have hm : 2 ≤ m := by
     have h := Nat.card_congr eS.toEquiv
@@ -539,14 +491,6 @@ private theorem exists_epsilon {q : ℕ} (hq : IsOddPrimePower q) :
   rcases (by omega : p ^ f % 4 = 1 ∨ p ^ f % 4 = 3) with h | h
   · exact ⟨1, by unfold Int.ModEq; omega, Or.inl rfl⟩
   · exact ⟨-1, by unfold Int.ModEq; omega, Or.inr rfl⟩
-
-private theorem three_le_of_isOddPrimePower {q : ℕ} (hq : IsOddPrimePower q) : 3 ≤ q := by
-  obtain ⟨p, f, hp, hpodd, hf, rfl⟩ := hq
-  have hp3 : 3 ≤ p := by
-    have := hp.two_le
-    obtain ⟨c, rfl⟩ := hpodd
-    omega
-  exact hp3.trans (Nat.le_self_pow (by omega) p)
 
 end Arith
 
@@ -687,11 +631,11 @@ private theorem linear_le_sup (hd : IsLinearDecomposition ι L E S) {T : Subgrou
         exact kleinFour_mul_self' ht)
       rw [hc] at h2
       norm_num at h2
-    obtain ⟨u, huT, hu⟩ := IsConcreteLE.exists_of_lt hlt
+    obtain ⟨u, huT, hu⟩ := exists_mem_notMem_of_lt hlt
     exact ⟨u, huT, fun h => hu (h ▸ Subgroup.one_mem _), fun h => hu (h ▸ Subgroup.mem_zpowers t)⟩
   have hu2 : orderOf u = 2 :=
     orderOf_eq_prime (by rw [pow_two]; exact kleinFour_mul_self' huT) hu1
-  have hYodd : Odd (Nat.card Y) := odd_card_of_isPGroup hr hr2 hY.1
+  have hYodd : Odd (Nat.card Y) := odd_card_of_pgroup_ne_two hr hr2 hY.1
   have huN : u ∈ Subgroup.normalizer (Y : Set K) := hY.2.1 huT
   have hEC : E ≤ Subgroup.centralizer (T : Set K) := by
     rw [(hd.centralizer_kleinFour hT hTS).1]
@@ -754,7 +698,7 @@ private theorem linear_sup_mem (hd : IsLinearDecomposition ι L E S) {T : Subgro
   have hNP : Subgroup.centralizer (T : Set K) ≤ Subgroup.normalizer (P : Set K) :=
     fun g hg => mem_normalizer_rPart hP (Subgroup.le_normalizer hg)
   have hCN : Subgroup.centralizer (T : Set K) ≤ Subgroup.normalizer ((R ⊔ P : Subgroup K) :
-      Set K) := fun g hg => mem_normalizer_sup (hNR (hCt hg)) (hNP hg)
+      Set K) := fun g hg => b5_mem_normalizer_sup (hNR (hCt hg)) (hNP hg)
   refine ⟨⟨IsPGroup.to_sup_of_normal_left' (isPGroup_of_rPart hR) (isPGroup_of_rPart hP)
     ((rPart_le hP).trans (hCt.trans hNR)), hTC.trans hCN,
     (mul_comm_of_le_normalizer hCN).symm⟩, sup_le ((rPart_le hR).trans inf_le_right)
@@ -1247,7 +1191,7 @@ private theorem qbar_mem_dSig {H X : Subgroup G} (hCH : σ.C ≤ H)
     rw [← this]
     exact ho
   · unfold qbar
-    exact (Subgroup.map_mono (subgroupOf_le_normalizer hTX)).trans (Subgroup.le_normalizer_map _)
+    exact (Subgroup.map_mono (le_normalizer_subgroupOf hTX)).trans (Subgroup.le_normalizer_map _)
 
 omit [Finite G] in
 private theorem qlift_mem {H : Subgroup G} (hTH : σ.T ≤ H) (hCH : σ.C ≤ H)
@@ -1304,7 +1248,7 @@ private theorem qbar_C_eq (hσ : σ.IsValid) {H : Subgroup G} (hCH : σ.C ≤ H)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hTH : σ.T ≤ H := (σ.T_le_C hσ).trans hCH
   have hN : ¬ 2 ∣ Nat.card (CFSG.oddCore H) := fun h2 =>
-    (Nat.not_even_iff_odd.mpr (odd_card_oddCore H)) (even_iff_two_dvd.mpr h2)
+    (Nat.not_even_iff_odd.mpr (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore H)) (even_iff_two_dvd.mpr h2)
   have hA : IsPGroup 2 (σ.T.subgroupOf H) := (T_isPGroup hσ).comap_subtype
   have hcop := CFSG.Semidihedral.Local.map_centralizer_eq_of_coprime 2 (CFSG.oddCore H) hN
     (σ.T.subgroupOf H) hA
@@ -1329,7 +1273,7 @@ private theorem isKleinFour_qbar_T (hσ : σ.IsValid) {H : Subgroup G} (hTH : σ
   refine CFSG.ABGDGroups.isKleinFour_map_of_inf_ker_eq_bot _
     (isKleinFour_subgroupOf hTH (T_isKleinFour hσ)) ?_
   rw [QuotientGroup.ker_mk']
-  exact inf_eq_bot_of_two_odd (T_isPGroup hσ).comap_subtype (odd_card_oddCore H)
+  exact inf_eq_bot_of_two_odd (T_isPGroup hσ).comap_subtype (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore H)
 
 private theorem qmk_ne_one (hσ : σ.IsValid) {H : Subgroup G} (hTH : σ.T ≤ H) {t : G}
     (ht : t ∈ σ.T) (ht1 : t ≠ 1) : QuotientGroup.mk' (CFSG.oddCore H) ⟨t, hTH ht⟩ ≠ 1 := by
@@ -1337,7 +1281,7 @@ private theorem qmk_ne_one (hσ : σ.IsValid) {H : Subgroup G} (hTH : σ.T ≤ H
   intro h
   have hO : (⟨t, hTH ht⟩ : H) ∈ CFSG.oddCore H := (QuotientGroup.eq_one_iff _).mp h
   have hbot : σ.T.subgroupOf H ⊓ CFSG.oddCore H = ⊥ :=
-    inf_eq_bot_of_two_odd ((T_isPGroup hσ).comap_subtype (K := H)) (odd_card_oddCore H)
+    inf_eq_bot_of_two_odd ((T_isPGroup hσ).comap_subtype (K := H)) (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore H)
   have hmem : (⟨t, hTH ht⟩ : H) ∈ σ.T.subgroupOf H ⊓ CFSG.oddCore H := ⟨ht, hO⟩
   rw [hbot, Subgroup.mem_bot] at hmem
   exact ht1 (congrArg Subtype.val hmem)
@@ -1448,7 +1392,7 @@ private theorem exists_conjSub_of_qbar (hσ : σ.IsValid) {H X X' : Subgroup G}
     refine isSylowOf_iff.mpr ⟨hnT, isPGroup_conjSub (T_isPGroup hσ), ?_⟩
     have h1 := Subgroup.relIndex_mul_card (conjSub (n₀ : G) σ.T) TO
     have h2 := Subgroup.relIndex_mul_card σ.T TO
-    rw [inf_eq_left.mpr hnT, card_conjSub] at h1
+    rw [inf_eq_left.mpr hnT, Conjugacy.card_conjSub] at h1
     rw [inf_eq_left.mpr le_sup_left] at h2
     have h3 : (conjSub (n₀ : G) σ.T).relIndex TO = σ.T.relIndex TO :=
       Nat.eq_of_mul_eq_mul_right Nat.card_pos (h1.trans h2.symm)
@@ -1469,86 +1413,6 @@ section Wreath
 open CFSG.Open CFSG.Semidihedral
 open CFSG.Wreathed (Wreath)
 
-private theorem dq_wreath_half_involution (k : ℕ) :
-    orderOf (Wreathed.element (2 ^ (k + 1)) ((2 ^ k : ℕ) : ZMod (2 ^ (k + 1))) 0 0) = 2 ∧
-      Wreathed.element (2 ^ (k + 1)) 0 0 1 *
-          Wreathed.element (2 ^ (k + 1)) ((2 ^ k : ℕ) : ZMod (2 ^ (k + 1))) 0 0 *
-          (Wreathed.element (2 ^ (k + 1)) 0 0 1)⁻¹ ≠
-        Wreathed.element (2 ^ (k + 1)) ((2 ^ k : ℕ) : ZMod (2 ^ (k + 1))) 0 0 := by
-  refine ⟨(Wreathed.element_base_involution_iff k _ _).mpr (Or.inr (Or.inl ⟨rfl, rfl⟩)), ?_⟩
-  rw [Wreathed.conjugate_base_by_swap]
-  intro h
-  rw [Wreathed.element_eq_iff] at h
-  exact Wreathed.half_residue_ne_zero k h.1.symm
-
-private theorem dq_wreath_not_embed {n k : ℕ} (hn : 4 ≤ n) (hk : 1 ≤ k)
-    (ι : Wreath (2 ^ (k + 1)) →* SemidihedralGroup n) (hι : Function.Injective ι) : False := by
-  have := presentation_finite n (by omega)
-  obtain ⟨hx2, hxw⟩ := dq_wreath_half_involution k
-  set x := Wreathed.element (2 ^ (k + 1)) ((2 ^ k : ℕ) : ZMod (2 ^ (k + 1))) 0 0 with hx
-  set y := Wreathed.element (2 ^ (k + 1)) 1 0 0 with hy
-  set w := Wreathed.element (2 ^ (k + 1)) 0 0 1 with hw
-  have hxy : x * y = y * x := by
-    rw [hx, hy, Wreathed.element_base_mul, Wreathed.element_base_mul, Wreathed.element_eq_iff]
-    exact ⟨add_comm _ _, rfl, rfl⟩
-  have hy2 : y ^ 2 ≠ 1 := by
-    rw [hy, Wreathed.element_base_pow]
-    intro h2
-    rw [Wreathed.element_base_eq_one_iff] at h2
-    have h2' : ((2 : ℕ) : ZMod (2 ^ (k + 1))) = 0 := by simpa [nsmul_eq_mul] using h2.1
-    rw [ZMod.natCast_eq_zero_iff] at h2'
-    have hle := Nat.le_of_dvd (by norm_num) h2'
-    have h4 : 2 ^ 2 ≤ 2 ^ (k + 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
-    omega
-  have hX2 : orderOf (ι x) = 2 := by rw [orderOf_injective ι hι, hx2]
-  have hXz : ι x ∉ Subgroup.zpowers (z n) := by
-    intro h
-    rcases (KleinFourOddKernel.mem_zpowers_involution _ _ (orderOf_z n (by omega))).mp h with
-      h1 | h1
-    · rw [h1, orderOf_one] at hX2
-      omega
-    · apply hxw
-      apply hι
-      rw [map_mul, map_mul, map_inv, h1,
-        Subgroup.mem_center_iff.mp (z_mem_center n hn) (ι w), mul_inv_cancel_right]
-  obtain ⟨h1, -, -⟩ := Local.semidihedral_four_subgroup_centralizers n hn
-    (MulEquiv.refl (SemidihedralGroup n))
-  have hz : (MulEquiv.refl (SemidihedralGroup n)) (r n) ^ (2 ^ (n - 1) / 2) = z n := by
-    rw [MulEquiv.refl_apply, two_pow_div_two hn]
-    rfl
-  rw [hz] at h1
-  obtain ⟨hC, hK⟩ := h1 (ι x) hX2 hXz
-  have hYC : ι y ∈ Subgroup.centralizer ({ι x} : Set (SemidihedralGroup n)) := by
-    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← hxy, map_mul]
-  rw [hC] at hYC
-  have hYsq := congrArg Subtype.val (IsKleinFour.mul_self (⟨ι y, hYC⟩ :
-    Subgroup.closure ({z n, ι x} : Set (SemidihedralGroup n))))
-  apply hy2
-  apply hι
-  rw [map_pow, map_one, pow_two]
-  exact hYsq
-
-private theorem dq_not_hasWreathedSylow {G : Type} [Group G] [Finite G] {n : ℕ}
-    (hG : HasSemidihedralSylow G n) (K : Subgroup G) (m : ℕ) : ¬ HasWreathedSylow K m := by
-  rintro ⟨hm, hW⟩
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨P⟩ : Nonempty (Sylow 2 K) := inferInstance
-  obtain ⟨e⟩ := hW P
-  have hP' : IsPGroup 2 ((P : Subgroup K).map K.subtype) := P.isPGroup.map K.subtype
-  obtain ⟨S', hS'⟩ := hP'.exists_le_sylow
-  obtain ⟨f'⟩ := hG.2 S'
-  let ι : Wreath (2 ^ m) →* SemidihedralGroup n :=
-    f'.symm.toMonoidHom.comp ((Subgroup.inclusion hS').comp
-      (((P : Subgroup K).equivMapOfInjective K.subtype K.subtype_injective).toMonoidHom.comp
-        e.symm.toMonoidHom))
-  have hι : Function.Injective ι := by
-    intro a b hab
-    have h1 := congrArg Subtype.val (f'.symm.injective hab)
-    apply e.symm.injective
-    exact Subtype.ext (Subtype.ext h1)
-  obtain ⟨j, rfl⟩ : ∃ j, m = j + 1 := ⟨m - 1, by omega⟩
-  exact dq_wreath_not_embed hG.1 (by omega) ι hι
-
 end Wreath
 
 end OmnibusDConjugacyQD
@@ -1568,7 +1432,7 @@ theorem abg_V_8_7_D_input_of (hσ : σ.IsValid) {r : ℕ} (hr : r.Prime) (hr2 : 
   obtain ⟨t', ht', ht'1, ht'X⟩ := h57 hh H hD σ.T hTH hT X' hX'.1.2.1
     (odd_card_of_mem_lifted hr hr2 hX'.1) hX'.1.2.2.2.1
   have hK : IsDGroup (H ⧸ CFSG.oddCore H) := CFSG.ABGDGroups.isDGroup_quotient_oddCore hD
-  have hO := CFSG.LyonsUnitaryFour.oddCore_quotient_oddCore_eq_bot H
+  have hO := ClassicalInvolution.QuaternionStructure.oddCore_quotient_oddCore_eq_bot H
   obtain ⟨m, hSD⟩ : ∃ m, HasSemidihedralSylow G m := by
     rcases hσ.sylow with ⟨-, h⟩ | h
     · exact h
@@ -1576,7 +1440,7 @@ theorem abg_V_8_7_D_input_of (hσ : σ.IsValid) {r : ℕ} (hr : r.Prime) (hr2 : 
   have hW : ¬ ∃ n, HasWreathedSylow (H ⧸ CFSG.oddCore H) n := by
     rintro ⟨n, hn⟩
     rw [CFSG.ABGDGroups.hasWreathedSylow_quotient_oddCore_iff] at hn
-    exact dq_not_hasWreathedSylow hSD H n hn
+    exact OmnibusDConjugacyQD.dq_not_hasWreathedSylow hSD H n hn
   have hXb := qbar_mem_maximals hTH hCH hX
   have hX'b := qbar_mem_maximals hTH hCH hX'
   rw [qbar_C_eq hσ hCH] at hXb hX'b

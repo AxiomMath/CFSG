@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.A4Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -26,19 +28,6 @@ theorem isTwoChiefFactorOutsideO2_iff {X A B : Subgroup G} :
 section Sections
 
 variable [Finite G]
-
-omit [Finite G] in
-theorem commutator_le_of_normalizes {K H : Subgroup G} (hKH : H ≤ Subgroup.normalizer (K : Set G)) :
-    ⁅K, H⁆ ≤ K := by
-  rw [Subgroup.commutator_le]
-  intro k hk h hh
-  have h1 : h * k⁻¹ * h⁻¹ ∈ K := by
-    have := (Subgroup.mem_normalizer_iff.mp (hKH hh) k⁻¹).mp (K.inv_mem hk)
-    simpa using this
-  have : k * h * k⁻¹ * h⁻¹ = k * (h * k⁻¹ * h⁻¹) := by simp [mul_assoc]
-  show k * h * k⁻¹ * h⁻¹ ∈ K
-  rw [this]
-  exact K.mul_mem hk h1
 
 theorem exists_uniform_pow {N M : Subgroup G} (h : ∀ u ∈ N, ∃ k : ℕ, u ^ 2 ^ k ∈ M) :
     ∃ e : ℕ, ∀ u ∈ N, u ^ 2 ^ e ∈ M := by
@@ -69,7 +58,7 @@ theorem twoSection_central {H : Subgroup G} (hH : oTwoUpper H = H)
   intro M K hd hMK hKH hKn hMn hK2
   by_cases hMKeq : M = K
   · subst hMKeq
-    exact commutator_le_of_normalizes hKn
+    exact comm_le_of_le_normalizer hKn
   have hlt : M < K := lt_of_le_of_ne hMK hMKeq
   set S : Set (Subgroup G) := {N | M < N ∧ N ≤ K ∧ H ≤ Subgroup.normalizer (N : Set G)} with hS
   have hSne : S.Nonempty := ⟨K, hlt, le_rfl, hKn⟩
@@ -145,3 +134,41 @@ theorem twoSection_central {H : Subgroup G} (hH : oTwoUpper H = H)
 end Sections
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeUC.S15
+
+public theorem centre_barO2_eq_bot_of_pRank_three_aux_centre {S : Type} [Group S] (hS : commutator S = ⊤)
+    {d : TauCeti.ValidLieTypeIndex} (e : S ≃* (TauCeti.CFSGIndex.lie d).Group) :
+    Subgroup.center S = ⊥ := by
+  have : Group.IsPerfect S := ⟨hS⟩
+  have : Group.IsPerfect (TauCeti.CFSGIndex.lie d).Group :=
+    Group.IsPerfect.ofSurjective (f := e.toMonoidHom) e.surjective
+  have hc : Subgroup.center (TauCeti.CFSGIndex.lie d).Group = ⊥ :=
+    center_quotient_center_eq_bot_of_commutator_eq_top
+      (P := ↥(commutator ↥(TauCeti.fixedSubgroup d.steinberg)))
+      Group.IsPerfect.commutator_eq_top
+  rw [eq_bot_iff]
+  intro z hz
+  have hz' : e z ∈ Subgroup.center (TauCeti.CFSGIndex.lie d).Group := by
+    rw [Subgroup.mem_center_iff]
+    intro g
+    obtain ⟨s, rfl⟩ := e.surjective g
+    rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.1 hz s]
+  rw [hc, Subgroup.mem_bot] at hz'
+  rw [Subgroup.mem_bot]
+  exact e.injective (by simpa using hz')
+
+end CFSG.LocalAnalysis.RankThreeUC.S15
+
+namespace CFSG.LocalAnalysis.RankThreeUC.S15
+
+public theorem centre_barO2_eq_bot_of_pRank_three_aux_quotEquiv {S : Type} [Group S]
+    (hS : commutator S = ⊤) {d : TauCeti.ValidLieTypeIndex}
+    (e : S ≃* (TauCeti.CFSGIndex.lie d).Group) :
+    Nonempty ((S ⧸ Subgroup.center S) ≃* (TauCeti.CFSGIndex.lie d).Group) :=
+  ⟨(QuotientGroup.quotientMulEquivOfEq (centre_barO2_eq_bot_of_pRank_three_aux_centre hS e)).trans
+    (QuotientGroup.quotientBot.trans e)⟩
+
+end CFSG.LocalAnalysis.RankThreeUC.S15

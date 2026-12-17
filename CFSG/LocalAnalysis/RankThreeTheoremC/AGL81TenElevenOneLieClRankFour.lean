@@ -93,7 +93,7 @@ theorem kFactTenElevenOneLieAutFieldG2_of_rankFour (hK : KFactOuterThreeRankFour
     rw [this]
     exact Subgroup.mul_mem_sup l.2 h2
   obtain ⟨e⟩ := he
-  obtain ⟨F, hFH, hF, hFc⟩ := hK _ d hd hl h3 ⟨e⟩ (LieClAut.center_quotient_eq_bot hq) ρ.range hinn
+  obtain ⟨F, hFH, hF, hFc⟩ := hK _ d hd hl h3 ⟨e⟩ (HardMathSupport.Timmesfeld.ComponentBalance.center_quotient_eq_bot_of_quasisimple hq) ρ.range hinn
     ⟨ρ u, ⟨u, rfl⟩, ⟨k, by rw [← map_pow, hk, map_one]⟩, hout⟩
   have h4 : 4 ≤ Open.pRank 3 ρ.range :=
     CFSG.SectionRank.le_pRank (by norm_num) hFH hF (by rw [hFc]; norm_num)

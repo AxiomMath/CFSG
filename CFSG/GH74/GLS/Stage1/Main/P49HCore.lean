@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SteinbergBKSolvableQuaternionWitness
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -27,7 +28,7 @@ theorem two_core_of_cp {R : Type*} [Group R] [Finite R]
   have hne : NeZero (2 ^ (r - 2)) := ⟨by positivity⟩
   have hSnc : ¬ ∀ u v : (S : Subgroup R), u * v = v * u := by
     intro h
-    apply quaternionGroup_not_commute hm
+    apply quat_mul_ne hm
     have := h (eS.symm (QuaternionGroup.a 1)) (eS.symm (QuaternionGroup.xa 0))
     simpa [← map_mul] using congrArg eS this
   have hPne : P ≠ ⊥ := by

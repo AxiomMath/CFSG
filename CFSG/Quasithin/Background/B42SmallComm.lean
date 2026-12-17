@@ -5,6 +5,8 @@ public import CFSG.Quasithin.H13.A6S1372Fin
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListAlt
 public import CFSG.LocalAnalysis.ComponentInitial.QuasisimpleRankOne
 public import CFSG.Quasithin.Background.B4Statement
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.CharacterTheory.Burnside
 
 public section
 
@@ -129,7 +131,7 @@ theorem natural_two_of_case1 [Finite V] {G L A : Subgroup (MulAut V)} (h1 : B42C
     have hsol : Group.IsSolvable (FFModel.nat (CFSG.Assembly.LowTwoRank.StatedSL 2 K)).Gam :=
       Vol2Native.A312L.isSolvable_of_card_two_three hcard
     have hsolL : Group.IsSolvable ↥L := Group.isSolvable_of_surjective hR.1
-    exact CFSG.LocalAnalysis.ComponentInitial.not_isSolvable_of_isQuasisimple hB4.2.2.1 hsolL
+    exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hB4.2.2.1 hsolL
   · exact ⟨K, inferInstance, inferInstance, hK, π, hR⟩
 
 theorem swap_check : Core.pslLit6.all (fun a => Core.pslLit6.all (fun b =>
@@ -182,15 +184,6 @@ section Linear
 
 variable {K : Type} [Field K] [Finite K]
 
-theorem two_eq_zero_of_card_four (hK : Nat.card K = 4) : (2 : K) = 0 := by
-  have : Fintype K := Fintype.ofFinite K
-  have h := FiniteField.cast_card_eq_zero K
-  rw [← Nat.card_eq_fintype_card, hK] at h
-  have h4 : (2 : K) * 2 = 0 := by
-    have e : (2 : K) * 2 = ((4 : ℕ) : K) := by push_cast; ring
-    rw [e, h]
-  exact mul_self_eq_zero.mp h4
-
 omit [Finite K] in
 theorem eq_smul_of_axis {a b : Matrix.GeneralLinearGroup (Fin 3) K} {W : Submodule K (Fin 3 → K)}
     (hW : Module.finrank K W = 2)
@@ -230,7 +223,7 @@ theorem eq_smul_of_axis {a b : Matrix.GeneralLinearGroup (Fin 3) K} {W : Submodu
     Matrix.toLin' (Mb - 1) - c • Matrix.toLin' (Ma - 1) with hD
   have hDv : ∀ u, D u = (Mb.mulVec u - u) - c • (Ma.mulVec u - u) := by
     intro u
-    simp [hD, Matrix.toLin'_apply]
+    simp [hD, Matrix.toLin'_apply']
   have hWker : W ≤ LinearMap.ker D := by
     intro w hw
     rw [LinearMap.mem_ker, hDv, haW w hw, hbW w hw, sub_self, smul_zero, sub_zero]

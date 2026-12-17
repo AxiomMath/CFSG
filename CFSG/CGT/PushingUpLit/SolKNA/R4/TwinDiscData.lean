@@ -52,9 +52,9 @@ theorem exists_dataR (hΩ : HypOmegaGen Ω) {K K' : Subgroup G} {z : G} (hK : K 
   obtain ⟨u₂, hu₂, hu₂4⟩ := exists_orderFour_of_mem_USet hΩ hK'W
   have hu₁K : u₁ ∈ K := hu₁.1
   have hu₂K' : u₂ ∈ K' := hu₂.1
-  have hsq₁ : u₁ * u₁ = z := T7A.sq_eq_of_orderOf_four hz hu₁K hu₁4
-  have hsq₂ : u₂ * u₂ = z := T7A.sq_eq_of_orderOf_four hzK' hu₂K' hu₂4
-  have hc : u₁ * u₂ = u₂ * u₁ := wSet_comm hΩ hWmem u₁ hu₁.2 u₂ hu₂.2
+  have hsq₁ : u₁ * u₁ = z := Uniform.U4.mul_self_eq_of_orderOf_four hz hu₁K hu₁4
+  have hsq₂ : u₂ * u₂ = z := Uniform.U4.mul_self_eq_of_orderOf_four hzK' hu₂K' hu₂4
+  have hc : u₁ * u₂ = u₂ * u₁ := Q3CL.Thompson.commutes_of_mem_WSet hΩ hWmem u₁ hu₁.2 u₂ hu₂.2
   have hu₁K' : u₁ ∉ K' := fun h => hne (eq_of_mem_inf_of_four_dvd hΩ hK hK'Ω hu₁K h
     (by rw [hu₁4])).symm
   have hu₂K : u₂ ∉ K := fun h => hne (eq_of_mem_inf_of_four_dvd hΩ hK hK'Ω h hu₂K'
@@ -88,7 +88,7 @@ theorem exists_dataR (hΩ : HypOmegaGen Ω) {K K' : Subgroup G} {z : G} (hK : K 
       huz := huz
       hJ := hJ
       ht := ht
-      htu := wSet_comm hΩ hWmem t htW (u₁ * u₂) huW }
+      htu := Q3CL.Thompson.commutes_of_mem_WSet hΩ hWmem t htW (u₁ * u₂) huW }
   exact ⟨u₁ * u₂, J, t, W, ⟨hfr, hWmem, hzW, htW⟩, huW,
     ⟨S, R, hRsyl, hRS, hWmem, hWS, hWn, K', hK', hne, R', mem_RSet_of_isSylow2In hK'Ω hR'syl,
       hR'syl.1, hR'S⟩⟩

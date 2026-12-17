@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Claims1211b
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.OrdinaryProofs.PSolvableClosure
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.S3AmalgamBound.OvergroupA5
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.CharacterTheory.Burnside
 
 public section
 
@@ -47,27 +52,10 @@ theorem relIndex_centralizer_le [Finite G] {X N : Subgroup G} {v : G}
     exact QuotientGroup.eq.2 ((key a b).1 (congrArg Subtype.val h))
   exact Nat.card_le_card_of_injective f hf
 
-theorem centralizer_sup (A B : Subgroup G) :
-    Subgroup.centralizer ((A ⊔ B : Subgroup G) : Set G) =
-      Subgroup.centralizer (A : Set G) ⊓ Subgroup.centralizer (B : Set G) := by
-  apply le_antisymm
-  · exact le_inf (Subgroup.centralizer_le (fun a ha => Subgroup.mem_sup_left ha))
-      (Subgroup.centralizer_le (fun b hb => Subgroup.mem_sup_right hb))
-  · intro x hx
-    have hle : A ⊔ B ≤ Subgroup.centralizer ({x} : Set G) := by
-      refine sup_le (fun a ha => ?_) (fun b hb => ?_)
-      · rw [Subgroup.mem_centralizer_singleton_iff]
-        exact Subgroup.mem_centralizer_iff.1 (Subgroup.mem_inf.1 hx).1 a ha
-      · rw [Subgroup.mem_centralizer_singleton_iff]
-        exact Subgroup.mem_centralizer_iff.1 (Subgroup.mem_inf.1 hx).2 b hb
-    rw [Subgroup.mem_centralizer_iff]
-    intro h hh
-    exact Subgroup.mem_centralizer_singleton_iff.1 (hle hh)
-
 theorem sup_le_centralizer_sup {A B : Subgroup G} (hA : A ≤ Subgroup.centralizer (A : Set G))
     (hB : B ≤ Subgroup.centralizer (B : Set G)) (hAB : A ≤ Subgroup.centralizer (B : Set G)) :
     A ⊔ B ≤ Subgroup.centralizer ((A ⊔ B : Subgroup G) : Set G) := by
-  rw [centralizer_sup]
+  rw [UniquenessCase.UC22.InS3.UC49.centralizer_sup_eq_inf]
   exact le_inf (sup_le hA (Subgroup.le_centralizer_iff.1 hAB)) (sup_le hAB hB)
 
 theorem mem_centralizer_sup_zpowers {U : Subgroup G} {v x : G}
@@ -82,15 +70,6 @@ theorem mem_centralizer_sup_zpowers {U : Subgroup G} {v x : G}
   rw [Subgroup.mem_centralizer_iff]
   intro h hh
   exact Subgroup.mem_centralizer_singleton_iff.1 (hle hh)
-
-theorem centralizer_sup_zpowers (U : Subgroup G) (v : G) :
-    Subgroup.centralizer ((U ⊔ Subgroup.zpowers v : Subgroup G) : Set G) =
-      Subgroup.centralizer (U : Set G) ⊓ Subgroup.centralizer ({v} : Set G) := by
-  apply le_antisymm
-  · exact le_inf (Subgroup.centralizer_le (fun u hu => Subgroup.mem_sup_left hu))
-      (Subgroup.centralizer_le (Set.singleton_subset_iff.2
-        (Subgroup.mem_sup_right (Subgroup.mem_zpowers v))))
-  · exact fun x hx => mem_centralizer_sup_zpowers hx.1 hx.2
 
 theorem exists_gen_bound [Finite G] {p : ℕ} [Fact p.Prime] {X A N : Subgroup G}
     (hA : IsPGroup p A) (hXA : ∀ x ∈ X, ∀ a ∈ A, ⁅x, a⁆ ∈ N) :
@@ -305,7 +284,7 @@ theorem card_le_pow_four_mul_card_commutator [Finite G] {p : ℕ} [Fact p.Prime]
   set Z := centerOf W with hZdef
   have hZW : Z ≤ W := Subgroup.map_subtype_le _
   have hZc : ∀ z ∈ Z, ∀ w ∈ W, w * z = z * w := fun z hz =>
-    ((Lemma1211.mem_centerOf_iff' W z).1 hz).2
+    ((Lemma1314b.mem_centerOf_iff_aux W z).1 hz).2
   have : Finite (Subgroup G) :=
     Finite.of_injective (fun H : Subgroup G => (H : Set G)) SetLike.coe_injective
   have hZPr : Z ≤ W ∧ Z ≤ Subgroup.centralizer (Z : Set G) := by
@@ -345,7 +324,7 @@ theorem card_le_pow_four_mul_card_commutator [Finite G] {p : ℕ} [Fact p.Prime]
       intro z hz
       exact (hZc z hz x (Subgroup.mem_inf.1 hx).1).symm
     have hxUZ : x ∈ Subgroup.centralizer ((U ⊔ Z : Subgroup G) : Set G) := by
-      rw [centralizer_sup]
+      rw [UniquenessCase.UC22.InS3.UC49.centralizer_sup_eq_inf]
       exact Subgroup.mem_inf.2 ⟨(Subgroup.mem_inf.1 hx).2, hxZ⟩
     exact Subgroup.centralizer_le hAU hxUZ
   have hidxA : A.relIndex W ≤ Nat.card ↥⁅W, W⁆ ^ t := by
@@ -673,7 +652,7 @@ theorem card_centralizer_13 (hP : Nat.card P = 13) :
 
 theorem factorization_G33_13 : (Nat.card G33).factorization 13 = 1 := by
   rw [card_G33, show (11232 : ℕ) = 13 * 864 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_self (by norm_num), Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
 theorem card_normalizer_13 (hP : Nat.card P = 13) :
@@ -741,13 +720,6 @@ theorem card_SL_inf_normalizer_13 (hP : Nat.card P = 13) :
   rw [hr, Subgroup.card_top, card_units_zmod3, card_normalizer_13 hP, hker] at h1
   omega
 
-theorem eq_of_dvd_432 {n : ℕ} (hn : n ∣ 432) (h1 : n % 13 = 1) : n = 1 ∨ n = 27 ∨ n = 144 := by
-  have h : n ∣ 2 ^ 4 * 3 ^ 3 := by norm_num; exact hn
-  obtain ⟨a, b, ha, hb, rfl⟩ := Nat.dvd_mul.1 h
-  obtain ⟨i, hi, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 ha
-  obtain ⟨j, hj, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_three).1 hb
-  interval_cases i <;> interval_cases j <;> simp_all
-
 theorem factorization_13_of_dvd {n : ℕ} (hn0 : n ≠ 0) (h13 : 13 ∣ n) (hn : n ∣ 5616) :
     n.factorization 13 = 1 := by
   obtain ⟨k, rfl⟩ := h13
@@ -758,7 +730,7 @@ theorem factorization_13_of_dvd {n : ℕ} (hn0 : n ≠ 0) (h13 : 13 ∣ n) (hn :
     rintro ⟨l, rfl⟩
     have h169 : 169 ∣ 5616 := (Dvd.intro l (by ring)).trans hn
     norm_num at h169
-  rw [Nat.factorization_mul (by norm_num) hk0, Finsupp.add_apply,
+  rw [Nat.factorization_mul (by norm_num) hk0, add_apply,
     Nat.Prime.factorization_self (by norm_num), Nat.factorization_eq_zero_of_not_dvd hk13]
 
 theorem card_cases (hKSL : K ≤ SL33) (hPK : P ≤ K) (hP : Nat.card P = 13) :
@@ -823,7 +795,6 @@ end Counting
 
 section Classification
 
-open CFSG.AGLEmbeddingD2.Tits.S3AmalgamBound.OvergroupA5 (isSolvable_of_card_eq_pow_mul_pow)
 
 theorem isSolvable_of_card_dvd_432 {H : Type} [Group H] [Finite H]
     (hn : Nat.card H ∣ 432) : Group.IsSolvable H := by
@@ -831,7 +802,7 @@ theorem isSolvable_of_card_dvd_432 {H : Type} [Group H] [Finite H]
   obtain ⟨a, b, ha, hb, hab⟩ := Nat.dvd_mul.1 h
   obtain ⟨i, -, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 ha
   obtain ⟨j, -, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_three).1 hb
-  exact isSolvable_of_card_eq_pow_mul_pow Nat.prime_two Nat.prime_three (by norm_num) hab.symm
+  exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard Nat.prime_two Nat.prime_three (by norm_num) hab.symm
 
 theorem isSolvable_of_selfNormalizing {K P : Subgroup G33} (hPK : P ≤ K) (hP : Nat.card P = 13)
     (hm : Nat.card ↥(K ⊓ Subgroup.normalizer (P : Set G33)) = 13) (hK : Nat.card K ∣ 5616) :
@@ -884,7 +855,7 @@ theorem eq_SL33_of_not_isSolvable {X₀ : Subgroup G33} (hX₀ : X₀ ≤ SL33)
     rcases card_cases hX₀ hPK hP with ⟨hm, -⟩ | ⟨-, hK⟩
     · exact absurd (isSolvable_of_selfNormalizing hPK hP hm hX₀d) hns
     · rcases hK with hK | hK
-      · exact absurd (isSolvable_of_card_eq_pow_mul_pow (a := 1) (b := 1) Nat.prime_three
+      · exact absurd (SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (a := 1) (b := 1) Nat.prime_three
           (by norm_num : Nat.Prime 13) (by norm_num) (by rw [hK]; norm_num)) hns
       · exact Subgroup.eq_of_le_of_card_ge hX₀ (by rw [hK, card_SL33])
   · refine absurd (isSolvable_of_card_dvd_432 ?_) hns
@@ -896,7 +867,6 @@ end Classification
 
 section NotPSolvable
 
-open CFSG.AGLEmbeddingD2.Tits.S3AmalgamBound.OvergroupA5 (isPSolvable_of_isSolvable)
 open CFSG.AGLEmbeddingD2.Tits.OrdinaryProofs.PSolvableClosure (isPSolvable_of_normal)
 open CFSG.AGLEmbeddingD2.Tits.OrdinaryProofs.QuasisimpleSolvableNormal (isPSolvable_of_mulEquiv)
 
@@ -912,9 +882,9 @@ theorem SL33_le_of_not_isPSolvable {X : Subgroup G33}
       rw [hker, ← Subgroup.inf_subgroupOf_right]
       exact (Subgroup.subgroupOfEquivOfLe inf_le_right).symm
     have hkerS : CFSG.HallHigman.IsPSolvable 3 f.ker :=
-      isPSolvable_of_mulEquiv e (isPSolvable_of_isSolvable Nat.prime_three hsol)
+      isPSolvable_of_mulEquiv e (HardMathSupport.Dickson.Sec6.I1431.isPSolvable_of_solvable Nat.prime_three hsol)
     have hrange : CFSG.HallHigman.IsPSolvable 3 f.range :=
-      isPSolvable_of_isSolvable Nat.prime_three
+      HardMathSupport.Dickson.Sec6.I1431.isPSolvable_of_solvable Nat.prime_three
         (Group.isSolvable_of_comm fun a b => Subtype.ext (mul_comm (a : (ZMod 3)ˣ) b))
     exact isPSolvable_of_normal f.ker hkerS
       (isPSolvable_of_mulEquiv (QuotientGroup.quotientKerEquivRange f).symm hrange)
@@ -1048,18 +1018,6 @@ end Unitriangular
 
 section Weyl
 
-theorem mem_normalizer_of_conj_mem {G : Type} [Group G] [Finite G] {R : Subgroup G} {g : G}
-    (h : ∀ r ∈ R, g * r * g⁻¹ ∈ R) : g ∈ Subgroup.normalizer (R : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h x, fun hx => ?_⟩
-  let φ : R → R := fun r => ⟨g * r * g⁻¹, h r r.2⟩
-  have hφ : Function.Injective φ := fun a b hab =>
-    Subtype.ext (mul_left_cancel (mul_right_cancel (congrArg Subtype.val hab)))
-  obtain ⟨r, hr⟩ := (Finite.injective_iff_surjective.1 hφ) ⟨_, hx⟩
-  have hrx : (r : G) = x := mul_left_cancel (mul_right_cancel (congrArg Subtype.val hr))
-  exact hrx ▸ r.2
-
 @[expose] def s1Mat : Matrix (Fin 3) (Fin 3) (ZMod 3) := !![0, 1, 0; -1, 0, 0; 0, 0, 1]
 @[expose] def s1iMat : Matrix (Fin 3) (Fin 3) (ZMod 3) := !![0, -1, 0; 1, 0, 0; 0, 0, 1]
 @[expose] def s2Mat : Matrix (Fin 3) (Fin 3) (ZMod 3) := !![1, 0, 0; 0, 0, 1; 0, -1, 0]
@@ -1104,17 +1062,17 @@ theorem s1_conj (y z : ZMod 3) : s1 * uGL 0 y z * s1⁻¹ = uGL 0 (-z) y := by
   fin_cases i <;> fin_cases j <;> simp [s1Mat, s1iMat, uMat, Matrix.mul_apply, Fin.sum_univ_three]
 
 theorem s2_mem_normalizer : s2 ∈ Subgroup.normalizer (R1 : Set G33) :=
-  mem_normalizer_of_conj_mem (by rintro _ ⟨x, z, rfl⟩; exact ⟨z, -x, s2_conj x z⟩)
+  mem_normalizer_of_forall_conj_mem (by rintro _ ⟨x, z, rfl⟩; exact ⟨z, -x, s2_conj x z⟩)
 
 theorem bG_mem_normalizer : bG ∈ Subgroup.normalizer (R1 : Set G33) :=
-  mem_normalizer_of_conj_mem (by rintro _ ⟨x, z, rfl⟩; exact ⟨x, -z, bG_conj x z⟩)
+  mem_normalizer_of_forall_conj_mem (by rintro _ ⟨x, z, rfl⟩; exact ⟨x, -z, bG_conj x z⟩)
 
 theorem s1_mem_normalizer : s1 ∈ Subgroup.normalizer (R2 : Set G33) :=
-  mem_normalizer_of_conj_mem (by rintro _ ⟨y, z, rfl⟩; exact ⟨-z, y, s1_conj y z⟩)
+  mem_normalizer_of_forall_conj_mem (by rintro _ ⟨y, z, rfl⟩; exact ⟨-z, y, s1_conj y z⟩)
 
 theorem U3_le_normalizer_R1 : U3 ≤ Subgroup.normalizer (R1 : Set G33) := by
   rintro _ ⟨x, y, z, rfl⟩
-  refine mem_normalizer_of_conj_mem ?_
+  refine mem_normalizer_of_forall_conj_mem ?_
   rintro _ ⟨a, c, rfl⟩
   refine ⟨a, c - a * y, ?_⟩
   rw [uGL_inv, uGL_mul, uGL_mul]
@@ -1257,10 +1215,10 @@ theorem genProp_of_SL33_le (X : Subgroup G33) (hX : SL33 ≤ X) : GenProp X := b
   have hfac : (Nat.card X).factorization 3 = 3 := by
     rcases hXc with h | h <;> rw [h]
     · rw [show (5616 : ℕ) = 3 ^ 3 * 208 by norm_num, Nat.factorization_mul (by norm_num) (by norm_num),
-        Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
+        add_apply, Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
     · rw [show (11232 : ℕ) = 3 ^ 3 * 416 by norm_num, Nat.factorization_mul (by norm_num) (by norm_num),
-        Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
+        add_apply, Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   have hUc : Nat.card (U3.subgroupOf X) = 3 ^ (Nat.card X).factorization 3 := by
     rw [hfac, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hU3X).toEquiv, card_U3]
@@ -1301,7 +1259,6 @@ end Generation
 
 section Lift
 
-open CFSG.AGLEmbeddingD2.Tits.S3AmalgamBound.OvergroupA5 (isPSolvable_of_isSolvable)
 open CFSG.AGLEmbeddingD2.Tits.OrdinaryProofs.PSolvableClosure (isPSolvable_of_normal)
 open CFSG.AGLEmbeddingD2.Tits.OrdinaryProofs.QuasisimpleSolvableNormal (isPSolvable_of_mulEquiv)
 
@@ -1355,7 +1312,6 @@ end Lift
 
 section InputGL3
 
-open CFSG.AGLEmbeddingD2.Tits.S3AmalgamBound.OvergroupA5 (isPSolvable_of_isSolvable)
 open CFSG.AGLEmbeddingD2.Tits.OrdinaryProofs.PSolvableClosure (isPSolvable_of_normal)
 open CFSG.AGLEmbeddingD2.Tits.OrdinaryProofs.QuasisimpleSolvableNormal (isPSolvable_of_mulEquiv)
 
@@ -1372,10 +1328,10 @@ theorem genProp_of_hom {Y : Type} [Group Y] [Finite Y] {n : ℕ} (hn : n ≤ 3)
     intro h
     apply hns
     have := hker.isNilpotent
-    exact isPSolvable_of_normal ρ.ker (isPSolvable_of_isSolvable Nat.prime_three inferInstance)
+    exact isPSolvable_of_normal ρ.ker (HardMathSupport.Dickson.Sec6.I1431.isPSolvable_of_solvable Nat.prime_three inferInstance)
       (isPSolvable_of_mulEquiv (QuotientGroup.quotientKerEquivRange ρ).symm h)
   have hsmall : n ≤ 2 → False := fun h2 =>
-    hrange (isPSolvable_of_isSolvable Nat.prime_three (isSolvable_of_card_dvd_432
+    hrange (HardMathSupport.Dickson.Sec6.I1431.isPSolvable_of_solvable Nat.prime_three (isSolvable_of_card_dvd_432
       ((Subgroup.card_subgroup_dvd_card _).trans (card_GL_dvd_432 h2))))
   have hn3 : n = 3 := by
     by_contra h
@@ -1384,7 +1340,7 @@ theorem genProp_of_hom {Y : Type} [Group Y] [Finite Y] {n : ℕ} (hn : n ≤ 3)
   have : Nontrivial ρ.range := by
     by_contra h
     rw [not_nontrivial_iff_subsingleton] at h
-    exact hrange (isPSolvable_of_isSolvable Nat.prime_three inferInstance)
+    exact hrange (HardMathSupport.Dickson.Sec6.I1431.isPSolvable_of_solvable Nat.prime_three inferInstance)
   exact genProp_of_surjective ρ.rangeRestrict ρ.rangeRestrict_surjective
     (by rwa [MonoidHom.ker_rangeRestrict]) (genProp_of_SL33_le _ (SL33_le_of_not_isPSolvable hrange))
 
@@ -1436,7 +1392,7 @@ theorem input_GL3_holds : Claims1211b.Input_GL3 := by
     by_contra h
     have : 3 ^ 4 ≤ 3 ^ n := Nat.pow_le_pow_right (by norm_num) (by omega)
     omega
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary hVc hVe hn
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary hVc hVe hn
   set ρ' : Y →* GL (Fin n) (ZMod 3) :=
     (CFSG.SectionRank.Ccomm.elemAutEquivGL e).toMonoidHom.comp ρ with hρ'
   have hker' : ρ'.ker = ρ.ker := by

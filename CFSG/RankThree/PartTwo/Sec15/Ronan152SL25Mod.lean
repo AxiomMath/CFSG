@@ -212,14 +212,14 @@ theorem le_theta_of_cover {p : ℕ} [Fact p.Prime] (hp3 : p ≠ 3) {P K T F B : 
   set θK := inSubgroup (aschbacherSolvableCore 3) K with hθK
   have hPK' : P ≤ P ⊓ K := by
     refine le_of_forall_commutator_mem hp3 hP hF3 inf_le_left
-      (Late.le_normalizer_inf hFP (hFK.trans Subgroup.le_normalizer)) (fun x hx f hf => ?_) hfrF
+      (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hFP (hFK.trans Subgroup.le_normalizer)) (fun x hx f hf => ?_) hfrF
     exact commutator_mem_inf hPK (hFK hf) (hFP hf) hx
   have hPKle : P ≤ K := hPK'.trans inf_le_right
   have hBθ : B ≤ Subgroup.normalizer (θK : Set G) :=
     hBK.trans (Sec6.normalizer_le_normalizer_theta K)
   have hPθ : P ≤ P ⊓ θK := by
     refine le_of_forall_commutator_mem hp3 hP hB3 inf_le_left
-      (Late.le_normalizer_inf hBP hBθ) (fun x hx f hf => ⟨?_, ?_⟩) hfrB
+      (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hBP hBθ) (fun x hx f hf => ⟨?_, ?_⟩) hfrB
     · have h1 : f * x⁻¹ * f⁻¹ ∈ P :=
         (Subgroup.mem_normalizer_iff.mp (hBP hf) _).mp (P.inv_mem hx)
       have e : ⁅x, f⁆ = x * (f * x⁻¹ * f⁻¹) := by rw [commutatorElement_def]; group
@@ -239,7 +239,7 @@ theorem card_lB_quotTheta {A L B Lb : Subgroup G} {c b d : G} (h : Sec14Std G A 
   obtain ⟨-, htc, -, -⟩ := residual_facts Sec4.Sporadic.rank3II_4_15
     (Item148HJ.j2_of_isLBConfig hc) hdL hd1 ⟨S, hdS, hSd⟩
   rw [← Item148HJ.lB_eq_residual h hB hc] at htc
-  exact card_eq_of_isTripleCover_six htc
+  exact Res7DescFix.card_eq_of_isTripleCover_a6 htc
 
 omit [Finite G] in
 theorem inf_centralizer_le_of_mem {B P : Subgroup G} {b : G} (hbB : b ∈ B)

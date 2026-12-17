@@ -4,6 +4,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection13.theorem_13_10
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.HallSubgroups.Conjugacy
 import Mathlib.Data.Finset.NatDivisors
 import Mathlib.GroupTheory.Schreier
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 namespace CFSG
 end CFSG
@@ -264,7 +265,7 @@ private theorem CFSG.section13_corollary_13_11_normalIn_of_conjBy
   have hg_inv_norm : g⁻¹ ∈ Subgroup.normalizer (X.conjBy g : Set G) :=
     hE_norm_Xg (E.inv_mem hgE)
   have hfix : (X.conjBy g).conjBy g⁻¹ = X.conjBy g :=
-    section13_conjBy_eq_of_mem_normalizer (G := G) (H := X.conjBy g)
+    CFSG.conjBy_eq_of_mem_normalizer_local (G := G) (H := X.conjBy g)
       hg_inv_norm
   have hback : (X.conjBy g).conjBy g⁻¹ = X := by
     calc
@@ -303,7 +304,7 @@ public theorem CFSG.corollary_13_11_d
   have hgE : g ∈ E := by
     simpa [hE_eq] using hgJ
   have hXgcard : Nat.card (X.conjBy g) = p.val := by
-    rw [section13_card_conjBy (G := G) X g, hXcard]
+    rw [CFSG.section11_card_conjBy (G := G) X g, hXcard]
   rcases hXg_factor with hXgE₁ | hXgE₃
   · have hXg_prime : X.conjBy g ∈ section10PrimeOrderSubgroupsIn p E₁ := by
       simpa [section10PrimeOrderSubgroupsIn] using ⟨hXgE₁, hXgcard⟩

@@ -47,7 +47,7 @@ private theorem CFSG.section15_corollary15_6_Kstar_le_secondDerived
   let Hloc : Subgroup M := D.subgroupOf M
   let Kloc : Subgroup M := K.subgroupOf M
   have hDnormM : section10NormalIn D M := by
-    simpa [D] using (section15_ambientDerived_normalIn (M := M))
+    simpa [D] using (CFSG.section12_normalIn_ambientDerivedSubgroup (E := M))
   have hcompAmb : section12ComplementIn M K D := by
     simpa [D] using theorem_14_7_h (G := G) (M := M) (K := K) hM hK
   have hcompKloc : Kloc.IsComplement' Hloc := by
@@ -105,7 +105,7 @@ private theorem CFSG.section15_corollary15_6_Kstar_le_secondDerived
   have hxS : x ∈ section10Msigma M := hx.1
   have hxCentK : x ∈ Subgroup.centralizer (K : Set G) := hx.2
   have hxD : x ∈ D := by
-    simpa [D] using (section15_msigma_le_ambientDerived hM.1 hxS)
+    simpa [D] using (CFSG.section14_7_msigma_le_ambientDerived hM.1 hxS)
   have hxM : x ∈ M := by
     exact hDnormM.1 hxD
   let xM : M := ⟨x, hxM⟩
@@ -141,21 +141,6 @@ private theorem CFSG.section15_corollary15_6_Kstar_le_MF
       ⟨_q, _hq, _Q, _hQ, _hQnormal, hKstarQ, hQMF⟩
     exact hKstarQ.trans hQMF
 
-omit [IsMinCE G] in
-private theorem CFSG.section15_K_ne_bot_of_MFamilyP
-    {M K : Subgroup G}
-    (hM : M ∈ section14MFamilyP G)
-    (hK : section12HallSubgroupIn (section14KappaPrimes M) K M) :
-    K ≠ ⊥ := by
-  classical
-  rcases hM.2 with ⟨p, hpκ⟩
-  intro hKbot
-  have hpM : p ∈ subgroupPrimeSet M :=
-    (section15_kappa_subset_primeSet_diff_sigma (G := G) (M := M) hpκ).1
-  have hpidx : p.val ∣ (K.subgroupOf M).index := by
-    simpa [hKbot, subgroupPrimeSet, Subgroup.index_bot] using hpM
-  exact (hK.2.p_in_pi_of_p_dvd_index p hpidx) hpκ
-
 public theorem CFSG.section15_ambientDerived_hallSubgroup_of_MFamilyP
     {M K : Subgroup G}
     (hM : M ∈ section14MFamilyP G)
@@ -167,7 +152,7 @@ public theorem CFSG.section15_ambientDerived_hallSubgroup_of_MFamilyP
   let Hloc : Subgroup M := D.subgroupOf M
   let Kloc : Subgroup M := K.subgroupOf M
   have hDnormM : section10NormalIn D M := by
-    simpa [D] using (section15_ambientDerived_normalIn (M := M))
+    simpa [D] using (CFSG.section12_normalIn_ambientDerivedSubgroup (E := M))
   have hcompAmb : section12ComplementIn M K D := by
     simpa [D] using theorem_14_7_h (G := G) (M := M) (K := K) hM hK
   have hcompKloc : Kloc.IsComplement' Hloc := by
@@ -210,7 +195,7 @@ private theorem CFSG.section15_corollary15_6_MF_not_cyclic
   rcases hMF.1 with ⟨hMFM, hMFnormM, _hMFnil, _hMFHall⟩
   have hDcentMF : D ≤ Subgroup.centralizer (MF : Set G) := by
     simpa [D] using
-      section15_ambientDerived_le_centralizer_of_cyclic_normal
+      CFSG.section10_ambientDerived_le_centralizer_of_cyclic_normal
         (M := M) (Z := MF) hMFM hMFnormM hMFcyc
   have hDleC : D ≤ C := by
     intro x hxD
@@ -222,10 +207,10 @@ private theorem CFSG.section15_corollary15_6_MF_not_cyclic
     rw [hF_eq]
     exact Subgroup.mem_sup_left hxC
   have hDleF : D ≤ F := hDleC.trans hCleF
-  have hKne : K ≠ ⊥ := section15_K_ne_bot_of_MFamilyP hM hK
+  have hKne : K ≠ ⊥ := CFSG.section14_hall_kappa_ne_bot hM hK
   have hFleD : F ≤ D := by
     simpa [D, F] using
-      corollary_15_5_d (M := M) (MF := MF) (K := K) hM.1 hMF hK hKne
+      CFSG.section15_corollary15_5_fitting_le_derived_of_nontrivial_K (M := M) (MF := MF) (K := K) hM.1 hMF hK hKne
   have hD_eq_F : D = F := le_antisymm hDleF hFleD
   have hDnil : Group.IsNilpotent D := by
     rw [hD_eq_F]
@@ -236,7 +221,7 @@ private theorem CFSG.section15_corollary15_6_MF_not_cyclic
         (M := M) (K := K) hM hK
   have hDnilHall : section15NilpotentNormalHallIn D M :=
     ⟨by simpa [D] using (section15_ambientDerived_le (M := M)),
-      by simpa [D] using (section15_ambientDerived_normalIn (M := M)).2,
+      by simpa [D] using (CFSG.section12_normalIn_ambientDerivedSubgroup (E := M)).2,
       hDnil, hDhall⟩
   have hDleMF : D ≤ MF := hMF.2 D hDnilHall
   have hDcyc : IsCyclic D := by

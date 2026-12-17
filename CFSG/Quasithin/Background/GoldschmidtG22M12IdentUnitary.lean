@@ -14,12 +14,10 @@ public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.Milestones.CL_LIT_SQTK_simple_list
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.F6CatDickson
 public import CFSG.Quasithin.Background.F6CatRecogSetting
 public import CFSG.Quasithin.Background.GoldschmidtG22M12IdentBasic
-public import CFSG.Sporadic.J4Base
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldPrimeOrderFixedSubfield
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.OrderThreeNormalizer
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGammaL2PSLRangeCentralizer
@@ -31,13 +29,10 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
 public import CFSG.Walter.Defs
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate11
 public import Certificates.Certificate12
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate42
@@ -47,8 +42,8 @@ public import Certificates.Certificate5
 public import Certificates.Certificate6
 public import Certificates.Certificate7
 public import Certificates.Certificate8
-public import Certificates.Certificate8026Base
 public import Certificates.Certificate9
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -194,14 +189,14 @@ theorem isInnerAut_psuConj_of_sq (h : UnitaryFieldData p 1 F) (A : ↥(unitaryIs
     exact ((mem_unitarySU_iff h).mp s.2).1
   have hdet : GeneralLinearGroup.det (A : GL (Fin 3) F) ^ 2 = c ^ 3 := by
     have := congrArg GeneralLinearGroup.det hAA
-    rwa [map_mul, map_mul, det_scalar_three, hdets, mul_one, ← pow_two] at this
+    rwa [map_mul, map_mul, det_scalar_units, hdets, mul_one, ← pow_two] at this
   obtain ⟨m, hm, hm3⟩ := exists_cube_of_sq_eq (normOneUnits h) (det_mem_normOneUnits h A.2) hc
     hdet
   have hA'GU : GeneralLinearGroup.scalar (Fin 3) m⁻¹ * (A : GL (Fin 3) F) ∈ unitaryIsom3 h :=
     mul_mem (scalar_mem_unitaryIsom3 h (inv_mem hm)) A.2
   have hA'det : GeneralLinearGroup.det (GeneralLinearGroup.scalar (Fin 3) m⁻¹ *
       (A : GL (Fin 3) F)) = 1 := by
-    rw [map_mul, det_scalar_three, inv_pow, hm3]
+    rw [map_mul, det_scalar_units, inv_pow, hm3]
     group
   set A' : ↥(unitarySU p 1 F 3) := ⟨GeneralLinearGroup.scalar (Fin 3) m⁻¹ * (A : GL (Fin 3) F),
     (mem_unitarySU_iff h).mpr ⟨by
@@ -249,7 +244,7 @@ theorem unitary_classify_psu (h : UnitaryFieldData p 1 F) (hp2 : p ≠ 2)
       mul_mem (scalar_mem_unitaryIsom3 h (inv_mem hdN)) (mul_mem (mul_mem xG.2 A.2) xG.2)
     have hBdet : GeneralLinearGroup.det (GeneralLinearGroup.scalar (Fin 3) d⁻¹ *
         (diagOne d * (A : GL (Fin 3) F) * diagOne d)) = 1 := by
-      rw [map_mul, map_mul, map_mul, det_scalar_three, det_diagOne, ← hd]
+      rw [map_mul, map_mul, map_mul, det_scalar_units, det_diagOne, ← hd]
       group
     set B : ↥(unitarySU p 1 F 3) := ⟨GeneralLinearGroup.scalar (Fin 3) d⁻¹ *
       (diagOne d * (A : GL (Fin 3) F) * diagOne d), (mem_unitarySU_iff h).mpr ⟨by

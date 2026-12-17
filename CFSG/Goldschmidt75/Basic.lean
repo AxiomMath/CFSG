@@ -55,24 +55,6 @@ theorem rconj_eq_of_mem_normalizer {g : G} {A : Subgroup G}
   rw [mem_rconj, SetLike.mem_coe, SetLike.mem_coe]
   exact ((mem_normalizer_iff.mp hg) x).symm
 
-theorem conjSub_eq_of_mem_normalizer {g : G} {A : Subgroup G}
-    (hg : g ∈ normalizer (A : Set G)) : conjSub g A = A := by
-  apply SetLike.coe_injective
-  rw [coe_conjSub, rconj_eq_of_mem_normalizer hg]
-
-theorem mem_normalizer_of_conjSub_eq {g : G} {A : Subgroup G} (hg : conjSub g A = A) :
-    g ∈ normalizer (A : Set G) := by
-  rw [mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have : x ∈ conjSub g A := by rw [hg]; exact hx
-    exact mem_conjSub.1 this
-  · intro hx
-    have : g⁻¹ * (g * x * g⁻¹) * g ∈ conjSub g A := conj_mem_conjSub hx
-    rw [hg] at this
-    simpa [mul_assoc] using this
-
 theorem rconj_subset_of_mem_normalizer {g : G} {A : Subgroup G} {U : Set G}
     (hg : g ∈ normalizer (A : Set G)) (hU : U ⊆ A) : rconj g U ⊆ A := by
   rw [← rconj_eq_of_mem_normalizer hg]

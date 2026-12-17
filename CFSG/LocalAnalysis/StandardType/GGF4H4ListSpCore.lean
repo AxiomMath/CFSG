@@ -12,19 +12,11 @@ public import Certificates.Certificate59
 public import Certificates.Certificate68
 public import Certificates.Certificate72
 public import Certificates.Certificate117
-public import Certificates.Certificate2261
-public import Certificates.Certificate2262
-public import Certificates.Certificate2263
 public import Certificates.Certificate2264
-public import Certificates.Certificate2265
 public import Certificates.Certificate2266
-public import Certificates.Certificate2267
 public import Certificates.Certificate2268
-public import Certificates.Certificate2269
-public import Certificates.Certificate2270
 public import Certificates.Certificate3951
 public import Certificates.Certificate8033
-public import Certificates.Certificate8064
 import CFSG.LocalAnalysis.StandardType.GGLabelRigid
 import CFSG.LocalAnalysis.StandardType.GGTwistedF4DiagRaw
 import CFSG.LocalAnalysis.StandardType.GGFieldCaseL45ConfigIso
@@ -36,6 +28,8 @@ import CFSG.LocalAnalysis.StandardType.GGTableBTransport
 import CFSG.LocalAnalysis.StandardType.GGRootGenSmallRankQFour
 import CFSG.LocalAnalysis.StandardType.GGSpFrameCoxeterCard
 import CFSG.LocalAnalysis.StandardType.GGSpJoinCoxeterCard
+public import CFSG.Sporadic.Schreier.TitsGraphCheckInputs
+public import CFSG.Sporadic.Schreier.TitsPrimCheckInputs
 
 public section
 

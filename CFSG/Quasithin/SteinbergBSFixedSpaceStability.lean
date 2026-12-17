@@ -75,13 +75,13 @@ theorem conjugate_normalizer_fixed_space_stability [Finite G] {p : ℕ} [hp : Fa
   have hVp : ∀ x ∈ V, x ^ p = 1 := fun x hx => elemPow_eq_one_of_isElementaryAbelian x hx
   have hWab : ∀ x ∈ W, ∀ y ∈ W, x * y = y * x := by
     intro x hx y hy
-    have h1 := hVab _ (mem_conjugate_iff.1 hx) _ (mem_conjugate_iff.1 hy)
+    have h1 := hVab _ (GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 hx) _ (GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 hy)
     calc x * y = g⁻¹ * ((g * x * g⁻¹) * (g * y * g⁻¹)) * g := by group
       _ = g⁻¹ * ((g * y * g⁻¹) * (g * x * g⁻¹)) * g := by rw [h1]
       _ = y * x := by group
   have hWp : ∀ x ∈ W, x ^ p = 1 := by
     intro x hx
-    have h1 := hVp _ (mem_conjugate_iff.1 hx)
+    have h1 := hVp _ (GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 hx)
     rw [show g * x * g⁻¹ = (MulAut.conj g) x from rfl, ← map_pow] at h1
     exact (MulAut.conj g).injective (h1.trans (map_one _).symm)
   have hVW : V ⊓ W = ⊥ := by
@@ -106,18 +106,18 @@ theorem conjugate_normalizer_fixed_space_stability [Finite G] {p : ℕ} [hp : Fa
     intro E hEW hEr y hy
     have hE'V : conjugate E g⁻¹ ≤ V := by
       intro x hx
-      rw [mem_conjugate_iff, inv_inv] at hx
-      have h1 := mem_conjugate_iff.1 (hEW hx)
+      rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, inv_inv] at hx
+      have h1 := GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 (hEW hx)
       rwa [show g * (g⁻¹ * x * g) * g⁻¹ = x by group] at h1
     have hidx : (conjugate E g⁻¹).relIndex V = E.relIndex W := by
       have hVW' : V = conjugate W g⁻¹ := by
-        rw [hW, ← conjugate_mul, mul_inv_cancel, conjugate_one]
+        rw [hW, ← conjugate_mul, mul_inv_cancel, ComponentClassification.LiteratureLocal.conjugate_one']
       rw [hVW', conjugate, conjugate, relIndex_map_map_of_injective _ _
         (MulAut.conj g⁻¹⁻¹).injective]
     have hgy : g * y * g⁻¹ ∈ centralizer ((conjugate E g⁻¹ : Subgroup G) : Set G) := by
       rw [mem_centralizer_iff]
       intro x hx
-      rw [SetLike.mem_coe, mem_conjugate_iff, inv_inv] at hx
+      rw [SetLike.mem_coe, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, inv_inv] at hx
       have h1 := mem_centralizer_iff.1 hy _ hx
       calc x * (g * y * g⁻¹) = g * ((g⁻¹ * x * g) * y) * g⁻¹ := by group
         _ = g * (y * (g⁻¹ * x * g)) * g⁻¹ := by rw [h1]
@@ -125,7 +125,7 @@ theorem conjugate_normalizer_fixed_space_stability [Finite G] {p : ℕ} [hp : Fa
     have h1 := hcent _ hE'V (hidx ▸ hEr) hgy
     rw [mem_normalizer_iff] at h1 ⊢
     intro x
-    rw [mem_conjugate_iff, mem_conjugate_iff]
+    rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
     have h2 := h1 (g * x * g⁻¹)
     rwa [show g * y * g⁻¹ * (g * x * g⁻¹) * (g * y * g⁻¹)⁻¹ = g * (y * x * y⁻¹) * g⁻¹ by group]
       at h2

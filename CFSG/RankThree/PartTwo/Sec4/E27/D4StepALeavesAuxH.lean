@@ -5,6 +5,8 @@ public import Mathlib.Data.Nat.Totient
 public import Mathlib.Data.Rat.Floor
 public import Mathlib.Data.Sym.Sym2.Init
 public import Mathlib.Tactic.NormNum.GCD
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -14,17 +16,13 @@ section LemmaH
 
 variable {K : Type*} [Group K]
 
-theorem aut_mul_conj_eq (φ : MulAut K) (x : K) : φ * MulAut.conj x = MulAut.conj (φ x) * φ := by
-  refine MulEquiv.ext fun y => ?_
-  simp [MulAut.mul_apply, MulAut.conj_apply]
-
 theorem conj_pow_mul_conj_pow (τ : MulAut K) (g₁ g₂ : K) (j₁ j₂ : ℕ) :
     (MulAut.conj g₁ * τ ^ j₁) * (MulAut.conj g₂ * τ ^ j₂) =
       MulAut.conj (g₁ * (τ ^ j₁) g₂) * τ ^ (j₁ + j₂) := by
   calc (MulAut.conj g₁ * τ ^ j₁) * (MulAut.conj g₂ * τ ^ j₂)
       = MulAut.conj g₁ * ((τ ^ j₁ * MulAut.conj g₂) * τ ^ j₂) := by group
     _ = MulAut.conj g₁ * ((MulAut.conj ((τ ^ j₁) g₂) * τ ^ j₁) * τ ^ j₂) := by
-        rw [aut_mul_conj_eq]
+        rw [aut_mul_conj]
     _ = MulAut.conj (g₁ * (τ ^ j₁) g₂) * τ ^ (j₁ + j₂) := by
         rw [map_mul, pow_add]
         group

@@ -5,6 +5,7 @@ public import Certificates.Kernel.MonsterB.Co2Mem
 public import Certificates.Kernel.MonsterB.Cent3126Data
 public import CFSG.Certificates.Kernel.MonsterB.Co2LinSound
 public import CFSG.Monster.B.TwoA.Amalgam.DataBase
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -65,7 +66,7 @@ theorem actGo_zero (rows : Array ℕ) : ∀ n, actGo rows 0 n 0 = 0 := by
 theorem outF_xor (a b : ℕ) : outF (a ^^^ b) = outF a ^^^ outF b := by
   unfold outF
   rw [CFSG.KC.CoPair.actGo_xor, CFSG.KC.CoPair.actGo_xor, CFSG.KC.CoPair.actGo_xor,
-    CFSG.KC.CoPair.xor_xor_xor]
+    CFSG.xor_xor_xor]
 
 theorem cands_of {y : ℕ} (hy : y < 2 ^ 22) (h1 : Co2.Native.actD 22 centP₁ y = 0)
     (h2 : Co2.Native.actD 22 centP₂ y = 0) : centCands.contains y = true := by

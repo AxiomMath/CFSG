@@ -11,6 +11,8 @@ public import CFSG.RankThree.SteinbergR3EHigherLinearOuterOrder
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
 public import CFSG.Adapters.RankTwoModelTransports
 public import CFSG.LinearAlgebra.LinearGroups.UnitaryThreeOverNineSylow
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -121,7 +123,7 @@ theorem lnTwo_facts {X : Type} [Group X] [Finite X] {n : ℕ} (hn : 3 ≤ n)
     (K := K) (ℓ := 2) (f := 1) Nat.prime_two le_rfl hn hK
   norm_num at hOut
   have hZP : Subgroup.center (CFSG.LocalAnalysis.ComponentInitial.LinearFlag.projectiveSL n K) = ⊥ :=
-    F420.center_eq_bot_of_mulEquiv' e'.symm hZ
+    GorensteinWalter.center_eq_bot_of_mulEquiv e'.symm hZ
   have := card_mulAut_le_of_outer hZP hOut
   rw [Nat.card_congr (MulAut.congr e').toEquiv, Nat.card_congr e'.toEquiv]
   exact this

@@ -56,7 +56,7 @@ theorem hstar7 (L : List ℤ) (hodd : Odd L.length)
     simp
   have h1 := rho_nfw7 h h7 (m + 1) (L ++ [0]) (by simp [hm]; omega)
   rw [List.map_append, List.map_cons, List.map_nil, nfw_append, nfw_append] at h1
-  simp only [List.length_map, hmL, ite_false, neg_neg, nfw, tx_zero, sub_zero, zpow_one,
+  simp only [List.length_map, hmL, ite_false, neg_neg, nfw, Xvii.tx_zero, sub_zero, zpow_one,
     mul_one] at h1
   rw [hLh] at h1
   have e := congrArg (fun x => x * (tx r l s)⁻¹) h1

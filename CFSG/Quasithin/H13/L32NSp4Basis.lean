@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.L32NSp4Over
 public import CFSG.Quasithin.H13.A6Nu
 public import TauCeti.LinearAlgebra.BilinearForm.SymplecticBasis
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -78,7 +79,7 @@ theorem phi4_map (b : Module.Basis (Fin 4) (ZMod 2) V) (e γ : V ≃ₗ[ZMod 2] 
   rw [coe_phi4, coe_phi4]
   ext i j
   simp only [LinearMap.toMatrix_apply, Module.Basis.map_apply, Module.Basis.map_repr,
-    LinearEquiv.coe_coe]
+    LinearEquiv.coe_toLinearMap]
   rfl
 
 theorem form_eq_sum4 (b : Module.Basis (Fin 4) (ZMod 2) V) (B : LinearMap.BilinForm (ZMod 2) V)
@@ -120,12 +121,6 @@ theorem phi4_mem_sympFour_iff (b : Module.Basis (Fin 4) (ZMod 2) V)
   · intro h
     ext i j
     rw [key, h, hgram]
-
-theorem card_sympFour4 : Nat.card ↥sympFour = 720 := by
-  have e : ↥sympFour ≃ Equiv.Perm (Fin 6) :=
-    Equiv.ofBijective omegaPerm ⟨omegaPerm_injective, omegaPerm_surjective⟩
-  rw [Nat.card_congr e, Nat.card_perm]
-  simp [Nat.factorial]
 
 @[expose] def toGL4 (x y : List ℕ) (hx : x.length = 4) (hy : y.length = 4)
     (hxy : mulC x y = oneC4) (hyx : mulC y x = oneC4) : GL (Fin 4) (ZMod 2) :=
@@ -185,7 +180,7 @@ theorem exists_conj_of_sylow {p : ℕ} [Fact p.Prime] {K P : Subgroup ↥sympFou
 theorem index_of_card {K : Subgroup ↥sympFour} {n : ℕ} (hK : Nat.card K = n) (hn : 0 < n) :
     K.index = 720 / n := by
   have h := Subgroup.index_mul_card K
-  rw [card_sympFour4, hK] at h
+  rw [U43.card_sympFour, hK] at h
   rw [← h, Nat.mul_div_cancel _ hn]
 
 theorem exists_basis_conj {B : LinearMap.BilinForm (ZMod 2) V} (b : Module.Basis (Fin 4) (ZMod 2) V)
@@ -252,7 +247,7 @@ theorem orderOf_eq_three_of {g : ↥sympFour} {x : List ℕ} (hx : ValidC4 x)
   · apply sp4_ext
     rw [pow_succ, pow_succ, pow_one, coe_sp4_mul, coe_sp4_mul, hg]
     show decodeC4 x * decodeC4 x * decodeC4 x = 1
-    have hxx : (mulC x x).length = 4 := by rw [length_mulC]; exact hx.1
+    have hxx : (mulC x x).length = 4 := by rw [KGCert.length_mulC]; exact hx.1
     rw [Matrix.mul_assoc, ← decodeC4_mulC hx.1 hx.1, ← decodeC4_mulC hx.1 hxx, h3,
       decodeC4_oneC4]
   · intro h
@@ -352,7 +347,7 @@ theorem card_P9S : Nat.card P9S = 9 := by
       · exact h'
       · exact (key x (Or.inr h) (Or.inl h')).elim
       · exact (key x (Or.inr h) (Or.inr h')).elim
-  have h := A6.card_sup_mul_card_inf' hle
+  have h := card_sup_mul_card_inf_of_normalizes hle
   rw [hinf, Subgroup.card_bot, mul_one, Nat.card_zpowers, Nat.card_zpowers, orderOf_a9S,
     orderOf_b9S] at h
   exact h

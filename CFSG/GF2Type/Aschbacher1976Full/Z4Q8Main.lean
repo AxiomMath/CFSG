@@ -3,6 +3,7 @@ module
 public import CFSG.GF2Type.Aschbacher1976Full.Z4Q8WData
 
 public import CFSG.GF2Type.Aschbacher1976Full.Z4Q8Sylow
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -42,7 +43,7 @@ theorem conj_gen_not_mem_Fz {z h k : G} (hZ : IsZ4Star z 1) (hz : orderOf z = 2)
   have h2 : (h * k * h⁻¹) ^ 2 = h * z * h⁻¹ := by
     rw [conj_pow, hk2]
   rw [h2] at h1
-  rcases mem_zpowers_two hz h1 with h3 | h3
+  rcases eq_one_or_eq_of_mem_zpowers_two hz h1 with h3 | h3
   · have hz1 : z = 1 := by
       calc z = h⁻¹ * (h * z * h⁻¹) * h := by group
         _ = 1 := by rw [h3]; group
@@ -72,7 +73,7 @@ theorem isSylow_of_T {z : G} (hZ : IsZ4Star z 1) (hz : orderOf z = 2) {T : Subgr
       rw [htop]
       exact Subgroup.mem_top _
     exact Subgroup.mem_subgroupOf.mp hmem
-  obtain ⟨x, hxN, hxT⟩ := IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent T' hT'top)
+  obtain ⟨x, hxN, hxT⟩ := exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent T' hT'top)
   set g : G := (x : G) with hg
   have hgN : ∀ t ∈ T, g * t * g⁻¹ ∈ T := by
     intro t ht

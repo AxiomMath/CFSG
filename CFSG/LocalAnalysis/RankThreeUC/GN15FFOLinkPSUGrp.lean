@@ -130,22 +130,6 @@ theorem quotHom_mem_inner_iff [Group.IsPerfect ↥L] (Z : Subgroup ↥L) [Z.Norm
 
 end Inn
 
-theorem congr_apply_apply {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) (α : MulAut X) (x : X) :
-    MulAut.congr e α (e x) = e (α x) := by
-  simp [MulAut.congr_apply]
-
-theorem congr_mem_inner_iff {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) (α : MulAut X) :
-    MulAut.congr e α ∈ inner Y ↔ α ∈ inner X := by
-  constructor
-  · intro h
-    rw [← CFSG.ComponentClassification.OuterAutomorphisms.inner_map_congr e] at h
-    obtain ⟨β, hβ, hβα⟩ := h
-    have : β = α := (MulAut.congr e).injective hβα
-    exact this ▸ hβ
-  · intro h
-    rw [← CFSG.ComponentClassification.OuterAutomorphisms.inner_map_congr e]
-    exact ⟨α, h, rfl⟩
-
 section Central
 
 open CFSG.LieType.Steinberg.CentralExt.CoprimeSplit

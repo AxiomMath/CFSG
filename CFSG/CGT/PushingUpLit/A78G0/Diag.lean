@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.A78L3.Heis
 public import CFSG.CGT.PushingUpLit.T2K.Nat
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -52,9 +53,6 @@ theorem exists_swap_SL2 [CharP F 2] {w y : Fin 2 → F} (hd : det2 w y = 1) :
     exact CharTwo.neg_eq (1 : F))
   exact ⟨M, by rw [h1]; simp, by rw [h2]; simp⟩
 
-theorem eq_basis {w y : Fin 2 → F} (hd : det2 w y = 1) (u : Fin 2 → F) :
-    u = det2 u y • w + det2 w u • y := eq_det2_smul hd u
-
 theorem coords_eq_zero {w y : Fin 2 → F} (hd : det2 w y = 1) {a b : F}
     (h : a • w + b • y = 0) : a = 0 ∧ b = 0 := by
   have h1 : det2 (a • w + b • y) y = a := by
@@ -82,9 +80,9 @@ theorem SL2_eq_of_basis {w y : Fin 2 → F} (hd : det2 w y = 1) {M M' : SpecialL
     (h1 : (M : Matrix (Fin 2) (Fin 2) F) *ᵥ w = (M' : Matrix (Fin 2) (Fin 2) F) *ᵥ w)
     (h2 : (M : Matrix (Fin 2) (Fin 2) F) *ᵥ y = (M' : Matrix (Fin 2) (Fin 2) F) *ᵥ y) :
     M = M' := by
-  refine CFSG.CGT.PushingUpLit.T2K.eq_of_forall_mulVec (fun u => ?_)
-  conv_lhs => rw [eq_basis hd u]
-  conv_rhs => rw [eq_basis hd u]
+  refine eq_of_forall_mulVec (fun u => ?_)
+  conv_lhs => rw [A78L3.eq_det2_smul hd u]
+  conv_rhs => rw [A78L3.eq_det2_smul hd u]
   rw [mulVec_add, mulVec_smul, mulVec_smul, h1, h2, mulVec_add, mulVec_smul, mulVec_smul]
 
 end Basis
@@ -96,7 +94,7 @@ variable {F : Type} [Field F] {w y : Fin 2 → F} {t : F}
 theorem diag_apply (hd : det2 w y = 1) {M : Matrix (Fin 2) (Fin 2) F}
     (hMw : M *ᵥ w = t • w) (hMy : M *ᵥ y = t⁻¹ • y) (u : Fin 2 → F) :
     M *ᵥ u = (t * det2 u y) • w + (t⁻¹ * det2 w u) • y := by
-  conv_lhs => rw [eq_basis hd u]
+  conv_lhs => rw [A78L3.eq_det2_smul hd u]
   rw [mulVec_add, mulVec_smul, mulVec_smul, hMw, hMy, smul_smul, smul_smul,
     mul_comm (det2 u y) t, mul_comm (det2 w u) t⁻¹]
 
@@ -104,7 +102,7 @@ theorem eq_zero_of_diag_fix (hd : det2 w y = 1) {M : Matrix (Fin 2) (Fin 2) F}
     (hMw : M *ᵥ w = t • w) (hMy : M *ᵥ y = t⁻¹ • y) (ht1 : t ≠ 1)
     {u : Fin 2 → F} (hu : M *ᵥ u = u) : u = 0 := by
   have h2 := diag_apply hd hMw hMy u
-  have h1 := eq_basis hd u
+  have h1 := A78L3.eq_det2_smul hd u
   have h3 : ((t - 1) * det2 u y) • w + ((t⁻¹ - 1) * det2 w u) • y = 0 := by
     have e : (t * det2 u y) • w + (t⁻¹ * det2 w u) • y = det2 u y • w + det2 w u • y := by
       rw [← h2, hu, ← h1]
@@ -128,7 +126,7 @@ theorem det2_eq_zero_of_eigen (hd : det2 w y = 1) {M : Matrix (Fin 2) (Fin 2) F}
     (hMw : M *ᵥ w = t • w) (hMy : M *ᵥ y = t⁻¹ • y) (hne : t⁻¹ - t ≠ 0) {z : Fin 2 → F}
     (hz : M *ᵥ z = t • z) : det2 w z = 0 := by
   have h2 := diag_apply hd hMw hMy z
-  have h1 := eq_basis hd z
+  have h1 := A78L3.eq_det2_smul hd z
   have h3 : (0 : F) • w + ((t⁻¹ - t) * det2 w z) • y = 0 := by
     have e : (t * det2 z y) • w + (t⁻¹ * det2 w z) • y = t • z := by rw [← h2, hz]
     conv_rhs at e => rw [h1, smul_add, smul_smul, smul_smul]
@@ -146,7 +144,7 @@ theorem det2_eq_zero_of_eigen' (hd : det2 w y = 1) {M : Matrix (Fin 2) (Fin 2) F
     (hMw : M *ᵥ w = t • w) (hMy : M *ᵥ y = t⁻¹ • y) (hne : t - t⁻¹ ≠ 0) {z : Fin 2 → F}
     (hz : M *ᵥ z = t⁻¹ • z) : det2 z y = 0 := by
   have h2 := diag_apply hd hMw hMy z
-  have h1 := eq_basis hd z
+  have h1 := A78L3.eq_det2_smul hd z
   have h3 : ((t - t⁻¹) * det2 z y) • w + (0 : F) • y = 0 := by
     have e : (t * det2 z y) • w + (t⁻¹ * det2 w z) • y = t⁻¹ • z := by rw [← h2, hz]
     conv_rhs at e => rw [h1, smul_add, smul_smul, smul_smul]
@@ -177,13 +175,13 @@ theorem commutes_diag (hd : det2 w y = 1) {M M' : Matrix (Fin 2) (Fin 2) F}
     have hz : M *ᵥ (M' *ᵥ w) = t • (M' *ᵥ w) := by
       rw [← hc w, hMw, mulVec_smul]
     have h0 := det2_eq_zero_of_eigen hd hMw hMy hne hz
-    calc M' *ᵥ w = det2 (M' *ᵥ w) y • w + det2 w (M' *ᵥ w) • y := eq_basis hd _
+    calc M' *ᵥ w = det2 (M' *ᵥ w) y • w + det2 w (M' *ᵥ w) • y := A78L3.eq_det2_smul hd _
       _ = det2 (M' *ᵥ w) y • w := by rw [h0]; simp
   · refine ⟨det2 w (M' *ᵥ y), ?_⟩
     have hz : M *ᵥ (M' *ᵥ y) = t⁻¹ • (M' *ᵥ y) := by
       rw [← hc y, hMy, mulVec_smul]
     have h0 := det2_eq_zero_of_eigen' hd hMw hMy hne' hz
-    calc M' *ᵥ y = det2 (M' *ᵥ y) y • w + det2 w (M' *ᵥ y) • y := eq_basis hd _
+    calc M' *ᵥ y = det2 (M' *ᵥ y) y • w + det2 w (M' *ᵥ y) • y := A78L3.eq_det2_smul hd _
       _ = det2 w (M' *ᵥ y) • y := by rw [h0]; simp
 
 end DiagFacts
@@ -218,9 +216,9 @@ theorem eq_one_of_eigen_two_pow (hd : det2 w y = 1) {M : SpecialLinearGroup (Fin
   have hc' : c' = 1 := by
     rw [hc, one_mul] at hdet
     exact hdet
-  refine CFSG.CGT.PushingUpLit.T2K.eq_of_forall_mulVec (fun u => ?_)
-  conv_lhs => rw [eq_basis hd u]
-  conv_rhs => rw [eq_basis hd u]
+  refine eq_of_forall_mulVec (fun u => ?_)
+  conv_lhs => rw [A78L3.eq_det2_smul hd u]
+  conv_rhs => rw [A78L3.eq_det2_smul hd u]
   rw [mulVec_add, mulVec_smul, mulVec_smul, h1, h2, hc, hc']
   simp
 

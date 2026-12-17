@@ -65,7 +65,7 @@ theorem s16e_s2_153_3 (D : Data G) (hx : DataExt D) (h4 : 3 < CFSG.Open.evenRank
     decide
   obtain ⟨p, hp, hp2, h3⟩ := s16e_exists_pRank_mBar D hx h61 h127 hset.hyp16 hV h4
   have := s16e_pRank_mBar_lt_three_of_rk_le_two D h1217 hV hset hL
-    (s16e_v1Sub_eq_of_odd D hV hodd) hs hrk hp hp2
+    (s16h_v1Sub_eq_of_odd_card_Z3 D hV hodd) hs hrk hp hp2
   omega
 
 theorem s16e_s2_163_12 (D : Data G) (hx : DataExt D) (h4 : 3 < CFSG.Open.evenRank G)
@@ -78,7 +78,7 @@ theorem s16e_s2_163_12 (D : Data G) (hx : DataExt D) (h4 : 3 < CFSG.Open.evenRan
     decide
   obtain ⟨p, hp, hp2, h3⟩ := s16e_exists_pRank_mBar D hx h61 h127 hset.hyp16 hV h4
   have := s16e_pRank_mBar_lt_three_of_rk_three D h1217 hV hset hL
-    (s16e_v1Sub_eq_of_odd D hV hodd) hs hrk hp hp2
+    (s16h_v1Sub_eq_of_odd_card_Z3 D hV hodd) hs hrk hp hp2
   omega
 
 theorem s16e_s2_false_of_odd (D : Data G) {V₀ V L : Subgroup G} {hV : IsElemAbelian 2 V}
@@ -89,7 +89,7 @@ theorem s16e_s2_false_of_odd (D : Data G) {V₀ V L : Subgroup G} {hV : IsElemAb
 
 theorem s16e_odd_card_of_elemAbelianOfRank {X : Type} [Group X] {p r : ℕ} [NeZero p]
     (hE : IsElemAbelianOfRank p r X) (hp : Odd p) : Odd (Nat.card X) := by
-  rw [s16c167_card_isElemAbelianOfRank hE]
+  rw [s1614e3_card_ieor hE]
   exact hp.pow
 
 omit [Finite G] in
@@ -99,7 +99,7 @@ theorem s16e_one_le_of_elemAbelianOfRank {V₀ V : Subgroup G} {hV : IsElemAbeli
   by_contra h0
   have hr : r = 0 := by omega
   subst hr
-  have hc := s16c167_card_isElemAbelianOfRank hE
+  have hc := s1614e3_card_ieor hE
   rw [pow_zero] at hc
   exact hL (Subgroup.card_eq_one.1 hc)
 

@@ -182,3 +182,31 @@ theorem Facts45L.ofBase (thick1 : 2 ≤ S.α.qOne) (thick2 : 2 ≤ S.α.qTwo)
 end LieSetting
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.ASVolI
+open CFSG.Quasithin
+open CFSG.Quasithin.RankTwoAmalgam
+open CFSG.Quasithin.RankTwoAmalgam.Completion
+variable {Y : Type} [Group Y]
+
+public theorem burnsideF4b_conjSub_f2 {α : RankTwoAmalgam.{0}} (c : α.Completion Y) {Q : Subgroup α.G2}
+    (hQ : Q.Normal) (a : α.G2) :
+    conjSub (f2 (c := c) a) (Q.map (f2 (c := c))) = Q.map (f2 (c := c)) := by
+  rw [LieSetting.conjSub_map, LieSetting.conjSub_normal hQ]
+
+end CFSG.ASVolI
+
+namespace CFSG.ASVolI
+open CFSG.Quasithin
+open CFSG.Quasithin.RankTwoAmalgam
+open CFSG.Quasithin.RankTwoAmalgam.Completion
+variable {Y : Type} [Group Y]
+
+public theorem burnsideF4b_conjSub_f1 {α : RankTwoAmalgam.{0}} (c : α.Completion Y) {Q : Subgroup α.G1}
+    (hQ : Q.Normal) (a : α.G1) :
+    conjSub (f1 (c := c) a) (Q.map (f1 (c := c))) = Q.map (f1 (c := c)) := by
+  rw [LieSetting.conjSub_map, LieSetting.conjSub_normal hQ]
+
+end CFSG.ASVolI

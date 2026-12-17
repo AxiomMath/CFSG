@@ -8,18 +8,11 @@ public section
 
 namespace CFSG.StandardType.GGSixE6Two
 
-theorem lieModel_of_ggHasLabel_E6 {X : Type} [Group X] (h : GGHasLabel ⟨.E6, 0, 1⟩ X) :
-    CFSG.Blueprint.LieModel X .E6 0 2 1 := by
-  obtain ⟨K, hF, hfin, hK, ⟨e⟩⟩ := h
-  refine CFSG.Blueprint.LieModel.of_mulEquiv e.symm ?_
-  exact Or.inr (Or.inl ⟨rfl, by decide, ⟨Nat.prime_two, le_rfl, rfl⟩,
-    untwistedChevalleyModel_largeEven .E6 hK⟩)
-
 section Label
 
 theorem nonempty_mulEquiv_EC_of_ggHasLabel {X : Type} [Group X]
     (h : GGHasLabel ⟨.E6, 0, 1⟩ X) : Nonempty (X ≃* EC) := by
-  rcases lieModel_of_ggHasLabel_E6 h with ⟨hc, -⟩ | ⟨-, -, hE⟩ | ⟨-, hr, -⟩ | ⟨-, hb, -⟩
+  rcases HalfFusE6.lieModel_of_hasLabel_E6 h with ⟨hc, -⟩ | ⟨-, -, hE⟩ | ⟨-, hr, -⟩ | ⟨-, hb, -⟩
   · exact absurd hc (by decide)
   · rcases hE with ⟨-, hU⟩
     obtain ⟨K, _, _, hK, ⟨e⟩⟩ := hU

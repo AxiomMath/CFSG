@@ -1,7 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuCzRigidTab
-public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuCzChecks
+import CFSG.Mathlib.Data.Array
+import Certificates.Kernel.GMS78.Coset.Cards104
+import Certificates.Kernel.GMS78.CzJ
+public import Certificates.Certificate15104
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
 
 public section
 
@@ -47,8 +51,6 @@ theorem lift_mk_wordOfCodes6 (x : Fin 6 → G) {w : List ℕ} (hw : ∀ c ∈ w,
     · simp only [h2, one_ne_zero, ↓reduceIte]
       change FreeGroup.lift x (FreeGroup.of _)⁻¹ = _
       rw [map_inv, FreeGroup.lift_apply_of]
-
-theorem czRelsJ_lt : ∀ r ∈ czRelsJ, ∀ c ∈ r, c < 12 := by decide
 
 theorem rels_of (x : Fin 6 → G)
     (h : ∀ w ∈ czRelsJ, Sign.evalC (fun i => if hi : i < 6 then x ⟨i, hi⟩ else 1) w = 1) :
@@ -119,7 +121,7 @@ theorem tree {a : ℕ} (ha0 : 0 < a) (ha : a < czN) :
     ix czJCert.par a < a ∧ ix czJCert.lab a < 6 := by
   obtain ⟨hp, hl, -⟩ := ptPerm_tree F.enum ha0 (F.size ▸ ha)
   rw [czT128_size] at hl
-  exact ⟨by rw [ix, ← getElem!_eq_getD]; exact hp, by rw [ix, ← getElem!_eq_getD]; exact hl⟩
+  exact ⟨by rw [ix, ← bangA]; exact hp, by rw [ix, ← bangA]; exact hl⟩
 
 theorem homVal_eq {H : Type*} [Group H] {elt : ℕ → H} (R : Realizes H czN czJTab elt)
     (φ : H →* H) {t : List ℕ}
@@ -397,8 +399,6 @@ theorem czWq3_letters : ∀ c ∈ czWq.getD 3 [], c / 2 = 2 ∨ c / 2 = 3 := by 
 
 theorem czWq5_letters : ∀ c ∈ czWq.getD 5 [], c / 2 = 4 ∨ c / 2 = 5 := by decide
 
-theorem czSols_lt : ∀ s < 8, ∀ i < 6, ∀ c ∈ (czSols.getD s []).getD i [], c < 12 := by decide
-
 theorem mt_conj {H : Type*} [Group H] {elt : ℕ → H} (R : Realizes H czN czJTab elt)
     (hinv : InvOK czN czJTab czJInv) {d g : ℕ} (hd : d < czN) (hg : g < czN) :
     AutETable.mt czJTab (AutETable.mt czJTab (ix czJInv d) g) d =
@@ -570,8 +570,6 @@ theorem czRigid_of (hb : FJCard) (hc : czRigidCheck = true) {K : Type*} [Group K
     coe_eltQ_evW F hb k hrel hcard (czSols_lt s hs8 i hi)]
 
 theorem czNormX_lt : ∀ s < 4, ∀ c ∈ czNormX.getD s [], c < 12 := by decide
-
-theorem czHTarget_lt : ∀ i < 6, ∀ c ∈ czHTarget i, c < 12 := by decide
 
 theorem c2JCodes_lt : ∀ i < 6, ∀ c ∈ c2JCodes.getD i [], c < 12 := by decide
 
@@ -771,7 +769,7 @@ theorem represents_idA : Represents F hb x hrel hcard (idA czN) 1 := fun a ha =>
 theorem represents_compA {T L : Array ℕ} {e y : K} (hT : Represents F hb x hrel hcard T e)
     (hL : Represents F hb x hrel hcard L y) :
     Represents F hb x hrel hcard (compA czN L T) (e * y) := fun a ha => by
-  rw [compA_get ha]
+  rw [CertificateChecks.KernelSpor.OddCore.compA_get ha]
   obtain ⟨h1, h2⟩ := hT a ha
   obtain ⟨h3, h4⟩ := hL _ h1
   refine ⟨h3, ?_⟩
@@ -816,7 +814,7 @@ theorem represents_homTab_conjQ {y : K} {W : List (List ℕ)}
     Represents F hb x hrel hcard (homTab czN czJTab czJCert (W.map (evW czJTab czJInv czJGens)))
       y := fun a ha => by
   have hy := conj_mem_of_words hW hyW
-  rw [getElem!_eq_getD, ← ix, ix_homTab_conjQ F hb x hrel hcard hW hyW hy ha]
+  rw [bangA, ← ix, ix_homTab_conjQ F hb x hrel hcard hW hyW hy ha]
   exact ⟨idxMap_lt _ _ _, by rw [elt_idxMap (realizes_czJ F hb x hrel hcard), coe_conjQ]⟩
 
 theorem represents_invCand {T : Array ℕ} {y : K} (hT : Represents F hb x hrel hcard T y)
@@ -861,14 +859,14 @@ theorem represents_letterTab (Kt : Array (Array ℕ))
     by_cases hpar : l % 2 = 0
     · simp only [hpar, ↓reduceIte]
       have hg := F.gens_getD_lt (l / 2)
-      rw [getElem!_eq_getD, tab_getD _ ha, mt_conj R F.invOK hg ha]
+      rw [bangA, tab_getD _ ha, mt_conj R F.invOK hg ha]
       refine ⟨idx_lt R _, ?_⟩
       rw [elt_idx R, eltQ_gens F hb x hrel hcard]
       simp only [hl6, ↓reduceDIte, Subgroup.coe_mul, Subgroup.coe_inv]
       rfl
     · simp only [hpar, ↓reduceIte]
       have hg := (F.invOK _ (F.gens_getD_lt (l / 2))).1
-      rw [getElem!_eq_getD, tab_getD _ ha, mt_conj R F.invOK hg ha]
+      rw [bangA, tab_getD _ ha, mt_conj R F.invOK hg ha]
       refine ⟨idx_lt R _, ?_⟩
       rw [elt_idx R, elt_inv R F.invOK (F.gens_getD_lt _), eltQ_gens F hb x hrel hcard]
       simp only [hl6, ↓reduceDIte, Subgroup.coe_mul, Subgroup.coe_inv]
@@ -883,8 +881,6 @@ theorem represents_letterTab (Kt : Array (Array ℕ))
       rwa [hj6] at this
 
 end Signs
-
-theorem czHCodes_lt : ∀ r ∈ czHCodes, ∀ c ∈ r, c < 20 := by decide
 
 theorem czJGens_mem {g : ℕ} (hg : g ∈ czJGens) : ∃ i < 6, czJGens.getD i 0 = g := by
   obtain ⟨i, hi, rfl⟩ := List.mem_map.mp hg
@@ -956,7 +952,7 @@ theorem czSignCentral_of (hb : FJCard) (hc : czRigidCheck = true)
     have hg' := hg _ (getD_gens_mem hi)
     rw [beq_iff_eq] at hg'
     obtain ⟨-, h2⟩ := hrep _ (F.gens_getD_lt i)
-    rw [getElem!_eq_getD, ← ix, hg'] at h2
+    rw [bangA, ← ix, hg'] at h2
     have hx : (eltQ F hb x hrel hcard (czJGens.getD i 0) : K) = x i := by
       rw [eltQ_gens F hb x hrel hcard]
       simp only [hi, ↓reduceDIte]
@@ -1003,14 +999,14 @@ theorem czRigid (k : ℕ → K) (hrel : ∀ r ∈ czRelsJ, Sign.evalC k r = 1)
     (hn : ∀ i < 6, h⁻¹ * k i * h ∈ closure (k '' {i | i < 6}))
     (hhq : h * yq = yq * h) (h3 : (yw * h) ^ 3 ∈ closure (k '' {i | i < 6})) :
     ∃ s < 8, ∀ i < 6, h⁻¹ * k i * h = Sign.evalC k ((czSols.getD s []).getD i []) :=
-  czRigid_of cz_jcard cz_rigid_check k hrel hcard hq hw hn hhq h3
+  czRigid_of CertificateChecks.KernelGMS78.Coset.card_J6 CertificateChecks.KernelGMS78.CzJ.cz_rigid k hrel hcard hq hw hn hhq h3
 
 theorem czNorm (k : ℕ → K) (hrel : ∀ r ∈ czRelsJ, Sign.evalC k r = 1)
     (hcard : Nat.card (closure (k '' {i | i < 6})) = 2048) {h : K} {s : ℕ} (hs : s < 4)
     (hh : ∀ i < 6, h⁻¹ * k i * h = Sign.evalC k ((czSols.getD s []).getD i [])) :
     ∀ i < 6, (h * Sign.evalC k (czNormX.getD s []))⁻¹ * k i *
       (h * Sign.evalC k (czNormX.getD s [])) = Sign.evalC k (czHTarget i) :=
-  czNorm_of cz_jcard cz_rigid_check cz_jident_check k hrel hcard hs hh
+  czNorm_of CertificateChecks.KernelGMS78.Coset.card_J6 CertificateChecks.KernelGMS78.CzJ.cz_rigid CertificateChecks.KernelGMS78.CzJ.cz_jident k hrel hcard hs hh
 
 theorem czClass2 (k : ℕ → K) (hrel : ∀ r ∈ czRelsJ, Sign.evalC k r = 1)
     (hcard : Nat.card (closure (k '' {i | i < 6})) = 2048) {h : K} {s : ℕ} (hs4 : 4 ≤ s)
@@ -1018,7 +1014,7 @@ theorem czClass2 (k : ℕ → K) (hrel : ∀ r ∈ czRelsJ, Sign.evalC k r = 1)
     czClass2To1.getD (s - 4) 0 < 4 ∧ ∀ i < 6, h⁻¹ * Sign.evalC k (c2JCodes.getD i []) * h =
       Sign.evalC (fun j => Sign.evalC k (c2JCodes.getD j []))
         ((czSols.getD (czClass2To1.getD (s - 4) 0) []).getD i []) :=
-  czClass2_of cz_jcard cz_rigid_check cz_jident_check k hrel hcard hs4 hs8 hh
+  czClass2_of CertificateChecks.KernelGMS78.Coset.card_J6 CertificateChecks.KernelGMS78.CzJ.cz_rigid CertificateChecks.KernelGMS78.CzJ.cz_jident k hrel hcard hs4 hs8 hh
 
 theorem czSignCentral (x : ℕ → K) (hrel : ∀ r ∈ czRelsJ, Sign.evalC x r = 1)
     (hcard : Nat.card (closure (x '' {i | i < 6})) = 2048)
@@ -1029,7 +1025,7 @@ theorem czSignCentral (x : ℕ → K) (hrel : ∀ r ∈ czRelsJ, Sign.evalC x r 
     {r : List ℕ} (hr : r ∈ czHCodes.drop 7)
     (he : Sign.evalC x r ∈ closure (x '' {i | i < 6})) :
     Sign.evalC x r = 1 ∨ Sign.evalC x r = x 0 ^ 2 :=
-  czSignCentral_of cz_jcard cz_rigid_check cz_jident_check x hrel hcard hq hv hw hh hr he
+  czSignCentral_of CertificateChecks.KernelGMS78.Coset.card_J6 CertificateChecks.KernelGMS78.CzJ.cz_rigid CertificateChecks.KernelGMS78.CzJ.cz_jident x hrel hcard hq hv hw hh hr he
 
 end Cert
 

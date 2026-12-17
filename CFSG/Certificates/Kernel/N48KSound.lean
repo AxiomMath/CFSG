@@ -4,6 +4,7 @@ public import Certificates.Data.Kernel.N48K
 public import CFSG.Certificates.Kernel.HexaKSound
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4Step48NTests
 import CFSG.Certificates.Kernel.N48KGlue
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -48,7 +49,7 @@ theorem n48K_sound {w : Nat} {gs : List (Array ℕ)} {g N : Nat} {G T E S : Nat 
       (∀ i < (invL w N T).length, g ((invL w N T).getD i 0) = true) →
       ((invL w N T).map (unpack 64 w)).all f = true := by
     intro f g hfg hg
-    rw [all_map_congr hfg, List.all_eq_true]
+    rw [all_mapL hfg, List.all_eq_true]
     intro a ha
     obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem ha
     have h := hg i hi
@@ -65,23 +66,23 @@ theorem n48K_sound {w : Nat} {gs : List (Array ℕ)} {g N : Nat} {G T E S : Nat 
             (Nat.beq c (mul 64 w a b))))))))))) (fun a ha => ?_) fun i hi => by
       have h := hr i hi
       unfold rankRowK at h
-      rw [strictB_eq'] at h
+      rw [CFSG.KS.PF.strictB_eqP] at h
       simpa only [all_orB_const] using h
     have pa := pI a ha
-    refine all_map_congr fun b hb => all_map_congr fun c hc => ?_
+    refine all_mapL fun b hb => all_mapL fun c hc => ?_
     have pb := pI b hb
     have pc := pI c hc
     rw [commN_PP pa pb, commN_PP pa pc, commN_PP pb pc, eqA_id_PP pa, eqA_id_PP pb, eqA_PP pb pa,
       eqA_id_PP pc, eqA_PP pc pa, eqA_PP pc pb, mulN_PP pa pb, eqA_PP pc (pa.mul pb)]
-    simp only [orB_eq, notB_eq, Bool.or_assoc]
+    simp only [HeAutK.oB_eq, O8.PA.ctNotB_eq, Bool.or_assoc]
     rfl
   · rw [hI]
     refine row (g := fun a => (invL w N T).all fun b => pairK w a b) (fun a ha => ?_)
       fun i hi => by
       have h := hp i hi
       unfold pairRowK at h
-      rwa [strictB_eq'] at h
-    exact all_map_congr fun b hb => pairCheck_eq (pI a ha) (pI b hb)
+      rwa [CFSG.KS.PF.strictB_eqP] at h
+    exact all_mapL fun b hb => pairCheck_eq (pI a ha) (pI b hb)
 
 end CFSG.KC.N48K
 

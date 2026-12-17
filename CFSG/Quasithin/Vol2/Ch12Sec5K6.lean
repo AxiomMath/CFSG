@@ -8,6 +8,7 @@ public import CFSG.Quasithin.Vol2.Ch4Sec2Thm4213Irr
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem12
 public import CFSG.Quasithin.EmptyFaithful.S153EB6D
 public import CFSG.RankThree.GroupTheory.SteinbergBYHyperplaneResidual
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -106,8 +107,8 @@ theorem false_of_list
     ⟨hV6ne, fun W hW hLW => Ch4.T4213N.eq_bot_or_eq_of_slExteriorTwo hext hW hLW⟩
   have hirrK : IsIrreducibleUnder K F.V6 := ⟨hV6ne, fun W hW hKW => hirrL.2 W hW (hLK.trans hKW)⟩
   have hL₆N : li L F.V6 ≤ Subgroup.normalizer (F.V6 : Set G) := hLK.trans hKN
-  have hirrLa := S125Ex.irr_autOn hL₆N hirrL
-  have hirrKa := S125Ex.irr_autOn hKN hirrK
+  have hirrLa := End1222.irr_of_irreducibleUnder hL₆N hirrL
+  have hirrKa := End1222.irr_of_irreducibleUnder hKN hirrK
   have h2 : ∀ v : ↥F.V6, v ^ 2 = 1 := fun v => Subtype.ext (hf.sq v (hV6V v.2))
   have hO2a : pCoreOf 2 (autOn K F.V6) = ⊥ :=
     S153EB6.pCoreOf_two_eq_bot_of_irr h2 (A4.autOn_mono hLK) hirrLa
@@ -173,7 +174,7 @@ theorem l6_cComp
   have hTL₆ := T_le_normalizer_l6 h1222 F hH
   have hL₆G₆ : li L F.V6 ≤ Subgroup.normalizer (F.V6 : Set G) := li_le_normalizer L _
   have hS : QuasithinUnique.IsSylowTwoOf T (Subgroup.normalizer (F.V6 : Set G)) :=
-    isSylowTwoOf_of_quasithinIsSylowTwo hyp.sylow hTV₆
+    isSylowTwoOf_of_isSylowTwo hyp.sylow hTV₆
   have hV₆V : F.V6 ≤ V := Subgroup.map_subtype_le _
   have hV₆2 : IsPGroup 2 ↥F.V6 := by
     refine IsPGroup.of_card (n := 6) ?_
@@ -210,8 +211,8 @@ theorem l6_cComp
   ·
     refine L1293.eq_of_modO2Image_eq hLK hKG₆ (perfect_of_mem_cComp hKc) ?_ heq
     have hP : pCoreOf 2 (Subgroup.normalizer (F.V6 : Set G)) ≤ T :=
-      pCoreOf_two_le_of_isSylowTwoOf hS
-    exact L1295.oTwoUpper_le_of_normal_sup le_sup_left
+      F53Push.pCoreOf_le_of_sylow hS
+    exact oTwoUpper_le_of_normal_sup_ch6 le_sup_left
       ((Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).2
         (sup_le Subgroup.le_normalizer (hP.trans hTL₆)))
       (LieType.BorelTits.pCoreOf_isPGroup 2 _) le_sup_right le_rfl
@@ -220,7 +221,7 @@ theorem l6_cComp
     have hDyn : ¬ DynkinPair1293 (modO2Image (Subgroup.normalizer (F.V6 : Set G)) (li L F.V6))
         (modO2Image (Subgroup.normalizer (F.V6 : Set G)) K) := by
       have hc : Nat.card (Matrix.SpecialLinearGroup (Fin 4) (ZMod 2)) = 20160 :=
-        card_sl_four_zmod_two
+        card_SL_four_two
       have hdvd := hD.dvd_card
       rw [hc] at hdvd
       rintro (⟨hb, -⟩ | ⟨hb, -⟩)

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4HeModelsTests
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4HeModels
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -170,18 +171,6 @@ theorem comm_of_allK {gs : List (Array ℕ)} {m : ℕ} (hg : enumCheckK n ps gs 
 
 end Norm
 
-theorem le_or_le_of_subset_union {G : Type*} [Group G] {X A B : Subgroup G}
-    (h : ∀ x ∈ X, x ∈ A ∨ x ∈ B) : X ≤ A ∨ X ≤ B := by
-  by_contra hc
-  push Not at hc
-  obtain ⟨⟨a, haX, haA⟩, ⟨b, hbX, hbB⟩⟩ := And.intro (Set.not_subset.1 hc.1)
-    (Set.not_subset.1 hc.2)
-  have haB : a ∈ B := (h a haX).resolve_left haA
-  have hbA : b ∈ A := (h b hbX).resolve_right hbB
-  rcases h (a * b) (X.mul_mem haX hbX) with hab | hab
-  · exact haA (by simpa using A.mul_mem hab (A.inv_mem hbA))
-  · exact hbB (by simpa using B.mul_mem (B.inv_mem haB) hab)
-
 theorem eq_or_eq_of_setIP {n : ℕ} {gs es fs : List (Array ℕ)}
     (hcard : ∀ x ∈ grpN n gs, x * x = 1 → x ≠ 1 → x ∉ grpN n es → x ∉ grpN n fs →
       Nat.card (setIP (grpN n gs) x) < 64)
@@ -200,7 +189,7 @@ theorem eq_or_eq_of_setIP {n : ℕ} {gs es fs : List (Array ℕ)}
       have := congrArg Subtype.val hab
       exact Subtype.ext this
     omega
-  rcases le_or_le_of_subset_union hsub with hle | hle
+  rcases le_or_le_of_forall_mem_or hsub with hle | hle
   · exact Or.inl (Subgroup.eq_of_le_of_card_ge hle (by rw [hE, h64]))
   · exact Or.inr (Subgroup.eq_of_le_of_card_ge hle (by rw [hF, h64]))
 
@@ -383,11 +372,11 @@ theorem P12gens_le : grpN 64 heP12Gens ≤ heP12 := by
   have hva := validA_of_mem_gensK (hP12 h) ha
   rcases List.mem_append.1 ha with haT | haC
   · have hmem : permOfArr 64 a ∈ hexaT := gen_mem_grpN haT
-    exact ⟨mem_sup_left hmem, mem_centralizer_singleton_iff.mpr
+    exact ⟨Subgroup.mem_sup_left hmem, mem_centralizer_singleton_iff.mpr
       (T_comm h _ hmem _ (t0_mem_T h))⟩
   · have hmem : permOfArr 64 a ∈ hexaM := mem_of_inLNK base64_lt (hM h)
       (List.all_eq_true.1 (heCheckB0_parts h).2.2.1 a haC) (rep_of_validA hva)
-    exact ⟨mem_sup_right hmem, mem_centralizer_singleton_iff.mpr ((commN_iff
+    exact ⟨Subgroup.mem_sup_right hmem, mem_centralizer_singleton_iff.mpr ((commN_iff
       (rep_of_validA hva) (rep_t0' h)).1 (List.all_eq_true.1 (heCheckB0_parts h).2.2.2.1 a haC))⟩
 
 variable (hF : HexaFacts)
@@ -418,8 +407,8 @@ theorem P12_eq : heP12 = grpN 64 heP12Gens := by
   refine Subgroup.eq_of_le_of_card_ge (P12gens_le h) ?_
   rw [card_grpNK base64_lt (hP12 h)]
   have hsurj : Function.Surjective (fun p : ↥hexaT × ↥hexaC0 =>
-      (⟨(p.1 : Equiv.Perm (Fin 64)) * p.2, mul_mem (mem_sup_left p.1.2)
-        (mem_sup_right (mem_C0 hF _ p.2.2).1),
+      (⟨(p.1 : Equiv.Perm (Fin 64)) * p.2, mul_mem (Subgroup.mem_sup_left p.1.2)
+        (Subgroup.mem_sup_right (mem_C0 hF _ p.2.2).1),
         mem_centralizer_singleton_iff.mpr (by
           have h1 := T_comm h _ p.1.2 _ (t0_mem_T h)
           have h2 := (mem_C0 hF _ p.2.2).2
@@ -507,7 +496,7 @@ theorem P23_le : heP23 ≤ heN0 ⊓ normalizer (heF0 : Set (Equiv.Perm (Fin 64))
     have hrm := rep_compA (rep_inv_of_validA hvt) (rep_of_validA hva)
     have hmM := mem_of_inLNK base64_lt (hM h) hm hrm
     have htT := perm_mem_of_mem_eltsK base64_lt (hT h) ht
-    have := mul_mem (mem_sup_left htT : permOfArr 64 t ∈ heN0) (mem_sup_right hmM)
+    have := mul_mem (Subgroup.mem_sup_left htT : permOfArr 64 t ∈ heN0) (Subgroup.mem_sup_right hmM)
     simpa using this
   · exact mem_normalizer_of_normsN base64_lt (hF0 h) (validA_of_mem_gensK (hP23 h) ha)
       (List.all_eq_true.1 (heCheckP23_parts h).2.1 a ha)
@@ -529,7 +518,7 @@ theorem P23_eq_of : heP23 = heN0 ⊓ normalizer (heF0 : Set (Equiv.Perm (Fin 64)
     (T_le_B0_of h).trans (B0_le_normalizer_F0 h)
   have hsurj : Function.Surjective (fun p : ↥hexaT ×
       ↥(hexaM ⊓ normalizer (heF0 : Set (Equiv.Perm (Fin 64)))) =>
-      (⟨(p.1 : Equiv.Perm (Fin 64)) * p.2, mul_mem (mem_sup_left p.1.2) (mem_sup_right p.2.2.1),
+      (⟨(p.1 : Equiv.Perm (Fin 64)) * p.2, mul_mem (Subgroup.mem_sup_left p.1.2) (Subgroup.mem_sup_right p.2.2.1),
         mul_mem (hTN p.1.2) p.2.2.2⟩ :
         ↥(heN0 ⊓ normalizer (heF0 : Set (Equiv.Perm (Fin 64)))))) := by
     rintro ⟨x, hxN, hxn⟩

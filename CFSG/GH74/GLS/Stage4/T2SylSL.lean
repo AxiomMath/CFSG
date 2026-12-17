@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage4.T2CentSL
 public import CFSG.GH74.GLS.IVK.Lifted.SL2TwoOrder
 public import CFSG.GroupTheory.ABGLocalTools.PStabilityDGroup
 public import CFSG.GH74.GLS.Stage4.T2SL2C
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -18,7 +19,7 @@ theorem t2C_cent_sylow_sl2 {F : Type} [Field F] [Finite F] (hodd : Odd (Nat.card
     (x : SL2 F) (hx : ∀ p ∈ P, x * p = p * x) : x = 1 ∨ x = negOne F := by
   by_contra hxne
   rw [not_or] at hxne
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card' hodd
   have hxc : x ∉ Subgroup.center (SL2 F) := fun h =>
     ((t2C_center_sl2 x).1 h).elim hxne.1 hxne.2
   have hns := nonscalar_of_not_mem_center x hxc

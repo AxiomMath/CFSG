@@ -3,7 +3,6 @@ module
 public import CFSG.RankThree.PartOne.TCX.Tri.A3Parts
 public import CFSG.RankThree.PartOne.TCX.Tri.Skeleton
 public import CFSG.RankThree.PartOne.TCX.Tri.E2A1
-public import CFSG.RankThree.PartOne.KD4T.Certs
 public import CFSG.Assembly.QuasithinDefs
 public import CFSG.LieType.Chevalley.C2E6UnitaryFourImages
 public import CFSG.LieType.Chevalley.OddTrialityCosetInvolutions
@@ -38,6 +37,8 @@ public import CFSG.RankThree.PartOne.TCX.Tri.E2Kernel
 public import CFSG.RankThree.PartOne.TCX.Tri.Frame
 public import CFSG.RankThree.Theta.ThreeComponentOrbitCover
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -57,19 +58,6 @@ open scoped MatrixGroups
 section Reorder
 
 variable {M : Type*} [Group M]
-
-theorem comm_reorder_pos {X₁ X₂ X₃ : M} (h12 : Commute X₁ X₂) (h13 : Commute X₁ X₃) :
-    X₂ * X₃ * X₁ = X₁ * X₂ * X₃ := by
-  calc X₂ * X₃ * X₁ = X₂ * (X₃ * X₁) := mul_assoc _ _ _
-    _ = X₂ * (X₁ * X₃) := by rw [h13.eq]
-    _ = X₂ * X₁ * X₃ := (mul_assoc _ _ _).symm
-    _ = X₁ * X₂ * X₃ := by rw [h12.eq]
-
-theorem comm_reorder_neg {X₁ X₂ X₃ : M} (h13 : Commute X₁ X₃) (h23 : Commute X₂ X₃) :
-    X₃ * X₁ * X₂ = X₁ * X₂ * X₃ := by
-  calc X₃ * X₁ * X₂ = X₃ * (X₁ * X₂) := mul_assoc _ _ _
-    _ = X₁ * X₂ * X₃ := by
-      rw [← mul_assoc, ← h13.eq, mul_assoc, ← h23.eq, ← mul_assoc]
 
 end Reorder
 
@@ -122,7 +110,7 @@ theorem F0_mu_pos {f₀ : ℕ} {n₀ : ModGL TwistTag.D4.tag L}
             (n₀ * triF0 L f₀ (rootSL2 TwistTag.D4.tag L r₃ C) * n₀⁻¹) := by group
     _ = _ := by
       rw [e1, e2, e3]
-      exact comm_reorder_pos (hc12 _ _) (hc13 _ _)
+      exact mul_comm_rotate (hc12 _ _) (hc13 _ _)
 
 theorem F0_mu_neg {f₀ : ℕ} {n₀ : ModGL TwistTag.D4.tag L}
     (hn₁ : ∀ B : SL(2, L), n₀ * rootSL2 TwistTag.D4.tag L r₁ B * n₀⁻¹ =
@@ -224,7 +212,7 @@ theorem tri_a3_layer (h : IsShintani p ι (triF0 L f₀) (triPhi L p f₀) α₀
   have hNJ : ∀ {r : Fin TwistTag.D4.tag.rank → ℤ}, IsRoot TwistTag.D4.tag r →
       ∀ B : SL(2, L), n₀ ^ p * rootSL2 TwistTag.D4.tag L r B * (n₀ ^ p)⁻¹ =
         rootSL2 TwistTag.D4.tag L r (WSL * B * WSL⁻¹) := fun {r} hr B => by
-    rw [pow_conj_rootSL2 (hn₀J hr) p B, hJpow WSL wsl_mul_self]
+    rw [pow_conj_rootSL2 (hn₀J hr) p B, hJpow WSL StandardType.ggKGTj_WSL_sq_one]
   have hPp : (∀ A : SL(2, L), triP L ^ p * rootSL2 TwistTag.D4.tag L r₁ A * (triP L ^ p)⁻¹ =
         rootSL2 TwistTag.D4.tag L r₂ A) ∧
       (∀ A : SL(2, L), triP L ^ p * rootSL2 TwistTag.D4.tag L r₂ A * (triP L ^ p)⁻¹ =
@@ -269,7 +257,7 @@ theorem tri_a3_layer (h : IsShintani p ι (triF0 L f₀) (triPhi L p f₀) α₀
     rw [injective_iff_map_eq_one]
     intro X hX
     rw [hν] at hX
-    exact center_sl2_eq_one (hker _ _ _ hX).1
+    exact eq_one_of_mem_center_sl2 (hker _ _ _ hX).1
   have hFrb : Function.Bijective (iterateFrobenius L 2 (f₀ * p)) := iterateFrobenius_bijective
   obtain ⟨P₀, hP₀⟩ := exists_P0_wsl (K := k₀) (iterateFrobenius L 2 f₀)
     (fun c => by rw [hk₀]; exact hΦ₀c c)
@@ -385,7 +373,7 @@ theorem tri_a3_layer (h : IsShintani p ι (triF0 L f₀) (triPhi L p f₀) α₀
     refine ⟨SL(2, k₃), inferInstance,
       ν.comp ((conjSL P₀).comp (Matrix.SpecialLinearGroup.map (algebraMap k₃ L))),
       Matrix.SpecialLinearGroup.map (σ₃ ^ e).toRingHom,
-      hνinj.comp ((conjSL_injective P₀).comp (map_specialLinear_injective _)), ?_, hcompat, ?_⟩
+      hνinj.comp ((EvenF4QPlus.conjSL_injective P₀).comp (sl2_map_injective _)), ?_, hcompat, ?_⟩
     · rw [MonoidHom.range_comp, MonoidHom.range_comp]
     · intro G' _ α φ hφ hαφ Q hQ
       exact layerClaims_of_sl2 hp5 (f' := 3 * f₀) (by omega) hk₃ hσ' α φ hφ hαφ Q hQ

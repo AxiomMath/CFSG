@@ -58,7 +58,7 @@ theorem false_of_concl1911 (c : MinCex193 D V₀ V p X) (h162 : W3Thm162Gt2 G)
       ((Subgroup.commutator_mono le_rfl (CFSG.Quasithin.le_conjClosure I (X ⊔ D.T))).trans hle)
   obtain ⟨E₀, hVE, hEE, hn, hirr, hXE⟩ := h12e I hI hXE₁
   have hEH : E₀ ≤ X ⊔ D.T :=
-    hEE.trans (conjClosure_le_of_le (hIZ.trans ((c.Z193_le_T).trans le_sup_right)))
+    hEE.trans (Vol2.Ch10.SecF.C10E4.conjClosure_le_self (hIZ.trans ((c.Z193_le_T).trans le_sup_right)))
   have hFn : X ⊔ D.T ≤ normalizer (V₀ : Set G) := c.hyp.le_M.trans c.setting.pair.le_normalizer₀
   have hcomm : ⁅V₀, twoResidual (X ⊔ D.T)⁆ = ⊥ :=
     c.commutator_V₀_eq_bot h2 ((twoResidual_le _).trans c.hyp.le_M)

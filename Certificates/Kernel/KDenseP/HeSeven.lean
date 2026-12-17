@@ -31,13 +31,6 @@ theorem data_ok : dataOKP CFSG.KD.KDF.F CFSG.KD.HE7M.MT CFSG.KD.KDF.KT CFSG.KD.K
     (andB_true CFSG.KD.KDF.keys_ok (andB_true CFSG.KD.KDF.keyPlanes_ok (andB_true CFSG.KD.KDF.fix_ok
       monoTab_ok)))))
 
-theorem evalWordC_append (c : Native.Ctx) (w₁ w₂ : List Native.Gen) (v : Native.DVec) :
-    Native.evalWordC c (w₁ ++ w₂) v = Native.evalWordC c w₂ (Native.evalWordC c w₁ v) := by
-  unfold Native.evalWordC
-  exact List.foldl_append
-
-theorem evalWord_nil (v : Native.DVec) : Native.evalWord [] v = v := rfl
-
 theorem fixAll_of_eqv {ws : List (List Native.Gen)} {v : Native.DVec}
     (h : ∀ w ∈ ws, (w.all fun g => g.validB) = true ∧ (Native.evalWord w v).eqv v = true) :
     fixAll ws v = true := by
@@ -56,7 +49,7 @@ theorem fixAll_of_agree {ws : List (List Native.Gen)} (h : ∀ w ∈ ws, agree w
     intro w hw
     have h1 := h w hw
     unfold agree at h1
-    simp only [Bool.and_eq_true, evalWord_nil] at h1
+    simp only [Bool.and_eq_true, CertificateChecks.KernelKDenseP.Q7.evalWord_nil'] at h1
     obtain ⟨⟨⟨⟨hv, -⟩, ha⟩, hb⟩, hw'⟩ := h1
     exact ⟨hv, ha, hb, hw'⟩
   exact ⟨fixAll_of_eqv fun w hw => ⟨(key w hw).1, (key w hw).2.1⟩,
@@ -110,7 +103,7 @@ theorem moveCheck_heA_b : EdgeNoncomm.moveCheck heA (bV ()) = true := by
   have e5 : KernelKDense.wit 1 = bV () := rfl
   simp only [e1] at v1 hn
   obtain ⟨k, hk, hne⟩ := hn e2
-  rw [e3, e5, evalWord_nil] at hne
+  rw [e3, e5, Q7.evalWord_nil'] at hne
   unfold EdgeNoncomm.moveCheck
   rw [Bool.and_eq_true]
   exact ⟨List.all_eq_true.2 v1, KernelKDenseP.moveCheckAux_of_res5 hk hne⟩
@@ -128,7 +121,7 @@ theorem denseMoveCheck_wV : denseMoveCheck (wV ()) = true := by
       DVec.res5 (Native.evalWord (powL 17 denseZWord) (wV ())) k := by
     have e4 : Native.evalWord (powL 17 denseZWord ++ tWord) (wV ()) =
         Native.evalWord tWord (Native.evalWord (powL 17 denseZWord) (wV ())) :=
-      evalWordC_append _ _ _ _
+      KDense.evalWordC_append _ _ _ _
     rw [← e4]
     exact hne
   unfold denseMoveCheck EdgeNoncomm.moveCheck

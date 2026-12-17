@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.I269Red
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.Bridges
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.U42
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -27,7 +28,7 @@ theorem E9Solv_u42 (q : TauCeti.PrimePower)
     u42_fixSubgroup_solvable q hv hq (α : MulAut (TauCeti.CFSGIndex.lie ⟨.twistedA 3 q, hv⟩).Group)
       hα3 (fun h => hα1 (Subtype.ext h))
   have := hfix
-  exact isSolvable_of_le_isSolvable hsub
+  exact uni_isSolvable_of_le hsub
 
 theorem layer_eq_bot_of_u42 {G : Type} [Group G] [Finite G]
     {X L D : Subgroup G} (hL : GLAPComponent 3 X L)

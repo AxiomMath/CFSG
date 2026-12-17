@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.Timmesfeld75.L2Sylow
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -18,7 +19,7 @@ theorem utriElt_mul_self (s : F) : utriElt s * utriElt s = 1 := by
 
 theorem ltriElt_mul_self (t : F) : ltriElt t * ltriElt t = 1 := by
   have h2 : (2 : F) = 0 := CharP.cast_eq_zero F 2
-  apply sl2_ext
+  apply SL_ext_entries
   all_goals sl2_simp
   · ring
   · ring
@@ -28,7 +29,7 @@ theorem ltriElt_mul_self (t : F) : ltriElt t * ltriElt t = 1 := by
 theorem braid_utriElt_ltriElt {s t : F} (hst : s * t = 1) :
     utriElt s * ltriElt t * utriElt s = ltriElt t * utriElt s * ltriElt t := by
   have h2 : (2 : F) = 0 := CharP.cast_eq_zero F 2
-  apply sl2_ext
+  apply SL_ext_entries
   all_goals sl2_simp
   · ring
   · linear_combination s * hst + s * h2
@@ -174,18 +175,8 @@ section PSL
 
 variable {F : Type} [Field F] [CharP F 2]
 
-theorem center_sl2_eq_bot : Subgroup.center SL(2, F) = ⊥ := by
-  rw [eq_bot_iff]
-  intro A hA
-  obtain ⟨c, hc, hcA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hA
-  have hc1 : c = 1 := CharTwo.sq_injective (by simpa using hc)
-  rw [Subgroup.mem_bot]
-  ext i j
-  rw [← hcA, hc1]
-  simp [Matrix.one_apply]
-
 @[expose] noncomputable def pslMulEquivSL : PSL(2, F) ≃* SL(2, F) :=
-  (QuotientGroup.quotientMulEquivOfEq center_sl2_eq_bot).trans QuotientGroup.quotientBot
+  (QuotientGroup.quotientMulEquivOfEq RankThree.PartTwo.Sec14.Item148Res8.center_slTwo_eq_bot).trans QuotientGroup.quotientBot
 
 theorem isConj_of_orderOf_eq_two_psl [Finite F] {x y : PSL(2, F)} (hx : orderOf x = 2)
     (hy : orderOf y = 2) : IsConj x y := by

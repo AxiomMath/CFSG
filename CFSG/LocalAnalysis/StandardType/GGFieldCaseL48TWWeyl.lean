@@ -36,29 +36,6 @@ theorem closure_conj_le_commutator_sup {K U₁ S : Subgroup G} {W : Set G}
 
 variable [Finite G]
 
-theorem exists_conj_le_of_maximal {p : ℕ} [Fact p.Prime] {C U P : Subgroup G}
-    (hUC : U ≤ C) (hUp : IsPGroup p U)
-    (hUmax : ∀ R : Subgroup G, R ≤ C → IsPGroup p R → U ≤ R → R = U)
-    (hPC : P ≤ C) (hPp : IsPGroup p P) :
-    ∃ g ∈ C, ∀ y ∈ P, g⁻¹ * y * g ∈ U := by
-  let SU : Sylow p C := GGL48.sylowSubgroupOf hUp hUC hUmax
-  have hP' : IsPGroup p (P.subgroupOf C) := hPp.comap_of_injective C.subtype C.subtype_injective
-  obtain ⟨S, hS⟩ := hP'.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq C SU S
-  refine ⟨g, g.2, fun y hy => ?_⟩
-  have hyS : (⟨y, hPC hy⟩ : C) ∈ (S : Subgroup C) := hS (by simpa [Subgroup.mem_subgroupOf])
-  rw [← hg, Sylow.coe_subgroup_smul, Subgroup.mem_smul_pointwise_iff_exists] at hyS
-  obtain ⟨s, hs, hsy⟩ := hyS
-  have hsU : (s : G) ∈ U := by
-    have : s ∈ (SU : Subgroup C) := hs
-    rw [GGL48.coe_sylowSubgroupOf, Subgroup.mem_subgroupOf] at this
-    exact this
-  have hval : (g : G) * s * (g : G)⁻¹ = y := by
-    have := congrArg Subtype.val hsy
-    simpa [MulAut.smul_def, MulAut.conj_apply] using this
-  rw [← hval]
-  simpa [mul_assoc] using hsU
-
 theorem exists_mul_of_mem_normalizer {p : ℕ} [Fact p.Prime] {B₁ U U₁ : Subgroup G}
     (hUC : U ≤ Subgroup.centralizer (B₁ : Set G)) (hUp : IsPGroup p U)
     (hUmax : ∀ R : Subgroup G, R ≤ Subgroup.centralizer (B₁ : Set G) → IsPGroup p R → U ≤ R →
@@ -81,7 +58,7 @@ theorem exists_mul_of_mem_normalizer {p : ℕ} [Fact p.Prime] {B₁ U U₁ : Sub
     calc b * (n * u * n⁻¹) = n * ((n⁻¹ * b * n) * u) * n⁻¹ := by group
       _ = n * (u * (n⁻¹ * b * n)) * n⁻¹ := by rw [hcomm]
       _ = n * u * n⁻¹ * b := by group
-  obtain ⟨g, hgC, hg⟩ := exists_conj_le_of_maximal hUC hUp hUmax hU'C (hUp.map _)
+  obtain ⟨g, hgC, hg⟩ := LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614.P614H.exists_conj_le_of_maximal hUC hUp hUmax hU'C (hUp.map _)
   have hle : U' ≤ U.map (MulAut.conj g).toMonoidHom := by
     intro y hy
     refine ⟨g⁻¹ * y * g, hg y hy, ?_⟩
@@ -134,7 +111,7 @@ theorem mem_commutator_sup_of_weyl {p : ℕ} [Fact p.Prime] {B₁ U U₁ K S : S
     (hWN : W ⊆ Subgroup.normalizer (B₁ : Set G))
     (hx : x ∈ Subgroup.closure (⋃ n ∈ W, (fun s => n * s * n⁻¹) '' (S : Set G))) :
     x ∈ ⁅Subgroup.normalizer (K : Set G), Subgroup.normalizer (K : Set G)⁆ ⊔ U₁ := by
-  obtain ⟨c, hcC, hc⟩ := exists_conj_le_of_maximal hUC hUp hUmax hSC hSp
+  obtain ⟨c, hcC, hc⟩ := LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614.P614H.exists_conj_le_of_maximal hUC hUp hUmax hSC hSp
   set S' := S.map (MulAut.conj c⁻¹).toMonoidHom with hS'
   set W' := (fun n => n * c) '' W with hW'
   have hcK : c ∈ Subgroup.normalizer (K : Set G) := hCK hcC

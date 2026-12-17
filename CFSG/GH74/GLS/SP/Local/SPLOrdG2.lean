@@ -2,6 +2,11 @@ module
 
 public import CFSG.GH74.GLS.SP.Local.SPLOrdG1
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.InvolutionCountingOrderFormula
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -28,7 +33,7 @@ theorem not_isConj_t_z (hs : SPLSetup D.toSPLNot0) : ¬ IsConj D.t D.z :=
 theorem Kt_cases (hs : SPLSetup D.toSPLNot0) {a : G} (ha : a ∈ D.Kt) :
     a ∈ D.K ∨ a * D.t ∈ D.K := by
   have htt := t_mul_t D hs
-  obtain ⟨κ, hκ, τ, hτ, rfl⟩ := mem_sup_of_le_normalizer (t_le_normalizer_K D hs) ha
+  obtain ⟨κ, hκ, τ, hτ, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer (t_le_normalizer_K D hs) ha
   obtain ⟨i, rfl⟩ := mem_zpowers_iff.mp hτ
   have h2 : ∀ m : ℤ, D.t ^ (2 * m) = 1 := fun m => by rw [zpow_mul, zpow_two, htt, one_zpow]
   rcases Int.even_or_odd' i with ⟨m, rfl | rfl⟩
@@ -45,17 +50,12 @@ omit [Finite G] in
 theorem orderOf_eq_two_of_sq (a : G) (h : a * a = 1) (h1 : a ≠ 1) : orderOf a = 2 :=
   orderOf_eq_prime (by rw [pow_two]; exact h) h1
 
-omit [Finite G] in
-theorem mul_self_of_orderOf_two {a : G} (h : orderOf a = 2) : a * a = 1 := by
-  have := pow_orderOf_eq_one a
-  rwa [h, pow_two] at this
-
 theorem Ut_iff (hs : SPLSetup D.toSPLNot0) (hc : SPL2Ct D.toSPLNot2) {a : G} (haC : a ∈ D.C)
     (ha2 : orderOf a = 2) : IsConj D.t a ↔ a ∈ Utset D := by
   have htt := t_mul_t D hs
   constructor
   · intro hta
-    have haa := mul_self_of_orderOf_two ha2
+    have haa := mul_self_eq_one_of_orderOf_eq_two ha2
     have haKt := inv_C_le_Kt D hs hc haC haa
     rcases Kt_cases D hs haKt with hK | hK
     · right
@@ -88,7 +88,7 @@ theorem Uz_iff (hs : SPLSetup D.toSPLNot0) (hc : SPL2Ct D.toSPLNot2) {b : G} (hb
   have htt := t_mul_t D hs
   constructor
   · intro hzb
-    have hbb := mul_self_of_orderOf_two hb2
+    have hbb := mul_self_eq_one_of_orderOf_eq_two hb2
     have hbKt := inv_C_le_Kt D hs hc hbC hbb
     rcases Kt_cases D hs hbKt with hK | hK
     · by_cases hz : b = D.z
@@ -131,9 +131,9 @@ theorem thompsonPairs_z_eq (hs : SPLSetup D.toSPLNot0) (hc : SPL2Ct D.toSPLNot2)
     have hcen := mem_centralizer_of_mem_thompsonPairs htt hzz hzz hp
     obtain ⟨h1, h2, h3⟩ := hp
     have ha2 : orderOf p.1 = 2 := by
-      rw [← CFSG.ShultStronglyClosedTI.InvolutionCounting.orderOf_eq_of_isConj h1]; exact hs.syl.t_ord
+      rw [← EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five h1]; exact hs.syl.t_ord
     have hb2 : orderOf p.2 = 2 := by
-      rw [← CFSG.ShultStronglyClosedTI.InvolutionCounting.orderOf_eq_of_isConj h2]; exact hs.syl.z_inv
+      rw [← EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five h2]; exact hs.syl.z_inv
     exact ⟨(Ut_iff D hs hc hcen.1 ha2).mp h1, (Uz_iff D hs hc hcen.2 hb2).mp h2, h3⟩
   · rintro ⟨h1, h2, h3⟩
     have hpt : IsConj D.t p.1 := by

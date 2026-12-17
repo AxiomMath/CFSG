@@ -2,6 +2,7 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
 public import CFSG.RankThree.Classical2.CentralLiftCommutator
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -163,7 +164,7 @@ theorem isMulCommutative_of_central_kernel_scalar
       apply Multiplicative.toAdd.injective
       rw [hscalar q, hq, toAdd_ofAdd, toAdd_ofAdd]
     have hmem : ⁅p, q⁆ ∈ eta.ker :=
-      commutatorElement_mem_ker eta (by rw [hp, hq]; exact Commute.all _ _)
+      commutator_mem_ker eta (by rw [hp, hq]; exact Commute.all _ _)
     apply Additive.toMul.injective
     simp only [b, toMul_ofMul]
     apply Subtype.ext

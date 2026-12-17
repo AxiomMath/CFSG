@@ -1,6 +1,9 @@
 module
 
 public import Certificates.Data.Kernel.LyS0.Check
+import CFSG.Init.Data.Char.Basic
+import CFSG.Init.Core
+import CFSG.Shared.Init.Data.UInt.Lemmas
 
 public section
 
@@ -23,29 +26,13 @@ open CFSG.KC.Enum
           false))))
     cs
 
-theorem strictB_eq'' (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
-theorem bAnd_iff' {a b : Bool} : bAnd(a, b) = true ↔ a = true ∧ b = true := by
-  cases a <;> cases b <;> simp
-
 theorem decL_snoc (l : List Char) (c : Char) : decL (l ++ [c]) = decL l * 10 + (c.toNat - 48) := by
   unfold decL
   rw [List.foldl_append]
   rfl
 
-theorem char_eq_of_toNat' {a b : Char} (h : a.toNat = b.toNat) : a = b :=
-  Char.ext (UInt32.toNat_inj.mp h)
-
 theorem listT_cons (f : Nat → Nat) (x : Nat) (xs : List Nat) (k n : Nat) :
     listT f (x :: xs) k n = bAnd(Nat.beq x (f k), listT f xs (Nat.succ k) n) := rfl
-
-theorem isDigit_iff (ch : Char) : ch.isDigit = true ↔ 48 ≤ ch.toNat ∧ ch.toNat ≤ 57 := by
-  simp only [Char.isDigit, Bool.and_eq_true, decide_eq_true_eq, ge_iff_le, UInt32.le_iff_toNat_le]
-  rfl
-
-theorem char_of_toNat {ch : Char} {c : Char} (h : ch.toNat = c.toNat) : ch = c :=
-  char_eq_of_toNat' h
 
 theorem splitSp_cons_ne (x : Char) (xs acc : List Char) (hx : x ≠ ' ') :
     splitSp ' ' (x :: xs) acc = splitSp ' ' xs (x :: acc) := by
@@ -82,8 +69,8 @@ theorem parseW_sound (f : Nat → Nat) (n : Nat) :
               strictB (Nat.succ k) (fun k' => parseW f n cs k' (nat_lit 0) false)),
             parseW f n cs k (nat_lit 0) false),
           false))) = true at h
-    rw [strictB_eq''] at h
-    simp only [strictB_eq''] at h
+    rw [KC.C690.gcSB] at h
+    simp only [KC.C690.gcSB] at h
     by_cases hd : 48 ≤ ch.toNat ∧ ch.toNat ≤ 57
     · have e1 : Nat.ble 48 ch.toNat = true := Nat.ble_eq.mpr hd.1
       have e2 : Nat.ble ch.toNat 57 = true := Nat.ble_eq.mpr hd.2
@@ -132,13 +119,13 @@ theorem parseW_sound (f : Nat → Nat) (n : Nat) :
         have h' : bAnd(Nat.beq (decL (a :: acc').reverse) (f k),
             parseW f n cs (Nat.succ k) (decL ([] : List Char).reverse)
               (!([] : List Char).isEmpty)) = true := h
-        obtain ⟨hb, hr⟩ := bAnd_iff'.1 h'
+        obtain ⟨hb, hr⟩ := band_true.1 h'
         obtain ⟨ht, hl⟩ := parseW_sound f n cs (Nat.succ k) [] hr
         refine ⟨?_, ?_⟩
         · simp only [textOK, List.all_cons, htx, Bool.true_and]; exact ht
         · rw [List.filter_cons_of_pos (p := fun (l : List Char) => !l.isEmpty) (by simp), List.map_cons,
             listT_cons]
-          exact bAnd_iff'.2 ⟨hb, hl⟩
+          exact band_true.2 ⟨hb, hl⟩
 
 theorem parseOK_of_parseW {f : Nat → Nat} {cs : List Char} {n : Nat}
     (h : parseW f n cs (nat_lit 0) (nat_lit 0) false = true) : parseOK f cs n = true := by

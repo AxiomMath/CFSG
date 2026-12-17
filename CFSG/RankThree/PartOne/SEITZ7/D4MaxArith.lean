@@ -1,6 +1,10 @@
 module
 
 public import CFSG.RankThree.PartOne.SEITZ6.G2MaxGold
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -80,14 +84,14 @@ theorem card_eq_of_carries1 {n : ℕ} (hn : 2 ≤ n) {K : Type}
     ⟨m, hm, hcard⟩ | ⟨⟨e⟩⟩
   ·
     have hcard : Nat.card K = 2 ^ f * ((2 ^ f) ^ 2 - 1) :=
-      (Nat.card_congr e.toEquiv).trans (NearSolvable.card_psl2_even (by omega))
+      (Nat.card_congr e.toEquiv).trans (EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow (by omega))
     have hodd : Odd ((2 ^ f) ^ 2 - 1) := by
-      rw [← pow_mul]; exact odd_two_pow_sub_one (by omega)
-    rw [hcard, factorization_two_pow_mul_odd f hodd] at h3
+      rw [← pow_mul]; exact osg_odd_two_pow_sub_one (by omega)
+    rw [hcard, two_val_pow_mul_odd f hodd] at h3
     subst h3
     exact hcard
   ·
-    exact absurd (((three_dvd_two_pow_sq_sub_one n).mul_left (2 ^ n)).trans h1)
+    exact absurd (((three_dvd_sq_sub_one n).mul_left (2 ^ n)).trans h1)
       (sz_not_three_dvd e)
   ·
     exfalso
@@ -96,13 +100,13 @@ theorem card_eq_of_carries1 {n : ℕ} (hn : 2 ≤ n) {K : Type}
     have hg : Odd (Nat.gcd 3 (2 ^ f + 1)) := Odd.of_dvd_nat (by decide) (Nat.gcd_dvd_left _ _)
     have hodd : Odd (((2 ^ f) ^ 2 - 1) * (2 ^ (f * 3) + 1)) := by
       rw [← pow_mul]
-      exact (odd_two_pow_sub_one (by omega)).mul (odd_two_pow_add_one (by omega))
+      exact (osg_odd_two_pow_sub_one (by omega)).mul (odd_two_pow_add_one (by omega))
     have hfac : (Nat.card K * Nat.gcd 3 (2 ^ f + 1)).factorization 2 =
         ((2 ^ f) ^ 3 * (((2 ^ f) ^ 2 - 1) * ((2 ^ f) ^ 3 + 1))).factorization 2 := by
       rw [h]
-    rw [Nat.factorization_mul hpos hg.pos.ne', Finsupp.add_apply,
+    rw [Nat.factorization_mul hpos hg.pos.ne', add_apply,
       Nat.factorization_eq_zero_of_not_dvd hg.not_two_dvd_nat, add_zero, ← pow_mul,
-      factorization_two_pow_mul_odd _ hodd] at hfac
+      two_val_pow_mul_odd _ hodd] at hfac
     rw [hfac] at h3
     have hqq : 2 ^ n = (2 ^ f) ^ 3 := by rw [← h3, pow_mul]
     have hK1 : Nat.card K ∣ (2 ^ f) ^ 3 * (((2 ^ f) ^ 2 - 1) * ((2 ^ f) ^ 3 + 1)) := by
@@ -114,7 +118,7 @@ theorem card_eq_of_carries1 {n : ℕ} (hn : 2 ≤ n) {K : Type}
         _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) (by omega)
     have hq3 : 1 ≤ (2 ^ f) ^ 3 := Nat.one_le_pow _ _ (by omega)
     have h1'' := Nat.dvd_of_mul_dvd_mul_left (pow_pos (by omega : 0 < 2 ^ f) 3) h1'
-    rw [sq_sub_one_eq_mul (x := (2 ^ f) ^ 3) hq3, mul_comm ((2 ^ f) ^ 3 + 1)] at h1''
+    rw [sq_sub_one_eq_3a (q := (2 ^ f) ^ 3) hq3, mul_comm ((2 ^ f) ^ 3 + 1)] at h1''
     have h1''' := Nat.dvd_of_mul_dvd_mul_right (by omega : 0 < (2 ^ f) ^ 3 + 1) h1''
     exact not_dvd_cube_sub_one hq1 h1'''
   ·
@@ -154,7 +158,7 @@ theorem card_eq_of_carries1 {n : ℕ} (hn : 2 ≤ n) {K : Type}
       (Nat.card_congr e.toEquiv).trans
         CFSG.ComponentClassification.AschbacherTheorem3.FourEight.card_goldschmidtJ1
     rw [hc, show (175560 : ℕ) = 2 ^ 3 * 21945 by norm_num,
-      factorization_two_pow_mul_odd 3 (by decide)] at h3
+      two_val_pow_mul_odd 3 (by decide)] at h3
     subst h3
     rw [hc] at h1
     revert h1
@@ -167,16 +171,16 @@ theorem card_eq_of_carries3 {n : ℕ} (hn : 2 ≤ n) {K : Type}
     Nat.card K = (2 ^ n) ^ 3 * (((2 ^ n) ^ 3) ^ 2 - 1) := by
   have hpos : Nat.card K ≠ 0 := Nat.card_pos.ne'
   have h3d : 3 ∣ ((2 ^ n) ^ 3) ^ 2 - 1 := by
-    have := three_dvd_two_pow_sq_sub_one (3 * n)
+    have := three_dvd_sq_sub_one (3 * n)
     rwa [pow_mul'] at this
   rcases hK with ⟨f, hf, ⟨e⟩⟩ | ⟨m, hm, ⟨e⟩⟩ | ⟨f, hf, ⟨e⟩⟩ | ⟨p, f, hp, hpo, hf, h5, hq, ⟨e⟩⟩ |
     ⟨m, hm, hcard⟩ | ⟨⟨e⟩⟩
   ·
     have hcard : Nat.card K = 2 ^ f * ((2 ^ f) ^ 2 - 1) :=
-      (Nat.card_congr e.toEquiv).trans (NearSolvable.card_psl2_even (by omega))
+      (Nat.card_congr e.toEquiv).trans (EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow (by omega))
     have hodd : Odd ((2 ^ f) ^ 2 - 1) := by
-      rw [← pow_mul]; exact odd_two_pow_sub_one (by omega)
-    rw [hcard, factorization_two_pow_mul_odd f hodd] at h3
+      rw [← pow_mul]; exact osg_odd_two_pow_sub_one (by omega)
+    rw [hcard, two_val_pow_mul_odd f hodd] at h3
     have hf3 : 2 ^ f = (2 ^ n) ^ 3 := by rw [h3, ← pow_mul, mul_comm]
     rw [hcard, hf3]
   ·
@@ -188,13 +192,13 @@ theorem card_eq_of_carries3 {n : ℕ} (hn : 2 ≤ n) {K : Type}
     have hg : Odd (Nat.gcd 3 (2 ^ f + 1)) := Odd.of_dvd_nat (by decide) (Nat.gcd_dvd_left _ _)
     have hodd : Odd (((2 ^ f) ^ 2 - 1) * (2 ^ (f * 3) + 1)) := by
       rw [← pow_mul]
-      exact (odd_two_pow_sub_one (by omega)).mul (odd_two_pow_add_one (by omega))
+      exact (osg_odd_two_pow_sub_one (by omega)).mul (odd_two_pow_add_one (by omega))
     have hfac : (Nat.card K * Nat.gcd 3 (2 ^ f + 1)).factorization 2 =
         ((2 ^ f) ^ 3 * (((2 ^ f) ^ 2 - 1) * ((2 ^ f) ^ 3 + 1))).factorization 2 := by
       rw [h]
-    rw [Nat.factorization_mul hpos hg.pos.ne', Finsupp.add_apply,
+    rw [Nat.factorization_mul hpos hg.pos.ne', add_apply,
       Nat.factorization_eq_zero_of_not_dvd hg.not_two_dvd_nat, add_zero, ← pow_mul,
-      factorization_two_pow_mul_odd _ hodd] at hfac
+      two_val_pow_mul_odd _ hodd] at hfac
     rw [hfac] at h3
     have hfn : f = n := by omega
     subst hfn
@@ -206,7 +210,7 @@ theorem card_eq_of_carries3 {n : ℕ} (hn : 2 ≤ n) {K : Type}
         _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) (by omega)
     have hq3 : 1 ≤ (2 ^ f) ^ 3 := Nat.one_le_pow _ _ (by omega)
     have h1'' := Nat.dvd_of_mul_dvd_mul_left (pow_pos (by omega : 0 < 2 ^ f) 3) h1'
-    rw [sq_sub_one_eq_mul (x := (2 ^ f) ^ 3) hq3, mul_comm ((2 ^ f) ^ 3 + 1)] at h1''
+    rw [sq_sub_one_eq_3a (q := (2 ^ f) ^ 3) hq3, mul_comm ((2 ^ f) ^ 3 + 1)] at h1''
     have h1''' := Nat.dvd_of_mul_dvd_mul_right (by omega : 0 < (2 ^ f) ^ 3 + 1) h1''
     exact not_dvd_cube_sub_one hq1 h1'''
   ·
@@ -220,7 +224,7 @@ theorem card_eq_of_carries3 {n : ℕ} (hn : 2 ≤ n) {K : Type}
       (Nat.card_congr e.toEquiv).trans
         CFSG.ComponentClassification.AschbacherTheorem3.FourEight.card_goldschmidtJ1
     rw [hc, show (175560 : ℕ) = 2 ^ 3 * 21945 by norm_num,
-      factorization_two_pow_mul_odd 3 (by decide)] at h3
+      two_val_pow_mul_odd 3 (by decide)] at h3
     omega
 
 theorem not_dvd_aux {x : ℕ} (hx : 16 ≤ x) : ¬ ((x ^ 3 - 1) * (x - 1) ∣ x ^ 4 - 1) := by
@@ -260,17 +264,17 @@ theorem false_of_carries_both2 {n : ℕ} (hn : 2 ≤ n) {K : Type}
     (h3 : (Nat.card K).factorization 2 = 4 * n) : False := by
   have hpos : Nat.card K ≠ 0 := Nat.card_pos.ne'
   have hq4 : 4 ≤ 2 ^ n := four_le_two_pow hn
-  have h3d : 3 ∣ (2 ^ n) ^ 2 - 1 := three_dvd_two_pow_sq_sub_one n
+  have h3d : 3 ∣ (2 ^ n) ^ 2 - 1 := three_dvd_sq_sub_one n
   have h3K : 3 ∣ Nat.card K :=
     (((h3d.mul_left (2 ^ n)).trans (dvd_mul_left _ _))).trans h1
   rcases hK with ⟨f, hf, ⟨e⟩⟩ | ⟨m, hm, ⟨e⟩⟩ | ⟨f, hf, ⟨e⟩⟩ | ⟨p, f, hp, hpo, hf, h5, hq, ⟨e⟩⟩ |
     ⟨m, hm, hcard⟩ | ⟨⟨e⟩⟩
   ·
     have hcard : Nat.card K = 2 ^ f * ((2 ^ f) ^ 2 - 1) :=
-      (Nat.card_congr e.toEquiv).trans (NearSolvable.card_psl2_even (by omega))
+      (Nat.card_congr e.toEquiv).trans (EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow (by omega))
     have hodd : Odd ((2 ^ f) ^ 2 - 1) := by
-      rw [← pow_mul]; exact odd_two_pow_sub_one (by omega)
-    rw [hcard, factorization_two_pow_mul_odd f hodd] at h3
+      rw [← pow_mul]; exact osg_odd_two_pow_sub_one (by omega)
+    rw [hcard, two_val_pow_mul_odd f hodd] at h3
     rw [hcard] at h1
     have hx : 2 ^ f = (2 ^ n) ^ 4 := by rw [h3, pow_mul']
     rw [hx] at h1
@@ -295,13 +299,13 @@ theorem false_of_carries_both2 {n : ℕ} (hn : 2 ≤ n) {K : Type}
     have hg : Odd (Nat.gcd 3 (2 ^ f + 1)) := Odd.of_dvd_nat (by decide) (Nat.gcd_dvd_left _ _)
     have hodd : Odd (((2 ^ f) ^ 2 - 1) * (2 ^ (f * 3) + 1)) := by
       rw [← pow_mul]
-      exact (odd_two_pow_sub_one (by omega)).mul (odd_two_pow_add_one (by omega))
+      exact (osg_odd_two_pow_sub_one (by omega)).mul (odd_two_pow_add_one (by omega))
     have hfac : (Nat.card K * Nat.gcd 3 (2 ^ f + 1)).factorization 2 =
         ((2 ^ f) ^ 3 * (((2 ^ f) ^ 2 - 1) * ((2 ^ f) ^ 3 + 1))).factorization 2 := by
       rw [h]
-    rw [Nat.factorization_mul hpos hg.pos.ne', Finsupp.add_apply,
+    rw [Nat.factorization_mul hpos hg.pos.ne', add_apply,
       Nat.factorization_eq_zero_of_not_dvd hg.not_two_dvd_nat, add_zero, ← pow_mul,
-      factorization_two_pow_mul_odd _ hodd] at hfac
+      two_val_pow_mul_odd _ hodd] at hfac
     rw [hfac] at h3
     have hqq : (2 ^ f) ^ 3 = (2 ^ n) ^ 4 := by
       rw [← pow_mul, ← pow_mul]
@@ -350,7 +354,7 @@ theorem false_of_carries_both2 {n : ℕ} (hn : 2 ≤ n) {K : Type}
       (Nat.card_congr e.toEquiv).trans
         CFSG.ComponentClassification.AschbacherTheorem3.FourEight.card_goldschmidtJ1
     rw [hc, show (175560 : ℕ) = 2 ^ 3 * 21945 by norm_num,
-      factorization_two_pow_mul_odd 3 (by decide)] at h3
+      two_val_pow_mul_odd 3 (by decide)] at h3
     omega
 
 end CFSG.RankThree.PartOne.SEITZ7

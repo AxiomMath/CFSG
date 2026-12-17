@@ -157,9 +157,9 @@ theorem seven_not_dvd_five_fixer_card
       right_inv := fun _ => rfl }
   have hcong := CentralizingFixedPointCongruence.card_modEq P Q hQ z.val hcomm
   rw [Nat.card_congr E] at hcong
-  have hglobalfixed : Nat.card (Function.fixedPoints z.val.val) = 31 - z.val.val.support.card := by
+  have hglobalfixed : Nat.card (Function.fixedPoints z.val.val) = 31 - z.val.val.supportFinset.card := by
     rw [Nat.card_eq_fintype_card,Equiv.Perm.card_fixedPoints,z.val.val.sum_cycleType,hcard]
-  have hlocalfixed : Nat.card (Function.fixedPoints (rho z)) = Fintype.card F - (rho z).support.card := by
+  have hlocalfixed : Nat.card (Function.fixedPoints (rho z)) = Fintype.card F - (rho z).supportFinset.card := by
     rw [Nat.card_eq_fintype_card,Equiv.Perm.card_fixedPoints,(rho z).sum_cycleType]
   change Nat.card (Function.fixedPoints z.val.val) % p = Nat.card (Function.fixedPoints (rho z)) % p at hcong
   rw [hglobalfixed,hlocalfixed] at hcong
@@ -175,9 +175,9 @@ theorem seven_not_dvd_five_fixer_card
   rw [hu,Multiset.sum_replicate,nsmul_eq_mul,Nat.cast_id,hzpermq] at hsumG
   have hsumF := (rho z).sum_cycleType
   rw [hv,Multiset.sum_replicate,nsmul_eq_mul,Nat.cast_id,hrhoq] at hsumF
-  have hleG := Finset.card_le_univ z.val.val.support
+  have hleG := Finset.card_le_univ z.val.val.supportFinset
   rw [hcard] at hleG
-  have hleF := Finset.card_le_univ (rho z).support
+  have hleF := Finset.card_le_univ (rho z).supportFinset
   rw [Nat.card_eq_fintype_card] at hten
   dsimp only [p,q] at *
   omega

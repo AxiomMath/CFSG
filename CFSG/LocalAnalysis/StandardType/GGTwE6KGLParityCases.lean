@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTwE6KGLBridgeDefs
 import CFSG.LocalAnalysis.StandardType.GGTwE6KGLPlusOfKnown
 import CFSG.LocalAnalysis.StandardType.GGTableB
 import CFSG.LocalAnalysis.StandardType.Marking
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -12,15 +13,7 @@ namespace CFSG.StandardType.SCFourCover
 
 open CFSG CFSG.Assembly CFSG.Blueprint TableB
 
-private theorem odd_of_three_dvd_two_pow_add_one {n : ℕ} (h : 3 ∣ 2 ^ n + 1) : Odd n := by
-  rcases Nat.even_or_odd n with ⟨k, rfl⟩ | ho
-  · have : 2 ^ (k + k) % 3 = 1 := by
-      rw [← two_mul, pow_mul, Nat.pow_mod]
-      norm_num
-    omega
-  · exact ho
-
-private theorem exists_label_of_largeEvenMarking {X : Type*} [Group X]
+public theorem exists_label_of_largeEvenMarking {X : Type*} [Group X]
     {S : LargeEvenLabel → Prop} (h : LargeEvenMarking X fun l _ _ _ _ _ => S l) :
     ∃ l, S l ∧ LargeEvenMarking X fun l' _ _ _ _ _ => l' = l := by
   obtain ⟨hX, l, hl, hraw⟩ := h
@@ -28,7 +21,7 @@ private theorem exists_label_of_largeEvenMarking {X : Type*} [Group X]
   exact ⟨l, hS, hX, l, hl,
     largeEvenRawDatum_mono (fun _ _ _ _ ⟨hs, hna, θ, _⟩ => ⟨hs, hna, θ, rfl⟩) hraw⟩
 
-private theorem ne_top_of_isComponentOf_ggFix {R : Type} [Group R] {s : MulAut R} (hs : s ≠ 1)
+public theorem ne_top_of_isComponentOf_ggFix {R : Type} [Group R] {s : MulAut R} (hs : s ≠ 1)
     {J₁ : Subgroup R} (hJ : IsComponentOf J₁ (ggFix s)) : J₁ ≠ ⊤ := by
   rintro rfl
   exact hs (MulEquiv.ext fun r => by simpa using mem_ggFix.1 (hJ.1 (Subgroup.mem_top r)))

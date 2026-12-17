@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.A9LocalPerm
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -88,30 +89,12 @@ theorem innerHom_injective : Function.Injective innerHom := by
   · exact fst_apply_of_mem_ker h.2 p.1 p.2
   · exact congrArg (fun σ : Perm (ZMod 3) => σ p.2) (congrFun hh p.1)
 
-theorem isSolvable_pi_finite {ι : Type*} [Finite ι] {G : ι → Type*} [∀ i, Group (G i)]
-    [∀ i, Group.IsSolvable (G i)] : Group.IsSolvable (∀ i, G i) := by
-  classical
-  have := Fintype.ofFinite ι
-  choose n hn using fun i => (inferInstance : Group.IsSolvable (G i)).solvable
-  refine ⟨⟨Finset.univ.sup n, ?_⟩⟩
-  rw [eq_bot_iff]
-  intro x hx
-  rw [Subgroup.mem_bot]
-  funext i
-  have h1 : x i ∈ Subgroup.derivedSeries (G i) (Finset.univ.sup n) :=
-    Subgroup.map_derivedSeries_le_derivedSeries (Pi.evalMonoidHom G i) _ ⟨x, hx, rfl⟩
-  have h2 : Subgroup.derivedSeries (G i) (Finset.univ.sup n) ≤ Subgroup.derivedSeries (G i) (n i) :=
-    Subgroup.derivedSeries_antitone (G i) (Finset.le_sup (Finset.mem_univ i))
-  have h3 := h2 h1
-  rw [hn i] at h3
-  exact Subgroup.mem_bot.1 h3
-
 theorem isSolvable_perm_zmod_three : Group.IsSolvable (Perm (ZMod 3)) :=
   Equiv.Perm.isSolvable (by rw [Nat.card_zmod]; norm_num)
 
 theorem isSolvable_ker_blockHom : Group.IsSolvable blockHom.ker := by
   have := isSolvable_perm_zmod_three
-  have : Group.IsSolvable (ZMod 3 → Perm (ZMod 3)) := isSolvable_pi_finite
+  have : Group.IsSolvable (ZMod 3 → Perm (ZMod 3)) := isSolvable_pi_of_finite
   exact Group.isSolvable_of_isSolvable_injective innerHom_injective
 
 theorem isSolvable_nrm : Group.IsSolvable nrm := by

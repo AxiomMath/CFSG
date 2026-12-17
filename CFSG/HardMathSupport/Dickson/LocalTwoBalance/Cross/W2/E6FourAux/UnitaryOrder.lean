@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.Classical2.SLnRootPermutingFixedGroups
 public import CFSG.GH74.GLS.Stage2.Final.ModelOrd
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
 
 public section
 

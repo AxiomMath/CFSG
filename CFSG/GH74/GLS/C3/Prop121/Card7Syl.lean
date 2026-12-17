@@ -11,6 +11,7 @@ public meta import Mathlib.GroupTheory.SpecificGroups.Alternating
 public import CFSG.GH74.GLS.C3.Prop121.Card7SylInputs
 public meta import CFSG.GH74.GLS.C3.Prop121.Card7SylInputs
 public import Certificates.Certificate5083
+import Certificates.Kernel.Card7Syl.Checks
 
 public section
 
@@ -18,20 +19,12 @@ namespace CFSG.GH74.GLS.C3.Prop121.Card7.Syl
 
 open Subgroup Equiv Perm CFSG.GH74.GLS.C3.Layer2 CFSG.GH74.GLS.C3.Prop121.Card7.HC
 
-theorem SL_len_true :
-    decide (SL.length = 128) = true :=
-  Certificates.certificate5083.1
-
 theorem SL_nodup_true : decide SL.Nodup = true :=
   Certificates.certificate5083.2.1
 
 theorem SL_even_true :
     (SL.all fun σ => decide (sign σ = 1)) = true :=
   Certificates.certificate5083.2.2.1
-
-theorem SL_one_true :
-    decide ((1 : P11) ∈ SL) = true :=
-  Certificates.certificate5083.2.2.2.1
 
 theorem SL_mul_true :
     (SL.all fun a => SL.all fun b => decide (a * b ∈ SL)) = true :=
@@ -41,18 +34,14 @@ theorem SL_inv_true :
     (SL.all fun a => decide (a⁻¹ ∈ SL)) = true :=
   Certificates.certificate5083.2.2.2.2.2.1
 
-theorem SL_count_true :
-    decide (SL.countP (fun σ => decide (σ * σ = 1 ∧ σ ≠ 1 ∧ numMoved σ = 4)) = 14) = true :=
-  Certificates.certificate5083.2.2.2.2.2.2
-
-theorem SL_len : SL.length = 128 := of_decide_eq_true SL_len_true
+theorem SL_len : SL.length = 128 := of_decide_eq_true Certificates.Kernel.Card7Syl.sl_length
 
 theorem SL_nodup : SL.Nodup := of_decide_eq_true SL_nodup_true
 
 theorem SL_even {σ : P11} (h : σ ∈ SL) : sign σ = 1 :=
   of_decide_eq_true (List.all_eq_true.1 SL_even_true σ h)
 
-theorem SL_one : (1 : P11) ∈ SL := of_decide_eq_true SL_one_true
+theorem SL_one : (1 : P11) ∈ SL := of_decide_eq_true Certificates.Kernel.Card7Syl.sl_one
 
 theorem SL_mul
     {a b : P11} (ha : a ∈ SL) (hb : b ∈ SL) : a * b ∈ SL :=
@@ -103,7 +92,7 @@ theorem count_Sstar :
       · intro h1
         exact hQ'.2.1 (congrArg (fun a : A11 => (a : P11)) h1))
   rw [h]
-  exact of_decide_eq_true SL_count_true
+  exact of_decide_eq_true Certificates.Kernel.Card7Syl.sl_count
 
 theorem card_A11 : Nat.card A11 = 19958400 := by
   have h := card_alternatingGroup (α := Fin 11)

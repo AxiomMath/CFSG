@@ -3,6 +3,7 @@ module
 public import CFSG.LargeExtraspecial.Asc611ILift
 public import CFSG.LargeExtraspecial.Asc611ILemZ
 public import CFSG.LargeExtraspecial.Asc611IBasic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -27,12 +28,7 @@ theorem pow_smul_periodic {g : SUid frob m} {a b : Fin m → K} {μ : K} (h1 : g
         ite_eq_right (by omega)]
     · rw [ite_eq_right (by omega), ite_eq_right (by omega), smul_add, h2, h1,
         ite_eq_left (by omega),
-        add_assoc, add_comm a, ← add_assoc, vec_add_self, zero_add]
-
-theorem two_pow_mod_three (r : ℕ) : 2 ^ r % 3 = 1 ∨ 2 ^ r % 3 = 2 := by
-  induction r with
-  | zero => left; rfl
-  | succ r ih => rw [pow_succ]; omega
+        add_assoc, add_comm a, ← add_assoc, Fischer.Classification.O2Mod.vadd_self, zero_add]
 
 theorem herm_invN_eq_zero_of_mem (hm : 3 ≤ m) {e : SUid frob m} (he : e * e = 1)
     {U : Subgroup (PG m)} (hU : IsPGroup 2 U)
@@ -66,7 +62,7 @@ theorem herm_invN_eq_zero_of_mem (hm : 3 ≤ m) {e : SUid frob m} (he : e * e = 
     have h0 : invN e (a + μ • b) = 0 := by
       have := hNab 1 μ; rwa [one_smul] at this
     rw [cv_smul_ker he hky hkyN h0, herm_add_right, herm_smul_right, hkyN, hkyb, hμμ,
-      zero_add, one_smul, add_comm a, add_assoc, vec_add_self, add_zero]
+      zero_add, one_smul, add_comm a, add_assoc, Fischer.Classification.O2Mod.vadd_self, add_zero]
   have hg2 : (cv e (k • y) * cv e y) • (μ • b) = μ • b + a := by
     have h0 : invN e (μ • b) = 0 := by rw [invN_smul, hb0, smul_zero]
     rw [mul_smul, cv_smul_ker he hy hyN h0, herm_smul_right, hyN, mul_zero, zero_smul,
@@ -99,7 +95,7 @@ theorem exists_isotropic_shift {e : SUid frob m} (he : e * e = 1) {a : Fin m →
     (hNa : invN e a ≠ 0) :
     ∃ z : Fin m → K, ∃ c : K, herm frob (a + c • invN e z) (a + c • invN e z) = 0 := by
   obtain ⟨z, hz⟩ := exists_herm_eq_one frob hNa
-  obtain ⟨c, hc⟩ := exists_add_frob_eq
+  obtain ⟨c, hc⟩ := AS35K.exists_add_frob_eq
     ((frob_eq_self_iff _).1 (herm_self_fixed frob frob_frob a))
   refine ⟨z, c, ?_⟩
   have h1 : herm frob a (invN e z) = 1 := by rw [← herm_invN_left he, hz]

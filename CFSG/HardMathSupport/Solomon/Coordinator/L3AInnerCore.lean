@@ -222,7 +222,7 @@ theorem false_of_inner (hK : PiField π p f K) (hq : ModThree π (p ^ f))
     have hle : E'.map ι ≤ ⁅φ0.range, φ0.range⁆ := by
       rintro _ ⟨h, -, rfl⟩
       exact hcommmem h.1 h.2
-    have h9 := hrank _ hle (isElemAbelian_map ι hE'a)
+    have h9 := hrank _ hle (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map ι hE'a)
     rw [Subgroup.card_map_of_injective hιinj, hE'c] at h9
     omega
   ·

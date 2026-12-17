@@ -7,6 +7,9 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBTypeACover
 public import CFSG.LocalAnalysis.StandardType.GGTableBOrthRestBstar
 public import CFSG.LocalAnalysis.StandardType.GGTableBSymplecticBstar
 public import CFSG.LocalAnalysis.StandardType.GGNbrLangNorm
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Basic.Finite.Prod
 
 public section
 
@@ -67,8 +70,8 @@ theorem ggNoInvariantLineSC_of_moveStmt {p : ℕ} {R : Type} [Group R] [Finite R
     (hZ : Subgroup.center R = ⊥) (h : MoveStmt p R) :
     CorFourTwoOpen.GGNoInvariantLineSC p R I := by
   intro Eh hEhI hEhA h3 hscR Λ hΛ hΛp
-  have := TableBSymp.finite_mulAut (R := R)
-  have hinj := OrthRest.conj_injective hZ
+  have := finite_mulAut_82 (G := R)
+  have hinj := conj_inj_of_center_bot hZ
   set E := Eh.comap (MulAut.conj : R →* MulAut R) with hE
   have hmap : E.map (MulAut.conj : R →* MulAut R) = Eh := by
     rw [hE, Subgroup.map_comap_eq, inf_eq_right.mpr]
@@ -99,7 +102,7 @@ theorem ggNoInvariantLineSC_of_moveStmt {p : ℕ} {R : Type} [Group R] [Finite R
   have hΛ'E : Λ' ≤ E := fun e he => hΛ he
   obtain ⟨w, hwN, e, he, hne⟩ := h E hEe (hcardE ▸ h3) hscE Λ' hΛ'E hΛ'card
   refine ⟨w, ?_, MulAut.conj e, he, fun hmem => hne ?_⟩
-  · refine NbrLang.mem_normalizer_of_conj_mem fun b hb => ?_
+  · refine mem_normalizer_of_forall fun b hb => ?_
     obtain ⟨y, rfl⟩ := hI (hEhI hb)
     have hy : y ∈ E := hb
     have h1 : w * y * w⁻¹ ∈ E := (Subgroup.mem_normalizer_iff.mp hwN y).mp hy
@@ -137,16 +140,6 @@ theorem moveStmt_sl_two (hK : Nat.card K = 2) : MoveStmt 3 (SpecialLinearGroup (
 theorem moveStmt_recipe_two (hK : Nat.card K = 2) :
     MoveStmt 3 (LargeEvenProj (LargeEvenSLGroup (Fin d) K)) :=
   moveStmt_of_mulEquiv (recipeEquivTwo hK) (moveStmt_sl_two hK)
-
-theorem eq_conj_of_congr_eq_conj {R R' : Type} [Group R] [Group R'] (e : R ≃* R')
-    {φ : MulAut R} {x : R'} (h : MulAut.congr e φ = MulAut.conj x) :
-    φ = MulAut.conj (e.symm x) := by
-  ext y
-  have h1 := congrArg (fun ψ : MulAut R' => ψ (e y)) h
-  simp only [MulAut.congr_apply, MulEquiv.trans_apply, MulEquiv.symm_apply_apply,
-    MulAut.conj_apply] at h1
-  apply e.injective
-  rw [h1, MulAut.conj_apply, map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply]
 
 theorem matConjImage_subset_conj (hK : Nat.card K = 2) :
     LargeEvenMatConjImage (LargeEvenProjMk (LargeEvenSLGroup (Fin d) K)) Set.univ ⊆

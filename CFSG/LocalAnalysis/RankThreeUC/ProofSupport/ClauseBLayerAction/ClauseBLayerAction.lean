@@ -11,28 +11,6 @@ namespace CFSG.LocalAnalysis.RankThreeUC.ProofSupport.ClauseBLayerAction
 
 open CFSG.Open CFSG.LocalAnalysis.RankThreeUC
 
-private theorem pRank_bot_eq {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Prime) :
-    CFSG.Open.pRank p (⊥ : Subgroup G) = 0 := by
-  unfold CFSG.Open.pRank
-  apply Nat.le_zero.mp
-  apply csSup_le'
-  rintro k ⟨E, hE, -, hc⟩
-  have : E = ⊥ := le_bot_iff.mp hE
-  subst this
-  rw [Subgroup.card_bot] at hc
-  have : p ^ k = p ^ 0 := by rw [← hc]; simp
-  exact (Nat.pow_right_injective hp.two_le this).le
-
-private theorem sylow_top {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    (P : Sylow p G) : CFSG.ABGLocalTools.IsSylowOf p (P : Subgroup G) ⊤ := by
-  have h1 : IsPGroup p ((P : Subgroup G).subgroupOf ⊤) := P.isPGroup.comap_subtype
-  have h2 : ¬ p ∣ ((P : Subgroup G).subgroupOf ⊤).index := by
-    intro hd
-    have h3 := (Subgroup.relIndex_dvd_index_of_le (le_top : (P : Subgroup G) ≤ ⊤))
-    exact P.not_dvd_index (dvd_trans (show p ∣ (P : Subgroup G).relIndex ⊤ from hd) h3)
-  refine ⟨h1.toSylow h2, ?_⟩
-  simp
-
 theorem layer_action {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime] {M : Subgroup G}
     (_hpA : p ∈ rankThreeSigmaA G) (P : Sylow p G) (hw : IsWitness p P M)
     {P₀ : Subgroup G} (hle : P₀ ≤ (P : Subgroup G)) (hcard : Nat.card P₀ = p)
@@ -55,7 +33,7 @@ theorem layer_action {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime] {M
           Set G))
       ((P : Subgroup G) ⊓ rankThreeLayer (Subgroup.centralizer (P₀ : Set G))) := by
   have hprime : p.Prime := Fact.out
-  have hTop := sylow_top P
+  have hTop := UniquenessCase.PartOne.Section8.k335exs_isSylowOf_top P
   have hPC := CFSG.LocalAnalysis.RankThreeUC.ProofSupport.WeakClosedPrimeCentralized.centralizes hprime
     P.isPGroup hle hcard hweak
   have hSyl := CFSG.LocalAnalysis.RankThreeUC.ProofSupport.LayerSylowAtLeastTwo.isSylow hprime hTop hPC

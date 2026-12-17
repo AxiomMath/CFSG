@@ -6,6 +6,12 @@ public import CFSG.RankThree.GF2n.Tim77.Sec34
 public import CFSG.RankThree.GF2n.Tim77.Sec21
 public import CFSG.RankThree.GF2n.Tim77.DihFixed
 import all CFSG.Timmesfeld.RootInvolutions.RootInvolutionSetting
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_3
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Open.FusionDefs
 
 public section
 
@@ -17,39 +23,6 @@ open scoped commutatorElement
 section Count
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem sa_card_mul_le_sup {X Y : Subgroup G} (hXY : X ⊓ Y = ⊥) :
-    Nat.card X * Nat.card Y ≤ Nat.card (X ⊔ Y : Subgroup G) := by
-  rw [← Nat.card_prod]
-  refine Nat.card_le_card_of_injective
-    (fun q : X × Y => (⟨q.1 * q.2, Subgroup.mul_mem_sup q.1.2 q.2.2⟩ : ↥(X ⊔ Y))) ?_
-  rintro ⟨⟨a, ha⟩, ⟨b, hb⟩⟩ ⟨⟨a', ha'⟩, ⟨b', hb'⟩⟩ hab
-  have h' : a * b = a' * b' := congrArg Subtype.val hab
-  have hm : a'⁻¹ * a = b' * b⁻¹ := by
-    calc a'⁻¹ * a = a'⁻¹ * (a * b) * b⁻¹ := by group
-      _ = a'⁻¹ * (a' * b') * b⁻¹ := by rw [h']
-      _ = b' * b⁻¹ := by group
-  have hmem : a'⁻¹ * a ∈ X ⊓ Y :=
-    ⟨X.mul_mem (X.inv_mem ha') ha, hm ▸ Y.mul_mem hb' (Y.inv_mem hb)⟩
-  rw [hXY, Subgroup.mem_bot] at hmem
-  obtain rfl : a' = a := inv_mul_eq_one.mp hmem
-  obtain rfl : b = b' := mul_left_cancel h'
-  rfl
-
-theorem sa_card_sup_le {X Y : Subgroup G} (hc : ∀ x ∈ X, ∀ y ∈ Y, x * y = y * x) :
-    Nat.card (X ⊔ Y : Subgroup G) ≤ Nat.card X * Nat.card Y := by
-  have hYX : Y ≤ Subgroup.normalizer (X : Set G) :=
-    CFSG.RankThree.GF2n.le_normalizer_of_comm fun y hy x hx => (hc x hx y hy).symm
-  rw [← Nat.card_prod]
-  refine Nat.card_le_card_of_surjective
-    (fun q : X × Y => (⟨q.1 * q.2, Subgroup.mul_mem_sup q.1.2 q.2.2⟩ : ↥(X ⊔ Y))) fun x => ?_
-  obtain ⟨u, hu, v, hv, huv⟩ := CFSG.RankThree.GF2n.exists_mul_of_mem_sup hYX x.2
-  exact ⟨(⟨u, hu⟩, ⟨v, hv⟩), Subtype.ext huv.symm⟩
-
-omit [Finite G] in
-theorem sa_card_subgroupOf {H K : Subgroup G} (h : H ≤ K) :
-    Nat.card (H.subgroupOf K) = Nat.card H :=
-  Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv
 
 theorem sa_count {V P Q T : Subgroup G} {s : G} (hV : IsElemAbelian 2 V)
     (hsV : ∀ v ∈ V, s * v * s⁻¹ ∈ V) (hss : s * s ∈ V) (hPV : P ≤ V) (hQV : Q ≤ V)
@@ -141,16 +114,16 @@ theorem sa_count {V P Q T : Subgroup G} {s : G} (hV : IsElemAbelian 2 V)
   have hVc : Nat.card V ≤ Nat.card P ^ 3 := by
     calc Nat.card V = Nat.card (P ⊔ Q ⊔ conjSubgroup s Q : Subgroup G) := by rw [← hgen]
       _ ≤ Nat.card (P ⊔ Q : Subgroup G) * Nat.card (conjSubgroup s Q) :=
-          sa_card_sup_le fun x hx y hy => hc x (sup_le hPV hQV hx) y (hQ'V hy)
+          OddStandard.SmallF3.HarrisU33.card_sup_le_mul_of_comm fun x hx y hy => hc x (sup_le hPV hQV hx) y (hQ'V hy)
       _ ≤ (Nat.card P * Nat.card Q) * Nat.card (conjSubgroup s Q) :=
-          Nat.mul_le_mul_right _ (sa_card_sup_le fun x hx y hy => hc x (hPV hx) y (hQV hy))
+          Nat.mul_le_mul_right _ (OddStandard.SmallF3.HarrisU33.card_sup_le_mul_of_comm fun x hx y hy => hc x (hPV hx) y (hQV hy))
       _ = Nat.card P ^ 3 := by
-          rw [CFSG.RankThree.GF2n.card_conjSubgroup, hPQ]
+          rw [Stroth80.natCard_conjSubgroup, hPQ]
           ring
   have hcpos : 0 < Nat.card P := Nat.card_pos
   have hkr := Subgroup.card_ker_mul_card_range δ
   have hTq : Nat.card P ^ 2 ≤ Nat.card (T.subgroupOf V) := by
-    rw [sa_card_subgroupOf hTV]
+    rw [LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hTV]
     exact hTc
   have hTk : Nat.card (T.subgroupOf V) ≤ Nat.card δ.ker := Subgroup.card_le_of_le hTker
   have hQrP : Nat.card P ≤ Nat.card δ.range := hPQ ▸ hQr
@@ -185,36 +158,6 @@ section SA
 variable {G : Type} [Group G] [Finite G] {A Abar S₀ B : Subgroup G} {s : G}
 
 omit [Finite G] in
-theorem sa_A0_le_N : Section3.A0 A Abar ≤ Section3.N A Abar s := by
-  unfold Section3.N
-  exact le_sup_left.trans le_sup_left
-
-omit [Finite G] in
-theorem sa_Abar0_le_N : Section3.Abar0 A Abar ≤ Section3.N A Abar s := by
-  unfold Section3.N
-  exact le_sup_right.trans le_sup_left
-
-omit [Finite G] in
-theorem sa_conj_Abar0_le_N : conjSubgroup s (Section3.Abar0 A Abar) ≤ Section3.N A Abar s := by
-  unfold Section3.N
-  exact le_sup_right
-
-omit [Finite G] in
-theorem sa_A_le_Y : A ≤ Section3.Y A Abar s := by
-  unfold Section3.Y
-  exact le_sup_left.trans le_sup_left
-
-omit [Finite G] in
-theorem sa_Abar_le_Y : Abar ≤ Section3.Y A Abar s := by
-  unfold Section3.Y
-  exact le_sup_right.trans le_sup_left
-
-omit [Finite G] in
-theorem sa_conj_Abar_le_Y : conjSubgroup s Abar ≤ Section3.Y A Abar s := by
-  unfold Section3.Y
-  exact le_sup_right
-
-omit [Finite G] in
 theorem sa_sq_of_mem_B (h : Sec3Ctx A Abar S₀ B) {b : G} (hb : b ∈ B) : b * b = 1 := by
   obtain ⟨g, hg⟩ := h.nota.conj
   rw [← sq]
@@ -238,7 +181,7 @@ theorem sa_sq_mem_N (h : Sec3Ctx A Abar S₀ B) (hs : Section3.IsSChoice A Abar 
         (by rw [show s⁻¹ * (s * x * s⁻¹) * s = x by group]; exact hx))
     rcases sec34_closure_pair hxx hbb hsx with ⟨i, hi⟩ | ⟨i, hi⟩
     · have hxs : x * s * x = s⁻¹ := by
-        rw [hi, sec34_conj_zpow hxx hbb i, zpow_neg]
+        rw [hi, OddStandard.SmallF3.Omega.sec11c_dih_conj' hxx hbb i, zpow_neg]
       have e1 : s * x * s⁻¹ = s * s * x := by
         calc s * x * s⁻¹ = s * x * (x * s * x) := by rw [hxs]
           _ = s * (x * x) * s * x := by group
@@ -254,7 +197,7 @@ theorem sa_sq_mem_N (h : Sec3Ctx A Abar S₀ B) (hs : Section3.IsSChoice A Abar 
         rw [hs']
         calc (x * b) ^ i * x * ((x * b) ^ i * x)
             = (x * b) ^ i * (x * (x * b) ^ i * x) := by group
-          _ = (x * b) ^ i * (x * b) ^ (-i) := by rw [sec34_conj_zpow hxx hbb i]
+          _ = (x * b) ^ i * (x * b) ^ (-i) := by rw [OddStandard.SmallF3.Omega.sec11c_dih_conj' hxx hbb i]
           _ = 1 := by rw [← zpow_add, add_neg_cancel, zpow_zero]
       have h2 : s ^ 2 = 1 := by rw [sq]; exact h1
       have h3 := orderOf_dvd_of_pow_eq_one h2
@@ -287,20 +230,11 @@ theorem sa_conj_mem_N (h : Sec3Ctx A Abar S₀ B) (hs : Section3.IsSChoice A Aba
         _ = s⁻¹ * z * s := by group
     rw [e]
     exact hqN
-  have hP := sec32a_conj_mem_of_sup (P := Section3.A0 A Abar ⊔ Section3.Abar0 A Abar)
-    (Q := conjSubgroup s (Section3.Abar0 A Abar)) (N := Section3.N A Abar s) (x := s)
-    (sec32a_conj_mem_of_sup (P := Section3.A0 A Abar) (Q := Section3.Abar0 A Abar) hA0 hAb0)
+  have hP := conj_mem_sup_of_conj_mem (A := Section3.A0 A Abar ⊔ Section3.Abar0 A Abar)
+    (B := conjSubgroup s (Section3.Abar0 A Abar)) (C := Section3.N A Abar s) (g := s)
+    (conj_mem_sup_of_conj_mem (A := Section3.A0 A Abar) (B := Section3.Abar0 A Abar) hA0 hAb0)
     hcAb0
   exact hP v hv
-
-theorem sa_mem_normalizer_of_forall {K : Subgroup G} {g : G} (hK : ∀ y ∈ K, g * y * g⁻¹ ∈ K) :
-    g ∈ Subgroup.normalizer (K : Set G) := by
-  have hle : K ≤ conjSubgroup g⁻¹ K := fun y hy => by
-    rw [mem_conjSubgroup, inv_inv]
-    exact hK y hy
-  have h2 : conjSubgroup g⁻¹ K = K := conjSubgroup_eq_of_ge hle
-  have h3 : g⁻¹ ∈ Subgroup.normalizer (K : Set G) := mem_normalizer_of_conjSubgroup_eq h2
-  simpa using (Subgroup.normalizer (K : Set G)).inv_mem h3
 
 theorem sa_conj_mem_Y (h : Sec3Ctx A Abar S₀ B) (hs : Section3.IsSChoice A Abar S₀ B s)
     {y : G} (hy : y ∈ Section3.Y A Abar s) : s * y * s⁻¹ ∈ Section3.Y A Abar s := by
@@ -322,13 +256,13 @@ theorem sa_conj_mem_Y (h : Sec3Ctx A Abar S₀ B) (hs : Section3.IsSChoice A Aba
     rw [e]
     exact (Section3.Y A Abar s).mul_mem ((Section3.Y A Abar s).mul_mem (hNY hss)
       (sa_Abar_le_Y hx)) ((Section3.Y A Abar s).inv_mem (hNY hss))
-  have hP := sec32a_conj_mem_of_sup (P := A ⊔ Abar) (Q := conjSubgroup s Abar)
-    (N := Section3.Y A Abar s) (x := s) (sec32a_conj_mem_of_sup (P := A) (Q := Abar) hA hAb) hcAb
+  have hP := conj_mem_sup_of_conj_mem (A := A ⊔ Abar) (B := conjSubgroup s Abar)
+    (C := Section3.Y A Abar s) (g := s) (conj_mem_sup_of_conj_mem (A := A) (B := Abar) hA hAb) hcAb
   exact hP y hy
 
 theorem sa_mem_normalizer_Y (h : Sec3Ctx A Abar S₀ B) (hs : Section3.IsSChoice A Abar S₀ B s) :
     s ∈ normalizer (Section3.Y A Abar s : Set G) :=
-  sa_mem_normalizer_of_forall fun _ hy => sa_conj_mem_Y h hs hy
+  mem_normalizer_of_forall_conj_mem fun _ hy => sa_conj_mem_Y h hs hy
 
 theorem sa_conj_D (h : Sec3Ctx A Abar S₀ B) (hs : Section3.IsSChoice A Abar S₀ B s) {d : G}
     (hd : d ∈ Section4.D A Abar s) : s * d * s⁻¹ ∈ Section4.D A Abar s := by
@@ -491,7 +425,7 @@ theorem sa_field_contra (h : Sec3Ctx A Abar S₀ B) (hs : Section3.IsSChoice A A
       rw [S12.inf_eq_bot] at hx3
       exact hx3
     have := sa_card_mul_le_sup hinf
-    rw [CFSG.RankThree.GF2n.card_conjSubgroup] at this
+    rw [Stroth80.natCard_conjSubgroup] at this
     rwa [sq]
   obtain ⟨hc3, hδ⟩ := sa_count (V := Section3.N A Abar s) (P := Section3.A0 A Abar)
     (Q := Section3.Abar0 A Abar) (T := Section3.A0 A Abar ⊔ conjSubgroup h₀ (Section3.A0 A Abar))
@@ -524,7 +458,7 @@ theorem sa_field_contra (h : Sec3Ctx A Abar S₀ B) (hs : Section3.IsSChoice A A
         _ = y * (s * y * s⁻¹) := by rw [hcc, one_mul]
     calc a * (y * (s * y * s⁻¹)) = (a * (y * (s * y * s⁻¹)) * a⁻¹) * a := by group
       _ = (y * (s * y * s⁻¹)) * a := by rw [e]
-  obtain ⟨t, htA, htL⟩ := _root_.IsConcreteLE.exists_of_lt (lt_of_le_of_ne h.setup.L_le h.setup.ne)
+  obtain ⟨t, htA, htL⟩ := _root_.exists_mem_notMem_of_lt (lt_of_le_of_ne h.setup.L_le h.setup.ne)
   have hyA₀ : ∀ y ∈ Section3.Abar0 A Abar, y * (s * y * s⁻¹) ∈ Section3.A0 A Abar := by
     intro y hy
     have hm : y * (s * y * s⁻¹) ∈
@@ -552,7 +486,7 @@ theorem sa_field_contra (h : Sec3Ctx A Abar S₀ B) (hs : Section3.IsSChoice A A
         ≤ Nat.card (Section3.A0 A Abar ⊔ Section3.Abar0 A Abar : Subgroup G) :=
           Subgroup.card_le_of_le hN_le
       _ ≤ Nat.card (Section3.A0 A Abar) * Nat.card (Section3.Abar0 A Abar) :=
-          sa_card_sup_le fun x hx y hy => hNc x (sa_A0_le_N hx) y (sa_Abar0_le_N hy)
+          OddStandard.SmallF3.HarrisU33.card_sup_le_mul_of_comm fun x hx y hy => hNc x (sa_A0_le_N hx) y (sa_Abar0_le_N hy)
       _ = Nat.card (Section3.A0 A Abar) ^ 2 := by rw [h.setup.card_Lb_eq, sq]
   have hc1 : 1 < Nat.card (Section3.A0 A Abar) :=
     (Subgroup.one_lt_card_iff_ne_bot _).mpr h.a0_ne_bot
@@ -640,15 +574,6 @@ end SA6
 section SA7
 
 variable {G : Type} [Group G] [Finite G] {A Abar S₀ B : Subgroup G} {s : G}
-
-omit [Finite G] in
-theorem sa_mul_mem_of_index_two {T T₀ : Subgroup G} (hidx : T₀.relIndex T = 2) {x t : G}
-    (hx : x ∈ T) (ht : t ∈ T) (hxN : x ∉ T₀) (htN : t ∉ T₀) : x * t ∈ T₀ := by
-  have h := (Subgroup.mul_mem_iff_of_index_two (H := T₀.subgroupOf T) hidx
-    (a := (⟨x, hx⟩ : ↥T)) (b := ⟨t, ht⟩)).mpr
-    ⟨fun h => absurd (Subgroup.mem_subgroupOf.mp h) hxN,
-      fun h => absurd (Subgroup.mem_subgroupOf.mp h) htN⟩
-  exact Subgroup.mem_subgroupOf.mp h
 
 theorem sa_closure_top (h : Sec3Ctx A Abar S₀ B) (_hs : Section3.IsSChoice A Abar S₀ B s)
     (hq : Section3.q A Abar = 2)
@@ -778,7 +703,7 @@ theorem sa_Y_eq_X_of_comm (h : Sec3Ctx A Abar S₀ B) (hs : Section3.IsSChoice A
       _ = a * (s * c) := by rw [← sa_comm_A h hs hcA]
       _ = (a * s) * c := by group
   have hgN := sa_centralizes_N h hs hg hgA hgY
-  obtain ⟨x₀, hx₀, hx₀1⟩ := Subgroup.exists_mem_ne_one_of_ne_bot h.setup.Lb_ne_bot
+  obtain ⟨x₀, hx₀, hx₀1⟩ := exists_ne_one_of_ne_bot h.setup.Lb_ne_bot
   have hcomm : (a * s) * x₀ = x₀ * (a * s) :=
     (Subgroup.mem_centralizer_iff.mp hgN x₀ (sa_Abar0_le_N hx₀)).symm
   have hgAb : a * s ∈ normalizer (Abar : Set G) :=
@@ -787,7 +712,7 @@ theorem sa_Y_eq_X_of_comm (h : Sec3Ctx A Abar S₀ B) (hs : Section3.IsSChoice A
     have e : conjSubgroup s Abar = conjSubgroup a⁻¹ Abar := by
       calc conjSubgroup s Abar = conjSubgroup (a⁻¹ * (a * s)) Abar := by rw [inv_mul_cancel_left]
         _ = conjSubgroup a⁻¹ (conjSubgroup (a * s) Abar) := conjSubgroup_mul _ _ _
-        _ = conjSubgroup a⁻¹ Abar := by rw [conjSubgroup_eq_self_iff.mpr hgAb]
+        _ = conjSubgroup a⁻¹ Abar := by rw [LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hgAb]
     rw [e]
     intro z hz
     have hz' : a * z * a⁻¹ ∈ Abar := by
@@ -807,19 +732,9 @@ end SA7
 
 section SA9
 
-theorem sa_odd_card_fusionOddCore (Q : Type) [Group Q] [Finite Q] :
-    Odd (Nat.card (fusionOddCore Q)) := by
-  have h : fusionOddCore Q = CFSG.pPrimeCore 2 Q := by
-    unfold fusionOddCore CFSG.pPrimeCore
-    congr 1
-    ext K
-    simp [Nat.coprime_two_left]
-  rw [h]
-  exact Nat.coprime_two_left.1 (CFSG.pPrimeCore_coprime_card (p := 2) (G := Q))
-
 theorem sa_eq_one_of_mem_oddCore {Q : Type} [Group Q] [Finite Q] {q : Q}
     (hq : q ∈ fusionOddCore Q) (h2 : q * q = 1) : q = 1 := by
-  have hodd : Odd (Nat.card (fusionOddCore Q)) := sa_odd_card_fusionOddCore Q
+  have hodd : Odd (Nat.card (fusionOddCore Q)) := LocalAnalysis.WeakClosure81.OddCoreLiftSC.odd_card_fusionOddCore Q
   have hdvd1 : orderOf (⟨q, hq⟩ : fusionOddCore Q) ∣ Nat.card (fusionOddCore Q) :=
     orderOf_dvd_natCard _
   have hdvd2 : orderOf (⟨q, hq⟩ : fusionOddCore Q) ∣ 2 :=
@@ -967,7 +882,7 @@ theorem sa_dichotomy {R : Type} [Group R] [Finite R] {D : Set R}
       calc (ρ * a * ρ) * (ρ * a * ρ) = ρ * a * (ρ * ρ) * a * ρ := by group
         _ = ρ * (a * a) * ρ := by rw [hρρ', mul_one]; group
         _ = 1 := by rw [haa, mul_one, hρρ']
-    have h4 := (CFSG.Timmesfeld.commute_iff_mul_sq_eq_one haa hvv).mp hc
+    have h4 := (commute_iff_sq_eq_one haa hvv).mp hc
     have h4' : (a * ρ) ^ 4 = 1 := by
       have e1 : a * (ρ * a * ρ) = (a * ρ) ^ 2 := by
         rw [sq]

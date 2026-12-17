@@ -3,48 +3,13 @@ module
 public import CFSG.Quasithin.Vol2.Ch8Sec2L822Kz3Steps1d
 public import CFSG.Quasithin.Vol2.Ch8Sec2L822Kz3Tail
 public import CFSG.Quasithin.Vol2.Ch8Sec2L822KzSetup
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
 namespace CFSG.Quasithin.H13
 
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.Assembly.LowTwoRank
-
-theorem kzPCoreCentralizerNeBot_kz3 {G : Type} [Group G] {z : G} (hz1 : z ≠ 1) (hz2 : z ^ 2 = 1) :
-    CFSG.Open.pCoreOf 2 (Subgroup.centralizer ({z} : Set G)) ≠ ⊥ := by
-  set Gz : Subgroup G := Subgroup.centralizer ({z} : Set G) with hGz
-  have hzGz : z ∈ Gz := by
-    rw [hGz, Subgroup.mem_centralizer_iff]
-    intro w hw
-    rw [Set.mem_singleton_iff] at hw
-    rw [hw]
-  have hzpow2 : orderOf z = 2 := orderOf_eq_prime hz2 hz1
-  have hfwd : ∀ g ∈ Gz, ∀ x ∈ Subgroup.zpowers z, g * x * g⁻¹ ∈ Subgroup.zpowers z := by
-    intro g hg x hx
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-    have hcomm : Commute g z := (Subgroup.mem_centralizer_iff.mp hg z (Set.mem_singleton z)).symm
-    have hfix : g * z ^ k * g⁻¹ = z ^ k := by
-      rw [(hcomm.zpow_right k).eq, mul_inv_cancel_right]
-    rw [hfix]
-    exact Subgroup.zpow_mem_zpowers z k
-  intro hbot
-  have hle : Subgroup.zpowers z ≤ CFSG.Open.pCoreOf 2 Gz := by
-    refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 ?_ ?_ ?_
-    · exact Subgroup.zpowers_le.mpr hzGz
-    · intro g hg
-      rw [Subgroup.mem_normalizer_iff]
-      intro x
-      constructor
-      · exact hfwd g hg x
-      · intro hx
-        have h1 := hfwd g⁻¹ (Subgroup.inv_mem _ hg) _ hx
-        have h2 : g⁻¹ * (g * x * g⁻¹) * g⁻¹⁻¹ = x := by group
-        rw [← h2]
-        exact h1
-    · exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hzpow2]; norm_num)
-  have hz0 : z ∈ CFSG.Open.pCoreOf 2 Gz := hle (Subgroup.mem_zpowers z)
-  rw [hbot, Subgroup.mem_bot] at hz0
-  exact hz1 hz0
 
 theorem kz3_steps12 {G : Type} [Group G] [Finite G] {T L I : Subgroup G}
     (hyp : Hyp7_0_2 G T L I) (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQTK)
@@ -76,7 +41,7 @@ theorem kz3_steps12 {G : Type} [Group G] [Finite G] {T L I : Subgroup G}
   have hrk : CFSG.Open.SQTKTauCeti.StronglyQuasithin (↥Gz ⧸ CFSG.pCore 2 ↥Gz) := hSQ.sqt
   have hA37Q : CFSG.Quasithin.A37Statement (↥Gz ⧸ CFSG.pCore 2 ↥Gz) := h37 _ hSQ
   have hXH : twoResidual H ≤ H := by
-    rw [F6.twoResidual_eq_oTwoUpper H]
+    rw [twoResidual_eq_oTwoUpper_bridge H]
     exact oTwoUpper_le H
   have hXGz : twoResidual H ≤ Gz := hXH.trans hHz
   obtain ⟨-, hTX, -, p, hp, hp2, hxp, hrelp, -⟩ := hXi
@@ -105,7 +70,7 @@ theorem kz3_steps12 {G : Type} [Group G] [Finite G] {T L I : Subgroup G}
     have hq3 : q ^ 3 ∈ P := P.pow_mem hq 3
     have hq3' : q ^ 3 ∈ CFSG.Open.pCoreOf 2 (twoResidual H) := hXexp q (hPX hq)
     have hinf : P ⊓ CFSG.Open.pCoreOf 2 (twoResidual H) = ⊥ :=
-      (IsPGroup.disjoint_of_ne 3 2 (by norm_num) P _ hP3 (kzIsPGroupPCoreOf_kz3 _)).eq_bot
+      (IsPGroup.disjoint_of_ne 3 2 (by norm_num) P _ hP3 (I1277.pcore_isPGroup _)).eq_bot
     have hmem : q ^ 3 ∈ P ⊓ CFSG.Open.pCoreOf 2 (twoResidual H) := ⟨hq3, hq3'⟩
     rw [hinf, Subgroup.mem_bot] at hmem
     exact hmem

@@ -235,3 +235,36 @@ theorem index_two_local_B {G : Type} [Group G] [Finite G] (N : Subgroup G) [N.No
     exact hfix.quasisimple J hJ
 
 end CFSG.ComponentClassification.PSL3Four
+
+end
+
+namespace CFSG.ComponentClassification.GSThmB.Catalog7Std.Om8
+
+public theorem simple_of_lieModel_psl_two {Y : Type} [Group Y] {p f : ℕ}
+    (h : Blueprint.LieModel Y .PSL 2 p f) : IsSimpleGroup Y ∧ ∃ a b : Y, a * b ≠ b * a := by
+  rcases h with ⟨-, ⟨-, -, -, h22, h23⟩, F, _, _, hF, ⟨e⟩⟩ | ⟨h0, -⟩ | ⟨h0, -⟩ | ⟨h0, -⟩
+  · have hF2 : Nat.card F ≠ 2 := fun h => h22 (by rw [← hF, h])
+    have hF3 : Nat.card F ≠ 3 := fun h => h23 (by rw [← hF, h])
+    set e' := e.trans (Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 2 F).symm
+    obtain ⟨-, hs, a, b, hab⟩ :=
+      CatalogueBGeneralLinear.specialLinear_quasisimple 2 F le_rfl (Or.inr hF2) (Or.inr hF3)
+    have : IsSimpleGroup (Matrix.ProjectiveSpecialLinearGroup (Fin 2) F) := hs
+    refine ⟨e'.isSimpleGroup, e'.symm a, e'.symm b, fun hc => hab ?_⟩
+    have := congrArg e' hc
+    simpa using this
+  all_goals exact absurd h0 (by norm_num)
+
+end CFSG.ComponentClassification.GSThmB.Catalog7Std.Om8
+
+namespace CFSG.ComponentClassification.GrSLit
+open CFSG
+open Subgroup
+open CFSG.ComponentClassification.PSL3Four
+
+public theorem card_centralizer_S_of_isConj {x r : R} (h : IsConj x r) :
+    Nat.card ↥(centralizer ({(x : Equiv.Perm (Fin 42))} : Set (Equiv.Perm (Fin 42))) ⊓ S) =
+      Nat.card ↥(centralizer ({(r : Equiv.Perm (Fin 42))} : Set (Equiv.Perm (Fin 42))) ⊓ S) := by
+  obtain ⟨e⟩ := fixed_of_isConj h
+  exact Nat.card_congr e.toEquiv
+
+end CFSG.ComponentClassification.GrSLit

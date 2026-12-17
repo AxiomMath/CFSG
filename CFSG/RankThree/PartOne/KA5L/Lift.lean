@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.KE.A2Shape
 public import CFSG.RankThree.PartOne.KA5L.Roots
+import CFSG.Mathlib.Data.Fin.Basic
 
 public noncomputable section
 
@@ -74,7 +75,7 @@ theorem exists_coboundary (c : Fin 6 → Fin 6 → Lˣ)
     ∃ d : Fin 6 → Lˣ, ∀ i j : Fin 6, i ≠ j → c i j = d i * (d j)⁻¹ := by
   have hrec : ∀ i j : Fin 6, i ≠ j → c i j * c j i = 1 := by
     intro i j hij
-    obtain ⟨k, hki, hkj⟩ := exists_ne_and_ne (by norm_num : 3 ≤ 6) i j
+    obtain ⟨k, hki, hkj⟩ := exists_ne_ne (by norm_num : 3 ≤ 6) i j
     have h1 := hmul i j k hij (Ne.symm hkj) (Ne.symm hki)
     have h2 := hmul j i k hij.symm (Ne.symm hki) (Ne.symm hkj)
     have h3 : c j k = c j i * (c i j * c j k) := by rw [← h1]; exact h2

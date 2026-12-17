@@ -57,7 +57,7 @@ theorem PairData.conj {σ : Perm (Fin 11)} (h : PairData σ) (c : Perm (Fin 11))
   | _ => swap 0 1 * swap 2 3 * swap 4 5 * swap 6 7 * swap 8 9
 
 theorem cycleType_swap_eq {a b : Fin 11} (h : a ≠ b) : (swap a b).cycleType = {2} := by
-  rw [(isCycle_swap h).cycleType, card_support_swap h]
+  rw [(isCycle_swap h).cycleType, card_supportFinset_swap h]
 
 theorem disjoint_of_forall (a b : Perm (Fin 11)) (h : ∀ x : Fin 11, a x = x ∨ b x = x) :
     Disjoint a b := h
@@ -124,8 +124,8 @@ theorem invol_cycleType (σ : Perm (Fin 11)) (hσ : σ * σ = 1) :
   have h2 : σ.cycleType.sum = 2 * σ.cycleType.card := by
     conv_lhs => rw [Multiset.eq_replicate_of_mem hall]
     simp [mul_comm]
-  have h3 : σ.support.card ≤ 11 := by
-    have := Finset.card_le_univ σ.support
+  have h3 : σ.supportFinset.card ≤ 11 := by
+    have := Finset.card_le_univ σ.supportFinset
     simpa using this
   omega
 

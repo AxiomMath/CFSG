@@ -64,7 +64,7 @@ private theorem mclB5_map_conj_gen
   have he1 : e.1 = i.val := congrArg Prod.fst heij
   have he2 : e.2.1 = j := congrArg Prod.snd heij
   have hOK := hactOK e he
-  simp only [actOK, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq, allBelow_eq_true] at hOK
+  simp only [actOK, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq, KS.BfsReplay.allBelow_iff] at hOK
   obtain ⟨⟨⟨hk, hInvN⟩, -⟩, hwords⟩ := hOK
   rw [he1] at hwords
   rw [he2] at hwords hInvN

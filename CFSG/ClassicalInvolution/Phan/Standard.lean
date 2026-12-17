@@ -190,3 +190,28 @@ theorem recognition_applies_to_standard (h : WeakPhanUnitaryRecognitionOdd)
   h K p f hK hp hn (standard_hypotheses hK hq).1 (standard_hypotheses hK hq).2
 
 end CFSG.ClassicalInvolution.Phan
+
+end
+
+namespace CFSG.ClassicalInvolution.RouteD
+open CFSG.ClassicalInvolution.Phan
+open CFSG.LieType.Universal
+open CFSG.LieType.BorelTits
+open scoped MatrixGroups
+variable {K : Type} [Field K] [Finite K] {p : ℕ} {f : ℕ} [Fact p.Prime] [CharP K p] {X : Type} [Group X]
+
+public theorem typeU_standardPair_eq_sup (hK : Nat.card K = (p ^ f) ^ 2) (hq : p ^ f ≠ 2)
+    {W U V : Subgroup X} (h : UnitaryBlockStandardPair K p f W U V) : W = U ⊔ V := by
+  obtain ⟨θ, c, hrange, -, hcases⟩ := h
+  have hB : (B12 K p f).map (MulAut.conj c⁻¹).toMonoidHom ⊔
+      (B23 K p f).map (MulAut.conj c⁻¹).toMonoidHom = ⊤ := by
+    rw [← Subgroup.map_sup, B12_sup_B23 hK hq]
+    exact Subgroup.map_top_of_surjective _ (MulEquiv.surjective _)
+  have hW : W = ((B12 K p f).map (MulAut.conj c⁻¹).toMonoidHom).map θ ⊔
+      ((B23 K p f).map (MulAut.conj c⁻¹).toMonoidHom).map θ := by
+    rw [← hrange, MonoidHom.range_eq_map, ← hB, Subgroup.map_sup]
+  rcases hcases with ⟨h1, h2⟩ | ⟨h1, h2⟩
+  · rw [hW, h1, h2]
+  · rw [hW, h1, h2, sup_comm]
+
+end CFSG.ClassicalInvolution.RouteD

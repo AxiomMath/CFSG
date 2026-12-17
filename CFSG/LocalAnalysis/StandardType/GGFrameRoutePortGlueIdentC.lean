@@ -15,6 +15,9 @@ import CFSG.ClassicalGroups.Symplectic.ComponentCartanRank
 import CFSG.Mathlib.GroupTheory.Automorphism.ConjCommute
 import CFSG.LocalAnalysis.ComponentInitial.SteinbergCBShearAxis
 import CFSG.ClassicalGroups.Symplectic.DiagonalTorusRank
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -156,7 +159,7 @@ theorem signedB6At_of_native_sp_six [Finite G] {K : Subgroup G}
   have hcenter : Subgroup.center K = ⊥ := by
     apply Subgroup.eq_bot_of_card_eq
     rw [Nat.card_congr (Subgroup.centerCongr e).toEquiv,
-      CFSG.ClassicalGroups.Symplectic.center_statedSp_eq_bot_of_charP_two (by norm_num : 1 ≤ 6),
+      Timmesfeld.Transvection.center_statedSp_eq_bot (by norm_num : 1 ≤ 6),
       Subgroup.card_bot]
   have hdisj : Subgroup.zpowers z ⊓ T.range = ⊥ := by
     refine le_antisymm (fun b hb => ?_) bot_le
@@ -309,10 +312,10 @@ theorem signedB6At_of_actor_torus_weight [Finite G] {K : Subgroup G}
       obtain ⟨f, hf⟩ := hTmem
       exact ⟨f, Subtype.ext hf⟩
     have hα : α ∈ Subgroup.normalizer ((ggGamma K hN).range : Set (MulAut K)) := by
-      apply CFSG.LocalAnalysis.ComponentInitial.mem_normalizer_of_forall_conj_mem
+      apply mem_normalizer_of_forall
       intro a ha
       obtain ⟨v, rfl⟩ := (hA a).mp ha
-      rw [CFSG.mulAut_conj_mul_inv]
+      rw [Fischer.mul_conj_mul_inv]
       obtain ⟨f, hf⟩ := hαv v
       exact (hA _).mpr ⟨toAdd f, by rw [← hf]; rfl⟩
     obtain ⟨Θ, hΘ⟩ := exists_actor_equiv_of_torusData D hZ hA
@@ -340,14 +343,14 @@ theorem signedB6At_of_actor_torus_weight [Finite G] {K : Subgroup G}
       Subgroup.mem_centralizer_singleton_iff.mpr
         (Subgroup.mem_centralizer_singleton_iff.mp hgc).symm
     have hgZ : g ∈ Subgroup.normalizer (Subgroup.zpowers z : Set G) := by
-      apply CFSG.LocalAnalysis.ComponentInitial.mem_normalizer_of_forall_conj_mem
+      apply mem_normalizer_of_forall
       intro t ht
       have hgt : g * t = t * g :=
         (Subgroup.mem_centralizer_singleton_iff.mp ((Subgroup.zpowers_le.mpr hzg) ht)).symm
       rw [hgt, mul_assoc, mul_inv_cancel, mul_one]
       exact ht
     have hgE : g ∈ Subgroup.normalizer (T.range : Set G) := by
-      apply CFSG.LocalAnalysis.ComponentInitial.mem_normalizer_of_forall_conj_mem
+      apply mem_normalizer_of_forall
       rintro t ⟨v, rfl⟩
       exact ⟨ofAdd (moveExp π η (toAdd v)), (hgT (toAdd v)).symm⟩
     have hgBs : g ∈ Subgroup.normalizer (Bs : Set G) := by

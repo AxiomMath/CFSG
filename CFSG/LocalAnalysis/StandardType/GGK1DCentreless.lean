@@ -16,14 +16,10 @@ public import CFSG.Certificates.FusionF2
 public import CFSG.Certificates.WordSubgroupHom
 public import CFSG.ClassicalGroups.SpecialLinear.InvariantForms
 public import CFSG.ClassicalGroups.SpecialLinear.NaturalDualSum
-public import CFSG.ClassicalInvolution.ModelFacts.OddCover
 public import CFSG.ClassicalInvolution.ModelFacts.PairFrameExcE8Rank1
 public import CFSG.ClassicalInvolution.ModelFacts.StandardPairDichotomyExcA2Generic
 public import CFSG.ClassicalInvolution.Models.LinearFrames
-public import CFSG.ClassicalInvolution.Models.OrthogonalPairs
-public import CFSG.ClassicalInvolution.Models.Transfer
 public import CFSG.ClassicalInvolution.Models.UnitaryFrames
-public import CFSG.ClassicalInvolution.Models.UnitaryPairs
 public import CFSG.GroupTheory.HuppertProduct.Quotient
 public import CFSG.HardMathSupport.Dickson.Bal207.LocalBalClassical
 public import CFSG.HardMathSupport.Dickson.Bal207.LocalBalRows
@@ -92,8 +88,6 @@ public import CFSG.Quasithin.Background.A3Structure314Defs
 public import CFSG.Quasithin.Background.C1PackS15212C
 public import CFSG.Quasithin.Background.C1PackS1531Top
 public import CFSG.Quasithin.Background.C2PushThree
-public import CFSG.Quasithin.Background.D2
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F918H5
@@ -166,16 +160,16 @@ public import CFSG.RankThree.PartTwo.Sec8.Item87Proof84
 public import CFSG.SignalizerFunctorTheorem.CatalogBridge.NormalFormStabilizer
 public import CFSG.SignalizerFunctorTheorem.CatalogBridge.StabilizerLift
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Gaschutz
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
-public import CFSG.Walter.J1Props
-public import CFSG.Walter.J1Recog
-public import CFSG.Walter.PSL2Facts
 public import Certificates.Certificate9530
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Anisotropic
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Standard
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -188,11 +182,6 @@ open CFSG.RankThree.Classical (IsReciprocalTransversal)
 open CFSG.HardMathSupport.Curtis.NaturalModuleCensus.AltIb.OmegaPlusCell
 open CFSG.LieType.BorelTits
 open scoped commutatorElement
-
-private theorem ggK1Dz_charP_two {K : Type} [Field K] [Finite K] {nf : ℕ} (hnf : 1 ≤ nf)
-    (hK : Nat.card K = 2 ^ nf) : CharP K 2 :=
-  CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic
-    Nat.prime_two hnf hK
 
 private theorem ggK1Dz_center_proj {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
     {Q : (ι → K) → K}
@@ -409,7 +398,7 @@ theorem ggK1D_centreless_plus {p nf r : ℕ} {K : Type} [Field K] [Finite K]
     (_hp : p.Prime) (_hp2 : p ≠ 2) (_hdvd : p ∣ 2 ^ nf - 1 ∨ p ∣ 2 ^ nf + 1)
     (hnf : 1 ≤ nf) (hK : Nat.card K = 2 ^ nf) (h2 : 2 ≤ r) :
     Subgroup.center (LargeEvenProj (LargeEvenOmega (LargeEvenQPlus K r))) = ⊥ := by
-  have : CharP K 2 := ggK1Dz_charP_two hnf hK
+  have : CharP K 2 := ASVolI.burnsideB49_charP_two hnf hK
   have hscal : (LargeEvenScalars (Fin r ⊕ Fin r) K).subgroupOf
       (LargeEvenOmega (LargeEvenQPlus K r)) = ⊥ :=
     TableBOrth.scalars_subgroupOf_omegaPlus_eq_bot (K := K) (by omega)
@@ -435,7 +424,7 @@ theorem ggK1D_centreless_minus {p nf r : ℕ} {K : Type} [Field K] [Finite K]
     (hnf : 1 ≤ nf) (hK : Nat.card K = 2 ^ nf) (h2 : 2 ≤ r) {b c : K}
     (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) :
     Subgroup.center (LargeEvenProj (LargeEvenOmega (LargeEvenQMinus (r - 1) b c))) = ⊥ := by
-  have : CharP K 2 := ggK1Dz_charP_two hnf hK
+  have : CharP K 2 := ASVolI.burnsideB49_charP_two hnf hK
   open CFSG.ComponentClassification.RankTwoClassical.ORigid in
   have hsimple := isSimpleGroup_statedOmega_quadMinus_of_two_le
       (K := K) (b := b) (c := c) h2 hirr
@@ -455,7 +444,7 @@ theorem ggK1D_centreless_minus {p nf r : ℕ} {K : Type} [Field K] [Finite K]
   have hZ : Subgroup.center (StatedOmega (StatedQuadMinus r K b c)) = ⊥ := by
     push Not at hna
     obtain ⟨x, y, hxy⟩ := hna
-    exact TableBOrth.center_eq_bot_of_simple hxy
+    exact center_eq_bot_of_ne hxy
   have hr1 : r - 1 + 1 = r := Nat.sub_add_cancel (by omega)
   let e := rMinusEquivStatedOmega K (r - 1) b c
   have hZ' : Subgroup.center (StatedOmega (StatedQuadMinus (r - 1 + 1) K b c)) = ⊥ := by

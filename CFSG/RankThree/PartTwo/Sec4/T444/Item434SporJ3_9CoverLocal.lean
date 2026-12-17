@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SporJ3_9CoverGroup
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SporJ3_27Local
 public import CFSG.RankThree.PartTwo.KFacts.K426J3
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -40,50 +42,6 @@ theorem not_five_dvd_card_normalizer {J : Type} [Group J] [Finite J] {T : Subgro
     omega
   · have := (Nat.prime_five.dvd_of_dvd_pow h)
     omega
-
-theorem card_centralizer_inf_conj {H : Type*} [Group H] (P : Subgroup H) {k : H} (hk : k ∈ P)
-    (c : H) :
-    Nat.card (Subgroup.centralizer ({k * c * k⁻¹} : Set H) ⊓ P : Subgroup H) =
-      Nat.card (Subgroup.centralizer ({c} : Set H) ⊓ P : Subgroup H) := by
-  have hmap : (Subgroup.centralizer ({c} : Set H) ⊓ P).map (MulAut.conj k).toMonoidHom =
-      Subgroup.centralizer ({k * c * k⁻¹} : Set H) ⊓ P := by
-    ext p
-    constructor
-    · rintro ⟨q, ⟨hq1, hq2⟩, rfl⟩
-      have hq : q * c = c * q := Subgroup.mem_centralizer_singleton_iff.mp hq1
-      refine ⟨Subgroup.mem_centralizer_singleton_iff.mpr ?_,
-        P.mul_mem (P.mul_mem hk hq2) (P.inv_mem hk)⟩
-      change k * q * k⁻¹ * (k * c * k⁻¹) = k * c * k⁻¹ * (k * q * k⁻¹)
-      calc k * q * k⁻¹ * (k * c * k⁻¹) = k * (q * c) * k⁻¹ := by group
-        _ = k * (c * q) * k⁻¹ := by rw [hq]
-        _ = k * c * k⁻¹ * (k * q * k⁻¹) := by group
-    · rintro ⟨hp1, hp2⟩
-      have hp : p * (k * c * k⁻¹) = k * c * k⁻¹ * p :=
-        Subgroup.mem_centralizer_singleton_iff.mp hp1
-      refine ⟨k⁻¹ * p * k, ⟨Subgroup.mem_centralizer_singleton_iff.mpr ?_, ?_⟩, ?_⟩
-      · calc k⁻¹ * p * k * c = k⁻¹ * (p * (k * c * k⁻¹)) * k := by group
-          _ = k⁻¹ * (k * c * k⁻¹ * p) * k := by rw [hp]
-          _ = c * (k⁻¹ * p * k) := by group
-      · exact P.mul_mem (P.mul_mem (P.inv_mem hk) hp2) hk
-      · change k * (k⁻¹ * p * k) * k⁻¹ = p
-        group
-  rw [← hmap, Subgroup.card_map_of_injective (MulAut.conj k).injective]
-
-theorem centralizer_sq_eq {H : Type*} [Group H] {c : H} (hc : c ^ 3 = 1) :
-    Subgroup.centralizer ({c ^ 2} : Set H) = Subgroup.centralizer ({c} : Set H) := by
-  ext y
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    have h1 : Commute y (c ^ 2) := h
-    have h2 : Commute y ((c ^ 2) ^ 2) := h1.pow_right 2
-    have h3 : (c ^ 2) ^ 2 = c := by
-      calc (c ^ 2) ^ 2 = c ^ 3 * c := by group
-        _ = c := by rw [hc, one_mul]
-    rw [h3] at h2
-    exact h2
-  · intro h
-    exact (show Commute y c from h).pow_right 2
 
 theorem dich_of_mulEquiv
     {J : Type*} [Group J] (φ : J ≃* j3P) (u : J)
@@ -127,7 +85,7 @@ theorem dich_of_mulEquiv
   have hcard' : Nat.card (Subgroup.centralizer ({u} : Set J)) =
       Nat.card (Subgroup.centralizer ({c} : Set (Equiv.Perm (Fin 6156))) ⊓ j3P :
         Subgroup (Equiv.Perm (Fin 6156))) := by
-    rw [hcard, hre, card_centralizer_inf_conj j3P hk, hcent]
+    rw [hcard, hre, card_centralizer_inf_conj_mem j3P hk, hcent]
   rcases hc with rfl | rfl
   · right
     rw [hcard', ← (j3t_caseA).1, (j3t_caseA).2]

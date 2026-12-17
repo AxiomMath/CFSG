@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In2421Hyp
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In2421Gen
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -23,7 +25,7 @@ theorem S_le_normalizer_U : S ≤ Subgroup.normalizer (blockU L : Set G) := fun 
   rwa [← E.UQ hcfg] at this
 
 theorem R_le_normalizer_U : thompsonJ S ≤ Subgroup.normalizer (blockU L : Set G) :=
-  (thompsonJ_le_self S).trans (E.S_le_normalizer_U hcfg)
+  (Setup.Campbell.thompsonJ_le_self' S).trans (E.S_le_normalizer_U hcfg)
 
 theorem R_le_normalizer_conjR_U {x : G} (hx : x ∈ T) :
     thompsonJ S ≤ Subgroup.normalizer (conjR (blockU L) x : Set G) := by
@@ -55,7 +57,7 @@ theorem centerOf_R_le_U' : centerOf (thompsonJ S) ≤ blockU L := by
 theorem centerOf_R_isElemAbelian : IsElemAbelian 2 (centerOf (thompsonJ S)) := by
   obtain ⟨x, hx, hxS⟩ := hcfg.exists_mem_T_not_mem_S
   obtain ⟨hUe, -, -⟩ := E.elemU hcfg hx hxS
-  exact IsElemAbelian.mono (E.centerOf_R_le_U' hcfg) hUe
+  exact Fan86.Sigma3.elem_mono (E.centerOf_R_le_U' hcfg) hUe
 
 theorem R_pow_four {r : G} (hr : r ∈ thompsonJ S) : r ^ 4 = 1 := by
   obtain ⟨x, hx, hxS⟩ := hcfg.exists_mem_T_not_mem_S
@@ -65,7 +67,7 @@ theorem R_pow_four {r : G} (hr : r ∈ thompsonJ S) : r ^ 4 = 1 := by
   have hVN : conjR (blockU L) x ≤ Subgroup.normalizer (blockU L : Set G) :=
     hVR.trans (E.R_le_normalizer_U hcfg)
   rw [hRU] at hr
-  obtain ⟨u, hu, v, hv, rfl⟩ := (mem_sup_iff_of_le_normalizer hVN).1 hr
+  obtain ⟨u, hu, v, hv, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hVN).1 hr
   have hv2 : v ^ 2 = 1 := hVe.2 v hv
   have h1 : v * u * v⁻¹ ∈ blockU L := (Subgroup.mem_normalizer_iff.1 (hVN hv) u).1 hu
   have e1 : (u * v) ^ 2 = u * (v * u * v⁻¹) * v ^ 2 := by simp only [pow_two]; group

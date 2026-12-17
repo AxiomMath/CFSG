@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartOne.SEITZ3.G2Odd
 public import CFSG.RankThree.PartOne.CTP.SeitzFine
 public import CFSG.RankThree.PartOne.SEITZ3.EvenFromMax
 public import CFSG.RankThree.PartOne.SEITZ7.D4MaxArith
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -39,7 +40,7 @@ theorem extSeitzAtInnerFor_G2_odd_qplus
   · exfalso
     have hq1 : 1 ≤ Nat.card X := Nat.card_pos
     have hnd : ¬ p ∣ Nat.card X ^ 2 - 1 := by
-      rw [CFSG.RankThree.PartOne.K128.sq_sub_one_eq _ hq1]
+      rw [sq_sub_one _ hq1]
       intro h
       rcases (Nat.Prime.dvd_mul hp).1 h with h | h
       · exact hP (by rwa [← hXq])
@@ -56,7 +57,7 @@ theorem extSeitzAtInnerFor_G2_odd_qplus
       rw [hcard₁] at h1
       exact (dvd_pow_self p two_ne_zero).trans h1
     have h1 := pRank_le_one_G2_odd X hXodd hp hp5 hpQ hdvd hnd
-    have h2 := CFSG.LieType.SteinbergBR.le_pRank_of_card hp.one_lt E₁ hE₁ hcard₁
+    have h2 := le_pRank_of_elementaryAbelian hp.one_lt E₁ hE₁ hcard₁
     omega
 
 theorem excG2Nonsplit_qplus

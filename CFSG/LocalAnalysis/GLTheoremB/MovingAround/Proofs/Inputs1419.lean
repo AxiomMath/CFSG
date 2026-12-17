@@ -140,6 +140,8 @@ public import CFSG.RankThree.PartTwo.Sec17.RouteProvers142
 public import CFSG.RankThree.S4Free.SuzukiEight
 public import Certificates.Certificate14953
 public import Certificates.Certificate8166
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -185,10 +187,10 @@ theorem center_eq_bot_of_isOmegaTwo {ε : Bool} {n : ℕ} (hn : 2 ≤ n) {X : Ty
   cases ε with
   | true =>
     obtain ⟨e⟩ := hX
-    exact CFSG.LocalAnalysis.GLTheoremB.Prop95I1920.center_bot_of_mulEquiv e hc.1
+    exact GorensteinWalter.center_eq_bot_of_mulEquiv e hc.1
   | false =>
     obtain ⟨e⟩ := hX
-    exact CFSG.LocalAnalysis.GLTheoremB.Prop95I1920.center_bot_of_mulEquiv e hc.2
+    exact GorensteinWalter.center_eq_bot_of_mulEquiv e hc.2
 
 noncomputable def quotCenterEquivOfBot {X : Type} [Group X] (h : Subgroup.center X = ⊥) :
     (X ⧸ Subgroup.center X) ≃* X :=
@@ -199,23 +201,11 @@ theorem isOmegaTwo_quot_center {ε : Bool} {n : ℕ} (hn : 2 ≤ n) {X : Type} [
   CFSG.LocalAnalysis.GLTheoremB.Prop95I1920.isOmegaTwo_of_mulEquiv
     (quotCenterEquivOfBot (center_eq_bot_of_isOmegaTwo hn hX)).symm ε (n + 1) hX
 
-theorem statedScalars_zmod_two_eq_bot (ι : Type) [Fintype ι] [DecidableEq ι] :
-    StatedScalars ι (ZMod 2) = ⊥ := by
-  ext A
-  simp only [StatedScalars, MonoidHom.mem_range, Subgroup.mem_bot]
-  constructor
-  · rintro ⟨c, rfl⟩
-    have hc : c = 1 := by revert c; decide
-    subst hc
-    exact map_one _
-  · rintro rfl
-    exact ⟨1, map_one _⟩
-
 noncomputable def projEquivZModTwo {ι : Type} [Fintype ι] [DecidableEq ι]
     (H : Subgroup (GL ι (ZMod 2))) : H ≃* StatedProj H :=
   (QuotientGroup.quotientBot).symm.trans
     (QuotientGroup.quotientMulEquivOfEq
-      (by rw [statedScalars_zmod_two_eq_bot]; exact (Subgroup.bot_subgroupOf H).symm))
+      (by rw [StatedAPI.statedScalars_zmod_two_eq_bot]; exact (Subgroup.bot_subgroupOf H).symm))
 
 theorem exists_lieModel_two_of_isOmegaTwo {ε : Bool} {n : ℕ} (hn : 3 ≤ n) {X : Type} [Group X]
     (hX : IsOmegaTwo ε (n + 1) X) :
@@ -254,13 +244,6 @@ theorem lemma1314_fixSub_eq {K : Type} [Group K] (x : MulAut K) :
     Lemma1314.fixSub x = CFSG.LocalAnalysis.GLTheoremB.MovingAround.fixSub x :=
   Subgroup.ext fun _ => Iff.rfl
 
-theorem isPGroup_center {p : ℕ} (hp : p.Prime) {K : Type} [Group K] [Finite K]
-    (hO : GLAPPrimeCore p K = ⊥) : IsPGroup p ↥(Subgroup.center K) := by
-  have hne : Nat.card ↥(Subgroup.center K) ≠ 0 := Nat.card_pos.ne'
-  refine IsPGroup.of_card (Nat.eq_prime_pow_of_unique_prime_dvd hne fun {d} hd hdvd => ?_)
-  by_contra hdp
-  exact Claims1314.not_dvd_card_center hp hd hdp hO hdvd
-
 theorem not_pumpup_alt {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) {ε : Bool} {n : ℕ} (hn : 1 ≤ n)
     (hF : HasFixedPointFreeOrder ε n p) {J : Type} [Group J] {K : Type} [Group K] [Finite K]
     (hK : CFSG.Open.IsQuasisimple K) (hO : GLAPPrimeCore p K = ⊥) (hJ : IsOmegaTwo ε (n + 1) J)
@@ -286,10 +269,10 @@ theorem not_pumpup_alt {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) {ε : Bool} {n :
     rw [← lemma1314_fixSub_eq]
     exact hJ1
   obtain ⟨hm5, ⟨g⟩⟩ := AltFacts5.component_alt hp (by omega) (AltFacts5.isAltRep_of_equiv f)
-    (isPGroup_center hp hO) (fun y => hτ ⟨x, Subgroup.mem_zpowers x⟩ y) hσp hJ1'
+    (Inputs272b.isPGroup_center hp hO) (fun y => hτ ⟨x, Subgroup.mem_zpowers x⟩ y) hσp hJ1'
   have hZJ : Subgroup.center J = ⊥ := center_eq_bot_of_isOmegaTwo hn2 hJ
   have hZ : Subgroup.center (barOf p J1) = ⊥ :=
-    CFSG.LocalAnalysis.GLTheoremB.Prop95I1920.center_bot_of_mulEquiv eJ hZJ
+    GorensteinWalter.center_eq_bot_of_mulEquiv eJ hZJ
   exact not_mulEquiv_alt hp hp5 hn hF hJ hm5
     ⟨eJ.symm.trans ((quotCenterEquivOfBot hZ).symm.trans g)⟩
 

@@ -8,7 +8,7 @@ public section
 namespace CFSG.Sporadic.He
 
 open Native Matrix
-open CFSG.Sporadic.Th (Rep idx idx_of_lt idx_lt allIn_eq_true orbit_eq_image orbitEquiv)
+open CFSG.Sporadic.Th (Rep idx idx_of_lt idx_lt orbit_eq_image orbitEquiv)
 open CFSG.Sporadic.Th.Native (Table ap)
 
 noncomputable instance vecAction :
@@ -167,7 +167,7 @@ theorem eq_one_of_isIdT
   apply eq_one_of_fix_all
   intro i
   apply Fin.ext
-  have := (allIn_eq_true.1 h) i.val (Nat.zero_le _) i.isLt
+  have := (KS.PK.mth_allIn_iff.1 h) i.val (Nat.zero_le _) i.isLt
   rw [beq_iff_eq, hT i.val i.isLt, idx_of_lt g i.isLt] at this
   exact this
 
@@ -176,7 +176,7 @@ theorem ne_one_of_isIdT
     g ≠ 1 := by
   rintro rfl
   unfold isIdT at h
-  rw [← Bool.not_eq_true, allIn_eq_true] at h
+  rw [← Bool.not_eq_true, KS.PK.mth_allIn_iff] at h
   apply h
   intro i _ hi
   rw [beq_iff_eq, hT i hi, CFSG.Sporadic.Th.idx_one]

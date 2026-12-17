@@ -36,8 +36,8 @@ theorem rckSU3_rootVal_inv_mul
       rck_rootDiagUnit_coord h₁, rck_rootDiagUnit_coord h₂]
   change rootChar (rckTorusCoord (z₁⁻¹ * z₂)) γ =
     (rootChar (rckTorusCoord z₁) γ)⁻¹ * rootChar (rckTorusCoord z₂) γ
-  rw [hcoord, CFSG.LieType.Chevalley.rootChar_mul_tuple,
-    CFSG.LieType.Chevalley.rootChar_inv_apply]
+  rw [hcoord, ClassicalInvolution.ModelFacts.Levi.rootChar_mul,
+    HardMathSupport.C14Torus.rootChar_inv_left]
 
 theorem rckSU3_centralizes_rationalComponent
     {p₀ : ℕ} (S : LangSetup τ GGL p₀) (a : Fin τ.rank → GGLˣ)

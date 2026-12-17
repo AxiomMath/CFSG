@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.PreuniquenessRankFour.PrimeCore
 public import CFSG.LocalAnalysis.PreuniquenessRankFour.RankTwo
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -511,7 +514,7 @@ theorem escaping_rank_three_primeCore_quotient_has_no_normal_elementary_rank_two
   have hcoprime : ¬ prime ∣ Nat.card restricted.ker := by
     rw [hkernel, Nat.card_congr (radical.subgroupOfEquivOfLe hradicalLift).toEquiv,
       Nat.card_congr ((GLBPrimeCore prime source).subgroupOfEquivOfLe
-        (primeCore_le prime source)).toEquiv]
+        (AGLEmbedding.glbPrimeCore_le prime source)).toEquiv]
     exact hprime.coprime_iff_not_dvd.mp (primeCore_coprime prime hprime source)
   have himage : lifted.map hom = normal :=
     Subgroup.map_comap_eq_self_of_surjective (QuotientGroup.mk'_surjective radical) normal
@@ -838,16 +841,6 @@ theorem normal_coprime_section_le_of_rank_four_cyclic_centralizer
     hnormalSource hnormalContained ((hcentralContained.trans inf_le_left).trans hsourceNormalized)
     (hcentralContained.trans inf_le_right) hquotient
 
-theorem cyclic_twoGroup_mulAut_isPGroup
-    {source : Type u} [Group source] [Finite source] [IsCyclic source]
-    (hgroup : IsPGroup 2 source) : IsPGroup 2 (MulAut source) := by
-  let : Fact (Nat.Prime 2) := ⟨by norm_num⟩
-  obtain ⟨exponent, hcard⟩ := hgroup.exists_card_eq
-  rw [isPGroup_iff_card_dvd_pow, IsCyclic.card_mulAut, hcard]
-  rcases exponent with _ | exponent
-  · exact ⟨0, by simp⟩
-  · exact ⟨exponent, by rw [Nat.totient_prime_pow_succ (by norm_num : Nat.Prime 2)]; simp⟩
-
 theorem odd_pGroup_eq_one_of_injective_to_cyclic_twoGroup_mulAut
     {acting : Type u} {source : Type v}
     [Group acting] [Finite acting] [Group source] [Finite source] [IsCyclic source]
@@ -858,7 +851,7 @@ theorem odd_pGroup_eq_one_of_injective_to_cyclic_twoGroup_mulAut
   let : Fact prime.Prime := ⟨hprime⟩
   let : Fact (Nat.Prime 2) := ⟨by norm_num⟩
   have himage : IsPGroup prime hom.range := hacting.of_surjective hom.rangeRestrict hom.rangeRestrict_surjective
-  have himageTwo : IsPGroup 2 hom.range := (cyclic_twoGroup_mulAut_isPGroup hsource).to_subgroup hom.range
+  have himageTwo : IsPGroup 2 hom.range := (automorphism_two_group hsource).to_subgroup hom.range
   obtain ⟨primeExponent, hprimeCard⟩ := himage.exists_card_eq
   obtain ⟨twoExponent, htwoCard⟩ := himageTwo.exists_card_eq
   have hcoprime : (Nat.card hom.range).Coprime (Nat.card hom.range) := by

@@ -11,6 +11,10 @@ import CFSG.RankThree.PartTwo.Sec13.Item136Pair
 import CFSG.RankThree.PartTwo.KFacts.OutFixCentralThreeCover
 import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -21,7 +25,6 @@ namespace CFSG.RankThree.PartTwo.Sec13
 
 open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 open CFSG.Assembly.RankThreeEven (projImage projSL projSU)
-open CFSG.RankThree.PartTwo.KFacts.OutFixCentralThree (isoLThreePi_of_mulEquiv)
 open scoped MatrixGroups
 
 @[expose] def KS135TwoRank : Prop :=
@@ -35,11 +38,6 @@ open scoped MatrixGroups
 section TypeFacts
 
 variable {Y : Type} [Group Y]
-
-theorem isSimpleGroup_of_isQuasisimple_center_eq_bot (hq : IsQuasisimple Y)
-    (hZ : Subgroup.center Y = ⊥) : IsSimpleGroup Y := by
-  have := hq.2.1
-  exact ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm.isSimpleGroup
 
 theorem exponent_dvd_three_of_isElemAbelian {E : Subgroup Y}
     (hE : CFSG.Assembly.IsElemAbelian 3 E) : Monoid.exponent E ∣ 3 :=
@@ -61,16 +59,6 @@ theorem exists_exponent_dvd_three_card_nine_of_isHeisThree [Finite Y] {P : Subgr
     rw [← map_pow, ← hexp, Monoid.pow_exponent_eq_one, map_one]
   · rw [Subgroup.card_map_of_injective P.subtype_injective, hH]
     norm_num
-
-theorem le_mul_of_four_le {q : ℕ} (hq : 4 ≤ q) :
-    64 * (15 * 63) ≤ q ^ 3 * ((q ^ 2 - 1) * (q ^ 3 - 1)) := by
-  have h1 : 64 ≤ q ^ 3 := by
-    calc 64 = 4 ^ 3 := by norm_num
-      _ ≤ q ^ 3 := Nat.pow_le_pow_left hq 3
-  have h2 : 16 ≤ q ^ 2 := by
-    calc 16 = 4 ^ 2 := by norm_num
-      _ ≤ q ^ 2 := Nat.pow_le_pow_left hq 2
-  exact Nat.mul_le_mul h1 (Nat.mul_le_mul (by omega) (by omega))
 
 theorem le_card_of_isoLThreePi {p e : ℕ} [Fact p.Prime] (he : 1 ≤ e)
     (h : Sec4.IsoLThreePi Y p e) (hq2 : 2 < p ^ e) : 20160 ≤ Nat.card Y := by
@@ -102,7 +90,7 @@ theorem typeFacts135_isoLThreePi [Finite Y] {p e : ℕ} [Fact p.Prime] (he : 1 �
     have h2 : p ^ e = 2 := by
       have : 2 ≤ p ^ e := le_trans hp.two_le (Nat.le_self_pow (by omega) _)
       omega
-    obtain ⟨rfl, rfl⟩ := eq_two_one_of_pow_eq_two hp h2
+    obtain ⟨rfl, rfl⟩ := eq_of_pow_eq_two hp h2
     rcases h with ⟨h3, -⟩ | ⟨-, ⟨φ⟩⟩
     · norm_num at h3
     · have hs := isSolvable_projSU_two
@@ -113,9 +101,9 @@ theorem typeFacts135_isoLThreePi [Finite Y] {p e : ℕ} [Fact p.Prime] (he : 1 �
       exact Group.IsPerfect.not_isSolvable Y hsY
   have hZ : Subgroup.center Y = ⊥ := by
     rcases h with ⟨h3, ⟨φ⟩⟩ | ⟨h3, ⟨φ⟩⟩
-    · exact center_eq_bot_of_mulEquiv φ (isPerfect_center_projSL p e he h3).2
-    · exact center_eq_bot_of_mulEquiv φ (isPerfect_center_projSU p e he h3 hq2).2
-  refine ⟨isSimpleGroup_of_isQuasisimple_center_eq_bot hq hZ, hZ,
+    · exact GorensteinWalter.center_eq_bot_of_mulEquiv φ (isPerfect_center_projSL p e he h3).2
+    · exact GorensteinWalter.center_eq_bot_of_mulEquiv φ (isPerfect_center_projSU p e he h3 hq2).2
+  refine ⟨Quasithin.H13.Ch4.FFG2.isSimpleGroup_of_quasisimple hq hZ, hZ,
     le_card_of_isoLThreePi he h hq2, ?_⟩
   rcases h with ⟨h3, ⟨φ⟩⟩ | ⟨h3, ⟨φ⟩⟩
   · obtain ⟨D, hD, hD9⟩ := exists_elemAbelian_nine_projImage_slPi (piField_galoisField p e he)
@@ -123,14 +111,14 @@ theorem typeFacts135_isoLThreePi [Finite Y] {p e : ℕ} [Fact p.Prime] (he : 1 �
     let ψ : Y ≃* projImage (Sec4.slPi true 3 (p ^ e) (GaloisField p e)) :=
       φ.trans (MulEquiv.subgroupCongr (projSL_eq p e))
     exact ⟨D.map ψ.symm.toMonoidHom,
-      exponent_dvd_three_of_isElemAbelian (isElemAbelian_map hD ψ.symm.toMonoidHom),
+      exponent_dvd_three_of_isElemAbelian (Quasithin.H.ZTrans.isElemAbelian_map_hom hD ψ.symm.toMonoidHom),
       by rw [Subgroup.card_map_of_injective ψ.symm.injective, hD9]⟩
   · obtain ⟨D, hD, hD9⟩ := exists_elemAbelian_nine_projImage_slPi
       (piField_galoisField_two p e he) (show Sec4.ModThree false (p ^ e) from h3)
     let ψ : Y ≃* projImage (Sec4.slPi false 3 (p ^ e) (GaloisField p (2 * e))) :=
       φ.trans (MulEquiv.subgroupCongr (projSU_eq p e))
     exact ⟨D.map ψ.symm.toMonoidHom,
-      exponent_dvd_three_of_isElemAbelian (isElemAbelian_map hD ψ.symm.toMonoidHom),
+      exponent_dvd_three_of_isElemAbelian (Quasithin.H.ZTrans.isElemAbelian_map_hom hD ψ.symm.toMonoidHom),
       by rw [Subgroup.card_map_of_injective ψ.symm.injective, hD9]⟩
 
 theorem typeFacts135 [Finite Y] (hspor : SporadicModels131) (h414 : Sec4.Item4_14_local)
@@ -144,14 +132,14 @@ theorem typeFacts135 [Finite Y] (hspor : SporadicModels131) (h414 : Sec4.Item4_1
   rcases htype with ⟨p, e, hp, he, h⟩ | hM | hJ
   · exact typeFacts135_isoLThreePi he hq h
   · obtain ⟨φ⟩ := hM
-    have hZ := center_eq_bot_of_mulEquiv φ hspor.2.1.2
-    refine ⟨isSimpleGroup_of_isQuasisimple_center_eq_bot hq hZ, hZ, ?_,
+    have hZ := GorensteinWalter.center_eq_bot_of_mulEquiv φ hspor.2.1.2
+    refine ⟨Quasithin.H13.Ch4.FFG2.isSimpleGroup_of_quasisimple hq hZ, hZ, ?_,
       exists_exponent_dvd_three_card_nine_of_isHeisThree (h414 Y ⟨φ⟩ P).1⟩
     rw [Nat.card_congr φ.toEquiv, KFacts.KS14.card_nativeM12]
     norm_num
   · obtain ⟨φ⟩ := hJ
-    have hZ := center_eq_bot_of_mulEquiv φ hspor.2.2.2
-    refine ⟨isSimpleGroup_of_isQuasisimple_center_eq_bot hq hZ, hZ, ?_,
+    have hZ := GorensteinWalter.center_eq_bot_of_mulEquiv φ hspor.2.2.2
+    refine ⟨Quasithin.H13.Ch4.FFG2.isSimpleGroup_of_quasisimple hq hZ, hZ, ?_,
       exists_exponent_dvd_three_card_nine_of_isHeisThree (h415 Y ⟨φ⟩ P _ rfl _ rfl).1.1⟩
     rw [Nat.card_congr φ.toEquiv, KFacts.KS14.card_nativeJ2]
     norm_num

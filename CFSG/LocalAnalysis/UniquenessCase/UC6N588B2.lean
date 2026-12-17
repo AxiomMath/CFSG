@@ -7,6 +7,9 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC6C623a
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S27
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S9
 public import CFSG.LocalAnalysis.UniquenessCase.UCKInputs2
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Quasithin.Background.BlueprintB2Frattini
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -30,7 +33,7 @@ theorem normalizer_le_M_of_E_normalizes {Q : Subgroup G} (hQp : IsPGroup 2 Q) (h
   have hU := r6_3_dataOfSetup4 m.hS m.hU m.S m.hC m.r m.hr m.d.odd m.E hEM m.d.E_el
     m.d.E_card m.d.E_gamma
   have hloc : IsTwoLocal (normalizer (Q : Set G)) := ⟨Q, hQ, hQp, rfl⟩
-  obtain ⟨N, hN, hQN⟩ := exists_rankThreeIsMaxTwoLocal_ge_uc6 hloc
+  obtain ⟨N, hN, hQN⟩ := RankThreeUC.Section12.NonTI.exists_max_above hloc
   have hNM : N = m.M := by
     have hmem : N ∈ calMOf m.E := ⟨hN, hEQ.trans hQN⟩
     rw [hU] at hmem
@@ -59,7 +62,7 @@ theorem isPGroup_twoCenterL : IsPGroup 2 m.twoCenterL := fun x =>
 
 theorem H_le_normalizer_twoCenterL : m.H ≤ normalizer (m.twoCenterL : Set G) := by
   intro h hh
-  refine mem_normalizer_of_forward_uc6 fun x hx => ?_
+  refine mem_normalizer_of_forall fun x hx => ?_
   obtain ⟨hxL, hxc, hx2⟩ := hx
   have hLn := m.H_le_normalizer_L hh
   refine ⟨(mem_normalizer_iff.1 hLn x).1 hxL, fun l hl => ?_, ?_⟩
@@ -128,7 +131,7 @@ theorem R_isSylowOf_top : IsSylowOf m.r m.R ⊤ := by
 theorem normalizer_R_le_W (h69 : R6_9 (dataOfSetup4 m.hS m.hU m.S)) :
     normalizer (m.R : Set G) ≤ m.W := by
   intro n hnR
-  refine mem_normalizer_of_forward_uc6 fun a ha => ?_
+  refine mem_normalizer_of_forall fun a ha => ?_
   have haR : a ∈ m.R := m.A_le_R ha
   have hnaR : n * a * n⁻¹ ∈ m.R := (mem_normalizer_iff.1 hnR a).1 haR
   have hpow : (n * a * n⁻¹) ^ m.r = 1 := by
@@ -147,8 +150,8 @@ theorem not_W_le_of_not_c623 (h69 : R6_9 (dataOfSetup4 m.hS m.hU m.S)) (hne : ¬
   have hZgA : CFSG.conjugate m.Z g ≤ m.A := by
     intro x hx
     have hxR := hg hx
-    have hxz : g * x * g⁻¹ ∈ m.Z := mem_conjugate_iff_uc6.1 hx
-    have hpow : (g * x * g⁻¹) ^ m.r = 1 := (isElemAbelian_of_card_prime m.hr m.card_Z).2 _ hxz
+    have hxz : g * x * g⁻¹ ∈ m.Z := GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 hx
+    have hpow : (g * x * g⁻¹) ^ m.r = 1 := (PartTwo.s16h_isElemAbelian_of_card_eq_prime m.hr m.card_Z).2 _ hxz
     have hx1 : x ^ m.r = 1 := by
       have h1 : (MulAut.conj g) (x ^ m.r) = 1 := by
         rw [map_pow, MulAut.conj_apply]
@@ -160,7 +163,7 @@ theorem not_W_le_of_not_c623 (h69 : R6_9 (dataOfSetup4 m.hS m.hU m.S)) (hne : ¬
   have hZg' : ∀ z ∈ m.Z, ∀ x ∈ m.R, x * (g⁻¹ * z * g) = (g⁻¹ * z * g) * x := by
     intro z hz x hx
     have hmem : g⁻¹ * z * g ∈ CFSG.conjugate m.Z g := by
-      rw [mem_conjugate_iff_uc6]
+      rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
       have e : g * (g⁻¹ * z * g) * g⁻¹ = z := by group
       rw [e]
       exact hz
@@ -172,7 +175,7 @@ theorem not_W_le_of_not_c623 (h69 : R6_9 (dataOfSetup4 m.hS m.hU m.S)) (hne : ¬
     Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective
   refine Subgroup.eq_of_le_of_card_ge ?_ hcardc.ge
   intro x hx
-  have hxz : g * x * g⁻¹ ∈ m.Z := mem_conjugate_iff_uc6.1 hx
+  have hxz : g * x * g⁻¹ ∈ m.Z := GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 hx
   have h1 := hn _ hxz
   have e : g⁻¹ * (g * x * g⁻¹) * g = x := by group
   rw [e] at h1
@@ -230,14 +233,14 @@ theorem mem_centralizer_of_pow (h69 : R6_9 (dataOfSetup4 m.hS m.hU m.S)) :
   exact (hker ⟨g, hg⟩).1 (orderOf_eq_one_iff.1 h1)
 
 theorem Z_inf_A_inf_L (h620 : m.C620) : m.Z ⊓ (m.A ⊓ m.L) = ⊥ := by
-  have hZL : m.Z ⊓ m.L = ⊥ := inf_eq_bot_of_not_le_of_card_prime m.hr m.card_Z h620.2
+  have hZL : m.Z ⊓ m.L = ⊥ := inf_eq_bot_of_natCard_eq_prime m.hr m.card_Z h620.2
   refine le_bot_iff.1 ?_
   rw [← hZL]
   exact inf_le_inf_left _ inf_le_right
 
 theorem L_inf_W_le_normalizer : m.L ⊓ m.W ≤ normalizer ((m.A ⊓ m.L : Subgroup G) : Set G) := by
   intro n hn
-  refine mem_normalizer_of_forward_uc6 fun p hp => ?_
+  refine mem_normalizer_of_forall fun p hp => ?_
   exact ⟨(mem_normalizer_iff.1 hn.2 p).1 hp.1,
     m.L.mul_mem (m.L.mul_mem hn.1 hp.2) (m.L.inv_mem hn.1)⟩
 
@@ -266,7 +269,7 @@ theorem torusIrreducible_A (h69 : R6_9 (dataOfSetup4 m.hS m.hU m.S)) (h620 : m.C
     (hyB : ∀ b ∈ m.A ⊓ m.L, y * b * y⁻¹ = b ^ s) (hne : ¬ m.C623) : torusIrreducible m.A := by
   intro B hBA hinv
   have hWB : m.W ≤ normalizer (B : Set G) := fun w hw =>
-    mem_normalizer_of_forward_uc6 fun b hb => hinv w ⟨trivial, hw⟩ b hb
+    mem_normalizer_of_forall fun b hb => hinv w ⟨trivial, hw⟩ b hb
   exact (m.scalarTriple h620 h621 hy hs hyB).irreducible (m.not_W_le_of_not_c623 h69 hne)
     (m.mem_centralizer_of_pow h69) hBA hWB
 

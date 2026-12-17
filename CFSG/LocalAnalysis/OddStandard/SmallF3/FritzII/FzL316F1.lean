@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzY5
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -29,60 +31,9 @@ private lemma fzl_mem_omega {P : Subgroup G}
     x ∈ fzl_omega P hcomm ↔ x ∈ P ∧ x ^ 2 = 1 := Iff.rfl
 
 omit [Finite G] in
-private theorem fzl_prod_sup_equiv {H₁ H₂ : Subgroup G}
-    (hcomm : ∀ x ∈ H₁, ∀ y ∈ H₂, Commute x y) (hdisj : H₁ ⊓ H₂ = ⊥) :
-    Nonempty ((H₁ × H₂) ≃* (H₁ ⊔ H₂ : Subgroup G)) := by
-  have hc : ∀ (x : H₁) (y : H₂), Commute (H₁.subtype x) (H₂.subtype y) :=
-    fun x y => hcomm x x.2 y y.2
-  have hf : Function.Injective (MonoidHom.noncommCoprod H₁.subtype H₂.subtype hc) := by
-    rw [MonoidHom.noncommCoprod_injective]
-    refine ⟨H₁.subtype_injective, H₂.subtype_injective, ?_⟩
-    rw [Subgroup.range_subtype, Subgroup.range_subtype, disjoint_iff]
-    exact hdisj
-  have hrange : (MonoidHom.noncommCoprod H₁.subtype H₂.subtype hc).range = H₁ ⊔ H₂ := by
-    rw [MonoidHom.noncommCoprod_range, Subgroup.range_subtype, Subgroup.range_subtype]
-  exact ⟨(MonoidHom.ofInjective hf).trans (MulEquiv.subgroupCongr hrange)⟩
-
-omit [Finite G] in
-private lemma fzl_mem_sup_iff_of_commute {J L : Subgroup G}
-    (h : ∀ x ∈ J, ∀ y ∈ L, Commute x y) {z : G} :
-    z ∈ J ⊔ L ↔ ∃ j ∈ J, ∃ l ∈ L, j * l = z := by
-  constructor
-  · intro hz
-    let P : Subgroup G :=
-      { carrier := {z | ∃ j ∈ J, ∃ l ∈ L, j * l = z}
-        one_mem' := ⟨1, one_mem _, 1, one_mem _, one_mul 1⟩
-        mul_mem' := by
-          rintro _ _ ⟨j₁, hj₁, l₁, hl₁, rfl⟩ ⟨j₂, hj₂, l₂, hl₂, rfl⟩
-          refine ⟨j₁ * j₂, mul_mem hj₁ hj₂, l₁ * l₂, mul_mem hl₁ hl₂, ?_⟩
-          have := (h j₂ hj₂ l₁ hl₁).eq
-          calc j₁ * j₂ * (l₁ * l₂) = j₁ * (j₂ * l₁) * l₂ := by group
-            _ = j₁ * (l₁ * j₂) * l₂ := by rw [this]
-            _ = j₁ * l₁ * (j₂ * l₂) := by group
-        inv_mem' := by
-          rintro _ ⟨j, hj, l, hl, rfl⟩
-          refine ⟨j⁻¹, inv_mem hj, l⁻¹, inv_mem hl, ?_⟩
-          have := (h j hj l hl).eq
-          calc j⁻¹ * l⁻¹ = (l * j)⁻¹ := by group
-            _ = (j * l)⁻¹ := by rw [this] }
-    have hle : J ⊔ L ≤ P := sup_le (fun j hj => ⟨j, hj, 1, one_mem _, mul_one j⟩)
-      (fun l hl => ⟨1, one_mem _, l, hl, one_mul l⟩)
-    exact hle hz
-  · rintro ⟨j, hj, l, hl, rfl⟩
-    exact mul_mem (Subgroup.mem_sup_left hj) (Subgroup.mem_sup_right hl)
-
-omit [Finite G] in
-private lemma fzl_orderOf_eq_two {y : G} (hy2 : y ^ 2 = 1) (hy1 : y ≠ 1) :
-    orderOf y = 2 := by
-  have hdvd : orderOf y ∣ 2 := orderOf_dvd_iff_pow_eq_one.mpr hy2
-  rcases (Nat.dvd_prime (by norm_num : Nat.Prime 2)).mp hdvd with h | h
-  · exact absurd (orderOf_eq_one_iff.mp h) hy1
-  · exact h
-
-omit [Finite G] in
 private lemma fzl_mem_zpowers_pair {y x : G} (hy2 : y ^ 2 = 1) (hy1 : y ≠ 1) :
     x ∈ zpowers y ↔ x = 1 ∨ x = y := by
-  have hord : orderOf y = 2 := fzl_orderOf_eq_two hy2 hy1
+  have hord : orderOf y = 2 := centerEq_orderOf_two hy2 hy1
   constructor
   · intro hx
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
@@ -119,7 +70,7 @@ theorem fzl_equiv_Z4422 {P E Z : Subgroup G}
   obtain ⟨y₁, hy1Ω, hy1Z⟩ := hex1
   have hy1_2 : y₁ ^ 2 = 1 := (fzl_mem_omega hcomm).mp hy1Ω |>.2
   have hy1_ne : y₁ ≠ 1 := fun h => hy1Z (h ▸ Z.one_mem)
-  have hord1 : orderOf y₁ = 2 := fzl_orderOf_eq_two hy1_2 hy1_ne
+  have hord1 : orderOf y₁ = 2 := centerEq_orderOf_two hy1_2 hy1_ne
   let A : Subgroup G := Z ⊔ zpowers y₁
   have hdisjZ1 : Z ⊓ zpowers y₁ = ⊥ := by
     rw [Subgroup.eq_bot_iff_forall]
@@ -144,7 +95,7 @@ theorem fzl_equiv_Z4422 {P E Z : Subgroup G}
   obtain ⟨y₂, hy2Ω, hy2A⟩ := hex2
   have hy2_2 : y₂ ^ 2 = 1 := (fzl_mem_omega hcomm).mp hy2Ω |>.2
   have hy2_ne : y₂ ≠ 1 := fun h => hy2A (h ▸ A.one_mem)
-  have hord2 : orderOf y₂ = 2 := fzl_orderOf_eq_two hy2_2 hy2_ne
+  have hord2 : orderOf y₂ = 2 := centerEq_orderOf_two hy2_2 hy2_ne
   let Y : Subgroup G := zpowers y₁ ⊔ zpowers y₂
   have hYΩ : Y ≤ Ω := sup_le (Subgroup.zpowers_le.mpr hy1Ω) (Subgroup.zpowers_le.mpr hy2Ω)
   have hYP : Y ≤ P := fun x hx => hΩP (hYΩ hx)

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.RouteD.TwinYElement
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -14,17 +15,6 @@ open scoped MatrixGroups
 section SL2
 
 variable {F : Type*} [Field F]
-
-theorem exists_sq_add_sq [Finite F] (hodd : Odd (Nat.card F)) (c : F) :
-    ∃ a b : F, a ^ 2 + b ^ 2 = c := by
-  classical
-  have : Fintype F := Fintype.ofFinite F
-  obtain ⟨a, b, hab⟩ := FiniteField.exists_root_sum_quadratic (R := F)
-    (f := Polynomial.X ^ 2) (g := Polynomial.X ^ 2 - Polynomial.C c)
-    (Polynomial.degree_X_pow 2) (Polynomial.degree_X_pow_sub_C (by decide) _)
-    (by rw [← Nat.card_eq_fintype_card]; exact Nat.odd_iff.mp hodd)
-  simp only [Polynomial.eval_pow, Polynomial.eval_X, Polynomial.eval_sub, Polynomial.eval_C] at hab
-  exact ⟨a, b, by linear_combination hab⟩
 
 theorem sl2_diag_neg {A : Matrix (Fin 2) (Fin 2) F} (hdet : A.det = 1) (hsq : A * A = -1) :
     A 1 1 = - A 0 0 := by

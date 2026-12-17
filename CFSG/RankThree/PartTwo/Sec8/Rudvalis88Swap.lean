@@ -29,7 +29,7 @@ theorem pairRel_symm_of_mem_gammaSet {G : Type} [Group G] [Finite G] {A : Subgro
   obtain ⟨hKb, -, -⟩ := Item87Proof.residual_of_isGammaIndex hX hem'
   set Ke := inSubgroup perfectResidual (L ⊓ Subgroup.centralizer ({b} : Set G)) with hKedef
   set Kb := inSubgroup perfectResidual (X ⊓ Subgroup.centralizer ({c} : Set G)) with hKbdef
-  have hKeLe : Ke ≤ L := (Item87Proof.residual_le _).trans inf_le_left
+  have hKeLe : Ke ≤ L := (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left
   have hKeKb : Ke ≤ Kb :=
     KFacts.le_inSubgroup_perfectResidual (Item87Proof.isPerfect_residual _)
       (le_inf hKX (hKeLe.trans hLeC))
@@ -92,14 +92,14 @@ theorem classB_swap_L2_of_rel (h45 : Sec4.Item4_5) (hF : KF84Field) (h84 : Pair8
   have hLX : inSubgroup perfectResidual (X ⊓ Subgroup.centralizer ({c} : Set G)) ≤ L :=
     hrel'.2.2.2.1
   set K := inSubgroup perfectResidual (L ⊓ Subgroup.centralizer ({b} : Set G)) with hK
-  have hKL : K ≤ L := (Item87Proof.residual_le _).trans inf_le_left
+  have hKL : K ≤ L := (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left
   obtain ⟨T₀, hT₀p, hT₀, hT₀le, hT₀d⟩ := exists_T₀ hF h hn2 hdcl
   have hda : d ∈ Subgroup.centralizer ({a} : Set G) :=
     Subgroup.mem_centralizer_singleton_iff.mpr (hAc d hdA a h.a_mem)
   have hdJ : d ∈ Subgroup.normalizer (sec8J X a : Set G) :=
     CFSG.RankThree.GroupTheory.SteinbergBY.normalizer_le_normalizer_inSubgroup_perfectResidual _
       (Subgroup.inf_normalizer_le_normalizer_inf ⟨hAX hdA, Subgroup.le_normalizer hda⟩)
-  have hJX : sec8J X a ≤ X := (Item87Proof.residual_le _).trans inf_le_left
+  have hJX : sec8J X a ≤ X := (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left
   have hJY : sec8J X a ≤ Y := le_sup_right.trans hIJ
   have hT₀J : T₀ ≤ sec8J X a :=
     KFacts.le_inSubgroup_perfectResidual hT₀p
@@ -113,7 +113,7 @@ theorem classB_swap_L2_of_rel (h45 : Sec4.Item4_5) (hF : KF84Field) (h84 : Pair8
     refine Item87Proof.inf_centralizer_le_of_mem_closure hAel hbA h.mem_A ?_ hb1 hdb
     rwa [Set.pair_comm]
   set T := inSubgroup perfectResidual (sec8J X a ⊓ Subgroup.centralizer ({d} : Set G)) with hT
-  have hTI : T ≤ sec8J X a ⊓ Subgroup.centralizer ({d} : Set G) := Item87Proof.residual_le _
+  have hTI : T ≤ sec8J X a ⊓ Subgroup.centralizer ({d} : Set G) := PartOne.FieldFix.inSubgroup_perfectResidual_le_self _
   have hTX : T ≤ X := hTI.trans (inf_le_left.trans hJX)
   have hTb : T ≤ Subgroup.centralizer ({b} : Set G) := hTX.trans hXb
   have hTc : T ≤ Subgroup.centralizer ({c} : Set G) := fun w hw =>
@@ -145,11 +145,11 @@ theorem partner_isGammaTypeRee_of_rel {G : Type} [Group G] [Finite G]
   have hKX : inSubgroup perfectResidual (L ⊓ Subgroup.centralizer ({b} : Set G)) ≤ X :=
     h.pairRel.2.2.2.1
   set K := inSubgroup perfectResidual (L ⊓ Subgroup.centralizer ({b} : Set G)) with hK
-  have hKL : K ≤ L := (Item87Proof.residual_le _).trans inf_le_left
+  have hKL : K ≤ L := (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left
   have hKeq : inSubgroup perfectResidual (X ⊓ Subgroup.centralizer ({c} : Set G)) = K := by
     refine le_antisymm ?_ ?_
     · exact KFacts.le_inSubgroup_perfectResidual (Item87Proof.isPerfect_residual _)
-        (le_inf hLX ((Item87Proof.residual_le _).trans (inf_le_left.trans hXb)))
+        (le_inf hLX ((PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans (inf_le_left.trans hXb)))
     · exact KFacts.le_inSubgroup_perfectResidual (Item87Proof.isPerfect_residual _)
         (le_inf hKX (hKL.trans hLc))
   obtain ⟨-, -, hn1', hcases⟩ := Item87Proof.isGammaIndex_cases hn'
@@ -235,7 +235,7 @@ theorem classB_swap_covered_of_partner (h45 : Sec4.Item4_5) (hF : KF84Field) (h8
           h84 h hJ hY hJY hbN hm2 hG2
         exact false_of_ree_abs (E := X) (I' := sec8J X a) haN ha3 hout hn2 hReeX rfl hJY hM1 hodd
           hm2 hG2
-      · exact classB_swap_L2_of_rel h45 hF h84 Hering88C.inputs47ClassesD4_holds h hrel hn2 hKL2 hY hIJ hbY
+      · exact classB_swap_L2_of_rel h45 hF h84 Sec4.inputs47ClassesD4_holds h hrel hn2 hKL2 hY hIJ hbY
           hodd hm2 hc1 hG2 hdcl hdb hdA hd3 hdN hin hne
   · subst hm1
     exact (false_of_small_swap h45 hF hG2Two h hn2 hIJ hbN hZ (Or.inr hP) hdcl hdA hd3 hdN hin

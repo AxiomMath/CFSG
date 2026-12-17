@@ -4,6 +4,7 @@ public import CFSG.LieType.Chevalley.AllRootWeylSignsCheck
 public import CFSG.LieType.Chevalley.AllRootWeylSignsCheckE7
 public import CFSG.LieType.Chevalley.AllRootWeylSignsCheckE8
 public import CFSG.LieType.Chevalley.D4TripleA2Lemmas
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -84,10 +85,6 @@ theorem allRootWeylSigns_row (τ : Tag) (i : Fin τ.rank) :
 
 theorem allRootWeylSigns_length (τ : Tag) : (allRootWeylSigns τ).length = τ.rank := by
   cases τ <;> rfl
-
-theorem getD_map_range {β : Type*} (f : ℕ → β) (d : β) {n b : ℕ} (hb : b < n) :
-    ((List.range n).map f).getD b d = f b := by
-  rw [List.getD_eq_getElem _ _ (by simpa using hb), List.getElem_map, List.getElem_range]
 
 theorem weylSignT_eq_weylSignW
     (i : Fin τ.rank) {b : ℕ} (hb : b < τ.witnesses.roots.length) :

@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsHarrisCommon
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Adapters.QiuzhenLegacy.GorensteinWalter.PGammaL2ProjectiveHilbert90
 
 public noncomputable section
 
@@ -100,7 +104,7 @@ theorem HarrisHyp.fusion_std (hH : HarrisHyp F) (hK : pGammaL2PSLRange F ≤ K) 
   have hxx : nm F a ε σ ^ 2 = 1 := orderOf_dvd_iff_pow_eq_one.mp (by rw [hx2])
   have hσσ : σ * σ = 1 := by
     have := congrArg SemidirectProduct.right hxx
-    rwa [right_pow, nm_right, pow_two] at this
+    rwa [ClassicalInvolution.Q3.TL4.Z2W.right_pow, nm_right, pow_two] at this
   by_cases hσ1 : σ = 1
   ·
     subst hσ1
@@ -122,9 +126,9 @@ theorem HarrisHyp.fusion_std (hH : HarrisHyp F) (hK : pGammaL2PSLRange F ≤ K) 
   ·
     have hσψ := hH.eq_psiF hσ1 hσσ
     subst hσψ
-    obtain ⟨C, hC⟩ := exists_conj_inr_of_involution hH.odd (nm F a ε (psiF F)) hx2
+    obtain ⟨C, hC⟩ := GorensteinWalter.pGammaL2_involution_conj_inr hH.odd (nm F a ε (psiF F)) hx2
       (by simpa using hσ1)
-    obtain ⟨C₀, hC₀⟩ := exists_conj_inr_of_involution hH.odd (v0Std F) hH.orderOf_v0Std
+    obtain ⟨C₀, hC₀⟩ := GorensteinWalter.pGammaL2_involution_conj_inr hH.odd (v0Std F) hH.orderOf_v0Std
       (by simp [hH.psiF_ne_one])
     set h : PGammaL2 F := SemidirectProduct.inl C * (SemidirectProduct.inl C₀)⁻¹
     have hxh : nm F a ε (psiF F) = h * v0Std F * h⁻¹ := by
@@ -180,11 +184,11 @@ theorem HarrisHyp.fusion (hH : HarrisHyp F) (hK : pGammaL2PSLRange F ≤ K)
       centralizer ((stdTS F K ⊓ pGammaL2PSLRange F : Subgroup (PGammaL2 F)) :
         Set (PGammaL2 F)) := by
     have := Subgroup.mem_map_of_mem c.toMonoidHom hι
-    rwa [map_inf_mulEquiv, map_inf_mulEquiv, map_centralizer_subgroup, map_inf_mulEquiv,
+    rwa [map_equiv_inf, map_equiv_inf, map_centralizer_of_equiv, map_equiv_inf,
       pslRange_map_conj, hTc] at this
   have hx' : c x ∈ (stdTS F K ⊓ pGammaL2PSLRange F) ⊔ zpowers (c v) := by
     have := Subgroup.mem_map_of_mem c.toMonoidHom hx
-    rwa [Subgroup.map_sup, map_inf_mulEquiv, pslRange_map_conj, hTc,
+    rwa [Subgroup.map_sup, map_equiv_inf, pslRange_map_conj, hTc,
       map_zpowers_mulEquiv] at this
   obtain ⟨k', hk'K, hk'⟩ := hH.fusion_std hK hv' hι' (by rwa [MulEquiv.orderOf_eq])
     hx' (by rwa [MulEquiv.orderOf_eq])

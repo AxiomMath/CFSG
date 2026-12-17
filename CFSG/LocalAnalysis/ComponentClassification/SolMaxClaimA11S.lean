@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig36G
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig36H
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -13,25 +14,25 @@ variable {X : Type} [Group X]
 
 theorem exists_embedding_of_mulEquiv_fixAlt {r k : ℕ} {τ : Perm (Fin r)} {Y : Type*}
     [Fintype Y] [DecidableEq Y] (hk : 7 ≤ k) (hY : Fintype.card Y = k)
-    (hτk : r - τ.support.card = k) (Φ : alternatingGroup Y ≃* fixAlt τ) :
+    (hτk : r - τ.supportFinset.card = k) (Φ : alternatingGroup Y ≃* fixAlt τ) :
     ∃ ι : Y ↪ Fin r, ∀ g : alternatingGroup Y,
-      (((Φ g : fixAlt τ) : alternatingGroup (Fin r)) : Perm (Fin r)).support =
-        (g : Perm Y).support.map ι := by
+      (((Φ g : fixAlt τ) : alternatingGroup (Fin r)) : Perm (Fin r)).supportFinset =
+        (g : Perm Y).supportFinset.map ι := by
   classical
   obtain ⟨φ, hφ⟩ := exists_fixAlt_equiv τ
-  have hcard : Fintype.card ↥(τ.supportᶜ : Finset (Fin r)) = k := by
+  have hcard : Fintype.card ↥(τ.supportFinsetᶜ : Finset (Fin r)) = k := by
     rw [Fintype.card_coe, Finset.card_compl, Fintype.card_fin, hτk]
   obtain ⟨ε, hε⟩ := exists_equiv_of_mulEquiv_alt hY hcard hk (Φ.trans φ.symm)
   refine ⟨ε.toEmbedding.trans (Function.Embedding.subtype _), fun g => ?_⟩
   have h1 : φ ((Φ.trans φ.symm) g) = Φ g := by
     change φ (φ.symm (Φ g)) = Φ g
     rw [MulEquiv.apply_symm_apply]
-  have h3 : (g : Perm Y).support.map ε.toEmbedding = (ε.permCongr (g : Perm Y)).support := by
+  have h3 : (g : Perm Y).supportFinset.map ε.toEmbedding = (ε.permCongr (g : Perm Y)).supportFinset := by
     ext z
-    rw [Finset.mem_map_equiv, Perm.mem_support, Perm.mem_support, Equiv.permCongr_apply]
+    rw [Finset.mem_map_equiv, Perm.mem_supportFinset_iff, Perm.mem_supportFinset_iff, Equiv.permCongr_apply]
     exact not_congr ε.eq_symm_apply
   rw [← h1, hφ, hε, ← Finset.map_map, h3]
-  convert Perm.support_ofSubtype (ε.permCongr (g : Perm Y))
+  convert Perm.supportFinset_ofSubtype (ε.permCongr (g : Perm Y))
 
 theorem coreImage_one {J : Subgroup X} {n : ℕ}
     (θ : ↥J ⧸ pPrimeCore 2 ↥J ≃* alternatingGroup (Fin n)) (h : (1 : X) ∈ J) :
@@ -49,11 +50,11 @@ variable [Finite X] [IsSimpleGroup X] {t : X} {J : Subgroup X} {n : ℕ}
 include S
 
 theorem support_coreImage_E {x : X} (hxE : x ∈ E) (hx1 : x ≠ 1) :
-    (coreImage e (S.le hxE)).support = D := by
-  have hsub : (coreImage e (S.le hxE)).support ⊆ D := by
+    (coreImage e (S.le hxE)).supportFinset = D := by
+  have hsub : (coreImage e (S.le hxE)).supportFinset ⊆ D := by
     intro ω hω
     by_contra hωD
-    exact (Perm.mem_support.mp hω) (S.supp ⟨x, S.le hxE⟩ hxE ω hωD)
+    exact (Perm.mem_supportFinset_iff.mp hω) (S.supp ⟨x, S.le hxE⟩ hxE ω hωD)
   exact Finset.eq_of_subset_of_card_le hsub (by rw [S.card_support_coreImage_E hxE hx1, S.card])
 
 theorem exists_embedding_of_le {M : Subgroup X} {m : ℕ} (htM : t ∈ normalizer (M : Set X))
@@ -61,7 +62,7 @@ theorem exists_embedding_of_le {M : Subgroup X} {m : ℕ} (htM : t ∈ normalize
     {θ : ↥M ⧸ pPrimeCore 2 ↥M ≃* alternatingGroup (Fin m)}
     {ρ : ↥(normalizer (M : Set X)) →* Perm (Fin m)} (hρ : IsPermAction θ ρ) :
     ∃ ι : Fin n ↪ Fin m, ∀ (x : X) (hx : x ∈ J),
-      (ρ ⟨x, le_normalizer (hJM hx)⟩).support = (coreImage e hx).support.map ι := by
+      (ρ ⟨x, le_normalizer (hJM hx)⟩).supportFinset = (coreImage e hx).supportFinset.map ι := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hn9 := S.nine_le
@@ -74,13 +75,13 @@ theorem exists_embedding_of_le {M : Subgroup X} {m : ℕ} (htM : t ∈ normalize
     refine ⟨⟨a₁, S.le h₁⟩, fun h => ?_⟩
     have h4 := S.card_support_of_mem_E htM hJM hnm hm6 hρ h₁ h₁₁
     have h5 : ρ ⟨a₁, le_normalizer (hJM (S.le h₁))⟩ = 1 := h
-    rw [h5, Perm.support_one, Finset.card_empty] at h4
+    rw [h5, Perm.supportFinset_one, Finset.card_empty] at h4
     omega
   have hpc : IsPComponent 2 (J.subgroupOf (M ⊓ centralizer ({t} : Set X))) :=
     GSThmB.B5a.isPComponent_subgroupOf_of_le (le_inf hJM hJC) inf_le_right hJpc
   obtain ⟨τ, hτk, ψ, hψ⟩ := exists_image_equiv (by omega) hnm.le hm6 θ hρ hJN
     (primeResidual_eq_top_of_isPComponent hJC hJpc)
-    (UnbalancedCorr.commutator_eq_of_isPComponent hJC hJpc) (Fintype.card_fin n) e hne
+    (GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hJC hJpc) (Fintype.card_fin n) e hne
     (Or.inr ⟨t, htM, ht2, hJM, hJC, hpc⟩)
   obtain ⟨ι, hι⟩ := exists_embedding_of_mulEquiv_fixAlt (by omega) (Fintype.card_fin n) hτk
     (e.symm.trans ψ)
@@ -98,7 +99,7 @@ theorem inf_centralizer_le {e₀ e₁ : X} (he₀E : e₀ ∈ E) (he₁E : e₁ 
     centralizer ({e₀} : Set X) ⊓ centralizer ({e₁} : Set X) ≤
       normalizer (Sol78.signalizerCompletion E E : Set X) := by
   obtain ⟨hE4, hE2⟩ := card_sq_of_klein S.klein
-  have : IsKleinFour ↥E := isKleinFour_of_card hE4 fun g => Subtype.ext (by
+  have : IsKleinFour ↥E := isKleinFour_of_card_four' hE4 fun g => Subtype.ext (by
     have h := hE2 g g.2
     rw [sq] at h
     exact h)

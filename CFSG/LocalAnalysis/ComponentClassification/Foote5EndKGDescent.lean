@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.Foote5EndKG
 public import CFSG.LocalAnalysis.ComponentClassification.Sol78F5EndNP
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneCProj
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneCBasic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -12,35 +16,6 @@ namespace CFSG.ComponentClassification.Foote5
 open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
   CFSG.ComponentClassification.UnbalancedCorr CFSG.ComponentClassification.FooteLit
   CFSG.ABGLocalTools CFSG.ComponentClassification.Burgoyne.C
-
-theorem isSubnormal_map_of_range_normal' {A B : Type*} [Group A] [Group B] (γ : A →* B)
-    (hnorm : γ.range.Normal) {J : Subgroup A} (hJ : J.IsSubnormal) : (J.map γ).IsSubnormal := by
-  have hle : J.map γ ≤ γ.range := map_le_range γ J
-  have h1 : (J.map γ.rangeRestrict).IsSubnormal := IsSubnormal.map γ.rangeRestrict_surjective hJ
-  have h2 : (J.map γ).subgroupOf γ.range = J.map γ.rangeRestrict := by
-    ext ⟨y, hy⟩
-    simp only [mem_subgroupOf, mem_map]
-    constructor
-    · rintro ⟨j, hj, rfl⟩
-      exact ⟨j, hj, rfl⟩
-    · rintro ⟨j, hj, h⟩
-      exact ⟨j, hj, congrArg Subtype.val h⟩
-  exact IsSubnormal.trans hle (h2 ▸ h1) hnorm.isSubnormal
-
-theorem isSolvable_of_commutator_le {X : Type*} [Group X] {H S : Subgroup X}
-    (h : ⁅H, H⁆ ≤ S) (hS : Group.IsSolvable ↥S) : Group.IsSolvable ↥H := by
-  rw [← Group.isSolvable_commutator_iff]
-  have hmap : (commutator ↥H).map H.subtype = ⁅H, H⁆ := by
-    rw [commutator_def, map_commutator, ← MonoidHom.range_eq_map, range_subtype]
-  have hmem : ∀ x : ↥(commutator ↥H), ((x : ↥H) : X) ∈ S := fun x =>
-    h (hmap ▸ mem_map_of_mem H.subtype x.2)
-  let f : ↥(commutator ↥H) →* ↥S :=
-    (H.subtype.comp (commutator ↥H).subtype).codRestrict S hmem
-  have hf : Function.Injective f := by
-    intro a b hab
-    have h1 : ((a : ↥H) : X) = ((b : ↥H) : X) := congrArg (fun y : ↥S => (y : X)) hab
-    exact Subtype.ext (Subtype.ext h1)
-  exact Group.isSolvable_of_isSolvable_injective hf
 
 variable {Q : Type} [Group Q]
 
@@ -70,19 +45,9 @@ theorem inf_center_eq_bot_of_center_quotient_eq_bot [Finite Q] (hO : pPrimeCore 
   rw [hO] at hle
   exact hle (mem_zpowers x)
 
-theorem injective_subgroupMap_mk_center {M : Subgroup Q} (hM : M ⊓ center Q = ⊥) :
-    Function.Injective ((QuotientGroup.mk' (center Q)).subgroupMap M) := by
-  intro a b hab
-  have h1 : (QuotientGroup.mk' (center Q) (a : Q)) = QuotientGroup.mk' (center Q) (b : Q) :=
-    congrArg Subtype.val hab
-  rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq] at h1
-  have h2 : (a : Q)⁻¹ * b ∈ M ⊓ center Q := mem_inf.mpr ⟨mul_mem (inv_mem a.2) b.2, h1⟩
-  rw [hM, mem_bot, inv_mul_eq_one] at h2
-  exact Subtype.ext h2
-
 noncomputable def mapMkCenterEquiv {M : Subgroup Q} (hM : M ⊓ center Q = ⊥) :
     ↥M ≃* ↥(M.map (QuotientGroup.mk' (center Q))) :=
-  MulEquiv.ofBijective _ ⟨injective_subgroupMap_mk_center hM,
+  MulEquiv.ofBijective _ ⟨injective_subgroupMap_mk hM,
     (QuotientGroup.mk' (center Q)).subgroupMap_surjective M⟩
 
 theorem orderOf_mk_center_eq_two {b : Q} (hb : orderOf b = 2) (hbZ : b ∉ center Q) :
@@ -139,7 +104,7 @@ theorem isTwoComponentAt_map_mk_center [Finite Q] {b : Q} (hbZ : b ∉ center Q)
     · rintro ⟨m, hm, hmx⟩
       exact ⟨⟨m, hMC hm⟩, hm, Subtype.ext hmx⟩
   rw [← h2]
-  exact isSubnormal_map_of_range_normal' γ hnorm hsub
+  exact isSubnormal_map_of_normal_range γ hnorm hsub
 
 theorem map_mk_mem_coreActionKernel {K : Subgroup Q} (hKZ : K ⊓ center Q = ⊥) {d : Q}
     (hd : d ∈ coreActionKernel K) :
@@ -185,7 +150,7 @@ theorem not_isSolvable_centralizer_of_endKnownGroupsInput [Finite Q] (hKG : EndK
   set ρ := QuotientGroup.mk' (center Q) with hρ
   have : IsSimpleGroup (Q ⧸ center Q) := hQ.2.1
   have hKZ : K ⊓ center Q = ⊥ :=
-    inf_center_eq_bot_of_center_quotient_eq_bot hO (center_eq_bot_of_isSimpleGroup hKna)
+    inf_center_eq_bot_of_center_quotient_eq_bot hO (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hKna)
   have hPZ : P ⊓ center Q = ⊥ := eq_bot_iff.mpr fun x hx => by
     rw [← hKZ]
     exact mem_inf.mpr ⟨hP.le (mem_inf.mp hx).1, (mem_inf.mp hx).2⟩
@@ -204,14 +169,14 @@ theorem not_isSolvable_centralizer_of_endKnownGroupsInput [Finite Q] (hKG : EndK
     have h1 : Group.IsSolvable ↥((centralizer ({z * t} : Set Q)).map ρ) :=
       Group.isSolvable_of_surjective (ρ.subgroupMap_surjective _)
     rw [← map_mul]
-    exact isSolvable_of_commutator_le (commutator_centralizer_le_mk (le_refl _) (z * t)) h1
+    exact Quasithin.H13.isSolvable_of_commutator_le (commutator_centralizer_le_mk (le_refl _) (z * t)) h1
   set eKq : K ⧸ pPrimeCore 2 K ≃* ↥(K.map ρ) ⧸ pPrimeCore 2 ↥(K.map ρ) :=
     UnbalancingLocal.Correspondence.quotientPPrimeCoreCongr 2 eK with heKq
   have : IsSimpleGroup (↥(K.map ρ) ⧸ pPrimeCore 2 ↥(K.map ρ)) := eKq.symm.isSimpleGroup
   refine hKG (Q ⧸ center Q) inferInstance hcat (ρ z) (ρ t) (K.map ρ) (P.map ρ) (D.map ρ) hK' ?_
     inferInstance (footeFamilyType_of_mulEquiv eK.symm hKt) ?_ ?_ (mem_map_of_mem ρ htP) ht'
     (by rw [← map_mul, ← map_mul, hzt]) (mem_map_of_mem ρ hzD) ?_ ?_
-    (Sol78.F514.isDihedralTwoGroup_of_mulEquiv (mapMkCenterEquiv hDZ) hDd)
+    (AschbacherTheorem5.SectionSix.BarTools.isDihedral_of_equiv (mapMkCenterEquiv hDZ) hDd)
     (by rw [← Nat.card_congr (mapMkCenterEquiv hDZ).toEquiv]; exact hD8) ?_ ?_ hsolvX
   ·
     intro K₂ hK₂
@@ -230,7 +195,7 @@ theorem not_isSolvable_centralizer_of_endKnownGroupsInput [Finite Q] (hKG : EndK
       have htop := (Subgroup.card_eq_iff_eq_top _).mp h
       have hzc : ρ z ∈ center (Q ⧸ center Q) := mem_center_iff.mpr fun g =>
         mem_centralizer_singleton_iff.mp (htop ▸ mem_top g)
-      rw [center_eq_bot_of_isSimpleGroup hQ.2.2, mem_bot] at hzc
+      rw [GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hQ.2.2, mem_bot] at hzc
       have h4 := hK'.1
       rw [hzc, orderOf_one] at h4
       omega
@@ -273,7 +238,7 @@ theorem not_isSolvable_centralizer_of_endKnownGroupsInput [Finite Q] (hKG : EndK
       obtain ⟨a, c, hac⟩ := hKna
       exact ⟨eY.symm a, eY.symm c, fun h => hac (by simpa using congrArg eY h)⟩
     have hYZ : Y ⊓ center Q = ⊥ :=
-      inf_center_eq_bot_of_center_quotient_eq_bot hO (center_eq_bot_of_isSimpleGroup hYna)
+      inf_center_eq_bot_of_center_quotient_eq_bot hO (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hYna)
     exact ⟨Y.map ρ, isTwoComponentAt_map_mk_center hbZ hY hYZ, map_mono hPY,
       ⟨(UnbalancingLocal.Correspondence.quotientPPrimeCoreCongr 2
         (mapMkCenterEquiv hYZ)).symm.trans (eY.trans eKq)⟩⟩

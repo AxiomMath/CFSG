@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.T156GKnown
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T156GExcBase
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GFixGapTwB2
 public import CFSG.LocalAnalysis.StandardType.GGNbrFieldFixKnownChevGeom
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -26,7 +29,7 @@ theorem fixSub_sz {a : ℕ} (ha : 1 ≤ a) {K : Type} [Field K] [Finite K]
     rw [MulEquiv.orderOf_eq (MulAut.congr e) f, hord]
   have hαinn : MulAut.congr e f ∉
       CFSG.ComponentClassification.OuterAutomorphisms.inner (suzukiGroup a K) :=
-    fun h => hF f hf hord ((congr_mem_range_conj e f).1 h)
+    fun h => hF f hf hord ((congr_mem_range_conj_iff e f).1 h)
   obtain ⟨σ, h, b, k, hkF, hkfin, hσp, hbp, hkcard, hconj, ⟨eH⟩⟩ :=
     suzukiPrimeFieldCosetDescent a ha K hK p hp hp2 (MulAut.congr e f) hαord hαinn
   have e₁ : ↥(FP.fixSub f) ≃* suzukiGroup b k :=
@@ -45,7 +48,7 @@ theorem geomBody_sz (hp : p.Prime) (hp2 : p ≠ 2) {a : ℕ} (ha : 1 ≤ a) (K :
     (RawAutSz.ggRawInnField_suzuki ha hK hp.one_lt.ne') hS hna
   obtain ⟨b, hbp, k, _, _, hkcard, ⟨e₁⟩⟩ := fixSub_sz ha hK hp hp2 hF hf hord
   have := hS
-  have hZ := center_eq_bot_of_simple_noncomm hna
+  have hZ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hna
   have hfix : FP.fixSub f = ggFixSub f := Subgroup.ext fun _ => Iff.rfl
   rcases Nat.eq_zero_or_pos b with hb0 | hb1
   ·

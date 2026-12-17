@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.HypA2Leaves.A2lRowSummand
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.HypA2Leaves.A2lRowFrame
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.HypA2Leaves.A2lCoverBasic
+import CFSG.Mathlib.RingTheory.Ideal.Lattice
 
 public section
 

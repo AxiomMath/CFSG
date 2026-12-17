@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecD33G
 public import CFSG.Quasithin.Vol2.Ch10SecD32
 public import CFSG.Quasithin.Vol2.Ch10SecD33C
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -31,7 +32,7 @@ theorem eq_or_eq_of_mem_cComp_le (hK : LocalSQTK G) (h37 : Vol2Native.A37ForSQTK
         SecA.commutator_sup_left_of_le hLK le_sup_left le_sup_right hN
       _ ≤ pCoreOf 2 L := sup_le (h31.trans inf_le_left) (h32.trans inf_le_left)
   exact not_isSolvable_of_mem_cComp hL
-    (E1.isSolvable_of_isPGroup_two ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L).to_le hle))
+    (S126T2.isSolvable_of_isPGroup ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L).to_le hle))
 
 theorem card_le_two_mul_card_inf_normalizer (hK : LocalSQTK G)
     (h37 : Vol2Native.A37ForSQTKCat) {X K₁ T : Subgroup G} (hX : pCoreOf 2 X ≠ ⊥)
@@ -44,7 +45,7 @@ theorem card_le_two_mul_card_inf_normalizer (hK : LocalSQTK G)
     have hL := conjugate_mem_cComp hK₁ (hTX ha)
     have hLK : CFSG.conjugate K₁ a ≤ K₁ ⊔ CFSG.conjugate K₁ s := by
       rw [← SecA.conjugate_eq_self_iff.mpr (hTK ha)]
-      exact SecA.conjugate_mono le_sup_left a
+      exact GH74.GLS.C3.Layer1.Back.conjugate_le_conjugate' le_sup_left a
     rcases eq_or_eq_of_mem_cComp_le hK h37 hX hK₁ hs hL hLK with h1 | h1
     · exact absurd (SecA.conjugate_eq_self_iff.mp h1) han
     · exact h1
@@ -58,17 +59,17 @@ theorem le_pCoreOf_of_barCent (hW : FactSymFiveWrTwo) {X K₁ K₂ H : Subgroup 
     (hu1 : u ∈ barCent K₁) (hu2 : u ∈ barCent K₂) : u ∈ pCoreOf 2 H := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hXH : pCoreOf 2 X ≤ pCoreOf 2 H :=
-    le_pCoreOf_of_normalizes hX2 (hHX.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 X))
+    GroupTheory.le_pCoreOf_of_le_normalizer' hX2 (hHX.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 X))
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 X)
   have hK₁H := (A4.pCoreOf_le_of_subnormal 2 hK₁X).trans hXH
   have hK₂H := (A4.pCoreOf_le_of_subnormal 2 hK₂X).trans hXH
   have hcomm : ∀ x ∈ oTwoUpper H, u * x * u⁻¹ * x⁻¹ ∈ pCoreOf 2 H := by
     intro x hx
-    obtain ⟨k₁, hk₁, k₂, hk₂, rfl⟩ := exists_mul_of_mem_sup_of_le_normalizer h12 (hO hx)
+    obtain ⟨k₁, hk₁, k₂, hk₂, rfl⟩ := mem_sup_decomp h12 (hO hx)
     have hc₁ := (mem_barCent_iff.mp hu1).2 k₁ hk₁
     have hc₂ := (mem_barCent_iff.mp hu2).2 k₂ hk₂
     have hc₂' : k₁ * (u * k₂ * u⁻¹ * k₂⁻¹) * k₁⁻¹ ∈ pCoreOf 2 K₂ :=
-      (Subgroup.mem_normalizer_iff.mp (mem_normalizer_pCoreOf (h12 hk₁)) _).mp hc₂
+      (Subgroup.mem_normalizer_iff.mp (zb_normalizes_pCoreOf (h12 hk₁)) _).mp hc₂
     have e1 : u * (k₁ * k₂) * u⁻¹ * (k₁ * k₂)⁻¹ =
         (u * k₁ * u⁻¹ * k₁⁻¹) * (k₁ * (u * k₂ * u⁻¹ * k₂⁻¹) * k₁⁻¹) := by group
     rw [e1]

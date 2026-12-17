@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.SP.Local.SPLCtW
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -26,15 +27,11 @@ theorem zpowers_mk_eq_subgroupOf (T : Subgroup G) {y : G} (hy : y ∈ T) :
 
 theorem isDihedralOrder_subgroupOf {T A : Subgroup G} (hA : A ≤ T) {m : ℕ}
     (h : IsDihedralOrder ↥A m) : IsDihedralOrder ↥(A.subgroupOf T) m :=
-  CtW.isDihedralOrder_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hA).symm h
+  Stage1.Thm3.Sec7.dihOrder_transport (Subgroup.subgroupOfEquivOfLe hA).symm h
 
 theorem isDihedralOrder_map_subtype {T : Subgroup G} {A : Subgroup ↥T} {m : ℕ}
     (h : IsDihedralOrder ↥A m) : IsDihedralOrder ↥(A.map T.subtype) m :=
-  CtW.isDihedralOrder_of_mulEquiv (Subgroup.equivMapOfInjective A T.subtype T.subtype_injective) h
-
-theorem map_subtype_zpowers (T : Subgroup G) (y : ↥T) :
-    (zpowers y).map T.subtype = zpowers (y : G) := by
-  rw [MonoidHom.map_zpowers]; rfl
+  Stage1.Thm3.Sec7.dihOrder_transport (Subgroup.equivMapOfInjective A T.subtype T.subtype_injective) h
 
 end WS
 

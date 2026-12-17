@@ -14,9 +14,7 @@ set_option autoImplicit false
 namespace CFSG.ClassicalInvolution.Q8P.Asc77.P25S
 
 open CFSG.ClassicalInvolution.Asc77.C25Y (GoodFusion)
-open CFSG.ClassicalInvolution.Asc77.C25H (zpow_eq_one_or_self)
 open CFSG.ClassicalInvolution.Asc77.C25W (InFour mem_zStarOf_centralizer_conj_iff good_of_mem_zpowers exists_sq_mem_mod exists_conj_ge_sylow)
-open CFSG.ClassicalInvolution.Asc77.C25Y (mem_closure_pair)
 open scoped commutatorElement
 
 open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic

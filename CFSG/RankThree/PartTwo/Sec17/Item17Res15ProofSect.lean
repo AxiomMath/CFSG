@@ -5,6 +5,8 @@ import CFSG.RankThree.PartTwo.Sec16.Item1621StepsProofKDThree
 import CFSG.RankThree.PartTwo.Sec6.Item612Plus
 import CFSG.RankThree.PartTwo.Sec14.Item147
 public import CFSG.GroupTheory.BurnsideNormalComplement
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -18,36 +20,11 @@ variable {G : Type} [Group G] [Finite G]
 
 section Tools
 
-theorem mem_normalizer_sup_of {H K : Subgroup G} {g : G}
-    (hH : ∀ x ∈ H, g * x * g⁻¹ ∈ H ⊔ K) (hK : ∀ x ∈ K, g * x * g⁻¹ ∈ H ⊔ K) :
-    g ∈ Subgroup.normalizer ((H ⊔ K : Subgroup G) : Set G) := by
-  refine Subgroup.mem_normalizer_fintype fun x hx => ?_
-  have hle : (H ⊔ K).map (MulAut.conj g).toMonoidHom ≤ H ⊔ K := by
-    rw [Subgroup.map_sup]
-    exact sup_le (Subgroup.map_le_iff_le_comap.mpr fun y hy => hH y hy)
-      (Subgroup.map_le_iff_le_comap.mpr fun y hy => hK y hy)
-  exact hle ⟨x, hx, rfl⟩
-
-omit [Finite G] in
-theorem eq_one_of_isPGroup_of_mem {p : ℕ} [hp : Fact p.Prime] {Q V : Subgroup G}
-    (hQ : IsPGroup p Q) (hV : ¬ p ∣ Nat.card V) {x : G} (hxQ : x ∈ Q) (hxV : x ∈ V) :
-    x = 1 := by
-  obtain ⟨k, hk⟩ := hQ ⟨x, hxQ⟩
-  have hk' : x ^ p ^ k = 1 := by
-    have := congrArg Subtype.val hk
-    simpa using this
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow hp.out).mp (orderOf_dvd_of_pow_eq_one hk')
-  have hdvd : orderOf x ∣ Nat.card V := Subgroup.orderOf_dvd_natCard V hxV
-  rcases j with _ | j
-  · rw [pow_zero, orderOf_eq_one_iff] at hj
-    exact hj
-  · exact absurd ((dvd_pow_self p (Nat.succ_ne_zero j)).trans (hj ▸ hdvd)) hV
-
 theorem le_of_isPGroup_of_le_sup {p : ℕ} [hp : Fact p.Prime] {D N R Q : Subgroup G}
     (hDN : D ≤ Subgroup.normalizer (N : Set G)) (hDR : D ≤ N ⊔ R)
     (hRN : R ≤ Subgroup.normalizer (N : Set G)) (hR : ¬ p ∣ Nat.card R) (hQD : Q ≤ D)
     (hQ : IsPGroup p Q) : Q ≤ N := by
-  have h1 := Sec6.card_sup_mul_card_inf (hQD.trans hDN)
+  have h1 := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf (hQD.trans hDN)
   have h2 : Nat.card ↥(Q ⊔ N) ∣ Nat.card ↥(N ⊔ R) :=
     Subgroup.card_dvd_of_le (sup_le (hQD.trans hDR) le_sup_left)
   have h3 : Nat.card ↥(N ⊔ R) ∣ Nat.card N * Nat.card R := by
@@ -118,7 +95,7 @@ theorem le_pPrimeCoreOf_of_commutator_mem {p : ℕ} [hp : Fact p.Prime] {D N V R
     have h2 : ((⁅x, g⁆ : ↥C₀) : G) ∈ V := by
       have h3 := (Subgroup.mem_inf.mp g.2).2.2.2 (x : G) (hPN x hx)
       simpa [commutatorElement_def] using h3
-    have h3 : ((⁅x, g⁆ : ↥C₀) : G) = 1 := eq_one_of_isPGroup_of_mem hP' hV ⟨_, h1, rfl⟩ h2
+    have h3 : ((⁅x, g⁆ : ↥C₀) : G) = 1 := eq_one_of_mem_of_not_dvd hP' hV ⟨_, h1, rfl⟩ h2
     exact commutatorElement_eq_one_iff_mul_comm.mp (Subtype.ext h3)
   obtain ⟨K₀, hK₀n, hK₀p, hK₀idx, -⟩ := GroupTheory.burnside_normal_complement P hNC
   have hq : IsPGroup p (↥C₀ ⧸ K₀) := by
@@ -207,8 +184,8 @@ theorem nonempty_quot_pPrimeCore_mulEquiv {O Y : Subgroup G} {Γ : Type*} [Group
       obtain ⟨k', hk', rfl⟩ := hk
       exact ⟨⟨y, hy⟩ * k' * ⟨y, hy⟩⁻¹, (MonoidHom.normal_ker φ).conj_mem k' hk' ⟨y, hy⟩, rfl⟩
     have hN₁ : N ≤ Subgroup.normalizer ((K₁ ⊔ O : Subgroup G) : Set G) := by
-      refine sup_le (fun o ho => mem_normalizer_sup_of (fun k hk => ?_) (fun x hx => ?_))
-        (fun y hy => mem_normalizer_sup_of (fun k hk => ?_) (fun x hx => ?_))
+      refine sup_le (fun o ho => mem_normalizer_sup_of' (fun k hk => ?_) (fun x hx => ?_))
+        (fun y hy => mem_normalizer_sup_of' (fun k hk => ?_) (fun x hx => ?_))
       · have h1 : o * k * o⁻¹ * k⁻¹ ∈ O := by
           have h2 : k * o⁻¹ * k⁻¹ ∈ O :=
             (Subgroup.mem_normalizer_iff.mp (hK₁O hk) o⁻¹).mp (O.inv_mem ho)

@@ -19,7 +19,6 @@ public import CFSG.Quasithin.Background.B216Quotient
 public import CFSG.Quasithin.Background.B4Dual
 public import CFSG.Quasithin.Background.B5CompA
 public import CFSG.Quasithin.Background.B5CompB
-public import CFSG.Quasithin.Background.B6
 public import CFSG.Quasithin.Background.B6Example
 public import CFSG.Quasithin.Background.F1Weak
 public import CFSG.Quasithin.Background.F2Equiv
@@ -27,7 +26,6 @@ public import CFSG.Quasithin.Background.InternalSecB51
 public import CFSG.Quasithin.Background.InternalSecFF
 public import CFSG.Quasithin.Background.SmithC27Star
 public import CFSG.Quasithin.EmptyFaithful.S14110
-public import CFSG.Quasithin.EmptyFaithful.S14117
 public import CFSG.Quasithin.EmptyFaithful.S1414Defs
 public import CFSG.Quasithin.EmptyFaithful.S153Nine
 public import CFSG.Quasithin.Vol2.Ch10SecA1012Three
@@ -57,7 +55,7 @@ theorem nonempty_mulEquiv_statedSL_of_isSL3Four
   obtain ⟨-, K, hKfield, hKfin, hKcard, ⟨e⟩⟩ := hL3'
   let := hKfield
   let := hKfin
-  have : CharP K 2 := CFSG.Quasithin.R3c.charP_two_of_natCard_eq_two_pow hKcard
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hKcard
   obtain ⟨-, ⟨eSL⟩⟩ :=
     CFSG.QuasithinUnique.Ch1.triple_cover_linear (X := X) hcenter
       (p := 2) (f := 2) (by simpa using hKcard) e

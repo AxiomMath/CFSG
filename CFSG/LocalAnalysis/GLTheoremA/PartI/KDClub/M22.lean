@@ -5,6 +5,7 @@ public import CFSG.Sporadic.Bridge.M22
 public import CFSG.Sporadic.Schreier.MathieuOddCoreM22
 public import CFSG.HardMathSupport.Solomon.Coordinator.B3Spor3Mathieu
 public import CFSG.HardMathSupport.Solomon.Coordinator.GFR2SporCard
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -20,11 +21,11 @@ theorem kdClubAt_m22 :
   apply kdClubAt_of_solvable
   intro α hα1 hα3
   have hcen : Subgroup.center ↥CFSG.Blueprint.NativeSporadic.M22 = ⊥ :=
-    CFSG.Sporadic.Schreier.m22_center_eq_bot'
+    Quasithin.H13.J4.center_M22
   have hOut : Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.Outer
       ↥CFSG.Blueprint.NativeSporadic.M22) ≤ 2 := by
     have hinj :=
-      CFSG.HardMathSupport.Timmesfeld.SporadicBalance.conj_injective_of_center_eq_bot hcen
+      conj_injective_of_center_bot hcen
     have hi : Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.inner
         ↥CFSG.Blueprint.NativeSporadic.M22) = Nat.card ↥CFSG.Blueprint.NativeSporadic.M22 :=
       (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm

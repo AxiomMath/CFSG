@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FL3CharPar
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FL3CharTr
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87Orth3Mod
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -60,7 +61,7 @@ theorem fl3_inner_char {A : Type} [Group A] [Finite A] (K : Subgroup A) {F : Typ
       P = X ⊔ K ⊓ centralizer ({((e.symm tInv : ↥K) : A)} : Set A) ∧
       IsElementaryAbelian p ↥X ∧ Nat.card ↥X = Nat.card F ^ 2 := by
   have _ := h3
-  have h2 := two_ne_zero_of_odd_card hodd
+  have h2 := two_ne_zero_of_odd_card' hodd
   have := charP_of_dvd_card (F := F) p hpF
   have : Finite (projectiveSL 3 F) := Finite.of_equiv ↥K e.toEquiv
   have hinj := emb_injective e
@@ -117,12 +118,12 @@ theorem fl3_inner_char {A : Type} [Group A] [Finite A] (K : Subgroup A) {F : Typ
         exact has
       exact Subgroup.mem_centralizer_singleton_iff.mp ((emb_mem_centralizer_iff e tInv _).mp this)
     exact hJ ⟨a, haK⟩ hc
-  have hXOp : X ≤ Op p P := le_Op_of_normal' hXP hnorm hX
+  have hXOp : X ≤ Op p P := Bender.Thm2.le_Op_of_normal hXP hnorm hX
   have hOpX : Op p P ≤ X := by
-    have hNP : Op p P ≤ P := Op_le' p P
+    have hNP : Op p P ≤ P := Bender.Thm2.Op_le' p P
     have hNK : Op p P ≤ K := hNP.trans hPK
     have hNp : IsPGroup p ↥(Op p P) := isPGroup_Op p P
-    have hPN : P ≤ normalizer (Op p P : Set A) := le_normalizer_Op p P
+    have hPN : P ≤ normalizer (Op p P : Set A) := Bender.Thm2.le_normalizer_Op' p P
     have hYN : IsPGroup p ↥((Op p P).comap (emb e)) := isPGroup_comap_emb e hNp
     have hYN1 : (Op p P).comap (emb e) ≠ ⊥ := by
       intro h

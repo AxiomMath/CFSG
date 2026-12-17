@@ -4,6 +4,10 @@ public import CFSG.GH74.QTGen4.DSGen4.Leaf.DSBA5Vertex
 public import CFSG.GH74.E2.Cl2Rank
 public import CFSG.GH74.QTGen4.DSGen4.Leaf.FrattiniFaithful
 public import CFSG.GH74.QTGen4.DSGen4.Leaf.RankBounds
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -17,24 +21,10 @@ namespace DSBUQ2
 
 variable {G : Type} [Group G]
 
-theorem comm_mem_of_index_two {H : Subgroup G} (h : H.index = 2) (x y : G) : ⁅x, y⁆ ∈ H := by
-  have hn : H.Normal := Subgroup.normal_of_index_eq_two h
-  have h1 : x * y * x⁻¹ ∈ H ↔ y ∈ H := by
-    constructor
-    · intro hm
-      have h2 := hn.conj_mem _ hm x⁻¹
-      have e : x⁻¹ * (x * y * x⁻¹) * x⁻¹⁻¹ = y := by group
-      rw [e] at h2
-      exact h2
-    · intro hy
-      exact hn.conj_mem _ hy x
-  have e : ⁅x, y⁆ = (x * y * x⁻¹) * y⁻¹ := by rw [commutatorElement_def]
-  rw [e, Subgroup.mul_mem_iff_of_index_two h, h1, Subgroup.inv_mem_iff]
-
 theorem comm_mem_of_relIndex_two {S H : Subgroup G} (h : H.relIndex S = 2) {x y : G}
     (hx : x ∈ S) (hy : y ∈ S) : ⁅x, y⁆ ∈ H := by
   have h' : (H.subgroupOf S).index = 2 := h
-  have h2 := comm_mem_of_index_two h' (⟨x, hx⟩ : S) ⟨y, hy⟩
+  have h2 := RankThree.PartTwo.Sec14.Ronan148R.commutator_mem_of_index_two h' (⟨x, hx⟩ : S) ⟨y, hy⟩
   rw [Subgroup.mem_subgroupOf] at h2
   have e : ((⁅(⟨x, hx⟩ : S), (⟨y, hy⟩ : S)⁆ : S) : G) = ⁅x, y⁆ :=
     map_commutatorElement S.subtype _ _
@@ -62,12 +52,6 @@ theorem not_three_distinct {Φ : Subgroup G} (hΦ : Nat.card Φ = 2) {a b c : G}
     | exact hac' (h1.trans h3.symm)
     | exact hbc' (h2.trans h3.symm)
 
-theorem sq_eq_one_of_card_two {Φ : Subgroup G} (hΦ : Nat.card Φ = 2) {x : G} (hx : x ∈ Φ) :
-    x ^ 2 = 1 := by
-  have h := orderOf_dvd_natCard (⟨x, hx⟩ : Φ)
-  rw [hΦ, ← Subgroup.orderOf_coe] at h
-  exact orderOf_dvd_iff_pow_eq_one.mp h
-
 theorem mem_center_of_card_two {Φ : Subgroup G} (hΦ : Nat.card Φ = 2) {P : Subgroup G}
     (hP : P ≤ Subgroup.normalizer (Φ : Set G)) {x g : G} (hx : x ∈ Φ) (hg : g ∈ P) :
     g * x = x * g := by
@@ -88,48 +72,6 @@ theorem mem_center_of_card_two {Φ : Subgroup G} (hΦ : Nat.card Φ = 2) {P : Su
     exact not_three_distinct hΦ (Subgroup.one_mem Φ) hx hy (Ne.symm hx1) (Ne.symm hy1)
       (fun h => hxy h.symm)
 
-theorem normalizer_inf_centralizer {Z S : Subgroup G} {g : G}
-    (hZ : g ∈ Subgroup.normalizer (Z : Set G)) (hS : g ∈ Subgroup.normalizer (S : Set G)) :
-    g ∈ Subgroup.normalizer ((Z ⊓ Subgroup.centralizer (S : Set G) : Subgroup G) : Set G) := by
-  have key : ∀ g' : G, g' ∈ Subgroup.normalizer (Z : Set G) →
-      g' ∈ Subgroup.normalizer (S : Set G) → ∀ x ∈ Z ⊓ Subgroup.centralizer (S : Set G),
-        g' * x * g'⁻¹ ∈ Z ⊓ Subgroup.centralizer (S : Set G) := by
-    intro g' hZ' hS' x hx
-    obtain ⟨hxZ, hxC⟩ := Subgroup.mem_inf.mp hx
-    refine Subgroup.mem_inf.mpr ⟨(Subgroup.mem_normalizer_iff.mp hZ' x).mp hxZ, ?_⟩
-    rw [Subgroup.mem_centralizer_iff] at hxC ⊢
-    intro s hs
-    have hs' : g'⁻¹ * s * g' ∈ S := by
-      have h1 := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hS') s).mp hs
-      rwa [inv_inv] at h1
-    have hc := hxC _ hs'
-    calc s * (g' * x * g'⁻¹) = g' * ((g'⁻¹ * s * g') * x) * g'⁻¹ := by group
-      _ = g' * (x * (g'⁻¹ * s * g')) * g'⁻¹ := by rw [hc]
-      _ = (g' * x * g'⁻¹) * s := by group
-  refine Subgroup.mem_normalizer_iff.mpr (fun x => ⟨key g hZ hS x, fun hx => ?_⟩)
-  have h := key g⁻¹ (Subgroup.inv_mem _ hZ) (Subgroup.inv_mem _ hS) _ hx
-  have e : g⁻¹ * (g * x * g⁻¹) * g⁻¹⁻¹ = x := by group
-  rwa [e] at h
-
-theorem le_normalizer_inf {X A B : Subgroup G} (hA : X ≤ Subgroup.normalizer (A : Set G))
-    (hB : X ≤ Subgroup.normalizer (B : Set G)) :
-    X ≤ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  intro g hg
-  have ha := Subgroup.mem_normalizer_iff.mp (hA hg)
-  have hb := Subgroup.mem_normalizer_iff.mp (hB hg)
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, ha x, hb x]
-
-theorem comm_mem_of_normal {Q L : Subgroup G} (hQL : L ≤ Subgroup.normalizer (Q : Set G))
-    {z s : G} (hz : z ∈ Q) (hs : s ∈ L) : ⁅z, s⁆ ∈ Q := by
-  have h1 : s * z * s⁻¹ ∈ Q := (Subgroup.mem_normalizer_iff.mp (hQL hs) z).mp hz
-  have e : ⁅z, s⁆ = z * (s * z * s⁻¹)⁻¹ := by
-    rw [commutatorElement_def]
-    group
-  rw [e]
-  exact Q.mul_mem hz (Q.inv_mem h1)
-
 theorem comm_mem_dsFrattini [Finite G] {Q : Subgroup G} (hQ : IsPGroup 2 Q) {x y : G}
     (hx : x ∈ Q) (hy : y ∈ Q) : ⁅x, y⁆ ∈ dsFrattini Q := by
   have h1 : (⁅(⟨x, hx⟩ : Q), (⟨y, hy⟩ : Q)⁆ : Q) ∈ frattini Q :=
@@ -146,10 +88,7 @@ theorem dsFrattini_le_self (Q : Subgroup G) : dsFrattini Q ≤ Q := Subgroup.map
 
 theorem le_normalizer_dsFrattini {P Q : Subgroup G} (hPQ : P ≤ Subgroup.normalizer (Q : Set G)) :
     P ≤ Subgroup.normalizer (dsFrattini Q : Set G) :=
-  hPQ.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic (frattini ↥Q))
-
-theorem map_top_subtype' (Q : Subgroup G) : Subgroup.map Q.subtype ⊤ = Q := by
-  rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
+  hPQ.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map (frattini ↥Q))
 
 theorem commutator_ne_bot [Finite4 G] (hRankBounds : DSLeaf LeafRankBounds) {P Q : Subgroup G}
     (hQ32 : Nat.card Q = 32) (hQ : IsPGroup 2 Q) (hPQ : P ≤ Subgroup.normalizer (Q : Set G))
@@ -184,7 +123,7 @@ theorem commutator_ne_bot [Finite4 G] (hRankBounds : DSLeaf LeafRankBounds) {P Q
       simpa using hx2
   have hK0le : f.ker.map Q.subtype ≤ Q := Subgroup.map_subtype_le _
   have hΦK0 : dsFrattini Q ≤ f.ker.map Q.subtype := fun x hx =>
-    (hK0 x).mpr ⟨dsFrattini_le_self Q hx, sq_eq_one_of_card_two hΦ hx⟩
+    (hK0 x).mpr ⟨dsFrattini_le_self Q hx, pow_two_eq_one_of_card_eq_two hΦ hx⟩
   have hPK0 : P ≤ Subgroup.normalizer ((f.ker.map Q.subtype : Subgroup G) : Set G) := by
     intro g hg
     rw [Subgroup.mem_normalizer_iff]
@@ -249,10 +188,10 @@ theorem center_eq_of_irr [Finite4 G] (hRankBounds : DSLeaf LeafRankBounds) {P Q 
   · have hMQ : (Subgroup.center ↥Q).map Q.subtype ≤ Q := Subgroup.map_subtype_le _
     have hMN : P ≤ Subgroup.normalizer (((Subgroup.center ↥Q).map Q.subtype : Subgroup G) : Set G) :=
       hPQ.trans
-        (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic (Subgroup.center ↥Q))
+        (Holt.General.NoRelevant.normalizer_le_normalizer_map (Subgroup.center ↥Q))
     rcases hirr ((Subgroup.center ↥Q).map Q.subtype ⊔ dsFrattini Q) le_sup_right
         (sup_le hMQ (dsFrattini_le_self Q))
-        (F1.le_normalizer_sup hMN (le_normalizer_dsFrattini hPQ)) with h | h
+        (A1a.le_normalizer_sup hMN (le_normalizer_dsFrattini hPQ)) with h | h
     · exact le_sup_left.trans h.le
     · exfalso
       have hQM : Q ≤ (Subgroup.center ↥Q).map Q.subtype := DSBA5.le_of_sup_dsFrattini_eq hMQ h
@@ -285,7 +224,7 @@ theorem isSpecialPow_of {Q : Subgroup G} (hQ : IsPGroup 2 Q) (hQ32 : Nat.card Q 
     apply Subgroup.map_injective (f := Q.subtype) Q.subtype_injective
     have h1 : Subgroup.map Q.subtype (commutator ↥Q) = ⁅Q, Q⁆ := by
       show Subgroup.map Q.subtype ⁅(⊤ : Subgroup ↥Q), ⊤⁆ = _
-      rw [Subgroup.map_commutator, map_top_subtype']
+      rw [Subgroup.map_commutator, map_top_subtype]
     rw [hZ, h1, hC]
   have hfrat : frattini ↥Q = Subgroup.center ↥Q := by
     apply Subgroup.map_injective (f := Q.subtype) Q.subtype_injective
@@ -296,7 +235,7 @@ theorem isSpecialPow_of {Q : Subgroup G} (hQ : IsPGroup 2 Q) (hQ32 : Nat.card Q 
       rw [← hZ]
       exact Subgroup.mem_map_of_mem Q.subtype hz
     apply Subtype.ext
-    have := sq_eq_one_of_card_two hΦ hzΦ
+    have := pow_two_eq_one_of_card_eq_two hΦ hzΦ
     simpa using this
   · rw [hQ32]
     norm_num
@@ -409,7 +348,7 @@ theorem leafDSBUQ2 (hDSBUQ1 : DSLeaf LeafDSBUQ1) (hDSBUQQ : DSLeaf LeafDSBUQQ)
         refine Subgroup.mem_inf.mpr ⟨hxS, Subgroup.mem_centralizer_iff.mpr (fun s hs => ?_)⟩
         exact hΦcent x hx s (hSP2 hs)
       have hmem : x ∈ {y : G | y ∈ centerOf S ∧ y ^ 2 = 1} :=
-        ⟨hxc, sq_eq_one_of_card_two hΦcard hx⟩
+        ⟨hxc, pow_two_eq_one_of_card_eq_two hΦcard hx⟩
       exact Subgroup.subset_closure hmem
     · exact (hcardZ.trans hΦcard.symm).le
   obtain ⟨hZ1A5, -, hZS, -⟩ := zi_chief hZiChief (⟨h.hyp, DSBHyp.bnorm h⟩ : ZSetting L1 L2 S) hA1.quot cU
@@ -425,7 +364,7 @@ theorem leafDSBUQ2 (hDSBUQ1 : DSLeaf LeafDSBUQ1) (hDSBUQQ : DSLeaf LeafDSBUQQ)
     intro g hg
     obtain ⟨hgL1, hgS⟩ := Subgroup.mem_inf.mp hg
     rw [hZS]
-    exact normalizer_inf_centralizer (hL1N hgL1) hgS
+    exact mem_N_CLE (hL1N hgL1) hgS
   have hXmem := hX3 (dsZ S) bot_le (dsZ_le_dsZi L1 S) hZSN
   have hΦB : dsFrattini (dsQ L2 L1 S) = ⁅⁅dsZi L1 S, S⁆, S⁆ := by
     rcases hXmem with h0 | h0 | h0 | h0
@@ -474,7 +413,7 @@ theorem leafDSBUQ2 (hDSBUQ1 : DSLeaf LeafDSBUQ1) (hDSBUQQ : DSLeaf LeafDSBUQQ)
       obtain ⟨W1, W2, hΦW1, hW1Q, hΦW2, hW2Q, hPW1, hPW2, -, hjoin, -, -, hLW1, -, hdW2, -, -⟩ := h1
       have hW2N : W2 ≤ Subgroup.normalizer (W1 : Set G) := hW2Q.trans (hQ2P2.trans hPW1)
       obtain ⟨t, htZ, htnot⟩ : ∃ t ∈ dsZi L1 S, t ∉ dsQ L2 L1 S :=
-        IsConcreteLE.not_le_iff_exists.mp hZ1notQ2
+        not_le_iff_exists_mem_notMem.mp hZ1notQ2
       have htS : t ∈ S := hZ1S htZ
       have htP2 : t ∈ L2 ⊔ bigB L2 L1 S := hSP2 htS
       have hS2' : S = dsQ L2 L1 S ⊔ (S ⊓ L2) := by
@@ -554,10 +493,10 @@ theorem leafDSBUQ2 (hDSBUQ1 : DSLeaf LeafDSBUQ1) (hDSBUQQ : DSLeaf LeafDSBUQQ)
   obtain ⟨hFFk, -, hirr⟩ := hII
   have hR : dsQ L2 L1 S ⊓ L2 = pCoreOf 2 L2 := F1.inf_pCoreOf_parabolic_eq h.hyp.symm
   have hRN : L2 ⊔ bigB L2 L1 S ≤ Subgroup.normalizer ((dsQ L2 L1 S ⊓ L2 : Subgroup G) : Set G) :=
-    le_normalizer_inf hP2Q2 hP2N
+    le_normalizer_inf' hP2Q2 hP2N
   have hXN : L2 ⊔ bigB L2 L1 S ≤
       Subgroup.normalizer (((dsQ L2 L1 S ⊓ L2) ⊔ dsFrattini (dsQ L2 L1 S) : Subgroup G) : Set G) :=
-    F1.le_normalizer_sup hRN hΦN
+    A1a.le_normalizer_sup hRN hΦN
   have hXle : (dsQ L2 L1 S ⊓ L2) ⊔ dsFrattini (dsQ L2 L1 S) ≤ dsQ L2 L1 S :=
     sup_le inf_le_left hΦle
   have hΦle' : dsFrattini (dsQ L2 L1 S) ≤ (dsQ L2 L1 S ⊓ L2) ⊔ dsFrattini (dsQ L2 L1 S) :=

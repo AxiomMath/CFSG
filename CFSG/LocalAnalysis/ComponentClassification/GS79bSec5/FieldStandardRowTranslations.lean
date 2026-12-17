@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.GS79bSec5.FieldStandard
 public import CFSG.LocalAnalysis.EvenBN.LinearThree.TwoFour
 public import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
 public import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -551,7 +553,7 @@ theorem regular_translations_of_standard_row
   have hNE : N ≤ Subgroup.normalizer (E : Set G) := by
     intro n hn
     refine Subgroup.mem_normalizer_fintype fun w hw => ?_
-    have hwJ : w ∈ J := by rw [hJd]; exact mem_sup_left hw
+    have hwJ : w ∈ J := by rw [hJd]; exact Subgroup.mem_sup_left hw
     have hnw : n * w * n⁻¹ ∈ J := (Subgroup.mem_normalizer_iff.mp hn w).mp hwJ
     have hnw' : n * w * n⁻¹ ∈ E ⊔ Subgroup.zpowers d.t := by rwa [hJd] at hnw
     have hnc : ¬ IsConj d.t (n * w * n⁻¹) := by
@@ -823,7 +825,7 @@ theorem regular_translations_of_standard_row
     simpa only [hsmul] using h
   have hperf : commutator (SL(2, F)) = ⊤ := by
     obtain ⟨μ, hμ⟩ := exists_unit_ne_one (K := F) (by omega)
-    exact Matrix.SL2.commutator_eq_top μ.ne_zero (sq_ne_one_of_charTwo hμ)
+    exact Matrix.SL2.commutator_eq_top μ.ne_zero (unit_ne_one_sq hμ)
   have hsurj : ∀ B : SL(2, F), ∃ g ∈ K0, ∀ v : Fin 2 → F,
       g * (ι (Multiplicative.ofAdd v) : G) * g⁻¹ =
         ι (Multiplicative.ofAdd ((B : Matrix (Fin 2) (Fin 2) F) *ᵥ v)) := by
@@ -892,7 +894,7 @@ theorem regular_translations_of_standard_row
     refine mem_normalizer_adj d hR.le₁ hymE ?_
     have : ym * t * ym⁻¹ = t * um := hymt
     rw [hdt, this]
-    exact mul_mem (mem_sup_right (mem_zpowers t)) (mem_sup_left (hUleE humU))
+    exact mul_mem (Subgroup.mem_sup_right (mem_zpowers t)) (Subgroup.mem_sup_left (hUleE humU))
   have hline : ∀ c : F, ∃ x ∈ N,
       (∀ a : F, ∃ b : F,
         x * (t * ((ι (Multiplicative.ofAdd ![a, 0]) : E) : G)) * x⁻¹ =
@@ -1013,7 +1015,7 @@ theorem regular_translations_of_standard_row
       intro y hy
       exact ⟨(Subgroup.mem_normalizer_iff.mp hxNA y).mp hy.1,
         (Subgroup.mem_normalizer_iff.mp hxNN y).mp hy.2⟩
-    exact CFSG.OddStandard.Seitz77.conj_mem_commutator hn hg
+    exact commutator_conj_mem hn hg
   obtain ⟨T, hTX, hTn, hTC, hCT, htr⟩ :=
     exists_regularNormal_of_natural (K := K0) (X := N) (W := E) ι ht2 hWt hNE hXE hK hKn hnat hsurj hline
   have hTeq : T = X := by
@@ -1024,7 +1026,7 @@ theorem regular_translations_of_standard_row
       have hxJt : x * t * x⁻¹ ∈ J :=
         (Subgroup.mem_normalizer_iff.mp hx.1 t).mp (by
           rw [hJd, ← hdt]
-          exact mem_sup_right (mem_zpowers d.t))
+          exact Subgroup.mem_sup_right (mem_zpowers d.t))
       have hxJd : x * t * x⁻¹ ∈ E ⊔ Subgroup.zpowers d.t := by
         have := hxJt
         rwa [hJd] at this
@@ -1140,7 +1142,7 @@ theorem regular_translations_of_standard_row
             ⟨p, hp⟩ * ⟨r, hr⟩ * ⟨p, hp⟩⁻¹ * ⟨r, hr⟩⁻¹ := rfl
         rw [e, map_mul, map_mul, map_mul, map_inv, map_inv]
         apply Subtype.ext
-        have hc := comm_of_isElemAbelian hR.elem₁ (κT ⟨p, hp⟩).2 (κT ⟨r, hr⟩).2
+        have hc := LocalAnalysis.RankThreeTheoremC.parity_comm hR.elem₁ (κT ⟨p, hp⟩).2 (κT ⟨r, hr⟩).2
         simp only [Subgroup.coe_mul, Subgroup.coe_inv, OneMemClass.coe_one]
         rw [hc]
         group

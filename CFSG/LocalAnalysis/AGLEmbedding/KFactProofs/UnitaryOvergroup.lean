@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.UnitaryAut
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 

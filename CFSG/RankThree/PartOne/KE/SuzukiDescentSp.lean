@@ -13,11 +13,6 @@ section Embedding
 
 variable {K L : Type} [Field K] [Field L]
 
-theorem minorMap_map_hom (f : K →+* L) (g : Matrix (Fin 4) (Fin 4) K) :
-    minorMap (g.map f) = (minorMap g).map f := by
-  ext A B
-  simp only [minorMap_apply, Matrix.map_apply, map_sub, map_mul]
-
 @[expose] def antiSpMap (f : K →+* L) : antiSp K →* antiSp L :=
   ((GeneralLinearGroup.map f).comp (antiSp K).subtype).codRestrict (antiSp L) fun g => by
     rw [mem_antiSp]

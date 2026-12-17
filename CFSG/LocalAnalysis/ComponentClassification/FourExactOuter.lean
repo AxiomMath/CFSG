@@ -26,20 +26,11 @@ theorem map_fixSub_congr {G H : Type*} [Group G] [Group H] (e : G ≃* H) (α : 
     (α : MulAut G) : fixSub α ≃* fixSub (MulAut.congr e α) :=
   (e.subgroupMap (fixSub α)).trans (MulEquiv.subgroupCongr (map_fixSub_congr e α))
 
-theorem congr_mem_inner_iff {G H : Type*} [Group G] [Group H] (e : G ≃* H) (α : MulAut G) :
-    MulAut.congr e α ∈ inner H ↔ α ∈ inner G := by
-  rw [← inner_map_congr e]
-  constructor
-  · rintro ⟨β, hβ, h⟩
-    rwa [show β = α from (MulAut.congr e).injective h] at hβ
-  · intro h
-    exact ⟨α, h, rfl⟩
-
 theorem mem_inner_of_J4 {S : Type*} [Group S] (e : S ≃* NativeSporadic.J4) (α : MulAut S)
     (hα : orderOf α = 2) : α ∈ inner S := by
   by_contra hout
   have hodd : Odd (Nat.card (Outer S)) := by
-    rw [@Sporadic.J4Schreier.card_outer_congr S Sporadic.J4.J _ (Subgroup.toGroup _)
+    rw [@RankThree.PartOne.card_outer_eq_of_mulEquiv S Sporadic.J4.J _ (Subgroup.toGroup _)
       (e.trans (Sporadic.J4.seedEquiv Sporadic.J4.j4Facts.mat))]
     exact Sporadic.J4Schreier.CTU_J4_outer_automorphism_group_odd_order
   have hq2 : (QuotientGroup.mk α : Outer S) ^ 2 = 1 := by
@@ -96,8 +87,8 @@ theorem exists_four_of_equiv_perm {K : Type*} [Group K] (φ : K ≃* Equiv.Perm 
 
 theorem two_pow_factorization_card_perm_ten : 2 ^ (3628800 : ℕ).factorization 2 = 256 := by
   have h : (3628800 : ℕ) = 2 ^ 8 * 14175 := by norm_num
-  rw [h, Nat.factorization_mul (by positivity) (by norm_num), Finsupp.add_apply,
-    Nat.factorization_pow, Finsupp.smul_apply, Nat.Prime.factorization_self Nat.prime_two,
+  rw [h, Nat.factorization_mul (by positivity) (by norm_num), add_apply,
+    Nat.factorization_pow, smul_apply, Nat.Prime.factorization_self Nat.prime_two,
     Nat.factorization_eq_zero_of_not_dvd (show ¬ 2 ∣ 14175 by norm_num)]
   norm_num
 

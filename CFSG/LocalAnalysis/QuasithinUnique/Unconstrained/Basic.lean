@@ -86,3 +86,59 @@ namespace A6Models
 end A6Models
 
 end CFSG.QuasithinUnique
+
+end
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator
+open CFSG.QuasithinUnique
+open CFSG.QuasithinUnique.A6Models
+open Equiv
+set_option maxRecDepth 100000
+
+public theorem _root_.CFSG.QuasithinUnique.A6Fusion.tAdd_memA : tAdd ∈ autA6 := Subgroup.subset_closure (by simp)
+
+end CFSG.HardMathSupport.Solomon.Coordinator
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator
+open CFSG.QuasithinUnique
+open CFSG.QuasithinUnique.A6Models
+open Equiv
+set_option maxRecDepth 100000
+
+public theorem _root_.CFSG.QuasithinUnique.A6Fusion.tSq_memA : tSq ∈ autA6 := Subgroup.subset_closure (by simp)
+
+end CFSG.HardMathSupport.Solomon.Coordinator
+
+namespace CFSG.QuasithinUnique.A6Fusion
+open Equiv
+open A6Models
+
+public theorem _root_.CFSG.QuasithinUnique.Out21.A6.tSq_mem_psl29 : tSq ∈ psl29 :=
+  Subgroup.subset_closure (Set.mem_insert_of_mem _ (Set.mem_insert _ _))
+
+end CFSG.QuasithinUnique.A6Fusion
+
+namespace CFSG.QuasithinUnique.A6Fusion
+open Equiv
+open A6Models
+
+public theorem tInv_mem : tInv ∈ psl29 :=
+  Subgroup.subset_closure (Set.mem_insert_of_mem _ (Set.mem_insert_of_mem _ rfl))
+
+end CFSG.QuasithinUnique.A6Fusion
+
+namespace CFSG.QuasithinUnique.A6Fusion
+open Equiv
+open A6Models
+
+public theorem _root_.CFSG.QuasithinUnique.Out21.A6.tAdd_mem_psl29 : tAdd ∈ psl29 := Subgroup.subset_closure (Set.mem_insert _ _)
+
+end CFSG.QuasithinUnique.A6Fusion
+
+namespace CFSG.QuasithinUnique.DoubleA3
+
+public theorem tMul_mem : A6Models.tMul ∈ A6Models.autA6 := by
+  unfold A6Models.autA6
+  exact Subgroup.subset_closure (by simp)
+
+end CFSG.QuasithinUnique.DoubleA3

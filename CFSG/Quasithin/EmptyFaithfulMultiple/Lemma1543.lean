@@ -97,19 +97,12 @@ section Main
 
 variable {G : Type} [Group G] [Finite G] {T : Subgroup G}
 
-omit [Finite G] in
-private theorem le_centralizer_omegaOneCenter (T : Subgroup G) :
-    T ≤ Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) :=
-  Subgroup.le_centralizer_iff.mp
-    (((Subgroup.closure_le _).mpr fun _ hz => hz.1 :
-      quasithinOmegaOneCenter T ≤ T ⊓ Subgroup.centralizer (T : Set G)).trans inf_le_right)
-
 theorem commutator_ne_bot_of_isUniqueM (hyp : MultipleCentralizerHypothesis G T)
     {X M : Subgroup G} (hM : IsUniqueM (X ⊔ T) M) : ⁅quasithinOmegaOneCenter T, X⁆ ≠ ⊥ := by
   intro h
   obtain ⟨M₁, M₂, hne, hM₁, hM₂, hC₁, hC₂⟩ := hyp.two_centralizer_maximal
   have hXC : X ⊔ T ≤ Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) := by
-    refine sup_le ?_ (le_centralizer_omegaOneCenter T)
+    refine sup_le ?_ (H13.A5.T_le_centralizer_omegaOneCenter T)
     rw [Subgroup.commutator_comm, Subgroup.commutator_eq_bot_iff_le_centralizer] at h
     exact h
   exact hne ((hM.2 M₁ ⟨hM₁, hXC.trans hC₁⟩).trans (hM.2 M₂ ⟨hM₂, hXC.trans hC₂⟩).symm)
@@ -146,7 +139,7 @@ theorem eq_five_of_isUniqueM (hyp : MultipleCentralizerHypothesis G T) (h4 : Stm
       ((conjClosure_le_centerOf_pCoreOf M T' hTM hMc hZ).1.trans inf_le_left)
   have hO2V : pCoreOf 2 X ≤ Subgroup.centralizer (V : Set G) := by
     have h1 : pCoreOf 2 X ≤ pCoreOf 2 (X ⊔ T) := A4.pCoreOf_le_of_subnormal 2
-      (A4.subnormal_of_normal le_sup_left (Subgroup.normal_subgroupOf_of_le_normalizer hXN))
+      (A3.subnormal_of_normal le_sup_left (Subgroup.normal_subgroupOf_of_le_normalizer hXN))
     intro y hy
     rw [Subgroup.mem_centralizer_iff]
     intro v hv
@@ -175,7 +168,7 @@ theorem eq_five_of_isUniqueM (hyp : MultipleCentralizerHypothesis G T) (h4 : Stm
     obtain ⟨x, hx, t, ht, rfl⟩ := hd'
     obtain ⟨k, hk⟩ := hyp.sylow.1 ⟨t, ht⟩
     have hk' : t ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-    obtain ⟨x', hx', he⟩ := A4.exists_pow_mul_eq hx (hX.2.1 ht) (2 ^ k)
+    obtain ⟨x', hx', he⟩ := GroupTheory.CoprimeActionSupport.exists_pow_eq_mul_pow hx (hX.2.1 ht) (2 ^ k)
     rw [hk', mul_one] at he
     have hx'V : x' ∈ Subgroup.centralizer (V : Set G) := he ▸ Subgroup.pow_mem _ hdV _
     obtain ⟨m, hm⟩ := pCoreOf_isPGroup 2 X ⟨x', hXV ⟨hx', hx'V⟩⟩
@@ -258,7 +251,7 @@ theorem eq_five_of_isUniqueM (hyp : MultipleCentralizerHypothesis G T) (h4 : Stm
       Subtype.ext (by simpa using congrArg Subtype.val hk)
     have htX : conjAct V ⟨t, hTVN ht⟩ ∈ Subgroup.normalizer (X₁ : Set (MulAut V)) :=
       hXbN ⟨⟨t, hTVN ht⟩, Subgroup.mem_subgroupOf.mpr (le_sup_right (a := X) ht), rfl⟩
-    obtain ⟨x', hx', hxe⟩ := A4.exists_pow_mul_eq
+    obtain ⟨x', hx', hxe⟩ := GroupTheory.CoprimeActionSupport.exists_pow_eq_mul_pow
       (⟨⟨x, hXVN hx⟩, Subgroup.mem_subgroupOf.mpr hx, rfl⟩ : conjAct V ⟨x, hXVN hx⟩ ∈ X₁)
       htX (2 ^ k)
     refine ⟨k, ?_⟩
@@ -292,7 +285,7 @@ theorem isSmallXiF_of_commutator_ne_bot (hyp : MultipleCentralizerHypothesis G T
   have hXc : IsXClass X := ⟨hXne, hX.1, A4.charTwo_of_normal le_sup_left hXN hXTc⟩
   refine ⟨hX, hXc, ?_⟩
   have hsub : IsSubnormal X (X ⊔ T) :=
-    A4.subnormal_of_normal le_sup_left (Subgroup.normal_subgroupOf_of_le_normalizer hXN)
+    A3.subnormal_of_normal le_sup_left (Subgroup.normal_subgroupOf_of_le_normalizer hXN)
   refine (a4_9 hXc hsub).mp fun h => hZX (le_bot_iff.mp (h ▸ Subgroup.commutator_mono ?_ le_rfl))
   have hZc := omegaOneCenter_le_centerOf_pCoreOf (X ⊔ T) T' hTXT hXTc
   rw [hT'c] at hZc

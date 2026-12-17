@@ -14,15 +14,6 @@ open CFSG.LieType.Universal CFSG.LieType.RootSystem CFSG.Assembly.LowTwoRank CFS
 
 universe w
 
-theorem statedClassicalModel_of_mulEquiv {G G' : Type} [Group G] [Group G'] (e : G ≃* G')
-    {t : StatedLieTag} {n p f : ℕ} (h : StatedClassicalModel G t n p f) :
-    StatedClassicalModel G' t n p f :=
-  CFSG.Open.StatedAPI.statedClassicalModel_of_mulEquiv e h
-
-theorem lieModel_of_mulEquiv {G G' : Type} [Group G] [Group G'] (e : G ≃* G')
-    {t : StatedLieTag} {n p f : ℕ} (h : LieModel G t n p f) : LieModel G' t n p f :=
-  CFSG.Blueprint.LieModel.of_mulEquiv e h
-
 noncomputable def centerQuotientEquivOfSurjective {K G : Type*} [Group K] [Group G]
     (ψ : K →* G) (hsurj : Function.Surjective ψ) (hker : ψ.ker ≤ Subgroup.center K)
     (hZ : Subgroup.center G = (Subgroup.center K).map ψ) :
@@ -84,7 +75,7 @@ theorem curtisTitsConclusion_of {K : Type} [Group K] {D : UniversalRootDatum K}
     obtain ⟨ψ, hψ, hsurj, hker, hGq, hZ, hiso⟩ :=
       recognition_of_isUniversalCompletion hgen hK hU1 φ hφ hGgen hnt
     exact ⟨ψ, hψ, hsurj, hker, hGq, hZ, hiso,
-      lieModel_of_mulEquiv (centerQuotientEquivOfSurjective ψ hsurj hker hZ) hmodel⟩
+      LieModel.of_mulEquiv (centerQuotientEquivOfSurjective ψ hsurj hker hZ) hmodel⟩
   · intro G _ M hMgen ψ hψ
     exact exists_surjective_ker_le_center_of_isUniversalCompletion hgen hK hU1
       (exists_leviAmalgam_ne_bot hext hrank) M hMgen ψ hψ

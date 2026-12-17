@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.W172ModHyp
 public import CFSG.LocalAnalysis.WeakClosure81.W172ModHeis
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -12,51 +13,13 @@ open scoped commutatorElement
 
 variable {W : Type} [AddCommGroup W] [Module (ZMod 2) W] [Finite W]
 
-private lemma w172_cls_mem_sup_comm {G : Type*} [Group G] {H K : Subgroup G}
-    (hcomm : ∀ a ∈ H, ∀ b ∈ K, a * b = b * a) {x : G} (hx : x ∈ H ⊔ K) :
-    ∃ h ∈ H, ∃ k ∈ K, h * k = x := by
-  rw [Subgroup.sup_eq_closure] at hx
-  induction hx using Subgroup.closure_induction with
-  | mem y hy =>
-      rcases hy with hy | hy
-      · exact ⟨y, hy, 1, K.one_mem, mul_one y⟩
-      · exact ⟨1, H.one_mem, y, hy, one_mul y⟩
-  | one => exact ⟨1, H.one_mem, 1, K.one_mem, mul_one 1⟩
-  | mul a b ha hb iha ihb =>
-      obtain ⟨h₁, hh₁, k₁, hk₁, rfl⟩ := iha
-      obtain ⟨h₂, hh₂, k₂, hk₂, rfl⟩ := ihb
-      refine ⟨h₁ * h₂, H.mul_mem hh₁ hh₂, k₁ * k₂, K.mul_mem hk₁ hk₂, ?_⟩
-      have e3 : (h₁ * h₂) * (k₁ * k₂) = h₁ * (h₂ * k₁) * k₂ := by group
-      have e2 : h₁ * (h₂ * k₁) * k₂ = h₁ * (k₁ * h₂) * k₂ := by
-        rw [hcomm h₂ hh₂ k₁ hk₁]
-      have e1 : h₁ * (k₁ * h₂) * k₂ = (h₁ * k₁) * (h₂ * k₂) := by group
-      exact e3.trans (e2.trans e1)
-  | inv a ha iha =>
-      obtain ⟨h, hh, k, hk, rfl⟩ := iha
-      refine ⟨h⁻¹, H.inv_mem hh, k⁻¹, K.inv_mem hk, ?_⟩
-      calc h⁻¹ * k⁻¹ = k⁻¹ * h⁻¹ := hcomm h⁻¹ (H.inv_mem hh) k⁻¹ (K.inv_mem hk)
-        _ = (h * k)⁻¹ := (mul_inv_rev h k).symm
-
-omit [Finite W] in
-private lemma w172_cls_maxsub {p : ℕ} (hp : p.Prime) {A K M : Subgroup (LGL 2 W)}
-    (hK : K.relIndex A = p) (hKM : K ≤ M) (hMA : M ≤ A) (hne : M ≠ K) : M = A := by
-  have h1 := Subgroup.relIndex_mul_relIndex K M A hKM hMA
-  have hne1 : K.relIndex M ≠ 1 := fun h =>
-    hne (le_antisymm (Subgroup.relIndex_eq_one.mp h) hKM)
-  have hdvd : K.relIndex M ∣ p := ⟨M.relIndex A, by rw [← hK, ← h1]⟩
-  have hKMp : K.relIndex M = p := (hp.eq_one_or_self_of_dvd _ hdvd).resolve_left hne1
-  rw [hKMp, hK] at h1
-  have h2 : M.relIndex A = 1 :=
-    Nat.eq_of_mul_eq_mul_left hp.pos (by rw [mul_one]; exact h1)
-  exact le_antisymm hMA (Subgroup.relIndex_eq_one.mp h2)
-
 omit [Finite W] in
 private lemma w172_cls_decomp {p : ℕ} (hp : p.Prime) {A K : Subgroup (LGL 2 W)}
     {z c : LGL 2 W} (hAcomm : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a) (hAK : K ≤ A) (hzA : z ∈ A)
     (hsup : A = K ⊔ Subgroup.zpowers z) (hc : c ∈ A) (hz : z ^ p = 1) :
     ∃ k ∈ K, ∃ i : ℕ, c = k * z ^ i := by
   have hczp : c ∈ K ⊔ Subgroup.zpowers z := hsup ▸ hc
-  obtain ⟨k, hk, w, hw, hkw⟩ := w172_cls_mem_sup_comm
+  obtain ⟨k, hk, w, hw, hkw⟩ := mem_sup_of_comm
     (H := K) (K := Subgroup.zpowers z)
     (fun a ha b hb => hAcomm a (hAK ha) b (Subgroup.zpowers_le_of_mem hzA hb)) hczp
   obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.mp hw
@@ -196,7 +159,7 @@ private lemma w172_cls_good {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   have hzpow : z ^ p = 1 := hZexp z hzZ
   have hsup : Z = κ.1 ⊔ Subgroup.zpowers z := by
     symm
-    refine w172_cls_maxsub hp hκrel le_sup_left ?_ ?_
+    refine w172_maxsub hp hκrel le_sup_left ?_ ?_
     · exact sup_le hκZ (Subgroup.zpowers_le_of_mem hzZ)
     · intro h
       exact hzκ (h ▸ Subgroup.mem_sup_right (Subgroup.mem_zpowers z))
@@ -209,7 +172,7 @@ private lemma w172_cls_good {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
       _ = y (z u) := rfl
   have hfix : ∀ u ∈ X, z u = u → u = 0 := by
     intro u hu hzu
-    exact w172_X_fixed_eq_zero hp hp2 hZcomm hZexp κ.2 hzZ hzκ hu hzu
+    exact w172_fixed_eq_zero hp hp2 hZcomm hZexp κ.2 hzZ hzκ hu hzu
   have hcls : ∀ y ∈ Y, ∀ x ∈ Y, ∃ i : ℕ, ∀ u ∈ X,
       (y * x * y⁻¹ * x⁻¹) u = (z ^ i) u := by
     intro y hy x hx
@@ -269,7 +232,7 @@ private lemma w172_cls_good {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
         exact htriv y hy x hx u hu
       obtain ⟨u, hu, hu0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hX
       have hzu := (hZker hzZ).2 u hu
-      exact hu0 (w172_X_fixed_eq_zero hp hp2 hZcomm hZexp κ.2 hzZ hzκ hu hzu)
+      exact hu0 (w172_fixed_eq_zero hp hp2 hZcomm hZexp κ.2 hzZ hzκ hu hzu)
     refine ⟨w, hwcard, ?_, ?_, ?_, ?_⟩
     · intro h; exact absurd h hX
     · intro h0
@@ -313,7 +276,7 @@ private lemma w172_cls_kappa_moves {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   have hzpow : z ^ p = 1 := hZexp z hzZ
   have hsup : Z = κ.1 ⊔ Subgroup.zpowers z := by
     symm
-    refine w172_cls_maxsub hp hκrel le_sup_left ?_ ?_
+    refine w172_maxsub hp hκrel le_sup_left ?_ ?_
     · exact sup_le hκZ (Subgroup.zpowers_le_of_mem hzZ)
     · intro h
       exact hzκ (h ▸ Subgroup.mem_sup_right (Subgroup.mem_zpowers z))
@@ -326,7 +289,7 @@ private lemma w172_cls_kappa_moves {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
       _ = y (z u) := rfl
   have hfix : ∀ u ∈ X, z u = u → u = 0 := by
     intro u hu hzu
-    exact w172_X_fixed_eq_zero hp hp2 hZcomm hZexp κ.2 hzZ hzκ hu hzu
+    exact w172_fixed_eq_zero hp hp2 hZcomm hZexp κ.2 hzZ hzκ hu hzu
   have hcls : ∀ y ∈ Y, ∀ x ∈ Y, ∃ i : ℕ, ∀ u ∈ X,
       (y * x * y⁻¹ * x⁻¹) u = (z ^ i) u := by
     intro y hy x hx
@@ -398,7 +361,7 @@ theorem w172_cls_exists_moving {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   have hUY : ∀ (κ : {κ : Subgroup (LGL 2 W) // W172Hyp p Z κ}),
       ∀ y ∈ Y, ∀ u ∈ w172X Z κ.1, y u ∈ w172X Z κ.1 := by
     intro κ y hy u hu
-    exact w172_map_X_of_commute κ.2.1 (fun aa haa => hZcent aa haa y hy) hu
+    exact w172_map_X κ.2.1 (fun aa haa => hZcent aa haa y hy) hu
   have hUY' : ∀ (κ : {κ : Subgroup (LGL 2 W) // W172Hyp p (⁅Y, Y⁆) κ}),
       ∀ y ∈ Y, ∀ u ∈ w172X (⁅Y, Y⁆) κ.1, y u ∈ w172X (⁅Y, Y⁆) κ.1 := hUY
   let R : {κ : Subgroup (LGL 2 W) // W172Hyp p Z κ} → Subgroup (LGL 2 W) :=
@@ -469,7 +432,7 @@ theorem w172_cls_exists_moving {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     obtain ⟨u, hu, hu0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hX
     have hgu : g * x * g⁻¹ * x⁻¹ = ⁅g, x⁆ := (commutatorElement_def g x).symm
     have hfixu : ⁅g, x⁆ u = u := by rw [← hgu]; exact htriv u hu
-    exact hu0 (w172_X_fixed_eq_zero hp hp2 hZcomm hZexp hκ hcZ hcκ hu hfixu)
+    exact hu0 (w172_fixed_eq_zero hp hp2 hZcomm hZexp hκ hcZ hcκ hu hfixu)
   have hprod := Subgroup.relIndex_iInf_le (f := R) (L := Y)
   rw [hInf, hrelY] at hprod
   have hprod2 : p ^ a ≤ p ^ (∑ κ : {κ : Subgroup (LGL 2 W) // W172Hyp p Z κ},

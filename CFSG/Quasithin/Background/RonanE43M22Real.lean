@@ -39,7 +39,7 @@ theorem m22_hL6 : Subgroup.closure {g | g ∈ l6Gens} ≤ Cm 3 := by
   have h5760 : cert.sizes.getD 3 0 = 5760 := rfl
   have ha := List.all_eq_true.mp incl6 3 (by simp)
   simp only [h5760, bne_self_eq_false, Bool.false_or] at ha
-  have hlen3 : 3 < (cert.tGens :: cert.lat).length := by rw [m22_len]; norm_num
+  have hlen3 : 3 < (cert.tGens :: cert.lat).length := by rw [H13.L32A.C.M22Hex.len_eq]; norm_num
   have hmem : (cert.tGens :: cert.lat)[3] ∈ cert.tGens :: cert.lat := List.getElem_mem hlen3
   have h2 : Lm 3 = (cert.tGens :: cert.lat)[3] := List.getD_eq_getElem _ _ hlen3
   show _ ≤ Subgroup.closure {g | g ∈ Lm 3}

@@ -6,6 +6,8 @@ import CFSG.HardMathSupport.Cooperstein.Proving.PCoreSup
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section9.R920OddComm
 import CFSG.LocalAnalysis.UniquenessCase.UCFront09R98W
 import CFSG.RankThree.GroupTheory.SteinbergBMCrossPrimeLocalCore
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UCFront09b
 
 public section
 
@@ -16,58 +18,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-private theorem conj_mem_pCoreOf_I9 {H : Subgroup G} {h o : G} (hh : h ∈ H)
-    (ho : o ∈ pCoreOf 2 (F09.I9 H)) : h * o * h⁻¹ ∈ pCoreOf 2 (F09.I9 H) := by
-  have hHI : H ≤ normalizer (F09.I9 H : Set G) :=
-    CFSG.RankThree.GroupTheory.SteinbergBM.le_normalizer_inSubgroup_pPrimeCore 3 H
-  exact CFSG.HardMathSupport.Cooperstein.Proving.conj_mem_pCoreOf (hHI hh) ho
-
-private theorem eq_one_of_conj_eq_mul {K : Type} [Group K] {u v w : K} {m n : ℕ}
-    (h : u * v * u⁻¹ = v * w) (hwu : Commute w u) (hwv : Commute w v) (hm : Commute (u ^ m) v)
-    (hn : v ^ n = 1) (hmn : m.Coprime n) : w = 1 := by
-  have key : ∀ k : ℕ, u ^ k * v * (u ^ k)⁻¹ = v * w ^ k := by
-    intro k
-    induction k with
-    | zero => simp
-    | succ k ih =>
-      have e1 : u * w ^ k * u⁻¹ = w ^ k := by
-        rw [← (hwu.pow_left k).eq, mul_inv_cancel_right]
-      calc u ^ (k + 1) * v * (u ^ (k + 1))⁻¹ = u * (u ^ k * v * (u ^ k)⁻¹) * u⁻¹ := by group
-        _ = u * v * u⁻¹ * (u * w ^ k * u⁻¹) := by rw [ih]; group
-        _ = v * w ^ (k + 1) := by rw [h, e1]; group
-  have hwm : w ^ m = 1 := by
-    have h1 := key m
-    rw [hm.eq, mul_inv_cancel_right] at h1
-    exact mul_left_cancel (h1.symm.trans (mul_one v).symm)
-  have hwn : w ^ n = 1 := by
-    have h1 : (v * w) ^ n = 1 := by
-      rw [← h, conj_pow, hn, mul_one, mul_inv_cancel]
-    rwa [hwv.symm.mul_pow, hn, one_mul] at h1
-  have hd : orderOf w ∣ Nat.gcd m n :=
-    Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one hwm) (orderOf_dvd_of_pow_eq_one hwn)
-  rwa [hmn.gcd_eq_one, Nat.dvd_one, orderOf_eq_one_iff] at hd
-
-private theorem mk_mul_mk_comm {K : Type} [Group K] {N O T : Subgroup K} [O.Normal]
-    (hT : ∀ y ∈ T, ∀ i ∈ N, y * i * y⁻¹ * i⁻¹ ∈ O) {x a : K} {m : ℕ} (hx : x ∈ T) (ha : a ∈ T)
-    (hxm : x ^ m ∈ N) (ha7 : a ^ 7 = 1) (hm : m.Coprime 7) (hj : a⁻¹ * (x * a * x⁻¹) ∈ N) :
-    QuotientGroup.mk' O a * QuotientGroup.mk' O x =
-      QuotientGroup.mk' O x * QuotientGroup.mk' O a := by
-  have hc : ∀ y ∈ T, ∀ i ∈ N, Commute (QuotientGroup.mk' O i) (QuotientGroup.mk' O y) := by
-    intro y hy i hi
-    have h1 : y * i * y⁻¹ * i⁻¹ ∈ (QuotientGroup.mk' O).ker := by
-      rw [QuotientGroup.ker_mk']
-      exact hT y hy i hi
-    rw [MonoidHom.mem_ker] at h1
-    simp only [map_mul, map_inv] at h1
-    exact (mul_inv_eq_iff_eq_mul.1 (mul_inv_eq_one.1 h1)).symm
-  have hw := eq_one_of_conj_eq_mul (u := QuotientGroup.mk' O x) (v := QuotientGroup.mk' O a)
-    (w := QuotientGroup.mk' O (a⁻¹ * (x * a * x⁻¹))) (m := m) (n := 7)
-    (by simp only [map_mul, map_inv]; group) (hc x hx _ hj) (hc a ha _ hj)
-    (by rw [← map_pow]; exact hc a ha _ hxm) (by rw [← map_pow, ha7, map_one]) hm
-  simp only [map_mul, map_inv] at hw
-  exact eq_mul_inv_iff_mul_eq.1 (inv_mul_eq_one.1 hw)
-
 namespace Slice
 
 variable {D : Data G} {L D₃ Y H : Subgroup G} {q : ℕ}
@@ -77,7 +27,7 @@ theorem mul_mul_inv_mul_inv_mem_pCoreOf (S : Slice D L D₃ Y H q) (h17 : F09.I9
     y * i * y⁻¹ * i⁻¹ ∈ pCoreOf 2 (F09.I9 H) := by
   have hHI : H ≤ normalizer (F09.I9 H : Set G) :=
     CFSG.RankThree.GroupTheory.SteinbergBM.le_normalizer_inSubgroup_pPrimeCore 3 H
-  have hXH : Opp 3 Y ≤ H := (opp_le 3 Y).trans S.Y_le_H
+  have hXH : Opp 3 Y ≤ H := (F09.opp_le_self 3 Y).trans S.Y_le_H
   have hI3 : ¬ 3 ∣ Nat.card (F09.I9 H) := by
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).1
@@ -124,9 +74,9 @@ theorem mem_wbar9_of_mem_centralizer (S : Slice D L D₃ Y H q)
   obtain ⟨A, hAX, hAc, hAD⟩ := S.exists_le_opp_card_eq_img9_eq (p := 7) (by norm_num)
     (by norm_num) (IsPGroup.of_card (n := 1) (by rw [hAb, pow_one])) hAbX
   rw [hAb] at hAc
-  have hAH : A ≤ H := hAX.trans ((opp_le 3 Y).trans S.Y_le_H)
+  have hAH : A ≤ H := hAX.trans ((F09.opp_le_self 3 Y).trans S.Y_le_H)
   have hNA : normalizer (A : Set G) ≤ D.M :=
-    hN A (hAX.trans (opp_le 3 Y)) (by rw [hAc]; norm_num) (by rw [hAc]; decide)
+    hN A (hAX.trans (F09.opp_le_self 3 Y)) (by rw [hAc]; norm_num) (by rw [hAc]; decide)
   have hPc : Nat.card (A.subgroupOf H) = 7 := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAH).toEquiv, hAc]
   have hP7 : IsPGroup 7 (A.subgroupOf H) := IsPGroup.of_card (n := 1) (by rw [hPc, pow_one])
@@ -203,8 +153,8 @@ theorem false_of_genSeven (S : Slice D L D₃ Y H q)
       normalizer (A : Set G) ≤ D.M)
     (h92L : H = F09.L9 Y H ⊔ (H ⊓ D.M)) (h17 : F09.I9 H ≤ D.M)
     (hgen : GenSeven (F09.Lbar9 Y H) (xbar9 Y H)) : False := by
-  have hXH : Opp 3 Y ≤ H := (opp_le 3 Y).trans S.Y_le_H
-  have hXM : Opp 3 Y ≤ H ⊓ D.M := le_inf hXH ((opp_le 3 Y).trans S.Y_le_M)
+  have hXH : Opp 3 Y ≤ H := (F09.opp_le_self 3 Y).trans S.Y_le_H
+  have hXM : Opp 3 Y ≤ H ⊓ D.M := le_inf hXH ((F09.opp_le_self 3 Y).trans S.Y_le_M)
   have hle : F09.img9 H (Opp 3 Y) ≤ F09.img9 H (H ⊓ D.M) :=
     Subgroup.map_mono fun y hy => hXM hy
   have hXW : xbar9 Y H ≤ wbar9 D Y H := fun z hz =>

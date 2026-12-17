@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarNoOffenderUOSUFrame
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarNoOffenderClassical
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -22,18 +24,6 @@ section Log
 
 variable {K : Type} [Field K] {p : ℕ}
 
-theorem pow_val_inj [NeZero p] {ζ : Kˣ} (hζ : orderOf ζ = p) {a b : ZMod p}
-    (h : ζ ^ a.val = ζ ^ b.val) : a = b := by
-  rw [pow_eq_pow_iff_modEq, hζ] at h
-  rw [← ZMod.natCast_zmod_val a, ← ZMod.natCast_zmod_val b]
-  exact (ZMod.natCast_eq_natCast_iff _ _ _).mpr h
-
-theorem pow_val_add [NeZero p] {ζ : Kˣ} (hζ : orderOf ζ = p) (a b : ZMod p) :
-    ζ ^ (a + b).val = ζ ^ a.val * ζ ^ b.val := by
-  have e := pow_mod_orderOf ζ (a.val + b.val)
-  rw [hζ] at e
-  rw [ZMod.val_add, e, pow_add]
-
 theorem pow_val_mul [NeZero p] {ζ : Kˣ} (hζ : orderOf ζ = p) (a b : ZMod p) :
     ζ ^ (a * b).val = (ζ ^ b.val) ^ a.val := by
   have e := pow_mod_orderOf ζ (a.val * b.val)
@@ -42,7 +32,7 @@ theorem pow_val_mul [NeZero p] {ζ : Kˣ} (hζ : orderOf ζ = p) (a b : ZMod p) 
 
 theorem pow_val_sub [NeZero p] {ζ : Kˣ} (hζ : orderOf ζ = p) (a b : ZMod p) :
     ζ ^ (a - b).val = ζ ^ a.val / ζ ^ b.val := by
-  rw [eq_div_iff_mul_eq', ← pow_val_add hζ, sub_add_cancel]
+  rw [eq_div_iff_mul_eq', ← NoOffPSLRest.pow_val_add hζ, sub_add_cancel]
 
 theorem exists_pow_val_eq [Fact p.Prime] {ζ : Kˣ} (hζ : orderOf ζ = p) {u : Kˣ}
     (hu : u ^ p = 1) : ∃ k : ZMod p, ζ ^ k.val = u := by
@@ -69,16 +59,13 @@ theorem pow_dlog [Fact p.Prime] {ζ : Kˣ} (hζ : orderOf ζ = p) {u : Kˣ} (hu 
   split_ifs
   exact h.choose_spec
 
-theorem pow_eq_one_of_orderOf {ζ : Kˣ} (hζ : orderOf ζ = p) : ζ ^ p = 1 :=
-  hζ ▸ pow_orderOf_eq_one ζ
-
 theorem pow_pow_eq_one {ζ : Kˣ} (hζ : orderOf ζ = p) (k : ℕ) : (ζ ^ k) ^ p = 1 := by
-  rw [← pow_mul, mul_comm, pow_mul, pow_eq_one_of_orderOf hζ, one_pow]
+  rw [← pow_mul, mul_comm, pow_mul, zeta_pow_eq_one hζ, one_pow]
 
 theorem dlog_pow [Fact p.Prime] {ζ : Kˣ} (hζ : orderOf ζ = p) (k : ZMod p) :
     dlog p ζ (ζ ^ k.val) = k := by
   have : NeZero p := ⟨(Fact.out : p.Prime).ne_zero⟩
-  exact pow_val_inj hζ (pow_dlog hζ (pow_pow_eq_one hζ k.val))
+  exact eq_of_pow_val_eq hζ (pow_dlog hζ (pow_pow_eq_one hζ k.val))
 
 end Log
 
@@ -101,7 +88,7 @@ theorem exists_eq_mul_of_coordOf [Fact p.Prime] {ζ : Kˣ} (hζ : orderOf ζ = p
   have : NeZero p := ⟨(Fact.out : p.Prime).ne_zero⟩
   refine ⟨d 0 * ζ ^ c.val / d' 0, fun i => ?_⟩
   have e := pow_coordOf hζ hd i
-  rw [h i, pow_val_add hζ, pow_coordOf hζ hd' i, eq_div_iff_mul_eq'] at e
+  rw [h i, NoOffPSLRest.pow_val_add hζ, pow_coordOf hζ hd' i, eq_div_iff_mul_eq'] at e
   rw [← e]
   simp only [div_eq_mul_inv]
   ac_rfl
@@ -123,7 +110,7 @@ theorem exists_map_zeta [Fact p.Prime] {ζ : Kˣ} (hζ : orderOf ζ = p) (θ : K
     ∃ s : ZMod p, s ≠ 0 ∧ Units.map (θ : K →* K) ζ = ζ ^ s.val := by
   have hp : p.Prime := Fact.out
   have h1 : (Units.map (θ : K →* K) ζ) ^ p = 1 := by
-    rw [← map_pow, pow_eq_one_of_orderOf hζ, map_one]
+    rw [← map_pow, zeta_pow_eq_one hζ, map_one]
   obtain ⟨s, hs⟩ := exists_pow_val_eq hζ h1
   refine ⟨s, fun h0 => ?_, hs.symm⟩
   rw [h0, ZMod.val_zero, pow_zero] at hs
@@ -307,7 +294,7 @@ theorem prod_pow_val_eq_one [NeZero p] {ζ : Kˣ} (hζ : orderOf ζ = p) (v : Fi
     simp only [ZMod.natCast_zmod_val]
     exact hv
   obtain ⟨k, hk⟩ := hdvd
-  rw [hk, pow_mul, pow_eq_one_of_orderOf hζ, one_pow]
+  rw [hk, pow_mul, zeta_pow_eq_one hζ, one_pow]
 
 include h in
 theorem exists_mem_coordOf_eq [Fact p.Prime] (hn : 4 ≤ m + 1)
@@ -394,7 +381,7 @@ theorem exists_conj_relation (hn : 4 ≤ m + 1) {ψ : SU (unitaryInvolution K 2 
         InnerDiagA.diagGL (fun i => Units.map (θ : K →* K) (torusDiag ψ Q b i)) =
       InnerDiagA.diagGL (fun i => torusDiag ψ Q (g⁻¹ * b * g) i * c) *
         (Q * (A : GL (Fin (m + 1)) K) * (glAut θ Q)⁻¹) := by
-  have hb' : g⁻¹ * b * g ∈ Bs := inv_mul_mul_mem_of_mem_normalizer hgB hb
+  have hb' : g⁻¹ * b * g ∈ Bs := conj_inv_mem_of_mem_normalizer hgB hb
   set X := LinFusion.ggFrameDiag Q (torusDiag ψ Q b) with hX
   set X' := LinFusion.ggFrameDiag Q (torusDiag ψ Q (g⁻¹ * b * g)) with hX'
   have hp := torusDiag_spec (hBQ hb)

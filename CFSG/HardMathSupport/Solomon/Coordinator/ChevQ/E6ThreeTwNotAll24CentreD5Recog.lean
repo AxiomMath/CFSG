@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalInvolution.ModelFacts.OrthAutMinus
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.CompsPTwoDChainE
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -33,7 +36,7 @@ theorem center_spinGroup_quadMinus_pow_four {F : Type} [Field F] [Finite F] {n :
     (minusPair F b c (⟨0, by omega⟩ : Fin (n - 1)))
   have hd2 : d * d = 1 := by
     have h := map_spinAction (quadMinus n F b c) x v₀
-    rw [hd, map_smul_eq_sq] at h
+    rw [hd, ClassicalGroups.Orthogonal.map_smul_eq_sq] at h
     have h' : (d ^ 2 - 1) * (quadMinus n F b c) v₀ = 0 := by rw [sub_mul, h, one_mul, sub_self]
     linear_combination (mul_eq_zero.mp h').resolve_right hv₀
   have := isCentral_cliffordAlgebra_quadMinus n b c hirr
@@ -107,7 +110,7 @@ theorem strongModel_of_chain {k : Type} [Field k] {G : Type} [Group G] {n p f : 
           ρ i A := by
     intro i hi A B
     rw [phi_usbSL ι _ Φ hΦ0 hΦ2]
-    exact mul_comm_of_mul
+    exact comm_mul_of
       (hcomm i (n - 2) (by omega) (by omega) (by omega) (by simp only [dEdge]; omega)
         (by simp only [dEdge]; omega) _ _)
       (hcomm i (n - 1) (by omega) (by omega) (by omega) (by simp only [dEdge]; omega)
@@ -244,7 +247,7 @@ theorem strongModel_of_chain_even {k : Type} [Field k] {G : Type} [Group G] {n f
           (usbSL σ₀.toRingHom (CompsPTwoDPairE.σσ' D) B)) * ρ i A := by
     intro i hi A B
     rw [CompsPTwoDChain.phi_usbSL ι _ Φ hΦ0 hΦ2]
-    exact CompsPTwoDChain.mul_comm_of_mul
+    exact comm_mul_of
       (hcomm i (n - 2) (by omega) (by omega) (by omega)
         (by simp only [CompsPTwoDChain.dEdge]; omega)
         (by simp only [CompsPTwoDChain.dEdge]; omega) _ _)
@@ -357,7 +360,7 @@ theorem strongModel_of_chain_even {k : Type} [Field k] {G : Type} [Group G] {n f
     have hnV : ¬ (⟨n - 2, by omega⟩ : Fin (n - 1)).val + 2 < n := by
       show ¬ n - 2 + 2 < n
       omega
-    rw [CompsPTwoDChain.map_codRestrict_eq_subgroupOf']
+    rw [map_codRestrict_eq]
     simp only [hU, hnodeG, ite_eq_right hnV]
     congr 1
     rw [← MonoidHom.range_comp]

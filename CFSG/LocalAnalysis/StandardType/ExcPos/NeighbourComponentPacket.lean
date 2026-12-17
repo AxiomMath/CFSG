@@ -16,7 +16,6 @@ import CFSG.Dihedral.DihedralFusionPrefixes
 import CFSG.HardMathSupport.Solomon.Coordinator.B3FamPC
 import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma28
 import CFSG.HardMathSupport.Solomon.LocalBalance.Sec5Statements
-import CFSG.LargeExtraspecial.OrthoF2
 import CFSG.LargeExtraspecial.S2Basic
 import CFSG.LargeExtraspecial.S5Defs
 import CFSG.LocalAnalysis.AGLEmbedding.CaseThreeFamilies
@@ -186,12 +185,12 @@ private theorem ukPk6_map_J_eq_map_K {K : Subgroup X}
   have hJ' := P.attach_J
   by_contra hne
   have hcomm : ⁅(J.subgroupOf G₀).map P.η, (K.subgroupOf G₀).map P.η⁆ = ⊥ :=
-    commutator_eq_bot_of_isComponentOf_ne_of_finite
+    HardMathSupport.Dickson.Sec6.Up34Exc.commute_of_isComponentOf_ne_fin
       (CFSG.Assembly.isComponentOf_iff_open.mp hJ')
       (CFSG.Assembly.isComponentOf_iff_open.mp hK') hne
   have hperf : ⁅(J.subgroupOf G₀).map P.η, (J.subgroupOf G₀).map P.η⁆ =
       (J.subgroupOf G₀).map P.η :=
-    CFSG.StandardType.TableCRes.tcCommutator_self_of_isQuasisimple hJ'.2.2
+    commutator_self_eq_of_isQuasisimple hJ'.2.2
   have hbot : (J.subgroupOf G₀).map P.η = ⊥ := by
     rw [← hperf]
     exact le_bot_iff.mp ((Subgroup.commutator_mono le_rfl hJK').trans hcomm.le)
@@ -218,17 +217,17 @@ theorem eq_J_of_map_le_rootSpan_rootsJ
       (P.Δ.Γ ⊓ Subgroup.centralizer
         ({rootDiagUnit τ (P.coord x), rootDiagUnit τ (P.coord P.d)} :
           Set (ModGL τ (ExcOmega f)))) :=
-    CFSG.LocalAnalysis.ComponentInitial.isComponentOf_of_le hK' hK'le
+    Assembly.IsComponentOf.of_le_of_le hK' hK'le
       (inf_le_inf_left _ (P.centralizer_pair_le_centralizer_coord hDB he))
   have hmap : (J.subgroupOf G₀).map P.η = (K.subgroupOf G₀).map P.η :=
     ukPk6_map_J_eq_map_K (P := P) (K := K) hK'comp
       (Subgroup.map_mono (Subgroup.comap_mono hJK))
   have hJG : J ≤ G₀ := hJ.1.trans inf_le_left
   have hJperf : ⁅J.subgroupOf G₀, J.subgroupOf G₀⁆ = J.subgroupOf G₀ :=
-    CFSG.StandardType.TableCRes.tcCommutator_self_of_isQuasisimple
+    commutator_self_eq_of_isQuasisimple
       ((CFSG.Assembly.IsQuasisimple.congr (Subgroup.subgroupOfEquivOfLe hJG)).mpr hJ.2.2)
   have hKperf : ⁅K.subgroupOf G₀, K.subgroupOf G₀⁆ = K.subgroupOf G₀ :=
-    CFSG.StandardType.TableCRes.tcCommutator_self_of_isQuasisimple
+    commutator_self_eq_of_isQuasisimple
       ((CFSG.Assembly.IsQuasisimple.congr (Subgroup.subgroupOfEquivOfLe hKG)).mpr hK.2.2)
   have hsub : J.subgroupOf G₀ = K.subgroupOf G₀ :=
     CFSG.StandardType.TableCRes.tcPerfect_eq_of_map_eq P.η P.ker_η hJperf hKperf hmap

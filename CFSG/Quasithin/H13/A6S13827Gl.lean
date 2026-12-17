@@ -161,7 +161,7 @@ theorem not_Dγ_le_VH_u33 (h13315 : Stmt13_3_15)
   have hE : ∀ w : ↥(conjClosure S.V3 H), w ^ 2 = 1 := fun w => Subtype.ext (by
     rw [Subgroup.coe_pow, Subgroup.coe_one]
     exact hF.F911_3.2 w w.2)
-  obtain ⟨f₀, hf₀D, hf₀c⟩ := A6G2.exists_hom_two_of_not_mem hE
+  obtain ⟨f₀, hf₀D, hf₀c⟩ := exists_hom_two_of_not_mem hE
     (D := (F8.A₁ (fsuV1 T V) (g : G) ⊔ W).subgroupOf (conjClosure S.V3 H))
     (c := ⟨_, hcU⟩) (by rw [Subgroup.mem_subgroupOf]; exact hc)
   have h2 : Nat.card (Multiplicative (ZMod 2)) = 2 := by
@@ -202,7 +202,7 @@ theorem not_Dγ_le_VH_u33 (h13315 : Stmt13_3_15)
     rw [hF.Dγ_eq_inf_pCoreOf s]
     exact ⟨hyU, hyQ⟩
   have hyV := hDV hyD
-  have hVc : y * v = v * y := isElemAbelian_comm hF.F911_2 hyV
+  have hVc : y * v = v * y := StandardType.a8nr_comm_of_mem hF.F911_2 hyV
     (conjClosure_mono S.V3_le_V le_rfl hv)
   have hyv : y * v * y⁻¹ * v⁻¹ = 1 := by rw [hVc]; group
   set x' := f * x * f⁻¹ with hx'

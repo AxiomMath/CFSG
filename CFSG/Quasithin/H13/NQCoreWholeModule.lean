@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.NQCoreWholeModuleTools
 public import CFSG.Quasithin.SteinbergCDOddResidualModule
+import CFSG.Shared.Mathlib.LinearAlgebra.FiniteDimensional.Defs
 
 public section
 
@@ -83,7 +84,7 @@ theorem whole_module_core {X : Subgroup Q} [X.Normal] (T : Sylow 2 Q)
   have : Finite (Additive ↥V) := inferInstanceAs (Finite ↥V)
   have : FiniteDimensional (ZMod 2) (Additive ↥V) := Module.Finite.of_finite
   have : Finite (LinearMap.GeneralLinearGroup (ZMod 2) (Additive ↥V)) :=
-    SteinbergBQ.finite_generalLinearGroup
+    ComponentClassification.BMCase.finite_generalLinearGroup
   set ρ : Q →* MulAut ↥V := MulAut.conjNormal with hρ
   obtain ⟨hρsolv, -, -, -, ⟨eρ, heρ⟩⟩ := hρall ρ fun g v => rfl
   have hconj : conjGL V = (mulAutToGL V).comp ρ := rfl

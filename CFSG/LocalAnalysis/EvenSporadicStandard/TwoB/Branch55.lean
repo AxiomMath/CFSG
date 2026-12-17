@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoB.ClaimA
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -68,7 +69,7 @@ theorem Level55.mem_pair_of_central (d : Level55 G t z) {c : G} (hc : c ∈ O2In
     have : a ∈ (center ↥d.R0).map d.R0.subtype := ⟨_, hcen, rfl⟩
     rw [d.R0_center] at this
     exact this
-  exact mul_mem (mem_sup_left haz) (mem_sup_right hb)
+  exact mul_mem (Subgroup.mem_sup_left haz) (Subgroup.mem_sup_right hb)
 
 theorem Level55.conj_t_eq_or (d : Level55 G t z) {g : G}
     (hgN : g ∈ normalizer ((O2In (centPair z t) : Subgroup G) : Set G)) (hgz : g * z = z * g) :
@@ -143,7 +144,7 @@ theorem Level55.exists_x_of_lt (d : Level55 G t z) (hlt : O2In (centPair z t) < 
     refine lt_top_iff_ne_top.2 (fun h => hlt.not_ge ?_)
     exact Subgroup.subgroupOf_eq_top.1 h
   have hlt' := Group.normalizerCondition_of_isNilpotent _ hne
-  obtain ⟨y, hyN, hyH⟩ := IsConcreteLE.exists_of_lt hlt'
+  obtain ⟨y, hyN, hyH⟩ := exists_mem_notMem_of_lt hlt'
   set x : G := (y : G) with hx
   have hxP : x ∈ Psub z := y.2
   have hxnot : x ∉ O2In (centPair z t) := fun h => hyH (mem_subgroupOf.2 h)

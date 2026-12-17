@@ -97,7 +97,7 @@ private theorem caseB_le_Vt (_h34 : Stroth34Statement) (_hspread : StrothNoA2Spr
       rw [commutatorElement_def]
       group
     rw [e]
-    exact (Vt M (LB M Q B) B Z t).mul_mem (sec39_Z_le_Vt hcomm) hwV
+    exact (Vt M (LB M Q B) B Z t).mul_mem (aux_Z_le_Vt hcomm) hwV
   intro x hx
   have hxQ : x ∈ Q := (Subgroup.mem_inf.mp hx).1
   have hxY' : x ∈ QB Y' := (Subgroup.mem_inf.mp hx).2

@@ -9,7 +9,6 @@ public import CFSG.RankThree.PartOne.KC.OrthogonalAutSemilinearBridge
 public section
 
 open Matrix QuadraticMap CFSG.ComponentClassification.CatalogueBOrthogonalSemilinear
-open CFSG.ComponentClassification.CatalogueBOrthogonalFixedTransfer (matrixLinearEquiv_scalar)
 
 namespace CFSG.RankThree.PartOne.KCOrthogonalSubfield
 
@@ -181,7 +180,7 @@ theorem fieldAutT_eq_self_iff (hext : IsExtension k Q₀ Q) (hσk : ∀ x, x ∈
     obtain ⟨v, hv⟩ := hQne
     have hc2 : (c : K) * c = 1 := by
       have h2 := (mem_matrixIsometries_iff Q _).mp hiso v
-      rw [matrixLinearEquiv_scalar, QuadraticMap.map_smul, smul_eq_mul] at h2
+      rw [ComponentClassification.CatalogueBOrthogonalPointData.scalarMatrixLinearEquiv, QuadraticMap.map_smul, smul_eq_mul] at h2
       exact mul_right_cancel₀ hv (by rw [one_mul]; exact h2)
     have hσc : σ (c : K) = c := by
       rcases mul_self_eq_one_iff.mp hc2 with h3 | h3 <;> simp [h3]

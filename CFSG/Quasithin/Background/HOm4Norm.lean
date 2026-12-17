@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.HOm4Aut
 public import CFSG.Quasithin.Background.HL3WrNorm
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwoAllFields
 
 public section
 
@@ -182,16 +184,6 @@ theorem exists_eq_lr_one_of_commute {y : MulAut (VM K)}
   rw [hy']
   rfl
 
-theorem exists_mulAut_of_mem_normalizer {Γ H : Type*} [Group Γ] [Group H] {ρ : Γ →* H}
-    (hρ : Function.Injective ρ) {x : H} (hx : x ∈ Subgroup.normalizer (ρ.range : Set H)) :
-    ∃ α : MulAut Γ, ∀ γ, ρ (α γ) = x * ρ γ * x⁻¹ := by
-  let e : Γ ≃* ρ.range := MonoidHom.ofInjective hρ
-  let c : MulAut ρ.range := ρ.range.normalizerMonoidHom ⟨x, hx⟩
-  refine ⟨e.trans (c.trans e.symm), fun γ => ?_⟩
-  have h1 : ρ ((e.trans (c.trans e.symm)) γ) = ((e (e.symm (c (e γ))) : ρ.range) : H) := rfl
-  rw [h1, MulEquiv.apply_symm_apply]
-  exact Subgroup.normalizerMonoidHom_apply_apply_coe ρ.range ⟨x, hx⟩ (e γ)
-
 theorem lg_mul (g g' : SpecialLinearGroup (Fin 2) K) : lg (g * g') = lg g * lg g' := by
   rw [lg, lg, lg, lr_mul, map_mul, mul_one]
 
@@ -316,7 +308,7 @@ theorem exists_eq_of_mem_normalizer (h4 : 4 ≤ Nat.card K) {x : MulAut (VM K)}
     ∃ (A B : GL (Fin 2) K) (τ : K ≃+* K), x = lr A B * frM τ ∨ x = lr A B * frM τ * trM := by
   classical
   have : Finite (SpecialLinearGroup (Fin 2) K) := inferInstance
-  obtain ⟨α, hα⟩ := exists_mulAut_of_mem_normalizer rho_injective hx
+  obtain ⟨α, hα⟩ := exists_mulAut_conj_of_mem_normalizer_range rho_injective hx
   have hs := sl2_isSimple (K := K) h4
   have hp := sl2_commutator_eq_top (K := K) h4
   have hfst : ∀ (N : Subgroup (SpecialLinearGroup (Fin 2) K × SpecialLinearGroup (Fin 2) K))
@@ -361,5 +353,43 @@ theorem exists_eq_of_mem_normalizer (h4 : 4 ≤ Nat.card K) {x : MulAut (VM K)}
           _ = _ := by rw [e1]⟩
     refine ⟨A, B, τ, Or.inr ?_⟩
     rw [← hx', mul_assoc, trM_mul_self, mul_one]
+
+end CFSG.Quasithin.H.Om4
+
+end
+
+namespace CFSG.Quasithin.H.Om4
+open Matrix
+variable {K : Type} [Field K]
+
+public theorem conj_swap (X Y A B : GL (Fin 2) K) (τ : K ≃+* K) :
+    (lr X Y * frM τ * trM) * lr A B * (lr X Y * frM τ * trM)⁻¹ =
+      lr (X * GeneralLinearGroup.map τ.toRingHom B * X⁻¹)
+        (Y * GeneralLinearGroup.map τ.toRingHom A * Y⁻¹) := by
+  have e1 : lr (X * GeneralLinearGroup.map τ.toRingHom B * X⁻¹)
+      (Y * GeneralLinearGroup.map τ.toRingHom A * Y⁻¹) * lr X Y =
+      lr (X * GeneralLinearGroup.map τ.toRingHom B) (Y * GeneralLinearGroup.map τ.toRingHom A) := by
+    rw [lr_mul, inv_mul_cancel_right, inv_mul_cancel_right]
+  rw [mul_inv_eq_iff_eq_mul]
+  calc lr X Y * frM τ * trM * lr A B = lr X Y * (frM τ * lr B A) * trM := by
+        rw [mul_assoc _ trM, trM_lr]; simp only [mul_assoc]
+    _ = lr X Y * (lr (GeneralLinearGroup.map τ.toRingHom B)
+          (GeneralLinearGroup.map τ.toRingHom A) * frM τ) * trM := by rw [frM_lr]
+    _ = lr (X * GeneralLinearGroup.map τ.toRingHom B)
+          (Y * GeneralLinearGroup.map τ.toRingHom A) * frM τ * trM := by
+        rw [← mul_assoc (lr X Y), lr_mul]
+    _ = _ := by rw [← e1]; simp only [mul_assoc]
+
+end CFSG.Quasithin.H.Om4
+
+namespace CFSG.Quasithin.H.Om4
+open Matrix
+variable {K : Type} [Field K]
+
+public theorem frM_one : frM (1 : K ≃+* K) = 1 :=
+  MulEquiv.ext fun X => Multiplicative.toAdd.injective (by
+    rw [toAdd_frM, MulAut.one_apply]
+    ext i j
+    rfl)
 
 end CFSG.Quasithin.H.Om4

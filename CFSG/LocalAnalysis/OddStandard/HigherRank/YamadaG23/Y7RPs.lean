@@ -4,6 +4,7 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y7RRk
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y7RWe
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -14,42 +15,6 @@ open Subgroup CFSG.Open CFSG.OddStandard.HigherRank.G2Three.Sec1
 variable {G : Type} [Group G] {t : G} {P U : Subgroup G}
 
 @[expose] def wrStar (t : G) (P : Subgroup G) : Subgroup G := P ⊔ zpowers t
-
-private lemma conj_inv_sq {G : Type*} [Group G] {t x : G} (htt : t * t = 1) :
-    t * (t * x * t⁻¹) * t⁻¹ = x := by
-  have hii : t⁻¹ * t⁻¹ = 1 := by rw [← mul_inv_rev, htt, inv_one]
-  calc t * (t * x * t⁻¹) * t⁻¹ = (t * t) * x * (t⁻¹ * t⁻¹) := by group
-    _ = x := by rw [htt, one_mul, hii, mul_one]
-
-private lemma isElemAbelian_mono {p : ℕ} {E F : Subgroup G} (hEF : E ≤ F)
-    (hF : IsElemAbelian p F) : IsElemAbelian p E := by
-  refine ⟨?_, fun a ha => hF.2 a (hEF ha)⟩
-  rw [isMulCommutative_iff]
-  intro a b
-  apply Subtype.ext
-  simpa using congrArg Subtype.val
-    ((isMulCommutative_iff.mp hF.1) (⟨a, hEF a.2⟩ : ↥F) ⟨b, hEF b.2⟩)
-
-private theorem isElemAbelian_map' {H H' : Type*} [Group H] [Group H'] {p : ℕ}
-    (f : H →* H') {X : Subgroup H} (hX : IsElemAbelian p X) :
-    IsElemAbelian p (X.map f) := by
-  refine ⟨?_, ?_⟩
-  · rw [isMulCommutative_iff]
-    intro a b
-    obtain ⟨a', ha', ha_eq⟩ := Subgroup.mem_map.mp a.2
-    obtain ⟨b', hb', hb_eq⟩ := Subgroup.mem_map.mp b.2
-    apply Subtype.ext
-    push_cast
-    rw [← ha_eq, ← hb_eq]
-    have hval : a' * b' = b' * a' := by
-      simpa using congrArg Subtype.val
-        ((isMulCommutative_iff.mp hX.1) (⟨a', ha'⟩ : ↥X) ⟨b', hb'⟩)
-    simpa only [← map_mul] using congrArg f hval
-  · intro a ha
-    obtain ⟨a', ha', ha_eq⟩ := Subgroup.mem_map.mp ha
-    rw [← ha_eq]
-    have ha'p : a' ^ p = 1 := hX.2 a' ha'
-    simpa only [map_pow, map_one] using congrArg f ha'p
 
 theorem Wr7.mem_star (h : Wr7 t P U) {x : G} : x ∈ wrStar t P ↔ x ∈ P ∨ x * t⁻¹ ∈ P := by
   have htt : t * t = 1 := by simpa [pow_two] using h.t_sq
@@ -106,7 +71,7 @@ theorem Wr7.le_normalizer_star (h : Wr7 t P U) : wrStar t P ≤ normalizer (P : 
   intro x
   exact ⟨fun hx => h.conj_mem hx, fun hx => by
     have := h.conj_mem hx
-    rwa [conj_inv_sq htt] at this⟩
+    rwa [gconj_cancel htt] at this⟩
 
 theorem Wr7.centEl_star (h : Wr7 t P U) :
     wrStar t P ⊓ centralizer ({t} : Set G) = (P ⊓ centralizer ({t} : Set G)) ⊔ zpowers t := by
@@ -155,7 +120,7 @@ private lemma Wr7.cent_comp (h : Wr7 t P U) {x p e : G} (hp : p ∈ P) (hx : x =
   have hY : Y ∈ U := by
     have : Y ∈ conjSub t (conjSub t U) :=
       (mem_conjSub_iff' t (conjSub t U) Y).mpr ⟨e₂, he₂, rfl⟩
-    rwa [conjSub_conjSub_of_sq h.t_sq U] at this
+    rwa [conjSub_self_conjSub_of_sq_one h.t_sq U] at this
   have hXY : X * Y = t * e * t⁻¹ := by
     rw [hXdef, hYdef, ← he_eq]; group
   have hL : (e₁ * p₁) * (e₂ * p₂) = e * p := by
@@ -230,7 +195,7 @@ theorem Wr7.cent_bound (h : Wr7 t P U) (hU : RankFacts U) {x : G} (hx : x ∈ wr
         apply Subtype.ext
         simpa using hEel.2 (e : G) e.2
       simpa only [map_pow, map_one] using congrArg φ he2
-  have hE'el : IsElemAbelian 2 E' := isElemAbelian_map' U.subtype hFel
+  have hE'el : IsElemAbelian 2 E' := StandardType.ExcFrames.isElemAbelian_map_frame U.subtype hFel
   have hcard1 : Nat.card E' = Nat.card F :=
     Subgroup.card_map_of_injective (K := F) (f := U.subtype) U.subtype_injective
   have hcard2 : Nat.card F = Nat.card ↥E := by
@@ -246,7 +211,7 @@ theorem Wr7.abelian_out (h : Wr7 t P U) (hU : RankFacts U) {V : Subgroup G}
   obtain ⟨x, hxV, hxP⟩ := Set.not_subset.mp hVP
   have hxW : x ∈ wrStar t P := hV hxV
   intro E hEV hEel
-  have hHel : IsElemAbelian 2 (E ⊓ P) := isElemAbelian_mono inf_le_left hEel
+  have hHel : IsElemAbelian 2 (E ⊓ P) := LocalAnalysis.GLTheoremB.MovingAround.l119_isElemAbelian_of_le inf_le_left hEel
   have hHcent : ∀ e ∈ E ⊓ P, e * x = x * e := by
     intro e he
     have heV : e ∈ V := hEV he.1

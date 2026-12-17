@@ -7,6 +7,7 @@ public import CFSG.LargeExtraspecial.S45QPhi
 public import CFSG.RankThree.GF2n.Stroth80.Sec4Classical
 public import CFSG.LieType.SemisimpleCentralizers.HeldCompTrivSL
 public import CFSG.LocalAnalysis.GLTheoremA.S10.InputsGamma
+import CFSG.Shared.CharacterTheory.Burnside
 
 public section
 
@@ -18,7 +19,7 @@ open scoped commutatorElement
 theorem perm6_component_eq_alt {K : Subgroup (Equiv.Perm (Fin 6))}
     (hK : CFSG.Open.IsComponentOf K ⊤) : K = alternatingGroup (Fin 6) := by
   have hle : K ≤ alternatingGroup (Fin 6) := by
-    have hperf : ⁅K, K⁆ = K := commutator_self_eq_of_quasisimple_sub hK.2.2
+    have hperf : ⁅K, K⁆ = K := QuasithinUnique.L246C127.MAbs.comm_eq_self hK.2.2
     rw [← hperf]
     show ⁅K, K⁆ ≤ _
     rw [Subgroup.commutator_le]
@@ -44,7 +45,7 @@ theorem sp2_component_alt {G : Type} [Group G] (e : G ≃* StatedSp 2 (ZMod 2)) 
   obtain ⟨e2⟩ := CFSG.LargeExtraspecial.S45Q.nonempty_isometryGroup_equiv_perm
     (CFSG.LocalAnalysis.GLTheoremA.KD264Lie.X1Sp.stdForm_isAlt 2)
     (CFSG.LocalAnalysis.GLTheoremA.KD264Lie.X1Sp.stdForm_nondeg 2)
-    (by rw [CFSG.LocalAnalysis.GLTheoremA.KD264Lie.X1Sp.stdForm_finrank])
+    (by rw [finrank_sp])
   let f : G ≃* Equiv.Perm (Fin 6) := e.trans (e1.trans e2)
   have hK' : CFSG.Open.IsComponentOf (K.map (f : G →* Equiv.Perm (Fin 6))) ⊤ := by
     have h := isComponentOf_map_mulEquiv hK f
@@ -59,7 +60,7 @@ theorem sp1_solvable : Group.IsSolvable (StatedSp 1 (ZMod 2)) := by
     rw [CFSG.Open.StatedAPI.card_statedSL_two, Nat.card_zmod 2]
     norm_num
   have hsol : Group.IsSolvable ↥(StatedSL 2 (ZMod 2)) :=
-    CFSG.LieType.SemisimpleCentralizers.Held.hct_isSolvable_of_natCard_eq
+    SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard
       Nat.prime_two Nat.prime_three (by norm_num) hcard
   have := hsol
   exact Group.isSolvable_of_surjective (f := e.symm.toMonoidHom) e.symm.surjective

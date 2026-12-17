@@ -45,11 +45,6 @@ theorem u34outer_transport {G H : Type*} [Group G] [Group H] (ψ : G ≃* H) {σ
   refine Subgroup.mem_zpowers_iff.mpr ⟨k, ?_⟩
   rw [← map_zpow, hk, hc]
 
-theorem u34outer_σ16_σ16 (c : GF16) : σ16 (σ16 c) = c := by
-  rw [σ16_apply, σ16_apply]
-  revert c
-  decide
-
 theorem u34outer_map_antidiag : (antidiag 3 : Mat3).map σ16 = antidiag 3 := by
   rw [antidiag_three_eq]
   ext i j
@@ -78,7 +73,7 @@ theorem u34outer_frobHom_frobHom (y : Y) : u34outer_frobHom (u34outer_frobHom y)
   apply mat_injective
   rw [u34outer_mat_frobHom, u34outer_mat_frobHom]
   ext i j
-  exact u34outer_σ16_σ16 _
+  exact Quasithin.F6.AutM12Recog.U34Rank.hσ16 _
 
 @[expose] def u34outer_frob : MulAut Y :=
   u34outer_frobHom.toMulEquiv u34outer_frobHom (MonoidHom.ext u34outer_frobHom_frobHom)
@@ -282,7 +277,7 @@ theorem u34outer_model :
 theorem k_U34OuterInv_holds : K_U34OuterInv := by
   intro Q _ _ hQ σ hσσ hσout
   have hS := CFSG.Blueprint.LieModel.statedClassicalModel hQ (by decide)
-  obtain ⟨eU⟩ := CFSG.CGT.Timmesfeld75.exists_psu3_of_statedClassicalModel le_rfl hS
+  obtain ⟨eU⟩ := ComponentClassification.GMS78.nonempty_mulEquiv_psu3_of_stated le_rfl hS
   obtain ⟨e⟩ := nonempty_equiv_Y hS
   let eY : Y ≃* CFSG.Theory.Comparator.PSU3Model 2 := e.symm.trans (eU.trans
     (MulEquiv.subgroupCongr (show CFSG.Open.PSU3 2 2 = CFSG.Theory.Comparator.PSU3Model 2 from rfl)))

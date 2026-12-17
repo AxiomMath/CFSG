@@ -3,6 +3,9 @@ module
 public import CFSG.Goldschmidt75.Sec45b
 public import CFSG.Goldschmidt75.Sec42d
 public import CFSG.Goldschmidt75.Sec44
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -29,19 +32,19 @@ theorem MinCE.centralizer_le_normalizer_W
     (normalizer_zpowers_eq hs₁2).symm
   have hNL : ∀ {B : Subgroup G}, B ≤ S₂ → B ≠ ⊥ → ∀ g ∈ L, g ∈ normalizer (B : Set G) →
       g ∈ M := fun hB hB1 g hg hgB =>
-    mem_normalizer_of_unique hW hzs hB (zpowers_ne_bot hs₁2) hB1 (hLz ▸ hg) hgB
+    mem_normalizer_of_unique hW hzs hB (zpowers_ne_bot_of_orderOf_eq_two hs₁2) hB1 (hLz ▸ hg) hgB
   have hK₂M : K₂ ≤ M := by
     refine h.symm.kSub_le_of_centralizers fun s hs hs1 hs2 g hg => ?_
     have hord : orderOf s = 2 := orderOf_eq_prime hs2 hs1
     refine mem_normalizer_of_unique hW le_rfl (zpowers_le.mpr hs) h.ne_bot
-      (zpowers_ne_bot hord) (kSub_le_normalizer hg.1) ?_
+      (zpowers_ne_bot_of_orderOf_eq_two hord) (kSub_le_normalizer hg.1) ?_
     rw [normalizer_zpowers_eq hord]
     exact hg.2
   have hOM : O ≤ M := by
     obtain ⟨V, hVS, hV⟩ := h.symm.exists_isKleinFour
     have hVel : IsElemAbelian 2 V :=
-      ⟨isMulCommutative_iff.mpr fun a b => Subtype.ext (commute_of_isKleinFour hV a.2 b.2),
-        fun x hx => by rw [pow_two]; exact mul_self_of_isKleinFour hV hx⟩
+      ⟨isMulCommutative_iff.mpr fun a b => Subtype.ext (klein_comm hV a.2 b.2),
+        fun x hx => by rw [pow_two]; exact klein_sq hV hx⟩
     have hVcard : 2 ^ (1 + 1) ≤ Nat.card V := by
       rw [@IsKleinFour.card_four V _ hV]
       norm_num
@@ -59,7 +62,7 @@ theorem MinCE.centralizer_le_normalizer_W
     exact hNL (hSV.trans hVS) hS1 g (oddCent_le_centralizer s₁ hg.1)
       (centralizer_le_normalizer _ hg.2)
   intro l hl
-  have h43 := h.le_normalizer_kSub_sup hzs (zpowers_ne_bot hs₁2)
+  have h43 := h.le_normalizer_kSub_sup hzs (zpowers_ne_bot_of_orderOf_eq_two hs₁2)
   rw [← hLz] at h43
   set X := K₂ ⊔ oddCoreOf L with hX
   have hXM : X ≤ M := sup_le hK₂M hOM
@@ -103,7 +106,7 @@ theorem MinCE.false
       · have h1 := (hWb s.1 s.2.1 (orderOf_eq_prime s.2.2.2 s.2.2.1) t ht
           (orderOf_eq_prime ht2 ht1)).1
         rw [hW1, le_bot_iff] at h1
-        rw [← centralizer_zpowers_eq]
+        rw [← centralizer_zpowers']
         exact commutator_eq_bot_iff_le_centralizer.mp h1
     have hKn : (kSub S₂ S₁).Normal := normalizer_eq_top_iff.mp hN
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (kSub S₂ S₁) with h0 | h0

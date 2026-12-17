@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.Generic.BProg.B2.GenLocL4Gen4
 public import CFSG.GH74.Generic.BProg.B2.GenLocL4Gen4U
 public import CFSG.GH74.Generic.BProg.B2.T4OutCore
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearHigherConjAutInner
 
 public section
 
@@ -167,7 +169,7 @@ theorem det_pow_four_or_neg {F : Type} [Field F] [Finite F] (hF : Nat.card F % 8
     have := congrArg Matrix.GeneralLinearGroup.det hc
     rw [Matrix.GeneralLinearGroup.det_scalar, map_mul] at this
     simpa [sq] using this.symm
-  have h2 : (2 : F) ≠ 0 := T4.T4OutCore.two_ne_zero_of_odd_card (Nat.odd_iff.mpr (by omega))
+  have h2 : (2 : F) ≠ 0 := nb_two_ne_zero_of_odd_card (Nat.odd_iff.mpr (by omega))
   have hcard : Nat.card (⊤ : Subgroup Fˣ) % 8 = 4 := by
     rw [Subgroup.card_top, Nat.card_units]; omega
   obtain ⟨y, -, hy⟩ := exists_fourth_power_of_sq_eq (⊤ : Subgroup Fˣ) hcard (Subgroup.mem_top _) h2

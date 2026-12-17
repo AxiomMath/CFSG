@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureOvergroupHullKernel
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public noncomputable section
 
@@ -13,20 +15,6 @@ open scoped MatrixGroups commutatorElement
 section Group
 
 variable {L : Type*} [Group L]
-
-theorem commutatorElement_mul_center_left {a b c : L} (hc : c ∈ Subgroup.center L) :
-    ⁅a * c, b⁆ = ⁅a, b⁆ := by
-  have hcb : c * b = b * c := ((Subgroup.mem_center_iff.mp hc) b).symm
-  rw [commutatorElement_def, commutatorElement_def, mul_inv_rev,
-    show a * c * b * (c⁻¹ * a⁻¹) * b⁻¹ = a * (c * b) * c⁻¹ * a⁻¹ * b⁻¹ by group, hcb]
-  group
-
-theorem commutatorElement_mul_center_right {a b c : L} (hc : c ∈ Subgroup.center L) :
-    ⁅a, b * c⁆ = ⁅a, b⁆ := by
-  have hca : c * a⁻¹ = a⁻¹ * c := ((Subgroup.mem_center_iff.mp hc) a⁻¹).symm
-  rw [commutatorElement_def, commutatorElement_def, mul_inv_rev,
-    show a * (b * c) * a⁻¹ * (c⁻¹ * b⁻¹) = a * b * (c * a⁻¹) * c⁻¹ * b⁻¹ by group, hca]
-  group
 
 theorem eq_top_of_map_mk_eq_top [Group.IsPerfect L] {R : Subgroup L} [R.Normal]
     (hR : R ≤ Subgroup.center L) {W : Subgroup L} (hW : W.map (QuotientGroup.mk' R) = ⊤) :
@@ -43,7 +31,7 @@ theorem eq_top_of_map_mk_eq_top [Group.IsPerfect L] {R : Subgroup L} [R.Normal]
     intro a _ b _
     obtain ⟨w₁, hw₁, c₁, hc₁, rfl⟩ := hlift a
     obtain ⟨w₂, hw₂, c₂, hc₂, rfl⟩ := hlift b
-    rw [commutatorElement_mul_center_left hc₁, commutatorElement_mul_center_right hc₂,
+    rw [StandardType.TwoLocalAt.commutatorElement_mul_center_left hc₁, StandardType.TwoLocalAt.commutatorElement_mul_center_right hc₂,
       commutatorElement_def]
     exact W.mul_mem (W.mul_mem (W.mul_mem hw₁ hw₂) (W.inv_mem hw₁)) (W.inv_mem hw₂)
   rw [eq_top_iff, ← Group.IsPerfect.commutator_eq_top (G := L)]

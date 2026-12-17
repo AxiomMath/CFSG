@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12Z2A5QuotC
 public import CFSG.ClassicalInvolution.QuaternionStructure.OddCoreQuotient
 public import CFSG.GH74.GLS.Stage1.Thm4.L96Norm
+import CFSG.Shared.GroupTheory.PCore.Defs_2
 
 public section
 
@@ -12,12 +13,9 @@ open Subgroup CFSG.Blueprint
 
 variable {Y : Type} [Group Y] {τ : Y}
 
-private theorem z2a5_quot_oTwoRes_le (H : Subgroup Y) : oTwoRes H ≤ H :=
-  (Subgroup.closure_le _).2 fun _ hx => hx.1
-
 private theorem z2a5_ne_one_quot [Finite Y] (h : Z2A5Hyp Y τ) :
     (τ : Y ⧸ oddCore Y) ≠ 1 := fun hc =>
-  CFSG.ClassicalInvolution.QuaternionStructure.not_mem_oddCore_of_orderOf_eq_two h.1
+  Adapters.not_mem_oddCore_of_orderOf_eq_two h.1
     ((QuotientGroup.eq_one_iff τ).mp hc)
 
 private theorem z2a5_quot_injective [Finite Y] (h : Z2A5Hyp Y τ) :
@@ -144,7 +142,7 @@ private theorem z2a5_quot_fusion_backward [Finite Y] (h : Z2A5Hyp Y τ)
     rw [z2a5_map_oTwoRes π hf, ← z2a5_quot_cent h]
     exact hx
   obtain ⟨x0, hx0, hx0eq⟩ := Subgroup.mem_map.mp hxmap
-  have hx0C : x0 ∈ centralizer ({τ} : Set Y) := z2a5_quot_oTwoRes_le _ hx0
+  have hx0C : x0 ∈ centralizer ({τ} : Set Y) := PspFrame.oTwoRes_le _ hx0
   have huC : τ * x0 ∈ centralizer ({τ} : Set Y) :=
     (centralizer ({τ} : Set Y)).mul_mem (mem_centralizer_singleton_iff.mpr rfl) hx0C
   have hu_eq : π (τ * x0) = y := by

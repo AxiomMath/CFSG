@@ -8,11 +8,9 @@ namespace CFSG.OddStandard.SmallF3.HarrisU33.Outside
 
 open Subgroup CFSG.GH74.GLS.Bg.TwoGroups CFSG.GH74.GLS.Bg.TwoGroups.L23
 
-private lemma two_add_F4c' : ∀ x : F4c, x + x = 0 := by decide +kernel
+public lemma pow_four_F4c' : ∀ x : F4c, x * x * (x * x) = x := by decide +kernel
 
-private lemma pow_four_F4c' : ∀ x : F4c, x * x * (x * x) = x := by decide +kernel
-
-private lemma add_sq_F4c' : ∀ x y : F4c, (x + y) * (x + y) = x * x + y * y := by
+public lemma add_sq_F4c' : ∀ x y : F4c, (x + y) * (x + y) = x * x + y * y := by
   decide +kernel
 
 @[expose] def torusAut (u v : F4c) (hu : u ≠ 0) (hv : v ≠ 0) : MulAut U4 where
@@ -81,20 +79,20 @@ private lemma add_sq_F4c' : ∀ x y : F4c, (x + y) * (x + y) = x * x + y * y := 
     refine UT3.ext rfl rfl ?_
     have h : x.a * x.b + x.b * x.a = 0 := by
       rw [mul_comm x.b x.a]
-      exact two_add_F4c' (x.a * x.b)
+      exact GH74.GLS.IVK.Proofs2.Ivk5An.UT3Aux.F4c_add_self (x.a * x.b)
     linear_combination h
   right_inv := fun x => by
     refine UT3.ext rfl rfl ?_
     have h : x.a * x.b + x.b * x.a = 0 := by
       rw [mul_comm x.b x.a]
-      exact two_add_F4c' (x.a * x.b)
+      exact GH74.GLS.IVK.Proofs2.Ivk5An.UT3Aux.F4c_add_self (x.a * x.b)
     linear_combination h
   map_mul' := fun x y => by
     refine UT3.ext ?_ ?_ ?_
     · simp only [UT3.mul_def]
     · simp only [UT3.mul_def]
     · simp only [UT3.mul_def]
-      have h : x.a * y.b + x.a * y.b = 0 := two_add_F4c' (x.a * y.b)
+      have h : x.a * y.b + x.a * y.b = 0 := GH74.GLS.IVK.Proofs2.Ivk5An.UT3Aux.F4c_add_self (x.a * y.b)
       linear_combination h
 
 end CFSG.OddStandard.SmallF3.HarrisU33.Outside

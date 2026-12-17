@@ -1,8 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC6K36SporM12
-public import Certificates.Certificate36152
 public import CFSG.Sporadic.Schreier.MathieuOddCoreM22
+import CFSG.GroupTheory.SmallOrderNotSimple
+import Certificates.Kernel.K36K.M22.Glue
 
 public section
 
@@ -15,8 +16,8 @@ namespace Spor
 
 theorem planeGenOrExc_M22 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
     PlaneGenOrExc ↥NativeSporadic.M22 p := by
-  have hZ : Subgroup.center ↥NativeSporadic.M22 = ⊥ := CFSG.Sporadic.Schreier.m22_center_eq_bot'
-  have hcard : Nat.card ↥NativeSporadic.M22 = 443520 := CFSG.Sporadic.Schreier.m22_card
+  have hZ : Subgroup.center ↥NativeSporadic.M22 = ⊥ := Quasithin.H13.J4.center_M22
+  have hcard : Nat.card ↥NativeSporadic.M22 = 443520 := CFSG.Sporadic.Mathieu.card_M22
   have hinner : ∀ ε : MulAut ↥NativeSporadic.M22, ε ^ p = 1 →
       ε ∈ (MulAut.conj : ↥NativeSporadic.M22 →* MulAut ↥NativeSporadic.M22).range :=
     fun ε hε => mem_range_conj_of_card_mulAut_le hZ CFSG.Sporadic.Schreier.m22_mulAut_card
@@ -25,9 +26,9 @@ theorem planeGenOrExc_M22 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
   · subst hp3
     have hfac : (Nat.card ↥NativeSporadic.M22).factorization 3 = 2 := by
       rw [hcard]
-      exact factorization_eq_of_dvd Nat.prime_three (by norm_num) (by norm_num) (by norm_num)
+      exact GroupTheory.factorization_eq_of_pow_dvd Nat.prime_three (by norm_num) (by norm_num) (by norm_num)
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-    obtain ⟨E, hEc, hE⟩ := Certificates.certificate36152
+    obtain ⟨E, hEc, hE⟩ := CertificateChecks.KernelK36K.M22.planes_M22
     exact planeGenOrExc_of_planeOK hZ hinner (planeOK_of_sylow (Sylow.ofCard E (by rw [hEc, hfac]; norm_num))
       fun A hA hAe hAc => Or.inl (hE A hA hAe (hAc.trans (by norm_num))))
   · refine planeGenOrExc_of_not_dvd hZ hinner ?_

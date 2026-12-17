@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeBadMonoCalc
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcE6ThreeHat
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -14,11 +16,6 @@ open CFSG.ComponentClassification.CatLeafProof (weylWordElt)
 open CFSG.StandardType.TableBExc.E6Three (mapsRootLines_rootDiagUnit)
 
 set_option linter.unusedSectionVars false
-
-theorem e6Cen_mul_conj_mul_inv {G : Type*} [Group G] (φ : MulAut G) (s : G) :
-    φ * MulAut.conj s * φ⁻¹ = MulAut.conj (φ s) :=
-  MulEquiv.ext fun g => by
-    simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, MulAut.apply_inv_self]
 
 section Concl
 
@@ -62,13 +59,13 @@ theorem E6CenConcl.of_map {φ : MulAut (adjointGroup Tag.E6 K)} (hφ : φ ∈ e6
   have hφi : φ⁻¹ ∈ e6Inndiag K := inv_mem hφ
   have hc : ∀ t : adjointGroup Tag.E6 K, MulAut.conj t ∈ E.map (MulAut.congr φ).toMonoidHom →
       MulAut.conj (φ⁻¹ t) ∈ E := fun t ht => by
-    rw [← e6Cen_mul_conj_mul_inv, inv_inv]
+    rw [← Fischer.mul_conj_mul_inv, inv_inv]
     exact (e6Cen_mem_map_congr φ).1 ht
   refine ⟨φ⁻¹ s, φ⁻¹ u, hc s hs, hc u hu, fun h => hsu ?_, ?_, fun k hk => ?_⟩
   · obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 h
     refine Subgroup.mem_zpowers_iff.2 ⟨k, ?_⟩
     have e := congrArg (fun ψ => φ * ψ * φ⁻¹) hk
-    simp only [← map_zpow, e6Cen_mul_conj_mul_inv, MulAut.apply_inv_self] at e
+    simp only [← map_zpow, Fischer.mul_conj_mul_inv, MulAut.apply_inv_self] at e
     rw [← map_zpow]
     exact e
   · rw [e6Cen_finrank_apply hφi]
@@ -81,7 +78,7 @@ theorem e6InnerAll24_of_map {φ : MulAut (adjointGroup Tag.E6 K)} (hφ : φ ∈ 
     (h : E6InnerAll24 K (E.map (MulAut.congr φ).toMonoidHom)) : E6InnerAll24 K E := by
   intro s hs hs1
   have h1 : MulAut.conj (φ s) ∈ E.map (MulAut.congr φ).toMonoidHom := by
-    rw [← e6Cen_mul_conj_mul_inv, ← congr_toMonoidHom_apply]
+    rw [← Fischer.mul_conj_mul_inv, ← congr_toMonoidHom_apply]
     exact Subgroup.mem_map_of_mem _ hs
   have h2 : φ s ≠ 1 := fun h' => hs1 (φ.injective (h'.trans (map_one φ).symm))
   rw [← e6Cen_finrank_apply hφ]
@@ -108,12 +105,6 @@ section Mono
 
 variable
   {K : Type} [Field K]
-
-theorem e6Cen_four_le_card [Finite K] (hK : 3 ∣ Nat.card K - 1) : 4 ≤ Nat.card K := by
-  have h2 : 2 ≤ Nat.card K := by
-    have := Finite.one_lt_card_iff_nontrivial.2 (inferInstance : Nontrivial K)
-    omega
-  omega
 
 theorem e6Cen_conj_mul_rootDiag (n : adjointGroup Tag.E6 K) (b : Fin Tag.E6.rank → Kˣ) :
     MulAut.conj n * rootDiagAutHom Tag.E6 K b =

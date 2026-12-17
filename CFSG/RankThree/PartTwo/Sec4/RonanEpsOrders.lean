@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.RonanEpsCube
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -9,11 +10,6 @@ namespace CFSG.RankThree.PartTwo.Sec4.RonanEps
 open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec4
 open CFSG.RankThree.PartTwo.KFacts CFSG.RankThree.PartTwo.Sec4.RonanK429
 open CFSG.Assembly.RankThreeEven (projSL projSU)
-
-theorem cube_mod_three (r : ℕ) : r ^ 3 % 3 = r % 3 := by
-  rw [Nat.pow_mod]
-  have h : r % 3 < 3 := Nat.mod_lt r (by norm_num)
-  interval_cases (r % 3) <;> rfl
 
 theorem isTypeEpsCube_of_mulEquiv {X Y : Type} [Group X] [Group Y] (φ : X ≃* Y)
     (h : IsTypeEpsCube Y) : IsTypeEpsCube X := by
@@ -29,13 +25,13 @@ theorem card_of_isTypeEpsCube {X : Type} [Group X] (h : IsTypeEpsCube X) :
     have hg : 1 ≤ g := by omega
     have hr2 : 2 ≤ p ^ g := hpp.two_le.trans (Nat.le_self_pow (by omega) p)
     have hqr : p ^ (3 * g) = (p ^ g) ^ 3 := by rw [← pow_mul, mul_comm]
-    have hr3 : (p ^ g) % 3 = 2 := by rw [← cube_mod_three, ← hqr, hq]
+    have hr3 : (p ^ g) % 3 = 2 := by rw [← pow_three_mod_three, ← hqr, hq]
     have hc := KS14.card_projSL_three_mul_gcd (GaloisField p (3 * g))
     rw [GaloisField.card p (3 * g) (by omega), ← Nat.card_congr ψ.toEquiv, hqr] at hc
     have hgcd : Nat.gcd 3 ((p ^ g) ^ 3 - 1) = 1 := by
       have h1 : 1 ≤ (p ^ g) ^ 3 := Nat.one_le_pow _ _ (by omega)
       have h2 : ((p ^ g) ^ 3 - 1) % 3 = 1 := by
-        have := cube_mod_three (p ^ g)
+        have := pow_three_mod_three (p ^ g)
         omega
       exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr (by omega)
     rw [hgcd, mul_one] at hc
@@ -46,12 +42,12 @@ theorem card_of_isTypeEpsCube {X : Type} [Group X] (h : IsTypeEpsCube X) :
     have hg : 1 ≤ g := by omega
     have hr2 : 2 ≤ p ^ g := hpp.two_le.trans (Nat.le_self_pow (by omega) p)
     have hqr : p ^ (3 * g) = (p ^ g) ^ 3 := by rw [← pow_mul, mul_comm]
-    have hr3 : (p ^ g) % 3 = 1 := by rw [← cube_mod_three, ← hqr, hq]
+    have hr3 : (p ^ g) % 3 = 1 := by rw [← pow_three_mod_three, ← hqr, hq]
     have hc := KS14.card_projSU_three_mul_gcd p (3 * g) hf
     rw [← Nat.card_congr ψ.toEquiv, hqr] at hc
     have hgcd : Nat.gcd 3 ((p ^ g) ^ 3 + 1) = 1 := by
       have h2 : ((p ^ g) ^ 3 + 1) % 3 = 2 := by
-        have := cube_mod_three (p ^ g)
+        have := pow_three_mod_three (p ^ g)
         omega
       exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr (by omega)
     rw [hgcd, mul_one] at hc

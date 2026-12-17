@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5FracEng
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5OneZ
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.GH74.GLS.Basic
 
 public section
 
@@ -140,7 +142,7 @@ theorem false_of_swap (h : Sec5Data X n z Z S) {s : X} (hsN : s ∈ normalizer (
   have hsC : s ∈ centralizer ({u} : Set X) := Subgroup.mem_centralizer_singleton_iff.2 hus.symm
   set A'' : Subgroup X := A.map (MulAut.conj s).toMonoidHom with hA''
   have hA''c : Sec5Comp X n N A'' := hA.map_conj (Subgroup.le_normalizer hsN)
-  have hne : A ≠ A'' := fun heq => hsA (mem_normalizer_of_map_conj_eq heq.symm)
+  have hne : A ≠ A'' := fun heq => hsA (Stage2.Signalizer.Odd87.mem_normalizer_of_map_conj_eq heq.symm)
   have hA''D : A'' ≤ D := le_sSup hA''c
   let C := AhatData.CoverSetup.ofCover hA.2
   obtain ⟨xb, hxb3, hxb1⟩ := exists_pow_three_eq_one_ne_one (by omega : 3 ≤ n) C
@@ -177,12 +179,12 @@ theorem false_of_swap (h : Sec5Data X n z Z S) {s : X} (hsN : s ∈ normalizer (
   set p : X := x * y with hp
   have hpcomm : ⁅x, s⁆ = p := by simp only [commutatorElement_def, hp, hy]; group
   have hpW : p ∈ 𝒪 ⊔ W := hpcomm ▸ hV x hxL
-  obtain ⟨k, hk⟩ := exists_pow_two_mem_of_mem_sup hWn hW hpW
+  obtain ⟨k, hk⟩ := pow_two_mem_of_sup hWn hW hpW
   have hpG : p ∈ G₁ := G₁.mul_mem ⟨hxD, hxL⟩ ⟨hyD, hyL⟩
   have hg𝒪 : ∀ g ∈ G₁, g ∈ normalizer (𝒪 : Set X) := fun g hg =>
-    normalizer_le_normalizer_pPrimeCoreOf L (Subgroup.le_normalizer (Subgroup.mem_inf.1 hg).2)
+    RankThree.PartTwo.Sec15.Sylow155R1.normalizer_le_normalizer_pPrimeCoreOf_two L (Subgroup.le_normalizer (Subgroup.mem_inf.1 hg).2)
   have hRn : G₁ ≤ normalizer ((G₁ ⊓ 𝒪 : Subgroup X) : Set X) := fun g hg =>
-    mem_normalizer_inf (Subgroup.le_normalizer hg) (hg𝒪 g hg)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hg) (hg𝒪 g hg)
   have hRodd : Odd (Nat.card ↥(G₁ ⊓ 𝒪)) :=
     Odd.of_dvd_nat (odd_card_oddCoreOf L) (Subgroup.card_dvd_of_le inf_le_right)
   have hqD : p ^ (2 ^ k) ∈ oddCoreOf D :=
@@ -331,6 +333,6 @@ theorem sec5_K0_inf_eq_bot (h : Sec5Data X n z Z S) {s : X} (hs : IsSec5Inv X Z 
   have hsyl := h.pair.isSylowTwoIn_zStar_K0_centralizer h.hypA h.maxdeg hs.mem hs2 hcomm
   obtain ⟨g, S₁, -, -, hS₁⟩ := h.exists_mirror_inv hs
   have hsz : s ∈ zStar (K0 X n (centralizer ({s} : Set X))) := hS₁.pair.sylow.1 hS₁.pair.mem
-  exact hs.notMem (hsyl.mem_of_mem_normalizer hsz (isPGroup_zpowers_of_mul_self hs.sq) hs.mem)
+  exact hs.notMem (hsyl.mem_of_mem_normalizer hsz (isPGroup_two_zpowers_of_mul_self hs.sq) hs.mem)
 
 end CFSG.OddStandard.Solomon75

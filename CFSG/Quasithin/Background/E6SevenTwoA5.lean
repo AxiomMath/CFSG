@@ -101,7 +101,7 @@ theorem relIndex_le_two_of_congr {V D : Subgroup G}
 theorem comm_blockQ_of_alt5 {L : Subgroup G} (hL : IsShort2 L) (h5 : IsAltType L 5) {q n : G}
     (hqC : ∀ u ∈ blockU L, q * u = u * q) (hbb1 : ∀ ℓ ∈ L, q * ℓ * q⁻¹ * ℓ⁻¹ ∈ blockU L)
     (hn : n ∈ blockQ L) : q * n = n * q := by
-  have hnL : n ∈ L := C1.blockQ_le L hn
+  have hnL : n ∈ L := Setup.Campbell.blockQ_le_self L hn
   set e : G := q * n * q⁻¹ * n⁻¹ with he
   have heU : e ∈ blockU L := hbb1 n hnL
   have hcent : ∀ ℓ ∈ L, ℓ * e * ℓ⁻¹ = e := by
@@ -190,7 +190,7 @@ theorem exists_inner_of_alt5 {L : Subgroup G} (hL : IsShort2 L) (h5 : IsAltType 
     have hαk : P.α k = 1 := Subtype.ext hk
     have hk' : k ∈ P.α.ker := hαk
     rw [P.hαk] at hk'
-    have hkQ : (k : G) ∈ blockQ L := (mem_pCore_iff_mem_blockQ k).1 hk'
+    have hkQ : (k : G) ∈ blockQ L := (ModA5.mem_pCore_iff_mem_blockQ' k).1 hk'
     have hcomm := comm_blockQ_of_alt5 hL h5 hqC hbb1 hkQ
     have hc1 : cU k = 1 := by
       apply Subtype.ext
@@ -242,7 +242,7 @@ theorem relIndex_le_two_of_alt5 {K L Q V : Subgroup G} (hK : CharTwo K) (hL : Is
   have hOQ : blockQ L ≤ Q :=
     (Setup.Campbell.pCoreOf_le_of_isSubnormal 2 hL.2.1 hL.2.2).trans
       (EscapingLocal.pCoreOf_le_of_isSylowTwoOf hQ)
-  have hUQ : blockU L ≤ Q := (C1.blockU_le_blockQ hLs).trans hOQ
+  have hUQ : blockU L ≤ Q := (H13.Ch4.G2Ru.blockU_le_blockQ hLs).trans hOQ
   have hTL : IsSylowTwoOf (Q ⊓ L) L := isSylowTwoOf_inf_of_isBlock2 hQ hL
   have hVc : ∀ v ∈ V, ∀ x ∈ Q, v * x = x * v := fun v hv x hx =>
     Subgroup.mem_centralizer_iff.1 (hQV hx) v hv
@@ -266,12 +266,12 @@ theorem relIndex_le_two_of_alt5 {K L Q V : Subgroup G} (hK : CharTwo K) (hL : Is
       rw [e, map_mul, map_mul, map_mul, map_inv, map_inv, hπv]
       simp
     have hk : (⟨_, hcL⟩ : ↥L) ∈ CFSG.pCore 2 L := by rw [← P.hαk]; exact hα1
-    exact (mem_pCore_iff_mem_blockQ _).1 hk
+    exact (ModA5.mem_pCore_iff_mem_blockQ' _).1 hk
   have hinner : ∀ v ∈ V, ∃ u ∈ blockU L, ∀ ℓ ∈ L, v * ℓ * v⁻¹ = u * ℓ * u⁻¹ := fun v hv =>
     exists_inner_of_alt5 hLs h5 (fun u hu => hVc v hv u (hUQ hu)) (hbb1 v hv)
   have hkerQ : ∀ x : ↥L, P.α x = 1 → (x : G) ∈ Q := fun x hx => by
     have hk : x ∈ CFSG.pCore 2 L := by rw [← P.hαk]; exact hx
-    exact hOQ ((mem_pCore_iff_mem_blockQ x).1 hk)
+    exact hOQ ((ModA5.mem_pCore_iff_mem_blockQ' x).1 hk)
   obtain ⟨p, hp⟩ := ModF.exists_fixed (α := P.α) hTL
   have hgen : ∀ g ∈ ModF.klein p, ∃ t ∈ Q ⊓ L, ∃ htL : t ∈ L,
       ((P.α ⟨t, htL⟩ : alternatingGroup (Fin 5)) : Perm (Fin 5)) = g := by

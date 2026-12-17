@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14OmegaLagrangian
 public import CFSG.Assembly.LowTwoRankDefs
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.LinearAlgebra.DFinsupp
+import CFSG.Shared.Mathlib.Algebra.CharP.Defs
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -17,9 +21,9 @@ theorem exists_reflect_pair_of_coeff [CharP K 2] {x y : V} (hxy : polar Q x y = 
     ∃ a b : V, a ∈ Submodule.span K {x, y} ∧ b ∈ Submodule.span K {x, y} ∧ Q a ≠ 0 ∧ Q b ≠ 0 ∧
       (∀ z, polar Q x z = 0 → polar Q y z = 0 → polar Q a z = 0 ∧ polar Q b z = 0) ∧
       ∀ v ∈ Submodule.span K {x, y}, reflect Q a (reflect Q b v) = v → v = 0 := by
-  have h2 : (2 : K) = 0 := omegaInv_two_eq_zero
-  have h11 : polar Q x x = 0 := by rw [polar_self_eq_two_mul, h2, zero_mul]
-  have h22 : polar Q y y = 0 := by rw [polar_self_eq_two_mul, h2, zero_mul]
+  have h2 : (2 : K) = 0 := RankThree.GF2n.Smith81.A5Cube.two_eq_zero_K
+  have h11 : polar Q x x = 0 := by rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, h2, zero_mul]
+  have h22 : polar Q y y = 0 := by rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, h2, zero_mul]
   have h21 : polar Q y x = 1 := by rw [polar_comm, hxy]
   have hQc : ∀ c : K, Q (x + c • y) = Q x + c + c ^ 2 * Q y := fun c => by
     rw [QuadraticMap.map_add Q, map_smul_eq_sq, polar_smul_right_eq, hxy]
@@ -79,7 +83,7 @@ theorem eichler_mem_omegaO2Cent_of_doubled_two [Finite K] [CharP K 2] [FiniteDim
     (hNx : Q (omegaInvNil s x) = 0) (hNy : Q (omegaInvNil s y) = 0) (hQx : Q x ≠ 0)
     (hQxy : Q (x + y) ≠ 0) {u : V} (hu : omegaInvNil s u = 0) (hux : polar Q u x = 0)
     (huy : polar Q u y = 0) : eichler Q u (omegaInvNil s x) ∈ omegaO2Cent Q s := by
-  have h2 : (2 : K) = 0 := omegaInv_two_eq_zero
+  have h2 : (2 : K) = 0 := RankThree.GF2n.Smith81.A5Cube.two_eq_zero_K
   obtain ⟨a, b, haP, hbP, hQa, hQb, habz, hfix⟩ :=
     exists_reflect_pair_of_coeff hxy (c₁ := 0) (c₂ := 1) zero_ne_one
       (by rw [zero_pow two_ne_zero, zero_mul, add_zero, add_zero]; exact hQx)
@@ -92,8 +96,8 @@ theorem eichler_mem_omegaO2Cent_of_doubled_two [Finite K] [CharP K 2] [FiniteDim
   set P := Submodule.span K {x, y} with hP
   have hxP : x ∈ P := Submodule.subset_span (by simp)
   have hyP : y ∈ P := Submodule.subset_span (by simp)
-  have h11 : polar Q x x = 0 := by rw [polar_self_eq_two_mul, h2, zero_mul]
-  have h22 : polar Q y y = 0 := by rw [polar_self_eq_two_mul, h2, zero_mul]
+  have h11 : polar Q x x = 0 := by rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, h2, zero_mul]
+  have h22 : polar Q y y = 0 := by rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, h2, zero_mul]
   have hyx : polar Q y x = 1 := by rw [polar_comm, hxy]
   have hNxy : polar Q (omegaInvNil s x) y = 1 := by rw [polar_omegaInvNil_left hs hss, hxNy]
   have hNyx : polar Q (omegaInvNil s y) x = 1 := by rw [polar_comm, hxNy]
@@ -114,7 +118,7 @@ theorem eichler_mem_omegaO2Cent_of_doubled_two [Finite K] [CharP K 2] [FiniteDim
     reflect_mem_orthogonalGroup Q
   have hss' : ∀ v, s (s v) = v := omegaInv_apply_apply_of_mul_self hss
   have hc : ∀ v ∈ P, ∀ w ∈ P, reflect Q v * reflect Q (s w) = reflect Q (s w) * reflect Q v :=
-    fun v hv w hw => reflect_mul_comm_of_polar_eq_zero (by rw [polar_comm]; exact hsPP w hw v hv)
+    fun v hv w hw => GH74.Filter.reflect_comm (by rw [polar_comm]; exact hsPP w hw v hv)
   set g := reflect Q a * reflect Q b with hg
   set g' := reflect Q (s a) * reflect Q (s b) with hg'
   have hgg' : g * g' = g' * g := by
@@ -177,7 +181,7 @@ theorem eichler_mem_omegaO2Cent_of_doubled_two [Finite K] [CharP K 2] [FiniteDim
       rw [hh₀, hg, hg', mul_apply_eq_comp, mul_apply_eq_comp, mul_apply_eq_comp,
         reflect_apply_of_polar_eq_zero hsbu, reflect_apply_of_polar_eq_zero hsau,
         reflect_apply_of_polar_eq_zero hbu, reflect_apply_of_polar_eq_zero hau]
-    exact omegaPlane_pow_apply_of_apply_eq h0u _
+    exact pow_apply_of_mem_fixSub h0u _
   have hrP : ∀ w ∈ P, ∀ v ∈ P, reflect Q w v ∈ P := fun w hw v hv => by
     by_cases hQw : Q w = 0
     · rw [reflect_of_map_eq_zero hQw]
@@ -260,16 +264,16 @@ theorem eichler_mem_omegaO2Cent_of_partner_two [Finite K] [CharP K 2] [FiniteDim
     {x y u : V} (hxy : polar Q (omegaInvNil s x) y = 1) (hNx : Q (omegaInvNil s x) = 0)
     (hNy : Q (omegaInvNil s y) = 0) (hu : omegaInvNil s u = 0) (hux : polar Q u x = 0)
     (huy : polar Q u y = 0) : eichler Q u (omegaInvNil s x) ∈ omegaO2Cent Q s := by
-  have h2 : (2 : K) = 0 := omegaInv_two_eq_zero
+  have h2 : (2 : K) = 0 := RankThree.GF2n.Smith81.A5Cube.two_eq_zero_K
   have hNa : omegaInvNil s (omegaInvNil s x) = 0 := omegaInvNil_omegaInvNil hss x
   have hNb : omegaInvNil s (omegaInvNil s y) = 0 := omegaInvNil_omegaInvNil hss y
   have hab : polar Q (omegaInvNil s x) (omegaInvNil s y) = 0 :=
     polar_omegaInvNil_omegaInvNil hs hss x y
   have hba : polar Q (omegaInvNil s y) (omegaInvNil s x) = 0 := by rw [polar_comm, hab]
   have haa : polar Q (omegaInvNil s x) (omegaInvNil s x) = 0 := by
-    rw [polar_self_eq_two_mul, h2, zero_mul]
+    rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, h2, zero_mul]
   have hbb : polar Q (omegaInvNil s y) (omegaInvNil s y) = 0 := by
-    rw [polar_self_eq_two_mul, h2, zero_mul]
+    rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, h2, zero_mul]
   have hxa : polar Q x (omegaInvNil s x) = 0 := by rw [← map_omegaInvNil hs, hNx]
   have hyb : polar Q y (omegaInvNil s y) = 0 := by rw [← map_omegaInvNil hs, hNy]
   have hby : polar Q (omegaInvNil s y) y = 0 := by rw [polar_comm, hyb]

@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.K159H.O3B3Blocks
 public import CFSG.RankThree.PartOne.K159H.O3Comm
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -60,17 +62,6 @@ theorem card_Tg (hreg : (polarBilin qA).Nondegenerate) (hζ : IsPrimitiveRoot ζ
   simp
 
 
-theorem normal_bot_or_eq {Γ : Type*} [Group Γ] (B : Subgroup Γ) [IsSimpleGroup ↥B] (N : Subgroup Γ) (hN : N ≤ B)
-    (hnorm : (N.subgroupOf B).Normal) : N = ⊥ ∨ N = B := by
-  have : (N.subgroupOf B).Normal := hnorm
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (N.subgroupOf B) with h | h
-  · left
-    have := congrArg (Subgroup.map B.subtype) h
-    rwa [Subgroup.map_subgroupOf_eq_of_le hN, Subgroup.map_bot] at this
-  · right
-    have := congrArg (Subgroup.map B.subtype) h
-    rwa [Subgroup.map_subgroupOf_eq_of_le hN, ← MonoidHom.range_eq_map, Subgroup.range_subtype] at this
-
 omit [Finite K] [CharP K 2] [FiniteDimensional K A] in
 theorem exists_ne_one_unit (hK : 4 ≤ Nat.card K) : ∃ u : Kˣ, u ≠ 1 := by
   by_contra hno
@@ -96,7 +87,7 @@ theorem block_perfect_aux (hK : 4 ≤ Nat.card K) (hreg : (polarBilin qA).Nondeg
     (hdim : finrank K A = 2) (ρ : Root) :
     ⁅(Bblock qA ρ).subgroupOf (Om qA 3), (Bblock qA ρ).subgroupOf (Om qA 3)⁆ =
       (Bblock qA ρ).subgroupOf (Om qA 3) :=
-  CFSG.RankThree.PartOne.KFCL.commutator_subgroupOf_eq' (Bblock_le_Om hreg ρ)
+  commutator_subgroupOf_self (Bblock_le_Om hreg ρ)
     (Bblock_perfect hK hreg hani hdim ρ)
 
 theorem block_cent_aux (hK : 4 ≤ Nat.card K) (hreg : (polarBilin qA).Nondegenerate)

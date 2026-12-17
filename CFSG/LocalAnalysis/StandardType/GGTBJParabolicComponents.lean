@@ -60,9 +60,9 @@ theorem eq_parabolicRoots_of_orthogonal_complement
         have hlb : (height b).toNat < n := by omega
         have hia := ih (height a).toNat hla a ha hna hpa hSa
         have hib := ih (height b).toNat hlb b hb hnb hpb hSb
-        have haa : iform a a = 2 := iform_self_eq_two hτ ha
-        have hbb : iform b b = 2 := iform_self_eq_two hτ hb
-        have hαα : iform α α = 2 := iform_self_eq_two hτ hα
+        have haa : iform a a = 2 := StandardType.TableBExcTwo.iform_self_eq_two_of_isRoot hτ ha
+        have hbb : iform b b = 2 := StandardType.TableBExcTwo.iform_self_eq_two_of_isRoot hτ hb
+        have hαα : iform α α = 2 := StandardType.TableBExcTwo.iform_self_eq_two_of_isRoot hτ hα
         have habf : iform a b = -1 := by
           rw [hab, iform_add_left, iform_add_right, iform_add_right,
             iform_comm b a, haa, hbb] at hαα

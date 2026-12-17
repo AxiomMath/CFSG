@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKGSixDefs
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKGQ
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Algebra.Divisibility.Finite
 
 public section
 
@@ -10,28 +12,6 @@ namespace CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.KGSix
 open CFSG.Open CFSG.HardMathSupport.Solomon.UniquenessMaximal Subgroup
 
 variable {A : Type} [Group A] [Finite A] {p : ℕ} {Kb Sb Bb Mb : Subgroup A} {z : A}
-
-theorem eq_of_sq_eq_one {C : Type*} [Group C] [Finite C] [IsCyclic C] {x y : C}
-    (hx : x ^ 2 = 1) (hy : y ^ 2 = 1) (hx1 : x ≠ 1) (hy1 : y ≠ 1) : x = y := by
-  classical
-  have := Fintype.ofFinite C
-  by_contra hne
-  have h := IsCyclic.card_pow_eq_one_le (α := C) (n := 2) (by norm_num)
-  have hsub : ({1, x, y} : Finset C) ⊆ Finset.univ.filter fun a : C => a ^ 2 = 1 := by
-    intro a ha
-    simp only [Finset.mem_insert, Finset.mem_singleton] at ha
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    rcases ha with rfl | rfl | rfl
-    · exact one_pow 2
-    · exact hx
-    · exact hy
-  have hcard : ({1, x, y} : Finset C).card = 3 := by
-    rw [Finset.card_insert_of_notMem, Finset.card_insert_of_notMem, Finset.card_singleton]
-    · simpa using hne
-    · simp [hx1.symm, hy1.symm]
-  have := Finset.card_le_card hsub
-  convert h using 1
-  omega
 
 theorem conj_eq_of_cyclic (c : KQCfg A p Kb Sb Bb Mb z) [IsCyclic ↥Sb] {a : A} (ha : a ∈ Sb)
     (ha1 : a ≠ 1) (ha2 : a ^ 2 = 1) {b : A} (hb : b ∈ Bb) : b * a * b⁻¹ = a := by
@@ -46,7 +26,7 @@ theorem conj_eq_of_cyclic (c : KQCfg A p Kb Sb Bb Mb z) [IsCyclic ↥Sb] {a : A}
     have : a = b⁻¹ * (b * a * b⁻¹) * b := by group
     rw [this, h]
     group
-  have := eq_of_sq_eq_one (C := ↥Sb) (x := ⟨b * a * b⁻¹, hmem⟩) (y := ⟨a, ha⟩)
+  have := eq_of_sq_eq_one_of_isCyclic (C := ↥Sb) (x := ⟨b * a * b⁻¹, hmem⟩) (y := ⟨a, ha⟩)
     (Subtype.ext (by simpa using h2)) (Subtype.ext (by simpa using ha2))
     (fun h => h1 (congrArg Subtype.val h)) (fun h => ha1 (congrArg Subtype.val h))
   exact congrArg Subtype.val this
@@ -76,23 +56,16 @@ theorem eq_one_of_map_eq_one (c : KQCfg A p Kb Sb Bb Mb z) {W : Type*} [Group W]
   rw [mul_inv_eq_one, mul_inv_eq_iff_eq_mul] at h1
   exact h1
 
-omit [Finite A] in
-theorem mem_normalizer_zpowers_of_commute {a b : A} (h : b * a = a * b) :
-    b ∈ normalizer (zpowers a : Set A) :=
-  KGB.mem_normalizer_of_commute fun t ht => by
-    obtain ⟨i, rfl⟩ := mem_zpowers_iff.mp ht
-    exact (Commute.zpow_right (show Commute b a from h) i).eq
-
 theorem normalizer_zpowers_le (c : KQCfg A p Kb Sb Bb Mb z) [IsCyclic ↥Sb] {a : A} (ha : a ∈ Sb)
     (ha1 : a ≠ 1) (ha2 : a ^ 2 = 1) : normalizer (zpowers a : Set A) ≤ Mb := by
   refine c.cover (zpowers a) (zpowers_le.mpr ha) ?_ ?_ ?_
   · intro h
     exact ha1 (zpowers_eq_bot.mp h)
   · intro s hs
-    refine mem_normalizer_zpowers_of_commute ?_
+    refine UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm ?_
     exact congrArg Subtype.val (mul_comm' (⟨s, hs⟩ : ↥Sb) ⟨a, ha⟩)
   · intro b hb
-    refine mem_normalizer_zpowers_of_commute ?_
+    refine UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm ?_
     have := conj_eq_of_cyclic c ha ha1 ha2 hb
     rwa [mul_inv_eq_iff_eq_mul] at this
 
@@ -171,7 +144,7 @@ theorem false_of_transv (hT : KGTransvCent) (h241 : KFact2401ThreeOmega)
   have hYC : Y ≤ centralizer ({a} : Set A) := hYle.trans inf_le_right
   have hYM : Y ≤ Mb := fun y hy =>
     normalizer_zpowers_le c ha ha1 ha2
-      (mem_normalizer_zpowers_of_commute (Subgroup.mem_centralizer_singleton_iff.mp (hYC hy)))
+      (UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm (Subgroup.mem_centralizer_singleton_iff.mp (hYC hy)))
   have hpY : p ∣ Nat.card ↥Y := by
     have h1 : orderOf (⟨z, hzY⟩ : ↥Y) = p := by
       rw [Subgroup.orderOf_mk]
@@ -192,7 +165,7 @@ theorem false_of_transv (hT : KGTransvCent) (h241 : KFact2401ThreeOmega)
   have hyP : IsPGroup 3 (zpowers (y' : A)) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hyo, pow_one])
   obtain ⟨F, hF, hyF⟩ :=
-    KGB.exists_isSylowOf_ge (f := 3) (L := Kb) (zpowers_le.mpr (hYK hyY)) hyP
+    UniquenessCase.PartTwo.sylowOf_ge (p := 3) (K := Kb) (zpowers_le.mpr (hYK hyY)) hyP
   have hFY : F ⊓ Y ≠ ⊥ := by
     intro h
     have hmem : (y' : A) ∈ F ⊓ Y := ⟨hyF (mem_zpowers _), hyY⟩

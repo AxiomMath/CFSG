@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartTwo.Sec8.Item812Res2ProofRee
 public import CFSG.RankThree.PartTwo.Sec8.Item86ResProofOrders
 public import CFSG.RankThree.PartOne.RF4.FinalKFacts
 public import CFSG.SignalizerFunctorTheorem.CatalogBridge.NonLocalLargeReeMain
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -37,7 +38,7 @@ theorem exists_mul_pow_inn_twistedF4 {a : ℕ} (ha : 1 ≤ a) {K : Type} [Field 
   have hΦ : ∀ (σ : K ≃+* K) (t : ReeTag.F4.reeGamma K a), ∃ t' : ReeTag.F4.reeGamma K a,
       ReeTag.F4.reeGammaFieldAutHom K a σ * MulAut.conj t *
         (ReeTag.F4.reeGammaFieldAutHom K a σ)⁻¹ = MulAut.conj t' :=
-    fun σ t => ⟨_, KFacts.mul_mulAutConj_mul_inv _ t⟩
+    fun σ t => ⟨_, Fischer.mul_conj_mul_inv _ t⟩
   obtain ⟨j, hj⟩ := exists_mul_pow_mem_range_of_normalizes
     (MulAut.conj : ReeTag.F4.reeGamma K a →* MulAut (ReeTag.F4.reeGamma K a))
     (ReeTag.F4.reeGammaFieldAutHom K a) hΦ
@@ -51,7 +52,7 @@ theorem kF418OuterOn_TwistedF4Six : KF418OuterOn (fun X _ => IsTwistedFFourSix X
   obtain ⟨f, h3f, hX⟩ := hl
   obtain ⟨-, a', ha1, hfa, Kf, _, _, _, hKf, ⟨e⟩⟩ := Sec4.exists_mulEquiv_reeGamma hX
   have c := Cfg.of_model hK ha3 hb3 hab haN hbN hbC haC hKa
-  have hKq := Sec6.isQuasisimple_of_mem_thetaComponentsIn hK
+  have hKq := Sec18.quasisimple_of_mem_thetaComponentsIn hK
   have hβ : Sec4.InducesOuterTheta b L := by
     rcases hbk with h | h
     · exact KFacts.InducesStdKind.inducesOuterTheta (k := .field) L h (by decide)
@@ -59,10 +60,10 @@ theorem kF418OuterOn_TwistedF4Six : KF418OuterOn (fun X _ => IsTwistedFFourSix X
   obtain ⟨b', k', _, _, _, hk', -, ⟨eC⟩⟩ :=
     Item812Res2.exists_barCentralizer_mulEquiv_reeGamma_index ha1 hKf e hb3 hβ
   have : IsSimpleGroup (ReeTag.F4.reeGamma Kf a') :=
-    CFSG.SignalizerFunctorTheorem.CatalogBridge.isSimpleGroup_reeGamma_F4 ha1 hKf
+    StandardType.gff_isSimpleGroup_reeGamma ha1 hKf
   have : IsSimpleGroup (L ⧸ aschbacherSolvableCore 3 L) := e.isSimpleGroup
   have hZ : Subgroup.center (L ⧸ aschbacherSolvableCore 3 L) = ⊥ :=
-    center_eq_bot_of_isQuasisimple_of_isSimpleGroup hL.2.2
+    Quasithin.SmithD37.center_eq_bot_b hL.2.2
   by_cases hb0 : b' = 0
   ·
     subst hb0
@@ -83,7 +84,7 @@ theorem kF418OuterOn_TwistedF4Six : KF418OuterOn (fun X _ => IsTwistedFFourSix X
   ·
     have hb1' : 1 ≤ b' := by omega
     have : IsSimpleGroup (ReeTag.F4.reeGamma k' b') :=
-      CFSG.SignalizerFunctorTheorem.CatalogBridge.isSimpleGroup_reeGamma_F4 hb1' hk'
+      StandardType.gff_isSimpleGroup_reeGamma hb1' hk'
     have : IsSimpleGroup ↥(Sec8.barCentralizer (Subgroup.zpowers b) L) := eC.isSimpleGroup
     have hC := barCentralizer_le_imageModTheta_of_simple c.hbL hb3 hK inferInstance
       (imageModTheta_ne_bot c.hKL hKq)

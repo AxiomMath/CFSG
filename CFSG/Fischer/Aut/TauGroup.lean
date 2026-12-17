@@ -2,6 +2,8 @@ module
 
 public import CFSG.Fischer.Aut.Complete
 public import CFSG.Fischer.Uniq.Graph
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.IndexNormal
 
 public section
 
@@ -74,7 +76,7 @@ theorem tauGroup_complete (hP : Pair Y F) (hZ : Subgroup.center Y = ⊥)
     · rw [hIdef, MonoidHom.range_eq_map, ← hperf, commutator_def, Subgroup.map_commutator,
         commutator_def]
       exact Subgroup.commutator_mono le_top le_top
-    · exact commutator_le_of_index_two hidx
+    · exact Wreathed.BrauerWong.commutator_le_of_index_two hidx
   have hmap : I.map (φ : tauGroup hP →* tauGroup hP) = I := by
     rw [hI]
     exact (Subgroup.characteristic_iff_map_eq.1 inferInstance) φ

@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KStrongEmbedde
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section19.NineteenTwentyFive72
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC165ExclCard
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section19.NineteenTwentyFive
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -52,7 +54,7 @@ theorem not_hasL2SzSection_of_forall_isAlt_five {G : Type} [Group G] [Finite G] 
   have := hZ
   have : IsSimpleGroup (↥Y ⧸ Z) := isSimpleGroup_of_isL2_or_isSz hS
   have : Group.IsPerfect (↥Y ⧸ Z) :=
-    CFSG.RankThree.OddKernel.isPerfect_of_isSimpleGroup' (nlsz_exists_mul_ne hS)
+    Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup (nlsz_exists_mul_ne hS)
   obtain ⟨D, -, hD, hDtop⟩ :=
     exists_perfect_normal_map_eq_top (QuotientGroup.mk' Z) (QuotientGroup.mk'_surjective Z)
   have hDY : D.map Y.subtype ≤ Y := Subgroup.map_subtype_le D
@@ -67,7 +69,7 @@ theorem not_hasL2SzSection_of_forall_isAlt_five {G : Type} [Group G] [Finite G] 
     obtain ⟨d, hd, rfl⟩ := Subgroup.mem_map.mp hs
     exact ⟨⟨Y.subtype d, Subgroup.mem_map_of_mem _ hd⟩, rfl⟩
   have hA5 := hN _ (hDY.trans hYN) hperf (↥Y ⧸ Z) inferInstance f hf
-  exact nlsz_card_ne_sixty hn hS (Om8Excl.card_isAlt_five hA5)
+  exact nlsz_card_ne_sixty hn hS (s15_Three_card_alt_five hA5)
 
 theorem k_19_25_noL2SzSection_of_normal :
     ∀ (Q : Type) [Group Q] [Finite Q] (p : ℕ) (Y : Subgroup Q), p.Prime → p ≠ 2 → Y.Normal →

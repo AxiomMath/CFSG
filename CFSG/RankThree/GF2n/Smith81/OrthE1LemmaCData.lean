@@ -17,20 +17,6 @@ theorem QSpace.B_comm [CharP K 2] (e f : S.E) : S.B e f = S.B f e := by
   simp only [map_add, LinearMap.add_apply, S.alt, zero_add, add_zero] at h
   exact (CharTwo.add_eq_zero.mp h).symm
 
-theorem QSpace.B_isometry {g : S.E ≃ₗ[K] S.E} (hg : g ∈ S.O) (e f : S.E) :
-    S.B (g e) (g f) = S.B e f := by
-  have h1 := S.Qf_add (g e) (g f)
-  have h2 := S.Qf_add e f
-  have hg' : ∀ e, S.Qf (g e) = S.Qf e := hg
-  rw [← map_add, hg', hg', hg'] at h1
-  exact add_left_cancel (h1.symm.trans h2)
-
-theorem QSpace.B_zero_of_ts {V : Submodule K S.E} (hV : S.IsTS V) {v w : S.E} (hv : v ∈ V)
-    (hw : w ∈ V) : S.B v w = 0 := by
-  have h := S.Qf_add v w
-  rw [hV _ (V.add_mem hv hw), hV v hv, hV w hw] at h
-  simpa using h.symm
-
 theorem QSpace.mem_Cent_iff (X : Set (S.E ≃ₗ[K] S.E)) (g : S.E ≃ₗ[K] S.E) :
     g ∈ S.Cent X ↔ g ∈ S.O ∧ ∀ x ∈ X, ∀ e, x (g e) = g (x e) := by
   unfold QSpace.Cent

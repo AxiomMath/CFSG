@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatM24
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4L4Alt8
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Sporadic.Mathieu.M24
 
 public section
 

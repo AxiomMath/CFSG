@@ -6,6 +6,9 @@ public import CFSG.Certificates.Kernel.S1277KGrpSound
 public import Certificates.Data.S1277Cand
 public import CFSG.Quasithin.Vol2.Ch12Sec7GzSKap
 public import CFSG.Quasithin.Vol2.Ch12Sec7GzSPhi
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Shared.Init.Data.List.Lemmas
+import CFSG.Shared.Mathlib.Data.List.GetD_3
 
 public section
 
@@ -126,7 +129,7 @@ theorem nf_sound (hκ : MCod K M κ) {kg gs ts : List ℕ} {m e : ℕ}
     obtain ⟨⟨ha, hb⟩, he⟩ := h
     obtain ⟨qa, hqa, hqaκ⟩ := liftQ _ ha
     obtain ⟨qb, hqb, hqbκ⟩ := liftQ _ hb
-    rw [← getD_eq_get 0 hi, ← Nat.eq_of_beq_eq_true he, phiGen]
+    rw [← KC.Mtx.getD_of_lt 0 hi, ← Nat.eq_of_beq_eq_true he, phiGen]
     cases hab : Nat.beq (pr.getD i 0 % 4096) (pr.getD i 0 >>> 12) with
     | true =>
       refine ⟨qa ^ 2, sq_mem_Phi' hqa, ?_⟩
@@ -220,8 +223,6 @@ section Census
 
 variable {G0 : List B6} {nb AP CP IP idb : ℕ}
 
-theorem mf_len (hF : ModFacts G0 nb AP CP IP idb) : G0.length = nb := hF.length
-
 theorem getD_comp (hF : ModFacts G0 nb AP CP IP idb) {i j : ℕ} (hi : i < nb) (hj : j < nb) :
     G0.getD (rd6 CP (i * nb + j)) B6.id = (G0.getD i B6.id).comp (G0.getD j B6.id) := by
   have hx : i * 64 < G0.length * 64 := by rw [hF.length]; omega
@@ -250,12 +251,12 @@ theorem getD_app (hF : ModFacts G0 nb AP CP IP idb) {i c : ℕ} (hi : i < nb) (h
 
 theorem getD_idb (hF : ModFacts G0 nb AP CP IP idb) : G0.getD idb B6.id = B6.id := by
   rw [← hF.idB]
-  exact CFSG.KS.S1277Grp.getD_idxOf hF.idMem
+  exact Quasithin.H13.I1277.getD_idxOf hF.idMem
 
 theorem getD_inj (hF : ModFacts G0 nb AP CP IP idb) {i j : ℕ} (hi : i < nb) (hj : j < nb)
     (h : G0.getD i B6.id = G0.getD j B6.id) : i = j := by
   rw [← hF.length] at hi hj
-  rw [getD_eq_get _ hi, getD_eq_get _ hj] at h
+  rw [KC.Mtx.getD_of_lt _ hi, KC.Mtx.getD_of_lt _ hj] at h
   exact (List.Nodup.getElem_inj_iff hF.nodup).1 h
 
 theorem rd6_CP_lt (hF : ModFacts G0 nb AP CP IP idb) {i j : ℕ} (hi : i < nb) (hj : j < nb) :

@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieClUTools
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieClSpField
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieClUFam
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -12,8 +15,7 @@ open Matrix CFSG Subgroup CFSG.Assembly.LowTwoRank
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
 open CFSG.ClassicalGroups.UnitaryFlag CFSG.LinearGroups
 open CFSG.ComponentClassification.Burgoyne.Proj CFSG.ComponentClassification.Burgoyne.U
-open CFSG.ComponentClassification.Burgoyne.PSL (commutator_eq_self_of_isQuasisimple
-  eq_scalar_of_commute_single)
+open CFSG.ComponentClassification.Burgoyne.PSL (eq_scalar_of_commute_single)
 open scoped MatrixGroups
 
 variable {p f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData p f K) {m : ℕ}
@@ -48,7 +50,7 @@ theorem ClU.paired_core (hp2 : p ≠ 2) (h2 : (2 : K) ≠ 0) (hm : 2 ≤ m)
       _ ≤ p ^ 2 := Nat.pow_le_pow_left (by omega) 2
       _ ≤ p ^ (2 * f) := Nat.pow_le_pow_right (by omega) (by omega)
   set A₀ := uPairA (m := m) h h2 hl hN with hA₀
-  have hodd := ClSp.odd_orderOf_of_mem hRodd hy
+  have hodd := ABGTheoremB.odd_orderOf_of_mem hRodd hy
   have hyBC := hRi _ hy
   obtain ⟨D, φ, rfl⟩ := exists_uConjAut_mul_uFieldAut h hn hq y
   have hφm : φ ^ orderOf (uConjAut h (by omega) D * uFieldAut h (by omega) φ) = 1 :=
@@ -85,7 +87,7 @@ theorem ClU.paired_core (hp2 : p ≠ 2) (h2 : (2 : K) ≠ 0) (hm : 2 ≤ m)
       (((D : GL (Fin (m + m)) K)⁻¹ : GL (Fin (m + m)) K) :
         Matrix (Fin (m + m)) (Fin (m + m)) K) =
       ((g : GL (Fin (m + m)) K) : Matrix (Fin (m + m)) (Fin (m + m)) K) := fun g hg =>
-    uSemilinear_eq_of_fix h (by omega) (commutator_eq_self_of_isQuasisimple hQ)
+    uSemilinear_eq_of_fix h (by omega) (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hQ)
       (fun g' hg' => ClU.fix_of_lift hinj hRodd hRi hRc (uLift h A₀ 1) hliftinj hlift hQF hQn
         hQ hy hg') hg
   have h01 : (⟨0, by omega⟩ : Fin m) ≠ ⟨1, by omega⟩ := by simp
@@ -208,7 +210,7 @@ theorem ClU.uPairedInput : ClU.UPairedInput := by
     (fun R' hR'odd hR'i hR'c => ?_) hRodd hRi hRc
   have hcg : MulAut.congr (uConjAut h (by omega) ⟨HG, uGL_mem h _ _⟩)⁻¹
       (uConjAut h (by omega) A) = uConjAut h (by omega) (uPairA (m := m) h h2 hl0 hlN) := by
-    rw [congr_eq_conj, inv_inv, ← map_inv, ← map_mul, ← map_mul]
+    rw [congr_self_eq, inv_inv, ← map_inv, ← map_mul, ← map_mul]
     refine uConjAut_eq_of_eq_smul h hn one_ne_zero ?_
     rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, Units.val_mul, Units.val_mul]
     exact hconj

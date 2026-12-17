@@ -15,7 +15,7 @@ variable {n : ℕ} [NeZero n] {hn : 1 ≤ n} {S : Array (Array ℕ)} {k : ℕ} {
 omit [NeZero n] in
 theorem rawInvs_get (hP : allPermsOK n S = true) {j : ℕ} (hj : j < S.size) :
     isInvA n S[j]! (rawInvs n S)[j]! = true := by
-  rw [rawInvs, getElem!_map_of_lt hj]
+  rw [rawInvs, CertificateChecks.KernelOm2.get_map hj]
   exact isInvA_of_allPermsOK hP hj
 
 theorem baseArr_eq (b : List ℕ) : baseArr n b = ((finList n b).map Fin.val).toArray := rfl

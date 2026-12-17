@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.Uniqueness.SU.SU13TC3Ord
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -82,7 +83,7 @@ theorem W_eq_sup (hz : orderOf z = 2) {e : Elts G z} (f : FPart9 z e) (hWc : WAb
   · exact sup_le (zpowers_le_oc e) (fun v hv => hv.1)
   · intro w hw
     obtain ⟨c, hc, v, hv, rfl⟩ := W_eq_sup_V hz f hWc hw
-    exact mul_mem (mem_sup_left hc) (mem_sup_right hv)
+    exact mul_mem (Subgroup.mem_sup_left hc) (Subgroup.mem_sup_right hv)
 
 omit [Finite G] in
 theorem zpowers_comm_V {e : Elts G z} (hWc : WAbel e) : ∀ a ∈ zpowers e.s₁, ∀ b ∈ Vsub z e.s₁ hWc, a * b = b * a :=
@@ -129,7 +130,7 @@ theorem V_irred (hz : orderOf z = 2) {e : Elts G z} (f : FPart9 z e) (hWc : WAbe
     simpa using this
   have hUinv : ∀ g ∈ f.F, ∀ u ∈ zpowers e.s₁ ⊔ U', g * u * g⁻¹ ∈ zpowers e.s₁ ⊔ U' := by
     intro g hg u hu
-    obtain ⟨c, hc, v, hv, rfl⟩ := SU1.mem_sup_of_commute (A := zpowers e.s₁) (B := U') hcomm hu
+    obtain ⟨c, hc, v, hv, rfl⟩ := mem_sup_of_comm (H := zpowers e.s₁) (K := U') hcomm hu
     have hgc : g * c * g⁻¹ = c := by
       have : c * g = g * c := zpowers_comm_of_mem_centralizer (F_le_centralizerF e f.toFPart hg) hc
       rw [← this]; group
@@ -137,7 +138,7 @@ theorem V_irred (hz : orderOf z = 2) {e : Elts G z} (f : FPart9 z e) (hWc : WAbe
       calc g * (c * v) * g⁻¹ = (g * c * g⁻¹) * (g * v * g⁻¹) := by group
         _ = c * (g * v * g⁻¹) := by rw [hgc]
     rw [this]
-    exact mul_mem (mem_sup_left hc) (mem_sup_right (hinv g hg v hv))
+    exact mul_mem (Subgroup.mem_sup_left hc) (Subgroup.mem_sup_right (hinv g hg v hv))
   obtain ⟨g, hgF, hg⟩ := F_five9 f
   have hjm : (3 : ℕ) ^ j = 3 ^ j := rfl
   have hU := orbit_stepF hz e f.toFPart (p := 3) (q := 5) (r := 3) (m := j) (U := zpowers e.s₁ ⊔ U')

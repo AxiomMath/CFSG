@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit415Beta
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit415E8c
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public noncomputable section
 
@@ -38,11 +40,11 @@ theorem comm_of_mem_beta_z {x y : X}
     exact hσ.sq_eq_one_of_mem_X hs.beta.mem_X
   obtain ⟨a, ha, b, hb, rfl⟩ := L415.mem_sup_of_commute hc.comm_beta_z hx
   have hay : a * y = y * a := by
-    rcases L415.mem_zpowers_two hβ2 ha with rfl | rfl
+    rcases mem_zpowers_involution hβ2 ha with rfl | rfl
     · simp
     · exact (hc.comm_beta hy).symm
   have hby : b * y = y * b := by
-    rcases L415.mem_zpowers_two hz2 hb with rfl | rfl
+    rcases mem_zpowers_involution hz2 hb with rfl | rfl
     · simp
     · exact (hc.comm_z hy).symm
   calc a * b * y = a * (y * b) := by rw [mul_assoc, hby]
@@ -61,8 +63,8 @@ theorem mem_beta_z_cases {c : X}
     rw [← sq]
     exact hσ.sq_eq_one_of_mem_X hs.beta.mem_X
   obtain ⟨a, ha, b, hb, rfl⟩ := L415.mem_sup_of_commute hc.comm_beta_z hcm
-  rcases L415.mem_zpowers_two hβ2 ha with rfl | rfl <;>
-    rcases L415.mem_zpowers_two hz2 hb with rfl | rfl <;> simp
+  rcases mem_zpowers_involution hβ2 ha with rfl | rfl <;>
+    rcases mem_zpowers_involution hz2 hb with rfl | rfl <;> simp
 
 theorem conj_t_ne_mem_beta_z (g : X) :
     g * t * g⁻¹ ∉ zpowers (w ^ (orderOf w / 2) * t ^ i * z ^ j) ⊔ zpowers z := by

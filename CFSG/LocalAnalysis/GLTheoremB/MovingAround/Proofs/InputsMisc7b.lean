@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.InputsMisc7
 import CFSG.HardMathSupport.Solomon.LocalBalance.I1433.LinearAut
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.InnerActionFinal
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -59,41 +62,6 @@ theorem entry_of_mul_diagonal {A : Matrix (Fin n) (Fin n) F} {d : Fin n → F} {
     A k l * d l = c * d k * A k l := by
   have := congrFun (congrFun h k) l
   simpa [Matrix.mul_diagonal, Matrix.diagonal_mul, mul_assoc] using this
-
-theorem exists_ne_ne (hn : 3 ≤ n) (a b : Fin n) : ∃ j : Fin n, j ≠ a ∧ j ≠ b := by
-  by_contra h
-  push Not at h
-  have hsub : (Finset.univ : Finset (Fin n)) ⊆ {a, b} := by
-    intro x _
-    by_cases hxa : x = a
-    · simp [hxa]
-    · simp [h x hxa]
-  have h1 := Finset.card_le_card hsub
-  have h2 := Finset.card_insert_le a ({b} : Finset (Fin n))
-  rw [Finset.card_univ, Fintype.card_fin] at h1
-  rw [Finset.card_singleton] at h2
-  omega
-
-theorem exists_two_ne_ne (hn : 4 ≤ n) (a b : Fin n) :
-    ∃ j₁ j₂ : Fin n, j₁ ≠ j₂ ∧ j₁ ≠ a ∧ j₁ ≠ b ∧ j₂ ≠ a ∧ j₂ ≠ b := by
-  obtain ⟨j₁, h1a, h1b⟩ := exists_ne_ne (by omega) a b
-  by_contra h
-  push Not at h
-  have hsub : (Finset.univ : Finset (Fin n)) ⊆ {a, b, j₁} := by
-    intro x _
-    by_cases hxa : x = a
-    · simp [hxa]
-    by_cases hxb : x = b
-    · simp [hxb]
-    by_cases hx1 : x = j₁
-    · simp [hx1]
-    exact absurd (h j₁ x (Ne.symm hx1) h1a h1b hxa) hxb
-  have h1 := Finset.card_le_card hsub
-  have h2 := Finset.card_insert_le a ({b, j₁} : Finset (Fin n))
-  have h3 := Finset.card_insert_le b ({j₁} : Finset (Fin n))
-  rw [Finset.card_univ, Fintype.card_fin] at h1
-  rw [Finset.card_singleton] at h3
-  omega
 
 @[expose] def dij (ζ : Fˣ) (i j : Fin n) : Fin n → Fˣ := Pi.mulSingle i ζ * Pi.mulSingle j ζ⁻¹
 
@@ -1007,7 +975,7 @@ theorem resOddPSL_holds : ResOddPSL := by
     omega
   have hZ : Subgroup.center (projectiveSL n F) = ⊥ := by
     rw [← CFSG.ComponentClassification.OuterAutomorphisms.center_map_equiv e,
-      InputsMisc5.center_eq_bot_of_simple hs hnab, Subgroup.map_bot]
+      center_eq_bot_of_simple' hs hnab, Subgroup.map_bot]
   have hP' := InputsMisc5.fusionIsSylowIn_map_of_surjective (f := (e : K →* projectiveSL n F))
     e.surjective hP
   let S : Sylow p (projectiveSL n F) :=
@@ -1029,7 +997,7 @@ theorem resOddPSU_holds : ResOddPSU := by
     Finite.of_equiv K e.toEquiv
   have hZ : Subgroup.center (primeFormP h ((1 : GL (Fin n) F) : Matrix (Fin n) (Fin n) F)) = ⊥ := by
     rw [← CFSG.ComponentClassification.OuterAutomorphisms.center_map_equiv e,
-      InputsMisc5.center_eq_bot_of_simple hs hnab, Subgroup.map_bot]
+      center_eq_bot_of_simple' hs hnab, Subgroup.map_bot]
   have hP' := InputsMisc5.fusionIsSylowIn_map_of_surjective
     (f := (e : K →* primeFormP h ((1 : GL (Fin n) F) : Matrix (Fin n) (Fin n) F))) e.surjective hP
   let S : Sylow p (primeFormP h ((1 : GL (Fin n) F) : Matrix (Fin n) (Fin n) F)) :=

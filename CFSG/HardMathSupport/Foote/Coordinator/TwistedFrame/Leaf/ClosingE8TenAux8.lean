@@ -15,15 +15,6 @@ open CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.DetectE8 CFSG.RankThree.P
 set_option linter.unusedSectionVars false
 
 
-theorem mem_frame_iff' {K : Type} [Field K] [Finite K] {w : WeylGroup Tag.E8}
-    (D : LangLevi Tag.E8 K w) (S : Set (Fin Tag.E8.rank → ℤ)) (x : ModGL Tag.E8 K) :
-    x ∈ D.frame S ↔ x ∈ adjointGroup Tag.E8 K ∧
-      D.g⁻¹ * baseChangeGL (algebraMap K D.L) x * D.g ∈ rootSpan Tag.E8 D.L S := by
-  unfold LangLevi.frame
-  rw [Subgroup.mem_inf, Subgroup.mem_comap]
-  simp only [MonoidHom.coe_comp, Function.comp_apply, MulEquiv.coe_toMonoidHom,
-    MulAut.conj_apply, inv_inv]
-
 theorem g_mem_adjointGroup' {K : Type} [Field K] [Finite K] {w : WeylGroup Tag.E8}
     (D : LangLevi Tag.E8 K w) : D.g ∈ adjointGroup Tag.E8 D.L :=
   Pθ_le_adjointGroup Tag.E8 D.L (Lθ_le_Pθ Tag.E8 D.L D.g_mem)

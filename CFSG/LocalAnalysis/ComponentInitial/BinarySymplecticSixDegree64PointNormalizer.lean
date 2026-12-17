@@ -1,6 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixDegree64Point
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Shared.GroupTheory.ElemAbelianClosure_3
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public noncomputable section
 
@@ -56,7 +63,7 @@ theorem ptSub_facts :
   have : IsElementaryAbelian 2 (zpowers z) :=
     IsElementaryAbelian.zpowers_of_pow_eq_one (sq_eq_one_of_orderOf hz)
   refine ⟨hAz, IsElementaryAbelian.sup_of_le_centralizer hzA, ?_, sup_inf_eq hzC hinf hAL⟩
-  rw [card_sup_eq_mul hzA hAz, hAc, Nat.card_zpowers, hz]
+  rw [card_sup_of_commute hzA hAz, hAc, Nat.card_zpowers, hz]
 
 include he hnd hzC hsup hinf hz in
 theorem centralizer_ptSub :
@@ -64,12 +71,12 @@ theorem centralizer_ptSub :
   obtain ⟨-, hBe, -, -⟩ := ptSub_facts he hb hnd φ hzC hinf hz
   obtain ⟨-, -, -, hAC, -⟩ := ptA_facts he hb hnd φ
   refine le_antisymm (fun x hx => ?_) (fun x hx => mem_centralizer_iff.2 fun r hr =>
-    mul_comm_of_isElementaryAbelian hBe hr hx)
+    Sporadic.LySchreier.ea_comm hBe hr hx)
   have hxz : x ∈ centralizer ({z} : Set G) :=
     mem_centralizer_singleton_iff.2
-      (mem_centralizer_iff.1 hx z (mem_sup_right (mem_zpowers z))).symm
+      (mem_centralizer_iff.1 hx z (Subgroup.mem_sup_right (mem_zpowers z))).symm
   have hxA : x ∈ centralizer (𝒜₁ : Set G) := mem_centralizer_iff.2 fun a ha =>
-    mem_centralizer_iff.1 hx a (mem_sup_left ha)
+    mem_centralizer_iff.1 hx a (Subgroup.mem_sup_left ha)
   exact centralizer_inf_le hzC hsup hAC (Subgroup.mem_inf.2 ⟨hxA, hxz⟩)
 
 variable [Finite G] [FiniteDimensional (ZMod 2) V] (hV : finrank (ZMod 2) V = 6)
@@ -85,7 +92,7 @@ theorem conj_mem_ptSub {g : G} (hg : g * z * g⁻¹ ∈ ptSub φ z hb e) :
     g * z * g⁻¹ ∈ z • (𝒜₁ : Set G) := by
   obtain ⟨a, ha, s, hs, has⟩ := (mem_sup_of_le_centralizer
     (FusionOrbits.zpowers_le_centralizer_pullSub φ hzC _)).1 hg
-  rcases FusionOrbits.eq_one_or_eq_of_mem_zpowers hz hs with rfl | rfl
+  rcases GH72.eq_one_or_eq_of_mem_zpowers hz hs with rfl | rfl
   · rw [mul_one] at has
     exact absurd ⟨g, has.symm⟩ (not_conj_of_mem_ptA hb hnd φ hzC hsup hinf hz hV ha)
   · rw [← has, mul_comm_z hzC ((ptA_facts he hb hnd φ).1 ha)]
@@ -127,7 +134,7 @@ theorem exists_hV_of_mem_stab {m : G} (hmN : m ∈ normalizer ((ptSub φ z hb e 
   obtain ⟨hAL, -, -, -, hAN, -⟩ := ptA_facts he hb hnd φ
   have hmH : m ∈ L ⊔ zpowers z := hsup ▸ mem_centralizer_singleton_iff.2 hmz
   obtain ⟨l, hl, t, ht, rfl⟩ := (mem_sup_of_le_centralizer (zpowers_le_centralizer hzC)).1 hmH
-  have htB : t ∈ ptSub φ z hb e := mem_sup_right ht
+  have htB : t ∈ ptSub φ z hb e := Subgroup.mem_sup_right ht
   have hlN : l ∈ normalizer ((ptSub φ z hb e : Subgroup G) : Set G) := by
     have h := mul_mem hmN (inv_mem (le_normalizer htB))
     rwa [mul_inv_cancel_right] at h
@@ -156,17 +163,17 @@ theorem exists_hV_of_mem_stab {m : G} (hmN : m ∈ normalizer ((ptSub φ z hb e 
     refine mem_pullSub.2 ⟨(φ.symm a).2, ?_⟩
     rw [Subtype.coe_eta, MulEquiv.apply_symm_apply]
     exact ha
-  have haB : ((φ.symm a : L) : G) ∈ ptSub φ z hb e := mem_sup_left haA
+  have haB : ((φ.symm a : L) : G) ∈ ptSub φ z hb e := Subgroup.mem_sup_left haA
   have hxB : ptHom he hb φ hzC hz (Multiplicative.ofAdd
       (OddQuadraticFive.hV (polarBilin_ptQuad he) (pairRestrict b _ _ k) v, ε)) ∈
         ptSub φ z hb e := by
     rw [← range_ptHom he hb φ hzC hz]
     exact ⟨_, rfl⟩
-  have hc1 := mul_comm_of_isElementaryAbelian hBe haB hxB
+  have hc1 := Sporadic.LySchreier.ea_comm hBe haB hxB
   have hvB : ptHom he hb φ hzC hz (Multiplicative.ofAdd (v, ε)) ∈ ptSub φ z hb e := by
     rw [← range_ptHom he hb φ hzC hz]
     exact ⟨Multiplicative.ofAdd (v, ε), rfl⟩
-  have hc2 := mul_comm_of_isElementaryAbelian hBe htB hvB
+  have hc2 := Sporadic.LySchreier.ea_comm hBe htB hvB
   rw [← conj_ptHom_of_pairStabilizer he hb φ hzC hz k v ε] at hc1 ⊢
   rw [hlak]
   calc ((φ.symm a : L) : G) * ((φ.symm (k : bilinIsometryGroup b) : L) : G) * t *
@@ -181,12 +188,6 @@ theorem exists_hV_of_mem_stab {m : G} (hmN : m ∈ normalizer ((ptSub φ z hb e 
       rw [hc2]; group
     _ = _ := by rw [hc1]; group
 
-omit [Finite G] [FiniteDimensional (ZMod 2) V] in
-include hz in
-theorem z_mul_self : z * z = 1 := by
-  have h := pow_orderOf_eq_one z
-  rwa [hz, sq] at h
-
 @[expose] def zetaHom : ZetaGroup →* G where
   toFun ζ := if ζ = 1 then 1 else z
   map_one' := by simp
@@ -196,7 +197,7 @@ theorem z_mul_self : z * z = 1 := by
     · simp
     · simp
     · have h1 : zeta * zeta = 1 := rfl
-      simp [h1, z_mul_self hz]
+      simp [h1, mul_self_of_orderOf_eq_two hz]
 
 omit [Finite G] [FiniteDimensional (ZMod 2) V] in
 theorem zetaHom_mem (ζ : ZetaGroup) : zetaHom hz ζ ∈ zpowers z := by
@@ -251,15 +252,15 @@ theorem map_hModel_prod_top (P : Subgroup (bilinIsometryGroup b)) :
   constructor
   · rintro ⟨⟨g, ζ⟩, hgζ, rfl⟩
     rw [hModel_apply]
-    refine mul_mem (mem_sup_left (mem_pullSub.2 ⟨(φ.symm g).2, ?_⟩))
-      (mem_sup_right (zetaHom_mem hz ζ))
+    refine mul_mem (Subgroup.mem_sup_left (mem_pullSub.2 ⟨(φ.symm g).2, ?_⟩))
+      (Subgroup.mem_sup_right (zetaHom_mem hz ζ))
     rw [Subtype.coe_eta, MulEquiv.apply_symm_apply]
     exact (Subgroup.mem_prod.1 hgζ).1
   · intro hx
     obtain ⟨a, ha, t, ht, rfl⟩ := (mem_sup_of_le_centralizer
       (FusionOrbits.zpowers_le_centralizer_pullSub φ hzC _)).1 hx
     obtain ⟨haL, haP⟩ := mem_pullSub.1 ha
-    rcases FusionOrbits.eq_one_or_eq_of_mem_zpowers hz ht with rfl | rfl
+    rcases GH72.eq_one_or_eq_of_mem_zpowers hz ht with rfl | rfl
     · refine ⟨(φ ⟨a, haL⟩, 1), Subgroup.mem_prod.2 ⟨haP, mem_top _⟩, ?_⟩
       rw [hModel_apply, MulEquiv.symm_apply_apply, map_one]
     · refine ⟨(φ ⟨a, haL⟩, zeta), Subgroup.mem_prod.2 ⟨haP, mem_top _⟩, ?_⟩
@@ -301,10 +302,10 @@ theorem eq_ptSub_of_sup_eq {Y : Subgroup G} (hYX : Y ≤ ptSub φ z hb e ⊔ rad
     obtain ⟨y, hy, hyx⟩ := h1
     rw [← hinj hyx]
     exact hy
-  have hY'e : IsElementaryAbelian 2 Y' := isElementaryAbelian_of_forall
+  have hY'e : IsElementaryAbelian 2 Y' := IsElementaryAbelian.two_of_forall_mul_self
     (fun x hx y hy => hinj (by
-      rw [map_mul, map_mul]; exact mul_comm_of_isElementaryAbelian hYe hx hy))
-    (fun x hx => hinj (by rw [map_mul, map_one]; exact mul_self_of_isElementaryAbelian hYe hx))
+      rw [map_mul, map_mul]; exact Sporadic.LySchreier.ea_comm hYe hx hy))
+    (fun x hx => hinj (by rw [map_mul, map_one]; exact Sporadic.LySchreier.ea_sq hYe hx))
   have hY'c : Nat.card Y' = 64 := by
     rw [← hYc, ← hYY', card_map_of_injective hinj]
   have hY'R : Y' ⊔ lagrangianRadicalProd b e = radicalProduct hb e := by
@@ -321,8 +322,8 @@ theorem mem_normalizer_ptSub {d : G} (hdR : d ∈ normalizer ((radSub φ z e : S
   obtain ⟨-, hBe, hBc, -⟩ := ptSub_facts he hb hnd φ hzC hinf hz
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set Y := (ptSub φ z hb e).map (MulAut.conj d⁻¹).toMonoidHom with hYdef
-  have hXmap := map_conj_eq_of_mem_normalizer (inv_mem hdX)
-  have hRmap := map_conj_eq_of_mem_normalizer (inv_mem hdR)
+  have hXmap := map_conj_eq_of_mem_normalizer' (inv_mem hdX)
+  have hRmap := map_conj_eq_of_mem_normalizer' (inv_mem hdR)
   have : IsElementaryAbelian 2 (ptSub φ z hb e) := hBe
   have hYX : Y ≤ ptSub φ z hb e ⊔ radSub φ z e := by
     rw [← hXmap]

@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Recognition.HSTypeL12b
 public import CFSG.Quasithin.Recognition.HSTypeL11
 public import CFSG.Quasithin.Recognition.HSTypeL12a
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -111,7 +113,7 @@ theorem mem_K_or_inverts [Finite G] (h : HSSetting z V) {g : G} (hg : g ∈ hsH 
   obtain ⟨w, hwZ, hw1, hwz', hww⟩ := h.exists_mem_ZQ_ne
   have hwz : w ∉ Subgroup.zpowers z := by
     intro hwz
-    rcases eq_one_or_eq_of_mem_zpowers h.orderOf_z hwz with h1 | h1
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements h.orderOf_z hwz with h1 | h1
     · exact hw1 h1
     · exact hwz' h1
   have hzz : z * z = 1 := by rw [← sq]; exact h.sq_z
@@ -151,7 +153,7 @@ theorem exists_invol_inverts_ZQ [Finite G] (h : HSSetting z V) :
     exact (hsQ z).one_mem
   have hwz : w ∉ Subgroup.zpowers z := by
     intro hwz
-    rcases eq_one_or_eq_of_mem_zpowers h.orderOf_z hwz with h1 | h1
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements h.orderOf_z hwz with h1 | h1
     · exact hw1 h1
     · apply hwQ
       rw [h1]

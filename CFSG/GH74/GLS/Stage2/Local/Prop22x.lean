@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage2.Local.Bar
 public import CFSG.GH74.GLS.Stage2.Local.Basic
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.GH74.GLS.Stage2.Local.Concl
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -16,10 +17,6 @@ open scoped commutatorElement
 section Aux
 
 variable {Y : Type*} [Group Y]
-
-theorem commutator_self_eq_of_isPerfect (H : Subgroup Y) (hH : Group.IsPerfect ↥H) : ⁅H, H⁆ = H := by
-  rw [← Subgroup.map_subtype_commutator, hH.commutator_eq_top, ← MonoidHom.range_eq_map,
-    Subgroup.range_subtype]
 
 theorem mul_mul_inv_mem_of_conjugate_eq {A B : Subgroup Y} {g : Y} (h : conjugate A g = B) {x : Y}
     (hx : x ∈ B) : g * x * g⁻¹ ∈ A := by
@@ -83,9 +80,9 @@ theorem Stage2Ctx.prop22x (h : Stage2Ctx G z k S) : Prop22x z S := by
     have : K ∈ {K : Subgroup (CentralizerBar z) | IsComponent K} := by rw [hP.comps]; exact hK
     exact this
   have hperf₁ : ⁅L₁, L₁⁆ = L₁ :=
-    commutator_self_eq_of_isPerfect L₁ (hcomp L₁ (Set.mem_insert _ _)).1.1
+    comm_eq_self_of_isPerfect L₁ (hcomp L₁ (Set.mem_insert _ _)).1.1
   have hperf₂ : ⁅L₂, L₂⁆ = L₂ :=
-    commutator_self_eq_of_isPerfect L₂ (hcomp L₂ (Set.mem_insert_of_mem _ rfl)).1.1
+    comm_eq_self_of_isPerfect L₂ (hcomp L₂ (Set.mem_insert_of_mem _ rfl)).1.1
   obtain ⟨hsup, hcomm, -⟩ := hP.prod
   have hL₁ : L₁ ≤ LBar z := by rw [← hsup]; exact le_sup_left
   have hL₂ : L₂ ≤ LBar z := by rw [← hsup]; exact le_sup_right

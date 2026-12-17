@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.SmithB45U3Irr
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -116,7 +118,7 @@ theorem exists_TJ_equiv (hK : Nat.card K = (2 ^ s) ^ 2) {V : Type*} [AddCommGrou
     [Module k V] (σ : Representation k (suJ K s) V) (hσ : σ.IsIrreducible) :
     ∃ a b : Fin s → Bool, Nonempty ((matRep (TJ (K := K) k a b)).Equiv σ) := by
   classical
-  have hρ : IsSimpleRep σ := (isIrreducible_iff σ).mp hσ
+  have hρ : IsSimpleRep σ := (QuasithinUnique.Setup.SL2Modules.isIrreducible_iff σ).mp hσ
   obtain ⟨y, χ, μ, ht⟩ := (datumJ hK).exists_isCurtisType (splitOver_HJ hK k) hρ
   have hmul : ∀ r r' : Kˣ, χ (hJ hK (r * r')) = χ (hJ hK r) * χ (hJ hK r') := fun r r' => by
     rw [map_mul]
@@ -126,7 +128,7 @@ theorem exists_TJ_equiv (hK : Nat.card K = (2 ^ s) ^ 2) {V : Type*} [AddCommGrou
   obtain ⟨e, he, hce⟩ := exists_exponent k (fun r => χ (hJ hK r)) hmul hone
   rw [hU] at he
   have hTirr : ∀ a b : Fin s → Bool, IsSimpleRep (matRep (TJ (K := K) k a b)) := fun a b =>
-    (isIrreducible_iff _).mp (TJ_fixed_irreducible k hK a b).2
+    (QuasithinUnique.Setup.SL2Modules.isIrreducible_iff _).mp (TJ_fixed_irreducible k hK a b).2
   by_cases hc : ∀ r : Kˣ, χ (hJ hK r) = 1
   ·
     obtain ⟨μ₀, ht₀⟩ := TJ_isCurtisType k hK (zeros s) (zeros s) χ fun r => by
@@ -146,7 +148,7 @@ theorem exists_TJ_equiv (hK : Nat.card K = (2 ^ s) ^ 2) {V : Type*} [AddCommGrou
         rw [card_TIdx]
         simp [zeros, locDim]
       rw [h2] at h1
-      have hs := one_le_s hK
+      have hs := StandardType.ClassicalPosition.fePSU_f_pos hK
       have : 1 < 8 ^ s := Nat.one_lt_pow (by omega) (by norm_num)
       omega
     have hμ : μ 0 = μ₀ 0 ∨ μ 0 = μ₁ 0 := by

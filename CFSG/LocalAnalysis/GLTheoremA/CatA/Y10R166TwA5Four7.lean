@@ -203,7 +203,7 @@ theorem twA5FourModelAt_holds :
       simpa [pow_succ] using h6
     rw [show (((ζu : Fˣ) : F) ^ 5) = 1 from by
       simpa [Units.val_pow_eq_pow_val] using
-        congrArg (fun u : Fˣ => (u : F)) (zeta_pow_five hζu), one_mul] at h6'
+        congrArg (fun u : Fˣ => (u : F)) (RankFourTheoremC.PEmpty.KD309M.pow_five_of_orderOf hζu), one_mul] at h6'
     exact zeta_ne_one hζu (Units.ext h6')
   have hxcent : Subgroup.centralizer ({x} : Set (unitarySU 2 2 F 6)) =
       unitaryBlockDiag h ((Finset.univ : Finset (Fin 6)).erase 5) := by

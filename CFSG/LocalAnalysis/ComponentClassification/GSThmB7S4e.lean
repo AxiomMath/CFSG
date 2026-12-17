@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB7S4c
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -12,73 +13,29 @@ namespace Seven
 
 variable {X : Type} [Group X]
 
-theorem conjugate_conjugate_mul (H : Subgroup X) (g k : X) :
-    conjugate (conjugate H g) k = conjugate H (g * k) := by
-  ext x
-  rw [mem_conjugate_iff, mem_conjugate_iff, mem_conjugate_iff]
-  rw [show g * (k * x * k⁻¹) * g⁻¹ = g * k * x * (g * k)⁻¹ by group]
-
-theorem conjugate_one' (H : Subgroup X) : conjugate H 1 = H := by
-  ext x
-  rw [mem_conjugate_iff, one_mul, inv_one, mul_one]
-
 theorem conjugate_le_of_mem_normalizer' {H : Subgroup X} {g : X}
     (hg : g ∈ normalizer (H : Set X)) : conjugate H g ≤ H := by
   intro x hx
-  rw [mem_conjugate_iff] at hx
+  rw [SolAltLit.mem_conjugate_iff_conj] at hx
   have := (mem_normalizer_iff.mp (inv_mem hg) _).mp hx
   rwa [show g⁻¹ * (g * x * g⁻¹) * g⁻¹⁻¹ = x by group] at this
-
-theorem conjugate_inf (H K : Subgroup X) (g : X) :
-    conjugate (H ⊓ K) g = conjugate H g ⊓ conjugate K g := by
-  ext x
-  rw [mem_inf, mem_conjugate_iff, mem_conjugate_iff, mem_conjugate_iff, mem_inf]
 
 theorem conjugate_sq_eq_one {E : Subgroup X} (hE : ∀ x ∈ E, x * x = 1) (g : X) :
     ∀ x ∈ conjugate E g, x * x = 1 := by
   intro x hx
-  rw [mem_conjugate_iff] at hx
+  rw [SolAltLit.mem_conjugate_iff_conj] at hx
   have h1 := hE _ hx
   calc x * x = g⁻¹ * ((g * x * g⁻¹) * (g * x * g⁻¹)) * g := by group
     _ = 1 := by rw [h1]; group
 
-theorem le_normalizer_of_commute {A B : Subgroup X} (hAB : ∀ x ∈ A, ∀ y ∈ B, x * y = y * x) :
-    B ≤ normalizer (A : Set X) := by
-  intro y hy
-  rw [mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rwa [← hAB x hx y hy, mul_inv_cancel_right]
-  · intro hx
-    have h1 := hAB _ hx y hy
-    have h2 : x = y * x * y⁻¹ := by
-      calc x = y⁻¹ * (y * x * y⁻¹ * y) := by group
-        _ = y⁻¹ * (y * (y * x * y⁻¹)) := by rw [h1]
-        _ = y * x * y⁻¹ := by group
-    rw [h2]
-    exact hx
-
-theorem exists_mul_of_mem_sup {A B : Subgroup X} (hAB : ∀ x ∈ A, ∀ y ∈ B, x * y = y * x)
-    {x : X} (hx : x ∈ A ⊔ B) : ∃ y ∈ A, ∃ w ∈ B, x = y * w := by
-  have hx' : x ∈ ((A ⊔ B : Subgroup X) : Set X) := hx
-  rw [coe_mul_of_right_le_normalizer_left A B (le_normalizer_of_commute hAB)] at hx'
-  obtain ⟨y, hy, w, hw, rfl⟩ := hx'
-  exact ⟨y, hy, w, hw, rfl⟩
-
 theorem sup_sq_eq_one {A B : Subgroup X} (hA : ∀ x ∈ A, x * x = 1) (hB : ∀ x ∈ B, x * x = 1)
     (hAB : ∀ x ∈ A, ∀ y ∈ B, x * y = y * x) : ∀ x ∈ A ⊔ B, x * x = 1 := by
   intro x hx
-  obtain ⟨y, hy, w, hw, rfl⟩ := exists_mul_of_mem_sup hAB hx
+  obtain ⟨y, hy, w, hw, rfl⟩ := exists_mul_of_mem_sup_of_comm hAB hx
   calc y * w * (y * w) = y * (w * y) * w := by group
     _ = y * (y * w) * w := by rw [hAB y hy w hw]
     _ = (y * y) * (w * w) := by group
     _ = 1 := by rw [hA y hy, hB w hw, one_mul]
-
-theorem card_sup_of_commute {A B : Subgroup X} (hAB : ∀ x ∈ A, ∀ y ∈ B, x * y = y * x)
-    (hdisj : A ⊓ B = ⊥) : Nat.card ↥(A ⊔ B) = Nat.card A * Nat.card B :=
-  CFSG.GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer A B
-    (le_normalizer_of_commute hAB) (disjoint_iff.mpr hdisj)
 
 @[expose] def Je (H : Subgroup X) : Subgroup X :=
   ⨆ (E : Subgroup X) (_ : E ≤ H ∧ (∀ x ∈ E, x * x = 1) ∧ Nat.card E = 64), E
@@ -99,20 +56,20 @@ variable [Finite X]
 
 theorem conjugate_Je_eq {H : Subgroup X} {g : X} (hg : conjugate (Je H) g ≤ H) :
     conjugate (Je H) g = Je H := by
-  refine eq_of_le_of_card_ge ?_ (card_conjugate _ _).ge
+  refine eq_of_le_of_card_ge ?_ (GH74.GLS.Stage1.Thm3.Sec8.conjugate_card _ _).ge
   change (Je H).map (MulAut.conj g⁻¹).toMonoidHom ≤ Je H
   rw [map_le_iff_le_comap]
   refine Je_le_of fun E hEH hE h64 => ?_
   rw [← map_le_iff_le_comap]
   have hle : conjugate E g ≤ conjugate (Je H) g := map_mono (le_Je hEH hE h64)
-  exact le_Je (hle.trans hg) (conjugate_sq_eq_one hE g) ((card_conjugate E g).trans h64)
+  exact le_Je (hle.trans hg) (conjugate_sq_eq_one hE g) ((GH74.GLS.Stage1.Thm3.Sec8.conjugate_card E g).trans h64)
 
 theorem normalizer_le_normalizer_Je (H : Subgroup X) :
     normalizer (H : Set X) ≤ normalizer (Je H : Set X) := by
   intro g hg
   have h1 : conjugate (Je H) g ≤ H :=
     (map_mono (Je_le H)).trans (conjugate_le_of_mem_normalizer' hg)
-  exact mem_normalizer_of_conjugate_eq (conjugate_Je_eq h1)
+  exact LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq (conjugate_Je_eq h1)
 
 theorem exists_normalizer_conj_of_weaklyClosed {S₁ F : Subgroup X}
     (hS₁ : ∃ R : Sylow 2 X, (R : Subgroup X) = S₁) (hFS : F ≤ S₁)
@@ -126,7 +83,7 @@ theorem exists_normalizer_conj_of_weaklyClosed {S₁ F : Subgroup X}
   have hF2 : IsPGroup 2 F := (hR ▸ R.isPGroup : IsPGroup 2 S₁).to_le hFS
   have hFgC : conjugate F g ≤ C := by
     intro x hx
-    rw [mem_conjugate_iff] at hx
+    rw [SolAltLit.mem_conjugate_iff_conj] at hx
     rw [hC, mem_centralizer_singleton_iff]
     have h1 := mem_centralizer_singleton_iff.mp (hw hx)
     calc x * t = g⁻¹ * ((g * x * g⁻¹) * w) * g := by rw [ht]; group
@@ -142,9 +99,9 @@ theorem exists_normalizer_conj_of_weaklyClosed {S₁ F : Subgroup X}
   set n₀ := g * (c : X)⁻¹ with hn₀
   have hFn₀ : ∀ x ∈ conjugate F n₀, ∃ hx : x ∈ C, (⟨x, hx⟩ : ↥C) ∈ V₁ := by
     intro x hx
-    rw [mem_conjugate_iff] at hx
+    rw [SolAltLit.mem_conjugate_iff_conj] at hx
     have hy : (c : X)⁻¹ * x * c ∈ conjugate F g := by
-      rw [mem_conjugate_iff]
+      rw [SolAltLit.mem_conjugate_iff_conj]
       rwa [show g * ((c : X)⁻¹ * x * c) * g⁻¹ = n₀ * x * n₀⁻¹ by rw [hn₀]; group]
     have hyC := hFgC hy
     have hyV : (⟨_, hyC⟩ : ↥C) ∈ V₂ := hV₂ (show (⟨_, hyC⟩ : ↥C) ∈ (conjugate F g).comap
@@ -180,26 +137,26 @@ theorem exists_normalizer_conj_of_weaklyClosed {S₁ F : Subgroup X}
     fun x hx hxV => hR₁ ⟨⟨x, hx⟩, hxV, rfl⟩
   have hFy : conjugate F y = F := by
     refine hWC y fun x hx => ?_
-    rw [mem_conjugate_iff] at hx
+    rw [SolAltLit.mem_conjugate_iff_conj] at hx
     apply hmemR
     have hxC : y * x * y⁻¹ ∈ C := hwg hx
     exact hV₁R _ hxC (hV₁ (show (⟨_, hxC⟩ : ↥C) ∈ F.comap C.subtype from hx))
   have hFny : conjugate F (n₀ * y) = F := by
     refine hWC (n₀ * y) fun x hx => ?_
-    rw [mem_conjugate_iff] at hx
+    rw [SolAltLit.mem_conjugate_iff_conj] at hx
     apply hmemR
     have h1 : y * x * y⁻¹ ∈ conjugate F n₀ := by
-      rw [mem_conjugate_iff]
+      rw [SolAltLit.mem_conjugate_iff_conj]
       rwa [show n₀ * (y * x * y⁻¹) * n₀⁻¹ = n₀ * y * x * (n₀ * y)⁻¹ by group]
     obtain ⟨hxC, hxV⟩ := hFn₀ _ h1
     exact hV₁R _ hxC hxV
   have hFn : conjugate F n₀ = F := by
     have h1 : conjugate F n₀ = conjugate (conjugate F (n₀ * y)) y⁻¹ := by
-      rw [conjugate_conjugate_mul, mul_inv_cancel_right]
+      rw [GF2Type.CenterFour.cj_conj_conj, mul_inv_cancel_right]
     have h2 : conjugate F y⁻¹ = F := by
-      conv_rhs => rw [← conjugate_one' F, ← mul_inv_cancel y, ← conjugate_conjugate_mul, hFy]
+      conv_rhs => rw [← OddStandard.SmallF3.Omega.sec5b517_conjugate_one F, ← mul_inv_cancel y, ← GF2Type.CenterFour.cj_conj_conj, hFy]
     rw [h1, hFny, h2]
-  refine ⟨n₀, mem_normalizer_of_conjugate_eq hFn, ?_⟩
+  refine ⟨n₀, LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq hFn, ?_⟩
   have hct : (c : X) * t = t * c := mem_centralizer_singleton_iff.mp c.2
   calc n₀⁻¹ * w * n₀ = (c : X) * t * (c : X)⁻¹ := by rw [hn₀, ht]; group
     _ = t := by rw [hct, mul_inv_cancel_right]
@@ -300,7 +257,7 @@ theorem mem_S1 {S : Subgroup X} {u : X} (hu : u ∈ normalizer (S : Set X)) (huu
       rw [show s * u ^ (2 * m + 1) * u⁻¹ = s * u ^ (2 * m) by rw [zpow_add_one]; group]
       exact mul_mem hs (hsq m)
   · rintro (h | h)
-    · exact mem_sup_left h
+    · exact Subgroup.mem_sup_left h
     · have := mul_mem_sup h (mem_zpowers u)
       rwa [inv_mul_cancel_right] at this
 
@@ -327,7 +284,7 @@ theorem isPGroup_S1 {S : Subgroup X} {u : X} (hS : IsPGroup 2 S)
 
 theorem le_S1 (S : Subgroup X) (u : X) : S ≤ S1 S u := le_sup_left
 
-theorem mem_S1_self (S : Subgroup X) (u : X) : u ∈ S1 S u := mem_sup_right (mem_zpowers u)
+theorem mem_S1_self (S : Subgroup X) (u : X) : u ∈ S1 S u := Subgroup.mem_sup_right (mem_zpowers u)
 
 end Seven
 

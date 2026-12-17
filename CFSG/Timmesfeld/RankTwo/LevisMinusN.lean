@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Timmesfeld.RankTwo.LevisBMinusFrame
+import CFSG.Shared.LieType.Steinberg.PartB
 
 public section
 
@@ -537,7 +538,7 @@ theorem exists_sl2_minusXS [Finite F] [Fact (∀ r : F, r ^ 2 ≠ -c + b * r)] {
     fun t => by
       rw [shortRels_y, minusXS_eq hirr k false (toStdB_neg_single_of_not_lt' n hk'), msr]
       rfl
-  refine ⟨Θ, injective_of_sl2_charTwo four_le_card_shortField Θ ?_, fun t => (hU t).trans (ex t),
+  refine ⟨Θ, injective_of_sl2_charTwo ClassicalInvolution.Models.TwistedPairs.four_le_card_shortField' Θ ?_, fun t => (hU t).trans (ex t),
     fun t => (hL t).trans (ey t)⟩
   rw [hU, shortRels_x]
   intro h1

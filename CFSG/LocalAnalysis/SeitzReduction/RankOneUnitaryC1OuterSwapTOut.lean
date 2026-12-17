@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1OuterSwapTPos
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -25,7 +28,7 @@ theorem inf_le_of_not_mem {x : G} (hxS₂ : x ∈ swapS₂ P U T) (hxS : x ∉ U
   have htw : t * w⁻¹ ∉ U₁ := hW.not_mem_U₁_of_mem_T (mul_mem hW.t_mem (inv_mem hW.w_mem))
     hW.t_mul_w_inv_not_mem_T₁
   rcases hW.mem_U₁_cases hhS with h1 | h1 | h1 | h1
-  · exact mem_sup_left h1
+  · exact Subgroup.mem_sup_left h1
   · exfalso
     have h2 : h * w⁻¹ ∈ U₁ := by
       have e : x * (h * t⁻¹) * x⁻¹ * (x * t * x⁻¹ * w⁻¹) = h * w⁻¹ := by
@@ -47,7 +50,7 @@ theorem inf_le_of_not_mem {x : G} (hxS₂ : x ∈ swapS₂ P U T) (hxS : x ∉ U
     rw [show t * w⁻¹ = (h * t⁻¹)⁻¹ * (h * w⁻¹) by group]
     exact mul_mem (inv_mem h2) h1
   · rw [show h = (h * (t * w)⁻¹) * (t * w) by group]
-    exact mul_mem (mem_sup_left h1) (mem_sup_right (mem_zpowers _))
+    exact mul_mem (Subgroup.mem_sup_left h1) (Subgroup.mem_sup_right (mem_zpowers _))
 
 theorem card_inf_ge_of_not_mem {c : G} (hcT : ∀ τ ∈ T, c * τ * c⁻¹ ∈ swapS₂ P U T)
     (hxS : c * t * c⁻¹ ∉ U ⊔ T) :
@@ -100,7 +103,7 @@ theorem false_of_conj_not_mem {c : G} (hcT : ∀ τ ∈ T, c * τ * c⁻¹ ∈ s
     rw [hxdef, show c * t * c⁻¹ * (c * t * c⁻¹) = c * (t * t) * c⁻¹ by group, htt, mul_one,
       mul_inv_cancel]
   have hVU₁ : V ≤ U₁ := le_sup_right.trans hL.sup_le_U₁
-  have hxU₁ : x ∉ U₁ := fun h' => hxS (mem_sup_left (hL.U₁_le h'))
+  have hxU₁ : x ∉ U₁ := fun h' => hxS (Subgroup.mem_sup_left (hL.U₁_le h'))
   have hN := hW.card_inf_ge_of_not_mem hcT hxS
   obtain ⟨c₁, hc₁T, hc₁⟩ := hL.norm_exists_conj hS hW.mu hW.w_mem hW.w_sq hW.w_not_mem
     hW.w_cent hW.isPGroup hW.le (mem_swapS₂.mp hxS₂).2 (mem_swapS₂.mp hxS₂).1 hxS
@@ -285,14 +288,14 @@ theorem false_of_conj_not_mem {c : G} (hcT : ∀ τ ∈ T, c * τ * c⁻¹ ∈ s
       exact he
   set E := szA₁ (szT₁ L T) ⊔ R with hEdef
   have hEcard : (2 ^ f) ^ 2 ≤ Nat.card E := by
-    have h1 := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer
+    have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
       (A := R) (B := szA₁ (szT₁ L T)) hAN
     rw [hRA, card_bot, mul_one, sup_comm, hA₁card] at h1
     rw [h1, sq]
     exact Nat.mul_le_mul_right _ hRcard
   have hEmem : ∀ e ∈ E, e ∈ U₁ ∧ e ^ 2 = 1 ∧ e * x = x * e := by
     intro e he
-    obtain ⟨a, ha, ρ, hρ, rfl⟩ := ncyc_exists_mul_of_mem_sup hAN he
+    obtain ⟨a, ha, ρ, hρ, rfl⟩ := gmh_exists_mul_of_mem_sup hAN he
     obtain ⟨r, rfl⟩ := hρ
     have haρ : Commute a (φ r) := hAR a ha (φ r) ⟨r, rfl⟩
     refine ⟨mul_mem (hW.T₁_le_U₁ (szA₁_le _ ha)) (hφU r), ?_, ?_⟩
@@ -320,12 +323,12 @@ theorem false_of_conj_not_mem {c : G} (hcT : ∀ τ ∈ T, c * τ * c⁻¹ ∈ s
   have hx2' : x ^ 2 = 1 := by rw [sq]; exact hxx
   have hBsq : ∀ b ∈ B, b ^ 2 = 1 := by
     intro b hb
-    obtain ⟨a, ha, e, he, rfl⟩ := ncyc_exists_mul_of_mem_sup (zpowers_le.mpr hxN) hb
+    obtain ⟨a, ha, e, he, rfl⟩ := gmh_exists_mul_of_mem_sup (zpowers_le.mpr hxN) hb
     have hae : a * e = e * a := by
       obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp ha
       exact (Commute.zpow_left (Commute.symm (hEmem e he).2.2) k).eq
     rw [Commute.mul_pow hae 2, (hEmem e he).2.1, mul_one]
-    rcases mem_zpowers_involution_eq_one_or_eq hx2' ha with h1 | h1
+    rcases mem_zpowers_of_sq hx2' ha with h1 | h1
     · rw [h1]; exact one_pow 2
     · rw [h1]; exact hx2'
   have hBC : B ≤ centralizer ({x} : Set G) := sup_le

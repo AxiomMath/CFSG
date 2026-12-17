@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.CSide.Setup
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.CSide.GrpOdd
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.CSide.BaseLe
+import CFSG.Mathlib.GroupTheory.PGroup
 
 @[expose] public section
 
@@ -13,14 +14,6 @@ open Subgroup CFSG.RankThree.Literature.FSmith CFSG.EvenSporadicStandard.HNRecog
 
 variable {C : Type} [Group C] {Q : Subgroup C} [hQn : Q.Normal]
   [Module (ZMod 2) (Additive (Group.Abelianization Q))]
-
-private theorem setupData_mem_commutator_iff {Γ : Type*} [Group Γ] (e : Γ ≃* A5WrTwo) (u : Γ) :
-    u ∈ commutator Γ ↔ e u ∈ commutator A5WrTwo := by
-  have hmap : (commutator Γ).map e.toMonoidHom = commutator A5WrTwo := by
-    rw [commutator_def, commutator_def, Subgroup.map_commutator,
-      Subgroup.map_top_of_surjective _ e.surjective]
-  rw [← hmap, Subgroup.mem_map_equiv]
-  simp
 
 theorem CSideSetup.odd_data [Finite C] (hC : WeakHyp C Q) (S : CSideSetup C Q) {p : ℕ}
     (hp : p = 3 ∨ p = 5) {σ : C} (hσ : orderOf σ = p) :

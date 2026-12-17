@@ -6,6 +6,8 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15223P4GRank
 public import CFSG.Quasithin.EmptyFaithful.SBc16GAct
 public import CFSG.Quasithin.EmptyFaithful.S153DInputs
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Adapters.ProjectiveSpecialLinear
 
 public section
 
@@ -25,13 +27,13 @@ noncomputable def quotEquiv {X : Subgroup G} (hq : IsLnTwoQuot X 3) :
 omit [Finite G] in
 theorem card_quot {X : Subgroup G} (hq : IsLnTwoQuot X 3) : Nat.card (OTwoQuot X) = 168 := by
   rw [Nat.card_congr (quotEquiv hq).toEquiv]
-  exact S153E58.card_statedSL_three_two
+  exact StatedAPI.card_statedSL_three_zmod_two
 
 omit [Finite G] in
 theorem not_mem_pCoreOf_of_orderOf {X : Subgroup G} (hX2 : IsPGroup 2 ↥(pCoreOf 2 X)) {e : G}
     (he3 : orderOf e = 3) : e ∉ pCoreOf 2 X := fun h => by
   have he : e ^ 3 = 1 := he3 ▸ pow_orderOf_eq_one e
-  have := S15223P4.G.eq_one_of_isPGroup_two_of_pow_three hX2 h he
+  have := eq_one_of_pow_three hX2 h he
   rw [this, orderOf_one] at he3
   omega
 
@@ -56,7 +58,7 @@ theorem false_of_perfect (c : P4Ctx T Mc M H B₀ I X) (hN : D1.P4N1 T Mc M H B�
     rw [this]
     rfl
   have hebar1 : ebar ≠ 1 := fun h => hecore (by
-    rw [hebar, QuotientGroup.eq_one_iff, SBc16.mem_pCore_iff_coe] at h
+    rw [hebar, QuotientGroup.eq_one_iff, ASVolI.burnsideJ7_mem_pCore_iff] at h
     exact h)
   have h3 : 3 ∣ Nat.card (imageOTwoQuot X M0) := by
     have hord : orderOf ebar = 3 := orderOf_eq_prime hebar3 hebar1
@@ -83,7 +85,7 @@ theorem false_of_perfect (c : P4Ctx T Mc M H B₀ I X) (hN : D1.P4N1 T Mc M H B�
       htop ▸ Subgroup.mem_top _
     obtain ⟨m, hmX, hmM0, hmk⟩ := mem_imageOTwoQuot_iff.mp hx'
     have h1 : (⟨m, hmX⟩ : ↥X)⁻¹ * ⟨x, hx⟩ ∈ CFSG.Open.pCore 2 ↥X := QuotientGroup.eq.mp hmk
-    have h2 : m⁻¹ * x ∈ pCoreOf 2 X := (SBc16.mem_pCore_iff_coe X _).mp h1
+    have h2 : m⁻¹ * x ∈ pCoreOf 2 X := (ASVolI.burnsideJ7_mem_pCore_iff X _).mp h1
     have h4 : x = m * (m⁻¹ * x) := by group
     rw [h4]
     exact Subgroup.mul_mem _ (hM0Mc hmM0) (hM0Mc (hO2M0 h2))
@@ -124,7 +126,7 @@ theorem false_of_perfect (c : P4Ctx T Mc M H B₀ I X) (hN : D1.P4N1 T Mc M H B�
           group
       _ = QuotientGroup.mk ⟨k, hk⟩ * ebar := by rw [h1]
   have hψ : (quotEquiv hq) ebar = 1 := by
-    refine S153E58.statedSL_center fun t => ?_
+    refine S153E59.statedSL_center fun t => ?_
     obtain ⟨t', rfl⟩ := (quotEquiv hq).surjective t
     rw [← map_mul, ← map_mul, hcentral t']
   exact hebar1 ((quotEquiv hq).injective (by rw [hψ, map_one]))

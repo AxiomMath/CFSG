@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch4Sec3C135Lin
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -12,22 +14,6 @@ open CFSG.Assembly.LowTwoRank CFSG.Quasithin.H13.Ch4 Matrix
 open scoped commutatorElement
 
 variable {G : Type} [Group G] {F : Type} [Field F]
-
-theorem coe_sl_mul (γ δ : SpecialLinearGroup (Fin 3) F) :
-    ((γ * δ : SpecialLinearGroup (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) =
-      (γ : Matrix (Fin 3) (Fin 3) F) * (δ : Matrix (Fin 3) (Fin 3) F) := rfl
-
-theorem coe_sl_mul_inv (γ : SpecialLinearGroup (Fin 3) F) :
-    (γ : Matrix (Fin 3) (Fin 3) F) * ((γ⁻¹ : SpecialLinearGroup (Fin 3) F) :
-      Matrix (Fin 3) (Fin 3) F) = 1 := by
-  rw [← coe_sl_mul, mul_inv_cancel]
-  rfl
-
-theorem coe_sl_inv_mul (γ : SpecialLinearGroup (Fin 3) F) :
-    ((γ⁻¹ : SpecialLinearGroup (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) *
-      (γ : Matrix (Fin 3) (Fin 3) F) = 1 := by
-  rw [← coe_sl_mul, inv_mul_cancel]
-  rfl
 
 namespace Hyp135
 
@@ -272,13 +258,6 @@ theorem mem_W_of_commute [Finite G] [CharP F 2] (q : ↥(c134Q G₀ L))
   rw [hw] at h0
   exact hy0 (by simpa using congrFun h0 0)
 
-theorem commute_of_sq {x y : G} (hx : x ^ 2 = 1) (hy : y ^ 2 = 1) (hxy : (x * y) ^ 2 = 1) :
-    x * y = y * x := by
-  rw [sq] at hx hy hxy
-  calc x * y = x * (x * y * (x * y)) * y := by rw [hxy, mul_one]
-    _ = (x * x) * y * x * (y * y) := by group
-    _ = y * x := by rw [hx, hy]; group
-
 theorem eq_top_of_stab_invariant (K : AddSubgroup (Fin 3 → F))
     (hK : ∀ (γ : SpecialLinearGroup (Fin 3) F), (γ : Matrix (Fin 3) (Fin 3) F) *ᵥ ![1, 0, 0] =
       ![1, 0, 0] → ∀ z ∈ K, (γ : Matrix (Fin 3) (Fin 3) F) *ᵥ z ∈ K)
@@ -290,8 +269,8 @@ theorem eq_top_of_stab_invariant (K : AddSubgroup (Fin 3 → F))
     intro i j hij hj b v hv
     have hj0 : (![1, 0, 0] : Fin 3 → F) j = 0 := by fin_cases j <;> simp_all
     have h1 := hK (SpecialLinearGroup.transvection hij b) (by
-      rw [transvection_mulVec, hj0, mul_zero, Pi.single_zero, add_zero]) v hv
-    rw [transvection_mulVec] at h1
+      rw [transvection_mulVec_hom, hj0, mul_zero, Pi.single_zero, add_zero]) v hv
+    rw [transvection_mulVec_hom] at h1
     have h2 := K.sub_mem h1 hv
     rwa [add_sub_cancel_left] at h2
   have hsingle : ∀ (i : Fin 3) (b : F), Pi.single i b ∈ K := by
@@ -361,7 +340,7 @@ theorem mem_span_of_commute [Finite G] [CharP F 2] {w : ↥(c134Q G₀ L)} (hw1 
       · simp [tns, hw1]⟩
     have hne01 : (![0, 1] : Fin 2 → F) ≠ 0 := fun h => by simpa using congrFun h 1
     have hne1b : (![1, b] : Fin 2 → F) ≠ 0 := fun h => by simpa using congrFun h 0
-    exact (commute_of_sq (C.sq_eq_one_of_mem_Wμ hne01 h1)
+    exact (EvenSporadicStandard.HNRecog.Section3.comm_of_sq_mul (C.sq_eq_one_of_mem_Wμ hne01 h1)
       (C.sq_eq_one_of_mem_Wμ e₀_ne_zero hwW) (by
         have := C.sq_eq_one_of_mem_Wμ hne1b h2
         simp only [Subgroup.coe_mul] at this
@@ -405,18 +384,18 @@ theorem mem_span_of_commute [Finite G] [CharP F 2] {w : ↥(c134Q G₀ L)} (hw1 
     (Matrix.mulVecLin ((γ₁ : Matrix (Fin 3) (Fin 3) F))).toAddMonoidHom
   have hmemK' : ∀ v, v ∈ K' ↔ (γ₁ : Matrix (Fin 3) (Fin 3) F) *ᵥ v ∈ K := fun v => Iff.rfl
   have hK'top : K' = ⊤ := by
-    have hinv1 := coe_sl_mul_inv γ₁
+    have hinv1 := slCoeMulInv γ₁
     have hz : (γ₁⁻¹ : SpecialLinearGroup (Fin 3) F) *ᵥ C.e q 1 ∈ K' := by
       rw [hmemK', mulVec_mulVec, hinv1, one_mulVec]
       exact ⟨q, hq, rfl⟩
     refine eq_top_of_stab_invariant K' (fun γ hγ z hz' => ?_) (fun b => ?_) hz ?_
     · rw [hmemK'] at hz' ⊢
       have h1 : (γ₁ * γ * γ₁⁻¹ : SpecialLinearGroup (Fin 3) F) *ᵥ y = y := by
-        rw [← hγ₁, coe_sl_mul, coe_sl_mul, mulVec_mulVec, Matrix.mul_assoc, Matrix.mul_assoc,
-          coe_sl_inv_mul, Matrix.mul_one, ← mulVec_mulVec, hγ]
+        rw [← hγ₁, slCoeMul, slCoeMul, mulVec_mulVec, Matrix.mul_assoc, Matrix.mul_assoc,
+          slCoeInvMul, Matrix.mul_one, ← mulVec_mulVec, hγ]
       have h2 := hstab _ h1 _ hz'
-      rwa [coe_sl_mul, coe_sl_mul, mulVec_mulVec, Matrix.mul_assoc, Matrix.mul_assoc,
-        coe_sl_inv_mul, Matrix.mul_one, ← mulVec_mulVec] at h2
+      rwa [slCoeMul, slCoeMul, mulVec_mulVec, Matrix.mul_assoc, Matrix.mul_assoc,
+        slCoeInvMul, Matrix.mul_one, ← mulVec_mulVec] at h2
     · rw [hmemK', mulVec_smul, hγ₁]
       exact hspan b
     · by_contra hzz
@@ -432,12 +411,12 @@ theorem mem_span_of_commute [Finite G] [CharP F 2] {w : ↥(c134Q G₀ L)} (hw1 
         · exact hzz.1.trans (by simp)
         · exact hzz.2.trans (by simp)
       have h4 := congrArg (fun v => (γ₁ : Matrix (Fin 3) (Fin 3) F) *ᵥ v) h3
-      rwa [mulVec_mulVec, coe_sl_mul_inv, one_mulVec, mulVec_smul, hγ₁] at h4
+      rwa [mulVec_mulVec, slCoeMulInv, one_mulVec, mulVec_smul, hγ₁] at h4
   have hwU : (w : G) ∈ centerOf (c134Q G₀ L) := by
     refine ⟨w.2, Subgroup.mem_centralizer_iff.mpr fun x hx => ?_⟩
     have hx1 : (γ₁⁻¹ : SpecialLinearGroup (Fin 3) F) *ᵥ C.e ⟨x, hx⟩ 1 ∈ K' := by
       rw [hK'top]; trivial
-    rw [hmemK', mulVec_mulVec, coe_sl_mul_inv, one_mulVec] at hx1
+    rw [hmemK', mulVec_mulVec, slCoeMulInv, one_mulVec] at hx1
     obtain ⟨q₁, h₁, he⟩ := hx1
     have hd : (((q₁⁻¹ * ⟨x, hx⟩ : ↥(c134Q G₀ L))) : G) ∈ C.Wμ (e₀ F) := by
       rw [C.mem_W_iff, C.mul, C.e_inv]

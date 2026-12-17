@@ -1,11 +1,12 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallSmallPKFacts
-public import Certificates.Certificate5180
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.L34ModelS
 import CFSG.LocalAnalysis.ComponentClassification.PSL3FourAutomorphisms
 import CFSG.LocalAnalysis.ComponentClassification.PSL3FourL34Check
 public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourActionData
+import Certificates.Kernel.LocalComp.L34Aut.Glue
+public import Certificates.Data.CFSGNative.PSL3Four.L34Aut
 
 public section
 
@@ -17,7 +18,7 @@ open CFSG.ComponentClassification.PSL3Four CFSG.PSL3Four.Native
 
 theorem exp27 :
     ∀ x ∈ R, x ^ 27 = 1 → x ^ 3 = 1 := by
-  have h : l34AutCheck enumS.tabs enumR.tabs = true := Certificates.certificate5180
+  have h : l34AutCheck enumS.tabs enumR.tabs = true := CertificateChecks.KernelLC.L34Aut.aut_true
   simp only [l34AutCheck, Bool.and_eq_true, and_assoc] at h
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, hexp, -⟩ := h
   exact fun x hx h27 => expOK_spec enumerates_R hexp hx h27

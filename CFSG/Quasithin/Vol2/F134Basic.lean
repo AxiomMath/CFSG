@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch1Sec3E9Inputs
 public import CFSG.Quasithin.Vol2.Ch1Sec3E9Group
 public import CFSG.LocalAnalysis.QuasithinUnique.RankOneRecognitionCover
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
 
 public section
 
@@ -38,21 +39,6 @@ theorem noElemNine_of_isCyclic {X : Type*} [Group X]
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have : Finite Q := Nat.finite_of_card_ne_zero (by rw [hQ]; norm_num)
   exact IsPGroup.iff_card.mpr ⟨2, by rw [hQ]; norm_num⟩
-
-theorem isCyclic_of_isPGroup_of_surjective {G G' : Type*} [Group G] [Finite G] [Group G']
-    {f : G →* G'} (hf : Function.Surjective f) {p : ℕ} [Fact p.Prime]
-    (hG : ∀ P : Sylow p G, IsCyclic (P : Subgroup G)) (Q : Subgroup G') (hQ : IsPGroup p Q) :
-    IsCyclic Q := by
-  have : Finite G' := Finite.of_surjective f hf
-  obtain ⟨S', hS'⟩ := hQ.exists_le_sylow
-  obtain ⟨S, rfl⟩ := Sylow.mapSurjective_surjective hf p S'
-  have : IsCyclic (S : Subgroup G) := hG S
-  have : IsCyclic ((S : Subgroup G).map f) :=
-    isCyclic_of_surjective (f.subgroupMap S) (MonoidHom.subgroupMap_surjective f S)
-  have hS'' : Q ≤ (S : Subgroup G).map f := by
-    rw [← Sylow.coe_mapSurjective hf S]
-    exact hS'
-  exact Subgroup.isCyclic_of_le hS''
 
 section Config
 
@@ -120,16 +106,6 @@ theorem noE9Config_of_not_dvd {F : ∀ (X : Type) [Group X], Prop}
   intro A _ _ L P T hL hcfg
   exact hF L hL (E9Config.nine_dvd_card hcfg)
 
-theorem card_dvd_factorial_index {G : Type*} [Group G] [Finite G] [IsSimpleGroup G]
-    (H : Subgroup G) (hH : H ≠ ⊤) : Nat.card G ∣ H.index.factorial := by
-  have hcore : H.normalCore = ⊥ := by
-    have := H.normalCore_normal
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal H.normalCore with h | h
-    · exact h
-    · exact absurd (eq_top_iff.mpr (h ▸ H.normalCore_le)) hH
-  have := H.index_normalCore_dvd_factorial_index
-  rwa [hcore, Subgroup.index_bot] at this
-
 theorem card_ne_seventytwo {G : Type*} [Group G] [Finite G] [IsSimpleGroup G]
     (hG : Nat.card G = 360) (H : Subgroup G) : Nat.card H ≠ 72 := by
   intro hH
@@ -140,7 +116,7 @@ theorem card_ne_seventytwo {G : Type*} [Group G] [Finite G] [IsSimpleGroup G]
     rintro rfl
     rw [Subgroup.index_top] at h5
     omega
-  have := card_dvd_factorial_index H hne
+  have := simple_card_dvd_factorial_index H hne
   rw [h5, hG] at this
   norm_num [Nat.factorial] at this
 
@@ -160,13 +136,6 @@ theorem noE9Config_of_simple_card_360 {F : ∀ (X : Type) [Group X], Prop}
     interval_cases k <;> simp_all
   subst hk3
   exact card_ne_seventytwo hY H (by rw [hH]; norm_num)
-
-theorem conj_mem_sup {G : Type*} [Group G] {A B : Subgroup G} {x : G}
-    (hA : ∀ a ∈ A, x * a * x⁻¹ ∈ A ⊔ B) (hB : ∀ b ∈ B, x * b * x⁻¹ ∈ A ⊔ B) :
-    ∀ y ∈ A ⊔ B, x * y * x⁻¹ ∈ A ⊔ B := by
-  have hle : A ⊔ B ≤ (A ⊔ B).comap (MulAut.conj x).toMonoidHom :=
-    sup_le (fun a ha => hA a ha) (fun b hb => hB b hb)
-  exact fun y hy => hle hy
 
 theorem not_dvd_nine_mul_two_pow {p k : ℕ} (hp : p = 5 ∨ p = 7 ∨ p = 11) : ¬ p ∣ 9 * 2 ^ k := by
   have hprime : p.Prime := by rcases hp with h | h | h <;> rw [h] <;> norm_num

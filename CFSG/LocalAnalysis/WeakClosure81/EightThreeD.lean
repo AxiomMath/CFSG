@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.EightThreeA
+import CFSG.Shared.Open.LocalVocabulary_4
 
 public section
 
@@ -10,22 +11,6 @@ open CFSG.Quasithin CFSG.Open CFSG.QuasithinUnique Subgroup
 open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem conjSubgroup_eq_conjSubgroup_iff_mul_inv_mem {K : Subgroup G} {x y : G} :
-    conjSubgroup K x = conjSubgroup K y ↔ x * y⁻¹ ∈ Subgroup.normalizer (K : Set G) := by
-  rw [← conjSubgroup_eq_iff_mem_normalizer]
-  constructor
-  · intro hxy
-    calc conjSubgroup K (x * y⁻¹) = conjSubgroup (conjSubgroup K x) y⁻¹ :=
-          (CFSG.Quasithin.conjSubgroup_conjSubgroup K x y⁻¹).symm
-      _ = conjSubgroup (conjSubgroup K y) y⁻¹ := by rw [hxy]
-      _ = K := by
-          rw [CFSG.Quasithin.conjSubgroup_conjSubgroup, mul_inv_cancel, conjSubgroup_one]
-  · intro hK
-    calc conjSubgroup K x = conjSubgroup (conjSubgroup K (x * y⁻¹)) y := by
-          rw [CFSG.Quasithin.conjSubgroup_conjSubgroup, inv_mul_cancel_right]
-      _ = conjSubgroup K y := by rw [hK]
 
 omit [Finite G] in
 theorem mem_centralizer_of_mul_eq_mul {K₁ K₂ K₃ K₄ : Subgroup G}
@@ -71,7 +56,7 @@ theorem eSub_mul_conj_eq (h : Hyp83 V H T) {U : Subgroup G}
     (hu' : u' ∈ U) (hu1 : u ≠ 1) (hz : z ∈ eSub V H T) :
     z * (u⁻¹ * z * u) = (u'⁻¹ * z * u') * ((u * u')⁻¹ * z * (u * u')) := by
   obtain ⟨g, hg⟩ := hUV
-  have hUel : IsElemAbelian 2 U := hg ▸ isElemAbelian_conjSubgroup' h.elemAbelian g
+  have hUel : IsElemAbelian 2 U := hg ▸ Quasithin.conjSubgroup_isElemAbelian h.elemAbelian g
   have hTI : CFSG.CGT.Timmesfeld75.IsTI U := hg ▸ isTI_conj h.isTI g
   have hHN : H ≤ Subgroup.normalizer (eSub V H T : Set G) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer h.eSub_le_H).mp h.eSub_subgroupOf_normal

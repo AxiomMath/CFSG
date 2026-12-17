@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Sec10Closed
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma102
+import CFSG.LocalAnalysis.ProperTwoGeneratedCore.AschbacherEscapingRankTwo
 
 public section
 
@@ -18,13 +19,6 @@ theorem c104_pRank_ge {p k : ℕ} (hp : 1 < p) {R U : Subgroup G} (hU : IsEkIn p
     k ≤ CFSG.Open.pRank p U :=
   CFSG.SectionRank.le_pRank hp le_rfl hU.2.1 hU.2.2
 
-theorem c104_exists_isSCp_top {p : ℕ} {Y : Subgroup G} (hY : CFSG.Open.IsElemAbelian p Y) :
-    ∃ H : Subgroup G, IsSCp p ⊤ H ∧ Y ≤ H := by
-  obtain ⟨H, hYH, hHmax⟩ :=
-    (Set.toFinite {X : Subgroup G | CFSG.Open.IsElemAbelian p X}).exists_le_maximal
-      (show Y ∈ {X : Subgroup G | CFSG.Open.IsElemAbelian p X} from hY)
-  exact ⟨H, ⟨le_top, hHmax.1, fun E _ hE hHE => le_antisymm (hHmax.2 hE hHE) hHE⟩, hYH⟩
-
 theorem c104_rank_inf_le_two {p : ℕ} (hp : p.Prime) {E A : Subgroup G}
     (hE : CFSG.Open.IsElemAbelian p E) (hE3 : CFSG.Open.pRank p E = 3) (hne : E ⊓ A ≠ E) :
     CFSG.Open.pRank p (E ⊓ A) ≤ 2 := by
@@ -36,7 +30,7 @@ theorem c104_rank_inf_le_two {p : ℕ} (hp : p.Prime) {E A : Subgroup G}
   have hE''ge : p ^ 3 ≤ Nat.card E'' := by
     rw [hE''card]
     exact Nat.pow_le_pow_right hp.pos hX3
-  obtain ⟨r, hr⟩ := CFSG.LocalAnalysis.GLTheoremB.exists_card_eq_pow (isPGroup_of_isElemAbelian' hE)
+  obtain ⟨r, hr⟩ := CFSG.LocalAnalysis.GLTheoremB.exists_card_eq_pow (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hE)
   have hrle : r ≤ CFSG.Open.pRank p E := CFSG.SectionRank.le_pRank hp.one_lt le_rfl hE hr
   rw [hE3] at hrle
   have hEle : Nat.card E ≤ p ^ 3 := by
@@ -117,7 +111,7 @@ theorem lemma104_v_of_input31_8 (hI : Input31_8) : Lemma104_vStatement := by
   have hRp : IsPGroup p ↥R := hR.2.1
   have hB : inD p M B := lemma101_ii_holds h
   have hBM : B ≤ M := hB.1.1.1
-  have hBp : IsPGroup p ↥B := isPGroup_of_isElemAbelian' hB.1.1.2.1
+  have hBp : IsPGroup p ↥B := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hB.1.1.2.1
   have h4B : 4 ≤ CFSG.Open.pRank p B := by
     have h1 : m ≤ CFSG.Open.pRank p B :=
       CFSG.SectionRank.le_pRank hp1 le_rfl hB.1.1.2.1 (h.standing.card_eq h.bOne)
@@ -151,7 +145,7 @@ theorem lemma104_v_of_input31_8 (hI : Input31_8) : Lemma104_vStatement := by
     | @tail U V _ hstep ih =>
       intro X' hX' hVX'
       obtain ⟨hU4, hV4, hUV⟩ := hstep
-      obtain ⟨X0, hX0, hUX0⟩ := c104_exists_isSCp_top hU4.2.1
+      obtain ⟨X0, hX0, hUX0⟩ := exists_isSCp_top_above hU4.2.1
       have hX0D : inD p M X0 := ih X0 hX0 hUX0
       have hU4r : 4 ≤ CFSG.Open.pRank p U := c104_pRank_ge hp1 hU4
       have hV4r : 4 ≤ CFSG.Open.pRank p V := c104_pRank_ge hp1 hV4
@@ -162,7 +156,7 @@ theorem lemma104_v_of_input31_8 (hI : Input31_8) : Lemma104_vStatement := by
   have hfirst : ∀ E4 : Subgroup G, IsEkIn p 4 R E4 → inD0 p M E4 := by
     intro E4 hE4
     have hchain := hI G p 4 hp (by norm_num) R hRp B4 E4 hB4R hE4
-    obtain ⟨X, hX, hE4X⟩ := c104_exists_isSCp_top hE4.2.1
+    obtain ⟨X, hX, hE4X⟩ := exists_isSCp_top_above hE4.2.1
     exact ⟨hE4.1.trans hR.1, hE4.2.1, X, hclaim E4 hchain X hX hE4X, hE4X⟩
   refine ⟨hfirst, ?_⟩
   unfold GLBCore

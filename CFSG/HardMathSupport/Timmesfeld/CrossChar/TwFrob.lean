@@ -146,7 +146,7 @@ theorem twistedTorusOf_twistHom_eq_map [IsAlgClosed L] (t : TwistTag) (Fr : L �
           (canonicalRep (coxeterSystem t.tag) L v)⁻¹ = rootDiagUnit t.tag a ↔
         a ∈ fixedCharTuples M Fr := fun a => by
     rw [← twFrob_apply, twFrob_rootDiagUnit,
-      (rootDiagUnit_injective (τ := t.tag) (K := L)).eq_iff]
+      (C14W1.rootDiagUnit_injective' (τ := t.tag) (K := L)).eq_iff]
     exact twisted_weylTuple_eq_iff_fixedCharTuples t Fr v M hv a
   ext x
   constructor

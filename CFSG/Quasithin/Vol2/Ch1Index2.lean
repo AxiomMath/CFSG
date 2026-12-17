@@ -58,20 +58,6 @@ section Finite
 
 variable {X Z : Type} [Group X] [Finite X] [Group Z] [Finite Z]
 
-theorem isSylowTwoOf_map_hom (f : X →* Z) {D Λ : Subgroup X} (hD : IsSylowTwoOf D Λ) :
-    IsSylowTwoOf (D.map f) (Λ.map f) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hg : Function.Surjective (f.subgroupMap Λ) := f.subgroupMap_surjective Λ
-  let Q : Sylow 2 ↥Λ := A4.toSylow hD
-  have h1 := A4.isSylowTwoOf_map (Λ.map f) (Q.mapSurjective hg)
-  have h2 : ((Q.mapSurjective hg : Subgroup ↥(Λ.map f))).map (Λ.map f).subtype = D.map f := by
-    rw [Sylow.coe_mapSurjective hg Q]
-    change (((D.subgroupOf Λ).map (f.subgroupMap Λ)).map (Λ.map f).subtype) = D.map f
-    rw [Subgroup.map_map]
-    have : (Λ.map f).subtype.comp (f.subgroupMap Λ) = f.comp Λ.subtype := rfl
-    rw [this, ← Subgroup.map_map, Subgroup.map_subgroupOf_eq_of_le hD.1]
-  rwa [h2] at h1
-
 theorem isSolvable_of_sylow_three (P : Sylow 2 X)
     (h3 : ∀ a ∈ (P : Subgroup X), ∀ b ∈ (P : Subgroup X), ∀ c ∈ (P : Subgroup X),
       a = b ∨ a = c ∨ b = c) : Group.IsSolvable X := by

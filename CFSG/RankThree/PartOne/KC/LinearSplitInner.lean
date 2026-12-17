@@ -4,6 +4,8 @@ public import CFSG.RankThree.SteinbergR3ECALinearSplitBlocks
 public import CFSG.RankThree.PartOne.KC.PlaneReduction
 public import CFSG.RankThree.PartOne.KC.PlaneLifting
 public import CFSG.RankThree.PartOne.KC.CommonEigenbasis
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -152,7 +154,7 @@ theorem autThetaT_diagonal_eq_bot {p ℓ f : ℕ} (hp : p.Prime) (hp3 : 3 < p) (
     obtain ⟨g, rfl⟩ := proj_surjective n k x
     have h1 : s * MulAut.conj (proj n k g) = MulAut.conj (proj n k g) * s := hs_all g
     have h2 : MulAut.conj (s (proj n k g)) = MulAut.conj (proj n k g) := by
-      rw [CFSG.RankThree.GroupTheory.SteinbergBY.mulAut_conj_apply_eq, h1, mul_assoc,
+      rw [conj_apply_eq, h1, mul_assoc,
         mul_inv_cancel, mul_one]
     have := hinj h2
     simpa using this
@@ -192,7 +194,7 @@ theorem innerOfSL_slConjugation (A : GL (Fin n) k) (g : SpecialLinearGroup (Fin 
       conjAut n k A * innerOfSL n k g * (conjAut n k A)⁻¹ := by
   have h := conjAut_proj A g
   show MulAut.conj (proj n k (CatalogueBHigherLinearAction.slConjugation n k A g)) = _
-  rw [← h, CFSG.RankThree.GroupTheory.SteinbergBY.mulAut_conj_apply_eq]
+  rw [← h, conj_apply_eq]
   rfl
 
 theorem linear_split_inner_plane_local_core_products_trivial {p ℓ f : ℕ} (hp : p.Prime)
@@ -257,7 +259,7 @@ theorem linear_split_inner_plane_local_core_products_trivial {p ℓ f : ℕ} (hp
   have hB' : (MulAut.conj : projectiveSL n k →* MulAut (projectiveSL n k)).range ≤ B' := by
     rintro _ ⟨x, rfl⟩
     refine Subgroup.mem_map.mpr ⟨MulAut.conj (ψ⁻¹ x), hB ⟨ψ⁻¹ x, rfl⟩, ?_⟩
-    rw [hφapp, ← CFSG.RankThree.GroupTheory.SteinbergBY.mulAut_conj_apply_eq]
+    rw [hφapp, ← conj_apply_eq]
     simp
   have hI : autThetaT p B E = ⊥ := by
     have h1 := autThetaT_diagonal_eq_bot hp hp3 hℓ hℓp hf hn3 hnp hk hpq E₀' hE₀'card hdiag' B'

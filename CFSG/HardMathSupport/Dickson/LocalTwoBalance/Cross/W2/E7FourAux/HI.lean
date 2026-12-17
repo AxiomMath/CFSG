@@ -5,6 +5,8 @@ public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.E7FourAux.Co
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.E7FourAux.PerX
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Balance
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public noncomputable section
 
@@ -58,7 +60,7 @@ theorem e7_four_hI_pPrime (hD4 : D4TranspositionLayer Tag.E7) (F : E7FourFrame K
   have hC : Subgroup.center (adjointGroup .E7 K) = ⊥ := center_adjointGroup_eq_bot
   have hIntinj : Function.Injective
       (MulAut.conj : adjointGroup .E7 K →* MulAut (adjointGroup .E7 K)) :=
-    conj_injective_of_center_eq_bot hC
+    conj_injective_of_center_bot hC
   set A₀ : Subgroup (adjointGroup .E7 K) :=
     A.comap (MulAut.conj : adjointGroup .E7 K →* MulAut (adjointGroup .E7 K)) with hA₀
   have hA₀map : A₀.map (MulAut.conj : adjointGroup .E7 K →* MulAut (adjointGroup .E7 K)) = A := by
@@ -130,12 +132,12 @@ theorem e7_four_hI_pPrime (hD4 : D4TranspositionLayer Tag.E7) (F : E7FourFrame K
     let χ : A₀ →* Lˣ :=
       { toFun := fun q => rootChar (β q) r
         map_one' := by rw [hβone]; exact CTTorus.rootChar_one r
-        map_mul' := fun q q' => by rw [hβmul, CTTorus.rootChar_mul] }
+        map_mul' := fun q q' => by rw [hβmul, ClassicalInvolution.ModelFacts.Levi.rootChar_mul] }
     have hχp : ∀ q : A₀, χ q ^ p = 1 := fun q => by
       rw [← map_pow]
       have h3 : q ^ p = 1 := Subtype.ext (hA₀exp q q.2)
       rw [h3, map_one]
-    obtain ⟨q₀, hq₀1, hq₀χ⟩ := exists_ne_one_ker_of_card_sq hp hA₀card χ hχp
+    obtain ⟨q₀, hq₀1, hq₀χ⟩ := exists_ne_one_ker hp hA₀card χ hχp
     refine ⟨q₀, hq₀1, ?_⟩
     have hrk : r ∈ rootCharKernel (β q₀) := ⟨hr, hq₀χ⟩
     rcases e7F4_kernel_structure Fr hFr hp hp3 hΦ (hβfix q₀) (hβp q₀) (hβne q₀ hq₀1) with
@@ -239,7 +241,7 @@ theorem e7_four_hI_pPrime (hD4 : D4TranspositionLayer Tag.E7) (F : E7FourFrame K
       rw [← hbhj j] at hcx
       have hS : ∀ α ∈ rootCharKernel (β (xj j)), IsRoot .E7 α := fun α hα => hα.1
       have hSn : ∀ α ∈ rootCharKernel (β (xj j)), -α ∈ rootCharKernel (β (xj j)) := fun α hα =>
-        ⟨IsRoot.neg hα.1, by rw [rootChar_neg', hα.2, inv_one]⟩
+        ⟨IsRoot.neg hα.1, by rw [ClassicalInvolution.G2D4Models.rootChar_neg_inv, hα.2, inv_one]⟩
       have hstab' := hstab (β (xj j)) (hβp _) (hβne _ (hxj1 j)) (by rw [← hβ]; exact hφT _)
       have hmul := mem_torus_mul_rootSpan_of_commute_of_stab hstab' hS hSn (fun α hα => hα)
         hYmem hcx

@@ -23,6 +23,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section3.propos
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter3section1.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.FinalTheorem
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection6.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Projective
+import Mathlib.Algebra.CharP.CharAndCard
 
 namespace CFSG
 end CFSG
@@ -136,55 +138,6 @@ private theorem equivariantEquiv_of_stabilizer_iff
       rfl
 
 
-private theorem frobeniusKernel_unique_fixed_point
-    {M X : Type*} [Group M] [MulAction M X]
-    (htwo : MulAction.IsMultiplyPretransitive M X 2)
-    (a b : X) (hab : a ≠ b)
-    (F : Subgroup (MulAction.stabilizer M a))
-    (hFrob :
-      IsFrobeniusGroupWithKernelComplement F
-        (MulAction.stabilizer (MulAction.stabilizer M a)
-          (⟨b, hab.symm⟩ : SubMulAction.ofStabilizer M a)))
-    (z : F) (hzne : z ≠ 1) :
-    ∀ c : X,
-      ((((z : MulAction.stabilizer M a) : M) • c = c) ↔ c = a) := by
-  intro c
-  constructor
-  · intro hzc
-    by_contra hca
-    let cSub : SubMulAction.ofStabilizer M a := ⟨c, hca⟩
-    have hzcSub :
-        (z : MulAction.stabilizer M a) • cSub = cSub :=
-      Subtype.ext hzc
-    let : MulAction.IsMultiplyPretransitive M X 2 := htwo
-    let : MulAction.IsPretransitive M X :=
-      MulAction.isPretransitive_of_is_two_pretransitive
-    have hstabMulti :
-        MulAction.IsMultiplyPretransitive
-            (MulAction.stabilizer M a)
-            (SubMulAction.ofStabilizer M a) 1 :=
-      (SubMulAction.ofStabilizer.isMultiplyPretransitive
-        (G := M) (a := a)).mp htwo
-    have hpretrans :
-        MulAction.IsPretransitive
-          (MulAction.stabilizer M a)
-          (SubMulAction.ofStabilizer M a) :=
-      (MulAction.is_one_pretransitive_iff
-        (G := MulAction.stabilizer M a)
-        (α := SubMulAction.ofStabilizer M a)).mp hstabMulti
-    have hregular :
-        ∀ x y : SubMulAction.ofStabilizer M a,
-          ∃! f : F, (f : MulAction.stabilizer M a) • x = y :=
-      External.huppert_blackburn_XI_regular_of_isComplement_stabilizer
-        hFrob.isComplement' hpretrans
-    obtain ⟨k, _hk, hunique⟩ := hregular cSub cSub
-    have hzk : z = k := hunique z hzcSub
-    have honek : (1 : F) = k := hunique 1 (by simp)
-    exact hzne (hzk.trans honek.symm)
-  · intro hca
-    rw [hca]
-    exact (z : MulAction.stabilizer M a).property
-
 private theorem frobeniusKernel_map_normalizer_eq_stabilizer
     {M X : Type*} [Group M] [Finite M] [MulAction M X]
     (htwo : MulAction.IsMultiplyPretransitive M X 2)
@@ -226,7 +179,7 @@ private theorem frobeniusKernel_map_normalizer_eq_stabilizer
         _ = g • a := by
           exact congrArg (fun q => g • q) y.property
     have hga : g • a = a :=
-      (frobeniusKernel_unique_fixed_point
+      (External.huppert_XI_6_4_frobeniusKernel_uniqueFixedPoint
         htwo a b hab F hFrob zF hzFne (g • a)).mp hfix
     exact MulAction.mem_stabilizer_iff.mpr hga
   · intro h hh
@@ -358,68 +311,6 @@ private theorem transport_action_via_frobenius_kernel
     equivariantEquiv_of_stabilizer_iff
       rho eG' base a htransG htransM hstab
   exact ⟨eG', eOmega, heOmega⟩
-
-private theorem card_pgl2
-    {K : Type*} [Field K] [Finite K] :
-    Nat.card (Matrix.ProjGenLinGroup (Fin 2) K) =
-      Nat.card K * (Nat.card K ^ 2 - 1) := by
-  classical
-  let : Fintype K := Fintype.ofFinite K
-  let GL2 := GL (Fin 2) K
-  let PGL2 := Matrix.ProjGenLinGroup (Fin 2) K
-  let centerGL := Subgroup.center GL2
-  have hscalarInj : Function.Injective
-      (Matrix.GeneralLinearGroup.scalar (Fin 2) : Kˣ → GL2) := by
-    intro x y hxy
-    apply Units.ext
-    have h := congrArg (fun A : GL2 =>
-      ((A : Matrix (Fin 2) (Fin 2) K) 0 0)) hxy
-    simpa [Matrix.GeneralLinearGroup.scalar] using h
-  have hcenter : Nat.card centerGL = Nat.card K - 1 := by
-    dsimp [centerGL, GL2]
-    rw [Matrix.GeneralLinearGroup.center_eq_range_scalar]
-    calc
-      Nat.card
-          (Matrix.GeneralLinearGroup.scalar (Fin 2)).range =
-          Nat.card Kˣ :=
-        (Nat.card_congr (Equiv.ofInjective
-          (Matrix.GeneralLinearGroup.scalar (Fin 2)) hscalarInj)).symm
-      _ = Nat.card K - 1 := by
-        simpa [Nat.card_eq_fintype_card] using Fintype.card_units K
-  have hGL : Nat.card GL2 =
-      (Nat.card K ^ 2 - 1) *
-        (Nat.card K ^ 2 - Nat.card K) := by
-    simpa [GL2, Fin.prod_univ_two] using
-      (Matrix.card_GL_field (𝔽 := K) 2)
-  let mkPGL : GL2 →* PGL2 := Matrix.ProjGenLinGroup.mk
-  have hrange : mkPGL.range = ⊤ :=
-    MonoidHom.range_eq_top.mpr Matrix.ProjGenLinGroup.mk_surjective
-  have hindex : centerGL.index = Nat.card PGL2 := by
-    calc
-      centerGL.index = mkPGL.ker.index := by
-        rw [Matrix.ProjGenLinGroup.ker_mk]
-      _ = Nat.card mkPGL.range := Subgroup.index_ker mkPGL
-      _ = Nat.card PGL2 := by rw [hrange]; simp
-  have hmul := centerGL.index_mul_card
-  rw [hindex, hcenter, hGL] at hmul
-  have hdiff : Nat.card K ^ 2 - Nat.card K =
-      Nat.card K * (Nat.card K - 1) := by
-    rw [pow_two]
-    calc
-      Nat.card K * Nat.card K - Nat.card K =
-          Nat.card K * Nat.card K - Nat.card K * 1 := by simp
-      _ = Nat.card K * (Nat.card K - 1) :=
-        (Nat.mul_sub_left_distrib _ _ _).symm
-  rw [hdiff] at hmul
-  apply Nat.eq_of_mul_eq_mul_left
-    (Nat.sub_pos_iff_lt.mpr (Finite.one_lt_card (α := K)))
-  calc
-    (Nat.card K - 1) * Nat.card PGL2 =
-        Nat.card PGL2 * (Nat.card K - 1) := by ac_rfl
-    _ = (Nat.card K ^ 2 - 1) *
-        (Nat.card K * (Nat.card K - 1)) := hmul
-    _ = (Nat.card K - 1) *
-        (Nat.card K * (Nat.card K ^ 2 - 1)) := by ring
 
 private def specialLinearEquiv_of_ringEquiv
     {K L : Type*} [Field K] [Field L] (e : K ≃+* L) :
@@ -611,8 +502,8 @@ public theorem case_v_eq_bot
       isComplement'_of_disjoint_sup_eq_top_of_normal QH DH hdisjH hsupH
     have hHcard : Nat.card H = Nat.card Q * Nat.card D := by
       have hcard := hcompH.card_mul_card
-      rw [natCard_subgroupOf_eq Q H hA.A1.Q_le_H,
-        natCard_subgroupOf_eq D H hA.A1.D_le_H] at hcard
+      rw [rankThree_card_subgroupOf_eq Q H hA.A1.Q_le_H,
+        rankThree_card_subgroupOf_eq D H hA.A1.D_le_H] at hcard
       exact hcard.symm
     calc
       Nat.card G = Nat.card H * H.index := H.card_mul_index.symm
@@ -954,7 +845,7 @@ public theorem case_v_eq_bot
         Nat.card
             (Matrix.ProjectiveSpecialLinearGroup (Fin 2) K) =
           Nat.card (Matrix.ProjGenLinGroup (Fin 2) K) :=
-      hPSLcard.trans card_pgl2.symm
+      hPSLcard.trans huppertXI13_card_pgl2.symm
     let ePSLPGL :
         Matrix.ProjectiveSpecialLinearGroup (Fin 2) K ≃*
           Matrix.ProjGenLinGroup (Fin 2) K :=
@@ -1889,8 +1780,8 @@ private theorem theorem_c_of_Q1_ne_bot
       have hcardQ : Nat.card Q = Nat.card S * Nat.card Q1 := by
         have hcard := hcomp.card_mul_card
         simpa [Q1Q, SQ,
-          natCard_subgroupOf_eq Q1 Q hch.1.section2.Q1_le_Q,
-          natCard_subgroupOf_eq S Q hch.1.section2.S_le_Q,
+          rankThree_card_subgroupOf_eq Q1 Q hch.1.section2.Q1_le_Q,
+          rankThree_card_subgroupOf_eq S Q hch.1.section2.S_le_Q,
           Nat.mul_comm] using hcard.symm
       apply Nat.coprime_of_dvd
       intro p hp hpQ hpD
@@ -2267,7 +2158,7 @@ private theorem theorem_c_of_Q1_ne_bot
           rw [hch.1.section2.V_eq] at hv
           exact hv.1
         obtain ⟨v, hvV, hvne⟩ :=
-          _root_.IsConcreteLE.exists_of_lt (show (⊥ : Subgroup G) < V from
+          _root_.exists_mem_notMem_of_lt (show (⊥ : Subgroup G) < V from
             bot_lt_iff_ne_bot.mpr hch.2.V_ne_bot)
         have hvH : v ∈ d.H := by
           rw [hdH]
@@ -2425,9 +2316,9 @@ private theorem theorem_c_of_Q1_ne_bot
           let VD : Subgroup D := V.subgroupOf D
           have hKleD : K ≤ D := hch.1.section2.K_le_D
           have hKDcard : Nat.card KD = Nat.card K :=
-            natCard_subgroupOf_eq K D hKleD
+            rankThree_card_subgroupOf_eq K D hKleD
           have hVDcard : Nat.card VD = Nat.card V :=
-            natCard_subgroupOf_eq V D hVleD
+            rankThree_card_subgroupOf_eq V D hVleD
           have hKDVD : Disjoint KD VD := by
             rw [Subgroup.disjoint_def]
             intro x hxK hxV
@@ -2463,7 +2354,7 @@ private theorem theorem_c_of_Q1_ne_bot
             intro a ha
             by_contra haOne
             obtain ⟨q, hqQ1, hqne⟩ :=
-              _root_.IsConcreteLE.exists_of_lt (bot_lt_iff_ne_bot.mpr hQ1)
+              _root_.exists_mem_notMem_of_lt (bot_lt_iff_ne_bot.mpr hQ1)
             let qQ1 : Q1 := ⟨q, hqQ1⟩
             have hrhoa : rho a = 1 := MonoidHom.mem_ker.mp ha
             have hfix : rho a qQ1 = qQ1 := by rw [hrhoa]; rfl
@@ -2537,9 +2428,9 @@ private theorem theorem_c_of_Q1_ne_bot
           have hKPleP0 : KP ≤ P0 := le_sup_left
           have hVPleP0 : VP ≤ P0 := le_sup_right
           have hK0card : Nat.card K0 = p := by
-            simpa [K0, natCard_subgroupOf_eq KP P0 hKPleP0] using hKPcard
+            simpa [K0, rankThree_card_subgroupOf_eq KP P0 hKPleP0] using hKPcard
           have hV0card : Nat.card V0 = p := by
-            simpa [V0, natCard_subgroupOf_eq VP P0 hVPleP0] using hVPcard
+            simpa [V0, rankThree_card_subgroupOf_eq VP P0 hVPleP0] using hVPcard
           have hK0V0 : Disjoint K0 V0 := by
             rw [Subgroup.disjoint_def]
             intro x hxK hxV
@@ -2579,7 +2470,7 @@ private theorem theorem_c_of_Q1_ne_bot
           have hPAcard : Nat.card PA = p * p := by
             calc
               Nat.card PA = Nat.card (P0.map rho) :=
-                natCard_subgroupOf_eq (P0.map rho) A hP0map_leA
+                rankThree_card_subgroupOf_eq (P0.map rho) A hP0map_leA
               _ = Nat.card P0 := Subgroup.card_map_of_injective hrho
               _ = p * p := hP0card
           have hPAcyclic : IsCyclic PA :=
@@ -2821,9 +2712,9 @@ private theorem theorem_c_of_Q1_ne_bot
             Nat.Coprime.of_dvd_right (Subgroup.card_dvd_of_le hVHleD)
               d.card_Q_coprime_card_D
           have hcardKH : Nat.card KH = Nat.card K :=
-            natCard_subgroupOf_eq K d.H hKleH
+            rankThree_card_subgroupOf_eq K d.H hKleH
           have hcardVH : Nat.card VH = Nat.card V :=
-            natCard_subgroupOf_eq V d.H hVleH
+            rankThree_card_subgroupOf_eq V d.H hVleH
           have hcopKVH : Nat.Coprime (Nat.card KH) (Nat.card VH) := by
             simpa [hcardKH, hcardVH] using hcardKVCoprime
           let QQK : Subgroup QK := d.Q.subgroupOf QK
@@ -2858,9 +2749,9 @@ private theorem theorem_c_of_Q1_ne_bot
             isComplement'_of_disjoint_sup_eq_top_of_normal
               QQK KQK hdisjQK hsupQK
           have hcardQQK : Nat.card QQK = Nat.card d.Q :=
-            natCard_subgroupOf_eq d.Q QK hQQKle
+            rankThree_card_subgroupOf_eq d.Q QK hQQKle
           have hcardKQK : Nat.card KQK = Nat.card KH :=
-            natCard_subgroupOf_eq KH QK hKQKle
+            rankThree_card_subgroupOf_eq KH QK hKQKle
           have hcardQK : Nat.card QK = Nat.card d.Q * Nat.card KH := by
             simpa [hcardQQK, hcardKQK] using hcompQK.card_mul_card.symm
           rw [hcardQK]
@@ -3700,9 +3591,9 @@ private theorem theorem_c_of_Q1_ne_bot
           Section1.isCharacter_of_isIrreducibleCharacterOnGroup hchiIrr
         have hbarMem : Section1.conjugateCharacter chi ∈ chars := by
           let : d.Q.Normal := d.Q_normal
-          rcases (lemma_2_a d chars hchars chi).mp hchi with
+          rcases (PFAppendixIV.lemma_2_a_source_core d chars hchars chi).mp hchi with
             ⟨phi, hphiIrr, hphiNotKernel, hind⟩
-          apply (lemma_2_a d chars hchars
+          apply (PFAppendixIV.lemma_2_a_source_core d chars hchars
             (Section1.conjugateCharacter chi)).mpr
           refine ⟨Section1.conjugateCharacter phi,
             Section1.isIrreducibleCharacterOnGroup_conjugateCharacter
@@ -3734,7 +3625,7 @@ private theorem theorem_c_of_Q1_ne_bot
             (hthetaIrr :
               Section1.IsIrreducibleCharacterOnGroup theta) :
             Section3.IsSignedIrreducibleCharacter (T' theta) := by
-          apply Section5.signed_irreducible_of_virtual_norm_one_pf59
+          apply Section3.signed_irreducible_of_virtual_norm_one_pf39
           · exact hTvirtual theta
               (Section5.integerSpan_of_mem chars htheta)
           · rw [Section5.isCFLinearIsometryOnSpan_apply_of_mem
@@ -3871,7 +3762,7 @@ private theorem theorem_c_of_Q1_ne_bot
             have hnotle : ¬ d.QInG ≤ (⊥ : Subgroup G) := by
               intro hle
               exact hQInGne (le_bot_iff.mp hle)
-            rcases IsConcreteLE.not_le_iff_exists.mp hnotle with
+            rcases not_le_iff_exists_mem_notMem.mp hnotle with
               ⟨q, hqQ, hqBot⟩
             have hqNe : q ≠ 1 := by simpa using hqBot
             have hconjQ : g * q * g⁻¹ ∈ d.QInG :=
@@ -4006,11 +3897,11 @@ private theorem theorem_c_of_Q1_ne_bot
             ∀ psi : Section1.ClassFunction d.H, psi ∈ chars →
               ∀ x : d.H, x ∉ d.Q → psi x = 0 := by
           intro psi hpsi x hx
-          rcases (lemma_2_a d chars hchars psi).mp hpsi with
+          rcases (PFAppendixIV.lemma_2_a_source_core d chars hchars psi).mp hpsi with
             ⟨phi, _hphi, _hnotker, hind⟩
           rw [← hind]
           simpa [Section1.inducedCF] using
-            Section1.inducedClassFunction_eq_zero_of_not_mem_of_normal
+            Section1.inducedClassFunction_eq_zero_of_not_mem
               d.Q phi hx
         have hthetaVanish :
             ∀ x : d.H, x ∉ d.Q → theta x = 0 := by
@@ -4103,7 +3994,7 @@ private theorem theorem_c_of_Q1_ne_bot
           _ = Section1.scalarProduct d.H lambda theta := by
             rw [hrestriction]
           _ = 0 := by
-            rw [Section5.scalarProduct_sub_right, hspChi, hspBar,
+            rw [Section5.scalarProduct_sub_right_pf53, hspChi, hspBar,
               sub_zero]
       have hpair_algebra :
           ∀ (fa fb eps epsbar : Section1.ClassFunction G)
@@ -4154,8 +4045,8 @@ private theorem theorem_c_of_Q1_ne_bot
             exact hfbfa
           have hfbbar : Section1.scalarProduct G fb epsbar = 1 := by
             rw [Section1.scalarProduct_add_left,
-              Section5.scalarProduct_sub_right,
-              Section5.scalarProduct_sub_right, ← hfaeps,
+              Section5.scalarProduct_sub_right_pf53,
+              Section5.scalarProduct_sub_right_pf53, ← hfaeps,
               hfaSelf, hfaepsbar, hfbfa] at hzero
             linear_combination -hzero
           have hrevNe :
@@ -4164,7 +4055,7 @@ private theorem theorem_c_of_Q1_ne_bot
               rw [hfbbar]
               norm_num)
           rcases
-              (Section12.scalarProduct_signed_irreducible_ne_zero_iff
+              (Section3.scalarProduct_signed_irreducible_ne_zero_iff
                 hepsbar hfbIrr).mp hrevNe with
             ⟨delta, hdelta, hepsbarEq⟩
           have hdeltaOne : delta = 1 := by
@@ -4205,8 +4096,8 @@ private theorem theorem_c_of_Q1_ne_bot
             rw [hepsfa, hnegRight, hfaSelf]
           have hfbbar : Section1.scalarProduct G fb epsbar = -1 := by
             rw [Section1.scalarProduct_add_left,
-              Section5.scalarProduct_sub_right,
-              Section5.scalarProduct_sub_right, hfaeps, hfaepsbar,
+              Section5.scalarProduct_sub_right_pf53,
+              Section5.scalarProduct_sub_right_pf53, hfaeps, hfaepsbar,
               hfbeps] at hzero
             linear_combination -hzero
           have hrevNe :
@@ -4215,7 +4106,7 @@ private theorem theorem_c_of_Q1_ne_bot
               rw [hfbbar]
               norm_num)
           rcases
-              (Section12.scalarProduct_signed_irreducible_ne_zero_iff
+              (Section3.scalarProduct_signed_irreducible_ne_zero_iff
                 hepsbar hfbIrr).mp hrevNe with
             ⟨delta, hdelta, hepsbarEq⟩
           have hdeltaNeg : delta = -1 := by
@@ -4352,7 +4243,7 @@ private theorem theorem_c_of_Q1_ne_bot
         let chi0cf : Section1.ClassFunction d.H :=
           Section1.inducedCF d.Q phi0
         have hchi0Mem : chi0cf ∈ chars :=
-          (lemma_2_a d chars hchars chi0cf).mpr
+          (PFAppendixIV.lemma_2_a_source_core d chars hchars chi0cf).mpr
             ⟨phi0, hphi0Irr, hphi0NotKernel, rfl⟩
         let chi0 : chars := ⟨chi0cf, hchi0Mem⟩
         have hchi0Degree :
@@ -4370,7 +4261,7 @@ private theorem theorem_c_of_Q1_ne_bot
                   (chi : Section1.ClassFunction d.H) =
                 (m * Nat.card d.D : ℕ) := by
           intro chi
-          rcases (lemma_2_a d chars hchars
+          rcases (PFAppendixIV.lemma_2_a_source_core d chars hchars
               (chi : Section1.ClassFunction d.H)).mp chi.property with
             ⟨phi, hphiIrr, _hphiNotKernel, hind⟩
           obtain ⟨m, hmDegree, _hmDvd⟩ :=
@@ -4523,7 +4414,7 @@ private theorem theorem_c_of_Q1_ne_bot
           have hsigned :
               Section3.IsSignedIrreducibleCharacter
                 (T' (chi : Section1.ClassFunction d.H)) := by
-            apply Section5.signed_irreducible_of_virtual_norm_one_pf59
+            apply Section3.signed_irreducible_of_virtual_norm_one_pf39
             · exact hTvirtual (chi : Section1.ClassFunction d.H)
                 (Section5.integerSpan_of_mem chars chi.property)
             · rw [Section5.isCFLinearIsometryOnSpan_apply_of_mem
@@ -4532,7 +4423,7 @@ private theorem theorem_c_of_Q1_ne_bot
                     ((hchars (chi : Section1.ClassFunction d.H)).mp
                       chi.property).1]
           rcases
-              (Section12.scalarProduct_signed_irreducible_ne_zero_iff
+              (Section3.scalarProduct_signed_irreducible_ne_zero_iff
                 hsigned hfIrr).mp hswap with
             ⟨delta, hdelta, hEq⟩
           rcases hdelta with rfl | rfl
@@ -4568,7 +4459,7 @@ private theorem theorem_c_of_Q1_ne_bot
         have hagree := hTagree theta hthetaOn
         have htargetZero :
             Section1.scalarProduct G f (T' theta) = 0 := by
-          simp [theta, map_sub, Section5.scalarProduct_sub_right,
+          simp [theta, map_sub, Section5.scalarProduct_sub_right_pf53,
             Section1.scalarProduct_smul_right, himageOrth]
         have hindZero :
             Section1.scalarProduct G f
@@ -4596,7 +4487,7 @@ private theorem theorem_c_of_Q1_ne_bot
               ((chi : Section1.ClassFunction d.H) -
                 (a chi : ℂ) •
                   (chi0 : Section1.ClassFunction d.H)) = 0 at hz
-          rw [Section5.scalarProduct_sub_right,
+          rw [Section5.scalarProduct_sub_right_pf53,
             Section1.scalarProduct_smul_right, hmultEq chi,
             hmultEq chi0] at hz
           simpa using sub_eq_zero.mp hz

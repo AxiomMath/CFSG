@@ -27,14 +27,14 @@ theorem u42_arith_bar_orth_odd {f m ε e : ℕ} (hf : 1 ≤ f) (hm : 1 ≤ m) (h
     rw [h]
   have hL : (25920 * e * ε).factorization 3
       = (25920 : ℕ).factorization 3 + e.factorization 3 + ε.factorization 3 := by
-    rw [Nat.factorization_mul (mul_ne_zero h25920 he0) hε0, Finsupp.add_apply,
-      Nat.factorization_mul h25920 he0, Finsupp.add_apply]
+    rw [Nat.factorization_mul (mul_ne_zero h25920 he0) hε0, add_apply,
+      Nat.factorization_mul h25920 he0, add_apply]
   have hC : (25920 : ℕ).factorization 3 = 4 := u42_arithC_v3_C₀ (Or.inl rfl)
   have he3 : e.factorization 3 = 0 := u42_arithC_v3_zero_of_dvd hd1 he_dvd
   have hε3 : ε.factorization 3 = 0 :=
     Nat.factorization_eq_zero_of_not_dvd (by rcases hε with rfl | rfl <;> norm_num)
   have hR : (2 * u42Sp (3 ^ f) m).factorization 3 = f * m ^ 2 := by
-    rw [Nat.factorization_mul (by norm_num : (2 : ℕ) ≠ 0) hu0, Finsupp.add_apply,
+    rw [Nat.factorization_mul (by norm_num : (2 : ℕ) ≠ 0) hu0, add_apply,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ (3 : ℕ) ∣ 2), zero_add,
       u42_factorization_three_u42Sp hf m]
   have hsum : 4 = f * m ^ 2 := by

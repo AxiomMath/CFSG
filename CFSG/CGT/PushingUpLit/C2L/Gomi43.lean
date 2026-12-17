@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.PushingUpLit.C2L.Gomi42
 public import CFSG.CGT.PushingUpLit.C2L.Gomi34
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic
 
 public section
 
@@ -29,10 +31,6 @@ theorem le_normalizer_of_comm {Q X : Subgroup G} (h : ∀ x ∈ X, ∀ y ∈ Q, 
     rw [show g⁻¹ * (g * x * g⁻¹) * g = x by group] at this
     rw [this]
     exact hx
-
-theorem comm_mem {Q : Subgroup G} {a b : G} (ha : a ∈ Q) (hb : b ∈ Q) : ⁅a, b⁆ ∈ Q := by
-  rw [commutatorElement_def]
-  exact Q.mul_mem (Q.mul_mem (Q.mul_mem ha hb) (Q.inv_mem ha)) (Q.inv_mem hb)
 
 theorem mem_of_mem_normalizer_of_pow [Finite G] {K S : Subgroup G} (hS : IsSylowOf 2 S K) {w : G}
     (hwK : w ∈ K) (hwn : w ∈ Subgroup.normalizer (S : Set G)) (hw2 : ∃ j : ℕ, w ^ 2 ^ j = 1) :
@@ -74,7 +72,7 @@ theorem mem_of_mem_normalizer_of_pow [Finite G] {K S : Subgroup G} (hS : IsSylow
       commutatorElement_eq_one_iff_mul_comm.1 (hQ (y' : G) y'.2 x hx (y : G) y.2)
     have h2 : ⁅(y : G), x⁆ * ⁅(y' : G), x⁆ = ⁅(y' : G), x⁆ * ⁅(y : G), x⁆ :=
       commutatorElement_eq_one_iff_mul_comm.1
-        (hQ (y : G) y.2 x hx ⁅(y' : G), x⁆ (comm_mem y'.2 hx))
+        (hQ (y : G) y.2 x hx ⁅(y' : G), x⁆ (comm_mem_T y'.2 hx))
     have h3 : (y : G) * ⁅(y' : G), x⁆ * (y : G)⁻¹ = ⁅(y' : G), x⁆ := by
       rw [← h1]; group
     show ⁅(y : G) * y', x⁆ = ⁅(y : G), x⁆ * ⁅(y' : G), x⁆
@@ -127,7 +125,7 @@ theorem mem_normalizer_of_comm_mod {P D S : Subgroup G} (hP : IsSylowOf 2 P ⊤)
   have hne : S.map (MulAut.conj w).toMonoidHom ≠ S := fun heq =>
     hwn (Subgroup.mem_normalizer_iff_map_conj_eq.2 heq)
   have hTI := hD.inf_eq hP hS hSw hne.symm
-  have hDS : D ≤ S := hD.1.1.oTwoIn_eq ▸ oTwoIn_le_of_isSylowOf hS
+  have hDS : D ≤ S := hD.1.1.oTwoIn_eq ▸ A78One.oTwoIn_le_of_isSylowOf hS
   have hmem : w * a * w⁻¹ ∈ S ⊓ S.map (MulAut.conj w).toMonoidHom := by
     refine ⟨?_, ⟨a, haS, by simp [MulAut.conj_apply]⟩⟩
     have e : w * a * w⁻¹ = (w * a * w⁻¹ * a⁻¹) * a := by group
@@ -154,9 +152,9 @@ theorem not_omega_le (hA : GomiAmbient G) (h : Side P P' D) :
   have hDQ' := h.symm.lt_normalizer
   have hQne := h.inf_normalizer_ne
   have hXne : omegaOneCenterIn (P ⊓ Subgroup.normalizer (D : Set G)) ≠ ⊥ :=
-    omegaOneCenterIn_ne_bot hQs.isPGroup hDQ.ne_bot
+    RankThree.PartOne.Sec15Final.omegaOneCenterIn_ne_bot hQs.isPGroup hDQ.ne_bot
   have hXp : IsPGroup 2 (omegaOneCenterIn (P ⊓ Subgroup.normalizer (D : Set G))) :=
-    hQs.isPGroup.to_le (omegaOneCenterIn_le _)
+    hQs.isPGroup.to_le (RankThree.PartOne.Sec15Final.omegaOneCenterIn_le _)
   have hQX : P ⊓ Subgroup.normalizer (D : Set G) ≤
       Subgroup.normalizer (omegaOneCenterIn (P ⊓ Subgroup.normalizer (D : Set G)) : Set G) :=
     le_normalizer_of_comm fun x hx y hy => (mem_omegaOneCenterIn_iff.1 hx).2.1 y hy
@@ -179,7 +177,7 @@ theorem not_omega_le (hA : GomiAmbient G) (h : Side P P' D) :
   have hPQ : P ≤ P ⊓ Subgroup.normalizer (D : Set G) := by
     by_contra hnle
     have hlt : P ⊓ Subgroup.normalizer (D : Set G) < P := lt_of_le_not_ge inf_le_left hnle
-    have h3 := lt_inf_normalizer_of_lt h.sylow.isPGroup hlt
+    have h3 := Tame.lt_inf_normalizer_of_lt h.sylow.isPGroup hlt
     exact h3.not_ge ((inf_le_inf_left P (normalizer_le_normalizer_omegaOneCenterIn _)).trans
       hPKQ.le)
   have hPeq : P = P ⊓ Subgroup.normalizer (D : Set G) := le_antisymm hPQ inf_le_left
@@ -267,7 +265,7 @@ theorem exists_commHom (hA : GomiAmbient G) (h : Side P P' D) {x : G}
   refine ⟨commHom _ hcl x hxQ', fun y => rfl, ?_, ?_⟩
   · rintro _ ⟨y, rfl⟩
     show ⁅(y : G), x⁆ ∈ omegaOneCenterIn (P' ⊓ Subgroup.normalizer (D : Set G))
-    have hy : ⁅(y : G), x⁆ ∈ P' ⊓ Subgroup.normalizer (D : Set G) := comm_mem y.2 hxQ'
+    have hy : ⁅(y : G), x⁆ ∈ P' ⊓ Subgroup.normalizer (D : Set G) := comm_mem_T y.2 hxQ'
     refine mem_omegaOneCenterIn_iff.2 ⟨hy, fun c hc => ?_, ?_⟩
     · exact (commutatorElement_eq_one_iff_mul_comm.1 (hcl (y : G) y.2 x hxQ' c hc)).symm
     · have hzc : ⁅(y : G), x⁆ * x = x * ⁅(y : G), x⁆ :=
@@ -448,7 +446,7 @@ theorem lemma45_one (hA : GomiAmbient G) (h : Hyp42 P D₁ D₂ Q₁ Q₂ P₁ P
     by_contra hxX
     have hC : P ⊓ Subgroup.centralizer ({x} : Set G) = D₁ :=
       h1.symm.inf_centralizer_eq hA (by rw [← e1]; exact hxX₁) hxX
-    obtain ⟨y, hyX₂, hyD₁⟩ := IsConcreteLE.not_le_iff_exists.1 hX
+    obtain ⟨y, hyX₂, hyD₁⟩ := not_le_iff_exists_mem_notMem.1 hX
     have hyD₂ : y ∈ D₂ := by
       refine h2.omega_le hA (R := Q₂) ?_ hyX₂
       rw [e2]

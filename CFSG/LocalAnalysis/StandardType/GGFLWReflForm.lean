@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveZSInputs
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveRMModuleDefs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -10,13 +11,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-private lemma l6w1_two_ne_zero {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) : (2 : ZMod p) ≠ 0 := by
-  intro h
-  have hdvd : p ∣ 2 := (CharP.cast_eq_zero_iff (ZMod p) p 2).mp h
-  have hpge : 2 ≤ p := (Fact.out : p.Prime).two_le
-  have hle : p ≤ 2 := Nat.le_of_dvd (by norm_num) hdvd
-  exact hp2 (le_antisymm hle hpge)
 
 private lemma l6w1_smul_cancel {p : ℕ} [Fact p.Prime] {T : Type} [AddCommGroup T]
     [Module (ZMod p) T] {c : T} (hc : c ≠ 0) {a b : ZMod p} (h : a • c = b • c) : a = b := by
@@ -131,7 +125,7 @@ theorem ggFLW_invariantForm {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {T : Type} 
     (hsym : ∀ i j, d i * β i (c j) = d j * β j (c i)) :
     ∃ B : LinearMap.BilinForm (ZMod p) T, (∀ w, (∀ u, B w u = 0) → w = 0) ∧
       ∀ i u v, B (g i u) (g i v) = B u v := by
-  have h2 : (2 : ZMod p) ≠ 0 := l6w1_two_ne_zero hp2
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp2
   let e : κ → ZMod p := fun i => d i / 2
   have he : ∀ i, e i ≠ 0 := fun i => div_ne_zero (hd i) h2
   have hkey : ∀ i j, e i * β i (c j) = e j * β j (c i) := by

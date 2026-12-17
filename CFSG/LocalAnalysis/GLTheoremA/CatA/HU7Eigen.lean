@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.HU7Key
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_8
 
 public section
 
@@ -12,17 +16,6 @@ variable {F : Type} [Field F] [CharP F 2]
 
 @[expose] def Eig (B : Matrix (Fin 6) (Fin 6) F) (c : F) : Matrix (Fin 6) (Fin 6) F :=
   1 + (c ^ 2) • B + c • (B ^ 2)
-
-omit [CharP F 2] in
-theorem cube_pow_eq_one {ω : F} (hω3 : ω ^ 3 = 1) (j : ℕ) : (ω ^ j) ^ 3 = 1 := by
-  rw [← pow_mul, mul_comm, pow_mul, hω3, one_pow]
-
-omit [CharP F 2] in
-theorem one_add_omega_add_sq {ω : F} (hω3 : ω ^ 3 = 1) (hω1 : ω ≠ 1) : 1 + ω + ω ^ 2 = 0 := by
-  have h : (ω - 1) * (1 + ω + ω ^ 2) = 0 := by linear_combination hω3
-  rcases mul_eq_zero.1 h with h1 | h1
-  · exact absurd (sub_eq_zero.1 h1) hω1
-  · exact h1
 
 omit [CharP F 2] in
 theorem pow_ne_one_of_mod {ω : F} (hω3 : ω ^ 3 = 1) (hω1 : ω ≠ 1) (k : ℕ) (hk : k % 3 ≠ 0) :
@@ -68,7 +61,7 @@ theorem Eig_mul_self {B : Matrix (Fin 6) (Fin 6) F} {c : F} (hB3 : B ^ 3 = 1) (h
   show (1 + c ^ 2 • B + c • B ^ 2) * Eig B c = Eig B c
   rw [add_mul, add_mul, one_mul, smul_mul_assoc, smul_mul_assoc, hBE, hB2E, smul_smul, smul_smul,
     add_assoc, ← add_smul,
-    show c ^ 2 * c + c * (c * c) = 0 by linear_combination c ^ 3 * (two_eq_zero' (F := F)), zero_smul,
+    show c ^ 2 * c + c * (c * c) = 0 by linear_combination c ^ 3 * (RankThree.GF2n.Smith81.seg_two (K := F)), zero_smul,
     add_zero]
 
 omit [CharP F 2] in
@@ -79,9 +72,9 @@ theorem commute_Eig {Y B : Matrix (Fin 6) (Fin 6) F} (hYB : Commute Y B) (c : F)
 
 theorem Eig_sum {ω : F} (hω3 : ω ^ 3 = 1) (hω1 : ω ≠ 1) (B : Matrix (Fin 6) (Fin 6) F) :
     Eig B 1 + Eig B ω + Eig B (ω ^ 2) = 1 := by
-  have hs : (1 : F) + ω + ω ^ 2 = 0 := one_add_omega_add_sq hω3 hω1
+  have hs : (1 : F) + ω + ω ^ 2 = 0 := one_add_tau_add_sq hω3 hω1
   have h4 : (1 : F) + ω ^ 2 + (ω ^ 2) ^ 2 = 0 := by linear_combination hs + ω * hω3
-  have h3 : (1 : F) + 1 + 1 = 1 := by linear_combination (two_eq_zero' (F := F))
+  have h3 : (1 : F) + 1 + 1 = 1 := by linear_combination (RankThree.GF2n.Smith81.seg_two (K := F))
   unfold Eig
   have e : (1 + (1 : F) ^ 2 • B + (1 : F) • B ^ 2) + (1 + ω ^ 2 • B + ω • B ^ 2) +
       (1 + (ω ^ 2) ^ 2 • B + ω ^ 2 • B ^ 2) =

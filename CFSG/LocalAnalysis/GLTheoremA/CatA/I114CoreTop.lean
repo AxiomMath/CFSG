@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I114CoreMain
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I114Core2
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I114Main6
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -11,10 +12,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.I114
 open CFSG.Open
 
 variable {Y : Type} [Group Y]
-
-theorem x_cube_identities' {x : Y} (hx3 : x ^ 3 = 1) : (x * x) * x = 1 := by
-  calc (x * x) * x = x ^ 3 := by rw [show (3 : ℕ) = 2 + 1 from rfl, pow_succ, pow_two]
-    _ = 1 := hx3
 
 theorem core_T_eq_bot [Finite Y] {B K T : Subgroup Y} (hB : IsElemAbelian 3 B)
     (hrel : (Subgroup.normalizer (K : Set Y)).relIndex B = 3)
@@ -59,7 +56,7 @@ theorem core_T_eq_bot [Finite Y] {B K T : Subgroup Y} (hB : IsElemAbelian 3 B)
   by_cases hA' : T ≤ cj x K ⊔ cj (x * x) K
   ·
     obtain ⟨hxxx, hxxxx⟩ := x_cube_identities hx3
-    have hxxx' := x_cube_identities' hx3
+    have hxxx' := mul_three_eq_one hx3
     have hK₂K₃ : ElemCommute (cj x K) (cj (x * x) K) := commute_K₂_K₃ hKK₂
     have hZ₂ : Nat.card (Subgroup.center ↥(cj x K)) = 3 := by
       rw [card_center_cj]
@@ -83,12 +80,12 @@ theorem core_T_eq_bot [Finite Y] {B K T : Subgroup Y} (hB : IsElemAbelian 3 B)
       exact h
     exact two_group_le_pair_trivial hKK₂ hKK₃ hK₂K₃ hZ₂ hZ₃ hA' hT₂ hT₃ hTp
   ·
-    obtain ⟨t, htT, htP⟩ := IsConcreteLE.not_le_iff_exists.1 hA'
+    obtain ⟨t, htT, htP⟩ := not_le_iff_exists_mem_notMem.1 hA'
     have hPn : ∀ b ∈ B, b ∈ Subgroup.normalizer (K : Set Y) →
         cj b (cj x K ⊔ cj (x * x) K) = cj x K ⊔ cj (x * x) K := by
       intro b hb hbN
       have hbK : cj b K = K := mem_normalizer_iff_cj.1 hbN
-      have hbx : b * x = x * b := isElemAbelian_commute hB hb hxB
+      have hbx : b * x = x * b := RankThreeUC.S15.tiPair_comm hB hb hxB
       have hbxx : b * (x * x) = (x * x) * b := by
         rw [← mul_assoc, hbx, mul_assoc, hbx, ← mul_assoc]
       rw [cj_sup, cj_fix_of_comm hbx hbK, cj_fix_of_comm hbxx hbK]

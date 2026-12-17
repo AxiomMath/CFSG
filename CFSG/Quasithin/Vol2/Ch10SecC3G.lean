@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.StatementsCh7
 public import CFSG.Quasithin.Background.HDefs
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -15,17 +17,13 @@ variable {K : Type} [Field K]
 
 abbrev SL (K : Type) [Field K] : Type := Matrix.SpecialLinearGroup (Fin 2) K
 
-theorem mem_statedSL_iff {g : GL (Fin 2) K} :
-    g ∈ StatedSL 2 K ↔ (g : Matrix (Fin 2) (Fin 2) K).det = 1 :=
-  CFSG.Open.StatedAPI.mem_statedSL_iff
-
 variable (K) in
 @[expose] noncomputable def slEquiv : SL K ≃* ↥(StatedSL 2 K) :=
   MulEquiv.ofBijective
     ((Matrix.SpecialLinearGroup.toGL).codRestrict (StatedSL 2 K) fun g =>
-      mem_statedSL_iff.mpr g.2)
+      GH74.GLS.IVK.Prod3.LangC.mem_sl_iff.mpr g.2)
     ⟨fun _ _ hgh => Matrix.SpecialLinearGroup.toGL_injective (congrArg Subtype.val hgh),
-      fun γ => ⟨⟨(γ : GL (Fin 2) K), mem_statedSL_iff.mp γ.2⟩, Subtype.ext (Units.ext rfl)⟩⟩
+      fun γ => ⟨⟨(γ : GL (Fin 2) K), GH74.GLS.IVK.Prod3.LangC.mem_sl_iff.mp γ.2⟩, Subtype.ext (Units.ext rfl)⟩⟩
 
 theorem coe_slEquiv_symm (γ : ↥(StatedSL 2 K)) :
     (((slEquiv K).symm γ : SL K) : Matrix (Fin 2) (Fin 2) K) =
@@ -73,13 +71,6 @@ theorem toAdd_rho (g : SL K × SL K) (X : WM K) :
     Multiplicative.toAdd (rho K g X) = (g.1 : Matrix (Fin 2) (Fin 2) K) *
       Multiplicative.toAdd X * (g.2 : Matrix (Fin 2) (Fin 2) K)ᵀ := rfl
 
-theorem eq_one_of_sq_eq_one [CharP K 2] {c : K} (hc : c * c = 1) : c = 1 := by
-  have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
-  have h : (c - 1) * (c - 1) = 0 := by
-    calc (c - 1) * (c - 1) = c * c - 2 * c + 1 := by ring
-      _ = 0 := by rw [hc, h2, zero_mul, sub_zero]; exact CharTwo.add_self_eq_zero 1
-  exact sub_eq_zero.mp (mul_self_eq_zero.mp h)
-
 theorem rho_injective [CharP K 2] : Function.Injective (rho K) := by
   rw [injective_iff_map_eq_one]
   rintro ⟨g, h⟩ hγ
@@ -111,7 +102,7 @@ theorem rho_injective [CharP K 2] : Function.Injective (rho K) := by
   have hc1 : c = 1 := by
     have hdet := g.2
     rw [← hc, Matrix.scalar_apply, Matrix.det_diagonal, Fin.prod_univ_two] at hdet
-    exact eq_one_of_sq_eq_one hdet
+    exact RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one hdet
   have hg1 : g = 1 := by
     apply Subtype.ext
     rw [← hc, hc1, Matrix.SpecialLinearGroup.coe_one]

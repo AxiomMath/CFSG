@@ -19,6 +19,6 @@ theorem heAutModel :
 
 theorem he_commutator_le :
     ⁅(⊤ : Subgroup ↥heAutGroup), ⊤⁆ ≤ heP.subgroupOf heAutGroup :=
-  commutator_le_of_index_two heP_relIndex_heAutGroup
+  Sporadic.FischerOddCore.commutator_le_of_index_two' heP_relIndex_heAutGroup
 
 end CFSG.ComponentClassification.RankTwoSporadic.He

@@ -132,7 +132,7 @@ theorem frame_of_path6 {L : Type} [Field L] {m : ℕ} {l : Fin m → Option (Fin
       exact hG c d)
     (fun c h => e6_frames _ _ (hE c h)) v
   exact ⟨ψ, σ, hψ, fun a b hab =>
-    CFSG.LieType.Chevalley.EvenOddRadical.iform_self_eq_two (Or.inr (Or.inl rfl))
+    Dickson.Sec6.I1431.excOth_iform_self (Or.inr (Or.inl rfl))
       (hψ.isRoot a b hab), hσ⟩
 
 theorem frame_of_A5 {L : Type} [Field L] {C : Finset (Option (Fin Tag.E6.rank))}

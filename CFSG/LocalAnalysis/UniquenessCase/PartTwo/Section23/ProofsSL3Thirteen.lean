@@ -41,8 +41,8 @@ theorem s23_13_of (D : Data G) (Ch : Choice2011 G)
   intro h1930 c
   have hXW : c.X ≤ Subgroup.normalizer (c.W : Set G) :=
     uc22p22v_le_normalizer_conjClosure c.X D.Z
-  have hZleW : D.Z ≤ c.W := uc22p22v_le_conjClosure c.X D.Z
-  have hKM : c.K ≤ D.M := (uc22p21c_Hinf_le (D.M ⊓ c.L)).trans inf_le_left
+  have hZleW : D.Z ≤ c.W := InS3.Campbell340.le_conjClosure_self c.X D.Z
+  have hKM : c.K ≤ D.M := (uc22s209_hinf_le (D.M ⊓ c.L)).trans inf_le_left
   have hMN : D.M ≤ Subgroup.normalizer (c.K : Set G) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hKM).mp (h12 h1930 c)
   have hMW_le_NV : Subgroup.normalizer (c.W : Set G) ⊓ D.M ≤
@@ -64,7 +64,7 @@ theorem s23_13_of (D : Data G) (Ch : Choice2011 G)
       intro hbot
       apply uc22main1_Z_ne_bot D
       have hcard : Nat.card (conjSubgroup D.Z g) = Nat.card D.Z :=
-        CFSG.Quasithin.E3.card_conjSubgroup D.Z g
+        S153E.card_conjSubgroup153 D.Z g
       have hone : Nat.card D.Z = 1 := by
         rw [← hcard, hbot]
         simp

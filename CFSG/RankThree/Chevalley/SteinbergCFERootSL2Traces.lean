@@ -13,12 +13,6 @@ open Polynomial
 
 variable {τ : Tag} {L : Type} [Field L]
 
-theorem trace_rootModule_eq_sum (f : Module.End L (RootModule τ L)) :
-    LinearMap.trace L (RootModule τ L) f = ∑ b : Label τ, f (Finsupp.single b 1) b := by
-  classical
-  rw [LinearMap.trace_eq_matrix_trace L Finsupp.basisSingleOne, Matrix.trace]
-  simp [LinearMap.toMatrix_apply]
-
 @[expose] def torusEigen (i : Fin τ.rank) (c : Lˣ) : Label τ → L
   | .inl _ => 1
   | .inr β => ((c ^ (∑ j, τ.cartan i j * β.1 j) : Lˣ) : L)
@@ -29,7 +23,7 @@ theorem torusElt_single (i : Fin τ.rank) (c : Lˣ) (b : Label τ) :
   rcases b with j | ⟨β, hβ⟩
   · rw [show (Finsupp.single (Sum.inl j) 1 : RootModule τ L) = hVec τ L j from rfl,
       torusElt_hVec, torusEigen, one_smul]
-  · rw [← rootVec_eq_single_of_isRoot hβ, torusElt_rootVec i c hβ]
+  · rw [← Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot hβ, torusElt_rootVec i c hβ]
     rfl
 
 theorem torusElt_apply_apply (i : Fin τ.rank) (c : Lˣ) (v : RootModule τ L) (b : Label τ) :
@@ -37,11 +31,11 @@ theorem torusElt_apply_apply (i : Fin τ.rank) (c : Lˣ) (v : RootModule τ L) (
   classical
   induction v using Finsupp.induction_linear with
   | zero => simp
-  | add v w hv hw => rw [map_add, Finsupp.add_apply, Finsupp.add_apply, hv, hw, mul_add]
+  | add v w hv hw => rw [map_add, add_apply, add_apply, hv, hw, mul_add]
   | single a r =>
     rw [show (Finsupp.single a r : RootModule τ L) = r • Finsupp.single a 1 by
       rw [Finsupp.smul_single, smul_eq_mul, mul_one], map_smul, torusElt_single, smul_smul,
-      Finsupp.smul_apply, Finsupp.smul_apply, smul_eq_mul, smul_eq_mul]
+      smul_apply, smul_apply, smul_eq_mul, smul_eq_mul]
     by_cases hab : a = b
     · subst hab
       ring
@@ -51,7 +45,7 @@ theorem trace_torusElt_mul_of_isUpperUnitriangular (i : Fin τ.rank) (c : Lˣ)
     {x : Module.End L (RootModule τ L)} (hx : IsUpperUnitriangular x) :
     LinearMap.trace L (RootModule τ L) ((torusElt τ L i c : Module.End L (RootModule τ L)) * x) =
       ∑ b : Label τ, torusEigen i c b := by
-  rw [trace_rootModule_eq_sum]
+  rw [HardMathSupport.Solomon.Coordinator.ChevQ.E8NonToral.trace_eq_sum_coord]
   refine Finset.sum_congr rfl fun b _ => ?_
   rw [mul_apply_eq_comp, torusElt_apply_apply, hx.1 b, mul_one]
 
@@ -127,7 +121,7 @@ theorem sum_torusEigen_of_counts (i : Fin τ.rank) (c : Lˣ) {b m : ℕ}
 
 theorem isUpperUnitriangular_xUnit (i : Fin τ.rank) (s : L) :
     IsUpperUnitriangular (xUnit τ L i s : Module.End L (RootModule τ L)) :=
-  ((positive_root_triangularity.{0, 0} τ).1 L).1 _ (xUnit_mem_posUnipotent i s)
+  ((positive_root_triangularity.{0, 0} τ).1 L).1 _ (SignalizerFunctorTheorem.NonLocalExc.xUnit_mem_posUnipotent i s)
 
 theorem trace_simpleRootSL2_HSL_mul_uSL (i : Fin τ.rank) (c : Lˣ) (s : L) {b m : ℕ}
     (h : (rootExponents τ i).toFinset = {-2, -1, 0, 1, 2} ∧ (rootExponents τ i).count (-2) = 1 ∧
@@ -159,7 +153,7 @@ theorem baseChangeGL_simpleRootSL2 {K : Type} [Field K] (f : K →+* L) (i : Fin
 theorem trace_baseChangeGL {K : Type} [Field K] (f : K →+* L) (g : ModGL τ K) :
     LinearMap.trace L (RootModule τ L) (baseChangeGL f g : Module.End L (RootModule τ L)) =
       f (LinearMap.trace K (RootModule τ K) (g : Module.End K (RootModule τ K))) := by
-  rw [trace_rootModule_eq_sum, trace_rootModule_eq_sum, map_sum]
+  rw [HardMathSupport.Solomon.Coordinator.ChevQ.E8NonToral.trace_eq_sum_coord, HardMathSupport.Solomon.Coordinator.ChevQ.E8NonToral.trace_eq_sum_coord, map_sum]
   refine Finset.sum_congr rfl fun b _ => ?_
   rw [baseChangeGL_apply_single, Finsupp.mapRange_apply]
 
@@ -383,3 +377,15 @@ theorem ordinary_E_root_SL2_full_module_traces_all_characteristics (τ : Tag)
     RingHom.fieldRange_eq_map]
 
 end CFSG.RankThree.Chevalley
+
+end
+
+namespace CFSG.RankThree.PartOne.KE
+open CFSG
+open CFSG.RankThree.Chevalley
+open CFSG.LieType.Chevalley
+
+public theorem conjGL_one {M : Type*} [Field M] (Z : SL2 M) : conjGL (1 : GL (Fin 2) M) Z = Z :=
+  Subtype.ext (by simp [conjGL])
+
+end CFSG.RankThree.PartOne.KE

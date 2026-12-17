@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.Generic.S1.KL3Ord
 public import CFSG.GH74.Generic.S1.KL3Shape
 public import CFSG.GH74.GLS.Stage4.SDWLayerFieldU
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -44,7 +45,7 @@ theorem kl3FamL3 : KL3FamL3 := by
   have hodd : Odd (Nat.card F₀) := by rw [hcard]; exact (hp.odd_of_ne_two hp2).pow
   have h3 := natCard_eq_three_of_isSolvable_sl2 hodd hSL
   rw [hcard] at h3
-  obtain ⟨rfl, rfl⟩ := kl3_prime_pow_eq_three hp hf h3
+  obtain ⟨rfl, rfl⟩ := eq_three_of_pow_eq_three hp hf h3
   have h := kl5_card_mul_gcd_psl (n := 3) (by norm_num) hmodel
   rw [show Finset.Icc 2 3 = {2, 3} by rfl, Finset.prod_pair (by norm_num)] at h
   norm_num at h
@@ -73,7 +74,7 @@ theorem kl3FamU3 : KL3FamU3 := by
   have hodd : Odd (Nat.card k) := by rw [hkcard]; exact (hp.odd_of_ne_two hp2).pow
   have h3 := natCard_eq_three_of_isSolvable_sl2 hodd hSL
   rw [hkcard] at h3
-  obtain ⟨rfl, rfl⟩ := kl3_prime_pow_eq_three hp hf h3
+  obtain ⟨rfl, rfl⟩ := eq_three_of_pow_eq_three hp hf h3
   have h := kl5_card_mul_gcd_psu_three hmodel
   norm_num at h
   exact kl3_false_of_card (N := 6048) h (by decide) (kl3_dvd_card hF3 e)

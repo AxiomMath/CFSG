@@ -5,6 +5,8 @@ import CFSG.LocalAnalysis.AGLEmbedding.BlockInvThreeRadical
 import CFSG.LocalAnalysis.AGLEmbedding.BlockAltSevenPL
 import CFSG.LocalAnalysis.AGLEmbedding.BlockAltSevenPLAux
 import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.C1Blocks
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
 
 public section
 
@@ -22,21 +24,6 @@ namespace BlockInvThree
 
 variable {G : Type} [Group G] [Finite G] {M S L : Subgroup G}
 
-omit [Finite G] in
-theorem exists_pow_mul_eq_mul_pow {l s : G} (hl : l ∈ L)
-    (hs : s ∈ Subgroup.normalizer (L : Set G)) :
-    ∀ k : ℕ, ∃ l' ∈ L, (l * s) ^ k = l' * s ^ k := by
-  intro k
-  induction k with
-  | zero => exact ⟨1, L.one_mem, by simp⟩
-  | succ k ih =>
-    obtain ⟨l', hl', he⟩ := ih
-    have hc : s ^ k * l * (s ^ k)⁻¹ ∈ L :=
-      (Subgroup.mem_normalizer_iff.mp ((Subgroup.normalizer (L : Set G)).pow_mem hs k) l).mp hl
-    refine ⟨l' * (s ^ k * l * (s ^ k)⁻¹), L.mul_mem hl' hc, ?_⟩
-    rw [pow_succ, he, pow_succ]
-    group
-
 theorem isPGroup_inf_centralizer_blockU (hsh : IsShort2 L) (hS2 : IsPGroup 2 S)
     (hSL : S ≤ Subgroup.normalizer (L : Set G)) :
     IsPGroup 2 ((L ⊔ S) ⊓ Subgroup.centralizer (blockU L : Set G) : Subgroup G) := by
@@ -46,7 +33,7 @@ theorem isPGroup_inf_centralizer_blockU (hsh : IsShort2 L) (hS2 : IsPGroup 2 S)
   obtain ⟨l, hl, s, hs, rfl⟩ := hw
   obtain ⟨a, ha⟩ := hS2 ⟨s, hs⟩
   have ha' : s ^ 2 ^ a = 1 := by simpa using congrArg Subtype.val ha
-  obtain ⟨l', hl', he⟩ := exists_pow_mul_eq_mul_pow hl (hSL hs) (2 ^ a)
+  obtain ⟨l', hl', he⟩ := CFSG.exists_pow_eq_mul hl (hSL hs) (2 ^ a)
   rw [ha', mul_one] at he
   have hmem : (l * s) ^ 2 ^ a ∈ L ⊓ Subgroup.centralizer (blockU L : Set G) :=
     ⟨he ▸ hl', Subgroup.pow_mem _ hwC _⟩
@@ -105,7 +92,7 @@ theorem citedBlockAltSevenInv_of (h86 : Asc81bEightSix) (hA7 : KFactAltSevenTwoL
     fun _ _ => rfl
   obtain ⟨hΓ, hΓs⟩ := card_mulAut_eq_and_isSimpleGroup (W := ↥(blockU L))
     (fun a b => Subtype.ext (CFSG.QuasithinUnique.C1.blockU_comm hsh a a.2 b
-      (CFSG.QuasithinUnique.C1.blockU_le_blockQ hsh b.2)))
+      (H13.Ch4.G2Ru.blockU_le_blockQ hsh b.2)))
     (fun a => Subtype.ext (CFSG.QuasithinUnique.C1.blockU_sq hsh a a.2)) hU
   have : Finite (MulAut ↥(blockU L)) := Nat.finite_of_card_ne_zero (by rw [hΓ]; norm_num)
   set π : ↥L →* ↥M ⧸ CFSG.pCore 2 ↥M := (QuotientGroup.mk' _).comp (Subgroup.inclusion hLc.le)

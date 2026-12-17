@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42Comp
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42Equiv
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42Label
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -29,7 +30,7 @@ theorem not_isConj_of_cent {G : Type} [Group G] {M₁ M₂ : Subgroup G} {z t : 
   have e : Subgroup.centralizer ({t} : Set G) =
       (Subgroup.centralizer ({z} : Set G)).map (MulAut.conj c).toMonoidHom := by
     rw [← hc]
-    exact centralizer_map (MulAut.conj c) z
+    exact centralizer_singleton_mulEquiv (MulAut.conj c) z
   apply hcard
   have h1 : Nat.card ↥(Subgroup.centralizer ({t} : Set G)) = Nat.card ↥M₁ := by
     rw [e, hz]

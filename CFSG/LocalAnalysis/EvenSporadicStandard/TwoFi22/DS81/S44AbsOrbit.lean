@@ -27,11 +27,6 @@ theorem mem_orbit_of_apply {g : MulAut V} (hg : g ∈ X) {v w : V} (h : g w ∈ 
     w ∈ orbit X v := by
   simpa using apply_mem_orbit (X.inv_mem hg) h
 
-theorem one_notMem_orbit {v : V} (hv : v ≠ 1) : (1 : V) ∉ orbit X v := by
-  intro h
-  obtain ⟨g, -, hg⟩ := mem_orbit_iff_exists.1 h
-  exact hv (g.injective (by rw [hg, map_one]))
-
 theorem subset_of_mem {Z : Set V} (hZ : ∀ m ∈ M, ∀ z ∈ Z, m z ∈ Z) (hO : OrbitData M t O)
     {i : Fin 5} {z : V} (hz : z ∈ O i) (hzZ : z ∈ Z) : O i ⊆ Z := by
   obtain ⟨x, hx⟩ := hO.isOrbit i

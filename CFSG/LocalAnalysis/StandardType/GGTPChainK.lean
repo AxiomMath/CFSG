@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGE6DepModelShapeFin
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -74,11 +75,6 @@ private theorem rec_of_false {x : Bool} {s : Bool}
     (h : Bool.rec (motive := fun _ => Bool) x true s = true) (hs : s = false) : x = true := by
   subst hs; exact h
 
-private theorem beq_f {a b : ℕ} (h : a ≠ b) : Nat.beq a b = false := by
-  cases hh : Nat.beq a b
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true hh) h
-
 private theorem beq_t {a b : ℕ} (h : a = b) : Nat.beq a b = true := by
   rw [h]; exact Nat.beq_refl b
 
@@ -97,14 +93,14 @@ theorem cjN_eq_cjK (a b : ℕ) : cjN a b = cjK a b := by
 private theorem skip1_f {a0 a1 : ℕ} (h : a0 ≠ a1 ∧ cjN a0 a1 ≠ a1) : skip1 a0 a1 = false := by
   unfold skip1
   simp only [← cjN_eq_cjK]
-  rw [beq_f h.1, beq_f h.2]
+  rw [nbeqF h.1, nbeqF h.2]
   rfl
 
 private theorem skip2_f {a0 a1 a2 : ℕ} (h : a1 ≠ a2 ∧ cjN a1 a2 ≠ a2 ∧ cjN a0 a2 = a2) :
     skip2 a0 a1 a2 = false := by
   unfold skip2
   simp only [← cjN_eq_cjK]
-  rw [beq_f h.1, beq_f h.2.1, beq_t h.2.2]
+  rw [nbeqF h.1, nbeqF h.2.1, beq_t h.2.2]
   rfl
 
 private theorem skip3_f {a0 a1 a2 a3 : ℕ}
@@ -112,7 +108,7 @@ private theorem skip3_f {a0 a1 a2 a3 : ℕ}
     skip3 a0 a1 a2 a3 = false := by
   unfold skip3
   simp only [← cjN_eq_cjK]
-  rw [beq_f h.1, beq_f h.2.1, beq_t h.2.2.1, beq_t h.2.2.2]
+  rw [nbeqF h.1, nbeqF h.2.1, beq_t h.2.2.1, beq_t h.2.2.2]
   rfl
 
 private theorem skip4_f {a0 a1 a2 a3 a4 : ℕ}
@@ -120,7 +116,7 @@ private theorem skip4_f {a0 a1 a2 a3 a4 : ℕ}
     skip4 a0 a1 a2 a3 a4 = false := by
   unfold skip4
   simp only [← cjN_eq_cjK]
-  rw [beq_f h.1, beq_f h.2.1, beq_t h.2.2.1, beq_t h.2.2.2.1, beq_t h.2.2.2.2]
+  rw [nbeqF h.1, nbeqF h.2.1, beq_t h.2.2.1, beq_t h.2.2.2.1, beq_t h.2.2.2.2]
   rfl
 
 theorem finK_sound (leaf : ℕ → ℕ → ℕ → ℕ → ℕ → Bool) (a0 a1 a2 a3 a4 : ℕ)

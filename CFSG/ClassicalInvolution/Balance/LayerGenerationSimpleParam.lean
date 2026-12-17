@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Balance.LayerGenerationShortModel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -157,7 +158,7 @@ theorem LayerGenerationLie.of_simpleParam_shortFact (hp2 : p ≠ 2) (h0 : ModelC
   have hFC : F₀ ≤ Subgroup.centralizer ({a} : Set G) := by
     intro y hy
     rw [Subgroup.mem_centralizer_singleton_iff]
-    exact (comm_of_sq_eq_one hE2 ha (hF.1 hy)).symm
+    exact (comm_of_sq hE2 ha (hF.1 hy)).symm
   have hcard : Nat.card (modOdd a F₀) = 4 := by
     rw [card_modOdd_of_exponent_two hFC hF2, hF.2.1]
   have hhgen : ⨆ l : Fin (compModel D j).D.rank, rankOne (compModel D j).D.rootGroup l = ⊤ := by

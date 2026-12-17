@@ -26,7 +26,7 @@ variable {W : Type u} [AddCommGroup W] [Module k W] [TauCeti.Comodule k M W]
 variable (W) in
 abbrev weightSpace (μ : M →ₐc[k] LaurentPolynomial k) (m : Multiplicative ℤ) : Submodule k W :=
   TauCeti.DiagonalizableGroup.weightSpace W
-    (weightCoordinate μ : M →ₗc[k] MonoidAlgebra k (Multiplicative ℤ)) m
+    (weightCoordinate μ).toCoalgHom m
 
 theorem basePointsRepresentation_pointsHom_of_mem_weightSpace
     (μ : M →ₐc[k] LaurentPolynomial k) (t : kˣ) {m : Multiplicative ℤ} {v : W}
@@ -75,7 +75,7 @@ theorem exists_finsupp_mem_weightSpace (μ : M →ₐc[k] LaurentPolynomial k) (
   have htop : ⨆ m, weightSpace W μ m = ⊤ :=
     DirectSum.IsInternal.submodule_iSup_eq_top (dec_ι := Classical.decEq _)
       (TauCeti.DiagonalizableGroup.isInternal_weightSpace W
-        (weightCoordinate μ : M →ₗc[k] MonoidAlgebra k (Multiplicative ℤ)))
+        (weightCoordinate μ).toCoalgHom)
   refine (Submodule.mem_iSup_iff_exists_finsupp _ v).mp ?_
   rw [htop]
   exact Submodule.mem_top
@@ -299,7 +299,7 @@ theorem exists_forall_mem_orbitCone_eq_smul {I : TauCeti.HopfIdeal k M}
   · rw [hy0, map_zero, smul_zero]
   obtain ⟨f, hfW, hfsum⟩ := exists_finsupp_mem_weightSpace μ y
   have hs : f.support.Nonempty := by
-    rw [Finset.nonempty_iff_ne_empty]
+    rw [← Finset.ne_empty_iff_nonempty]
     intro h
     apply hy0
     rw [← hfsum, Finsupp.sum, h, Finset.sum_empty]

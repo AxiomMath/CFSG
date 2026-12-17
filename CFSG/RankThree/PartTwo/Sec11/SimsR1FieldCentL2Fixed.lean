@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec11.Item116H3KFact
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -25,14 +26,6 @@ theorem subfieldToPSL_apply (S : Subfield F) (A : SL(2, S)) :
       QuotientGroup.mk' (Subgroup.center SL(2, F))
         (Matrix.SpecialLinearGroup.map S.subtype A) := rfl
 
-theorem map_subtype_injective (S : Subfield F) :
-    Function.Injective (Matrix.SpecialLinearGroup.map S.subtype : SL(2, S) →* SL(2, F)) := by
-  intro A B h
-  apply Subtype.ext
-  ext i j
-  have := congrArg (fun C : SL(2, F) => (C : Matrix (Fin 2) (Fin 2) F) i j) h
-  simpa using this
-
 theorem ker_subfieldToPSL (S : Subfield F) :
     (subfieldToPSL S).ker = Subgroup.center SL(2, S) := by
   ext A
@@ -41,7 +34,7 @@ theorem ker_subfieldToPSL (S : Subfield F) :
   · intro h
     rw [Subgroup.mem_center_iff]
     intro B
-    apply map_subtype_injective S
+    apply qd42_sl_map_subtype_injective S
     rw [map_mul, map_mul]
     exact (Subgroup.mem_center_iff.1 h (Matrix.SpecialLinearGroup.map S.subtype B))
   · intro h

@@ -21,16 +21,6 @@ variable {p f : ℕ} [Fact p.Prime] {G : Type} [Group G]
 
 section Centralizer
 
-theorem mem_centralizer_mul {z w k : G} (hz : k ∈ Subgroup.centralizer ({z} : Set G))
-    (hw : k ∈ Subgroup.centralizer ({w} : Set G)) :
-    k ∈ Subgroup.centralizer ({z * w} : Set G) := by
-  rw [Subgroup.mem_centralizer_singleton_iff] at hz hw ⊢
-  calc k * (z * w) = (k * z) * w := by rw [mul_assoc]
-    _ = (z * k) * w := by rw [hz]
-    _ = z * (k * w) := by rw [mul_assoc]
-    _ = z * (w * k) := by rw [hw]
-    _ = z * w * k := by rw [mul_assoc]
-
 theorem mem_centralizer_left_of_mul {z w k : G}
     (hzw : k ∈ Subgroup.centralizer ({z * w} : Set G))
     (hw : k ∈ Subgroup.centralizer ({w} : Set G)) :
@@ -99,12 +89,6 @@ section Chain
 
 variable [Finite G] {Ω : Set (Subgroup G)}
 
-omit [Finite G] in
-theorem isClassicalMember_mul_self {N : Subgroup G} {y : G} (h : IsClassicalMember p f N y) :
-    y * y = 1 := by
-  have h2 : y ^ 2 = 1 := by rw [← h.orderOf_eq_two]; exact pow_orderOf_eq_one y
-  simpa [pow_two] using h2
-
 theorem exists_d4_component_of_twin_product (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f)
     (hcen : Subgroup.center G = ⊥) (hΩ : InClass p f Ω) (hex : ExactMembers Ω)
     (hIH : LocalLieSystems p f Ω) {K : Subgroup G} (hK : K ∈ Ω)
@@ -149,17 +133,17 @@ theorem exists_d4_component_of_twin_product (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f)
     rw [hcen, Subgroup.mem_bot] at h1
     apply hzw
     rw [eq_inv_of_mul_eq_one_left h1]
-    exact inv_eq_of_mul_eq_one_right (isClassicalMember_mul_self hw)
+    exact inv_eq_of_mul_eq_one_right (mul_self_of_isClassicalMember hw)
   obtain ⟨D⟩ := exists_lieSystemData hIH hx_nc
   have hcent_x : ∀ {N : Subgroup G}, N ∈ Ω → N ≤ Subgroup.centralizer ({z} : Set G) →
       N ≤ Subgroup.centralizer ({w} : Set G) → N ∈ centralizingMembers Ω {z * w} :=
     fun hN h1 h2 => ⟨hN, fun n hn => mem_centralizer_mul (h1 hn) (h2 hn)⟩
   have hKx : K ∈ centralizingMembers Ω {z * w} :=
-    hcent_x hK (le_centralizer_of_isClassicalMember hz) (le_centralizer_of_commutes hKK₂ hw.mem)
+    hcent_x hK (le_centralizer_of_isClassicalMember hz) (Q3.Q3W.le_centralizer_of_commutes3 hKK₂ hw.mem)
   have hK₂x : K₂ ∈ centralizingMembers Ω {z * w} :=
     hcent_x hK₂.1 hK₂.2 (le_centralizer_of_isClassicalMember hw)
   have hT₁x : T₁ ∈ centralizingMembers Ω {z * w} :=
-    hcent_x hT₁.1 hT₁.2 (le_centralizer_of_commutes (hT₁comm K₂ hK₂ hK₂T) hw.mem)
+    hcent_x hT₁.1 hT₁.2 (Q3.Q3W.le_centralizer_of_commutes3 (hT₁comm K₂ hK₂ hK₂T) hw.mem)
   have hCzw : ∀ {N : Subgroup G}, N ∈ centralizingMembers Ω {z * w} →
       (N ≤ Subgroup.centralizer ({z} : Set G) ↔ N ≤ Subgroup.centralizer ({w} : Set G)) := by
     intro N hN
@@ -171,7 +155,7 @@ theorem exists_d4_component_of_twin_product (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f)
     constructor
     · rintro (rfl | h)
       · exact le_centralizer_of_isClassicalMember hz
-      · exact le_centralizer_of_commutes h hz.mem
+      · exact Q3.Q3W.le_centralizer_of_commutes3 h hz.mem
     · intro h
       rcases cpz ⟨hN.1, h⟩ with h' | h'
       · exact Or.inr (Commutes.symm h')
@@ -182,7 +166,7 @@ theorem exists_d4_component_of_twin_product (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f)
     constructor
     · rintro (rfl | h)
       · exact le_centralizer_of_isClassicalMember hw
-      · exact le_centralizer_of_commutes h hw.mem
+      · exact Q3.Q3W.le_centralizer_of_commutes3 h hw.mem
     · intro h
       rcases cpw ⟨hN.1, h⟩ with h' | h'
       · exact Or.inr (Commutes.symm h')
@@ -194,7 +178,7 @@ theorem exists_d4_component_of_twin_product (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f)
     · rintro (rfl | h)
       · exact hT₁.2
       · have hmem : N ∈ centralizingMembers Ω {t₁} :=
-          ⟨hN.1, le_centralizer_of_commutes h ht₁.mem⟩
+          ⟨hN.1, Q3.Q3W.le_centralizer_of_commutes3 h ht₁.mem⟩
         rw [hΩt] at hmem
         exact hmem.2
     · intro h
@@ -217,7 +201,7 @@ theorem exists_d4_component_of_twin_product (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f)
     by_contra hb
     have hc : Commutes N₀ K₂ :=
       commutes_of_ne_comp hΩ hP1x D (Ne.symm hb) ⟨hN₀x, hN₀j⟩ ⟨hK₂x, hKb⟩
-    exact hN₀z ((hCzw hN₀x).mpr (le_centralizer_of_commutes hc hw.mem))
+    exact hN₀z ((hCzw hN₀x).mpr (Q3.Q3W.le_centralizer_of_commutes3 hc hw.mem))
   subst hb
   obtain ⟨c, hTc⟩ := exists_range_of_mem D (mem_locFamily_iff.mpr ⟨T₁, hT₁x, rfl⟩)
   have hc : c = b := by

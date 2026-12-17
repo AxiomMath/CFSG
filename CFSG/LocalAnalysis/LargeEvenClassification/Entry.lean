@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.LargeEvenClassification.ProperSections
 public import CFSG.LocalAnalysis.LargeEvenClassification.CharacteristicAction
 public import CFSG.LocalAnalysis.LargeEvenClassification.ElementaryLinear
 public import CFSG.LocalAnalysis.LargeEvenClassification.BinaryRank
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -28,7 +29,7 @@ theorem large_even_entry (Ambient : Type groupUniverse) [Group Ambient] [Finite 
           Function.Injective action := by
   obtain ⟨prime, Local, hprime, hodd, hlocal, hlocalRank⟩ :=
     evenRank_witness Ambient (by omega)
-  obtain ⟨Elementary, hle, helementary, hcard⟩ := pRank_witness hprime.one_lt Local
+  obtain ⟨Elementary, hle, helementary, hcard⟩ := GH74.Uniqueness.SU.SU1.exists_pRank hprime.one_lt Local
   have hlocalPositive : 0 < pRank prime Local := hlocalRank ▸ (by omega)
   have hstratum : prime ∈ oddLocalPrimes 4 Ambient :=
     ⟨hprime, hodd, pRank_pos_prime_dvd hprime Local hlocalPositive,

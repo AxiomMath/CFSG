@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item2119End4Proof2126
 import CFSG.RankThree.PartTwo.Sec21.Item2119End6ProofQTools
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -62,7 +65,7 @@ theorem exists_order_three {A E U L U₀ X : Subgroup G} {c d a : G}
       have h2 := htriv d hdA
       have h3 := Subgroup.mul_mem _ (Subgroup.mem_zpowers d) h2
       rwa [mul_inv_cancel_left] at h3
-    obtain ⟨j, hj, hjd⟩ := Item21LateProof.exists_pow_lt_three_of_mem_zpowers hd3 h1
+    obtain ⟨j, hj, hjd⟩ := exists_pow_lt_three_of_mem_zpowers hd3 h1
     have hu3 : u ^ 3 * d * (u ^ 3)⁻¹ = d := by
       have h4 : (⟨u, hu⟩ : Subgroup.normalizer (A : Set G)) ^ 3 ∈
           (A.normalizerMonoidHom).ker := by
@@ -80,7 +83,7 @@ theorem exists_order_three {A E U L U₀ X : Subgroup G} {c d a : G}
     · exfalso
       have hinv : u * d * u⁻¹ = d⁻¹ := by
         rw [hjd]
-        exact Item21LateProof.sq_eq_inv_of_pow_three hd3
+        exact pow_two_eq_inv hd3
       have hinvz : ∀ z : G, u * z * u⁻¹ = z⁻¹ → u * z⁻¹ * u⁻¹ = z := fun z hz => by
         rw [show u * z⁻¹ * u⁻¹ = (u * z * u⁻¹)⁻¹ by group, hz, inv_inv]
       have e2 : u ^ 2 * d * (u ^ 2)⁻¹ = d := by
@@ -196,7 +199,7 @@ theorem item2126P_of_loc (hLoc : Item2126Loc) : Item2126P := by
     have hgtriv : ∀ x ∈ A, x⁻¹ * (g * x * g⁻¹) ∈ Subgroup.zpowers d := fun x hx =>
       (mem_trivOnQuot_iff.mp hgT) ⟨x, hx⟩
     have hgdmem : g * d * g⁻¹ ∈ Subgroup.zpowers d := hE.normal_d g hgA
-    obtain ⟨j, hj, hjd⟩ := Item21LateProof.exists_pow_lt_three_of_mem_zpowers hd3 hgdmem
+    obtain ⟨j, hj, hjd⟩ := exists_pow_lt_three_of_mem_zpowers hd3 hgdmem
     interval_cases j
     · exfalso
       apply hd1
@@ -208,7 +211,7 @@ theorem item2126P_of_loc (hLoc : Item2126Loc) : Item2126P := by
     · exfalso
       have hgd : g * d * g⁻¹ = d⁻¹ := by
         rw [hjd]
-        exact Item21LateProof.sq_eq_inv_of_pow_three hd3
+        exact pow_two_eq_inv hd3
       set k := h * g * h⁻¹ * g⁻¹ with hk
       have hkW : k ∈ W₀ :=
         W₀.mul_mem (W₀.mul_mem (W₀.mul_mem hhW₀' hgW) (W₀.inv_mem hhW₀')) (W₀.inv_mem hgW)

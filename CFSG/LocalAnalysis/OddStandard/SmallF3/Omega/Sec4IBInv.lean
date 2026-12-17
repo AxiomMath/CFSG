@@ -14,13 +14,8 @@ open QuadraticMap
 variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V]
   {Q : QuadraticForm (ZMod 3) V}
 
-private lemma sec4ISgn_eq_neg_one_of_ne_zero {u : ZMod 2} (hu : u ≠ 0) :
-    sec4ISgn u = -1 := by
-  revert u
-  decide
-
 omit [FiniteDimensional (ZMod 3) V] in
-private lemma sec4IT_mem_commSp_iff (fr : Sec4IFrame Q) (s : Fin 7 → ZMod 2) (v : V) :
+public lemma sec4IT_mem_commSp_iff (fr : Sec4IFrame Q) (s : Fin 7 → ZMod 2) (v : V) :
     v ∈ commSp (sec4IT fr s) ↔ ∀ i, s i = 0 → fr.b.repr v i = 0 := by
   rw [mem_commSp_iff (sec4IT_mul_self fr s)]
   constructor
@@ -41,7 +36,7 @@ private lemma sec4IT_mem_commSp_iff (fr : Sec4IFrame Q) (s : Fin 7 → ZMod 2) (
     by_cases hi : s i = 0
     · have hx : (fr.b.repr v) i = 0 := hv i hi
       rw [hi, sec4ISgn_zero, Units.val_one, one_mul]
-      rw [Finsupp.neg_apply, hx, neg_zero]
+      rw [neg_apply, hx, neg_zero]
     · rw [sec4ISgn_eq_neg_one_of_ne_zero hi]
       simp
 
@@ -63,7 +58,7 @@ theorem sec4IT_invDim (fr : Sec4IFrame Q) (s : Fin 7 → ZMod 2) :
       exact (sec4IT_mem_commSp_iff fr s (fr.b i)).mpr fun j hj => by
         rw [Module.Basis.repr_self, Finsupp.single_apply]
         split_ifs with hji
-        · exact absurd (show s i = 0 from hji.symm ▸ hj) hi
+        · exact absurd (show s i = 0 from hji ▸ hj) hi
         · rfl
   rw [invDim, hspan, Set.image_eq_range]
   have hb : LinearIndependent (ZMod 3)

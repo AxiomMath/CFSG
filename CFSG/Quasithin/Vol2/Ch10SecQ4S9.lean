@@ -48,7 +48,7 @@ theorem exists_A5Block_H (he23 : E2.E23Statement) (he234 : E2.E23FourStatement)
     obtain ⟨hel, hc⟩ := C10E4.e23Concl_H he23 h1021 h331 hyp hH hZH hn3
     obtain ⟨I', hcard, hJ, hcomm, -, hA5⟩ := C10E4.isA5Module_of_not_isSylowTwoOf hc hsyl
     obtain ⟨K₀, hK₀⟩ := Finset.card_pos.mp (by omega : 0 < I'.card)
-    have h2J : oTwoUpper H ≤ thompsonJ H := SecE.twoResidual_eq_oTwoUpper H ▸ hc.1
+    have h2J : oTwoUpper H ≤ thompsonJ H := H13.twoResidual_eq_oTwoUpper' H ▸ hc.1
     have hHN : H ≤ Subgroup.normalizer (VZ T H : Set G) := le_normalizer_conjClosure _ H
     obtain ⟨t, ht, hle⟩ := exists_le_autI_map hel hHN hyp.fsu.sylow.1 hKc hKT h2J hJ hcomm hK₀
       (hA5 K₀ hK₀)

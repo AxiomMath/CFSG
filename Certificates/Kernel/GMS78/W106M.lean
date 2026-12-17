@@ -20,11 +20,6 @@ abbrev relsP2 : List (List Nat) :=
 theorem relP2_ok : kRel relsP2 ADC TAU NIMG NIMGI = true := by
   quickRfl
 
-theorem nmR_all : ∀ i < 168, nmR GLL INV TW ADC TAU (gllAt GLL i) = true := by
-  intro i hi
-  interval_cases i
-  exacts [nmR_0, nmR_1, nmR_2, nmR_3, nmR_4, nmR_5, nmR_6, nmR_7, nmR_8, nmR_9, nmR_10, nmR_11, nmR_12, nmR_13, nmR_14, nmR_15, nmR_16, nmR_17, nmR_18, nmR_19, nmR_20, nmR_21, nmR_22, nmR_23, nmR_24, nmR_25, nmR_26, nmR_27, nmR_28, nmR_29, nmR_30, nmR_31, nmR_32, nmR_33, nmR_34, nmR_35, nmR_36, nmR_37, nmR_38, nmR_39, nmR_40, nmR_41, nmR_42, nmR_43, nmR_44, nmR_45, nmR_46, nmR_47, nmR_48, nmR_49, nmR_50, nmR_51, nmR_52, nmR_53, nmR_54, nmR_55, nmR_56, nmR_57, nmR_58, nmR_59, nmR_60, nmR_61, nmR_62, nmR_63, nmR_64, nmR_65, nmR_66, nmR_67, nmR_68, nmR_69, nmR_70, nmR_71, nmR_72, nmR_73, nmR_74, nmR_75, nmR_76, nmR_77, nmR_78, nmR_79, nmR_80, nmR_81, nmR_82, nmR_83, nmR_84, nmR_85, nmR_86, nmR_87, nmR_88, nmR_89, nmR_90, nmR_91, nmR_92, nmR_93, nmR_94, nmR_95, nmR_96, nmR_97, nmR_98, nmR_99, nmR_100, nmR_101, nmR_102, nmR_103, nmR_104, nmR_105, nmR_106, nmR_107, nmR_108, nmR_109, nmR_110, nmR_111, nmR_112, nmR_113, nmR_114, nmR_115, nmR_116, nmR_117, nmR_118, nmR_119, nmR_120, nmR_121, nmR_122, nmR_123, nmR_124, nmR_125, nmR_126, nmR_127, nmR_128, nmR_129, nmR_130, nmR_131, nmR_132, nmR_133, nmR_134, nmR_135, nmR_136, nmR_137, nmR_138, nmR_139, nmR_140, nmR_141, nmR_142, nmR_143, nmR_144, nmR_145, nmR_146, nmR_147, nmR_148, nmR_149, nmR_150, nmR_151, nmR_152, nmR_153, nmR_154, nmR_155, nmR_156, nmR_157, nmR_158, nmR_159, nmR_160, nmR_161, nmR_162, nmR_163, nmR_164, nmR_165, nmR_166, nmR_167]
-
 theorem nRelP2 : ∀ c ∈ relsP2, CFSG.GMS78RuN.nEvalW (wordOfCodes 7 c) = CFSG.GMS78RuN.nOneT := by
   have h := (nm_sound _ _ _ _ _ _ _ _ _ _ _ _ _ bindNC_ok inv_ok gll_ok bindTW_ok bindImg_ok rT_ok
     zero_ok nmR_all id_ok faith_ok img_ok relP2_ok clo_ok a0_ok).2.2.2.2.2.1

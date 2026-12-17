@@ -72,7 +72,7 @@ theorem y7c_swap_center_N_trivial (c : K7Abs ρ t J Q P M6 M7) (hK : CFSG.IsComp
     have hNfac : Nat.card ↥N = 2 ^ (6 + m) * 441 := by
       rw [hcardN, hm, h168, mul_assoc (2 ^ 6) 441 (2 ^ m), mul_comm 441 (2 ^ m),
         ← mul_assoc, ← pow_add]
-    rw [hNfac, Nat.factorization_mul (by positivity) (by norm_num), Finsupp.add_apply,
+    rw [hNfac, Nat.factorization_mul (by positivity) (by norm_num), add_apply,
       Nat.factorization_pow_self Nat.prime_two, h441, add_zero]
     omega
   have hcard : Nat.card ↥S = 2 ^ (Nat.card ↥N).factorization 2 := by

@@ -11,6 +11,8 @@ public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Lit2.L2Pauli
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Lit2.L2Cases
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Lit2.L2Transport
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Lit.LitQuot2
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -22,7 +24,7 @@ open scoped commutatorElement
 private lemma l2_dvd_360 {Q : Subgroup (Equiv.Perm (Fin 6))}
     (h : Q = alternatingGroup (Fin 6) ∨ Q = ⊤) : 360 ∣ Nat.card ↥Q := by
   rcases h with rfl | rfl
-  · rw [lit_card_alt6]
+  · rw [ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   · rw [Subgroup.card_top, Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_fin]
     decide
 

@@ -19,7 +19,7 @@ theorem inC2_of_l2_fm9
   obtain ⟨p, f, hp, hf, hfm, hL⟩ := hL
   obtain ⟨hfin, -, hs⟩ := CFSG.LieType.Catalog.lieModel_finite_simple K _ _ p f hL
   have hq : IsQuasisimple K := hU2.1
-  have hc : center K = ⊥ := center_eq_bot_of_simple_quasisimple hs hq
+  have hc : center K = ⊥ := Quasithin.H13.A5.center_eq_bot_of_isSimple_of_isQuasisimple hs hq
   have hp2 : pCore 2 K = ⊥ := pCore_eq_bot_of_simple hs hc
   refine ⟨hq, hc.trans hp2.symm, ?_, ?_⟩
   · have e : K ⧸ center K ≃* K :=
@@ -29,16 +29,9 @@ theorem inC2_of_l2_fm9
 
 section Orders
 
-theorem card_of_l2_five {J : Type} [Group J] (hJ : HasL2Model J (fun q => q = 5)) :
-    Nat.card J = 60 := by
-  obtain ⟨p, f, hp, hf, h5, hL⟩ := hJ
-  rw [CFSG.GH74.card_of_lieModel_PSL (n := 2) (by norm_num) hL, h5]
-  have := PumpClass.ordA_one_odd 2
-  simpa using this
-
 theorem le_ordA_of_odd_of_seven_le {q : ℕ} (hq : Odd q) (h7 : 7 ≤ q) : 168 ≤ ordA 1 q := by
   obtain ⟨k, rfl⟩ := hq
-  rw [PumpClass.ordA_one_odd]
+  rw [ClassicalInvolution.Q3.PhilipHall.Thm3Step.S7G23.ordA_one_odd]
   have hk : 3 ≤ k := by omega
   calc 168 = 2 * 3 * (3 + 1) * (2 * 3 + 1) := by norm_num
     _ ≤ 2 * k * (k + 1) * (2 * k + 1) := by gcongr
@@ -117,7 +110,7 @@ theorem lemma625a_of
       have hc1 := CFSG.GH74.card_of_lieModel_PSL (n := 2) (by norm_num) hL
       have hc2 := CFSG.GH74.card_of_lieModel_PSL (n := 2) (by norm_num) hL'
       have heq : p ^ f = p' ^ f' :=
-        Th2.Bal.eq_of_ordA_one_eq hodd (isFM9_odd hfm'') (by simpa using hc1.symm.trans hc2)
+        ComponentClassification.GSThmB.Catalog7Std.Om8.eq_of_ordA_one_eq_odd hodd (isFM9_odd hfm'') (by simpa using hc1.symm.trans hc2)
       exact hfm' (heq ▸ hfm'')
   · exact u2Succ_A7 hU2H hU2K hA7 hK5
   · exact absurd hl34 hno

@@ -2,7 +2,6 @@ module
 
 public import CFSG.Quasithin.H13.J4CentralizerBase4
 
-public import CFSG.Quasithin.H13.J4FixCheck
 public import CFSG.Quasithin.H13.J4Classes
 public import CFSG.Sporadic.Schreier.J4SNative
 public import CFSG.Sporadic.Schreier.J4SCols
@@ -18,6 +17,7 @@ public import CFSG.Sporadic.J4.Local
 public import CFSG.Quasithin.H13.J4ClassCheckInputs
 public import Certificates.Data.CFSGNative.H13.J4Class
 public import CFSG.Sporadic.Schreier.J4SKCent
+import Certificates.Kernel.J4Count.HOrder
 
 public noncomputable section
 
@@ -41,14 +41,14 @@ theorem hClass_disjoint {e e' : J} (h : (hClass e).ncard ≠ (hClass e').ncard) 
 
 theorem le_card_conj_inter_H :
     1204027 ≤ Nat.card {s : J // s ∈ CFSG.Sporadic.J4Schreier.H ∧ IsConj tJ s} := by
-  have hfinJ : Finite J := Nat.finite_of_card_ne_zero (by rw [card_J j4Facts]; norm_num)
-  have h1 := J4Classes.ncard_class_e1
+  have hfinJ : Finite J := Nat.finite_of_card_ne_zero (by rw [J4Facts.cardJ j4Facts]; norm_num)
+  have h1 := CertificateChecks.KernelJ4Count.ncard_class_e1'
   have h2 := J4Classes.ncard_class_e2
   have h3 := J4Classes.ncard_class_e3
   have hsub : hClass CFSG.Sporadic.J4Schreier.z ∪ hClass J4Classes.e2 ∪ hClass J4Classes.e3 ⊆
       {s : J | s ∈ CFSG.Sporadic.J4Schreier.H ∧ IsConj tJ s} := by
     rintro s ((hs | hs) | hs)
-    · exact ⟨J4Classes.conjOrbit_subset J4Classes.z_mem_H' hs, isConj_of_mem_hClass isConj_tJ_e1 hs⟩
+    · exact ⟨J4Classes.conjOrbit_subset CFSG.Sporadic.J4Schreier.z_mem_H hs, isConj_of_mem_hClass isConj_tJ_e1 hs⟩
     · exact ⟨J4Classes.conjOrbit_subset J4Classes.e2_mem_H hs,
         isConj_of_mem_hClass isConj_tJ_e2 hs⟩
     · exact ⟨J4Classes.conjOrbit_subset J4Classes.e3_mem_H hs,
@@ -67,9 +67,9 @@ theorem le_card_conj_inter_H :
 
 theorem card_centralizer_tJ_le
     : Nat.card (Subgroup.centralizer ({tJ} : Set J)) ≤ 21799895040 := by
-  have hfinJ : Finite J := Nat.finite_of_card_ne_zero (by rw [card_J j4Facts]; norm_num)
+  have hfinJ : Finite J := Nat.finite_of_card_ne_zero (by rw [J4Facts.cardJ j4Facts]; norm_num)
   have hdc := card_fix_mul_card_stabilizer (G := J) (X := Om) vOm tJ
-  rw [card_fix_Om, stabilizer_root_eq_H, CFSG.Sporadic.J4Schreier.card_H] at hdc
+  rw [card_fix_Om, stabilizer_root_eq_H, CertificateChecks.KernelJ4Count.card_H'] at hdc
   have hR := le_card_conj_inter_H
   refine Nat.le_of_mul_le_mul_right (c := 1204027) ?_ (by norm_num)
   calc Nat.card (Subgroup.centralizer ({tJ} : Set J)) * 1204027

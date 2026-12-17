@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ProofsNineA4Sec
 public import CFSG.GroupTheory.K462SLTwoQuotient
 public import CFSG.LocalAnalysis.UniquenessCase.UC22OddPRank
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs
 
 public section
 
@@ -420,7 +421,7 @@ theorem exists_k462_quotient (a : S23_9_AdjData D Ch c hV d b hb r)
   have hpRank : CFSG.Open.pRank 3 (⊤ : Subgroup (Hq a hWinv)) = 1 :=
     le_antisymm hpRank_le hpRank_ge
   have hKG : CFSG.Open.IsKGroup ↥D.M :=
-    D.standing.kProper.isKGroup D.M (uc22p20a_M_ne_top D)
+    D.standing.kProper.isKGroup D.M (uc22br4_M_ne_top D)
   have hKX2 : CFSG.Open.IsKGroup ↥(X2 a) :=
     CFSG.Open.IsKGroup.of_le (H := D.M) hKG (X2_le_DM a)
   have hKH : CFSG.Open.IsKGroup (Hq a hWinv) := hKX2.quotient (rhoW a hWinv).ker

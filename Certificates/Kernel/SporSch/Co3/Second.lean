@@ -15,6 +15,8 @@ public import CFSG.Certificates.Kernel.Spor.SiftRSound
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
 public import CFSG.Certificates.Kernel.Spor.RawSlSound
+import CFSG.Mathlib.Data.Array
+import Certificates.Kernel.Sporadic.Co3.Centralizer
 
 public section
 
@@ -77,10 +79,6 @@ theorem cm0 : cmOK 0 1 4 = true := by quickRfl
 theorem cm1 : cmOK 1 1 5 = true := by quickRfl
 theorem cm2 : cmOK 2 2 5 = true := by quickRfl
 
-theorem tt_hi : Co3Text.hiOK Co3Tt = true := by quickRfl
-
-theorem tt_range : allN 276 (fun i => Nat.blt (pg 9 (mask 9) Co3Tt i) 276) = true := by quickRfl
-
 theorem tt_sift : Bool.not (siftK 276 9 (mask 9) (276 * 9) (pidn 276 9) Co3M1C.LR Co3M1C.TRI
     Co3M1C.BP 4 0 Co3Tt) = true := by quickRfl
 
@@ -124,11 +122,6 @@ theorem gA_sift : siftK 12 4 (mask 4) (12 * 4) (pidn 12 4) Co3M112.LR Co3M112.TR
 
 theorem gB_sift : siftK 12 4 (mask 4) (12 * 4) (pidn 12 4) Co3M112.LR Co3M112.TRI Co3M112.BP 5 0
     (packL 4 GBL) = true := by quickRfl
-
-theorem extract_get {S : Array (Array Nat)} {k j : Nat} (hj : j < k) (hk : k ≤ S.size) :
-    (S.extract 0 k)[j]! = S[j]! := by
-  rw [getElem!_pos (S.extract 0 k) j (by simp; omega), getElem!_pos S j (by omega)]
-  simp
 
 theorem comm_eq (k i j : Nat) (hi : i < 11) (hj : j < 11) (hk : k < 8) (h : cmOK k i j = true) :
     eqA 276 co3M1CommArrs[k]! (commA 276 co3M1Arrs i j) = true := by
@@ -177,11 +170,11 @@ theorem facts : (rawChainOK 276 (co3M1CommArrs.extract 0 co3M1CommGenCount) co3M
     · exact comm_eq 1 1 5 (by omega) (by omega) (by omega) cm1
     · exact comm_eq 2 2 5 (by omega) (by omega) (by omega) cm2
   · rw [co3M1CommLevels, siftK_eq m1c_binds m1c_perm Co3M1C.hl Co3Single.tt_eq
-      (Nat.eq_of_beq_eq_true tt_hi) tt_range]
+      (Nat.eq_of_beq_eq_true Co3Cent.thi) Co3Cent.tR]
     simpa using tt_sift
   · refine coversK_sound ⟨by simp [co3Kappa1Gens], kappa_eq⟩ ⟨?_, fun j hj => ?_⟩ covers_ok
     · simp [m112_binds.2.2.2.1]
-    · rw [extract_get hj (by rw [m112_binds.2.2.2.1]; omega)]
+    · rw [CFSG.extract_get hj (by rw [m112_binds.2.2.2.1]; omega)]
       exact m112_binds.2.2.2.2.1 j (by omega)
   · rw [co3M112Levels, gA_list, toArray_eq_of_bindListK gA_bind]
     exact siftK_soundR m112_binds m112_perm Co3M112.hl rfl (Nat.eq_of_beq_eq_true gA_hi) gA_range

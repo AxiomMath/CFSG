@@ -54,7 +54,7 @@ theorem lift_eq_one_of_wordsTrivial (hn : n < 2 ^ 32) (g : Fin m → Equiv.Perm 
     ∀ w ∈ ws, FreeGroup.lift g (FreeGroup.mk w) = 1 := by
   intro w hw
   have h1 := List.all_eq_true.1 h w hw
-  exact (tblEq_iff_eq (rep_evalT hn g hT hTi w) (Rep.idT hn)).1 h1
+  exact (KS.Tbl.tblEq_iff_eq (rep_evalT hn g hT hTi w) (Rep.idT hn)).1 h1
 
 section Substitution
 
@@ -92,21 +92,11 @@ theorem lift_mk_powW {H : Type*} [Group H] (g : Fin m → H) (w : List (Fin m ×
     rw [h1, show FreeGroup.mk (w ++ powW w j) = FreeGroup.mk w * FreeGroup.mk (powW w j) from rfl,
       map_mul, ih, pow_succ']
 
-theorem lift_mk_append {H : Type*} [Group H] (g : Fin m → H) (w₁ w₂ : List (Fin m × Bool)) :
-    FreeGroup.lift g (FreeGroup.mk (w₁ ++ w₂)) =
-      FreeGroup.lift g (FreeGroup.mk w₁) * FreeGroup.lift g (FreeGroup.mk w₂) := by
-  rw [show FreeGroup.mk (w₁ ++ w₂) = FreeGroup.mk w₁ * FreeGroup.mk w₂ from rfl, map_mul]
-
-theorem lift_mk_single {H : Type*} [Group H] (g : Fin m → H) (i : Fin m) :
-    FreeGroup.lift g (FreeGroup.mk [(i, true)]) = g i := by
-  show FreeGroup.lift g (FreeGroup.of i) = g i
-  exact FreeGroup.lift_apply_of
-
 theorem lift_mk_mkRel {H : Type*} [Group H] (g : Fin m → H) (lhs rhs : List (Fin m × Bool)) :
     FreeGroup.lift g (FreeGroup.mk (mkRel lhs rhs)) =
       FreeGroup.lift g (FreeGroup.mk lhs) * (FreeGroup.lift g (FreeGroup.mk rhs))⁻¹ := by
   unfold mkRel
-  rw [lift_mk_append, lift_mk_invW]
+  rw [ComponentClassification.GSThmB.SpMult.lift_mk_append, lift_mk_invW]
 
 theorem lift_mkRel_eq_one {H : Type*} [Group H] (g : Fin m → H) {lhs rhs : List (Fin m × Bool)}
     (h : FreeGroup.lift g (FreeGroup.mk lhs) = FreeGroup.lift g (FreeGroup.mk rhs)) :

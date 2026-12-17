@@ -161,7 +161,7 @@ theorem twelve_eighteen_empty (D : Data G) (hx : DataExt D) (h61 : UC6.R6_1 D)
   have hjm : j < mBar D.M V₀ V hV := by omega
   have hM : D.M ≤ normalizer (V : Set G) := hH.normalizer_eq.symm.le
   have hM₀ := hH.le_normalizer₀
-  have hV2 : IsPGroup 2 V := B2F.isPGroup_of_isElemAbelian hV
+  have hV2 : IsPGroup 2 V := G92.isPGroup_two_of_elem hV
   by_cases hm1 : 1 < mBar D.M V₀ V hV
   swap
   · have hj0 : j = 0 := by omega

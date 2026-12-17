@@ -134,28 +134,10 @@ theorem usqOK_spec {RR : ℕ → ℕ} {NR USQ W Wi h : ℕ} (hu : usqOK RR LT LI
   exact ⟨Nat.blt_eq.mp e1, Nat.eq_of_beq_eq_true e2, e3, Nat.eq_of_beq_eq_true e4,
     Nat.eq_of_beq_eq_true e5, e6⟩
 
-theorem TT_eq {T : ℕ} (hT : T < 256) : Nat.lor T (Nat.shiftLeft T 8) = T + 256 * T := by
-  have := lor_mul T T 1 (by simpa using hT)
-  simpa using this
-
 theorem TT_lt {T : ℕ} (hT : T < 256) : Nat.lor T (Nat.shiftLeft T 8) < 256 ^ 2 := by
-  rw [TT_eq hT]
+  rw [DS5.TT_eq hT]
   norm_num
   omega
-
-theorem wv_TT (f : ℕ → G) {T : ℕ} (hT : T < 256) : wv f (Nat.lor T (Nat.shiftLeft T 8)) 2 = f T * f T := by
-  have e := TT_eq hT
-  have b0 : byteG (Nat.lor T (Nat.shiftLeft T 8)) 0 = T := by
-    rw [byteG_eq, e, CFSG.Certificates.KB.Sound.byte_eq']
-    simp [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hT]
-  have b1 : byteG (Nat.lor T (Nat.shiftLeft T 8)) 1 = T := by
-    rw [byteG_eq, e, CFSG.Certificates.KB.Sound.byte_eq']
-    rw [pow_one, Nat.add_mul_div_left _ _ (by norm_num), Nat.div_eq_of_lt hT, Nat.zero_add,
-      Nat.mod_eq_of_lt hT]
-  unfold wv
-  rw [show List.range 2 = [0, 1] from rfl]
-  simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one]
-  rw [b0, b1]
 
 section Usq
 
@@ -186,7 +168,7 @@ theorem usq_sem {USQ W Wi h : ℕ} (hu : usqOK RR LT LI TL VL NL NR USQ W Wi h =
   rw [hlen, hs] at hval
   have hTL : TL < 256 := by have := hL.tl; have := hL.nl; omega
   rw [show bits USQ 2 10 + 2 = 2 + bits USQ 2 10 from Nat.add_comm _ _, wv_wCat x (TT_lt hTL)
-    (wInv_lt _ _ _), wv_TT x hTL, wv_wInv x _ _ _ (fun q hq => by
+    (wInv_lt _ _ _), DS5.wv_TT x hTL, wv_wInv x _ _ _ (fun q hq => by
       have h1 := hN q hq
       rw [Nat.zero_add] at h1
       exact hxi _ (isN_iff.1 h1).1 h1)] at hval

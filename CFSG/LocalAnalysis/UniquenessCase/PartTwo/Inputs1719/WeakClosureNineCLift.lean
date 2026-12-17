@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNineCBar
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNineNIrred
+import CFSG.Mathlib.Algebra.Group.Int.Units
 
 public section
 
@@ -100,13 +101,6 @@ theorem mem_centralizer_conj_iff {x s : X} :
     x ∈ centralizer (conjSubgroup Lb s : Set X) ↔ s * x * s⁻¹ ∈ centralizer (Lb : Set X) := by
   rw [← E3.conjSubgroup_centralizer, mem_conjSubgroup_iff]
 
-omit [Finite X] [Finite B] c in
-theorem eq_one_of_pow {x : X} {j k : ℕ} (h2 : x ^ 2 ^ j = 1) (h3 : x ^ 3 ^ k = 1) : x = 1 := by
-  have hcop : Nat.Coprime (2 ^ j) (3 ^ k) := Nat.Coprime.pow j k (by norm_num)
-  rw [← orderOf_eq_one_iff]
-  exact Nat.dvd_one.mp (hcop ▸ Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one h2)
-    (orderOf_dvd_of_pow_eq_one h3))
-
 omit [Finite X] [Finite B] in
 theorem eq_one_of_mem_center {x : X} (hxT : x ∈ Tb) (hxL : x ∈ Lb)
     (hxc : ∀ y ∈ Lb, x * y = y * x) : x = 1 := by
@@ -114,7 +108,7 @@ theorem eq_one_of_mem_center {x : X} (hxT : x ∈ Tb) (hxL : x ∈ Lb)
     mem_center_iff.mpr fun y => Subtype.ext (hxc y y.2).symm
   obtain ⟨k, hk⟩ := c.center3 ⟨⟨x, hxL⟩, hz⟩
   obtain ⟨j, hj⟩ := c.sylow.isPGroup ⟨x, hxT⟩
-  refine eq_one_of_pow (j := j) (k := k) ?_ ?_
+  refine Vol2.Ch10.SecC.KRS.eq_one_of_two_three (m := j) (n := k) ?_ ?_
   · simpa using congrArg Subtype.val hj
   · simpa using congrArg (fun z : ↥(center ↥Lb) => ((z : ↥Lb) : X)) hk
 
@@ -176,8 +170,8 @@ theorem eq_bot_of_barSub_eq_bot {E : Subgroup X} (hET : E ≤ tcT1 Lb Tb)
     (hTE : Tb ≤ normalizer (E : Set X)) (hπ : barSub π E = ⊥) : E = ⊥ := by
   have hC : ∀ e ∈ E, e ∈ centralizer (Lb : Set X) := by
     intro e he
-    have h1 : π ⟨e, mem_sup_right (hET he)⟩ = 1 := by
-      have := mem_barSub_of_mem (π := π) (mem_sup_right (hET he)) he
+    have h1 : π ⟨e, Subgroup.mem_sup_right (hET he)⟩ = 1 := by
+      have := mem_barSub_of_mem (π := π) (Subgroup.mem_sup_right (hET he)) he
       rwa [hπ, mem_bot] at this
     exact (c.mem_of_ker h1).2
   rw [eq_bot_iff]

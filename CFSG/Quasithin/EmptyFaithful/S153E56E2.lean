@@ -59,9 +59,6 @@ variable {G : Type} [Group G] [Finite G] {T Mc M V₁ V₂ : Subgroup G} {t : G}
   {N₁ N₂ : Subgroup (MulAut ↥(VZ T M))} {g : G} {s : ℕ} {y : G}
   {cx : Ctx15350 T Mc M V₁ V₂ t}
 
-theorem Z_le_U (cx : Ctx15350 T Mc M V₁ V₂ t) : quasithinOmegaOneCenter T ≤ UH153 T M V₁ Mc :=
-  (Z_le_ZS cx).trans (ZS_le_U cx)
-
 theorem U_le_centralizer_Z (cx : Ctx15350 T Mc M V₁ V₂ t) :
     UH153 T M V₁ Mc ≤ Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) :=
   fun _ hu => cx.hF.H_le_centralizer ((U_le_T cx).trans (T_le_Mc cx) hu)
@@ -69,10 +66,10 @@ theorem U_le_centralizer_Z (cx : Ctx15350 T Mc M V₁ V₂ t) :
 theorem U'_le_centralizer_Z' (cx : Ctx15350 T Mc M V₁ V₂ t) (y : G) :
     conjSubgroup (UH153 T M V₁ Mc) y ≤
       Subgroup.centralizer (conjSubgroup (quasithinOmegaOneCenter T) y : Set G) :=
-  (conjSubgroup_mono (U_le_centralizer_Z cx) y).trans (conjSubgroup_centralizer _ y).le
+  (LocalAnalysis.WeakClosure81.nineThree_conj_mono (U_le_centralizer_Z cx) y).trans (conjSubgroup_centralizer _ y).le
 
 theorem card_U (H : Hyps56 cx N₁ N₂ g s y) : Nat.card (UH153 T M V₁ Mc) = 2 ^ (2 * s + 5) := by
-  have h := card_eq_of_mIdx (Z_le_U cx) cx.hF.isPGroup_conjClosure H.hrank
+  have h := card_eq_of_mIdx (S153E56a.Z_le_U cx) cx.hF.isPGroup_conjClosure H.hrank
   rw [S153E57.Z_card cx] at h
   rw [h]
   ring
@@ -96,7 +93,7 @@ theorem Z_le_U' (H : Hyps56 cx N₁ N₂ g s y) :
   · rw [h]
     simp
   · rw [h, yz_eq H hz]
-    exact Subgroup.mul_mem _ (Z_le_U cx hz.mem) (zp_mem_U H hz)
+    exact Subgroup.mul_mem _ (S153E56a.Z_le_U cx hz.mem) (zp_mem_U H hz)
 
 theorem Z_inf_Z' (H : Hyps56 cx N₁ N₂ g s y) :
     quasithinOmegaOneCenter T ⊓ conjSubgroup (quasithinOmegaOneCenter T) y = ⊥ := by
@@ -134,7 +131,7 @@ theorem X_eq (H : Hyps56 cx N₁ N₂ g s y) :
       Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) := by
   obtain ⟨z, hz⟩ := exists_ZGen cx
   show conjSubgroup (Fgp153 T M V₁ Mc y) y = _
-  rw [F_eq cx y, conjSubgroup_inf, conjSubgroup_centralizer, conjSubgroup_conjSubgroup]
+  rw [F_eq cx y, LocalAnalysis.UniquenessCase.PartTwo.s16c1_conjSubgroup_inf, conjSubgroup_centralizer, conjSubgroup_conjSubgroup]
   have hzq : (y * y)⁻¹ * z * (y * y) = z * (y⁻¹ * z * y) := by
     calc (y * y)⁻¹ * z * (y * y) = y⁻¹ * (y⁻¹ * z * y) * y := by group
       _ = y⁻¹ * (y * (y * z * y⁻¹) * y⁻¹) * y := by rw [y_sq_conj H (hz.memV cx)]
@@ -201,8 +198,8 @@ theorem V0_le_E (H : Hyps56 cx N₁ N₂ g s y) :
     quasithinOmegaOneCenter T ⊔ conjSubgroup (quasithinOmegaOneCenter T) y ≤
       Egp153 T M V₁ Mc y := by
   rw [E_eq H]
-  exact sup_le (le_inf (Z_le_U cx) (Z_le_U' H))
-    (le_inf (Z'_le_U H) (conjSubgroup_mono (Z_le_U cx) y))
+  exact sup_le (le_inf (S153E56a.Z_le_U cx) (Z_le_U' H))
+    (le_inf (Z'_le_U H) (LocalAnalysis.WeakClosure81.nineThree_conj_mono (S153E56a.Z_le_U cx) y))
 
 theorem Z_le_E (H : Hyps56 cx N₁ N₂ g s y) : quasithinOmegaOneCenter T ≤ Egp153 T M V₁ Mc y :=
   le_sup_left.trans (V0_le_E H)
@@ -249,7 +246,7 @@ theorem E_comm (H : Hyps56 cx N₁ N₂ g s y) {e₁ e₂ : G} (h₁ : e₁ ∈ 
     _ = e₂ * e₁ := by rw [h3, one_mul]
 
 theorem isElemAbelian_E (H : Hyps56 cx N₁ N₂ g s y) : IsElemAbelian 2 (Egp153 T M V₁ Mc y) := by
-  rw [F7.isElemAbelian_iff]
+  rw [EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff]
   exact ⟨fun a ha b hb => E_comm H ha hb, fun a ha => by rw [pow_two]; exact E_sq H ha⟩
 
 theorem V0_le_V (H : Hyps56 cx N₁ N₂ g s y) :
@@ -265,7 +262,7 @@ theorem V_le_normalizer_V0 (H : Hyps56 cx N₁ N₂ g s y) :
         Set G) := by
     rw [Subgroup.mem_centralizer_iff]
     intro w hw
-    exact B2F.isElemAbelian_comm cx.c.hyp.elemAbelian (V0_le_V H hw) hv
+    exact LocalAnalysis.RankThreeTheoremC.parity_comm cx.c.hyp.elemAbelian (V0_le_V H hw) hv
   exact Subgroup.centralizer_le_normalizer _ hmem
 
 end PartA

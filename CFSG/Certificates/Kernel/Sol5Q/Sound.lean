@@ -18,7 +18,7 @@ open CFSG.KS.Raw (unpack szOK)
 open CFSG.KC.BfsPin (PP)
 open CFSG.KC.BalanceSC (notB tab64 memL anyL zipAll)
 open CFSG.KC.Misc.ArrEnum (permB pp_of_permB)
-open CFSG.KC.BalanceSC.SylowEq (mulA_u eqA_u idA_u bAnd_eq notB_eq)
+open CFSG.KC.BalanceSC.SylowEq (mulA_u eqA_u idA_u notB_eq)
 open CFSG.OddStandard.Solomon75 CFSG.OddStandard.Solomon75.AhatData
 open Certificates.Solomon75Sec5Q (sigA cardC)
 open Equiv Equiv.Perm Subgroup
@@ -34,7 +34,7 @@ theorem fc2_of_le {n : ℕ} [NeZero n] (hn : n ≤ 11) (σ : Perm (Fin n)) : FC2
     obtain ⟨a, -, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_two).1
       ((Equiv.Perm.dvd_of_mem_cycleType hc).trans hdvd)
     have hle : 2 ^ a ≤ 11 :=
-      ((Equiv.Perm.le_card_support_of_mem_cycleType hc).trans
+      ((Equiv.Perm.le_card_supportFinset_of_mem_cycleType hc).trans
         ((Finset.card_le_univ _).trans_eq (Fintype.card_fin n))).trans hn
     have ha : a ≤ 3 := by
       by_contra h
@@ -52,10 +52,8 @@ theorem fc2_of_le {n : ℕ} [NeZero n] (hn : n ≤ 11) (σ : Perm (Fin n)) : FC2
 
 variable {n : ℕ}
 
-theorem strictN_eq (y : ℕ) (k : ℕ → ℕ) : strictN y k = k y := by cases y <;> rfl
-
 theorem rep_dec {p : ℕ} (hp : PP n 4 p) : Rep n (unpack n 4 p) (dec n p) := fun i => by
-  rw [CFSG.KS.Raw.Orb.unpack_get i.2]
+  rw [KS.SporSch.unpack_getT i.2]
   unfold dec
   rw [dite_eq_left hp.2]
   rfl
@@ -87,7 +85,7 @@ theorem dec_inj {p q : ℕ} (hp : PP n 4 p) (hq : PP n 4 q) (h : dec n p = dec n
 theorem sz_of_le (hn' : n ≤ 11) : szOK n 4 = true := by
   interval_cases n <;> rfl
 
-theorem pw_succ (e p k : ℕ) : pw n e p (k + 1) = pc n p (pw n e p k) := strictN_eq _ _
+theorem pw_succ (e p k : ℕ) : pw n e p (k + 1) = pc n p (pw n e p k) := CFSG.KS.PF.strictN_eqP _ _
 
 theorem dec_pw (hsz : szOK n 4 = true) {p : ℕ} (hp : PP n 4 p) :
     ∀ k, PP n 4 (pw n (pidn n 4) p k) ∧ dec n (pw n (pidn n 4) p k) = dec n p ^ k
@@ -120,7 +118,7 @@ theorem fixC_eq {p : ℕ} (hp : PP n 4 p) : fixC n p = fixCount (dec n p) := by
     ← Fin.sum_univ_eq_sum_range (fun i => if pg 4 15 p i = i then 1 else 0)]
   refine Finset.sum_congr rfl fun i _ => ?_
   have h := rep_dec hp i
-  rw [CFSG.KS.Raw.Orb.unpack_get i.2] at h
+  rw [KS.SporSch.unpack_getT i.2] at h
   have e : (dec n p i = i) ↔ pg 4 15 p i = i := by
     rw [Fin.ext_iff]
     exact ⟨fun h' => h.trans h', fun h' => h.symm.trans h'⟩
@@ -128,16 +126,11 @@ theorem fixC_eq {p : ℕ} (hp : PP n 4 p) : fixC n p = fixCount (dec n p) := by
   · rw [ite_eq_left hc, ite_eq_left (e.1 hc)]
   · rw [ite_eq_right hc, ite_eq_right (fun h' => hc (e.2 h'))]
 
-theorem fix_add_supp (σ : Perm (Fin n)) : fixCount σ + σ.support.card = n := by
-  have h := Finset.card_filter_add_card_filter_not (s := (Finset.univ : Finset (Fin n)))
-    (fun i => σ i = i)
-  rwa [Finset.card_univ, Fintype.card_fin] at h
-
 theorem badK_sound (hsz : szOK n 4 = true) {r : ℕ} (hr : PP n 4 r)
     (h : badK n (pidn n 4) r = true) :
     dec n r * dec n r = 1 ∧ dec n r ≠ 1 ∧ 4 ≤ fixCount (dec n r) := by
   unfold badK at h
-  rw [bAnd_eq, bAnd_eq, notB_eq, Bool.and_eq_true, Bool.and_eq_true, Bool.not_eq_true'] at h
+  rw [KS.Raw.Orb.bAnd_eq, KS.Raw.Orb.bAnd_eq, notB_eq, Bool.and_eq_true, Bool.and_eq_true, Bool.not_eq_true'] at h
   obtain ⟨h1, h2, h3⟩ := h
   refine ⟨?_, fun e => ?_, ?_⟩
   · rw [← dec_mul hr hr, Nat.eq_of_beq_eq_true h1, dec_id hsz]
@@ -159,7 +152,7 @@ theorem dec_cjK {HB x j : ℕ} (hx : PP n 4 x) (hh : PP n 4 (tab64 HB j)) :
     PP n 4 (cjK n HB x j) ∧
       dec n (cjK n HB x j) = dec n (tab64 HB j) * dec n x * (dec n (tab64 HB j))⁻¹ := by
   unfold cjK
-  rw [strictN_eq]
+  rw [CFSG.KS.PF.strictN_eqP]
   refine ⟨pp_pc hh (pp_pc hx (pp_pinv hh)), ?_⟩
   rw [dec_mul hh (pp_pc hx (pp_pinv hh)), dec_mul hx (pp_pinv hh), dec_pinv hh, mul_assoc]
 
@@ -176,7 +169,7 @@ theorem allL_iff {L : List ℕ} {f : ℕ → Bool} : allL L f = true ↔ ∀ d �
   | nil => exact iff_of_true rfl (by simp)
   | cons d L ih =>
     change bAnd(f d, allL L f) = true ↔ _
-    rw [bAnd_eq, Bool.and_eq_true, ih, List.forall_mem_cons]
+    rw [KS.Raw.Orb.bAnd_eq, Bool.and_eq_true, ih, List.forall_mem_cons]
 
 @[expose] noncomputable def ctF (n S card : ℕ) (CT : List ℕ) : ℕ → ℕ → Bool :=
   List.rec (motive := fun _ => Nat → Nat → Bool) (fun _ c => Nat.beq c card)
@@ -188,7 +181,7 @@ theorem ctF_cons (S card x lo c : ℕ) (CT : List ℕ) : ctF n S card (x :: CT) 
       ctF n S card CT (x + 1) (c + 1)))) := by
   change bAnd(Nat.ble lo x, bAnd(permB n 4 x, bAnd(Nat.beq (pc n S x) (pc n x S),
     strictB (Nat.succ c) (ctF n S card CT (Nat.succ x))))) = _
-  rw [CFSG.KC.BalanceSC.SylowEq.strictB_eq, bAnd_eq, bAnd_eq, bAnd_eq]
+  rw [CFSG.KS.PF.strictB_eqP, KS.Raw.Orb.bAnd_eq, KS.Raw.Orb.bAnd_eq, KS.Raw.Orb.bAnd_eq]
 
 theorem ctF_sound {S card : ℕ} : ∀ (CT : List ℕ) (lo c : ℕ), ctF n S card CT lo c = true →
     (∀ x ∈ CT, lo ≤ x) ∧ CT.Pairwise (· < ·) ∧
@@ -236,7 +229,7 @@ theorem hF_cons (HB NH k : ℕ) (HG : List ℕ) (pl : ℕ × ℕ) (HPL : List (�
       Nat.beq (tab64 HB k) (pc n (tab64 HB pl.1) g)) && hF n HB NH HG HPL (k + 1))) := by
   change bAnd(Nat.blt pl.1 k, bAnd(atL HG pl.2 fun g =>
     Nat.beq (tab64 HB k) (pc n (tab64 HB pl.1) g), strictB (Nat.succ k) (hF n HB NH HG HPL))) = _
-  rw [CFSG.KC.BalanceSC.SylowEq.strictB_eq, bAnd_eq, bAnd_eq]
+  rw [CFSG.KS.PF.strictB_eqP, KS.Raw.Orb.bAnd_eq, KS.Raw.Orb.bAnd_eq]
 
 theorem hF_sound {HB NH : ℕ} {HG : List ℕ} : ∀ (HPL : List (ℕ × ℕ)) (k : ℕ),
     hF n HB NH HG HPL k = true →
@@ -256,7 +249,7 @@ theorem hOK_sound {e HB NH : ℕ} {HG : List ℕ} {HPL : List (ℕ × ℕ)}
     (h : hOK n e HB NH HG HPL = true) :
     tab64 HB 0 = e ∧ ∀ k, 0 < k → k < NH → ∃ par < k, ∃ g ∈ HG, tab64 HB k = pc n (tab64 HB par) g := by
   change bAnd(Nat.beq (tab64 HB (nat_lit 0)) e, hF n HB NH HG HPL 1) = true at h
-  rw [bAnd_eq, Bool.and_eq_true] at h
+  rw [KS.Raw.Orb.bAnd_eq, Bool.and_eq_true] at h
   exact ⟨Nat.eq_of_beq_eq_true h.1, fun k hk hk' => hF_sound HPL 1 h.2 k hk hk'⟩
 
 theorem gensK_sound {e S : ℕ} {HG : List ℕ} (h : gensK n e S HG = true) :
@@ -264,7 +257,7 @@ theorem gensK_sound {e S : ℕ} {HG : List ℕ} (h : gensK n e S HG = true) :
       (pc n g g = e ∧ fixC n g = n - 8 ∧ fixC n (pc n g S) = n - 8)) := by
   intro g hg
   have h1 := allL_iff.1 h g hg
-  simp only [bAnd_eq, CFSG.KC.BalanceSC.SylowEq.bIf_true_eq, Bool.and_eq_true,
+  simp only [KS.Raw.Orb.bAnd_eq, B3M.mmBOr, Bool.and_eq_true,
     Bool.or_eq_true] at h1
   obtain ⟨hp, hc, h3⟩ := h1
   refine ⟨hp, Nat.eq_of_beq_eq_true hc, ?_⟩
@@ -275,7 +268,7 @@ theorem gensK_sound {e S : ℕ} {HG : List ℕ} (h : gensK n e S HG = true) :
 theorem evK_sound {e w m : ℕ} (h : evK n e w m = true) :
     pw n e w m ≠ e ∧ pw n e w (m + m) = e := by
   unfold evK at h
-  rw [bAnd_eq, notB_eq, Bool.and_eq_true, Bool.not_eq_true'] at h
+  rw [KS.Raw.Orb.bAnd_eq, notB_eq, Bool.and_eq_true, Bool.not_eq_true'] at h
   exact ⟨Nat.ne_of_beq_eq_false h.1, Nat.eq_of_beq_eq_true h.2⟩
 
 theorem fcbK_sound {e HB NH : ℕ} {BN CT : List ℕ} {RB : List (List ℕ)}
@@ -298,14 +291,11 @@ theorem fcbK_sound {e HB NH : ℕ} {BN CT : List ℕ} {RB : List (List ℕ)}
   · cases c1
     · obtain ⟨j, -, hj⟩ := atL_sound rest 0 hr
       obtain ⟨m, -, hm⟩ := atL_sound rest 1 hj
-      rw [bAnd_eq, Bool.and_eq_true, CFSG.KC.BalanceSC.SylowEq.strictB_eq] at hm
+      rw [KS.Raw.Orb.bAnd_eq, Bool.and_eq_true, CFSG.KS.PF.strictB_eqP] at hm
       exact Or.inr (Or.inr ⟨j, Nat.blt_eq.mp hm.1, m, evK_sound hm.2⟩)
     · exact Or.inr (Or.inl ((CFSG.KC.BalanceSC.SylowEq.memL_iff b BN).1 hr))
   · obtain ⟨m, -, hm⟩ := atL_sound rest 0 hr
     exact Or.inl ⟨m, evK_sound hm⟩
-
-private theorem fc_bIf (c a b : Bool) : bIf(c, a, b) = (if c = true then a else b) := by
-  cases c <;> rfl
 
 private theorem zipAll_mem_right {α β : Type} {f : α → β → Bool} :
     ∀ {as : List α} {bs : List β}, zipAll f as bs = true → ∀ b ∈ bs, ∃ a ∈ as, f a b = true
@@ -326,7 +316,7 @@ private theorem rowK_sound {e : ℕ} {big : Bool} {BN Sl : List ℕ} : ∀ (CT r
         (big = false ∧ pw n e g 8 = e) ∨ (big = true ∧ g ∈ Gs)) ∧ ∀ a ∈ Gs, a ∈ CT
   | [], rs, Gs, h => by
     change bAnd(emptyL rs, emptyL Gs) = true at h
-    rw [bAnd_eq, Bool.and_eq_true] at h
+    rw [KS.Raw.Orb.bAnd_eq, Bool.and_eq_true] at h
     cases Gs with
     | nil => exact ⟨fun g hg => absurd hg List.not_mem_nil, fun a ha => absurd ha List.not_mem_nil⟩
     | cons a Gs => exact absurd h.2 Bool.false_ne_true
@@ -336,7 +326,7 @@ private theorem rowK_sound {e : ℕ} {big : Bool} {BN Sl : List ℕ} : ∀ (CT r
     | succ i =>
       change bAnd(atL Sl i fun t => CFSG.KC.BalanceSC.notB (anyL BN fun b => Nat.beq (pc n g t) (pc n (pc n b t) g)),
         rowK n e big BN Sl CT rs Gs) = true at h
-      rw [bAnd_eq, Bool.and_eq_true] at h
+      rw [KS.Raw.Orb.bAnd_eq, Bool.and_eq_true] at h
       obtain ⟨hA, hB⟩ := rowK_sound CT rs Gs h.2
       refine ⟨fun g' hg' => ?_, fun a ha => List.mem_cons_of_mem _ (hB a ha)⟩
       rcases List.mem_cons.1 hg' with rfl | hg'
@@ -351,7 +341,7 @@ private theorem rowK_sound {e : ℕ} {big : Bool} {BN Sl : List ℕ} : ∀ (CT r
       cases big with
       | false =>
         change bAnd(Nat.beq (pw n e g 8) e, rowK n e false BN Sl CT rs Gs) = true at h
-        rw [bAnd_eq, Bool.and_eq_true] at h
+        rw [KS.Raw.Orb.bAnd_eq, Bool.and_eq_true] at h
         obtain ⟨hA, hB⟩ := rowK_sound CT rs Gs h.2
         refine ⟨fun g' hg' => ?_, fun a ha => List.mem_cons_of_mem _ (hB a ha)⟩
         rcases List.mem_cons.1 hg' with rfl | hg'
@@ -362,7 +352,7 @@ private theorem rowK_sound {e : ℕ} {big : Bool} {BN Sl : List ℕ} : ∀ (CT r
         | nil => exact absurd h Bool.false_ne_true
         | cons a Gs =>
           change bAnd(Nat.beq a g, rowK n e true BN Sl CT rs Gs) = true at h
-          rw [bAnd_eq, Bool.and_eq_true] at h
+          rw [KS.Raw.Orb.bAnd_eq, Bool.and_eq_true] at h
           have hag : a = g := Nat.eq_of_beq_eq_true h.1
           obtain ⟨hA, hB⟩ := rowK_sound CT rs Gs h.2
           refine ⟨fun g' hg' => ?_, fun a' ha' => ?_⟩
@@ -427,20 +417,20 @@ private theorem fcrF_sound {e S HB NH : ℕ} {big : Bool} {BN CT : List ℕ} :
         exact fcrF_sound L RR GD h' y hy
     rw [fcrF_cons] at h
     by_cases h0 : Nat.beq t 0 = true
-    · rw [fc_bIf (Nat.beq t 0), ite_eq_left h0, bAnd_eq, Bool.and_eq_true, notB_eq,
+    · rw [KS.Raw.Orb.bIf_eq (Nat.beq t 0), ite_eq_left h0, KS.Raw.Orb.bAnd_eq, Bool.and_eq_true, notB_eq,
         Bool.not_eq_true'] at h
       exact ⟨Or.inl (Nat.ne_of_beq_eq_false h.1), RR', GD, h.2⟩
-    rw [fc_bIf (Nat.beq t 0), ite_eq_right h0, fc_bIf (Nat.beq t 1)] at h
+    rw [KS.Raw.Orb.bIf_eq (Nat.beq t 0), ite_eq_right h0, KS.Raw.Orb.bIf_eq (Nat.beq t 1)] at h
     by_cases h1 : Nat.beq t 1 = true
-    · rw [ite_eq_left h1, bAnd_eq, Bool.and_eq_true, fc_bIf (Nat.beq x e)] at h
+    · rw [ite_eq_left h1, KS.Raw.Orb.bAnd_eq, Bool.and_eq_true, KS.Raw.Orb.bIf_eq (Nat.beq x e)] at h
       refine ⟨?_, RR', GD, h.2⟩
       by_cases hxe : Nat.beq x e = true
       · exact Or.inr (Or.inl (Nat.eq_of_beq_eq_true hxe))
       · rw [ite_eq_right hxe] at h
         exact Or.inr (Or.inr (Or.inl (Nat.eq_of_beq_eq_true h.1)))
-    rw [ite_eq_right h1, fc_bIf (Nat.beq t 2)] at h
+    rw [ite_eq_right h1, KS.Raw.Orb.bIf_eq (Nat.beq t 2)] at h
     by_cases h2 : Nat.beq t 2 = true
-    · rw [ite_eq_left h2, bAnd_eq, Bool.and_eq_true, bAnd_eq, Bool.and_eq_true] at h
+    · rw [ite_eq_left h2, KS.Raw.Orb.bAnd_eq, Bool.and_eq_true, KS.Raw.Orb.bAnd_eq, Bool.and_eq_true] at h
       exact ⟨Or.inr (Or.inr (Or.inr (Or.inl ⟨rest,
         fun c hc => Nat.le_of_ble_eq_true (allL_iff.1 h.1 c hc), h.2.1⟩))), RR', GD, h.2.2⟩
     rw [ite_eq_right h2] at h
@@ -449,23 +439,23 @@ private theorem fcrF_sound {e S HB NH : ℕ} {big : Bool} {BN CT : List ℕ} :
     | cons g GD' =>
       change bAnd(goodK n e HB NH big BN CT x rest g, fcrF n e S HB NH big BN CT L RR' GD') =
         true at h
-      rw [bAnd_eq, Bool.and_eq_true] at h
+      rw [KS.Raw.Orb.bAnd_eq, Bool.and_eq_true] at h
       refine ⟨?_, RR', GD', h.2⟩
       have hg := h.1
       unfold goodK at hg
-      rw [bAnd_eq, Bool.and_eq_true, bAnd_eq, Bool.and_eq_true] at hg
+      rw [KS.Raw.Orb.bAnd_eq, Bool.and_eq_true, KS.Raw.Orb.bAnd_eq, Bool.and_eq_true] at hg
       obtain ⟨hz, hrow, hbig⟩ := hg
       obtain ⟨hA, hB⟩ := rowK_sound CT g.2.1 g.2.2.1 hrow
       refine Or.inr (Or.inr (Or.inr (Or.inr ⟨g.1, g.2.2.1, g.2.2.2, ?_, hB, hA, ?_⟩)))
       · intro s hs
         obtain ⟨j, -, hj⟩ := zipAll_mem_right hz s hs
-        rw [bAnd_eq, Bool.and_eq_true] at hj
+        rw [KS.Raw.Orb.bAnd_eq, Bool.and_eq_true] at hj
         exact ⟨j, Nat.blt_eq.mp hj.1, (Nat.eq_of_beq_eq_true hj.2).symm⟩
       · intro hb
         subst hb
         change bAnd(allL g.2.2.1 fun a => allL g.2.2.1 fun b => memL (commK n a b) g.2.2.2,
           allL g.2.2.2 fun u => allL g.2.2.2 fun v => Nat.beq (pc n u v) (pc n v u)) = true at hbig
-        rw [bAnd_eq, Bool.and_eq_true] at hbig
+        rw [KS.Raw.Orb.bAnd_eq, Bool.and_eq_true] at hbig
         refine ⟨fun a ha b hb => ?_, fun u hu v hv => ?_⟩
         · exact (CFSG.KC.BalanceSC.SylowEq.memL_iff _ _).1
             (allL_iff.1 (allL_iff.1 hbig.1 a ha) b hb)
@@ -501,8 +491,8 @@ theorem fco2K_sound {e HB NH : ℕ} {big : Bool} {FO : List ℕ} (h : fco2K n e 
         bAnd(big, bAnd(emptyL r4, bAnd(Nat.blt k NH, bAnd(Nat.blt l NH,
           badK n e (commK n (commK n a b) (commK n (tab64 HB k) (tab64 HB l)))))))) r3) r2))
     = true at h
-  rw [bAnd_eq, bAnd_eq, Bool.and_eq_true, Bool.and_eq_true, CFSG.KC.BalanceSC.SylowEq.strictB_eq,
-    CFSG.KC.BalanceSC.SylowEq.strictB_eq] at h
+  rw [KS.Raw.Orb.bAnd_eq, KS.Raw.Orb.bAnd_eq, Bool.and_eq_true, Bool.and_eq_true, CFSG.KS.PF.strictB_eqP,
+    CFSG.KS.PF.strictB_eqP] at h
   obtain ⟨hi, hj, h⟩ := h
   refine ⟨i, Nat.blt_eq.mp hi, j, Nat.blt_eq.mp hj, ?_⟩
   rcases r2 with _ | ⟨k, _ | ⟨l, r4⟩⟩
@@ -510,7 +500,7 @@ theorem fco2K_sound {e HB NH : ℕ} {big : Bool} {FO : List ℕ} (h : fco2K n e 
     change bAnd(CFSG.KC.BalanceSC.notB big, bAnd(Nat.beq (pw n e (tab64 HB i) (nat_lit 3)) e,
       bAnd(Nat.beq (pw n e (tab64 HB j) (nat_lit 3)) e,
         badK n e (pc n (tab64 HB i) (tab64 HB j))))) = true at h
-    rw [bAnd_eq, bAnd_eq, bAnd_eq, notB_eq, Bool.and_eq_true, Bool.and_eq_true,
+    rw [KS.Raw.Orb.bAnd_eq, KS.Raw.Orb.bAnd_eq, KS.Raw.Orb.bAnd_eq, notB_eq, Bool.and_eq_true, Bool.and_eq_true,
       Bool.and_eq_true, Bool.not_eq_true'] at h
     exact ⟨h.1, Nat.eq_of_beq_eq_true h.2.1, Nat.eq_of_beq_eq_true h.2.2.1, h.2.2.2⟩
   · exact absurd h Bool.false_ne_true
@@ -518,7 +508,7 @@ theorem fco2K_sound {e HB NH : ℕ} {big : Bool} {FO : List ℕ} (h : fco2K n e 
     change bAnd(big, bAnd(emptyL r4, bAnd(Nat.blt k NH, bAnd(Nat.blt l NH,
       badK n e (commK n (commK n (tab64 HB i) (tab64 HB j))
         (commK n (tab64 HB k) (tab64 HB l))))))) = true at h
-    rw [bAnd_eq, bAnd_eq, bAnd_eq, bAnd_eq, Bool.and_eq_true, Bool.and_eq_true,
+    rw [KS.Raw.Orb.bAnd_eq, KS.Raw.Orb.bAnd_eq, KS.Raw.Orb.bAnd_eq, KS.Raw.Orb.bAnd_eq, Bool.and_eq_true, Bool.and_eq_true,
       Bool.and_eq_true, Bool.and_eq_true] at h
     exact ⟨h.1, k, Nat.blt_eq.mp h.2.2.1, l, Nat.blt_eq.mp h.2.2.2.1, h.2.2.2.2⟩
 
@@ -591,11 +581,11 @@ theorem gens_facts (hn : 8 ≤ n) (hn' : n ≤ 11) {S : ℕ} {HG : List ℕ} (hS
     · rw [h1] at h3'
       exact absurd h3' (by decide)
   · have hsq : dec n g * dec n g = 1 := by rw [← dec_mul hgp hgp, h2, dec_id hsz]
-    have hs8 : (dec n g).support.card = 8 := by
+    have hs8 : (dec n g).supportFinset.card = 8 := by
       have := fix_add_supp (dec n g)
       rw [← fixC_eq hgp, hf] at this
       omega
-    have hs8' : (dec n g * sig0 n).support.card = 8 := by
+    have hs8' : (dec n g * sig0 n).supportFinset.card = 8 := by
       have := fix_add_supp (dec n g * sig0 n)
       rw [← hdS, ← dec_mul hgp hSp, ← fixC_eq (pp_pc hgp hSp), hf'] at this
       rw [← hdS, ← dec_mul hgp hSp]
@@ -687,7 +677,7 @@ theorem prodK_eq (e S HB x : ℕ) (cs : List ℕ) : prodK n e S HB x cs = prodF 
 omit [NeZero n] in
 theorem prodF_cons (S HB x c acc : ℕ) (cs : List ℕ) :
     prodF n S HB x (c :: cs) acc = prodF n S HB x cs (pc n acc (elK n S HB x c)) :=
-  strictN_eq _ _
+  CFSG.KS.PF.strictN_eqP _ _
 
 theorem prodK_mem (hn' : n ≤ 11) {S HB NH x : ℕ} (hSp : PP n 4 S) (hdS : dec n S = sig0 n)
     (hH : ∀ k < NH, PP n 4 (tab64 HB k) ∧ dec n (tab64 HB k) ∈ H0 (sig0 n)) (hx : PP n 4 x) :

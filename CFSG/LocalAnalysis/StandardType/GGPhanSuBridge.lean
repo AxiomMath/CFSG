@@ -21,12 +21,6 @@ theorem coe_suidGLMap {K K' : Type*} [Field K] [Field K'] (e : K ≃+* K') {n : 
       (A : Matrix (Fin n) (Fin n) K).map e :=
   rfl
 
-theorem conjTr_map_ringEquiv {K K' : Type*} [Field K] [Field K'] {σ : K ≃+* K}
-    {σ' : K' ≃+* K'} (e : K ≃+* K') (he : ∀ c, e (σ c) = σ' (e c)) {n : ℕ}
-    (A : Matrix (Fin n) (Fin n) K) : conjTr σ' (A.map e) = (conjTr σ A).map e := by
-  ext i j
-  simp [conjTr, he]
-
 theorem suidGLMap_mem_SUid {K K' : Type*} [Field K] [Field K'] {σ : K ≃+* K} {σ' : K' ≃+* K'}
     (e : K ≃+* K') (he : ∀ c, e (σ c) = σ' (e c)) {n : ℕ} {A : GL (Fin n) K}
     (hA : A ∈ SUid σ n) : suidGLMap e n A ∈ SUid σ' n := by
@@ -35,7 +29,7 @@ theorem suidGLMap_mem_SUid {K K' : Type*} [Field K] [Field K'] {σ : K ≃+* K} 
   · rw [coe_suidGLMap, show (A : Matrix (Fin n) (Fin n) K).map e =
         (e : K →+* K').mapMatrix (A : Matrix (Fin n) (Fin n) K) from rfl, ← RingHom.map_det, hdet,
         map_one]
-  · rw [coe_suidGLMap, conjTr_map_ringEquiv e he, ← Matrix.map_mul, hiso,
+  · rw [coe_suidGLMap, StandardType.RCKRP.rckRPht_conjTr_map e he, ← Matrix.map_mul, hiso,
       Matrix.map_one _ (map_zero e) (map_one e)]
 
 @[expose] noncomputable def suidCongr {K K' : Type*} [Field K] [Field K'] {σ : K ≃+* K}

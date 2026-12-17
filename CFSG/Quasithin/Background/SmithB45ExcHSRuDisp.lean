@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.SmithB45ExcEngine
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -10,18 +11,9 @@ open CFSG.QuasithinUnique.Setup CFSG.QuasithinUnique.Setup.X1 CFSG.Quasithin.B45
 
 variable {W : Type} [CommGroup W]
 
-theorem fixV_map_conj (E : Subgroup (MulAut W)) (g : MulAut W) :
-    fixV (E.map (MulAut.conj g).toMonoidHom) = (fixV E).map (g : W ≃* W).toMonoidHom :=
-  fixV_map_conj_eq E g
-
-theorem index_fixV_map_conj (E : Subgroup (MulAut W)) (g : MulAut W) :
-    (fixV (E.map (MulAut.conj g).toMonoidHom)).index = (fixV E).index := by
-  rw [fixV_map_conj]
-  exact Subgroup.index_map_equiv (fixV E) (g : W ≃* W)
-
 theorem index_fixV_sup_conj_le [Finite W] (E : Subgroup (MulAut W)) (g : MulAut W) :
     (fixV (E ⊔ E.map (MulAut.conj g).toMonoidHom)).index ≤ (fixV E).index ^ 2 := by
-  rw [fixV_sup, sq]
+  rw [LocalAnalysis.RankThreeUC.fixV_sup_RT, sq]
   calc (fixV E ⊓ fixV (E.map (MulAut.conj g).toMonoidHom)).index
       ≤ (fixV E).index * (fixV (E.map (MulAut.conj g).toMonoidHom)).index :=
         Subgroup.index_inf_le
@@ -32,7 +24,7 @@ theorem index_fixV_zpowers_le_sq [Finite W] {E : Subgroup (MulAut W)} {g y : Mul
     (fixV (Subgroup.zpowers y)).index ≤ (fixV E).index ^ 2 := by
   refine le_trans ?_ (index_fixV_sup_conj_le E g)
   apply Subgroup.index_antitone
-  apply fixV_anti
+  apply LocalAnalysis.UniquenessCase.PartTwo.s16t_blk_fixV_anti
   rw [Subgroup.zpowers_le]
   exact hy
 
@@ -45,7 +37,7 @@ theorem card_le_index_sq_of_le_sup [Finite W] {L E : Subgroup (MulAut W)} (hirr 
     Nat.card W ≤ (fixV E).index ^ 2 := by
   have hbot : fixV (E ⊔ E.map (MulAut.conj g).toMonoidHom) = ⊥ := by
     rw [eq_bot_iff, ← fixV_eq_bot_of_irr hirr hL]
-    exact fixV_anti hLE
+    exact LocalAnalysis.UniquenessCase.PartTwo.s16t_blk_fixV_anti hLE
   have h := index_fixV_sup_conj_le E g
   rwa [hbot, Subgroup.index_bot] at h
 
@@ -54,14 +46,12 @@ section Quad
 variable (hW : ∀ w : W, w * w = 1)
 include hW
 
-theorem inv_eq_self (w : W) : w⁻¹ = w := inv_eq_of_mul_eq_one_right (hW w)
-
 theorem disp_fixed_of_sq {d : MulAut W} (hd : d * d = 1) (w : W) :
     d (dispHom d w) = dispHom d w := by
   have hdd : d (d w) = w := by
     have := congrArg (fun x : MulAut W => x w) hd
     simpa only [MulAut.mul_apply, MulAut.one_apply] using this
-  rw [dispHom_apply, map_mul, map_inv, hdd, inv_eq_self hW, inv_eq_self hW, mul_comm]
+  rw [dispHom_apply, map_mul, map_inv, hdd, inv_eq_self_of_sq_one hW, inv_eq_self_of_sq_one hW, mul_comm]
 
 omit hW in
 theorem disp_fixed_of_comm {c d : MulAut W} (hcd : c * d = d * c)
@@ -90,7 +80,7 @@ omit hW in
 theorem disp_mem_fixV_of_fix {c y : MulAut W} (hyc : y * c = c * y)
     (hfix : ∀ w : W, y (dispHom c w) = dispHom c w) (w : W) :
     dispHom y w ∈ fixV (Subgroup.zpowers c) := by
-  rw [mem_fixV_zpowers]
+  rw [Vol2.Ch10.SecB.KL7.mem_fixV_zp]
   have h1 := hfix w
   rw [apply_disp_of_comm hyc, dispHom_apply, dispHom_apply] at h1
   have h2 : c (y w) = c w * w⁻¹ * y w := by
@@ -110,12 +100,12 @@ theorem index_fixV_le_card_fixV [Finite W] {E : Subgroup (MulAut W)} (hEel : IsE
   have hfixE : fixV E = fixV (Subgroup.zpowers d) := fixV_eq_of_index_le hd hdisp
   have hdE : ∀ w : W, dispHom d w ∈ fixV E := by
     intro w
-    rw [hfixE, mem_fixV_zpowers]
+    rw [hfixE, Vol2.Ch10.SecB.KL7.mem_fixV_zp]
     exact disp_fixed_of_sq hW hd2 w
   have hcd : c * d = d * c := hEel.1 c hc d hd
   have hcE : ∀ w : W, dispHom c w ∈ fixV E := by
     intro w
-    rw [hfixE, mem_fixV_zpowers]
+    rw [hfixE, Vol2.Ch10.SecB.KL7.mem_fixV_zp]
     exact disp_fixed_of_comm hcd (fun v => hdE v c hc) w
   set y := g * e * g⁻¹ * e' with hy
   have hginv : g⁻¹ * c = c * g⁻¹ := by

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGD5Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 
 public section
 
@@ -42,7 +43,7 @@ private lemma lup10ci_linearIndependent_of_dual
   simpa [c', hi] using this
 
 private lemma lup10ci_D5_matrix :
-    (CartanMatrix.D 5).map (Int.cast : ℤ → ZMod 3) =
+    ((CartanMatrix.D 5).submatrix Fin.rev Fin.rev).map (Int.cast : ℤ → ZMod 3) =
       !![2, 2, 0, 0, 0;
          2, 2, 2, 0, 0;
          0, 2, 2, 2, 2;
@@ -51,38 +52,26 @@ private lemma lup10ci_D5_matrix :
   ext i j
   fin_cases i <;> fin_cases j <;> decide
 
-private lemma lup10ci_D5_det : ((CartanMatrix.D 5).map (Int.cast : ℤ → ZMod 3)).det ≠ 0 := by
-  rw [lup10ci_D5_matrix]
-  have hBA : (!![1, 1, 1, 2, 2;
-                 1, 2, 2, 1, 1;
-                 1, 2, 0, 0, 0;
-                 2, 1, 0, 2, 0;
-                 2, 1, 0, 0, 2] : Matrix (Fin 5) (Fin 5) (ZMod 3)) *
-             (!![2, 2, 0, 0, 0;
-                2, 2, 2, 0, 0;
-                0, 2, 2, 2, 2;
-                0, 0, 2, 2, 0;
-                0, 0, 2, 0, 2] : Matrix (Fin 5) (Fin 5) (ZMod 3)) = 1 := by
-    decide
-  exact Matrix.det_ne_zero_of_left_inverse hBA
-
 theorem lup10d_caseI {G : Type} [Group G] {p : ℕ} [Fact p.Prime] {Bs : Subgroup G}
     {x y : G} {L H : Subgroup G} (M : GGQTwoAmbModel p Bs x y L H) (e : Fin 5 ≃ M.ι)
-    (hecart : ∀ i j, M.cartan (e i) (e j) = CartanMatrix.D 5 i j) (he0 : M.a = e 0)
+    (hecart : ∀ i j, M.cartan (e i) (e j) = (CartanMatrix.D 5).submatrix Fin.rev Fin.rev i j)
+    (he0 : M.a = e 0)
     (hV : Submodule.span (ZMod p)
       (insert M.xV (Set.range fun i : {k // k ≠ M.a} => M.coroot i)) = ⊤)
     (hp : p = 3) : M.toLin.Basis := by
   subst hp
   classical
-  let A : Matrix (Fin 5) (Fin 5) (ZMod 3) := (CartanMatrix.D 5).map (Int.cast : ℤ → ZMod 3)
+  let A : Matrix (Fin 5) (Fin 5) (ZMod 3) :=
+    ((CartanMatrix.D 5).submatrix Fin.rev Fin.rev).map (Int.cast : ℤ → ZMod 3)
   have hdet : A.det ≠ 0 := by
     dsimp [A]
-    exact lup10ci_D5_det
+    exact ggQ2NbG_D5_det
   have hpairA : ∀ k l : Fin 5, M.root (e k) (M.coroot (e l)) = A k l := by
     intro k l
     rw [M.pairing]
     dsimp [A]
     rw [hecart]
+    rfl
   have hind : LinearIndependent (ZMod 3) (fun l : Fin 5 => M.coroot (e l)) :=
     lup10ci_linearIndependent_of_dual hdet hpairA
   have hind' : LinearIndependent (ZMod 3) M.coroot := by

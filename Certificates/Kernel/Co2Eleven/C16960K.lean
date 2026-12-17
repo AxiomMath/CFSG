@@ -4,8 +4,8 @@ public import Certificates.Kernel.Co2Eleven.Data7
 public import Certificates.Kernel.SporSch.Co2M.Seeds
 public import Certificates.Data.Kernel.Co2Eleven
 public import CFSG.Certificates.Kernel.Spor.SlpMatSound
-public import Certificates.Data.Kernel.RangeSplit
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Init.Data.List.Basic
 
 public section
 
@@ -13,7 +13,7 @@ set_option maxRecDepth 400000
 
 namespace CertificateChecks.KernelCo2Eleven
 
-open CFSG.KC.Co2Eleven CertificateChecks.KernelSporSch.Co2M CFSG.KC.RangeSplit
+open CFSG.KC.Co2Eleven CertificateChecks.KernelSporSch.Co2M
 
 @[expose] noncomputable def wcK7 : List (List Nat) := chunkK WN7 WF7
 
@@ -49,7 +49,7 @@ theorem letters7_c3 : ((((List.range wsK7.length).drop 80).drop 80).drop 80).all
 
 theorem letters7_k : lettersK (AP 0) (AP 1) WV7 WVI7 wsK7 = true := by
   unfold lettersK
-  exact andT letters7_h (all_cut (List.range wsK7.length) 80 letters7_c0 (all_cut ((List.range wsK7.length).drop 80) 80 letters7_c1 (all_cut (((List.range wsK7.length).drop 80).drop 80) 80 letters7_c2 (letters7_c3))))
+  exact Bool.and_intro letters7_h (CFSG.all_of_take_drop (List.range wsK7.length) 80 letters7_c0 (CFSG.all_of_take_drop ((List.range wsK7.length).drop 80) 80 letters7_c1 (CFSG.all_of_take_drop (((List.range wsK7.length).drop 80).drop 80) 80 letters7_c2 (letters7_c3))))
 
 theorem levels7_k : levelsK WV7 WVI7 R7 chainW7 3 4 7 SZ7 = true := by decide +kernel
 

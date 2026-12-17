@@ -1,28 +1,11 @@
 module
 
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
 namespace CFSG.Quasithin.H13.F431.U42Aut
-
-theorem normalizer_of_conj_le {X : Type*} [Group X] [Finite X] {S : Subgroup X} {x : X}
-    (h : ∀ s ∈ S, x * s * x⁻¹ ∈ S) : x ∈ Subgroup.normalizer (S : Set X) := by
-  let f : ↥S → ↥S := fun s => ⟨x * (s : X) * x⁻¹, h s s.2⟩
-  have hinj : Function.Injective f := by
-    intro a b hab
-    apply Subtype.ext
-    have h : x * (a : X) * x⁻¹ = x * (b : X) * x⁻¹ := congrArg Subtype.val hab
-    simpa using h
-  have hsurj : Function.Surjective f := Finite.injective_iff_surjective.mp hinj
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨fun hy => h y hy, fun hy => ?_⟩
-  obtain ⟨s, hs⟩ := hsurj ⟨x * y * x⁻¹, hy⟩
-  have hs' : x * (s : X) * x⁻¹ = x * y * x⁻¹ := congrArg Subtype.val hs
-  have : (s : X) = y := by simpa using hs'
-  rw [← this]
-  exact s.2
 
 theorem burnside_fusion {X : Type*} [Group X] [Finite X] {p : ℕ}
     [Fact p.Prime] (S : Sylow p X) {W : Subgroup X} (hWS : W ≤ S)
@@ -72,9 +55,9 @@ theorem burnside_fusion {X : Type*} [Group X] [Finite X] {p : ℕ}
     rw [← hr, Sylow.coe_subgroup_smul]
     exact Subgroup.smul_mem_pointwise_smul x (MulAut.conj r) _ hx
   have hrN : r ∈ Subgroup.normalizer (W : Set X) :=
-    normalizer_of_conj_le (hweak r fun a ha => hS a (hWR a ha))
+    mem_normalizer_of_forall (hweak r fun a ha => hS a (hWR a ha))
   have hrcgN : r * ((c : X) * g) ∈ Subgroup.normalizer (W : Set X) := by
-    apply normalizer_of_conj_le
+    apply mem_normalizer_of_forall
     apply hweak
     intro a ha
     have := hS _ (hcgR a ha)

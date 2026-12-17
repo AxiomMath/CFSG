@@ -16,12 +16,9 @@ open scoped Pointwise
 
 attribute [local irreducible] tvIdxTab tvTab tvImg tvList dualIdx
 
-theorem swapPlanesCheck_holds : chkSwapPlanes = true :=
-  Certificates.certificate38605
-
 theorem swapPlanes_parts {i : ℕ} (hi : i < 1395) :
     dualIdx i < 1395 ∧ maskArr[dualIdx i]! = annArr[i]! ∧ annArr[dualIdx i]! = maskArr[i]! := by
-  have h := swapPlanesCheck_holds
+  have h := CertificateChecks.Batch38605.swapPlanesCheck_holds_0
   simp only [chkSwapPlanes, List.all_eq_true, List.mem_range, Bool.and_eq_true,
     decide_eq_true_eq, beq_iff_eq] at h
   obtain ⟨⟨h1, h2⟩, h3⟩ := h i hi

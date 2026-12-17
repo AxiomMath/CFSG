@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.LevelLieU6Nine
 import CFSG.LocalAnalysis.GLTheoremA.S4.Lemma49i
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.LevelLieU6Diag
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -55,9 +56,9 @@ theorem downLe_S6_of (hk : kLevel 3 S6 ≤ 2) : DownLe 3 2 S6 := by
 theorem bridge_u6two_stated {S : Type} [Group S] {q : TauCeti.PrimePower}
     (hv : (TauCeti.LieTypeIndex.twistedA 5 q).Valid) (hq : q.card = 2)
     (e : S ≃* TauCeti.ValidLieTypeIndex.Group ⟨.twistedA 5 q, hv⟩) : Nonempty (S ≃* S6) := by
-  obtain ⟨h1, h2⟩ := primePower_eq_of_card_eq Nat.prime_two (s := 1) (by norm_num)
+  obtain ⟨h1, h2⟩ := primePower_eq_of_card_pow Nat.prime_two (s := 1) (by norm_num)
     (hq.trans (by norm_num))
-  have hm := lieModel_twistedA' 5 q hv e
+  have hm := lieModel_twistedA_pp 5 q hv e
   rw [h1, h2] at hm
   obtain ⟨-, K, _, _, hK, ⟨e'⟩⟩ := hm.statedClassicalModel (by decide)
   have : Fintype K := Fintype.ofFinite K
@@ -81,7 +82,7 @@ theorem kdLieRowU6Two_holds : KDLieRowU6Two := by
       (show (3 : ℕ) = 3 ∧ q.card = 2 from ⟨rfl, hq⟩), ⟨MulEquiv.refl _⟩⟩
   have hk : kLevel 3 LevelLieU6.S6 ≤ 2 := by
     rw [← kLevel_congr 3 e]
-    exact LevelLieU.kLevel_le_two_of_k2 hk2
+    exact lieRowL3_kLevel_le_two hk2
   exact downLe_of_mulEquiv e.symm (LevelLieU6.downLe_S6_of hk)
 
 end CFSG.LocalAnalysis.GLTheoremA

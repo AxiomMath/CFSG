@@ -8,6 +8,7 @@ public import TauCeti.LinearAlgebra.BilinearForm.SymplecticBasis
 public import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Basis
 public import CFSG.ClassicalGroups.Orthogonal.ProjectiveSimple
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalReflectionSplitting
+import CFSG.TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Basis
 
 public section
 
@@ -24,19 +25,6 @@ theorem basis_J_eq_spJ {m : ℕ} : Matrix.J (Fin m) K = spJ m K := by
   ext i j
   rcases i with i | i <;> rcases j with j | j <;>
     simp [Matrix.J, spJ, Matrix.one_apply, CharTwo.neg_eq]
-
-omit [Finite K] [CharP K 2] [FiniteDimensional K W] in
-theorem basis_toGL_mulVec_equivFun {ι : Type} [Fintype ι] [DecidableEq ι]
-    (b : Module.Basis ι K W) (f : W ≃ₗ[K] W) (w : W) :
-    Matrix.mulVec (b.toGL f : Matrix ι ι K) (b.equivFun w) = b.equivFun (f w) := by
-  have h1 : (Matrix.GeneralLinearGroup.toLin' b (b.toGL f)).toLinearEquiv w = f w := by
-    rw [Module.Basis.toLin'_toGL]
-    rfl
-  rw [Matrix.GeneralLinearGroup.toLin'_apply] at h1
-  apply b.equivFun.symm.injective
-  rw [LinearEquiv.symm_apply_apply, Module.Basis.equivFun_symm_apply, ← h1,
-    Fintype.linearCombination_apply]
-  rfl
 
 omit [Finite K] [CharP K 2] [FiniteDimensional K W] in
 theorem basis_equivFun_symm_plus {n : ℕ} (b : Module.Basis (Fin n ⊕ Fin n) K W)
@@ -79,13 +67,13 @@ theorem exists_basis_range_symp (F : LinearMap.BilinForm K W) (hnd : F.Nondegene
       have hg' : ∀ u w, F (g u) (g w) = F u w := hg
       obtain ⟨u, rfl⟩ := b.equivFun.surjective x
       obtain ⟨w, rfl⟩ := b.equivFun.surjective y
-      rw [basis_toGL_mulVec_equivFun, basis_toGL_mulVec_equivFun, ← hG, ← hG]
+      rw [toGL_mulVec_equivFun, toGL_mulVec_equivFun, ← hG, ← hG]
       exact hg' u w
     · intro h
       change ∀ u w, F (g u) (g w) = F u w
       intro u w
       have h' := h (b.equivFun u) (b.equivFun w)
-      rw [basis_toGL_mulVec_equivFun, basis_toGL_mulVec_equivFun, ← hG, ← hG] at h'
+      rw [toGL_mulVec_equivFun, toGL_mulVec_equivFun, ← hG, ← hG] at h'
       exact h'
 
 omit [Finite K] [CharP K 2] [FiniteDimensional K W] in
@@ -104,14 +92,14 @@ theorem range_comp_eq_statedOmega {ι : Type} [Fintype ι] [DecidableEq ι]
       have hg' : ∀ x, Qf (g x) = Qf x := hg
       obtain ⟨w, rfl⟩ := b.equivFun.surjective v
       rw [← hQ', ← hQ']
-      simp only [basis_toGL_mulVec_equivFun, LinearEquiv.symm_apply_apply]
+      simp only [toGL_mulVec_equivFun, LinearEquiv.symm_apply_apply]
       exact hg' w
     · intro h
       change ∀ x, Qf (g x) = Qf x
       intro x
       have h' := h (b.equivFun x)
       rw [← hQ', ← hQ'] at h'
-      simp only [basis_toGL_mulVec_equivFun, LinearEquiv.symm_apply_apply] at h'
+      simp only [toGL_mulVec_equivFun, LinearEquiv.symm_apply_apply] at h'
       exact h'
   have hset_eq : {A : GL ι K | ∀ v : ι → K, Q' (Matrix.mulVec (A : Matrix ι ι K) v) = Q' v} =
       ((orthSubgroup Qf).map b.toGL.toMonoidHom : Set (GL ι K)) := by

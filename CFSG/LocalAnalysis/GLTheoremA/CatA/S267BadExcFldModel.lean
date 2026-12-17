@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267BadExcFldLayer
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.H81A3UniAut
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267BadExcFldBase
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267ModelGenB
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -60,18 +61,6 @@ theorem frameHom_conj_frameSL2 (x : Fin (frameSize τ) → Multiplicative (ZMod 
 
 end Conj
 
-theorem map_uSL_ringEquiv (σ : K ≃+* K) (c : K) :
-    Matrix.SpecialLinearGroup.map σ.toRingHom (uSL c) = uSL (σ c) := by
-  refine Subtype.ext ?_
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [coe_uSL]
-
-theorem map_vSL_ringEquiv (σ : K ≃+* K) (c : K) :
-    Matrix.SpecialLinearGroup.map σ.toRingHom (vSL c) = vSL (σ c) := by
-  refine Subtype.ext ?_
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [coe_vSL]
-
 theorem map_HSL_neg_one_ringEquiv (σ : K ≃+* K) :
     Matrix.SpecialLinearGroup.map σ.toRingHom (HSL (-1)) = HSL (-1) := by
   refine Subtype.ext ?_
@@ -127,7 +116,7 @@ theorem modelBGen_frame [Finite K] (hτ : τ = .F4 ∨ τ = .E6 ∨ τ = .E7 ∨
   have eJ : ↥J ≃* ↥(rootSpan τ K (perpRoots τ)) :=
     Subgroup.subgroupOfEquivOfLe (rootSpan_le_adjointGroup K _)
   have hJXq : CFSG.Open.IsQuasisimple ↥J :=
-    CFSG.LocalAnalysis.GLTheoremA.KD264Gen.Co15.isQuasisimple_of_equiv eJ.symm hJq
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv eJ.symm hJq
   have hpJX : p ∣ Nat.card ↥J := by rw [Nat.card_congr eJ.toEquiv]; exact hpJ
   have hfac0 : ∀ s, ∀ j ∈ rootSpan τ K (perpRoots τ),
       ((frameFactor (τ := τ) (K := K) hA₀p i₀ s : X) : ModGL τ K) * j =
@@ -138,7 +127,7 @@ theorem modelBGen_frame [Finite K] (hτ : τ = .F4 ∨ τ = .E6 ∨ τ = .E7 ∨
     rw [ht, coe_frameSL2_frame0 hτ, ← rootTorusSL2_highRoot hτ]
     rfl
   have htcomm : ∀ B : SL2 K, frameSL2 τ K i₀ B * t = t * frameSL2 τ K i₀ B := fun B => by
-    rw [ht, ← map_mul, ← map_mul, HSL_neg_one_mul_comm]
+    rw [ht, ← map_mul, ← map_mul, ClassicalInvolution.ModelFacts.E7Model.HSL_neg_one_mul]
   refine ⟨?_, hout, A, A₁, J, t, ?_, ?_, ?_, ?_, ?_, ?_, ?_, map_perpJ_entrywiseAdjointAut σ, ?_,
     glaPLayer_perpJ_inf_fix_ne_bot hτ hK2 hp hp2 σ hpK0, ?_, ?_, ?_, ?_, ?_⟩
   ·
@@ -158,7 +147,7 @@ theorem modelBGen_frame [Finite K] (hτ : τ = .F4 ∨ τ = .E6 ∨ τ = .E7 ∨
           zero_mul]
       rw [this, map_one]
   ·
-    rw [hA, card_range_of_injective' hEinj, Nat.card_pi, card_multiplicative_zmod,
+    rw [hA, card_range_eq_of_injective hEinj, Nat.card_pi, card_multiplicative_zmod,
       Finset.prod_const, Finset.card_univ, Fintype.card_fin]
   ·
     intro a ha
@@ -175,7 +164,7 @@ theorem modelBGen_frame [Finite K] (hτ : τ = .F4 ∨ τ = .E6 ∨ τ = .E7 ∨
   ·
     have hinj : Function.Injective (frameFactor (τ := τ) (K := K) hA₀p i₀) :=
       (frameSL2_injective i₀).comp (sl2PowHom_injective hA₀)
-    rw [hA₁, card_range_of_injective' hinj, card_multiplicative_zmod]
+    rw [hA₁, card_range_eq_of_injective hinj, card_multiplicative_zmod]
   ·
     refine CFSG.LocalAnalysis.GLTheoremA.KD264Gen.Co15.glaPComponent_subgroupOf _ hp _
       (rootSpan_le_adjointGroup K _) ?_ ?_ hJq hpJ
@@ -278,7 +267,7 @@ theorem modelBGen_frame [Finite K] (hτ : τ = .F4 ∨ τ = .E6 ∨ τ = .E7 ∨
     simp [coe_HSL] at h3
     exact hK2 ((neg_one_eq_one_iff (R := K)).1 h3)
   ·
-    rw [ht, ← map_pow, HSL_pow, show ((-1 : Kˣ) ^ 2) = 1 by norm_num, HSL_one, map_one]
+    rw [ht, ← map_pow, RankThree.PartTwo.Sec11.KS11Lie6Proof.HSL_pow_units, show ((-1 : Kˣ) ^ 2) = 1 by norm_num, LieType.Chevalley.HSL_one, map_one]
   ·
     intro j hj
     rw [Subgroup.mem_centralizer_singleton_iff]

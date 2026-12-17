@@ -3,6 +3,8 @@ module
 public import CFSG.LieType.SemisimpleCentralizers.HeldLang
 public import CFSG.CharacterTheory.Semidihedral.FixedFieldData
 public import CFSG.ClassicalGroups.Unitary.Finite
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public section
 
@@ -104,15 +106,6 @@ theorem coe_barFix (x : fixField σ) : ((barFix σ bar hcomm hbb x : fixField σ
 
 end Bar
 
-theorem pow_apply_of_frobenius' {F : Type} [Field F] {p : ℕ} {φ : F ≃+* F} (hφ : ∀ x, φ x = x ^ p) :
-    ∀ (k : ℕ) (x : F), (φ ^ k) x = x ^ p ^ k := by
-  intro k
-  induction k with
-  | zero => intro x; simp
-  | succ k ih =>
-    intro x
-    rw [pow_succ, RingAut.mul_apply, hφ, ih, ← pow_mul, pow_succ, mul_comm]
-
 theorem even_and_eq_pow_of_involution {F : Type} [Field F] {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f)
     (hK : Nat.card F = p ^ f) {τ : F ≃+* F} (hτ : τ ≠ 1) (hττ : τ * τ = 1) :
     Even f ∧ ∀ x, τ x = x ^ p ^ (f / 2) := by
@@ -137,7 +130,7 @@ theorem even_and_eq_pow_of_involution {F : Type} [Field F] {p f : ℕ} (hp : p.P
     · nlinarith
   rw [hc1, mul_one] at hc
   refine ⟨⟨k, by omega⟩, fun x => ?_⟩
-  rw [pow_apply_of_frobenius' hφ, show f / 2 = k by omega]
+  rw [pow_apply_eq_pow_of_frobenius hφ, show f / 2 = k by omega]
 
 theorem exists_barFix_eq {p e : ℕ} (hp : p.Prime) (he : 1 ≤ e) (hK : Nat.card K = p ^ e)
     {σ bar : K ≃+* K} (hbar : IsUnitaryInvolution bar) (hcomm : ∀ x, σ (bar x) = bar (σ x))

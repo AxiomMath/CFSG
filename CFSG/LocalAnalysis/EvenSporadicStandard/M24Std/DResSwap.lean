@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.DResProd
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.LayerD3Alt8
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 

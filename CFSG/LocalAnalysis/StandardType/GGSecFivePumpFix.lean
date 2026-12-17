@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveRest
 import CFSG.LocalAnalysis.StandardType.GGSpJoinReflPairing
 import CFSG.LocalAnalysis.StandardType.GGCoxeterLabelAut
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -15,14 +16,9 @@ private def parD (k : ℕ) (hk : 4 ≤ k) (i : Fin k) : Fin k :=
 
 private def depthD (k : ℕ) (i : Fin k) : ℕ := if i.val = k - 1 then k - 2 else i.val
 
-private theorem hslD (k : ℕ) (i j : Fin k) (hij : i ≠ j) :
-    CartanMatrix.D k i j = 0 ∨ CartanMatrix.D k i j = -1 := by
-  rw [← cartanD_eq]
-  simp only [cartanD, Matrix.of_apply, ite_eq_right hij]
-  split_ifs <;> simp
-
 private theorem hparD (k : ℕ) (hk : 4 ≤ k) (i j : Fin k) (hij : i ≠ j) :
-    CartanMatrix.D k i j = -1 ↔ ((i ≠ ⟨0, by omega⟩ ∧ parD k hk i = j) ∨
+    (CartanMatrix.D k).submatrix Fin.rev Fin.rev i j = -1 ↔
+      ((i ≠ ⟨0, by omega⟩ ∧ parD k hk i = j) ∨
       (j ≠ ⟨0, by omega⟩ ∧ parD k hk j = i)) := by
   obtain ⟨i, hi⟩ := i
   obtain ⟨j, hj⟩ := j
@@ -63,7 +59,7 @@ theorem ggWeylD_eq_one_of_fixed {G : Type} [Group G] [Finite G] {p : ℕ} (hp : 
   have : Finite V := Finite.of_equiv _ (Additive.ofMul.trans ιV.toEquiv)
   have : Module.Finite (ZMod p) V := Module.Finite.of_finite
   obtain ⟨e, h, α, hα, hrefl, hP⟩ := SpJoinRefl.exists_cartan_pairing_of_weylOfType hp2 hNT
-    (ggIntCartan_D k) (hslD k) (parD k hk) ⟨0, by omega⟩ (depthD k) (hparD k hk) (hdepthD k hk)
+    (ggIntCartan_D k) (SpJoinRefl.pr_D_hsl k) (parD k hk) ⟨0, by omega⟩ (depthD k) (hparD k hk) (hdepthD k hk)
     hW hind ιV
   have hdim : Module.finrank (ZMod p) V = k := by
     have h1 : Nat.card Bs = p ^ Module.finrank (ZMod p) V := by
@@ -78,7 +74,7 @@ theorem ggWeylD_eq_one_of_fixed {G : Type} [Group G] [Finite G] {p : ℕ} (hp : 
     refine (smul_eq_zero.mp h1).resolve_right fun h0 => ?_
     have h2 := hα i
     rw [h0, map_zero] at h2
-    exact zmod_two_ne_zero hp2 h2.symm
+    exact two_ne_zero_of_ne_two hp2 h2.symm
   by_contra hb1
   have hv0 : ιV (Additive.ofMul b) ≠ 0 := fun h0 =>
     hb1 (ofMul_eq_zero.mp (ιV.injective (h0.trans (map_zero ιV).symm)))
@@ -87,8 +83,9 @@ theorem ggWeylD_eq_one_of_fixed {G : Type} [Group G] [Finite G] {p : ℕ} (hp : 
     rw [Submodule.span_singleton_le_iff_mem, LinearMap.mem_ker]
     exact hαv i
   obtain ⟨h', α', hP'⟩ := quot_pairing h α S hS
-  have hle := SpJoinRefl.le_finrank_of_cartanD hp2 (by omega : 2 ≤ k) h' α' fun i j =>
-    (hP' i j).trans (hP i j)
+  have hle := SpJoinRefl.le_finrank_of_cartanD hp2 (by omega : 2 ≤ k) (h' ∘ Fin.rev)
+    (α' ∘ Fin.rev) fun i j => by
+      simp only [Function.comp_apply, hP', hP, Matrix.submatrix_apply, Fin.rev_rev]
   have hq := Submodule.finrank_quotient_add_finrank S
   rw [finrank_span_singleton hv0, hdim] at hq
   omega

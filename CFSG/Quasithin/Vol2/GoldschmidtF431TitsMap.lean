@@ -15,14 +15,6 @@ section Map
 variable {Mb : Type u} [Group Mb] {Mb' : Type v} [Group Mb'] (θ : Mb ≃* Mb')
   {T M1 M2 : Subgroup Mb} {z t : Mb}
 
-theorem isConj_map_iff {a b : Mb} : IsConj (θ a) (θ b) ↔ IsConj a b := by
-  rw [isConj_iff, isConj_iff]
-  constructor
-  · rintro ⟨c, hc⟩
-    exact ⟨θ.symm c, θ.injective (by simpa using hc)⟩
-  · rintro ⟨c, hc⟩
-    exact ⟨θ c, by simpa using congrArg θ hc⟩
-
 theorem InvStep.map {i j : Mb} (h : InvStep T M1 M2 i j) :
     InvStep (T.map θ.toMonoidHom) (M1.map θ.toMonoidHom) (M2.map θ.toMonoidHom) (θ i) (θ j) := by
   obtain ⟨hi, hj, c, hc, rfl⟩ := h
@@ -37,21 +29,6 @@ theorem reflTransGen_invStep_map {i j : Mb} (h : Relation.ReflTransGen (InvStep 
   induction h with
   | refl => exact Relation.ReflTransGen.refl
   | tail _ hs ih => exact ih.tail (hs.map θ)
-
-theorem map_centralizer_singleton (a : Mb) :
-    Subgroup.centralizer ({θ a} : Set Mb') =
-      (Subgroup.centralizer ({a} : Set Mb)).map θ.toMonoidHom := by
-  ext x
-  rw [Subgroup.mem_map]
-  constructor
-  · intro hx
-    refine ⟨θ.symm x, ?_, by simp⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq] at hx ⊢
-    apply θ.injective
-    simpa using hx
-  · rintro ⟨y, hy, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq] at hy ⊢
-    simpa using congrArg θ hy
 
 theorem F431LieI.map (D : F431LieI T M1 M2 z t) :
     F431LieI (T.map θ.toMonoidHom) (M1.map θ.toMonoidHom) (M2.map θ.toMonoidHom) (θ z) (θ t) where
@@ -70,20 +47,20 @@ theorem F431LieI.map (D : F431LieI T M1 M2 z t) :
   t_mem := Subgroup.mem_map_of_mem _ D.t_mem
   hz := (orderOf_injective θ.toMonoidHom θ.injective z).trans D.hz
   ht := (orderOf_injective θ.toMonoidHom θ.injective t).trans D.ht
-  not_conj h := D.not_conj ((isConj_map_iff θ).1 h)
+  not_conj h := D.not_conj ((OddTranspositions.PartThree.WreathEndgame.isConj_map_iff θ).1 h)
   classes x hx := by
     have hx' : orderOf (θ.symm x) = 2 := by
       rw [← hx]
       exact (orderOf_injective θ.symm.toMonoidHom θ.symm.injective x).symm.symm
     rcases D.classes _ hx' with h | h
     · left
-      simpa using (isConj_map_iff θ).2 h
+      simpa using (OddTranspositions.PartThree.WreathEndgame.isConj_map_iff θ).2 h
     · right
-      simpa using (isConj_map_iff θ).2 h
+      simpa using (OddTranspositions.PartThree.WreathEndgame.isConj_map_iff θ).2 h
   cent_z := by
-    rw [map_centralizer_singleton, D.cent_z]
+    rw [StandardType.RootCentExc.centralizer_map_mulEquiv, D.cent_z]
   cent_t := by
-    rw [map_centralizer_singleton]
+    rw [StandardType.RootCentExc.centralizer_map_mulEquiv]
     exact Subgroup.map_mono D.cent_t
   center_T w hw hc hne := by
     obtain ⟨w₀, hw₀, rfl⟩ := Subgroup.mem_map.1 hw

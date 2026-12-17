@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.I112a
 public import CFSG.LocalAnalysis.GLTheoremA.S12.Inputs122
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I112DiagChev
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I112DiagL2
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.Defs
 
 public section
 
@@ -22,126 +24,6 @@ open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremB
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem diag_bar {X B L : Subgroup G} (hX : CFSG.Open.IsKGroup ↥X) {p : ℕ}
-    (hp : p.Prime) (hp2 : p ≠ 2) (hB : IsElemAbelian p B) (hBX : B ≤ X)
-    (hr : GLATwoLocalRank p ↥X ≤ CFSG.Open.pRank p B) (hL : GLAPComponent p X L)
-    (hnL : ¬ B ≤ Subgroup.normalizer (L : Set G)) :
-    CFSG.Open.IsKGroup (↥X ⧸ GLAPPrimeCore p ↥X) ∧
-      GLAPPrimeCore p (↥X ⧸ GLAPPrimeCore p ↥X) = ⊥ ∧ IsElemAbelian p (barX p X B) ∧
-      GLATwoLocalRank p (↥X ⧸ GLAPPrimeCore p ↥X) ≤ CFSG.Open.pRank p (barX p X B) ∧
-      GLAPComponent p ⊤ (barX p X L) ∧
-      ¬ barX p X B ≤ Subgroup.normalizer ((barX p X L : Subgroup (↥X ⧸ GLAPPrimeCore p ↥X)) :
-        Set (↥X ⧸ GLAPPrimeCore p ↥X)) := by
-  have : Fact p.Prime := ⟨hp⟩
-  set N : Subgroup ↥X := GLAPPrimeCore p ↥X with hNdef
-  have hNc : ¬ p ∣ Nat.card N :=
-    (Nat.Prime.coprime_iff_not_dvd hp).1 CFSG.pPrimeCore_coprime_card
-  have hBp : IsPGroup p B := fun g => ⟨1, by rw [pow_one]; exact Subtype.ext (hB.2 g.1 g.2)⟩
-  refine ⟨isKGroup_quotient' hX N, glaPPrimeCore_quotient_eq_bot hp,
-    isElemAbelian_barX hB, ?_, i112b_glaPComponent_of_isComponentOf
-      (glaPPrimeCore_quotient_eq_bot hp) hL.2.2.1, ?_⟩
-  · rw [rank_barX_of_isPGroup hp hBp hBX]
-    exact (glaTwoLocalRank_quotient_le hp hp2 N hNc).trans hr
-  · intro hle
-    apply hnL
-    intro b hb
-    have h1 : QuotientGroup.mk' N ⟨b, hBX hb⟩ ∈
-        Subgroup.normalizer ((barX p X L : Subgroup (↥X ⧸ N)) : Set (↥X ⧸ N)) :=
-      hle ⟨⟨b, hBX hb⟩, (Subgroup.mem_subgroupOf).2 hb, rfl⟩
-    have h2 : (⟨b, hBX hb⟩ : ↥X) ∈ (Subgroup.normalizer (L : Set G)).subgroupOf X := by
-      rw [← i112f_comap_normalizer_barX hL]
-      exact h1
-    exact (Subgroup.mem_subgroupOf).1 h2
-
-
-private theorem diag_barLayer (T : Tables112) (TL : TableL2) (TT : Tables112Types)
-    (TM : Tables112More) {X B L : Subgroup G} (hX : CFSG.Open.IsKGroup ↥X)
-    (hB : IsElemAbelian 3 B) (hBX : B ≤ X)
-    (hr : GLATwoLocalRank 3 ↥X ≤ CFSG.Open.pRank 3 B) (hL : GLAPComponent 3 X L)
-    (hnL : ¬ B ≤ Subgroup.normalizer (L : Set G)) {y : G} (hyB : y ∈ B)
-    (hyn : y ∉ Subgroup.normalizer (L : Set G)) :
-    IsSimpleGroup ↥(GLAPLayer 3 (barX 3 X (bClosure B L) ⊓ Subgroup.centralizer
-        ({QuotientGroup.mk' (GLAPPrimeCore 3 ↥X) ⟨y, hBX hyB⟩} :
-          Set (↥X ⧸ GLAPPrimeCore 3 ↥X)))) ∧
-      3 ∣ Nat.card ↥(GLAPLayer 3 (barX 3 X (bClosure B L) ⊓ Subgroup.centralizer
-        ({QuotientGroup.mk' (GLAPPrimeCore 3 ↥X) ⟨y, hBX hyB⟩} :
-          Set (↥X ⧸ GLAPPrimeCore 3 ↥X)))) ∧
-      Nonempty (↥(GLAPLayer 3 (barX 3 X (bClosure B L) ⊓ Subgroup.centralizer
-        ({QuotientGroup.mk' (GLAPPrimeCore 3 ↥X) ⟨y, hBX hyB⟩} :
-          Set (↥X ⧸ GLAPPrimeCore 3 ↥X)))) ≃*
-        (↥(barX 3 X L) ⧸ Subgroup.center ↥(barX 3 X L))) := by
-  obtain ⟨hQK, hQcore, hBel, hrankQ, hLbar, hnLQ⟩ :=
-    diag_bar hX Nat.prime_three (by norm_num) hB hBX hr hL hnL
-  obtain ⟨-, hrel, -, -, hZ9, hcase⟩ :=
-    i112v_core T TL TT TM hQK Nat.prime_three (by norm_num) hQcore hBel hrankQ hLbar hnLQ
-  have hJ : barX 3 X (bClosure B L) = i112J (barX 3 X B) (barX 3 X L) :=
-    i112f_barX_bClosure hBX hL.1
-  have hyB' : QuotientGroup.mk' (GLAPPrimeCore 3 ↥X) ⟨y, hBX hyB⟩ ∈ barX 3 X B :=
-    ⟨⟨y, hBX hyB⟩, (Subgroup.mem_subgroupOf).2 hyB, rfl⟩
-  have hyn' : QuotientGroup.mk' (GLAPPrimeCore 3 ↥X) ⟨y, hBX hyB⟩ ∉
-      Subgroup.normalizer ((barX 3 X L : Subgroup (↥X ⧸ GLAPPrimeCore 3 ↥X)) :
-        Set (↥X ⧸ GLAPPrimeCore 3 ↥X)) := by
-    intro h
-    apply hyn
-    have h2 : (⟨y, hBX hyB⟩ : ↥X) ∈ (Subgroup.normalizer (L : Set G)).subgroupOf X := by
-      rw [← i112f_comap_normalizer_barX hL]
-      exact h
-    exact (Subgroup.mem_subgroupOf).1 h2
-  have hZL : Nat.card ↥(barX 3 X L ⊓ Subgroup.centralizer
-        ((barX 3 X L : Subgroup (↥X ⧸ GLAPPrimeCore 3 ↥X)) : Set (↥X ⧸ GLAPPrimeCore 3 ↥X))) = 1 ∨
-      Nat.card ↥(barX 3 X L ⊓ Subgroup.centralizer
-        ((barX 3 X L : Subgroup (↥X ⧸ GLAPPrimeCore 3 ↥X)) :
-          Set (↥X ⧸ GLAPPrimeCore 3 ↥X))) = 3 := by
-    rw [card_center_eq]
-    rcases hcase with ⟨h1, -⟩ | ⟨h3, -⟩
-    · exact Or.inl h1
-    · exact Or.inr h3
-  have hZ : Nat.card ↥(i112J (barX 3 X B) (barX 3 X L) ⊓
-      Subgroup.centralizer (i112J (barX 3 X B) (barX 3 X L) :
-        Set (↥X ⧸ GLAPPrimeCore 3 ↥X))) < 3 ^ 3 :=
-    lt_of_le_of_lt hZ9 (by norm_num)
-  have h := i112v_layer Nat.prime_three hQcore hBel hLbar hrel hyB' hyn' hZL hZ
-  rw [hJ, inf_comm]
-  exact h
-
-private theorem diag_layer_G (T : Tables112) (TL : TableL2) (TT : Tables112Types)
-    (TM : Tables112More) {X B L : Subgroup G} (hX : CFSG.Open.IsKGroup ↥X)
-    (hB : IsElemAbelian 3 B) (hBX : B ≤ X)
-    (hr : GLATwoLocalRank 3 ↥X ≤ CFSG.Open.pRank 3 B) (hL : GLAPComponent 3 X L)
-    (hnL : ¬ B ≤ Subgroup.normalizer (L : Set G)) {y : G} (hyB : y ∈ B)
-    (hyn : y ∉ Subgroup.normalizer (L : Set G)) :
-    GLAPComponent 3 (bClosure B L ⊓ Subgroup.centralizer ({y} : Set G))
-        (GLAPLayer 3 (bClosure B L ⊓ Subgroup.centralizer ({y} : Set G))) ∧
-      Nonempty ((↥(GLAPLayer 3 (bClosure B L ⊓ Subgroup.centralizer ({y} : Set G))) ⧸
-          GLAPPrimeCore 3 ↥(GLAPLayer 3 (bClosure B L ⊓ Subgroup.centralizer ({y} : Set G)))) ≃*
-        (↥(barX 3 X L) ⧸ Subgroup.center ↥(barX 3 X L))) ∧
-      IsSimpleGroup (↥(GLAPLayer 3 (bClosure B L ⊓ Subgroup.centralizer ({y} : Set G))) ⧸
-          GLAPPrimeCore 3 ↥(GLAPLayer 3 (bClosure B L ⊓ Subgroup.centralizer ({y} : Set G)))) := by
-  have hp : (3 : ℕ).Prime := Nat.prime_three
-  have : Fact (Nat.Prime 3) := ⟨hp⟩
-  obtain ⟨hs, hdvd, ⟨e₁⟩⟩ := diag_barLayer T TL TT TM hX hB hBX hr hL hnL hyB hyn
-  have hJX : bClosure B L ≤ X := by
-    refine iSup₂_le fun b hb => ?_
-    rw [← mem_normalizer_iff_gLBConj_eq.1 (Subgroup.le_normalizer (hBX hb))]
-    exact CFSG.LocalAnalysis.GLTheoremB.gLBConj_mono b hL.1
-  have hyJ : y ∈ Subgroup.normalizer ((bClosure B L : Subgroup G) : Set G) :=
-    i112_B_le_normalizer_J (B := B) (L := L) hyB
-  have hy3 : IsPGroup 3 (Subgroup.zpowers y) := by
-    refine IsPGroup.of_card (n := 1) ?_
-    rw [Nat.card_zpowers, pow_one]
-    by_cases hy1 : y = 1
-    · exact absurd (by rw [hy1]; exact Subgroup.one_mem _) hyn
-    · exact orderOf_eq_prime (hB.2 y hyB) hy1
-  have hbar := barX_inf_centralizer hp (hBX hyB) hJX hyJ hy3
-  have hHX : bClosure B L ⊓ Subgroup.centralizer ({y} : Set G) ≤ X := inf_le_left.trans hJX
-  rw [← hbar] at hs e₁ hdvd
-  obtain ⟨hc, ⟨e₂⟩⟩ := i112v_layer_lift hp hHX hs
-  have : IsSimpleGroup ↥(GLAPLayer 3 (barX 3 X (bClosure B L ⊓
-      Subgroup.centralizer ({y} : Set G)))) := hs
-  have hO := i112v_glaPPrimeCore_eq_bot hp hdvd
-  have eQ := e₂.trans ((QuotientGroup.quotientMulEquivOfEq hO).trans QuotientGroup.quotientBot)
-  exact ⟨hc, ⟨e₂.trans ((QuotientGroup.quotientMulEquivOfEq hO).trans
-    (QuotientGroup.quotientBot.trans e₁))⟩, eQ.isSimpleGroup⟩
 
 end Layer
 
@@ -246,9 +128,9 @@ theorem i112DiagAt_holds
   obtain ⟨rfl, hall⟩ := i112StarAt_holds G p hp hp2 X B M hX hBX hB hr hM hnM
   have hcat := hall b hbB hbn K hK
   have hK' : GLAPComponent 3 (bClosure B M ⊓ Subgroup.centralizer ({b} : Set G)) K := by
-    rw [← closureIn_eq_bClosure]
+    rw [← I113.closureIn_eq_bClosure]
     exact hK
-  obtain ⟨hcomp, -, hsimp⟩ := diag_layer_G tables112_holds tableL2_unconditional
+  obtain ⟨hcomp, -, hsimp⟩ := cat_layer_G tables112_holds tableL2_unconditional
     tables112Types_holds tables112More_holds hX hB hBX hr hM hnM hbB hbn
   have hKeq : K = GLAPLayer 3 (bClosure B M ⊓ Subgroup.centralizer ({b} : Set G)) :=
     Lemma53Ns.glaPComponent_eq_of_le Nat.prime_three hK' hcomp (le_sSup hK')

@@ -4,6 +4,8 @@ public import CFSG.CGT.Foote82.T66.CitedCaseII
 public import Certificates.Certificate919101
 import CFSG.CGT.Foote82.T66.MC2Arith
 import CFSG.CGT.Foote82.T66.CertProofsOmegaSixA6Centralizer
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.RankThree.PartTwo.Sec19.SimsTheoremCOmegaBridge
 
 public section
 
@@ -155,18 +157,8 @@ private theorem isArrCode_permArr {n : ℕ} (hn : n ≤ 64) : IsArrCode (permArr
     simp only [permArr_get _ (lt_of_lt_of_le i.isLt hn), dite_eq_left i.isLt] at this
     exact this
 
-private theorem factorization_two (a m : ℕ) (hm : ¬ 2 ∣ m) : (2 ^ a * m).factorization 2 = a := by
-  have hm0 : m ≠ 0 := fun h => hm (h ▸ dvd_zero 2)
-  rw [Nat.factorization_mul (pow_ne_zero _ two_ne_zero) hm0, Finsupp.add_apply,
-    Nat.factorization_pow_self Nat.prime_two, Nat.factorization_eq_zero_of_not_dvd hm, add_zero]
-
 private theorem card_alternatingGroup_ten :
     Nat.card (alternatingGroup (Fin 10)) = 2 ^ 7 * 14175 := by
-  rw [nat_card_alternatingGroup, Nat.card_fin]
-  decide
-
-private theorem card_alternatingGroup_eight :
-    Nat.card (alternatingGroup (Fin 8)) = 2 ^ 6 * 315 := by
   rw [nat_card_alternatingGroup, Nat.card_fin]
   decide
 
@@ -176,14 +168,6 @@ private noncomputable def sylowOfCard {G : Type*} [Group G] [Finite G] {a m : �
 
 section Checks
 
-
-theorem pEnumCheck_holds : pEnumCheck () = true := Certificates.certificate919101.1
-
-theorem pAutCheck_holds : pAutCheck () = true := Certificates.certificate919101.2.1
-
-theorem qEnumCheck_holds : qEnumCheck () = true := Certificates.certificate919101.2.2.1
-
-theorem qAutCheck_holds : qAutCheck () = true := Certificates.certificate919101.2.2.2
 
 end Checks
 
@@ -238,16 +222,16 @@ private theorem closure_tPerm_le :
 
 private theorem card_closure_pGL :
     Nat.card (Subgroup.closure (pGL '' Set.Iio (genP ()).size)) = 128 := by
-  have h := pEnumCheck_holds
+  have h := CFSG.KD.SylowG2.pEnumCheck_ok
   simp only [pEnumCheck, Bool.and_eq_true, beq_iff_eq] at h
   rw [card_closure_eq_of_enumOK isArrCode_glCode genP_get h.1, h.2]
 
 theorem exists_sylow_orthogonalMinus :
     ∃ (P : Sylow 2 ↥(orthogonalMinus 2 (ZMod 2) 1 1)) (Q : Sylow 2 ↥(alternatingGroup (Fin 10))),
       Nonempty (↥P ≃* ↥Q) := by
-  have haut := pAutCheck_holds
+  have haut := CFSG.KD.SylowG2.pAutCheck_ok
   simp only [pAutCheck] at haut
-  have henum := pEnumCheck_holds
+  have henum := CFSG.KD.SylowG2.pEnumCheck_ok
   simp only [pEnumCheck, Bool.and_eq_true, beq_iff_eq] at henum
   obtain ⟨φ, hφ, hmem⟩ := exists_hom_of_autOK isArrCode_glCode (isArrCode_permArr (by norm_num))
     genP_get genT_get henum.1 haut
@@ -343,16 +327,16 @@ private theorem closure_uPerm_le :
 
 private theorem card_closure_qGL :
     Nat.card (Subgroup.closure (qGL '' Set.Iio (genQ ()).size)) = 64 := by
-  have h := qEnumCheck_holds
+  have h := CFSG.KD.SylowG2.qEnumCheck_ok
   simp only [qEnumCheck, Bool.and_eq_true, beq_iff_eq] at h
   rw [card_closure_eq_of_enumOK isArrCode_glCode genQ_get h.1, h.2]
 
 theorem exists_sylow_omegaMinusTwo :
     ∃ (P : Sylow 2 ↥(omegaMinusTwo 2)) (Q : Sylow 2 ↥(alternatingGroup (Fin 8))),
       Nonempty (↥P ≃* ↥Q) := by
-  have haut := qAutCheck_holds
+  have haut := CFSG.KD.SylowG2.qAutCheck_ok
   simp only [qAutCheck] at haut
-  have henum := qEnumCheck_holds
+  have henum := CFSG.KD.SylowG2.qEnumCheck_ok
   simp only [qEnumCheck, Bool.and_eq_true, beq_iff_eq] at henum
   obtain ⟨φ, hφ, hmem⟩ := exists_hom_of_autOK isArrCode_glCode (isArrCode_permArr (by norm_num))
     genQ_get genU_get henum.1 haut
@@ -365,7 +349,7 @@ theorem exists_sylow_omegaMinusTwo :
     MC2.card_omegaMinusTwo_two.trans (by norm_num)
   refine ⟨sylowOfCard (a := 6) (m := 405) (by decide) hΩ
       ((Subgroup.closure (qGL '' Set.Iio (genQ ()).size)).subgroupOf (omegaMinusTwo 2)) ?_,
-    sylowOfCard (a := 6) (m := 315) (by decide) card_alternatingGroup_eight
+    sylowOfCard (a := 6) (m := 315) (by decide) s16c11_altEight_card
       (φ.range.subgroupOf (alternatingGroup (Fin 8))) ?_, ⟨?_⟩⟩
   · rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe closure_qGL_le).toEquiv, card_closure_qGL]
     norm_num

@@ -84,7 +84,7 @@ theorem exists_pow_of_pairing {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1) {a b
   have hroot : ∀ x : K, x ^ 3 = c ^ 3 → x = c ∨ x = c * τ ∨ x = c * τ ^ 2 := by
     intro x hx
     have h1 : (x / c) ^ 3 = 1 := by rw [div_pow, hx, div_self (pow_ne_zero 3 hc)]
-    rcases Sec4.eq_one_or_eq_tau_or_eq_tau_sq hτ hτ1 h1 with h | h | h
+    rcases Sec4.cube_root_cases hτ hτ1 h1 with h | h | h
     · left
       rw [div_eq_iff hc] at h
       linear_combination h
@@ -210,7 +210,7 @@ theorem transitive_of_inverted {K : Type} [Field K] {p f : ℕ} {π : Bool}
   have hcomm : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val (hV.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
   have hmd1 : ProjGenLinGroup.mk (Sec4.diagTau hτ) ≠ 1 := fun h =>
-    Sec4.diagTau_not_mem_statedScalars hτ hτ1 (Sec4.mk_eq_one_iff_mem_statedScalars.mp h)
+    Sec15.Sylow155R3.diagTau_notMem_statedScalars' hτ hτ1 (Sec4.mk_eq_one_iff_mem_statedScalars.mp h)
   have hord : orderOf (ProjGenLinGroup.mk (Sec4.diagTau hτ)) = 3 :=
     orderOf_eq_prime (hV.2 _ hd) hmd1
   obtain ⟨v, hvV, hvnot⟩ :

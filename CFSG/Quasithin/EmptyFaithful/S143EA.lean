@@ -29,10 +29,6 @@ theorem iTwo_eq (h : Hyp1281Two G T M (yOfL22 T M)) (hU : ¬ IsMulCommutative �
     have e : g⁻¹ * (g * y * g⁻¹) * g⁻¹⁻¹ = y := by group
     rwa [e] at h1
 
-omit [Finite G] in
-theorem mem_pCore_iff {X : Subgroup G} (x : ↥X) :
-    x ∈ CFSG.Open.pCore 2 ↥X ↔ (x : G) ∈ pCoreOf 2 X := (CFSG.mem_openPCoreOf_iff_open x).symm
-
 theorem i2_cent_of (h : Hyp1281Two G T M (yOfL22 T M)) (hU : ¬ IsMulCommutative ↥(uOfL22 T M))
     {g : G} (hg : GoodElt128 T (yOfL22 T M) g) :
     iTwo T M ⊓ Subgroup.centralizer (VZ T M : Set G) = rOf T M := by
@@ -60,7 +56,7 @@ theorem ker_phiI (h : Hyp1281Two G T M (yOfL22 T M)) (hU : ¬ IsMulCommutative �
     {g : G} (hg : GoodElt128 T (yOfL22 T M) g) :
     MonoidHom.ker (phiI h) = CFSG.Open.pCore 2 ↥(yOfL22 T M ⊔ uOfL22 T M) := by
   ext x
-  rw [MonoidHom.mem_ker, phiI_eq_one_iff, mem_pCore_iff, h.pCoreOf_sup_uOfL22_eq hU hg]
+  rw [MonoidHom.mem_ker, phiI_eq_one_iff, szN4_mem_pCore_iff, h.pCoreOf_sup_uOfL22_eq hU hg]
   constructor
   · intro hx
     refine ⟨x.2, ?_⟩
@@ -168,7 +164,7 @@ theorem wOfU_inf_rconj_indep {g g' : G} (hg : GoodElt128 T (yOfL22 T M) g)
   have hb1 : h.phiS3 ⟨g', hgP'⟩ ≠ 1 := fun he =>
     h.not_mem_pCoreOf_LT_of_goodElt hg' ((h.phiS3_eq_one_iff _).mp he)
   have hTW : T ≤ Subgroup.normalizer (Hyp1281Two.wOfU T M : Set G) := h.T_le_normalizer_wOfU
-  have hO : pCoreOf 2 (yOfL22 T M ⊔ T) ≤ T := pCoreOf_two_le_of_isSylowTwoOf (sylow_LT_of_hyp h)
+  have hO : pCoreOf 2 (yOfL22 T M ⊔ T) ≤ T := F53Push.pCoreOf_le_of_sylow (sylow_LT_of_hyp h)
   rcases perm3_order_three _ _ hb3 hb1 ha3 ha1 with hba | hba
   · have hc : g' * g⁻¹ ∈ pCoreOf 2 (yOfL22 T M ⊔ T) := by
       have h1 : h.phiS3 (⟨g', hgP'⟩ * ⟨g, hgP⟩⁻¹) = 1 := by

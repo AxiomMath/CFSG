@@ -8,6 +8,9 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22P2214b
 import CFSG.LocalAnalysis.UniquenessCase.UC22P21k
 import CFSG.Adapters.StatedPSLTwo
 import CFSG.LocalAnalysis.EvenBN.GMSK.SzFacts
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Adapters.StatedPSLTwo
+import CFSG.Shared.Open.Defs_8
 
 public section
 
@@ -17,12 +20,6 @@ open CFSG.Open Subgroup
 open CFSG.ABGLocalTools (IsSylowOf)
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem uc22ine229_ne_two {s r : ℕ} (hs : Odd s) (hrs : r ∣ 2 ^ s - 1) : r ≠ 2 := by
-  rintro rfl
-  have hodd : Odd (2 ^ s - 1) :=
-    Nat.Even.sub_odd Nat.one_le_two_pow (Nat.even_pow.2 ⟨even_two, hs.pos.ne'⟩) odd_one
-  exact Nat.not_even_iff_odd.2 hodd (even_iff_two_dvd.2 hrs)
 
 omit [Finite G] in
 theorem uc22ine229_orderOf_mk {X : Subgroup G} (x : ↥X) {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2)
@@ -77,14 +74,14 @@ theorem uc22ine229_exists_mem_conjClosure_normalizer {M T L : Subgroup G}
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Fact r.Prime := ⟨hr⟩
   have hLM : L ≤ M := CFSG.Quasithin.A3.subnormal_le hL.1
-  have hTL : IsSylowOf 2 (T ⊓ L) L := uc22p2214_isSylowOf_inf hT hL.1
+  have hTL : IsSylowOf 2 (T ⊓ L) L := ABGLocalTools.IsSylowOf.inf_of_isSubnormal hT hL.1
   have hle : ∀ A ∈ conjSetOf M L, A ≤ conjClosure M L := fun A hA =>
     le_iSup₂_of_le (f := fun A (_ : A ∈ conjSetOf M L) => A) A hA le_rfl
   have hLS : L ∈ conjSetOf M L := ⟨1, M.one_mem, by ext x; simp⟩
   by_cases hTN : T ≤ normalizer (L : Set G)
   · obtain ⟨x, hxL, hxo, hxN⟩ := hone T hT.isPGroup hTN hTL
     exact ⟨x, hle L hLS hxL, hxo, hxN⟩
-  obtain ⟨t, htT, htN⟩ := IsConcreteLE.not_le_iff_exists.1 hTN
+  obtain ⟨t, htT, htN⟩ := not_le_iff_exists_mem_notMem.1 hTN
   have htM : t ∈ M := hT.le htT
   have hmem : ∀ x z : G, z ∈ L.map (MulAut.conj x).toMonoidHom ↔ x⁻¹ * z * x ∈ L := fun x z => by
     rw [Subgroup.mem_map_equiv, MulAut.conj_symm_apply]
@@ -132,7 +129,7 @@ theorem uc22ine229_exists_mem_conjClosure_normalizer {M T L : Subgroup G}
     rw [commutatorElement_def] at h1
     obtain ⟨Q, hQ⟩ := hT
     rw [← hQ]
-    exact map_mono (CFSG.fitting_pCore_le_sylow Q) h1
+    exact map_mono (BenderSuzuki.External.hkt_pCore_le_sylow Q) h1
   have hdN := uc22ine229_mul_conj_mem_normalizer inf_le_left htT hgen hhN hcT
   have har : uc22p21cPi M ⟨h, hhM⟩ ^ r = 1 := by
     rw [← uc22ine229_orderOf_mk ⟨h, hhM⟩ hr hr2 ((Subgroup.orderOf_coe _).symm.trans hho)]
@@ -170,7 +167,7 @@ theorem uc22ine229_exists_mem_conjClosure_normalizer_of_isL2 {M T L : Subgroup G
   have := CFSG.Blueprint.LieModel.isSimpleGroup_psl_two hX
   refine uc22ine229_exists_mem_conjClosure_normalizer hT hL hc hr (uc22ine229_ne_two hs hrs) ?_
     fun T₀ hT₀ hT₀L hS => uc22ine229_exists_mem_normalizer_of_isL2 hT₀ hT₀L hS hX hs hsn hr hrs
-  rw [uc22p21k_center_eq_bot hL.2.2, Subgroup.card_bot]
+  rw [GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hL.2.2, Subgroup.card_bot]
   exact hr.not_dvd_one
 
 theorem uc22ine229_exists_mem_conjClosure_normalizer_of_isSz
@@ -181,7 +178,7 @@ theorem uc22ine229_exists_mem_conjClosure_normalizer_of_isSz
   have := CFSG.LocalAnalysis.EvenBN.GMSK.isSimpleGroup_of_lieModel_twistedB2 hX
   refine uc22ine229_exists_mem_conjClosure_normalizer hT hL hc hr (uc22ine229_ne_two hs hrs) ?_
     fun T₀ hT₀ hT₀L hS => uc22ine229_exists_mem_normalizer_of_isSz hT₀ hT₀L hS hX hs hsn hr hrs
-  rw [uc22p21k_center_eq_bot hL.2.2, Subgroup.card_bot]
+  rw [GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hL.2.2, Subgroup.card_bot]
   exact hr.not_dvd_one
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22

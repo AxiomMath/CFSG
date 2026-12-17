@@ -410,3 +410,41 @@ theorem exists_datumEquiv (ι ι₁ : E →ₗ[k] V) (π π₁ : V →ₗ[k] E) 
     hroot, hrootNeg, hfin'⟩
 
 end CFSG.LinearAlgebra.RootGroupSL
+
+end
+
+namespace CFSG.LinearAlgebra.RootGroupSL
+variable {k : Type} {E : Type} {V : Type} [Field k] [Field E] [Algebra k E] [AddCommGroup V] [Module k V] [Module.Finite k V] [Module.Finite k E]
+
+omit [Module.Finite k E] in
+public lemma _root_.CFSG.StandardType.LieKnownR2.PSL.lr2z_datumElt_proof_irrel (ι : E →ₗ[k] V) (π : V →ₗ[k] E)
+    (h1 h2 : ∀ t, π (ι t) = 0) (t : E) :
+    datumElt ι π h1 t = datumElt ι π h2 t := by
+  apply Subtype.ext
+  ext v
+  rfl
+
+end CFSG.LinearAlgebra.RootGroupSL
+
+namespace CFSG.StandardType.LieKnownR2.PSL
+open CFSG.StandardType
+open CFSG.LinearAlgebra.RootGroupSL
+open scoped commutatorElement
+
+public theorem lr2z_datumRoot_congr {k E V : Type} [Field k] [Field E] [Algebra k E]
+    [AddCommGroup V] [Module k V] [Module.Finite k V]
+    {ι ι' : E →ₗ[k] V} {π π' : V →ₗ[k] E}
+    (h : ∀ t, π (ι t) = 0) (h' : ∀ t, π' (ι' t) = 0) (hι : ι = ι') (hπ : π = π') :
+    datumRoot ι π h = datumRoot ι' π' h' := by
+  cases hι
+  cases hπ
+  unfold datumRoot
+  apply congrArg Subgroup.closure
+  ext g
+  constructor
+  · rintro ⟨t, ht⟩
+    exact ⟨t, by rw [← lr2z_datumElt_proof_irrel ι π h h' t]; exact ht⟩
+  · rintro ⟨t, ht⟩
+    exact ⟨t, by rw [lr2z_datumElt_proof_irrel ι π h h' t]; exact ht⟩
+
+end CFSG.StandardType.LieKnownR2.PSL

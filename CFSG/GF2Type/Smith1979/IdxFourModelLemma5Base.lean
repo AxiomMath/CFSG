@@ -2,7 +2,9 @@
 module
 
 public import CFSG.GF2Type.Smith1979.IdxFourModelTrvBase
-public import Certificates.Certificate17605
+import Certificates.Kernel.IdxFour.OrbitM0
+import Certificates.Kernel.IdxFour.Sift
+public import CFSG.GF2Type.Smith1979.IdxFourModelE0Inputs
 
 @[expose] public section
 
@@ -36,23 +38,6 @@ theorem fixed_of_normal_pGroup {Gp X : Type*} [Group Gp] [MulAction Gp X] [Finit
         congr 1
         group
     _ = g • x₀ := by rw [show ((g⁻¹ * n * g) • x₀) = x₀ from h2']
-
-theorem theta0_theta0_add (x : V12) : theta0 (theta0 x) = x + theta0 x := by
-  refine ext_lo_hi (fun i => ?_) (fun i => ?_) <;> simp only [theta0_lo, theta0_hi, Pi.add_apply]
-
-theorem add_self_V12 (x : V12) : x + x = 0 := by
-  funext j
-  simp only [Pi.add_apply, Pi.zero_apply]
-  generalize x j = c
-  revert c
-  decide
-
-theorem f0_add_right' (x y z : V12) : f0 x (y + z) = f0 x y + f0 x z := by
-  unfold f0
-  rw [← Finset.sum_add_distrib]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  simp only [Pi.add_apply]
-  ring
 
 def InOmega (v : V12) : Prop :=
   inO378 v ∧ f0 v w0 = 0 ∧ f0 v (theta0 w0) = 0 ∧ v ≠ w0 ∧ v ≠ theta0 w0 ∧
@@ -118,11 +103,11 @@ theorem triple_stab (hg : g ∈ stabIn M0 w0) {v : V12}
   · rcases g_theta_w0 hg with h | h
     · exact Or.inr (Or.inl h)
     · exact Or.inr (Or.inr h)
-  · rw [theta0_theta0_add, map_add, hgw]
+  · rw [StepA.theta0_theta0_eq, map_add, hgw]
     rcases g_theta_w0 hg with h | h
-    · rw [h, ← theta0_theta0_add]
+    · rw [h, ← StepA.theta0_theta0_eq]
       exact Or.inr (Or.inr rfl)
-    · rw [h, theta0_theta0_add, ← add_assoc, add_self_V12, zero_add]
+    · rw [h, StepA.theta0_theta0_eq, ← add_assoc, KC.GUA.vec_add_self, zero_add]
       exact Or.inr (Or.inl rfl)
 
 theorem inOmega_stab (hg : g ∈ stabIn M0 w0) {v : V12}
@@ -134,7 +119,7 @@ theorem inOmega_stab (hg : g ∈ stabIn M0 w0) {v : V12}
     calc f0 (g v) w0 = f0 (g v) (g w0) := by rw [hgw]
       _ = f0 v w0 := hiso _ _
       _ = 0 := hf0
-  refine ⟨inO378_invariant hgM h378, h0, ?_, ?_⟩
+  refine ⟨KD.IF4O.M0_inv_378 hgM h378, h0, ?_, ?_⟩
   · rcases g_theta_w0 hg with h | h
     · calc f0 (g v) (theta0 w0) = f0 (g v) (g (theta0 w0)) := by rw [h]
         _ = f0 v (theta0 w0) := hiso _ _
@@ -143,7 +128,7 @@ theorem inOmega_stab (hg : g ∈ stabIn M0 w0) {v : V12}
         calc f0 (g v) (theta0 (theta0 w0)) = f0 (g v) (g (theta0 w0)) := by rw [h]
           _ = f0 v (theta0 w0) := hiso _ _
           _ = 0 := hf1
-      rw [theta0_theta0_add, f0_add_right', h0, zero_add] at h2
+      rw [StepA.theta0_theta0_eq, f0_add_right', h0, zero_add] at h2
       exact h2
   · have hinv : g⁻¹ ∈ stabIn M0 w0 := inv_mem hg
     have key : ∀ t, ¬ (t = w0 ∨ t = theta0 w0 ∨ t = theta0 (theta0 w0)) →
@@ -180,7 +165,7 @@ theorem genGrp_pGens_le :
     genGrp pGens ≤ stabIn E0 w0 := by
   refine genGrp_le_of_rep fun p hp => ?_
   obtain ⟨hok, U, hU, hUx⟩ := rep_gen gensOK_pGens hp
-  refine ⟨hok, U, mem_stabIn.2 ⟨Certificates.certificate17605.1 hU, ?_⟩, hUx⟩
+  refine ⟨hok, U, mem_stabIn.2 ⟨KD.IF4R.sift17605.1 hU, ?_⟩, hUx⟩
   have : U w0 = linOfRows p w0 := hUx w0
   rw [this]
   change linOfRows p (vecOf 3) = vecOf 3

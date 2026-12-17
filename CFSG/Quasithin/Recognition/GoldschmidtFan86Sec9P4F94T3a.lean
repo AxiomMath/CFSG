@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec9P4F94T2a
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec9P4F94Iso
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -9,10 +10,6 @@ namespace CFSG.Quasithin.Fan86
 
 theorem units5_pow_four : ∀ u : (ZMod 5)ˣ, u ^ 4 = 1 := by
   decide
-
-theorem card_zmod4_sq : Nat.card (Multiplicative (ZMod 4) × Multiplicative (ZMod 4)) = 16 := by
-  rw [Nat.card_prod, Nat.card_congr (Multiplicative.toAdd : Multiplicative (ZMod 4) ≃ ZMod 4),
-    Nat.card_zmod]
 
 theorem card_zmod4_sq_two :
     Nat.card (Multiplicative (ZMod 4) × Multiplicative (ZMod 4) × Multiplicative (ZMod 2)) =
@@ -46,7 +43,7 @@ theorem exists_iso_two_of {K : Type*} [Group K] (Φ : K →* (Fin 3 → (ZMod 5)
     exact Prod.ext (Multiplicative.toAdd.injective (congrArg Prod.fst key))
       (Multiplicative.toAdd.injective (congrArg Prod.snd key))
   have hbij : Function.Bijective ι :=
-    hinj.bijective_of_nat_card_le (by rw [← Subgroup.index_ker, hcard, card_zmod4_sq])
+    hinj.bijective_of_nat_card_le (by rw [← Subgroup.index_ker, hcard, card_z4_sq])
   let e := MulEquiv.ofBijective ι hbij
   refine ⟨e.symm.toMonoidHom.comp Φ.rangeRestrict,
     e.symm.surjective.comp Φ.rangeRestrict_surjective, ?_⟩

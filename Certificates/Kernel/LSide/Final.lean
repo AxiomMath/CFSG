@@ -2,6 +2,8 @@ module
 
 public import Certificates.Kernel.LSide.Checks
 public import Certificates.Kernel.Sp6A2.Final
+import CFSG.Init.Prelude
+import CFSG.Shared.Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 public section
 
@@ -33,20 +35,13 @@ theorem beq_num {a b : List ℕ} {A B : ℕ} (ha : canon6 a = true ∧ pk a = A)
     (hb : canon6 b = true ∧ pk b = B) : (a == b) = Nat.beq A B := by
   rw [beq_pk ha.1 hb.1, ha.2, hb.2]
 
-theorem comm_num {a b : List ℕ} {A B : ℕ} (ha : canon6 a = true ∧ pk a = A)
-    (hb : canon6 b = true ∧ pk b = B) : commutes6 a b = Nat.beq (MULF A B) (MULF B A) := by
-  unfold commutes6
-  exact beq_num (mulE ha hb) (mulE hb ha)
-
-theorem sig_c : canon6 lsSig = true := by decide +kernel
-
 theorem x2p_c : canon6 lsX2p = true := by decide +kernel
 
 theorem z_pk (i : Fin 3) : canon6 (zCode i) = true ∧ pk (zCode i) = pk (zCode i) :=
   ⟨zc_ok i, rfl⟩
 
 theorem sigK_pk (k : ℕ) : canon6 (lsSigK k) = true ∧ pk (lsSigK k) = sigK (pk (zCode 0)) (pk lsSig) k :=
-  mulE (mulE (powCode_pk (z_pk 0) k) ⟨sig_c, rfl⟩) (powCode_pk (z_pk 0) (3 - k))
+  mulE (mulE (powCode_pk (z_pk 0) k) ⟨CFSG.KD.Sp6A2.c799751_Sig, rfl⟩) (powCode_pk (z_pk 0) (3 - k))
 
 theorem v_pk : canon6 lsV = true ∧ pk lsV = VC (pk (zCode 0)) (pk (zCode 1)) (pk (zCode 2)) 1 2 0 :=
   vecCode_pk zc_ok 1 2 0
@@ -67,7 +62,7 @@ theorem adm_part : admCheck = true := by
   have ht' := (allNL_iff _ _).1 h t ht
   unfold admP at ht'
   unfold lsAdm
-  rw [beq_num (mulE hx hx) one_pk, comm_num hx (z_pk 2), beq_num (mulE hx v_pk) (mulE vi_pk hx),
+  rw [beq_num (mulE hx hx) one_pk, Sp6Cls.comm_pk hx (z_pk 2), beq_num (mulE hx v_pk) (mulE vi_pk hx),
     beq_num hx (sigK_pk 0), beq_num hx (sigK_pk 1), beq_num hx (sigK_pk 2)]
   exact ht'
 
@@ -79,17 +74,17 @@ theorem count3 {E : Array (List ℕ)} {R : ℕ → ℕ} {o n hi A B C : ℕ} {a 
     CFSG.RankThree.PartTwo.Sec21.FF81.Am6.LSideData.countP
       (fun y => commutes6 y a && commutes6 y b && commutes6 y c) E =
       cnt3K R o n A B C hi := by
-  rw [countP_range, hE, cnt3K, sumBelow_eq_sum n hi _ hm]
+  rw [countP_range, hE, cnt3K, KC.Co2HeavyK.sumBelow_eq_sum n hi _ hm]
   refine Finset.sum_congr rfl fun t ht => ?_
   have hx := hr t (Finset.mem_range.1 ht)
-  rw [nIf_eq', comm_num hx ha, comm_num hx hb, comm_num hx hc]
+  rw [nIf_eq, Sp6Cls.comm_pk hx ha, Sp6Cls.comm_pk hx hb, Sp6Cls.comm_pk hx hc]
   rfl
 
 theorem count_part : countCheck = true := by
   have hC := cz4_799751
   unfold countCheck
-  rw [countP_comm (hi := 2) hC.1 hC.2 ⟨sig_c, rfl⟩ (by norm_num),
-    count3 (hi := 2) hC.1 hC.2 ⟨sig_c, rfl⟩ (z_pk 2) ⟨x2p_c, rfl⟩ (by norm_num), Bool.and_eq_true,
+  rw [countP_comm (hi := 2) hC.1 hC.2 ⟨CFSG.KD.Sp6A2.c799751_Sig, rfl⟩ (by norm_num),
+    count3 (hi := 2) hC.1 hC.2 ⟨CFSG.KD.Sp6A2.c799751_Sig, rfl⟩ (z_pk 2) ⟨x2p_c, rfl⟩ (by norm_num), Bool.and_eq_true,
     beq_iff_eq, beq_iff_eq]
   exact ⟨Nat.eq_of_beq_eq_true ch799750_c1, Nat.eq_of_beq_eq_true ch799750_c2⟩
 

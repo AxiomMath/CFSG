@@ -3,6 +3,7 @@ module
 public import CFSG.Perm.ChainSpec
 public import Certificates.Data.RouteP.Rigid
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.RouteP.RigidAction
+import CFSG.Mathlib.Data.Array
 
 public section
 
@@ -35,11 +36,6 @@ theorem mem_candList_iff {letters : Array Table} {T : CFSG.Perm.Native.Tree} {c 
       exact Array.mem_iff_getElem.2 ⟨k, hk, rfl⟩
     · rw [← hkc, ap, getElem!_pos T.pts k hk]
 
-theorem ofFn_getElem! {n : ℕ} {f : Fin n → ℕ} {i : ℕ} (hi : i < n) :
-    (Array.ofFn (n := n) f)[i]! = f ⟨i, hi⟩ := by
-  rw [getElem!_pos _ i (by simpa [Array.size_ofFn] using hi)]
-  simp only [Array.getElem_ofFn]
-
 theorem candOK_of_forall {letters : Array Table} {T : CFSG.Perm.Native.Tree} {c : ℕ}
     (hcl : ∀ k < T.pts.size, ∀ l < letters.size,
       ap T.pos (ap letters[l]! (ap T.pts k)) < T.pts.size)
@@ -49,9 +45,9 @@ theorem candOK_of_forall {letters : Array Table} {T : CFSG.Perm.Native.Tree} {c 
     candOK letters T c = true := by
   unfold candOK
   dsimp only
-  rw [allIn_eq_true]
+  rw [KS.PK.mth_allIn_iff]
   intro k _ hk
-  rw [allIn_eq_true]
+  rw [KS.PK.mth_allIn_iff]
   intro l _ hl
   rw [beq_iff_eq, ofFn_getElem! (hcl k hk l hl), ofFn_getElem! hk]
   exact h k hk l hl
@@ -150,7 +146,7 @@ theorem tablesOK_spec {n : ℕ} {gens : Array (Array ℕ)} (h : tablesOK n gens 
   have hinv' := hinv k hkT
   rw [← hT] at hinv'
   unfold invOK at hinv'
-  rw [allIn_eq_true] at hinv'
+  rw [KS.PK.mth_allIn_iff] at hinv'
   simp only [beq_iff_eq] at hinv'
   have e1 := ap_toTables hn hspec hk hi
   have e2 := ap_toTables hn hspec hk hj
@@ -176,7 +172,7 @@ theorem rigidOKAt_spec {n : ℕ} {gens : Array (Array ℕ)} {R : ℕ → ℕ →
   simp only [Bool.and_eq_true, and_assoc] at h
   refine ⟨h.1, ?_, ?_, ?_, ?_, h.2.2.2.2.2⟩
   · simpa only [List.all_eq_true] using h.2.1
-  · have hc := (allIn_eq_true.1 h.2.2.1)
+  · have hc := (KS.PK.mth_allIn_iff.1 h.2.2.1)
     intro v hv
     simpa only [List.any_eq_true] using hc v (Nat.zero_le v) hv
   · simpa only [beq_iff_eq] using h.2.2.2.1
@@ -186,10 +182,10 @@ theorem preservesR_of_forall {n : ℕ} {R : ℕ → ℕ → ℕ} {f : ℕ → �
     (hf : ∀ a b, a < n → b < n → R (f a) (f b) = R a b) :
     preservesR n R (Array.ofFn (n := n) fun v => f v.val) = true := by
   unfold preservesR
-  rw [allIn_eq_true]
+  rw [KS.PK.mth_allIn_iff]
   intro a _ ha
   dsimp only
-  rw [allIn_eq_true]
+  rw [KS.PK.mth_allIn_iff]
   intro b _ hb
   rw [beq_iff_eq, ofFn_getElem! ha, ofFn_getElem! hb]
   exact hf a b ha hb

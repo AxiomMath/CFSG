@@ -16,43 +16,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly CFSG.StandardType.S2MathAs51642Interfaces
 open CFSG.LocalAnalysis.ComponentInitial
 
-theorem q1CentLin_congr_linConjAut {N : ℕ} {K : Type} [Field K] (A : GL (Fin N) K) :
-    MulAut.congr (TypeA.recipeEquiv N K) (TableB.linConjAut (Fin N) K A) =
-      LinearFlag.conjAut N K A := by
-  ext x
-  obtain ⟨g, rfl⟩ := LinearFlag.proj_surjective N K x
-  set h : ↥(LargeEvenSLGroup (Fin N) K) := (TypeA.slKerEquiv N K).symm g with hh
-  have h1 : (TypeA.slKerEquiv N K) h = g := by
-    rw [hh, MulEquiv.apply_symm_apply]
-  have hx : TypeA.recipeEquiv N K (LargeEvenProjMk (LargeEvenSLGroup (Fin N) K) h) =
-      LinearFlag.proj N K g := by
-    rw [TypeA.recipeEquiv_mk, h1]
-  have hsymm : (TypeA.recipeEquiv N K).symm (LinearFlag.proj N K g) =
-      LargeEvenProjMk (LargeEvenSLGroup (Fin N) K) h := by
-    rw [MulEquiv.symm_apply_eq]
-    exact hx.symm
-  have hlin : (TableB.linConjAut (Fin N) K A)
-      (LargeEvenProjMk (LargeEvenSLGroup (Fin N) K) h) =
-      LargeEvenProjMk (LargeEvenSLGroup (Fin N) K) (MulAut.conjNormal A h) := by
-    change (TableB.linConjAut (Fin N) K A)
-        (h : LargeEvenProj (LargeEvenSLGroup (Fin N) K)) =
-      (MulAut.conjNormal A h : LargeEvenProj (LargeEvenSLGroup (Fin N) K))
-    exact TableB.linConjAut_mk A h
-  rw [MulAut.congr_apply, MulEquiv.trans_apply, hsymm, MulEquiv.trans_apply, hlin,
-    TypeA.recipeEquiv_mk, LinearFlag.conjAut_proj]
-  apply congrArg (LinearFlag.proj N K)
-  apply Matrix.SpecialLinearGroup.toGL_injective
-  have htoGL : Matrix.SpecialLinearGroup.toGL
-      ((TypeA.slKerEquiv N K) (MulAut.conjNormal A h)) =
-      (MulAut.conjNormal A h : GL (Fin N) K) := by
-    apply Units.ext
-    exact TypeA.coe_slKerEquiv (MulAut.conjNormal A h)
-  have hg : Matrix.SpecialLinearGroup.toGL g = (h : GL (Fin N) K) := by
-    rw [← h1]
-    rfl
-  rw [htoGL, CFSG.ComponentClassification.CatalogueBHigherLinearAction.toGL_slConjugation,
-    hg, MulAut.conjNormal_apply]
-
 theorem q1CentLin_scalar_of_linConjAut_eq_one {N : ℕ} (hN : 2 ≤ N) {K : Type} [Field K]
     [Finite K] {A : GL (Fin N) K} (h : TableB.linConjAut (Fin N) K A = 1) :
     ∃ c : Kˣ, Matrix.GeneralLinearGroup.scalar (Fin N) c = A := by

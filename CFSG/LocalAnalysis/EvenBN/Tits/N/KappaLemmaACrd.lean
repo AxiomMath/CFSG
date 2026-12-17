@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.KappaLemmaADefs
 public import CFSG.LocalAnalysis.EvenBN.Tits.S56Six
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -40,8 +41,6 @@ theorem crd_basis_comm (hd : d.Hyp) (i j : Fin 5) :
     Commute (d.pv (basisV i)) (d.pv (basisV j)) :=
   hd.s56_E_comm (crd_basis_mem_E i) (crd_basis_mem_E j)
 
-theorem crd_val_one : (1 : ZMod 2).val = 1 := rfl
-
 theorem crd_pv12 : d.pv 12 = d.z := by
   rw [Data.pv, parrottV_twelve, Data.lift_titsZ]
 
@@ -50,7 +49,7 @@ theorem crd_pow_val_add {x : G} (hx : x * x = 1) (u v : ZMod 2) :
   have key : ∀ w : ZMod 2, w = 0 ∨ w = 1 := by decide
   have h11 : (1 + 1 : ZMod 2) = 0 := by decide
   rcases key u with rfl | rfl <;> rcases key v with rfl | rfl <;>
-    simp [h11, hx, crd_val_one]
+    simp [h11, hx, CFSG.val_one2]
 
 theorem crd_ofFn_prod_add {n : ℕ} (b : Fin n → G) (hc : ∀ i j, Commute (b i) (b j))
     (hs : ∀ i, b i * b i = 1) (a a' : Fin n → ZMod 2) :
@@ -92,7 +91,7 @@ theorem crdE_zero : crdE d 0 = 1 := by
   simp [crdE]
 
 theorem crdE_single (j : Fin 5) : crdE d (Pi.single j 1) = d.pv (basisV j) := by
-  fin_cases j <;> simp [crdE, basisV, crd_val_one]
+  fin_cases j <;> simp [crdE, basisV, CFSG.val_one2]
 
 theorem crdE_mul (hd : d.Hyp) (c c' : Fin 5 → ZMod 2) :
     crdE d c * crdE d c' = crdE d (c + c') := by

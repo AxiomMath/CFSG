@@ -5,6 +5,7 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LinearAlgebra.LinearGroups.Generation
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -169,11 +170,6 @@ theorem comm_tv {i j l : Fin 4} (hij : i ≠ j) (hjl : j ≠ l) (hil : i ≠ l) 
     ⁅tv i j hij a, tv j l hjl b⁆ = tv i l hil (a * b) :=
   SpecialLinearGroup.commutatorElement_transvection hij hjl hil a b
 
-theorem comm_mem {G : Type*} [Group G] (Γ : Subgroup G) {g h : G} (hg : g ∈ Γ) (hh : h ∈ Γ) :
-    ⁅g, h⁆ ∈ Γ := by
-  rw [commutatorElement_def]
-  exact Γ.mul_mem (Γ.mul_mem (Γ.mul_mem hg hh) (Γ.inv_mem hg)) (Γ.inv_mem hh)
-
 theorem top_of_generators (h2 : (2 : F) ≠ 0) {c : F} (hc : c ≠ 0)
     (Γ : Subgroup (Matrix.SpecialLinearGroup (Fin 4) F))
     (hA1 : ∀ s, a1 s ∈ Γ) (hA2 : ∀ t, a2 c t ∈ Γ) (hL1 : ∀ s, l1 s ∈ Γ) (hL2 : ∀ t, l2 c t ∈ Γ)
@@ -211,19 +207,19 @@ theorem top_of_generators (h2 : (2 : F) ≠ 0) {c : F} (hc : c ≠ 0)
     have key := Γ.mul_mem (hL1 s) (Γ.inv_mem (e31 s))
     simpa only [l1, mul_inv_cancel_right] using key
   have e01 : ∀ t : F, tv 0 1 (by decide) t ∈ Γ := fun t => by
-    have key := comm_mem Γ (e02 t) (e21 1)
+    have key := commutator_mem_of_mem Γ (e02 t) (e21 1)
     rw [comm_tv (by decide) (by decide) (by decide), mul_one] at key
     exact key
   have e10 : ∀ t : F, tv 1 0 (by decide) t ∈ Γ := fun t => by
-    have key := comm_mem Γ (e12 t) (e20 1)
+    have key := commutator_mem_of_mem Γ (e12 t) (e20 1)
     rw [comm_tv (by decide) (by decide) (by decide), mul_one] at key
     exact key
   have e23 : ∀ t : F, tv 2 3 (by decide) t ∈ Γ := fun t => by
-    have key := comm_mem Γ (e20 t) (e03 1)
+    have key := commutator_mem_of_mem Γ (e20 t) (e03 1)
     rw [comm_tv (by decide) (by decide) (by decide), mul_one] at key
     exact key
   have e32 : ∀ t : F, tv 3 2 (by decide) t ∈ Γ := fun t => by
-    have key := comm_mem Γ (e31 t) (e12 1)
+    have key := commutator_mem_of_mem Γ (e31 t) (e12 1)
     rw [comm_tv (by decide) (by decide) (by decide), mul_one] at key
     exact key
   rw [eq_top_iff, ← CFSG.LinearGroups.special_linear_elementary_generation (K := F) (n := 4),

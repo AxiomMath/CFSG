@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec21.FF79Sec3L5Sigma2
 public import CFSG.RankThree.PartTwo.Sec21.FF79Sec3L5Defs
 public import CFSG.RankThree.PartTwo.Sec21.FF79Sec3L4Data
 public import CFSG.RankThree.PartTwo.Sec21.FF79Sec3L4Esimple6
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -54,7 +56,7 @@ theorem sec35_sigma_core {b : G} {U U₂ : Subgroup G} (hb : b ∈ Nor U) (hb3 :
     simpa using this
   obtain ⟨g', hg'τ, hg'P, hg'Q⟩ := sigma_frattini_fix (Γ := ↥(CenS U))
     (pPrimeCore 3 ↥(CenS U)) pPrimeCore_coprime_card (U₂.subgroupOf (CenS U))
-    (isPGroup_subgroupOf hU₂3 hU₂C) (conjAut (CenS U) b (nor_cenS_of_nor hb))
+    (H4.isPGroup_subgroupOf hU₂3 hU₂C) (conjAut (CenS U) b (nor_cenS_of_nor hb))
     (conjAut_pow3 (nor_cenS_of_nor hb) hb3)
     (fun q hq => by
       have := Subgroup.mem_map_of_mem (conjAut (CenS U) b (nor_cenS_of_nor hb)).toMonoidHom hq
@@ -102,7 +104,7 @@ theorem sec35_sigma_core {b : G} {U U₂ : Subgroup G} (hb : b ∈ Nor U) (hb3 :
     rw [← hπσ, h1]
     rfl
   have hord : orderOf (g' ^ m) = 2 := orderOf_eq_prime hσ2 hσne
-  have hg'nor : g' ∈ Nor (U₂.subgroupOf (CenS U)) := L41.mem_nor_of_forall hg'P
+  have hg'nor : g' ∈ Nor (U₂.subgroupOf (CenS U)) := StandardType.GGFF.mem_nor_of_conj_mem hg'P
   have hσnor : g' ^ m ∈ Nor (U₂.subgroupOf (CenS U)) := Subgroup.pow_mem _ hg'nor m
   refine ⟨((g' ^ m : ↥(CenS U)) : G), ?_, ?_, (g' ^ m).2, ?_⟩
   · rw [Subgroup.orderOf_coe]
@@ -164,7 +166,7 @@ theorem sec35_sigma (hKL : FF79KL35a) (hG : IsSimpleGroup G) (hna : ∃ x y : G,
   have hLE : StatedClassicalModel ↥(layer (CQ U)) .PSL 3 2 2 :=
     CFSG.Open.StatedAPI.statedClassicalModel_of_mulEquiv Subgroup.topEquiv hL
   have hβ3 : layerMulAut (CQ U) (cqβ U b hU.b_nor) ^ 3 = 1 := by
-    rw [← map_pow, cqβ_pow_three hU.b_nor hb3, map_one]
+    rw [← map_pow, H4.cqβ_pow_three hU.b_nor hb3, map_one]
   have hScard : Nat.card ((cqImg U U₂).subgroupOf (layer (CQ U))) = 9 := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hSle).toEquiv,
       cqImg_card hU₂3 hU₂C, hU₂.2]

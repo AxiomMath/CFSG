@@ -30,17 +30,12 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureProper
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureSylowAssemblyData
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureSylowAssemblyProper
 public import CFSG.Quasithin.Background.BlueprintB2Bridge
-public import CFSG.Quasithin.H13.J4Order
-public import CFSG.Quasithin.H13.J4OrderBase
 public import CFSG.Quasithin.H13.NQBlockCommonResidual
 public import CFSG.Quasithin.H13.NQRigidFitting4
 public import CFSG.Quasithin.H13.NQRigidSeed
 public import CFSG.Quasithin.H13.QTESylowStmt
 public import CFSG.Quasithin.SteinbergCDOddResidualTools
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.Sporadic.Schreier.TitsOther
-public import CFSG.Walter.J1
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate100
 public import Certificates.Certificate101
@@ -54,7 +49,6 @@ public import Certificates.Certificate108
 public import Certificates.Certificate109
 public import Certificates.Certificate11
 public import Certificates.Certificate12
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate42
@@ -71,6 +65,8 @@ public import Certificates.Certificate96
 public import Certificates.Certificate97
 public import Certificates.Certificate98
 public import Certificates.Certificate99
+public import Certificates.Certificate7014
+public import Certificates.Data.CFSGNative.H13.J4Data
 
 public section
 
@@ -192,7 +188,7 @@ theorem stmtOuterDerivedCoprime_of
         have : CharP K 2 := ABGLocalTools.SL2Facts.charP_of_card_eq_prime_pow Nat.prime_two hK
         obtain ⟨⟨A, hA, hAcard⟩, -⟩ :=
           LieType.unique_even_symplectic_prime_field_three_rank (K := K) (n := n) (by omega)
-        have hle := LieType.SteinbergBR.le_pRank_of_card (by norm_num) A hA hAcard
+        have hle := RankThree.PartOne.le_pRank_of_elementaryAbelian (by norm_num) A hA hAcard
         rw [SectionRank.pRank_eq_open_pRank_top, ← SectionRank.pRank_top_eq_of_mulEquiv
           (by norm_num : 1 < 3) e] at hle
         omega

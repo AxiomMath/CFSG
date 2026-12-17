@@ -32,7 +32,7 @@ theorem exists_act_of_layerL3M11 (hs : Std8 Ω K J S R T W z t)
   obtain ⟨b, c, n, hn, hbo, hco, hbu, hct, hbW, hcW, hcT, hbK, hbJ, hbc, huW, htW, hfac⟩ :=
     s26_setup hs hPD hMΩ hPM hMK hMJ hu
   have hbN : b ∈ Subgroup.normalizer ((nbrLayer Ω K z : Subgroup G) : Set G) :=
-    centralizer_le_normalizer_nbrLayer_of_std8 hs hs.stand.mem hs.hz
+    LY4.centralizer_le_normalizer_layer hs hs.stand.mem hs.hz
       (mem_centralizer_of_conjSub_eq hs.hz hbK)
   have hcJ : c ∈ exactCore3 z J := layerT_le_exactCore hs hcT
   set Y : Subgroup G := nbrLayer Ω K z with hYdef

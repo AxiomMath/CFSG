@@ -13,8 +13,8 @@ namespace FiveTransitive.SymmetricCommutator
 private theorem three_cycle_mem
     {F : Type*} [Fintype F] [DecidableEq F]
     {g : Equiv.Perm F} (hg : g.IsThreeCycle) : g ∈ commutator (Equiv.Perm F) := by
-  obtain ⟨a,ha⟩ := Finset.card_pos.mp (show 0 < g.support.card by rw [hg.card_support]; decide)
-  have heq := hg.eq_swap_mul_swap_iff_mem_support.mpr ha
+  obtain ⟨a,ha⟩ := Finset.card_pos.mp (show 0 < g.supportFinset.card by rw [hg.card_supportFinset]; decide)
+  have heq := hg.eq_swap_mul_swap_iff_mem_supportFinset.mpr ha
   let u := Equiv.swap a (g a)
   let v := Equiv.swap (g a) (g (g a))
   have hcomm : ⁅u,v⁆ = g * g := by

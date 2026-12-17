@@ -7,6 +7,7 @@ public import CFSG.Quasithin.Vol2.KGFactC31RuCoverFin
 public import CFSG.Quasithin.Background.F918F3
 public import CFSG.Quasithin.Background.C48PfD
 public import CFSG.Quasithin.Background.C48PfFourModPf
+import CFSG.Shared.Quasithin.H13.VolII16SL3
 
 public section
 
@@ -85,7 +86,7 @@ theorem burnsideC48_C_4_8_of_insp
     · exact Or.inl (burnsideC48_c48Case1_of_c41Case3 h hL0 hLK c3)
     · have hwip : C41Conclusion H R M L V K := ⟨hL0, hM0K0, hK0, Or.inr (Or.inr (Or.inr c4))⟩
       have hFour : C48C41FourStep G := C48Pf.c48C41FourStep_of (C22Pf.asc22Three_of hA37)
-        (as_C_2_7 G) B5.asB51_holds asI16Cover_of asI16CoverA8_of C48Pf.fourModFact_holds
+        (as_C_2_7 G) B5.asB51_holds H13.VolI.asI16Cover_holds asI16CoverA8_of C48Pf.fourModFact_holds
       exact Or.inr (Or.inl (hFour H R M L V K h hK hchar hq hKM hwip c4).1)
 
 theorem burnsideC48_C_4_8_of
@@ -96,7 +97,7 @@ theorem burnsideC48_C_4_8_of
 theorem burnsideC48_C_4_8_of_KW
     (h31 : C_3_1) (h41 : C_4_1)
     (hKW : CFSG.Quasithin.KGJ4.J4TwoLocalsKW) : C_4_8 :=
-  burnsideC48_C_4_8_of h31 h41 (burnsideC31_inspC31Sporadic_of_KW hKW .J4 (by simp))
+  burnsideC48_C_4_8_of h31 h41 (CFSG.Quasithin.KGC31.inspC31Sporadic_holds' hKW .J4 (by simp))
 
 end C48Main
 

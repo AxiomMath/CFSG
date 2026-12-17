@@ -42,7 +42,7 @@ theorem s16h_sl4_engine_a_three_mem
   have hq3 : q ≠ 3 := fun hqeq => h3 (hqeq ▸ hq)
   have hpp := D.sig_prime q hq
   have hcfg : s16h_H5Cfg (Mbar D.M ⊥ V hV) (lBar ⊥ V hV L) t :=
-    ⟨s15_Infra_vtil_sq_eq_one ⊥ V hV, ht, ht2, ht1, htr, hW, hcomp, hthin⟩
+    ⟨s15_LP_vtil_sq_eq_one ⊥ V hV, ht, ht2, ht1, htr, hW, hcomp, hthin⟩
   have hBB : s16h_BlockBound (Mbar D.M ⊥ V hV) (barSub ⊥ V hV L) q 1 :=
     s16h_sl4ba2a_row_one hcfg hrow hpp.1 hpp.2 hq3
   obtain ⟨E, hEM, hEab, hEX⟩ :=

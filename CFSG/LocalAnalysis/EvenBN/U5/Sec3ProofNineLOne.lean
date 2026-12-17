@@ -58,7 +58,7 @@ theorem lift_bar_eq_sup {D M : Subgroup G} (hM : M ≤ normalizer (D : Set G)) :
     have hm'M : (m' : G) ∈ M := hm'
     have : g = (m' : G) * ((m' : G)⁻¹ * g) := by group
     rw [this]
-    exact mul_mem (mem_sup_right hm'M) (mem_sup_left h1)
+    exact mul_mem (Subgroup.mem_sup_right hm'M) (Subgroup.mem_sup_left h1)
   · refine sup_le (le_lift _) ?_
     intro m hm
     exact mem_lift_of_proj_mem (x := ⟨m, hM hm⟩) (proj_mem_bar (x := ⟨m, hM hm⟩) hm)

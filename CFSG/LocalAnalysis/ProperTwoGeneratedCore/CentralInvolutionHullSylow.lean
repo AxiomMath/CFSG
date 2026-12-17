@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.AschbacherEscapingRankTwo
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -9,14 +11,6 @@ namespace CFSG.ProperTwoGeneratedCore.CentralInvolutionHull
 open CFSG.Open CFSG.ProperTwoGeneratedCore CFSG.ProperTwoGeneratedCore.Assembly
 
 variable {M : Type} [Group M] [Finite M]
-
-theorem range_conj_normal (L : Type*) [Group L] :
-    (MulAut.conj : L →* MulAut L).range.Normal := by
-  constructor
-  rintro _ ⟨l, rfl⟩ σ
-  refine ⟨σ l, ?_⟩
-  ext x
-  simp [MulAut.conj_apply, map_mul, map_inv]
 
 theorem card_eq_card_mul_relIndex {K L : Subgroup M} (hKL : K ≤ L) :
     Nat.card L = Nat.card K * K.relIndex L := by
@@ -27,11 +21,6 @@ theorem card_eq_card_mul_relIndex {K L : Subgroup M} (hKL : K ≤ L) :
   have : Nat.card L * L.index = Nat.card K * K.relIndex L * L.index := by
     rw [h2, mul_assoc, h3, h1]
   exact Nat.eq_of_mul_eq_mul_right hpos this
-
-omit [Finite M] in
-theorem zpowers_normal_of_mem_center {u : M} (huZ : u ∈ Subgroup.center M) :
-    (Subgroup.zpowers u).Normal :=
-  Subgroup.normal_of_le_center (Subgroup.zpowers_le.mpr huZ)
 
 omit [Finite M] in
 theorem zpowers_inf_eq_bot {u : M} (hu : orderOf u = 2) (H : Subgroup M) (huH : u ∉ H) :
@@ -82,7 +71,7 @@ theorem central_involution_hull_odd_outer_quotient_elementary_sylow
   let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   let φ : M →* MulAut L := MulAut.conjNormal
   let Inn : Subgroup (MulAut L) := (MulAut.conj : L →* MulAut L).range
-  have hInn : Inn.Normal := range_conj_normal L
+  have hInn : Inn.Normal := normal_range_conj L
   have hNodd : Odd (Inn.comap φ).index := by
     rw [Subgroup.index_comap]
     exact Odd.of_dvd_nat hOut (Subgroup.relIndex_dvd_index_of_normal Inn φ.range)
@@ -123,7 +112,7 @@ theorem central_involution_hull_odd_outer_quotient_elementary_sylow
     rw [Subgroup.zpowers_le, Subgroup.mem_centralizer_iff]
     intro r _
     exact (Subgroup.mem_center_iff.mp huZ r)
-  have hPp : IsPGroup 2 P := isPGroup_of_isElemAbelian hPelem
+  have hPp : IsPGroup 2 P := LocalAnalysis.RankThreeTheoremC.isPGroup_of_openIsElemAbelian hPelem
   refine ⟨hPp.toSylow hPidx, hPp.toSylow_coe hPidx, hPelem, ?_⟩
   intro x hx
   have hxp : IsPGroup 2 (Subgroup.zpowers x) :=

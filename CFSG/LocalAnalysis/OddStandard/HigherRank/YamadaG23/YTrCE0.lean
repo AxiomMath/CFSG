@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.YTrImg
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.YTrVocC
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -11,48 +13,6 @@ open Subgroup CFSG.Open CFSG.OddStandard.HigherRank.G2Three
   CFSG.OddStandard.HigherRank.G2Three.Sec1
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
-
-private lemma map_subtype_top_eq {Γ : Type} [Group Γ] (K : Subgroup Γ) :
-    (⊤ : Subgroup ↥K).map K.subtype = K := by
-  ext x
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨y, -, rfl⟩
-    exact y.2
-  · intro hx
-    exact ⟨⟨x, hx⟩, Subgroup.mem_top _, rfl⟩
-
-private lemma mem_sup_of_commute' {Γ : Type} [Group Γ] {A B : Subgroup Γ}
-    (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {g : Γ} (hg : g ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, a * b = g := by
-  have key : ∀ a ∈ A, ∀ h ∈ B, a * h * a⁻¹ ∈ B := by
-    intro a ha h hh
-    rw [hAB a ha h hh, mul_assoc, mul_inv_cancel, mul_one]
-    exact hh
-  have hle : A ≤ normalizer (B : Set Γ) := by
-    intro a ha
-    rw [mem_normalizer_iff]
-    intro h
-    refine ⟨fun hh => key a ha h hh, fun hh => ?_⟩
-    have h2 := key a⁻¹ (A.inv_mem ha) _ hh
-    have e : a⁻¹ * (a * h * a⁻¹) * a⁻¹⁻¹ = h := by group
-    rwa [e] at h2
-  have := Subgroup.coe_mul_of_left_le_normalizer_right A B hle
-  have hg' : g ∈ ((A ⊔ B : Subgroup Γ) : Set Γ) := hg
-  rw [this] at hg'
-  obtain ⟨a, ha, b, hb, rfl⟩ := hg'
-  exact ⟨a, ha, b, hb, rfl⟩
-
-private lemma card_sup_le_of_commute' {Γ : Type} [Group Γ] [Finite Γ] {A B : Subgroup Γ}
-    (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    Nat.card ↥(A ⊔ B) ≤ Nat.card ↥A * Nat.card ↥B := by
-  have hsurj : Function.Surjective (fun x : ↥A × ↥B =>
-      (⟨(x.1 : Γ) * x.2, Subgroup.mul_mem_sup x.1.2 x.2.2⟩ : ↥(A ⊔ B))) := by
-    rintro ⟨g, hg⟩
-    obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute' hAB hg
-    exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), rfl⟩
-  have := Nat.card_le_card_of_surjective _ hsurj
-  rwa [Nat.card_prod] at this
 
 private lemma F_le_S (s : Setting3 G L) : s.fr'.F ≤ s.fr'.S := by
   rw [SFrame.F, SFrame.S, Subgroup.closure_le]
@@ -104,8 +64,8 @@ theorem s3_isE3_F (hS : HRSetting G L) (hZ : Odd (Nat.card ↥(center ↥L)))
   let H : Subgroup (MulAut (L ⧸ center L)) := s.fr'.F ⊔ closure {s.fr'.σ}
   have hE4H : IsE 4 ↥H := hE4
   have hH_el : IsElemAbelian 2 H := by
-    have h := (isElemAbelian_map (Subgroup.subtype_injective H) 2 (⊤ : Subgroup ↥H)).mpr hE4H.1
-    rwa [map_subtype_top_eq H] at h
+    have h := (ASVolI.burnsideC56_tr_isElemAbelian (Subgroup.subtype_injective H) 2 (⊤ : Subgroup ↥H)).mpr hE4H.1
+    rwa [map_top_subtype H] at h
   have hHcard : Nat.card ↥H = 16 := by
     rw [hE4H.2]; norm_num
   have hσ'H : s.fr'.σ ∈ H := Subgroup.mem_sup_right (Subgroup.subset_closure (by simp))
@@ -134,7 +94,7 @@ theorem s3_isE3_F (hS : HRSetting G L) (hZ : Odd (Nat.card ↥(center ↥L)))
     intro hc
     exact hF'_ne_H (Subgroup.eq_of_le_of_card_ge hF'_le_H (by rw [hc, hHcard]))
   have hF'_ge : 8 ≤ Nat.card ↥s.fr'.F := by
-    have hle := card_sup_le_of_commute' (A := s.fr'.F) (B := zpowers s.fr'.σ) hcomm
+    have hle := SmallF3.HarrisU33.card_sup_le_mul_of_comm (A := s.fr'.F) (B := zpowers s.fr'.σ) hcomm
     rw [← hH_eq, hHcard, hcardZp] at hle
     omega
   have hF'_card : Nat.card ↥s.fr'.F = 8 := by
@@ -151,9 +111,9 @@ theorem s3_isE3_F (hS : HRSetting G L) (hZ : Odd (Nat.card ↥(center ↥L)))
         _ = 16 := hd.symm
     omega
   have hF'_el_top : IsElemAbelian 2 (⊤ : Subgroup ↥s.fr'.F) := by
-    refine (isElemAbelian_map (Subgroup.subtype_injective s.fr'.F) 2
+    refine (ASVolI.burnsideC56_tr_isElemAbelian (Subgroup.subtype_injective s.fr'.F) 2
       (⊤ : Subgroup ↥s.fr'.F)).mp ?_
-    rwa [map_subtype_top_eq s.fr'.F]
+    rwa [map_top_subtype s.fr'.F]
   have hF'_isE : IsE 3 ↥s.fr'.F := by
     refine ⟨hF'_el_top, ?_⟩
     rw [hF'_card]; norm_num

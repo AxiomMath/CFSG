@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanBlockCycSL
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabAutIrrSmall
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
+import CFSG.Adapters.StatedPSLTwoSeven
+import CFSG.HardMathSupport.Timmesfeld.Tables.T1b.LinModelAut
+import CFSG.Shared.Adapters.LinearCatalogStated
 
 public section
 
@@ -25,7 +28,7 @@ theorem aut5Le_alternatingGroup_five : Aut5Le (alternatingGroup (Fin 5)) := by
 theorem aut5Le_of_model_psu_three_three {Y : Type} [Group Y] [Finite Y]
     (h : StatedClassicalModel Y .PSU 3 3 1) : Aut5Le Y := by
   obtain ⟨-, hsimple⟩ := CFSG.ClassicalGroups.Unitary.fam_PSU_simplicity Y 3 3 1 h
-  obtain ⟨K, _, hU3, hq, hn3, ⟨e⟩⟩ := exists_equiv_primeFormP_gen h
+  obtain ⟨K, _, hU3, hq, hn3, ⟨e⟩⟩ := HardMathSupport.Timmesfeld.Tables.T1b.exists_mulEquiv_primeFormP h
   obtain ⟨⟨eP⟩, -, -, hOutT, -⟩ := unitary_full_diagonal_outer_order hU3 hn3 hq
   have hY : Nat.card Y = 6048 := by
     have h1 := card_unitaryPSU_three_mul_gcd hU3
@@ -40,8 +43,8 @@ theorem aut5Le_of_model_psu_three_three {Y : Type} [Group Y] [Finite Y]
     rw [hY] at this
     norm_num at this
   have hinj : Function.Injective (MulAut.conj : Y →* MulAut Y) :=
-    CFSG.RankThree.PartOne.conj_injective_of_center_eq_bot
-      (CFSG.RankThree.PartOne.center_eq_bot_of_simple hnab)
+    LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot
+      (HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnab)
   have hOut : Nat.card (Outer Y) = 2 := by
     obtain ⟨⟨e', -⟩, -⟩ := (CFSG.LocalAnalysis.ComponentInitial.outer_isomorphism e)
     rw [Nat.card_congr e'.toEquiv, hOutT]
@@ -62,13 +65,13 @@ theorem hasE9_or_aut5Le_of_small {Y : Type} [Group Y] [Finite Y] (hS : IsSmallTw
   · rcases hd with ⟨q, hq7, hd1⟩ | ⟨q, hq3, hd1⟩
     ·
       obtain rfl : idx = .A 1 q := hd1
-      have h := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+      have h := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
       have hpe : q.p = 7 ∧ q.exponent = 1 := by
         have h7 : q.p ^ q.exponent = 7 := by rw [← TauCeti.PrimePower.card_def]; exact hq7
         exact (Nat.Prime.pow_eq_iff (by norm_num)).1 h7
       rw [hpe.1, hpe.2] at h
       exact hasE9_or_aut5Le_psl_three
-        (CFSG.QuasithinUnique.Vol2Native.L239.statedClassicalModel_psl_three_two_of_psl_two_seven h)
+        (Open.StatedAPI.statedClassicalModel_psl_three_two_of_psl_two_seven h)
     ·
       obtain rfl : idx = .twistedA 2 q := hd1
       have h := CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA 2 q hv e

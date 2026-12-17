@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.A4Defs
 public import CFSG.Quasithin.EmptyFaithful.S1417Natural
 public import CFSG.Quasithin.Background.B1Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
+import CFSG.Shared.Mathlib.Tactic.Group_3
 
 public section
 
@@ -37,13 +39,6 @@ private theorem exists_zpowers_eq_oTwoUpper {G : Type*} [Group G] {L : Subgroup 
     rw [Subgroup.orderOf_coe, hg]
     decide
 
-private theorem zpow_emod_three {G : Type*} [Group G] {a : G} (ha : a ^ 3 = 1) (n : ℤ) :
-    a ^ n = a ^ (n % 3) := by
-  conv_lhs => rw [← Int.emod_add_mul_ediv n 3]
-  rw [zpow_add, zpow_mul]
-  have : a ^ (3 : ℤ) = 1 := by exact_mod_cast ha
-  rw [this, one_zpow, mul_one]
-
 private theorem exists_eq_sq_pow {G : Type*} [Group G] {c : G} {k : ℕ} (hck : c ^ 3 ^ k = 1) :
     ∃ m : ℕ, c = (c ^ 2) ^ m := by
   obtain ⟨m, hm⟩ : Odd (3 ^ k) := Odd.pow (by decide)
@@ -74,7 +69,7 @@ private theorem commute_of_mem_oTwoUpper {G : Type*} [Group G] {L : Subgroup G}
   obtain ⟨a, ha3, hO⟩ := exists_zpowers_eq_oTwoUpper hL
   have ha : a ∈ oTwoUpper L := hO ▸ Subgroup.mem_zpowers a
   obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp (hO ▸ conj_mem_oTwoUpper hc ha)
-  rw [zpow_emod_three ha3] at hn
+  rw [GH74.GLS.Stage4.Rest.F1Loc.zpow_mod_three ha3] at hn
   have hca : Commute c a := by
     have h3 : n % 3 = 0 ∨ n % 3 = 1 ∨ n % 3 = 2 := by omega
     rcases h3 with h3 | h3 | h3
@@ -135,16 +130,6 @@ private theorem sq_mem_iSup_oTwoUpper {Ω : Type*} [Group Ω] (𝓕 : Finset (Su
     rw [hcomm.mul_pow, Finset.iSup_insert]
     exact Subgroup.mul_mem_sup (hsq H₀ (Finset.mem_insert_self _ _) h hh) (ih hsq' hc' k hk)
 
-private theorem mem_normalizer_of_conjAut_eq {c : MulAut W} {L : Subgroup (MulAut W)}
-    (h : B1.conjAut c L = L) : c ∈ Subgroup.normalizer (L : Set (MulAut W)) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  have h2 : c * y * c⁻¹ ∈ B1.conjAut c L ↔ y ∈ L := by
-    rw [B1.mem_conjAut]
-    simp [mul_assoc]
-  rw [h] at h2
-  exact h2.symm
-
 structure BlockData (X : Subgroup (MulAut W)) (I : Finset (Subgroup (MulAut W))) : Prop where
   comm : ∀ L ∈ I, ∀ L' ∈ I, L ≠ L' → ∀ a ∈ L, ∀ b ∈ L', a * b = b * a
   indep : ∀ L ∈ I, L ⊓ ⨆ L' ∈ I, ⨆ (_ : L' ≠ L), L' = ⊥
@@ -170,7 +155,7 @@ theorem comm_of_normalizes (hI : BlockData X I) {c y : MulAut W}
     rw [Subgroup.mem_centralizer_iff]
     intro z hz
     rw [Set.mem_singleton_iff.mp hz]
-    exact (commute_of_mem_oTwoUpper (hcard L hL) (mem_normalizer_of_conjAut_eq (hcI L hL)) hk
+    exact (commute_of_mem_oTwoUpper (hcard L hL) (C124.YL.mem_normalizer_of_conjAut (hcI L hL)) hk
       hx).eq
   have hsq : y ^ 2 ∈ ⨆ L ∈ I, oTwoUpper L :=
     sq_mem_iSup_oTwoUpper I
@@ -187,3 +172,23 @@ theorem comm_of_normalizes (hI : BlockData X I) {c y : MulAut W}
 end BlockData
 
 end CFSG.LocalAnalysis.RankThreeUC
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeUC.BlockData
+open CFSG.Quasithin
+variable {W : Type*} [CommGroup W] {X : Subgroup (MulAut W)} {I : Finset (Subgroup (MulAut W))}
+
+public theorem _root_.CFSG.LocalAnalysis.RankThreeUC.BlockData.mem_stabSub_commV (hI : BlockData X I) {n : MulAut W} (hnX : n ∈ X)
+    {L : Subgroup (MulAut W)} (hL : L ∈ I) (hnL : B1.conjAut n L = L) :
+    n ∈ stabSub (commV L) := by
+  have h := (hI.perm n hnX L hL).2
+  rw [hnL] at h
+  refine Quasithin.mem_stabSub_of_invariant (fun u hu => ?_) (fun u hu => ?_)
+  · rw [← h]
+    exact Subgroup.mem_map_of_mem _ hu
+  · rw [← h] at hu
+    obtain ⟨w, hw, rfl⟩ := hu
+    simpa using hw
+
+end CFSG.LocalAnalysis.RankThreeUC.BlockData

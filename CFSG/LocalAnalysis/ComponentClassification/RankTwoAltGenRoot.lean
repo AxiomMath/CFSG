@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltGenRootQ
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltGen
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Type
 
 public section
 
@@ -13,27 +14,11 @@ section Invol
 
 variable {α : Type*} [Fintype α] [DecidableEq α]
 
-theorem cycleType_eq_replicate_of_mul_self {σ : Perm α} (h2 : σ * σ = 1) :
-    σ.cycleType = Multiset.replicate (σ.support.card / 2) 2 := by
-  have hall : ∀ x ∈ σ.cycleType, x = 2 := by
-    intro x hx
-    have hord : orderOf σ ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [sq, h2])
-    have h2le := two_le_of_mem_cycleType hx
-    have hle := Nat.le_of_dvd (by norm_num) ((dvd_of_mem_cycleType hx).trans hord)
-    omega
-  have hrep : σ.cycleType = Multiset.replicate (Multiset.card σ.cycleType) 2 :=
-    Multiset.eq_replicate_card.mpr hall
-  have hsum := sum_cycleType σ
-  rw [hrep, Multiset.sum_replicate, smul_eq_mul] at hsum
-  rw [hrep]
-  congr 1
-  omega
-
 theorem exists_cycleType_eq_replicate {σ : Perm α} (h1 : σ ≠ 1) (h2 : σ * σ = 1)
     (hs : sign σ = 1) : ∃ j : ℕ, 1 ≤ j ∧ σ.cycleType = Multiset.replicate (2 * j) 2 ∧
       4 * j ≤ Fintype.card α := by
-  have hrep := cycleType_eq_replicate_of_mul_self h2
-  set k := σ.support.card / 2 with hk
+  have hrep := cycleType_eq_replicate h2
+  set k := σ.supportFinset.card / 2 with hk
   have hsign := sign_of_cycleType σ
   rw [hs, hrep, Multiset.sum_replicate, Multiset.card_replicate, smul_eq_mul] at hsign
   have hev : (k * 2 + k) % 2 = 0 := by
@@ -47,7 +32,7 @@ theorem exists_cycleType_eq_replicate {σ : Perm α} (h1 : σ ≠ 1) (h2 : σ * 
     exact h1 (cycleType_eq_zero.mp hrep)
   have hsum := sum_cycleType σ
   rw [hrep, Multiset.sum_replicate, smul_eq_mul] at hsum
-  have hcard : σ.support.card ≤ Fintype.card α := Finset.card_le_univ _
+  have hcard : σ.supportFinset.card ≤ Fintype.card α := Finset.card_le_univ _
   refine ⟨k / 2, by omega, ?_, by omega⟩
   rw [hrep]
   congr 1
@@ -59,10 +44,10 @@ section Pair
 
 variable {m : ℕ}
 
-theorem card_support_zPair : (zPair m).support.card = 2 * m := by
-  have h : (zPair m).support = Finset.univ := by
+theorem card_support_zPair : (zPair m).supportFinset.card = 2 * m := by
+  have h : (zPair m).supportFinset = Finset.univ := by
     ext ⟨k, b⟩
-    simp only [mem_support, Finset.mem_univ, iff_true, zPair_apply, ne_eq, Prod.mk.injEq,
+    simp only [mem_supportFinset_iff, Finset.mem_univ, iff_true, zPair_apply, ne_eq, Prod.mk.injEq,
       true_and]
     fin_cases b <;> simp
   rw [h, Finset.card_univ, Fintype.card_prod, Fintype.card_fin, Fintype.card_fin, mul_comm]
@@ -72,7 +57,7 @@ theorem cycleType_zPair : (zPair m).cycleType = Multiset.replicate m 2 := by
     refine Equiv.ext fun ⟨k, b⟩ => ?_
     rw [Perm.mul_apply, zPair_apply, zPair_apply, swap_apply_self]
     rfl
-  rw [cycleType_eq_replicate_of_mul_self h2, card_support_zPair]
+  rw [cycleType_eq_replicate h2, card_support_zPair]
   congr 1
   omega
 

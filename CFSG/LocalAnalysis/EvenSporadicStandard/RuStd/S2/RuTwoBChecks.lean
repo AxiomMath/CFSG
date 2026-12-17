@@ -1,7 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.FactsB1Comm
-public import Certificates.Certificate24942
+import Certificates.Kernel.RuTwoB.Final
+public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.S2.RuTwoBInputs
 
 public section
 
@@ -23,7 +24,7 @@ theorem ruTwoB_exists :
   obtain ⟨g, hg, rg⟩ := rep_wordTables hn ruL lGens_rep hwg
   obtain ⟨h, hh, rh⟩ := rep_wordTables hn ruL lGens_rep hwh
   obtain ⟨u, hu, ru⟩ := rep_wordTables hn ruL lGens_rep hwu
-  have hc := Certificates.certificate24942
+  have hc := CertificateChecks.KernelRuTwoB.ruTwoB_check
   simp only [ruTwoBCheck, Bool.and_eq_true, Bool.not_eq_true'] at hc
   obtain ⟨⟨⟨⟨⟨hgi, hhi⟩, hc5⟩, hu2⟩, hune⟩, hcomm⟩ := hc
   refine ⟨⟨g, hg, h, hh, ?_⟩, u, hu, ?_, ?_, ?_⟩
@@ -45,7 +46,7 @@ theorem ruTwoB_exists :
       intro k hk
       have h1 : commT 4060 (twoBTab twoBWordU) lGens[k]! = true :=
         CFSG.Monster.B.Co2.allLt_spec hcomm hk
-      exact (commT_iff ru (lGens_rep k hk).1).1 h1
+      exact (OddStandard.commT_iff ru (lGens_rep k hk).1).1 h1
     rw [ruL, Subgroup.closure_le]
     intro l hl
     simp only [Set.mem_ofPred_eq] at hl

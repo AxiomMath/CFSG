@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC6K36OddLift
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -83,22 +84,6 @@ theorem centralizes_of_forall_comm_mem (hL : commutator ↥L = ⊤) {g : G}
   calc g * y = (g * y * g⁻¹ * y⁻¹) * y * g := by group
     _ = y * g := by rw [h1, one_mul]
 
-theorem comm_central_mul_left {H : Type*} [Group H] {c : H} (hc : c ∈ Subgroup.center H) (x y : H) :
-    (c * x) * y * (c * x)⁻¹ * y⁻¹ = x * y * x⁻¹ * y⁻¹ := by
-  have h := Subgroup.mem_center_iff.1 hc
-  calc (c * x) * y * (c * x)⁻¹ * y⁻¹ = (c * (x * y * x⁻¹)) * c⁻¹ * y⁻¹ := by group
-    _ = ((x * y * x⁻¹) * c) * c⁻¹ * y⁻¹ := by rw [← h (x * y * x⁻¹)]
-    _ = x * y * x⁻¹ * y⁻¹ := by group
-
-theorem comm_central_mul_right {H : Type*} [Group H] {c : H} (hc : c ∈ Subgroup.center H) (x y : H) :
-    x * (c * y) * x⁻¹ * (c * y)⁻¹ = x * y * x⁻¹ * y⁻¹ := by
-  have h := Subgroup.mem_center_iff.1 hc
-  calc x * (c * y) * x⁻¹ * (c * y)⁻¹ = (x * c) * y * x⁻¹ * y⁻¹ * c⁻¹ := by group
-    _ = (c * x) * y * x⁻¹ * y⁻¹ * c⁻¹ := by rw [h x]
-    _ = (c * (x * y * x⁻¹ * y⁻¹)) * c⁻¹ := by group
-    _ = ((x * y * x⁻¹ * y⁻¹) * c) * c⁻¹ := by rw [← h (x * y * x⁻¹ * y⁻¹)]
-    _ = x * y * x⁻¹ * y⁻¹ := by group
-
 omit [L.Normal] [Finite G] in
 theorem le_of_mul_centerOf {M : Subgroup G} (hL : commutator ↥L = ⊤)
     (hgen : ∀ y ∈ L, ∃ m ∈ M ⊓ L, ∃ z ∈ centerOf L, y = m * z) : L ≤ M := by
@@ -123,7 +108,7 @@ theorem le_of_mul_centerOf {M : Subgroup G} (hL : commutator ↥L = ⊤)
       (mem_center_iff_mem_centerOf L _).2 hz₂
     have hc : a * b * a⁻¹ * b⁻¹ = (⟨m₁, hm₁.2⟩ : ↥L) * ⟨m₂, hm₂.2⟩ * (⟨m₁, hm₁.2⟩ : ↥L)⁻¹ *
         (⟨m₂, hm₂.2⟩ : ↥L)⁻¹ := by
-      rw [ha, hb, comm_central_mul_left hz₁', comm_central_mul_right hz₂']
+      rw [ha, hb, comm_central_left hz₁', comm_central_right hz₂']
     rw [commutatorElement_def, hc, Subgroup.mem_subgroupOf]
     exact M.mul_mem (M.mul_mem (M.mul_mem hm₁.1 hm₂.1) (M.inv_mem hm₁.1)) (M.inv_mem hm₂.1)
   intro y hy

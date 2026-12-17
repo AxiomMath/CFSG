@@ -37,7 +37,7 @@ theorem rowsOf_cycPt {X u f : ℕ} (hu : u < 2 ^ 248) (hf : f < 2 ^ 248) :
       vecB D.rm (vecB D.rm (vecB D.rm u X) X) X, f] := by
   have hk := hF.consts
   unfold cycPt
-  simp only [strictN_eq]
+  simp only [KS.Ord.strictN_eqO]
   exact rowsOf_five hu (vecB_lt hk _ _) (vecB_lt hk _ _) (vecB_lt hk _ _) hf
 
 theorem hbv : ∀ l < 5, D.bvL l < 2 ^ 248 := fun l hl => hF.bv_lt l (by rw [hF.L6]; omega)
@@ -213,7 +213,7 @@ theorem card_centralizer_five_le [Finite J] (hc : CentFacts D O) (x : C.Dg)
     fun c w hw => by
       have := congrArg (fun u => Matrix.vecMul u (𝕄 ((c : C.Dg) : J))) hw
       simp only [Matrix.vecMul_vecMul, Matrix.zero_vecMul] at this
-      rw [mat_inv_mul, Matrix.vecMul_one] at this
+      rw [CFSG.KC.Th.Spec.FwdRel.mat_inv_mul, Matrix.vecMul_one] at this
       exact this
   set p : Vec × Vec := (⟨f⟩, ⟨v⟩) with hp
   have hsmul : ∀ c : H, c • p = (⟨Matrix.vecMul f (𝕄 ((c : C.Dg) : J)⁻¹)⟩,
@@ -317,7 +317,7 @@ theorem card_centralizer_thirtyone_le [Finite J] (hc : CentFacts D O) (x : C.Dg)
     fun c w hw => by
       have := congrArg (fun u => Matrix.vecMul u (𝕄 ((c : C.Dg) : J))) hw
       simp only [Matrix.vecMul_vecMul, Matrix.zero_vecMul] at this
-      rw [mat_inv_mul, Matrix.vecMul_one] at this
+      rw [CFSG.KC.Th.Spec.FwdRel.mat_inv_mul, Matrix.vecMul_one] at this
       exact this
   set p : Vec := ⟨u⟩ with hp
   have hsmul : ∀ c : H, c • p = ⟨Matrix.vecMul u (𝕄 ((c : C.Dg) : J)⁻¹)⟩ := fun c => by

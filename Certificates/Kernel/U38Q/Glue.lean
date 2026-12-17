@@ -21,8 +21,6 @@ open CFSG.Monster.B.Co2.Native CFSG.Monster.B.Fischer CFSG.RankThree.Native
   CFSG.Certificates.Native CFSG.RankThree.PartTwo.Sec4.Item434U38 U38Sylow
 open CFSG.Monster.B.Co2 (allLt_iff permOfArr)
 
-theorem hw : szOK 513 10 = true := q211SzOK
-
 theorem perm3 {k : ℕ} (hk : k < 3) : permB 513 10 (QH.F k) = true := allN_spec q211Perm k hk
 
 theorem gen_eq {k : ℕ} (hk : k < 3) : qGens[k]! = unpack 513 10 (QH.F k) := by
@@ -68,15 +66,15 @@ theorem memT {i : ℕ} (hi : i < 729) :
 
 theorem commAt_eq {a b : ℕ} (ha : a < 729) (hb : b < 729) :
     commAt (qCert ()).pts[a]! (qCert ()).pts[b]! = comK 513 10 [0, 167, 270] (QE.T a) (QE.T b) := by
-  rw [getT ha, getT hb, commAt, eqA_keyCK hw hps enumQ.1 (permT ha) (permT hb) (permT hb)
+  rw [getT ha, getT hb, commAt, eqA_keyCK CertificateChecks.KernelU38.szOK' hps enumQ.1 (permT ha) (permT hb) (permT hb)
     (permT ha) (memT ha) (memT hb) (memT hb) (memT ha)]
   rfl
 
 theorem cube_eq {i : ℕ} (hi : i < 729) : cubeOne (qCert ()).pts[i]! = cubeK 513 10 (QE.T i) := by
   have p := permT hi
-  have pp := CFSG.KC.PGrp.permB_pcomp hw p p
-  rw [getT hi, cubeOne, comp_unpack' hw p p, comp_unpack' hw p pp,
-    eqA_id hw (CFSG.KC.PGrp.permB_pcomp hw p pp)]
+  have pp := CFSG.KC.Wit3.permB_mul CertificateChecks.KernelU38.szOK' p p
+  rw [getT hi, cubeOne, comp_unpack' CertificateChecks.KernelU38.szOK' p p, comp_unpack' CertificateChecks.KernelU38.szOK' p pp,
+    eqA_id CertificateChecks.KernelU38.szOK' (CFSG.KC.Wit3.permB_mul CertificateChecks.KernelU38.szOK' p pp)]
   rfl
 
 theorem siftOK_eq {G : ℕ} (hG : PP 513 10 G) {nb : ℕ} {LR TRI : ℕ → ℕ} {BP : ℕ} :
@@ -96,7 +94,7 @@ theorem siftX_eq {G : ℕ} (hG : PP 513 10 G) :
   cases h : siftOK 513 10 4 KernelU38.UX.LR KernelU38.UX.TRI KernelU38.UX.BP G
   · rw [siftOK_eq hG] at h
     obtain ⟨-, -, hG0, hGl⟩ := PF.canon_facts hG.1
-    exact Orb.siftA_false_of_K KernelU38.binds KernelU38.permX KernelU38.UX.hl hw hG0
+    exact Orb.siftA_false_of_K KernelU38.binds KernelU38.permX KernelU38.UX.hl CertificateChecks.KernelU38.szOK' hG0
       (Orb.allN_iff.2 fun i hi => Nat.blt_eq.mpr (hGl i hi)) h
   · exact siftA_of_siftOK KernelU38.binds KernelU38.permX KernelU38.UX.hl h
 
@@ -134,7 +132,7 @@ theorem coset_eq {r : ℕ} (hr : r < 2) {W C : List ℕ}
       W.map fun j => (qCert ()).pts[j]! :=
     map_eq_of_forall₂ (forall₂_of_pairK hW) fun i hi j hj e => by
       rw [getT (ltXI i hi), getT (ltL hWl j hj), gen_eq (by omega),
-        comp_unpack' hw (perm3 (by omega)) (permT (ltXI i hi)), Nat.eq_of_beq_eq_true e]
+        comp_unpack' CertificateChecks.KernelU38.szOK' (perm3 (by omega)) (permT (ltXI i hi)), Nat.eq_of_beq_eq_true e]
   unfold cosetCubes
   rw [hm, List.filter_map, ← filter_of_selL hC]
   congr 1
@@ -166,7 +164,7 @@ theorem noComm_eq : noCommuting (CA.map fun j => (qCert ()).pts[j]!)
   rw [Orb.strictB_eq] at h3
   have lb := ltC q211WLt.2 q211CB b hb
   simp only [Function.comp_apply]
-  rw [getT la, getT lb, eqA_keyCK hw hps enumQ.1 (permT la) (permT lb) (permT lb) (permT la)
+  rw [getT la, getT lb, eqA_keyCK CertificateChecks.KernelU38.szOK' hps enumQ.1 (permT la) (permT lb) (permT lb) (permT la)
     (memT la) (memT lb) (memT lb) (memT la)]
   exact h3
 
@@ -192,7 +190,7 @@ theorem cu_eq : ((List.range (qCert ()).pts.size).filter fun i => cubeOne (qCert
 theorem cen_len {u : ℕ} (hu : u < 729) :
     (cenOf (qCert ()).pts u).length = cenK 513 10 [0, 167, 270] QE.T 729 u := by
   unfold cenOf cenK
-  rw [Orb.strictN_eq, cntK_eq_length, sz]
+  rw [QMdlK.strictN_q, cntK_eq_length, sz]
   congr 1
   apply List.filter_congr
   intro j hj

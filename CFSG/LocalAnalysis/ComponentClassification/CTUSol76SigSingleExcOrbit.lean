@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.CTUSol76SigSingleExcToo
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofSLFormE7
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofSLFormTwE6
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofSLFormD4Kernel
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.RingTheory.RegularLocalRing.Defs
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
 
 public noncomputable section
 
@@ -104,7 +108,7 @@ theorem exists_datum_uniform_conj_of_twistReduction
   set Q₀ := wordWeylMatrix τ k l * D with hQ₀_def
   set M := torusGroup τ k ⊔ rootSpan τ k (kernelRoots χ) with hM_def
   have hMG : M ≤ adjointGroup τ k :=
-    sup_le torusGroup_le_adjointGroup (iSup₂_le fun α _ => rootSubgroup_le_adjointGroup α)
+    sup_le LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (iSup₂_le fun α _ => rootSubgroup_le_adjointGroup α)
   by_cases hne : (kernelRoots χ).Nonempty
   swap
   · exfalso
@@ -205,15 +209,6 @@ open CFSG CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Chevalley
 open CFSG.LieType.Chevalley.OrthogonalSemilinearFixedRootDatum
 open scoped MatrixGroups
 
-theorem ringChar_ne_two_of_odd_card {F : Type*} [Field F] [Finite F] (h : Odd (Nat.card F)) :
-    ringChar F ≠ 2 := by
-  intro h2
-  have : Fintype F := Fintype.ofFinite F
-  have : CharP F 2 := h2 ▸ ringChar.charP F
-  obtain ⟨n, -, hcard⟩ := FiniteField.card F 2
-  rw [Nat.card_eq_fintype_card, hcard] at h
-  exact (Nat.not_even_iff_odd.2 h) ((Nat.even_pow' n.ne_zero).2 even_two)
-
 variable {τ : Tag} {p : ℕ} [Fact p.Prime] {k : Type} [Field k] [CharP k p] [IsAlgClosed k]
 
 theorem ringChar_frobeniusFixedField_ne_two
@@ -242,7 +237,7 @@ theorem exists_orbitGroup_of_isComponent
   have hsub : (L.map N.subtype).subgroupOf N = L :=
     Subgroup.comap_map_eq_self_of_injective N.subtype_injective L
   obtain ⟨J₀, hJ₀X, hJ₀c, hJ₀map⟩ := hall _ (Subgroup.map_subtype_le _)
-    (by rw [hsub]; exact isPComponent_two_of_isComponent hL)
+    (by rw [hsub]; exact GH74.E2.isPComponent_two_of_component hL)
   obtain ⟨J', hJ', hq⟩ := ExcSelector.exists_eq_orbitGroupC_of_isPComponent' D hXfin hJ₀X hJ₀c
   refine ⟨J', hq, ⟨?_⟩, by rw [← hJ₀map, hJ']⟩
   have e₁ : L ≃* (L.map N.subtype).map (MulAut.conj c).toMonoidHom :=
@@ -347,7 +342,7 @@ theorem bigCompUniqueGrp_E7_innerDiag
     LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic hp hf hK
   have : CharP (AlgebraicClosure K) p :=
     charP_of_injective_algebraMap (algebraMap K (AlgebraicClosure K)).injective p
-  have hk := isAlgebraic_zmod_of_isAlgClosure p K (AlgebraicClosure K)
+  have hk := RankThree.PartOne.KD4L.isAlgebraic_zmod_of_isAlgClosure' p K (AlgebraicClosure K)
   obtain ⟨x, hxR, hx2, ⟨eA⟩⟩ :=
     LocalAnalysis.SteinbergBM.exists_mulEquiv_E7_inner_diagonal_fixed hp2 hf hK hαg hα2
   obtain ⟨h7, -, -⟩ := rational_toral_sign_diagram_arithmetic
@@ -417,13 +412,13 @@ theorem bigCompUniqueGrp_twistedE6_inner
   have hf : 1 ≤ f := hadm.2.1
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨F, _, _, σ, hF, hσ, ⟨e⟩⟩ := exists_mulEquiv_graphFixedRootGroup_card TwistTag.E6 hp hf
-    (GH74.chevalleyExceptionalModel_of_lieModel (by decide) hm).2
+    (HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hm).2
   have hF2 : Nat.card F = (p ^ f) ^ 2 := hF
   have : CharP F p := LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic hp
     (show 1 ≤ f * 2 by omega) (by rw [hF2, ← pow_mul])
   have : CharP (AlgebraicClosure F) p :=
     charP_of_injective_algebraMap (algebraMap F (AlgebraicClosure F)).injective p
-  have hk := isAlgebraic_zmod_of_isAlgClosure p F (AlgebraicClosure F)
+  have hk := RankThree.PartOne.KD4L.isAlgebraic_zmod_of_isAlgClosure' p F (AlgebraicClosure F)
   have hα' : orderOf (MulAut.congr e α) = 2 :=
     (orderOf_injective (MulAut.congr e).toMonoidHom (MulAut.congr e).injective α).trans hα
   have hα'2 : MulAut.congr e α ^ 2 = 1 := by
@@ -431,7 +426,7 @@ theorem bigCompUniqueGrp_twistedE6_inner
     exact pow_orderOf_eq_one _
   have hα'i : MulAut.congr e α ∈ twistedE6Inn F σ := by
     obtain ⟨g, hg⟩ := hαi
-    exact ⟨e g, by rw [← hg, mulAut_congr_conj_twistedE6]⟩
+    exact ⟨e g, by rw [← hg, congr_conj_eq]⟩
   obtain ⟨x, hxR, hx2, ⟨eA⟩⟩ :=
     LocalAnalysis.SteinbergCE.exists_mulEquiv_twisted_E6_inner_fixed hp2 hf hF2 σ hσ hα'2 hα'i
   obtain ⟨-, h6, -⟩ := rational_toral_sign_diagram_arithmetic
@@ -461,11 +456,11 @@ theorem bigCompUniqueGrp_twistedE6_inner
   · intro L _ hL
     exact absurd ⟨L, hL⟩ hex
   obtain ⟨L₀, hL₀⟩ := hex
-  have hL₀' := isPComponent_two_of_isComponent hL₀
+  have hL₀' := GH74.E2.isPComponent_two_of_component hL₀
   obtain ⟨Dd, ⟨mr, hmr, l, hl, hDχ, hDθ⟩, hDe, hXfin, c, hall⟩ :=
     exists_datum_uniform_conj_of_twistReduction p hp2 hk hf
       (τ := TwistTag.E6.tag) (Or.inr (Or.inl rfl)) TwistTag.E6.cartan_perm
-      symmetrizedCartan_perm_E6 h6.theta
+      StandardType.TwE6SplitFold.tf_symmetrizedCartan_perm h6.theta
       (fun l _ hγ => wordWeylMatrix_mul_diagramMap_conj_pinnedX TwistTag.E6 l hγ)
       (diagramMap_mem_normalizer TwistTag.E6) (map_conj_diagramMap TwistTag.E6 _ (Or.inl rfl))
       n6 (r6 x hxR hx2) _ (h2 L₀ hL₀').1 (h2 L₀ hL₀').2
@@ -523,7 +518,7 @@ theorem bigCompUniqueGrp_triality_inner
     rw [hβdef, ← map_pow, ← hα, pow_orderOf_eq_one, map_one]
   have hβi : β ∈ (MulAut.conj : C →* MulAut C).range := by
     change MulAut.congr e α ∈ OuterAutomorphisms.inner C
-    rw [LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff]
+    rw [HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hαi
   obtain ⟨c, hc⟩ := hβi
   obtain ⟨-, -, -, -, -, -, hZ, -⟩ :=
@@ -538,7 +533,7 @@ theorem bigCompUniqueGrp_triality_inner
   have : CharP k p := charP_of_injective_algebraMap (algebraMap K k).injective p
   set Fr := iterateFrobenius k p f with hFrdef
   have hFr : ∀ c, Fr c = c ^ (p ^ f) := fun c => by rw [hFrdef, iterateFrobenius_def]
-  have halg := isAlgebraic_zmod_of_isAlgClosure p K k
+  have halg := RankThree.PartOne.KD4L.isAlgebraic_zmod_of_isAlgClosure' p K k
   obtain ⟨-, -, hHR, -, -, -, hder⟩ := odd_diagram_Frobenius_fixed_derived_root_group TwistTag.D4
     hp hf hodd K hK3 σ.toRingHom hσ k Fr hFr
   have hRF : fixedPointsIn (adjointGroup TwistTag.D4.tag k)
@@ -607,7 +602,7 @@ theorem bigCompUniqueGrp_triality_inner
   · intro L _ hL
     exact absurd ⟨L, hL⟩ hex
   obtain ⟨L₀, hL₀⟩ := hex
-  have hL₀' := isPComponent_two_of_isComponent hL₀
+  have hL₀' := GH74.E2.isPComponent_two_of_component hL₀
   obtain ⟨Dd, ⟨mr, hmr, l, hl, hDχ, hDθ⟩, hDe, hXfin, c', hall⟩ :=
     exists_datum_uniform_conj_of_twistReduction p hp2 halg hf
       (τ := TwistTag.D4.tag) (Or.inl rfl) TwistTag.D4.cartan_perm symmetrizedCartan_perm_D4
@@ -639,7 +634,7 @@ theorem bigCompUniqueGrp_triality_inner
       exact hpo.pow
     · rw [hF]
       exact hpo.pow.pow
-  exact ⟨F, inferInstance, ringChar_ne_two_of_odd_card hodd, ⟨eF⟩⟩
+  exact ⟨F, inferInstance, char_ne_two_of_odd_card hodd, ⟨eF⟩⟩
 
 end Triality
 

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofLieOrder
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotCatCovers
 public import CFSG.LocalAnalysis.EvenSmallLie.SympSix.Child3SelOrders
 public import CFSG.RankThree.PartOne.CTP.SporadicOrders
+import CFSG.Shared.Adapters.LieModelSimple
 
 public section
 
@@ -90,7 +91,7 @@ theorem card_carrier_eq_sporOrder
   by_cases hTh : s = .Th
   · subst hTh
     change Nat.card NativeSporadic.Th = _
-    rw [RankThree.PartOne.CTP.card_Th]
+    rw [CFSG.Sporadic.Th.card_nativeTh_kernel]
     decide
   · rw [EvenSmallLie.Child3.card_carrier s hTh hM]
     cases s <;> first | exact absurd rfl hM | exact absurd rfl hTh | decide
@@ -102,7 +103,7 @@ theorem psp4_pair_of_le
     (hL : LieModel (↥L ⧸ pPrimeCore 2 ↥L) .PSp 2 p f) :
     (s = .Co1 ∨ s = .B) ∧ p ^ f = 5 := by
   obtain ⟨-, hcard⟩ := card_mul_two_of_lieModel_psp hp hp2 hf h5 hL
-  have hs := SeitzReduction.F4Pilot.isSimpleGroup_of_lieModel_PSp hL
+  have hs := Seven.isSimpleGroup_of_lieModel_psp hL
   have hpd : p ∣ Nat.card (↥L ⧸ pPrimeCore 2 ↥L) := by
     have h1 : p ∣ psp4Num (p ^ f) :=
       Dvd.dvd.mul_right (Dvd.dvd.mul_right (dvd_pow (dvd_pow_self p (by omega)) (by norm_num)) _) _

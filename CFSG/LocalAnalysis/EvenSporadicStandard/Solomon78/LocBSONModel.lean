@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.ONAut
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.LocGen
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.LocBSTransport
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public noncomputable section
 
@@ -10,23 +11,10 @@ namespace CFSG.EvenSporadicStandard.Solomon78
 
 open Subgroup CFSG.ONSchreier CFSG.Sporadic.ONOddCore CFSG.Blueprint.NativeSporadic
 
-theorem mem_center_iff_of_equiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) (a : A) :
-    a ∈ Subgroup.center A ↔ e a ∈ Subgroup.center B := by
-  have hc : (Subgroup.center A).map e.toMonoidHom = Subgroup.center B := Subgroup.map_center_eq e
-  constructor
-  · intro ha
-    rw [← hc]
-    exact Subgroup.mem_map_of_mem _ ha
-  · intro ha
-    rw [← hc] at ha
-    obtain ⟨y, hy, hya⟩ := ha
-    have : y = a := e.injective hya
-    rwa [this] at hy
-
 theorem oneClassOutside_of_equiv {X Y : Type} [Group X] [Group Y] {A : Subgroup X}
     {B : Subgroup Y} (e : ↥A ≃* ↥B) (h : OneClassOutside B) : OneClassOutside A := by
   have hcen : ∀ a : A, a ∈ Subgroup.center ↥A ↔ e a ∈ Subgroup.center ↥B :=
-    mem_center_iff_of_equiv e
+    mem_center_equiv_iff e
   have key : ∀ {a : X} (ha : a ∈ A), a * a = 1 → a ≠ 1 →
       a ∉ (Subgroup.center ↥A).map A.subtype →
       (e ⟨a, ha⟩ : Y) * (e ⟨a, ha⟩ : Y) = 1 ∧ (e ⟨a, ha⟩ : Y) ≠ 1 ∧

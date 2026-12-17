@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.W183Abs3
 public import CFSG.LocalAnalysis.WeakClosure81.W183Br1Shape
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -24,24 +26,6 @@ variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
   {Y L₁ L₂ A : Subgroup (LGL 2 V)} {Γ : Set (Subgroup (LGL 2 V))}
   {VA : Subgroup (LGL 2 V) → Submodule (ZMod 2) V} {i : ℕ}
 
-private theorem w183_diag_finite_lgl : Finite (LGL 2 V) :=
-  Finite.of_injective (fun _e : LGL 2 V => fun v : V => _e v)
-    (fun _e _f h => LinearEquiv.ext (congrFun h))
-
-private theorem w183_diag_center_eq_bot_of_simple {X : Type*} [Group X] (hs : IsSimpleGroup X)
-    (hnab : ∃ a b : X, a * b ≠ b * a) : Subgroup.center X = ⊥ := by
-  rcases hs.eq_bot_or_eq_top_of_normal (Subgroup.center X) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    have ha : a ∈ Subgroup.center X := by rw [h]; trivial
-    exact hab (Subgroup.mem_center_iff.mp ha b).symm
-
-private theorem w183_conj_conj {G : Type*} [Group G] (α : MulAut G) (g : G) :
-    α * MulAut.conj g * α⁻¹ = MulAut.conj (α g) := by
-  ext x
-  simp [MulAut.mul_apply, MulAut.conj_apply]
-
 private theorem w183_mem_centralizer_of_conj_eq {W : Type*} [Group W] {L : Subgroup W}
     {g h : W} (_hg : g ∈ Subgroup.normalizer (L : Set W))
     (hh : h ∈ Subgroup.normalizer (L : Set W))
@@ -60,33 +44,6 @@ private theorem w183_mem_centralizer_of_conj_eq {W : Type*} [Group W] {L : Subgr
     calc g * h⁻¹ * l = (g * (h⁻¹ * l * h) * g⁻¹) * (g * h⁻¹) := by group
       _ = l * (g * h⁻¹) := by rw [h1]
   exact h2.symm
-
-private theorem w183_eq_one_of_mem_inf_centralizer {W : Type*} [Group W] {L : Subgroup W}
-    (hZ : Subgroup.center ↥L = ⊥) {c : W} (hcL : c ∈ L)
-    (hcC : c ∈ Subgroup.centralizer (L : Set W)) : c = 1 := by
-  have hzc : (⟨c, hcL⟩ : ↥L) ∈ Subgroup.center ↥L := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    apply Subtype.ext
-    simpa only [Subgroup.coe_mul] using Subgroup.mem_centralizer_iff.mp hcC (g : W) g.2
-  rw [hZ, Subgroup.mem_bot] at hzc
-  exact congrArg Subtype.val hzc
-
-private theorem w183_conj_injective_of_center_bot {X : Type*} [Group X]
-    (hZ : Subgroup.center X = ⊥) : Function.Injective (MulAut.conj : X →* MulAut X) := by
-  intro x y hxy
-  have hmem : y⁻¹ * x ∈ Subgroup.center X := by
-    rw [Subgroup.mem_center_iff]
-    intro z
-    have hz := congrArg (fun f : MulAut X => f z) hxy
-    simp only [MulAut.conj_apply] at hz
-    have h1 : (y⁻¹ * x) * z = z * (y⁻¹ * x) := by
-      calc (y⁻¹ * x) * z = y⁻¹ * (x * z * x⁻¹) * x := by group
-        _ = y⁻¹ * (y * z * y⁻¹) * x := by rw [hz]
-        _ = z * (y⁻¹ * x) := by group
-    exact h1.symm
-  rw [hZ, Subgroup.mem_bot] at hmem
-  exact mul_left_cancel (hmem.trans (inv_mul_cancel y).symm)
 
 private theorem w183_mem_centralizer_of_factor {W : Type*} [Group W] {L K : Subgroup W}
     {d p q : W} (hd : d ∈ Subgroup.normalizer (L : Set W)) (_hp : p ∈ L) (hq : q ∈ K)
@@ -145,17 +102,17 @@ theorem br1_false_of_diagonal (hfin : FinG3) (h : Assumption131 Y Γ VA i)
     (hC₁ : A ⊓ Subgroup.centralizer (L₁ : Set (LGL 2 V)) = ⊥)
     (hC₂ : A ⊓ Subgroup.centralizer (L₂ : Set (LGL 2 V)) = ⊥) : False := by
   classical
-  have : Finite (LGL 2 V) := w183_diag_finite_lgl
+  have : Finite (LGL 2 V) := w183_finite_lgl
   have hnab₁' : ∃ a b : ↥L₁, a * b ≠ b * a := by
     obtain ⟨a, ha, b, hb, hab⟩ := hnab₁
     exact ⟨⟨a, ha⟩, ⟨b, hb⟩, fun h => hab (congrArg Subtype.val h)⟩
   have hnab₂' : ∃ a b : ↥L₂, a * b ≠ b * a := by
     obtain ⟨a, ha, b, hb, hab⟩ := hnab₂
     exact ⟨⟨a, ha⟩, ⟨b, hb⟩, fun h => hab (congrArg Subtype.val h)⟩
-  have hZ₁ : Subgroup.center ↥L₁ = ⊥ := w183_diag_center_eq_bot_of_simple inferInstance hnab₁'
-  have hZ₂ : Subgroup.center ↥L₂ = ⊥ := w183_diag_center_eq_bot_of_simple inferInstance hnab₂'
-  have hconjinj₁ := w183_conj_injective_of_center_bot hZ₁
-  have hconjinj₂ := w183_conj_injective_of_center_bot hZ₂
+  have hZ₁ : Subgroup.center ↥L₁ = ⊥ := sd_center_eq_bot_of_simple inferInstance hnab₁'
+  have hZ₂ : Subgroup.center ↥L₂ = ⊥ := sd_center_eq_bot_of_simple inferInstance hnab₂'
+  have hconjinj₁ := conj_injective_of_center_bot hZ₁
+  have hconjinj₂ := conj_injective_of_center_bot hZ₂
   have : Finite (MulAut ↥L₁) :=
     Finite.of_injective (fun f : MulAut ↥L₁ => (f : ↥L₁ → ↥L₁))
       (fun f g hfg => MulEquiv.ext (congrFun hfg))
@@ -227,13 +184,13 @@ theorem br1_false_of_diagonal (hfin : FinG3) (h : Assumption131 Y Γ VA i)
     obtain ⟨g, rfl⟩ := MonoidHom.mem_range.mp hn
     change α * MulAut.conj g * α⁻¹ ∈ (MulAut.conj : ↥L₁ →* MulAut ↥L₁).range
     rw [MonoidHom.mem_range]
-    exact ⟨α g, (w183_conj_conj α g).symm⟩
+    exact ⟨α g, (Fischer.mul_conj_mul_inv α g).symm⟩
   have hInn₂Normal : Inn₂.Normal := by
     refine ⟨fun n hn α => ?_⟩
     obtain ⟨g, rfl⟩ := MonoidHom.mem_range.mp hn
     change α * MulAut.conj g * α⁻¹ ∈ (MulAut.conj : ↥L₂ →* MulAut ↥L₂).range
     rw [MonoidHom.mem_range]
-    exact ⟨α g, (w183_conj_conj α g).symm⟩
+    exact ⟨α g, (Fischer.mul_conj_mul_inv α g).symm⟩
   have hCInn₁ : Subgroup.centralizer (Inn₁ : Set (MulAut ↥L₁)) = ⊥ := by
     rw [eq_bot_iff]
     intro α hα
@@ -245,7 +202,7 @@ theorem br1_false_of_diagonal (hfin : FinG3) (h : Assumption131 Y Γ VA i)
         (show MulAut.conj g ∈ (MulAut.conj : ↥L₁ →* MulAut ↥L₁).range from
           MonoidHom.mem_range.mpr ⟨g, rfl⟩)
     have hconj : MulAut.conj (α g) = MulAut.conj g := by
-      rw [← w183_conj_conj α g, ← hcomm]; group
+      rw [← Fischer.mul_conj_mul_inv α g, ← hcomm]; group
     simpa using hconjinj₁ hconj
   have hCInn₂ : Subgroup.centralizer (Inn₂ : Set (MulAut ↥L₂)) = ⊥ := by
     rw [eq_bot_iff]
@@ -258,7 +215,7 @@ theorem br1_false_of_diagonal (hfin : FinG3) (h : Assumption131 Y Γ VA i)
         (show MulAut.conj g ∈ (MulAut.conj : ↥L₂ →* MulAut ↥L₂).range from
           MonoidHom.mem_range.mpr ⟨g, rfl⟩)
     have hconj : MulAut.conj (α g) = MulAut.conj g := by
-      rw [← w183_conj_conj α g, ← hcomm]; group
+      rw [← Fischer.mul_conj_mul_inv α g, ← hcomm]; group
     simpa using hconjinj₂ hconj
   let e₁ : ↥L₁ ≃* ↥Inn₁ := MonoidHom.ofInjective hconjinj₁
   let e₂ : ↥L₂ ≃* ↥Inn₂ := MonoidHom.ofInjective hconjinj₂
@@ -327,7 +284,7 @@ theorem br1_false_of_diagonal (hfin : FinG3) (h : Assumption131 Y Γ VA i)
               * ((t₀ : LGL 2 V) * (x₁ : LGL 2 V)⁻¹ * (t₀ : LGL 2 V)⁻¹) := by group
         rw [heq]
         exact L₁.mul_mem x₁.2 hx₁t₀
-      have hone := w183_eq_one_of_mem_inf_centralizer hZ₁ hlin hmem
+      have hone := cKind_eq_one_of_mem_centralizer hZ₁ hlin hmem
       rwa [mul_inv_eq_one] at hone
     have hx₁normY : (⟨(x₁ : LGL 2 V), hL₁Y x₁.2⟩ : ↥Y)
         ∈ Subgroup.normalizer ((A.subgroupOf Y : Subgroup ↥Y) : Set ↥Y) := by
@@ -449,7 +406,7 @@ theorem br1_false_of_diagonal (hfin : FinG3) (h : Assumption131 Y Γ VA i)
               * ((t₀ : LGL 2 V) * (x₂ : LGL 2 V)⁻¹ * (t₀ : LGL 2 V)⁻¹) := by group
         rw [heq]
         exact L₂.mul_mem x₂.2 hx₂t₀
-      have hone := w183_eq_one_of_mem_inf_centralizer hZ₂ hlin hmem
+      have hone := cKind_eq_one_of_mem_centralizer hZ₂ hlin hmem
       rwa [mul_inv_eq_one] at hone
     have hx₂normY : (⟨(x₂ : LGL 2 V), hL₂Y x₂.2⟩ : ↥Y)
         ∈ Subgroup.normalizer ((A.subgroupOf Y : Subgroup ↥Y) : Set ↥Y) := by
@@ -709,7 +666,7 @@ theorem br1_false_of_diagonal (hfin : FinG3) (h : Assumption131 Y Γ VA i)
           exact ⟨a, rfl⟩
         have hmem₂ : n₁ * MulAut.conj (l₁ a) * n₁⁻¹ ∈ A₁ := hn₁norm _ hmem₁
         have hmem₃ : MulAut.conj (n₁ (l₁ a)) ∈ A₁ := by
-          rwa [w183_conj_conj n₁ (l₁ a)] at hmem₂
+          rwa [Fischer.mul_conj_mul_inv n₁ (l₁ a)] at hmem₂
         obtain ⟨a', ha'⟩ := MonoidHom.mem_range.mp hmem₃
         have ha'' : l₁ a' = n₁ (l₁ a) := by
           apply hconjinj₁
@@ -741,7 +698,7 @@ theorem br1_false_of_diagonal (hfin : FinG3) (h : Assumption131 Y Γ VA i)
           have h2 : (l₁ a : LGL 2 V) = 1 := by rw [hl1]; rfl
           simpa [l₁', MonoidHom.comp_apply] using h2
         have hconjfix : n₁ * MulAut.conj (l₁ a) * n₁⁻¹ = MulAut.conj (l₁ a) := by
-          rw [w183_conj_conj]
+          rw [Fischer.mul_conj_mul_inv]
           exact congrArg MulAut.conj (Subtype.val_injective hfix')
         exact (hn₁fpf (MulAut.conj (l₁ a)) (by rw [hl₁ a]; exact ⟨a, rfl⟩) hne) hconjfix
       exact h.false_of_diagonal_member hVfix hnab₁ hnab₂ hL₁Y hcomm hX₁le hX₂le

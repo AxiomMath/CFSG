@@ -295,3 +295,55 @@ theorem exists_mem_irrSet_le {X : Subgroup (MulAut W)} (hX : QuadTrivial X) {M :
 end Irr
 
 end CFSG.LocalAnalysis.WeakClosure81
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.MultSpace
+open CFSG.Quasithin
+variable {W : Type} [CommGroup W]
+
+public theorem _root_.CFSG.LocalAnalysis.UniquenessCase.PartTwo.s1614_exists_irr_le [Finite W] {L : Subgroup (MulAut W)} (hfix : fixV L = ⊥)
+    {S : Subgroup W} (hS : StableUnder L S) (hS1 : S ≠ ⊥) : ∃ I ∈ irrSet L, I ≤ S := by
+  have hfin : Finite (Subgroup W) :=
+    Finite.of_injective (fun K : Subgroup W => (K : Set W)) SetLike.coe_injective
+  let P : Set (Subgroup W) := {I | StableUnder L I ∧ I ≠ ⊥ ∧ I ≤ S}
+  have hPne : P.Nonempty := ⟨S, hS, hS1, le_rfl⟩
+  obtain ⟨I, hImin⟩ := (Set.toFinite P).exists_minimal hPne
+  obtain ⟨hIstab, hIbot, hIle⟩ := hImin.prop
+  have hcommStab : StableUnder L (commSub I L) :=
+    CFSG.LocalAnalysis.WeakClosure81.stableUnder_commSub
+      (fun h hh x hx => L.mul_mem (L.mul_mem hh hx) (L.inv_mem hh)) hIstab
+  have hcommLe : commSub I L ≤ I := commSub_le_of_invariant hIstab
+  have hcommNe : commSub I L ≠ ⊥ := by
+    intro hbot
+    have hle : I ≤ fixV L := commSub_eq_bot_iff.mp hbot
+    rw [hfix] at hle
+    exact hIbot (le_bot_iff.mp hle)
+  have hcommMem : commSub I L ∈ P := ⟨hcommStab, hcommNe, hcommLe.trans hIle⟩
+  have hcommEq : commSub I L = I := le_antisymm hcommLe (hImin.2 hcommMem hcommLe)
+  have hfixStab : StableUnder L (fixV L) :=
+    CFSG.LocalAnalysis.WeakClosure81.stableUnder_fixV
+      (fun y hy h hh => L.mul_mem (L.mul_mem hy hh) (L.inv_mem hy))
+  have hinfBot : I ⊓ fixV L = ⊥ := by
+    by_contra hne
+    have hmem : I ⊓ fixV L ∈ P :=
+      ⟨CFSG.LocalAnalysis.WeakClosure81.stableUnder_inf hIstab hfixStab, hne,
+        inf_le_left.trans hIle⟩
+    have hIleInf : I ≤ I ⊓ fixV L := hImin.2 hmem inf_le_left
+    have hle : I ≤ fixV L := hIleInf.trans inf_le_right
+    have hbot : commSub I L = ⊥ := commSub_eq_bot_iff.mpr hle
+    rw [hcommEq] at hbot
+    exact hIbot hbot
+  have hirrBot : IsIrrOn L I ⊥ := by
+    refine ⟨?_, hIstab, ?_, ?_⟩
+    · exact bot_lt_iff_ne_bot.mpr hIbot
+    · intro x hx u hu
+      rw [Subgroup.mem_bot] at hu
+      simp [hu]
+    · intro J hJ hbotJ hJI
+      by_cases hJbot : J = ⊥
+      · exact Or.inl hJbot
+      · exact Or.inr (le_antisymm hJI (hImin.2 ⟨hJ, hJbot, hJI.trans hIle⟩ hJI))
+  exact ⟨I, ⟨hcommEq, by rw [hinfBot]; exact hirrBot⟩, hIle⟩
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.MultSpace

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Recognition.CertF8
 public import CFSG.Sporadic.HS.SmallF2Spec
+import CFSG.Mathlib.Data.Array
 
 public section
 
@@ -115,9 +116,6 @@ theorem rowsMatrix_encRows (M : Matrix (Fin 8) (Fin 8) GF8) :
 @[expose] def validR (R : Array ℕ) : Bool :=
   R.size == 24 && (List.range 24).all fun i => decide (R[i]! < 2 ^ 24)
 
-theorem getElem?_getD_of_lt {R : Array ℕ} {i : ℕ} (h : i < R.size) : R[i]?.getD 0 = R[i]! := by
-  rw [getElem!_pos R i h, Array.getElem?_eq_getElem h, Option.getD_some]
-
 theorem eq_of_rowsMatrix_eq {R S : Array ℕ} (hR : validR R = true) (hS : validR S = true)
     (h : rowsMatrix 24 R = rowsMatrix 24 S) : R = S := by
   simp only [validR, Bool.and_eq_true, beq_iff_eq, List.all_eq_true, List.mem_range,
@@ -128,7 +126,7 @@ theorem eq_of_rowsMatrix_eq {R S : Array ℕ} (hR : validR R = true) (hS : valid
   have hrow : toVecD 24 (R[i]?.getD 0) = toVecD 24 (S[i]?.getD 0) := by
     funext j
     exact congrFun (congrFun h ⟨i, h24⟩) j
-  rw [getElem?_getD_of_lt hi, getElem?_getD_of_lt hi'] at hrow
+  rw [getD_eq_getElem! hi, getD_eq_getElem! hi'] at hrow
   have := toVecD_injective (hR.2 i h24) (hS.2 i h24) hrow
   rwa [getElem!_pos R i hi, getElem!_pos S i hi'] at this
 

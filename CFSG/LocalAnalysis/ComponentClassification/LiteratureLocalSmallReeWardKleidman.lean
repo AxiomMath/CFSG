@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.LiteratureLocalSmallRee
 public import CFSG.LocalAnalysis.ComponentClassification.LiteratureLocalSmallReeOuter
 public import CFSG.LieType.Ree.SmallReeModelSchreier
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -18,45 +20,9 @@ section Transport
 
 variable {G H : Type*} [Group G] [Group H]
 
-theorem map_centralizer_singleton_mulEquiv (φ : G ≃* H) (x : G) :
-    (Subgroup.centralizer ({x} : Set G)).map φ.toMonoidHom =
-      Subgroup.centralizer ({φ x} : Set H) := by
-  ext y
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    have hz' : z * x = x * z := Subgroup.mem_centralizer_singleton_iff.1 hz
-    refine Subgroup.mem_centralizer_singleton_iff.2 ?_
-    change φ z * φ x = φ x * φ z
-    rw [← map_mul, hz', map_mul]
-  · intro hy
-    have hy' : y * φ x = φ x * y := Subgroup.mem_centralizer_singleton_iff.1 hy
-    refine ⟨φ.symm y, Subgroup.mem_centralizer_singleton_iff.2 ?_, φ.apply_symm_apply y⟩
-    apply φ.injective
-    rw [map_mul, map_mul, φ.apply_symm_apply, hy']
-
 theorem isCoatom_map_mulEquiv (φ : G ≃* H) (A : Subgroup G) :
     IsCoatom (A.map φ.toMonoidHom) ↔ IsCoatom A :=
   OrderIso.isCoatom_iff φ.mapSubgroup A
-
-theorem isConj_map_mulEquiv (φ : G ≃* H) {x y : G} (h : IsConj x y) : IsConj (φ x) (φ y) := by
-  obtain ⟨c, hc⟩ := isConj_iff.1 h
-  exact isConj_iff.2 ⟨φ c, by rw [← map_inv, ← map_mul, ← map_mul, hc]⟩
-
-theorem zpowers_inf_eq_bot_of_not_mem {x : G} (hx : orderOf x = 2) {L : Subgroup G}
-    (hxL : x ∉ L) : Subgroup.zpowers x ⊓ L = ⊥ := by
-  rw [eq_bot_iff]
-  rintro z ⟨hz, hzL⟩
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hz
-  rw [Subgroup.mem_bot]
-  have hx2 : x ^ (2 : ℤ) = 1 := by
-    have h := pow_orderOf_eq_one x
-    rw [hx] at h
-    exact_mod_cast h
-  rcases Int.even_or_odd n with ⟨k, rfl⟩ | ⟨k, rfl⟩
-  · rw [← two_mul, zpow_mul, hx2, one_zpow]
-  · exfalso
-    rw [zpow_add, zpow_mul, hx2, one_zpow, one_mul, zpow_one] at hzL
-    exact hxL hzL
 
 theorem center_centralizer_eq_zpowers {x : G} {L : Subgroup G}
     (hLC : L ≤ Subgroup.centralizer ({x} : Set G))
@@ -178,12 +144,12 @@ theorem ward_kleidman_small_Ree_involution_centralizer_maximal (a : ℕ) (ha : 1
     have h1 : IsConj (e x) (e y) := by
       rw [← hc, ← hd]
       exact (isConj_iff.2 ⟨c, rfl⟩).symm.trans (isConj_iff.2 ⟨d, rfl⟩)
-    have h2 := isConj_map_mulEquiv e.symm h1
+    have h2 := EvenSporadicStandard.HNRecog.TwoHSData.isConj_map_mulEquiv e.symm h1
     rwa [MulEquiv.symm_apply_apply, MulEquiv.symm_apply_apply] at h2
   ·
     intro x hx
     obtain ⟨ψ, hψ⟩ := hstruct x hx
-    have hC := map_centralizer_singleton_mulEquiv ψ J.t
+    have hC := map_centralizer_singleton_eq ψ J.t
     rw [hψ] at hC
     have hzx : Subgroup.zpowers x = (Subgroup.zpowers J.t).map ψ.toMonoidHom := by
       rw [MonoidHom.map_zpowers]
@@ -206,7 +172,7 @@ theorem ward_kleidman_small_Ree_involution_centralizer_maximal (a : ℕ) (ha : 1
   ·
     intro x hx
     obtain ⟨ψ, hψ⟩ := hstruct x hx
-    have hC := map_centralizer_singleton_mulEquiv ψ J.t
+    have hC := map_centralizer_singleton_eq ψ J.t
     rw [hψ] at hC
     rw [← hC, isCoatom_map_mulEquiv]
     exact hmax

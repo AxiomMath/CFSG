@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.K159.BorelConj
 public import CFSG.ClassicalGroups.UnitaryFlag.Triangular
 import CFSG.ClassicalGroups.UnitaryFlag.OrderSylow
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -39,18 +40,6 @@ theorem evenMat_one_apply (C : Matrix (Fin 2) (Fin 2) E) :
       (1 : Matrix (Fin 2) (Fin 2) E) i j) := by
   refine ⟨fun i j => rfl, fun i j => by simp [evenMat], fun i j => rfl, fun i j => ?_⟩
   simp [evenMat, barInvT_one]
-
-omit h in
-theorem eq_one_of_pow_four_eq_one [CharP E 2] {c : E} (hc : c ^ 4 = 1) : c = 1 := by
-  have e : (c + 1) ^ 4 = c ^ 4 + 1 := by
-    calc (c + 1) ^ 4 = ((c + 1) ^ 2) ^ 2 := by ring
-      _ = (c ^ 2 + 1 ^ 2) ^ 2 := by rw [CharTwo.add_sq]
-      _ = (c ^ 2) ^ 2 + (1 ^ 2) ^ 2 := CharTwo.add_sq _ _
-      _ = c ^ 4 + 1 := by ring
-  have h4 : (c + 1) ^ 4 = 0 := by
-    rw [e, hc]
-    exact CharTwo.add_self_eq_zero 1
-  exact CharTwo.add_eq_zero.1 ((pow_eq_zero_iff (by norm_num)).1 h4)
 
 theorem exists_noncomm_hypUnitriangular {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (x : hypSU h 2 0)
     (hx : orderOf x = p) : ∃ t ∈ hypUnitriangular h 2 0, x * t ≠ t * x := by

@@ -127,7 +127,7 @@ theorem false_of_eigen_mem_cartan_reflection_datum
   obtain ⟨w, rfl⟩ := hsurj' u
   have he := hcl s hs v w
   rw [hsv, map_smul, LinearMap.smul_apply, smul_eq_mul] at he
-  simp only [LinearMap.sub_apply, LinearMap.smul_apply, LinearEquiv.coe_coe, LinearMap.id_apply,
+  simp only [LinearMap.sub_apply, LinearMap.smul_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply,
     map_sub, map_smul, smul_eq_mul, he, sub_self]
 
 theorem false_of_eigen_mem_ggAutomizer {p : ℕ} [Fact p.Prime] (hp5 : 5 ≤ p) {L' : Type}

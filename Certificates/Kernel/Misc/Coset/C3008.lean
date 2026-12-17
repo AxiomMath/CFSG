@@ -26,7 +26,7 @@ theorem cover₁_eq : cover₁.map encW = CFSG.KBRoute.XS6C1.rels := by decide +
 
 theorem pres : (genSub {r | r ∈ rels.map FreeGroup.mk} (subsetOf 3 [0, 1])).FiniteIndex ∧
     (genSub {r | r ∈ rels.map FreeGroup.mk} (subsetOf 3 [0, 1])).index ≤ 56 := by
-  have h1 := XS6R.t1
+  have h1 := CFSG.KBRoute.XS6R.t1
   unfold CFSG.KBRoute.XS6R.T1.ok at h1
   exact genSub_index_le_of_tableOk rels rels_eq h1 (by decide) CFSG.KBRoute.XS6R.top _
     (by decide +kernel)
@@ -35,20 +35,20 @@ theorem presY : (Subgroup.zpowers (PresentedGroup.mk {r | r ∈ relsY.map FreeGr
       (FreeGroup.mk [(1, true)]))).FiniteIndex ∧
     (Subgroup.zpowers (PresentedGroup.mk {r | r ∈ relsY.map FreeGroup.mk}
       (FreeGroup.mk [(1, true)]))).index ≤ 5184 := by
-  have h1 := XS6Y.t1
+  have h1 := CFSG.KBRoute.XS6Y.t1
   unfold CFSG.KBRoute.XS6Y.T1.ok at h1
   exact zpowers_index_le_of_tableOk relsY relsY_eq h1 (by decide) CFSG.KBRoute.XS6Y.top _
     (by decide +kernel)
 
 theorem cover : (genSub {r | r ∈ coverWs.map FreeGroup.mk} (subsetOf 3 [0, 1])).FiniteIndex ∧
     (genSub {r | r ∈ coverWs.map FreeGroup.mk} (subsetOf 3 [0, 1])).index ≤ 56 := by
-  have h1 := XS6C.t1
+  have h1 := CFSG.KBRoute.XS6C.t1
   unfold CFSG.KBRoute.XS6C.T1.ok at h1
   exact genSub_index_le_of_tableOk coverWs coverWs_eq h1 (by decide) CFSG.KBRoute.XS6C.top _
     (by decide +kernel)
 
 theorem cover₁_card : Finite (PG _ cover₁) ∧ Nat.card (PG _ cover₁) ≤ 51840 := by
-  have h1 := XS6C1.t1
+  have h1 := CFSG.KBRoute.XS6C1.t1
   unfold CFSG.KBRoute.XS6C1.T1.ok at h1
   exact card_le_of_tableOk cover₁ cover₁_eq h1 (by decide) CFSG.KBRoute.XS6C1.top rfl
 

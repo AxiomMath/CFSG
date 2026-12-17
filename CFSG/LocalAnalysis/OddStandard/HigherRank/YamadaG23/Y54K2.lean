@@ -16,12 +16,6 @@ variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
 
 private abbrev f4f0 (s : Setting3 G L) : G := s.fr.a₁ * s.fr.a₂
 
-omit [Finite G] in
-private lemma mul_comm_of_conj_eq {a b : G} (h : a * b * a⁻¹ = b) : a * b = b * a := by
-  calc
-    a * b = a * b * a⁻¹ * a := by group
-    _ = b * a := by rw [h]
-
 private lemma isMulCommutative_cen (s : Setting3 G L) :
     IsMulCommutative ↥(cen s.fr.B) :=
   Subgroup.le_centralizer_iff_isMulCommutative.mp (by
@@ -52,7 +46,7 @@ private noncomputable def f4rho (c : Ctx5 G L) (hH : F33Hyp c.s c.e) :
       have haV : ⁅(a : G), f4f0 c.s⁆ ∈ cen c.s.fr.B :=
         y54_C2_comm_V c hH (a : G) a.2 (f4f0 c.s) (f4f0_mem_C2 c hH)
       have hcent : (a : G) * ⁅(b : G), f4f0 c.s⁆ * (a : G)⁻¹ = ⁅(b : G), f4f0 c.s⁆ :=
-        y54_C2_cent_V (s := c.s) (e := c.e) hH (a : G) a.2 _ hbV
+        y56_C2_cent_V (s := c.s) (e := c.e) hH (a : G) a.2 _ hbV
       have hcomm : ⁅(b : G), f4f0 c.s⁆ * ⁅(a : G), f4f0 c.s⁆ =
           ⁅(a : G), f4f0 c.s⁆ * ⁅(b : G), f4f0 c.s⁆ :=
         congrArg Subtype.val (mul_comm' ⟨_, hbV⟩ ⟨_, haV⟩)
@@ -72,7 +66,7 @@ private lemma f4rho_eq_one (c : Ctx5 G L) (hH : F33Hyp c.s c.e) (x : ↥c.s.C₂
       rwa [f4rho_apply] at h2
     have hxcomm : (x : G) * f4f0 c.s = f4f0 c.s * (x : G) :=
       commutatorElement_eq_one_iff_mul_comm.mp h1
-    have hcentV := y54_C2_cent_V (s := c.s) (e := c.e) hH (x : G) x.2
+    have hcentV := y56_C2_cent_V (s := c.s) (e := c.e) hH (x : G) x.2
     have hcen : cen c.s.fr.B = closure {c.s.fr.b₁ * c.s.fr.b₂, c.s.fr.z} :=
       hH.hLF.fact14.2.2.1.1
     have hw0V : c.s.fr.b₁ * c.s.fr.b₂ ∈ cen c.s.fr.B := by
@@ -91,8 +85,8 @@ private lemma f4rho_eq_one (c : Ctx5 G L) (hH : F33Hyp c.s c.e) (x : ↥c.s.C₂
       simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hz
       rcases hz with rfl | rfl | rfl
       · exact hxcomm.symm
-      · exact (mul_comm_of_conj_eq (hcentV _ hw0V)).symm
-      · exact (mul_comm_of_conj_eq (hcentV _ hzV)).symm
+      · exact (comm_of_conj' (hcentV _ hw0V)).symm
+      · exact (comm_of_conj' (hcentV _ hzV)).symm
     · simp
     · intro y z hy hz ihy ihz
       calc

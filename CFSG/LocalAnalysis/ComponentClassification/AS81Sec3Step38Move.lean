@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3Step38Img
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -246,7 +247,7 @@ theorem V_le_N (hV : Sec38V T Q Zs V Q₀ x z v₀) : V ≤ H.xsub.N := by
       have hq₀ : q ∈ normalizer (Q₀ : Set G) :=
         centralizer_le_normalizer _ (H.Q_le_centralizer hq)
       have hqZ : q ∈ normalizer (Zs : Set G) :=
-        G2.mem_normalizer_of_conj (fun s hs => H.T_conj_Zs hV.T_V hV.Zs_eq hqT hs)
+        mem_normalizer_of_both (fun s hs => H.T_conj_Zs hV.T_V hV.Zs_eq hqT hs)
           (fun s hs => by simpa using H.T_conj_Zs hV.T_V hV.Zs_eq (inv_mem hqT) hs)
       rw [mem_normalizer_iff_map_conj_eq] at hq₀ hqZ ⊢
       rw [Subgroup.map_sup, hq₀, hqZ]
@@ -338,7 +339,7 @@ theorem exists_move (hV : Sec38V T Q Zs V Q₀ x z v₀) :
       change v₀⁻¹ * a * v₀⁻¹⁻¹ ∈ V
       exact mul_mem (mul_mem (inv_mem hV.v₀_mem) (H.q0.Q₀_le ha))
         (by rw [inv_inv]; exact hV.v₀_mem)
-    · refine G2.mem_normalizer_of_conj ?_ ?_
+    · refine mem_normalizer_of_both ?_ ?_
       · rintro _ ⟨a, ha, rfl⟩
         refine ⟨(v₀ * x * v₀⁻¹) * a * (v₀ * x * v₀⁻¹)⁻¹, (mem_normalizer_iff.mp hm a).mp ha, ?_⟩
         show v₀⁻¹ * ((v₀ * x * v₀⁻¹) * a * (v₀ * x * v₀⁻¹)⁻¹) * v₀⁻¹⁻¹ =

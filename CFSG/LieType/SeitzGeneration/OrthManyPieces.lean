@@ -3,6 +3,8 @@ module
 public import CFSG.LieType.SeitzGeneration.OrthStatementScopes
 public import CFSG.LieType.SeitzGeneration.OrthSdLines
 public import CFSG.LieType.SeitzGeneration.OrthEvenSingular
+import CFSG.Shared.Mathlib.Algebra.Module.Equiv.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -63,7 +65,7 @@ theorem two_ne_zero_of_finrank_planeFixSpace (hK : KernelLineData Q p E)
   apply hv0
   refine Subtype.ext (polarNondegOn_planeFixSpace hK v v.2 fun y hy => ?_)
   obtain ⟨c, hc⟩ := hv ⟨y, hy⟩
-  have hvv : polar Q (v : V) (v : V) = 0 := by rw [polar_self_eq_two_mul, h2, zero_mul]
+  have hvv : polar Q (v : V) (v : V) = 0 := by rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, h2, zero_mul]
   have hy' : y = c • (v : V) := (congrArg Subtype.val hc).symm
   rw [hy', polar_smul_right_eq, hvv, mul_zero]
 
@@ -222,7 +224,7 @@ theorem polarNondegOn_of_minimal (hK : KernelLineData Q p E) (hp : 0 < p)
           obtain ⟨y, hy, rfl⟩ := hg
           exact hcon y hy
       have hxsS := hst x hx s hsS
-      have hQ2 : (2 : K) * Q s = 0 := by rw [← polar_self_eq_two_mul]; exact hSS s hsS s hsS
+      have hQ2 : (2 : K) * Q s = 0 := by rw [← HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq]; exact hSS s hsS s hsS
       have hd : (((x : orthDerived Q) : V ≃ₗ[K] V) s - s) ∈ S₀ := by
         refine ⟨S.sub_mem hxsS hsS, ?_⟩
         rw [sub_eq_add_neg, QuadraticMap.map_add Q, QuadraticMap.map_neg, polar_neg_right,
@@ -584,7 +586,7 @@ theorem IsPiece.exists_lineSpace_le (hK : KernelLineData Q p E) (hp : p.Prime)
         exact ⟨x, rfl⟩
       exact this
     have hS : EStable E (P ⊓ lineSpace M) :=
-      hP.eStable.inf (fun y hy u hu => lineSpace_stable hK.comm M ⟨y, hy⟩ hu)
+      hP.eStable.inf (fun y hy u hu => RankThree.PartOne.KCOrthogonal.stable_lineSpace hK.comm M ⟨y, hy⟩ hu)
     rcases hP.minimal inf_le_left hS with h0 | hP'
     · exfalso
       apply hi

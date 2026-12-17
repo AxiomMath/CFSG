@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86TutteCalcDefs
 public import Mathlib.Tactic.Group
 public import Mathlib.Order.Interval.Finset.Nat
+import CFSG.Mathlib.Data.Finset.SDiff
 
 public section
 
@@ -23,8 +24,6 @@ structure XviiInput (s : ℕ) (r l : H) (Hs : ℕ → Subgroup H) : Prop where
 section Shift
 
 variable (r l : H)
-
-theorem tx_zero : tx r l 0 = 1 := by simp [tx]
 
 theorem shift_conj (a b j : ℤ) :
     r ^ (-j) * ((tx r l a)⁻¹ * tx r l b) * r ^ j = (tx r l (a + j))⁻¹ * tx r l (b + j) := by
@@ -70,11 +69,6 @@ variable {s : ℕ} {r l ξ : H} {Hs : ℕ → Subgroup H}
 theorem pset_empty : pset r l ∅ = 1 := by simp [pset]
 
 theorem pset_singleton (a : ℕ) : pset r l {a} = tx r l a := by simp [pset]
-
-theorem symmDiff_singleton_of_notMem {a : ℕ} {U : Finset ℕ} (haU : a ∉ U) :
-    symmDiff {a} U = insert a U := by
-  ext x
-  by_cases hx : x = a <;> simp [hx, haU, symmDiff_def]
 
 variable (B : XviiInput s r l Hs) {n : ℕ} (hn : n < s) (hab : Abel Hs n)
 include B hn hab

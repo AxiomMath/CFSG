@@ -15,18 +15,6 @@ section Regular
 
 variable {K V : Type} [Field K] [AddCommGroup V] [Module K V] {Q : QuadraticForm K V}
 
-theorem nondegenerate_restrict {U : Submodule K V} (hU : PolarNondegOn Q U) :
-    (LinearMap.BilinForm.restrict (polarBilin Q) U).Nondegenerate := by
-  have hrefl : (LinearMap.BilinForm.restrict (polarBilin Q) U).IsRefl := fun x y h => by
-    simp only [LinearMap.BilinForm.restrict_apply, LinearMap.domRestrict_apply,
-      polarBilin_apply_apply] at h ⊢
-    rw [polar_comm]
-    exact h
-  refine hrefl.nondegenerate_iff_separatingLeft.mpr fun x hx => ?_
-  refine Subtype.ext (hU x x.2 fun y hy => ?_)
-  have := hx ⟨y, hy⟩
-  simpa [polarBilin_apply_apply] using this
-
 theorem nondegenerate_comp_subtype {U : Submodule K V} (hU : PolarNondegOn Q U) :
     (polarBilin (Q.comp U.subtype)).Nondegenerate := by
   rw [polarBilin_comp_subtype]

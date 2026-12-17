@@ -19,7 +19,7 @@ theorem tail189Two_AS_of_sevenElevenInputs (hCore : OddTranspositionCoreInputSC)
     (hList : OddTranspListBundle)
     (hIn : OrthReflParabolic) : Tail189Two_AS G :=
   CFSG.LocalAnalysis.WeakClosure81.tail189Two_AS_of_sevenElevenInputs hCore hList
-    CFSG.LocalAnalysis.WeakClosure81.SzExcl.sevenSevenTwoInput_forall hIn
+    sevenSevenTwoInput_holds hIn
 
 end Certificates
 

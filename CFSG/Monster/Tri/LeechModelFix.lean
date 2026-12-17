@@ -3,7 +3,6 @@ module
 public import CFSG.Monster.Tri.LeechModelTrace
 public import CFSG.Monster.Existence.ELevelCheck
 public import CFSG.Monster.Tri.LeechModelFixInputs
-public import Certificates.Certificate10049
 public meta import CFSG.Monster.Existence.ELevelCheck
 public meta import CFSG.Monster.Existence.ELevelConv
 public meta import CFSG.Monster.B.TwoA.Census.CosetEnumBits
@@ -35,10 +34,9 @@ public meta import CFSG.Monster.B.TwoA.Unitary.Semilinear
 public import CFSG.Monster.Tri.LeechCover
 public import CFSG.Open.MonsterY443Defs
 public meta import CFSG.Open.MonsterY443Defs
-public import CFSG.Sporadic.Co1Base
-public meta import CFSG.Sporadic.Co1Base
 public meta import CFSG.Sporadic.Th.F2Spec
 public import CFSG.Sporadic.Th.F2Spec
+import Certificates.Kernel.MonsterExist.ELevel.FixCount
 
 public section
 
@@ -50,14 +48,10 @@ namespace CFSG.Monster.Tri.Leech
 open CFSG.Monster CFSG.Monster.SpinLattice CFSG.Monster.ScalarKernel CFSG.Monster.VisCert
   CFSG.Monster.Existence CFSG.Monster.B.TwoA.Census
 
-theorem fixCountX_le :
-    ∀ i ∈ ({1, 2, 6} : Finset ℕ), fixCountX i ≤ 4071 :=
-  Certificates.certificate10049
-
 theorem ncard_fixShort_monoAO_le
     {i : ℕ} (hi : i ∈ ({1, 2, 6} : Finset ℕ)) :
     (fixShort (monoAO i)).ncard ≤ 4071 := by
-  refine le_trans ?_ (fixCountX_le i hi)
+  refine le_trans ?_ (CertificateChecks.MonsterExist.ELevel.fixCountX_le_all i hi)
   set L := shortPacked.filter fun x => kapX (tT i) (tD i) x == x with hL
   have hsub : fixShort (monoAO i) ⊆ vecX '' (L.toFinset : Set ℕ) := by
     rintro y ⟨hys, hyf⟩

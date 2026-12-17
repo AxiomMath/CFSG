@@ -1,10 +1,13 @@
 module
 
-public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuCzChecks
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuPi7Equiv
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuAsmDefs
 public import CFSG.Certificates.CosetTableColumns
 public import CFSG.Sporadic.SuzOddCore.Text
+import Certificates.Kernel.GMS78.Coset.Cards104
+import Certificates.Kernel.GMS78.W104
+public import Certificates.Certificate15104
+import CFSG.Shared.Sporadic.Bridge.Common
 
 public section
 
@@ -15,29 +18,13 @@ open CFSG.CosetTable CFSG.ComponentClassification.GMS78.RuPi7
   CFSG.Sporadic.Bridge.SurjD.Native CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native
   CFSG.Certificates CFSG.Certificates.Native CFSG.Sporadic.SuzOddCore
 
-theorem wordProd_congr {G : Type*} [Group G] {x y : ℕ → G} {w : List (ℕ × Bool)}
-    (h : ∀ l ∈ w, x l.1 = y l.1) : wordProd x w = wordProd y w := by
-  induction w with
-  | nil => rfl
-  | cons l w ih =>
-    simp only [wordProd, List.map_cons, List.prod_cons] at ih ⊢
-    rw [ih fun l' hl' => h l' (List.mem_cons_of_mem _ hl'), h l List.mem_cons_self]
-
-theorem wordProd_append {G : Type*} [Group G] (x : ℕ → G) (v w : List (ℕ × Bool)) :
-    wordProd x (v ++ w) = wordProd x v * wordProd x w := by
-  simp only [wordProd, List.map_append, List.prod_append]
-
-theorem wordProd_cons {G : Type*} [Group G] (x : ℕ → G) (l : ℕ × Bool) (w : List (ℕ × Bool)) :
-    wordProd x (l :: w) = (if l.2 then x l.1 else (x l.1)⁻¹) * wordProd x w := by
-  simp only [wordProd, List.map_cons, List.prod_cons]
-
 theorem wordProd_invNatWord {G : Type*} [Group G] (x : ℕ → G) (w : List (ℕ × Bool)) :
     wordProd x (invNatWord w) = (wordProd x w)⁻¹ := by
   induction w with
   | nil => simp [invNatWord, wordProd]
   | cons l w ih =>
     unfold invNatWord at ih ⊢
-    rw [List.map_cons, List.reverse_cons, wordProd_append, ih, wordProd_cons, wordProd_cons,
+    rw [List.map_cons, List.reverse_cons, HardMathSupport.Dickson.I271.TabMThreeA.km_wordProd_append, ih, wordProd_cons, wordProd_cons,
       mul_inv_rev]
     obtain ⟨i, b⟩ := l
     cases b <;> simp [wordProd]
@@ -48,7 +35,7 @@ theorem wordProd_substWord {G : Type*} [Group G] (x : ℕ → G) (r : List (ℕ 
   | nil => rfl
   | cons l r ih =>
     unfold substWord at ih ⊢
-    rw [List.flatMap_cons, wordProd_append, ih, wordProd_cons]
+    rw [List.flatMap_cons, HardMathSupport.Dickson.I271.TabMThreeA.km_wordProd_append, ih, wordProd_cons]
     congr 1
     obtain ⟨i, b⟩ := l
     cases b
@@ -75,11 +62,11 @@ theorem card_le_of_presented {m : ℕ} {ws : List (List (Fin m × Bool))} {n : �
   exact (Nat.card_le_card_of_surjective φ hsurj).trans hP.2
 
 theorem card_p12_le : Finite P12 ∧ Nat.card P12 ≤ 49152 :=
-  cz_card_p12
+  CertificateChecks.KernelGMS78.Coset.card_P12
 
 theorem card_pi0_le : Finite Pi0 ∧ Nat.card Pi0 ≤ 245760 := by
   obtain ⟨hfin, hcard⟩ := card_p12_le
-  obtain ⟨hfi, hix⟩ := cz_sub_index
+  obtain ⟨hfi, hix⟩ := CertificateChecks.KernelGMS78.Coset.pi0_index
   obtain ⟨h1, h2⟩ := card_le_of_genSub_index czRels sub9 hfi hix
   have hcard' : Nat.card (PG sub9.length (restrictWords sub9 czRels)) ≤ 49152 := hcard
   exact ⟨h1, h2.trans (by omega)⟩
@@ -87,21 +74,21 @@ theorem card_pi0_le : Finite Pi0 ∧ Nat.card Pi0 ≤ 245760 := by
 theorem card_le_of_eps1 {G : Type*} [Group G] (x : Fin 10 → G)
     (hrel : ∀ r ∈ czEps1Rels, FreeGroup.lift x (FreeGroup.mk r) = 1)
     (hgen : Subgroup.closure (Set.range x) = ⊤) : Nat.card G ≤ 122880 :=
-  card_le_of_presented card_eps1_le x hrel hgen
+  card_le_of_presented CertificateChecks.KernelGMS78.Coset.card_eps1 x hrel hgen
 
 theorem card_le_of_eps2 {G : Type*} [Group G] (x : Fin 10 → G)
     (hrel : ∀ r ∈ czEps2Rels, FreeGroup.lift x (FreeGroup.mk r) = 1)
     (hgen : Subgroup.closure (Set.range x) = ⊤) : Nat.card G ≤ 122880 :=
-  card_le_of_presented card_eps2_le x hrel hgen
+  card_le_of_presented CertificateChecks.KernelGMS78.Coset.card_eps2 x hrel hgen
 
 theorem card_le_of_eps3 {G : Type*} [Group G] (x : Fin 10 → G)
     (hrel : ∀ r ∈ czEps3Rels, FreeGroup.lift x (FreeGroup.mk r) = 1)
     (hgen : Subgroup.closure (Set.range x) = ⊤) : Nat.card G ≤ 122880 :=
-  card_le_of_presented card_eps3_le x hrel hgen
+  card_le_of_presented CertificateChecks.KernelGMS78.Coset.card_eps3 x hrel hgen
 
 theorem czRu_eval :
     ∀ v ∈ czRuRels, wordProd pi7Img v = 1 :=
-  fun v hv => (cz_ru v hv).2
+  fun v hv => (CertificateChecks.KernelGMS78.W.czRu_hold v hv).2
 
 @[expose] noncomputable def pi7L (i : ℕ) : Pi7 := if h : i < 7 then PresentedGroup.of ⟨i, h⟩ else 1
 
@@ -119,7 +106,7 @@ theorem czRu_eq_one
     (hv : v ∈ czRuRels) : wordProd pi7L v = 1 := by
   refine pi7ToJ_bijective.1 ?_
   rw [map_one, map_wordProd, wordProd_congr (y := pi7Img) fun l hl =>
-    pi7ToJ_pi7L ((cz_ru v hv).1 l hl)]
+    pi7ToJ_pi7L ((CertificateChecks.KernelGMS78.W.czRu_hold v hv).1 l hl)]
   exact czRu_eval v hv
 
 @[expose] noncomputable def czImg (i : ℕ) : Pi7 := wordProd pi7L (l10Word i)
@@ -227,7 +214,7 @@ theorem card_ruM1 :
     Nat.card ruM1 = 245760 := by
   have hfin : Finite Pi7 := card_pi7_le.1
   have hP : Nat.card Pi7 = 145926144000 :=
-    (Nat.card_congr pi7EquivJ.toEquiv).trans CFSG.Sporadic.Bridge.Ru.card_J
+    (Nat.card_congr pi7EquivJ.toEquiv).trans Quasithin.H13.LocDbl.RuCert.ru_card
   have hle : Nat.card ruM1 ≤ 245760 := by
     have := card_pi0_le.1
     rw [← range_pi0ToPi7]
@@ -235,7 +222,7 @@ theorem card_ruM1 :
       card_pi0_le.2
   have hix : ruM1.index ≤ 593775 := by
     rw [ruM1_genSub]
-    exact cz_m1_index.2
+    exact CertificateChecks.KernelGMS78.Coset.pi7m1_index.2
   have hmul : Nat.card ruM1 * ruM1.index = 145926144000 := by rw [Subgroup.card_mul_index, hP]
   have hge : 245760 ≤ Nat.card ruM1 := by
     by_contra h
@@ -335,11 +322,6 @@ theorem range_p12ToPi7 :
       simp only [this, ↓reduceDIte]
       exact p12ToPi7_of _
 
-theorem pi0_sub_index_le :
-    (genSub {r : FreeGroup (Fin 10) | r ∈ czRels.map FreeGroup.mk} sub9).FiniteIndex ∧
-      (genSub {r : FreeGroup (Fin 10) | r ∈ czRels.map FreeGroup.mk} sub9).index ≤ 5 :=
-  cz_sub_index
-
 theorem card_ruM12 :
     Nat.card ruM12 = 49152 := by
   set K := genSub {r : FreeGroup (Fin 10) | r ∈ czRels.map FreeGroup.mk} sub9
@@ -360,7 +342,7 @@ theorem card_ruM12 :
   have hcardK : Nat.card (K.map pi0ToPi7) = Nat.card K :=
     Subgroup.card_map_of_injective hinj
   have hfin := card_pi0_le.1
-  have hidx := pi0_sub_index_le
+  have hidx := CertificateChecks.KernelGMS78.Coset.pi0_index
   have hmul := K.index_mul_card
   have hpi0 : Nat.card Pi0 = 245760 := by
     rw [← card_ruM1]

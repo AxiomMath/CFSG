@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5Conta
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaGlobalBasic
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaGlobalWeak
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5SixLocalResults
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -40,7 +41,7 @@ theorem normalizer_le_conj (hC : Counterexample G D r Abar) {i : Fin r} {g : G}
   obtain ⟨j, hji⟩ := exists_other hC i
   intro n hn
   rw [mem_rightConjugate_iff]
-  have ht2 := twoElt_of_mem hP2 htP
+  have ht2 := Quasithin.St84.Setup.exists_pow_two_of_mem hP2 htP
   have hs := (mem_rightConjugate_iff _ _ _).mp (hPL htP)
   have hs1 : g * t * g⁻¹ ≠ 1 := by
     intro h
@@ -72,7 +73,7 @@ theorem isMulCommutative_of_le_conj_factorZStar {i : Fin r} {g : G} {P : Subgrou
         (g * x * g⁻¹)⁻¹ * (g * y * g⁻¹)⁻¹ * (g * x * g⁻¹) * (g * y * g⁻¹) := by group
     rw [heq]
     exact hc
-  have h1 := eq_one_of_mem_core hcore (twoElt_conj (twoElt_of_mem hP2 hcomm) g)
+  have h1 := eq_one_of_mem_core hcore (twoElt_conj (Quasithin.St84.Setup.exists_pow_two_of_mem hP2 hcomm) g)
   have h2 : (x : G)⁻¹ * (y : G)⁻¹ * x * y = 1 := by
     calc (x : G)⁻¹ * (y : G)⁻¹ * x * y =
         g⁻¹ * (g * ((x : G)⁻¹ * (y : G)⁻¹ * x * y) * g⁻¹) * g := by group
@@ -125,11 +126,6 @@ theorem commutator_sup_le {C T : Subgroup G} (hC : IsMulCommutative C)
   exact hτT
 
 
-theorem le_normalizer_factor (hC : Counterexample G D r Abar) (i : Fin r) :
-    D ≤ Subgroup.normalizer (aschbacherThm5Preimage D (Abar i) : Set G) :=
-  (Subgroup.normal_subgroupOf_iff_le_normalizer (preimage_le D _)).mp
-    (canonical_preimage_normal D Abar hC.hyp.hcomm hC.hyp.hgen i)
-
 omit [Finite G] in
 theorem datum_g_not_mem {a : Fin r} (d : DeltaDatum D Abar a) :
     d.g ∉ Subgroup.normalizer (D : Set G) := fun h =>
@@ -161,7 +157,7 @@ theorem datum_T_abelian (hloc : SectionSixLocalResults) (hC : Counterexample G D
   have hnot : ¬ ∀ x ∈ d.T, aschbacherThm5Centralizes (aschbacherThm5Core D) A x := by
     intro hall
     obtain ⟨⟨t, htT⟩, ht1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hT1
-    exact not_centralizes_of_mem_conj hC a hg (twoElt_of_mem hT2 htT)
+    exact not_centralizes_of_mem_conj hC a hg (Quasithin.St84.Setup.exists_pow_two_of_mem hT2 htT)
       (fun h => ht1 (Subtype.ext h)) (hTL htT) (hall t htT)
   have hTH : d.T ≤ H := hTA.trans (factor_normalizer_le D r Abar hC.hyp.hii a)
   obtain ⟨c, hcA, hcle, hcne⟩ := exists_conj_le_normalizer (preimage_le D _)
@@ -204,14 +200,14 @@ theorem datum_T_abelian (hloc : SectionSixLocalResults) (hC : Counterexample G D
       have := L.mul_mem hxL (L.inv_mem (hTL htT))
       simpa using this
     have hy1 : y = 1 := eq_one_of_mem_inf_conj hC hg
-      (twoElt_of_mem d.sylowS.isPGroup hyC.2) (d.sylowS.le hyC.2) hyL
+      (Quasithin.St84.Setup.exists_pow_two_of_mem d.sylowS.isPGroup hyC.2) (d.sylowS.le hyC.2) hyL
     rw [hy1, one_mul]
     exact htT
   have hTTc : d.T ⊓ rightConjugate d.T c = ⊥ := by
     rw [eq_bot_iff]
     intro t ht
     rw [Subgroup.mem_bot]
-    have ht2 := twoElt_of_mem hT2 ht.1
+    have ht2 := Quasithin.St84.Setup.exists_pow_two_of_mem hT2 ht.1
     have hs1 : d.g * t * d.g⁻¹ ∈ A := (mem_rightConjugate_iff _ _ _).mp (hTL ht.1)
     have hs2 : d.g * t * d.g⁻¹ ∈ rightConjugate A (d.g * c * d.g⁻¹) := by
       have h1 := AschbacherTheorem3.rightConjugate_le_rightConjugate hTL c ht.2

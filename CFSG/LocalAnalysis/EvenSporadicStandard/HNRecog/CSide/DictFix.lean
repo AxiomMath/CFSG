@@ -13,7 +13,7 @@ variable {C : Type} [Group C] {Q : Subgroup C} [hQn : Q.Normal]
   [Module (ZMod 2) (Additive (Group.Abelianization Q))]
 
 omit hQn [Module (ZMod 2) (Additive (Group.Abelianization ↥Q))] in
-private lemma dictFix_centerOf_eq_map_center :
+public lemma dictFix_centerOf_eq_map_center :
     centerOf Q = (Subgroup.center ↥Q).map Q.subtype := by
   ext x
   constructor
@@ -42,19 +42,6 @@ private lemma dictFix_card_ker_of (hE : IsExtraspecialPGroup 2 Q) :
     Nat.card (Group.Abelianization.of (G := Q)).ker = 2 := by
   rw [Group.Abelianization.ker_of, hE.2.1, hE.2.2.2]
 
-private theorem dictFix_card_comap_of_surjective {G H : Type*} [Group G] [Group H]
-    [Finite G] [Finite H] (f : G →* H) (hf : Function.Surjective f) (N : Subgroup H) :
-    Nat.card (N.comap f) = Nat.card f.ker * Nat.card N := by
-  have h1 := Subgroup.card_mul_index (N.comap f)
-  rw [Subgroup.index_comap_of_surjective _ hf] at h1
-  have h2 := Subgroup.card_ker_mul_card_range f
-  rw [MonoidHom.range_eq_top.mpr hf, Subgroup.card_top] at h2
-  have h3 := Subgroup.card_mul_index N
-  have hpos : 0 < N.index := Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite
-  refine Nat.eq_of_mul_eq_mul_right hpos ?_
-  rw [h1, ← h2, ← h3]
-  ring
-
 private def dictFix_fixedSubgroup (g : C) : Subgroup (Group.Abelianization Q) where
   carrier := {v | conjLinEquiv hQn g (Additive.ofMul v) = Additive.ofMul v}
   one_mem' := by
@@ -69,21 +56,6 @@ private def dictFix_fixedSubgroup (g : C) : Subgroup (Group.Abelianization Q) wh
     change conjLinEquiv hQn g (Additive.ofMul a⁻¹) = Additive.ofMul a⁻¹
     rw [ofMul_inv, map_neg, ha]
 
-omit [Module (ZMod 2) (Additive (Group.Abelianization ↥Q))] in
-private lemma dictFix_conj_mem_centerOf (ρ : C) {z : C} (hz : z ∈ centerOf Q) :
-    ρ * z * ρ⁻¹ ∈ centerOf Q := by
-  obtain ⟨hzQ, hzc⟩ := Subgroup.mem_inf.mp hz
-  refine Subgroup.mem_inf.mpr ⟨(inferInstance : Q.Normal).conj_mem z hzQ ρ, ?_⟩
-  rw [Subgroup.mem_centralizer_iff]
-  intro y hy
-  have hy' : ρ⁻¹ * y * ρ ∈ Q := by
-    simpa using (inferInstance : Q.Normal).conj_mem y hy ρ⁻¹
-  have hcomm : (ρ⁻¹ * y * ρ) * z = z * (ρ⁻¹ * y * ρ) :=
-    Subgroup.mem_centralizer_iff.mp hzc _ hy'
-  calc y * (ρ * z * ρ⁻¹) = ρ * ((ρ⁻¹ * y * ρ) * z) * ρ⁻¹ := by group
-    _ = ρ * (z * (ρ⁻¹ * y * ρ)) * ρ⁻¹ := by rw [hcomm]
-    _ = (ρ * z * ρ⁻¹) * y := by group
-
 omit [Module (ZMod 2) (Additive (Group.Abelianization Q))] in
 private lemma dictFix_centerOf_le_centralizer_singleton (hE : IsExtraspecialPGroup 2 Q) (ρ : C) :
     centerOf Q ≤ Subgroup.centralizer ({ρ} : Set C) := by
@@ -94,7 +66,7 @@ private lemma dictFix_centerOf_le_centralizer_singleton (hE : IsExtraspecialPGro
     rw [commute_iff_eq]
     group
   · have hzQ : z ∈ Q := (Subgroup.mem_inf.mp hz).1
-    have hconj_mem : ρ * z * ρ⁻¹ ∈ centerOf Q := dictFix_conj_mem_centerOf ρ hz
+    have hconj_mem : ρ * z * ρ⁻¹ ∈ centerOf Q := centerOf_conj_mem ρ hz
     have hconjQ : ρ * z * ρ⁻¹ ∈ Q := (Subgroup.mem_inf.mp hconj_mem).1
     have hz'c : (⟨z, hzQ⟩ : Q) ∈ Subgroup.center Q := (mem_centerOf_iff ⟨z, hzQ⟩).mp hz
     have hw'c : (⟨ρ * z * ρ⁻¹, hconjQ⟩ : Q) ∈ Subgroup.center Q :=
@@ -113,7 +85,7 @@ private lemma dictFix_centerOf_le_centralizer_singleton (hE : IsExtraspecialPGro
       _ = ρ * z := by group
 
 omit [Module (ZMod 2) (Additive (Group.Abelianization Q))] in
-private lemma dictFix_centerOf_le_inf_centralizer_singleton (hE : IsExtraspecialPGroup 2 Q)
+public lemma dictFix_centerOf_le_inf_centralizer_singleton (hE : IsExtraspecialPGroup 2 Q)
     (ρ : C) : centerOf Q ≤ Q ⊓ Subgroup.centralizer ({ρ} : Set C) :=
   fun _z hz => Subgroup.mem_inf.mpr
     ⟨(Subgroup.mem_inf.mp hz).1, dictFix_centerOf_le_centralizer_singleton hE ρ hz⟩

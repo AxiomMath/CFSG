@@ -174,7 +174,7 @@ theorem SLMNat.eq_or_eq_of_le_normalizer {hc : Ctx M Q Z B} {t : G} {m : ℕ}
   · exact Or.inl hXZ
   right
   have hlt : ¬ X ≤ Z := fun hle => hXZ (le_antisymm hle hZX)
-  obtain ⟨x, hxX, hxZ⟩ := IsConcreteLE.not_le_iff_exists.mp hlt
+  obtain ⟨x, hxX, hxZ⟩ := not_le_iff_exists_mem_notMem.mp hlt
   refine le_antisymm hXV fun v hvV => ?_
   by_cases hvZ : v ∈ Z
   · exact hZX hvZ

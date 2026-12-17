@@ -1,9 +1,6 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGF4LabelPieces
-public import Certificates.Certificate2012
-public import Certificates.Certificate8064
-public import Certificates.Certificate26122
 import CFSG.Adapters.LieModelSimple
 import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.OutU42Aut
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenThreeThreeTransvU42
@@ -12,6 +9,8 @@ import CFSG.LocalAnalysis.StandardType.GGResE6DepOrders
 import CFSG.LocalAnalysis.StandardType.GGTBJConfigFacts
 import CFSG.LocalAnalysis.StandardType.GGTableBTransport
 import TauCeti.RepresentationTheory.CharacterTable.Solvable
+public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenThreeThreeTransvU42Check
+public meta import CFSG.GH74.KGroups.NativeChecks2
 
 public section
 
@@ -166,7 +165,7 @@ theorem ggF4LabelH2_holds :
     have h2 : L.normalizerMonoidHom ⟨d, hdN⟩ (Subgroup.inclusion hKL k) =
         Subgroup.inclusion hKL k := by
       apply Subtype.ext
-      rw [normalizerMonoidHom_coe]
+      rw [nmh_coe]
       show d * (k : G) * d⁻¹ = (k : G)
       rw [hdk, mul_assoc, mul_inv_cancel, mul_one]
     have h3 := ggLAut_apply L (MulEquiv.refl (↥L ⧸ Subgroup.center ↥L)) ⟨d, hdN⟩

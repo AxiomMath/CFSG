@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I91T5
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -10,20 +12,6 @@ namespace I91T
 
 open CFSG.Open
 open CFSG.HardMathSupport.Solomon.Coordinator.I1420 (lieOrderFormula)
-
-theorem two_pow_eq_of_odd {a b m n : ℕ} (hm : Odd m) (hn : Odd n) (h : 2 ^ a * m = 2 ^ b * n) : a = b := by
-  have key : ∀ c l : ℕ, Odd l → (2 ^ c * l).factorization 2 = c := by
-    intro c l hl
-    have hl0 : l ≠ 0 := hl.pos.ne'
-    have hnd : ¬ 2 ∣ l := by
-      rw [Nat.two_dvd_ne_zero]
-      exact Nat.odd_iff.1 hl
-    rw [Nat.factorization_mul (by positivity) hl0, Finsupp.add_apply,
-      Nat.Prime.factorization_pow Nat.prime_two, Nat.factorization_eq_zero_of_not_dvd hnd]
-    simp
-  have := congrArg (fun x => Nat.factorization x 2) h
-  rw [key a m hm, key b n hn] at this
-  exact this
 
 theorem orderA_two_eq_mul {R : ℕ} (h3 : R % 3 = 1) :
     ∃ Y : ℕ, orderA 2 R = R ^ 3 * Y ∧ (R ^ 2 - 1) * (R ^ 3 - 1) = 3 * Y := by
@@ -126,7 +114,7 @@ theorem td4_even_ne_A2 {f k : ℕ} (hf : 1 ≤ f) (hk : 2 ≤ k) (hke : Even k) 
     ring
   have hR' : (2 ^ k) ^ 3 * Y = 2 ^ (k * 3) * Y := by rw [← pow_mul]
   rw [hZdef, hR'] at heq
-  have hfk : f * 12 = k * 3 := two_pow_eq_of_odd hZodd hYodd heq
+  have hfk : f * 12 = k * 3 := eq_of_pow_mul_odd hZodd hYodd heq
   have hZY : (((2 ^ f) ^ 8 + (2 ^ f) ^ 4 + 1) * ((2 ^ f) ^ 6 - 1) * ((2 ^ f) ^ 2 - 1)) = Y := by
     rw [hfk] at heq
     exact Nat.eq_of_mul_eq_mul_left (by positivity) heq

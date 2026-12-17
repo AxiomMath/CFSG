@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.FourBProof.Pattern
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.FourBProof.Fig
+import CFSG.Mathlib.Algebra.Group.Conj
 
 public section
 

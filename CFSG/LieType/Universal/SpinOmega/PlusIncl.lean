@@ -11,14 +11,13 @@ import CFSG.ClassicalInvolution.WeakCT.TwistedRankOne
 import CFSG.LieType.Universal.Spin.Generation.Eichler
 import CFSG.LieType.Universal.SpinOmega.Range
 public import CFSG.ClassicalGroups.Orthogonal.ProjectiveSimple
-public import CFSG.LieType.Universal.Spin.Roots
 public import CFSG.LocalAnalysis.SectionRank.SignLines
 import CFSG.ClassicalInvolution.WeakCT.Main
-import CFSG.LieType.TitsSimplicity
-import CFSG.LieType.Universal.SpinOmega
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Contragredient
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ProjectiveSemilinear
 import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
+import CFSG.Mathlib.RingTheory.Ideal.Lattice
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -156,7 +155,7 @@ private theorem polar_comp_subtype_apply (σ : Fin m ↪ Fin n)
 
 theorem nondegenerate_polarBilin_comp_plusInclRange (σ : Fin m ↪ Fin n) :
     (polarBilin ((quadPlus n K).comp (plusInclRange (K := K) σ).subtype)).Nondegenerate := by
-  refine nondegenerate_polarBilin_of_forall fun v hv => ?_
+  refine nondegenerate_polarBilin fun v hv => ?_
   obtain ⟨u, hu⟩ := LinearMap.mem_range.mp v.2
   have hvu : (v : Fin n ⊕ Fin n → K) = plusIncl (K := K) σ u := hu.symm
   have hzero : u = 0 := by
@@ -344,7 +343,7 @@ private theorem supportedDerived_le_map_range_spinGroupMap_plusIncl (h2 : (2 : K
   refine Subgroup.mem_map.mpr ⟨(plusIncl (K := K) σ).spinGroupMap x,
     MonoidHom.mem_range.mpr ⟨x, rfl⟩, ?_⟩
   refine LinearEquiv.ext fun v => ?_
-  obtain ⟨p, hp, q, hq, hpq⟩ := suppExists_add_of_isCompl hcompl v
+  obtain ⟨p, hp, q, hq, hpq⟩ := exists_add_eq_of_isCompl hcompl v
   rw [← hpq, map_add, map_add, hfix q hq, hgperp q hq]
   congr 1
   let u : Fin m ⊕ Fin m → K := (plusInclIsometryEquiv (K := K) σ).symm ⟨p, hp⟩

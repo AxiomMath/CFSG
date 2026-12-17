@@ -144,7 +144,7 @@ private theorem exists_conj_plane_eq (hc : Ctx M Q Z B) {u₁ u₂ : Fin 2 → T
     ∃ x ∈ M, conjSubgroup x (TM.plane u₁) = TM.plane u₂ := by
   by_contra hno
   have hMN : M ≤ Subgroup.normalizer (TM.plane u₁ : Set G) := fun m hm =>
-    conjSubgroup_eq_self_iff.mp ((hperm m hm).resolve_right fun h => hno ⟨m, hm, h⟩)
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp ((hperm m hm).resolve_right fun h => hno ⟨m, hm, h⟩)
   have hcomm : IsMulCommutative (TM.plane u₁) :=
     ⟨⟨fun a b => Subtype.ext (plane_comm a.2 b.2)⟩⟩
   have hle : TM.plane u₁ ≤ Z :=

@@ -20,7 +20,7 @@ theorem eq_oTwoUpper_sup_pCoreOf_of_perfect {H : Subgroup G}
   have hπ : Function.Surjective π := QuotientGroup.mk'_surjective _
   have : Group.IsPerfect (oTwoQuot ↥H) := hperf
   have htop : oTwoUpper (⊤ : Subgroup (oTwoQuot ↥H)) = ⊤ :=
-    le_antisymm (oTwoUpper_le _) (perfect_le_oTwoUpper le_rfl inferInstance)
+    le_antisymm (oTwoUpper_le _) (B1Red.perfect_le_oTwoUpper' le_rfl inferInstance)
   have hmap : (oTwoUpper (⊤ : Subgroup ↥H)).map π = ⊤ := by
     rw [← oTwoUpper_map π (⊤ : Subgroup ↥H), Subgroup.map_top_of_surjective π hπ]
     exact htop

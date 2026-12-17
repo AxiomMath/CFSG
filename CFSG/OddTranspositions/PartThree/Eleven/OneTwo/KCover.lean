@@ -726,7 +726,7 @@ private lemma firstCover (F : FactorSetup hC r)
       have h1 : (commutator Q).index = 1 := Subgroup.index_eq_one.mpr hEq
       rw [hidxAB] at h1
       exact absurd h1 (by norm_num)
-    obtain ⟨y₀, -, hy₀⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+    obtain ⟨y₀, -, hy₀⟩ := _root_.exists_mem_notMem_of_lt hlt
     obtain ⟨y, rfl⟩ := hπsurj y₀
     exact ⟨y, hy₀⟩
   obtain ⟨y, hy⟩ := hy_ex

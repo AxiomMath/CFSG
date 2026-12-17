@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTableBOrthRestOddEndMat
 public import CFSG.LocalAnalysis.StandardType.GGIOneOrthEndSmall
 public import CFSG.GroupTheory.WeirSylow.OrthogonalOrders
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -51,7 +53,7 @@ theorem ggEndNodeIOneElt_of_mulEquiv {p r : ℕ} {R R' : Type} [Group R] [Group 
     simpa using ha
   · have hC : Subgroup.centralizer ({φ t} : Set R') =
         (Subgroup.centralizer ({t} : Set R)).map φ.toMonoidHom :=
-      (TableBSymp.map_centralizer_singleton φ t).symm
+      (map_centralizer_singleton_eq φ t).symm
     rw [hC, largeEvenLayer_map_of_injective _ φ.injective,
       Subgroup.card_map_of_injective φ.injective]
     exact h7 hp3
@@ -204,7 +206,7 @@ theorem exists_commSpace_two_of_twoSubgroup (hQ : (QuadraticMap.polarBilin Q).No
     fun e₁ e₂ h => LinearEquiv.ext (congrFun h)
   have hE : IsoGroup (QuadraticMap.polarBilin Q) p E :=
     { sep := hQ.1
-      alt := fun v => by rw [QuadraticMap.polarBilin_apply_apply]; exact polar_self_eq_zero Q v
+      alt := fun v => by rw [QuadraticMap.polarBilin_apply_apply]; exact rckFlagOm_polar_self Q v
       comm := by
         rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
         exact congrArg Subtype.val (TableB.IsElemAbelian.comm hA ha hb)

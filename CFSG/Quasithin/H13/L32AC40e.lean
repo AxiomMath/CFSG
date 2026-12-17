@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.L32AC40c
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -10,26 +11,6 @@ open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.LieType.BorelTits CFSG.Q
 open CFSG.Quasithin.CosetGeom
 
 attribute [local instance] commGroupOfFact
-
-theorem card_map_le' {A B : Type*} [Group A] [Group B] (f : A →* B) (S : Subgroup A)
-    [Finite S] : Nat.card (S.map f) ≤ Nat.card S := by
-  have h : S.map f = (f.comp S.subtype).range := by
-    rw [MonoidHom.range_comp, Subgroup.range_subtype]
-  rw [h]
-  exact Nat.card_le_card_of_surjective _ (f.comp S.subtype).rangeRestrict_surjective
-
-theorem card_range_le_index_mul {W : Type*} [Group W] [Finite W] (f : W →* W) (D : Subgroup W) :
-    Nat.card f.range ≤ D.index * Nat.card (D.map f) := by
-  have h1 := Subgroup.card_mul_index (D.map f.rangeRestrict)
-  have h2 : (D.map f.rangeRestrict).index ∣ D.index :=
-    Subgroup.index_map_dvd D f.rangeRestrict_surjective
-  have h3 : Nat.card (D.map f.rangeRestrict) = Nat.card (D.map f) := by
-    rw [← Subgroup.card_map_of_injective f.range.subtype_injective, Subgroup.map_map]
-    rfl
-  rw [h3] at h1
-  rw [← h1, mul_comm]
-  exact Nat.mul_le_mul_right _
-    (Nat.le_of_dvd (Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite) h2)
 
 variable {G : Type} [Group G] [Finite G] {T L V H K : Subgroup G}
 
@@ -134,7 +115,7 @@ theorem card_map_commHom_DH_le (hF : HypF918 T V L (fsuV1 T V) V H K) {g : ↥((
     _ = Nat.card (tildeOf (fsuV1 T V) (A₁ ⊓ conjClosure V H)) :=
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe (secImg_mono inf_le_right)).toEquiv
     _ ≤ Nat.card ((A₁ ⊓ conjClosure V H).subgroupOf
-        (Subgroup.normalizer (fsuV1 T V : Set G))) := card_map_le' _ _
+        (Subgroup.normalizer (fsuV1 T V : Set G))) := natCard_map_le _ _
     _ ≤ Nat.card A₁ := by
       let ι : ↥((A₁ ⊓ conjClosure V H).subgroupOf (Subgroup.normalizer (fsuV1 T V : Set G))) →
           ↥A₁ := fun a => ⟨((a : ↥(Subgroup.normalizer (fsuV1 T V : Set G))) : G), a.2.1⟩

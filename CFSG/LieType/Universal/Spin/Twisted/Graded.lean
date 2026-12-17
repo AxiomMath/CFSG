@@ -92,3 +92,30 @@ theorem eq_of_list_prod_eq_of_shift
       exact (hunit γ₀ _ (hM' γ₀ List.mem_cons_self)).mul_left_cancel h
 
 end CFSG.LieType.Universal.Spin.Twisted
+
+end
+
+namespace CFSG.HardMathSupport.C14ExcBridgeU
+
+public theorem _root_.CFSG.l937z_sua_frob_pow
+
+     {K : Type} [Field K] (σ₀ : K ≃+* K) (h : ∀ c, σ₀ c = c ^ 2) (a : ℕ)
+    (c : K) : (σ₀ ^ a) c = c ^ 2 ^ a := by
+  induction a generalizing c with
+  | zero => rw [pow_zero, pow_zero, pow_one]; rfl
+  | succ a ih =>
+    rw [pow_succ]
+    change (σ₀ ^ a) (σ₀ c) = _
+    rw [ih, h, ← pow_mul, pow_succ']
+
+end CFSG.HardMathSupport.C14ExcBridgeU
+
+namespace CFSG.StandardType.TableBUD
+open Matrix
+variable {d : ℕ} {K : Type} [Field K]
+
+public theorem _root_.CFSG.scalar_mul_eq_smul_mat (c : K) (M : Matrix (Fin d) (Fin d) K) :
+    Matrix.scalar (Fin d) c * M = c • M := by
+  rw [scalar_apply, smul_eq_diagonal_mul]
+
+end CFSG.StandardType.TableBUD

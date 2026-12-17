@@ -3,6 +3,9 @@ module
 public import Certificates.Data.Kernel.OrbRow.Defs
 public import Mathlib.Data.Finset.Card
 import CFSG.Certificates.Kernel.Spor.Loops
+import CFSG.Init.Core
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -18,33 +21,6 @@ def lvOk (k lv : ℕ) (j : ℕ) : Prop := j < k ∧ lv.testBit j = true
 
 theorem lvOk_iff {k lv j : ℕ} : lvOk k lv j ↔ j < k ∧ lv.testBit j = true := Iff.rfl
 
-private theorem orbRow_strictB (y : ℕ) (k : ℕ → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
-private theorem orbRow_bAnd (a b : Bool) :
-    Bool.rec (motive := fun _ => Bool) false b a = (a && b) := by
-  cases a <;> rfl
-
-private theorem orbRow_bIf (c t e : Bool) :
-    Bool.rec (motive := fun _ => Bool) e t c = (if c = true then t else e) := by
-  cases c <;> rfl
-
-private theorem orbRow_nIf (c : Bool) (t e : ℕ) :
-    Bool.rec (motive := fun _ => ℕ) e t c = (if c = true then t else e) := by
-  cases c <;> rfl
-
-private theorem orbRow_beq (a b : ℕ) : Nat.beq a b = true ↔ a = b :=
-  ⟨Nat.eq_of_beq_eq_true, fun h => h ▸ Nat.beq_refl a⟩
-
-private theorem orbRow_blt (a b : ℕ) : Nat.blt a b = true ↔ a < b := by
-  rw [Nat.blt_eq]
-
-theorem lvBit_iff (lv j : ℕ) :
-    Nat.beq (Nat.land (Nat.shiftRight lv j) 1) 1 = true ↔ lv.testBit j = true := by
-  rw [orbRow_beq, Nat.testBit_eq_decide_div_mod_eq, decide_eq_true_iff]
-  change (lv >>> j) &&& 1 = 1 ↔ _
-  rw [Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow]
-
 private theorem orbRow_depD_lt (D p : ℕ) : depD D p < 256 := by
   change Nat.land (Nat.shiftRight D (Nat.mul 8 p)) 255 < 256
   exact Nat.and_lt_two_pow (n := 8) _ (by decide)
@@ -54,18 +30,18 @@ private theorem orbRow_rowK {n w m : ℕ} {S : List ℕ} {k lv D b p d r : ℕ}
     d = 255 ∨ (d = 0 ∧ p = b) ∨
       ∃ q j, q < n ∧ lvOk k lv j ∧ depD D q + 1 = d ∧ pg w m (getS S j) q = p := by
   unfold rowK at h
-  rw [orbRow_bIf] at h
+  rw [KS.ON.bIfE] at h
   by_cases h1 : Nat.beq d 255 = true
-  · exact Or.inl ((orbRow_beq _ _).1 h1)
-  rw [ite_eq_right h1, orbRow_bIf] at h
+  · exact Or.inl ((nat_beq_iff _ _).1 h1)
+  rw [ite_eq_right h1, KS.ON.bIfE] at h
   by_cases h2 : Nat.beq d 0 = true
   · rw [ite_eq_left h2] at h
-    exact Or.inr (Or.inl ⟨(orbRow_beq _ _).1 h2, (orbRow_beq _ _).1 h⟩)
-  rw [ite_eq_right h2, orbRow_strictB, orbRow_strictB] at h
-  simp only [orbRow_bAnd, Bool.and_eq_true] at h
+    exact Or.inr (Or.inl ⟨(nat_beq_iff _ _).1 h2, (nat_beq_iff _ _).1 h⟩)
+  rw [ite_eq_right h2, C690.gcSB, C690.gcSB] at h
+  simp only [C690.gcBA, Bool.and_eq_true] at h
   obtain ⟨hq, hj, hb, hd, hp⟩ := h
-  exact Or.inr (Or.inr ⟨_, _, (orbRow_blt _ _).1 hq,
-    ⟨(orbRow_blt _ _).1 hj, (lvBit_iff _ _).1 hb⟩, (orbRow_beq _ _).1 hd, (orbRow_beq _ _).1 hp⟩)
+  exact Or.inr (Or.inr ⟨_, _, (cent_blt _ _).1 hq,
+    ⟨(cent_blt _ _).1 hj, (lvBit_iff _ _).1 hb⟩, (nat_beq_iff _ _).1 hd, (nat_beq_iff _ _).1 hp⟩)
 
 private theorem orbRow_rowsFrom {n w m : ℕ} {S : List ℕ} {k lv D b cnt : ℕ} :
     ∀ {R : List ℕ} {p c : ℕ}, rowsFrom n w m S k lv D b cnt R p c = true →
@@ -73,9 +49,9 @@ private theorem orbRow_rowsFrom {n w m : ℕ} {S : List ℕ} {k lv D b cnt : ℕ
         c + ((Finset.range n).filter (fun x => p ≤ x ∧ depD D x ≠ 255)).card = cnt
   | [], p, c, h => by
     have h' : (Nat.beq p n && Nat.beq c cnt) = true := by
-      rw [← orbRow_bAnd]
+      rw [← C690.gcBA]
       exact h
-    rw [Bool.and_eq_true, orbRow_beq, orbRow_beq] at h'
+    rw [Bool.and_eq_true, nat_beq_iff, nat_beq_iff] at h'
     obtain ⟨rfl, rfl⟩ := h'
     refine ⟨le_rfl, fun p' h1 h2 => absurd h2 (by omega), ?_⟩
     have h0 : ((Finset.range p).filter (fun x => p ≤ x ∧ depD D x ≠ 255)).card = 0 := by
@@ -90,7 +66,7 @@ private theorem orbRow_rowsFrom {n w m : ℕ} {S : List ℕ} {k lv D b cnt : ℕ
           strictB (Bool.rec (motive := fun _ => ℕ) (Nat.succ c) c (Nat.beq d 255)) fun c' =>
             rowsFrom n w m S k lv D b cnt R p' c')
         (rowK n w m S k lv D b p d r)) = true := h
-    rw [orbRow_strictB, orbRow_bAnd, orbRow_strictB, orbRow_strictB, orbRow_nIf,
+    rw [C690.gcSB, C690.gcBA, C690.gcSB, C690.gcSB, nIf_eq,
       Bool.and_eq_true] at h'
     obtain ⟨hrow, hrest⟩ := h'
     obtain ⟨hpn, hall, hcnt⟩ := orbRow_rowsFrom hrest
@@ -101,7 +77,7 @@ private theorem orbRow_rowsFrom {n w m : ℕ} {S : List ℕ} {k lv D b cnt : ℕ
       · exact ⟨r, (Nat.le_antisymm hge h1) ▸ hrow⟩
     · rw [← hcnt]
       by_cases hd : depD D p = 255
-      · have hb : Nat.beq (depD D p) 255 = true := (orbRow_beq _ _).2 hd
+      · have hb : Nat.beq (depD D p) 255 = true := (nat_beq_iff _ _).2 hd
         rw [ite_eq_left hb]
         have hA : (Finset.range n).filter (fun x => p ≤ x ∧ depD D x ≠ 255) =
             (Finset.range n).filter (fun x => Nat.succ p ≤ x ∧ depD D x ≠ 255) := by
@@ -116,7 +92,7 @@ private theorem orbRow_rowsFrom {n w m : ℕ} {S : List ℕ} {k lv D b cnt : ℕ
           · rintro ⟨h1, h2, h3⟩
             exact ⟨h1, by omega, h3⟩
         rw [hA]
-      · have hb : ¬ Nat.beq (depD D p) 255 = true := fun hb => hd ((orbRow_beq _ _).1 hb)
+      · have hb : ¬ Nat.beq (depD D p) 255 = true := fun hb => hd ((nat_beq_iff _ _).1 hb)
         rw [ite_eq_right hb]
         have hA : (Finset.range n).filter (fun x => p ≤ x ∧ depD D x ≠ 255) =
             insert p ((Finset.range n).filter (fun x => Nat.succ p ≤ x ∧ depD D x ≠ 255)) := by
@@ -183,10 +159,10 @@ theorem fixLvK_sound {w m : ℕ} {S : List ℕ} {k lv : ℕ} {B : List ℕ} {i :
     (h : fixLvK w m S k lv B i = true) {j : ℕ} (hj : lvOk k lv j) {t : ℕ} (ht : t < i) :
     pg w m (getS S j) (getS B t) = getS B t := by
   have h1 := CFSG.KS.allN_spec h j hj.1
-  rw [orbRow_bIf, ite_eq_left ((lvBit_iff _ _).2 hj.2)] at h1
+  rw [KS.ON.bIfE, ite_eq_left ((lvBit_iff _ _).2 hj.2)] at h1
   have h2 := CFSG.KS.allN_spec h1 t ht
-  rw [orbRow_strictB] at h2
-  exact (orbRow_beq _ _).1 h2
+  rw [C690.gcSB] at h2
+  exact (nat_beq_iff _ _).1 h2
 
 end CFSG.KC.OrbRow
 

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight91D4SetupLayer
 import CFSG.RankThree.PartTwo.Sec11.KS11Lie6Proof
 import CFSG.RankThree.PartTwo.Sec11.KS11Lie6ProofNorm
+import CFSG.Mathlib.Algebra.Star.Rat
 
 public section
 
@@ -25,7 +26,7 @@ theorem r891D4Setup_d4ShortSL2 {K : Type} [Field K] [Finite K] {n : ℕ} (hn : 1
     exact absurd (Nat.prime_three.dvd_of_dvd_pow h) (by norm_num)
   have hσ3 : σ ^ 3 = 1 := by
     ext c
-    rw [CFSG.LieType.Chevalley.ringEquiv_pow_three_apply]
+    rw [iter_three]
     simpa using CFSG.LieType.Chevalley.ringEquiv_cube_apply_eq hK hσ c
   refine ⟨hn, ?_, ?_, rfl, ?_, ?_, ?_, ?_, ?_, ?_⟩
   ·

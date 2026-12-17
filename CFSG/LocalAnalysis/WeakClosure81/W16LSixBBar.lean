@@ -77,7 +77,7 @@ theorem IsMinFam16.exists_hatBar (h1 : W16One G) (h5 : W16Five G) (hS : Std15 G)
     have h1 : ψ k ∈ CFSG.pCore 2 ↥(hatK D V) ↔
         projG (D.img H) (k : VG (D.img H)) ∈ pCoreOf 2 (hatK D V) := by
       rw [← hψ_eq k]
-      exact (CFSG.mem_openPCoreOf_iff (ψ k)).symm
+      exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (ψ k)).symm
     have h2 : projG (D.img H) (k : VG (D.img H)) ∈ pCoreOf 2 (hatK D V) ↔
         (k : VG (D.img H)) ∈ pCoreOf 2 K₁ := by
       rw [show hatK D V = kHatOf (hatGamma D V) from (kHatOf_hatGamma_eq D V hVH).symm]

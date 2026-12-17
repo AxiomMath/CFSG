@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.T1521SSp4Off
 public import CFSG.Quasithin.EmptyFaithful.T1521SOff
 public import CFSG.Quasithin.EmptyFaithful.T1521SSp4Coord
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -11,19 +12,6 @@ namespace CFSG.Quasithin
 open CFSG.QuasithinUnique CFSG.Quasithin.Sp4
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem mem_inf_conj_iff {S L : Subgroup G} {a : G} (haS : a ∈ S)
-    (haL : a ∈ Subgroup.normalizer (L : Set G)) (y : G) :
-    y ∈ S ⊓ L ↔ a * y * a⁻¹ ∈ S ⊓ L := by
-  constructor
-  · rintro ⟨hyS, hyL⟩
-    exact ⟨S.mul_mem (S.mul_mem haS hyS) (S.inv_mem haS),
-      (Subgroup.mem_normalizer_iff.mp haL y).mp hyL⟩
-  · rintro ⟨h1, h2⟩
-    refine ⟨?_, (Subgroup.mem_normalizer_iff.mp haL y).mpr h2⟩
-    have := S.mul_mem (S.mul_mem (S.inv_mem haS) h1) haS
-    simpa [mul_assoc] using this
 
 theorem thompsonJ_le_innerPart_sp4 {S L : Subgroup G} {n : ℕ} (hn : 2 ≤ n)
     (hL : IsPSp4 2 n ↥L) (hSyl : IsSylowTwoOf (S ⊓ L) L) (hS2 : IsPGroup 2 S)

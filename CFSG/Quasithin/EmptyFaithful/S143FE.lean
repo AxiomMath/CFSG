@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S143FD
 public import CFSG.Quasithin.EmptyFaithful.S143FC
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Quasithin.Vol2.Ch12Sec8Basic
 
 public section
 
@@ -14,21 +17,6 @@ namespace S143
 section Util
 
 variable {G : Type*} [Group G]
-
-theorem mem_normalizer_of_conj_mem {A : Subgroup G} {γ : G} (h1 : ∀ x ∈ A, γ * x * γ⁻¹ ∈ A)
-    (h2 : ∀ x ∈ A, γ⁻¹ * x * γ ∈ A) : γ ∈ Subgroup.normalizer (A : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  exact ⟨h1 x, fun hx => by simpa [mul_assoc] using h2 _ hx⟩
-
-theorem mul_comm_of_sq_eq_one {A : Subgroup G} (hsq : ∀ x ∈ A, x * x = 1) {a b : G} (ha : a ∈ A)
-    (hb : b ∈ A) : a * b = b * a := by
-  have h1 := hsq (a * b) (A.mul_mem ha hb)
-  have hai : a⁻¹ = a := inv_eq_of_mul_eq_one_right (hsq a ha)
-  have hbi : b⁻¹ = b := inv_eq_of_mul_eq_one_right (hsq b hb)
-  have h3 : a * b = (a * b)⁻¹ := eq_inv_of_mul_eq_one_left h1
-  rw [mul_inv_rev, hai, hbi] at h3
-  exact h3
 
 theorem comm_mul_central {a b e₁ e₂ : G} (h1 : e₁ * b = b * e₁) (h2 : e₂ * a = a * e₂)
     (h12 : e₁ * e₂ = e₂ * e₁) :
@@ -48,29 +36,6 @@ theorem comm_mul_right {a b c : G} (h : (a * c * a⁻¹ * c⁻¹) * b = b * (a *
       = (a * b * a⁻¹ * b⁻¹) * (b * (a * c * a⁻¹ * c⁻¹) * b⁻¹) := by group
     _ = (a * b * a⁻¹ * b⁻¹) * ((a * c * a⁻¹ * c⁻¹) * b * b⁻¹) := by rw [← h]
     _ = (a * b * a⁻¹ * b⁻¹) * (a * c * a⁻¹ * c⁻¹) := by group
-
-theorem le_or_le_of_forall_mem {A B C : Subgroup G} (h : ∀ x ∈ C, x ∈ A ∨ x ∈ B) :
-    C ≤ A ∨ C ≤ B := by
-  by_contra hcon
-  push Not at hcon
-  obtain ⟨hCA, hCB⟩ := hcon
-  obtain ⟨x, hxC, hxA⟩ : ∃ x ∈ C, x ∉ A := by
-    by_contra hx
-    push Not at hx
-    exact hCA hx
-  obtain ⟨y, hyC, hyB⟩ : ∃ y ∈ C, y ∉ B := by
-    by_contra hy
-    push Not at hy
-    exact hCB hy
-  have hxB : x ∈ B := (h x hxC).resolve_left hxA
-  have hyA : y ∈ A := (h y hyC).resolve_right hyB
-  rcases h (x * y) (C.mul_mem hxC hyC) with hxy | hxy
-  · apply hxA
-    have := A.mul_mem hxy (A.inv_mem hyA)
-    simpa using this
-  · apply hyB
-    have := B.mul_mem (B.inv_mem hxB) hxy
-    simpa using this
 
 end Util
 
@@ -150,7 +115,7 @@ variable {r : G} (hrW : r ∈ Hyp1281Two.wOfU T M) (hrV : r ∉ VZ T M) (hr2 : r
 include hrW hrV hr2
 
 theorem Counter.iTwo_le_normalizer_Ac : iTwo T M ≤ Subgroup.normalizer (c.Ac hrW hrV hr2 : Set G) :=
-  fun γ hγ => mem_normalizer_of_conj_mem (fun _ hx => c.Ac_conj_mem hrW hrV hr2 hγ hx)
+  fun γ hγ => mem_normalizer_of_both (fun _ hx => c.Ac_conj_mem hrW hrV hr2 hγ hx)
     (fun _ hx => c.Ac_conj_mem hrW hrV hr2 ((iTwo T M).inv_mem hγ) hx |> fun h' => by
       simpa using h')
 
@@ -170,7 +135,7 @@ theorem Counter.normal_Ac :
       rw [e]
       exact (c.Ac hrW hrV hr2).mul_mem (c.VZ_le_Ac hrW hrV hr2
         (Hyp1281Two.omegaOneCenter_le_VZ T M h1)) hx
-    exact mem_normalizer_of_conj_mem (hcomm · · d hd) (fun x hx => by
+    exact mem_normalizer_of_both (hcomm · · d hd) (fun x hx => by
       simpa using hcomm x hx d⁻¹ ((dOf T M).inv_mem hd))
 
 theorem Counter.norm_mem_VZ :
@@ -187,7 +152,7 @@ theorem Counter.Ac_not_le_wOfU : ¬ c.Ac hrW hrV hr2 ≤ Hyp1281Two.wOfU T M := 
   apply c.wOfU_not_comm
   intro w hw w' hw'
   rw [← heq] at hw hw'
-  exact mul_comm_of_sq_eq_one (fun x hx => c.sq_Ac hrW hrV hr2 hx) hw hw'
+  exact comm_of_sq (fun x hx => c.sq_Ac hrW hrV hr2 hx) hw hw'
 
 theorem Counter.r1_not_mem_wOfU : g * r * g⁻¹ ∉ Hyp1281Two.wOfU T M := by
   intro hr1
@@ -401,7 +366,7 @@ theorem Counter.Ac_sup_conj (htRQ : t ∉ rOf T M ⊔ qOf T) :
   have hN : conjSubgroup (c.Ac hrW hrV hr2) t ≤ Subgroup.normalizer (c.Ac hrW hrV hr2 : Set G) :=
     fun x hx => c.iTwo_le_normalizer_Ac hrW hrV hr2
       (pCoreOf_le 2 (iTwo T M) (c.conjAc_le_rOf hrW hrV hr2 htT hx))
-  have hprod := card_sup_mul_card_inf_of_le_normalizer hN
+  have hprod := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hN
   rw [c.Ac_inf_conj hrW hrV hr2 htT htRQ, h.rank_two, c.card_Ac hrW hrV hr2,
     c.card_conjAc hrW hrV hr2] at hprod
   refine Subgroup.eq_of_le_of_card_ge hle ?_
@@ -440,7 +405,7 @@ theorem Counter.comm_ne_of_not_mem_Ac {w : G} (hwW : w ∈ Hyp1281Two.wOfU T M)
       rw [← heq] at this
       exact this.1
   have hA₀card : Nat.card ↥(VZ T M ⊔ Subgroup.zpowers r) = 8 := by
-    have hprod := card_sup_mul_card_inf_of_le_normalizer
+    have hprod := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
       (Subgroup.zpowers_le.mpr hrN : Subgroup.zpowers r ≤ Subgroup.normalizer (VZ T M : Set G))
     rw [hbot, h.rank_two, hrz] at hprod
     omega
@@ -681,7 +646,7 @@ theorem Counter.maximal_Ac (htRQ : t ∉ rOf T M ⊔ qOf T) {B : Subgroup G} (hB
     (pCoreOf_le 2 (iTwo T M))
   have hAN : c.Ac hrW hrV hr2 ≤ Subgroup.normalizer (conjSubgroup (c.Ac hrW hrV hr2) t : Set G) :=
     fun γ hγ => by
-      refine mem_normalizer_of_conj_mem (fun y hy => ?_) (fun y hy => ?_)
+      refine mem_normalizer_of_both (fun y hy => ?_) (fun y hy => ?_)
       · exact c.conjAc_conj_mem hrW hrV hr2 htT (hAiTwo hγ) hy
       · have := c.conjAc_conj_mem hrW hrV hr2 htT ((iTwo T M).inv_mem (hAiTwo hγ)) hy
         simpa using this

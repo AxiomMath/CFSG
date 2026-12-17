@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y7C77
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y7C79m
 public import CFSG.Sporadic.Schreier.Co1WeightChar
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -23,7 +24,7 @@ theorem y7c_card_SL3Four : Nat.card SL3Four = 60480 := by
 
 theorem y7c_card_K_of_gl3pair {G : Type} [Group G] [Finite G] {M L1 L2 K : Subgroup G}
     (h : Gl3Pair M L1 L2) (hK : L1 ⊔ L2 = K) : Nat.card K = 168 ^ 2 * Nat.card M := by
-  have hprod := CFSG.HardMathSupport.Solomon.UniquenessMaximal.card_sup_mul_card_inf
+  have hprod := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
     (A := L1) (B := L2) h.symm.L1_le_normalizer_L2
   rw [h.inf, hK, h.ext1.card_eq, h.ext2.card_eq] at hprod
   have hpos : 0 < Nat.card M := Nat.card_pos

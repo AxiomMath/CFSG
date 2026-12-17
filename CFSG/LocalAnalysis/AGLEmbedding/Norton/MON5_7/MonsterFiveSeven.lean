@@ -8,19 +8,15 @@ public import CFSG.Monster.Existence.TwoPoint.EvenShapes
 public import CFSG.Monster.Existence.AssemblyHS
 public import CFSG.Monster.Existence.BabyAmbient
 public import CFSG.Sporadic.Bridge.BFusFive
-public import CFSG.Sporadic.Bridge.BFusSevenMain
 public import CFSG.LargeExtraspecial.A2ModOrdCard
 public import CFSG.RankThree.PartOne.SPOR.OuterM
 public import CFSG.Monster.Tri.TriangleStabMaximal
 public import CFSG.Monster.GMS.Fi23Gen
 public import CFSG.Monster.GMS.Fi23GenIso
 public import CFSG.Monster.GMS.Fi23GenSix
-public import CFSG.Monster.GMS.LeechCoh
 public import CFSG.Monster.GMS.LeechCohGroup
 public import CFSG.Monster.GMS.S365Center
-public import CFSG.Monster.GMS.S37
 public import CFSG.Monster.GMS.S4Assembly
-public import CFSG.Monster.GMS.S4CohB
 public import CFSG.Monster.GMS.S5Inputs
 public import CFSG.Sporadic.Co1.Module.Co2Stab
 public import Certificates.Certificate16005
@@ -46,6 +42,9 @@ public import Certificates.Certificate7008
 public import Certificates.Certificate7009
 public import Certificates.Certificate7010
 public import Certificates.Certificate7011
+public import CFSG.Sporadic.Bridge.BFusSevenGen
+public import CFSG.LocalAnalysis.ComponentClassification.AschbacherShapeExclusionTools
+public import CFSG.Monster.GMS.S46A12
 
 public section
 
@@ -102,7 +101,7 @@ theorem fusionGenerationOf_MGriess_seven
     : FusionGenerationOf MGriess 7 :=
   haveI : Fact (Nat.Prime 7) := ⟨by norm_num⟩
   fusionGenerationOf_MGriess_of_baby (by norm_num)
-    (by norm_num [CFSG.Open.ordTwistedE6]) CFSG.Sporadic.Bridge.B.fusionGenerationOf_B_seven
+    (by norm_num [CFSG.Open.ordTwistedE6]) CFSG.Sporadic.Bridge.B.fusionGenerationOf_B_seven_of_gen
 
 theorem fusionGenerationOf_Monster_of_MGriess
     {T : Type*} [Group T] [IsSimpleGroup T]
@@ -110,7 +109,7 @@ theorem fusionGenerationOf_Monster_of_MGriess
     FusionGenerationOf T p := by
   obtain ⟨ε⟩ := CFSG.RankThree.PartOne.SPOR.mulEquiv_Gmat_of_simple e
   have hG := CFSG.YGroups.Y443.Gmat_eq_AutO_of_stroth
-  exact fusionGenerationOf_congr ((CFSG.YGroups.Y443.griessEquivGmat hG).trans ε.symm) h
+  exact AGLEmbedding.fusionGenerationOf_of_mulEquiv ((CFSG.YGroups.Y443.griessEquivGmat hG).trans ε.symm) h
 
 theorem fusionGenerationOf_Monster_five
     {T : Type*} [Group T] [IsSimpleGroup T]

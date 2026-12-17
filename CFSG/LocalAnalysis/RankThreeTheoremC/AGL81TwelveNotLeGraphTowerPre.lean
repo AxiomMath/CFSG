@@ -42,7 +42,7 @@ theorem pCoreOf_le_preHatOf (P : Subgroup A) (U : Subgroup (↥P ⧸ CFSG.pCore 
   rw [mem_preHatOf_iff]
   refine ⟨hxP, ?_⟩
   have h1 : QuotientGroup.mk' (CFSG.pCore 2 ↥P) ⟨x, hxP⟩ = 1 :=
-    (QuotientGroup.eq_one_iff _).2 ((CFSG.mem_openPCoreOf_iff ⟨x, hxP⟩).1 hx)
+    (QuotientGroup.eq_one_iff _).2 ((RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff ⟨x, hxP⟩).1 hx)
   rw [h1]
   exact U.one_mem
 
@@ -67,7 +67,7 @@ theorem card_hatOf_mul [Finite A] {P J : Subgroup A} (hJP : J ≤ P) (hQJ : pCor
   have hker : (QuotientGroup.mk' (CFSG.pCore 2 ↥P)).ker ≤ J.subgroupOf P := by
     rw [QuotientGroup.ker_mk']
     intro x hx
-    exact hQJ ((CFSG.mem_openPCoreOf_iff x).2 hx)
+    exact hQJ ((RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff x).2 hx)
   have h1 := Subgroup.relIndex_mul_card (QuotientGroup.mk' (CFSG.pCore 2 ↥P)).ker
     (J.subgroupOf P)
   rw [Subgroup.relIndex_ker, inf_eq_left.2 hker, QuotientGroup.ker_mk'] at h1

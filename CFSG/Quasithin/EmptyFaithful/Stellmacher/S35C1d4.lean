@@ -19,13 +19,6 @@ namespace S35.C1
 
 variable {G : Type} [Group G] [Finite G] {H M S : Subgroup G}
 
-theorem centerOf_stab_eq_bot (hS : Sit H M S) {l : Geo H M} (hl : vtype l = true) :
-    centerOf (stab l) = ⊥ := by
-  obtain ⟨e, he⟩ := exists_adj l
-  have hv := Std.vtype_nbr_S3 hl (show e ∈ nbrs l from he)
-  exact centerOf_eq_bot_of_Zv_central hS.glob.amalg (show l ∈ nbrs e from he.symm)
-    (hS.glob.central e hv)
-
 theorem exists_proj_S3 (hS : Sit H M S) {l : Geo H M} (hl : vtype l = true) :
     ∃ π : ↥(stab l) →* Equiv.Perm (Fin 3), Function.Surjective π ∧
       ∀ g : ↥(stab l), π g = 1 ↔ (g : G) ∈ Qv l := by

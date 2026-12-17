@@ -2,29 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.AltStdSmall4G2Term
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndTransfer
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
 namespace CFSG.OddStandard.AltStdSmall4.G2
 
 open Subgroup
-
-theorem natCard_centralizer_conj' {G : Type} [Group G] (g u : G) :
-    Nat.card (centralizer ({g⁻¹ * u * g} : Set G)) = Nat.card (centralizer ({u} : Set G)) := by
-  refine Nat.card_congr ⟨fun y => ⟨g * y * g⁻¹, ?_⟩, fun y => ⟨g⁻¹ * y * g, ?_⟩, fun y => ?_,
-    fun y => ?_⟩
-  · have hy := mem_centralizer_singleton_iff.1 y.2
-    rw [mem_centralizer_singleton_iff]
-    calc g * ↑y * g⁻¹ * u = g * (↑y * (g⁻¹ * u * g)) * g⁻¹ := by group
-      _ = g * (g⁻¹ * u * g * ↑y) * g⁻¹ := by rw [hy]
-      _ = u * (g * ↑y * g⁻¹) := by group
-  · have hy := mem_centralizer_singleton_iff.1 y.2
-    rw [mem_centralizer_singleton_iff]
-    calc g⁻¹ * ↑y * g * (g⁻¹ * u * g) = g⁻¹ * (↑y * u) * g := by group
-      _ = g⁻¹ * (u * ↑y) * g := by rw [hy]
-      _ = g⁻¹ * u * g * (g⁻¹ * ↑y * g) := by group
-  · exact Subtype.ext (by group)
-  · exact Subtype.ext (by group)
 
 namespace TermData
 
@@ -52,7 +36,7 @@ theorem exists_extremal (hsyl : ¬ 2 ∣ (Tm A z D).index) :
   · have hx2 : (g⁻¹ * z * g) ^ 2 = 1 := by
       rw [sq, show g⁻¹ * z * g * (g⁻¹ * z * g) = g⁻¹ * (z * z) * g by group, z_mul_self c]
       group
-    exact hxL (ModIso.E_le_L c.hn8 ((h.datum.mem_E_iff_sq_eq_one hxA).2 hx2))
+    exact hxL (E_le_L c.hn8 ((h.datum.mem_E_iff_sq_eq_one hxA).2 hx2))
   · obtain ⟨hle, hp, hidx⟩ := hext
     set S := Tm A z D ⊓ centralizer ({g⁻¹ * z * g} : Set G) with hS
     set H := centralizer ({g⁻¹ * z * g} : Set G) with hH

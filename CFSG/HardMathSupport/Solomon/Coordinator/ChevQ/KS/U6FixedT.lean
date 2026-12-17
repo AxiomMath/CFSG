@@ -158,7 +158,7 @@ theorem psu62_facts {G : Type} [Group G] {k : Type} [Field k] [Finite k]
         (by norm_num : 2 ≤ 6)]
     decide
   have hq : CFSG.Open.IsQuasisimple G :=
-    CFSG.LocalAnalysis.GLTheoremB.MovingAround.Claims126.isQuasisimple_of_simple hsG hnc
+    LocalBalance.Lemma43Rest.b1_isQuasisimple_of_simple hsG hnc
   have hlie : IsLieQuot G IsU6TwoIndex := by
     have := hsG
     have hZ : Subgroup.center G = ⊥ := by

@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.SmallCases.Hat2A7S25FW1
 public import CFSG.ClassicalInvolution.AschTight.Hall196Lift
 public import Certificates.Data.ExceptionalSL3
 public import CFSG.Foundations.FactPrime
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.Glauberman.DicksonClassification
 
 public section
 
@@ -13,52 +14,6 @@ open Equiv Equiv.Perm CFSG.GorensteinWalter
 open scoped MatrixGroups
 
 section PSL
-
-theorem nonempty_mulEquiv_alternatingGroup_five_of_simple {G : Type} [Group G] [Finite G]
-    [IsSimpleGroup G] (hG : Nat.card G = 60) : Nonempty (G ≃* alternatingGroup (Fin 5)) := by
-  have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
-  obtain ⟨P⟩ : Nonempty (Sylow 5 G) := inferInstance
-  have hP : Nat.card P = 5 := by
-    rw [Sylow.card_eq_multiplicity, hG, show (60 : ℕ) = 5 * 12 by rfl,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-      Nat.Prime.factorization_self (by norm_num),
-      Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
-    norm_num
-  have hnot_normal : ¬ (P : Subgroup G).Normal := fun hN => by
-    rcases hN.eq_bot_or_eq_top with h | h
-    · rw [h, Subgroup.card_bot] at hP
-      omega
-    · rw [h, Subgroup.card_top, hG] at hP
-      omega
-  have hcard : Nat.card (Sylow 5 G) = 6 := by
-    have hmod := card_sylow_modEq_one 5 G
-    have hdvd : Nat.card (Sylow 5 G) ∣ 12 := by
-      have h := P.card_dvd_index
-      rwa [(P : Subgroup G).index_eq_card, show Nat.card (G ⧸ (P : Subgroup G)) = 12 by
-        have := (P : Subgroup G).card_mul_index
-        rw [hP, hG, (P : Subgroup G).index_eq_card] at this
-        omega] at h
-    have hpos : 0 < Nat.card (Sylow 5 G) := Nat.card_pos
-    have hle := Nat.le_of_dvd (by norm_num) hdvd
-    have hne1 : Nat.card (Sylow 5 G) ≠ 1 := fun h1 => by
-      have : Subsingleton (Sylow 5 G) := (Nat.card_eq_one_iff_unique.mp h1).1
-      exact hnot_normal (Sylow.normal_of_subsingleton P)
-    unfold Nat.ModEq at hmod
-    interval_cases h : Nat.card (Sylow 5 G) <;> simp_all
-  have hfaithful : FaithfulSMul G (Sylow 5 G) := by
-    let φ := MulAction.toPermHom G (Sylow 5 G)
-    rcases (MonoidHom.normal_ker φ).eq_bot_or_eq_top with hk | hk
-    · refine ⟨fun {g h} hgh => ?_⟩
-      have : φ g = φ h := Equiv.ext hgh
-      exact (MonoidHom.ker_eq_bot_iff φ).mp hk this
-    · refine absurd ?_ hnot_normal
-      rw [← Subgroup.normalizer_eq_top_iff, eq_top_iff]
-      intro g _
-      have hg : g ∈ φ.ker := hk ▸ Subgroup.mem_top g
-      exact Sylow.smul_eq_iff_mem_normalizer.mp
-        (congrArg (fun σ : Equiv.Perm (Sylow 5 G) => σ P) hg)
-  exact CFSG.Glauberman.Dickson.huppert_II_8_25_transitive_degree_six_order_sixty
-    (Ω := Sylow 5 G) inferInstance hcard hG
 
 theorem natCard_psl2_of_card_eq_five {k : Type} [Field k] [Finite k] (h5 : Nat.card k = 5) :
     Nat.card (Matrix.ProjectiveSpecialLinearGroup (Fin 2) k) = 60 := by
@@ -79,7 +34,7 @@ theorem nonempty_psl2_equiv_alternating_five {k : Type} [Field k] [Finite k]
   rcases CFSG.BenderSuzuki.External.huppert_blackburn_XI_example_1_3_a k with
     ⟨_, _, _, _, _, _, _, _, _, _, hlarge, _, _⟩
   have : IsSimpleGroup (PSL2 k) := (hlarge (by omega)).1
-  exact nonempty_mulEquiv_alternatingGroup_five_of_simple (natCard_psl2_of_card_eq_five h5)
+  exact QuasithinUnique.K1.Alt.nonempty_mulEquiv_alternatingGroup_five_of_card_sixty (natCard_psl2_of_card_eq_five h5)
 
 theorem nonempty_psl2_equiv_alternating_four {k : Type} [Field k] [Finite k]
     (h3 : Nat.card k = 3) : Nonempty (PSL2 k ≃* alternatingGroup (Fin 4)) := by

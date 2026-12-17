@@ -49,21 +49,6 @@ section Comm
 
 variable {G : Type} [Group G]
 
-theorem comm_of_sq_eq_one {a b : G} (ha : a ^ 2 = 1) (hb : b ^ 2 = 1) (hab : (a * b) ^ 2 = 1) :
-    a * b = b * a := by
-  have ha' : a * a = 1 := by rwa [← pow_two]
-  have hb' : b * b = 1 := by rwa [← pow_two]
-  have hab' : a * b * (a * b) = 1 := by rwa [← pow_two]
-  have h1 : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha'
-  have h2 : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb'
-  have h3 : (a * b)⁻¹ = a * b := inv_eq_of_mul_eq_one_right hab'
-  calc a * b = (a * b)⁻¹ := h3.symm
-    _ = b⁻¹ * a⁻¹ := mul_inv_rev a b
-    _ = b * a := by rw [h1, h2]
-
-theorem orderOf_eq_two_of_sq {a : G} (ha : a ^ 2 = 1) (ha1 : a ≠ 1) : orderOf a = 2 :=
-  orderOf_eq_prime ha ha1
-
 end Comm
 
 end CFSG.GH74.GLS.IVK.Proofs2

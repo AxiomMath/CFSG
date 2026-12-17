@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Background.HA7Data
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
 public import CFSG.Quasithin.Background.HPairGen
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -15,39 +18,7 @@ namespace A7
 open CFSG.Open CFSG.Assembly.LowTwoRank Matrix Equiv PairG
 open scoped Matrix
 
-theorem index_eq_one_of_simple {G : Type*} [Group G] [Finite G] [IsSimpleGroup G]
-    (S : Subgroup G) (h : (S.index).factorial < Nat.card G) : S.index = 1 := by
-  classical
-  let φ := MulAction.toPermHom G (G ⧸ S)
-  rcases (MonoidHom.normal_ker φ).eq_bot_or_eq_top with hk | hk
-  · exfalso
-    have hinj : Function.Injective φ := (MonoidHom.ker_eq_bot_iff φ).mp hk
-    have h1 := Nat.card_le_card_of_injective φ hinj
-    rw [Nat.card_perm] at h1
-    change Nat.card G ≤ S.index.factorial at h1
-    omega
-  · rw [Subgroup.index_eq_one, eq_top_iff]
-    intro g _
-    have hg : g ∈ φ.ker := hk ▸ Subgroup.mem_top g
-    have h1 : φ g (QuotientGroup.mk 1 : G ⧸ S) = QuotientGroup.mk 1 := by
-      rw [MonoidHom.mem_ker.mp hg]
-      rfl
-    have h2 : φ g (QuotientGroup.mk 1 : G ⧸ S) = QuotientGroup.mk g := by
-      change g • (QuotientGroup.mk 1 : G ⧸ S) = _
-      rw [MulAction.Quotient.smul_mk, smul_eq_mul, mul_one]
-    rw [h2] at h1
-    have h3 := QuotientGroup.eq.mp h1
-    rw [mul_one] at h3
-    exact inv_mem_iff.mp h3
-
-theorem card_A7 : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-  rw [nat_card_alternatingGroup, Nat.card_fin]
-  rfl
-
-theorem isSimpleGroup_A7 : IsSimpleGroup (alternatingGroup (Fin 7)) :=
-  alternatingGroup.isSimpleGroup (by simp)
-
-instance : IsSimpleGroup (alternatingGroup (Fin 7)) := isSimpleGroup_A7
+instance : IsSimpleGroup (alternatingGroup (Fin 7)) := alt7_simple
 
 theorem not_comm_A7 : ¬ ∀ σ τ : alternatingGroup (Fin 7), σ * τ = τ * σ := by
   intro h
@@ -61,32 +32,12 @@ theorem not_comm_A7 : ¬ ∀ σ τ : alternatingGroup (Fin 7), σ * τ = τ * σ
   revert h1
   decide
 
-theorem eq_one_of_comm_A7 {σ : alternatingGroup (Fin 7)} (h : ∀ τ, σ * τ = τ * σ) : σ = 1 := by
-  have hσ : σ ∈ Subgroup.center (alternatingGroup (Fin 7)) :=
-    Subgroup.mem_center_iff.mpr fun τ => (h τ).symm
-  rcases (Subgroup.center (alternatingGroup (Fin 7))).normal_of_characteristic.eq_bot_or_eq_top
-    with hc | hc
-  · rwa [hc, Subgroup.mem_bot] at hσ
-  · exfalso
-    apply not_comm_A7
-    intro a b
-    have ha : a ∈ Subgroup.center (alternatingGroup (Fin 7)) := hc ▸ Subgroup.mem_top a
-    exact (Subgroup.mem_center_iff.mp ha b).symm
-
 variable (α : ↥(alternatingGroup (Fin 8)) ≃* GL (Fin 4) (ZMod 2))
 
 @[expose] noncomputable def rep : ↥(alternatingGroup (Fin 7)) →* GL (Fin 4) (ZMod 2) :=
   α.toMonoidHom.comp altLift7
 
-omit α in
-theorem altLift7_injective : Function.Injective altLift7 := by
-  intro σ τ h
-  apply Subtype.ext
-  have h' := congrArg (fun x : alternatingGroup (Fin 8) => (x : Perm (Fin 8))) h
-  simp only [coe_altLift7] at h'
-  exact Equiv.Perm.viaEmbeddingHom_injective Fin.castSuccEmb h'
-
-theorem rep_injective : Function.Injective (rep α) := α.injective.comp altLift7_injective
+theorem rep_injective : Function.Injective (rep α) := α.injective.comp C124.YL.A7.altLift7_inj
 
 @[expose] noncomputable def Γ : Subgroup (GL (Fin 4) (ZMod 2)) := (rep α).range
 
@@ -98,7 +49,7 @@ theorem coe_ψ (σ : alternatingGroup (Fin 7)) :
   MonoidHom.ofInjective_apply _
 
 theorem card_Γ : Nat.card (Γ α) = 2520 := by
-  rw [← Nat.card_congr (ψ α).toEquiv, card_A7]
+  rw [← Nat.card_congr (ψ α).toEquiv, card_alt7]
 
 include α in
 theorem card_GL : Nat.card (GL (Fin 4) (ZMod 2)) = 20160 := by
@@ -111,7 +62,7 @@ theorem isSimpleGroup_GL : IsSimpleGroup (GL (Fin 4) (ZMod 2)) := by
   exact MulEquiv.isSimpleGroup α.symm
 
 theorem eq_one_of_comm {γ : Γ α} (h : ∀ δ : Γ α, γ * δ = δ * γ) : γ = 1 := by
-  have h1 : (ψ α).symm γ = 1 := eq_one_of_comm_A7 fun τ => by
+  have h1 : (ψ α).symm γ = 1 := alternatingSeven_eq_one_of_commute fun τ => by
     apply (ψ α).injective
     rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
     exact h _

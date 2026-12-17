@@ -195,3 +195,25 @@ open CFSG.Monster.B.Co2.Native CFSG.Certificates.Native CFSG.Sporadic.SuzRecog.L
     !adjB nbrC p1c (cellc 3) && adjB nbrC p1c (cellc' 0) && adjB nbrC p1c (cellc' 2)
 
 end CFSG.Sporadic.SuzRecog.LevelTwoCover
+
+end
+
+namespace CertificateChecks.KernelSpor.SuzRTH
+open CFSG.Sporadic.SuzRecog.LevelTwoCover
+open CFSG.Sporadic.SuzRecog.LevelTwoCoverData
+open CFSG.Sporadic.SuzRecog.LevelTwo (nbr posIn p1)
+set_option maxRecDepth 400000
+
+public theorem _root_.CFSG.Sporadic.SuzRecog.LevelTwoCover.nbrC_eq {u : Nat} (hu : u < 8991) : nbrC[u]! = coverList nbr volt u := by
+  unfold nbrC coverLists
+  rw [getElem!_pos _ u (by rw [Array.size_ofFn]; exact hu), Array.getElem_ofFn]
+
+end CertificateChecks.KernelSpor.SuzRTH
+
+namespace CFSG.Sporadic.SuzRecog.LevelTwoCover
+
+public theorem nbrC_size {u : ℕ} (hu : u < 8991) (hx : u % 2997 < 2835) : (nbrC[u]!).size = 36 := by
+  rw [nbrC_eq hu]
+  simp only [coverList, hx, ↓reduceIte, Array.size_ofFn]
+
+end CFSG.Sporadic.SuzRecog.LevelTwoCover

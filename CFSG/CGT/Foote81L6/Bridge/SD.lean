@@ -3,6 +3,8 @@ module
 public import Mathlib.Algebra.Group.MinimalAxioms
 public import CFSG.CGT.Foote81L6.Dihedral
 public import CFSG.GH74.GLS.IVK.Lifted.DihedralOuter
+import CFSG.Mathlib.Data.ZMod.Basic
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -357,10 +359,6 @@ variable {G : Type*} [Group G] {w s : G}
 theorem pow_val_add (hw : w ^ 2 ^ n = 1) (a b : ZMod (2 ^ n)) :
     w ^ (a + b).val = w ^ a.val * w ^ b.val := by
   rw [ZMod.val_add, ← pow_eq_pow_mod _ hw, pow_add]
-
-theorem pow_val_add_two (hs : s ^ 2 = 1) (j l : ZMod 2) :
-    s ^ (j + l).val = s ^ j.val * s ^ l.val := by
-  rw [ZMod.val_add, ← pow_eq_pow_mod _ hs, pow_add]
 
 theorem pow_val_tw (hw : w ^ 2 ^ n = 1) (hsw : s * w * s⁻¹ = w ^ (θ n).val)
     (j : ZMod 2) (k : ZMod (2 ^ n)) : s ^ j.val * w ^ k.val = w ^ (tw j k).val * s ^ j.val := by

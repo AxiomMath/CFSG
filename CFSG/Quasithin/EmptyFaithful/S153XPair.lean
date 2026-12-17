@@ -4,6 +4,8 @@ public import CFSG.Quasithin.EmptyFaithful.S153XLoc
 public import CFSG.Quasithin.EmptyFaithful.S153VIz
 import CFSG.Quasithin.EmptyFaithful.S153WJ
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InA3Conj
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.GammaFamiliesBasic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -32,7 +34,7 @@ theorem inv_conj_mem_of_conjSub_eq {a y : G} {X Y : Subgroup G} (h : B6.conjSub 
 theorem conjSub_blockU {a : G} {L L' : Subgroup G} (h : B6.conjSub a L = L') :
     B6.conjSub a (blockU L) = blockU L' := by
   have e : blockU (B6.conjSub a L) = B6.conjSub a (blockU L) :=
-    Lin2.blockU_map_equiv (MulAut.conj a) L
+    A5.blockU_map_equiv (MulAut.conj a) L
   rw [← e, h]
 
 theorem conjSub_inf {a : G} {S L L' : Subgroup G} (ha : a ∈ Subgroup.normalizer (S : Set G))
@@ -42,7 +44,7 @@ theorem conjSub_inf {a : G} {S L L' : Subgroup G} (ha : a ∈ Subgroup.normalize
 theorem conjSub_Esub {a : G} {L Iz : Subgroup G} (ha : a ∈ Subgroup.normalizer (Iz : Set G)) :
     B6.conjSub a (Esub L Iz) = Esub (B6.conjSub a L) Iz := by
   have hU : blockU (B6.conjSub a L) = B6.conjSub a (blockU L) :=
-    Lin2.blockU_map_equiv (MulAut.conj a) L
+    A5.blockU_map_equiv (MulAut.conj a) L
   have hY : B6.conjSub a (L ⊓ Iz) = B6.conjSub a L ⊓ Iz := by
     rw [OrderIso.map_inf, B6.conjSub_eq_self ha]
   have hc : B6.conjSub a (Esub L Iz) = ⁅B6.conjSub a (blockU L), B6.conjSub a (L ⊓ Iz)⁆ :=
@@ -69,7 +71,7 @@ theorem conjSub_eq_or (c : A5Cfg I S Iz K₁ K₂) {g : G} (hg : g ∈ I) :
     exact hk
   obtain ⟨k₁, hk₁, k₂, hk₂, rfl⟩ := hk'
   have hN₂ : k₂ ∈ Subgroup.normalizer (K₁ : Set G) :=
-    Lin2.le_normalizer_of_commute (A := K₁) (B := K₂) (fun a ha b hb => c.comm a ha b hb) hk₂
+    le_normalizer_of_elementwise_commute (A := K₁) (A' := K₂) (fun a ha b hb => c.comm a ha b hb) hk₂
   have e : B6.conjSub (s * (k₁ * k₂)) K₁ = B6.conjSub s K₁ := by
     rw [B6.conjSub_mul, B6.conjSub_mul, B6.conjSub_eq_self hN₂,
       B6.conjSub_eq_self (Subgroup.le_normalizer hk₁)]

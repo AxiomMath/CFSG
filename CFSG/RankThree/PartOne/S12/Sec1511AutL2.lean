@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartOne.K159.AutL2Iso
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGammaL2NormalExtension
 public import CFSG.LocalAnalysis.ComponentInitial.FieldFiniteAutomorphism
 public import CFSG.RankThree.PartOne.CTP.OutEmbed
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.ConjAct_2
 
 public section
 
@@ -110,7 +112,7 @@ theorem card_sylow_le {p k : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hk : k = 2 ∨
   have hcardA := card_aut_psl2_pk (K := K) (p := p) (by omega) hk1 hK h4
   let ρ₀ : H →* MulAut (PSL2 K) := (MulAut.congr e).toMonoidHom.comp (MulAut.conjNormal (H := S))
   have hρ₀ : Function.Injective ρ₀ :=
-    (MulAut.congr e).injective.comp (CTP.conjNormal_injective_of_centralizer S hC)
+    (MulAut.congr e).injective.comp (conjNormal_injective_of_centralizer S hC)
   have h2 : Nat.card H ∣ Nat.card (MulAut (PSL2 K)) := Subgroup.card_dvd_of_injective ρ₀ hρ₀
   have h1 : Nat.card P ∣ Nat.card H := Subgroup.card_subgroup_dvd_card P
   obtain ⟨a, ha⟩ := hP.2.1.exists_card_eq

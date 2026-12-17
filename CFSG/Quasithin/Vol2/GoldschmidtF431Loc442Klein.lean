@@ -2,6 +2,8 @@ module
 
 public import Mathlib.Data.Set.Card
 public import Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -10,20 +12,6 @@ namespace CFSG.Quasithin
 section Klein
 
 variable {G : Type*} [Group G] {a b : G}
-
-theorem klein_h1 (ha : a * a = 1) : a * (a * b) = b := by rw [← mul_assoc, ha, one_mul]
-
-theorem klein_h2 (hb : b * b = 1) (hab : a * b = b * a) : b * (a * b) = a := by
-  rw [← mul_assoc, ← hab, mul_assoc, hb, mul_one]
-
-theorem klein_h3 (ha : a * a = 1) (hab : a * b = b * a) : a * b * a = b := by
-  rw [mul_assoc, ← hab, ← mul_assoc, ha, one_mul]
-
-theorem klein_h4 (hb : b * b = 1) : a * b * b = a := by rw [mul_assoc, hb, mul_one]
-
-theorem klein_h5 (ha : a * a = 1) (hb : b * b = 1) (hab : a * b = b * a) :
-    a * b * (a * b) = 1 := by
-  rw [← mul_assoc, klein_h3 ha hab, hb]
 
 @[expose] def kleinFour (a b : G) (ha : a * a = 1) (hb : b * b = 1) (hab : a * b = b * a) :
     Subgroup G where
@@ -38,21 +26,21 @@ theorem klein_h5 (ha : a * a = 1) (hb : b * b = 1) (hab : a * b = b * a) :
     · exact Or.inr (Or.inl (mul_one _))
     · exact Or.inl ha
     · exact Or.inr (Or.inr (Or.inr rfl))
-    · exact Or.inr (Or.inr (Or.inl (klein_h1 ha)))
+    · exact Or.inr (Or.inr (Or.inl (mul_mul_cancel_of_mul_self ha)))
     · exact Or.inr (Or.inr (Or.inl (mul_one _)))
     · exact Or.inr (Or.inr (Or.inr hab.symm))
     · exact Or.inl hb
     · exact Or.inr (Or.inl (klein_h2 hb hab))
     · exact Or.inr (Or.inr (Or.inr (mul_one _)))
-    · exact Or.inr (Or.inr (Or.inl (klein_h3 ha hab)))
-    · exact Or.inr (Or.inl (klein_h4 hb))
-    · exact Or.inl (klein_h5 ha hb hab)
+    · exact Or.inr (Or.inr (Or.inl (mul_mul_eq_of_comm ha hab)))
+    · exact Or.inr (Or.inl (klein_e7 hb))
+    · exact Or.inl (mul_mul_self_eq_one ha hb hab)
   inv_mem' := by
     rintro x (rfl | rfl | rfl | rfl)
     · exact Or.inl inv_one
     · exact Or.inr (Or.inl (inv_eq_of_mul_eq_one_right ha))
     · exact Or.inr (Or.inr (Or.inl (inv_eq_of_mul_eq_one_right hb)))
-    · exact Or.inr (Or.inr (Or.inr (inv_eq_of_mul_eq_one_right (klein_h5 ha hb hab))))
+    · exact Or.inr (Or.inr (Or.inr (inv_eq_of_mul_eq_one_right (mul_mul_self_eq_one ha hb hab))))
 
 variable {ha : a * a = 1} {hb : b * b = 1} {hab : a * b = b * a}
 
@@ -82,7 +70,7 @@ theorem kleinFour_sq : ∀ x ∈ kleinFour a b ha hb hab, x ^ 2 = 1 := by
   · rw [pow_two]
     exact hb
   · rw [pow_two]
-    exact klein_h5 ha hb hab
+    exact mul_mul_self_eq_one ha hb hab
 
 theorem card_kleinFour (ha1 : a ≠ 1) (hb1 : b ≠ 1) (hne : a ≠ b) :
     Nat.card (kleinFour a b ha hb hab) = 4 := by

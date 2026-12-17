@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbU18b
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbT17Sub
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbT17Cm
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -13,17 +14,6 @@ open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G}
   {x₁ x₂ lam rho tau om : G} {𝒮 : Subgroup G}
-
-private lemma t_cent_V (hc : Ctx13 t L S x₁ x₂ lam rho tau om) :
-    ∀ v ∈ fourGrp x₁ x₂, t * v = v * t := by
-  intro v hv
-  obtain ⟨htO, -, -⟩ := l17_mem_O hc
-  have hvCent : v ∈ centralizer ((ctxO t tau x₁ x₂ : Subgroup G) : Set G) := by
-    have hmem : v ∈ ctxO t tau x₁ x₂ ⊓
-        centralizer ((ctxO t tau x₁ x₂ : Subgroup G) : Set G) := by
-      rw [hc.center_O]; exact hv
-    exact hmem.2
-  exact Subgroup.mem_centralizer_iff.mp hvCent t htO
 
 theorem l18_U_le_R (hc : Ctx18B t L S x₁ x₂ lam rho tau om 𝒮) {R A : Subgroup G}
     (hR : IsPGroup 2 R) (h𝒮R : 𝒮 ≤ R) (hA : IsE16In R A) (hAN : NormalIn A R) :

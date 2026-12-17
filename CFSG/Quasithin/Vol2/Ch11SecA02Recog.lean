@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecA02Shape
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -16,7 +17,7 @@ theorem card_eq_ker_mul {f : X →* Y} (hf : Function.Surjective f) :
     Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective f hf).toEquiv]
 
 theorem odd_of_dvd_two_pow_sub_one {c n : ℕ} (hn : 1 ≤ n) (h : c ∣ 2 ^ n - 1) : Odd c :=
-  Odd.of_dvd_nat (odd_two_pow_sub_one hn) h
+  Odd.of_dvd_nat (odd_two_pow_sub_one' hn) h
 
 theorem two_pow_eq_of {c z e o e' o' : ℕ} (hc : Odd c) (hz : Odd z) (ho : Odd o) (ho' : Odd o')
     (h : c * (z * (2 ^ e' * o')) = 2 ^ e * o) : e' = e ∧ c * z * o' = o := by
@@ -26,16 +27,16 @@ theorem two_pow_eq_of {c z e o e' o' : ℕ} (hc : Odd c) (hz : Odd z) (ho : Odd 
   rw [he] at h1
   exact Nat.eq_of_mul_eq_mul_left (by positivity) h1
 
-theorem odd_oSL2 {m : ℕ} (hm : 1 ≤ m) : Odd (oSL2 m) := odd_two_pow_sub_one (by omega)
+theorem odd_oSL2 {m : ℕ} (hm : 1 ≤ m) : Odd (oSL2 m) := odd_two_pow_sub_one' (by omega)
 
 theorem odd_oSL3 {m : ℕ} (hm : 1 ≤ m) : Odd (oSL3 m) :=
-  (odd_two_pow_sub_one (by omega)).mul (odd_two_pow_sub_one (by omega))
+  (odd_two_pow_sub_one' (by omega)).mul (odd_two_pow_sub_one' (by omega))
 
 theorem odd_oSp4 {m : ℕ} (hm : 1 ≤ m) : Odd (oSp4 m) :=
-  (odd_two_pow_sub_one (by omega)).mul (odd_two_pow_sub_one (by omega))
+  (odd_two_pow_sub_one' (by omega)).mul (odd_two_pow_sub_one' (by omega))
 
 theorem odd_oG2 {m : ℕ} (hm : 1 ≤ m) : Odd (oG2 m) :=
-  (odd_two_pow_sub_one (by omega)).mul (odd_two_pow_sub_one (by omega))
+  (odd_two_pow_sub_one' (by omega)).mul (odd_two_pow_sub_one' (by omega))
 
 variable {n : ℕ} {f : X →* Y}
 

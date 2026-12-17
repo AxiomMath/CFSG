@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35LpW
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -59,7 +60,7 @@ theorem comm_Vn_Wb_le (hS : Sit H M S) (hneg : ¬ ClaimLP H M) (hp : S34.PD β �
   have hRV : ⁅Vn β, Vn α'⁆ ≤ Vn β ⊓ Vn α' := Std.PD_comm_le hS hp
   have hwm : w ∈ stab α' ⊓ stab m :=
     Subgroup.mem_inf.mpr ⟨Std.Qv_le_stab hS (Std.mem_nbrs_symm.mp hb.1) (hWQ hw),
-      Ch.Qv_le_stab' m (hWQ hw)⟩
+      S29.S29Step5.Qv_le_stab_self m (hWQ hw)⟩
   have hws : w ∈ stab α' := hwm.1
   have hmem : c.θ ⟨w, hws⟩ ∈ c.Dl m := c.mem_bar_of_mem (a := w) hwm hws
   have hcen : ∀ y ∈ commW orth (Subgroup.zpowers (zc (c.Dl m))) ⊤,

@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.KLAY.F4
 public import CFSG.LieType.Ree.LargeReeInvolutionFusionCoords
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -19,25 +20,14 @@ open CFSG.RankThree.Chevalley (simpleRootSL2_injective_of_charTwo)
 
 open CFSG.RankThree.PartOne.KLAY (f4S03 isRoot_of_mem_f4S03 neg_mem_f4S03 rhoM coe_rhoM f4Phi
   reeGamma_inf_rootSpan_eq f4_kernel_sub rootChar_eq_torusWeight torusExp_combo coord_f4S03
-  commute_rhoM exists_of_mem_rootSpan_f4S03 simpleRootSL2_mem_rootSpan_f4S03
-  finiteReeAut_rhoM_zero finiteReeAut_rhoM_three rootSpan_le_centralizer_of_char_one
-  rootChar_single)
+  commute_rhoM exists_of_mem_rootSpan_f4S03 simpleRootSL2_mem_rootSpan_f4S03 finiteReeAut_rhoM_zero
+  finiteReeAut_rhoM_three rootSpan_le_centralizer_of_char_one)
 
 open scoped Pointwise
 
 section Weyl
 
 variable {K : Type} [Field K] [CharP K F4.prime]
-
-theorem canonicalRep_fixedOrbit_mul_self
-    (j : Fin F4.fixedOrbitCount) :
-    canonicalRep (coxeterSystem F4.tag) K (F4.fixedOrbitElement j) *
-      canonicalRep (coxeterSystem F4.tag) K (F4.fixedOrbitElement j) = 1 := by
-  have : CharP K 2 := ‹CharP K F4.prime›
-  have h := CFSG.SectionRank.LargeRee.nrep_mul_charTwo K (F4.fixedOrbitElement j)
-    (F4.fixedOrbitElement j)
-  rw [fixedOrbitElement_mul_self, nrep_one] at h
-  exact (congrArg Subtype.val h).symm
 
 end Weyl
 
@@ -126,16 +116,6 @@ end Torus
 
 section Descent
 
-theorem SL2_eq_one_of_mem_center {K : Type} [Field K] [CharP K 2] {A : SL2 K}
-    (hA : A ∈ center (SL2 K)) : A = 1 := by
-  obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hA
-  simp only [Fintype.card_fin] at hr
-  have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  have hr1 : (r - 1) ^ 2 = 0 := by linear_combination hr + (1 - r) * h2
-  have hr' : r = 1 := sub_eq_zero.1 (pow_eq_zero_iff two_ne_zero |>.1 hr1)
-  apply Subtype.ext
-  rw [← hrA, hr', map_one, Matrix.SpecialLinearGroup.coe_one]
-
 theorem rootChar_neg_eq {K : Type} [Field K] (l : Fin F4.tag.rank → Kˣ)
     (v : Fin F4.tag.rank → ℤ) : rootChar l (-v) = (rootChar l v)⁻¹ := by
   simp only [rootChar, Pi.neg_apply, zpow_neg, Finset.prod_inv_distrib]
@@ -145,11 +125,11 @@ theorem rootSpan_le_centralizer_of_eq_one {K : Type} [Field K]
     rootSpan F4.tag K f4S03 ≤ centralizer {rootDiagUnit F4.tag l} := by
   refine rootSpan_le_centralizer_of_char_one fun α hα => ⟨isRoot_of_mem_f4S03 hα, ?_⟩
   rcases hα with rfl | rfl | rfl | rfl
-  · exact (rootChar_single l _).trans h0
-  · rw [rootChar_neg_eq, rootChar_single]
+  · exact (RankThree.PartOne.KE.CTTorus.rootChar_single l _).trans h0
+  · rw [rootChar_neg_eq, RankThree.PartOne.KE.CTTorus.rootChar_single]
     exact inv_eq_one.2 h0
-  · exact (rootChar_single l _).trans h3
-  · rw [rootChar_neg_eq, rootChar_single]
+  · exact (RankThree.PartOne.KE.CTTorus.rootChar_single l _).trans h3
+  · rw [rootChar_neg_eq, RankThree.PartOne.KE.CTTorus.rootChar_single]
     exact inv_eq_one.2 h3
 
 variable {a : ℕ} {K : Type} [Field K] [Finite K] [CharP K F4.prime]
@@ -169,7 +149,7 @@ theorem exists_torus_mul_of_mem
   have hsq : ∀ u : Kˣ, ∃ v : Kˣ, v ^ 2 = u := fun u => ⟨u ^ 2 ^ (2 * a), by
     have h1 : 2 ^ (2 * a) * 2 = Nat.card K - 1 + 1 := by
       rw [hK, Nat.sub_add_cancel Nat.one_le_two_pow, pow_succ]
-    rw [← pow_mul, h1, pow_succ, CFSG.SectionRank.LargeRee.units_pow_card_sub_one, one_mul]⟩
+    rw [← pow_mul, h1, pow_succ, units_pow_card_sub_one, one_mul]⟩
   obtain ⟨c₀, hc₀⟩ := hsq (l (f4i 0))
   obtain ⟨c₃, hc₃⟩ := hsq (l (f4i 3))
   obtain ⟨d, hd⟩ : ∃ d, torusElt F4.tag K (f4i 0) c₀ * torusElt F4.tag K (f4i 3) c₃ = d :=
@@ -364,7 +344,7 @@ theorem cent_torusPair
   have hwp : w ^ p = 1 := hw.pow_eq_one
   have hap : ∀ i, l i ^ p = 1 := fun i => by
     have h := hA' (Pi.single i 1) (IsRoot.basis i)
-    rw [rootChar_single] at h
+    rw [RankThree.PartOne.KE.CTTorus.rootChar_single] at h
     rw [h, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hwp, one_zpow]
   have hθ : (p : ℤ) ∣ 2 * ((2 : ℤ) ^ a) ^ 2 - 1 := by
     have h1 : ((2 ^ (2 * a + 1) - 1 : ℕ) : ℤ) = 2 * ((2 : ℤ) ^ a) ^ 2 - 1 := by
@@ -381,7 +361,7 @@ theorem cent_torusPair
   have ha1 : l ≠ 1 := by
     intro h1
     have h := hA' (Pi.single (f4i 1) 1) (IsRoot.basis _)
-    rw [h1, rootChar_single] at h
+    rw [h1, RankThree.PartOne.KE.CTTorus.rootChar_single] at h
     have hdvd := (hw.zpow_eq_one_iff_dvd _).1 h.symm
     simp only [Pi.single_eq_same] at hdvd
     have h12 : (Pi.single (f4i 1) (1 : ℤ) : Fin F4.tag.rank → ℤ) (f4i 2) = 0 := by decide

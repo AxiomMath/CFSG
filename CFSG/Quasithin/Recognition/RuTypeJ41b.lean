@@ -102,8 +102,8 @@ theorem card_HCbar : Nat.card M.HCbar = 4 := by
   rw [hpre] at h
   have h1 : Nat.card ((M.HC.subgroupOf (ruQ M.T)) : Set (ruQ M.T)) = 2 ^ 7 := by
     show Nat.card (M.HC.subgroupOf (ruQ M.T)) = 2 ^ 7
-    rw [card_subgroupOf_of_le M.HC_le_Q, M.card_HC]
-  rw [h1, card_subgroupOf_of_le M.U_le_Q, M.toRuData.card_U] at h
+    rw [GH74.GLS.TwoThin.card_subgroupOf_eq M.HC_le_Q, M.card_HC]
+  rw [h1, GH74.GLS.TwoThin.card_subgroupOf_eq M.U_le_Q, M.toRuData.card_U] at h
   have h2 : Nat.card (M.HCbar : Set M.Qbar) = Nat.card M.HCbar := rfl
   rw [h2] at h
   omega
@@ -124,7 +124,7 @@ theorem ker_dQ : (M.dQ ⟨b, hbH⟩).ker = M.HCbar := by
     have e := M.ψQbar_actQ ⟨b, hbH⟩ (q : M.Qbar)
     rw [M.actQ_mk] at e
     rw [e] at hψ
-    have h0 := Sigma.fix_order_five _ (φ_b_props hbH hb5) _ hψ
+    have h0 := CertificateChecks.Batch17033.fix_order_five_0 _ (φ_b_props hbH hb5) _ hψ
     have h1 : M.ψQ q = 1 := by
       rw [← M.ψQbar_mk]
       exact Multiplicative.toAdd.injective h0

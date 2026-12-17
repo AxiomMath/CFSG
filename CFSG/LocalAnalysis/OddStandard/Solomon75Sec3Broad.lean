@@ -94,3 +94,32 @@ theorem solLemma31_of_centerFree (hcf : McLLyCenterFree) : SolLemma31 := by
   exact h.isSimpleGroup_of_isAhatIntr ht hL hnot
 
 end CFSG.OddStandard.Solomon75
+
+end
+
+namespace CFSG.OddStandard.Solomon75
+open Subgroup
+open CFSG
+open scoped commutatorElement
+variable {X : Type} [Group X] [Finite X]
+
+public theorem ctl_le_of_normalizes {L A : Subgroup X} (hq : IsTwoGenQuasi ↥L)
+    (hZ : center (↥L ⧸ pPrimeCore 2 ↥L) = ⊥) (hLA : L ≤ normalizer (A : Set X)) {v : X}
+    (hvL : v ∈ L) (hv : orderOf v = 2) (hvA : v ∈ A) : L ≤ A := by
+  have hn : (A.subgroupOf L).Normal := by
+    refine ⟨fun x hx g => ?_⟩
+    rw [Subgroup.mem_subgroupOf] at hx ⊢
+    have h1 := (Subgroup.mem_normalizer_iff.1 (hLA g.2) x).1 hx
+    simpa using h1
+  have hv' : orderOf (⟨v, hvL⟩ : ↥L) = 2 := by
+    rw [Subgroup.orderOf_mk]
+    exact hv
+  have htop := eq_top_of_normal_of_involution hq hZ (A := A.subgroupOf L) (s := ⟨v, hvL⟩)
+    (by rw [Subgroup.mem_subgroupOf]; exact hvA) hv'
+  intro x hx
+  have : (⟨x, hx⟩ : ↥L) ∈ A.subgroupOf L := by
+    rw [htop]
+    exact Subgroup.mem_top _
+  exact this
+
+end CFSG.OddStandard.Solomon75

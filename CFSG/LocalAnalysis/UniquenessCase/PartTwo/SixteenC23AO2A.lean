@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC23APair
 public import CFSG.Monster.B.Fischer.Fi22Order
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -25,80 +27,6 @@ theorem c23a_o2_mQuot_eq_rk_sub {V U : Subgroup G} (hUV : U ≤ V) :
   have h3 : rkIdx (U.subgroupOf V) = E3.mQuot V U := (E3.mQuot_eq_rkIdx V U).symm
   rw [h2, h3] at h1
   omega
-
-omit [Finite G] in
-private theorem c23a_o2_mQuot_inf_right (V U : Subgroup G) :
-    E3.mQuot V (U ⊓ V) = E3.mQuot V U := by
-  unfold E3.mQuot
-  rw [Subgroup.inf_relIndex_right]
-
-omit [Finite G] in
-theorem c23a_o2_mQuot_inf_left (V U : Subgroup G) :
-    E3.mQuot V (V ⊓ U) = E3.mQuot V U := by
-  rw [inf_comm, c23a_o2_mQuot_inf_right]
-
-omit [Finite G] in
-private theorem c23a_o2_mem_sup_of_comm {H K : Subgroup G}
-    (hcomm : ∀ x ∈ H, ∀ y ∈ K, x * y = y * x) (z : G) :
-    z ∈ H ⊔ K ↔ ∃ a ∈ H, ∃ b ∈ K, a * b = z := by
-  constructor
-  · intro h
-    rw [Subgroup.sup_eq_closure] at h
-    refine Subgroup.closure_induction ?_ ?_ ?_ ?_ h
-    · rintro w (hw | hw)
-      · exact ⟨w, hw, 1, K.one_mem, by simp⟩
-      · exact ⟨1, H.one_mem, w, hw, by simp⟩
-    · exact ⟨1, H.one_mem, 1, K.one_mem, by simp⟩
-    · rintro _ _ _ _ ⟨y₁, hy₁, z₁, hz₁, rfl⟩ ⟨y₂, hy₂, z₂, hz₂, rfl⟩
-      refine ⟨y₁ * y₂, H.mul_mem hy₁ hy₂, z₁ * z₂, K.mul_mem hz₁ hz₂, ?_⟩
-      calc y₁ * y₂ * (z₁ * z₂) = y₁ * (y₂ * z₁) * z₂ := by group
-        _ = y₁ * (z₁ * y₂) * z₂ := by rw [hcomm y₂ hy₂ z₁ hz₁]
-        _ = y₁ * z₁ * (y₂ * z₂) := by group
-    · rintro _ _ ⟨y, hy, z, hz, rfl⟩
-      refine ⟨y⁻¹, H.inv_mem hy, z⁻¹, K.inv_mem hz, ?_⟩
-      simpa [mul_inv_rev] using (congrArg Inv.inv (hcomm y hy z hz)).symm
-  · rintro ⟨y, hy, z, hz, rfl⟩
-    exact Subgroup.mul_mem_sup hy hz
-
-omit [Finite G] in
-private theorem c23a_o2_card_sup_of_comm {H K : Subgroup G}
-    (hcomm : ∀ x ∈ H, ∀ y ∈ K, x * y = y * x) (hinf : H ⊓ K = ⊥) :
-    Nat.card ↥(H ⊔ K) = Nat.card ↥H * Nat.card ↥K := by
-  let f : ↥H × ↥K → ↥(H ⊔ K) :=
-    fun p => ⟨p.1.1 * p.2.1, Subgroup.mul_mem_sup p.1.2 p.2.2⟩
-  have hsurj : Function.Surjective f := by
-    intro z
-    obtain ⟨a, ha, b, hb, hab⟩ := (c23a_o2_mem_sup_of_comm hcomm z.1).mp z.2
-    exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), Subtype.ext hab⟩
-  have hinj : Function.Injective f := by
-    rintro ⟨h₁, k₁⟩ ⟨h₂, k₂⟩ h
-    have h' : h₁.1 * k₁.1 = h₂.1 * k₂.1 := congrArg Subtype.val h
-    have hkey : h₁.1⁻¹ * h₂.1 = k₁.1 * k₂.1⁻¹ := by
-      calc h₁.1⁻¹ * h₂.1 = h₁.1⁻¹ * (h₂.1 * k₂.1) * k₂.1⁻¹ := by group
-        _ = h₁.1⁻¹ * (h₁.1 * k₁.1) * k₂.1⁻¹ := by rw [← h']
-        _ = k₁.1 * k₂.1⁻¹ := by group
-    have hmem : h₁.1⁻¹ * h₂.1 ∈ H ⊓ K :=
-      ⟨H.mul_mem (H.inv_mem h₁.2) h₂.2, hkey ▸ K.mul_mem k₁.2 (K.inv_mem k₂.2)⟩
-    rw [hinf, Subgroup.mem_bot] at hmem
-    have hh : h₁ = h₂ := by
-      apply Subtype.ext
-      rwa [inv_mul_eq_one] at hmem
-    have hk : k₁ = k₂ := by
-      apply Subtype.ext
-      rw [hh] at h'
-      exact mul_left_cancel h'
-    exact Prod.ext hh hk
-  have hcard := Nat.card_congr (Equiv.ofBijective f ⟨hinj, hsurj⟩)
-  rw [Nat.card_prod] at hcard
-  exact hcard.symm
-
-theorem c23a_o2_rk_sup_of_comm {H K : Subgroup G}
-    (hcomm : ∀ x ∈ H, ∀ y ∈ K, x * y = y * x) (hinf : H ⊓ K = ⊥) :
-    rk ↥(H ⊔ K) = rk ↥H + rk ↥K := by
-  unfold rk
-  rw [c23a_o2_card_sup_of_comm hcomm hinf]
-  simp only [Nat.padicValNat_def]
-  rw [Nat.multiplicity_mul Nat.card_pos.ne' Nat.card_pos.ne']
 
 omit [Finite G] in
 theorem c23a_o2_comm_mem_inf {M V W W' : Subgroup G} {g : G}

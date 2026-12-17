@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.I1430LieTwoInnDefs
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.I1430LieTwoInnGlue
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieCompIdxExc
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 
 public section
 
@@ -70,7 +71,7 @@ theorem noA6_inner_untw (hres : ExcRationalLieTypes) {τ : Tag}
     exists_langSetup_of_inner_untw_of_prime hτ' Nat.prime_three hpK Nat.prime_five h5K
       (Or.inl le_rfl) hmon hperf β h hhL hβ hp1 hh1
   exact noA6_of_langSetup hres S ι hinj hrange β hconj hT hap h1
-    (langSetup_hTame_of_prime S Nat.prime_three
+    (LieSemisimple.langSetup_tame_of_prime S Nat.prime_three
       (natCast_ne_zero_algebraicClosure Nat.prime_three hpK)
       (fun hG2 => absurd hG2 hτne) hT hap h1)
 
@@ -96,7 +97,7 @@ theorem noA6_inner_twE6 (hres : ExcRationalLieTypes) {ℓ f : ℕ} (hℓ : ℓ.P
       (twistedE6InndiagConj_apply h) (by rw [← Subgroup.coe_pow, hp1]; rfl)
       (fun h' => hh1 (Subtype.ext h'))
   exact noA6_of_langSetup hres S ι hinj hrange _ hconj hT hap h1
-    (langSetup_hTame_of_prime S Nat.prime_three
+    (LieSemisimple.langSetup_tame_of_prime S Nat.prime_three
       (natCast_ne_zero_algebraicClosure_of_ne hℓ Nat.prime_three hK hpℓ)
       (fun h => absurd h (by decide)) hT hap h1)
 

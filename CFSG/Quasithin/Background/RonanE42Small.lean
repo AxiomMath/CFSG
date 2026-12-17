@@ -100,7 +100,7 @@ theorem aParam_le_of_aSet_empty (X : Subgroup (MulAut V)) (k : ℕ)
     have hne : ({k : ℕ | 0 < k ∧ (aSet k X).Nonempty} : Set ℕ).Nonempty := by
       by_contra hem
       rw [Set.not_nonempty_iff_eq_empty] at hem
-      rw [hem, csSup_empty] at hlt
+      rw [hem, sSup_empty] at hlt
       exact not_lt_bot hlt
     obtain ⟨a, ⟨-, A, hA⟩, hka⟩ := exists_lt_of_lt_csSup hne hlt
     exact h A (aSet_anti (Nat.succ_le_of_lt hka) X hA)

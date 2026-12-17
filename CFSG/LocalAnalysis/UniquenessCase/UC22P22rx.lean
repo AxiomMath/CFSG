@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22P22ru
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22rv
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22rw
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22ry
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -17,35 +20,6 @@ open scoped commutatorElement
 section Tools
 
 variable {G : Type} [Group G]
-
-theorem uc22p22r_card_sup_of_comm [Finite G] {A B : Subgroup G} (hcomm : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a)
-    (hAB : A ⊓ B = ⊥) : Nat.card ↥(A ⊔ B) = Nat.card A * Nat.card B := by
-  set f : ↥A × ↥B → G := fun x => (x.1 : G) * x.2 with hf
-  have hinj : Function.Injective f := by
-    rintro ⟨a, b⟩ ⟨a', b'⟩ h
-    simp only [hf] at h
-    have h1 : (a' : G)⁻¹ * a = b' * (b : G)⁻¹ := by
-      calc (a' : G)⁻¹ * a = (a' : G)⁻¹ * (a * b) * (b : G)⁻¹ := by group
-        _ = (a' : G)⁻¹ * (a' * b') * (b : G)⁻¹ := by rw [h]
-        _ = b' * (b : G)⁻¹ := by group
-    have h2 : (a' : G)⁻¹ * a ∈ A ⊓ B :=
-      ⟨A.mul_mem (A.inv_mem a'.2) a.2, h1 ▸ B.mul_mem b'.2 (B.inv_mem b.2)⟩
-    rw [hAB, Subgroup.mem_bot, inv_mul_eq_one] at h2
-    have ha : a' = a := Subtype.ext h2
-    subst ha
-    have hb : (b : G) = b' := mul_left_cancel h
-    rw [Subtype.ext hb]
-  have hrange : Set.range f = ((A ⊔ B : Subgroup G) : Set G) := by
-    ext x
-    rw [SetLike.mem_coe, uc22p22r_mem_sup_iff hcomm]
-    constructor
-    · rintro ⟨⟨a, b⟩, rfl⟩
-      exact ⟨a, a.2, b, b.2, rfl⟩
-    · rintro ⟨a, ha, b, hb, rfl⟩
-      exact ⟨⟨⟨a, ha⟩, ⟨b, hb⟩⟩, rfl⟩
-  calc Nat.card ↥(A ⊔ B) = Nat.card ↑(Set.range f) := by rw [hrange]; rfl
-    _ = Nat.card (↥A × ↥B) := Nat.card_range_of_injective hinj
-    _ = Nat.card A * Nat.card B := Nat.card_prod _ _
 
 theorem uc22p22r_sylow_eq_sup [Finite G] {p : ℕ} [Fact p.Prime] {A B S : Subgroup G}
     (hcomm : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) (hAB : A ⊓ B = ⊥)
@@ -64,12 +38,12 @@ theorem uc22p22r_sylow_eq_sup [Finite G] {p : ℕ} [Fact p.Prime] {A B S : Subgr
     have h1 : x ∈ A ⊓ B := ⟨hx.1.2, hx.2.2⟩
     rwa [hAB] at h1
   have hcardS : Nat.card S = Nat.card ↥(S ⊓ A) * Nat.card ↥(S ⊓ B) := by
-    rw [hS.card_eq, hSA.card_eq, hSB.card_eq, uc22p22r_card_sup_of_comm hcomm hAB,
-      Nat.factorization_mul (Nat.card_pos (α := ↥A)).ne' (Nat.card_pos (α := ↥B)).ne', Finsupp.add_apply,
+    rw [hS.card_eq, hSA.card_eq, hSB.card_eq, card_sup_of_commute_of_inf hcomm hAB,
+      Nat.factorization_mul (Nat.card_pos (α := ↥A)).ne' (Nat.card_pos (α := ↥B)).ne', add_apply,
       pow_add]
   symm
   refine Subgroup.eq_of_le_of_card_ge (sup_le inf_le_left inf_le_left) ?_
-  rw [uc22p22r_card_sup_of_comm hc1 hd1, hcardS]
+  rw [card_sup_of_commute_of_inf hc1 hd1, hcardS]
 
 theorem uc22p22r_lgConj_normal (L : Subgroup G) : (Ext.lgConj L).Normal := by
   constructor
@@ -188,7 +162,7 @@ theorem uc22p22r_shape_facts (hfaith : Function.Injective ρ) {L : Subgroup H} {
     have hcW' : ∀ w ∈ W', ρ c w = w := by
       intro w hw
       have h1 := uc22p22d_apply_commOn_le ρ Lt t⁻¹ hw
-      rw [hLt, uc22p22d_map_conj_map_conj, inv_mul_cancel, uc22p22r_map_conj_one] at h1
+      rw [hLt, uc22p22d_map_conj_map_conj, inv_mul_cancel, conj_map_one] at h1
       have h2 := hc'W _ h1
       have e : c = t * (t⁻¹ * c * t) * t⁻¹ := by group
       calc ρ c w = ρ (t * (t⁻¹ * c * t) * t⁻¹) w := by rw [← e]

@@ -94,10 +94,6 @@ def circOff {F : Type} [Field F] (lam : F) : F := ((lam ^ 2)⁻¹ - lam) / 3
 def circElem {F : Type} [Field F] (lam : F) : Matrix (Fin 3) (Fin 3) F :=
   circMat 1 (lam + circOff lam) (circOff lam) (circOff lam)
 
-theorem bar_eq_inv_of_norm_one {p f : ℕ} {F : Type} [Field F] (h : UnitaryFieldData p f F)
-    {lam : F} (hlam : h.norm lam = 1) : h.bar lam = lam⁻¹ :=
-  eq_inv_of_mul_eq_one_right hlam
-
 theorem bar_circOff {p f : ℕ} {F : Type} [Field F] (h : UnitaryFieldData p f F)
     {lam : F} (hlam : h.norm lam = 1) :
     h.bar (circOff lam) = (lam ^ 2 - lam⁻¹) / 3 := by

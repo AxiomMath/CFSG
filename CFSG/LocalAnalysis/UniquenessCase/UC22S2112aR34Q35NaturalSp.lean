@@ -72,7 +72,7 @@ private theorem sl2_transpose_quatI_mul (X : SpecialLinearGroup (Fin 2) K) :
   fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two] <;>
     first | linear_combination hdet | linear_combination -hdet | ring
 
-private theorem sl2_blocks_mem (X Y : SpecialLinearGroup (Fin 2) K) :
+public theorem sl2_blocks_mem (X Y : SpecialLinearGroup (Fin 2) K) :
     (fromBlocks (X : Matrix (Fin 2) (Fin 2) K) 0 0 (Y : Matrix (Fin 2) (Fin 2) K))ᵀ *
       spPlaneGram *
         fromBlocks (X : Matrix (Fin 2) (Fin 2) K) 0 0 (Y : Matrix (Fin 2) (Fin 2) K) =
@@ -145,7 +145,7 @@ theorem sp4_eq_bot_of_normal_of_charP [Finite K] (hK : ringChar K ≠ 2) {p : �
     A = ⊥ :=
   eq_bot_of_normal_of_charP (sp4_adjoin_eq_top hK P H hPH) hA
 
-private theorem charP_of_card_eq_prime {K : Type} [Field K] {q : ℕ} (hq : Nat.Prime q)
+public theorem charP_of_card_eq_prime {K : Type} [Field K] {q : ℕ} (hq : Nat.Prime q)
     (hK : Nat.card K = q) : CharP K q := by
   have hfin : Finite K := Nat.finite_of_card_ne_zero (by rw [hK]; exact hq.ne_zero)
   let hF : Fintype K := Fintype.ofFinite K

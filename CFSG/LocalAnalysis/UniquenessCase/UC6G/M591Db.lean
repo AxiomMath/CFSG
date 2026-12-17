@@ -52,7 +52,7 @@ theorem Mz614.c628a'_of {G : Type} [Group G] [Finite G] {Dat : Data G} (m : Mz61
       ((CFSG.LieType.BorelTits.pCoreOf_le 2 m.K).trans m.K_le_M) ?_
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 m.K)
     intro g hg
-    exact CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+    exact Holt.General.NoRelevant.normalizer_le_normalizer_map
       (CFSG.pCore 2 ↥m.K) (m.mem_normalizer_K hg)
   have hTker : CFSG.pCore 2 ↥m.K ≤ ρK.ker := by
     intro k hk
@@ -69,7 +69,7 @@ theorem Mz614.c628a'_of {G : Type} [Group G] [Finite G] {Dat : Data G} (m : Mz61
     obtain ⟨c, hc⟩ := hker2 x.1 x.2
     exact ⟨c, by rw [← hc]; exact (Subgroup.orderOf_coe x).symm⟩
   have hkerle : ρK.ker ≤ CFSG.pCore 2 ↥m.K :=
-    CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup (MonoidHom.normal_ker ρK) hkerp
+    Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup (MonoidHom.normal_ker ρK) hkerp
   have hinj : Function.Injective ρX := by
     rw [injective_iff_map_eq_one]
     intro x hx
@@ -203,7 +203,7 @@ theorem Mz614.c628a'_of {G : Type} [Group G] [Finite G] {Dat : Data G} (m : Mz61
   have h2 : pCoreOf 2 m.U ≤ pCoreOf 2 m.K :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
       ((CFSG.LieType.BorelTits.pCoreOf_le 2 m.U).trans m.U_le_K)
-      (fun g hg => CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+      (fun g hg => Holt.General.NoRelevant.normalizer_le_normalizer_map
         (CFSG.pCore 2 ↥m.U) (m.K_le_normalizer_U hg))
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 m.U)
   exact h1.trans h2

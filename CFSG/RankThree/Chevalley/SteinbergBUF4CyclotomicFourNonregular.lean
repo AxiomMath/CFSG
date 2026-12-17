@@ -6,6 +6,7 @@ public import CFSG.RankThree.Coprime.EvenCenterSectionCover
 public import CFSG.RankThree.Chevalley.SteinbergBNF4NativeB2
 public import CFSG.RankThree.Chevalley.SteinbergBUF4CyclotomicFourDescent
 public import CFSG.RankThree.Chevalley.SteinbergBUF4CyclotomicFourTools
+import CFSG.GroupTheory.Fitting.LayerTopBot
 
 public noncomputable section
 
@@ -60,7 +61,7 @@ theorem cyclotomic_four_centralizer_and_D (K : Type) [Field K] [Finite K] [CharP
   obtain ⟨x₀, hx₀H, hx₀⟩ := hT₀K₄ hx
   have hhι : baseChangeGL ι (canonicalRep (coxeterSystem .F4) K₄ u) = h := by
     rw [hh]
-    exact baseChangeGL_canonicalRep ι u
+    exact HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.canonicalRep_baseChange_eq ι u
   set y₀ := canonicalRep (coxeterSystem .F4) K₄ u * x₀ *
     (canonicalRep (coxeterSystem .F4) K₄ u)⁻¹ with hy₀
   have hyι : baseChangeGL ι y₀ = y := by
@@ -120,7 +121,7 @@ theorem cyclotomic_four_centralizer_and_D (K : Type) [Field K] [Finite K] [CharP
     fun α h0 h3 => smul_eq_of_weylAct_eq huw α h0 h3, ?_⟩
   set v := u * f4Coxeter ^ 3 * u⁻¹ with hv
   have hm : baseChangeGL ι (canonicalRep (coxeterSystem .F4) K₄ v) = h * n * h⁻¹ := by
-    rw [baseChangeGL_canonicalRep, hh, hn, canonicalRep_conj_eq_of_charTwo]
+    rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.canonicalRep_baseChange_eq, hh, hn, canonicalRep_conj_eq_of_charTwo]
   have hhC : h ∈ (adjointGroup .F4 K₄).map (baseChangeGL ι) :=
     ⟨_, canonicalRep_mem_adjointGroup _ K₄ u, hhι⟩
   have hFh : Units.map (entrywiseHom F) h = h := by
@@ -204,7 +205,7 @@ theorem cyclotomic_four_D_structure (K : Type) [Field K] [Finite K] [CharP K 2] 
   obtain ⟨eQ⟩ := hQKiso
   set e₁ : P ≃* subsystemGroup .F4 K {1, 2} :=
     (QK.equivMapOfInjective _ hinj).symm.trans eQ with he₁
-  have hZK := center_subsystemGroup_one_two (K := K)
+  have hZK := center_subsystemGroup_f4B2Pair (M := K)
   have hZP : ∀ x ∈ P, (∀ x' ∈ P, x' * x = x * x') → x = 1 := by
     intro x hx hc
     have h : e₁ ⟨x, hx⟩ ∈ Subgroup.center (subsystemGroup .F4 K {1, 2}) := by
@@ -243,7 +244,7 @@ theorem cyclotomic_four_D_structure (K : Type) [Field K] [Finite K] [CharP K 2] 
   have hRfacts : IsSimpleGroup R ∧ Group.IsPerfect R ∧ ∃ r₁ r₂ : R, r₁ * r₂ ≠ r₂ * r₁ := by
     rcases hcases with h2 | h4
     · obtain ⟨e₂⟩ := hsym h2
-      obtain ⟨eR⟩ := nonempty_commutator_mulEquiv e₂
+      obtain ⟨eR⟩ := commutator_equiv e₂
       rw [hRP]
       have := CFSG.ComponentClassification.PresentationLocal.isSimpleGroup_commutator_sympFour
       have hpc := CFSG.ComponentClassification.PresentationLocal.isPerfect_commutator_sympFour
@@ -269,7 +270,7 @@ theorem cyclotomic_four_D_structure (K : Type) [Field K] [Finite K] [CharP K 2] 
     have : Nontrivial R := IsSimpleGroup.toNontrivial
     exact (Subgroup.nontrivial_iff_ne_bot R).1 this
   refine ⟨Z₀, P, ?_, ?_, ⟨a, ha, fun z => ?_, fun A => ⟨_, hρ A, rfl⟩⟩, hprod, hcenter,
-    fun h4 => ?_, fun h2 => ?_, CFSG.RankThree.Coprime.layer_eq_top_of_isQuasisimple hRqs,
+    fun h4 => ?_, fun h2 => ?_, WholeGroup.layer_eq_top_of_isQuasisimple hRqs,
     hRbot, hcent⟩
   · rintro _ ⟨z, hz, rfl⟩
     exact ⟨z, hZfH hz, rfl⟩
@@ -494,7 +495,7 @@ theorem even_F4_cyclotomic_four_nonregular_derived_centralizer {f : ℕ} (hf : 1
   obtain ⟨hgK₄, -, -, -, -⟩ := hchar ‹_› K₄ hK₄
   have hxΓ : x ∈ Γ := (hT₀ ▸ hx).2
   have hhK₄ : h ∈ (adjointGroup .F4 K₄).map (baseChangeGL (algebraMap K₄ Ω)) :=
-    ⟨_, canonicalRep_mem_adjointGroup _ K₄ u, by rw [hh]; exact baseChangeGL_canonicalRep _ u⟩
+    ⟨_, canonicalRep_mem_adjointGroup _ K₄ u, by rw [hh]; exact HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.canonicalRep_baseChange_eq _ u⟩
   obtain ⟨e, he⟩ := hprod
   have hPD : P ≤ D := fun z hz => by
     have := (e (1, ⟨z, hz⟩)).2

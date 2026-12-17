@@ -69,3 +69,15 @@ theorem levTwoS3e7_keys_nodup : levTwoS3e7_keys.Nodup :=
 theorem levTwoS3e7_roots_length : levTwoS3e7_roots.length = 126 := by decide +kernel
 
 end CFSG.StandardType.LevTwo
+
+end
+
+namespace CFSG.StandardType.LevTwo
+open CFSG.Blueprint.Chevalley
+open scoped Matrix
+
+public theorem levTwoS3e7_hnodup :
+    levTwoS3e7_roots.Nodup := by
+  simpa only [levTwoS3e7_roots] using nodup_artifactRoots (τ := Tag.E7)
+
+end CFSG.StandardType.LevTwo

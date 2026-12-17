@@ -6,6 +6,10 @@ public import CFSG.Quasithin.Background.C41PfQ
 public import CFSG.Quasithin.Vol2.Ch12Sec7L5p
 public import CFSG.Quasithin.Vol2.Ch9KGFFSpConj
 public import CFSG.Timmesfeld.Transvection.PresSp
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -55,7 +59,7 @@ theorem c41Sp4Block_holds : C41Sp4Block G := by
   have hZsp : Subgroup.center ↥(StatedSp 2 F) = ⊥ :=
     CFSG.Timmesfeld.Transvection.center_statedSp_eq_bot (by norm_num)
   have hαC := map_eq_one_iff_mem_centralizer hP.le_normalizer h1 α hαs hαk hZsp
-  have hKW : K ≤ Subgroup.normalizer (W0 : Set G) := le_normalizer_omegaOneCenter K R
+  have hKW : K ≤ Subgroup.normalizer (W0 : Set G) := H13.Sec77.le_normalizer_omegaOneCenterOf_sup K R
   have hpO : pCoreOf 2 K = (CFSG.pCore 2 ↥K).map K.subtype := C2A3Orbits.pCoreOf_eq_map_pCore K
   have hker : ∀ k : ↥K, α k = 1 ↔ (k : G) ∈ pCoreOf 2 K := by
     intro k
@@ -355,7 +359,7 @@ theorem c41Sp4Block_holds : C41Sp4Block G := by
     have hb0 : (fun i => b (Sum.inl i)) ≠ 0 := fun h0 => hy0 (by
       have := hinl b hbL h0
       rw [← hgg y, ← hb, this, Matrix.mulVec_zero])
-    obtain ⟨A, hA⟩ := SpN.exists_sl2_mulVec_eq ha0 hb0
+    obtain ⟨A, hA⟩ := exists_sl2_mulVec_eq ha0 hb0
     have hn : spLevi 1 A ∈ perfectCore (Q2 F 1) := spLevi_mem_perfectCore hK4 1 A
     have hna : spMat (spLevi 1 A) *ᵥ a = b := by
       funext i

@@ -5,6 +5,7 @@ public import CFSG.Certificates.Kernel.Spor.MSylowSound
 public import CFSG.Certificates.Kernel.SporSch.ChainKEnum
 public import CFSG.Sporadic.Schreier.MathieuSylowAutCent
 public import CFSG.Certificates.Kernel.Spor.PCountWSound
+import CFSG.Batteries.Data.List.Basic
 
 public section
 
@@ -39,7 +40,7 @@ theorem wordV_pkw {w : Nat} (hn32 : n < 2 ^ 32) (hw : n ≤ 2 ^ w) (vs : List (E
   | [] => by rw [wordValue_nil']; rfl
   | l :: ws => by
     rw [wordV_cons, PK.strictN_eq, wordV_pkw hn32 hw vs ws, letP_pkw, pkw_mul hw hn32,
-      wordValue_cons', letterValue_eq, getD_map_inv]
+      Monster.B.Mathieu.wordValue_cons, letterValue_eq, getD_map_inv]
 
 theorem wordI_pkw {w : Nat} (hn32 : n < 2 ^ 32) (hw : n ≤ 2 ^ w) (vs : List (Equiv.Perm (Fin n))) :
     ∀ ws : List Int, wordI n w (mask w) (pkw w (1 : Equiv.Perm (Fin n))) (vs.map (pkw w))
@@ -48,7 +49,7 @@ theorem wordI_pkw {w : Nat} (hn32 : n < 2 ^ 32) (hw : n ≤ 2 ^ w) (vs : List (E
   | l :: ws => by
     rw [wordI_cons, PK.strictN_eq, wordI_pkw hn32 hw vs ws]
     change pcomp n w (mask w) _ (letP _ ((vs.map (·⁻¹)).map (pkw w)) (vs.map (pkw w)) l) = _
-    rw [letP_pkw, pkw_mul hw hn32, wordValue_cons', letterValue_eq, mul_inv_rev, getD_map_inv]
+    rw [letP_pkw, pkw_mul hw hn32, Monster.B.Mathieu.wordValue_cons, letterValue_eq, mul_inv_rev, getD_map_inv]
     split_ifs <;> simp
 
 theorem slpRun_pkw {w : Nat} (hn32 : n < 2 ^ 32) (hw : n ≤ 2 ^ w) :
@@ -102,20 +103,6 @@ theorem pkw_shr {w : Nat} (hw : n ≤ 2 ^ w) (g : Equiv.Perm (Fin n)) : pkw w g 
   rw [Nat.shiftRight_eq_div_pow, Nat.mul_comm]
   exact Nat.div_eq_of_lt (pkw_lt hw g)
 
-theorem beq_canon {w P Q : Nat} {x y : Equiv.Perm (Fin n)} (hw : 0 < w) (hP : PRep n w P x)
-    (hQ : PRep n w Q y) (sP : P >>> (n * w) = 0) (sQ : Q >>> (n * w) = 0) :
-    Nat.beq P Q = decide (x = y) := by
-  by_cases e : x = y
-  · rw [decide_eq_true e]
-    have : P = Q := PF.eq_of_fields hw sP sQ fun i hi => by rw [hP ⟨i, hi⟩, hQ ⟨i, hi⟩, e]
-    rw [this]
-    exact Nat.beq_refl _
-  · rw [decide_eq_false e]
-    cases hb : Nat.beq P Q
-    · rfl
-    · rw [Nat.eq_of_beq_eq_true hb] at hP
-      exact absurd (Raw.Orb.prep_unique hP hQ) e
-
 theorem allL_comm_pkw {w P : Nat} {x : Equiv.Perm (Fin n)} (hn32 : n < 2 ^ 32) (hw0 : 0 < w)
     (hw : n ≤ 2 ^ w) (hP : PRep n w P x) : ∀ ps : List (Equiv.Perm (Fin n)),
       allL (fun g => Nat.beq (pcomp n w (mask w) P g) (pcomp n w (mask w) g P))
@@ -138,8 +125,8 @@ theorem centBadP_eq {w P : Nat} {x : Equiv.Perm (Fin n)} (hn24 : n < 16777216)
   have hw0 : 0 < w := PF.w_pos hw1
   have e1 : ∀ c : Bool, bIf(c, false, true) = !c := fun c => by cases c <;> rfl
   unfold centBadP commAllP
-  rw [allL_comm_pkw hn32 hw0 hw hP, beq_canon hw0 hP (prep_pidn hn24 hw1) sP (PF.pidn_shr hn24 hw1),
-    beq_canon hw0 hP (prep_pkw hw z) sP (pkw_shr hw z)]
+  rw [allL_comm_pkw hn32 hw0 hw hP, SporSch.MOC.beq_prep hw0 hP (prep_pidn hn24 hw1) sP (PF.pidn_shr hn24 hw1),
+    SporSch.MOC.beq_prep hw0 hP (prep_pkw hw z) sP (pkw_shr hw z)]
   simp only [e1, PK.bAnd_eq]
   simp [Bool.decide_and]
 
@@ -198,10 +185,10 @@ theorem sylCentOK_of_scan (hn : 1 ≤ n) (hbs : bv.toList.Nodup)
   refine ⟨?_, ?_⟩
   · cases hc : commT n (toTable z) (toTable b)
     · rfl
-    · exact absurd ((commT_iff hrz hrb).1 hc) hzb
+    · exact absurd ((OddStandard.commT_iff hrz hrb).1 hc) hzb
   · rw [List.all_eq_true]
     intro D hD
-    obtain ⟨g, hg, hDg⟩ := CFSG.Sporadic.Schreier.exists_mem_of_forall₂_right
+    obtain ⟨g, hg, hDg⟩ := forall₂_mem_left
       (forall₂_allTables hn32 _) D hD
     rw [List.mem_reverse] at hg
     cases hall : (sylowGens n (toTable a) (toTable b) ds es).all fun p => commT n D p
@@ -216,7 +203,7 @@ theorem sylCentOK_of_scan (hn : 1 ≤ n) (hbs : bv.toList.Nodup)
           simp only [sylowGens, List.mem_toArray, List.mem_map]
           exact ⟨e, he, rfl⟩
         have := (Array.all_eq_true_iff_forall_mem.1 hall) _ hmem
-        exact (commT_iff hDg hr).1 this
+        exact (OddStandard.commT_iff hDg hr).1 this
       rcases hcent g hg hc with rfl | rfl
       · simp [tblEq_of_rep hDg (Rep.idT hn32)]
       · simp [tblEq_of_rep hDg hrz]

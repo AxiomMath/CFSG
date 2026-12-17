@@ -5,6 +5,11 @@ public import Certificates.Data.Kernel.LocalQT.M11Perm
 import all CFSG.Certificates.Kernel.LocalQTM11GrpProved
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1M11CheckInputs
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_3FinRadM11Inputs
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Mathlib.Data.Nat.Notation_2
 
 public section
 
@@ -15,9 +20,6 @@ open Equiv Finset CFSG.KC.Ord CFSG.KC.LQT.P CFSG.KC.LQT.W
 namespace CntP
 
 open GrpP
-
-theorem strictN_eq (y : ℕ) (k : ℕ → ℕ) : CFSG.KC.Loop.strictN y k = k y := by
-  cases y <;> rfl
 
 @[expose] noncomputable def ordGo (x r p : ℕ) : Bool :=
   Nat.rec (motive := fun _ => ℕ → Bool) (fun _ => true)
@@ -79,13 +81,13 @@ theorem orderK_code (x : Perm (Fin 11)) {m : ℕ} (hm : 0 < m) :
 open CFSG.QuasithinUnique.Setup.X1 in
 theorem wordK_code (x y : Perm (Fin 11)) : wordK (P.code x) (P.code y) = P.code (m11Word x y) := by
   unfold wordK
-  rw [strictN_eq, code_mul h11, code_mul h11, code_mul h11, code_mul h11, code_mul h11,
+  rw [KS.Ord.strictN_eqO, code_mul h11, code_mul h11, code_mul h11, code_mul h11, code_mul h11,
     code_mul h11, code_mul h11]
   rfl
 
 theorem ord4M_code (x : Perm (Fin 11)) : ord4M (P.code x) = true ↔ x ^ 4 = 1 ∧ x ^ 2 ≠ 1 := by
   unfold ord4M
-  rw [letB_eq, code_mul h11, code_mul h11, andB_iff, notB_iff, code_one, beq_code h11, beq_code h11]
+  rw [Misc.E6Std.letB_eq', code_mul h11, code_mul h11, andB_iff, notB_iff, code_one, beq_code h11, beq_code h11]
   have e4 : x ^ 4 = x * x * (x * x) := by simp [pow_succ, mul_assoc]
   rw [e4, pow_two]
 
@@ -107,7 +109,7 @@ theorem pwM_go (x : Perm (Fin 11)) (e nb : ℕ) (h0 : e / 2 ^ nb = 0)
     rw [Nat.sub_zero, h0, pow_zero, code_one]
   | k + 1, hk => by
     change CFSG.KC.Loop.strictN (mul 11 _ _) _ = _
-    rw [strictN_eq, pwM_go x e nb h0 hb k (by omega), code_mul h11, hb k (by omega)]
+    rw [KS.Ord.strictN_eqO, pwM_go x e nb h0 hb k (by omega), code_mul h11, hb k (by omega)]
     cases Nat.blt 0 (Nat.land e (Nat.shiftLeft 1 (Nat.sub (Nat.sub nb 1) k)))
     · change P.code _ = P.code (x ^ (2 * (e / 2 ^ (nb - k)) + 0))
       rw [Nat.add_zero, two_mul, pow_add]
@@ -161,10 +163,6 @@ theorem getW_eq : ∀ (W : List (List ℕ)) (i : ℕ), getW W i = W.getD i []
 theorem getD_code (Ro : List (Perm (Fin 11))) {i : ℕ} (hi : i < Ro.length) :
     (Ro.map P.code).getD i 0 = P.code (Ro.getD i 1) := by
   rw [List.getD_eq_getElem _ _ (by simpa using hi), List.getD_eq_getElem _ _ hi, List.getElem_map]
-
-theorem getD_mem {α : Type*} (l : List α) (d : α) {i : ℕ} (hi : i < l.length) : l.getD i d ∈ l := by
-  rw [List.getD_eq_getElem _ _ hi]
-  exact List.getElem_mem hi
 
 theorem sum_range_getD {α : Type*} (l : List α) (f : α → ℕ) (d : α) :
     ∑ i ∈ range l.length, f (l.getD i d) = (l.map f).sum := by
@@ -245,10 +243,6 @@ theorem length_filter_product {α β : Type*} (A : List α) (B : List β) (p : �
 
 variable {gA gB : Perm (Fin 11)} {CA CB : ℕ} {R1 R2 R3 R4 : List ℕ} {W1 W2 W3 W4 : List (List ℕ)}
 
-theorem brec_eq (b : Bool) (x : ℕ) :
-    Bool.rec (motive := fun _ => ℕ) 0 x b = if b = true then x else 0 := by
-  cases b <;> rfl
-
 theorem sum_okIx (k : ℕ) (g : ℕ → ℕ) :
     (∑ b ∈ range 11, if okIx k b = true then g b else 0) = ∑ b ∈ Ico k 11, g b := by
   rw [← Finset.sum_filter]
@@ -319,7 +313,7 @@ theorem cntM_eq (ha : P.code gA = CA) (hb : P.code gB = CB)
   have e1 : cntM R1 R2 R3 R4 f = ∑ a ∈ range 11, ∑ b ∈ Ico 1 11, ∑ c ∈ Ico 2 11, ∑ d ∈ Ico 3 11,
       if f (mul 11 (mul 11 (mul 11 (genAt 11 R1 a) (genAt 11 R2 b)) (genAt 11 R3 c))
         (genAt 11 R4 d)) = true then 1 else 0 := by
-    simp only [cntM, strictN_eq, rec_sum, brec_eq, sum_okIx]
+    simp only [cntM, KS.Ord.strictN_eqO, rec_sum, J4NP.brec_eq, sum_okIx]
   let T : Finset (ℕ × ℕ × ℕ × ℕ) := range 11 ×ˢ Ico 1 11 ×ˢ Ico 2 11 ×ˢ Ico 3 11
   have mT : ∀ t : ℕ × ℕ × ℕ × ℕ, t ∈ T ↔ t.1 < 11 ∧ (1 ≤ t.2.1 ∧ t.2.1 < 11) ∧
       (2 ≤ t.2.2.1 ∧ t.2.2.1 < 11) ∧ (3 ≤ t.2.2.2 ∧ t.2.2.2 < 11) := by
@@ -473,9 +467,9 @@ theorem e4054_spec {CA CB : ℕ} {RO : List ℕ} {CI : List (List ℕ)} {T0 : �
   obtain ⟨h1, h2, h3, h4⟩ := h
   rw [orB_iff, orB_iff, notB_iff, notB_iff, code_one, beq_code h11, ← ha, ← hb, comm_code h11,
     comm_code h11] at h1
-  rw [impB_iff, beq_iff, CFSG.KC.LQT.S.memL_iff] at h3
+  rw [impB_iff, beq_eq_true, CFSG.KC.LQT.S.memL_iff] at h3
   rw [impB_iff, CFSG.KC.LQT.S.memL_iff] at h4
-  rw [allN_iff, CFSG.KC.LQT.S.lenL_eq] at h2
+  rw [allN_iff, Misc.M12Hyp.lenL_eq] at h2
   refine ⟨h1, fun i hi hc => ?_, h3, h4⟩
   have k := impB_iff.1 (h2 i hi) (by rwa [getK_eq'])
   rw [andB_iff, notB_iff, ord4M_code, impB_iff, invoM_code, CFSG.KC.LQT.S.memL_iff, getW_eq] at k
@@ -555,7 +549,7 @@ theorem s4135_codes (gA gB : Perm (Fin 11)) (E Gs : List (Perm (Fin 11)))
   · have hc' : (Li.map fun x => (Lf.filter fun y =>
         orderIs (x * y) 11 && orderIs (m11Word x y) 3).length).sum = N := by
       rw [← cntL_code]
-      exact beq_iff.1 hc
+      exact beq_eq_true.1 hc
     rw [length_filter_product, ← hc', (pA.map _).sum_eq]
     congr 1
     apply List.map_congr_left
@@ -655,7 +649,7 @@ theorem s4054_codes (gA gB : Perm (Fin 11)) (E : List (Perm (Fin 11)))
   rw [codeS] at ha hb
   set G := Subgroup.closure ({gA, gB} : Set (Perm (Fin 11))) with hGdef
   have hG := gf_of (gA := gA) (gB := gB) hg
-  simp only [c4054, CFSG.KC.LQT.S.allBs_cons, CFSG.KC.LQT.S.allBs_nil, andB_iff] at hk
+  simp only [c4054, CFSG.KC.LQT.A6.allBs_cons', CFSG.KC.LQT.S.allBs_nil, andB_iff] at hk
   obtain ⟨k1, k2, k3, k4, k5, k6, k7, k8, k9, k10, -, k12, k13, k14, k15, k16, -⟩ := hk
   unfold p4054 at hp
   rw [andB_iff, andB_iff, andB_iff] at hp
@@ -667,7 +661,7 @@ theorem s4054_codes (gA gB : Perm (Fin 11)) (E : List (Perm (Fin 11)))
   have mG : ∀ g, g ∈ E.toFinset ↔ g ∈ G := fun g => by rw [List.mem_toFinset, hE]
   have hcnt := fun f => cntM_eq ha hb hG hE f
   have hcard : E.toFinset.card = 7920 := by
-    have h := beq_iff.1 k1
+    have h := beq_eq_true.1 k1
     rw [hcnt] at h
     simpa using h
   have sift_mem : ∀ σ, siftM R1 R2 R3 R4 (P.code σ) = true → σ ∈ G :=
@@ -703,7 +697,7 @@ theorem s4054_codes (gA gB : Perm (Fin 11)) (E : List (Perm (Fin 11)))
             _ = 1 := by rw [k8.2]; group)
       (fun i hi j hj hij => by simp at hi hj; omega)
       (by
-        have k9' := beq_iff.1 k9
+        have k9' := beq_eq_true.1 k9
         rw [hdiv τ, hcnt] at k9'
         rw [k9']
         simp)
@@ -714,7 +708,7 @@ theorem s4054_codes (gA gB : Perm (Fin 11)) (E : List (Perm (Fin 11)))
     exact ⟨h, hh, e⟩
   have hRo : ∀ i < Ro.length, Ro.getD i 1 ∈ G ∧ Ro.getD i 1 ≠ 1 ∧ Ro.getD i 1 ^ 495 = 1 := by
     intro i hi
-    have k := (allL_map Ro _).1 k2 _ (getD_mem Ro 1 hi)
+    have k := (allL_map Ro _).1 k2 _ (kHK_getD_og Ro 1 hi)
     rw [andB_iff, oddK_code] at k
     exact ⟨sift_mem _ k.1, k.2⟩
   have hodd : ∀ x ∈ G, x ≠ 1 → x ^ 495 = 1 →
@@ -729,15 +723,15 @@ theorem s4054_codes (gA gB : Perm (Fin 11)) (E : List (Perm (Fin 11)))
         · rw [conj_pow, h2]
           group)
       (fun i hi j hj hij g hgG e => by
-        rw [allN_iff, CFSG.KC.LQT.S.lenL_eq, List.length_map] at k3
+        rw [allN_iff, Misc.M12Hyp.lenL_eq, List.length_map] at k3
         have k := (allN_iff _ _).1 (k3 i hi) j hj
         rw [impB_iff] at k
-        have k := allM_closure ha hb hg (k (blt_iff.2 hij)) hgG
+        have k := allM_closure ha hb hg (k (blt_eq_true.2 hij)) hgG
         rw [notB_iff, getK_eq', getK_eq', getD_code Ro hi, getD_code Ro hj, conj_code h11,
           beq_code h11] at k
         exact k e)
       (by
-        have k4' := beq_iff.1 k4
+        have k4' := beq_eq_true.1 k4
         rw [hcnt] at k4'
         rw [k4', rec_sum_list, List.map_map]
         exact congrArg List.sum (List.map_congr_left fun ρ _ => by
@@ -788,9 +782,9 @@ theorem s4054_codes (gA gB : Perm (Fin 11)) (E : List (Perm (Fin 11)))
       have mt := ((ev _ tG).2.1 i hi' tc).2 (hinvol t ht1 ht2).1 (hinvol t ht1 ht2).2
       have ms := ((ev _ sG).2.1 i hi' sc).2 (hinvol s hs1 hs2).1 (hinvol s hs1 hs2).2
       have hlen : i < CI.length := by
-        rw [← rec_len, ← beq_iff.1 k5, CFSG.KC.LQT.S.lenL_eq, List.length_map]
+        rw [← rec_len, ← beq_eq_true.1 k5, Misc.M12Hyp.lenL_eq, List.length_map]
         exact hi
-      have kl := (rec_all _ CI).1 k6 _ (getD_mem CI [] hlen)
+      have kl := (rec_all _ CI).1 k6 _ (kHK_getD_og CI [] hlen)
       rw [allL_iff] at kl
       have kl := kl _ mt
       rw [allL_iff] at kl
@@ -829,7 +823,7 @@ theorem s4054_codes (gA gB : Perm (Fin 11)) (E : List (Perm (Fin 11)))
         _ = h * τ * h⁻¹ := by rw [(hS y hy).2]
     have hlenS : 3 ≤ Sl.length := by
       have k := Nat.le_of_ble_eq_true k13
-      rwa [CFSG.KC.LQT.S.lenL_eq, List.length_map] at k
+      rwa [Misc.M12Hyp.lenL_eq, List.length_map] at k
     have nS : Sl.Nodup := by
       have k : CFSG.KC.LQT.S.distinctL (Sl.map P.code) = true := (andB_iff.1 (andB_iff.1 k12).2).2
       exact (CFSG.KC.LQT.S.distinctL_map h11 Sl).1 k
@@ -843,7 +837,7 @@ theorem s4054_codes (gA gB : Perm (Fin 11)) (E : List (Perm (Fin 11)))
       have k := (allL_map Sl _).1 k14 _ m1
       rw [allL_map] at k
       have k := k _ m2
-      rw [letB_eq, code_mul h11, orB_iff, orB_iff, code_one, beq_code h11, beq_code h11, code_mul h11,
+      rw [Misc.E6Std.letB_eq', code_mul h11, orB_iff, orB_iff, code_one, beq_code h11, beq_code h11, code_mul h11,
         beq_code h11] at k
       have ep : h⁻¹ * y * h * (h⁻¹ * y' * h) = h⁻¹ * (y * y') * h := by group
       rw [ep] at k

@@ -40,7 +40,7 @@ private theorem center_blockSpOf {r n : ℕ} {σ : Fin r → Fin n}
   have : NeZero r := ⟨by omega⟩
   exact (center_eq_bot_congr
     (MonoidHom.ofInjective (spEmbed_injective hσ))).2
-    (center_statedSp_eq_bot r)
+    (RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot r)
 
 omit [Finite F] [CharP F 2] in
 private theorem dvd_card_blockSpOf {r n : ℕ} {σ : Fin r → Fin n}

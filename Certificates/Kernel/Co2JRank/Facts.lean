@@ -8,6 +8,7 @@ public import CFSG.Certificates.Kernel.Co2JRank.Tab
 public import CFSG.RankThree.Co2.JRankFacts
 import CFSG.Certificates.Kernel.Common.Harness
 public import CFSG.Certificates.Kernel.BSeed.Sound
+import CFSG.Shared.Certificates.Kernel.Co2Syl.Words
 
 public section
 

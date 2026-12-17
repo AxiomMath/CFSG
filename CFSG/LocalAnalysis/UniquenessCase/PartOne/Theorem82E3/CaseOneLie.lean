@@ -7,6 +7,8 @@ public import CFSG.GroupTheory.PGroup.CardCoprime
 public import CFSG.RankThree.PartOne.S11d.FinalLemmas
 import CFSG.LocalAnalysis.SectionRank.AmbientRank
 import CFSG.LocalAnalysis.SectionRank.GroupRankTransport
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -74,7 +76,7 @@ theorem centralizer_map_lbar (c : Ctx82E3 D) {q : ℕ} [Fact q.Prime] (hq2 : q �
         Set (↥c.L ⧸ N)) =
       ((c.L ⊓ Subgroup.centralizer (B : Set G)).subgroupOf c.L).map π
   rw [CFSG.GroupTheory.SteinbergBS.centralizer_map_mk'_eq (p := q) (N := N)
-    (Q := B.subgroupOf c.L) hNq hQ, CFSG.centralizer_subgroupOf_eq B c.L hBL,
+    (Q := B.subgroupOf c.L) hNq hQ, l937z_df_centralizer_subgroupOf B c.L hBL,
     Subgroup.inf_subgroupOf_left]
 
 theorem pRank_centralizer_lbar (c : Ctx82E3 D) {q : ℕ} [Fact q.Prime] (hq2 : q ≠ 2)
@@ -229,7 +231,7 @@ theorem exists_case811Sylow (c : Ctx82E3 D)
     Subgroup.card_eq_card_quotient_mul_card_subgroup N
   have hfac : (Nat.card Lbar).factorization 3 = (Nat.card ↥c.L).factorization 3 := by
     conv_rhs => rw [hcardL]
-    rw [Nat.factorization_mul (Nat.card_pos.ne') (Nat.card_pos.ne'), Finsupp.add_apply,
+    rw [Nat.factorization_mul (Nat.card_pos.ne') (Nat.card_pos.ne'), add_apply,
       Nat.factorization_eq_zero_of_not_dvd hN3, add_zero]
   have hPbar_card' : Nat.card Pbar = 3 ^ (Nat.card Lbar).factorization 3 := by
     rw [hPbar_card, hP_L_sylow.card_eq, ← hfac]

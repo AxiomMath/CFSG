@@ -145,7 +145,7 @@ theorem exists_mem_ggFix_langEmbedding_eq
             (canonicalRep (coxeterSystem Tag.F4) (AlgebraicClosure K) w₀)⁻¹) * g⁻¹ := by group
         _ = g * y * g⁻¹ := by rw [hyS]
     exact h1
-  obtain ⟨c, hc⟩ := f4_exists_rational_of_fixed (K := K) (L := AlgebraicClosure K)
+  obtain ⟨c, hc⟩ := HalfMaxF4.exists_rational_of_fixed_F4 (K := K) (L := AlgebraicClosure K)
     (iterateFrobenius (AlgebraicClosure K) 2 f) (fun c => by rw [iterateFrobenius_def, hq])
     hzG hzF
   refine ⟨c, ?_, ?_⟩

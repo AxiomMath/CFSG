@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.NormalizedProduct
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -55,7 +57,7 @@ theorem centralizer_plane_normalizes_commutators {G : Type u} [Group G] [Finite 
   intro helement
   apply normalizes_iSup
   intro _
-  exact normalizes_commutator_of_normalizes_both _ _ _
+  exact normalizes_commutator_pair _ _ _
     (((Subgroup.centralizer_le (Set.singleton_subset_iff.mpr helement)).trans
       Subgroup.le_normalizer).trans (normalizer_le_normalizer_thetaCoreOf prime hprime _))
     (Subgroup.centralizer_le_normalizer _)

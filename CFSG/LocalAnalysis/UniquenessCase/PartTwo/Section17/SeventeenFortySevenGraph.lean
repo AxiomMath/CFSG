@@ -11,6 +11,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22P2214g
 public import CFSG.GroupTheory.PerfectCentralSylow
 public import CFSG.GroupTheory.OddCentralQuotient
 public import CFSG.Foundations.SteinbergCADefinitionNodes
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -60,7 +62,7 @@ theorem s17_47_exists_T0_of_powerMap {D : Data G} {L : Subgroup G}
   have hTS : D.T ≤ normalizer ((D.T ⊓ L : Subgroup G) : Set G) :=
     uc22p20u_T_le_normalizer_inf D hTL
   have hcoe : ((E ⊔ D.T : Subgroup G) : Set G) = (E : Set G) * (D.T : Set G) :=
-    uc22p20n_coe_sup_of_perm hperm
+    coe_sup_of_mul_comm hperm
   refine ⟨commutatorCentralizerIn D.T (D.T ⊓ L) E hTS, commutatorCentralizerIn_le _ _ _ hTS,
     le_normalizer_commutatorCentralizerIn hTS hEN (le_normalizer_sup_inf_of_permutes hEL hTL hcoe),
     le_normalizer_commutatorCentralizerIn_of_le hTS inf_le_left hEN, ?_⟩

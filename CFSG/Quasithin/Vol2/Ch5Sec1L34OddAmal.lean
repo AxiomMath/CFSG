@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch5Sec1L34OddAmalCase
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34OddTwoRank
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34OddNatAct
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34OddG2
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -146,7 +147,7 @@ theorem stmt5_1_17_amalgam_of
     exact hS _ ⟨h, hh', rfl⟩
   have hWZ : ∀ W ∈ 𝒲, Z₁ ≤ W := by
     rintro _ ⟨h, hh', rfl⟩
-    rw [← F7.conjSub_eq_of_mem_normalizer (hH₁Z hh')]
+    rw [← SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hH₁Z hh')]
     exact conjSub_mono h hZV
   have hWZ' : ∀ W ∈ 𝒲', A₁ ≤ W := by
     rintro _ ⟨h, hh', rfl⟩
@@ -195,7 +196,7 @@ theorem stmt5_1_17_amalgam_of
       exact bot_le
     set Zl := conjSub l Z₁ with hZl
     have hZlV : Zl ≤ V := by
-      rw [hZl, ← F7.conjSub_eq_of_mem_normalizer (s.L_le_normalizer_V hl)]
+      rw [hZl, ← SzVB.OddAux.conjSub_eq_of_mem_normalizer' (s.L_le_normalizer_V hl)]
       exact conjSub_mono l hZV
     have hZlU : Zl ≤ U := hZlV.trans (le_conjClosure V H₁)
     have hZlD : Zl ⊓ DH = ⊥ := by
@@ -207,7 +208,7 @@ theorem stmt5_1_17_amalgam_of
         rw [Subgroup.mem_centralizer_singleton_iff]
         exact (hcomm z hz.2 u (hU'Dγ u hu)).symm
       exact Setup5_1_17Odd.le_centralizer_of_isTISetUnder hTI (hh.isSylowTwoOf le_top) l hz.1
-        hz1 (isPGroup_of_isElemAbelian hU'ab) hU'z
+        hz1 (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hU'ab) hU'z
     have hZlQ : Q'.relIndex Zl = Nat.card Zl := by
       have h1 : Q' ⊓ Zl = ⊥ := by
         rw [eq_bot_iff]
@@ -218,7 +219,7 @@ theorem stmt5_1_17_amalgam_of
     have hcardZl : Nat.card Zl = 2 ^ n := by
       rw [hZl, conjSub, Subgroup.card_map_of_injective (MulAut.conj l).injective, s.card_Z₁ hI]
     have hZlab : IsElemAbelian 2 Zl :=
-      ⟨⟨⟨fun a b => Subtype.ext (F7.isElemAbelian_comm hUab (hZlU a.2) (hZlU b.2))⟩⟩,
+      ⟨⟨⟨fun a b => Subtype.ext (StandardType.a8nr_comm_of_mem hUab (hZlU a.2) (hZlU b.2))⟩⟩,
         fun y hy => hUab.2 y (hZlU hy)⟩
     have hn4 : 2 ^ n ≤ 2 ^ 4 := by
       rw [← hcardZl, ← hZlQ]

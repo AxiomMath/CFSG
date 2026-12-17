@@ -6,6 +6,8 @@ public import CFSG.LieType.Ree.LargeReeA1Pair
 public import CFSG.LieType.Ree.LargeReeB2PairAutomorphism
 public import CFSG.LieType.Ree.LargeReeSylowOpposition
 public import CFSG.LieType.Ree.SmallReeSylowTorusSchreier
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public noncomputable section
 
@@ -45,10 +47,6 @@ theorem map_subtype_eq_iff {H T : Subgroup G} (hT : T ≤ H) (S : Subgroup H) :
     exact (Subgroup.comap_map_eq_self_of_injective H.subtype_injective S).symm
   · rintro rfl
     exact Subgroup.map_subgroupOf_eq_of_le hT
-
-theorem inf_subgroupOf_eq (H K L : Subgroup G) :
-    (H ⊓ K).subgroupOf L = H.subgroupOf L ⊓ K.subgroupOf L :=
-  Subgroup.comap_inf H K L.subtype
 
 theorem minimal_map_of_map_eq {B S : Subgroup G} (α : MulAut G)
     (hB : B.map α.toMonoidHom = B) (hS : Minimal (fun S => B < S) S) :
@@ -91,7 +89,7 @@ theorem reeGamma_inf_normalizer_reeFixedNegUnipotent :
   have hn := (canonicalRep_longest_mem_reeFixedMonomial (K := K) (a := a) hw₀).2
   have hΓ : (t.reeGamma K a).map
       (MulAut.conj (canonicalRep (coxeterSystem t.tag) K w₀)).toMonoidHom = t.reeGamma K a :=
-    map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer hn)
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Subgroup.le_normalizer hn)
   calc t.reeGamma K a ⊓ Subgroup.normalizer (t.reeFixedNegUnipotent K a : Set (ModGL t.tag K))
       = (t.reeGamma K a).map (MulAut.conj (canonicalRep (coxeterSystem t.tag) K w₀)).toMonoidHom ⊓
           (Subgroup.normalizer (t.reeFixedPosUnipotent K a : Set (ModGL t.tag K))).map
@@ -139,7 +137,7 @@ theorem map_conj_reeLocalParabolic_le
     (F4.reeLocalParabolic K a j).map
         (MulAut.conj (canonicalRep (coxeterSystem F4.tag) K w₀)).toMonoidHom ≤ F4.reeGamma K a := by
   have hn := (canonicalRep_longest_mem_reeFixedMonomial (K := K) (a := a) hw₀).2
-  rw [← map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer hn)]
+  rw [← LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Subgroup.le_normalizer hn)]
   exact Subgroup.map_mono inf_le_left
 
 theorem minimal_reeFixedBorel_subgroupOf_iff
@@ -188,7 +186,7 @@ theorem map_reeFixedOrbitNegUnipotent_subgroupOf
   have hY : ∀ i, (F4.reeFixedOrbitNegUnipotent K a i).subgroupOf (F4.reeGamma K a) =
       (F4.reeLocalParabolic K a i).subgroupOf (F4.reeGamma K a) ⊓
         (F4.reeFixedNegUnipotent K a).subgroupOf (F4.reeGamma K a) := fun i => by
-    rw [← inf_subgroupOf_eq, reeLocalParabolic_inf_reeFixedNegUnipotent]
+    rw [← inf_subgroupOf, reeLocalParabolic_inf_reeFixedNegUnipotent]
   rw [hY, hY, hY, Subgroup.map_inf_eq _ _ _ α.injective, hα.2]
   rcases hP with h | h
   · left
@@ -225,7 +223,7 @@ theorem map_reeFixedOrbitUnipotent_subgroupOf
         (MulAut.conj (canonicalRep (coxeterSystem F4.tag) K w₀)).toMonoidHom).subgroupOf
           (F4.reeGamma K a) ⊓ (F4.reeFixedPosUnipotent K a).subgroupOf (F4.reeGamma K a) :=
     fun i => by
-      rw [← inf_subgroupOf_eq, (large_Ree_minimal_Borel_intersections a K w₀ hw₀).2.2.2.2.2 i]
+      rw [← inf_subgroupOf, (large_Ree_minimal_Borel_intersections a K w₀ hw₀).2.2.2.2.2 i]
   rw [hX, hX, hX, Subgroup.map_inf_eq _ _ _ α.injective, hα.1]
   rcases hQ with h | h
   · left
@@ -405,9 +403,9 @@ theorem large_Ree_fixed_group_Schreier
     obtain ⟨hX, hY⟩ := map_blocks_eq hK hw₀ α.2 j₀
     refine ⟨map_subgroupOf_eq_of_forall _ fun m => ?_, map_subgroupOf_eq_of_forall _ fun m => ?_⟩
     · rw [hψ₀]
-      exact apply_mem_iff_of_map_eq hX ⟨m, hMΓ _ m.2⟩
+      exact forall_iff_of_map_eq hX ⟨m, hMΓ _ m.2⟩
     · rw [hψ₀]
-      exact apply_mem_iff_of_map_eq hY ⟨m, hMΓ _ m.2⟩
+      exact forall_iff_of_map_eq hY ⟨m, hMΓ _ m.2⟩
   have hmem₁ : ∀ α : A, ψ₁ α ∈ pairAutSubgroup
       ((F4.reeFixedOrbitUnipotent K a j₁).subgroupOf
         (F4.reeLocalBlock K a j₁))
@@ -416,9 +414,9 @@ theorem large_Ree_fixed_group_Schreier
     obtain ⟨hX, hY⟩ := map_blocks_eq hK hw₀ α.2 j₁
     refine ⟨map_subgroupOf_eq_of_forall _ fun m => ?_, map_subgroupOf_eq_of_forall _ fun m => ?_⟩
     · rw [hψ₁]
-      exact apply_mem_iff_of_map_eq hX ⟨m, hMΓ _ m.2⟩
+      exact forall_iff_of_map_eq hX ⟨m, hMΓ _ m.2⟩
     · rw [hψ₁]
-      exact apply_mem_iff_of_map_eq hY ⟨m, hMΓ _ m.2⟩
+      exact forall_iff_of_map_eq hY ⟨m, hMΓ _ m.2⟩
   let φ := (ψ₀.codRestrict _ hmem₀).prod (ψ₁.codRestrict _ hmem₁)
   have hφinj : Function.Injective φ := by
     rw [injective_iff_map_eq_one]

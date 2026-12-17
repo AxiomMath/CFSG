@@ -4,6 +4,7 @@ public import CFSG.Monster.Tri.ASegFactsBase
 public import CFSG.Monster.GMS.Fi23Fusion
 public import CFSG.Monster.GMS.S365
 public import CFSG.Monster.GMS.S46Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -24,9 +25,9 @@ theorem isConj_mul_of_commute_dSet (hG : GMSF1Type d₀ a z₀) (hE : EightGroup
   have ha : orderOf a = 2 := hG.1.1
   have hnc : ¬ IsConj a z₀ := GMSF1Type.not_isConj hG
   have hyA : IsConj a y := isConj_of_mem_typeSet hy
-  have hxx := S36Lines.sq_eq_one_of_isConj ha hx
-  have huu := S36Lines.sq_eq_one_of_isConj ha hu.1.1
-  have hvv := S36Lines.sq_eq_one_of_isConj ha hv.1.1
+  have hxx := S365.sq_of_isConj_a ha hx
+  have huu := S365.sq_of_isConj_a ha hu.1.1
+  have hvv := S365.sq_of_isConj_a ha hv.1.1
   have hxu : x * u = u * x := S36Lines.mul_comm_of_isConj_mul ha hx hu.1.1 hu.1.2
   have hxv : x * v = v * x := S36Lines.mul_comm_of_isConj_mul ha hx hv.1.1 hv.1.2
   have hyu : y * u = u * y := S36Lines.mul_comm_of_isConj_mul ha hyA hu.2.1 hu.2.2
@@ -38,15 +39,15 @@ theorem isConj_mul_of_commute_dSet (hG : GMSF1Type d₀ a z₀) (hE : EightGroup
       calc (x * y) ^ 2 = x * (y * x) * y := by rw [pow_two]; group
         _ = x * (x * y) * y := by rw [← h]
         _ = (x * x) * (y * y) := by group
-        _ = 1 := by rw [hxx, S36Lines.sq_eq_one_of_isConj ha hyA, mul_one]
+        _ = 1 := by rw [hxx, S365.sq_of_isConj_a ha hyA, mul_one]
     have := orderOf_dvd_of_pow_eq_one h2
     rw [h3] at this
     omega
   have hl : IsLineTriple a x u := ⟨hx, hu.1.1, hu.1.2⟩
   have he : IsEightExt x u v := by
-    refine ⟨hvv, hxv.symm, hc.symm, S36Lines.ne_one_of_isConj ha hv.1.1, ?_, huv.symm, ?_⟩
+    refine ⟨hvv, hxv.symm, hc.symm, S365.ne_one_of_isConj_a ha hv.1.1, ?_, huv.symm, ?_⟩
     · intro e
-      refine S36Lines.ne_one_of_isConj ha hv.1.2 ?_
+      refine S365.ne_one_of_isConj_a ha hv.1.2 ?_
       rw [← e]
       exact hvv
     · intro e
@@ -64,7 +65,7 @@ theorem isConj_mul_of_commute_dSet (hG : GMSF1Type d₀ a z₀) (hE : EightGroup
   have hvxA : ¬ IsConj z₀ (v * x) := fun h => by
     have : IsConj a (v * x) := by rw [← hxv]; exact hv.1.2
     exact hnc (this.trans h.symm)
-  rw [twoBCount_eq_ite, ite_eq_right hvA, ite_eq_right hvxA] at hcount
+  rw [S365.twoBCount_eq_ite, ite_eq_right hvA, ite_eq_right hvxA] at hcount
   by_contra hnot
   have huv1 : u * v ≠ 1 := by
     intro h
@@ -91,7 +92,7 @@ theorem isConj_mul_of_commute_dSet (hG : GMSF1Type d₀ a z₀) (hE : EightGroup
   have hJ : u * v ∈ Subgroup.centralizer ({x} : Set G) ⊓ Subgroup.centralizer {y} :=
     Subgroup.mem_inf.2 ⟨Subgroup.mem_centralizer_singleton_iff.2 hcomm_x,
       Subgroup.mem_centralizer_singleton_iff.2 hcomm_y⟩
-  have hord : orderOf (u * v) = 2 := orderOf_eq_two_of_mul_self huvsq huv1
+  have hord : orderOf (u * v) = 2 := orderOf_eq_two' huvsq huv1
   rcases (hCls x y hx hy).1 (u * v) hJ hord with h | h | h
   · exact hnot h.1.1
   · exact hnot h.1.1

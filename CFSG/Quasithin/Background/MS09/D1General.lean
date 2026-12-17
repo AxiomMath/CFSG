@@ -5,6 +5,8 @@ public import CFSG.Quasithin.EmptyFaithfulMultiple.InputD15Proof
 public import CFSG.Quasithin.Background.SimsD1Three
 public import CFSG.Quasithin.Background.AutOnSylow
 public import CFSG.Quasithin.EmptyFaithful.S152FinChief
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -15,12 +17,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {G₁ G₂ T V M₂ : Subgroup G}
 
-theorem conjClosure_le_T (h : D11Hyp G₁ G₂ T V M₂) (hVR₂ : V ≤ pCoreOf 2 G₂) :
-    conjClosure V G₂ ≤ T :=
-  (conjClosure_le fun _g hg v hv =>
-    (Subgroup.mem_normalizer_iff.mp (le_normalizer_pCoreOf 2 G₂ hg) v).mp (hVR₂ hv)).trans
-    (B6.pCoreOf_two_le_of_isSylowTwoOf h.sylow₂)
-
 theorem inputD15_holds : EmptyFaithfulMultiple.InputD15 := by
   intro G _ _ G₁ G₂ T V M₂ h
   by_cases hVR₂ : V ≤ pCoreOf 2 G₂
@@ -29,12 +25,6 @@ theorem inputD15_holds : EmptyFaithfulMultiple.InputD15 := by
     · exact EmptyFaithfulMultiple.d15ConclAS_of_d125' h fun hUe =>
         d125_general (h.minParabolic hff) (conjClosure_le_T h hVR₂) hUe
   · exact Or.inl hVR₂
-
-theorem d125NonsolvableSQTK_holds : D125NonsolvableSQTK := by
-  intro G _ _ G₁ G₂ T V M₂ h _ _ hq hVR₂ hUe
-  have hnff : ¬ IsFFInt G₁ V h.reduced.2.2.1 := by
-    rwa [isFFInt_iff_qInt_le_one]
-  exact d125_general (h.minParabolic hnff) (conjClosure_le_T h hVR₂) hUe
 
 theorem d13_one_three_finite (h : D11Hyp G₁ G₂ T V M₂) (hnff : ¬ IsFFInt G₁ V h.reduced.2.2.1)
     (hVR₂ : V ≤ pCoreOf 2 G₂) {c : ℕ} (hc : 2 ≤ c)
@@ -95,7 +85,7 @@ theorem relIndex_mul_card_le_of_minParabolic {H T M W P : Subgroup G} (hmp : Min
     (P ⊓ Subgroup.centralizer (W : Set G)).relIndex P *
       Nat.card ↥(W ⊓ Subgroup.centralizer (P : Set G)) ≤ Nat.card W := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hWT : W ≤ T := hWR.trans (B6.pCoreOf_two_le_of_isSylowTwoOf hmp.isSylow)
+  have hWT : W ≤ T := hWR.trans (pCoreOf_le_of_isSylowTwoOf hmp.isSylow)
   obtain ⟨c, hser⟩ := D15Proof.exists_isChiefSeriesFrom (H := H) (U := W) W
     ⟨le_rfl, fun g hg x hx => (Subgroup.mem_normalizer_iff.mp (hHW hg) x).mp hx⟩
   have hc : 1 ≤ c := by
@@ -104,7 +94,7 @@ theorem relIndex_mul_card_le_of_minParabolic {H T M W P : Subgroup G} (hmp : Min
     have hcomm := D14.commutator_eq_bot_of_zero hW2 hser (by omega)
     have hres : twoResidual H ≤ H ⊓ Subgroup.centralizer (W : Set G) := by
       refine le_inf (twoResidual_le H) ?_
-      rw [F6.twoResidual_eq_oTwoUpper H]
+      rw [H13.twoResidual_eq_oTwoUpper_bridge H]
       rw [Subgroup.commutator_eq_bot_iff_le_centralizer] at hcomm
       exact Subgroup.le_centralizer_iff.mp hcomm
     apply not_le_of_gt hmp.maximal.1
@@ -162,8 +152,8 @@ theorem conj_comm_eq_of_isQuadratic {S W : Subgroup G} (hWE : IsElemAbelian 2 W)
   have hx : a₁ ⟨w, hw⟩ * (⟨w, hw⟩ : ↥W)⁻¹ ∈ commV (autOn S W) :=
     Subgroup.subset_closure ⟨a₁, hm₁, ⟨w, hw⟩, rfl⟩
   have hfix := congrArg Subtype.val (hq hx a₂ hm₂)
-  rw [ha₂, conjAct_apply_coe'] at hfix
-  simp only [Subgroup.coe_mul, Subgroup.coe_inv, ha₁, conjAct_apply_coe'] at hfix
+  rw [ha₂, AutOn.coe_conjAct_apply] at hfix
+  simp only [Subgroup.coe_mul, Subgroup.coe_inv, ha₁, AutOn.coe_conjAct_apply] at hfix
   exact hfix
 
 omit [Finite G] in
@@ -214,7 +204,7 @@ theorem one_le_qInt_of_minParabolic {H T M W : Subgroup G} (hmp : MinParabolic H
     have hPA : autOn P W = A := by
       have hsyl := AutOn.isSylowTwoOf_autOn hP hKN
       rw [hKA] at hsyl
-      exact (G64.IsSylowTwoOf.eq_of_le hsyl hsyl.1 le_rfl hA2).symm
+      exact (SmithC27.sylow_eq_of_le_of_isPGroup hsyl hsyl.1 le_rfl hA2).symm
     have hPN : P ≤ Subgroup.normalizer (W : Set G) := hP.1.trans hKN
     have hPH : P ≤ H := hP.1.trans inf_le_left
     have hqP : IsQuadratic (autOn P W) := by

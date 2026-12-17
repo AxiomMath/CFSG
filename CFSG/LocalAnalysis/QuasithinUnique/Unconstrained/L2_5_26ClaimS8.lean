@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_26ClaimPerm
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_26ClaimTheta
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamilies
+import CFSG.Mathlib.GroupTheory.Perm.Sign
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -177,15 +180,12 @@ theorem thetaFun_kv (D : S8Data L φ t i) {k v : G} (hk : k ∈ L)
     thetaFun L φ (k * v) = (φ ⟨k, hk⟩ : Equiv.Perm (Fin 8)) * thetaFun L φ v := by
   rw [thetaFun_mul (Subgroup.le_normalizer hk) (V0set_mem_normalizer D hv), thetaFun_of_mem_L hk]
 
-theorem sign_swap01 : Equiv.Perm.sign (Equiv.swap (0 : Fin 8) 1) = -1 :=
-  Equiv.Perm.sign_swap (by decide)
-
 theorem swap01_not_mem_alt {σ : Equiv.Perm (Fin 8)} (hσ : σ ∈ alternatingGroup (Fin 8)) :
     σ * Equiv.swap 0 1 ≠ 1 := by
   intro h
   have h1 := Equiv.Perm.mem_alternatingGroup.mp hσ
   have h2 : σ = (Equiv.swap 0 1)⁻¹ := eq_inv_of_mul_eq_one_left h
-  rw [h2, map_inv, sign_swap01] at h1
+  rw [h2, map_inv, sign_swap_zero_one] at h1
   exact absurd h1 (by decide)
 
 theorem theta_ker (D : S8Data L φ t i) {g : G} (hg : g ∈ H0 D) (h1 : thetaFun L φ g = 1) :
@@ -222,7 +222,7 @@ theorem theta_surj (D : S8Data L φ t i) (σ : Equiv.Perm (Fin 8)) :
     have : φ ⟨(k : G), k.2⟩ = ⟨σ, hσ⟩ := hk
     rw [this]
   · have hσ' : σ * Equiv.swap 0 1 ∈ alternatingGroup (Fin 8) := by
-      rw [Equiv.Perm.mem_alternatingGroup, map_mul, sign_swap01]
+      rw [Equiv.Perm.mem_alternatingGroup, map_mul, sign_swap_zero_one]
       have : Equiv.Perm.sign σ = -1 := by
         rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with h | h
         · exact absurd (Equiv.Perm.mem_alternatingGroup.mpr h) hσ
@@ -340,7 +340,7 @@ theorem charTwo_Hpre {B Q : Subgroup (Equiv.Perm (Fin 8))} (hQB : Q ≤ B)
   have hQtB : Hpre D Q ≤ Hpre D B := Hpre_mono D hQB
   have hnorm : Hpre D B ≤ Subgroup.normalizer ((Hpre D Q : Subgroup G) : Set G) := by
     intro g hg
-    apply mem_normalizer_of_forall_conj
+    apply mem_normalizer_of_forall
     intro q hq
     have hgH := hg.1
     have hqH := hq.1
@@ -358,7 +358,7 @@ theorem charTwo_Hpre {B Q : Subgroup (Equiv.Perm (Fin 8))} (hQB : Q ≤ B)
     have h1 : thetaFun L φ (q : G) * thetaFun L φ (q : G) = 1 := hQsq _ hq.2
     have h2 : (thetaFun L φ (q : G)) ^ (2 ^ 1) = 1 := by rw [pow_one, sq]; exact h1
     exact pow_two_pow_of_theta D hq.1 h2
-  have hle : Hpre D Q ≤ pCoreOf 2 (Hpre D B) := le_pCoreOf_of_normalizes hQtB hnorm hpg
+  have hle : Hpre D Q ≤ pCoreOf 2 (Hpre D B) := GroupTheory.le_pCoreOf_of_le_normalizer' hQtB hnorm hpg
   intro g hg
   obtain ⟨hgB, hgC⟩ := hg
   have hgC' : ∀ q ∈ Hpre D Q, g * q = q * g := by
@@ -384,7 +384,7 @@ theorem isSylowTwoOf_Hpre_P8 {B : Subgroup (Equiv.Perm (Fin 8))} (hB : P8 ≤ B)
   have hc1 := card_Hpre D P8
   have hc2 := card_Hpre D B
   rw [card_P8] at hc1
-  have hdvd : Nat.card B ∣ 40320 := card_perm_fin8 ▸ Subgroup.card_subgroup_dvd_card B
+  have hdvd : Nat.card B ∣ 40320 := card_perm8 ▸ Subgroup.card_subgroup_dvd_card B
   have h128 : 128 ∣ Nat.card B := card_P8 ▸ Subgroup.card_dvd_of_le hB
   obtain ⟨m, hm⟩ := h128
   have hm315 : m ∣ 315 := by
@@ -409,7 +409,7 @@ theorem i_mem_pCore (B : Subgroup (Equiv.Perm (Fin 8))) : i ∈ pCoreOf 2 (Hpre 
   have hle : Hpre D ⊥ ≤ Hpre D B := Hpre_mono D bot_le
   have hnorm : Hpre D B ≤ Subgroup.normalizer ((Hpre D ⊥ : Subgroup G) : Set G) := by
     intro g hg
-    apply mem_normalizer_of_forall_conj
+    apply mem_normalizer_of_forall
     intro q hq
     have hgH := hg.1
     have hqH := hq.1
@@ -419,7 +419,7 @@ theorem i_mem_pCore (B : Subgroup (Equiv.Perm (Fin 8))) : i ∈ pCoreOf 2 (Hpre 
       thetaFun_mul (H0_le_normalizer D hgH) (H0_le_normalizer D hqH),
       thetaFun_inv (H0_le_normalizer D hgH), hq1, mul_one, mul_inv_cancel]
     exact Subgroup.one_mem _
-  have h1 := le_pCoreOf_of_normalizes hle hnorm hpg
+  have h1 := GroupTheory.le_pCoreOf_of_le_normalizer' hle hnorm hpg
   exact h1 ⟨i_mem_H0 D, by rw [thetaFun_i D]; exact Subgroup.one_mem _⟩
 
 theorem pCore_ne_bot (B : Subgroup (Equiv.Perm (Fin 8))) : pCoreOf 2 (Hpre D B) ≠ ⊥ := by

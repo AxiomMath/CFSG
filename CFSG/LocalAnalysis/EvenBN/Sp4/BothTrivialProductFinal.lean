@@ -14,10 +14,8 @@ public import CFSG.CharacterTheory.BrauerThirdMainTheorem.NormalizerClassLifting
 public import CFSG.CharacterTheory.BrauerThirdMainTheorem.PrincipalClassDefects
 public import CFSG.CharacterTheory.Semidihedral.Principal.DegreeZeroGram
 public import CFSG.CharacterTheory.TwoRankLowerBound.BrauerCharacterCriterion
-public import CFSG.ClassicalGroups
 public import CFSG.ClassicalInvolution.QuaternionStructure
 public import CFSG.ClassicalInvolution.WeakCT.Main
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Statements
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Defs
@@ -80,7 +78,6 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
 public import CFSG.Walter.JRFacts
 public import Certificates.Certificate10
 public import Certificates.Certificate11
@@ -94,6 +91,9 @@ public import Certificates.Certificate6
 public import Certificates.Certificate7
 public import Certificates.Certificate8
 public import Certificates.Certificate9
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
 
 public section
 
@@ -144,18 +144,6 @@ local notation "𝐍𝐂[" i "]" => closure {x : G | ∃ g ∈ normalizer (𝐗[
   ∃ y ∈ (L ⊓ centralizer (𝐔[i] : Set G) : Subgroup G) ⊔ 𝐗[i], x = g⁻¹ * y * g}
 
 omit [Finite G] in
-theorem map_conj_map_conj_of_mul_self {t : G} (htt : t * t = 1) (H : Subgroup G) :
-    (H.map (MulAut.conj t).toMonoidHom).map (MulAut.conj t).toMonoidHom = H := by
-  rw [Subgroup.map_map]
-  have hid : (MulAut.conj t).toMonoidHom.comp (MulAut.conj t).toMonoidHom = MonoidHom.id G := by
-    ext x
-    simp only [MonoidHom.coe_comp, Function.comp_apply, MulEquiv.coe_toMonoidHom,
-      MulAut.conj_apply, MonoidHom.id_apply]
-    calc t * (t * x * t⁻¹) * t⁻¹ = (t * t) * x * (t * t)⁻¹ := by group
-      _ = x := by rw [htt]; group
-  rw [hid, Subgroup.map_id]
-
-omit [Finite G] in
 theorem mul_conj_conj_of_commutator {P : Subgroup G} {t y : G} (htt : t * t = 1)
     (hP : ⁅P, P.map (MulAut.conj t).toMonoidHom⁆ = ⊥) (hy : y ∈ P) :
     t * y * t⁻¹ * (t * (t * y * t⁻¹) * t⁻¹) = y * (t * y * t⁻¹) := by
@@ -200,11 +188,11 @@ theorem nonempty_crossData (h : FCHyp L K n φ t)
   · refine ⟨⟨d₁.P, d₂.P.map (MulAut.conj t).toMonoidHom, d₁.perfect, ?_, d₁.comm, ?_, hinf₁, ?_,
       d₁.sup_map_conj_eq h hbt, ?_, hd₁, hs₁, ?_, ?_, hsyl⟩⟩
     · rw [← Subgroup.map_commutator, d₂.perfect]
-    · rw [map_conj_map_conj_of_mul_self htt]
+    · rw [map_conj_conj_of_sq htt]
       exact (commutator_comm _ _).trans d₂.comm
-    · rw [map_conj_map_conj_of_mul_self htt]
+    · rw [map_conj_conj_of_sq htt]
       exact (inf_comm _ _).trans hinf₂
-    · rw [map_conj_map_conj_of_mul_self htt]
+    · rw [map_conj_conj_of_sq htt]
       exact (sup_comm _ _).trans (d₂.sup_map_conj_eq h hbt)
     · rintro _ ⟨y, hy, rfl⟩
       simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
@@ -242,7 +230,7 @@ theorem CrossData.diag_facts (h : FCHyp L K n φ t)
     · exact commutator_eq_bot_iff_le_centralizer.mp ((commutator_comm _ _).trans c.comm₁)
     · exact commutator_eq_bot_iff_le_centralizer.mp ((commutator_comm _ _).trans hcross)
     · have h' := congrArg (Subgroup.map (MulAut.conj t).toMonoidHom) hcross
-      rw [Subgroup.map_commutator, map_conj_map_conj_of_mul_self htt, Subgroup.map_bot] at h'
+      rw [Subgroup.map_commutator, map_conj_conj_of_sq htt, Subgroup.map_bot] at h'
       exact commutator_eq_bot_iff_le_centralizer.mp h'
     · exact commutator_eq_bot_iff_le_centralizer.mp ((commutator_comm _ _).trans c.comm₂)
   have hgen : (⨆ k : Axis, (L ⊓ centralizer (𝐔[k] : Set G) : Subgroup G)) = L := by

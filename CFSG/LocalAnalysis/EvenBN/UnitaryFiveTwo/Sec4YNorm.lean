@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec4YElem
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_3
 
 public section
 
@@ -8,11 +10,6 @@ namespace CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo
 
 open Subgroup CFSG.Fischer CFSG.EvenSmallLie.UnitarySix.YamadaD
 open scoped commutatorElement
-
-theorem comm_of_mul_self_of_mul_self {G : Type*} [Group G] {x y : G} (hx : x * x = 1)
-    (hy : y * y = 1) (hxy : x * y * (x * y) = 1) : x * y = y * x := by
-  calc x * y = (x * y)⁻¹ := (inv_eq_of_mul_eq_one_right hxy).symm
-    _ = y * x := by rw [mul_inv_rev, inv_eq_of_mul_eq_one_right hx, inv_eq_of_mul_eq_one_right hy]
 
 theorem mul_self_of_mem_sup_zpowers_of_comm {G : Type*} [Group G] {V₀ : Subgroup G} {t : G}
     (ht : t * t = 1) (hV₀ : ∀ v ∈ V₀, v * v = 1) (hct : ∀ v ∈ V₀, v * t = t * v) {x : G}
@@ -34,11 +31,11 @@ theorem le_or_le_sup_zpowers_of_elem {G : Type*} [Group G] {V V₀ : Subgroup G}
     (hV₀ : ∀ v, v ∈ V₀ ↔ v ∈ V ∧ v * t = t * v) {E : Subgroup G} (hE : E ≤ V ⊔ zpowers t)
     (hsq : ∀ x ∈ E, x * x = 1) : E ≤ V ∨ E ≤ V₀ ⊔ zpowers t := by
   have hVc : ∀ v ∈ V, ∀ w ∈ V, v * w = w * v := fun v hv w hw =>
-    comm_of_mul_self_of_mul_self (hV v hv) (hV w hw) (hV _ (mul_mem hv hw))
+    comm_of_sq_eq_one (hV v hv) (hV w hw) (hV _ (mul_mem hv hw))
   by_cases hEV : E ≤ V
   · exact Or.inl hEV
   right
-  obtain ⟨k, hkE, hkV⟩ := IsConcreteLE.not_le_iff_exists.1 hEV
+  obtain ⟨k, hkE, hkV⟩ := not_le_iff_exists_mem_notMem.1 hEV
   have hfV : k * t ∈ V := ((mem_sup_zpowers_iff ht hVt).1 (hE hkE)).resolve_left hkV
   generalize hf : k * t = f at hfV
   obtain rfl : k = f * t := by rw [← hf, mul_assoc, ht, mul_one]
@@ -51,9 +48,9 @@ theorem le_or_le_sup_zpowers_of_elem {G : Type*} [Group G] {V V₀ : Subgroup G}
       _ = t * f := by rw [mul_assoc (t * f), ht, mul_one]
   intro x hx
   have hxk : x * (f * t) = f * t * x :=
-    comm_of_mul_self_of_mul_self (hsq x hx) (hsq _ hkE) (hsq _ (mul_mem hx hkE))
+    comm_of_sq_eq_one (hsq x hx) (hsq _ hkE) (hsq _ (mul_mem hx hkE))
   rcases (mem_sup_zpowers_iff ht hVt).1 (hE hx) with hxV | hxV
-  · refine mem_sup_left ((hV₀ x).2 ⟨hxV, ?_⟩)
+  · refine Subgroup.mem_sup_left ((hV₀ x).2 ⟨hxV, ?_⟩)
     have hxf : x * f = f * x := hVc x hxV f hfV
     calc x * t = f⁻¹ * (f * x) * t := by group
       _ = f⁻¹ * (x * f) * t := by rw [hxf]
@@ -62,7 +59,7 @@ theorem le_or_le_sup_zpowers_of_elem {G : Type*} [Group G] {V V₀ : Subgroup G}
       _ = t * x := by group
   · generalize hy : x * t = y at hxV
     obtain rfl : x = y * t := by rw [← hy, mul_assoc, ht, mul_one]
-    refine mul_mem (mem_sup_left ((hV₀ y).2 ⟨hxV, ?_⟩)) (mem_sup_right (mem_zpowers t))
+    refine mul_mem (Subgroup.mem_sup_left ((hV₀ y).2 ⟨hxV, ?_⟩)) (Subgroup.mem_sup_right (mem_zpowers t))
     have e0 : y * t * (f * t) = y * f := by
       calc y * t * (f * t) = y * (t * f) * t := by group
         _ = y * (f * t) * t := by rw [hft]
@@ -96,7 +93,7 @@ theorem mem_normalizer_sup_zpowers_of_elem {G : Type*} [Group G] [Finite G]
         (fun v hv => ((hV₀ v).1 hv).2) hx, mul_one, mul_inv_cancel]
   rcases le_or_le_sup_zpowers_of_elem ht hVt hV hV₀ hE hsq with hle | hle
   · exfalso
-    have h1 : g * t * g⁻¹ ∈ V := hle ⟨t, mem_sup_right (mem_zpowers t), rfl⟩
+    have h1 : g * t * g⁻¹ ∈ V := hle ⟨t, Subgroup.mem_sup_right (mem_zpowers t), rfl⟩
     have h2 := (mem_normalizer_iff.1 (inv_mem hgV) _).1 h1
     rw [show g⁻¹ * (g * t * g⁻¹) * g⁻¹⁻¹ = t by group] at h2
     exact htV h2
@@ -153,7 +150,7 @@ theorem normalizer_withT_F_le_NHA₂Y
   · refine le_trans (fun a ha => ?_) le_sup_left
     exact Subgroup.mem_inf.2 ⟨(d.A₂).le_normalizer ha, h.L_le_H (d.pull_le_L _ ha)⟩
   · rw [zpowers_le]
-    exact mem_sup_left h.t_mem_NHA₂
+    exact Subgroup.mem_sup_left h.t_mem_NHA₂
 
 theorem conj_mem_D₀_of_NHA₂
     (h : d.Hyp) {g : G}
@@ -192,16 +189,16 @@ theorem NHA₂Y_le_normalizer_withT_Y
     (h : d.Hyp) :
     (normalizer (d.A₂ : Set G) ⊓ d.H) ⊔ d.Y ≤
       normalizer ((d.withT d.Y : Subgroup G) : Set G) := by
-  refine sup_le (fun g hg => ?_) fun y hy => (d.withT d.Y).le_normalizer (mem_sup_left hy)
+  refine sup_le (fun g hg => ?_) fun y hy => (d.withT d.Y).le_normalizer (Subgroup.mem_sup_left hy)
   have hgY := h.NHA₂_le_normalizer_Y hg
   have hgt : g * d.t * g⁻¹ = d.t := by
     rw [mem_centralizer_singleton_iff.1 (Subgroup.mem_inf.1 hg).2, mul_inv_cancel_right]
   have hle : d.withT d.Y ≤ (d.withT d.Y).comap (MulAut.conj g).toMonoidHom := by
-    refine sup_le (fun y hy => mem_sup_left ((mem_normalizer_iff.1 hgY y).1 hy)) ?_
+    refine sup_le (fun y hy => Subgroup.mem_sup_left ((mem_normalizer_iff.1 hgY y).1 hy)) ?_
     rw [zpowers_le]
     change g * d.t * g⁻¹ ∈ d.withT d.Y
     rw [hgt]
-    exact mem_sup_right (mem_zpowers _)
+    exact Subgroup.mem_sup_right (mem_zpowers _)
   exact mem_normalizer_fintype fun x hx => hle hx
 
 end Data.Hyp
@@ -225,7 +222,7 @@ theorem normalizer_withT_Y_le_normalizer_Y
   intro g hg
   have hE : d.Y.map (MulAut.conj g).toMonoidHom ≤ d.withT d.Y := by
     rintro _ ⟨x, hx, rfl⟩
-    exact (mem_normalizer_iff.1 hg x).1 (mem_sup_left hx)
+    exact (mem_normalizer_iff.1 hg x).1 (Subgroup.mem_sup_left hx)
   have hsq : ∀ x ∈ d.Y.map (MulAut.conj g).toMonoidHom, x * x = 1 := by
     rintro _ ⟨x, hx, rfl⟩
     change g * x * g⁻¹ * (g * x * g⁻¹) = 1

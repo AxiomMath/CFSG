@@ -5,6 +5,9 @@ public import CFSG.Quasithin.Background.F1Models
 public import CFSG.Quasithin.Vol2.Ch10SecQ4A14
 public import CFSG.Quasithin.Vol2.Ch10SecQ4A23
 public import CFSG.Quasithin.Vol2.Ch10SecQ4NQ1
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Basic_2
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -20,7 +23,7 @@ theorem fitting_facts {Y : Type} [Group Y] [Finite Y] {X : Subgroup Y} (h : Vol2
   obtain ⟨hcase, hcommon, -⟩ := h
   have hodd : Odd (Nat.card (CFSG.fittingSubgroup ↥X)) := by
     rw [hcommon.1]
-    exact A312.odd_card_oddCore _
+    exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore _
   rcases hcase with hc | ⟨p, hp, hp3, hF, ⟨e⟩, -⟩ | ⟨hF, -, -, hprimes⟩
   · exact absurd hc.1 hnq
   · refine ⟨hF, hodd, fun h3 => ?_⟩
@@ -69,11 +72,6 @@ theorem quotTop_eq_one_iff (J : Subgroup G) (j : ↥J) :
     have : y = j := Subtype.ext hyj
     rwa [← this]
 
-omit [Finite G] in
-theorem mem_normalizer_of_normal {Y : Type*} [Group Y] {N : Subgroup Y} [N.Normal] (g : Y) :
-    g ∈ Subgroup.normalizer (N : Set Y) :=
-  (Subgroup.normalizer_eq_top_iff (H := N)).mpr inferInstance ▸ Subgroup.mem_top g
-
 variable {T L I : Subgroup G}
 
 theorem exists_E (h36 : Vol2Native.A36CoreForSQTKCat) (h113 : ASInputs.AS_C_1_13)
@@ -95,7 +93,7 @@ theorem exists_E (h36 : Vol2Native.A36CoreForSQTKCat) (h113 : ASInputs.AS_C_1_13
   have hTK := C10E4.T1_le_normalizer_of_isLi h37 h38 hyp hK
   have hQT : pCoreOf 2 J ≤ Ch10.T1 T L :=
     (EscapingLocal.pCoreOf_le_of_isSylowTwoOf
-      (A312.isSylowTwoOf_inf_of_subnormal (subnormal_of_mem_cComp hJ) hsyl)).trans inf_le_left
+      (L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp hJ) hsyl)).trans inf_le_left
   have hQK := hQT.trans hTK
   have hTs := C10E4.isSylowTwoOf_sup hsyl (hKJ.trans hJX)
   have hZ := C10E4.blockZ_eq_bot_of_c113 h113 hTs hTK hKs hKa
@@ -111,7 +109,7 @@ theorem exists_E (h36 : Vol2Native.A36CoreForSQTKCat) (h113 : ASInputs.AS_C_1_13
     rw [hzb, ← map_mul]
     have : (⟨z, hKJ hzK⟩ : ↥J) * ⟨z, hKJ hzK⟩ = 1 := Subtype.ext hz2
     rw [this, map_one]
-  have hzbN : zb ∈ Subgroup.normalizer (F : Set _) := mem_normalizer_of_normal zb
+  have hzbN : zb ∈ Subgroup.normalizer (F : Set _) := Monster.Existence.StdOdd.mem_normalizer_of_normal zb
   have hne : ∃ f ∈ F, ⁅f, zb⁆ ≠ 1 := by
     by_contra hcon
     push Not at hcon
@@ -159,11 +157,11 @@ theorem exists_E (h36 : Vol2Native.A36CoreForSQTKCat) (h113 : ASInputs.AS_C_1_13
     have hyC : y ∈ Cb := (Subgroup.zpowers_le.mpr hzbC) hy
     rw [commutatorElement_def]
     exact Cb.mul_mem (hCbn.conj_mem y hyC f) (Cb.inv_mem hyC)
-  have hEF : ⁅F, Subgroup.zpowers zb⁆ ≤ F := commutator_zpowers_le hzbN
+  have hEF : ⁅F, Subgroup.zpowers zb⁆ ≤ F := commutator_zpowers_le_self hzbN
   have hzbz : Subgroup.zpowers zb ≤ Subgroup.normalizer (Subgroup.zpowers zb : Set _) :=
     Subgroup.le_normalizer
   refine ⟨⁅F, Subgroup.zpowers zb⁆, ?_, ?_, ?_, commutator_zpowers_idem hFodd hzb2 hzbN,
-    SecA.le_normalizer_commutator (Subgroup.zpowers_le.mpr hzbN) hzbz (Subgroup.mem_zpowers zb),
+    A5.le_normalizer_commutator (Subgroup.zpowers_le.mpr hzbN) hzbz (Subgroup.mem_zpowers zb),
     fun k hk => ?_, fun e he => ?_⟩
   · obtain ⟨f, hf, hfz⟩ := hne
     intro hb
@@ -184,7 +182,7 @@ theorem exists_E (h36 : Vol2Native.A36CoreForSQTKCat) (h113 : ASInputs.AS_C_1_13
         show quotTop J k * quotTop J ⟨z, hKJ hzK⟩ = quotTop J ⟨z, hKJ hzK⟩ * quotTop J k
         rw [← map_mul, ← map_mul, hc]
       exact (hc'.zpow_right n).eq.symm
-    exact SecA.le_normalizer_commutator (Subgroup.zpowers_le.mpr (mem_normalizer_of_normal _))
+    exact A5.le_normalizer_commutator (Subgroup.zpowers_le.mpr (Monster.Existence.StdOdd.mem_normalizer_of_normal _))
       (Subgroup.zpowers_le.mpr (Subgroup.centralizer_le_normalizer _ hkz))
       (Subgroup.mem_zpowers _)
   · obtain ⟨c, hc, hce⟩ := Subgroup.mem_map.mp (hEC he)

@@ -5,6 +5,8 @@ public import CFSG.GH74.GLS.Bg.TwoGroups.L26B
 public import CFSG.GH74.GLS.Bg.TwoGroups.L26K2
 public import CFSG.GH74.GLS.Bg.TwoGroups.L26K3
 public import CFSG.GH74.GLS.Bg.TwoGroups.L26S
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -180,14 +182,14 @@ theorem iv2_2_7 : IV2_2_7 := by
     decide
   have hCab : ∀ a b : T, t * a = a * t → t * b = b * t → a * b = b * a := by
     intro a b ha hb
-    have ha' : a ∈ Subgroup.centralizer ({t} : Set T) := L27.mem_cent.mpr ha
-    have hb' : b ∈ Subgroup.centralizer ({t} : Set T) := L27.mem_cent.mpr hb
+    have ha' : a ∈ Subgroup.centralizer ({t} : Set T) := sixK_mem_cent_iff.mpr ha
+    have hb' : b ∈ Subgroup.centralizer ({t} : Set T) := sixK_mem_cent_iff.mpr hb
     have h1 : e (⟨a, ha'⟩ * ⟨b, hb'⟩) = e (⟨b, hb'⟩ * ⟨a, ha'⟩) := by
       rw [map_mul, map_mul, mul_comm]
     exact congrArg Subtype.val (e.injective h1)
   have hC2 : ∀ c : T, t * c = c * t → c * c = 1 := by
     intro c hc
-    have hc' : c ∈ Subgroup.centralizer ({t} : Set T) := L27.mem_cent.mpr hc
+    have hc' : c ∈ Subgroup.centralizer ({t} : Set T) := sixK_mem_cent_iff.mpr hc
     have h1 : (⟨c, hc'⟩ : ↥(Subgroup.centralizer ({t} : Set T))) * ⟨c, hc'⟩ = 1 := by
       apply e.injective
       rw [map_mul, map_one]

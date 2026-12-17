@@ -80,7 +80,7 @@ theorem wp2_eq : CFSG.KBRoute.XGRuP2.T1.words =
 
 theorem card_P2 : Finite (PG ruSub2.length ruRels2) ∧
     Nat.card (PG ruSub2.length ruRels2) ≤ 344064 := by
-  have t := CertificateChecks.KernelMiscCoset.XGRuP2.t1
+  have t := CFSG.KBRoute.XGRuP2.t1
   unfold CFSG.KBRoute.XGRuP2.T1.ok at t
   obtain ⟨fi, ix⟩ := genSub_index_le_of_tableOk _ p2_eq t (by decide) CFSG.KBRoute.XGRuP2.top _
     wp2_eq

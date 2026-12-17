@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.StandardType.GGQTwoDOrthStdAux
 public import CFSG.LocalAnalysis.StandardType.GGQTwoDOrthIdentDefs
 public import CFSG.LocalAnalysis.StandardType.GGQTwoDOrthWin
 public import CFSG.LocalAnalysis.StandardType.GGQTwoDOrthNormIso
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.LocalAnalysis.StandardType.GGOrthFrameModelAux
 
 public section
 
@@ -133,16 +135,16 @@ theorem qtwoOrth_std_torus (hF : Nat.card Φ.F = 2) (m : ℕ) (hm : 3 ≤ m) (hr
     intro a b
     apply le_antisymm
     · rintro g ⟨f, hf, rfl⟩
-      have hf' : f a = f b := (qtwoOrthStd_mem_reflFixedCoord_iff f).mp hf
-      rw [qtwoOrthStd_mem_reflFixedCoord_iff]
+      have hf' : f a = f b := (OrthTorus.ggOFM_mem_reflFixedCoord_iff f).mp hf
+      rw [OrthTorus.ggOFM_mem_reflFixedCoord_iff]
       change f (e (Fin.cast hr a)) = f (e (Fin.cast hr b))
       rw [h_e_cast a, h_e_cast b]
       exact hf'
     · intro g hg
       have hg' : g (Fin.cast hr a) = g (Fin.cast hr b) :=
-        (qtwoOrthStd_mem_reflFixedCoord_iff g).mp hg
+        (OrthTorus.ggOFM_mem_reflFixedCoord_iff g).mp hg
       refine Subgroup.mem_map.mpr ⟨fun k => g (Fin.cast hr k), ?_, ?_⟩
-      · rw [qtwoOrthStd_mem_reflFixedCoord_iff]
+      · rw [OrthTorus.ggOFM_mem_reflFixedCoord_iff]
         exact hg'
       · funext i
         change g (Fin.cast hr (e i)) = g i
@@ -199,7 +201,7 @@ theorem qtwoOrth_std_torus (hF : Nat.card Φ.F = 2) (m : ℕ) (hm : 3 ≤ m) (hr
     rw [OrthFrameCore.rank1,
       ggOTwoPrime_map_of_injective _ (LinearEquiv.autCongr χ).injective,
       Subgroup.map_inf _ _ _ (LinearEquiv.autCongr χ).injective,
-      qtwoOrthStd_map_centralizer (LinearEquiv.autCongr χ) (Φ.fixTorus x), hder]
+      map_centralizer_of_equiv (LinearEquiv.autCongr χ) (Φ.fixTorus x), hder]
   have hrank2_key : ∀ x y : OmPlusIdx Φ.r,
       (Φ.rank2 x y).map (LinearEquiv.autCongr χ).toMonoidHom =
         ggOTwoPrime (orthDerived (Qn E₀ (m + 1)) ⊓ Subgroup.centralizer
@@ -210,7 +212,7 @@ theorem qtwoOrth_std_torus (hF : Nat.card Φ.F = 2) (m : ℕ) (hm : 3 ≤ m) (hr
     rw [OrthFrameCore.rank2,
       ggOTwoPrime_map_of_injective _ (LinearEquiv.autCongr χ).injective,
       Subgroup.map_inf _ _ _ (LinearEquiv.autCongr χ).injective,
-      qtwoOrthStd_map_centralizer (LinearEquiv.autCongr χ) (Φ.fixTorus x ⊓ Φ.fixTorus y), hder]
+      map_centralizer_of_equiv (LinearEquiv.autCongr χ) (Φ.fixTorus x ⊓ Φ.fixTorus y), hder]
   have hrank1_untw : ∀ (a b : Fin Φ.r) (hab : a < b), b.val = a.val + 1 →
       (Φ.rank1 (⟨(a, b), hab⟩, false)).map (LinearEquiv.autCongr χ).toMonoidHom =
         (qtwoStdWin (F := Φ.F) (K := K) m a.val 2 (by omega)).range := by

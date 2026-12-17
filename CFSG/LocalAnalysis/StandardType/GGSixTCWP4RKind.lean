@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixTCWP4RSet
 public import CFSG.LocalAnalysis.StandardType.GGSixTCWP4RLabel
 public import CFSG.LocalAnalysis.StandardType.GGSixTCWP4RSimple
 public import CFSG.LocalAnalysis.StandardType.GGSixTCWP4ROrbLen
+import CFSG.Mathlib.RingTheory.FilteredAlgebra.Basic
 
 public section
 
@@ -68,14 +69,6 @@ theorem gk_zipWith_eq_range (f : ℤ → List ℤ → ℤ) (cs : List ℤ) (vs :
     simp only [List.getElem_zipWith, List.getElem_map, List.getElem_range]
     rw [List.getD_eq_getElem _ _ hk, List.getD_eq_getElem _ _ hk']
 
-theorem gk_list_sum_range (g : ℕ → ℤ) (m : ℕ) :
-    ((List.range m).map g).sum = ∑ k ∈ Finset.range m, g k := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    rw [List.range_succ, List.map_append, List.sum_append, ih, Finset.sum_range_succ]
-    simp
-
 theorem gk_mem_zipWith_smul : ∀ (cs : List ℤ) (vs : List (List ℤ)) (x : List ℤ),
     x ∈ List.zipWith (fun c v => v.map fun y => c * y) cs vs →
       ∃ v ∈ vs, x.length = v.length := by
@@ -126,7 +119,7 @@ theorem gk_lincomb_getD (n : ℕ) (cs : List ℤ) (vs : List (List ℤ)) (hlen :
   have hacc : j < (List.replicate n (0 : ℤ)).length := by simpa using hj
   unfold tcrLincomb
   rw [gk_fold_zipWith_getD j _ _ hx hacc, gk_zipWith_smul_getD,
-    gk_zipWith_eq_range (fun c v => c * v.getD j 0) cs vs hlen, gk_list_sum_range]
+    gk_zipWith_eq_range (fun c v => c * v.getD j 0) cs vs hlen, sum_range_map]
   simp [hj]
 
 @[expose] def gkVec {n : ℕ} (L : List ℤ) : Fin n → ℤ := fun j => L.getD j.val 0
@@ -306,16 +299,6 @@ end Aux
 section Kind
 
 variable {τ : Tag} {S : TcrSys}
-
-theorem twistInner_congr {Ψ : Set (Fin τ.rank → ℤ)}
-    {σ σ' : (Fin τ.rank → ℤ) → (Fin τ.rank → ℤ)} (h : ∀ γ ∈ Ψ, σ γ = σ' γ) :
-    twistInner Ψ σ ↔ twistInner Ψ σ' := by
-  unfold twistInner
-  constructor
-  · rintro ⟨w, hw, hσ⟩
-    exact ⟨w, hw, fun γ hγ => (h γ hγ).symm.trans (hσ γ hγ)⟩
-  · rintro ⟨w, hw, hσ⟩
-    exact ⟨w, hw, fun γ hγ => (h γ hγ).trans (hσ γ hγ)⟩
 
 theorem gk_move_claim
     (hG : TcrGood τ S) (psi : List ℕ) (hlt : ∀ i ∈ psi, i < S.tcrN) :

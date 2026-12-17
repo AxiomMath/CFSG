@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.RAVBounds
 public import CFSG.Quasithin.Background.B3Four3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -114,10 +115,6 @@ theorem isFlagSpace_gmap {H T : Subgroup (Gp n)} {i : ℕ} {W : Subgroup (Mod.V 
       rwa [hC] at h1'
     · rwa [card_gmap]
 
-theorem rAV_conjAut {W : Type*} [CommGroup W] (g : MulAut W) (A : Subgroup (MulAut W)) :
-    rAV (B1.conjAut g A) = rAV A :=
-  CFSG.Quasithin.RAV.rAV_conjAut g A
-
 theorem conjAut_inj {W : Type*} [CommGroup W] (g : MulAut W) {A B : Subgroup (MulAut W)} :
     B1.conjAut g A = B1.conjAut g B ↔ A = B :=
   ⟨fun h => le_antisymm (B1.conjAut_le_iff.1 h.le) (B1.conjAut_le_iff.1 h.ge), congrArg _⟩
@@ -152,7 +149,7 @@ theorem isStrong_conjAut_iff {W : Type*} [CommGroup W] [Finite W] {X : Subgroup 
   have key : ∀ δ : MulAut W, δ ∈ X → ∀ B : Subgroup (MulAut W),
       IsStrongFFStarOffender X B → IsStrongFFStarOffender X (B1.conjAut δ B) := by
     intro δ hδ B hB
-    exact ⟨B1.isFFStarOffender_conjAut hB.1 hδ, by rw [rAV_conjAut]; exact hB.2⟩
+    exact ⟨B1.isFFStarOffender_conjAut hB.1 hδ, by rw [RAV.rAV_conjAut]; exact hB.2⟩
   refine ⟨fun h => ?_, key γ hγ A⟩
   have h1 := key γ⁻¹ (X.inv_mem hγ) _ h
   rwa [B1.conjAut_inv_conjAut] at h1
@@ -169,7 +166,7 @@ theorem normal_subgroupOf_iff {G : Type*} [Group G] {J Y : Subgroup G} (hJY : J 
   · intro hN x hx j hj
     have h := hN.conj_mem ⟨j, hJY hj⟩ (Subgroup.mem_subgroupOf.2 hj) ⟨x, hx⟩
     exact Subgroup.mem_subgroupOf.1 h
-  · exact normal_subgroupOf_of_conj
+  · exact normal_subgroupOf_of_forall_conj
 
 theorem normal_conjAut {W : Type*} [CommGroup W] (γ : MulAut W) {J Y : Subgroup (MulAut W)}
     (hJY : J ≤ Y) (h : (J.subgroupOf Y).Normal) :
@@ -410,10 +407,6 @@ theorem ffJP_conjAut {W : Type*} [CommGroup W] {X : Subgroup (MulAut W)}
   have h := ffJP_conjAut_le hP (X.inv_mem hγ) (B1.conjAut γ Y)
   rw [B1.conjAut_inv_conjAut] at h
   exact (conjAut_le_iff_le_inv γ _ _).2 h
-
-theorem ffJP_le {W : Type*} [CommGroup W] (P : Set (Subgroup (MulAut W))) (Y : Subgroup (MulAut W)) :
-    ffJP P Y ≤ Y :=
-  iSup_le fun _ => iSup_le fun _ => iSup_le fun h => h
 
 @[expose] def IsSylow2In {G : Type*} [Group G] (H T : Subgroup G) : Prop :=
   T ≤ H ∧ IsPGroup 2 T ∧ ¬ 2 ∣ (T.subgroupOf H).index

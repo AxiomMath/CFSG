@@ -94,7 +94,7 @@ theorem burnsideSp4H_exists_vec_eq (h : PUHyp M T L)
     (hrel : (Qv _ μ).relIndex (ZM (puAmalgam h.le) (baseA _)) = Fintype.card F) :
     ∀ v ∈ MSP.perp p, ∃ u : ↥(Uq M T L), (u : G) ∈ S33.pre h.le (Qv _ μ) ∧ c.vec u = v := by
   have h20 := h.hyp20
-  have hKM : L ⊔ pCoreOf 2 M ≤ M := sup_le h.L_le (pCoreOf_le' M)
+  have hKM : L ⊔ pCoreOf 2 M ≤ M := sup_le h.L_le (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M)
   have hAV : L ⊔ pCoreOf 2 M ≤ Subgroup.normalizer (Uq M T L : Set G) :=
     hKM.trans (le_normalizer_Uq h.le_normalizer)
   have hHS : ∀ u : ↥(Uq M T L), (u : G) ∈ S33.pre h.le (Qv _ μ) → c.vec u ∈ MSP.perp p := by
@@ -146,11 +146,11 @@ theorem burnsideSp4H_mem_xPoint_of_psub (h : PUHyp M T L) (hU : S34F.IsSp4UEven 
     (hsurj : ∀ v ∈ MSP.perp p, ∃ u : ↥(Uq M T L), (u : G) ∈ S33.pre h.le (Qv _ μ) ∧ c.vec u = v)
     {γ δ : Vtx (puAmalgam h.le)} (hμγ : (puAmalgam h.le).treeGraph.Adj μ γ)
     (hγδ : (puAmalgam h.le).treeGraph.Adj γ δ) (z₀ : ↥(L ⊔ pCoreOf 2 M))
-    (hz : (puAmalgam h.le).ofA ⟨z₀, sup_le h.L_le (pCoreOf_le' M) z₀.2⟩ ∈
+    (hz : (puAmalgam h.le).ofA ⟨z₀, sup_le h.L_le (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M) z₀.2⟩ ∈
       burnsideSp4A_psub h γ δ) :
     φ z₀ ∈ MSP.xPoint p := by
   have h20 := h.hyp20
-  have hKM : L ⊔ pCoreOf 2 M ≤ M := sup_le h.L_le (pCoreOf_le' M)
+  have hKM : L ⊔ pCoreOf 2 M ≤ M := sup_le h.L_le (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M)
   have hAV : L ⊔ pCoreOf 2 M ≤ Subgroup.normalizer (Uq M T L : Set G) :=
     hKM.trans (le_normalizer_Uq h.le_normalizer)
   have hδM : IsMVtx _ δ := by
@@ -224,7 +224,7 @@ theorem burnsideSp4H_map_pre_zstar_le_xPoint (h : PUHyp M T L) (hU : S34F.IsSp4U
     ((S33.pre h.le (burnsideSp4A_zstar h μ)).subgroupOf (L ⊔ pCoreOf 2 M)).map φ ≤
       MSP.xPoint p := by
   obtain ⟨c⟩ := MSP.nonempty_natCoord hφ
-  have hKM : L ⊔ pCoreOf 2 M ≤ M := sup_le h.L_le (pCoreOf_le' M)
+  have hKM : L ⊔ pCoreOf 2 M ≤ M := sup_le h.L_le (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M)
   have hμK := pre_zm_le_flat_sp h hU hc hμβ
   have hsurj := burnsideSp4H_exists_vec_eq h hc c hp hpe hrel
   obtain ⟨-, -, -, -, hEim⟩ := S33.pre_zm_props h hc

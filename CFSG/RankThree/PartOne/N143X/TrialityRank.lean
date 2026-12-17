@@ -9,6 +9,8 @@ public import CFSG.RankThree.PartOne.KE.FamilyArith
 public import CFSG.RankThree.Chevalley.SteinbergCDTrialityTwelveTorus
 public import CFSG.LieType.Chevalley.OddExceptionalOuterTwoRank
 public import CFSG.RankThree.PartOne.KF.G2Torus
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -21,7 +23,7 @@ namespace CFSG.RankThree.PartOne.N143X
 
 theorem charP_algebraicClosure_two {K : Type} [Field K] [Finite K] {g : ℕ}
     (hK : Nat.card K = 2 ^ g) : CharP (AlgebraicClosure K) 2 := by
-  have : CharP K 2 := charP_two_of_card hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   exact charP_of_injective_algebraMap (algebraMap K (AlgebraicClosure K)).injective 2
 
 section Frame
@@ -77,7 +79,7 @@ theorem card_le_sq_of_qplus
     [IsAlgClosure K L] [CharP L ℓ] {E : Subgroup (graphFixedRootGroup TwistTag.D4 K σ.toRingHom)}
     (hE : ∀ x ∈ E, x ^ p = 1) : Nat.card E ≤ p ^ 2 := by
   obtain ⟨g0, -, -, -, hconj⟩ := d4Q_frame hf K hK σ hσ hp hp3 hpq L
-  have hP : IsPGroup p E := isPGroup_of_pow_eq_one hE
+  have hP : IsPGroup p E := HardMathSupport.Curtis.NaturalModuleCensus.AltIb.isPGroup_of_pow_eq_one hE
   obtain ⟨c, hc⟩ := hconj E hP
   have : IsAlgClosed L := IsAlgClosure.isAlgClosed K
   have hT := d4Q_twistedTorus (L := L) (iterateFrobenius L ℓ f)
@@ -95,7 +97,7 @@ theorem card_le_sq_of_threeSix
     [IsAlgClosure K L] [CharP L ℓ] {E : Subgroup (graphFixedRootGroup TwistTag.D4 K σ.toRingHom)}
     (hE : ∀ x ∈ E, x ^ p = 1) : Nat.card E ≤ p ^ 2 := by
   obtain ⟨n, hn, w, hnW, hw, g0, -, -, -, hconj⟩ := d4T36_frame hf K hK σ hσ hε hp hp3 hpd L
-  have hP : IsPGroup p E := isPGroup_of_pow_eq_one hE
+  have hP : IsPGroup p E := HardMathSupport.Curtis.NaturalModuleCensus.AltIb.isPGroup_of_pow_eq_one hE
   obtain ⟨c, hc⟩ := hconj E hP
   have : IsAlgClosed L := IsAlgClosure.isAlgClosed K
   have hT := twistedTorus_D4_eq_map_of_weylImage (iterateFrobenius L ℓ f) hn w hnW (d4T36M ε) hw
@@ -135,7 +137,7 @@ theorem false_of_pow_three_twelve
     (hcard : Nat.card E = p ^ 3) : False := by
   obtain ⟨T, -, -, hall⟩ := triality_cyclotomic_twelve_torus_and_prime_centralizers hℓ hf K hK σ hσ
   obtain ⟨-, hcyc, -⟩ := hall p hp hp3 hpd
-  have hP : IsPGroup p E := isPGroup_of_pow_eq_one hE
+  have hP : IsPGroup p E := HardMathSupport.Curtis.NaturalModuleCensus.AltIb.isPGroup_of_pow_eq_one hE
   have : IsCyclic E := hcyc E hP
   exact false_of_pow_three_of_isCyclic hp hE hcard
 

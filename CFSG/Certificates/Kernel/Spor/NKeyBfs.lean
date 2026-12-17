@@ -4,6 +4,8 @@ public import CFSG.Certificates.Kernel.Spor.BfsReplay
 public import CFSG.Certificates.Kernel.Spor.RawOrbEval
 public import CFSG.Certificates.Kernel.Spor.Loops
 public import Std.Data.HashSet.Lemmas
+import CFSG.Init.Data.List.Control
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -355,7 +357,7 @@ theorem runC_succ (f : Nat → Nat → Nat → Nat) (k len h cur : Nat) :
     runC f k (len + 1) h cur = runC f k len (h + 1) (foldUp k (fun l cur => f h l cur) cur) := by
   change strictN (foldUp k (fun l cur => f h l cur) cur)
     (fun c' => strictN (Nat.succ h) (fun h' => runC f k len h' c')) = _
-  rw [CFSG.KS.Raw.Orb.strictN_eq, CFSG.KS.Raw.Orb.strictN_eq]
+  rw [QMdlK.strictN_q, QMdlK.strictN_q]
 
 theorem foldUp_curE {f : Nat → Nat → Nat → Nat} {k : Nat} (c0 h : Nat) :
     foldUp k (fun l cur => f h l cur) (curE f k c0 (k * h)) = curE f k c0 (k * h + k) := by

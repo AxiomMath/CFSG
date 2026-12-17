@@ -86,7 +86,10 @@ theorem pr_ok : pairsOK NW NT sep (wvo.map fun e => (e.1, e.2.1)) = true :=
   pairsOK_of_R Ck.sv_t Ck.prR_t
 
 theorem pd_ok : prodOK NW NT ow = true := by
-  refine prodOK_of_planes (Nat.eq_of_beq_eq_true Ck.pdz_t) fun k hk => ?_
+  have hz' := Ck.pdz_t
+  unfold pdz at hz'
+  have hz := Nat.eq_of_beq_eq_true hz'
+  refine prodOK_of_planes (ws := ow) hz fun k hk => ?_
   have h : pdk k = true := by
     interval_cases k
     · exact Ck.pd0_t

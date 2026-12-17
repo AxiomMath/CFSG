@@ -7,6 +7,7 @@ public import CFSG.Quasithin.Background.F7TwoInvAutWrap
 public import CFSG.Quasithin.Background.SmithB45U3Nat
 public import CFSG.Quasithin.H13.KG14726Elim
 public import CFSG.Quasithin.Recognition.Stroth.Str86CaseIIaEquality
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -42,7 +43,7 @@ theorem str86_atom_action_perfect {L1 L2 S : Subgroup G} {k : ℕ}
     intro q hq
     rw [MonoidHom.mem_ker]
     have hqQ1 : (q : G) ∈ Q1 L1 L2 S := by
-      have := (F1.mem_pCore_iff_coe (H := H) q).mp hq
+      have := (A38c8.mem_pCore_iff_coe' (N := H) q).mp hq
       rwa [hpCoreH] at this
     have hqC : (q : G) ∈ Subgroup.centralizer (N : Set G) := hQ1N hqQ1
     ext n
@@ -111,7 +112,7 @@ theorem str86_atom_center_quotient {L1 L2 S : Subgroup G}
     intro q hq
     rw [MonoidHom.mem_ker]
     have hqQ1 : (q : G) ∈ Q1 L1 L2 S := by
-      have := (F1.mem_pCore_iff_coe (H := H) q).mp hq
+      have := (A38c8.mem_pCore_iff_coe' (N := H) q).mp hq
       rwa [hpCoreH] at this
     have hqC : (q : G) ∈ Subgroup.centralizer (N : Set G) := hQ1N hqQ1
     ext n
@@ -214,7 +215,7 @@ theorem str86_atom_center_quotient {L1 L2 S : Subgroup G}
       CFSG.Quasithin.F6.InspRest.exists_noncomm_statedProj
         (StatedSU 3 (2 ^ k) F) hSUq.1 hsimplePSU
     have hZbot : Subgroup.center (StatedProj (StatedSU 3 (2 ^ k) F)) = ⊥ :=
-      CFSG.Quasithin.F7Two.center_eq_bot_of_isSimpleGroup hsimplePSU hncPSU
+      sd_center_eq_bot_of_simple hsimplePSU hncPSU
     let e2 : oTwoQuot ↥L1 ⧸ Subgroup.center (oTwoQuot ↥L1) ≃*
         StatedProj (StatedSU 3 (2 ^ k) F) :=
       (QuotientGroup.congr (Subgroup.center (oTwoQuot ↥L1))

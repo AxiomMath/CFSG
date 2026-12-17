@@ -34,18 +34,6 @@ theorem exists_conj_piR (hH : centralizer ({t} : Set G) ≤ normalizer (L : Set 
 
 end Aut
 
-private theorem mulEquiv_mem_center_iff {A B : Type*} [Group A] [Group B] (ψ : A ≃* B) (x : A) :
-    ψ x ∈ center B ↔ x ∈ center A := by
-  simp only [Subgroup.mem_center_iff]
-  constructor
-  · intro hx g
-    apply ψ.injective
-    rw [map_mul, map_mul]
-    exact hx (ψ g)
-  · intro hx g
-    obtain ⟨g', rfl⟩ := ψ.surjective g
-    rw [← map_mul, ← map_mul, hx g']
-
 section Model
 
 variable {G : Type} [Group G] [Finite G] {L E : Subgroup G} {t : G}
@@ -117,7 +105,7 @@ theorem exists_e0 (ψ : ↥L ≃* Cd) :
     ext x
     rw [MonoidHom.mem_ker]
     show piP (ψ x) = 1 ↔ _
-    rw [← MonoidHom.mem_ker, ker_piP, mulEquiv_mem_center_iff]
+    rw [← MonoidHom.mem_ker, ker_piP, mem_center_iff_equiv]
   exact ⟨(QuotientGroup.quotientMulEquivOfEq hker.symm).trans
     (QuotientGroup.quotientKerEquivOfSurjective f hf), fun x => rfl⟩
 

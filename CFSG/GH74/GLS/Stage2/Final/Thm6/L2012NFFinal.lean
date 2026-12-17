@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Final.Thm6.L2012NFB
 public import CFSG.GH74.GLS.Stage2.Final.Thm6.L2012NFQ9
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -53,9 +55,9 @@ theorem z_mem_of_KA {K : Subgroup G} {L : Subgroup (CentralizerBar z)} (hz2 : z 
     exact (OddCore z).inv_mem ((OddCore z).mul_mem haA haA)
   have hkk1 : k * k = 1 := hKA _ (K.mul_mem hkK hkK) hkk
   have haa1 : a * a = 1 := by rw [hkk1, one_mul] at hsq; exact hsq
-  have hodda : Odd (orderOf a) := CFSG.GH74.GLS.Stage2.Final.Thm6.L20.odd_orderOf_of_mem_pPrimeCoreOf
-    (F := Cen z) haA
-  have ha1 : a = 1 := eq_one_of_sq_odd_nf haa1 hodda
+  have hodda : Odd (orderOf a) := LU.Local.odd_orderOf_pPrimeCoreOf
+    (X := Cen z) haA
+  have ha1 : a = 1 := eq_one_of_mul_self_of_odd_orderOf haa1 hodda
   rw [hz, ha1, mul_one]
   exact hkK
 
@@ -126,7 +128,7 @@ theorem NFCtx.nrm_K₁ (h : NFCtx G z S ε q L₁ L₂ K₁ K₂) (hKA₁ : ∀ 
     have hPE : P ≤ Em (Cen z) := h.comp.perfect P hPC hPperf
     have hkP : t * k * t⁻¹ ∈ P := ⟨k, hk, rfl⟩
     have hk'E : t * k * t⁻¹ ∈ K₁ ⊔ K₂ := h.comp.layer ▸ hPE hkP
-    obtain ⟨a, ha, b, hb, hab⟩ := mem_sup_of_commute h.comp.comm hk'E
+    obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_of_mem_sup_of_comm h.comp.comm hk'E
     have hkb : toBar z ⟨k, h.comp.le₁ hk⟩ ∈ L₁ := by
       have : toBar z ⟨k, h.comp.le₁ hk⟩ ∈ barOf z K₁ := bar_mem_barOf_iff.2 ⟨k, h.comp.le₁ hk, hk, rfl⟩
       rwa [h.comp.bar₁] at this
@@ -251,14 +253,6 @@ theorem hasSL2Model_of_equiv' {A B : Type} [Group A] [Group B] (e : A ≃* B) {P
     (h : HasSL2Model B P) : HasSL2Model A P := by
   obtain ⟨F', iF, fF, hP, ⟨e'⟩⟩ := h
   exact ⟨F', iF, fF, hP, ⟨e.trans e'⟩⟩
-
-theorem odd_card_OddCore (z : G) : Odd (Nat.card ↥(OddCore z)) := by
-  have h1 : Odd (Nat.card ↥(pPrimeCore 2 ↥(Cen z))) :=
-    Nat.coprime_two_left.mp (pPrimeCore_coprime_card (p := 2) (G := ↥(Cen z)))
-  have h2 : Nat.card ↥(OddCore z) = Nat.card ↥(pPrimeCore 2 ↥(Cen z)) :=
-    Subgroup.card_map_of_injective (Cen z).subtype_injective
-  rw [h2]
-  exact h1
 
 omit [Finite G] in
 theorem KA_of_inj {K : Subgroup G} (hKC : K ≤ Cen z)

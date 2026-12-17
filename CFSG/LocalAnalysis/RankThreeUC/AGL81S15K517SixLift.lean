@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.S3AmalgamBound.RankTwoCoverLift
 public import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.LieType.SeitzGeneration.ExcPlanePair
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -180,7 +181,7 @@ theorem two_le_pRank_three_of_commuting_images {q : G →* Q} (hq : q.ker ≤ Su
       rw [hqw1, one_zpow] at hqv
       exact ha1 hqv
   have hcard : Nat.card (Subgroup.closure ({w, v} : Set G)) = 3 ^ 2 :=
-    CFSG.LieType.SeitzGeneration.card_closure_pair_sq Nat.prime_three hcomm hwo hvo hind
+    card_closure_pair_sq Nat.prime_three hcomm hwo hvo hind
   have hE : CFSG.Open.IsElemAbelian 3 (Subgroup.closure ({w, v} : Set G)) :=
     CFSG.LieType.SeitzGeneration.isElemAbelian_closure_pair hcomm
       (by rw [← hwo]; exact pow_orderOf_eq_one w) hv3

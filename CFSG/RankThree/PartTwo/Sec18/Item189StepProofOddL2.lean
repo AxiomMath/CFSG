@@ -5,6 +5,9 @@ public import CFSG.RankThree.PartOne.KC.EvenSymplecticSL2Automorphisms
 import CFSG.RankThree.LocalRank.ThetaCoreQuotients
 import CFSG.RankThree.PartTwo.Sec4.ProjSLEquiv
 import CFSG.RankThree.PartTwo.Sec18.Item189StepsProof
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.Module.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -40,31 +43,6 @@ theorem eq_one_of_mulVec_eq_of_det_ne189 {t : Matrix (Fin 2) (Fin 2) F} {v w : F
       t 1 0 * (v 0 * w 1 - v 1 * w 0) = 0)).resolve_right hd
   · simp only [Fin.mk_one, Fin.isValue, one_apply_eq]
     exact mul_right_cancel₀ hd (by linear_combination v 0 * hw1 - w 0 * hv1)
-
-theorem exists_eq_smul_of_det_eq_zero189 {v w : Fin 2 → F} (hv : v ≠ 0)
-    (hd : v 0 * w 1 - v 1 * w 0 = 0) : ∃ l : F, w = l • v := by
-  by_cases h0 : v 0 = 0
-  · have h1 : v 1 ≠ 0 := by
-      intro h1
-      apply hv
-      ext i
-      fin_cases i <;> simp [h0, h1]
-    refine ⟨w 1 / v 1, ?_⟩
-    ext i
-    fin_cases i
-    · simp only [Fin.zero_eta, Fin.isValue, Pi.smul_apply, smul_eq_mul, h0, mul_zero]
-      rw [h0, zero_mul, zero_sub, neg_eq_zero] at hd
-      exact (mul_eq_zero.mp hd).resolve_left h1
-    · simp only [Fin.mk_one, Fin.isValue, Pi.smul_apply, smul_eq_mul]
-      field_simp
-  · refine ⟨w 0 / v 0, ?_⟩
-    ext i
-    fin_cases i
-    · simp only [Fin.zero_eta, Fin.isValue, Pi.smul_apply, smul_eq_mul]
-      field_simp
-    · simp only [Fin.mk_one, Fin.isValue, Pi.smul_apply, smul_eq_mul]
-      field_simp
-      linear_combination hd
 
 theorem mul_self_eq_one_of_mulVec_eq189 [CharP F 2] {g : SL₂ F} {v : Fin 2 → F} (hv0 : v ≠ 0)
     (hv : (g : Matrix (Fin 2) (Fin 2) F) *ᵥ v = v) : g * g = 1 := by
@@ -127,19 +105,6 @@ theorem exists_fixed_ne_zero189 [CharP F 2] [Finite F] {T : Subgroup (SL₂ F)}
   obtain ⟨⟨v, hv⟩, hne⟩ := exists_ne (⟨0, h0⟩ : MulAction.fixedPoints T (Fin 2 → F))
   exact ⟨v, fun h => hne (Subtype.ext h), fun t ht => hv ⟨t, ht⟩⟩
 
-theorem eq_one_of_pow_three189 [Finite F] (h3 : ¬ 3 ∣ Nat.card F - 1) {l : F}
-    (hl : l ^ 3 = 1) : l = 1 := by
-  have := Fintype.ofFinite F
-  rw [Nat.card_eq_fintype_card] at h3
-  have hl0 : l ≠ 0 := by
-    rintro rfl
-    simp at hl
-  have hq := FiniteField.pow_card_sub_one_eq_one l hl0
-  have hg : Nat.gcd 3 (Fintype.card F - 1) = 1 :=
-    (Nat.coprime_comm.mp ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr h3)).symm
-  have := (pow_gcd_eq_one (a := l) (m := 3) (n := Fintype.card F - 1)).mpr ⟨hl, hq⟩
-  rwa [hg, pow_one] at this
-
 theorem eq_one_of_mem_normalizer_sl2189 [CharP F 2] [Finite F] (h3 : ¬ 3 ∣ Nat.card F - 1)
     {T : Subgroup (SL₂ F)} (hT : IsPGroup 2 T) (hT1 : T ≠ ⊥) {g : SL₂ F}
     (hg : g ∈ Subgroup.normalizer (T : Set (SL₂ F))) (hg3 : g ^ 3 = 1) : g = 1 := by
@@ -170,7 +135,7 @@ theorem eq_one_of_mem_normalizer_sl2189 [CharP F 2] [Finite F] (h3 : ¬ 3 ∣ Na
     intro t ht
     rw [Subgroup.mem_bot]
     exact Subtype.ext (eq_one_of_mulVec_eq_of_det_ne189 (hvT t ht) (hwT t ht) hd)
-  obtain ⟨l, hl⟩ := exists_eq_smul_of_det_eq_zero189 hv0 hd
+  obtain ⟨l, hl⟩ := exists_smul_of_det_eq_zero hv0 hd
   have hg3v : (g : Matrix (Fin 2) (Fin 2) F) *ᵥ ((g : Matrix (Fin 2) (Fin 2) F) *ᵥ
       ((g : Matrix (Fin 2) (Fin 2) F) *ᵥ v)) = v := by
     rw [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, ← Matrix.SpecialLinearGroup.coe_mul,
@@ -184,7 +149,7 @@ theorem eq_one_of_mem_normalizer_sl2189 [CharP F 2] [Finite F] (h3 : ¬ 3 ∣ Na
     rw [sub_eq_zero] at this
     rw [← this]
     ring
-  have hl1 := eq_one_of_pow_three189 h3 hl3
+  have hl1 := eq_one_of_pow_three_eq_one h3 hl3
   rw [hl1, one_smul] at hl
   have hgg := mul_self_eq_one_of_mulVec_eq189 hv0 hl
   calc g = g ^ 3 * (g * g)⁻¹ := by group
@@ -352,16 +317,6 @@ theorem mem_normalizer_subgroupOf189 {M H : Subgroup G} {c : G} {X : Subgroup G}
 
 end Alpha
 
-theorem not_three_dvd_two_pow_sub_one189 {n : ℕ} (hn : Odd n) : ¬ 3 ∣ 2 ^ n - 1 := by
-  obtain ⟨m, rfl⟩ := hn
-  have h4 : 4 ^ m % 3 = 1 := by
-    rw [Nat.pow_mod]
-    norm_num
-  have hpos : 1 ≤ 4 ^ m := Nat.one_le_pow _ _ (by norm_num)
-  rw [pow_succ, pow_mul]
-  norm_num
-  omega
-
 theorem step189OddL2 : Step189OddL2 := by
   intro G _ _ A M H c hset n hn ⟨e⟩
   have h := hset.toSec18H
@@ -376,7 +331,7 @@ theorem step189OddL2 : Step189OddL2 := by
   have hcard : Nat.card (GaloisField 2 n) = 2 ^ n := GaloisField.card 2 n hn0
   have h3 : ¬ 3 ∣ Nat.card (GaloisField 2 n) - 1 := by
     rw [hcard]
-    exact not_three_dvd_two_pow_sub_one189 hn
+    exact not_three_dvd_two_pow_sub_one hn
   have hZ : Subgroup.center ↥(kAlpha189 M H c) = ⊥ := by
     have hmap := center_map_equiv φ
     rw [sl2_center_eq_bot] at hmap

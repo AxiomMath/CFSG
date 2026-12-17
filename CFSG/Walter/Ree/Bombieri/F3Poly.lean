@@ -234,7 +234,7 @@ theorem decode_X : decode X = Polynomial.X :=
     · have : (2 : ℕ).testBit i = false :=
         Nat.testBit_lt_two_pow (lt_of_lt_of_le (by norm_num) (Nat.pow_le_pow_right (by norm_num) h))
       simp only [cf, X, this, Nat.zero_testBit]
-      simp [show ¬ (1 = i) by omega]
+      simp [show ¬ (i = 1) by omega]
 
 variable {R : Type*} [CommRing R] (ι : ZMod 3 →+* R) (r : R)
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.ModelFacts.PairFrameExcE6Levi
 public import CFSG.ClassicalInvolution.ModelFacts.PairFrameExcE8Class
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -28,17 +29,6 @@ theorem signCharTuple_e6SignChar {k : Type} [Field k] (δ : Fin (Tag.rank .E6) �
   simp only [signCharTuple, e6SignChar, thetaDiag, MonoidHom.coe_mk, OneHom.coe_mk, toAdd_ofAdd,
     map_zpow, h]
 
-theorem thetaDiag_neg_E6 {k : Type} [Field k] (δ : Fin (Tag.rank .E6) → ℤ) :
-    thetaDiag (-δ) (-1 : kˣ) = thetaDiag δ (-1 : kˣ) := by
-  funext i
-  have h1 : iform (-δ) (Pi.single i 1) = -iform δ (Pi.single i 1) := by
-    rw [show (-δ : Fin (Tag.rank .E6) → ℤ) = (-1 : ℤ) • δ by simp, iform_smul_left]
-    ring
-  simp only [thetaDiag, h1]
-  rcases Int.even_or_odd (iform δ (Pi.single i 1)) with he | ho
-  · rw [he.neg_one_zpow, (he.neg).neg_one_zpow]
-  · rw [ho.neg_one_zpow, (ho.neg).neg_one_zpow]
-
 end Sign
 
 section Class
@@ -62,7 +52,7 @@ theorem exists_root_of_conj_thetaDiag_E6 (hk : ringChar k ≠ 2) {a : Fin (Tag.r
   congr 1
   rw [ht (Pi.single i 1)]
   simp only [e6SignChar, MonoidHom.coe_mk, OneHom.coe_mk, toAdd_ofAdd]
-  have := iform_smul_smul t thetaE6 (t⁻¹ • (Pi.single i 1 : Fin (Tag.rank .E6) → ℤ))
+  have := CFSG.LieType.Chevalley.iform_smul t thetaE6 (t⁻¹ • (Pi.single i 1 : Fin (Tag.rank .E6) → ℤ))
   rw [smul_inv_smul] at this
   rw [this]
 
@@ -103,7 +93,7 @@ theorem exists_levi_fixed_conj_or_eq_thetaDiag_E6
     have h2 := (rootDiagUnit_conj_rootSL2 (thetaDiag δ (-1 : kˣ)) isRoot_thetaE6
       ((l : k) * 1)).1
     rw [mul_inv_eq_iff_eq_mul.2 h1] at h2
-    have h3 := uSL_injective_of_field (hinj h2)
+    have h3 := LeviE6.uSL_injective_E6 (hinj h2)
     have hl : (l : k) * 1 ≠ 0 := by simp
     have h4 : ((rootChar (thetaDiag δ (-1 : kˣ)) thetaE6 : kˣ) : k) = 1 := by
       have := mul_right_cancel₀ hl (h3.symm.trans (one_mul _).symm)

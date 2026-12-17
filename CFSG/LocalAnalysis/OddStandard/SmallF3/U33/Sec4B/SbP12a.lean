@@ -12,19 +12,6 @@ open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ lam rho tau : G}
 
-private lemma p12a_hyp_t_sq (h : Hyp G t L) : t * t = 1 := by
-  have h1 := pow_orderOf_eq_one t
-  rw [h.ord_t] at h1
-  simpa [pow_two] using h1
-
-private lemma p12a_hyp_t_not_mem_L (h : Hyp G t L) : t ∉ L := by
-  intro htL
-  have hmem : t ∈ twoCore t ⊓ L := ⟨h.mem_twoCore, htL⟩
-  rw [h.twoCore_inf, Subgroup.mem_bot] at hmem
-  have h2 : orderOf t = 1 := by rw [hmem, orderOf_one]
-  rw [h.ord_t] at h2
-  omega
-
 private lemma p12a_x1_mem_L (h : Ctx0 t L S x₁ x₂ lam rho) : x₁ ∈ L := by
   have hmem : x₁ ∈ S ⊓ L := by
     rw [h.inf_eq]
@@ -52,7 +39,7 @@ private lemma p12a_fourGrp_le_L (h : Ctx0 t L S x₁ x₂ lam rho) : fourGrp x�
   · exact (p12a_y_z_mem_L h).2
 
 omit [Finite G] in
-private lemma p12a_ctxN_le_ctxX (t tau x₁ x₂ : G) :
+public lemma p12a_ctxN_le_ctxX (t tau x₁ x₂ : G) :
     ctxN tau x₁ x₂ ≤ ctxX t tau x₁ x₂ := by
   rw [ctxN, ctxX]
   refine (Subgroup.closure_le (K := closure {t, tau, x₁ ^ 2, (x₁ * x₂) ^ 2})).mpr ?_
@@ -98,7 +85,7 @@ private lemma p12a_wreath_x1x2_sq (h : WreathRel x₁ x₂ lam) :
       show x₂ ^ 4 = 1 from by simpa [h.ord_x₂] using pow_orderOf_eq_one x₂, mul_one]
   rw [← pow_two, ← pow_mul, show (2 : ℕ) * 2 = 4 from rfl, h4]
 
-private lemma p12a_t_comm_tau (hc : Ctx4 t L S x₁ x₂ lam rho tau) : t * tau = tau * t := by
+public lemma p12a_t_comm_tau (hc : Ctx4 t L S x₁ x₂ lam rho tau) : t * tau = tau * t := by
   have h : tau ∈ invCent t := hc.le_invCent hc.tau_mem
   exact (Subgroup.mem_centralizer_singleton_iff.mp h).symm
 

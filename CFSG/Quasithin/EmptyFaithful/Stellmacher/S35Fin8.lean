@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Fin7
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -16,7 +18,7 @@ theorem inf_cenW_commW_std {d : Perm (Fin 5)} (hd : d ∈ S5T) (h1 : d ≠ 1) (h
     unfold commF zStd; decide +kernel
   have hdT : d ∈ S5TF := (mem_S5T_iff d).mp hd
   ext x
-  rw [Subgroup.mem_inf, mem_cenW, mem_zpowers_iff_of_mul_self (hdd d hdT), ← h d hdT h1 hz x,
+  rw [Subgroup.mem_inf, mem_cenW, mem_zpowers_sq (hdd d hdT), ← h d hdT h1 hz x,
     mem_S5Syl_iff]
   simp only [mem_commW_zpowers_iff]
 

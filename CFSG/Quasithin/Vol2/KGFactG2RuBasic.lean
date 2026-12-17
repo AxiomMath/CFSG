@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.KGFactG2RuInputs
 public import CFSG.Sporadic.Schreier.RuWitReps
+import CFSG.Certificates.Kernel.Spor.RawTreeDefs
 
 public noncomputable section
 
@@ -10,50 +11,9 @@ namespace CFSG.Quasithin.H13.Ch4.G2Ru
 open CFSG.Sporadic.RuSchreier CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Certificates
   CFSG.Certificates.Native CFSG.Quasithin.H13.KGRu
 
-theorem invCand_eq_foldl' (n : ℕ) (t : Array ℕ) :
-    invCand n t = (List.range n).foldl (fun r i => r.set! t[i]! i) (Array.replicate n 0) := by
-  unfold invCand
-  simp only [Id.run, Std.Legacy.Range.forIn_eq_forIn_range', List.forIn_pure_yield_eq_foldl,
-    Std.Legacy.Range.size]
-  simp only [Nat.sub_zero, Nat.add_sub_cancel, Nat.div_one, bind_pure, List.range_eq_range']
-  rfl
-
-theorem rep_invCand' {n : ℕ} {t : Array ℕ} {g : Equiv.Perm (Fin n)} (ht : Rep n t g) :
-    Rep n (invCand n t) g⁻¹ := by
-  have key : ∀ k ≤ n, ((List.range k).foldl (fun r i => r.set! t[i]! i)
-      (Array.replicate n 0)).size = n ∧ ∀ i < k, ((List.range k).foldl (fun r i => r.set! t[i]! i)
-      (Array.replicate n 0))[t[i]!]! = i := by
-    intro k
-    induction k with
-    | zero => intro _; simp
-    | succ k ih =>
-      intro hk
-      obtain ⟨hs, hi⟩ := ih (by omega)
-      rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
-      set r := (List.range k).foldl (fun r i => r.set! t[i]! i) (Array.replicate n 0)
-      have htk : t[k]! < n := ht.lt (by omega)
-      refine ⟨by rw [Array.size_set!, hs], fun i hik => ?_⟩
-      rcases Nat.lt_succ_iff_lt_or_eq.1 hik with hlt | rfl
-      · have hne : t[i]! ≠ t[k]! := by
-          intro e
-          rw [ht.apply (by omega : i < n), ht.apply (by omega : k < n)] at e
-          have := g.injective (Fin.ext e)
-          simp at this
-          omega
-        rw [Array.getElem!_set!_ne _ _ _ _ (Ne.symm hne)]
-        exact hi i hlt
-      · rw [Array.getElem!_set!_self _ _ _ (by rw [hs]; exact htk)]
-  intro x
-  obtain ⟨hs, hi⟩ := key n le_rfl
-  rw [invCand_eq_foldl']
-  have e : t[(g⁻¹ x : Fin n).val]! = x.val := by
-    rw [ht.apply (g⁻¹ x).2]
-    simp
-  rw [← e, hi _ (g⁻¹ x).2]
-
 theorem rep_ruConjA {t u : Array ℕ} {g h : Equiv.Perm (Fin 4060)} (ht : Rep 4060 t g)
     (hu : Rep 4060 u h) : Rep 4060 (ruConjA t u) (g * h * g⁻¹) :=
-  rep_compA (rep_compA ht hu) (rep_invCand' ht)
+  rep_compA (rep_compA ht hu) (ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om2.pr2_rep_invCand ht)
 
 theorem exists_of_any_eqA {l : Array (Array ℕ)} {t : Array ℕ}
     (h : (l.any fun u => eqA 4060 t u) = true) : ∃ i < l.size, eqA 4060 t l[i]! = true := by
@@ -75,9 +35,9 @@ theorem g2SElt_mem (w : List ℤ) : g2SElt w ∈ ruS :=
 theorem rep_g2CW {w : List ℤ} (hw : lettersOK 2 w = true) :
     Rep 4060 (ruCW w) (g2CElt w) := by
   have hinv : ∀ h < 2, Rep 4060 #[ruInv ruC0A, ruInv ruC1A][h]! ([ruC0, ruC1].getD h 1)⁻¹ :=
-    rep_pair_getD_inv (rep_ruInv rep_ruC0 ruBasic_check.2.2.2.2.2.2.1)
+    EvenSporadicStandard.Induction.TMemFi22Cert.rep_getD_two_inv (rep_ruInv rep_ruC0 ruBasic_check.2.2.2.2.2.2.1)
       (rep_ruInv rep_ruC1 ruBasic_check.2.2.2.2.2.2.2.1)
-  exact rep_wordA_evalSigned (k := 2) (rep_pair_getD rep_ruC0 rep_ruC1) hinv w hw
+  exact rep_wordA_evalSigned (k := 2) (EvenSporadicStandard.Induction.TMemFi22Cert.rep_getD_two rep_ruC0 rep_ruC1) hinv w hw
 
 theorem g2CElt_mem (w : List ℤ) : g2CElt w ∈ ruC := by
   refine evalSigned_mem (fun g hg => ?_) w

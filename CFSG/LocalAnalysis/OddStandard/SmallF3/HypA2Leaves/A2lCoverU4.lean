@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.HypA2Leaves.A2lCoverStated
 public import CFSG.RankThree.PartOne.SLBN.LeviSU
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 

@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartOne.N143.LieThree
 public import CFSG.RankThree.PartOne.N143.LieHigh
 public import CFSG.RankThree.PartOne.N143.LieE6
 public import CFSG.RankThree.PartTwo.Sec4.Census.Open43
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -27,18 +28,6 @@ theorem NoOddCentralCoverFor.list {P : CFSGIndex → Prop} (h : NoOddCentralCove
     OddCentralCoverList3For P :=
   fun Y _ _ hK hperf he S _ _ _ hnonab φ hφ hcent h3 h3dvd hP =>
     (h Y hK hperf he S hnonab φ hφ hcent h3 h3dvd hP).elim
-
-theorem primePower_eq_three {q : PrimePower} (h : q.card = 3) : q.p = 3 ∧ q.exponent = 1 := by
-  rw [PrimePower.card_def] at h
-  have hp : q.p ∣ 3 := by
-    have : q.p ∣ q.p ^ q.exponent := dvd_pow_self q.p q.exponent_pos.ne'
-    rw [h] at this
-    exact this
-  have hp3 : q.p = 3 := (Nat.prime_dvd_prime_iff_eq q.prime_p Nat.prime_three).1 hp
-  refine ⟨hp3, ?_⟩
-  rw [hp3] at h
-  have : (3 : ℕ) ^ q.exponent = 3 ^ 1 := by rw [h]; norm_num
-  exact Nat.pow_right_injective (by norm_num : 2 ≤ 3) this
 
 theorem oddCentralCoverList3For_lieSmall : OddCentralCoverList3For IsLieSmallIndex := by
   intro Y _ _ hK hperf he S _ _ _ hnonab φ hφ hcent h3 h3dvd ⟨i, hi, ⟨e⟩⟩

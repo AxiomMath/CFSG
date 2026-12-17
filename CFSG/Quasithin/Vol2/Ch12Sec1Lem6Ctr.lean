@@ -8,6 +8,12 @@ public meta import CFSG.LocalAnalysis.QuasithinUnique.K1.SporadicHe
 public meta import CFSG.LocalAnalysis.QuasithinUnique.K1.SporadicRu
 import all CFSG.LocalAnalysis.QuasithinUnique.K1.SporadicHe
 import all CFSG.LocalAnalysis.QuasithinUnique.K1.SporadicRu
+import Certificates.Kernel.LocalQT.Base.C4072
+import Certificates.Kernel.LocalQT.Base.C4073
+import Certificates.Kernel.LocalQT.Base.C4075
+import Certificates.Kernel.LocalQT.Base.C4076
+import Certificates.Kernel.LocalQT.Base.C4141H
+import Certificates.Kernel.LocalQT.Base.C4143H
 
 public section
 
@@ -99,7 +105,7 @@ theorem sylowCenterLeTwo_of_fusionCheck {B : List ℕ} (hB : ∀ b ∈ B, b < n)
     · right
       rw [h1]
   intro U hU c hc d hd hcc hdc hc1 hd1
-  obtain ⟨g₀, hg₀⟩ := Vol2Native.A312L.exists_conj_of_isSylowTwoOf hU hQsyl
+  obtain ⟨g₀, hg₀⟩ := L32A.C.SkPf.exists_map_conj_eq hU hQsyl
   have hmemQ : ∀ x ∈ U, g₀ * x * g₀⁻¹ ∈ Q := fun x hx => by
     rw [← hg₀]
     exact ⟨x, hx, rfl⟩
@@ -178,11 +184,11 @@ open CFSG.Sporadic.Mathieu (m24a m24b card_M24)
 theorem m24_group_sylowCenterLeTwo :
     SylowCenterLeTwo ↥CFSG.Blueprint.NativeSporadic.M24 :=
   sylowCenterLeTwo_of_fusionCertS (n := 24) (B := List.range 24)
-    (fun b hb => List.mem_range.mp hb) base_of_faithful m24a m24b m24Prog m24_valid m24Qp
+    (fun b hb => List.mem_range.mp hb) base_of_faithful m24a m24b m24Prog KD.LQT.C4075.v24 m24Qp
     m24Enum.1 m24Enum.2.1 m24Enum.2.2 10 m24ZI m24Wit m24GW 239085
     (by rw [card_M24]; norm_num) (by decide) (by
       rw [m24_tab_a, m24_tab_b]
-      exact m24_fusionCert)
+      exact KD.LQT.C4072.fusion)
 
 theorem m24_sylowCenterLeTwo :
     SylowCenterLeTwo (Carrier .M24) := by
@@ -204,10 +210,10 @@ theorem he_group_sylowCenterLeTwo :
     rw [tab_eq_of_rep (n := 8330) _ (b : J) rep_beta]
     simp [heTb, orb]
   exact sylowCenterLeTwo_of_fusionCertS (n := 8330) (B := heB) he_base_lt he_base_property
-    (a : J) (b : J) heProg he_valid heQp heEnum.1 heEnum.2.1 heEnum.2.2 10 heZI heWit heGW 3935925
+    (a : J) (b : J) heProg KD.LQT.C4141.valid heQp heEnum.1 heEnum.2.1 heEnum.2.2 10 heZI heWit heGW 3935925
     (by rw [card_J]; norm_num) (by decide) (by
       rw [ha, hb, Array.toArray_toList, Array.toArray_toList]
-      exact he_fusionCert)
+      exact KD.LQT.C4073.cert)
 
 theorem he_sylowCenterLeTwo :
     SylowCenterLeTwo (Carrier .He) := by
@@ -237,10 +243,10 @@ theorem ru_group_sylowCenterLeTwo :
   have hcard : Nat.card (J ruData) = 2 ^ 14 * 8906625 := by
     rw [hcard0]; norm_num
   exact sylowCenterLeTwo_of_fusionCertS (n := ruData.n) (B := ruB) (base_lt hF)
-    (base_property hF) (a ruData) (b ruData) ruProg ru_valid ruQp ruEnum.1 ruEnum.2.1 ruEnum.2.2
+    (base_property hF) (a ruData) (b ruData) ruProg KD.LQT.C4143.valid ruQp ruEnum.1 ruEnum.2.1 ruEnum.2.2
     14 ruZI ruWit ruGW 8906625 hcard (by decide) (by
       rw [ha, hb, Array.toArray_toList, Array.toArray_toList]
-      exact ru_fusionCert)
+      exact KD.LQT.C4076.cert)
 
 theorem ru_sylowCenterLeTwo :
     SylowCenterLeTwo (Carrier .Ru) := by

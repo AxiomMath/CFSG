@@ -52,10 +52,6 @@ theorem hyp23Setting (h : EndHyp Ω) (h9 : Perp9 Ω) (s : TwinSit Ω K K' z) :
 section FrameCert
 
 
-omit [Finite G] in
-private theorem e16a3_isSylow2In_self {J : Subgroup G} (hJ : IsPGroup 2 J) : IsSylow2In J J :=
-  ⟨le_rfl, hJ, fun _ hV' _ hJV' => le_antisymm hV' hJV'⟩
-
 private theorem e16a3_cases {W : Subgroup G} (c : CFSG.ClassicalInvolution.Q3.Q3CL.Thompson.Ctx Ω W)
     (F : CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.T7E.Frame4 Ω W)
     {e : ↥(muGroup Ω W) ≃* Equiv.Perm (Fin 4)}
@@ -187,7 +183,7 @@ theorem exists_wSet_centerIn_ne_bot (h : EndHyp Ω) (h9 : Perp9 Ω) (s : TwinSit
   have hjK : F.j ∉ K ⊔ K' := by
     intro hjs
     obtain ⟨σ, hσK, -⟩ := CFSG.ClassicalInvolution.Q8P.Asc77.T7D.exists_rep hΩ hW hJ.1
-      (e16a3_isSylow2In_self (h.thmD.two J hJ.1)) hJW
+      (e15b_isSylow2In_self (h.thmD.two J hJ.1)) hJW
     rcases e16a3_cases c F he hab hcomm hac σ with hc | hc | hc | hc | hc | hc
     · have hJz : IsUniqueInvolution J z := by
         rw [← hσK, hc, hρK]
@@ -273,33 +269,6 @@ variable {Ω : Set (Subgroup G)} {K K' : Subgroup G} {z : G}
 section FrameCert
 
 
-omit [Finite G] in
-private theorem e16a3_mem_sup_decomp {K K' : Subgroup G} (hc : Commutes K K') {x : G}
-    (hx : x ∈ K ⊔ K') : ∃ k ∈ K, ∃ k' ∈ K', x = k * k' := by
-  let P : Subgroup G :=
-    { carrier := {x | ∃ k ∈ K, ∃ k' ∈ K', x = k * k'}
-      mul_mem' := by
-        rintro _ _ ⟨k₁, hk₁, k₁', hk₁', rfl⟩ ⟨k₂, hk₂, k₂', hk₂', rfl⟩
-        refine ⟨k₁ * k₂, K.mul_mem hk₁ hk₂, k₁' * k₂', K'.mul_mem hk₁' hk₂', ?_⟩
-        have e := hc k₂ hk₂ k₁' hk₁'
-        calc k₁ * k₁' * (k₂ * k₂') = k₁ * (k₁' * k₂) * k₂' := by group
-          _ = k₁ * (k₂ * k₁') * k₂' := by rw [← e]
-          _ = k₁ * k₂ * (k₁' * k₂') := by group
-      one_mem' := ⟨1, K.one_mem, 1, K'.one_mem, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨k, hk, k', hk', rfl⟩
-        refine ⟨k⁻¹, K.inv_mem hk, k'⁻¹, K'.inv_mem hk', ?_⟩
-        have e := hc k hk k' hk'
-        calc (k * k')⁻¹ = k'⁻¹ * k⁻¹ := by group
-          _ = k⁻¹ * k'⁻¹ := by
-            have e' : (k' * k)⁻¹ = (k * k')⁻¹ := by rw [e]
-            rw [mul_inv_rev, mul_inv_rev] at e'
-            exact e'.symm }
-  have hle : K ⊔ K' ≤ P := by
-    refine sup_le (fun k hk => ⟨k, hk, 1, K'.one_mem, by simp⟩)
-      (fun k' hk' => ⟨1, K.one_mem, k', hk', by simp⟩)
-  exact hle hx
-
 private theorem e16a3_eq_z_of_mem_sup (h : EndHyp Ω) (s : TwinSit Ω K K' z) {e : G}
     (he1 : e ≠ 1) (heKK : e ∈ K ⊔ K') (hcK : ∀ x ∈ K, e * x = x * e)
     (hcK' : ∀ x ∈ K', e * x = x * e) : e = z := by
@@ -309,7 +278,7 @@ private theorem e16a3_eq_z_of_mem_sup (h : EndHyp Ω) (s : TwinSit Ω K K' z) {e
   have hcen : ∀ (L : Subgroup G), L ∈ Ω → IsUniqueInvolution L z →
       ∀ x ∈ L, (∀ y ∈ L, x * y = y * x) → x = 1 ∨ x = z := fun L hL hzL x hx hc =>
     hzL.unique x hx ((h.isQuatSub_of_mem hL).sq_eq_one_of_central hx hc)
-  obtain ⟨k, hk, k', hk', hke⟩ := e16a3_mem_sup_decomp hcomm heKK
+  obtain ⟨k, hk, k', hk', hke⟩ := Asc77.exists_mul_of_mem_sup_of_commutes hcomm heKK
   have hk'K : ∀ x ∈ K, k' * x = x * k' := fun x hx => (hcomm x hx k' hk').symm
   have hkK : ∀ x ∈ K, k * x = x * k := by
     intro x hx
@@ -385,11 +354,6 @@ end EndHyp
 namespace Sit16
 
 variable {Ω : Set (Subgroup G)} {K K' W : Subgroup G} {z u e g : G}
-
-omit [Finite G] in
-private theorem e16a2_isSylow2In_self (h : EndHyp Ω) {L : Subgroup G} (hL : L ∈ Ω) :
-    IsSylow2In L L :=
-  ⟨le_rfl, h.thmD.two L hL, fun _ hVL _ hLV => le_antisymm hVL hLV⟩
 
 private theorem e16a2_eq_of_between {A B C : Subgroup G} (hAC : A ≤ C) (hCB : C ≤ B)
     (hA : Nat.card A = 4) (hB : Nat.card B = 8) (hne : C ≠ B) : C = A := by
@@ -469,43 +433,13 @@ private theorem e16a2_zpow_two_mul {x z : G} (hxx : x * x = z) (a : ℤ) :
   rw [zpow_mul, zpow_two, hxx]
 
 omit [Finite G] in
-private theorem e16a2_mem_sup_decomp {K K' : Subgroup G} (hc : Commutes K K') {x : G}
-    (hx : x ∈ K ⊔ K') : ∃ k ∈ K, ∃ k' ∈ K', x = k * k' := by
-  let P : Subgroup G :=
-    { carrier := {x | ∃ k ∈ K, ∃ k' ∈ K', x = k * k'}
-      mul_mem' := by
-        rintro _ _ ⟨k₁, hk₁, k₁', hk₁', rfl⟩ ⟨k₂, hk₂, k₂', hk₂', rfl⟩
-        refine ⟨k₁ * k₂, K.mul_mem hk₁ hk₂, k₁' * k₂', K'.mul_mem hk₁' hk₂', ?_⟩
-        have e := hc k₂ hk₂ k₁' hk₁'
-        calc k₁ * k₁' * (k₂ * k₂') = k₁ * (k₁' * k₂) * k₂' := by group
-          _ = k₁ * (k₂ * k₁') * k₂' := by rw [← e]
-          _ = k₁ * k₂ * (k₁' * k₂') := by group
-      one_mem' := ⟨1, K.one_mem, 1, K'.one_mem, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨k, hk, k', hk', rfl⟩
-        refine ⟨k⁻¹, K.inv_mem hk, k'⁻¹, K'.inv_mem hk', ?_⟩
-        have e := hc k hk k' hk'
-        calc (k * k')⁻¹ = k'⁻¹ * k⁻¹ := by group
-          _ = k⁻¹ * k'⁻¹ := by
-            have e' : (k' * k)⁻¹ = (k * k')⁻¹ := by rw [e]
-            rw [mul_inv_rev, mul_inv_rev] at e'
-            exact e'.symm }
-  have hle : K ⊔ K' ≤ P := by
-    refine sup_le (fun k hk => ⟨k, hk, 1, K'.one_mem, by simp⟩)
-      (fun k' hk' => ⟨1, K.one_mem, k', hk', by simp⟩)
-  exact hle hx
-
-private theorem e16a2_isQuatSub (h : EndHyp Ω) {L : Subgroup G} (hL : L ∈ Ω) : IsQuatSub L :=
-  Sec6Gen.isQuatSub_of_mem_RSet h.thmD.hyp (TC.mem_RSet_of_isPGroup hL (h.thmD.two L hL))
-
-omit [Finite G] in
 private theorem e16a2_exists_orderOf_four {A : Subgroup G} [IsCyclic A] (hA : Nat.card A = 4) :
     ∃ x ∈ A, orderOf x = 4 := by
   obtain ⟨g₀, hg₀⟩ := IsCyclic.exists_ofOrder_eq_natCard (α := ↥A)
   refine ⟨(g₀ : G), g₀.2, ?_⟩
   rw [Subgroup.orderOf_coe, hg₀, hA]
 
-private theorem e16a2_he (c : Sit16 Ω K K' W z u e g) :
+public theorem e16a2_he (c : Sit16 Ω K K' W z u e g) :
     e ∈ W ⊓ CFSG.ClassicalInvolution.Asc77.centerIn (Subgroup.normalizer (W : Set G)) := by
   rw [← c.data.he]
   exact Subgroup.subset_closure (Set.mem_singleton e)
@@ -518,7 +452,7 @@ theorem mem_zGroup_of_mem_inf (c : Sit16 Ω K K' W z u e g) (h : EndHyp Ω) (h9 
   have hΩ : HypOmegaGen Ω := h.thmD.hyp
   have hWab : ∀ x ∈ W, ∀ y ∈ W, x * y = y * x :=
     Q3CL.Thompson.commutes_of_mem_WSet hΩ hd.hW
-  have hDN : (zGroup Ω).Normal := zGroup_normal_of_conjInvariant h.thmD.hyp.conjInvariant
+  have hDN : (zGroup Ω).Normal := deb_zGroup_normal_of h.thmD.hyp.conjInvariant
   have hDab : ∀ a ∈ zGroup Ω, ∀ b ∈ zGroup Ω, a * b = b * a := h.zGroup_comm h9
   have hzD : z ∈ zGroup Ω := Subgroup.subset_closure ⟨K, hs.mem, hs.isInv⟩
   have hz1 : z ≠ 1 := hs.isInv.ne_one
@@ -527,9 +461,9 @@ theorem mem_zGroup_of_mem_inf (c : Sit16 Ω K K' W z u e g) (h : EndHyp Ω) (h9 
   have hK'8 : Nat.card K' = 8 := h.card_eq_eight hs.mem_twin.1
   have hKD : K ∈ DSet Ω W := h.mem_dSet_of_mem hd.hW hs.mem hs.isInv hd.hzW
   have hK'D : K' ∈ DSet Ω W := h.mem_dSet_of_mem hd.hW hs.mem_twin.1 hs.mem_twin.2 hd.hzW
-  have hKW := Q3CL.Thompson.inf_W_of_mem_D hΩ hd.hW hKD hs.mem (e16a2_isSylow2In_self h hs.mem)
+  have hKW := Q3CL.Thompson.inf_W_of_mem_D hΩ hd.hW hKD hs.mem (perpW_isSylow2In_self h hs.mem)
   have hK'W := Q3CL.Thompson.inf_W_of_mem_D hΩ hd.hW hK'D hs.mem_twin.1
-    (e16a2_isSylow2In_self h hs.mem_twin.1)
+    (perpW_isSylow2In_self h hs.mem_twin.1)
   have hKW4 : Nat.card ↥(K ⊓ W) = 4 := by have := hKW.2.2.2.2; omega
   have hK'W4 : Nat.card ↥(K' ⊓ W) = 4 := by have := hK'W.2.2.2.2; omega
   have : IsCyclic ↥(K ⊓ W) := hKW.2.2.1
@@ -627,7 +561,7 @@ theorem mem_zGroup_of_mem_inf (c : Sit16 Ω K K' W z u e g) (h : EndHyp Ω) (h9 
     exact (zGroup Ω).mul_mem hconj hzD
   have hvW : v ∈ W := (Subgroup.mem_inf.mp hv).1
   obtain ⟨k, hkK, k', hk'K', rfl⟩ :=
-    e16a2_mem_sup_decomp (hs.commutes h) (Subgroup.mem_inf.mp hv).2
+    Asc77.exists_mul_of_mem_sup_of_commutes (hs.commutes h) (Subgroup.mem_inf.mp hv).2
   have hkx₁ : k * x₁ = x₁ * k := by
     have hvx : (k * k') * x₁ = x₁ * (k * k') := hWab _ hvW x₁ hx₁W
     have hk'x : x₁ * k' = k' * x₁ := hs.commutes h x₁ hx₁K k' hk'K'
@@ -647,9 +581,9 @@ theorem mem_zGroup_of_mem_inf (c : Sit16 Ω K K' W z u e g) (h : EndHyp Ω) (h9 
       _ = (k * y) * k' := by rw [hky]
       _ = k * (y * k') := by group
   have hkmem : k ∈ Subgroup.zpowers x₁ :=
-    e16a2_mem_zpowers_of_comm (e16a2_isQuatSub h hs.mem) hK8 hx₁K hx₁o hkK hkx₁
+    e16a2_mem_zpowers_of_comm (EndHyp.isQuatSub_of_mem h hs.mem) hK8 hx₁K hx₁o hkK hkx₁
   have hk'mem : k' ∈ Subgroup.zpowers y :=
-    e16a2_mem_zpowers_of_comm (e16a2_isQuatSub h hs.mem_twin.1) hK'8 hyK' hyo hk'K' hk'y
+    e16a2_mem_zpowers_of_comm (EndHyp.isQuatSub_of_mem h hs.mem_twin.1) hK'8 hyK' hyo hk'K' hk'y
   obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hkmem
   obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hk'mem
   have hcommxy : Commute x₁ y := hWab x₁ hx₁W y hyW
@@ -690,7 +624,7 @@ theorem u_mem_zGroup (c : Sit16 Ω K K' W z u e g) (h : EndHyp Ω) (h9 : Perp9 �
   have hd : Hyp23bData Ω K K' W z u e g := c.data
   have huW : u ∈ W ⊓ (K ⊔ K') := Subgroup.mem_inf.mpr ⟨hd.huW, hd.hu⟩
   have hu : u ∈ zGroup Ω := mem_zGroup_of_mem_inf c h h9 h13 huW hd.hu2
-  have hDN : (zGroup Ω).Normal := zGroup_normal_of_conjInvariant h.thmD.hyp.conjInvariant
+  have hDN : (zGroup Ω).Normal := deb_zGroup_normal_of h.thmD.hyp.conjInvariant
   have hzD : z ∈ zGroup Ω := Subgroup.subset_closure ⟨K, c.twin.mem, c.twin.isInv⟩
   have hte : u * e ∈ zGroup Ω := by
     have hc := hDN.conj_mem z hzD g
@@ -706,17 +640,6 @@ private theorem e16a2_centerIn (c : Sit16 Ω K K' W z u e g) :
     e ∈ CFSG.ClassicalInvolution.Asc77.centerIn (Subgroup.normalizer (W : Set G)) :=
   (Subgroup.mem_inf.mp (e16a2_he c)).2
 
-omit [Finite G] in
-private theorem e16a2_comm_of_centerIn {N : Subgroup G} {e : G}
-    (he : e ∈ CFSG.ClassicalInvolution.Asc77.centerIn N) {n : G} (hn : n ∈ N) :
-    n * e = e * n := by
-  obtain ⟨x, hx, hxe⟩ := Subgroup.mem_map.mp he
-  have hc : n * (x : G) = (x : G) * n :=
-    congrArg Subtype.val (Subgroup.mem_center_iff.mp hx ⟨n, hn⟩)
-  have hxe' : (x : G) = e := hxe
-  rw [← hxe']
-  exact hc
-
 theorem e_mem_centralizer (c : Sit16 Ω K K' W z u e g) (h : EndHyp Ω) :
     e ∈ Subgroup.centralizer (K : Set G) ∧ e ∈ Subgroup.centralizer (K' : Set G) := by
   have heN := e16a2_centerIn c
@@ -725,8 +648,8 @@ theorem e_mem_centralizer (c : Sit16 Ω K K' W z u e g) (h : EndHyp Ω) :
     h.mem_dSet_of_mem c.data.hW c.twin.mem_twin.1 c.twin.mem_twin.2 c.data.hzW
   refine ⟨Subgroup.mem_centralizer_iff.mpr fun k hk => ?_,
     Subgroup.mem_centralizer_iff.mpr fun k hk => ?_⟩
-  · exact e16a2_comm_of_centerIn heN ((h.mem_dSet_iff.mp hKD).2 hk)
-  · exact e16a2_comm_of_centerIn heN ((h.mem_dSet_iff.mp hK'D).2 hk)
+  · exact T7E.Frame4.commutes_of_mem_centerIn heN ((h.mem_dSet_iff.mp hKD).2 hk)
+  · exact T7E.Frame4.commutes_of_mem_centerIn heN ((h.mem_dSet_iff.mp hK'D).2 hk)
 
 private theorem e16a2_mul_not_mem_sup (c : Sit16 Ω K K' W z u e g) : u * e ∉ K ⊔ K' := by
   intro hm
@@ -776,8 +699,8 @@ theorem conjSub_mem (c : Sit16 Ω K K' W z u e g) (h : EndHyp Ω) (_h9 : Perp9 �
     exact e16a2_mul_not_mem_sup c (Subgroup.mem_sup_left hmem)
   have hOm : conjSub g K ∈ omegaStarNbr Ω K :=
     (Q3CL.Thompson.mem_omegaStarNbr_of_inf_W h.thmD.hyp hd.hW hs.mem
-      (h.thmD.hyp.conjInvariant g K hs.mem) hne.symm hKD hJD (e16a2_isSylow2In_self h hs.mem)
-      (e16a2_isSylow2In_self h (h.thmD.hyp.conjInvariant g K hs.mem))).1
+      (h.thmD.hyp.conjInvariant g K hs.mem) hne.symm hKD hJD (perpW_isSylow2In_self h hs.mem)
+      (perpW_isSylow2In_self h (h.thmD.hyp.conjInvariant g K hs.mem))).1
   have hnt : conjSub g K ∉ twinSet Ω K := by
     rw [hs.twin]
     intro hmem
@@ -794,22 +717,7 @@ theorem dSet_le_centralizer (c : Sit16 Ω K K' W z u e g) :
   intro R hR r hr
   have hN : r ∈ Subgroup.normalizer (W : Set G) := hR.2 hr
   exact Subgroup.mem_centralizer_singleton_iff.mpr
-    (e16a2_comm_of_centerIn (e16a2_centerIn c) hN)
-
-omit [Finite G] in
-private theorem e16a2_comm_of_unique {L : Subgroup G} {t : G} (ht : IsUniqueInvolution L t)
-    {x : G} (hx : x ∈ L) : x * t = t * x := by
-  have hc : x * t * x⁻¹ ∈ L := L.mul_mem (L.mul_mem hx ht.mem) (L.inv_mem hx)
-  have hsq : x * t * x⁻¹ * (x * t * x⁻¹) = 1 := by
-    calc x * t * x⁻¹ * (x * t * x⁻¹) = x * (t * t) * x⁻¹ := by group
-      _ = 1 := by rw [ht.sq]; group
-  rcases ht.unique _ hc hsq with h1 | h1
-  · exfalso
-    apply ht.ne_one
-    calc t = x⁻¹ * (x * t * x⁻¹) * x := by group
-      _ = 1 := by rw [h1]; group
-  · calc x * t = x * t * x⁻¹ * x := by group
-      _ = t * x := by rw [h1]
+    (T7E.Frame4.commutes_of_mem_centerIn (e16a2_centerIn c) hN)
 
 private theorem e16a2_le_centralizer_u (c : Sit16 Ω K K' W z u e g) {L : Subgroup G}
     (hL : L ∈ DSet Ω W) (hLu : IsUniqueInvolution L (u * e)) :
@@ -817,7 +725,7 @@ private theorem e16a2_le_centralizer_u (c : Sit16 Ω K K' W z u e g) {L : Subgro
   intro x hx
   have hxe : x * e = e * x :=
     Subgroup.mem_centralizer_singleton_iff.mp (dSet_le_centralizer c L hL hx)
-  have hxt : x * (u * e) = (u * e) * x := e16a2_comm_of_unique hLu hx
+  have hxt : x * (u * e) = (u * e) * x := comm_uniqueInvolution hLu hx
   rw [Subgroup.mem_centralizer_singleton_iff]
   calc x * u = x * (u * (e * e)) := by rw [c.data.he2, mul_one]
     _ = x * (u * e) * e := by group

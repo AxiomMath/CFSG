@@ -394,7 +394,7 @@ theorem irreducible_plane_dim {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hn : 0 <
     let W₁ : Submodule F (Fin n → F) :=
       LinearMap.ker (Matrix.toLin' ((e : Matrix (Fin n) (Fin n) F) - μ • 1))
     have hW₁ : ∀ w, w ∈ W₁ ↔ (e : Matrix (Fin n) (Fin n) F).mulVec w = μ • w := fun w => by
-      simp [W₁, LinearMap.mem_ker, Matrix.toLin'_apply, sub_eq_zero]
+      simp [W₁, LinearMap.mem_ker, Matrix.toLin'_apply', sub_eq_zero]
     have heW : e ∈ stabSub W₁ := fun w hw => by
       rw [hW₁] at hw ⊢
       rw [hw, Matrix.mulVec_smul, hw]

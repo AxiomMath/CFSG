@@ -50,7 +50,7 @@ theorem s16h_e9_of_commuting_isSLn_two {Q : Type} [Group Q] [Finite Q] {A B : Su
     rcases hy with rfl | rfl
     · exact ha_pow
     · exact hb_pow
-  have hEab : IsElemAbelian 3 E := s16h_sl8_closure_elemAbelian hpair hexp
+  have hEab : IsElemAbelian 3 E := GLTheoremA.H1431c.altS_isElemAbelian_closure hpair hexp
   have hEsup : E ≤ A ⊔ B := by
     change Subgroup.closure k ≤ A ⊔ B
     rw [Subgroup.closure_le]

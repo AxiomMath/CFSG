@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.NMAKey
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.NMAOrder
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.ZStabTrans
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.Basic
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -13,30 +16,7 @@ open Subgroup CFSG.EvenSporadicStandard.HNRecog.HaradaLA
 variable {G : Type} [Group G] [Finite G] {t z z₁ : G} {ι : Elem2 6 →* G} {zv : V6}
   {R0 F : Subgroup G}
 
-private theorem qm_tv' : qm tv = 1 := by
-  decide +kernel
-
-private theorem add_self_eq_zero_V6 (v : V6) : v + v = 0 := by
-  funext i
-  exact CharTwo.add_self_eq_zero (v i)
-
-private theorem zmod2_eq_one_of_ne_zero {c : ZMod 2} (h : c ≠ 0) : c = 1 := by
-  have hval : c.val ≠ 0 := fun hv => h ((ZMod.val_eq_zero c).1 hv)
-  have h1 : c.val = 1 := by have := ZMod.val_lt c; omega
-  exact (ZMod.val_eq_one (by norm_num : 1 < 2) c).1 h1
-
-private theorem zmod2_eq_zero_or_one (c : ZMod 2) : c = 0 ∨ c = 1 := by
-  by_cases h : c = 0
-  · exact Or.inl h
-  · exact Or.inr (zmod2_eq_one_of_ne_zero h)
-
-private theorem coordElt_injective {G : Type} [Group G] {ι : Elem2 6 →* G}
-    (hι : Function.Injective ι) : Function.Injective (coordElt ι) := by
-  intro u v huv
-  have h : Multiplicative.ofAdd u = Multiplicative.ofAdd v := hι huv
-  simpa using congrArg Multiplicative.toAdd h
-
-private theorem mem_zpowers_two {z y : G} (hz : z ^ 2 = 1) (hzne : z ≠ 1)
+public theorem mem_zpowers_two {z y : G} (hz : z ^ 2 = 1) (hzne : z ≠ 1)
     (hy : y ∈ zpowers z) : y = 1 ∨ y = z := by
   classical
   have hord : orderOf z = 2 := orderOf_eq_prime (p := 2) hz hzne
@@ -60,7 +40,7 @@ theorem Setting25.exists_lift_lam_zero (h : Setting25 G t z z₁ ι zv R0 F) {u 
   obtain ⟨t', ht'q, ht'w, ht'u, ht'u'⟩ :=
     exists_nonsing_perp_pair h.hD2.qm_zv h.zv_ne_zero hu hu'
   obtain ⟨g, hgOm, hgzv, hgt'⟩ :=
-    exists_omega_fix_nonsing h.hD2.qm_zv h.zv_ne_zero ht'q ht'w qm_tv' h.bil_tv_zv
+    exists_omega_fix_nonsing h.hD2.qm_zv h.zv_ne_zero ht'q ht'w qm_tv h.bil_tv_zv
   have hgu : lam (g u) = 0 := by
     rw [lam_eq_bil, ← hgt', bil_apply_of_mem_omegaMinus hgOm, bil_comm, ht'u]
   have hgu' : lam (g u') = 0 := by
@@ -82,7 +62,7 @@ theorem Setting25.mem_R0_of_isRCand (h : Setting25 G t z z₁ ι zv R0 F) {x : G
     obtain ⟨hu0, huzv⟩ := hu
     have hrinv : r⁻¹ * x ∈ ι.range :=
       EichActs.inv_mul_mem_range (w := zv) h.centralizer_le h.hD2.qm_zv hr_eich hx.1
-        (Or.inl (add_self_eq_zero_V6 u))
+        (Or.inl (L27.v6_add_self u))
     obtain ⟨b, hb⟩ := MonoidHom.mem_range.mp hrinv
     set a : V6 := Multiplicative.toAdd b with ha
     have hca : coordElt ι a = r⁻¹ * x := by
@@ -110,19 +90,19 @@ theorem Setting25.mem_R0_of_isRCand (h : Setting25 G t z z₁ ι zv R0 F) {x : G
         rw [hc, h.coord_z]
     have hba0 : bil a zv = 0 := by
       by_contra hba
-      have hba1 : bil a zv = 1 := zmod2_eq_one_of_ne_zero hba
+      have hba1 : bil a zv = 1 := zmod_two_eq_one hba
       have hc' : u + (bil a u + qm u * 1) • zv = 0 ∨
           u + (bil a u + qm u * 1) • zv = zv := by
         rw [hba1, one_smul] at hc0_or
         exact hc0_or
-      rcases zmod2_eq_zero_or_one (bil a u + qm u * 1) with hd | hd
+      rcases zmod2_cases (bil a u + qm u * 1) with hd | hd
       · rcases hc' with hc | hc
         · exact hu0 (by rw [hd, zero_smul, add_zero] at hc; exact hc)
         · exact huzv (by rw [hd, zero_smul, add_zero] at hc; exact hc)
       · rcases hc' with hc | hc
         · apply huzv
           rw [hd, one_smul] at hc
-          have h3 : u + zv = zv + zv := by rw [hc, add_self_eq_zero_V6]
+          have h3 : u + zv = zv + zv := by rw [hc, L27.v6_add_self]
           exact add_right_cancel h3
         · apply hu0
           rw [hd, one_smul] at hc

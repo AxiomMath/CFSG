@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec2Lem11E
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -24,21 +25,21 @@ theorem card_points_ch611 [Finite V] (hV : ∀ v : V, v ^ 2 = 1) (W : Subgroup V
       Subgroup.zpowers (hex X).choose = X := by
     intro X
     apply Subgroup.eq_of_le_of_card_ge ((Subgroup.zpowers_le).mpr (hex X).choose_spec.1)
-    rw [X.2.2, card_zpowers_of_sq (hV _) (hex X).choose_spec.2]
+    rw [X.2.2, FFC.card_zpowers_of_sq (hV _) (hex X).choose_spec.2]
   let e : {X : Subgroup V // X ≤ W ∧ Nat.card X = 2} ≃ {w : ↥W // ¬ w = 1} :=
     { toFun := fun X => ⟨⟨(hex X).choose, X.2.1 (hex X).choose_spec.1⟩,
         fun h => (hex X).choose_spec.2 (congrArg Subtype.val h)⟩
       invFun := fun w => ⟨Subgroup.zpowers (w : V), (Subgroup.zpowers_le).mpr w.1.2,
-        card_zpowers_of_sq (hV _) (fun h => w.2 (Subtype.ext h))⟩
+        FFC.card_zpowers_of_sq (hV _) (fun h => w.2 (Subtype.ext h))⟩
       left_inv := fun X => Subtype.ext (hzp X)
       right_inv := fun w => by
         apply Subtype.ext
         apply Subtype.ext
         set X : {X : Subgroup V // X ≤ W ∧ Nat.card X = 2} :=
           ⟨Subgroup.zpowers (w : V), (Subgroup.zpowers_le).mpr w.1.2,
-            card_zpowers_of_sq (hV _) (fun h => w.2 (Subtype.ext h))⟩ with hXdef
+            FFC.card_zpowers_of_sq (hV _) (fun h => w.2 (Subtype.ext h))⟩ with hXdef
         have h1 := (hex X).choose_spec
-        rcases (mem_zpowers_iff_of_sq (hV (w : V))).mp h1.1 with h2 | h2
+        rcases (Subgroup.mem_zpowers_iff_of_sq_eq_one (hV (w : V))).mp h1.1 with h2 | h2
         · exact absurd h2 h1.2
         · exact h2 }
   rw [Nat.card_congr e]
@@ -89,7 +90,7 @@ theorem Δ_eq_points (hX₀ : Nat.card X₀ = 2) (i : Fin D.s) :
         exact ⟨hX'V, hX'2⟩
       have hXo : X ∈ orbitCh611 Gm X₀ := by
         have := map_mem_orbitCh611 (D.mem_orbit_of_mem hX'0) hg
-        rwa [hX', map_mul_mulAut, mul_inv_cancel, map_one_mulAut] at this
+        rwa [hX', s1611e3_map_mul_map, mul_inv_cancel, n5_map_one] at this
       rw [← D.union] at hXo
       obtain ⟨k, hk⟩ := Set.mem_iUnion.mp hXo
       by_cases hki : k = i

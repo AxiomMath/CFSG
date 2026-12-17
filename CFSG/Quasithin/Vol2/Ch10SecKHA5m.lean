@@ -44,13 +44,9 @@ public import Certificates.Certificate75
 public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
-public import Certificates.Certificate2262
 public import Certificates.Certificate2264
-public import Certificates.Certificate2267
 public import Certificates.Certificate2268
-public import Certificates.Certificate2270
 public import Certificates.Certificate3951
-public import Certificates.Certificate4139
 public import Certificates.Certificate8033
 public import Certificates.Certificate18000
 public import CFSG.LieType.Ree.LargeReeEightTorus
@@ -71,6 +67,7 @@ public import CFSG.Quasithin.Background.A3Structure36BStar
 public import CFSG.Sporadic.Schreier.TitsOther
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CPrime
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.DihedralAut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -91,7 +88,7 @@ theorem not_isSL25_of_parabolicFacts {G : Type} [Group G] {P Q : Subgroup G}
     have h2 : IsPGroup 2 ↥(perfectCore P) := hF.pGroup.to_le hPQ
     have hcore : CFSG.pCore 2 ↥(perfectCore P) = ⊤ := by
       rw [eq_top_iff]
-      refine Vol2Native.L239.le_pCore_of_normal (N := (⊤ : Subgroup ↥(perfectCore P)))
+      refine J4Fam.le_pCore_two (K := (⊤ : Subgroup ↥(perfectCore P)))
         fun x => ?_
       obtain ⟨k, hk⟩ := h2 (x : ↥(perfectCore P))
       exact ⟨k, Subtype.ext (by simpa using hk)⟩
@@ -117,7 +114,7 @@ theorem not_isSL25_of_parabolicFacts {G : Type} [Group G] {P Q : Subgroup G}
     have hQ2 : IsPGroup 2 (Q.subgroupOf (perfectCore P)) :=
       hF.pGroup.of_equiv (Subgroup.subgroupOfEquivOfLe hQP).symm
     have hle : Q.subgroupOf (perfectCore P) ≤ CFSG.pCore 2 ↥(perfectCore P) :=
-      Vol2Native.L239.le_pCore_of_normal hQ2
+      J4Fam.le_pCore_two hQ2
     have hcomm := hD.comm ⟨x, hQP hx⟩ (hle (Subgroup.mem_subgroupOf.2 hx)) ⟨y, hQP hy⟩
       (hle (Subgroup.mem_subgroupOf.2 hy))
     apply hxy
@@ -138,7 +135,7 @@ theorem not_isSL25_perfectCore_g2
       (unique_Chevalley_positive_Sylow (τ := Tag.G2) (K := K) 2).1)
   refine not_isSL25_perfectCore_of_equiv e ?_
   refine not_isSL25_perfectCore_parabolic hU₀ G2_residualOvergroupsAt (fun j => ?_)
-    (isParabolic2_top_map_equiv e hpa) (map_ne_top_of_equiv e hna)
+    (isParabolic2_top_map_equiv e hpa) (map_ne_top_equiv e hna)
   have hPC : parabolicSubgroup Tag.G2 K {g2Index j} ≤ adjointGroup Tag.G2 K :=
     parabolicSubgroup_le_adjointGroup _ _ _
   refine not_isSL25_perfectCore_subgroupOf_of hPC ?_
@@ -190,7 +187,7 @@ theorem not_isSL25_perfectCore_d4
       _ ≤ 2 ^ (3 * f) := Nat.pow_le_pow_right (by norm_num) (by omega)
   refine not_isSL25_perfectCore_of_equiv e ?_
   refine not_isSL25_perfectCore_parabolic hU₀ (triality_residualOvergroupsAt σ) (fun j => ?_)
-    (isParabolic2_top_map_equiv e hpa) (map_ne_top_of_equiv e hna)
+    (isParabolic2_top_map_equiv e hpa) (map_ne_top_equiv e hna)
   refine not_isSL25_perfectCore_subgroupOf_of (graphFixedParabolic_le _ _ _ _) ?_
   have hcases : ∀ i : Fin TwistTag.D4.foldedTag.rank, i = D4.fa0 ∨ i = D4.fa1 := by decide
   rcases hcases (d4Index j) with h | h
@@ -226,7 +223,7 @@ theorem not_isSL25_perfectCore_f4
   obtain ⟨hF0, hF1⟩ := F4.largeReeParabolicFacts a K ha hK
   refine not_isSL25_perfectCore_of_equiv e ?_
   refine not_isSL25_perfectCore_parabolic hU₀ (large_Ree_residualOvergroupsAt hK) (fun j => ?_)
-    (isParabolic2_top_map_equiv e hpa) (map_ne_top_of_equiv e hna)
+    (isParabolic2_top_map_equiv e hpa) (map_ne_top_equiv e hna)
   have hPC : F4.reeParabolic K a {f4Index j} ≤ F4.reeGamma K a := reeParabolic_le F4 K a _
   refine not_isSL25_perfectCore_subgroupOf_of hPC ?_
   rw [reeParabolic_singleton (t := F4) (K := K) (a := a)]

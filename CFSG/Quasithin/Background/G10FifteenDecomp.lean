@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.G10FifteenSwap
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -11,9 +13,6 @@ open CFSG.Open CFSG.QuasithinUnique
 namespace G11
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
-
-theorem mem_perp_iff_decomp {B : LinearMap.BilinForm (ZMod 2) V} {v w : V} : w ∈ perp B v ↔ B v w = 0 :=
-  LinearMap.mem_ker
 
 namespace G108Hyp
 
@@ -40,11 +39,11 @@ theorem phi_inj {I : Submodule (ZMod 2) V} {x : GLV V} (hTI : conjSub x I ⊓ I 
     rw [map_add]
     calc x a + x b + (a + b) = (x a + a) + (x b + b) := by abel
       _ = (x b + b) + (x b + b) := by rw [h]
-      _ = 0 := add_self_eq_zero_of_zmod2 _
+      _ = 0 := add_self_V _
   have h2 : a + b = 0 := eq_zero_of_conj_add hTI (I.add_mem ha hb) h1
   have h3 : a = -b := eq_neg_of_add_eq_zero_left h2
   rw [h3]
-  exact neg_eq_of_add_eq_zero_left (add_self_eq_zero_of_zmod2 b)
+  exact neg_eq_of_add_eq_zero_left (add_self_V b)
 
 theorem relIndex_stabilizerOf_eq_two {I : Submodule (ZMod 2) V}
     (hI : IrrPlus (normalClosure Γ L) I)
@@ -119,7 +118,7 @@ theorem exists_decomp (h10 : G1010Concl Γ v₁ X L) {I : Submodule (ZMod 2) V}
       rw [map_add] at hfixed
       calc (x b + a) + (x a + b) = (x a + x b) + (a + b) := by abel
         _ = (a + b) + (a + b) := by rw [hfixed]
-        _ = 0 := add_self_eq_zero_of_zmod2 _
+        _ = 0 := add_self_V _
     have hd : x b + a ∈ conjSub x I ⊓ I := by
       refine ⟨?_, I.add_mem hxb ha⟩
       have : x b + a = -(x a + b) := eq_neg_of_add_eq_zero_left h1
@@ -128,7 +127,7 @@ theorem exists_decomp (h10 : G1010Concl Γ v₁ X L) {I : Submodule (ZMod 2) V}
     rw [hTI, Submodule.mem_bot] at hd
     have : x b = -a := eq_neg_of_add_eq_zero_left hd
     rw [this]
-    exact neg_eq_of_add_eq_zero_left (add_self_eq_zero_of_zmod2 a)
+    exact neg_eq_of_add_eq_zero_left (add_self_V a)
   have hbxa : b = x a := by
     have : x (x b) = x a := by rw [hxb']
     have h2 : x (x b) = b := by
@@ -153,7 +152,7 @@ theorem exists_decomp (h10 : G1010Concl Γ v₁ X L) {I : Submodule (ZMod 2) V}
     have h1 : (y a + a) + (x (y a) + x a) = 0 := by
       calc (y a + a) + (x (y a) + x a) = (y a + x (y a)) + (a + x a) := by abel
         _ = (a + x a) + (a + x a) := by rw [hyv]
-        _ = 0 := add_self_eq_zero_of_zmod2 _
+        _ = 0 := add_self_V _
     have hd : y a + a ∈ conjSub x I ⊓ I := by
       have h2 : x (y a) + x a ∈ conjSub x I := by
         rw [← map_add]
@@ -165,7 +164,7 @@ theorem exists_decomp (h10 : G1010Concl Γ v₁ X L) {I : Submodule (ZMod 2) V}
     rw [hTI, Submodule.mem_bot] at hd
     have : y a = -a := eq_neg_of_add_eq_zero_left hd
     rw [this]
-    exact neg_eq_of_add_eq_zero_left (add_self_eq_zero_of_zmod2 a)
+    exact neg_eq_of_add_eq_zero_left (add_self_V a)
 
 theorem exists_stab_not_mem_X₀ {I : Submodule (ZMod 2) V} (hI : IrrPlus (normalClosure Γ L) I)
     (hfix : ∀ z ∈ X, HIso (normalClosure Γ L) I (conjSub z I) → conjSub z I = I) {x : GLV V}
@@ -195,7 +194,7 @@ theorem exists_stab_not_mem_X₀ {I : Submodule (ZMod 2) V} (hI : IrrPlus (norma
 theorem phi_mem_W {x : GLV V} (hx : x ∈ X) {u : V} (hu : u ∈ perp B v₁) : x u + u ∈ W := by
   have h1 := hyp.commutator_le x hx u hu
   have h2 : x u + u = x u - u := by
-    rw [sub_eq_add_neg, neg_eq_of_add_eq_zero_right (add_self_eq_zero_of_zmod2 u)]
+    rw [sub_eq_add_neg, neg_eq_of_add_eq_zero_right (add_self_V u)]
   rw [h2]
   exact h1
 
@@ -331,7 +330,7 @@ theorem inf_W_eq_span (h11 : G1011Concl Γ v₁ X L) (h12 : G1012Concl Γ v₁ W
     intro hmem
     obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.1 hmem
     have hc' : c • i = u₀ := congrArg Subtype.val hc
-    rcases hc2 c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · rw [zero_smul] at hc'
       exact hu₀0 hc'.symm
     · rw [one_smul] at hc'
@@ -348,7 +347,7 @@ theorem inf_W_eq_span (h11 : G1011Concl Γ v₁ X L) (h12 : G1012Concl Γ v₁ W
     have h1 := hyp.phi_mem_W hy.1 hu₀.2
     have h2 : y u₀ + u₀ = i := by
       show y ((⟨u₀, hu₀⟩ : ↥(I ⊓ perp B v₁)) : V) + u₀ = i
-      rw [hyu, add_assoc, add_comm i u₀, ← add_assoc, add_self_eq_zero_of_zmod2, zero_add]
+      rw [hyu, add_assoc, add_comm i u₀, ← add_assoc, add_self_V, zero_add]
     rw [h2] at h1
     exact h1
   have hle : Submodule.span (ZMod 2) {i} ≤ I ⊓ W := by
@@ -395,7 +394,7 @@ theorem fixedSpace_stabilizerOf_inf {I : Submodule (ZMod 2) V}
     rw [hfs] at hfixX
     obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.1 hfixX
     have hv' : x i + i = v₁ := by rw [hv, add_comm]
-    rcases hc2 c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · rw [zero_smul] at hc
       have : a = 0 := phi_inj hTI ha2 (Submodule.zero_mem _) (by rw [← hc, map_zero, add_zero])
       rw [this]

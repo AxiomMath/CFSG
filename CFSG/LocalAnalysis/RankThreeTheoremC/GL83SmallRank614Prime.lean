@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank627Lines
 import CFSG.LocalAnalysis.RankThreeUC.TheoremDClauseCCore
 import CFSG.Goldschmidt.Steps.G310Basic
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProperGroups
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -14,37 +15,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC
 open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers Subgroup
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem prime614_characteristic_map {S N : Subgroup G} (hSN : S ≤ N)
-    {C : Subgroup ↥N} (hCS : C ≤ S.subgroupOf N)
-    (hC : (C.subgroupOf (S.subgroupOf N)).Characteristic) :
-    ((C.map N.subtype).subgroupOf S).Characteristic := by
-  set e := Subgroup.subgroupOfEquivOfLe hSN
-  have heq : (C.map N.subtype).subgroupOf S =
-      (C.subgroupOf (S.subgroupOf N)).map e.toMonoidHom := by
-    ext x
-    rw [Subgroup.mem_subgroupOf]
-    constructor
-    · rintro ⟨y, hy, hyx⟩
-      refine ⟨⟨y, hCS hy⟩, Subgroup.mem_subgroupOf.mpr hy, ?_⟩
-      apply Subtype.ext
-      rw [MulEquiv.coe_toMonoidHom, Subgroup.subgroupOfEquivOfLe_apply_coe]
-      exact hyx
-    · rintro ⟨z, hz, hzx⟩
-      refine ⟨z, Subgroup.mem_subgroupOf.mp hz, ?_⟩
-      have := congrArg Subtype.val hzx
-      rw [MulEquiv.coe_toMonoidHom, Subgroup.subgroupOfEquivOfLe_apply_coe] at this
-      exact this
-  rw [heq, Subgroup.characteristic_iff_map_eq]
-  intro ψ
-  have h1 := Subgroup.characteristic_iff_map_eq.mp hC ((e.trans ψ).trans e.symm)
-  calc ((C.subgroupOf (S.subgroupOf N)).map e.toMonoidHom).map ψ.toMonoidHom
-      = ((C.subgroupOf (S.subgroupOf N)).map ((e.trans ψ).trans e.symm).toMonoidHom).map
-          e.toMonoidHom := by
-        rw [Subgroup.map_map, Subgroup.map_map]
-        congr 1
-    _ = (C.subgroupOf (S.subgroupOf N)).map e.toMonoidHom := by rw [h1]
 
 omit [Finite G] in
 private theorem prime614_centralizer_le (hchar2 : IsCharTwoType G) {H N : Subgroup G}
@@ -120,7 +90,7 @@ theorem primeCore_le_of_isMaxTwoInvariantIn (hS : Setting G) (hK : KFactBlockFac
   have hBN : B ≤ normalizer ((rankThreePrimeCore 3 H ⊔ S : Subgroup G) : Set G) :=
     (le_inf (hBH.trans hHO) hmax.1.2.2).trans (inf_normalizer_le_normalizer_sup _ _)
   have hNtop : rankThreePrimeCore 3 H ⊔ S ≠ ⊤ := fun h =>
-    twoLocal_ne_top hS.nonab H hH (top_le_iff.mp (h ▸ hNH))
+    RankThreeEvenClassification.Helpers.twoLocal_ne_top hS.nonab H hH (top_le_iff.mp (h ▸ hNH))
   have hKN : CFSG.IsKGroup ↥(rankThreePrimeCore 3 H ⊔ S) :=
     (CFSG.ComponentClassification.CatalogueKProper.isKProper_iff_kProper.2
       (CFSG.ComponentClassification.CatalogueKProper.open_isKProper_iff.1 hS.kProper)) _ hNtop

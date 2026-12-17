@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Models.UnitaryPairs.RootSU2
 public import CFSG.ClassicalInvolution.Phan.Standard
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
 
 public section
 
@@ -127,7 +128,7 @@ theorem exists_su_two_diag (hK : Nat.card K = (p ^ f) ^ 2) (h2 : (2 : K) ≠ 0) 
     rw [hdec v]
     exact Submodule.add_mem _ (Submodule.smul_mem _ _ (Submodule.mem_iSup_of_mem true (hmemt v)))
       (Submodule.smul_mem _ _ (Submodule.mem_iSup_of_mem false (hmemf v)))
-  have hneg1 : (-1 : K) ≠ 1 := neg_one_ne_one_of_two_ne_zero h2
+  have hneg1 : (-1 : K) ≠ 1 := neg_one_ne_one_of_two h2
   have horth : ∀ s t, s ≠ t → Orth (unitaryInvolution K p f) (E s) (E t) := by
     intro s t hst v hv w hw
     cases s <;> cases t
@@ -217,7 +218,7 @@ theorem su4_std_gen (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) {c : K}
       Subgroup.centralizer ({(blockEmb K p f 4 2 0 (by norm_num) A₁ *
         blockEmb K p f 4 2 2 (by norm_num) A₂)} : Set (Su K p f 4)) = ⊤ := by
   classical
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP_ne_two hp
+  have h2 : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP hp
   have hq : p ^ f ≠ 2 := prime_pow_ne_two_of_ne_two hp f
   set b0 := blockEmb K p f 4 2 0 (by norm_num : 0 + 2 ≤ 4) with hb0
   set b1 := blockEmb K p f 4 2 1 (by norm_num : 1 + 2 ≤ 4) with hb1

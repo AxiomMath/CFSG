@@ -7,6 +7,7 @@ public import CFSG.Monster.Existence.TwoPoint.ShapeSixCover
 public import CFSG.Monster.SteinbergMSporadicOddCoreFree
 public import CFSG.LocalAnalysis.ComponentClassification.BMCaseOddCoreB
 public import CFSG.Monster.B.CTIB.ComponentsSeventeen
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -60,7 +61,7 @@ theorem card_component_Gmat
     let ε : centralizer ({c * tGmat * c⁻¹} : Set Gmat) ≃* Cfull :=
       (SteinbergBQ.conjCentEquiv c tGmat).symm.trans
         (((cent tGmat).equivMapOfInjective Gmat.subtype Gmat.subtype_injective).trans
-          (MulEquiv.subgroupCongr (SteinbergBQ.map_subtype_centralizer_eq tGmat)))
+          (MulEquiv.subgroupCongr (map_subtype_centralizer_eq tGmat)))
     exact (Nat.card_congr (QuotientGroup.congr _ _
       (B.equivMapOfInjective ε.toMonoidHom ε.injective) (Subgroup.map_center_eq _)).toEquiv).trans
       (card_component_Cfull _ (LocalCores.isComponent_map_mulEquiv ε hB))

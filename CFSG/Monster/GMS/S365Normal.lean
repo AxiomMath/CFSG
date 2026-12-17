@@ -2,6 +2,10 @@ module
 
 public import CFSG.Monster.GMS.S365Basic
 import CFSG.Monster.GMS.NotConj
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -18,7 +22,7 @@ theorem isConj_a_mul_of_mem
     (hw : IsConj z₀ w) (hc : IsConj a c) (hcomm : c * w = w * c) (hQ : c ∈ leechQ w) :
     IsConj a (w * c) := by
   have hww : w * w = 1 :=
-    mul_self_eq_one_of_orderOf ((orderOf_eq_of_isConj hw).symm.trans hG.2.1)
+    mul_self_of_orderOf_eq_two ((EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hw).symm.trans hG.2.1)
   have hcc : c * c = 1 := sq_of_isConj_a hG.1.1 hc
   have hwc2 : w * c * (w * c) = 1 := mul_mul_self_eq_one hww hcc hcomm.symm
   have hwc1 : w * c ≠ 1 := by
@@ -28,7 +32,7 @@ theorem isConj_a_mul_of_mem
     rw [h2] at hw
     exact hG.not_isConj (hc.trans hw.symm)
   rcases s31_five I.sls I.tableV I.leech hG I.leechInv
-    (orderOf_eq_two_of_mul_self hwc2 hwc1) with hA | hB
+    (orderOf_eq_two' hwc2 hwc1) with hA | hB
   · exact hA
   · exact absurd hQ ((isConj_mul_iff I hG hw hc hcomm).1 hB)
 

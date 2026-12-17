@@ -7,6 +7,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.SeitzOuterCube.Exc.FixPla
 public import CFSG.RankThree.PartOne.K128.G2Syl
 public import CFSG.RankThree.PartOne.S11d.OutExceptional
 public import CFSG.Adapters.TauCetiExceptional.EvenB1
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -17,9 +18,9 @@ open CFSG.RankThree.PartTwo.Sec13.KF135Proof CFSG.LieType.SeitzGeneration
 theorem pow_six_sub_one_eq {Q : ℕ} (hQ : 1 ≤ Q) :
     Q ^ 6 - 1 = (Q - 1) * (Q + 1) * ((Q ^ 2 + Q + 1) * (Q ^ 2 - Q + 1)) := by
   have h3 : 1 ≤ Q ^ 3 := Nat.one_le_pow _ _ hQ
-  rw [show Q ^ 6 = (Q ^ 3) ^ 2 by ring, sq_sub_one_eq_mul h3,
-    CFSG.RankThree.PartOne.K128.pow3_sub_one Q hQ,
-    CFSG.RankThree.PartOne.K128.cube_add_one_eq Q hQ]
+  rw [show Q ^ 6 = (Q ^ 3) ^ 2 by ring, outerResidual_sq_sub_one h3,
+    cube_sub_one Q hQ,
+    cube_add_one Q hQ]
   ring
 
 

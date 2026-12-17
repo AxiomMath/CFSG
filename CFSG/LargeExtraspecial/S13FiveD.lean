@@ -2,6 +2,10 @@ module
 
 public import CFSG.LargeExtraspecial.S10EightA
 public import CFSG.LargeExtraspecial.S13TwoA
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.NumberTheory.LucasPrimality
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -23,7 +27,7 @@ theorem three_le_finrank_of_mem {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
     (hwU : w ∉ Submodule.span (ZMod 2) {u, v}) : 3 ≤ finrank (ZMod 2) W := by
   set U := Submodule.span (ZMod 2) ({u, v} : Set V) with hU
   have hU2 : finrank (ZMod 2) U = 2 := by
-    have h := finrank_span_eq_card (linearIndependent_pair_zmod2 hu0 hv0 huv)
+    have h := finrank_span_eq_card (linearIndependent_pair_zmod_two hu0 hv0 huv)
     have hr : Set.range ![u, v] = ({u, v} : Set V) := by
       rw [Matrix.range_cons, Matrix.range_cons, Matrix.range_empty, Set.union_empty,
         Set.singleton_union]
@@ -35,7 +39,7 @@ theorem three_le_finrank_of_mem {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
     rw [eq_bot_iff]
     intro y hy
     obtain ⟨hyU, hyw⟩ := Submodule.mem_inf.mp hy
-    rcases mem_span_cl_iff.mp hyw with h | h
+    rcases mem_span_singleton_iff.mp hyw with h | h
     · rw [h]; exact zero_mem _
     · exact absurd (h ▸ hyU) hwU
   have h1 := Submodule.finrank_sup_add_finrank_inf_eq U ((ZMod 2) ∙ w)
@@ -58,10 +62,10 @@ theorem Rbar_ne_Lbar_of_mem {τ : S.O} {e : S.M} (hτe : τ ∈ S.Lbar ((e : G) 
   have hle : S.Lbar ((e : G) * g) ≤ S.Lbar g := hR ▸ le_Rbar (Lbar_mul_mem_Dset hτe)
   have Ye : Hyp13 S ((e : G) * g) K := Y.mul rfl
   have hfix : S.cl (g * S.z * g⁻¹) ∈ fixSub S (S.Lbar ((e : G) * g)) := fun l hl =>
-    Lbar_apply_cl Y.H (hle hl)
+    S11.Lbar_apply_cl Y.H (hle hl)
   rw [Ye.H.fixSub_eq] at hfix
-  rcases mem_span_cl_iff.mp hfix with h | h
-  · exact cl_conj_z_ne_zero S Y.haQ Y.hne h
+  rcases mem_span_singleton_iff.mp hfix with h | h
+  · exact Setting.cl_conj_z_ne_zero S Y.haQ Y.hne h
   · exact hea h
 
 theorem linCase_of {τ : S.O} (hτ : τ ∈ S.Lbar g) (hτE : τ ∉ Ebar S g K)
@@ -87,7 +91,7 @@ theorem exists_Xb_not_mem_Fbar {t : S.O} (X : Hyp10 S g t) {Xb Yb : Subgroup S.O
   have horb : orbit S g t ⊆ Fbar S g K := by
     rintro _ ⟨r, hr, rfl⟩
     rw [← D.dec.sup] at hr
-    obtain ⟨ξ, hξ, υ, hυ, rfl⟩ := exists_mul_of_mem_sup_of_commute D.dec.comm hr
+    obtain ⟨ξ, hξ, υ, hυ, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm D.dec.comm hr
     rw [D.dec.comm ξ hξ υ hυ, Subgroup.coe_mul, mul_apply_eq_comp]
     exact hY υ hυ _ (hcon ξ hξ)
   have hle : Vt S g t ≤ Fbar S g K := by

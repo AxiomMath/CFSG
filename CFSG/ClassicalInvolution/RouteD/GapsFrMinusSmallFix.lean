@@ -23,29 +23,11 @@ section Perfect
 variable {K V : Type} [Field K] [Finite K] [AddCommGroup V] [Module K V] {Q : QuadraticForm K V}
   {m : ℕ}
 
-private theorem rootSL2_conj_perfect (h4 : 4 ≤ Nat.card K) (F₀ : HypFrame Q m) (a b : ℕ)
-    (ha : a < m) (hb : b < m) (hab : a ≠ b) (s t : Bool) (x : spinGroup Q) :
-    ⁅(rootSL2 F₀ a b ha hb hab s t).map (MulAut.conj x).toMonoidHom,
-      (rootSL2 F₀ a b ha hb hab s t).map (MulAut.conj x).toMonoidHom⁆ =
-      (rootSL2 F₀ a b ha hb hab s t).map (MulAut.conj x).toMonoidHom := by
-  have : Group.IsPerfect SL(2, K) := CFSG.ClassicalInvolution.sl2_isPerfect h4
-  have h1 : ⁅rootSL2 F₀ a b ha hb hab s t, rootSL2 F₀ a b ha hb hab s t⁆ =
-      rootSL2 F₀ a b ha hb hab s t :=
-    Subgroup.isPerfect_iff.mp (Group.IsPerfect.range (f := F₀.longSL2 (i := ⟨a, ha⟩) (j := ⟨b, hb⟩)
-      (fun h => hab (congrArg Fin.val h)) s t))
-  rw [← Subgroup.map_commutator, h1]
-
 end Perfect
 
 section RankOnePerfect
 
 variable {F : Type} [Field F] [Finite F] {b c : F} (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0) {n : ℕ}
-
-omit [Finite F] in
-private theorem comm_le_self (R : Subgroup (spinGroup (quadMinus n F b c))) : ⁅R, R⁆ ≤ R :=
-  Subgroup.commutator_le.mpr fun a ha b hb => by
-    rw [commutatorElement_def]
-    exact R.mul_mem (R.mul_mem (R.mul_mem ha hb) (R.inv_mem ha)) (R.inv_mem hb)
 
 
 end RankOnePerfect
@@ -54,18 +36,11 @@ section EigChain
 
 variable {F : Type} [Field F] {n : ℕ}
 
-private theorem minusVec_ne_zero' (b c : F) (i : Fin (n - 1)) (u : Bool) :
-    minusVec n (K := F) i u ≠ 0 := by
-  intro h
-  have h1 := polar_minusVec_minusVec n b c i i u (!u)
-  rw [h] at h1
-  simp at h1
-
-private theorem EigAt.unique' (b c : F) {g : Vm n F ≃ₗ[F] Vm n F} {ε ε' : F} {a : ℕ}
+public theorem EigAt.unique' (b c : F) {g : Vm n F ≃ₗ[F] Vm n F} {ε ε' : F} {a : ℕ}
     (h : EigAt g ε a) (h' : EigAt g ε' a) : ε = ε' := by
   obtain ⟨ha, hv⟩ := h
   obtain ⟨_, hv'⟩ := h'
-  exact smul_left_injective F (minusVec_ne_zero' b c ⟨a, ha⟩ true)
+  exact smul_left_injective F (minusVec_ne_zero b c ⟨a, ha⟩ true)
     ((hv true).symm.trans (hv' true))
 
 theorem eigAt_chain (b c : F) {s : ℕ} (hs : 1 ≤ s) {g : Vm (s + 5) F ≃ₗ[F] Vm (s + 5) F}

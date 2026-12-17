@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34SecFix
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -127,9 +128,9 @@ theorem mem_normalizer_nxt {U B X : Subgroup G} {g : G}
     (hX : g ∈ Subgroup.normalizer (X : Set G)) (hU : g ∈ Subgroup.normalizer (U : Set G))
     (hB : g ∈ Subgroup.normalizer (B : Set G)) :
     g ∈ Subgroup.normalizer (nxt U B X : Set G) := by
-  have hc := A4.mem_normalizer_commutator hX hU
+  have hc := mem_normalizer_commutator' hX hU
   have hle : Subgroup.zpowers g ≤ Subgroup.normalizer (nxt U B X : Set G) :=
-    F1.le_normalizer_sup (Subgroup.zpowers_le.mpr hc) (Subgroup.zpowers_le.mpr hB)
+    A1a.le_normalizer_sup (Subgroup.zpowers_le.mpr hc) (Subgroup.zpowers_le.mpr hB)
   exact hle (Subgroup.mem_zpowers g)
 
 theorem le_normalizer_nxt {U B X : Subgroup G} (hUX : U ≤ Subgroup.normalizer (X : Set G))

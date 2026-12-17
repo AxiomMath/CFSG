@@ -62,9 +62,6 @@ theorem notP_of {G : ℕ} (hr : rngK G = true) (h : inHS G = false) :
 theorem compO {p q : ℕ} (hp : PP 100 7 p) (hq : PP 100 7 q) :
     compA 100 (unpack 100 7 p) (unpack 100 7 q) = unpack 100 7 (pm p q) := compA_PP hp hq
 
-theorem eqO {p q : ℕ} (hp : PP 100 7 p) (hq : PP 100 7 q) :
-    eqA 100 (unpack 100 7 p) (unpack 100 7 q) = Nat.beq p q := eqA_PP hp hq
-
 theorem ppm {p q : ℕ} (hp : PP 100 7 p) (hq : PP 100 7 q) : PP 100 7 (pm p q) := hp.mul hq
 
 theorem s5Keys5 : s5Keys = [0, 1, 2, 3, 4] := rfl
@@ -269,7 +266,7 @@ theorem cent : s5oCentOK = true := by
   have hy : s5oY = unpack 100 7 (OX.F 5) := oTab_eq (by norm_num)
   have hv : validA 100 s5oY = true := by rw [hy]; exact validO (by norm_num)
   have h0 : (s5oY[0]! == 0) = true := by
-    rw [hy, CFSG.KC.BfsPin.unpack_getElem!, ite_eq_left (by norm_num), beq_iff_eq]
+    rw [hy, WordF.getElem!_unpack, ite_eq_left (by norm_num), beq_iff_eq]
     exact Nat.eq_of_beq_eq_true S5O.fix0
   have hf : (fixLevCount 100 s5Levels s5oY 0 == 30) = true := by
     unfold s5Levels

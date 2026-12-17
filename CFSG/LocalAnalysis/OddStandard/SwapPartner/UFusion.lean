@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.OddStandard.AltStdSecTenSwapRetract
 public import CFSG.LocalAnalysis.OddStandard.AltStdSmallSylow
 public import CFSG.LocalAnalysis.OddStandard.SwapPartner.UD8C
 public import CFSG.LocalAnalysis.OddStandard.SwapPartner.UPerm
+public import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+public import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -161,7 +163,7 @@ theorem exists_sq_x₁_mul (_F : UFrame z ι ιd) {ρ : Perm (Fin 8)} (hs : sign
 
 theorem exists_sq_of_chi (F : UFrame z ι ιd)
     (ε : closure ({z, gElt ιd} : Set G) →* ℤˣ)
-    (hz : ε ⟨z, D8Rel.z_mem z (gElt ιd)⟩ = -1) (hg : ε ⟨gElt ιd, D8Rel.g_mem z (gElt ιd)⟩ = 1)
+    (hz : ε ⟨z, mem_closure_pair_left z (gElt ιd)⟩ = -1) (hg : ε ⟨gElt ιd, D8Rel.g_mem z (gElt ιd)⟩ = 1)
     {q : G} (hq : q ∈ closure ({z, gElt ιd} : Set G)) {ρ : Perm (Fin 8)} (hqq : q * q = 1)
     (hρ : ρ * ρ = 1) (hε : ε ⟨q, hq⟩ * sign ρ = 1) : ∃ w : G, w * w = q * ι (liftS8 ρ) := by
   rcases (D8Rel.sq_eq_one_iff F.d8 hq).1 hqq with h1 | h2 | h3 | h4 | h5 | h6
@@ -177,7 +179,7 @@ theorem exists_sq_of_chi (F : UFrame z ι ιd)
   · subst q
     have hεq : ε ⟨z, hq⟩ = -1 := by
       rw [show (⟨z, hq⟩ : closure ({z, gElt ιd} : Set G)) =
-            ⟨z, D8Rel.z_mem z (gElt ιd)⟩ from Subtype.ext rfl]
+            ⟨z, mem_closure_pair_left z (gElt ιd)⟩ from Subtype.ext rfl]
       exact hz
     have hsign : sign ρ = -1 := by
       have := hε
@@ -197,9 +199,9 @@ theorem exists_sq_of_chi (F : UFrame z ι ιd)
   · subst q
     have hεq : ε ⟨z * gElt ιd * z, hq⟩ = 1 := by
       rw [show (⟨z * gElt ιd * z, hq⟩ : closure ({z, gElt ιd} : Set G)) =
-            (⟨z, D8Rel.z_mem z (gElt ιd)⟩ : closure ({z, gElt ιd} : Set G)) *
+            (⟨z, mem_closure_pair_left z (gElt ιd)⟩ : closure ({z, gElt ιd} : Set G)) *
             (⟨gElt ιd, D8Rel.g_mem z (gElt ιd)⟩ : closure ({z, gElt ιd} : Set G)) *
-            (⟨z, D8Rel.z_mem z (gElt ιd)⟩ : closure ({z, gElt ιd} : Set G)) from
+            (⟨z, mem_closure_pair_left z (gElt ιd)⟩ : closure ({z, gElt ιd} : Set G)) from
           Subtype.ext rfl,
           map_mul, map_mul, hz, hg]
       decide
@@ -220,7 +222,7 @@ theorem exists_sq_of_chi (F : UFrame z ι ιd)
     have hεq : ε ⟨gElt ιd * z * gElt ιd, hq⟩ = -1 := by
       rw [show (⟨gElt ιd * z * gElt ιd, hq⟩ : closure ({z, gElt ιd} : Set G)) =
             (⟨gElt ιd, D8Rel.g_mem z (gElt ιd)⟩ : closure ({z, gElt ιd} : Set G)) *
-            (⟨z, D8Rel.z_mem z (gElt ιd)⟩ : closure ({z, gElt ιd} : Set G)) *
+            (⟨z, mem_closure_pair_left z (gElt ιd)⟩ : closure ({z, gElt ιd} : Set G)) *
             (⟨gElt ιd, D8Rel.g_mem z (gElt ιd)⟩ : closure ({z, gElt ιd} : Set G)) from
           Subtype.ext rfl,
           map_mul, map_mul, hz, hg]
@@ -234,9 +236,9 @@ theorem exists_sq_of_chi (F : UFrame z ι ιd)
   · subst q
     have hεq : ε ⟨z * ι τ₀, hq⟩ = 1 := by
       rw [show (⟨z * ι τ₀, hq⟩ : closure ({z, gElt ιd} : Set G)) =
-            (⟨z, D8Rel.z_mem z (gElt ιd)⟩ : closure ({z, gElt ιd} : Set G)) *
+            (⟨z, mem_closure_pair_left z (gElt ιd)⟩ : closure ({z, gElt ιd} : Set G)) *
             (⟨gElt ιd, D8Rel.g_mem z (gElt ιd)⟩ : closure ({z, gElt ιd} : Set G)) *
-            (⟨z, D8Rel.z_mem z (gElt ιd)⟩ : closure ({z, gElt ιd} : Set G)) *
+            (⟨z, mem_closure_pair_left z (gElt ιd)⟩ : closure ({z, gElt ιd} : Set G)) *
             (⟨gElt ιd, D8Rel.g_mem z (gElt ιd)⟩ : closure ({z, gElt ιd} : Set G)) from
           Subtype.ext F.d8.x_eq.symm,
           map_mul, map_mul, map_mul, hz, hg]
@@ -249,7 +251,7 @@ theorem exists_sq_of_chi (F : UFrame z ι ιd)
 
 theorem not_isConj_of_chi (F : UFrame z ι ιd)
     (ε : closure ({z, gElt ιd} : Set G) →* ℤˣ)
-    (hz : ε ⟨z, D8Rel.z_mem z (gElt ιd)⟩ = -1) (hg : ε ⟨gElt ιd, D8Rel.g_mem z (gElt ιd)⟩ = 1)
+    (hz : ε ⟨z, mem_closure_pair_left z (gElt ιd)⟩ = -1) (hg : ε ⟨gElt ιd, D8Rel.g_mem z (gElt ιd)⟩ = 1)
     {q : G} (hq : q ∈ closure ({z, gElt ιd} : Set G)) {ρ : Perm (Fin 8)} (hqq : q * q = 1)
     (hρ : ρ * ρ = 1) (hε : ε ⟨q, hq⟩ * sign ρ = 1) (a : G) :
     a⁻¹ * z * a ≠ q * ι (liftS8 ρ) := by

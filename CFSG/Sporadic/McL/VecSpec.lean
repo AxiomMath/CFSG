@@ -14,8 +14,8 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 theorem powM_size (d : ℕ) (M : Array V) (e : ℕ) : (powM d M e).size = d := by
   induction e with
-  | zero => exact idM_size d
-  | succ e ih => rw [powM, mul_size, ih]
+  | zero => exact F3.Native.idM_size' d
+  | succ e ih => rw [powM, KS.ONOut.mul_size', ih]
 
 theorem rowsWF_powM {d : ℕ} {M : Array V} (hM : RowsWF M) (e : ℕ) : RowsWF (powM d M e) := by
   induction e with

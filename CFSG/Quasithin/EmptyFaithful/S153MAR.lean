@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.InternalSecB5
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SubnormalCore
 public import CFSG.Quasithin.Background.E1Defs
+import CFSG.Mathlib.GroupTheory.Nilpotent
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -11,49 +13,6 @@ namespace CFSG.Quasithin
 open CFSG.Open
 
 namespace S153M
-
-private theorem centerOf_le_genFitting {Ω : Type} [Group Ω] (J : Subgroup Ω) :
-    centerOf J ≤ quasithinGenFitting J := by
-  refine le_sup_of_le_left (le_sSup ⟨fun x hx => hx.1, ⟨fun n hn g => ?_⟩, ?_⟩)
-  · rw [Subgroup.mem_subgroupOf] at hn ⊢
-    have h1 := Subgroup.mem_centralizer_iff.mp hn.2 (g : Ω) g.2
-    refine ⟨J.mul_mem (J.mul_mem g.2 hn.1) (J.inv_mem g.2), ?_⟩
-    have e : (g : Ω) * (n : Ω) * (g : Ω)⁻¹ = n := by rw [h1, mul_inv_cancel_right]
-    simpa [e] using hn.2
-  · let _ : CommGroup ↥(centerOf J) :=
-      { (inferInstance : Group ↥(centerOf J)) with
-        mul_comm := fun a b => Subtype.ext
-          ((Subgroup.mem_centralizer_iff.mp b.2.2 (a : Ω) a.2.1)) }
-    exact CommGroup.isNilpotent
-
-private theorem isNilpotent_of_central_two_quot {Ω : Type*} [Group Ω] [Finite Ω]
-    {N A : Subgroup Ω} (hc : ∀ a ∈ A, ∀ n ∈ N, a * n = n * a)
-    (h2 : ∀ n ∈ N, ∃ e : ℕ, n ^ 2 ^ e ∈ A) : Group.IsNilpotent ↥N := by
-  have hAn : (A.subgroupOf N).Normal := by
-    refine ⟨fun a ha g => ?_⟩
-    rw [Subgroup.mem_subgroupOf] at ha ⊢
-    have h1 := hc a ha g g.2
-    have e : (g : Ω) * a * (g : Ω)⁻¹ = a := by
-      rw [← h1, mul_assoc, mul_inv_cancel, mul_one]
-    show (g : Ω) * a * (g : Ω)⁻¹ ∈ A
-    rw [e]
-    exact ha
-  have hcen : (QuotientGroup.mk' (A.subgroupOf N)).ker ≤ Subgroup.center ↥N := by
-    rw [QuotientGroup.ker_mk']
-    intro a ha
-    rw [Subgroup.mem_center_iff]
-    intro g
-    rw [Subgroup.mem_subgroupOf] at ha
-    exact Subtype.ext (hc a ha g g.2).symm
-  have hP : IsPGroup 2 (↥N ⧸ A.subgroupOf N) := by
-    intro q
-    obtain ⟨n, rfl⟩ := QuotientGroup.mk_surjective q
-    obtain ⟨e, he⟩ := h2 n n.2
-    refine ⟨e, ?_⟩
-    rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf]
-    simpa using he
-  have : Group.IsNilpotent (↥N ⧸ A.subgroupOf N) := hP.isNilpotent
-  exact Subgroup.isNilpotent_of_ker_le_center (QuotientGroup.mk' (A.subgroupOf N)) hcen
 
 private theorem ar_core {H : Type} [Group H] [Finite H] {V : Type} [CommGroup V] [Finite V]
     (ρ : H →* MulAut V) (K : Subgroup H) [K.Normal]
@@ -150,37 +109,9 @@ private theorem ar_core {H : Type} [Group H] [Finite H] {V : Type} [CommGroup V]
     Nat.Coprime.pow_right k (Nat.coprime_two_right.2 hoddr)
   exact Subgroup.mem_bot.2 (orderOf_eq_one_iff.1 (Nat.Coprime.eq_one_of_dvd hcop hdvd2))
 
-private theorem pCore_map_le_pCore {Hg : Type} [Group Hg] (Kg : Subgroup Hg) [Kg.Normal] :
-    (CFSG.pCore 2 ↥Kg).map Kg.subtype ≤ CFSG.pCore 2 Hg := by
-  refine le_sSup ⟨?_, (CFSG.pCore_isPGroup (p := 2) (G := ↥Kg)).map Kg.subtype⟩
-  refine ⟨fun n hn g => ?_⟩
-  have hg : g ∈ Subgroup.normalizer (Kg : Set Hg) := by
-    rw [Subgroup.normalizer_eq_top_iff.2 inferInstance]
-    trivial
-  exact (Subgroup.mem_normalizer_iff.mp
-    (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
-      (H := Kg) (CFSG.pCore 2 ↥Kg) hg) n).mp hn
-
-private theorem pCore_subgroupOf_le {Hg : Type} [Group Hg] (Kg : Subgroup Hg) [Kg.Normal] :
+public theorem pCore_subgroupOf_le {Hg : Type} [Group Hg] (Kg : Subgroup Hg) [Kg.Normal] :
     (CFSG.pCore 2 Hg).subgroupOf Kg ≤ CFSG.pCore 2 ↥Kg :=
   le_sSup ⟨inferInstance, (CFSG.pCore_isPGroup (p := 2) (G := Hg)).comap_subtype⟩
-
-private theorem pCore_quotient_pCore_eq_bot {Hg : Type} [Group Hg] :
-    CFSG.pCore 2 (Hg ⧸ CFSG.pCore 2 Hg) = ⊥ := by
-  set Q := CFSG.pCore 2 Hg with hQ
-  set O := CFSG.pCore 2 (Hg ⧸ Q) with hO
-  set π := QuotientGroup.mk' Q with hπ
-  have hπs : Function.Surjective π := QuotientGroup.mk'_surjective Q
-  have hK : IsPGroup 2 ↥(O.comap π) := by
-    refine (CFSG.pCore_isPGroup (p := 2) (G := Hg ⧸ Q)).comap_of_ker_isPGroup π ?_
-    rw [hπ, QuotientGroup.ker_mk']
-    exact CFSG.pCore_isPGroup (p := 2) (G := Hg)
-  have hKn : (O.comap π).Normal := (inferInstance : O.Normal).comap π
-  have hKQ : O.comap π ≤ Q := le_sSup ⟨hKn, hK⟩
-  rw [eq_bot_iff]
-  calc O = (O.comap π).map π := (Subgroup.map_comap_eq_self_of_surjective hπs O).symm
-    _ ≤ Q.map π := Subgroup.map_mono hKQ
-    _ = ⊥ := QuotientGroup.map_mk'_self Q
 
 theorem ar_facts {Hg : Type} [Group Hg] [Finite Hg] {V : Type} [CommGroup V] [Finite V]
     (ρ : Hg →* MulAut V) (Kg : Subgroup Hg) [Kg.Normal]
@@ -199,7 +130,7 @@ theorem ar_facts {Hg : Type} [Group Hg] [Finite Hg] {V : Type} [CommGroup V] [Fi
   have : K'.Normal := Subgroup.Normal.map inferInstance π hπs
   have hZle : Z ≤ (π.comp Kg.subtype).ker := by
     intro z hz
-    have h1 : (z : Hg) ∈ Q := pCore_map_le_pCore Kg ⟨z, hz, rfl⟩
+    have h1 : (z : Hg) ∈ Q := OddStandard.ThmC.O2.Gor.gn_pCore_normal_le Kg ⟨z, hz, rfl⟩
     exact (QuotientGroup.eq_one_iff _).2 h1
   set θ : (↥Kg ⧸ Z) →* (Hg ⧸ Q) := QuotientGroup.lift Z (π.comp Kg.subtype) hZle with hθ
   have hθinj : Function.Injective θ := by
@@ -217,10 +148,10 @@ theorem ar_facts {Hg : Type} [Group Hg] [Finite Hg] {V : Type} [CommGroup V] [Fi
     · rintro ⟨k, hk, rfl⟩
       exact ⟨QuotientGroup.mk ⟨k, hk⟩, rfl⟩
   have hKq : CFSG.Open.IsQuasisimple ↥K' := by
-    refine CFSG.ComponentClassification.Components.quasisimple_of_equiv ?_
-      (B1Red.isQuasisimple_to_open hq)
+    refine Open.IsQuasisimple.of_mulEquiv ?_
+      (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hq)
     exact ((MulEquiv.subgroupCongr hθrange.symm).trans (MonoidHom.ofInjective hθinj).symm)
-  have hO2 : CFSG.pCore 2 (Hg ⧸ Q) = ⊥ := pCore_quotient_pCore_eq_bot
+  have hO2 : CFSG.pCore 2 (Hg ⧸ Q) = ⊥ := LocalAnalysis.RankThreeUC.Section5.OddActorSylowFactorization.pCore_quot_bot
   have h2' : ∀ y : Hg ⧸ Q, ∃ e : ℕ, y ^ 2 ^ e ∈ K' := by
     intro y
     obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective y
@@ -252,7 +183,7 @@ theorem le_ffJ_of_ffModule {V : Type} [CommGroup V] [Finite V] (hV : ∀ v : V, 
     (hq : CFSG.IsQuasisimple ↥L) (hS : SQTKGroup ↥L) (hO2 : pCoreOf 2 X = ⊥)
     (hFF : IsFFModule X) : L ≤ ffJ X ∧ B51Hyp (ffJ X) L := by
   set J := ffJ X with hJ
-  have hLo : CFSG.Open.IsQuasisimple ↥L := B1Red.isQuasisimple_to_open hq
+  have hLo : CFSG.Open.IsQuasisimple ↥L := LocalAnalysis.GLTheoremA.T263.DX.open_of_native hq
   have hJX : J ≤ X := B6.ffJ_le X
   have hXJ : ∀ x ∈ X, ∀ j ∈ J, x * j * x⁻¹ ∈ J := fun x hx j hj =>
     (Subgroup.mem_normalizer_iff.mp (B6.le_normalizer_ffJ X hx) j).mp hj
@@ -279,14 +210,14 @@ theorem le_ffJ_of_ffModule {V : Type} [CommGroup V] [Finite V] (hV : ∀ v : V, 
     refine iSup₂_le fun A hA a ha => ?_
     have ha2 : a ^ 2 = 1 := hA.2.2.1.2 a ha
     have hdvd : orderOf a ∣ 2 := orderOf_dvd_of_pow_eq_one ha2
-    have hodd' := hodd a (B6.le_ffJ hA ha)
+    have hodd' := hodd a (B19.le_ffJ hA ha)
     have hcop : Nat.Coprime (orderOf a) 2 := Nat.coprime_two_right.2 hodd'
     exact Subgroup.mem_bot.2 (orderOf_eq_one_iff.1 (Nat.Coprime.eq_one_of_dvd hcop hdvd))
   have hF : quasithinGenFitting J = L :=
     InternalSec.quasithinGenFitting_eq_of_two_pow hLJ (fun y hy l hl => hn y (hJX hy) l hl)
       hLo (fun y hy => h2 y (hJX hy)) hQ
-  have hZ : centerOf J ≤ L := hF ▸ centerOf_le_genFitting J
-  exact ⟨hLJ, ⟨by rw [hF, sup_eq_left.2 hZ], hq, hS, hLJ, hQ, (InternalSec.ffJ_ffJ _).symm⟩⟩
+  have hZ : centerOf J ≤ L := hF ▸ InternalSec.centerOf_le_quasithinGenFitting J
+  exact ⟨hLJ, ⟨by rw [hF, sup_eq_left.2 hZ], hq, hS, hLJ, hQ, (EmptyFaithfulMultiple.FFL.ffJ_ffJ _).symm⟩⟩
 
 end S153M
 

@@ -19,21 +19,6 @@ variable {G : Type} [Group G] [Finite G] {H M S : Subgroup G}
 variable {δ δ' : Geo H M}
 
 omit [Finite G] in
-theorem bl12_stab_le_normalizer_Cb (δ : Geo H M) :
-    stab δ ≤ Subgroup.normalizer (Cb δ : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  have h1 := Subgroup.mem_normalizer_iff.mp (stab_le_normalizer_Vn δ hg) x
-  have h2 := Subgroup.mem_normalizer_iff.mp
-    (normalizer_le_normalizer_centralizer _ (le_normalizer_oTwoRes _ hg)) x
-  constructor
-  · intro hx
-    exact ⟨h1.mp hx.1, h2.mp hx.2⟩
-  · intro hx
-    exact ⟨h1.mpr hx.1, h2.mpr hx.2⟩
-
-omit [Finite G] in
 theorem relIndex_sup_le_of_comm {A C Z : Subgroup G} (hA : IsMulCommutative A) (hC : C ≤ A)
     (hZ : Z ≤ A) : C.relIndex (Z ⊔ C) ≤ (Z ⊓ C).relIndex Z := by
   have := normal_subgroupOf_of_comm hA C
@@ -70,10 +55,6 @@ theorem comm_mem_sup_of_comm {A P Q Z : Subgroup G} {y : G} (hA : IsMulCommutati
       exact Z.inv_mem hx
   exact key.2
 
-omit [Finite G] in
-theorem bl12_Zv_le_Vn_of_nbr {δ μ : Geo H M} (hμ : μ ∈ nbrs δ) : Zv μ ≤ Vn δ :=
-  le_iSup₂_of_le (f := fun (ν : Geo H M) (_ : ν ∈ nbrs δ) => Zv ν) μ hμ le_rfl
-
 theorem bad_block (hG : Glob H M S) (hirr : IrrSecSec) (h15 : Hss15Sec) (hng : NG H M)
     (hp : PD δ δ')
     {μ ν : Geo H M} (hμ : μ ∈ nbrs δ) (hν : ν ∈ nbrs δ) (hb : SameBlock δ μ ν)
@@ -86,7 +67,7 @@ theorem bad_block (hG : Glob H M S) (hirr : IrrSecSec) (h15 : Hss15Sec) (hng : N
   have hfix : Zv μ ⊔ Cb δ = Zv ν ⊔ Cb δ :=
     (c3_fix_eq hG hirr h15 hng hp hμ).symm.trans
       ((c3_fix_block hG hirr h15 hng hp hμ hν hb).trans (c3_fix_eq hG hirr h15 hng hp hν))
-  have hνA₀ : Zv ν ≤ Vn δ ⊓ Qv δ' := le_inf (bl12_Zv_le_Vn_of_nbr hν) hgood
+  have hνA₀ : Zv ν ≤ Vn δ ⊓ Qv δ' := le_inf (Zv_le_Vn_nbr hν) hgood
   have hC : ¬ Cb δ ≤ Vn δ ⊓ Qv δ' := fun hC =>
     hbad ((le_sup_left.trans hfix.le).trans (sup_le hνA₀ hC) |>.trans inf_le_right)
   have hsup : (Vn δ ⊓ Qv δ') ⊔ Cb δ = Vn δ := by
@@ -108,11 +89,11 @@ theorem bad_block (hG : Glob H M S) (hirr : IrrSecSec) (h15 : Hss15Sec) (hng : N
       have : 2 ≤ b := by omega
       nlinarith
     exact le_antisymm hle (Subgroup.relIndex_eq_one.mp h2)
-  obtain ⟨y, hyB, hyQ⟩ := IsConcreteLE.not_le_iff_exists.mp hB
+  obtain ⟨y, hyB, hyQ⟩ := not_le_iff_exists_mem_notMem.mp hB
   have hys : y ∈ stab δ := (pd_Vn_le_stab hG hp).2 hyB
   have hAc := isElemAbelian_Vn' hG δ
   have hZle : Zv δ' ⊔ Cb δ ≤ Vn δ := sup_le hZ'A (Cb_le_Vn δ)
-  have hyC := bl12_stab_le_normalizer_Cb δ hys
+  have hyC := stab_le_normalizer_Cb δ hys
   have h := secIdx_le_of_comm (V := Vn δ) (C := Cb δ) (A₀ := Vn δ) (Z := Zv δ' ⊔ Cb δ)
     (y := y) hAc (stab_le_normalizer_Vn δ hys) hyC (Cb_le_Vn δ) le_rfl hZle (fun a ha => by
       rw [← hsup] at ha
@@ -142,11 +123,11 @@ theorem bad_not_fixed (hG : Glob H M S) (hirr : IrrSecSec) (h15 : Hss15Sec) (hng
   intro hfix
   obtain ⟨-, hZB, -, -⟩ := c3_comm_eq hG hirr h15 hng hp
   obtain ⟨hE, -⟩ := c3_E_le_two hG hirr h15 hng hp
-  obtain ⟨z, hzμ, hzQ⟩ := IsConcreteLE.not_le_iff_exists.mp hbad
-  have hzs : z ∈ stab δ' := (pd_Vn_le_stab hG hp).1 (bl12_Zv_le_Vn_of_nbr hμ hzμ)
+  obtain ⟨z, hzμ, hzQ⟩ := not_le_iff_exists_mem_notMem.mp hbad
+  have hzs : z ∈ stab δ' := (pd_Vn_le_stab hG hp).1 (Zv_le_Vn_nbr hμ hzμ)
   have hBc := isElemAbelian_Vn' hG δ'
   have h := secIdx_le_of_comm (V := Vn δ') (C := Cb δ') (A₀ := Vn δ') (Z := Zv δ)
-    (y := z) hBc (stab_le_normalizer_Vn δ' hzs) (bl12_stab_le_normalizer_Cb δ' hzs)
+    (y := z) hBc (stab_le_normalizer_Vn δ' hzs) (stab_le_normalizer_Cb δ' hzs)
     (Cb_le_Vn δ') le_rfl hZB (fun a ha => by
       have hag : a ∈ stab μ ⊓ stab δ := ⟨hfix ha, (pd_Vn_le_stab hG hp).2 ha⟩
       have hc : z * a * z⁻¹ * a⁻¹ ∈ ⁅Zv μ, Subgroup.zpowers a⁆ :=

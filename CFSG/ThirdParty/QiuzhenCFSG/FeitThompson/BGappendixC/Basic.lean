@@ -86,12 +86,6 @@ public theorem CFSG.natCard_ker_eq_card_div_of_surjective
     rw [← hquot]
     exact hcard.symm)
 
-/-- The complex numbers have enough `n`th roots of unity, for nonzero `n`. -/
-public theorem CFSG.appendixC_complex_hasEnoughRootsOfUnity (n : ℕ) [NeZero n] :
-    HasEnoughRootsOfUnity ℂ n := by
-  exact HasEnoughRootsOfUnity.of_card_le (R := ℂ) (n := n)
-    (Complex.card_rootsOfUnity n).ge
-
 /-- Orthogonality for all complex linear characters of a finite abelian group,
 using the ambient `Fintype` instance for the character group. -/
 public theorem CFSG.appendixC_finite_abelian_character_sum_apply

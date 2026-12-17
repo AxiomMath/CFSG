@@ -17,14 +17,6 @@ namespace CFSG.HardMathSupport.Timmesfeld.CrossChar
 open CFSG.Open CFSG.HardMathSupport.Solomon.LocalBalance CFSG.LocalAnalysis.ComponentInitial Matrix
   CFSG.HardMathSupport.Timmesfeld.Coordinator
 
-theorem isElemAbelian_map {M N : Type*} [Group M] [Group N] (f : M →* N) {p : ℕ}
-    {E : Subgroup M} (hE : IsElemAbelian p E) : IsElemAbelian p (E.map f) :=
-  CFSG.SectionRank.isElemAbelian_map hE _
-
-theorem isElemAbelian_comap {M N : Type*} [Group M] [Group N] (f : M →* N)
-    (hf : Function.Injective f) {p : ℕ} {E : Subgroup N} (hE : IsElemAbelian p E) :
-    IsElemAbelian p (E.comap f) := CFSG.Open.IsElemAbelian.comap hE hf
-
 theorem exists_inner_plane_of_mulEquiv {S G : Type*} [Group S] [Group G] (e : S ≃* G) {p : ℕ}
     (D : Subgroup (MulAut S)) (hD : IsElemAbelian p D) (hcard : Nat.card D = p ^ 3)
     (h : ∀ D' : Subgroup (MulAut G), IsElemAbelian p D' → Nat.card D' = p ^ 3 →
@@ -33,9 +25,9 @@ theorem exists_inner_plane_of_mulEquiv {S G : Type*} [Group S] [Group G] (e : S 
     ∃ E : Subgroup (MulAut S), E ≤ D ∧ E ≤ innerAut S ∧ IsElemAbelian p E ∧
       Nat.card E = p ^ 2 := by
   set φ : MulAut S ≃* MulAut G := MulAut.congr e with hφ
-  obtain ⟨E', hE'D, hE'in, hE', hE'c⟩ := h (D.map φ.toMonoidHom) (isElemAbelian_map _ hD)
+  obtain ⟨E', hE'D, hE'in, hE', hE'c⟩ := h (D.map φ.toMonoidHom) (Solomon.Coordinator.i196_isElemAbelian_map _ hD)
     (by rw [Subgroup.card_map_of_injective φ.injective]; exact hcard)
-  refine ⟨E'.map φ.symm.toMonoidHom, ?_, ?_, isElemAbelian_map _ hE', ?_⟩
+  refine ⟨E'.map φ.symm.toMonoidHom, ?_, ?_, Solomon.Coordinator.i196_isElemAbelian_map _ hE', ?_⟩
   · intro x hx
     obtain ⟨y, hy, rfl⟩ := hx
     obtain ⟨z, hz, hzy⟩ := hE'D hy
@@ -71,7 +63,7 @@ theorem isLocallyBalancedAbs_psl {n : ℕ} {F : Type} [Field F] [Finite F] (hn :
   have hE₁ : (E.comap (MulAut.conj : ProjectiveSpecialLinearGroup (Fin n) F →* _)).map
       (MulAut.conj : ProjectiveSpecialLinearGroup (Fin n) F →* _) = E :=
     Subgroup.map_comap_eq_self hEin
-  have hE₁el := isElemAbelian_comap _ hinj hE
+  have hE₁el := isElemAbelian_comap' _ hinj hE
   have hE₁c : Nat.card (E.comap (MulAut.conj : ProjectiveSpecialLinearGroup (Fin n) F →* _)) =
       p ^ 2 := by
     rw [← Subgroup.card_map_of_injective hinj, hE₁, hEc]

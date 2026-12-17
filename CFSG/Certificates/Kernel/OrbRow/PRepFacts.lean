@@ -11,21 +11,6 @@ open CFSG.KC.Enum CFSG.KC.PGrp CFSG.KS CFSG.KS.Raw.Orb CFSG.KS.PF
 
 variable {n w : ℕ}
 
-theorem prep_unique {P : ℕ} {g h : Equiv.Perm (Fin n)} (hg : PRep n w P g) (hh : PRep n w P h) :
-    g = h :=
-  Equiv.ext fun x => Fin.ext ((hg x).symm.trans (hh x))
-
-theorem prep_inv {P Q : ℕ} {g : Equiv.Perm (Fin n)}
-    (h : permOK n w (mask w) (n * w) P Q = true) (hP : PRep n w P g) : PRep n w Q g⁻¹ := by
-  obtain ⟨-, -, h3⟩ := permOK_facts h
-  intro x
-  have := (h3 (g⁻¹ x) (g⁻¹ x).2).2
-  have e : pg w (mask w) P (g⁻¹ x) = x := by
-    rw [hP (g⁻¹ x)]
-    exact congrArg Fin.val (g.apply_symm_apply x)
-  rw [e] at this
-  exact this
-
 theorem eq_of_prep {P Q : ℕ} {g : Equiv.Perm (Fin n)} (hw : 0 < w) (hP : PRep n w P g)
     (hQ : PRep n w Q g) (hp : P >>> (n * w) = 0) (hq : Q >>> (n * w) = 0) : P = Q :=
   eq_of_fields hw hp hq fun i hi => by

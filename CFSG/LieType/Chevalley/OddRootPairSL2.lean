@@ -99,7 +99,7 @@ theorem odd_arbitrary_root_pair_SL2_p_components
     refine ⟨hquasi, fun p L hL => ?_⟩
     have := pComponent_nontrivial hL
     have := pComponent_perfect hL
-    rcases quasisimple_subnormal_subgroups hquasi hL.choose_spec.2.1 with h | h
+    rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hquasi hL.choose_spec.2.1 with h | h
     · subst h
       exact ⟨rfl, (isQuasisimple_congr Subgroup.topEquiv).2 hquasi⟩
     · exfalso

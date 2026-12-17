@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GF2n.Tim79a34BigDirectGroup
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 

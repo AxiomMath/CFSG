@@ -43,8 +43,8 @@ theorem pGroupR (hσ : σ.IsValid) (hF : σ.ChapterIIFacts) (Δ : Data σ r) (ho
     ⟨⟨(R_le_Ns Δ hσ 0).trans N_le_Kp, isPGroup_R Δ hσ 0,
       (σ.T_le_C hσ).trans (C_le_normalizer_R Δ 0),
       inf_T_eq_bot hσ Δ.prime Δ.ne_two (isPGroup_R Δ hσ 0)⟩,
-      mul_comm_of_le_normalizer (C_le_normalizer_R Δ 0)⟩
-  obtain ⟨V, hV, hRV⟩ := exists_le_mem_maximals hR0
+      Conjugacy.mul_comm_of_le_normalizer (C_le_normalizer_R Δ 0)⟩
+  obtain ⟨V, hV, hRV⟩ := Conjugacy.exists_le_mem_maximals hR0
   rcases lemma11_3_iv hσ Δ homni hV hRV with hX | ⟨u, hu, hu1, huc⟩
   · exact pGroupR_of_comp_one hσ hF Δ homni hI h91 hV hRV hX
   · by_cases hδq : σ.DeltaEpsMinus ∧ r ∣ σ.q
@@ -57,10 +57,10 @@ theorem pGroupR (hσ : σ.IsValid) (hF : σ.ChapterIIFacts) (Δ : Data σ r) (ho
         conjSub_mem_maximals_signalizersPerm_of hz.mem_normalizer_T hz.mem_M hzK hV
       have hRV' : R Δ' 0 ≤ conjSub z V := by
         rw [R_swapQ, ← hz.conj_R_zero hσ]
-        exact conjSub_mono hRV
+        exact Conjugacy.conjSub_mono hRV
       have hX' : ∃ u ∈ comp σ (conjSub z V) 1, u ≠ 1 ∧
           u ∈ Subgroup.centralizer (R Δ' 0 : Set G) := by
-        refine ⟨z * u * z⁻¹, ⟨conj_mem_conjSub hu.1, ?_, ?_⟩, ?_, ?_⟩
+        refine ⟨z * u * z⁻¹, ⟨Omnibus.conj_mem_conjSub hu.1, ?_, ?_⟩, ?_, ?_⟩
         · have hx₃ := hz.conj_x₃ hδq hσ
           have hc : σ.xs 2 * u = u * σ.xs 2 := hu.2.1
           change σ.x₂ * (z * u * z⁻¹) = z * u * z⁻¹ * σ.x₂
@@ -82,7 +82,7 @@ theorem pGroupR (hσ : σ.IsValid) (hF : σ.ChapterIIFacts) (Δ : Data σ r) (ho
           have : u = z⁻¹ * (z * u * z⁻¹) * z := by group
           rw [this, h1]
           group
-        · have hc := conj_mem_conjSub (g := z) huc
+        · have hc := Omnibus.conj_mem_conjSub (g := z) huc
           rwa [conjSub_centralizer, hz.conj_R_zero hσ, ← R_swapQ hσ Δ] at hc
       have h' := pGroupR_of_comp_one hσ hF Δ' (omnibus_swapQ hσ Δ homni) (inputs_swapQ hσ Δ hI)
         h91 hV' hRV' hX'

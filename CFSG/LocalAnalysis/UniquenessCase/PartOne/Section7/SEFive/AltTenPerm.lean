@@ -11,23 +11,23 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section7.SEFive.AltTen
 open Equiv Equiv.Perm
 
 private theorem mem_alternatingGroup_of_isCycle_card_five {σ : Perm (Fin 10)}
-    (hσ : σ.IsCycle) (hcard : σ.support.card = 5) : σ ∈ alternatingGroup (Fin 10) := by
+    (hσ : σ.IsCycle) (hcard : σ.supportFinset.card = 5) : σ ∈ alternatingGroup (Fin 10) := by
   rw [Equiv.Perm.mem_alternatingGroup, hσ.sign, hcard]
   norm_num
 
 private theorem exists_five_cycle_of_support {S : Finset (Fin 10)} (hS : S.card = 5) :
-    ∃ c : Perm (Fin 10), c.IsCycle ∧ c.support = S ∧ c ^ 5 = 1 ∧
+    ∃ c : Perm (Fin 10), c.IsCycle ∧ c.supportFinset = S ∧ c ^ 5 = 1 ∧
       (∀ x, c x ≠ x ↔ x ∈ S) ∧ c ∈ alternatingGroup (Fin 10) := by
   obtain ⟨c, hc, hsupp⟩ :=
     CFSG.AGLEmbedding.exists_isCycle_support_eq (s := S) (by rw [hS]; norm_num)
-  have hcard : c.support.card = 5 := by rw [hsupp, hS]
+  have hcard : c.supportFinset.card = 5 := by rw [hsupp, hS]
   have hord : orderOf c = 5 := by rw [hc.orderOf, hcard]
   refine ⟨c, hc, hsupp, ?_, ?_,
     mem_alternatingGroup_of_isCycle_card_five hc hcard⟩
   · rw [← hord]
     exact pow_orderOf_eq_one c
   · intro x
-    rw [← Equiv.Perm.mem_support, hsupp]
+    rw [← Equiv.Perm.mem_supportFinset_iff, hsupp]
 
 
 private theorem fixes_of_commute_of_five_set {O : Finset (Fin 10)} (hO : O.card = 5)
@@ -67,13 +67,13 @@ private theorem fixes_of_commute_of_five_set {O : Finset (Fin 10)} (hO : O.card 
     change (Equiv.Perm.ofSubtype aO).cycleType.card = 1
     rw [Equiv.Perm.cycleType_ofSubtype]
     exact haOcyc
-  have hgsupp : g.support = O := by
-    have hsupp : aO.support = Finset.univ := by
+  have hgsupp : g.supportFinset = O := by
+    have hsupp : aO.supportFinset = Finset.univ := by
       apply Finset.eq_univ_of_card
       rw [← haOcyc.orderOf, haOord, hcardO]
     ext i
-    change i ∈ (Equiv.Perm.ofSubtype aO).support ↔ i ∈ O
-    rw [Equiv.Perm.mem_support_ofSubtype]
+    change i ∈ (Equiv.Perm.ofSubtype aO).supportFinset ↔ i ∈ O
+    rw [Equiv.Perm.mem_supportFinset_ofSubtype]
     constructor
     · rintro ⟨hi, -⟩
       exact hi
@@ -106,16 +106,16 @@ private theorem fixes_of_commute_of_five_set {O : Finset (Fin 10)} (hO : O.card 
     CFSG.FiveTransitive.PermCentralizer.support_le_compl_of_isCycle_of_commute_of_coprime_order
       hgcyc hcommg.symm hcop
   intro i hi
-  have hnot : i ∉ b.support := by
+  have hnot : i ∉ b.supportFinset := by
     intro hmem
     have := hsupple hmem
     rw [hgsupp] at this
     exact (Finset.mem_compl.1 this) hi
-  exact Equiv.Perm.notMem_support.mp hnot
+  exact Equiv.Perm.notMem_supportFinset_iff.mp hnot
 
 private theorem not_preserves_of_isCycle_support {B : Finset (Fin 10)} {c : Perm (Fin 10)}
-    (hc : c.IsCycle) (hcard : c.support.card = 5) (hB : B.card = 5)
-    (hSB : (c.support ∩ B).Nonempty) (hSBc : (c.support ∩ Bᶜ).Nonempty) :
+    (hc : c.IsCycle) (hcard : c.supportFinset.card = 5) (hB : B.card = 5)
+    (hSB : (c.supportFinset ∩ B).Nonempty) (hSBc : (c.supportFinset ∩ Bᶜ).Nonempty) :
     ¬ ((∀ i ∈ B, c i ∈ B) ∨ ∀ i ∈ B, c i ∉ B) := by
   classical
   rintro hpres
@@ -140,8 +140,8 @@ private theorem not_preserves_of_isCycle_support {B : Finset (Fin 10)} {c : Perm
   obtain ⟨hxsupp, hxB⟩ := Finset.mem_inter.1 hx
   obtain ⟨y, hy⟩ := hSBc
   obtain ⟨hysupp, hyBc⟩ := Finset.mem_inter.1 hy
-  have hxmov : c x ≠ x := Equiv.Perm.mem_support.mp hxsupp
-  have hymov : c y ≠ y := Equiv.Perm.mem_support.mp hysupp
+  have hxmov : c x ≠ x := Equiv.Perm.mem_supportFinset_iff.mp hxsupp
+  have hymov : c y ≠ y := Equiv.Perm.mem_supportFinset_iff.mp hysupp
   obtain ⟨n, hn⟩ := (hc.sameCycle hxmov hymov).exists_nat_pow_eq
   have hstable : ∀ n, (c ^ n) x ∈ B := by
     intro n
@@ -168,11 +168,11 @@ theorem eq_bot_of_normalized_by_alt_prod {B : Finset (Fin 10)} (hB : B.card = 5)
   obtain ⟨b, hb_cyc, hb_supp, hb5, hb_moves, hbA⟩ := exists_five_cycle_of_support hBc
   have ha_fix : ∀ i ∉ B, a i = i := by
     intro i hi
-    rw [← Equiv.Perm.notMem_support, ha_supp]
+    rw [← Equiv.Perm.notMem_supportFinset_iff, ha_supp]
     exact hi
   have hb_fix : ∀ i ∈ B, b i = i := by
     intro i hi
-    rw [← Equiv.Perm.notMem_support, hb_supp]
+    rw [← Equiv.Perm.notMem_supportFinset_iff, hb_supp]
     simpa using hi
   have hfix_inv : ∀ (g : alternatingGroup (Fin 10)) (i : Fin 10),
       (g : Perm (Fin 10)) i = i → ((g⁻¹ : alternatingGroup (Fin 10)) : Perm (Fin 10)) i = i :=
@@ -355,12 +355,12 @@ theorem exists_five_commute_not_preserves {B : Finset (Fin 10)} (hB : B.card = 5
     · exact hfixO x (hTsub hxT)
   have hdisj : Equiv.Perm.Disjoint c sy := by
     intro x
-    by_cases hx : x ∈ c.support
+    by_cases hx : x ∈ c.supportFinset
     · right
       rw [hc_supp] at hx
       exact hyS x hx
     · left
-      exact Equiv.Perm.notMem_support.mp hx
+      exact Equiv.Perm.notMem_supportFinset_iff.mp hx
   have hcomm_c : Commute c sy := hdisj.commute
   have hcomm_A : (⟨c, hcA⟩ : alternatingGroup (Fin 10)) * y = y * ⟨c, hcA⟩ := by
     apply Subtype.ext
@@ -372,7 +372,7 @@ theorem exists_five_commute_not_preserves {B : Finset (Fin 10)} (hB : B.card = 5
     intro h
     apply hc_cyc.ne_one
     simpa using congrArg Subtype.val h
-  have hcard_c : c.support.card = 5 := by rw [hc_supp, hS_card]
+  have hcard_c : c.supportFinset.card = 5 := by rw [hc_supp, hS_card]
   have ho0S : o 0 ∈ S := by
     change o 0 ∈ insert w T
     exact Finset.mem_insert_of_mem (by
@@ -381,11 +381,11 @@ theorem exists_five_commute_not_preserves {B : Finset (Fin 10)} (hB : B.card = 5
   have hwS : w ∈ S := by
     change w ∈ insert w T
     exact Finset.mem_insert_self _ _
-  have hSB : (c.support ∩ B).Nonempty := by
+  have hSB : (c.supportFinset ∩ B).Nonempty := by
     rcases hOB with rfl | rfl
     · exact ⟨o 0, by rw [hc_supp]; exact Finset.mem_inter.2 ⟨ho0S, ho_mem 0⟩⟩
     · exact ⟨w, by rw [hc_supp]; exact Finset.mem_inter.2 ⟨hwS, by simpa using hwO⟩⟩
-  have hSBc : (c.support ∩ Bᶜ).Nonempty := by
+  have hSBc : (c.supportFinset ∩ Bᶜ).Nonempty := by
     rcases hOB with rfl | rfl
     · exact ⟨w, by rw [hc_supp]; exact Finset.mem_inter.2 ⟨hwS, Finset.mem_compl.2 hwO⟩⟩
     · exact ⟨o 0, by rw [hc_supp]; exact Finset.mem_inter.2 ⟨ho0S, ho_mem 0⟩⟩

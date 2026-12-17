@@ -21,18 +21,19 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.McLStd.Dichotomy
 public import CFSG.LocalAnalysis.EvenSporadicStandard.McLStd.Input
 public import CFSG.LocalAnalysis.OddStandard.SmallF3Interfaces
 public import CFSG.LocalAnalysis.SectionRank.KGroupSectionClosure
-public import CFSG.Permutation.AlternatingAutomorphism
 public import CFSG.Sporadic.Bridge.LyData
 public import CFSG.Sporadic.Bridge.TableSurj
 public import CFSG.Sporadic.HN.LevelChainSpec
 public import CFSG.Sporadic.Ly.ActionBase
-public import CFSG.Sporadic.Ly.CertificateBase
 public import CFSG.Sporadic.Ly.FaithSpec
 public import CFSG.Sporadic.Ly.Simple
-public import CFSG.Sporadic.LyBase
-public import CFSG.Sporadic.Presentation.Ly
 public import CFSG.Sporadic.Schreier.LyFixedSet
-public import Certificates.Certificate3085Base
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
+public import CFSG.Sporadic.Presentation.LyInputs
 
 public section
 
@@ -87,7 +88,7 @@ theorem Sol78Chain23.last_link (hN : FStarSimple N) (h : Sol78Chain23 H N n L T 
       rw [Subgroup.normalizer_eq_top_iff.2 hN.normal]
       exact mem_top _
     rw [h.last]
-    exact (CFSG.EvenSporadicStandard.Solomon78.mem_normalizer_iff_map_conj_eq.1 hs).symm
+    exact (sz32b_mem_normalizer_iff_map.1 hs).symm
   · exact h5b
 
 theorem Sol78Chain23.last_std (hN : FStarSimple N) (h : Sol78Chain23 H N n L T s) (hn : 1 ≤ n) :

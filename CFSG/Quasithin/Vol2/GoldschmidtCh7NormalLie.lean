@@ -5,6 +5,7 @@ public import CFSG.Quasithin.EmptyFaithfulMultiple.FFLinearGroup
 public import CFSG.LieType.Universal.Unitary.Clause0
 public import CFSG.LieType.Universal.Symplectic
 public import CFSG.LieType.Simplicity.Suzuki
+import CFSG.Shared.LieType.Universal.SpecialLinear
 
 public section
 
@@ -18,7 +19,7 @@ theorem NormalDichotomy.of_isQuasisimple {Γ : Type*} [Group Γ] (h : CFSG.IsQua
 
 theorem normalDichotomy_statedSL_three (K : Type) [Field K] : NormalDichotomy ↥(StatedSL 3 K) :=
   NormalDichotomy.of_isQuasisimple
-    (CFSG.Quasithin.EmptyFaithfulMultiple.FFL.isQuasisimple_statedSL (m := 2) le_rfl K)
+    (Open.StatedAPI.isQuasisimple_statedSL_of_two_le (m := 2) le_rfl K)
 
 theorem normalDichotomy_statedSU_three {n : ℕ} (hn : 2 ≤ n) (K : Type) [Field K] [Finite K]
     (hK : Nat.card K = (2 ^ n) ^ 2) : NormalDichotomy ↥(StatedSU 3 (2 ^ n) K) := by

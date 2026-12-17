@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.EvenBN.TrialityD4.Data
 public import Mathlib.Algebra.Polynomial.Roots
 public import Mathlib.RingTheory.LocalRing.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -15,15 +20,6 @@ section Generic
 
 variable {G : Type*} [Group G]
 
-theorem commutatorElement_mul_left_eq (g n k : G) :
-    ⁅g * n, k⁆ = g * ⁅n, k⁆ * g⁻¹ * ⁅g, k⁆ := by
-  simp only [commutatorElement_def]
-  group
-
-theorem conj_eq_commutatorElement_mul (g n : G) : g * n * g⁻¹ = ⁅g, n⁆ * n := by
-  simp only [commutatorElement_def]
-  group
-
 theorem commutatorElement_mem_of_commute {x y : G} (h : Commute x y) (N : Subgroup G) :
     ⁅x, y⁆ ∈ N := by
   rw [commutatorElement_eq_one_iff_commute.2 h]
@@ -34,7 +30,7 @@ theorem commutatorElement_mem_comm {x y : G} {N : Subgroup G} : ⁅x, y⁆ ∈ N
 
 theorem commutatorElement_mul_mem_iff {N : Subgroup G} {g n k : G}
     (hg : g ∈ normalizer (N : Set G)) (hn : ⁅n, k⁆ ∈ N) : ⁅g * n, k⁆ ∈ N ↔ ⁅g, k⁆ ∈ N := by
-  rw [commutatorElement_mul_left_eq, mul_mem_cancel_left ((mem_normalizer_iff.1 hg _).1 hn)]
+  rw [commutatorElement_mul_left_eq_conj_mul, mul_mem_cancel_left ((mem_normalizer_iff.1 hg _).1 hn)]
 
 theorem conj_mem_sup {H K L : Subgroup G} {g : G} (hH : ∀ n ∈ H, g * n * g⁻¹ ∈ L)
     (hK : ∀ n ∈ K, g * n * g⁻¹ ∈ L) : ∀ n ∈ H ⊔ K, g * n * g⁻¹ ∈ L := by
@@ -43,32 +39,13 @@ theorem conj_mem_sup {H K L : Subgroup G} {g : G} (hH : ∀ n ∈ H, g * n * g�
   intro n hn
   simpa using h hn
 
-theorem mem_normalizer_sup [Finite G] {H₁ H₂ : Subgroup G} {g : G}
-    (h₁ : g ∈ normalizer (H₁ : Set G)) (h₂ : g ∈ normalizer (H₂ : Set G)) :
-    g ∈ normalizer ((H₁ ⊔ H₂ : Subgroup G) : Set G) :=
-  mem_normalizer_fintype (conj_mem_sup
-    (fun n hn => (le_sup_left : H₁ ≤ H₁ ⊔ H₂) ((mem_normalizer_iff.1 h₁ n).1 hn))
-    (fun n hn => (le_sup_right : H₂ ≤ H₁ ⊔ H₂) ((mem_normalizer_iff.1 h₂ n).1 hn)))
-
-theorem le_normalizer_of_commutator_le {H K N : Subgroup G} (hNK : N ≤ K) (h : ⁅H, K⁆ ≤ N) :
-    H ≤ normalizer (K : Set G) := by
-  have key : ∀ g ∈ H, ∀ k ∈ K, g * k * g⁻¹ ∈ K := fun g hg k hk => by
-    rw [conj_eq_commutatorElement_mul]
-    exact mul_mem (hNK (h (commutator_mem_commutator hg hk))) hk
-  intro g hg
-  rw [mem_normalizer_iff]
-  intro k
-  refine ⟨key g hg k, fun hk => ?_⟩
-  have := key g⁻¹ (inv_mem hg) _ hk
-  simpa [mul_assoc] using this
-
 theorem commutator_sup_left_le {N H₁ H₂ K : Subgroup G} (hn₁ : H₁ ≤ normalizer (N : Set G))
     (hn₂ : H₂ ≤ normalizer (N : Set G)) (h₁ : ⁅H₁, K⁆ ≤ N) (h₂ : ⁅H₂, K⁆ ≤ N) :
     ⁅H₁ ⊔ H₂, K⁆ ≤ N := by
   let C : Subgroup G :=
     { carrier := {x | x ∈ normalizer (N : Set G) ∧ ∀ y ∈ K, ⁅x, y⁆ ∈ N}
       mul_mem' := fun {a b} ha hb => ⟨mul_mem ha.1 hb.1, fun y hy => by
-        rw [commutatorElement_mul_left_eq]
+        rw [commutatorElement_mul_left_eq_conj_mul]
         exact mul_mem ((mem_normalizer_iff.1 ha.1 _).1 (hb.2 y hy)) (ha.2 y hy)⟩
       one_mem' := ⟨one_mem _, fun y _ => by
         rw [commutatorElement_one_left]
@@ -90,45 +67,6 @@ theorem commutator_sup_right_le {N H K₁ K₂ : Subgroup G} (hn₁ : K₁ ≤ n
     ⁅H, K₁ ⊔ K₂⁆ ≤ N := by
   rw [commutator_comm] at h₁ h₂ ⊢
   exact commutator_sup_left_le hn₁ hn₂ h₁ h₂
-
-theorem conj_mem_commutator {H : Subgroup G} {g : G} (hg : g ∈ normalizer (H : Set G)) {x : G}
-    (hx : x ∈ ⁅H, H⁆) : g * x * g⁻¹ ∈ ⁅H, H⁆ := by
-  have h : ⁅H, H⁆ ≤ ⁅H, H⁆.comap (MulAut.conj g).toMonoidHom := by
-    rw [commutator_le]
-    intro a ha b hb
-    rw [mem_comap, MulEquiv.coe_toMonoidHom, map_commutatorElement, MulAut.conj_apply,
-      MulAut.conj_apply]
-    exact commutator_mem_commutator ((mem_normalizer_iff.1 hg a).1 ha)
-      ((mem_normalizer_iff.1 hg b).1 hb)
-  simpa using h hx
-
-theorem conj_mem_inf_centralizer {H : Subgroup G} {g : G} (hg : g ∈ normalizer (H : Set G))
-    {x : G} (hx : x ∈ H ⊓ centralizer (H : Set G)) :
-    g * x * g⁻¹ ∈ H ⊓ centralizer (H : Set G) := by
-  refine mem_inf.2 ⟨(mem_normalizer_iff.1 hg x).1 hx.1, ?_⟩
-  rw [mem_centralizer_iff]
-  intro h hh
-  have hh' : g⁻¹ * h * g ∈ H := (mem_normalizer_iff''.1 hg h).1 hh
-  have hc := (mem_centralizer_iff.1 hx.2) _ hh'
-  calc h * (g * x * g⁻¹) = g * ((g⁻¹ * h * g) * x) * g⁻¹ := by group
-    _ = g * (x * (g⁻¹ * h * g)) * g⁻¹ := by rw [hc]
-    _ = g * x * g⁻¹ * h := by group
-
-theorem le_normalizer_bot_subgroup (H : Subgroup G) :
-    H ≤ normalizer ((⊥ : Subgroup G) : Set G) :=
-  fun _ _ => mem_normalizer_iff.2 fun n => by simp
-
-theorem le_or_le_of_forall_mem_or_mem {E A B : Subgroup G} (h : ∀ x ∈ E, x ∈ A ∨ x ∈ B) :
-    E ≤ A ∨ E ≤ B := by
-  by_contra hne
-  push Not at hne
-  obtain ⟨⟨x, hxE, hxA⟩, ⟨y, hyE, hyB⟩⟩ := And.intro (Set.not_subset.1 hne.1)
-    (Set.not_subset.1 hne.2)
-  have hxB : x ∈ B := (h x hxE).resolve_left hxA
-  have hyA : y ∈ A := (h y hyE).resolve_right hyB
-  rcases h (x * y) (mul_mem hxE hyE) with hxy | hxy
-  · exact hxA (by simpa using mul_mem hxy (inv_mem hyA))
-  · exact hyB (by simpa using mul_mem (inv_mem hxB) hxy)
 
 end Generic
 
@@ -825,27 +763,27 @@ theorem J_le_normalizer_V : d.J ≤ normalizer (d.V : Set X) := by
 theorem J_le_normalizer_Y : d.J ≤ normalizer (d.Y : Set X) := by
   have := d.finite
   rintro _ ⟨h, rfl⟩
-  exact mem_normalizer_sup (d.torus_mem_normalizer_U₅ h) (d.torus_mem_normalizer_U₆ h)
+  exact conj_sup_mem (d.torus_mem_normalizer_U₅ h) (d.torus_mem_normalizer_U₆ h)
 
 theorem J_le_normalizer_W : d.J ≤ normalizer (d.W : Set X) := by
   have := d.finite
   rintro _ ⟨h, rfl⟩
-  exact mem_normalizer_sup (d.torus_mem_normalizer_U₄ h) (d.J_le_normalizer_Y ⟨h, rfl⟩)
+  exact conj_sup_mem (d.torus_mem_normalizer_U₄ h) (d.J_le_normalizer_Y ⟨h, rfl⟩)
 
 theorem J_le_normalizer_F : d.J ≤ normalizer (d.F : Set X) := by
   have := d.finite
   rintro _ ⟨h, rfl⟩
-  exact mem_normalizer_sup (d.torus_mem_normalizer_U₃ h) (d.J_le_normalizer_W ⟨h, rfl⟩)
+  exact conj_sup_mem (d.torus_mem_normalizer_U₃ h) (d.J_le_normalizer_W ⟨h, rfl⟩)
 
 theorem J_le_normalizer_D : d.J ≤ normalizer (d.D : Set X) := by
   have := d.finite
   rintro _ ⟨h, rfl⟩
-  exact mem_normalizer_sup (d.torus_mem_normalizer_U₂ h) (d.J_le_normalizer_F ⟨h, rfl⟩)
+  exact conj_sup_mem (d.torus_mem_normalizer_U₂ h) (d.J_le_normalizer_F ⟨h, rfl⟩)
 
 theorem J_le_normalizer_M : d.J ≤ normalizer (d.M : Set X) := by
   have := d.finite
   rintro _ ⟨h, rfl⟩
-  exact mem_normalizer_sup (d.torus_mem_normalizer_U₁ h) (d.J_le_normalizer_F ⟨h, rfl⟩)
+  exact conj_sup_mem (d.torus_mem_normalizer_U₁ h) (d.J_le_normalizer_F ⟨h, rfl⟩)
 
 theorem card_J : Nat.card d.J = (q - 1) * (q ^ 3 - 1) := by
   rw [J, Nat.card_congr (MonoidHom.ofInjective d.torus_injective).symm.toEquiv, Nat.card_prod,
@@ -865,3 +803,16 @@ theorem S_inf_J : d.S ⊓ d.J = ⊥ := by
 end TrialityD4Data
 
 end CFSG.LocalAnalysis.EvenBN.TrialityD4
+
+end
+
+namespace CFSG.Quasithin.F7Two
+open CFSG.LocalAnalysis.EvenBN.TrialityD4
+open Subgroup
+variable {X : Type*} [Group X] {q : ℕ} (d : TrialityD4Data X q)
+
+public theorem _root_.CFSG.LocalAnalysis.EvenBN.TrialityD4.TrialityD4Data.S_le_centralizer_x₆_one : d.S ≤ Subgroup.centralizer {d.x₆ 1} := fun _ hs =>
+  Subgroup.mem_centralizer_singleton_iff.2
+    (Subgroup.mem_centralizer_iff.1 (d.S_le_centralizer_V hs) (d.x₆ 1) (d.x₆_mem_V 1)).symm
+
+end CFSG.Quasithin.F7Two

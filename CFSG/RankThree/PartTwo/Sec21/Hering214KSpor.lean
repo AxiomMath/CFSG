@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item211LieProofBar
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -17,7 +18,7 @@ omit [Finite Y] in
 theorem card_range_conj_eq (hZ : Subgroup.center Y = ⊥) :
     Nat.card (MulAut.conj : Y →* MulAut Y).range = Nat.card Y :=
   (Nat.card_congr (MonoidHom.ofInjective
-    (Item211LieProof.conj_injective_of_center_eq_bot hZ)).toEquiv).symm
+    (conj_injective_of_center_bot hZ)).toEquiv).symm
 
 theorem exists_conj_of_pow_three_of_card_le (hZ : Subgroup.center Y = ⊥)
     (hcard : Nat.card (MulAut Y) ≤ 2 * Nat.card Y) {α : MulAut Y} (h3 : α ^ 3 = 1) :

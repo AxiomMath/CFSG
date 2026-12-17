@@ -25,7 +25,7 @@ theorem coe_sl2Diag (s : kˣ) :
 theorem sl2Diag_mul_upper (s : kˣ) (c : k) :
     sl2Diag s * sl2Upper c = sl2Upper ((s : k) ^ 2 * c) * sl2Diag s := by
   ext i j
-  simp only [Matrix.SpecialLinearGroup.coe_mul, coe_sl2Diag, CFSG.LieType.Steinberg.coe_sl2Upper,
+  simp only [Matrix.SpecialLinearGroup.coe_mul, coe_sl2Diag, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe,
     Matrix.mul_fin_two]
   fin_cases i <;> fin_cases j <;> simp
   field_simp
@@ -33,22 +33,16 @@ theorem sl2Diag_mul_upper (s : kˣ) (c : k) :
 theorem sl2Diag_mul_lower (s : kˣ) (c : k) :
     sl2Diag s * sl2Lower c = sl2Lower (((s⁻¹ : kˣ) : k) ^ 2 * c) * sl2Diag s := by
   ext i j
-  simp only [Matrix.SpecialLinearGroup.coe_mul, coe_sl2Diag, CFSG.LieType.Steinberg.coe_sl2Lower,
+  simp only [Matrix.SpecialLinearGroup.coe_mul, coe_sl2Diag, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe,
     Matrix.mul_fin_two]
   fin_cases i <;> fin_cases j <;> simp
   field_simp
-
-theorem exists_sq_eq [Finite k] [CharP k 2] (e : kˣ) : ∃ s : kˣ, s ^ 2 = e := by
-  have hsurj : Function.Surjective fun t : kˣ => t ^ (2 ^ 1) :=
-    Finite.injective_iff_surjective.mp (PsiDiag.pow_two_pow_injective (k := k) 1)
-  obtain ⟨s, hs⟩ := hsurj e
-  exact ⟨s, by simpa using hs⟩
 
 theorem mul_eq_one_of_conj_sl2 [Finite k] [CharP k 2] {G : Type*} [Group G]
     (Φ : Matrix.SpecialLinearGroup (Fin 2) k →* G) (hΦ : Function.Injective Φ) {d : G} (χ : kˣ)
     {χ' : k} (hu : ∀ c, d⁻¹ * Φ (sl2Upper c) * d = Φ (sl2Upper ((χ : k) * c)))
     (hl : ∀ c, d⁻¹ * Φ (sl2Lower c) * d = Φ (sl2Lower (χ' * c))) : (χ : k) * χ' = 1 := by
-  obtain ⟨s, hs⟩ := exists_sq_eq χ
+  obtain ⟨s, hs⟩ := PsiDiag.SpinM.exists_sq_eq χ
   have hs' : ((s : k)) ^ 2 = χ := by rw [← Units.val_pow_eq_pow_val, hs]
   have hsi : (((s⁻¹ : kˣ) : k)) ^ 2 * χ = 1 := by
     rw [← hs', Units.val_inv_eq_inv_val, inv_pow, inv_mul_cancel₀ (pow_ne_zero 2 s.ne_zero)]
@@ -102,8 +96,8 @@ theorem exists_char_of_ggPsiInnerDiag (hE : ChevalleyExtras D k x C O) [Finite k
     exact left_eq_mul.mp h
   have hχ0 : ∀ i, χ (Pi.single i 1) ≠ 0 := by
     intro i h0
-    have h := hχ _ (single_mem_roots i) 1
-    rw [h0, zero_mul, hx0 _ (single_mem_roots i), map_one] at h
+    have h := hχ _ (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem i) 1
+    rw [h0, zero_mul, hx0 _ (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem i), map_one] at h
     have h' : ψ (x (Pi.single i 1) 1) = 1 := by
       calc ψ (x (Pi.single i 1) 1) =
             (c * g) * ((c * g)⁻¹ * ψ (x (Pi.single i 1) 1) * (c * g)) * (c * g)⁻¹ := by group
@@ -114,16 +108,16 @@ theorem exists_char_of_ggPsiInnerDiag (hE : ChevalleyExtras D k x C O) [Finite k
       (M : Matrix (Fin 2) (Fin 2) k) 0 1) (hΦ i h'')
     simp [sl2Upper] at h3
   refine ⟨g, hg, fun i => Units.mk0 (χ (Pi.single i 1)) (hχ0 i), fun i t => ⟨?_, ?_⟩⟩
-  · exact hχ _ (single_mem_roots i) t
+  · exact hχ _ (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem i) t
   · have hm := mul_eq_one_of_conj_sl2 (ψ.comp (φ i)) (hΦ i) (d := c * g)
       (Units.mk0 _ (hχ0 i)) (χ' := χ (-Pi.single i 1))
       (fun c' => by
         rw [MonoidHom.comp_apply, MonoidHom.comp_apply, hφu, hφu]
-        exact hχ _ (single_mem_roots i) c')
+        exact hχ _ (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem i) c')
       (fun c' => by
         rw [MonoidHom.comp_apply, MonoidHom.comp_apply, hφl, hφl]
-        exact hχ _ (neg_single_mem_roots i) c')
-    rw [hχ _ (neg_single_mem_roots i) t, eq_inv_of_mul_eq_one_right hm,
+        exact hχ _ (SeitzReduction.F4Pilot.neg_single_mem_roots i) c')
+    rw [hχ _ (SeitzReduction.F4Pilot.neg_single_mem_roots i) t, eq_inv_of_mul_eq_one_right hm,
       Units.val_inv_eq_inv_val]
 
 end Char

@@ -2,6 +2,10 @@ module
 
 public import CFSG.LargeExtraspecial.AS35ZMData
 public import CFSG.LargeExtraspecial.AS35ZMOrth
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -15,11 +19,6 @@ open Subgroup Module CFSG.RankThree.OrthogonalInvolutions
 namespace Setting
 
 variable {G : Type} [Group G] [Finite G] (S : Setting G)
-
-theorem typeA_of_mem_DbarAsc_ZM (hS : S.SixHyp) {f : S.O} (hf : f ∈ S.DbarAsc) :
-    IsTypeA S.q (f : S.Qt ≃ₗ[ZMod 2] S.Qt) 2 := by
-  obtain ⟨s, hs, hsM, rfl⟩ := hf
-  exact S.rhoL_typeA_ZM hS hs hsM
 
 theorem exists_pow_two_eq_one_ZM {R : Subgroup S.O} (hR2 : IsPGroup 2 R) {u : S.O}
     (hu : u ∈ R) : ∃ n : ℕ, (u : S.Qt ≃ₗ[ZMod 2] S.Qt) ^ (2 ^ n) = 1 := by
@@ -38,10 +37,6 @@ theorem orderOf_ne_three_ZM {R : Subgroup S.O} (hR2 : IsPGroup 2 R) {u : S.O} (h
   have h2 := orderOf_dvd_of_pow_eq_one h1
   rw [h3] at h2
   exact absurd (Nat.Prime.dvd_of_dvd_pow Nat.prime_three h2) (by norm_num)
-
-theorem orderOf_conj_ZM {X : Type*} [Group X] (a b : X) : orderOf (a * b * a⁻¹) = orderOf b := by
-  have := orderOf_injective (MulAut.conj a).toMonoidHom (MulAut.conj a).injective b
-  simpa [MulAut.conj_apply] using this
 
 theorem mul_self_of_mem_DbarAsc_ZM {d : S.O} (hd : d ∈ S.DbarAsc) : d * d = 1 := by
   obtain ⟨t, ht, htM, rfl⟩ := hd
@@ -130,7 +125,7 @@ theorem rt_preserve_ZM :
   have ha := (S.rhoL_typeA_ZM hS hr hrM).2.2.1
   have haa : ∀ v, S.rhoL hrM (S.rhoL hrM v) = v := fun v => by
     rw [← mul_apply_eq_comp, ha]; rfl
-  have hbr := AS35ZM.braid_of_pow_three ha (S.rhoL_typeA_ZM hS ht htM).2.2.1
+  have hbr := braid_of_pow_three ha (S.rhoL_typeA_ZM hS ht htM).2.2.1
     (S.rhoL_mul_pow_three_ZM hrM htM h3)
   have hag : ∀ v, (S.rhoL hrM * S.rhoL htM) (S.rhoL hrM v) =
       S.rhoL hrM ((S.rhoL hrM * S.rhoL htM) ((S.rhoL hrM * S.rhoL htM) v)) := by
@@ -294,7 +289,7 @@ theorem commute_of_linear_ZM {k : ℕ} (hk : S.width = k + 2) {u : S.O} (hu : u 
     (fun h => hcf h.symm)
   have h3' : orderOf (f * c * (f * c)) = 3 := by
     rw [← sq, Nat.Coprime.orderOf_pow (by rw [hfc]; norm_num), hfc]
-  exact S.orderOf_ne_three_ZM hR2 hγ (by rw [orderOf_conj_ZM, h3'])
+  exact S.orderOf_ne_three_ZM hR2 hγ (by rw [Monster.GMS.orderOf_conj_aux, h3'])
 
 end Step
 

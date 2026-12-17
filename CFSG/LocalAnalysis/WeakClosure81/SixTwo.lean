@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.Norton.OrdinaryProofs.SylowTranspo
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConjAction
 public import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.Quasithin.Background.E3Weak
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -438,7 +439,7 @@ theorem mQuot_inf_centralizer_le_mSub {V₀ V D : Subgroup G} (hV : IsElemAbelia
     rw [← hstab, MulAction.index_stabilizer]
     exact (Nat.card_coe_set_eq _).symm
   have hV₀pg : IsPGroup 2 V₀ :=
-    B2F.isPGroup_of_isElemAbelian (B2F.isElemAbelian_mono hV₀V hV)
+    G92.isPGroup_two_of_elem (Fan86.Sigma3.elem_mono hV₀V hV)
   calc E3.mQuot D (D ⊓ Subgroup.centralizer ({u} : Set G))
       = padicValNat 2 ((D ⊓ Subgroup.centralizer ({u} : Set G)).relIndex D) := rfl
     _ = padicValNat 2 (Nat.card (MulAction.orbit ↥D x)) := by rw [hidx]
@@ -593,7 +594,7 @@ theorem six_two_two {M V₀ V D : Subgroup G} (h : Hyp62 M V₀ V) {g : G}
       intro v hv
       rw [Subgroup.mem_centralizer_iff]
       intro x hx
-      exact (B2F.isElemAbelian_comm (isElemAbelian_conjSubgroup h.isElemAbelian g) hv
+      exact (RankThreeTheoremC.parity_comm (isElemAbelian_conjSubgroup h.isElemAbelian g) hv
         (hcommVg hx)).symm
     exact hcase1 (hVg_cent.trans ((Subgroup.centralizer_le_normalizer _).trans
       (h.normalizer_le _ hcommV₀ hne)))
@@ -606,7 +607,7 @@ theorem six_two_two {M V₀ V D : Subgroup G} (h : Hyp62 M V₀ V) {g : G}
         have := (hD hd).1
         rwa [hVg] at this
       rw [commutatorElement_eq_one_iff_mul_comm]
-      exact B2F.isElemAbelian_comm h.isElemAbelian huV hdV
+      exact RankThreeTheoremC.parity_comm h.isElemAbelian huV hdV
     have hU'cal : D ⊓ Subgroup.centralizer ({u} : Set G) ∈
         calCn (E3.mQuot (conjSubgroup V g) D) (conjSubgroup M g) (conjSubgroup V g) := by
       refine ⟨?_, u, ?_, ?_, D, ?_, ?_, ?_, ?_, ?_⟩
@@ -743,7 +744,7 @@ theorem six_two_three {M V₀ V D : Subgroup G} (h : Hyp62 M V₀ V) {g : G}
       intro v hv
       rw [Subgroup.mem_centralizer_iff]
       intro x hx
-      exact (B2F.isElemAbelian_comm h.isElemAbelian hv (hcommV hx)).symm
+      exact (RankThreeTheoremC.parity_comm h.isElemAbelian hv (hcommV hx)).symm
     exact hVg (hVcent.trans hCB)
 
 theorem six_two_four {M V₀ V D : Subgroup G} (h : Hyp62 M V₀ V) {g : G}

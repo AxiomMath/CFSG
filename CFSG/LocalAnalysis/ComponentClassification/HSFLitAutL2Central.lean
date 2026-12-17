@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitL34InvSylow
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsUnbalModel
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitLemma414Tools
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -35,7 +36,7 @@ theorem exists_involution_centralizer_of_unbalancing {a x : G} {J : Subgroup G}
       rw [← Subgroup.index]; exact Subgroup.index_dvd_card _
     rcases hq with h | h <;> rw [h] at hdvd <;> exact (by norm_num : (2 : ℕ) ∣ _).trans hdvd
   obtain ⟨P, hP, hPx, -⟩ := L34Inv.exists_isSylowTwoIn_normalized
-    (L34Inv.isPGroup_zpowers_of_mul_self hx2) (zpowers_le.mpr hxN)
+    (isPGroup_zpowers_of_mul_self hx2) (zpowers_le.mpr hxN)
   have hP2 : IsPGroup 2 P := GrS5.IsSylowTwoIn.isPGroup hP
   have hP1 : P ≠ ⊥ := by
     intro hPb
@@ -50,11 +51,11 @@ theorem exists_involution_centralizer_of_unbalancing {a x : G} {J : Subgroup G}
     have h4 : 2 ≤ 2 ^ (Nat.card ↥J).factorization 2 := le_self_pow₀ (by norm_num) h3.ne'
     omega
   have hR2 : IsPGroup 2 ↥(P ⊔ zpowers x) :=
-    hP2.to_sup_of_normal_left' (L34Inv.isPGroup_zpowers_of_mul_self hx2)
+    hP2.to_sup_of_normal_left' (isPGroup_zpowers_of_mul_self hx2)
       (zpowers_le.mpr (hPx (mem_zpowers x)))
-  obtain ⟨y, hyP, hy2, hyR⟩ := FooteLit.exists_involution_inf_center hR2 le_sup_left
+  obtain ⟨y, hyP, hy2, hyR⟩ := exists_involution_center hR2 le_sup_left
     (sup_le le_normalizer (zpowers_le.mpr (hPx (mem_zpowers x)))) hP1
   exact ⟨y, mem_inf.mpr ⟨hP.1 hyP, mem_centralizer_singleton_iff.mpr
-    (hyR x (mem_sup_right (mem_zpowers x))).symm⟩, hy2⟩
+    (hyR x (Subgroup.mem_sup_right (mem_zpowers x))).symm⟩, hy2⟩
 
 end CFSG.ComponentClassification.HSFLit.AutL2

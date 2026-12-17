@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.SuzN0Cent
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.AutBoundSmall
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.CoverStd
 public import CFSG.Sporadic.SuzOddCore.SmallAut
+import Certificates.Kernel.Sporadic.OddCore.Suz27216G
 
 public noncomputable section
 
@@ -26,7 +27,7 @@ theorem suz_autFixing {Y : Type} [Group Y] (Ψ : Y →* Equiv.Perm (Fin 1782))
     Group.IsSolvable ↥(autFixing Ñ) ∧
       (∀ A : Subgroup ↥(autFixing Ñ), IsPGroup 2 A → (∀ x ∈ A, x * x = 1) ∧ Nat.card A ≤ 4) ∧
       (∀ β ∈ autFixing Ñ, ∃ y : Y, β = MulAut.conj y) := by
-  obtain ⟨-, -, -, -, h, hhM, hconj, S, hSF, hS⟩ := Certificates.certificate27216
+  obtain ⟨-, -, -, -, h, hhM, hconj, S, hSF, hS⟩ := CertificateChecks.KernelSpor.N27216.facts
   let ψ : Y ≃* ↥suzM := MulEquiv.ofBijective (Ψ.codRestrict suzM hΨM)
     ⟨fun a b hab => hinj (congrArg Subtype.val hab), fun y => by
       obtain ⟨x, hx⟩ := hΨR y y.2

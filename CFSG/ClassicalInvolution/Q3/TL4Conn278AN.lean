@@ -34,7 +34,7 @@ theorem alphaConst_conj (hcl : ConjInvariant Ω) {K : Subgroup G} {z : G}
   have e : ∀ u : G, Subgroup.closure ({u, g * z * g⁻¹} : Set G) =
       conjSub g (Subgroup.closure ({g⁻¹ * u * g⁻¹⁻¹, z} : Set G)) := by
     intro u
-    rw [T7A.conjSub_closure_pair, show g * (g⁻¹ * u * g⁻¹⁻¹) * g⁻¹ = u by group]
+    rw [Asc77.conjSub_closure_pair, show g * (g⁻¹ * u * g⁻¹⁻¹) * g⁻¹ = u by group]
   rw [e t₁, e t₂, alphaOf_conjSub, alphaOf_conjSub, key]
 
 variable [Finite G]
@@ -157,7 +157,7 @@ theorem TightStd8R.sigmaNorm_le_normalizer_alpha (hs : TightStd8R r n Rd Sd z J 
   obtain ⟨-, hP⟩ := alphaOf_eq_of_mem_dComp_gen hΩ hs.mem hs.trans hs.hz hs.hJ hs.ht hA hKm
   have h := hP (conjSub m J) (omegaNbr_conj hΩ.conjInvariant hs.hJ m) (m * z * m⁻¹)
     (m * t * m⁻¹) (hs.hz.conj m) (hs.ht.conj m)
-  rw [← T7A.conjSub_closure_pair, alphaOf_conjSub] at h
+  rw [← Asc77.conjSub_closure_pair, alphaOf_conjSub] at h
   exact mem_normalizer_iff_conjSub_eq.mpr h
 
 theorem TightStd8R.centralizer_le_normalizer_alpha_of_nbr (h2 : TightC27_2R r n)

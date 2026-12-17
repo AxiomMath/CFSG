@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S73SL3
 public import CFSG.LieType.HighestRoot.CentLinearBasic
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1PullBackSpin
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public noncomputable section
 
@@ -69,7 +70,7 @@ theorem not_mem_pPrimeCore_of_orderOf {K : Subgroup Y} {z : Y} (hzK : z ∈ K)
     rw [← Subgroup.orderOf_coe, ← Subgroup.orderOf_coe]
     exact hz
   rw [h2] at h1
-  exact (Nat.not_even_iff_odd.mpr (odd_card_pPrimeCore_two ↥K)) (even_iff_two_dvd.mpr h1)
+  exact (Nat.not_even_iff_odd.mpr (OddStandard.ThmC.O2.A8.oc_odd_card ↥K)) (even_iff_two_dvd.mpr h1)
 
 theorem nonempty_sl23_of_central {K A : Subgroup Y} (hK : IsSolvableTwoComponentIn K A) {z : Y}
     (hzK : z ∈ K) (hz : orderOf z = 2) (hzc : ∀ k ∈ K, k * z = z * k) :
@@ -112,7 +113,7 @@ theorem le_pPrimeCore_of_not_mem {K N : Subgroup Y}
     intro n hn hen
     have h1 : π ⟨n, hNK hn⟩ = π ⟨z, hzK⟩ := e.injective (hen.trans hez.symm)
     have h2 : (⟨n, hNK hn⟩ : ↥K)⁻¹ * ⟨z, hzK⟩ ∈ R := QuotientGroup.eq.mp h1
-    have hm := odd_card_pPrimeCore_two ↥K
+    have hm := OddStandard.ThmC.O2.A8.oc_odd_card ↥K
     have h3 : ((⟨n, hNK hn⟩ : ↥K)⁻¹ * ⟨z, hzK⟩) ^ Nat.card R = 1 := by
       have h4 := pow_card_eq_one' (G := ↥R) (x := ⟨_, h2⟩)
       have h5 := congrArg Subtype.val h4
@@ -169,42 +170,6 @@ theorem le_pPrimeCore_of_not_mem {K N : Subgroup Y}
     obtain ⟨n', hn', hn'z⟩ := hzb
     refine hz_of n' (mem_subgroupOf.mp hn') ?_
     rw [← hez, ← hn'z]
-
-omit [Finite Y] in
-theorem mem_of_mem_sup_of_odd {A N : Subgroup Y} (hN : N ≤ normalizer (A : Set Y))
-    (hodd : Odd (Nat.card N)) {x : Y} (hx : x ∈ A ⊔ N) {n : ℕ} (hxn : x ^ 2 ^ n = 1) :
-    x ∈ A := by
-  have hxs : x ∈ ((A ⊔ N : Subgroup Y) : Set Y) := hx
-  rw [coe_mul_of_right_le_normalizer_left A N hN] at hxs
-  obtain ⟨a, ha, o, ho, hao⟩ := hxs
-  have hx' : x = a * o := hao.symm
-  subst hx'
-  have hpow : ∀ j : ℕ, (a * o) ^ j * (o ^ j)⁻¹ ∈ A := by
-    intro j
-    induction j with
-    | zero => simp
-    | succ j ih =>
-      have hc : o ^ j * a * (o ^ j)⁻¹ ∈ A :=
-        (mem_normalizer_iff.mp (hN (pow_mem ho j)) a).mp ha
-      have h3 : (a * o) ^ (j + 1) * (o ^ (j + 1))⁻¹ =
-          ((a * o) ^ j * (o ^ j)⁻¹) * (o ^ j * a * (o ^ j)⁻¹) := by
-        rw [pow_succ, pow_succ]
-        group
-      rw [h3]
-      exact mul_mem ih hc
-  have ho1 : o ^ Nat.card N = 1 := by
-    have h1 := pow_card_eq_one' (G := ↥N) (x := ⟨o, ho⟩)
-    have h2 := congrArg Subtype.val h1
-    simpa only [Subgroup.coe_pow, Subgroup.coe_one] using h2
-  have hxm : (a * o) ^ Nat.card N ∈ A := by
-    have h1 := hpow (Nat.card N)
-    rwa [ho1, inv_one, mul_one] at h1
-  have hcop : Nat.Coprime (Nat.card N) (orderOf (a * o)) :=
-    Nat.Coprime.coprime_dvd_right (orderOf_dvd_of_pow_eq_one hxn)
-      ((Nat.coprime_two_right.mpr hodd).pow_right n)
-  obtain ⟨u, hu⟩ := exists_pow_eq_self_of_coprime hcop
-  rw [← hu]
-  exact pow_mem hxm u
 
 omit [Finite Y] in
 theorem mem_sup_inf_of_isSubnormal {M A B K : Subgroup Y} (hBM : B ≤ M) (hKM : K ≤ M)
@@ -272,8 +237,8 @@ theorem mem_sup_inf_of_isSubnormal {M A B K : Subgroup Y} (hBM : B ≤ M) (hKM :
         ((a₁ * b) * g * (a₁ * b)⁻¹ * g⁻¹ * (b * g * b⁻¹ * g⁻¹)⁻¹) * (b * g * b⁻¹ * g⁻¹) := by
       group
     rw [h3]
-    exact mul_mem (mul_mem (mem_sup_left hqa) (mem_sup_left h1))
-      (mem_sup_right (mem_inf.mpr ⟨hbgH, hbgB⟩))
+    exact mul_mem (mul_mem (Subgroup.mem_sup_left hqa) (Subgroup.mem_sup_left h1))
+      (Subgroup.mem_sup_right (mem_inf.mpr ⟨hbgH, hbgB⟩))
 
 end F3L221
 

@@ -40,12 +40,9 @@ import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationT
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
-import Certificates.Certificate1
 import Certificates.Certificate10
 import Certificates.Certificate11
 import Certificates.Certificate12
-import Certificates.Certificate2
 import Certificates.Certificate3
 import Certificates.Certificate4
 import Certificates.Certificate42
@@ -64,9 +61,6 @@ open CFSG.Open
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 open CFSG.ComponentClassification.OuterAutomorphisms (inner)
 
-private theorem congr_apply_apply {G H : Type} [Group G] [Group H] (e : G ≃* H) (β : MulAut G)
-    (x : H) : (MulAut.congr e β) x = e (β (e.symm x)) := rfl
-
 theorem fixedTooBig_congr {K K' : Type} [Group K] [Group K'] (e : K ≃* K') (β : MulAut K) :
     FixedTooBig (MulAut.congr e β) ↔ FixedTooBig β := by
   have hcard : Nat.card (fixedSubgroup (MulAut.congr e β)) = Nat.card (fixedSubgroup β) :=
@@ -77,11 +71,11 @@ theorem fixedTooBig_congr {K K' : Type} [Group K] [Group K'] (e : K ≃* K') (β
     · rintro ⟨x, hx, ho⟩
       refine ⟨e.symm x, ?_, ?_⟩
       · apply e.injective
-        rw [← congr_apply_apply e β x, hx, e.apply_symm_apply]
+        rw [← szT_congr_apply e β x, hx, e.apply_symm_apply]
       · rw [MulEquiv.orderOf_eq e.symm x, ho]
     · rintro ⟨x, hx, ho⟩
       refine ⟨e x, ?_, ?_⟩
-      · rw [congr_apply_apply e β (e x), e.symm_apply_apply, hx]
+      · rw [szT_congr_apply e β (e x), e.symm_apply_apply, hx]
       · rw [MulEquiv.orderOf_eq e x, ho]
   simp only [FixedTooBig, hcard, hiff]
 
@@ -98,7 +92,7 @@ theorem OuterThreeBig.of_mulEquiv {K K' : Type} [Group K] [Finite K] [Group K'] 
       rw [hk]
       exact ⟨k, rfl⟩
     obtain ⟨k', hk'⟩ :=
-      (CFSG.HardMathSupport.Lang.Coordinator.congr_mem_inner_iff e.symm β').mp hmem
+      (HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv e.symm β').mp hmem
     exact hβ'outer k' hk'.symm
   have hrankK : 4 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup K) := by
     rwa [CFSG.SectionRank.pRank_top_eq_of_mulEquiv (show 1 < 3 by norm_num) e.symm] at hrank

@@ -1,6 +1,10 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8L1Zc
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -47,7 +51,7 @@ theorem cs_inv_cs (g : A) (H : Subgroup A) : cs g⁻¹ (cs g H) = H := by
 omit [Finite A] in
 theorem cs_eq_iff_mem_normalizer {g : A} {H : Subgroup A} :
     cs g H = H ↔ g ∈ normalizer (H : Set A) :=
-  ⟨mem_normalizer_of_map_conj_eq, map_conj_eq_of_mem_normalizer⟩
+  ⟨mem_normalizer_of_map_conj_eq_self, map_conj_eq_self⟩
 
 omit [Finite A] in
 theorem isComponent_cs (hJ : IsComponent J) (g : A) : IsComponent (cs g J) :=
@@ -152,7 +156,7 @@ theorem exists_central_c (hfr : AFrame A zb Sb Vb) (hJ : IsComponent J) (hZ : ce
       Subgroup.mem_subgroupOf.mpr x.2
     rw [h, Subgroup.mem_bot] at this
     exact hx1 (Subtype.ext (congrArg (fun y : ↥(Zs ⊔ S₀) => (y : A)) this))
-  obtain ⟨c, hcN, hcc, hc2⟩ := Gen.exists_involution_center_of_normal hQ2 hne
+  obtain ⟨c, hcN, hcc, hc2⟩ := ComponentClassification.GSThmB.A10T.exists_involution_inf_center hQ2 hne
   have hcZ : ((c : ↥(Zs ⊔ S₀)) : A) ∈ Zs := Subgroup.mem_subgroupOf.mp hcN
   obtain ⟨hcJ, hcJc⟩ := hZsmem _ hcZ
   refine ⟨((c : ↥(Zs ⊔ S₀)) : A), hcJ, fun j hj => (hcJc j hj), ?_, fun t ht => ?_⟩
@@ -202,18 +206,13 @@ theorem mem_Sb_of_centralizes (hfr : AFrame A zb Sb Vb) {y : A} (hy2 : orderOf y
   rw [← heq]
   exact Subgroup.mem_sup_right (Subgroup.mem_zpowers y)
 
-omit [Finite A] in
-theorem orderOf_conj_eq (s c : A) : orderOf (s * c * s⁻¹) = orderOf c := by
-  have := orderOf_injective (MulAut.conj s).toMonoidHom (MulAut.conj s).injective c
-  simpa [MulAut.conj_apply] using this
-
 theorem swap_zb (hfr : AFrame A zb Sb Vb) (hJ : IsComponent J) (hZ : center ↥J ≠ ⊥)
     {s : A} (hsS : s ∈ Sb) (hs : cs s J ≠ J) :
     (∀ j ∈ J, zb * j = j * zb) ∧ ∀ j ∈ cs s J, zb * j = j * zb := by
   obtain ⟨c, hcJ, hcc, hc2, hcS⟩ := exists_central_c hfr hJ hZ
   have hJ' : IsComponent (cs s J) := isComponent_cs hJ s
   have hne : J ≠ cs s J := fun h => hs h.symm
-  have hcomm := Gen.comm_of_ne_components hJ hJ' hne
+  have hcomm := ClassicalInvolution.Balance.LocalBalance.commute_of_isComponent_of_ne hJ hJ' hne
   set c' : A := s * c * s⁻¹ with hc'
   have hc'J' : c' ∈ cs s J := mem_cs.mpr (by simpa [hc', mul_assoc] using hcJ)
   have hc'cent : ∀ j ∈ cs s J, c' * j = j * c' := by
@@ -223,7 +222,7 @@ theorem swap_zb (hfr : AFrame A zb Sb Vb) (hJ : IsComponent J) (hZ : center ↥J
     calc c' * j = s * (c * (s⁻¹ * j * s)) * s⁻¹ := by simp only [hc']; group
       _ = s * ((s⁻¹ * j * s) * c) * s⁻¹ := by rw [h1]
       _ = j * c' := by simp only [hc']; group
-  have hc'2 : orderOf c' = 2 := by rw [hc', orderOf_conj_eq]; exact hc2
+  have hc'2 : orderOf c' = 2 := by rw [hc', ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]; exact hc2
   have hcc' : c * c' = c' * c := hcomm c hcJ c' hc'J'
   have hssJ : cs (s * s) J = J := by rw [← cs_cs]; exact cs_swap hfr hJ hs s rfl
   have hssS : s * s ∈ Sb ⊓ normalizer (J : Set A) :=
@@ -344,7 +343,7 @@ theorem swap_card_sq (hfr : AFrame A zb Sb Vb) (hJ : IsComponent J) (hZ : center
   have hs : cs s J ≠ J := fun h => hsN (cs_eq_iff_mem_normalizer.mp h)
   obtain ⟨hzJ, hzJ'⟩ := swap_zb hfr hJ hZ hsS hs
   have hJ' : IsComponent (cs s J) := isComponent_cs hJ s
-  have hcomm : ∀ a ∈ cs s J, ∀ b ∈ J, a * b = b * a := Gen.comm_of_ne_components hJ' hJ hs
+  have hcomm : ∀ a ∈ cs s J, ∀ b ∈ J, a * b = b * a := ClassicalInvolution.Balance.LocalBalance.commute_of_isComponent_of_ne hJ' hJ hs
   have hEbot : pPrimeCore 2 ↥(J ⊔ cs s J) = ⊥ :=
     pPrimeCore_eq_bot_of_invariant hfr (sup_invariant hfr hJ hs)
   have hEzb : J ⊔ cs s J ≤ centralizer ({zb} : Set A) := by

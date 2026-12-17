@@ -4,7 +4,6 @@ public import CFSG.LocalAnalysis.StandardType.GGFieldCaseL45FieldFixAut
 public import CFSG.LocalAnalysis.StandardType.GGRecipeFieldExcLangReeF4
 import CFSG.SignalizerFunctorTheorem.CatalogBridge.LargeReeFixedEmbed
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseL45KGForms
-import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 
 public section
 
@@ -18,16 +17,6 @@ open CFSG.ComponentClassification.UnbalancedCatalog
 section ReeFix
 
 variable {K : Type} [Field K] [Finite K] [CharP K ReeTag.F4.prime] {a : ℕ}
-
-theorem gff_reeGammaFieldAutHom_injective (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1)) :
-    Function.Injective (ReeTag.F4.reeGammaFieldAutHom K a) := by
-  obtain ⟨-, hNF, -, -⟩ := large_Ree_full_inner_field_automorphism_normal_form a ha K hK
-  intro s t h
-  change ReeTag.F4.reeGammaFieldAut K a s = ReeTag.F4.reeGammaFieldAut K a t at h
-  obtain ⟨q, -, huniq⟩ := hNF (ReeTag.F4.reeGammaFieldAut K a s)
-  have h1 := huniq (1, s) (by simp)
-  have h2 := huniq (1, t) (by simpa using h)
-  exact congrArg Prod.snd (h1.trans h2.symm)
 
 theorem gff_ree_exists_fieldAut (hZ : Subgroup.center (ReeTag.F4.reeGamma K a) = ⊥)
     {φ : MulAut (LargeEvenCenterQuot (ReeTag.F4.reeGamma K a))}

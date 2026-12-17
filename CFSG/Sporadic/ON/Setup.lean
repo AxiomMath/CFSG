@@ -4,11 +4,12 @@ module
 public import CFSG.Sporadic.ON.SetupBase
 import all CFSG.Sporadic.ON.SetupBase
 
-public import CFSG.Sporadic.ON.Certificate
 public import CFSG.Blueprint.MatrixSeedIdentification
 public import CFSG.Certificates.SchreierStabilizerGenerators
 public import CFSG.Blueprint.NativeSporadic
 import all CFSG.Blueprint.NativeSporadic
+import Certificates.Kernel.Sporadic.ONC.Final
+public import Certificates.Kernel.Sporadic.ONC.GroupBase
 
 public section
 
@@ -19,43 +20,17 @@ open CFSG.F3.Native CFSG.Sporadic.Fi23.Native CFSG.Sporadic.Th.Native CFSG.Perm.
 open CFSG.Sporadic.SmallF2.Native (lettersOf instrLt ordOK inTreeB labelsOf)
 
 theorem facts : Facts := by
-  have h := on_certificate
+  have h := CertificateChecks.KernelSpor.ONC.on_cert
   unfold onCertificate at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩ := h
   exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9⟩
 
-theorem mA_sq : mA * mA = 1 := by
-  have h := facts.matrix
-  unfold matrixChecks at h
-  simp only [Bool.and_eq_true] at h
-  have e := toMat_eq_of_eqM h.1
-  rwa [toMat_mul rowsA_size rowsWF_rowsA rowsWF_rowsA, toMat_idM, toMat_rowsA] at e
-
-theorem mB_pow : mB ^ 4 = 1 := by
-  have h := facts.matrix
-  unfold matrixChecks at h
-  simp only [Bool.and_eq_true] at h
-  have e := toMat_eq_of_eqM h.2
-  rwa [(powM_facts rowsWF_rowsB 4).2.2, toMat_idM, toMat_rowsB] at e
-
-theorem det_mA_ne_zero : mA.det ≠ 0 := by
-  intro h
-  have := congrArg Matrix.det mA_sq
-  rw [Matrix.det_mul, h, zero_mul, Matrix.det_one] at this
-  exact zero_ne_one this
-
-theorem det_mB_ne_zero : mB.det ≠ 0 := by
-  intro h
-  have := congrArg Matrix.det mB_pow
-  rw [Matrix.det_pow, h, Matrix.det_one, zero_pow (by norm_num)] at this
-  exact zero_ne_one this
-
 noncomputable abbrev gA : GL (Fin 154) (ZMod 3) :=
-  Matrix.GeneralLinearGroup.mkOfDetNeZero mA det_mA_ne_zero
+  Matrix.GeneralLinearGroup.mkOfDetNeZero mA CertificateChecks.KernelSpor.ONC.det_mA
 
 noncomputable abbrev gB : GL (Fin 154) (ZMod 3) :=
-  Matrix.GeneralLinearGroup.mkOfDetNeZero mB det_mB_ne_zero
+  Matrix.GeneralLinearGroup.mkOfDetNeZero mB CertificateChecks.KernelSpor.ONC.det_mB
 
 noncomputable abbrev J :
     Subgroup (GL (Fin 154) (ZMod 3)) := Subgroup.closure {gA, gB}
@@ -83,7 +58,7 @@ theorem mat_ga : mat ga = mA := rfl
 theorem mat_gb : mat gb = mB := rfl
 
 theorem closure_gab : Subgroup.closure ({ga, gb} : Set J) = ⊤ := by
-  have h := CFSG.Certificates.schreier_subtype_generators_generate
+  have h := Subgroup.closure_preimage_eq_top
     ({gA, gB} : Set (GL (Fin 154) (ZMod 3)))
   convert h using 2
   ext x
@@ -95,12 +70,12 @@ theorem closure_gab : Subgroup.closure ({ga, gb} : Set J) = ⊤ := by
     · right; exact Subtype.ext h
 
 noncomputable def onEquivJ : Blueprint.NativeSporadic.ON ≃* J :=
-  Blueprint.NativeSporadic.matrixSeedEquiv 3 154 (by norm_num) mA mB det_mA_ne_zero
-    det_mB_ne_zero
+  Blueprint.NativeSporadic.matrixSeedEquiv 3 154 (by norm_num) mA mB CertificateChecks.KernelSpor.ONC.det_mA
+    CertificateChecks.KernelSpor.ONC.det_mB
 
 theorem mat_onEquivJ
     (u : Blueprint.NativeSporadic.ON) : mat (onEquivJ u) = u.val.val :=
-  Blueprint.NativeSporadic.matrixSeedEquiv_val 3 154 (by norm_num) mA mB det_mA_ne_zero
-    det_mB_ne_zero u
+  Blueprint.NativeSporadic.matrixSeedEquiv_val 3 154 (by norm_num) mA mB CertificateChecks.KernelSpor.ONC.det_mA
+    CertificateChecks.KernelSpor.ONC.det_mB u
 
 end CFSG.Sporadic.ON

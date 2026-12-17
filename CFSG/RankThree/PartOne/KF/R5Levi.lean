@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.PartOne.KF.R7Levi
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -349,13 +352,13 @@ theorem isQuasisimple_perfectResidual_centralizer_b5 [Finite K] (hK : 4 ≤ Nat.
     IsQuasisimple ↥(inSubgroup perfectResidual
       (Subgroup.centralizer ({b5 σ ζ hζ} : Set ↥(SU σ 4)))) := by
   rw [perfectResidual_centralizer_b5 σ hK hζ h1 h2]
-  exact isQuasisimple_of_mulEquiv (MonoidHom.ofInjective (suBlock_injective σ))
+  exact LocalCores.isQuasisimple_of_mulEquiv (MonoidHom.ofInjective (suBlock_injective σ))
     (CFSG.RankThree.CALinearPlane.isQuasisimple_SL_of_two_le (k := fixF σ) (m := 2) le_rfl hK)
 
 theorem card_center_range_suBlock :
     Nat.card (Subgroup.center ↥((suBlock σ).range)) = 1 := by
-  rw [← card_center_mulEquiv (MonoidHom.ofInjective (suBlock_injective σ))]
-  exact card_center_SL_two
+  rw [← card_center_congr (MonoidHom.ofInjective (suBlock_injective σ))]
+  exact LocalAnalysis.RankFourTheoremC.PEmpty.KPLeviSub.card_center_SL_two
 
 variable {σ}
 
@@ -505,7 +508,7 @@ theorem torus5_conj_rootU5 {p : ℕ} {g : ↥(SU σ 4)} (hg : g ∈ torus5 σ p)
 
 theorem torus5_le_normalizer_rootU5 {p : ℕ} :
     torus5 σ p ≤ Subgroup.normalizer (rootU5 σ : Set ↥(SU σ 4)) := fun g hg =>
-  mem_normalizer_of_conj_mem (torus5_conj_rootU5 hg) (fun y hy => by
+  mem_normalizer_of_both (torus5_conj_rootU5 hg) (fun y hy => by
     have := torus5_conj_rootU5 ((torus5 σ p).inv_mem hg) y hy
     simpa using this)
 

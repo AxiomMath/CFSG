@@ -69,12 +69,6 @@ theorem ggWTEven_reflSet_eq {p : ℕ} {L' : Type} [Group L'] {A : Subgroup (MulA
         rcases hc (σ.symm j) with h | h <;> rw [h] <;> ring
       rw [hcc, one_smul]
 
-lemma ggWTEven_permAut_mul {p k : ℕ} (σ τ : Equiv.Perm (Fin k)) :
-    (permAut (σ * τ) : MulAut (Fin k → Multiplicative (ZMod p))) =
-      permAut σ * permAut τ := by
-  ext f i
-  simp [permAut_apply, MulAut.mul_apply, Equiv.Perm.mul_apply, Function.comp]
-
 lemma ggWTEven_dinv_mulSingle_right {p m : ℕ} {i k : Fin m} (hik : i ≠ k)
     (a : Multiplicative (ZMod p)) :
     dinv i k (Pi.mulSingle k a) =

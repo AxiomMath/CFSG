@@ -8,12 +8,6 @@ namespace CFSG.HardMathSupport.Solomon.Coordinator.YS08.LieQ
 
 open CFSG.Open CFSG.LieType.BorelTits CFSG.GH74.GLS.Stage2.OddAut
 
-theorem odd_of_coprime_two {n : ℕ} (h : Nat.Coprime n 2) : Odd n := by
-  have h2 : ¬ 2 ∣ n := fun hd => by
-    have := Nat.Coprime.eq_one_of_dvd (Nat.Coprime.symm h) hd
-    omega
-  exact Nat.odd_iff.2 (by omega)
-
 theorem radRigidInner_of_sylow_core {K : Type} [Group K] [Finite K] (hBT : HoldsTits K 2)
     (T : Sylow 2 K)
     (hcore : ∀ R : Subgroup K, IsRadical 2 R → R ≤ (T : Subgroup K) →
@@ -55,7 +49,7 @@ theorem radRigidInner_of_sylow_core {K : Type} [Group K] [Finite K] (hBT : Holds
     have : orderOf (k * x * k⁻¹) = orderOf x :=
       orderOf_injective (MulAut.conj k : K ≃* K).toMonoidHom (MulAut.conj k : K ≃* K).injective x
     rw [this]
-    exact odd_of_coprime_two hxo
+    exact Nat.Coprime.odd_of_right hxo
   have := hcore _ hrad h1 h2 _ hcomm hodd
   have h3 : k * x * k⁻¹ = 1 := this
   rw [mul_inv_eq_one] at h3

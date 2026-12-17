@@ -59,7 +59,7 @@ theorem eg41_endgame_hyp {p : ℕ} [Fact p.Prime] (hS : Setting G) (hU0 : FullCo
       sylow := isSylowOf_top_map_mk hFH
       abelian := hFb
       le_sylow := Subgroup.map_mono (Subgroup.subgroupOf_mono H hUF)
-      elemAbelian := gen49q_isElemAbelian_map _ (isElemAbelian_subgroupOf hU H)
+      elemAbelian := StandardType.ggIE_isElemAbelian_map _ (RankFourTheoremC.crossRank_isElemAbelian_subgroupOf hU H)
       card_eq := by
         rw [card_map_mk_of_isPGroup hprime O (primeComplementCore_coprime p)
           (show IsPGroup p (U.subgroupOf H) from hUp.comap_subtype),
@@ -71,10 +71,10 @@ theorem eg41_endgame_hyp {p : ℕ} [Fact p.Prime] (hS : Setting G) (hU0 : FullCo
         rw [h, orderOf_one] at hxo'
         exact hprime.one_lt.ne hxo'
       weakClosed := fun g hg => u3end_weaklyClosed_map_mk hFH (hUF hxU) hxo hFb hwcF g hg
-      normalizer_S := normalizer_map_mk_le3 hprime
+      normalizer_S := RankFourTheoremC.normalizer_map_mk_le hprime
         (show IsPGroup p (F.subgroupOf H) from hFH.isPGroup.comap_subtype)
         (by rw [Subgroup.map_subgroupOf_eq_of_le hFH.le]; exact hN₁)
-      normalizer_R := normalizer_map_mk_le3 hprime
+      normalizer_R := RankFourTheoremC.normalizer_map_mk_le hprime
         (show IsPGroup p (U.subgroupOf H) from hUp.comap_subtype)
         (by rw [Subgroup.map_subgroupOf_eq_of_le hUH]; exact hN₂)
       others := by
@@ -104,7 +104,7 @@ theorem eg41_endgame_hyp {p : ℕ} [Fact p.Prime] (hS : Setting G) (hU0 : FullCo
         · exact Subgroup.mem_subgroupOf.mpr ⟨c.2, hCM (mem_centralizer_singleton_iff.mpr
             (congrArg Subtype.val (mem_centralizer_singleton_iff.mp hc)))⟩
         · rw [← MonoidHom.map_zpowers]
-          refine normalizer_map_mk_le3 hprime (D := zpowers r)
+          refine RankFourTheoremC.normalizer_map_mk_le hprime (D := zpowers r)
             (IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hro, pow_one])) ?_
           rw [MonoidHom.map_zpowers]
           exact hNM }

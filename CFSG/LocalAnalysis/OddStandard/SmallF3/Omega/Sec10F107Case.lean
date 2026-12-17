@@ -38,7 +38,7 @@ theorem exists_r {X : Subgroup G} (hXS : X ≤ S) (hX : IsElemAb2 X 5) (hXA : X 
     calc X = F.preS S (F.imgS S X) := hpre.symm
       _ = F.preS S B0 := by rw [hB]
       _ = secA t S L := (h.secA_eq hFP).symm
-  obtain ⟨w, hwX, hwT0⟩ := IsConcreteLE.not_le_iff_exists.1 hnle
+  obtain ⟨w, hwX, hwT0⟩ := not_le_iff_exists_mem_notMem.1 hnle
   obtain ⟨B2, y2, hM⟩ := Mo107.model107 (h.T0_le_imgS hFP) (h.imgS_le_A (F := F) S)
     (h.isPGroup_imgS (F := F) (le_refl S)) (h.imgS_mono (F := F) hXS hwX) hwT0
   obtain ⟨y, hyX, hyB, hyT0⟩ :=

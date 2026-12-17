@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.I_6_9
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -27,22 +28,6 @@ theorem i116t_inv {L : Subgroup X} {a b : X} (haL : a ∈ L)
   calc a⁻¹ * l * a = b⁻¹ * (b * (a⁻¹ * l * a) * b⁻¹) * b := by group
     _ = b⁻¹ * (a * (a⁻¹ * l * a) * a⁻¹) * b := by rw [h2]
     _ = b⁻¹ * l * b := by group
-
-theorem i116t_pow {L : Subgroup X} {a b : X}
-    (hbN : b ∈ Subgroup.normalizer (L : Set X))
-    (hab : ∀ l ∈ L, a * l * a⁻¹ = b * l * b⁻¹) (n : ℕ) :
-    ∀ l ∈ L, a ^ n * l * (a ^ n)⁻¹ = b ^ n * l * (b ^ n)⁻¹ := by
-  induction n with
-  | zero => intro l _; simp
-  | succ n ih =>
-    intro l hl
-    have h1 : b ^ n * l * (b ^ n)⁻¹ ∈ L :=
-      (Subgroup.mem_normalizer_iff.1 (Subgroup.pow_mem _ hbN n) l).1 hl
-    calc a ^ (n + 1) * l * (a ^ (n + 1))⁻¹
-        = a * (a ^ n * l * (a ^ n)⁻¹) * a⁻¹ := by rw [pow_succ']; group
-      _ = a * (b ^ n * l * (b ^ n)⁻¹) * a⁻¹ := by rw [ih l hl]
-      _ = b * (b ^ n * l * (b ^ n)⁻¹) * b⁻¹ := hab _ h1
-      _ = b ^ (n + 1) * l * (b ^ (n + 1))⁻¹ := by rw [pow_succ']; group
 
 theorem i116t_core [hp : Fact p.Prime] {B L : Subgroup X} (hB : IsSCp p ⊤ B)
     (hBL : B ≤ Subgroup.normalizer (L : Set X))

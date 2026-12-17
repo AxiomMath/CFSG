@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.PrimeBlocksD2
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.U3Data
 import CFSG.LocalAnalysis.AGLEmbeddingD2.HeisInverting
 import CFSG.LocalAnalysis.AGLEmbedding.ResidualFiveOddCore
+import CFSG.Shared.LocalAnalysis.AGLEmbedding.ConjPowInjective
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_2
 
 public section
 
@@ -163,7 +165,7 @@ theorem AGLPair.pow_six_mem_normalizer_weakSBlock {G : Type} [Group G] [Finite G
   have htS : t ∈ Subgroup.normalizer (pCoreOf 2 H : Set G) :=
     (h.inf_eq_inf_normalizer_twoCore ▸ ht).2
   refine pow_six_mem_normalizer_of_bound fun m hmove => ?_
-  have hinj := injective_map_conj_pow_aux' (L := L) (t := t) (m := m) hmove
+  have hinj := AGLEmbedding.injective_map_conj_pow (L := L) (t := t) (m := m) hmove
   have h1 := h.card_le_pRank_three_of_blocks hB3
     (fun i : Fin m => L.map (MulAut.conj (t ^ (i : ℕ))).toMonoidHom)
     (fun i => hL.map_conj (M.pow_mem htM _) (Subgroup.pow_mem _ htS _)) hinj
@@ -222,7 +224,7 @@ theorem D2HeisData.barM_le_centralizer_of_weakSBlock {G : Type} [Group G] [Finit
       _).isCatalogGroup_center_quotient hL.component
   set yb := mk ⟨ι ^ j, hy2M⟩ with hyb
   have hybN : yb ∈ Subgroup.normalizer (barM M L : Set (↥M ⧸ CFSG.pCore 2 ↥M)) :=
-    mem_normalizer_barM hy2M hy2L
+    LocalAnalysis.RankThreeTheoremC.TenThreeThree.mem_normalizer_barM hy2M hy2L
   have hyb2 : ∃ k : ℕ, yb ^ 2 ^ k = 1 := by
     refine ⟨k, ?_⟩
     have : (⟨ι ^ j, hy2M⟩ : M) ^ 2 ^ k = 1 := Subtype.ext (by simpa using hjk)
@@ -233,7 +235,7 @@ theorem D2HeisData.barM_le_centralizer_of_weakSBlock {G : Type} [Group G] [Finit
     refine le_closure_two_elements_of_inverted_mod (hp.odd_of_ne_two (by omega)) ?_
       (barM_mono hZR) ?_ ?_ ?_ hybN hyb2 ?_
     · rintro _ ⟨⟨x, hxM⟩, hx, rfl⟩
-      exact mem_normalizer_barM hxM (hRL (Subgroup.mem_subgroupOf.mp hx))
+      exact LocalAnalysis.RankThreeTheoremC.TenThreeThree.mem_normalizer_barM hxM (hRL (Subgroup.mem_subgroupOf.mp hx))
     · rintro _ ⟨⟨z, hzM⟩, hz, rfl⟩ _ ⟨⟨r, hrM⟩, hr, rfl⟩
       have := h.mul_comm_of_mem z (Subgroup.mem_subgroupOf.mp hz) r (Subgroup.mem_subgroupOf.mp hr)
       rw [← map_mul, ← map_mul]
@@ -273,6 +275,6 @@ theorem D2HeisData.barM_le_centralizer_of_weakSBlock {G : Type} [Group G] [Finit
     (h.pair.twoGenInner_hyp h85 h93 hD2 hL hP) xb
     (hclosR (Subgroup.mem_map_of_mem _ hx)) ⟨1, by simpa using hxbp⟩
   exact h.pair.mem_centralizer_of_mem_sup h84 h86 hD2 hL hP hsup
-    (mem_normalizer_barM hxM hxS) (k := 1) (by simpa using hxbp)
+    (LocalAnalysis.RankThreeTheoremC.TenThreeThree.mem_normalizer_barM hxM hxS) (k := 1) (by simpa using hxbp)
 
 end CFSG.AGLEmbeddingD2

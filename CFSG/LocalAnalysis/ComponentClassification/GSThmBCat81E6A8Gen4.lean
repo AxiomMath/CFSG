@@ -3,18 +3,14 @@ module
 public import CFSG.CGT.PushingUpLit.SolK.GenFourA8
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
 public import Certificates.Certificate22100
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
 namespace CFSG.ComponentClassification.GSThmB.Cat81A8
 
 open CFSG.GH74 CFSG.CGT.PushingUpLit Subgroup
-
-theorem cert_facts :
-    TList.length = 128 ∧ closedUnder gensT TList = true ∧ bigInv.length ≤ 3 ∧ lx ∈ TList ∧
-      ly ∈ TList ∧ (tr * tw) * (tr * tw) = lq ∧ (bfs [lx, lq] 6).length = 16 ∧
-      (bfs [ly, lq] 6).length = 16 ∧ (bfs [lx * ly, lq] 6).length = 16 :=
-  Certificates.certificate22100
 
 theorem bfs_nodup (gens : List (Equiv.Perm (Fin 8))) : ∀ k, (bfs gens k).Nodup
   | 0 => List.nodup_singleton 1
@@ -67,7 +63,7 @@ theorem mem_TList_of_mem_T8 {y : Equiv.Perm (Fin 8)}
     refine closure_induction (p := fun y _ => ∀ x ∈ TList, x * y ∈ TList) ?_ ?_ ?_ ?_
       (show y ∈ closure {g | g ∈ gensT} from hy)
     · intro g hg x hx
-      exact mul_mem_of_closedUnder cert_facts.2.1 hx hg
+      exact mul_mem_of_closedUnder Certificates.certificate22100.2.1 hx hg
     · intro x hx
       simpa using hx
     · intro u v _ _ hu hv x hx
@@ -96,11 +92,7 @@ theorem card_T8 : Nat.card T8 = 128 := by
   have h : Nat.card T8 = Nat.card {y // y ∈ TList} :=
     Nat.card_congr (Equiv.subtypeEquivRight fun _ => mem_T8_iff)
   have hnd : TList.Nodup := bfs_nodup gensT 8
-  rw [h, card_mem_list, List.toFinset_card_of_nodup hnd, cert_facts.1]
-
-theorem card_perm8 : Nat.card (Equiv.Perm (Fin 8)) = 40320 := by
-  rw [Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_fin]
-  decide
+  rw [h, card_mem_list, List.toFinset_card_of_nodup hnd, Certificates.certificate22100.1]
 
 noncomputable def sylowT8 : Sylow 2 (Equiv.Perm (Fin 8)) :=
   IsPGroup.toSylow (P := T8) (IsPGroup.of_card (n := 7) (by rw [card_T8]; norm_num)) (by
@@ -109,13 +101,6 @@ noncomputable def sylowT8 : Sylow 2 (Equiv.Perm (Fin 8)) :=
     have : T8.index = 315 := by omega
     rw [this]
     norm_num)
-
-theorem mul_comm_of_mul_self {G : Type*} [Group G] {P : Subgroup G}
-    (hsq : ∀ x ∈ P, x * x = 1) {u v : G} (hu : u ∈ P) (hv : v ∈ P) : u * v = v * u :=
-  calc u * v = (u * v)⁻¹ := (inv_eq_of_mul_eq_one_right (hsq _ (mul_mem hu hv))).symm
-    _ = v⁻¹ * u⁻¹ := mul_inv_rev u v
-    _ = v * u := by
-      rw [inv_eq_of_mul_eq_one_right (hsq v hv), inv_eq_of_mul_eq_one_right (hsq u hu)]
 
 theorem exists_mul_self_ne_one (P : Subgroup T8)
     (hP : Nat.card P = 32) : ∃ x ∈ P, x * x ≠ 1 := by
@@ -126,7 +111,7 @@ theorem exists_mul_self_ne_one (P : Subgroup T8)
     have hinv : ∀ w : P, ((w : T8) : Equiv.Perm (Fin 8)) ∈ invComm (y : Equiv.Perm (Fin 8)) := by
       intro w
       have h1 : (w : T8) * (w : T8) = 1 := hsq _ w.2
-      have h2 : y * (w : T8) = (w : T8) * y := mul_comm_of_mul_self hsq hy w.2
+      have h2 : y * (w : T8) = (w : T8) * y := comm_of_sq hsq hy w.2
       simp only [invComm, List.mem_filter, Bool.and_eq_true, decide_eq_true_eq]
       exact ⟨mem_TList_of_mem_T8 (w : T8).2, congrArg Subtype.val h1, congrArg Subtype.val h2⟩
     have h32 : 32 ≤ (invComm (y : Equiv.Perm (Fin 8))).length := by
@@ -154,7 +139,7 @@ theorem exists_mul_self_ne_one (P : Subgroup T8)
       have h' := congrArg Subtype.val h
       exact Subtype.ext (Subtype.ext h'))
   have h1 := card_mem_list_le (1 :: bigInv)
-  have h2 := cert_facts.2.2.1
+  have h2 := Certificates.certificate22100.2.2.1
   simp only [List.length_cons] at h1
   omega
 
@@ -230,20 +215,20 @@ theorem gen4_T8 : SectionalTwoRankLE T8 4 := by
       have h := P.card_mul_index
       rw [hm, card_T8, show m = 6 by omega] at h
       omega
-    let x₀ : T8 := ⟨lx, mem_T8_iff.2 cert_facts.2.2.2.1⟩
-    let y₀ : T8 := ⟨ly, mem_T8_iff.2 cert_facts.2.2.2.2.1⟩
+    let x₀ : T8 := ⟨lx, mem_T8_iff.2 Certificates.certificate22100.2.2.2.1⟩
+    let y₀ : T8 := ⟨ly, mem_T8_iff.2 Certificates.certificate22100.2.2.2.2.1⟩
     let r : T8 := ⟨tr * tw, mul_mem (mem_T8_of_mem_gensT (by simp [gensT]))
       (mem_T8_of_mem_gensT (by simp [gensT]))⟩
     have hq : r * r ∈ P := mul_self_mem_of_index_two hidx r
-    have hr : ((r * r : T8) : Equiv.Perm (Fin 8)) = lq := cert_facts.2.2.2.2.2.1
+    have hr : ((r * r : T8) : Equiv.Perm (Fin 8)) = lq := Certificates.certificate22100.2.2.2.2.2.1
     obtain ⟨w, hwP, hw16⟩ : ∃ w : T8, w ∈ P ∧
         (bfs [(w : Equiv.Perm (Fin 8)), lq] 6).length = 16 := by
       by_cases hx : x₀ ∈ P
-      · exact ⟨x₀, hx, cert_facts.2.2.2.2.2.2.1⟩
+      · exact ⟨x₀, hx, Certificates.certificate22100.2.2.2.2.2.2.1⟩
       by_cases hy : y₀ ∈ P
-      · exact ⟨y₀, hy, cert_facts.2.2.2.2.2.2.2.1⟩
+      · exact ⟨y₀, hy, Certificates.certificate22100.2.2.2.2.2.2.2.1⟩
       · exact ⟨x₀ * y₀, (mul_mem_iff_of_index_two hidx).2 (iff_of_false hx hy),
-          cert_facts.2.2.2.2.2.2.2.2⟩
+          Certificates.certificate22100.2.2.2.2.2.2.2.2⟩
     have h16 := card_closure_pair w (r * r) (by rw [hr]; exact hw16)
     obtain ⟨t, -, ht, hcard⟩ := SolK.exists_gen_of_start P {w, r * r} (by
       intro u hu

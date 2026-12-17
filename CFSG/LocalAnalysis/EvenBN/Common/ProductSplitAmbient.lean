@@ -1,6 +1,12 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.Common.ProductSplit
+public import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -8,25 +14,6 @@ namespace CFSG.LocalAnalysis.EvenBN.Common
 
 open Subgroup
 open scoped Pointwise commutatorElement
-
-theorem card_map_mul_card_inf_ker {A B : Type*} [Group A] [Group B] [Finite A] (f : A →* B)
-    (H : Subgroup A) : Nat.card (H.map f) * Nat.card (H ⊓ f.ker : Subgroup A) = Nat.card H := by
-  set g : H →* B := f.comp H.subtype with hg
-  have hrange : g.range = H.map f := by
-    rw [hg, MonoidHom.range_comp, range_subtype]
-  have hker : g.ker = f.ker.subgroupOf H := by
-    rw [hg, ← MonoidHom.comap_ker]
-    rfl
-  have h1 : Nat.card g.range = Nat.card (H ⧸ g.ker) :=
-    (Nat.card_congr (QuotientGroup.quotientKerEquivRange g).toEquiv).symm
-  have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup g.ker
-  have h3 : Nat.card g.ker = Nat.card (H ⊓ f.ker : Subgroup A) := by
-    rw [hker]
-    have : Nat.card ((f.ker.subgroupOf H).map H.subtype) = Nat.card (f.ker.subgroupOf H) :=
-      Subgroup.card_map_of_injective H.subtype_injective
-    rw [Subgroup.subgroupOf_map_subtype, inf_comm] at this
-    exact this.symm
-  rw [← hrange, h1, ← h3, ← h2]
 
 variable {G : Type*} [Group G]
 
@@ -88,23 +75,13 @@ section Images
 
 variable {N : Subgroup G} {Q : Type*} [Group Q] (π : N →* Q)
 
-theorem commutator_subgroupOf {H K : Subgroup G} (hH : H ≤ N) (hK : K ≤ N) :
-    (⁅H, K⁆).subgroupOf N = ⁅H.subgroupOf N, K.subgroupOf N⁆ := by
-  apply Subgroup.map_injective N.subtype_injective
-  rw [map_commutator, Subgroup.subgroupOf_map_subtype, Subgroup.subgroupOf_map_subtype,
-    Subgroup.subgroupOf_map_subtype, inf_of_le_left hH, inf_of_le_left hK, inf_of_le_left]
-  rw [commutator_le]
-  intro a ha b hb
-  rw [commutatorElement_def]
-  exact mul_mem (mul_mem (mul_mem (hH ha) (hK hb)) (inv_mem (hH ha))) (inv_mem (hK hb))
-
 theorem map_subgroupOf_sup {H K : Subgroup G} (hH : H ≤ N) (hK : K ≤ N) :
     ((H ⊔ K).subgroupOf N).map π = (H.subgroupOf N).map π ⊔ (K.subgroupOf N).map π := by
   rw [Subgroup.subgroupOf_sup hH hK, Subgroup.map_sup]
 
 theorem map_subgroupOf_commutator {H K : Subgroup G} (hH : H ≤ N) (hK : K ≤ N) :
     ((⁅H, K⁆).subgroupOf N).map π = ⁅(H.subgroupOf N).map π, (K.subgroupOf N).map π⁆ := by
-  rw [commutator_subgroupOf hH hK, map_commutator]
+  rw [subgroupOf_commutator_of_le hH hK, map_commutator]
 
 theorem map_subgroupOf_le_centralizer {H K : Subgroup G} (hHK : H ≤ centralizer (K : Set G)) :
     (H.subgroupOf N).map π ≤ centralizer (((K.subgroupOf N).map π : Subgroup Q) : Set Q) := by
@@ -166,43 +143,13 @@ theorem map_subgroupOf_le_normalizer {N : Subgroup G} {Q : Type*} [Group Q] (π 
     · simp only [map_mul, map_inv, hk']
       group
 
-theorem map_conj_eq_of_mem_normalizer {N : Subgroup G} {t : G}
-    (ht : t ∈ normalizer (N : Set G)) : N.map (MulAut.conj t).toMonoidHom = N := by
-  ext y
-  rw [mem_map_equiv]
-  have := (mem_normalizer_iff.1 (inv_mem ht) y)
-  simp only [MulAut.conj_symm_apply, inv_inv] at this ⊢
-  exact this.symm
-
 @[expose] noncomputable def conjRestrict {N : Subgroup G} {t : G}
     (ht : t ∈ normalizer (N : Set G)) : N ≃* N :=
   ((MulAut.conj t).subgroupMap N).trans
-    (MulEquiv.subgroupCongr (map_conj_eq_of_mem_normalizer ht))
+    (MulEquiv.subgroupCongr (map_conj_eq_of_mem_normalizer' ht))
 
 theorem coe_conjRestrict {N : Subgroup G} {t : G} (ht : t ∈ normalizer (N : Set G)) (n : N) :
     (conjRestrict ht n : G) = t * n * t⁻¹ := rfl
-
-theorem mem_normalizer_of_map_conj_eq {H : Subgroup G} {g : G}
-    (h : H.map (MulAut.conj g).toMonoidHom = H) : g ∈ normalizer (H : Set G) := by
-  rw [mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [← h]
-    exact ⟨x, hx, rfl⟩
-  · intro hx
-    rw [← h] at hx
-    obtain ⟨y, hy, hyx⟩ := hx
-    have : y = x := by
-      have := congrArg (fun z => g⁻¹ * z * g) hyx
-      simpa [MulAut.conj_apply, mul_assoc] using this
-    rwa [← this]
-
-theorem mem_normalizer_inf_centralizer {X N : Subgroup G} {g : G}
-    (hX : g ∈ normalizer (X : Set G)) (hN : g ∈ normalizer (N : Set G)) :
-    g ∈ normalizer ((X ⊓ centralizer (N : Set G) : Subgroup G) : Set G) := by
-  apply mem_normalizer_of_map_conj_eq
-  rw [map_inf_centralizer, map_conj_eq_of_mem_normalizer hX, map_conj_eq_of_mem_normalizer hN]
 
 theorem exists_perfect_commuting_factor_of_ambient [Finite G]
     {K : Type*} [Field K] [Finite K] [CharP K 2] {m : ℕ} (hK : Nat.card K = 2 ^ m) (hm : 2 ≤ m)
@@ -238,8 +185,8 @@ theorem exists_perfect_commuting_factor_of_ambient [Finite G]
   have hZN : Z ≤ N := hZX.trans hXN
   have hZC : Z ≤ centralizer (N : Set G) := inf_le_right
   have hNZ : N ≤ normalizer (Z : Set G) := fun n hn =>
-    mem_normalizer_inf_centralizer (hNX hn) (le_normalizer hn)
-  have htZ : t ∈ normalizer (Z : Set G) := mem_normalizer_inf_centralizer htX htN
+    mem_normalizer_inf_centralizer_of_mem (hNX hn) (le_normalizer hn)
+  have htZ : t ∈ normalizer (Z : Set G) := mem_normalizer_inf_centralizer_of_mem htX htN
   have hZF' : Z ≤ F := hZF
   set Z' : Subgroup N := Z.subgroupOf N with hZ'def
   have hZ'n : Z'.Normal := (normal_subgroupOf_iff_le_normalizer hZN).2 hNZ
@@ -320,17 +267,17 @@ theorem exists_perfect_commuting_factor_of_ambient [Finite G]
   have hFN : F ≤ N := hFX.trans hXN
   have hEN : E ≤ N := hEV.trans hVN
   have hVtN : (S ⊓ Λ).map (MulAut.conj t).toMonoidHom ≤ N :=
-    (map_mono hVN).trans (map_conj_eq_of_mem_normalizer htN).le
+    (map_mono hVN).trans (map_conj_eq_of_mem_normalizer' htN).le
   have hVrN : (S ⊓ Λ).map (MulAut.conj r).toMonoidHom ≤ N :=
-    (map_mono hVN).trans (map_conj_eq_of_mem_normalizer (le_normalizer hrN)).le
+    (map_mono hVN).trans (map_conj_eq_of_mem_normalizer' (le_normalizer hrN)).le
   have hVtrN : ((S ⊓ Λ).map (MulAut.conj t).toMonoidHom).map (MulAut.conj r).toMonoidHom ≤ N :=
-    (map_mono hVtN).trans (map_conj_eq_of_mem_normalizer (le_normalizer hrN)).le
+    (map_mono hVtN).trans (map_conj_eq_of_mem_normalizer' (le_normalizer hrN)).le
   have hFrN : F.map (MulAut.conj r).toMonoidHom ≤ N :=
-    (map_mono hFN).trans (map_conj_eq_of_mem_normalizer (le_normalizer hrN)).le
+    (map_mono hFN).trans (map_conj_eq_of_mem_normalizer' (le_normalizer hrN)).le
   have hXn : ((X.subgroupOf N).map π).Normal := map_subgroupOf_normal π hπ hNX hXN
   have hΛn : ((Λ.subgroupOf N).map π).Normal := map_subgroupOf_normal π hπ hNΛ hΛN
   have hσX : ((X.subgroupOf N).map π).map σ.toMonoidHom = (X.subgroupOf N).map π := by
-    rw [himg_t X hXN, map_conj_eq_of_mem_normalizer htX]
+    rw [himg_t X hXN, map_conj_eq_of_mem_normalizer' htX]
   have hσΛ : ((Λ.subgroupOf N).map π).map σ.toMonoidHom =
       ((Λ.map (MulAut.conj t).toMonoidHom).subgroupOf N).map π := himg_t Λ hΛN
   have hZab : ∀ a ∈ Z, ∀ b ∈ Z, a * b = b * a := fun a ha b hb => hXab a (hZX ha) b (hZX hb)
@@ -416,7 +363,7 @@ theorem exists_perfect_commuting_factor_of_ambient [Finite G]
   have hFr' : (F.subgroupOf N).map π ⊓ ((F.subgroupOf N).map π).map (MulAut.conj rh).toMonoidHom
       = ⊥ := by
     have hZFr : Z ≤ F.map (MulAut.conj r).toMonoidHom := by
-      rw [← map_conj_eq_of_mem_normalizer (hNZ hrN)]
+      rw [← map_conj_eq_of_mem_normalizer' (hNZ hrN)]
       exact map_mono hZF'
     rw [← map_subgroupOf_conj π hrN, eq_bot_iff]
     rintro q ⟨⟨f, hf, rfl⟩, hq⟩
@@ -455,7 +402,7 @@ theorem exists_perfect_commuting_factor_of_ambient [Finite G]
     (map_mono (fun x hx => mem_subgroupOf.2 (le_inf hXS hXΛ (mem_subgroupOf.1 hx))))
     (map_mono (fun x hx => mem_subgroupOf.2 (hEV (mem_subgroupOf.1 hx)))) hEhat
     (by rw [← map_subgroupOf_sup π hXN hEN, hEX])
-    (mem_normalizer_of_normal _ rh) hgen' hVn'
+    (Quasithin.A10.mem_normalizer_of_normal _ rh) hgen' hVn'
     (map_mono (fun x hx => mem_subgroupOf.2 (hFX (mem_subgroupOf.1 hx)))) hFV' hσF' hFr'
     hcX' hcF'
   have hself : ∀ H : Subgroup G, ⁅H, H⁆ ≤ H := fun H => by
@@ -502,7 +449,7 @@ theorem exists_perfect_commuting_factor_of_ambient [Finite G]
       group
     show (n : G) ∈ P ⊔ Z
     rw [e]
-    exact mul_mem (mem_sup_left hpP) (mem_sup_right hz)
+    exact mul_mem (Subgroup.mem_sup_left hpP) (Subgroup.mem_sup_right hz)
   have hZcen : Z ≤ centralizer ((P ⊔ Z : Subgroup G) : Set G) :=
     hZC.trans (centralizer_le (SetLike.coe_subset_coe.2 (sup_le hPN hZN)))
   have hPperf : ⁅P, P⁆ = P := by
@@ -518,7 +465,7 @@ theorem exists_perfect_commuting_factor_of_ambient [Finite G]
       rw [hPhX]
       exact hmem_img Λ ⟨l, hlN⟩ hl
     rw [← SetLike.mem_coe, coe_mul_of_left_le_normalizer_right Ph _
-      (fun g _ => mem_normalizer_of_normal _ g)] at h1
+      (fun g _ => Quasithin.A10.mem_normalizer_of_normal _ g)] at h1
     obtain ⟨a, ha, b, hb, hab⟩ := Set.mem_mul.1 h1
     obtain ⟨na, rfl⟩ := hπ a
     obtain ⟨ξ, hξ, rfl⟩ := hb
@@ -531,7 +478,7 @@ theorem exists_perfect_commuting_factor_of_ambient [Finite G]
       group
     rw [e]
     refine mul_mem (mul_mem ((sup_le_sup_left hZX P) hnaP)
-      (mem_sup_right (mem_subgroupOf.1 hξ))) (mem_sup_right (hZX hz))
+      (Subgroup.mem_sup_right (mem_subgroupOf.1 hξ))) (Subgroup.mem_sup_right (hZX hz))
   have hPtt : ⁅Pt, Pt.map (MulAut.conj t).toMonoidHom⁆ ≤ Z := by
     rw [commutator_le]
     rintro _ ⟨n, hn, rfl⟩ _ ⟨_, ⟨n', hn', rfl⟩, rfl⟩

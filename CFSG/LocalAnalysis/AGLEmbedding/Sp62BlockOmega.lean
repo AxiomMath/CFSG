@@ -15,14 +15,6 @@ open CFSG.RankThreeCoreUniqueness.Helpers
     Nonempty (L ≃* CatGroup d) → ∀ E : Subgroup (MulAut L), IsElemAbelian 3 E →
       Nat.card E ≤ 3 ^ 3
 
-theorem Sp62Block.isElemAbelian_range {A B : Type*} [Group A] [Group B] {p : ℕ} (f : A →* B)
-    (hA : ∀ a b : A, a * b = b * a) (hp : ∀ a : A, a ^ p = 1) : IsElemAbelian p f.range := by
-  refine ⟨⟨⟨?_⟩⟩, ?_⟩
-  · rintro ⟨_, a, rfl⟩ ⟨_, b, rfl⟩
-    exact Subtype.ext (by simp only [Subgroup.coe_mul, ← map_mul, hA a b])
-  · rintro _ ⟨a, rfl⟩
-    rw [← map_pow, hp a, map_one]
-
 variable {G : Type} [Group G] [Finite G] {P : Sylow 3 G} {M H R V L : Subgroup G}
 
 theorem D1Sp62Data.false_of_omegaEightMinus (h : D1Sp62Data P M H R V)
@@ -68,7 +60,7 @@ theorem D1Sp62Data.false_of_omegaEightMinus (h : D1Sp62Data P M H R V)
   have hcard : Nat.card ψ.range = 3 ^ 4 := by
     rw [← hEc]; exact (Nat.card_congr (MonoidHom.ofInjective hψ).toEquiv).symm
   have hel : IsElemAbelian 3 ψ.range :=
-    Sp62Block.isElemAbelian_range ψ (fun a b => Subtype.ext (hE.1.is_comm.comm a b ▸ rfl))
+    LocalAnalysis.RankThreeTheoremC.WeakClosureHeis.isElemAbelian_range_of_comm' ψ (fun a b => Subtype.ext (hE.1.is_comm.comm a b ▸ rfl))
       (fun a => Subtype.ext (by simpa using hE.2 a a.2))
   have := hKA _ d hd e ψ.range hel
   rw [hcard] at this

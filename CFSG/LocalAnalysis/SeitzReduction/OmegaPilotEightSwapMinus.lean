@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotEightSwapCase
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotEightCommSwapParam
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotSwapGen
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotAnisoF6
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -35,7 +39,7 @@ theorem exists_swapParam_minusPairTorus_four_of_row (hset : SeitzSetting G L) {f
     ∃ P : SwapParam t (modelToG e (minusPairPerp (K := K) (by omega) b c k)),
       Function.Injective P.Ψ ∧
         P.Ψ.range = centralizerPerfectCore (modelToG e (minusPairTorus (K := K) (by omega) b c k)) := by
-  have := LinearPilot.finite_of_card_eq_two_pow hKc
+  have := finite_of_card_eq_two_pow hKc
   have := LinearPilot.charP_two_of_card_eq_two_pow hKc
   obtain ⟨-, htX, -⟩ := neighbour_data_minusPairTorus_of_four_le hKc hq le_rfl hirr k e htC
     (X := modelToG e (minusPairTorus (K := K) (by omega) b c k)) rfl
@@ -66,7 +70,7 @@ theorem isSimpleGroup_minusOverlap_four (hq : 4 ≤ Nat.card K) {b c : K}
     IsSimpleGroup (minusOverlap (K := K) (n := 4) (by omega) b c a a') := by
   rw [minusOverlap_eq_stabPairsBar_four hq hirr h]
   obtain ⟨hqs, hZ⟩ := isQuasisimple_minusStabPairsBar_of_four_le (K := K) le_rfl hirr h
-  exact isSimpleGroup_of_isQuasisimple_of_center_eq_bot hqs hZ
+  exact GH74.GLS.LU.Local.isSimpleGroup_of_center_bot hqs hZ
 
 theorem center_minusOverlap_eq_bot_four (hq : 4 ≤ Nat.card K) {b c : K}
     (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) {a a' : Fin (4 - 1)} (h : a ≠ a') :
@@ -128,9 +132,9 @@ theorem false_of_swapRow_omega_minus_four_of_gen (hset : SeitzSetting G L) {f : 
     (hgen : MinusFourSwapGenInput K b c)
     (hP : SwapPairExclusion
       (matrixProjectiveDerived (coordinateQuadMinus 4 K (by norm_num) b c))) : False := by
-  have := LinearPilot.finite_of_card_eq_two_pow hKc
+  have := finite_of_card_eq_two_pow hKc
   have := LinearPilot.charP_two_of_card_eq_two_pow hKc
-  have htC := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC := mem_centralizer_of_inf_eq_zpowers hKt
   set X : Fin (4 - 1) → Subgroup G :=
     fun k => modelToG e (minusPairTorus (K := K) (by norm_num) b c k) with hXdef
   set D : Fin (4 - 1) → Subgroup G :=
@@ -164,7 +168,7 @@ theorem false_of_swapRow_omega_minus_four_of_gen (hset : SeitzSetting G L) {f : 
     (fun a a' h => by
       rw [hO']
       exact center_modelToG_eq_bot e (center_minusOverlap_eq_bot_four hq hirr h))
-    (exists_ne_ne_fin (by norm_num))
+    (exists_ne_ne (by norm_num))
     (fun a a' a'' h1 h2 h3 => by
       rw [hO', hO', ← UnitaryPilot.modelToG_sup]
       exact UnitaryPilot.modelToG_mono e (hgen a a' a'' h1 h2 h3))

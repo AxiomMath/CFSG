@@ -11,10 +11,6 @@ open Subgroup
 
 variable {H : Type*} [Group H] {L : Subgroup H} {Q : Type*} [Group Q]
 
-private theorem mem_fixedSubgroup_iff {α : MulAut Q} {q : Q} :
-    q ∈ FixedCommutingProduct.fixedSubgroup α ↔ α q = q :=
-  Iff.rfl
-
 section Action
 
 @[expose] noncomputable def quotientEquivOfKerEqCenter (π : L →* Q) (hπ : Function.Surjective π)
@@ -244,7 +240,7 @@ theorem map_ker_fixedLiftObstruction [L.Normal] (π : L →* Q) (hπ : Function.
       rw [mul_assoc (l : H)⁻¹, hl]
       group
     have hfix : π l ∈ FixedCommutingProduct.fixedSubgroup α := by
-      rw [mem_fixedSubgroup_iff, hα]
+      rw [CatFC.nfdc_mem_fixedSubgroup, hα]
       exact map_conjNormal_eq_of_displacement_mem π hkert (hdisp ▸ one_mem _)
     refine ⟨⟨π l, hfix⟩, ?_, rfl⟩
     rw [SetLike.mem_coe, MonoidHom.mem_ker]
@@ -271,7 +267,7 @@ theorem fixedLiftObstruction_surjective_of_conj [L.Normal] (π : L →* Q)
       _ = (l : H)⁻¹ * ((t : H)⁻¹ * l) := by group
       _ = (t : H)⁻¹ := by rw [← mem_center_iff.mp htinv l, inv_mul_cancel_left]
   have hfix : π l ∈ FixedCommutingProduct.fixedSubgroup α := by
-    rw [mem_fixedSubgroup_iff, hα]
+    rw [CatFC.nfdc_mem_fixedSubgroup, hα]
     exact map_conjNormal_eq_of_displacement_mem π hkert (hdisp ▸ inv_mem (mem_zpowers _))
   intro y
   obtain ⟨k, hk⟩ := mem_zpowers_iff.mp y.2

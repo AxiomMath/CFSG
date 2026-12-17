@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch7Lem779
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Quasithin.Background.C2Defs_2
 
 public section
 
@@ -65,21 +68,6 @@ theorem commutator_mem_of_mem_oTwoZIn {K : Subgroup G} {z : G} (hz : z ∈ oTwoZ
     group
   exact ⟨_, by assumption, rfl⟩
 
-omit [Finite G] in
-theorem pCoreOf_le_oTwoZIn' (K : Subgroup G) : pCoreOf 2 K ≤ oTwoZIn K := by
-  rintro _ ⟨x, hx, rfl⟩
-  unfold oTwoZIn preimageModTwoCore
-  refine Subgroup.mem_map.mpr ⟨x, ?_, rfl⟩
-  have hx' : x ∈ CFSG.pCore 2 ↥K := by assumption
-  change (QuotientGroup.mk x : ↥K ⧸ CFSG.pCore 2 ↥K) ∈ Subgroup.center _
-  rw [(QuotientGroup.eq_one_iff x).mpr hx']
-  exact one_mem _
-
-omit [Finite G] in
-theorem oTwoZIn_le' (K : Subgroup G) : oTwoZIn K ≤ K := by
-  unfold oTwoZIn preimageModTwoCore
-  exact Subgroup.map_subtype_le _
-
 theorem inf_centralizer_le_oTwoZIn_of_c27 {K R V : Subgroup G}
     (h1b : (K ⊔ R) ⊓ Subgroup.centralizer (V : Set G) ≤ pCoreOf 2 (K ⊔ R) ⊔ oTwoZIn K) :
     K ⊓ Subgroup.centralizer (V : Set G) ≤ oTwoZIn K := by
@@ -87,9 +75,9 @@ theorem inf_centralizer_le_oTwoZIn_of_c27 {K R V : Subgroup G}
   intro x hx
   have hx' : x ∈ pCoreOf 2 (K ⊔ R) ⊔ oTwoZIn K := h1b ⟨Subgroup.mem_sup_left hx.1, hx.2⟩
   have hnorm : oTwoZIn K ≤ Subgroup.normalizer (pCoreOf 2 (K ⊔ R) : Set G) :=
-    (oTwoZIn_le' K).trans (le_sup_left.trans (le_normalizer_pCoreOf 2 (K ⊔ R)))
-  obtain ⟨o, ho, z, hz, rfl⟩ := (Lin2.mem_sup_iff_of_le_normalizer hnorm).1 hx'
-  have hzK : z ∈ K := oTwoZIn_le' K hz
+    (oTwoZIn_le_self K).trans (le_sup_left.trans (le_normalizer_pCoreOf 2 (K ⊔ R)))
+  obtain ⟨o, ho, z, hz, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hnorm).1 hx'
+  have hzK : z ∈ K := oTwoZIn_le_self K hz
   have hoK : o ∈ K := by
     have e : o = o * z * z⁻¹ := by group
     rw [e]
@@ -99,7 +87,7 @@ theorem inf_centralizer_le_oTwoZIn_of_c27 {K R V : Subgroup G}
       (fun k hk => Subgroup.inf_normalizer_le_normalizer_inf
         ⟨Subgroup.le_normalizer hk, le_normalizer_pCoreOf 2 (K ⊔ R) (Subgroup.mem_sup_left hk)⟩)
       ((pCoreOf_isPGroup 2 (K ⊔ R)).to_le inf_le_right)
-  exact (oTwoZIn K).mul_mem (pCoreOf_le_oTwoZIn' K (hOK ⟨hoK, ho⟩)) hz
+  exact (oTwoZIn K).mul_mem (SmithC27.pCore_le_oTwoZIn' K (hOK ⟨hoK, ho⟩)) hz
 
 theorem commutator_mem_of_c27 {K R V : Subgroup G} (hR : R ≤ Subgroup.normalizer (K : Set G))
     (h1b : (K ⊔ R) ⊓ Subgroup.centralizer (V : Set G) ≤ pCoreOf 2 (K ⊔ R) ⊔ oTwoZIn K) {c : G}
@@ -108,8 +96,8 @@ theorem commutator_mem_of_c27 {K R V : Subgroup G} (hR : R ≤ Subgroup.normaliz
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hc' : c ∈ pCoreOf 2 (K ⊔ R) ⊔ oTwoZIn K := h1b hc
   have hnorm : oTwoZIn K ≤ Subgroup.normalizer (pCoreOf 2 (K ⊔ R) : Set G) :=
-    (oTwoZIn_le' K).trans (le_sup_left.trans (le_normalizer_pCoreOf 2 (K ⊔ R)))
-  obtain ⟨o, ho, z, hz, rfl⟩ := (Lin2.mem_sup_iff_of_le_normalizer hnorm).1 hc'
+    (oTwoZIn_le_self K).trans (le_sup_left.trans (le_normalizer_pCoreOf 2 (K ⊔ R)))
+  obtain ⟨o, ho, z, hz, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hnorm).1 hc'
   have hKRN : K ⊔ R ≤ Subgroup.normalizer (K : Set G) := sup_le Subgroup.le_normalizer hR
   have hoKR : o ∈ K ⊔ R := pCoreOf_le 2 (K ⊔ R) ho
   have hoN : o ∈ Subgroup.normalizer (K : Set G) := hKRN hoKR
@@ -213,7 +201,7 @@ theorem mem_centralizer_of_comm_th (hc : S.Coord θ e) {t : G} (htM : t ∈ fsuM
     rw [← map_pow]
     have : (⟨t, htX⟩ : ↥X) ^ 2 ^ k = 1 := Subtype.ext (by simpa using htk)
     rw [this, map_one]
-  exact hcent ⟨t, htX⟩ (eq_one_of_pow_three_of_pow_two_pow h3 h2k)
+  exact hcent ⟨t, htX⟩ (ComponentClassification.AS81.Sec2.eq_one_of_pow_three_of_pow_two_pow h3 h2k)
 
 namespace MinConf
 
@@ -279,7 +267,7 @@ theorem false_of_central (h443 : Stmt4_4_3Orbit') (hC24a : ASC24One G) (hF : Cha
     have hcV : c ∈ Subgroup.centralizer (fsuV T I : Set G) := hm
     have htN : t ∈ Subgroup.normalizer (fsuV T I : Set G) := S.hMN htM
     have htC : t * c * t⁻¹ ∈ Subgroup.centralizer (fsuV T I : Set G) :=
-      conj_mem_centralizer htN hcV
+      EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer htN hcV
     have hzt : t * z ^ m * t⁻¹ * (z ^ m)⁻¹ ∈ Subgroup.centralizer (fsuV T I : Set G) :=
       hO2V (conj_pow_mul_inv_mem hzK hz htK m)
     have e : t * θ * t⁻¹ * θ⁻¹ = (t * c * t⁻¹) * (t * z ^ m * t⁻¹ * (z ^ m)⁻¹) * c⁻¹ := by

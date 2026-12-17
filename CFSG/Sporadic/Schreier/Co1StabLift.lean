@@ -1,9 +1,10 @@
 module
 
-public import CFSG.Sporadic.Schreier.Co1QuotCheck
 public import CFSG.Sporadic.Schreier.Co1Lift
 public import CFSG.Sporadic.SuzOddCore.LiftedValid
 public import CFSG.Sporadic.Co2
+import Certificates.Kernel.SporSch.Co1.Quot
+public import CFSG.Sporadic.Schreier.Co1QuotCheckInputs
 
 public section
 
@@ -34,7 +35,7 @@ open CFSG.Sporadic.SmallF2.Native Matrix CFSG.Sporadic.Co2Cert CFSG.Monster.B.Co
 theorem quot_facts : Data.quotAct0.toArray = co2OrigArrs[0]! ∧
     Data.quotAct1.toArray = co2OrigArrs[1]! ∧ Native.hRows0 = Data.subRows0.toArray ∧
     Native.hRows1 = Data.subRows1.toArray := by
-  have h := quot_check
+  have h := CertificateChecks.KernelSporSch.Co1Quot.check
   simp only [Native.quotCheck, Native.quotCheckOf, Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ := h
   exact ⟨h1, h2, h3, h4⟩

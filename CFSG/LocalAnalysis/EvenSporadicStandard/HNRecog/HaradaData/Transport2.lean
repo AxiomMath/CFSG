@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.HData2
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.HaradaData.Facts2
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -10,22 +11,6 @@ namespace CFSG.EvenSporadicStandard.HNRecog
 open Subgroup CFSG.EvenSporadicStandard.TwoHS CFSG.EvenSporadicStandard.HNRecog.HaradaLA
 
 variable {H G : Type} [Group H] [Group G]
-
-private lemma conj_comp (f : H →* G) (n : H) :
-    (MulAut.conj (f n)).toMonoidHom.comp f = f.comp (MulAut.conj n).toMonoidHom := by
-  ext y
-  simp [MulAut.conj_apply, map_mul]
-
-private lemma map_mem_normalizer (f : H →* G) {A : Subgroup H} {n : H}
-    (hn : n ∈ normalizer (A : Set H)) : f n ∈ normalizer (A.map f : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hn ⊢
-  calc (A.map f).map (MulAut.conj (f n)).toMonoidHom
-      = A.map ((MulAut.conj (f n)).toMonoidHom.comp f) :=
-        Subgroup.map_map A (MulAut.conj (f n)).toMonoidHom f
-    _ = A.map (f.comp (MulAut.conj n).toMonoidHom) := by rw [conj_comp]
-    _ = (A.map (MulAut.conj n).toMonoidHom).map f :=
-        (Subgroup.map_map A f (MulAut.conj n).toMonoidHom).symm
-    _ = A.map f := congrArg (fun X : Subgroup H => X.map f) hn
 
 theorem HaradaFacts2.toHData2 {G : Type} [Group G] {t : G}
     {E : Subgroup ↥(centralizer ({t} : Set G))} {a z b z₁ : ↥(centralizer ({t} : Set G))}
@@ -54,7 +39,7 @@ theorem HaradaFacts2.toHData2 {G : Type} [Group G] {t : G}
       (by simpa [f, map_mul, commute_iff_eq] using congrArg f hcomm)
   · rintro x ⟨r, hr, rfl⟩
     rw [hι'range]
-    exact map_mem_normalizer f (hF.R0_le_normalizer hr)
+    exact ka_map_mem_normalizer f (hF.R0_le_normalizer hr)
   · rintro c hc x ⟨r, hr, rfl⟩
     let c' : ↥(centralizer ({t} : Set G)) := ⟨c, (Subgroup.mem_inf.mp hc).1⟩
     have hc'z : c' ∈ centralizer ({z} : Set ↥(centralizer ({t} : Set G))) := by
@@ -139,7 +124,7 @@ theorem HaradaFacts2.toHData2 {G : Type} [Group G] {t : G}
       (by simpa [f, map_mul, commute_iff_eq] using congrArg f hcomm)
   · rintro x ⟨y, hy, rfl⟩
     rw [hι'range]
-    exact map_mem_normalizer f (hF.F_le_normalizer hy)
+    exact ka_map_mem_normalizer f (hF.F_le_normalizer hy)
   · obtain ⟨e⟩ := hF.F_iso
     exact ⟨(Subgroup.equivMapOfInjective F f hf).symm.trans e⟩
 

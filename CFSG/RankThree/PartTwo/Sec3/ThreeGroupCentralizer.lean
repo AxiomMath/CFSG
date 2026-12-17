@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SignalizerFunctor.Maximality
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -11,45 +13,6 @@ namespace CFSG.RankThree.PartTwo.Sec3
 open Subgroup
 
 variable {G : Type*} [Group G]
-
-theorem card_inf_centralizer_conj {S : Subgroup G} {c : G} (hc : c ∈ normalizer (S : Set G))
-    (x : G) :
-    Nat.card ↥(S ⊓ centralizer ({c * x * c⁻¹} : Set G)) =
-      Nat.card ↥(S ⊓ centralizer ({x} : Set G)) := by
-  have hcS : ∀ s, s ∈ S ↔ c * s * c⁻¹ ∈ S := fun s => mem_normalizer_iff.mp hc s
-  refine Nat.card_congr
-    { toFun := fun s => ⟨c⁻¹ * s * c, ?_⟩
-      invFun := fun s => ⟨c * s * c⁻¹, ?_⟩
-      left_inv := fun s => Subtype.ext (by simp only; group)
-      right_inv := fun s => Subtype.ext (by simp only; group) }
-  · obtain ⟨hs, hsx⟩ := mem_inf.mp s.2
-    refine mem_inf.mpr ⟨?_, ?_⟩
-    · rw [hcS]
-      simpa [mul_assoc] using hs
-    · rw [mem_centralizer_singleton_iff] at hsx ⊢
-      calc c⁻¹ * ↑s * c * x = c⁻¹ * (↑s * (c * x * c⁻¹)) * c := by group
-        _ = c⁻¹ * ((c * x * c⁻¹) * ↑s) * c := by rw [hsx]
-        _ = x * (c⁻¹ * ↑s * c) := by group
-  · obtain ⟨hs, hsx⟩ := mem_inf.mp s.2
-    refine mem_inf.mpr ⟨(hcS _).mp hs, ?_⟩
-    rw [mem_centralizer_singleton_iff] at hsx ⊢
-    calc c * ↑s * c⁻¹ * (c * x * c⁻¹) = c * (↑s * x) * c⁻¹ := by group
-      _ = c * (x * ↑s) * c⁻¹ := by rw [hsx]
-      _ = c * x * c⁻¹ * (c * ↑s * c⁻¹) := by group
-
-theorem centralizer_sq_eq_of_pow_three {d : G} (hd : d ^ 3 = 1) :
-    centralizer ({d ^ 2} : Set G) = centralizer ({d} : Set G) := by
-  ext g
-  rw [mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    have hdd : d = (d ^ 2) ^ 2 := by
-      rw [← pow_mul, show 2 * 2 = 3 + 1 by norm_num, pow_add, hd, one_mul, pow_one]
-    rw [hdd, pow_two]
-    exact h.mul_right h
-  · intro h
-    rw [pow_two]
-    exact h.mul_right h
 
 theorem commute_of_card_le_two {K : Subgroup G} [Finite K] (hK : Nat.card K ≤ 2) {c : G}
     (hc : c ∈ normalizer (K : Set G)) {s : G} (hs : s ∈ K) : s * c = c * s := by
@@ -243,7 +206,7 @@ theorem rank3II_3_19 [Finite G] {P S : Subgroup G} (hP : IsPGroup 3 P) (hS : IsP
     fun k => hPS (P.pow_mem y'.2 k)
   have hxzj : ∀ j : ℕ, Nat.card ↥(S ⊓ centralizer ({x * z ^ j} : Set G)) ≤ 2 := by
     intro j
-    have h := card_inf_centralizer_conj (hyN j) x
+    have h := card_inf_centralizer_conj_eq_sixS (hyN j) x
     rw [hyx j, ← (Commute.pow_right hxzc j).eq] at h
     rw [h]
     exact hcard
@@ -260,7 +223,7 @@ theorem rank3II_3_19 [Finite G] {P S : Subgroup G} (hP : IsPGroup 3 P) (hS : IsP
       exact hxzj j
     · have hd3 : (x ^ 2 * z ^ j) ^ 3 = 1 :=
         hAexp _ (mul_mem (pow_mem hxA 2) (pow_mem hzA j))
-      rw [← centralizer_sq_eq_of_pow_three hd3]
+      rw [← centralizer_sq_eq hd3]
       have hsq : (x ^ 2 * z ^ j) ^ 2 = x * z ^ (2 * j) := by
         have hc : Commute (x ^ 2) (z ^ j) := (Commute.pow_pow hxzc 2 j)
         rw [hc.mul_pow, ← pow_mul, ← pow_mul, show 2 * 2 = 3 + 1 by norm_num, pow_add, hx3,

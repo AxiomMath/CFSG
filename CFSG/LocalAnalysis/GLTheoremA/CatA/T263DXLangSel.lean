@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.StandardType.GGSixAutKFinerTagsExcToral
 import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs141g
 import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.InnExcSuN
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.TwCompSL
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -50,35 +51,6 @@ theorem odd_order_of_central {G : Type*} [Group G] {R : Subgroup G} [Finite R]
   have h := congrArg Subtype.val (pow_card_eq_one' (G := Z) (x := ⟨z, hzZ⟩))
   simp only [SubgroupClass.coe_pow, OneMemClass.coe_one] at h
   exact h
-
-private theorem mem_center_of_commutator_mem_center {G : Type*} [Group G]
-    (hG : Group.IsPerfect G) {c : G} (h : ∀ y : G, ⁅c, y⁆ ∈ Subgroup.center G) :
-    c ∈ Subgroup.center G := by
-  let f : G →* Subgroup.center G :=
-    { toFun := fun X => ⟨⁅c, X⁆, h X⟩
-      map_one' := by
-        apply Subtype.ext
-        simp
-      map_mul' := fun X Y => by
-        apply Subtype.ext
-        change ⁅c, X * Y⁆ = ⁅c, X⁆ * ⁅c, Y⁆
-        have hY : X * ⁅c, Y⁆ = ⁅c, Y⁆ * X := Subgroup.mem_center_iff.1 (h Y) X
-        calc ⁅c, X * Y⁆ = ⁅c, X⁆ * (X * ⁅c, Y⁆ * X⁻¹) := by
-              simp only [commutatorElement_def]
-              group
-          _ = ⁅c, X⁆ * ⁅c, Y⁆ := by rw [hY, mul_inv_cancel_right] }
-  have hf : ∀ X, f X = 1 := by
-    intro X
-    have hX : X ∈ commutator G := by
-      rw [Group.isPerfect_def.1 hG]
-      exact Subgroup.mem_top X
-    exact Group.Abelianization.commutator_le_ker f hX
-  rw [Subgroup.mem_center_iff]
-  intro X
-  have h1 := congrArg Subtype.val (hf X)
-  change ⁅c, X⁆ = 1 at h1
-  rw [commutatorElement_eq_one_iff_mul_comm] at h1
-  exact h1.symm
 
 theorem exists_decomp_of_centralizes {G : Type*} [Group G] {ι : Type*} [Fintype ι]
     [DecidableEq ι] (A : ι → Subgroup G)
@@ -124,7 +96,7 @@ theorem eq_one_of_two_central_of_hom {G : Type} [Group G] {C : Type*} [Group C]
     apply hker
     rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
     exact (hzc (f y) ⟨y, rfl⟩).eq
-  have hcz := mem_center_of_commutator_mem_center hperf hcc
+  have hcz := UniquenessCase.PartOne.Section8.K328.k328dpso_mem_center_of_commutator_mem_center hperf hcc
   have hcN : c ^ Nat.card (Subgroup.center C) = 1 := by
     have h := congrArg Subtype.val (pow_card_eq_one' (G := Subgroup.center C) (x := ⟨c, hcz⟩))
     simp only [SubgroupClass.coe_pow, OneMemClass.coe_one] at h
@@ -296,7 +268,7 @@ private theorem orbitPerfect_outerD {τ : Tag} {K : Type} [Field K] [Finite K]
     intro h
     have := (Nat.prime_dvd_prime_iff_eq Nat.prime_two hp).1 h
     omega
-  have hTp := rootDiagUnit_pow_eq_one_of_forall hap
+  have hTp := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   rcases hk with hk | hk
   · obtain ⟨hnin, h4, hcard⟩ := twoD_kind_unpack hk
     by_cases h5' : 5 ≤ compRank (componentRoots (rootCharHom a) i)
@@ -308,7 +280,7 @@ private theorem orbitPerfect_outerD {τ : Tag} {K : Type} [Field K] [Finite K]
         intro t ht
         obtain ⟨l, rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup ht
         obtain ⟨N, hN, hlN⟩ := exists_coprime_pow_eq_one_algClosure Nat.prime_two hK2 l
-        exact ⟨N, hN, rootDiagUnit_pow_eq_one_of_forall hlN⟩
+        exact ⟨N, hN, HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hlN⟩
       exact exists_perfect_orbit_twoD_high S hLℓ htor hτ hT i hk h5'
     · have hr : compRank (componentRoots (rootCharHom a) i) = 4 := by omega
       have hc : (componentRoots (rootCharHom a) i).ncard = 24 := by
@@ -388,7 +360,7 @@ private theorem goodComp_outerD {τ : Tag} {K : Type} [Field K] [Finite K]
     intro h
     have := (Nat.prime_dvd_prime_iff_eq Nat.prime_two hp).1 h
     omega
-  have hTp := rootDiagUnit_pow_eq_one_of_forall hap
+  have hTp := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   obtain ⟨P, hPA, hPperf, hPprop⟩ := orbitPerfect_outerD hK2 S hp hp2 hT hap h1 i hk
   have hPR := le_rationalComponent_of_perfect S i hPA hPperf
   have hQS : CFSG.IsQuasisimple ↥(rationalComponent S.ρ S.Γ (rootCharHom a) i) := by
@@ -516,7 +488,7 @@ theorem exists_unitary_frame {τ : Tag} {K : Type} [Field K] [Finite K]
     intro h
     have := (Nat.prime_dvd_prime_iff_eq Nat.prime_two hp).1 h
     omega
-  have hTp := rootDiagUnit_pow_eq_one_of_forall hap
+  have hTp := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   obtain ⟨h2, hn⟩ := suN_rank_ncard hk
   obtain ⟨ν, ψ, σ, κ, hν, hψ, hκ, hnorm, hΨ⟩ :=
     exists_frame_of_typeA_tag_T_of_prime g2LongA2Frame_proved S hp hpL hTp i h2 hn
@@ -664,23 +636,6 @@ private theorem suN_compCharElem {τ : Tag} {K : Type} [Field K] [Finite K]
       exact mul_inv_eq_one.1 hc₁1
     exact ⟨X₁, hX₁C, hyX₁.symm⟩
 
-private theorem ncard_frameRoots_le_six_aux {τ : Tag}
-    (σ : Fin 3 → Fin 3 → Fin τ.rank → ℤ) : (frameRoots σ).ncard ≤ 6 := by
-  classical
-  let g : Fin 6 → Fin τ.rank → ℤ :=
-    ![σ 0 1, σ 0 2, σ 1 0, σ 1 2, σ 2 0, σ 2 1]
-  have hsub : frameRoots σ ⊆ (Finset.univ.image g : Finset (Fin τ.rank → ℤ)) := by
-    rintro r ⟨i, j, hij, rfl⟩
-    fin_cases i <;> fin_cases j <;> simp_all [g]
-  have h1 : (frameRoots σ).ncard ≤ (Finset.univ.image g).card := by
-    rw [← Set.ncard_coe_finset (Finset.univ.image g)]
-    exact Set.ncard_le_ncard hsub (Finset.finite_toSet _)
-  have h2 : (Finset.univ.image g).card ≤ 6 := by
-    calc (Finset.univ.image g).card ≤ (Finset.univ : Finset (Fin 6)).card :=
-          Finset.card_image_le
-      _ = 6 := by simp
-  omega
-
 theorem goodComp_suN {τ : Tag} {K : Type} [Field K] [Finite K]
     (hK2 : ringChar K = 2) {p₀ : ℕ} (S : LangSetup τ (AlgebraicClosure K) p₀)
     {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {a : Fin τ.rank → (AlgebraicClosure K)ˣ}
@@ -709,7 +664,7 @@ theorem goodComp_suN {τ : Tag} {K : Type} [Field K] [Finite K]
     have hle : (componentRoots (rootCharHom a) i).ncard ≤ 6 := by
       rw [hΨ]
       subst hν3
-      exact ncard_frameRoots_le_six_aux σ
+      exact HardMathSupport.Solomon.Coordinator.LieSemisimple.ncard_frameRoots_le_six σ
     have hge : 6 ≤ (componentRoots (rootCharHom a) i).ncard := by
       rw [hn]
       have h3 : 3 ≤ compRank (componentRoots (rootCharHom a) i) + 1 := Nat.succ_le_succ h2

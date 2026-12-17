@@ -6,6 +6,9 @@ public import CFSG.GH74.Exceptional.LinearFourTwo
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.EvenClassicalLinear
 public import CFSG.Quasithin.Vol2.Ch12Sec6KGCompAlt
 public import CFSG.Quasithin.Vol2.Ch12Sec6KGCompOdd
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.LinearAlgebra.Isomorphisms
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -14,15 +17,14 @@ namespace CFSG.Quasithin.H13.S126C
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.Assembly.LowTwoRank
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.LinearFlag
 open CFSG.Quasithin.He4 (NoInvCommNine NoInvCommNine.of_injective noInvCommNine_gl)
-open CFSG.Quasithin.Stellmacher.L3YC (eq_zero_or_one_of_card_two ringEquiv_eq_one_of_card_two
-  conjAut_mem_range_of_card_two inner_of_three_pow_projectiveSL)
+open CFSG.Quasithin.Stellmacher.L3YC (conjAut_mem_range_of_card_two inner_of_three_pow_projectiveSL)
 open Matrix
 
 theorem false_of_autConf_of_noInvCommNine {M : Type} [Group M] (hZ : Subgroup.center M = ⊥)
     (hN : NoInvCommNine M) {ν : MulAut M} {Lb Pb : Subgroup (MulAut M)} (h : AutConf M ν Lb Pb)
     (hν : ν ∈ (MulAut.conj : M →* MulAut M).range)
     (hPin : Pb ≤ (MulAut.conj : M →* MulAut M).range) (hP : Nat.card Pb = 9) : False := by
-  have hcj := conj_injective_of_center_eq_bot hZ
+  have hcj := conj_inj_of_center_bot hZ
   obtain ⟨g, rfl⟩ := hν
   have hg2 : g * g = 1 := hcj (by rw [map_mul, ← pow_two, h.sq, map_one])
   have hg1 : g ≠ 1 := fun h1 => h.ne_one (by rw [h1, map_one])
@@ -42,7 +44,7 @@ theorem eq_conj_or_eq_conj_mul_dualAut (hF : Nat.card F = 2) {n : ℕ} (hn : 3 �
   obtain ⟨A, σ, ε, hε, rfl⟩ := (automorphism_generation hn).2 α
   obtain ⟨g, hg⟩ := conjAut_mem_range_of_card_two hF A
   refine ⟨g, ?_⟩
-  rw [ringEquiv_eq_one_of_card_two hF σ, map_one, mul_one, ← hg]
+  rw [LocalAnalysis.GLTheoremA.CatB.U42Cat.E81C.ringEquiv_eq_one hF σ, map_one, mul_one, ← hg]
   rcases Nat.le_one_iff_eq_zero_or_eq_one.mp hε with rfl | rfl
   · exact Or.inl (by rw [pow_zero, mul_one])
   · exact Or.inr (by rw [pow_one])
@@ -76,16 +78,6 @@ theorem l52T_mem_unitriangular {t : Matrix.SpecialLinearGroup (Fin 5) (ZMod 2)}
   rcases ht with rfl | rfl
   · exact ⟨h1, h2⟩
   · exact ⟨h3, h4⟩
-
-theorem proj_injective_l52 : Function.Injective (proj 5 (ZMod 2)) := by
-  rw [← MonoidHom.ker_eq_bot_iff, ker_proj, eq_bot_iff]
-  rintro A ⟨c, -, hc⟩
-  have hc1 : (c : ZMod 2) = 1 :=
-    (eq_zero_or_one_of_card_two (Nat.card_zmod 2) (c : ZMod 2)).resolve_left c.ne_zero
-  rw [Subgroup.mem_bot]
-  apply Subtype.ext
-  rw [hc, hc1, map_one]
-  rfl
 
 theorem center_l52 : Subgroup.center (projectiveSL 5 (ZMod 2)) = ⊥ := by
   rw [eq_bot_iff]

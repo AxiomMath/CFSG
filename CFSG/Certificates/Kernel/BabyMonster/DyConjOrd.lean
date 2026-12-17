@@ -71,7 +71,7 @@ theorem labInj_word : ∀ (L : List (List ℕ × ℕ × ℕ)), (∀ l ∈ L, Mon
     have e : cjWord ((l :: L).map (·.1)) ((l :: L).map (·.2.1)) x =
         cjWord (L.map (·.1)) (L.map (·.2.1)) (cjLetter l.1 l.2.1 x) := by
       change forceB (cjLetter l.1 l.2.1 x) (fun x' => cjWord (L.map (·.1)) (L.map (·.2.1)) x') = _
-      rw [forceB_apply]
+      rw [BenesW.forceB_eq]
     rw [e]
     exact labInj_word L (fun l' hl' => hL l' (List.mem_cons_of_mem _ hl')) _
       (labInj_letter (hL l (List.mem_cons_self ..)) hx)

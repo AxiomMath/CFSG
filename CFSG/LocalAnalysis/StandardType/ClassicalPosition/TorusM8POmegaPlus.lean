@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGInterfaceDefs
 public import CFSG.LieType.Universal.Spin.Datum
 public import CFSG.LieType.Universal.Spin.Generation.Eichler
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -61,7 +62,7 @@ theorem ggTorus_apply_eq_zero_POmegaPlus (n : ℕ) (F : Type) [Field F]
   rw [hj, hi]
   change (⇑(Spin.spinAction Q h) (Frm.vec q S)) (torM8P_idx p T) = 0
   rw [← torM8P_polar_frame n F hn (⇑(Spin.spinAction Q h) (Frm.vec q S)) p T]
-  obtain ⟨I, hIp, hIq⟩ := Spin.exists_ne_and_ne hn p q
+  obtain ⟨I, hIp, hIq⟩ := exists_ne_ne hn p q
   obtain ⟨γ, hγ, hγeq⟩ := Spin.exists_mem_rootsD_toStdD_eq n hIp
     (Spin.boolSign_eq_one_or_eq_neg_one S) (Spin.boolSign_eq_one_or_eq_neg_one T)
   have hmem : h ∈ Subgroup.normalizer ((Frm.longRoot hIp S T).range) := by

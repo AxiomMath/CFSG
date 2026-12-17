@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1HeDim
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -197,11 +199,6 @@ theorem Wsp_indep (hW : ∀ w : W, w * w = 1) {φ : Q5 →* MulAut W} {a b c : Q
   subst hv1
   rw [one_mul] at h
   exact ⟨rfl, rfl, h⟩
-
-theorem orderOf_two_zmod_five : orderOf (2 : ZMod 5) = 4 := by
-  rw [orderOf_eq_iff (by norm_num)]
-  refine ⟨by decide, fun m hm hm0 => ?_⟩
-  interval_cases m <;> decide
 
 theorem card_Wsp_modEq [Finite W] (hW : ∀ w : W, w * w = 1) {φ : Q5 →* MulAut W} {a b : Q5}
     (hab : Indep5 a b) : Nat.card (Wsp φ a) ≡ 1 [MOD 5] := by

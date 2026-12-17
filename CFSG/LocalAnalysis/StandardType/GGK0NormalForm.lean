@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGK0StageDefs
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.TwCompTree
 import CFSG.LocalAnalysis.StandardType.GGKacTableShapes
+import CFSG.Mathlib.Algebra.WithConv
 
 public section
 
@@ -33,36 +34,27 @@ structure K0Normal (A : K0LangMark Omega lab p R I phi) where
   adj_iff : ∀ i j, i < A.tau.rank + 1 → j < A.tau.rank + 1 →
     (K.Adj (idxNode i) (idxNode j) ↔ 0 < A.row.diagram.adj i j)
 
-private theorem k0DiagOf_marks_length (T : GGKacType) :
-    (k0DiagOf T).marks.length = (absTag T).rank + 1 := by
-  cases T <;> rfl
-
 omit [CharP Omega 2] in
-private theorem k0LangMark_marks_length (A : K0LangMark Omega lab p R I phi) :
+public theorem k0LangMark_marks_length (A : K0LangMark Omega lab p R I phi) :
     A.row.diagram.marks.length = A.tau.rank + 1 := by
   rw [← A.tau_eq]
-  exact k0DiagOf_marks_length A.row.T
+  exact k0Kac_marks_length A.row.T
 
 omit [CharP Omega 2] in
 private theorem k0LangMark_weighted_sum (A : K0LangMark Omega lab p R I phi) :
     (∑ i : Fin A.row.diagram.marks.length,
       A.row.diagram.marks.getD i.val 0 * A.row.s.getD i.val 0) = p :=
-  ggKacShVecs_sum _ _ _ A.row.s_mem
-
-private theorem k0_rootChar_single {τ : Tag} {L : Type} [Field L]
-    (a : Fin τ.rank → Lˣ) (j : Fin τ.rank) :
-    rootChar a (Pi.single j 1) = a j := by
-  simpa using rootChar_nsmul_single a j 1
+  k0patVecs_sum _ _ _ A.row.s_mem
 
 omit [CharP Omega 2] in
-private theorem k0_a_eq_zeta_kacMu (A : K0LangMark Omega lab p R I phi) :
+public theorem k0_a_eq_zeta_kacMu (A : K0LangMark Omega lab p R I phi) :
     A.a = fun j => A.zeta ^ A.kacMu j := by
   funext j
   have hlen := k0LangMark_marks_length A
   have hi : j.val + 1 < A.row.diagram.marks.length := by omega
   let i : Fin A.row.diagram.marks.length := ⟨j.val + 1, hi⟩
   have hstd : A.nodeMap (Pi.single i 1) = Pi.single j 1 := A.node_std i j rfl
-  calc A.a j = rootChar A.a (Pi.single j 1) := (k0_rootChar_single A.a j).symm
+  calc A.a j = rootChar A.a (Pi.single j 1) := (RankThree.PartOne.KE.CTTorus.rootChar_single A.a j).symm
     _ = rootChar A.a (A.nodeMap (Pi.single i 1)) := by rw [hstd]
     _ = A.zeta ^ (A.row.s.getD i.val 0) := A.node_eval i
     _ = A.zeta ^ A.kacMu j := by
@@ -229,18 +221,6 @@ private theorem k0_theta_dot_kacMu {A : K0LangMark Omega lab p R I phi} (N : K0N
       (fun k => ((A.row.diagram.marks.getD (k + 1) 0 : ℤ) * (A.row.s.getD (k + 1) 0 : ℤ)))
       A.tau.rank
   rw [hdot, hrange2, htail]
-
-private theorem k0_pi_eq_sum_single (n : ℕ) (v : Fin n → ℤ) :
-    v = ∑ i : Fin n, v i • (Pi.single i 1 : Fin n → ℤ) := by
-  funext k
-  rw [Finset.sum_apply]
-  simp only [Pi.smul_apply, Pi.single_apply, smul_eq_mul]
-  rw [Finset.sum_eq_single k]
-  · simp
-  · intro b _ hbk
-    simp [Ne.symm hbk]
-  · intro hk
-    exact absurd (Finset.mem_univ k) hk
 
 omit [CharP Omega 2] in
 private theorem k0_nodeMap_weighted_zero {A : K0LangMark Omega lab p R I phi} :
@@ -439,3 +419,19 @@ end K0Normal
 end CFSG.StandardType.GGK0MarkedKacIface1587
 
 end
+
+namespace CFSG.StandardType.GGK0LQ
+open CFSG
+open CFSG.Assembly
+open CFSG.StandardType
+open CFSG.StandardType.GGK0MarkedKacIface1587
+open CFSG.Blueprint.Chevalley
+variable {Omega : Type} [Field Omega] [IsAlgClosed Omega] [CharP Omega 2] {lab : LargeEvenLabel} {p : ℕ} {R : Type} [Group R] {I : Set (MulAut R)} {phi : MulAut R}
+
+omit [CharP Omega 2] in
+public lemma lqKindA_lt_marks (A : K0LangMark Omega lab p R I phi) {x : ℕ}
+    (h : x < A.tau.rank + 1) : x < A.row.diagram.marks.length := by
+  rw [show A.row.diagram.marks.length = A.tau.rank + 1 from GGK0MarkedKacIface1587.k0LangMark_marks_length A]
+  exact h
+
+end CFSG.StandardType.GGK0LQ

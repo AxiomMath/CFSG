@@ -31,12 +31,8 @@ theorem permG_congr {σ τ : Equiv.Perm (Fin n)} (h : σ = τ) (hσ : σ ∈ alt
   subst h
   rfl
 
-theorem ofVec_mul_ofPerm (w : Wr n) : ofVec w.vec * ofPerm w.perm = w :=
-  Wr.ext (funext fun i => by show w.vec i + 0 = w.vec i; rw [add_zero])
-    (by show 1 * w.perm = w.perm; rw [one_mul])
-
 theorem conj_ofVec_ofVec (u v : Fin n → ZMod 2) : ofVec u * ofVec v * (ofVec u)⁻¹ = ofVec v := by
-  rw [conj_ofVec]
+  rw [PhilipHall.Frame.TwinThinPf10.conj_ofVec]
   rfl
 
 theorem coe_evalG (L : List ↥(GBar n)) (w : List ℕ) :
@@ -61,10 +57,10 @@ theorem permG_evalG {g₁ g₂ : Equiv.Perm (Fin n)} (h₁ : g₁ ∈ alternatin
 
 theorem exists_swap_of_isThreeCycle {σ : Equiv.Perm (Fin n)} (h3 : σ.IsThreeCycle) :
     ∃ a b c : Fin n, a ≠ b ∧ b ≠ c ∧ a ≠ c ∧ σ = Equiv.swap a b * Equiv.swap b c := by
-  obtain ⟨a, ha⟩ : σ.support.Nonempty := Finset.card_pos.mp (by rw [h3.card_support]; norm_num)
-  have hab : a ≠ σ a := fun h => (Equiv.Perm.mem_support.mp ha) h.symm
+  obtain ⟨a, ha⟩ : σ.supportFinset.Nonempty := Finset.card_pos.mp (by rw [h3.card_supportFinset]; norm_num)
+  have hab : a ≠ σ a := fun h => (Equiv.Perm.mem_supportFinset_iff.mp ha) h.symm
   refine ⟨a, σ a, σ (σ a), hab, fun h => hab (σ.injective h), fun h => ?_,
-    h3.eq_swap_mul_swap_iff_mem_support.mpr ha⟩
+    h3.eq_swap_mul_swap_iff_mem_supportFinset.mpr ha⟩
   have h3' : σ ^ 3 = 1 := by rw [← h3.orderOf]; exact pow_orderOf_eq_one σ
   have h4 : (σ ^ 3) a = σ (σ (σ a)) := by rw [pow_three]; rfl
   rw [h3', Equiv.Perm.one_apply, ← h] at h4

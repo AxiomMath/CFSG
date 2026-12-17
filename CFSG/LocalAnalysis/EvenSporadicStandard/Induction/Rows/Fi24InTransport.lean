@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.Lemma39
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -11,10 +13,6 @@ open Subgroup CFSG.EvenSporadicStandard.Solomon78
 variable {Y Z : Type} [Group Y] [Group Z] (f : Y ≃* Z) {KY : Subgroup Y} {KZ : Subgroup Z}
   {uY : Y}
 
-theorem fi24in_mem_iff_of_map_eq (hK : KY.map f.toMonoidHom = KZ) {y : Y} :
-    f y ∈ KZ ↔ y ∈ KY := by
-  rw [← hK, Subgroup.mem_map_equiv, MulEquiv.symm_apply_apply]
-
 theorem fi24in_mem_vCandidates_equiv (hK : KY.map f.toMonoidHom = KZ) {v : Y} :
     f v ∈ vCandidates KZ (f uY) ↔ v ∈ vCandidates KY uY := by
   have hsup : (KY ⊔ zpowers uY).map f.toMonoidHom = KZ ⊔ zpowers (f uY) := by
@@ -23,7 +21,7 @@ theorem fi24in_mem_vCandidates_equiv (hK : KY.map f.toMonoidHom = KZ) {v : Y} :
   have h1 : f v ∈ KZ ⊔ zpowers (f uY) ↔ v ∈ KY ⊔ zpowers uY := by
     rw [← hsup, Subgroup.mem_map_equiv, MulEquiv.symm_apply_apply]
   have h2 : f v ∈ (center KZ).map KZ.subtype ↔ v ∈ (center KY).map KY.subtype := by
-    rw [mem_center_map_iff, mem_center_map_iff, fi24in_mem_iff_of_map_eq f hK]
+    rw [mem_map_center_iff_ch615, mem_map_center_iff_ch615, fi24in_mem_iff_of_map_eq f hK]
     refine and_congr Iff.rfl ⟨fun h k hk => ?_, fun h k hk => ?_⟩
     · have := h (f k) ((fi24in_mem_iff_of_map_eq f hK).2 hk)
       rw [← map_mul, ← map_mul] at this

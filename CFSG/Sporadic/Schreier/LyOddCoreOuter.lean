@@ -3,6 +3,7 @@ module
 public import CFSG.Sporadic.Schreier.LyGLQExclusion
 public import CFSG.Sporadic.Schreier.LyOddCoreInner
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeAmbientCentralizerGeneration
+public import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -68,42 +69,13 @@ theorem fixes_centralizer_cases {T : Type*} [Group T] (hT : Nonempty (T ≃* Nat
     apply θ.injective
     rw [h2, map_mul, map_mul, map_inv, hθa]
 
-theorem apply_mem_centralizer {T : Type*} [Group T] {α : MulAut T} {a : T} (ha : α a = a)
-    {x : T} (hx : x ∈ Subgroup.centralizer ({a} : Set T)) :
-    α x ∈ Subgroup.centralizer ({a} : Set T) := by
-  rw [Subgroup.mem_centralizer_singleton_iff] at hx ⊢
-  calc α x * a = α x * α a := by rw [ha]
-    _ = α (x * a) := (map_mul α _ _).symm
-    _ = α (a * x) := by rw [hx]
-    _ = α a * α x := map_mul α _ _
-    _ = a * α x := by rw [ha]
-
-theorem map_centralizer_eq {T : Type*} [Group T] {α : MulAut T} {a : T} (ha : α a = a) :
-    (Subgroup.centralizer ({a} : Set T)).map α.toMonoidHom =
-      Subgroup.centralizer ({a} : Set T) := by
-  have ha' : α⁻¹ a = a := by
-    calc α⁻¹ a = α⁻¹ (α a) := by rw [ha]
-      _ = a := by rw [← MulAut.mul_apply, inv_mul_cancel, MulAut.one_apply]
-  ext y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    exact apply_mem_centralizer ha hx
-  · intro hy
-    refine ⟨α⁻¹ y, apply_mem_centralizer ha' hy, ?_⟩
-    show α (α⁻¹ y) = y
-    rw [← MulAut.mul_apply, mul_inv_cancel, MulAut.one_apply]
-
 @[expose] def restrictCent {T : Type*} [Group T] (α : MulAut T) (a : T) (ha : α a = a) :
     MulAut (Subgroup.centralizer ({a} : Set T)) :=
   (α.subgroupMap (Subgroup.centralizer ({a} : Set T))).trans
-    (MulEquiv.subgroupCongr (map_centralizer_eq ha))
+    (MulEquiv.subgroupCongr (map_centralizer_singleton_of_apply_eq ha))
 
 theorem restrictCent_apply {T : Type*} [Group T] (α : MulAut T) (a : T) (ha : α a = a)
     (x : Subgroup.centralizer ({a} : Set T)) : (restrictCent α a ha x : T) = α x := rfl
-
-theorem le_oddCore_of_odd {G : Type*} [Group G] {N : Subgroup G} (hN : N.Normal)
-    (hodd : Odd (Nat.card N)) : N ≤ CFSG.oddCore G :=
-  le_sSup ⟨hN, hodd⟩
 
 variable {T : Type*} [Group T] [Finite T]
 
@@ -159,7 +131,7 @@ theorem outer_involution_fixed_odd_core (hT : Nonempty (T ≃* NativeSporadic.Ly
     exact x.2
   have hRodd : Odd (Nat.card R) := by
     rw [hR, Subgroup.card_map_of_injective (Subgroup.subtype_injective _)]
-    exact odd_card_oddCore_ly D
+    exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore D
   have hRnorm : ∀ d ∈ D, ∀ r ∈ R, d * r * d⁻¹ ∈ R := by
     rintro d hd _ ⟨r, hr, rfl⟩
     refine ⟨⟨d, hd⟩ * r * ⟨d, hd⟩⁻¹, (CFSG.oddCore_normal (G := D)).conj_mem r hr _, ?_⟩
@@ -194,7 +166,7 @@ theorem outer_involution_fixed_odd_core (hT : Nonempty (T ≃* NativeSporadic.Ly
         exact Subtype.ext (Subtype.ext (Subtype.ext h'))
       exact Odd.of_dvd_nat hRodd (Subgroup.card_dvd_of_injective φ hφ)
     have hKbot : K = ⊥ := by
-      have := le_oddCore_of_odd hKn hKodd
+      have := ComponentClassification.UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal hKn hKodd
       rw [hcore] at this
       exact le_bot_iff.1 this
     rw [eq_bot_iff]

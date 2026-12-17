@@ -53,7 +53,7 @@ theorem exists_stdSetup_E6
       congr 1
       rw [← hK, Nat.card_eq_fintype_card]
       exact FiniteField.pow_card c
-    rw [entrywiseFrobGL, CFSG.LieType.Chevalley.units_map_entrywiseHom_eq_baseChangeGL,
+    rw [entrywiseFrobGL, HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
       CFSG.LieType.Chevalley.baseChangeGL_baseChangeGL, hcomp]
   let D : LangDatum .E6 (AlgebraicClosure K) :=
     LangDatum.ofFrobenius (iterateFrobenius (AlgebraicClosure K) 2 f) (2 ^ f) hFr' 1

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGQTwoXInLFrameFDefs
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -12,24 +14,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 variable {R : Type} [Group R]
 
-lemma frame_card_units {M : Type} [Field M] [Finite M] (hM : Nat.card M = 4) :
-    Nat.card Mˣ = 3 := by
-  rw [Nat.card_units, hM]
-
-lemma frame_pow_three_eq_one {M : Type} [Field M] [Finite M] (hM : Nat.card M = 4)
-    {a : M} (ha : a ≠ 0) : a ^ 3 = 1 := by
-  let _ : Fintype M := Fintype.ofFinite M
-  have h := FiniteField.pow_card_sub_one_eq_one a ha
-  have hcard : Fintype.card M = 4 := by rw [← Nat.card_eq_fintype_card, hM]
-  rw [hcard] at h
-  exact h
-
-theorem frame_sq_add_add_one_eq_zero {M : Type} [Field M] {a : M}
-    (ha3 : a ^ 3 = 1) (ha1 : a ≠ 1) : a ^ 2 + a + 1 = 0 := by
-  have h : (a - 1) * (a ^ 2 + a + 1) = a ^ 3 - 1 := by ring
-  have h0 : (a - 1) * (a ^ 2 + a + 1) = 0 := by rw [h, sub_eq_zero.mpr ha3]
-  exact (mul_eq_zero.mp h0).resolve_left (sub_ne_zero.mpr ha1)
-
 lemma frame_tau_tau {M : Type} [Field M] [Finite M] (hM : Nat.card M = 4)
     {τ : M ≃+* M} (hτ2 : ∀ y, τ y = y ^ 2) (y : M) : τ (τ y) = y := by
   rw [hτ2, hτ2]
@@ -39,32 +23,12 @@ lemma frame_tau_tau {M : Type} [Field M] [Finite M] (hM : Nat.card M = 4)
       _ = 1 * y := by rw [frame_pow_three_eq_one hM hy]
       _ = y := one_mul y
 
-lemma frame_sq_eq_add_one {M : Type} [Field M] [CharP M 2] {a : M}
-    (ha3 : a ^ 3 = 1) (ha1 : a ≠ 1) : a ^ 2 = a + 1 := by
-  have h := frame_sq_add_add_one_eq_zero ha3 ha1
-  have hsum : a ^ 2 + a = 1 := by
-    have h' := congrArg (fun t : M => t + 1) h
-    simpa [add_assoc, CharTwo.add_self_eq_zero] using h'
-  calc a ^ 2 = a ^ 2 + a + a := by
-        rw [add_assoc, CharTwo.add_self_eq_zero, add_zero]
-    _ = 1 + a := by rw [hsum]
-    _ = a + 1 := add_comm _ _
-
-lemma frame_exists_pow_three_eq_one_ne_one {M : Type} [Field M] [Finite M]
-    (hM : Nat.card M = 4) : ∃ ζ : M, ζ ^ 3 = 1 ∧ ζ ≠ 1 := by
-  have hcard : Nat.card Mˣ = 3 := frame_card_units hM
-  have hnt : Nontrivial Mˣ :=
-    Finite.one_lt_card_iff_nontrivial.mp (by rw [hcard]; norm_num)
-  obtain ⟨ζ, hζ⟩ := @exists_ne Mˣ hnt (1 : Mˣ)
-  refine ⟨(ζ : M), frame_pow_three_eq_one hM (Units.ne_zero ζ), ?_⟩
-  simpa using hζ
-
 lemma frame_four_le_of_injective {α : Type*} {n : ℕ} {M : Type} [Field M] [Finite M]
     (hM : Nat.card M = 4) {f : α → Fin n → Mˣ} (hf : Function.Injective f)
     (hα : 3 ^ 4 ≤ Nat.card α) : 4 ≤ n := by
   have hcard_le : Nat.card α ≤ Nat.card (Fin n → Mˣ) :=
     Nat.card_le_card_of_injective f hf
-  rw [Nat.card_fun, Nat.card_fin, frame_card_units hM] at hcard_le
+  rw [Nat.card_fun, Nat.card_fin, card_units_three hM] at hcard_le
   have h4 : 3 ^ 4 ≤ 3 ^ n := le_trans hα hcard_le
   exact (Nat.pow_le_pow_iff_right (by norm_num : 1 < 3)).mp h4
 
@@ -249,7 +213,7 @@ lemma frame_card_diagSub {n : ℕ} {M : Type} [Field M] [Finite M]
     (hM : Nat.card M = 4) {τ : M ≃+* M} {hτ : ∀ y, τ (τ y) = y} (hτ2 : ∀ y, τ y = y ^ 2) :
     Nat.card ↥(frameDiagSub (n := n) (τ := τ) (hτ := hτ) hM hτ2) = 3 ^ n := by
   rw [← Nat.card_congr (frameDiagEquiv hM hτ2).toEquiv, Nat.card_fun, Nat.card_fin,
-    frame_card_units hM]
+    card_units_three hM]
 
 
 noncomputable def frameDlog {M : Type} [Field M] [Finite M] (c : Mˣ)

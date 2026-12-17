@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.T1515A
 public import CFSG.Quasithin.Background.A3Structure312Embed
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -12,37 +13,6 @@ open scoped Pointwise commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem mem_centralizer_sup1516 {A B : Subgroup G} {x : G}
-    (hA : x ∈ Subgroup.centralizer (A : Set G)) (hB : x ∈ Subgroup.centralizer (B : Set G)) :
-    x ∈ Subgroup.centralizer ((A ⊔ B : Subgroup G) : Set G) := by
-  have hle : A ⊔ B ≤ Subgroup.centralizer ({x} : Set G) := by
-    refine sup_le ?_ ?_
-    · intro h hh
-      rw [Subgroup.mem_centralizer_iff]
-      intro g hg
-      rw [Set.mem_singleton_iff] at hg
-      subst hg
-      exact (Subgroup.mem_centralizer_iff.mp hA h hh).symm
-    · intro h hh
-      rw [Subgroup.mem_centralizer_iff]
-      intro g hg
-      rw [Set.mem_singleton_iff] at hg
-      subst hg
-      exact (Subgroup.mem_centralizer_iff.mp hB h hh).symm
-  rw [Subgroup.mem_centralizer_iff]
-  intro h hh
-  exact (Subgroup.mem_centralizer_iff.mp (hle hh) x (Set.mem_singleton x)).symm
-
-omit [Finite G] in
-theorem oPrimeResidualOf_le1516 (p : ℕ) (X : Subgroup G) : oPrimeResidualOf p X ≤ X :=
-  (Subgroup.closure_le X).mpr fun _ hx => hx.1
-
-omit [Finite G] in
-theorem oPrimeResidualOf_mono1516 (p : ℕ) {X Y : Subgroup G} (h : X ≤ Y) :
-    oPrimeResidualOf p X ≤ oPrimeResidualOf p Y :=
-  Subgroup.closure_mono fun _ hx => ⟨h hx.1, hx.2⟩
-
 theorem lemma_15_1_19 (h : Lemma15119Input) {T Mc M Z₁ Z₂ V₁ V₂ : Subgroup G}
     (hC : Ctx1515 T Mc M Z₁ Z₂ V₁ V₂) (h17 : Lemma15117Concl T M Z₁)
     (h18 : Lemma15118Concl T Mc M Z₁) : Lemma15119Concl T Mc M Z₁ V₂ :=
@@ -52,7 +22,7 @@ theorem Setting1516.pCore_g1_ne_bot {T Mc M Z₁ Z₂ V₁ V₂ : Subgroup G} (h
     (hM : IsMf T Mc M) (hS : Setting1516 T Mc M Z₁ Z₂ V₁ V₂) : pCoreOf 2 (g1_1516 Z₁) ≠ ⊥ :=
   fun h => hS.z1_ne (le_bot_iff.mp (h ▸ le_pCoreOf_of_le_normalizer 2 (hS.z1_le_g1 hq hM)
     (Subgroup.centralizer_le_normalizer _)
-    (isPGroup_of_isElemAbelian (hS.z1_isElemAbelian hq hM))))
+    (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' (hS.z1_isElemAbelian hq hM))))
 
 theorem lemma_15_1_20_sylow {T Mc Z₁ L : Subgroup G}
     (h4 : IsSylowTwoOf (s1516 T Z₁) (g1_1516 Z₁)) (hL : IsL1520 T Mc Z₁ L) :
@@ -61,7 +31,7 @@ theorem lemma_15_1_20_sylow {T Mc Z₁ L : Subgroup G}
     subnormal_of_mem_cComp (cComp_of_isLocal hL.mem.2)
   have hS : IsSylowTwoOf (s1516 T Z₁) (L ⊔ s1516 T Z₁) :=
     A4.isSylowTwoOf_mono h4 le_sup_right (sup_le hL.mem.1 (s1516_le_g1 T Z₁))
-  exact A312.isSylowTwoOf_inf_of_subnormal hsub hS
+  exact L246C127.isSylowTwoOf_inf_of_isSubnormal' hsub hS
 
 theorem lemma_15_1_20_one {T Mc M Z₁ L : Subgroup G}
     (h156 : ∀ M V : Subgroup G, InM T M → IsTwoReducedIn M V →
@@ -133,7 +103,7 @@ theorem lemma_15_1_24_three {T Mc M Z₁ Z₂ V₁ V₂ : Subgroup G}
   have hnc : ¬ Y₀ ≤ Subgroup.centralizer (V : Set G) := by
     intro hle
     exact hY₀MZ fun y hy => ⟨(hYM (hY₀Y hy)).2, h15.centralizer_le (hle hy)⟩
-  have hbot : autOn Y₀ V ≠ ⊥ := autOn_ne_bot_of_not_le_centralizer hY₀N hnc
+  have hbot : autOn Y₀ V ≠ ⊥ := AutOn.autOn_ne_bot_of_not_le_centralizer hY₀N hnc
   have hle : autOn Y₀ V ≤ autOn Y V := autOn_le_autOn V hY₀Y
   have heq : autOn Y₀ V = autOn Y V := by
     have hdvd := Subgroup.card_dvd_of_le hle
@@ -154,8 +124,8 @@ theorem lemma_15_1_24_three {T Mc M Z₁ Z₂ V₁ V₂ : Subgroup G}
         have hyN : y ∈ Subgroup.normalizer (V : Set G) := hYN hy
         have hmem : conjAct V ⟨y, hyN⟩ ∈ autOn Y₀ V := by
           rw [heq]
-          exact mem_autOn_iff_exists.mpr ⟨y, hyN, hy, rfl⟩
-        obtain ⟨y₀, hy₀N, hy₀, hact⟩ := mem_autOn_iff_exists.mp hmem
+          exact FLc.mem_autOn_iff.mpr ⟨y, hyN, hy, rfl⟩
+        obtain ⟨y₀, hy₀N, hy₀, hact⟩ := FLc.mem_autOn_iff.mp hmem
         have h1 := congrArg (fun φ : MulAut V => ((φ ⟨v, hvV⟩ : V) : G)) hact
         have h2 : y₀ * v * y₀⁻¹ = y * v * y⁻¹ := h1
         have h3 : ⁅v, y⁆ = ⁅v, y₀⁆ := by
@@ -178,8 +148,8 @@ theorem lemma_15_1_24_three {T Mc M Z₁ Z₂ V₁ V₂ : Subgroup G}
       refine le_antisymm (fun y hy => ⟨hy.1, ?_⟩)
         (inf_le_inf_left _ (Subgroup.centralizer_le hS.v2_le))
       rw [← hWV]
-      exact mem_centralizer_sup1516 (hYW (hY₀Y hy.1)) hy.2
-    rw [hCeq, ← card_autOn_eq_relIndex hY₀N, heq, hcard]
+      exact mem_centralizer_sup (hYW (hY₀Y hy.1)) hy.2
+    rw [hCeq, ← AutOn.card_autOn_eq_relIndex hY₀N, heq, hcard]
 
 theorem lemma_15_1_24_four {T Mc M Z₁ Z₂ V₁ V₂ : Subgroup G} (hq : quasithinQTFE14Cat G T Mc)
     (hM : IsMf T Mc M) (hS : Setting1516 T Mc M Z₁ Z₂ V₁ V₂) (hsmall : Ce15Small T Mc M)
@@ -234,7 +204,7 @@ theorem v1_le_centralizer_of_centS {T M Z₁ V₁ L : Subgroup G}
     V₁ ≤ Subgroup.centralizer (L : Set G) := by
   intro v hv
   have hmono : oPrimeResidualOf 3 (M ⊓ L) ≤ oPrimeResidualOf 3 (M ⊓ g1_1516 Z₁) :=
-    oPrimeResidualOf_mono1516 3 (inf_le_inf_left M hLG)
+    S152U.oPrimeResidualOf_mono_aux 3 (inf_le_inf_left M hLG)
   have hv' : v ∈ s1516 T Z₁ ⊓ Subgroup.centralizer (oPrimeResidualOf 3 (M ⊓ L) : Set G) :=
     ⟨(h4 hv).1, Subgroup.centralizer_le hmono (h4 hv).2⟩
   have : v ∈ s1516 T Z₁ ⊓ Subgroup.centralizer (L : Set G) := by

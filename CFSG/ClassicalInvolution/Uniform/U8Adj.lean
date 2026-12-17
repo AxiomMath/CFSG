@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Uniform.U8Shape
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -273,7 +275,7 @@ theorem stdLayer3_adjoint (hK : ringChar K ≠ 2) (hK3 : Nat.card K = 3) (k : Fi
       · intro h
         exact hS.ne₃₂' h
     have hq : CFSG.IsQuasisimple ↥S₂ := isQuasisimple_componentRootSpan hK hcard
-    exact (open_isQuasisimple_congr (Subgroup.subgroupOfEquivOfLe hS₂le)).2 (open_isQuasisimple hq)
+    exact (Open.IsQuasisimple.congr (Subgroup.subgroupOfEquivOfLe hS₂le)).2 (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hq)
   ·
     intro x hx
     rw [Subgroup.mem_centralizer_iff]
@@ -370,14 +372,6 @@ theorem hasLayer3_of_std3 {t : StatedLieTag}
   exact LayerAt3.conj (fun S hS g => conjSub_mem_fundamentalSubgroups hS g)
     (layerAt3_of_stdLayer3 hsingle hR₂ h) g
 
-theorem natCard_galoisField_three_one : Nat.card (GaloisField 3 1) = 3 := by
-  rw [GaloisField.card 3 1 (by norm_num)]
-  norm_num
-
-theorem odd_natCard_galoisField_three_one : Odd (Nat.card (GaloisField 3 1)) := by
-  rw [natCard_galoisField_three_one]
-  decide
-
 theorem hasLayer3_F4 (hadm : StatedLieAdmissible .F4 n 3 1) : HasLayer3 .F4 n := by
   have hp2 : (3 : ℕ) ≠ 2 := by norm_num
   have hfund : IsFundTag .F4 := trivial
@@ -392,9 +386,9 @@ theorem hasLayer3_F4 (hadm : StatedLieAdmissible .F4 n 3 1) : HasLayer3 .F4 n :=
     _ ∈ fundamentalSubgroups .F4 (modelUniv .F4 n 3 1 Fact.out).D)
   obtain ⟨eR⟩ := CFSG.ClassicalInvolution.ModelFacts.nonempty_equiv_sl2_of_mem_fundamentalSubgroups
     hp2 hfund hadm (by decide) (by decide) hRstd
-  have hstd := stdLayer3_adjoint (K := GaloisField 3 1) (ringChar_galoisField_ne_two hp2)
-    natCard_galoisField_three_one (⟨0, by decide⟩ : Fin Tag.F4.rank) hS
-    (central_sq_of_equiv_sl2 odd_natCard_galoisField_three_one eR)
+  have hstd := stdLayer3_adjoint (K := GaloisField 3 1) (ModelFacts.ringChar_galoisField_ne_two hp2)
+    Q3.Q3Z.natCard_galoisField_three (⟨0, by decide⟩ : Fin Tag.F4.rank) hS
+    (central_sq_of_equiv_sl2 Quasithin.Ch3E213M.OLB.odd_card_gf3 eR)
   refine hasLayer3_of_std3 hfin hsingle hRstd ?_ hstd
   exact ⟨1, δ₂, Or.inl (CFSG.ClassicalInvolution.ModelFacts.isLongestRoot_f4Datum_of_iform_eq_four
     hS.mem₂.1 hlong), (conjSub_one _).symm⟩
@@ -417,9 +411,9 @@ theorem hasLayer3_E8 (hadm : StatedLieAdmissible .E8 n 3 1) : HasLayer3 .E8 n :=
     (conjSub_one _).symm⟩ : _ ∈ fundamentalSubgroups .E8 (modelUniv .E8 n 3 1 Fact.out).D)
   obtain ⟨eR⟩ := CFSG.ClassicalInvolution.ModelFacts.nonempty_equiv_sl2_of_mem_fundamentalSubgroups
     hp2 hfund hadm (by decide) (by decide) hRstd
-  have hstd := stdLayer3_adjoint (K := GaloisField 3 1) (ringChar_galoisField_ne_two hp2)
-    natCard_galoisField_three_one (⟨0, by decide⟩ : Fin Tag.E8.rank) hS
-    (central_sq_of_equiv_sl2 odd_natCard_galoisField_three_one eR)
+  have hstd := stdLayer3_adjoint (K := GaloisField 3 1) (ModelFacts.ringChar_galoisField_ne_two hp2)
+    Q3.Q3Z.natCard_galoisField_three (⟨0, by decide⟩ : Fin Tag.E8.rank) hS
+    (central_sq_of_equiv_sl2 Quasithin.Ch3E213M.OLB.odd_card_gf3 eR)
   refine hasLayer3_of_std3 hfin hsingle hRstd ?_ hstd
   exact ⟨1, δ₂, Or.inl (hall _ hS.mem₂.1), (conjSub_one _).symm⟩
 

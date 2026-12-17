@@ -13,6 +13,9 @@ import CFSG.SignalizerFunctorTheorem.McBride.Models.NearSolvable.Orders
 import CFSG.SignalizerFunctorTheorem.McBride.Models.NearSolvable.Sections
 import CFSG.StronglyEmbedded.BenderNormalSeries
 import CFSG.StronglyEmbedded.BenderUnitaryBorel
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -297,7 +300,7 @@ theorem exists_normal_coprime_six_of_sylow_two_cyclic_or_quaternion {P : Subgrou
     have hxK : x ∈ K := Subgroup.map_subtype_le _ hx
     have hxdvd : orderOf x ∣ Nat.card K₃ := Subgroup.orderOf_dvd_natCard K₃ hx
     refine hK₃char _ ((inferInstance : K.Normal).conj_mem x hxK g) ?_
-    rw [orderOf_conj_eq]
+    rw [Monster.GMS.orderOf_conj_aux]
     exact fun h => hK₃3 (h.trans hxdvd)
   refine ⟨K₃, ⟨fun x hx g => hK₃conj g x hx⟩, hcop, fun y hy => ?_⟩
   have hodd : Odd (orderOf y) :=
@@ -345,7 +348,7 @@ theorem card_psl2Even_dvd_facts {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p) :
   have hp2 : p ≠ 2 := by omega
   have hp3 : p ≠ 3 := by omega
   have hodd : Odd p := hp.odd_of_ne_two hp2
-  refine ⟨(three_dvd_sq_sub_one (two_pow_mod_three hodd)).mul_left _,
+  refine ⟨(three_dvd_sq_sub_one (two_pow_mod_three_odd hodd)).mul_left _,
     not_nine_dvd_psl2 (two_pow_mod_nine (prime_mod_six hp hp2 hp3)), ?_⟩
   exact (show 32 ∣ 2 ^ p from (pow_dvd_pow 2 h5 : 2 ^ 5 ∣ 2 ^ p)).mul_right _
 
@@ -392,7 +395,7 @@ theorem exists_normal_coprime_six_of_overgroup
   have hev : ∃ v ∈ H ⊓ Subgroup.normalizer ((Q : Subgroup (PSU3 2 p)) : Set (PSU3 2 p)),
       orderOf v = 2 :=
     ⟨t, ⟨htH', Subgroup.le_normalizer (hQ (Subgroup.mem_zpowers _))⟩, ht2⟩
-  have hSEH := fusionStronglyEmbedded_inf_subgroupOf hSE hHB hev
+  have hSEH := Quasithin.E2.stronglyEmbedded_inf hSE hHB hev
   have hP9 : Nat.card (P.subgroupOf H) = 9 :=
     (Nat.card_congr (Subgroup.subgroupOfEquivOfLe hPH).toEquiv).trans hF.card_P
   have h27 : ¬ 27 ∣ Nat.card H := fun h =>
@@ -432,7 +435,7 @@ theorem exists_normal_coprime_six_of_overgroup
     obtain ⟨e⟩ := nonempty_mulEquiv_psl2Even_of_isBenderSection hp h5 hnear hH hBender
     have hcard : Nat.card (↥N ⧸ M.subgroupOf N) = 2 ^ p * ((2 ^ p) ^ 2 - 1) := by
       rw [Nat.card_congr e.toEquiv]
-      exact card_psl2_even hp.ne_zero
+      exact EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow hp.ne_zero
     obtain ⟨h3, h9, h32⟩ := card_psl2Even_dvd_facts hp h5
     rw [← hcard] at h3 h9 h32
     refine false_of_normal_section (P := P.subgroupOf H) (t := (⟨t, htH'⟩ : ↥H)) hMN hNo hP9 h27

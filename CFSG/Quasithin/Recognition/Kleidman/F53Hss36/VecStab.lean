@@ -86,12 +86,12 @@ theorem mem_stab_of_comm_mem_Cv {δ ℓ : Geo H M} (hδ : vtype δ = false) (h�
     {z x : G} (hz : z ∈ Zv ℓ) (hzC : z ∉ F53B3.Cv δ) (hx : x ∈ stab δ)
     (hxz : x * z * x⁻¹ * z⁻¹ ∈ F53B3.Cv δ) : x ∈ stab ℓ := by
   obtain ⟨hN, θ, βm, hθs, hθk, hsd⟩ := C.exists_secData hδ
-  have hvℓ : vtype ℓ = true := vtype_true_of_mem_nbrs_false hℓ hδ
+  have hvℓ : vtype ℓ = true := Stellmacher.tabE_vtype_of_adj_false hℓ hδ
   have hzV : z ∈ Vn δ :=
     CFSG.Quasithin.F53B3.N37.Zv_le_Vn_of_adj (show (graph (H ⊔ M) H M).Adj δ ℓ from hℓ) hz
   have hstabN := CFSG.Quasithin.F53B3.N37.stab_le_normalizer_Cv (H := H) (M := M) δ
   have hzs : z ∈ stab δ :=
-    CFSG.Quasithin.F53B3.N37.Qv_le_stab_self δ (C.Vn_le_Qv_self hδ hzV)
+    S29.S29Step5.Qv_le_stab_self δ (C.Vn_le_Qv_self hδ hzV)
   have hL : ∀ g ∈ stab δ, ∀ l : G, l ∈ F53B3.Cv δ ↔ g * l * g⁻¹ ∈ F53B3.Cv δ := fun g hg l =>
     Subgroup.mem_normalizer_iff.mp (hstabN hg) l
   obtain ⟨v, hv⟩ := hsd.surj (QuotientGroup.mk (⟨z, hzV⟩ : ↥(Vn δ)))
@@ -142,12 +142,12 @@ theorem mem_stab_of_comm_mem_Cv {δ ℓ : Geo H M} (hδ : vtype δ = false) (h�
     have : (v : Multiplicative (Fin 4 → ZMod 2)) = 1 := by rw [← hc0def, h]; rfl
     exact this
   have hS := CFSG.Quasithin.F53.sylow_stab_inf_left C.hA hℓ
-  have hT := CFSG.QuasithinUnique.Setup.Wreath.isSylowTwoOf_map_hom hS θ
+  have hT := A38c7.isSylowTwoOf_map_hom_range hS θ
   rw [MonoidHom.range_eq_top.mpr hθs] at hT
   have hcardT := card_of_isSylowTwoOf_top hT
   have hrel2 : (Zv δ).relIndex (Zv ℓ) = 2 := by
     have h := Subgroup.relIndex_mul_card (Zv δ) (Zv ℓ)
-    rw [inf_of_le_left (C.Zv_le_Zv_of_mem_nbrs hvℓ (mem_nbrs_comm hℓ)), C.card_Zv_false hδ,
+    rw [inf_of_le_left (C.Zv_le_Zv_of_mem_nbrs hvℓ (S42B1.nbrs_symm hℓ)), C.card_Zv_false hδ,
       C.card_Zv_true hvℓ] at h
     omega
   have hZδL : Zv δ ≤ F53B3.Cv δ := C.Zv_le_Cv hδ

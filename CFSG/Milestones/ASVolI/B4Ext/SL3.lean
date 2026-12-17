@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Milestones.ASVolI.B4Natural
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -116,13 +118,6 @@ theorem burnsideB49x_sl3_transpose_dot (M : Matrix (Fin 3) (Fin 3) K) (a b : Fin
     (Mᵀ *ᵥ a) ⬝ᵥ b = a ⬝ᵥ (M *ᵥ b) := by
   rw [Matrix.mulVec_transpose, Matrix.dotProduct_mulVec]
 
-theorem burnsideB49x_sl3_exists_dot_one {r : Fin 3 → K} (hr : r ≠ 0) :
-    ∃ x : Fin 3 → K, r ⬝ᵥ x = 1 := by
-  obtain ⟨i, hi⟩ : ∃ i, r i ≠ 0 := Function.ne_iff.1 hr
-  refine ⟨Pi.single i (r i)⁻¹, ?_⟩
-  rw [dotProduct_single]
-  exact mul_inv_cancel₀ hi
-
 @[expose] def burnsideB49x_sl3_tv (u r : Fin 3 → K) (h : r ⬝ᵥ u = 0) :
     Matrix.SpecialLinearGroup (Fin 3) K :=
   ⟨1 + Matrix.vecMulVec u r, by
@@ -190,7 +185,7 @@ theorem burnsideB49x_sl3_RW_ne {H p : Submodule K (Fin 3 → K)} :
       burnsideB49x_RW H ≠ burnsideB49x_RW p := by
   intro hH hp heq
   obtain ⟨r, hr0, hHr⟩ := burnsideB49x_sl3_hyperplane hH
-  obtain ⟨x₀, hx₀⟩ := burnsideB49x_sl3_exists_dot_one hr0
+  obtain ⟨x₀, hx₀⟩ := exists_dot_one hr0
   have hle : H ≤ p := by
     intro u hu
     have hru : r ⬝ᵥ u = 0 := (hHr u).1 hu
@@ -230,13 +225,13 @@ theorem burnsideB49x_sl3_tau_conj {H : Submodule K (Fin 3 → K)} :
           Matrix (Fin 3) (Fin 3) K) *ᵥ x) =
         ((burnsideB49_tau w : Matrix.SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *ᵥ
           ((g : Matrix (Fin 3) (Fin 3) K) *ᵥ x) := by
-      rw [burnsideB49_mulVec_mulVec_sl, burnsideB49_mulVec_mulVec_sl, hconj]
+      rw [mulVec_mulVec_SL, mulVec_mulVec_SL, hconj]
     rw [hHr, ← hrow, Matrix.mulVec_sub, key, Pi.sub_apply, burnsideB49x_sl3_tau_two, sub_self]
   · have hgh : ((g : Matrix (Fin 3) (Fin 3) K) *ᵥ h) 2 = 0 := by
       rw [hrow]
       exact (hHr h).1 hh
     apply burnsideB49_mulVec_inj g
-    rw [burnsideB49_mulVec_mulVec_sl, hconj, ← burnsideB49_mulVec_mulVec_sl,
+    rw [mulVec_mulVec_SL, hconj, ← mulVec_mulVec_SL,
       burnsideB49x_sl3_tau_fix w hgh]
 
 theorem burnsideB49x_sl3_eq_bot_of_three {B : Subgroup (Matrix.SpecialLinearGroup (Fin 3) K)}
@@ -301,7 +296,7 @@ theorem burnsideB49x_sl3_mem_RW_line_iff {H : Submodule K (Fin 3 → K)} {r : Fi
     (hHr : ∀ x, x ∈ H ↔ r ⬝ᵥ x = 0) (hr0 : r ≠ 0) (c : Matrix.SpecialLinearGroup (Fin 3) K) :
     c ∈ burnsideB49x_RW (K ∙ r) ↔
       CFSG.Quasithin.JonesParshall.invTransposeSL 3 K c ∈ burnsideB49x_RW H := by
-  obtain ⟨x₀, hx₀⟩ := burnsideB49x_sl3_exists_dot_one hr0
+  obtain ⟨x₀, hx₀⟩ := exists_dot_one hr0
   rw [← Subgroup.inv_mem_iff (x := c)]
   constructor
   · intro h
@@ -366,7 +361,7 @@ theorem burnsideB49x_sl3_card_RW {H : Submodule K (Fin 3 → K)} :
     Module.finrank K H = 2 → Nat.card (burnsideB49x_RW H) = Nat.card K ^ 2 := by
   intro hH
   obtain ⟨r, hr0, hHr⟩ := burnsideB49x_sl3_hyperplane hH
-  obtain ⟨x₀, hx₀⟩ := burnsideB49x_sl3_exists_dot_one hr0
+  obtain ⟨x₀, hx₀⟩ := exists_dot_one hr0
   let φ : burnsideB49x_RW H → H := fun s =>
     ⟨((s : Matrix.SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *ᵥ x₀ - x₀,
       (burnsideB49x_sl3_mem_RW.1 s.2).1 x₀⟩
@@ -407,10 +402,10 @@ theorem burnsideB49x_sl3_pair (b t : Matrix.SpecialLinearGroup (Fin 3) K) {u r :
   have hcomm : ∀ y, (b : Matrix (Fin 3) (Fin 3) K) *ᵥ ((t : Matrix (Fin 3) (Fin 3) K) *ᵥ y) =
       (t : Matrix (Fin 3) (Fin 3) K) *ᵥ ((b : Matrix (Fin 3) (Fin 3) K) *ᵥ y) := by
     intro y
-    rw [burnsideB49_mulVec_mulVec_sl, burnsideB49_mulVec_mulVec_sl, hbt]
+    rw [mulVec_mulVec_SL, mulVec_mulVec_SL, hbt]
   have hbb : ∀ y, (b : Matrix (Fin 3) (Fin 3) K) *ᵥ ((b : Matrix (Fin 3) (Fin 3) K) *ᵥ y) = y := by
     intro y
-    rw [burnsideB49_mulVec_mulVec_sl, hb2, burnsideB49_mulVec_one_sl]
+    rw [mulVec_mulVec_SL, hb2, burnsideB49_mulVec_one_sl]
   have h1 : ∀ y, (r ⬝ᵥ ((b : Matrix (Fin 3) (Fin 3) K) *ᵥ y)) • u =
       (r ⬝ᵥ y) • ((b : Matrix (Fin 3) (Fin 3) K) *ᵥ u) := by
     intro y
@@ -418,7 +413,7 @@ theorem burnsideB49x_sl3_pair (b t : Matrix.SpecialLinearGroup (Fin 3) K) {u r :
     rw [ht y, ht ((b : Matrix (Fin 3) (Fin 3) K) *ᵥ y), Matrix.mulVec_add,
       Matrix.mulVec_smul] at h
     exact (add_left_cancel h).symm
-  obtain ⟨x₀, hx₀⟩ := burnsideB49x_sl3_exists_dot_one hr
+  obtain ⟨x₀, hx₀⟩ := exists_dot_one hr
   set c := r ⬝ᵥ ((b : Matrix (Fin 3) (Fin 3) K) *ᵥ x₀) with hc
   have hbu : (b : Matrix (Fin 3) (Fin 3) K) *ᵥ u = c • u := by
     have h := h1 x₀
@@ -462,7 +457,7 @@ theorem burnsideB49x_sl3_rank_one (t : Matrix.SpecialLinearGroup (Fin 3) K) (ht1
     rw [hf, Matrix.mulVecLin_apply, Matrix.sub_mulVec, Matrix.one_mulVec]
   have hle : LinearMap.range f ≤ LinearMap.ker f := by
     rintro _ ⟨x, rfl⟩
-    rw [LinearMap.mem_ker, hfx, hfx, Matrix.mulVec_sub, burnsideB49_mulVec_mulVec_sl, ht2,
+    rw [LinearMap.mem_ker, hfx, hfx, Matrix.mulVec_sub, mulVec_mulVec_SL, ht2,
       burnsideB49_mulVec_one_sl]
     have htwo : (2 : K) = 0 := CharTwo.two_eq_zero
     funext i

@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.S4Free.Stellmacher24Sz
 public import CFSG.RankThree.S4Free.StellmacherHosts
 public import CFSG.GroupTheory.LocalCores.MinimalNormal
+public import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -20,7 +21,7 @@ omit [Finite H] in
 theorem exists_union_mul {A X : Subgroup H} (hA : CFSG.Open.IsElemAbelian 2 A) (hXA : X ≤ A)
     {x : H} (hx : x ∈ A) : ∃ X' : Subgroup H, X' ≤ A ∧ ∀ y, y ∈ X' ↔ y ∈ X ∨ x * y ∈ X := by
   have hxx : x * x = 1 := by rw [← pow_two]; exact hA.2 x hx
-  have hc : ∀ y ∈ A, x * y = y * x := fun y hy => isElemAbelian_comm hA hx hy
+  have hc : ∀ y ∈ A, x * y = y * x := fun y hy => StandardType.a8nr_comm_of_mem hA hx hy
   refine ⟨{ carrier := {y | y ∈ A ∧ (y ∈ X ∨ x * y ∈ X)}
             mul_mem' := ?_
             one_mem' := ⟨A.one_mem, Or.inl X.one_mem⟩
@@ -93,7 +94,7 @@ theorem exists_hyperplane_of_isElemAbelian {A B : Subgroup H} (hA : CFSG.Open.Is
       rcases (hA₁' x).mp hx' with h1 | h1
       · exact hxA₁ h1
       · apply hcon.2
-        rwa [isElemAbelian_comm hA hyA hxA] at h1
+        rwa [StandardType.a8nr_comm_of_mem hA hyA hxA] at h1
     have hyA₁' : y ∈ A₁' := (hA₁' y).mpr (Or.inr (by
       rw [← pow_two, hA.2 y hyA]
       exact A₁.one_mem))
@@ -103,7 +104,7 @@ theorem exists_hyperplane_of_isElemAbelian {A B : Subgroup H} (hA : CFSG.Open.Is
   rw [index_eq_two_iff]
   refine ⟨⟨x, hxA⟩, fun y => ?_⟩
   simp only [mem_subgroupOf, Subgroup.coe_mul]
-  have hcomm : (y : H) * x = x * y := isElemAbelian_comm hA y.2 hxA
+  have hcomm : (y : H) * x = x * y := StandardType.a8nr_comm_of_mem hA y.2 hxA
   rw [hcomm]
   rcases hcov y y.2 with h1 | h1
   · refine Or.inr ⟨h1, fun h2 => hxA₁ ?_⟩
@@ -393,23 +394,6 @@ section Conj
 
 variable {H : Type*} [Group H]
 
-theorem conj_mem_of_map_eq {K : Subgroup H} {b : H}
-    (hb : K.map (MulAut.conj b).toMonoidHom = K) {x : H} (hx : x ∈ K) : b * x * b⁻¹ ∈ K := by
-  have : b * x * b⁻¹ ∈ K.map (MulAut.conj b).toMonoidHom := ⟨x, hx, rfl⟩
-  rwa [hb] at this
-
-theorem map_conj_one' (K : Subgroup H) : K.map (MulAut.conj (1 : H)).toMonoidHom = K := by
-  ext x
-  simp
-
-theorem map_conj_mul (K : Subgroup H) (b c : H) :
-    (K.map (MulAut.conj c).toMonoidHom).map (MulAut.conj b).toMonoidHom =
-      K.map (MulAut.conj (b * c)).toMonoidHom := by
-  rw [map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
-
 end Conj
 
 theorem mem_normalizer_iff_map_conj_eq {H : Type*} [Group H] [Finite H] {E : Subgroup H} {c : H} :
@@ -425,7 +409,7 @@ theorem mem_normalizer_iff_map_conj_eq {H : Type*} [Group H] [Finite H] {E : Sub
     intro x
     constructor
     · intro hx
-      exact conj_mem_of_map_eq hc hx
+      exact conj_mem_of_map_conj_eq hc hx
     · intro hx
       have : c * x * c⁻¹ ∈ E.map (MulAut.conj c).toMonoidHom := by rw [hc]; exact hx
       obtain ⟨y, hy, hyx⟩ := this
@@ -700,7 +684,7 @@ theorem exists_map_conj_eq_symm (b : H) (k : Fin r) :
     ∃ j, (E j).map (MulAut.conj b).toMonoidHom = E k := by
   obtain ⟨j, hj⟩ := Q.exists_map_conj_eq b⁻¹ k
   refine ⟨j, ?_⟩
-  rw [← hj, map_conj_mul, mul_inv_cancel, map_conj_one']
+  rw [← hj, szz_map_conj_mul, mul_inv_cancel, map_conj_one']
 
 variable (A₁ : Subgroup H) (i₀ : Fin r)
 
@@ -725,7 +709,7 @@ theorem conj_diag_of_mem
   by_cases hj : InOrbit E A₁ i₀ j
   · have hk : InOrbit E A₁ i₀ k :=
       ⟨b * hj.choose, A₁.mul_mem hb hj.choose_spec.1, by
-        rw [← map_conj_mul, hj.choose_spec.2, hjk]⟩
+        rw [← szz_map_conj_mul, hj.choose_spec.2, hjk]⟩
     rw [diagFun_of_mem hj, diagFun_of_mem hk]
     obtain ⟨cj, hcj⟩ : ∃ cj, cj = hj.choose := ⟨_, rfl⟩
     obtain ⟨ck, hck⟩ : ∃ ck, ck = hk.choose := ⟨_, rfl⟩
@@ -738,7 +722,7 @@ theorem conj_diag_of_mem
     rw [← hcj, ← hck]
     have hdA : ck⁻¹ * (b * cj) ∈ A₁ := A₁.mul_mem (A₁.inv_mem hckA) (A₁.mul_mem hb hcjA)
     have hdE : (E i₀).map (MulAut.conj (ck⁻¹ * (b * cj))).toMonoidHom = E i₀ := by
-      rw [← map_conj_mul, ← map_conj_mul, hcjE, hjk, ← hckE, map_conj_mul, inv_mul_cancel,
+      rw [← szz_map_conj_mul, ← szz_map_conj_mul, hcjE, hjk, ← hckE, szz_map_conj_mul, inv_mul_cancel,
         map_conj_one']
     have h1 := hstab _ hdA hdE x x.2
     calc b * (cj * (x : H) * cj⁻¹) * b⁻¹
@@ -747,7 +731,7 @@ theorem conj_diag_of_mem
   · have hk : ¬ InOrbit E A₁ i₀ k := by
       rintro ⟨c, hc, hck⟩
       exact hj ⟨b⁻¹ * c, A₁.mul_mem (A₁.inv_mem hb) hc, by
-        rw [← map_conj_mul, hck, ← hjk, map_conj_mul, inv_mul_cancel, map_conj_one']⟩
+        rw [← szz_map_conj_mul, hck, ← hjk, szz_map_conj_mul, inv_mul_cancel, map_conj_one']⟩
     rw [diagFun_of_not_mem hj, diagFun_of_not_mem hk]
     simp
 
@@ -757,7 +741,7 @@ theorem conj_diag_of_normalizes {b : H}
     (x : E i₀) :
     haveI := Q.normal
     MulAut.conjNormal b (diag Q.toComps A₁ i₀ x) =
-      diag Q.toComps A₁ i₀ ⟨b * x * b⁻¹, conj_mem_of_map_eq hbE x.2⟩ := by
+      diag Q.toComps A₁ i₀ ⟨b * x * b⁻¹, conj_mem_of_map_conj_eq hbE x.2⟩ := by
   have := Q.normal
   refine Q.ext_coord fun k => Subtype.ext ?_
   obtain ⟨j, hjk⟩ := Q.exists_map_conj_eq_symm b k
@@ -765,7 +749,7 @@ theorem conj_diag_of_normalizes {b : H}
   have hfix : ∀ c ∈ A₁, ((E i₀).map (MulAut.conj c).toMonoidHom).map (MulAut.conj b).toMonoidHom =
       (E i₀).map (MulAut.conj c).toMonoidHom := by
     intro c hc
-    rw [map_conj_mul, hbc c hc, ← map_conj_mul, hbE]
+    rw [szz_map_conj_mul, hbc c hc, ← szz_map_conj_mul, hbE]
   by_cases hj : InOrbit E A₁ i₀ j
   · obtain ⟨cj, hcj⟩ : ∃ cj, cj = hj.choose := ⟨_, rfl⟩
     have hcjA : cj ∈ A₁ := by rw [hcj]; exact hj.choose_spec.1
@@ -804,7 +788,7 @@ theorem coord_conj_diag_eq_one {a : H} (haA : a ∈ A) (haA₁ : a ∉ A₁)
     obtain ⟨cj, hcjA, hcjE⟩ := hj
     obtain ⟨ck, hckA, hckE⟩ := hk
     have hd : (E i₀).map (MulAut.conj (ck⁻¹ * (a * cj))).toMonoidHom = E i₀ := by
-      rw [← map_conj_mul, ← map_conj_mul, hcjE, hjk, ← hckE, map_conj_mul, inv_mul_cancel,
+      rw [← szz_map_conj_mul, ← szz_map_conj_mul, hcjE, hjk, ← hckE, szz_map_conj_mul, inv_mul_cancel,
         map_conj_one']
     have h1 := hN₀ _ (A.mul_mem (A.inv_mem (hA₁A hckA)) (A.mul_mem haA (hA₁A hcjA))) hd
     apply haA₁
@@ -894,7 +878,7 @@ theorem exists_isL24_of_hyperplane (i₀ : Fin r)
     ∃ L, IsL24 S M A L := by
   have := Q.normal
   have hcomm : ∀ c ∈ A, ∀ d ∈ A, c * d = d * c := fun c hc d hd =>
-    isElemAbelian_comm Q.hyp.elemAb hc hd
+    StandardType.a8nr_comm_of_mem Q.hyp.elemAb hc hd
   have hstab : ∀ c ∈ A₁, (E i₀).map (MulAut.conj c).toMonoidHom = E i₀ →
       ∀ y ∈ E i₀, c * y * c⁻¹ = y := fun c hc => hC₀ c (hA₁A hc)
   obtain ⟨a', ha', K, _, _, hK, ⟨eK⟩⟩ := Q.sz i₀
@@ -972,7 +956,7 @@ theorem exists_of_compl
     ∃ L, IsL24 S M A L ∨ IsL24Sz S M A L := by
   have := Q.normal
   have hcomm : ∀ c ∈ A, ∀ d ∈ A, c * d = d * c := fun c hc d hd =>
-    isElemAbelian_comm Q.hyp.elemAb hc hd
+    StandardType.a8nr_comm_of_mem Q.hyp.elemAb hc hd
   have hstab : ∀ c ∈ A₁, (E i₀).map (MulAut.conj c).toMonoidHom = E i₀ →
       ∀ y ∈ E i₀, c * y * c⁻¹ = y := fun c hc hcE y _ => by rw [hA₁N c hc hcE]; group
   have hA₁S : A₁ ≤ S := hA₁A.trans Q.hyp.le_S
@@ -1003,7 +987,7 @@ theorem exists_of_compl
     obtain ⟨g₀, hg₀⟩ := exists_conj_of_pow_eq_one ha hK eK hσ2
     refine ⟨δ g₀, ⟨g₀, rfl⟩, ?_⟩
     rintro _ ⟨w, rfl⟩
-    have h1 : n * δ w * n⁻¹ = δ ⟨n * w * n⁻¹, conj_mem_of_map_eq hnE w.2⟩ := by
+    have h1 : n * δ w * n⁻¹ = δ ⟨n * w * n⁻¹, conj_mem_of_map_conj_eq hnE w.2⟩ := by
       have := congrArg Subtype.val (Q.conj_diag_of_normalizes A₁ i₀ hnE
         (fun c' hc' => hcomm n hn c' (hA₁A hc')) w)
       rw [hδ, hδ]
@@ -1012,7 +996,7 @@ theorem exists_of_compl
       have := congrArg Subtype.val (Q.conj_diag_of_mem A₁ i₀ hstab hc v)
       rw [hδ]
       simpa using this
-    have h3 : (⟨n * w * n⁻¹, conj_mem_of_map_eq hnE w.2⟩ : E i₀) = g₀ * w * g₀⁻¹ := by
+    have h3 : (⟨n * w * n⁻¹, conj_mem_of_map_conj_eq hnE w.2⟩ : E i₀) = g₀ * w * g₀⁻¹ := by
       have := congrArg (fun τ : MulAut (E i₀) => τ w) hg₀
       simp only [MulAut.conj_apply] at this
       exact Subtype.ext ((hσ w).symm.trans (congrArg Subtype.val this))
@@ -1023,7 +1007,7 @@ theorem exists_of_compl
     intro hle
     obtain ⟨n, hn, hnE, w, hw, hnw⟩ := hnc
     apply hnw
-    have h1 : n * δ ⟨w, hw⟩ * n⁻¹ = δ ⟨n * w * n⁻¹, conj_mem_of_map_eq hnE hw⟩ := by
+    have h1 : n * δ ⟨w, hw⟩ * n⁻¹ = δ ⟨n * w * n⁻¹, conj_mem_of_map_conj_eq hnE hw⟩ := by
       have := congrArg Subtype.val (Q.conj_diag_of_normalizes A₁ i₀ hnE
         (fun c' hc' => hcomm n hn c' (hA₁A hc')) ⟨w, hw⟩)
       rw [hδ, hδ]
@@ -1102,7 +1086,7 @@ theorem exists_isL24_or_isL24Sz_of_nonsolvable
     have hNA : N ≤ centralizer (A : Set H) :=
       Q.le_of_forall_le fun i => le_centralizer_iff.mp (hcon i)
     intro a ha
-    rw [mem_normalCore_iff]
+    rw [mem_normalCore']
     intro g
     have hg : g ∈ ((M ⊔ N : Subgroup H) : Set H) := by rw [Q.sup_eq_top]; exact mem_top g
     rw [mul_normal] at hg

@@ -51,7 +51,7 @@ theorem gen3D4_holds : Gen3D4Statement := by
     exists_model_C44 ⟨TauCeti.LieTypeIndex.trialityD4 q, hv⟩ q hqp hq2 rfl e
   have : Group.IsPerfect Y := ⟨hq.1⟩
   have hZ3 : IsPGroup 3 (Subgroup.center Y) :=
-    CFSG.LocalAnalysis.GLTheoremB.isPGroup_center Nat.prime_three hcore
+    Solomon.LocalBalance.Lemma55Ns.t4_isPGroup_center Nat.prime_three hcore
   have hZodd : Odd (Nat.card (QuotientGroup.mk' (Subgroup.center Y)).ker) := by
     rw [QuotientGroup.ker_mk']
     obtain ⟨n, hn⟩ := (IsPGroup.iff_card).1 hZ3
@@ -83,12 +83,12 @@ theorem gen3D4_holds : Gen3D4Statement := by
     rw [Nat.card_congr eY.toEquiv.symm, hcardY, hq2]
     have h : ordTrialityD4 (2 ^ 2) = 3 ^ 4 * 837066057318400 := by norm_num [ordTrialityD4]
     rw [h, Nat.factorization_mul (by norm_num) (by norm_num)]
-    simp only [Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_three,
+    simp only [add_apply, Nat.Prime.factorization_pow Nat.prime_three,
       Finsupp.single_eq_same]
     rw [Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   have hgenC := genBelow_C0 σ hk hσ4 e' hC0 hv3
   show GenBelow A
-  exact genBelow_of_congr eY A (hgenC _ (isElemAbelian_map _ (MulAut.congr eY).injective hA))
+  exact genBelow_of_congr eY A (hgenC _ (LocalAnalysis.UniquenessCase.UC22.uc22p20d_isElemAbelian_map _ (MulAut.congr eY).injective hA))
 
 end Main
 

@@ -4,7 +4,6 @@ public import Certificates.Kernel.Misc.Perm.SylCent.Checks
 public import CFSG.Certificates.Kernel.Misc.PermCentSound
 import CFSG.Certificates.Kernel.LocalQTPermSound
 public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourCertificateBase
-public import Certificates.Certificate2022Base
 
 public section
 
@@ -59,7 +58,7 @@ theorem R_eq : R = Subgroup.closure {g | g ∈ gs} := by
   simp
 
 theorem p_elt (j : Nat) (hj : j < 4) : ∃ p ∈ S, wcode 6 p = PC j := by
-  obtain ⟨h1, h2⟩ := andB_eq_true ((allN_iff _ _).1 pwB j hj)
+  obtain ⟨h1, h2⟩ := Mat3.andB_true3 ((allN_iff _ _).1 pwB j hj)
   obtain ⟨p, hp, hpc⟩ := wword_mem hw hn [g₁, g₂, g₃] hGS h1
   exact ⟨p, S_eq ▸ hp, hpc.trans (Nat.eq_of_beq_eq_true h2)⟩
 
@@ -112,7 +111,6 @@ theorem R_pres : ∀ x ∈ R, Pres AA x := by
   have := gen_pres j hj
   rwa [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hj, Option.getD_some, hgj] at this
 
-open Certificates in
 open CFSG.ComponentClassification.PSL3Four in
 theorem facts : ∃ P : Subgroup (Equiv.Perm (Fin 42)), P ≤ S ∧ Nat.card P = 64 ∧
     ∀ x ∈ R, (∀ p ∈ P, x * p = p * x) → x ∈ P := by

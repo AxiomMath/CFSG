@@ -3,6 +3,7 @@ module
 public import CFSG.Open.Defs
 import CFSG.LocalAnalysis.WeakClosure81.GF2RepsComp
 import CFSG.Goldschmidt.Steps.G37CoreSetup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -13,29 +14,11 @@ open CFSG.Open
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-private lemma map_conj_eq_of_mem_normalizer_M07 {H : Subgroup G} {r : G}
-    (hr : r ∈ Subgroup.normalizer (H : Set G)) :
-    H.map (MulAut.conj r).toMonoidHom = H := by
-  apply le_antisymm
-  · rintro x ⟨y, hy, rfl⟩
-    simpa only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] using
-      (Subgroup.mem_normalizer_iff.mp hr y).mp hy
-  · intro z hz
-    refine ⟨r⁻¹ * z * r, ?_, ?_⟩
-    · have hz' : r⁻¹ * z * r ∈ H := by
-        simpa only [inv_inv] using
-          (Subgroup.mem_normalizer_iff.mp
-            ((Subgroup.normalizer (H : Set G)).inv_mem hr) z).mp hz
-      exact hz'
-    · simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-      group
-
-omit [Finite G] in
 private lemma isComponentOf_map_conj_of_mem_normalizer_M07 {L H : Subgroup G}
     (hL : IsComponentOf L H) {r : G} (hr : r ∈ Subgroup.normalizer (H : Set G)) :
     IsComponentOf (L.map (MulAut.conj r).toMonoidHom) H := by
   have h := CFSG.Goldschmidt.G37.open_isComponentOf_map (MulAut.conj r) hL
-  rwa [map_conj_eq_of_mem_normalizer_M07 hr] at h
+  rwa [map_conj_eq_self hr] at h
 
 omit [Finite G] in
 private lemma ne_bot_of_isComponentOf_M07 {F H : Subgroup G} (h : IsComponentOf F H) :
@@ -119,7 +102,7 @@ private lemma not_le_of_iSup_map_conj_M07 {H K R X : Subgroup G}
   refine iSup₂_le fun r hr => ?_
   calc K.map (MulAut.conj r).toMonoidHom
       ≤ X.map (MulAut.conj r).toMonoidHom := Subgroup.map_mono hKX
-    _ = X := map_conj_eq_of_mem_normalizer_M07 (hRX hr)
+    _ = X := map_conj_eq_self (hRX hr)
 
 private lemma aux_M07 {F₁ F₂ H K R X : Subgroup G} (hH : F₁ ⊔ F₂ = H)
     (hd : Disjoint F₁ F₂) (h₁ : IsComponentOf F₁ H) (h₂ : IsComponentOf F₂ H)
@@ -167,7 +150,7 @@ private lemma aux_M07 {F₁ F₂ H K R X : Subgroup G} (hH : F₁ ⊔ F₂ = H)
       rw [hmap]
       calc F₁.map (MulAut.conj r⁻¹).toMonoidHom
           ≤ X.map (MulAut.conj r⁻¹).toMonoidHom := Subgroup.map_mono hle
-        _ = X := map_conj_eq_of_mem_normalizer_M07 hrX
+        _ = X := map_conj_eq_self hrX
     exact not_le_of_gt hXH (hH ▸ sup_le hle hF2le)
 
 theorem not_factor_le_of_swap {F₁ F₂ H K R X : Subgroup G} (hH : F₁ ⊔ F₂ = H)

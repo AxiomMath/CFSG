@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LieType.SeitzGeneration.SubfieldPairSLLtProof
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -22,8 +24,8 @@ theorem exists_root_of_generic_le [CharP K 2] {k : Subfield K} {d : ℕ} (hd : d
     by_contra h
     push Not at h
     exact hφ0 (funext h)
-  obtain ⟨m₁, hm₁j, -⟩ := exists_fin_ne_ne' hn j j
-  obtain ⟨m₂, hm₂j, hm₂m₁⟩ := exists_fin_ne_ne' hn j m₁
+  obtain ⟨m₁, hm₁j, -⟩ := exists_ne_ne hn j j
+  obtain ⟨m₂, hm₂j, hm₂m₁⟩ := exists_ne_ne hn j m₁
   have ha₁ : v m₁ ≠ 0 := by
     intro h0
     have h1 := hgen (Pi.single m₁ 1) (single_rat m₁) (by rw [single_dotProduct, h0, mul_zero])
@@ -143,7 +145,7 @@ theorem exists_root_of_generic_le [CharP K 2] {k : Subfield K} {d : ℕ} (hd : d
           1 + (colPair j v * Ψ + colPair j v * Ψ) +
             (colPair j v * Ψ) * (colPair j v * Ψ) := by
         noncomm_ring
-      rw [h3, matrix_add_self, hNN]
+      rw [h3, sl_add_self, hNN]
       simp
     have hγ : (a • Ψ 1) ⬝ᵥ (Pi.single j 1 : Fin n → K) = 0 := by
       rw [smul_dotProduct, dotProduct_single_one, ← e10, smul_zero]

@@ -3,6 +3,8 @@ module
 public import Certificates.Data.Kernel.XorSel
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 public import Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.Nat.Init
+import Batteries.Data.Nat.Bitwise.Lemmas
 
 public section
 
@@ -10,22 +12,10 @@ namespace CFSG.KC.XorSel
 
 open CFSG.KLie.CT
 
-theorem bit_eq (X i : ℕ) : bit X i = X.testBit i := by
-  change Nat.beq ((X >>> i) &&& 1) 1 = _
-  rw [Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow, Nat.testBit_eq_decide_div_mod_eq]
-  rcases Nat.mod_two_eq_zero_or_one (X / 2 ^ i) with h | h
-  · rw [h]
-    rfl
-  · rw [h]
-    rfl
-
-theorem andB_iff {a b : Bool} : andB a b = true ↔ a = true ∧ b = true := by
-  cases a <;> cases b <;> decide
-
 theorem selK_cons (e : ℕ) (L : List ℕ) (c : ℕ) :
     selK (e :: L) c = (if c.testBit 0 then e else 0) ^^^ selK L (c >>> 1) := by
   change Nat.xor (Bool.rec (motive := fun _ => Nat) 0 e (bit c 0)) (selK L (Nat.shiftRight c 1)) = _
-  rw [bit_eq]
+  rw [F2Mat.bit_eq_testBit]
   cases c.testBit 0 <;> rfl
 
 theorem selK_zero : ∀ L : List ℕ, selK L 0 = 0
@@ -33,24 +23,6 @@ theorem selK_zero : ∀ L : List ℕ, selK L 0 = 0
   | e :: L => by
     rw [selK_cons, Nat.zero_shiftRight, selK_zero L]
     simp
-
-theorem xor_xor_cancel (e x y : ℕ) : (e ^^^ x) ^^^ (e ^^^ y) = x ^^^ y := by
-  apply Nat.eq_of_testBit_eq
-  intro i
-  simp only [Nat.testBit_xor]
-  cases e.testBit i <;> cases x.testBit i <;> cases y.testBit i <;> rfl
-
-theorem xor_xor_left (e x y : ℕ) : e ^^^ (x ^^^ y) = (e ^^^ x) ^^^ y := by
-  apply Nat.eq_of_testBit_eq
-  intro i
-  simp only [Nat.testBit_xor]
-  cases e.testBit i <;> cases x.testBit i <;> cases y.testBit i <;> rfl
-
-theorem xor_xor_right (e x y : ℕ) : e ^^^ (x ^^^ y) = x ^^^ (e ^^^ y) := by
-  apply Nat.eq_of_testBit_eq
-  intro i
-  simp only [Nat.testBit_xor]
-  cases e.testBit i <;> cases x.testBit i <;> cases y.testBit i <;> rfl
 
 theorem selK_xor : ∀ (L : List ℕ) (a b : ℕ), selK L (a ^^^ b) = selK L a ^^^ selK L b
   | [], _, _ => by
@@ -61,7 +33,7 @@ theorem selK_xor : ∀ (L : List ℕ) (a b : ℕ), selK L (a ^^^ b) = selK L a ^
     cases a.testBit 0 <;> cases b.testBit 0
     · simp
     · simp only [Bool.false_xor, Bool.false_eq_true, ↓reduceIte, Nat.zero_xor]
-      exact xor_xor_right e _ _
+      exact Nat.xor_left_comm e _ _
     · simp only [Bool.xor_false, ↓reduceIte, Bool.false_eq_true, Nat.zero_xor]
       exact xor_xor_left e _ _
     · simp only [Bool.xor_self, Bool.false_eq_true, ↓reduceIte, Nat.zero_xor]
@@ -89,7 +61,7 @@ theorem selAll_spec {E : List ℕ} : ∀ {V M : List ℕ}, selAllK E V M = true 
   | _ :: _, [], h => (Bool.false_ne_true h).elim
   | v :: V, m :: M, h => by
     have h' : andB (Nat.beq v (selK E m)) (selAllK E V M) = true := h
-    obtain ⟨h1, h2⟩ := andB_iff.1 h'
+    obtain ⟨h1, h2⟩ := SortTree.andB_true_iff.1 h'
     obtain ⟨hl, hs⟩ := selAll_spec h2
     refine ⟨by simp [hl], fun i hi => ?_⟩
     cases i with
@@ -109,14 +81,14 @@ theorem pivGo_spec {N : ℕ} : ∀ {P pv : List ℕ} {lo : ℕ}, pivGo N P pv lo
   | x :: P, p :: pv, lo, h => by
     have h' : andB (Nat.ble lo p) (andB (Nat.blt p N) (andB (bit x p)
         (andB (Nat.beq (Nat.land x (Nat.sub (pw2 p) 1)) 0) (pivGo N P pv (Nat.succ p))))) = true := h
-    obtain ⟨h1, h'⟩ := andB_iff.1 h'
-    obtain ⟨h2, h'⟩ := andB_iff.1 h'
-    obtain ⟨h3, h'⟩ := andB_iff.1 h'
-    obtain ⟨h4, h5⟩ := andB_iff.1 h'
+    obtain ⟨h1, h'⟩ := SortTree.andB_true_iff.1 h'
+    obtain ⟨h2, h'⟩ := SortTree.andB_true_iff.1 h'
+    obtain ⟨h3, h'⟩ := SortTree.andB_true_iff.1 h'
+    obtain ⟨h4, h5⟩ := SortTree.andB_true_iff.1 h'
     obtain ⟨hl, hs⟩ := pivGo_spec h5
     have hlo : lo ≤ p := by simpa using h1
     have hpN : p < N := by simpa using h2
-    have hx : x.testBit p = true := by rw [← bit_eq]; exact h3
+    have hx : x.testBit p = true := by rw [← F2Mat.bit_eq_testBit]; exact h3
     have hm : x % 2 ^ p = 0 := by
       have e := Nat.eq_of_beq_eq_true h4
       rw [pw2_eq'] at e

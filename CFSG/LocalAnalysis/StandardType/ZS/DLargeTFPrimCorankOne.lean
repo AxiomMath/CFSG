@@ -49,7 +49,7 @@ private lemma h3_model_of_h3ExcData {p : ℕ} [Fact p.Prime] {W : Type} [AddComm
     have := dMax_eq_of_dmax ((dmax_movedGroup_iff hsplit d).mpr hDmax) hdmax
     simpa [ExcRow.dmax] using this
   obtain ⟨α, f, hα, hXeq⟩ :=
-    exists_basis_eq_h3Mats_of_h3Frame hp2 hp5 hW hsplit hcardX
+    rh3_exists hp2 hp5 hW hsplit hcardX
       (H3Frame.of_movedGroup hsplit hframe)
   exact ⟨hd5, hp5, α, f, hα, hXeq⟩
 
@@ -69,7 +69,7 @@ private lemma j34_model_of_j34ExcData {p : ℕ} [Fact p.Prime] {W : Type} [AddCo
     have := dMax_eq_of_dmax ((dmax_movedGroup_iff hsplit d).mpr hDmax) hdmax
     simpa [ExcRow.dmax] using this
   obtain ⟨β, f, hβ, hXeq⟩ :=
-    exists_basis_eq_j34Mats_of_j34Frame hp2 hW hsplit hcardX
+    rj34_exists hp2 hW hsplit hcardX
       (J34Frame.of_movedGroup hsplit hframe)
   exact ⟨hd4, hp7, β, f, hβ, hXeq⟩
 

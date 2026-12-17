@@ -23,40 +23,17 @@ private theorem tpu_fixSubgroup_eq {Q : Type*} [Group Q] (α : MulAut Q) :
     CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup α = ggAutFixedSubgroup α :=
   Subgroup.ext fun _ => Iff.rfl
 
-private theorem tpu_fixed_congr {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    (f : MulAut X) :
-    ggAutFixedSubgroup (MulAut.congr e f) = (ggAutFixedSubgroup f).map e.toMonoidHom := by
-  ext y
-  rw [Subgroup.mem_map]
-  constructor
-  · intro hy
-    rw [mem_ggAutFixedSubgroup] at hy
-    refine ⟨e.symm y, ?_, e.apply_symm_apply y⟩
-    rw [mem_ggAutFixedSubgroup]
-    have h := congrArg e.symm hy
-    simpa [MulAut.congr_apply] using h
-  · rintro ⟨x, hx, rfl⟩
-    rw [mem_ggAutFixedSubgroup] at hx ⊢
-    simp [MulAut.congr_apply, hx]
-
 private theorem tpu_isComponentOf_map {R P : Type*} [Group R] [Group P] (e : R ≃* P)
     {δ : MulAut R} {α : MulAut P} (hα : α = MulAut.congr e δ) {J : Subgroup R}
     (hJ : IsComponentOf J (ggAutFixedSubgroup δ)) :
     CFSG.Open.IsComponentOf (J.map e.toMonoidHom)
       (CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup α) := by
   subst hα
-  rw [tpu_fixSubgroup_eq, tpu_fixed_congr e δ]
+  rw [tpu_fixSubgroup_eq, gdf_fixed_congr e δ]
   refine CFSG.Assembly.isComponentOf_iff_open.mp ⟨Subgroup.map_mono hJ.1, ?_, ?_⟩
   · exact hJ.2.1.map e.toMonoidHom
   · exact (CFSG.Assembly.IsQuasisimple.congr
       (Subgroup.equivMapOfInjective J e.toMonoidHom e.injective)).mp hJ.2.2
-
-private theorem tpu_centerQuot_map {R P : Type*} [Group R] [Group P] (e : R ≃* P)
-    (J : Subgroup R) :
-    Nonempty (↥J ⧸ Subgroup.center ↥J ≃*
-      ↥(J.map e.toMonoidHom) ⧸ Subgroup.center ↥(J.map e.toMonoidHom)) :=
-  ⟨QuotientGroup.congr _ _ (Subgroup.equivMapOfInjective J e.toMonoidHom e.injective)
-    (Subgroup.map_center_eq _)⟩
 
 private theorem tpu_psl_model {Q : Type} [Group Q] {E : Type} [Field E] [Fintype E]
     {m f : ℕ} (hf : 1 ≤ f) (hm : 2 ≤ m) (h4 : 4 ≤ Fintype.card E)
@@ -153,7 +130,7 @@ theorem ggTorsion_psu_components {m n : ℕ} (hn : 1 ≤ n) (hm : 2 ≤ m) (hm2 
     CFSG.HardMathSupport.Solomon.Coordinator.LieComp.exists_field_factor_of_component_primeFormConjHom
       hp hp2 A hc (J.map (InndiagSU.projEquiv hU hd).toMonoidHom) hT
   have hnd : 1 ≤ n * d' := Nat.mul_pos hn hd'
-  obtain ⟨eJT⟩ := tpu_centerQuot_map (InndiagSU.projEquiv hU hd) J
+  obtain ⟨eJT⟩ := quotientCenter_map_equiv (InndiagSU.projEquiv hU hd) J
   rcases hcase with
     ⟨F, hFf, hFt, -, hcF, h4, g, hg, hker⟩ |
     ⟨E, hEf, hEt, m', -, hcE, hm3, hne, g, hg, hker⟩ |

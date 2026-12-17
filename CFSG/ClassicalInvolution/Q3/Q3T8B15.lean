@@ -59,7 +59,7 @@ theorem alphaOf_inducedImage_eq_bot_of_rows (hB : CFSG.Open.IsElemAbelian 2 B)
     apply Subtype.ext
     obtain ⟨k, hkB, hk⟩ := hw
     have hk' : oddQuotMk c k = (w : OddQuot c) := hk
-    have hkk : k * k = 1 := Subtype.ext (Lemma52Proof.mul_self_eq_one_of_mem hB hkB)
+    have hkk : k * k = 1 := Subtype.ext (PhilipHall.Frame.FrameAEmptyPf.elem_sq hB hkB)
     show (w : OddQuot c) * w = 1
     rw [← hk', ← map_mul, hkk, map_one]
   rw [← map_mul, hww, map_one]

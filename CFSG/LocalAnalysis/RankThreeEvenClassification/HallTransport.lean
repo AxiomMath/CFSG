@@ -119,26 +119,4 @@ theorem normal_complement_of_sup_eq_top_and_coprime {G : Type u} [Group G]
   obtain ⟨first, hfirst, second, hsecond, heq⟩ := Subgroup.mem_sup_of_normal_left.mp hmem
   exact Set.mem_mul.mpr ⟨first, hfirst, second, hsecond, heq⟩
 
-theorem normal_complement_subgroupOf {G : Type u} [Group G]
-    (normalSubgroup complement overgroup : Subgroup G) [normalSubgroup.Normal]
-    (hcomplement : normalSubgroup.IsComplement' complement) (hle : normalSubgroup ≤ overgroup) :
-    (normalSubgroup.subgroupOf overgroup).IsComplement' (complement.subgroupOf overgroup) := by
-  apply Subgroup.isComplement'_of_disjoint_and_mul_eq_univ
-  · apply Subgroup.disjoint_def.mpr
-    intro element hnormal hcomplementMem
-    apply Subtype.ext
-    exact Subgroup.disjoint_def.mp hcomplement.disjoint hnormal hcomplementMem
-  · apply Set.eq_univ_of_forall
-    intro element
-    have hmem : (element : G) ∈ normalSubgroup ⊔ complement := by
-      rw [hcomplement.sup_eq_top]
-      exact Subgroup.mem_top _
-    obtain ⟨first, hfirst, second, hsecond, heq⟩ := Subgroup.mem_sup_of_normal_left.mp hmem
-    have hsecondOvergroup : second ∈ overgroup := by
-      have hproduct := overgroup.mul_mem (overgroup.inv_mem (hle hfirst)) element.property
-      rw [← heq, inv_mul_cancel_left] at hproduct
-      exact hproduct
-    exact Set.mem_mul.mpr ⟨⟨first, hle hfirst⟩, hfirst, ⟨second, hsecondOvergroup⟩,
-      hsecond, Subtype.ext heq⟩
-
 end CFSG.RankThreeEvenClassification.Helpers

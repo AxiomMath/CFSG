@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.I1430ClsRed
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.I1430LieDefs
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.I14_20LieEnd
 
 public section
 
@@ -11,7 +12,6 @@ open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremA
 open CFSG.HardMathSupport.Solomon.Coordinator (LieOrderBridge SporadicOrdersTable)
 open CFSG.ComponentClassification.OuterAutomorphisms (innAutDerived inner_le_innAutDerived)
 open CFSG.LocalAnalysis.GLTheoremA.H1431c (CompOfType isL2three6)
-open CFSG.LocalAnalysis.GLTheoremA.H1420.ClsRed (isPGroup_zpowers_three)
 open CFSG.LocalAnalysis.GLTheoremB.MovingAround.Prop1116Design (InputAltNotLie alt_chev_cases)
 
 private theorem isAltType_six {X : Type} [Group X] (h : catalogIs X isA6) :
@@ -163,7 +163,7 @@ theorem i1430ClsLie_of_parts (hB : LieOrderBridge) (hOrd : SporadicOrdersTable)
   obtain ⟨e⟩ := he
   have hp : (3 : ℕ).Prime := Nat.prime_three
   obtain ⟨hKn, -, -, hyN, hy3, -, hI₀, hIt, -⟩ := id hM
-  have hyp := isPGroup_zpowers_three hy3
+  have hyp := isPGroup_three_zpowers hy3
   have hβ1 := chevAut_ne_one hM
   have hβ3 : chevAut 3 K ⟨y, hyN⟩ ^ 3 = 1 := chevAut_pow_eq_one 3 K hyN hy3
   obtain ⟨g⟩ := nonempty_pSimple_equiv_chevTransfer hp hyN hyp hI₀

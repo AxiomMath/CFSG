@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Data.ZMod.QuotientGroup
 public import Mathlib.Tactic.IntervalCases
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -173,10 +174,6 @@ theorem map_closure_pair (σ : MulAut A) (x y : A) :
 theorem map_eq_of_le [Finite A] {σ : MulAut A} {H : Subgroup A}
     (h : H.map σ.toMonoidHom ≤ H) : H.map σ.toMonoidHom = H :=
   eq_of_le_of_card_ge h (by rw [card_map_of_injective σ.injective])
-
-theorem apply_mem_of_map_eq {σ : MulAut A} {H : Subgroup A} (h : H.map σ.toMonoidHom = H)
-    {x : A} (hx : x ∈ H) : σ x ∈ H :=
-  h ▸ mem_map_of_mem σ.toMonoidHom hx
 
 theorem inv_apply_mem_of_map_eq {σ : MulAut A} {H : Subgroup A} (h : H.map σ.toMonoidHom = H)
     {x : A} (hx : x ∈ H) : σ⁻¹ x ∈ H := by
@@ -375,7 +372,7 @@ theorem false_of_card_three (h3 : ∀ x : A, x ^ 3 = 1) (h27 : Nat.card A = 27) 
   have hdB : d ∉ B := fun h => hBd (eq_zpowers_of_card_three h3 hB h hd1)
   have hBD : B ≤ D := by
     intro x hx
-    have htx : t x ∈ B := apply_mem_of_map_eq (hBS t htS) hx
+    have htx : t x ∈ B := map_mem_of_map_eq (hBS t htS) hx
     have hmem : x⁻¹ * t x ∈ zpowers d ⊓ B := ⟨htcomm x, B.mul_mem (B.inv_mem hx) htx⟩
     rw [zpowers_inf_eq_bot h3 hdB, mem_bot] at hmem
     rw [← hFix]
@@ -484,7 +481,7 @@ theorem normalizes_of_card_nine (h3 : ∀ x : A, x ^ 3 = 1) (h27 : Nat.card A = 
     obtain ⟨x, hxB, hxD⟩ := Set.not_subset.mp hBnle
     have htx : t x ≠ x := fun h => hxD (hFix ▸ h)
     have hmem : x⁻¹ * t x ∈ B :=
-      B.mul_mem (B.inv_mem hxB) (apply_mem_of_map_eq (hBS t htS) hxB)
+      B.mul_mem (B.inv_mem hxB) (map_mem_of_map_eq (hBS t htS) hxB)
     rcases apply_eq_mul_of_ne h3 htcomm htx with h | h
     · rwa [h, inv_mul_cancel_left] at hmem
     · rw [h, inv_mul_cancel_left] at hmem
@@ -501,7 +498,7 @@ theorem normalizes_of_card_nine (h3 : ∀ x : A, x ^ 3 = 1) (h27 : Nat.card A = 
       exacts [h, hdB]
     exact (eq_of_le_of_card_ge hle (by rw [hB, hD9])).symm
   set d₂ := g d with hd₂def
-  have hd₂B : d₂ ∈ B := apply_mem_of_map_eq (hBS g hgS) hdB
+  have hd₂B : d₂ ∈ B := map_mem_of_map_eq (hBS g hgS) hdB
   have hd₂1 : d₂ ≠ 1 := fun h => hd1 (g.injective (h.trans (map_one g).symm))
   have hd₂d : d₂ ∉ zpowers d := by
     intro h
@@ -571,7 +568,7 @@ theorem normalizes_of_card_nine (h3 : ∀ x : A, x ^ 3 = 1) (h27 : Nat.card A = 
     intro σ hσ
     have hconj : σ * z * σ⁻¹ ∈ trivMod B := by
       intro x
-      have h := apply_mem_of_map_eq (hBS σ hσ) (hzB ((σ⁻¹ : MulAut A) x))
+      have h := map_mem_of_map_eq (hBS σ hσ) (hzB ((σ⁻¹ : MulAut A) x))
       simpa [MulAut.mul_apply, map_mul, map_inv] using h
     have hr : σ * z * σ⁻¹ * z⁻¹ = 1 := by
       refine hR0 _ (mul_mem (mul_mem (mul_mem hσ hzS) (inv_mem hσ)) (inv_mem hzS)) ?_

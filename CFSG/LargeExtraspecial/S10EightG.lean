@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.S10EightF
 public import CFSG.LargeExtraspecial.S10EightE
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -91,7 +92,7 @@ theorem timmesfeld_10_8_two (hCE : CentralExtInput.{u}) (hP : NoPGL25 S g) {k : 
     rw [mem_normalizer_iff]
     intro x
     have hc : ∀ {x : S.O}, x ∈ S.Lbar g → e * x * e⁻¹ = x := fun {x} hx => by
-      rw [S4.Lbar_comm S X.haQ he.1 hx, mul_inv_cancel_right]
+      rw [Setting.Lbar_comm S X.haQ he.1 hx, mul_inv_cancel_right]
     constructor
     · intro hx
       rw [hc (hle hx)]
@@ -104,7 +105,7 @@ theorem timmesfeld_10_8_two (hCE : CentralExtInput.{u}) (hP : NoPGL25 S g) {k : 
         exact mul_mem (mul_mem (inv_mem he.1) this) he.1
       rw [hc h1] at hx
       exact hx
-  have h1 := card_sup_mul_card_inf hEN
+  have h1 := card_sup_mul_card_inf_of_normalizes hEN
   have h2 : Nat.card (E ⊔ E' : Subgroup S.O) ≤ Nat.card (S.Lbar g) :=
     Subgroup.card_le_of_le (sup_le inf_le_left hle)
   have h3 := D.two_mul_card_Ebar hCE

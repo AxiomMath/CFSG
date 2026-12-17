@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalLevi
 public import CFSG.Adapters.LinearSmallCatalog
 public import CFSG.LocalAnalysis.ComponentInitial.KProperSubgroup
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
 
 public section
 
@@ -66,27 +68,6 @@ theorem conjAut_apply {A : Subgroup G} {s : G} (hs : s ∈ normalizer (A : Set G
     ((conjAut hs x : ↥A) : G) = s * x * s⁻¹ :=
   rfl
 
-omit [Finite G] in
-theorem two_le_pRank_centralizer_subgroupOf' [Finite G] {A W L : Subgroup G} (hWA : W ≤ A)
-    (hLA : L ≤ A) (hrank : 2 ≤ Open.pRank 2 (centralizer (A : Set G))) :
-    2 ≤ Open.pRank 2 (centralizer ((L.subgroupOf (centralizer (W : Set G)) :
-      Subgroup ↥(centralizer (W : Set G))) : Set ↥(centralizer (W : Set G)))) := by
-  obtain ⟨U, hUK, hU, hU4⟩ := exists_four_le_of_two_le_pRank hrank
-  have hUW : U ≤ centralizer (W : Set G) := hUK.trans (centralizer_le hWA)
-  refine CFSG.SectionRank.le_pRank one_lt_two (E := U.subgroupOf (centralizer (W : Set G)))
-    ?_ ?_ ?_
-  · intro x hx
-    rw [mem_centralizer_iff]
-    intro y hy
-    exact Subtype.ext (mem_centralizer_iff.1 (hUK (mem_subgroupOf.1 hx)) y
-      (hLA (mem_subgroupOf.1 hy)))
-  · refine ⟨⟨⟨fun a b => Subtype.ext (Subtype.ext ?_)⟩⟩, fun x hx => Subtype.ext ?_⟩
-    · have h := congrArg Subtype.val (hU.1.is_comm.comm ⟨a.1.1, a.2⟩ ⟨b.1.1, b.2⟩)
-      simpa using h
-    · simpa using hU.2 _ hx
-  · rw [show (2 : ℕ) ^ 2 = 4 by norm_num, ← hU4]
-    exact Nat.card_congr (subgroupOfEquivOfLe hUW).toEquiv
-
 structure Cfg76 (A R Y L : Subgroup G) : Prop where
   hyp : AS76b.Hyp31 A
   kProper : Assembly.KProper Catalog G
@@ -132,7 +113,7 @@ theorem rankTwoHyp :
   ⟨LocalAnalysis.ComponentInitial.kProper_subgroup
       (fun e h => SectionRank.catalog_of_mulEquiv e h) hc.kProper _, hc.standard,
     hc.not_normal,
-    two_le_pRank_centralizer_subgroupOf' hc.Y_le hc.L_le_A hc.rank⟩
+    RankTwoL3Even.two_le_pRank_centralizer_subgroupOf hc.Y_le hc.L_le_A hc.rank⟩
 
 theorem isSporadic_j2 (h5 : Asc08Lemma310) :
     NativeSporadic.IsSporadic (rankTwoX ((L.subgroupOf (centralizer (Y : Set G))).map
@@ -147,7 +128,7 @@ theorem isSporadic_j2 (h5 : Asc08Lemma310) :
     ⟨(QuotientGroup.congr (center _) (center _) e (Subgroup.map_center_eq e)).trans f⟩ ?_ ?_ ?_ ?_
   · rw [Nat.card_congr (Subgroup.centerCongr e).toEquiv]
     exact hc.oddCenter
-  · rw [Lemma37.centralizer_subgroupOf hLC,
+  · rw [StandardSubgroupAPI.centralizer_subgroupOf hLC,
       ← Subgroup.inf_subgroupOf_left (centralizer (L : Set G)) C,
       Lemma37.isSylowOf_subgroupOf_iff hRC inf_le_left]
     exact hc.isSylowOf_inf

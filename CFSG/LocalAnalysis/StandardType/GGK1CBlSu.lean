@@ -11,6 +11,7 @@ public import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeSpecial
 public import CFSG.LocalAnalysis.ComponentInitial.ProjectiveUnitaryLocalComponentUnitary
 public import CFSG.LinearAlgebra.LinearGroups.UnitaryOrder
 public import CFSG.LocalAnalysis.ComponentInitial.TwoPrimeSolvable
+import CFSG.Mathlib.Data.Nat.PrimeFin
 
 public section
 
@@ -27,28 +28,6 @@ open CFSG.LieType.SemisimpleCentralizers.Held (heldGU heldSU)
 private def ggK1CBu_Small (nf m : ℕ) : Prop :=
   m ≤ 1 ∨ (m = 2 ∧ nf = 1) ∨ (m = 3 ∧ nf = 1)
 
-private theorem ggK1CBu_two_pow_lt_four {nf : ℕ} (hnf : 1 ≤ nf) : 2 ^ nf < 4 ↔ nf = 1 := by
-  constructor
-  · intro h
-    by_contra hne
-    have h2 : 2 ≤ nf := by omega
-    have hle : 2 ^ 2 ≤ 2 ^ nf := Nat.pow_le_pow_right (by norm_num) h2
-    norm_num at hle
-    omega
-  · rintro rfl
-    norm_num
-
-private theorem ggK1CBu_two_pow_lt_three {nf : ℕ} (hnf : 1 ≤ nf) : 2 ^ nf < 3 ↔ nf = 1 := by
-  constructor
-  · intro h
-    by_contra hne
-    have h2 : 2 ≤ nf := by omega
-    have hle : 2 ^ 2 ≤ 2 ^ nf := Nat.pow_le_pow_right (by norm_num) h2
-    norm_num at hle
-    omega
-  · rintro rfl
-    norm_num
-
 private theorem ggK1CBu_small_iff {nf m : ℕ} (hnf : 1 ≤ nf) :
     (m ≤ 1 ∨ ¬ ((m = 2 → 4 ≤ 2 ^ nf) ∧ (m = 3 → 3 ≤ 2 ^ nf))) ↔ ggK1CBu_Small nf m := by
   unfold ggK1CBu_Small
@@ -60,14 +39,14 @@ private theorem ggK1CBu_small_iff {nf m : ℕ} (hnf : 1 ≤ nf) :
         refine Or.inr (Or.inl ⟨rfl, ?_⟩)
         by_contra hne
         exact h2 ⟨fun _ => by
-          by_contra hlt; exact hne ((ggK1CBu_two_pow_lt_four hnf).mp (by omega)),
+          by_contra hlt; exact hne ((ggK1Abu_two_pow_lt_four hnf).mp (by omega)),
           fun h => by omega⟩
       · by_cases hm3 : m = 3
         · subst hm3
           refine Or.inr (Or.inr ⟨rfl, ?_⟩)
           by_contra hne
           exact h2 ⟨fun h => by omega,
-            fun _ => by by_contra hlt; exact hne ((ggK1CBu_two_pow_lt_three hnf).mp (by omega))⟩
+            fun _ => by by_contra hlt; exact hne ((ggK1Abu_two_pow_lt_three hnf).mp (by omega))⟩
         · omega
   · rintro (h1 | ⟨rfl, hnf1⟩ | ⟨rfl, hnf1⟩)
     · exact Or.inl h1
@@ -90,11 +69,11 @@ private theorem ggK1CBu_conditions_of_not_small {nf m : ℕ} (hnf : 1 ≤ nf)
   · intro hm
     subst hm
     by_contra h4
-    exact h2 rfl ((ggK1CBu_two_pow_lt_four hnf).mp (by omega))
+    exact h2 rfl ((ggK1Abu_two_pow_lt_four hnf).mp (by omega))
   · intro hm
     subst hm
     by_contra h4
-    exact h3 rfl ((ggK1CBu_two_pow_lt_three hnf).mp (by omega))
+    exact h3 rfl ((ggK1Abu_two_pow_lt_three hnf).mp (by omega))
 
 private theorem ggK1CBu_qs_eq {nf m : ℕ} (hm : 1 ≤ m) :
     (ggK1CCo_kindOrbit nf (ggK1CCo_Kind.su m)).qs = true ↔ ¬ ggK1CBu_Small nf m := by
@@ -110,93 +89,10 @@ private theorem ggK1CBu_qs_eq {nf m : ℕ} (hm : 1 ≤ m) :
       have h4 : ¬ (m + 4 ≤ 1) := by omega
       simp [ggK1CCo_kindOrbit, ggMultBlockA, ggK1CBu_Small, h1, h2, h3, h4]
 
-private theorem ggK1CBu_card_primeFactors_two_three (a b : ℕ) (ha : a ≠ 0) (hb : b ≠ 0) :
-    (2 ^ a * 3 ^ b).primeFactors.card ≤ 2 := by
-  rw [Nat.primeFactors_mul (by positivity) (by positivity),
-    Nat.primeFactors_prime_pow ha Nat.prime_two, Nat.primeFactors_prime_pow hb Nat.prime_three]
-  exact (Finset.card_union_le _ _).trans (by simp)
-
-private theorem ggK1CBu_isSolvable_of_card_two_three {G : Type*} [Group G] [Finite G] {a b : ℕ}
-    (ha : a ≠ 0) (hb : b ≠ 0) (h : Nat.card G = 2 ^ a * 3 ^ b) : Group.IsSolvable G :=
-  CFSG.LocalAnalysis.ComponentInitial.isSolvable_of_card_primeFactors_le_two
-    (h ▸ ggK1CBu_card_primeFactors_two_three a b ha hb)
-
-private theorem ggK1CBu_finite_generalLinearGroup {ℓ g : ℕ} {E : Type} [Field E]
-    (hE : UnitaryFieldData ℓ g E) {W : Type*} [AddCommGroup W] [Module E W]
-    [FiniteDimensional E W] : Finite (LinearMap.GeneralLinearGroup E W) := by
-  have := hE.finite
-  have : Finite W := Module.finite_of_finite E
-  have : Finite (Module.End E W) :=
-    Finite.of_injective _ (DFunLike.coe_injective (F := W →ₗ[E] W))
-  exact Finite.of_injective _ Units.val_injective
-
-private theorem ggK1CBu_isSolvable_sesqUnitaryGroup_of_small {ℓ g : ℕ} {E : Type} [Field E]
-    (hE : UnitaryFieldData ℓ g E) {W : Type*} [AddCommGroup W] [Module E W]
-    [FiniteDimensional E W] {Hf : W →ₛₗ[hE.bar] W →ₗ[E] E} (hHf : Hf.IsSymm)
-    (hHfl : Hf.SeparatingLeft)
-    (hsmall : Module.finrank E W ≤ 1 ∨ (¬ ((Module.finrank E W = 2 → 4 ≤ ℓ ^ g) ∧
-      (Module.finrank E W = 3 → 3 ≤ ℓ ^ g)))) : Group.IsSolvable ↥(sesqUnitaryGroup Hf) := by
-  have hq2 : 2 ≤ ℓ ^ g := by
-    have := Nat.one_lt_pow (by have := hE.one_le; omega : g ≠ 0) hE.prime.one_lt
-    omega
-  have := ggK1CBu_finite_generalLinearGroup hE (W := W)
-  by_cases hm : 2 ≤ Module.finrank E W
-  · have hq : ¬ ((Module.finrank E W = 2 → 4 ≤ ℓ ^ g) ∧
-        (Module.finrank E W = 3 → 3 ≤ ℓ ^ g)) := by
-      rcases hsmall with h | h
-      · omega
-      · exact h
-    obtain ⟨hcard, -⟩ := CFSG.LinearGroups.unitary_full_group_order hE hHf hHfl
-      rfl (by omega : 1 ≤ Module.finrank E W)
-    have hexc : (Module.finrank E W = 2 ∧ ℓ ^ g = 2) ∨ (Module.finrank E W = 2 ∧ ℓ ^ g = 3) ∨
-        (Module.finrank E W = 3 ∧ ℓ ^ g = 2) := by
-      by_contra hn
-      push Not at hn
-      obtain ⟨h1, h2, h3⟩ := hn
-      refine hq ⟨fun h2' => ?_, fun h3' => ?_⟩
-      · by_contra hlt
-        rcases (show ℓ ^ g = 2 ∨ ℓ ^ g = 3 by omega) with hQ | hQ
-        · exact h1 h2' hQ
-        · exact h2 h2' hQ
-      · by_contra hlt
-        exact h3 h3' (by omega)
-    rcases hexc with ⟨hm2, hQ⟩ | ⟨hm2, hQ⟩ | ⟨hm3, hQ⟩
-    · rw [hm2, hQ] at hcard
-      have e : ((2 : ℕ) : ℤ) ^ (2 * (2 - 1) / 2) *
-          ∏ i ∈ Finset.Icc 1 2, (((2 : ℕ) : ℤ) ^ i - (-1) ^ i) = 18 := by
-        norm_num [Finset.prod_Icc_succ_top]
-      have h18 : Nat.card ↥(sesqUnitaryGroup Hf) = 18 := by exact_mod_cast hcard.trans e
-      exact ggK1CBu_isSolvable_of_card_two_three (a := 1) (b := 2) (by norm_num) (by norm_num)
-        (by rw [h18]; norm_num)
-    · rw [hm2, hQ] at hcard
-      have e : ((3 : ℕ) : ℤ) ^ (2 * (2 - 1) / 2) *
-          ∏ i ∈ Finset.Icc 1 2, (((3 : ℕ) : ℤ) ^ i - (-1) ^ i) = 96 := by
-        norm_num [Finset.prod_Icc_succ_top]
-      have h96 : Nat.card ↥(sesqUnitaryGroup Hf) = 96 := by exact_mod_cast hcard.trans e
-      exact ggK1CBu_isSolvable_of_card_two_three (a := 5) (b := 1) (by norm_num) (by norm_num)
-        (by rw [h96]; norm_num)
-    · rw [hm3, hQ] at hcard
-      have e : ((2 : ℕ) : ℤ) ^ (3 * (3 - 1) / 2) *
-          ∏ i ∈ Finset.Icc 1 3, (((2 : ℕ) : ℤ) ^ i - (-1) ^ i) = 648 := by
-        norm_num [Finset.prod_Icc_succ_top]
-      have h648 : Nat.card ↥(sesqUnitaryGroup Hf) = 648 := by exact_mod_cast hcard.trans e
-      exact ggK1CBu_isSolvable_of_card_two_three (a := 3) (b := 4) (by norm_num) (by norm_num)
-        (by rw [h648]; norm_num)
-  · refine Group.isSolvable_of_comm fun a b => Subtype.ext (Units.ext ?_)
-    have := (CFSG.RankThree.PartOne.KCUnitary.End_commute_of_finrank_le_one (E := E) (W := W)
-      (by omega) ((a : LinearMap.GeneralLinearGroup E W) : Module.End E W)
-      ((b : LinearMap.GeneralLinearGroup E W) : Module.End E W)).eq
-    simpa [Subgroup.coe_mul, Units.val_mul] using this
-
 private noncomputable def ggK1CBu_commutator_equiv_self {G : Type*} [Group G] (A : Subgroup G) :
     ↥(commutator ↥A) ≃* ↥⁅A, A⁆ :=
   (Subgroup.equivMapOfInjective (commutator ↥A) A.subtype Subtype.val_injective).trans
     (MulEquiv.subgroupCongr (Subgroup.map_subtype_commutator A))
-
-private theorem ggK1CBu_map_commutator {A B : Type*} [Group A] [Group B] (φ : A ≃* B) :
-    (commutator A).map φ.toMonoidHom = commutator B := by
-  rw [_root_.commutator_def, _root_.commutator_def, Subgroup.map_commutator,
-    ← MonoidHom.range_eq_map, MonoidHom.range_eq_top.2 φ.surjective]
 
 private theorem ggK1CBu_solvable_iff {nf : ℕ} {K : Type} [Field K] [Finite K]
     {G : Type} [Group G] {A : Subgroup G} {m : ℕ}
@@ -240,7 +136,7 @@ private theorem ggK1CBu_solvable_iff {nf : ℕ} {K : Type} [Field K] [Finite K]
       rw [hfind]
       exact (ggK1CBu_small_iff hnf).mpr hSmall
     have : Group.IsSolvable ↥(sesqUnitaryGroup Hf) :=
-      ggK1CBu_isSolvable_sesqUnitaryGroup_of_small hE hHf hHfl hsmall
+      kitTame_isSolvable_sesqUnitaryGroup_of_small hE hHf hHfl hsmall
     exact Group.isSolvable_of_isSolvable_injective (f := e.toMonoidHom) e.injective
 
 private theorem ggK1CBu_commutator_eq_su {ℓ g : ℕ} {E : Type} [Field E]
@@ -284,7 +180,7 @@ private theorem ggK1CBu_model_nonempty {nf : ℕ} {K : Type} [Field K] [Finite K
   have hgramStated : gramSU hE (1 : Matrix (Fin m) (Fin m) E) = StatedSU m (Nat.card K) E := by
     rw [← CFSG.ClassicalGroups.UnitaryFlag.unitarySU_eq_gramSU hE m, hK]
   have hss_eq := ggK1CBu_commutator_eq_su hE hHf hHfl hq
-  have hmap := ggK1CBu_map_commutator e
+  have hmap := sk_map_commutator e
   let eAcomm : ↥(commutator ↥A) ≃* ↥(commutator ↥(sesqUnitaryGroup Hf)) :=
     (Subgroup.equivMapOfInjective (commutator ↥A) e.toMonoidHom e.injective).trans
       (MulEquiv.subgroupCongr hmap)

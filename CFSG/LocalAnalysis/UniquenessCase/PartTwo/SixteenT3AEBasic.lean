@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11Coprime
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven3CorrCaseEleven
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven2NineteenCfg10Defs
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven3SixteenOrd
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -45,18 +47,18 @@ theorem s16t_aSet_two_eq_empty_of_odd_fstar {W : Type} [CommGroup W] [Finite W]
   have hAF : A ≤ Fstar X := fun a ha =>
     hself a (hA.1 ha) fun f hf => (Subgroup.mem_centralizer_iff.1 (hcent ha) f hf).symm
   obtain ⟨t, htA, hto⟩ :=
-    E3.exists_orderOf_two_of_isPGroup (E3.isPGroup_of_isElemAbelian2 hA.2.2.1) hA.2.1
+    ABGTheoremB.exists_orderOf_eq_two (IsElemAbelian2.isPGroup hA.2.2.1) hA.2.1
   exact hodd (hto ▸ Subgroup.orderOf_dvd_natCard (Fstar X) (hAF htA))
 
 theorem s16t_calABar_eq_empty_of_case168_8 (D : Data G) {V : Subgroup G}
     {hV : IsElemAbelian 2 V} (h8 : Case168_8 D ⊥ V hV) {k : ℕ} (hk : 2 ≤ k) :
     calABar k D.M ⊥ V hV = ∅ := by
   have hodd : ¬ 2 ∣ Nat.card ↥(Fstar (Mbar D.M ⊥ V hV)) := by
-    have hc : Nat.card ↥(fstarBar D.M ⊥ V hV) = 3 ^ 2 := s16c167_card_isElemAbelianOfRank h8.1
+    have hc : Nat.card ↥(fstarBar D.M ⊥ V hV) = 3 ^ 2 := s1614e3_card_ieor h8.1
     change ¬ 2 ∣ Nat.card ↥(fstarBar D.M ⊥ V hV)
     rw [hc]
     norm_num
-  have h2 := s16t_aSet_two_eq_empty_of_odd_fstar (s15_Infra_vtil_sq_eq_one ⊥ V hV) hodd
+  have h2 := s16t_aSet_two_eq_empty_of_odd_fstar (s15_LP_vtil_sq_eq_one ⊥ V hV) hodd
   have h3 := E3.aSet_anti hk (Mbar D.M ⊥ V hV)
   rw [h2] at h3
   exact Set.subset_empty_iff.1 h3
@@ -68,11 +70,11 @@ theorem s16t_calABar_eq_empty_of_case168_10 (D : Data G) {V L : Subgroup G}
   have hodd : ¬ 2 ∣ Nat.card ↥(Fstar (Mbar D.M ⊥ V hV)) := by
     change ¬ 2 ∣ Nat.card ↥(fstarBar D.M ⊥ V hV)
     rcases hp with rfl | rfl
-    · rw [s16c167_card_isElemAbelianOfRank h10p.2.2.2.2]
+    · rw [s1614e3_card_ieor h10p.2.2.2.2]
       norm_num
-    · rw [s16c167_card_isElemAbelianOfRank h10p.2.2.2.2]
+    · rw [s1614e3_card_ieor h10p.2.2.2.2]
       norm_num
-  have h2 := s16t_aSet_two_eq_empty_of_odd_fstar (s15_Infra_vtil_sq_eq_one ⊥ V hV) hodd
+  have h2 := s16t_aSet_two_eq_empty_of_odd_fstar (s15_LP_vtil_sq_eq_one ⊥ V hV) hodd
   have h3 := E3.aSet_anti hk (Mbar D.M ⊥ V hV)
   rw [h2] at h3
   exact Set.subset_empty_iff.1 h3
@@ -105,9 +107,9 @@ theorem s16t_calABar_eq_empty_of_case168_4With (D : Data G) {V L : Subgroup G}
       ⟨⟨⟨hcomm⟩⟩,
         fun x hx => by simpa using congrArg Subtype.val (hpow ⟨x, hx⟩)⟩
     have h1 := CFSG.SectionRank.le_pRank hpp.one_lt hLX hel
-      (s16c167_card_isElemAbelianOfRank h4At.1)
+      (s1614e3_card_ieor h4At.1)
     omega
-  exact s16ae_aSet_eq_empty_of_symSum (s15_Infra_vtil_sq_eq_one ⊥ V hV) hp (by omega) h4At.1
+  exact s16ae_aSet_eq_empty_of_symSum (s15_LP_vtil_sq_eq_one ⊥ V hV) hp (by omega) h4At.1
     hpcore h4At.2.1 hge hm
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

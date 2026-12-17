@@ -122,7 +122,7 @@ theorem twoPart_fixNum_centerQuot {H : Type*} [Group H] [Finite H]
     rw [hCD]
     unfold twoPart
     rw [Nat.factorization_mul (Nat.card_pos (α := f.ker)).ne' (Nat.card_pos (α := D)).ne',
-      Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd (by
+      add_apply, Nat.factorization_eq_zero_of_not_dvd (by
         rintro ⟨c, hc⟩
         exact (Nat.not_even_iff_odd.2 hker) ⟨c, by omega⟩), zero_add]
   have h3 : twoPart (Nat.card C') = twoPart (Nat.card D) := by
@@ -203,13 +203,13 @@ theorem centCard2_eq_twoPart_fixNum {p : ℕ} {L : Subgroup G} {g : G}
 theorem odd_card_center_pQuot {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (L : Subgroup G) :
     Odd (Nat.card (Subgroup.center (PQuot p L))) := by
   have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.1 (I2611.isPGroup_center_pQuot' hp L)
+  obtain ⟨n, hn⟩ := IsPGroup.iff_card.1 (l227_isPGroup_center_pQuot hp L)
   rw [hn]
   exact (hp.odd_of_ne_two hp2).pow
 
 theorem twoPart_mul_odd {a b : ℕ} (ha : Odd a) (hb : b ≠ 0) : twoPart (a * b) = twoPart b := by
   unfold twoPart
-  rw [Nat.factorization_mul ha.pos.ne' hb, Finsupp.add_apply,
+  rw [Nat.factorization_mul ha.pos.ne' hb, add_apply,
     Nat.factorization_eq_zero_of_not_dvd (by
       rintro ⟨c, hc⟩
       exact (Nat.not_even_iff_odd.2 ha) ⟨c, by omega⟩), zero_add]
@@ -244,11 +244,6 @@ theorem mem_zpowers_of_orderOf_eq {M : Type*} [Group M] {f₀ f g : M} {p : ℕ}
   have hg'mem : g' ∈ Subgroup.zpowers f' := heq ▸ Subgroup.mem_zpowers g'
   obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.1 hg'mem
   exact Subgroup.mem_zpowers_iff.2 ⟨j, congrArg Subtype.val hj⟩
-
-theorem fix_of_mem_zpowers {R : Type*} [Group R] {f g : MulAut R}
-    (hg : g ∈ Subgroup.zpowers f) {x : R} (hx : f x = x) : g x = x := by
-  have h : f ∈ MulAction.stabilizer (MulAut R) x := hx
-  exact (Subgroup.zpowers_le.2 h) hg
 
 theorem fixNum_eq_of_zpowers {R : Type*} [Group R] {f g : MulAut R}
     (hg : g ∈ Subgroup.zpowers f) (hf : f ∈ Subgroup.zpowers g) : fixNum g = fixNum f :=

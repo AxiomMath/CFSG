@@ -301,7 +301,7 @@ theorem spin_sq_trichotomy_ord (hodd : Odd (Nat.card F)) (h5 : 5 ≤ Nat.card F)
     have hA' : fr₂.La A ∈ R₂.map (spinAction Q) := hF₂ ▸ ⟨A, rfl⟩
     obtain ⟨r, hr, hrA⟩ := hA'
     rw [← hrA, ← map_mul, ← map_mul, hcomm₂ r hr]
-  rcases sign_on_span h2 fr₂ hyO hy2 hycomm with hpos | hneg₂
+  rcases Gaps.frame_eigen_of_commute_La h2 fr₂ hyO hy2 hycomm with hpos | hneg₂
   swap
   ·
     exfalso

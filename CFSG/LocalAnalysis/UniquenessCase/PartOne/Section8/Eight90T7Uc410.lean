@@ -109,7 +109,7 @@ theorem r890_theorem5d7_of_uc410 (hPS : PairStep_890) (h31 : Lemma3_1_890)
   have hKNJ : perfInter890 J N ≤ J := r890_perfInter_le_left J N
   have hKNcalC : perfInter890 J N ∈ calC (N ⊓ D.M) := r890_perfInter_mem_calC hJM hnorm hSzN
   have hNtop : N ≠ ⊤ :=
-    CFSG.RankThreeCoreUniqueness.Helpers.twoLocal_ne_top D.standing.nonab N hNmem.1.1
+    RankThreeEvenClassification.Helpers.twoLocal_ne_top D.standing.nonab N hNmem.1.1
   have hNK : CFSG.Open.IsKGroup ↥N := D.standing.kProper.isKGroup N hNtop
   have heM : PartTwo.S17.eM N ≤ 3 := (r890_eM_le_of_isTwoLocal hNmem.1.1).trans hev
   have hNorm : ∀ A : Subgroup G, A ≤ perfInter890 J N → (Nat.card A).Prime → Nat.card A ≠ 2 →

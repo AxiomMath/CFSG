@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.Co2Schreier.Sylow
 public import CFSG.Sporadic.Co2Schreier.Cores
+import Certificates.Kernel.SporSch.Co2M.EnumQ
 
 public noncomputable section
 
@@ -12,24 +13,6 @@ namespace CFSG.Sporadic.Co2Schreier
 
 open CFSG.Certificates CFSG.Certificates.Native CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native
   CFSG.Monster.B.Mathieu CFSG.Sporadic.Co2Cert CFSG.Sporadic.RuSchreier
-
-theorem mem_zpowers_of_sq_eq_one {G : Type*} [Group G] {z y : G} (hz : z ^ 2 = 1) :
-    y ∈ Subgroup.zpowers z ↔ y = 1 ∨ y = z := by
-  constructor
-  · intro hy
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-    have hk : z ^ k = z ^ (k % 2) := by
-      have := zpow_eq_zpow_emod' k hz
-      rwa [Nat.cast_ofNat] at this
-    rw [hk]
-    rcases Int.emod_two_eq_zero_or_one k with h | h
-    · left
-      rw [h, zpow_zero]
-    · right
-      rw [h, zpow_one]
-  · rintro (rfl | rfl)
-    · exact Subgroup.one_mem _
-    · exact Subgroup.mem_zpowers _
 
 theorem mem_centerIn_S_iff
     (x : Equiv.Perm (Fin 2300)) :
@@ -43,7 +26,7 @@ theorem mem_centerIn_S_iff
       exact Subgroup.centralizer_le (SetLike.coe_subset_coe.2 locQ_le_S) hxc
     obtain ⟨k, hk, rfl⟩ := enumQ_facts.exists_elt repTuple_q (Subgroup.mem_inf.1 hxQ).1
     have hkc := (enumQ_facts.mem_centerIn_iff repTuple_q hk).1 hxQ
-    rw [(coreOK_spec coreQ_check.1).2.2] at hkc
+    rw [(coreOK_spec CertificateChecks.KernelSporSch.Co2M.coreQ.1).2.2] at hkc
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hkc
     rcases hkc with rfl | rfl
     · exact Or.inl enumQ_facts.elt_zero
@@ -60,7 +43,7 @@ theorem center_locS :
     (Subgroup.center locS).map locS.subtype = Subgroup.zpowers locZ := by
   rw [← CFSG.centerIn_eq_map_center]
   ext x
-  rw [mem_centerIn_S_iff, mem_zpowers_of_sq_eq_one locZ_sq]
+  rw [mem_centerIn_S_iff, Subgroup.mem_zpowers_iff_of_sq_eq_one locZ_sq]
 
 theorem mem_center_locS_iff
     (y : locS) :
@@ -108,7 +91,7 @@ theorem profile_facts {w : ℕ} (hw : w < 32) {e : ℕ} (he : e < 6) :
         (profTable.getD w []).getD (6 + e) 0 ∧
       ((keys2 fratLevels fun t => profKey zArr (compA 2300 (yArr w) t)).map (· % 8)).count e =
         (profTable.getD w []).getD e 0 := by
-  have h := allLt_spec (allLt_spec profile_check hw) he
+  have h := allLt_spec (allLt_spec CertificateChecks.KernelSporSch.Co2M.profile_check hw) he
   simpa only [Bool.and_eq_true, beq_iff_eq] using h
 
 theorem card_coset_orderOf

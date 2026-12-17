@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.InvariantSylow
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ActionPlaneGeneration
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -73,24 +74,13 @@ theorem actionPlaneFixedGenerated_map_eq_of_pGroup_prime_complement_kernel
     actionSubgroupFixed_map_eq_of_pGroup_prime_complement_kernel prime hprime hpgroup
       homomorphism hsurjective hequivariant hkernelComplement]
 
-theorem subgroup_eq_top_of_contains_sylows {G : Type u} [Group G] [Finite G]
-    (subgroup : Subgroup G)
-    (hcontains : ∀ prime : ℕ, prime.Prime → ∃ sylow : Sylow prime G, (sylow : Subgroup G) ≤ subgroup) :
-    subgroup = ⊤ := by
-  apply Subgroup.index_eq_one.mp
-  by_contra hne
-  obtain ⟨prime, hprime, hdiv⟩ := Nat.exists_prime_and_dvd hne
-  have : Fact prime.Prime := ⟨hprime⟩
-  obtain ⟨sylow, hle⟩ := hcontains prime hprime
-  exact sylow.not_dvd_index (hdiv.trans (Subgroup.index_dvd_of_le hle))
-
 theorem coprime_action_plane_fixed_generated_eq_top {actor : Type u} {acted : Type v}
     [Group actor] [IsMulCommutative actor] [Finite actor]
     [Group acted] [Finite acted] [MulDistribMulAction actor acted]
     (prime : ℕ) (hprime : prime.Prime) (hpower : ∀ member : actor, member ^ prime = 1)
     (hcard : Nat.card actor = prime ^ 3) (hcomplement : ¬prime ∣ Nat.card acted) :
     actionPlaneFixedGenerated (actor := actor) (acted := acted) prime = ⊤ := by
-  apply subgroup_eq_top_of_contains_sylows
+  apply eq_top_of_forall_prime_sylow_le
   intro sylowPrime hsylowPrime
   have : Fact sylowPrime.Prime := ⟨hsylowPrime⟩
   obtain ⟨sylow, hsylow⟩ := exists_invariant_sylow_of_pGroup_action_prime_complement

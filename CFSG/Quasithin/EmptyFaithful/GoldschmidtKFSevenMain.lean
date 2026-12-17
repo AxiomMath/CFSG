@@ -55,7 +55,7 @@ theorem not_isSolvable_fixedSub_of_sq [Finite K] (hk : Nat.card K = 7)
   rcases (by omega : ε = 0 ∨ ε = 1) with rfl | rfl
   · rw [pow_zero, mul_one] at hα ⊢
     have hAA : conjAut 3 K (A * A) = 1 := by rw [map_mul]; exact hα
-    obtain ⟨u, hu⟩ := (ProjectivePlane.conjAut_eq_one_iff (by norm_num) (A * A)).mp hAA
+    obtain ⟨u, hu⟩ := (GH74.GLS.Stage2.OddAut.conjAut_eq_one_iff_of_three_le (by norm_num) (A * A)).mp hAA
     exact not_isSolvable_fixedSub_conjAut hK4 h2 A u hu
   · rw [pow_one] at hα ⊢
     have htr := standard_automorphism_transport (K := K) (n := 3)
@@ -67,7 +67,7 @@ theorem not_isSolvable_fixedSub_of_sq [Finite K] (hk : Nat.card K = 7)
       calc conjAut 3 K A * (dualAut 3 K * conjAut 3 K A * dualAut 3 K)
           = conjAut 3 K A * dualAut 3 K * conjAut 3 K A * dualAut 3 K := by group
         _ = conjAut 3 K A * dualAut 3 K * (conjAut 3 K A * dualAut 3 K) := by group
-    obtain ⟨u, hu⟩ := (ProjectivePlane.conjAut_eq_one_iff (by norm_num)
+    obtain ⟨u, hu⟩ := (GH74.GLS.Stage2.OddAut.conjAut_eq_one_iff_of_three_le (by norm_num)
       (A * Matrix.GeneralLinearGroup.inverseTranspose A)).mp hAA
     have hdetA : (A : Matrix (Fin 3) (Fin 3) K).det ≠ 0 :=
       ((Matrix.isUnit_iff_isUnit_det (A : Matrix (Fin 3) (Fin 3) K)).mp A.isUnit).ne_zero

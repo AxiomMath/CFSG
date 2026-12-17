@@ -91,7 +91,7 @@ theorem s16c11_v1_rkIdx_aSet_alt {n : ℕ} (hn : 7 ≤ n) {m : ℕ}
     intro hbot
     exact hĒne ((Subgroup.map_eq_bot_iff_of_injective _
       (CFSG.Quasithin.H.congrHom_injective β)).mp hbot)
-  have hĒ'pg : IsPGroup 2 ↥Ē' := E3.isPGroup_of_isElemAbelian2 hĒ'mem.2.2.1
+  have hĒ'pg : IsPGroup 2 ↥Ē' := IsElemAbelian2.isPGroup hĒ'mem.2.2.1
   have hrk' : rkIdx (fixV Ē') = rkIdx (fixV ((E.subgroupOf L₀).map ρ)) := by
     change rkIdx (fixV (((E.subgroupOf L₀).map ρ).map
       (MulAut.congr β).toMonoidHom)) = rkIdx (fixV ((E.subgroupOf L₀).map ρ))

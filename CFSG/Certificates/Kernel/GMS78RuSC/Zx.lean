@@ -52,7 +52,7 @@ theorem zxLoop_eq (rows : List Nat) (iu i2 : Nat) : ∀ n : Nat, zxLoop rows iu 
     unfold zxLoop
     dsimp only
     change strictN (zxLoop rows iu i2 n) _ = _
-    rw [P117.strictN_eq, zxLoop_eq rows iu i2 n, List.range_succ, List.map_append, List.sum_append]
+    rw [KS.Ord.strictN_eqO, zxLoop_eq rows iu i2 n, List.range_succ, List.map_append, List.sum_append]
     rfl
 
 @[expose] noncomputable def zxTLoop (R T : List Nat) (Rt : Nat) (L : List Nat) : Nat :=
@@ -76,7 +76,7 @@ theorem zxTLoop_eq (R T : List Nat) (Rt : Nat) : ∀ L : List Nat,
     unfold zxTLoop
     dsimp only
     change strictN (zxTLoop R T Rt L) _ = _
-    rw [P117.strictN_eq, zxTLoop_eq R T Rt L, List.map_cons, List.sum_cons]
+    rw [KS.Ord.strictN_eqO, zxTLoop_eq R T Rt L, List.map_cons, List.sum_cons]
     exact Nat.add_comm _ _
 
 theorem sZxT_eq (R T : List Nat) (Rt : Nat) :

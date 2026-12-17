@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Data.List.Dedup
 public import CFSG.GH74.GLS.C3.Layer2.FinModelEnumInputs
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -22,11 +23,6 @@ inductive KT where
   | .node k l r =>
     cond (Nat.blt y k) (.node k (l.ins y) r)
       (cond (Nat.blt k y) (.node k l (r.ins y)) (.node k l r))
-
-theorem blt_false {a b : Nat} (h : ¬ a < b) : Nat.blt a b = false := by
-  cases e : Nat.blt a b
-  · rfl
-  · exact absurd (Nat.blt_eq.mp e) h
 
 theorem KT.mem_ins (x y : Nat) : ∀ t : KT, (t.ins y).mem x = (x == y || t.mem x)
   | .leaf => by

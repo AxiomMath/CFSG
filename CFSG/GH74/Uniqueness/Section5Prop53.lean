@@ -13,15 +13,15 @@ variable {X : Type} [Group X] [Finite X] {Z : Set X} {M : Subgroup X}
 omit [Finite X] in
 theorem IsMaxFixingThree.map_conjugate {p : ℕ} {P : Subgroup X} (hP : IsMaxFixingThree M p P)
     (g : X) : IsMaxFixingThree M p (conjugate P g) := by
-  refine ⟨⟨isPGroup_conjugate hP.1.1 g, by rw [ncard_omegaFix_conjugate]; exact hP.1.2⟩,
+  refine ⟨⟨GLS.C3.Layer1.Back.isPGroup_conjugate' hP.1.1 g, by rw [ncard_omegaFix_conjugate]; exact hP.1.2⟩,
     fun Q hQ hle => ?_⟩
   have hQ' : IsPGroup p (conjugate Q g⁻¹) ∧
       3 ≤ (omegaFix M ((conjugate Q g⁻¹ : Subgroup X) : Set X)).ncard :=
-    ⟨isPGroup_conjugate hQ.1 g⁻¹, by rw [ncard_omegaFix_conjugate]; exact hQ.2⟩
+    ⟨GLS.C3.Layer1.Back.isPGroup_conjugate' hQ.1 g⁻¹, by rw [ncard_omegaFix_conjugate]; exact hQ.2⟩
   have hle' : P ≤ conjugate Q g⁻¹ := by
-    have := conjugate_mono hle g⁻¹
-    rwa [conjugate_conjugate_inv] at this
-  have := conjugate_mono (hP.2 hQ' hle') g
+    have := GLS.C3.Layer1.Back.conjugate_le_conjugate' hle g⁻¹
+    rwa [Quasithin.H13.conjugate_conjugate_inv'] at this
+  have := GLS.C3.Layer1.Back.conjugate_le_conjugate' (hP.2 hQ' hle') g
   rwa [conjugate_inv_conjugate] at this
 
 theorem IsProductDisconnected.lemma55_maxFixingThree (hZ : IsInvariantInvolutionSet Z)
@@ -66,7 +66,7 @@ theorem IsProductDisconnected.prop53_key (hZ : IsInvariantInvolutionSet Z)
   have : Fact p.Prime := ⟨hp⟩
   by_contra hPM
   have hPp := hP.1.1
-  have hPodd := odd_card_of_isPGroup hp hp2 hPp
+  have hPodd := odd_card_of_pgroup_ne_two hp hp2 hPp
   set N := normalizer (P : Set X) with hN
   have hz2 : z * z = 1 := hZ.mul_self_eq_one hz
   have hrank : Open.pRank 2 (zHull Z N) ≤ 1 := by
@@ -110,9 +110,9 @@ theorem IsProductDisconnected.prop53_key (hZ : IsInvariantInvolutionSet Z)
   have hvN : v ∈ N := N.mul_mem (N.mul_mem (N.inv_mem hwN) hzN) hwN
   have hv2 : v * v = 1 := hZ.mul_self_eq_one hvZ
   have hvB : v ∈ normalizer (B : Set X) := by
-    rw [← conjugate_eq_iff_mem_normalizer, ← hwB, conjugate_conjugate]
+    rw [← OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff, ← hwB, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
     have e : w * v = z * w := by rw [hv]; group
-    rw [e, ← conjugate_conjugate, conjugate_eq_iff_mem_normalizer.mpr hzQ₀]
+    rw [e, ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr hzQ₀]
   have hmodB : (omega M).ncard ≡ (omegaFix M (B : Set X)).ncard [MOD p] :=
     ncard_omega_modEq_ncard_omegaFix hp hBp
   have hB2 : 2 ≤ (omegaFix M (B : Set X)).ncard :=
@@ -149,7 +149,7 @@ theorem IsProductDisconnected.prop53_key (hZ : IsInvariantInvolutionSet Z)
     · exact hlv hμ
     · exact hno v hvZ hvN hμ
     · have : conjugate β v = l := by
-        rw [← hμ, conjugate_conjugate, hv2, conjugate_one]
+        rw [← hμ, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hv2, ComponentClassification.LiteratureLocal.conjugate_one']
       exact hno v hvZ hvN this
     · exact hlv hμ
   exact absurd hPA (not_lt_of_ge (hP.2 ⟨hAp, hA3⟩ hPA.le))
@@ -179,26 +179,26 @@ theorem IsProductDisconnected.prop53a (hZ : IsInvariantInvolutionSet Z)
   have hsβ : s ∈ β := (h.conjugate_eq_iff_mem hβ).mp hβs
   have hzM : g⁻¹ * s * g ∈ M := by
     have : g⁻¹ * s * g ∈ conjugate β g := by
-      rw [mem_conjugate_iff]
+      rw [Bender.mem_conjugate_iff_mul_inv]
       have e : g * (g⁻¹ * s * g) * g⁻¹ = s := by group
       rw [e]
       exact hsβ
     rwa [hg] at this
   have hzN : g⁻¹ * s * g ∈ normalizer (conjugate P g : Set X) := by
-    rw [normalizer_conjugate, mem_conjugate_iff]
+    rw [normalizer_conjugate, Bender.mem_conjugate_iff_mul_inv]
     have e : g * (g⁻¹ * s * g) * g⁻¹ = s := by group
     rw [e]
     exact hsN
   have hle := h.prop53_key hZ hp hp2 hmax' (hZ.2 s hs g) hzM hzN
   intro x hx
   have hx' : g⁻¹ * x * g ∈ conjugate P g := by
-    rw [mem_conjugate_iff]
+    rw [Bender.mem_conjugate_iff_mul_inv]
     have e : g * (g⁻¹ * x * g) * g⁻¹ = x := by group
     rw [e]
     exact hx
   have hβeq : β = conjugate M g⁻¹ := by
-    rw [← hg, conjugate_conjugate, mul_inv_cancel, conjugate_one]
-  rw [hβeq, mem_conjugate_iff]
+    rw [← hg, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel, ComponentClassification.LiteratureLocal.conjugate_one']
+  rw [hβeq, Bender.mem_conjugate_iff_mul_inv]
   have e : g⁻¹ * x * g⁻¹⁻¹ = g⁻¹ * x * g := by rw [inv_inv]
   rw [e]
   exact hle hx'
@@ -260,7 +260,7 @@ theorem normalizer_transitive_of_isMaxFixingThree
     omega
   intro γ₁ hγ₁ γ₂ hγ₂
   by_cases h12 : γ₁ = γ₂
-  · exact ⟨1, (normalizer (P : Set X)).one_mem, by rw [h12, conjugate_one]⟩
+  · exact ⟨1, (normalizer (P : Set X)).one_mem, by rw [h12, ComponentClassification.LiteratureLocal.conjugate_one']⟩
   · obtain ⟨δ₁, hδ₁, hδ₁γ⟩ := hex γ₁ hγ₁
     obtain ⟨δ₂, hδ₂, hδ₂γ⟩ := hex γ₂ hγ₂
     obtain ⟨f, hf1, -⟩ := h2 (hmem γ₁ hγ₁) (hmem δ₁ hδ₁) (hmem γ₂ hγ₂) (hmem δ₂ hδ₂)
@@ -291,9 +291,9 @@ theorem ZDSetup.prop53 (S : ZDSetup X Z M) :
   · exact (normalizer (P : Set X)).mul_mem
       ((normalizer (P : Set X)).mul_mem ((normalizer (P : Set X)).inv_mem hnN) hsN) hnN
   · have e : conjugate γ (n⁻¹ * s * n) = conjugate (conjugate (conjugate γ n⁻¹) s) n := by
-      rw [conjugate_conjugate, conjugate_conjugate, mul_assoc]
+      rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_assoc]
     have h1 : conjugate γ n⁻¹ = γ₀ := by
-      rw [← hn, conjugate_conjugate, mul_inv_cancel, conjugate_one]
+      rw [← hn, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel, ComponentClassification.LiteratureLocal.conjugate_one']
     rw [e, h1, hsγ₀, hn]
 
 end CFSG.GH74.Uniqueness

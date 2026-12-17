@@ -10,7 +10,6 @@ namespace CFSG.RankThree.PartOne.SEITZ2
 
 open Matrix QuadraticMap CFSG.ComponentClassification.CatalogueBOrthogonalSemilinear
   CFSG.RankThree.PartOne.KCOrthComm CFSG.RankThree.Classical2 CFSG.ClassicalGroups.Orthogonal
-open CFSG.ComponentClassification.CatalogueBOrthogonalFixedTransfer (matrixLinearEquiv_scalar)
 open CFSG.ComponentClassification.CatalogueBHigherLinearField (glFieldAut)
 
 section Proj
@@ -74,7 +73,7 @@ theorem exists_isometry_projLin_conj [Finite K] (hQ : (polarBilin Q).Nondegenera
   have hG₀ : s * L ∈ matrixIsometries Q := by
     rw [mem_matrixIsometries_iff]
     intro v
-    rw [matrixLinearEquiv_mul, mul_apply_eq_comp, hs, matrixLinearEquiv_scalar,
+    rw [matrixLinearEquiv_mul, mul_apply_eq_comp, hs, ComponentClassification.CatalogueBOrthogonalPointData.scalarMatrixLinearEquiv,
       QuadraticMap.map_smul, smul_eq_mul]
     change r * r * Q (L.val *ᵥ v) = Q v
     rw [hmu' v, ← mul_assoc, ← hr2]

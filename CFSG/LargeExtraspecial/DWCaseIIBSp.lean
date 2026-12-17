@@ -3,6 +3,7 @@ module
 public import CFSG.LargeExtraspecial.DWCaseIIBBound
 public import CFSG.LargeExtraspecial.DWCaseIIBConfig
 public import CFSG.ClassicalGroups.Alternating.Generation
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -60,7 +61,7 @@ theorem spConfig_of_hyp (h1 : 1 ≤ S.width) {g : G} (hxA : g * S.z * g⁻¹ ∈
       push Not at hc
       obtain ⟨hc0, ha0⟩ := hc
       have hc1 : c = 1 := by
-        rcases zmod2_dichotomy c with h | h
+        rcases zmod2_cases c with h | h
         · exact absurd h hc0
         · exact h
       subst hc1

@@ -10,6 +10,8 @@ public import CFSG.RankThree.PartTwo.Sec4.Census.Item44Gaps
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44Linear
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
 import CFSG.LocalAnalysis.SectionRank.SubgroupRank
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LocalAnalysis.SectionRank.GroupRankTransport
 
 public section
 
@@ -62,7 +64,7 @@ theorem twoRank_le_three {G : Type*} [Group G] [Finite G]
   obtain ⟨E, -, hE, hEcard⟩ :=
     CFSG.SectionRank.exists_pRank (by norm_num : 1 < 2) (⊤ : Subgroup G)
   set n := CFSG.Open.pRank 2 (⊤ : Subgroup G) with hn
-  obtain ⟨eE⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2) (W := E)
+  obtain ⟨eE⟩ := nonempty_mulEquiv_of_elementary (p := 2) (W := E)
     (fun a b => hE.1.is_comm.comm a b) (fun a => Subtype.ext (hE.2 a a.2)) hEcard
   set ι : Multiplicative (Fin n → ZMod 2) →* G := E.subtype.comp eE.symm.toMonoidHom with hιdef
   have hι : Function.Injective ι := Subtype.val_injective.comp eE.symm.injective
@@ -117,7 +119,7 @@ theorem twoRank_le_three {G : Type*} [Group G] [Finite G]
         _ = ι a * c := by group
     have h1 := pRank_le_localRank_of_centralizes hp.out (by omega) ht hC
     have h2 := hlocal p hp.out hp3
-    rw [← CFSG.RankThree.PartTwo.pRank_congr_mulEquiv hp.out.one_lt
+    rw [← ComponentClassification.UnbalancedLayer.pRank_eq_of_mulEquiv hp.out.one_lt
       (C.equivMapOfInjective D.subtype D.subtype_injective)] at h1
     omega
   have hA : Nat.card (Multiplicative (Fin n → ZMod 2)) = 2 ^ n := by

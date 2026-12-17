@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.McLThree
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.ONThree
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.McL
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416SporAutSylow
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -29,7 +30,7 @@ theorem srow_three_of_perm {name : TauCeti.SporadicName} {n : ℕ}
   have : Finite G := Finite.of_equiv _ b.toEquiv
   have hcG : Nat.card G = Nat.card ↥P := (Nat.card_congr b.toEquiv).symm
   have hnc : ∃ a c : G, a * c ≠ c * a :=
-    CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple (by rw [hcG]; exact hcard)
+    RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card (by rw [hcG]; exact hcard)
   refine srow_of_model hOut (MulEquiv.refl _) hnc fun x hx => scompOK_of_solvable Nat.prime_three
     (CFSG.GroupTheory.groups_order_below_sixty_solvable ?_)
   rw [KDSpor.card_centralizer_of_model b x]
@@ -95,13 +96,13 @@ theorem srow_ON_three
     (hb : CFSG.HardMathSupport.Solomon.Coordinator.LieOrderBridge) :
     SRow .ONan 3 := by
   have hc : Nat.card (CFSG.Blueprint.NativeSporadic.Carrier .ONan) = 460815505920 :=
-    CFSG.Sporadic.ON.card_ON
+    CFSG.Sporadic.ON.card_ON_eq
   have : Finite (CFSG.Blueprint.NativeSporadic.Carrier .ONan) :=
     Finite.of_equiv _ CFSG.ONSchreier.onEquivPv.symm.toEquiv
   have : IsSimpleGroup (CFSG.Blueprint.NativeSporadic.Carrier .ONan) :=
     CFSG.Sporadic.ON.isSimpleGroup_ON
   exact srow_of_centShape hOut (hbr .ONan).some
-    (CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple (by rw [hc]; norm_num))
+    (RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card (by rw [hc]; norm_num))
     Nat.prime_three (by norm_num)
     (CFSG.HardMathSupport.Dickson.I271.CentShape.of_centShapeRk
       CFSG.HardMathSupport.Dickson.I271.onThree_centShapeRk)
@@ -120,7 +121,7 @@ theorem srow_McL_three
   have hsh := CFSG.HardMathSupport.Dickson.I271.mcl_constrainedShape_three
     CFSG.HardMathSupport.Timmesfeld.SporadicBalance.oPrimeCoreTrivialAt_McL
   exact srow_of_centShape (Good := fun _ _ => False) hOut (hbr .McL).some
-    (CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple (by rw [hc]; norm_num))
+    (RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card (by rw [hc]; norm_num))
     Nat.prime_three (by norm_num) (fun k hk1 hk3 => Or.inl (hsh k hk1 hk3))
     fun _ _ h => h.elim
 

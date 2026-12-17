@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp25X0
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp25Nine
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDiscPf10U1
 public import CFSG.ClassicalInvolution.Asc77.AscCX9Q
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -19,8 +21,7 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
   CFSG.ClassicalInvolution.Q8P.Asc77 CFSG.ClassicalInvolution.Asc77.ExactLayer
   CFSG.ClassicalInvolution.Balance CFSG.ClassicalInvolution.Balance.Bootstrap
   CFSG.Assembly.LowTwoRank CFSG.ClassicalInvolution.Q3.PhilipHall.Frame
-open CFSG.ClassicalInvolution.Asc77.CX (eq_one_or_eq_of_mem_zpowers closure_pair_le
-  mem_centralizer_pair_iff)
+open CFSG.ClassicalInvolution.Asc77.CX (closure_pair_le mem_centralizer_pair_iff)
 
 
 section Act
@@ -174,7 +175,7 @@ theorem good_iff_actW (hLF : LayerFacts hyp hw) (hwA : w ∈ cA S R R') (hxA : x
       exact hgood
     have hpow : ∀ e (he : e ∈ F), actOf hyp hw ⟨e, hFb he⟩ = 1 ∨
         actOf hyp hw ⟨e, hFb he⟩ = actOf hyp hw ⟨x, hx⟩ := fun e he =>
-      eq_one_or_eq_of_mem_zpowers hβ2 (actW_mem_zpowers hΩ hc2 hx he (hFb he))
+      eq_one_or_eq_of_mem_zpowers_of_mul_self hβ2 (actW_mem_zpowers hΩ hc2 hx he (hFb he))
     by_cases hβ1 : actOf hyp hw ⟨x, hx⟩ = 1
     · refine not_mem_zStarOf_of_layerAut_trivial hF2 hFY hzF hzY hz2 hz1 hLF.center ?_ hgoodF
       intro e he y
@@ -185,7 +186,7 @@ theorem good_iff_actW (hLF : LayerFacts hyp hw) (hwA : w ∈ cA S R R') (hxA : x
       have h2 := congrArg (fun φ => φ y) h1
       simpa [actOf_apply] using h2
     · obtain ⟨xb, hxbfix, hxbz, hxbc⟩ := hLF.refl x hxA hx hβ1 hβz
-      refine not_mem_zStarOf_of_fix_of_normalizes hF2 hFY hzY hz2 (x := xb) ?_ hxbz hxbc hgoodF
+      refine CX.not_mem_zStarOf_of_fix_of_normalizes hF2 hFY hzY hz2 (x := xb) ?_ hxbz hxbc hgoodF
       intro e he
       rcases hpow e he with h | h
       · have h2 := congrArg (fun φ => φ xb) h
@@ -230,7 +231,7 @@ theorem not_good_and_good (hLF : LayerFacts hyp hw) (hwA : w ∈ cA S R R') (hxA
       ↥(TwinDisc.coreLayer Ω w) ⧸ classicalInvolutionOddCore ↥(TwinDisc.coreLayer Ω w)) with hc
     calc c = c⁻¹ * (c * c) := by group
       _ = 1 := by rw [e₂, inv_mul_cancel]
-  exact conj_ne_one_of_center_eq_bot hLF.center (mk_ne_one_of_involution hzY hz2 hz1) h1
+  exact conj_ne_one_of_center_eq_bot hLF.center (FrameAEmptyPf.mk_ne_one_of_mul_self hzY hz2 hz1) h1
 
 end Facts
 

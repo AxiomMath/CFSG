@@ -26,10 +26,6 @@ theorem isElementaryAbelian_subgroupOf {p : ℕ} [Fact p.Prime] {H K : Subgroup 
     have := CFSG.elemPow_eq_one_of_isElementaryAbelian (p := p) (A := H) (x.1.1 : G) x.2
     simpa using this
 
-theorem card_subgroupOf {H K : Subgroup G} (hHK : H ≤ K) :
-    Nat.card ↥(H.subgroupOf K) = Nat.card ↥H :=
-  Nat.card_congr (Subgroup.subgroupOfEquivOfLe hHK).toEquiv
-
 theorem normalizer_subgroupOf_le {M₀ N : Subgroup G} {B : Subgroup ↥M₀}
     (hB : Subgroup.normalizer ((B.map M₀.subtype : Subgroup G) : Set G) ≤ N) :
     Subgroup.normalizer (B : Set ↥M₀) ≤ N.subgroupOf M₀ := by

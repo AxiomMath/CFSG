@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieClOGenFix
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieClSpField
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneOSplitCore
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.CharacterTheory.Semidihedral.Principal.FieldFactorOneFixedCoreSupport
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -49,7 +52,7 @@ theorem ClO.split_core_gen (hK : ringChar K ≠ 2) {w : Fin d → K} (hw : ∀ i
     rw [hHeq]; exact oBlock_le hw I
   set D := g.val.left with hD
   set τ := g.val.right with hτ
-  have hodd := ClSp.odd_orderOf_of_mem hRodd hy
+  have hodd := ABGTheoremB.odd_orderOf_of_mem hRodd hy
   have hτm : τ ^ orderOf (oκ _ g) = 1 := hker.right_pow_eq_one (pow_orderOf_eq_one _)
   have hfix' : ∀ X : GL (Fin d) K, X ∈ oBlock K hw I →
       (D : Matrix (Fin d) (Fin d) K) * (X : Matrix (Fin d) (Fin d) K).map τ *
@@ -131,7 +134,7 @@ theorem ClO.eq_one_of_iso (hK : ringChar K ≠ 2) {w : Fin d → K} (hw : ∀ i,
     (hτ : g.val.right = 1)
     (hdiag : ∀ x y, x ≠ y → (g.val.left : Matrix (Fin d) (Fin d) K) x y = 0) :
     oκ _ g = 1 :=
-  eq_one_of_odd_of_sq hodd
+  OddStandard.AltStdSec.eq_one_of_odd_of_sq hodd
     (kappa_sq_eq_one_of_diag (Ring.two_ne_zero hK) hw hτ hdiag)
 
 end CFSG.ComponentClassification.Foote5.OddLieCore

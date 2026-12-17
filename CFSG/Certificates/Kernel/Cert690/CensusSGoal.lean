@@ -2,6 +2,8 @@ module
 
 public import CFSG.Certificates.Kernel.Cert690.CensusSGlue
 public import CFSG.GF2Type.Smith1979W3.Cert690.SoundFB2
+import CFSG.Batteries.Data.List.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -139,7 +141,7 @@ theorem exists_spanS : ∀ (V W : List ℕ) (Sp : Submodule (ZMod 2) V₀),
     rw [Submodule.mem_span_singleton] at hb
     obtain ⟨k, rfl⟩ := hb
     obtain ⟨x, hx, rfl⟩ := hW a ha
-    rcases zmod2_eq_zero_or_eq_one k with rfl | rfl
+    rcases zmod2_cases k with rfl | rfl
     · rw [zero_smul, add_zero]
       exact ⟨x, List.mem_append_left _ hx, rfl⟩
     · rw [one_smul]
@@ -186,7 +188,7 @@ theorem not_irreducibleSub_of_span {gens V : List ℕ} {v : ℕ} (hv0 : 0 < v) (
     refine vec_mem_of_spanS V [0] hVW ?_
     intro w hw
     rw [List.mem_singleton] at hw
-    rw [hw, vec_zero]
+    rw [hw, LocalAnalysis.UniquenessCase.PartTwo.s16c1_vec_zero]
     exact W.zero_mem
   have hgen : ∀ g ∈ {g : V₀ ≃ₗ[ZMod 2] V₀ | ∃ m ∈ gens, Code.HasCode (g : V₀ →ₗ[ZMod 2] V₀) m},
       ∀ w ∈ W, g w ∈ W := by
@@ -205,12 +207,12 @@ theorem not_irreducibleSub_of_span {gens V : List ℕ} {v : ℕ} (hv0 : 0 < v) (
       exact W.smul_mem c hx
   rcases hirr W (invariant_of_closure hgen) with hbot | htop
   · have h1 := hmem v hvW
-    rw [hbot, Submodule.mem_bot, ← vec_zero] at h1
-    exact absurd (vec_injective_of_lt hv (by norm_num) h1) (by omega)
+    rw [hbot, Submodule.mem_bot, ← LocalAnalysis.UniquenessCase.PartTwo.s16c1_vec_zero] at h1
+    exact absurd (LocalAnalysis.UniquenessCase.PartTwo.s16c1cE_vec_inj hv (by norm_num) h1) (by omega)
   · have hcov := exists_spanS V [0] ⊥ (by
       intro y hy
       rw [Submodule.mem_bot] at hy
-      exact ⟨0, List.mem_singleton_self 0, by rw [hy, vec_zero]⟩)
+      exact ⟨0, List.mem_singleton_self 0, by rw [hy, LocalAnalysis.UniquenessCase.PartTwo.s16c1_vec_zero]⟩)
     have hsub : (Set.univ : Set V₀) ⊆ ↑((spanS V [0]).map Code.vec).toFinset := by
       intro y _
       have hy : y ∈ (⊥ : Submodule (ZMod 2) V₀) ⊔ W := by

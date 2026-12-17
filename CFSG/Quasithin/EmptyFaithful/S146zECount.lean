@@ -36,10 +36,10 @@ theorem asym_numerics {Z U UK Up X C A₁ D Dg : Subgroup G}
     (∀ e ∈ X, ∀ y ∈ Up, e * y * e⁻¹ * y⁻¹ ∈ Z) ∧ mIdx U D = 1 ∧ mIdx X Dg = 2 ∧
       ¬ X ≤ centralizerMod Z X UK := by
   classical
-  have hUp2 : IsPGroup 2 U := isPGroup_of_isElemAbelian hUab
-  have hXp2 : IsPGroup 2 X := isPGroup_of_isElemAbelian hXab
-  have hUc : ∀ x ∈ U, ∀ y ∈ U, x * y = y * x := fun x hx y hy => isElemAbelian_comm hUab hx hy
-  have hXc : ∀ x ∈ X, ∀ y ∈ X, x * y = y * x := fun x hx y hy => isElemAbelian_comm hXab hx hy
+  have hUp2 : IsPGroup 2 U := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hUab
+  have hXp2 : IsPGroup 2 X := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hXab
+  have hUc : ∀ x ∈ U, ∀ y ∈ U, x * y = y * x := fun x hx y hy => StandardType.a8nr_comm_of_mem hUab hx hy
+  have hXc : ∀ x ∈ X, ∀ y ∈ X, x * y = y * x := fun x hx y hy => StandardType.a8nr_comm_of_mem hXab hx hy
   set XK := centralizerMod Z X UK with hXK'
   set Xp := centralizerMod Z X Up with hXp'
   set CU := centralizerMod Z U X with hCU'

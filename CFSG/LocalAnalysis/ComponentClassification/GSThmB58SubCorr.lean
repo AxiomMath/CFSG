@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB58SubDefs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -13,13 +15,6 @@ open scoped commutatorElement
 namespace SubCorrAux
 
 variable {G : Type*} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem centralizer_singleton_subgroupOf {H : Subgroup G} {a : G} (ha : a ∈ H) :
-    centralizer ({(⟨a, ha⟩ : H)} : Set H) = (centralizer ({a} : Set G)).subgroupOf H := by
-  ext g
-  rw [mem_subgroupOf, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
-  exact ⟨fun hg => congrArg Subtype.val hg, fun hg => Subtype.ext hg⟩
 
 theorem isoCorrSub_subgroupOf {H J E L : Subgroup G} {a : G} (ha : a ∈ H) (hJ : J ≤ H)
     (hE : E ≤ H) (hL : L ≤ H) (hc : IsoCorrSub a J E L) :
@@ -44,7 +39,7 @@ theorem isoCorrSub_subgroupOf {H J E L : Subgroup G} {a : G} (ha : a ∈ H) (hJ 
       (le_sup_right.trans (hsup.le.trans hL)), hsup]
   · have h1 : L.subgroupOf H ⊓ (centralizer ({a} : Set G)).subgroupOf H =
         (L ⊓ centralizer ({a} : Set G)).subgroupOf H := (comap_inf _ _ _).symm
-    rw [hJE, centralizer_singleton_subgroupOf ha, h1, B5a.layerIn_subgroupOf (inf_le_left.trans hL),
+    rw [hJE, StandardType.SporadicShape.l937z_df_centralizer_singleton_subgroupOf ha, h1, B5a.layerIn_subgroupOf (inf_le_left.trans hL),
       hfix]
 
 end SubCorrAux
@@ -121,7 +116,7 @@ private theorem isoCorr_secBar_le (hc : h.SecCond y) (E' : Subgroup (h.secBar y)
         exact Nat.mul_lt_mul_of_pos_right hlt hB0pos
       exact lt_of_lt_of_le h1 hNEle
   obtain ⟨L, hLN, hLc, hLa, hsup, hfix⟩ := h.isoCorr_of_lt E hEP hcard
-  have hE2 : IsPGroup 2 E := (B5a.isPGroup_S h).to_le (hEP.trans inf_le_left)
+  have hE2 : IsPGroup 2 E := (isPGroup_S_aux h).to_le (hEP.trans inf_le_left)
   have hL0 : L ≤ h.secL0 y := Sub58.le_layerIn_centralizer_of_isPComponent hE2 hBE hEG hLN hLc
   have hLE : L ≤ centralizer (E : Set X) := by
     have h1 := LBalance.lBalancePLayer_normalizer_le_centralizer (p := 2) E hE2

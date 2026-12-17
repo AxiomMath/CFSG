@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148RH1L67
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowFOm8
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_2
 
 public section
 
@@ -314,13 +316,6 @@ end Om8Data
 
 open Om8Data
 
-theorem gf2_hbc : ∀ s : GaloisField 2 1, s ^ 2 + 1 * s + 1 ≠ 0 := by
-  intro s
-  rcases RonanK429F.gf2_eq_zero_or_one s with rfl | rfl
-  · simp
-  · rw [one_pow, one_mul, RonanK429F.gf2_one_add_one, zero_add]
-    exact one_ne_zero
-
 theorem card_om8 : Nat.card Om8 = 197406720 := RonanK429F.Om8.card_Om8 gf2_hbc
 
 instance : Finite Om8 := Nat.finite_of_card_ne_zero (by rw [card_om8]; norm_num)
@@ -352,7 +347,7 @@ theorem e27Move_om8 : E27Move Om8 := by
     (Item434Kit.isElemAbelian_baseA wreathFacts).2 _ (Item434Kit.vecElt_mem_baseA wreathFacts v)
   have hx1 : vecElt T v ≠ 1 := fun h => hv (Item434Kit.vecElt_injective wreathFacts
     (h.trans vecElt_zero.symm))
-  refine not_mem_zpowers_of_ne hx3 ?_ ?_ ?_
+  refine Sporadic.Recognition.LyonsSims.notMem_zpowers hx3 ?_ ?_ ?_
   · intro h
     apply hx1
     have h' : n * vecElt T v = 1 * n := by

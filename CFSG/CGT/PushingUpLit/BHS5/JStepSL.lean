@@ -3,6 +3,8 @@ module
 public import CFSG.CGT.PushingUpLit.BHS5.JSplit
 public import CFSG.CGT.PushingUpLit.BHS.TwoSixteenSL
 public import CFSG.CGT.PushingUpLit.BHS.ThreeSixC
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_10
 
 public section
 
@@ -35,7 +37,7 @@ theorem IsSLNatSection.eq_one_of_central {E : Subgroup (MulAut V)} {P Z : Subgro
     rw [← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext (hc y y.2)
-  rw [CFSG.Timmesfeld.RankOne.center_SL2_eq_bot] at hmem
+  rw [center_sl_eq_bot] at hmem
   have h1 : (⟨x, hx⟩ : ↥E) = 1 :=
     θ.injective ((Subgroup.mem_bot.1 hmem).trans (map_one θ).symm)
   exact congrArg Subtype.val h1
@@ -86,7 +88,7 @@ theorem mem_B_of_agree {E B X : Subgroup (MulAut V)} {W : Subgroup V}
     exact (Commute.zpow_right (show Commute b e from (hcomm b hb).symm) k).eq
   have hZE : B ⊔ Subgroup.zpowers e ≤ E :=
     sup_le hBE.1 ((Subgroup.zpowers_le).2 heE)
-  have hle := Glauberman.le_of_isSylowOf_of_le hBE (isPGroup_of_isElemAbelian2 hZ) le_sup_left hZE
+  have hle := Glauberman.le_of_isSylowOf_of_le hBE (ASVolI.burnsideKA_isPGroup_of_elemAbelian2 hZ) le_sup_left hZE
   exact hle (Subgroup.mem_sup_right (Subgroup.mem_zpowers e))
 
 theorem jSplit_sl (hV : ∀ v : V, v ^ 2 = 1) {n : ℕ} (hn : 2 ≤ n)
@@ -107,7 +109,7 @@ theorem jSplit_sl (hV : ∀ v : V, v ^ 2 = 1) {n : ℕ} (hn : 2 ≤ n)
     rw [hbot, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at this
     exact this
   obtain ⟨hXN, hXW, -, -, hidx⟩ := two_sixteen_sl hV hn hXoff hXP hEP hsub hnat hEX
-  have hXst : X ≤ stabSub (commV E) := hXN.trans (normalizer_commV_le_stabSub E)
+  have hXst : X ≤ stabSub (commV E) := hXN.trans (Quasithin.d321p_normalizer_le_stabSub_commV E)
   have hXst' : ∀ x ∈ X, ∀ w ∈ commV E, x w ∈ commV E := fun x hx w hw => (hXst hx w).2 hw
   have hdec : ∀ x ∈ X, ∃ b ∈ B, ∀ w ∈ commV E, x w = b w := by
     intro x hx

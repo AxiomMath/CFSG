@@ -40,7 +40,7 @@ theorem xMem_of_mem_omegaNbr_core (hL : TightLargeHypR r n Y R S t) {J : Subgrou
   have htu : t * u = u * t := Q3CL.T8.mul_comm_of_mem_omegaNbr hΩ ht hJ hu
   obtain ⟨hJΩ, -, T, hT, hTJ, hTN⟩ := hJ
   refine ⟨hJΩ, h.tight J hJΩ u hu (Subgroup.mem_centralizer_singleton_iff.mpr htu), T,
-    Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hJΩ hT hTJ, fun p hp => ?_⟩
+    Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hJΩ hT hTJ, fun p hp => ?_⟩
   have hpt : p * t * p⁻¹ = t := ht.conj_eq (mem_normalizer_iff_conjSub_eq.mp (hTN hp))
   calc p * t = (p * t * p⁻¹) * p := by group
     _ = t * p := by rw [hpt]

@@ -16,13 +16,6 @@ section Isometries
 
 variable {r ε : ℕ}
 
-theorem toLin_mem_sesqUnitaryGroup_iff_mem_hypUnitary (h : UnitaryFieldData p f K)
-    (g : GL (HypIndex r ε) K) :
-    Matrix.GeneralLinearGroup.toLin g ∈ sesqUnitaryGroup (hypForm h r ε) ↔
-      g ∈ hypUnitary h r ε := by
-  rw [mem_sesqUnitaryGroup, mem_hypUnitary, ← gramForm_isometry_iff]
-  simp only [Matrix.GeneralLinearGroup.coe_toLin, Matrix.mulVecLin_apply]
-
 theorem card_hypUnitary_eq (h : UnitaryFieldData p f K) :
     Nat.card (hypUnitary h r ε) = Nat.card (sesqUnitaryGroup (hypForm h r ε)) :=
   Nat.card_congr (Matrix.GeneralLinearGroup.toLin.toEquiv.subtypeEquiv fun g =>

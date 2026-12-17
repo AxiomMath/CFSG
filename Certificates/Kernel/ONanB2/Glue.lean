@@ -18,8 +18,6 @@ theorem b2_checks : Checks :=
   ⟨ck6149_fz, ck6149_r, ck6149_irred, ck6149_s, ck6149_t, ck6149_tcent, ck6149_y,
     ⟨_, ck6149_orbR⟩, ⟨_, ck6149_orbS⟩, ck6149_rs, ck6149_cs, ck6149_cent, ck6149_ord⟩
 
-theorem b2_facts : B2Facts := b2Facts_of b2_hyp b2_checks
-
 theorem b2_chain : B2Chain := b2Chain_of b2_hyp b2_checks
 
 end CertificateChecks.ONanB2

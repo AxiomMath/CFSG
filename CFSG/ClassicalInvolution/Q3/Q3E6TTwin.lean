@@ -154,10 +154,10 @@ theorem twin_partner_spin3 (hn : 5 ≤ n) (hodd : Odd (Nat.card F))
   refine ⟨conjSub g (twinR1 hirr hn4), conjSub_mem_fundamentalSubgroups hR₁mem g, ?_, ?_⟩
   · obtain ⟨W, hW⟩ := exists_standardPair_R0_R1 hirr hn4 h2
     rw [hg]
-    exact ⟨_, CFSG.ClassicalInvolution.ModelFacts.linearBlockStandardPair_map_conj hW g⟩
+    exact ⟨_, StandardType.ggLinearBlockPair_map_conj hW g⟩
   · obtain ⟨W, hW⟩ := exists_standardPair_R1_twin hirr hn4 h2
     rw [hR'eq]
-    exact ⟨_, CFSG.ClassicalInvolution.ModelFacts.linearBlockStandardPair_map_conj hW g⟩
+    exact ⟨_, StandardType.ggLinearBlockPair_map_conj hW g⟩
 
 end Twin
 

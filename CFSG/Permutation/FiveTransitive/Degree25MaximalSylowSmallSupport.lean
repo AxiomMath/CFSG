@@ -24,7 +24,7 @@ private theorem alternatingGroup_le_of_maximal_sylow_and_small_prime_element
       Nat.card S =
         p ^ (Nat.card (Equiv.Perm X)).factorization p)
     (w₀ : Equiv.Perm X) (hw₀order : orderOf w₀ = p)
-    (hw₀support : w₀.support.card ≤ 7) :
+    (hw₀support : w₀.supportFinset.card ≤ 7) :
     alternatingGroup X ≤ P := by
   classical
   let : Fact (Nat.Prime p) := ⟨hp⟩
@@ -82,12 +82,12 @@ private theorem alternatingGroup_le_of_maximal_sylow_and_small_prime_element
     rw [← hv]
     exact ((S : Subgroup P).subtype v).prop
   have hwSupport :
-      w.support.card = w₀.support.card := by
+      w.supportFinset.card = w₀.supportFinset.card := by
     change
-      (q⁻¹ * w₀ * (q⁻¹)⁻¹).support.card =
-        w₀.support.card
-    rw [Equiv.Perm.card_support_conj]
-  have hwSupportLe : w.support.card ≤ 7 := by
+      (q⁻¹ * w₀ * (q⁻¹)⁻¹).supportFinset.card =
+        w₀.supportFinset.card
+    rw [Equiv.Perm.card_supportFinset_conj]
+  have hwSupportLe : w.supportFinset.card ≤ 7 := by
     rwa [hwSupport]
   have hwNe : w ≠ 1 := by
     intro hw
@@ -123,15 +123,15 @@ theorem alternatingGroup_le_of_maximal_sylow_three
   let w₀ : Equiv.Perm X :=
     e.symm.permCongr
       (Fin.cycleRange 2 : Equiv.Perm (Fin 25))
-  have hw₀support : w₀.support.card = 3 := by
+  have hw₀support : w₀.supportFinset.card = 3 := by
     change
       (e.symm.permCongr
         (Fin.cycleRange 2 :
-          Equiv.Perm (Fin 25))).support.card = 3
+          Equiv.Perm (Fin 25))).supportFinset.card = 3
     rw [Degree20.card_support_permCongr,
-      Fin.isThreeCycle_cycleRange_two.card_support]
+      Fin.isThreeCycle_cycleRange_two.card_supportFinset]
   have hw₀three : w₀.IsThreeCycle :=
-    card_support_eq_three_iff.mp hw₀support
+    card_supportFinset_eq_three_iff.mp hw₀support
   exact
     alternatingGroup_le_of_maximal_sylow_and_small_prime_element
       X P hcard h5 (p := 3) (by norm_num) S hScard
@@ -157,14 +157,14 @@ theorem alternatingGroup_le_of_maximal_sylow_two
   let w₀ : Equiv.Perm X :=
     e.symm.permCongr
       (Equiv.swap (0 : Fin 25) 1)
-  have hw₀support : w₀.support.card = 2 := by
+  have hw₀support : w₀.supportFinset.card = 2 := by
     change
       (e.symm.permCongr
-        (Equiv.swap (0 : Fin 25) 1)).support.card = 2
+        (Equiv.swap (0 : Fin 25) 1)).supportFinset.card = 2
     rw [Degree20.card_support_permCongr,
-      Equiv.Perm.card_support_swap (by decide)]
+      Equiv.Perm.card_supportFinset_swap (by decide)]
   have hw₀swap : w₀.IsSwap :=
-    Equiv.Perm.card_support_eq_two.mp hw₀support
+    Equiv.Perm.card_supportFinset_eq_two.mp hw₀support
   exact
     alternatingGroup_le_of_maximal_sylow_and_small_prime_element
       X P hcard h5 (p := 2) (by norm_num) S hScard
@@ -191,7 +191,7 @@ theorem alternatingGroup_le_of_maximal_sylow_five
     Fin.cycleRange 4
   let w₀ : Equiv.Perm X :=
     e.symm.permCongr v
-  have hvSupport : v.support.card = 5 := by
+  have hvSupport : v.supportFinset.card = 5 := by
     decide
   have hvCycle : v.IsCycle := by
     exact Fin.isCycle_cycleRange (by decide)
@@ -199,8 +199,8 @@ theorem alternatingGroup_le_of_maximal_sylow_five
     rw [hvCycle.orderOf, hvSupport]
   have hw₀order : orderOf w₀ = 5 := by
     exact (e.symm.permCongrHom.orderOf_eq v).trans hvOrder
-  have hw₀support : w₀.support.card ≤ 7 := by
-    change (e.symm.permCongr v).support.card ≤ 7
+  have hw₀support : w₀.supportFinset.card ≤ 7 := by
+    change (e.symm.permCongr v).supportFinset.card ≤ 7
     rw [Degree20.card_support_permCongr, hvSupport]
     omega
   exact

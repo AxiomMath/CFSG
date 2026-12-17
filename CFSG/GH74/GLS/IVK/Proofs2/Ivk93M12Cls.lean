@@ -28,10 +28,4 @@ theorem m12_three_involutions
       · exact Or.inr (Or.inl (h1.symm.trans h3))
     · exact Or.inl (h1.symm.trans h2)
 
-theorem isConj_of_equiv' {A B : Type*} [Group A] [Group B] (φ : A ≃* B) {x y : A}
-    (h : IsConj (φ x) (φ y)) : IsConj x y := by
-  obtain ⟨c, hc⟩ := isConj_iff.1 h
-  refine isConj_iff.2 ⟨φ.symm c, φ.injective ?_⟩
-  simpa [map_mul, map_inv] using hc
-
 end CFSG.GH74.GLS.IVK.Proofs2.Ivk93M12

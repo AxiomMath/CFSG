@@ -3,6 +3,14 @@ module
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs123a
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Claims11x
 public import CFSG.LocalAnalysis.ComponentClassification.OddSelector
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.GLTheoremB.UniqDefs_2
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.RankThree.PerfectCover.HopfFormula
 
 public section
 
@@ -40,24 +48,6 @@ theorem mem_fibre {π : K →* S} {τ : MulAut S} {x : K × K} :
     x ∈ fibre π τ ↔ τ (π x.1) = π x.2 :=
   Iff.rfl
 
-theorem commutator_self_le {G : Type*} [Group G] (H : Subgroup G) : ⁅H, H⁆ ≤ H :=
-  Subgroup.commutator_le.2 fun a ha b hb => by
-    rw [commutatorElement_def]
-    exact H.mul_mem (H.mul_mem (H.mul_mem ha hb) (H.inv_mem ha)) (H.inv_mem hb)
-
-theorem commutatorElement_mul_central {G : Type*} [Group G] {a b c d : G}
-    (hc : c ∈ Subgroup.center G) (hd : d ∈ Subgroup.center G) : ⁅a * c, b * d⁆ = ⁅a, b⁆ := by
-  have hc' := Subgroup.mem_center_iff.1 hc
-  have hd' := Subgroup.mem_center_iff.1 hd
-  have e1 : c * (a * d * b * a⁻¹) * c⁻¹ = a * d * b * a⁻¹ := by
-    rw [← hc' (a * d * b * a⁻¹)]; group
-  have e2 : d * (b * a⁻¹ * b⁻¹) * d⁻¹ = b * a⁻¹ * b⁻¹ := by
-    rw [← hd' (b * a⁻¹ * b⁻¹)]; group
-  calc ⁅a * c, b * d⁆ = c * (a * d * b * a⁻¹) * c⁻¹ * (b⁻¹ * d⁻¹) := by
-        rw [commutatorElement_def, hc' a, hd' b]; group
-    _ = a * (d * (b * a⁻¹ * b⁻¹) * d⁻¹) := by rw [e1]; group
-    _ = ⁅a, b⁆ := by rw [e2, commutatorElement_def]; group
-
 variable [Finite K] [Finite S] [Group.IsPerfect S]
 
 theorem exists_lift (hK : commutator K = ⊤) (π : K →* S) (hπ : Function.Surjective π)
@@ -91,7 +81,7 @@ theorem exists_lift (hK : commutator K = ⊤) (π : K →* S) (hπ : Function.Su
     rw [hP', Subgroup.map_commutator, hP1, ← _root_.commutator_def, hK]
   have hP'2 : P'.map (MonoidHom.snd K K) = ⊤ := by
     rw [hP', Subgroup.map_commutator, hP2, ← _root_.commutator_def, hK]
-  have hP'P : P' ≤ P := commutator_self_le P
+  have hP'P : P' ≤ P := Subgroup.commutator_le_self P
   have hPC : P ≤ P' ⊔ C := by
     intro x hx
     obtain ⟨y, hy, hyx⟩ : x.1 ∈ P'.map (MonoidHom.fst K K) := hP'1 ▸ Subgroup.mem_top x.1
@@ -109,7 +99,7 @@ theorem exists_lift (hK : commutator K = ⊤) (π : K →* S) (hπ : Function.Su
     rw [this]
     exact (P' ⊔ C).mul_mem (Subgroup.mem_sup_right hxy) (Subgroup.mem_sup_left hy)
   have hperf : ⁅P', P'⁆ = P' := by
-    refine le_antisymm (commutator_self_le P') ?_
+    refine le_antisymm (Subgroup.commutator_le_self P') ?_
     calc P' = ⁅P, P⁆ := rfl
       _ ≤ ⁅P' ⊔ C, P' ⊔ C⁆ := Subgroup.commutator_mono hPC hPC
       _ ≤ ⁅P', P'⁆ := by
@@ -118,7 +108,7 @@ theorem exists_lift (hK : commutator K = ⊤) (π : K →* S) (hπ : Function.Su
         rw [← SetLike.mem_coe, Subgroup.mul_normal] at ha hb
         obtain ⟨a₀, ha₀, c, hc, rfl⟩ := ha
         obtain ⟨b₀, hb₀, d, hd, rfl⟩ := hb
-        rw [commutatorElement_mul_central (hCcen hc) (hCcen hd)]
+        rw [commutatorElement_mul_center (hCcen hc) (hCcen hd)]
         exact Subgroup.commutator_mem_commutator ha₀ hb₀
   have : Group.IsPerfect ↥P' := by
     rw [Group.isPerfect_def]
@@ -292,11 +282,11 @@ theorem center_eq_bot_alt_two {p n : ℕ} (hq : CFSG.Open.IsQuasisimple K) (hp :
       omega
     interval_cases n <;> interval_cases p <;> simp_all (config := { decide := true })
   · have hz := card_center_dvd_hopf hK
-    rw [CFSG.Quasithin.H13.L3317.card_hopfMultiplier_congr θ,
+    rw [OddStandard.ONanRec.B2.card_hopfMultiplier_congr θ,
       CFSG.Alternating.Multipliers.card_hopfMultiplier_alternatingGroup h8] at hz
     by_contra hne
     have := SchurFacts.prime_dvd_card_of_isPGroup hp
-      (SchurFacts.isPGroup_center_of_glaPPrimeCore_eq_bot hp hO) hne
+      (HardMathSupport.Solomon.Coordinator.i271h_center_isPGroup hp hO) hne
     exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (this.trans hz))
 
 noncomputable def equivQuotCenter (hZ : Subgroup.center K = ⊥) : K ≃* K ⧸ Subgroup.center K :=
@@ -328,13 +318,7 @@ variable {X : Type} [Group X]
 
 theorem innerAut_normal : (innerAut X).Normal :=
   ⟨fun _ ⟨y, hy⟩ g => ⟨g y, by rw [← hy]; exact
-    (CFSG.RankThree.PartTwo.KFacts.mul_mulAutConj_mul_inv g y).symm⟩⟩
-
-theorem conj_injective_of_center (hZ : Subgroup.center X = ⊥) :
-    Function.Injective (MulAut.conj : X →* MulAut X) := by
-  refine (injective_iff_map_eq_one _).2 fun z hz => ?_
-  have := Lemma123.mem_center_of_conj_eq_one hz
-  rwa [hZ, Subgroup.mem_bot] at this
+    (Fischer.mul_conj_mul_inv g y).symm⟩⟩
 
 variable [Finite X]
 
@@ -342,7 +326,7 @@ theorem not_balanced_of_inv {p : ℕ} (hp : p.Prime) (hZ : Subgroup.center X = �
     (hx : orderOf x = p) {t : MulAut X} (ht2 : t * t = 1) (ht1 : t ≠ 1) (htx : t x = x)
     (hC : ∀ z : X, z * x = x * z → t z = z) : ¬ IsLocallyOTwoBalancedWrtP p 1 X := by
   classical
-  have hinj := conj_injective_of_center hZ
+  have hinj := conj_inj_of_center_bot hZ
   have := innerAut_normal (X := X)
   set d : MulAut X := MulAut.conj x with hd
   have hdo : orderOf d = p := by rw [hd, orderOf_injective _ hinj x]; exact hx
@@ -351,7 +335,7 @@ theorem not_balanced_of_inv {p : ℕ} (hp : p.Prime) (hZ : Subgroup.center X = �
   have hstab : T ≤ MulAction.stabilizer (MulAut X) x :=
     Subgroup.zpowers_le.2 (MulAction.mem_stabilizer_iff.2 htx)
   have htd : t * d = d * t := by
-    have hb := CFSG.RankThree.PartTwo.KFacts.mul_mulAutConj_mul_inv t x
+    have hb := Fischer.mul_conj_mul_inv t x
     rw [htx] at hb
     calc t * d = t * d * t⁻¹ * t := by group
       _ = d * t := by rw [hb]
@@ -360,7 +344,7 @@ theorem not_balanced_of_inv {p : ℕ} (hp : p.Prime) (hZ : Subgroup.center X = �
     rw [hT, Subgroup.zpowers_le]
     exact ⟨le_sup_right (a := innerAut X) (Subgroup.mem_zpowers t),
       Subgroup.mem_centralizer_singleton_iff.2 htd⟩
-  have hT2 : IsPGroup 2 T := l119_isPGroup_zpowers (by rw [sq]; exact ht2)
+  have hT2 : IsPGroup 2 T := ggIsPGroup_zpowers (by rw [sq]; exact ht2)
   have hnorm : H ⊓ Subgroup.centralizer ({d} : Set (MulAut X)) ≤
       Subgroup.normalizer (T : Set (MulAut X)) := by
     rintro h ⟨hhH, hhC⟩
@@ -371,7 +355,7 @@ theorem not_balanced_of_inv {p : ℕ} (hp : p.Prime) (hZ : Subgroup.center X = �
     have hbx : b x = x := MulAction.mem_stabilizer_iff.1 (hstab hb)
     have hhx : (MulAut.conj z * b) x = x := by
       apply hinj
-      rw [← CFSG.RankThree.PartTwo.KFacts.mul_mulAutConj_mul_inv, ← hd, hhd]
+      rw [← Fischer.mul_conj_mul_inv, ← hd, hhd]
       group
     rw [MulAut.mul_apply, hbx, MulAut.conj_apply] at hhx
     have hz : z * x = x * z := by
@@ -379,7 +363,7 @@ theorem not_balanced_of_inv {p : ℕ} (hp : p.Prime) (hZ : Subgroup.center X = �
         _ = x * z := by rw [hhx]
     have htz : t z = z := hC z hz
     have hc1 : Commute (MulAut.conj z) t := by
-      have hb2 := CFSG.RankThree.PartTwo.KFacts.mul_mulAutConj_mul_inv t z
+      have hb2 := Fischer.mul_conj_mul_inv t z
       rw [htz] at hb2
       show MulAut.conj z * t = t * MulAut.conj z
       calc MulAut.conj z * t = t * MulAut.conj z * t⁻¹ * t := by rw [hb2]
@@ -388,7 +372,7 @@ theorem not_balanced_of_inv {p : ℕ} (hp : p.Prime) (hZ : Subgroup.center X = �
       obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
       exact (Commute.refl t).zpow_left j
     have hc : Commute (MulAut.conj z * b) t := hc1.mul_left hc2
-    refine Inputs123a.le_normalizer_of_conj (S := Subgroup.zpowers (MulAut.conj z * b))
+    refine le_normalizer_of_forall_conj (U := Subgroup.zpowers (MulAut.conj z * b))
       (fun g hg q hq => ?_) (Subgroup.mem_zpowers _)
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hg
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hq
@@ -435,11 +419,11 @@ theorem not_balanced_L34_core
   have hK : commutator K = ⊤ := hq.1
   obtain ⟨F, hF, hFfin, hF4, ⟨e⟩⟩ := hL
   have hM : Nat.card (hopfMultiplier (K ⧸ Subgroup.center K)) = 48 := by
-    rw [CFSG.Quasithin.H13.L3317.card_hopfMultiplier_congr e]
+    rw [OddStandard.ONanRec.B2.card_hopfMultiplier_congr e]
     exact CFSG.HardMathSupport.Solomon.Proving.card_hopfMultiplier_statedProj_three_four hF4
   have hz := card_center_dvd_hopf hK
   rw [hM] at hz
-  obtain ⟨j, hj⟩ := (SchurFacts.isPGroup_center_of_glaPPrimeCore_eq_bot Nat.prime_three hO).exists_card_eq
+  obtain ⟨j, hj⟩ := (HardMathSupport.Solomon.Coordinator.i271h_center_isPGroup Nat.prime_three hO).exists_card_eq
   have hj1 : j ≤ 1 := by
     by_contra h
     have : 3 ^ 2 ∣ 48 := (pow_dvd_pow 3 (by omega)).trans (hj ▸ hz)
@@ -491,7 +475,7 @@ theorem not_balanced_projectiveSL_two_seven (hF : Nat.card F = 7) :
   have : Finite F := Nat.finite_of_card_ne_zero (by rw [hF]; norm_num)
   have h7 : (7 : F) = 0 := by
     have := Fintype.ofFinite F
-    have h := FiniteField.cast_card_eq_zero F
+    have h := Nat.cast_card_eq_zero F
     rw [Fintype.card_eq_nat_card, hF] at h
     exact_mod_cast h
   have h1 : (1 : F) ≠ 0 := one_ne_zero
@@ -670,11 +654,6 @@ theorem isometry_of_mem_isometryCore {Q : (J → ZMod 2) → ZMod 2} {g : GL J (
   have hle : CFSG.MatrixModel.isometryCore Q ≤ S := (Subgroup.closure_le S).2 fun g hg => hg
   exact hle hg v
 
-theorem gl_ext_mulVec {g g' : GL J (ZMod 2)}
-    (h : ∀ v, (g : Matrix J J (ZMod 2)) *ᵥ v = (g' : Matrix J J (ZMod 2)) *ᵥ v) : g = g' :=
-  Units.ext (Matrix.toLin'.injective (LinearMap.ext fun v => by
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply]; exact h v))
-
 @[expose] noncomputable def swapLin (ja jb : J) : (J → ZMod 2) →ₗ[ZMod 2] (J → ZMod 2) :=
   LinearMap.funLeft (ZMod 2) (ZMod 2) (Equiv.swap ja jb)
 
@@ -731,21 +710,14 @@ theorem swapGL_inv_mulVec (ja jb : J) (v : J → ZMod 2) :
   LinearMap.toMatrix'_mulVec _ _
 
 theorem swapGL_mul_self (ja jb : J) : swapGL ja jb * swapGL ja jb = 1 :=
-  gl_ext_mulVec fun v => by
+  Quasithin.MS93.S6B.gl_ext fun v => by
     rw [Units.val_mul, ← mulVec_mulVec, swapGL_mulVec, swapGL_mulVec, swapLin_swapLin,
       Units.val_one, one_mulVec]
 
-theorem conj_mem_commutator {G : Type*} [Group G] {I : Subgroup G} {g ω : G} (hg : g ∈ I)
-    (hω : ω ∈ ⁅I, I⁆) : g * ω * g⁻¹ ∈ ⁅I, I⁆ := by
-  rw [← Subgroup.map_subtype_commutator] at hω ⊢
-  obtain ⟨ω', hω', rfl⟩ := hω
-  have : (_root_.commutator ↥I).Normal := inferInstance
-  exact ⟨⟨g, hg⟩ * ω' * ⟨g, hg⟩⁻¹, this.conj_mem ω' hω' ⟨g, hg⟩, by simp⟩
-
 @[expose] noncomputable def conjOmega {G : Type*} [Group G] {I : Subgroup G} {g : G} (hg : g ∈ I) :
     MulAut ↥⁅I, I⁆ where
-  toFun ω := ⟨g * ω * g⁻¹, conj_mem_commutator hg ω.2⟩
-  invFun ω := ⟨g⁻¹ * ω * g, by simpa using conj_mem_commutator (I.inv_mem hg) ω.2⟩
+  toFun ω := ⟨g * ω * g⁻¹, conj_mem_commutator_self hg ω.2⟩
+  invFun ω := ⟨g⁻¹ * ω * g, by simpa using conj_mem_commutator_self (I.inv_mem hg) ω.2⟩
   left_inv ω := Subtype.ext (by simp [mul_assoc])
   right_inv ω := Subtype.ext (by simp [mul_assoc])
   map_mul' a b := Subtype.ext (by simp only [Subgroup.coe_mul]; group)
@@ -795,11 +767,11 @@ theorem commute_swap_of_commute (h : HypExt E R P) {Q' : (J → ZMod 2) → ZMod
       intro u hu
       apply hfpf
       have : (A : Matrix I I (ZMod 2)) *ᵥ u - u = 0 := by
-        simpa [Matrix.toLin'_apply] using hu
+        simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using hu
       exact sub_eq_zero.1 this
     obtain ⟨u, hu⟩ := (LinearMap.injective_iff_surjective.1 hinj) w
     have hu' : (A : Matrix I I (ZMod 2)) *ᵥ u - u = w := by
-      simpa [Matrix.toLin'_apply] using hu
+      simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using hu
     have hEw : E w = X *ᵥ E u - E u := by
       rw [hX, h.RE, h.PE, add_zero, ← hu', map_sub]
     rw [hEw, mulVec_sub, hMX, map_sub, hX, map_add, h.PE, zero_add, h.PP, sub_self]
@@ -871,7 +843,7 @@ theorem commute_swap_of_commute (h : HypExt E R P) {Q' : (J → ZMod 2) → ZMod
     conv_lhs => rw [hdecomp v]
     rw [map_add, map_add, map_smul, map_smul, swapLin_of_vanish (hEva _).1 (hEva _).2]
     simp only [a, b, swapLin_single_left, swapLin_single_right]
-  refine gl_ext_mulVec fun v => ?_
+  refine Quasithin.MS93.S6B.gl_ext fun v => ?_
   rw [Units.val_mul, Units.val_mul, ← mulVec_mulVec, ← mulVec_mulVec, swapGL_mulVec,
     swapGL_mulVec, hsv v]
   conv_rhs => rw [hdecomp v]
@@ -926,7 +898,7 @@ theorem not_balanced_omega_ext (h : HypExt E R P) {Q : (I → ZMod 2) → ZMod 2
   have hxΩ : x ∈ ⁅Iso, Iso⁆ := map_commutator_le h hQ (Subgroup.mem_map_of_mem _ hA)
   have hxmv : ∀ v, (x : Matrix J J (ZMod 2)) *ᵥ v =
       E ((A : Matrix I I (ZMod 2)) *ᵥ R v) + P v := fun v => extMat_mulVec h _ v
-  have htx : t * x = x * t := gl_ext_mulVec fun v => by
+  have htx : t * x = x * t := Quasithin.MS93.S6B.gl_ext fun v => by
     rw [Units.val_mul, Units.val_mul, ← mulVec_mulVec, ← mulVec_mulVec, ht, swapGL_mulVec,
       swapGL_mulVec, hxmv, hxmv, map_add, swapLin_of_vanish (hEva _).1 (hEva _).2, hRt, hPt]
   have htt : t * t = 1 := swapGL_mul_self ja jb
@@ -960,7 +932,7 @@ theorem not_balanced_omega_ext (h : HypExt E R P) {Q : (I → ZMod 2) → ZMod 2
     intro z hz
     apply Subtype.ext
     rw [ht'apply]
-    have hzIso : (z : GL J (ZMod 2)) ∈ Iso := commutator_self_le Iso z.2
+    have hzIso : (z : GL J (ZMod 2)) ∈ Iso := Subgroup.commutator_le_self Iso z.2
     have hzx : (z : GL J (ZMod 2)) * x = x * z := congrArg Subtype.val hz
     have hc : (z : GL J (ZMod 2)) * t = t * z :=
       commute_swap_of_commute h hab hP hQP hfpf (isometry_of_mem_isometryCore hzIso) hzx
@@ -1298,10 +1270,6 @@ end OmegaInst
 
 section OmegaK
 
-theorem center_eq_bot_of_equiv {G H : Type*} [Group G] [Group H] (e : G ≃* H)
-    (hZ : Subgroup.center G = ⊥) : Subgroup.center H = ⊥ := by
-  rw [← Subgroup.map_center_eq e, hZ, Subgroup.map_bot]
-
 variable {K : Type} [Group K] [Finite K]
 
 theorem not_balanced_omega_core (hPi : InputPiCenter) (hq : CFSG.Open.IsQuasisimple K) {p : ℕ}
@@ -1316,7 +1284,7 @@ theorem not_balanced_omega_core (hPi : InputPiCenter) (hq : CFSG.Open.IsQuasisim
         rw [h, Subgroup.card_bot] at hZ3
         norm_num at hZ3
       have h3 := SchurFacts.prime_dvd_card_of_isPGroup hp
-        (SchurFacts.isPGroup_center_of_glaPPrimeCore_eq_bot hp hO) hne
+        (HardMathSupport.Solomon.Coordinator.i271h_center_isPGroup hp hO) hne
       rw [hZ3] at h3
       exact (Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).1 h3
     subst hp3
@@ -1330,13 +1298,13 @@ theorem not_balanced_omega_core (hPi : InputPiCenter) (hq : CFSG.Open.IsQuasisim
       obtain ⟨A, hA, hAp, hfpf⟩ := hfp
       have e' := (equivQuotCenter hZ).trans e
       rw [Inputs123a.isLocallyOTwoBalancedWrtP_congr e']
-      exact not_balanced_omega_plus hp hA hAp hfpf (center_eq_bot_of_equiv e' hZ)
+      exact not_balanced_omega_plus hp hA hAp hfpf (center_eq_bot_congr e' hZ)
     | false =>
       obtain ⟨e⟩ := hOm
       obtain ⟨A, hA, hAp, hfpf⟩ := hfp
       have e' := (equivQuotCenter hZ).trans e
       rw [Inputs123a.isLocallyOTwoBalancedWrtP_congr e']
-      exact not_balanced_omega_minus hp hA hAp hfpf (center_eq_bot_of_equiv e' hZ)
+      exact not_balanced_omega_minus hp hA hAp hfpf (center_eq_bot_congr e' hZ)
 
 end OmegaK
 
@@ -1380,7 +1348,7 @@ theorem lemma118Sub_of_inputs' (h111 : Prop111Statement) (h112 : Prop112Statemen
   have hKa : ∀ k ∈ K, a * k = k * a := fun k hk =>
     (Subgroup.mem_centralizer_iff.1 (hK.1 hk)) a (Set.mem_singleton a)
   have hQ1card : 3 < Nat.card Q₁ := by
-    obtain ⟨k₁, hk₁⟩ := exists_card_eq_pow (Lemma118T.isPGroup_of_isElemAbelian hT.Q₁ab)
+    obtain ⟨k₁, hk₁⟩ := exists_card_eq_pow (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hT.Q₁ab)
     have hr₁ : CFSG.Open.pRank 3 Q₁ = k₁ := Lemma118T.pRank_eq_of_isElemAbelian_card hT.Q₁ab hk₁
     have : k₁ = 3 := by rw [← hr₁, hT.Q₁rk, hn3]
     rw [hk₁, this]
@@ -1389,7 +1357,7 @@ theorem lemma118Sub_of_inputs' (h111 : Prop111Statement) (h112 : Prop112Statemen
     le_normalizer_of_rank hK hT.Q₁K hT.Q₁ab hQ1card hrk
   have hAN : A ≤ Subgroup.normalizer (K : Set G) := hACg.trans hCN
   have hAC : Nat.card ↥(A ⊓ centBar 3 ⊤ K) ≤ 3 :=
-    hrk _ (inf_centBar_top_le hACg) (isElemAbelian_mono hAel inf_le_left)
+    hrk _ (inf_centBar_top_le hACg) (RankFourTheoremC.crossRank_isElemAbelian_of_le hAel inf_le_left)
   have hAcard : 81 ≤ Nat.card A := by
     rw [l1110_card_eq_pow_pRank hAel]
     calc 81 = 3 ^ 4 := by norm_num
@@ -1406,15 +1374,15 @@ theorem lemma118Sub_of_inputs' (h111 : Prop111Statement) (h112 : Prop112Statemen
     rw [hbot] at hr2
     have h0 : CFSG.Open.pRank 3 (⊥ : Subgroup G) = 0 := by
       have := Lemma118T.pRank_eq_of_isElemAbelian_card (p := 3) (R := (⊥ : Subgroup G))
-        (isElemAbelian_mono hAel bot_le) (k := 0) (by simp)
+        (RankFourTheoremC.crossRank_isElemAbelian_of_le hAel bot_le) (k := 0) (by simp)
       exact this
     omega
   have htypes := (hI234 G 3 Nat.prime_three (by norm_num) (Cg a) K (E ⊓ A) hK
-    (inf_le_right.trans hACg) (inf_le_right.trans hAN) (isElemAbelian_mono hAel inf_le_right) hA0ne
+    (inf_le_right.trans hACg) (inf_le_right.trans hAN) (RankFourTheoremC.crossRank_isElemAbelian_of_le hAel inf_le_right) hA0ne
     hfaith n (by omega) (isAltType_quot_center hn (by omega)) hpn).2
   have hpieces : (⨆ (e : G) (_ : e ∈ E ⊓ A) (_ : e ≠ 1), Lemma123.Ke' 3 K e) ≤ M := by
     refine iSup₂_le fun e he => iSup_le fun he1 => ?_
-    have hsub : IsSubnormal (K ⊓ Cg e) (Cg a ⊓ Cg e) := isSubnormal_inf hK.2.1 _
+    have hsub : IsSubnormal (K ⊓ Cg e) (Cg a ⊓ Cg e) := IsSubnormal.inf hK.2.1 _
     have hcg2 : Subgroup.centralizer ({e, a} : Set G) = Cg a ⊓ Cg e := l119_cg2_eq a e
     refine sup_le ?_ ?_
     · have hcore : GLAPPrimeCoreOf 3 (K ⊓ Cg e) ≤ GLAPPrimeCoreOf 3 (Cg a ⊓ Cg e) :=
@@ -1470,7 +1438,7 @@ theorem prop1116_chev2_of_inputs' (hI33 : InputChevTwoOdd) (hschur : InputSchurF
     · refine Or.inl ⟨?_, hq5⟩
       obtain ⟨f⟩ := hA5
       rw [card_eq_card_quot_center hZ, Nat.card_congr f.toEquiv]
-      exact card_alt_five
+      exact card_alternatingGroup_fin_five
     · refine Or.inr ⟨?_, hq7⟩
       rw [card_eq_card_quot_center hZ]
       exact card_statedProj_two_seven hL7
@@ -1583,7 +1551,7 @@ theorem no_bad' {p m : ℕ} {B M E A : Subgroup G} {a : G} {K : Subgroup G}
   have hAcomm : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x := fun x hx y hy =>
     congrArg Subtype.val (hAel.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
   have hApow : ∀ x ∈ A, x ^ p = 1 := fun x hx => hAel.2 x hx
-  have hACg : A ≤ Cg a := le_cg_of_mem_elemAbelian hAel ha
+  have hACg : A ≤ Cg a := GLTheoremA.isElemAbelian_le_centralizer hAel ha
   set A0 : Subgroup G := E ⊓ A with hA0
   have hA0A : A0 ≤ A := inf_le_right
   have hA0C : A0 ≤ Cg a := hA0A.trans hACg
@@ -1676,7 +1644,7 @@ theorem no_bad' {p m : ℕ} {B M E A : Subgroup G} {a : G} {K : Subgroup G}
       rw [hzeq, map_one]
     have hzpow : (z : G) ^ p = 1 := hApow _ hzA.2
     have hzC : (z : G) ∈ Cg a := z.2
-    have hzp : IsPGroup p (Subgroup.zpowers (z : G)) := l119_isPGroup_zpowers hzpow
+    have hzp : IsPGroup p (Subgroup.zpowers (z : G)) := ggIsPGroup_zpowers hzpow
     have hbord : orderOf (QuotientGroup.mk' (GLAPPrimeCore p ↥(Cg a)) z) = p := by
       apply orderOf_eq_prime
       · rw [← map_pow]
@@ -1752,7 +1720,7 @@ theorem prop1117_of_inputs_fixed' (h112 : Prop112Statement) (h115 : Prop115State
     obtain ⟨hSCs, -⟩ := hDp
     obtain ⟨hSCp, -⟩ := hSCs
     obtain ⟨-, hAel, -⟩ := hSCp
-    have hACg : A ≤ Subgroup.centralizer ({a} : Set G) := Prop1116.le_cg_of_mem_elemAbelian hAel ha
+    have hACg : A ≤ Subgroup.centralizer ({a} : Set G) := GLTheoremA.isElemAbelian_le_centralizer hAel ha
     have hBle : E ⊓ A ≤ Subgroup.centralizer ({a} : Set G) := inf_le_right.trans hACg
     have hBel : IsElemAbelian p (E ⊓ A) := l119_isElemAbelian_of_le inf_le_right hAel
     have hBrk : 2 ≤ CFSG.Open.pRank p (E ⊓ A) := hrA0
@@ -1777,7 +1745,7 @@ theorem prop1117_of_inputs_fixed' (h112 : Prop112Statement) (h115 : Prop115State
       have hsub : IsSubnormal (K ⊓ Subgroup.centralizer ({e} : Set G)) (Cg2 e a) := by
         have h1 : IsSubnormal (K ⊓ Subgroup.centralizer ({e} : Set G))
             (Subgroup.centralizer ({a} : Set G) ⊓ Subgroup.centralizer ({e} : Set G)) :=
-          isSubnormal_inf hKc.2.1 (Subgroup.centralizer ({e} : Set G))
+          IsSubnormal.inf hKc.2.1 (Subgroup.centralizer ({e} : Set G))
         rw [← l119_cg2_eq a e] at h1
         exact h1
       have hO2 : GLAPPrimeCoreOf p (K ⊓ Subgroup.centralizer ({e} : Set G)) ≤ M := by
@@ -1833,14 +1801,5 @@ theorem prop1117_of_inputs_fixed' (h112 : Prop112Statement) (h115 : Prop115State
     ·
       subst hp3
       exact hcover (AltFacts2.inputA7Gen_holds G (Cg a) K (E ⊓ A) hKc hBle hBnorm hBel hBrk ⟨f⟩)
-
-open AltFacts3 in
-theorem prop1117_of_inputs_noAlt' (h112 : Prop112Statement) (h115 : Prop115Statement)
-    (h117 : Prop117_cex_falseStatement) (hPiC : InputPiCenter) (hI22 : Input22_3_2)
-    (hI18 : Input18_3_diag) (hNot27 : Prop1116.InputNotL27Pi) (hOmDvd : Prop1116.InputOmegaDvd)
-    (hOm : Prop1116.InputOmegaGen) (hSchur : Prop1116.InputSchurAlt) :
-    Prop1117Statement :=
-  prop1117_of_inputs_fixed' h112 h115 h117 hPiC hI22 hI18 hNot27 hOmDvd
-    hOm hSchur
 
 end CFSG.LocalAnalysis.GLTheoremB.MovingAround.Input1919

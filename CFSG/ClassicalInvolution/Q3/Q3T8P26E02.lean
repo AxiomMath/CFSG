@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.Q3MTShapeB
 public import CFSG.ClassicalInvolution.Asc77.AscT8ZC1
 public import CFSG.ClassicalInvolution.Q3.Q3T8P26D01
 import CFSG.ClassicalInvolution.Asc77.AscT8ZC2EngB
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -117,7 +118,7 @@ theorem layerImg_nbr_eq_frame [IsSimpleGroup G] (hs : Std8 Ω K J S R T W z t)
     beta_reduce at this
     rw [← hRsψ i, ← hRsψ j] at this
     exact frame_layerImg_ne hs F hij this
-  have hcov := three_cover (hfr 1 (by decide)) (hfr 2 (by decide)) (hfr 3 (by decide)) hSc
+  have hcov := pigeon (hfr 1 (by decide)) (hfr 2 (by decide)) (hfr 3 (by decide)) hSc
     (hdist 1 2 (by decide)) (hdist 1 3 (by decide)) (hdist 2 3 (by decide))
   rcases hcov with h | h | h
   · exact ⟨1, by decide, by rw [hLS, h, ← hRsψ 1]⟩
@@ -149,11 +150,6 @@ theorem exists_xMem_of_omegaNbr (hΩ : HypOmegaMod Ω)
   exact CFSG.ClassicalInvolution.Asc77.T8ZZ.exists_xMem_of_omegaNbrE hΩ.conjInvariant
     (fun hM hR hRM => Disconnected.AschTight.Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hM hR hRM)
     (fun hM => hΩ.exists_uniqueInvolution hM) (fun hR => hΩ.eight_le_of_mem_RSet hR) hnt hz hL
-
-theorem commute_of_normalizes_sylow {L P : Subgroup G} (hP : IsPGroup 2 P) (hPL : P ≤ L) {a : G}
-    (haP : conjSub a P = P) (hcomm : ∀ k ∈ L, ⁅a, k⁆ ∈ oddCoreOf L) {r : G} (hr : r ∈ P) :
-    r * a = a * r := by
-  exact CFSG.ClassicalInvolution.Asc77.T8ZZ.commute_of_normalizes_sylowE hP hPL haP hcomm hr
 
 theorem exists_common_sylow (hs : Std8 Ω K J S R T W z t) {L : Subgroup G}
     (hLK : L ∈ omegaNbr Ω K) (hLJ : L ∈ omegaNbr Ω J) :

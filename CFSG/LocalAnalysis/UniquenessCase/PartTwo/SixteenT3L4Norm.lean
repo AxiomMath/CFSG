@@ -22,7 +22,7 @@ theorem s16t_l4_not_solvable (hS : S16tL4Setting D V₀ V L hV) : ¬ Group.IsSol
   intro hsol
   have : Group.IsSolvable ↥D.M := hsol
   obtain ⟨φ, hφsurj, -⟩ :=
-    s16t_l4_exists_hom_barSub (hV := hV) (X := D.M) (s16t_l4_le_stabTil hS) le_rfl
+    c8_exists_hom_barSub (hV := hV) (X := D.M) (s16t_l4_le_stabTil hS) le_rfl
   have : Group.IsSolvable ↥(Mbar D.M V₀ V hV) := Group.isSolvable_of_surjective hφsurj
   have hle : lBar V₀ V hV L ≤ Mbar D.M V₀ V hV := s16t_l4_lbar_le_mbar hS
   have : Group.IsSolvable ↥(lBar V₀ V hV L) :=
@@ -150,7 +150,7 @@ theorem s16t_l4_sec7hyp (hS : S16tL4Setting D V₀ V L hV)
     CFSG.Goldschmidt.G63.exists_isElemAbelian_card_sq (G := G) (p := 3) (by norm_num) (by norm_num)
       hP3 hPnc
   have h2 : 2 ≤ CFSG.Open.pRank 3 (normalizer (A : Set G) ⊓ D.M) :=
-    CFSG.LocalAnalysis.UniquenessCase.UC6S846.le_pRank' (p := 3) (by norm_num)
+    GLTheoremA.S11.y10xE_le_pRank (p := 3) (by norm_num)
       (hEP.trans hPJ) hEel hEcard
   omega
 

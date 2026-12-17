@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7bCent
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -18,10 +19,6 @@ open CFSG.ComponentClassification.OuterAutomorphisms (inner Outer)
   else (2 ^ n) ^ 2 * (2 ^ n - 1) * ((2 ^ n) ^ 2 + 1)
 
 section Arithmetic
-
-theorem outerResidual_sq_sub_one {q : ℕ} (hq : 1 ≤ q) : q ^ 2 - 1 = (q - 1) * (q + 1) := by
-  obtain ⟨p, rfl⟩ := Nat.exists_eq_add_of_le' hq
-  rw [Nat.add_sub_cancel, show (p + 1) ^ 2 = p * (p + 1 + 1) + 1 by ring, Nat.add_sub_cancel]
 
 theorem outerResidual_sq_add_one {q : ℕ} (hq : 1 ≤ q) : q ^ 2 + 1 = 2 + (q - 1) * (q + 1) := by
   obtain ⟨p, rfl⟩ := Nat.exists_eq_add_of_le' hq

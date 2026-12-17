@@ -61,14 +61,14 @@ theorem card_modEq_set_fixed {α : Type*} [Finite α] {p k : ℕ} [Fact p.Prime]
     rw [h1]
     ext x
     simp [hσ]
-  have hmod := Perm.card_compl_support_modEq hτ
-  have hfix : ∀ y : S, y ∈ τ.supportᶜ ↔ σ y.1 = y.1 := by
+  have hmod := Perm.card_compl_supportFinset_modEq hτ
+  have hfix : ∀ y : S, y ∈ τ.supportFinsetᶜ ↔ σ y.1 = y.1 := by
     intro y
-    rw [Finset.mem_compl, Perm.mem_support, not_not]
+    rw [Finset.mem_compl, Perm.mem_supportFinset_iff, not_not]
     constructor
     · intro h; exact congrArg Subtype.val h
     · intro h; exact Subtype.ext h
-  have hcard : (τ.supportᶜ).card = Nat.card {x : α | x ∈ S ∧ σ x = x} := by
+  have hcard : (τ.supportFinsetᶜ).card = Nat.card {x : α | x ∈ S ∧ σ x = x} := by
     rw [← Fintype.card_coe, ← Nat.card_eq_fintype_card]
     exact Nat.card_congr
       { toFun := fun x => ⟨x.1.1, x.1.2, (hfix x.1).1 x.2⟩
@@ -314,7 +314,7 @@ theorem isCyclic_of_isPGroup_of_cyclic_hall {X : Type*} [Group X] [Finite X] {p 
     · exfalso; apply hM; rw [h0]; exact dvd_zero p
     · exact h0
   have hfac : (Nat.card X).factorization p = (Nat.card T).factorization p := by
-    rw [hX, Nat.factorization_mul hTpos.ne' hMpos.ne', Finsupp.add_apply,
+    rw [hX, Nat.factorization_mul hTpos.ne' hMpos.ne', add_apply,
       Nat.factorization_eq_zero_of_not_dvd hM, add_zero]
   obtain ⟨K, hK⟩ := Sylow.exists_subgroup_card_pow_prime (G := T) p
     (n := (Nat.card T).factorization p) (Nat.ordProj_dvd _ _)

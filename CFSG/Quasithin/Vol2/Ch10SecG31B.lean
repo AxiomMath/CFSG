@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GroupTheory.GLnTwoSplitting.Transvection
+import CFSG.Mathlib.NumberTheory.ModularForms.EisensteinSeries.QExpansion
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.NumberTheory.ModularForms.EisensteinSeries.QExpansion
 
 public section
 
@@ -36,7 +39,7 @@ theorem exists_eq_one_of_not_mem_C {F : W → Submodule (ZMod 2) (Dual (ZMod 2) 
   rw [mem_C] at h
   push Not at h
   obtain ⟨φ, hφ, hw⟩ := h
-  exact ⟨φ, hφ, zmod_two_eq_one_of_ne_zero hw⟩
+  exact ⟨φ, hφ, zmod_two_eq_one hw⟩
 
 namespace Hyp
 
@@ -139,7 +142,7 @@ theorem not_mem_C_add (hH : Hyp G Δ F) {x y : W} (hx : x ∈ Δ) (hy : y ∈ Δ
     rfl
   intro hmemC
   have h1 := mem_C.1 hmemC _ hmem
-  rw [LinearMap.comp_apply, LinearEquiv.coe_coe, htx, map_add, hH.apply_self x hx φ hφ, hφy,
+  rw [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, htx, map_add, hH.apply_self x hx φ hφ, hφy,
     zero_add] at h1
   exact one_ne_zero h1
 
@@ -153,7 +156,7 @@ theorem inf_le_C_add (hH : Hyp G Δ F) {x y : W} (hx : x ∈ Δ) (hy : y ∈ Δ)
   rintro w ⟨hwx, hwy⟩
   rw [← htx, hH.mem_C_map ht hx]
   show (LinearEquiv.transvection hψy)⁻¹ w ∈ C F x
-  rw [transvection_inv, transvection_apply, mem_C.1 hwy ψ hψ, zero_smul, add_zero]
+  rw [GF2Type.Smith1979.Case2.Sp.transvection_inv, transvection_apply, mem_C.1 hwy ψ hψ, zero_smul, add_zero]
   exact hwx
 
 theorem mem_F_of_mem_F (hH : Hyp G Δ F) {x y : W} (hx : x ∈ Δ) (hy : y ∈ Δ)
@@ -196,7 +199,7 @@ theorem C_le_sup (hH : Hyp G Δ F) {x y : W} (hx : x ∈ Δ) (hy : y ∈ Δ) (hy
     rw [LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul] at h1
     have h2 := eq_neg_of_add_eq_zero_left h1
     rwa [ZMod.neg_eq_self_mod_two] at h2
-  rcases zmod_two_eq_zero_or_one (ψ w) with h0 | h1
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (ψ w) with h0 | h1
   · refine Submodule.mem_sup_right ⟨hw, mem_C.2 fun ψ' hψ' => ?_⟩
     rw [key ψ' hψ', h0, mul_zero]
   · have hwx : w + x ∈ C F x ⊓ C F y := ⟨(C F x).add_mem hw (hH.self_mem_C hx),
@@ -211,7 +214,7 @@ theorem forall_mem_of_closed (hH : Hyp G Δ F) (hgen : G ≤ Subgroup.closure (g
   have hgen_mem : ∀ t ∈ gens Δ F, ∀ u ∈ S, t u ∈ S := by
     rintro t ⟨x, hx, φ, hφ, h, rfl⟩ u hu
     rw [transvection_apply]
-    rcases zmod_two_eq_zero_or_one (φ u) with h0 | h1
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (φ u) with h0 | h1
     · rw [h0, zero_smul, add_zero]
       exact hu
     · rw [h1, one_smul]
@@ -229,7 +232,7 @@ theorem forall_mem_of_closed (hH : Hyp G Δ F) (hgen : G ≤ Subgroup.closure (g
     | mem t ht =>
       refine ⟨hgen_mem t ht, ?_⟩
       obtain ⟨x, hx, φ, hφ, h, rfl⟩ := ht
-      rw [transvection_inv]
+      rw [GF2Type.Smith1979.Case2.Sp.transvection_inv]
       exact hgen_mem _ ⟨x, hx, φ, hφ, h, rfl⟩
     | one => exact ⟨fun u hu => hu, fun u hu => by simpa using hu⟩
     | mul a b _ _ ha hb =>

@@ -443,7 +443,7 @@ theorem sec34SummandStatement_of_parts (hLine : Sec34LineStatement)
     exact hw₀W (hOpp G M V Q P H hs h3 g hgX hgc w₀ hw₀ hN)
   have hle : Nat.card ↥(V ⊓ xClosure V H A₁) ≤ Nat.card ↥(conjSubgroup g A₁) :=
     Nat.card_le_card_of_injective f hinj
-  rw [card_conjSubgroup, hcard] at hle
+  rw [Stroth80.natCard_conjSubgroup, hcard] at hle
   have hA₁le : A₁ ≤ V ⊓ xClosure V H A₁ := le_inf (fun x hx => (hA₁ hx).1) self_le_xClosure
   have hge : Nat.card ↥A₁ ≤ Nat.card ↥(V ⊓ xClosure V H A₁) := Subgroup.card_le_of_le hA₁le
   rw [hcard] at hge

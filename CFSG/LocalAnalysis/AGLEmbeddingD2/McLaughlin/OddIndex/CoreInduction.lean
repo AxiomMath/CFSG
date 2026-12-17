@@ -114,7 +114,7 @@ theorem core_odd (hCat : CFSG.AGLEmbedding.CatalogOuterSolvable) [Finite Y]
     have h3Q : ¬ 3 ∣ Nat.card (I ⧸ K) := fun h =>
       h3 (hn ▸ h.trans (Subgroup.index_dvd_card K))
     have hsub : ¬ 2 ∣ J.relIndex K := by
-      have := ih (Nat.card K) hKcard K rfl (CFSG.LocalAnalysis.GLTheoremB.isKGroup_subgroup' hK K)
+      have := ih (Nat.card K) hKcard K rfl (Open.IsKGroup.subgroup hK K)
         h3K (actSub ρ K hKinv) (J.subgroupOf K)
         (fun y x hx => by
           rw [Subgroup.mem_subgroupOf] at hx ⊢
@@ -127,7 +127,7 @@ theorem core_odd (hCat : CFSG.AGLEmbedding.CatalogOuterSolvable) [Finite Y]
       exact this
     have hquot : ¬ 2 ∣ ((J ⊔ K).map (QuotientGroup.mk' K)).index := by
       refine ih (Nat.card (I ⧸ K)) hQcard (I ⧸ K) rfl
-        (CFSG.LocalAnalysis.GLTheoremB.isKGroup_quotient' hK K) h3Q (actQuot ρ K hKinv)
+        (Open.IsKGroup.quotient hK K) h3Q (actQuot ρ K hKinv)
         ((J ⊔ K).map (QuotientGroup.mk' K)) ?_ ?_
       · rintro y _ ⟨x, hx, rfl⟩
         exact ⟨ρ y x, (hJ.sup hKinv) y x hx, rfl⟩

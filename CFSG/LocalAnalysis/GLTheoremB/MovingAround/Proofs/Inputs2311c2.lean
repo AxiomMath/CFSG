@@ -8,6 +8,10 @@ public import CFSG.LieType.SeitzGeneration.OuterLinearField
 import CFSG.LieType.SeitzGeneration.OuterLinearTwo
 public import CFSG.LieType.SeitzGeneration.Inner
 public import CFSG.RankThree.PartOne.CTP.SeitzToral
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -218,10 +222,10 @@ theorem exists_invariant_of_plane_sl_prime {p : ℕ} (hp : p.Prime) (hn : 1 ≤ 
   let ρ : SpecialLinearGroup (Fin n) F → Module.End F (Fin n → F) := fun g =>
     Matrix.toLin' (g : Matrix (Fin n) (Fin n) F)
   have hmul : ∀ g h, ρ (g * h) = ρ g * ρ h := fun g h => by
-    simp only [ρ, Matrix.SpecialLinearGroup.coe_mul, Matrix.toLin'_mul]
+    simp only [ρ, Matrix.SpecialLinearGroup.coe_mul, Matrix.toLin'_apply', Matrix.mulVecLin_mul]
     rfl
   have hone : ρ 1 = 1 := by
-    simp only [ρ, Matrix.SpecialLinearGroup.coe_one, Matrix.toLin'_one]
+    simp only [ρ, Matrix.SpecialLinearGroup.coe_one, Matrix.toLin'_apply', Matrix.mulVecLin_one]
     rfl
   have hpow : ∀ (g : SpecialLinearGroup (Fin n) F) (k : ℕ), ρ (g ^ k) = ρ g ^ k := by
     intro g k
@@ -229,7 +233,7 @@ theorem exists_invariant_of_plane_sl_prime {p : ℕ} (hp : p.Prime) (hn : 1 ≤ 
     | zero => rw [pow_zero, pow_zero, hone]
     | succ k ih => rw [pow_succ, hmul, ih, pow_succ]
   have hρ : ∀ g v, ρ g v = (g : Matrix (Fin n) (Fin n) F).mulVec v := fun g v => by
-    simp [ρ, Matrix.toLin'_apply]
+    simp [ρ, Matrix.toLin'_apply']
   have hAB : Commute (ρ x) (ρ y) := by
     show ρ x * ρ y = ρ y * ρ x
     rw [← hmul, ← hmul, hcomm x hxE y hyE]
@@ -273,8 +277,8 @@ theorem exists_invariant_of_plane_sl_prime {p : ℕ} (hp : p.Prime) (hn : 1 ≤ 
   have hWt : W ≠ ⊤ := fun h => hz1 (by
     have h1 : ρ z = 1 := LinearMap.ext fun v => (hmemW v).1 (h ▸ Submodule.mem_top)
     have h2 : (z : Matrix (Fin n) (Fin n) F) = 1 := by
-      apply Matrix.toLin'.injective
-      rw [Matrix.toLin'_one]
+      apply Matrix.mulVecLin_injective
+      rw [Matrix.mulVecLin_one]
       exact h1
     exact Subtype.ext h2)
   exact ⟨W, hW0, hWt, hWE⟩
@@ -651,7 +655,7 @@ theorem uniPlaneGen_of_field_outer [Finite K] {ℓ f p : ℕ}
   let M : GL (Fin n) K := Matrix.nonsingInvUnit M₀ hdet
   let G : GL (Fin n) K := GeneralLinearGroup.scalar (Fin n) (Units.mk0 μ hμ0) * x
   have hGcoe : (G : Matrix (Fin n) (Fin n) K) = μ • (x : Matrix (Fin n) (Fin n) K) := by
-    rw [Units.val_mul, scalarGL_coe_eq_smul, Matrix.smul_mul, Matrix.one_mul]
+    rw [Units.val_mul, GLTheoremA.T173A.coe_scalar_eq_smul_one, Matrix.smul_mul, Matrix.one_mul]
     rfl
   have hGE : conjAut n K G ∈ E.map (MulAut.congr h⁻¹).toMonoidHom := by
     rw [map_mul, conjAut_scalar, one_mul]
@@ -806,7 +810,7 @@ theorem uniPlaneGen_of_fieldAutData {K : Type} [Group K] [IsSimpleGroup K] (hnab
   have hστo : IsOuterOfOrder p (σ * MulAut.conj k) := by
     refine ⟨orderOf_eq_prime hστp hστ1, fun g h => hσinn (g * k⁻¹) ?_⟩
     rw [map_mul, map_inv, ← h, mul_assoc, mul_inv_cancel, mul_one]
-  have hσk : σ k = k := apply_eq_of_commute_conj hinj hcomm
+  have hσk : σ k = k := apply_eq_of_commute hinj hcomm
   have hkP : k ∈ fixedSubgroup σ := hσk
   have hpdvd : p ∣ Nat.card (fixedSubgroup σ) := by
     have hord : orderOf k = p := (orderOf_eq_prime hkp hk1 : orderOf k = p)
@@ -863,7 +867,7 @@ theorem uniPlaneGen_outer_A1 {q : TauCeti.PrimePower}
   have hperf := (CFSG.LinearGroups.linear_projective_perfect (n := 2)
     (K := GaloisField q.p q.exponent) le_rfl hfour).commutator_eq_top
   have hnab : ∃ a b : PSL2 (GaloisField q.p q.exponent), a * b ≠ b * a :=
-    exists_noncomm_of_perfect hperf
+    exists_mul_ne_of_perfect hperf
   have hchar : ringChar (GaloisField q.p q.exponent) = q.p := ringChar.eq _ _
   have hd : FieldAutData (PSL2 (GaloisField q.p q.exponent)) p :=
     fieldAutData_psl2_odd_prime hp hp2 (by rw [hchar]; exact hq2)
@@ -926,7 +930,7 @@ theorem conj_injective_cat_untwisted {τ : Tag} {c : TauCeti.PrimePower → TauC
     Function.Injective (MulAut.conj : Cat ⟨c q, hv⟩ →* MulAut (Cat ⟨c q, hv⟩)) := by
   obtain ⟨K, _, _, -, -, ⟨e⟩⟩ := exists_catEquiv_adjointGroup hB q hv
   exact conj_injective_of_mulEquiv e
-    (conj_injective_of_center_eq_bot (center_adjointGroup_eq_bot (τ := τ) (K := K)))
+    (LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot (center_adjointGroup_eq_bot (τ := τ) (K := K)))
 
 theorem conj_injective_cat_twisted (t : TwistTag) {c : TauCeti.PrimePower → TauCeti.LieTypeIndex}
     (hB : Even.TwistedBridgeAll t c) (q : TauCeti.PrimePower) (hv : (c q).Valid) :
@@ -939,7 +943,7 @@ theorem conj_injective_cat_twisted (t : TwistTag) {c : TauCeti.PrimePower → Ta
       inferInstance⟩
   obtain ⟨σ, hσ, -, -⟩ := finite_graph_field_parameter_fields t q.prime_p q.exponent_pos K hK
   have hσ'' : ∀ x, σ.toRingHom x = x ^ (q.p ^ q.exponent) := fun x => by
-    rw [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hσ]
+    rw [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, hσ]
   have hσ' : ∀ x, σ.toRingHom x = x ^ q.card := fun x => by
     rw [TauCeti.PrimePower.card_def]
     exact hσ'' x
@@ -947,8 +951,8 @@ theorem conj_injective_cat_twisted (t : TwistTag) {c : TauCeti.PrimePower → Ta
   have hperf := finite_fixed_root_group_perfect t q.prime_p q.exponent_pos K hK σ.toRingHom hσ''
   have hZ : Subgroup.center ↥(graphFixedRootGroup t K σ.toRingHom) = ⊥ :=
     center_graphFixedRootGroup_eq_bot σ.surjective
-  obtain ⟨ψ⟩ := nonempty_derivedCentralQuotient_equiv _ _ hperf.2.2.1 hZ
-  exact conj_injective_of_mulEquiv (φ.symm.trans ψ) (conj_injective_of_center_eq_bot hZ)
+  obtain ⟨ψ⟩ := GLTheoremA.I137C3.Core3Ree.nonempty_dcqEquiv _ _ hperf.2.2.1 hZ
+  exact conj_injective_of_mulEquiv (φ.symm.trans ψ) (LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot hZ)
 
 theorem conj_injective_cat_of_chevalleyExc {d : TauCeti.ValidLieTypeIndex} (hd : IsChevalleyExcIndex d.1) :
     Function.Injective (MulAut.conj : Cat d →* MulAut (Cat d)) := by

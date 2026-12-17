@@ -103,7 +103,7 @@ theorem ggLayer_of_inner {ψ : L →* G} (hinj : Function.Injective ψ)
         _ = ψ u * e := by rw [← h1]
   obtain ⟨β, S, hS⟩ := hcore A hAp hAcomm
   rw [hH]
-  refine (ggLayer_of_subcore ψ hker le_rfl ?_ (ggCommutator_self_le _) hS).2
+  refine (ggLayer_of_subcore ψ hker le_rfl ?_ (Subgroup.commutator_le_self _) hS).2
   rw [Subgroup.subgroupOf_self]
   infer_instance
 
@@ -160,13 +160,6 @@ theorem exists_subCoreFamily_spin (hcore : GGOrthCentralizerCoreInput)
   rw [hC] at hS'
   exact ⟨β, _, hS'⟩
 
-theorem odd_card_of_isPGroup {L : Type*} [Group L] [Finite L] {p : ℕ} (hp : p.Prime)
-    (hp2 : p ≠ 2) {A : Subgroup L} (hA : IsPGroup p A) : Odd (Nat.card A) := by
-  have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hA
-  rw [hk]
-  exact (hp.odd_of_ne_two hp2).pow
-
 end Spin
 
 end LayerCores
@@ -192,12 +185,12 @@ theorem ggLayer_spinPlus (hcore : GGOrthCentralizerCoreInput) (hn : 3 ≤ n)
     exact hker
   have := finite_linearEquiv (K := K) (V := Fin n ⊕ Fin n → K)
   have : Finite (spinGroup (quadPlus n K)) :=
-    Finite.of_injective _ (RootCentOmega.spinAction_quadPlus_injective (n := n) (K := K))
+    Finite.of_injective _ (RootCentOmega.spinAction_quadPlus_injective (n := n) (F := K))
   exact ggLayer_of_inner hinj hZ hE hcomm
     (fun e he => PsiDiag.SpinP.exists_mem_centralizer hn ψ hker (hdiag e he))
     fun A hA _ => exists_subCoreFamily_spin hcore (nondegenerate_polarBilin_quadPlus n K)
       RootCentOmega.spinAction_quadPlus_injective (range_spinAction_quadPlus_eq_commutator hn) A
-      (odd_card_of_isPGroup hp hp2 hA)
+      (ABGTheoremB.odd_card_of_isPGroup_of_ne_two hp hp2 hA)
 
 theorem ggLayer_spinMinus (hcore : GGOrthCentralizerCoreInput) {b c : K}
     (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) (hn : 4 ≤ n)
@@ -221,7 +214,7 @@ theorem ggLayer_spinMinus (hcore : GGOrthCentralizerCoreInput) {b c : K}
     fun A hA _ => exists_subCoreFamily_spin hcore
       (nondegenerate_polarBilin_quadMinus_of_finite n K hirr)
       (RootCentOmega.spinAction_quadMinus_injective hirr)
-      (range_spinAction_quadMinus_eq_commutator hn hirr) A (odd_card_of_isPGroup hp hp2 hA)
+      (range_spinAction_quadMinus_eq_commutator hn hirr) A (ABGTheoremB.odd_card_of_isPGroup_of_ne_two hp hp2 hA)
 
 end LayerFacts
 

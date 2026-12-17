@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS8L119A
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -35,11 +39,6 @@ theorem z_comm_E {z : G} {E S : Subgroup G} (hzS : z ∈ S)
     (hSC : S ≤ centralizer (E : Set G)) {e : G} (he : e ∈ E) : z * e = e * z :=
   ((Subgroup.mem_centralizer_iff.1 (hSC hzS)) e he).symm
 
-omit [Finite G] in
-theorem mem_centralizer_z_iff {z x : G} : x ∈ centralizer ({z} : Set G) ↔ z * x = x * z := by
-  rw [Subgroup.mem_centralizer_iff]
-  simp
-
 namespace OI13Ctx
 
 variable {L : Subgroup G} {z t : G} {T E : Subgroup G} {Q : Sylow 2 G} {x : G}
@@ -59,7 +58,7 @@ theorem exists_g1 (h : OuterS8Hyp G L z t T E Q x B β S) (c : OI13Ctx L z t T E
     intro v; rw [hEp, mem_conjSubMap, inv_inv]
   have hEp_K : Ep ≤ centralizer ({z} : Set G) := by
     intro v hv
-    rw [mem_centralizer_z_iff]
+    rw [sixK_mem_cent_iff]
     have h1 := c.y_comm_E0 hy ((mem_Ep v).1 hv)
     rw [← hg] at h1
     have h2 : g * (z * v) * g⁻¹ = g * (v * z) * g⁻¹ := by
@@ -85,7 +84,7 @@ theorem exists_g1 (h : OuterS8Hyp G L z t T E Q x B β S) (c : OI13Ctx L z t T E
       exact Subgroup.smul_mem_pointwise_smul _ _ _ (hP₀ (mem_subgroupOf.2 hv))
     exact (mem_sylowOfMax hTK h.outerE.cfg.T_pgroup hTmax).1 hmemT
   set h₀ : G := (k : G) with hh₀
-  have hkz : z * h₀ = h₀ * z := mem_centralizer_z_iff.1 k.2
+  have hkz : z * h₀ = h₀ * z := sixK_mem_cent_iff.1 k.2
   set E₂ : Subgroup G := conjSubMap h₀ Ep with hE₂
   have mem_E₂ : ∀ v, v ∈ E₂ ↔ h₀⁻¹ * v * h₀ ∈ Ep := fun v => mem_conjSubMap
   have hE₂T : E₂ ≤ T := by
@@ -130,7 +129,7 @@ theorem exists_g1 (h : OuterS8Hyp G L z t T E Q x B β S) (c : OI13Ctx L z t T E
   have hinvE : ∀ u ∈ E₂, u * u = 1 → u ∈ E := by
     intro u hu huu
     obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_of_mem_sup_of_le_centralizer hzpow (hle hu)
-    rcases mem_zpowers_sq_eq_one h.outerE.cfg.z_sq hb with hb1 | hb1
+    rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases h.outerE.cfg.z_sq hb with hb1 | hb1
     · rw [hab, hb1, mul_one]; exact ha
     · exfalso
       rw [hb1] at hab

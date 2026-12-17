@@ -580,7 +580,7 @@ theorem exists_ggTorusTorWit_of_scalarRootCoordinates_columns_mod
       w.T = ((MulAut.conj : G →* MulAut G).comp φ).range ∧ w.Tsc = φ.range ∧
         (∀ k, w.cor k = scalarCor l φ C.transpose k) ∧ (∀ k, w.n k = n k) ∧ w.Holds C M := by
   have hconj : Function.Injective (MulAut.conj : G →* MulAut G) :=
-    CFSG.mulAutConj_injective_of_center_eq_bot hcenter
+    conj_injective_of_center_bot hcenter
   refine exists_ggTorusTorWit_of_rootCoordinates_columns_mod l φ (hconj.comp hφ)
     C B hCB hBC E hE ζ hζp hζ1 n hn hnformula φ.range ?_ ?_ ?_ ?_
     M ρ hρ hρrange hρsimple

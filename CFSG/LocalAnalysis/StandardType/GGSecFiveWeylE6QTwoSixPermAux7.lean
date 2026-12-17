@@ -88,7 +88,7 @@ theorem e6QTwoSix_exists_mem_normalizer
   obtain ⟨z, hzX, hz⟩ :=
     e6QTwoSix_exists_sylow_conj hK θ hNL hfull hrange5 hperf hBs hcard hx hx1 hBL hstar
       hI hLx τ
-  have hZnorm : Bs ≤ Subgroup.normalizer (Z : Set G) := e6QTwoSixNormalizesCenter hNL
+  have hZnorm : Bs ≤ Subgroup.normalizer (Z : Set G) := e6QTwoNNormalizesCenter hNL
   have hXeq : (↑(Bs ⊔ Z) : Set G) = (Z : Set G) * (Bs : Set G) := by
     rw [sup_comm]
     exact Subgroup.coe_mul_of_right_le_normalizer_left Z Bs hZnorm

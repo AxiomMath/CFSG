@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3Loc
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListPermLat
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -12,42 +14,6 @@ open CFSG.QuasithinUnique.Vol2Native.A312L.PermLat CFSG.QuasithinUnique.Unc25K1.
 section Pure
 
 variable {G : Type*} [Group G] [Finite G]
-
-theorem mem_normalizer_of_conj_le {E : Subgroup G} {g : G} (h : ∀ x ∈ E, g * x * g⁻¹ ∈ E) :
-    g ∈ Subgroup.normalizer (E : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h x, fun hx => ?_⟩
-  let f : E → E := fun y => ⟨g * y * g⁻¹, h y y.2⟩
-  have hf : Function.Injective f := by
-    intro y z hyz
-    have h1 : g * (y : G) * g⁻¹ = g * (z : G) * g⁻¹ := congrArg Subtype.val hyz
-    exact Subtype.ext (by simpa using h1)
-  obtain ⟨y, hy⟩ := Finite.injective_iff_surjective.1 hf ⟨g * x * g⁻¹, hx⟩
-  have h2 : g * (y : G) * g⁻¹ = g * x * g⁻¹ := congrArg Subtype.val hy
-  have h3 : (y : G) = x := by simpa using h2
-  rw [← h3]
-  exact y.2
-
-omit [Finite G] in
-theorem closure_comm {S : Set G} (hS : ∀ x ∈ S, ∀ y ∈ S, x * y = y * x) :
-    ∀ x ∈ Subgroup.closure S, ∀ y ∈ Subgroup.closure S, x * y = y * x := by
-  have h1 : Subgroup.closure S ≤ Subgroup.centralizer S := by
-    rw [Subgroup.closure_le]
-    intro x hx
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-    intro y hy
-    exact (hS y hy x hx)
-  intro x hx y hy
-  have h2 : ∀ z ∈ S, z * x = x * z := fun z hz => Subgroup.mem_centralizer_iff.1 (h1 hx) z hz
-  have h3 : Subgroup.closure S ≤ Subgroup.centralizer {x} := by
-    rw [Subgroup.closure_le]
-    intro z hz
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-    intro w hw
-    rw [Set.mem_singleton_iff.1 hw]
-    exact (h2 z hz).symm
-  exact Subgroup.mem_centralizer_iff.1 (h3 hy) x rfl
 
 end Pure
 
@@ -150,7 +116,7 @@ theorem ECert.exists_soundCore (h : IsEnc enc) (a b : G) (c : ECert) (m : ℕ)
     exact this
   set E : Subgroup G := Subgroup.closure {g | g ∈ eG} with hEdef
   have hcomm : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x :=
-    closure_comm (S := {g | g ∈ eG}) hEcommG
+    GroupTheory.TwoWeights.closure_comm (S := {g | g ∈ eG}) hEcommG
   have hsq : ∀ x ∈ E, x * x = 1 := by
     intro x hx
     induction hx using Subgroup.closure_induction with
@@ -188,7 +154,7 @@ theorem ECert.exists_soundCore (h : IsEnc enc) (a b : G) (c : ECert) (m : ℕ)
       have h2 : g * e * g⁻¹ = x := by rw [h1]; group
       rw [h2]
       exact hxE
-    apply mem_normalizer_of_conj_le
+    apply mem_normalizer_of_forall
     have hle : E ≤ E.comap (MulAut.conj g).toMonoidHom := by
       rw [hEdef, Subgroup.closure_le]
       intro e he

@@ -15,7 +15,7 @@ open CFSG.Assembly CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 
 open CFSG.HardMathSupport.Timmesfeld.Torality
 
-private theorem exists_zeta {L : Type} [Field L] [IsAlgClosed L] (hL : ringChar L ≠ 3) :
+public theorem exists_zeta {L : Type} [Field L] [IsAlgClosed L] (hL : ringChar L ≠ 3) :
     ∃ ζ : Lˣ, orderOf ζ = 3 ∧ ζ ^ 3 = 1 := by
   have h3L : (3 : L) ≠ 0 := by
     intro h0

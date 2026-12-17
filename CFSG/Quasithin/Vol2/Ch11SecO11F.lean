@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecO11C
 public import CFSG.Quasithin.Vol2.Ch11SecO11E
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -40,26 +41,22 @@ theorem NoE9Pair.map_equiv {Q' : Type} [Group Q'] [Finite Q] {S : Subgroup Q} (h
 
 theorem noE9Pair_of_sylow [Finite Q] {S₀ : Subgroup Q} (hS₀ : IsSylowTwoOf S₀ ⊤)
     (h : NoE9Pair S₀) {S : Subgroup Q} (hS : IsSylowTwoOf S ⊤) : NoE9Pair S := by
-  obtain ⟨g, rfl⟩ := exists_conj_of_sylow hS₀ hS
+  obtain ⟨g, rfl⟩ := H13.L32A.C.SkPf.exists_map_conj_eq hS₀ hS
   exact h.map_equiv (MulAut.conj g)
-
-theorem isSylowTwoOf_map_equiv {Q' : Type} [Group Q'] (e : Q ≃* Q') {S : Subgroup Q}
-    (h : IsSylowTwoOf S ⊤) : IsSylowTwoOf (S.map e.toMonoidHom) ⊤ :=
-  isSylowTwoOf_top_map_of_surjective h e.toMonoidHom e.surjective
 
 theorem l24Unique_of_equiv [Finite Q] {Γ : Type} {inst : Group Γ} {S₀ : Subgroup Γ}
     (hS₀ : IsSylowTwoOf S₀ ⊤) (h : L24Unique S₀) (hQ : Nonempty (Q ≃* Γ)) {S : Subgroup Q}
     (hS : IsSylowTwoOf S ⊤) : L24Unique S := by
   obtain ⟨e⟩ := hQ
   have := Finite.of_equiv Q e.toEquiv
-  exact l24Unique_of_sylow (isSylowTwoOf_map_equiv e.symm hS₀) (h.map_equiv e.symm) hS
+  exact l24Unique_of_sylow (H13.Sec1211He.isSylowTwoOf_top_map e.symm hS₀) (h.map_equiv e.symm) hS
 
 theorem noE9Pair_of_equiv [Finite Q] {Γ : Type} {inst : Group Γ} {S₀ : Subgroup Γ}
     (hS₀ : IsSylowTwoOf S₀ ⊤) (h : NoE9Pair S₀) (hQ : Nonempty (Q ≃* Γ)) {S : Subgroup Q}
     (hS : IsSylowTwoOf S ⊤) : NoE9Pair S := by
   obtain ⟨e⟩ := hQ
   have := Finite.of_equiv Q e.toEquiv
-  exact noE9Pair_of_sylow (isSylowTwoOf_map_equiv e.symm hS₀) (h.map_equiv e.symm) hS
+  exact noE9Pair_of_sylow (H13.Sec1211He.isSylowTwoOf_top_map e.symm hS₀) (h.map_equiv e.symm) hS
 
 open CFSG.QuasithinUnique.L246A7 in
 theorem isSylowTwoOf_pstdA : IsSylowTwoOf PstdA ⊤ := by

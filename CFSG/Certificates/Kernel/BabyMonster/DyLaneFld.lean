@@ -5,6 +5,8 @@ public import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.Field.Basic
 import Mathlib.Tactic.Positivity.Finset
 import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -67,7 +69,7 @@ theorem fld_lnMaskP {m : ℕ} (hm : 0 < m) (hm' : m ≤ 256) (t : ℕ) :
 theorem fld_land_LM (z t : ℕ) : fld (z &&& lnLM) t = if t < 16 then fld z t else 0 := by
   have hLM : lnLM = 2 ^ 256 - 1 := by
     unfold lnLM onesN
-    rw [shl_one]
+    rw [bmS_shl]
     rfl
   rw [hLM]
   split

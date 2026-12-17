@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.T75JM.L2GModel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -44,7 +45,7 @@ theorem mem_normalizer_B_iff {n : G} (hn : n ∈ Subgroup.normalizer (T : Set G)
       n ∈ Subgroup.normalizer (T₁ : Set G) := by
   constructor
   · intro hnB
-    obtain ⟨b, hb, hb1⟩ := exists_ne_one_of_one_lt_card (K := normIn T₁ T)
+    obtain ⟨b, hb, hb1⟩ := exists_ne_one_of_one_lt_card (E := normIn T₁ T)
       (by rw [h.norm2]; norm_num)
     have hb' : n * b * n⁻¹ ∈ normIn T₁ T := (Subgroup.mem_normalizer_iff.1 hnB b).1 hb
     have hbT₁ : b ∈ T₁ := (mem_normIn.1 hb).1
@@ -65,7 +66,7 @@ theorem mem_normalizer_B_iff {n : G} (hn : n ∈ Subgroup.normalizer (T : Set G)
     rw [mem_normalizer_iff_conjSubgroup_eq]
     exact heq.symm
   · intro hn1
-    exact mem_normalizer_inf' hn1 (Subgroup.le_normalizer hn)
+    exact mem_normalizer_inf_of_mem hn1 (Subgroup.le_normalizer hn)
 
 theorem mem_normalizer_A_iff {n : G} (hn : n ∈ Subgroup.normalizer (T₁ : Set G)) :
     n ∈ Subgroup.normalizer ((normIn T T₁ : Subgroup G) : Set G) ↔

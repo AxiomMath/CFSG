@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGStepTwoToralCertKac
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
@@ -29,10 +30,6 @@ theorem isRoot_iff_exists_index {α : Fin τ.rank → ℤ} :
   rw [RootCertificate.isRoot_iff τ.rootCertificate_check]
   exact exists_congr fun k => and_congr_right fun _ => eq_comm
 
-theorem tcIsRoot_certRoot {i : ℕ} (hi : i < τ.rootCertificate.roots.length) :
-    IsRoot τ (τ.rootCertificate.root i) :=
-  RootCertificate.isRoot_root τ.rootCertificate_check i hi
-
 theorem tcGramMat_getD (τ : Tag) (i j : Fin τ.rank) :
     tcEnt ((tcGramMat τ ()).getD i #[]) j = τ.symmetrizedCartan i j := by
   simp [tcGramMat, tcEnt]
@@ -52,25 +49,16 @@ theorem tcR_tcDot_ofFn {n : ℕ} (a b : Fin n → ℤ) :
     tcDot n (Array.ofFn a) (Array.ofFn b) = ∑ k, a k * b k := by
   simp only [tcDot_eq_sum, tcEnt_ofFn]
 
-theorem tcR_latGram_single_left {N : ℕ} (S : Matrix (Fin N) (Fin N) ℤ) (k : Fin N)
-    (α : Fin N → ℤ) : latGram S (Pi.single k 1) α = ∑ l, S k l * α l := by
-  rw [latGram, Finset.sum_eq_single k]
-  · simp
-  · intro b _ hb
-    simp [hb]
-  · intro h
-    exact absurd (Finset.mem_univ k) h
-
 theorem tcR_latGram_eq_sum {N : ℕ} (S : Matrix (Fin N) (Fin N) ℤ) (β α : Fin N → ℤ) :
     latGram S β α = ∑ k, latGram S (Pi.single k 1) α * β k := by
-  simp only [tcR_latGram_single_left, Finset.sum_mul]
+  simp only [latGram_single, Finset.sum_mul]
   rw [latGram]
   exact Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun l _ => by ring
 
 theorem tcR_gramRow (τ : Tag) (k : Fin τ.rank) (α : Fin τ.rank → ℤ) :
     tcDot τ.rank (((tcGramMat τ ())[(k : ℕ)]?).getD #[]) (Array.ofFn α) =
       latGram τ.symmetrizedCartan (Pi.single k 1) α := by
-  rw [← Array.getD_eq_getD_getElem?, tcDot_eq_sum, tcR_latGram_single_left]
+  rw [← Array.getD_eq_getD_getElem?, tcDot_eq_sum, latGram_single]
   simp only [tcGramMat_getD, tcEnt_ofFn]
 
 theorem tcGramTab_getD (τ : Tag) {i j : ℕ} (hi : i < τ.rootCertificate.roots.length)
@@ -91,9 +79,6 @@ theorem tcCoTab_getD (τ : Tag) {i : ℕ} (hi : i < τ.rootCertificate.roots.len
     Array.size_ofFn, Fin.is_lt, getElem?_pos, Array.getElem_ofFn, Fin.eta, Function.comp_apply,
     latCorootZ]
   rw [← tcR_latGram_eq_sum]
-
-theorem tcR_getD_mem {C : List ℕ} {j : ℕ} (hj : j < C.length) : C.getD j 0 ∈ C :=
-  List.getD_eq_getElem _ _ hj ▸ List.getElem_mem hj
 
 theorem mem_tcPhi_iff (μ : Array ℤ) (i : ℕ) :
     i ∈ (List.range (tcRoots τ ()).size).filter
@@ -118,7 +103,7 @@ theorem tcClassOK_sound (f : Fin τ.rank → ZMod p) (phi : List ℕ)
   have hmem : ∀ x ∈ C, x < τ.rootCertificate.roots.length ∧
       τ.rootCertificate.root x ∈ latPhi {α | IsRoot τ α} p f := fun x hx =>
     have h := (hphi x).1 (hsub x hx)
-    ⟨h.1, tcIsRoot_certRoot h.1, h.2⟩
+    ⟨h.1, LieType.Chevalley.RootWalk.isRoot_rootCertificate_root h.1, h.2⟩
   have hrel : ∀ x ∈ C, ∀ y ∈ C, tcEnt ((tcGramTab τ ()).getD x #[]) y ≠ 0 →
       latLinked τ.symmetrizedCartan (latPhi {α | IsRoot τ α} p f)
         (τ.rootCertificate.root x) (τ.rootCertificate.root y) := fun x hx y hy hxy =>
@@ -133,7 +118,7 @@ theorem tcClassOK_sound (f : Fin τ.rank → ZMod p) (phi : List ℕ)
       rcases hlink j hj with rfl | ⟨k, hkj, hk⟩
       · exact Relation.EqvGen.refl _
       · exact Relation.EqvGen.trans _ _ _ (ih k hkj (hkj.trans hj))
-          (hrel _ (tcR_getD_mem (hkj.trans hj)) _ (tcR_getD_mem hj) hk)
+          (hrel _ (getD_mem (hkj.trans hj)) _ (getD_mem hj) hk)
   have hlinked : ∀ x ∈ C, latLinked τ.symmetrizedCartan (latPhi {α | IsRoot τ α} p f)
       (τ.rootCertificate.root (C.getD 0 0)) (τ.rootCertificate.root x) := by
     intro x hx

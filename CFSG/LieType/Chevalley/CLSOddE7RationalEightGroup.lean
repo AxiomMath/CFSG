@@ -96,7 +96,7 @@ theorem rootChar_weylTuple
   have e : (fun j => if i = j then (1 : ℤ) else 0) = Pi.single i 1 := by
     funext j
     simp [Pi.single_apply, eq_comm]
-  rw [e, smul_comm, rootChar_zsmul]
+  rw [e, smul_comm, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul]
   rfl
 
 theorem canonicalRep_conj_rootDiagUnit
@@ -456,3 +456,53 @@ theorem odd_E7_rational_involution_fixed_eight_group
   exact ⟨E, fun y hy => ⟨(hEle hy).1, (hBR (hEle hy).2).2⟩, hEab, hEcard⟩
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.StandardType.TwE6E4bFrame
+open scoped MatrixGroups
+open CFSG.Assembly
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.AlgebraicGroups
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+open CFSG.StandardType.TableBExc.Three
+open CFSG.StandardType.TableBExc.E6Three
+open CFSG.HardMathSupport.Timmesfeld.CrossChar
+open CFSG.RankThree.PartOne.TCX.E
+open CFSG.LieType.Steinberg.Adjoint
+open CFSG.HardMathSupport.Solomon.Coordinator.ChevQ
+open CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three
+variable {L : Type} [Field L] [IsAlgClosed L] [CharP L 2]
+
+omit [IsAlgClosed L] [CharP L 2] in
+public theorem weylTuple_mul (w : WeylGroup Tag.E6) (a b : Fin Tag.E6.rank → Lˣ) :
+    weylTuple w (a * b) = weylTuple w a * weylTuple w b := by
+  funext i
+  simp only [weylTuple, Pi.mul_apply, rootChar, mul_zpow, Finset.prod_mul_distrib]
+
+end CFSG.StandardType.TwE6E4bFrame
+
+namespace CFSG.StandardType.TwE6E4bFrame
+open scoped MatrixGroups
+open CFSG.Assembly
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.AlgebraicGroups
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+open CFSG.StandardType.TableBExc.Three
+open CFSG.StandardType.TableBExc.E6Three
+open CFSG.HardMathSupport.Timmesfeld.CrossChar
+open CFSG.RankThree.PartOne.TCX.E
+open CFSG.LieType.Steinberg.Adjoint
+open CFSG.HardMathSupport.Solomon.Coordinator.ChevQ
+open CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three
+variable {L : Type} [Field L] [IsAlgClosed L] [CharP L 2]
+
+omit [IsAlgClosed L] [CharP L 2] in
+public theorem _root_.CFSG.StandardType.TwE6Tori.l10mp2a_weylTuple_inv (w : WeylGroup Tag.E6) (a : Fin Tag.E6.rank → Lˣ) :
+    weylTuple w a⁻¹ = (weylTuple w a)⁻¹ := by
+  funext i
+  simp only [weylTuple, Pi.inv_apply, rootChar, inv_zpow, Finset.prod_inv_distrib]
+
+end CFSG.StandardType.TwE6E4bFrame

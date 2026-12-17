@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.ONanTA3SmallPSp43
 public import CFSG.ClassicalInvolution.Q3.TL4Thm6Defs
 public import Certificates.Certificate55108
+import Certificates.Kernel.Sporadic.PSp45.Facts
 
 public section
 
@@ -88,7 +89,7 @@ theorem false_of_datum_psp43
   have hP : Nat.card QP45.originalSubgroup = 25920 := by
     rw [card_group QP45 QP45_ok, QP45_valid.2]
   have hA : Nat.card QA45.originalSubgroup = 51840 := by
-    rw [card_group QA45 QA45_ok, QA45_valid.2]
+    rw [card_group QA45 QA45_ok, CertificateChecks.KernelSpor.PSp45.validA.2]
   obtain ⟨k, hk⟩ : 25920 ∣ Nat.card X := hP ▸ Subgroup.card_dvd_of_le hPX
   have h2 : Nat.card X ∣ 51840 := hA ▸ Subgroup.card_dvd_of_le hXA
   have hk2 : k ∣ 2 := by
@@ -101,14 +102,14 @@ theorem false_of_datum_psp43
       (fun m => by
         rw [mem_elemsT QP45 QP45_ok m]
         exact ⟨fun hm => ⟨⟨m, hm⟩, rfl⟩, fun ⟨y, hy⟩ => hy ▸ y.2⟩)
-      TA3.psp43_check_9745 psp43_noQ8_check.1 hd hq
+      Certificates.certificate9745 psp43_noQ8_check.1 hd hq
   · have hXA' : X = QA45.originalSubgroup := Subgroup.eq_of_le_of_card_ge hXA (by rw [hk, hA])
     subst hXA'
     exact false_of_datum_check (ι := QA45.originalSubgroup.subtype) Subtype.val_injective
       (fun m => by
         rw [mem_elemsT QA45 QA45_ok m]
         exact ⟨fun hm => ⟨⟨m, hm⟩, rfl⟩, fun ⟨y, hy⟩ => hy ▸ y.2⟩)
-      TA3.psp43_check_9746 psp43_noQ8_check.2 hd hq
+      Certificates.certificate9746 psp43_noQ8_check.2 hd hq
 
 theorem noQ8Datum_psp43 :
     ∀ (F : Type) [Group F], LieModel F .PSp 2 3 1 → TA3.NoQ8Datum F := by

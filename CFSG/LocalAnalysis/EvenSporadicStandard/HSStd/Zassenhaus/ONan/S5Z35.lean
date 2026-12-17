@@ -3,6 +3,8 @@ module
 public import Mathlib.GroupTheory.IsPerfect
 public import CFSG.GroupTheory.OrderBelowSixtySolvable
 import CFSG.Mathlib.GroupTheory.PermCommute
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -20,30 +22,13 @@ private lemma inr_injective_z35 :
   intro a b h
   simpa using congrArg Prod.snd h
 
-private lemma nat_card_alternatingGroup_five : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card]
-  decide
-
 private lemma five_le_card_fin5 : 5 ≤ Nat.card (Fin 5) := by
   rw [Nat.card_eq_fintype_card]
   norm_num
 
 private lemma nat_card_A5z35 : Nat.card A5z35 = 60 := by
   rw [A5z35, Subgroup.card_map_of_injective inr_injective_z35,
-    nat_card_alternatingGroup_five]
-
-private theorem isPerfect_of_simple {G : Type*} [Group G] (hG : IsSimpleGroup G)
-    (hcomm : ∃ x y : G, x * y ≠ y * x) : Group.IsPerfect G := by
-  rw [Group.isPerfect_def]
-  have : (commutator G).Normal := inferInstance
-  rcases hG.eq_bot_or_eq_top_of_normal (commutator G) with h | h
-  · exfalso
-    have hc : Subgroup.center G = ⊤ := (commutator_eq_bot_iff_center_eq_top G).mp h
-    obtain ⟨x, y, hxy⟩ := hcomm
-    refine hxy ?_
-    have hx : x ∈ Subgroup.center G := by rw [hc]; trivial
-    exact (Subgroup.mem_center_iff.mp hx y).symm
-  · exact h
+    card_alternatingGroup_fin_five]
 
 private theorem eq_A5z35_of_simple {K : Subgroup Z35} (hK : IsSimpleGroup ↥K)
     (hK' : ∃ x ∈ K, ∃ y ∈ K, x * y ≠ y * x) : K = A5z35 := by
@@ -103,7 +88,7 @@ theorem eq_bot_of_normal_of_coprime_z35 {K : Subgroup Z35} (hK : K.Normal)
     have hle := Equiv.Perm.alternatingGroup_le_of_normal (α := Fin 5) five_le_card_fin5
       (N := K.map f) (inferInstance : Nontrivial (K.map f))
     have h60 : Nat.card (alternatingGroup (Fin 5)) = 60 :=
-      nat_card_alternatingGroup_five
+      card_alternatingGroup_fin_five
     have hdvd : (60 : ℕ) ∣ Nat.card (K.map f) :=
       h60 ▸ Subgroup.card_dvd_of_le hle
     exact (Nat.prime_three.coprime_iff_not_dvd.mp hc')

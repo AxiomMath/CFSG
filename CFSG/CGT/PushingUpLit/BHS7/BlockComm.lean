@@ -17,7 +17,7 @@ theorem mem_sup_centralizer_of_mem_autOn {W E : Subgroup Γ} {g : Γ}
     (h : conjAct W ⟨g, hg⟩ ∈ autOn E W) : g ∈ E ⊔ Subgroup.centralizer (W : Set Γ) := by
   obtain ⟨a, haE, hag⟩ := mem_autOn_iff.mp h
   have h1 : conjAct W (a⁻¹ * ⟨g, hg⟩) = 1 := by rw [map_mul, map_inv, hag, inv_mul_cancel]
-  have h2 := (conjAct_eq_one_iff W (a⁻¹ * ⟨g, hg⟩)).mp h1
+  have h2 := (Quasithin.conjAct_eq_one_iff''' W (a⁻¹ * ⟨g, hg⟩)).mp h1
   have h3 : ((a⁻¹ * ⟨g, hg⟩ : ↥(Subgroup.normalizer (W : Set Γ))) : Γ) = (a : Γ)⁻¹ * g := rfl
   rw [h3] at h2
   have : g = (a : Γ) * ((a : Γ)⁻¹ * g) := by group
@@ -47,7 +47,7 @@ theorem block_alt_commutator (hG : CharTwo G) (hT : IsSylowOf 2 T G) (hE : IsBTB
   have hWb : blockW E = pCoreOf 2 E := blockW_eq_pCoreOf hE
   rw [hWb]
   set W : Subgroup Γ := pCoreOf 2 E with hWdef
-  have hWe : IsElemAbelian 2 W := isElemAbelian_of_forall' hE.elemAbelian.1 hE.elemAbelian.2
+  have hWe : IsElemAbelian 2 W := LocalAnalysis.EvenBN.LinearThree.isElemAbelian_of_forall hE.elemAbelian.1 hE.elemAbelian.2
   let _ : CommGroup ↥W := commGroupOfElemAbelian hWe
   obtain ⟨D, ψ, hψβ, -, hψbij, -⟩ := block_structure_symm hG hT hE hm hn hWdef hWe
   have hXV : Subgroup.normalizer (E : Set Γ) ≤ Subgroup.normalizer (W : Set Γ) :=
@@ -56,7 +56,7 @@ theorem block_alt_commutator (hG : CharTwo G) (hT : IsSylowOf 2 T G) (hE : IsBTB
   have hyN : y ∈ Subgroup.normalizer (W : Set Γ) := hXV hyE
   have hNE : autOn (Subgroup.normalizer (E : Set Γ)) W ≤
       Subgroup.normalizer (autOn E W : Set (MulAut ↥W)) :=
-    autOn_le_normalizer_autOn hXV le_rfl
+    H13.Ch9.autOn_le_normalizer hXV le_rfl
   have hxbar : conjAct W ⟨x, hxN⟩ ∈ Subgroup.normalizer (autOn E W : Set (MulAut ↥W)) :=
     hNE (mem_autOn_iff.mpr ⟨⟨x, hxN⟩, hxE, rfl⟩)
   have hybar : conjAct W ⟨y, hyN⟩ ∈ Subgroup.normalizer (autOn E W : Set (MulAut ↥W)) :=

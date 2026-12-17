@@ -3,9 +3,9 @@ module
 public import CFSG.LocalAnalysis.OddStandard.ChengHeldUnitInvol
 public import CFSG.LocalAnalysis.OddStandard.ChengHeldUnitQ
 public import CFSG.LocalAnalysis.OddStandard.ChengHeldUnitFuse
-public import Certificates.Certificate6137
-public import Certificates.Certificate6138
-public import Certificates.Certificate6139
+import Certificates.Kernel.ChengHeld.PresF
+import Certificates.Kernel.ChengHeld.PropsF
+import Certificates.Kernel.ChengHeld.Sec2F
 
 public section
 
@@ -114,7 +114,7 @@ theorem Chart4.unitary_structure_cert
     α = 0 ∧ ∃ z ∈ d.X, z * z = 1 ∧ Kind.unitary.Act α c.t c.pi c.tau c.mu c.lam c.ze c.xi z ∧
       d.X = Subgroup.closure ({c.t, c.pi, c.tau, c.mu, c.lam, c.ze, c.xi, z} : Set G) ∧
       Nat.card d.X = 512 :=
-  c.unitary_structure hα h Certificates.certificate6137 Certificates.certificate6138
-    Certificates.certificate6139 hc hg hact hk
+  c.unitary_structure hα h CertificateChecks.KernelChengHeld.chPres_true CertificateChecks.KernelChengHeld.P.chProps_true
+    CertificateChecks.KernelChengHeld.S2.chSec2_true hc hg hact hk
 
 end CFSG.OddStandard.ChengHeld

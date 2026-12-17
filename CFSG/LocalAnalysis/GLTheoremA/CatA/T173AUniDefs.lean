@@ -47,3 +47,21 @@ abbrev UniMk (n d : ℕ) (F : Type) [Field F] : ↥(UniSU n d F) →* UniPSU n d
 end CFSG.LocalAnalysis.GLTheoremA.T173A
 
 end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.T173A
+
+public theorem uniArith_charP_two {p n d : ℕ} {F : Type} [Field F] [Finite F]
+    (h : UniArith p n d F) : CharP F 2 := by
+  have hn : 1 ≤ n := h.2.2.2.2.1
+  have hcard : Nat.card F = (2 ^ n) ^ 2 := h.2.2.2.1
+  have hring : ringChar F = 2 := by
+    have h2dvd : 2 ∣ Nat.card F := by
+      rw [hcard, sq]
+      exact dvd_mul_of_dvd_left (dvd_pow_self 2 (by omega : n ≠ 0)) _
+    have := Fintype.ofFinite F
+    rw [FiniteField.even_card_iff_char_two, ← Nat.card_eq_fintype_card]
+    exact Nat.dvd_iff_mod_eq_zero.mp h2dvd
+  rw [← hring]
+  exact ringChar.charP F
+
+end CFSG.LocalAnalysis.GLTheoremA.T173A

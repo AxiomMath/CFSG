@@ -5,6 +5,7 @@ public import CFSG.GroupTheory.SmallFixedTwoGroup.EightSylowBurnside
 public import CFSG.GroupTheory.SmallFixedTwoGroup.EightSylowThree
 public import CFSG.GroupTheory.SmallFixedTwoGroup.EightSylowSevenMain
 public import CFSG.GroupTheory.SmallFixedTwoGroup.EightSylowAlt5
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 

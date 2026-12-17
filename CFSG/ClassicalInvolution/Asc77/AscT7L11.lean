@@ -19,11 +19,6 @@ section Matrix
 
 variable {F : Type} [Field F]
 
-theorem zneg_mul_self : zneg F * zneg F = 1 := by
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_mul, coe_zneg, Matrix.SpecialLinearGroup.coe_one]
-  simp
-
 theorem zneg_ne_one (h2 : (2 : F) ≠ 0) : zneg F ≠ 1 := by
   intro h
   have := congrFun (congrFun (congrArg (fun x : SL(4, F) => (x : Matrix (Fin 4) (Fin 4) F)) h) 0) 0
@@ -103,7 +98,7 @@ theorem exists_longRoot_comm_ab [Finite F] (h2 : (2 : F) ≠ 0) {i : F} (hi : i 
       _ = zneg F * (x0 F * x0 F) := by rw [hzx]; group
       _ = zneg F := by rw [x0_mul_self, mul_one]
   have hz1 := zneg_ne_one h2
-  have hzz := zneg_mul_self (F := F)
+  have hzz := ModelFacts.Orth15.InnerL4.zneg_mul_self (F := F)
   rcases classify_w h2 hw (hw2 ▸ zneg_mem_center) with h | h | h | h | ⟨h, hh, hwh⟩
   · exfalso
     rw [h, mul_one] at hw2

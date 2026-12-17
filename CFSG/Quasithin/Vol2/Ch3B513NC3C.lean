@@ -67,7 +67,7 @@ theorem hasGood_of_nat_cent_of (hW : ∀ w : W, w ^ 2 = 1) {G L D : Subgroup (Mu
     have h1 : (fixV D).relIndex (commV L) * Nat.card F = Nat.card (commV L) :=
       Subgroup.relIndex_mul_card (fixV D) (commV L)
     have h2 : (fixV D).relIndex (commV L) ≤ (fixV D).index := relIndex_fixV_le_index D (commV L)
-    have h3 : (fixV D).index ≤ Nat.card D := index_fixV_le_card hD.1
+    have h3 : (fixV D).index ≤ Nat.card D := QuasithinUnique.B42A57.index_fixV_le hD.1
     have hZpos : 0 < Nat.card Z := Nat.card_pos
     have hKpos : 0 < Nat.card K := Nat.card_pos
     have h4 : Nat.card Z * Nat.card K ^ d ≤
@@ -88,7 +88,7 @@ theorem hasGood_of_nat_cent_of (hW : ∀ w : W, w ^ 2 = 1) {G L D : Subgroup (Mu
           _ ≤ _ := h4
       exact Nat.le_of_mul_le_mul_right this hpos
     exact h5.trans (h2.trans h3)
-  refine hasGood_of_offender_le hW hD (commV_mono hDL) ?_
+  refine hasGood_of_offender_le hW hD (GroupTheory.commV_mono_g7m hDL) ?_
   calc Nat.card F ≤ Nat.card Z * Nat.card K ^ (d - 1) := hFcard
     _ ≤ Nat.card K ^ 2 := hbound
     _ ≤ Nat.card D ^ 2 := Nat.pow_le_pow_left hDK 2

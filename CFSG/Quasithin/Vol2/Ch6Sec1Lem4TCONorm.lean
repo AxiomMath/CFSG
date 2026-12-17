@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4TCOXb
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4TCFin
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -67,7 +68,7 @@ theorem l216NormalizerFact_holds : L216NormalizerFact := by
   intro g hg
   rw [Subgroup.mem_inf] at hg
   obtain ⟨hgN, hgL⟩ := hg
-  apply mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall_conj_mem
   intro k hk
   rw [Subgroup.sup_eq_closure] at hk
   induction hk using Subgroup.closure_induction with

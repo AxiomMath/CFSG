@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem25M
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -33,17 +37,10 @@ theorem card_inf_centralizer_modEq [Finite G] {p : ℕ} [Fact p.Prime] {S P : Su
   rw [heq] at hmod
   exact hmod.symm
 
-theorem isPGroup_zpowers_of_pow {X : Type*} [Group X] {p : ℕ} [hp : Fact p.Prime] {x : X}
-    (hx : x ^ p = 1) : IsPGroup p (Subgroup.zpowers x) := by
-  have hd : orderOf x ∣ p := orderOf_dvd_of_pow_eq_one hx
-  rcases (Nat.dvd_prime hp.out).mp hd with h1 | h1
-  · exact IsPGroup.of_card (n := 0) (by rw [Nat.card_zpowers, h1, pow_zero])
-  · exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, h1, pow_one])
-
 theorem card_inf_centralizer_elem_modEq [Finite G] {p : ℕ} [Fact p.Prime] {S : Subgroup G}
     {x : G} (hx : x ^ p = 1) (hxS : x ∈ Subgroup.normalizer (S : Set G)) :
     Nat.card ↥(S ⊓ Subgroup.centralizer ({x} : Set G)) ≡ Nat.card S [MOD p] := by
-  have h := card_inf_centralizer_modEq (isPGroup_zpowers_of_pow hx)
+  have h := card_inf_centralizer_modEq (res1L2B_isPGroup_zpowers hx)
     ((Subgroup.zpowers_le).mpr hxS)
   rwa [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure] at h
 
@@ -54,11 +51,6 @@ theorem eq_one_of_mem_ker {W W' : Type*} [Group W] [Group W'] (ψ : W →* W')
   have hcop : Nat.gcd (2 ^ k) 3 = 1 := Nat.Coprime.pow_left k (by norm_num)
   have := pow_gcd_eq_one.mpr ⟨h2, hw3⟩
   rwa [hcop, pow_one] at this
-
-theorem pow_three_of_mem_zpowers {W : Type*} [Group W] {c z : W} (hc : c ^ 3 = 1)
-    (hz : z ∈ Subgroup.zpowers c) : z ^ 3 = 1 := by
-  obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hc, one_zpow]
 
 theorem exists_conj_of_map_eq {W W' : Type*} [Group W] [Finite W] [Group W'] (ψ : W →* W')
     (hker : IsPGroup 2 ψ.ker) {c₁ c₂ : W} (h₁ : c₁ ^ 3 = 1) (h₂ : c₂ ^ 3 = 1)
@@ -101,7 +93,7 @@ theorem exists_conj_of_map_eq {W W' : Type*} [Group W] [Finite W] [Group W'] (ψ
       rcases (Nat.dvd_prime Nat.prime_three).mp (orderOf_dvd_of_pow_eq_one hc) with h | h
       · exact absurd (orderOf_eq_one_iff.mp h) hc1
       · exact h
-    refine ⟨isPGroup_zpowers_of_pow hc, fun h3 => ?_⟩
+    refine ⟨res1L2B_isPGroup_zpowers hc, fun h3 => ?_⟩
     have hmul := (Subgroup.zpowers c).card_mul_index
     rw [Nat.card_zpowers, hoc, hcardP] at hmul
     have hidx : (Subgroup.zpowers c).index = 2 ^ k := by omega
@@ -120,7 +112,7 @@ theorem exists_conj_of_map_eq {W W' : Type*} [Group W] [Finite W] [Group W'] (ψ
     exact Subgroup.mem_zpowers _
   rw [Sylow.coe_subgroup_smul] at hmem
   obtain ⟨y, hy, hyc⟩ := Subgroup.mem_smul_pointwise_iff_exists _ _ _ |>.mp hmem
-  have hy3 : y ^ 3 = 1 := pow_three_of_mem_zpowers hc₁' hy
+  have hy3 : y ^ 3 = 1 := pow_three_eq_one_of_mem_zpowers hc₁' hy
   have hyc' : g * y * g⁻¹ = ⟨c₂, hc₂P⟩ := by
     rw [← hyc, MulAut.smul_def, MulAut.conj_apply]
   have hgc : ψP g * ψ c₁ = ψ c₁ * ψP g := by
@@ -143,7 +135,7 @@ theorem exists_conj_of_map_eq {W W' : Type*} [Group W] [Finite W] [Group W'] (ψ
       rw [map_mul, map_inv, hψy]
       exact mul_inv_cancel _
     have hw3 : (y * (⟨c₁, hc₁P⟩ : ↥P)⁻¹) ^ 3 = 1 :=
-      pow_three_of_mem_zpowers hc₁'
+      pow_three_eq_one_of_mem_zpowers hc₁'
         (Subgroup.mul_mem _ hy (Subgroup.inv_mem _ (Subgroup.mem_zpowers _)))
     have := eq_one_of_mem_ker ψP hkerP hw hw3
     exact mul_inv_eq_one.mp this
@@ -188,7 +180,7 @@ theorem exists_mem_Y_orderOf
   subst hn4
   have hQ : Nat.card Q = 168 := by
     rw [Nat.card_congr eQ.toEquiv]
-    exact card_sl_three_zmod_two
+    exact E9P2.FinL3.card_sl3
   have hdvd : q ∣ Nat.card ↥(YY L U V) := by
     rw [← Subgroup.card_ker_mul_card_range ρ, MonoidHom.range_eq_top.mpr hsurj,
       Subgroup.card_top, hQ]

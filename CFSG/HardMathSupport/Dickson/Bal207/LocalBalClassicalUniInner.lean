@@ -190,7 +190,7 @@ theorem exists_eigen_frame (hpℓ : 3 ≠ ℓ) (hpq : 3 ∣ ℓ ^ f + 1) {x : gr
       LinearMap.GeneralLinearGroup K (Fin n → K)) : Module.End K (Fin n → K)) with hT
   have hTe : ∀ v, T v = xm *ᵥ v := fun v => rfl
   have hνp : ν ^ 3 = 1 := eigenvalue_pow_eq_one hxu hv₀ (by rw [hTe]; exact hv₀e)
-  have hνb : h.bar ν * ν = 1 := bar_eq_inv_of_pow_eq_one h hpq hνp
+  have hνb : h.bar ν * ν = 1 := GH74.GLS.Stage2.Bender.Thm1.uq_norm_of_pow_eq_one h hpq hνp
   have hHasEig : T.HasEigenvalue ν :=
     Module.End.hasEigenvalue_of_hasEigenvector
       ⟨Module.End.mem_eigenspace_iff.mpr (by rw [hTe]; exact hv₀e), hv₀⟩
@@ -228,7 +228,7 @@ theorem pow_eq_one_of_eigen_scalar (hpℓ : 3 ≠ ℓ) (hpq : 3 ∣ ℓ ^ f + 1)
   have hZs : (Z : GL (Fin n) K) ^ 3 = GeneralLinearGroup.scalar (Fin n) (1 : Kˣ) := by
     rw [hZgl, map_one]
   have H0 := primaryData_of_pow_eq_scalar Nat.prime_three hpℓ hZs
-  obtain ⟨ω, hω⟩ := KCUnitaryPlane.exists_primitiveRoot_of_dvd h Nat.prime_three hpq
+  obtain ⟨ω, hω⟩ := KFU.exists_isPrimitiveRoot h Nat.prime_three hpq
   set A : Matrix (Fin n) (Fin n) K := (M : Matrix (Fin n) (Fin n) K) with hA
   have hext : Matrix.toLin' (A ^ k) = LinearMap.id := by
     refine ext_primaryComponent H0.squarefree fun a ha v hv => ?_
@@ -243,10 +243,10 @@ theorem pow_eq_one_of_eigen_scalar (hpℓ : 3 ≠ ℓ) (hpq : 3 ∣ ℓ ^ f + 1)
       | zero => simp
       | succ j ih =>
         rw [pow_succ, ← Matrix.mulVec_mulVec, hMv, Matrix.mulVec_smul, ih, smul_smul, pow_succ']
-    rw [Matrix.toLin'_apply, LinearMap.id_apply, hpow k, hck, one_smul]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, LinearMap.id_apply, hpow k, hck, one_smul]
   have hAk : A ^ k = 1 := by
     apply Matrix.toLin'.injective
-    rw [hext, Matrix.toLin'_one]
+    rw [hext, Matrix.toLin'_apply', Matrix.mulVecLin_one]
   exact Units.ext (by rw [Units.val_pow_eq_pow_val]; exact hAk)
 
 end Pow

@@ -16,13 +16,8 @@ open Matrix Subgroup CFSG.LocalAnalysis CFSG.LocalAnalysis.ComponentInitial
 
 variable {f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K) [CharP K 2]
 
-theorem vee_card_A1X : Nat.card (A1X h) = (2 ^ f) ^ 4 := by
-  have e : A1X h = miyamotoA1G h ⊤ (etaX h) := sg_eq_pull h _
-  rw [e]
-  exact card_miyamotoA1G h ⊤ (etaX h)
-
 theorem vee_card_V : Nat.card (Ssd h (A1X h) (fStab_A1X h) ⊥) = (2 ^ f) ^ 4 := by
-  rw [card_Ssd, Subgroup.card_bot, mul_one, vee_card_A1X h]
+  rw [card_Ssd, Subgroup.card_bot, mul_one, card_A1X h]
 
 theorem vee_B_le_P {E₀ : Subgroup (MulAut (Xg h))} (hE₀ : E₀ ≤ Ssd h (Psy h) (fStab_Psy h) ⊥) :
     vee_B h E₀ ≤ miyamotoP h := by

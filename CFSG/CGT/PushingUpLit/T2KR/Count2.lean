@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.T2KR.Count1
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -30,10 +31,6 @@ theorem chi_eq_one_of_torus (hP : PairFacts H P B D) {h : G} (hh : h ∈ M)
   rw [e, map_mul, map_commutatorElement, H.chi_of_centralizer (m := ⟨d, hdQ.1⟩) hdQ.2, mul_one,
     commutatorElement_eq_one_iff_mul_comm.2 (ringEquiv_mul_comm n _ _)]
 
-omit [Finite G] in
-theorem relIndex_pos' [Finite G] (A C : Subgroup G) : 0 < A.relIndex C :=
-  Nat.pos_of_dvd_of_pos (Subgroup.relIndex_dvd_card A C) Nat.card_pos
-
 theorem step67 (hP : PairFacts H P B D) (hBLQ : ¬ B ≤ L ⊔ QM L M) :
     P.relIndex (QM L M) = 2 := by
   have hne1 : P.relIndex (QM L M) ≠ 1 := fun h =>
@@ -57,7 +54,7 @@ theorem relIndex_E (hP : PairFacts H P B D) (hBLQ : ¬ B ≤ L ⊔ QM L M) :
   omega
 
 theorem even_n (hP : PairFacts H P B D) (hBLQ : ¬ B ≤ L ⊔ QM L M) : Even n := by
-  obtain ⟨x, hx, hxn⟩ := IsConcreteLE.not_le_iff_exists.1 hBLQ
+  obtain ⟨x, hx, hxn⟩ := not_le_iff_exists_mem_notMem.1 hBLQ
   exact H.even_of_not_mem (x := ⟨x, hP.B_le_M hx⟩)
     (Subtype.ext (by simpa using hP.B_sq x hx)) hxn
 

@@ -22,10 +22,6 @@ theorem twistedE6_rootChar_nsmul {τ : Tag} (a : Fin τ.rank → Kˣ) (v : Fin �
   | zero => simp [rootChar_zero]
   | succ c ih => rw [succ_nsmul, rootChar_add, ih, pow_succ]
 
-theorem twistedE6_rootChar_neg {τ : Tag} (a : Fin τ.rank → Kˣ) (v : Fin τ.rank → ℤ) :
-    rootChar a (-v) = (rootChar a v)⁻¹ := by
-  rw [eq_inv_iff_mul_eq_one, ← rootChar_add, neg_add_cancel, rootChar_zero]
-
 end Character
 
 section Phi

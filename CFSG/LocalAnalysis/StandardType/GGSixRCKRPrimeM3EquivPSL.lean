@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.StandardType.GGSixRCKRPrimeM3RSHom
 public import CFSG.LocalAnalysis.StandardType.GGSixRCKRPrimeM3RSConj
 public import CFSG.LocalAnalysis.StandardType.GGInnerDiagBridgeTypeA
 public import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.SymmetricGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
+import CFSG.Mathlib.LinearAlgebra.Matrix.ToLin
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -11,53 +14,6 @@ namespace CFSG.StandardType.RCKRP
 
 open CFSG.Assembly CFSG.Blueprint CFSG.LieType.Universal CFSG.LieType.RootSystem CFSG.StandardType
   CFSG.StandardType.ClassicalPosition
-
-private theorem rckM3eq_range_mulVecLin_ne_bot {n : ℕ} {F : Type} [Field F]
-    {e : Matrix (Fin n) (Fin n) F} (he : e ≠ 0) :
-    LinearMap.range (Matrix.mulVecLin e) ≠ ⊥ := by
-  intro hbot
-  apply he
-  have h0 : Matrix.mulVecLin e = 0 := LinearMap.range_eq_bot.mp hbot
-  refine Matrix.mulVec_injective ?_
-  rw [← Matrix.coe_mulVecLin (M := e),
-    ← Matrix.coe_mulVecLin (M := (0 : Matrix (Fin n) (Fin n) F)), h0, Matrix.mulVecLin_zero]
-
-private theorem rckM3eq_map_injective {R S : Type*} [CommRing R] [CommRing S]
-    {n : Type*} [Fintype n] [DecidableEq n] (σ : R ≃+* S) :
-    Function.Injective (Matrix.SpecialLinearGroup.map (n := n) σ.toRingHom) := by
-  intro A B h
-  apply Matrix.SpecialLinearGroup.ext
-  intro i j
-  apply σ.injective
-  have h' := congrFun (congrFun (congrArg
-    (fun M : Matrix.SpecialLinearGroup n S => (M : Matrix n n S)) h) i) j
-  simpa [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply] using h'
-
-private theorem rckM3eq_map_surjective {R S : Type*} [CommRing R] [CommRing S]
-    {n : Type*} [Fintype n] [DecidableEq n] (σ : R ≃+* S) :
-    Function.Surjective (Matrix.SpecialLinearGroup.map (n := n) σ.toRingHom) := by
-  intro B
-  refine ⟨⟨σ.symm.mapMatrix (B : Matrix n n S), ?_⟩, ?_⟩
-  · rw [← RingEquiv.map_det σ.symm (B : Matrix n n S), B.2, map_one]
-  · apply Matrix.SpecialLinearGroup.ext
-    intro i j
-    simp only [RingEquiv.mapMatrix_apply]
-    exact σ.apply_symm_apply _
-
-private theorem rckM3eq_solvable_SL_two_of_card_two {F : Type} [Field F] [Finite F]
-    (hcard : Nat.card F = 2) :
-    Group.IsSolvable (Matrix.SpecialLinearGroup (Fin 2) F) := by
-  have : Fintype F := Fintype.ofFinite F
-  have hF : Fintype.card F = 2 := by
-    rw [← Nat.card_eq_fintype_card]
-    exact hcard
-  obtain ⟨e⟩ := TauCeti.nonempty_mulEquiv_permFinThree hF
-  have : Group.IsSolvable (Equiv.Perm (Fin 3)) :=
-    Equiv.Perm.isSolvable (by norm_num)
-  have hGL : Group.IsSolvable (Matrix.GeneralLinearGroup (Fin 2) F) :=
-    Group.isSolvable_of_surjective (f := e.symm.toMonoidHom) e.symm.surjective
-  exact Group.isSolvable_of_isSolvable_injective
-    (f := Matrix.SpecialLinearGroup.toGL) Matrix.SpecialLinearGroup.toGL_injective
 
 private theorem rckM3eq_card_ge_four {K : Type} [Field K] [Finite K] {g a : ℕ}
     (hKcard : Nat.card K = 2 ^ (g * a)) (hne2 : Nat.card K ≠ 2) :
@@ -111,7 +67,7 @@ theorem rckM3_PSL_equiv (m g : ℕ) (hg : 1 ≤ g) (S : Set (GL (Fin (m + 1)) (G
     Module.Finite.of_restrictScalars_finite (GaloisField 2 g) K
       (LinearMap.range (Matrix.mulVecLin e))
   have hWne : LinearMap.range (Matrix.mulVecLin e) ≠ ⊥ :=
-    rckM3eq_range_mulVecLin_ne_bot he.2.2.1
+    rckM3as_range_mulVecLin_ne_bot he.2.2.1
   have hWnt : Nontrivial (LinearMap.range (Matrix.mulVecLin e)) :=
     (Submodule.nontrivial_iff_ne_bot).mpr hWne
   have hfinpos : 0 < Module.finrank K (LinearMap.range (Matrix.mulVecLin e)) :=
@@ -128,11 +84,11 @@ theorem rckM3_PSL_equiv (m g : ℕ) (hg : 1 ≤ g) (S : Set (GL (Fin (m + 1)) (G
     GaloisField.card 2 (g * a) (by omega)
   have hcard_eq : Nat.card (GaloisField 2 (g * a)) = Nat.card K := by
     rw [hcardGF, hKcard]
-  obtain ⟨σ⟩ := CFSG.RankThree.PartOne.CTP.nonempty_ringEquiv_of_natCard_eq hcard_eq
+  obtain ⟨σ⟩ := ClassicalInvolution.ModelFacts.nonempty_ringEquiv_of_natCard_eq hcard_eq
   let ι : Matrix.SpecialLinearGroup (Fin (k + 1)) (GaloisField 2 (g * a)) →*
       Matrix.SpecialLinearGroup (Fin (m + 1)) (GaloisField 2 g) :=
     ρ.comp (Matrix.SpecialLinearGroup.map σ.toRingHom)
-  have hιinj : Function.Injective ι := hρinj.comp (rckM3eq_map_injective σ)
+  have hιinj : Function.Injective ι := hρinj.comp (rckM3as_map_injective σ)
   have hcoeeq : ∀ z : Matrix.SpecialLinearGroup (Fin (k + 1)) (GaloisField 2 (g * a)),
       ((ι z : Matrix.SpecialLinearGroup (Fin (m + 1)) (GaloisField 2 g)) :
         Matrix (Fin (m + 1)) (Fin (m + 1)) (GaloisField 2 g)) =
@@ -166,7 +122,7 @@ theorem rckM3_PSL_equiv (m g : ℕ) (hg : 1 ≤ g) (S : Set (GL (Fin (m + 1)) (G
       exact not_nontrivial_iff_subsingleton.mpr inferInstance hnt
     · have hsol : Group.IsSolvable (Matrix.SpecialLinearGroup (Fin (k + 1)) K) := by
         rw [hk2]
-        exact rckM3eq_solvable_SL_two_of_card_two hK2
+        exact isSolvable_SL_two hK2
       have hsolRange : Group.IsSolvable ρ.range :=
         Group.isSolvable_of_surjective (f := (MonoidHom.ofInjective hρinj).toMonoidHom)
           (MonoidHom.ofInjective hρinj).surjective
@@ -238,7 +194,7 @@ theorem rckM3_PSL_equiv (m g : ℕ) (hg : 1 ≤ g) (S : Set (GL (Fin (m + 1)) (G
         exact le_antisymm hJe.1 hle
     have hιrange : ι.range = J' := by
       have h1 : (Matrix.SpecialLinearGroup.map (n := Fin (k + 1)) σ.toRingHom).range = ⊤ :=
-        MonoidHom.range_eq_top.mpr (rckM3eq_map_surjective σ)
+        MonoidHom.range_eq_top.mpr (rckM3as_map_surjective σ)
       have h2 : ι.range = ρ.range := by
         rw [← MonoidHom.map_range ρ
             (Matrix.SpecialLinearGroup.map (n := Fin (k + 1)) σ.toRingHom), h1,

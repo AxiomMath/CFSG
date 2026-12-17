@@ -142,36 +142,6 @@ section Reductions
 
 variable {X : Type} [Group X] [Finite X]
 
-private theorem pCore_subgroupOf_eq_of_normal {W : Type} [Group W] {N V : Subgroup W}
-    (_hNV : N ≤ V) (hNVn : (N.subgroupOf V).Normal) :
-    CFSG.Open.pCore 2 ↥(N.subgroupOf V) =
-      (CFSG.Open.pCore 2 ↥V).subgroupOf (N.subgroupOf V) := by
-  apply le_antisymm
-  · have := hNVn
-    have hchar : (CFSG.Open.pCore 2 ↥(N.subgroupOf V)).Characteristic :=
-      CFSG.pCore_characteristic
-    have hmapn : ((CFSG.Open.pCore 2 ↥(N.subgroupOf V)).map (N.subgroupOf V).subtype).Normal :=
-      ConjAct.normal_of_characteristic_of_normal
-    have hmaple : (CFSG.Open.pCore 2 ↥(N.subgroupOf V)).map (N.subgroupOf V).subtype ≤
-        CFSG.Open.pCore 2 ↥V := by
-      unfold CFSG.Open.pCore
-      exact le_sSup ⟨hmapn, (CFSG.pCore_isPGroup (G := ↥(N.subgroupOf V))).map _⟩
-    intro x hx
-    exact Subgroup.mem_subgroupOf.mpr (hmaple (Subgroup.mem_map_of_mem _ hx))
-  · intro x hx
-    unfold CFSG.Open.pCore
-    refine le_sSup (show (CFSG.Open.pCore 2 ↥V).subgroupOf (N.subgroupOf V) ∈
-      {K : Subgroup ↥(N.subgroupOf V) | K.Normal ∧ IsPGroup 2 K} from ⟨?_, ?_⟩) hx
-    · exact (CFSG.pCore_normal (p := 2) (G := ↥V)).subgroupOf (N.subgroupOf V)
-    · let ψ : ↥((CFSG.Open.pCore 2 ↥V).subgroupOf (N.subgroupOf V)) →*
-          ↥(CFSG.Open.pCore 2 ↥V) :=
-        { toFun := fun x => ⟨(x.1 : ↥V), x.2⟩
-          map_one' := Subtype.ext rfl
-          map_mul' := fun a b => Subtype.ext rfl }
-      exact IsPGroup.of_injective (CFSG.pCore_isPGroup (p := 2) (G := ↥V)) ψ
-        (fun a b h => Subtype.ext (Subtype.ext
-          (congrArg (fun z : ↥(CFSG.Open.pCore 2 ↥V) => (z : ↥V)) h)))
-
 private theorem isChevTwoLayeredBy_quotient_pCore_of_isPGroup {G : Type} [Group G] [Finite G]
     {N Q : Subgroup G} (hQN : Q ≤ N) (hQ2 : IsPGroup 2 Q)
     (_hQnorm : N ≤ Subgroup.normalizer (Q : Set G)) [hQn : (Q.subgroupOf N).Normal]

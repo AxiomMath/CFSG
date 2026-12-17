@@ -3,6 +3,8 @@ module
 public import Certificates.Data.J4M2.QStruct
 public import Certificates.Kernel.J4M2.Base
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Init.Data.List.Basic
+import CFSG.Init.GetElem
 
 public section
 
@@ -19,14 +21,6 @@ theorem enc_ite {b : Bool} {X Y : Array V2} {x y : Nat} (hX : WfA X ∧ encR X =
   cases b
   · exact hY
   · exact hX
-
-theorem any_range_congr {f g : Nat → Bool} : ∀ {n : Nat}, (∀ i < n, f i = g i) →
-    (List.range n).any f = (List.range n).any g
-  | 0, _ => rfl
-  | n + 1, h => by
-    rw [List.range_succ, List.any_append, List.any_append,
-      any_range_congr fun i hi => h i (Nat.lt_succ_of_lt hi), List.any_cons, List.any_cons,
-      h n (Nat.lt_succ_self n), List.any_nil, List.any_nil]
 
 theorem qq_enc {i j : Nat} (hi : i < 12) (hj : j < 12) :
     WfA (mulT qM[i]! qT[j]!) ∧ encR (mulT qM[i]! qT[j]!) = mulJ c rm (getN one QAs i) (getN one QAs j) := by
@@ -53,9 +47,9 @@ theorem nondeg_eq : chkNondeg = ndOf (smapK bcK (rangeK 12)) := by
   rw [smapK_eq, rangeK_eq]
   refine all_range_congr fun e _ => ?_
   congr 1
-  refine any_range_congr fun j hj => ?_
+  refine CFSG.any_range_congr fun j hj => ?_
   have e1 : bcols[j]! = bcK j := by
-    rw [bcols, get!_range_map bcol hj, bcol_eq hj]
+    rw [bcols, CFSG.get!_range_map bcol hj, bcol_eq hj]
   have e2 : ((List.range 12).map bcK).getD j 0 = bcK j := by
     rw [List.getD_eq_getElem _ _ (by simpa using hj)]
     simp

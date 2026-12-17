@@ -15,21 +15,6 @@ section Aux
 
 variable {G : Type} [Group G]
 
-private theorem mem_Cen_conj_iff_aux (z g x : G) :
-    x ∈ Cen (g * z * g⁻¹) ↔ g⁻¹ * x * g ∈ Cen z := by
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    have h1 : g⁻¹ * (x * (g * z * g⁻¹)) * g = g⁻¹ * ((g * z * g⁻¹) * x) * g := by rw [h]
-    calc g⁻¹ * x * g * z = g⁻¹ * (x * (g * z * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * z * g⁻¹) * x) * g := h1
-      _ = z * (g⁻¹ * x * g) := by group
-  · intro h
-    have h1 : g * (g⁻¹ * x * g * z) * g⁻¹ = g * (z * (g⁻¹ * x * g)) * g⁻¹ := by rw [h]
-    calc x * (g * z * g⁻¹) = g * (g⁻¹ * x * g * z) * g⁻¹ := by group
-      _ = g * (z * (g⁻¹ * x * g)) * g⁻¹ := h1
-      _ = (g * z * g⁻¹) * x := by group
-
 private theorem map_conj_Cen (z c : G) :
     (Cen z).map (MulAut.conj c).toMonoidHom = Cen (c * z * c⁻¹) := by
   ext x
@@ -68,7 +53,7 @@ theorem pairData_bar (ctx : Stage2Ctx G z k S) (hk : ∃ ε : Bool, k = Kind.l4 
 noncomputable def cenEquivBar (hO : pPrimeCoreOf 2 (Cen z) = ⊥) : ↥(Cen z) ≃* CentralizerBar z :=
   MulEquiv.ofBijective (toBar z)
     ⟨(MonoidHom.ker_eq_bot_iff _).mp (by rw [ker_toBar]; exact (pPrimeCoreOf_eq_bot_iff _).mp hO),
-      toBar_surjective z⟩
+      Stage1.Thm6.Prod.toBar_surj z⟩
 
 theorem pairData_Cen (ctx : Stage2Ctx G z k S) (hk : ∃ ε : Bool, k = Kind.l4 ε)
     (hO : pPrimeCoreOf 2 (Cen z) = ⊥) : PairData ↥(Cen z) :=

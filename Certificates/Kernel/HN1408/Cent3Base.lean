@@ -2,6 +2,8 @@ module
 
 public import Certificates.Kernel.HN1408.M11Facts
 public import Certificates.Kernel.HN1408.Cent3Chk
+import CFSG.Init.Prelude
+import CFSG.Shared.Init.Data.Bool
 
 @[expose] public section
 
@@ -15,12 +17,6 @@ open CFSG.Sporadic.SmallOddCore CFSG.Sporadic.Schreier.Native CFSG.Sporadic.Smal
 
 noncomputable abbrev cC : Subgroup (Equiv.Perm (Fin 1408)) := closure (elemW '' {w | w ∈ fix3.cent})
 
-theorem repC_idK : RepC idK 1 := ⟨cId, by rw [← idT_eq]; exact Rep.idT (by norm_num)⟩
-
-theorem repC_of_pt {X : Nat} {g : Equiv.Perm (Fin 1408)} (hX : Cn X)
-    (h : ∀ x (hx : x < 1408), pt X x = (g ⟨x, hx⟩).val) : RepC X g :=
-  ⟨hX, fun x hx => by rw [ap_eq hX hx, h x hx, idx_of_lt g hx, Equiv.Perm.smul_def]⟩
-
 theorem gen_word {l : Nat} (hl : l < 4) : fix3.cent.getD l [] ∈ fix3.cent := by
   interval_cases l <;> decide
 
@@ -33,8 +29,8 @@ theorem gen_mem {l : Nat} (hl : l < 4) : elemW (fix3.cent.getD l []) ∈ cC :=
 theorem headK_parts {G T0 T1 : Nat → Nat} (h : headK G T0 T1 = true) :
     (∀ l < 4, G l = WK (fix3.cent.getD l [])) ∧ T0 0 = idK ∧ T1 0 = idK := by
   unfold headK at h
-  obtain ⟨h1, h⟩ := mkA h
-  obtain ⟨h3, h4⟩ := mkA h
+  obtain ⟨h1, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h3, h4⟩ := SporSch.Pf.band_t h
   exact ⟨fun l hl => Nat.eq_of_beq_eq_true (allN_spec h1 l hl), Nat.eq_of_beq_eq_true h3,
     Nat.eq_of_beq_eq_true h4⟩
 
@@ -51,10 +47,10 @@ theorem treeK_parts {G T0 P0 : Nat → Nat} {i : Nat} (h : treeK G T0 P0 i = tru
   unfold treeK at h
   have e0 : Nat.beq i 0 = false := Bool.eq_false_iff.2 fun h'' => h0 (Nat.eq_of_beq_eq_true h'')
   rw [e0] at h
-  simp only [strictB_app] at h
-  obtain ⟨a, h⟩ := mkA h
-  obtain ⟨b, h⟩ := mkA h
-  obtain ⟨c, d⟩ := mkA h
+  simp only [CFSG.KS.Raw.strictB_eq] at h
+  obtain ⟨a, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨b, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨c, d⟩ := SporSch.Pf.band_t h
   exact ⟨_, _, Nat.blt_eq.mp a, Nat.blt_eq.mp b, Nat.eq_of_beq_eq_true c,
     Nat.eq_of_beq_eq_true d⟩
 
@@ -75,11 +71,11 @@ theorem t0_mem : ∀ i < 40, ∃ g ∈ cC, RepC (T0 i) g := by
 theorem schK_parts {G T0 S SR : Nat → Nat} {r : Nat} (h : schK G T0 S SR r = true) :
     ∃ p q l, p < 40 ∧ q < 40 ∧ l < 4 ∧ Cn (S r) ∧ pc (T0 q) (S r) = pc (G l) (T0 p) := by
   unfold schK at h
-  simp only [strictB_app] at h
-  obtain ⟨a, h⟩ := mkA h
-  obtain ⟨b, h⟩ := mkA h
-  obtain ⟨c, h⟩ := mkA h
-  obtain ⟨d, f⟩ := mkA h
+  simp only [CFSG.KS.Raw.strictB_eq] at h
+  obtain ⟨a, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨b, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨c, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨d, f⟩ := SporSch.Pf.band_t h
   exact ⟨_, _, _, Nat.blt_eq.mp b, Nat.blt_eq.mp c, Nat.blt_eq.mp d, a, Nat.eq_of_beq_eq_true f⟩
 
 theorem s_mem {r : Nat} (hr : r < 3) : ∃ g ∈ cC, RepC (S r) g := by
@@ -105,17 +101,17 @@ theorem t1K_parts {S T1 P1 : Nat → Nat} {j : Nat} (h : t1K S T1 P1 j = true) :
     pt (T1 j) 0 = 0 ∧ (∀ j' < j, pt (T1 j) 1 ≠ pt (T1 j') 1) ∧
       (j ≠ 0 → ∃ p r, p < j ∧ r < 3 ∧ T1 j = pc (S r) (T1 p)) := by
   unfold t1K at h
-  simp only [strictB_app] at h
-  obtain ⟨a, h⟩ := mkA h
-  obtain ⟨b, h⟩ := mkA h
+  simp only [CFSG.KS.Raw.strictB_eq] at h
+  obtain ⟨a, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨b, h⟩ := SporSch.Pf.band_t h
   refine ⟨Nat.eq_of_beq_eq_true a, fun j' hj' => ?_, fun h0 => ?_⟩
-  · have h' := mkNot (allN_spec b j' hj')
+  · have h' := MaxD2.bnot_e (allN_spec b j' hj')
     exact fun e => by rw [e] at h'; simp at h'
   · have e0 : Nat.beq j 0 = false := Bool.eq_false_iff.2 fun h'' => h0 (Nat.eq_of_beq_eq_true h'')
     rw [e0] at h
     simp only at h
-    obtain ⟨c, h⟩ := mkA h
-    obtain ⟨d, f⟩ := mkA h
+    obtain ⟨c, h⟩ := SporSch.Pf.band_t h
+    obtain ⟨d, f⟩ := SporSch.Pf.band_t h
     exact ⟨_, _, Nat.blt_eq.mp c, Nat.blt_eq.mp d, Nat.eq_of_beq_eq_true f⟩
 
 theorem t1_parts {j : Nat} (hj : j < 36) :
@@ -277,7 +273,7 @@ theorem eq_el (hC : Nat.card cC = 1440) {g : Equiv.Perm (Fin 1408)} (hg : g ∈ 
     (h1 : (g ⟨1, by norm_num⟩).val = ev k 1) : g = el k :=
   eq_of_base hC hg (el_mem hk) (Fin.ext (by rw [h0, el_pt hk])) (Fin.ext (by rw [h1, el_pt hk]))
 
-theorem base2_parts {f : Nat → Bool} (h : base2 f = true) : f 0 = true ∧ f 1 = true := mkA h
+theorem base2_parts {f : Nat → Bool} (h : base2 f = true) : f 0 = true ∧ f 1 = true := SporSch.Pf.band_t h
 
 theorem el_mul (hC : Nat.card cC = 1440) {g h u : Nat} (hg : g < 1440) (hh : h < 1440)
     (hu : u < 1440) (hm : mulEq g h u = true) : el g * el h = el u := by

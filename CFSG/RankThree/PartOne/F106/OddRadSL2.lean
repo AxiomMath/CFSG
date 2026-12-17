@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.SEITZ6.G2MaxSL2
 public import CFSG.RankThree.Classical.SL2SemilinearRoots
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -14,7 +15,7 @@ theorem simple_perfect_of_mulEquiv_SL2 {F : Type} [Field F] [Finite F] [CharP F 
     (e : Matrix.SpecialLinearGroup (Fin 2) F ≃* R) : IsSimpleGroup R ∧ Group.IsPerfect R := by
   classical
   have hs : IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 2) F) :=
-    CFSG.RankThree.PartOne.SEITZ6.isSimpleGroup_SL2 h4
+    isSimpleGroup_SL_two_of_charTwo h4
   have : Fintype F := Fintype.ofFinite F
   have h4' : ∃ s : Finset F, s.card = 4 := by
     have hle : 4 ≤ (Finset.univ : Finset F).card := by

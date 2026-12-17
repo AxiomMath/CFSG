@@ -16,17 +16,6 @@ open CFSG.Assembly CFSG.Assembly.LowTwoRank CFSG.Open CFSG.LieType.Universal
   CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial
   CFSG.StandardType.ClassicalPosition CFSG.StandardType.TableCRes Matrix Multiplicative
 
-private theorem ker_le_center_comp_mulEquiv_s6chn {H X P : Type*} [Group H] [Group X] [Group P]
-    (e : H ≃* X) {φ : X →* P} (hφ : φ.ker ≤ Subgroup.center X) :
-    (φ.comp e.toMonoidHom).ker ≤ Subgroup.center H := by
-  intro z hz
-  have hzc : e z ∈ Subgroup.center X := hφ hz
-  rw [Subgroup.mem_center_iff] at hzc ⊢
-  intro y
-  apply e.injective
-  rw [map_mul, map_mul]
-  exact hzc (e y)
-
 private theorem exists_inv_lift_s6chn {G H : Type*} [Group G] [Group H] {Bs : Subgroup G}
     {p : ℕ} (hBs : IsMulCommutative ↥Bs) (ψ : H →* G) (ℓ : ↥Bs →* H)
     (hℓ : ∀ (b : ↥Bs) u, (b : G)⁻¹ * ψ u * (b : G) = ψ (ℓ b * u * (ℓ b)⁻¹))

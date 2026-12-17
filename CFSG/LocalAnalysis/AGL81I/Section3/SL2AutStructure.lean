@@ -5,6 +5,7 @@ public import CFSG.Dihedral.Glauberman.DicksonMaxStructure
 public import CFSG.LocalAnalysis.AGL81I.Section3.PSL2BorelMaximal
 public import CFSG.CharacterTheory.PSL2Table.Basic
 public import CFSG.CharacterTheory.PSL2Table.Tori
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -34,7 +35,7 @@ theorem not_normalizer_le_borel {d : ℕ} (hd : d.Prime) (hd2 : d ≠ 2)
           Units.mk0 ((A.1 : SL(2, F)) 0 0) (by
             have h10 : ((A.1 : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) 1 0 = 0 :=
               (CFSG.PSL2Table.mem_borelSL_iff (A.1 : SL(2, F))).mp (hDB A.2)
-            have hdet := CFSG.PSL2Table.det_entries (A.1 : SL(2, F))
+            have hdet := det_two (A.1 : SL(2, F))
             rw [h10, mul_zero, sub_zero] at hdet
             exact left_ne_zero_of_mul_eq_one hdet)
         map_one' := by
@@ -44,7 +45,7 @@ theorem not_normalizer_le_borel {d : ℕ} (hd : d.Prime) (hd2 : d ≠ 2)
           intro A B
           ext
           simp only [Subgroup.coe_mul, Units.val_mul, Units.val_mk0]
-          rw [CFSG.PSL2Table.mul_apply_SL]
+          rw [sl_mul_apply]
           have h10 : ((B.1 : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) 1 0 = 0 :=
             (CFSG.PSL2Table.mem_borelSL_iff (B.1 : SL(2, F))).mp (hDB B.2)
           simp [h10] }
@@ -57,12 +58,12 @@ theorem not_normalizer_le_borel {d : ℕ} (hd : d.Prime) (hd2 : d ≠ 2)
         have h10 : ((A.1 : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) 1 0 = 0 :=
           (CFSG.PSL2Table.mem_borelSL_iff (A.1 : SL(2, F))).mp (hDB A.2)
         have h11 : ((A.1 : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) 1 1 = 1 := by
-          have hdet := CFSG.PSL2Table.det_entries (A.1 : SL(2, F))
+          have hdet := det_two (A.1 : SL(2, F))
           rw [h10, mul_zero, sub_zero, h00, one_mul] at hdet
           exact hdet
         have hAunip : (A.1 : SL(2, F)) =
             CFSG.PSL2Table.unip ((A.1 : SL(2, F)) 0 1) := by
-          apply CFSG.PSL2Table.SL_ext <;> simp [h00, h11, h10]
+          apply SL_ext_entries <;> simp [h00, h11, h10]
         have hunip_pow : ∀ (t : F) (n : ℕ),
             CFSG.PSL2Table.unip t ^ n = CFSG.PSL2Table.unip ((n : F) * t) := by
           intro t n
@@ -105,7 +106,7 @@ theorem not_normalizer_le_borel {d : ℕ} (hd : d.Prime) (hd2 : d ≠ 2)
     let A : SL(2, F) := (g : SL(2, F))
     have hA10 : (A : Matrix (Fin 2) (Fin 2) F) 1 0 = 0 :=
       (CFSG.PSL2Table.mem_borelSL_iff A).mp (hDB g.2)
-    have hdet := CFSG.PSL2Table.det_entries A
+    have hdet := det_two A
     rw [hA10, mul_zero, sub_zero] at hdet
     let a : Fˣ := χ g
     have ha_val : (a : F) = (A : Matrix (Fin 2) (Fin 2) F) 0 0 := rfl
@@ -148,8 +149,8 @@ theorem not_normalizer_le_borel {d : ℕ} (hd : d.Prime) (hd2 : d ≠ 2)
       simpa [ha_val] using hb'_aux
     have hAP : A * CFSG.PSL2Table.unip b =
         CFSG.PSL2Table.unip b * CFSG.PSL2Table.diag a := by
-      apply CFSG.PSL2Table.SL_ext <;>
-        simp [CFSG.PSL2Table.mul_apply_SL, CFSG.PSL2Table.coe_unip,
+      apply SL_ext_entries <;>
+        simp [sl_mul_apply, CFSG.PSL2Table.coe_unip,
           CFSG.PSL2Table.coe_diag, ha_val, hA11, hA10, hb']
     let P : SL(2, F) := CFSG.PSL2Table.unip b
     let W : SL(2, F) := CFSG.PSL2Table.weyl
@@ -226,34 +227,5 @@ theorem exists_normalizer_not_mem_borel {d : ℕ} (hd : d.Prime) (hd2 : d ≠ 2)
   intro x hx
   by_contra hxB
   exact h ⟨x, hx, hxB⟩
-
-omit [Finite F] in
-theorem card_center_SL_le_two : Nat.card (Subgroup.center (SL(2, F))) ≤ 2 := by
-  classical
-  let f : Subgroup.center (SL(2, F)) → Fin 2 :=
-    fun A => if A = 1 then 0 else 1
-  have hf : Function.Injective f := by
-    intro A B hAB
-    by_cases hA : A = 1
-    · have hfA : f A = 0 := by simp [f, hA]
-      by_cases hB : B = 1
-      · exact hA.trans hB.symm
-      · have hfB : f B = 1 := by simp [f, hB]
-        rw [hfA, hfB] at hAB
-        exact absurd hAB (by decide)
-    · have hA' : (A.1 : SL(2, F)) ≠ 1 := fun h => hA (Subtype.ext h)
-      have hfA : f A = 1 := by simp [f, hA]
-      by_cases hB : B = 1
-      · have hfB : f B = 0 := by simp [f, hB]
-        rw [hfA, hfB] at hAB
-        exact absurd hAB (by decide)
-      · have hB' : (B.1 : SL(2, F)) ≠ 1 := fun h => hB (Subtype.ext h)
-        have hAm : (A.1 : SL(2, F)) = -1 :=
-          ((CFSG.PSL2Table.mem_center_SL_iff A.1).mp A.2).resolve_left hA'
-        have hBm : (B.1 : SL(2, F)) = -1 :=
-          ((CFSG.PSL2Table.mem_center_SL_iff B.1).mp B.2).resolve_left hB'
-        exact Subtype.ext (hAm.trans hBm.symm)
-  have := Nat.card_le_card_of_injective f hf
-  simpa using this
 
 end CFSG.LocalAnalysis.AGL81I.Section3

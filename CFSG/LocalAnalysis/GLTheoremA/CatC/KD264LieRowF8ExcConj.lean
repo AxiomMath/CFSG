@@ -15,7 +15,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 open CFSG.HardMathSupport.Timmesfeld.CrossChar
   (e6Inndiag exists_conj_entrywise_of_not_mem_e6Inndiag)
 open CFSG.RankThree.Chevalley.SteinbergBT
-open CFSG.LocalAnalysis.GLTheoremA.KD264Lie.X1LinCore.Transfer (isElemAbelian_map_gen)
 
 
 theorem exists_conj_entrywise (τ : Tag) (hτ : τ = .F4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8)
@@ -78,7 +77,7 @@ theorem exists_fixed_rank_four_of_outer (τ : Tag)
       (by norm_num) hK
   obtain ⟨σ, ψ, hψ⟩ := exists_conj_entrywise τ hτ hK hx3 hxo
   obtain ⟨E₀, hE₀, hel, hcard⟩ := exists_fixed_rank_four τ hτ σ
-  refine ⟨E₀.map (ψ⁻¹ : MulAut (adjointGroup τ K)).toMonoidHom, ?_, isElemAbelian_map_gen _ hel, ?_⟩
+  refine ⟨E₀.map (ψ⁻¹ : MulAut (adjointGroup τ K)).toMonoidHom, ?_, StandardType.ExcFrames.isElemAbelian_map_frame _ hel, ?_⟩
   · rintro _ ⟨y, hy, rfl⟩
     have hy' : entrywiseAdjointAut τ σ y = y := mem_fixSubgroup.1 (hE₀ hy)
     rw [mem_fixSubgroup]

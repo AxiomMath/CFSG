@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.SmallOrth.Basic
 public import CFSG.Open.LocalVocabulary
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -10,15 +11,6 @@ namespace CFSG.ClassicalGroups.Orthogonal.Small
 open QuadraticMap
 
 variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] {Q : QuadraticForm K V}
-
-theorem eichler_swap {u w : V} (hu : Q u = 0) (hw : Q w = 0) (huw : polar Q u w = 0) :
-    eichler Q u w = eichler Q w (-u) := by
-  have hwu : polar Q w u = 0 := by rw [polar_comm, huw]
-  have hwu' : polar Q w (-u) = 0 := by rw [polar_neg_right, hwu, neg_zero]
-  refine LinearEquiv.ext fun x => ?_
-  rw [eichler_apply hu huw, eichler_apply hw hwu', hw, QuadraticMap.map_neg, hu, polar_neg_right]
-  simp only [zero_mul, add_zero, neg_smul, sub_neg_eq_add, smul_neg]
-  abel
 
 section Subgroup
 

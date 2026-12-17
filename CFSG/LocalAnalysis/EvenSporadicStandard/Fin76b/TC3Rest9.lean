@@ -42,12 +42,12 @@ theorem outerInvData_of_sporadic
     (hJ : IsSporadic L .J2 ∨ IsSporadic L .J3) : OuterInvData (↥L ⧸ center ↥L) := by
   rcases hJ with hL | hL
   · obtain ⟨e⟩ := hL
-    obtain ⟨eq⟩ := isSporadic_quotient_of_center_eq_bot hZ ⟨e⟩
+    obtain ⟨eq⟩ := Co2Std.isSporadic_quotient_of_center_eq_bot hZ ⟨e⟩
     exact hIJ2.of_mulEquiv ((MulEquiv.subgroupCongr
       ComponentClassification.J2Cover.Models.P_eq_autP).trans
         (ComponentClassification.J2Cover.nativeEquivP.symm.trans eq.symm))
   · obtain ⟨e⟩ := hL
-    obtain ⟨eq⟩ := isSporadic_quotient_of_center_eq_bot hZ ⟨e⟩
+    obtain ⟨eq⟩ := Co2Std.isSporadic_quotient_of_center_eq_bot hZ ⟨e⟩
     exact hIJ3.of_mulEquiv (j3PermEquiv.symm.trans eq.symm)
 
 theorem fin76bOuterRest₈_of_rest₉

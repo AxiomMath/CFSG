@@ -5,6 +5,7 @@ public import CFSG.CharacterTheory.Burnside
 public import CFSG.Adapters.LinearCatalog
 public import CFSG.Timmesfeld.Orders.ClassicalLinear
 public import Mathlib.GroupTheory.IndexNormal
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
 
 public section
 
@@ -12,26 +13,10 @@ namespace CFSG.StandardType
 
 open CFSG.Assembly
 
-theorem ggIsSolvable_of_card_eq_pow_mul_pow {G : Type} [Group G] [Finite G] {p q a b : ℕ}
-    (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q) (h : Nat.card G = p ^ a * q ^ b) :
-    Group.IsSolvable G := by
-  let := Fintype.ofFinite G
-  exact CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow hp hq hpq
-    (by rw [← Nat.card_eq_fintype_card]; exact h)
-
-theorem ggCard_dvd_factorial_index {G : Type} [Group G] [Finite G] [IsSimpleGroup G]
-    {X : Subgroup G} (hX : X ≠ ⊤) : Nat.card G ∣ X.index.factorial := by
-  have hcore : X.normalCore = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal X.normalCore with h | h
-    · exact h
-    · exact absurd (eq_top_iff.mpr (h ▸ X.normalCore_le)) hX
-  have h := X.index_normalCore_dvd_factorial_index
-  rwa [hcore, Subgroup.index_bot] at h
-
 theorem ggIsSolvable_of_not_dvd_index_of_card_eq_504 {G : Type} [Group G] [Finite G]
     [IsSimpleGroup G] (hG : Nat.card G = 504) {X : Subgroup G} (hX : X ≠ ⊤)
     (h3 : ¬ 3 ∣ X.index) : Group.IsSolvable ↥X := by
-  have hfac := ggCard_dvd_factorial_index hX
+  have hfac := Quasithin.H13.U3.GC137.SQ.card_dvd_factorial_index hX
   rw [hG] at hfac
   have hmul := X.card_mul_index
   rw [hG] at hmul

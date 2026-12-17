@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecO1D
 public import CFSG.Quasithin.Vol2.Ch11SecO2B
 public import CFSG.Quasithin.Vol2.Ch11SecQ9aS4F
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -77,7 +78,7 @@ theorem factSp4V3R1X_holds :
   obtain ⟨y, hy, hyq⟩ := KA.exists_pCore_of_mem hf (g * x) (KA.qSp_mem_pCoreOf hK4 0 1)
   have hmemR : psiSp π (g * x) (qSp 0 1 0) ∈ autOn (pCoreOf 2 (LOf L V₁)) (fsuV T I) := by
     rw [← pCoreOf_p1_eq hS hV₁, hV₁g', ← hyq]
-    exact (KA.mem_pCoreOf_iff' _ y).mpr hy
+    exact (S1421NS.val_mem_pCoreOf_two_iff_mem_pCore_two _ y).mpr hy
   obtain ⟨r, hr, hrV, hreq⟩ := SecA.mem_autOn_iff.mp hmemR
   obtain ⟨u₀, hu₀⟩ := hf.surj (mat 2 K (g * x) *ᵥ vec4 0 0 0 1)
   have hu₀V₃ : (u₀ : G) ∈ V₃ := by
@@ -88,7 +89,7 @@ theorem factSp4V3R1X_holds :
     rw [commutatorElement_def]
     exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.mul_mem _ hrV htV)
       (Subgroup.inv_mem _ hrV)) (Subgroup.inv_mem _ htV)
-  have h1 := mul_comm_of_commutator_eq_bot hbot hrt (u₀ : G) hu₀V₃
+  have h1 := StandardType.SmallExc.E6Node.commute_of_commutator_eq_bot hbot hrt (u₀ : G) hu₀V₃
   have h2 : SecA.conjV (fsuV T I) ⁅r, t⁆ hrtV u₀ = u₀ :=
     Subtype.ext (by rw [SecA.conjV_apply_coe, h1, mul_inv_cancel_right])
   have hc' : SecA.conjV (fsuV T I) ⁅r, t⁆ hrtV = psiSp π (g * x) (qSp 0 1 0 *
@@ -101,7 +102,7 @@ theorem factSp4V3R1X_holds :
       map_mul, map_mul, map_inv, map_inv]
   rw [hc'] at h2
   have h3 := congrArg f h2
-  rw [psiSp_apply, hf.act4, KA.gconj_mulVec_sp, hu₀, mat_inv_mulVec, comm_mulVec_f₁] at h3
+  rw [psiSp_apply, hf.act4, SecA.C11P9B.mat_conj_mulVec, hu₀, mat_inv_mulVec, comm_mulVec_f₁] at h3
   have h4 := congrArg (fun v => mat 2 K (g * x)⁻¹ *ᵥ v) h3
   simp only [mat_inv_mulVec] at h4
   have h5 := congrFun h4 (.inl 0)

@@ -1,9 +1,7 @@
 module
 
-public import CFSG.Certificates.Kernel.BabyMonster.PrimeOrd.All
 public import CFSG.Certificates.Kernel.BabyMonster.Sound
 public import CFSG.Certificates.Kernel.BabyMonster.PairSound
-public import CFSG.Certificates.Kernel.BabyMonster.Seeds.All
 public import CFSG.Certificates.Kernel.BabyMonster.Chain4
 public import CFSG.Monster.B.Pinned.Primes.Program
 public import CFSG.Certificates.Kernel.BabyMonster.PrimeOrd.Pow13
@@ -21,10 +19,7 @@ public import CFSG.LocalAnalysis.SectionRank.Sporadic.OpsF2Fast
 public import CFSG.Monster.B.Max2.Pinned
 public import CFSG.Monster.B.Pinned.GeneratorDeterminants
 public import CFSG.Open.Defs
-public import Certificates.Certificate3101
 public import Certificates.Certificate3103
-public import Certificates.Certificate3106
-public import Certificates.Certificate3109Base
 public import Certificates.Data.CFSGNative.MonsterB.DyadicFile
 
 public section
@@ -41,16 +36,6 @@ local notation "Mt" => Matrix (Fin 4370) (Fin 4370) (ZMod 2)
 
 set_option maxRecDepth 100000
 
-theorem mul1 {A B C : List Nat} (hA : wfMat A = true) (hB : wfMat B = true)
-    (h : AllStrips [B] A C) : sm A * sm B = sm C := by
-  have e := stripMat_mul_of_allStrips (Ws := [B]) (by simp [hB]) hA h
-  simpa using e
-
-theorem one1 {A B : List Nat} (hA : wfMat A = true) (hB : wfMat B = true)
-    (h : AllStrips [B] A idStrips) : sm A * sm B = 1 := by
-  have e := stripMat_mul_eq_one (Ws := [B]) (by simp [hB]) hA h
-  simpa using e
-
 theorem wa : wordG GA GB ['a'] = GA := by simp [wordG]
 
 theorem wb : wordG GA GB ['b'] = GB := by simp [wordG]
@@ -58,17 +43,17 @@ theorem wb : wordG GA GB ['b'] = GB := by simp [wordG]
 theorem step {u v : List Char} {C X : List Nat} (D : List Nat) (wC : wfMat C = true)
     (wX : wfMat X = true) (ih : sm C = wordG GA GB u) (hx : sm X = wordG GA GB v)
     (h : AllStrips [X] C D) : sm D = wordG GA GB (u ++ v) := by
-  rw [← mul1 wC wX h, ih, hx, wordG_append]
+  rw [← E35.mulA wC wX h, ih, hx, wordG_append]
 
 theorem pw {M : Mt} {i j : ℕ} {A B : List Nat} (C : List Nat) (wA : wfMat A = true)
     (wB : wfMat B = true) (hA : sm A = M ^ i) (hB : sm B = M ^ j) (h : AllStrips [B] A C) :
     sm C = M ^ (i + j) := by
-  rw [← mul1 wA wB h, hA, hB, pow_add]
+  rw [← E35.mulA wA wB h, hA, hB, pow_add]
 
 theorem pord {M : Mt} {i : ℕ} {A X : List Nat} (wA : wfMat A = true) (wX : wfMat X = true)
     (hA : sm A = M ^ i) (hX : sm X = M) (h : AllStrips [X] A idStrips) : M ^ (i + 1) = 1 := by
   rw [pow_succ, ← hA, ← hX]
-  exact one1 wA wX h
+  exact E35.oneA wA wX h
 
 theorem dab : sm Dab = wordG GA GB "ab".toList := by
   rw [step Dab Seeds.wf_A1 Seeds.wf_A2 wa.symm wb.symm
@@ -152,7 +137,7 @@ theorem pow17 : sm G17 ^ 17 = 1 := by
   exact pord wf_G17_sq4 wf_G17 e4 rfl (by bm_strips4 CFSG.KC.BM.PrimeOrd.ord_17 69)
 
 theorem g17 : sm G17 = sm W21 ^ 2 := by
-  rw [← mul1 wf_W21 wf_W21 (by bm_strips4 CFSG.KC.BM.PrimeOrd.cG17 69), sq]
+  rw [← E35.mulA wf_W21 wf_W21 (by bm_strips4 CFSG.KC.BM.PrimeOrd.cG17 69), sq]
 
 theorem pow19 : sm W28 ^ 19 = 1 := by
   have e1 := pw (M := sm W28) (i := 1) (j := 1) W28_sq1 wf_W28 wf_W28 (pow_one _).symm
@@ -211,7 +196,7 @@ theorem pow13 : sm G13 ^ 13 = 1 := by
   exact pord wf_G13p wf_G13 e4 rfl (by bm_strips4 CFSG.KC.BM.PrimeOrd.ord_13 69)
 
 theorem g13 : sm G13 = sm W75 ^ 2 := by
-  rw [← mul1 wf_W75 wf_W75 (by bm_strips4 CFSG.KC.BM.PrimeOrd.cG13 69), sq]
+  rw [← E35.mulA wf_W75 wf_W75 (by bm_strips4 CFSG.KC.BM.PrimeOrd.cG13 69), sq]
 
 theorem six_facts :
     (wordG GA GB word7.toList ^ 1) ^ 7 = 1 ∧ wordG GA GB word7.toList ^ 1 ≠ 1 ∧

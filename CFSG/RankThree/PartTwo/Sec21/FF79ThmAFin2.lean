@@ -11,11 +11,6 @@ namespace CFSG.RankThree.PartTwo.Sec21.FF79
 open CFSG
 open CFSG.Assembly.LowTwoRank (StatedClassicalModel)
 
-theorem model_of_mulEquiv {H K : Type} [Group H] [Group K] (e : H ≃* K) {n p f : ℕ}
-    (h : StatedClassicalModel K .PSL n p f) : StatedClassicalModel H .PSL n p f := by
-  obtain ⟨hadm, F, hF, hFin, hcard, ⟨e'⟩⟩ := h
-  exact ⟨hadm, F, hF, hFin, hcard, ⟨e.trans e'⟩⟩
-
 variable {G : Type} [Group G] [Finite G]
 
 @[expose] noncomputable def Kπ (N K : Subgroup G) : ↥(K.subgroupOf (OppE 3 N)) →* LayerQ N :=
@@ -35,7 +30,7 @@ theorem model_image {N K : Subgroup G} (hKL : K ≤ OppE 3 N)
     apply Subtype.ext
     apply Subtype.ext
     simpa using h3
-  exact model_of_mulEquiv
+  exact QuasithinUnique.Unc25Small.statedClassicalModel_psl_of_mulEquiv
     ((MonoidHom.ofInjective hinj).symm.trans (Subgroup.subgroupOfEquivOfLe hKL)) hK
 
 theorem exists_fixed_square (hL34a : FF79KL34a) {b : G} (hb : b ^ 3 = 1)

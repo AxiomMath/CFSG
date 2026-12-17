@@ -16,16 +16,16 @@ open scoped Matrix
     ((spinMatrix (quadPlus n F) g : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F).map φ)
   map_one' := by simp; rfl
   map_mul' g h := by
-    rw [map_mul, Units.val_mul, Matrix.map_mul, Matrix.toLin'_mul]
+    rw [map_mul, Units.val_mul, Matrix.map_mul, Matrix.toLin'_apply', Matrix.mulVecLin_mul]
     rfl
 
 theorem omPlusNat_rep_apply {n : ℕ} {F k : Type} [Field F] [Field k] (φ : F →+* k)
     (g : spinGroup (quadPlus n F)) (v : Fin n ⊕ Fin n → k) :
     (omPlusNatRep n φ) g v =
       ((spinMatrix (quadPlus n F) g : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F).map φ) *ᵥ v := by
-  simp [omPlusNatRep, Matrix.toLin'_apply]
+  simp [omPlusNatRep, Matrix.toLin'_apply']
 
-private theorem omPlusNat_mapVec {n : ℕ} {F k : Type} [Field F] [Field k] (φ : F →+* k)
+public theorem omPlusNat_mapVec {n : ℕ} {F k : Type} [Field F] [Field k] (φ : F →+* k)
     (g : spinGroup (quadPlus n F)) (v : Fin n ⊕ Fin n → F) :
     (omPlusNatRep n φ) g (fun a => φ (v a)) =
       fun a => φ (spinAction (quadPlus n F) g v a) := by
@@ -121,26 +121,26 @@ private theorem omPlusNat_sum_field [Fintype F] (φ : F →+* k) (hF : Nat.card 
   simp
 
 omit [Finite F] [CharP F 2] [CharP k 2] in
-private theorem omPlusNat_phi_plusVec_true {n : ℕ} (φ : F →+* k) (i : Fin n) :
+public theorem omPlusNat_phi_plusVec_true {n : ℕ} (φ : F →+* k) (i : Fin n) :
     (fun a => φ (plusVec n F i true a)) =
       (Pi.single (Sum.inl i) (1 : k) : Fin n ⊕ Fin n → k) := by
   funext a
   simp only [plusVec_true, Pi.single_apply]
   split_ifs <;> simp
 
-private theorem omPlusNat_rootIdxD_val_ne_zero {n : ℕ} (hn : 3 ≤ n) {s : Fin n}
+public theorem omPlusNat_rootIdxD_val_ne_zero {n : ℕ} (hn : 3 ≤ n) {s : Fin n}
     (hs : s.val ≠ 0) : (rootIdxD n s).val ≠ 0 := by
   by_cases h : s.val + 1 < n
   · rw [rootIdxD_of_lt n h]; exact hs
   · rw [val_rootIdxD_of_not_lt n h]; omega
 
-private theorem omPlusNat_rootIdxD'_val_ne_zero {n : ℕ} (hn : 3 ≤ n) (s : Fin n) :
+public theorem omPlusNat_rootIdxD'_val_ne_zero {n : ℕ} (hn : 3 ≤ n) (s : Fin n) :
     (rootIdxD' n s).val ≠ 0 := by
   by_cases h : s.val + 1 < n
   · rw [rootIdxD'_of_lt n h]; exact Nat.succ_ne_zero _
   · rw [val_rootIdxD'_of_not_lt n h]; omega
 
-private theorem omPlusNat_sign_left {n : ℕ} (hn : 3 ≤ n) {γ : Fin n → ℤ} {i j : Fin n}
+public theorem omPlusNat_sign_left {n : ℕ} (hn : 3 ≤ n) {γ : Fin n → ℤ} {i j : Fin n}
     (_hij : i ≠ j) {s t : Bool}
     (hstd : toStdD n γ = Pi.single i (boolSign s) + Pi.single j (boolSign t))
     (hpos : 0 < ht γ) (hlt : i.val < j.val) : s = true := by
@@ -151,7 +151,7 @@ private theorem omPlusNat_sign_left {n : ℕ} (hn : 3 ≤ n) {γ : Fin n → ℤ
   · norm_num [boolSign] at hb
   · rfl
 
-private theorem omPlusNat_sign_right {n : ℕ} (hn : 3 ≤ n) {γ : Fin n → ℤ} {i j : Fin n}
+public theorem omPlusNat_sign_right {n : ℕ} (hn : 3 ≤ n) {γ : Fin n → ℤ} {i j : Fin n}
     (hij : i ≠ j) {s t : Bool}
     (hstd : toStdD n γ = Pi.single i (boolSign s) + Pi.single j (boolSign t))
     (hpos : 0 < ht γ) (hlt : j.val < i.val) : t = true :=

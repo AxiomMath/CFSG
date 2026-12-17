@@ -78,7 +78,7 @@ private theorem claim_2_a_centralizer_A1
       ⟨t, t_mem_centralizer_of_le_peterfalviV D V P t hch.B1.P_le_V
         hch.section3.section2.V_eq⟩
     @HypothesisA1 C ΩP inferInstance inferInstance inferInstance inferInstance HP DP QP tP := by
-  exact (PFchapter1section3.proposition_1_a H D Q K V W Q0 S Q1 P t s
+  exact (PFchapter1section3.proposition_1_a_restricted_action_obligation H D Q K V W Q0 S Q1 P t s
     hch.section3 hP_ne hch.B1.P_le_V).1
 
 public theorem claim_2_a
@@ -133,7 +133,7 @@ public theorem claim_2_a
     have hP_ne : P ≠ ⊥ :=
       claim_2_a_P_ne_bot H D Q K V W Q0 S Q1 P t s p hch
     have hkernel :=
-      (PFchapter1section3.proposition_1_a H D Q K V W Q0 S Q1 P t s
+      (PFchapter1section3.proposition_1_a_restricted_action_obligation H D Q K V W Q0 S Q1 P t s
         hch.section3 hP_ne hch.B1.P_le_V).2
     have hcore :
         ∀ n : C, n ∈ pointStabilizerCore C ΩP ↔

@@ -2,6 +2,10 @@ module
 
 public import CFSG.GH74.Generic.S45.LEvSporAut
 public import CFSG.GH74.Generic.S45.LEvSporLeaf1
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_3
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -25,10 +29,6 @@ theorem card_cent_conj {N : Subgroup G} {c : G} (hc : c ∈ N) (t : G) :
       Nat.card ↥(centralizer ({t} : Set G) ⊓ N) := by
   have h := inf_centralizer_conj (H := N) (t := t) hc
   rw [inf_comm, h, Subgroup.card_map_of_injective (MulAut.conj c).injective, inf_comm]
-
-theorem orderOf_conj' (c t : G) : orderOf (c * t * c⁻¹) = orderOf t := by
-  have := MulEquiv.orderOf_eq (MulAut.conj c) t
-  simpa [MulAut.conj_apply] using this
 
 structure J2AutFacts (N H : Subgroup G) : Prop where
   data : ∃ tO tB tA vA vB : G, tO ∈ N ∧ tO ∉ H ∧ tB ∈ H ∧ tA ∈ H ∧ vA ∈ N ∧ vA ∉ H ∧ vB ∈ N ∧
@@ -62,7 +62,7 @@ theorem leaf2_of_j2Facts {N H : Subgroup G} (hF : J2AutFacts N H)
   · refine ⟨c * vB * c⁻¹, N.mul_mem (N.mul_mem hc hvB) (N.inv_mem hc), ?_, ?_, ?_⟩
     · rw [conj_mem_iff hnorm hc]
       exact hvBH
-    · rw [orderOf_conj', hvBo]
+    · rw [Monster.GMS.orderOf_conj_aux, hvBo]
     · rw [h]
       calc c * vB * c⁻¹ * (c * tB * c⁻¹) = c * (vB * tB) * c⁻¹ := by group
         _ = c * (tB * vB) * c⁻¹ := by rw [hvBc]
@@ -70,7 +70,7 @@ theorem leaf2_of_j2Facts {N H : Subgroup G} (hF : J2AutFacts N H)
   · refine ⟨c * vA * c⁻¹, N.mul_mem (N.mul_mem hc hvA) (N.inv_mem hc), ?_, ?_, ?_⟩
     · rw [conj_mem_iff hnorm hc]
       exact hvAH
-    · rw [orderOf_conj', hvAo]
+    · rw [Monster.GMS.orderOf_conj_aux, hvAo]
     · rw [h]
       calc c * vA * c⁻¹ * (c * tA * c⁻¹) = c * (vA * tA) * c⁻¹ := by group
         _ = c * (tA * vA) * c⁻¹ := by rw [hvAc]
@@ -108,12 +108,12 @@ theorem leaf2_of_m12Facts [Finite G] {N H K : Subgroup G} (hF : M12AutFacts N H)
     have hKC : K ≤ centralizer ({x} : Set G) ⊓ N := fun k hk =>
       ⟨mem_centralizer_singleton_iff.2 (hKx k hk), hHN (hKH hk)⟩
     have hdvd := Subgroup.card_dvd_of_le hKC
-    rw [a5_card e, h, card_cent_conj hc, hcB] at hdvd
+    rw [card_of_alt5 e, h, card_cent_conj hc, hcB] at hdvd
     norm_num at hdvd
   · refine ⟨c * tO * c⁻¹, N.mul_mem (N.mul_mem hc htO) (N.inv_mem hc), ?_, ?_, ?_⟩
     · rw [conj_mem_iff hnorm hc]
       exact htOH
-    · rw [orderOf_conj', hOo]
+    · rw [Monster.GMS.orderOf_conj_aux, hOo]
     · rw [h]
       calc c * tO * c⁻¹ * (c * tA * c⁻¹) = c * (tO * tA) * c⁻¹ := by group
         _ = c * (tA * tO) * c⁻¹ := by rw [hOA]
@@ -149,7 +149,7 @@ theorem leaf3_of_m12Facts [Finite G] {N H K Q : Subgroup G} (hF : M12AutFacts N 
   ·
     exfalso
     have hd := Subgroup.card_dvd_of_le hKC
-    rw [a5_card e, h, card_cent_conj hc, hcB] at hd
+    rw [card_of_alt5 e, h, card_cent_conj hc, hcB] at hd
     norm_num at hd
   · have hcx : Nat.card ↥(centralizer ({x} : Set G) ⊓ N) = 480 := by
       rw [h, card_cent_conj hc, hcA]
@@ -158,8 +158,8 @@ theorem leaf3_of_m12Facts [Finite G] {N H K Q : Subgroup G} (hF : M12AutFacts N 
       obtain ⟨K₁, hmem, ⟨e₁⟩, hK₁H, hK₁t⟩ := conj_setup_N hc hnorm hKH e h hKx
       have hK₁M : K₁ = M :=
         eq_of_perfect_le_derived (D := H ⊓ centralizer ({tA} : Set G)) (le_inf hK₁H hK₁t)
-          (a5_perfect e₁) (fun a ha b hb => hder a ha.1 ha.2 b hb.1 hb.2)
-          (by rw [hM, a5_card e₁])
+          (Quasithin.C124.YL.H6.commutator_eq_self_of_equiv_alt_five e₁) (fun a ha b hb => hder a ha.1 ha.2 b hb.1 hb.2)
+          (by rw [hM, card_of_alt5 e₁])
       have hw₀N : c * tO * c⁻¹ ∈ N := N.mul_mem (N.mul_mem hc htO) (N.inv_mem hc)
       have hw₀K : ∀ k ∈ K, k * (c * tO * c⁻¹) = (c * tO * c⁻¹) * k := by
         intro k hk
@@ -173,7 +173,7 @@ theorem leaf3_of_m12Facts [Finite G] {N H K Q : Subgroup G} (hF : M12AutFacts N 
           _ = c * tO * c⁻¹ * k := by group
       have hw₀C : c * tO * c⁻¹ ∈ centralizer (K : Set G) ⊓ N :=
         ⟨mem_centralizer_iff.2 hw₀K, hw₀N⟩
-      obtain ⟨g, hg, hgw⟩ := exists_conj_mem_sylow hQs hw₀C (by rw [orderOf_conj', hOo])
+      obtain ⟨g, hg, hgw⟩ := exists_conj_mem_sylow hQs hw₀C (by rw [Monster.GMS.orderOf_conj_aux, hOo])
       have hw₁N : g⁻¹ * (c * tO * c⁻¹) * g ∈ N :=
         N.mul_mem (N.mul_mem (N.inv_mem hg.2) hw₀N) hg.2
       have hw₁H : g⁻¹ * (c * tO * c⁻¹) * g ∉ H := by
@@ -183,9 +183,9 @@ theorem leaf3_of_m12Facts [Finite G] {N H K Q : Subgroup G} (hF : M12AutFacts N 
         rw [conj_mem_iff hnorm (N.inv_mem hg.2)] at h1
         rwa [conj_mem_iff hnorm hc] at h1
       have hw₁2 : orderOf (g⁻¹ * (c * tO * c⁻¹) * g) = 2 := by
-        have := orderOf_conj' g⁻¹ (c * tO * c⁻¹)
+        have := Monster.GMS.orderOf_conj_aux g⁻¹ (c * tO * c⁻¹)
         rw [inv_inv] at this
-        rw [this, orderOf_conj', hOo]
+        rw [this, Monster.GMS.orderOf_conj_aux, hOo]
       obtain ⟨c₁, hc₁, h₁ | h₁ | h₁⟩ := hcover _ hw₁N hw₁2
       · refine ⟨c₁ * c'⁻¹, N.mul_mem hc₁ (N.inv_mem hc'), ?_⟩
         have : (c₁ * c'⁻¹) * y * (c₁ * c'⁻¹)⁻¹ = g⁻¹ * (c * tO * c⁻¹) * g := by
@@ -228,7 +228,7 @@ theorem leaf3_of_j2Facts [Finite G] {N H K Q E : Subgroup G} (hF : J2AutFacts N 
   obtain ⟨c, hc, h | h | h⟩ := hcover x hxN hx2
   ·
     have hd := Subgroup.card_dvd_of_le hKC
-    rw [a5_card e, h, card_cent_conj hc, hcO] at hd
+    rw [card_of_alt5 e, h, card_cent_conj hc, hcO] at hd
     norm_num at hd
   ·
     have hcx : Nat.card ↥(centralizer ({x} : Set G) ⊓ N) = 480 := by

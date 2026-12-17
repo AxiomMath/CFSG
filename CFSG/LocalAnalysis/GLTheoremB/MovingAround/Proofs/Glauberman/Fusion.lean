@@ -29,7 +29,7 @@ theorem zOf_le_kLowInfty (T : Subgroup G) : T ⊓ centralizer (T : Set G) ≤ kL
       rw [this, Subgroup.commutator_bot_left]
     · intro x hx
       have hxT : x ∈ T := CFSG.GH74.GLS.Stage2.Signalizer.L53.gen_le
-        (fun B hB => (CFSG.GH74.GLS.Stage2.Signalizer.L53.Kfam_subset_classTwo T 0 hB).1) hx
+        (fun B hB => (GH74.GLS.Stage2.Bender.Thm2.Kfam_subset_classTwo T 0 hB).1) hx
       have hfix : ∀ w ∈ T ⊓ centralizer (T : Set G), ∀ y ∈ T, y * w * y⁻¹ = w := by
         intro w hw y hy
         rw [Subgroup.mem_centralizer_iff.mp (Subgroup.mem_inf.mp hw).2 y hy]
@@ -58,7 +58,7 @@ theorem zOf_le_kLowInfty (T : Subgroup G) : T ⊓ centralizer (T : Set G) ≤ kL
 theorem kLowInfty_le' (T : Subgroup G) : kLowInfty T ≤ T :=
   CFSG.GH74.GLS.Stage2.Signalizer.L53.gen_le fun B hB => by
     obtain ⟨i, hi⟩ := Set.mem_iUnion.mp hB
-    exact (CFSG.GH74.GLS.Stage2.Signalizer.L53.Kfam_subset_classTwo T _ hi).1
+    exact (GH74.GLS.Stage2.Bender.Thm2.Kfam_subset_classTwo T _ hi).1
 
 theorem kLowInfty_ne_bot [Finite G] {p : ℕ} [Fact p.Prime] {T : Subgroup G} (hT : IsPGroup p T)
     (hT1 : T ≠ ⊥) : kLowInfty T ≠ ⊥ := by
@@ -93,7 +93,7 @@ theorem lt_inf_normalizer {S T : Subgroup G} (hS : IsPGroup p S) (hTS : T < S) :
     intro h
     exact hTS.not_ge (subgroupOf_eq_top.mp h)
   have h2 := Group.normalizerCondition_of_isNilpotent _ hlt
-  obtain ⟨x, hxN, hxT⟩ := _root_.IsConcreteLE.exists_of_lt h2
+  obtain ⟨x, hxN, hxT⟩ := _root_.exists_mem_notMem_of_lt h2
   refine lt_of_le_of_ne (le_inf hTS.le le_normalizer) fun h => hxT ?_
   have hx : (x : G) ∈ S ⊓ normalizer (T : Set G) := by
     refine Subgroup.mem_inf.mpr ⟨x.2, ?_⟩

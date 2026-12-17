@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTBWNormE6Split
 public import CFSG.LocalAnalysis.StandardType.GGTBE6IndTwistAlign
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public noncomputable section
 
@@ -123,7 +124,7 @@ theorem ggTorusWNormSC_recipe_twE6_of_ge_five {K : Type} [Field K] [Finite K] [C
   obtain ⟨θ, hθq, hθo, -⟩ :=
     finite_graph_field_parameter_fields TwistTag.E6 Nat.prime_two hf1 K hK
   have hθ : ∀ c, θ.toRingHom (θ.toRingHom c) = c :=
-    CFSG.SeitzReduction.F4Pilot.involutive_of_natCard_eq hK (fun c => hθq c)
+    involutive_of_natCard_eq hK (fun c => hθq c)
   have hθ1 : θ ≠ 1 := by
     change orderOf θ = 2 at hθo
     intro h

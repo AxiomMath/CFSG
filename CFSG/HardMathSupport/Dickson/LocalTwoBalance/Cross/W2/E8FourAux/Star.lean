@@ -45,7 +45,7 @@ theorem bigComponent_of_star (hp2 : p ≠ 2) (hMΓ : S.D.model ≤ S.Γ) {a a' :
   set q := S.D.q with hq
   set ω : Lˣ := rootChar a' γ with hω
   have hωp : ω ^ p = 1 := by
-    rw [hω, ← rootChar_pow, hpow', rootChar_one']
+    rw [hω, ← rootChar_pow, hpow', CTTorus.rootChar_one]
   have hχ : ∀ δ, IsRoot τ δ → rootChar a' (w • δ) = rootChar a' δ ^ q := fun δ hδ => by
     rw [← S.rho_eq_smul_of_frob hFr hΦ hn hδ]
     exact S.frob.rootChar_eq a' htor δ hδ
@@ -54,7 +54,7 @@ theorem bigComponent_of_star (hp2 : p ≠ 2) (hMΓ : S.D.model ≤ S.Γ) {a a' :
   have h2 : rootChar a' (w • w • γ) = ω ^ q ^ 2 := by
     rw [hχ _ hr1, h1, ← pow_mul, sq]
   have h2' : rootChar a' (w • w • γ) = ω⁻¹ := by
-    rw [hw4 γ hγ, rootChar_neg_tri]
+    rw [hw4 γ hγ, ClassicalInvolution.G2D4Models.rootChar_neg_inv]
   have hω1 : ω ≠ 1 := hχa'
   have hωq : ω ^ (q ^ 2 + 1) = 1 := by
     rw [pow_succ, ← h2, h2', inv_mul_cancel]
@@ -93,12 +93,6 @@ section Main
 
 variable {L : Type} [Field L] [IsAlgClosed L]
 
-open CFSG.RankThree.Lattice in
-theorem finite_setOf_isRoot (τ : Tag) : {γ : Fin τ.rank → ℤ | IsRoot τ γ}.Finite := by
-  refine ((τ.artifactRoots.map (toVec τ.rank)).finite_toSet).subset fun γ hγ => ?_
-  obtain ⟨l, hl, rfl⟩ := isRoot_iff_exists_mem.1 hγ
-  exact List.mem_map.2 ⟨l, hl, rfl⟩
-
 theorem two_lt_ncard_componentRoots {τ : Tag} {a : Fin τ.rank → Lˣ}
     (hadj : ∀ γ, IsRoot τ γ → rootChar a γ = 1 → ∃ γ', IsRoot τ γ' ∧ rootChar a γ' = 1 ∧
       γ' ≠ γ ∧ γ' ≠ -γ ∧ CFSG.LieType.Steinberg.Adjoint.iform γ γ' ≠ 0)
@@ -110,7 +104,7 @@ theorem two_lt_ncard_componentRoots {τ : Tag} {a : Fin τ.rank → Lˣ}
   have hnegmem : -x.1 ∈ kernelRoots (rootCharHom a) :=
     ⟨IsRoot.neg hx.1, chi_neg hx.2⟩
   have hfin : (componentRoots (rootCharHom a) (⟦x⟧ : KernelComponent (rootCharHom a))).Finite :=
-    (finite_setOf_isRoot τ).subset fun γ hγ => hγ.1.1
+    (Chevalley.finite_setOf_isRoot τ).subset fun γ hγ => hγ.1.1
   rw [Set.two_lt_ncard_iff hfin]
   have hpos := iform_self_pos_of_isRoot hx.1
   have hform1 : CFSG.LieType.Steinberg.Adjoint.iform (-x.1) x.1 ≠ 0 := by

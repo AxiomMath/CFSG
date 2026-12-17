@@ -39,7 +39,7 @@ theorem exists_conj_eq_aLong_of_twisted
   classical
   have hσ3 := hD.sigma3
   have hodd : Odd (Nat.card K) := by rw [hD.card]; exact hD.odd.pow
-  have hK2 : ringChar K ≠ 2 := CFSG.RankThree.PartOne.ringChar_ne_two_of_odd_card hodd
+  have hK2 : ringChar K ≠ 2 := Sol76.Sig.GSYard02.ringChar_ne_two_of_odd_card hodd
   have hF2 : ringChar (fixedField σ) ≠ 2 := by
     obtain ⟨p, hpc⟩ := CharP.exists K
     have hp : ringChar K = p := ringChar.eq K p
@@ -99,7 +99,7 @@ theorem exists_conj_eq_aLong
       baseChangeGL θ.toRingHom (x : ModGL TwistTag.D4.tag K) := fun _ => rfl
   obtain ⟨c', hc'⟩ := hconjL (e s) (by rw [MulEquiv.orderOf_eq]; exact hs)
   refine ⟨e.symm c', baseChangeGL_injective θ.toRingHom ?_⟩
-  rw [← he, map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply, hc', baseChangeGL_rootDiagUnit]
+  rw [← he, map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply, hc', SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
   congr 1
   funext i
   fin_cases i

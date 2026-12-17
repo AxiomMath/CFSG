@@ -28,13 +28,13 @@ theorem claim3a_of (hS : Sit H M S) : S35.II.Claim3a H M := by
   refine ⟨fun h => S34.pd_not_comm_le hS.glob hp (h ▸ bot_le), ?_⟩
   intro hRZ
   obtain ⟨c⟩ := exists_chart2 hS hp.vδ'
-  obtain ⟨v, hv, hvQ⟩ := IsConcreteLE.not_le_iff_exists.mp hp.not_le
+  obtain ⟨v, hv, hvQ⟩ := not_le_iff_exists_mem_notMem.mp hp.not_le
   have hvα : v ∈ stab α' := (PD_Vn_le_stab hS hp).1 hv
   have hmα : m ∈ nbrs α' := hb.1
   have hθ : c.θ ⟨v, hvα⟩ ≠ 1 := fun h => hvQ ((c.ker_iff hS hp.vδ' _).mp h)
   have hxs : Subgroup.zpowers v ≤ stab α' := Subgroup.zpowers_le.mpr hvα
   have hZm : Zv m ≤ c.pre (c.img (Zv m)) := fun z hz => by
-    have hzV : z ∈ Vn α' := Zv_le_Vn hmα hz
+    have hzV : z ∈ Vn α' := S34.Zv_le_Vn_nbr hmα hz
     exact (c.mem_pre_iff ⟨z, hzV⟩).mpr ((c.mem_img_iff').mpr ⟨⟨z, hzV⟩, hz, rfl⟩)
   have hcs : commSec (Subgroup.zpowers v) (S34.Cb α') (Vn α') ≤ c.pre (c.img (Zv m)) := by
     refine sup_le ?_ (c.Cb_le_pre _)

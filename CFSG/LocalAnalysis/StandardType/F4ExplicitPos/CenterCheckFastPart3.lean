@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.Chevalley.LangRootArithmeticG2
 public import CFSG.LocalAnalysis.StandardType.F4ExplicitPos.CenterCheckFastPart1
 public import CFSG.LocalAnalysis.StandardType.F4ExplicitPos.CenterCheckFastPart2
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 @[expose] public section
 
@@ -154,7 +155,7 @@ theorem f4Gen_posVec
   congr 1
   refine Finset.sum_congr rfl fun k hk => ?_
   rw [posVec_eq_vecOf_single]
-  exact (coeffOp_vecOf (k := k + 1) simpleRow_F4 f4_allValid L _ _
+  exact (coeffOp_vecOf (k := k + 1) simpleRow_F4 CertificateChecks.Batch71.f4_allValid L _ _
     (by have := Finset.mem_range.1 hk; omega) (validVec_single hq)).1
 
 def f4Form (g p q : ℕ) : List (ℕ × ℤ) :=
@@ -191,11 +192,11 @@ theorem eq_sum_posCoord_smul_posVec
   rw [← dim_F4]
   ext b
   obtain ⟨p0, hp0, rfl⟩ := posLabel_surjective b
-  rw [Finsupp.finsetSum_apply, Finset.sum_eq_single p0]
-  · rw [Finsupp.smul_apply, posVec_eq_single hp0, Finsupp.single_eq_same, smul_eq_mul, mul_one]
-    simp only [posCoord, hp0, ↓reduceDIte, Finsupp.lapply_apply]
+  rw [sum_apply, Finset.sum_eq_single p0]
+  · rw [smul_apply, posVec_eq_single hp0, Finsupp.single_eq_same, smul_eq_mul, mul_one]
+    simp only [posCoord, hp0, ↓reduceDIte, FunLike.evalLinearMap_apply]
   · intro p hp hne
-    rw [Finsupp.smul_apply, posVec_eq_single (Finset.mem_range.1 hp),
+    rw [smul_apply, posVec_eq_single (Finset.mem_range.1 hp),
       Finsupp.single_eq_of_ne' fun h => hne (posLabel_injective _ _ h), smul_zero]
   · exact fun h => absurd (Finset.mem_range.2 hp0) h
 
@@ -247,7 +248,7 @@ theorem formEval_f4Form
   have h2 : formEval (f4Entries M) ((List.range 52).map fun r =>
       (52 * r + q, -coefAt p (f4NilCol g r))) =
       -∑ r ∈ Finset.range 52, c r * (coefAt p (f4NilCol g r) : L) := by
-    rw [← Finset.sum_neg_distrib, sum_range_eq_list_sum, formEval, List.map_map]
+    rw [← Finset.sum_neg_distrib, sum_range_list, formEval, List.map_map]
     refine congrArg List.sum (List.map_congr_left fun r _ => ?_)
     simp only [Function.comp_apply]
     rw [f4Entries_apply M hq]

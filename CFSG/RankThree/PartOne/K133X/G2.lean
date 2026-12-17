@@ -6,6 +6,9 @@ public import CFSG.RankThree.PartOne.S11d.OutExceptional
 public import CFSG.Adapters.TauCetiExceptional.EvenB1
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafEvenNoComponent
 public import CFSG.LocalAnalysis.ComponentClassification.SteinbergBNEvenInnerInvolutionOddCore
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -43,7 +46,7 @@ theorem charTwoCent_G2 {X : Type} [Group X] [Finite X] [IsSimpleGroup X]
     CatLeaf.involutionCentralizersComponentFree_exceptional (t := .G2)
       (by simp [chevalleyExceptionalTags]) hmodel
   have hZ : Subgroup.center (adjointGroup .G2 K) = ⊥ :=
-    center_eq_bot_of_mulEquiv θ (center_eq_bot_of_simple_of_nonabelian hne)
+    center_eq_bot_congr θ (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hne)
   have hcore := oddCore_centralizer_eq_bot_of_innerModel θ hZ
     (fun H hH α hα hα2 => (even_exceptional_inner_involution_full_centralizer_odd_core.1 .G2 f K hf1
       hK (Or.inr (Or.inr (Or.inr (Or.inr ⟨rfl, hf2⟩)))) H hH α hα hα2)) hu2
@@ -53,7 +56,7 @@ theorem goodResV_G2 {X : Type} [Group X] [Finite X] [IsSimpleGroup X]
     (hne : ∃ a b : X, a * b ≠ b * a) {q : PrimePower} (hq : q.p = 2) (hiso : IsoLie X (.G2 q))
     {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : GoodResV p X := by
   have hmodel := chevalleyExceptionalModel_G2_of_isoLie hq hiso
-  exact goodResV_of_charTwoCent hp hp2 (center_eq_bot_of_simple_of_nonabelian hne)
+  exact goodResV_of_charTwoCent hp hp2 (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hne)
     (outPNice_G2 hp hmodel).toChain (charTwoCent_G2 hne hmodel)
 
 theorem kf133ResMaxAt_leaf7_five (hTypes : ∀ r, 9 ≤ r → r ≤ 12 → KF132Types r) :

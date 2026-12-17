@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LargeExtraspecial.S3Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -23,16 +25,6 @@ structure Pair (S : Setting G) (X : Subgroup S.O) (A B : Submodule (ZMod 2) S.Qt
   apply_A : ∀ x ∈ X, ∀ v ∈ A, (x : S.Qt ≃ₗ[ZMod 2] S.Qt) v ∈ A
   apply_B : ∀ x ∈ X, ∀ v ∈ B, (x : S.Qt ≃ₗ[ZMod 2] S.Qt) v ∈ B
   card : Nat.card X = Nat.card (GL (Fin S.width) (ZMod 2))
-
-omit [Finite G] in
-theorem two_vec (v : S.Qt) : v + v = 0 := by
-  rw [← two_smul (ZMod 2), show (2 : ZMod 2) = 0 from rfl, zero_smul]
-
-theorem zmod2_eq_zero_or_one (c : ZMod 2) : c = 0 ∨ c = 1 := by
-  revert c; decide
-
-theorem zmod2_eq_one_of_ne_zero {c : ZMod 2} (h : c ≠ 0) : c = 1 :=
-  (zmod2_eq_zero_or_one c).resolve_left h
 
 namespace Pair
 
@@ -72,7 +64,7 @@ theorem exists_polar_eq_one (h : Pair S X A B) {b : S.Qt} (hb : b ∈ B) (hb0 : 
   by_contra hc
   push Not at hc
   exact hb0 (h.eq_zero_of_polar hb fun a ha => by
-    rcases zmod2_eq_zero_or_one (polar S.q a b) with e | e
+    rcases zmod2_cases (polar S.q a b) with e | e
     · exact e
     · exact absurd e (hc a ha))
 
@@ -102,7 +94,7 @@ theorem exists_polar_sep (h : Pair S X A B) {U : Submodule (ZMod 2) S.Qt} (hU : 
   · rw [show u = ((⟨u, hU hu⟩ : A) : S.Qt) from rfl, hfb]
     exact hUf hu
   · rw [show a = ((⟨a, ha⟩ : A) : S.Qt) from rfl, hfb]
-    exact zmod2_eq_one_of_ne_zero hfa
+    exact zmod_two_eq_one hfa
 
 theorem map_A_eq (h : Pair S X A B) {x : S.O} (hx : x ∈ X) :
     A.map ((x : S.Qt ≃ₗ[ZMod 2] S.Qt) : S.Qt →ₗ[ZMod 2] S.Qt) = A := by

@@ -2,6 +2,10 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Ctx35
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.GrpBasic7
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -100,7 +104,7 @@ theorem card_Y (hs : Setup8 G z S K₁ K₂ W₁ W₂ U u h) (hE : EData Y U E�
       have h4 : e⁻¹ * (e * f * e⁻¹) * e⁻¹⁻¹ = f := by group
       rw [h4] at h3
       exact h3
-  have h1 := Basic.card_sup_mul_card_inf' (A := E₂) (B := E₁) hN
+  have h1 := M.card_sup_mul_card_inf (A := E₂) (B := E₁) hN
   rw [sup_comm, hE.prod, inf_comm, hE.inter, hs.U_four.2, hE.card₂, hE.card₁] at h1
   omega
 
@@ -108,7 +112,7 @@ omit [Finite G] in
 theorem t_facts (hC : Concl86 z S K₁ W₂ U u h Y D t w) :
     t ∈ S ∧ t * t = 1 ∧ t * h * t⁻¹ = h⁻¹ ∧ t * u * t⁻¹ = u * z := by
   obtain ⟨htP, hto, htu, hth⟩ := hC.2.2.2.2.1
-  have ht2 : t * t = 1 := mul_self_eq_one_of_orderOf_eq_two hto
+  have ht2 : t * t = 1 := mul_self_of_orderOf_eq_two hto
   have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht2
   rw [htinv] at hth htu
   refine ⟨htP.1, ht2, ?_, ?_⟩
@@ -140,11 +144,11 @@ theorem H_inf_Y (hII : II4_4_4_center) (hs : Setup8 G z S K₁ K₂ W₁ W₂ U 
   obtain ⟨htS, ht2, hth, -⟩ := t_facts hC
   rw [eq_bot_iff]
   intro g hg
-  obtain ⟨b, hb, a, ha, hgba⟩ := Basic.mem_sup_of_le_normalizer' (A := zpowers t) (B := zpowers h)
+  obtain ⟨b, hb, a, ha, hgba⟩ := mem_sup_of_normalizer (A := zpowers t) (B := zpowers h)
     (Basic.zpowers_t_le_normalizer ht2 hth) (sup_comm (zpowers h) (zpowers t) ▸ hg.1)
   have hgS : g ∈ S := Y_le_S hC hg.2
   have hbS : b ∈ S := by
-    rcases (Basic.mem_zpowers_of_sq' ht2).1 hb with h1 | h1
+    rcases (mem_zpowers_iff_of_mul_self ht2).1 hb with h1 | h1
     · rw [h1]
       exact one_mem _
     · rw [h1]
@@ -155,7 +159,7 @@ theorem H_inf_Y (hII : II4_4_4_center) (hs : Setup8 G z S K₁ K₂ W₁ W₂ U 
     exact mul_mem (inv_mem hbS) hgS
   have ha1 : a = 1 := hs.S_inf_h hII haS ha
   rw [ha1, mul_one] at hgba
-  rcases (Basic.mem_zpowers_of_sq' ht2).1 hb with h1 | h1
+  rcases (mem_zpowers_iff_of_mul_self ht2).1 hb with h1 | h1
   · rw [hgba, h1]
     exact one_mem _
   · exfalso
@@ -180,12 +184,12 @@ theorem S_eq_Y_t (hII : II4_4_4_center) (hs : Setup8 G z S K₁ K₂ W₁ W₂ U
   have hbot : Y ⊓ zpowers t = ⊥ := by
     rw [eq_bot_iff]
     intro g hg
-    rcases (Basic.mem_zpowers_of_sq' ht2).1 hg.2 with h1 | h1
+    rcases (mem_zpowers_iff_of_mul_self ht2).1 hg.2 with h1 | h1
     · rw [h1]
       exact one_mem _
     · exfalso
       exact hs.t_not_mem_Y hII hC (h1 ▸ hg.1)
-  have hcard := Basic.card_sup_mul_card_inf' (A := Y) (B := zpowers t) hN
+  have hcard := M.card_sup_mul_card_inf (A := Y) (B := zpowers t) hN
   have ht1 : t ≠ 1 := by
     intro h1
     have := hth
@@ -243,7 +247,7 @@ omit [Finite G] in
 theorem conj_sq (g : G) {E : Subgroup G} (hE : ∀ e ∈ E, e * e = 1) :
     ∀ x ∈ conjugate E g, x * x = 1 := by
   intro x hx
-  have h1 := hE _ (mem_conjugate_iff.1 hx)
+  have h1 := hE _ (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hx)
   have h2 : g * (x * x) * g⁻¹ = 1 := by
     rw [show g * (x * x) * g⁻¹ = (g * x * g⁻¹) * (g * x * g⁻¹) by group]
     exact h1
@@ -254,7 +258,7 @@ theorem E₁_hnorm (hs : Setup8 G z S K₁ K₂ W₁ W₂ U u h) (hE : EData Y U
     (hC : Concl86 z S K₁ W₂ U u h Y D t w) : ∀ x ∈ E₁, h⁻¹ * x * h ∈ E₁ := by
   have hconjY : ∀ E : Subgroup G, E ≤ Y → conjugate E h ≤ Y := by
     intro E hEY x hx
-    have h1 : h * x * h⁻¹ ∈ E := mem_conjugate_iff.1 hx
+    have h1 : h * x * h⁻¹ ∈ E := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hx
     have h2 := Y_norm_h_inv hC _ (hEY h1)
     have e : h⁻¹ * (h * x * h⁻¹) * h = x := by group
     rwa [e] at h2
@@ -267,11 +271,11 @@ theorem E₁_hnorm (hs : Setup8 G z S K₁ K₂ W₁ W₂ U u h) (hE : EData Y U
     apply E₁_ne_E₂ hs hE
     ext x
     have h1 : x ∈ E₁ ↔ h⁻¹ * x * h ∈ conjugate E₁ h := by
-      rw [mem_conjugate_iff]
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
       have : h * (h⁻¹ * x * h) * h⁻¹ = x := by group
       rw [this]
     have h2 : x ∈ E₂ ↔ h⁻¹ * x * h ∈ conjugate E₂ h := by
-      rw [mem_conjugate_iff]
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
       have : h * (h⁻¹ * x * h) * h⁻¹ = x := by group
       rw [this]
     rw [h1, h2, h12]
@@ -294,19 +298,19 @@ theorem E₁_hnorm (hs : Setup8 G z S K₁ K₂ W₁ W₂ U u h) (hE : EData Y U
               _ = e := by group
           have a1 : h⁻¹ * e * h ∈ E₂ := by
             rw [← h1]
-            rw [mem_conjugate_iff]
+            rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
             have : h * (h⁻¹ * e * h) * h⁻¹ = e := by group
             rw [this]
             exact he
           have a2 : h⁻¹ * (h⁻¹ * e * h) * h ∈ E₁ := by
             rw [← h2]
-            rw [mem_conjugate_iff]
+            rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
             have : h * (h⁻¹ * (h⁻¹ * e * h) * h) * h⁻¹ = h⁻¹ * e * h := by group
             rw [this]
             exact a1
           have a3 : h⁻¹ * (h⁻¹ * (h⁻¹ * e * h) * h) * h ∈ E₂ := by
             rw [← h1]
-            rw [mem_conjugate_iff]
+            rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
             have : h * (h⁻¹ * (h⁻¹ * (h⁻¹ * e * h) * h) * h) * h⁻¹ =
                 h⁻¹ * (h⁻¹ * e * h) * h := by group
             rw [this]
@@ -320,7 +324,7 @@ theorem E₁_hnorm (hs : Setup8 G z S K₁ K₂ W₁ W₂ U u h) (hE : EData Y U
       · exact hinj (h1.trans h2.symm)
   intro x hx
   have : h⁻¹ * x * h ∈ conjugate E₁ h := by
-    rw [mem_conjugate_iff]
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     have e : h * (h⁻¹ * x * h) * h⁻¹ = x := by group
     rw [e]
     exact hx
@@ -334,7 +338,7 @@ theorem E₁_tnorm (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_recipro
   have h87 := lemma_8_7 hII hq hrec G z S K₁ K₂ W₁ W₂ U u h Y D t w hs hP8 hS7.ge hC E₁ E₂ hE t htP hto htu
   intro x hx
   rw [← h87.1] at hx
-  exact mem_conjugate_iff.1 hx
+  exact ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hx
 
 end Y8
 

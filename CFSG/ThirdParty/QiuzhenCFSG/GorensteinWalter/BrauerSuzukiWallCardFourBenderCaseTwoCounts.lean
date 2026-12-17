@@ -8,6 +8,7 @@ import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.BenderCosetFiberCounts
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FourPointAction
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.OrderThreeNormalizerControl
 import Mathlib.Tactic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 namespace CFSG
 end CFSG
@@ -185,25 +186,6 @@ private theorem normal_selfCentralizing_card_four_subgroup_s4_eq_standardK4
       rw [← hDW]
       exact inf_le_right
     exact Subgroup.eq_of_le_of_card_ge hWleK (by rw [hWcard, hKcard])
-
-private theorem characteristic_map_of_mulEquiv
-    {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    {K : Subgroup A} (hK : K.Characteristic) :
-    (K.map e.toMonoidHom).Characteristic := by
-  rw [Subgroup.characteristic_iff_map_eq]
-  intro phi
-  let alpha : A ≃* A := (e.trans phi).trans e.symm
-  have halpha : K.map alpha.toMonoidHom = K :=
-    Subgroup.characteristic_iff_map_eq.mp hK alpha
-  have halpha' := congrArg (Subgroup.map e.toMonoidHom) halpha
-  have htrans : alpha.trans e = e.trans phi := by
-    apply MulEquiv.ext
-    intro x
-    simp [alpha]
-  have halpha'' : K.map (alpha.trans e).toMonoidHom =
-      K.map e.toMonoidHom := by
-    simpa [Subgroup.map_map] using halpha'
-  simpa [Subgroup.map_map, htrans] using halpha''
 
 private theorem mulEquiv_isInvolution_iff
     {A B : Type*} [Group A] [Group B] (e : A ≃* B) (x : A) :
@@ -494,7 +476,7 @@ private theorem subgroup_s4_exponent_two_or_exists_characteristic_controlled
       dsimp [K0]
       exact alternatingGroup.characteristic_kleinFour (by simp)
     have hYchar : Y.Characteristic :=
-      characteristic_map_of_mulEquiv eL.symm hK0char
+      characteristic_map_equiv eL.symm hK0char
     have hYcard : Nat.card Y = 4 := by
       calc
         Nat.card Y = Nat.card K0 :=
@@ -523,7 +505,7 @@ private theorem subgroup_s4_exponent_two_or_exists_characteristic_controlled
       (MulEquiv.subgroupCongr hLtop).trans Subgroup.topEquiv
     let Y : Subgroup L := standardK4.map eL.symm.toMonoidHom
     have hYchar : Y.Characteristic :=
-      characteristic_map_of_mulEquiv eL.symm standardK4_characteristic
+      characteristic_map_equiv eL.symm standardK4_characteristic
     have hYcard : Nat.card Y = 4 := by
       calc
         Nat.card Y = Nat.card standardK4 :=
@@ -832,38 +814,6 @@ private theorem normalizer_order_three_subgroup_of_normalizer_le
       (Subgroup.le_normalizer (H := N) hnGN)
   rw [hnormEq, ← hYeq, hNconj] at hmapNorm
   simpa [N] using hmapNorm
-
-/-- An element normalizing a subgroup also normalizes the ambient image of
-each characteristic subgroup. -/
-private theorem mem_normalizer_characteristic_map_subtype
-    {G : Type*} [Group G]
-    (T : Subgroup G) (Y : Subgroup T) (hY : Y.Characteristic)
-    {u : G} (huT : u ∈ Subgroup.normalizer (T : Set G)) :
-    u ∈ Subgroup.normalizer (Y.map T.subtype : Set G) := by
-  have hforward : ∀ {g : G},
-      g ∈ Subgroup.normalizer (T : Set G) →
-      ∀ {x : G}, x ∈ Y.map T.subtype →
-        g * x * g⁻¹ ∈ Y.map T.subtype := by
-    intro g hg x hx
-    rcases Subgroup.mem_map.mp hx with ⟨xT, hxY, rfl⟩
-    let gN : Subgroup.normalizer (T : Set G) := ⟨g, hg⟩
-    let alpha : MulAut T := T.normalizerMonoidHom gN
-    have hfix : Y.map alpha.toMonoidHom = Y :=
-      Subgroup.characteristic_iff_map_eq.mp hY alpha
-    have halpha : alpha xT ∈ Y := by
-      rw [← hfix]
-      exact Subgroup.mem_map_of_mem alpha.toMonoidHom hxY
-    refine Subgroup.mem_map.mpr ⟨alpha xT, halpha, ?_⟩
-    rfl
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · exact hforward huT
-  · intro hx
-    have huInvT : u⁻¹ ∈ Subgroup.normalizer (T : Set G) :=
-      (Subgroup.normalizer (T : Set G)).inv_mem huT
-    have hback := hforward huInvT hx
-    simpa [mul_assoc] using hback
 
 /-- The order-24 normalizer of the self-centralizing Klein four is the split
 affine group on four points. -/
@@ -1412,7 +1362,7 @@ private theorem outside_involution_intersection_exponent_two
     let ZT : Subgroup T := Y.map f.symm.toMonoidHom
     let Z : Subgroup G := ZT.map T.subtype
     have hZTchar : ZT.Characteristic :=
-      characteristic_map_of_mulEquiv f.symm hYchar
+      characteristic_map_equiv f.symm hYchar
     have huIBS : BenderSuzuki.PFAppendixIII.IsInvolution u :=
       ⟨huI.1, huI.2⟩
     have huNormT : u ∈ Subgroup.normalizer (T : Set G) := by

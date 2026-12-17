@@ -54,7 +54,7 @@ theorem w183l313_center_map_eq (S : Subgroup Γ) :
     exact ⟨⟨x, hx.1⟩, Subgroup.mem_center_iff.mpr (fun z => Subtype.ext (hx.2 z z.2)), rfl⟩
 
 omit [Finite Γ] in
-private theorem w183l313_normalizes_center_aux {S : Subgroup Γ} {y : Γ}
+public theorem w183l313_normalizes_center_aux {S : Subgroup Γ} {y : Γ}
     (hy : y ∈ Subgroup.normalizer (S : Set Γ)) :
     y ∈ Subgroup.normalizer ((sylowCenter S : Subgroup Γ) : Set Γ) := by
   rw [Subgroup.mem_normalizer_iff] at hy ⊢
@@ -78,7 +78,7 @@ private theorem w183l313_normalizes_center_aux {S : Subgroup Γ} {y : Γ}
 private theorem w183l313_smul_inv_eq_conjSub {Y : Type} [Group Y] (g : Y) (T : Sylow 2 Y) :
     ((g⁻¹ • T : Sylow 2 Y) : Subgroup Y) = CFSG.Goldschmidt.conjSub g (T : Subgroup Y) := by
   ext x
-  rw [CFSG.ComponentClassification.AschbacherToolkit.Bender.Omega.mem_conj_smul_iff,
+  rw [CGT.T75B.mem_smul_sylow,
     CFSG.Goldschmidt.mem_conjSub, inv_inv]
 
 private theorem w183l313_smul_eq_conjSub_inv {Y : Type} [Group Y] (g : Y) (T : Sylow 2 Y) :
@@ -551,12 +551,6 @@ theorem w183l313_normalizes_sylow {Q S : Subgroup Γ} (hQ : IsU3 ↥Q 2) (hS : I
   exact conjSubgroup_eq_iff_mem_normalizer.mp (hB.ti S (conjSubgroup S y) hS hS' hne).symm
 
 end Certified
-
-omit [Finite Γ] in
-theorem w183l313_normalizes_center {S : Subgroup Γ} {y : Γ}
-    (hy : y ∈ Subgroup.normalizer (S : Set Γ)) :
-    y ∈ Subgroup.normalizer ((sylowCenter S : Subgroup Γ) : Set Γ) :=
-  w183l313_normalizes_center_aux hy
 
 end CFSG.LocalAnalysis.WeakClosure81
 

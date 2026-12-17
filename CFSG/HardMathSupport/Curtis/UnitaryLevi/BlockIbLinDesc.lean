@@ -3,6 +3,9 @@ module
 public import CFSG.HardMathSupport.Curtis.UnitaryLevi.BlockIbLinTransport
 public import CFSG.HardMathSupport.Curtis.UnitaryLevi.LiftAbstract
 public import CFSG.HardMathSupport.Curtis.UnitaryLevi.OutRankY
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -85,7 +88,7 @@ theorem barD_perfect (hPL : Pb ≤ Lb) (hDperf : ⁅D, D⁆ = D)
     rw [hD₁, Subgroup.subgroupOf_map_subtype, inf_eq_left]; exact fun p hp => hPL hp.1
   rw [barD, ← hD₁, ← Subgroup.map_commutator]
   apply le_antisymm
-  · exact Subgroup.map_mono (Lift.commutator_le_self' _)
+  · exact Subgroup.map_mono (Subgroup.commutator_le_self _)
   · rintro _ ⟨l, hl, rfl⟩
     obtain ⟨p', hp', hz⟩ := Lift.exists_mem_commutator_actD hPL hDperf hDle
       (show (l : Y) ∈ Lift.actD Lb Pb D hPL from hl)
@@ -257,7 +260,7 @@ theorem exists_barD_order (hP : BlockIbParab Lb Pb) (hD : BlockIbData Lb Pb D x)
   have hdD : d ∈ D := hAD hdA
   have hcomm : ∀ a ∈ Pb, ∀ b ∈ Subgroup.centralizer (Lb : Set Y), a * b = b * a :=
     fun a ha b hb => Subgroup.mem_centralizer_iff.mp hb a (hPL ha)
-  obtain ⟨p, hp, c, hc, hdpc⟩ := Lift.exists_mul_of_mem_sup_of_commute hcomm (hD.Dle hdD)
+  obtain ⟨p, hp, c, hc, hdpc⟩ := mem_sup_of_comm hcomm (hD.Dle hdD)
   have hpc : p * c = c * p := hcomm p hp c hc
   have hAct : Lift.Act Lb d p := by
     intro l hl

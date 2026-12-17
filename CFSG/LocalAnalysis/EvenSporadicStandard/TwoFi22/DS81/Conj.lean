@@ -72,7 +72,7 @@ theorem exists_conj_of_unique [Finite G] {L E : Subgroup G} {n : ℕ}
     calc b * b = g * ((g⁻¹ * b * g) * (g⁻¹ * b * g)) * g⁻¹ := by group
       _ = 1 := by rw [h2]; group
   have hcard : Nat.card (conjSubgroup B g⁻¹) = 2 ^ n := by
-    rw [CFSG.EvenSmallLie.UnitarySix.SolomonWong.card_conjSubgroup, hBn]
+    rw [S153E.card_conjSubgroup153, hBn]
   have heq := huniq _ hle hsq hcard
   refine ⟨g, hgL, ?_⟩
   have := congrArg (fun A => conjSubgroup A g) heq

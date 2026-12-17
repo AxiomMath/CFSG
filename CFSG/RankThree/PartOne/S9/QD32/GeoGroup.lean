@@ -3,6 +3,11 @@ module
 public import CFSG.RankThree.PartOne.S9.OddCore.TorsionCommon
 public import CFSG.RankThree.PartOne.S9.OddCore.RecognitionBasic
 public import CFSG.RankThree.GroupTheory.SteinbergBYQD32Extraspecial
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -12,14 +17,6 @@ open CFSG CFSG.RankThree.PartOne.Torsion37 CFSG.RankThree.GroupTheory.SteinbergB
 open scoped commutatorElement
 
 variable {G : Type*} [Group G]
-
-theorem eq_one_of_sq_eq_one {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) {c : G} (h2 : c ^ 2 = 1)
-    (hc : c ^ q = 1) : c = 1 := by
-  have hdvd : orderOf c ∣ Nat.gcd 2 q :=
-    Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one h2) (orderOf_dvd_of_pow_eq_one hc)
-  have hcop : Nat.Coprime 2 q := (Nat.coprime_primes Nat.prime_two hq).mpr (Ne.symm hq2)
-  rw [hcop.gcd_eq_one] at hdvd
-  exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp hdvd)
 
 theorem exists_odd {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) : ∃ k : ℕ, q = 2 * k + 1 := by
   rcases hq.eq_two_or_odd' with h | h
@@ -59,19 +56,6 @@ theorem exp_one_add_two_mul {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) {p : G} (hp
     congr 1
   rw [this, hp, one_mul]
 
-theorem mem_normalizer_of_involution {K : Subgroup G} {w : G} (hw : w * w = 1)
-    (h : ∀ x ∈ K, w * x * w⁻¹ ∈ K) : w ∈ normalizer (K : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h x, fun hx => ?_⟩
-  have := h _ hx
-  have e : w * (w * x * w⁻¹) * w⁻¹ = x := by
-    have hwi : w⁻¹ = w := inv_eq_of_mul_eq_one_right hw
-    rw [hwi]
-    calc w * (w * x * w) * w = (w * w) * x * (w * w) := by group
-      _ = x := by rw [hw]; group
-  rwa [e] at this
-
 structure OddGeometry (q : ℕ) (D Z : Subgroup G) (r z : G) : Prop where
   prime : q.Prime
   odd : q ≠ 2
@@ -94,9 +78,6 @@ structure OddGeometry (q : ℕ) (D Z : Subgroup G) (r z : G) : Prop where
   card_F : Nat.card ↥(D ⊓ centralizer ({r} : Set G)) = q ^ 3
 
 variable {q : ℕ} {D Z : Subgroup G} {r z : G}
-
-theorem conj_mem_of_normalizer {g x : G} (hg : g ∈ normalizer (D : Set G)) (hx : x ∈ D) :
-    g * x * g⁻¹ ∈ D := (Subgroup.mem_normalizer_iff.mp hg x).mp hx
 
 theorem mem_F_iff {x : G} : x ∈ D ⊓ centralizer ({r} : Set G) ↔ x ∈ D ∧ r * x * r⁻¹ = x := by
   rw [Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
@@ -188,7 +169,7 @@ theorem comm_fixed_inverted (h : OddGeometry q D Z r z) {x m : G} (hx : x ∈ D)
     calc c * c = c⁻¹ * c := by rw [← this]
       _ = 1 := by group
   have hc1 : c = 1 :=
-    eq_one_of_sq_eq_one h.prime h.odd (by rw [pow_two]; exact hcc) (h.exp c (h.le hcZ))
+    eq_one_of_pow_two_of_pow_prime h.prime h.odd (by rw [pow_two]; exact hcc) (h.exp c (h.le hcZ))
   have : x * m * x⁻¹ * m⁻¹ = 1 := hc1
   calc x * m = (x * m * x⁻¹ * m⁻¹) * (m * x) := by group
     _ = m * x := by rw [this, one_mul]
@@ -216,7 +197,7 @@ theorem exists_inverted [Finite G] (h : OddGeometry q D Z r z) :
     rw [h.card_D, h.card_F] at h1
     have h2 : q ^ 3 < q ^ 5 := Nat.pow_lt_pow_right h.prime.one_lt (by norm_num)
     omega
-  rw [IsConcreteLE.not_le_iff_exists] at hFD
+  rw [not_le_iff_exists_mem_notMem] at hFD
   obtain ⟨d, hdD, hdF⟩ := hFD
   obtain ⟨f, hf, hfr, m, hm, hdm, hmr⟩ := h.split_exact d hdD
   refine ⟨m, hm, fun hmZ => hdF ?_, hmr⟩
@@ -239,7 +220,7 @@ theorem commutator_F [Finite G] (h : OddGeometry q D Z r z) :
       have h2 : q ^ 1 < q ^ 3 := Nat.pow_lt_pow_right h.prime.one_lt (by norm_num)
       rw [pow_one] at h2
       omega
-    rw [IsConcreteLE.not_le_iff_exists] at hFZ
+    rw [not_le_iff_exists_mem_notMem] at hFZ
     obtain ⟨x, hxF, hxZ⟩ := hFZ
     have hnc : ¬ ∀ y ∈ F, x * y = y * x := fun hc => hxZ (h.center_F hxF hc)
     push Not at hnc
@@ -322,7 +303,7 @@ theorem three_le_pRank [Finite G] (h : OddGeometry q D Z r z) {Y : Subgroup G}
       obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
       obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
       exact ((show Commute y ζ₀ from hyζ).zpow_zpow i j).eq
-    obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_of_mem_sup_of_commute hcomm hmem
+    obtain ⟨a, ha, b, hb, hab⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hmem
     have hra : r * a * r⁻¹ = a := by
       obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
       rw [← conj_zpow, hyr]
@@ -339,7 +320,7 @@ theorem three_le_pRank [Finite G] (h : OddGeometry q D Z r z) {Y : Subgroup G}
         _ = a * b := by rw [hra, hrb]
     have hmm : m = m⁻¹ := hrm.symm.trans hmr
     have hm1 : m = 1 := by
-      refine eq_one_of_sq_eq_one h.prime h.odd ?_ (h.exp m hmD)
+      refine eq_one_of_pow_two_of_pow_prime h.prime h.odd ?_ (h.exp m hmD)
       rw [pow_two]
       calc m * m = m⁻¹ * m := by rw [← hmm]
         _ = 1 := by group
@@ -348,37 +329,6 @@ theorem three_le_pRank [Finite G] (h : OddGeometry q D Z r z) {Y : Subgroup G}
     (h.exp y hyD) (h.exp ζ₀ hζD) (h.exp m hmD) hy1 hζ₀1 hζy hmyζ
 
 end OddGeometry
-
-theorem commutatorElement_mul_central {a b ζ₁ ζ₂ : G}
-    (h2 : ζ₁ * b = b * ζ₁) (h3 : ζ₂ * a = a * ζ₂) (h5 : ζ₁ * ζ₂ = ζ₂ * ζ₁) :
-    ⁅a * ζ₁, b * ζ₂⁆ = ⁅a, b⁆ := by
-  have hconj : ∀ {u v : G}, u * v = v * u → u * v * u⁻¹ = v := fun {u v} huv => by
-    calc u * v * u⁻¹ = v * u * u⁻¹ := by rw [huv]
-      _ = v := by group
-  have h2' := hconj h2
-  have h3' : ζ₂ * (a * ζ₁) * ζ₂⁻¹ = a * ζ₁ := by
-    have e : ζ₂ * (a * ζ₁) = (a * ζ₁) * ζ₂ := by
-      calc ζ₂ * (a * ζ₁) = (ζ₂ * a) * ζ₁ := by group
-        _ = a * (ζ₂ * ζ₁) := by rw [h3]; group
-        _ = a * (ζ₁ * ζ₂) := by rw [h5]
-        _ = (a * ζ₁) * ζ₂ := by group
-    exact hconj e
-  have step1 : ⁅a * ζ₁, b * ζ₂⁆ = ⁅a * ζ₁, b⁆ := by
-    simp only [commutatorElement_def]
-    calc a * ζ₁ * (b * ζ₂) * (a * ζ₁)⁻¹ * (b * ζ₂)⁻¹
-        = a * ζ₁ * b * (ζ₂ * (a * ζ₁)⁻¹ * ζ₂⁻¹) * b⁻¹ := by group
-      _ = a * ζ₁ * b * (a * ζ₁)⁻¹ * b⁻¹ := by
-          have : ζ₂ * (a * ζ₁)⁻¹ * ζ₂⁻¹ = (a * ζ₁)⁻¹ := by
-            have := congrArg (fun x => x⁻¹) h3'
-            simp only [mul_inv_rev, inv_inv] at this
-            calc ζ₂ * (a * ζ₁)⁻¹ * ζ₂⁻¹ = (ζ₂ * (a * ζ₁) * ζ₂⁻¹)⁻¹ := by group
-              _ = (a * ζ₁)⁻¹ := by rw [h3']
-          rw [this]
-  have step2 : ⁅a * ζ₁, b⁆ = ⁅a, b⁆ := by
-    simp only [commutatorElement_def]
-    calc a * ζ₁ * b * (a * ζ₁)⁻¹ * b⁻¹ = a * (ζ₁ * b * ζ₁⁻¹) * a⁻¹ * b⁻¹ := by group
-      _ = a * b * a⁻¹ * b⁻¹ := by rw [h2']
-  rw [step1, step2]
 
 namespace OddGeometry
 
@@ -390,7 +340,7 @@ theorem eq_commutator_zpowers [Finite G] (h : OddGeometry q D Z r z) {Y : Subgro
   have hzo : orderOf z = 2 := by
     refine orderOf_eq_prime ?_ h.z_ne_one
     rw [pow_two]; exact h.z_mul_self
-  have hzD : ∀ x ∈ D, z * x * z⁻¹ ∈ D := fun x hx => conj_mem_of_normalizer h.z_norm hx
+  have hzD : ∀ x ∈ D, z * x * z⁻¹ ∈ D := fun x hx => uq_conj_mem h.z_norm hx
   have hYD : ∀ x ∈ Y, x ∈ D := fun x hx => (mem_F_iff.mp (hY hx)).1
   have hzP : ∀ p ∈ P, z * p * z⁻¹ ∈ P := by
     intro p hp
@@ -458,7 +408,7 @@ theorem eq_commutator_zpowers [Finite G] (h : OddGeometry q D Z r z) {Y : Subgro
     obtain ⟨κ₂, hκ₂, ζ₂, hζ₂, rfl⟩ := hdecomp p₂ hp₂
     have hκ₂D : κ₂ ∈ D := (hKP hκ₂).1
     have hκ₁D : κ₁ ∈ D := (hKP hκ₁).1
-    rw [commutatorElement_mul_central (h.central ζ₁ hζ₁ κ₂ hκ₂D) (h.central ζ₂ hζ₂ κ₁ hκ₁D)
+    rw [comm_mul_comm (h.central ζ₁ hζ₁ κ₂ hκ₂D) (h.central ζ₂ hζ₂ κ₁ hκ₁D)
       (h.central ζ₂ hζ₂ ζ₁ (h.le hζ₁) |>.symm)]
     simp only [commutatorElement_def]
     exact mul_mem (mul_mem (mul_mem hκ₁ hκ₂) (inv_mem hκ₁)) (inv_mem hκ₂)
@@ -567,7 +517,7 @@ theorem exists_conjugate [Finite G] (h : OddGeometry q D Z r z) {Y : Subgroup G}
     exact hfy
   refine ⟨f₀ ^ n, hfF, ?_, ?_⟩
   · rw [hconj]
-    apply le_normalizer_of_forall
+    apply le_normalizer_of_forall_conj
     intro b hb x hx
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
     have hby : b * y₀ * b⁻¹ ∈ Subgroup.zpowers y₀ := by
@@ -600,7 +550,7 @@ theorem exists_conjugate [Finite G] (h : OddGeometry q D Z r z) {Y : Subgroup G}
         rw [h1, h2] at hzb
         exact mul_right_cancel hzb
       have hζ₃1 : ζ₃ = 1 := by
-        refine eq_one_of_sq_eq_one h.prime h.odd ?_ (h.exp ζ₃ (h.le hζ₃Z))
+        refine eq_one_of_pow_two_of_pow_prime h.prime h.odd ?_ (h.exp ζ₃ (h.le hζ₃Z))
         rw [pow_two]
         calc ζ₃ * ζ₃ = ζ₃⁻¹ * ζ₃ := by rw [← hζ₃sq]
           _ = 1 := by group
@@ -623,6 +573,6 @@ theorem inSubgroup_frattini_eq_commutator [Finite G] {q : ℕ} (hq : q.Prime) {X
   have hexp' : ∀ x : ↥X, x ^ q = 1 := fun x => Subtype.ext (by simpa using hexp x x.2)
   unfold inSubgroup
   rw [CFSG.RankThree.PartTwo.frattini_eq_commutator hX hexp']
-  exact CFSG.RankThree.PartOne.OddCore37.map_subtype_commutator X
+  exact Subgroup.map_subtype_commutator X
 
 end CFSG.RankThree.PartOne.QD32Facts

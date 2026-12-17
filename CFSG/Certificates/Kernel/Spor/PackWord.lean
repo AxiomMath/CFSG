@@ -37,7 +37,7 @@ theorem canonK_pcomp {n w p q : Nat} (hp : canonK n w (mask w) (n * w) p = true)
     omega
   have hw : 0 < w := by
     have h2 := Nat.blt_eq.mp hs'.2
-    rw [PackFld.shl_eq, Nat.one_mul] at h2
+    rw [PF.shl_eq, Nat.one_mul] at h2
     rcases Nat.eq_zero_or_pos w with h0 | h0
     · subst h0
       simp at h2
@@ -64,9 +64,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KC.BfsPin CFSG.PSL3Four.
   List.rec (motive := fun _ => Nat) idn
     (fun j _ ih => strictN ih (fun acc => pcomp n w m (S j) acc)) wd
 
-theorem strictN_app' (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
 theorem wordTabK_eq {n w idn : Nat} {S : Nat → Nat} {gs : Array Tab}
     (hid : idTab n = unpack n w idn) (hidc : canonK n w (mask w) (n * w) idn = true) :
     ∀ wd : List Nat, (∀ j ∈ wd, gs[j]! = unpack n w (S j) ∧ canonK n w (mask w) (n * w) (S j) = true) →
@@ -80,7 +77,7 @@ theorem wordTabK_eq {n w idn : Nat} {S : Nat → Nat} {gs : Array Tab}
     have e : wordTabK n w (mask w) idn S (j :: rest) =
         pcomp n w (mask w) (S j) (wordTabK n w (mask w) idn S rest) := by
       change strictN (wordTabK n w (mask w) idn S rest) (fun acc => pcomp n w (mask w) (S j) acc) = _
-      rw [strictN_app']
+      rw [QMdlK.strictN_q]
     have e2 : (j :: rest).foldr (fun j acc => comp n gs[j]! acc) (idTab n) =
         comp n gs[j]! (rest.foldr (fun j acc => comp n gs[j]! acc) (idTab n)) := rfl
     rw [e, e2, ih1, hj1]
@@ -141,3 +138,80 @@ elab "#knatlist " pre:ident sId:ident : command => do
     CFSG.KC.Tab.addDef pre.getId (mkApp (mkConst ``List [0]) natE) lst
 
 end
+
+namespace CFSG.KC.PermTool
+open CFSG.Monster.B.Co2.Native
+open CFSG.PSL3Four.Native
+
+public theorem _root_.CFSG.KC.SuzCentreK.idTab_eq_idA (n : Nat) : idTab n = idA n := rfl
+
+end CFSG.KC.PermTool
+
+namespace CFSG.KD.LQT.HO
+open CFSG.KC.Enum
+open CFSG.KS
+open CFSG.KS.Raw
+open CFSG.KS.Prim
+open CFSG.PSL3Four.Native
+set_option maxRecDepth 400000
+
+public theorem comp_unp {n w p q : Nat} (hp : canonK n w (mask w) (n * w) p = true)
+    (hq : canonK n w (mask w) (n * w) q = true) :
+    comp n (unpack n w p) (unpack n w q) = unpack n w (pcomp n w (mask w) p q) :=
+  CFSG.KC.BfsPin.compA_unpack hp hq
+
+end CFSG.KD.LQT.HO
+
+namespace CFSG.KC.PermTool
+open CFSG.Monster.B.Co2.Native
+open CFSG.PSL3Four.Native
+
+public theorem _root_.CFSG.KC.SuzCentreK.comp_eq_compA (n : Nat) (p q : Array Nat) : comp n p q = compA n p q := rfl
+
+end CFSG.KC.PermTool
+
+namespace CertificateChecks.KernelMisc.HS100.T
+open CFSG.KC.Enum
+open CFSG.KS
+set_option maxRecDepth 400000
+
+public theorem allN_range {n : ℕ} {f : ℕ → Bool} : allN n f = (List.range n).all f := by
+  apply Bool.eq_iff_iff.2
+  rw [List.all_eq_true]
+  constructor
+  · intro h i hi
+    exact allN_spec h i (List.mem_range.1 hi)
+  · intro h
+    exact CFSG.KS.PackFld.allN_of_forall fun i hi => h i (List.mem_range.2 hi)
+
+end CertificateChecks.KernelMisc.HS100.T
+
+namespace CertificateChecks.KernelSpor.He2276
+open CFSG.PSL3Four.Native
+open CFSG.KC.Enum
+open CFSG.KS
+open CFSG.KS.Raw
+open CFSG.KS.Prim
+open CFSG.KC.BfsPin
+
+public theorem comp42 {p q : Nat} (hp : canonK 42 6 (mask 6) (42 * 6) p = true)
+    (hq : canonK 42 6 (mask 6) (42 * 6) q = true) :
+    comp 42 (unpack 42 6 p) (unpack 42 6 q) = unpack 42 6 (pcomp 42 6 (mask 6) p q) :=
+  compA_unpack hp hq
+
+end CertificateChecks.KernelSpor.He2276
+
+namespace CertificateChecks.KernelSpor.ON2129
+open CFSG.PSL3Four.Native
+open CFSG.KC.Enum
+open CFSG.KS
+open CFSG.KS.Raw
+open CFSG.KS.Prim
+open CFSG.KC.BfsPin
+
+public theorem _root_.CertificateChecks.KernelLC.HeZS.cmp32 {p q : Nat} (hp : canonK 32 6 (mask 6) (32 * 6) p = true)
+    (hq : canonK 32 6 (mask 6) (32 * 6) q = true) :
+    comp 32 (unpack 32 6 p) (unpack 32 6 q) = unpack 32 6 (pcomp 32 6 (mask 6) p q) :=
+  compA_unpack hp hq
+
+end CertificateChecks.KernelSpor.ON2129

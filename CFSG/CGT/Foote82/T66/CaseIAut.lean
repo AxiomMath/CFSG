@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltSmallFactsA6
 import CFSG.CGT.Foote82.T66.CaseIPerm
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -18,15 +19,6 @@ abbrev conjA (σ : Perm (Fin m)) (a : alternatingGroup (Fin m)) : alternatingGro
 
 theorem coe_conjA (σ : Perm (Fin m)) (a : alternatingGroup (Fin m)) :
     ((conjA σ a : alternatingGroup (Fin m)) : Perm (Fin m)) = σ * a * σ⁻¹ := rfl
-
-theorem eq_one_of_commute_alternatingGroup (hm : 5 ≤ m) {τ : Perm (Fin m)}
-    (h : ∀ a ∈ alternatingGroup (Fin m), τ * a = a * τ) : τ = 1 := by
-  have hF : 5 ≤ Nat.card (Set.univ : Set (Fin m)) := by
-    rw [Nat.card_univ, Nat.card_eq_fintype_card, Fintype.card_fin]
-    exact hm
-  refine Equiv.Perm.ext fun x => ?_
-  refine CaseIPerm.fixes_of_commute_altOn hF (fun k hk => h k ?_) (Set.mem_univ x)
-  exact (CaseIPerm.mem_altOn_iff.1 hk).1
 
 theorem perm_unique (hm : 5 ≤ m) {σ σ' : Perm (Fin m)}
     (h : ∀ a : alternatingGroup (Fin m), conjA σ a = conjA σ' a) : σ = σ' := by
@@ -63,7 +55,7 @@ theorem j_inducedAut (j : alternatingGroup (Fin m) →* Γ) (hj : Function.Injec
 theorem exists_perm_conj_of_ge_seven (hm : m = 5 ∨ 7 ≤ m) (j : alternatingGroup (Fin m) →* Γ)
     (hj : Function.Injective j) {x : Γ} (hx : x ∈ Subgroup.normalizer (j.range : Set Γ)) :
     ∃ σ : Perm (Fin m), ∀ a, x * j a * x⁻¹ = j (conjA σ a) := by
-  obtain ⟨σ, hσ⟩ := CFSG.Milestones.alternating_automorphism_permutation hm
+  obtain ⟨σ, hσ⟩ := AlternatingAutomorphism.exists_perm_conj_of_degree_eq_five_or_seven_le hm
     (inducedAut j hj x hx)
   refine ⟨σ, fun a => ?_⟩
   rw [← j_inducedAut j hj x hx a]

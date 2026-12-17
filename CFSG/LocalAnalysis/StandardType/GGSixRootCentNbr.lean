@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.StandardType.GGSixRootCentNbrDefs
 public import CFSG.LocalAnalysis.StandardType.GGSixRootCentSThreeNbr
 public import CFSG.LocalAnalysis.StandardType.GGSixRootCentSummandTagsExcBasic
 public import CFSG.Adapters.QiuzhenLegacy.FeitThompson.GroupAction.Quotient
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -163,7 +165,7 @@ theorem ggRCSLayerQ_of_derivedAtQ {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {G₀
   · refine ⟨{ggRCSXd G₀ r}, ?_, fun y hy hyp => ?_⟩
     · rintro S rfl
       refine ⟨CFSG.Assembly.pCoreOf 2 (ggRCSXd G₀ r), hXdV, ?_, hperf, hpXd,
-        Subgroup.map_subtype_le _, ggIsPGroup_pCoreOf 2 _,
+        Subgroup.map_subtype_le _, RankThreeEvenClassification.Helpers.pCoreOf_isPGroup 2 _,
         hVXd.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _), ?_⟩
       · exact ggIsSubnormal_of_normal hXdV
           ((Subgroup.normal_subgroupOf_iff_le_normalizer hXdV).mpr hVXd)
@@ -214,11 +216,11 @@ theorem ggRCSLayerQ_of_two_summands {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {G�
       · exact le_sup_left.trans Subgroup.le_normalizer
       · exact le_sup_right.trans Subgroup.le_normalizer
       · intro g hg
-        exact ggRCST_mem_normalizer_sup (hL'Q hg)
+        exact mem_normalizer_sup_of_mem (hL'Q hg)
           (Subgroup.centralizer_le_normalizer _ (hL'L hg))
     have hperfL : ⁅L, L⁆ = L := Subgroup.isPerfect_iff.mp hLq.1
     refine ⟨hYX.trans hXV, ?_, ?_, ?_, le_sup_left, hQ2, hVQ, ?_⟩
-    · exact ggIsSubnormal_trans
+    · exact IsSubnormal.trans
         (ggIsSubnormal_of_normal hYX ((Subgroup.normal_subgroupOf_iff_le_normalizer hYX).mpr hXN))
         hXsn
     · refine le_antisymm (CFSG.Quasithin.A3.commutator_self_le _) (sup_le hQL ?_)
@@ -239,9 +241,9 @@ theorem ggRCSLayerQ_of_two_summands {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {G�
     have hmem₂ : p ∣ Nat.card L₂ → Q ⊔ L₂ ≤ sSup {Y | (Y = Q ⊔ L₁ ∧ p ∣ Nat.card L₁) ∨
         (Y = Q ⊔ L₂ ∧ p ∣ Nat.card L₂)} := fun h => le_sSup (Or.inr ⟨rfl, h⟩)
     have hN₁ : L₂ ≤ Subgroup.normalizer ((Q ⊔ L₁ : Subgroup G) : Set G) := fun g hg =>
-      ggRCST_mem_normalizer_sup (hL₂Q hg) (Subgroup.centralizer_le_normalizer _ (hcomm' hg))
+      mem_normalizer_sup_of_mem (hL₂Q hg) (Subgroup.centralizer_le_normalizer _ (hcomm' hg))
     have hN₂ : L₁ ≤ Subgroup.normalizer ((Q ⊔ L₂ : Subgroup G) : Set G) := fun g hg =>
-      ggRCST_mem_normalizer_sup (hL₁Q hg) (Subgroup.centralizer_le_normalizer _ (hcomm hg))
+      mem_normalizer_sup_of_mem (hL₁Q hg) (Subgroup.centralizer_le_normalizer _ (hcomm hg))
     have hy₁ : y ∈ L₂ ⊔ (Q ⊔ L₁) := by rw [sup_comm]; exact hX₁ hy
     have hy₂ : y ∈ L₁ ⊔ (Q ⊔ L₂) := by rw [sup_comm]; exact hX₂ hy
     by_cases hp1 : p ∣ Nat.card L₁ <;> by_cases hp2' : p ∣ Nat.card L₂
@@ -267,7 +269,7 @@ theorem piece_of_summandQ {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {X V Q L : Su
   have hYX : Q ⊔ L ≤ X := sup_le hQX hLX
   have hperfL : ⁅L, L⁆ = L := Subgroup.isPerfect_iff.mp hLq.1
   refine ⟨hYX.trans hXV, ?_, ?_, ?_, le_sup_left, hQ2, hVQ, ?_⟩
-  · exact ggIsSubnormal_trans
+  · exact Assembly.IsSubnormal.trans
       (ggIsSubnormal_of_normal hYX ((Subgroup.normal_subgroupOf_iff_le_normalizer hYX).mpr hXN))
       hXsn
   · refine le_antisymm (CFSG.Quasithin.A3.commutator_self_le _) (sup_le hQL ?_)

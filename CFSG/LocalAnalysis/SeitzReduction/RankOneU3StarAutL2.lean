@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Uniqueness.Bender.Out
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneHypStarU3Outer
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -36,15 +37,6 @@ theorem card_eq_card_inf_centralizer_mul_card_range {G : Type*} [Group G] {Q D :
     rw [← hker, card_map_of_injective Q.subtype_injective]
   rw [← hcardker, Subgroup.card_ker_mul_card_range]
 
-theorem center_eq_bot_of_simple_nonabelian {X : Type*} [Group X] (hs : IsSimpleGroup X)
-    (hnab : ∃ a b : X, a * b ≠ b * a) : center X = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center X) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    have ha : a ∈ center X := h ▸ mem_top a
-    exact hab (mem_center_iff.mp ha b).symm
-
 theorem card_le_of_isPGroup_mulAut_psl2 {X : Type*} [Group X] [Finite X] {f : ℕ} (hf : 2 ≤ f)
     (e : X ≃* CFSG.Theory.Comparator.PSL2Model f) {P : Subgroup (MulAut X)} (hP : IsPGroup 2 P) :
     Nat.card P ≤ 2 ^ f * 2 ^ padicValNat 2 f := by
@@ -60,7 +52,7 @@ theorem card_le_of_isPGroup_mulAut_psl2 {X : Type*} [Group X] [Finite X] {f : �
   have hXnab : ∃ a b : X, a * b ≠ b * a := ⟨e.symm a, e.symm b, fun h => hab (by
     have := congrArg e h
     simpa only [map_mul, MulEquiv.apply_symm_apply] using this)⟩
-  have hZ := center_eq_bot_of_simple_nonabelian hXs hXnab
+  have hZ := sd_center_eq_bot_of_simple hXs hXnab
   have hinj : Function.Injective (MulAut.conj : X →* MulAut X) := by
     rw [injective_iff_map_eq_one]
     intro g hg

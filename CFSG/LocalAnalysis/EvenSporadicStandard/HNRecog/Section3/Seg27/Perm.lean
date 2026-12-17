@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.GroupAction.MultipleTransitivity
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Type
 
 public section
 
@@ -8,22 +9,6 @@ namespace CFSG.EvenSporadicStandard.HNRecog.Section3
 
 @[expose] def seg27AltFix (F : Set (Fin 8)) : Subgroup (Equiv.Perm (Fin 8)) :=
   alternatingGroup (Fin 8) ⊓ fixingSubgroup (Equiv.Perm (Fin 8)) F
-
-private lemma seg27_cycleType_eq_singleton_of_prime_order (g : Equiv.Perm (Fin 8)) {p : ℕ}
-    (hp : p.Prime) (hp4 : 4 < p) (hg : orderOf g = p) : g.cycleType = {p} := by
-  have hprime : (orderOf g).Prime := by rwa [hg]
-  obtain ⟨n, hn⟩ := Equiv.Perm.cycleType_prime_order hprime
-  rw [hg] at hn
-  have hsum : (Multiset.replicate (n + 1) p).sum ≤ 8 := by
-    have h := Equiv.Perm.sum_cycleType_le g
-    rw [hn] at h
-    simpa using h
-  simp only [Multiset.sum_replicate, smul_eq_mul] at hsum
-  have hp5 : 5 ≤ p := by omega
-  have h5 : (n + 1) * 5 ≤ 8 := (Nat.mul_le_mul_left (n + 1) hp5).trans hsum
-  have hn0 : n = 0 := by omega
-  rw [hn0] at hn
-  simpa only [Nat.zero_add, Multiset.replicate_one] using hn
 
 theorem seg27_mem_altFix {F : Set (Fin 8)} {g : Equiv.Perm (Fin 8)} :
     g ∈ seg27AltFix F ↔ g ∈ alternatingGroup (Fin 8) ∧ ∀ x ∈ F, g x = x := by
@@ -132,26 +117,26 @@ theorem seg27_card_altFix_four {a b c d : Fin 8} (hab : a ≠ b) (hac : a ≠ c)
   exact h
 
 theorem seg27_isCycle_of_orderOf_five {g : Equiv.Perm (Fin 8)} (hg : orderOf g = 5) :
-    g.IsCycle ∧ g.support.card = 5 := by
+    g.IsCycle ∧ g.supportFinset.card = 5 := by
   have hct : g.cycleType = {5} :=
-    seg27_cycleType_eq_singleton_of_prime_order g (by decide) (by decide) hg
+    cycleType_eq_singleton_of_prime_order g (by decide) (by decide) hg
   have hcyc : g.IsCycle := by
     rw [← Equiv.Perm.card_cycleType_eq_one, hct]
     simp
   refine ⟨hcyc, ?_⟩
-  have hsum : g.cycleType.sum = g.support.card := Equiv.Perm.sum_cycleType g
+  have hsum : g.cycleType.sum = g.supportFinset.card := Equiv.Perm.sum_cycleType g
   rw [hct] at hsum
   simpa using hsum.symm
 
 theorem seg27_card_fixed_of_orderOf_five {g : Equiv.Perm (Fin 8)} (hg : orderOf g = 5) :
     (Finset.univ.filter fun x => g x = x).card = 3 := by
   have hsupp := (seg27_isCycle_of_orderOf_five hg).2
-  have hcompl : (Finset.univ.filter fun x => g x = x) = g.supportᶜ := by
+  have hcompl : (Finset.univ.filter fun x => g x = x) = g.supportFinsetᶜ := by
     ext x
     simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_compl,
-      Equiv.Perm.notMem_support]
+      Equiv.Perm.notMem_supportFinset_iff]
   rw [hcompl, Finset.compl_eq_univ_sdiff,
-    Finset.card_sdiff_of_subset (Finset.subset_univ g.support), Finset.card_univ,
+    Finset.card_sdiff_of_subset (Finset.subset_univ g.supportFinset), Finset.card_univ,
     Fintype.card_fin, hsupp]
 
 theorem seg27_not_fix_four_of_orderOf_five {g : Equiv.Perm (Fin 8)} (hg : orderOf g = 5)

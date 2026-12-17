@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.TL4LinkZ2W1
 public import CFSG.ClassicalInvolution.Q3.TL4VtxE4CheckC
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeClasses
 public import Certificates.Certificate416101
+import CFSG.Batteries.Data.List.Basic
 
 public section
 
@@ -221,7 +222,7 @@ theorem mem_sqList (h : check () = true) {x : Equiv.Perm (Fin 360)} (hx : x ∈ 
       decide (g * g ≠ 1)).reverse := by
     rw [List.mem_reverse, List.mem_filter, List.mem_map]
     exact ⟨⟨x, (mem_enumeration_iff piQ hQv x).2 hx, one_mul x⟩, by simpa using hx2⟩
-  obtain ⟨T, hT, hTx⟩ := EvenSmallLie.OmegaEight.exists_of_forall₂_mem_right hs hmem
+  obtain ⟨T, hT, hTx⟩ := exists_mem_of_forall₂ hs hmem
   rw [hlev] at hT
   exact ⟨T, hTx, List.mem_map_of_mem hT⟩
 
@@ -260,7 +261,7 @@ section Cert
 
 theorem conjSub_ne {B : Subgroup (Equiv.Perm (Fin 360))} (hB : B ≤ piT)
     (e : ↥B ≃* QuaternionGroup 2) : ∀ c ∈ [cOne, cTwo, cOne⁻¹ * cTwo], conjSub c B ≠ B := by
-  have h := Certificates.certificate416101
+  have h := CertificateChecks.KernelO8.check_k
   set ρ : Equiv.Perm (Fin 360) := ((e.symm (QuaternionGroup.a 1) : ↥B) : Equiv.Perm (Fin 360))
   have hρB : ρ ∈ B := (e.symm (QuaternionGroup.a 1)).2
   have hρ2 : ρ * ρ ≠ 1 := by
@@ -299,7 +300,7 @@ theorem exists_three {B : Subgroup (Equiv.Perm (Fin 360))} (hB : B ≤ piT)
     (e : ↥B ≃* QuaternionGroup 2) :
     cOne ∈ piT ∧ cTwo ∈ piT ∧ conjSub cOne B ≠ B ∧ conjSub cTwo B ≠ B ∧
       conjSub cOne B ≠ conjSub cTwo B := by
-  have h := Certificates.certificate416101
+  have h := CertificateChecks.KernelO8.check_k
   have hn := conjSub_ne hB e
   refine ⟨(cOne_spec h).2, (cTwo_spec h).2, hn _ List.mem_cons_self,
     hn _ (List.mem_cons_of_mem _ List.mem_cons_self), fun h12 => ?_⟩
@@ -307,7 +308,7 @@ theorem exists_three {B : Subgroup (Equiv.Perm (Fin 360))} (hB : B ≤ piT)
   rw [conjSub_mul, ← h12, conjSub_inv_conjSub]
 
 theorem isSylow2In_piT : IsSylow2In piT omegaT := by
-  have h := Certificates.certificate416101
+  have h := CertificateChecks.KernelO8.check_k
   have hcard := card_piT h
   refine ⟨piT_le_omegaT, IsPGroup.of_card (n := 12) (by rw [hcard]; norm_num),
     fun V hVle hV2 hle => ?_⟩
@@ -437,7 +438,7 @@ theorem gapTwinE4O8p2_of_certs :
   set P₂ : Subgroup W := piT.comap φ
   have hP₂2 : IsPGroup 2 ↥P₂ := by
     have hpi2 : IsPGroup 2 ↥piT :=
-      IsPGroup.of_card (n := 12) (by rw [card_piT Certificates.certificate416101]; norm_num)
+      IsPGroup.of_card (n := 12) (by rw [card_piT CertificateChecks.KernelO8.check_k]; norm_num)
     exact hpi2.comap_of_ker_isPGroup φ (hφker ▸ hker)
   have hle : ∀ w : W, (conjSub w P).map φ ≤ piT → conjSub w P ≤ P₂ := fun w hw =>
     Subgroup.map_le_iff_le_comap.mp hw

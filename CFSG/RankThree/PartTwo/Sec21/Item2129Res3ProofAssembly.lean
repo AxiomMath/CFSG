@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec21.Item2119End5ProofPair
 import CFSG.RankThree.PartTwo.Sec21.Item2129Res3ProofComm
 import CFSG.RankThree.PartTwo.Sec21.Item2129Res3ProofOdd
 import CFSG.RankThree.PartTwo.Sec21.Item2129Res3ProofL34
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -99,7 +100,7 @@ theorem comm_of_quasi {F Q Y Le : Subgroup G} {e d : G} (hL : Loc2129 F (F ⊓ L
     Subgroup.mul_mem _ (Subgroup.inv_mem _ ho.2) htoC.2
   have huH : o⁻¹ * (t * o * t⁻¹) ∈ Subgroup.centralizer ((F ⊓ Le : Subgroup G) : Set G) :=
     Subgroup.centralizer_le (show ((F ⊓ Le : Subgroup G) : Set G) ⊆ F from fun x hx => hx.1) huF
-  have hH3 : IsPGroup 3 (F ⊓ Le : Subgroup G) := Loc2129.isPGroup_of_pow hL.pow_H
+  have hH3 : IsPGroup 3 (F ⊓ Le : Subgroup G) := isPGroup_three_of_pow_three hL.pow_H
   obtain ⟨h, hh, hz⟩ := exists_mem_inv_mul_mem_theta ψ inf_le_right hL.card_H hH3 huL huH
   have hTne : aschbacherSolvableCore 3 Le ≠ ⊤ := by
     intro hT

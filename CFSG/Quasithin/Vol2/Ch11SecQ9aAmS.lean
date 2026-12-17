@@ -3,7 +3,6 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecQ9aAmR
 public import CFSG.Quasithin.Vol2.Ch11SecQ9aG2C
 public import CFSG.Blueprint.ChevalleyRootGroupsTriangular
-public import CFSG.Foundations
 public import CFSG.GroupTheory.PerfectResidualNodes
 public import CFSG.LieType.Chevalley.LangStronglyOrthogonalCommute
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
@@ -22,17 +21,15 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeBasic
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesBasic
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.Quasithin.Background.A1cModuleCoprime
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3Structure312
 public import CFSG.Quasithin.Background.OrderingMax
 public import CFSG.Quasithin.Vol2.Ch1Local
-public import CFSG.Sporadic.J4Base
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Contragredient
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ProjectiveSemilinear
 public import CFSG.Walter.Defs
-public import Certificates.Certificate8026Base
+import CFSG.Mathlib.Algebra.EuclideanDomain.Field
 
 public section
 
@@ -43,12 +40,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.ComponentClassificatio
 section Units
 
 variable {k : Type} [Field k]
-
-theorem units_eq_zero {u : kˣ} (hu : u ≠ 1) {x : k} (h : (u : k) * x = x) : x = 0 := by
-  have h1 : ((u : k) - 1) * x = 0 := by rw [sub_mul, h, one_mul, sub_self]
-  rcases mul_eq_zero.1 h1 with h2 | h2
-  · exact absurd (Units.val_eq_one.1 (sub_eq_zero.1 h2)) hu
-  · exact h2
 
 theorem zpow_ne_one_of_cube {t : kˣ} (ht : t ^ 3 = 1) (ht1 : t ≠ 1) :
     t ^ (-1 : ℤ) ≠ 1 ∧ t ^ (2 : ℤ) ≠ 1 ∧ t ^ (1 : ℤ) ≠ 1 := by

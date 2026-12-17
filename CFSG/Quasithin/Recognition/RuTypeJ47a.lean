@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Recognition.F4Main
 public import CFSG.Quasithin.Recognition.CertTwoF4Table
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 
@@ -85,15 +86,6 @@ theorem subCompletion_isFaithful (A B : Subgroup X) : (subCompletion A B).IsFait
   RankTwoAmalgam.inclusionCompletion_isFaithful A B (A ⊔ B) rfl
 
 end SubCompletion
-
-theorem range_comp_mulEquiv {A B C : Type*} [Group A] [Group B] [Group C] (f : B →* C)
-    (e : A ≃* B) : (f.comp e.toMonoidHom).range = f.range := by
-  ext x
-  constructor
-  · rintro ⟨a, rfl⟩
-    exact ⟨e a, rfl⟩
-  · rintro ⟨b, rfl⟩
-    exact ⟨e.symm b, by simp⟩
 
 @[expose] def precompIso {α α' : RankTwoAmalgam.{u}} {Y : Type w} [Group Y] (e : α.Iso α')
     (c : α'.Completion Y) : α.Completion Y where

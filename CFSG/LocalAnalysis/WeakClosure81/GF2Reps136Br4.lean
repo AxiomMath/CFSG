@@ -21,36 +21,6 @@ open CFSG.Open.StatedCenterThree
 variable {W : Type} [CommGroup W] [Finite W]
 
 omit [Finite W] in
-private theorem w1369_three_dvd_lend {L : Subgroup (MulAut W)} (hfield : IsField ↥(LEnd L))
-    {φ : ↥(LEnd L)}
-    (hφ3 : φ ^ 3 = 1) (hφ1 : φ ≠ 1) {k : ℕ} (hk : Nat.card ↥(LEnd L) = 2 ^ k) :
-    3 ∣ 2 ^ k - 1 := by
-  let : Field ↥(LEnd L) := hfield.toField
-  have hφ0 : φ ≠ 0 := by
-    intro h0
-    have h1 : (0 : ↥(LEnd L)) = 1 := by
-      have h2 := hφ3
-      rw [h0] at h2
-      simp at h2
-    exact zero_ne_one h1
-  let u := Units.mk0 φ hφ0
-  have hu3 : u ^ 3 = 1 := by
-    apply Units.ext
-    change ((u : ↥(LEnd L)) ^ 3) = 1
-    rw [show (u : ↥(LEnd L)) = φ from Units.val_mk0 hφ0, hφ3]
-  have hu1 : u ≠ 1 := by
-    intro hh
-    apply hφ1
-    have h' : (u : ↥(LEnd L)) = (1 : ↥(LEnd L)) := by rw [hh]; rfl
-    simpa [u] using h'
-  have huord : orderOf u = 3 := orderOf_eq_prime hu3 hu1
-  have hdiv := orderOf_dvd_natCard u
-  rw [huord] at hdiv
-  have hcardU := Nat.card_units (↥(LEnd L))
-  rw [hcardU, hk] at hdiv
-  exact hdiv
-
-omit [Finite W] in
 private theorem w1369_sigma_eq_one {L : Subgroup (MulAut W)} (hfield : IsField ↥(LEnd L))
     (hcard : Nat.card ↥(LEnd L) = 4) (σ : ↥(LEnd L) ≃+* ↥(LEnd L)) {φ : ↥(LEnd L)}
     (hφ3 : φ ^ 3 = 1) (hφ1 : φ ≠ 1) (hσφ : σ φ = φ) : ∀ ψ, σ ψ = ψ := by
@@ -102,7 +72,7 @@ private theorem w1369_contra
   obtain ⟨d, hd⟩ := w135c2_rk_eq_mul hw2 hirr hk
   have hd2 : 2 ≤ d := w135c2_one_lt_dim hw2 hirr hnab hk hd
   have hrk : rk W = 6 := by
-    have h := w135_card_eq_two_pow_rk hw2
+    have h := SmithD37.natCard_eq_two_pow_rk hw2
     rw [hcard] at h
     exact Nat.pow_right_injective (by norm_num : 2 ≤ 2) h.symm
   have hmem : (MulEquiv.toAdditive z).toAddMonoidHom ∈ LEnd L := by
@@ -196,7 +166,7 @@ theorem sl34_excluded (hw2 : ∀ w : W, w ^ 2 = 1) {Y : Subgroup (MulAut W)} {t 
   have hfixL : L.map (MulAut.conj t).toMonoidHom = L := c.hfix L c.comp
   have htU : ∀ u ∈ Wd L, t u ∈ Wd L := by
     intro u hu
-    have h := Asc81c.commSub_map_conj L t
+    have h := UniquenessCase.PartTwo.s15_Infra_commSub_top_map_conj L t
     rw [hfixL] at h
     change t u ∈ commSub ⊤ L
     rw [h]
@@ -206,7 +176,7 @@ theorem sl34_excluded (hw2 : ∀ w : W, w ^ 2 = 1) {Y : Subgroup (MulAut W)} {t 
     obtain ⟨hzU, hzF⟩ := Subgroup.mem_inf.mp hz
     refine Subgroup.mem_inf.mpr ⟨htU z hzU, ?_⟩
     have hfixV : (fixV L).map t.toMonoidHom = fixV L := by
-      have h := Asc81c.fixV_map_conj L t
+      have h := Quasithin.fixV_map_conj_eq L t
       rw [hfixL] at h
       exact h.symm
     rw [← hfixV]

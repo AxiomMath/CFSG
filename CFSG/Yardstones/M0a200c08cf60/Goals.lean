@@ -41,7 +41,6 @@ public import CFSG.HardMathSupport.Malle.Coordinator.CoverThree.RankTwo
 public import CFSG.HardMathSupport.Malle.Coordinator.CoverThreeNoInner.Basic
 public import CFSG.HardMathSupport.Malle.Coordinator.CoverThreeNoInner.Cases
 public import CFSG.Holt.Centralizer
-public import CFSG.LargeExtraspecial.OrthoF2
 public import CFSG.LargeExtraspecial.S3cMain
 public import CFSG.LargeExtraspecial.S3cOddCore
 public import CFSG.LargeExtraspecial.S3cSix
@@ -69,12 +68,9 @@ public import CFSG.LocalAnalysis.SeitzReduction.E6PilotUniqueField
 public import CFSG.Monster.GMS.Fi23Gen
 public import CFSG.Monster.GMS.Fi23GenIso
 public import CFSG.Monster.GMS.Fi23GenSix
-public import CFSG.Monster.GMS.LeechCoh
 public import CFSG.Monster.GMS.LeechCohGroup
 public import CFSG.Monster.GMS.S365Center
-public import CFSG.Monster.GMS.S37
 public import CFSG.Monster.GMS.S4Assembly
-public import CFSG.Monster.GMS.S4CohB
 public import CFSG.Monster.GMS.S5Inputs
 public import CFSG.Open.SplitBNPair
 public import CFSG.Quasithin.EmptyFaithful.SzMSWAsm
@@ -110,11 +106,12 @@ public import CFSG.RankThree.PartOne.KE6.Phi6Frame
 public import CFSG.RankThree.PartOne.RF4.FinalSec66
 public import CFSG.RankThree.PartOne.SEITZ4.SpPair
 public import CFSG.Sporadic.Co1.Module.Co2Stab
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import Certificates.Certificate9124
 import CFSG.RankThree.PartOne.KE.D4LayerAlgebraic
 import CFSG.RankThree.PartOne.KF4.EvenDescent
+public import CFSG.Monster.GMS.S46A12
+public import CFSG.Monster.GMS.S4FamilyTwoB
 
 public section
 
@@ -124,14 +121,6 @@ theorem twistedE6TypeBound_holds :
     TwistedE6TypeBound :=
   fun _ hf K _ _ _ hK σ hσ =>
     CFSG.HardMathSupport.Cooperstein.Coordinator.TwE6.twTypeBoundStmt_proved hf K hK σ hσ
-
-theorem orthMinusCentOb_holds :
-    CFSG.HardMathSupport.Cooperstein.Coordinator.LieInput.OrthMinusCentOb :=
-  CFSG.HardMathSupport.Cooperstein.StructureLie.orthMinusCentOb_proved
-
-theorem e0NonShortNotCaseIStatement_holds :
-    CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.E0NonShortNotCaseIStatement :=
-  CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.E0Sub.e0NonShortNotCaseIStatement_holds
 
 theorem excAnisotropicF4Residuals_holds :
     ExcAnisotropicF4Residuals :=
@@ -152,22 +141,10 @@ theorem excAnisotropicThreeResiduals_holds :
         CFSG.HardMathSupport.Seitz.TrialityEven.trialityTwoThreePlanes_holds),
     CFSG.LieType.SeitzGeneration.seitzExcAnisotropicReeF4Three_holds⟩
 
-theorem subfieldPairOmegaPlusF2_holds :
-    CFSG.LieType.SeitzGeneration.SubfieldPairOmegaPlusF2 :=
-  CFSG.LieType.SeitzGeneration.subfieldPairOmegaPlusF2_holds
-
-theorem subfieldPairOmegaMinusF2_holds :
-    CFSG.LieType.SeitzGeneration.SubfieldPairOmegaMinusF2 :=
-  CFSG.LieType.SeitzGeneration.subfieldPairOmegaMinusF2_holds
-
 theorem excOuterLeOneResiduals_holds :
     ExcOuterLeOneResiduals :=
   let h := CFSG.LieType.SeitzGeneration.ExcOuterLeOne.excOuterLeOne_fields
   ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2⟩
-
-theorem subfieldPairReeG2_holds :
-    CFSG.HardMathSupport.Curtis.Coordinator.SeitzCyc.SubfieldPairReeG2 :=
-  CFSG.LocalAnalysis.SubfieldPairReeG2.subfieldPairReeG2_of_pieces
 
 theorem trialityPhi6Placements_holds :
     TrialityPhi6Placements :=

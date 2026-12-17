@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSmallLie.CatalogOrdersSporadic
 public import CFSG.LocalAnalysis.SeitzReduction.E8PilotCatEvenClassical
 public import CFSG.Monster.Existence.Compat.Remaining
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Sporadic.Th.Certificate
 
 public section
 
@@ -13,7 +15,7 @@ namespace CFSG.SeitzReduction.E8Pilot
 open CFSG Subgroup CFSG.Blueprint CFSG.Assembly.LowTwoRank
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 open CFSG.ComponentClassification.CatLeaf (MonsterInnerInput MonsterLocalComponentsInput
-  isComponent_map_mulEquiv mulAut_conj_injective_of_simple GLS3OddLieAutComponentsInput)
+  GLS3OddLieAutComponentsInput)
 
 
 theorem false_of_monster_E7 (hMinn : MonsterInnerInput) (hMcomp : MonsterLocalComponentsInput)
@@ -24,15 +26,15 @@ theorem false_of_monster_E7 (hMinn : MonsterInnerInput) (hMcomp : MonsterLocalCo
   have := hS
   obtain ⟨t, rfl⟩ := hMinn S hS ⟨e⟩ σ
   have ht : orderOf t = 2 := by
-    rw [← orderOf_injective _ (mulAut_conj_injective_of_simple hna) t]
+    rw [← orderOf_injective _ (conj_injective_of_simple hna) t]
     exact hσ
-  let φ := MulEquiv.subgroupCongr (F4Pilot.fixedSubgroup_conj t)
-  have hB := isComponent_map_mulEquiv φ hD
+  let φ := MulEquiv.subgroupCongr (ComponentClassification.AschbacherComponentInvolution.fixed_conjugation_eq_centralizer t)
+  have hB := Quasithin.E6.Spor.isComponent_map_mulEquiv' φ hD
   obtain ⟨-, h42⟩ := hMcomp S hS ⟨e⟩ t ht _ hB
   let eB : D ≃* D.map φ.toMonoidHom := D.equivMapOfInjective φ.toMonoidHom φ.injective
   have hsD : IsSimpleGroup D := isSimpleGroup_of_lieModel_E7 hD7
   have hsB : IsSimpleGroup (D.map φ.toMonoidHom) := eB.symm.isSimpleGroup
-  have hZB : center (D.map φ.toMonoidHom) = ⊥ := F4Pilot.center_eq_bot_of_isQuasisimple hB.1 hsB
+  have hZB : center (D.map φ.toMonoidHom) = ⊥ := GH74.L5U5.center_eq_bot_of_isQuasisimple_of_isSimpleGroup hB.1 hsB
   have hcard : Nat.card ((D.map φ.toMonoidHom) ⧸ center (D.map φ.toMonoidHom)) = Nat.card D :=
     (Nat.card_congr (F4Pilot.mulEquivCenterQuotient hZB).toEquiv).trans
       (Nat.card_congr eB.symm.toEquiv)
@@ -71,9 +73,9 @@ theorem false_of_sporadic_E7 (hMinn : MonsterInnerInput) (hMcomp : MonsterLocalC
   case McL => exact gen _ Sporadic.McL.card_McL (by decide)
   case He => exact gen _ Sporadic.He.fam_he_order.1 (by decide)
   case Ru => exact gen _ Sporadic.Ru.card_Ru (by decide)
-  case Ly => exact gen _ Sporadic.Ly.card_Ly (by decide)
+  case Ly => exact gen _ CFSG.Sporadic.Ly.card_Ly' (by decide)
   case Suz => exact gen _ Sporadic.Suz.card_Suz (by decide)
-  case ONan => exact gen _ Sporadic.ON.card_ON (by decide)
+  case ONan => exact gen _ CFSG.Sporadic.ON.card_ON_eq (by decide)
   case Co1 => exact gen _ Sporadic.Co1.card_Co1 (by decide)
   case Co2 => exact gen _ Sporadic.Co2.card_Co2 (by decide)
   case Co3 => exact gen _ Sporadic.Co3.card_Co3 (by decide)
@@ -81,7 +83,7 @@ theorem false_of_sporadic_E7 (hMinn : MonsterInnerInput) (hMcomp : MonsterLocalC
   case Fi23 => exact gen _ Sporadic.Fi23.card_Fi23 (by decide)
   case Fi24Prime => exact gen _ Sporadic.Fi24.card_Fi24prime (by decide)
   case HN => exact gen _ Sporadic.HN.card_HN (by decide)
-  case Th => exact gen _ Monster.Existence.Compat.card_nativeTh (by decide)
+  case Th => exact gen _ Monster.Existence.natCard_Th_eq_monsterThOrder (by decide)
   case B => exact gen _ Monster.Existence.card_nativeB (by decide)
   case M => exact false_of_monster_E7 hMinn hMcomp hS hna e hσ hD hD7
 

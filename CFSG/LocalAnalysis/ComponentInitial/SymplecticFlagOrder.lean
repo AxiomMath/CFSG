@@ -116,23 +116,23 @@ section Isometry
 variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
 
 theorem card_stabilizer_pair {B : BilinForm K V} (hB : B.IsAlt) {e f : V} (hfe : B f e = 1) :
-    Nat.card (MulAction.stabilizer (LinearMap.BilinForm.isometryGroup B) (e, f)) =
-      Nat.card (LinearMap.BilinForm.isometryGroup (B.restrict (B.orthogonal (span K {e, f})))) := by
+    Nat.card (MulAction.stabilizer (LinearMap.isometryGroup B) (e, f)) =
+      Nat.card (LinearMap.isometryGroup (B.restrict (B.orthogonal (span K {e, f})))) := by
   set Z := B.orthogonal (span K {e, f})
-  have hmapZ : ∀ g : MulAction.stabilizer (LinearMap.BilinForm.isometryGroup B) (e, f),
-      Z.map ((g : LinearMap.BilinForm.isometryGroup B) : V ≃ₗ[K] V).toLinearMap = Z := by
-    have key : ∀ g : MulAction.stabilizer (LinearMap.BilinForm.isometryGroup B) (e, f),
-        ∀ z ∈ Z, ((g : LinearMap.BilinForm.isometryGroup B) : V ≃ₗ[K] V) z ∈ Z := by
+  have hmapZ : ∀ g : MulAction.stabilizer (LinearMap.isometryGroup B) (e, f),
+      Z.map ((g : LinearMap.isometryGroup B) : V ≃ₗ[K] V).toLinearMap = Z := by
+    have key : ∀ g : MulAction.stabilizer (LinearMap.isometryGroup B) (e, f),
+        ∀ z ∈ Z, ((g : LinearMap.isometryGroup B) : V ≃ₗ[K] V) z ∈ Z := by
       intro g z hz
       have hg := g.2
       rw [MulAction.mem_stabilizer_iff, Prod.ext_iff] at hg
       obtain ⟨hge, hgf⟩ := hg
-      change ((g : LinearMap.BilinForm.isometryGroup B) : V ≃ₗ[K] V) e = e at hge
-      change ((g : LinearMap.BilinForm.isometryGroup B) : V ≃ₗ[K] V) f = f at hgf
-      have hiso := LinearMap.BilinForm.mem_isometryGroup_iff.mp
-        (g : LinearMap.BilinForm.isometryGroup B).2
+      change ((g : LinearMap.isometryGroup B) : V ≃ₗ[K] V) e = e at hge
+      change ((g : LinearMap.isometryGroup B) : V ≃ₗ[K] V) f = f at hgf
+      have hiso := LinearMap.mem_isometryGroup_iff.mp
+        (g : LinearMap.isometryGroup B).2
       obtain ⟨he, hf⟩ := apply_eq_zero_of_mem_orthogonal hz
-      set g' := ((g : LinearMap.BilinForm.isometryGroup B) : V ≃ₗ[K] V)
+      set g' := ((g : LinearMap.isometryGroup B) : V ≃ₗ[K] V)
       have h₁ : B e (g' z) = 0 := by
         calc B e (g' z) = B (g' e) (g' z) := by rw [hge]
           _ = 0 := by rw [hiso, he]
@@ -148,29 +148,29 @@ theorem card_stabilizer_pair {B : BilinForm K V} (hB : B.IsAlt) {e f : V} (hfe :
     refine le_antisymm ?_ fun z hz => ⟨_, key g⁻¹ z hz, ?_⟩
     · rintro _ ⟨z, hz, rfl⟩
       exact key g z hz
-    · exact LinearEquiv.apply_symm_apply ((g : LinearMap.BilinForm.isometryGroup B) : V ≃ₗ[K] V) z
-  set ρ : MulAction.stabilizer (LinearMap.BilinForm.isometryGroup B) (e, f) →
-      LinearMap.BilinForm.isometryGroup (B.restrict Z) := fun g =>
-    ⟨LinearEquiv.ofSubmodules _ Z Z (hmapZ g), LinearMap.BilinForm.mem_isometryGroup_iff.mpr
+    · exact LinearEquiv.apply_symm_apply ((g : LinearMap.isometryGroup B) : V ≃ₗ[K] V) z
+  set ρ : MulAction.stabilizer (LinearMap.isometryGroup B) (e, f) →
+      LinearMap.isometryGroup (B.restrict Z) := fun g =>
+    ⟨LinearEquiv.ofSubmodules _ Z Z (hmapZ g), LinearMap.mem_isometryGroup_iff.mpr
       fun x y => by
         rw [BilinForm.restrict_apply, LinearMap.domRestrict_apply, BilinForm.restrict_apply,
           LinearMap.domRestrict_apply, LinearEquiv.ofSubmodules_apply,
           LinearEquiv.ofSubmodules_apply]
-        exact LinearMap.BilinForm.mem_isometryGroup_iff.mp
-          (g : LinearMap.BilinForm.isometryGroup B).2 x y⟩ with hρ
+        exact LinearMap.mem_isometryGroup_iff.mp
+          (g : LinearMap.isometryGroup B).2 x y⟩ with hρ
   have hρapply : ∀ g z, ((ρ g : Z ≃ₗ[K] Z) z : V) =
-      ((g : LinearMap.BilinForm.isometryGroup B) : V ≃ₗ[K] V) z := fun _ _ => rfl
+      ((g : LinearMap.isometryGroup B) : V ≃ₗ[K] V) z := fun _ _ => rfl
   refine (Nat.card_congr (Equiv.ofBijective ρ ⟨fun g g' hgg' => ?_, fun h => ?_⟩)).symm.symm
   ·
-    have hfix : ∀ g : MulAction.stabilizer (LinearMap.BilinForm.isometryGroup B) (e, f),
-        ∀ x, ((g : LinearMap.BilinForm.isometryGroup B) : V ≃ₗ[K] V) x =
+    have hfix : ∀ g : MulAction.stabilizer (LinearMap.isometryGroup B) (e, f),
+        ∀ x, ((g : LinearMap.isometryGroup B) : V ≃ₗ[K] V) x =
           (x - (pairProj hB hfe x : V)) + ((ρ g : Z ≃ₗ[K] Z) (pairProj hB hfe x) : V) := by
       intro g x
       have hg := g.2
       rw [MulAction.mem_stabilizer_iff, Prod.ext_iff] at hg
       obtain ⟨hge, hgf⟩ := hg
-      change ((g : LinearMap.BilinForm.isometryGroup B) : V ≃ₗ[K] V) e = e at hge
-      change ((g : LinearMap.BilinForm.isometryGroup B) : V ≃ₗ[K] V) f = f at hgf
+      change ((g : LinearMap.isometryGroup B) : V ≃ₗ[K] V) e = e at hge
+      change ((g : LinearMap.isometryGroup B) : V ≃ₗ[K] V) f = f at hgf
       rw [hρapply]
       conv_lhs => rw [show x = (x - (pairProj hB hfe x : V)) + (pairProj hB hfe x : V) by abel]
       rw [map_add, sub_pairProj hB hfe, map_sub, map_smul, map_smul, hge, hgf]
@@ -187,15 +187,15 @@ theorem card_stabilizer_pair {B : BilinForm K V} (hB : B.IsAlt) {e f : V} (hfe :
       (by rw [pairExt_comp, LinearEquiv.comp_coe, LinearEquiv.self_trans_symm,
         LinearEquiv.refl_toLinearMap, pairExt_id]) with hφ
     have hφapply : ∀ x, φ x = pairExt hB hfe (h : Z ≃ₗ[K] Z).toLinearMap x := fun _ => rfl
-    have hφiso : φ ∈ LinearMap.BilinForm.isometryGroup B :=
-      LinearMap.BilinForm.mem_isometryGroup_iff.mpr fun x y => by
+    have hφiso : φ ∈ LinearMap.isometryGroup B :=
+      LinearMap.mem_isometryGroup_iff.mpr fun x y => by
         rw [hφapply, hφapply]
         refine pairExt_isometry hB hfe (fun x y => ?_) x y
-        have := LinearMap.BilinForm.mem_isometryGroup_iff.mp h.2 x y
+        have := LinearMap.mem_isometryGroup_iff.mp h.2 x y
         rwa [BilinForm.restrict_apply, LinearMap.domRestrict_apply, BilinForm.restrict_apply,
           LinearMap.domRestrict_apply] at this
-    have hφstab : (⟨φ, hφiso⟩ : LinearMap.BilinForm.isometryGroup B) ∈
-        MulAction.stabilizer (LinearMap.BilinForm.isometryGroup B) (e, f) := by
+    have hφstab : (⟨φ, hφiso⟩ : LinearMap.isometryGroup B) ∈
+        MulAction.stabilizer (LinearMap.isometryGroup B) (e, f) := by
       rw [MulAction.mem_stabilizer_iff]
       refine Prod.ext ?_ ?_
       · change φ e = e
@@ -214,7 +214,7 @@ theorem card_stabilizer_pair {B : BilinForm K V} (hB : B.IsAlt) {e f : V} (hfe :
 
 theorem exists_isometry_apply_pair [FiniteDimensional K V] {B : BilinForm K V} (hB : B.IsAlt)
     (hnd : B.Nondegenerate) {e f e' f' : V} (hfe : B f e = 1) (hfe' : B f' e' = 1) :
-    ∃ g ∈ LinearMap.BilinForm.isometryGroup B, g e = e' ∧ g f = f' := by
+    ∃ g ∈ LinearMap.isometryGroup B, g e = e' ∧ g f = f' := by
   obtain ⟨m, c, hm, hc₁, hc₂, hc₃, hcf, hce⟩ :=
     exists_symplectic_basis_prescribed_pair B hB hnd f e hfe
   obtain ⟨m', c', hm', hc₁', hc₂', hc₃', hcf', hce'⟩ :=
@@ -229,7 +229,7 @@ theorem exists_isometry_apply_pair [FiniteDimensional K V] {B : BilinForm K V} (
       rw [← hB.neg_eq, hc₃, ← hB.neg_eq (c' (Sum.inl j)), hc₃']
     · simp only [BilinForm.toMatrix_apply, hc₂, hc₂']
   set g := c.isometryEquivOfToMatrixEq c' hmat
-  refine ⟨g.toLinearEquiv, LinearMap.BilinForm.mem_isometryGroup_iff.mpr fun x y => g.map_app y x,
+  refine ⟨g.toLinearEquiv, LinearMap.mem_isometryGroup_iff.mpr fun x y => g.map_app y x,
     ?_, ?_⟩
   · have := c.isometryEquivOfToMatrixEq_apply_basis c' hmat (Sum.inr 0)
     rw [hce, hce'] at this
@@ -293,7 +293,7 @@ theorem card_hyperbolicPairs [Finite K] [FiniteDimensional K V] {B : BilinForm K
 theorem card_isometryGroup [Finite K] : ∀ (m : ℕ) {V : Type*} [AddCommGroup V] [Module K V]
     [FiniteDimensional K V] (B : BilinForm K V), B.IsAlt → B.Nondegenerate →
     finrank K V = 2 * m →
-    Nat.card (LinearMap.BilinForm.isometryGroup B) =
+    Nat.card (LinearMap.isometryGroup B) =
       Nat.card K ^ (m ^ 2) * ∏ j ∈ Finset.Icc 1 m, (Nat.card K ^ (2 * j) - 1) := by
   intro m
   induction m with
@@ -315,21 +315,22 @@ theorem card_isometryGroup [Finite K] : ∀ (m : ℕ) {V : Type*} [AddCommGroup 
     set f := (B y e)⁻¹ • y
     have hfe : B f e = 1 := by
       rw [map_smul, LinearMap.smul_apply, smul_eq_mul, inv_mul_cancel₀ hy]
-    have horbit : MulAction.orbit (LinearMap.BilinForm.isometryGroup B) (e, f) =
+    have horbit : MulAction.orbit (LinearMap.isometryGroup B) (e, f) =
         {p : V × V | B p.2 p.1 = 1} := by
       ext p
       constructor
       · rintro ⟨g, rfl⟩
         change B ((g : V ≃ₗ[K] V) f) ((g : V ≃ₗ[K] V) e) = 1
-        rw [LinearMap.BilinForm.mem_isometryGroup_iff.mp g.2, hfe]
+        rw [LinearMap.mem_isometryGroup_iff.mp g.2, hfe]
       · intro h
         obtain ⟨g, hg, hge, hgf⟩ := exists_isometry_apply_pair hB hnd hfe h
         exact ⟨⟨g, hg⟩, Prod.ext hge hgf⟩
-    have hcard := (MulAction.stabilizer (LinearMap.BilinForm.isometryGroup B) (e, f)).card_mul_index
+    have hcard := (MulAction.stabilizer (LinearMap.isometryGroup B) (e, f)).card_mul_index
     rw [MulAction.index_stabilizer, horbit, ← Nat.card_coe_set_eq, card_stabilizer_pair hB hfe]
       at hcard
     have hZ : finrank K (B.orthogonal (span K {e, f})) = 2 * m := by
-      have := hB.finrank_orthogonal_span_pair_add_two hfe
+      have := hB.finrank_orthogonal_span_pair_add_two
+        (LinearMap.BilinForm.IsAlt.isUnit_apply_of_apply_eq_one hB hfe).ne_zero
       omega
     rw [← hcard, ih (B.restrict _) (fun z => hB.self_eq_zero z)
       (hB.restrict_nondegenerate_orthogonal_span_pair hfe hnd) hZ]
@@ -351,7 +352,7 @@ section Standard
 variable {r : ℕ} {K : Type} [Field K]
 
 theorem map_isometryGroup_eq_statedSp :
-    (LinearMap.BilinForm.isometryGroup (pairedSympForm K r)).map
+    (LinearMap.isometryGroup (pairedSympForm K r)).map
       (basisMatrixEquiv (Pi.basisFun K (Fin r ⊕ Fin r))).toMonoidHom = StatedSp r K := by
   ext M
   rw [Subgroup.mem_map_equiv, isometry_iff_matrix (Pi.basisFun K (Fin r ⊕ Fin r)),
@@ -563,3 +564,127 @@ theorem symplectic_higher_order_and_Sylow {K : Type} [Field K] [Finite K] (p : �
     card_projUnipotent hr⟩
 
 end CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag
+
+end
+
+namespace CFSG.EvenSporadicStandard.HSStd.InvCent.Harris
+open Subgroup
+open CFSG
+open CFSG.Open
+set_option linter.unusedSectionVars false
+
+public theorem _root_.CFSG.Quasithin.S153M.card_statedSp_two_of_two {k : Type} [Field k] [Finite k] (hk : Nat.card k = 2) :
+    Nat.card (StatedSp 2 k) = 720 := by
+  rw [CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_statedSp, hk]
+  decide
+
+end CFSG.EvenSporadicStandard.HSStd.InvCent.Harris
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.ParabCensus
+
+public theorem borelSubgroup_eq_unipotent_of_card_two {r : ℕ} {K : Type} [Field K] [Finite K]
+    (hK : Nat.card K = 2) :
+    CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.borelSubgroup r K =
+      CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.unipotent r K := by
+  refine (Subgroup.eq_of_le_of_card_ge
+    CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.unipotent_le_borelSubgroup ?_).symm
+  rw [CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_borelSubgroup,
+    CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_unipotent, hK]
+  simp
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.ParabCensus
+
+namespace CFSG.LocalAnalysis.GLTheoremA.CatB.U4Sp8
+open CFSG.Open
+open CFSG.LocalAnalysis.ComponentInitial
+
+public theorem card_sp_three : Nat.card (StatedSp 3 (ZMod 2)) = 1451520 := by
+  rw [CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_statedSp, Nat.card_zmod,
+    show Finset.Icc 1 3 = {1, 2, 3} by decide, Finset.prod_insert (by norm_num),
+    Finset.prod_pair (by norm_num)]
+  norm_num
+
+end CFSG.LocalAnalysis.GLTheoremA.CatB.U4Sp8
+
+namespace CFSG.LocalAnalysis.GLTheoremA.CatB.U4Sp8
+open CFSG.Open
+open CFSG.LocalAnalysis.ComponentInitial
+
+public theorem card_sp_two : Nat.card (StatedSp 2 (ZMod 2)) = 720 := by
+  rw [CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_statedSp, Nat.card_zmod,
+    show Finset.Icc 1 2 = {1, 2} by decide, Finset.prod_pair (by norm_num)]
+  norm_num
+
+end CFSG.LocalAnalysis.GLTheoremA.CatB.U4Sp8
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.OmegaFacts
+open CFSG.Open
+open scoped commutatorElement
+
+public theorem card_statedSp_zmod_two (n : ℕ) :
+    Nat.card ↥(StatedSp n (ZMod 2)) = 2 ^ (n ^ 2) * ∏ j ∈ Finset.Icc 1 n, (2 ^ (2 * j) - 1) := by
+  have := CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_statedSp (K := ZMod 2) n
+  rwa [Nat.card_zmod] at this
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround.OmegaFacts
+
+namespace CFSG.LocalAnalysis.GLTheoremA.CatB.U4Sp8
+open CFSG.Open
+open CFSG.LocalAnalysis.ComponentInitial
+
+public theorem card_sp_one : Nat.card (StatedSp 1 (ZMod 2)) = 6 := by
+  rw [CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_statedSp, Nat.card_zmod]
+  decide
+
+end CFSG.LocalAnalysis.GLTheoremA.CatB.U4Sp8
+
+namespace CFSG.SeitzReduction.SymplecticPilot
+open Subgroup
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag (unipotent)
+variable {K : Type} [Field K]
+
+public theorem _root_.CFSG.LocalAnalysis.UniquenessCase.UC22.KAdjE.isPGroup_unipotent_C02 [Finite K] [CharP K 2] (r : ℕ) : IsPGroup 2 (unipotent r K) := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  obtain ⟨P, hP⟩ := SymplecticFlag.exists_sylow_unipotent (K := K) 2 r
+  rw [← hP]
+  exact P.isPGroup
+
+end CFSG.SeitzReduction.SymplecticPilot
+
+namespace CFSG.Quasithin.SmithC27
+
+public theorem card_statedSp_two' {F : Type} [Field F] [Finite F] :
+    Nat.card ↥(Assembly.LowTwoRank.StatedSp 2 F) =
+      Nat.card F ^ 4 * ((Nat.card F ^ 2 - 1) * (Nat.card F ^ 4 - 1)) := by
+  rw [CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_statedSp,
+    show Finset.Icc 1 2 = {1, 2} by decide, Finset.prod_pair (by norm_num)]
+  norm_num
+
+end CFSG.Quasithin.SmithC27
+
+namespace CFSG.RankThree.PartTwo.KFacts.KS14
+
+public theorem _root_.CFSG.RankThree.PartTwo.Sec4.RonanK429F.card_SL3_gf4 :
+    Nat.card (Matrix.SpecialLinearGroup (Fin 3) (GaloisField 2 2)) = 60480 := by
+  have hK : Nat.card (GaloisField 2 2) = 4 := by
+    rw [GaloisField.card 2 2 (by norm_num)]
+    norm_num
+  rw [CFSG.LocalAnalysis.ComponentInitial.LinearFlag.card_SL_eq (n := 3) (by norm_num), hK,
+    show Finset.Icc 2 3 = ({2, 3} : Finset ℕ) by decide, Finset.prod_pair (by norm_num)]
+  norm_num
+
+end CFSG.RankThree.PartTwo.KFacts.KS14
+
+namespace CFSG.Quasithin.Vol2.Ch10.SecA
+open CFSG.Assembly.LowTwoRank
+
+public theorem card_Sp4_pow {K : Type} [Field K] [Finite K] {n : ℕ} (hK : Nat.card K = 2 ^ n) :
+    Nat.card ↥(StatedSp 2 K) = 2 ^ (4 * n) * ((2 ^ (2 * n) - 1) * (2 ^ (4 * n) - 1)) := by
+  rw [CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_statedSp]
+  have hI : Finset.Icc 1 2 = {1, 2} := by decide
+  rw [hI, Finset.prod_pair (by norm_num), hK, ← pow_mul, ← pow_mul, ← pow_mul]
+  norm_num [mul_comm n]
+
+end CFSG.Quasithin.Vol2.Ch10.SecA

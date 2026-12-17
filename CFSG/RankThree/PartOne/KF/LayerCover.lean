@@ -6,6 +6,8 @@ public import CFSG.GroupTheory.LocalCores.Layer.CentralExtension
 public import CFSG.RankThree.GroupTheory.SteinbergBYHyperplaneResidual
 public import CFSG.RankThree.PartOne.S12.Sec12Fus
 public import CFSG.RankThree.PartOne.KF.LayerGen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -23,19 +25,6 @@ theorem map_inSubgroup_perfectResidual [Finite E] [Finite P] (f : E →* P) (Y :
   unfold inSubgroup
   rw [Subgroup.map_map, h]
   exact congrArg (fun H : Subgroup P => (perfectResidual ↥H).map H.subtype) hr
-
-theorem not_le_center_of_isQuasisimple' {Γ : Type*} [Group Γ] {Q : Subgroup Γ}
-    (hQ : IsQuasisimple ↥Q) : ¬ Q ≤ Subgroup.center Γ := by
-  intro hle
-  have hperf := hQ.1
-  have hnt := CFSG.LocalCores.isQuasisimple_nontrivial hQ
-  have hcomm : commutator ↥Q = ⊥ := by
-    rw [_root_.commutator_def, Subgroup.commutator_eq_bot_iff_le_centralizer]
-    intro a _ b _
-    exact Subtype.ext (Subgroup.mem_center_iff.mp (hle a.2) b)
-  have : (⊤ : Subgroup ↥Q) = ⊥ := by
-    rw [← hperf.commutator_eq_top, hcomm]
-  exact (Subgroup.nontrivial_iff_ne_bot (⊤ : Subgroup ↥Q)).mp inferInstance this
 
 namespace IsCentralPQuot
 
@@ -105,44 +94,6 @@ theorem comp_mulEquiv {E' : Type*} [Group E'] (e : E' ≃* E) :
 
 end IsCentralPQuot
 
-theorem map_center_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    (Subgroup.center A).map e.toMonoidHom = Subgroup.center B := by
-  ext y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    rw [Subgroup.mem_center_iff]
-    intro g
-    obtain ⟨a, rfl⟩ := e.surjective g
-    show e a * e x = e x * e a
-    rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.1 hx a]
-  · intro hy
-    obtain ⟨x, rfl⟩ := e.surjective y
-    refine ⟨x, ?_, rfl⟩
-    show x ∈ Subgroup.center A
-    rw [Subgroup.mem_center_iff]
-    intro a
-    apply e.injective
-    rw [map_mul, map_mul]
-    exact Subgroup.mem_center_iff.1 hy (e a)
-
-theorem exists_centerQuotient_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    Nonempty (A ⧸ Subgroup.center A ≃* B ⧸ Subgroup.center B) :=
-  ⟨QuotientGroup.congr (Subgroup.center A) (Subgroup.center B) e (map_center_mulEquiv e)⟩
-
-theorem card_center_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    Nat.card (Subgroup.center A) = Nat.card (Subgroup.center B) := by
-  rw [← map_center_mulEquiv e, Subgroup.card_map_of_injective e.injective]
-
-theorem centerQuotientEquiv_of_surjective {P Q : Type*} [Group P] [Group Q]
-    (hP : Group.IsPerfect P) (f : P →* Q) (hf : Function.Surjective f)
-    (hker : f.ker ≤ Subgroup.center P) :
-    Nonempty (P ⧸ Subgroup.center P ≃* Q ⧸ Subgroup.center Q) := by
-  have hc : Subgroup.center P = ((QuotientGroup.mk' (Subgroup.center Q)).comp f).ker := by
-    rw [← MonoidHom.comap_ker, QuotientGroup.ker_mk',
-      comap_center_eq_of_perfect hP f hf hker]
-  exact ⟨(QuotientGroup.quotientMulEquivOfEq hc).trans
-    (QuotientGroup.quotientKerEquivOfSurjective _ ((QuotientGroup.mk'_surjective _).comp hf))⟩
-
 section Cover
 
 variable [Finite E] [Finite M] [Finite P] {ε : E →* P} {q : M →* P}
@@ -155,11 +106,6 @@ theorem map_perfectResidual_centralizer :
       (inSubgroup perfectResidual (Subgroup.centralizer ({bM} : Set M))).map q := by
   rw [map_inSubgroup_perfectResidual, map_inSubgroup_perfectResidual, hε.map_centralizer hb,
     hq.map_centralizer hbM, hbb]
-
-theorem isPerfect_inSubgroup_perfectResidual (Y : Subgroup E) :
-    Group.IsPerfect ↥(inSubgroup perfectResidual Y) := by
-  have := (perfect_residual_characterization (G := ↥Y)).2.2.1
-  exact Group.IsPerfect.map Y.subtype
 
 omit [Finite E] [Finite P] in
 theorem ker_subgroupMap_le_center (hε : IsCentralPQuot p ε) (K : Subgroup E) :
@@ -183,7 +129,7 @@ theorem isQuasisimple_perfectResidual_centralizer
   have hKMnc : ¬ KM ≤ q.ker := fun hle =>
     not_le_center_of_isQuasisimple' h (fun x hx => hq.central (hle hx))
   have hbar : IsQuasisimple ↥(KE.map ε) := hmap ▸ isQuasisimple_map h q hKMnc
-  exact (isQuasisimple_iff_of_surjective (isPerfect_inSubgroup_perfectResidual _)
+  exact (isQuasisimple_iff_of_surjective (PartTwo.Sec8.Item87Proof.isPerfect_residual _)
     (ε.subgroupMap KE) (ε.subgroupMap_surjective KE) (ker_subgroupMap_le_center hε KE)).mpr hbar
 
 include hε hq hb hbM hbb in
@@ -248,11 +194,11 @@ theorem exists_centerQuotientEquiv_perfectResidual_centralizer :
   set KE := inSubgroup perfectResidual (Subgroup.centralizer ({b} : Set E)) with hKE
   set KM := inSubgroup perfectResidual (Subgroup.centralizer ({bM} : Set M)) with hKM
   have hmap : KE.map ε = KM.map q := map_perfectResidual_centralizer hε hq hb hbM hbb
-  obtain ⟨e₁⟩ := centerQuotientEquiv_of_surjective (isPerfect_inSubgroup_perfectResidual _)
+  obtain ⟨e₁⟩ := Goldschmidt.G37.nonempty_centerQuotientEquiv (PartTwo.Sec8.Item87Proof.isPerfect_residual _)
     (ε.subgroupMap KE) (ε.subgroupMap_surjective KE) (ker_subgroupMap_le_center hε KE)
-  obtain ⟨e₂⟩ := centerQuotientEquiv_of_surjective (isPerfect_inSubgroup_perfectResidual _)
+  obtain ⟨e₂⟩ := Goldschmidt.G37.nonempty_centerQuotientEquiv (PartTwo.Sec8.Item87Proof.isPerfect_residual _)
     (q.subgroupMap KM) (q.subgroupMap_surjective KM) (ker_subgroupMap_le_center hq KM)
-  obtain ⟨e₃⟩ := exists_centerQuotient_mulEquiv (MulEquiv.subgroupCongr hmap)
+  obtain ⟨e₃⟩ := nonempty_center_quot_mulEquiv (MulEquiv.subgroupCongr hmap)
   exact ⟨e₁.trans (e₃.trans e₂.symm)⟩
 
 end Cover
@@ -304,11 +250,6 @@ theorem card_inf_eq_card_map_inf (hε : IsCentralPQuot p ε) {A₀ K : Subgroup 
     ⟨hinj, ε.subgroupMap_surjective _⟩
   rw [Nat.card_congr (Equiv.ofBijective _ hbij), hmap]
 
-theorem mem_normalizer_of_conj_mem {Γ : Type*} [Group Γ] {S : Subgroup Γ} {a : Γ}
-    (h1 : ∀ x ∈ S, a * x * a⁻¹ ∈ S) (h2 : ∀ x ∈ S, a⁻¹ * x * a ∈ S) :
-    a ∈ Subgroup.normalizer (S : Set Γ) :=
-  Subgroup.mem_normalizer_iff.mpr fun x => ⟨h1 x, fun hx => by simpa [mul_assoc] using h2 _ hx⟩
-
 omit [Finite M] in
 theorem exists_invariant_two_subgroup (hε : IsCentralPQuot p ε) (hq : IsCentralPQuot p q)
     {A₀ KE : Subgroup E} {T₀ U KM : Subgroup M}
@@ -336,7 +277,7 @@ theorem exists_invariant_two_subgroup (hε : IsCentralPQuot p ε) (hq : IsCentra
     rw [this]
     exact ⟨_, htn.1 huU, rfl⟩
   have hAWn : ∀ a ∈ A₀, a ∈ Subgroup.normalizer (W : Set E) := fun a ha =>
-    mem_normalizer_of_conj_mem (hAW a ha) (fun w hw => by
+    mem_normalizer_of_both (hAW a ha) (fun w hw => by
       have := hAW a⁻¹ (A₀.inv_mem ha) w hw
       simpa using this)
   let fW : ↥W →* ↥Ubar := (ε.comp W.subtype).codRestrict Ubar (fun w => w.2.2)
@@ -374,7 +315,7 @@ theorem exists_invariant_two_subgroup (hε : IsCentralPQuot p ε) (hq : IsCentra
   · exact S₀.isPGroup.of_surjective (W.subtype.subgroupMap (S₀ : Subgroup ↥W))
       (W.subtype.subgroupMap_surjective _)
   · intro a ha
-    exact mem_normalizer_of_conj_mem (key a ha) (fun x hx => by
+    exact mem_normalizer_of_both (key a ha) (fun x hx => by
       have := key a⁻¹ (A₀.inv_mem ha) x hx
       simpa using this)
   · obtain ⟨u, huU, t, htT, hut⟩ := hnc
@@ -419,20 +360,6 @@ theorem kLayer_eq_perfectResidual
   have h1 : kLayer L b = (layer ↥Mg).map Mg.subtype := rfl
   rw [h1, hlayer]
   rfl
-
-omit [Finite G] in
-theorem map_centralizer_subtype (hb : b ∈ L) :
-    (Subgroup.centralizer ({(⟨b, hb⟩ : ↥L)} : Set ↥L)).map L.subtype =
-      L ⊓ Subgroup.centralizer ({b} : Set G) := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    refine ⟨y.2, ?_⟩
-    have hy' : y * (⟨b, hb⟩ : ↥L) = ⟨b, hb⟩ * y := Subgroup.mem_centralizer_singleton_iff.1 hy
-    exact Subgroup.mem_centralizer_singleton_iff.2 (congrArg Subtype.val hy')
-  · rintro ⟨hxL, hxc⟩
-    have hxc' : x * b = b * x := Subgroup.mem_centralizer_singleton_iff.1 hxc
-    exact ⟨⟨x, hxL⟩, Subgroup.mem_centralizer_singleton_iff.2 (Subtype.ext hxc'), rfl⟩
 
 theorem kLayer_eq_map_of_isQuasisimple (hb : b ∈ L)
     (hq : IsQuasisimple ↥(inSubgroup perfectResidual

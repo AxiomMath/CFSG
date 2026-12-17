@@ -2,7 +2,6 @@ module
 
 public import Certificates.Kernel.BabyMonster.Chain2
 public import Certificates.Kernel.BabyMonster.ForallLt
-public import CFSG.Certificates.Kernel.BabyMonster.NativePair24.All
 public import Certificates.Data.CFSGNative.MonsterB.IntertwinerData
 public import Certificates.Data.Kernel.BabyMonster.Pair24
 public import CFSG.Certificates.Kernel.BabyMonster.NativePair24.Check0

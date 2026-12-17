@@ -84,3 +84,86 @@ theorem modO2_mulEquiv {H L : Subgroup G} (hL : L ∈ cComp H) :
     (QuotientGroup.quotientKerEquivOfSurjective ψ hsurj)⟩
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.H13
+open CFSG.Open
+open CFSG.Quasithin
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem modO2Image_inf_eq {X P K : Subgroup G} (hOP : pCoreOf 2 X ≤ P) :
+    modO2Image X (P ⊓ K) = modO2Image X P ⊓ modO2Image X K := by
+  apply le_antisymm
+  · exact le_inf (Subgroup.map_mono fun x hx => (Subgroup.mem_subgroupOf.mp hx).1)
+      (Subgroup.map_mono fun x hx => (Subgroup.mem_subgroupOf.mp hx).2)
+  · rintro _ ⟨⟨p, hp, hpk⟩, ⟨k, hk, rfl⟩⟩
+    replace hp : (p : G) ∈ P := Subgroup.mem_subgroupOf.mp hp
+    replace hk : (k : G) ∈ K := Subgroup.mem_subgroupOf.mp hk
+    have hpk' : p⁻¹ * k ∈ CFSG.pCore 2 ↥X := by
+      rw [← QuotientGroup.eq]
+      exact hpk
+    have hO : ((p⁻¹ * k : ↥X) : G) ∈ pCoreOf 2 X := by
+      exact ⟨_, hpk', rfl⟩
+    have hkP : (k : G) ∈ P := by
+      have := P.mul_mem hp (hOP hO)
+      simpa using this
+    exact ⟨k, Subgroup.mem_subgroupOf.mpr ⟨hkP, hk⟩, rfl⟩
+
+end CFSG.Quasithin.H13
+
+namespace CFSG.Quasithin.Vol2.Ch11.SecS
+variable {G : Type} [Group G]
+
+public theorem modO2Image_perfect {K A : Subgroup G} (hA : A ≤ K) (hp : ⁅A, A⁆ = A) :
+    ⁅modO2Image K A, modO2Image K A⁆ = modO2Image K A := by
+  have hA' : ⁅A.subgroupOf K, A.subgroupOf K⁆ = A.subgroupOf K := by
+    apply Subgroup.map_injective K.subtype_injective
+    rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hA, hp]
+  unfold modO2Image
+  rw [← Subgroup.map_commutator, hA']
+
+end CFSG.Quasithin.Vol2.Ch11.SecS
+
+namespace CFSG.Quasithin.H13.Lem3313B
+variable {G : Type} [Group G] {H₀ : Subgroup G}
+
+public theorem _root_.CFSG.Quasithin.H13.L32A.R727.modO2Image_sup {A B : Subgroup G} (hA : A ≤ H₀) (hB : B ≤ H₀) :
+    modO2Image H₀ (A ⊔ B) = modO2Image H₀ A ⊔ modO2Image H₀ B := by
+  unfold modO2Image
+  rw [Subgroup.subgroupOf_sup hA hB, Subgroup.map_sup]
+
+end CFSG.Quasithin.H13.Lem3313B
+
+namespace CFSG.Quasithin.Vol2.Ch10.SecB.KRT
+open CFSG.Open
+open CFSG.Quasithin
+variable {G : Type} [Group G] [Finite G] {M₁ : Subgroup G} {J : Subgroup G}
+
+omit [Finite G] in
+public theorem _root_.CFSG.Quasithin.Vol2.Ch10.SecB.C10KH.le_sup_of_xbar_le {X : Subgroup G} (hJM : J ≤ M₁)
+    (h : modO2Image M₁ J ≤ modO2Image M₁ X) : J ≤ X ⊔ pCoreOf 2 M₁ := by
+  intro j hj
+  have hjM : j ∈ M₁ := hJM hj
+  obtain ⟨k, hk, hkj⟩ := h ⟨⟨j, hjM⟩, hj, rfl⟩
+  have hq : k⁻¹ * ⟨j, hjM⟩ ∈ CFSG.pCore 2 ↥M₁ := QuotientGroup.eq.mp hkj
+  have hqG : ((k⁻¹ * ⟨j, hjM⟩ : ↥M₁) : G) ∈ pCoreOf 2 M₁ := by
+    exact ⟨_, hq, rfl⟩
+  have hj' : j = (k : G) * ((k⁻¹ * ⟨j, hjM⟩ : ↥M₁) : G) := by
+    simp only [Subgroup.coe_mul, Subgroup.coe_inv, mul_inv_cancel_left]
+  rw [hj']
+  exact Subgroup.mul_mem _ (Subgroup.mem_sup_left (show (k : G) ∈ X from hk))
+    (Subgroup.mem_sup_right hqG)
+
+end CFSG.Quasithin.Vol2.Ch10.SecB.KRT
+
+namespace CFSG.Quasithin.H13.L32A
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem modO2Image_mono {H A B : Subgroup G} (h : A ≤ B) : modO2Image H A ≤ modO2Image H B :=
+  Subgroup.map_mono fun x hx => (h hx : (x : G) ∈ B)
+
+end CFSG.Quasithin.H13.L32A

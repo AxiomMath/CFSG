@@ -2,6 +2,9 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3AInnerLay
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma514
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Open.Defs_2
 
 public section
 
@@ -16,7 +19,7 @@ theorem center_barOf_eq_bot_of_extremal {G : Type} [Group G] [Finite G] {X L : S
     (hL : GLAPComponent 3 X L) (hty : IsExtremalType (barOf 3 L)) :
     Subgroup.center (barOf 3 L) = ⊥ := by
   have e := quotEquivBarX Nat.prime_three hL.1 hL.2.1
-  exact center_eq_bot_of_mulEquiv' e (center_barX_of_isExtremalType hL hty)
+  exact GorensteinWalter.center_eq_bot_of_mulEquiv e (center_barX_of_isExtremalType hL hty)
 
 theorem center_barOf_comp_eq_bot {G : Type} [Group G] [Finite G] {X L J : Subgroup G} {x : G}
     (hL : GLAPComponent 3 X L) (hty : IsExtremalType (barOf 3 L))
@@ -38,7 +41,7 @@ theorem center_barOf_comp_eq_bot {G : Type} [Group G] [Finite G] {X L J : Subgro
   have hjL := hcen ⟨j.2, hjO⟩
   obtain ⟨l, hl, hll⟩ := hjL
   have hlc : QuotientGroup.mk' (GLAPPrimeCore 3 ↥L) l ∈ Subgroup.center (barOf 3 L) :=
-    pCore_le_center hp hqL hl
+    GL83.I243.pCore_le_center hp hqL hl
   rw [hZL, Subgroup.mem_bot] at hlc
   have hlcore : l ∈ GLAPPrimeCore 3 ↥L := (QuotientGroup.eq_one_iff _).1 hlc
   have hjcore : (j : G) ∈ GLAPPrimeCoreOf 3 L := by
@@ -79,7 +82,7 @@ theorem exists_centreless_comp {G : Type} [Group G] [Finite G] {m : ℕ} (hS : G
     intro htop
     have hnorm : L.Normal := Subgroup.normalizer_eq_top_iff.mp htop
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal L with h | h
-    · exact glaPComponent_ne_bot hLC h
+    · exact LocalAnalysis.GLTheoremA.cq_glaPComponent_ne_bot hLC h
     · apply hCbne
       rw [← top_le_iff, ← h]
       exact hLC.1
@@ -106,6 +109,6 @@ theorem exists_centreless_comp {G : Type} [Group G] [Finite G] {m : ℕ} (hS : G
   refine ⟨J₁.map (QuotientGroup.mk' (GLAPPrimeCore 3 ↥(pumpUp L x))),
     comp_map_fixSub hbK.1 hb3 hJ₁, ?_⟩
   rw [← hJ₁J] at hZJ
-  exact center_eq_bot_of_mulEquiv' (liftEquiv J₁).symm hZJ
+  exact GorensteinWalter.center_eq_bot_of_mulEquiv (liftEquiv J₁).symm hZJ
 
 end CFSG.HardMathSupport.Solomon.Coordinator

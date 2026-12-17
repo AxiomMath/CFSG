@@ -65,7 +65,7 @@ theorem langFamilyCompFieldF4_trivial
     intro γ
     funext u
     change rootChar (a u) γ = 1
-    rw [ha1 u, rootChar_one_tuple']
+    rw [ha1 u, RankThree.PartOne.KE.CTTorus.rootChar_one]
   have hT : ∀ u, rootDiagUnit Tag.F4 (a u) ∈ S.D.torus := fun u => by
     rw [h1 u]
     exact Subgroup.one_mem _

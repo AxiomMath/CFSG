@@ -9,6 +9,11 @@ public import CFSG.Certificates.Kernel.Spor.RawOrbGrp
 public import CFSG.Certificates.NativeSchreierCard
 public import Mathlib.GroupTheory.Schreier
 public import Std.Data.HashMap
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Certificates.Kernel.Spor.RawSiftK_2
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_22
 
 public section
 
@@ -95,12 +100,12 @@ theorem wAt_lor16 {W₁ v : ℕ} (h1 : W₁ < 65536) (h2 : v < 65536) :
 
 theorem invW_one (w m : ℕ) (TRI : ℕ → ℕ) (W y : ℕ) :
     invW w m TRI W 1 y = pg w m (TRI (wAt W 0)) y :=
-  Orb.strictN_eq _ _
+  QMdlK.strictN_q _ _
 
 theorem invW_two (w m : ℕ) (TRI : ℕ → ℕ) (W y : ℕ) :
     invW w m TRI W 2 y = pg w m (TRI (wAt W 1)) (pg w m (TRI (wAt W 0)) y) := by
   have e : invW w m TRI W 2 y = pg w m (TRI (wAt W 1)) (invW w m TRI W 1 y) :=
-    Orb.strictN_eq _ _
+    QMdlK.strictN_q _ _
   rw [e, invW_one]
 
 theorem headPt_true {n w : ℕ} {LR TRI : ℕ → ℕ} {X X2 a k₀ k₁ : ℕ}
@@ -258,43 +263,10 @@ theorem foldN_sumK {f : ℕ → ℕ → ℕ} {g : ℕ → ℕ} (hf : ∀ q s, f 
       Finset.sum_range_succ]
     ring
 
-theorem fld_lor {W v s : ℕ} (h : W < 2 ^ s) :
-    Nat.lor W (Nat.shiftLeft v s) = W + v * 2 ^ s := by
-  change W ||| v <<< s = _
-  rw [Nat.or_comm, ← Nat.shiftLeft_add_eq_or_of_lt h, Nat.shiftLeft_eq]
-  ring
-
-theorem fld_low {W v s j l : ℕ} (_hW : W < 2 ^ (s * j)) (hl : l < j) :
-    (W + v * 2 ^ (s * j)) / 2 ^ (s * l) % 2 ^ s = W / 2 ^ (s * l) % 2 ^ s := by
-  have e : 2 ^ (s * j) = 2 ^ (s * l) * (2 ^ s * 2 ^ (s * (j - l - 1))) := by
-    rw [← pow_add, ← pow_add]
-    congr 1
-    have : j = l + 1 + (j - l - 1) := by omega
-    conv_lhs => rw [this]
-    ring
-  have e2 : v * (2 ^ (s * l) * (2 ^ s * 2 ^ (s * (j - l - 1)))) =
-      2 ^ (s * l) * (2 ^ s * (v * 2 ^ (s * (j - l - 1)))) := by ring
-  rw [e, e2, Nat.add_mul_div_left _ _ (by positivity), Nat.add_mul_mod_self_left]
-
-theorem fld_top {W v s j : ℕ} (hW : W < 2 ^ (s * j)) (hv : v < 2 ^ s) :
-    (W + v * 2 ^ (s * j)) / 2 ^ (s * j) % 2 ^ s = v := by
-  rw [Nat.add_mul_div_right _ _ (by positivity), Nat.div_eq_of_lt hW, Nat.zero_add,
-    Nat.mod_eq_of_lt hv]
-
 theorem fld_lt {W v s j : ℕ} (hW : W < 2 ^ (s * j)) (hv : v < 2 ^ s) :
     W + v * 2 ^ (s * j) < 2 ^ (s * (j + 1)) := by
   rw [Nat.mul_succ, pow_add]
   nlinarith
-
-theorem wAt_eq' (W l : ℕ) : wAt W l = W / 2 ^ (16 * l) % 2 ^ 16 := wAt_eq W l
-
-theorem fwdW_succ (w m : ℕ) (TR : ℕ → ℕ) (W j z : ℕ) :
-    fwdW w m TR W (j + 1) z = fwdW w m TR W j (pg w m (TR (wAt W j)) z) :=
-  Orb.strictN_eq _ _
-
-theorem invW_succ (w m : ℕ) (TRI : ℕ → ℕ) (W j a : ℕ) :
-    invW w m TRI W (j + 1) a = pg w m (TRI (wAt W j)) (invW w m TRI W j a) :=
-  Orb.strictN_eq _ _
 
 theorem fwdW_congr (w m : ℕ) (TR : ℕ → ℕ) {W W' : ℕ} :
     ∀ j, (∀ l < j, wAt W l = wAt W' l) → ∀ z, fwdW w m TR W j z = fwdW w m TR W' j z := by
@@ -324,7 +296,7 @@ theorem prep_ppowK {n w P : ℕ} {g : Equiv.Perm (Fin n)} (hn : n < 16777216)
     exact Orb.prep_pidn hn hw
   | e + 1 => by
     have he : ppow n w (mask w) (pidn n w) P (e + 1) =
-        pcomp n w (mask w) P (ppow n w (mask w) (pidn n w) P e) := Orb.strictN_eq _ _
+        pcomp n w (mask w) P (ppow n w (mask w) (pidn n w) P e) := QMdlK.strictN_q _ _
     rw [he, pow_succ']
     exact Orb.prep_pcomp (by omega) hP (prep_ppowK hn hw hP e)
 
@@ -427,25 +399,6 @@ theorem cntXY_term {n : ℕ} {Q : RawSchreierDatum n} (hQ : ValidSchreier Q)
     rw [mul_one] at c1 c2
     exact ⟨c1, c2⟩
 
-theorem dAt_eq {n w DP J q : ℕ} (hq : q < n) :
-    dAt n w (mask w) DP J q =
-      pg w (mask w) (Nat.land (Nat.shiftRight DP (Nat.mul (Nat.mul n w) J)) (mask (Nat.mul n w)))
-        q := by
-  unfold dAt
-  rw [Orb.pg_eq, Orb.pg_eq, Orb.fld_eq]
-  apply Nat.eq_of_testBit_eq
-  intro i
-  simp only [Nat.testBit_mod_two_pow, Nat.testBit_div_two_pow]
-  by_cases hi : i < w
-  · have h1 : i + w * q < Nat.mul n w := by
-      change i + w * q < n * w
-      nlinarith
-    simp only [hi, decide_true, Bool.true_and, h1]
-    congr 1
-    change i + w * (n * J + q) = i + w * q + n * w * J
-    ring
-  · simp [hi]
-
 theorem dOK_prep {n w X Y DP : ℕ} {x y : Equiv.Perm (Fin n)} (hn : n < 16777216)
     (hw : n + 1 < 2 ^ w) (hx : Orb.PRep n w X x) (hy : Orb.PRep n w Y y)
     (hd : dOK n w X Y DP = true) {J : ℕ} (hJ : J < 8) (q : Fin n) :
@@ -456,9 +409,6 @@ theorem dOK_prep {n w X Y DP : ℕ} {x y : Equiv.Perm (Fin n)} (hn : n < 1677721
   have e := Nat.eq_of_beq_eq_true (Orb.allN_iff.1 hd.2.2 J hJ)
   rw [dAt_eq q.2, e]
   exact Orb.prep_pcomp (by omega) (prep_ppowK hn hw hx _) (prep_ppowK hn hw hy _) q
-
-theorem land7_lt (a : ℕ) : Nat.land a 7 < 8 :=
-  Nat.lt_succ_of_le (Nat.and_le_right : a &&& 7 ≤ 7)
 
 section Prune
 
@@ -484,12 +434,12 @@ theorem relOK_of {a : ℕ} (ha : a = c (bs i)) (hr : relsOK n w (mask w) BP DP E
   rw [nrecAnd_iff] at hr ⊢
   intro r hr'
   have h := hr r hr'
-  rw [Orb.bAnd_eq, Bool.and_eq_true, Orb.ble_dec, decide_eq_true_eq] at h
+  rw [Orb.bAnd_eq, Bool.and_eq_true, ble_dec, decide_eq_true_eq] at h
   obtain ⟨hl, he⟩ := h
   have he' := Nat.eq_of_beq_eq_true he
   have himg : imgAt w (mask w) B i a (Nat.land (eRel E r) 7) = c (bs (Nat.land (eRel E r) 7)) := by
     unfold imgAt
-    rw [Orb.nIf_eq, Orb.blt_dec]
+    rw [SlpM.chk_nIf, Orb.blt_dec]
     split_ifs with h
     · exact hB _ (of_decide_eq_true h)
     · have : Nat.land (eRel E r) 7 = i := by
@@ -507,7 +457,7 @@ theorem fixAll_of {a : ℕ} (ha : a = c (bs i)) (hr : relsOK n w (mask w) BP DP 
   rw [nrecAnd_iff] at hr ⊢
   intro r hr'
   have h := hr r hr'
-  rw [Orb.bAnd_eq, Bool.and_eq_true, Orb.ble_dec, decide_eq_true_eq] at h
+  rw [Orb.bAnd_eq, Bool.and_eq_true, ble_dec, decide_eq_true_eq] at h
   obtain ⟨-, he⟩ := h
   have he' := Nat.eq_of_beq_eq_true he
   rw [Bool.or_eq_true, Orb.beq_dec, Orb.beq_dec]
@@ -615,18 +565,18 @@ theorem lane_child {V v j : ℕ} (hV : V < 2 ^ (16 * j)) (hv : v < 2 ^ 16) :
     Nat.lor V (Nat.shiftLeft v (Nat.mul 16 j)) < 2 ^ (16 * (j + 1)) ∧
     (∀ l < j, wAt (Nat.lor V (Nat.shiftLeft v (Nat.mul 16 j))) l = wAt V l) ∧
     wAt (Nat.lor V (Nat.shiftLeft v (Nat.mul 16 j))) j = v := by
-  have e : Nat.lor V (Nat.shiftLeft v (Nat.mul 16 j)) = V + v * 2 ^ (16 * j) := fld_lor hV
+  have e : Nat.lor V (Nat.shiftLeft v (Nat.mul 16 j)) = V + v * 2 ^ (16 * j) := lor_shl hV
   rw [e]
   refine ⟨fld_lt hV hv, fun l hl => ?_, ?_⟩
-  · rw [wAt_eq', wAt_eq', fld_low hV hl]
-  · rw [wAt_eq', fld_top hV hv]
+  · rw [CentSrch.cs_wAt, CentSrch.cs_wAt, fld_low hV hl]
+  · rw [CentSrch.cs_wAt, fld_top hV hv]
 
 theorem img_child {w Bm a j : ℕ} (hB : Bm < 2 ^ (w * j)) (ha : a < 2 ^ w) :
     Nat.lor Bm (Nat.shiftLeft a (Nat.mul w j)) < 2 ^ (w * (j + 1)) ∧
     (∀ l < j, pg w (mask w) (Nat.lor Bm (Nat.shiftLeft a (Nat.mul w j))) l =
       pg w (mask w) Bm l) ∧
     pg w (mask w) (Nat.lor Bm (Nat.shiftLeft a (Nat.mul w j))) j = a := by
-  have e : Nat.lor Bm (Nat.shiftLeft a (Nat.mul w j)) = Bm + a * 2 ^ (w * j) := fld_lor hB
+  have e : Nat.lor Bm (Nat.shiftLeft a (Nat.mul w j)) = Bm + a * 2 ^ (w * j) := lor_shl hB
   rw [e]
   refine ⟨fld_lt hB ha, fun l hl => ?_, ?_⟩
   · rw [Orb.pg_eq, Orb.pg_eq, fld_low hB hl]
@@ -743,7 +693,7 @@ theorem srch_node_count {n w kS nb BP : ℕ} {PS PSI LR TR TRI : ℕ → ℕ}
             exact hBj _ (htm k hk) l hl
           · rw [I3, ha])
       unfold child
-      rw [Orb.nIf_eq, Orb.bAnd_eq, Orb.blt_dec, decide_eq_true hk, Bool.true_and]
+      rw [SlpM.chk_nIf, Orb.bAnd_eq, Orb.blt_dec, decide_eq_true hk, Bool.true_and]
       split_ifs with hrel
       · exact ihk
       · symm
@@ -773,7 +723,7 @@ theorem srch_node_count {n w kS nb BP : ℕ} {PS PSI LR TR TRI : ℕ → ℕ}
           (srch n w nb LR TR TRI BP DP [X, Y] rest) := by
       change strictN (LR j) (fun R => level n w (mask w) (Nat.mul n w) TR TRI DP E j R V Bm
         (srch n w nb LR TR TRI BP DP [X, Y] rest)) = _
-      exact Orb.strictN_eq _ _
+      exact QMdlK.strictN_q _ _
     rw [e, cntXY_succ hA hF hQ hb hp hl hnb x y p hjnb]
     unfold level
     generalize hm : emode E = md at hmode ⊢
@@ -787,9 +737,9 @@ theorem srch_node_count {n w kS nb BP : ℕ} {PS PSI LR TR TRI : ℕ → ℕ}
       rw [Orb.bAnd_eq, Bool.and_eq_true, Orb.blt_dec, decide_eq_true_eq] at hmode
       obtain ⟨hLj, hJe⟩ := hmode
       have hJe' := Nat.eq_of_beq_eq_true hJe
-      rw [Orb.strictN_eq]
+      rw [QMdlK.strictN_q]
       unfold tgt
-      rw [Orb.strictN_eq]
+      rw [QMdlK.strictN_q]
       have hJ8 : eJ E < 8 := land7_lt _
       have ha0 : dAt n w (mask w) DP (eJ E) (pg w (mask w) Bm (eL E)) =
           (((x ^ ((eJ E + 1) % 3) * y ^ ((eJ E + 1) / 3)) (p (bsK Q (eL E))) : Fin n) : ℕ) := by
@@ -820,7 +770,7 @@ theorem srch_node_count {n w kS nb BP : ℕ} {PS PSI LR TR TRI : ℕ → ℕ}
             (p⁻¹ ((x ^ ((eJ E + 1) % 3) * y ^ ((eJ E + 1) / 3)) (p (bsK Q (eL E))))) <
               rcnt (LR j) := hk0
         unfold child
-        rw [Orb.nIf_eq, Orb.bAnd_eq, Orb.blt_dec, decide_eq_false hk0', Bool.false_and]
+        rw [SlpM.chk_nIf, Orb.bAnd_eq, Orb.blt_dec, decide_eq_false hk0', Bool.false_and]
         rfl
     ·
       change allN n (fun q => !(fixAll n w (mask w) DP E j q) ||
@@ -833,7 +783,7 @@ theorem srch_node_count {n w kS nb BP : ℕ} {PS PSI LR TR TRI : ℕ → ℕ}
         intro q hq
         have e1 : invW w (mask w) TRI V j q = ((p⁻¹ ⟨q, hq⟩ : Fin n) : ℕ) := hv ⟨q, hq⟩
         unfold tgt
-        rw [Orb.strictN_eq, e1]
+        rw [QMdlK.strictN_q, e1]
         rfl
       refine (foldN_sumK (f := fun q s => Bool.rec (motive := fun _ => ℕ) s
           (Nat.add s (tgt n w (mask w) (Nat.mul n w) TRI DP E j (LR j) V Bm q
@@ -872,7 +822,7 @@ theorem srch_node_count {n w kS nb BP : ℕ} {PS PSI LR TR TRI : ℕ → ℕ}
           · exfalso
             apply hne
             unfold child
-            rw [Orb.nIf_eq, Orb.bAnd_eq, Orb.blt_dec, decide_eq_false hk, Bool.false_and]
+            rw [SlpM.chk_nIf, Orb.bAnd_eq, Orb.blt_dec, decide_eq_false hk, Bool.false_and]
             rfl
       · intro k hk hne
         have hk' := Finset.mem_range.1 hk
@@ -899,7 +849,7 @@ theorem srch_node_count {n w kS nb BP : ℕ} {PS PSI LR TR TRI : ℕ → ℕ}
           a k (srch n w nb LR TR TRI BP DP [X, Y] rest))) (fun q s => rfl)]
       refine Finset.sum_congr rfl fun k hk => ?_
       have hk' := Finset.mem_range.1 hk
-      rw [Orb.strictN_eq]
+      rw [QMdlK.strictN_q]
       apply hchild k hk'
       rw [hak k hk']
       exact hf ⟨_, hrptn k hk'⟩
@@ -969,7 +919,7 @@ theorem srch_node_sound {n w kS nb BP : ℕ} {PS PSI LR TR TRI : ℕ → ℕ} {Q
     obtain ⟨-, D, -⟩ := levDataK hA hF hb hp hl hnb (i := l) (by omega)
     obtain ⟨-, -, -, d4, d5⟩ := D _ hk
     rw [hT] at d4
-    have e := Orb.prep_unique d4 (Orb.prep_pidn hn24 hw)
+    have e := Suz27216.suzPrep_eq d4 (Orb.prep_pidn hn24 hw)
     rw [e, inv_one] at d5
     rw [W2 l hli, hT]
     exact ⟨Orb.prep_pidn hn24 hw, d5⟩

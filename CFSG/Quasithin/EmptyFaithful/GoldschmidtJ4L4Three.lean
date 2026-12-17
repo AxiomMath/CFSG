@@ -6,6 +6,7 @@ public import Mathlib.GroupTheory.Solvable
 public import Mathlib.GroupTheory.Nilpotent
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
 public import Mathlib.GroupTheory.SpecificGroups.Cyclic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -168,7 +169,7 @@ theorem false_of_normal_three [Finite M] [Finite Q] (π : M →* Q) (hπ : Funct
     obtain ⟨x, hx, rfl⟩ := this
     exact ⟨⟨x, hx⟩, rfl⟩
   have : Group.IsSolvable A₈ := Group.isSolvable_of_surjective (f := f.comp N0.subtype) hsurj
-  obtain ⟨u, v, huv⟩ := exists_noncomm
+  obtain ⟨u, v, huv⟩ := alt8_nonabelian
   exact huv ((IsSimpleGroup.comm_iff_isSolvable (G := A₈)).2 inferInstance u v)
 
 end CFSG.Quasithin.J4L4

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34TwDefs
 import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4Single
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrCriticalGrowth
 import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Lemma53
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -28,19 +29,19 @@ theorem zStarIn_eq_oddIn_J (h : TwHyp G a x J S' W K T t) : zStarIn J = oddIn J 
     obtain ⟨c, hcN, hcS⟩ := hSsyl.exists_conj_le (zpowers_le.mpr (le_normalizer hyJ))
       (IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hy2, pow_one]))
     have hcy : c * (y : G) * c⁻¹ ∈ zStarIn J :=
-      (mem_normalizer_iff.mp (UnbalancedGS.normalizer_le_normalizer_map_of_characteristic J
+      (mem_normalizer_iff.mp (normalizer_le_normalizer_map_characteristic J
         (Open.fusionZStar ↥J) hcN) _).mp y.2
     have h1 : c * (y : G) * c⁻¹ ∈ S' ⊓ zStarIn J := mem_inf.mpr ⟨hcS _ (mem_zpowers _), hcy⟩
     rw [hZ1, mem_bot, mul_inv_eq_one, mul_eq_left] at h1
     rw [h1, orderOf_one] at hy2
     exact absurd hy2 (by norm_num)
   refine GrSLit.le_map_pPrimeCore (map_subtype_le _) (fun k hk z hz => ?_) hodd
-  exact (mem_normalizer_iff.mp (UnbalancedGS.normalizer_le_normalizer_map_of_characteristic J
+  exact (mem_normalizer_iff.mp (normalizer_le_normalizer_map_characteristic J
     (Open.fusionZStar ↥J) (le_normalizer hk)) z).mp hz
 
 theorem perfect_J (h : TwHyp G a x J S' W K T t) : ⁅J, J⁆ = J := by
   obtain ⟨-, hU3, -, -, -, -, -⟩ := h.hset
-  exact UnbalancedCorr.commutator_eq_of_isPComponent hU3.2.2.2.1 hU3.2.2.2.2.1
+  exact GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hU3.2.2.2.1 hU3.2.2.2.2.1
 
 variable {ρ : ↥(normalizer (W : Set G)) →* WrE}
 
@@ -66,7 +67,7 @@ theorem isA_a (h : TwHyp G a x J S' W K T t) (hρ : TwModel (normalizer (W : Set
 theorem isA_of_mem_J (h : TwHyp G a x J S' W K T t) (hρ : TwModel (normalizer (W : Set G)) K t ρ)
     {j : ↥(normalizer (W : Set G))} (hj : (j : G) ∈ J) (hj2 : j * j = 1) (hj1 : j ≠ 1) :
     IsA (ρ j) := by
-  have hjs : (j : G) ∈ K ⊔ oddIn (normalizer (W : Set G)) := h.hsup ▸ mem_sup_left hj
+  have hjs : (j : G) ∈ K ⊔ oddIn (normalizer (W : Set G)) := h.hsup ▸ Subgroup.mem_sup_left hj
   have hKo : K ≤ normalizer ((oddIn (normalizer (W : Set G)) : Subgroup G) : Set G) :=
     h.hKM.trans (GrS4.self_le_normalizer_oddIn _)
   rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right K _ hKo] at hjs

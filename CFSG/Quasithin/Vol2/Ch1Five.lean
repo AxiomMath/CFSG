@@ -8,6 +8,9 @@ public import CFSG.Quasithin.Background.A3Structure36ABasic
 public import CFSG.Quasithin.Vol2.Ch1Inputs
 public import CFSG.Quasithin.Vol2.Ch1ModO2
 public import CFSG.Quasithin.Vol2.Ch1Prop121
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Quasithin.Background.A3StructureDefs
 
 public section
 
@@ -58,7 +61,7 @@ theorem exists_normal_complement_of_central_two_part {F₁ K₀ : Subgroup Y} [h
   obtain ⟨K', hK'n, -, -, -, hKchar, -, hsup, hinf, -, -⟩ :=
     CFSG.GroupTheory.burnside_normal_complement P hnorm
   refine ⟨K'.map F₁.subtype, ?_, Subgroup.map_subtype_le K', ?_, ?_⟩
-  · have h1 := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic K'
+  · have h1 := Holt.General.NoRelevant.normalizer_le_normalizer_map K'
     rw [Subgroup.normalizer_eq_top_iff.mpr hF] at h1
     exact Subgroup.normalizer_eq_top_iff.mp (top_le_iff.mp (by simpa using h1))
   · rw [eq_bot_iff]
@@ -109,13 +112,13 @@ theorem eq_bot_of_central_two_part (hl2 : L2MultiplierFact) {r : ℕ} (hr : r.Pr
   have hgker : g.ker = Subgroup.center (Y ⧸ W) := by
     rw [← MonoidHom.comap_ker, QuotientGroup.ker_mk', hcenter]
   have hPSL : IsPSL 2 r 1 ((Y ⧸ W) ⧸ Subgroup.center (Y ⧸ W)) :=
-    A36B.isPSL_two_of_mulEquiv hr h5
+    A313.isPSL_two_of_mulEquiv hr h5
       ((QuotientGroup.quotientMulEquivOfEq hgker.symm).trans
         (QuotientGroup.quotientKerEquivOfSurjective g hg))
   have hcard := hl2 r hr h5 (Y ⧸ W) hperfX (Subgroup.center (Y ⧸ W)) le_rfl hPSL
   have hrel : f.ker.relIndex (Subgroup.center (Y ⧸ W)) = 2 := by
     rw [Subgroup.relIndex_ker, ← hcenter, Subgroup.map_comap_eq_self_of_surjective hf]
-    exact A36B.card_center_sl2 hr hr2
+    exact A313.card_center_sl2 hr hr2
   have hmul : 2 * Nat.card f.ker = Nat.card (Subgroup.center (Y ⧸ W)) := by
     have := Subgroup.relIndex_mul_card f.ker (Subgroup.center (Y ⧸ W))
     rwa [hrel, inf_eq_left.mpr hKcX] at this
@@ -133,56 +136,11 @@ theorem eq_bot_of_central_two_part (hl2 : L2MultiplierFact) {r : ℕ} (hr : r.Pr
 
 end PureGroupTheory
 
-theorem sl2_coe_eq_neg_one_of_sq_field {K : Type*} [Field K] (h2 : (2 : K) ≠ 0)
-    (A : Matrix.SpecialLinearGroup (Fin 2) K) (hA : A ^ 2 = 1) (hA1 : A ≠ 1) :
-    (A : Matrix (Fin 2) (Fin 2) K) = -1 := by
-  have hdet : (A : Matrix (Fin 2) (Fin 2) K).det = 1 := A.2
-  have hsq : (A : Matrix (Fin 2) (Fin 2) K) * A = 1 := by
-    rw [← Matrix.SpecialLinearGroup.coe_mul, ← sq, hA, Matrix.SpecialLinearGroup.coe_one]
-  have e00 := congrFun (congrFun hsq 0) 0
-  have e01 := congrFun (congrFun hsq 0) 1
-  have e10 := congrFun (congrFun hsq 1) 0
-  have e11 := congrFun (congrFun hsq 1) 1
-  simp only [Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply_eq,
-    Matrix.one_apply_ne (show (0 : Fin 2) ≠ 1 by decide),
-    Matrix.one_apply_ne (show (1 : Fin 2) ≠ 0 by decide)] at e00 e01 e10 e11
-  rw [Matrix.det_fin_two] at hdet
-  have htr : A 0 0 + A 1 1 ≠ 0 := by
-    intro h0
-    apply h2
-    linear_combination -e00 - hdet + A 0 0 * h0
-  have hβ : A 0 1 = 0 := by
-    have : A 0 1 * (A 0 0 + A 1 1) = 0 := by linear_combination e01
-    exact (mul_eq_zero.mp this).resolve_right htr
-  have hγ : A 1 0 = 0 := by
-    have : A 1 0 * (A 0 0 + A 1 1) = 0 := by linear_combination e10
-    exact (mul_eq_zero.mp this).resolve_right htr
-  rw [hβ, hγ] at hdet e00 e11
-  have hαδ : A 0 0 = A 1 1 := by
-    have h1 : A 0 0 * (A 0 0 - A 1 1) = 0 := by linear_combination e00 - hdet
-    have hα0 : A 0 0 ≠ 0 := by
-      intro h
-      rw [h] at e00
-      simp at e00
-    exact sub_eq_zero.mp ((mul_eq_zero.mp h1).resolve_left hα0)
-  have hα : A 0 0 = 1 ∨ A 0 0 = -1 := by
-    have : (A 0 0 - 1) * (A 0 0 + 1) = 0 := by linear_combination e00
-    rcases mul_eq_zero.mp this with h | h
-    · exact Or.inl (sub_eq_zero.mp h)
-    · exact Or.inr (eq_neg_of_add_eq_zero_left h)
-  rcases hα with h1 | h1
-  · exfalso
-    apply hA1
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp [h1, hβ, hγ, ← hαδ]
-  · ext i j
-    fin_cases i <;> fin_cases j <;> simp [h1, hβ, hγ, ← hαδ]
-
 theorem sl2_coe_eq_neg_one_of_sq {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2)
     (A : Matrix.SpecialLinearGroup (Fin 2) (ZMod r)) (hA : A ^ 2 = 1) (hA1 : A ≠ 1) :
     (A : Matrix (Fin 2) (Fin 2) (ZMod r)) = -1 := by
   have := Fact.mk hr
-  exact sl2_coe_eq_neg_one_of_sq_field (CFSG.SectionRank.Ccomm.two_ne_zero_zmod hr2) A hA hA1
+  exact SL2_coe_eq_neg_one_of_sq (two_ne_zero_of_ne_two hr2) A hA hA1
 
 section Rank
 
@@ -262,7 +220,7 @@ theorem lemma_1_2_1_five_of_strong_sq (hl2 : L2MultiplierFact) {H L : Subgroup G
     have hFO := hstrong.2.1.1
     have hFodd : Odd (Nat.card ↥χ₀.ker) := by
       rw [hχ₀ker, hFO]
-      exact A312.odd_card_oddCore _
+      exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore _
     have hodd : ∀ x ∈ χ₀.ker, Odd (orderOf x) := fun x hx =>
       Odd.of_dvd_nat hFodd (Subgroup.orderOf_dvd_natCard _ hx)
     have hK₀ : ψ.ker = ⊥ := by

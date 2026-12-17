@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.BlockSylowThreeAutWitCommon
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -66,7 +67,7 @@ theorem exists_gl_orderOf_eq_nine {K : Type} [Field K] [Finite K] (hK : Nat.card
 
 theorem det_eq_one_of_card_two {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K]
     [Finite K] (hK : Nat.card K = 2) (g : GL ι K) : (g : Matrix ι ι K).det = 1 := by
-  have := subsingleton_units_of_card_two hK
+  have := Monster.Existence.Compat.subsingleton_units_of_card_two hK
   rw [← Matrix.GeneralLinearGroup.val_det_apply,
     Subsingleton.elim (Matrix.GeneralLinearGroup.det g) 1, Units.val_one]
 

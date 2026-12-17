@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -93,19 +94,6 @@ theorem isElemAbelian_closure_hub {K : Type*} [Group K] {A : Set K} {y : K}
     · exact hAs a ha
     · exact hy2
     · exact hZ a ha
-
-theorem two_mul_card_le_of_not_mem {K : Type*} [Group K] [Finite K] {A B : Subgroup K}
-    (hAB : A ≤ B) {x : K} (hxB : x ∈ B) (hxA : x ∉ A) : 2 * Nat.card A ≤ Nat.card B := by
-  obtain ⟨c, hc⟩ := Subgroup.card_dvd_of_le hAB
-  have hlt : Nat.card A < Nat.card B :=
-    Subgroup.card_lt_of_lt (lt_of_le_of_ne hAB fun h => hxA (h ▸ hxB))
-  have hpos : 0 < Nat.card B := Nat.card_pos
-  have hc2 : 2 ≤ c := by
-    rcases Nat.lt_or_ge c 2 with h | h
-    · interval_cases c <;> omega
-    · exact h
-  calc 2 * Nat.card A ≤ c * Nat.card A := Nat.mul_le_mul_right _ hc2
-    _ = Nat.card B := by rw [hc, Nat.mul_comm]
 
 theorem sq_eq_one_of_mem_center {K : Type*} [Group K] (hZ : Nat.card (center K) = 2) :
     ∀ a ∈ center K, a * a = 1 := by

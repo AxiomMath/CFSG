@@ -4,6 +4,8 @@ public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinPerp23ThreeHyp
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinPerp22Quiet
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinPerp22WylHull
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinPerp24Hyp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -102,10 +104,10 @@ theorem B_elemAbelian : IsElemAbelian 2 F.B ∧ Nat.card F.B = 8 := by
     · exact F.z_sq
     · exact F.a_mul_sq c hc 0 1
     · exact F.a_mul_sq c hc 2 3
-  have hcl := ChainFrame.commutes_closure hcomm
+  have hcl := GH74.GLS.Stage2.Signalizer.Odd87.closure_comm hcomm
   refine ⟨⟨⟨⟨fun a b => Subtype.ext (hcl _ a.2 _ b.2)⟩⟩, fun x hx => ?_⟩, ?_⟩
   · rw [pow_two]
-    exact ChainFrame.sq_closure hsq hcomm x hx
+    exact sq_closure hsq hcomm x hx
   · obtain ⟨h01, h01z⟩ := F.a_mul_ne c hc (show (0 : Fin 4) ≠ 1 by decide)
     obtain ⟨h23, h23z⟩ := F.a_mul_ne c hc (show (2 : Fin 4) ≠ 3 by decide)
     exact ChainFrame.card_closure_triple_eq_eight (hsq z (by simp)) (hsq _ (by simp))
@@ -139,7 +141,7 @@ theorem tq_prod {i j k : Fin 4} (hik : i ≠ k) (hjk : j ≠ k) :
       (F.hz k) (F.a_mem_K j))
 
 theorem tq_z (k : Fin 4) : t ∈ Balance.Bootstrap.trivialOnQuot (F.ρ k).K :=
-  ExactLayer.mem_trivialOnQuot_of_le_centralizer (isUniqueInvolution_le_centralizer (F.hz k))
+  ExactLayer.mem_trivialOnQuot_of_le_centralizer (PhilipHall.Frame.le_centralizer_of_unique (F.hz k))
 
 theorem z_mem_B : t ∈ F.B := Subgroup.subset_closure (by simp)
 

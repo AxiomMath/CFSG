@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSz32Group
 import CFSG.HardMathSupport.Dickson.Bal207.SzNorm
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSz32Local
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSz32Field
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.CoverLiftsKer
 public import CFSG.RankThree.PartTwo.Sec4.Census.CoverCenterThreeRestJ3
+import Certificates.Kernel.CoverCenter.J3Cov
+import Certificates.Kernel.CoverCenter.J3Facts
 
 public section
 
@@ -28,7 +30,7 @@ theorem j3_cover_setup
   have hZp : IsPGroup 3 (center X) := by
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     exact IsPGroup.of_card (n := 1) (by rw [hZ3]; norm_num)
-  obtain ⟨g, he, hc, hrels, hN⟩ := J3_cover_witness
+  obtain ⟨g, he, hc, hrels, hN⟩ := CertificateChecks.KernelCover.J3.witness
   have hev : ∀ w, e.symm (evalW g w) = evalW (fun i => e.symm (g i)) w := fun w =>
     map_evalW e.symm g w
   set g' : Fin 6 → X ⧸ center X := fun i => e.symm (g i) with hg'
@@ -55,7 +57,7 @@ theorem j3_cover_setup
       (K := Subgroup.closure ({g 0, g 1} : Set NativeSporadic.J3)) e.symm.injective
     rw [MonoidHom.map_closure, Set.image_pair] at h
     exact h.trans hN
-  have hΓ := j3_gamma_card
+  have hΓ := CertificateChecks.KernelCover.J3Cov.gamma_card
   set H := closure (Set.range g')
   have hle : Subgroup.closure ({g' 0, g' 1} : Set (X ⧸ center X)) ≤ H := by
     rw [closure_le]

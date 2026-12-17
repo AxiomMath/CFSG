@@ -37,7 +37,6 @@ public import Certificates.Certificate72
 public import Certificates.Certificate73
 public import Certificates.Certificate74
 public import Certificates.Certificate75
-import CFSG.Foundations
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProperGroups
 import CFSG.LocalAnalysis.SectionRank.PRank
@@ -45,6 +44,7 @@ import CFSG.LocalAnalysis.SectionRank.SQT
 import CFSG.RankThree.PartTwo.NotationBlocks
 import CFSG.RankThree.PartTwo.Sec8.Pairs
 import CFSG.RankThree.PartTwo.Sec8.Statements
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -93,13 +93,9 @@ theorem ne_top_of_mem_scriptH {A M H : Subgroup G} (hH : H ∈ scriptH A M) : H 
   hH.1
 
 omit [Finite G] in
-theorem map_subtype_top (H : Subgroup G) : (⊤ : Subgroup H).map H.subtype = H := by
-  rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
-
-omit [Finite G] in
 theorem top_mem_scriptH₀_subgroupOf {A M H : Subgroup G} (hH : H ∈ scriptH₀ A M) :
     (⊤ : Subgroup H) ∈ scriptH₀ (A.subgroupOf H) ((H ⊓ M).subgroupOf H) := by
-  rw [← map_mem_scriptH₀_iff H.subtype H.subtype_injective, map_subtype_top,
+  rw [← map_mem_scriptH₀_iff H.subtype H.subtype_injective, map_top_subtype,
     Subgroup.map_subgroupOf_eq_of_le (le_of_mem_scriptH₀ hH),
     Subgroup.map_subgroupOf_eq_of_le inf_le_left]
   have hinf : H ⊓ (H ⊓ M) = H ⊓ M := by rw [← inf_assoc, inf_idem]
@@ -141,7 +137,7 @@ theorem concl4442_of_subgroupOf {A M H : Subgroup G} (hAH : A ≤ H) {s : H}
     exact congrArg Subtype.val h1
   ·
     have h1 := Sec13.inducesStdKind_sub H (inSubgroup perfectResidual (⊤ : Subgroup H)) hkind
-    rwa [← inSubgroup_perfectResidual_map H.subtype H.subtype_injective, map_subtype_top] at h1
+    rwa [← inSubgroup_perfectResidual_map H.subtype H.subtype_injective, map_top_subtype] at h1
   ·
     set e : (⊤ : Subgroup H) ≃* H := Subgroup.topEquiv
     set φ : (⊤ : Subgroup H) ⧸ CFSG.pCore 2 (⊤ : Subgroup H) ≃* H ⧸ CFSG.pCore 2 H :=

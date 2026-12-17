@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscCX1
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -23,25 +24,6 @@ theorem oddCoreOf_map_eq_bot (e : Y₁ ≃* Y₂) {A : Subgroup Y₁} (h : oddCo
   unfold oddCoreOf
   rw [← h1, Subgroup.map_bot]
 
-theorem center_eq_bot_of_mulEquiv (e : Y₁ ≃* Y₂) (h : Subgroup.center Y₁ = ⊥) :
-    Subgroup.center Y₂ = ⊥ := by
-  rw [eq_bot_iff]
-  intro y hy
-  have hy' : e.symm y ∈ Subgroup.center Y₁ := by
-    rw [Subgroup.mem_center_iff] at hy ⊢
-    intro g
-    apply e.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact hy (e g)
-  rw [h, Subgroup.mem_bot] at hy'
-  rw [Subgroup.mem_bot]
-  have := congrArg e hy'
-  rwa [MulEquiv.apply_symm_apply, map_one] at this
-
-theorem congr_apply (e : Y₁ ≃* Y₂) (β : MulAut Y₂) (y : Y₁) :
-    MulAut.congr e.symm β y = e.symm (β (e y)) := by
-  simp [MulAut.congr_apply]
-
 theorem layerTwinFacts_map_of (e : Y₁ ≃* Y₂) {A A' : Subgroup Y₁} {z' : Y₁}
     (hcen : Subgroup.center Y₂ = ⊥) (hO : oddCoreOf (A.map e.toMonoidHom) = ⊥)
     (hO' : oddCoreOf (A'.map e.toMonoidHom) = ⊥)
@@ -56,10 +38,10 @@ theorem layerTwinFacts_map_of (e : Y₁ ≃* Y₂) {A A' : Subgroup Y₁} {z' : 
   have hfix : ∀ {B : Subgroup Y₁} {β : MulAut Y₂}, (∀ y ∈ B.map e.toMonoidHom, β y = y) →
       ∀ y ∈ B, Φ β y = y := by
     intro B β hβB y hy
-    rw [hΦ, congr_apply, hβB (e y) ⟨y, hy, rfl⟩, MulEquiv.symm_apply_apply]
+    rw [hΦ, coordCongr_apply, hβB (e y) ⟨y, hy, rfl⟩, MulEquiv.symm_apply_apply]
   have hconj : Φ (MulAut.conj (e z')) = MulAut.conj z' := by
     ext y
-    rw [hΦ, congr_apply, MulAut.conj_apply, MulAut.conj_apply, map_mul, map_mul, map_inv]
+    rw [hΦ, coordCongr_apply, MulAut.conj_apply, MulAut.conj_apply, map_mul, map_mul, map_inv]
     simp
   refine ⟨hcen, hO, hO', fun P hP2 hPfix => ?_, fun β hβA hβA' hβ2 hβ1 hβz => ?_⟩
   · have hP2' : IsPGroup 2 (P.map Φ.toMonoidHom) := hP2.map Φ.toMonoidHom
@@ -76,7 +58,7 @@ theorem layerTwinFacts_map_of (e : Y₁ ≃* Y₂) {A A' : Subgroup Y₁} {z' : 
       (fun h1 => hβ1 (Φ.injective (h1.trans (map_one Φ).symm)))
       (fun h1 => hβz (Φ.injective (h1.trans hconj.symm)))
     refine ⟨e x, ?_, ?_, ?_⟩
-    · have h1 : e.symm (β (e x)) = x := by rw [← congr_apply e β x]; exact hx
+    · have h1 : e.symm (β (e x)) = x := by rw [← coordCongr_apply e β x]; exact hx
       calc β (e x) = e (e.symm (β (e x))) := (MulEquiv.apply_symm_apply e _).symm
         _ = e x := by rw [h1]
     · intro h1
@@ -89,7 +71,7 @@ theorem layerTwinFacts_map_of (e : Y₁ ≃* Y₂) {A A' : Subgroup Y₁} {z' : 
 theorem layerTwinFacts_map (e : Y₁ ≃* Y₂) {A A' : Subgroup Y₁} {z' : Y₁}
     (h : LayerTwinFacts A A' z') :
     LayerTwinFacts (A.map e.toMonoidHom) (A'.map e.toMonoidHom) (e z') :=
-  layerTwinFacts_map_of e (center_eq_bot_of_mulEquiv e h.1) (oddCoreOf_map_eq_bot e h.2.1)
+  layerTwinFacts_map_of e (kdSporC_center_eq_bot_of_equiv e h.1) (oddCoreOf_map_eq_bot e h.2.1)
     (oddCoreOf_map_eq_bot e h.2.2.1) h.2.2.2.1 h.2.2.2.2
 
 end CFSG.ClassicalInvolution.Asc77.CX.CX4

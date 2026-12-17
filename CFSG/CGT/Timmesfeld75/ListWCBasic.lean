@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.Timmesfeld75.L2Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -60,12 +61,6 @@ theorem eq_one_of_mem_of_odd {P : Subgroup G} (hP : IsPGroup 2 P) (hZodd : Odd (
     Nat.Coprime.pow_left k (Nat.coprime_two_left.2 hZodd)
   exact orderOf_eq_one_iff.1 (Nat.eq_one_of_dvd_coprimes hcop h1 h2)
 
-theorem eq_one_of_mul_self_of_odd_card (hZodd : Odd (Nat.card Z)) {x : G} (hxZ : x ∈ Z)
-    (hx : x * x = 1) : x = 1 :=
-  eq_one_of_mem_of_odd (P := Subgroup.zpowers x)
-    (isPGroup_two_zpowers_of_mul_self_eq_one hx) hZodd
-    (Subgroup.mem_zpowers x) hxZ
-
 variable [Finite G] [Z.Normal]
 
 theorem IsWC.exists_lift_central_odd (hZc : Z ≤ Subgroup.center G) (hZodd : Odd (Nat.card Z))
@@ -92,7 +87,7 @@ theorem IsWC.exists_lift_central_odd (hZc : Z ≤ Subgroup.center G) (hZodd : Od
         rintro ⟨t, ht⟩
         obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective t
         exact ⟨⟨g, ht⟩, rfl⟩
-      have h2T : IsPGroup 2 T := isPGroup_two_of_isElemAbelian hT.1
+      have h2T : IsPGroup 2 T := Quasithin.G92.isPGroup_two_of_elem hT.1
       let Q : Sylow 2 T := P.mapSurjective hφ
       have hQ : (Q : Subgroup T) = ⊤ :=
         (Q.maximal_isPGroup.eq_of_ge (h2T.to_subgroup ⊤) le_top).symm
@@ -131,8 +126,8 @@ theorem IsWC.exists_lift_central_odd (hZc : Z ≤ Subgroup.center G) (hZodd : Od
     rw [← himg] at hxq
     obtain ⟨s, hs, hsx⟩ := hxq
     have hz : s⁻¹ * x ∈ Z := QuotientGroup.eq.1 hsx
-    have hxx : x * x = 1 := elemAbelian_mul_self (isElemAbelian_conjSubgroup hel g) hx
-    have hss : s * s = 1 := elemAbelian_mul_self hel hs
+    have hxx : x * x = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian (isElemAbelian_conjSubgroup hel g) hx
+    have hss : s * s = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hel hs
     set z := s⁻¹ * x with hzdef
     have hxz : x = s * z := by rw [hzdef]; group
     have hzs : s * z = z * s := Subgroup.mem_center_iff.1 (hZc hz) s
@@ -142,7 +137,7 @@ theorem IsWC.exists_lift_central_odd (hZc : Z ≤ Subgroup.center G) (hZodd : Od
         _ = s * (z * s) * z := by rw [hzs]
         _ = (s * z) * (s * z) := by group
         _ = 1 := by rw [← hxz]; exact hxx
-    have hz1 := eq_one_of_mul_self_of_odd_card hZodd hz hz2
+    have hz1 := QuasithinUnique.Setup.X5.eq_one_of_involution_mem_odd hZodd hz hz2
     rw [hxz, hz1, mul_one]
     exact hs
 

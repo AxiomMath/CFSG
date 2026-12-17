@@ -7,6 +7,7 @@ public import CFSG.Certificates.Kernel.Co2InvS.Enum
 public import CFSG.Certificates.Kernel.PackSetSound
 public import CFSG.Certificates.Kernel.Misc.PairCountSound
 public import CFSG.Certificates.Kernel.Spor.Loops
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -16,10 +17,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.SporSch CFSG.KS.SporSch.KeySearch
 open CFSG.Certificates.Native
 
 @[expose] noncomputable def ptsOf (w s x : Nat) : List Nat := (List.range s).map (pg w (mask w) x)
-
-theorem strictN_eq' (y : Nat) (k : Nat → Nat) : strictN y k = k y := by cases y <;> rfl
-
-theorem strictB_eq' (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
 
 theorem testBit_foldr (g : Nat → Nat) (b : Nat) :
     ∀ (l : List Nat) (a : Nat), (l.foldr (fun q acc => Nat.lor acc
@@ -49,14 +46,14 @@ theorem shr64 (n b : Nat) : (Nat.shiftRight n (nat_lit 64)).testBit b = n.testBi
 theorem maskK_bit (w s : Nat) {t : Nat} (ht : t < 2 ^ 64) (x b : Nat) :
     (maskK w s t x).testBit b = decide (b ∈ ptsOf w s x) := by
   unfold maskK
-  rw [strictN_eq', strictN_eq', shr64, CFSG.KC.Pack.foldN_eq, testBit_foldr, tag_bit ht,
+  rw [QMdlK.strictN_q, QMdlK.strictN_q, shr64, CFSG.KC.Pack.foldN_eq, testBit_foldr, tag_bit ht,
     Bool.false_or]
   rfl
 
 theorem imgMK_bit (w s : Nat) {t : Nat} (ht : t < 2 ^ 64) (G x b : Nat) :
     (imgMK w s t G x).testBit b = decide (b ∈ (ptsOf w s x).map (pg w (mask w) G)) := by
   unfold imgMK
-  rw [strictN_eq', strictN_eq', strictN_eq', shr64, CFSG.KC.Pack.foldN_eq,
+  rw [QMdlK.strictN_q, QMdlK.strictN_q, QMdlK.strictN_q, shr64, CFSG.KC.Pack.foldN_eq,
     testBit_foldr (fun q => pg w (mask w) G (pg w (mask w) x q)), tag_bit ht, Bool.false_or]
   unfold ptsOf
   rw [List.map_map]
@@ -108,20 +105,12 @@ theorem ptsFrom_spec {w x : Nat} :
       rw [show q + (t + 1) = Nat.succ q + t by omega, this]
       rfl
 
-theorem lenN_eq (l : List Nat) : CFSG.KS.Mathieu.lenN l = l.length := by
-  induction l with
-  | nil => rfl
-  | cons a l ih =>
-    change Nat.succ (CFSG.KS.Mathieu.lenN l) = _
-    rw [ih]
-    rfl
-
 theorem startK_spec {w s x : Nat} {start : List Nat} (h : startK w s x start = true) :
     ptsOf w s x = start := by
   unfold startK at h
   obtain ⟨a, b⟩ := (bAnd_iff _ _).1 h
   obtain ⟨b, -⟩ := (bAnd_iff _ _).1 b
-  have hl : start.length = s := by rw [← lenN_eq]; exact Nat.eq_of_beq_eq_true a
+  have hl : start.length = s := by rw [← MOC.lenN_eq']; exact Nat.eq_of_beq_eq_true a
   have hp := ptsFrom_spec start 0 b
   refine List.ext_getElem (by simp [ptsOf, hl]) fun t h1 h2 => ?_
   simp only [ptsOf, List.getElem_map, List.getElem_range]
@@ -152,7 +141,7 @@ theorem setTree_bound {n w s kg c : Nat} {G X SO : Nat → Nat} {gens : Array (A
           omega
         rw [hb] at ht
         change strictB (X i) _ = true at ht
-        rw [strictB_eq'] at ht
+        rw [CFSG.KC.Pack.strictB_eq] at ht
         obtain ⟨a, b⟩ := (bAnd_iff _ _).1 ht
         obtain ⟨b, e⟩ := (bAnd_iff _ _).1 b
         have hp : parX w s (X i) < i := by rwa [Nat.blt_eq] at a
@@ -172,14 +161,14 @@ theorem setTree_bound {n w s kg c : Nat} {G X SO : Nat → Nat} {gens : Array (A
           have hmap : (ptsOf w s (X p)).map (pg w (mask w) (G k)) =
               (ptsOf w s (X p)).map fun r => (gens[k]!)[r]! := by
             refine List.map_congr_left fun r hr => ?_
-            rw [hg k hl, CFSG.KC.Misc.PairCount.unpack_get (hgp.2 r hr)]
+            rw [hg k hl, unpack_getT (hgp.2 r hr)]
           rw [hmap, imgSorted, (List.mergeSort_perm _ _).mem_iff]
         rw [hpts]
         exact hF _ hpF k (by rw [hgs]; exact hl)
   have hs : ∀ i < c, SO i < c := fun i hi => by
     have h := hsort i hi
     unfold sortMK at h
-    rw [strictB_eq'] at h
+    rw [CFSG.KC.Pack.strictB_eq] at h
     obtain ⟨a, -⟩ := (bAnd_iff _ _).1 h
     rwa [Nat.blt_eq] at a
   have hlt : ∀ i, i + 1 < c →
@@ -187,15 +176,15 @@ theorem setTree_bound {n w s kg c : Nat} {G X SO : Nat → Nat} {gens : Array (A
     intro i hi
     have h := hsort i (by omega)
     unfold sortMK at h
-    rw [strictB_eq'] at h
+    rw [CFSG.KC.Pack.strictB_eq] at h
     obtain ⟨-, b⟩ := (bAnd_iff _ _).1 h
     have hb : Nat.blt (Nat.succ i) c = true := by rwa [Nat.blt_eq]
     rw [hb] at b
     change strictB _ _ = true at b
-    rw [strictB_eq'] at b
+    rw [CFSG.KC.Pack.strictB_eq] at b
     change Nat.blt _ _ = true at b
     rwa [Nat.blt_eq] at b
-  have hinj := CFSG.KC.Co2InvS.sorted_inj (f := fun i => maskK w s i (X i)) hs hlt
+  have hinj := sorted_inj (f := fun i => maskK w s i (X i)) hs hlt
   have hcard := Finset.card_le_card_of_injOn (s := Finset.range c) (t := F)
     (fun i => ptsOf w s (X i)) (fun i hi => hmem i (Finset.mem_range.1 hi))
     (fun a ha b hb e => hinj a (Finset.mem_range.1 ha) b (Finset.mem_range.1 hb)

@@ -102,7 +102,7 @@ theorem lieOuterThreeAt_pslTwo : LieOuterThreeAt FamPslTwo := by
       obtain ⟨hq, hz⟩ := l2fld_isQuasisimple_psl2 (F := F₀) (by rw [hj]; omega)
       have : IsSimpleGroup (StatedProj (StatedSL 2 F₀)) :=
         isSimpleGroup_of_quasisimple_of_center_bot_lin hq hz
-      exact outerSubThree_of_fixed_equiv _ ψ0 inferInstance (exists_noncomm_of_center_bot hz)
+      exact outerSubThree_of_fixed_equiv _ ψ0 inferInstance (exists_ne_comm_of_center_eq_bot hz)
         (outerLayerThree_of_field (by decide) h3j hmodel)
     · obtain rfl : j = 1 := by omega
       have : Group.IsSolvable (StatedProj (StatedSL 2 F₀)) :=

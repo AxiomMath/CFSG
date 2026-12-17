@@ -155,7 +155,7 @@ theorem pConstrainedWithin_oddCore_four_group_criteria (hp : p ≠ 2)
     have h2 : Nat.card (T ⊓ centralizer (P : Set H) : Subgroup H) ∣ Nat.card (oddCore H) :=
       Subgroup.card_dvd_of_le (inf_le_right.trans (hC.trans hEO))
     have hcop : Nat.Coprime 4 (Nat.card (oddCore H)) := by
-      have := Nat.Coprime.pow_left 2 (Nat.coprime_two_left.mpr (odd_card_oddCore (H := H)))
+      have := Nat.Coprime.pow_left 2 (Nat.coprime_two_left.mpr (GH74.GLS.SP.Local.zstar_odd_card_oddCore (H := H)))
       simpa using this
     exact Subgroup.card_eq_one.mp (Nat.eq_one_of_dvd_coprimes hcop h1 h2)
   · intro hncon
@@ -168,7 +168,7 @@ theorem pConstrainedWithin_oddCore_four_group_criteria (hp : p ≠ 2)
       apply hCE
       intro x hx
       have hxO : x ∈ oddCore H := hLO (le_sup_left (a := centralizer (P : Set H)) hx)
-      have hsolv : Group.IsSolvable (oddCore H) := CFSG.FeitThompson.isSolvable_of_odd_natCard _ odd_card_oddCore
+      have hsolv : Group.IsSolvable (oddCore H) := CFSG.FeitThompson.isSolvable_of_odd_natCard _ GH74.GLS.SP.Local.zstar_odd_card_oddCore
       have hPO : P ≤ oddCore H := hP.le.trans hEO
       have hP' : IsSylowOf p (P.subgroupOf (oddCore H)) (Op_p'p p (oddCore H)) := by
         rw [← isSylowOf_map_subtype_iff (oddCore H), Subgroup.subgroupOf_map_subtype,
@@ -185,7 +185,7 @@ theorem pConstrainedWithin_oddCore_four_group_criteria (hp : p ≠ 2)
       exact ⟨_, hle hx', rfl⟩
     have hLeven : 2 ∣ Nat.card L := by
       by_contra h
-      exact hLO (le_oddCore_of_normal hLn (Nat.odd_iff.mpr (Nat.two_dvd_ne_zero.mp h)))
+      exact hLO (ComponentClassification.UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal hLn (Nat.odd_iff.mpr (Nat.two_dvd_ne_zero.mp h)))
     obtain ⟨w, hwZ, hw1, hw2, hwL⟩ := exists_central_involution_of_even (S := S) hLeven
     have hwT : ((w : S) : H) ∈ T := hZT w hwZ hw2
     have hw1' : ((w : S) : H) ≠ 1 := fun h => hw1 (Subtype.ext h)
@@ -296,7 +296,7 @@ theorem pConstrainedWithin_criteria_of_solvableRadical_eq (hp : p ≠ 2) (S : Sy
   set Q : Subgroup H := P ⊓ E₀ with hQdef
   set L : Subgroup H := centralizer (Q : Set H) ⊔ M₀ with hLdef
   have hOn : O.Normal := oddCore_normal H
-  have hOodd : Odd (Nat.card O) := odd_card_oddCore
+  have hOodd : Odd (Nat.card O) := GH74.GLS.SP.Local.zstar_odd_card_oddCore
   have hM₀n : M₀.Normal := ConjAct.normal_of_characteristic_of_normal
   have hE₀n : E₀.Normal := ConjAct.normal_of_characteristic_of_normal
   have hM₀cop : Nat.Coprime p (Nat.card M₀) := by
@@ -305,7 +305,7 @@ theorem pConstrainedWithin_criteria_of_solvableRadical_eq (hp : p ≠ 2) (S : Sy
   have hE₀O : E₀ ≤ O := Subgroup.map_subtype_le _
   have hPO : P ≤ O := hP.le
   have hQsyl : IsSylowOf p Q E₀ :=
-    hP.inf_of_le_normalizer hE₀O (le_normalizer_map_subtype O _)
+    hP.inf_of_le_normalizer hE₀O (le_normalizer_map_subtype' O _)
   have hQp : IsPGroup p Q := hQsyl.isPGroup
   have hQO : Q ≤ O := hQsyl.le.trans hE₀O
   have hM₀Q : M₀ ⊔ Q = E₀ := by
@@ -418,7 +418,7 @@ theorem pConstrainedWithin_criteria_of_solvableRadical_eq (hp : p ≠ 2) (S : Sy
         intro h2
         have := (Nat.Prime.dvd_iff_one_le_factorization Nat.prime_two Nat.card_pos.ne').mp h2
         omega
-      have hLO : L ≤ O := le_oddCore_of_normal hLn hLodd
+      have hLO : L ≤ O := ComponentClassification.UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal hLn hLodd
       have hMO : pPrimeCore p H ≤ O := hML.trans hLO
       have hEO : Op_p'p p H ≤ O := Op_p'p_le_oddCore hp hMO
       have hE : E₀ = Op_p'p p H := by

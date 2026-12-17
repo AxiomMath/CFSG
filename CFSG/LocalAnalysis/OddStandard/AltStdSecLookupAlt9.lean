@@ -116,11 +116,4 @@ theorem lookup_false_of_alt9_order_four {H : Type} [Group H]
   · rw [Subgroup.card_map_of_injective (alternatingGroup (Fin 9)).subtype_injective,
       Subgroup.card_map_of_injective ψ.injective, hW]
 
-theorem lookup_dvd_factorial_div_two_ten {m : ℕ} (hm : 10 ≤ m) : 1814400 ∣ m.factorial / 2 := by
-  have h : 2 * 1814400 ∣ m.factorial := by
-    have := Nat.factorial_dvd_factorial hm
-    norm_num [Nat.factorial] at this ⊢
-    exact this
-  exact Nat.dvd_div_of_mul_dvd (by simpa [mul_comm] using h)
-
 end CFSG.OddStandard.AltStdSec

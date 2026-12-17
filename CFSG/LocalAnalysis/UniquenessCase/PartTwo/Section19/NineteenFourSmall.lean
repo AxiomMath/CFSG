@@ -25,6 +25,7 @@ public import CFSG.Quasithin.EmptyFaithful.S1422Basic
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
 public import CFSG.RankThree.PartTwo.Sec3.TwoThreeStructure
 public import CFSG.SignalizerFunctorTheorem.NearModels.Unitary.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -183,7 +184,7 @@ theorem perm5_klein_conj_normalizer (E : Subgroup (Equiv.Perm (Fin 5)))
   have hB1 : B ≠ 1 := fun h => hb1 (Subtype.ext h)
   have hABne : A ≠ B := fun h => hba (Subtype.ext h.symm)
   have hcardC : Nat.card (Subgroup.closure ({A, B} : Set (Equiv.Perm (Fin 5)))) = 4 :=
-    CFSG.GroupTheory.card_closure_pair_eq_four hA2 hB2 hAB hA1 hB1 hABne
+    w183k3_card_closure_pair hA2 hB2 hAB hA1 hB1 hABne
   have hCle : Subgroup.closure ({A, B} : Set (Equiv.Perm (Fin 5))) ≤ E := by
     rw [Subgroup.closure_le]
     rintro x (rfl | rfl)
@@ -298,11 +299,11 @@ theorem k_U34KleinNormalizer_holds :
   intro X _ _ hX E hE h4
   have hSC : CFSG.Open.StatedClassicalModel X .PSU 3 2 2 :=
     CFSG.Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hX
-  obtain ⟨eU⟩ := CFSG.CGT.Timmesfeld75.exists_psu3_of_statedClassicalModel le_rfl hSC
+  obtain ⟨eU⟩ := ComponentClassification.GMS78.nonempty_mulEquiv_psu3_of_stated le_rfl hSC
   have hB0 : CFSG.Open.fusionBenderBorel (CFSG.Open.PSU3 2 2) (2 ^ 2) 3 :=
     CFSG.Open.bender_psu3_borel_full 2 (by norm_num)
   have hB : CFSG.Open.fusionBenderBorel X (2 ^ 2) 3 := hB0.map_mulEquiv eU.symm
-  have hE2 : IsPGroup 2 E := CFSG.Quasithin.B2F.isPGroup_of_isElemAbelian hE
+  have hE2 : IsPGroup 2 E := G92.isPGroup_two_of_elem hE
   obtain ⟨Q, hEQ⟩ := hE2.exists_le_sylow
   obtain ⟨hSE, -, hZexp, hZcard, hQcard⟩ := hB Q
   let Z : Subgroup X := (Subgroup.center (Q : Subgroup X)).map (Q : Subgroup X).subtype
@@ -366,7 +367,7 @@ theorem k_U34KleinNormalizer_holds :
     have hginv : g⁻¹ ∉ Subgroup.normalizer (Q : Set X) :=
       fun h => hg (by simpa using Subgroup.inv_mem _ h)
     have hodd := CFSG.Timmesfeld.Connectivity.odd_card_inf_map_conj hSE hginv
-    exact (CFSG.Timmesfeld.Connectivity.not_mem_of_odd_card hodd heord)
+    exact (Goldschmidt.LemmaX.not_mem_of_odd_card hodd heord)
       (Subgroup.mem_inf.mpr ⟨heM, heMap⟩)
   refine ⟨x, key x hx, key x⁻¹ ?_⟩
   exact fun h => hx (by simpa using Subgroup.inv_mem _ h)
@@ -435,7 +436,7 @@ theorem mQuot_le_two_U34_inner_19 (D : Data G)
   have hQnormL : (Q.subgroupOf L).Normal := by
     rw [← Subgroup.inf_subgroupOf_left Q L]
     exact (Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left).mpr
-      (Subgroup.le_normalizer_inf Subgroup.le_normalizer hLQnorm)
+      (section13_le_normalizer_inf Subgroup.le_normalizer hLQnorm)
   have hQnormK : (Q.subgroupOf (L ⊔ Q)).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_right).mpr
       (sup_le hLQnorm Subgroup.le_normalizer)

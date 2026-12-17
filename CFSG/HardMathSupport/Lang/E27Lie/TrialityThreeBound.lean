@@ -34,7 +34,7 @@ theorem rootCoord_fixedRoot (t : TwistTag) (σ : K →+* K) {α : Fin t.tag.rank
     (hxF : twistHom t K σ x = x) :
     ∃ ε : K, ε * ε = 1 ∧ rootCoord hα x = ε * σ (rootCoord hα x) := by
   have hα' : IsRoot t.tag (permLattice t.perm α) ∧ 0 < height (permLattice t.perm α) :=
-    ⟨hα.1.permLattice t.cartan_perm, by rw [height_permLattice]; exact hα.2⟩
+    ⟨hα.1.permLattice t.cartan_perm, by rw [ToralSign.height_permLattice]; exact hα.2⟩
   obtain ⟨ε', hε'⟩ := rootCoord_twistHom t σ hα hα'
   obtain ⟨ε₀, he₀, hF₀⟩ := twistHom_pinnedX_sign t σ hα.1
   have hmem1 : pinnedX t.tag K α 1 ∈ heightSeries t.tag K (height α) :=

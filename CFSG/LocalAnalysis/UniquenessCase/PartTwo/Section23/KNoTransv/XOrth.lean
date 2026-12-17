@@ -21,18 +21,15 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.Monster.Code.Weights
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.A4Defs
 public import CFSG.Quasithin.Background.B1Restrict
 public import CFSG.Quasithin.Background.B4Statement
 public import CFSG.Quasithin.EmptyFaithful.Setting
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.ComplementTransfer
@@ -41,7 +38,6 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import Certificates.Certificate43
 import CFSG.CGT.Timmesfeld75.L2Pair
 import CFSG.CGT.Timmesfeld75.ListWCBasic
-import CFSG.ClassicalGroups
 import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
 import CFSG.LieType.Chevalley.C2E6StandardFixedData
 import CFSG.LieType.Chevalley.C2E6SubsystemBruhat
@@ -67,6 +63,13 @@ import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotSetup
 import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotLeviFactPiece
 import CFSG.Quasithin.Background.G11Stmts
 import CFSG.RankThree.PartOne.KC.OrthogonalAutSemilinearBridge
+import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Open.Defs_7
 
 public section
 
@@ -103,10 +106,6 @@ private theorem ordSL_four_two_pow_eq_ordA_three {m : ℕ} (hm : 1 ≤ m) :
     show Nat.gcd 4 (2 ^ m - 1) = 1 from
       Nat.Coprime.pow_left 2 (Nat.coprime_two_left.mpr hodd), Nat.div_one]
 
-private theorem center_eq_bot_of_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H)
-    (h : Subgroup.center H = ⊥) : Subgroup.center G = ⊥ := by
-  rw [← Subgroup.map_center_eq e.symm, h, Subgroup.map_bot]
-
 private theorem natCard_omegaMinus_four {K : Type} [Field K] [Finite K] [CharP K 2] {b c : K}
     (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) {k : ℕ} (hK : Nat.card K = 2 ^ k) (hk : 2 ≤ k) :
     Nat.card ↥(StatedOmega (StatedQuadMinus 2 K b c)) = ordA 1 (2 ^ (2 * k)) := by
@@ -137,7 +136,7 @@ theorem quotient_center_of_isOmegaMinus_four {X : Type} [Group X] {k : ℕ}
   obtain ⟨-, K, hKf, hKfin, b, c, hKcard, hirr, ⟨e⟩⟩ := hX
   let := hKf
   let := hKfin
-  have hchar : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hKcard
+  have hchar : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hKcard
   let Q : QuadraticForm K (Fin (2 - 1) ⊕ Fin (2 - 1) ⊕ Fin 2 → K) :=
     CFSG.LieType.Universal.Spin.quadMinus 2 K b c
   have hQ : ⇑Q = StatedQuadMinus 2 K b c := CFSG.LieType.Universal.Spin.coe_quadMinus 2 K b c
@@ -161,8 +160,8 @@ theorem quotient_center_of_isOmegaMinus_four {X : Type} [Group X] {k : ℕ}
   have hSΩ : IsSimpleGroup ↥(StatedOmega (StatedQuadMinus 2 K b c)) := hsmall.1
   have hcΩ := TauCeti.IsSimpleGroup.center_eq_bot_of_not_isMulCommutative hnab
   have hcProj : Subgroup.center (StatedProj (StatedOmega (StatedQuadMinus 2 K b c))) = ⊥ :=
-    center_eq_bot_of_mulEquiv eΩ hcΩ
-  have hcX : Subgroup.center X = ⊥ := center_eq_bot_of_mulEquiv e hcProj
+    GorensteinWalter.center_eq_bot_of_mulEquiv eΩ hcΩ
+  have hcX : Subgroup.center X = ⊥ := GorensteinWalter.center_eq_bot_of_mulEquiv e hcProj
   have hSX : IsSimpleGroup X := eX.isSimpleGroup
   have hcardX : Nat.card X = ordA 1 (2 ^ (2 * k)) := by
     rw [Nat.card_congr eX.toEquiv]
@@ -176,7 +175,7 @@ theorem quotient_center_of_isOmegaMinus_six {X : Type} [Group X] {k : ℕ}
   obtain ⟨-, K, hKf, hKfin, b, c, hKcard, hirr, ⟨e⟩⟩ := hX
   let := hKf
   let := hKfin
-  have hchar : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hKcard
+  have hchar : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hKcard
   let Q : QuadraticForm K (Fin (3 - 1) ⊕ Fin (3 - 1) ⊕ Fin 2 → K) :=
     CFSG.LieType.Universal.Spin.quadMinus 3 K b c
   have hQ : ⇑Q = StatedQuadMinus 3 K b c := CFSG.LieType.Universal.Spin.coe_quadMinus 3 K b c
@@ -200,8 +199,8 @@ theorem quotient_center_of_isOmegaMinus_six {X : Type} [Group X] {k : ℕ}
   have hSΩ : IsSimpleGroup ↥(StatedOmega (StatedQuadMinus 3 K b c)) := hsmall.1
   have hcΩ := TauCeti.IsSimpleGroup.center_eq_bot_of_not_isMulCommutative hnab
   have hcProj : Subgroup.center (StatedProj (StatedOmega (StatedQuadMinus 3 K b c))) = ⊥ :=
-    center_eq_bot_of_mulEquiv eΩ hcΩ
-  have hcX : Subgroup.center X = ⊥ := center_eq_bot_of_mulEquiv e hcProj
+    GorensteinWalter.center_eq_bot_of_mulEquiv eΩ hcΩ
+  have hcX : Subgroup.center X = ⊥ := GorensteinWalter.center_eq_bot_of_mulEquiv e hcProj
   have hSX : IsSimpleGroup X := eX.isSimpleGroup
   have hcardX : Nat.card X = ordTwistedA 3 (2 ^ k) := by
     rw [Nat.card_congr eX.toEquiv]
@@ -215,7 +214,7 @@ theorem quotient_center_of_isOmegaPlus_six {X : Type} [Group X] {k : ℕ}
   obtain ⟨-, K, hKf, hKfin, hKcard, ⟨e⟩⟩ := hX
   let := hKf
   let := hKfin
-  have hchar : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hKcard
+  have hchar : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hKcard
   let Q : QuadraticForm K (Fin 3 ⊕ Fin 3 → K) := CFSG.LieType.Universal.Spin.quadPlus 3 K
   have hQ : ⇑Q = StatedQuadPlus 3 K := CFSG.LieType.Universal.Spin.coe_quadPlus 3 K
   let P := CFSG.ClassicalGroups.Orthogonal.plusPair K (⟨0, by norm_num⟩ : Fin 3)
@@ -231,8 +230,8 @@ theorem quotient_center_of_isOmegaPlus_six {X : Type} [Group X] {k : ℕ}
   have hcΩ : Subgroup.center (StatedOmega (StatedQuadPlus 3 K)) = ⊥ := by
     rw [CFSG.LieType.Universal.Spin.center_statedOmega_quadPlus (n := 3) (by norm_num), hbot]
   have hcProj : Subgroup.center (StatedProj (StatedOmega (StatedQuadPlus 3 K))) = ⊥ :=
-    center_eq_bot_of_mulEquiv eΩ hcΩ
-  have hcX : Subgroup.center X = ⊥ := center_eq_bot_of_mulEquiv e hcProj
+    GorensteinWalter.center_eq_bot_of_mulEquiv eΩ hcΩ
+  have hcX : Subgroup.center X = ⊥ := GorensteinWalter.center_eq_bot_of_mulEquiv e hcProj
   have hSP : IsSimpleGroup (StatedProj (StatedOmega (StatedQuadPlus 3 K))) :=
     CFSG.ClassicalGroups.Orthogonal.isSimpleGroup_statedProj_statedOmega_quadPlus
       (K := K) (n := 3) (by norm_num)
@@ -247,13 +246,13 @@ theorem quotient_center_of_isOmega8m {X : Type} [Group X] {k : ℕ} (hX : IsOmeg
   classical
   have hSC : StatedClassicalModel X .POmegaMinus 4 2 k :=
     CFSG.Blueprint.LieModel.statedClassicalModel hX (by decide)
-  have hSX : IsSimpleGroup X := CFSG.Open.StatedAPI.isSimpleGroup_of_statedClassicalModel hSC
+  have hSX : IsSimpleGroup X := OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple hSC
   have hcard : Nat.card X = ordTwistedD 4 (2 ^ k) :=
     (CFSG.Timmesfeld.card_statedClassicalModel_two hSC).2.2.2.2 rfl
   obtain ⟨-, K, hKf, hKfin, hKcard, b, c, hirr, ⟨e⟩⟩ := hSC
   let := hKf
   let := hKfin
-  have hchar : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hKcard
+  have hchar : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hKcard
   let Q : QuadraticForm K (Fin (4 - 1) ⊕ Fin (4 - 1) ⊕ Fin 2 → K) :=
     CFSG.LieType.Universal.Spin.quadMinus 4 K b c
   have hQ : ⇑Q = StatedQuadMinus 4 K b c := CFSG.LieType.Universal.Spin.coe_quadMinus 4 K b c
@@ -271,8 +270,8 @@ theorem quotient_center_of_isOmega8m {X : Type} [Group X] {k : ℕ} (hX : IsOmeg
     rw [CFSG.LieType.Universal.Spin.center_statedOmega_quadMinus (n := 4) (by norm_num) hirr,
       hbot]
   have hcProj : Subgroup.center (StatedProj (StatedOmega (StatedQuadMinus 4 K b c))) = ⊥ :=
-    center_eq_bot_of_mulEquiv eΩ hcΩ
-  have hcX : Subgroup.center X = ⊥ := center_eq_bot_of_mulEquiv e hcProj
+    GorensteinWalter.center_eq_bot_of_mulEquiv eΩ hcΩ
+  have hcX : Subgroup.center X = ⊥ := GorensteinWalter.center_eq_bot_of_mulEquiv e hcProj
   exact quotient_center_simple_and_card hcX hcard
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22.NoTransv

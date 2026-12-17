@@ -38,7 +38,7 @@ theorem slMat_slT {i j : Fin n} (hij : i ≠ j) (c : K) :
     slMat (slT hij c) = transvection i j c := rfl
 
 theorem slT_mem_unitri {i j : Fin n} (h : i < j) (c : K) : slT h.ne c ∈ unitri n K :=
-  Subgroup.mem_map_of_mem _ (LinearFlag.transvection_mem_unitriangular h c)
+  Subgroup.mem_map_of_mem _ (QuasithinUnique.K1.transvection_mem_unitriangular h c)
 
 theorem slT_mulVec {i j : Fin n} (hij : i ≠ j) (c : K) (x : Fin n → K) :
     slMat (slT hij c) *ᵥ x = x + Pi.single i (c * x j) := by

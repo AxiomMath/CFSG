@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGHalfKGCADefs
 public import Mathlib.RingTheory.Polynomial.Cyclotomic.Factorization
+import CFSG.Mathlib.RingTheory.Polynomial.Cyclotomic.Roots
 
 public section
 
@@ -15,34 +16,15 @@ open Polynomial
   LinearMap.ker ((y : V →ₗ[GGKGCF] V) ^ 4 + (y : V →ₗ[GGKGCF] V) ^ 3 +
     (y : V →ₗ[GGKGCF] V) ^ 2 + (y : V →ₗ[GGKGCF] V) + 1)
 
-private lemma ggKGCFive_coe_pow {M : Type} [AddCommGroup M] [Module GGKGCF M]
+public lemma ggKGCFive_coe_pow {M : Type} [AddCommGroup M] [Module GGKGCF M]
     (y : M ≃ₗ[GGKGCF] M) (n : ℕ) :
     (↑(y ^ n) : M →ₗ[GGKGCF] M) = (↑y : M →ₗ[GGKGCF] M) ^ n := by
   induction n with
   | zero => simp [LinearEquiv.coe_toLinearMap_one, Module.End.one_eq_id]
   | succ n ih => rw [pow_succ, pow_succ, LinearEquiv.coe_toLinearMap_mul, ih]
 
-private lemma ggKGCFive_irred : Irreducible (cyclotomic 5 (ZMod 2)) := by
-  refine ZMod.irreducible_of_dvd_cyclotomic_of_natDegree (p := 2) (n := 5)
-    (P := cyclotomic 5 (ZMod 2)) ?_ dvd_rfl ?_
-  · norm_num
-  · rw [Polynomial.natDegree_cyclotomic]
-    rw [show Nat.totient 5 = 4 by decide]
-    symm
-    rw [orderOf_eq_iff (x := ZMod.unitOfCoprime 2 _) (n := 4) (by norm_num)]
-    constructor
-    · apply Units.ext
-      rw [Units.val_pow_eq_pow_val, ZMod.coe_unitOfCoprime]
-      decide
-    · intro m hm4 hm0
-      interval_cases m <;>
-        (intro h
-         have hh := congrArg (fun u : (ZMod 5)ˣ => (u : ZMod 5)) h
-         rw [Units.val_pow_eq_pow_val, ZMod.coe_unitOfCoprime] at hh
-         exact absurd hh (by decide))
-
 private lemma ggKGCFive_irred_GF : Irreducible (cyclotomic 5 (GaloisField 2 1)) := by
-  have h2 : Irreducible (cyclotomic 5 (ZMod 2)) := ggKGCFive_irred
+  have h2 : Irreducible (cyclotomic 5 (ZMod 2)) := irreducible_cyclotomic_five
   let e : GaloisField 2 1 ≃+* ZMod 2 := (GaloisField.equivZmodP 2).toRingEquiv
   have hmap : (Polynomial.mapEquiv e) (cyclotomic 5 (GaloisField 2 1)) =
       cyclotomic 5 (ZMod 2) := by
@@ -154,13 +136,6 @@ private lemma ggKGCFive_Ueq
   simp only [Finset.sum_range_succ, Finset.sum_range_zero, Polynomial.aeval_X_pow,
     pow_zero, pow_one]
   abel_nf
-
-private lemma ggKGCFive_neg_eq {M : Type} [AddCommGroup M] [Module GGKGCF M] (x : M) :
-    -x = x := by
-  have h1 : (-1 : GGKGCF) = 1 := CharTwo.neg_eq 1
-  calc -x = (-1 : GGKGCF) • x := by rw [neg_smul, one_smul]
-    _ = (1 : GGKGCF) • x := by rw [h1]
-    _ = x := one_smul _ _
 
 private lemma ggKGCFive_rel
     {V : Type} [AddCommGroup V] [Module GGKGCF V] [FiniteDimensional GGKGCF V]
@@ -369,7 +344,7 @@ theorem ggKGCFive_finrank_U
     by_contra hne
     have hlt : C < ggKGCFiveU y := lt_of_le_of_ne hCU hne
     have hnotle : ¬ ggKGCFiveU y ≤ C := hlt.not_ge
-    rw [_root_.IsConcreteLE.le_iff] at hnotle
+    rw [_root_.IsMemLE.le_iff_mem_imp_mem] at hnotle
     push Not at hnotle
     obtain ⟨u₁, hu₁U, hu₁C⟩ := hnotle
     have hu₁ne : u₁ ≠ 0 := by

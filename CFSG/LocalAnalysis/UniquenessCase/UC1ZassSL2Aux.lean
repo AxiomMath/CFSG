@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.Uniqueness.Bender.Core
 public import CFSG.Walter.ReeOrder.Ward.Quaternion
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple_2
 
 public section
 
@@ -13,11 +15,6 @@ open scoped MatrixGroups
 section Matrices
 
 variable {F : Type} [Field F]
-
-theorem unip_pow (t : F) (n : ℕ) : unip t ^ n = unip ((n : F) * t) := by
-  induction n with
-  | zero => simp [unip_zero]
-  | succ n ih => rw [pow_succ, ih, ← unip_add]; push_cast; ring_nf
 
 theorem diag_pow (a : Fˣ) (n : ℕ) : diag a ^ n = diag (a ^ n) := by
   induction n with
@@ -42,7 +39,7 @@ theorem diag_zpow (a : Fˣ) (k : ℤ) : diag a ^ k = diag (a ^ k) := by
 theorem eq_unip_of_mem_unipSL {u : SL(2, F)} (hu : u ∈ unipSL F) :
     u = unip ((u : Matrix (Fin 2) (Fin 2) F) 0 1) := by
   obtain ⟨h10, h00, h11⟩ := hu
-  apply SL_ext <;> simp [unip, h10, h00, h11]
+  apply SL_ext_entries <;> simp [unip, h10, h00, h11]
 
 theorem diag_conj_mem_unipSL (a : Fˣ) {u : SL(2, F)} (hu : u ∈ unipSL F) :
     diag a * u * (diag a)⁻¹ ∈ unipSL F := by
@@ -71,7 +68,7 @@ theorem exists_quaternion_relations [Fintype F] (hF : ringChar F ≠ 2) :
     inv_eq_of_mul_eq_one_right (by
       rw [mul_neg_SL, CFSG.Walter.Ward.Quaternion.qi_mul_qi, neg_neg_SL])
   refine ⟨CFSG.Walter.Ward.Quaternion.qi, CFSG.Walter.Ward.Quaternion.qj a b h,
-    CFSG.Walter.Ward.Quaternion.qw a b h2 h, -1, ?_, neg_one_ne_one_SL h2, ?_, ?_, ?_,
+    CFSG.Walter.Ward.Quaternion.qw a b h2 h, -1, ?_, neg_one_ne_one_sl2 h2, ?_, ?_, ?_,
     CFSG.Walter.Ward.Quaternion.qw_cube h2 h, ?_, ?_⟩
   · rw [← diag_neg_one, diag_pow]
     simp [diag_one]
@@ -119,7 +116,7 @@ theorem false_of_odd_prime_dvd [Fintype F] {r ℓ : ℕ} (hr : r.Prime) (hℓ : 
       by group
     rwa [h'] at h
   have hsup : Nat.card (A ⊔ B : Subgroup SL(2, F)) = r * ℓ :=
-    (CFSG.GH74.Uniqueness.Bender.card_sup_eq_mul_of_le_normalizer hnorm hinf).trans
+    (WeakClosure81.w16g_card_sup_of_inf_eq_bot hnorm hinf).trans
       (by rw [hA, hB])
   have := hcyc _ hsup
   have huH : unip (1 : F) ∈ (A ⊔ B : Subgroup SL(2, F)) := Subgroup.mem_sup_left (unip_mem_unipSL 1)

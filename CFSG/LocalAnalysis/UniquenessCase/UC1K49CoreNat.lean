@@ -3,6 +3,10 @@ module
 import all CFSG.LocalAnalysis.UniquenessCase.UC1K49Setup
 public import CFSG.LocalAnalysis.UniquenessCase.UC1K49CoreK
 public import CFSG.LocalAnalysis.UniquenessCase.UC1K49CoreMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -79,10 +83,10 @@ private theorem comm_mem_of_V49 {N M : Subgroup G} (V : ℕ → Subgroup G)
   intro n hn
   rw [hN] at hn
   obtain ⟨a, ha, b2, hb2, rfl⟩ :=
-    (mem_sup_of_le_normalizer (sup_le (hnorm 0 2 (by norm_num) (by norm_num))
+    (mem_sup_iff_mul_of_le_normalizer (sup_le (hnorm 0 2 (by norm_num) (by norm_num))
       (hnorm 1 2 (by norm_num) (by norm_num)))).mp hn
   obtain ⟨a0, ha0, a1, ha1, rfl⟩ :=
-    (mem_sup_of_le_normalizer (hnorm 0 1 (by norm_num) (by norm_num))).mp ha
+    (mem_sup_iff_mul_of_le_normalizer (hnorm 0 1 (by norm_num) (by norm_num))).mp ha
   have h1c : a1 * ⁅b2, d⁆ * a1⁻¹ ∈ M :=
     (Subgroup.mem_normalizer_iff.mp (hNM (hVN 1 ha1)) _).mp (hVj 2 (by norm_num) b2 hb2)
   have h0c : a0 * (a1 * ⁅b2, d⁆ * a1⁻¹ * ⁅a1, d⁆) * a0⁻¹ ∈ M :=
@@ -458,14 +462,6 @@ private theorem Sec49.a_eq_iff (S : Sec49 H N M) {g : G} (hg : g ∈ H) (n : ↥
     simpa [mul_assoc] using this
 
 omit [Finite G] in
-private theorem mem_normalizer_inf' {A B : Subgroup G} {g : G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hA hB ⊢
-  intro x
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, hA x, hB x]
-
-omit [Finite G] in
 private theorem Sec49.mem_normalizer_M (S : Sec49 H N M) {g : G} (hg : g ∈ H) :
     g ∈ Subgroup.normalizer (M : Set G) := by
   rw [Subgroup.mem_normalizer_iff]
@@ -502,9 +498,9 @@ private theorem Sec49.exists_centralizer_rep (S : Sec49 H N M) {T : Subgroup G} 
   have hgD : Subgroup.zpowers g ≤ Subgroup.normalizer (T : Set G) :=
     Subgroup.zpowers_le.mpr hgT
   have hgTM : g ∈ Subgroup.normalizer ((T ⊓ M : Subgroup G) : Set G) :=
-    mem_normalizer_inf' hgT (S.mem_normalizer_M hg)
+    WeakClosure81.seven_twelve_root_mem_normalizer_inf hgT (S.mem_normalizer_M hg)
   have hTn : T ≤ Subgroup.normalizer ((T ⊓ M : Subgroup G) : Set G) := fun t ht =>
-    mem_normalizer_inf' (Subgroup.le_normalizer ht) (S.mem_normalizer_M (S.NH (hT ht)))
+    WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer ht) (S.mem_normalizer_M (S.NH (hT ht)))
   have hzp : Subgroup.zpowers g ≤ S.stab (S.proj n) := Subgroup.zpowers_le.mpr ⟨hg, hf⟩
   obtain ⟨k, hk⟩ := hT2.exists_card_eq
   have hcop : Nat.Coprime (Nat.card (Subgroup.zpowers g)) (Nat.card T) := by
@@ -752,7 +748,7 @@ private theorem Ctx49.V_period (c : Ctx49 H X L Q I N M x V) (j : ℕ) : V (j + 
 private theorem Ctx49.I_eq (c : Ctx49 H X L Q I N M x V) :
     I = Lc L x 0 ⊔ Lc L x 1 ⊔ Lc L x 2 := by
   rw [I_eq_sup_conjugates49 c.setup c.x_mem c.gen]
-  simp only [Lc, pow_zero, pow_one, conjugate_one]
+  simp only [Lc, pow_zero, pow_one, OddStandard.SmallF3.Omega.sec5b517_conjugate_one]
 
 omit [Finite G] in
 private theorem Ctx49.Lc_norm_V (c : Ctx49 H X L Q I N M x V) {i j : ℕ} (hi : i < 3)
@@ -778,7 +774,7 @@ private theorem Ctx49.conj_mem_V (c : Ctx49 H X L Q I N M x V) (j : ℕ) {n : G}
     Subgroup.mem_normalizer_iff_map_conj_eq.mp (c.chief.2.2.1 (H.inv_mem c.x_H))
   have hL : (Lc L x j).map (MulAut.conj x⁻¹).toMonoidHom = Lc L x (j + 1) := by
     show CFSG.conjugate (CFSG.conjugate L (x ^ j)) x = CFSG.conjugate L (x ^ (j + 1))
-    rw [conjugate_conjugate, pow_succ]
+    rw [GF2Type.CenterFour.cj_conj_conj, pow_succ]
   have hmap : (V j).map (MulAut.conj x⁻¹).toMonoidHom = V (j + 1) := by
     rw [c.hV, c.hV, Subgroup.map_sup, Subgroup.map_commutator, hN, hM, hL]
   have : (MulAut.conj x⁻¹) n ∈ V (j + 1) := hmap ▸ Subgroup.mem_map_of_mem _ hn
@@ -884,13 +880,6 @@ private theorem kdata49 (hI : Inputs49) {H X L Q I : Subgroup G} (h : Setup49 H 
   · exact Subgroup.commutator_le.mp hcomm m hm k hk
   · exact card_KI49 halt hpc
 
-omit [Finite G] in
-private theorem relIndex_sup_of_le_normalizer {K C : Subgroup G}
-    (hK : K ≤ Subgroup.normalizer (C : Set G)) : C.relIndex (K ⊔ C) = C.relIndex K := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer hK
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer hK
-  exact (Nat.card_congr (QuotientGroup.quotientInfEquivProdNormalizerQuotient K C hK).toEquiv).symm
-
 private theorem sup_eq_of_relIndex_eq {K L C I : Subgroup G}
     (hI : I ≤ Subgroup.normalizer (C : Set G)) (hK : K ≤ I) (hLC : I = L ⊔ C)
     (h : C.relIndex K = C.relIndex L) : K ⊔ C = I := by
@@ -898,10 +887,10 @@ private theorem sup_eq_of_relIndex_eq {K L C I : Subgroup G}
   have hL : L ≤ I := hLC ▸ le_sup_left
   have h1 : C.relIndex I = C.relIndex L := by
     rw [hLC]
-    exact relIndex_sup_of_le_normalizer (hL.trans hI)
+    exact relIndex_sup_right_of_le_normalizer (hL.trans hI)
   have h2 : C.relIndex (K ⊔ C) * (K ⊔ C).relIndex I = C.relIndex I :=
     Subgroup.relIndex_mul_relIndex C (K ⊔ C) I le_sup_right (sup_le hK hC)
-  rw [relIndex_sup_of_le_normalizer (hK.trans hI), h, ← h1] at h2
+  rw [relIndex_sup_right_of_le_normalizer (hK.trans hI), h, ← h1] at h2
   have hne : 0 < C.relIndex I := Nat.pos_of_dvd_of_pos (Subgroup.relIndex_dvd_card C I) Nat.card_pos
   have h3 : (K ⊔ C).relIndex I = 1 := Nat.eq_of_mul_eq_mul_left hne (h2.trans (mul_one _).symm)
   exact le_antisymm (sup_le hK hC) (Subgroup.relIndex_eq_one.mp h3)
@@ -917,16 +906,9 @@ omit [Finite G] in
 private theorem Ctx49.I_H (c : Ctx49 H X L Q I N M x V) : I ≤ H := I_le_H c.setup
 
 omit [Finite G] in
-private theorem mem_centralizer_zpowers_iff' {x g : G} :
-    g ∈ Subgroup.centralizer (Subgroup.zpowers x : Set G) ↔ g * x = x * g := by
-  rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure,
-    Subgroup.mem_centralizer_singleton_iff]
-  exact Iff.rfl
-
-omit [Finite G] in
 private theorem Ctx49.mem_centralizer_X_iff (c : Ctx49 H X L Q I N M x V) {g : G} :
     g ∈ Subgroup.centralizer (X : Set G) ↔ g * x⁻¹ = x⁻¹ * g := by
-  rw [c.gen, mem_centralizer_zpowers_iff']
+  rw [c.gen, centralizer_zpowers_iff]
   exact ⟨fun h => (Commute.inv_right (show Commute g x from h)).eq,
     fun h => by simpa using (Commute.inv_right (show Commute g x⁻¹ from h)).eq⟩
 
@@ -1043,7 +1025,7 @@ private theorem Ctx49.transfer (c : Ctx49 H X L Q I N M x V) (kd : KData49 X I Q
 omit [Finite G] in
 private theorem Ctx49.K_norm_EN (c : Ctx49 H X L Q I N M x V) (kd : KData49 X I Q K E) {k : G}
     (hk : k ∈ K) : k ∈ Subgroup.normalizer ((E ⊓ N : Subgroup G) : Set G) :=
-  mem_normalizer_inf' (kd.K_E hk) (c.chief.2.1 (c.I_H (kd.K_I hk)))
+  WeakClosure81.seven_twelve_root_mem_normalizer_inf (kd.K_E hk) (c.chief.2.1 (c.I_H (kd.K_I hk)))
 
 omit [Finite G] in
 private theorem Ctx49.K_comm_xinv (c : Ctx49 H X L Q I N M x V) (kd : KData49 X I Q K E)
@@ -1162,7 +1144,7 @@ private theorem Ctx49.classify (c : Ctx49 H X L Q I N M x V) (kd : KData49 X I Q
   have h3 := c.three_le_card S hi
   have hrel := c.card_P_eq_relIndex kd S hi
   have hK0 : K ≤ Subgroup.normalizer ((E ⊓ M : Subgroup G) : Set G) := fun k hk =>
-    mem_normalizer_inf' (kd.K_E hk) (S.mem_normalizer_M (c.I_H (kd.K_I hk)))
+    WeakClosure81.seven_twelve_root_mem_normalizer_inf (kd.K_E hk) (S.mem_normalizer_M (c.I_H (kd.K_I hk)))
   rcases kd.inv (E ⊓ N) inf_le_left (fun k hk => c.K_norm_EN kd hk) with h1 | h1 | h1
   · rw [h1, Subgroup.relIndex_bot_right] at hrel
     omega
@@ -1271,7 +1253,7 @@ private theorem Ctx49.act_z_eq_d (c : Ctx49 H X L Q I N M x V) (S : Sec49 H N M)
     (hw : w ∈ S.img (V i)) :
     S.a (a * cj x a * cj (x ^ 2) a) w = S.a (cj (x ^ i) a) w := by
   have hg0 : a ∈ Lc L x 0 := by
-    rw [Lc, pow_zero, conjugate_one]
+    rw [Lc, pow_zero, OddStandard.SmallF3.Omega.sec5b517_conjugate_one]
     exact hd.a_mem
   have hg1 : cj x a ∈ Lc L x 1 := by
     rw [Lc, pow_one]
@@ -1313,7 +1295,7 @@ private theorem z_mem_Z49 {X L I A : Subgroup G} {x a n : G} (hx : X = Subgroup.
   obtain ⟨haA, hbA, hcA⟩ := gen_mem_A hd
   refine ⟨z_mem_A hd, ?_⟩
   show a * cj x a * cj (x ^ 2) a ∈ Subgroup.centralizer (X : Set G)
-  rw [hx, mem_centralizer_zpowers_iff']
+  rw [hx, centralizer_zpowers_iff]
   have hc2 : cj (x ^ 2) a = cj x (cj x a) := by rw [cj_mul, ← sq]
   have h1 : cj x (a * cj x a * cj (x ^ 2) a) = a * cj x a * cj (x ^ 2) a := by
     have h2 : cj x a * cj (x ^ 2) a * a = a * (cj x a * cj (x ^ 2) a) :=

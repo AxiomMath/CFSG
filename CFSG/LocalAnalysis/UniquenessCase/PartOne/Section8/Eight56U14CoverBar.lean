@@ -9,6 +9,12 @@ import CFSG.RankThree.PartOne.K133.Count
 import CFSG.LocalAnalysis.AGLEmbedding.A15ComponentsAux
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight65Z0
 import all CFSG.LocalAnalysis.RankThreeUC.SmallClassTwoGroups.IsExtraspecialExpP
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -17,18 +23,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8
 open CFSG.Open Subgroup
 open CFSG.Blueprint (LieModel)
 open CFSG.LocalAnalysis.UniquenessCase.UC22 (IsSpor)
-
-private theorem covbarrank_exists_minimal {B : Type} [Group B] [Finite B] {K : Subgroup B}
-    [K.Normal] (hK : K ≠ ⊥) :
-    ∃ S : Subgroup B, S.Normal ∧ S ≠ ⊥ ∧ S ≤ K ∧
-      ∀ M : Subgroup B, M.Normal → M ≤ S → M = ⊥ ∨ M = S := by
-  obtain ⟨S, ⟨hSn, hS1, hSK⟩, hmin⟩ :=
-    (Set.toFinite {M : Subgroup B | M.Normal ∧ M ≠ ⊥ ∧ M ≤ K}).exists_minimal
-      ⟨K, inferInstance, hK, le_rfl⟩
-  refine ⟨S, hSn, hS1, hSK, fun M hM hle => ?_⟩
-  by_cases hM1 : M = ⊥
-  · exact Or.inl hM1
-  · exact Or.inr (le_antisymm hle (hmin ⟨hM, hM1, hle.trans hSK⟩ hle))
 
 private theorem covbarrank_three_dvd {B : Type} [Group B] (ho3 : CFSG.pPrimeCore 3 B = ⊥)
     {U : Subgroup B} (hU : U.Normal) (hne : U ≠ ⊥) : 3 ∣ Nat.card U := by
@@ -47,8 +41,8 @@ private theorem covbarrank_no_pair {B : Type} [Group B] [Finite B] {K : Subgroup
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
     exact (Commute.zpow_left (show Commute b a from hab.symm) n).eq
   have hel : CFSG.Open.IsElemAbelian 3 (Subgroup.zpowers b ⊔ Subgroup.zpowers a) := by
-    refine CFSG.Open.IsElemAbelian.sup_of_commute (CFSG.Open.isElemAbelian_zpowers hb3)
-      (CFSG.Open.isElemAbelian_zpowers ha3) ?_
+    refine CFSG.Open.IsElemAbelian.sup_of_commute (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hb3)
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one ha3) ?_
     intro x hx w hw
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
     obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw
@@ -199,7 +193,7 @@ private theorem covbarrank_le_sup {B : Type} [Group B] [Finite B] (hSch : UCK.KS
   CFSG.AGLEmbedding.perfect_le_sup_centralizer_of_outer (hSch ↥S hS hSk) hL
     (by rw [Subgroup.normalizer_eq_top_iff.mpr ‹S.Normal›]; exact le_top)
 
-private theorem covbarrank_proj {G : Type} [Group G] {A C Q : Subgroup G}
+public theorem covbarrank_proj {G : Type} [Group G] {A C Q : Subgroup G}
     (hcomm : ∀ a ∈ A, ∀ c ∈ C, a * c = c * a) (hdisj : A ⊓ C = ⊥) (hQ : Q ≤ A ⊔ C) :
     ∃ ψ : ↥Q →* G, (∀ q, ψ q ∈ A) ∧ ∀ q : ↥Q, ψ q = 1 → (q : G) ∈ C := by
   have hdec : ∀ q : ↥Q, ∃ a ∈ A, ∃ c ∈ C, a * c = (q : G) := fun q =>
@@ -232,7 +226,7 @@ private theorem covbarrank_proj {G : Type} [Group G] {A C Q : Subgroup G}
     exact hc q
 
 open scoped commutatorElement in
-private theorem covbarrank_image {G : Type} [Group G] [Finite G] {Q : Subgroup G}
+public theorem covbarrank_image {G : Type} [Group G] [Finite G] {Q : Subgroup G}
     (hQ : CFSG.LocalAnalysis.RankThreeUC.SmallClassTwoGroups.IsExtraspecialExpP 3 1 ↥Q)
     (ψ : ↥Q →* G) (hker : ∀ q : ↥Q, ψ q = 1 → q ∈ Subgroup.center ↥Q) :
     ∃ E : Subgroup G, E ≤ ψ.range ∧ CFSG.Open.IsElemAbelian 3 E ∧ Nat.card E = 9 := by
@@ -274,7 +268,7 @@ private theorem covbarrank_image {G : Type} [Group G] [Finite G] {Q : Subgroup G
         hcenter] at h1
       omega
 
-private theorem covbarrank_two_le {G : Type} [Group G] [Finite G] {A C Q : Subgroup G}
+public theorem covbarrank_two_le {G : Type} [Group G] [Finite G] {A C Q : Subgroup G}
     (hcomm : ∀ a ∈ A, ∀ c ∈ C, a * c = c * a) (hdisj : A ⊓ C = ⊥) (hQ : Q ≤ A ⊔ C)
     (hext : CFSG.LocalAnalysis.RankThreeUC.SmallClassTwoGroups.IsExtraspecialExpP 3 1 ↥Q)
     (hker : ∀ q ∈ Q, q ∈ C → ∀ q' ∈ Q, q' * q = q * q') :
@@ -333,95 +327,6 @@ theorem false_of_coverBar_rankOne {B : Type} [Group B] [Finite B] {Z Q L N : Sub
     (k := 2) (by rw [hcard]; norm_num)
   omega
 
-private theorem covbarnot_proj {G : Type} [Group G] {A C Q : Subgroup G}
-    (hcomm : ∀ a ∈ A, ∀ c ∈ C, a * c = c * a) (hdisj : A ⊓ C = ⊥) (hQ : Q ≤ A ⊔ C) :
-    ∃ ψ : ↥Q →* G, (∀ q, ψ q ∈ A) ∧ ∀ q : ↥Q, ψ q = 1 → (q : G) ∈ C := by
-  have hdec : ∀ q : ↥Q, ∃ a ∈ A, ∃ c ∈ C, a * c = (q : G) := fun q =>
-    (CFSG.mem_sup_of_commute fun a ha c hc => hcomm a ha c hc).mp (hQ q.2)
-  have huniq : ∀ {a a' c c' : G}, a ∈ A → a' ∈ A → c ∈ C → c' ∈ C → a * c = a' * c' →
-      a = a' := by
-    intro a a' c c' ha ha' hc hc' h
-    have h1 : a'⁻¹ * a = c' * c⁻¹ := by
-      calc a'⁻¹ * a = a'⁻¹ * (a * c) * c⁻¹ := by group
-        _ = a'⁻¹ * (a' * c') * c⁻¹ := by rw [h]
-        _ = c' * c⁻¹ := by group
-    have hmem : a'⁻¹ * a ∈ A ⊓ C :=
-      ⟨A.mul_mem (A.inv_mem ha') ha, h1 ▸ C.mul_mem hc' (C.inv_mem hc)⟩
-    rw [hdisj, Subgroup.mem_bot] at hmem
-    exact (inv_mul_eq_one.mp hmem).symm
-  choose a ha c hc hac using hdec
-  refine ⟨MonoidHom.mk' a fun q₁ q₂ => ?_, ha, fun q hq => ?_⟩
-  · refine huniq (ha (q₁ * q₂)) (A.mul_mem (ha q₁) (ha q₂)) (hc (q₁ * q₂))
-      (C.mul_mem (hc q₁) (hc q₂)) ?_
-    have h21 := hcomm (a q₂) (ha q₂) (c q₁) (hc q₁)
-    calc a (q₁ * q₂) * c (q₁ * q₂) = (q₁ : G) * q₂ := hac _
-      _ = (a q₁ * c q₁) * (a q₂ * c q₂) := by rw [hac, hac]
-      _ = a q₁ * (c q₁ * a q₂) * c q₂ := by group
-      _ = a q₁ * (a q₂ * c q₁) * c q₂ := by rw [← h21]
-      _ = a q₁ * a q₂ * (c q₁ * c q₂) := by group
-  · have h1 : a q = 1 := hq
-    have h2 := hac q
-    rw [h1, one_mul] at h2
-    rw [← h2]
-    exact hc q
-
-open scoped commutatorElement in
-private theorem covbarnot_image {G : Type} [Group G] [Finite G] {Q : Subgroup G}
-    (hQ : CFSG.LocalAnalysis.RankThreeUC.SmallClassTwoGroups.IsExtraspecialExpP 3 1 ↥Q)
-    (ψ : ↥Q →* G) (hker : ∀ q : ↥Q, ψ q = 1 → q ∈ Subgroup.center ↥Q) :
-    ∃ E : Subgroup G, E ≤ ψ.range ∧ CFSG.Open.IsElemAbelian 3 E ∧ Nat.card E = 9 := by
-  have hQ' := hQ
-  unfold CFSG.LocalAnalysis.RankThreeUC.SmallClassTwoGroups.IsExtraspecialExpP at hQ'
-  obtain ⟨hcard, hexp, hcomm, hcenter⟩ := hQ'
-  by_cases hker1 : ψ.ker = ⊥
-  · obtain ⟨E₀, hE₀Q, hE₀, hE₀card⟩ := exists_elemAbelian_nine_le_of_isExtraspecialExpP hQ
-    have hinj : Function.Injective ψ := (MonoidHom.ker_eq_bot_iff ψ).1 hker1
-    refine ⟨(E₀.subgroupOf Q).map ψ, Subgroup.map_le_range ψ _, ?_, ?_⟩
-    · exact CFSG.SectionRank.isElemAbelian_map (hE₀.comap Q.subtype_injective) ψ
-    · rw [Subgroup.card_map_of_injective hinj,
-        Nat.card_congr (Subgroup.subgroupOfEquivOfLe hE₀Q).toEquiv, hE₀card]
-  · have hle : ψ.ker ≤ Subgroup.center ↥Q := fun q hq => hker q hq
-    have hdvd : Nat.card ψ.ker ∣ Nat.card (Subgroup.center ↥Q) := Subgroup.card_dvd_of_le hle
-    rw [hcenter] at hdvd
-    have hkc : ψ.ker = Subgroup.center ↥Q := by
-      rcases (Nat.dvd_prime Nat.prime_three).mp hdvd with h | h
-      · exact absurd (Subgroup.card_eq_one.mp h) hker1
-      · exact Subgroup.eq_of_le_of_card_ge hle (by rw [h, hcenter])
-    refine ⟨ψ.range, le_rfl, ⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => ?_⟩, ?_⟩
-    · obtain ⟨a', ha'⟩ := a.2
-      obtain ⟨b', hb'⟩ := b.2
-      have hc : ⁅a', b'⁆ ∈ ψ.ker := by
-        rw [hkc, ← hcomm, _root_.commutator_def]
-        exact Subgroup.commutator_mem_commutator (Subgroup.mem_top _) (Subgroup.mem_top _)
-      have hψ : ⁅ψ a', ψ b'⁆ = 1 := by
-        rw [← map_commutatorElement]
-        exact hc
-      exact Subtype.ext (by
-        rw [Subgroup.coe_mul, Subgroup.coe_mul, ← ha', ← hb']
-        exact commutatorElement_eq_one_iff_mul_comm.mp hψ)
-    · obtain ⟨q, rfl⟩ := hx
-      have h3 : q ^ 3 = 1 := hexp ▸ Monoid.pow_exponent_eq_one q
-      rw [← map_pow, h3, map_one]
-    · have h27 : Nat.card ↥Q = 27 := by rw [hcard]; norm_num
-      have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup ψ.ker
-      rw [Nat.card_congr (QuotientGroup.quotientKerEquivRange ψ).toEquiv, h27, hkc,
-        hcenter] at h1
-      omega
-
-private theorem covbarnot_two_le {G : Type} [Group G] [Finite G] {A C Q : Subgroup G}
-    (hcomm : ∀ a ∈ A, ∀ c ∈ C, a * c = c * a) (hdisj : A ⊓ C = ⊥) (hQ : Q ≤ A ⊔ C)
-    (hext : CFSG.LocalAnalysis.RankThreeUC.SmallClassTwoGroups.IsExtraspecialExpP 3 1 ↥Q)
-    (hker : ∀ q ∈ Q, q ∈ C → ∀ q' ∈ Q, q' * q = q * q') :
-    ∃ E : Subgroup G, E ≤ A ∧ CFSG.Open.IsElemAbelian 3 E ∧ Nat.card E = 9 := by
-  obtain ⟨ψ, hψA, hψC⟩ := covbarnot_proj hcomm hdisj hQ
-  obtain ⟨E, hE, hel, hcard⟩ := covbarnot_image hext ψ fun q hq => by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    exact Subtype.ext (hker q q.2 (hψC q hq) g g.2)
-  refine ⟨E, fun x hx => ?_, hel, hcard⟩
-  obtain ⟨q, rfl⟩ := hE hx
-  exact hψA q
-
 private theorem covbarnot_ker {B : Type} [Group B] {Q L X : Subgroup B} [X.Normal]
     (hlq : CFSG.IsQuasisimple ↥L) (hQL : Q ≤ L) (hX : ¬ L ≤ X) :
     ∀ q ∈ Q, q ∈ X → ∀ q' ∈ Q, q' * q = q * q' := by
@@ -433,17 +338,6 @@ private theorem covbarnot_ker {B : Type} [Group B] {Q L X : Subgroup B} [X.Norma
     · exact h
   have hmem : (⟨q, hQL hq⟩ : ↥L) ∈ X.subgroupOf L := hqX
   exact congrArg Subtype.val (Subgroup.mem_center_iff.mp (hLX hmem) ⟨q', hQL hq'⟩)
-
-private theorem covbarnot_inf_centralizer {B : Type} [Group B] {K : Subgroup B}
-    (hc : Subgroup.center ↥K = ⊥) : K ⊓ Subgroup.centralizer (K : Set B) = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  have hmem : (⟨x, hx.1⟩ : ↥K) ∈ Subgroup.center ↥K := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    exact Subtype.ext (Subgroup.mem_centralizer_iff.mp hx.2 g g.2)
-  rw [hc, Subgroup.mem_bot] at hmem
-  exact Subgroup.mem_bot.mpr (congrArg Subtype.val hmem)
 
 private theorem covbarnot_rank {B : Type} [Group B] [Finite B] {K E₁ E₂ : Subgroup B}
     (hrank : CFSG.Open.pRank 3 (⊤ : Subgroup B) ≤ 3)
@@ -460,7 +354,7 @@ private theorem covbarnot_rank {B : Type} [Group B] [Finite B] {K E₁ E₂ : Su
     rwa [hKC] at hx'
   have hel : CFSG.Open.IsElemAbelian 3 (E₁ ⊔ E₂) := hE₁.sup_of_commute hE₂ hcomm
   have hcard : Nat.card ↥(E₁ ⊔ E₂) = 3 ^ 4 := by
-    rw [CFSG.RankThree.PartOne.K133.card_sup_of_commute_disjoint hcomm hdisj, hc₁, hc₂]
+    rw [card_sup_eq_mul hcomm hdisj, hc₁, hc₂]
     norm_num
   have h4 := CFSG.SectionRank.le_pRank (by norm_num : 1 < 3) (le_top : E₁ ⊔ E₂ ≤ ⊤) hel hcard
   omega
@@ -485,7 +379,7 @@ theorem false_of_coverBar_not_le {B : Type} [Group B] [Finite B] {Z Q L N : Subg
   have hz1 : z ≠ 1 := fun h => hz1' (Subtype.ext h)
   have hzK : z ∈ K := Subgroup.subset_normalClosure hzZ
   obtain ⟨hc, hsolv⟩ := hOut ↥K hK
-  have hKC : K ⊓ Subgroup.centralizer (K : Set B) = ⊥ := covbarnot_inf_centralizer hc
+  have hKC : K ⊓ Subgroup.centralizer (K : Set B) = ⊥ := inf_centralizer_eq_bot_of_center hc
   have hLC : ¬ L ≤ Subgroup.centralizer (K : Set B) := by
     intro h
     have hz : z ∈ K ⊓ Subgroup.centralizer (K : Set B) := ⟨hzK, h ((hZQ.trans hB.ql) hzZ)⟩
@@ -495,11 +389,11 @@ theorem false_of_coverBar_not_le {B : Type} [Group B] [Finite B] {Z Q L N : Subg
     CFSG.AGLEmbedding.perfect_le_sup_centralizer_of_outer hsolv
       (Subgroup.isPerfect_iff.mp hB.lq.1)
       (by rw [Subgroup.normalizer_eq_top_iff.mpr hKn]; exact le_top)
-  obtain ⟨E₁, hE₁K, hE₁, hc₁⟩ := covbarnot_two_le (A := K)
+  obtain ⟨E₁, hE₁K, hE₁, hc₁⟩ := covbarrank_two_le (A := K)
     (C := Subgroup.centralizer (K : Set B)) (Q := Q)
     (fun a ha c hc => Subgroup.mem_centralizer_iff.mp hc a ha) hKC (hB.ql.trans hLS) hB.qext
     (covbarnot_ker hB.lq hB.ql hLC)
-  obtain ⟨E₂, hE₂C, hE₂, hc₂⟩ := covbarnot_two_le (A := Subgroup.centralizer (K : Set B))
+  obtain ⟨E₂, hE₂C, hE₂, hc₂⟩ := covbarrank_two_le (A := Subgroup.centralizer (K : Set B))
     (C := K) (Q := Q) (fun a ha c hc => (Subgroup.mem_centralizer_iff.mp ha c hc).symm)
     (by rw [inf_comm]; exact hKC) (by rw [sup_comm]; exact hB.ql.trans hLS) hB.qext
     (covbarnot_ker hB.lq hB.ql hLK)
@@ -511,11 +405,11 @@ private theorem covbarsmall_five_dvd {X : Type} [Group X] [Finite X] (h : IsCove
     rcases h.2.2 with ha | ha | ha
     · obtain ⟨e⟩ := ha
       rw [Nat.card_congr e.toEquiv,
-        CFSG.RankThree.PartTwo.KFacts.KS14.card_alternatingGroup_fin (by norm_num)]
+        card_altGroup (by norm_num)]
       norm_num [Nat.factorial]
     · obtain ⟨e⟩ := ha
       rw [Nat.card_congr e.toEquiv,
-        CFSG.RankThree.PartTwo.KFacts.KS14.card_alternatingGroup_fin (by norm_num)]
+        card_altGroup (by norm_num)]
       norm_num [Nat.factorial]
     · obtain ⟨e⟩ := ha
       rw [Nat.card_congr e.toEquiv]
@@ -524,15 +418,6 @@ private theorem covbarsmall_five_dvd {X : Type} [Group X] [Finite X] (h : IsCove
       norm_num
   exact h5.trans ⟨Nat.card (Subgroup.center X),
     Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center X)⟩
-
-private theorem covbarsmall_zpowers {B : Type} [Group B] [Finite B] {Z : Subgroup B}
-    (hZ : Nat.card Z = 3) : ∃ z : B, z ∈ Z ∧ orderOf z = 3 ∧ Subgroup.zpowers z = Z := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card' (G := ↥Z) 3 (by simp [hZ])
-  have hzo : orderOf (z : B) = 3 := by rw [Subgroup.orderOf_coe]; exact hz
-  refine ⟨z, z.2, hzo, Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.2 z.2)
-    (le_of_eq ?_)⟩
-  rw [hZ, Nat.card_zpowers, hzo]
 
 private theorem covbarsmall_le_cent {B : Type} [Group B] {Z L K : Subgroup B} {z : B}
     (hlcz : L ≤ Subgroup.centralizer (Z : Set B)) (hzZ : z ∈ Z) (hzK : z ∈ K) :
@@ -591,20 +476,6 @@ theorem false_of_coverBar_g2 {B : Type} [Group B] [Finite B] {Z Q L N : Subgroup
     (covbarsmall_norm hB.lcz hB.lnorm hzK hZ) hzL
     (IsCoverShape.of_mulEquiv (Subgroup.subgroupOfEquivOfLe hLK).symm hB.lcov)
 
-private theorem covbarj2_factorization : (604800 : ℕ).factorization 3 = 3 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  rw [Nat.factorization_def _ Nat.prime_three]
-  have h : (604800 : ℕ) = 3 ^ 3 * 22400 := by norm_num
-  rw [h, Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow,
-    multiplicity_eq_zero_of_not_dvd (by norm_num)]
-
-private theorem covbarj2_card_q {B : Type} [Group B] {Q : Subgroup B}
-    (hQ : CFSG.LocalAnalysis.RankThreeUC.SmallClassTwoGroups.IsExtraspecialExpP 3 1 ↥Q) :
-    Nat.card ↥Q = 27 := by
-  unfold CFSG.LocalAnalysis.RankThreeUC.SmallClassTwoGroups.IsExtraspecialExpP at hQ
-  rw [hQ.1]
-  norm_num
-
 private theorem covbarj2_sylow {B : Type} [Group B] [Finite B] {Q K : Subgroup B}
     (hQK : Q ≤ K) (hK : Nat.card K = 604800) (hQ : Nat.card Q = 27) :
     CFSG.ABGLocalTools.IsSylowOf 3 (Q.subgroupOf K) ⊤ ∧ Q.subgroupOf K ≠ ⊥ := by
@@ -612,7 +483,7 @@ private theorem covbarj2_sylow {B : Type} [Group B] [Finite B] {Q K : Subgroup B
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hQK).toEquiv, hQ]
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   refine ⟨CFSG.ABGLocalTools.isSylowOf_of_card le_top ?_, ?_⟩
-  · rw [hcard, Subgroup.card_top, hK, covbarj2_factorization]
+  · rw [hcard, Subgroup.card_top, hK, factorization_three_604800]
     norm_num
   · intro h
     rw [h, Subgroup.card_bot] at hcard
@@ -632,7 +503,7 @@ private theorem covbarj2_gamma_le {B : Type} [Group B] [Finite B] {Q N : Subgrou
     (K : Subgroup B)
     (hnq : ∀ A : Subgroup B, A ≤ Q → A ≠ ⊥ → Subgroup.normalizer (A : Set B) ≤ N) :
     CFSG.Open.rankThreeGamma 1 3 (Q.subgroupOf K) ≤ N.subgroupOf K := by
-  refine CFSG.HardMathSupport.Solomon.Proving.GLBCore_le_of_forall fun A hAQ hA => ?_
+  refine UniqueFourCatalog.glbCore_le_of fun A hAQ hA => ?_
   have hne : A ≠ ⊥ := by
     rintro rfl
     obtain ⟨E, hEA, -, hEc⟩ := CFSG.SectionRank.exists_pRank (by norm_num : 1 < 3) (⊥ : Subgroup ↥K)

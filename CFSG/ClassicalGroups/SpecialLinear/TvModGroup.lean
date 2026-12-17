@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.A2ModSLc
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -24,11 +25,6 @@ private theorem transpose_inv_mul_transpose (g : SpecialLinearGroup (Fin n) R) :
 private theorem inv_transpose_inv (g : SpecialLinearGroup (Fin n) R) :
     (SpecialLinearGroup.transpose g⁻¹)⁻¹ = SpecialLinearGroup.transpose g :=
   inv_eq_of_mul_eq_one_right (transpose_inv_mul_transpose g)
-
-private theorem transpose_transpose_sl (g : SpecialLinearGroup (Fin n) R) :
-    SpecialLinearGroup.transpose (SpecialLinearGroup.transpose g) = g :=
-  Subtype.ext (by rw [SpecialLinearGroup.coe_transpose, SpecialLinearGroup.coe_transpose,
-    transpose_transpose])
 
 noncomputable def invTranspose : SpecialLinearGroup (Fin n) R ≃* SpecialLinearGroup (Fin n) R where
   toFun g := SpecialLinearGroup.transpose g⁻¹

@@ -6,6 +6,9 @@ import CFSG.RankThree.PartTwo.KFacts.KS6OuterIndexProof
 import CFSG.LocalAnalysis.ComponentInitial.QTNQRLinearUnitaryOuterDerivedLinear
 import CFSG.RankThree.PartTwo.Sec13.Item138NMod9
 import CFSG.RankThree.PartTwo.Sec13.Item136Pair
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.RankThree.PartTwo.Sec13.Item13Models
 
 public section
 
@@ -113,10 +116,10 @@ theorem ks1619AutPerfect_of (hP : KS1619Perfect) : KS1619AutPerfect := by
   intro X _ _ n hn hX J hJ hJ3
   have hle := Proof1617.le_range_conj_of_isPerfect hn hX J
   have hZ : Subgroup.center X = ⊥ := by
-    obtain ⟨π, K, _, hKf, hq, ⟨φ⟩⟩ := exists_projImage_model (by omega) hX
+    obtain ⟨π, K, _, hKf, hq, ⟨φ⟩⟩ := L3Proof.exists_model_of_isoLThreePi (by omega) hX
     have hq2 : 2 < 2 ^ n :=
       lt_of_lt_of_le (by norm_num) (Nat.pow_le_pow_right (by norm_num) hn)
-    exact center_eq_bot_of_mulEquiv φ (center_projImage_slPi hKf hq hq2)
+    exact GorensteinWalter.center_eq_bot_of_mulEquiv φ (center_projImage_slPi hKf hq hq2)
   set ι : X →* MulAut X := MulAut.conj with hι
   have hιinj : Function.Injective ι := by
     rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]

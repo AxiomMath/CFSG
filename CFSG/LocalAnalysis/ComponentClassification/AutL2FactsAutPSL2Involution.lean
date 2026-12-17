@@ -6,20 +6,16 @@ public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsSplitCent
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsOuterCent
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsDihedralOdd
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsFooteCore
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
 namespace CFSG.ComponentClassification.AutL2Facts
 
 open CFSG GorensteinWalter CatalogueSchreierLinearTwo Subgroup
-
-theorem mulAut_conj_conj {Y : Type*} [Group Y] (α : MulAut Y) (s : Y) :
-    α * MulAut.conj s * α⁻¹ = MulAut.conj (α s) := by
-  ext g
-  simp [MulAut.mul_apply, MulAut.conj_apply]
-
-theorem innAut_normal (Y : Type*) [Group Y] : (MulAut.conj : Y →* MulAut Y).range.Normal :=
-  ⟨fun _ ⟨s, hs⟩ g => ⟨g s, by rw [← hs, mulAut_conj_conj]⟩⟩
 
 theorem inn_inf_centralizer_equiv {Y : Type*} [Group Y] (hZ : Subgroup.center Y = ⊥)
     (α : MulAut Y) :
@@ -45,14 +41,14 @@ theorem inn_inf_centralizer_equiv {Y : Type*} [Group Y] (hZ : Subgroup.center Y 
     · rintro ⟨s, hs, rfl⟩
       have hs' : α s = s := hs
       refine ⟨⟨s, rfl⟩, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
-      have h := mulAut_conj_conj α s
+      have h := Fischer.mul_conj_mul_inv α s
       rw [hs'] at h
       calc MulAut.conj s * α = α * MulAut.conj s * α⁻¹ * α := by rw [h]
         _ = α * MulAut.conj s := by group
     · rintro ⟨⟨s, rfl⟩, hc⟩
       refine ⟨s, ?_, rfl⟩
       have hc' := Subgroup.mem_centralizer_singleton_iff.mp hc
-      have h := mulAut_conj_conj α s
+      have h := Fischer.mul_conj_mul_inv α s
       have h2 : α * MulAut.conj s * α⁻¹ = MulAut.conj s := by rw [← hc']; group
       rw [h] at h2
       exact hinj h2
@@ -84,7 +80,7 @@ theorem cfAutPSL2Involution : HarrisLit.AutPSL2InvolutionInput := by
   set Φ := autEquiv e with hΦ
   have hInn : (HarrisLit.innAut Y).map Φ.toMonoidHom = pGammaL2PSLRange F :=
     map_autEquiv_innAut e
-  have : (HarrisLit.innAut Y).Normal := innAut_normal Y
+  have : (HarrisLit.innAut Y).Normal := normal_range_conj Y
   set R := T ⊓ HarrisLit.innAut Y with hR
   set Rv := R ⊔ zpowers v with hRv
   refine ⟨fun ι hι hιo => ?_, ?_, fun α hαT hαR hα2 => ?_⟩
@@ -101,7 +97,7 @@ theorem cfAutPSL2Involution : HarrisLit.AutPSL2InvolutionInput := by
     have hneven : Even (2 ^ m) := (Nat.even_pow' (by omega)).mpr even_two
     have hZcard : Nat.card (Subgroup.center ↥R) = 2 := by
       rw [Nat.card_congr (Subgroup.centerCongr ρ).toEquiv]
-      exact CFSG.Walter.card_center_dihedralGroup hn4 hneven
+      exact card_center_dihedral hn4 hneven
     obtain ⟨a, b, hab, huniv⟩ := Nat.card_eq_two_iff.mp hZcard
     obtain ⟨ι₀', hι₀'1, hι₀'uniq⟩ : ∃ z : Subgroup.center ↥R, z ≠ 1 ∧
         ∀ w : Subgroup.center ↥R, w ≠ 1 → w = z := by

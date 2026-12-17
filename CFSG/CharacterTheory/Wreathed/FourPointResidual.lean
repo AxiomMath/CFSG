@@ -5,6 +5,8 @@ public import CFSG.CharacterTheory.Semidihedral.ProjectiveSL2Cover
 public import CFSG.CharacterTheory.Semidihedral.CentralizerAlternatives
 public import CFSG.CharacterTheory.Semidihedral.FourPointLifts
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwoCoordinateSemilinear
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -65,7 +67,7 @@ theorem four_point_quotient_card (n : ℕ) (hn : 2 ≤ n)
     (alpha : centralizerFullQuotient n hn S e ≃* Equiv.Perm (Fin 4)) :
     Nat.card (centralizerFullQuotient n hn S e) = 24 :=
   (Nat.card_congr alpha.toEquiv).trans
-    CFSG.Semidihedral.CentralizerAlternatives.symmetricFour_card
+    card_perm_four
 
 theorem four_point_centralizer_card (n : ℕ) (hn : 2 ≤ n)
     (S : Sylow 2 G) (e : S ≃* Wreath (2 ^ n))
@@ -366,7 +368,7 @@ theorem residualCentralProductMap_ker (hnonab : ∃ a b : G, a * b ≠ b * a)
     (residualCentralProductMap n hn S e eta).ker =
       Subgroup.zpowers (residualCentralProductDiagonal hnonab n hn S e) := by
   ext p
-  rw [CFSG.Semidihedral.FourPointLifts.mem_zpowers_order_two_iff _ _
+  rw [mem_zpowers_order_two_iff _ _
     (residualCentralProductDiagonal_order hnonab n hn S e)]
   change residualCentralProductMap n hn S e eta p = 1 ↔ _
   rw [Subtype.ext_iff]
@@ -384,7 +386,7 @@ theorem residualCentralProductMap_ker (hnonab : ∃ a b : G, a * b ≠ b * a)
       rw [← centralizerResidualInvolution_coe hnonab n hn S e,
         Subgroup.orderOf_coe]
       exact centralizerResidualInvolution_order hnonab n hn S e
-    rcases (CFSG.Semidihedral.FourPointLifts.mem_zpowers_order_two_iff _ _ hz).mp ha with h1 | hx
+    rcases (mem_zpowers_order_two_iff _ _ hz).mp ha with h1 | hx
     · left
       have ha1 : p.1 = 1 := Subtype.ext h1
       have ht1 : eta.symm p.2 = 1 := by

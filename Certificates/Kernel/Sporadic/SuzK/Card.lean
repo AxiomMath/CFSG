@@ -3,10 +3,11 @@ module
 
 public import Certificates.Kernel.Sporadic.SuzK.Matrix
 public import CFSG.Sporadic.Bridge.Common
-public import CFSG.Sporadic.Presentation.Suz
 public import CFSG.Sporadic.Suz.SetupBase
 public import Certificates.Certificate9219
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
+import Certificates.Kernel.Bounds.Bridge
+public import Certificates.Certificate9130
 
 public section
 
@@ -60,26 +61,21 @@ theorem img_val : (fun k => (imgU k : M64)) = SuzMats.img := by
   unfold imgU SuzMats.img
   rw [val_wordProd, seeds_val]
 
-theorem facts : SuzMats.Facts := Certificates.certificate9219
-
 theorem rels_hold : ∀ v ∈ Sporadic.suzPresentation.relatorLetters, wordProd imgU v = 1 := by
   intro v hv
   apply Units.ext
   rw [val_wordProd, img_val, Units.val_one]
-  exact facts.rels v hv
+  exact Certificates.certificate9219.rels v hv
 
 @[expose] noncomputable def phi : Sporadic.suzPresentation.Group →* M64ˣ :=
   presHom Sporadic.suzPresentation imgU rels_hold
-
-theorem generatorCount_eq : Sporadic.suzPresentation.generatorCount = 7 := by
-  simp
 
 theorem imgWords_length : imgWords.length = 7 := rfl
 
 theorem img_mem (k : ℕ) : imgU k ∈ phi.range := by
   by_cases hk : k < 7
   · exact ⟨presGen Sporadic.suzPresentation k,
-      presHom_presGen _ _ _ (by rw [generatorCount_eq]; exact hk)⟩
+      presHom_presGen _ _ _ (by rw [TauCeti.Sporadic.suzPresentation_generatorCount]; exact hk)⟩
   · have h : wordAt imgWords k = [] := by
       unfold wordAt
       rw [List.getD_eq_getElem?_getD, List.getElem?_eq_none (by rw [imgWords_length]; omega)]
@@ -94,20 +90,18 @@ theorem img_mem (k : ℕ) : imgU k ∈ phi.range := by
 theorem uA_mem : uA ∈ phi.range := by
   have h : wordProd imgU (wordAt surjWords 0) = uA := by
     apply Units.ext
-    rw [val_wordProd, img_val, facts.surjA, mA_eq, uA_val]
+    rw [val_wordProd, img_val, Certificates.certificate9219.surjA, mA_eq, uA_val]
   rw [← h]
   exact wordProd_mem img_mem _
 
 theorem uB_mem : uB ∈ phi.range := by
   have h : wordProd imgU (wordAt surjWords 1) = uB := by
     apply Units.ext
-    rw [val_wordProd, img_val, facts.surjB, mB_eq, uB_val]
+    rw [val_wordProd, img_val, Certificates.certificate9219.surjB, mB_eq, uB_val]
   rw [← h]
   exact wordProd_mem img_mem _
 
 noncomputable abbrev H : Subgroup M64ˣ := Subgroup.closure {uA, uB}
-
-private theorem presentation_eq : SporadicName.Suz.presentation = Sporadic.suzPresentation := rfl
 
 theorem card_H : Nat.card H ≤ 448345497600 := by
   have hle : H ≤ phi.range := by
@@ -115,13 +109,13 @@ theorem card_H : Nat.card H ≤ 448345497600 := by
     rintro _ (rfl | rfl)
     · exact uA_mem
     · exact uB_mem
-  obtain ⟨hf, hc⟩ := CFSG.Sporadic.Presentation.Suz.finite_card_le
+  obtain ⟨hf, hc⟩ := KernelBounds.suz
   have hf' : Finite Sporadic.suzPresentation.Group := by
     have : Finite SporadicName.Suz.presentation.Group := hf
-    rwa [presentation_eq] at this
+    rwa [SporadicName.presentation_Suz] at this
   have hc' : Nat.card Sporadic.suzPresentation.Group ≤ 448345497600 := by
     have : Nat.card SporadicName.Suz.presentation.Group ≤ 448345497600 := hc
-    rwa [presentation_eq] at this
+    rwa [SporadicName.presentation_Suz] at this
   exact (Subgroup.card_le_of_le hle).trans
     ((Nat.card_le_card_of_surjective _ phi.rangeRestrict_surjective).trans hc')
 

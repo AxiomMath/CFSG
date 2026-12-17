@@ -105,7 +105,7 @@ private theorem exists_faithful_center_action_of_inner_rigid_actor
     · rw [Subgroup.zpowers_le]
       exact Subgroup.mem_centralizer_singleton_iff.mpr hvx
   obtain ⟨S, hS, hES⟩ :=
-    P92.exists_sylow_ge (C := Subgroup.centralizer ({x} : Set G)) hE2 hEC
+    AschbacherTheorem3.exists_isSylowOf_le (L := Subgroup.centralizer ({x} : Set G)) hE2 hEC
   have hxS : x ∈ S := hES (Subgroup.mem_sup_left (Subgroup.mem_zpowers x))
   have hvS : v ∈ S := hES (Subgroup.mem_sup_right (Subgroup.mem_zpowers v))
   let Z : Subgroup G := S ⊓ zStar J
@@ -423,8 +423,8 @@ private theorem false_of_rigid_actor_commutator_witness
       exact Subgroup.inv_mem _ hO
     obtain ⟨n, hn⟩ := hpowE
     have h1 : ⁅(w : G), (a : G)⁆ = 1 :=
-      CFSG.GH74.GLS.Balance.SolvComp.eq_one_of_mem_pPrimeCoreOf_of_two_pow
-        (C := H) hcommO hn
+      Generic.BProg.B2.eq_one_of_two_pow_of_mem_pPrimeCoreOf
+        (K := H) hcommO hn
     exact commutatorElement_eq_one_iff_mul_comm.mp h1
   have hw_comm_x : (w : G) * x = x * (w : G) := hcomm_Z ⟨x, hxZ⟩
   have hsub := rigidSet_subsingleton_of_rigid_actor hnonab hKproper hL34 h16 hx2 hv2

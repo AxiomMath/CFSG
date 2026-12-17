@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.ObstructionElements
 import CFSG.LocalAnalysis.PreuniquenessRankFour.Helpers
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.Open.LocalVocabulary
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -54,10 +55,6 @@ theorem r1s_center_eq_bot {L : Type*} [Group L] [Finite L] [Group.IsPerfect L]
   have hzT : z ∈ (T : Subgroup L) :=
     (hL T).2 (mem_centralizer_iff.mpr fun h _ => mem_center_iff.mp hz h)
   exact mem_bot.mpr (r1s_eq_one_of_center_sylow T (hL T).1 hz hzT)
-
-theorem r1s_isElemAbelian_map {X Y : Type*} [Group X] [Group Y] (f : X →* Y)
-    {E : Subgroup X} (hE : IsElemAbelian 3 E) : IsElemAbelian 3 (E.map f) :=
-  CFSG.Open.IsElemAbelian.map hE _
 
 theorem r1s_inf_centralizer_eq_bot {Y : Type*} [Group Y] [Finite Y] {Lb D : Subgroup Y}
     [Group.IsPerfect Lb] (hD : D = centralizer (Lb : Set Y))

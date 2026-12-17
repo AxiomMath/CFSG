@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SectionRank.GroupRankTransport
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.G2Three.Ext26
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -10,45 +11,6 @@ namespace CFSG.OddStandard.HigherRank.YamadaG23
 open Subgroup CFSG.Open CFSG.OddStandard.HigherRank.G2Three
   CFSG.OddStandard.HigherRank.G2Three.Sec1
 open scoped commutatorElement
-
-theorem y6e_card_map_mul_card_ker {Γ : Type} [Group Γ] {V C K : Subgroup Γ} {Q : Type*}
-    [Group Q] (hCV : C ≤ V) (hKC : K ≤ C) (ψ : ↥V →* Q) (hker : ψ.ker = K.subgroupOf V) :
-    Nat.card ↥((C.subgroupOf V).map ψ) * Nat.card ↥K = Nat.card ↥C := by
-  have hrange : (ψ.domRestrict (C.subgroupOf V)).range = (C.subgroupOf V).map ψ :=
-    MonoidHom.domRestrict_range (C.subgroupOf V) ψ
-  have hkerf : (ψ.domRestrict (C.subgroupOf V)).ker = ψ.ker.subgroupOf (C.subgroupOf V) := rfl
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup
-    (ψ.domRestrict (C.subgroupOf V)).ker
-  have h2 : Nat.card (↥(C.subgroupOf V) ⧸ (ψ.domRestrict (C.subgroupOf V)).ker) =
-      Nat.card ↥(ψ.domRestrict (C.subgroupOf V)).range :=
-    Nat.card_congr (QuotientGroup.quotientKerEquivRange (ψ.domRestrict (C.subgroupOf V))).toEquiv
-  have h3 : Nat.card ↥(ψ.domRestrict (C.subgroupOf V)).ker = Nat.card ↥K := by
-    have hle : K.subgroupOf V ≤ C.subgroupOf V := fun x hx => hKC hx
-    rw [hkerf, hker]
-    exact (Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv).trans
-      (Nat.card_congr (Subgroup.subgroupOfEquivOfLe (hKC.trans hCV)).toEquiv)
-  have h4 : Nat.card ↥(C.subgroupOf V) = Nat.card ↥C :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hCV).toEquiv
-  rw [← hrange, ← h3, ← h2, ← h4]
-  exact h1.symm
-
-theorem y6e_card_sup_mul_inf {Γ : Type} [Group Γ] [Finite Γ] {H N : Subgroup Γ}
-    (hHN : H ≤ normalizer (N : Set Γ)) :
-    Nat.card ↥(H ⊔ N) * Nat.card ↥(H ⊓ N) = Nat.card ↥H * Nat.card ↥N := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer hHN
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer hHN
-  have e := QuotientGroup.quotientInfEquivProdNormalizerQuotient H N hHN
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (N.subgroupOf (H ⊔ N))
-  have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup (N.subgroupOf H)
-  have h3 : Nat.card ↥(N.subgroupOf (H ⊔ N)) = Nat.card ↥N :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe (le_sup_right : N ≤ H ⊔ N)).toEquiv
-  have h4 : Nat.card ↥(N.subgroupOf H) = Nat.card ↥(H ⊓ N) := by
-    rw [← Subgroup.inf_subgroupOf_left N H]
-    exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_left : H ⊓ N ≤ H)).toEquiv
-  rw [← Nat.card_congr e.toEquiv, h3] at h1
-  rw [h4] at h2
-  rw [h1, h2]
-  exact mul_right_comm _ _ _
 
 theorem y6e_isElemAbelian_map {Γ : Type} [Group Γ] {V N D : Subgroup Γ}
     [hn : (N.subgroupOf V).Normal] (hsq : ∀ x ∈ D, x ^ 2 ∈ N)
@@ -91,9 +53,9 @@ theorem y6e_false_of_G23Type {Γ : Type} [Group Γ] [Finite Γ] {V N B W : Subgr
   let W' : Subgroup (↥V ⧸ N.subgroupOf V) := (W.subgroupOf V).map ι
   have hker : ι.ker = N.subgroupOf V := QuotientGroup.ker_mk' _
   have hB'card : Nat.card ↥B' * Nat.card ↥N = Nat.card ↥B :=
-    y6e_card_map_mul_card_ker hBV hNB ι hker
+    y6_card_map_mul_card_ker hBV hNB ι hker
   have hW'card : Nat.card ↥W' * Nat.card ↥N = Nat.card ↥W :=
-    y6e_card_map_mul_card_ker hWV hNW ι hker
+    y6_card_map_mul_card_ker hWV hNW ι hker
   have hNpos : 0 < Nat.card ↥N := Nat.card_pos
   have hB4 : 4 ≤ Nat.card ↥B' :=
     Nat.le_of_mul_le_mul_right (by rw [hB'card]; exact hcB) hNpos
@@ -153,7 +115,7 @@ theorem y6e_false_of_G23Type {Γ : Type} [Group Γ] [Finite Γ] {V N B W : Subgr
       have h4 : a * w * a⁻¹ = w := mul_left_cancel h3
       rw [← h4]
       exact hw
-  have hprod := y6e_card_sup_mul_inf hBnorm
+  have hprod := ComponentClassification.GrSLit.GrS4.card_sup_mul_inf_eq_mul_of_normalizes hBnorm
   rw [hinf, Subgroup.card_bot, mul_one] at hprod
   have hea : IsElemAbelian 2 (B' ⊔ W') := hB'ea.sup_of_commute hW'ea hcomm
   obtain ⟨k, hk⟩ := (IsPGroup.iff_card (p := 2)).1 hea.isPGroup

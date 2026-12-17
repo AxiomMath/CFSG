@@ -2,6 +2,10 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec19.SimsSolEvenEightT
 public import CFSG.RankThree.PartTwo.Sec19.SimsSolEvenEightQ0
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -87,7 +91,7 @@ theorem sup_le_TOf (hR : Nat.card ↥(Rc X) ≤ 2) {x : G} (hx : x ∈ CFSG.Open
   have hUT : H ⊓ M ≤ TOf M x := H4b.sup_inf_le_TOf C hR hx
   suffices hHM : H ⊓ M = H by rw [← hHM]; exact hUT
   by_contra hne
-  obtain ⟨h, hhH, hhN, hhNN⟩ := exists_mem_normalizer_of_lt hH2 inf_le_left hne
+  obtain ⟨h, hhH, hhN, hhNN⟩ := sec11_exists_normalizing_of_lt hH2 inf_le_left hne
   have hBHM : C.qB ≤ H ⊓ M :=
     le_inf (C.qB_le_Q.trans le_sup_right) (C.qB_le_Q.trans (pCoreOf_le_self M))
   have hconj : conjSubgroup h C.qB ≤ TOf M x := fun e he => by
@@ -160,7 +164,7 @@ theorem klein4_le_theta_P (hR : Nat.card ↥(Rc X) ≤ 2) {x : G}
     (hπ : Multiplicative.toAdd (D.piQ ⟨x, hx⟩) = barInd I) (hKM : ¬ CGOf x ≤ M) :
     klein4 I ≤ ((CFSG.Open.pCoreOf 2 (CGOf x)).subgroupOf M).map C.θ ∨
       klein4 Iᶜ ≤ ((CFSG.Open.pCoreOf 2 (CGOf x)).subgroupOf M).map C.θ :=
-  klein4_le_of_normalized hI (card_compl_eight hI) (theta_P_le D hR hx hI hπ)
+  klein4_le_of_normalized hI (card_compl_four hI) (theta_P_le D hR hx hI hπ)
     (theta_P_ne_bot D hR hx hI hπ hKM)
     (theta_normalized_of_normalized D hx hπ (P_le_M D hR hx hI hπ)
       (fun _k hk _p hp => P_normalized hk hp) (Or.inl rfl))
@@ -174,7 +178,7 @@ theorem center_P_le_Q (hR : Nat.card ↥(Rc X) ≤ 2) {x : G} (hx : x ∈ CFSG.O
     (hz : ∀ p ∈ CFSG.Open.pCoreOf 2 (CGOf x), p * z = z * p) : z ∈ CFSG.Open.pCoreOf 2 M := by
   classical
   by_contra hzQ
-  have hIc := card_compl_eight hI
+  have hIc := card_compl_four hI
   have hPM := P_le_M D hR hx hI hπ
   set Zc : Subgroup G := H4b.centerP x with hZc
   have hZcP : Zc ≤ CFSG.Open.pCoreOf 2 (CGOf x) := inf_le_left
@@ -295,16 +299,16 @@ theorem rc_eq_bot (hR : Nat.card ↥(Rc X) ≤ 2) {x : G} (hx : x ∈ CFSG.Open.
   have hQO : CFSG.Open.pCoreOf 2 M ≤
       CFSG.Open.pCoreOf 2 (Subgroup.centralizer ((H4b.centerP x : Subgroup G) : Set G)) :=
     le_pCoreOf_of_normalized hQC (fun c hc q hq => pCoreOf_normalized M (hCEM hc) hq)
-      (isPGroup_pCoreOf' M)
+      (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf M)
   have hnormC : ∀ n' ∈ CGOf x,
       ∀ c ∈ Subgroup.centralizer ((H4b.centerP x : Subgroup G) : Set G),
       n' * c * n'⁻¹ ∈ Subgroup.centralizer ((H4b.centerP x : Subgroup G) : Set G) :=
-    fun n' hn' c hc => centralizer_normalized (hKN n' hn') hc
+    fun n' hn' c hc => HardMathSupport.Solomon.Coordinator.I28_8.Th1J1.conj_mem_centralizer_of_normalizer (hKN n' hn') hc
   have hB'P : CFSG.Open.pCoreOf 2
       (Subgroup.centralizer ((H4b.centerP x : Subgroup G) : Set G)) ⊓ CGOf x ≤
       CFSG.Open.pCoreOf 2 (CGOf x) := by
     refine le_pCoreOf_of_normalized inf_le_right (fun k hk b hb => ?_)
-      (isPGroup_of_le (isPGroup_pCoreOf' _) inf_le_left)
+      (S36_isPGroup_mono (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf _) inf_le_left)
     exact Subgroup.mem_inf.2 ⟨pCoreOf_normalized_of_normal hnormC hk hb.1,
       Subgroup.mul_mem _ (Subgroup.mul_mem _ hk hb.2) ((CGOf x).inv_mem hk)⟩
   exact not_Q_le_P D hR hx hI hπ hKM fun q hq =>
@@ -315,7 +319,7 @@ theorem exists_swap (hrbot : Rc X = ⊥) {x : G} (hx : x ∈ CFSG.Open.pCoreOf 2
     (hπ : Multiplicative.toAdd (D.piQ ⟨x, hx⟩) = barInd I) :
     ∃ m : ↥M, (m : G) ∈ CMOf M x ∧ ∀ y, C.θ m y ∈ I ↔ y ∉ I := by
   classical
-  have hIc := card_compl_eight hI
+  have hIc := card_compl_four hI
   obtain ⟨τ, hτA, hτI⟩ := Comb.exists_alt_map_eq (by norm_num) (I := I) (J := Iᶜ) (by rw [hI, hIc])
   obtain ⟨y, hy⟩ := C.exists_lift hτA
   have hyM : (y : G) ∈ M := C.S.le y.2
@@ -350,10 +354,10 @@ theorem exists_swap (hrbot : Rc X = ⊥) {x : G} (hx : x ∈ CFSG.Open.pCoreOf 2
     · rintro ⟨w, hw, rfl⟩ h
       exact (hswap w).1 h hw
     · intro hz
-      refine ⟨(C.θ m)⁻¹ z, ?_, perm_apply_inv_self _ z⟩
+      refine ⟨(C.θ m)⁻¹ z, ?_, evenb_apply_inv_self _ z⟩
       by_contra h
       have := (hswap ((C.θ m)⁻¹ z)).2 h
-      rw [perm_apply_inv_self] at this
+      rw [evenb_apply_inv_self] at this
       exact hz this
   rw [himg, barInd_compl, ← hπ] at hconj
   have heq := piQ_injective D hrbot (Multiplicative.toAdd.injective hconj)
@@ -364,7 +368,7 @@ theorem theta_P_eq (hR : Nat.card ↥(Rc X) ≤ 2) {x : G} (hx : x ∈ CFSG.Open
     {I : Finset (Fin 8)} (hI : I.card = 4)
     (hπ : Multiplicative.toAdd (D.piQ ⟨x, hx⟩) = barInd I) (hKM : ¬ CGOf x ≤ M) :
     ((CFSG.Open.pCoreOf 2 (CGOf x)).subgroupOf M).map C.θ = klein8 I := by
-  have hIc := card_compl_eight hI
+  have hIc := card_compl_four hI
   have hrbot := rc_eq_bot D hR hx hI hπ hKM
   obtain ⟨m, hmC, hmsw⟩ := exists_swap D hrbot hx hI hπ
   set N := ((CFSG.Open.pCoreOf 2 (CGOf x)).subgroupOf M).map C.θ with hN
@@ -380,19 +384,19 @@ theorem theta_P_eq (hR : Nat.card ↥(Rc X) ≤ 2) {x : G} (hx : x ∈ CFSG.Open
       · rintro ⟨w, hw, rfl⟩ h
         exact (hmsw w).1 h hw
       · intro hz
-        refine ⟨(C.θ m)⁻¹ z, ?_, perm_apply_inv_self _ z⟩
+        refine ⟨(C.θ m)⁻¹ z, ?_, evenb_apply_inv_self _ z⟩
         by_contra h
         have := (hmsw ((C.θ m)⁻¹ z)).2 h
-        rw [perm_apply_inv_self] at this
+        rw [evenb_apply_inv_self] at this
         exact hz this
     · simp only [Finset.mem_compl, not_not]
       constructor
       · rintro ⟨w, hw, rfl⟩
         exact (hmsw w).2 hw
       · intro hz
-        refine ⟨(C.θ m)⁻¹ z, fun h => ?_, perm_apply_inv_self _ z⟩
+        refine ⟨(C.θ m)⁻¹ z, fun h => ?_, evenb_apply_inv_self _ z⟩
         have := (hmsw ((C.θ m)⁻¹ z)).1
-        rw [perm_apply_inv_self] at this
+        rw [evenb_apply_inv_self] at this
         exact this hz h
   have hboth : ∀ J : Finset (Fin 8), (J = I ∨ J = Iᶜ) → klein4 J ≤ N → klein4 Jᶜ ≤ N := by
     intro J hJ hle σ hσ

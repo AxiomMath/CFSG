@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltNormal
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.LocalAnalysis.ComponentClassification.TightEmbeddingConjugate
 
 public section
 
@@ -12,15 +15,6 @@ open Equiv Equiv.Perm Subgroup CFSG.Open CFSG.ABGLocalTools
   CFSG.ComponentClassification.RankTwoClassical
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem mem_normalizer_of_conj_mem {H : Subgroup G} {x : G} (h : ∀ t ∈ H, x * t * x⁻¹ ∈ H) :
-    x ∈ normalizer (H : Set G) := by
-  rw [mem_normalizer_iff_map_conj_eq]
-  have hle : H.map (MulAut.conj x).toMonoidHom ≤ H := by
-    rintro _ ⟨t, ht, rfl⟩
-    exact h t ht
-  refine eq_of_le_of_card_ge hle ?_
-  rw [Subgroup.card_map_of_injective (MulAut.conj x).injective]
 
 @[expose] def NormalizesV {n : ℕ} (h : 4 ≤ n) (π : Perm (Fin n)) : Prop :=
   ∀ k ∈ kleinFour, π * viaEmbeddingHom (fourEmb h) k * π⁻¹ ∈ rootVP n
@@ -45,7 +39,7 @@ include hc
 
 theorem normalizer_T_le : normalizer (T : Set G) ≤ normalizer (rightConjugate A g : Set G) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hKt := tightlyEmbedded_rightConjugate' (tightlyEmbedded_centralizer_of_standard
+  have hKt := StandardSubgroupAPI.tightlyEmbedded_rightConjugate (standardComponentIsStandard.tightlyEmbedded_centralizer
     hc.hyp.standard) g
   intro x hx
   have h1 := normalizer_two_subgroup_le _ T hKt hc.sylowT.isPGroup hc.sylowT.le hc.T_ne_bot hx
@@ -54,7 +48,7 @@ theorem normalizer_T_le : normalizer (T : Set G) ≤ normalizer (rightConjugate 
 
 theorem normalizer_R_le : normalizer (R : Set G) ≤ normalizer (A : Set G) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hKt := tightlyEmbedded_centralizer_of_standard hc.hyp.standard
+  have hKt := standardComponentIsStandard.tightlyEmbedded_centralizer hc.hyp.standard
   intro x hx
   have h1 := normalizer_two_subgroup_le _ R hKt hc.sylowR.isPGroup hc.sylowR.le hc.R_ne_bot hx
   rwa [normalizer_centralizer_eq hc.hyp.standard] at h1
@@ -100,7 +94,7 @@ theorem ψB_mem_of_R {r : normalizer (rightConjugate A g : Set G)} (hr : (r : G)
 
 theorem mem_normalizer_T (h : 4 ≤ n) {x : normalizer (A : Set G)} (hx : (x : G) ∈ A)
     (hxV : NormalizesV h (np.ψA x)) : (x : G) ∈ normalizer (T : Set G) := by
-  apply mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall_conj_mem
   intro t ht
   have htN : t ∈ normalizer (A : Set G) := le_normalizer (np.le_A ht)
   have h1 : np.ψA (x * ⟨t, htN⟩ * x⁻¹) ∈ rootVP n := by
@@ -118,7 +112,7 @@ theorem mem_normalizer_T (h : 4 ≤ n) {x : normalizer (A : Set G)} (hx : (x : G
 theorem mem_normalizer_R (h : 4 ≤ n) {x : normalizer (rightConjugate A g : Set G)}
     (hx : (x : G) ∈ rightConjugate A g) (hxV : NormalizesV h (np.ψB x)) :
     (x : G) ∈ normalizer (R : Set G) := by
-  apply mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall_conj_mem
   intro r hr
   have hrN : r ∈ normalizer (rightConjugate A g : Set G) := le_normalizer (np.le_B hr)
   have h1 : np.ψB (x * ⟨r, hrN⟩ * x⁻¹) ∈ rootVP n := by

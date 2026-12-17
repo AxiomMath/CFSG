@@ -12,6 +12,9 @@ public import CFSG.ClassicalInvolution.WeakCT.Main
 public import CFSG.ClassicalInvolution.WeakCT.TwistedE6Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Contragredient
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ProjectiveSemilinear
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.ClassicalInvolution.WeakCT.TwistedE6Basic
 
 public section
 
@@ -41,40 +44,23 @@ section Transport
 
 variable {K K' : Type} [Field K] [Field K'] {X : Type} [Group X] {n : ℕ} {U : Fin n → Subgroup X}
 
-private theorem map_comp_blkBP (φ : K →+* K') (s : Fin 2) :
-    (Matrix.SpecialLinearGroup.map φ : SL(3, K) →* SL(3, K')).comp (blk K s) =
-      (blk K' s).comp (Matrix.SpecialLinearGroup.map φ : SL(2, K) →* SL(2, K')) :=
-  MonoidHom.ext fun A => map_blk φ s A
-
-private theorem spMap_comp_spBlock_oneBP (φ : K →+* K') :
-    (spMap (n := 2) φ).comp (spBlock K 1) =
-      (spBlock K' 1).comp (Matrix.SpecialLinearGroup.map φ : SL(2, K) →* SL(2, K')) := by
-  rw [spBlock_one_eq_longBlock, spBlock_one_eq_longBlock]
-  exact MonoidHom.ext fun A => spMap_longBlock φ 1 A
-
-private theorem spMap_comp_spBlock_zeroBP (φ : K →+* K') :
-    (spMap (n := 2) φ).comp (spBlock K 0) =
-      (spBlock K' 0).comp (Matrix.SpecialLinearGroup.map φ : SL(2, K) →* SL(2, K')) := by
-  rw [spBlock_zero_eq_shortBlock, spBlock_zero_eq_shortBlock]
-  exact MonoidHom.ext fun A => spMap_shortBlock φ zero_ne_one A
-
 @[expose] noncomputable def OddFramePair.ofRingEquiv (e : K ≃+* K') (fr : OddFramePair K n U) :
     OddFramePair K' n U where
   ρ k := (fr.ρ k).comp (Matrix.SpecialLinearGroup.map e.symm.toRingHom : SL(2, K') →* SL(2, K))
   ρ_inj k hk := (fr.ρ_inj k hk).comp (slMap_injective e.symm 2)
   ρ_range k := by
-    rw [range_comp_of_surjective _ (slMap_surjective e.symm 2), fr.ρ_range]
+    rw [ggHalf_range_comp_of_surjective _ (slMap_surjective_sp4 e.symm 2), fr.ρ_range]
   ψ i h :=
     (fr.ψ i h).comp (Matrix.SpecialLinearGroup.map e.symm.toRingHom : SL(3, K') →* SL(3, K))
   ψ_zero i h := by
-    rw [MonoidHom.comp_assoc, map_comp_blkBP, ← MonoidHom.comp_assoc, fr.ψ_zero i h]
+    rw [MonoidHom.comp_assoc, Q3V.map_comp_blk, ← MonoidHom.comp_assoc, fr.ψ_zero i h]
   ψ_one i j h hj := by
-    rw [MonoidHom.comp_assoc, map_comp_blkBP, ← MonoidHom.comp_assoc, fr.ψ_one i j h hj]
+    rw [MonoidHom.comp_assoc, Q3V.map_comp_blk, ← MonoidHom.comp_assoc, fr.ψ_one i j h hj]
   ψ4 := fr.ψ4.comp (spMap e.symm.toRingHom)
   ψ4_long a ha := by
-    rw [MonoidHom.comp_assoc, spMap_comp_spBlock_oneBP, ← MonoidHom.comp_assoc, fr.ψ4_long a ha]
+    rw [MonoidHom.comp_assoc, Q3V.spMap_comp_spBlock_one, ← MonoidHom.comp_assoc, fr.ψ4_long a ha]
   ψ4_short b hb := by
-    rw [MonoidHom.comp_assoc, spMap_comp_spBlock_zeroBP, ← MonoidHom.comp_assoc, fr.ψ4_short b hb]
+    rw [MonoidHom.comp_assoc, Q3V.spMap_comp_spBlock_zero, ← MonoidHom.comp_assoc, fr.ψ4_short b hb]
 
 end Transport
 
@@ -106,7 +92,7 @@ theorem exists_pairBP_zmod (e : ZMod 3 ≃+* F) {W U V : Subgroup G}
         = ((θ0.comp Sp2).comp (longBlock (ZMod 3) 2 1)).range := (MonoidHom.range_comp _ _).symm
       _ = (θ0.comp (longBlock F 2 1)).range := by
           rw [cL]
-          exact range_comp_of_surjective _ (slMap_surjective e 2)
+          exact ggHalf_range_comp_of_surjective _ (slMap_surjective_sp4 e 2)
       _ = ((longBlock F 2 1).range.map (MulAut.conj c⁻¹).toMonoidHom).map θ := by
           rw [MonoidHom.range_comp, Subgroup.map_map]
       _ = U := hU
@@ -115,7 +101,7 @@ theorem exists_pairBP_zmod (e : ZMod 3 ≃+* F) {W U V : Subgroup G}
           (MonoidHom.range_comp _ _).symm
       _ = (θ0.comp (shortBlock F (zero_ne_one : (0 : Fin 2) ≠ 1))).range := by
           rw [cS]
-          exact range_comp_of_surjective _ (slMap_surjective e 2)
+          exact ggHalf_range_comp_of_surjective _ (slMap_surjective_sp4 e 2)
       _ = ((shortBlock F (zero_ne_one : (0 : Fin 2) ≠ 1)).range.map
             (MulAut.conj c⁻¹).toMonoidHom).map θ := by
           rw [MonoidHom.range_comp, Subgroup.map_map]

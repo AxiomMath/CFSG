@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.Ch12Sec8OneLemma6
 public import CFSG.Quasithin.Vol2.Ch3Sec1Aux
 public import CFSG.Quasithin.Background.F6Basic
 public import CFSG.Quasithin.Background.F9Tilde
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -107,7 +108,7 @@ theorem rho_apply (x : ↥(H₁ ⊔ lOne L V₁))
         SecQuot (Subgroup.normalizer (V₁ : Set G)) V₁) =
       secMk _ V₁ ⟨x, A.le_normalizer x.2⟩ * u *
         (secMk _ V₁ ⟨x, A.le_normalizer x.2⟩)⁻¹ :=
-  conjAct_apply_coe' _ _ u
+  AutOn.coe_conjAct_apply _ _ u
 
 theorem uH_le : conjClosure V (H₁ ⊔ lOne L V₁) ≤ Subgroup.normalizer (V₁ : Set G) :=
   A.hF.toHypF91.conjClosure_Vp_le_pCoreOf.trans
@@ -176,7 +177,7 @@ theorem autOn_eq_map {X : Subgroup G} (hX : X ≤ H₁ ⊔ lOne L V₁) :
     autOn (tildeOf V₁ X) (tildeOf V₁ (conjClosure V (H₁ ⊔ lOne L V₁))) =
       (X.subgroupOf (H₁ ⊔ lOne L V₁)).map A.rho := by
   ext a
-  rw [mem_autOn_iff, Subgroup.mem_map]
+  rw [AutOn.mem_autOn_iff, Subgroup.mem_map]
   constructor
   · rintro ⟨s, hs, rfl⟩
     obtain ⟨x', hx'X, hx's⟩ := mem_secImg.1 hs
@@ -236,7 +237,7 @@ theorem rho_mem_sup (x : ↥(H₁ ⊔ lOne L V₁)) :
       (Subgroup.mem_sup_left hc)
   have hH₁ : H₁ ≤ K := by
     have hsyl : IsSylowTwoOf T H₁ := isSylowTwoOf_of_quasithinIsSylowTwo A.cx.hyp.hyp.sylow A.T_le
-    rw [← sup_twoResidual_eq hsyl, F6.twoResidual_eq_oTwoUpper]
+    rw [← sup_twoResidual_eq hsyl, twoResidual_eq_oTwoUpper_bridge]
     exact sup_le hT hO
   obtain ⟨x', hx', hxx'⟩ := (sup_le hH₁ hL) x.2
   have : x' = x := Subtype.ext hxx'

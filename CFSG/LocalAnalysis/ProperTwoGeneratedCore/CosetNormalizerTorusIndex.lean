@@ -2,6 +2,9 @@ module
 
 public import CFSG.CharacterTheory.Semidihedral.Principal.CoprimeFixedPointLifting
 public import Mathlib.Order.CompletePartialOrder
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -44,45 +47,22 @@ theorem mem_invertedSubgroup {A : Subgroup G} [IsMulCommutative A] {t a : G} :
     a ∈ invertedSubgroup A t ↔ a ∈ A ∧ t⁻¹ * a * t = a⁻¹ :=
   Iff.rfl
 
-theorem eq_one_or_eq_of_mem_zpowers {t g : G} (ht : orderOf t = 2) (hg : g ∈ Subgroup.zpowers t) :
-    g = 1 ∨ g = t := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
-  rw [← zpow_mod_orderOf, ht]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [Nat.cast_ofNat, h, zpow_zero]
-  · right
-    rw [Nat.cast_ofNat, h, zpow_one]
-
-theorem inv_eq_of_orderOf_eq_two {t : G} (ht : orderOf t = 2) : t⁻¹ = t := by
-  rw [inv_eq_iff_mul_eq_one, ← pow_two, ← ht, pow_orderOf_eq_one]
-
 theorem conj_commutatorElement_eq_inv {t : G} (ht : orderOf t = 2) (x : G) :
     t⁻¹ * ⁅x, t⁆ * t = ⁅x, t⁆⁻¹ := by
-  have h := inv_eq_of_orderOf_eq_two ht
+  have h := inv_eq_self_of_orderOf_eq_two ht
   rw [commutatorElement_def]
   calc t⁻¹ * (x * t * x⁻¹ * t⁻¹) * t = t⁻¹ * x * t * x⁻¹ := by group
     _ = t * x * t⁻¹ * x⁻¹ := by rw [h]
     _ = (x * t * x⁻¹ * t⁻¹)⁻¹ := by group
-
-theorem exists_pow_sq_eq_of_odd {d : G} (hd : Odd (orderOf d)) : ∃ m : ℕ, (d ^ m) ^ 2 = d := by
-  obtain ⟨m, hm⟩ := exists_pow_eq_self_of_coprime (Nat.coprime_two_left.mpr hd)
-  exact ⟨m, by rw [← pow_mul, mul_comm, pow_mul, hm]⟩
-
-theorem conj_pow_eq_inv {t d : G} (hd : t⁻¹ * d * t = d⁻¹) (m : ℕ) :
-    t⁻¹ * d ^ m * t = (d ^ m)⁻¹ := by
-  have h := map_pow (MulAut.conj t⁻¹) d m
-  simp only [MulAut.conj_apply, inv_inv] at h
-  rw [h, hd, inv_pow]
 
 theorem exists_commutatorElement_eq_of_mem_invertedPart [Finite G] {A : Subgroup G}
     (hAodd : Odd (Nat.card A)) {t a : G} (ht : orderOf t = 2) (ha : a ∈ invertedPart A t) :
     ∃ b ∈ invertedPart A t, ⁅b, t⁆ = a := by
   obtain ⟨haA, hat⟩ := ha
   obtain ⟨m, hm⟩ := exists_pow_sq_eq_of_odd (hAodd.of_dvd_nat (A.orderOf_dvd_natCard haA))
-  have hbt := conj_pow_eq_inv hat m
+  have hbt := inv_conj_pow hat m
   refine ⟨a ^ m, ⟨A.pow_mem haA m, hbt⟩, ?_⟩
-  have h := inv_eq_of_orderOf_eq_two ht
+  have h := inv_eq_self_of_orderOf_eq_two ht
   have hbt' : t * (a ^ m)⁻¹ * t⁻¹ = a ^ m := by
     have := congrArg (·⁻¹) hbt
     simpa only [mul_inv_rev, inv_inv, h, mul_assoc] using this
@@ -98,7 +78,7 @@ theorem exists_mul_commute_of_inverted [Finite G] {t : G} (ht : orderOf t = 2) (
   obtain ⟨m, hm⟩ := exists_pow_sq_eq_of_odd (hModd.of_dvd_nat (M.orderOf_dvd_natCard hx))
   have hr : d ^ m ∈ M := M.pow_mem hx m
   refine ⟨d ^ m, hr, ?_⟩
-  have h := inv_eq_of_orderOf_eq_two ht
+  have h := inv_eq_self_of_orderOf_eq_two ht
   have hrt : t * d ^ m * t⁻¹ = (d ^ m)⁻¹ := by
     have := hM _ hr
     rw [h] at this
@@ -164,7 +144,7 @@ theorem odd_pair_torus_controls_common_involution_centralizer_index [Finite G]
   set A : Subgroup G := L ⊓ E with hA
   set C : Subgroup G := I ⊓ Subgroup.centralizer {u} with hC
   set M : Subgroup G := invertedSubgroup A t with hM
-  have htinv := inv_eq_of_orderOf_eq_two ht
+  have htinv := inv_eq_self_of_orderOf_eq_two ht
   have htu : t ∈ Subgroup.centralizer {u} := hLC htL
   have hAt : ∀ a ∈ A, t * a * t⁻¹ ∈ A := fun a ha =>
     ⟨L.mul_mem (L.mul_mem htL ha.1) (L.inv_mem htL), (Subgroup.mem_normalizer_iff.mp htE a).mp ha.2⟩
@@ -174,7 +154,7 @@ theorem odd_pair_torus_controls_common_involution_centralizer_index [Finite G]
     intro X Y h
     rw [Subgroup.commutator_le]
     intro x hx g hg
-    rcases eq_one_or_eq_of_mem_zpowers ht hg with rfl | rfl
+    rcases involution_zpowers_elements ht hg with rfl | rfl
     · rw [commutatorElement_one_right]
       exact Y.one_mem
     · exact h x hx
@@ -242,7 +222,7 @@ theorem odd_pair_torus_controls_common_involution_centralizer_index [Finite G]
       have hinv : ∀ a : Subgroup.zpowers t, ∀ x : G, y⁻¹ * x ∈ C → y⁻¹ * α a x ∈ C := by
         rintro ⟨a, ha⟩ x hx
         change y⁻¹ * (a * x * a⁻¹) ∈ C
-        rcases eq_one_or_eq_of_mem_zpowers ht ha with h | h
+        rcases involution_zpowers_elements ht ha with h | h
         · simpa [h] using hx
         · rw [h]
           have h1 : y⁻¹ * t * y * t⁻¹ ∈ C := by

@@ -9,8 +9,7 @@ public section
 
 namespace CFSG.StandardType.TableCRes
 
-open CFSG.StandardType.KGCentE6 (iform_comm_E6 iform_add_left_E6 iform_smul_left_E6
-  iform_sub_left_E6 iform_right_neg_E6)
+open CFSG.StandardType.KGCentE6 (iform_add_left_E6 iform_sub_left_E6)
 
 open CFSG.Open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.Blueprint
   CFSG.LieType.Steinberg.Adjoint CFSG.LieType.AlgebraicGroups
@@ -150,7 +149,7 @@ theorem e6one_prep
     intro x hx y hy
     simp only [tcA2Set, Set.mem_insert_iff, Set.mem_singleton_iff] at hx hy
     rcases hx with h | h | h | h | h | h <;> rcases hy with h' | h' | h' | h' | h' | h' <;>
-      simp [h, h', iform_add_left_E6, iform_add_right_E6, iform_neg_left_E6, iform_right_neg_E6,
+      simp [h, h', iform_add_left_E6, iform_add_right_E6, iform_neg_left_E6, HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSConn.iform_neg_right_E6,
         o1, o2, o3, o4]
   have hdisj : Disjoint (tcA2Set α β) (tcA2Set (S.ρ α) (S.ρ β)) := by
     rw [Set.disjoint_left]
@@ -283,7 +282,7 @@ theorem e6one_caseI
       exact hiter k δ (Or.inl (by rw [← C.hΨeq]; exact hδ))
     have hJX : Jg ≤ rootSpan .E6 Lf (tcA2Set C.α C.β ∪ tcA2Set (S.ρ C.α) (S.ρ C.β)) :=
       hJspan.trans (iSup₂_le fun γ hγ => le_iSup₂_of_le γ (hfam hγ) le_rfl)
-    exact not_abelian_of_isComponentOf hJc fun y hy z hz =>
+    exact notAbel_of_comp hJc fun y hy z hz =>
       (hcomm z (hspan' (hJL hz)) y (hJX hy)).symm
 
 theorem e6one_caseII

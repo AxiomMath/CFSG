@@ -40,7 +40,7 @@ private lemma commute_of_ψ_comm {a b : X} (haT : a ∈ ctx.A.T) (haL : a ∈ L)
 private lemma R_comm_k {r : X} (hr : r ∈ ctx.A.R) : r * ctx.C.k = ctx.C.k * r := by
   refine commute_of_ψ_comm ctx hr.1 (ctx.A.R_le_L hr) ctx.C.k_mem ?_
   rw [ctx.C.ψ_k]
-  exact (SD.k8_comm_of_mem_R8 (ctx.A.ψ_mem_R8' hr)).symm
+  exact (L2K.k8_comm_of_mem_R8 (ctx.A.ψ_mem_R8' hr)).symm
 
 private lemma R_comm_z {r : X} (hr : r ∈ ctx.A.R) : r * ctx.S.z = ctx.S.z * r :=
   (ctx.S.z_comm_R hr).symm
@@ -49,7 +49,7 @@ private lemma k_comm_z : ctx.C.k * ctx.S.z = ctx.S.z * ctx.C.k := by
   refine (commute_of_ψ_comm ctx (a := ctx.S.z) (b := ctx.C.k) ctx.S.z_mem.1
     (ctx.A.R_le_L ctx.S.z_mem) ctx.C.k_mem ?_).symm
   rw [← SD.ψX_of_mem ctx.S.z_mem.1, ctx.S.ψ_z, ctx.C.ψ_k]
-  exact (SD.z8_comm_aff8' u5 0).symm
+  exact (ComponentClassification.HSFLit.z8_comm_aff8 u5 0).symm
 
 private lemma R_comm_k' {k' : X} (hk' : k' = ctx.C.k ∨ k' = ctx.S.z * ctx.C.k)
     {r : X} (hr : r ∈ ctx.A.R) : r * k' = k' * r := by
@@ -175,7 +175,7 @@ theorem comm_of_mem_T_inf_chat {k' : X} (hk' : k' = ctx.C.k ∨ k' = ctx.S.z * c
     have hψ : ctx.A.ψ ⟨r * ctx.C.k, mul_mem hr.1 heT⟩ = ctx.A.ψ ⟨g, hgT⟩ := by
       have hsplit : (⟨r * ctx.C.k, mul_mem hr.1 heT⟩ : ctx.A.T) =
           (⟨r, hr.1⟩ : ctx.A.T) * ⟨ctx.C.k, ctx.C.k_mem⟩ := Subtype.ext rfl
-      rw [hsplit, map_mul, hrψ, ctx.C.ψ_k, mul_assoc, ← pow_two, SD.k8_sq, mul_one]
+      rw [hsplit, map_mul, hrψ, ctx.C.ψ_k, mul_assoc, ← pow_two, L2K.k8_sq, mul_one]
     exact comm_of_mul_ker ctx hk'T hgT hr heT hψ (R_comm_k' ctx hk' hr) (k_comm_k' ctx hk')
 
 theorem comm_outer {k' : X} (hk' : k' = ctx.C.k ∨ k' = ctx.S.z * ctx.C.k) {g : X}
@@ -217,7 +217,7 @@ theorem comm_outer {k' : X} (hk' : k' = ctx.C.k ∨ k' = ctx.S.z * ctx.C.k) {g :
     rw [Subgroup.relIndex_dvd_two_iff]
     by_cases hHN : H ≤ N
     · exact ⟨1, H.one_mem, fun b hb => Or.inr (hHN hb)⟩
-    · rw [_root_.IsConcreteLE.le_iff] at hHN
+    · rw [_root_.IsMemLE.le_iff_mem_imp_mem] at hHN
       push Not at hHN
       obtain ⟨g₀, hg₀H, hg₀N⟩ := hHN
       refine ⟨g₀, hg₀H, fun b hb => ?_⟩

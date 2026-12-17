@@ -48,7 +48,7 @@ theorem centralizer_le_of_mem_E_eleven
   have he₀H : e₀ ∈ H := hJH he₀J
   have he₀2 : e₀ * e₀ = 1 := by rw [← sq]; exact (card_sq_of_klein S.klein).2 e₀ he₀E
   have he₀o : orderOf e₀ = 2 := orderOf_eq_prime (by rw [sq]; exact he₀2) he₀1
-  have he₀4 : (ρ ⟨e₀, hHN he₀H⟩).support.card = 4 := by
+  have he₀4 : (ρ ⟨e₀, hHN he₀H⟩).supportFinset.card = 4 := by
     have h1 := card_support_rho_eq_of_sup (by norm_num) e hJM hsup hρ he₀J
     rw [S.card_support_coreImage_E he₀E he₀1] at h1
     exact h1
@@ -126,7 +126,7 @@ theorem claimA_M_eleven
     (hsup : J ⊔ FooteLit.oddCoreIn M = M)
     {θ : ↥M ⧸ pPrimeCore 2 ↥M ≃* alternatingGroup (Fin 11)}
     {ρ : ↥(normalizer (M : Set X)) →* Perm (Fin 11)} (hρ : IsPermAction θ ρ) :
-    ∀ (x : X) (hx : x ∈ M), x * x = 1 → (ρ ⟨x, le_normalizer hx⟩).support.card = 4 →
+    ∀ (x : X) (hx : x ∈ M), x * x = 1 → (ρ ⟨x, le_normalizer hx⟩).supportFinset.card = 4 →
       centralizer ({x} : Set X) ≤ normalizer (Sol78.signalizerCompletion E E : Set X) := by
   intro x hxM hx2 hx4
   obtain ⟨a₁, -, -, h₁, -, -, h₁₁, -⟩ := exists_three_of_klein S.klein
@@ -135,7 +135,7 @@ theorem claimA_M_eleven
   have ha₁J : a₁ ∈ J := S.le h₁
   have ha₁M : a₁ ∈ M := hJM ha₁J
   have ha₁2 : a₁ * a₁ = 1 := by rw [← sq]; exact (card_sq_of_klein S.klein).2 a₁ h₁
-  have ha₁4 : (ρ ⟨a₁, le_normalizer ha₁M⟩).support.card = 4 := by
+  have ha₁4 : (ρ ⟨a₁, le_normalizer ha₁M⟩).supportFinset.card = 4 := by
     have h1 := card_support_rho_eq_of_sup (by norm_num) e hJM hsup hρ ha₁J
     rw [S.card_support_coreImage_E h₁ h₁₁] at h1
     exact h1

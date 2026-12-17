@@ -6,6 +6,15 @@ public import CFSG.Quasithin.H13.L32AC36c
 public import CFSG.Quasithin.Background.B5Part3
 public import CFSG.Quasithin.H13.L32A770k
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderGlauberman.Lemma19
+import CFSG.Mathlib.Data.Nat.PadicValNat
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
+import CFSG.Shared.Open.StatedAPI_2
 
 public section
 
@@ -15,10 +24,6 @@ open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.LieType.BorelTits CFSG.Q
 open CFSG.QuasithinUnique.Vol2Native.A312L.Seven
 
 attribute [local instance] commGroupOfFact
-
-theorem card_sl32 : Nat.card (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) = 168 := by
-  rw [Nat.card_eq_fintype_card]
-  decide +kernel
 
 theorem card_modEq_one_of_cube {W : Type*} [CommGroup W] [Finite W] (hW : ∀ w : W, w * w = 1)
     {y : MulAut W} (hy3 : y ^ 3 = 1) (hcube : ∀ w, w * y w * y (y w) = 1) {S : Subgroup W}
@@ -57,13 +62,13 @@ theorem relIndex_eq_eight_of_d310Two {W : Type} [CommGroup W] [Finite W]
     ⟨K, _, _, hK, π, hπ⟩ | ⟨K, _, _, hK, π, hπ⟩ | ⟨α, π, hπ⟩
   ·
     have hn := one_le_of_card_field hK
-    have hinj := G64.RealizesVia.injective_of_faithful' (FFModel.nat_faithful _) hπ
+    have hinj := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ
     have hX0 : Nat.card L = Nat.card ↥(CFSG.Assembly.LowTwoRank.StatedSL 3 K) :=
       (Nat.card_congr (MulEquiv.ofBijective π ⟨hinj, hπ.1⟩).toEquiv).symm
     have hX : Nat.card L = 2 ^ (n * 3) * ((2 ^ (n * 2) - 1) * (2 ^ (n * 3) - 1)) := by
       rw [hX0, card_statedSL_three1527d, hK, ← pow_mul, ← pow_mul]
-    rw [hX, padicValNat_two_pow_mul_odd ((odd_two_pow_sub_one_of_pos (by omega)).mul
-      (odd_two_pow_sub_one_of_pos (by omega)))] at hv
+    rw [hX, padicValNat_two_pow_mul_odd ((odd_two_pow_sub_one' (by omega)).mul
+      (odd_two_pow_sub_one' (by omega)))] at hv
     have hn1 : n = 1 := by omega
     subst hn1
     obtain ⟨-, -, -, -, -, -, -, β, hβs, hβk, -⟩ := hπ
@@ -79,7 +84,7 @@ theorem relIndex_eq_eight_of_d310Two {W : Type} [CommGroup W] [Finite W]
     norm_num
   ·
     have hn := one_le_of_card_field hK
-    have hinj := G64.RealizesVia.injective_of_faithful' (FFModel.nat_faithful _) hπ
+    have hinj := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ
     have hI : Finset.Icc 1 2 = {1, 2} := by decide
     have hX0 : Nat.card L = Nat.card ↥(CFSG.Assembly.LowTwoRank.StatedSp 2 K) :=
       (Nat.card_congr (MulEquiv.ofBijective π ⟨hinj, hπ.1⟩).toEquiv).symm
@@ -87,32 +92,32 @@ theorem relIndex_eq_eight_of_d310Two {W : Type} [CommGroup W] [Finite W]
       rw [hX0, CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_statedSp, hK, hI,
         Finset.prod_pair (by norm_num), ← pow_mul, ← pow_mul, ← pow_mul]
       norm_num
-    rw [hX, padicValNat_two_pow_mul_odd ((odd_two_pow_sub_one_of_pos (by omega)).mul
-      (odd_two_pow_sub_one_of_pos (by omega)))] at hv
+    rw [hX, padicValNat_two_pow_mul_odd ((odd_two_pow_sub_one' (by omega)).mul
+      (odd_two_pow_sub_one' (by omega)))] at hv
     omega
   ·
     have h1 : Nat.card L ∣ Nat.card ↥(alternatingGroup (Fin 6)) :=
       Subgroup.card_dvd_of_surjective hπ.1
-    rw [card_alternatingGroup1527d 6 (by norm_num), hc] at h1
+    rw [Vol2.Ch10.SecA.card_alt 6 (by norm_num), hc] at h1
     norm_num [Nat.factorial] at h1
   ·
-    have hinj := G64.RealizesVia.injective_of_faithful' (FFModel.nat_faithful _) hπ
+    have hinj := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ
     have hX : Nat.card L = Nat.card ↥(CFSG.Assembly.LowTwoRank.StatedSL 4 K) :=
       (Nat.card_congr (MulEquiv.ofBijective π ⟨hinj, hπ.1⟩).toEquiv).symm
-    rw [hX, card_statedSL1527d (d := 4) (by norm_num), hK] at hc
+    rw [hX, StatedAPI.card_statedSL_eq_prod (d := 4) (by norm_num), hK] at hc
     norm_num [Finset.prod_Icc_succ_top] at hc
   ·
-    have hinj := G64.RealizesVia.injective_of_faithful' (FFModel.nat_faithful _) hπ
+    have hinj := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ
     have hX : Nat.card L = Nat.card ↥(CFSG.Assembly.LowTwoRank.StatedSL 5 K) :=
       (Nat.card_congr (MulEquiv.ofBijective π ⟨hinj, hπ.1⟩).toEquiv).symm
-    rw [hX, card_statedSL1527d (d := 5) (by norm_num), hK] at hc
+    rw [hX, StatedAPI.card_statedSL_eq_prod (d := 5) (by norm_num), hK] at hc
     norm_num [Finset.prod_Icc_succ_top] at hc
   ·
     have hS : IsSimpleGroup (FFModel.a7Four α).Gam :=
       alternatingGroup.isSimpleGroup (by norm_num : 5 ≤ Nat.card (Fin 7))
     have h7 : Nat.card (FFModel.a7Four α).Gam = 2520 := by
       show Nat.card ↥(alternatingGroup (Fin 7)) = 2520
-      rw [card_alternatingGroup1527d 7 (by norm_num)]
+      rw [Vol2.Ch10.SecA.card_alt 7 (by norm_num)]
       norm_num [Nat.factorial]
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal π.ker with hk | hk
     · have hinj : Function.Injective π := (MonoidHom.ker_eq_bot_iff π).mp hk
@@ -121,18 +126,6 @@ theorem relIndex_eq_eight_of_d310Two {W : Type} [CommGroup W] [Finite W]
     · have h1 := Subgroup.card_ker_mul_card_of_surjective hπ.1
       rw [hk, Subgroup.card_top, h7, hc] at h1
       omega
-
-theorem map_eq_of_mem_stabSub {W : Type*} [CommGroup W] {U : Subgroup W} {g : MulAut W}
-    (h : g ∈ stabSub U) : U.map g.toMonoidHom = U := by
-  ext u
-  constructor
-  · rintro ⟨v, hv, rfl⟩
-    exact (h v).mpr hv
-  · intro hu
-    refine ⟨g⁻¹ u, ?_, by simp⟩
-    have h1 := h (g⁻¹ u)
-    rw [MulAut.apply_inv_self] at h1
-    exact h1.mp hu
 
 theorem false_of_d310Two_of_cube {W : Type} [CommGroup W] [Finite W] (hW : ∀ w : W, w * w = 1)
     {Mp T L : Subgroup (MulAut W)} {V : Subgroup W} (hMp : Mp = L)
@@ -181,7 +174,7 @@ theorem false_of_d310Two_of_cube {W : Type} [CommGroup W] [Finite W] (hW : ∀ w
   ·
     apply hniso
     rw [B5.secIsoL_iff]
-    have hsC : s ∈ stabSub (fixV L) := mem_stabSub_fixV_of_conj (hTL s hsT) (hTL' s hsT)
+    have hsC : s ∈ stabSub (fixV L) := mem_stabSub_fixV (hTL s hsT) (hTL' s hsT)
     have hLB : ∀ γ ∈ L, ∀ m ∈ V.map s.toMonoidHom, γ m ∈ V.map s.toMonoidHom := by
       rintro γ hγ _ ⟨v, hv, rfl⟩
       refine ⟨(s⁻¹ * γ * s) v, (hLs (hTL' s hsT γ hγ) v).mpr hv, ?_⟩
@@ -358,7 +351,7 @@ theorem false_of_d310Two (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (h1334 : A6.S
   have hnt := hnt_of_irrSec hF hIU hirr'.1.2.2.2.1
   have hMp : autIH (fsuV1 T V) I H (conjClosure K T) = autIH (fsuV1 T V) I H K := by rw [hK₀]
   obtain ⟨φ⟩ := isPSL_three_two_iff.mp hP
-  have hSL : IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) := slThree_isSimple
+  have hSL : IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) := ClassicalInvolution.Q3.TL4.isSimpleGroup_sl3Two
   have hS' : IsSimpleGroup (↥K ⧸ CFSG.pCore 2 ↥K) := ((cStarEquiv K).symm.trans φ).isSimpleGroup
   have hne : autIH (fsuV1 T V) I H K ≠ ⊥ := by
     rw [autIH_eq_map hF hKH]
@@ -366,7 +359,7 @@ theorem false_of_d310Two (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (h1334 : A6.S
   obtain ⟨e3⟩ := nonempty_mulEquiv_quotient_autI hF hIU hS' hne
   have hcard : Nat.card ↥(autIH (fsuV1 T V) I H K) = 168 := by
     rw [← Nat.card_congr e3.toEquiv, Nat.card_congr ((cStarEquiv K).symm.trans φ).toEquiv,
-      card_sl32]
+      E9P2.FinL3.card_sl3]
   have h8 := relIndex_eq_eight_of_d310Two h3 hcard
   obtain ⟨y, hy3, hcube, hyL⟩ := exists_cube_of_comm h1222 h1332 h1334 S hF hHeq hcomm hIU
   have hTK : T ≤ Subgroup.normalizer (K : Set G) := fun s hs =>

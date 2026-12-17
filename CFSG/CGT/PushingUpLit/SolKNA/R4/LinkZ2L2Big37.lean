@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.LinkZ2L2Big33
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.LinkZ2L2Big4
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -33,27 +35,10 @@ theorem two_le_of_orderOf_eq_two_pow {x : Y} {L : ℕ} (hx : orderOf x = 2 ^ L) 
   · rw [pow_one] at hx
     exact hx2 (by rw [← pow_two, ← hx, pow_orderOf_eq_one])
 
-theorem pow_half_mul_self_eq_one {x : Y} {L : ℕ} (hL : 1 ≤ L) (hx : orderOf x = 2 ^ L) :
-    x ^ 2 ^ (L - 1) * x ^ 2 ^ (L - 1) = 1 ∧ x ^ 2 ^ (L - 1) ≠ 1 := by
-  constructor
-  · rw [← pow_add, ← two_mul, ← pow_succ', Nat.sub_add_cancel hL, ← hx, pow_orderOf_eq_one]
-  · intro h
-    have hdvd : orderOf x ∣ 2 ^ (L - 1) := orderOf_dvd_of_pow_eq_one h
-    rw [hx] at hdvd
-    have hle : 2 ^ L ≤ 2 ^ (L - 1) := Nat.le_of_dvd (pow_pos (by norm_num) _) hdvd
-    have hlt : 2 ^ (L - 1) < 2 ^ L := Nat.pow_lt_pow_right (by norm_num) (by omega)
-    omega
-
-theorem eq_of_mem_zpowers_of_mul_self_eq_one [Finite Y] {b a c : Y} (ha : a ∈ Subgroup.zpowers b)
-    (hc : c ∈ Subgroup.zpowers b) (ha2 : a * a = 1) (hc2 : c * c = 1) (ha1 : a ≠ 1) (hc1 : c ≠ 1) :
-    a = c :=
-  CFSG.ClassicalInvolution.Disconnected.AschTight.S1916.eq_of_mul_self_eq_one_of_isCyclic
-    (Subgroup.isCyclic_zpowers b) ha hc ha2 hc2 ha1 hc1
-
 theorem pow_half_eq_of_mem_zpowers [Finite Y] {b a c : Y} {L : ℕ} (hL : 1 ≤ L)
     (hc : orderOf c = 2 ^ L) (hcb : c ∈ Subgroup.zpowers b) (ha : a ∈ Subgroup.zpowers b)
     (ha2 : a * a = 1) (ha1 : a ≠ 1) : c ^ 2 ^ (L - 1) = a := by
-  obtain ⟨h2, h1⟩ := pow_half_mul_self_eq_one hL hc
+  obtain ⟨h2, h1⟩ := pow_mul_self_eq_one hL hc
   exact eq_of_mem_zpowers_of_mul_self_eq_one ((Subgroup.zpowers b).pow_mem hcb _) ha h2 ha2 h1 ha1
 
 end Pure
@@ -123,7 +108,7 @@ theorem Z2SetR.mem_edgeCent_conj_iff_of_fix (hs : Z2SetR r n R S t J u R₀ T₀
     (hxP : x ∈ (P : Subgroup Y)) (hg : g⁻¹ * (t * u) * g = t * u)
     (hxg : g⁻¹ * x * g ∈ (P : Subgroup Y)) :
     x ∈ edgeCent (P : Subgroup Y) t u ↔ g⁻¹ * x * g ∈ edgeCent (P : Subgroup Y) t u := by
-  have hc : g⁻¹ ∈ Subgroup.centralizer ({t * u} : Set Y) := mem_centralizer_of_conj_eq hg
+  have hc : g⁻¹ ∈ Subgroup.centralizer ({t * u} : Set Y) := Z2W.mem_centralizer_of_conj_eq hg
   have h := hs.mem_edgeCent_iff_conj h1 hxP hc (by rwa [inv_inv])
   rwa [inv_inv] at h
 

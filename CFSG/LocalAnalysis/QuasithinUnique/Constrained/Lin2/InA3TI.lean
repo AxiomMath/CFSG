@@ -3,15 +3,18 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.General
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.Inputs
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
 namespace CFSG.QuasithinUnique.Lin2
 
 open CFSG.Open CFSG.Quasithin Subgroup
-
-theorem inv_eq_self_of_sq_eq_one' {G : Type*} [Group G] {a : G} (h : a ^ 2 = 1) : a⁻¹ = a :=
-  inv_eq_of_mul_eq_one_right (by simpa [pow_two] using h)
 
 structure TIPair {G : Type*} [Group G] (V A : Subgroup G) : Prop where
   V_comm : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a
@@ -43,7 +46,7 @@ theorem exists_commute_of_normalizer {G : Type*} [Group G] {A : Subgroup G}
     ∃ a ∈ A, a ≠ 1 ∧ u * a = a * u := by
   obtain ⟨⟨a₀, ha₀⟩, ha₀1'⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hA
   have ha₀1 : a₀ ≠ 1 := fun h => ha₀1' (Subtype.ext h)
-  have hui : u⁻¹ = u := inv_eq_self_of_sq_eq_one' hu2
+  have hui : u⁻¹ = u := inv_self_of_sq hu2
   have huu : u * u = 1 := by simpa [pow_two] using hu2
   have hb : u⁻¹ * a₀ * u⁻¹⁻¹ ∈ A := (mem_normalizer_iff.mp (inv_mem hu) a₀).mp ha₀
   rw [inv_inv, hui] at hb
@@ -111,8 +114,8 @@ theorem commutator_mem (hp : TIPair V A) {b v : G} (hb : b ∈ A ⊓ normalizer 
     exact (normalizer (A : Set G)).one_mem
   · have hb2 : b ^ 2 = 1 := hp.A_exp b hb.1
     have hv2 : v ^ 2 = 1 := hp.V_exp v hv
-    have hbi : b⁻¹ = b := inv_eq_self_of_sq_eq_one' hb2
-    have hvi : v⁻¹ = v := inv_eq_self_of_sq_eq_one' hv2
+    have hbi : b⁻¹ = b := inv_self_of_sq hb2
+    have hvi : v⁻¹ = v := inv_self_of_sq hv2
     have hbb : b * b = 1 := by simpa [pow_two] using hb2
     have hbvb : b * v * b ∈ V := by
       have := (mem_normalizer_iff.mp hb.2 v).mp hv
@@ -149,11 +152,6 @@ theorem card_le [Finite G] (hp : TIPair V A) {v : G} (hv : v ∈ V)
   · exact Subtype.ext (mul_inv_eq_one.mp hd1)
   · exact absurd (mem_normalizer_of_commute_of_TI hp.A_TI hdA hd1 hcomm) hvU
 
-theorem card_lt_of_le_of_ne [Finite G] {X Y : Subgroup G} (h : X ≤ Y) (hne : X ≠ Y) :
-    Nat.card X < Nat.card Y :=
-  lt_of_le_of_ne (Subgroup.card_le_of_le h) fun e =>
-    hne (Subgroup.eq_of_le_of_card_ge h e.symm.le)
-
 theorem commute_of_pGroup [Finite G] (hp : TIPair V A) (hX : IsPGroup 2 ↥(V ⊔ A))
     (hcard : Nat.card V = Nat.card A) (hU : V ⊓ normalizer (A : Set G) ≠ ⊥) :
     ∀ v ∈ V, ∀ a ∈ A, v * a = a * v := by
@@ -177,13 +175,13 @@ theorem commute_of_pGroup [Finite G] (hp : TIPair V A) (hX : IsPGroup 2 ↥(V �
     exact Subgroup.ne_bot_iff_exists_ne_one.mpr
       ⟨⟨a, ha, hn⟩, fun h => ha1 (congrArg Subtype.val h)⟩
   have hBU : A ⊓ normalizer (V : Set G) ≤ normalizer ((V ⊓ normalizer (A : Set G) : Subgroup G) : Set G) :=
-    le_normalizer_of_commute hUB
+    le_normalizer_of_elementwise_commute hUB
   have hYmem : ∀ y : G, y ∈ (V ⊓ normalizer (A : Set G)) ⊔ (A ⊓ normalizer (V : Set G)) ↔
       ∃ n ∈ V ⊓ normalizer (A : Set G), ∃ h ∈ A ⊓ normalizer (V : Set G), y = n * h :=
-    fun y => mem_sup_iff_of_le_normalizer hBU
+    fun y => SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hBU
   have hVY : V ≤ normalizer (((V ⊓ normalizer (A : Set G)) ⊔ (A ⊓ normalizer (V : Set G)) :
       Subgroup G) : Set G) := by
-    refine le_normalizer_of_conj_mem fun v hv y hy => ?_
+    refine le_normalizer_of_forall_conj fun v hv y hy => ?_
     obtain ⟨u, hu, b, hb, rfl⟩ := (hYmem y).mp hy
     have hc' := hp.commutator_mem hb hv
     have hvu : v * u * v⁻¹ = u := by rw [hp.V_comm v hv u (hUV hu)]; group
@@ -198,7 +196,7 @@ theorem commute_of_pGroup [Finite G] (hp : TIPair V A) (hX : IsPGroup 2 ↥(V �
     exact Subgroup.mul_mem_sup ((V ⊓ normalizer (A : Set G)).mul_mem hu hc') hb
   have hAY : A ≤ normalizer (((V ⊓ normalizer (A : Set G)) ⊔ (A ⊓ normalizer (V : Set G)) :
       Subgroup G) : Set G) := by
-    refine le_normalizer_of_conj_mem fun a ha y hy => ?_
+    refine le_normalizer_of_forall_conj fun a ha y hy => ?_
     obtain ⟨u, hu, b, hb, rfl⟩ := (hYmem y).mp hy
     have hc'' := hp.symm.commutator_mem hu ha
     have hab : a * b * a⁻¹ = b := by rw [hp.A_comm a ha b (hBA hb)]; group
@@ -252,7 +250,7 @@ theorem commute_of_pGroup [Finite G] (hp : TIPair V A) (hX : IsPGroup 2 ↥(V �
       have hBeq : A ⊓ normalizer (V : Set G) = A := le_antisymm hBA hAB
       rw [hBeq, ← hcard] at h1
       have h2 : Nat.card ↥(V ⊓ normalizer (A : Set G)) < Nat.card V :=
-        card_lt_of_le_of_ne hUV (fun e => hvU (by rw [e]; exact hv))
+        card_lt_of_ne hUV (fun e => hvU (by rw [e]; exact hv))
       omega
     · refine ⟨hVU, ?_⟩
       by_contra hnot
@@ -264,16 +262,12 @@ theorem commute_of_pGroup [Finite G] (hp : TIPair V A) (hX : IsPGroup 2 ↥(V �
       have hUeq : V ⊓ normalizer (A : Set G) = V := le_antisymm hUV hVU
       rw [hUeq, hcard] at h1
       have h2 : Nat.card ↥(A ⊓ normalizer (V : Set G)) < Nat.card A :=
-        card_lt_of_le_of_ne hBA (fun e => haB (by rw [e]; exact ha))
+        card_lt_of_ne hBA (fun e => haB (by rw [e]; exact ha))
       omega
   intro v hv a ha
   exact hUB v (hboth.1 hv) a (hboth.2 ha)
 
 end TIPair
-
-theorem comm_of_isElemAbelian {G : Type*} [Group G] {p : ℕ} {E : Subgroup G}
-    (h : IsElemAbelian p E) {a b : G} (ha : a ∈ E) (hb : b ∈ E) : a * b = b * a :=
-  CFSG.Open.IsElemAbelian.comm h ha hb
 
 theorem tiAbelianTwoGroupCommute : TIAbelianTwoGroupCommute := by
   intro G _ _ V A hVe hAe hcard hVTI hATI hAV hX hU
@@ -281,14 +275,14 @@ theorem tiAbelianTwoGroupCommute : TIAbelianTwoGroupCommute := by
     by_cases hVA : A = V
     · subst hVA
       intro v hv a ha
-      exact comm_of_isElemAbelian hAe hv ha
+      exact Open.IsElemAbelian.comm hAe hv ha
     · have h1 : conjR A (1 : G) = A := conjR_eq_of_mem A.one_mem
       have h2 := hAV 1 (by rw [h1]; exact hVA)
       rw [h1] at h2
       have hinf : V ⊓ A = ⊥ := by rw [inf_comm]; exact h2
       exact TIPair.commute_of_pGroup
-        ⟨fun a ha b hb => comm_of_isElemAbelian hVe ha hb, hVe.2,
-          fun a ha b hb => comm_of_isElemAbelian hAe ha hb, hAe.2, hVTI, hATI, hinf⟩ hX hcard hU
+        ⟨fun a ha b hb => Open.IsElemAbelian.comm hVe ha hb, hVe.2,
+          fun a ha b hb => Open.IsElemAbelian.comm hAe ha hb, hAe.2, hVTI, hATI, hinf⟩ hX hcard hU
   rw [eq_bot_iff]
   refine Subgroup.commutator_le.mpr fun v hv a ha => ?_
   exact Subgroup.mem_bot.mpr (commutatorElement_eq_one_iff_mul_comm.mpr (key v hv a ha))

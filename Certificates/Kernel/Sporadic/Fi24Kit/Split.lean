@@ -27,10 +27,6 @@ namespace CFSG.KD.Fi24Kit.Split
 
 open CFSG.KC CFSG.KC.Loop CFSG.KC.Fi24FixP
 
-theorem strictN_eq (y : Nat) (k : Nat → Nat) : strictN y k = k y := by cases y <;> rfl
-
-theorem eq_of_beq {a b : Nat} (h : Nat.beq a b = true) : a = b := Nat.eq_of_beq_eq_true h
-
 @[expose] noncomputable def fxRest (F : Nat → Nat) (P0 s k m : Nat) : Nat :=
   Nat.rec (motive := fun _ => Nat) s
     (fun j acc => strictN acc (fun a => fixStep F P0 (Nat.add k j) a)) m
@@ -44,18 +40,18 @@ theorem fixAcc_add (F : Nat → Nat) (P0 k : Nat) :
     rw [fixAcc_add F P0 k m]
 
 theorem fixAcc_first {F : Nat → Nat} {P0 m B : Nat} (h : Nat.beq (fixAcc F P0 m) B = true) :
-    fixAcc F P0 m = B := eq_of_beq h
+    fixAcc F P0 m = B := Nat.eq_of_beq_eq_true h
 
 theorem fixAcc_step {F : Nat → Nat} {P0 k m n A B : Nat} (hA : fixAcc F P0 k = A)
     (hB : Nat.beq (fxRest F P0 A k m) B = true) (hn : Nat.add k m = n) : fixAcc F P0 n = B := by
   subst hn
   rw [fixAcc_add, hA]
-  exact eq_of_beq hB
+  exact Nat.eq_of_beq_eq_true hB
 
 theorem fixS_of {F : Nat → Nat} {Q0 V : Nat} (h0 : Nat.beq (F (idPl19 (nat_lit 0))) Q0 = true)
     (h : fixAcc F Q0 (nat_lit 19) = V) : fixS F = V := by
   unfold fixS
-  rw [strictN_eq, eq_of_beq h0, h]
+  rw [KS.Ord.strictN_eqO, Nat.eq_of_beq_eq_true h0, h]
 
 @[expose] noncomputable def itG (G : Nat → Nat) (d S : Nat) : Nat :=
   Nat.rec (motive := fun _ => Nat) S (fun _ ih => strictN ih G) d
@@ -73,13 +69,13 @@ theorem itG_add (G : Nat → Nat) (S a : Nat) : ∀ b, itG G (Nat.add a b) S = i
     rw [itG_add G S a b]
 
 theorem itG_first {G : Nat → Nat} {S m B : Nat} (h : Nat.beq (itG G m S) B = true) : itG G m S = B :=
-  eq_of_beq h
+  Nat.eq_of_beq_eq_true h
 
 theorem itG_step {G : Nat → Nat} {S a b n A B : Nat} (hA : itG G a S = A)
     (hB : Nat.beq (itG G b A) B = true) (hn : Nat.add a b = n) : itG G n S = B := by
   subst hn
   rw [itG_add, hA]
-  exact eq_of_beq hB
+  exact Nat.eq_of_beq_eq_true hB
 
 open CFSG.KC.MonsterConv.Perm in
 @[expose] noncomputable def pkAcc (F : Nat → Nat) (P0 n : Nat) : Nat :=
@@ -111,23 +107,18 @@ theorem pkAcc_add (F : Nat → Nat) (P0 k : Nat) :
     rw [pkAcc_add F P0 k m]
 
 theorem pkAcc_first {F : Nat → Nat} {P0 m B : Nat} (h : Nat.beq (pkAcc F P0 m) B = true) :
-    pkAcc F P0 m = B := eq_of_beq h
+    pkAcc F P0 m = B := Nat.eq_of_beq_eq_true h
 
 theorem pkAcc_step {F : Nat → Nat} {P0 k m n A B : Nat} (hA : pkAcc F P0 k = A)
     (hB : Nat.beq (pkRest F P0 A k m) B = true) (hn : Nat.add k m = n) : pkAcc F P0 n = B := by
   subst hn
   rw [pkAcc_add, hA]
-  exact eq_of_beq hB
+  exact Nat.eq_of_beq_eq_true hB
 
 theorem pk19_of {NW : Nat → Nat → Nat} {NT : Nat → Nat} {cs : List Nat} {Q0 V : Nat}
     (h0 : Nat.beq (Fi24ThreeO.wkC NW NT cs (idPl19 (nat_lit 0))) Q0 = true)
     (h : pkAcc (Fi24ThreeO.wkC NW NT cs) Q0 (nat_lit 18) = V) : Fi24ThreeO.pk19 NW NT cs = V := by
-  rw [pk19_eq, strictN_eq, eq_of_beq h0, h]
-
-theorem letB_eq (v : Nat) (k : Nat → Bool) : CFSG.KC.LceS.letB v k = k v := by cases v <;> rfl
-
-theorem andB_of {a b : Bool} (ha : a = true) (hb : b = true) : andB a b = true := by
-  rw [ha, hb]; rfl
+  rw [pk19_eq, KS.Ord.strictN_eqO, Nat.eq_of_beq_eq_true h0, h]
 
 theorem covW_of {NW : Nat → Nat → Nat} {NT : Nat → Nat} {ws : List (List Nat)} {d S F T : Nat}
     (hT : itG (Fi24ThreeO.stepW NW NT ws) d S = T)
@@ -163,7 +154,7 @@ set_option simprocs false in
 theorem bitN_eq_bitC : Fi24ThreeO.bitN = bitC := by
   funext n i
   unfold Fi24ThreeO.bitN bitC chunkC
-  rw [strictN_eq]
+  rw [KS.Ord.strictN_eqO]
   change n >>> i &&& (2 ^ 1 - 1) =
     ((n >>> ((i >>> 12) <<< 12)) &&& (2 ^ 4096 - 1)) >>> (i &&& (2 ^ 12 - 1)) &&& (2 ^ 1 - 1)
   have hq : (i >>> 12) <<< 12 = i / 4096 * 4096 := by

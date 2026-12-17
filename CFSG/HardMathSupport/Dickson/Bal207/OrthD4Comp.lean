@@ -9,6 +9,9 @@ import CFSG.HardMathSupport.Dickson.Bal207.OrthEightBasic
 import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentA6ClOmegaPlus
 import CFSG.LargeExtraspecial.A2ModOrd
 public import CFSG.HardMathSupport.Dickson.Bal207.OrthD4Loc
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -31,11 +34,11 @@ theorem factorization_two_ordD_two {n : ℕ} (hn : 1 ≤ n) :
       Nat.Even.sub_odd Nat.one_le_two_pow
         ((Nat.even_pow' (by have := (Finset.mem_Icc.mp hi).1; omega)).mpr even_two) odd_one
   have hE : Even (2 ^ n : ℕ) := (Nat.even_pow' (by omega)).mpr even_two
-  refine ⟨factorization_two_of_eq
+  refine ⟨RankThree.GF2n.Smith81.factorization_two_eq_of_odd
       (u := (2 ^ n - 1) * ∏ i ∈ Finset.Icc 1 (n - 1), (2 ^ (2 * i) - 1))
       (by rw [CFSG.LargeExtraspecial.A2Mod.Ord.ordD_two_eq hn, mul_assoc])
       ((Nat.Even.sub_odd Nat.one_le_two_pow hE odd_one).mul hP),
-    factorization_two_of_eq
+    RankThree.GF2n.Smith81.factorization_two_eq_of_odd
       (u := (2 ^ n + 1) * ∏ i ∈ Finset.Icc 1 (n - 1), (2 ^ (2 * i) - 1))
       (by rw [CFSG.LargeExtraspecial.A2Mod.Ord.ordTwistedD_two_eq hn, mul_assoc])
       (hE.add_one.mul hP)⟩
@@ -48,17 +51,6 @@ theorem mul_sub_one_ne_thirty_six (n : ℕ) : n * (n - 1) ≠ 36 := by
     have : 8 * 7 ≤ n * (n - 1) := Nat.mul_le_mul hge (by omega)
     omega
   interval_cases n <;> omega
-
-theorem center_eq_bot_of_mulEquiv_of_eq_bot {G H : Type*} [Group G] [Group H] (E : G ≃* H)
-    (h : Subgroup.center H = ⊥) : Subgroup.center G = ⊥ := by
-  rw [eq_bot_iff]
-  intro z hz
-  have h1 : E z ∈ Subgroup.center H := Subgroup.mem_center_iff.mpr fun y => by
-    obtain ⟨w, rfl⟩ := E.surjective y
-    rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hz w]
-  rw [h, Subgroup.mem_bot] at h1
-  rw [Subgroup.mem_bot]
-  exact E.injective (h1.trans (map_one E).symm)
 
 theorem exists_centerQuot_mulEquiv {J P : Type*} [Group J] [Group P] (φ : J →* P)
     (hs : Function.Surjective φ) (hk : φ.ker ≤ Subgroup.center J)
@@ -162,7 +154,7 @@ theorem semilinD4EightAut_of_inner {G : ∀ (S : Type) [Group S], MulAut S → P
   have hS := CFSG.RankThree.PartOne.KCOrthogonalD4.conj_injective_projOrthDerived Q hQ hT
   have hat : uniAut e ⟨a, hBK haB⟩ = MulAut.conj (e s) := by
     show MulAut.congr e (actHom K ⟨a, hBK haB⟩) = _
-    rw [hs, mulAut_congr_conj]
+    rw [hs, congr_conj_eq]
   have hβ3 := OrthFC.uniAut_pow_three ctx.scp hBK e haB
   have hβ1 := OrthFC.uniAut_ne_one ctx e haA ha1
   have ht3 : (e s) ^ 3 = 1 := by
@@ -174,7 +166,7 @@ theorem semilinD4EightAut_of_inner {G : ∀ (S : Type) [Group S], MulAut S → P
   have hlay : PerfectInLayer (MulAut.conj (e s)) :=
     LieSemisimple.perfectInLayer_of_congr e.symm _
       (by
-        rw [mulAut_congr_conj, MulEquiv.symm_apply_apply]
+        rw [congr_conj_eq, MulEquiv.symm_apply_apply]
         exact LieSemisimple.perfectInLayer_conj_omega (Or.inr ht) hM Nat.prime_three
           (by norm_num) (by norm_num) s hs3)
   obtain ⟨x, hx, hx3⟩ := exists_lift_orderOf_three hQ (orderOf_eq_prime ht3 ht1)
@@ -183,7 +175,7 @@ theorem semilinD4EightAut_of_inner {G : ∀ (S : Type) [Group S], MulAut S → P
     rw [hat', hx]
     exact hlay
   obtain ⟨hcomp, hJc', -⟩ := uni_component e Nat.prime_three hKq hZ (hBK haB) hlay' hJ
-  rw [hat', fixSubgroup_conj_eq_centralizer] at hJc'
+  rw [hat', Solomon.Coordinator.b3Lie_fixSubgroup_conj] at hJc'
   obtain ⟨eq⟩ := FirstClaim.nonempty_centerQuot_of_image e hJK hcomp.2.2.1 (MulEquiv.refl _)
   have hcard : Nat.card (↥((J.comap K.subtype).map (uniMap e)) ⧸
       Subgroup.center ↥((J.comap K.subtype).map (uniMap e))) = ordD 4 8 := by
@@ -204,7 +196,7 @@ theorem semilinD4EightAut_of_inner {G : ∀ (S : Type) [Group S], MulAut S → P
     (exists_threeSingular_of_dim _ hWn (m := 4) (by norm_num) (by rw [hW8]))
   have hZP : Subgroup.center
       ↥(fixedComponentImage Q (x : (Fin (2 * n) → F) ≃ₗ[F] (Fin (2 * n) → F))) = ⊥ :=
-    center_eq_bot_of_mulEquiv_of_eq_bot ((fixRho hQ hxo).symm.trans (fixRestr hxo)) hZW
+    GorensteinWalter.center_eq_bot_of_mulEquiv ((fixRho hQ hxo).symm.trans (fixRestr hxo)) hZW
   have hk : ((MulEquiv.subgroupCongr hψ).toMonoidHom.comp (uniRestr e hJK)).ker ≤
       Subgroup.center ↥J := fun j hj => by
     have h0 : (MulEquiv.subgroupCongr hψ) (uniRestr e hJK j) = 1 := MonoidHom.mem_ker.mp hj

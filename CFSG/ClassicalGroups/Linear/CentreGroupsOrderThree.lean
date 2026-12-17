@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalGroups.Linear.CentreGroups
+import CFSG.Mathlib.Data.Matrix.Basic
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -35,8 +37,8 @@ theorem mulVec_transv_mul_transv {n : ℕ} {K : Type} [Field K] {c c' a a' : Fin
     (h2 : a ⬝ᵥ c' = 1) (y : Fin n → K) :
     ((1 + vecMulVec c a) * (1 + vecMulVec c' a')) *ᵥ y =
       y + (a' ⬝ᵥ y) • c' + ((a ⬝ᵥ y) + (a' ⬝ᵥ y)) • c := by
-  rw [← Matrix.mulVec_mulVec, CFSG.LargeExtraspecial.S4.one_add_vecMulVec_mulVec c a,
-    CFSG.LargeExtraspecial.S4.one_add_vecMulVec_mulVec c' a' y, dotProduct_add, dotProduct_smul,
+  rw [← Matrix.mulVec_mulVec, mulVec_one_add_vecMulVec c a,
+    mulVec_one_add_vecMulVec c' a' y, dotProduct_add, dotProduct_smul,
     h2, smul_eq_mul, mul_one]
 
 theorem pow_three_eq_one_of_transv {n : ℕ} {K : Type} [Field K] [CharP K 2]
@@ -59,7 +61,7 @@ theorem pow_three_eq_one_of_transv {n : ℕ} {K : Type} [Field K] [CharP K 2]
   apply Matrix.toLin'.injective
   apply LinearMap.ext
   intro x
-  simp only [Matrix.toLin'_apply, Matrix.one_mulVec]
+  simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.one_mulVec]
   rw [pow_three, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
   exact hcube x
 

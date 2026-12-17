@@ -4,6 +4,12 @@ public import CFSG.GH74.Generic.BProg.B3.Obs
 public import CFSG.GH74.Generic.BProg.B3.Lemma212Aux
 public import CFSG.GH74.Generic.BProg.B1.PilotS4
 public import CFSG.GH74.Generic.BProg.B2.TwoA7Geo
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.ClassicalInvolution.LBalance.Main
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -41,9 +47,6 @@ open CFSG.ComponentClassification
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem pLayerOf_self {X K : Subgroup G} (hK : IsPCompIn 2 X K) : pLayerOf 2 K = K :=
-  le_antisymm (sSup_le fun _ hL => hL.1) (le_sSup (Lemma212Aux.isPCompIn_of_le hK le_rfl hK.1))
-
 theorem exists_mem_pLayerOf_of_split {K E : Subgroup G} {e : G} {n : ℕ}
     (hsplit : ∀ u : ↥K ⧸ pPrimeCore 2 ↥K, orderOf u = 2 →
       ∃ L : Subgroup (↥K ⧸ pPrimeCore 2 ↥K),
@@ -80,7 +83,7 @@ theorem exists_mem_pLayerOf_of_split {K E : Subgroup G} {e : G} {n : ℕ}
       rw [Subgroup.card_top, Nat.card_zpowers,
         orderOf_eq_prime (by rw [pow_two]; exact heEsq) heE1, hE4] at h2
       omega
-    obtain ⟨f₀, -, hf₀⟩ := IsConcreteLE.not_le_iff_exists.1 hle
+    obtain ⟨f₀, -, hf₀⟩ := not_le_iff_exists_mem_notMem.1 hle
     exact ⟨f₀, fun h => hf₀ (h ▸ one_mem _), fun h => hf₀ (h ▸ mem_zpowers eE)⟩
   have hφf₀ : φ f₀ ∈ centralizer ({φ eE} : Set (↥K ⧸ N)) :=
     Subgroup.mem_centralizer_singleton_iff.2 (by
@@ -130,7 +133,7 @@ theorem exists_mem_pLayerOf_of_split {K E : Subgroup G} {e : G} {n : ℕ}
       rw [map_zpow]
       exact (Commute.zpow_left hcy k).eq
     obtain ⟨g, hgψ, hgc⟩ := B1.centralizer_quotient_of_pGroup N hNodd
-      (B1.isPGroup_two_zpowers_of_orderOf hordK) hy'
+      (isPGroup_zpowers_of_orderOf_two hordK) hy'
     have hge : (⟨e, hEK heE⟩ : ↥K) * g = g * ⟨e, hEK heE⟩ := hgc _ (mem_zpowers _)
     have hgW : (g : G) ∈ W := ⟨g.2, Subgroup.mem_centralizer_singleton_iff.2
       (congrArg Subtype.val hge).symm⟩
@@ -196,8 +199,8 @@ theorem pLayerOf_le_of_balance (hx : orderOf x = 2) (hK : IsPCompIn 2 (centraliz
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hxa : x ∈ centralizer ({a} : Set G) := TwoThin.mem_centralizer_symm hax
   have hU : zpowers x ≤ centralizer ({a} : Set G) := Subgroup.zpowers_le.2 hxa
-  have h1 := B2.SD.TwoA7Geo.pLayerOf_inf_centralizer_le_two hU
-    (B1.isPGroup_two_zpowers_of_orderOf hx)
+  have h1 := Stage2.Signalizer.L52Two.I1.pLayerOf_inf_centralizer_le hU
+    (isPGroup_zpowers_of_orderOf_two hx)
   have hcen : centralizer ({a} : Set G) ⊓ centralizer ((zpowers x : Subgroup G) : Set G) =
       centralizer ({x} : Set G) ⊓ centralizer ({a} : Set G) := by
     ext g
@@ -257,11 +260,11 @@ theorem lemma212a_s45
     have hgx : g * x = x * g := Subgroup.mem_centralizer_singleton_iff.1 (hKx (hEK hg))
     exact (Commute.zpow_right (show Commute g x from hgx) k).eq
   have haA : a ∈ E ⊔ zpowers x := hAE ▸ hc.a_mem
-  obtain ⟨e, heE, z, hz, hae⟩ := mem_sup_of_commute hcommEx haA
+  obtain ⟨e, heE, z, hz, hae⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcommEx haA
   have hkey : ∃ f ∈ A, f ≠ 1 ∧ f ≠ a ∧ f ∈ pLayerOf 2 (K ⊓ centralizer ({a} : Set G)) := by
     by_cases he1 : e = 1
     · have hax : a = x := by
-        rcases mem_zpowers_of_two hx hz with hz1 | hz1
+        rcases ProperTwoGeneratedCore.involution_zpowers_elements hx hz with hz1 | hz1
         · exact absurd (by rw [hae, he1, hz1, mul_one]) ha1
         · rw [hae, he1, hz1, one_mul]
       obtain ⟨f, hfE, hf1⟩ : ∃ f ∈ E, f ≠ 1 := by
@@ -271,10 +274,10 @@ theorem lemma212a_s45
         rw [hbot, Subgroup.card_bot] at hE4
         omega
       refine ⟨f, hAE ▸ Subgroup.mem_sup_left hfE, hf1, fun h => hxE (hax ▸ h ▸ hfE), ?_⟩
-      rw [hax, inf_eq_left.2 hKx, pLayerOf_self hK]
+      rw [hax, inf_eq_left.2 hKx, C3.Layer1.PumpH1.pLayerOf_self hK]
       exact hEK hfE
     · obtain ⟨f, hfE, hf1, hfe, hfI⟩ := exists_mem_pLayerOf_of_split hsplit hEK hEel hE4 heE he1
-      rcases mem_zpowers_of_two hx hz with hz1 | hz1
+      rcases ProperTwoGeneratedCore.involution_zpowers_elements hx hz with hz1 | hz1
       · have hae' : a = e := by rw [hae, hz1, mul_one]
         refine ⟨f, hAE ▸ Subgroup.mem_sup_left hfE, hf1, hae' ▸ hfe, ?_⟩
         rw [hae']
@@ -297,7 +300,7 @@ theorem lemma212a_s45
   have hbal := pLayerOf_le_of_balance hx hK (hAx hc.a_mem)
   have hII : pLayerOf 2 (K ⊓ centralizer ({a} : Set G)) ⊓ centralizer ({a} : Set G) =
       pLayerOf 2 (K ⊓ centralizer ({a} : Set G)) :=
-    inf_eq_left.2 ((TwoThin.pLayerOf_le 2 _).trans inf_le_right)
+    inf_eq_left.2 ((Stage2.Local.P27.pLayerOf_le_P27 2 _).trans inf_le_right)
   have hpp : pLayerOf 2 (pLayerOf 2 (K ⊓ centralizer ({a} : Set G)) ⊓ centralizer ({a} : Set G)) =
       pLayerOf 2 (K ⊓ centralizer ({a} : Set G)) := by
     rw [hII]

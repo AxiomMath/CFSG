@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGDepED4LowDefs
 public import CFSG.LocalAnalysis.StandardType.GGDepASmallNat
 public import Certificates.Data.DepED4Low
+import CFSG.Shared.LocalAnalysis.StandardType.GGDepASmallNat
 
 public section
 
@@ -23,31 +24,6 @@ noncomputable abbrev ggDepELNRflOf (q : GGDepANPair) :
 
 @[expose] def ggDepELNNews (news : List GGDepANPair) : Set (GGDepAE 3 6 × GGDepAE 3 6) :=
   {t | ∃ q ∈ news, t = (ggDepELToZ q.1, ggDepELToZ q.2)}
-
-private lemma l05nTT_toZ_add {p N : ℕ} [Fact p.Prime] {a b : List ℕ}
-    (ha : a.length = N) (hb : b.length = N) :
-    ggDepANToZ p N (ggTWNAdd p a b) = ggDepANToZ p N a + ggDepANToZ p N b := by
-  funext j
-  have hj : j.val < N := j.isLt
-  have hja : j.val < a.length := by rw [ha]; exact hj
-  have hjb : j.val < b.length := by rw [hb]; exact hj
-  have hjl : j.val < (a.zipWith (fun x y => (x + y) % p) b).length := by
-    rw [List.length_zipWith, ha, hb, min_self]; exact hj
-  simp only [ggDepANToZ, ggTWNAdd, Pi.add_apply]
-  rw [List.getD_eq_getElem (l := a.zipWith (fun x y => (x + y) % p) b) (d := 0)
-      (n := j.val) hjl,
-    List.getD_eq_getElem (l := a) (d := 0) (n := j.val) hja,
-    List.getD_eq_getElem (l := b) (d := 0) (n := j.val) hjb,
-    List.getElem_zipWith, ZMod.natCast_mod, Nat.cast_add]
-
-private lemma l05nTT_toZ_refl {p N : ℕ} [Fact p.Prime] {q : GGDepANPair} {v : List ℕ}
-    (hq1 : q.1.length = N) (hq2 : q.2.length = N) (hv : v.length = N) :
-    ggDepANToZ p N (ggTWNRefl p q v) =
-      ggDepARefl (ggDepANToZ p N q.1) (ggDepANToZ p N q.2) (ggDepANToZ p N v) := by
-  unfold ggTWNRefl
-  rw [l05nNC_toZ_sub hv (l05nNC_smul_length hq1), l05nNC_toZ_smul hq1,
-    ggDepANDot_cast q.2 v hq2 hv]
-  rw [l05nNC_refl_apply]
 
 private lemma l05nTT_valid_of_dot {q : GGDepANPair} (hq1 : q.1.length = 6)
     (hq2 : q.2.length = 6) (h : ggDepAdot (ggDepELToZ q.2) (ggDepELToZ q.1) = 2) :
@@ -108,7 +84,7 @@ theorem ggDepELToZ_smul {a : List ℕ} (ha : a.length = 6) (k : ℕ) :
 theorem ggDepELToZ_add {a b : List ℕ} (ha : a.length = 6) (hb : b.length = 6) :
     ggDepELToZ (ggTWNAdd 3 a b) = ggDepELToZ a + ggDepELToZ b := by
   have : Fact (Nat.Prime 3) := ⟨by decide⟩
-  exact l05nTT_toZ_add (p := 3) (N := 6) ha hb
+  exact TWLK.kHK_toZ_add (p := 3) (N := 6) ha hb
 
 theorem ggDepELDot_cast {a b : List ℕ} (ha : a.length = 6) (hb : b.length = 6) :
     ((ggDepANDot 3 a b : ℕ) : ZMod 3) = ggDepAdot (ggDepELToZ a) (ggDepELToZ b) := by
@@ -120,7 +96,7 @@ theorem ggDepELToZ_refl {q : GGDepANPair} {v : List ℕ} (hq1 : q.1.length = 6)
     ggDepELToZ (ggTWNRefl 3 q v) =
       ggDepARefl (ggDepELToZ q.1) (ggDepELToZ q.2) (ggDepELToZ v) := by
   have : Fact (Nat.Prime 3) := ⟨by decide⟩
-  exact l05nTT_toZ_refl (p := 3) (N := 6) hq1 hq2 hv
+  exact l05nLM_toZ_refl (p := 3) (d := 6) hq1 hq2 hv
 
 theorem ggDepELNValid_dot {q : GGDepANPair} (hq : GGDepELNValid q) :
     ggDepAdot (ggDepELToZ q.2) (ggDepELToZ q.1) = 2 := by
@@ -155,3 +131,53 @@ theorem ggDepELNConj_rfl {q g : GGDepANPair} (hq : GGDepELNValid q) (hg : GGDepE
 end CFSG.StandardType
 
 end
+
+namespace CFSG.StandardType.DELK
+open CFSG.StandardType
+open Certificates.TwoDepSmall
+open Certificates.DepASmall
+
+public lemma dkHH_foldr_length (og : List GGDepANPair) (ow : List ℕ) (v0 : List ℕ)
+    (hL : ∀ q ∈ og, q.1.length = 6) (how : ∀ k ∈ ow, k < og.length)
+    (hv0 : v0.length = 6) :
+    (ow.foldr (fun k acc => ggTWNRefl 3 (og.getD k ([], [])) acc) v0).length = 6 := by
+  induction ow with
+  | nil => simpa using hv0
+  | cons k ow ih =>
+      rw [List.foldr_cons]
+      exact ggDepELRefl_length (hL _ (kHK_getD_og og ([], []) (how k (List.mem_cons_self ..))))
+        (ih (fun k' hk' => how k' (List.mem_cons_of_mem k hk')))
+
+end CFSG.StandardType.DELK
+
+namespace CFSG.StandardType.DELK
+open Certificates.DepED4Low
+open Certificates.DepASmall
+
+public lemma dkHH_news_mem {news : List GGDepANPair} {q : GGDepANPair}
+    (hq : q ∈ news) : q ∈ ggDepELNOGens news :=
+  List.mem_append.mpr (Or.inr hq)
+
+end CFSG.StandardType.DELK
+
+namespace CFSG.StandardType.DELK
+open CFSG.StandardType
+open Certificates.DepASmall
+
+public lemma dkHH_isRefl {q : GGDepANPair} (hq : GGDepELNValid q) :
+    GGDepELIsRefl (ggDepELNRflOf q) := by
+  refine ⟨ggDepELToZ q.1, ggDepELToZ q.2, ?_, rfl⟩
+  exact ggDepELNValid_dot hq
+
+end CFSG.StandardType.DELK
+
+namespace CFSG.StandardType.DELK
+open CFSG.StandardType
+open Certificates.DepED4Low
+open Certificates.DepASmall
+
+public lemma dkHH_news_mem_fst {news : List GGDepANPair} {q : GGDepANPair}
+    (hq : q ∈ news) : q.1 ∈ (ggDepELNOGens news).map (·.1) :=
+  List.mem_map.mpr ⟨q, dkHH_news_mem hq, rfl⟩
+
+end CFSG.StandardType.DELK

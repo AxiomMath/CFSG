@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartOne.KFOUT3.KtySUCls
 public import CFSG.RankThree.PartOne.KFOUT3.KtySUQuot
 public import CFSG.RankThree.PartOne.KC.EvenSymplecticFourRootAxisModule
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_2
 
 public section
 
@@ -230,12 +233,6 @@ theorem betaA_rho (hn : n = 4 ∨ n = 5) (hc : D8Comb n) (σ : K ≃+* K) {a : K
   fin_cases b <;> fin_cases c <;>
     simp [eA, rhoGL_val, rhoMat, cls_zero, cls_one hc, rhoEnt]
 
-omit [Finite K] [CharP K 2] in
-theorem det_toGL (A : Matrix.SpecialLinearGroup (Fin 2) K) :
-    Matrix.GeneralLinearGroup.det (Matrix.SpecialLinearGroup.toGL A) = 1 := by
-  apply Units.ext
-  simp
-
 theorem conj_rho_mem (hn : n = 4 ∨ n = 5) (hc : D8Comb n) (σ : K ≃+* K) (hσ : ∀ x, σ (σ x) = x)
     (h4 : 4 ≤ Nat.card K) {a : Kˣ} (ha1 : a ≠ 1) (ha2 : a⁻¹ ≠ a) {x : GL (Fin n) K}
     (hxSU : x ∈ SU σ n) (hx : x * diagU (dvecN n a a) = diagU (dvecN n a a) * x)
@@ -287,15 +284,6 @@ theorem conj_rho_mem (hn : n = 4 ∨ n = 5) (hc : D8Comb n) (σ : K ≃+* K) (h�
   rw [inv_mul_eq_one] at this
   exact this.symm
 
-theorem card_sl2 (F : Type) [Field F] [Finite F] :
-    Nat.card (Matrix.SpecialLinearGroup (Fin 2) F) = Nat.card F * (Nat.card F ^ 2 - 1) := by
-  let := Fintype.ofFinite F
-  have hq : 1 < Fintype.card F := Fintype.one_lt_card
-  rw [Matrix.card_SL_field, Fin.prod_univ_two, Fin.val_zero, Fin.val_one, pow_zero, pow_one,
-    Nat.card_eq_fintype_card, show Fintype.card F ^ 2 - Fintype.card F =
-      Fintype.card F * (Fintype.card F - 1) by rw [Nat.mul_sub_one, sq], ← mul_assoc,
-    Nat.mul_div_cancel _ (by omega), mul_comm]
-
 omit [Finite K] [CharP K 2] in
 theorem rhoMat_eA (hc : D8Comb n) (σ : K ≃+* K) (A : Matrix (Fin 2) (Fin 2) K) (b c : Fin 2) :
     rhoMat n σ A (eA n b) (eA n c) = A b c := by
@@ -335,7 +323,7 @@ theorem big_su (hn : n = 4 ∨ n = 5) (hc : D8Comb n) (σ : K ≃+* K) (hσ : �
   let ρ := rhoSU hn hc σ hσ h4
   let e : Matrix.SpecialLinearGroup (Fin 2) K ≃* ρ.range := MonoidHom.ofInjective hinj
   have hcard : Nat.card ρ.range = Nat.card K * (Nat.card K ^ 2 - 1) := by
-    rw [← Nat.card_congr e.toEquiv, card_sl2]
+    rw [← Nat.card_congr e.toEquiv, LocalAnalysis.WeakClosure81.CfgLemmaQ.card_specialLinearGroup_two]
   have : Fact p.Prime := ⟨hp⟩
   refine ⟨ρ.range, Group.IsPerfect.range ρ, e.symm.isSimpleGroup, ?_, ?_, ?_, hcard⟩
   · obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' p (hcard ▸ hpd)

@@ -20,13 +20,6 @@ open Matrix LinearFlag
 
 variable {F : Type} [Field F]
 
-theorem single_zero_mem_flagSpace_one : (Pi.single 0 (1 : F) : Fin 3 → F) ∈ flagSpace 3 F 1 := by
-  rw [mem_flagSpace]
-  intro j hj
-  rw [Pi.single_apply, ite_eq_right_iff]
-  rintro rfl
-  simp at hj
-
 theorem isCoatom_stabilizer_of_finrank_eq_two {k : Submodule F (Fin 3 → F)}
     (hk : Module.finrank F k = 2) : IsCoatom (stabilizer k) := by
   obtain ⟨g, hg⟩ := exists_map_flagSpace_eq k
@@ -84,10 +77,10 @@ theorem exists_mem_stabilizer_mulVec_eq {k : Submodule F (Fin 3 → F)}
     simp [he₀] at this
   have hge : ((g : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ e₀ ∈ F ∙ v := by
     rw [← hg1]
-    exact ⟨e₀, single_zero_mem_flagSpace_one, rfl⟩
+    exact ⟨e₀, ASVolI.burnsideF45_single_mem_flag_one, rfl⟩
   have hge' : ((g' : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ e₀ ∈ F ∙ w := by
     rw [← hg1']
-    exact ⟨e₀, single_zero_mem_flagSpace_one, rfl⟩
+    exact ⟨e₀, ASVolI.burnsideF45_single_mem_flag_one, rfl⟩
   obtain ⟨a, ha⟩ := Submodule.mem_span_singleton.mp hge
   obtain ⟨b, hb⟩ := Submodule.mem_span_singleton.mp hge'
   have hinj : ∀ (x : SL3 F) (y : Fin 3 → F),
@@ -265,7 +258,7 @@ theorem commutator_uloc_le_usup (hC : CentHyp (puAmalgam h.le))
   obtain ⟨ψ, -, hψ⟩ := exists_natural_Uloc h hφ hμ
   obtain ⟨n, hn⟩ := hφ.1
   have hFn : Nat.card F = 2 ^ n := by rw [Nat.card_eq_fintype_card, hn]
-  have : CharP F 2 := FFC.charP_two_of_card_pow hFn
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hFn
   have hk2 := finrank_commN_qv h hφ hC hb hμ hμσ hψ
   have hkfix := commN_le_fixN_of_le_centralizer h hφ hμ hμσ hψ hXs hle
   have hP : IsPGroup 2 ↥(natImage ψ X) := by

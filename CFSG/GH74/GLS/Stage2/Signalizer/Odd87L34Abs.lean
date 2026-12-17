@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87L34Facts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -81,12 +84,12 @@ theorem l34Concl_of_mulEquiv {Y Y' : Type} [Group Y] [Finite Y] [Group Y'] [Fini
     rw [Transport.map_sup, hin]
   have hJ : (innSub Y ⊓ centralizer ({α} : Set (MulAut Y))).map Φ.toMonoidHom =
       innSub Y' ⊓ centralizer ({Φ α} : Set (MulAut Y')) := by
-    rw [Transport.map_inf, hin, Transport.map_centralizer_singleton]
+    rw [map_equiv_inf, hin, map_centralizer_singleton_eq]
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · rw [← Subgroup.card_map_of_injective hinj]
     exact c1
   · apply (Subgroup.map_eq_bot_iff_of_injective _ hinj).1
-    rw [Transport.map_inf, hin]
+    rw [map_equiv_inf, hin]
     exact c2
   · intro hmem
     apply c3
@@ -95,13 +98,13 @@ theorem l34Concl_of_mulEquiv {Y Y' : Type} [Group Y] [Finite Y] [Group Y'] [Fini
     exact this
   · exact Transport.isPGL3Four_of_mulEquiv (Transport.subEquiv Φ hsup).symm c4
   · apply Subgroup.map_injective hinj
-    rw [Transport.map_inf, Transport.map_inf, hin, Transport.map_centralizer_singleton,
-      Transport.map_centralizer]
+    rw [map_equiv_inf, map_equiv_inf, hin, map_centralizer_singleton_eq,
+      map_centralizer_of_equiv]
     exact c5
-  · exact Transport.isL2_of_mulEquiv (Transport.subEquiv Φ hJ).symm c6
+  · exact Local.P27.QId.isL2_of_mulEquiv (Transport.subEquiv Φ hJ).symm c6
   · apply Subgroup.map_injective hinj
-    rw [Transport.map_inf, Transport.map_sup, Transport.map_sup, Transport.map_sup,
-      Transport.map_zpowers, hin, Transport.map_centralizer, hJ]
+    rw [map_equiv_inf, Transport.map_sup, Transport.map_sup, Transport.map_sup,
+      map_zpowers_mulEquiv, hin, map_centralizer_of_equiv, hJ]
     exact c7
 
 end CFSG.GH74.GLS.Stage2.Signalizer.Odd87

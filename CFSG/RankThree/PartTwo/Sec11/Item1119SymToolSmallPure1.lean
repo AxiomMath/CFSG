@@ -38,21 +38,11 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec11.Item1119Sym
-
-theorem aux_SmallPure1_pow_mod3 {G : Type*} [Group G] (w : G) (hw : w ^ 3 = 1) (n : ℕ) :
-    w ^ n = w ^ (n % 3) := by
-  conv_lhs => rw [← Nat.div_add_mod n 3, pow_add, pow_mul, hw, one_pow, one_mul]
-
-theorem aux_SmallPure1_zpow_mod3 {G : Type*} [Group G] (d : G) (hd : d ^ 3 = 1) (k : ℤ) :
-    d ^ k = d ^ (k % 3) := by
-  have hk : d ^ k = d ^ (k % 3 + 3 * (k / 3)) := by
-    congr 1
-    omega
-  rw [hk, zpow_add, zpow_mul, zpow_ofNat, hd, one_zpow, mul_one]
 
 theorem aux_SmallPure1_closure_pair_subset {G : Type*} [Group G] (u v : G)
     (huv : Commute u v) (hu : u ^ 3 = 1) (hv : v ^ 3 = 1) :
@@ -76,16 +66,16 @@ theorem aux_SmallPure1_closure_pair_subset {G : Type*} [Group G] (u v : G)
     obtain ⟨k, l, hk, hl, rfl⟩ := hy
     refine ⟨(i + k) % 3, (j + l) % 3, Nat.mod_lt _ (by norm_num),
       Nat.mod_lt _ (by norm_num), ?_⟩
-    rw [key, aux_SmallPure1_pow_mod3 u hu (i + k), aux_SmallPure1_pow_mod3 v hv (j + l)]
+    rw [key, aux_TwoLines_pow_mod u hu (i + k), aux_TwoLines_pow_mod v hv (j + l)]
   | inv x _ hx =>
     obtain ⟨i, j, hi, hj, rfl⟩ := hx
     refine ⟨(2 * i) % 3, (2 * j) % 3, Nat.mod_lt _ (by norm_num),
       Nat.mod_lt _ (by norm_num), ?_⟩
     apply inv_eq_of_mul_eq_one_right
     have e1 : u ^ (i + (2 * i) % 3) = 1 := by
-      rw [aux_SmallPure1_pow_mod3 u hu, show (i + (2 * i) % 3) % 3 = 0 by omega, pow_zero]
+      rw [aux_TwoLines_pow_mod u hu, show (i + (2 * i) % 3) % 3 = 0 by omega, pow_zero]
     have e2 : v ^ (j + (2 * j) % 3) = 1 := by
-      rw [aux_SmallPure1_pow_mod3 v hv, show (j + (2 * j) % 3) % 3 = 0 by omega, pow_zero]
+      rw [aux_TwoLines_pow_mod v hv, show (j + (2 * j) % 3) % 3 = 0 by omega, pow_zero]
     rw [key, e1, e2, mul_one]
 
 theorem aux_SmallPure1_card_pair_le_nine {G : Type*} [Group G] (u v : G)
@@ -205,7 +195,7 @@ theorem independence_of_card {G : Type*} [Group G] [Finite G] (a c d : G)
     intro z hz hzd
     by_contra hz1
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hzd
-    have hmod := aux_SmallPure1_zpow_mod3 d hd3 k
+    have hmod := aux_GrOmega_zpow_mod d hd3 k
     have hk3 : k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2 := by omega
     rcases hk3 with h0 | h0 | h0
     · exact hz1 (by rw [← hk, hmod, h0, zpow_zero])

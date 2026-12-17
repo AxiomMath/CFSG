@@ -21,7 +21,7 @@ private theorem card_smul_finset_eq (g : S24) (S : Finset (Finset (Fin 24))) :
 private theorem isOctad_map_iff {g : S24} (hg : g ∈ M24g) (O : Finset (Fin 24)) :
     IsOctad (O.map g.toEmbedding) ↔ IsOctad O := by
   simp only [IsOctad, Finset.card_map, ← permAct_eY,
-    CFSG.Quasithin.H158N.permAct_mem_golay_iff hg]
+    RonanH143.permAct_mem_golay_iff hg]
 
 theorem isSextet_smul {g : S24} (hg : g ∈ M24g) {S : Finset (Finset (Fin 24))}
     (hS : IsSextet S) : IsSextet (g • S) := by

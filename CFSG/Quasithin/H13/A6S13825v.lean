@@ -87,9 +87,9 @@ theorem span_eq_top_of_commV {W : Type*} [CommGroup W] {X : Subgroup (MulAut W)}
     rw [e]
     exact (le_iSup₂ (f := fun (g : MulAut W) (_ : g ∈ X) =>
       (commV (Subgroup.zpowers a)).map g.toMonoidHom) g hg)
-      ⟨_, G6.mem_commV_of_mem (Subgroup.zpow_mem_zpowers a k) _, rfl⟩
+      ⟨_, AGLEmbeddingD2.GN.mem_commV_gen' (Subgroup.zpow_mem_zpowers a k) _, rfl⟩
   rw [eq_top_iff, ← h]
-  exact G6.commV_le_iff.2 fun x hx v => hle hx v
+  exact FixVLat.commV_le_iff.2 fun x hx v => hle hx v
 
 theorem sec_sq_eq_one {G : Type} [Group G] {U C : Subgroup G} [IsMulCommutative ↥U]
     (hU : ∀ u ∈ U, u ^ 2 = 1) (w : Sec (⊤ : Subgroup ↥U) (C.subgroupOf U)) : w ^ 2 = 1 := by
@@ -128,7 +128,7 @@ theorem commV_eq_top_of_commutator {K : Subgroup G} (hKH : K ≤ H)
       simp only [Subgroup.coe_inv, Subgroup.coe_mul, Setup.rho_apply_coe, commutatorElement_def]
       group
     rw [SetLike.mem_coe, Subgroup.mem_comap, e]
-    exact (commV _).inv_mem (G6.mem_commV_of_mem
+    exact (commV _).inv_mem (AGLEmbeddingD2.GN.mem_commV_gen'
       (Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.mpr hk)) _)
   rw [h] at hle
   obtain ⟨y, hy, hyu⟩ := hle hu
@@ -184,7 +184,7 @@ theorem natL4_of (hF : HypF91 T V L (fsuV1 T V) S.V3 H)
       (InternalSec.secMk ((fsuV1 T V).subgroupOf (conjClosure S.V3 H)))), fun y => ?_,
     fun u => ?_, fun x u v huv => ?_⟩
   ·
-    obtain ⟨x, hx⟩ := (sigmaH hH).rangeRestrict_surjective (π ⟨g, G64.mem_statedSL_zmod g⟩)
+    obtain ⟨x, hx⟩ := (sigmaH hH).rangeRestrict_surjective (π ⟨g, StatedAPI.mem_statedSL_zmod_two g⟩)
     refine ⟨x, ?_⟩
     simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, hx, hψπ, Subgroup.coe_subtype]
   ·
@@ -270,7 +270,7 @@ theorem lem13825One_of (h21 : Lem13821) (h16 : Lem13816) (h1376 : Lem1376Full)
       rw [← Subgroup.subgroupOf_sup hKH hTH, hKT, Subgroup.subgroupOf_self]
     rw [MonoidHom.range_eq_map, e1, Subgroup.map_sup]
   have hTH' : GT ≤ σ.range := Subgroup.map_le_range σ _
-  have hT2 : IsPGroup 2 ↥T := (isSylowTwoOf_of_quasithinIsSylowTwo S.h13.sylow hTH).2.1
+  have hT2 : IsPGroup 2 ↥T := (isSylowTwoOf_of_isSylowTwo S.h13.sylow hTH).2.1
   have hTp : IsPGroup 2 ↥GT := (hT2.of_equiv (Subgroup.subgroupOfEquivOfLe hTH).symm).map _
   have hZ : ∀ k ∈ GK, (∀ k' ∈ GK, k * k' = k' * k) → k = 1 := by
     intro k hk hcomm
@@ -302,7 +302,7 @@ theorem lem13825One_of (h21 : Lem13821) (h16 : Lem13816) (h1376 : Lem1376Full)
     CFSG.QuasithinUnique.Vol2Native.A312L.sl_isSimple_of_card_two (Nat.card_zmod 2) hn3
   have hcomm : commV GK = ⊤ := commV_eq_top_of_commutator hH hKH h21'.2.2.2
   have hspan : commV (conjClosure (Subgroup.zpowers (σ ⟨h, hh⟩)) σ.range) = ⊤ :=
-    eq_top_iff.mpr (hcomm ▸ G6.commV_mono
+    eq_top_iff.mpr (hcomm ▸ Mat.commV_mono_mat
       (le_classClosure_of_simple haH hKH' hKn e.isSimpleGroup haK))
   have hsq : CFSG.SectionRank.IsSQTKCat ↥H := by
     have : IsSimpleGroup G := S.h13.simple

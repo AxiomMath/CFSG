@@ -5,6 +5,7 @@ public import Certificates.Kernel.SporSch.Ru.C2253P
 public import CFSG.Certificates.Kernel.BfsPinUnpack
 public import Certificates.Data.RuInsp443
 public import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
 
 public section
 
@@ -15,9 +16,6 @@ namespace CertificateChecks.KernelRuInsp
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Prim CFSG.KS.Raw CFSG.KC.RuInsp CFSG.KC.BfsPin
   CFSG.Quasithin.KGC31.Ru CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Certificates.Native
   CFSG.Sporadic.RuSchreier CertificateChecks.KernelSporSch.RuG CertificateChecks.KernelSporSch.RuCe
-
-theorem strictB_eq' (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
 
 theorem g6A_5 : g6A[5]! = ruNs1A := rfl
 theorem G6_5 : G6 5 = Ns1 := rfl
@@ -132,7 +130,7 @@ theorem commA_unpack {p q : Nat} (hp : cn p = true) (hq : cn q = true) :
     have e : (compA 4060 (unpack 4060 12 p) (unpack 4060 12 q))[i]! =
         (compA 4060 (unpack 4060 12 q) (unpack 4060 12 p))[i]! := by
       rw [compA_unpack hp hq, compA_unpack hq hp, Nat.eq_of_beq_eq_true he]
-    rw [compA_get hi', compA_get hi'] at e
+    rw [KernelSpor.OddCore.compA_get hi', KernelSpor.OddCore.compA_get hi'] at e
     rw [e, beq_self_eq_true]
 
 theorem cK_eq : commutA ruKGensA[0]! xEA = unpack 4060 12 CK := by
@@ -176,7 +174,7 @@ theorem chkKxE_true : chkKxE () = true := by
   have hk' : k < 2 ^ 5 := List.mem_range.1 hk
   have hvk := (maskA_eq BVs cn_BVs k).2
   have h := hall k hk'
-  rw [strictB_eq'] at h
+  rw [CFSG.KS.PF.strictB_eqP] at h
   rw [commA_unpack hvk cn_CK]
   cases hc : Nat.beq (pcomp 4060 12 (mask 12) (maskL 4060 12 (mask 12) (pidn 4060 12) BVs k) CK)
       (pcomp 4060 12 (mask 12) CK (maskL 4060 12 (mask 12) (pidn 4060 12) BVs k))

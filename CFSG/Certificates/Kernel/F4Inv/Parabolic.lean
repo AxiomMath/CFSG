@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBF4TwoInputsParabolic
 public import CFSG.ClassicalInvolution.ModelFacts.PairFrameExcLevi
 public import CFSG.LocalAnalysis.StandardType.GGSixOddIndexF4RestLevi
 public import CFSG.RankThree.PartTwo.Sec21.FF81F4Syl2
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -112,32 +113,9 @@ theorem card_parabolic_12_lt :
     exact (h (show (3 : Fin 4) ≠ 0 by decide)).2 rfl
   exact Subgroup.card_lt_of_lt (lt_of_le_not_ge hle hne)
 
-theorem mem_sylow_of_commute {X : Type*} [Group X] {z : X}
-    (hz : ∀ g : X, Commute g z) (hzo : orderOf z = 2) (T : Sylow 2 X) : z ∈ T := by
-  have : (Subgroup.zpowers z).Normal := ⟨fun n hn g => by
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hn
-    rw [((hz g).zpow_right k).eq, mul_inv_cancel_right]
-    exact Subgroup.zpow_mem_zpowers z k⟩
-  have hP : IsPGroup 2 (Subgroup.zpowers z) := by
-    apply IsPGroup.of_card (n := 1)
-    rw [Nat.card_zpowers, pow_one, hzo]
-  exact hP.le_sylow_of_normal T (Subgroup.mem_zpowers z)
-
-theorem eq_of_card_four {G : Type*} [Finite G] (hG : Nat.card G = 4) {x y z w : G} (h1 : x ≠ y)
-    (h2 : x ≠ z) (h3 : x ≠ w) (h4 : y ≠ z) (h5 : y ≠ w) (h6 : z ≠ w) (a : G) :
-    a = x ∨ a = y ∨ a = z ∨ a = w := by
-  by_contra! h
-  obtain ⟨ha1, ha2, ha3, ha4⟩ := h
-  have hinj : Function.Injective (![x, y, z, w, a] : Fin 5 → G) := by
-    intro i j hij
-    fin_cases i <;> fin_cases j <;> simp_all [Ne.symm]
-  have := Nat.card_le_card_of_injective _ hinj
-  rw [hG, Nat.card_eq_fintype_card, Fintype.card_fin] at this
-  omega
-
 theorem factorization_cen : (2 ^ 24 * 3 ^ 4 * 5 * 7).factorization 2 = 24 := by
   have h : (2 ^ 24 * 3 ^ 4 * 5 * 7 : ℕ) = 2 ^ 24 * 2835 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
@@ -156,8 +134,8 @@ theorem center_Q₀_cases (a : ↥(Subgroup.center ↥Q₀)) :
     Subgroup.mem_center_iff.2 fun y => Subtype.ext (by
       change y.1 * zB' = zB' * y.1
       exact zB'_central y.2)
-  have h := eq_of_card_four card_center_Q₀ (x := (1 : ↥(Subgroup.center ↥Q₀)))
-    (y := ⟨_, ca⟩) (z := ⟨_, cb⟩) (w := ⟨_, mul_mem ca cb⟩) ?_ ?_ ?_ ?_ ?_ ?_ a
+  have h := eq_or_eq_or_eq_or_eq_of_card_four card_center_Q₀ (a := (1 : ↥(Subgroup.center ↥Q₀)))
+    (b := ⟨_, ca⟩) (c := ⟨_, cb⟩) (d := ⟨_, mul_mem ca cb⟩) ?_ ?_ ?_ ?_ ?_ ?_ a
   · rcases h with h | h | h | h
     · exact Or.inl (hval _ _ h)
     · exact Or.inr (Or.inl (hval _ _ h))

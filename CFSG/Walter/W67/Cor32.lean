@@ -6,6 +6,10 @@ import CFSG.Walter.W67.W2Lemma26B
 import CFSG.Walter.W67.Prop31
 public import CFSG.Walter.ReeOrder.JT.Section2
 public import CFSG.Walter.W67.Interface
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -17,7 +21,7 @@ variable {G : Type} [Group G] [Finite G]
 
 theorem Frame.H_le_normalizer_F {h : Hyp G} (fr : Frame h) :
     h.H ≤ Subgroup.normalizer (h.F : Set G) :=
-  fun _ hy => JT.mem_normalizer_of_conj_mem fun _ hx => fr.conj_mem_F hy hx
+  fun _ hy => CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun _ hx => fr.conj_mem_F hy hx
 
 theorem exists_sylow_le_of_mem {p : ℕ} [Fact p.Prime] {M : Subgroup G} (P : Sylow p G)
     (hPM : (P : Subgroup G) ≤ M) {u : G} (huM : u ∈ M) {k : ℕ} (hu : orderOf u = p ^ k) :
@@ -158,7 +162,7 @@ theorem cor_3_2 :
   obtain ⟨hLN, hLn⟩ := hL.normal
   set M := Subgroup.normalizer (m.F : Set G)
   have hNF : M = L ⊔ fr.E := hL.normalizer_eq le_rfl
-  have hMNL : M ≤ Subgroup.normalizer (L : Set G) := le_normalizer_of_normal_subgroupOf hLN hLn
+  have hMNL : M ≤ Subgroup.normalizer (L : Set G) := normalizer_of_normal_subgroupOf hLN hLn
   have hHM : m.H ≤ M := fr.H_le_normalizer_F
   have hEM : fr.E ≤ M := fr.E_le_H.trans hHM
   have hFM : m.F ≤ M := Subgroup.le_normalizer
@@ -175,7 +179,7 @@ theorem cor_3_2 :
     apply m.not_case2
     have hLG : L.Normal := ⟨fun x hx g =>
       (Subgroup.mem_normalizer_iff.mp (hMNL (htop ▸ Subgroup.mem_top g)) x).mp hx⟩
-    have hc := card_sup_mul_card_inf_of_le_normalizer hELN
+    have hc := GroupTheory.card_sup_mul_card_inf_of_normalizes hELN
     rw [← hNF, htop, Subgroup.card_top] at hc
     have hodd : Odd L.index := by
       have h1 := L.card_mul_index
@@ -227,7 +231,7 @@ theorem cor_3_2 :
   set D' := m.F ⊔ D
   have hD'M : D' ≤ M := sup_le hFM hDM
   have hD'odd : Odd (Nat.card D') := by
-    have hc := card_sup_mul_card_inf_of_le_normalizer (A := m.F) (B := D) hDM
+    have hc := GroupTheory.card_sup_mul_card_inf_of_normalizes (A := m.F) (B := D) hDM
     exact Odd.of_dvd_nat (m.odd_card_F.mul hDodd) (Dvd.intro _ hc)
   have hsupp : ∀ x ∈ M, ∃ d ∈ D', ∃ c ∈ m.H, x = d * c := fun x hx => by
     obtain ⟨d, hd, c, hc, hx⟩ := hDsupp x hx
@@ -235,17 +239,17 @@ theorem cor_3_2 :
   set Y := L ⊓ D'
   have hYL : Y ≤ L := inf_le_left
   have hYodd : Odd (Nat.card Y) := Odd.of_dvd_nat hD'odd (Subgroup.card_dvd_of_le inf_le_right)
-  have c1 := card_sup_mul_card_inf_of_le_normalizer hELN
+  have c1 := GroupTheory.card_sup_mul_card_inf_of_normalizes hELN
   rw [← hNF] at c1
   have hH : m.H = (L ⊓ m.H) ⊔ fr.E := by
     rw [hCL, sup_assoc]
     exact fr.isInternalDirectProduct_H.1.symm
   have hEN' : fr.E ≤ Subgroup.normalizer ((L ⊓ m.H : Subgroup G) : Set G) := fun e he =>
-    normalizer_inf_normalizer_le L m.H ⟨hELN he, Subgroup.le_normalizer (fr.E_le_H he)⟩
-  have c2 := card_sup_mul_card_inf_of_le_normalizer hEN'
+    normalizer_inf_le_inf L m.H ⟨hELN he, Subgroup.le_normalizer (fr.E_le_H he)⟩
+  have c2 := GroupTheory.card_sup_mul_card_inf_of_normalizes hEN'
   rw [← hH, inf_assoc, inf_eq_right.mpr fr.E_le_H] at c2
-  have c3 := card_mul_card_inf_of_supplement hD'M hHM hsupp
-  have c4 := card_sup_mul_card_inf_of_le_normalizer (hD'M.trans hMNL)
+  have c3 := LocalAnalysis.RankThreeUC.Section5.InvariantPrimeComplement.card_mul_card_inf_of_supplement hD'M hHM hsupp
+  have c4 := GroupTheory.card_sup_mul_card_inf_of_normalizes (hD'M.trans hMNL)
   obtain ⟨t, ht⟩ := Subgroup.card_dvd_of_le (sup_le hLN hD'M : L ⊔ D' ≤ M)
   obtain ⟨j, hj⟩ := Subgroup.card_dvd_of_le
     (le_inf le_sup_left (fr.F_le_E.trans fr.E_le_H) : m.F ≤ D' ⊓ m.H)

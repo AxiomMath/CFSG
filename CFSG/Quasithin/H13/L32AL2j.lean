@@ -5,6 +5,7 @@ public import CFSG.CharacterTheory.Semidihedral.ProjectiveSL2Cover
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.LinearAlgebra.Matrix.Kronecker
 
 public section
 
@@ -17,17 +18,11 @@ section Mat2
 
 variable {F : Type} [Field F]
 
-theorem mat_sq_eq (g : Matrix (Fin 2) (Fin 2) F) :
-    g * g = Matrix.trace g • g - g.det • (1 : Matrix (Fin 2) (Fin 2) F) := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.det_fin_two, Matrix.trace_fin_two] <;> ring
-
 theorem eq_zero_of_mul_eq (h2 : (2 : F) = 0) {g : Matrix (Fin 2) (Fin 2) F} (hdet : g.det = 1)
     {m : ℕ} (hm : Odd m) (hgm : g ^ m = 1) (hg1 : g ≠ 1) {X : Matrix (Fin 2) (Fin 2) F}
     (hX : g * X = X) : X = 0 := by
   by_contra hX0
-  have hsq := mat_sq_eq g
+  have hsq := fin_two_mul_self g
   have h1 : (g * g) * X = X := by rw [Matrix.mul_assoc, hX, hX]
   rw [hsq, Matrix.sub_mul, Matrix.smul_mul, Matrix.smul_mul, hX, hdet, one_smul,
     Matrix.one_mul] at h1
@@ -57,10 +52,6 @@ section Tensor
 variable {W' : Type} [CommGroup W'] {F : Type} [Field F] {Mp : Subgroup (MulAut W')}
   {π : TensorG2 F →* ↥Mp} {β : W' ≃* TensorE2 F}
 
-theorem det_eq_one (g : ↥(StatedSL 2 F)) :
-    ((g : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F).det = 1 :=
-  (CFSG.Semidihedral.ProjectiveSL2Cover.mem_statedSL_iff_det_eq_one F 2 g).mp g.2
-
 theorem tensor_apply (hd : IsTensorData2 Mp π β) (γ : TensorG2 F) (w : W') :
     Multiplicative.toAdd (β ((π γ : MulAut W') w)) =
       ((γ.1 : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) * Multiplicative.toAdd (β w) *
@@ -74,7 +65,7 @@ theorem fix_eq_one_left (h2 : (2 : F) = 0) (hd : IsTensorData2 Mp π β) {g : �
   have h1 := tensor_apply hd (g, 1) w
   rw [hw] at h1
   simp only [OneMemClass.coe_one, Units.val_one, Matrix.transpose_one, Matrix.mul_one] at h1
-  have hX := eq_zero_of_mul_eq h2 (det_eq_one g) hm
+  have hX := eq_zero_of_mul_eq h2 (ASVolI.burnsideB4h_det_of_mem g) hm
     (by
       have := congrArg (fun x : ↥(StatedSL 2 F) => ((x : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F))
         hgm
@@ -94,7 +85,7 @@ theorem fix_eq_one_right (h2 : (2 : F) = 0) (hd : IsTensorData2 Mp π β) {g : �
       (Multiplicative.toAdd (β w))ᵀ = (Multiplicative.toAdd (β w))ᵀ := by
     have := congrArg Matrix.transpose h1
     rwa [Matrix.transpose_mul, Matrix.transpose_transpose, eq_comm] at this
-  have hX := eq_zero_of_mul_eq h2 (det_eq_one g) hm
+  have hX := eq_zero_of_mul_eq h2 (ASVolI.burnsideB4h_det_of_mem g) hm
     (by
       have := congrArg (fun x : ↥(StatedSL 2 F) => ((x : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F))
         hgm

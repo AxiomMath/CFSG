@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymmetricThreeCentralizerComplement
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -32,12 +33,12 @@ theorem coe_symThreeTransl (a : Fin 3 → ZMod 2) (ε : ZMod 2) (B : binarySymMa
   rfl
 
 theorem symThreeDiag_rankOneSym (v : Fin 3 → ZMod 2) : symThreeDiag (symThreeRankOneSym v) = v :=
-  symThreeDiag_vecMulVec_self v
+  BinarySymThreeOrbit.diag_vecMulVec_self v
 
 theorem symThreeDiag_transl (a : Fin 3 → ZMod 2) (ε : ZMod 2) (B : binarySymMatrices 3) :
     symThreeDiag (symThreeTransl a ε B) = symThreeDiag B + ε • a := by
   rw [coe_symThreeTransl, symThreeDiag_add, symThreeDiag_add, symThreeDiag_polar, add_zero,
-    symThreeDiag_smul, symThreeDiag_vecMulVec_self]
+    symThreeDiag_smul, BinarySymThreeOrbit.diag_vecMulVec_self]
 
 theorem symThreeTransl_zero_right (a : Fin 3 → ZMod 2) :
     symThreeTransl a 1 0 = symThreeRankOneSym a := by
@@ -168,7 +169,7 @@ theorem e_comm (B B' : binarySymMatrices 3) (ε ε' : ZMod 2) :
   rw [e_mul, e_mul, add_comm B, add_comm ε]
 
 theorem e_mul_self (B : binarySymMatrices 3) (ε : ZMod 2) : S.e B ε * S.e B ε = 1 := by
-  rw [e_mul, symThree_add_self, symThree_zmod_add_self, e_zero_zero]
+  rw [e_mul, symThree_add_self, two_add_self, e_zero_zero]
 
 theorem e_inv (B : binarySymMatrices 3) (ε : ZMod 2) : (S.e B ε)⁻¹ = S.e B ε :=
   inv_eq_of_mul_eq_one_right (S.e_mul_self B ε)
@@ -250,7 +251,7 @@ theorem z_not_mem_A : S.z ∉ S.A := by
 
 theorem mem_A_or_of_mem_R {x : M} (hx : x ∈ S.R) : x ∈ S.A ∨ S.z⁻¹ * x ∈ S.A := by
   obtain ⟨B, ε, rfl⟩ := S.exists_e hx
-  rcases MatrixExtension.zmod_two_eq_zero_or_one ε with rfl | rfl
+  rcases zmod2_cases ε with rfl | rfl
   · exact Or.inl (S.e_mem_A B)
   · right
     rw [z_inv, z, e_mul, zero_add]
@@ -292,7 +293,7 @@ theorem τ_one : S.τ 1 = 0 := by
   rw [mul_one] at h
   have h2 : S.τ 1 + S.τ 1 = 0 := by
     funext k
-    exact symThree_zmod_add_self _
+    exact two_add_self _
   rw [← h] at h2
   exact h2
 
@@ -302,7 +303,7 @@ theorem τ_inv {d : M} (hd : d ∈ S.D) : S.τ d⁻¹ = S.τ d := by
   funext k
   have hk := congrFun h k
   simp only [Pi.add_apply, Pi.zero_apply] at hk
-  have := symThree_zmod_add_self (S.τ d k)
+  have := two_add_self (S.τ d k)
   grind
 
 theorem τ_of_mem_R {r : M} (hr : r ∈ S.R) : S.τ r = 0 :=
@@ -314,12 +315,12 @@ theorem τ_eq_iff {x y : M} (hx : x ∈ S.D) (hy : y ∈ S.D) : S.τ x = S.τ y 
   · intro h
     rw [h]
     funext k
-    exact symThree_zmod_add_self _
+    exact two_add_self _
   · intro h
     funext k
     have hk := congrFun h k
     simp only [Pi.add_apply, Pi.zero_apply] at hk
-    have := symThree_zmod_add_self (S.τ y k)
+    have := two_add_self (S.τ y k)
     grind
 
 theorem τ_eq_iff' {x y : M} (hx : x ∈ S.D) (hy : y ∈ S.D) :
@@ -329,12 +330,12 @@ theorem τ_eq_iff' {x y : M} (hx : x ∈ S.D) (hy : y ∈ S.D) :
   · intro h
     rw [h]
     funext k
-    exact symThree_zmod_add_self _
+    exact two_add_self _
   · intro h
     funext k
     have hk := congrFun h k
     simp only [Pi.add_apply, Pi.zero_apply] at hk
-    have := symThree_zmod_add_self (S.τ y k)
+    have := two_add_self (S.τ y k)
     grind
 
 theorem τ_z : S.τ S.z = 0 :=
@@ -358,11 +359,11 @@ theorem commutatorElement_z {d : M} (hd : d ∈ S.D) :
 theorem sq_mem_R {d : M} (hd : d ∈ S.D) : d ^ 2 ∈ S.R := by
   rw [← S.τ_eq_zero _ (by rw [sq]; exact mul_mem hd hd), sq, S.τ_mul _ hd _ hd]
   funext k
-  exact symThree_zmod_add_self _
+  exact two_add_self _
 
 theorem sq_mem_A {d : M} (hd : d ∈ S.D) : d ^ 2 ∈ S.A := by
   obtain ⟨B, ε, hB⟩ := S.exists_e (S.sq_mem_R hd)
-  rcases MatrixExtension.zmod_two_eq_zero_or_one ε with rfl | rfl
+  rcases zmod2_cases ε with rfl | rfl
   · exact ⟨B, hB⟩
   · exfalso
     have hcomm : d⁻¹ * d ^ 2 * d = d ^ 2 := by group
@@ -466,7 +467,7 @@ theorem κ_of_mem_A {x a : M} (hx : x ∈ S.D) (ha : a ∈ S.A) : S.κ x a = 0 :
   rw [κ, h, S.lab_mul hA (inv_mem ha), AddSubgroup.coe_add, symThreeDiag_add,
     S.diag_lab_conj' hx ha, S.lab_inv ha]
   funext k
-  exact symThree_zmod_add_self _
+  exact two_add_self _
 
 theorem κ_eq_zero_iff {x y : M} (hx : x ∈ S.D) (hy : y ∈ S.D) : S.κ x y = 0 ↔ ⁅x, y⁆ ∈ S.I := by
   have h := S.eq_e_lab (S.commutatorElement_mem_A hx hy)

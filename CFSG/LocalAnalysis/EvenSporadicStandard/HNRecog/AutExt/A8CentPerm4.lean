@@ -1,16 +1,13 @@
 module
 
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
 namespace CFSG.EvenSporadicStandard.HNRecog.Section4
 
 open Equiv
-
-private lemma perm_comm_apply {τ g : Perm (Fin 8)} (h : τ * g = g * τ) (i : Fin 8) :
-    τ (g i) = g (τ i) :=
-  congrArg (fun f : Perm (Fin 8) => f i) h
 
 theorem cent_perm_four {σ : Perm (Fin 8)}
     (hσ : ∀ g ∈ alternatingGroup (Fin 8),
@@ -35,25 +32,25 @@ theorem cent_perm_four {σ : Perm (Fin 8)}
   have hc6 : (swap 4 6 * swap 5 7 : Perm (Fin 8)) * s =
       s * (swap 4 6 * swap 5 7) := by decide
   have h1 : σ 1 = (swap 0 1 * swap 2 3 : Perm (Fin 8)) (σ 0) := by
-    have := perm_comm_apply (hσ (swap 0 1 * swap 2 3) hg1 hc1) 0
+    have := apply_comm_of (hσ (swap 0 1 * swap 2 3) hg1 hc1) 0
     rwa [show (swap 0 1 * swap 2 3 : Perm (Fin 8)) 0 = 1 by decide] at this
   have h2 : σ 2 = (swap 0 2 * swap 1 3 : Perm (Fin 8)) (σ 0) := by
-    have := perm_comm_apply (hσ (swap 0 2 * swap 1 3) hg4 hc4) 0
+    have := apply_comm_of (hσ (swap 0 2 * swap 1 3) hg4 hc4) 0
     rwa [show (swap 0 2 * swap 1 3 : Perm (Fin 8)) 0 = 2 by decide] at this
   have h3 : σ 3 = (swap 0 2 * swap 1 3 : Perm (Fin 8)) (σ 1) := by
-    have := perm_comm_apply (hσ (swap 0 2 * swap 1 3) hg4 hc4) 1
+    have := apply_comm_of (hσ (swap 0 2 * swap 1 3) hg4 hc4) 1
     rwa [show (swap 0 2 * swap 1 3 : Perm (Fin 8)) 1 = 3 by decide] at this
   have h4 : σ 4 = (swap 2 4 * swap 3 5 : Perm (Fin 8)) (σ 2) := by
-    have := perm_comm_apply (hσ (swap 2 4 * swap 3 5) hg5 hc5) 2
+    have := apply_comm_of (hσ (swap 2 4 * swap 3 5) hg5 hc5) 2
     rwa [show (swap 2 4 * swap 3 5 : Perm (Fin 8)) 2 = 4 by decide] at this
   have h5 : σ 5 = (swap 2 4 * swap 3 5 : Perm (Fin 8)) (σ 3) := by
-    have := perm_comm_apply (hσ (swap 2 4 * swap 3 5) hg5 hc5) 3
+    have := apply_comm_of (hσ (swap 2 4 * swap 3 5) hg5 hc5) 3
     rwa [show (swap 2 4 * swap 3 5 : Perm (Fin 8)) 3 = 5 by decide] at this
   have h6 : σ 6 = (swap 4 6 * swap 5 7 : Perm (Fin 8)) (σ 4) := by
-    have := perm_comm_apply (hσ (swap 4 6 * swap 5 7) hg6 hc6) 4
+    have := apply_comm_of (hσ (swap 4 6 * swap 5 7) hg6 hc6) 4
     rwa [show (swap 4 6 * swap 5 7 : Perm (Fin 8)) 4 = 6 by decide] at this
   have h7 : σ 7 = (swap 4 6 * swap 5 7 : Perm (Fin 8)) (σ 5) := by
-    have := perm_comm_apply (hσ (swap 4 6 * swap 5 7) hg6 hc6) 5
+    have := apply_comm_of (hσ (swap 4 6 * swap 5 7) hg6 hc6) 5
     rwa [show (swap 4 6 * swap 5 7 : Perm (Fin 8)) 5 = 7 by decide] at this
   obtain ⟨v, hv⟩ : ∃ v : Fin 8, σ 0 = v := ⟨σ 0, rfl⟩
   fin_cases v

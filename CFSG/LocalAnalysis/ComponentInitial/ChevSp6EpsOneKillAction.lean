@@ -3,6 +3,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.ChevSp6EpsOneKillCoord
 public import CFSG.LocalAnalysis.ComponentInitial.ChevSp6EpsOneSylowOffenderBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -55,8 +57,8 @@ theorem cV_conj {j : G} (hj : j ∈ Jh) : cV (g * j * g⁻¹) = h.actV g (cV j) 
   have he : (h.liftV (cV j))⁻¹ * j ∈ E := h.mem_E_of_cV_eq hℓ hj (h.cV_liftV (h.cV_lt j hj))
   have e1 : g * j * g⁻¹ = (g * h.liftV (cV j) * g⁻¹) * (g * ((h.liftV (cV j))⁻¹ * j) * g⁻¹) := by
     group
-  rw [e1, h.cV_mul _ (conj_mem_Jh hg hℓ) _ (conj_mem_Jh hg (h.E_le he)),
-    (h.cV_eq_zero _ (conj_mem_Jh hg (h.E_le he))).2 (h.conj_mem_E hg he), Nat.xor_zero]
+  rw [e1, h.cV_mul _ (uq_conj_mem hg hℓ) _ (uq_conj_mem hg (h.E_le he)),
+    (h.cV_eq_zero _ (uq_conj_mem hg (h.E_le he))).2 (h.conj_mem_E hg he), Nat.xor_zero]
   rfl
 
 omit hg in
@@ -67,7 +69,7 @@ theorem cE_conj {e : G} (he : e ∈ E) : cE (g * e * g⁻¹) = h.actE g (cE e) :
   rw [e2]
 
 theorem actV_lt (v : ℕ) : h.actV g v < 64 :=
-  h.cV_lt _ (conj_mem_Jh hg (h.liftV_mem v))
+  h.cV_lt _ (uq_conj_mem hg (h.liftV_mem v))
 
 theorem actE_lt (x : ℕ) : h.actE g x < 512 :=
   h.cE_lt _ (h.conj_mem_E hg (h.liftE_mem x))
@@ -79,7 +81,7 @@ theorem actV_xor {v w : ℕ} (hv : v < 64) (hw : w < 64) :
     rw [h.cV_conj hg hm, h.cV_mul _ (h.liftV_mem v) _ (h.liftV_mem w), h.cV_liftV hv,
       h.cV_liftV hw]
   rw [e, show g * (h.liftV v * h.liftV w) * g⁻¹ = (g * h.liftV v * g⁻¹) * (g * h.liftV w * g⁻¹)
-    by group, h.cV_mul _ (conj_mem_Jh hg (h.liftV_mem v)) _ (conj_mem_Jh hg (h.liftV_mem w))]
+    by group, h.cV_mul _ (uq_conj_mem hg (h.liftV_mem v)) _ (uq_conj_mem hg (h.liftV_mem w))]
   rfl
 
 theorem actE_xor {x y : ℕ} (hx : x < 512) (hy : y < 512) :
@@ -94,7 +96,7 @@ theorem actE_xor {x y : ℕ} (hx : x < 512) (hy : y < 512) :
 
 theorem q_actV {v : ℕ} (hv : v < 64) : qOf u (h.actV g v) = h.actE g (qOf u v) := by
   have hℓ := h.liftV_mem v
-  have hc := conj_mem_Jh hg hℓ
+  have hc := uq_conj_mem hg hℓ
   calc qOf u (h.actV g v) = cE ((g * h.liftV v * g⁻¹) * (g * h.liftV v * g⁻¹)) :=
         (h.sq _ hc).2.symm
     _ = cE (g * (h.liftV v * h.liftV v) * g⁻¹) := by congr 1; group
@@ -105,7 +107,7 @@ omit hg in
 theorem actV_mul {g' : G} (hg : g ∈ normalizer (Jh : Set G)) (hg' : g' ∈ normalizer (Jh : Set G))
     (v : ℕ) : h.actV (g * g') v = h.actV g (h.actV g' v) := by
   rw [show h.actV g' v = cV (g' * h.liftV v * g'⁻¹) from rfl,
-    ← h.cV_conj hg (conj_mem_Jh hg' (h.liftV_mem v))]
+    ← h.cV_conj hg (uq_conj_mem hg' (h.liftV_mem v))]
   unfold actV
   congr 1
   group

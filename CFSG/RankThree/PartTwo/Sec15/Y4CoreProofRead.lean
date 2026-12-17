@@ -6,6 +6,7 @@ import CFSG.RankThree.PartTwo.Sec17.Item171StepsProofTools
 import CFSG.RankThree.PartTwo.Sec14.Item14Tools
 import CFSG.RankThree.PartTwo.Sec6.Item65Tools
 public import CFSG.RankThree.PartTwo.Sec17.RouteForms
+import CFSG.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
 
 public section
 
@@ -216,11 +217,6 @@ theorem oPrimeResidualOf_le_deltaZero {A : Subgroup G} (hA : Late.IsE27 A)
     exact hy
   exact mem_of_mem_sup_of_pow_eq_one hCD hC3 hyY hk
 
-omit [Finite G] in
-theorem ne_bot_of_isComponent {Q : Type*} [Group Q] {C : Subgroup Q} (hC : IsComponent C) :
-    C ≠ ⊥ :=
-  (Subgroup.nontrivial_iff_ne_bot C).mp (CFSG.LocalCores.isQuasisimple_nontrivial hC.1)
-
 theorem y4CoreReadR_of_read148R (hSz : KFacts.KPSz)
     (hbot : Item145BotS14) (hR : Read148R) : Y4CoreReadR := by
   intro G _ _ A c L h Y hY hYΔ
@@ -240,7 +236,7 @@ theorem y4CoreReadR_of_read148R (hSz : KFacts.KPSz)
       have hL'W' : L'.map π = W := hL'W
       have hL'R : ¬ L' ≤ R := by
         intro hle
-        apply ne_bot_of_isComponent hW
+        apply Quasithin.E2.E22N.E111R.ne_bot_of_isComponent' hW
         rw [← hL'W', Subgroup.map_eq_bot_iff, hπ, QuotientGroup.ker_mk']
         exact hle
       have hL'3 : L' = oPrimeResidualOf 3 L' :=
@@ -298,13 +294,13 @@ theorem y4CoreReadR_of_read148R (hSz : KFacts.KPSz)
       rcases hJ₁ with rfl | hJ₁c
       · exfalso
         rw [Subgroup.bot_subgroupOf, Subgroup.map_bot] at hJ₁U
-        exact ne_bot_of_isComponent hJc (h.trans hJ₁U.symm)
+        exact Quasithin.E2.E22N.E111R.ne_bot_of_isComponent' hJc (h.trans hJ₁U.symm)
       · exact huniq J hJ J₁ hJ₁c (h.trans hJ₁U.symm).le
     · right
       rcases hJ₂ with rfl | hJ₂c
       · exfalso
         rw [Subgroup.bot_subgroupOf, Subgroup.map_bot] at hJ₂V
-        exact ne_bot_of_isComponent hJc (h.trans hJ₂V.symm)
+        exact Quasithin.E2.E22N.E111R.ne_bot_of_isComponent' hJc (h.trans hJ₂V.symm)
       · exact huniq J hJ J₂ hJ₂c (h.trans hJ₂V.symm).le
   · intro d hd
     have hdY : d ∈ Y := deltaZero_le Y hd

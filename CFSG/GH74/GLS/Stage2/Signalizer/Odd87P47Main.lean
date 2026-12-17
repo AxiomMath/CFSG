@@ -6,6 +6,7 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87P47PGL
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87P47CStmt
 public import CFSG.GH74.GLS.Stage2.Signalizer.Prop47
 import CFSG.LocalAnalysis.SectionRank.SubgroupRank
+import CFSG.Shared.GH74.GLS.Stage2.Local.Basic
 
 public section
 
@@ -45,7 +46,7 @@ theorem prop4_7cS_typeOne (h41b : Prop4_1b) (h43 : Prop4_3Ep)
       have h1 := pow_orderOf_eq_one (zSec z H hz (pCore p ↥H))
       rw [h, pow_two] at h1
       exact h1
-    have h3 : 3 ≤ CFSG.pRank 2 ↥S := three_le_pRank_S ctx
+    have h3 : 3 ≤ CFSG.pRank 2 ↥S := Final.Thm4.three_le_pRank_S ctx
     rw [CFSG.SectionRank.pRank_eq_open_pRank_top, ← CFSG.SectionRank.pRank_eq_pRank_top_subgroup] at h3
     obtain ⟨E, hES, hEab, hEcard⟩ := CFSG.SectionRank.exists_pRank (by norm_num : 1 < 2) S
     have h8 : 8 ≤ Nat.card ↥E := by

@@ -4,7 +4,6 @@ public import Certificates.Data.Odd87F3McL
 public meta import Certificates.Data.Odd87F3McL
 import CFSG.Certificates.Kernel.Odd87CCKSound
 import Certificates.Kernel.Odd87CC.McLC1
-import CFSG.Certificates.Kernel.BfsPinSound
 import CFSG.Certificates.Kernel.HeModelKSound
 import CFSG.Certificates.Kernel.HexaKSound
 import CFSG.Certificates.Kernel.SporSch.MathieuOCSound

@@ -41,9 +41,6 @@ theorem a8Data_qmulFlat : (a8Data ()).qmulFlat = qmulFlat () :=
 theorem a8Data_involutions : (a8Data ()).involutions = invsOf (a8Data ()).elems :=
   by simp only [a8Data]
 
-theorem pglSquareData_pgl : (pglSquareData ()).pgl = pglData () :=
-  by simp only [pglSquareData]
-
 theorem pglSquareData_witMap :
     (pglSquareData ()).witMap = witMapOf (pglSquareData ()).wits :=
   by simp only [pglSquareData]
@@ -54,12 +51,6 @@ theorem pglSquareData_theta :
 
 theorem pglSquareData_root :
     (pglSquareData ()).root = repRoot (pglSquareData ()).innTabs (pglSquareData ()).theta :=
-  by simp only [pglSquareData]
-
-theorem pglSquareData_innTabs : (pglSquareData ()).innTabs = innTabs () :=
-  by simp only [pglSquareData]
-
-theorem pglSquareData_qmulFlat : (pglSquareData ()).qmulFlat = qmulFlat () :=
   by simp only [pglSquareData]
 
 theorem ncard_image_filter {α β : Type*} {L : List α} (hL : L.Nodup) {F : α → β}
@@ -200,37 +191,6 @@ theorem mem_involutions_iff_of_pglInvolutionsOK {D : PGLData}
     have h1x := Array.all_eq_true_iff_forall_mem.mp h1 x hxE
     rw [beq_iff_eq] at h1x
     exact Array.contains_iff_mem.mp (by rw [← h1x]; exact hxinv)
-
-theorem mem_outers_iff_of_pglOutersOK {D : PGLData} (h : pglOutersOK D = true) {x : ℕ} :
-    x ∈ D.outers ↔ x ∈ D.elems ∧ isInvCode x = true ∧ x ∉ D.elems0 := by
-  simp only [pglOutersOK, Bool.and_eq_true] at h
-  obtain ⟨h1, h2⟩ := h
-  constructor
-  · intro hx
-    have hxE : x ∈ D.elems :=
-      Array.contains_iff_mem.mp (Array.all_eq_true_iff_forall_mem.mp h2 x hx)
-    have h1x := Array.all_eq_true_iff_forall_mem.mp h1 x hxE
-    rw [beq_iff_eq] at h1x
-    have hxc : D.outers.contains x = true := Array.contains_eq_true_of_mem hx
-    have hboth : (isInvCode x && !(D.elems0.contains x)) = true := by
-      rw [h1x]; exact hxc
-    obtain ⟨hi, hnot⟩ := Bool.and_eq_true_iff.mp hboth
-    have hnot' : D.elems0.contains x = false := by simpa using hnot
-    refine ⟨hxE, hi, ?_⟩
-    intro hx0
-    rw [Array.contains_eq_true_of_mem hx0] at hnot'
-    simp at hnot'
-  · rintro ⟨hxE, hi, hx0⟩
-    have h1x := Array.all_eq_true_iff_forall_mem.mp h1 x hxE
-    rw [beq_iff_eq] at h1x
-    have hboth : (isInvCode x && !(D.elems0.contains x)) = true := by
-      rw [hi]
-      cases hc : D.elems0.contains x with
-      | false => rfl
-      | true => exact absurd (Array.contains_iff_mem.mp hc) hx0
-    have hxc : D.outers.contains x = true := by
-      rw [← h1x]; exact hboth
-    exact Array.contains_iff_mem.mp hxc
 
 theorem mem_involutions_iff_of_a8InvolutionsOK {D : A8Data} (h : a8InvolutionsOK D = true)
     {x : ℕ} : x ∈ D.involutions ↔ x ∈ D.elems ∧ isInvCode x = true := by

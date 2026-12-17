@@ -7,6 +7,7 @@ public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabCo1ThreeFinal
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabMFiveCo1
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H301Layer
 public import CFSG.Sporadic.Co1Patterson.GraphFixDim
+import CFSG.Shared.Certificates.Kernel.Co1B.C17620
 
 public section
 
@@ -41,7 +42,7 @@ private theorem facts_of_equiv {G H : Type} [Group G] [Group H] {C : Subgroup G}
     CFSG.Open.IsQuasisimple ↥C ∧ Nat.card ↥(Subgroup.center ↥C) = 3 ∧
       Nonempty ((↥C ⧸ Subgroup.center ↥C) ≃* TauCeti.SporadicName.Suz.Group) := by
   obtain ⟨eS⟩ := hS
-  refine ⟨CFSG.HardMathSupport.Timmesfeld.Proving.isQuasisimple_of_mulEquiv' e.symm hq, ?_,
+  refine ⟨RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e.symm hq, ?_,
     ⟨(QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)).trans eS⟩⟩
   rw [Nat.card_congr (Subgroup.centerCongr e).toEquiv]
   exact hz
@@ -73,7 +74,7 @@ private theorem layer_of_facts {G : Type} [Group G] [Finite G] {d : G}
   have hcore :=
     CFSG.HardMathSupport.Dickson.I271.glaPPrimeCore_eq_bot_of_normal_quasisimple Nat.prime_three
       le_rfl hCn hq hp3 hcent
-  exact ⟨hcore, glaPLayer_eq_of_unique_glaPComponent
+  exact ⟨hcore, HardMathSupport.Solomon.UniquenessMaximal.ia_layer_eq
     (CFSG.HardMathSupport.Dickson.I271.glaPComponent_of_normal_quasisimple le_rfl hCn hq hcore)
     fun J hJ => CFSG.HardMathSupport.Dickson.I271.eq_of_glaPComponent_of_normal_quasisimple
       Nat.prime_three le_rfl hCn hq hcore hcent hJ⟩
@@ -143,7 +144,7 @@ private theorem exists_conj_threeA :
 open CFSG.HardMathSupport.Dickson.I271.TabCo1ThreeA CFSG.HardMathSupport.Dickson.I271.TabCo1 in
 private theorem card_cent_threeA_le {x : GL24} (hx : MRep (rootRows3A ()) x) :
     Nat.card ↥(Subgroup.centralizer ({x} : Set GL24) ⊓ GA) ≤ 1345036492800 := by
-  have h := (Certificates.certificate17620 : threeACheck () = true)
+  have h := (CertificateChecks.KernelCo1B.Bound17620.c17620 : threeACheck () = true)
   simp only [threeACheck, Bool.and_eq_true, Bool.or_eq_true, beq_iff_eq, bne_iff_ne, ne_eq,
     decide_eq_true_eq, and_assoc, List.all_eq_true] at h
   obtain ⟨hD, hwx, hw1, hxr, hx1, hx3, hcm, hxu, hxw, hw01, hw10, hg01, hrels, hcomm, hb1,

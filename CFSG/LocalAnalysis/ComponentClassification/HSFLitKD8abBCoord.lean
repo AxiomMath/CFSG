@@ -35,9 +35,6 @@ theorem card_E0h : Nat.card E0h = 8 := by rw [E0h, card_ofPred]; decide +kernel
 
 @[expose] def gensQ1 : List MB := [w₂, w₁, v, z, y, t, k]
 
-theorem nfBits_eq (x : MB) : nfBits x =
-    [bit x 0, bit x 1, bit x 2, bit x 3, bit x 4, bit x 5, bit x 6, bit x 7] := rfl
-
 theorem nf_bits (x : MB) : x = (if bit x 0 then w₂ else 1) * ((if bit x 1 then u else 1) *
     ((if bit x 2 then w₁ else 1) * ((if bit x 3 then v else 1) * ((if bit x 4 then z else 1) *
     ((if bit x 5 then y else 1) * ((if bit x 6 then t else 1) *
@@ -52,40 +49,11 @@ theorem E1h_span (x : MB) (hx : inE1 x = true) : InSpan [z, y, t, k] x := by
   conv_lhs => rw [nf_bits x]
   simp only [h0, h1, h2, h3, nfProd, mul_one, one_mul, Bool.false_eq_true, ↓reduceIte]
 
-theorem E0h_span (x : MB) (hx : inE0 x = true) : InSpan [z, y, k] x := by
-  simp only [inE0, Bool.and_eq_true, Bool.not_eq_true'] at hx
-  obtain ⟨⟨⟨⟨h0, h1⟩, h2⟩, h3⟩, h6⟩ := hx
-  refine ⟨[bit x 4, bit x 5, bit x 7], mem_allBits _, ?_⟩
-  conv_lhs => rw [nf_bits x]
-  simp only [h0, h1, h2, h3, h6, nfProd, mul_one, one_mul, Bool.false_eq_true, ↓reduceIte]
-
 theorem R1h_normal_gens : ∀ g ∈ gens, ∀ x : MB, inR1 x = true → inR1 (g * x * g⁻¹) = true := by
   decide +kernel
 
 theorem Q1h_normal_gens : ∀ g ∈ gens, ∀ x : MB, inQ1 x = true → inQ1 (g * x * g⁻¹) = true := by
   decide +kernel
-
-theorem conj_of_gens {p : MB → Bool}
-    (hp : ∀ g ∈ gens, ∀ x : MB, p x = true → p (g * x * g⁻¹) = true) (g x : MB)
-    (hx : p x = true) : p (g * x * g⁻¹) = true := by
-  have key : ∀ (gs : List MB), (∀ g ∈ gs, g ∈ gens) → ∀ bs x, p x = true →
-      p (nfProd gs bs * x * (nfProd gs bs)⁻¹) = true := by
-    intro gs
-    induction gs with
-    | nil => intro _ bs x hx; simpa [nfProd] using hx
-    | cons g gs ih =>
-      intro hgs bs x hx
-      cases bs with
-      | nil => simpa [nfProd] using hx
-      | cons b bs =>
-        have h' := ih (fun g hg => hgs g (List.mem_cons_of_mem _ hg)) bs x hx
-        simp only [nfProd]
-        cases b
-        · simpa using h'
-        · have := hp g (hgs g (List.mem_cons_self ..)) _ h'
-          simpa [mul_assoc] using this
-  rw [nf_spec g]
-  exact key gens (fun _ h => h) _ x hx
 
 theorem R1h_normal (g x : MB) (hx : inR1 x = true) : inR1 (g * x * g⁻¹) = true :=
   conj_of_gens R1h_normal_gens g x hx
@@ -181,7 +149,7 @@ theorem ι_mem_E₁ {x : MB} (hx : MB.inE1 x = true) : B.ι x ∈ S.E S.y := by
   · rw [B.ι_k]; exact Frame.k_mem_E _
 
 theorem ι_mem_E0 {x : MB} (hx : MB.inE0 x = true) : B.ι x ∈ S.E0 S.y S.k := by
-  refine map_mem_of_inSpan B.ι (MB.E0h_span x hx) fun g hg => ?_
+  refine map_mem_of_inSpan B.ι (MB.E0_span x hx) fun g hg => ?_
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hg
   rcases hg with rfl | rfl | rfl
   · rw [B.ι_z]; exact B.G.V₁.z_mem_E0

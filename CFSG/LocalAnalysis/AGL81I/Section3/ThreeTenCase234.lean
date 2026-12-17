@@ -138,7 +138,7 @@ theorem inf_ne_bot_of_dvd_card {I D : Subgroup H} {d : ℕ} [Fact d.Prime]
   have hfpos : 0 < (Nat.card ↥I).factorization d :=
     Nat.Prime.factorization_pos_of_dvd Fact.out Nat.card_pos.ne' hdvd
   have hpow : 1 < d ^ (Nat.card ↥I).factorization d :=
-    one_lt_pow' (Fact.out : d.Prime).one_lt hfpos.ne'
+    one_lt_pow (Fact.out : d.Prime).one_lt hfpos.ne'
   exact (ne_of_gt hpow) hcard.symm
 
 theorem false_of_normalizer_generation {I D P Y : Subgroup H} {p d : ℕ}

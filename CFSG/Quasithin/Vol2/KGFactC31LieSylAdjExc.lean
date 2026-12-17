@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.KGFactC31LieSylAdjDerived
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -10,11 +11,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.Blueprint
 
 section Main
 
-
-theorem not_eleven_dvd_two_pow (n : ℕ) : ¬ 11 ∣ 2 ^ n := by
-  intro h
-  have h2 := Nat.Prime.dvd_of_dvd_pow (by norm_num : Nat.Prime 11) h
-  norm_num at h2
 
 theorem sylowAutBoundAll_of_untwisted {τ : Tag}
     (hτ : τ = .G2 ∨ τ = .D4 ∨ τ = .F4) {S : Type} [Group S] [Finite S] {K : Type} [Field K]

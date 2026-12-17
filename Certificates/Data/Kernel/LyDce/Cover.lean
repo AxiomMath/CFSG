@@ -114,3 +114,10 @@ structure Tabs where
 end CFSG.KC.LyDce
 
 end
+
+namespace CFSG.KC.LyDce
+
+public theorem strictBN_eq (y : Nat) (k : Nat → Bool) : strictBN y k = k y := by
+  cases y <;> rfl
+
+end CFSG.KC.LyDce

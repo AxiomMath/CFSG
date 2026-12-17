@@ -5,6 +5,8 @@ public import CFSG.HardMathSupport.Dickson.Sec6.Up34OddAux.SsUniAux.Block
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.BlocksAbstract
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.PslType
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.PsuBBlocks
+import CFSG.Quasithin.Vol2.F134Orders
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -19,26 +21,6 @@ open Polynomial CFSG CFSG.Open CFSG.HardMathSupport.Solomon.LocalBalance
 open scoped commutatorElement
 
 section Central
-
-theorem u6r_le_of_map_le {Xs T : Type*} [Group Xs] [Group T] (π : Xs →* T)
-    (hker : π.ker ≤ Subgroup.center Xs) {M N : Subgroup Xs} (hM : ⁅M, M⁆ = M)
-    (hMN : M.map π ≤ N.map π) : M ≤ N := by
-  rw [← hM, Subgroup.commutator_le]
-  intro x hx y hy
-  obtain ⟨u, hu, hux⟩ := hMN (Subgroup.mem_map_of_mem π hx)
-  obtain ⟨v, hv, hvy⟩ := hMN (Subgroup.mem_map_of_mem π hy)
-  have hz : u⁻¹ * x ∈ Subgroup.center Xs := hker (by
-    rw [MonoidHom.mem_ker, map_mul, map_inv, hux, inv_mul_cancel])
-  have hz' : v⁻¹ * y ∈ Subgroup.center Xs := hker (by
-    rw [MonoidHom.mem_ker, map_mul, map_inv, hvy, inv_mul_cancel])
-  have e : ⁅x, y⁆ = ⁅u, v⁆ := by
-    have hx' : x = u * (u⁻¹ * x) := by group
-    have hy' : y = v * (v⁻¹ * y) := by group
-    rw [hx', hy']
-    exact commutatorElement_mul_mul' ((Subgroup.mem_center_iff.mp hz v).symm)
-      ((Subgroup.mem_center_iff.mp hz _).symm) ((Subgroup.mem_center_iff.mp hz' u).symm)
-  rw [e, commutatorElement_def]
-  exact N.mul_mem (N.mul_mem (N.mul_mem hu hv) (N.inv_mem hu)) (N.inv_mem hv)
 
 theorem u6r_isTypeL2_map {Xs T : Type} [Group Xs] [Group T] (π : Xs →* T)
     (hker : π.ker ≤ Subgroup.center Xs) {N : Subgroup Xs} (hN : Group.IsPerfect ↥N) {r : ℕ} :
@@ -56,7 +38,7 @@ theorem u6r_three_dvd_of_isTypeL2 {Y : Type} [Group Y] {r : ℕ} (hT : IsTypeL2 
     3 ∣ Nat.card (Y ⧸ Subgroup.center Y) := by
   obtain ⟨F, hF, hFin, -, ⟨e⟩⟩ := hT
   rw [Nat.card_congr e.toEquiv]
-  exact l2fld_three_dvd_card_psl2
+  exact Quasithin.F134.three_dvd_card_statedProj_statedSL_two
 
 theorem u6r_isTypeL2_barOf {G : Type} [Group G] [Finite G] {H : Subgroup G}
     (hq : CFSG.Open.IsQuasisimple ↥H) {r : ℕ} (hT : IsTypeL2 r ↥H) : IsTypeL2 r (barOf 3 H) := by
@@ -155,7 +137,7 @@ theorem u6r_block_quasisimple (H : UnitaryPrimaryData h.bar (idForm h n) (t6psub
   have hle' : t6psub_block B i ≤ Subgroup.centralizer (t6psub_block B i : Set _) := fun x hx =>
     (Subgroup.mem_centralizer_iff).2 fun y _ =>
       (Subgroup.mem_center_iff.mp (u6r_ker_le_center (hle hx)) y)
-  exact not_le_centralizer_of_isQuasisimple (isQuasisimple_open hq) hle'
+  exact EvenSmallLie.UnitarySix.YamadaEnd.not_le_centralizer_self_of_quasisimple (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hq) hle'
 
 theorem u6r_block_derived (H : UnitaryPrimaryData h.bar (idForm h n) (t6psub_toLin B)) :
     ∃ k : ℕ, ∀ x ∈ Subgroup.derivedSeries ↥((fixSubgroup (t6psub_actSU h n B)).map
@@ -205,7 +187,7 @@ theorem u6r_block_comp (H : UnitaryPrimaryData h.bar (idForm h n) (t6psub_toLin 
   have := h.finite
   have : Finite (GL (Fin n) K) :=
     Finite.of_injective (fun g : GL (Fin n) K => (g : Matrix (Fin n) (Fin n) K)) Units.val_injective
-  have hq := isQuasisimple_open (u6r_block_quasisimple B H i)
+  have hq := LocalAnalysis.GLTheoremA.T263.DX.open_of_native (u6r_block_quasisimple B H i)
   have hn : (((t6psub_block B i).map
       (QuotientGroup.mk' (normOneScalars h (gramSU h (idGram K n)) n))).subgroupOf
         ((fixSubgroup (t6psub_actSU h n B)).map

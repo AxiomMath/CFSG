@@ -19,18 +19,14 @@ public import CFSG.LocalAnalysis.ComponentClassification.NormalizedProductSylow
 public import CFSG.LocalAnalysis.ComponentClassification.TwoActionFixedInvolution
 public import CFSG.LocalAnalysis.ComponentClassification.TwoActionInvariantSylow
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.CentralInvolutionStructure
-public import CFSG.Permutation.AlternatingAutomorphism
 public import CFSG.Quasithin.Background.A1cA132Action
 public import CFSG.Quasithin.Background.A1cA133Three
 public import CFSG.Quasithin.Background.B216Quotient
-public import CFSG.Quasithin.Background.B6
 public import CFSG.Quasithin.Background.B6Example
 public import CFSG.Quasithin.Background.B6Offenders
 public import CFSG.Quasithin.Background.C1GNNotation
 public import CFSG.Quasithin.Background.C1PackS15212C
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Cyclic
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3OffenderB
 public import CFSG.Quasithin.Background.E3Uniq
@@ -39,7 +35,6 @@ public import CFSG.Quasithin.Background.F2Equiv
 public import CFSG.Quasithin.Background.F9G2
 public import CFSG.Quasithin.Background.F9Sixteen
 public import CFSG.Quasithin.EmptyFaithful.S14110
-public import CFSG.Quasithin.EmptyFaithful.S14117
 public import CFSG.Quasithin.EmptyFaithful.S152N11
 public import CFSG.Quasithin.EmptyFaithful.S152UGen
 public import CFSG.Quasithin.EmptyFaithful.S152Y15
@@ -49,9 +44,11 @@ public import CFSG.Sporadic.Schreier.J4SProfileNode
 public import CFSG.Sporadic.Schreier.MathieuOddCore
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 public import Certificates.Kernel.J4Count.FixC
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
 public import Certificates.Kernel.SporSch.J4S.NoCP
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
 
 public section
 
@@ -152,8 +149,8 @@ theorem factAutSylowM24_holds :
   have hcard : Nat.card (Carrier .M24) = 244823040 := CFSG.Sporadic.Mathieu.card_M24
   have hf : (Nat.card (Carrier .M24)).factorization 2 = 10 := by
     rw [hcard, show (244823040 : ℕ) = 2 ^ 10 * 239085 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-      Nat.factorization_pow, Finsupp.smul_apply, Nat.Prime.factorization_self Nat.prime_two,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
+      Nat.factorization_pow, smul_apply, Nat.Prime.factorization_self Nat.prime_two,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 239085)]
     simp
   obtain ⟨hex, hZ⟩ := exists_selfNormalizing_of_rows (Q := Carrier .M24) M24.m24Mems
@@ -172,8 +169,8 @@ theorem factAutSylowHS_holds :
   have hcard : Nat.card (Carrier .HS) = 44352000 := CFSG.Sporadic.HS.card_HS
   have hf : (Nat.card (Carrier .HS)).factorization 2 = 9 := by
     rw [hcard, show (44352000 : ℕ) = 2 ^ 9 * 86625 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-      Nat.factorization_pow, Finsupp.smul_apply, Nat.Prime.factorization_self Nat.prime_two,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
+      Nat.factorization_pow, smul_apply, Nat.Prime.factorization_self Nat.prime_two,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 86625)]
     simp
   obtain ⟨hex, hZ⟩ := exists_selfNormalizing_of_rows (Q := Carrier .HS) HS.hsMems
@@ -193,8 +190,8 @@ theorem factAutSylowRu_holds :
   have hcard : Nat.card (Carrier .Ru) = 145926144000 := CFSG.Sporadic.Ru.card_Ru
   have hf : (Nat.card (Carrier .Ru)).factorization 2 = 14 := by
     rw [hcard, show (145926144000 : ℕ) = 2 ^ 14 * 8906625 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-      Nat.factorization_pow, Finsupp.smul_apply, Nat.Prime.factorization_self Nat.prime_two,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
+      Nat.factorization_pow, smul_apply, Nat.Prime.factorization_self Nat.prime_two,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 8906625)]
     simp
   obtain ⟨hex, hZ⟩ := exists_selfNormalizing_of_rows (Q := Carrier .Ru) Ru.ruMems

@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.Background.S1567Z4
 public import CFSG.Quasithin.Background.S1567Z6
 public import CFSG.Quasithin.EmptyFaithful.S153Cases
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -136,25 +140,6 @@ theorem le_K167_of_normal_two_quotient (h113 : StageLemma14113) (k : Ctx67 G T M
   exact ⟨hDC hd, fun v hv => (hVW hv).2 d hd⟩
 
 omit [Finite G] in
-theorem exists_mul_of_mem_sup {K Q : Subgroup G} (h : Q ≤ Subgroup.normalizer (K : Set G)) {d : G}
-    (hd : d ∈ K ⊔ Q) : ∃ κ ∈ K, ∃ q ∈ Q, d = κ * q := by
-  let S : Subgroup G :=
-    { carrier := {x | ∃ κ ∈ K, ∃ q ∈ Q, x = κ * q}
-      one_mem' := ⟨1, K.one_mem, 1, Q.one_mem, by simp⟩
-      mul_mem' := by
-        rintro _ _ ⟨κ₁, hκ₁, q₁, hq₁, rfl⟩ ⟨κ₂, hκ₂, q₂, hq₂, rfl⟩
-        exact ⟨κ₁ * (q₁ * κ₂ * q₁⁻¹),
-          K.mul_mem hκ₁ ((Subgroup.mem_normalizer_iff.mp (h hq₁) κ₂).mp hκ₂), q₁ * q₂,
-          Q.mul_mem hq₁ hq₂, by group⟩
-      inv_mem' := by
-        rintro _ ⟨κ, hκ, q, hq, rfl⟩
-        refine ⟨q⁻¹ * κ⁻¹ * q, ?_, q⁻¹, Q.inv_mem hq, by group⟩
-        have := (Subgroup.mem_normalizer_iff.mp (h (Q.inv_mem hq)) κ⁻¹).mp (K.inv_mem hκ)
-        simpa using this }
-  exact (sup_le (fun κ hκ => ⟨κ, hκ, 1, Q.one_mem, by simp⟩)
-    (fun q hq => ⟨1, K.one_mem, q, hq, by simp⟩) : K ⊔ Q ≤ S) hd
-
-omit [Finite G] in
 theorem exists_pow_mem_of_mul {K Q : Subgroup G} (h : Q ≤ Subgroup.normalizer (K : Set G)) {κ q : G}
     (hκ : κ ∈ K) (hq : q ∈ Q) (hq2 : ∃ n : ℕ, q ^ 2 ^ n = 1) : ∃ n : ℕ, (κ * q) ^ 2 ^ n ∈ K := by
   obtain ⟨n, hn⟩ := hq2
@@ -185,8 +170,8 @@ theorem QE_le_K167 (h113 : StageLemma14113) (k : Ctx67 G T Mc M V₁ V₂ E t) :
     obtain ⟨n, hn⟩ := pCoreOf_isPGroup 2 _ ⟨q, hq⟩
     exact ⟨n, by simpa using congrArg Subtype.val hn⟩
   have hD := le_K167_of_normal_two_quotient h113 k (D := K167 T M E ⊔ QE153 E)
-    (sup_le K167_le_centralizer hQC) (B2F.le_normalizer_sup hKN hQN) le_sup_left (fun d hd => by
-      obtain ⟨κ, hκ, q, hq, rfl⟩ := exists_mul_of_mem_sup hQK hd
+    (sup_le K167_le_centralizer hQC) (A1a.le_normalizer_sup hKN hQN) le_sup_left (fun d hd => by
+      obtain ⟨κ, hκ, q, hq, rfl⟩ := SBd8.mem_sup_of_le_normalizer hQK hd
       exact exists_pow_mem_of_mul hQK hκ hq (hQ2 q hq))
   exact le_sup_right.trans hD
 

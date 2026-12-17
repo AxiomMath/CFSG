@@ -15,9 +15,9 @@ open scoped commutatorElement
 theorem bound_of_fixed_moved_image
     {X : Type*} [Fintype X] [DecidableEq X]
     (P : Subgroup (Perm X)) (g h : Perm X) (hg : g ∈ P) (hh : h ∈ P)
-    (hminimal : ∀ u : Perm X, u ∈ P → u ≠ 1 → g.support.card ≤ u.support.card)
+    (hminimal : ∀ u : Perm X, u ∈ P → u ≠ 1 → g.supportFinset.card ≤ u.supportFinset.card)
     (x : X) (hfix : h x = x) (hmove : h (g x) ≠ g x) :
-    g.support.card ≤ (g.support ∩ h.support).card +
+    g.supportFinset.card ≤ (g.supportFinset ∩ h.supportFinset).card +
       (RefinedCommutatorSupport.outsideEntry g h).card +
       (RefinedCommutatorSupport.fixedMovedImage g h).card := by
   have hc : ⁅g, h⁆ ∈ P :=

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.LIT.A4.Cent
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 

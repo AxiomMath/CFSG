@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.MS93.S5A55Lift
 public import CFSG.Quasithin.MS93.S5A56Hat
 public import CFSG.Quasithin.MS93.S33SpS5
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -75,7 +76,7 @@ theorem exists_transv_mem_zHat_of_qPoint (hd : IsSp4Data M T L k F a) {α' : Vtx
   have hZst : ZM (puAmalgam h.le) α' ≤ stab (puAmalgam h.le) (baseA _) :=
     zm_le_stab_of_isCritical _ h.hyp20 hb0 hc
   have hZ2 : IsPGroup 2 (ZM (puAmalgam h.le) α') :=
-    (isPGroup_qv _ h.hyp20 (not_isMVtx_baseB _)).to_le (zm_le_qv_baseB h hc hβ)
+    (isPGroup_qv _ h.hyp20 (PU.not_isMVtx_baseB _)).to_le (zm_le_qv_baseB h hc hβ)
   have hZT : vIm h.le a (ZM _ α') ≤ MSP.qPoint (F ∙ v) := by
     have := vIm_mono' (a := a) h (zm_le_qv_baseB h hc hβ)
     rwa [puAmalgam.qv_baseB, vIm_imM h, hT] at this
@@ -107,8 +108,8 @@ theorem exists_transv_mem_zHat_of_qPoint (hd : IsSp4Data M T L k F a) {α' : Vtx
       obtain ⟨v₁, v₂, h₁, h₂, h₁₂, -, hZv₁, hZv₂, -⟩ := hat_shape h hd hq hc ht hZh hZ4
       obtain ⟨l₁, hl₁, rfl⟩ := hcen h₁ hZv₁
       obtain ⟨l₂, hl₂, rfl⟩ := hcen h₂ hZv₂
-      have e1 : l₁ = 1 := (eq_zero_or_eq_one_of_card_two hq l₁).resolve_left hl₁
-      have e2 : l₂ = 1 := (eq_zero_or_eq_one_of_card_two hq l₂).resolve_left hl₂
+      have e1 : l₁ = 1 := (eq_zero_or_eq_one_of_card hq l₁).resolve_left hl₁
+      have e2 : l₂ = 1 := (eq_zero_or_eq_one_of_card hq l₂).resolve_left hl₂
       exact h₁₂ (by rw [e1, e2])
     ·
       have hzh := zHat_eq_of_not hhat
@@ -148,7 +149,7 @@ theorem concl55_of_point (hd : IsSp4Data M T L k F a) {α' : Vtx (puAmalgam h.le
       Concl55 h (2 ^ k) α' δ g x := by
   have := hd.charP
   have hyp := h.hyp20
-  have hα := isMVtx_baseA (puAmalgam h.le)
+  have hα := PU.isMVtx_baseA (puAmalgam h.le)
   have hLn : (L.subgroupOf M).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer h.L_le).2 h.le_normalizer
   obtain ⟨c, hc0, htZ⟩ := exists_transv_mem_zHat_of_qPoint h hd hc hβ hv hT
@@ -207,7 +208,7 @@ theorem concl55_of_point (hd : IsSp4Data M T L k F a) {α' : Vtx (puAmalgam h.le
         stabCenter _ (baseA (puAmalgam h.le)) := by
     rintro z ⟨hzZ, hzC⟩
     have hzst : z ∈ stab _ (baseA (puAmalgam h.le)) :=
-      hTβ (omegaOneCenterOf_le _ hzZ)
+      hTβ (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _ hzZ)
     have hle : stab _ (baseA (puAmalgam h.le)) ≤ Subgroup.centralizer {z} := by
       rw [← hTT]
       refine sup_le (fun y hy => ?_) (fun y hy => ?_)

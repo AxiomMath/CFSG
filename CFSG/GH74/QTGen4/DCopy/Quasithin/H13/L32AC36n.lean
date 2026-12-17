@@ -21,7 +21,7 @@ theorem lemma14_7_36_of_F4
     Lemma14_7_36_F4 := by
   intro G _ _ T L V H S K hK s hs
   obtain ⟨hq, hTK, S₀, hF⟩ := reduce_KL1T_F4 h30 h32 S hK
-  have hK₀ : conjClosure K T = K := conjClosure_T_eq_self hTK
+  have hK₀ : conjClosure K T = K := L1295B.conjClosure_eq hTK
   rcases m22_or_hat_of_sporadic_F4 h30 h32 hD310 hD391 hI4 hFine hdisj S hK hs with hM | hHat
   ·
     have hKc : K ∈ cComp (K ⊔ (l1 T L V ⊔ T)) := hF.K_cComp

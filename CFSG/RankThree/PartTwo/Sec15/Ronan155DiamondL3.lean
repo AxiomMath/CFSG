@@ -91,36 +91,6 @@ theorem hasOrderFourMod_of_quotient {G : Type*} [Group G] [Finite G] {H N : Subg
       obtain ⟨t, ht⟩ := hm
       omega
 
-theorem HasOrderFourMod.map_equiv {G G' : Type*} [Group G] [Group G'] {H : Subgroup G}
-    (hH : HasOrderFourMod H) (e : G ≃* G') : HasOrderFourMod (H.map e.toMonoidHom) := by
-  obtain ⟨N, hNH, hDN, y, hyH, ⟨k, hyk⟩, hy2⟩ := hH
-  refine ⟨N.map e.toMonoidHom, Subgroup.map_mono hNH, fun D hDH hHD hD2 => ?_,
-    e y, Subgroup.mem_map_of_mem _ hyH, ⟨k, by rw [← map_pow]; simp [hyk]⟩, ?_⟩
-  · have hDc : D.comap e.toMonoidHom ≤ H := by
-      intro x hx
-      have := hDH hx
-      rw [Subgroup.mem_map_equiv] at this
-      simpa using this
-    have hHDc : H ≤ Subgroup.normalizer ((D.comap e.toMonoidHom : Subgroup G) : Set G) := by
-      intro x hx
-      have hx' := hHD (Subgroup.mem_map_of_mem e.toMonoidHom hx)
-      rw [Subgroup.mem_normalizer_iff] at hx' ⊢
-      intro d
-      rw [Subgroup.mem_comap, Subgroup.mem_comap, hx' (e.toMonoidHom d), map_mul, map_mul, map_inv]
-    have hD2c : IsPGroup 2 (D.comap e.toMonoidHom) :=
-      hD2.comap_of_injective e.toMonoidHom e.injective
-    have hle := hDN _ hDc hHDc hD2c
-    intro x hx
-    refine ⟨e.symm x, hle ?_, by simp⟩
-    rw [Subgroup.mem_comap]
-    simpa using hx
-  · intro hmem
-    apply hy2
-    rw [← map_pow] at hmem
-    obtain ⟨z, hz, hze⟩ := hmem
-    have : z = y ^ 2 := e.injective hze
-    rwa [← this]
-
 theorem exists_comm_pow_twelve_ne_one {K : Type} [Field K] [Finite K] [CharP K 2] {f : ℕ}
     (hK : Nat.card K = 2 ^ f) (hf : 4 ≤ f) {H : Subgroup (projectiveSL 3 K)}
     (hH : HasOrderFourMod H) (hperf : ⁅H, H⁆ = H) {β : MulAut (projectiveSL 3 K)}

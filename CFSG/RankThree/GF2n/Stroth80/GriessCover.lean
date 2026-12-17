@@ -49,15 +49,6 @@ theorem card_ker_mul_card_dvd (hGA : GriessAllModelsStatement) {X : Type} [Group
   rw [hcard, hpker, card_comap_eq_card_ker_mul π hπ S] at hd
   exact hd
 
-theorem card_generic_prod_exceptional (t : StatedLieTag) (n p f : ℕ) :
-    Nat.card (generic t n p f × exceptional t n p f) =
-      ((genericOrders t n p f).1 * (genericOrders t n p f).2) *
-        ((exceptionalOrders t n p f).1 * (exceptionalOrders t n p f).2) := by
-  simp only [generic, exceptional, Nat.card_prod]
-  have h : ∀ k : ℕ, Nat.card (Multiplicative (ZMod k)) = k := fun k => by
-    rw [Nat.card_congr Multiplicative.toAdd, Nat.card_zmod]
-  rw [h, h, h, h]
-
 end Cover
 
 end CFSG.RankThree.GF2n.Stroth80

@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBUnitaryDvdCodimOne
 public import CFSG.LocalAnalysis.StandardType.GGTableBUnitaryTorus
 public import CFSG.LocalAnalysis.StandardType.GGTableBTypeACover
 public import CFSG.LocalAnalysis.StandardType.GGTableBLinUnitLLine
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -72,10 +74,6 @@ theorem projConj_mk_eq {n d : ℕ} {K : Type} [Field K] (D : GL (Fin d) K)
   rw [TableBUD.projConj_mk_coe]
   rfl
 
-theorem comm_mul_central {L' : Type} [Group L'] {c d : L'} (hc : c ∈ Subgroup.center L')
-    (hd : d ∈ Subgroup.center L') (a b : L') : ⁅c * a, d * b⁆ = ⁅a, b⁆ :=
-  CFSG.LieType.Steinberg.commutatorElement_mul_mul_of_mem_center hc hd a b
-
 theorem exists_diagModel_of_frame {L' : Type} [Group L'] [Finite L'] {K : Type} [Field K]
     [Finite K] {n d : ℕ} (h : CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData 2 n K)
     (_hd : 5 ≤ d) (hperfSU : commutator (unitarySU 2 n K d) = ⊤)
@@ -128,7 +126,7 @@ theorem exists_diagModel_of_frame {L' : Type} [Group L'] [Finite L'] {K : Type} 
         rw [MonoidHom.mem_ker, map_mul, map_inv, hφ, ← hs', mul_inv_cancel]
       have hx : x = (x * (φ s)⁻¹) * φ s := by group
       have hy : y = (y * (φ s')⁻¹) * φ s' := by group
-      rw [hx, hy, comm_mul_central hz hz']
+      rw [hx, hy, commutator_central_mul hz hz']
       exact ⟨⁅s, s'⁆, by rw [map_commutatorElement]⟩
     have htop : (⁅(⊤ : Subgroup L'), (⊤ : Subgroup L')⁆ : Subgroup L') = ⊤ := hperf
     rw [htop] at hcomm
@@ -258,7 +256,7 @@ theorem noInvariantLineSCr_unitary (hU : UnitaryUniversalCover) {n d p : ℕ} {K
       (LargeEvenMatConjImage (LargeEvenProjMk (LargeEvenSUGroup (Fin d) K (2 ^ n)))
         (LargeEvenGUSet (Fin d) K (2 ^ n))) := by
   intro L' _ _ ψ hψ hker hperf A hA hAI hr h3 _hsc
-  have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one hn hpq
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one hn hpq
   have hrank : CFSG.StandardType.ggUnitaryTorusRank p d = d - 3 := by
     simp [CFSG.StandardType.ggUnitaryTorusRank, hpd]
   rw [hrank] at hr
@@ -278,3 +276,29 @@ theorem noInvariantLineSCr_unitary (hU : UnitaryUniversalCover) {n d p : ℕ} {K
   exact ⟨φ (permSU h σ), ⟨σ, rfl⟩, e, heΛ, hmv⟩
 
 end CFSG.StandardType.LineU
+
+end
+
+namespace CFSG.StandardType.UnitTB
+open Matrix
+open CFSG.ClassicalGroups.UnitaryFlag
+open CFSG.StandardType.LineU
+variable {K : Type} [Field K] {n : ℕ} {d : ℕ} {p : ℕ} {L' : Type} [Group L'] {φ : ↥(unitarySU 2 n K d) →* L'}
+
+public theorem conj_mem_of_selfCent {A : Subgroup (MulAut L')} (hsc : GGTorusSelfCent p A)
+    (hdiag : ∀ a ∈ A, ∃ t : Fin d → K, ActsDiagU φ a t) {D : ↥(unitarySU 2 n K d)}
+    {u : Fin d → K} (hD : ((D : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) = diagonal u)
+    (hu : ∀ i, u i ^ p = 1) : MulAut.conj (φ D) ∈ A := by
+  refine hsc (φ D) (fun a ha => ?_) ?_
+  · obtain ⟨t, hat⟩ := hdiag a ha
+    exact hat.fix_of_diagonal D hD
+  · rw [← map_pow]
+    have hDp : D ^ p = 1 := by
+      apply Subtype.ext
+      apply Units.ext
+      have e : u ^ p = fun _ => (1 : K) := funext hu
+      simp only [Subgroup.coe_pow, Units.val_pow_eq_pow_val, Subgroup.coe_one, Units.val_one]
+      rw [hD, diagonal_pow, e, diagonal_one]
+    rw [hDp, map_one]
+
+end CFSG.StandardType.UnitTB

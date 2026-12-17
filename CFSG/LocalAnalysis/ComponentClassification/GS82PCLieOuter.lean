@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofEvenPSp
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofEvenOmega
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofEvenPSU
 public import CFSG.Sporadic.Schreier.TitsInner
+import CFSG.Mathlib.LinearAlgebra.Isomorphisms
 
 public noncomputable section
 
@@ -14,23 +15,6 @@ open CFSG Subgroup CFSG.Assembly.LowTwoRank CFSG.ComponentClassification.CatLeaf
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 open CFSG.ComponentClassification.OuterAutomorphisms (inner)
 
-theorem ringEquiv_eq_one_of_card_two {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2)
-    (σ : K ≃+* K) : σ = 1 := by
-  have : Fintype K := Fintype.ofFinite K
-  have hcard : Fintype.card K = 2 := by rw [Fintype.card_eq_nat_card, hK]
-  refine RingEquiv.ext fun x => ?_
-  have hx : x ^ 2 = x := by rw [← hcard]; exact FiniteField.pow_card x
-  have hx' : x = 0 ∨ x = 1 := by
-    have h0 : x * (x - 1) = 0 := by rw [mul_sub, mul_one, ← sq, hx, sub_self]
-    rcases mul_eq_zero.mp h0 with h | h
-    · exact .inl h
-    · exact .inr (sub_eq_zero.mp h)
-  rcases hx' with rfl | rfl
-  · rw [map_zero]
-    rfl
-  · rw [map_one]
-    rfl
-
 theorem psp_three_two_mem_range {J : Type} [Group J] (hm : Blueprint.LieModel J .PSp 3 2 1)
     (α : MulAut J) : α ∈ (MulAut.conj : J →* MulAut J).range := by
   by_contra hαo
@@ -39,7 +23,7 @@ theorem psp_three_two_mem_range {J : Type} [Group J] (hm : Blueprint.LieModel J 
   have : CharP K 2 := LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic
     Nat.prime_two (k := 1) le_rfl (by rw [hK, pow_one])
   have hβo : MulAut.congr e α ∉ inner (StatedProj (StatedSp 3 K)) := by
-    rw [LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff]
+    rw [HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hαo
   have hmem : MulAut.congr e α ∈
       LocalAnalysis.ComponentInitial.SymplecticHigher.spSemilinearAutGroup 3 K := by
@@ -47,7 +31,7 @@ theorem psp_three_two_mem_range {J : Type} [Group J] (hm : Blueprint.LieModel J 
       (r := 3) le_rfl).1]
     exact mem_top _
   obtain ⟨g, σ, hgσ⟩ := UnbalancedCatalog.SpChain.exists_eq_spInner_mul_fieldAut hmem
-  rw [ringEquiv_eq_one_of_card_two hK σ, map_one, mul_one] at hgσ
+  rw [LocalAnalysis.GLTheoremA.CatB.U42Cat.E81C.ringEquiv_eq_one hK σ, map_one, mul_one] at hgσ
   exact hβo (hgσ ▸ UnbalancedCatalog.SpChain.spInner_mem_inner g)
 
 theorem twistedB2_mem_range
@@ -89,9 +73,9 @@ theorem card_outer_fixed_omegaPlus {J : Type} [Group J] [Finite J]
     evenOrthogonal_outer_fixed_cases (Or.inl rfl) hm.admissible hm α hα hαo
   rw [pow_one] at hK
   rcases hcases with hch | ⟨⟨Φ⟩⟩ | ⟨⟨σ, hσ⟩, -⟩
-  · exact absurd hP (not_isPComponent_of_isCharacteristicP hch P)
+  · exact absurd hP (Foote5.OddLieCore.Exc.not_isPComponent_two_of_isCharacteristicP hch P)
   · exact card_fusionZStar_quot_of_statedSp_three_two hK Φ hP
-  · exact absurd (ringEquiv_eq_one_of_card_two hK σ) hσ
+  · exact absurd (LocalAnalysis.GLTheoremA.CatB.U42Cat.E81C.ringEquiv_eq_one hK σ) hσ
 
 theorem card_outer_fixed_psu {J : Type} [Group J] [Finite J]
     (hm : Blueprint.LieModel J .PSU 6 2 1) {α : MulAut J} (hα : orderOf α = 2)
@@ -99,7 +83,7 @@ theorem card_outer_fixed_psu {J : Type} [Group J] [Finite J]
     (hP : IsPComponent 2 P) : Nat.card (P ⧸ Open.fusionZStar P) = 1451520 := by
   rcases even_unitary_outer_fixed_cases hm.admissible hm α hα hαo with
     hch | ⟨k, _, _, hk, r, -, hnr, ⟨Φ⟩⟩
-  · exact absurd hP (not_isPComponent_of_isCharacteristicP hch P)
+  · exact absurd hP (Foote5.OddLieCore.Exc.not_isPComponent_two_of_isCharacteristicP hch P)
   · obtain rfl : r = 3 := by omega
     rw [pow_one] at hk
     exact card_fusionZStar_quot_of_statedSp_three_two hk Φ hP
@@ -112,7 +96,7 @@ theorem lieModel_outer_fixed_twistedE6
     (hP : IsPComponent 2 P) : Blueprint.LieModel (P ⧸ Open.fusionZStar P) .F4 0 2 f := by
   have hf : 1 ≤ f := hadm.2.1
   have htw : TwistedChevalleyModel K .E6 (2 ^ f) :=
-    (GH74.chevalleyExceptionalModel_of_lieModel (by decide) hm).2
+    (HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hm).2
   obtain ⟨M, _, _, σ, hM, hσ, ⟨e⟩⟩ :=
     exists_mulEquiv_graphFixedRootGroup_card .E6 Nat.prime_two hf htw
   have : Finite (ModGL TwistTag.E6.tag M) := finite_modGL
@@ -121,7 +105,7 @@ theorem lieModel_outer_fixed_twistedE6
   set β := MulAut.congr e α with hβdef
   have hβ2 : β ^ 2 = 1 := by rw [hβdef, ← map_pow, hα, map_one]
   have hβo : β ∉ inner (graphFixedRootGroup TwistTag.E6 M σ.toRingHom) := by
-    rw [hβdef, LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff]
+    rw [hβdef, HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hαo
   exact (even_twistedE6_outer_lieModel hf hM σ hσ β hβ2 hβo (fixedSubgroupCongrEquiv e α) hP).2
 
@@ -167,7 +151,7 @@ theorem lieModel_outer_fixed_G2_four
     {P : Subgroup (fixedSubgroup α)} (hP : IsPComponent 2 P) :
     Blueprint.LieModel (P ⧸ Open.fusionZStar P) .PSU 3 3 1 := by
   have hu : UntwistedChevalleyModel K .G2 (2 ^ 2) :=
-    (GH74.chevalleyExceptionalModel_of_lieModel (by decide) hm).2
+    (HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hm).2
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := nonempty_mulEquiv_adjointGroup .G2 hu
   have : Finite (ModGL .G2 F) := finite_modGL
   have : Finite K := Finite.of_equiv _ e.symm.toEquiv
@@ -175,7 +159,7 @@ theorem lieModel_outer_fixed_G2_four
   set β := MulAut.congr e α with hβdef
   have hβ2 : β ^ 2 = 1 := by rw [hβdef, ← map_pow, hα, map_one]
   have hβo : β ∉ inner (adjointGroup .G2 F) := by
-    rw [hβdef, LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff]
+    rw [hβdef, HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hαo
   obtain ⟨k, _, _, hk2, ⟨Φ⟩⟩ := even_G2_four_outer_fixed hF β hβ2 hβo
   have : Finite (ModGL .G2 k) := finite_modGL
@@ -192,7 +176,7 @@ theorem lieModel_outer_fixed_G2_four
   obtain ⟨E⟩ := GrSLit.nonempty_fusionZStar_equiv_of_simple hP
     (((P.equivMapOfInjective Ψ.toMonoidHom Ψ.injective).trans
       (MulEquiv.subgroupCongr hPeq)).trans (commutatorSubtypeEquiv (adjointGroup .G2 k)))
-  exact LieType.CurtisTits.lieModel_of_mulEquiv E.symm hL
+  exact LieModel.of_mulEquiv E.symm hL
 
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Ree in
 theorem lieModel_outer_fixed_F4_two
@@ -201,7 +185,7 @@ theorem lieModel_outer_fixed_F4_two
     {P : Subgroup (fixedSubgroup α)} (hP : IsPComponent 2 P) :
     Blueprint.LieModel (P ⧸ Open.fusionZStar P) .Tits 0 2 1 := by
   have hu : UntwistedChevalleyModel K .F4 (2 ^ 1) :=
-    (GH74.chevalleyExceptionalModel_of_lieModel (by decide) hm).2
+    (HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hm).2
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := nonempty_mulEquiv_adjointGroup .F4 hu
   have : Finite (ModGL .F4 F) := finite_modGL
   have : Finite (ModGL ReeTag.F4.tag F) := finite_modGL
@@ -211,7 +195,7 @@ theorem lieModel_outer_fixed_F4_two
   set β := MulAut.congr e α with hβdef
   have hβ2 : β ^ 2 = 1 := by rw [hβdef, ← map_pow, hα, map_one]
   have hβo : β ∉ inner (adjointGroup .F4 F) := by
-    rw [hβdef, LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff]
+    rw [hβdef, HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hαo
   have : CharP F 2 := LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic
     Nat.prime_two le_rfl hF

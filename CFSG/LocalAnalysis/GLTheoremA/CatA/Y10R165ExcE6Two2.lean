@@ -10,10 +10,8 @@ public import CFSG.CharacterTheory.BrauerThirdMainTheorem.NormalizerClassLifting
 public import CFSG.CharacterTheory.BrauerThirdMainTheorem.PrincipalClassDefects
 public import CFSG.CharacterTheory.Semidihedral.Principal.DegreeZeroGram
 public import CFSG.CharacterTheory.TwoRankLowerBound.BrauerCharacterCriterion
-public import CFSG.ClassicalGroups
 public import CFSG.ClassicalInvolution.QuaternionStructure
 public import CFSG.Fischer.Uniq.CompTau
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Statements
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Defs
@@ -82,7 +80,6 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
 public import Certificates.Certificate10
 public import Certificates.Certificate11
 public import Certificates.Certificate12
@@ -95,6 +92,8 @@ public import Certificates.Certificate6
 public import Certificates.Certificate7
 public import Certificates.Certificate8
 public import Certificates.Certificate9
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
 
 public section
 
@@ -174,7 +173,7 @@ theorem centralizer_nonsplit_E6_of_orderOf {p : ℕ} [Fact p.Prime] (hp3 : 3 ≤
     exact mul_mem (Subgroup.mem_sup_left hyX) (Subgroup.mem_sup_right hd)
   · refine sup_le (le_inf ?_ hXx) (le_inf ?_ hJx)
     · exact hXJ.trans EPilot.highRootSL2_le_adjointGroup
-    · exact EPilot.rootSpan_le_adjointGroup' _
+    · exact HardMathSupport.Timmesfeld.LangTorus.outer_rootSpan_le_adjoint _
   · rw [Subgroup.disjoint_def]
     intro y hyX hyD
     exact (Subgroup.disjoint_def.1 (disjoint_highRootSL2_perpLevi hτ)) (hXJ hyX) hyD
@@ -233,7 +232,7 @@ theorem centralizer_subgroupOf_nonsplit_E6_of_orderOf {p : ℕ} [Fact p.Prime] (
     intro y hy
     obtain ⟨z, -, rfl⟩ := Subgroup.mem_map.1 hy
     exact z.2
-  have hJH : rootSpan .E6 K a5LeviRoots ≤ adjointGroup .E6 K := EPilot.rootSpan_le_adjointGroup' _
+  have hJH : rootSpan .E6 K a5LeviRoots ≤ adjointGroup .E6 K := HardMathSupport.Timmesfeld.LangTorus.outer_rootSpan_le_adjoint _
   have hXsub : (X.map (Subgroup.subtype (adjointGroup .E6 K))).subgroupOf
       (adjointGroup .E6 K) = X := by
     ext z

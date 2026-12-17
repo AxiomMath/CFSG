@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerNonsolv3
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftLayerBasic
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftLayerDefs
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftOffenderOthers
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -55,7 +56,7 @@ theorem centralizer_oddGen_eq_bot (hnl : NonsolvableLayer H T M) (hT : IsSylowTw
     intro q
     obtain ⟨h, rfl⟩ := QuotientGroup.mk_surjective q
     have hKT' : h ∈ (oddGen H).subgroupOf H ⊔ T.subgroupOf H := by rw [hsup]; trivial
-    obtain ⟨k, hk, t, ht, rfl⟩ := mem_sup_mul hTnorm hKT'
+    obtain ⟨k, hk, t, ht, rfl⟩ := exists_mul_of_sup hTnorm hKT'
     refine ⟨⟨t, ht⟩, ?_⟩
     show (QuotientGroup.mk t : ↥H ⧸ (oddGen H).subgroupOf H) = QuotientGroup.mk (k * t)
     rw [QuotientGroup.mk_mul, (QuotientGroup.eq_one_iff k).2 hk, one_mul]
@@ -133,7 +134,7 @@ theorem IsCompListIn.oddGen_eq (hnl : NonsolvableLayer H T M) (hLc : IsCompListI
     rw [h1, Subgroup.map_le_iff_le_comap]
     refine sSup_le fun K hK => ?_
     rw [← Subgroup.map_le_iff_le_comap]
-    obtain ⟨i, hi⟩ := hLc.complete _ (BenderBranch.isComponentIn_of_isComponent hK)
+    obtain ⟨i, hi⟩ := hLc.complete _ (ComponentEmbedding.isComponentIn_map_subtype hK)
     rw [← hi]
     exact le_iSup Lc i
   · exact iSup_le fun i => comp_le_oddGen (hLc.isComp i)
@@ -170,7 +171,7 @@ theorem exists_minOffender_ge {H E : Subgroup (V ≃ₗ[ZMod 2] V)} (hEH : E ≤
   have : Nontrivial ↥E := (Subgroup.nontrivial_iff_ne_bot E).2 hEne
   let ρ : ↥E →* (V ≃ₗ[ZMod 2] V) := (MonoidHom.id (V ≃ₗ[ZMod 2] V)).comp E.subtype
   have e2 := weight_comp_subtype (MonoidHom.id (V ≃ₗ[ZMod 2] V)) E ⊤
-  rw [map_subtype_top] at e2
+  rw [LieType.Chevalley.RootWeightDatum.top_map_subtype_eq] at e2
   have hρ : Nat.card V ≤ weight ρ ⊤ := by
     rw [e2]
     exact hEoff
@@ -179,7 +180,7 @@ theorem exists_minOffender_ge {H E : Subgroup (V ≃ₗ[ZMod 2] V)} (hEH : E ≤
   refine ⟨B.map E.subtype, ⟨(Subgroup.map_subtype_le B).trans hEH, ?_, ?_, ?_, ?_⟩, ?_⟩
   · rw [Ne, Subgroup.map_eq_bot_iff_of_injective B E.subtype_injective]
     exact hBbot
-  · exact isElementaryAbelian_of_mulEquiv
+  · exact H13.NQBlock.isElementaryAbelian_of_mulEquiv_symm
       (show ↥(B.map E.subtype) ≃* ↥B from
         (B.equivMapOfInjective E.subtype E.subtype_injective).symm)
       (hel 2 hEel)

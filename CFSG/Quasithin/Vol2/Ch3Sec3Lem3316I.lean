@@ -50,7 +50,7 @@ theorem sl3_config
       (sup_le Subgroup.le_normalizer hTL)
   have hFn : Nat.card F = 2 ^ n := by rw [Nat.card_eq_fintype_card, hF]
   have hn2 : 2 ≤ n := hn
-  have : CharP F 2 := SzN15.charP_two_of_card hFn
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hFn
   have hF4 : ∃ s : Finset F, s.card = 4 := by
     refine exists_finset_card_four ?_
     rw [hFn]
@@ -61,7 +61,7 @@ theorem sl3_config
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn2
   obtain ⟨hVc, m, K', _, _, hK', hmod⟩ := sl3_module h h38 h39 h51 h10 hTL hn hK e
-  have hgood := goodCoatom_sl3 hML hLV (Setup.isSylowTwoOf_autOn hS₀ hLV) hK' hmod
+  have hgood := goodCoatom_sl3 hML hLV (AutOn.isSylowTwoOf_autOn hS₀ hLV) hK' hmod
   have hlie : IsSL3Quot L ∨ IsSp4Quot L :=
     Or.inl ⟨n, F, inferInstance, inferInstance, hn, hF,
       ⟨(QuotientGroup.quotientMulEquivOfEq hα.2.symm).trans

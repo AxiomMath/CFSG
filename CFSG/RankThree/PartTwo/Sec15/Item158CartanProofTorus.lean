@@ -6,6 +6,7 @@ import CFSG.RankThree.PartTwo.Sec13.Item137Tools
 import CFSG.RankThree.PartTwo.Sec19.Step1914Tri
 import CFSG.RankThree.PartTwo.Sec4.LThreePiProj
 public import CFSG.RankThree.PartTwo.Sec16.KSL3TwoProofTypeC
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -38,7 +39,7 @@ theorem actBar_eq_one_of_commute {L : Subgroup G} {c : G}
     actBar L ⟨c, hcN⟩ = 1 := by
   have hnc : L.normalizerMonoidHom ⟨c, hcN⟩ = 1 := by
     ext l
-    rw [normalizerMonoidHom_apply_coe, ← hLc l l.2, mul_inv_cancel_right]
+    rw [StandardType.GGRootNorm.coe_normalizerMonoidHom, ← hLc l l.2, mul_inv_cancel_right]
     rfl
   change thetaQuotMulAut L (L.normalizerMonoidHom ⟨c, hcN⟩) = 1
   rw [hnc, map_one]
@@ -144,7 +145,7 @@ theorem exists_cartan_of_card {L P' : Subgroup G} {c : G} (hcL : c ∉ L) (hc3 :
     rw [hg]
     exact P₀.one_mem
   have hE'27 : Nat.card E' = 27 := by
-    have h1 := Sec19.Step1914TriProof.card_map_mul_card_ker_subgroupOf ρ E'
+    have h1 := card_map_mul_card_ker_subgroupOf ρ E'
     rw [hE'map, hP₀9] at h1
     have h2 : Nat.card (ρ.ker.subgroupOf E') = 3 := by
       rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hkerE').toEquiv, hker3]

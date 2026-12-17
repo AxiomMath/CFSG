@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item22Res4ProofFamilies
 import CFSG.RankThree.OddKernel.SimpleQuotient
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Adapters.ProjectiveSpecialLinear_2
 
 public section
 
@@ -169,14 +172,14 @@ theorem card_le_three_of_isElemAbelian_SL3 {K : Type} [Field K] [Finite K]
   have h3 : (3 : K) ≠ 0 := by
     intro h
     have : Fintype K := Fintype.ofFinite K
-    have hc := FiniteField.cast_card_eq_zero K
+    have hc := Nat.cast_card_eq_zero K
     rw [← Nat.card_eq_fintype_card, ← Nat.div_add_mod (Nat.card K) 3, hq] at hc
     push_cast at hc
     rw [h, zero_mul, zero_add] at hc
     have h1 : (1 : K) = 0 := by linear_combination h - hc
     exact one_ne_zero h1
   exact card_le_three_of_isElemAbelian_GL3 h3
-    (fun t ht => Sec4.eq_one_of_pow_three_eq_one h3' ht) hE
+    (fun t ht => eq_one_of_pow_three_eq_one h3' ht) hE
 
 theorem pRank_three_statedSL_le_one {K : Type} [Field K] [Finite K] (hq : Nat.card K % 3 = 2) :
     CFSG.pRank 3 (StatedSL 3 K) ≤ 1 := by
@@ -201,25 +204,16 @@ theorem pRank_three_statedSL_le_one {K : Type} [Field K] [Finite K] (hq : Nat.ca
   have : 3 ^ 2 ≤ 3 ^ r := Nat.pow_le_pow_right (by norm_num) (by omega)
   omega
 
-theorem center_statedSL_eq_bot {K : Type} [Field K] [Finite K] (hq : Nat.card K % 3 = 2) :
-    Subgroup.center (StatedSL 3 K) = ⊥ := by
-  have h3 : ¬ 3 ∣ Nat.card K - 1 := by
-    have : 2 ≤ Nat.card K := by omega
-    omega
-  have hZ := Sec4.center_specialLinearGroup_eq_bot (n := 3) (K := K)
-    fun r hr => Sec4.eq_one_of_pow_three_eq_one h3 hr
-  rw [← Sec4.map_center_mulEquiv (Sec4.statedSLEquiv 3 K).symm, hZ, Subgroup.map_bot]
-
 theorem pRank_quot_center_le_of_mulEquiv {Y S : Type} [Group Y] [Group S] [Finite Y] [Finite S]
     (e : Y ≃* S) (h : CFSG.pRank 3 (S ⧸ Subgroup.center S) ≤ 1) :
     CFSG.pRank 3 (Y ⧸ Subgroup.center Y) ≤ 1 :=
-  (CFSG.RankThree.OddKernel.pRank_le_of_injective (by norm_num)
+  (ComponentClassification.FooteLit.pRank_le_pRank_of_injective (by norm_num)
     (Sec4.quotientCenterCongr e).toMonoidHom (Sec4.quotientCenterCongr e).injective).trans h
 
 theorem pRank_quot_center_le_of_center_eq_bot {Y : Type} [Group Y] [Finite Y]
     (hZ : Subgroup.center Y = ⊥) {r : ℕ} (h : CFSG.pRank 3 Y ≤ r) :
     CFSG.pRank 3 (Y ⧸ Subgroup.center Y) ≤ r :=
-  (CFSG.RankThree.OddKernel.pRank_le_of_injective (by norm_num)
+  (ComponentClassification.FooteLit.pRank_le_pRank_of_injective (by norm_num)
     ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).toMonoidHom
     ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).injective).trans h
 
@@ -276,18 +270,12 @@ noncomputable def statedSUEquivProjSU {p e : ℕ} [Fact p.Prime] (he : 1 ≤ e)
       rw [MonoidHom.range_comp, Subgroup.range_subtype]
       exact CFSG.RankThree.PartOne.projImage_statedSU_eq_projSU 3 p e))
 
-theorem pow_mod_three_ne_zero {p e : ℕ} (hp : p.Prime) (hp3 : p ≠ 3) : p ^ e % 3 ≠ 0 := by
-  intro h
-  have h3 : 3 ∣ p ^ e := Nat.dvd_of_mod_eq_zero h
-  have := (Nat.prime_dvd_prime_iff_eq Nat.prime_three hp).mp (Nat.prime_three.dvd_of_dvd_pow h3)
-  exact hp3 this.symm
-
 theorem pRank_le_one_of_L3 (hU : Census228U3Rank) {Y : Type} [Group Y] [Finite Y] {p e : ℕ}
     [hp : Fact p.Prime] (hp3 : p ≠ 3) (he : 1 ≤ e) (hT : ¬ IsL3Type228 Y)
     (h : Sec4.IsSLThreeEpsAt Y (p ^ e) ∨ Nonempty (Y ≃* projSL 3 (GaloisField p e)) ∨
       Nonempty (Y ≃* projSU 3 p e)) :
     CFSG.pRank 3 (Y ⧸ Subgroup.center Y) ≤ 1 := by
-  have hq0 := pow_mod_three_ne_zero (e := e) hp.out hp3
+  have hq0 := pow_mod_three_ne_zero (f := e) hp.out hp3
   have hq2 : 2 ≤ p ^ e := (Nat.le_self_pow (by omega) p).trans' hp.out.two_le
   have hSL : ∀ (K : Type) [Field K] [Finite K], Nat.card K = p ^ e →
       Nonempty (Y ≃* StatedSL 3 K) → CFSG.pRank 3 (Y ⧸ Subgroup.center Y) ≤ 1 := by
@@ -299,7 +287,7 @@ theorem pRank_le_one_of_L3 (hU : Census228U3Rank) {Y : Type} [Group Y] [Finite Y
         rw [hK] at h1 ⊢
         omega
       exact pRank_quot_center_le_of_mulEquiv eY
-        (pRank_quot_center_le_of_center_eq_bot (center_statedSL_eq_bot hq)
+        (pRank_quot_center_le_of_center_eq_bot (KFacts.center_statedSL_three_eq_bot hq)
           (pRank_three_statedSL_le_one hq))
   have hSU : ∀ (K : Type) [Field K] [Finite K], Nat.card K = (p ^ e) ^ 2 →
       Nonempty (Y ≃* StatedSU 3 (p ^ e) K) → CFSG.pRank 3 (Y ⧸ Subgroup.center Y) ≤ 1 := by

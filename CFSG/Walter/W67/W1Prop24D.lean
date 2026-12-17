@@ -9,6 +9,11 @@ import CFSG.Walter.SimpleCaseStronglyEmbedded
 import CFSG.Walter.PSL2Facts.Even
 import CFSG.Walter.Bender1970.S2.AutEven
 public import CFSG.Adapters.QiuzhenLegacy.BenderSuzuki.BenderSuzukiBorel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -65,7 +70,7 @@ theorem pPrimeCore_eq_bot_of_quotient_psl2_eight {X : Type*} [Group X] [Finite X
     CFSG.pPrimeCore 2 X = ⊥ ∧ commutator X = ⊤ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set Z := CFSG.pPrimeCore 2 X
-  have hZo : Odd (Nat.card Z) := odd_card_pPrimeCore X
+  have hZo : Odd (Nat.card Z) := EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore X
   set π := QuotientGroup.mk' Z
   have hπ : Function.Surjective π := QuotientGroup.mk'_surjective Z
   have hB : IsSimpleBenderGroup (X ⧸ Z) := isSimpleBenderGroup_psl2_eight.map_mulEquiv e.symm
@@ -219,13 +224,13 @@ theorem nonempty_quotient_iso
       have hx : ((x : Y) : G) ∈ fr.T := x.2
       simp only [SubgroupClass.coe_pow, OneMemClass.coe_one]
       rw [pow_two]
-      exact JT.mul_self_of_isKleinFour fr.isKleinFour_T hx
+      exact mul_self_of_isKleinFour fr.isKleinFour_T hx
   have hB : TheoremSEBenderConclusion (Subgroup.normalizer ((fr.S : Subgroup G) : Set G)) :=
     (hSE : ¬ TwoRankAtLeastTwo Y ∨ _).resolve_left (not_not.mpr hrank)
   obtain ⟨hBender, -, -⟩ := hB
   set π := QuotientGroup.mk' OY
   have hπ : Function.Surjective π := QuotientGroup.mk'_surjective OY
-  have hOY : Odd (Nat.card OY) := odd_card_pPrimeCore Y
+  have hOY : Odd (Nat.card OY) := EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore Y
   have hsylY := h.sylow_of_subgroup ⟨fr.S, hSY⟩
   have hab : HasAbelianSylowTwo (Y ⧸ OY) := by
     intro P
@@ -237,12 +242,12 @@ theorem nonempty_quotient_iso
     intro P
     obtain ⟨Q, rfl⟩ := Sylow.mapSurjective_surjective hπ 2 P
     rw [Sylow.coe_mapSurjective]
-    have h1 := card_eq_card_map_mul_card_inf_ker π (Q : Subgroup Y)
+    have h1 := RankThree.SubgroupLists.card_eq_card_map_mul_card_inf_ker π (Q : Subgroup Y)
     rw [QuotientGroup.ker_mk'] at h1
     have h2 : (Q : Subgroup Y) ⊓ OY = ⊥ := by
       rw [eq_bot_iff]
       intro x hx
-      exact eq_one_of_odd_of_isPGroup Q.isPGroup hx.1
+      exact eq_one_of_odd_of_mem Q.isPGroup hx.1
         (Odd.of_dvd_nat hOY (Subgroup.orderOf_dvd_natCard _ hx.2))
     rw [h2, Subgroup.card_bot, mul_one, (hsylY Q).2] at h1
     exact h1.symm
@@ -277,7 +282,7 @@ theorem exists_yData_of_not_normal
         Nonempty (Y ≃* PSL(2, GaloisField 2 3)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set O := CFSG.pPrimeCore 2 G
-  have hO : Odd (Nat.card O) := odd_card_pPrimeCore G
+  have hO : Odd (Nat.card O) := EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore G
   set S : Subgroup G := (fr.S : Subgroup G)
   set Y := involutionCore G
   have hYn : Y.Normal := inferInstance
@@ -303,7 +308,7 @@ theorem exists_yData_of_not_normal
   let eY : Y ≃* PSL(2, GaloisField 2 3) :=
     (QuotientGroup.quotientBot.symm.trans (QuotientGroup.quotientMulEquivOfEq hOY.symm)).trans e
   have hYcard : Nat.card Y = 504 := by
-    rw [Nat.card_congr eY.toEquiv, psl2_even_card (by norm_num)]
+    rw [Nat.card_congr eY.toEquiv, EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow (by norm_num)]
     norm_num
   have hYO : Y ⊓ O = ⊥ := by
     rw [eq_bot_iff]
@@ -398,7 +403,7 @@ theorem exists_yData_of_not_normal
     ring
   have hG : Nat.card G = 1512 * Nat.card O := by
     have hfr : Subgroup.normalizer (S : Set G) ⊔ Y = ⊤ := Sylow.normalizer_sup_eq_top' fr.S hSY
-    have h1 := card_sup_mul_card_inf_of_normal Y (Subgroup.normalizer (S : Set G))
+    have h1 := pu_card_sup_mul_card_inf Y (Subgroup.normalizer (S : Set G))
     rw [sup_comm, hfr, Subgroup.card_top, hYN, hYcard, hNcard] at h1
     omega
   refine ⟨hEO, hG, Y, ⟨hYn, hYO, hYC, hSY, ?_⟩, hYcard, hperf, ⟨eY⟩⟩

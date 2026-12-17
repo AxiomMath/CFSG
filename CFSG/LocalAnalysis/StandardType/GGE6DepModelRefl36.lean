@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGE6DepModelShapeDefs
+import CFSG.Init.Prelude
 
 public section
 
@@ -27,10 +28,10 @@ private lemma evalWord_append {n : ℕ} (g : Fin n → Mat6) (l₁ l₂ : List (
   | cons i l ih =>
       simp only [List.cons_append, evalWord, ih, mul_assoc]
 
-private lemma evalWord_singleton (i : Fin 6) : evalWord gensL [i] = gensL i := by
+public lemma evalWord_singleton (i : Fin 6) : evalWord gensL [i] = gensL i := by
   simp [evalWord]
 
-private lemma evalWord_mem_closureL (l : List (Fin 6)) : evalWord gensL l ∈ closureL := by
+public lemma evalWord_mem_closureL (l : List (Fin 6)) : evalWord gensL l ∈ closureL := by
   induction l with
   | nil => exact Submonoid.one_mem _
   | cons i l ih =>
@@ -41,7 +42,7 @@ private lemma evalWord_mem_closureL (l : List (Fin 6)) : evalWord gensL l ∈ cl
 private lemma gensL_mul_self : ∀ i : Fin 6, gensL i * gensL i = 1 := by
   decide +kernel
 
-private lemma gensL_mem_refl36 : ∀ i : Fin 6, gensL i ∈ refl36 := by
+public lemma gensL_mem_refl36 : ∀ i : Fin 6, gensL i ∈ refl36 := by
   decide +kernel
 
 private lemma evalWord_reverse_both (l : List (Fin 6)) :
@@ -93,9 +94,6 @@ private lemma mem_refl36_words {t : Mat6} (ht : t ∈ refl36) :
 private lemma refl36_mul_self_aux :
     reflWords.all (fun a => decide (a * a = 1)) = true := by
   decide +kernel
-
-private theorem of_decide_inst {p : Prop} {i : Decidable p} (h : @decide p i = true) : p :=
-  @of_decide_eq_true p i h
 
 @[instance_reducible] private def decEqMat6Fast : DecidableEq Mat6 := fun A B =>
   decidable_of_iff (((List.finRange 6).all fun i => (List.finRange 6).all fun j =>
@@ -211,7 +209,7 @@ private lemma gensL_conj_refl_aux :
     have h' := of_decide_inst (List.all_eq_true.mp (List.all_eq_true.mp h i hi) b hb)
     rwa [mul_eq_mul6F, mul_eq_mul6F])
 
-private lemma refl36_mul_self_private {a : Mat6} (ha : a ∈ refl36) : a * a = 1 := by
+public lemma refl36_mul_self_private {a : Mat6} (ha : a ∈ refl36) : a * a = 1 := by
   have ha' : a ∈ reflWords := by
     have : a ∈ reflWords.toFinset := by
       rw [← refl36_eq_reflWords]
@@ -311,7 +309,7 @@ private lemma closureL_conj_refl_both :
         rw [heq]
         exact hxS (y * b * y') (hyS b hb)
 
-private lemma refl36_conj_mem_private {a b : Mat6} (ha : a ∈ refl36) (hb : b ∈ refl36) :
+public lemma refl36_conj_mem_private {a b : Mat6} (ha : a ∈ refl36) (hb : b ∈ refl36) :
     a * b * a ∈ refl36 := by
   have hac : a ∈ closureL := refl36_subset_closureL a ha
   obtain ⟨a', haa', _ha'a, hconj⟩ := closureL_conj_refl_both a hac
@@ -422,12 +420,6 @@ theorem closure_eq_closureL_iff {T : Finset Mat6} (hT : T ⊆ refl36) :
       exact refl36_subset_closureL t (hT ht)
     · rw [← closure_refl36, Submonoid.closure_le]
       exact hsub
-
-theorem refl36_mul_self {a : Mat6} (ha : a ∈ refl36) : a * a = 1 :=
-  refl36_mul_self_private ha
-
-theorem refl36_conj_mem {a b : Mat6} (ha : a ∈ refl36) (hb : b ∈ refl36) : a * b * a ∈ refl36 :=
-  refl36_conj_mem_private ha hb
 
 end E6Dep
 

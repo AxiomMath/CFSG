@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKD309Wrap
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -33,36 +36,6 @@ structure KD309Cfg (P : Subgroup Y) (z : Y) (J : Subgroup Y) (n g h : Y) : Prop 
   conj_h : IsConj z h
   irr : ∀ S : Subgroup Y, S ≤ P ⊔ conjSub n P → S.relIndex (P ⊔ conjSub n P) ≤ 5 →
     ∀ F : Subgroup Y, F ≤ ⁅J, P⁆ → (∀ s ∈ S, ∀ f ∈ F, s * f * s⁻¹ ∈ F) → F = ⊥ ∨ F = ⁅J, P⁆
-
-theorem le_normalizer_of_conj {K F : Subgroup Y} (h : ∀ k ∈ K, ∀ f ∈ F, k * f * k⁻¹ ∈ F) :
-    K ≤ normalizer (F : Set Y) := by
-  intro k hk
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨fun hy => h k hk y hy, fun hy => ?_⟩
-  have := h k⁻¹ (K.inv_mem hk) _ hy
-  simpa [mul_assoc] using this
-
-theorem conj_mem_commutator {J P : Subgroup Y} {p : Y} (hpJ : ∀ j ∈ J, p * j * p⁻¹ ∈ J)
-    (hpP : ∀ x ∈ P, p * x * p⁻¹ ∈ P) : ∀ e ∈ ⁅J, P⁆, p * e * p⁻¹ ∈ ⁅J, P⁆ := by
-  intro e he
-  rw [Subgroup.commutator_def] at he
-  refine Subgroup.closure_induction (p := fun e _ => p * e * p⁻¹ ∈ ⁅J, P⁆) ?_ ?_ ?_ ?_ he
-  · rintro _ ⟨a, ha, b, hb, rfl⟩
-    have : p * ⁅a, b⁆ * p⁻¹ = ⁅p * a * p⁻¹, p * b * p⁻¹⁆ := by
-      simp only [commutatorElement_def]
-      group
-    rw [this]
-    exact Subgroup.commutator_mem_commutator (hpJ a ha) (hpP b hb)
-  · simp
-  · intro x y _ _ hx hy
-    have : p * (x * y) * p⁻¹ = (p * x * p⁻¹) * (p * y * p⁻¹) := by group
-    rw [this]
-    exact mul_mem hx hy
-  · intro x _ hx
-    have : p * x⁻¹ * p⁻¹ = (p * x * p⁻¹)⁻¹ := by group
-    rw [this]
-    exact inv_mem hx
 
 theorem eq_sup_zpowers {J P : Subgroup Y} [Finite Y] (hJP : J ≤ P)
     (hcard : Nat.card P = 5 * Nat.card J) {g : Y} (hgP : g ∈ P) (hgJ : g ∉ J) :
@@ -167,7 +140,7 @@ theorem endgame_cfg [Finite Y] {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
     rw [this]
     exact h3
   have hPE : ∀ p ∈ P, ∀ e ∈ E, p * e * p⁻¹ ∈ E := fun p hp e he =>
-    conj_mem_commutator (J := J) (P := P) (hJn p hp)
+    normalizer_conj_commutator_mem (A := J) (B := P) (hJn p hp)
       (fun x hx => P.mul_mem (P.mul_mem hp hx) (P.inv_mem hp)) e he
   have hQE : ∀ q ∈ Q, ∀ e ∈ E, q * e * q⁻¹ ∈ E := by
     intro q hq e he

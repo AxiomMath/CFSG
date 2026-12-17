@@ -1,8 +1,12 @@
 module
 
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.SpBranchSAutCheck
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.SpBranchSModel
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.SpBranchClassify
+import Certificates.Kernel.OmegaEight.SB3871C1
+import Certificates.Kernel.OmegaEight.SB3871C2
+import Certificates.Kernel.OmegaEight.SB3871C3
+import Certificates.Kernel.OmegaEight.SB3871C4
+public import Certificates.Certificate3871
 
 public section
 
@@ -17,13 +21,13 @@ attribute [local irreducible] sAct sMt sGinv p9List p9Index a9LinTab a9CoTab sNf
 theorem sMul_zero_zero : sMul 0 0 = 0 := sMul_zero_left (by norm_num)
 
 theorem sInv_ok : invOK sMul sInv 65536 = true := by
-  have h := sAut_check1
+  have h := CertificateChecks.KernelO8.SB3871.check1
   unfold sAutCheck1 at h
   simp only [Bool.and_eq_true] at h
   exact h.1.1.1.1.1.1.1.1
 
 theorem sKFacts : KFacts 65536 sMul a9K := by
-  have h := sAut_check1
+  have h := CertificateChecks.KernelO8.SB3871.check1
   unfold sAutCheck1 at h
   simp only [Bool.and_eq_true, List.all_eq_true, List.mem_range, beq_iff_eq, decide_eq_true_eq,
     Bool.or_eq_true, Bool.not_eq_true'] at h
@@ -50,7 +54,7 @@ theorem sCheck1_parts : (∀ l, l < 7 → sAutData.g l < 65536) ∧
     (∀ g ∈ sGens, g < 65536) ∧
     treeOK sMul sGens 65536 (fun c => sTree.1[c]!) (fun c => sTree.2.1[c]!)
       (fun c => sTree.2.2[c]!) = true := by
-  have h := sAut_check1
+  have h := CertificateChecks.KernelO8.SB3871.check1
   unfold sAutCheck1 at h
   simp only [Bool.and_eq_true, List.all_eq_true, List.mem_range, beq_iff_eq,
     decide_eq_true_eq] at h
@@ -74,7 +78,7 @@ theorem sCheck2_parts :
       ∀ i, i < 9 → V.getD i 0 = sAutData.M e (sAutData.P k i)) ∧
     (∀ k, k < 8 → ∀ i, i < 9 → sAutData.P k i < 2 ^ 9) ∧
     (∀ k, k < 8 → ∀ i, i < 7 → sAutData.h k i < 65536) := by
-  have h := sAut_check2
+  have h := CertificateChecks.KernelO8.SB3871.check2
   unfold sAutCheck2 at h
   simp only [Bool.and_eq_true, List.all_eq_true, List.mem_range, beq_iff_eq,
     decide_eq_true_eq, List.any_eq_true] at h
@@ -99,7 +103,7 @@ theorem sCheck3_parts :
         sMul (sAutData.h k l) (a9K.lin (sAutData.cA k i d))) ∧
       sConj (a9K.lin (sAutData.cA k i d)) (sMul (sAutData.h k i) (a9K.lin d)) =
         sMul (sAutData.h k i) (a9K.lin (sAutData.cD k i d))) := by
-  have h := sAut_check3
+  have h := CertificateChecks.KernelO8.SB3871.check3
   unfold sAutCheck3 at h
   simp only [Bool.and_eq_true, List.all_eq_true, List.mem_range, beq_iff_eq,
     decide_eq_true_eq, List.contains_iff_mem] at h
@@ -166,7 +170,7 @@ theorem yProp_map (γ : H ≃* H) (x : H) : YProp (γ x) ↔ YProp x := by
 theorem sCheck4_parts : (∀ c ∈ sInvList, orbOK sMul sInv 65536 c (sInvRec c) = true ∧
       (orbClosed sMul sInv sGens c (sInvRec c) = true ∨ 8 < (sInvRec c).length)) ∧
     (∀ c, c < 65536 → ((∀ y ∈ sY, sMul c y = sMul y c) ↔ a9K.In c)) := by
-  have h := sAut_check4
+  have h := CertificateChecks.KernelO8.SB3871.check4
   unfold sAutCheck4 at h
   simp only [Bool.and_eq_true, List.all_eq_true, List.mem_range, Bool.or_eq_true,
     decide_eq_true_eq] at h

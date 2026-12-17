@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GF2n.Tim79a34SpRad
+import CFSG.Mathlib.Algebra.Module.Basic
 
 public section
 
@@ -14,48 +15,6 @@ open CFSG CFSG.Open CFSG.Timmesfeld.ARS CFSG.Timmesfeld.ARS.CaseM
 section SchurLevi
 
 variable {n : ℕ} {F : Type} [Field F]
-
-private theorem schurm_spForm_symm [CharP F 2] (u v : Fin n ⊕ Fin n → F) :
-    spForm u v = spForm v u := by
-  rw [spForm_comm u v, CharTwo.neg_eq]
-
-private theorem schurm_eq_of_smul_add {a c : Fin n ⊕ Fin n → F} (hc : ∀ l : F, c ≠ l • a)
-    {s s' l l' : F} (h : s • c + l • a = s' • c + l' • a) : s = s' := by
-  by_contra hne
-  have hsub : s - s' ≠ 0 := sub_ne_zero.2 hne
-  apply hc ((s - s')⁻¹ * (l' - l))
-  have h1 : (s - s') • c = (l' - l) • a := by linear_combination (norm := module) h
-  calc c = (s - s')⁻¹ • ((s - s') • c) := by rw [smul_smul, inv_mul_cancel₀ hsub, one_smul]
-    _ = ((s - s')⁻¹ * (l' - l)) • a := by rw [h1, smul_smul]
-
-private theorem schurm_exists_outside {a : Fin n ⊕ Fin n → F} (hn : 2 ≤ n) (ha : a ≠ 0) :
-    ∃ w : Fin n ⊕ Fin n → F, spForm a w = 0 ∧ ∀ c : F, w ≠ c • a := by
-  obtain ⟨b, hb⟩ := exists_spForm_eq_one ha
-  have hba : spForm b a = -1 := by rw [spForm_comm, hb]
-  obtain ⟨w, hw0, hw⟩ := exists_ne_zero_forall_spForm_eq_zero ![a, b]
-    (by rw [Fintype.card_fin]; omega)
-  have hwb : spForm b w = 0 := hw 1
-  refine ⟨w, hw 0, fun c hc => ?_⟩
-  rw [hc, spForm_smul_right', hba] at hwb
-  have hc0 : c = 0 := by linear_combination (-1 : F) * hwb
-  apply hw0
-  rw [hc, hc0, zero_smul]
-
-private theorem schurm_exists_common {a c c' : Fin n ⊕ Fin n → F} (ha : a ≠ 0)
-    (hc : spForm a c = 0) (hca : ∀ l : F, c ≠ l • a)
-    (hc' : spForm a c' = 0) (hca' : ∀ l : F, c' ≠ l • a) :
-    ∃ d : Fin n ⊕ Fin n → F, spForm a d = 0 ∧ spForm c d ≠ 0 ∧ spForm c' d ≠ 0 := by
-  obtain ⟨d₁, hd₁, hcd₁⟩ := exists_dual ha hc hca
-  obtain ⟨d₂, hd₂, hcd₂⟩ := exists_dual ha hc' hca'
-  by_cases h₁ : spForm c' d₁ = 0
-  · by_cases h₂ : spForm c d₂ = 0
-    · refine ⟨d₁ + d₂, by rw [spForm_add_right, hd₁, hd₂, add_zero], ?_, ?_⟩
-      · rw [spForm_add_right, hcd₁, h₂, add_zero]
-        exact one_ne_zero
-      · rw [spForm_add_right, h₁, hcd₂, zero_add]
-        exact one_ne_zero
-    · exact ⟨d₂, hd₂, h₂, by rw [hcd₂]; exact one_ne_zero⟩
-  · exact ⟨d₁, hd₁, by rw [hcd₁]; exact one_ne_zero, h₁⟩
 
 private theorem schurm_map_smul_mod {a : Fin n ⊕ Fin n → F}
     {T : (Fin n ⊕ Fin n → F) → (Fin n ⊕ Fin n → F)}
@@ -92,26 +51,7 @@ private theorem schurm_exists_scalar {a : Fin n ⊕ Fin n → F}
   · obtain ⟨l₁, h₁⟩ := schurm_map_smul_mod hadd hcomm hc hca hy 1
     obtain ⟨l₂, h₂⟩ := schurm_map_smul_mod hadd hcomm hc hca hy₀ (spForm c y)
     simp only [hcy₀, mul_one, one_mul] at h₁ h₂
-    exact (schurm_eq_of_smul_add hca (h₁.symm.trans h₂)).trans (mul_comm _ _)
-
-private theorem schurm_scalar_eq {a : Fin n ⊕ Fin n → F}
-    {T : (Fin n ⊕ Fin n → F) → (Fin n ⊕ Fin n → F)} {κ : (Fin n ⊕ Fin n → F) → F}
-    (hκ : ∀ c, spForm a c = 0 → (∀ l : F, c ≠ l • a) →
-      (∃ l : F, T c = κ c • c + l • a) ∧
-        ∀ y, spForm a y = 0 → spForm c (T y) = κ c * spForm c y)
-    {c d : Fin n ⊕ Fin n → F} (hc : spForm a c = 0) (hca : ∀ l : F, c ≠ l • a)
-    (hd : spForm a d = 0) (hcd : spForm c d ≠ 0) : κ c = κ d := by
-  have hca0 : spForm c a = 0 := spForm_eq_zero_comm hc
-  have hda : ∀ l : F, d ≠ l • a := by
-    intro l hl
-    apply hcd
-    rw [hl, spForm_smul_right', hca0, mul_zero]
-  obtain ⟨-, hgood⟩ := hκ c hc hca
-  obtain ⟨⟨l, hl⟩, -⟩ := hκ d hd hda
-  have h1 := hgood d hd
-  rw [hl, spForm_add_right, spForm_smul_right', spForm_smul_right', hca0, mul_zero,
-    add_zero] at h1
-  exact (mul_right_cancel₀ hcd h1).symm
+    exact (schur_eq_of_smul_add hca (h₁.symm.trans h₂)).trans (mul_comm _ _)
 
 end SchurLevi
 
@@ -130,12 +70,12 @@ theorem sp_perp_schur_mod {n : ℕ} (hn : 2 ≤ n) {F : Type} [Field F] [CharP F
         ∀ y, spForm a y = 0 → spForm c (T y) = κ * spForm c y :=
     fun c hc hca => schurm_exists_scalar ha hadd hcomm hc hca
   choose! κ hκ using h1
-  obtain ⟨w, hw, hwa⟩ := schurm_exists_outside hn ha
+  obtain ⟨w, hw, hwa⟩ := schur_exists_outside hn ha
   have hconst : ∀ c : Fin n ⊕ Fin n → F, spForm a c = 0 → (∀ l : F, c ≠ l • a) →
       κ c = κ w := by
     intro c hc hca
-    obtain ⟨d, hd, hcd, hwd⟩ := schurm_exists_common ha hc hca hw hwa
-    exact (schurm_scalar_eq hκ hc hca hd hcd).trans (schurm_scalar_eq hκ hw hwa hd hwd).symm
+    obtain ⟨d, hd, hcd, hwd⟩ := schur_exists_common ha hc hca hw hwa
+    exact (schur_scalar_eq hκ hc hca hd hcd).trans (schur_scalar_eq hκ hw hwa hd hwd).symm
   refine ⟨κ w, fun x hx => ?_⟩
   have hau : spForm a (T x - κ w • x) = 0 := by
     rw [spForm_sub_right, spForm_smul_right', hx, hperp x hx, mul_zero, sub_zero]
@@ -150,7 +90,7 @@ theorem sp_perp_schur_mod {n : ℕ} (hn : 2 ≤ n) {F : Type} [Field F] [CharP F
       have h2 := (hκ y hy hya').2 x hx
       rw [hconst y hy hya'] at h2
       have h3 : spForm (T x) y = κ w * spForm x y := by
-        rw [schurm_spForm_symm (T x) y, h2, schurm_spForm_symm y x]
+        rw [schur_spForm_symm (T x) y, h2, schur_spForm_symm y x]
       have h4 : spForm (T x - κ w • x) y = 0 := by
         rw [spForm_sub_left, spForm_smul_left', h3, sub_self]
       exact zero_ne_one (h4.symm.trans huy)

@@ -17,7 +17,7 @@ variable {G : Type} [Group G]
 theorem sec1011_p2_false [Finite G] (hB5 : Asc82FactB5) {L B' : Subgroup G} {c1 c2 : G}
     (hpsp : IsPSp43 L) (hd : Sec1011P2Data L B' c1 c2) (hBL : B' ≤ L) : False := by
   have hB'2 : IsPGroup 2 B' := IsPGroup.of_card (p := 2) (n := 4) hd.card
-  obtain ⟨P', hP', hB'P'⟩ := exists_isSylow2Of_ge hB'2 hBL
+  obtain ⟨P', hP', hB'P'⟩ := sec68_exists_sylow_ge hB'2 hBL
   obtain ⟨B0, -, -, hunique, -, φ, hperm, -, -, hS5⟩ := hB5 G L hpsp P' hP'
   have hB'comm : IsMulCommutative B' :=
     IsMulCommutative.of_comm fun a b => Subtype.ext (hd.comm a a.2 b b.2)
@@ -30,8 +30,8 @@ theorem sec1011_p2_false [Finite G] (hB5 : Asc82FactB5) {L B' : Subgroup G} {c1 
   have hcomm : σ1 * σ2 = σ2 * σ1 := by
     apply permVec_injective_five
     intro v hv
-    have hv1 : IsEvenVec (permVec σ1 v) := isEvenVec_permVec σ1 hv
-    have hv2 : IsEvenVec (permVec σ2 v) := isEvenVec_permVec σ2 hv
+    have hv1 : IsEvenVec (permVec σ1 v) := permVec_even σ1 hv
+    have hv2 : IsEvenVec (permVec σ2 v) := permVec_even σ2 hv
     have hcc := hd.cc (φ v) (hmem v hv)
     have e1 : c2 * (c1 * φ v * c1⁻¹) * c2⁻¹ = φ (permVec σ2 (permVec σ1 v)) := by
       rw [hact1 v hv]
@@ -40,16 +40,16 @@ theorem sec1011_p2_false [Finite G] (hB5 : Asc82FactB5) {L B' : Subgroup G} {c1 
       rw [hact2 v hv]
       exact hact1 (permVec σ2 v) hv2
     rw [e3, e1] at hcc
-    have hφcomm := hperm.2.1 _ _ (isEvenVec_permVec σ1 hv2) (isEvenVec_permVec σ2 hv1) hcc
-    simpa only [permVec_mul] using hφcomm
+    have hφcomm := hperm.2.1 _ _ (permVec_even σ1 hv2) (permVec_even σ2 hv1) hcc
+    simpa only [sec4F_permVec_mul] using hφcomm
   have hcube : ∀ (c : G) (σ : Equiv.Perm (Fin 5)),
       (∀ v, IsEvenVec v → c * φ v * c⁻¹ = φ (permVec σ v)) →
       (∀ b ∈ B', c ^ 3 * b * (c ^ 3)⁻¹ = b) → σ ^ 3 = 1 := by
     intro c σ hact hc3
     apply permVec_injective_five
     intro v hv
-    have hv1 : IsEvenVec (permVec σ v) := isEvenVec_permVec σ hv
-    have hv2 : IsEvenVec (permVec σ (permVec σ v)) := isEvenVec_permVec σ hv1
+    have hv1 : IsEvenVec (permVec σ v) := permVec_even σ hv
+    have hv2 : IsEvenVec (permVec σ (permVec σ v)) := permVec_even σ hv1
     have e1 : c * φ v * c⁻¹ = φ (permVec σ v) := hact v hv
     have e2 : c * φ (permVec σ v) * c⁻¹ = φ (permVec σ (permVec σ v)) := hact _ hv1
     have e3 : c * φ (permVec σ (permVec σ v)) * c⁻¹
@@ -61,7 +61,7 @@ theorem sec1011_p2_false [Finite G] (hB5 : Asc82FactB5) {L B' : Subgroup G} {c1 
       rw [show (3 : ℕ) = 2 + 1 by norm_num, pow_succ,
         show (2 : ℕ) = 1 + 1 by norm_num, pow_succ, pow_one, mul_assoc]
     have hact3 : c ^ 3 * φ v * (c ^ 3)⁻¹ = φ (permVec (σ ^ 3) v) := by
-      rw [hc3pow, hσ3pow, permVec_mul, permVec_mul]
+      rw [hc3pow, hσ3pow, sec4F_permVec_mul, sec4F_permVec_mul]
       rw [show (c * (c * c)) * φ v * (c * (c * c))⁻¹
           = c * (c * (c * φ v * c⁻¹) * c⁻¹) * c⁻¹ by group]
       rw [e1, e2, e3]
@@ -69,7 +69,7 @@ theorem sec1011_p2_false [Finite G] (hB5 : Asc82FactB5) {L B' : Subgroup G} {c1 
       rw [← hact3]
       exact hc3 (φ v) (hmem v hv)
     have hvec : permVec (σ ^ 3) v = v :=
-      hperm.2.1 _ _ (isEvenVec_permVec (σ ^ 3) hv) hv hfix
+      hperm.2.1 _ _ (permVec_even (σ ^ 3) hv) hv hfix
     rw [hvec, permVec_one]
   have h1 : σ1 ^ 3 = 1 := hcube c1 σ1 hact1 hd.cube1
   have h2 : σ2 ^ 3 = 1 := hcube c2 σ2 hact2 hd.cube2
@@ -78,13 +78,13 @@ theorem sec1011_p2_false [Finite G] (hB5 : Asc82FactB5) {L B' : Subgroup G} {c1 
   obtain ⟨w1, hw1, hw1eq⟩ := (hperm.2.2.1 b1).mp hb1
   obtain ⟨w2, hw2, hw2eq⟩ := (hperm.2.2.1 b2).mp hb2
   have hsum1 : IsEvenVec (w1 + permVec σ1 w1) :=
-    sec1011_isEvenVec_add hw1 (isEvenVec_permVec σ1 hw1)
+    sec1011_isEvenVec_add hw1 (permVec_even σ1 hw1)
   have hsum2 : IsEvenVec (w2 + permVec σ2 w2) :=
-    sec1011_isEvenVec_add hw2 (isEvenVec_permVec σ2 hw2)
+    sec1011_isEvenVec_add hw2 (permVec_even σ2 hw2)
   have hadd1 : φ (w1 + permVec σ1 w1) = φ w1 * φ (permVec σ1 w1) :=
-    hperm.1 w1 (permVec σ1 w1) hw1 (isEvenVec_permVec σ1 hw1)
+    hperm.1 w1 (permVec σ1 w1) hw1 (permVec_even σ1 hw1)
   have hadd2 : φ (w2 + permVec σ2 w2) = φ w2 * φ (permVec σ2 w2) :=
-    hperm.1 w2 (permVec σ2 w2) hw2 (isEvenVec_permVec σ2 hw2)
+    hperm.1 w2 (permVec σ2 w2) hw2 (permVec_even σ2 hw2)
   have hadd3 : φ ((w1 + permVec σ1 w1) + (w2 + permVec σ2 w2))
       = φ (w1 + permVec σ1 w1) * φ (w2 + permVec σ2 w2) :=
     hperm.1 _ _ hsum1 hsum2

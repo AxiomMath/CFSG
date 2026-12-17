@@ -7,6 +7,7 @@ public import CFSG.GroupTheory.SteinbergBKSemilinearFixedBasis
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHigherLinearFieldAction
 import CFSG.CGT.PushingUpLit.CGT6M.FiveTransfer
 import CFSG.CGT.T75P.SylowSplit
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -161,13 +162,6 @@ theorem inner_split' (hp : p.Prime) [S.Normal] {B : Subgroup Ω} (hB : IsElemAbe
       exact hBb.symm
     · exact Or.inr ⟨b, hb, hbS, hBb, hbN⟩
 
-private theorem eq_one_of_mem_centralizer (hZ : Subgroup.center ↥S = ⊥) {s : Ω} (hs : s ∈ S)
-    (hc : s ∈ Subgroup.centralizer (S : Set Ω)) : s = 1 := by
-  have h1 : (⟨s, hs⟩ : ↥S) ∈ Subgroup.center ↥S := Subgroup.mem_center_iff.2 fun g =>
-    Subtype.ext ((Subgroup.mem_centralizer_iff.1 hc) g g.2)
-  rw [hZ, Subgroup.mem_bot] at h1
-  exact congrArg Subtype.val h1
-
 variable [S.Normal]
 
 theorem transAut_eq_congr {X : Type*} [Group X] (e : X ≃* ↥S) (x : Ω) :
@@ -215,7 +209,7 @@ theorem conj_lift_eq (hZ : Subgroup.center ↥S = ⊥) {H : Type*} [Group H] (φ
     have e : (b * s * b⁻¹)⁻¹ * s = ((b * s * b⁻¹)⁻¹ * x) * (s⁻¹ * x)⁻¹ := by group
     rw [e]
     exact Subgroup.mul_mem _ hc (Subgroup.inv_mem _ (hθ x))
-  have h4 := eq_one_of_mem_centralizer hZ (S.mul_mem (S.inv_mem
+  have h4 := thc_eq_one hZ (S.mul_mem (S.inv_mem
     ((inferInstance : S.Normal).conj_mem s hs b)) hs) h2
   exact inv_mul_eq_one.1 h4
 

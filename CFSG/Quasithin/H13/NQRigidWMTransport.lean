@@ -57,7 +57,7 @@ theorem conj_eq_of_fix {u : ↥(commV D.φ.range)} (hu : (u : X) ∈ fixV D.φ.r
 
 @[expose] noncomputable def modelEquiv {Dm : FFModel} (hDm : Dm.Faithful) {U' Z' : Subgroup X}
     {π : Dm.Gam →* ↥D.φ.range} (h : Dm.RealizesVia D.φ.range U' Z' π) : Dm.Gam ≃* D.φ.range :=
-  MulEquiv.ofBijective π ⟨FFC.injective_of_faithful_sec hDm h, h.1⟩
+  MulEquiv.ofBijective π ⟨FFModel.RealizesVia.injective_of_faithful_on hDm h, h.1⟩
 
 theorem modelEquiv_apply {Dm : FFModel} (hDm : Dm.Faithful) {U' Z' : Subgroup X}
     {π : Dm.Gam →* ↥D.φ.range} (h : Dm.RealizesVia D.φ.range U' Z' π) (l : L) :
@@ -88,12 +88,9 @@ theorem statedSLLinEquiv_apply (n : ℕ) (F : Type) [Field F] (γ : ↥(StatedSL
   rw [h2]
   rfl
 
-theorem statedSL_zmod_eq_top (n : ℕ) : StatedSL n (ZMod 2) = ⊤ :=
-  eq_top_iff.mpr fun x _ => FFC.mem_statedSL_zmod x
-
 @[expose] noncomputable def statedSLZModLinEquiv (n : ℕ) :
     ↥(StatedSL n (ZMod 2)) ≃* ((Fin n → ZMod 2) ≃ₗ[ZMod 2] (Fin n → ZMod 2)) :=
-  ((MulEquiv.subgroupCongr (statedSL_zmod_eq_top n)).trans Subgroup.topEquiv).trans
+  ((MulEquiv.subgroupCongr (LocalAnalysis.GLTheoremA.CatB.statedSL_two_eq_top n)).trans Subgroup.topEquiv).trans
     (Matrix.GeneralLinearGroup.toLin.trans (LinearMap.GeneralLinearGroup.generalLinearEquiv _ _))
 
 theorem statedSLZModLinEquiv_apply (n : ℕ) (γ : ↥(StatedSL n (ZMod 2))) (v : Fin n → ZMod 2) :

@@ -10,15 +10,6 @@ namespace CFSG.RankThreeEvenClassification.Helpers
 
 universe u
 
-theorem isElemAbelian_isPGroup {G : Type u} [Group G] (prime : ℕ)
-    (subgroup : Subgroup G) (hab : IsElemAbelian prime subgroup) : IsPGroup prime subgroup := by
-  apply IsPGroup.of_exponent_dvd_pow (n := 1)
-  rw [pow_one]
-  apply Monoid.exponent_dvd_of_forall_pow_eq_one
-  intro element
-  apply Subtype.ext
-  exact hab.2 element element.property
-
 theorem pRank_eq_exponent_of_elementary {G : Type u} [Group G] [Finite G]
     (prime : ℕ) (hprime : prime.Prime) (subgroup : Subgroup G)
     (hab : IsElemAbelian prime subgroup) (exponent : ℕ)
@@ -28,7 +19,7 @@ theorem pRank_eq_exponent_of_elementary {G : Type u} [Group G] [Finite G]
       pRank prime subgroup ≤ Nat.log prime (Nat.card subgroup) :=
         pRank_le_log_card prime hprime subgroup
       _ = exponent := by rw [hcard, Nat.log_pow hprime.one_lt]
-  · exact le_csSup (pRank_bddAbove prime hprime subgroup) ⟨subgroup, le_rfl, hab, hcard⟩
+  · exact le_csSup (PreuniquenessRankFour.Helpers.pRank_bddAbove prime hprime subgroup) ⟨subgroup, le_rfl, hab, hcard⟩
 
 theorem commutative_overgroup_le_centralizer {G : Type u} [Group G]
     (overgroup subgroup : Subgroup G) (hcomm : IsMulCommutative overgroup)

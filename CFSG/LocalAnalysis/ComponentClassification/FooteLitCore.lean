@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitGeneral
 public import CFSG.LocalAnalysis.QuasithinUnique.QTKECore
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -68,43 +69,6 @@ theorem oddCoreOfCentralizer_inf_le [Finite G] (C : Subgroup G) (t : C) :
     exact mem_centralizer_singleton_iff.mpr (Subtype.ext h)
   exact mem_map.mpr ⟨⟨x, hxC⟩, mem_map.mpr ⟨⟨⟨x, hxC⟩, hxt⟩, hNle hxO, rfl⟩, rfl⟩
 
-theorem apply_mem_center_iff {P Q : Type*} [Group P] [Group Q] (φ : P ≃* Q) (x : P) :
-    φ x ∈ center Q ↔ x ∈ center P := by
-  simp only [mem_center_iff]
-  constructor
-  · intro h g
-    apply φ.injective
-    rw [map_mul, map_mul]
-    exact h (φ g)
-  · intro h g
-    obtain ⟨g, rfl⟩ := φ.surjective g
-    rw [← map_mul, ← map_mul, h g]
-
-theorem fusionZStar_map_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    (Open.fusionZStar A).map e.toMonoidHom = Open.fusionZStar B := by
-  have hO : (Open.fusionOddCore A).map e.toMonoidHom = Open.fusionOddCore B := by
-    rw [UnbalancingLocal.fusionOddCore_eq_pPrimeCore,
-      UnbalancingLocal.fusionOddCore_eq_pPrimeCore]
-    exact pPrimeCore_map_iso 2 e
-  let ē : A ⧸ Open.fusionOddCore A ≃* B ⧸ Open.fusionOddCore B := QuotientGroup.congr _ _ e hO
-  ext b
-  obtain ⟨a, rfl⟩ := e.surjective b
-  have hmk : (QuotientGroup.mk (e a) : B ⧸ Open.fusionOddCore B) = ē (QuotientGroup.mk a) :=
-    (QuotientGroup.congr_mk _ _ e hO a).symm
-  constructor
-  · intro h
-    obtain ⟨a', ha', hae⟩ := mem_map.mp h
-    obtain rfl : a' = a := e.injective hae
-    show (QuotientGroup.mk (e a') : B ⧸ Open.fusionOddCore B) ∈ center _
-    rw [hmk, apply_mem_center_iff]
-    exact ha'
-  · intro h
-    refine mem_map.mpr ⟨a, ?_, rfl⟩
-    show (QuotientGroup.mk a : A ⧸ Open.fusionOddCore A) ∈ center _
-    rw [← apply_mem_center_iff ē]
-    have h' : (QuotientGroup.mk (e a) : B ⧸ Open.fusionOddCore B) ∈ center _ := h
-    rwa [hmk] at h'
-
 theorem nonempty_quotient_fusionZStar_equiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
     Nonempty (A ⧸ Open.fusionZStar A ≃* B ⧸ Open.fusionZStar B) :=
   ⟨QuotientGroup.congr _ _ e (fusionZStar_map_mulEquiv e)⟩
@@ -125,14 +89,14 @@ theorem footeCoreHypothesis_of_kGroupInput (hin : KGroupFooteCoreInput) {X : Typ
     rw [hb1, orderOf_one] at hb
     exact absurd hb (by norm_num)
   have hCK : SectionRank.IsKGroupCat ↥C :=
-    (QuasithinUnique.isKGroupCat_of_kProper hK hCtop).of_mulEquiv
+    (EvenSporadicStandard.HSStd.Zassenhaus.isKGroupCat_of_kProper_aux hK hCtop).of_mulEquiv
       (C.equivMapOfInjective H.subtype H.subtype_injective)
   have haC : a ∈ C := mem_centralizer_singleton_iff.mpr hab
   have ha' : orderOf (⟨a, haC⟩ : C) = 2 := by rw [Subgroup.orderOf_mk]; exact ha
   rcases hin ↥C hCK ⟨a, haC⟩ ha' (Y.subgroupOf C) hY with ⟨p, f, hp, hp2, hf, hL⟩ | hcomm
   · left
     obtain ⟨e⟩ := nonempty_quotient_fusionZStar_equiv (subgroupOfEquivOfLe hYb)
-    exact ⟨p, f, hp, hp2, hf, LieType.CurtisTits.lieModel_of_mulEquiv e hL⟩
+    exact ⟨p, f, hp, hp2, hf, Blueprint.LieModel.of_mulEquiv e hL⟩
   · right
     have hD : oddCoreOfCentralizer a ⊓ C ≤
         (oddCoreOfCentralizer (⟨a, haC⟩ : C)).map C.subtype :=

@@ -82,14 +82,14 @@ theorem twistMap_mem_ZGrp (hF : IsReeFrob a F) {S : Set (Fin ReeTag.F4.tag.rank 
   rw [smul_inv_smul] at hiff
   rw [hiff, rootChar_reeTuple]
   obtain ⟨k, hk⟩ := reePsi_root a (IsRoot.smul (hS α hα) w⁻¹)
-  rw [hk, rootChar_zsmul, hc _ (hst α hα), one_zpow]
+  rw [hk, Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, hc _ (hst α hα), one_zpow]
 
 omit [CharP L 2] in
 theorem ZGrp_le_adjointGroup (S : Set (Fin ReeTag.F4.tag.rank → ℤ)) :
     ZGrp (L := L) S ≤ adjointGroup ReeTag.F4.tag L := by
   rintro _ hz
   obtain ⟨c, -, rfl⟩ := mem_ZGrp.1 hz
-  exact torusGroup_le_adjointGroup' (rootDiagUnit_mem_torusGroup c)
+  exact LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (rootDiagUnit_mem_torusGroup c)
 
 theorem fixed_of_mul_mem (hF : IsReeFrob a F) {S : Set (Fin ReeTag.F4.tag.rank → ℤ)}
     (hS : ∀ α ∈ S, IsRoot ReeTag.F4.tag α) (w : WeylGroup ReeTag.F4.tag)

@@ -17,6 +17,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeKDUniversal
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5WMNMaxTwo
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofEvenOuter
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34RMain
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatLeafProofOddInnerPSp
 
 public section
 
@@ -30,7 +31,7 @@ theorem heldKSwapped_of_cit
   have hS := RankThree.PartOne.SPOR.schreierFor_catalog
   have hGA : TBLit.GriessMultipliersAllModels := TBLit.griessMultipliersAllModels_holds
   have h13 := Sol76T13.solomonThm13Simple_of_schreier hS hb
-  have hGLS : CatLeaf.GLS3OddLieAutComponentsInput := gls3OddLieAutComponentsInput_holds
+  have hGLS : CatLeaf.GLS3OddLieAutComponentsInput := SeitzReduction.gls3OddLieAutComponentsInput
   have hHN : HeldNotProperFixedInput :=
     CatLeaf.heldNotProperFixedInput_of_inputs' hGLS CatLeafProof.lieOrderFormulasInput
       CatLeafProof.evenLieOuterTwoComponentsInput_holds CatLeafProof.monsterInnerInput

@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.SEITZ2.SL2Line
 public import CFSG.RankThree.PartOne.SEITZ4.SpGen
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -63,7 +64,7 @@ theorem subfieldPairSp_of_four_le_odd {r : ℕ} {K : Type} [Field K] [Finite K] 
       (H.inv_mem hgH)
   have hb2 : b ^ 2 ∉ k := fun h => hij (mem_subfield_of_sq_mem k h)
   have hk4 : 4 ∣ Nat.card k := by
-    obtain ⟨m, -, hm⟩ := exists_card_eq_two_pow k
+    obtain ⟨m, -, hm⟩ := spHomTriv_card k
     have h2m : 2 ≤ m := by
       by_contra hlt
       push Not at hlt
@@ -79,7 +80,7 @@ theorem subfieldPairSp_of_four_le_odd {r : ℕ} {K : Type} [Field K] [Finite K] 
     have hc' : CFSG.RankThree.PartOne.SEITZ4.planeHom hvw (u2 c) ∈ H := hc
     rwa [e] at hc'
   exact eq_top_of_rootSet_eq_univ (rootSet_eq_univ hG₀ hroot (isRat_single k _)
-    (CFSG.RankThree.PartOne.SEITZ4.single_ne_zero _))
+    (SymplecticHigher.single_ne_zero _))
 
 
 end CFSG.RankThree.PartTwo.Sec4.E27

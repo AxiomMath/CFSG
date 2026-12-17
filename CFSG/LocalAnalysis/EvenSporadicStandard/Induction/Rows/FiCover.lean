@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Closing.Lift
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_4
 
 public section
 
@@ -87,7 +90,7 @@ theorem twoAdic_bar [Finite X] (hodd : Odd (Nat.card (center X))) (K : Subgroup 
   have h2 : ¬ 2 ∣ Nat.card ((center X).subgroupOf K) := fun hd =>
     (Nat.not_even_iff_odd.2 ho) (even_iff_two_dvd.2 hd)
   unfold twoAdic
-  rw [← h, Nat.factorization_mul h0 h1, Finsupp.add_apply,
+  rw [← h, Nat.factorization_mul h0 h1, add_apply,
     Nat.factorization_eq_zero_of_not_dvd h2, zero_add]
 
 theorem commutatorElement_mul_central_left {a z b : X} (hz : z ∈ center X) :
@@ -104,30 +107,12 @@ theorem commutatorElement_mul_central_right {a z b : X} (hz : z ∈ center X) :
   calc ⁅a, b * z⁆ = a * b * (z * a⁻¹ * z⁻¹) * b⁻¹ := by simp only [commutatorElement_def]; group
     _ = ⁅a, b⁆ := by rw [h, commutatorElement_def]
 
-theorem mem_sup_central {K Z' : Subgroup X} (hZ : Z' ≤ center X) {x : X} :
-    x ∈ K ⊔ Z' ↔ ∃ k ∈ K, ∃ z ∈ Z', k * z = x := by
-  have : Z'.Normal := Subgroup.normal_of_le_center hZ
-  exact Subgroup.mem_sup_of_normal_right
-
-theorem commutator_sup_central_le {K Z' : Subgroup X} (hZ : Z' ≤ center X) :
-    ⁅K ⊔ Z', K ⊔ Z'⁆ ≤ ⁅K, K⁆ := by
-  refine Subgroup.commutator_le.2 fun x hx y hy => ?_
-  obtain ⟨k, hk, z, hz, rfl⟩ := (mem_sup_central hZ).1 hx
-  obtain ⟨k', hk', z', hz', rfl⟩ := (mem_sup_central hZ).1 hy
-  rw [commutatorElement_mul_central_left (hZ hz), commutatorElement_mul_central_right (hZ hz')]
-  exact Subgroup.commutator_mem_commutator hk hk'
-
-theorem commutator_le_self (K : Subgroup X) : ⁅K, K⁆ ≤ K :=
-  Subgroup.commutator_le.2 fun x hx y hy => by
-    rw [commutatorElement_def]
-    exact K.mul_mem (K.mul_mem (K.mul_mem hx hy) (K.inv_mem hx)) (K.inv_mem hy)
-
 theorem le_of_perfect_le_sup_central {K Z' P : Subgroup X} (hZ : Z' ≤ center X)
     (hP : ⁅P, P⁆ = P) (hPK : P ≤ K ⊔ Z') : P ≤ K := by
   calc P = ⁅P, P⁆ := hP.symm
     _ ≤ ⁅K ⊔ Z', K ⊔ Z'⁆ := Subgroup.commutator_mono hPK hPK
-    _ ≤ ⁅K, K⁆ := commutator_sup_central_le hZ
-    _ ≤ K := commutator_le_self K
+    _ ≤ ⁅K, K⁆ := StandardType.ClassicalPosition.NbrLeaf.commutator_sup_central_le hZ
+    _ ≤ K := sd_commutator_self_le K
 
 theorem le_of_isPGroup_le_sup_central [Finite X] {K Z' S : Subgroup X} (hZ : Z' ≤ center X)
     (hodd : Odd (Nat.card Z')) (hS : IsPGroup 2 S) (hSK : S ≤ K ⊔ Z') : S ≤ K := by

@@ -63,3 +63,28 @@ theorem G2_F4_root_character_diagonals_inner
   exact ⟨he, hH, hC, MulEquiv.ext fun g => Subtype.ext rfl⟩
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.RankThree.Chevalley
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+variable {L : Type} [Field L]
+
+end CFSG.RankThree.Chevalley
+
+namespace CFSG.RankThree.PartTwo.Sec4.WitnessG2
+open CFSG
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+variable {K : Type} [Field K]
+
+public theorem _root_.CFSG.GH74.GLS.IVK.Proofs2.Ivk47ab.rootDiagUnit_mem_adjoint (a : Fin Tag.G2.rank → Kˣ) :
+    rootDiagUnit Tag.G2 a ∈ adjointGroup Tag.G2 K := by
+  obtain ⟨⟨B, hB, -⟩, h⟩ := G2_F4_root_character_diagonals_inner Tag.G2 (Or.inl rfl) K
+  exact (h B hB a).2.2.1
+
+end CFSG.RankThree.PartTwo.Sec4.WitnessG2

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I107F3SF4DatumBits
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.RankThree.GF2n.Stroth80.HeringSec117F4Producer
+import CFSG.Shared.LieType.Simplicity.TitsBits
 
 public section
 
@@ -11,7 +12,7 @@ namespace CFSG.RankThree.GF2n.Stroth80
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Chevalley.RootOps
   CFSG.LieType.Ree CFSG.LieType.Simplicity.TitsBits
   CFSG.ComponentClassification.RankTwoExceptional.F4Sec8
-open CFSG.LocalAnalysis.GLTheoremA.F4Sym (bitsProd hasBits_list_prod hasBits_pinnedX_one)
+open CFSG.LocalAnalysis.GLTheoremA.F4Sym (bitsProd hasBits_list_prod)
 
 private theorem not_odd_orderOf {G : Type} [Monoid G] {x : G} {m : ℕ} (h2 : x ^ (2 * m) = 1)
     (h1 : x ^ m ≠ 1) : ¬ Odd (orderOf x) := fun hodd =>
@@ -59,7 +60,7 @@ private theorem hasBits_f4Rep_singleton {p a : ℕ} (hp : p < 48)
       pinnedX_mem_adjointGroup _ 1⟩ :=
     Subtype.ext (coe_f4Rep_singleton p)
   rw [he]
-  exact hasBits_pinnedX_one (CFSG.SeitzReduction.isRoot_orbitCertRoot_F4 hp) ha h
+  exact StandardType.TableBF4TwoInputs.hasBits_pinnedX (CFSG.SeitzReduction.isRoot_orbitCertRoot_F4 hp) ha h
 
 private theorem hasBits_conj {c : adjointGroup .F4 K} {C : ℕ} (hc : HasBits K c C)
     (w : List Letter) : HasBits K (word K w * c * (word K w)⁻¹) (conjBits w C) := by

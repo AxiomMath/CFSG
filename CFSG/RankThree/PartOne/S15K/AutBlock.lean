@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.S15K.AutLayer
 public import CFSG.GroupTheory.LocalCores.Layer.CentralExtension
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -100,7 +102,7 @@ theorem le_iSup_map_of_isPerfect {π : H →* T} (hπ : Function.Surjective π)
     obtain ⟨z₁, hz₁, hu'⟩ := exists_central_of_fixed hker hπa (G₀ := u) (hY (hu : π u ∈ Y))
     obtain ⟨z₂, hz₂, hv'⟩ := exists_central_of_fixed hker hπa (G₀ := v) (hY (hv : π v ∈ Y))
     change a ⁅u, v⁆ = ⁅u, v⁆
-    rw [map_commutatorElement, hu', hv', commutator_mul_central_left hz₁,
+    rw [map_commutatorElement, hu', hv', commutatorElement_mul_center_left hz₁,
       commutator_mul_central_right hz₂]
   have hdecomp : ∀ u ∈ Yt, ∃ c ∈ ⁅Yt, Yt⁆, ∃ k ∈ π.ker, u = c * k := by
     intro u hu

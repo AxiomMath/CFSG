@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4FClType
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4Conj
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4Statements
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4Struct
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -34,7 +35,7 @@ theorem sec4FCl_w_mem_conjugate [Finite G] (h43 : Asc82Lemma43) (hf43c : Asc82Fa
   have ht_cent : t ∈ centralizer (L : Set G) := sec4_t_mem_centralizer hctx.toSec3Setting
   have hs_ord : orderOf s = 2 := by
     show orderOf (g⁻¹ * t * g) = 2
-    rw [orderOf_conjugate_eq, hctx.involution]
+    rw [GF2Type.CenterFour.orderOf_conj_eq', hctx.involution]
   have hss : s * s = 1 := by
     have h := pow_orderOf_eq_one s
     rwa [hs_ord, pow_two] at h

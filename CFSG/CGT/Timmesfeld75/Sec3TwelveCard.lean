@@ -5,6 +5,7 @@ public import CFSG.CGT.Timmesfeld75.Sec3TwelveIrr
 public import CFSG.CGT.Timmesfeld75.Sec3Stmts
 public import CFSG.CGT.Timmesfeld75.Sec3Lift
 public import CFSG.CGT.Timmesfeld75.Sec3GlobalConj
+import CFSG.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -233,9 +234,9 @@ theorem Data312.card_centralizer_sq [Finite F] [CharP F 2] (D : Data312 T T₁ X
   have hS := D.sec3
   have hgX' : g ∈ T ⊔ T₁ := by rw [D.hX]; exact hgX
   have hLab : IsElemAbelian 2 (normIn T T₁) :=
-    isElemAbelian_subgroup_of_le hS.cfg.wc.1 (normIn_le T T₁)
+    IsElemAbelian.mono hS.cfg.wc.1 (normIn_le T T₁)
   have hL₁ab : IsElemAbelian 2 (normIn T₁ T) :=
-    isElemAbelian_subgroup_of_le hS.cfg.wc₁.1 (normIn_le T₁ T)
+    IsElemAbelian.mono hS.cfg.wc₁.1 (normIn_le T₁ T)
   have haL : ∀ x ∈ normIn T T₁, a * x * a⁻¹ ∈ normIn T T₁ := fun x hx => by
     have h := conj_mem_conjSubgroup a hx
     rwa [← normIn_conj, D.aT, D.aT₁] at h
@@ -266,7 +267,7 @@ theorem Data312.card_centralizer_sq [Finite F] [CharP F 2] (D : Data312 T T₁ X
     rwa [hg] at hx1
   have hpig := natCard_mul_natCard_le_of_inf_eq_bot (M := cfgM T T₁)
     (hS.cfg.conjSubgroup_normIn_le_cfgM hgX') inf_le_left hgcon
-  rw [card_conjSubgroup, hMcard] at hpig
+  rw [RankThree.GF2n.Stroth80.natCard_conjSubgroup, hMcard] at hpig
   rw [hcard1] at h1'
   rw [hcard1]
   have hℓ : 0 < Nat.card (normIn T T₁) := Nat.card_pos
@@ -311,7 +312,7 @@ theorem Data312.exists_eps_centralizer [Finite F] [CharP F 2] (D : Data312 T T�
       Nat.card ↥(normIn T T₁ ⊓ Subgroup.centralizer ({a} : Set G)) ^ 2 :=
     D.card_centralizer_sq.1.symm
   have hL : IsElemAbelian 2 (normIn T T₁) :=
-    isElemAbelian_subgroup_of_le hS.cfg.wc.1 (normIn_le T T₁)
+    IsElemAbelian.mono hS.cfg.wc.1 (normIn_le T T₁)
   obtain ⟨t, ht⟩ := D.eps_surj s
   have ht'T : a * (t : G) * a⁻¹ ∈ T := D.conj_mem_T t.2
   have hl'T : (t : G)⁻¹ * (a * t * a⁻¹) ∈ T := T.mul_mem (T.inv_mem t.2) ht'T
@@ -344,7 +345,7 @@ theorem Data312.exists_eps_centralizer [Finite F] [CharP F 2] (D : Data312 T T�
     rw [← D.hM]
     exact Cfg.normIn_le_cfgM_left T T₁ hl
   have hl2 : (a * l * a⁻¹) * (a * l * a⁻¹) = 1 :=
-    elemAbelian_mul_self hL (D.conj_mem_normIn hl)
+    Sporadic.Co2Heavy.mul_self_of_isElemAbelian hL (D.conj_mem_normIn hl)
   refine ⟨t * ⟨l, hlT⟩, ?_, ?_⟩
   · show a * ((t : G) * l) * a⁻¹ = (t : G) * l
     have e1 : a * (t : G) * a⁻¹ = (t : G) * ((t : G)⁻¹ * (a * t * a⁻¹)) := by group
@@ -477,7 +478,7 @@ theorem Sec3.two_pow_le_card_of_normal {T T₁ X M : Subgroup G} [hN : (M.subgro
     rw [Subgroup.mem_subgroupOf] at hn ⊢
     exact hnorm y y.2 n hn⟩
   have hP : IsPGroup 2 ((cfgM T T₁).subgroupOf (T ⊔ T₁)) :=
-    (isPGroup_two_of_isElemAbelian hS.cfg.isElemAbelian_cfgM).comap_subtype
+    (Quasithin.G92.isPGroup_two_of_elem hS.cfg.isElemAbelian_cfgM).comap_subtype
   have hcard : Nat.card (↥(T ⊔ T₁) ⧸ (cfgM T T₁).subgroupOf (T ⊔ T₁)) =
       2 ^ g * ((2 ^ g) ^ 2 - 1) := hpair.card_eq_mul
   have hfpf : ∀ y : ↥(T ⊔ T₁), Odd (orderOf (QuotientGroup.mk y :

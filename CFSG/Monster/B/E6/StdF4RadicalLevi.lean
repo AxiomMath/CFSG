@@ -1,6 +1,7 @@
 module
 
 public import Certificates.Certificate16036
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -17,16 +18,16 @@ theorem isRoot_of_check {v : Fin Tag.E6.rank → ℤ}
   simp only [List.any_eq_true, List.mem_range] at h
   obtain ⟨l, hl, he⟩ := h
   rw [← RootCertificate.eq_of_ofFn_beq (τ := Tag.E6) he]
-  exact RootCertificate.isRoot_root e6Certificate_check l
-    (by rw [e6Certificate_roots_length]; exact hl)
+  exact RootCertificate.isRoot_root CertificateChecks.Batch113.e6Certificate_check l
+    (by rw [CFSG.LieType.Chevalley.C2E6Std.length_e6Certificate]; exact hl)
 
 theorem not_isRoot_of_check {v : Fin Tag.E6.rank → ℤ}
     (h : (List.range 72).all (fun l => List.ofFn (e6Certificate.root l) != List.ofFn v) = true) :
     ¬IsRoot Tag.E6 v := by
   intro hv
-  obtain ⟨l, hl, rfl⟩ := (RootCertificate.isRoot_iff e6Certificate_check).1 hv
+  obtain ⟨l, hl, rfl⟩ := (RootCertificate.isRoot_iff CertificateChecks.Batch113.e6Certificate_check).1 hv
   simp only [List.all_eq_true, List.mem_range, bne_iff_ne, ne_eq] at h
-  exact h l (by rw [← e6Certificate_roots_length]; exact hl) rfl
+  exact h l (by rw [← CFSG.LieType.Chevalley.C2E6Std.length_e6Certificate]; exact hl) rfl
 
 @[expose] def leviGen :
     Fin 6 → ModGL Tag.E6 K :=
@@ -68,12 +69,6 @@ theorem levRoot_ne_neg
   have := rr_one_pos hk
   omega
 
-theorem levAddCheck :
-    (List.range 10).all (fun c => (List.range 21).all fun k =>
-    if levAdd c k < 21 then List.ofFn (rr (levAdd c k)) == List.ofFn (levRoot c + rr k)
-    else (List.range 21).all fun l => List.ofFn (rr l) != List.ofFn (levRoot c + rr k)) = true :=
-  Certificates.certificate16036.2.2.1
-
 theorem conjW_lt {c k : ℕ} (hk : k < 21) : ∀ j ∈ conjW c k, j < 21 := by
   intro j hj
   unfold conjW at hj
@@ -87,7 +82,7 @@ theorem conjW_lt {c k : ℕ} (hk : k < 21) : ∀ j ∈ conjW c k, j < 21 := by
 theorem conj_xr
     {c : ℕ} (hc : c < 10) {k : ℕ} (hk : k < 21) :
     X1 (levRoot c) * xr k * (X1 (levRoot c))⁻¹ = evalW (conjW c k) := by
-  have h := levAddCheck
+  have h := CertificateChecks.Batch16036.levAddCheck_2
   simp only [List.all_eq_true, List.mem_range] at h
   have hck := h c hc k hk
   have hne := levRoot_ne hc hk
@@ -205,15 +200,6 @@ theorem nfM_mem_radicalQ
   obtain ⟨i, hi, rfl⟩ := List.mem_map.1 hx
   exact lprod_orbIdx_mem (List.mem_range.1 hi) (hm i (List.mem_range.1 hi))
 
-theorem leviQCheck :
-    (List.range 6).all (fun k => (List.range 15).all fun i =>
-    inQMask (nfWM (leviConjW k (orbIdx i)))) = true :=
-  Certificates.certificate16036.2.2.2.1
-
-theorem leviTCheck :
-    (List.range 6).all (fun k => nfWM (leviConjW k [20]) == nfWM [20]) = true :=
-  Certificates.certificate16036.2.2.2.2.1
-
 @[expose] def zProdM
     (m : ℕ) : ModGL Tag.E6 K :=
   ((List.range 7).map fun j => if m.testBit j then zB j else 1).prod
@@ -241,17 +227,10 @@ theorem zWordOf_lt (m : ℕ) : ∀ j ∈ zWordOf m, j < 21 := by
   · exact orbIdx_lt (zIdx_lt (List.mem_range.1 hi)) j hj
   · exact absurd hj (List.not_mem_nil)
 
-theorem centerCheck :
-    (List.range 6).all (fun k => (List.range 7).all fun i =>
-    if hk : k < 6 then if hi : i < 7 then
-      nfWM (leviConjW k (orbIdx (zIdx i))) == nfWM (zWordOf (centerCols ⟨k, hk⟩ ⟨i, hi⟩))
-    else false else false) = true :=
-  Certificates.certificate16036.2.2.2.2.2.1
-
 theorem leviGen_conj_zB
     (k : Fin 6) (i : Fin 7) :
     leviGen k * zB i * (leviGen k)⁻¹ = zProdM (centerCols k i) := by
-  have h := centerCheck
+  have h := CertificateChecks.Batch16036.centerCheck_5
   simp only [List.all_eq_true, List.mem_range] at h
   have hki := h k k.2 i i.2
   simp only [k.2, i.2, dite_true, beq_iff_eq] at hki
@@ -259,18 +238,11 @@ theorem leviGen_conj_zB
   rw [zB, qr, leviGen_conj_evalW k _ hw, zProdM_eq]
   exact evalW_eq_of_nfWM_eq (leviConjW_lt _ hw) (zWordOf_lt _) hki
 
-theorem levPairCheck :
-    (List.range 4).all (fun p =>
-    let a := levRoot (2 * p + 2); let b := levRoot (2 * p + 3)
-    (List.range 72).all (fun l => List.ofFn (e6Certificate.root l) != List.ofFn (a + b)) &&
-      List.ofFn a != List.ofFn b && List.ofFn a != List.ofFn (-b)) = true :=
-  Certificates.certificate16036.2.2.2.2.2.2.1
-
 theorem levRoot_comm
     {p : ℕ} (hp : p < 4) :
     X1 (levRoot (2 * p + 2)) * X1 (levRoot (2 * p + 3)) =
       X1 (levRoot (2 * p + 3)) * X1 (levRoot (2 * p + 2)) := by
-  have h := levPairCheck
+  have h := CertificateChecks.Batch16036.levPairCheck_6
   simp only [List.all_eq_true, List.mem_range, Bool.and_eq_true, bne_iff_ne, ne_eq] at h
   obtain ⟨⟨h1, h2⟩, h3⟩ := h p hp
   refine X1_commute (isRoot_levRoot (by omega)) (isRoot_levRoot (by omega))
@@ -299,27 +271,11 @@ theorem leviGen_inv
     (k : Fin 6) : (leviGen k)⁻¹ = leviGen k :=
   inv_eq_of_mul_eq_one_left (leviGen_mul_self k)
 
-theorem levRhoCheck :
-    (List.range 10).all (fun c =>
-    List.ofFn (rho (levRoot c)) == List.ofFn (levRoot ([0, 1, 3, 2, 5, 4, 7, 6, 9, 8].getD c 0)))
-    = true :=
-  Certificates.certificate16036.2.2.2.2.2.2.2.1
-
 theorem rho_levRoot {c : ℕ} (hc : c < 10) :
     rho (levRoot c) = levRoot ([0, 1, 3, 2, 5, 4, 7, 6, 9, 8].getD c 0) := by
-  have h := levRhoCheck
+  have h := CertificateChecks.Batch16036.levRhoCheck_7
   simp only [List.all_eq_true, List.mem_range] at h
   exact RootCertificate.eq_of_ofFn_beq (h c hc)
-
-theorem height_levRoot_pos :
-    [0, 2, 3, 6, 7].all (fun c => decide (0 < height (levRoot c))) =
-    true :=
-  Certificates.certificate16036.2.2.2.2.2.2.2.2.1
-
-theorem height_levRoot_neg :
-    [1, 4, 5, 8, 9].all (fun c => decide (height (levRoot c) < 0)) =
-    true :=
-  Certificates.certificate16036.2.2.2.2.2.2.2.2.2
 
 theorem single_mem_groupJ
     {a : Fin Tag.E6.rank → ℤ} (ha : IsRoot Tag.E6 a)
@@ -343,13 +299,13 @@ theorem pair_mem_groupJ
 
 theorem levRoot_pos
     {c : ℕ} (hc : c ∈ [0, 2, 3, 6, 7]) : 0 < height (levRoot c) := by
-  have h := height_levRoot_pos
+  have h := CertificateChecks.Batch16036.height_levRoot_pos_8
   simp only [List.all_eq_true, decide_eq_true_eq] at h
   exact h c hc
 
 theorem levRoot_neg
     {c : ℕ} (hc : c ∈ [1, 4, 5, 8, 9]) : height (levRoot c) < 0 := by
-  have h := height_levRoot_neg
+  have h := CertificateChecks.Batch16036.height_levRoot_neg_9
   simp only [List.all_eq_true, decide_eq_true_eq] at h
   exact h c hc
 
@@ -387,7 +343,7 @@ theorem leviL0_le_groupJ :
 theorem leviGen_conj_qr
     (k : Fin 6) {i : ℕ} (hi : i < 15) :
     leviGen k * qr i * (leviGen k)⁻¹ ∈ radicalQ := by
-  have h := leviQCheck
+  have h := CertificateChecks.Batch16036.leviQCheck_3
   simp only [List.all_eq_true, List.mem_range] at h
   have hw := orbIdx_lt hi
   rw [qr, leviGen_conj_evalW k _ hw, evalW_eq_nfM _ (leviConjW_lt _ hw)]
@@ -456,7 +412,7 @@ theorem leviL0_le_normalizer_radicalZ :
 
 theorem leviGen_comm_rootInvM
     (k : Fin 6) : leviGen k * rootInvM = rootInvM * leviGen k := by
-  have h := leviTCheck
+  have h := CertificateChecks.Batch16036.leviTCheck_4
   simp only [List.all_eq_true, List.mem_range, beq_iff_eq] at h
   have hw : ∀ j ∈ [20], j < 21 := by simp
   have e := leviGen_conj_evalW k [20] hw

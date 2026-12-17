@@ -11,11 +11,6 @@ open Matrix CFSG.LieType.Universal.Unitary CFSG.ClassicalGroups.Unitary
   CFSG.Fischer.Classification.Unitary
 open CFSG.Blueprint.Fischer (K)
 
-theorem pow_three_K {c : K} (hc : c ≠ 0) : c ^ 3 = 1 := by
-  have h := pow_four_K c
-  rw [pow_succ] at h
-  exact mul_left_cancel₀ hc (by rw [mul_one, mul_comm]; exact h)
-
 theorem eq_one_of_sq_K {c : K} (hc : c ^ 2 = 1) : c = 1 := by
   rw [← pow_four_K c, show c ^ 4 = (c ^ 2) ^ 2 by ring, hc, one_pow]
 
@@ -26,7 +21,7 @@ theorem eq_one_of_sq_K {c : K} (hc : c ^ 2 = 1) : c = 1 := by
 theorem fLin_apply (A : Matrix (Fin 3) (Fin 3) K) (x : Fin (3 + 2) → K) :
     fLin A x = x + ι 3 (A *ᵥ π 3 x - π 3 x) := by
   simp only [fLin, LinearMap.add_apply, LinearMap.id_apply, LinearMap.comp_apply,
-    LinearMap.sub_apply, Matrix.toLin'_apply]
+    LinearMap.sub_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
 
 theorem π_fLin (A : Matrix (Fin 3) (Fin 3) K) (x : Fin (3 + 2) → K) :
     π 3 (fLin A x) = A *ᵥ π 3 x := by
@@ -141,7 +136,7 @@ theorem Lmat_mulVec (A : GU3) (x : Fin (3 + 2) → K) : Lmat A *ᵥ x = lLin A x
 
 theorem det_Lmat (A : GU3) : (Lmat A).det = 1 := by
   rw [Lmat, lLin, map_smul, Matrix.det_smul, det_toMatrix'_fLin, Fintype.card_fin]
-  have h3 := pow_three_K (det_gm_ne_zero A)
+  have h3 := LocalAnalysis.RankThreeTheoremC.uni_cube (det_gm_ne_zero A)
   calc (gm A).det ^ (3 + 2) * (gm A).det = ((gm A).det ^ 3) ^ 2 := by ring
     _ = 1 := by rw [h3, one_pow]
 

@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76XLemma311
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.GroupTheory.PCore.Defs_2
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -31,10 +36,6 @@ theorem normalizer_le_of_weaklyClosed {S T P : Subgroup G} (hTP : T ≤ P) (hPS 
   rw [mem_rightConjugate_iff] at hx
   exact hTP hx
 
-theorem isPGroup_rightConjugate {T : Subgroup G} (hT : IsPGroup 2 T) (g : G) :
-    IsPGroup 2 (rightConjugate T g) :=
-  hT.map _
-
 theorem rightConjugate_le_of_normal {M T : Subgroup G} (hMn : M.Normal) (hTM : T ≤ M) (g : G) :
     rightConjugate T g ≤ M := fun x hx => by
   rw [mem_rightConjugate_iff] at hx
@@ -52,7 +53,7 @@ theorem exists_normalizer_mul_of_weaklyClosed {S T M : Subgroup G} (hS : IsSylow
   have hP : IsSylowOf 2 (S ⊓ M) M :=
     isSylowOf_inf le_top (by rw [normalizer_eq_top_iff.mpr hMn]) hS
   have hPg : IsSylowOf 2 (rightConjugate (S ⊓ M) g) M := by
-    have h := isSylowOf_rightConjugate hP g
+    have h := RankTwoSporadic.J2End.isSylowOf_conj hP g
     rwa [(rightConjugate_eq_self_iff M g).mpr
       (by rw [normalizer_eq_top_iff.mpr hMn]; exact mem_top g)] at h
   obtain ⟨m, hm, hPm⟩ := exists_conj_of_isSylowOf hP hPg
@@ -133,11 +134,11 @@ theorem conj_mem_of_mem_centralizer {S T : Subgroup G} (hS : IsSylowOf 2 S ⊤) 
     calc x * y = h⁻¹ * ((h * x * h⁻¹) * t) * h := by rw [hydef]; group
       _ = h⁻¹ * (t * (h * x * h⁻¹)) * h := by rw [h1]
       _ = y * x := by rw [hydef]; group
-  obtain ⟨Q, hQ, hTQ⟩ := exists_isSylowOf_le hTC hT2
-  obtain ⟨Q', hQ', hTQ'⟩ := exists_isSylowOf_le hThC (isPGroup_rightConjugate hT2 h)
+  obtain ⟨Q, hQ, hTQ⟩ := LocalAnalysis.UniquenessCase.PartTwo.sylowOf_ge hTC hT2
+  obtain ⟨Q', hQ', hTQ'⟩ := LocalAnalysis.UniquenessCase.PartTwo.sylowOf_ge hThC (AschbacherTheorem3.isPGroup_rightConjugate hT2 h)
   obtain ⟨c, hc, hQc⟩ := exists_conj_of_isSylowOf hQ hQ'
   have hQ2 : IsPGroup 2 Q := IsPGroup.of_card (isSylowOf_iff_card.mp hQ).2
-  obtain ⟨S', hS'', hQS'⟩ := exists_isSylowOf_le (le_top : Q ≤ ⊤) hQ2
+  obtain ⟨S', hS'', hQS'⟩ := LocalAnalysis.UniquenessCase.PartTwo.sylowOf_ge (le_top : Q ≤ ⊤) hQ2
   obtain ⟨d, -, hS'd⟩ := exists_conj_of_isSylowOf hS hS''
   have hcy : c * y * c⁻¹ = y := by
     have h1 := mem_centralizer_iff.mp hc y (Set.mem_singleton y)
@@ -187,7 +188,7 @@ theorem exists_conj_le_of_le_sup {X : Type} [Group X] [Finite X] {O P Q : Subgro
     refine ⟨le_sup_left, hP, fun h2 => ?_⟩
     rw [sup_comm, relIndex_sup_eq_relIndex_of_normal] at h2
     exact hO.not_two_dvd_nat (h2.trans (P.subgroupOf O).index_dvd_card)
-  obtain ⟨P', hP', hQP'⟩ := exists_isSylowOf_le hQP hQ
+  obtain ⟨P', hP', hQP'⟩ := LocalAnalysis.UniquenessCase.PartTwo.sylowOf_ge hQP hQ
   obtain ⟨x, hx, hP'x⟩ := exists_conj_of_isSylowOf hPs hP'
   obtain ⟨p, hp, o, ho, rfl⟩ := mem_sup_of_normal_right.mp hx
   have h1 : rightConjugate P (p * o) = rightConjugate P o := by
@@ -246,7 +247,7 @@ theorem bar_weaklyClosed {M S T : Subgroup G} (hS : IsPGroup 2 S) (hMn : M.Norma
       bar M (rightConjugate T m) := (bar_rightConjugate M T m).symm
   rw [e1] at hg ⊢
   obtain ⟨y, hy1, hy⟩ := exists_conj_le_of_bar_le hS (rightConjugate_le_of_normal hMn hTM m)
-    (isPGroup_rightConjugate hT m) hg
+    (AschbacherTheorem3.isPGroup_rightConjugate hT m) hg
   rw [rightConjugate_mul] at hy
   have h1 := hwc _ hy
   have h2 : bar M (rightConjugate T ((m * y : M) : G)) = bar M (rightConjugate T m) := by
@@ -278,7 +279,7 @@ theorem bar_stronglyClosed {M S T : Subgroup G} (hS : IsPGroup 2 S) (hTS : T ≤
     rw [e, map_zpow]
     exact zpow_mem hg j
   obtain ⟨y, hy1, hyS⟩ := exists_conj_le_of_bar_le hS (zpowers_le.mpr w.2)
-    (isPGroup_zpowers_of_two_element hwk) hQS
+    (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hwk) hQS
   have h1 : ((m * y : M) : G)⁻¹ * t * ((m * y : M) : G) ∈ S := by
     have h2 : (y : G)⁻¹ * w * y ∈ rightConjugate (zpowers (w : G)) y := by
       rw [mem_rightConjugate_iff]
@@ -326,7 +327,7 @@ theorem normalClosure_bar_eq_top {M T : Subgroup G}
 
 theorem eq_bot_of_normal_of_odd_bar (M : Subgroup G) (N : Subgroup (BarGroup M)) (hN : N.Normal)
     (hodd : Odd (Nat.card N)) : N = ⊥ := by
-  rw [eq_bot_iff, ← oddCore_quotient_oddCore M]
+  rw [eq_bot_iff, ← ClassicalInvolution.QuaternionStructure.oddCore_quotient_oddCore_eq_bot M]
   exact le_sSup ⟨hN, hodd⟩
 
 theorem inf_centralizer_le_of_bar {M S T : Subgroup G} (hS : IsPGroup 2 S) (hTS : T ≤ S)

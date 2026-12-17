@@ -38,15 +38,6 @@ theorem reeF4_order_eq_numerator (q : ℕ) (hq : 2 ≤ q) :
   ring
 
 
-theorem largeRee_fixed_data_of_odd {a : ℕ} {K : Type} [Field K] [Finite K]
-    [CharP K ReeTag.F4.prime] (hK : Nat.card K = 2 ^ (2 * a + 1)) {p : ℕ} (hp : p.Prime)
-    (hp2 : p ≠ 2) (σ : K ≃+* K) (hσ : orderOf σ = p) :
-    ∃ b : ℕ, (2 * b + 1) * p = 2 * a + 1 ∧ Nat.card (fixSubfield σ) = 2 ^ (2 * b + 1) ∧
-      ((ReeTag.F4.reeGammaFieldAut K a σ).toMonoidHom.eqLocus (MonoidHom.id _)).map
-          (ReeTag.F4.reeGamma K a).subtype =
-        (ReeTag.F4.reeGamma (fixSubfield σ) b).map (baseChangeGL (fixSubfield σ).subtype) :=
-  CFSG.SignalizerFunctorTheorem.CatalogBridge.largeRee_fixed_data_odd hK hp hp2 σ hσ
-
 theorem outerFixedOrderBoundAt_twistedF4 : OuterFixedOrderBoundAt .twistedF4 := by
   intro K _ _ n ℓ f hadm hmodel _ p hp hp2 _ _ α hαp hαin
   left
@@ -77,7 +68,7 @@ theorem outerFixedOrderBoundAt_twistedF4 : OuterFixedOrderBoundAt .twistedF4 := 
   have : Finite (F4.reeGamma F a) := Finite.of_equiv K e.toEquiv
   set α' : MulAut (F4.reeGamma F a) := MulAut.congr e α with hα'
   have hα'p : α' ^ p = 1 := by rw [hα', ← map_pow, hαp, map_one]
-  have hα'inn : α' ∉ CFSG.ComponentClassification.OuterAutomorphisms.inner (F4.reeGamma F a) := fun h => hαin ((congr_mem_inner_iff e α).mp h)
+  have hα'inn : α' ∉ CFSG.ComponentClassification.OuterAutomorphisms.inner (F4.reeGamma F a) := fun h => hαin ((Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv e α).mp h)
   obtain ⟨-, hNF, ⟨Ψ, hΨ⟩, -⟩ := large_Ree_full_inner_field_automorphism_normal_form a ha F hK
   obtain ⟨⟨x, β⟩, hxβ, -⟩ := hNF α'
   have hΨα : Ψ ⟨x, β⟩ = α' := by rw [hΨ x β]; exact hxβ.symm
@@ -98,7 +89,7 @@ theorem outerFixedOrderBoundAt_twistedF4 : OuterFixedOrderBoundAt .twistedF4 := 
   have hβord : orderOf β = p := orderOf_eq_prime hβp hβ1
   obtain ⟨g, hg⟩ := CFSG.RankThree.PartOne.RF4.largeRee_fieldAut_coset_conj a hK hp β hβord α'
     hα'p ⟨x, hxβ⟩
-  obtain ⟨b, hbp, hbcard, hfix⟩ := largeRee_fixed_data_of_odd hK hp hp2 β hβord
+  obtain ⟨b, hbp, hbcard, hfix⟩ := SignalizerFunctorTheorem.CatalogBridge.largeRee_fixed_data_odd hK hp hp2 β hβord
   have : Finite (fixSubfield β) := Subtype.finite
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hchar : CharP (fixSubfield β) F4.prime := by
@@ -109,7 +100,7 @@ theorem outerFixedOrderBoundAt_twistedF4 : OuterFixedOrderBoundAt .twistedF4 := 
     (card_fixedSubgroup_congr e α).symm
   have hcard2 : Nat.card (fixedSubgroup α') =
       Nat.card (fixedSubgroup (F4.reeGammaFieldAut F a β)) :=
-    (card_fixedSubgroup_eq_of_intertwine (MulAut.conj g : _ ≃* _) _ α' fun y => by
+    (LocalAnalysis.UniquenessCase.UCK.SzFix.card_fixed_eq_of_intertwine (MulAut.conj g : _ ≃* _) _ α' fun y => by
       rw [hg]
       simp [MulAut.mul_apply]
       group).symm

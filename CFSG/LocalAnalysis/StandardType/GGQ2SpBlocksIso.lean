@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.StandardType.GGQ2SpBlocksGroup
 import CFSG.LocalAnalysis.StandardType.GGClassicalBlockSpIsoOneLinear
 import CFSG.LocalAnalysis.StandardType.GGClassicalBlockSpIsoUnitary
 import CFSG.GroupTheory.ABGLocalTools.PStabilityQSL2
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -173,11 +174,11 @@ private theorem finrank_range_planeIdem (K : Type) [Field K] (m : ℕ)
   classical
   have htoLin : Matrix.toLin' (planeIdem (K := K) m S) =
       Matrix.mulVecLin (planeIdem (K := K) m S) := by
-    refine LinearMap.ext fun v => ?_
-    rw [Matrix.toLin'_apply, Matrix.mulVecLin_apply]
+    rw [Matrix.toLin'_apply']
   rw [htoLin]
   have hrank : Module.finrank K (LinearMap.range (Matrix.mulVecLin (planeIdem m S))) =
-      (planeIdem m S : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) K).rank := rfl
+      (planeIdem m S : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) K).rank :=
+    Matrix.finrank_range_mulVecLin _
   rw [hrank, planeIdem, Matrix.rank_diagonal, Fintype.card_subtype]
   have hfilter : (Finset.univ.filter fun x : Fin m ⊕ Fin m =>
       (if Sum.elim id id x ∈ S then (1 : K) else 0) ≠ 0) =
@@ -506,7 +507,7 @@ theorem nonempty_blockGroup_zero_mulEquiv (hK : Nat.card K = 2)
         rcases smul_eq_zero.mp hzero with h0 | h0
         · exact sub_eq_zero.mp h0
         · exact absurd h0 hne
-      rcases eq_zero_or_eq_one hK c with h0 | h1
+      rcases eq_zero_or_one_of_card_two hK c with h0 | h1
       · left
         rw [← hc, h0, zero_smul]
       · right
@@ -594,8 +595,8 @@ private theorem isPrimIdemIn_ext (hK : Nat.card K = 2)
       rwa [hprod] at h
     obtain ⟨β, γ, hβγ⟩ := Submodule.mem_span_pair.mp hmemV
     have hβγ' : e' = β • extEps m e + γ • (tauMat ζ m e * extEps m e) := hβγ.symm
-    rcases eq_zero_or_eq_one hK β with hβ | hβ <;>
-      rcases eq_zero_or_eq_one hK γ with hγ | hγ
+    rcases eq_zero_or_one_of_card_two hK β with hβ | hβ <;>
+      rcases eq_zero_or_one_of_card_two hK γ with hγ | hγ
     · left
       rw [hβγ', hβ, hγ, zero_smul, zero_smul, add_zero]
     · exfalso

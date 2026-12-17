@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.AutExt.EtaA8
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.AutExt.A8CentAut
+import CFSG.Mathlib.Algebra.Group.Semigroup
 
 public section
 
@@ -10,10 +11,6 @@ namespace CFSG.EvenSporadicStandard.HNRecog.Section4
 open Section3
 
 variable {G G' : Type} [Group G] [Group G'] {a z : G}
-
-private theorem mul_self_of_comm {M : Type} [Semigroup M] {x y : M} (hxy : x * y = y * x) :
-    (x * y) * (x * y) = (x * x) * (y * y) :=
-  Commute.mul_mul_mul_comm hxy.symm x y
 
 theorem aut_A8_cent (h : F5Std a z) {b c t : G} (hb : IsConj a b) (hc : c ∈ orb2A a b)
     (ht : t ∈ InvIn (Gxy b c)) (htb : t ≠ b) (htc : t ≠ c) (htbc : t ≠ b * c) {η : G → G}

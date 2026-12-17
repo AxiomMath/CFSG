@@ -19,6 +19,9 @@ public import CFSG.Sporadic.SuzOddCore.GammaStageInputs
 import CFSG.Certificates.Kernel.Common.Harness
 import CFSG.Certificates.Kernel.Spor.RawOrbHead
 import CFSG.Certificates.Kernel.Spor.RawOrbGrp
+import CFSG.Init.GetElem
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
 
 public section
 
@@ -29,17 +32,6 @@ namespace CertificateChecks.KernelSpor.OddCore.SGam
 open CFSG.Sporadic.SuzOddCore CFSG.KC.Enum CFSG.KC.G2294 CFSG.KS.Raw CFSG.KS.Raw.Orb
 open CFSG.Certificates.Native CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native
 open CFSG.Sporadic.FischerOddCore.Native CertificateChecks.KernelSpor
-
-theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
-theorem strictN_eq (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
-theorem nbeq_false {a b : Nat} (h : a ≠ b) : Nat.beq a b = false := by
-  cases e : Nat.beq a b
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true e) h
 
 theorem blk_all {f : Nat → Bool} (h : ∀ s < 358, blk f s = true) : ∀ x < 22880, f x = true := by
   intro x hx
@@ -59,7 +51,7 @@ theorem blkL_all {f : Nat → Bool} (h : ∀ s < 23, blkL f s = true) : ∀ x < 
     change 1024 * (x / 1024) + x % 1024 = x
     omega
   have hb : Nat.blt x 22880 = true := Eq.mpr Nat.blt_eq hx
-  rw [strictB_eq, e, hb] at h2
+  rw [CFSG.KS.PF.strictB_eqP, e, hb] at h2
   exact h2
 
 theorem of23 {F : Nat → Nat → Bool} {m : Nat} (h : ∀ i < 23 * m, F (i / 23) (i % 23) = true) :
@@ -73,13 +65,13 @@ theorem of23 {F : Nat → Nat → Bool} {m : Nat} (h : ∀ i < 23 * m, F (i / 23
 theorem gen_get {k x : Nat} (hk : k < 2) (hx : x < 22880) :
     (certArr k)[x]! = gp (SuzGamG k) x ∧ gp (SuzGamG k) x < 22880 := by
   have h := of23 (F := genL) (m := 2) (fun i hi => Gen.all i hi) k hk (x / 1024) (by omega)
-  rw [genL, strictB_eq] at h
+  rw [genL, CFSG.KS.PF.strictB_eqP] at h
   have h2 := CFSG.KC.Pack.allN_spec h (x % 1024) (Nat.mod_lt _ (by norm_num))
   have e : Nat.add (Nat.mul 1024 (x / 1024)) (x % 1024) = x := by
     change 1024 * (x / 1024) + x % 1024 = x
     omega
   have hb : Nat.blt x 22880 = true := Eq.mpr Nat.blt_eq hx
-  rw [strictB_eq, e, hb] at h2
+  rw [CFSG.KS.PF.strictB_eqP, e, hb] at h2
   have hg := Nat.eq_of_beq_eq_true h2
   have hc : (certArr k)[x]! = CFSG.KS.Row.rg 15 (CFSG.KS.mask 15) SuzCertT.F (Nat.mul 715 k) x := by
     rw [certArr_eq (by omega), CFSG.KS.Row.rowArr_get hx]
@@ -97,8 +89,8 @@ theorem gens_eq : ∀ k < 2, (#[certArr 0, certArr 1] : Array (Array Nat))[k]! =
   have e : (#[certArr 0, certArr 1] : Array (Array Nat))[k]! = certArr k := by
     interval_cases k <;> rfl
   rw [e]
-  refine S2308.arr_eq (certArr_size hk) (by rw [unpack, Array.size_ofFn]) fun x hx => ?_
-  rw [(gen_get hk hx).1, unpack_get hx]
+  refine CFSG.arr_eq_of_get (certArr_size hk) (by rw [unpack, Array.size_ofFn]) fun x hx => ?_
+  rw [(gen_get hk hx).1, CFSG.KS.SporSch.unpack_getT hx]
   rfl
 
 theorem rows : ∀ x < 22880, rowOK 22880 280 SuzGamR x = true := blk_all Row.all
@@ -127,7 +119,7 @@ theorem imgs : ∀ k < 2, ∀ x < 22880, imgOK 22880 280 (SuzGamG k) SuzGamR x =
   intro k hk
   refine blk_all fun s hs => ?_
   have := img_all hk s hs
-  rw [img, strictB_eq] at this
+  rw [img, CFSG.KS.PF.strictB_eqP] at this
   exact this
 
 theorem root_eq : deltaOf zArr = CFSG.KC.N3153.decodeRow 280 (SuzGamR 0) := by
@@ -141,7 +133,7 @@ theorem root_eq : deltaOf zArr = CFSG.KC.N3153.decodeRow 280 (SuzGamR 0) := by
       exact h1
     have hr := Nat.eq_of_beq_eq_true (CFSG.KC.Pack.allN_spec root i hi)
     rw [Array.getElem_toList, ← getElem!_pos _ i (by rw [unpack, Array.size_ofFn]; exact hi),
-      unpack_get hi]
+      CFSG.KS.SporSch.unpack_getT hi]
     simp only [CFSG.KC.N3153.decodeRow, List.getElem_map, List.getElem_range]
     rw [← hr]
     rfl
@@ -184,7 +176,7 @@ theorem hash_all {j : Nat} (hj : j < 7) :
     ∀ v < 22880, hashOK (SuzGamC (hashSrc j)) (SuzGamC (Nat.add 13 j)) v = true := by
   refine blkL_all fun s hs => ?_
   have := of23 (F := hashL) (m := 7) (fun i hi => Hash.all i hi) j hj s hs
-  rw [hashL, strictB_eq, strictB_eq] at this
+  rw [hashL, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at this
   exact this
 
 theorem stepK {a h b : Nat} (hr : ∀ s < 358, rnd a h b s = true)
@@ -193,13 +185,13 @@ theorem stepK {a h b : Nat} (hr : ∀ s < 358, rnd a h b s = true)
   rw [nbr_eq]
   refine step_sound (by norm_num) rows hh (blk_all fun s hs => ?_)
   have := hr s hs
-  rw [rnd, strictB_eq, strictB_eq, strictB_eq] at this
+  rw [rnd, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at this
   exact this
 
 theorem initT_get {v : Nat} (hv : v < 22880) :
     (initT 22880 (idA 22880) [0])[v]! = if v = 0 then 3 else 1 := by
   rw [initT, CFSG.Monster.B.Co2.getElem!_ofFn_nat _ hv]
-  simp only [idA_get hv, beq_self_eq_true, ite_true]
+  simp only [CFSG.KS.PK.idA_get' hv, beq_self_eq_true, ite_true]
   by_cases h0 : v = 0
   · subst h0
     rfl
@@ -208,16 +200,16 @@ theorem initT_get {v : Nat} (hv : v < 22880) :
     rfl
 
 theorem init_eq : initT 22880 (idA 22880) [0] = col 1 := by
-  refine S2308.arr_eq (by rw [initT, Array.size_ofFn]) (col_size 1) fun v hv => ?_
+  refine CFSG.arr_eq_of_get (by rw [initT, Array.size_ofFn]) (col_size 1) fun v hv => ?_
   have hi := Nat.eq_of_beq_eq_true (blkL_all (f := initOK (SuzGamC 1)) (fun s hs => by
     have := Init.all s hs
-    rw [initL, strictB_eq] at this
+    rw [initL, CFSG.KS.PF.strictB_eqP] at this
     exact this) v hv)
   rw [col, unpackC_get hv, hi, initT_get hv]
   by_cases h0 : v = 0
   · subst h0
     rfl
-  · rw [ite_eq_right h0, nbeq_false h0]
+  · rw [ite_eq_right h0, CFSG.nbeqF h0]
 
 theorem e0_eq : gammaE0 = col 3 := by
   rw [gammaE0_eq, init_eq, stepK R0.all (hash_all (j := 0) (by norm_num)),
@@ -245,19 +237,19 @@ theorem mv_eq (G0 G1 t v : Nat) : mv G0 G1 t v =
     if t = 0 then v else if t = 1 then gp G0 v else if t = 2 then gp G1 (gp G1 v)
     else gp G0 (gp G1 (gp G1 v)) := by
   unfold mv
-  rw [strictN_eq]
+  rw [CFSG.KS.PF.strictN_eqP]
   by_cases h0 : t = 0
   · subst h0
     rfl
-  · rw [ite_eq_right h0, nbeq_false h0]
+  · rw [ite_eq_right h0, CFSG.nbeqF h0]
     by_cases h1 : t = 1
     · subst h1
       rfl
-    · rw [ite_eq_right h1, nbeq_false h1]
+    · rw [ite_eq_right h1, CFSG.nbeqF h1]
       by_cases h2 : t = 2
       · subst h2
         rfl
-      · rw [ite_eq_right h2, nbeq_false h2]
+      · rw [ite_eq_right h2, CFSG.nbeqF h2]
 
 theorem mover_get {t v : Nat} (ht : t < 4) (hv : v < 22880) :
     (gammaMover t)[v]! = mv (SuzGamG 0) (SuzGamG 1) t v ∧ mv (SuzGamG 0) (SuzGamG 1) t v < 22880 := by
@@ -265,23 +257,23 @@ theorem mover_get {t v : Nat} (ht : t < 4) (hv : v < 22880) :
   have g1 := fun x (hx : x < 22880) => gen_get (k := 1) (by norm_num) hx
   rw [mv_eq]
   interval_cases t
-  · rw [gamma_mover0, idA_get hv]
+  · rw [gamma_mover0, CFSG.KS.PK.idA_get' hv]
     exact ⟨rfl, hv⟩
-  · rw [gamma_mover1, compA_get hv, idA_get hv]
+  · rw [gamma_mover1, compA_get hv, CFSG.KS.PK.idA_get' hv]
     exact g0 v hv
-  · rw [gamma_mover2, compA_get hv, compA_get hv, idA_get hv, (g1 v hv).1, (g1 _ (g1 v hv).2).1]
+  · rw [gamma_mover2, compA_get hv, compA_get hv, CFSG.KS.PK.idA_get' hv, (g1 v hv).1, (g1 _ (g1 v hv).2).1]
     exact ⟨rfl, (g1 _ (g1 v hv).2).2⟩
-  · rw [gamma_mover3, compA_get hv, compA_get hv, compA_get hv, idA_get hv, (g1 v hv).1,
+  · rw [gamma_mover3, compA_get hv, compA_get hv, compA_get hv, CFSG.KS.PK.idA_get' hv, (g1 v hv).1,
       (g1 _ (g1 v hv).2).1, (g0 _ (g1 _ (g1 v hv).2).2).1]
     exact ⟨rfl, (g0 _ (g1 _ (g1 v hv).2).2).2⟩
 
 theorem base_eq {t a b : Nat} (ht : t < 4) (hab : baseSrc t = (a, b)) :
     gammaBaseCol (col a) (gammaMover t) (col 3) = col b := by
-  refine S2308.arr_eq (by rw [gammaBaseCol, Array.size_ofFn]) (col_size _) fun v hv => ?_
+  refine CFSG.arr_eq_of_get (by rw [gammaBaseCol, Array.size_ofFn]) (col_size _) fun v hv => ?_
   have hb := blkL_all (f := baseOK (mv (SuzGamG 0) (SuzGamG 1) t) (SuzGamC a) (SuzGamC 3)
       (SuzGamC b)) (fun s hs => by
     have := of23 (F := baseL) (m := 4) (fun i hi => Base.all i hi) t ht s hs
-    rw [baseL, strictB_eq, strictB_eq, strictB_eq, strictB_eq, strictB_eq, hab] at this
+    rw [baseL, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, hab] at this
     exact this) v hv
   have hm := mover_get ht hv
   rw [gammaBaseCol, CFSG.Monster.B.Co2.getElem!_ofFn_nat _ hv]
@@ -291,11 +283,11 @@ theorem base_eq {t a b : Nat} (ht : t < 4) (hab : baseSrc t = (a, b)) :
   rfl
 
 theorem stage0_eq : gammaStage 0 = col 0 := by
-  refine S2308.arr_eq (by rw [gammaStage, Array.size_replicate]) (col_size 0) fun v hv => ?_
+  refine CFSG.arr_eq_of_get (by rw [gammaStage, Array.size_replicate]) (col_size 0) fun v hv => ?_
   have h := Nat.eq_of_beq_eq_true (blkL_all (f := fun v => Nat.beq (cs (SuzGamC 0) v) 1)
     (fun s hs => by
     have := One.all s hs
-    rw [oneL, strictB_eq] at this
+    rw [oneL, CFSG.KS.PF.strictB_eqP] at this
     exact this) v hv)
   rw [gammaStage, getElem!_pos _ _ (by rw [Array.size_replicate]; exact hv),
     Array.getElem_replicate, col, unpackC_get hv, h]
@@ -324,7 +316,7 @@ theorem stage4_eq : gammaStage 4 = col 12 := by
 theorem cell_le {j p b : Nat} (hp : p < 22880)
     (h : strictB (SuzGamC j) (fun C => Nat.ble (cellCnt 22880 C (cs C p)) b) = true) :
     cellCount 22880 (col j) (col j)[p]! ≤ b := by
-  rw [strictB_eq] at h
+  rw [CFSG.KS.PF.strictB_eqP] at h
   rw [col, unpackC_get hp, ← cellCnt_eq]
   exact Nat.le_of_ble_eq_true h
 
@@ -343,7 +335,7 @@ theorem facts2294 :
     · exact Nat.eq_of_beq_eq_true h2
     · exact Nat.eq_of_beq_eq_true h3
   have hi := inj
-  rw [strictB_eq, strictB_eq] at hi
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at hi
   simp only [gammaStagesOK, Bool.and_eq_true, decide_eq_true_eq]
   rw [stage1_eq, stage2_eq, stage3_eq, stage4_eq]
   exact ⟨⟨⟨⟨hm, cell_le (by norm_num) cell1⟩, cell_le (by norm_num) cell2⟩,

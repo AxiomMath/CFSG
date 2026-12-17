@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentZ2Alt
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173Facts
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173XDefs
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10FBase
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -36,7 +37,7 @@ theorem isComponentOf_centralizer_map_symm {G H : Type} [Group G] [Group H] {M :
     exact ⟨fun h => Subtype.ext h.1, fun h => ⟨congrArg Subtype.val h, x.2⟩⟩
   rw [h3] at h2
   have h4 := (Y10F.isComponentOf_map_iff (ι := e.symm.toMonoidHom) e.symm.injective).2 h2
-  rwa [CFSG.centralizer_singleton_map e.symm] at h4
+  rwa [map_centralizer_singleton_eq e.symm] at h4
 
 section Generic
 
@@ -96,7 +97,7 @@ theorem map_subtype_le_parabolicLevi_of_isComponentOf (τ : Tag) {K : Type} [Fie
     have := hQ2.isNilpotent
     infer_instance
   have h1 := (Y10F.isComponentOf_map_iff (adjointGroup τ K).subtype_injective).2 hcomp
-  rw [CFSG.ComponentClassification.CatFC.map_centralizer_subtype_eq_inf] at h1
+  rw [map_subtype_centralizer] at h1
   have h2 := CFSG.HardMathSupport.Timmesfeld.Proving.isComponentOf_inf_of_le h1 hK
   rw [inf_comm (adjointGroup τ K), inf_assoc,
     inf_eq_right.2 (parabolicSubgroup_le_adjointGroup τ K J)] at h2

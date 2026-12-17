@@ -3,6 +3,8 @@ module
 public import CFSG.CGT.Timmesfeld75.Sec66Proved
 public import CFSG.CGT.Timmesfeld75.A6Facts
 public import CFSG.CGT.Timmesfeld75.A6Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -31,7 +33,7 @@ theorem simple_equiv_alternating {K : Type} [Group K] [IsSimpleGroup K]
     · exfalso
       have h1 : (Subgroup.center K).index = 1 := Subgroup.index_eq_one.2 h
       have h2 : Nat.card (K ⧸ Subgroup.center K) = 1 := by rw [← Subgroup.index_eq_card, h1]
-      rw [Nat.card_congr e0.toEquiv, card_alternatingGroup_six] at h2
+      rw [Nat.card_congr e0.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at h2
       omega
   exact ⟨(QuotientGroup.quotientBot.symm.trans
     (QuotientGroup.quotientMulEquivOfEq hcenter.symm)).trans e0⟩

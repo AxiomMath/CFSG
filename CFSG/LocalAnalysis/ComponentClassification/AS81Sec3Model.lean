@@ -5,7 +5,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3Step31
 public import CFSG.Timmesfeld.Orders.ClassicalLinear
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3Transport
 import CFSG.GroupTheory.ElementaryAbelianTransport
-public import CFSG.Foundations
 public import CFSG.LargeExtraspecial.Types
 public import CFSG.LocalAnalysis.ComponentClassification.AS81GoldschmidtQO
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76XTheorem4
@@ -16,7 +15,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.BlockPermutationSylowLi
 public import CFSG.LocalAnalysis.SectionRank.SporadicCover
 public import CFSG.RankThree.GroupTheory.ClassTwoThree
 public import CFSG.RankThree.OrthogonalInvolutions.SuzukiTypes
-public import CFSG.Sporadic.M23.M23Group
 public import CFSG.Sporadic.Th.F2Spec
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldPrimeOrderFixedSubfield
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.OrderThreeNormalizer
@@ -30,7 +28,10 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2S0LeQuotientTorus
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -51,46 +52,11 @@ section Transport
 
 variable {H G : Type*} [Group H] [Group G] {f : H →* G}
 
-theorem range_inf_normalizer_map (hf : Function.Injective f) (X : Subgroup H) :
-    f.range ⊓ normalizer ((X.map f : Subgroup G) : Set G) = (normalizer (X : Set H)).map f := by
-  apply le_antisymm
-  · rintro g ⟨⟨n, rfl⟩, hg⟩
-    refine ⟨n, ?_, rfl⟩
-    have key : ∀ m : H, f m ∈ normalizer ((X.map f : Subgroup G) : Set G) →
-        ∀ w ∈ X, m * w * m⁻¹ ∈ X := by
-      intro m hm w hw
-      obtain ⟨w', hw', hw'e⟩ := (mem_normalizer_iff.mp hm (f w)).mp ⟨w, hw, rfl⟩
-      rw [show f m * f w * (f m)⁻¹ = f (m * w * m⁻¹) by simp] at hw'e
-      rwa [← hf hw'e]
-    refine G2.mem_normalizer_of_conj (key n hg) (fun w hw => ?_)
-    have := key n⁻¹ (by rw [map_inv]; exact inv_mem hg) w hw
-    rwa [inv_inv] at this
-  · rintro _ ⟨n, hn, rfl⟩
-    refine ⟨⟨n, rfl⟩, G2.mem_normalizer_of_conj (fun w hw => ?_) (fun w hw => ?_)⟩
-    · obtain ⟨w', hw', rfl⟩ := hw
-      exact ⟨n * w' * n⁻¹, (mem_normalizer_iff.mp hn w').mp hw', by simp⟩
-    · obtain ⟨w', hw', rfl⟩ := hw
-      have := (mem_normalizer_iff.mp (inv_mem hn) w').mp hw'
-      rw [inv_inv] at this
-      exact ⟨n⁻¹ * w' * n, this, by simp⟩
-
-theorem pCoreOf_map_of_injective (hf : Function.Injective f) (p : ℕ) (X : Subgroup H) :
-    pCoreOf p (X.map f) = (pCoreOf p X).map f := by
-  let e : ↥X ≃* ↥(X.map f) := X.equivMapOfInjective f hf
-  have h1 := LieType.BorelTits.map_pCore_mulEquiv p e
-  unfold pCoreOf
-  rw [← h1, map_map, map_map]
-  congr 1
-
 end Transport
 
 section Frame
 
 variable {G : Type} [Group G] [Finite G] {A A₁ R : Subgroup G} {g : G} {E F : Subgroup G} {x : G}
-
-omit [Finite G] in
-theorem isElemAbelian_of_le {X Y : Subgroup G} (hX : IsElemAbelian 2 X) (hYX : Y ≤ X) :
-    IsElemAbelian 2 Y := CFSG.Open.IsElemAbelian.mono hX hYX
 
 theorem R_inf_A (hS : Sec3Setting G A A₁ R g E F x) : R ⊓ A = ⊥ := by
   rw [eq_bot_iff]
@@ -170,8 +136,8 @@ theorem frame_inf_A₁ (hS : Sec3Setting G A A₁ R g E F x) :
   have hRA₁ : A₁ ⊔ R ≤ normalizer (A₁ : Set G) := sup_le le_normalizer
     ((hS.sylowR.le.trans (centralizer_le hS.le)).trans (centralizer_le_normalizer _))
   have hSyl := hFr.sylow.inf_of_le_normalizer le_sup_left hRA₁
-  refine ⟨inf_A_eq hS hFr.E_le, inf_A_eq hS hFr.F_le, isElemAbelian_of_le hFr.elemE inf_le_left,
-    isElemAbelian_of_le hFr.elemF inf_le_left, by omega, by omega, fun h => hFr.ne ?_, hSyl, ?_⟩
+  refine ⟨inf_A_eq hS hFr.E_le, inf_A_eq hS hFr.F_le, OddStandard.SmallF3.HarrisU33.S4A.pt_elem_of_le hFr.elemE inf_le_left,
+    OddStandard.SmallF3.HarrisU33.S4A.pt_elem_of_le hFr.elemF inf_le_left, by omega, by omega, fun h => hFr.ne ?_, hSyl, ?_⟩
   ·
     have key : ∀ {X Y : Subgroup G}, R ≤ X → R ≤ Y → X ≤ A₁ ⊔ R → X ⊓ A₁ ≤ Y → X ≤ Y := by
       intro X Y hRX hRY hX hXY w hw
@@ -184,7 +150,7 @@ theorem frame_inf_A₁ (hS : Sec3Setting G A A₁ R g E F x) :
       (key hFr.R_le_F hFr.R_le_E hFr.F_le (by rw [← h]; exact inf_le_left))
   · rw [hSyl.card_eq, card_A₁ hS]
     have h1 : (60480 : ℕ) = 2 ^ 6 * 945 := by norm_num
-    rw [h1, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    rw [h1, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by decide)]
     norm_num
@@ -198,20 +164,6 @@ variable {M : Type*} [Group M] {C : Subgroup M}
 theorem eq_subgroupOf_of_map_eq {X : Subgroup ↥C} {Y : Subgroup M} (h : X.map C.subtype = Y) :
     X = Y.subgroupOf C := by
   rw [← h, subgroupOf, comap_map_eq_self_of_injective C.subtype_injective]
-
-theorem map_subgroupOf_eq {Y : Subgroup M} (hY : Y ≤ C) : (Y.subgroupOf C).map C.subtype = Y := by
-  rw [subgroupOf_map_subtype, inf_eq_left.mpr hY]
-
-theorem map_conj_eq_of_mem_normalizer {L : Subgroup M} {c : M} (hc : c ∈ normalizer (L : Set M)) :
-    L.map (MulAut.conj c).toMonoidHom = L := by
-  ext w
-  constructor
-  · rintro ⟨w', hw', rfl⟩
-    exact (mem_normalizer_iff.mp hc w').mp hw'
-  · intro hw
-    refine ⟨c⁻¹ * w * c, ?_, by simp [MulAut.conj_apply, mul_assoc]⟩
-    have := (mem_normalizer_iff.mp (inv_mem hc) w).mp hw
-    rwa [inv_inv] at this
 
 end Sub
 
@@ -227,14 +179,9 @@ theorem tr_sup {Y Y' : Subgroup M} (hY : Y ≤ C) (hY' : Y' ≤ C) :
     ((Y ⊔ Y').subgroupOf C).map f = (Y.subgroupOf C).map f ⊔ (Y'.subgroupOf C).map f := by
   rw [subgroupOf_sup hY hY', Subgroup.map_sup]
 
-theorem subgroupOf_commutator {Y Y' : Subgroup M} (hY : Y ≤ C) (hY' : Y' ≤ C) :
-    ⁅Y, Y'⁆.subgroupOf C = ⁅Y.subgroupOf C, Y'.subgroupOf C⁆ := by
-  refine (eq_subgroupOf_of_map_eq ?_).symm
-  rw [map_commutator, map_subgroupOf_eq hY, map_subgroupOf_eq hY']
-
 theorem tr_commutator {Y Y' : Subgroup M} (hY : Y ≤ C) (hY' : Y' ≤ C) :
     (⁅Y, Y'⁆.subgroupOf C).map f = ⁅(Y.subgroupOf C).map f, (Y'.subgroupOf C).map f⁆ := by
-  rw [subgroupOf_commutator hY hY', map_commutator]
+  rw [commutator_subgroupOf_insp hY hY', map_commutator]
 
 theorem subgroupOf_centerIn {Y : Subgroup M} (hY : Y ≤ C) :
     centerIn (Y.subgroupOf C) = (centerIn Y).subgroupOf C := by
@@ -248,11 +195,11 @@ theorem tr_centerIn (hf : Function.Injective f) {Y : Subgroup M} (hY : Y ≤ C) 
 theorem subgroupOf_pCoreOf {Y : Subgroup M} (hY : Y ≤ C) (p : ℕ) :
     pCoreOf p (Y.subgroupOf C) = (pCoreOf p Y).subgroupOf C := by
   refine eq_subgroupOf_of_map_eq ?_
-  rw [← pCoreOf_map_of_injective C.subtype_injective, map_subgroupOf_eq hY]
+  rw [← Quasithin.SimsF5.br_pCoreOf_map C.subtype_injective, map_subgroupOf_eq hY]
 
 theorem tr_pCoreOf (hf : Function.Injective f) {Y : Subgroup M} (hY : Y ≤ C) (p : ℕ) :
     pCoreOf p ((Y.subgroupOf C).map f) = ((pCoreOf p Y).subgroupOf C).map f := by
-  rw [pCoreOf_map_of_injective hf, subgroupOf_pCoreOf hY]
+  rw [Quasithin.SimsF5.br_pCoreOf_map hf, subgroupOf_pCoreOf hY]
 
 theorem tr_normalizer (hf : Function.Injective f) {Y : Subgroup M} (hY : Y ≤ C) :
     f.range ⊓ normalizer (((Y.subgroupOf C).map f : Subgroup G) : Set G) =
@@ -306,7 +253,7 @@ theorem exists_sec3Model
     exact hSyl
   have helem : ∀ {X : Subgroup G}, IsElemAbelian 2 X →
       IsElemAbelian 2 ((X.subgroupOf A).map ι) := fun {X} hX => by
-    refine G2.isElemAbelian_map_of ι ⟨⟨⟨fun a b => Subtype.ext (Subtype.ext ?_)⟩⟩,
+    refine KC.FixBoundK.isElemAbelian_map ι ⟨⟨⟨fun a b => Subtype.ext (Subtype.ext ?_)⟩⟩,
       fun a ha => Subtype.ext ?_⟩
     · have := congrArg Subtype.val (hX.1.is_comm.comm ⟨a, mem_subgroupOf.mp a.2⟩
         ⟨b, mem_subgroupOf.mp b.2⟩)
@@ -337,9 +284,9 @@ theorem exists_sec3Model
   have hE₁ := hcorr hc₁
   have hF₁ := hcorr hc₂
   have hA₁' := hcorr (show ((A₁.subgroupOf A).map ι).map (MulAut.conj c).toMonoidHom =
-    g2LongA2 K by rw [hA₁, Sec3.map_conj_eq_of_mem_normalizer hcL])
+    g2LongA2 K by rw [hA₁, map_conj_eq_of_mem_normalizer' hcL])
   have hx' := hcorr (show (((zpowers x).subgroupOf A).map ι).map (MulAut.conj c).toMonoidHom =
-    g2TorusR K by rw [hHr, Sec3.map_conj_eq_of_mem_normalizer hcH])
+    g2TorusR K by rw [hHr, map_conj_eq_of_mem_normalizer' hcH])
   set f : ↥(adjointGroup .G2 K) →* G := A.subtype.comp φ'.symm.toMonoidHom with hf
   have hfinj : Function.Injective f := A.subtype_injective.comp φ'.symm.injective
   have hfrange : f.range = A := by

@@ -62,7 +62,7 @@ theorem w135c2_six_three_module {K : Type} [Field K] [Fintype K] [CharP K 2]
     have h30 := c2slout6m_mul_pred_le_orbitSize (n := 6) (by norm_num) (S := ε 0) (h0 0) h2
     omega
   have hcard_eq1 : (ε 0).card = 1 := by
-    have hpos : 0 < (ε 0).card := Finset.card_pos.mpr (Finset.nonempty_iff_ne_empty.mpr hact0)
+    have hpos : 0 < (ε 0).card := Finset.card_pos.mpr (Finset.ne_empty_iff_nonempty.mp hact0)
     omega
   obtain ⟨j, hj⟩ := Finset.card_eq_one.mp hcard_eq1
   have hc1 : ∀ r, (ε r).card ≤ 1 := by

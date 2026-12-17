@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.AltStdEvenFusDefs
 public import CFSG.LocalAnalysis.OddStandard.AltStdSmall4FusP42Perm
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -121,7 +123,7 @@ theorem bBar8_le_alternatingGroup : bBar8 ≤ alternatingGroup (Fin 8) := by
 theorem bEl8_mem_alternatingGroup (k : Fin 16) : bEl8 k ∈ alternatingGroup (Fin 8) :=
   bBar8_le_alternatingGroup (bEl8_mem_bBar8 k)
 
-theorem isO6_of_card_support8 : ∀ k : Fin 16, (bEl8 k).support.card = 4 → isO6 k = true := by
+theorem isO6_of_card_support8 : ∀ k : Fin 16, (bEl8 k).supportFinset.card = 4 → isO6 k = true := by
   decide
 
 theorem tr_one_eq_bEl8 : tr le88 1 = bEl8 5 :=
@@ -179,7 +181,7 @@ theorem mem_normalizer_bBar8_iff {σ : Perm (Fin 8)} :
     obtain ⟨l, hl⟩ := mem_bBar8_iff.1 ((mem_normalizer_iff.1 h (bEl8 k)).1 (bEl8_mem_bBar8 k))
     exact ⟨l, hl.symm⟩
   · intro h
-    apply mem_normalizer_of_forall_conj
+    apply StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem
     intro b hb
     obtain ⟨k, rfl⟩ := mem_bBar8_iff.1 hb
     obtain ⟨l, hl⟩ := h k

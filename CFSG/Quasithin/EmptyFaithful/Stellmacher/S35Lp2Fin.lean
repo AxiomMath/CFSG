@@ -5,6 +5,8 @@ public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35ChFin
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Fin6
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Fin8
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Fin10
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -36,7 +38,7 @@ theorem le_That_of_quad {D : Subgroup (Perm (Fin 5))} {A : Subgroup (Perm (Fin 5
     exact absurd (Subgroup.mem_bot.mp hs) (isSwap_iff_mul_self.mp hsw).1
   · have hsx : s = x := by
       rw [hAx] at hs
-      rcases (mem_zpowers_iff_of_mul_self hxx).mp hs with h | h
+      rcases (mem_zpowers_sq hxx).mp hs with h | h
       · exact absurd h (isSwap_iff_mul_self.mp hsw).1
       · exact h
     rw [hAx, Subgroup.zpowers_le, ← hsx]
@@ -79,7 +81,7 @@ theorem That_le_of_normal {D : Subgroup (Perm (Fin 5))} (hD : Nat.card D = 8)
   · rw [h] at hs
     exact absurd (Subgroup.mem_bot.mp hs) (isSwap_iff_mul_self.mp hsw).1
   · rw [h] at hs
-    rcases (mem_zpowers_iff_of_mul_self (zc_sq hD)).mp hs with h' | h'
+    rcases (mem_zpowers_sq (zc_sq hD)).mp hs with h' | h'
     · exact absurd h' (isSwap_iff_mul_self.mp hsw).1
     · exact absurd (h' ▸ hsw) (zc_not_isSwap hD)
   · rw [h] at hs

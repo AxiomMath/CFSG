@@ -6,6 +6,8 @@ import CFSG.FeitThompson.Representations.TypeIIIToVCoherenceFrobeniusPartner
 import CFSG.FeitThompson.Representations.DadeBetaProjectionIntegralParameter
 import CFSG.FeitThompson.Representations.ExteriorImageProportionalCentralCoefficients
 public import CFSG.FeitThompson.Representations.TIRectangleCoefficientExchange
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -117,7 +119,7 @@ private theorem indexCollapse_residual
     simp at hn₁card
     omega
   have hcard1 : Nat.card ↥(W₁.subgroupOf M) = Nat.card ↥W₁ :=
-    natCard_subgroupOf_eq_of_le hc.le_M_W₁
+    LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hc.le_M_W₁
   have hS₁ind : S₁ ⊆ indFam (derivedOf M) (Irr ↥(derivedOf M) \ {1}) := by
     intro f hf
     have := indFamKer_subset_indFamNonprincipal M _ _ hf
@@ -201,7 +203,7 @@ private theorem indexCollapse_residual
   have hMj1 : h.primeTIrow σ j 1 = (Nat.card W₁ : ℂ) * uu := by
     rw [← hrowsum j]; exact (hrd j hj).2.2.2.2.2.1
   obtain ⟨j', ε, hε, hνMj⟩ := exists_sign_col_of_isUniformBridgeData
-    (CrossedRowData.map_subtype_subgroupOf_sup hc.le_M_W₁ hc.le_M_W₂)
+    (map_sup_subgroupOf hc.le_M_W₁ hc.le_M_W₂)
     (Subgroup.map_subgroupOf_eq_of_le hc.le_M_W₁) (Subgroup.map_subgroupOf_eq_of_le hc.le_M_W₂)
     hodd hB hA hD (CrossedRowData.setOf_conj_eq_of_isWitnessedPConfiguration hc)
     (CrossedRowData.inter_eq_empty_of_isWitnessedPConfiguration hc) hW hω hS₂ind hS₂star hν₂

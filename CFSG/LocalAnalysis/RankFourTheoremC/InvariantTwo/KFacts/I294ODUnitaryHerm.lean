@@ -5,7 +5,6 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.I294ODUnit
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
 public import CFSG.Assembly.QuasithinDefs
-public import CFSG.Foundations
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseThreeFamilies
 public import CFSG.LocalAnalysis.AGLEmbedding.ResidualTools
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
@@ -28,9 +27,11 @@ public import CFSG.RankThree.GroupTheory.SteinbergCEQuaternionDihedral
 public import CFSG.RankThree.LocalRank.SelectorCases
 public import CFSG.RankThree.PartOne.Assembly
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Basic
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
+import CFSG.Mathlib.Data.Matrix.Basic
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Shared.Mathlib.Algebra.BigOperators.Group.Finset.Basic_3
 
 public section
 
@@ -139,7 +140,7 @@ theorem odH_B_right (hc0 : c ≠ 0)
     ring
   unfold odH
   simp_rw [h1]
-  have h2 := sum_range_succ_of_periodic (fun t : ℕ => odG p c σ B x y (t : ℤ)) p
+  have h2 := LieType.SeitzGeneration.HeisP.sum_range_shift (fun t : ℕ => odG p c σ B x y (t : ℤ)) p
     (by simpa using odG_period (σ := σ) hc0 hBp x y)
   simp only [Nat.cast_add, Nat.cast_one] at h2
   rw [← Finset.mul_sum, h2]
@@ -160,7 +161,7 @@ theorem odH_B_left (hB : B ∈ Uid σ n) (hc0 : c ≠ 0)
     ring
   unfold odH
   simp_rw [h1]
-  have h3 := sum_range_succ_of_periodic (fun t : ℕ => odG p c σ B x y ((t : ℤ) - 1)) p (by
+  have h3 := LieType.SeitzGeneration.HeisP.sum_range_shift (fun t : ℕ => odG p c σ B x y ((t : ℤ) - 1)) p (by
     have h4 := odG_add_p (σ := σ) hc0 hBp x y (-1)
     have h5 : (p : ℤ) - 1 = -1 + p := by ring
     simp only [Nat.cast_zero, zero_sub]
@@ -288,11 +289,6 @@ theorem odAct_root (M : Matrix (Fin n) (Fin n) K) (hM : M ^ p = Matrix.scalar (F
   rw [AdjoinRoot.root, odAct_mk, aeval_X]
 
 omit [Finite K] in
-theorem scalar_mulVec' (k : K) (v : Fin n → K) : Matrix.scalar (Fin n) k *ᵥ v = k • v := by
-  ext i
-  simp [Matrix.scalar_apply, Matrix.mulVec_diagonal]
-
-omit [Finite K] in
 theorem odBv_natCast (s : ℕ) (y : Fin n → K) :
     odBv B (s : ℤ) y = ((B : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) ^ s *ᵥ y := by
   rw [odBv, _root_.zpow_natCast, Units.val_pow_eq_pow_val]
@@ -370,7 +366,7 @@ theorem odCoeff0_pow (m : ℕ) (hm : m < p) :
   have h1 : (β : 𝔸) ^ m = (odPB p c).basis ⟨m, hm'⟩ := by
     rw [PowerBasis.basis_eq_pow, odPB_gen]
   rw [h1, odCoeff0, Module.Basis.coord_apply, Module.Basis.repr_self, Finsupp.single_apply]
-  simp
+  simp [eq_comm]
 
 omit [Finite K] in
 theorem odCoeff0_alg_mul (k : K) (a : 𝔸) :
@@ -425,7 +421,7 @@ theorem odH_self_fixed (S : OdSetup r e0 p c σ B) (w : Fin n → K) :
     have h2 : ((p - 1 - t : ℕ) : ℤ) + 1 = -(t : ℤ) + p := by omega
     rw [h2, hper]
   rw [h1, Finset.sum_range_reflect (fun j : ℕ => G ((j : ℤ) + 1)) p]
-  have h3 := sum_range_succ_of_periodic (fun t : ℕ => G (t : ℤ)) p
+  have h3 := LieType.SeitzGeneration.HeisP.sum_range_shift (fun t : ℕ => G (t : ℤ)) p
     (by simpa using odG_period S.hc0 S.hBp w w)
   simpa using h3
 

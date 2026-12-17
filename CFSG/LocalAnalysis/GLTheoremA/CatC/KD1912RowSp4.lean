@@ -9,6 +9,7 @@ public import CFSG.Quasithin.Vol2.GoldschmidtTDOutAbs
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.OutSp
 public import CFSG.HardMathSupport.Dickson.Bal207.Rank
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.LevelLieSp4E
+import CFSG.Shared.RankThree.PartOne.S11d.OutLinear
 
 public section
 
@@ -33,9 +34,9 @@ theorem odd_core_outer_sp4_eight {x : MulAut (StatedProj (StatedSp 2 F8))} (hx :
         Subgroup.centralizer ({x} : Set (MulAut (StatedProj (StatedSp 2 F8))))))) := by
   have hZ : Subgroup.center (StatedProj (StatedSp 2 F8)) = ⊥ :=
     CFSG.QuasithinUnique.Lin2.Five.center_statedProj_eq_bot (F := F8)
-  have hxinj := mulAutConj_injective_of_center_eq_bot hZ
+  have hxinj := conj_injective_of_center_bot hZ
   obtain ⟨γ, σ, hσ, hxeq⟩ :=
-    CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2.psp_field_descent (r := 2) (by norm_num)
+    HardMathSupport.Dickson.Sec6.OutSpOrth.psp_field_descent (r := 2) (by norm_num)
       (K := F8) (p := 2) (f := 3) Nat.prime_two (by norm_num) (by rw [card_F8]; norm_num)
       (by simpa only [hx] using pow_orderOf_eq_one x) hxout
   obtain ⟨-, -, -, -, -, hmem, -, -, hS6, -⟩ :=
@@ -55,13 +56,13 @@ theorem odd_core_outer_sp4_eight {x : MulAut (StatedProj (StatedSp 2 F8))} (hx :
     rw [show fixSubgroup (γ * fieldAut 2 F8 σ * γ⁻¹) =
         fixSubgroup (MulAut.congr (γ : StatedProj (StatedSp 2 F8) ≃*
           StatedProj (StatedSp 2 F8)) (fieldAut 2 F8 σ)) from rfl,
-      CFSG.HardMathSupport.Dickson.I271.fixSubgroup_congr, hfixσ]
+      kdc_fixSubgroup_congr, hfixσ]
     rfl
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hNN : NoNormalPPrime 3 (⊤ : Subgroup ↥H₀) :=
     W2.noNormalPPrime_top_of_mulEquiv e6 W2.noNormalPPrime_three_perm_six
   have hOH : GLAPPrimeCoreOf 3 H₀ = ⊥ :=
-    W2.core_eq_bot_of_noNormalPPrime Nat.prime_three
+    AQ2.core_eq_bot_of_noNormalPPrime Nat.prime_three
       ((W2.noNormalPPrime_top_iff H₀).mp hNN)
   have hOHodd : Odd (Nat.card (GLAPPrimeCoreOf 3 H₀)) := by
     rw [hOH, Subgroup.card_bot]
@@ -89,7 +90,7 @@ theorem oddCoreFact_three_statedProj_eight :
     ·
       obtain ⟨t, ht⟩ := hin
       subst ht
-      have hinj := mulAutConj_injective_of_center_eq_bot hZ
+      have hinj := conj_injective_of_center_bot hZ
       have htord : orderOf t = 3 := by
         rw [← orderOf_injective (MulAut.conj :
           StatedProj (StatedSp 2 F8) →* MulAut (StatedProj (StatedSp 2 F8))) hinj t]
@@ -99,7 +100,7 @@ theorem oddCoreFact_three_statedProj_eight :
           (Subgroup.centralizer ({t} : Set (StatedProj (StatedSp 2 F8))))]
       have hNN := noNormalPPrime_three_centralizer_statedProj_eight (r := 2)
         (K := F8) card_F8 (by norm_num) htord
-      rw [W2.core_eq_bot_of_noNormalPPrime Nat.prime_three hNN, Subgroup.card_bot]
+      rw [AQ2.core_eq_bot_of_noNormalPPrime Nat.prime_three hNN, Subgroup.card_bot]
       exact odd_one
     · exact odd_core_outer_sp4_eight hx hin
 

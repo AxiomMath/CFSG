@@ -547,7 +547,7 @@ theorem radicalP_sup_blockSL_inf_fixAut_le (hn : 3 ≤ n) {a b : Fin n} (hab : a
         rw [pairPlacement_level_of_ne hab hi.1 hi.2, pairPlacement_level_of_ne hab hj.1 hj.2]
   show proj n K r * proj n K X ∈ _
   rw [eq_transvection_of_mem_radical_of_mem_blockSpecialLinear hab hr hrB]
-  exact mul_mem (mem_sup_left (xab_mem_rootGroup hab _)) (mem_sup_right ⟨X, hX, rfl⟩)
+  exact mul_mem (Subgroup.mem_sup_left (xab_mem_rootGroup hab _)) (Subgroup.mem_sup_right ⟨X, hX, rfl⟩)
 
 end RadicalFix
 

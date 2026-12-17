@@ -118,7 +118,7 @@ theorem LangSetup.step_Hel (x : Fin τ.rank → ℤ) (u : Lˣ) :
   have h1 : S.D.Φ (Hel x u) = Hel x (u ^ S.D.q) := by
     rw [hΦ]
     unfold Hel
-    rw [CrossChar.units_map_entrywiseHom_rootDiagUnit]
+    rw [KE.qplus_map_rootDiagUnit]
     congr 1
     funext i
     simp only [Hchar, map_zpow]

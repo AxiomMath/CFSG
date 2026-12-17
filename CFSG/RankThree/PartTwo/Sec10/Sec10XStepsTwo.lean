@@ -3,6 +3,14 @@ module
 public import CFSG.RankThree.PartTwo.Sec10.Sec10XStepsU
 public import CFSG.RankThree.PartTwo.Sec10.Sec10XProofTwelve
 public import CFSG.RankThree.PartTwo.Sec5.Tools
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -18,28 +26,6 @@ namespace Sec10XSteps
 section General
 
 variable {G : Type} [Group G]
-
-theorem mem_normalizer_commutator_of_mem {X Y : Subgroup G} {g : G}
-    (hX : g ∈ Subgroup.normalizer (X : Set G)) (hY : g ∈ Subgroup.normalizer (Y : Set G)) :
-    g ∈ Subgroup.normalizer ((⁅X, Y⁆ : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, Subgroup.map_commutator,
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp hX, Subgroup.mem_normalizer_iff_map_conj_eq.mp hY]
-
-theorem mem_normalizer_sup_of_mem {X Y : Subgroup G} {g : G}
-    (hX : g ∈ Subgroup.normalizer (X : Set G)) (hY : g ∈ Subgroup.normalizer (Y : Set G)) :
-    g ∈ Subgroup.normalizer ((X ⊔ Y : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, Subgroup.map_sup,
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp hX, Subgroup.mem_normalizer_iff_map_conj_eq.mp hY]
-
-theorem conj_pow_eq_mul_pow {w c d : G} (hwc : w * c * w⁻¹ = c * d) (hwd : w * d * w⁻¹ = d)
-    (k : ℕ) : w ^ k * c * (w ^ k)⁻¹ = c * d ^ k := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    have hwdk : w * d ^ k * w⁻¹ = d ^ k := by rw [← conj_pow, hwd]
-    calc w ^ (k + 1) * c * (w ^ (k + 1))⁻¹ = w * (w ^ k * c * (w ^ k)⁻¹) * w⁻¹ := by group
-      _ = w * c * w⁻¹ * (w * d ^ k * w⁻¹) := by rw [ih]; group
-      _ = c * d ^ (k + 1) := by rw [hwc, hwdk, pow_succ']; group
 
 variable [Finite G]
 
@@ -108,23 +94,23 @@ theorem le_of_inf_centralizer_mul_pow_le {c d : G} (hc3 : c ^ 3 = 1) (hd3 : d ^ 
   intro v hv hv1 x hx
   obtain ⟨hxS, hxv'⟩ := hx
   have hxv : x * v = v * x := Subgroup.mem_centralizer_singleton_iff.mp hxv'
-  obtain ⟨i, j, rfl⟩ := Sec10XProof.mem_closure_pair_of_commute hcd hv
+  obtain ⟨i, j, rfl⟩ := mem_closure_pair_of_commute hcd hv
   have hcd' : Commute c d := hcd
   by_cases hi : i % 3 = 0
   ·
     have hci : c ^ i = 1 := by
-      rw [Sec10XProof.zpow_eq_zpow_emod_three hc3 i, hi, zpow_zero]
+      rw [zpow_emod_three hc3 i, hi, zpow_zero]
     rw [hci, one_mul] at hxv hv1
     have hj : j % 3 = 1 ∨ j % 3 = 2 := by
       have : j % 3 ≠ 0 := fun h0 => hv1 (by
-        rw [Sec10XProof.zpow_eq_zpow_emod_three hd3 j, h0, zpow_zero])
+        rw [zpow_emod_three hd3 j, h0, zpow_zero])
       omega
     have hjj : (j * j) % 3 = 1 := by
       rcases hj with h1 | h1 <;> rw [Int.mul_emod, h1] <;> norm_num
     have hxd : x * d = d * x := by
       have h1 : Commute x (d ^ j) := hxv
       have h2 := h1.zpow_right j
-      rw [← zpow_mul, Sec10XProof.zpow_eq_zpow_emod_three hd3, hjj, zpow_one] at h2
+      rw [← zpow_mul, zpow_emod_three hd3, hjj, zpow_one] at h2
       exact h2
     exact hd ⟨hxS, Subgroup.mem_centralizer_singleton_iff.mpr hxd⟩
   ·
@@ -136,8 +122,8 @@ theorem le_of_inf_centralizer_mul_pow_le {c d : G} (hc3 : c ^ 3 = 1) (hd3 : d ^ 
       rw [hk, Int.toNat_of_nonneg (Int.emod_nonneg _ (by norm_num))]
     have hvi : (c ^ i * d ^ j) ^ i = c * d ^ k := by
       rw [(hcd'.zpow_zpow i j).mul_zpow, ← zpow_mul, ← zpow_mul,
-        Sec10XProof.zpow_eq_zpow_emod_three hc3 (i * i), hii, zpow_one,
-        Sec10XProof.zpow_eq_zpow_emod_three hd3 (j * i), mul_comm j i, ← hkz, zpow_natCast]
+        zpow_emod_three hc3 (i * i), hii, zpow_one,
+        zpow_emod_three hd3 (j * i), mul_comm j i, ← hkz, zpow_natCast]
     have hxk : x * (c * d ^ k) = (c * d ^ k) * x := by
       have h1 : Commute x (c ^ i * d ^ j) := hxv
       have h2 := h1.zpow_right i
@@ -222,10 +208,10 @@ theorem card_closure_c_d (h : Sec10Std G A c L a R) {d : G} (hdL : A ⊓ L = Sub
     exact (Commute.zpow_left (h.comm h.mem_A hdA) k).eq
   have hdc : d ∉ Subgroup.zpowers c := by
     intro hd
-    have h1 := disjoint_zpowers_of_pow_three (h.pow_three h.mem_A) h.c_not_mem_L
+    have h1 := CFSG.disjoint_zpowers_of_not_mem (h.pow_three h.mem_A) h.c_not_mem_L
     exact hd1 ((Subgroup.disjoint_def.mp h1) hdL' hd)
   rw [hcl, GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer _ _ hN
-    (disjoint_zpowers_of_pow_three hd3' hdc), Nat.card_zpowers, Nat.card_zpowers,
+    (CFSG.disjoint_zpowers_of_not_mem hd3' hdc), Nat.card_zpowers, Nat.card_zpowers,
     h.orderOf_c, hd3]
 
 theorem eq_bot_of_le_theta_inf_centralizer (h45 : Sec4.Item4_5) (h : Sec10Std G A c L a R)
@@ -250,9 +236,9 @@ theorem eq_bot_of_le_theta_inf_centralizer (h45 : Sec4.Item4_5) (h : Sec10Std G 
   have hTL : T ≤ L := le_of_isPGroup_two h45 h hTH hT2 hd₀L hd₀3 hd₀1 (hTA hd₀A)
   have hTY : T ≤ Y := le_inf hTL (hTθ.trans (Subgroup.map_subtype_le _))
   have hUY : U ≤ Y := SteinbergBY.inSubgroup_pCore_le 2 Y
-  have hYU : Y ≤ Subgroup.normalizer (U : Set G) := SteinbergBY.le_normalizer_inSubgroup_pCore 2 Y
+  have hYU : Y ≤ Subgroup.normalizer (U : Set G) := LocalAnalysis.GorensteinLyons.le_normalizer_inSubgroup_pCore 2 Y
   have hTU : T ≤ U := by
-    have hU2 : IsPGroup 2 U := SteinbergBY.isPGroup_inSubgroup_pCore 2 Y
+    have hU2 : IsPGroup 2 U := LocalAnalysis.GorensteinLyons.isPGroup_inSubgroup_pCore 2 Y
     have hTU2 : IsPGroup 2 (T ⊔ U : Subgroup G) :=
       IsPGroup.to_sup_of_normal_right' hT2 hU2 (hTY.trans hYU)
     obtain ⟨m, hm⟩ := hTU2.exists_card_eq
@@ -273,7 +259,7 @@ theorem eq_bot_of_le_theta_inf_centralizer (h45 : Sec4.Item4_5) (h : Sec10Std G 
   have hUd := inf_centralizer_eq_bot h hd₀Y hd₀3 hd₀1
   have hP : IsPGroup 3 (Subgroup.zpowers d₀) := IsPGroup.of_card (n := 1) (by
     rw [Nat.card_zpowers, hd₀o, pow_one])
-  have hmod := Sec6.card_inf_centralizer_modEq hP (Subgroup.zpowers_le.mpr (hTA hd₀A))
+  have hmod := LocalAnalysis.UniquenessCase.PartTwo.Sixteen24.card_inf_centralizer_modEq hP (Subgroup.zpowers_le.mpr (hTA hd₀A))
   rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure] at hmod
   have hCT : T ⊓ Subgroup.centralizer ({d₀} : Set G) = ⊥ := by
     rw [eq_bot_iff, ← hUd]
@@ -314,7 +300,7 @@ theorem exists_S_w (h107 : Item107) (h97 : Sec9.Item97) (h : Sec10Std G A c L a 
   obtain ⟨τ, hτT, hτa, hτc⟩ := Sec10XProof.exists_transvection h hdL hd3 hAcl
   obtain ⟨w₀, hw₀N, -, hw₀τ⟩ := Sec4.mem_autIn_iff.mp (h107 G A c L a R h d hdA hdL hτT)
   have hw₀ : ∀ x : A, w₀ * x * w₀⁻¹ = (τ x : G) := fun x => by
-    rw [← hw₀τ, Sec4.normalizerMonoidHom_apply_coe]
+    rw [← hw₀τ, StandardType.GGRootNorm.coe_normalizerMonoidHom]
   have hw₀a : w₀ * a * w₀⁻¹ = a := (hw₀ ⟨a, h.a_mem⟩).trans hτa
   have hw₀c : w₀ * c * w₀⁻¹ = c * d := (hw₀ ⟨c, h.mem_A⟩).trans hτc
   have hw₀d : w₀ * d * w₀⁻¹ = d := (hw₀ ⟨d, hdA⟩).trans (congrArg Subtype.val hτT.1)
@@ -329,10 +315,10 @@ theorem exists_S_w (h107 : Item107) (h97 : Sec9.Item97) (h : Sec10Std G A c L a 
   have hw₀Θ : w₀ ∈ Subgroup.normalizer (Θ : Set G) := Sec6.le_normalizer_theta Ca hw₀C
   set ρ : A →* MulAut Θ := Θ.normalizerMonoidHom.comp (Subgroup.inclusion hAN) with hρ
   have hρapp : ∀ (x : A) (y : Θ), ((ρ x y : Θ) : G) = (x : G) * y * (x : G)⁻¹ := fun x y =>
-    Sec4.normalizerMonoidHom_apply_coe (hAN x.2) y
+    StandardType.GGRootNorm.coe_normalizerMonoidHom (hAN x.2) y
   have hΘ3 : ¬ 3 ∣ Nat.card Θ := by
     rw [hΘ, inSubgroup, Subgroup.card_map_of_injective Ca.subtype_injective]
-    exact not_three_dvd_card_theta Ca
+    exact KFacts.not_three_dvd_card_aschbacherSolvableCore Ca
   have hcop : Nat.Coprime (Nat.card A) (Nat.card Θ) := by
     rw [h.card_eq, show (27 : ℕ) = 3 ^ 3 by norm_num]
     exact Nat.Coprime.pow_left 3 ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr hΘ3)
@@ -384,12 +370,12 @@ theorem exists_S_w (h107 : Item107) (h97 : Sec9.Item97) (h : Sec10Std G A c L a 
   have hVS : V ≤ S := fun u hu => ⟨⟨u, hVθ hu⟩, hVQ (Subgroup.mem_subgroupOf.mpr hu), rfl⟩
   set ρw : MulAut Θ := Θ.normalizerMonoidHom ⟨w₀, hw₀Θ⟩ with hρw
   have hρwapp : ∀ z : Θ, ((ρw z : Θ) : G) = w₀ * z * w₀⁻¹ := fun z =>
-    Sec4.normalizerMonoidHom_apply_coe hw₀Θ z
+    StandardType.GGRootNorm.coe_normalizerMonoidHom hw₀Θ z
   have hρwinv : ∀ z : Θ, ((ρw⁻¹ z : Θ) : G) = w₀⁻¹ * z * w₀ := fun z => by
     have h1 : ρw⁻¹ = Θ.normalizerMonoidHom ⟨w₀⁻¹, Subgroup.inv_mem _ hw₀Θ⟩ := by
       rw [hρw, ← map_inv]
       rfl
-    rw [h1, Sec4.normalizerMonoidHom_apply_coe, inv_inv]
+    rw [h1, StandardType.GGRootNorm.coe_normalizerMonoidHom, inv_inv]
   set Q' : Sylow 2 Θ := ρw • Q with hQ'
   have hQ'mem : ∀ z : Θ, z ∈ (Q' : Subgroup Θ) ↔ ρw⁻¹ z ∈ (Q : Subgroup Θ) := fun z => by
     rw [hQ', Sylow.pointwise_smul_def, Subgroup.mem_pointwise_smul_iff_inv_smul_mem]
@@ -464,22 +450,22 @@ theorem false_of_even_commutator (h45 : Sec4.Item4_5) (h97 : Sec9.Item97) (h463 
   have hAC : A ≤ C := Sec10XProof.le_centralizer_of_mem h hdA
   have hdC : d ∈ C := Subgroup.mem_centralizer_singleton_iff.mpr rfl
   have hsec4 : SectionFourHyp C := h.toTheoremFourHyp.sectionFourHyp
-    (Sec6.centralizer_ne_top_of_ne_one h.toTheoremFourHyp hd1)
+    (Sec17.Proof1711.centralizer_ne_top h.toTheoremFourHyp hd1)
   set A' := A.subgroupOf C with hA'
   have hA'map : A'.map C.subtype = A := by
     rw [hA', Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hAC]
   have hA'el : CFSG.Assembly.IsElemAbelian 3 A' :=
-    Sec10XProof.isElemAbelian_subgroupOf C h.mem_partTwoF.1
+    LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614.P614B1.isElemAbelian_subgroupOf C h.mem_partTwoF.1
   have hA'max : Maximal (fun B : Subgroup C => CFSG.Assembly.IsElemAbelian 3 B) A' := by
     refine ⟨hA'el, fun B hB hAB => ?_⟩
-    have hBG := Sec4.isElemAbelian_map C.subtype hB
+    have hBG := LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map C.subtype hB
     have hAB' : A ≤ B.map C.subtype := hA'map ▸ Subgroup.map_mono hAB
     have heq := h.mem_partTwoF.2.1 _ hBG hAB'
     intro y hy
     have hy' : (y : G) ∈ B.map C.subtype := ⟨y, hy, rfl⟩
     rw [heq] at hy'
     exact Subgroup.mem_subgroupOf.mpr hy'
-  have hA'card : Nat.card A' = 27 := (Sec10XProof.card_subgroupOf_of_le hAC).trans h.card_eq
+  have hA'card : Nat.card A' = 27 := (LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hAC).trans h.card_eq
   set d' : C := ⟨d, hdC⟩ with hd'
   have hd'A : d' ∈ A' := Subgroup.mem_subgroupOf.mpr hdA
   have hd'Z : d' ∈ Subgroup.center C := Subgroup.mem_center_iff.mpr fun y =>
@@ -489,12 +475,12 @@ theorem false_of_even_commutator (h45 : Sec4.Item4_5) (h97 : Sec9.Item97) (h463 
   set B' := B.subgroupOf C with hB'
   have hB'A' : B' ≤ A' := fun x hx =>
     Subgroup.mem_subgroupOf.mpr (hBA (Subgroup.mem_subgroupOf.mp hx))
-  have hB'card : Nat.card B' = 9 := (Sec10XProof.card_subgroupOf_of_le hBC).trans hB9
+  have hB'card : Nat.card B' = 9 := (LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hBC).trans hB9
   have hCB : Subgroup.centralizer (B : Set G) ≤ C :=
     Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hdB)
   have hθmap : (inSubgroup (aschbacherSolvableCore 3) (Subgroup.centralizer (B' : Set C))).map
       C.subtype = inSubgroup (aschbacherSolvableCore 3) (Subgroup.centralizer (B : Set G)) := by
-    rw [hB', Sec10XProof.centralizer_subgroupOf hBC, Sec6.map_inSubgroup_theta_of_injective
+    rw [hB', partIM_centralizer_subgroupOf hBC, Sec6.map_inSubgroup_theta_of_injective
       C.subtype C.subtype_injective, Subgroup.map_subgroupOf_eq_of_le hCB]
   have heven' : Even (Nat.card (⁅inSubgroup (aschbacherSolvableCore 3)
       (Subgroup.centralizer (B' : Set C)), A'⁆ : Subgroup C)) := by
@@ -514,7 +500,7 @@ theorem false_of_even_commutator (h45 : Sec4.Item4_5) (h97 : Sec9.Item97) (h463 
     refine ⟨Subgroup.map_mono hV'L', fun r hr => hV'2 r ?_, ?_⟩
     · rwa [Subgroup.card_map_of_injective C.subtype_injective] at hr
     · rw [Subgroup.zpowers_le]
-      exact Sec10XProof.mem_normalizer_map_subtype (x := ⟨c, hcC⟩)
+      exact Quasithin.H13.Ch4.E443.coe_mem_normalizer_map (x := ⟨c, hcC⟩)
         (hV'A (Subgroup.mem_subgroupOf.mpr h.mem_A))
   have hV1 : V'.map C.subtype ≠ ⊥ := by
     rwa [Ne, Subgroup.map_eq_bot_iff_of_injective _ C.subtype_injective]
@@ -567,7 +553,7 @@ theorem step1011Two_of (h107 : Item107) (h463 : Item463Inv) : Step1011Two := by
     Subgroup.mem_centralizer_singleton_iff.mpr (h.comm hx h.a_mem)
   have hAK : A ≤ Subgroup.normalizer ((Subgroup.centralizer (U : Set G) ⊓
       Subgroup.centralizer ({a} : Set G) : Subgroup G) : Set G) := fun x hx =>
-    SteinbergBY.mem_normalizer_inf (normalizer_le_normalizer_centralizer_of (hAU hx))
+    mem_normalizer_inf_of_mem (normalizer_le_normalizer_centralizer_of (hAU hx))
       (Subgroup.le_normalizer (hAa hx))
   have hAP : A ≤ Subgroup.normalizer (P : Set G) :=
     hAK.trans (SteinbergBY.normalizer_le_normalizer_inSubgroup_pCore 2 _)
@@ -575,10 +561,10 @@ theorem step1011Two_of (h107 : Item107) (h463 : Item463Inv) : Step1011Two := by
     ⟨Sec10XProof.closure_a_c_le_centralizer_U h (Subgroup.subset_closure (by simp)),
       Subgroup.mem_centralizer_singleton_iff.mpr (h.comm h.mem_A h.a_mem)⟩
   have hcP : c ∈ Subgroup.normalizer (P : Set G) :=
-    SteinbergBY.le_normalizer_inSubgroup_pCore 2 _ hcK
+    LocalAnalysis.GorensteinLyons.le_normalizer_inSubgroup_pCore 2 _ hcK
   have hVP : V ≤ P :=
     Subgroup.le_normalizer_iff_commutator_le_left.mp (Subgroup.zpowers_le.mpr hcP)
-  have hV2 : IsPGroup 2 V := (SteinbergBY.isPGroup_inSubgroup_pCore 2 _).to_le hVP
+  have hV2 : IsPGroup 2 V := (LocalAnalysis.GorensteinLyons.isPGroup_inSubgroup_pCore 2 _).to_le hVP
   have hVθ : V ≤ Θ := (Subgroup.commutator_mono le_rfl
     (Subgroup.zpowers_le.mpr (Subgroup.subset_closure (by simp)))).trans hbound
   have hcA : ∀ x ∈ A, x ∈ Subgroup.normalizer (Subgroup.zpowers c : Set G) := fun x hx =>
@@ -593,7 +579,7 @@ theorem step1011Two_of (h107 : Item107) (h463 : Item463Inv) : Step1011Two := by
   have hSc : S ⊓ Subgroup.centralizer ({c} : Set G) = ⊥ :=
     eq_bot_of_le_theta_inf_centralizer h45 h hnot (hS2'.to_le inf_le_left)
       (inf_le_left.trans hSθ) inf_le_right fun x hx =>
-        SteinbergBY.mem_normalizer_inf (hSA hx) (Subgroup.le_normalizer
+        mem_normalizer_inf_of_mem (hSA hx) (Subgroup.le_normalizer
           (Subgroup.mem_centralizer_singleton_iff.mpr (h.comm hx h.mem_A)))
   have hcdA : Subgroup.closure ({c, d} : Set G) ≤ A := by
     rw [Subgroup.closure_le]

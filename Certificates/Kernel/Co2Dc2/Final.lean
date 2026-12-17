@@ -10,19 +10,13 @@ public import Certificates.Kernel.Co2Dc2.RT
 public import Certificates.Kernel.Co2Dc2.F0
 public import Certificates.Kernel.Co2Dc2.F1
 public import Certificates.Kernel.Co2Dc2.F2
+import CFSG.Init.Prelude
 
 public section
 
 namespace CFSG.KD.Co2Dc2
 
 open CFSG.KC.SLD2
-
-theorem of_shift {f g : Nat → Bool} {o c : Nat} (hf : ∀ i, f i = g (Nat.add o i))
-    (h : ∀ i < c, f i = true) {i : Nat} (h1 : o ≤ i) (h2 : i < o + c) : g i = true := by
-  have e : Nat.add o (i - o) = i := by simp only [Nat.add_eq]; omega
-  have := h (i - o) (by omega)
-  rw [hf, e] at this
-  exact this
 
 theorem len_eq : D.bo.length = 2 ∧ D.R1.length = 32 ∧ D.roots.length = 28 := by
   have h := lens

@@ -168,7 +168,7 @@ theorem card_eq_of_isQuasisimple_of_normal {G : Type} [Group G] [Finite G] {L T 
     rw [h1, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
     have h2 : Subgroup.inclusion (hLt_le t) (eL t l) ∈ Q ↔
         ((eL t l : ↥(Lt t)) : G) ∈ pCoreOf 2 Mp := by
-      have h := CFSG.mem_openPCoreOf_iff (p := 2) (H := Mp)
+      have h := RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (p := 2) (H := Mp)
         (Subgroup.inclusion (hLt_le t) (eL t l))
       rw [Subgroup.coe_inclusion] at h
       exact h.symm
@@ -177,7 +177,7 @@ theorem card_eq_of_isQuasisimple_of_normal {G : Type} [Group G] [Finite G] {L T 
         ((eL t l : ↥(Lt t)) : G) ∈ pCoreOf 2 (Lt t) := by
       rw [hPcLt t]
       exact ⟨fun h => ⟨h, (eL t l).2⟩, fun h => h.1⟩
-    rw [h3, CFSG.mem_openPCoreOf_iff,
+    rw [h3, RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff,
       ← CFSG.LieType.BorelTits.map_pCore_mulEquiv 2 (eL t)]
     exact Subgroup.mem_map_iff_mem (eL t).injective
   have hYq : ∀ t : T, CFSG.IsQuasisimple ↥(Y t) := by

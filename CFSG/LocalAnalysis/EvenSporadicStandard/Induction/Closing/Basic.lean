@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.H35Lemma36
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Setting
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.General
 import CFSG.GroupTheory.OddOverlap
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -11,46 +13,9 @@ namespace CFSG.EvenSporadicStandard.Induction.Closing
 
 open Subgroup CFSG.EvenSporadicStandard CFSG.EvenSporadicStandard.Solomon78
 
-theorem eq_of_orderOf_eq_two_of_cyclic {X : Type} [Group X] [Finite X] {U : Subgroup X}
-    (hU : IsCyclic U) {a b : X} (ha : a ∈ U) (hb : b ∈ U) (ha2 : orderOf a = 2)
-    (hb2 : orderOf b = 2) : a = b := by
-  have ha' : orderOf (⟨a, ha⟩ : U) = 2 := by rw [Subgroup.orderOf_mk, ha2]
-  have hb' : orderOf (⟨b, hb⟩ : U) = 2 := by rw [Subgroup.orderOf_mk, hb2]
-  have heq : Subgroup.zpowers (⟨a, ha⟩ : U) = Subgroup.zpowers ⟨b, hb⟩ :=
-    IsCyclic.subgroup_eq_iff_card_eq.mpr (by rw [Nat.card_zpowers, Nat.card_zpowers, ha', hb'])
-  have hmem : (⟨a, ha⟩ : U) ∈ Subgroup.zpowers ⟨b, hb⟩ := heq ▸ Subgroup.mem_zpowers _
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 hmem
-  rcases zpow_eq_one_or_self_of_orderOf_eq_two hb' k with h1 | h1
-  · rw [h1] at hk
-    rw [← hk, orderOf_one] at ha'
-    omega
-  · rw [h1] at hk
-    exact congrArg Subtype.val hk.symm
-
 section Generic
 
 variable {H : Type} [Group H] [Finite H] {L : Subgroup H}
-
-omit [Finite H] in
-theorem conj_mem_centralizer {m x : H} (hm : m ∈ normalizer (L : Set H))
-    (hx : x ∈ centralizer (L : Set H)) : m * x * m⁻¹ ∈ centralizer (L : Set H) := by
-  refine mem_centralizer_iff.2 fun l hl => ?_
-  have h1 : m⁻¹ * l * m ∈ L := by
-    have := (mem_normalizer_iff.1 hm (m⁻¹ * l * m)).2 (by
-      have e : m * (m⁻¹ * l * m) * m⁻¹ = l := by group
-      rw [e]; exact hl)
-    exact this
-  have h2 := mem_centralizer_iff.1 hx _ h1
-  calc l * (m * x * m⁻¹) = m * ((m⁻¹ * l * m) * x) * m⁻¹ := by group
-    _ = m * (x * (m⁻¹ * l * m)) * m⁻¹ := by rw [h2]
-    _ = m * x * m⁻¹ * l := by group
-
-omit [Finite H] in
-theorem centralizer_le_normalizer_of_stdBare (hstd : StdBare L) {x : H}
-    (hx : x ∈ centralizer (L : Set H)) (hx2 : orderOf x = 2) :
-    centralizer ({x} : Set H) ≤ normalizer (L : Set H) := fun _ hg =>
-  StandardSubgroupAPI.mem_of_odd_inf_map_conj_of_commute hstd.2 hx hx2
-    (mem_centralizer_singleton_iff.1 hg)
 
 theorem eq_one_or_eq_of_commute
     (hS : ∃ S : Sylow 2 (centralizer (L : Set H)), IsCyclic ↥S) {t x : H}
@@ -113,7 +78,7 @@ theorem eq_one_or_eq_of_commute
     exact isCyclic_of_surjective f.toMonoidHom f.surjective
   have haS : a ∈ (S' : Subgroup C) := hS' (Subgroup.mem_sup_left (mem_zpowers a))
   have hbS : b ∈ (S' : Subgroup C) := hS' (Subgroup.mem_sup_right (mem_zpowers b))
-  have := eq_of_orderOf_eq_two_of_cyclic hcyc haS hbS ha2 hb2
+  have := sec64_unique_inv hcyc haS hbS ha2 hb2
   exact congrArg Subtype.val this
 
 theorem not_mem_of_odd_center (hodd : Odd (Nat.card ↥(center ↥L))) {x : H}
@@ -164,7 +129,7 @@ theorem perfect : commutator ↥L = ⊤ := Group.isPerfect_def.1 S.quasisimple.1
 theorem t_not_mem : t ∉ L := not_mem_of_odd_center S.centre_odd S.t_mem S.t_order
 
 theorem centralizer_t_le : centralizer ({t} : Set H) ≤ normalizer (L : Set H) :=
-  centralizer_le_normalizer_of_stdBare S.stdBare S.t_mem S.t_order
+  centralizer_le_normalizer_of_order_two S.stdBare S.t_mem S.t_order
 
 theorem eq_one_or_eq_t {x : H} (hx : x ∈ centralizer (L : Set H)) (hxx : x * x = 1)
     (hxt : x * t = t * x) : x = 1 ∨ x = t :=

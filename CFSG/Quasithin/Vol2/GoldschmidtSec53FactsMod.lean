@@ -33,12 +33,6 @@ variable {G : Type} [Group G] [Finite G] {T M L V H B D L₂ : Subgroup G} {n : 
   (Φ : (RankTwoAmalgam.ofSubgroups (fG1 M L H B) (fG2 M L H D)).Iso
     (RankTwoAmalgam.ofSubgroups N₁ N₂))
 
-theorem sec53S_le_K (h527 : Stmt5_2_7) (hyp : Hyp5_2_4 G T M L V H B D L₂ n) :
-    sec53S T L ≤ oTwoUpper H := by
-  obtain ⟨-, ⟨-, -, -, hST, hSK, -⟩, -⟩ := h527 G T M L V H B D L₂ n hyp
-  rw [show sec53S T L = T ⊓ L from rfl, ← hST, hSK]
-  exact inf_le_right
-
 theorem mem_L_iff (hpc : perfectCore (fG1 M L H B) = L) (x : ↥(fG1 M L H B)) :
     (x : G) ∈ L ↔ ((isoφ1 Φ x : ↥N₁) : P) ∈ perfectCore N₁ := by
   rw [← mem_perfectCore_iff_of_equiv (isoφ1 Φ) x, hpc]

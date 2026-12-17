@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSLFlagKernel
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneInnerBasic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -21,17 +25,6 @@ theorem rankOne_sub_one_sq (x a : Fin n → K) (h : a ⬝ᵥ x = 0) :
     (((rankOne x a h : SpecialLinearGroup (Fin n) K) : Matrix (Fin n) (Fin n) K) - 1) *
       (((rankOne x a h : SpecialLinearGroup (Fin n) K) : Matrix (Fin n) (Fin n) K) - 1) = 0 := by
   rw [coe_rankOne, add_sub_cancel_left, vecMulVec_mul_vecMulVec, h, zero_smul, vecMulVec_zero]
-
-theorem coe_inv_eq_of_mul_eq_one {g : SpecialLinearGroup (Fin n) K}
-    {B : Matrix (Fin n) (Fin n) K} (h : (g : Matrix (Fin n) (Fin n) K) * B = 1) :
-    ((g⁻¹ : SpecialLinearGroup (Fin n) K) : Matrix (Fin n) (Fin n) K) = B := by
-  have h1 : ((g⁻¹ : SpecialLinearGroup (Fin n) K) : Matrix (Fin n) (Fin n) K) *
-      (g : Matrix (Fin n) (Fin n) K) = 1 :=
-    congrArg Subtype.val (inv_mul_cancel g)
-  calc ((g⁻¹ : SpecialLinearGroup (Fin n) K) : Matrix (Fin n) (Fin n) K)
-      = ((g⁻¹ : SpecialLinearGroup (Fin n) K) : Matrix (Fin n) (Fin n) K) *
-          ((g : Matrix (Fin n) (Fin n) K) * B) := by rw [h, Matrix.mul_one]
-    _ = B := by rw [← Matrix.mul_assoc, h1, Matrix.one_mul]
 
 theorem coe_rankOne_inv (x a : Fin n → K) (h : a ⬝ᵥ x = 0) :
     (((rankOne x a h)⁻¹ : SpecialLinearGroup (Fin n) K) : Matrix (Fin n) (Fin n) K) =
@@ -76,7 +69,7 @@ theorem conj_map_eq_of_apply_eq [Finite K] (hn : 3 ≤ n) {A : GL (Fin n) K} {φ
   have hu' : (((SpecialLinearGroup.toGL u : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) - 1) *
       (((SpecialLinearGroup.toGL u : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) - 1) = 0 := hu
   refine eq_of_conjAut_eq_of_unipotent hn (unipotent_conj (unipotent_map _ hu')) hu' ?_
-  rw [← conj_conjAut_fieldAut, conjAut_toGL, mul_conj_mul_inv_eq_conj, hfix]
+  rw [← conj_conjAut_fieldAut, conjAut_toGL, Fischer.mul_conj_mul_inv, hfix]
 
 theorem conj_map_inverseTranspose_eq_of_apply_eq [Finite K] (hn : 3 ≤ n) {A : GL (Fin n) K}
     {φ : K ≃+* K} {u : SpecialLinearGroup (Fin n) K}
@@ -92,7 +85,7 @@ theorem conj_map_inverseTranspose_eq_of_apply_eq [Finite K] (hn : 3 ≤ n) {A : 
   have hu₀ : (((SpecialLinearGroup.toGL u : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) - 1) *
       (((SpecialLinearGroup.toGL u : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) - 1) = 0 := hu
   refine eq_of_conjAut_eq_of_unipotent hn (unipotent_conj (unipotent_map _ hu')) hu₀ ?_
-  rw [← conj_conjAut_fieldAut_dualAut, conjAut_toGL, mul_conj_mul_inv_eq_conj, hfix]
+  rw [← conj_conjAut_fieldAut_dualAut, conjAut_toGL, Fischer.mul_conj_mul_inv, hfix]
 
 theorem conjAut_sq_eq_one_of_forall_fix [Finite K] [CharP K 2] (hn : 3 ≤ n)
     {W L : Submodule K (Fin n → K)} (hWL : W ≤ L) {a₀ v₀ w₀ : Fin n → K}
@@ -117,7 +110,7 @@ theorem conjAut_sq_eq_one_of_forall_fix [Finite K] [CharP K 2] (hn : 3 ≤ n)
       calc (A : Matrix (Fin n) (Fin n) K) * (u : Matrix (Fin n) (Fin n) K).map φ
           = (A : Matrix (Fin n) (Fin n) K) * (u : Matrix (Fin n) (Fin n) K).map φ *
             (((A⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) * A) := by
-            rw [inv_mul_self_val, Matrix.mul_one]
+            rw [unit_inv_mul, Matrix.mul_one]
         _ = (A : Matrix (Fin n) (Fin n) K) * (u : Matrix (Fin n) (Fin n) K).map φ *
             ((A⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) * A := by
             simp only [Matrix.mul_assoc]
@@ -178,9 +171,9 @@ theorem conjAut_sq_eq_one_of_forall_fix [Finite K] [CharP K 2] (hn : 3 ≤ n)
   set u : Kˣ := Units.mk0 c hc0 with hu
   have hAsq : A * A = GeneralLinearGroup.scalar (Fin n) (u * u) := by
     apply Units.ext
-    apply Matrix.toLin'.injective
+    apply Matrix.mulVecLin_injective
     refine LinearMap.ext fun v => ?_
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, Units.val_mul, ← mulVec_mulVec, hAA,
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Units.val_mul, ← mulVec_mulVec, hAA,
       GeneralLinearGroup.coe_scalar, scalar_apply]
     ext i
     simp [mulVec_diagonal, hu]
@@ -218,7 +211,7 @@ theorem not_forall_fix_rankOne_dualAut [Finite K] (hn : 3 ≤ n) {W L : Submodul
       calc (A : Matrix (Fin n) (Fin n) K) * (1 - vecMulVec φa φx)
           = (A : Matrix (Fin n) (Fin n) K) * (1 - vecMulVec φa φx) *
             (((A⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) * A) := by
-            rw [inv_mul_self_val, Matrix.mul_one]
+            rw [unit_inv_mul, Matrix.mul_one]
         _ = (A : Matrix (Fin n) (Fin n) K) * (1 - vecMulVec φa φx) *
             ((A⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) * A := by
             simp only [Matrix.mul_assoc]
@@ -246,7 +239,7 @@ theorem not_forall_fix_rankOne_dualAut [Finite K] (hn : 3 ≤ n) {W L : Submodul
   · rw [hc, zero_smul] at hc₂
     have hφa0 : φa = 0 := by
       have := congrArg (((A⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) *ᵥ ·) hc₂
-      simpa only [mulVec_mulVec, inv_mul_self_val, one_mulVec, mulVec_zero] using this
+      simpa only [mulVec_mulVec, unit_inv_mul, one_mulVec, mulVec_zero] using this
     have ha0 : a₀ = 0 := by
       funext i
       have := congrFun hφa0 i

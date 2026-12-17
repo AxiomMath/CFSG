@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.MS93.S38Base
 public import CFSG.Quasithin.MS93.S38Crit
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Quasithin.MS93.SkHyp_2
 
 public section
 
@@ -45,7 +48,7 @@ theorem XOffData.of_cent (h : PUHyp M T L) (hcent : T ⊓ Subgroup.centralizer (
       hF.1.trans (h.le.trans (le_normalizer_Xq M))
     have hQ : pCoreOf 2 M ≤ Subgroup.centralizer (Xq M : Set G) := by
       rw [← Subgroup.le_centralizer_iff]
-      exact (PU.omegaOneCenterOf_le_centerOf _).trans inf_le_right
+      exact (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _).trans inf_le_right
     have hY : Y ≤ F ⊔ pCoreOf 2 M := fun y hy => hC F hF y (hYT hy) (hYF hy)
     refine le_sup_of_le_left ?_
     rw [Subgroup.commutator_comm, ← commutator_sup_eq_of_le_centralizer hFn hQ]
@@ -55,7 +58,7 @@ theorem PUHyp.mem_pCoreOf_of_comm_Uq_two (h : PUHyp M T L) {t : G} (htM : t ∈ 
     (ht2 : ∃ e : ℕ, t ^ 2 ^ e = 1)
     (htU : ∀ u ∈ Uq M T L, ⁅u, t⁆ ∈ Subgroup.centralizer (L : Set G)) : t ∈ pCoreOf 2 M := by
   set CL := Subgroup.centralizer (L : Set G)
-  have hCn : M ≤ Subgroup.normalizer (CL : Set G) := le_normalizer_centralizer h.le_normalizer
+  have hCn : M ≤ Subgroup.normalizer (CL : Set G) := le_normalizer_centralizer_of_le_normalizer h.le_normalizer
   have hUn : M ≤ Subgroup.normalizer (Uq M T L : Set G) := le_normalizer_Uq h.le_normalizer
   let D : Subgroup G :=
     { carrier := {m | m ∈ M ∧ ∀ u ∈ Uq M T L, ⁅u, m⁆ ∈ CL}
@@ -137,12 +140,6 @@ theorem exists_imM_eq_of_le {F' : Subgroup (puAmalgam hTM).Universal}
   exact ⟨F, (imM_le_imM_iff hTM hFM).mp (himF ▸ hF), himF⟩
 
 omit [Finite G] in
-theorem imM_sup {K K' : Subgroup G} (hK : K ≤ M) (hK' : K' ≤ M) :
-    imM hTM (K ⊔ K') = imM hTM K ⊔ imM hTM K' := by
-  show ((K ⊔ K').subgroupOf M).map _ = (K.subgroupOf M).map _ ⊔ (K'.subgroupOf M).map _
-  rw [Subgroup.subgroupOf_sup hK hK', Subgroup.map_sup]
-
-omit [Finite G] in
 theorem isElemAbelian_imM_iff {K : Subgroup G} (hK : K ≤ M) :
     IsElemAbelian 2 (imM hTM K) ↔ IsElemAbelian 2 K := by
   set f := (puAmalgam hTM).ofA
@@ -175,43 +172,9 @@ theorem isElemAbelian_imM_iff {K : Subgroup G} (hK : K ≤ M) :
         simpa using hE.2 (a : G) (Subgroup.mem_subgroupOf.mp ha))
       rw [this, map_one]
 
-omit [Finite G] in
-theorem imM_relIndex' (K : Subgroup G) {K' : Subgroup G} (hK' : K' ≤ M) :
-    (imM hTM K).relIndex (imM hTM K') = K.relIndex K' := by
-  unfold imM
-  rw [Subgroup.relIndex_map_map_of_injective _ _ (puAmalgam hTM).ofA_injective,
-    Subgroup.relIndex_subgroupOf hK']
-
-omit [Finite G] in
-theorem relIndex_centralizer_imM_eq {K F : Subgroup G} (hK : K ≤ M) (hF : F ≤ M) :
-    (Subgroup.centralizer (imM hTM F : Set (puAmalgam hTM).Universal)).relIndex (imM hTM K) =
-      (Subgroup.centralizer (F : Set G)).relIndex K := by
-  rw [← Subgroup.inf_relIndex_right, inf_comm, ← imM_inf_centralizer hTM K hF,
-    imM_relIndex' hTM _ hK, inf_comm, Subgroup.inf_relIndex_right]
-
-omit [Finite G] in
-theorem imM_le_centralizer_iff {K F : Subgroup G} (hK : K ≤ M) (hF : F ≤ M) :
-    imM hTM K ≤ Subgroup.centralizer (imM hTM F : Set (puAmalgam hTM).Universal) ↔
-      K ≤ Subgroup.centralizer (F : Set G) := by
-  constructor
-  · intro hle
-    have h1 : imM hTM K ≤ imM hTM (K ⊓ Subgroup.centralizer (F : Set G)) := by
-      rw [imM_inf_centralizer hTM K hF]
-      exact le_inf le_rfl hle
-    exact ((imM_le_imM_iff hTM hK).mp h1).trans inf_le_right
-  · intro hle
-    have h1 : imM hTM K = imM hTM (K ⊓ Subgroup.centralizer (F : Set G)) := by
-      rw [inf_eq_left.2 hle]
-    rw [h1, imM_inf_centralizer hTM K hF]
-    exact inf_le_right
-
 end Dictionary
 
 section Edges
-
-theorem PUHyp.xm_baseA_eq (h : PUHyp M T L) :
-    XM (puAmalgam h.le) (baseA _) = imM h.le (Xq M) := by
-  rw [puAmalgam.xm_baseA, h.normalCoreIn_eq]
 
 theorem PUHyp.isOffAt_base_iff (h : PUHyp M T L) {F : Subgroup G} (hFT : F ≤ T) :
     IsOffAt (puAmalgam h.le) (baseA _) (baseB _) (imM h.le F) ↔ IsXOff M T F := by
@@ -236,8 +199,8 @@ theorem PUHyp.offDataAt_base (h : PUHyp M T L) (hD : XOffData M T) :
   refine ⟨fun F₁' F₂' h₁ h₂ => ?_, fun F' hF' => ?_, fun F' hF' => ?_⟩
   · obtain ⟨F₁, hF₁T, rfl, hF₁⟩ := pull _ h₁
     obtain ⟨F₂, hF₂T, rfl, hF₂⟩ := pull _ h₂
-    rw [hQ, ← imM_sup h.le (hF₁T.trans h.le) (pCoreOf_le' M),
-      ← imM_sup h.le (hF₂T.trans h.le) (pCoreOf_le' M), hD.uniq _ _ hF₁ hF₂]
+    rw [hQ, ← S33.imM_sup h.le (hF₁T.trans h.le) (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M),
+      ← S33.imM_sup h.le (hF₂T.trans h.le) (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M), hD.uniq _ _ hF₁ hF₂]
   · obtain ⟨F, hFT, rfl, hF⟩ := pull _ hF'
     rw [h.xm_baseA_eq, hQ, relIndex_centralizer_imM_eq h.le (Xq_le M) (hFT.trans h.le),
       imM_relIndex' h.le _ (hFT.trans h.le)]
@@ -249,16 +212,16 @@ theorem PUHyp.offDataAt_base (h : PUHyp M T L) (hD : XOffData M T) :
     refine ⟨imM h.le Z, ?_, ?_, fun Y' hY'β hY'F => ?_⟩
     · rw [h.xm_baseA_eq]
       exact imM_mono h.le hZX
-    · rwa [imM_le_centralizer_iff h.le hZM hFM]
+    · rwa [S512T.imM_le_centralizer_iff h.le hZM hFM]
     · rw [puAmalgam.qv_baseB] at hY'β
       obtain ⟨Y, hYT, rfl⟩ := exists_imM_eq_of_le h.le hY'β
       have hYM : Y ≤ M := hYT.trans h.le
       have hYF : Y ≤ Subgroup.centralizer (F : Set G) :=
-        (imM_le_centralizer_iff h.le hYM hFM).mp hY'F
+        (S512T.imM_le_centralizer_iff h.le hYM hFM).mp hY'F
       have key := imM_mono h.le (hY Y hYT hYF)
       have hXC : Xq M ⊓ Subgroup.centralizer (F : Set G) ≤ M := inf_le_left.trans (Xq_le M)
-      rwa [imM_commutator h.le hYM hZM, imM_sup h.le (commutator_le_of_le (Xq_le M) hFM)
-        (commutator_le_of_le hYM hXC), imM_commutator h.le (Xq_le M) hFM,
+      rwa [imM_commutator h.le hYM hZM, S33.imM_sup h.le (commutator_le_M (Xq_le M) hFM)
+        (commutator_le_M hYM hXC), imM_commutator h.le (Xq_le M) hFM,
         imM_commutator h.le hYM hXC, imM_inf_centralizer h.le _ hFM, ← h.xm_baseA_eq] at key
 
 theorem PUHyp.offDataAt (h : PUHyp M T L) (hD : XOffData M T) {γ ρ : Vtx (puAmalgam h.le)}
@@ -271,7 +234,7 @@ theorem closure_conj_le_centralizer {X' : Type} [Group X'] {S A : Subgroup X'} {
     Subgroup.closure {y | ∃ k ∈ S, k * x * k⁻¹ = y} ≤ Subgroup.centralizer (A : Set X') := by
   rw [Subgroup.closure_le]
   rintro _ ⟨k, hk, rfl⟩
-  exact (Subgroup.mem_normalizer_iff.mp (le_normalizer_centralizer hS hk) x).mp hx
+  exact (Subgroup.mem_normalizer_iff.mp (le_normalizer_centralizer_of_le_normalizer hS hk) x).mp hx
 
 theorem PUHyp.not_le_normalizer_commutator_xm_base (h : PUHyp M T L)
     {α' : Vtx (puAmalgam h.le)} (hc : IsCritical _ (baseA _) α')

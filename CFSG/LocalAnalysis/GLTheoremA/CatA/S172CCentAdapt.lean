@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S172CCentQuad
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S172CCentStab
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -21,20 +22,6 @@ section Plane
 variable {x : V ≃ₗ[F] V} {t : F} {v : V}
 
 omit [Finite F] [FiniteDimensional F V] in
-theorem eq_zero_of_apply_eq_of_mem_quadKer (ht : ∀ c : F, c * c + t * c + 1 ≠ 0) {w : V}
-    (hw : w ∈ quadKer x t) (hxw : x w = w) : w = 0 := by
-  have h0 := mem_quadKer_iff.1 hw
-  rw [hxw, hxw] at h0
-  have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
-  have ht0 : t ≠ 0 := by
-    rintro rfl
-    exact ht 1 (by simpa [one_add_one_eq_two] using h2)
-  have h3 : w + w = 0 := by rw [← two_smul F w, h2, zero_smul]
-  have h4 : t • w = (w + t • w + w) - (w + w) := by abel
-  rw [h0, h3, sub_zero] at h4
-  exact (smul_eq_zero.1 h4).resolve_left ht0
-
-omit [Finite F] [FiniteDimensional F V] in
 theorem planeData_of_quad (hx : x ∈ TauCeti.QuadraticMap.orthogonalGroup Q)
     (ht : ∀ c : F, c * c + t * c + 1 ≠ 0) (hv : x (x v) + t • x v + v = 0) (hQv : Q v ≠ 0) :
     PlaneData Q x v t := by
@@ -44,7 +31,7 @@ theorem planeData_of_quad (hx : x ∈ TauCeti.QuadraticMap.orthogonalGroup Q)
   have hxx : x (x v) = t • x v + v := by
     have h5 : x (x v) + (t • x v + v) = 0 := by rw [← add_assoc]; exact hv
     rw [eq_neg_of_add_eq_zero_left h5]
-    exact neg_eq_self_vec F _
+    exact vec_neg_eq F _
   have hQw : Q (x v) = Q v := TauCeti.QuadraticMap.map_app_of_mem_orthogonalGroup hx v
   have hQxw : Q (x (x v)) = Q v := by
     rw [TauCeti.QuadraticMap.map_app_of_mem_orthogonalGroup hx (x v), hQw]
@@ -153,7 +140,7 @@ theorem exists_adapted_plane (hQ : (QuadraticMap.polarBilin Q).Nondegenerate) (h
   refine ⟨plane (g : V ≃ₗ[F] V) v, g, hgB, plane_le hvN hgvN, hd.finrank_plane, hd.plane_reg,
     not_isPlusType_plane_of_planeData hd, exists_adapted_plane_aux3 hd hpow, ?_, hpow⟩
   intro y hy hgy
-  exact eq_zero_of_apply_eq_of_mem_quadKer ht (exists_adapted_plane_aux2 hvS hy) hgy
+  exact polar_eq_zero_of_eigen_aux1 ht (exists_adapted_plane_aux2 hvS hy) hgy
 
 end CFSG.LocalAnalysis.GLTheoremA.S172C.Cent
 

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixAutKFinerChoiceTwoOmPlane
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -15,8 +18,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 section Plane
 
 variable {K : Type} [Field K] [CharP K 2]
-
-theorem add_self_K (a : K) : a + a = 0 := CharTwo.add_self_eq_zero a
 
 @[expose] def zL (K : Type) [Field K] [CharP K 2] : (K × K) ≃ₗ[K] (K × K) where
   toFun c := (c.2, c.1 + c.2)
@@ -193,24 +194,6 @@ variable {K : Type} [Field K] [Finite K] [CharP K 2] {V : Type} [AddCommGroup V]
   [FiniteDimensional K V] {Q : QuadraticForm K V} {A : Subgroup (V ≃ₗ[K] V)} {r : ℕ}
 
 omit [Finite K] [CharP K 2] [FiniteDimensional K V] in
-theorem Q_sum_add {ι : Type} (S : Finset ι) (v : ι → V) (x : V)
-    (horth : ∀ i ∈ S, ∀ j ∈ S, i ≠ j → polar Q (v i) (v j) = 0)
-    (hx : ∀ i ∈ S, polar Q (v i) x = 0) :
-    Q (∑ i ∈ S, v i + x) = ∑ i ∈ S, Q (v i) + Q x := by
-  classical
-  induction S using Finset.induction_on with
-  | empty => simp
-  | insert a S ha ih =>
-    have hsum : polar Q (v a) (∑ i ∈ S, v i) = ∑ i ∈ S, polar Q (v a) (v i) := by
-      simp only [← QuadraticMap.polarBilin_apply_apply, map_sum]
-    rw [Finset.sum_insert ha, Finset.sum_insert ha, add_assoc, QuadraticMap.map_add (⇑Q),
-      ih (fun i hi j hj hij => horth i (Finset.mem_insert_of_mem hi) j
-        (Finset.mem_insert_of_mem hj) hij) (fun i hi => hx i (Finset.mem_insert_of_mem hi)),
-      polar_add_right, hsum, hx a (Finset.mem_insert_self a S),
-      Finset.sum_eq_zero fun i hi => horth a (Finset.mem_insert_self a S) i
-        (Finset.mem_insert_of_mem hi) (fun h => ha (h ▸ hi)), add_zero, add_zero, add_assoc]
-
-omit [Finite K] [CharP K 2] [FiniteDimensional K V] in
 theorem Q_comb {u w : V} (hu : Q u = 1) (hw : Q w = 1) (huw : polar Q u w = 1) (c : K × K) :
     Q (c.1 • u + c.2 • w) = nrm c := by
   rw [QuadraticMap.map_add (⇑Q), QuadraticMap.map_smul, QuadraticMap.map_smul, polar_smul_left,
@@ -371,3 +354,19 @@ end Exists
 end ChoiceTwoOm
 
 end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType.ChoiceTwoOm.OmCoord
+open Module
+open QuadraticMap
+variable {K : Type} [Field K] [Finite K] [CharP K 2] {V : Type} [AddCommGroup V] [Module K V] [FiniteDimensional K V] {Q : QuadraticForm K V} {A : Subgroup (V ≃ₗ[K] V)} (C : OmCoord K Q A)
+
+omit [Finite K] [FiniteDimensional K V] in
+public theorem tor_mem_O (f : Fin C.s → ZMod 3) : C.tor f ∈ TauCeti.QuadraticMap.orthogonalGroup Q := by
+  refine TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mpr fun v => ?_
+  obtain ⟨⟨d, x⟩, rfl⟩ := C.Φ.surjective v
+  rw [C.tor_acts, C.form, C.form]
+  simp only [torC_apply, nrm_zpow]
+
+end CFSG.StandardType.ChoiceTwoOm.OmCoord

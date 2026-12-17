@@ -305,18 +305,6 @@ theorem omegaOne_le_center_of_list857Clause1 {G : Type} [Group G] [Finite G]
   · exact omegaOne_le_center_of_list857Clause1Small hSmall hLM hs hQ hP hQP
 
 
-private theorem mem_center_map_subtype_iff_assembly {M : Type*} [Group M] (R : Subgroup M)
-    {x : M} :
-    x ∈ (Subgroup.center ↥R).map R.subtype ↔ x ∈ R ∧ ∀ r ∈ R, r * x = x * r := by
-  constructor
-  · rintro ⟨c, hc, rfl⟩
-    refine ⟨c.2, fun r hr => ?_⟩
-    have h1 := congrArg Subtype.val (Subgroup.mem_center_iff.mp hc ⟨r, hr⟩)
-    simpa using h1
-  · rintro ⟨hxR, hx⟩
-    refine ⟨⟨x, hxR⟩, ?_, rfl⟩
-    exact Subgroup.mem_center_iff.mpr fun r => Subtype.ext (hx r.1 r.2)
-
 theorem autOmegaCentral_of_perfect_centerQuotient {K : Type} [Group K] (hK : Group.IsPerfect K)
     (h : AutOmegaCentral (K ⧸ Subgroup.center K)) : AutOmegaCentral K := by
   intro R hR
@@ -332,8 +320,8 @@ theorem autOmegaCentral_of_perfect_centerQuotient {K : Type} [Group K] (hK : Gro
     · exact centerQuotient_inner_le hxInner
     · rw [← map_pow, hx3, map_one]
   have hc := h R' hR' hmem'
-  have hcomm := (mem_center_map_subtype_iff_assembly R').mp hc
-  refine (mem_center_map_subtype_iff_assembly R).mpr ⟨hxR, fun r hr => ?_⟩
+  have hcomm := (mem_center_map_subtype_iff R').mp hc
+  refine (mem_center_map_subtype_iff R).mpr ⟨hxR, fun r hr => ?_⟩
   have h2 := hcomm.2 (ρ r) (Subgroup.mem_map_of_mem ρ hr)
   exact hinj (by simpa using h2)
 

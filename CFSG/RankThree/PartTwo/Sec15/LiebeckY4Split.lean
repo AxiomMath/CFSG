@@ -117,7 +117,7 @@ section Tools
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-private theorem not_isSolvable_oPrimeResidual_delta {A : Subgroup G}
+public theorem not_isSolvable_oPrimeResidual_delta {A : Subgroup G}
     {LB : Subgroup G → Subgroup G} {J K : Subgroup G} (hKJ : K ≤ J) (hKΔ : K = deltaZero A LB K)
     (hKns : ¬ Group.IsSolvable ↥(oPrimeResidualOf 3 K)) :
     ¬ Group.IsSolvable ↥(oPrimeResidualOf 3 (delta A LB J)) := fun _hsol =>
@@ -125,7 +125,7 @@ private theorem not_isSolvable_oPrimeResidual_delta {A : Subgroup G}
     (oPrimeResidualOf_mono 3 (hKΔ.le.trans ((deltaZero_mono hKJ).trans
       (deltaZero_le_delta J))))))
 
-private theorem le_of_map_le_of_not_isMulCommutative {M J J' K : Subgroup G}
+public theorem le_of_map_le_of_not_isMulCommutative {M J J' K : Subgroup G}
     (hJ : J ∈ thetaComponentsIn M) (hJ' : J' ∈ thetaComponentsIn M) (hKJ' : K ≤ J')
     (hKJ : (K.subgroupOf M).map (QuotientGroup.mk' (CFSG.pPrimeCore 3 ↥M)) ≤
       (J.subgroupOf M).map (QuotientGroup.mk' (CFSG.pPrimeCore 3 ↥M)))

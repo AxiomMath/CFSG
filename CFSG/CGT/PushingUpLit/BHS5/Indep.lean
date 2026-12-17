@@ -4,6 +4,8 @@ public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.CGT.PushingUpLit.BHS.Replacement
 public import CFSG.Quasithin.Background.A1bBasic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -65,7 +67,7 @@ theorem disjoint_biSup_biSup_of_comm {ℰ : Set (Subgroup G)} (hfin : ℰ.Finite
           exact hcomm E hEℰ Y (hF₀ℰ hY) (fun h => hE (h ▸ hY)) x hx y hy) z
         (by simpa using hz) y hy
       exact this
-    obtain ⟨e, he, f, hf, rfl⟩ := exists_mul_of_mem_sup' (fun z hz y hy => hcomm' y hy z hz) hx
+    obtain ⟨e, he, f, hf, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (fun z hz y hy => hcomm' y hy z hz) hx
     have hef : e ∈ (⨆ E' ∈ {E' | E' ∈ ℰ ∧ E' ≠ E}, E' : Subgroup G) := by
       have h1 : (e * f) * f⁻¹ = e := by group
       rw [← h1]
@@ -108,7 +110,7 @@ theorem fixV_sup_iSup_commV {ℰ : Set (Subgroup (MulAut V))} (hfin : ℰ.Finite
   obtain ⟨F, rfl⟩ := hfin.exists_finset_coe
   induction F using Finset.induction_on with
   | empty =>
-    simp [B1.fixV_bot]
+    simp [S146zU.UF0.fixV_bot]
   | insert E' F₀ hE' ih =>
     have hF₀ : ((F₀ : Finset (Subgroup (MulAut V))) : Set (Subgroup (MulAut V))) ⊆
         ((insert E' F₀ : Finset (Subgroup (MulAut V))) : Set (Subgroup (MulAut V))) :=

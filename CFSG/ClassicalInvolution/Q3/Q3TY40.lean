@@ -240,7 +240,7 @@ theorem centralizes_prod_of_same3 (cx : Q3TC.TCtx3 .POmegaMinus m Ω N x) (hm : 
     L ≤ Subgroup.centralizer ({wA * wB} : Set G) := by
   have cq := ctx_centralQuot3 hm
   obtain ⟨rA, rB, hrA, hrB, hloc⟩ := locElt_mul_psi3 cx hA hB hRA hRB hAR hBR hwA hwB
-  have hodd : Odd (Nat.card (GaloisField 3 1)) := odd_gf3
+  have hodd : Odd (Nat.card (GaloisField 3 1)) := Quasithin.Ch3E213M.OLB.odd_card_gf3
   have hπA := map_invOf_eq3 hodd cq hRA hiA hrA
   have hπB := map_invOf_eq3 hodd cq hRB hiB hrB
   have hπ : spinAction (QM3 m) (rA * rB) = 1 := by
@@ -277,7 +277,7 @@ theorem not_centralizes_prod_mixed3 (cx : Q3TC.TCtx3 .POmegaMinus m Ω N x) (hm 
     ¬ L ≤ Subgroup.centralizer ({wA * wB} : Set G) := by
   intro hcent
   have cq := ctx_centralQuot3 hm
-  have hodd : Odd (Nat.card (GaloisField 3 1)) := odd_gf3
+  have hodd : Odd (Nat.card (GaloisField 3 1)) := Quasithin.Ch3E213M.OLB.odd_card_gf3
   have h2 : (2 : GaloisField 3 1) ≠ 0 := IsFundamental.two_ne_zero_of_odd hodd
   obtain ⟨rA, rB, hrA, hrB, hloc⟩ := locElt_mul_psi3 cx hA hB hRA hRB hAR hBR hwA hwB
   have hiA : IsFundamental (QM3 m) (RA.map (spinAction (QM3 m))) (F₁.La (-1)) := by
@@ -356,7 +356,7 @@ theorem false_of_twins_other_layer3 {K M : Subgroup G} {z xM : G}
     (h12 : ∀ x ∈ F₁.span, ∀ y ∈ F₂.span, polar (QM3 m) x y = 0) : False := by
   have hm4 : 4 ≤ m := by omega
   have cq := ctx_centralQuot3 hm4
-  have hodd : Odd (Nat.card (GaloisField 3 1)) := odd_gf3
+  have hodd : Odd (Nat.card (GaloisField 3 1)) := Quasithin.Ch3E213M.OLB.odd_card_gf3
   have h2 : (2 : GaloisField 3 1) ≠ 0 := IsFundamental.two_ne_zero_of_odd hodd
   have hQ : (polarBilin (QM3 m)).Nondegenerate :=
     nondegenerate_polarBilin_quadMinus_of_finite _ (GaloisField 3 1) (minusCoeffs_irr 3 1)

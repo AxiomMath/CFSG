@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.L3YC.Row18
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -47,7 +48,7 @@ theorem card_sup_eq_two_pow_mul {L S : Subgroup K} (hS2 : IsPGroup 2 S)
     (hSL : S ≤ Subgroup.normalizer (L : Set K)) :
     ∃ n : ℕ, Nat.card ↥(L ⊔ S) = 2 ^ n * Nat.card L := by
   obtain ⟨n, hn⟩ := B6.exists_relIndex_eq_two_pow_of_isPGroup hS2 L
-  have h1 : L.relIndex (S ⊔ L) = L.relIndex S := B6.relIndex_sup_eq_of_le_normalizer hSL
+  have h1 : L.relIndex (S ⊔ L) = L.relIndex S := relIndex_sup_of_le_normalizer_ctl hSL
   have e1 : L.relIndex (S ⊔ L) * Nat.card ↥(L ⊓ (S ⊔ L)) = Nat.card ↥(S ⊔ L) :=
     Subgroup.relIndex_mul_card L (S ⊔ L)
   rw [inf_eq_left.mpr le_sup_right, h1, hn] at e1
@@ -58,22 +59,6 @@ end Generic
 section Bar
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem card_eq_modO2Image_mul {H L : Subgroup G} (hLH : L ≤ H) :
-    ∃ c : ℕ, Nat.card L = Nat.card (modO2Image H L) * 2 ^ c := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set mk : ↥H →* ↥H ⧸ CFSG.pCore 2 ↥H := QuotientGroup.mk' (CFSG.pCore 2 ↥H) with hmk
-  have hker : mk.ker = CFSG.pCore 2 ↥H := QuotientGroup.ker_mk' _
-  have e1 := Subgroup.relIndex_mul_card mk.ker (L.subgroupOf H)
-  have e2 : mk.ker.relIndex (L.subgroupOf H) = Nat.card (modO2Image H L) :=
-    by rw [Subgroup.relIndex_ker]; rfl
-  have hp : IsPGroup 2 ↥(mk.ker ⊓ L.subgroupOf H) := by
-    rw [hker]
-    exact (CFSG.pCore_isPGroup (G := ↥H) (p := 2)).to_inf_left
-  obtain ⟨c, hc⟩ := IsPGroup.iff_card.mp hp
-  refine ⟨c, ?_⟩
-  rw [← hc, ← e2, e1]
-  exact (Nat.card_congr (Subgroup.subgroupOfEquivOfLe hLH).toEquiv).symm
 
 omit [Finite G] in
 theorem exists_bar_overgroup' {H L S : Subgroup G} {t' x : G} (hSH : S ≤ H) (hxL : x ∈ L)

@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S143UF
 public import CFSG.Quasithin.EmptyFaithful.R3c19A
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -61,8 +64,8 @@ theorem lemma14322InspectW2_of_inspectW3 (h : Lemma14322InspectW3) : Lemma14322I
     refine Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun y hy => ?_)
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
     exact (Commute.zpow_left (show Commute (wOfX d x) l from hcom l hl) j).eq
-  obtain ⟨wj, hwj, l, hl, hzeq⟩ := (Lin2.mem_sup_iff_of_le_normalizer hLN).1 hzsup
-  rcases mem_zpowers_of_sq_eq_one hw2 hwj with h1 | h1
+  obtain ⟨wj, hwj, l, hl, hzeq⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hLN).1 hzsup
+  rcases CFSG.zpowers_cases hw2 hwj with h1 | h1
   · rw [h1, one_mul] at hzeq
     exact Or.inl (hzeq ▸ hl)
   · rw [h1] at hzeq

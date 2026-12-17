@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.CGT6.EmbModule.NatSL2Mat
 public import CFSG.CGT.PushingUpLit.CGT6.EmbModule.MinimalMod
 public import CFSG.CGT.PushingUpLit.CGT6.EmbCommV
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -224,14 +225,11 @@ theorem lo_comm_mem_P' {v : V} (hv : v ∈ commV G) (s : K) : D.lo s v * v⁻¹ 
   refine ⟨mul_mem (D.lo_mem_commV hv s) (inv_mem hv), ?_⟩
   rw [D.coord_lo_comm hv]; rfl
 
-theorem hV_inv (hV : ∀ v : V, v ^ 2 = 1) (v : V) : v⁻¹ = v :=
-  inv_eq_of_mul_eq_one_right (by rw [← pow_two]; exact hV v)
-
 theorem fix_comm_of_sq (hV : ∀ v : V, v ^ 2 = 1) {g : MulAut V} (hg : ∀ v, g (g v) = v) (v : V) :
     g (g v * v⁻¹) = g v * v⁻¹ := by
   rw [map_mul, hg, map_inv]
   calc v * (g v)⁻¹ = (g v * v⁻¹)⁻¹ := by rw [mul_inv, inv_inv, mul_comm]
-    _ = g v * v⁻¹ := hV_inv hV _
+    _ = g v * v⁻¹ := inv_eq_self_of_exp hV _
 
 @[expose] def T : Subgroup (MulAut V) := (D.ρ.comp unipotentHom).range
 

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGStdSubSmallRuleSpFourRed
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -72,15 +73,15 @@ variable [CharP K 2]
 
 theorem gammaT_sq (T : Submodule K (Fin m ⊕ Fin m → K)) {g : StatedSp m K}
     (hg : g ∈ gammaT T) : g * g = 1 := by
-  apply spEnd_injective
+  apply LocalAnalysis.GLTheoremA.T171Sh.spEnd_injective
   refine LinearMap.ext fun v => ?_
   rw [spEnd_mul, mul_apply_eq_comp, spEnd_one, one_apply_eq_self]
   have h1 : spEnd g (spEnd g v) = spEnd g (spEnd g v - v) + spEnd g v := by
     rw [map_sub]
     abel
   rw [h1, hg.2 _ (hg.1 v)]
-  have h2 : spEnd g v + spEnd g v = 0 := SpFin.add_self_eq_zero_mod K _
-  have h3 : v + v = 0 := SpFin.add_self_eq_zero_mod K _
+  have h2 : spEnd g v + spEnd g v = 0 := vec_add_self K _
+  have h3 : v + v = 0 := vec_add_self K _
   calc spEnd g v - v + spEnd g v = (spEnd g v + spEnd g v) - v := by abel
     _ = 0 - v := by rw [h2]
     _ = v := by rw [zero_sub]; exact neg_eq_of_add_eq_zero_right h3

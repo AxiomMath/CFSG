@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight102SylOddTorus
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight102SylOddSylow
 public import CFSG.Timmesfeld.Orders.ClassicalLinear
+import CFSG.Mathlib.RingTheory.RootsOfUnity.Basic
 
 public section
 
@@ -334,7 +335,7 @@ private theorem threePart_dvd_two_pow_sub_one (h : UnitaryFieldData 2 f K) (hf :
     exact Nat.pos_iff_ne_zero.mp (Nat.sub_pos_of_lt h1)
   have hfac : (Nat.card Kˣ).factorization 3 = (2 ^ f - 1).factorization 3 := by
     rw [hunits, Nat.factorization_mul hp1 hp2,
-      Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd h3ndvd, zero_add]
+      add_apply, Nat.factorization_eq_zero_of_not_dvd h3ndvd, zero_add]
   rw [u4ThreePart, hfac]
   exact Nat.ordProj_dvd (2 ^ f - 1) 3
 
@@ -342,7 +343,7 @@ omit [CharP K 2] in
 private theorem card_rootsOfUnity_threePart (h : UnitaryFieldData 2 f K) :
     Nat.card (rootsOfUnity (3 ^ u4ThreePart K) K) = 3 ^ u4ThreePart K := by
   have : Finite K := h.finite
-  rw [u4ThreePart, CFSG.Timmesfeld.ClassicalOrders.card_rootsOfUnity_eq_gcd, ← Nat.card_units]
+  rw [u4ThreePart, natCard_rootsOfUnity_eq_gcd, ← Nat.card_units]
   exact Nat.gcd_eq_right (Nat.ordProj_dvd (Nat.card Kˣ) 3)
 
 omit [CharP K 2] in
@@ -409,14 +410,14 @@ private theorem factorization_card_statedSU_four_threePart
       _ = (q ^ 2 + 1) * (q ^ 2 - 1) := Nat.sq_sub_sq _ _
       _ = (q ^ 2 - 1) * (q ^ 2 + 1) := by ring
   have h4fac : (q ^ 4 - 1).factorization 3 = (q ^ 2 - 1).factorization 3 := by
-    rw [h4eq, Nat.factorization_mul hB (by positivity), Finsupp.add_apply,
+    rw [h4eq, Nat.factorization_mul hB (by positivity), add_apply,
       Nat.factorization_eq_zero_of_not_dvd hq2p1, add_zero]
   have hunits : Nat.card Kˣ = q ^ 2 - 1 := by
     rw [Nat.card_units, h.card, show 2 * f = f * 2 by ring, pow_mul, hqdef]
   rw [card_statedProj_statedSU_four h,
-    Nat.factorization_mul (mul_ne_zero (mul_ne_zero hA hB) hC) hD, Finsupp.add_apply,
-    Nat.factorization_mul (mul_ne_zero hA hB) hC, Finsupp.add_apply,
-    Nat.factorization_mul hA hB, Finsupp.add_apply,
+    Nat.factorization_mul (mul_ne_zero (mul_ne_zero hA hB) hC) hD, add_apply,
+    Nat.factorization_mul (mul_ne_zero hA hB) hC, add_apply,
+    Nat.factorization_mul hA hB, add_apply,
     Nat.factorization_eq_zero_of_not_dvd hq6, zero_add,
     Nat.factorization_eq_zero_of_not_dvd hq3p1, add_zero, h4fac, u4ThreePart, hunits]
   ring
@@ -493,23 +494,13 @@ private theorem pow_eq_self_rootsOfUnity {c N : ℕ} (hc : 3 ^ c ∣ N - 1)
   have hN1 : N = 3 ^ c * t + 1 := by omega
   rw [hN1, pow_succ, pow_mul, ha, one_pow, one_mul]
 
-omit [CharP K 2] in
-private theorem sigma_pow_apply {σ : K ≃+* K} (hσ : ∀ x, σ x = x ^ 2) (m : ℕ) (x : K) :
-    (σ ^ m) x = x ^ 2 ^ m := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    rw [pow_succ']
-    change σ ((σ ^ m) x) = x ^ 2 ^ (m + 1)
-    rw [ih, hσ, ← pow_mul, ← pow_succ]
-
 private theorem glAut_sigma_pow_u4Mhom {σ : K ≃+* K}
     (hσ : ∀ x, σ x = x ^ 2) {c m : ℕ} (hc : 3 ^ c ∣ 2 ^ m - 1)
     {lam : K} (hlam : lam + 1 ≠ 0) (hlm : lam ^ 2 ^ m = lam)
     (x : rootsOfUnity (3 ^ c) K × rootsOfUnity (3 ^ c) K) :
     glAut (σ ^ m) (u4Mhom lam hlam x) = u4Mhom lam hlam x := by
   have hψlam : (⇑σ)^[m] lam = lam := by
-    have h : (σ ^ m) lam = lam := by rw [sigma_pow_apply hσ m lam, hlm]
+    have h : (σ ^ m) lam = lam := by rw [excTw_pow_sq_apply hσ m lam, hlm]
     simpa using h
   have hG : glAut (σ ^ m) (u4GL lam hlam) = u4GL lam hlam := by
     apply Units.ext
@@ -523,7 +514,7 @@ private theorem glAut_sigma_pow_u4Mhom {σ : K ≃+* K}
     congr 1
     funext i
     fin_cases i <;>
-      simp [u4Dhom, sigma_pow_apply hσ m,
+      simp [u4Dhom, excTw_pow_sq_apply hσ m,
         pow_eq_self_rootsOfUnity hc (x.1 : rootsOfUnity (3 ^ c) K)
           (Nat.one_le_pow m 2 (by norm_num)),
         pow_eq_self_rootsOfUnity hc (x.2 : rootsOfUnity (3 ^ c) K)

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Stage2End
+import CFSG.Mathlib.Algebra.Category.Grp.FiniteGrp
 
 public section
 
@@ -87,11 +88,6 @@ theorem exists_mul_normalizes [Finite H] {p : ℕ} [Fact p.Prime] {K P : Subgrou
   have e : (c : H) * m * y * ((c : H) * m)⁻¹ = c * (m * y * m⁻¹) * (c : H)⁻¹ := by group
   rw [e]
   simpa using h3
-
-theorem exists_odd_pow [Finite H] (g : H) : ∃ r : ℕ, Odd r ∧ ∃ a : ℕ, (g ^ r) ^ (2 ^ a) = 1 := by
-  obtain ⟨a, r, hr, he⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos g).ne'
-  refine ⟨r, hr, a, ?_⟩
-  rw [← pow_mul, mul_comm, ← he, pow_orderOf_eq_one]
 
 theorem pow_conj_of_swap {m u v : H} (hu : m * u * m⁻¹ = v) (hv : m * v * m⁻¹ = u) :
     ∀ n : ℕ, m ^ n * u * (m ^ n)⁻¹ = if Even n then u else v := by
@@ -377,7 +373,7 @@ theorem degenerate_or_exists [Finite G] (h : Stage2Hyp M t TH W φ) (hF : CaseFa
     (fun k hk => h.conj_mem_C2_of_case hF hm₀X hm₀ hk)
   have hm₁X : c * m₀ ∈ Xof W φ := (Xof W φ).mul_mem (h.C2_le_X hF hcC) hm₀X
   have hm₁ := case_mul hF hcC hm₀
-  obtain ⟨r, hr, a, ha⟩ := exists_odd_pow (c * m₀)
+  obtain ⟨r, hr, a, ha⟩ := exists_odd_pow_two (c * m₀)
   have hm₂X : (c * m₀) ^ r ∈ Xof W φ := (Xof W φ).pow_mem hm₁X r
   have hm₂ := case_pow hF hm₁ hr
   have hsq := sq_commute_of_case hF hm₂

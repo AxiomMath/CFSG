@@ -47,7 +47,7 @@ theorem uc2_14_7Three_of_BR {D : Data G} (h : UC2_14_7BR D) : UC2_14_7Three D :=
 theorem le_and_normalizer_le_of_isPGroup {M E Y : Subgroup G} {q : ℕ} [Fact q.Prime]
     (hM : rankThreeIsMaxTwoLocal M) (hE : E ∈ uniqueSet M) (hEY : E ≤ Y) (hY : IsPGroup q Y) :
     Y ≤ M ∧ normalizer (Y : Set G) ≤ M := by
-  have hYM := PartOne.Section9.le_of_mem_uniqueSet_of_isPGroup hM hE hEY hY
+  have hYM := PartOne.Section8.k891hrank_le_of_mem_uniqueSet_of_isPGroup hM hE hEY hY
   exact ⟨hYM, normalizer_le_of_mem_uniqueSet hM (mem_uniqueSet_of_le hE hEY hYM)⟩
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719

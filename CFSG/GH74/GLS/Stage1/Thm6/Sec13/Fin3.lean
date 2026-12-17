@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage1.Thm6.Sec13.Fin2
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec13.ClassCard
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec13.Final
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec13.L131b
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 

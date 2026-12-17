@@ -225,7 +225,7 @@ theorem inner_step [Finite F] (hG : GoodModel M)
     rw [hEsc, sc2_mul] at hEE
     exact sc2_inj (hEE.trans sc2_one.symm)
   have hdetE : ((E : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F).det = 1 := by
-    rw [hEsc, det_sc2, sq]
+    rw [hEsc, ModelBlock.det_sc2, sq]
     have := congrArg (fun u : Fˣ => (u : F)) hcc
     simpa using this
   let δ : Fˣ := Matrix.GeneralLinearGroup.det B'

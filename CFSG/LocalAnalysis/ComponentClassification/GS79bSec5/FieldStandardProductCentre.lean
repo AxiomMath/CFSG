@@ -11,6 +11,8 @@ import Mathlib.CategoryTheory.Category.Init
 import Mathlib.Combinatorics.Matroid.Init
 import Mathlib.NumberTheory.ArithmeticFunction.Misc
 import Mathlib.Tactic.Positivity.Finset
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -128,12 +130,12 @@ private theorem involution_mem_of_isSylow_inf_of_isCyclic {C H : Subgroup G} {t 
   have htSG2 : orderOf (⟨t, htSG⟩ : (S : Subgroup H).map H.subtype) = 2 := by
     rw [Subgroup.orderOf_mk, ht]
   have hEq : (⟨x, hxR.1⟩ : (S : Subgroup H).map H.subtype) = ⟨t, htSG⟩ :=
-    CFSG.GH74.Uniqueness.eq_of_orderOf_eq_two_of_isCyclic hx2' htSG2
+    eq_of_orderOf_two_of_isCyclic hx2' htSG2
   have hxT : x = t := congrArg Subtype.val hEq
   rw [← hxT]
   exact hxR.2
 
-private theorem odd_card_centralizer_sup_map_conj_aux {A P : Subgroup G} {t : G}
+public theorem odd_card_centralizer_sup_map_conj_aux {A P : Subgroup G} {t : G}
     (ht : orderOf t = 2) (htA : t ∈ centralizer (A : Set G))
     (hcyc : ∀ S : Sylow 2 (centralizer (A : Set G)), IsCyclic ↥S)
     (hc : P.map (MulAut.conj t).toMonoidHom ≤ centralizer (P : Set G))
@@ -155,7 +157,7 @@ private theorem odd_card_centralizer_sup_map_conj_aux {A P : Subgroup G} {t : G}
   have hHnorm : H ≤ normalizer (Q : Set G) :=
     sup_le (Subgroup.centralizer_le_normalizer (Q : Set G)) (Subgroup.zpowers_le.mpr htN)
   have hCnormH : H ≤ normalizer (C : Set G) :=
-    hHnorm.trans (CFSG.GorensteinWalter.normalizer_le_normalizer_centralizer_subgroup Q)
+    hHnorm.trans (normalizer_le_centralizer_normalizer Q)
   have htH : t ∈ H := Subgroup.mem_sup_right (Subgroup.mem_zpowers t)
   obtain ⟨S, hSGcyc, htSG⟩ :=
     exists_sylow_isCyclic_map_of_le_centralizer hcyc hHle htH ht
@@ -172,15 +174,6 @@ private theorem odd_card_centralizer_sup_map_conj_aux {A P : Subgroup G} {t : G}
   obtain ⟨u, hu, v, hv, huv⟩ := hnab
   exact huv ((Subgroup.mem_centralizer_iff.mp (hPle hu) v hv).symm)
 
-theorem odd_card_centralizer_sup_map_conj {A P : Subgroup G} {t : G} (ht : orderOf t = 2)
-    (htA : t ∈ centralizer (A : Set G))
-    (hcyc : ∀ S : Sylow 2 (centralizer (A : Set G)), IsCyclic ↥S)
-    (hc : P.map (MulAut.conj t).toMonoidHom ≤ centralizer (P : Set G))
-    (hAP : A ≤ P ⊔ P.map (MulAut.conj t).toMonoidHom)
-    (hnab : ∃ x ∈ P, ∃ y ∈ P, x * y ≠ y * x) :
-    Odd (Nat.card (centralizer ((P ⊔ P.map (MulAut.conj t).toMonoidHom : Subgroup G) : Set G))) :=
-  odd_card_centralizer_sup_map_conj_aux ht htA hcyc hc hAP hnab
-
 theorem odd_card_center_sup_map_conj {A P : Subgroup G} {t : G} (ht : orderOf t = 2)
     (htA : t ∈ centralizer (A : Set G))
     (hcyc : ∀ S : Sylow 2 (centralizer (A : Set G)), IsCyclic ↥S)
@@ -190,7 +183,7 @@ theorem odd_card_center_sup_map_conj {A P : Subgroup G} {t : G} (ht : orderOf t 
     Odd (Nat.card (center ↥(P ⊔ P.map (MulAut.conj t).toMonoidHom))) := by
   let Q : Subgroup G := P ⊔ P.map (MulAut.conj t).toMonoidHom
   have hodd : Odd (Nat.card (centralizer (Q : Set G))) :=
-    odd_card_centralizer_sup_map_conj ht htA hcyc hc hAP hnab
+    odd_card_centralizer_sup_map_conj_aux ht htA hcyc hc hAP hnab
   have hle : (center ↥Q).map Q.subtype ≤ centralizer (Q : Set G) := by
     rintro _ ⟨z, hz, rfl⟩
     rw [Subgroup.mem_centralizer_iff]

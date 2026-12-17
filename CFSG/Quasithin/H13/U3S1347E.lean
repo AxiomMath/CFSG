@@ -1,6 +1,12 @@
 module
 
 public import CFSG.Quasithin.H13.U3S1347D
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -32,8 +38,8 @@ theorem mem_pCoreOf_of_mem_oTwoRes {H : Subgroup G}
   have h3 : ∀ σ : Perm (Fin 3), Perm.sign σ = 1 → σ ^ 3 = 1 := by decide
   have hy2 : (⟨y, hyH⟩ : ↥H) ^ 2 ^ k = 1 := Subtype.ext (by simpa using hxk)
   have h1 : φ ⟨y, hyH⟩ = 1 :=
-    eq_one_of_two_pow_of_cube (by rw [← map_pow, hy2, map_one]) (h3 _ hy)
-  exact (map_eq_one_iff_of_ker hker _).1 h1
+    eq_one_of_pow_two_pow_of_pow_three (by rw [← map_pow, hy2, map_one]) (h3 _ hy)
+  exact (SBc17.map_eq_one_iff_mem_pCoreOf hker _).1 h1
 
 theorem s1347_inf_T_le_centralizer (S : A6.Setting134 G T L V) {H₁ H₂ H : Subgroup G}
     (hH₀ : InH T (H₁ ⊔ H₂)) (hH : H ≤ H₁ ⊔ H₂) (hq : quasithinO2QuotientIso H (Perm (Fin 3)))
@@ -49,8 +55,8 @@ theorem s1347_inf_T_le_centralizer (S : A6.Setting134 G T L V) {H₁ H₂ H : Su
     le_pCoreOf_of_le_normalizer inf_le_left (fun g hg => mem_normalizer_inf_of
       (le_normalizer hg) (le_normalizer_pCoreOf 2 H (oTwoRes_le H hg)))
       ((pCoreOf_isPGroup 2 H).to_le inf_le_right)
-  have hO := pCoreOf_le_pCoreOf ((oTwoRes_le H).trans hH) hN
-  exact pCoreOf_le_centralizer_of_reduced' hred (hO (hle ⟨hx.1, hxQ⟩))
+  have hO := S1549D.pCoreOf_le_pCoreOf_of_normalizes ((oTwoRes_le H).trans hH) hN
+  exact pCoreOf_le_centralizer_of_reduced hred (hO (hle ⟨hx.1, hxQ⟩))
 
 theorem s1347_exists_gen (S : A6.Setting134 G T L V) {H₁ H₂ H : Subgroup G}
     (hH₀ : InH T (H₁ ⊔ H₂)) (hH : H ≤ H₁ ⊔ H₂) (hTH : T ≤ H) (h3 : T.relIndex H = 3)
@@ -71,21 +77,21 @@ theorem s1347_exists_gen (S : A6.Setting134 G T L V) {H₁ H₂ H : Subgroup G}
     have hxT := hc x (subset_closure ⟨hxH, m, hm, hxm⟩)
       (pow_three_of_relIndex_three S.h13.sylow.1 hTH h3 hxH hm hxm)
     exact mem_centralizer_iff.2 fun z hz =>
-      (mem_centralizer_iff.1 (s134_Z_le_center T hz).2 x hxT).symm
+      (mem_centralizer_iff.1 (SzF53B2.B2Base.zb_le_S T hz).2 x hxT).symm
   refine ⟨y, hyK, hy3, hyT, fun k hk => ?_⟩
   have hsup : oTwoRes H ⊔ T = H :=
     le_antisymm (sup_le (oTwoRes_le H) hTH) (le_oTwoRes_sup_of_isSylowTwoOf hsyl)
   have hTK : T ≤ normalizer (oTwoRes H : Set G) := hTH.trans (le_normalizer_oTwoRes H)
   have h3' : (oTwoRes H ⊓ T).relIndex (oTwoRes H) = 3 := by
-    rw [← relIndex_sup_eq hTK, hsup, h3]
+    rw [← burnsideF429_relIndex_sup hTK, hsup, h3]
   have hKy : (oTwoRes H ⊓ T) ⊔ zpowers y = oTwoRes H := by
     rcases eq_or_eq_of_relIndex_three h3' le_sup_left
       (sup_le inf_le_left (zpowers_le.2 hyK)) with e | e
-    · exact absurd ((e ▸ mem_sup_right (mem_zpowers y) : y ∈ oTwoRes H ⊓ T).2) hyT
+    · exact absurd ((e ▸ Subgroup.mem_sup_right (mem_zpowers y) : y ∈ oTwoRes H ⊓ T).2) hyT
     · exact e
   have e : oTwoRes H ⊓ T = oTwoRes H ⊓ pCoreOf 2 H := by
     refine le_antisymm (fun x hx => ⟨hx.1, ?_⟩)
-      (inf_le_inf_left _ (pCoreOf_two_le_of_isSylowTwoOf hsyl))
+      (inf_le_inf_left _ (F53Push.pCoreOf_le_of_sylow hsyl))
     obtain ⟨j, hj⟩ := S.h13.sylow.1 ⟨x, hx.2⟩
     exact mem_pCoreOf_of_mem_oTwoRes hq hx.1 (by simpa using congrArg Subtype.val hj)
   have hyN : zpowers y ≤ normalizer ((oTwoRes H ⊓ T : Subgroup G) : Set G) := by
@@ -93,7 +99,7 @@ theorem s1347_exists_gen (S : A6.Setting134 G T L V) {H₁ H₂ H : Subgroup G}
     exact zpowers_le.2 (mem_normalizer_inf_of (le_normalizer hyK)
       (le_normalizer_pCoreOf 2 H (oTwoRes_le H hyK)))
   rw [← hKy] at hk
-  obtain ⟨n, hn, b, hb, rfl⟩ := Vol2.Ch11.SecC.mem_sup_of_le_normalizer hyN hk
+  obtain ⟨n, hn, b, hb, rfl⟩ := SBd8.mem_sup_of_le_normalizer hyN hk
   obtain ⟨j, rfl⟩ := mem_powers_iff_mem_zpowers.2 hb
   refine ⟨j % 3, Nat.mod_lt _ (by norm_num), fun v hv => ?_⟩
   rw [← pow_eq_pow_mod j hy3]
@@ -117,23 +123,18 @@ theorem s1347_conjClosure_le_centralizer {H₀ H : Subgroup G}
     _ = h * z * h⁻¹ * k := by group
 
 omit [Finite G] in
-theorem s1347_Z_comm {a b : G} (ha : a ∈ quasithinOmegaOneCenter T)
-    (hb : b ∈ quasithinOmegaOneCenter T) : a * b = b * a :=
-  mem_centralizer_iff.1 (s134_Z_le_center T hb).2 a (s134_Z_le_center T ha).1
-
-omit [Finite G] in
 theorem s1347_V0_eq_sup {H₁ H₂ : Subgroup G}
     (hsup : cZ T H₁ ⊔ cZ T H₂ = quasithinOmegaOneCenter T) :
     v0Of T H₁ H₂ = conjClosure (cZ T H₂) (H₁ ⊔ H₂) ⊔ conjClosure (cZ T H₁) (H₁ ⊔ H₂) := by
   refine le_antisymm (conjClosure_le fun h hh z hz => ?_)
     (sup_le (conjClosure_mono inf_le_left le_rfl) (conjClosure_mono inf_le_left le_rfl))
   rw [← hsup] at hz
-  obtain ⟨a, ha, b, hb, rfl⟩ := Vol2.Ch11.SecC.mem_sup_of_le_normalizer
-    (Vol2.Ch11.SecC.le_normalizer_of_commute fun a ha b hb =>
+  obtain ⟨a, ha, b, hb, rfl⟩ := SBd8.mem_sup_of_le_normalizer
+    (LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm fun a ha b hb =>
       s1347_Z_comm (mem_inf.1 ha).1 (mem_inf.1 hb).1) hz
   have e : h * (a * b) * h⁻¹ = h * a * h⁻¹ * (h * b * h⁻¹) := by group
   rw [e]
-  exact mul_mem (mem_sup_right (mem_conjClosure hh ha)) (mem_sup_left (mem_conjClosure hh hb))
+  exact mul_mem (Subgroup.mem_sup_right (mem_conjClosure hh ha)) (Subgroup.mem_sup_left (mem_conjClosure hh hb))
 
 omit [Finite G] in
 theorem mem_cZ_of_mem_centralizer {H : Subgroup G} (hH : H ≤ oTwoRes H ⊔ T) {w : G}
@@ -143,7 +144,7 @@ theorem mem_cZ_of_mem_centralizer {H : Subgroup G} (hH : H ≤ oTwoRes H ⊔ T) 
   have hle : oTwoRes H ⊔ T ≤ centralizer ({w} : Set G) := sup_le
     (fun k hk => mem_centralizer_singleton_iff.2 (mem_centralizer_iff.1 hwK k hk))
     (fun t ht => mem_centralizer_singleton_iff.2
-      (mem_centralizer_iff.1 (s134_Z_le_center T hwZ).2 t ht))
+      (mem_centralizer_iff.1 (SzF53B2.B2Base.zb_le_S T hwZ).2 t ht))
   exact mem_centralizer_singleton_iff.1 (hle (hH hg))
 
 theorem s1347_inf_centralizer_eq_bot (S : A6.Setting134 G T L V) {H₁ H₂ : Subgroup G}
@@ -158,15 +159,15 @@ theorem s1347_inf_centralizer_eq_bot (S : A6.Setting134 G T L V) {H₁ H₂ : Su
     simpa using hred.2.2.1.2 v v.2)⟩
   have hVT : v0Of T H₁ H₂ ≤ T :=
     (le_pCoreOf_of_le_normalizer hred.1 hred.2.1 hV2).trans
-      (pCoreOf_two_le_of_isSylowTwoOf hsyl₀)
+      (F53Push.pCoreOf_le_of_sylow hsyl₀)
   have hWT : v0Of T H₁ H₂ ⊓ centralizer (oTwoRes H₁ : Set G) ⊓
       centralizer (oTwoRes H₂ : Set G) ≤ T := inf_le_left.trans (inf_le_left.trans hVT)
   have hTW : T ≤ normalizer ((v0Of T H₁ H₂ ⊓ centralizer (oTwoRes H₁ : Set G) ⊓
       centralizer (oTwoRes H₂ : Set G) : Subgroup G) : Set G) := fun t ht => by
     have ht0 : t ∈ H₁ ⊔ H₂ := hH₀.1 ht
     exact mem_normalizer_inf_of (mem_normalizer_inf_of (hred.2.1 ht0)
-      (mem_normalizer_centralizer_of_mem (hN₁ ht0)))
-      (mem_normalizer_centralizer_of_mem (hN₂ ht0))
+      (mem_normalizer_centralizer_of_mem_normalizer (hN₁ ht0)))
+      (mem_normalizer_centralizer_of_mem_normalizer (hN₂ ht0))
   by_contra hne
   have : Group.IsNilpotent ↥T := S.h13.sylow.1.isNilpotent
   have : ((v0Of T H₁ H₂ ⊓ centralizer (oTwoRes H₁ : Set G) ⊓
@@ -195,26 +196,6 @@ theorem s1347_inf_centralizer_eq_bot (S : A6.Setting134 G T L V) {H₁ H₂ : Su
       mem_cZ_of_mem_centralizer (le_oTwoRes_sup_of_isSylowTwoOf hsyl₂) hwZ hw₂⟩
   rw [hinf, mem_bot] at hw
   exact hw1 (by subst hw; rfl)
-
-theorem eq_one_or_eq_of_card_two {X : Subgroup G} (hX : Nat.card X = 2) {z : G} (hz : z ∈ X)
-    (hz1 : z ≠ 1) {x : G} (hx : x ∈ X) : x = 1 ∨ x = z := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hz2 : z ^ 2 = 1 := by
-    have h := orderOf_dvd_natCard (⟨z, hz⟩ : ↥X)
-    rw [hX, Subgroup.orderOf_mk] at h
-    exact orderOf_dvd_iff_pow_eq_one.1 h
-  have horder : orderOf z = 2 := orderOf_eq_prime hz2 hz1
-  have hle : zpowers z ≤ X := zpowers_le.2 hz
-  have heq : zpowers z = X := eq_of_le_of_card_ge hle (by rw [hX, Nat.card_zpowers, horder])
-  rw [← heq] at hx
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hx
-  have hz2' : z ^ (2 : ℤ) = 1 := by rw [zpow_two, ← pow_two, hz2]
-  rw [zpow_eq_zpow_emod k hz2']
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [h, zpow_zero]
-  · right
-    rw [h, zpow_one]
 
 omit [Finite G] in
 theorem mul_mul_inv_mul_eq_of_comm {a b : G} (hab : a * b = b * a) (ha : a * a = 1)
@@ -306,7 +287,7 @@ theorem s1347_U_structure (S : A6.Setting134 G T L V) {H₁ H₂ Hi Hj : Subgrou
     have e2 : y * (y * z * y⁻¹) * y⁻¹ = (z * (y * z * y⁻¹))⁻¹ := eq_inv_of_mul_eq_one_right h1
     rw [e2, mul_inv_rev, hinvV _ hwV, hinvV _ hzV, hcomm _ hwV z hzV]
   have hzT : ∀ t ∈ T, t * z * t⁻¹ = z := fun t ht => by
-    rw [mem_centralizer_iff.1 (s134_Z_le_center T (mem_inf.1 hz).1).2 t ht]
+    rw [mem_centralizer_iff.1 (SzF53B2.B2Base.zb_le_S T (mem_inf.1 hz).1).2 t ht]
     group
   have hzHj : ∀ b ∈ Hj, b * z * b⁻¹ = z := fun b hb => by
     rw [mem_centralizer_iff.1 (mem_inf.1 hz).2 b hb]
@@ -314,12 +295,12 @@ theorem s1347_U_structure (S : A6.Setting134 G T L V) {H₁ H₂ Hi Hj : Subgrou
   have hTKi : T ≤ normalizer (oTwoRes Hi : Set G) := hTi.trans (le_normalizer_oTwoRes Hi)
   have hUP : conjClosure (cZ T Hj) (H₁ ⊔ H₂) ≤ zpowers z ⊔ zpowers (y * z * y⁻¹) := by
     refine conjClosure_le fun h hh z' hz' => ?_
-    rcases eq_one_or_eq_of_card_two hc2 hz hz1' hz' with h1 | h1
+    rcases Goldschmidt.eq_one_or_eq_of_card_eq_two hc2 hz hz1' hz' with h1 | h1
     · rw [h1, mul_one, mul_inv_cancel]
       exact one_mem _
     rw [h1]
     obtain ⟨a, ha, b, hb, rfl⟩ := hdec h hh
-    obtain ⟨k, hk, t, ht, rfl⟩ := Vol2.Ch11.SecC.mem_sup_of_le_normalizer hTKi
+    obtain ⟨k, hk, t, ht, rfl⟩ := SBd8.mem_sup_of_le_normalizer hTKi
       (le_oTwoRes_sup_of_isSylowTwoOf hsyli ha)
     have e : k * t * b * z * (k * t * b)⁻¹ = k * (t * (b * z * b⁻¹) * t⁻¹) * k⁻¹ := by group
     rw [e, hzHj b hb, hzT t ht]
@@ -327,27 +308,27 @@ theorem s1347_U_structure (S : A6.Setting134 G T L V) {H₁ H₂ Hi Hj : Subgrou
     rw [hj z hzV]
     interval_cases j
     · rw [pow_zero, one_mul, inv_one, mul_one]
-      exact mem_sup_left (mem_zpowers z)
+      exact Subgroup.mem_sup_left (mem_zpowers z)
     · rw [pow_one]
-      exact mem_sup_right (mem_zpowers _)
+      exact Subgroup.mem_sup_right (mem_zpowers _)
     · have e2 : y ^ 2 * z * (y ^ 2)⁻¹ = y * (y * z * y⁻¹) * y⁻¹ := by
         rw [pow_two]
         group
       rw [e2, hyw]
-      exact mul_mem (mem_sup_left (mem_zpowers z)) (mem_sup_right (mem_zpowers _))
+      exact mul_mem (Subgroup.mem_sup_left (mem_zpowers z)) (Subgroup.mem_sup_right (mem_zpowers _))
   have hzz : orderOf z = 2 := orderOf_eq_prime (by rw [pow_two]; exact hsq z hzV) hz1'
   have hP4 : Nat.card ↥(zpowers z ⊔ zpowers (y * z * y⁻¹)) ≤ 4 := by
     have hww : orderOf (y * z * y⁻¹) ∣ 2 :=
       orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact hsq _ hwV)
     have hN : zpowers (y * z * y⁻¹) ≤ normalizer (zpowers z : Set G) :=
-      Vol2.Ch11.SecC.le_normalizer_of_commute fun a ha b hb =>
+      LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm fun a ha b hb =>
         hcomm a (zpowers_le.2 hzV ha) b (zpowers_le.2 hwV hb)
     have h2 : (zpowers z ⊓ zpowers (y * z * y⁻¹)).relIndex (zpowers z) ∣
         Nat.card ↥(zpowers z) := relIndex_dvd_card _ _
     rw [Nat.card_zpowers, hzz] at h2
     have h3 := relIndex_mul_card (zpowers (y * z * y⁻¹)) (zpowers z ⊔ zpowers (y * z * y⁻¹))
     rw [inf_eq_left.2 (le_sup_right : zpowers (y * z * y⁻¹) ≤
-      zpowers z ⊔ zpowers (y * z * y⁻¹)), relIndex_sup_eq hN] at h3
+      zpowers z ⊔ zpowers (y * z * y⁻¹)), burnsideF429_relIndex_sup hN] at h3
     have h4 : Nat.card ↥(zpowers (y * z * y⁻¹)) ≤ 2 := by
       rw [Nat.card_zpowers]
       exact Nat.le_of_dvd (by norm_num) hww
@@ -366,7 +347,7 @@ theorem s1347_U_structure (S : A6.Setting134 G T L V) {H₁ H₂ Hi Hj : Subgrou
       have hwz' : y * z * y⁻¹ ∈ zpowers z := by
         rw [heq]
         exact hwU
-      rcases eq_one_or_eq_of_card_two (by rw [Nat.card_zpowers, hzz]) (mem_zpowers z) hz1'
+      rcases Goldschmidt.eq_one_or_eq_of_card_eq_two (by rw [Nat.card_zpowers, hzz]) (mem_zpowers z) hz1'
         hwz' with h | h
       exacts [hw1 h, hwz h]
     have hpos : 0 < Nat.card ↥(conjClosure (cZ T Hj) (H₁ ⊔ H₂)) := Nat.card_pos
@@ -391,12 +372,12 @@ theorem s1347_U_structure (S : A6.Setting134 G T L V) {H₁ H₂ Hi Hj : Subgrou
     hUP.trans (sup_le (zpowers_le.2 hzC) (zpowers_le.2 hwC))
   have hU'N : conjClosure (cZ T Hi) (H₁ ⊔ H₂) ≤
       normalizer (conjClosure (cZ T Hj) (H₁ ⊔ H₂) : Set G) :=
-    Vol2.Ch11.SecC.le_normalizer_of_commute fun a ha b hb => hcomm a (hUV ha) b (hU'V hb)
+    LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm fun a ha b hb => hcomm a (hUV ha) b (hU'V hb)
   have hcomU : ⁅v0Of T H₁ H₂, oTwoRes Hi⁆ ≤ conjClosure (cZ T Hj) (H₁ ⊔ H₂) := by
     rw [commutator_le]
     intro v hv k hk
     rw [hV0] at hv
-    obtain ⟨u, hu, u', hu', rfl⟩ := Vol2.Ch11.SecC.mem_sup_of_le_normalizer hU'N hv
+    obtain ⟨u, hu, u', hu', rfl⟩ := SBd8.mem_sup_of_le_normalizer hU'N hv
     have hc : k * u' = u' * k := mem_centralizer_iff.1 (hU'C hu') k hk
     have hkU : k * u⁻¹ * k⁻¹ ∈ conjClosure (cZ T Hj) (H₁ ⊔ H₂) :=
       (mem_normalizer_iff.mp (hUN (hi (oTwoRes_le Hi hk))) _).mp (inv_mem hu)
@@ -412,7 +393,7 @@ theorem s1347_U_structure (S : A6.Setting134 G T L V) {H₁ H₂ Hi Hj : Subgrou
     refine le_antisymm (le_inf hUV hUC) fun v hv => ?_
     obtain ⟨hvV, hvC⟩ := mem_inf.1 hv
     rw [hV0] at hvV
-    obtain ⟨u, hu, u', hu', rfl⟩ := Vol2.Ch11.SecC.mem_sup_of_le_normalizer hU'N hvV
+    obtain ⟨u, hu, u', hu', rfl⟩ := SBd8.mem_sup_of_le_normalizer hU'N hvV
     have hu'C : u' ∈ centralizer (oTwoRes Hj : Set G) := by
       have e : u' = u⁻¹ * (u * u') := by group
       rw [e]

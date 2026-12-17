@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.LocMData
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.LocHPrim
 public import CFSG.Monster.Existence.Compat.Two
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -27,26 +29,9 @@ variable {X X' : Type} [Group X] [Group X']
 theorem centMapEquiv_apply (φ : X ≃* X') (a : X) (x : ↥(centralizer ({a} : Set X))) :
     ((centMapEquiv φ a x : ↥(centralizer ({φ a} : Set X'))) : X') = φ (x : X) := rfl
 
-theorem card_centralizer_map (φ : X ≃* X') (a : X) :
-    Nat.card ↥(centralizer ({φ a} : Set X')) = Nat.card ↥(centralizer ({a} : Set X)) :=
-  (Nat.card_congr (centMapEquiv φ a).toEquiv).symm
-
-theorem map_centralizer_equiv (φ : X ≃* X') (a : X) :
-    (centralizer ({a} : Set X)).map (φ : X →* X') = centralizer ({φ a} : Set X') := by
-  ext w
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    exact mem_centralizer_singleton_iff.2 (by
-      show φ x * φ a = φ a * φ x
-      rw [← map_mul, ← map_mul, mem_centralizer_singleton_iff.1 hx])
-  · intro hw
-    refine ⟨φ.symm w, mem_centralizer_singleton_iff.2 (φ.injective (by
-      rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-      exact mem_centralizer_singleton_iff.1 hw)), by simp⟩
-
 theorem isCoatom_centralizer_map_iff (φ : X ≃* X') (a : X) :
     IsCoatom (centralizer ({φ a} : Set X')) ↔ IsCoatom (centralizer ({a} : Set X)) := by
-  rw [← map_centralizer_equiv φ a]
+  rw [← t1428_map_centralizer φ a]
   simpa using OrderIso.isCoatom_iff φ.mapSubgroup (centralizer ({a} : Set X))
 
 theorem IsTwoACentralizer.map (φ : X ≃* X') {a : X} (h : IsTwoACentralizer a) :
@@ -136,12 +121,12 @@ theorem MonsterFacts.of_mulEquiv {Y X : Type} [Group Y] [Group X] (φ : Y ≃* X
     intro u hu2 hge
     have hu2' : orderOf (φ u) = 2 := by rw [MulEquiv.orderOf_eq]; exact hu2
     have hge' : 2 * monsterBabyOrder ≤ Nat.card ↥(centralizer ({φ u} : Set X)) := by
-      rw [card_centralizer_map]
+      rw [OddTranspositions.PartThree.card_centralizer_mulEquiv]
       exact hge
     obtain ⟨hA, hC, hcoat⟩ := hX.twoA (φ u) hu2' hge'
     refine ⟨?_, ?_, (isCoatom_centralizer_map_iff φ u).1 hcoat⟩
     · simpa using IsTwoACentralizer.map φ.symm hA
-    · rw [← card_centralizer_map φ u]
+    · rw [← OddTranspositions.PartThree.card_centralizer_mulEquiv φ u]
       exact hC
   allInner := hY
   baby_simple := hX.baby_simple

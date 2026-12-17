@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Census.Spin.CarrierDWeyl
 public import CFSG.RankThree.PartTwo.Census.Spin.WitnessTDTwo
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 
 public section
 
@@ -106,7 +107,7 @@ open TauCeti TauCeti.TypeDSpinCarrier Cliff RootData
 variable {n : ℕ} (hn : 4 ≤ n)
 
 theorem isIntOp_chainE {j k : Fin n} (hjk : j.val + 1 = k.val) :
-    IsIntOp n (crD n j * anD n k) (rootIntMatrix n hn (.inl j)) := by
+    IsIntOp n (crD n j * anD n k) (rootIntMatrix n hn (.inl j.rev)) := by
   have hj : j.val + 1 < n := hjk ▸ k.isLt
   have e : (⟨j.val + 1, hj⟩ : Fin n) = k := Fin.ext hjk
   have h := (isIntOp_E n hn j).congr (chainE_eq n (by omega) j hj)
@@ -114,7 +115,7 @@ theorem isIntOp_chainE {j k : Fin n} (hjk : j.val + 1 = k.val) :
   exact h
 
 theorem isIntOp_chainF {j k : Fin n} (hjk : j.val + 1 = k.val) :
-    IsIntOp n (crD n k * anD n j) (rootIntMatrix n hn (.inr j)) := by
+    IsIntOp n (crD n k * anD n j) (rootIntMatrix n hn (.inr j.rev)) := by
   have hj : j.val + 1 < n := hjk ▸ k.isLt
   have e : (⟨j.val + 1, hj⟩ : Fin n) = k := Fin.ext hjk
   have h := (isIntOp_F n hn j).congr (chainF_eq n (by omega) j hj)
@@ -123,12 +124,12 @@ theorem isIntOp_chainF {j k : Fin n} (hjk : j.val + 1 = k.val) :
 
 theorem isIntOp_forkE :
     IsIntOp n (crD n (forkA n hn) * crD n (forkB n hn))
-      (rootIntMatrix n hn (.inl (forkB n hn))) :=
+      (rootIntMatrix n hn (.inl (forkB n hn).rev)) :=
   (isIntOp_E n hn _).congr (Fork.Eb_eq (polarization n) (polarizationBasis n) (by omega))
 
 theorem isIntOp_forkF :
     IsIntOp n (anD n (forkB n hn) * anD n (forkA n hn))
-      (rootIntMatrix n hn (.inr (forkB n hn))) :=
+      (rootIntMatrix n hn (.inr (forkB n hn).rev)) :=
   (isIntOp_F n hn _).congr (Fork.Fb_eq (polarization n) (polarizationBasis n) (by omega))
 
 variable {K : Type} [Field K]
@@ -163,7 +164,7 @@ theorem pair_ne_zero {i k : Fin n} (hik : i < k)
     simpa only [AddSubmonoidClass.coe_finsetSum, AddSubgroup.coe_zsmul] using h1.symm
   have h2 := congrArg (fun x => (latticeBasis n).repr x ik) hM
   simp only [map_sum, map_zsmul, Module.Basis.repr_self] at h2
-  rw [Finsupp.finsetSum_apply] at h2
+  rw [sum_apply] at h2
   simp [Finsupp.single_apply] at h2
   intro h0
   have h3 := congrFun (congrFun h0 ik) vac
@@ -208,14 +209,14 @@ theorem three_witness_blocks (hchar : (2 : K) = 0) {β : Type*} [Fintype β] [De
       (rootData n hn K).y k 1 ∈ ⁅fixedSubgroup F, fixedSubgroup F⁆) :
     HasWitness (DerivedCentralQuotient (fixedSubgroup F)) 3 (Fintype.card β * 2) := by
   have h11 : (1 : K) + 1 = 0 := by rw [one_add_one_eq_two]; exact hchar
-  have hne : ∀ b, i b ≠ j b := fun b => fin_ne (by have := hij b; omega)
+  have hne : ∀ b, i b ≠ j b := fun b => Fin.ne_of_val_ne (by have := hij b; omega)
   have hlt : ∀ b, i b < j b := fun b => by rw [Fin.lt_def]; have := hij b; omega
   choose gP hgPD hgP using fun b => (hMPR b).memD 1 L.one_mem
   choose gN hgND hgN using fun b => (hNPR b).memD 1 L.one_mem
   let MX : β × Fin 2 → Matrix (Fin (dimension n)) (Fin (dimension n)) ℤ :=
-    fun p => ![rootIntMatrix n hn (.inl (i p.1)), MP p.1] p.2
+    fun p => ![rootIntMatrix n hn (.inl (i p.1).rev), MP p.1] p.2
   let MY : β × Fin 2 → Matrix (Fin (dimension n)) (Fin (dimension n)) ℤ :=
-    fun p => ![rootIntMatrix n hn (.inr (i p.1)), NP p.1] p.2
+    fun p => ![rootIntMatrix n hn (.inr (i p.1).rev), NP p.1] p.2
   let sX : Fin 2 → Bool := ![false, true]
   let sY : Fin 2 → Bool := ![true, false]
   let cX : β × Fin 2 → Cl n := fun p =>
@@ -291,7 +292,7 @@ theorem three_witness_blocks (hchar : (2 : K) = 0) {β : Type*} [Fintype β] [De
     · obtain ⟨h1, h2, h3, h4⟩ := hdisj b b' hbb
       exact commute_gens _ _ _ _ h4 h3 h2 h1
   have hkE : IsIntOp n (gen (polarizationBasis n) true k * gen (polarizationBasis n) false k')
-      (rootIntMatrix n hn (.inl k)) := isIntOp_chainE hn hkk
+      (rootIntMatrix n hn (.inl k.rev)) := isIntOp_chainE hn hkk
   have hkc : ∀ p, Commute (gen (polarizationBasis n) true k * gen (polarizationBasis n) false k')
       (cX p) ∧ Commute (gen (polarizationBasis n) true k * gen (polarizationBasis n) false k')
       (cY p) := fun p => by
@@ -345,7 +346,7 @@ theorem nu_fork_mem_fixed (hF : (rootData n hn K).IsTwistedFrobenius σ π F)
     nu (forkA n hn) * nu (forkB n hn) ∈ fixedSubgroup F := by
   have hAv : (forkA n hn).val = n - 2 := rfl
   have hBv : (forkB n hn).val = n - 1 := rfl
-  have hAB : forkA n hn ≠ forkB n hn := fin_ne (by omega)
+  have hAB : forkA n hn ≠ forkB n hn := Fin.ne_of_val_ne (by omega)
   have hcm : (rootData n hn K).CM (forkA n hn) (forkB n hn) = 0 := by
     rw [rootData_CM, D_apply']
     split_ifs <;> omega
@@ -388,7 +389,7 @@ theorem pairOps_move {j k : Fin n} (hjk : j.val + 1 = k.val)
       (rootData n hn K).RootOpIn D L (intMap K M) ∧
       (rootData n hn K).RootOpIn D L (intMap K N) := by
   obtain ⟨M, N, hM, hN, hMR, hNR⟩ := h
-  have hjk' : j ≠ k := fin_ne (by omega)
+  have hjk' : j ≠ k := Fin.ne_of_val_ne (by omega)
   have hE := isIntOp_chainE hn hjk
   have hF := isIntOp_chainF hn hjk
   obtain ⟨hM', hMR'⟩ := rootOpIn_conj hE hF (chain_E_sq hjk') (chain_F_sq hjk') hM h1 hD hMR
@@ -412,9 +413,9 @@ theorem exists_pairOp_fork (hF : (rootData n hn K).IsTwistedFrobenius σ π F)
   have hAv : A.val = n - 2 := rfl
   have hBv : B.val = n - 1 := rfl
   have hk4 : k4.val = n - 3 := rfl
-  have hAB : A ≠ B := fin_ne (by omega)
-  have h4A : k4 ≠ A := fin_ne (by omega)
-  have h4B : k4 ≠ B := fin_ne (by omega)
+  have hAB : A ≠ B := Fin.ne_of_val_ne (by omega)
+  have h4A : k4 ≠ A := Fin.ne_of_val_ne (by omega)
+  have h4B : k4 ≠ B := Fin.ne_of_val_ne (by omega)
   have hDs : ∀ g ∈ ⁅fixedSubgroup F, fixedSubgroup F⁆,
       nu A * nu B * g * (nu A * nu B)⁻¹ ∈ ⁅fixedSubgroup F, fixedSubgroup F⁆ := fun g hg =>
     conj_mem_commutator (nu_fork_mem_fixed hF hπA hπB) g hg
@@ -468,9 +469,9 @@ theorem exists_pairOps (hF : (rootData n hn K).IsTwistedFrobenius σ π F)
   have hk2 : k2.val = n - 5 := rfl
   have hk3 : k3.val = n - 4 := rfl
   have hk4 : k4.val = n - 3 := rfl
-  have hAB : A ≠ B := fin_ne (by omega)
-  have h4A : k4 ≠ A := fin_ne (by omega)
-  have h4B : k4 ≠ B := fin_ne (by omega)
+  have hAB : A ≠ B := Fin.ne_of_val_ne (by omega)
+  have h4A : k4 ≠ A := Fin.ne_of_val_ne (by omega)
+  have h4B : k4 ≠ B := Fin.ne_of_val_ne (by omega)
   have hDj : ∀ j : Fin n, j.val < n - 2 → ∀ g ∈ ⁅fixedSubgroup F, fixedSubgroup F⁆,
       nu j * g * (nu j)⁻¹ ∈ ⁅fixedSubgroup F, fixedSubgroup F⁆ := fun j hj g hg =>
     conj_mem_commutator (nu_mem_fixed hF (hπ j hj)) g hg
@@ -480,17 +481,17 @@ theorem exists_pairOps (hF : (rootData n hn K).IsTwistedFrobenius σ π F)
   have h34 : k3.val + 1 = k4.val := by omega
   have h23 : k2.val + 1 = k3.val := by omega
   have h4A' : k4.val + 1 = A.val := by omega
-  have m1 := chainWeyl_pair_first (b := polarizationBasis n) (fin_ne (by omega) : k3 ≠ k4)
-    (fin_ne (by omega) : A ≠ k3) h4A.symm
+  have m1 := chainWeyl_pair_first (b := polarizationBasis n) (Fin.ne_of_val_ne (by omega) : k3 ≠ k4)
+    (Fin.ne_of_val_ne (by omega) : A ≠ k3) h4A.symm
   have q1 := pairOps_move h34 (hDj k3 (by omega)) m1.1 m1.2 base
-  have m2 := chainWeyl_pair_first (b := polarizationBasis n) (fin_ne (by omega) : k2 ≠ k3)
-    (fin_ne (by omega) : A ≠ k2) (fin_ne (by omega) : A ≠ k3)
+  have m2 := chainWeyl_pair_first (b := polarizationBasis n) (Fin.ne_of_val_ne (by omega) : k2 ≠ k3)
+    (Fin.ne_of_val_ne (by omega) : A ≠ k2) (Fin.ne_of_val_ne (by omega) : A ≠ k3)
   have q2 := pairOps_move h23 (hDj k2 (by omega)) m2.1 m2.2 q1
   have m3 := chainWeyl_pair_second (b := polarizationBasis n) h4A
-    (fin_ne (by omega) : k2 ≠ k4) (fin_ne (by omega) : k2 ≠ A)
+    (Fin.ne_of_val_ne (by omega) : k2 ≠ k4) (Fin.ne_of_val_ne (by omega) : k2 ≠ A)
   have q3 := pairOps_move h4A' (hDj k4 hk4') m3.1 m3.2 q2
-  have m4 := chainWeyl_pair_second (b := polarizationBasis n) (fin_ne (by omega) : k3 ≠ k4)
-    (fin_ne (by omega) : k2 ≠ k3) (fin_ne (by omega) : k2 ≠ k4)
+  have m4 := chainWeyl_pair_second (b := polarizationBasis n) (Fin.ne_of_val_ne (by omega) : k3 ≠ k4)
+    (Fin.ne_of_val_ne (by omega) : k2 ≠ k3) (Fin.ne_of_val_ne (by omega) : k2 ≠ k4)
   exact pairOps_move h34 (hDj k3 (by omega)) m4.1 m4.2 q3
 
 theorem hasWitness_pair_gen (hF : (rootData n hn K).IsTwistedFrobenius σ π F)
@@ -518,8 +519,8 @@ theorem hasWitness_pair_gen (hF : (rootData n hn K).IsTwistedFrobenius σ π F)
       have hv : b.val ≠ b'.val := fun h => hbb (Fin.ext h)
       have hb := b.isLt
       have hb' := b'.isLt
-      exact ⟨fin_ne (by simp only [hIv]; omega), fin_ne (by simp only [hIv, hJv]; omega),
-        fin_ne (by simp only [hIv, hJv]; omega), fin_ne (by simp only [hJv]; omega)⟩)
+      exact ⟨Fin.ne_of_val_ne (by simp only [hIv]; omega), Fin.ne_of_val_ne (by simp only [hIv, hJv]; omega),
+        Fin.ne_of_val_ne (by simp only [hIv, hJv]; omega), Fin.ne_of_val_ne (by simp only [hJv]; omega)⟩)
     (fun b => hfix (I b) (by rw [hIv]; have := b.isLt; omega))
     ![M23, M45] ![N23, N45] (fun b => by fin_cases b; exacts [hM23, hM45])
     (fun b => by fin_cases b; exacts [hN23, hN45]) (fun b => by fin_cases b; exacts [hM23R, hM45R])
@@ -527,8 +528,8 @@ theorem hasWitness_pair_gen (hF : (rootData n hn K).IsTwistedFrobenius σ π F)
     (k' := ⟨n - 6, by omega⟩) (by simp only; omega)
     (fun b => by
       have := b.isLt
-      exact ⟨fin_ne (by simp only [hIv]; omega), fin_ne (by simp only [hJv]; omega),
-        fin_ne (by simp only [hIv]; omega), fin_ne (by simp only [hJv]; omega)⟩)
+      exact ⟨Fin.ne_of_val_ne (by simp only [hIv]; omega), Fin.ne_of_val_ne (by simp only [hJv]; omega),
+        Fin.ne_of_val_ne (by simp only [hIv]; omega), Fin.ne_of_val_ne (by simp only [hJv]; omega)⟩)
     (hfix _ (by simp only; omega))
   rwa [Fintype.card_fin] at h
 

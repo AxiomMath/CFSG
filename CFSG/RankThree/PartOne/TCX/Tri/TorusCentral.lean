@@ -20,24 +20,6 @@ section Coord
 
 variable {τ : Tag} {K : Type} [Field K]
 
-theorem torusCoordHom_eq_rootDiagUnit (c : Fin τ.rank → Kˣ) :
-    ((torusCoordHom τ K c : torusGroup τ K) : ModGL τ K) =
-      rootDiagUnit τ (zpowMatrix (G := Kˣ) τ.cartan c) := by
-  refine Units.ext (rootModule_end_ext (fun j => ?_) fun α hα => ?_)
-  · change _ = rootDiag (zpowMatrix (G := Kˣ) τ.cartan c) (hVec τ K j)
-    rw [rootDiag_hVec, coe_torusCoordHom, list_ofFn_torusElt, list_prod_torusElt_hVec]
-  · change _ = rootDiag (zpowMatrix (G := Kˣ) τ.cartan c) (rootVec τ K α)
-    rw [rootDiag_rootVec _ hα, coe_torusCoordHom, list_ofFn_torusElt,
-      list_prod_torusElt_rootVec hα, List.map_ofFn, List.prod_ofFn]
-    congr 2
-    have e : ∏ i : Fin τ.rank, ((fun p : Fin τ.rank × Kˣ => p.2 ^ (∑ k, τ.cartan p.1 k * α k)) ∘
-        (fun i => (i, c i))) i = ∏ k, (∏ i, c i ^ τ.cartan i k) ^ α k := by
-      simp only [Function.comp_apply, ← prod_zpow_eq_zpow_sum, zpow_mul]
-      rw [Finset.prod_comm]
-      simp only [Finset.prod_zpow]
-    rw [e]
-    rfl
-
 end Coord
 
 
@@ -172,7 +154,7 @@ theorem exists_central_torus_elt {n : ℕ} (hn : 1 ≤ n) (hK : Nat.card K = (2 
       change orderOf ((torusCoordHom TwistTag.D4.tag K (cT g k) : torusGroup TwistTag.D4.tag K) :
         ModGL TwistTag.D4.tag K) = _
       rw [Subgroup.orderOf_coe, orderOf_injective _ hfinj, orderOf_cT, hgo]
-    · exact torusCoordHom_eq_rootDiagUnit (cT g k)
+    · exact HardMathSupport.Timmesfeld.Tables.T1b.torusCoordHom_eq_rootDiagUnit' (cT g k)
   have hgQ : g ^ (2 ^ n) = g := by
     have hg1 : g ^ (2 ^ n - 1) = 1 := by rw [← hgo]; exact pow_orderOf_eq_one g
     rw [← Nat.sub_add_cancel hQ1, pow_succ, hg1, one_mul]

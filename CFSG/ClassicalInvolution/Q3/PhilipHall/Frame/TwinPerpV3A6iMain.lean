@@ -1,10 +1,11 @@
 module
 
-public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3A6iCard
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3A6iPerm
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3A6iRels
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeAut
 public import CFSG.Timmesfeld.Final.Simple
+public import Certificates.Certificate398101
+import CFSG.Shared.LieType.Simplicity.ExceptionalConverse
 
 public section
 
@@ -55,12 +56,12 @@ theorem closure_curtisGen : Subgroup.closure (Set.range curtisGen) = ⊤ := by
 
 theorem curtisToGroup_gen_bijective :
     Function.Bijective (curtisToGroup (t := curtisGen) curtisGen_rels) := by
-  obtain ⟨hfin, hcard⟩ := card_curtisPG_le
+  obtain ⟨hfin, hcard⟩ := Certificates.certificate398101
   exact (curtisToGroup_surjective curtisGen_rels closure_curtisGen).bijective_of_nat_card_le
     (by rw [card_omegaT]; exact hcard.trans (by norm_num))
 
 theorem curtisOmegaT_isSimple : IsSimpleGroup omegaT :=
-  CFSG.Timmesfeld.isSimpleGroup_of_lieModel lieModel_omegaT
+  Evidence.isSimpleGroup_of_lieModel lieModel_omegaT
 
 theorem curtisD42_recognition {Y : Type u} [Group Y] [Nontrivial Y] (t : Fin 8 → Y)
     (hrel : ∀ r ∈ curtisRels, curtisEval (List.ofFn t) r = 1)
@@ -99,6 +100,6 @@ theorem curtisD42_lieModel {Y : Type} [Group Y] [Nontrivial Y] (t : Fin 8 → Y)
     (hgen : Subgroup.closure (Set.range t) = ⊤) :
     CFSG.Blueprint.LieModel Y .POmegaPlus 4 2 1 := by
   obtain ⟨e⟩ := curtisD42_recognition t hrel hgen
-  exact CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e.symm lieModel_omegaT
+  exact Blueprint.LieModel.of_mulEquiv e.symm lieModel_omegaT
 
 end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.A6

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1G47CoordDefs
 public import Mathlib.Algebra.Module.ZMod
 public import Mathlib.LinearAlgebra.Matrix.ToLin
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -17,18 +18,13 @@ private theorem s16c1_G47_additive_matrix (F : (Fin 4 → ZMod 2) → (Fin 4 →
     ∃ S : Matrix (Fin 4) (Fin 4) (ZMod 2), ∀ y, F y = S.mulVec y := by
   let f : (Fin 4 → ZMod 2) →+ (Fin 4 → ZMod 2) := AddMonoidHom.mk' F hF
   refine ⟨LinearMap.toMatrix' (f.toZModLinearMap 2), fun y => ?_⟩
-  rw [← Matrix.toLin'_apply, Matrix.toLin'_toMatrix']
+  rw [← Matrix.mulVecLin_apply, LinearMap.mulVecLin_toMatrix']
   rfl
 
 private lemma s16c1_G47_add_three {K U B N : Subgroup G} {κ : G → (Fin 4 ⊕ Fin 4 → ZMod 2)}
     (hκ : G47Coord K U B N κ) {a b c : G} (ha : a ∈ K) (hb : b ∈ K) (hc : c ∈ K) :
     κ (a * b * c) = κ a + κ b + κ c := by
   rw [hκ.add (a * b) (K.mul_mem ha hb) c hc, hκ.add a ha b hb]
-
-private lemma s16c1_G47_commutator_mul (w a b : G) :
-    ⁅w, a * b⁆ = ⁅w, a⁆ * ⁅a, ⁅w, b⁆⁆ * ⁅w, b⁆ := by
-  simp only [commutatorElement_def]
-  group
 
 private lemma s16c1_G47_g47Up_mulVec (S : Matrix (Fin 4) (Fin 4) (ZMod 2))
     (x y : Fin 4 → ZMod 2) :
@@ -71,7 +67,7 @@ theorem s16c1_G47_siegel_left {K U B N : Subgroup G} {κ : G → (Fin 4 ⊕ Fin 
     have hcb'K : ⁅w, b'⁆ ∈ K := hUK (hwB b' hb')
     have hcommK : ⁅b, ⁅w, b'⁆⁆ ∈ K := hNK (hKcomm b hbK ⁅w, b'⁆ hcb'K)
     have hκcm : κ ⁅w, b * b'⁆ = κ ⁅w, b⁆ + κ ⁅b, ⁅w, b'⁆⁆ + κ ⁅w, b'⁆ := by
-      rw [s16c1_G47_commutator_mul, s16c1_G47_add_three hκ hcbK hcommK hcb'K]
+      rw [commutatorElement_mul_right_expand, s16c1_G47_add_three hκ hcbK hcommK hcb'K]
     have hz : κ ⁅b, ⁅w, b'⁆⁆ = 0 :=
       (hκ.eq_zero_iff ⁅b, ⁅w, b'⁆⁆ hcommK).2 (hKcomm b hbK ⁅w, b'⁆ hcb'K)
     have hsum : κ ⁅w, b * b'⁆ = κ ⁅w, b⁆ + κ ⁅w, b'⁆ := by
@@ -193,7 +189,7 @@ theorem s16c1_G47_siegel_right {K U B N : Subgroup G} {κ : G → (Fin 4 ⊕ Fin
     have hcu'K : ⁅w', u'⁆ ∈ K := hBK (hwU u' hu')
     have hcommK : ⁅u, ⁅w', u'⁆⁆ ∈ K := hNK (hKcomm u huK ⁅w', u'⁆ hcu'K)
     have hκcm : κ ⁅w', u * u'⁆ = κ ⁅w', u⁆ + κ ⁅u, ⁅w', u'⁆⁆ + κ ⁅w', u'⁆ := by
-      rw [s16c1_G47_commutator_mul, s16c1_G47_add_three hκ hcuK hcommK hcu'K]
+      rw [commutatorElement_mul_right_expand, s16c1_G47_add_three hκ hcuK hcommK hcu'K]
     have hz : κ ⁅u, ⁅w', u'⁆⁆ = 0 :=
       (hκ.eq_zero_iff ⁅u, ⁅w', u'⁆⁆ hcommK).2 (hKcomm u huK ⁅w', u'⁆ hcu'K)
     have hsum : κ ⁅w', u * u'⁆ = κ ⁅w', u⁆ + κ ⁅w', u'⁆ := by

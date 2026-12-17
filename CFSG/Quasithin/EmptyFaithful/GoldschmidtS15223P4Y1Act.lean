@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15223P4Y1Cnt
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15223P4D1Norm
+import CFSG.Mathlib.Algebra.Group.Int.Units
 
 public section
 
@@ -35,7 +36,7 @@ theorem exists_autOn_eq_zpowers (c : P4Ctx T Mc M H B₀ I X) (hN : D1.P4N1 T Mc
       obtain ⟨j, hj⟩ := D1.exists_zpow_of_cube c hyN hx hy3 hx3 hρy
       exact ⟨⟨x, hx.1⟩, Subgroup.mem_comap.mpr (Subgroup.mem_zpowers_iff.mpr ⟨j, hj.symm⟩), rfl⟩
     intro a ha
-    obtain ⟨x, hxn, hxY, rfl⟩ := mem_autOn_iff_exists.mp ha
+    obtain ⟨x, hxn, hxY, rfl⟩ := FLc.mem_autOn_iff.mp ha
     obtain ⟨m, hm, hmx⟩ := hYW hxY
     subst hmx
     exact hm
@@ -70,7 +71,7 @@ theorem mem_S_of_mem_centralizer (c : P4Ctx T Mc M H B₀ I X) (hN : D1.P4N1 T M
   have hsj : (⟨s, hsM⟩ : ↥M) ^ 2 ^ j = 1 := Subtype.ext (by simpa using congrArg Subtype.val hj)
   have h2y : ρ ⟨y, hyM⟩ ^ 2 ^ j = 1 := by
     rw [hρy, inv_pow, ← map_pow, hsj, map_one, inv_one]
-  have hρ1 : ρ ⟨y, hyM⟩ = 1 := C1Pack12.eq_one_of_pow_two_pow_of_pow_three' h2y h3y
+  have hρ1 : ρ ⟨y, hyM⟩ = 1 := eq_one_of_pow_two_pow_of_pow_three h2y h3y
   have hyC : y ∈ Subgroup.centralizer (V154 T Mc M : Set G) :=
     (A4.actionOn_eq_one_iff hMV ⟨y, hyM⟩).mp hρ1
   have hyS : y ∈ sOf152 T Mc M B₀ ⊓ X := by

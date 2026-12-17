@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.Chevalley.GraphFixedRootNormal
 public import CFSG.LieType.Chevalley.GraphFixedParameterFields
 public import CFSG.LieType.Chevalley.D4TripleA2
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public noncomputable section
 

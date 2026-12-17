@@ -12,6 +12,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416SporHN3
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416SporRu3
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416SporHe3
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB7QPUSporSRNum
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.GFR2FamSpor
 
 public section
 
@@ -31,10 +32,6 @@ open CFSG.ComponentClassification.GSThmB.QPUSpor (sporFactors sporOrder sporFact
 
 @[expose] def I1416SporResidual : Prop :=
   I1416SporResidual2 ∧ I1416SporRow .HN 3
-
-theorem sporOrd_eq_sporOrder (s : TauCeti.SporadicName) :
-    CFSG.HardMathSupport.Solomon.Coordinator.sporOrd s = sporOrder s := by
-  cases s <;> rfl
 
 
 

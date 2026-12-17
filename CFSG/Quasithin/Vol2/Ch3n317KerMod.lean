@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3n317A5
 public import CFSG.Quasithin.Vol2.Ch10SecEA5b
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -38,7 +42,7 @@ theorem gen_facts : ∀ a b c d : Fin 5, a ≠ b → a ≠ c → a ≠ d → b �
       (swap b e * swap b c) ^ 3 = 1 ∧ swap b e * swap b c ≠ 1 ∧
       (swap a b * swap a c * swap c d * swap d e) ^ 5 = 1 ∧
       swap a b * swap a c * swap c d * swap d e ≠ 1 ∧
-      (swap a b * swap a c * swap c d * swap d e).support = Finset.univ := by
+      (swap a b * swap a c * swap c d * swap d e).supportFinset = Finset.univ := by
   decide +kernel
 
 section Comp
@@ -345,44 +349,9 @@ theorem A5Comp.exists_gen (h : A5Comp L P) : ∃ g ∈ oTwoUpper L, L ≤ P ⊔ 
 
 end Comp
 
-theorem le_normalizer_oTwoUpper {X : Type*} [Group X] (L : Subgroup X) :
-    L ≤ Subgroup.normalizer (oTwoUpper L : Set X) := by
-  have key : ∀ l ∈ L, ∀ x ∈ oTwoUpper L, l * x * l⁻¹ ∈ oTwoUpper L := by
-    intro l hl x hx
-    induction hx using Subgroup.closure_induction with
-    | mem y hy =>
-      refine Subgroup.subset_closure ⟨L.mul_mem (L.mul_mem hl hy.1) (L.inv_mem hl), ?_⟩
-      have e : orderOf (l * y * l⁻¹) = orderOf y := by
-        have := MulEquiv.orderOf_eq (MulAut.conj l) y
-        simpa using this
-      rw [e]
-      exact hy.2
-    | one => simp
-    | mul a b _ _ ha hb =>
-      have e : l * (a * b) * l⁻¹ = (l * a * l⁻¹) * (l * b * l⁻¹) := by group
-      rw [e]
-      exact Subgroup.mul_mem _ ha hb
-    | inv a _ ha =>
-      have e : l * a⁻¹ * l⁻¹ = (l * a * l⁻¹)⁻¹ := by group
-      rw [e]
-      exact Subgroup.inv_mem _ ha
-  intro l hl
-  exact B6.mem_normalizer_of_forall_mem (key l hl) fun x hx => by
-    have := key l⁻¹ (L.inv_mem hl) x hx
-    simpa using this
-
 section Global
 
 variable {W : Type*} [CommGroup W] [Finite W]
-
-omit [Finite W] in
-theorem mem_fixV_sup {A B : Subgroup (MulAut W)} {w : W} (hA : w ∈ fixV A) (hB : w ∈ fixV B) :
-    w ∈ fixV (A ⊔ B) :=
-  CFSG.Quasithin.FixVLat.mem_fixV_sup hA hB
-
-omit [Finite W] in
-theorem fixV_anti {A B : Subgroup (MulAut W)} (h : A ≤ B) : fixV B ≤ fixV A :=
-  fun _ hw x hx => hw x (h hx)
 
 omit [Finite W] in
 theorem fix_fixV {L K : Subgroup (MulAut W)} (hLK : L ≤ Subgroup.normalizer (K : Set (MulAut W)))
@@ -403,12 +372,6 @@ theorem fix_fixV {L K : Subgroup (MulAut W)} (hLK : L ≤ Subgroup.normalizer (K
   have hm : l d * d⁻¹ ∈ fixV (oTwoUpper L) ⊓ commV L := ⟨fun k hk => hwf k (hOK hk), hw⟩
   rw [h0] at hm
   exact mul_inv_eq_one.mp (Subgroup.mem_bot.mp hm)
-
-omit [Finite W] in
-theorem card_sup_of_inf {A B : Subgroup W} (h : A ⊓ B = ⊥) :
-    Nat.card ↥(A ⊔ B) = Nat.card A * Nat.card B := by
-  have e := B2F.card_sup_mul_card_inf_of_commute (A := A) (B := B) fun a _ b _ => mul_comm a b
-  rwa [h, Subgroup.card_bot, mul_one] at e
 
 omit [Finite W] in
 theorem one_comp {L P : Subgroup (MulAut W)} (h : A5Comp L P)
@@ -479,11 +442,11 @@ theorem two_comp {L₁ L₂ P₁ P₂ : Subgroup (MulAut W)} (h₁ : A5Comp L₁
       h₂.card_commV] at e
     exact e
   have hL₁K : L₁ ≤ Subgroup.normalizer (K : Set (MulAut W)) :=
-    B2F.le_normalizer_sup (le_normalizer_oTwoUpper L₁) fun a ha =>
+    A1a.le_normalizer_sup (le_normalizer_oTwoUpper L₁) fun a ha =>
       Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun b hb =>
         (hcomm a ha b (oTwoUpper_le L₂ hb)).symm)
   have hL₂K : L₂ ≤ Subgroup.normalizer (K : Set (MulAut W)) :=
-    B2F.le_normalizer_sup (fun b hb =>
+    A1a.le_normalizer_sup (fun b hb =>
       Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun a ha =>
         hcomm a (oTwoUpper_le L₁ ha) b hb)) (le_normalizer_oTwoUpper L₂)
   have hfixD₁ : ∀ l ∈ L₁, ∀ d ∈ D, l d = d :=
@@ -497,7 +460,7 @@ theorem two_comp {L₁ L₂ P₁ P₂ : Subgroup (MulAut W)} (h₁ : A5Comp L₁
   have hact : ∀ b ∈ L₁ ⊔ L₂, (∀ d ∈ D, b d = d) ∧ (∀ u ∈ U₁, b u ∈ U₁) ∧
       (∀ u ∈ U₂, b u ∈ U₂) := by
     intro b hb
-    obtain ⟨l₁, hl₁, l₂, hl₂, rfl⟩ := exists_mul_of_mem_sup hcomm hb
+    obtain ⟨l₁, hl₁, l₂, hl₂, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hb
     refine ⟨fun d hd => ?_, fun u hu => ?_, fun u hu => ?_⟩
     · rw [MulAut.mul_apply, hfixD₂ l₂ hl₂ d hd, hfixD₁ l₁ hl₁ d hd]
     · rw [MulAut.mul_apply, hfixU₁ l₂ hl₂ u hu]
@@ -549,8 +512,8 @@ theorem two_comp {L₁ L₂ P₁ P₂ : Subgroup (MulAut W)} (h₁ : A5Comp L₁
     hcomm a (hP₁L ha) b (hP₂L hb)
   have hXcomm : ∀ x ∈ P₁ ⊔ P₂, ∀ y ∈ P₁ ⊔ P₂, x * y = y * x := by
     intro x hx y hy
-    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup hcommP hx
-    obtain ⟨a', ha', b', hb', rfl⟩ := exists_mul_of_mem_sup hcommP hy
+    obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcommP hx
+    obtain ⟨a', ha', b', hb', rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcommP hy
     have e1 := h₁.comm a ha a' ha'
     have e2 := h₂.comm b hb b' hb'
     have e3 := hcommP a ha b' hb'
@@ -565,9 +528,9 @@ theorem two_comp {L₁ L₂ P₁ P₂ : Subgroup (MulAut W)} (h₁ : A5Comp L₁
   refine ⟨?_, ?_, fun B hBP => ?_⟩
   ·
     have h1 : fixV P₁ ⊓ U₁ ≤ fixV (P₁ ⊔ P₂) ⊓ U₁ := fun u hu =>
-      ⟨mem_fixV_sup hu.1 fun x hx => hfixU₁ x (hP₂L hx) u hu.2, hu.2⟩
+      ⟨FixVLat.mem_fixV_sup hu.1 fun x hx => hfixU₁ x (hP₂L hx) u hu.2, hu.2⟩
     have h2 : fixV P₂ ⊓ U₂ ≤ fixV (P₁ ⊔ P₂) ⊓ U₂ := fun u hu =>
-      ⟨mem_fixV_sup (fun x hx => hfixU₂ x (hP₁L hx) u hu.2) hu.1, hu.2⟩
+      ⟨FixVLat.mem_fixV_sup (fun x hx => hfixU₂ x (hP₁L hx) u hu.2) hu.1, hu.2⟩
     have c1 := Subgroup.card_le_of_le h1
     have c2 := Subgroup.card_le_of_le h2
     rw [h₁.card_fixV_P] at c1
@@ -582,11 +545,11 @@ theorem two_comp {L₁ L₂ P₁ P₂ : Subgroup (MulAut W)} (h₁ : A5Comp L₁
     set B₂ := (B ⊔ P₁) ⊓ P₂ with hB₂
     have hBP₁ : ∀ a ∈ B, ∀ b ∈ P₁, a * b = b * a := fun a ha b hb =>
       hXcomm a (hBP ha) b (Subgroup.mem_sup_left hb)
-    have e1 := B2F.card_sup_mul_card_inf_of_commute hBP₁
+    have e1 := card_sup_mul_card_inf_of_comm hBP₁
     have hmod : B ⊔ P₁ = B₂ ⊔ P₁ := by
       apply le_antisymm
       · refine sup_le (fun b hb => ?_) le_sup_right
-        obtain ⟨p₁, hp₁, p₂, hp₂, rfl⟩ := exists_mul_of_mem_sup hcommP (hBP hb)
+        obtain ⟨p₁, hp₁, p₂, hp₂, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcommP (hBP hb)
         have hp₂B : p₂ ∈ B₂ := by
           refine ⟨?_, hp₂⟩
           have e : p₂ = p₁⁻¹ * (p₁ * p₂) := by group
@@ -600,7 +563,7 @@ theorem two_comp {L₁ L₂ P₁ P₂ : Subgroup (MulAut W)} (h₁ : A5Comp L₁
       exact fun x hx => ⟨hP₁L hx.2, hP₂L hx.1.2⟩
     have hB₂comm : ∀ a ∈ B₂, ∀ b ∈ P₁, a * b = b * a := fun a ha b hb =>
       (hcommP b hb a ha.2).symm
-    have e2 := B2F.card_sup_mul_card_inf_of_commute hB₂comm
+    have e2 := card_sup_mul_card_inf_of_comm hB₂comm
     rw [hB₂P₁, Subgroup.card_bot, mul_one, ← hmod] at e2
     have hP₁4 := h₁.card_P
     have hcardB : Nat.card B = Nat.card B₁ * Nat.card B₂ := by
@@ -614,7 +577,7 @@ theorem two_comp {L₁ L₂ P₁ P₂ : Subgroup (MulAut W)} (h₁ : A5Comp L₁
       intro u hu
       refine ⟨fun x hx => ?_, hu.2⟩
       have h1 : u ∈ fixV (B ⊔ P₁) :=
-        mem_fixV_sup hu.1 fun y hy => hfixU₂ y (hP₁L hy) u hu.2
+        FixVLat.mem_fixV_sup hu.1 fun y hy => hfixU₂ y (hP₁L hy) u hu.2
       exact h1 x hx.1
     have c1 := h₁.card_mul_card_le (inf_le_right : B₁ ≤ P₁)
     have c2 := h₂.card_mul_card_le (inf_le_right : B₂ ≤ P₂)

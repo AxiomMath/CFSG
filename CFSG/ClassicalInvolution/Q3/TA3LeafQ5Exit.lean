@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.TA3SmallCriteria
 public import CFSG.ClassicalInvolution.Q3.Q3TLT3Act
 public import CFSG.ClassicalInvolution.AschTight.S1916Omega
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -98,7 +99,7 @@ theorem TightDatum.not_tightActs3_of_cyclic4 (hD : TightDatum R S t)
     rw [hφ, ← map_pow, hsb, tl3Act_mk]
   have hmemN : ∀ m : ℕ, ((R.normalizerMonoidHom (⟨x, hxN⟩ ^ m) ⟨s, hsR⟩ : R) : Y) ∈ N :=
     fun m => by
-      rw [tl3_normalizerMonoidHom_coe]
+      rw [nmh_coe]
       exact (inferInstance : N.Normal).conj_mem s hsN _
   have hA4 : orderOf (eM.symm (a 1)) = 4 := by
     rw [MulEquiv.orderOf_eq, orderOf_a_one]

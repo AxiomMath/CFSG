@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.S11.Sec11Two
 public import CFSG.RankThree.PartOne.S11c.Sec66Plane
 import CFSG.RankThree.PartOne.S10.AmbientTheta
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -83,7 +84,7 @@ theorem thetaQuotientAction_inner_of_mem_sup {p : ℕ} {A L : Subgroup G}
     (hA : A ≤ Subgroup.normalizer (L : Set G)) (a : A)
     (ha : (a : G) ∈ L ⊔ Subgroup.centralizer (L : Set G)) :
     ∃ q : L ⧸ aschbacherSolvableCore p L, thetaQuotientAction p hA a = MulAut.conj q := by
-  obtain ⟨j, hj, z, hz, hjz⟩ := PlaneInner.exists_mul_of_mem_sup_centralizer ha
+  obtain ⟨j, hj, z, hz, hjz⟩ := exists_mul_of_mem_sup_centralizer' ha
   refine ⟨((⟨j, hj⟩ : L) : L ⧸ aschbacherSolvableCore p L), ?_⟩
   ext q
   induction q using QuotientGroup.induction_on with
@@ -268,7 +269,7 @@ theorem sec6Six_of_inputs (hS : SchreierFor InCatalog) (h1 : EvenOuterElementIsF
   · obtain ⟨x, hxA, hxJ, hxc⟩ := hx
     obtain ⟨d, hdA, hdJ, hd1, hdp⟩ := PlaneInner.exists_inner_part he hp hp2 hnZ hAN hAcomm hApow
       hAcard hCA hSL hS1 hS2 hAS hxA hxJ hxc
-    obtain ⟨a, haA, haJ⟩ := IsConcreteLE.not_le_iff_exists.mp hout
+    obtain ⟨a, haA, haJ⟩ := not_le_iff_exists_mem_notMem.mp hout
     obtain ⟨hAeq, hdeq⟩ := PlaneInner.decomposition hp hnZ hApow hAcard hcA hc1 hcC hdA hdJ hd1 haA
       haJ
     refine ⟨a, d, haA, hdA, hd1, hAeq, hdeq, ?_⟩

@@ -160,7 +160,7 @@ private lemma s16kUnitOfLinAut_mem (f : (Fin 3 → S16kF4) ≃ₗ[S16kF4] (Fin 3
   refine Matrix.toLin'.injective ?_
   apply LinearMap.ext
   intro v
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply,
+  rw [Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply,
     s16k_mulVec_mul_symm ((s16kUnitOfLinAut f : S16kGL6) :
       Matrix (Fin 6) (Fin 6) (ZMod 2)) s16kOmegaBlk v,
     s16k_mulVec_mul_symm s16kOmegaBlk ((s16kUnitOfLinAut f : S16kGL6) :

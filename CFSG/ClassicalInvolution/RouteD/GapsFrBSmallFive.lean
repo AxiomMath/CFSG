@@ -164,7 +164,7 @@ theorem toralNormalB_lift_of_nodes_five (c : TCtx p f .POmegaOdd 5 Ω K z) {β :
     exact nd.commutes_of_not_adj (fin_ne_of_val_ne (by sbl_idx)) (by sbl_idx)
   have hmemz : ∀ a (h : a < 5), 2 ≤ a → nd.J ⟨a, h⟩ ∈ centralizingMembers Ω {z} :=
     fun a h ha => mem_centralizingMembers_of_commutes (nd.mem _) c.hz.mem
-      (commutes_symm (hKJ a h ha))
+      (Commutes.symm (hKJ a h ha))
   have hnb : ∀ a (h : a < 5), 2 ≤ a →
       ∃ b, ∃ hb : b < 5, 2 ≤ b ∧ DNodes.Adj (⟨a, h⟩ : Fin 5) ⟨b, hb⟩ := by
     intro a h ha
@@ -228,7 +228,7 @@ theorem toralNormalB_lift_of_nodes_five (c : TCtx p f .POmegaOdd 5 Ω K z) {β :
     exact nd.commutes_of_not_adj (fin_ne_of_val_ne (by sbl_idx)) (by sbl_idx)
   have hMβ : Commutes β M := by
     rw [← h1]
-    exact commutes_symm (nd.commK _)
+    exact Commutes.symm (nd.commK _)
   have hstab2 : (locImg Ω z (nd.J ⟨2, by omega⟩)).map (locAut hΩ.conjInvariant htz).toMonoidHom =
       locImg Ω z (nd.J ⟨2, by omega⟩) := by
     rw [locAut_locImg hΩ.conjInvariant htz]

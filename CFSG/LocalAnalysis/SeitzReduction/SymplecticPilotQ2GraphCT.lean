@@ -301,7 +301,7 @@ theorem exists_injective_nsLinRow_of_agree [CharP K 2] (hε : ε ≤ 1) (hN : 5 
     ((QuotientGroup.quotientMulEquivOfEq hZbot).trans QuotientGroup.quotientBot).trans
       (MulEquiv.subgroupCongr hG₀eq)
   rw [← hm]
-  exact LieType.CurtisTits.lieModel_of_mulEquiv e1 hLM
+  exact LieModel.of_mulEquiv e1 hLM
 
 end Recognition
 

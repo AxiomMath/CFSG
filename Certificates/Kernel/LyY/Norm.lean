@@ -13,22 +13,9 @@ open CFSG.Monster.B.Co2 CFSG.Sporadic.Th.Native CFSG.Sporadic.SmallOddCore CFSG.
 open CFSG.Sporadic.Recognition.LyonsSims CFSG.Sporadic.Recognition.LyonsSims.Ly1080
 open CertificateChecks.KernelLyTr
 
-theorem memN_iff (p : Nat) : ∀ l : List Nat, memN p l = true ↔ p ∈ l
-  | [] => by
-    change false = true ↔ p ∈ ([] : List Nat)
-    simp
-  | x :: l => by
-    change bIf(Nat.beq x p, true, memN p l) = true ↔ p ∈ x :: l
-    rw [List.mem_cons, ← memN_iff p l, Raw.Orb.beq_dec]
-    by_cases e : x = p
-    · rw [decide_eq_true e]
-      exact ⟨fun _ => Or.inl e.symm, fun _ => rfl⟩
-    · rw [decide_eq_false e]
-      exact ⟨fun h => Or.inr h, fun h => h.resolve_left fun e' => e e'.symm⟩
-
 theorem sumF_succ' (m : Nat) (r : Nat → Nat) : sumF (m + 1) r = sumF m r + r m := by
   change strictN (sumF m r) (fun s' => Nat.add s' (r m)) = _
-  rw [strictN_eq']
+  rw [CFSG.KS.PF.strictN_eqP]
   rfl
 
 theorem lblCnt_eq (k : Nat) :
@@ -69,11 +56,11 @@ theorem lbl_facts (p : Fin 1080) :
   rw [Raw.Orb.beq_dec] at h2
   by_cases e : lget TL p = 6
   · rw [decide_eq_true e] at h2
-    exact iff_of_true e ((memN_iff _ _).1 h2)
+    exact iff_of_true e ((CFSG.KC.LyY.ksLY_memN_iff _ _).1 h2)
   · rw [decide_eq_false e] at h2
     have h3 : memN p (lgetL OS 0) = false := by simpa using h2
     exact iff_of_false e fun hm => by
-      rw [(memN_iff _ _).2 hm] at h3
+      rw [(CFSG.KC.LyY.ksLY_memN_iff _ _).2 hm] at h3
       exact Bool.noConfusion h3
 
 theorem lbl_iff (p q : Fin 1080) : lget TL p = lget TL q ↔ ∃ t ∈ Txy0, t p = q := by

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch4Sec4W4414Z
 public import CFSG.Quasithin.Vol2.Ch1A3Cat
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeLocalNormal
 public import CFSG.Quasithin.Vol2.KGFact4413All
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final
 
 public section
 

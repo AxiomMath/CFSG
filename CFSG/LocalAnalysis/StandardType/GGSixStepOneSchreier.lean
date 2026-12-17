@@ -13,9 +13,12 @@ public import Certificates.Certificate120
 public import Certificates.Certificate121
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
-public import CFSG.ClassicalGroups
 public import CFSG.LocalAnalysis.ComponentInitial.LayerComponentOrbit
 public import CFSG.Sporadic.Th.F2Spec
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.ClassicalGroups.Symplectic.Perfect
+import CFSG.Shared.LieType.Simplicity.ExceptionalConverse
 
 public section
 
@@ -55,7 +58,7 @@ section Catalogue
 theorem ggLieSchreierInput_of_schreierFor
     (h : CFSG.LocalAnalysis.ComponentInitial.SchreierFor InCatalog) : GGLieSchreierInput := by
   intro X _ _ t n f _ hperf hmodel
-  have hs : IsSimpleGroup X := CFSG.Timmesfeld.isSimpleGroup_of_lieModel hmodel
+  have hs : IsSimpleGroup X := Evidence.isSimpleGroup_of_lieModel hmodel
   have hnonab : ∃ a b : X, a * b ≠ b * a := by
     by_contra hcon
     push Not at hcon

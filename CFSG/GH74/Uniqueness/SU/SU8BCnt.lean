@@ -2,6 +2,10 @@ module
 
 public import CFSG.GH74.Uniqueness.SU.SU8BDefs
 public import CFSG.GH74.Uniqueness.SU.SU8Burn
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -15,22 +19,6 @@ namespace CaseBCnt
 
 variable {G : Type} [Group G] {z : G} {L A V₀ : Subgroup G}
 
-theorem pow_conj_mem {B : Subgroup G} {g : G} (hB : ∀ b ∈ B, g * b * g⁻¹ ∈ B) (j : ℕ) :
-    ∀ b ∈ B, g ^ j * b * (g ^ j)⁻¹ ∈ B := by
-  induction j with
-  | zero => intro b hb; simpa using hb
-  | succ j ih =>
-    intro b hb
-    have := hB _ (ih b hb)
-    have e : g * (g ^ j * b * (g ^ j)⁻¹) * g⁻¹ = g ^ (j + 1) * b * (g ^ (j + 1))⁻¹ := by
-      rw [pow_succ']; group
-    rw [← e]; exact this
-
-theorem pow_conj_eq (x g : G) (j : ℕ) : (x⁻¹ * g * x) ^ j = x⁻¹ * g ^ j * x := by
-  induction j with
-  | zero => simp
-  | succ j ih => rw [pow_succ, ih, pow_succ]; group
-
 theorem dichotomy (cb : CaseB L A V₀ z) {g₀ : G}
     (htr : ∀ a ∈ A, a ∉ V₀ → ∀ b ∈ A, b ∉ V₀ → ∃ j : ℕ, g₀ ^ j * a * (g₀ ^ j)⁻¹ * b⁻¹ ∈ V₀)
     {B : Subgroup G} (hBA : B ≤ A) (hBinv : ∀ b ∈ B, g₀ * b * g₀⁻¹ ∈ B) (hnot : ¬ B ≤ V₀) :
@@ -40,7 +28,7 @@ theorem dichotomy (cb : CaseB L A V₀ z) {g₀ : G}
   · exact ⟨1, B.one_mem, a, haV, by simp⟩
   · obtain ⟨b₀, hb₀, hb₀V⟩ := Set.not_subset.mp hnot
     obtain ⟨j, hj⟩ := htr b₀ (hBA hb₀) hb₀V a ha haV
-    have hb' : g₀ ^ j * b₀ * (g₀ ^ j)⁻¹ ∈ B := pow_conj_mem hBinv j b₀ hb₀
+    have hb' : g₀ ^ j * b₀ * (g₀ ^ j)⁻¹ ∈ B := LocalAnalysis.WeakClosure81.OddCentral.pow_conj_mem' hBinv j b₀ hb₀
     have hc : a * (g₀ ^ j * b₀ * (g₀ ^ j)⁻¹)⁻¹ ∈ V₀ := by
       have h1 := V₀.inv_mem hj
       have : (g₀ ^ j * b₀ * (g₀ ^ j)⁻¹ * a⁻¹)⁻¹ = a * (g₀ ^ j * b₀ * (g₀ ^ j)⁻¹)⁻¹ := by group
@@ -81,7 +69,7 @@ variable [Finite G]
 
 theorem mem_normalizer_V₀ (cb : CaseB L A V₀ z) {x : G} (hxN : x ∈ normalizer (A : Set G))
     (hxL : x ∈ normalizer (L : Set G)) : x ∈ normalizer (V₀ : Set G) :=
-  mem_normalizer_of_conj_le (fun _ hc => conj_mem_V₀ cb hxN hxL hc)
+  mem_normalizer_of_forall (fun _ hc => conj_mem_V₀ cb hxN hxL hc)
 
 theorem conj_eq_of_ne_bot (cb : CaseB L A V₀ z)
     (hTI : ∀ g v : G, v ∈ V₀ → v ≠ 1 → g * v * g⁻¹ ∈ V₀ → g ∈ normalizer (L : Set G))
@@ -120,7 +108,7 @@ theorem fixed_imp (cb : CaseB L A V₀ z)
     refine mem_conjSub.mpr ⟨_, h2, ?_⟩
     group
   by_cases hBV : B ≤ V₀
-  · exact mem_normalizer_of_conj_le (fun c hc => hBV (mem_conjSub.mpr ⟨c, hc, rfl⟩))
+  · exact mem_normalizer_of_forall (fun c hc => hBV (mem_conjSub.mpr ⟨c, hc, rfl⟩))
   · exfalso
     have hBinf : ∀ w ∈ B, w ∈ V₀ → w = 1 := by
       intro w hwB hwV
@@ -189,11 +177,11 @@ theorem fixed_imp (cb : CaseB L A V₀ z)
       have h2 : w = x⁻¹ * (x * w * x⁻¹) * x := by group
       rw [h2, this]; group)
     obtain ⟨j, hj⟩ := htr _ hxuA hxuV _ hxwA hxwV
-    have hjB : g₀ ^ j * (x * u * x⁻¹) * (g₀ ^ j)⁻¹ ∈ B := pow_conj_mem hBinv j _ hxuB
+    have hjB : g₀ ^ j * (x * u * x⁻¹) * (g₀ ^ j)⁻¹ ∈ B := LocalAnalysis.WeakClosure81.OddCentral.pow_conj_mem' hBinv j _ hxuB
     have h1 := hBinf _ (B.mul_mem hjB (B.inv_mem hxwB)) hj
     have h2 : g₀ ^ j * (x * u * x⁻¹) * (g₀ ^ j)⁻¹ = x * w * x⁻¹ := mul_inv_eq_one.mp h1
     have hyjL : x⁻¹ * g₀ ^ j * x ∈ normalizer (L : Set G) := by
-      rw [← pow_conj_eq]; exact pow_mem hyL j
+      rw [← conj_pow_inv]; exact pow_mem hyL j
     have hweq : (x⁻¹ * g₀ ^ j * x) * u * (x⁻¹ * g₀ ^ j * x)⁻¹ = w := by
       calc (x⁻¹ * g₀ ^ j * x) * u * (x⁻¹ * g₀ ^ j * x)⁻¹
           = x⁻¹ * (g₀ ^ j * (x * u * x⁻¹) * (g₀ ^ j)⁻¹) * x := by group
@@ -225,7 +213,7 @@ theorem count_main (cb : CaseB L A V₀ z)
   have hΓle : Γ ≤ N₀' := by
     rw [Subgroup.zpowers_le]
     show (n₀ : G) ∈ normalizer (V₀ : Set G)
-    exact mem_normalizer_of_conj_le (fun c hc => by rw [cb.act_C g₀ hg₀ c hc]; exact hc)
+    exact mem_normalizer_of_forall (fun c hc => by rw [cb.act_C g₀ hg₀ c hc]; exact hc)
   have hfixed : MulAction.fixedPoints ↥Γ (↥N ⧸ N₀') = {QuotientGroup.mk 1} := by
     ext i
     constructor

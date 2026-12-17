@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecQ6WrPM
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -9,10 +11,6 @@ namespace CFSG.Quasithin.Vol2.Ch10.SecD
 namespace C10P06
 
 open Equiv
-
-theorem zmod_two_neg (x : ZMod 2) : -x = x := by
-  revert x
-  decide
 
 @[expose] def Mmod : AddSubgroup PMod where
   carrier := {p | ∃ a b, IsO a ∧ IsO b ∧ p = sumv a b}
@@ -28,7 +26,7 @@ theorem zmod_two_neg (x : ZMod 2) : -x = x := by
     refine ⟨a, b, ha, hb, ?_⟩
     funext i j
     simp only [Pi.neg_apply]
-    exact zmod_two_neg _
+    exact neg_zmod2 _
 
 theorem sumv_mem_Mmod {a b : Fin 5 → ZMod 2} (ha : IsO a) (hb : IsO b) : sumv a b ∈ Mmod :=
   ⟨a, b, ha, hb, rfl⟩
@@ -46,9 +44,9 @@ theorem sumv_mem_Mmod {a b : Fin 5 → ZMod 2} (ha : IsO a) (hb : IsO b) : sumv 
   neg_mem' := by
     rintro p ⟨hr, hc⟩
     refine ⟨fun i => ?_, fun j => ?_⟩
-    · calc ∑ x, (-p) i x = ∑ x, p i x := Finset.sum_congr rfl fun x _ => zmod_two_neg (p i x)
+    · calc ∑ x, (-p) i x = ∑ x, p i x := Finset.sum_congr rfl fun x _ => neg_zmod2 (p i x)
         _ = 0 := hr i
-    · calc ∑ x, (-p) x j = ∑ x, p x j := Finset.sum_congr rfl fun x _ => zmod_two_neg (p x j)
+    · calc ∑ x, (-p) x j = ∑ x, p x j := Finset.sum_congr rfl fun x _ => neg_zmod2 (p x j)
         _ = 0 := hc j
 
 theorem tens_mem_Nmod {a b : Fin 5 → ZMod 2} (ha : IsO a) (hb : IsO b) : tens a b ∈ Nmod := by

@@ -86,9 +86,9 @@ theorem l34abel_mem_sup {M : Subgroup G} {P : Sylow 3 G} {x : G} {J : Subgroup G
       ((r1sBar x J ⊔ reducedCentralizerOfJ x J).comap (QuotientGroup.mk' O)).map C.subtype := by
     refine sup_le (fun j hj => ?_) ?_
     · exact ⟨⟨j, hJ.le_centralizer hj.2⟩,
-        mem_sup_left ⟨⟨j, hJ.le_centralizer hj.2⟩, Subgroup.mem_subgroupOf.mpr hj.2, rfl⟩, rfl⟩
+        Subgroup.mem_sup_left ⟨⟨j, hJ.le_centralizer hj.2⟩, Subgroup.mem_subgroupOf.mpr hj.2, rfl⟩, rfl⟩
     · rw [zpowers_le]
-      exact ⟨⟨x, mem_centralizer_singleton_iff.mpr rfl⟩, mem_sup_right (l34abel_mk_self_mem x J),
+      exact ⟨⟨x, mem_centralizer_singleton_iff.mpr rfl⟩, Subgroup.mem_sup_right (l34abel_mk_self_mem x J),
         rfl⟩
   obtain ⟨c', hc'N, hc'c⟩ := hW (hΩ c hcP' hc3)
   have hcc : c' = c := Subtype.ext hc'c

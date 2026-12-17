@@ -4,6 +4,9 @@ public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec3.IntrThm32
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec3.IntrThm33aAux5
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Lemma213
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec3.IntrThm33aAux3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.SignalizerFunctorTheorem.McBride.Prelim.Semisimple
 
 public section
 
@@ -45,8 +48,8 @@ theorem mem_Y_of_commute (hP : (X₁, X₂) ∈ iPairsY A X Y) {W : Subgroup Γ}
         _ = w * (x * x₂ * x⁻¹ * x₂⁻¹) * w⁻¹ := by group
     rw [e]
     exact h2
-  rw [pair_secCenIn hP] at hmem
-  rw [← pair_inf hP]
+  rw [Thm32.secCen_of_mem_iPairsY hP] at hmem
+  rw [← Thm32.inf_eq_of_mem_iPairsY hP]
   exact Subgroup.mem_inf.mpr ⟨hmem, hx⟩
 
 theorem final_argument
@@ -60,8 +63,8 @@ theorem final_argument
   have hWK : W ≤ kOf X := hWB.trans inf_le_left
   have hWX₁ : W ≤ X₁ := hWB.trans inf_le_right
   have hXK : Admits X (kOf X) :=
-    Subgroup.le_normalizer.trans (Thm211.normalizer_le_normalizer_kOf X)
-  have hAK : Admits A (kOf X) := h.admits.trans (Thm211.normalizer_le_normalizer_kOf X)
+    Subgroup.le_normalizer.trans (Thm52Aux.normalizer_le_normalizer_kOf X)
+  have hAK : Admits A (kOf X) := h.admits.trans (Thm52Aux.normalizer_le_normalizer_kOf X)
   have hDAH : cenIn X (A : Set Γ) ⊔ A ≤ X₁ ⊔ cenIn X (A : Set Γ) ⊔ A :=
     sup_le dsub_le_H le_sup_right
   have hWDA : Admits (cenIn X (A : Set Γ) ⊔ A) W := hDAH.trans hWadm
@@ -95,12 +98,12 @@ theorem final_argument
     rwa [hθ] at this
   have hWA : Admits A W := le_sup_right.trans hWadm
   have hAk1 : Admits A (k1 X W) :=
-    Admits.inf hAK (hWA.trans (Thm211.normalizer_le_normalizer_centralizer W))
+    Admits.inf hAK (hWA.trans (normalizer_le_centralizer_normalizer W))
   have hk1X : k1 X W ≤ X := inf_le_left.trans hKX
   have hk1X₁ : k1 X W ⊓ X₁ ≤ X₂ := by
     have hH_k1 : Admits (X₁ ⊔ cenIn X (A : Set Γ) ⊔ A) (k1 X W) :=
       sup_le (sup_le ((pair_le hP).trans hXk1) (inf_le_left.trans hXk1)) hAk1
-    rcases chief_dichotomy (pair_chief hP) (hH_k1.inf (pair_admits_H hP)) inf_le_right with
+    rcases chief_dichotomy (Thm32.chief_of_mem_iPairsY hP) (hH_k1.inf (pair_admits_H hP)) inf_le_right with
       hle | heq
     · exact hle
     · refine (false_of_commute hP inf_le_right hWX₁ heq hWX ?_).elim
@@ -146,10 +149,10 @@ theorem main_case
     exact le_of_solvable hP inf_le_right (Admits.inf hHsol (pair_admits_H hP))
       (Thm211.isSolvable_of_le inf_le_left (isSolvable_sol X))
   have hXK : Admits X (kOf X) :=
-    Subgroup.le_normalizer.trans (Thm211.normalizer_le_normalizer_kOf X)
-  have hAK : Admits A (kOf X) := h.admits.trans (Thm211.normalizer_le_normalizer_kOf X)
+    Subgroup.le_normalizer.trans (Thm52Aux.normalizer_le_normalizer_kOf X)
+  have hAK : Admits A (kOf X) := h.admits.trans (Thm52Aux.normalizer_le_normalizer_kOf X)
   have hKX₁ : ¬ (kOf X ⊓ X₁ ≤ X₂) := fun hle =>
-    Thm211.kOf_ne_bot hsol hXne (key (kOf X) (kOf_le X) hXK hAK hle)
+    Lemma213.kOf_ne_bot hsol hXne (key (kOf X) (kOf_le X) hXK hAK hle)
   obtain ⟨W, hWB, hWperf, hWadm, hWX, hWinf⟩ := exists_perfect_sup h hsol hXne hP hX₂sol hKX₁
   have hY0 : Y = ⊥ := final_argument h hsol hXne hP hθ hWB hWperf hWadm hWX hWinf key
   apply hfail
@@ -166,7 +169,7 @@ theorem main_step
   · have hle : iThetaU A X Y ≤ X := iThetaU_le
     have hlt : iThetaU A X Y < X := lt_of_le_of_ne hle hθ
     have hDX' : cenIn X (A : Set Γ) ≤ iThetaU A X Y := dsub_le_iThetaU hP
-    have hcard : Nat.card ↥(iThetaU A X Y) < Nat.card ↥X := Thm211.card_lt_of_ne hle hθ
+    have hcard : Nat.card ↥(iThetaU A X Y) < Nat.card ↥X := card_lt_of_ne hle hθ
     have hnear : NearAsolvAction p A (iThetaU A X Y) :=
       Thm211.nearAsolvAction_of_le h hle (le_sup_right.trans admits_iThetaU)
     have hP' : (X₁, X₂) ∈ iPairsY A (iThetaU A X Y) Y := by

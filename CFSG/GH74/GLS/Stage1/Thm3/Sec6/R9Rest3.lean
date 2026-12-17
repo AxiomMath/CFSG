@@ -1,6 +1,13 @@
 module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.R9Rest2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -80,7 +87,7 @@ theorem A_mem (ha₀ : a₀ ∈ P ⊓ centralizer ({u₁} : Set G))
     (hgen : ∀ v ∈ P ⊓ centralizer ({u₁} : Set G), v ∈ zpowers a₀) {a : G}
     (ha : a ∈ (P ⊓ centralizer ({u₁} : Set G)) ⊔ zpowers (x * a₀ * x⁻¹)) :
     ∃ v ∈ P ⊓ centralizer ({u₁} : Set G), ∃ t ∈ zpowers (x * a₀ * x⁻¹), a = v * t :=
-  mem_sup_of_commute (fun v hv t ht => by
+  HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (fun v hv t ht => by
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 ht
     exact c.V₁_comm_gpow ha₀ hgen hv k) ha
 
@@ -90,7 +97,7 @@ theorem A_comm_V (ha₀ : a₀ ∈ P ⊓ centralizer ({u₁} : Set G))
     (hv : v ∈ P ⊓ centralizer ({u₁} : Set G)) : a * v = v * a := by
   obtain ⟨v', hv', t, ht, rfl⟩ := c.A_mem ha₀ hgen ha
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 ht
-  have h1 : v' * v = v * v' := comm_of_cyclic c.V₁_cyc hv' hv
+  have h1 : v' * v = v * v' := mul_comm_of_isCyclic c.V₁_cyc hv' hv
   have h2 := c.V₁_comm_gpow ha₀ hgen hv k
   calc v' * (x * a₀ * x⁻¹) ^ k * v = v' * ((x * a₀ * x⁻¹) ^ k * v) := by group
     _ = v' * (v * (x * a₀ * x⁻¹) ^ k) := by rw [← h2]
@@ -123,7 +130,7 @@ theorem A_card (ha₀ : a₀ ∈ P ⊓ centralizer ({u₁} : Set G))
     intro a ha b hb
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
     exact c.V₁_comm_gpow ha₀ hgen ha k
-  have h := card_sup_mul_card_inf (le_normalizer_of_commute hcomm)
+  have h := card_sup_mul_card_inf (le_normalizer_of_elementwise_commute hcomm)
   have hinf : (P ⊓ centralizer ({u₁} : Set G)) ⊓ zpowers (x * a₀ * x⁻¹) = ⊥ := by
     rw [eq_bot_iff]
     intro a ha
@@ -140,19 +147,19 @@ theorem card_P_eq : Nat.card ↥P = 2 * Nat.card ↥(P ⊓ centralizer ({u₁} :
 
 theorem card_R : Nat.card ↥(P ⊔ Q) * 2 = Nat.card ↥P * Nat.card ↥Q := by
   have h := card_sup_mul_card_inf (A := P) (B := Q)
-    (le_normalizer_of_commute (fun a ha b hb => c.cfg.PQ_comm a ha b hb))
+    (le_normalizer_of_elementwise_commute (fun a ha b hb => c.cfg.PQ_comm a ha b hb))
   have hinf : P ⊓ Q = zpowers z := by
     ext y
     constructor
     · intro hy
-      exact (mem_zpowers_of_sq c.hz2).2 (c.cfg.PQ_inf y hy.1 hy.2)
+      exact (mem_zpowers_iff_of_mul_self c.hz2).2 (c.cfg.PQ_inf y hy.1 hy.2)
     · intro hy
-      rcases (mem_zpowers_of_sq c.hz2).1 hy with rfl | rfl
+      rcases (mem_zpowers_iff_of_mul_self c.hz2).1 hy with rfl | rfl
       · exact ⟨one_mem _, one_mem _⟩
       · exact ⟨c.cfg.z_P, c.cfg.z_Q⟩
   have hcard : Nat.card ↥(P ⊓ Q) = 2 := by
     rw [hinf, Nat.card_zpowers]
-    exact orderOf_two_of_sq_one c.hz2 c.hz1
+    exact OddStandard.Solomon75.sca_orderOf_two c.hz2 c.hz1
   rw [hcard] at h
   exact h
 

@@ -6,6 +6,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PerfectImageNormalOdd
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CommutatorCentralDecomposition
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ComponentLayerPerfect
 import Mathlib.Tactic
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 namespace CFSG
 end CFSG
@@ -82,7 +83,7 @@ public theorem secondCase_a7_normalizer_layer_eq_component
   let Ebar : Subgroup (N ⧸ O) := EN.map q
   let eEN : EN ≃* E := Subgroup.subgroupOfEquivOfLe hEleN
   have hENq : IsQuasisimple EN :=
-    isQuasisimple_mulEquiv_local eEN.symm hEqE
+    isQuasisimple_mulEquiv eEN.symm hEqE
   have hENcenterA7 : Nonempty
       (EN ⧸ Subgroup.center EN ≃* alternatingGroup (Fin 7)) :=
     central_quotient_of_mulEquiv eEN.symm hEcenterA7
@@ -104,7 +105,7 @@ public theorem secondCase_a7_normalizer_layer_eq_component
   let Oamb : Subgroup G := O.map N.subtype
   have hOamb_le_N : Oamb ≤ N := Subgroup.map_subtype_le O
   have hOamb_solvable : Group.IsSolvable Oamb :=
-    isSolvable_of_mulEquiv
+    BenderSuzuki.External.hkt_isSolvable_of_mulEquiv
       (Subgroup.equivMapOfInjective O N.subtype N.subtype_injective)
   have hOamb_normal : IsNormalIn Oamb N := by
     refine ⟨hOamb_le_N, ?_⟩
@@ -116,7 +117,7 @@ public theorem secondCase_a7_normalizer_layer_eq_component
           o0 ho0 ⟨n, hn⟩, rfl⟩
   have hL_norm_Oamb : L ≤ Subgroup.normalizer (Oamb : Set G) :=
     (componentLayerOf_isNormalIn N).1.trans
-      (le_normalizer_of_isNormalIn hOamb_normal)
+      (le_normalizer_of_isNormalIn_local hOamb_normal)
   have hcomm_LO : ⁅L, Oamb⁆ = ⊥ :=
     componentLayerOf_centralizes_solvable_of_le_normalizer
       N Oamb hOamb_le_N hOamb_solvable hL_norm_Oamb

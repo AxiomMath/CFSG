@@ -10,42 +10,17 @@ open Subgroup
 
 variable {G : Type*} [Group G]
 
-theorem mem_conjugate_iff {H : Subgroup G} {g x : G} : x ∈ conjugate H g ↔ g * x * g⁻¹ ∈ H := by
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    change g * (g⁻¹ * y * g⁻¹⁻¹) * g⁻¹ ∈ H
-    rwa [show g * (g⁻¹ * y * g⁻¹⁻¹) * g⁻¹ = y by group]
-  · intro hx
-    refine ⟨g * x * g⁻¹, hx, ?_⟩
-    change g⁻¹ * (g * x * g⁻¹) * g⁻¹⁻¹ = x
-    group
-
 theorem conjugate_mul (H : Subgroup G) (a b : G) :
     conjugate H (a * b) = conjugate (conjugate H a) b := by
   ext x
-  rw [mem_conjugate_iff, mem_conjugate_iff, mem_conjugate_iff]
+  rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
   rw [show a * b * x * (a * b)⁻¹ = a * (b * x * b⁻¹) * a⁻¹ by group]
-
-theorem conjugate_one (H : Subgroup G) : conjugate H 1 = H := by
-  ext x
-  rw [mem_conjugate_iff, one_mul, inv_one, mul_one]
-
-theorem conjugate_of_mem_normalizer {H : Subgroup G} {a : G}
-    (ha : a ∈ normalizer (H : Set G)) : conjugate H a = H := by
-  ext x
-  rw [mem_conjugate_iff]
-  exact ((mem_normalizer_iff.1 ha x).symm)
-
-theorem conj_mem_conjugate {H : Subgroup G} {x : G} (hx : x ∈ H) (g : G) :
-    g⁻¹ * x * g ∈ conjugate H g := by
-  rw [mem_conjugate_iff]
-  rwa [show g * (g⁻¹ * x * g) * g⁻¹ = x by group]
 
 theorem exists_centralizer_conjugate_eq {V N : Subgroup G} (hN : N ≤ normalizer (V : Set G))
     (htrans : ∀ x ∈ V, x ≠ 1 → ∀ y ∈ V, y ≠ 1 → ∃ n ∈ N, n⁻¹ * x * n = y) {z : G}
     (hzV : z ∈ V) (hz1 : z ≠ 1) {g : G} (hzg : z ∈ conjugate V g) :
     ∃ h ∈ centralizer ({z} : Set G), conjugate V h = conjugate V g := by
-  have hgz : g * z * g⁻¹ ∈ V := mem_conjugate_iff.1 hzg
+  have hgz : g * z * g⁻¹ ∈ V := GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 hzg
   have hgz1 : g * z * g⁻¹ ≠ 1 := fun h => hz1 (by
     rw [show z = g⁻¹ * (g * z * g⁻¹) * g by group, h]
     group)
@@ -72,21 +47,21 @@ theorem element_centralizer_orbit_commuting_propagation {V N : Subgroup G}
       obtain ⟨h, hh, hhg⟩ := exists_centralizer_conjugate_eq hN htrans hzV hz1 hzg
       exact ⟨h, hh, hhg.symm⟩
     · rintro ⟨h, hh, rfl⟩
-      refine ⟨h, mem_conjugate_iff.2 ?_, rfl⟩
+      refine ⟨h, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.2 ?_, rfl⟩
       rw [(mem_centralizer_singleton_iff.1 hh), mul_inv_cancel_right]
       exact hzV
   obtain ⟨⟨a, haV, hag⟩, ha1⟩ := (ne_bot_iff_exists_ne_one).1 hg
   have ha1' : a ≠ 1 := fun h => ha1 (Subtype.ext h)
   obtain ⟨n, hn, hnz⟩ := htrans a haV ha1' z hzV hz1
   have hzgn : z ∈ conjugate V (g * n) := by
-    rw [mem_conjugate_iff, ← hnz]
-    have h1 := mem_conjugate_iff.1 hag
+    rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, ← hnz]
+    have h1 := GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 hag
     rwa [show g * n * (n⁻¹ * a * n) * (g * n)⁻¹ = g * a * g⁻¹ by group]
   obtain ⟨h, hh, hhg⟩ := exists_centralizer_conjugate_eq hN htrans hzV hz1 hzgn
   have hVJ : V ≤ ⨆ h ∈ centralizer ({z} : Set G), conjugate V h := by
     refine le_trans ?_ (le_iSup₂ (f := fun h (_ : h ∈ centralizer ({z} : Set G)) =>
       conjugate V h) 1 (one_mem _))
-    rw [conjugate_one]
+    rw [ComponentClassification.LiteratureLocal.conjugate_one']
   have hVhJ : conjugate V h ≤ ⨆ h ∈ centralizer ({z} : Set G), conjugate V h :=
     le_iSup₂ (f := fun h (_ : h ∈ centralizer ({z} : Set G)) => conjugate V h) h hh
   rw [commutator_eq_bot_iff_le_centralizer]
@@ -98,17 +73,11 @@ theorem element_centralizer_orbit_commuting_propagation {V N : Subgroup G}
     rwa [inv_inv] at h1
   have hw' : n⁻¹ * w * n ∈ conjugate V h := by
     rw [hhg, conjugate_mul]
-    exact conj_mem_conjugate hw n
+    exact LocalAnalysis.GorensteinLyons.mem_conjugate_of_mem_wc hw n
   have hc := hJ _ (hVhJ hw') _ (hVJ hv')
   calc w * v = n * ((n⁻¹ * w * n) * (n⁻¹ * v * n)) * n⁻¹ := by group
     _ = n * ((n⁻¹ * v * n) * (n⁻¹ * w * n)) * n⁻¹ := by rw [hc]
     _ = v * w := by group
-
-theorem mem_normalizer_of_conjugate_eq {Z : Subgroup G} {h : G} (hh : conjugate Z h = Z) :
-    h ∈ normalizer (Z : Set G) := by
-  rw [mem_normalizer_iff]
-  intro x
-  rw [← mem_conjugate_iff, hh]
 
 theorem exists_normalizer_conjugate_eq {p : ℕ} {V Z : Subgroup G} (hZV : Z ≤ V)
     (hZp : Nat.card Z = p)
@@ -118,15 +87,15 @@ theorem exists_normalizer_conjugate_eq {p : ℕ} {V Z : Subgroup G} (hZV : Z ≤
     ∃ h ∈ normalizer (Z : Set G), conjugate V h = conjugate V g := by
   have hZg' : conjugate Z g⁻¹ ≤ V := by
     intro x hx
-    rw [mem_conjugate_iff, inv_inv] at hx
+    rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, inv_inv] at hx
     have h1 := hZg hx
-    rw [mem_conjugate_iff] at h1
+    rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv] at h1
     rwa [show g * (g⁻¹ * x * g) * g⁻¹ = x by group] at h1
   have hZg'p : Nat.card (conjugate Z g⁻¹) = p := by
     rw [conjugate, card_map_of_injective (MulAut.conj g⁻¹⁻¹).injective, hZp]
   obtain ⟨a, ha, haZ⟩ := htrans Z hZV hZp _ hZg' hZg'p
-  refine ⟨a * g, mem_normalizer_of_conjugate_eq ?_, ?_⟩
-  · rw [conjugate_mul, haZ, ← conjugate_mul, inv_mul_cancel, conjugate_one]
+  refine ⟨a * g, LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq ?_, ?_⟩
+  · rw [conjugate_mul, haZ, ← conjugate_mul, inv_mul_cancel, ComponentClassification.LiteratureLocal.conjugate_one']
   · rw [conjugate_mul, conjugate_of_mem_normalizer ha]
 
 theorem linear_line_normalizer_conjugate_fusion {p : ℕ} [hp : Fact p.Prime] {V : Subgroup G}
@@ -153,13 +122,13 @@ theorem linear_line_normalizer_conjugate_fusion {p : ℕ} [hp : Fact p.Prime] {V
   have hVp : ∀ x ∈ V, x ^ p = 1 := fun x hx => elemPow_eq_one_of_isElementaryAbelian x hx
   have hcab : ∀ g : G, ∀ x ∈ conjugate V g, ∀ y ∈ conjugate V g, x * y = y * x := by
     intro g x hx y hy
-    have h1 := hVab _ (mem_conjugate_iff.1 hx) _ (mem_conjugate_iff.1 hy)
+    have h1 := hVab _ (GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 hx) _ (GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 hy)
     calc x * y = g⁻¹ * ((g * x * g⁻¹) * (g * y * g⁻¹)) * g := by group
       _ = g⁻¹ * ((g * y * g⁻¹) * (g * x * g⁻¹)) * g := by rw [h1]
       _ = y * x := by group
   have hcp : ∀ g : G, ∀ x ∈ conjugate V g, x ^ p = 1 := by
     intro g x hx
-    have h1 := hVp _ (mem_conjugate_iff.1 hx)
+    have h1 := hVp _ (GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 hx)
     rw [show g * x * g⁻¹ = (MulAut.conj g) x from rfl, ← map_pow] at h1
     exact (MulAut.conj g).injective (h1.trans (map_one _).symm)
   have horbit : ∀ Z : Subgroup G, Z ≤ V → Nat.card Z = p →
@@ -172,7 +141,7 @@ theorem linear_line_normalizer_conjugate_fusion {p : ℕ} [hp : Fact p.Prime] {V
       obtain ⟨h, hh, hhg⟩ := exists_normalizer_conjugate_eq hZV hZp htrans hZg
       exact ⟨h, hh, hhg.symm⟩
     · rintro ⟨h, hh, rfl⟩
-      refine ⟨h, fun x hx => mem_conjugate_iff.2 (hZV ((mem_normalizer_iff.1 hh x).1 hx)), rfl⟩
+      refine ⟨h, fun x hx => GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.2 (hZV ((mem_normalizer_iff.1 hh x).1 hx)), rfl⟩
   have hle : ∀ Z : Subgroup G, Z ≤ V → Nat.card Z = p → ∀ g : G, Z ≤ conjugate V g →
       conjugate V g ≤ ⨆ h ∈ normalizer (Z : Set G), conjugate V h := by
     intro Z hZV hZp g hZg
@@ -182,7 +151,7 @@ theorem linear_line_normalizer_conjugate_fusion {p : ℕ} [hp : Fact p.Prime] {V
   have hVJ : ∀ Z : Subgroup G, V ≤ ⨆ h ∈ normalizer (Z : Set G), conjugate V h := fun Z => by
     refine le_trans ?_ (le_iSup₂ (f := fun h (_ : h ∈ normalizer (Z : Set G)) =>
       conjugate V h) 1 (one_mem _))
-    rw [conjugate_one]
+    rw [ComponentClassification.LiteratureLocal.conjugate_one']
   refine ⟨fun Z hZV hZp => ⟨horbit Z hZV hZp, hle Z hZV hZp⟩, fun hJ g hg => ?_,
     fun Z hZV hZp hJ => ?_⟩
   ·
@@ -218,7 +187,7 @@ theorem linear_line_normalizer_conjugate_fusion {p : ℕ} [hp : Fact p.Prime] {V
       rw [mem_centralizer_iff]
       intro z hz
       have hzh : z ∈ conjugate V h :=
-        mem_conjugate_iff.2 (hZV ((mem_normalizer_iff.1 hh z).1 hz))
+        GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.2 (hZV ((mem_normalizer_iff.1 hh z).1 hz))
       exact hcab h z hzh x hx
     ·
       have hmapJ : ∀ x ∈ normalizer (Z : Set G), ∀ y ∈ J, x * y * x⁻¹ ∈ J := by
@@ -227,9 +196,9 @@ theorem linear_line_normalizer_conjugate_fusion {p : ℕ} [hp : Fact p.Prime] {V
           refine iSup₂_le fun h hh w hw => ?_
           show x * w * x⁻¹ ∈ J
           have hmem : x * w * x⁻¹ ∈ conjugate V (h * x⁻¹) := by
-            rw [mem_conjugate_iff]
+            rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
             rwa [show h * x⁻¹ * (x * w * x⁻¹) * (h * x⁻¹)⁻¹ = h * w * h⁻¹ by group,
-              ← mem_conjugate_iff]
+              ← GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
           exact le_iSup₂ (f := fun h (_ : h ∈ normalizer (Z : Set G)) => conjugate V h)
             (h * x⁻¹) (mul_mem hh (inv_mem hx)) hmem
         exact hle' hy

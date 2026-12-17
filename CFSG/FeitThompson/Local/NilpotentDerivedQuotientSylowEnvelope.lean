@@ -5,6 +5,8 @@ import CFSG.FeitThompson.Foundations.CharacteristicSubgroupInvariance
 import CFSG.FeitThompson.Foundations.HallImageQuotient
 import CFSG.FeitThompson.Foundations.NilpotentSylowNormalCharacteristic
 import CFSG.FeitThompson.Local.PiCoreLargestNormalSubgroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 namespace CFSG.FeitThompson
 
@@ -17,17 +19,12 @@ open Pointwise Subgroup
 
 variable {X : Type*} [Group X] {p : ℕ}
 
-theorem map_mk'_commutator (D : Subgroup X) [D.Normal] :
-    (commutator X).map (QuotientGroup.mk' D) = commutator (X ⧸ D) := by
-  rw [map_commutator_eq, MonoidHom.range_eq_top_of_surjective _ (QuotientGroup.mk'_surjective D),
-    commutator_def]
-
 noncomputable def commutatorQuotientEquiv (D : Subgroup X) [D.Normal] (hD : D ≤ commutator X) :
     (↥(commutator X) ⧸ D.subgroupOf (commutator X)) ≃* ↥(commutator (X ⧸ D)) :=
   (QuotientGroup.quotientMulEquivOfEq (M := D.subgroupOf (commutator X))
       (by rw [inf_eq_left.mpr hD])).trans
     ((quotientInfEquivMapMk' (commutator X) D).trans
-      (MulEquiv.subgroupCongr (map_mk'_commutator D)))
+      (MulEquiv.subgroupCongr (map_commutator_mk D)))
 
 theorem isNilpotent_commutator_quotient_iff (D : Subgroup X) [D.Normal] (hD : D ≤ commutator X) :
     Group.IsNilpotent (↥(commutator X) ⧸ D.subgroupOf (commutator X)) ↔
@@ -46,7 +43,7 @@ theorem normal_sup_sylow (D : Subgroup X) [D.Normal] (hD : D ≤ commutator X)
   have hTcoe : (T : Subgroup (X ⧸ D)) = (S : Subgroup X).map (QuotientGroup.mk' D) :=
     Sylow.coe_mapSurjective _ _
   have hle : (T : Subgroup (X ⧸ D)) ≤ commutator (X ⧸ D) := by
-    rw [hTcoe, ← map_mk'_commutator D]
+    rw [hTcoe, ← map_commutator_mk D]
     exact Subgroup.map_mono hS
   have hchar : ((T : Subgroup (X ⧸ D)).subgroupOf (commutator (X ⧸ D))).Characteristic := by
     have h := sylow_characteristic_of_isNilpotent (T.subtype hle)

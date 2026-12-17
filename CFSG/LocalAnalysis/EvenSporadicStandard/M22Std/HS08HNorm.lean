@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.HS08HBasic
 public import Certificates.Certificate26880
 public import Certificates.Certificate26881
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -65,7 +66,7 @@ theorem card_dSub : Nat.card dSub = 3840 := by
 
 theorem dSub_le_normalizer : dSub ≤ Subgroup.normalizer (jSub : Set (MulAut (Carrier .M22))) := by
   refine (Subgroup.closure_le _).2 fun g hg => ?_
-  refine mem_normalizer_of_conj_mem jSub g fun x hx => ?_
+  refine mem_normalizer_of_conj_mem' jSub g fun x hx => ?_
   have hgt : autTab g ∈ dGens := by
     rw [← map_autTab_dGensA]
     exact List.mem_map_of_mem hg

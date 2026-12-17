@@ -93,26 +93,6 @@ theorem compNormal_primeFormConjHom_of_not_dvd (h : UnitaryFieldData ℓ f K) {p
     obtain ⟨a, ha⟩ := exists_good_block_of_component hq A hxdef H T hT
     exact ⟨a, ha⟩
 
-private theorem fixSubgroup_primeFormFieldSU_eq_range_subfieldSU (h : UnitaryFieldData ℓ f K)
-    {e : ℕ} {σ : K ≃+* K} (h₀ : UnitaryFieldData ℓ e (fixSubfield σ))
-    (hbar : ∀ c : fixSubfield σ, (h₀.bar c : K) = h.bar c)
-    (hC : IsPrimeFormGram (1 : GL (Fin n) K)) :
-    fixSubgroup (primeFormFieldSU h hC σ) = (subfieldSU h h₀ hbar n).range := by
-  ext x
-  rw [mem_fixSubgroup]
-  constructor
-  · intro hx
-    have hx' : glAut σ (x : GL (Fin n) K) = x := congrArg Subtype.val hx
-    obtain ⟨g₀, hg₀⟩ := exists_subfieldGL_eq_of_fixed n hx'
-    have hg₀S := mem_gramSU_of_subfieldGL h n h₀ hbar (hg₀ ▸ x.2)
-    exact ⟨⟨g₀, hg₀S⟩, Subtype.ext hg₀⟩
-  · rintro ⟨y, rfl⟩
-    refine Subtype.ext (Units.ext (Matrix.ext fun i j => ?_))
-    change σ ((((y : GL (Fin n) (fixSubfield σ)) : Matrix (Fin n) (Fin n) (fixSubfield σ)) i j :
-      fixSubfield σ) : K) = (((y : GL (Fin n) (fixSubfield σ)) :
-        Matrix (Fin n) (Fin n) (fixSubfield σ)) i j : K)
-    exact (((y : GL (Fin n) (fixSubfield σ)) : Matrix (Fin n) (Fin n) (fixSubfield σ)) i j).2
-
 private theorem isQuasisimple_fixSubgroup_primeFormFieldSU (h : UnitaryFieldData ℓ f K)
     (hn : 3 ≤ n) (hC : IsPrimeFormGram (1 : GL (Fin n) K)) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     {σ : K ≃+* K} (hσ : orderOf σ = p) (hq₀ : ¬ (n = 3 ∧ ℓ ^ (f / p) = 2)) :
@@ -128,7 +108,7 @@ private theorem isQuasisimple_fixSubgroup_primeFormFieldSU (h : UnitaryFieldData
       ↥(fixSubgroup (primeFormFieldSU h hC σ)) :=
     ((MulEquiv.subgroupCongr (unitarySU_eq_gramSU h₀ n)).trans
       (MonoidHom.ofInjective (subfieldSU_injective h h₀ hbar n))).trans
-      (MulEquiv.subgroupCongr (fixSubgroup_primeFormFieldSU_eq_range_subfieldSU h h₀ hbar hC).symm)
+      (MulEquiv.subgroupCongr (HardMathSupport.Solomon.Coordinator.LieComp.fixSubgroup_primeFormFieldSU_eq_range h h₀ hbar hC).symm)
   exact CFSG.LocalCores.isQuasisimple_of_mulEquiv e
     (CFSG.LieType.Universal.Unitary.isQuasisimple_statedSU_of_card hcard hn
       (fun heq => hq₀ ⟨(Prod.mk.inj heq).1, (Prod.mk.inj heq).2⟩)).1

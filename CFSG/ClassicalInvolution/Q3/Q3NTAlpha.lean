@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Q3NTLemmaD
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -41,8 +43,8 @@ theorem alphaCent3Under_of_frameCent3Under {P : ∀ {G : Type} [Group G], Subgro
   obtain ⟨A, hA⟩ := h G hnab K z hz hBelow h3 h4 hΔ hP K₁ L z₁ w hK₁ hL hz₁ hw hne hLz
   have hzw : z₁ * w = w * z₁ := (Subgroup.mem_centralizer_singleton_iff.mp (hLz hw.mem)).symm
   have hcard : Nat.card (Subgroup.closure ({z₁, w} : Set G)) = 4 :=
-    card_closure_pair_eq_four (Q3NT.mul_self_eq_one_of_orderOf_eq_two hz₁.orderOf_eq_two)
-      (Q3NT.mul_self_eq_one_of_orderOf_eq_two hw.orderOf_eq_two) hz₁.ne_one hw.ne_one hne hzw
+    card_closure_pair_eq_four (Wreathed.CompatibleFamilies.sq_eq_one_of_orderOf hz₁.orderOf_eq_two)
+      (Wreathed.CompatibleFamilies.sq_eq_one_of_orderOf hw.orderOf_eq_two) hz₁.ne_one hw.ne_one hne hzw
   exact hA.alphaCore_eq_bot hnab ⟨hA.pair_le, by rw [hcard]; norm_num⟩
 
 end Statement
@@ -50,19 +52,6 @@ end Statement
 section Pair
 
 variable {G : Type} [Group G]
-
-theorem Q3NT.le_centralizer_closure_pair {K : Subgroup G} {x y : G}
-    (hx : K ≤ Subgroup.centralizer ({x} : Set G)) (hy : K ≤ Subgroup.centralizer ({y} : Set G)) :
-    K ≤ Subgroup.centralizer (Subgroup.closure ({x, y} : Set G) : Set G) := by
-  rw [Subgroup.centralizer_closure]
-  intro k hk
-  rw [Subgroup.mem_centralizer_iff]
-  intro t ht
-  rcases ht with rfl | ht
-  · exact (Subgroup.mem_centralizer_singleton_iff.mp (hx hk)).symm
-  · rw [Set.mem_singleton_iff] at ht
-    subst ht
-    exact (Subgroup.mem_centralizer_singleton_iff.mp (hy hk)).symm
 
 theorem member_centralizes_oddCore_of_pair [Finite G] [IsSimpleGroup G]
     (hnab : ∃ a b : G, a * b ≠ b * a) {Ω : Set (Subgroup G)} (hΩ : ConjInvariant Ω)
@@ -79,10 +68,10 @@ theorem member_centralizes_oddCore_of_pair [Finite G] [IsSimpleGroup G]
     refine Theorem5.isElemAbelian_closure_of_commuting_involutions ?_ ?_
     · intro s hs
       rcases hs with rfl | hs
-      · exact Q3NT.mul_self_eq_one_of_orderOf_eq_two hz₁.orderOf_eq_two
+      · exact Wreathed.CompatibleFamilies.sq_eq_one_of_orderOf hz₁.orderOf_eq_two
       · rw [Set.mem_singleton_iff] at hs
         subst hs
-        exact Q3NT.mul_self_eq_one_of_orderOf_eq_two hw
+        exact Wreathed.CompatibleFamilies.sq_eq_one_of_orderOf hw
     · intro s hs t ht
       rcases hs with rfl | hs <;> rcases ht with rfl | ht
       · rfl
@@ -97,10 +86,10 @@ theorem member_centralizes_oddCore_of_pair [Finite G] [IsSimpleGroup G]
         rfl
   refine le_centralizer_involutionOddCore_of_alpha hΩ hO hFab hnc hα
     (Subgroup.subset_closure (by simp)) hz₁.ne_one hLΩ hLz
-    (Q3NT.le_centralizer_closure_pair hLz hLw) ?_
+    (le_centralizer_closure_pair hLz hLw) ?_
   intro b hb _ _
   have hK₁b : K₁ ≤ Subgroup.centralizer ({b} : Set G) :=
-    (Q3NT.le_centralizer_closure_pair (isSubnormal_le hz₁.subnormal) hK₁w).trans
+    (le_centralizer_closure_pair (IsSubnormal.le hz₁.subnormal) hK₁w).trans
       (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hb))
   exact le_centralizingLayer (L := K₁) ⟨hK₁, hK₁b⟩ hz₁.mem
 
@@ -186,7 +175,7 @@ theorem setup3_of_alphaCent3Under {P : ∀ {G : Type} [Group G], Subgroup G → 
       obtain ⟨g, hg, rfl⟩ := exists_conj_centralizer_of_involution_eq hz he.mem₁ hLΩ he.cls₁ hw
       exact le_centralizer_oddCore_of_conj_centralizer hg
         (member_centralizes_oddCore_of_edge hnab hΩ.conjInvariant hO he hα₁ he.mem₁
-          (isSubnormal_le he.cls₁.subnormal) he.le_centralizer_right)
+          (IsSubnormal.le he.cls₁.subnormal) he.le_centralizer_right)
     ·
       have hαw : alphaCore (Subgroup.closure ({z₁, w} : Set G)) = ⊥ :=
         h G hnab K z hz hBelow h3 h4 hΔ hP K₁ L z₁ w he.mem₁ hLΩ he.cls₁ hw (Ne.symm hwz1) hLz
@@ -194,7 +183,7 @@ theorem setup3_of_alphaCent3Under {P : ∀ {G : Type} [Group G], Subgroup G → 
         le_centralizer_of_alphaCore_eq_bot3 hMFZ hnab hΩ.conjInvariant hIH he.mem₁ hLΩ he.cls₁
           hw (Ne.symm hwz1) hLz hαw
       exact member_centralizes_oddCore_of_pair hnab hΩ.conjInvariant hO he.mem₁ he.cls₁
-        hw.orderOf_eq_two hwz hK₁w hαw hLΩ hLz (isSubnormal_le hw.subnormal)
+        hw.orderOf_eq_two hwz hK₁w hαw hLΩ hLz (IsSubnormal.le hw.subnormal)
   obtain ⟨g, -, hg⟩ := conjClass3_involution hz he.mem₁ he.cls₁
   have h := RouteD.Gaps.localOddCentral_conj hΩ.conjInvariant g⁻¹ z₁ hP1
   rwa [hg, show g⁻¹ * (g * z * g⁻¹) * g⁻¹⁻¹ = z by group] at h

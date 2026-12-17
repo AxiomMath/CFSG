@@ -50,7 +50,7 @@ theorem false_of
   have hinf : (W ⊓ R) ⊓ conjSubgroup x (W ⊓ R) = ⊥ := by
     rw [eq_bot_iff]
     calc (W ⊓ R) ⊓ conjSubgroup x (W ⊓ R) ≤ R ⊓ conjSubgroup x R :=
-          inf_le_inf inf_le_right (conjSubgroup_mono inf_le_right)
+          inf_le_inf inf_le_right (RankThree.GF2n.Stroth80.aux_conj_mono inf_le_right)
       _ = ⊥ := D.inf_conj_R
       _ ≤ ⊥ := le_rfl
   have hΦ₁ : ∀ h ∈ W ⊓ R, h * h ∈ Z := fun h hh => D.sq_mem_Z hh.1

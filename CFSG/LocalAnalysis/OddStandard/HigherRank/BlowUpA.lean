@@ -25,7 +25,7 @@ theorem blowUpAFalse
   have hOdd : ∀ y : X, orderOf y = 2 → pPrimeCore 2 ↥(centralizer ({y} : Set X)) = ⊥ :=
     fun y hy => by
       have h := hbal y hy
-      rwa [Sporadic.ONOddCore.oddCore_eq_pPrimeCore] at h
+      rwa [BMCase.gmat_oddCore_eq_pPrimeCore_two] at h
   have h3M : 3 ≤ pRank 2 ↥M :=
     GrSLit.GrS5.three_le_pRank_of_l34 (isL34Quotient_iff_lieModel_fusionZStar.mp hML)
   have h3X : 3 ≤ pRank 2 X := h3M.trans (GH74.GLS.Bg.pRank_subgroup_le one_lt_two M)
@@ -54,7 +54,7 @@ theorem blowUpAFalse
   have hKq := GH74.Generic.BProg.IsTerminalPair.isQuasisimple hTP
   have hO : pPrimeCore 2 ↥K ≠ ⊤ := by
     intro htop
-    have hodd := odd_card_pPrimeCore ↥K
+    have hodd := EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore ↥K
     rw [htop, Subgroup.card_top] at hodd
     exact (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr hTP.2.2.1)
   have hLie : Blueprint.LieModel (↥K ⧸ center ↥K) .PSL 3 2 2 :=

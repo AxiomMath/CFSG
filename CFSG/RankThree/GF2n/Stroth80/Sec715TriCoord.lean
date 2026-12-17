@@ -27,7 +27,7 @@ theorem range_eq_map_symm (e : S ≃ₗ[K] (Fin 4 ⊕ Fin 4 → K)) (eV : V ≃�
   · rintro ⟨w, ⟨o, rfl⟩, rfl⟩
     refine ⟨e.symm (l⁻¹ • o), ?_⟩
     apply eV.injective
-    rw [h, LinearEquiv.apply_symm_apply, map_smul, smul_inv_smul₀ hl, LinearEquiv.coe_coe,
+    rw [h, LinearEquiv.apply_symm_apply, map_smul, smul_inv_smul₀ hl, LinearEquiv.coe_toLinearMap,
       LinearEquiv.apply_symm_apply]
 
 theorem ker_eq_comap (e : S ≃ₗ[K] (Fin 4 ⊕ Fin 4 → K)) (eV : V ≃ₗ[K] (Fin 4 ⊕ Fin 4 → K))
@@ -35,7 +35,7 @@ theorem ker_eq_comap (e : S ≃ₗ[K] (Fin 4 ⊕ Fin 4 → K)) (eV : V ≃ₗ[K]
     (h : ∀ s, eV (φ s) = l • ψ (e s)) :
     LinearMap.ker φ = (LinearMap.ker ψ).comap (e : S →ₗ[K] _) := by
   ext s
-  simp only [LinearMap.mem_ker, Submodule.mem_comap, LinearEquiv.coe_coe]
+  simp only [LinearMap.mem_ker, Submodule.mem_comap, LinearEquiv.coe_toLinearMap]
   constructor
   · intro h0
     have := h s
@@ -193,7 +193,7 @@ omit [CharP K 2] in
 theorem polar_octQuad_comp {S : Type*} [AddCommGroup S] [Module K S] (e : S ≃ₗ[K] Oct K)
     (x y : S) : QuadraticMap.polar ((octQuad K).comp (e : S →ₗ[K] Oct K)) x y =
       octPolar (e x) (e y) := by
-  simp only [QuadraticMap.polar, QuadraticMap.comp_apply, LinearEquiv.coe_coe, map_add,
+  simp only [QuadraticMap.polar, QuadraticMap.comp_apply, LinearEquiv.coe_toLinearMap, map_add,
     octQuad_apply, octPolar]
 
 omit [CharP K 2] in
@@ -377,7 +377,7 @@ theorem clauses_of_coord {G : Type*} [Group G] {K : Type} [Field K] [Finite K] [
     have hB : β.compr₂ (LinearEquiv.funCongrLeft K K P.σ).toLinearMap =
         l • (octMulBil.compl₁₂ (hNX.equiv P.X).toLinearMap (hNY.equiv P.Y).toLinearMap) :=
       LinearMap.ext_basis (hNX.basis P.X) (hNY.basis P.Y) fun m n => by
-        simp only [LinearMap.compr₂_apply, LinearEquiv.coe_coe, LinearMap.smul_apply,
+        simp only [LinearMap.compr₂_apply, LinearEquiv.coe_toLinearMap, LinearMap.smul_apply,
           LinearMap.compl₁₂_apply, octMulBil_apply, hNX.equiv_basis P.X, hNY.equiv_basis P.Y]
         exact relabel_beta_basis P hNX hNY hN3 β hβ m n
     intro x y

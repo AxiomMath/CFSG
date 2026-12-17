@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Fi.RowB
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Fi.CoverPair
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Fi24InFinal
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -47,9 +48,6 @@ theorem fi24_pair_equiv {Y : Type} [Group Y] [Finite Y] (hY : IsSporadic Y .Fi24
   exact ⟨(KY.equivMapOfInjective f.toMonoidHom f.injective).trans
     ((MulEquiv.subgroupCongr hfK).trans g)⟩
 
-theorem fi24_card : Nat.card (Carrier .Fi24Prime) = 1255205709190661721292800 :=
-  CFSG.Sporadic.Fi24.card_Fi24prime
-
 theorem fi24_finite : Finite (Carrier .Fi24Prime) :=
   Nat.finite_of_card_ne_zero (by rw [fi24_card]; norm_num)
 
@@ -58,7 +56,7 @@ theorem fi24_simple : IsSimpleGroup (Carrier .Fi24Prime) :=
 
 theorem fi24_nonabelian : ∃ a b : Carrier .Fi24Prime, a * b ≠ b * a := by
   have := fi24_simple
-  exact nonabelian_of_isSimpleGroup_of_not_prime (by rw [fi24_card]; norm_num)
+  exact exists_noncomm_of_simple_not_prime (by rw [fi24_card]; norm_num)
 
 theorem fi24_finite_even : ∀ s ∈ [TauCeti.SporadicName.Fi24Prime], ∀ (Y : Type) [Group Y],
     IsSporadic Y s → Finite Y ∧ Even (Nat.card Y) := by

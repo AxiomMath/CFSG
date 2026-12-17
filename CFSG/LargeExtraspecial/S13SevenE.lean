@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.S13SevenD
 public import CFSG.LargeExtraspecial.S13SevenC
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -65,7 +66,7 @@ theorem exists_x :
     have : S.cl (g * S.z * g⁻¹) ∈ Fc ⊓ V :=
       Submodule.mem_inf.mpr ⟨h ▸ cl_mem_Fbar Y.H, cl_a_mem_Vt hσ⟩
     rw [hFV, Submodule.mem_bot] at this
-    exact cl_conj_z_ne_zero S Y.haQ Y.hne this
+    exact Setting.cl_conj_z_ne_zero S Y.haQ Y.hne this
   have h13 := timmesfeld_13_3 hCE Y (rfl : (c : G) * g = (c : G) * g) hperp hne
   obtain ⟨x', hx', hx'0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot (fun h0 => by
     rw [h0, finrank_bot] at h13; omega : Fc ⊓ S.clSub (S.QG ⊓ S.Qa g) ≠ ⊥)
@@ -84,7 +85,7 @@ theorem exists_x :
     by_cases he0 : e = 0
     · rw [he0]; exact zero_mem _
     by_cases hea : e ∈ (ZMod 2) ∙ S.cl (g * S.z * g⁻¹)
-    · rcases mem_span_cl_iff.mp hea with h | h
+    · rcases mem_span_singleton_iff.mp hea with h | h
       · exact absurd h he0
       · rw [h]
         have := cl_mem_clSub_symm Y.H (h₁ := 1) (h₂ := mx * c) (by simpa using hx'P)

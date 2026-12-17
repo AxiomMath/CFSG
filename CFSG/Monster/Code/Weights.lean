@@ -146,7 +146,7 @@ theorem dotProduct_eq_zero {x y : Fin 24 → ZMod 2} (hx : x ∈ C) (hy : y ∈ 
 @[expose] def Umask (k : ℕ) : ℕ :=
   [0xe, 0x1f, 0x10f, 0x100f, 0x1000f, 0x11111, 0xa, 0xc, 0x5f, 0x3f, 0x50f, 0x30f].getD k 0
 
-private theorem B_dot_U : ∀ i k : Fin 12, B i ⬝ᵥ bvec 24 (Umask k) = if i = k then 1 else 0 := by
+public theorem B_dot_U : ∀ i k : Fin 12, B i ⬝ᵥ bvec 24 (Umask k) = if i = k then 1 else 0 := by
   intro i k
   rw [B_eq_bvec, bvec_dotProduct]
   revert i k; decide

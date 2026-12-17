@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Q3OTD4Cls
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -32,12 +33,12 @@ theorem oddCoreIn_fixed_conj_plus4 (ψ : spinGroup Q₄ →* H)
   obtain ⟨hLp, hfs, hfk⟩ := quotient_data_plus4 ψ hψ
   have hℓ' : (QuotientGroup.mk ℓ : ↥ψ.range ⧸ Subgroup.center ↥ψ.range) ≠ 1 := by
     intro h
-    exact hℓ1 ((conj_eq_one_iff_mem_center _).mpr ((QuotientGroup.eq_one_iff _).mp h))
+    exact hℓ1 ((mulAut_conj_eq_one_iff _).mpr ((QuotientGroup.eq_one_iff _).mp h))
   have hℓ'2 : (QuotientGroup.mk ℓ : ↥ψ.range ⧸ Subgroup.center ↥ψ.range) *
       QuotientGroup.mk ℓ = 1 := by
     have h1 : MulAut.conj (ℓ * ℓ) = 1 := by rw [map_mul]; exact hℓ2
     rw [← QuotientGroup.mk_mul]
-    exact (QuotientGroup.eq_one_iff _).mpr ((conj_eq_one_iff_mem_center _).mp h1)
+    exact (QuotientGroup.eq_one_iff _).mpr ((mulAut_conj_eq_one_iff _).mp h1)
   have hord : orderOf (QuotientGroup.mk ℓ : ↥ψ.range ⧸ Subgroup.center ↥ψ.range) = 2 :=
     orderOf_eq_prime (by rw [pow_two]; exact hℓ'2) hℓ'
   have hO := oddCoreFree_plus4 _ _ hfs hfk _ hord

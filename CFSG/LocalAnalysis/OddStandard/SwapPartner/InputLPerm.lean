@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecFarPerm
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -30,13 +31,13 @@ theorem mem_altFixingMoved {π g : Perm (Fin m)} :
 
 theorem card_fixed_add_two_mul_card_cycleType {π : Perm (Fin m)} (hπ : π * π = 1) :
     Fintype.card {x : Fin m // π x = x} + 2 * Multiset.card π.cycleType = m := by
-  have hfix : Fintype.card {x : Fin m // π x = x} = m - π.support.card := by
+  have hfix : Fintype.card {x : Fin m // π x = x} = m - π.supportFinset.card := by
     have h1 : Fintype.card {x : Fin m // π x = x} =
         Fintype.card (Function.fixedPoints π) := rfl
     rw [h1, Equiv.Perm.card_fixedPoints, Equiv.Perm.sum_cycleType, Fintype.card_fin]
   have hsup := card_support_eq_two_mul_card_cycleType hπ
-  have hle : π.support.card ≤ m := by
-    simpa using Finset.card_le_univ π.support
+  have hle : π.supportFinset.card ≤ m := by
+    simpa using Finset.card_le_univ π.supportFinset
   omega
 
 theorem fixingMoved_le_centralizer {π : Perm (Fin m)} (hπ : π * π = 1) :

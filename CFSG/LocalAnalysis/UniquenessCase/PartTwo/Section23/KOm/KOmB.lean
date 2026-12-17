@@ -115,7 +115,7 @@ theorem kOmB_holds : KOmB := by
           rw [hE'card, hE'fixcard]
   have hE'U : ¬ E' ≤ rootGroupGL (quadMinus 2 K b c) (KTabC.e1M K) :=
     not_le_rootGroupGL_of_weak hirr hE'ne hq hEweak
-  obtain ⟨t₀, ht₀E', ht₀U⟩ := IsConcreteLE.not_le_iff_exists.mp hE'U
+  obtain ⟨t₀, ht₀E', ht₀U⟩ := not_le_iff_exists_mem_notMem.mp hE'U
   have hq4le : Nat.card K ^ 4 ≤ 4 * Nat.card K ^ 3 := by
     have hbound := card_mul_card_fix_le_two_mul (K := K) hirr hE'fix hE'2 hE'ne
     calc Nat.card K ^ 4 = Nat.card W := hW.symm

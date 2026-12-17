@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Open.Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -93,9 +94,6 @@ private theorem v5_div {N g : ℕ} (hg : g ∣ N) (hg5 : ¬ 5 ∣ g) :
     multiplicity 5 (N / g) = multiplicity 5 N := by
   rw [Nat.multiplicity_div_of_dvd hg, multiplicity_eq_zero_of_not_dvd hg5, Nat.sub_zero]
 
-private theorem pow_sub_one_pos {q k : ℕ} (hq : 2 ≤ q) (hk : k ≠ 0) : 0 < q ^ k - 1 :=
-  Nat.sub_pos_of_lt (Nat.one_lt_pow hk (by omega))
-
 theorem factorization_ordE6_ne_five {q : ℕ} (hq : ¬ 5 ∣ q) : (ordE6 q).factorization 5 ≠ 5 := by
   obtain rfl | hq2 : q = 1 ∨ 2 ≤ q := by omega
   · simp [ordE6]
@@ -106,12 +104,12 @@ theorem factorization_ordE6_ne_five {q : ℕ} (hq : ¬ 5 ∣ q) : (ordE6 q).fact
     absurd (h.trans (Nat.gcd_dvd_left _ _)) (by decide)
   rw [Nat.factorization_def _ Nat.prime_five, ordE6, v5_div hg hg5]
   have hq0 : 0 < q := by omega
-  have h12 := pow_sub_one_pos hq2 (k := 12) (by norm_num)
-  have h9 := pow_sub_one_pos hq2 (k := 9) (by norm_num)
-  have h8 := pow_sub_one_pos hq2 (k := 8) (by norm_num)
-  have h6 := pow_sub_one_pos hq2 (k := 6) (by norm_num)
-  have h5 := pow_sub_one_pos hq2 (k := 5) (by norm_num)
-  have h2 := pow_sub_one_pos hq2 (k := 2) (by norm_num)
+  have h12 := to_pow_sub_pos hq2 (k := 12) (by norm_num)
+  have h9 := to_pow_sub_pos hq2 (k := 9) (by norm_num)
+  have h8 := to_pow_sub_pos hq2 (k := 8) (by norm_num)
+  have h6 := to_pow_sub_pos hq2 (k := 6) (by norm_num)
+  have h5 := to_pow_sub_pos hq2 (k := 5) (by norm_num)
+  have h2 := to_pow_sub_pos hq2 (k := 2) (by norm_num)
   simp (disch := positivity) only [Nat.multiplicity_mul]
   rw [Nat.multiplicity_pow, multiplicity_eq_zero_of_not_dvd hq, mul_zero, zero_add]
   obtain ⟨e, A, -, he, hA, hv⟩ := exists_lte_data hq2 hq
@@ -129,13 +127,13 @@ theorem factorization_ordE7_ne_five {q : ℕ} (hq : ¬ 5 ∣ q) : (ordE7 q).fact
     absurd (h.trans (Nat.gcd_dvd_left _ _)) (by decide)
   rw [Nat.factorization_def _ Nat.prime_five, ordE7, v5_div hg hg5]
   have hq0 : 0 < q := by omega
-  have h18 := pow_sub_one_pos hq2 (k := 18) (by norm_num)
-  have h14 := pow_sub_one_pos hq2 (k := 14) (by norm_num)
-  have h12 := pow_sub_one_pos hq2 (k := 12) (by norm_num)
-  have h10 := pow_sub_one_pos hq2 (k := 10) (by norm_num)
-  have h8 := pow_sub_one_pos hq2 (k := 8) (by norm_num)
-  have h6 := pow_sub_one_pos hq2 (k := 6) (by norm_num)
-  have h2 := pow_sub_one_pos hq2 (k := 2) (by norm_num)
+  have h18 := to_pow_sub_pos hq2 (k := 18) (by norm_num)
+  have h14 := to_pow_sub_pos hq2 (k := 14) (by norm_num)
+  have h12 := to_pow_sub_pos hq2 (k := 12) (by norm_num)
+  have h10 := to_pow_sub_pos hq2 (k := 10) (by norm_num)
+  have h8 := to_pow_sub_pos hq2 (k := 8) (by norm_num)
+  have h6 := to_pow_sub_pos hq2 (k := 6) (by norm_num)
+  have h2 := to_pow_sub_pos hq2 (k := 2) (by norm_num)
   simp (disch := positivity) only [Nat.multiplicity_mul]
   rw [Nat.multiplicity_pow, multiplicity_eq_zero_of_not_dvd hq, mul_zero, zero_add]
   obtain ⟨e, A, -, he, hA, hv⟩ := exists_lte_data hq2 hq
@@ -156,10 +154,10 @@ theorem factorization_ordTwistedE6_ne_five {q : ℕ} (hq : ¬ 5 ∣ q) :
     absurd (h.trans (Nat.gcd_dvd_left _ _)) (by decide)
   rw [Nat.factorization_def _ Nat.prime_five, ordTwistedE6, v5_div hg hg5]
   have hq0 : 0 < q := by omega
-  have h12 := pow_sub_one_pos hq2 (k := 12) (by norm_num)
-  have h8 := pow_sub_one_pos hq2 (k := 8) (by norm_num)
-  have h6 := pow_sub_one_pos hq2 (k := 6) (by norm_num)
-  have h2 := pow_sub_one_pos hq2 (k := 2) (by norm_num)
+  have h12 := to_pow_sub_pos hq2 (k := 12) (by norm_num)
+  have h8 := to_pow_sub_pos hq2 (k := 8) (by norm_num)
+  have h6 := to_pow_sub_pos hq2 (k := 6) (by norm_num)
+  have h2 := to_pow_sub_pos hq2 (k := 2) (by norm_num)
   simp (disch := positivity) only [Nat.multiplicity_mul]
   rw [Nat.multiplicity_pow, multiplicity_eq_zero_of_not_dvd hq, mul_zero, zero_add]
   obtain ⟨e, A, -, he, hA, hv⟩ := exists_lte_data hq2 hq
@@ -188,14 +186,14 @@ theorem orderOf_eq_four_of_factorization_ordE8 {q : ℕ} (hq : ¬ 5 ∣ q)
   · simp [ordE8] at h
   rw [Nat.factorization_def _ Nat.prime_five, ordE8] at h
   have hq0 : 0 < q := by omega
-  have h30 := pow_sub_one_pos hq2 (k := 30) (by norm_num)
-  have h24 := pow_sub_one_pos hq2 (k := 24) (by norm_num)
-  have h20 := pow_sub_one_pos hq2 (k := 20) (by norm_num)
-  have h18 := pow_sub_one_pos hq2 (k := 18) (by norm_num)
-  have h14 := pow_sub_one_pos hq2 (k := 14) (by norm_num)
-  have h12 := pow_sub_one_pos hq2 (k := 12) (by norm_num)
-  have h8 := pow_sub_one_pos hq2 (k := 8) (by norm_num)
-  have h2 := pow_sub_one_pos hq2 (k := 2) (by norm_num)
+  have h30 := to_pow_sub_pos hq2 (k := 30) (by norm_num)
+  have h24 := to_pow_sub_pos hq2 (k := 24) (by norm_num)
+  have h20 := to_pow_sub_pos hq2 (k := 20) (by norm_num)
+  have h18 := to_pow_sub_pos hq2 (k := 18) (by norm_num)
+  have h14 := to_pow_sub_pos hq2 (k := 14) (by norm_num)
+  have h12 := to_pow_sub_pos hq2 (k := 12) (by norm_num)
+  have h8 := to_pow_sub_pos hq2 (k := 8) (by norm_num)
+  have h2 := to_pow_sub_pos hq2 (k := 2) (by norm_num)
   simp (disch := positivity) only [Nat.multiplicity_mul] at h
   rw [Nat.multiplicity_pow, multiplicity_eq_zero_of_not_dvd hq, mul_zero, zero_add] at h
   obtain ⟨e, A, hord, he, hA, hv⟩ := exists_lte_data hq2 hq

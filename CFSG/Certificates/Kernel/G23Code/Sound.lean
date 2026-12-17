@@ -2,6 +2,8 @@ module
 
 public import Certificates.Data.Kernel.G23Code.Defs
 public import CFSG.Certificates.Kernel.LocLn.Sound
+import CFSG.Init.Core
+import CFSG.Certificates.Kernel.LceSP.Base
 
 public section
 
@@ -9,10 +11,6 @@ namespace CFSG.KS.G23C
 
 open CFSG.KD.G23C CFSG.KC.Ord CFSG.KS.Ord CFSG.KD.LocLn CFSG.KS.LocLn
 open CFSG.GH74.QTGen4.Recog.G23 CFSG.RankThree.PartTwo.Census.Carrier.G2Three
-
-theorem bAnd_iff {a b : Bool} : Bool.rec (motive := fun _ => Bool) false b a = true ↔
-    a = true ∧ b = true := by
-  cases a <;> cases b <;> simp
 
 theorem pkL_lt : ∀ l : List ℕ, (∀ d ∈ l, d < 256) → pkL l < 2 ^ (8 * l.length)
   | [], _ => by
@@ -33,7 +31,7 @@ theorem pkL_lt : ∀ l : List ℕ, (∀ d ∈ l, d < 256) → pkL l < 2 ^ (8 * l
 
 theorem code_sound {l : List ℕ} (h : codeChk l = true) :
     Canon 3 14 8 (pkL l) ∧ ordMat 3 14 8 112 (pkL l) = dec14 l ∧ canon14 l = true := by
-  obtain ⟨h1, h2⟩ := bAnd_iff.1 h
+  obtain ⟨h1, h2⟩ := band_true.1 h
   have hl : l.length = 196 := by rw [← lenL_eq]; exact Nat.eq_of_beq_eq_true h1
   have hs := smallL_spec l h2
   have hs' : ∀ d ∈ l, d < 256 := fun d hd => by have := hs d hd; omega
@@ -63,17 +61,14 @@ theorem mul_sound (hc : constsChk = true) {A B : ℕ} (hA : Canon 3 14 8 A) (hB 
 theorem one_sound' (hc : constsChk = true) : Canon 3 14 8 ONE ∧ ordMat 3 14 8 112 ONE = 1 :=
   one_sound (p := 3) (w := 8) (S := 112) (d := 14) (T := 5) hc
 
-theorem strictN_eq' (y : ℕ) (k : ℕ → ℕ) : CFSG.KC.Loop.strictN y k = k y := by
-  cases y <;> rfl
-
 theorem letP_eq (l : Fin 6 × Bool) : letP l = pkL (letterCode l) := by
   obtain ⟨i, b⟩ := l
   cases b <;> rfl
 
 theorem letter_sound (hI : ∀ i, invChk i = true) (l : Fin 6 × Bool) :
     Canon 3 14 8 (letP l) ∧ ordMat 3 14 8 112 (letP l) = dec14 (letterCode l) := by
-  obtain ⟨h1, h2⟩ := bAnd_iff.1 (hI l.1)
-  obtain ⟨h2, -⟩ := bAnd_iff.1 h2
+  obtain ⟨h1, h2⟩ := band_true.1 (hI l.1)
+  obtain ⟨h2, -⟩ := band_true.1 h2
   rw [letP_eq]
   obtain ⟨i, b⟩ := l
   cases b
@@ -89,7 +84,7 @@ theorem evalFrom_sound (hc : constsChk = true) (hI : ∀ i, invChk i = true) :
   | l :: r, accL, acc, hA, he => by
     change Canon 3 14 8 (CFSG.KC.Loop.strictN (mul acc (letP l)) (evalFrom r)) ∧
       ordMat 3 14 8 112 (CFSG.KC.Loop.strictN (mul acc (letP l)) (evalFrom r)) = _
-    rw [strictN_eq', List.foldl_cons]
+    rw [Ord.strictN_eqO, List.foldl_cons]
     obtain ⟨hL1, hL2⟩ := letter_sound hI l
     obtain ⟨hm1, hm2⟩ := mul_sound hc hA hL1
     refine evalFrom_sound hc hI r _ _ hm1 ?_
@@ -107,15 +102,15 @@ theorem wordsChk_spec : ∀ W : List (List (Fin 6 × Bool)), wordsChk W = true �
   | [], _, r, hr => absurd hr List.not_mem_nil
   | a :: W, h, r, hr => by
     change Bool.rec (motive := fun _ => Bool) false (wordsChk W) (Nat.beq (evalP a) ONE) = true at h
-    obtain ⟨h1, h2⟩ := bAnd_iff.1 h
+    obtain ⟨h1, h2⟩ := band_true.1 h
     rcases List.mem_cons.1 hr with rfl | hr
     · exact Nat.eq_of_beq_eq_true h1
     · exact wordsChk_spec W h2 r hr
 
 theorem inv_sound (hc : constsChk = true) (hI : ∀ i, invChk i = true) (i : Fin 6) :
     mul14 (eCode i) (eInvCode i) = one14 := by
-  obtain ⟨h1, h2⟩ := bAnd_iff.1 (hI i)
-  obtain ⟨h2, h3⟩ := bAnd_iff.1 h2
+  obtain ⟨h1, h2⟩ := band_true.1 (hI i)
+  obtain ⟨h2, h3⟩ := band_true.1 h2
   obtain ⟨a1, a2, -⟩ := code_sound h1
   obtain ⟨b1, b2, -⟩ := code_sound h2
   obtain ⟨-, m2⟩ := mul_sound hc a1 b1

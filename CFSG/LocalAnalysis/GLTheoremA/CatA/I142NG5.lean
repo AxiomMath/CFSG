@@ -187,7 +187,7 @@ theorem upstairs_coord [Finite S] {ι : Type*} [Fintype ι] [DecidableEq ι] (ρ
     have hq' : coordPr H i q ∈ (GLALayer (fixA (coordHom ρ H 1 hm) ⊓ coordKer H i)).map
         (coordPr H i) := hILL (hL (Subgroup.mem_map_of_mem _ hq))
     obtain ⟨g, hg, hgq⟩ := Subgroup.mem_map.1 hq'
-    have hgX : g ∈ fixA (coordHom ρ H 1 hm) ⊓ coordKer H i := GLALayer_le _ hg
+    have hgX : g ∈ fixA (coordHom ρ H 1 hm) ⊓ coordKer H i := HardMathSupport.Solomon.Coordinator.i25_layer_le _ hg
     have hgi : g = Pi.mulSingle i (q i) := by
       funext j
       by_cases hj : j = i
@@ -288,7 +288,7 @@ theorem upstairs_transitive [Finite S] {ι : Type*} [Fintype ι] [DecidableEq ι
   intro q hq
   have hqΦ : Φ q ∈ (GLALayer W).map Φ := hILL (hL (Subgroup.mem_map_of_mem Φ hq))
   obtain ⟨g, hgL, hgq⟩ := Subgroup.mem_map.1 hqΦ
-  have hgW : g ∈ W := GLALayer_le W hgL
+  have hgW : g ∈ W := HardMathSupport.Solomon.Coordinator.i25_layer_le W hgL
   have hgq1 : g⁻¹ * q = 1 := hinj (g⁻¹ * q) (W.mul_mem (W.inv_mem hgW) (hQ hq))
     (by rw [map_mul, map_inv, hgq, inv_mul_cancel])
   have hgq2 : g = q := inv_mul_eq_one.1 hgq1

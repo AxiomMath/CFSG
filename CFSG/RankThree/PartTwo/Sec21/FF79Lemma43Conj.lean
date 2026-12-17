@@ -10,12 +10,6 @@ open CFSG CFSG.RankThree.PartTwo.Sec21
 
 variable {G : Type} [Group G]
 
-private theorem cen_inv (x : G) : Cen x⁻¹ = Cen x := by
-  ext c
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
-  exact ⟨fun h => by simpa using (show Commute c x⁻¹ from h).inv_right,
-    fun h => (show Commute c x from h).inv_right⟩
-
 theorem Good43.inv {σ x : G} (h : Good43 σ x) : Good43 σ x⁻¹ := by
   unfold Good43 at h ⊢
   rwa [cen_inv]

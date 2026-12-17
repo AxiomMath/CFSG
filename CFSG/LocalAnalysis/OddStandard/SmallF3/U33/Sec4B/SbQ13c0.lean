@@ -48,15 +48,6 @@ theorem q13c_zpowers_lam (h : Q13Om t L S x₁ x₂ lam rho tau om) :
     rw [h1, zpow_one] at hkm
     exact hkm.symm
 
-theorem q13c_tlam_sq (h : Q13Om t L S x₁ x₂ lam rho tau om) : (t * lam) * (t * lam) = 1 := by
-  have ht := q13a_t_mul_self h
-  have hl := q13a_lam_mul_self h
-  have hcomm := (q13a_t_comm h).1
-  calc (t * lam) * (t * lam) = t * (lam * t) * lam := by group
-    _ = t * (t * lam) * lam := by rw [hcomm]
-    _ = (t * t) * (lam * lam) := by group
-    _ = 1 := by rw [ht, hl, mul_one]
-
 theorem q13c_tlam_ne_one (h : Q13Om t L S x₁ x₂ lam rho tau om) : t * lam ≠ 1 := by
   intro h1
   have hlam : lam = t := by

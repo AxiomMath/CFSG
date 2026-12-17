@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43OddThreeB
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43OddLoc
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -42,7 +44,7 @@ theorem exists_nbr_Yv_inf (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit
     {β : Geo H M} (hβ : β ∈ nbrs α) :
     ∃ α' ∈ nbrs α, Yv β ⊓ Yv α' = ⊥ ∧ (stab α ⊓ stab β) ⊔ Qst α' = stab α := by
   have hβv := Sit43.vtype_true_of_adj hs.vα hβ
-  have hαβ : α ∈ nbrs β := nbrs_symm hβ
+  have hαβ : α ∈ nbrs β := S42B1.nbrs_symm hβ
   obtain ⟨D⟩ := hs.exists_dict hA hβ
   obtain ⟨g₀, hg₀⟩ := D.surj (swap 1 2 * swap 3 4)
   set g : ↥(H ⊔ M) := ⟨(g₀ : G), stab_le α g₀.2⟩ with hg
@@ -66,7 +68,7 @@ theorem exists_nbr_Yv_inf (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit
     have h3 : u' = 1 := commIter_two_inter u' hu' (h2 ▸ hu)
     rw [Subgroup.mem_bot, ← h2, h3, map_one, map_one]
   · have hQα : Qst (g • β) ≤ stab α := fun k hk =>
-      Qv_le_stab_of_mem_nbrs hA (nbrs_symm hα') hk.1
+      Qv_le_stab_of_mem_nbrs hA (S42B1.nbrs_symm hα') hk.1
     by_contra hne
     have hle := le_Mab (sup_le inf_le_left hQα) le_sup_left hne
     obtain ⟨k₀, hk₀, hk₀α, hψ⟩ := hs.exists_Qst_of_S5That hA h26 hβ D (τ := swap 1 3)
@@ -86,10 +88,10 @@ theorem false_of_caseL_three (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : 
     False := by
   have hb : 3 ≤ bMin H M := h3.ge
   have hβv := Sit43.vtype_true_of_adj hs.vα hβ
-  have hαβ : α ∈ nbrs β := nbrs_symm hβ
+  have hαβ : α ∈ nbrs β := S42B1.nbrs_symm hβ
   obtain ⟨α', hα', hY, hgen⟩ := exists_nbr_Yv_inf hA h26 hs hβ
   have hα'v := Sit43.vtype_true_of_adj hs.vα hα'
-  have hα'α : α ∈ nbrs α' := nbrs_symm hα'
+  have hα'α : α ∈ nbrs α' := S42B1.nbrs_symm hα'
   obtain ⟨x, hxV, hxQ⟩ : ∃ x ∈ Vn α', x ∉ Qv β := by
     by_contra hcon
     push Not at hcon
@@ -103,7 +105,7 @@ theorem false_of_caseL_three (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : 
   have hKV' : K ≤ Vn α' := by
     have hxn : x ∈ Subgroup.normalizer (Vn α' : Set G) :=
       stab_le_normalizer_Vn α' (pCoreOf_le 2 _ (hs.Vn_le_Qv_of_true hα'v hxV))
-    refine commutator_zpowers_le hxn fun v hv => ?_
+    refine ggQ2x_commutator_zpowers_le hxn fun v hv => ?_
     have hvα' : v ∈ stab α' :=
       Qv_le_stab_of_mem_nbrs hA hα' (hs.Vn_le_Qv_of_nbr hA h26 hb hs.vα hβ hv)
     have e : ⁅v, x⁆ = (v * x * v⁻¹) * x⁻¹ := by simp only [commutatorElement_def]
@@ -114,12 +116,12 @@ theorem false_of_caseL_three (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : 
     have hE : K ⊔ Zv α = (K ⊔ Yv β) ⊔ Zv α := by
       rw [sup_assoc, sup_eq_right.mpr (Yv_le_Zv hαβ)]
     rw [hE]
-    exact F1.le_normalizer_sup (edge_le_normalizer_comm_sup hA h26 hs hs.vα hβ hxE hxC hxQ)
+    exact A1a.le_normalizer_sup (edge_le_normalizer_comm_sup hA h26 hs hs.vα hβ hxE hxC hxQ)
       (inf_le_left.trans (stab_le_normalizer_Zv hA α))
   have hN2 : Qst α' ≤ Subgroup.normalizer ((K ⊔ Zv α : Subgroup G) : Set G) := by
     refine le_normalizer_of_conjSub_le fun k hk => ?_
     have hkα : k ∈ stab α := Qv_le_stab_of_mem_nbrs hA hα'α hk.1
-    rw [conjSub_sup, F1.conjSub_eq_of_mem_normalizer (stab_le_normalizer_Zv hA α hkα)]
+    rw [conjSub_sup, SzVB.OddAux.conjSub_eq_of_mem_normalizer' (stab_le_normalizer_Zv hA α hkα)]
     refine sup_le (fun z hz => ?_) le_sup_right
     rw [mem_conjSub] at hz
     have h1 : ⁅k⁻¹ * z * k, k⁆ ∈ Yv α' := hs.comm_Vn_Qst hA h26 hα'v hα'α ▸

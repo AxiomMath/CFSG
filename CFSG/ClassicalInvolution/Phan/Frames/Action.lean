@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Phan.Frames.Basic
 public import CFSG.ClassicalInvolution.Phan.Torus
+public import CFSG.Mathlib.Algebra.Ring.Action.Rat
 
 public section
 
@@ -60,9 +61,6 @@ theorem Frame.smul_line (g : SUid σ m) (c : Frame σ m) (k : Fin m) :
 instance : MulAction (SUid σ m) (Frame σ m) where
   one_smul _ := Frame.ext (funext fun _ => one_smul _ _)
   mul_smul g h _ := Frame.ext (funext fun _ => mul_smul g h _)
-
-theorem single_one_ne_zero (k : Fin m) : (Pi.single k 1 : Fin m → K) ≠ 0 := fun h =>
-  (one_ne_zero : (1 : K) ≠ 0) (by simpa using congrFun h k)
 
 variable (σ m) in
 @[expose] def stdFrame : Frame σ m where

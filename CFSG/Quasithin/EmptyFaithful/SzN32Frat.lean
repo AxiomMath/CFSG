@@ -2,27 +2,13 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.SzN32Defs
 public import Mathlib.GroupTheory.Frattini
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
 namespace CFSG.Quasithin.SzN32
 
 namespace Frat
-
-theorem isCoatom_map_of_ker_le {G H : Type*} [Group G] [Group H] {f : G →* H}
-    (hf : Function.Surjective f) {M : Subgroup G} (hM : f.ker ≤ M) (hmax : IsCoatom M) :
-    IsCoatom (M.map f) := by
-  refine ⟨fun h => hmax.1 ?_, fun K hK => ?_⟩
-  · have := congrArg (Subgroup.comap f) h
-    rwa [Subgroup.comap_map_eq_self hM, Subgroup.comap_top] at this
-  · have hle : M ≤ K.comap f := Subgroup.map_le_iff_le_comap.1 hK.le
-    have hne : M ≠ K.comap f := by
-      intro h
-      rw [h, Subgroup.map_comap_eq_self_of_surjective hf] at hK
-      exact lt_irrefl _ hK
-    have htop : K.comap f = ⊤ := hmax.2 _ (lt_of_le_of_ne hle hne)
-    rw [← Subgroup.map_comap_eq_self_of_surjective hf K, htop,
-      Subgroup.map_top_of_surjective f hf]
 
 theorem le_frattini_iff {G : Type*} [Group G] {X : Subgroup G} :
     X ≤ frattini G ↔ ∀ M : Subgroup G, IsCoatom M → X ≤ M := by
@@ -58,7 +44,7 @@ theorem comap_frattini_quotient_le {G : Type*} [Group G] [Finite G] (N : Subgrou
   have hker : (QuotientGroup.mk' N).ker ≤ M := by
     rw [QuotientGroup.ker_mk']
     exact hN.trans (frattini_le_coatom hM)
-  have hmax := Frat.isCoatom_map_of_ker_le (QuotientGroup.mk'_surjective N) hker hM
+  have hmax := isCoatom_map_of_surjective (QuotientGroup.mk'_surjective N) hker hM
   calc (frattini (G ⧸ N)).comap (QuotientGroup.mk' N)
       ≤ (M.map (QuotientGroup.mk' N)).comap (QuotientGroup.mk' N) :=
         Subgroup.comap_mono (frattini_le_coatom hmax)

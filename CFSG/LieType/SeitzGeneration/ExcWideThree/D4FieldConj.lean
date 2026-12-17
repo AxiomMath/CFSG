@@ -43,11 +43,11 @@ theorem exists_conj_matrixInner_D4_field {ℓ f e : ℕ} [Fact ℓ.Prime] {K : T
   set x : ModGL Tag.D4 L :=
     baseChangeGL (algebraMap K L) ((g : ModGL Tag.D4 K) * rootDiagUnit Tag.D4 a) with hxdef
   have hx : x ∈ adjointGroup Tag.D4 L := by
-    rw [hxdef, map_mul, baseChangeGL_rootDiagUnit]
+    rw [hxdef, map_mul, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
     exact mul_mem (baseChangeGL_mem_adjointGroup _ g.2)
       (exceptional_Lang_adjoint_diagonal_lift Tag.D4 L _).1
   have hα' : α = MulAut.conj g * (exactNormalAut Tag.D4 K a T 0 * d4Graph K 0) := by
-    rw [d4Graph_zero, mul_one]
+    rw [HardMathSupport.Dickson.LocalTwoBalance.Cross.d4Graph_zero_f, mul_one]
     exact hα
   have hβ : ∀ u : adjointGroup Tag.D4 K,
       baseChangeGL (algebraMap K L) (α u : ModGL Tag.D4 K) =

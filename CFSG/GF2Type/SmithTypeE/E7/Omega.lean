@@ -68,21 +68,10 @@ theorem map_omegaPlus :
   unfold timmesfeldOmegaPlus
   rw [Subgroup.map_commutator, map_isometries_Φ, statedOmega_eq_commutator]
 
-theorem statedScalars_zmod_two : StatedScalars (Fin n ⊕ Fin n) (ZMod 2) = ⊥ := by
-  ext A
-  simp only [StatedScalars, MonoidHom.mem_range, Subgroup.mem_bot]
-  constructor
-  · rintro ⟨c, rfl⟩
-    have hc : c = 1 := by revert c; decide
-    subst hc
-    exact map_one _
-  · rintro rfl
-    exact ⟨1, map_one _⟩
-
 noncomputable def projEquiv (H : Subgroup (GL (Fin n ⊕ Fin n) (ZMod 2))) : H ≃* StatedProj H :=
   (QuotientGroup.quotientBot).symm.trans
     (QuotientGroup.quotientMulEquivOfEq
-      (by rw [statedScalars_zmod_two]; exact (Subgroup.bot_subgroupOf H).symm))
+      (by rw [LocalAnalysis.GLTheoremB.MovingAround.ClassicalEA.statedScalars_zmod_two_eq_bot']; exact (Subgroup.bot_subgroupOf H).symm))
 
 end OmegaPlus
 

@@ -16,7 +16,7 @@ open CFSG.ComponentClassification.AschbacherTheorem3 (IsQuaternionTwoGroup)
 open CFSG.ClassicalInvolution.Q3 (TightDatum)
 open CFSG.Assembly (pCoreOf)
 open CFSG.ABGLocalTools (IsSylowOf)
-open CFSG.RankThree.GF2n.Tim78 (eq_one_of_odd_of_isPGroup exists_odd_orderOf_pow)
+open CFSG.RankThree.GF2n.Tim78 (exists_odd_orderOf_pow)
 open CFSG.ComponentClassification.AschbacherTheorem5.SectionSix
   (cyclic_or_quaternion_of_pRank_le_one)
 
@@ -45,17 +45,6 @@ theorem not_isCyclic_of_isQuaternionTwoGroup {P : Subgroup G} (hq : IsQuaternion
     rw [QuaternionGroup.orderOf_xa] at hg
     omega
 
-private theorem le_sylow_of_le_normalizer_aux {P K A : Subgroup G} (hP : IsSylowOf 2 P K)
-    (hAK : A ≤ K) (hKA : K ≤ Subgroup.normalizer (A : Set G)) (hA : IsPGroup 2 A) : A ≤ P := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨Q, hQ⟩ := hP.exists_sylow_eq_subgroupOf
-  have : (Subgroup.comap K.subtype A).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hAK).mpr hKA
-  have hle : A.subgroupOf K ≤ (Q : Subgroup K) := (hA.comap_subtype (K := K)).le_sylow_of_normal Q
-  rw [hQ] at hle
-  intro x hx
-  exact hle (show (⟨x, hAK hx⟩ : K) ∈ A.subgroupOf K from hx)
-
 variable [Finite G] {K : Subgroup G}
 
 theorem eq_one_of_odd_of_cyclic {P K : Subgroup G} (hP2 : IsPGroup 2 P) (hcyc : IsCyclic ↥P)
@@ -83,7 +72,7 @@ theorem eq_one_of_odd_of_cyclic {P K : Subgroup G} (hP2 : IsPGroup 2 P) (hcyc : 
   have hker : (⟨a, haN⟩ : Subgroup.normalizer (P : Set G)) ∈ P.normalizerMonoidHom.ker :=
     orderOf_eq_one_iff.mp hone
   rw [Subgroup.normalizerMonoidHom_ker, Subgroup.mem_subgroupOf] at hker
-  exact eq_one_of_odd_of_isPGroup hP2 (hC ⟨ha, hker⟩) hao
+  exact Quasithin.F53Push.eq_one_of_odd_of_mem hP2 (hC ⟨ha, hker⟩) hao
 
 theorem exists_tightDatum_of_quaternion (S : STSetting G K) (R : Sylow 2 K)
     (hq : IsQuaternionTwoGroup (sylowImg R)) :

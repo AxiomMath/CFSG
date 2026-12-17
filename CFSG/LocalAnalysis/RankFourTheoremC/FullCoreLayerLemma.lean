@@ -9,6 +9,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.IsolatedCentral
 import CFSG.LocalAnalysis.GorensteinLyons.SteinbergBXWeakCoreSaturation
 import CFSG.LocalAnalysis.RankThreeTheoremC.TransitivityKFacts
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.ReducedComponentStructure
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -92,7 +93,7 @@ theorem layerLemma_of_componentPCoreTrivial (hS : D1Global G)
   have hO : p.Coprime (Nat.card O) := primeComplementCore_coprime p
   have hOM : O.map H.subtype ≤ M := by
     refine le_of_pPrime_normalized hS hp hM ?_
-      (hPH.trans (CFSG.ABGTheoremB.le_normalizer_map_subtype H O))
+      (hPH.trans (le_normalizer_map_subtype' H O))
     rw [Subgroup.card_map_of_injective H.subtype_injective]
     exact (Nat.Prime.coprime_iff_not_dvd hprime).1 hO
   set X := H ⧸ O with hXdef
@@ -149,7 +150,7 @@ theorem layerLemma_of_componentPCoreTrivial (hS : D1Global G)
     (dvd_card_of_isComponentOf hprime hcore hK₀).trans (card_dvd_of_le hK₀Y)
   set E₁ : Subgroup G := (Y.comap π).map H.subtype with hE₁
   have hE₁H : E₁ ≤ H := map_subtype_le _
-  have hHE₁ : H ≤ normalizer (E₁ : Set G) := CFSG.ABGTheoremB.le_normalizer_map_subtype H _
+  have hHE₁ : H ≤ normalizer (E₁ : Set G) := le_normalizer_map_subtype' H _
   have hinf := inf_comap_ne_bot_of_dvd_card O (P.subtype hPH) hdvdY
   have hSE₁ : (P : Subgroup G) ⊓ E₁ ≠ ⊥ := by
     intro hbot

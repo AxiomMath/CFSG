@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC23AModDefs
 public import CFSG.LocalAnalysis.SteinbergBVGL3InvolutionDimensionBound
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -10,30 +11,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 open Module CFSG.Quasithin CFSG.Quasithin.FFC
 
 variable {V : Type} [CommGroup V]
-
-private theorem c23a_sl3_eq_of_smul {A B : SL3F2}
-    (h : ∀ x : Fin 3 → ZMod 2, A • x = B • x) : A = B := by
-  apply Subtype.ext
-  funext i j
-  have h1 := congrFun (h (Pi.single j 1)) i
-  simp only [Matrix.SpecialLinearGroup.smul_def, Matrix.smul_eq_mulVec,
-    Matrix.mulVec_single_one, Matrix.col_apply] at h1
-  exact h1
-
-private theorem c23a_span_eq_top_of_closure {W : Type*} [CommGroup W]
-    [Module (ZMod 2) (Additive W)] (T : Set W) (hT : Subgroup.closure T = ⊤) :
-    Submodule.span (ZMod 2) (Additive.ofMul '' T) = ⊤ := by
-  rw [eq_top_iff]
-  intro x _
-  have key : ∀ w : W, w ∈ Subgroup.closure T →
-      Additive.ofMul w ∈ Submodule.span (ZMod 2) (Additive.ofMul '' T) := by
-    intro w hw
-    induction hw using Subgroup.closure_induction with
-    | mem w hw => exact Submodule.subset_span ⟨w, hw, rfl⟩
-    | one => exact Submodule.zero_mem _
-    | mul a b _ _ ha hb => exact Submodule.add_mem _ ha hb
-    | inv a _ ha => exact Submodule.neg_mem _ ha
-  exact key (Additive.toMul x) (by rw [hT]; exact Subgroup.mem_top _)
 
 theorem c23a_not_commSub_le {L : Subgroup (MulAut V)} {E Z : Subgroup V} (h : C23ABlock L E Z)
     {l : MulAut V} (hl : l ∈ L) (hl1 : l ≠ 1) :
@@ -112,7 +89,7 @@ theorem c23a_rk_le_three_mul_commSub [Finite V] (hV : ∀ v : V, v ^ 2 = 1)
       Matrix.GeneralLinearGroup.toLin.symm
   let eS : ((Fin 3 → ZMod 2) ≃ₗ[ZMod 2] (Fin 3 → ZMod 2)) ≃* ↥L :=
     (eGL.trans (MulEquiv.ofBijective Matrix.SpecialLinearGroup.toGL
-      c23a_toGL_bijective).symm).trans (MulEquiv.ofBijective D.ρ ⟨D.inj, D.surj⟩)
+      ComponentInitial.bijective_toGL_three_zmod_two).symm).trans (MulEquiv.ofBijective D.ρ ⟨D.inj, D.surj⟩)
   let ρ' : Representation (ZMod 2) ((Fin 3 → ZMod 2) ≃ₗ[ZMod 2] (Fin 3 → ZMod 2))
       (Additive ↥E) := linAct.comp eS.toMonoidHom
   let a' : (Fin 3 → ZMod 2) ≃ₗ[ZMod 2] (Fin 3 → ZMod 2) := eS.symm ⟨a, ha⟩
@@ -151,7 +128,7 @@ theorem c23a_rk_le_three_mul_commSub [Finite V] (hV : ∀ v : V, v ^ 2 = 1)
       simpa using hxw
     rw [← h1, ofMul_toMul]
   have hspanT : Submodule.span (ZMod 2) T = ⊤ := by
-    rw [eq_top_iff, ← c23a_span_eq_top_of_closure ((Subtype.val : ↥E → V) ⁻¹' s) htop]
+    rw [eq_top_iff, ← span_eq_top_of_closure ((Subtype.val : ↥E → V) ⁻¹' s) htop]
     exact Submodule.span_mono hmono
   have hbound := @CFSG.LocalAnalysis.SteinbergBV.GL3_three_involution_commutator_dimension_bound
     (Fin 3 → ZMod 2) inferInstance (Pi.Function.module (Fin 3) (ZMod 2) (ZMod 2)) hV3 (ZMod 2)
@@ -197,7 +174,7 @@ theorem c23a_rk_le_three_mul_commSub [Finite V] (hV : ∀ v : V, v ^ 2 = 1)
   rw [hrkE]
   exact hbound.trans (Nat.mul_le_mul_left 3 hrange)
 
-private theorem c23a_card_block {L : Subgroup (MulAut V)} {E Z : Subgroup V}
+public theorem c23a_card_block {L : Subgroup (MulAut V)} {E Z : Subgroup V}
     (h : C23ABlock L E Z) : Nat.card ↥E = 2 ^ 3 * Nat.card ↥Z := by
   obtain ⟨D⟩ := h.nat
   have hZE : Z ≤ E := h.fix ▸ inf_le_left

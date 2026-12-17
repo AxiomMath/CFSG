@@ -11,12 +11,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G}
 
-private theorem inf_centralizer_Z_eq (hc : Ctx M Q Z B) :
-    Q ⊓ Subgroup.centralizer (Z : Set G) = Q := by
-  refine inf_eq_left.mpr ?_
-  intro y hy
-  exact Subgroup.mem_centralizer_iff.mpr fun z hz => hc.hyp.toHyp79.V_central hz hy
-
 theorem Ctx.inducesSL2 (hc : Ctx M Q Z B) :
     ∃ n : ℕ, Nat.card Z = 2 ^ n ∧ Tim78.InducesNaturalSL2 n (Q ⊔ QB B) (Z ⊔ B) ∧
       (Q ⊔ QB B) ⊓ Subgroup.centralizer ((Z ⊔ B : Subgroup G) : Set G) =

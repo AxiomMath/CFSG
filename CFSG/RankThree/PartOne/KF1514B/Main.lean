@@ -30,9 +30,9 @@ noncomputable def modelEquiv (hirr : ∀ s : GaloisField 2 f, s ^ 2 + b * s + c 
   have h14 : (1 : ℕ) ≤ 4 := by norm_num
   have hreg := regular_coordinateQuadMinus 4 (GaloisField 2 f) b c (le_refl 4) hirr
   have hQ : ∃ v, coordinateQuadMinus 4 (GaloisField 2 f) h14 b c v ≠ 0 :=
-    exists_ne_zero_of_polar_nondegenerate (by norm_num) _ hreg.1
+    cM1_exists_Q_ne_zero (by norm_num) _ hreg.1
   let e₀ : OmegaMinusModel f b c ≃* StatedProj (StatedOmega (StatedQuadMinus 4 (GaloisField 2 f) b c)) :=
-    (statedProjEquivRefl (projImage_statedOmegaMinus_eq_projOmegaMinus 4 (GaloisField 2 f) b c)).symm
+    (statedProjEquivRefl (PGLModel.projImage_statedOmegaMinus 4 (GaloisField 2 f) b c)).symm
   let Ψ : OmegaMinusModel f b c ≃* matrixDerived (coordinateQuadMinus 4 (GaloisField 2 f) h14 b c) :=
     (coordinateMinusWitnessEquiv (GaloisField 2 f) h14 b c e₀).trans (derivedProjEquiv _ hQ).symm
   have hE := commutator_coordinateQuadMinus 4 (GaloisField 2 f) b c (le_refl 4) hirr
@@ -189,7 +189,7 @@ theorem kf1514PModel_three : AUTSL.KF1514PModel 3 := by
     rw [hK]
     exact hcong
   have hexp : ∀ a ∈ A₀, a ^ p = 1 :=
-    ((CFSG.Quasithin.BlueprintB2.isElementaryAbelian_iff).1 hA).2
+    ((Sec9B.isElementaryAbelian_iff_forall).1 hA).2
   have hH : ∀ A : Subgroup (Vt (GaloisField 2 f) ≃ₗ[GaloisField 2 f] Vt (GaloisField 2 f)),
       A ≤ G0 b c → (∀ a ∈ A, a ^ p = 1) →
         AUTSL.MCl1 p (G0 b c) A (U0 b c) ∧ AUTSL.MCl2 p (G0 b c) A (U0 b c) := by
@@ -219,7 +219,7 @@ theorem kf1514PModel_four : AUTSL.KF1514PModel 4 := by
     rw [hK]
     exact hcong
   have hexp : ∀ a ∈ A₀, a ^ p = 1 :=
-    ((CFSG.Quasithin.BlueprintB2.isElementaryAbelian_iff).1 hA).2
+    ((Sec9B.isElementaryAbelian_iff_forall).1 hA).2
   have hH : ∀ A : Subgroup (Vt (GaloisField 2 f) ≃ₗ[GaloisField 2 f] Vt (GaloisField 2 f)),
       A ≤ G0 b c → (∀ a ∈ A, a ^ p = 1) →
         AUTSL.MCl1 p (G0 b c) A (U0 b c) ∧ AUTSL.MCl2 p (G0 b c) A (U0 b c) := by

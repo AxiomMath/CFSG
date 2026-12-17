@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.Sec19.KF1923ParSp6Center
 public import CFSG.RankThree.PartTwo.Sec19.KF1923ParSp6Flag
 public import CFSG.ClassicalGroups.Symplectic.StandardForm
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
+import CFSG.Shared.LocalAnalysis.ComponentInitial.SymplecticTorusWeylMatrices
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -36,7 +39,7 @@ theorem Jg_mulVec_inr (n : ℕ) (x : Fin n ⊕ Fin n → ZMod 2) (i : Fin n) :
     intro a
     simp [Jg]
   rw [Finset.sum_congr rfl (fun a _ => h1 a), Finset.sum_congr rfl (fun a _ => h2 a),
-    Finset.sum_const_zero, add_zero, neg_eq_self_zmod2]
+    Finset.sum_const_zero, add_zero, neg_zmod2]
   simp [Finset.sum_ite_eq]
 
 @[expose] def midPos : Fin 2 ⊕ Fin 2 → Fin 6

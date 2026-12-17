@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.RouteD.ExoticSingleF4Star
 public import CFSG.ClassicalInvolution.RouteD.ExoticSingleSplit
 public import CFSG.ClassicalInvolution.RouteD.ExoticSingleTorus
 public import CFSG.ClassicalInvolution.RouteD.TypeENodes
+import CFSG.Shared.ClassicalInvolution.ModelFacts.OddCover.Standard
 
 public section
 
@@ -143,7 +144,7 @@ theorem rowSingleTwistedE6 : RowPiece p f ShapeSingleTwistedE6 := by
   let c : ETCtx p f .twistedE6 0 (conjClass K) K z :=
     { hp2 := S.odd, hq := S.five, hΩ := S.inClass, hex := S.exact, hK := mem_conjClass_self K,
       hz := S.cls, hP1 := S.p1, d := hd,
-      hF := oddCoverSL3_of_five_le S.five, hY := hY }
+      hF := NonClassical.oddCoverSL3 S.five, hY := hY }
   have hl := ModelFacts.isLongestRoot_single .twistedE6 0 p f Fact.out trivial hadm
   have hne : (modelFund p f .twistedE6 0).Nonempty :=
     ⟨_, rankOne_mem_fundamental (t := .twistedE6) (modelUniv .twistedE6 0 p f Fact.out).D

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I142TTransfer
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I142MClose
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I142TDefs
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -240,7 +242,7 @@ theorem types_step {S : Type} [Group S] [Finite S] (hK : CompTypesCyc) {p : ℕ}
     exact hzfix x (hK.1 hx)
   have hKL : K ≤ GLALayer (I142.centFix (Subgroup.zpowers z)) :=
     cyclic_good hS hnc hchev hp hp2 z hzp K hKz
-      (comm_self_eq_of_commutator_top hK.2.2.1)
+      (commutator_self_eq_of_commutator_eq_top hK.2.2.1)
   have hKfix : IsComponentOf K (fixA E.subtype) := by
     rw [fixA_subtype_eq_centFix]
     exact hK
@@ -266,7 +268,7 @@ theorem typesA_all (hCyc : CompTypesCyc) (hT : TitsCentSolv) (p : ℕ) (hp : p.P
       have : IsSimpleGroup S := hsimp
       have : IsSimpleGroup ↥(⊤ : Subgroup S) := Subgroup.topEquiv.isSimpleGroup
       have hKne : K ≠ ⊥ := (Subgroup.nontrivial_iff_ne_bot K).1
-        (nontrivial_of_isQuasisimple hK.2.2)
+        (CGT.Foote82.nontrivial_of_isQuasisimple_inh hK.2.2)
       have hKtop : K = ⊤ :=
         CFSG.LocalAnalysis.GLTheoremA.AltDown.eq_of_isSubnormal_of_isSimpleGroup hK.2.1 hKne
       have eK : ↥K ≃* S := (MulEquiv.subgroupCongr hKtop).trans Subgroup.topEquiv
@@ -280,10 +282,10 @@ theorem typesA_all (hCyc : CompTypesCyc) (hT : TitsCentSolv) (p : ℕ) (hp : p.P
         ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).trans eK
       exact cplus_of_mulEquiv e ⟨hsimp, hnc, hcl⟩
     · have := hT S hTits p hp hp2 E hE hbot
-      have hKb : K = ⊥ := eq_bot_of_le_solvable (C := I142.centFix E) hK.1
-        (comm_self_eq_of_commutator_top hK.2.2.1)
+      have hKb : K = ⊥ := eq_bot_of_le_solvable (N := I142.centFix E) hK.1
+        (commutator_self_eq_of_commutator_eq_top hK.2.2.1)
       exact absurd hKb ((Subgroup.nontrivial_iff_ne_bot K).1
-        (nontrivial_of_isQuasisimple hK.2.2))
+        (CGT.Foote82.nontrivial_of_isQuasisimple_inh hK.2.2))
   · have hchev : IsChevSimple 2 S := hcl.resolve_right hTits
     by_cases hcyc : ∃ β : MulAut S, E = Subgroup.zpowers β
     · obtain ⟨β, rfl⟩ := hcyc

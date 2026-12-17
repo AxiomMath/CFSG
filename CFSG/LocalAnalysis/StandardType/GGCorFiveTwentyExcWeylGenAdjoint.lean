@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyExcWeylGenRefl
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcSylow
 public import CFSG.LocalAnalysis.StandardType.GGTableBF4Rank
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarExcFramesWeyl
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 

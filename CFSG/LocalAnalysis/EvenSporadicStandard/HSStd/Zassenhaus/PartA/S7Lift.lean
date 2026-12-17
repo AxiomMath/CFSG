@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S7Map
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.Toolbox
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S10Gen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Open.FusionDefs_3
 
 public section
 
@@ -13,29 +18,6 @@ open Subgroup
 section Lift
 
 variable {T : Type} [Group T] [Finite T]
-
-theorem s7l_mem_zpowers_two {G : Type*} [Group G] {z x : G} (hz : z * z = 1)
-    (hx : x ∈ zpowers z) : x = 1 ∨ x = z := by
-  obtain ⟨k, rfl⟩ := hx
-  obtain ⟨n, rfl | rfl⟩ := Int.even_or_odd' k
-  · left
-    beta_reduce
-    rw [zpow_mul, zpow_two, hz, one_zpow]
-  · right
-    beta_reduce
-    rw [zpow_add_one, zpow_mul, zpow_two, hz, one_zpow, one_mul]
-
-omit [Finite T] in
-theorem s7l_eq_one_of_sq {A : Subgroup T} (hA : Odd (Nat.card A)) {a : T} (ha : a ∈ A)
-    (h : a * a = 1) : a = 1 := by
-  have h1 : orderOf a ∣ Nat.card A := Subgroup.orderOf_dvd_natCard A ha
-  have h2 : orderOf a ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact h)
-  rcases (Nat.dvd_prime Nat.prime_two).1 h2 with h3 | h3
-  · exact orderOf_eq_one_iff.1 h3
-  · exfalso
-    have := Odd.of_dvd_nat hA h1
-    rw [h3] at this
-    exact absurd this (by decide)
 
 omit [Finite T] in
 theorem s7l_not_mem_ker (F : Subgroup T) [F.Normal] (A : Subgroup T) [A.Normal] (t : T)
@@ -57,7 +39,7 @@ theorem s7l_not_mem_ker (F : Subgroup T) [F.Normal] (A : Subgroup T) [A.Normal] 
   have h2 : a * a = (f * f)⁻¹ := eq_inv_of_mul_eq_one_right h1
   have h3 : a * a = 1 :=
     hFdisj _ (h2 ▸ inv_mem (mul_mem hf hf)) (mul_mem ha ha)
-  rw [s7l_eq_one_of_sq hAodd ha h3]
+  rw [eq_one_of_mul_self_of_odd hAodd ha h3]
   simpa using hf
 
 omit [Finite T] in
@@ -82,7 +64,7 @@ theorem s7l_cent_ker (F : Subgroup T) [F.Normal] (A : Subgroup T) [A.Normal] (t 
     apply hFdisj _ _ (mul_mem ha ha)
     rw [← h3]
     exact mul_mem (inv_mem hf) hf'
-  have h5 : a = 1 := s7l_eq_one_of_sq hAodd ha h4
+  have h5 : a = 1 := eq_one_of_mul_self_of_odd hAodd ha h4
   subst h5
   rw [h4] at h3
   have h6 : f = t * f * t⁻¹ := inv_mul_eq_one.1 h3
@@ -109,7 +91,7 @@ theorem exists_mulEquiv_cent_xhat (F : Subgroup T) [F.Normal]
   have hne : κ t ≠ 1 := s7l_not_mem_ker F A t htF ht2 hAodd hker hFA hFdisj
   have hκub : κ ub = 1 := MonoidHom.mem_ker.1 (le_ker_xhatMap F hubF)
   have hubV : ub ∈ V := by
-    rw [hV]; exact mem_sup_right (mem_zpowers ub)
+    rw [hV]; exact Subgroup.mem_sup_right (mem_zpowers ub)
   have hzub_le : zpowers ub ≤ F := zpowers_le.2 hubF
   refine ⟨?_, ?_⟩
   · have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -122,7 +104,7 @@ theorem exists_mulEquiv_cent_xhat (F : Subgroup T) [F.Normal]
     have hmk2 : (QuotientGroup.mk t : T ⧸ F) * QuotientGroup.mk t = 1 := by
       rw [← QuotientGroup.mk_mul, ht2, QuotientGroup.mk_one]
     have h2 := map_centralizer_eq_of_odd (G := T ⧸ F) (Open.fusionOddCore (T ⧸ F))
-      (natCard_fusionOddCore_odd' _) hmk2
+      (CGT.Timmesfeld75.odd_card_fusionOddCore _) hmk2
     have hg' : g ∈ (centralizer ({(QuotientGroup.mk t : T ⧸ F)} : Set (T ⧸ F))).map
         (QuotientGroup.mk' (Open.fusionOddCore (T ⧸ F))) := by
       rw [h2]; exact hg
@@ -150,12 +132,12 @@ theorem exists_mulEquiv_cent_xhat (F : Subgroup T) [F.Normal]
       · rw [zpowers_le]
         exact Subgroup.mem_comap.2 (by rw [hκub]; exact one_mem _)
     intro v hv
-    exact s7l_mem_zpowers_two hz2 (Subgroup.mem_comap.1 (hle hv))
+    exact mem_zpowers_involution hz2 (Subgroup.mem_comap.1 (hle hv))
   have hBinj : ∀ b ∈ B, κ b = 1 → b = 1 := fun b hb h1 =>
     hVB b (by
       have := key3 b (hBt b hb) h1
       rw [hV]
-      exact mem_sup_right this) hb
+      exact Subgroup.mem_sup_right this) hb
   set Γ : Subgroup ((T ⧸ F) ⧸ Open.fusionOddCore (T ⧸ F)) :=
     centralizer ({κ t} : Set ((T ⧸ F) ⧸ Open.fusionOddCore (T ⧸ F))) with hΓ
   have hzΓ : κ t ∈ Γ := mem_centralizer_singleton_iff.2 rfl
@@ -187,7 +169,7 @@ theorem exists_mulEquiv_cent_xhat (F : Subgroup T) [F.Normal]
       rw [hj]; group
     have hbV : (b : T) ∈ V := by
       rw [hbj, hV]
-      exact mul_mem (mem_sup_left (mem_zpowers t)) (mem_sup_right (zpow_mem (mem_zpowers ub) j))
+      exact mul_mem (Subgroup.mem_sup_left (mem_zpowers t)) (Subgroup.mem_sup_right (zpow_mem (mem_zpowers ub) j))
     have h1 : (b : T) = 1 := hVB _ hbV b.2
     rw [h1] at hbj
     apply htF

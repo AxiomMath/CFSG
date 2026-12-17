@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S151bModule
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.UniquenessCase.UC22Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -12,41 +13,6 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 open scoped commutatorElement
 
 variable {W : Type} [CommGroup W] [Finite W]
-
-private theorem s16h_hom_eq_one_of_perfect {G M : Type*} [Group G] [Group M]
-    [IsMulCommutative M] (hG : commutator G = ⊤) (f : G →* M) : f = 1 := by
-  have hle : commutator G ≤ f.ker := by
-    rw [_root_.commutator_def, Subgroup.commutator_le]
-    intro a _ b _
-    rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
-    exact mul_comm' (f a) (f b)
-  rw [hG] at hle
-  ext g
-  exact MonoidHom.mem_ker.mp (hle (Subgroup.mem_top g))
-
-private theorem s16h_normal_le_center_or_eq_top {Q : Type*} [Group Q]
-    (hQ : CFSG.Open.IsQuasisimple Q) (N : Subgroup Q) [N.Normal] :
-    N ≤ Subgroup.center Q ∨ N = ⊤ := by
-  obtain ⟨hperf, hsimple⟩ := hQ
-  have : IsSimpleGroup (Q ⧸ Subgroup.center Q) := hsimple
-  let π : Q →* Q ⧸ Subgroup.center Q := QuotientGroup.mk' _
-  have hnorm : (N.map π).Normal :=
-    Subgroup.Normal.map inferInstance π (QuotientGroup.mk'_surjective _)
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (N.map π) with hbot | htop
-  · left
-    intro x hx
-    have hmem : π x ∈ N.map π := ⟨x, hx, rfl⟩
-    rw [hbot, Subgroup.mem_bot] at hmem
-    simpa [π] using hmem
-  · right
-    have hsup : N ⊔ Subgroup.center Q = ⊤ := by
-      have h := Subgroup.comap_map_eq π N
-      rw [htop, Subgroup.comap_top, QuotientGroup.ker_mk'] at h
-      exact h.symm
-    have hder : commutator Q ≤ N :=
-      Subgroup.Normal.commutator_le_of_self_sup_commutative_eq_top hsup
-    rw [hperf] at hder
-    exact top_unique hder
 
 private theorem s16h_commutatorElement_mul_central {G : Type*} [Group G]
     (c d : Subgroup.center G) (a b : G) :
@@ -71,7 +37,7 @@ private theorem s16h_commutatorElement_mul_central {G : Type*} [Group G]
       show (c : G) * ⁅a, b⁆ * (c : G)⁻¹ = ⁅a, b⁆ by rw [hc ⁅a, b⁆]; group]
 
 omit [Finite W] in
-private theorem s16h_commSub_commSub_eq (L : Subgroup (MulAut W))
+public theorem s16h_commSub_commSub_eq (L : Subgroup (MulAut W))
     (hperf : commutator ↥L = ⊤) :
     commSub (commSub ⊤ L) L = commSub ⊤ L := by
   set U : Subgroup W := commSub ⊤ L with hU
@@ -279,7 +245,7 @@ theorem s16h_H5_triv_of_triv_quot {A L : Subgroup (MulAut W)} (hcomp : IsCompone
     exact hUne hcomm_bot
   have hKcenter : K ≤ Subgroup.center ↥L := by
     have : K.Normal := hKnormal
-    rcases s16h_normal_le_center_or_eq_top hLq K with h | h
+    rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hLq K with h | h
     · exact h
     · exact absurd h hKne
   let cx : ↥L →* ↥L :=

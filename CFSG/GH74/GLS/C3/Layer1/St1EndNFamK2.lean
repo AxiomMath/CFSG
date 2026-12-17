@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer1.St1EndNFamCl5
 public import CFSG.GH74.GLS.C3.Layer1.St1L710Lift
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -27,7 +28,7 @@ theorem normalizes_of_centralizer (h : Lem711Cfg X L K x y) :
   have hgxg : g * x * g⁻¹ = x := by rw [hgx]; group
   set K' : Subgroup X := K.map (MulAut.conj g).toMonoidHom with hK'
   have hC : (centralizer ({x} : Set X)).map (MulAut.conj g).toMonoidHom = centralizer ({x} : Set X) := by
-    rw [Stage1.Thm2.Recip.map_centralizer_singleton_conj, hgxg]
+    rw [map_centralizer_singleton_conj, hgxg]
   have hcomp' : IsCompIn (centralizer ({x} : Set X)) K' := by
     have := LU.Local.isCompIn_map_conj h.comp g
     rwa [hC] at this
@@ -75,13 +76,6 @@ theorem normalizes_of_centralizer (h : Lem711Cfg X L K x y) :
     exact h.center_K_no_involution ⟨x, hk0⟩ hxc h.hx
 
 
-omit [Finite X] in
-theorem odd_orderOf_of_mem_pPrimeCoreOf [Finite X] {M : Subgroup X} {w : X} (hw : w ∈ pPrimeCoreOf 2 M) :
-    Odd (orderOf w) := by
-  have h1 : orderOf (⟨w, hw⟩ : ↥(pPrimeCoreOf 2 M)) ∣ Nat.card ↥(pPrimeCoreOf 2 M) := orderOf_dvd_natCard _
-  rw [Subgroup.orderOf_mk] at h1
-  exact Odd.of_dvd_nat (TwoThin.card_pPrimeCoreOf_odd M) h1
-
 theorem local_data (h : Lem711Cfg X L K x y) (hZ : pPrimeCore 2 ↥K = ⊥) :
     ∃ k w : X, k ∈ K ∧ k ≠ 1 ∧ Odd (orderOf k) ∧ w ∈ pPrimeCoreOf 2 (centralizer ({y} : Set X)) ∧
       orderOf k ∣ orderOf w ∧ y * k = k * y ∧
@@ -92,10 +86,10 @@ theorem local_data (h : Lem711Cfg X L K x y) (hZ : pPrimeCore 2 ↥K = ⊥) :
     rw [hZ, Subgroup.map_bot]
   have hyC : y ∈ centralizer ({x} : Set X) := mem_centralizer_singleton_iff.2 h.hxy.symm
   have hyN : y ∈ normalizer (K : Set X) := h.normalizes_of_centralizer y hyC
-  obtain ⟨w, ⟨hwO, hwC⟩, hwS⟩ := IsConcreteLE.not_le_iff_exists.1 h.unb
+  obtain ⟨w, ⟨hwO, hwC⟩, hwS⟩ := not_le_iff_exists_mem_notMem.1 h.unb
   have hwN : w ∈ normalizer (K : Set X) := h.normalizes_of_centralizer w hwC
-  have hwodd : Odd (orderOf w) := odd_orderOf_of_mem_pPrimeCoreOf hwO
-  have hwy : w ∈ centralizer ({y} : Set X) := (TwoThin.pPrimeCoreOf_le _) hwO
+  have hwodd : Odd (orderOf w) := LU.Local.odd_orderOf_pPrimeCoreOf hwO
+  have hwy : w ∈ centralizer ({y} : Set X) := (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le _) hwO
   have hwy' : w * y = y * w := mem_centralizer_singleton_iff.1 hwy
   obtain ⟨k, hkK, hky, hkw⟩ := C3.Layer1.EndN.L710.exists_lift_inner h.l2 h.hy hyN hwN hwy' hwodd
   set c : X := k⁻¹ * w with hcdef

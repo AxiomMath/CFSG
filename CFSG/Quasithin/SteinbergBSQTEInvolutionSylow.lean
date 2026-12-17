@@ -117,7 +117,7 @@ theorem sylow_transfer {A : Type*} [Group A] [Finite A] {t : A}
       have := (Nat.factorization_le_iff_dvd Nat.card_pos.ne' Nat.card_pos.ne').2 hdvd 2
       rwa [hTcard, Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same] at this
   have hfacH : (Nat.card H).factorization 2 = (Nat.card A).factorization 2 := by
-    rw [hcardH, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply,
+    rw [hcardH, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply,
       Nat.factorization_eq_zero_of_not_dvd hC2, zero_add, hfacC]
   obtain ⟨Û, ⟨eT⟩⟩ := hlift T hTt T.isPGroup
   refine ⟨?_, fun E hET hcomm hexp => ?_⟩
@@ -200,7 +200,7 @@ theorem finrank_eigenspaces_eq_one (h2 : (2 : E) ≠ 0) (hW : Module.finrank E W
       Module.finrank E (plusSpace (a : Module.End E W)) = 1 := by
   have hinv : Function.Involutive (a : Module.End E W) := fun v => by
     have h := congrArg (fun e : W ≃ₗ[E] W => e v) ha2
-    simpa only [mul_apply_eq_comp, FunLike.coe_one_eq_id, id_eq, LinearEquiv.coe_coe] using h
+    simpa only [mul_apply_eq_comp, FunLike.coe_one_eq_id, id_eq, LinearEquiv.coe_toLinearMap] using h
   have hcompl := involution_spaces_isCompl h2 (a : Module.End E W) hinv
   have hsum := involution_finrank_sum h2 (a : Module.End E W) hinv
   have hm : Module.finrank E (minusSpace (a : Module.End E W)) ≠ 0 := by
@@ -232,7 +232,7 @@ theorem eigenScalarHom_injective (h2 : (2 : E) ≠ 0) (hW : Module.finrank E W =
   obtain ⟨hm, hp⟩ := finrank_eigenspaces_eq_one h2 hW ha2 ha1 han
   have hinv : Function.Involutive (a : Module.End E W) := fun v => by
     have h := congrArg (fun e : W ≃ₗ[E] W => e v) ha2
-    simpa only [mul_apply_eq_comp, FunLike.coe_one_eq_id, id_eq, LinearEquiv.coe_coe] using h
+    simpa only [mul_apply_eq_comp, FunLike.coe_one_eq_id, id_eq, LinearEquiv.coe_toLinearMap] using h
   have hcompl := involution_spaces_isCompl h2 (a : Module.End E W) hinv
   rw [injective_iff_map_eq_one]
   intro g hg
@@ -358,8 +358,8 @@ theorem linear_two_twoLocal (hE : Odd (Nat.card E)) (hW : Module.finrank E W = 2
   have e1 : (r * r * ((r + 2) * (r + 1))).factorization 2 =
       (r * r).factorization 2 + ((r + 2).factorization 2 + (r + 1).factorization 2) := by
     rw [Nat.factorization_mul (a := r * r) hrr (Nat.mul_ne_zero (by omega) (by omega)),
-      Finsupp.add_apply, Nat.factorization_mul (a := r + 2) (b := r + 1) (by omega) (by omega),
-      Finsupp.add_apply]
+      add_apply, Nat.factorization_mul (a := r + 2) (b := r + 1) (by omega) (by omega),
+      add_apply]
   rw [hGL, e1]
   omega
 

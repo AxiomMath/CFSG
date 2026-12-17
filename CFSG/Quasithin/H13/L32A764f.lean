@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.L32A764e
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -22,7 +23,7 @@ theorem conj_le_of_le {x : G} (hxK : x ∈ kz T V) (hxV : x ∈ Subgroup.normali
     x * y * x⁻¹ ∈ X := by
   have hVU : V ≤ fsuU T V := le_conjClosure V _
   have hU0U : u0 T V ≤ fsuU T V := centralizerMod_le_left _ _ _
-  obtain ⟨v, hv, u, hu, rfl⟩ := mem_sup_of_comm C.hUc hVU hU0U (hXVU hy)
+  obtain ⟨v, hv, u, hu, rfl⟩ := OddStandard.SmallF3.HarrisU33.S4B.k18g_exists_mul_of_abelian_sup C.hUc hVU hU0U (hXVU hy)
   have huX : u ∈ X := by
     have := mul_mem (inv_mem (hVX hv)) hy
     simpa using this
@@ -49,7 +50,7 @@ theorem card_inf_dS {s s' : G} (hs : s ∈ pCoreOf 2 (L₁Of L (fsuV1 T V) ⊔ T
     refine mem_normalizer_of_forall_conj_mem fun e he => ?_
     rw [C.hUc d (C.dS_le_U hs hd) e (C.dS_le_U hs' he), mul_inv_cancel_right]
     exact he
-  have h1 := L32NSet14.card_sup_mul_card_inf hN
+  have h1 := TJ1.card_sup_mul_card_inf hN
   rw [C.dS_sup_eq hs hsQ hs' hs'Q h12, C.card_dS hs hsQ, C.card_dS hs' hs'Q] at h1
   rw [mul_comm, h1]
 
@@ -62,7 +63,7 @@ theorem card_sup_V {s : G} (hs : s ∈ pCoreOf 2 (L₁Of L (fsuV1 T V) ⊔ T))
     refine mem_normalizer_of_forall_conj_mem fun e he => ?_
     rw [C.hUc d (C.dS_le_U hs hd) e (le_conjClosure V _ he), mul_inv_cancel_right]
     exact he
-  rw [L32NSet14.card_sup_mul_card_inf hN, C.card_dS hs hsQ, hV8]
+  rw [TJ1.card_sup_mul_card_inf hN, C.card_dS hs hsQ, hV8]
 
 theorem dS_inf_V_of_eight (h8 : Nat.card ↥(u0 T V) = 8) {s : G}
     (hs : s ∈ pCoreOf 2 (L₁Of L (fsuV1 T V) ⊔ T)) (hsQ : s ∉ pCoreOf 2 (hz T V)) :
@@ -141,7 +142,7 @@ theorem mem_union_of_eight (h8 : Nat.card ↥(u0 T V) = 8) {f : G} (hf : f ∈ V
   have hU0U : u0 T V ≤ fsuU T V := centralizerMod_le_left _ _ _
   have hV1U0 := fsuV1_le_u0 C.hyp C.hMod
   have hV1V : fsuV1 T V ≤ V := inf_le_left
-  obtain ⟨v, hv, u₀, hu₀, rfl⟩ := mem_sup_of_comm C.hUc hVU hU0U hf
+  obtain ⟨v, hv, u₀, hu₀, rfl⟩ := OddStandard.SmallF3.HarrisU33.S4B.k18g_exists_mul_of_abelian_sup C.hUc hVU hU0U hf
   by_cases hvV1 : v ∈ fsuV1 T V
   · exact Or.inr (Or.inl (mul_mem (hV1U0 hvV1) hu₀))
   by_cases hu₀V1 : u₀ ∈ fsuV1 T V
@@ -183,7 +184,7 @@ theorem mem_union_of_eight (h8 : Nat.card ↥(u0 T V) = 8) {f : G} (hf : f ∈ V
     have hv' : v ∈ dS T V s ⊔ u0 T V := by
       rw [C.dS_sup_u0 hs hsQ]
       exact Subgroup.mem_sup_left hv
-    obtain ⟨d, hd, t, ht, hdt⟩ := mem_sup_of_comm C.hUc (C.dS_le_U hs) hU0U hv'
+    obtain ⟨d, hd, t, ht, hdt⟩ := OddStandard.SmallF3.HarrisU33.S4B.k18g_exists_mul_of_abelian_sup C.hUc (C.dS_le_U hs) hU0U hv'
     exact ⟨t⁻¹, inv_mem ht, by rw [hdt]; group; exact hd⟩
   obtain ⟨t₁, ht₁, hd₁⟩ := hrep hs₁ hs₁Q
   obtain ⟨t₂, ht₂, hd₂⟩ := hrep hs₂ hs₂Q

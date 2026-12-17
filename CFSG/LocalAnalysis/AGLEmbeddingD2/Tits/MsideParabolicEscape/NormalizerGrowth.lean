@@ -45,39 +45,4 @@ namespace CFSG.AGLEmbeddingD2.Tits.MsideParabolicEscape
 
 open scoped Pointwise
 
-theorem exists_mem_normalizer_of_lt {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    {E P : Subgroup G} (hP : IsPGroup p P) (hEP : E < P) :
-    ∃ x ∈ P, x ∈ Subgroup.normalizer (E : Set G) ∧ x ∉ E := by
-  have : Group.IsNilpotent ↥P := IsPGroup.isNilpotent hP
-  have hnc : NormalizerCondition ↥P := Group.normalizerCondition_of_isNilpotent
-  have hlt : E.subgroupOf P < ⊤ := by
-    refine lt_top_iff_ne_top.mpr fun h => ?_
-    have : P ≤ E := by
-      intro x hx
-      have : (⟨x, hx⟩ : ↥P) ∈ E.subgroupOf P := by rw [h]; trivial
-      exact this
-    exact absurd hEP (not_lt_of_ge this)
-  have := hnc _ hlt
-  obtain ⟨y, hyN, hyH⟩ := Set.exists_of_ssubset this
-  refine ⟨(y : G), y.2, ?_, fun h => hyH h⟩
-  rw [Subgroup.mem_normalizer_iff]
-  intro g
-  have hy' : y⁻¹ ∈ Subgroup.normalizer ((E.subgroupOf P : Subgroup ↥P) : Set ↥P) :=
-    Subgroup.inv_mem _ hyN
-  constructor
-  · intro hg
-    have hgP : g ∈ P := hEP.le hg
-    have := (Subgroup.mem_normalizer_iff.mp hyN ⟨g, hgP⟩).mp hg
-    exact this
-  · intro hg
-    have hgP : (y : G) * g * (y : G)⁻¹ ∈ P := hEP.le hg
-    have h2 := (Subgroup.mem_normalizer_iff.mp hy' ⟨(y : G) * g * (y : G)⁻¹, hgP⟩).mp hg
-    have : (y⁻¹ : ↥P) * ⟨(y : G) * g * (y : G)⁻¹, hgP⟩ * y⁻¹⁻¹ = ⟨g, by
-      have := P.mul_mem (P.mul_mem (P.inv_mem y.2) hgP) y.2
-      simpa [mul_assoc] using this⟩ := by
-      apply Subtype.ext
-      simp [mul_assoc]
-    rw [this] at h2
-    exact h2
-
 end CFSG.AGLEmbeddingD2.Tits.MsideParabolicEscape

@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.J2Residue.LinAlg
 import CFSG.RankThree.PartTwo.Sec16.Kcd166.KleinDim
 import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_3
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -67,14 +70,6 @@ private theorem finrank_formula (h2 : (2 : K) ≠ 0) [FiniteDimensional K V]
   rw [hker] at h
   exact h
 
-private lemma mul_comm_of_sq_eq_one {s t : Γ} (hs : s * s = 1) (ht : t * t = 1)
-    (hst : (s * t) * (s * t) = 1) : s * t = t * s := by
-  have h1 : (s * t) * s = t := by
-    have h : ((s * t) * s) * t = t * t := by rw [mul_assoc, hst, ht]
-    exact mul_right_cancel h
-  have h2 : (t * s) * s = t := by rw [mul_assoc, hs, mul_one]
-  exact mul_right_cancel (h1.trans h2.symm)
-
 private abbrev Esharp (E : Subgroup Γ) : Type _ := {x : Γ // x ∈ E ∧ x ≠ 1}
 
 private def conjPerm {E : Subgroup Γ} [E.Normal] (g : Γ) : Equiv.Perm (Esharp E) where
@@ -97,17 +92,6 @@ private def conjHom {E : Subgroup Γ} [E.Normal] : Γ →* Equiv.Perm (Esharp E)
   map_one' := Equiv.ext fun x => by apply Subtype.ext; simp [conjPerm]
   map_mul' g h := Equiv.ext fun x => by apply Subtype.ext; simp [conjPerm, mul_assoc]
 
-private lemma eq_one_of_isPerfect_of_isSolvable {G H : Type*} [Group G] [Group H]
-    [Group.IsPerfect G] [Group.IsSolvable H] (f : G →* H) : f = 1 := by
-  have : Group.IsPerfect f.range := Group.IsPerfect.range f
-  have hsub : Subsingleton f.range := by
-    by_contra h
-    have : Nontrivial f.range := not_subsingleton_iff_nontrivial.mp h
-    exact Group.IsPerfect.not_isSolvable f.range inferInstance
-  ext g
-  have h1 : (⟨f g, MonoidHom.mem_range.mpr ⟨g, rfl⟩⟩ : f.range) = 1 := Subsingleton.elim _ _
-  exact congrArg Subtype.val h1
-
 private lemma centralizes_of_card_four [Finite Γ] {E Λ : Subgroup Γ} [E.Normal]
     (hcard : Nat.card ↥E = 4) (hΛ : Group.IsPerfect Λ) (_hEΛ : E ≤ Λ) :
     ∀ l ∈ Λ, ∀ s ∈ E, l * s = s * l := by
@@ -120,7 +104,7 @@ private lemma centralizes_of_card_four [Finite Γ] {E Λ : Subgroup Γ} [E.Norma
   have : Group.IsPerfect ↥Λ := hΛ
   have : Group.IsSolvable (Equiv.Perm (Esharp E)) := Equiv.Perm.isSolvable hcardsharp
   let φ : ↥Λ →* Equiv.Perm (Esharp E) := (conjHom (E := E)).comp Λ.subtype
-  have hφ : φ = 1 := eq_one_of_isPerfect_of_isSolvable φ
+  have hφ : φ = 1 := hom_eq_one φ
   intro l hl s hs
   by_cases hs1 : s = 1
   · subst hs1
@@ -269,7 +253,7 @@ private theorem eight_le_inf_eq_bot (h2 : (2 : K) ≠ 0) [FiniteDimensional K V]
   have hb2 : b * b = 1 := hE2 b hb
   have habE : a * b ∈ E := E.mul_mem ha hb
   have hab2 : (a * b) * (a * b) = 1 := hE2 (a * b) habE
-  have hcomm : a * b = b * a := mul_comm_of_sq_eq_one ha2 hb2 hab2
+  have hcomm : a * b = b * a := comm_of_sq_eq_one ha2 hb2 hab2
   have hab1 : a * b ≠ 1 := by
     intro h
     apply hab
@@ -297,9 +281,9 @@ private theorem eight_le_card_lt_eight (h2 : (2 : K) ≠ 0) [Finite Γ] [FiniteD
   have ha2 : a * a = 1 := hE2 a haE
   have hb2 : b * b = 1 := hE2 b hbE
   have hu_mul_a : u * a = a * u :=
-    mul_comm_of_sq_eq_one hu2 ha2 (hE2 (u * a) (E.mul_mem huE haE))
+    comm_of_sq_eq_one hu2 ha2 (hE2 (u * a) (E.mul_mem huE haE))
   have hu_mul_b : u * b = b * u :=
-    mul_comm_of_sq_eq_one hu2 hb2 (hE2 (u * b) (E.mul_mem huE hbE))
+    comm_of_sq_eq_one hu2 hb2 (hE2 (u * b) (E.mul_mem huE hbE))
   have hpert_ua : LinearMap.ker (ρ u - 1) ⊓ LinearMap.ker (ρ a - 1) = ⊥ :=
     eight_le_inf_eq_bot (ρ := ρ) h2 hE2 h3 h8 huE haE hu1 ha1 hau.symm
   have hpert_ub : LinearMap.ker (ρ u - 1) ⊓ LinearMap.ker (ρ b - 1) = ⊥ :=
@@ -315,7 +299,7 @@ private theorem eight_le_card_lt_eight (h2 : (2 : K) ≠ 0) [Finite Γ] [FiniteD
     apply hbua
     have h1 : a * (a * b) = a * u := by rw [h]
     rw [← mul_assoc, ha2, one_mul] at h1
-    exact h1.trans (mul_comm_of_sq_eq_one ha2 hu2 (hE2 (a * u) (E.mul_mem haE huE)))
+    exact h1.trans (comm_of_sq_eq_one ha2 hu2 (hE2 (a * u) (E.mul_mem haE huE)))
   have habE : a * b ∈ E := E.mul_mem haE hbE
   have hab1 : a * b ≠ 1 := by
     intro h
@@ -423,7 +407,7 @@ theorem exists_neg_one_of_eight_le (h2 : (2 : K) ≠ 0) [Finite Γ] [FiniteDimen
     have hb2 : b * b = 1 := hE2 b hbE
     have habE : a * b ∈ E := E.mul_mem haE hbE
     have hab2 : (a * b) * (a * b) = 1 := hE2 (a * b) habE
-    have hab_comm : a * b = b * a := mul_comm_of_sq_eq_one ha2 hb2 hab2
+    have hab_comm : a * b = b * a := comm_of_sq_eq_one ha2 hb2 hab2
     have hab1 : a * b ≠ 1 := by
       intro h
       apply hab
@@ -520,7 +504,7 @@ private theorem cube_structure (h2 : (2 : K) ≠ 0) [Finite Γ] [FiniteDimension
     have hb2 : b * b = 1 := hE2 b hb
     have habE : a * b ∈ E := E.mul_mem ha hb
     have hab2 : (a * b) * (a * b) = 1 := hE2 (a * b) habE
-    have hcomm : a * b = b * a := mul_comm_of_sq_eq_one ha2 hb2 hab2
+    have hcomm : a * b = b * a := comm_of_sq_eq_one ha2 hb2 hab2
     have hab1 : a * b ≠ 1 := by
       intro h
       apply hab
@@ -541,7 +525,7 @@ private theorem cube_structure (h2 : (2 : K) ≠ 0) [Finite Γ] [FiniteDimension
       have hb02 : b0 * b0 = 1 := hE2 b0 hb0
       have hab0E : a0 * b0 ∈ E := E.mul_mem ha0 hb0
       have hab02 : (a0 * b0) * (a0 * b0) = 1 := hE2 (a0 * b0) hab0E
-      have hcomm0 : a0 * b0 = b0 * a0 := mul_comm_of_sq_eq_one ha02 hb02 hab02
+      have hcomm0 : a0 * b0 = b0 * a0 := comm_of_sq_eq_one ha02 hb02 hab02
       have hab01 : a0 * b0 ≠ 1 := by
         intro h
         apply ha0b0
@@ -566,7 +550,7 @@ private theorem cube_structure (h2 : (2 : K) ≠ 0) [Finite Γ] [FiniteDimension
         have hs2 : s * s = 1 := hE2 s hs
         have hsa0E : s * a0 ∈ E := E.mul_mem hs ha0
         have hsa02 : (s * a0) * (s * a0) = 1 := hE2 (s * a0) hsa0E
-        have hcomm : s * a0 = a0 * s := mul_comm_of_sq_eq_one hs2 ha02 hsa02
+        have hcomm : s * a0 = a0 * s := comm_of_sq_eq_one hs2 ha02 hsa02
         have hsa01 : s * a0 ≠ 1 := by
           intro h
           apply hsa
@@ -583,7 +567,7 @@ private theorem cube_structure (h2 : (2 : K) ≠ 0) [Finite Γ] [FiniteDimension
     have hb2 : b * b = 1 := hE2 b hb
     have habE : a * b ∈ E := E.mul_mem ha hb
     have hab2 : (a * b) * (a * b) = 1 := hE2 (a * b) habE
-    have hcomm : a * b = b * a := mul_comm_of_sq_eq_one ha2 hb2 hab2
+    have hcomm : a * b = b * a := comm_of_sq_eq_one ha2 hb2 hab2
     have hab1 : a * b ≠ 1 := by
       intro h
       apply hab
@@ -611,9 +595,9 @@ private theorem cube_no_card_ge_eight (h2 : (2 : K) ≠ 0) [Finite Γ] [FiniteDi
   have ha2 : a * a = 1 := hE2 a haE
   have hb2 : b * b = 1 := hE2 b hbE
   have hu_mul_a : u * a = a * u :=
-    mul_comm_of_sq_eq_one hu2 ha2 (hE2 (u * a) (E.mul_mem huE haE))
+    comm_of_sq_eq_one hu2 ha2 (hE2 (u * a) (E.mul_mem huE haE))
   have hu_mul_b : u * b = b * u :=
-    mul_comm_of_sq_eq_one hu2 hb2 (hE2 (u * b) (E.mul_mem huE hbE))
+    comm_of_sq_eq_one hu2 hb2 (hE2 (u * b) (E.mul_mem huE hbE))
   have hpert_ua : LinearMap.ker (ρ u - 1) ⊓ LinearMap.ker (ρ a - 1) = ⊥ :=
     hperp u huE a haE hu1 ha1 hau.symm
   have hpert_ub : LinearMap.ker (ρ u - 1) ⊓ LinearMap.ker (ρ b - 1) = ⊥ :=
@@ -630,7 +614,7 @@ private theorem cube_no_card_ge_eight (h2 : (2 : K) ≠ 0) [Finite Γ] [FiniteDi
     apply hbua
     have h1 : a * (a * b) = a * u := by rw [h]
     rw [← mul_assoc, ha2, one_mul] at h1
-    exact h1.trans (mul_comm_of_sq_eq_one ha2 hu2 (hE2 (a * u) (E.mul_mem haE huE)))
+    exact h1.trans (comm_of_sq_eq_one ha2 hu2 (hE2 (a * u) (E.mul_mem haE huE)))
   have hpert_uab : LinearMap.ker (ρ u - 1) ⊓ LinearMap.ker (ρ (a * b) - 1) = ⊥ :=
     hperp u huE (a * b) habE hu1 hab1 hab_ne_u.symm
   have hfix_u : LinearMap.ker (ρ u - 1) = ⊥ := by
@@ -760,7 +744,7 @@ theorem exists_neg_one_of_cube (h2 : (2 : K) ≠ 0) (h3 : (3 : K) ≠ 0) [Finite
     have hb02 : b0 * b0 = 1 := hE2 b0 hb0
     have hab0E : a0 * b0 ∈ E := E.mul_mem ha0 hb0
     have hab02 : (a0 * b0) * (a0 * b0) = 1 := hE2 (a0 * b0) hab0E
-    have hcomm0 : a0 * b0 = b0 * a0 := mul_comm_of_sq_eq_one ha02 hb02 hab02
+    have hcomm0 : a0 * b0 = b0 * a0 := comm_of_sq_eq_one ha02 hb02 hab02
     have hab01 : a0 * b0 ≠ 1 := by
       intro h
       apply ha0b0

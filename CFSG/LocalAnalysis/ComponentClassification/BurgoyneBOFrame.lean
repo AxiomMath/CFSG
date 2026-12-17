@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.HighestRoot.CentSpinBasic
 public import CFSG.LieType.HighestRoot.Defs
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public noncomputable section
 

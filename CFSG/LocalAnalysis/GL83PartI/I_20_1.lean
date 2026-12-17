@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.GLTheoremB.ComponentTools
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.PrimeComplementCore
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection1.CentralizerLemmas
+import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -81,14 +83,14 @@ theorem I_20_1_proved : I_20_1 := by
     have hxp : x ^ p = 1 := by rw [← hord]; exact pow_orderOf_eq_one x
     have hc : ∀ b ∈ B, ∀ k ∈ Subgroup.zpowers x, b * k = k * b :=
       GL83.CompFam.zpowers_commute fun b hb => Subgroup.mem_centralizer_iff.1 hx b hb
-    have hE := GL83.PiGen.isElemAbelian_sup hBel (GL83.PiGen.isElemAbelian_zpowers hxp) hc
+    have hE := IsElemAbelian.sup_of_commute hBel (CFSG.Quasithin.isElemAbelian_zpowers_of_pow_eq_one hxp) hc
     have hEB := hBmax _ hE le_sup_left
     rw [← hEB]
     exact Subgroup.mem_sup_right (Subgroup.mem_zpowers x)
   rw [glaPPrimeCoreOf_top_eq]
   refine le_antisymm (iSup_le fun Y => iSup_le fun hY => iSup_le fun hBY => ?_) ?_
   · exact CFSG.RankThreeCoreUniqueness.Helpers.prime_constraint_signalizer_le_primeComplementCore
-      p hp hp2 hcons B Y (GL83.CompFam.isPGroup_of_elem hBel) hY hBY hcont
+      p hp hp2 hcons B Y (IsElemAbelian.isPGroup hBel) hY hBY hcont
   · exact le_iSup_of_le _ (le_iSup_of_le
       (CFSG.RankThreeCoreUniqueness.Helpers.primeComplementCore_coprime p)
       (le_iSup_of_le (fun b _ => by rw [Subgroup.normalizer_eq_top]; trivial) le_rfl))

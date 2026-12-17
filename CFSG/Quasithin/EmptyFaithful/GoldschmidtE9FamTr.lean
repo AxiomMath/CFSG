@@ -146,11 +146,6 @@ section Field
 
 variable {K : Type} [Field K] [Finite K]
 
-omit [Finite K] in
-theorem odd_card_units {n : ℕ} (hn : 1 ≤ n) (hK : Nat.card K = 2 ^ n) : Odd (Nat.card Kˣ) := by
-  rw [Nat.card_units, hK]
-  exact Nat.Even.sub_odd Nat.one_le_two_pow ((Nat.even_pow' (by omega)).mpr even_two) odd_one
-
 theorem exists_unit_cube_ne_one {n : ℕ} (hn : 3 ≤ n) (hK : Nat.card K = 2 ^ n) :
     ∃ c : Kˣ, c ^ 3 ≠ 1 := by
   obtain ⟨c, hc⟩ := IsCyclic.exists_ofOrder_eq_natCard (α := Kˣ)

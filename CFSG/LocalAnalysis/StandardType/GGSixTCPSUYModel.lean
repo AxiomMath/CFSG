@@ -32,7 +32,8 @@ theorem exists_rankFactorization_of_isIdempotentElem {F : Type} [Field F] {n : �
       _ = Matrix.mulVec T u := by rw [hTT]
       _ = (w : Fin n → F) := hu'
   let b : Module.Basis (Fin (Matrix.rank T)) F (LinearMap.range T.mulVecLin) :=
-    Module.finBasisOfFinrankEq F (LinearMap.range T.mulVecLin) rfl
+    Module.finBasisOfFinrankEq F (LinearMap.range T.mulVecLin)
+      (Matrix.finrank_range_mulVecLin T)
   let f : (Fin n → F) →ₗ[F] LinearMap.range T.mulVecLin :=
     LinearMap.codRestrict (LinearMap.range T.mulVecLin) T.mulVecLin
       (fun v => LinearMap.mem_range_self T.mulVecLin v)
@@ -41,13 +42,14 @@ theorem exists_rankFactorization_of_isIdempotentElem {F : Type} [Field F] {n : �
   let pL : (Fin (Matrix.rank T) → F) →ₗ[F] (Fin n → F) :=
     LinearMap.comp (LinearMap.range T.mulVecLin).subtype b.equivFun.symm.toLinearMap
   refine ⟨LinearMap.toMatrix' pL, LinearMap.toMatrix' cL, ?_, ?_⟩
-  · apply Matrix.toLin'.injective
-    rw [Matrix.toLin'_mul, Matrix.toLin'_toMatrix', Matrix.toLin'_toMatrix']
+  · apply Matrix.mulVecLin_injective
+    rw [Matrix.mulVecLin_mul, LinearMap.mulVecLin_toMatrix', LinearMap.mulVecLin_toMatrix']
     apply LinearMap.ext
     intro v
     simp [cL, pL, f, LinearMap.codRestrict_apply]
-  · apply Matrix.toLin'.injective
-    rw [Matrix.toLin'_mul, Matrix.toLin'_toMatrix', Matrix.toLin'_toMatrix', Matrix.toLin'_one]
+  · apply Matrix.mulVecLin_injective
+    rw [Matrix.mulVecLin_mul, LinearMap.mulVecLin_toMatrix', LinearMap.mulVecLin_toMatrix',
+      Matrix.mulVecLin_one]
     apply LinearMap.ext
     intro x
     have hw : f (pL x) = b.equivFun.symm x := by
@@ -527,7 +529,7 @@ theorem lieModel_PSUYsd {T : Matrix (Fin n) (Fin n) (PSUF g)} (hT : IsIdempotent
       (p := 2) (f := g + 1) hadm (card_PSUF g)⟩
   exact blueprintLieModel_PSU_of_mulEquiv
     (QuotientGroup.congr (Subgroup.center ↥(Unitary.SU (PSUσ g) (Matrix.rank T)))
-      (Subgroup.center ↥(PSUYsd n g T)) e.symm (Unitary.map_center_mulEquiv e.symm)) hSU
+      (Subgroup.center ↥(PSUYsd n g T)) e.symm (ComponentClassification.OuterAutomorphisms.center_map_equiv e.symm)) hSU
 
 end YIso
 

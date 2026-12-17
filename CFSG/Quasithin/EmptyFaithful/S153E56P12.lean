@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S153EDefs2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -13,41 +15,6 @@ open scoped commutatorElement Pointwise
 section CardSup
 
 variable {D : Type*} [Group D]
-
-theorem card_sup_mul_card_inf_of_normalizing [Finite D] (A B : Subgroup D)
-    (hAB : A ≤ Subgroup.normalizer (B : Set D)) :
-    Nat.card ↥(A ⊔ B) * Nat.card ↥(A ⊓ B) = Nat.card A * Nat.card B := by
-  set N : Subgroup D := A ⊔ B with hN
-  have hAN : A ≤ N := le_sup_left
-  have hBN : B ≤ N := le_sup_right
-  have hnorm : (B.subgroupOf N).Normal := by
-    refine (Subgroup.normal_subgroupOf_iff hBN).2 fun b n hb hn => ?_
-    have h1 : N ≤ Subgroup.normalizer (B : Set D) := sup_le hAB Subgroup.le_normalizer
-    exact (Subgroup.mem_normalizer_iff.1 (h1 hn) b).1 hb
-  have htop : A.subgroupOf N ⊔ B.subgroupOf N = ⊤ := by
-    rw [← Subgroup.subgroupOf_sup hAN hBN, ← hN, Subgroup.subgroupOf_self]
-  have h1 := Subgroup.relIndex_sup_right (H := A.subgroupOf N) (K := B.subgroupOf N)
-  rw [htop, Subgroup.relIndex_top_right] at h1
-  have h2 := Subgroup.card_mul_index (B.subgroupOf N)
-  have h3 := Subgroup.relIndex_mul_card (B.subgroupOf N) (A.subgroupOf N)
-  rw [← h1] at h3
-  have e1 : Nat.card ↥(B.subgroupOf N) = Nat.card B :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hBN).toEquiv
-  have e2 : Nat.card ↥(A.subgroupOf N) = Nat.card A :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAN).toEquiv
-  have e3 : Nat.card ↥(B.subgroupOf N ⊓ A.subgroupOf N) = Nat.card ↥(A ⊓ B) := by
-    have : B.subgroupOf N ⊓ A.subgroupOf N = (A ⊓ B).subgroupOf N := by
-      ext x
-      simp [Subgroup.mem_subgroupOf, and_comm]
-    rw [this]
-    exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe (le_trans inf_le_left hAN)).toEquiv
-  rw [e1] at h2
-  rw [e3, e2] at h3
-  calc Nat.card ↥N * Nat.card ↥(A ⊓ B)
-      = (Nat.card B * (B.subgroupOf N).index) * Nat.card ↥(A ⊓ B) := by rw [h2]
-    _ = Nat.card B * ((B.subgroupOf N).index * Nat.card ↥(A ⊓ B)) := by ring
-    _ = Nat.card B * Nat.card A := by rw [h3]
-    _ = Nat.card A * Nat.card B := by ring
 
 end CardSup
 

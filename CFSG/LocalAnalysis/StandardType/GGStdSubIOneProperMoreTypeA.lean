@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGStdSubIOneProperMoreLabels
 public import CFSG.LocalAnalysis.StandardType.GGPGLTorality
 public import CFSG.LocalAnalysis.StandardType.GGCorFourTwoTableBTypeALabel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -26,7 +28,7 @@ theorem ggINormAbove_of_mulEquiv {p r : ℕ} {R R' : Type} [Group R] [Group R']
   set c := MulAut.congr e with hc
   obtain ⟨U, hU, hU2, hXU⟩ := h (X.map c.toMonoidHom)
     (by rintro _ ⟨φ, hφ, rfl⟩; exact hI φ (hXI hφ)) (TableB.isElemAbelian_map hX _)
-    (by rw [card_map_congr]; exact hr) (by rw [card_map_congr]; exact h4)
+    (by rw [card_map_mulAut_congr]; exact hr) (by rw [card_map_mulAut_congr]; exact h4)
   refine ⟨U.comap e.toMonoidHom, ?_, hU2.comap_of_injective _ e.injective, fun φ hφ u hu => ?_⟩
   · intro hbot
     apply hU
@@ -70,7 +72,7 @@ theorem bstar_eq_of_bound_norm {p r₁ r₂ : ℕ} {B Bs : Subgroup G} {x : G} {
     rw [← hS.1.2.1] at hc
     exact hne (Subgroup.eq_of_le_of_card_ge hBs.1 hc)
   by_cases hsub : ((ggBeta L θ hBsN).range : Set (MulAut R)) ⊆ I
-  · have hpB := mul_card_le_card_of_lt hp hBs.2.1 (lt_of_le_of_ne hBs.1 hne)
+  · have hpB := LocalAnalysis.GLTheoremA.i314_prime_mul_card_le hp hBs.2.1 (lt_of_le_of_ne hBs.1 hne)
     have hEh : Nat.card B ≤ Nat.card (ggBeta L θ hBsN).range := by
       refine Nat.le_of_mul_le_mul_left ?_ hp.pos
       rw [mul_comm p (Nat.card (ggBeta L θ hBsN).range), hcE]
@@ -183,7 +185,7 @@ theorem exists_twoSubgroup_of_toral [CharP K 2] (hd : 2 ≤ d)
     have h2 := mem_scalars_of_slConjugation_mem A₀⁻¹ (proj_eq_one_iff.mp hmem)
     obtain ⟨c, -, hc⟩ := mem_scalars.mp h2
     have h4 := congrArg (fun M : Matrix (Fin d) (Fin d) K => M ⟨0, by omega⟩ ⟨1, by omega⟩) hc
-    simp [CFSG.LinearGroups.coe_transvection] at h4
+    simp at h4
   · refine IsPGroup.map (IsPGroup.map (fun x => ⟨1, ?_⟩) c₀.toMonoidHom) (proj d K)
     obtain ⟨y, c, hc⟩ := x
     have h2 : y ^ 2 = 1 := by
@@ -249,7 +251,7 @@ theorem recipeLinear_bstarEqNorm_dvd {d m p : ℕ} (hp : p.Prime) (hpN : p ∣ 2
     · rw [h0, pow_zero] at hK
       omega
     · exact h0
-  have hp2 : p ≠ 2 := TypeA.prime_ne_two_of_dvd_two_pow_sub_one hm (hK ▸ hpK)
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_sub_one hm (hK ▸ hpK)
   have hp3 : 3 ≤ p := by
     have := hp.two_le
     omega
@@ -264,7 +266,7 @@ theorem recipeLinear_bstarEqNorm_dvd {d m p : ℕ} (hp : p.Prime) (hpN : p ∣ 2
   rcases (show d = 3 ∨ d = 4 ∨ 5 ≤ d by omega) with h3 | h4 | h5
   · subst h3
     have hlift : GGTorusLift p 0 (LargeEvenProj (LargeEvenSLGroup (Fin 3) K)) :=
-      TypeA.ggTorusLift_of_mulEquiv (TypeA.recipeEquiv 3 K)
+      TableBF4.ggTorusLift_of_mulEquiv (TypeA.recipeEquiv 3 K)
         (TypeA.ggTorusLift_zero (TypeA.two_dvd_card_projectiveSL (by norm_num)))
     exact ⟨⟨0, hlift, hvac 0⟩, 0, hlift, ggINormAbove_of_mulEquiv (TypeA.recipeEquiv 3 K) hI
       (ggINormAbove_dvd hp hp2 hpK hpd (by norm_num) (by norm_num))⟩
@@ -273,7 +275,7 @@ theorem recipeLinear_bstarEqNorm_dvd {d m p : ℕ} (hp : p.Prime) (hpN : p ∣ 2
     have h1 : p ∣ 2 ^ 2 := by norm_num; exact hpd
     exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow h1))
   · have hsec : TypeA.SLHasSections d K := TypeA.slHasSections_of_five_le h5
-    have hlift := TypeA.ggTorusLift_of_mulEquiv (TypeA.recipeEquiv d K)
+    have hlift := TableBF4.ggTorusLift_of_mulEquiv (TypeA.recipeEquiv d K)
       (TypeA.ggTorusLift_sub_two hp hpK hd hsec)
     exact ⟨⟨d - 2, hlift, hvac _⟩, d - 2, hlift, ggINormAbove_of_mulEquiv (TypeA.recipeEquiv d K)
       hI (ggINormAbove_dvd hp hp2 hpK hpd hd (by omega))⟩

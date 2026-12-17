@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UC6Mc
 public import CFSG.GroupTheory.ABGLocalTools.ZJFactorization
 public import CFSG.RankThree.PartOne.KE8F.HyperGen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -42,22 +43,6 @@ theorem exists_frattini_of_isPConstrained {X : Type} [Group X] [Finite X] {r : �
   rw [← hfrat]
   exact sup_le le_sup_right hN
 
-omit [Finite G] in
-theorem coe_mem_normalizer_map_subtype {X : Subgroup G} {K : Subgroup X} {n : X}
-    (hn : n ∈ normalizer (K : Set X)) :
-    (n : G) ∈ normalizer ((K.map X.subtype : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff] at hn ⊢
-  intro g
-  constructor
-  · rintro ⟨k, hk, rfl⟩
-    exact ⟨n * k * n⁻¹, (hn k).1 hk, by simp⟩
-  · rintro ⟨k, hk, hkg⟩
-    refine ⟨n⁻¹ * k * n, (hn (n⁻¹ * k * n)).2 ?_, ?_⟩
-    · rwa [show n * (n⁻¹ * k * n) * n⁻¹ = k by group]
-    · simp only [Subgroup.coe_subtype, Subgroup.coe_mul, Subgroup.coe_inv] at hkg ⊢
-      rw [hkg]
-      group
-
 namespace Mc614
 
 variable {c : Mc614 G}
@@ -76,13 +61,13 @@ theorem le_M_of_isPConstrained {Z : Subgroup G} (hZ : c.IsZ Z)
   have : Fact c.r.Prime := ⟨c.d.prime⟩
   have hE1 := c.E_ne_bot
   have hEp : IsPGroup c.r c.E := IsElemAbelian.isPGroup c.d.E_el
-  obtain ⟨S, hS, hES⟩ := exists_isSylowOf_ge hEX hEp
+  obtain ⟨S, hS, hES⟩ := RankThreeTheoremC.zje_exists_isSylowOf_ge hEX hEp
   have hSp : IsPGroup c.r S := hS.isPGroup
   have hSN : normalizer (S : Set G) ≤ c.M :=
     c.d.normalizer_le_of_le_pGroup c.hC le_rfl hE1 hES hSp
   have hSM : S ≤ c.M := fun s hs => hSN (Subgroup.le_normalizer hs)
   have hEc : ∀ e ∈ c.E, ∀ s ∈ S, e * s = s * e := by
-    obtain ⟨k, -, hk⟩ := exists_conj_le_of_isSylowOf c.d.sylow hSM hSp
+    obtain ⟨k, -, hk⟩ := RankThree.PartTwo.Sec11.Item1120V0Bar.exists_conj_mem_of_isPGroup c.d.sylow hSM hSp
     intro e he s hs
     have h16 := hZ.sixteen h69
     have hek : k⁻¹ * e * k ∈ c.R := hk e (hES he)
@@ -111,7 +96,7 @@ theorem le_M_of_isPConstrained {Z : Subgroup G} (hZ : c.IsZ Z)
   have hNP : normalizer ((PX.map X.subtype : Subgroup G) : Set G) ≤ c.M :=
     c.d.normalizer_le_of_le_pGroup c.hC le_rfl hE1 hEP hPp
   have hNXM : ∀ n ∈ normalizer (PX : Set X), (n : G) ∈ c.M := fun n hn =>
-    hNP (coe_mem_normalizer_map_subtype hn)
+    hNP (Quasithin.H13.Ch4.E443.coe_mem_normalizer_map hn)
   have hYM : ∀ y ∈ CFSG.pPrimeCore c.r X, (y : G) ∈ c.M := by
     set Y : Subgroup G := (CFSG.pPrimeCore c.r X).map X.subtype with hY
     have hcop : ¬ c.r ∣ Nat.card Y := by
@@ -121,7 +106,7 @@ theorem le_M_of_isPConstrained {Z : Subgroup G} (hZ : c.IsZ Z)
       have hn : (⟨e, hEX he⟩ : X) ∈ normalizer ((CFSG.pPrimeCore c.r X : Subgroup X) : Set X) := by
         rw [normalizer_eq_top_iff.mpr (CFSG.pPrimeCore_normal (p := c.r) (G := X))]
         exact mem_top _
-      exact coe_mem_normalizer_map_subtype hn
+      exact Quasithin.H13.Ch4.E443.coe_mem_normalizer_map hn
     have : CFSG.IsElementaryAbelian c.r c.E := c.d.E_el.isElementaryAbelian
     have : Nontrivial c.E := (Subgroup.nontrivial_iff_ne_bot c.E).2 hE1
     have hgen := CFSG.RankThree.PartOne.KE8F.le_iSup_hyperplane_centralizers (p := c.r)
@@ -145,7 +130,7 @@ theorem le_M_of_isPConstrained {Z : Subgroup G} (hZ : c.IsZ Z)
       have hB'p : IsPGroup c.r B' := hEp.to_le hB'E
       have hN : normalizer (B' : Set G) ≤ c.M :=
         (CFSG.RankThreeCoreUniqueness.Helpers.gamma_normalizer_le 1 c.r c.E B' hB'E
-          (one_le_pRank_of_ne_bot c.d.prime hB'p hB'1)).trans c.d.E_gamma
+          (RankThreeTheoremC.SmallRankE3.n4_one_le_pRank_of_ne_bot c.d.prime hB'p hB'1)).trans c.d.E_gamma
       exact inf_le_right.trans ((Subgroup.centralizer_le_normalizer (B' : Set G)).trans hN)
     exact fun y hy => hYle ⟨y, hy, rfl⟩
   intro x hx

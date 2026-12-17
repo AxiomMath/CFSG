@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch5Sec2LocalLem528
 public import CFSG.Quasithin.Vol2.Ch1EightFourMain
 public import CFSG.SignalizerFunctorTheorem.NearModels.Suzuki.Bridge
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -33,7 +34,7 @@ theorem eq_of_card_sz_eq {f g : ℕ} (hf : 1 ≤ f) (hg : 1 ≤ g)
   have e : 2 ^ (2 * f) * ((2 ^ f - 1) * ((2 ^ f) ^ 2 + 1)) =
       2 ^ (2 * g) * ((2 ^ g - 1) * ((2 ^ g) ^ 2 + 1)) := by
     rw [mul_comm 2 f, mul_comm 2 g, pow_mul, pow_mul, ← mul_assoc, ← mul_assoc, h]
-  have := (two_pow_mul_odd_inj (ho f hf) (ho g hg) e).1
+  have := (two_pow_mul_odd_eq (ho f hf) (ho g hg) e).1
   omega
 
 theorem stmt5_2_8_Sz_of
@@ -107,7 +108,7 @@ theorem stmt5_2_8_Sz_of
         have h3 : y = 1 := congrArg Subtype.val h2
         rw [Subgroup.mem_bot, h3]
         rfl
-      have hOT : pCoreOf 2 (Kh ⊔ T) ≤ T := pCoreOf_two_le_of_isSylowTwoOf hS
+      have hOT : pCoreOf 2 (Kh ⊔ T) ≤ T := F53Push.pCoreOf_le_of_sylow hS
       have hKN : K ≤ Subgroup.normalizer (pCoreOf 2 (Kh ⊔ T) : Set G) :=
         hBH.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (Kh ⊔ T))
       have hcomm : ∀ x ∈ pCoreOf 2 (Kh ⊔ T), ∀ k ∈ K, x * k = k * x := by

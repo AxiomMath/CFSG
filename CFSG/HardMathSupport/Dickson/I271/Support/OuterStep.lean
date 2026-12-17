@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Dickson.I271.Support.OuterRec
 public import CFSG.HardMathSupport.Dickson.I271.Support.EngineGen
 public import CFSG.HardMathSupport.Dickson.I271.Support.OuterBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -35,15 +37,6 @@ theorem Chev204Hyp.dvd {p : ℕ} {K B : Subgroup X} (h : Chev204Hyp p K B) : p �
 
 theorem Chev204Hyp.sc {p : ℕ} {K B : Subgroup X} (h : Chev204Hyp p K B) : IsSCp p (K ⊔ B) B :=
   ⟨le_sup_right, h.elem, fun E _ hEel hBE => h.scp.2.2 E le_top hEel hBE⟩
-
-omit [Finite X] in
-theorem not_mem_centralizer_of_faithful {K A : Subgroup X}
-    (hAf : A ⊓ Subgroup.centralizer (K : Set X) = ⊥) {a : X} (ha : a ∈ A) (ha1 : a ≠ 1) :
-    a ∉ Subgroup.centralizer (K : Set X) := fun h =>
-  ha1 (by
-    have : a ∈ A ⊓ Subgroup.centralizer (K : Set X) := ⟨ha, h⟩
-    rw [hAf] at this
-    exact Subgroup.mem_bot.1 this)
 
 theorem chev204_inner {p : ℕ} (hDC : DefCharInnerCoreFree) (hKD : KDChevInner p)
     {K B A : Subgroup X} (hH : Chev204Hyp p K B) (hLie : I271LieType (· = p) K) (hAB : A ≤ B)
@@ -104,7 +97,7 @@ theorem mem_normalizer_inf_centralizer_of_comm {K : Subgroup X} {a w : X}
   have hwinv : w⁻¹ ∈ Subgroup.normalizer (K : Set X) := inv_mem hw
   have hcinv : w⁻¹ * a * w⁻¹⁻¹ * a⁻¹ ∈ Subgroup.centralizer (K : Set X) := by
     have h1 : w⁻¹ * (w * a * w⁻¹ * a⁻¹)⁻¹ * w⁻¹⁻¹ ∈ Subgroup.centralizer (K : Set X) :=
-      conj_mem_centralizer hwinv (inv_mem hc)
+      EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hwinv (inv_mem hc)
     convert h1 using 1
     group
   rw [Subgroup.mem_normalizer_iff]
@@ -123,7 +116,7 @@ theorem le_normalizer_of_unique {p : ℕ} {K B J : Subgroup X} {a : X}
   intro b hb
   have hbC : b ∈ Subgroup.normalizer
       ((K ⊓ Subgroup.centralizer ({a} : Set X) : Subgroup X) : Set X) :=
-    mem_normalizer_inf (hBK hb) (Subgroup.le_normalizer
+    mem_normalizer_inf_of_mem (hBK hb) (Subgroup.le_normalizer
       (Subgroup.mem_centralizer_singleton_iff.2
         (CFSG.Open.IsElemAbelian.comm hBel hb haB)))
   have h1 := CFSG.LocalAnalysis.GLTheoremB.glaPComponent_gLBConj hJ b

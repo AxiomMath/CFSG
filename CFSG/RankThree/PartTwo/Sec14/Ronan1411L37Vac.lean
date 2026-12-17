@@ -7,6 +7,7 @@ import CFSG.LargeExtraspecial.S8DimB
 import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeAmbientCentralizerGeneration
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiProjInner
 public import CFSG.Foundations.FactPrime
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -196,7 +197,7 @@ theorem false_of_not_inner (hset : HJCoreSetting Ybar Abar Xbar Rbar abar)
       rw [(Commute.zpow_right (show Commute a₀ b from hab₀) k).eq, mul_inv_cancel_right]
       exact Subgroup.zpow_mem_zpowers b k
     have hF9 : Nat.card F = 3 ^ 2 := by
-      have h := CFSG.LargeExtraspecial.S8.card_sup_mul_card_inf_of_le_normalizer' hnorm
+      have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hnorm
       rw [hinf, Subgroup.card_bot, mul_one, Nat.card_zpowers, Nat.card_zpowers, hbo, ha₀o] at h
       rw [← hF] at h
       omega

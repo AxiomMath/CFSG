@@ -172,14 +172,14 @@ theorem not_isSquare_neg_one_gf3 : ¬ IsSquare (-1 : GaloisField 3 1) := fun ⟨
 theorem spinCtx3_odd {n : ℕ} (hn3 : 3 ≤ n) :
     SpinCtx3 .POmegaOdd (quadOdd n (GaloisField 3 1)) (oddDatum n (GaloisField 3 1)) := by
   have hadm : StatedLieAdmissible .POmegaOdd n 3 1 := ⟨Nat.prime_three, le_rfl, hn3, by norm_num⟩
-  have h2 : (2 : GaloisField 3 1) ≠ 0 := Q3W.two_ne_zero_gf3
+  have h2 : (2 : GaloisField 3 1) ≠ 0 := two_ne_zero_gf3
   have hdim : Module.finrank (GaloisField 3 1) (Fin n ⊕ Fin n ⊕ Unit → GaloisField 3 1) =
       2 * n + 1 := by
     rw [Module.finrank_fintype_fun_eq_card, Fintype.card_sum, Fintype.card_sum, Fintype.card_fin,
       Fintype.card_unit]
     ring
   have hY := Q3W.yData3_odd hn3 hadm
-  exact ⟨Q3W.odd_gf3, nondegenerate_polarBilin_quadOdd n _ h2, range_spinAction_quadOdd h2 hn3,
+  exact ⟨Quasithin.Ch3E213M.OLB.odd_card_gf3, nondegenerate_polarBilin_quadOdd n _ h2, range_spinAction_quadOdd h2 hn3,
     isPerfect_spinGroup_quadOdd h2 hn3, centerScalar_quadOdd h2 hn3, by omega,
     fun F₁ F₂ h => ModelFacts.TG3.hproj_odd F₁ F₂ h, hY.central,
     ⟨_, Q3TWY.centralQuot3_odd hn3⟩⟩
@@ -194,7 +194,7 @@ theorem spinCtx3_minus {n : ℕ} (hn4 : 4 ≤ n) :
       Fintype.card_fin]
     omega
   have hY := Q3W.yData3_minus hn4 hadm
-  exact ⟨Q3W.odd_gf3, nondegenerate_polarBilin_quadMinus_of_finite n _ (minusCoeffs_irr 3 1),
+  exact ⟨Quasithin.Ch3E213M.OLB.odd_card_gf3, nondegenerate_polarBilin_quadMinus_of_finite n _ (minusCoeffs_irr 3 1),
     range_spinAction_quadMinus hn4 (minusCoeffs_irr 3 1),
     isPerfect_spinGroup_quadMinus hn4 (minusCoeffs_irr 3 1),
     centerScalar_quadMinus hn4 (minusCoeffs_irr 3 1), by omega,
@@ -215,10 +215,10 @@ theorem spinCtx3_plus {n : ℕ} (hn : 5 ≤ n) (hn3 : 3 ≤ n) :
     have := hY.central
     rw [e] at this
     exact this
-  exact ⟨Q3W.odd_gf3, nondegenerate_polarBilin_quadPlus n _, range_spinAction_quadPlus hn3,
+  exact ⟨Quasithin.Ch3E213M.OLB.odd_card_gf3, nondegenerate_polarBilin_quadPlus n _, range_spinAction_quadPlus hn3,
     isPerfect_spinGroup_quadPlus hn3, centerScalar_quadPlus hn3, by omega,
     fun F₁ F₂ h => by
-      have := CFSG.ClassicalInvolution.Asc77.finrank_eq_eight_of_proj Q3W.odd_gf3 F₁ F₂ h
+      have := CFSG.ClassicalInvolution.Asc77.finrank_eq_eight_of_proj Quasithin.Ch3E213M.OLB.odd_card_gf3 F₁ F₂ h
       omega, hnc, ⟨_, Q3TY.centralQuot3_plus hn4⟩⟩
 
 theorem card_fund_centralizing3_plus {nY : ℕ} (hn : 5 ≤ nY)
@@ -315,7 +315,7 @@ theorem card_fund_centralizing3_odd {nY : ℕ} (hn : 3 ≤ nY)
         Fintype.card_fin, Fintype.card_unit]
       ring
     have hXdim : Module.finrank (GaloisField 3 1) X = 2 * ((nY - 3) + 2) + 1 := by omega
-    have hfr := card_frame_regular_odd Q3W.odd_gf3 (nondegenerate_polarBilin_restrict hX) hXdim
+    have hfr := card_frame_regular_odd Quasithin.Ch3E213M.OLB.odd_card_gf3 (nondegenerate_polarBilin_restrict hX) hXdim
     rw [hcount, hfr, Q3W.card_gf3]
   exact key _ rfl hd ha ha' hsq hsq'
 

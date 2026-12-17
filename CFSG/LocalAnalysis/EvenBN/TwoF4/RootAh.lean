@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.TwoF4.RootAg
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public noncomputable section
 
@@ -132,7 +133,7 @@ theorem mul_self_mem_of_mem_RA1 {z : G} (hz : z ∈ d.RA1) : z * z ∈ h.V .i5 �
 
 theorem mul_self_mem_V5_sup_A1 {x : G} (hx : x ∈ d.A) : x * x ∈ h.V .i5 ⊔ d.A1 := by
   have hrJ := h.r_mem_J
-  have hA1 : ∀ {y : G}, y ∈ d.A1 → y ∈ h.V .i5 ⊔ d.A1 := fun hy => mem_sup_right hy
+  have hA1 : ∀ {y : G}, y ∈ d.A1 → y ∈ h.V .i5 ⊔ d.A1 := fun hy => Subgroup.mem_sup_right hy
   have h6 : ∀ c : h.K, ∃ y ∈ d.A, y ∈ d.W6 ∧
       ⁅y, h.t⁆⁻¹ * h.elt (rootElt h.K h.a .i6 c) ∈ d.A1 := fun c => by
     obtain ⟨y, hyA, hyH, hy⟩ := d.exists_A_CH_comm_t (i := .i6)
@@ -194,7 +195,7 @@ theorem mem_V5_sup_A1_of_mem_A1_sup_W {z : G} (hz : z ∈ d.A1 ⊔ d.W) (hzR : z
   have hwR : w ∈ d.RA1 := by
     have := mul_mem (inv_mem (d.A1_le_RA1 ha)) hzR
     rwa [inv_mul_cancel_left] at this
-  exact mul_mem (mem_sup_right ha) (d.mem_V5_sup_A1_of_mem_W hw hwR)
+  exact mul_mem (Subgroup.mem_sup_right ha) (d.mem_V5_sup_A1_of_mem_W hw hwR)
 
 theorem t_mem_normalizer_A1_sup_W : h.t ∈ normalizer ((d.A1 ⊔ d.W : Subgroup G) : Set G) :=
   Subgroup.inf_normalizer_le_normalizer_sup _ _
@@ -217,7 +218,7 @@ theorem freeSeries_A : FreeSeries h.t ![⊥, d.A1, d.A1 ⊔ d.W, d.A] where
     · exact fun x hx => (d.A1_sup_W_le_A hx).1
     · change d.A ≤ normalizer ((d.A1 ⊔ d.W : Subgroup G) : Set G)
       intro x hx
-      refine mem_normalizer_of_conj_mem (fun z hz => ?_) fun z hz => ?_
+      refine mem_normalizer_of_both (fun z hz => ?_) fun z hz => ?_
       · have e : x * z * x⁻¹ = ⁅x, z⁆ * z := by simp only [commutatorElement_def]; group
         rw [e]
         exact mul_mem (d.V5_sup_A1_le_A1_sup_W (d.comm_mem_V5_sup_A1 hx (d.A1_sup_W_le_A hz)))
@@ -292,7 +293,7 @@ theorem freeSeries_A : FreeSeries h.t ![⊥, d.A1, d.A1 ⊔ d.W, d.A] where
       obtain ⟨v, hv, u, hu, rfl⟩ := exists_mul_of_mem_sup_zIn d.bender.le
         (d.bender.mem_of_comm w hw hwt)
       obtain ⟨y, hy, hvy⟩ := d.bender.exists_comm_mod v hv
-      refine ⟨y, mem_sup_right hy, ?_⟩
+      refine ⟨y, Subgroup.mem_sup_right hy, ?_⟩
       have e : (a * (v * u))⁻¹ * (y⁻¹ * (h.t⁻¹ * y * h.t)) =
           ((v * u)⁻¹ * a⁻¹ * (v * u)) * (u⁻¹ * (v⁻¹ * (y⁻¹ * (h.t⁻¹ * y * h.t)))) := by group
       rw [e]
@@ -336,7 +337,7 @@ theorem freeSeries_A : FreeSeries h.t ![⊥, d.A1, d.A1 ⊔ d.W, d.A] where
           _ = c * (b⁻¹ * (r⁻¹ * (y' * h.t * y'⁻¹ * h.t⁻¹))) := by rw [ht]
           _ = _ := by group
       rw [e]
-      exact mul_mem (mem_sup_right hcW) (mem_sup_left (mul_mem (inv_mem hb) (inv_mem hy')))
+      exact mul_mem (Subgroup.mem_sup_right hcW) (Subgroup.mem_sup_left (mul_mem (inv_mem hb) (inv_mem hy')))
 
 theorem miyamoto_1_3_A :
     {x | (∃ y ∈ d.A, x = h.t * y) ∧ orderOf x = 2} = {x | ∃ y ∈ d.A, x = y⁻¹ * h.t * y} ∧
@@ -360,7 +361,7 @@ theorem normalizer_A_inf_C_le_J : normalizer (d.A : Set G) ⊓ h.C ≤ h.J := by
       conv_lhs => rw [← hyt']
       simp only [commutatorElement_def]; group
     rw [e, hrt, mul_one, mul_inv_cancel]
-  refine mem_normalizer_of_conj_mem (key hxA hxt) fun r hr => ?_
+  refine mem_normalizer_of_both (key hxA hxt) fun r hr => ?_
   have hxt' : x⁻¹ * h.t = h.t * x⁻¹ := (Commute.inv_left (show Commute x h.t from hxt)).eq
   have := key (inv_mem hxA) hxt' r hr
   rwa [inv_inv] at this

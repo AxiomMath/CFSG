@@ -20,7 +20,7 @@ theorem nonempty_mulEquiv_graphFixedRootGroup
   obtain ⟨K, _, _, hcard, σ, hσ, ⟨e⟩⟩ := h
   obtain ⟨σ', hσ', -⟩ := finite_graph_field_parameter_fields t hp hf K hcard
   have hσσ' : σ'.toRingHom = σ := RingHom.ext fun c => by
-    rw [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hσ', hσ]
+    rw [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, hσ', hσ]
   have hperf := (finite_fixed_root_group_perfect t hp hf K hcard σ hσ).2.2.1
   have hZ := exceptional_fixed_center_trivial t K σ'
   rw [hσσ'] at hZ

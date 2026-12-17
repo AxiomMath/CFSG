@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Dickson.Sec6.I923Fam.TriD4A2Aux.UnLinAlg
 public import CFSG.LocalAnalysis.ComponentInitial.CentralSL2Semilinear
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67D4UnFinal
+import CFSG.LieType.Steinberg.PartBRankOne
+import CFSG.Shared.LocalAnalysis.ComponentInitial.CentralSL2Semilinear
 
 public section
 
@@ -11,11 +13,6 @@ namespace CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2
 open CFSG.LieType.Steinberg CFSG.GH74.GLS.Stage2.Bender.Thm1 CFSG.GH74.GLS.SP
 
 variable {k : Type*} [Field k]
-
-theorem sl2_closure_eq_top :
-    Subgroup.closure (Set.range (sl2Upper : k → Matrix.SpecialLinearGroup (Fin 2) k) ∪
-      Set.range (sl2Lower : k → Matrix.SpecialLinearGroup (Fin 2) k)) = ⊤ :=
-  CFSG.LocalAnalysis.ComponentInitial.sl2_closure_upper_lower (K := k)
 
 theorem tau_rho_eq {G : Type*} [Group G] (ρ : Matrix.SpecialLinearGroup (Fin 2) k →* G)
     (τ : G ≃* G) (ε : k ≃+* k) (κ : kˣ)
@@ -48,7 +45,7 @@ theorem diag_upper_conj (u : kˣ) (a : k) :
   rw [mul_inv_eq_iff_eq_mul]
   apply Subtype.ext
   have hu : (u : k) ≠ 0 := u.ne_zero
-  simp only [Matrix.SpecialLinearGroup.coe_mul, coe_unSL2Diag, sl2U_coe, Matrix.mul_fin_two]
+  simp only [Matrix.SpecialLinearGroup.coe_mul, coe_unSL2Diag, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe, Matrix.mul_fin_two]
   ext i j
   fin_cases i <;> fin_cases j <;> simp; field_simp
 
@@ -57,17 +54,12 @@ theorem sl2_eq_diag_mul_upper {X : Matrix.SpecialLinearGroup (Fin 2) k} {a β : 
     X = unSL2Diag (Units.mk0 a ha) * sl2Upper (β * a⁻¹) := by
   apply Subtype.ext
   rw [hX]
-  simp only [Matrix.SpecialLinearGroup.coe_mul, coe_unSL2Diag, sl2U_coe, Matrix.mul_fin_two]
+  simp only [Matrix.SpecialLinearGroup.coe_mul, coe_unSL2Diag, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe, Matrix.mul_fin_two]
   ext i j
   fin_cases i <;> fin_cases j <;> simp; field_simp
 
 theorem upper_mul_comm (a b : k) : sl2Upper a * sl2Upper b = sl2Upper b * sl2Upper a := by
-  rw [← un_sl2Upper_add, ← un_sl2Upper_add, add_comm]
-
-theorem sl2Upper_zero' : (sl2Upper (0 : k)) = 1 := by
-  apply Subtype.ext
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [sl2U_coe]
+  rw [← CFSG.HardMathSupport.Solomon.Coordinator.LieComp.TriA2.sl2Upper_add', ← Solomon.Coordinator.LieComp.TriA2.sl2Upper_add', add_comm]
 
 theorem torus_upper_fixed {G : Type*} [Group G] (ρ : Matrix.SpecialLinearGroup (Fin 2) k →* G)
     (hρinj : Function.Injective ρ) (u : kˣ) (s a : k) (hu2 : (u : k) ^ 2 ≠ 1)

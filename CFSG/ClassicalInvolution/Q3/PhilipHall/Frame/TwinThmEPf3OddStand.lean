@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3T8Bridge
 public import CFSG.ClassicalInvolution.Q3.Q3T6CoreLift
+import CFSG.Shared.ClassicalInvolution.AschTight.Sec6GenAPI
 
 public section
 
@@ -61,7 +62,7 @@ theorem map_ne_of_twin (hΩ : HypOmegaGen Ω)
     obtain ⟨y, hy, hyx⟩ := hxbar
     have hx2 : IsPGroup 2 (Subgroup.zpowers x) :=
       hVsyl.2.1.to_le (Subgroup.zpowers_le.mpr hxV)
-    rcases Q3T6.eq_one_or_eq_of_map_eq_of_twin_gen hΩ hN hK hK'Ω (Ne.symm hne) hz hz' hy
+    rcases T3CII.eq_one_or_eq_of_map_eq_of_twin_gen hΩ hN hK hK'Ω (Ne.symm hne) hz hz' hy
       (hVsyl.1 hxV) hx2 hyx with h1 | h1
     · left
       rw [h1, map_one]
@@ -71,23 +72,6 @@ theorem map_ne_of_twin (hΩ : HypOmegaGen Ω)
   have hcardV : Nat.card ↥(V.map mk) = Nat.card V :=
     (Nat.card_congr (AscQuot.quotRestrictEquiv hVN).toEquiv).symm
   omega
-
-theorem exists_W_of_hypOmega {Ω : Set (Subgroup G)}
-    (hΩ : HypOmegaGen Ω) (S : Sylow 2 G) :
-    ∃ W ∈ WSet Ω, W ≤ (S : Subgroup G) ∧ ∀ s ∈ (S : Subgroup G), conjSub s W = W := by
-  obtain ⟨η, hη, hinv⟩ := (Q3T8.Asc77.l6_9_proved G Ω hΩ S).1
-  have hS : ∀ U ∈ η, U ≤ (S : Subgroup G) := fun U hU => (hη.1 hU).2
-  have hle : ∀ t ∈ (S : Subgroup G), conjSub t (⨆ U ∈ η, U) ≤ ⨆ U ∈ η, U := by
-    intro t ht
-    rw [conjSub_iSup]
-    refine iSup_le fun U => ?_
-    rw [conjSub_iSup]
-    refine iSup_le fun hU => ?_
-    exact le_iSup₂_of_le (conjSub t U) (hinv t ht U hU) le_rfl
-  refine ⟨⨆ U ∈ η, U, ⟨η, ⟨S, hη, hinv⟩, rfl⟩, iSup₂_le hS, fun s hs => ?_⟩
-  apply le_antisymm (hle s hs)
-  have := conjSub_mono (n := s) (hle s⁻¹ ((S : Subgroup G).inv_mem hs))
-  rwa [conjSub_conjSub_inv] at this
 
 end OddStand
 

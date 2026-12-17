@@ -20,19 +20,6 @@ namespace CFSG.GH74.GLS.Stage2.Signalizer.Ivk8
 open Subgroup CFSG CFSG.Blueprint CFSG.Certificates CFSG.Sporadic.Schreier CFSG.Sporadic.Th
   CFSG.Sporadic.Th.Native
 
-theorem j1P_center_eq_bot :
-    center ↥j1P = ⊥ := by
-  have hs : IsSimpleGroup ↥j1P := isSimpleGroup_j1P
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center ↥j1P) with h | h
-  · exact h
-  · exfalso
-    have hcomm : ∀ x y : ↥j1P, x * y = y * x := fun x y =>
-      Subgroup.mem_center_iff.1 (h ▸ Subgroup.mem_top y) x
-    let _ : CommGroup ↥j1P := { (inferInstance : Group ↥j1P) with mul_comm := hcomm }
-    have hp := IsSimpleGroup.prime_card (α := ↥j1P)
-    rw [card_j1P] at hp
-    exact absurd hp (by norm_num)
-
 theorem j1_mulAut_card_le :
     Nat.card (MulAut ↥j1P) ≤ 2 * Nat.card ↥j1P := by
   have : Finite NativeSporadic.J1 := Finite.of_equiv _ j1PermEquiv.symm.toEquiv
@@ -45,7 +32,7 @@ theorem noN1_J1
     {R₀ : Subgroup Y} : ¬ N1Config Y p b R₀ := by
   obtain ⟨e⟩ := hY
   have e' : Y ≃* ↥j1P := (e : Y ≃* NativeSporadic.J1).trans j1PermEquiv
-  exact noN1_of_noP e' j1P_center_eq_bot j1_mulAut_card_le (k := 3)
+  exact noN1_of_noP e' ComponentClassification.RankTwoSporadic.J1.j1P_center_eq_bot j1_mulAut_card_le (k := 3)
     (by rw [card_j1P]; norm_num) (by rw [card_j1P]; norm_num)
     Certificates.certificate5253.2.2.2.2.2.2.2.1
 

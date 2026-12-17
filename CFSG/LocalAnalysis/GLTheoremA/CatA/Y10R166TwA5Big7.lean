@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R166SUBlocks4
 public import CFSG.Timmesfeld.Bridge.RootStructR2Torus
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R166SUBlocks3
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R166TwA5Big2
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -231,8 +232,8 @@ theorem twA5_eight (hζ : h.norm (ζu : F) = 1) (_hζo : orderOf ζu = q) :
         A = diagSU h d hd hdet ∧ d 0 = d 1 ∧ d 0 = ((ζu ^ n : Fˣ) : F) := by
     intro A hA
     obtain ⟨c, rfl⟩ := hA
-    obtain ⟨m, hm⟩ := CFSG.Timmesfeld.Bridge.exists_pow_eq_of_mem_zpowers
-      (h := ζu) (g := (c 0 : Fˣ)) (c 0).2
+    obtain ⟨m, hm⟩ := CFSG.exists_pow_eq_of_mem_zpowers
+      (a := ζu) (z := (c 0 : Fˣ)) (c 0).2
     refine ⟨twA5Vec fun i => ((c i : Fˣ) : F),
       twA5Vec_norm h fun i => norm_eq_one_of_mem_zpowers h hζ (c i).2,
       twA5Vec_prod h fun i => norm_eq_one_of_mem_zpowers h hζ (c i).2, m, rfl, rfl, ?_⟩

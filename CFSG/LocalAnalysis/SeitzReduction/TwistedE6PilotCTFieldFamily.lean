@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotFieldImagesXCover
 public import CFSG.LocalAnalysis.SeitzReduction.E8PilotAlignFieldSL2
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotFieldImagesX
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -154,7 +156,7 @@ theorem levi_one_inf_eq_bot [CharP K 2] {m : Fin Tag.E6.rank}
       rw [rootSpan_singleton_eq_range]
       exact ⟨h, rfl⟩
     have hadj : rankOneHom TwistTag.E6 K (e6Node 1) h ∈ adjointGroup .E6 K :=
-      E6Pilot.rootSpan_le_adjointGroup_E6 _ hmem
+      RankThree.Lattice.e6RootSpan_le_adjointGroup _ hmem
     have hlevi : (⟨_, hadj⟩ : adjointGroup .E6 K) ∈
         CFSG.LieType.CurtisTits.levi (adjDatumE6 K).rootGroup {1} := by
       rw [E6Pilot.levi_adjDatumE6_eq, mem_subgroupOf]
@@ -171,7 +173,7 @@ theorem levi_one_inf_eq_bot [CharP K 2] {m : Fin Tag.E6.rank}
   obtain ⟨r, hr, hrg⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 hgc
   have hr1 : r = 1 := by
     rw [Fintype.card_fin, sq] at hr
-    exact E8Pilot.eq_one_of_mul_self_eq_one_of_charTwo hr
+    exact RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one hr
   have hg1 : g = 1 := by
     apply Subtype.ext
     rw [← hrg, hr1, map_one]

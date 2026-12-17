@@ -27,7 +27,7 @@ theorem rels_eq : ruCover.map encW = CFSG.KBRoute.CJRu.rels := by
   decide +kernel
 
 theorem index_le : RuIndexK := by
-  have h := CJRu.t1
+  have h := CFSG.KBRoute.CJRu.t1
   unfold CFSG.KBRoute.CJRu.T1.ok at h
   exact genSub_index_le_of_tableOk ruCover rels_eq h (by decide) CFSG.KBRoute.CJRu.top _ rfl
 

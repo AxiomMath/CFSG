@@ -6,6 +6,7 @@ public import CFSG.ClassicalInvolution.Asc77.AscC25J13
 public import CFSG.ClassicalInvolution.Asc77.AscC25J14c
 public import CFSG.ClassicalInvolution.Asc77.AscC25J23
 public import CFSG.ClassicalInvolution.Uniform.U3Thm4
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -29,7 +30,7 @@ variable {p f : ℕ} [Fact p.Prime]
 
 theorem typed9_of_cit3 (hc3 : Q3.CIT3Inductive) : Typed9 p f := by
   intro h9 G _ _ _ Ω K K' W S R R' z t u₁ u₂ t' h a haS ha2 hF' hat
-  obtain ⟨hp3, hf2⟩ := eq_three_two_of_pow_eq_nine (Fact.out : p.Prime) h9
+  obtain ⟨hp3, hf2⟩ := eq_of_pow_eq_nine (Fact.out : p.Prime) h9
   subst hp3
   obtain ⟨hzA, hL⟩ := weak_member_data9 h h9 haS ha2 hF'
   have hzKa : z ∈ K' ⊓ Subgroup.centralizer ({a} : Set G) := ⟨h.hz'.mem, hzA⟩

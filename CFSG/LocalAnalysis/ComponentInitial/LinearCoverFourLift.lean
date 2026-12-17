@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverHigherRoots
 public import CFSG.LocalAnalysis.ComponentInitial.CentralCoverAbelian
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public noncomputable section
 
@@ -13,13 +16,6 @@ open Subgroup
 open scoped commutatorElement Pointwise
 
 variable {K G E : Type*} [Field K] [Group G] [Group E]
-
-theorem eq_one_of_map_add_of_map_mul {c : K → E} (hadd : ∀ a b, c (a + b) = c a * c b)
-    {r : K} (hr : r ≠ 1) (hinv : ∀ a, c (r * a) = c a) (a : K) : c a = 1 := by
-  have hr' : r - 1 ≠ 0 := sub_ne_zero.mpr hr
-  have h := hinv ((r - 1)⁻¹ * a)
-  rw [show r * ((r - 1)⁻¹ * a) = a + (r - 1)⁻¹ * a by field_simp; ring, hadd] at h
-  exact mul_eq_right.mp h
 
 section Lifts
 
@@ -74,7 +70,7 @@ theorem exists_torus_lift (hη : Function.Surjective η) {x : K → G}
   · change ⁅g₀, lx ((r₀ - 1)⁻¹ * (a + b))⁆ =
       ⁅g₀, lx ((r₀ - 1)⁻¹ * a)⁆ * ⁅g₀, lx ((r₀ - 1)⁻¹ * b)⁆
     rw [comm_eq (q' := lx ((r₀ - 1)⁻¹ * a) * lx ((r₀ - 1)⁻¹ * b)) rfl
-      (by rw [hlx, map_mul, hlx, hlx, ← hx, mul_add]), commutatorElement_mul_right_eq,
+      (by rw [hlx, map_mul, hlx, hlx, ← hx, mul_add]), commutatorElement_mul_right',
       hxx _ _ _ _ (hlx ((r₀ - 1)⁻¹ * a)) (himg ((r₀ - 1)⁻¹ * b)), mul_inv_cancel_right]
   · change g * ⁅g₀, lx ((r₀ - 1)⁻¹ * a)⁆ * g⁻¹ = ⁅g₀, lx ((r₀ - 1)⁻¹ * (ρ * a))⁆
     rw [conj_commutatorElement_eq]
@@ -117,7 +113,7 @@ theorem commutatorElement_lift_eq_of_torus {x y z : K → G} {xl yl zl : K → E
     rw [map_commutatorElement, hxl, hyl, hxyz]
   refine eq_of_conj_eq_smul η hker (p := fun a => ⁅xl a, yl b⁆) (q := fun a => zl (a * b))
     (g := g) (fun a a' => ?_) (fun a a' => ?_) (fun a => ?_) hr (fun a => ?_) (fun a => ?_) a
-  · rw [hxadd, commutatorElement_mul_left_eq, hxz a _ _ (hcz a'), mul_inv_cancel_right]
+  · rw [hxadd, commutatorElement_mul_left_eq_conj_mul, hxz a _ _ (hcz a'), mul_inv_cancel_right]
     exact hzz _ _ _ _ (hcz a') (hcz a)
   · rw [add_mul, hzadd]
   · rw [hcz, hzl]
@@ -127,18 +123,6 @@ theorem commutatorElement_lift_eq_of_torus {x y z : K → G} {xl yl zl : K → E
 end Lifts
 
 section Counting
-
-theorem conj_mem_closure {X : Set E} {x : E} (hX : ∀ s ∈ X, x * s * x⁻¹ ∈ closure X) {h : E}
-    (hh : h ∈ closure X) : x * h * x⁻¹ ∈ closure X := by
-  induction hh using closure_induction with
-  | mem s hs => exact hX s hs
-  | one => rw [mul_one, mul_inv_cancel]; exact one_mem _
-  | mul a b _ _ ha hb =>
-    rw [show x * (a * b) * x⁻¹ = x * a * x⁻¹ * (x * b * x⁻¹) by group]
-    exact mul_mem ha hb
-  | inv a _ ha =>
-    rw [show x * a⁻¹ * x⁻¹ = (x * a * x⁻¹)⁻¹ by group]
-    exact inv_mem ha
 
 theorem card_sup_le_of_conj_mem [Finite E] {M H : Subgroup E} {q : ℕ} (hM : Nat.card M ≤ q)
     (hnorm : ∀ x ∈ M, ∀ h ∈ H, x * h * x⁻¹ ∈ H) :
@@ -198,7 +182,7 @@ theorem card_closure_le_of_root_subgroups [Finite E] {n q : ℕ} (M : Fin n → 
       rw [hset, Subgroup.closure_union, closure_eq, Finset.card_insert_of_notMem has, pow_succ']
       refine (card_sup_le_of_conj_mem (hM i₀ j₀ ha) fun x hx h hh => ?_).trans
         (Nat.mul_le_mul_left q ih')
-      refine conj_mem_closure (fun g hg => ?_) hh
+      refine conj_mem_closure_of (fun g hg => ?_) hh
       obtain ⟨⟨i, j⟩, hr, hg⟩ := hg
       have hij : i < j := hpos_s _ hr
       have hj : j₀ ≤ j := hmin _ hr

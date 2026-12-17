@@ -19,7 +19,7 @@ theorem elevenCycle_isCycle : elevenCycle.IsCycle := by
   · norm_num
 
 theorem elevenCycle_card_support :
-    elevenCycle.support.card = 11 := by
+    elevenCycle.supportFinset.card = 11 := by
   decide
 
 @[expose] def sourceTuple : Fin 10 → Fin 24 :=
@@ -54,7 +54,7 @@ theorem mem_range_targetTuple_iff (z : Fin 24) :
 
 @[expose] def SmallWordPredicate (x y : Fin 24) : Prop :=
   10 ≤ x.val → 10 ≤ y.val → x ≠ y →
-    smallWord x y ≠ 1 ∧ (smallWord x y).support.card ≤ 5
+    smallWord x y ≠ 1 ∧ (smallWord x y).supportFinset.card ≤ 5
 
 theorem smallWord_all :
     ∀ x y : Fin 24, SmallWordPredicate x y := by

@@ -8,6 +8,9 @@ public import CFSG.Quasithin.Vol2.Ch4Sec2Thm4213FFe
 public import CFSG.Quasithin.Vol2.Ch4Sec2Thm4213FFt
 public import CFSG.Quasithin.Vol2.Ch4Sec2Thm4213FFx
 public import CFSG.Quasithin.Vol2.Ch4Sec3C136
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Quandle
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -40,7 +43,7 @@ theorem conf4212NoSum2ND_of (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForS
   obtain ⟨h41, ⟨-, -, -, -, -, -, -, hMS, -⟩⟩ := c.c41Case3_of_isC134Case2 h2
   have hKH : H ≤ Subgroup.normalizer (K : Set G) := by
     intro h hh
-    apply mem_normalizer_of_map_conj_le
+    apply mem_normalizer_of_map_le
     rintro _ ⟨k, hk, rfl⟩
     have h1 := mem_conjClosure hh hk
     rw [h41.2.2.1] at h1

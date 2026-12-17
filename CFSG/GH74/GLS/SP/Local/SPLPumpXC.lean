@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.SP.Local.SPLPumpXCtx
 public import CFSG.GH74.GLS.SP.Local.SPLPumpXA
 public import CFSG.GH74.GLS.SP.Local.SPLTabL2
 public import CFSG.GH74.GLS.SP.Local.SPLTabA7
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -28,7 +29,7 @@ theorem conjAutL_apply {X : Type} [Group X] {L : Subgroup X} {g : X}
 theorem normalizer_of_stable {X : Type} [Group X] {L : Subgroup X} {z : X} (hz : z * z = 1)
     (h : ∀ x ∈ L, z * x * z⁻¹ ∈ L) : z ∈ normalizer (L : Set X) := by
   have hinv : z⁻¹ = z := inv_eq_of_mul_eq_one_right hz
-  exact mem_normalizer_of_conj h (fun i hi => by rw [hinv]; simpa [hinv] using h i hi)
+  exact mem_normalizer_of_conj' h (fun i hi => by rw [hinv]; simpa [hinv] using h i hi)
 
 namespace XCtx
 

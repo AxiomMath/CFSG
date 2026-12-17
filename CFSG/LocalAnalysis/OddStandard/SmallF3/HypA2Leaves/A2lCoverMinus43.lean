@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.HypA2Leaves.A2lCoverRows
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.HypA2Leaves.A2lSpinCenter
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.HypA2Leaves.A2lSpinBlock
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 

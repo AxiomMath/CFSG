@@ -46,18 +46,6 @@ theorem inf_centralizer_le (h27 : ASC27Statement G)
   intro x hx
   exact hKQ ⟨hx.1, hCQ ⟨Subgroup.mem_sup_left hx.1, hx.2⟩⟩
 
-theorem pCoreOf_le_centralizer (hRK : R ≤ Subgroup.normalizer (K : Set G)) :
-    pCoreOf 2 K ≤ Subgroup.centralizer (omegaOneCenterOf (pCoreOf 2 (K ⊔ R)) : Set G) := by
-  intro x hx
-  rw [Subgroup.mem_centralizer_iff]
-  intro u hu
-  have hu' : u ∈ centerOf (pCoreOf 2 (K ⊔ R)) := by
-    have : omegaOneOf (centerOf (pCoreOf 2 (K ⊔ R))) ≤ centerOf (pCoreOf 2 (K ⊔ R)) := by
-      rw [omegaOneOf, Subgroup.closure_le]
-      exact fun y hy => hy.1
-    exact this hu
-  exact (Subgroup.mem_centralizer_iff.mp hu'.2 x (pCoreOf_le_pCoreOf_sup hRK hx)).symm
-
 theorem isTwoReducedIn_U (h27 : ASC27Statement G) (h : HypC28 H R M L V) (hK : K ∈ cComp H)
     (hchar : CharTwo K) (hq : CFSG.IsQuasisimple (↥K ⧸ CFSG.pCore 2 ↥K)) (hKM : ¬ K ≤ M)
     (h41 : C41Conclusion H R M L V K) :
@@ -70,7 +58,7 @@ theorem ker_autOnHom_eq (h27 : ASC27Statement G) (h : HypC28 H R M L V) (hK : K 
     (hKU : K ≤ Subgroup.normalizer (omegaOneCenterOf (pCoreOf 2 (K ⊔ R)) : Set G)) :
     (InternalSec.autOnHom hKU).ker = CFSG.pCore 2 ↥K := by
   have hle := inf_centralizer_le h27 h hK hchar hq hKM h41 h4
-  have hge := pCoreOf_le_centralizer (le_normalizer_K h h41)
+  have hge := C41Pf.pCoreOf_le_centralizer (le_normalizer_K h h41)
   have hpc : pCoreOf 2 K = (CFSG.pCore 2 ↥K).map K.subtype := C2A3Orbits.pCoreOf_eq_map_pCore K
   ext k
   rw [InternalSec.mem_ker_autOnHom]
@@ -98,8 +86,8 @@ theorem isPSL_autOn (h27 : ASC27Statement G) (h : HypC28 H R M L V) (hK : K ∈ 
     (QuotientGroup.quotientMulEquivOfEq hker.symm).trans
       (QuotientGroup.quotientKerEquivOfSurjective _ (InternalSec.autOnHom_surjective hKU))
   rcases h4.1 with h4' | h5'
-  · exact Or.inl (Setup.Family.statedClassicalModel_of_mulEquiv e h4')
-  · exact Or.inr (Setup.Family.statedClassicalModel_of_mulEquiv e h5')
+  · exact Or.inl (Open.StatedAPI.statedClassicalModel_of_mulEquiv e h4')
+  · exact Or.inr (Open.StatedAPI.statedClassicalModel_of_mulEquiv e h5')
 
 theorem alt15127_autOn (h27 : ASC27Statement G) (h51 : AsB51) (hI16 : AsI16Cover)
     (hA8 : AsI16CoverA8) (h : HypC28 H R M L V) (hK : K ∈ cComp H) (hchar : CharTwo K)
@@ -159,7 +147,7 @@ theorem alt15127_autOn (h27 : ASC27Statement G) (h51 : AsB51) (hI16 : AsI16Cover
       exact hk'
     rw [hall a, hall b]
   have hqK := InternalSec.isQuasisimple_autOn hKU hq hO2K hnt
-  have hSK : SQTKGroup ↥K := B42Dispatch.sqtkGroup_of_le h.sqtk (le_of_mem_cComp hK)
+  have hSK : SQTKGroup ↥K := InternalSec.sqtkGroup_mono h.sqtk (le_of_mem_cComp hK)
   have hker2 : IsPGroup 2 ↥(K ⊓ Subgroup.centralizer (U : Set G)) :=
     (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K).to_le hle
   have hS := InternalSec.sqtkGroup_autOn hKU hSK hker2

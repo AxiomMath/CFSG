@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.H13.KGLieSL3Four
 public import CFSG.Quasithin.Vol2.Ch11G2Q8RootLine
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Algebra.CharP.CharAndCard
 
 public section
 
@@ -16,9 +19,9 @@ theorem false_of_g2_four (hV2 : ∀ w : V, w ^ 2 = 1) {G L : Subgroup (MulAut V)
     {v : MulAut V} (hB4 : B4Hyp G L) (hc : A5.Cond1321 G L v) {K : Type} [Field K] [Finite K]
     (hK : Nat.card K = 4) (hr : (FFModel.zornQ (quasithinG2 K)).Realizes L ⊤ ⊥) : False := by
   classical
-  have : CharP K 2 := charP_two_of_card_four hK
+  have : CharP K 2 := LocalAnalysis.ComponentInitial.FieldFourCover.charP_two_of_card hK
   have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
-  obtain ⟨ω, hω⟩ := exists_omega hK
+  obtain ⟨ω, hω⟩ := LocalAnalysis.GLTheoremA.u42_exists_cube_root hK
   have hω0 : ω ≠ 0 := by
     rintro rfl
     norm_num at hω
@@ -27,7 +30,7 @@ theorem false_of_g2_four (hV2 : ∀ w : V, w ^ 2 = 1) {G L : Subgroup (MulAut V)
     have h1 : (1 : K) = 0 := by linear_combination hω - h2
     exact one_ne_zero h1
   have hd : ⁅quasithinG2 K, quasithinG2 K⁆ = quasithinG2 K := by
-    rw [g2Derived_eq hω0 hω1, CFSG.QuasithinUnique.Bridge.Alt57Model.quasithinG2_eq_cayleyGroup]
+    rw [Vol2.KGNat.commutator_quasithinG2_eq hω0 hω1, CFSG.QuasithinUnique.Bridge.Alt57Model.quasithinG2_eq_cayleyGroup]
   rw [← hd] at hr
   obtain ⟨π, hπ⟩ := hr
   obtain ⟨f, hf⟩ := CFSG.Quasithin.Vol2.KGNat.exists_isCoord (lmG K) hπ
@@ -74,7 +77,7 @@ theorem false_of_g2_four (hV2 : ∀ w : V, w ^ 2 = 1) {G L : Subgroup (MulAut V)
     have hTe : ∀ (a : K) (x : Ix3 → K), Te (a • x) = (σ : K →+* K) a • Te x := by
       intro a x
       show c • g2Act γ (frobQ σ (a • x)) = (σ : K →+* K) a • (c • g2Act γ (frobQ σ x))
-      rw [frobQ_smul, CFSG.Quasithin.Vol2.Ch11.G2Q8.g2Act_smul, smul_comm]
+      rw [frobQ_smul, JonesParshall.g2Act_smul, smul_comm]
     have h1 := card_fix_sq_le Te (σ : K →+* K) hθ hTe
     have h3 : Nat.card (commHom v).ker ≤ Nat.card {x : Ix3 → K // Te x = x} := by
       refine Nat.card_le_card_of_injective (fun w => ⟨f w.1, ?_⟩) ?_
@@ -96,7 +99,7 @@ theorem false_of_g2_four (hV2 : ∀ w : V, w ^ 2 = 1) {G L : Subgroup (MulAut V)
     intro x
     obtain ⟨w, rfl⟩ := hf.surj x
     have h1 := congrArg f (hvv w)
-    rw [hcγ', hcγ', CFSG.Quasithin.Vol2.Ch11.G2Q8.g2Act_smul, smul_smul] at h1
+    rw [hcγ', hcγ', JonesParshall.g2Act_smul, smul_smul] at h1
     rw [g2Act_mul_apply]
     conv_rhs => rw [← h1]
     rw [smul_smul, inv_mul_cancel₀ (mul_ne_zero hc0 hc0), one_smul]

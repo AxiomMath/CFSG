@@ -33,8 +33,8 @@ theorem hyp51At_of_twin_vertex_z' {K₀ : Subgroup G} (hst : AscStand p f Ω K�
   have hc₁ : IsClassicalMember p f K z := isClassicalMember_of_twin hΩ hKΩ hzK
   have hc₂ : IsClassicalMember p f K' z := isClassicalMember_of_twin hΩ hK'Ω hzK'
   have hz1 : z ≠ 1 := hzK.ne_one
-  have hKz : K ≤ Subgroup.centralizer ({z} : Set G) := T7S22.le_centralizer_of_classical hc₁
-  have hK'z : K' ≤ Subgroup.centralizer ({z} : Set G) := T7S22.le_centralizer_of_classical hc₂
+  have hKz : K ≤ Subgroup.centralizer ({z} : Set G) := RouteD.le_centralizer_of_isClassicalMember hc₁
+  have hK'z : K' ≤ Subgroup.centralizer ({z} : Set G) := RouteD.le_centralizer_of_isClassicalMember hc₂
   have hxC : x * y ∈ Subgroup.centralizer ({z} : Set G) :=
     (Subgroup.centralizer ({z} : Set G)).mul_mem (hKz hxK) (hK'z hyK')
   have key : ∀ (e : G), e ∈ B → e ≠ 1 → e ≠ z → ∀ M : Subgroup G,

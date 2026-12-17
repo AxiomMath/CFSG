@@ -3,14 +3,16 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotBLiftF4
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotMainRows
 import CFSG.Dihedral.DisconnectedInvolutionGraph.OddCore
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
 namespace CFSG.SeitzReduction.E6Pilot
 
 open Subgroup CFSG.Open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.EvenSmallLie
-open CFSG.ComponentClassification.M12Cover.CyclicKernel
-  (eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two)
 open CFSG.SeitzReduction.F4Pilot (F4Work HasBLift)
 
 section Generic
@@ -127,7 +129,7 @@ theorem mem_map_of_mem_oddCore_of_commute_of_fix [Finite G]
     rw [hY', card_map_of_injective L.subtype_injective,
       card_map_of_injective e.symm.injective]
     exact hYodd
-  rcases eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two ht hyc with h1 | h1
+  rcases ProperTwoGeneratedCore.involution_zpowers_elements ht hyc with h1 | h1
   · have hcy : (c : G) = y := by
       calc (c : G) = y * (y⁻¹ * c) := by group
         _ = y := by rw [h1, mul_one]
@@ -201,8 +203,8 @@ theorem mem_center_of_mem_oddCore_of_commute_rootTorusG {t : G} {f : ℕ} (hw : 
     (htX : t ∈ centralizer (rootTorusG e : Set G)) :
     ∀ c ∈ oddCore (centralizer (rootTorusG e : Set G)), c * ⟨t, htX⟩ = ⟨t, htX⟩ * c →
       c ∈ center (centralizer (rootTorusG e : Set G)) := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hw.card_eq
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hw.card_eq
+  have := finite_of_card_eq_two_pow hw.card_eq
+  have := charTwo_of_natCard_eq_two_pow hw.card_eq
   have hq : 4 ≤ Nat.card K := by
     rw [hw.card_eq]
     calc 4 = 2 ^ 2 := by norm_num

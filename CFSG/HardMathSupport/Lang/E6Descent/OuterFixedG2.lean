@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Lang.E6Descent.OuterFixedG2Descent
 public import CFSG.HardMathSupport.Lang.Coordinator.OuterFixedOrderPSU
 public import CFSG.LieType.Chevalley.G2ThreeAutomorphismNormalForm
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogG2EvenAutomorphisms
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public noncomputable section
 
@@ -118,7 +119,7 @@ theorem G2_form_three {f p : ℕ} (hf : 1 ≤ f) (K : Type) [Field K] [Finite K]
     CFSG.LocalAnalysis.ComponentInitial.finite_field_automorphism_fixed_field_cardinality
       Nat.prime_three hf hK
   set T := fr ^ d with hTdef
-  have hT : ∀ c, T c = c ^ 3 ^ d := ringAut_pow_apply_of_frobenius hfr d
+  have hT : ∀ c, T c = c ^ 3 ^ d := pow_apply_eq_pow_of_frobenius hfr d
   have hTord : orderOf T = p := by
     rw [hTdef, orderOf_pow_of_dvd (by omega) (by rw [hord, ← hdp]; exact Dvd.intro p rfl), hord,
       ← hdp, Nat.mul_div_cancel_left p hd0]
@@ -182,7 +183,7 @@ theorem outerFixedOrderBoundAt_G2 :
         QuotientGroup.quotientBot)
     have hβp : MulAut.congr θ α ^ p = 1 := by rw [← map_pow, hαp, map_one]
     have hβout : MulAut.congr θ α ∉ inner (adjointGroup Tag.G2 F) := fun hin =>
-      hαin ((CFSG.HardMathSupport.Lang.Coordinator.congr_mem_inner_iff θ α).mp hin)
+      hαin ((Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv θ α).mp hin)
     rw [← CFSG.HardMathSupport.Lang.Coordinator.card_fixedSubgroup_congr θ α]
     exact outerFixedOrder_adjointG2 hℓ hf h3 F hFcard hp hp2 _ hβp hβout
   · exact absurd ht (by decide)

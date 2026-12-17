@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGL45NtClUni
 public import CFSG.LocalAnalysis.StandardType.GGRecipeFieldSpUUnitary
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -43,7 +44,7 @@ theorem uni_fieldAut_orderOf {K : Type} [Field K] [Fintype K] [CharP K 2] {n d p
   obtain ⟨σ', hσ'⟩ := RecipeFieldSU.congr_field_eq h hd1 hf
   have hgraph := cUG1_graph h hd1 σ'
   have hσpow : σ' ^ (2 * n) = 1 := by
-    obtain ⟨a, ha⟩ := exists_pow_two_of_ringEquiv σ'
+    obtain ⟨a, ha⟩ := exists_frobPow_eq σ'
     have hiter : ∀ k (c : K), (σ' ^ k) c = c ^ 2 ^ (a * k) := by
       intro k
       induction k with
@@ -273,7 +274,7 @@ private theorem cUG2_sigmaOn_eq_sigmaU {K : Type} [Field K] {n d : ℕ}
 private theorem cUG2_sigma_inv_comm_bar {K : Type} [Field K] [Fintype K] [CharP K 2]
     {n : ℕ} (h : UnitaryFieldData 2 n K) (σ₀ : K ≃+* K) :
     ∀ c, σ₀⁻¹ (h.bar c) = h.bar (σ₀⁻¹ c) := by
-  obtain ⟨a, ha⟩ := exists_pow_two_of_ringEquiv σ₀⁻¹
+  obtain ⟨a, ha⟩ := exists_frobPow_eq σ₀⁻¹
   intro c
   rw [ha, h.bar_apply, ha, h.bar_apply, ← pow_mul, ← pow_mul, Nat.mul_comm]
 
@@ -294,29 +295,6 @@ theorem uni_sigma_conj {K : Type} [Field K] [Fintype K] [CharP K 2] {n d : ℕ}
     cUG2_sigma_inv_comm_bar h S.σ₀
   rw [cUG2_sigmaOn_eq_sigmaU (n := n) (d := d) h S hH hσbar x]
   exact (cUG2_field_conj (n := n) (d := d) h S.σ₀ hσbar hσbar_inv f hf x).symm
-
-private theorem cUG3_bar_map {K : Type} [Field K] {n d : ℕ} (h : UnitaryFieldData 2 n K)
-    (M : Matrix (Fin d) (Fin d) K) :
-    M.map (· ^ 2 ^ n) = M.map h.bar := by
-  ext i j
-  rw [Matrix.map_apply, Matrix.map_apply, UnitaryFieldData.bar_apply]
-
-private theorem cUG3_guSet_of_unitGroup {K : Type} [Field K] {n d : ℕ}
-    (h : UnitaryFieldData 2 n K) {M : GL (Fin d) K}
-    (hM : M ∈ TableB.unitGroup (ι := Fin d) h.bar) :
-    M ∈ LargeEvenGUSet (Fin d) K (2 ^ n) := by
-  refine ⟨1, one_ne_zero, one_pow _, ?_⟩
-  rw [one_smul, cUG3_bar_map h]
-  exact (TableB.mem_unitGroup).mp hM
-
-private theorem cUG3_mem_unitGroup_of_primeFormUnitary {K : Type} [Field K] {n d : ℕ}
-    (h : UnitaryFieldData 2 n K) {P : GL (Fin d) K}
-    (hP : P ∈ CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.primeFormUnitary h
-      (CFSG.RankThree.PartOne.KCUnitaryModel.idGram K d)) :
-    P ∈ TableB.unitGroup (ι := Fin d) h.bar := by
-  rw [TableB.mem_unitGroup]
-  rw [CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.mem_primeFormUnitary] at hP
-  simpa [CFSG.RankThree.PartOne.KCUnitaryModel.idGram] using hP
 
 private theorem cUG3_exists_unitary_of_gu {K : Type} [Field K] [Fintype K] [CharP K 2]
     {n d : ℕ} (h : UnitaryFieldData 2 n K)
@@ -347,7 +325,7 @@ private theorem cUG3_exists_unitary_of_gu {K : Type} [Field K] [Fintype K] [Char
       h.bar u₀⁻¹ • (M : Matrix (Fin d) (Fin d) K).map h.bar := by
     ext i j
     simp
-  rw [hmap, transpose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul, ← cUG3_bar_map h,
+  rw [hmap, transpose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul, ← cU5_bar_map h,
     hμ, smul_smul, map_inv₀]
   have hb0 : h.bar u₀ ≠ 0 := (map_ne_zero h.bar).mpr hu₀0
   have e : h.bar u₀⁻¹ * u₀⁻¹ * μ = 1 := by
@@ -368,7 +346,7 @@ theorem uni_mem_conjImage_iff {K : Type} [Field K] [Fintype K] [CharP K 2] {n d 
     obtain ⟨u, huP⟩ := cUG3_exists_unitary_of_gu h hA
     let x : ↥(TableB.unitGroup (ι := Fin d) h.bar) :=
       ⟨GeneralLinearGroup.scalar (Fin d) u * (A : GL (Fin d) K),
-        cUG3_mem_unitGroup_of_primeFormUnitary h huP⟩
+        cU5_mem_unitGroup_of_primeFormUnitary h huP⟩
     refine ⟨x, ?_⟩
     have hz : GeneralLinearGroup.scalar (Fin d) u ∈ LargeEvenScalars (Fin d) K := ⟨u, rfl⟩
     have hzN : GeneralLinearGroup.scalar (Fin d) u ∈
@@ -390,7 +368,7 @@ theorem uni_mem_conjImage_iff {K : Type} [Field K] [Fintype K] [CharP K 2] {n d 
           rw [map_mul, TableB.projConj_of_scalar _ hz, one_mul]
       _ = w := hwA.symm
   · rintro ⟨x, rfl⟩
-    refine ⟨(x : GL (Fin d) K), cUG3_guSet_of_unitGroup h x.2, ?_⟩
+    refine ⟨(x : GL (Fin d) K), cU5_guSet_of_unitGroup h x.2, ?_⟩
     intro s s' hs
     have hxN : (x : GL (Fin d) K) ∈
         Subgroup.normalizer (LargeEvenSUGroup (Fin d) K (2 ^ n) : Set (GL (Fin d) K)) :=
@@ -407,20 +385,6 @@ theorem uni_mem_conjImage_iff {K : Type} [Field K] [Fintype K] [CharP K 2] {n d 
       (s : LargeEvenProj (LargeEvenSUGroup (Fin d) K (2 ^ n))) = _
     rw [TableB.projConj_mk]
     rfl
-
-private lemma cUG4_isElemAbelian_map {G G' : Type*} [Group G] [Group G'] {p : ℕ}
-    {E : Subgroup G} (hE : IsElemAbelian p E) (f : G →* G') (_hf : Function.Injective f) :
-    IsElemAbelian p (E.map f) := by
-  have := hE.1
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, fun y hy => ?_⟩
-  · obtain ⟨x, hx, hax⟩ := Subgroup.mem_map.1 a.2
-    obtain ⟨z, hz, hbz⟩ := Subgroup.mem_map.1 b.2
-    apply Subtype.ext
-    change (a : G') * b = b * a
-    rw [← hax, ← hbz, ← map_mul, ← map_mul]
-    exact congrArg (fun w : E => f w) (mul_comm' (⟨x, hx⟩ : E) ⟨z, hz⟩)
-  · obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.1 hy
-    rw [← map_pow, hE.2 x hx, map_one]
 
 theorem ntCore_uni {K : Type} [Field K] [Fintype K] [CharP K 2] {d p q : ℕ} (hd : 3 ≤ d) (hp : p.Prime) (hp2 : p ≠ 2) (hpd : ¬ p ∣ d ∨ ¬ p ∣ q + 1)
     (hK : Fintype.card K = q ^ 2) :
@@ -444,7 +408,7 @@ theorem ntCore_uni {K : Type} [Field K] [Fintype K] [CharP K 2] {d p q : ℕ} (h
     rw [hK] at hc
     norm_num at hc
   have h : UnitaryFieldData 2 n K :=
-    unitaryFieldData_of_card hn (by rw [Nat.card_eq_fintype_card]; exact hK)
+    SeitzReduction.TwistedE6Pilot.unitaryFieldData_twistedE6Field hn (by rw [Nat.card_eq_fintype_card]; exact hK)
   refine ntCore_of_conj p _ _ ?_ ?_ ?_
   ·
     intro x hx y hy
@@ -481,7 +445,7 @@ theorem ntCore_uni {K : Type} [Field K] [Fintype K] [CharP K 2] {d p q : ℕ} (h
         hσ₀ := hσ₀
         hGσ := by simp [Matrix.map_one]
         E₀ := E₀.map U.subtype
-        hE := cUG4_isElemAbelian_map hE₀ab U.subtype Subtype.val_injective
+        hE := cM8_isElemAbelian_map hE₀ab U.subtype Subtype.val_injective
         hEU := by
           rintro e ⟨x, hx, rfl⟩
           have hxU := TableB.mem_unitGroup.mp x.2

@@ -4,6 +4,7 @@ public import CFSG.LargeExtraspecial.A2ModBasicThird
 
 import CFSG.LargeExtraspecial.A2ModHub
 import CFSG.LargeExtraspecial.AS35QCoLin
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
   instCommGroupOfIsSimpleGroupOfIsNilpotent
@@ -101,7 +102,7 @@ theorem RootClass.false_of_transitive [Finite X] (hD : RootClass X D) (hA : A2Ac
     have hvd' : v ∈ commSpace (ρ (c⁻¹ * d * c)) := by
       have h1 : ρ (c⁻¹ * d * c) = ρ c⁻¹ * ρ d * (ρ c⁻¹)⁻¹ := by
         rw [map_mul, map_mul, map_inv, inv_inv]
-      rw [h1, CFSG.LargeExtraspecial.AS35QCo.commSpace_conj, Submodule.mem_map]
+      rw [h1, DW.Insp.commSpace_conj, Submodule.mem_map]
       refine ⟨p, hpd, ?_⟩
       rw [hvc, map_inv]
       rfl
@@ -109,7 +110,7 @@ theorem RootClass.false_of_transitive [Finite X] (hD : RootClass X D) (hA : A2Ac
     have hvy : v ∈ (commSpace (ρ r)).map (ρ y : V →ₗ[ZMod 2] V) := by
       have h1 : ρ (c⁻¹ * d * c) = ρ y * ρ r * (ρ y)⁻¹ := by
         rw [← hy, map_mul, map_mul, map_inv]
-      rw [h1, CFSG.LargeExtraspecial.AS35QCo.commSpace_conj] at hvd'
+      rw [h1, DW.Insp.commSpace_conj] at hvd'
       exact hvd'
     obtain ⟨u, hu, huv⟩ := Submodule.mem_map.mp hvy
     have hu0 : u ≠ 0 := by
@@ -166,7 +167,7 @@ theorem A2Action.fix_of_isPGroup_three [Finite X] (hA : A2Action D Q ρ) {r : X}
   have hsmul : ∀ t : ↥T, t • v = ρ (t : X) v := fun t => rfl
   have hPcard : ((commSpace (ρ r) : Submodule (ZMod 2) V) : Set V).ncard = 4 := by
     rw [← Nat.card_coe_set_eq]
-    have := CFSG.LargeExtraspecial.AS35QCo.natCard_submodule (commSpace (ρ r))
+    have := natCard_submodule (commSpace (ρ r))
     rw [hdim] at this
     simpa using this
   have hsub : MulAction.orbit ↥T v ⊆

@@ -8,6 +8,9 @@ public import CFSG.LieType.Ree.SuzukiSimple
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.SuzukiOuterOdd
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySuzukiModule
 public import CFSG.Timmesfeld.Orders.Bang
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -23,14 +26,6 @@ theorem isPGroup_two_of_sq_eq_one {S : Type} [Group S] (B : Subgroup (MulAut S))
   fun x => ⟨1, by
     apply Subtype.ext
     simpa [pow_two] using h2 x.1 x.2⟩
-
-theorem center_eq_bot_of_simple_perfect {S : Type} [Group S] [IsSimpleGroup S]
-    (hperf : Group.IsPerfect S) : Subgroup.center S = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center S) with h | h
-  · exact h
-  · have h1 := hperf.commutator_eq_top
-    rw [(commutator_eq_bot_iff_center_eq_top _).2 h] at h1
-    exact absurd h1 bot_ne_top
 
 theorem card_elemAbelian_mulAut_of_inner {S : Type} [Group S] (hZ : Subgroup.center S = ⊥)
     (hP : ∀ B : Subgroup (MulAut S), IsPGroup 2 B → B ≤ (MulAut.conj : S →* MulAut S).range)
@@ -64,21 +59,6 @@ theorem card_elemAbelian_mulAut_of_inner {S : Type} [Group S] (hZ : Subgroup.cen
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
   {Γ A L L₂ : Subgroup (GLV V)} {m : ℕ}
 
-
-theorem j1_perfect_odd_cover_trivial {E : Type} [Group E]
-    [Finite E] [Group.IsPerfect E] (π : E →* NativeSporadic.J1)
-    (hπ : Function.Surjective π) (hC : π.ker ≤ Subgroup.center E)
-    (hodd : Odd (Nat.card π.ker)) : π.ker = ⊥ := by
-  have : Finite NativeSporadic.J1 := Finite.of_surjective π hπ
-  refine CFSG.SectionRank.ker_eq_bot_of_sylow_kernel_eq_bot π hπ hC hodd
-    fun r hr hr2 hsq _ _ => ?_
-  exfalso
-  rw [CFSG.Sporadic.J1.card_J1] at hsq
-  by_cases h3 : r = 3
-  · subst h3
-    exact absurd hsq (by norm_num)
-  · exact (CFSG.SectionRank.small_sporadic_order_conditions (Or.inr (Or.inr (Or.inr rfl)))).2
-      r hr hr2 h3 hsq
 
 theorem suzuki_four_mul_le_finrank
     {f a : ℕ} {K : Type} [Field K] [Finite K] (hf3 : 3 ≤ f) (hfa : f = 2 * a + 1)
@@ -156,7 +136,7 @@ theorem Setting.false_of_suzuki
     rwa [hker] at this
   · intro hperf
     have : IsSimpleGroup (suzukiGroup a K) := (suzuki_simple ha hKc').2.2
-    refine card_elemAbelian_mulAut_of_inner (center_eq_bot_of_simple_perfect hperf)
+    refine card_elemAbelian_mulAut_of_inner (ggRCS_center_eq_bot_of_isSimpleGroup_of_isPerfect hperf)
       (fun B hB => (CFSG.ProperTwoGeneratedCore.HighRankPair.suzuki_outer_automorphism_group_has_odd_order
         ha hKc').2 B hB) ?_
     intro B _ hB2
@@ -176,7 +156,7 @@ theorem Setting.false_of_j1
   · intro hperf
     have : IsSimpleGroup NativeSporadic.J1 := CFSG.Sporadic.J1.isSimpleGroup_J1
     have hAut := autInner_of_mulEquiv CFSG.Walter.walterJ1EquivNative walterJ1_autInner
-    refine card_elemAbelian_mulAut_of_inner (center_eq_bot_of_simple_perfect hperf)
+    refine card_elemAbelian_mulAut_of_inner (ggRCS_center_eq_bot_of_isSimpleGroup_of_isPerfect hperf)
       (fun B _ x _ => ?_)
       (elemAbelian_le_of_mulEquiv CFSG.Walter.walterJ1EquivNative walterJ1_elemAbelian_le)
     obtain ⟨s, hs⟩ := hAut (x : NativeSporadic.J1 ≃* NativeSporadic.J1)
@@ -187,7 +167,7 @@ theorem Setting.false_of_j1
       rw [← Nat.card_congr g.toEquiv, CFSG.Sporadic.J1.card_J1]
       norm_num
     have h1 := orderOf_two_le_finrank_of_dvd_card L' (by norm_num : 19 ≠ 2) hdvd
-    rwa [orderOf_two_zmod_19] at h1
+    rwa [orderOf_two_zmod_nineteen] at h1
 
 theorem Setting.false_of_oddL2
     (h : Setting Γ A L L₂ m) {p e : ℕ} (hp : p.Prime) (hp3 : 3 < p)
@@ -197,7 +177,7 @@ theorem Setting.false_of_oddL2
   have hp2 : p ≠ 2 := by omega
   obtain ⟨hpar, K, instK, instF, hK, ⟨e'⟩⟩ := hS
   have h9 : p ^ e ≠ 9 := fun h9 => by
-    have := (eq_three_of_pow_eq_nine hp h9).1
+    have := (eq_of_pow_eq_nine hp h9).1
     omega
   have hCover : ∀ (E : Type) [Group E] [Finite E] [Group.IsPerfect E]
       (π : E →* StatedProj (StatedSL 2 K)), Function.Surjective π → π.ker ≤ Subgroup.center E →
@@ -232,7 +212,7 @@ theorem Setting.false_of_oddL2
         have hp11' : p = 11 := by omega
         subst hp11'
         have hord := orderOf_two_le_finrank_of_dvd_card L' hp2 hdvd
-        rw [oddL2Big_orderOf_two_11] at hord
+        rw [CFSG.QuasithinUnique.Setup.X1.orderOf_two_zmod_11] at hord
         omega
   · have hp5 : 5 ≤ p := by
       by_contra hlt

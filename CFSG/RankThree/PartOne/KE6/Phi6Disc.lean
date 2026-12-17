@@ -23,7 +23,7 @@ theorem entrywise_a2Equiv₁_symm (ς : Ω →+* Ω) (X : SL(3, Ω)) :
         ModGL Tag.E6 Ω) =
       (((a2Equiv₁ Ω).symm (Matrix.SpecialLinearGroup.map ς X) :
         subsystemGroup Tag.E6 Ω support13) : ModGL Tag.E6 Ω) := by
-  rw [units_map_entrywiseHom_eq_baseChangeGL]
+  rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL]
   have hmem := baseChangeGL_mem_subsystemGroupE6 ς ((a2Equiv₁ Ω).symm X).2
   have hau : a2Mat₁ (((a2Equiv₁ Ω).symm X : subsystemGroup Tag.E6 Ω support13) :
       ModGL Tag.E6 Ω) = (X : Matrix (Fin 3) (Fin 3) Ω) := by
@@ -47,7 +47,7 @@ theorem entrywise_a2Equiv₂_symm (ς : Ω →+* Ω) (X : SL(3, Ω)) :
         ModGL Tag.E6 Ω) =
       (((a2Equiv₂ Ω).symm (Matrix.SpecialLinearGroup.map ς X) :
         subsystemGroup Tag.E6 Ω support56) : ModGL Tag.E6 Ω) := by
-  rw [units_map_entrywiseHom_eq_baseChangeGL]
+  rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL]
   have hmem := baseChangeGL_mem_subsystemGroupE6 ς ((a2Equiv₂ Ω).symm X).2
   have hau : a2Mat₂ (((a2Equiv₂ Ω).symm X : subsystemGroup Tag.E6 Ω support56) :
       ModGL Tag.E6 Ω) = (X : Matrix (Fin 3) (Fin 3) Ω) := by

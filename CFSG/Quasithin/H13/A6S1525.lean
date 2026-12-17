@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.H13.A6S4L1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -57,13 +59,6 @@ theorem mk_mem_center {y : ↥L}
   subst e
   exact hx
 
-omit [Finite G] S in
-theorem cube_of_mem_center (hhat : IsHatA6 L) {ζ : ↥L ⧸ CFSG.pCore 2 ↥L}
-    (hζ : ζ ∈ Subgroup.center (↥L ⧸ CFSG.pCore 2 ↥L)) : ζ ^ 3 = 1 := by
-  have h := pow_card_eq_one' (G := Subgroup.center (↥L ⧸ CFSG.pCore 2 ↥L)) (x := ⟨ζ, hζ⟩)
-  rw [hhat.2.1] at h
-  exact congrArg Subtype.val h
-
 theorem mem_centralizer_of_rho {y : G} (g : ↥(Subgroup.normalizer (V : Set G))) (hg : (g : G) = y)
     (h : S.frame.ρ g = 1) : y ∈ Subgroup.centralizer (V : Set G) :=
   hg ▸ (S.rho_eq_one_iff g).1 h
@@ -101,7 +96,7 @@ theorem mk_comm_of_K4 (hhat : IsHatA6 L) {a b : ↥L}
       _ = γ * (α * β * α⁻¹) := by rw [e2]; group
       _ = γ * γ * β := by rw [e1]; group
   have hγ2 : γ * γ = 1 := mul_right_cancel ((h2.symm.trans h1).trans (one_mul β).symm)
-  have hγ3 : γ ^ 3 = 1 := cube_of_mem_center hhat hγ
+  have hγ3 : γ ^ 3 = 1 := hat_cube_center hhat hγ
   have hγ1 : γ = 1 := by
     rw [pow_three, hγ2, mul_one] at hγ3
     exact hγ3
@@ -117,10 +112,10 @@ theorem mk_comm_of_K4 (hhat : IsHatA6 L) {a b : ↥L}
     have hy₂L : y₂ ∈ L := S.L1_le_L (S.mem_L1K4.1 h2K).2.2
     have hc := S.mk_comm_of_K4 hhat (a := ⟨y₁, hy₁L⟩) (b := ⟨y₂, hy₂L⟩) h1K h2K
     have h1 : ((⟨y₁, hy₁L⟩ * ⟨y₁, hy₁L⟩ : ↥L) : ↥L ⧸ CFSG.pCore 2 ↥L) = 1 := by
-      rw [QuotientGroup.eq_one_iff, mem_pCore_iff]
+      rw [QuotientGroup.eq_one_iff, szN4_mem_pCore_iff]
       exact h1O
     have h2 : ((⟨y₂, hy₂L⟩ * ⟨y₂, hy₂L⟩ : ↥L) : ↥L ⧸ CFSG.pCore 2 ↥L) = 1 := by
-      rw [QuotientGroup.eq_one_iff, mem_pCore_iff]
+      rw [QuotientGroup.eq_one_iff, szN4_mem_pCore_iff]
       exact h2O
     rw [QuotientGroup.mk_mul] at h1 h2
     have h : ((⟨y₁, hy₁L⟩ * ⟨y₂, hy₂L⟩ * (⟨y₁, hy₁L⟩ * ⟨y₂, hy₂L⟩) : ↥L) :
@@ -135,7 +130,7 @@ theorem mk_comm_of_K4 (hhat : IsHatA6 L) {a b : ↥L}
               (((⟨y₂, hy₂L⟩ : ↥L) : ↥L ⧸ CFSG.pCore 2 ↥L) * (⟨y₂, hy₂L⟩ : ↥L)) := by
             rw [← hc]; group
         _ = 1 := by rw [h1, h2, one_mul]
-    rw [QuotientGroup.eq_one_iff, mem_pCore_iff] at h
+    rw [QuotientGroup.eq_one_iff, szN4_mem_pCore_iff] at h
     exact h
   one_mem' := ⟨S.L1K4.one_mem, by rw [one_mul]; exact Subgroup.one_mem _⟩
   inv_mem' := by
@@ -148,7 +143,7 @@ theorem mk_comm_of_K4 (hhat : IsHatA6 L) {a b : ↥L}
 theorem E2_le (hhat : IsHatA6 L) : S.E2 hhat ≤ pCoreOf 2 S.L1 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   refine le_pCoreOf_of_le_normalizer 2 (fun y hy => (S.mem_L1K4.1 hy.1).2.2) ?_ ?_
-  · refine A5.le_normalizer_of_forall_conj_mem fun l hl y hy => ⟨?_, ?_⟩
+  · refine CFSG.le_normalizer_of_conj fun l hl y hy => ⟨?_, ?_⟩
     · exact (Subgroup.mem_normalizer_iff.mp (S.L1_le_normalizer_L1K4 hl) y).mp hy.1
     · have e : l * y * l⁻¹ * (l * y * l⁻¹) = l * (y * y) * l⁻¹ := by group
       rw [e]
@@ -179,7 +174,7 @@ theorem cube_mem_pCoreOf_L1_hat (hhat : IsHatA6 L) {x : G}
   suffices h6 : X ^ 6 = 1 by
     have h : ((⟨x, hxL⟩ ^ 6 : ↥L) : ↥L ⧸ CFSG.pCore 2 ↥L) = 1 := by
       rw [QuotientGroup.mk_pow, ← hX, h6]
-    rw [QuotientGroup.eq_one_iff, mem_pCore_iff] at h
+    rw [QuotientGroup.eq_one_iff, szN4_mem_pCore_iff] at h
     have e : x ^ 3 * x ^ 3 = x ^ 6 := by rw [← pow_add]
     rw [e]
     simpa using h
@@ -189,7 +184,7 @@ theorem cube_mem_pCoreOf_L1_hat (hhat : IsHatA6 L) {x : G}
       refine S.mem_centralizer_of_rho (⟨x, hxN⟩ * ⟨x, hxN⟩) rfl ?_
       rw [map_mul]
       exact K4L_sq _ hK
-    have hz := cube_of_mem_center hhat (S.mk_mem_center hC)
+    have hz := hat_cube_center hhat (S.mk_mem_center hC)
     simp only [QuotientGroup.mk_mul] at hz
     rw [← hX] at hz
     rw [show (6 : ℕ) = 2 * 3 from rfl, pow_mul, pow_two]
@@ -214,7 +209,7 @@ theorem cube_mem_pCoreOf_L1_hat (hhat : IsHatA6 L) {x : G}
     rw [← hX, ← hY] at hκ
     set κ := Y * X * Y⁻¹ * X with hκdef
     have e1 : Y * X * Y⁻¹ = κ * X⁻¹ := by rw [hκdef]; group
-    have hκ3 : κ ^ 3 = 1 := cube_of_mem_center hhat hκ
+    have hκ3 : κ ^ 3 = 1 := hat_cube_center hhat hκ
     have e2 : Y * X ^ 3 * Y⁻¹ = (X ^ 3)⁻¹ := by
       rw [← conj_pow, e1, (Commute.mul_pow (Subgroup.mem_center_iff.mp hκ X⁻¹).symm 3), hκ3,
         one_mul, inv_pow]

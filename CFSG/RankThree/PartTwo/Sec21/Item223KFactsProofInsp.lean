@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.Item223KFactsProofCore
 public import CFSG.RankThree.PartTwo.Sec21.Item223Gaps
 public import CFSG.RankThree.PartTwo.KFacts.K71Coprime
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -109,8 +110,8 @@ theorem exists_lift_of_fixed {X B : Subgroup G} (hBN : B ≤ Subgroup.normalizer
 
 omit [Finite G] in
 theorem nonempty_blk_mulEquiv_projSL {k : ℕ} (hk : 1 ≤ k) {a b : Fin 4} (hab : a ≠ b) :
-    Nonempty (blk (unitaryFieldData_galoisField hk) hab ≃* projSL 2 (GaloisField 2 k)) := by
-  set hU := unitaryFieldData_galoisField hk
+    Nonempty (blk (GH74.Uniqueness.Bender.unitaryFieldData_gf hk) hab ≃* projSL 2 (GaloisField 2 k)) := by
+  set hU := GH74.Uniqueness.Bender.unitaryFieldData_gf hk
   obtain ⟨e₁⟩ := CFSG.RankThree.PartOne.KFU.nonempty_blk_mulEquiv hU hab
   obtain ⟨e₂⟩ := CFSG.RankThree.PartOne.KFU.nonempty_gramSU_two_mulEquiv_SL2 hU
   have := hU.finite
@@ -132,7 +133,7 @@ theorem eq_of_mem_centralizer {Y : Type} [Group Y] [Finite Y] {k m : ℕ} (hko :
     (hKN : ∀ z : Y, (∀ w ∈ B', w * z = z * w) → ∀ x ∈ Kb, z * x * z⁻¹ ∈ Kb) : k = m := by
   have hk1 : 1 ≤ k := hko.pos
   obtain ⟨ψ, hψ⟩ := exists_diag_model_le hk1 hko e hZ B' hexp hcomm
-  set hU := unitaryFieldData_galoisField hk1 with hUdef
+  set hU := GH74.Uniqueness.Bender.unitaryFieldData_gf hk1 with hUdef
   have hpq := three_dvd_two_pow_add_one hko
   have := hU.finite
   obtain ⟨z₀, hz₀⟩ := exists_isPrimitiveRoot hU Nat.prime_three hpq
@@ -267,7 +268,7 @@ theorem injective_mk_comp_subtype {X K : Subgroup G} (hKX : K ≤ X) [IsSimpleGr
           ((f y : aschbacherSolvableCore 3 X) : X) := congrArg Subtype.val hxy
       exact Subtype.ext h1
     have hs : Group.IsSolvable (K.subgroupOf X) := Group.isSolvable_of_isSolvable_injective hf
-    exact not_subsingleton _ (subsingleton_of_isPerfect_of_isSolvable hKp' hs)
+    exact not_subsingleton _ (ComponentClassification.HarrisLit.L35.subsingleton_of_isPerfect_of_isSolvable hKp' hs)
 
 theorem eq_of_innerConfig {X A B K : Subgroup G} {m k : ℕ}
     (eX : X ⧸ aschbacherSolvableCore 3 X ≃* projSU 4 2 k) (hko : Odd k)

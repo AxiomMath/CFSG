@@ -90,7 +90,7 @@ theorem field_prime_hull_model {H : Subgroup G} {z : G}
         (∃ f : ℕ, 2 ≤ f ∧ 2 ^ f = Nat.card E ∧
           Nonempty (L ⧸ CFSG.oddCore L ≃* PSU3 2 f) ∧ Nat.card Δ = Nat.card E ^ 3 + 1)) := by
   intro Y E L R Δ
-  have htyH : ty ∉ H := rightPairFlipFiber_not_mem hbeta hty
+  have htyH : ty ∉ H := ProperTwoGeneratedCore.HighRankPair.not_mem_of_mem_rightPairFlipFiber hbeta hty
   have htyYmem : ty ∈ Y := Subgroup.mem_centralizer_singleton_iff.mpr htyY.eq
   have hYH : ¬ Y ≤ H := fun hle => htyH (hle htyYmem)
   obtain ⟨hlocalY, -, -, hEL, -⟩ :=
@@ -114,7 +114,7 @@ theorem field_prime_hull_model {H : Subgroup G} {z : G}
   obtain ⟨k, hk⟩ := hrc
   have hk' : rightConjugateElem z (k : G) = r := hk
   have hdatum : InvolutionPointLocalEmbedding H r := by
-    have hl := local_point_datum_right_conjugate h.local_datum (k : G)
+    have hl := ProperTwoGeneratedCore.LocalCriterionTripleSylow.local_embedding_right_conjugate h.local_datum (k : G)
     rwa [minimalLocalFailure_point_right_conjugate H k k.2, hk'] at hl
   have hRH : R ≤ H := fun g hg =>
     point_centralizer_le hdatum (Subgroup.mem_centralizer_singleton_iff.mpr (hRcomm g hg))

@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecPerm
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecDefs
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecStdAlt
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic
 
 public section
 
@@ -156,7 +159,7 @@ theorem mem_center_of_pCore_ne_bot (h : ExactShape t A m) (hm : 5 ≤ m)
     have hord : orderOf (g * t * g⁻¹) = 2 := by
       rw [← MulAut.conj_apply, MulEquiv.orderOf_eq]; exact h.order
     have heq : g * t * g⁻¹ = t :=
-      CFSG.LocalAnalysis.ComponentInitial.Finkelstein1977.eq_of_orderOf_eq_two_of_isCyclic
+      LocalAnalysis.UniquenessCase.UC22.eq_of_orderOf_two_of_isCyclic
         (inferInstance : IsCyclic (zpowers t)) hgt (mem_zpowers t) hord h.order
     calc g * t = (g * t * g⁻¹) * g := by group
       _ = t * g := by rw [heq]

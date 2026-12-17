@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftPieceNatTools
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftPieceCommon
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -14,31 +15,6 @@ open scoped commutatorElement
 section Tools
 
 variable {G : Type} [Group G]
-
-theorem le_normalizer_map_conj_of_mem {K A : Subgroup G} {g : G}
-    (hK : K ≤ normalizer (A : Set G)) (hg : g ∈ normalizer (K : Set G)) :
-    K ≤ normalizer ((A.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G) := by
-  intro k hk
-  have hk' : g⁻¹ * k * g ∈ K := (Subgroup.mem_normalizer_iff''.mp hg k).mp hk
-  have hk'' : g⁻¹ * k⁻¹ * g ∈ K := (Subgroup.mem_normalizer_iff''.mp hg k⁻¹).mp (K.inv_mem hk)
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · rintro ⟨a, ha, rfl⟩
-    refine ⟨(g⁻¹ * k * g) * a * (g⁻¹ * k * g)⁻¹, (Subgroup.mem_normalizer_iff.mp (hK hk') a).mp ha, ?_⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    group
-  · rintro ⟨a, ha, hax⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at hax
-    have hx : x = k⁻¹ * (g * a * g⁻¹) * k := by
-      rw [hax]
-      group
-    have hmem : (g⁻¹ * k⁻¹ * g) * a * (g⁻¹ * k⁻¹ * g)⁻¹ ∈ A :=
-      (Subgroup.mem_normalizer_iff.mp (hK hk'') a).mp ha
-    refine ⟨_, hmem, ?_⟩
-    rw [hx]
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    group
 
 def natCommutatorSub (G₀ Q W : Subgroup G) (hW : G₀ ≤ normalizer (W : Set G)) : Subgroup G where
   carrier := {k | k ∈ G₀ ∧ ∀ q ∈ Q, ⁅q, k⁆ ∈ W}
@@ -135,7 +111,7 @@ theorem natSumProp
   have hLV : ⁅V, L⁆ = ⁅L, V⁆ := Subgroup.commutator_comm _ _
   have hIW : modComm V (Lc i) ≤ ⁅V, L⁆ := by
     rw [hI, hLV]
-    exact Subgroup.commutator_mono (oddOrderSubgroup_mono le_top) le_rfl
+    exact Subgroup.commutator_mono (Top.oddOrderSubgroup_mono le_top) le_rfl
   have hWn : (⁅V, L⁆ : Subgroup G).Normal := inferInstance
   refine ⟨fun t ht => ?_, fun t ht => ?_, ?_⟩
   ·

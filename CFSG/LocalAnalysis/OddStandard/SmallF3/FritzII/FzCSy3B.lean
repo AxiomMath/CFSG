@@ -26,10 +26,10 @@ theorem fzc_sy3_b_of {t : G} {L S : Subgroup G} {x₁ x₂ lam rho : G}
     exact le_sup_left
   have hqR : q ∈ fzR t x₁ x₂ := by
     rw [hq.R_eq_PK, hK]
-    exact mem_sup_right (mem_zpowers q)
+    exact Subgroup.mem_sup_right (mem_zpowers q)
   have hlamV : lam ∈ l41V S t x₁ x₂ := by
     rw [hq.V_eq]
-    exact mem_sup_right (mem_zpowers lam)
+    exact Subgroup.mem_sup_right (mem_zpowers lam)
   have hUV : fzP t x₁ x₂ rho ⊔ zpowers (q * lam) ≤ l41V S t x₁ x₂ :=
     sup_le (hPR.trans hq.R_le_V) (zpowers_le.2 (mul_mem (hq.R_le_V hqR) hlamV))
   have hcP : q * lam * (q * lam) ∈ fzP t x₁ x₂ rho := by

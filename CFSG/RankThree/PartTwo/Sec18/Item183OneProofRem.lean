@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec18.Item183OneProofRemTools
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -37,7 +38,7 @@ theorem exists_mul_of_frattini {A B K : Subgroup G} {c : G}
       ⟨hNK hx, mem_normalizer_centralizer_of_mem_normalizer_zpowers hx⟩
   obtain ⟨y, hy, w, hw, rfl⟩ := Sec18.exists_mul_of_isSylowOf hB hN hg
   have hyN : y ∈ Subgroup.normalizer (Subgroup.zpowers c : Set G) :=
-    centralizer_le_normalizer_zpowers c hy.2
+    ggCentralizer_le_normalizer_zpowers c hy.2
   have hwN : w ∈ Subgroup.normalizer (Subgroup.zpowers c : Set G) := by
     have := Subgroup.mul_mem _ (Subgroup.inv_mem _ hyN) hg
     rwa [inv_mul_cancel_left] at this
@@ -52,10 +53,10 @@ theorem mem_normalizer_iSup {A M K : Subgroup G} (h : Sec18Std G A M) {x : G}
         Subgroup G) : Set G) := by
   refine mem_normalizer_iSup_pCoreOf fun H ⟨hH, hKH⟩ => ?_
   rcases hx with hxK | ⟨hxA, hxK⟩
-  · rw [map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer (hKH hxK))]
+  · rw [LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Subgroup.le_normalizer (hKH hxK))]
     exact ⟨hH, hKH⟩
   · refine ⟨map_conj_mem_scriptH hxA (normalizer_le h hxA) hH, ?_⟩
-    rw [← map_conj_eq_of_mem_normalizer hxK]
+    rw [← LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hxK]
     exact Subgroup.map_mono hKH
 
 end Rem187QProof

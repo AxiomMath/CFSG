@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.I294LayerL
 public import CFSG.HardMathSupport.Dickson.I271.Support.OuterBasic
 public import CFSG.HardMathSupport.Timmesfeld.Coordinator.LocalThreeSporadicRank
 public import CFSG.Monster.B.TwoA.Base.ElemAut
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -46,7 +47,7 @@ theorem exists_inner_of_spor {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {K B : Sub
     ∃ k ∈ K, k⁻¹ * b ∈ Subgroup.centralizer (K : Set X) := by
   obtain ⟨e⟩ := hS
   have : IsSimpleGroup (↥K ⧸ Subgroup.center ↥K) := hq.2
-  have hout := hOut _ hq.2 (exists_noncomm_of_isQuasisimple hq) name ⟨e⟩
+  have hout := hOut _ hq.2 (LocalAnalysis.RankThreeUC.S15.K7145Proof.quotient_center_nonabelian hq) name ⟨e⟩
   have hbN := hBN hb
   have h := mem_innerAut_of_pow_eq_one hp hp2 hout (actHom_pow_eq_one hbN (hBel.2 b hb))
   exact exists_inner_of_actHom_mem_innerAut hq.1 hbN h
@@ -73,7 +74,7 @@ theorem coreFree_of_inner_loc {p : ℕ} (_hp : p.Prime) {K : Subgroup X}
   have hnorm : Φ d ∈ Subgroup.normalizer ((H.map Φ : Subgroup _) : Set _) :=
     Subgroup.le_normalizer_map Φ (Subgroup.mem_map_of_mem Φ hdN)
   have hS := hloc (Φ d) hxord (H.map Φ) hinnS hnorm
-  rw [← map_inf_centralizer_of_injective Φ hΦinj,
+  rw [← map_inf_centralizer_singleton Φ hΦinj,
     ← map_glaPPrimeCoreOf_of_injective p Φ hΦinj] at hS
   exact (Subgroup.map_eq_bot_iff_of_injective _ hΦinj).1 hS
 

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S8Gamma
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -88,7 +90,7 @@ theorem centralizes_sup_of_mem {Γ : Type*} [Group Γ] {K K' : Subgroup Γ}
     (hcomm : ∀ x ∈ K, ∀ y ∈ K', x * y = y * x) {k : Γ} (hk : k ∈ K) (_hkK' : k ∈ K')
     (hkc : ∀ x ∈ K, k * x = x * k) : ∀ x ∈ K ⊔ K', k * x = x * k := by
   intro x hx
-  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup hcomm hx
+  obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hx
   calc k * (a * b) = (k * a) * b := by rw [mul_assoc]
     _ = (a * k) * b := by rw [hkc a ha]
     _ = a * (k * b) := by rw [mul_assoc]

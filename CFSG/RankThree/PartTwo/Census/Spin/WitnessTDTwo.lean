@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Census.Spin.WitnessDTwo
 public import CFSG.RankThree.PartTwo.Census.Spin.WitnessTD
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 
 public section
 

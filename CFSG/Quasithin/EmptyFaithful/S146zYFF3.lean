@@ -37,7 +37,7 @@ theorem false_of_twistedF4_five {X : Type} [Group X] [Finite X] {n : ℕ}
   have hUφ₀ : IsSylowOf 2 (U.map φ₀) (F4.reeGamma K a) := by
     rw [← hφ₀r]
     exact isSylowOf_map_injective φ₀ hφ₀i hU'
-  obtain ⟨g, hg, hgU⟩ := exists_mem_eq_map_conj_of_isSylowOf hUφ₀ hU₀
+  obtain ⟨g, hg, hgU⟩ := SteinbergBS.isSylowOf_exists_map_conj hUφ₀ hU₀
   set φ : X →* ModGL F4.tag K := (MulAut.conj g).toMonoidHom.comp φ₀ with hφ
   have hφi : Function.Injective φ := (MulAut.conj g).injective.comp hφ₀i
   have hφU : U.map φ = F4.reeFixedPosUnipotent K a := by
@@ -65,7 +65,7 @@ theorem false_of_twistedF4_five {X : Type} [Group X] [Finite X] {n : ℕ}
     exact Nat.eq_of_mul_eq_mul_right Nat.card_pos h
   have hBT : CFSG.LieType.BorelTits.Holds X 2 :=
     CFSG.LieType.BorelTits.holds_of_reeTitsModel hX (by decide)
-  obtain ⟨Q, hQ, hHQ, hNQ⟩ := exists_proper_overgroup_of_not_dvd hBT hU' le_sup_right (by
+  obtain ⟨Q, hQ, hHQ, hNQ⟩ := F134.LieD4.exists_proper_overgroup_of_not_dvd hBT hU' le_sup_right (by
     rw [hrel, hH, hcardU]
     exact not_dvd_twentyFive_mul_pow_twelve (n := 2 * a + 1) (by omega))
   refine false_of_le_reeGamma_five (Q := Q.map φ) (H := (P ⊔ U).map φ) (P := P.map φ) ha hK' ?_

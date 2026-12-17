@@ -18,6 +18,6 @@ theorem prime_dvd_of_isSporadic_Ly (π : E →* S) (hπ : Function.Surjective π
   have : Finite S := Finite.of_surjective π hπ
   obtain ⟨e⟩ := h
   exact prime_mem_of_card_eq π hπ hC h6 ((Nat.card_congr e.toEquiv).trans
-    CFSG.Sporadic.Ly.card_Ly) (fun _ hr h2 h3 h => sq_primes_Ly hr h2 h3 h) hr hrC
+    CFSG.Sporadic.Ly.card_Ly') (fun _ hr h2 h3 h => sq_primes_Ly hr h2 h3 h) hr hrC
 
 end CFSG.RankThree.OddKernel

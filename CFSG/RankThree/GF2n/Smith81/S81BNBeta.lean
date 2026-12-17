@@ -20,7 +20,7 @@ theorem beta_right_nondeg (η : Cube K) (h : ∀ ξ : Cube K, beta K ξ η = 0) 
       beta_cubeBasis_ne_zero_of_disjoint (K := K) (disjoint_cmpl_left I)
     exact (mul_eq_zero.mp h1.symm).resolve_right h2
   refine (cubeBasis K).ext_elem fun I => ?_
-  rw [map_zero, Finsupp.zero_apply]
+  rw [map_zero, zero_apply]
   exact hc I
 
 theorem bilinear_eq_smul_beta (B' : Cube K →ₗ[K] Cube K →ₗ[K] K)

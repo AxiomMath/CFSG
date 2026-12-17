@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22P22vb
 import CFSG.RankThree.FFModules.RepMulAut
 import CFSG.RankThree.FFModules.FixSubConj
 public import CFSG.GroupTheory.ThompsonAxB
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.RepresentationTheory.Basic
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -16,30 +19,11 @@ section Basic
 
 variable {H : Type} [Group H]
 
-private theorem uc22p22vc_le_normalizer_pCoreOf (K : Subgroup H) :
-    K ≤ Subgroup.normalizer (pCoreOf 2 K : Set H) := by
-  have h1 : (pCoreOf 2 K).subgroupOf K = CFSG.pCore 2 K :=
-    Subgroup.comap_map_eq_self_of_injective K.subtype_injective _
-  have : ((pCoreOf 2 K).subgroupOf K).Normal := by
-    rw [h1]
-    infer_instance
-  exact Subgroup.le_normalizer_of_normal_subgroupOf (Subgroup.map_subtype_le _)
-
-private theorem uc22p22vc_mem_normalizer_commutator {R B : Subgroup H} {g : H}
-    (hR : g ∈ Subgroup.normalizer (R : Set H)) (hB : g ∈ Subgroup.normalizer (B : Set H)) :
-    g ∈ Subgroup.normalizer ((⁅R, B⁆ : Subgroup H) : Set H) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hR hB ⊢
-  rw [Subgroup.map_commutator, hR, hB]
-
 end Basic
 
 section Module
 
 variable {H : Type} [Group H] {W : Type} [AddCommGroup W] [Module (ZMod 2) W]
-
-private theorem uc22p22vc_apply_mul (ρ : Representation (ZMod 2) H W) (g h : H) (w : W) :
-    ρ (g * h) w = ρ g (ρ h w) := by
-  rw [map_mul, mul_apply_eq_comp]
 
 private theorem uc22p22vc_exists_fixed {K : Type} [Group K] (hK : IsPGroup 2 K) [Finite W]
     (σ : Representation (ZMod 2) K W) (N : Submodule (ZMod 2) W)
@@ -52,9 +36,9 @@ private theorem uc22p22vc_exists_fixed {K : Type} [Group K] (hK : IsPGroup 2 K) 
         rw [map_one, one_apply_eq_self])
       mul_smul := fun k l v => Subtype.ext (by
         change σ (k * l) (v : W) = σ k (σ l (v : W))
-        exact uc22p22vc_apply_mul σ k l v) }
+        exact w183_rho_mul_apply σ k l v) }
   have h2 : 2 ∣ Nat.card N := by
-    rw [CFSG.RankThree.FFModules.card_eq_two_pow_finrank N]
+    rw [Quasithin.H13.L14323.card_submodule N]
     exact dvd_pow_self 2 (Nat.pos_iff_ne_zero.1 (Submodule.one_le_finrank_iff.2 hne))
   have h0 : (0 : N) ∈ MulAction.fixedPoints K N := fun k => Subtype.ext (map_zero (σ k))
   obtain ⟨v, hv, hv0⟩ := hK.exists_fixed_point_of_prime_dvd_card_of_fixed_point N h2 h0
@@ -73,7 +57,7 @@ private theorem uc22p22vc_sum_conj (ρ : Representation (ZMod 2) H W) (B : Subgr
   simp only [map_sub, Finset.sum_sub_distrib]
   rw [sub_eq_zero]
   refine Fintype.sum_equiv (Equiv.mulRight (⟨b₀, hb₀⟩ : B)) _ _ (fun b => ?_)
-  exact (uc22p22vc_apply_mul ρ (b : H) b₀ u).symm
+  exact (w183_rho_mul_apply ρ (b : H) b₀ u).symm
 
 private theorem uc22p22vc_B_trivial_on_U [Finite H] [Finite W] (ρ : Representation (ZMod 2) H W)
     (T B S : Subgroup H) (hT : IsPGroup 2 T) (hBodd : Odd (Nat.card B))
@@ -100,9 +84,9 @@ private theorem uc22p22vc_B_trivial_on_U [Finite H] [Finite W] (ρ : Representat
       have hu' : ρ n u ∈ fixSub ρ S := hUinv n (hTS n hn) u hu
       have hmem : ρ (n * b * n⁻¹) (ρ n u) - ρ n u ∈ G0 := ⟨n * b * n⁻¹, hb', ρ n u, hu', rfl⟩
       have hval : ρ n (ρ b u - u) = ρ (n * b * n⁻¹) (ρ n u) - ρ n u := by
-        rw [map_sub, ← uc22p22vc_apply_mul, ← uc22p22vc_apply_mul, inv_mul_cancel_right]
+        rw [map_sub, ← w183_rho_mul_apply, ← w183_rho_mul_apply, inv_mul_cancel_right]
       show ρ (s * n) (ρ b u - u) ∈ W'
-      rw [uc22p22vc_apply_mul, hval, hG0U _ hmem s hs]
+      rw [w183_rho_mul_apply, hval, hG0U _ hmem s hs]
       exact Submodule.subset_span hmem
     exact fun w hw => hle hw
   have hW0 : W' = ⊥ := by
@@ -180,13 +164,13 @@ theorem uc22p22vc_thompson_step {H : Type} [Group H] [Finite H]
   obtain ⟨-, hdec⟩ := uc22p22vb_five_six T B hT hBab hBodd hperm
   set R : Subgroup H := pCoreOf 2 (B ⊔ T)
   set S : Subgroup H := F05.sOf T B B
-  have hRN : B ⊔ T ≤ Subgroup.normalizer (R : Set H) := uc22p22vc_le_normalizer_pCoreOf (B ⊔ T)
+  have hRN : B ⊔ T ≤ Subgroup.normalizer (R : Set H) := AGLEmbeddingD2.le_normalizer_twoCore (B ⊔ T)
   have hSdef : S = ⁅R, B⁆ := rfl
   have hBS : B ≤ Subgroup.normalizer (S : Set H) := by
     rw [hSdef]
     exact Subgroup.normalizer_commutator_ge_right R B
   have hTS : ∀ n ∈ T ⊓ Subgroup.normalizer (B : Set H), n ∈ Subgroup.normalizer (S : Set H) :=
-    fun n hn => uc22p22vc_mem_normalizer_commutator
+    fun n hn => mem_normalizer_commutator_of_mem
       (hRN (Subgroup.mem_sup_right (Subgroup.mem_inf.1 hn).1)) (Subgroup.mem_inf.1 hn).2
   have hSR : S ≤ R := Subgroup.le_normalizer_iff_commutator_le_left.1 (le_sup_left.trans hRN)
   have hRp : IsPGroup 2 R := (CFSG.pCore_isPGroup (p := 2) (G := ↥(B ⊔ T))).map _
@@ -195,12 +179,12 @@ theorem uc22p22vc_thompson_step {H : Type} [Group H] [Finite H]
   let Y : Subgroup H :=
     { carrier := {x | x ∈ X ∧ ∀ u ∈ fixSub ρ S, ρ x u = u}
       mul_mem' := fun {a b} ha hb => ⟨X.mul_mem ha.1 hb.1, fun u hu => by
-        rw [uc22p22vc_apply_mul, hb.2 u hu, ha.2 u hu]⟩
+        rw [w183_rho_mul_apply, hb.2 u hu, ha.2 u hu]⟩
       one_mem' := ⟨X.one_mem, fun u _ => by rw [map_one, one_apply_eq_self]⟩
       inv_mem' := fun {a} ha => ⟨X.inv_mem ha.1, fun u hu => by
         calc ρ a⁻¹ u = ρ a⁻¹ (ρ a u) := by rw [ha.2 u hu]
           _ = u := by
-            rw [← uc22p22vc_apply_mul, inv_mul_cancel, map_one, one_apply_eq_self]⟩ }
+            rw [← w183_rho_mul_apply, inv_mul_cancel, map_one, one_apply_eq_self]⟩ }
   have hYX : Y ≤ X := fun y hy => hy.1
   have hYbot : Y = ⊥ :=
     uc22p22vc_Y_trivial ρ hρ S Y hS2 (Odd.of_dvd_nat hXodd (Subgroup.card_dvd_of_le hYX))
@@ -219,8 +203,8 @@ theorem uc22p22vc_thompson_step {H : Type} [Group H] [Finite H]
     · have h1 : ρ b⁻¹ u = u := hBU b⁻¹ (B.inv_mem hb) u hu
       have h2 : ρ x⁻¹ u ∈ fixSub ρ S := uc22p22vc_apply_mem_fixSub ρ (hxS x⁻¹ (X.inv_mem hx)) hu
       have h3 : ρ b (ρ x⁻¹ u) = ρ x⁻¹ u := hBU b hb _ h2
-      rw [uc22p22vc_apply_mul, uc22p22vc_apply_mul, uc22p22vc_apply_mul, h1, h3,
-        ← uc22p22vc_apply_mul, mul_inv_cancel, map_one, one_apply_eq_self]
+      rw [w183_rho_mul_apply, w183_rho_mul_apply, w183_rho_mul_apply, h1, h3,
+        ← w183_rho_mul_apply, mul_inv_cancel, map_one, one_apply_eq_self]
   rw [hYbot, Subgroup.mem_bot] at hc
   calc b * x = (x * b * x⁻¹ * b⁻¹)⁻¹ * (x * b) := by group
     _ = x * b := by rw [hc, inv_one, one_mul]

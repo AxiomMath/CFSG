@@ -10,6 +10,7 @@ import all CFSG.Sporadic.Schreier.TitsBasic
 public import CFSG.Certificates.Kernel.Census.ToMainExc
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicExcW
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicPairCensus
+import CFSG.Init.Data.Array.Basic
 
 public section
 
@@ -29,10 +30,6 @@ theorem nodes_ok : ∀ i < m23Nodes.size, nodeF i = true := by
   rw [Nat.eq_of_beq_eq_true kNs] at hi
   have hk : i / 31 < 4 := by omega
   exact List.all_eq_true.1 (nodes_c (i / 31) hk) i (List.mem_range'_1.2 ⟨by omega, by omega⟩)
-
-theorem getElem!_map_lt {α β : Type} [Inhabited α] [Inhabited β] (a : Array α) (f : α → β)
-    {k : Nat} (hk : k < a.size) : (a.map f)[k]! = f a[k]! := by
-  rw [getElem!_pos (a.map f) k (by simpa using hk), Array.getElem_map, getElem!_pos a k hk]
 
 theorem m23_ok : ∃ (sG roots : Array ℕ) (nodes : Array NodeP) (cS : ArrCertP)
     (wcs : Array (Array ArrCertP)) (pfs : Array PerfWP),
@@ -57,7 +54,7 @@ theorem m23_ok : ∃ (sG roots : Array ℕ) (nodes : Array NodeP) (cS : ArrCertP
     rw [Array.size_map] at hk
     have h := List.all_eq_true.1 kG k (List.mem_range.2 hk)
     simp only [Bool.and_eq_true] at h
-    rw [getElem!_map_lt _ _ hk, ← inP_eq h.1 (pvalid_of_penumOK kS hk)]
+    rw [CFSG.getElem!_map_lt _ _ hk, ← inP_eq h.1 (pvalid_of_penumOK kS hk)]
     exact h.2
   · simp only [ArrCertP.toMain, Array.size_map]
     exact Nat.eq_of_beq_eq_true kSz

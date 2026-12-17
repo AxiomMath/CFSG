@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Certificates.Kernel.MergeReplaySound
+import CFSG.Mathlib.Data.Array
 
 public section
 
@@ -65,8 +66,8 @@ theorem tstep_get {tab : Array Nat} {p : (Nat × Nat) × Nat} (hp : ∀ y ∈ tp
   have h2 := hp p.1.2 (by simp [tpos])
   have h3 := hp (p.1.1 ^^^ p.1.2) (by simp [tpos])
   unfold tstep
-  rw [CFSG.KC.MergeR.set_get (by simpa using h3), CFSG.KC.MergeR.set_get (by simpa using h2),
-    CFSG.KC.MergeR.set_get h1]
+  rw [set_get' (by simpa using h3), set_get' (by simpa using h2),
+    set_get' h1]
   by_cases e3 : y = p.1.1 ^^^ p.1.2
   · simp [e3, tpos]
   · by_cases e2 : y = p.1.2

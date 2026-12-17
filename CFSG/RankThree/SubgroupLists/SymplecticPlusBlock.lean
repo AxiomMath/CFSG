@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.SubgroupLists.SymplecticInvolutionPairs
 public import CFSG.RankThree.SubgroupLists.PointLocalSL2
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
 
 public section
 
@@ -72,11 +73,6 @@ theorem stdSign_inl_zero : stdSign (Sum.inl 0 : V₄) = (1 : K) := by simp [stdS
 theorem stdSign_inr_zero : stdSign (Sum.inr 0 : V₄) = (1 : K) := by simp [stdSign]
 theorem stdSign_inl_one : stdSign (Sum.inl 1 : V₄) = (-1 : K) := by simp [stdSign]
 theorem stdSign_inr_one : stdSign (Sum.inr 1 : V₄) = (-1 : K) := by simp [stdSign]
-
-theorem one_ne_neg_one_of_two (h2 : (2 : K) ≠ 0) : (1 : K) ≠ -1 := by
-  intro h
-  apply h2
-  linear_combination h
 
 theorem plusBlock_mul (h2 : (2 : K) ≠ 0) {M N : Matrix V₄ V₄ K}
     (hM : M * tStdMat = tStdMat * M) (_hN : N * tStdMat = tStdMat * N) :
@@ -172,7 +168,7 @@ theorem exists_spForm_eq_one_of_eig (h2 : (2 : K) ≠ 0) {u : GL V₄ K} (hu : I
     by_contra h
     push Not at h
     apply hv0'
-    apply eq_zero_of_forall_spForm
+    apply GH74.GLS.Stage2.Bender.Thm1.Sp4.eq_zero_of_forall_spForm
     intro x
     rw [← LinearMap.BilinForm.IsAlt.neg_eq spForm_isAlt, h x, neg_zero]
   obtain ⟨y₁, y₂, hysum⟩ := mem_eig_add_mem_eig h2 huu y

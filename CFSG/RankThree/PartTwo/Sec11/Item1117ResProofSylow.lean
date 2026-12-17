@@ -7,6 +7,7 @@ import CFSG.RankThree.PartTwo.KFacts.K71bCentList
 public import CFSG.RankThree.PartTwo.Sec11.Item1116KFact
 public import CFSG.RankThree.PartTwo.Sec11.Skeleton
 public import CFSG.RankThree.PartTwo.Sec11.Sylow1129Proof
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -46,7 +47,7 @@ theorem mem_zpowers_of_mem_thetaQuotCentralizer (h45 : Sec4.Item4_5) (h118 : Ite
     basic_facts_of_conj h45 h.toSec11Std h.inf_eq h.closure_eq heA hecd
   have hout : Sec4.InducesOuterTheta e L :=
     ⟨heN, not_isInnerAut_of_not_mem_closure h.toHyp91 h.inf_eq h.closure_eq heA hecd heN⟩
-  have heR : e ∈ R := Item1115Proof.A_le_R h.toHyp91 heA
+  have heR : e ∈ R := le_R_of_hyp91 h.toHyp91 heA
   have htK := Item1119StepsProof.commutator_mem_theta_sec11K_of_mem_thetaQuotCentralizer_Y hstdE
     (hRL hwR) hwe hwY
   obtain ⟨i, hi⟩ := KFacts.exists_mul_pow_mem_thetaQuotCentralizer_of_list h.isList1016 hout he3
@@ -61,7 +62,7 @@ theorem mem_zpowers_of_mem_thetaQuotCentralizer (h45 : Sec4.Item4_5) (h118 : Ite
     by_contra hu1
     have hcu := Item1119StepsProof.mem_zpowers_c_of_mem_zpowers_s h hus hu1
     have hcY : c ∈ Sec4.thetaQuotCentralizer Y' := Subgroup.zpowers_le.mpr huY hcu
-    have hsec := Item1119StepsProof.mem_sectionCentralizer_of_mem_thetaQuotCentralizer h.mem_A hcY
+    have hsec := mem_sectionCentralizer_of_mem_thetaQuotCentralizer h.mem_A hcY
     rw [(h118 G A c L e R Y' hstdE d g h.inf_eq hA' h.g_mem.2 h.g_not_mem h.conj_mem).2.2] at hsec
     exact (hstdE.not_mem_facts h.inf_eq hA').1 hsec
   have hw : w = (e ^ i)⁻¹ := eq_inv_of_mul_eq_one_left h1
@@ -82,7 +83,7 @@ theorem inf_centralizer_A_eq (h : Sec11Data G A c L a R Y d x s r g) {e : G} (he
     · have hzc : z ∈ Subgroup.centralizer ({c} : Set G) :=
         Subgroup.mem_centralizer_singleton_iff.mpr
           ((Subgroup.mem_centralizer_iff.mp hz c h.mem_A).symm)
-      rw [GroupTheory.SteinbergBY.centralizer_singleton_eq_centralizer_zpowers] at hzc
+      rw [centralizer_singleton_eq_centralizer_zpowers] at hzc
       exact Subgroup.centralizer_le_normalizer _ hzc
     · exact Subgroup.centralizer_le_normalizer _ hz
   have hNCA : Subgroup.normalizer (Subgroup.zpowers c : Set G) ⊓

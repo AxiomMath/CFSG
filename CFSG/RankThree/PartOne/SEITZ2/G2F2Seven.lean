@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.SEITZ2.G2F2Gam
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -81,7 +82,7 @@ theorem comm2 (c₄ c₇ μ : K) :
     xp 2 μ * (xp 4 c₄ * xp 7 c₇) * (xp 2 μ)⁻¹ * (xp 4 c₄ * xp 7 c₇)⁻¹ =
       ordProd (mk6 0 (c₄ * μ) 0 (c₄ ^ 2 * μ) (c₄ ^ 3 * μ ^ 2 + c₇ * μ) (c₄ ^ 3 * μ)) := by
   have hn : xp 4 c₄ * xp 7 c₇ = nB K * (xp 1 c₄ * xp 3 c₇) * (nB K)⁻¹ := by
-    rw [conj_mul_eq, nB_x1, nB_x3]
+    rw [aux_conj_mul, nB_x1, nB_x3]
   have e : xp 2 μ * (xp 4 c₄ * xp 7 c₇) * (xp 2 μ)⁻¹ * (xp 4 c₄ * xp 7 c₇)⁻¹ =
       nB K * (xp 0 μ * (xp 1 c₄ * xp 3 c₇) * (xp 0 μ)⁻¹ * (xp 1 c₄ * xp 3 c₇)⁻¹) *
         (nB K)⁻¹ := by
@@ -96,7 +97,7 @@ theorem comm2 (c₄ c₇ μ : K) :
     simp only [mul_assoc]
   rw [e, e2, comm0]
   simp only [mk6_zero, mk6_one, mk6_three, zero_mul, zero_add]
-  simp only [conj_mul_eq, nB_x4, nB_x8, nB_x3, nB_x7]
+  simp only [aux_conj_mul, nB_x4, nB_x8, nB_x3, nB_x7]
   rw [ordProd_mk6]
   simp only [xp_zero, one_mul, mul_one, mul_assoc]
   rw [(commute_37 _ _).eq]

@@ -9,7 +9,7 @@ public import CFSG.ClassicalGroups.Unitary.Simple
 public import CFSG.GH74.KGroups.NativeChecks2
 public import CFSG.Open.StatedDefs
 public import Certificates.Certificate450100
-public import Certificates.Certificate2012
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -32,28 +32,28 @@ theorem mem_pl {g : Equiv.Perm (Fin 45)} : g ∈ pl ↔ g ∈ bl ∧ g ∈ pcl :
 theorem pl_nodup : pl.Nodup := bl_nodup.filter _
 
 theorem bl_card : bl.length = 648 :=
-  Certificates.certificate450100.1
+  CertificateChecks.Batch450100.all_checks.1
 
 theorem pl_card : pl.length = 27 :=
-  Certificates.certificate450100.2.1
+  CertificateChecks.Batch450100.all_checks.2.1
 
 theorem pl_mul : ∀ x ∈ pl, ∀ y ∈ pl, x * y ∈ pl := by
-  have h := Certificates.certificate450100.2.2.1
+  have h := CertificateChecks.Batch450100.all_checks.2.2.1
   simpa [plMulCheck, List.all_eq_true] using h
 
 theorem pl_exp : ∀ x ∈ pl, x ^ 3 = 1 := by
-  have h := Certificates.certificate450100.2.2.2.1
+  have h := CertificateChecks.Batch450100.all_checks.2.2.2.1
   simpa [plExpCheck, List.all_eq_true] using h
 
 theorem bl_norm : ∀ x ∈ bl, ∀ p ∈ pl, x * p * x⁻¹ ∈ pl := by
-  have h := Certificates.certificate450100.2.2.2.2.1
+  have h := CertificateChecks.Batch450100.all_checks.2.2.2.2.1
   simpa [blNormCheck, List.all_eq_true] using h
 
 theorem z0_data :
     z0 ≠ 1 ∧ (∃ x ∈ pl, ∃ y ∈ pl, z0 = x * y * x⁻¹ * y⁻¹) ∧
       ∀ a ∈ pl, a ≠ 1 → a ≠ z0 → a⁻¹ ≠ z0 → ∃ R : List (Equiv.Perm (Fin 45)), R.length ≤ 6 ∧
         ∀ x ∈ bl, (x * a * x⁻¹ = a ∨ x * a * x⁻¹ = a⁻¹) → ∃ r ∈ R, x * r⁻¹ ∈ pl := by
-  have h := Certificates.certificate450100.2.2.2.2.2
+  have h := CertificateChecks.Batch450100.all_checks.2.2.2.2.2
   simp only [zDataCheck, Bool.and_eq_true, decide_eq_true_eq, List.any_eq_true,
     List.all_eq_true, Bool.or_eq_true] at h
   obtain ⟨⟨hz1, hc⟩, hall⟩ := h
@@ -98,22 +98,13 @@ theorem mem_bSub {g : Equiv.Perm (Fin 45)} :
 theorem mem_pSub {g : Equiv.Perm (Fin 45)} :
     g ∈ pSub ↔ g ∈ pl := Iff.rfl
 
-theorem card_subgroup_eq_length {S : Type*} [Group S] {E : Subgroup S} {El : List S}
-    (hEl : ∀ x, x ∈ E ↔ x ∈ El) (hnd : El.Nodup) : Nat.card E = El.length := by
-  classical
-  have hset : (E : Set S) = ↑El.toFinset := by
-    ext x
-    simp [hEl x]
-  have : Nat.card E = (E : Set S).ncard := Nat.card_coe_set_eq _
-  rw [this, hset, Set.ncard_coe_finset, List.toFinset_card_of_nodup hnd]
-
 theorem card_bSub :
     Nat.card bSub = 648 := by
-  rw [card_subgroup_eq_length (fun x => mem_bSub.trans mem_bl.symm) bl_nodup, bl_card]
+  rw [card_eq_length_of_list (fun x => mem_bSub.trans mem_bl.symm) bl_nodup, bl_card]
 
 theorem card_pSub :
     Nat.card pSub = 27 := by
-  rw [card_subgroup_eq_length (fun x => mem_pSub) pl_nodup, pl_card]
+  rw [card_eq_length_of_list (fun x => mem_pSub) pl_nodup, pl_card]
 
 theorem pSub_le_bSub :
     pSub ≤ bSub := fun _ hg => mem_bSub.2 (mem_bl.1 (mem_pl.1 (mem_pSub.1 hg)).1)

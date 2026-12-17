@@ -42,9 +42,6 @@ section Reindex
 
 variable {K : Type} [Field K] {ι : Type} [Fintype ι] [DecidableEq ι] {d : ℕ}
 
-theorem glFieldAut_apply_val (σ : K ≃+* K) (A : GL ι K) :
-    (glFieldAut ι K σ A).val = A.val.map σ := rfl
-
 theorem glFieldAut_reindex (e : ι ≃ Fin d) (σ : K ≃+* K) (A : GL ι K) :
     glFieldAut (Fin d) K σ (reindexMatrixEquiv e A) =
       reindexMatrixEquiv e (glFieldAut ι K σ A) := by

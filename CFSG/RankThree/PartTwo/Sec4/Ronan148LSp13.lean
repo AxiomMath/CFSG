@@ -35,10 +35,10 @@ theorem exists_eigenvalue_ne_one_of_pow [IsAlgClosed L] {p : ℕ} (hpne : (p : L
   set W := LinearMap.ker (Matrix.toLin' Q) with hW
   have hinv : ∀ y ∈ W, Matrix.toLin' B y ∈ W := by
     intro y hy
-    rw [LinearMap.mem_ker, Matrix.toLin'_apply] at hy ⊢
-    rw [Matrix.toLin'_apply, mulVec_mulVec, ← hcomm, ← mulVec_mulVec, hy, mulVec_zero]
+    rw [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at hy ⊢
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, mulVec_mulVec, ← hcomm, ← mulVec_mulVec, hy, mulVec_zero]
   have hmem : (B - 1) *ᵥ u ∈ W := by
-    rw [LinearMap.mem_ker, Matrix.toLin'_apply, mulVec_mulVec, hQB, hp, sub_self, zero_mulVec]
+    rw [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply, mulVec_mulVec, hQB, hp, sub_self, zero_mulVec]
   have hne : W ≠ ⊥ := fun h => hu' (by rw [h] at hmem; exact (Submodule.mem_bot L).mp hmem)
   have : Nontrivial W := Submodule.nontrivial_iff_ne_bot.mpr hne
   obtain ⟨μ, hμ⟩ := Module.End.exists_eigenvalue ((Matrix.toLin' B).restrict hinv)
@@ -46,7 +46,7 @@ theorem exists_eigenvalue_ne_one_of_pow [IsAlgClosed L] {p : ℕ} (hpne : (p : L
   rw [Module.End.hasEigenvector_iff, Module.End.mem_eigenspace_iff] at hy
   have hBy : B *ᵥ (y : ι → L) = μ • (y : ι → L) := by
     have := congrArg Subtype.val hy.1
-    simpa [LinearMap.restrict_apply, Matrix.toLin'_apply] using this
+    simpa [LinearMap.restrict_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using this
   have hy0 : (y : ι → L) ≠ 0 := fun h => hy.2 (Subtype.ext h)
   refine ⟨μ, y, hy0, hBy, ?_⟩
   rintro rfl
@@ -60,7 +60,7 @@ theorem exists_eigenvalue_ne_one_of_pow [IsAlgClosed L] {p : ℕ} (hpne : (p : L
     simp only [hpow, Finset.sum_const, Finset.card_range]
     rw [Nat.cast_smul_eq_nsmul]
   have hy' := y.2
-  rw [LinearMap.mem_ker, Matrix.toLin'_apply, hQy] at hy'
+  rw [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply, hQy] at hy'
   exact hy0 ((smul_eq_zero.mp hy').resolve_left hpne)
 
 theorem sp_trivial_of_commute_pow_thirteen [IsAlgClosed L] [CharP L 2]
@@ -184,7 +184,7 @@ theorem sp_trivial_of_commute_pow_thirteen [IsAlgClosed L] [CharP L 2]
     · simpa [hvec] using hw₅
   have hli : LinearIndependent L vec :=
     Module.End.eigenvectors_linearIndependent' (Matrix.toLin' B) lam hlaminj vec fun i => by
-      rw [Module.End.hasEigenvector_iff, Module.End.mem_eigenspace_iff, Matrix.toLin'_apply]
+      rw [Module.End.hasEigenvector_iff, Module.End.mem_eigenspace_iff, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
       exact ⟨hvecB i, hvec0 i⟩
   set I := Finset.univ.filter (fun k => y k = c) with hI
   have hsuppc : ∀ {x : Fin 3 ⊕ Fin 3 → L}, A *ᵥ x = c • x → ∀ k, k ∉ I → x k = 0 := by

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieClD4Sign
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneD4PcSq
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneD4Field
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -17,8 +19,8 @@ open CFSG.ComponentClassification.Burgoyne.Proj
 open CFSG.ComponentClassification.Burgoyne.O
 open CFSG.ComponentClassification.Burgoyne.D4
 open CFSG.ComponentClassification.Burgoyne.U (barEq map_bar_fmap)
-open CFSG.ComponentClassification.Burgoyne.PSL (diagGL coe_diagGL orthComponentData OrthNF
-  signMat signMat_mul_self reflGL rotGL mul_conj_mul_inv)
+open CFSG.ComponentClassification.Burgoyne.PSL (diagGL coe_diagGL orthComponentData OrthNF signMat
+  signMat_mul_self reflGL rotGL)
 open scoped commutatorElement
 
 section PcSq
@@ -73,7 +75,7 @@ theorem ClO.d4_pc_sq_false (hK : ringChar K ≠ 2) {s : K} (hs : s ≠ 0)
     False := by
   have h2 : (2 : K) ≠ 0 := Ring.two_ne_zero hK
   have hRs : (R : Matrix (Fin (2 * 4)) (Fin (2 * 4)) K)ᵀ = R := by
-    rw [hR, blkDiag_transpose', wMat_transpose]
+    rw [hR, Burgoyne.O.blkDiag_transpose, wMat_transpose]
   have hcd := compData_anti h2 hs (by norm_num) hR hgA
   obtain ⟨e₁, hm₁, hv₁⟩ := exists_kron_sign hR hgA (i := 0) (k := 1) (by decide)
   obtain ⟨e₂, hm₂, hv₂⟩ := exists_kron_sign hR hgA (i := 1) (k := 2) (by decide)
@@ -103,7 +105,7 @@ theorem ClO.d4_pc_sq_false (hK : ringChar K ≠ 2) {s : K} (hs : s ≠ 0)
     · exact hfixV hm₂
     · exact hfixV hm₃
     · exact hfixV hm₄
-  have htri := h.geom y (ClSp.odd_orderOf_of_mem h.odd h.mem) h.move
+  have htri := h.geom y (ABGTheoremB.odd_orderOf_of_mem h.odd h.mem) h.move
   obtain ⟨L, hHL⟩ := htri.exists_pt_of_ts hHfix (isTS_eigPlus hR) hHV
   obtain ⟨x, hx, hQx, rfl⟩ := exists_eq_pointMk L
   have hline : ∀ {X : GL (Fin (2 * 4)) K} (hX : X ∈ ⁅isoCent R g.val.left, isoCent R g.val.left⁆),
@@ -144,7 +146,7 @@ theorem ClO.d4_field_false (hp2 : p ≠ 2) (h2 : (2 : K) ≠ 0) {wF : Fin (2 * 4
   have := h.finite
   have : CharP K p := h.charP
   have hK : ringChar K ≠ 2 := by rw [ringChar.eq K p]; exact hp2
-  have hF2 := two_ne_zero_fixedField h hp2
+  have hF2 := GH74.GLS.Stage2.Signalizer.Ivk8.kaUGOrth_ringChar h hp2
   have h2F : (2 : h.fixedField) ≠ 0 := Ring.two_ne_zero hF2
   have hw := wK_ne_zero h hwF.1
   obtain ⟨I, hI3, -, hIw⟩ := hwF.2

@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSecFiveRankOneCard
 public import CFSG.LocalAnalysis.StandardType.GGSimplyLacedTits
 public import CFSG.LocalAnalysis.StandardType.GGSimplyLacedWeyl
 public import CFSG.LocalAnalysis.StandardType.GGHalfCentGroup
+import CFSG.Mathlib.GroupTheory.Coxeter.Basic
 
 public section
 
@@ -146,17 +147,6 @@ theorem ggRankOnePerf_conj_card_le {Bs H : Subgroup G} {a : MulAut ↥Bs} (ha : 
     rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
     exact H.mul_mem (H.mul_mem hgH (hle hy)) (H.inv_mem hgH)
 
-omit [Finite G] in
-private theorem conj_presentation_simple {Bs : Subgroup G} {A : Subgroup (MulAut ↥Bs)}
-    {ι : Type} {M : CoxeterMatrix ι} (e : M.Group ≃* ↥A) (w s : M.Group) :
-    ((e w⁻¹ : ↥A) : MulAut ↥Bs) * ((e (w * s * w⁻¹) : ↥A) : MulAut ↥Bs) *
-      ((e w⁻¹ : ↥A) : MulAut ↥Bs)⁻¹ = ((e s : ↥A) : MulAut ↥Bs) := by
-  rw [← Subgroup.coe_inv, ← Subgroup.coe_mul, ← Subgroup.coe_mul]
-  congr 1
-  rw [← map_inv, ← map_mul, ← map_mul]
-  congr 1
-  group
-
 theorem ggRankOnePerf_comm_of_conj_pair {Bs H : Subgroup G} {A : Subgroup (MulAut ↥Bs)}
     (hA : A ≤ ggAutomizer H Bs) {ι : Type} {M : CoxeterMatrix ι} (e : M.Group ≃* ↥A)
     (w : M.Group) (i j : ι)
@@ -169,7 +159,7 @@ theorem ggRankOnePerf_comm_of_conj_pair {Bs H : Subgroup G} {A : Subgroup (MulAu
     (r := ((e (w * M.simple i * w⁻¹) : ↥A) : MulAut ↥Bs))
     (r' := ((e (w * M.simple j * w⁻¹) : ↥A) : MulAut ↥Bs))
     (hA (e w⁻¹).2) h
-  rwa [conj_presentation_simple e w (M.simple i), conj_presentation_simple e w (M.simple j)] at h'
+  rwa [ggPres_conj_inv e w (M.simple i), ggPres_conj_inv e w (M.simple j)] at h'
 
 theorem ggLinearBlockPair_of_conj_pair {Bs H : Subgroup G} {A : Subgroup (MulAut ↥Bs)}
     (hA : A ≤ ggAutomizer H Bs) {ι : Type} {M : CoxeterMatrix ι} (e : M.Group ≃* ↥A)
@@ -186,10 +176,10 @@ theorem ggLinearBlockPair_of_conj_pair {Bs H : Subgroup G} {A : Subgroup (MulAut
   have hthis := ggLinearBlockPair_map_conj hpair g
   rw [ggRankOnePerf_map_conj (g := g) (a := ((e w⁻¹ : ↥A) : MulAut ↥Bs)) hg
         ((e (w * M.simple i * w⁻¹) : ↥A) : MulAut ↥Bs),
-      conj_presentation_simple e w (M.simple i)] at hthis
+      ggPres_conj_inv e w (M.simple i)] at hthis
   rw [ggRankOnePerf_map_conj (g := g) (a := ((e w⁻¹ : ↥A) : MulAut ↥Bs)) hg
         ((e (w * M.simple j * w⁻¹) : ↥A) : MulAut ↥Bs),
-      conj_presentation_simple e w (M.simple j)] at hthis
+      ggPres_conj_inv e w (M.simple j)] at hthis
   exact ggLinearBlockPair_exists_of_card_eq hthis hcard
 
 theorem ggLe_iSup_ggRankOnePerf_of_gen {Bs : Subgroup G} {A : Subgroup (MulAut ↥Bs)} {ι : Type}

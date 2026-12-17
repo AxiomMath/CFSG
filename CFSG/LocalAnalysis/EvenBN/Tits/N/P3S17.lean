@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P3Base
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.Steps
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -42,7 +46,7 @@ theorem IsV5.mem_M (hd : d.Hyp) {y : G} (hy : IsV5 d y) : y ∈ d.M := by
   have hED : Model.hatE ≤ titsD := Model.hatE_le_titsJ.trans titsJ_le_titsD
   show y ∈ normalizer ((d.liftSub Model.hatE ⊔ zpowers d.t : Subgroup G) : Set G)
   rw [hd.mem_normalizer_tSup_iff hED hyC, hρ]
-  exact Model.twoF4H_le_normalizer_hatE (Model.twoF4S_le_twoF4H (Model.parrottV_mem_twoF4S 5))
+  exact Model.twoF4H_le_normalizer_hatE (CFSG.Quasithin.twoF4S_le_twoF4H (Model.parrottV_mem_twoF4S 5))
 
 theorem img_centralizer_A (h49 : d.Thm49Statement) (hd : d.Hyp) (h10 : Node10 d z₀)
     (hV5 : d.ρ.range = ⊤ → ∃ y, IsV5 d y ∧ y ∈ sylT d ∧ y * z₀ = z₀ * y) :
@@ -79,11 +83,11 @@ theorem CMt_sup_V (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀) :
   obtain ⟨v, hvV, hvc⟩ := exists_V_mul h49 hd hz hm
   have : m = (v * (v⁻¹ * m)) := by group
   rw [this]
-  exact mul_mem (mem_sup_right hvV) (mem_sup_left hvc)
+  exact mul_mem (Subgroup.mem_sup_right hvV) (Subgroup.mem_sup_left hvc)
 
 theorem card_M_eq (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀) (h10 : Node10 d z₀) :
     Nat.card d.M = 32 * Nat.card (CMt d) := by
-  have h := card_sup_mul_card_inf' (H := CMt d) (N := d.s56V)
+  have h := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf (A := CMt d) (B := d.s56V)
     (CMt_le_M.trans (M_le_Hg h49 hd))
   rw [CMt_sup_V h49 hd hz, CMt_inf_V h49 hd, h10.card_V, (hd.A_facts).1] at h
   have h2 : Nat.card d.M * 32 = Nat.card (CMt d) * 2 ^ 10 := h
@@ -182,7 +186,7 @@ theorem card_P (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀) (h05 : 
     Nat.card (Us d ⊔ img d (Xg d) ⊔ zpowers (star d y₁) : Subgroup (MulAut ↥d.s56V)) = 320 := by
   have hfrob := hy.isFrob h49 hd hz h10
   have hQ2 : IsPGroup 2 (img d d.s56Q) :=
-    isPGroup_imgIn d.s56V (IsPGroup.to_le (Data.s56_Q0_isPGroup d) (Q_le_Q0 hd))
+    isPGroup_imgIn d.s56V (IsPGroup.to_le (Data.s56_Q0_isPGroup d) (Data.Hyp.s56_Q_le_Q0 hd))
   have hxn : star d d.x₅ ∈ normalizer ((img d d.s56Q : Subgroup (MulAut ↥d.s56V)) :
       Set (MulAut ↥d.s56V)) :=
     actFun_mem_normalizer_imgIn d.s56V d.s56Q (x5_mem_Hg h49 hd)
@@ -214,7 +218,7 @@ theorem node17s (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀) (h05 :
     have hbot : zpowers (star d d.t) ⊓ P = ⊥ := by
       refine eq_bot_iff.2 fun a ha => ?_
       obtain ⟨haT, haP⟩ := ha
-      rcases eq_one_or_of_mem_zpowers (star_t_mul_self h49 hd) haT with h | h
+      rcases mem_zpowers_involution (star_t_mul_self h49 hd) haT with h | h
       · rw [h]
         exact one_mem _
       · exact absurd (h ▸ haP) htnot
@@ -239,7 +243,7 @@ theorem node17s (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀) (h05 :
         exact (Commute.zpow_left (show Commute (star d d.t) a from hcent a ha) n).eq
       exact Subgroup.centralizer_le_normalizer _ hac
     have hcardsup : Nat.card (zpowers (star d d.t) ⊔ P : Subgroup (MulAut ↥d.s56V)) = 640 := by
-      rw [card_sup_of_inf_eq_bot' hPnorm hbot, card_zpowers_star_t h49 hd hz,
+      rw [inv_card_sup hPnorm hbot, card_zpowers_star_t h49 hd hz,
         card_P h49 hd hz h05 h10 hy]
     have hcardC : Nat.card (img d (CMt d)) = 640 := card_img_CMt h49 hd hz h10 hV5
     exact (Subgroup.eq_of_le_of_card_ge hle (by rw [hcardsup, hcardC])).symm

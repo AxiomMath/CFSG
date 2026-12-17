@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.Ch3T313B
 public import CFSG.Quasithin.Vol2.Ch3Sec1Thm318
 public import CFSG.Quasithin.EmptyFaithful.S151Statements
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Inputs
+import CFSG.Shared.Quasithin.Vol2.Ch3Sec1Defs
 
 public section
 

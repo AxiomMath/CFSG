@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4ARemXB
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AL47A
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -13,18 +14,6 @@ variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ l
 
 @[expose] def ctxYt (t tau x₁ x₂ : G) : Subgroup G :=
   closure {t, (x₁ * x₂) ^ 2, x₁ ^ 2, tau * (x₁ * x₂)}
-
-omit [Finite G] in
-private lemma y_mem_baseGrp (x₁ x₂ : G) : x₁ ^ 2 ∈ baseGrp x₁ x₂ := by
-  rw [baseGrp]
-  exact Subgroup.pow_mem _ (Subgroup.subset_closure (by simp)) 2
-
-omit [Finite G] in
-private lemma z_mem_baseGrp (x₁ x₂ : G) : (x₁ * x₂) ^ 2 ∈ baseGrp x₁ x₂ := by
-  rw [baseGrp]
-  exact Subgroup.pow_mem _
-    (Subgroup.mul_mem _ (Subgroup.subset_closure (by simp))
-      (Subgroup.subset_closure (by simp))) 2
 
 omit [Finite G] in
 private lemma x1x2_mem_baseGrp (x₁ x₂ : G) : x₁ * x₂ ∈ baseGrp x₁ x₂ :=
@@ -48,40 +37,12 @@ private lemma wreathGrp_le_S (h : Ctx t L S x₁ x₂ lam rho tau) : wreathGrp x
 private lemma baseGrp_le_S (h : Ctx t L S x₁ x₂ lam rho tau) : baseGrp x₁ x₂ ≤ S :=
   (baseGrp_le_wreathGrp x₁ x₂ lam).trans (wreathGrp_le_S h)
 
-omit [Finite G] in
-private lemma t_mem_ctxX (t tau x₁ x₂ : G) : t ∈ ctxX t tau x₁ x₂ := by
-  rw [ctxX]
-  exact Subgroup.subset_closure (by simp)
-
-omit [Finite G] in
-private lemma t_mem_ctxE (t x₁ x₂ : G) : t ∈ ctxE t x₁ x₂ := by
-  rw [ctxE]
-  exact Subgroup.subset_closure (by simp)
-
-omit [Finite G] in
-private lemma y_mem_ctxE (t x₁ x₂ : G) : x₁ ^ 2 ∈ ctxE t x₁ x₂ := by
-  rw [ctxE]
-  exact Subgroup.subset_closure (by simp)
-
-omit [Finite G] in
-private lemma z_mem_ctxE (t x₁ x₂ : G) : (x₁ * x₂) ^ 2 ∈ ctxE t x₁ x₂ := by
-  rw [ctxE]
-  exact Subgroup.subset_closure (by simp)
-
-private lemma t_commute_tau (h : Ctx t L S x₁ x₂ lam rho tau) : Commute t tau :=
-  (mem_invCent_iff.mp (h.le_invCent h.tau_mem)).symm
-
 private lemma commute_t_of_mem_S (h : Ctx t L S x₁ x₂ lam rho tau) {g : G} (hg : g ∈ S) :
     Commute t g :=
   (mem_invCent_iff.mp (h.le_invCent hg)).symm
 
 private lemma x1x2_mem_S (h : Ctx t L S x₁ x₂ lam rho tau) : x₁ * x₂ ∈ S :=
   m12Grp_le_S h (x1x2_mem_m12Grp x₁ x₂ lam tau)
-
-omit [Finite G] in
-private lemma tau_mem_ctxX (t tau x₁ x₂ : G) : tau ∈ ctxX t tau x₁ x₂ := by
-  rw [ctxX]
-  exact Subgroup.subset_closure (by simp)
 
 private lemma commute_y_tau (h : Ctx t L S x₁ x₂ lam rho tau) : Commute (x₁ ^ 2) tau :=
   show x₁ ^ 2 * tau = tau * x₁ ^ 2 from (tau_commute_y h).symm
@@ -94,43 +55,6 @@ private lemma baseGrp_commute (h : Ctx t L S x₁ x₂ lam rho tau) {a b : G}
     (ha : a ∈ baseGrp x₁ x₂) (hb : b ∈ baseGrp x₁ x₂) : Commute a b := by
   have : IsMulCommutative (baseGrp x₁ x₂) := (h.wreath.baseGrp_eq).1
   exact congrArg Subtype.val (mul_comm' (⟨a, ha⟩ : baseGrp x₁ x₂) ⟨b, hb⟩)
-
-private lemma tau_conj_x1x2_of (h : Ctx t L S x₁ x₂ lam rho tau) :
-    tau * (x₁ * x₂) * tau⁻¹ = (x₁ * x₂)⁻¹ := by
-  have hcomm_inv : x₁⁻¹ * x₂⁻¹ = (x₁ * x₂)⁻¹ := by
-    have := congrArg Inv.inv h.wreath.comm.symm
-    simpa [mul_inv_rev] using this
-  calc tau * (x₁ * x₂) * tau⁻¹
-      = (tau * x₁ * tau⁻¹) * (tau * x₂ * tau⁻¹) := by group
-    _ = x₁⁻¹ * x₂⁻¹ := by rw [h.tau_x₁, h.tau_x₂]
-    _ = (x₁ * x₂)⁻¹ := hcomm_inv
-
-private lemma x1x2_tau_sq (h : Ctx t L S x₁ x₂ lam rho tau) (h44 : tau ^ 2 = 1) :
-    (tau * (x₁ * x₂)) * (tau * (x₁ * x₂)) = 1 := by
-  have hconj := tau_conj_x1x2_of h
-  have hτ2 : tau * tau = 1 := by rw [← pow_two]; exact h44
-  calc (tau * (x₁ * x₂)) * (tau * (x₁ * x₂))
-      = (tau * (x₁ * x₂) * tau⁻¹) * (tau * tau) * (x₁ * x₂) := by group
-    _ = (x₁ * x₂)⁻¹ * 1 * (x₁ * x₂) := by rw [hconj, hτ2]
-    _ = 1 := by group
-
-omit [Finite G] in
-private lemma mem_zpowers_eq_one_or_eq {z g : G} (hz : z * z = 1) (hg : g ∈ zpowers z) :
-    g = 1 ∨ g = z := by
-  let H : Subgroup G :=
-    { carrier := {g : G | g = 1 ∨ g = z}
-      one_mem' := Or.inl rfl
-      mul_mem' := by
-        rintro a b (rfl | rfl) (rfl | rfl)
-        · exact Or.inl (by simp)
-        · exact Or.inr (by simp)
-        · exact Or.inr (by simp)
-        · exact Or.inl (by rw [hz])
-      inv_mem' := by
-        rintro a (rfl | rfl)
-        · exact Or.inl (by simp)
-        · exact Or.inr (by rw [inv_eq_of_mul_eq_one_right hz]) }
-  exact (Subgroup.zpowers_le.mpr (show z ∈ H from Or.inr rfl)) hg
 
 omit [Finite G] in
 private lemma closure_gen_eq_ctxX (t tau x₁ x₂ : G) :
@@ -181,7 +105,7 @@ theorem normalIn_ctxX (h : Ctx t L S x₁ x₂ lam rho tau) (h43 : twoCore t = z
         exact hm12W
       exact this.trans inf_le_right
     have hzp : zpowers t ≤ normalizer ((ctxX t tau x₁ x₂ : Subgroup G) : Set G) :=
-      (Subgroup.zpowers_le.mpr (t_mem_ctxX t tau x₁ x₂)).trans
+      (Subgroup.zpowers_le.mpr (S4B.p0_t_mem_X t tau x₁ x₂)).trans
         (Subgroup.le_normalizer (H := ctxX t tau x₁ x₂))
     rw [(S_eq_prod_of h h43 h44).1]
     exact sup_le hzp (by simpa only [ctxM] using hm12ctxM)
@@ -217,7 +141,7 @@ theorem mem_ctxYt_cases (h : Ctx t L S x₁ x₂ lam rho tau) (h44 : tau ^ 2 = 1
       intro a ha
       simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ha
       rcases ha with ha1 | ha2 | ha3 | ha4
-      · rw [ha1]; exact Subgroup.mem_sup_left (t_mem_ctxE t x₁ x₂)
+      · rw [ha1]; exact Subgroup.mem_sup_left (n4_t_mem_A t x₁ x₂)
       · rw [ha2]; exact Subgroup.mem_sup_left (z_mem_ctxE t x₁ x₂)
       · rw [ha3]; exact Subgroup.mem_sup_left (y_mem_ctxE t x₁ x₂)
       · rw [ha4]; exact Subgroup.mem_sup_right (Subgroup.mem_zpowers w)
@@ -256,7 +180,7 @@ theorem mem_ctxYt_cases (h : Ctx t L S x₁ x₂ lam rho tau) (h44 : tau ^ 2 = 1
     exact (hcommE a ha).zpow_right k |>.eq
   rw [hYeq] at hg
   obtain ⟨a, ha, b, hb, hgab⟩ := (mem_sup_iff_of_commute hcomm).mp hg
-  rcases mem_zpowers_eq_one_or_eq hw_sq hb with hb1 | hbw
+  rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self hw_sq hb with hb1 | hbw
   · left
     rw [hgab, hb1, mul_one]
     exact ha

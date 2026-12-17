@@ -6,6 +6,7 @@ import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R8AYGrp
 import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R8AYModel
 import CFSG.ClassicalInvolution.AschTight.Sec7L714F
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDiscPf5Path
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -79,7 +80,7 @@ theorem exists_y (hc : P23Cfg n Y R S t K' W u e g) (hA5 : SecAE R u 5) :
         _ = u * (v' * y) := by rw [hyv]
         _ = (u * v') * y := by group
   have hy3 : IsPGroup 3 (Subgroup.zpowers y) := by
-    refine isPGroup_zpowers_of_pow_eq_one Nat.prime_three (a := a) ?_
+    refine isPGroup_zpowers_uc6b Nat.prime_three (a := a) ?_
     rw [hy, ← map_pow, hy₁a, map_one]
   refine ⟨y, hyL, hyt, hy3, fun o ho hyo => ?_⟩
   have hWab : ∀ a ∈ W, ∀ b ∈ W, a * b = b * a := Q3CL.Thompson.commutes_of_mem_WSet hΩ hd.hW

@@ -19,14 +19,6 @@ universe u v
 
 variable {A B : Type u} {C : Type v} [Group A] [Group C] [Group B] {X : GoldAmalgam A C B}
 
-private theorem conj_eq_of_mem_stabCenter' {δ : Vtx X} {a z : X.Universal} (ha : a ∈ stab X δ)
-    (hz : z ∈ stabCenter X δ) : a * z * a⁻¹ = z := by
-  obtain ⟨w, hw, rfl⟩ := hz
-  have h1 : a * (w : X.Universal) = w * a :=
-    congrArg Subtype.val (Subgroup.mem_center_iff.mp hw ⟨a, ha⟩)
-  show a * (w : X.Universal) * a⁻¹ = w
-  rw [h1, mul_inv_cancel_right]
-
 end Center
 
 variable {G : Type} [Group G] [Finite G] {M T L : Subgroup G} {F : Type} [Field F] [Fintype F]
@@ -42,7 +34,7 @@ theorem s468At_of_forall_s468Via (c : Hyp46 M T L φ) {α β : Vtx (puAmalgam c.
   have hgV : g ∈ Subgroup.normalizer (Vv (puAmalgam c.pu.le) β : Set _) :=
     normalizer_qv_le_normalizer_vv c.pu hβ hg.2.1
   have hVs : Vv (puAmalgam c.pu.le) β ≤ stab (puAmalgam c.pu.le) α :=
-    (I466b.vv_le_vv_of_adj c.pu hα hαβ).trans (vv_le_stab_self c α)
+    (I467.vv_adj_le_vv c.pu hα hαβ).trans (vv_le_stab_self c α)
   have hgy : ∀ y ∈ Vv (puAmalgam c.pu.le) β, g * y * g⁻¹ ∈ Vv (puAmalgam c.pu.le) β :=
     fun y hy => (Subgroup.mem_normalizer_iff.mp hgV y).mp hy
   have hcV : ∀ y ∈ Vv (puAmalgam c.pu.le) β, ⁅y, g⁆ ∈ Vv (puAmalgam c.pu.le) β := fun y hy => by
@@ -71,7 +63,7 @@ theorem s468At_of_forall_s468Via (c : Hyp46 M T L φ) {α β : Vtx (puAmalgam c.
         have e : ⁅⁅y₁, g⁆ * ⁅y₂, g⁆, v⁆ =
             ⁅y₁, g⁆ * ⁅⁅y₂, g⁆, v⁆ * ⁅y₁, g⁆⁻¹ * ⁅⁅y₁, g⁆, v⁆ := by
           simp only [commutatorElement_def]; group
-        rw [e, conj_eq_of_mem_stabCenter' (hVs (hcV y₁ hy₁)) hy₂']
+        rw [e, S5B.conj_eq_of_mem_stabCenter (hVs (hcV y₁ hy₁)) hy₂']
         exact Subgroup.mul_mem _ hy₂' hy₁'
       inv_mem' := by
         rintro y ⟨hy, hy'⟩
@@ -83,7 +75,7 @@ theorem s468At_of_forall_s468Via (c : Hyp46 M T L φ) {α β : Vtx (puAmalgam c.
         rw [hinv]
         have e : ⁅⁅y, g⁆⁻¹, v⁆ = ⁅y, g⁆⁻¹ * ⁅⁅y, g⁆, v⁆⁻¹ * ⁅y, g⁆⁻¹⁻¹ := by
           simp only [commutatorElement_def]; group
-        rw [e, conj_eq_of_mem_stabCenter' (Subgroup.inv_mem _ (hVs (hcV y hy)))
+        rw [e, S5B.conj_eq_of_mem_stabCenter (Subgroup.inv_mem _ (hVs (hcV y hy)))
           (Subgroup.inv_mem _ hy')]
         exact Subgroup.inv_mem _ hy' }
   have hVS : Vv (puAmalgam c.pu.le) β ≤ S := by
@@ -122,7 +114,7 @@ theorem exists_crit_of_not_s468At (h43 : S43) (h467 : I467) (c : Hyp46 M T L φ)
     intro g hg z hz v hv
     have hzB := hle hz
     have hgB : g * z⁻¹ * g⁻¹ ∈ Bloc c.pu.le L α :=
-      (Subgroup.mem_normalizer_iff.mp (stab_le_normalizer_bloc c.pu α hg.1) _).mp
+      (Subgroup.mem_normalizer_iff.mp (S46.stab_le_normalizer_bloc₀ c.pu α hg.1) _).mp
         (Subgroup.inv_mem _ hzB)
     have hcB : ⁅z, g⁆ ∈ Bloc c.pu.le L α := by
       have e : ⁅z, g⁆ = z * (g * z⁻¹ * g⁻¹) := by rw [commutatorElement_def]; group

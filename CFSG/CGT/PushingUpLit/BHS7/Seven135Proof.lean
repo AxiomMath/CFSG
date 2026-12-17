@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.BHS7.SevenThirteenG
 public import CFSG.CGT.PushingUpLit.BHS7.Seven135Mod
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -12,17 +13,6 @@ open CFSG.Open CFSG.Quasithin CFSG.Quasithin.A1b CFSG.QuasithinUnique CFSG.RankT
 open scoped commutatorElement
 
 variable {Γ : Type} [Group Γ]
-
-theorem s135_omegaOneCenter_thompsonJ_le_zSub (T : Subgroup Γ) :
-    omegaOneCenterOf (thompsonJ T) ≤ zSub T := by
-  refine Subgroup.closure_mono ?_
-  rintro x ⟨hxZ, hx2⟩
-  refine ⟨?_, hx2⟩
-  have hxJ : x ∈ thompsonJ T := hxZ.1
-  have hxB : x ∈ baum T := (B6.thompsonJ_le_baum T) hxJ
-  refine ⟨hxB, Subgroup.mem_centralizer_iff.mpr fun b hb => ?_⟩
-  have hxY : x ∈ omegaOneCenterOf (thompsonJ T) := Subgroup.subset_closure ⟨hxZ, hx2⟩
-  exact (Subgroup.mem_centralizer_iff.mp hb.2 x hxY).symm
 
 theorem s135_isMaximal_conjSub {G H : Subgroup Γ} (hH : IsMaximalSubgroup G H) {g : Γ}
     (hg : g ∈ G) : IsMaximalSubgroup G (A1b.conjSub g H) := by
@@ -74,7 +64,7 @@ theorem s135_commutator_vSub_zSub_le (h : MinCex G T) : ⁅vSub G T, zSub T⁆ �
   have hTB : T ≤ Subgroup.normalizer (baum T : Set Γ) := le_normalizer_baum T
   rw [Subgroup.commutator_le]
   intro v hv z hz
-  have hzc : z ∈ centerOf (baum T) := C1GN.omegaOneCenterOf_le_centerOf (baum T) hz
+  have hzc : z ∈ centerOf (baum T) := RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le (baum T) hz
   have hzB : z ∈ baum T := hzc.1
   have hzC : ∀ b ∈ baum T, b * z = z * b := fun b hb =>
     Subgroup.mem_centralizer_iff.mp hzc.2 b hb
@@ -107,7 +97,7 @@ theorem s135_commutator_vSub_zSub_le (h : MinCex G T) : ⁅vSub G T, zSub T⁆ �
       exact (vSub G T).mul_mem ((Subgroup.mem_normalizer_iff.mp (hGV hbG) v).mp hv)
         ((vSub G T).inv_mem hv)
     have hdz : ⁅b, v⁆ * z = z * ⁅b, v⁆ := hzC _ hdB
-    have hdc : ⁅b, v⁆ * ⁅v, z⁆ = ⁅v, z⁆ * ⁅b, v⁆ := isElemAbelian_comm' hV hdV hcV
+    have hdc : ⁅b, v⁆ * ⁅v, z⁆ = ⁅v, z⁆ * ⁅b, v⁆ := LocalAnalysis.RankThreeTheoremC.parity_comm hV hdV hcV
     have hbz : b * z = z * b := hzC b hb
     have key := s135_conj_key b v z ⁅b, v⁆ ⁅v, z⁆ rfl rfl hbz hdz hdc
     calc b * ⁅v, z⁆ = (b * ⁅v, z⁆ * b⁻¹) * b := by group
@@ -172,8 +162,8 @@ theorem s135_mem_of_proper (h : MinCex G T) {E H : Subgroup Γ} (hE : E ∈ bSta
       B6.le_normalizer_centralizer hVn hzy⟩
   have hnorm : z * y ∈ Subgroup.normalizer ((tZero G T ⊔
       (G ⊓ Subgroup.centralizer (vSub G T : Set Γ)) : Subgroup Γ) : Set Γ) := by
-    refine BHS.mem_normalizer_of_conjSub_eq ?_
-    rw [conjSub_sup_eq, tZero_of_ne hZ, hZc, BHS.conjSub_eq_of_mem_normalizer hCn]
+    refine FourOneTools.mem_normalizer_of_conjSub_eq ?_
+    rw [RonanE111.wr_conjSub_sup, tZero_of_ne hZ, hZc, BHS.conjSub_eq_of_mem_normalizer hCn]
   have hzyH : z * y ∈ H := hK1 ⟨hzy, hnorm⟩
   have hh1 : y⁻¹ * z * y ∈ H := A1b.mem_conjSub_iff.mp hz
   have : y = (z * y) * (y⁻¹ * z * y)⁻¹ := by group
@@ -213,7 +203,7 @@ theorem s135_comm_of_mem (h : MinCex G T) {E H : Subgroup Γ} (hE : E ∈ bStarT
       simp only [commutatorElement_def]; group
     rw [← h2]
     exact (Subgroup.mem_normalizer_iff.mp hyN _).mp h1
-  have hAT : A ≤ T := hAZ.trans ((C1GN.omegaOneCenterOf_le_self _).trans (C1GN.baum_le T))
+  have hAT : A ≤ T := hAZ.trans ((RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _).trans (C1GN.baum_le T))
   have hTy : IsSylowTwoOf (A1b.conjSub y T) G := isSylowTwoOf_conjSub_of_mem hT hyG
   have hX2 : IsPGroup 2 ↥(A1b.conjSub y A) := hTy.2.1.to_le (A1b.conjSub_mono y hAT)
   have hXG : A1b.conjSub y A ≤ G := (A1b.conjSub_mono y hAT).trans hTy.1
@@ -234,7 +224,7 @@ theorem s135_step_one (h : MinCex G T) {E P : Subgroup Γ} (hE : E ∈ bStarT G 
     commutator_eq_blockW h.charTwo h.sylow hE.1.2 hVQ (hEG.trans hGV) hne
   have hTP' : IsSylowTwoOf T P := B6.isSylowTwoOf_mono hT hTP hPG
   have hQT : pCoreOf 2 P ≤ T := hTP'.pCoreOf_le
-  have hPQ : P ≤ Subgroup.normalizer (pCoreOf 2 P : Set Γ) := le_normalizer_pCoreOf_self P
+  have hPQ : P ≤ Subgroup.normalizer (pCoreOf 2 P : Set Γ) := AGLEmbeddingD2.le_normalizer_twoCore P
   set S : Subgroup Γ := ⨆ y : P, A1b.conjSub (y : Γ) A with hS
   have hconjQ : ∀ y : P, A1b.conjSub (y : Γ) A ≤ pCoreOf 2 P := by
     intro y x hx
@@ -253,7 +243,7 @@ theorem s135_step_one (h : MinCex G T) {E P : Subgroup Γ} (hE : E ∈ bStarT G 
       refine iSup_le fun y => ?_
       rw [← A1b.conjSub_mul]
       exact le_iSup (fun y : P => A1b.conjSub (y : Γ) A) ⟨q * y, P.mul_mem hq y.2⟩
-    exact BHS.mem_normalizer_of_conjSub_le (key p hp) (key p⁻¹ (P.inv_mem hp))
+    exact FourTwoTools.mem_normalizer_of_conjSub_le (key p hp) (key p⁻¹ (P.inv_mem hp))
   have hWS : ∀ w ∈ blockW E, ∀ s ∈ S, s * w = w * s := by
     have hle : S ≤ Subgroup.centralizer (blockW E : Set Γ) := by
       refine iSup_le fun y => ?_
@@ -298,7 +288,7 @@ theorem s135_step_one (h : MinCex G T) {E P : Subgroup Γ} (hE : E ∈ bStarT G 
     · have : u ∈ A1b.conjSub (1 : Γ) (omegaOneCenterOf T) := by rw [A1b.conjSub_one]; exact hu
       exact le_iSup (fun g : G => A1b.conjSub (g : Γ) (omegaOneCenterOf T)) ⟨1, G.one_mem⟩ this
     · refine Subgroup.mem_centralizer_iff.mpr fun s hs => ?_
-      exact Subgroup.mem_centralizer_iff.mp (C1GN.omegaOneCenterOf_le_centerOf T hu).2 s (hST hs)
+      exact Subgroup.mem_centralizer_iff.mp (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le T hu).2 s (hST hs)
   have hVC : vSub G T ≤ C := by
     refine iSup_le fun g => ?_
     have hgC : A1b.conjSub (g : Γ) C = C := BHS.conjSub_eq_of_mem_normalizer (hGC g.2)
@@ -321,7 +311,7 @@ theorem s135_conjSub_le_pCoreOf {P A : Subgroup Γ} (hAQ : A ≤ pCoreOf 2 P) {y
   intro x hx
   have h1 : y⁻¹ * x * y ∈ A := A1b.mem_conjSub_iff.mp hx
   have h2 : y * (y⁻¹ * x * y) * y⁻¹ ∈ pCoreOf 2 P :=
-    (Subgroup.mem_normalizer_iff.mp (le_normalizer_pCoreOf_self P hy) _).mp (hAQ h1)
+    (Subgroup.mem_normalizer_iff.mp (AGLEmbeddingD2.le_normalizer_twoCore P hy) _).mp (hAQ h1)
   have e : y * (y⁻¹ * x * y) * y⁻¹ = x := by group
   rwa [e] at h2
 
@@ -338,12 +328,12 @@ theorem s135_case_two (h : MinCex G T) {E H : Subgroup Γ} (hE : E ∈ bStarT G 
   have hE'mem : A1b.conjSub y' E ∈ sigmaSet G E H :=
     ⟨⟨y', hy'G, rfl⟩, isSubnormal_conjSub hy'H hsub⟩
   have hEmem : E ∈ sigmaSet G E H := mem_sigmaSet_self hsub
-  have hne : A1b.conjSub y' E ≠ E := fun heq => hy'E (BHS.mem_normalizer_of_conjSub_eq heq)
+  have hne : A1b.conjSub y' E ≠ E := fun heq => hy'E (FourOneTools.mem_normalizer_of_conjSub_eq heq)
   have hcomm : ⁅A1b.conjSub y' E, E⁆ = ⊥ := sigma_comm h hE hH.1 hEH hE'mem hEmem hne
   have hJN : thompsonJ T ≤ Subgroup.normalizer (E : Set Γ) :=
-    (B6.thompsonJ_le_baum T).trans (baum_le_normalizer_of_isBTBlock hE.1.2)
+    (C5.thompsonJ_le_baum' T).trans (baum_le_normalizer_of_isBTBlock hE.1.2)
   obtain ⟨w, hwW, hwE, hwΩ⟩ := exists_fixed_noncentral h.charTwo hTS hE.1.2 hTS hJN
-  have hwZ : w ∈ zSub T := s135_omegaOneCenter_thompsonJ_le_zSub T hwΩ
+  have hwZ : w ∈ zSub T := omegaOneCenterOf_thompsonJ_le_zSub T hwΩ
   have hwE' : w ∈ E := blockW_le E (by rw [blockW_eq_pCoreOf hE.1.2]; exact hwW)
   have hTB : T ≤ Subgroup.normalizer (baum T : Set Γ) := le_normalizer_baum T
   have hZy : A1b.conjSub y' (zSub T) = zSub T := by
@@ -356,7 +346,7 @@ theorem s135_case_two (h : MinCex G T) {E H : Subgroup Γ} (hE : E ∈ bStarT G 
     have : ⁅y', w⁆ = (y' * w * y'⁻¹) * w⁻¹ := rfl
     rw [this]
     exact (zSub T).mul_mem hu ((zSub T).inv_mem hwZ)
-  refine ⟨w, hwW, (C1GN.omegaOneCenterOf_le_centerOf (baum T) hr).2, ?_⟩
+  refine ⟨w, hwW, (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le (baum T) hr).2, ?_⟩
   intro hrE
   apply hwE
   rw [Subgroup.mem_centralizer_iff]
@@ -392,7 +382,7 @@ theorem seven_135 (h : MinCex G T) : Seven135 G T := by
   set A : Subgroup Γ := zSub T ⊓ pCoreOf 2 P with hAdef
   have hAZ : A ≤ zSub T := inf_le_left
   have hAQ : A ≤ pCoreOf 2 P := inf_le_right
-  have hAT : A ≤ T := hAZ.trans ((C1GN.omegaOneCenterOf_le_self _).trans (C1GN.baum_le T))
+  have hAT : A ≤ T := hAZ.trans ((RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _).trans (C1GN.baum_le T))
   obtain ⟨y, hyP, hWy⟩ : ∃ y ∈ P, ⁅blockW E, A1b.conjSub y A⁆ ≠ ⊥ := by
     by_contra hcon
     push Not at hcon
@@ -443,7 +433,7 @@ theorem seven_135 (h : MinCex G T) : Seven135 G T := by
   have hVAZ : (⁅vSub G T, A⁆ : Subgroup Γ) ≤ zSub T :=
     (Subgroup.commutator_mono le_rfl hAZ).trans (s135_commutator_vSub_zSub_le h)
   have hcB : ∀ b ∈ baum T, b * c = c * b := fun b hb =>
-    Subgroup.mem_centralizer_iff.mp (C1GN.omegaOneCenterOf_le_centerOf (baum T) (hVAZ hc)).2 b hb
+    Subgroup.mem_centralizer_iff.mp (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le (baum T) (hVAZ hc)).2 b hb
   have hcomm_ZE := seven_twelve_of_ne h hE hH hEH hZ
   rw [tZero_of_ne hZ] at hcomm_ZE
   have hX2 : IsPGroup 2 ↥A := hT.2.1.to_le hAT

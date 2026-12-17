@@ -60,7 +60,7 @@ theorem inndiag_full_toral_centralizer_solvable
       rw [hFr, ← map_pow, Nat.card_eq_fintype_card, FiniteField.pow_card]
     change entrywiseFrobGL τ L 2 n (baseChangeGL (algebraMap K L) y) =
       baseChangeGL (algebraMap K L) y
-    rw [entrywiseFrobGL, units_map_entrywiseHom_eq_baseChangeGL,
+    rw [entrywiseFrobGL, HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
       baseChangeGL_baseChangeGL, hcomp]
   obtain ⟨g, hgG, hg⟩ := hT
   have hTor : ∀ x : A, g⁻¹ * φ x * g ∈ torusGroup τ L := fun x =>

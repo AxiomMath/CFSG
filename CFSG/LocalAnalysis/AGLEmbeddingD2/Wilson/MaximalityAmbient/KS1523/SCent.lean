@@ -1,7 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.Sporadic.J2Sig5
-public import Certificates.Certificate12642
+import Certificates.Kernel.Misc.Perm.SCent12642
+public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.MaximalityAmbient.KS1523.SCentInputs
 
 public section
 
@@ -19,7 +20,7 @@ theorem commute_of_mem_S_of_commute_z
   rw [(enumS k.1 k.2).2] at hi hj
   have hcz : commA (cS k.1).pts[i]! zArr = true :=
     commA_of_commute hrg rep_z (Commute.eq hgz |> fun e => e)
-  have h0 := Certificates.certificate12642
+  have h0 := CertificateChecks.KernelMisc.SCent12642.sCent_true
   simp only [sCentOK, List.all_eq_true, List.mem_range] at h0
   have h1 := h0 k.1 k.2 i hi
   simp only [Bool.or_eq_true, Bool.not_eq_true'] at h1

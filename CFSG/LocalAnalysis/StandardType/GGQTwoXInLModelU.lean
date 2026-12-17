@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGQTwoInputs
 public import CFSG.LocalAnalysis.StandardType.GGQTwoXInLAugDefs
+import CFSG.Mathlib.Algebra.GroupWithZero.Nat
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
+import CFSG.Mathlib.Logic.Equiv.Basic
 
 public section
 
@@ -55,10 +58,6 @@ private lemma q3u_pi_last (n : ℕ) (hn : 2 ≤ n) : q3u_pi n (Fin.last n) = 1 :
 
 private lemma q3u_pi_injective (n : ℕ) : Function.Injective (q3u_pi n) := (q3u_pi n).injective
 
-private lemma q3u_one_val {m : ℕ} [NeZero m] (hm : 1 < m) : ((1 : Fin m)).val = 1 := by
-  rw [show ((1 : Fin m)).val = 1 % m from rfl]
-  exact Nat.mod_eq_of_lt hm
-
 private lemma q3u_mem_iff (n : ℕ) (f : Fin (n + 1) → ZMod 3) :
     f ∈ GGQTwoXInLAug n ↔ ∑ i, f i = 0 := by
   simp [GGQTwoXInLAug]
@@ -108,11 +107,6 @@ private lemma q3u_coroot_apply (n : ℕ) (k : Fin n) (m : Fin (n + 1)) :
         (if m = q3u_pi n k.succ then 1 else 0) := by
   simp only [q3u_coroot, Pi.sub_apply, q3u_single_apply]
 
-private lemma q3u_cartan_A (n : ℕ) (i j : Fin n) :
-    CartanMatrix.A n i j =
-      if i = j then (2 : ℤ) else if i.val + 1 = j.val ∨ j.val + 1 = i.val then -1 else 0 :=
-  rfl
-
 private lemma q3u_castSucc_eq_succ_iff {n : ℕ} (i j : Fin n) :
     (i.castSucc = j.succ) ↔ j.val + 1 = i.val := by
   constructor <;> intro h
@@ -135,7 +129,7 @@ private lemma q3u_succ_eq_castSucc_iff {n : ℕ} (i j : Fin n) :
 
 private lemma q3u_pairing (n : ℕ) (i j : Fin n) :
     q3u_root n i (q3u_coroot n j) = (CartanMatrix.A n i j : ZMod 3) := by
-  rw [q3u_cartan_A, q3u_root_apply]
+  rw [pks_cartanA_entry, q3u_root_apply]
   simp only [q3u_coroot_apply]
   simp only [Function.Injective.eq_iff (q3u_pi_injective n)]
   simp only [Fin.castSucc_inj, Fin.succ_inj, q3u_castSucc_eq_succ_iff, q3u_succ_eq_castSucc_iff]
@@ -220,21 +214,6 @@ private noncomputable def q3u_permCongrHom {α β : Type*} (e : α ≃ β) :
   map_one' := e.permCongr_refl
   map_mul' := e.permCongr_mul
 
-private lemma q3u_permCongr_swap {α β : Type*} [DecidableEq α] [DecidableEq β]
-    (e : α ≃ β) (a b : α) :
-    e.permCongr (Equiv.swap a b) = Equiv.swap (e a) (e b) := by
-  apply Equiv.Perm.ext
-  intro x
-  rw [Equiv.permCongr_apply]
-  by_cases h : x = e a
-  · subst h; rw [Equiv.symm_apply_apply, Equiv.swap_apply_left, Equiv.swap_apply_left]
-  · by_cases h2 : x = e b
-    · subst h2; rw [Equiv.symm_apply_apply, Equiv.swap_apply_right, Equiv.swap_apply_right]
-    · have hsa : e.symm x ≠ a := fun hh => h (by rw [← hh, Equiv.apply_symm_apply])
-      have hsb : e.symm x ≠ b := fun hh => h2 (by rw [← hh, Equiv.apply_symm_apply])
-      rw [Equiv.swap_apply_of_ne_of_ne hsa hsb, Equiv.swap_apply_of_ne_of_ne h h2,
-        Equiv.apply_symm_apply]
-
 private lemma q3u_chain_closure {m : ℕ} {α : Type*} [DecidableEq α]
     (c : Fin (m + 1) → α) (hc : Function.Injective c) (z : α)
     (hz : ∀ x, x ∈ Set.range c ↔ x ≠ z) :
@@ -264,13 +243,13 @@ private lemma q3u_chain_closure {m : ℕ} {α : Type*} [DecidableEq α]
       refine ⟨j, ?_⟩
       change Equiv.swap (c j.castSucc) (c j.succ) =
         Equiv.Perm.ofSubtype (e.permCongr (Equiv.swap j.castSucc j.succ))
-      rw [q3u_permCongr_swap, Equiv.Perm.ofSubtype_swap_eq]
+      rw [permCongr_swap', Equiv.Perm.ofSubtype_swap_eq]
       rfl
     · rintro ⟨j, rfl⟩
       refine ⟨Equiv.swap j.castSucc j.succ, ⟨j, rfl⟩, ?_⟩
       change Equiv.Perm.ofSubtype (e.permCongr (Equiv.swap j.castSucc j.succ)) =
         Equiv.swap (c j.castSucc) (c j.succ)
-      rw [q3u_permCongr_swap, Equiv.Perm.ofSubtype_swap_eq]
+      rw [permCongr_swap', Equiv.Perm.ofSubtype_swap_eq]
       rfl
   have hrange : Subgroup.map Φ ⊤ = MulAction.stabilizer (Equiv.Perm α) z := by
     apply le_antisymm
@@ -737,7 +716,7 @@ theorem ggQTwoXInL_model_unitary {G : Type} [Group G] (n : ℕ) (hn3 : 3 ∣ n) 
     exact q3u_fixed_iff_span n hn3 0 (ι (Additive.ofMul ⟨x, hx⟩)) hxv 1 (by
       intro hh
       have hv := congrArg Fin.val hh
-      rw [q3u_one_val (by omega : 1 < n + 1), Fin.val_zero] at hv
+      rw [ggSecFiveBSp_fin_val_one (by omega : 1 < n + 1), Fin.val_zero] at hv
       omega) w
   have fixedy : ggFixedSubmodule (p := 3) ι (ggAutomizer K Bs) =
       Submodule.span (ZMod 3) {ι (Additive.ofMul ⟨y, hy⟩)} := by
@@ -774,7 +753,7 @@ theorem ggQTwoXInL_model_unitary {G : Type} [Group G] (n : ℕ) (hn3 : 3 ∣ n) 
     exact q3u_fixed_iff_span n hn3 1 (ι (Additive.ofMul ⟨y, hy⟩)) hyv 0 (by
       intro hh
       have hv := congrArg Fin.val hh
-      rw [Fin.val_zero, q3u_one_val (by omega : 1 < n + 1)] at hv
+      rw [Fin.val_zero, ggSecFiveBSp_fin_val_one (by omega : 1 < n + 1)] at hv
       omega) w
   refine ⟨GGQTwoModel.mk (p := 3) (Bs := Bs) (x := x) (y := y) (D := D) (L := L) (J := J)
     (K := K) (ι := Fin n) (coxeter := CoxeterMatrix.A n) (cartan := CartanMatrix.A n)
@@ -788,18 +767,18 @@ theorem ggQTwoXInL_model_unitary {G : Type} [Group G] (n : ℕ) (hn3 : 3 ∣ n) 
   · have h01 : (0 : Fin n) ≠ 1 := by
       intro hh
       have hv := congrArg Fin.val hh
-      rw [Fin.val_zero, q3u_one_val hn2] at hv
+      rw [Fin.val_zero, ggSecFiveBSp_fin_val_one hn2] at hv
       omega
     have ha0 : a = (0 : Fin n) := rfl
     have h10 : (1 : Fin n) ≠ a := by rw [ha0]; exact h01.symm
     refine ⟨1, ⟨h10, ?_⟩, ?_⟩
-    · rw [q3u_cartan_A]
+    · rw [pks_cartanA_entry]
       simp only [a]
-      rw [ite_eq_right h01, ite_eq_left (Or.inl (by rw [Fin.val_zero, q3u_one_val hn2]))]
+      rw [ite_eq_right h01, ite_eq_left (Or.inl (by rw [Fin.val_zero, ggSecFiveBSp_fin_val_one hn2]))]
       norm_num
     · intro c hc
       obtain ⟨hc0, hcA⟩ := hc
-      rw [q3u_cartan_A] at hcA
+      rw [pks_cartanA_entry] at hcA
       simp only [a] at hc0 hcA
       by_cases hc1 : (0 : Fin n) = c
       · exact absurd hc1.symm hc0
@@ -811,7 +790,7 @@ theorem ggQTwoXInL_model_unitary {G : Type} [Group G] (n : ℕ) (hn3 : 3 ∣ n) 
             · simpa using hh.symm
             · exact absurd (by simp at hh) (Nat.succ_ne_zero c.val)
           apply Fin.ext
-          rw [q3u_one_val hn2]
+          rw [ggSecFiveBSp_fin_val_one hn2]
           exact hcv
         · rw [ite_eq_right hc2] at hcA
           exact absurd rfl hcA

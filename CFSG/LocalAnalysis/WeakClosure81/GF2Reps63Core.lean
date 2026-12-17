@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps63Dihedral
 public import CFSG.GroupTheory.FixedCentralProductDescent
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Data.Nat.Prime.Basic
 
 public section
 
@@ -43,15 +46,6 @@ private theorem fixes_pow_of_not_central {G : Type*} [Group G] {V : Type*} [Comm
   intro v hv
   rw [hmap] at hv ⊢
   exact fixes_of_commV_inf (a := σ a) (w := σ y) (k := k) haσ hcommσ hdisj' hv
-
-private theorem odd_dvd_of_dvd_two_pow_mul {r f n' : ℕ} (hr : Odd r)
-    (h : r ∣ 2 ^ f * n') : r ∣ n' := by
-  have hcop : Nat.Coprime r (2 ^ f) := (Nat.coprime_two_right.mpr hr).pow_right f
-  exact (hcop.dvd_mul_left).mp h
-
-private theorem eq_one_of_odd_dvd_two_pow {r f : ℕ} (hr : Odd r) (h : r ∣ 2 ^ f) : r = 1 := by
-  have hcop : Nat.Coprime r (2 ^ f) := (Nat.coprime_two_right.mpr hr).pow_right f
-  exact Nat.dvd_one.mp (hcop.dvd_of_dvd_mul_right (by simpa using h))
 
 private theorem not_dvd_two_mul_of_odd {r n : ℕ} (hn : Odd n) : ¬ 2 * r ∣ n := by
   intro h
@@ -147,7 +141,7 @@ private theorem false_of_e_eq_one {G : Type*} [Group G] {U : Type*} [CommGroup U
     intro v hv
     have hcv : (σ c) v = v := hfixes v (by simpa [s] using hv)
     have hpow : ((σ c) ^ 2 ^ f) v = v :=
-      CFSG.GroupTheory.mulAut_pow_apply_eq_self hcv (2 ^ f)
+      F112Crit.autPow_apply_eq hcv (2 ^ f)
     simpa [t] using hpow
   have ht1 : t = 1 := eq_one_of_fixes_of_odd hU hst hs hodd hfix'
   have harg : σ (a * w ^ 2 ^ f * a * (w ^ 2 ^ f)⁻¹) = 1 := by
@@ -162,7 +156,7 @@ private theorem false_of_e_eq_one {G : Type*} [Group G] {U : Type*} [CommGroup U
   have hr_dvd : r ∣ 2 ^ f := by
     have hrm : r ∣ m := ⟨2 ^ e, by rw [hm_eq, mul_comm]⟩
     exact hrm.trans hdvd
-  have hr1 : r = 1 := eq_one_of_odd_dvd_two_pow hr_odd hr_dvd
+  have hr1 : r = 1 := SBc15.L3.odd_dvd_two_pow hr_odd hr_dvd
   exact hm2 (by rw [hm_eq, he, hr1, pow_one, mul_one])
 
 theorem false_of_commV_inf_eq_bot {G : Type*} [Group G] [Finite G] {U : Type*} [CommGroup U]

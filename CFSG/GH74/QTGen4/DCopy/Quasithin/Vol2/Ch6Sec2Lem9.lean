@@ -32,7 +32,7 @@ theorem stmt6_2_9_F4 (h331 : Stmt3_3_1_F4) (h432 : Stmt4_3_2_F4) (h512 : Stmt5_1
   have hNV := h.normalizer_V_le_F4 h432
   have hHN : H ≤ Subgroup.normalizer (Z : Set G) := Subgroup.centralizer_le_normalizer _
   have hVH : V ≤ H := fun v hv => Subgroup.mem_centralizer_iff.mpr fun w hw =>
-    B2F.isElemAbelian_comm h.toHyp611.isElemAbelian (hZV hw) hv
+    LocalAnalysis.RankThreeTheoremC.parity_comm h.toHyp611.isElemAbelian (hZV hw) hv
   have hKH : K ≤ H :=
     conjClosure_le fun a ha v hv => H.mul_mem (H.mul_mem ha (hVH hv)) (H.inv_mem ha)
 

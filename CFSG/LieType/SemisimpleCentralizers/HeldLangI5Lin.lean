@@ -79,7 +79,7 @@ theorem exists_sigma_of_outer_three [Finite K] {N : ℕ} (hN : 3 ≤ N)
   have hcN : conjAut N K (normProd σ A 3) = 1 := by
     rw [hσ3, map_one, mul_one] at hcube
     exact hcube
-  obtain ⟨c, hc⟩ := (conjAut_eq_one_iff hN _).1 hcN
+  obtain ⟨c, hc⟩ := (GH74.GLS.Stage2.OddAut.conjAut_eq_one_iff_of_three_le hN _).1 hcN
   have hσ1 : σ ≠ 1 := by
     intro h1
     apply hout
@@ -96,7 +96,7 @@ theorem kd264I5_SL [Finite K] {N : ℕ} (hN : 3 ≤ N) (h3q : 3 ∣ Nat.card K -
       E ≤ MonoidHom.eqLocus β.toMonoidHom (MonoidHom.id _) ∧ IsElemAbelian 3 E ∧ Nat.card E = 3 ^ (N - 1) := by
   have : NeZero N := ⟨by omega⟩
   have hperf : Group.IsPerfect (Matrix.SpecialLinearGroup (Fin N) K) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect hN
+    ClassicalModels.specialLinear_isPerfect_of_three_le hN
   have := hperf
   let e₀ : Matrix.SpecialLinearGroup (Fin N) K ⧸ Subgroup.center (Matrix.SpecialLinearGroup (Fin N) K) ≃*
       projectiveSL N K := QuotientGroup.quotientMulEquivOfEq (scalars_eq_center N K).symm
@@ -214,7 +214,7 @@ theorem kd264I5_SL [Finite K] {N : ℕ} (hN : 3 ≤ N) (h3q : 3 ∣ Nat.card K -
     have h2 : glFixEmb σ (a : GL (Fin N) (fixField σ)) = glFixEmb σ (b : GL (Fin N) (fixField σ)) := by
       simpa using h1
     exact Subtype.ext (glFixEmb_injective σ h2)
-  refine ⟨D.map Φ, ?_, isElemAbelian_map_of_injective Φ hD, ?_⟩
+  refine ⟨D.map Φ, ?_, SignalizerFunctorTheorem.Quadratic.lift_elem_map Φ hD, ?_⟩
   · rintro _ ⟨x₀, hx₀, rfl⟩
     show β (Φ x₀) = Φ x₀
     rw [hfix, hΦgl]

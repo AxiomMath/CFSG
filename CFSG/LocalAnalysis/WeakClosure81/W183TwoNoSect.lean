@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.W183TwoNoSectOrth
 public import CFSG.LocalAnalysis.WeakClosure81.W18ASNineOrthMinus
 public import CFSG.LocalAnalysis.WeakClosure81.W18ASNinePSU
 public import CFSG.LocalAnalysis.WeakClosure81.W18ASNineSix
+import CFSG.Shared.Open.FusionDefs
 
 public section
 
@@ -15,50 +16,6 @@ open CFSG.Quasithin CFSG.Open CFSG.QuasithinUnique Subgroup
 open CFSG.LocalAnalysis.WeakClosure81.SevenK
 open CFSG.Blueprint (LieModel)
 open CFSG.ComponentClassification.CatLeaf (LieOrderFormulasInput lieOrderNumerator lieOrderDivisor)
-
-private theorem w183b5_odd_fusionOddCore (X : Type) [Group X] [Finite X] :
-    Odd (Nat.card (fusionOddCore X)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h : fusionOddCore X = CFSG.pPrimeCore 2 X := by
-    unfold fusionOddCore CFSG.pPrimeCore
-    congr 1
-    ext L
-    simp [Nat.coprime_two_left]
-  rw [h]
-  exact Nat.coprime_two_left.1 (CFSG.pPrimeCore_coprime_card (p := 2) (G := X))
-
-private theorem w183b5_isSolvable_fusionZStar (X : Type) [Group X] [Finite X] :
-    Group.IsSolvable ↥(fusionZStar X) := by
-  have hOeq : fusionOddCore X = CFSG.pPrimeCore 2 X := by
-    unfold fusionOddCore CFSG.pPrimeCore
-    congr 1
-    ext L
-    simp [Nat.coprime_two_left]
-  have hOsolv : Group.IsSolvable ↥(fusionOddCore X) := by
-    rw [hOeq]
-    exact CFSG.FeitThompson.isSolvable_of_odd_natCard _
-      (Nat.coprime_two_left.mp (CFSG.pPrimeCore_coprime_card (p := 2) (G := X)))
-  have := hOsolv
-  have hCsolv : Group.IsSolvable ↥(center (X ⧸ fusionOddCore X)) :=
-    Group.isSolvable_of_comm fun a b => Subtype.ext (Subgroup.mem_center_iff.mp b.2 a)
-  have := hCsolv
-  unfold fusionZStar
-  have hle : fusionOddCore X ≤ (center (X ⧸ fusionOddCore X)).comap
-      (QuotientGroup.mk' (fusionOddCore X)) := by
-    intro y hy
-    rw [Subgroup.mem_comap, QuotientGroup.mk'_apply, (QuotientGroup.eq_one_iff y).mpr hy]
-    exact one_mem _
-  let g : ↥((center (X ⧸ fusionOddCore X)).comap (QuotientGroup.mk' (fusionOddCore X))) →*
-      ↥(center (X ⧸ fusionOddCore X)) :=
-    ((QuotientGroup.mk' (fusionOddCore X)).comp
-      ((center (X ⧸ fusionOddCore X)).comap (QuotientGroup.mk' (fusionOddCore X))).subtype
-      ).codRestrict _ fun x => x.2
-  refine Group.isSolvable_of_ker_le_range (inclusion hle) g ?_
-  intro x hx
-  have hx' : QuotientGroup.mk' (fusionOddCore X) (x : X) = 1 :=
-    congrArg Subtype.val (MonoidHom.mem_ker.mp hx)
-  rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hx'
-  exact ⟨⟨x, hx'⟩, rfl⟩
 
 private def w183b5_NoFactor (P : (T : Type) → [Group T] → Prop) (Y : Type) [Group Y] : Prop :=
   ∀ (T : Type) [Group T], P T → ¬ E1.IsCompositionFactor Y T
@@ -115,7 +72,7 @@ private theorem w183b5_noFactor_of_nonSz
   · refine w183b5_noFactor_of_normal (fusionOddCore X)
       (w183b5_noFactor_of_not_dvd fun T _ hT hdvd => ?_) (hSym _ n hn)
     have h2 : 2 ∣ Nat.card (fusionOddCore X) := (hEven T hT).trans hdvd
-    exact (Nat.not_even_iff_odd.mpr (w183b5_odd_fusionOddCore X))
+    exact (Nat.not_even_iff_odd.mpr (OddCoreLiftSC.odd_card_fusionOddCore X))
       (even_iff_two_dvd.mpr h2)
   · obtain ⟨Y, _, φ, hφ, -, hker, hY⟩ := hX
     have hK : w183b5_NoFactor P ↥φ.ker :=

@@ -20,7 +20,7 @@ theorem exists_frame_of_maxRank {d : ℕ} {K : Type} [Field K] [Finite K] (hK : 
   classical
   have hchar : CharP K 2 := charP_two_of_card (m := 1) (by simpa using hK)
   have hp3 : ((3 : ℕ) : K) ≠ 0 :=
-    TableBSymp.natCast_ne_zero_of_charTwo Nat.prime_three (by norm_num)
+    natCast_ne_zero_of_odd Nat.prime_three (by norm_num)
   obtain ⟨g, hg, hgd⟩ := LineL2.exists_irreducible_factor_cyclotomic_three K
   have : Fact (Irreducible g) := ⟨hg⟩
   have hnsplit : ¬ 3 ∣ Nat.card K - 1 := by rw [hK]; decide
@@ -318,7 +318,7 @@ theorem cent_le_of_maxRank {d : ℕ} {K : Type} [Field K] [Finite K] (hK : Nat.c
   have : Fact (Irreducible g) := hg
   have hchar : CharP K 2 := charP_two_of_card (m := 1) (by simpa using hK)
   have hp3 : ((3 : ℕ) : K) ≠ 0 :=
-    TableBSymp.natCast_ne_zero_of_charTwo Nat.prime_three (by norm_num)
+    natCast_ne_zero_of_odd Nat.prime_three (by norm_num)
   have hprim : IsPrimitiveRoot (AdjoinRoot.root g) 3 :=
     root_isPrimitiveRoot Nat.prime_three hp3 hgd
   have hζ : AdjoinRoot.root g ^ 3 = 1 := hprim.pow_eq_one

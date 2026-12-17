@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockThreeCentCoprimeDefs
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabPrimeAbstract
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -13,21 +16,6 @@ open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner)
 section General
 
 variable {X : Type*} [Group X]
-
-theorem isSolvable_of_perfect_eq_bot [Finite X] (h : ∀ Q : Subgroup X, ⁅Q, Q⁆ = Q → Q = ⊥) :
-    Group.IsSolvable X := by
-  classical
-  obtain ⟨_, ⟨m, rfl⟩, hmin⟩ := WellFounded.has_min (wellFounded_lt (α := Subgroup X))
-    (Set.range (Subgroup.derivedSeries X)) ⟨Subgroup.derivedSeries X 0, 0, rfl⟩
-  have hperf : ⁅Subgroup.derivedSeries X m, Subgroup.derivedSeries X m⁆ = Subgroup.derivedSeries X m := by
-    have hle : Subgroup.derivedSeries X (m + 1) ≤ Subgroup.derivedSeries X m := by
-      rw [Subgroup.derivedSeries_succ]
-      exact Subgroup.commutator_le_self _
-    rcases lt_or_eq_of_le hle with hlt | heq
-    · exact absurd hlt (hmin _ ⟨m + 1, rfl⟩)
-    · rw [← Subgroup.derivedSeries_succ]
-      exact heq
-  exact (Group.isSolvable_def X).2 ⟨m, h _ hperf⟩
 
 theorem apply_eq_of_perfect_of_mem_center (α : MulAut X) {W : Subgroup X} (hW : ⁅W, W⁆ = W)
     (h : ∀ w ∈ W, w⁻¹ * α w ∈ Subgroup.center X) {w : X} (hw : w ∈ W) : α w = w := by
@@ -52,30 +40,11 @@ theorem apply_eq_of_perfect_of_mem_center (α : MulAut X) {W : Subgroup X} (hW :
   change (v : X)⁻¹ * α v = 1 at h1
   exact (inv_mul_eq_one.mp h1).symm
 
-theorem mulAut_conj_map_eq (σ : MulAut X) (g : X) :
-    MulAut.conj (σ g) = σ * MulAut.conj g * σ⁻¹ := by
-  ext y
-  simp [MulAut.mul_apply]
-
 theorem exists_conj_eq_of_pow_eq_one_of_coprime {σ : MulAut X} {n : ℕ} (hσ : σ ^ n = 1)
     (hn : n.Coprime (Nat.card (Outer X))) : ∃ a : X, MulAut.conj a = σ := by
   have hψ : QuotientGroup.mk' (inner X) σ = 1 :=
     (pow_eq_one_iff_of_coprime hn).mp ⟨by rw [← map_pow, hσ, map_one], pow_card_eq_one'⟩
   exact (QuotientGroup.eq_one_iff _).mp hψ
-
-theorem mem_center_of_mulAut_conj_eq_one {z : X} (h : MulAut.conj z = 1) :
-    z ∈ Subgroup.center X := by
-  refine Subgroup.mem_center_iff.mpr fun y => ?_
-  have h1 := DFunLike.congr_fun h y
-  rw [MulAut.conj_apply, MulAut.one_apply] at h1
-  calc y * z = z * y * z⁻¹ * z := by rw [h1]
-    _ = z * y := by group
-
-theorem apply_mem_center_of_mulEquiv {X' : Type*} [Group X'] (e : X ≃* X') {y : X}
-    (hy : y ∈ Subgroup.center X) : e y ∈ Subgroup.center X' := by
-  refine Subgroup.mem_center_iff.mpr fun g => ?_
-  obtain ⟨g, rfl⟩ := e.surjective g
-  rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hy g]
 
 theorem ThreeAutFixedTwoThree.of_mulEquiv {X' : Type*} [Group X'] (e : X ≃* X')
     (h : ThreeAutFixedTwoThree X') : ThreeAutFixedTwoThree X := by
@@ -83,7 +52,7 @@ theorem ThreeAutFixedTwoThree.of_mulEquiv {X' : Type*} [Group X'] (e : X ≃* X'
   set α' : MulAut X' := MulAut.congr e α
   have happ : ∀ y : X, α' (e y) = e (α y) := fun y => by simp [α', MulAut.congr_apply]
   have hZ : ∀ y : X, y ∈ Subgroup.center X → e y ∈ Subgroup.center X' := fun y hy =>
-    apply_mem_center_of_mulEquiv e hy
+    mulEquiv_apply_mem_center e hy
   have hα'3 : α' ^ 3 = 1 := by rw [← map_pow, hα3, map_one]
   have hfree' : ∀ Q : Subgroup X', ⁅Q, Q⁆ = Q → (∀ y ∈ Q, α' y = y) → Q = ⊥ := by
     intro Q hQ hfix
@@ -96,7 +65,7 @@ theorem ThreeAutFixedTwoThree.of_mulEquiv {X' : Type*} [Group X'] (e : X ≃* X'
     exact (Subgroup.map_eq_bot_iff_of_injective _ e.symm.injective).mp h1
   have key := h α' hα'3 hfree' (e x) (by rw [happ, ← map_inv, ← map_mul]; exact hZ _ hx) n hn
     (by rw [← map_pow]; exact hZ _ hxn)
-  simpa using apply_mem_center_of_mulEquiv e.symm key
+  simpa using mulEquiv_apply_mem_center e.symm key
 
 theorem threeAutFixedTwoThree_of_centerQuotient [Group.IsPerfect X]
     (h : ThreeAutFixedTwoThree (X ⧸ Subgroup.center X)) : ThreeAutFixedTwoThree X := by
@@ -167,10 +136,10 @@ theorem mem_centralizer_of_threeAutFixedTwoThree {L : Subgroup Y}
   have hUT : U * T = T * U := Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp htu).symm
   have hcomm : φ U * φ T = φ T * φ U := by rw [← map_mul, hUT, map_mul]
   have hcen : l⁻¹ * φ U l ∈ Subgroup.center ↥L := by
-    refine mem_center_of_mulAut_conj_eq_one ?_
-    rw [map_mul, mulAut_conj_map_eq, hl, map_inv, hl, hcomm, mul_inv_cancel_right, inv_mul_cancel]
+    refine mem_center_of_conj_eq_one ?_
+    rw [map_mul, conj_apply_eq, hl, map_inv, hl, hcomm, mul_inv_cancel_right, inv_mul_cancel]
   have hpow : l ^ orderOf t ∈ Subgroup.center ↥L :=
-    mem_center_of_mulAut_conj_eq_one (by rw [map_pow, hl, hTn])
+    mem_center_of_conj_eq_one (by rw [map_pow, hl, hTn])
   have hU3 : φ U ^ 3 = 1 := by
     rw [← map_pow]
     have : U ^ 3 = 1 := Subtype.ext (by simp [U, hu3])

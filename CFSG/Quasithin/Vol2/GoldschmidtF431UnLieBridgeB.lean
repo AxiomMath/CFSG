@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.GoldschmidtF431UnLieBrA
 public import CFSG.Quasithin.Vol2.GoldschmidtF431UnLieTwoF
 public import CFSG.Quasithin.Vol2.GoldschmidtF431UnOutLieYamC
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public noncomputable section
 
@@ -85,11 +86,11 @@ theorem brEps_map_Ln :
   rcases overgroup_Xg hF ζ (brFD hF hf) (brEps hF hf) (brEps_map_Psy hF hf)
     (normalizer_Psy_le_Ln _) (Ln_ne_top _) (Ln_ne_normalizer _) with e | e
   · rw [e]
-    exact BN.map_symm_map_equiv (brEps hF hf) _
+    exact CFSG.map_symm_map' (brEps hF hf) _
   · exfalso
     have e2 : (Ln (brFD hF hf)).map (brEps hF hf).toMonoidHom = (unSystem hF ζ).P₂ := by
       rw [e]
-      exact BN.map_symm_map_equiv (brEps hF hf) _
+      exact CFSG.map_symm_map' (brEps hF hf) _
     have h3 : (A1X (brFD hF hf)).map (brEps hF hf).toMonoidHom =
         BN.Uplus (unSystem hF ζ) false := by
       rw [← pCoreOf_Ln (brFD hF hf), ← LieType.BorelTits.pCoreOf_map_mulEquiv 2 (brEps hF hf), e2]
@@ -110,9 +111,9 @@ theorem brEps_map_Pt :
     have hinj : Function.Injective (brEps hF hf).toMonoidHom := (brEps hF hf).injective
     apply Subgroup.map_injective hinj
     rw [brEps_map_Ln hF hf ζ, e]
-    exact BN.map_symm_map_equiv (brEps hF hf) _
+    exact CFSG.map_symm_map' (brEps hF hf) _
   · rw [e]
-    exact BN.map_symm_map_equiv (brEps hF hf) _
+    exact CFSG.map_symm_map' (brEps hF hf) _
 
 theorem brEps_map_A1X :
     (A1X (brFD hF hf)).map (brEps hF hf).toMonoidHom = v4Un hF ζ := by

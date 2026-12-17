@@ -15,16 +15,13 @@ open scoped commutatorElement Matrix
 
 variable {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G}
 
-theorem sec8_Q_le_CN (hc : Ctx M Q Z B) {t : G} (ht : t ∈ LB M Q B) : Q ≤ hc.CN t := fun _x hx =>
-  Ctx.mem_CN.mpr ⟨hc.Q_le_Rt ht hx, fun _v hv => hc.hyp.toHyp79.comm_mem_V hx (hc.Vt_le_Q t hv)⟩
-
 theorem sec8_Z0_le_CN (hc : Ctx M Q Z B) {n : ℕ} {t : G} (hs : Sec8Hyp hc n t)
     {Z0 : Subgroup G} (hZ0 : IsCentrePre Z0 (Rt M (LB M Q B) t) Q) : Z0 ≤ hc.CN t := by
   obtain ⟨m, -, K, fK, finK, hK, φ, hrange, hker, -⟩ := hs.sp
   have : CharP K 2 := by
     obtain ⟨e, -, he, -⟩ := hc.hyp.cp
     exact charP_two_of_card_eq_two_pow (hK.trans he)
-  have hQN : Q ≤ hc.CN t := sec8_Q_le_CN hc hs.toSec5.mem
+  have hQN : Q ≤ hc.CN t := endgO_Q_le_CN hc hs.toSec5.mem
   intro x hx
   have hxR : x ∈ Rt M (LB M Q B) t := hZ0.le hx
   have haS : φ ⟨x, hxR⟩ ∈ CFSG.Open.StatedSp m K := by
@@ -135,5 +132,29 @@ theorem sec8_not_forall_normalizer (h82 : Stroth82Statement) (hConj : Sec86ConjS
     rw [e]
     exact Z0.mul_mem (hQZ0 hνQ) hνs
   exact hgN (hZN hgs)
+
+end CFSG.RankThree.GF2n.Stroth80
+
+end
+
+namespace CFSG.RankThree.GF2n.Stroth80
+open CFSG
+open scoped commutatorElement Matrix
+variable {G : Type} [Group G] [Finite G] {M : Subgroup G} {Q : Subgroup G} {Z : Subgroup G} {B : Subgroup G} [(Q.subgroupOf M).Normal]
+
+public theorem card_bar_Z0_sp (h51 : Stroth51Statement) (hA : Sec8AExistsStatement)
+    (hc : Ctx M Q Z B) {n : ℕ} {t : G} (hs : Sec8Hyp hc n t) {Z0 : Subgroup G}
+    (hZ0 : IsCentrePre Z0 (Rt M (LB M Q B) t) Q) :
+    Nat.card ↥(bar M Q Z0) = Nat.card Z := by
+  have ht : t ∈ LB M Q B := hs.toSec5.mem
+  have hQR : Q ≤ Rt M (LB M Q B) t := hc.Q_le_Rt ht
+  have hnorm : ∀ r ∈ Rt M (LB M Q B) t, ∀ y ∈ Q, r * y * r⁻¹ ∈ Q := fun r hr y hy =>
+    (Subgroup.mem_normalizer_iff.mp (hc.hyp.Q_normal.2 (hc.Rt_le_M t hr)) y).mp hy
+  have hQZ0 : Q ≤ Z0 := IsCentrePre.Q_le hZ0 hQR hnorm
+  have hZ0M : Z0 ≤ M := (IsCentrePre.le hZ0).trans (hc.Rt_le_M t)
+  have hcard := Tim37.card_bar_mul_card_of_le (M := M) (S := Z0) hQZ0 hZ0M
+  have hZ0card := sec86ZCard_of_51 h51 hA G M Q Z B hc n t hs Z0 hZ0
+  rw [hZ0card, Nat.mul_comm (Nat.card Q) (Nat.card Z)] at hcard
+  exact Nat.eq_of_mul_eq_mul_right Nat.card_pos hcard
 
 end CFSG.RankThree.GF2n.Stroth80

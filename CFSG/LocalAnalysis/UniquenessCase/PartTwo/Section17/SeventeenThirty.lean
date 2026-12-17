@@ -32,13 +32,6 @@ variable {G : Type} [Group G] [Finite G]
         (∀ x : MulAut W, x ∈ Y → orderOf x = 3 →
           4 ≤ rk (commSub (⊤ : Subgroup W) (Subgroup.zpowers x)))
 
-theorem inCalWStar_of_hyp125 (D : Data G) {V₀ V : Subgroup G} (hV : Hyp125 D V₀ V)
-    (h0 : V₀ = ⊥) : InCalWStar D.M D.T V := by
-  rcases hV.1 with ⟨hW, -⟩ | ⟨hV0, -, -⟩
-  · exact hW
-  · rw [h0] at hV0
-    exact absurd rfl hV0.1.1
-
 theorem inCalV1_of_hyp125 (D : Data G) {V₀ V : Subgroup G} (hV : Hyp125 D V₀ V)
     (h0 : V₀ = ⊥) : InCalV1 D.M D.T V :=
   (inCalWStar_of_hyp125 D hV h0).1.1
@@ -73,27 +66,6 @@ theorem six_le_mQuot_bot (D : Data G) {V₀ V : Subgroup G} {L : Subgroup G}
   norm_num
 
 omit [Finite G] in
-theorem actTil_bot_injective {V X : Subgroup G} (hV : IsElemAbelian 2 V)
-    (hX : X ≤ stabTil (⊥ : Subgroup G) V)
-    (hdis : X ⊓ Subgroup.centralizer (V : Set G) = ⊥) :
-    Function.Injective ((actTil (⊥ : Subgroup G) V hV).comp (Subgroup.inclusion hX)) := by
-  intro x y hxy
-  have hmem : ((x : G) * (y : G)⁻¹) ∈ X := X.mul_mem x.2 (X.inv_mem y.2)
-  have h1 : actTil (⊥ : Subgroup G) V hV ⟨(x : G) * (y : G)⁻¹, hX hmem⟩ = 1 := by
-    have hmul : (⟨(x : G) * (y : G)⁻¹, hX hmem⟩ : stabTil (⊥ : Subgroup G) V) =
-        Subgroup.inclusion hX x * (Subgroup.inclusion hX y)⁻¹ := Subtype.ext rfl
-    rw [hmul, map_mul, map_inv]
-    rw [show actTil (⊥ : Subgroup G) V hV (Subgroup.inclusion hX x) =
-      actTil (⊥ : Subgroup G) V hV (Subgroup.inclusion hX y) from hxy, mul_inv_cancel]
-  have hcent : ((x : G) * (y : G)⁻¹) ∈ Subgroup.centralizer (V : Set G) :=
-    (TwelveTwentyThree.actTil_bot_eq_one_iff V hV _).1 h1
-  have hbot : ((x : G) * (y : G)⁻¹) ∈ (⊥ : Subgroup G) := by
-    have hinf : ((x : G) * (y : G)⁻¹) ∈ X ⊓ Subgroup.centralizer (V : Set G) :=
-      Subgroup.mem_inf.2 ⟨hmem, hcent⟩
-    rwa [hdis] at hinf
-  exact Subtype.ext (mul_inv_eq_one.1 (Subgroup.mem_bot.1 hbot))
-
-omit [Finite G] in
 theorem card_barSub_bot_eq {V X : Subgroup G} (hV : IsElemAbelian 2 V)
     (hX : X ≤ stabTil (⊥ : Subgroup G) V)
     (hdis : X ⊓ Subgroup.centralizer (V : Set G) = ⊥) :
@@ -110,14 +82,6 @@ theorem card_barSub_bot_eq {V X : Subgroup G} (hV : IsElemAbelian 2 V)
   have hbar : barSub (⊥ : Subgroup G) V hV X = (⊤ : Subgroup ↥X).map F := by
     rw [barSub, ← hsub, Subgroup.map_map]
   rw [hbar, Subgroup.card_map_of_injective hF, Subgroup.card_top]
-
-omit [Finite G] in
-theorem orderOf_actTil_bot_eq {V X : Subgroup G} (hV : IsElemAbelian 2 V)
-    (hX : X ≤ stabTil (⊥ : Subgroup G) V)
-    (hdis : X ⊓ Subgroup.centralizer (V : Set G) = ⊥) (x : X) :
-    orderOf (actTil (⊥ : Subgroup G) V hV (Subgroup.inclusion hX x)) = orderOf x :=
-  orderOf_injective ((actTil (⊥ : Subgroup G) V hV).comp (Subgroup.inclusion hX))
-    (actTil_bot_injective hV hX hdis) x
 
 theorem rk_commSub_actTil_bot_eq {V : Subgroup G} (hV : IsElemAbelian 2 V)
     {x : G} (hx : x ∈ stabTil (⊥ : Subgroup G) V) :
@@ -196,32 +160,6 @@ theorem imgTil_le_fixV_actTil {V U : Subgroup G} (hV : IsElemAbelian 2 V)
       _ = mkTil (⊥ : Subgroup G) V hV w := by rw [MulAut.inv_apply_self, ih]
 
 omit [Finite G] in
-theorem commutator_le_of_le_stabTil {V X : Subgroup G}
-    (hX : X ≤ stabTil (⊥ : Subgroup G) V) : ⁅V, X⁆ ≤ V := by
-  rw [Subgroup.commutator_le]
-  intro v hv xx hxx
-  have hmem : xx * v⁻¹ * xx⁻¹ ∈ V := (Subgroup.mem_normalizer_iff.mp
-    (stabTil_le_normalizer (⊥ : Subgroup G) V (hX hxx)) v⁻¹).1 (V.inv_mem hv)
-  have h1 : ⁅v, xx⁆ = v * (xx * v⁻¹ * xx⁻¹) := by rw [commutatorElement_def]; group
-  rw [h1]; exact V.mul_mem hv hmem
-
-omit [Finite G] in
-theorem inf_centralizer_eq_bot_of_regular_action {V X : Subgroup G}
-    (hcommV : ⁅V, X⁆ ≤ V) (hcomm_ne : ⁅V, X⁆ ≠ ⊥)
-    (hreg : ActsRegularlyOn X (nonIdentity ⁅V, X⁆)) :
-    X ⊓ Subgroup.centralizer (V : Set G) = ⊥ := by
-  rw [eq_bot_iff]
-  rintro x hx
-  obtain ⟨hxX, hxV⟩ := Subgroup.mem_inf.1 hx
-  obtain ⟨⟨z, hzmem⟩, hz1⟩ := Subgroup.ne_bot_iff_exists_ne_one.1 hcomm_ne
-  have hzV : z ∈ V := hcommV hzmem
-  have hzfix : x⁻¹ * z * x = z := by
-    have h1 := (Subgroup.mem_centralizer_iff.1 hxV) z hzV
-    simp only [mul_assoc]
-    rw [h1, inv_mul_cancel_left]
-  exact Subgroup.mem_bot.2 (hreg.2.2 z ⟨hzmem, fun h => hz1 (Subtype.ext h)⟩ x hxX hzfix)
-
-omit [Finite G] in
 theorem barSub_eq_zpowers_of_gen {V X : Subgroup G} (hV : IsElemAbelian 2 V)
     (hXstab : X ≤ stabTil (⊥ : Subgroup G) V) {x : ↥X} (hxgen : Subgroup.zpowers x = ⊤) :
     barSub (⊥ : Subgroup G) V hV X =
@@ -240,76 +178,17 @@ theorem barSub_eq_zpowers_of_gen {V X : Subgroup G} (hV : IsElemAbelian 2 V)
   rfl
 
 omit [Finite G] in
-theorem mkTil_commutator_mem_commSub {V X : Subgroup G} (hV : IsElemAbelian 2 V)
-    (hX : X ≤ stabTil (⊥ : Subgroup G) V) {v x : G} (hv : v ∈ V) (hx : x ∈ X) :
-    mkTil (⊥ : Subgroup G) V hV (IntMod.mk hV ⟨⁅v, x⁆, commutator_le_of_le_stabTil hX
-        (Subgroup.commutator_mem_commutator hv hx)⟩) ∈
-      commSub (⊤ : Subgroup (Vtil (⊥ : Subgroup G) V hV)) (barSub (⊥ : Subgroup G) V hV X) := by
-  classical
-  have hcommV : ⁅V, X⁆ ≤ V := commutator_le_of_le_stabTil hX
-  have hsq : ∀ w : Vtil (⊥ : Subgroup G) V hV, w⁻¹ = w := by
-    intro w
-    obtain ⟨y, rfl⟩ := mkTil_surjective (⊥ : Subgroup G) V hV w
-    have h2 : (mkTil (⊥ : Subgroup G) V hV y) ^ 2 = 1 := by
-      rw [← map_pow, IntMod.sq_eq_one y, map_one]
-    rw [pow_two] at h2
-    exact inv_eq_of_mul_eq_one_right h2
-  have hmul : ∀ a b : Vtil (⊥ : Subgroup G) V hV, a * b = b * a := fun a b =>
-    mul_comm a b
-  set xb : MulAut (Vtil (⊥ : Subgroup G) V hV) := actTil (⊥ : Subgroup G) V hV ⟨x, hX hx⟩
-    with hxb
-  set a : Vtil (⊥ : Subgroup G) V hV := mkTil (⊥ : Subgroup G) V hV (IntMod.mk hV ⟨v, hv⟩)
-    with ha
-  have hmem2 : x * v * x⁻¹ ∈ V := (Subgroup.mem_normalizer_iff.mp
-    (stabTil_le_normalizer (⊥ : Subgroup G) V (hX hx)) v).1 hv
-  have hmem3 : x * v⁻¹ * x⁻¹ ∈ V := (Subgroup.mem_normalizer_iff.mp
-    (stabTil_le_normalizer (⊥ : Subgroup G) V (hX hx)) v⁻¹).1 (V.inv_mem hv)
-  have hb : xb a = mkTil (⊥ : Subgroup G) V hV (IntMod.mk hV ⟨x * v * x⁻¹, hmem2⟩) := by
-    rw [hxb, ha, actTil_mk]
-    rw [show (actStab (⊥ : Subgroup G) V hV ⟨x, hX hx⟩) (IntMod.mk hV ⟨v, hv⟩) =
-        IntMod.mk hV ⟨x * v * x⁻¹, hmem2⟩ from by
-      apply IntMod.val_injective
-      rw [actStab_apply_val]
-      rfl]
-  have hc : mkTil (⊥ : Subgroup G) V hV (IntMod.mk hV ⟨x * v⁻¹ * x⁻¹, hmem3⟩) = xb a⁻¹ := by
-    rw [hxb, ha, ← map_inv, actTil_mk]
-    rw [show (actStab (⊥ : Subgroup G) V hV ⟨x, hX hx⟩) (IntMod.mk hV ⟨v, hv⟩)⁻¹ =
-        IntMod.mk hV ⟨x * v⁻¹ * x⁻¹, hmem3⟩ from by
-      rw [map_inv]
-      apply IntMod.val_injective
-      rw [IntMod.val_inv, actStab_apply_val]
-      group
-      rfl]
-  have h1 : ⁅v, x⁆ = v * (x * v⁻¹ * x⁻¹) := by rw [commutatorElement_def]; group
-  have hval : v * (x * v⁻¹ * x⁻¹) ∈ V := V.mul_mem hv hmem3
-  have h2 : mkTil (⊥ : Subgroup G) V hV (IntMod.mk hV ⟨⁅v, x⁆, hcommV
-      (Subgroup.commutator_mem_commutator hv hx)⟩) = xb a * a⁻¹ := by
-    have h3 : IntMod.mk hV ⟨⁅v, x⁆, hcommV
-        (Subgroup.commutator_mem_commutator hv hx)⟩ =
-        IntMod.mk hV ⟨v * (x * v⁻¹ * x⁻¹), hval⟩ := Subtype.ext h1
-    rw [h3]
-    have h4 : IntMod.mk hV ⟨v * (x * v⁻¹ * x⁻¹), hval⟩ =
-        IntMod.mk hV ⟨v, hv⟩ * IntMod.mk hV ⟨x * v⁻¹ * x⁻¹, hmem3⟩ := rfl
-    rw [h4, map_mul, hc]
-    simp only [hsq]
-    change a * xb a = xb a * a
-    exact hmul a (xb a)
-  rw [h2]
-  exact Subgroup.subset_closure ⟨xb, actTil_mem_barSub (⊥ : Subgroup G) V hV hx (hX hx),
-    a, Subgroup.mem_top _, rfl⟩
-
-omit [Finite G] in
 theorem imgTil_commutator_eq_commSub {V X : Subgroup G} (hV : IsElemAbelian 2 V)
     (hX : X ≤ stabTil (⊥ : Subgroup G) V) :
     imgTil (⊥ : Subgroup G) V hV ⁅V, X⁆ =
       commSub (⊤ : Subgroup (Vtil (⊥ : Subgroup G) V hV)) (barSub (⊥ : Subgroup G) V hV X) := by
   classical
-  have hcommV : ⁅V, X⁆ ≤ V := commutator_le_of_le_stabTil hX
+  have hcommV : ⁅V, X⁆ ≤ V := s16c1614_commutator_le_of_le_stabTil hX
   have hgen : ∀ {v x : G} (hv : v ∈ V) (hx : x ∈ X),
-      mkTil (⊥ : Subgroup G) V hV (IntMod.mk hV ⟨⁅v, x⁆, commutator_le_of_le_stabTil hX
+      mkTil (⊥ : Subgroup G) V hV (IntMod.mk hV ⟨⁅v, x⁆, s16c1614_commutator_le_of_le_stabTil hX
         (Subgroup.commutator_mem_commutator hv hx)⟩) ∈
       commSub (⊤ : Subgroup (Vtil (⊥ : Subgroup G) V hV)) (barSub (⊥ : Subgroup G) V hV X) :=
-    fun hv hx => mkTil_commutator_mem_commSub hV hX hv hx
+    fun hv hx => s16c1614_mkTil_commutator_mem_commSub hV hX hv hx
   apply le_antisymm
   · rw [imgTil, Subgroup.map_le_iff_le_comap]
     intro w hw
@@ -417,7 +296,7 @@ private theorem false_of_involution_fixV (D : Data G) {V L U : Subgroup G}
   have hrU6 : E3.mQuot V U < 6 := by
     have h : (E3.mQuot V U : ℕ∞) < 6 := by rw [hrU]; exact hr6
     exact_mod_cast h
-  have hVtil2 := s15_Infra_vtil_sq_eq_one (⊥ : Subgroup G) V hV
+  have hVtil2 := s15_LP_vtil_sq_eq_one (⊥ : Subgroup G) V hV
   let Wf : Subgroup (Vtil (⊥ : Subgroup G) V hV) := fixV (Subgroup.zpowers t)
   let A' : Subgroup ↥Wf := (imgTil (⊥ : Subgroup G) V hV U).subgroupOf Wf
   have hA'rk : rk A' = rk (imgTil (⊥ : Subgroup G) V hV U) := by
@@ -576,7 +455,7 @@ theorem barSub_ne_bot_of_isIrrOn {V L : Subgroup G} (hV : IsElemAbelian 2 V)
     barSub (⊥ : Subgroup G) V hV L ≠ ⊥ := by
   classical
   intro hbot
-  have hW2 := s15_Infra_vtil_sq_eq_one (⊥ : Subgroup G) V hV
+  have hW2 := s15_LP_vtil_sq_eq_one (⊥ : Subgroup G) V hV
   have : Nontrivial (Vtil (⊥ : Subgroup G) V hV) := by
     rw [← Finite.one_lt_card_iff_nontrivial]
     rw [CFSG.Quasithin.card_eq_two_pow_of_isPGroup (CFSG.Quasithin.isPGroup_two_of_sq_eq_one hW2), h12]
@@ -753,7 +632,7 @@ theorem fiveElement_mem_centralizer_of_minimizer (D : Data G) {V L U : Subgroup 
   have hCv₂ : Subgroup.centralizer ({(v₂ : G)} : Set G) ≤ D.M := hP.2.2.2.2.2.2.2.2.2
   have hcent₁ : Nat.card ↥(centBarLB (⊥ : Subgroup G) V L hV v₁) = 2 ^ 7 * 3 :=
     hP.2.2.2.2.2.2.1
-  have hW2 := s15_Infra_vtil_sq_eq_one (⊥ : Subgroup G) V hV
+  have hW2 := s15_LP_vtil_sq_eq_one (⊥ : Subgroup G) V hV
   have hirr : IsIrrOn (barSub (⊥ : Subgroup G) V hV L) ⊤ ⊥ := (h25 L c.ctx).1
   have h12 : rk (Vtil (⊥ : Subgroup G) V hV) = 12 := (h25 L c.ctx).2.1
   have hLbar1 : barSub (⊥ : Subgroup G) V hV L ≠ ⊥ :=
@@ -920,7 +799,7 @@ private theorem cartan_kdata (D : Data G)
       (PartTwo.barSub_pCoreOf_eq_bot_of_hyp125 c.ctx.hyp125)
   have hspBar : IsSpor ↥(barSub (⊥ : Subgroup G) V hV L) .J2 :=
     isSpor_barSub_of_isSpor_bar2_of_pcore hV (hLM.trans hMs) h2 hLbar1 (h23 L c.ctx)
-  have hW2 := s15_Infra_vtil_sq_eq_one (⊥ : Subgroup G) V hV
+  have hW2 := s15_LP_vtil_sq_eq_one (⊥ : Subgroup G) V hV
   have hLbar_le : barSub (⊥ : Subgroup G) V hV L ≤ Mbar D.M (⊥ : Subgroup G) V hV :=
     barSub_mono (⊥ : Subgroup G) V hV hLM
   obtain ⟨hdvd0, h7, h3⟩ := hK (Vtil (⊥ : Subgroup G) V hV) hW2 h12
@@ -947,7 +826,7 @@ private theorem cartan_contradiction_two (D : Data G) {V U X : Subgroup G}
   classical
   have hXM : X ≤ D.M := hXMU.trans inf_le_left
   have hXstab : X ≤ stabTil (⊥ : Subgroup G) V := hXM.trans hMs
-  have hcommV : ⁅V, X⁆ ≤ V := commutator_le_of_le_stabTil hXstab
+  have hcommV : ⁅V, X⁆ ≤ V := s16c1614_commutator_le_of_le_stabTil hXstab
   have hXdis : X ⊓ Subgroup.centralizer (V : Set G) = ⊥ :=
     inf_centralizer_eq_bot_of_regular_action hcommV hcomm_ne hreg
   have hcardX : Nat.card (barSub (⊥ : Subgroup G) V hV X) = Nat.card X :=
@@ -1011,7 +890,7 @@ private theorem cartan_contradiction_three (D : Data G) {V U X : Subgroup G}
   have hXM : X ≤ D.M := hXMU.trans inf_le_left
   have hXU : X ≤ Subgroup.centralizer (U : Set G) := hXMU.trans inf_le_right
   have hXstab : X ≤ stabTil (⊥ : Subgroup G) V := hXM.trans hMs
-  have hcommV : ⁅V, X⁆ ≤ V := commutator_le_of_le_stabTil hXstab
+  have hcommV : ⁅V, X⁆ ≤ V := s16c1614_commutator_le_of_le_stabTil hXstab
   have hXdis : X ⊓ Subgroup.centralizer (V : Set G) = ⊥ :=
     inf_centralizer_eq_bot_of_regular_action hcommV hcomm_ne hreg
   obtain ⟨x, hxgen⟩ := hcyc.exists_generator
@@ -1068,7 +947,7 @@ private theorem cartan_contradiction_four (D : Data G) {V U X : Subgroup G}
   have hXM : X ≤ D.M := hXMU.trans inf_le_left
   have hXU : X ≤ Subgroup.centralizer (U : Set G) := hXMU.trans inf_le_right
   have hXstab : X ≤ stabTil (⊥ : Subgroup G) V := hXM.trans hMs
-  have hcommV : ⁅V, X⁆ ≤ V := commutator_le_of_le_stabTil hXstab
+  have hcommV : ⁅V, X⁆ ≤ V := s16c1614_commutator_le_of_le_stabTil hXstab
   obtain ⟨x, hxgen⟩ := hcyc.exists_generator
   have hxgen' : Subgroup.zpowers x = ⊤ := by
     rw [eq_top_iff]
@@ -1111,7 +990,7 @@ private theorem cartan_contradiction_five (D : Data G) {V U X : Subgroup G}
   classical
   have hXM : X ≤ D.M := hXMU.trans inf_le_left
   have hXstab : X ≤ stabTil (⊥ : Subgroup G) V := hXM.trans hMs
-  have hcommV : ⁅V, X⁆ ≤ V := commutator_le_of_le_stabTil hXstab
+  have hcommV : ⁅V, X⁆ ≤ V := s16c1614_commutator_le_of_le_stabTil hXstab
   have hXdis : X ⊓ Subgroup.centralizer (V : Set G) = ⊥ :=
     inf_centralizer_eq_bot_of_regular_action hcommV hcomm_ne hreg
   have hcardX : Nat.card (barSub (⊥ : Subgroup G) V hV X) = Nat.card X :=
@@ -1136,20 +1015,6 @@ theorem rMV_eq_top_of_forall (D : Data G) {V : Subgroup G}
   unfold rMV
   rw [hS]
   simp
-
-theorem exists_mQuot_eq_rMV (D : Data G) {V : Subgroup G}
-    (hne : ∃ U : Subgroup G, U ≤ V ∧ ¬ Subgroup.centralizer (U : Set G) ≤ D.M) :
-    ∃ U : Subgroup G, U ≤ V ∧ ¬ Subgroup.centralizer (U : Set G) ≤ D.M ∧
-      (E3.mQuot V U : ℕ∞) = rMV D.M V := by
-  classical
-  set S : Set (Subgroup G) := {U | U ≤ V ∧ ¬ Subgroup.centralizer (U : Set G) ≤ D.M} with hSdef
-  obtain ⟨U, hUS, hmin⟩ :=
-    Set.exists_min_image S (fun U => (E3.mQuot V U : ℕ∞)) (Set.toFinite S) hne
-  refine ⟨U, hUS.1, hUS.2, ?_⟩
-  unfold rMV
-  refine le_antisymm ?_ ?_
-  · exact le_iInf₂ fun U' hU' => hmin U' hU'
-  · exact iInf₂_le U hUS
 
 theorem seventeen_thirty (D : Data G) (V₀ V : Subgroup G)
     (hK : K_HJData) (h20 : R17_20At D V₀ V) (h23 : R17_23At D V₀ V)

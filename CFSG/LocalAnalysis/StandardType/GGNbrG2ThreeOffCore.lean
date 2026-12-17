@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec4.E27.D4StepALeavesAuxL2G2
 public import CFSG.LocalAnalysis.StandardType.GGNbrG2ThreeOffStd
 public import CFSG.LocalAnalysis.StandardType.GGNbrG2ThreeOffLine
 public import CFSG.LocalAnalysis.StandardType.GGTableBStdSub
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -32,10 +33,6 @@ private lemma isElemAbelian_map_congr {L G : Type*} [Group L] [Group G]
     obtain ⟨a, ha, rfl⟩ := hx
     rw [← map_pow, hA.2 a ha, map_one]
 
-private lemma congr_apply_apply {L G : Type*} [Group L] [Group G] (e : L ≃* G)
-    (a : MulAut L) (m : G) : MulAut.congr e a m = e (a (e.symm m)) := by
-  simp [MulAut.congr_apply, MulEquiv.trans_apply]
-
 private lemma ggFix_map_congr {L G : Type*} [Group L] [Group G] (e : L ≃* G)
     (a : MulAut L) :
     (ggFix a).map (e : L →* G) = ggFix (MulAut.congr e a) := by
@@ -45,12 +42,12 @@ private lemma ggFix_map_congr {L G : Type*} [Group L] [Group G] (e : L ≃* G)
   · rintro ⟨x, hx, rfl⟩
     rw [mem_ggFix] at hx ⊢
     have := congrArg e hx
-    simpa [congr_apply_apply] using this
+    simpa [congr_apply'] using this
   · intro hg
     refine ⟨e.symm g, ?_, by simp⟩
     rw [mem_ggFix] at hg ⊢
     apply e.injective
-    rw [show e (a (e.symm g)) = MulAut.congr e a g from (congr_apply_apply e a g).symm,
+    rw [show e (a (e.symm g)) = MulAut.congr e a g from (congr_apply' e a g).symm,
       MulEquiv.apply_symm_apply]
     exact hg
 
@@ -60,23 +57,9 @@ private lemma card_ggFix_congr {L G : Type*} [Group L] [Group G] (e : L ≃* G)
   rw [← ggFix_map_congr e a]
   exact Subgroup.card_map_of_injective (f := (e : L →* G)) (K := ggFix a) e.injective
 
-private lemma ggFix_conj_eq_centralizer {L : Type*} [Group L] (l : L) :
-    ggFix (MulAut.conj l) = Subgroup.centralizer ({l} : Set L) := by
-  ext h
-  rw [mem_ggFix, MulAut.conj_apply, Subgroup.mem_centralizer_singleton_iff,
-    mul_inv_eq_iff_eq_mul]
-  exact eq_comm
-
-private lemma conj_mul_apply_conj {G : Type*} [Group G] (x : G) (α : MulAut G) (y : G) :
-    (MulAut.conj x * α * (MulAut.conj x)⁻¹) (x * y * x⁻¹) = x * α y * x⁻¹ := by
-  have h1 : (MulAut.conj x : MulAut G)⁻¹ = MulAut.conj x⁻¹ :=
-    (map_inv (MulAut.conj : G →* MulAut G) x).symm
-  rw [MulAut.mul_apply, MulAut.mul_apply, h1, MulAut.conj_apply, MulAut.conj_apply]
-  group
-
 private lemma conj_mul_apply_conj_inv {G : Type*} [Group G] (x : G) (α : MulAut G) (w : G) :
     α (x⁻¹ * w * x) = x⁻¹ * ((MulAut.conj x * α * (MulAut.conj x)⁻¹) w) * x := by
-  have h := conj_mul_apply_conj x α (x⁻¹ * w * x)
+  have h := conj_mul_mul_inv_apply x α (x⁻¹ * w * x)
   have h1 : x * (x⁻¹ * w * x) * x⁻¹ = w := by group
   rw [h1] at h
   rw [h]
@@ -89,7 +72,7 @@ private noncomputable def conjCongrHom {L G : Type*} [Group L] [Group G] (e : L 
 private lemma conjCongrHom_conj {L G : Type*} [Group L] [Group G] (e : L ≃* G) (x : G)
     (m : L) : conjCongrHom e x (MulAut.conj m) = MulAut.conj (x * e m * x⁻¹) := by
   simp only [conjCongrHom, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom,
-    MulAut.conj_apply, congr_mulAutConj, mul_mulAutConj_mul_inv]
+    MulAut.conj_apply, congr_mulAutConj, Fischer.mul_conj_mul_inv]
 
 private abbrev T3 {K : Type} [Field K] (z : adjointGroup Tag.G2 K) : Prop :=
   (z : ModGL Tag.G2 K) ∈ torusTorsion K 3
@@ -124,11 +107,6 @@ private lemma T3_comm
     {K : Type} [Field K] {u v : adjointGroup Tag.G2 K}
     (hu : T3 u) (hv : T3 v) : u * v = v * u :=
   Subtype.ext (torusTorsion_comm (K := K) hu hv)
-
-private lemma inv_mul_pow_three_conj {G : Type*} [Group G] (x c : G) :
-    (x⁻¹ * c * x) ^ 3 = x⁻¹ * c ^ 3 * x := by
-  rw [show x⁻¹ * c * x = (MulAut.conj x⁻¹) c by rw [MulAut.conj_apply, inv_inv], ← map_pow,
-    MulAut.conj_apply, inv_inv]
 
 private lemma g2FieldHom_pow_apply_eq
     {K : Type} [Field K] (σ : K ≃+* K)
@@ -198,7 +176,7 @@ theorem ggNbrG2Off_weyl_set
     obtain ⟨z, j, hzT, hzφ, hαeq⟩ := H (MulAut.congr e a) hαmem
     have heam : e (a m) = x⁻¹ * (z * w * z⁻¹) * x := by
       have h1 : e (a m) = (MulAut.congr e a) (e m) := by
-        rw [congr_apply_apply, MulEquiv.symm_apply_apply]
+        rw [congr_apply', MulEquiv.symm_apply_apply]
       rw [h1, hmw, conj_mul_apply_conj_inv, hαeq]
       rw [MulAut.mul_apply, MulAut.conj_apply, g2FieldHom_pow_apply_eq σ hwφ j]
     have hcT : T3 (w * z * w⁻¹ * z⁻¹) := T3_mul (hwn z hzT) (T3_inv hzT)
@@ -209,7 +187,7 @@ theorem ggNbrG2Off_weyl_set
     constructor
     ·
       apply e.injective
-      rw [map_pow, map_one, hecom, inv_mul_pow_three_conj, hc3]
+      rw [map_pow, map_one, hecom, conj_pow3, hc3]
       group
     ·
       intro a' ha'
@@ -219,7 +197,7 @@ theorem ggNbrG2Off_weyl_set
       have hea' : e (a' (m * (a m)⁻¹)) =
           x⁻¹ * (z' * ((g2FieldHom K σ ^ j') (w * z * w⁻¹ * z⁻¹)) * z'⁻¹) * x := by
         have h1 : e (a' (m * (a m)⁻¹)) = (MulAut.congr e a') (e (m * (a m)⁻¹)) := by
-          rw [congr_apply_apply, MulEquiv.symm_apply_apply]
+          rw [congr_apply', MulEquiv.symm_apply_apply]
         rw [h1, hecom, conj_mul_apply_conj_inv, hα'eq]
         rw [MulAut.mul_apply, MulAut.conj_apply]
       rw [hea', hecom]
@@ -236,7 +214,7 @@ theorem ggNbrG2Off_weyl_set
       Subgroup.mem_map.mpr ⟨MulAut.conj l₀, ha₀, rfl⟩
     obtain ⟨z, j, hzT, hzφ, hαeq⟩ := H (MulAut.congr e (MulAut.conj l₀)) hαmem
     have hαeq' : MulAut.conj (x * e l₀ * x⁻¹) = MulAut.conj z * g2FieldHom K σ ^ j := by
-      rw [congr_mulAutConj, mul_mulAutConj_mul_inv, MulAut.conj_apply] at hαeq
+      rw [congr_mulAutConj, Fischer.mul_conj_mul_inv, MulAut.conj_apply] at hαeq
       exact hαeq
     have hinner : IsInnerAut (g2FieldHom K σ ^ j) := by
       have h1 : IsInnerAut (MulAut.conj z * g2FieldHom K σ ^ j) := by
@@ -256,7 +234,7 @@ theorem ggNbrG2Off_weyl_set
       rw [← map_pow, hσj, map_one]
     have hconj : MulAut.conj (x * e l₀ * x⁻¹) = MulAut.conj z := by
       rw [hαeq', hφj, mul_one]
-    have hxel0 : x * e l₀ * x⁻¹ = z := mulAut_conj_injective hcenter hconj
+    have hxel0 : x * e l₀ * x⁻¹ = z := conj_injective_of_center_bot hcenter hconj
     have hz1 : z ≠ 1 := by
       intro hz
       have hel0 : e l₀ = 1 := by
@@ -272,7 +250,7 @@ theorem ggNbrG2Off_weyl_set
       exact card_ggFix_congr e (MulAut.conj l₀)
     have hcard : Nat.card (ggFix (MulAut.conj l₀)) =
         Nat.card ↥(Subgroup.centralizer ({z} : Set G)) := by
-      rw [← hcard_e, ggFix_conj_eq_centralizer, ← hxel0]
+      rw [← hcard_e, ggFix_conj_eq_centralizer_aux, ← hxel0]
       exact Nat.card_congr
         (CFSG.RankThree.PartTwo.Sec4.E27.centralizerConjEquiv x (e l₀)).toEquiv
     have hC : Nat.card ↥(Subgroup.centralizer ({z} : Set G)) ≠
@@ -296,9 +274,9 @@ theorem ggNbrG2Off_weyl_set
         rw [conjCongrHom_conj, hxel0]
       have happ := congrArg (conjCongrHom e x) hk
       rw [map_zpow, map_mul, map_mul, map_inv, hΘm, hΘl] at happ
-      rw [mul_mulAutConj_mul_inv, MulAut.conj_apply] at happ
+      rw [Fischer.mul_conj_mul_inv, MulAut.conj_apply] at happ
       rw [← map_zpow] at happ
-      have hwzz : z ^ k = w * z * w⁻¹ := mulAut_conj_injective hcenter happ
+      have hwzz : z ^ k = w * z * w⁻¹ := conj_injective_of_center_bot hcenter happ
       exact hwz (Subgroup.mem_zpowers_iff.mpr ⟨k, hwzz⟩)
 
 end CFSG.StandardType

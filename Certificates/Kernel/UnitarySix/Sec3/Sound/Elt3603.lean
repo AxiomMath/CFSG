@@ -3,6 +3,8 @@ module
 public import Certificates.Kernel.UnitarySix.Sec3.Elt3603
 public import CFSG.Certificates.Kernel.U6Sec3ChainSound
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Star_3
 
 public section
 
@@ -25,9 +27,9 @@ theorem coordN_L' {L : List ℕ} (hL : ∀ t ∈ L, canonK 693 10 (mask 10) (693
       (List.range 9).all fun j => pgP (ptL 10 (mask 10) L (pg 10 (mask 10) (CA1.S j) 1)) ==
         Nat.xor (pgP (ptL 10 (mask 10) L 1)) (pgP (pg 10 (mask 10) (CA1.S j) 1)) := by
     rw [chA1_K.O_all, hl]
-    refine range_all_congr fun j hj => ?_
+    refine CFSG.all_range_congr fun j hj => ?_
     have hj' := PermK.canon (chA1_P j (hl ▸ hj))
-    rw [kNA, CFSG.Monster.B.Co2.compA_get (by norm_num), unpack_get (by norm_num : 1 < 693),
+    rw [kNA, KernelSpor.OddCore.compA_get (by norm_num), unpack_get (by norm_num : 1 < 693),
       prodL_get hL (canon_lt hj' (by norm_num)),
       pt1_eq _ (ptL_lt hL (canon_lt hj' (by norm_num))), kNA_L hL, kNA,
       unpack_get (by norm_num : 1 < 693), pt1_eq _ (canon_lt hj' (by norm_num))]
@@ -43,7 +45,7 @@ theorem coordN_L' {L : List ℕ} (hL : ∀ t ∈ L, canonK 693 10 (mask 10) (693
       (List.range 5).all fun j =>
         pgP (pg 10 (mask 10) (CK1.S j) (ptL 10 (mask 10) L (pg 10 (mask 10) (CK1.SI j) 1))) ==
           pg 10 (mask 10) sec3WN (256 * j + pgP (ptL 10 (mask 10) L 1)) := by
-    refine range_all_congr fun j hj => ?_
+    refine CFSG.all_range_congr fun j hj => ?_
     have hj5 : j < chK1.gens.length := hl1 ▸ hj
     have hP := chK1_P j hj5
     rw [← chK1_K.hO j hj5, kNA, conj_get hL hP (by norm_num), pt1_eq _ (canon_lt (PermK.canon hP)

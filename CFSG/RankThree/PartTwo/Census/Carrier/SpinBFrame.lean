@@ -79,11 +79,11 @@ theorem intMat_apply_of_eq {T : Module.End ℚ (Sp n)}
     show T (latticeBasis n s : Sp n) = ((c • latticeBasis n a : (lattice n).toAddSubgroup) : Sp n)
     rw [AddSubgroup.coe_zsmul]
     exact h
-  rw [intMat, e, map_zsmul, Module.Basis.repr_self, Finsupp.smul_apply, Finsupp.single_apply]
+  rw [intMat, e, map_zsmul, Module.Basis.repr_self, smul_apply, Finsupp.single_apply]
   by_cases hr : r = a
   · subst hr
     simp
-  · simp [Ne.symm hr, hr]
+  · simp [hr]
 
 theorem intMat_apply_of_eq_zero {T : Module.End ℚ (Sp n)}
     {hT : ∀ s, T (latticeBasis n s : Sp n) ∈ (lattice n).toAddSubgroup} {s : Fin (dimension n)}
@@ -93,7 +93,7 @@ theorem intMat_apply_of_eq_zero {T : Module.End ℚ (Sp n)}
     show T (latticeBasis n s : Sp n) = ((0 : (lattice n).toAddSubgroup) : Sp n)
     rw [h]
     rfl
-  rw [intMat, e, map_zero, Finsupp.zero_apply]
+  rw [intMat, e, map_zero, zero_apply]
 
 end IntMat
 
@@ -305,12 +305,12 @@ theorem gamB_cr_single_empty (i j : Fin (n + 1)) : gamB n (cr j) (posS n ∅) (p
     intro he
     have := congrArg (signSet n) he
     rw [signSet_posS, signSet_posS] at this
-    exact Finset.insert_ne_empty j {i} this.symm
+    exact (Finset.insert_nonempty j {i}).ne_empty this.symm
 
 theorem posS_ne_empty_single (i : Fin (n + 1)) : posS n {i} ≠ posS n ∅ := fun h => by
   have := congrArg (signSet n) h
   rw [signSet_posS, signSet_posS] at this
-  exact Finset.singleton_ne_empty i this
+  exact (Finset.singleton_nonempty i).ne_empty this
 
 theorem gamB_pos (a b : BI (n + 1)) :
     gamB n b (posB n a).1 (posB n a).2 = if a = b then 1 else 0 := by

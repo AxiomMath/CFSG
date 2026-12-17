@@ -1,36 +1,16 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
 namespace CFSG.ComponentClassification.InnerActionOrder
 
-theorem conjugation_kernel (G : Type*) [Group G] : (MulAut.conj : G →* MulAut G).ker = Subgroup.center G := by
-  ext element
-  constructor
-  · intro hkernel
-    apply Subgroup.mem_center_iff.mpr
-    intro other
-    have heq := congrArg (fun automorphism : MulAut G => automorphism other) hkernel
-    change element * other * element⁻¹ = other at heq
-    have hmul := congrArg (fun member : G => member * element) heq
-    simpa only [mul_assoc, inv_mul_cancel, mul_one] using hmul.symm
-  · intro hcentral
-    apply MulEquiv.ext
-    intro other
-    change element * other * element⁻¹ = other
-    rw [← Subgroup.mem_center_iff.mp hcentral other, mul_assoc, mul_inv_cancel, mul_one]
-
 theorem inner_card (G : Type*) [Group G] :
     Nat.card (OuterAutomorphisms.inner G) = Nat.card (G ⧸ Subgroup.center G) := by
   change Nat.card (MulAut.conj : G →* MulAut G).range = _
-  rw [← Subgroup.index_ker (MulAut.conj : G →* MulAut G), conjugation_kernel, Subgroup.index_eq_card]
-
-theorem centerless_card (G : Type*) [Group G] (hcenter : Subgroup.center G = ⊥) :
-    Nat.card (OuterAutomorphisms.inner G) = Nat.card G := by
-  rw [inner_card, hcenter]
-  exact Nat.card_congr (QuotientGroup.quotientBot (G := G)).toEquiv
+  rw [← Subgroup.index_ker (MulAut.conj : G →* MulAut G), conj_ker_eq_center, Subgroup.index_eq_card]
 
 theorem image_card {G : Type*} [Group G] (image : Subgroup (MulAut G))
     (hinner : OuterAutomorphisms.inner G ≤ image) :
@@ -48,3 +28,24 @@ theorem image_card {G : Type*} [Group G] (image : Subgroup (MulAut G))
   exact hcard.symm
 
 end CFSG.ComponentClassification.InnerActionOrder
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open Subgroup
+open CFSG.ComponentClassification.OuterAutomorphisms
+
+public theorem s16t3_card_mulAut_dvd_of_outer {S : Type} [Group S] {k : ℕ}
+    (hz : Subgroup.center S = ⊥) (hk : Nat.card (Outer S) ∣ k) :
+    Nat.card (MulAut S) ∣ k * Nat.card S := by
+  have h := Subgroup.card_eq_card_quotient_mul_card_subgroup
+    (CFSG.ComponentClassification.OuterAutomorphisms.inner S)
+  have hinj := conj_inj_of_center_bot hz
+  have hinner : Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.inner S) =
+      Nat.card S := by
+    unfold CFSG.ComponentClassification.OuterAutomorphisms.inner
+    exact (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm
+  rw [h, hinner]
+  exact Nat.mul_dvd_mul_right hk _
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo

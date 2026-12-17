@@ -16,7 +16,7 @@ theorem ordPK_mat (hc : constsOK p w S d T L H CM RM ONE LV HV = true) (hnb : nb
     (h : ordPK (mulR p w S d T L H CM RM) ONE Y q = true) :
     ordMat p d w S Y ^ q = 1 ∧ ordMat p d w S Y ≠ 1 := by
   unfold ordPK at h
-  rw [forceR_eq] at h
+  rw [SporCovLane.HN.Rec.forceR_eq] at h
   exact prime_sound' hc hnb (RB := fun _ => Y) (nreg := 2) (r := 1) hq hY h
 
 theorem ordPK_orderOf {G : Type} [Group G] {ρ : G →* Matrix (Fin d) (Fin d) (ZMod p)}

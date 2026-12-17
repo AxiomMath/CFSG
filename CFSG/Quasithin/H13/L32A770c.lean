@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.L32A770b
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -36,7 +37,7 @@ theorem comm_mem_of_card_four (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h63 
     (hW : ∀ w ∈ conjSub ((k : G) * g) (fsuU T V),
       w ∈ pCoreOf 2 (hz T V) ∨ s⁻¹ * w ∈ pCoreOf 2 (hz T V)) :
     ∀ t ∈ T, t * s * t⁻¹ * s⁻¹ ∈ pCoreOf 2 (hz T V) := by
-  have h13322 := stmt13_3_2_two_of h1332
+  have h13322 := CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332
   have hV1U0 := fsuV1_le_u0 h hMod
   have hUH : fsuU T V ≤ hz T V := by
     rw [fsuU_eq_conjClosure_hz hMod h]
@@ -200,9 +201,9 @@ theorem T_le_normalizer (h : Hyp147 G T L V) (hMod : StmtL32NModule)
         (t * (s⁻¹ * w) * t⁻¹)) by group]
       exact Subgroup.mul_mem_sup hsW (mul_mem h3 h2)
   have hUt : conjSub t (fsuU T V) = fsuU T V :=
-    conjSub_eq_self_iff.mpr (hz_le_normalizer_U h hMod htH)
-  have hV1t : conjSub t (fsuV1 T V) = fsuV1 T V := conjSub_eq_self_iff.mpr (hF.H_normalizes_V₁ htH)
-  rw [← conjSub_eq_self_iff]
+    ASVolI.burnsideF437_conjSub_eq_iff.mpr (hz_le_normalizer_U h hMod htH)
+  have hV1t : conjSub t (fsuV1 T V) = fsuV1 T V := ASVolI.burnsideF437_conjSub_eq_iff.mpr (hF.H_normalizes_V₁ htH)
+  rw [← ASVolI.burnsideF437_conjSub_eq_iff]
   refine conjSub_eq_of_le ?_
   rw [conjSub_sup, ← conjSub_commutator, hUt, hV1t]
   refine sup_le ?_ le_sup_right
@@ -220,7 +221,7 @@ theorem zα_le_of_card_four (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h63 : 
       pCoreOf 2 (hz T V)) = 2) :
     conjSub ((k : G) * g) (fsuV1 T V) ≤ V₂ ∧
       ⁅fsuU T V, conjSub ((k : G) * g) (fsuU T V)⁆ ⊔ V = V ⊔ u0 T V := by
-  have h13322 := stmt13_3_2_two_of h1332
+  have h13322 := CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332
   have hV1U0 := fsuV1_le_u0 h hMod
   have hU0U : u0 T V ≤ fsuU T V := centralizerMod_le_left _ _ _
   have hUH : fsuU T V ≤ hz T V := by
@@ -284,15 +285,15 @@ theorem zα_le_of_card_four (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h63 : 
   have hcN : Subgroup.zpowers c ≤ Subgroup.normalizer (fsuV1 T V : Set G) :=
     (Subgroup.zpowers_le.mpr hcH).trans hF.H_normalizes_V₁
   have hW1card : Nat.card ↥(Subgroup.zpowers c ⊔ fsuV1 T V) = 4 := by
-    have := L32NSet14.card_sup_mul_card_inf hcN
+    have := TJ1.card_sup_mul_card_inf hcN
     rw [hinf, Subgroup.card_bot, hcard_c, hF.card_V₁] at this
     omega
   have hW1T : T ≤ Subgroup.normalizer ((Subgroup.zpowers c ⊔ fsuV1 T V : Subgroup G) : Set G) := by
     intro t ht
     have htH := hTH ht
-    rw [← conjSub_eq_self_iff]
+    rw [← ASVolI.burnsideF437_conjSub_eq_iff]
     refine conjSub_eq_of_le ?_
-    rw [conjSub_sup, conjSub_zpowers, conjSub_eq_self_iff.mpr (hF.H_normalizes_V₁ htH)]
+    rw [conjSub_sup, F112Crit.conjSub_zpowers, ASVolI.burnsideF437_conjSub_eq_iff.mpr (hF.H_normalizes_V₁ htH)]
     refine sup_le ?_ le_sup_right
     rw [Subgroup.zpowers_le]
     rw [show t * c * t⁻¹ = (t * c * t⁻¹ * c⁻¹) * c by group]
@@ -334,7 +335,7 @@ theorem zα_le_of_card_four (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h63 : 
   have hVN : V ≤ Subgroup.normalizer (u0 T V : Set G) :=
     (hVU.trans hUH).trans (hz_le_normalizer_u0 h hMod)
   have hVU0card : Nat.card ↥(V ⊔ u0 T V) = 16 := by
-    have := L32NSet14.card_sup_mul_card_inf hVN
+    have := TJ1.card_sup_mul_card_inf hVN
     rw [inf_u0_eq h hMod h63 hF, hV8, h4, hF.card_V₁] at this
     omega
   have hPsup : P ⊔ u0 T V = V ⊔ u0 T V := by
@@ -342,7 +343,7 @@ theorem zα_le_of_card_four (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h63 : 
   have hPN : P ≤ Subgroup.normalizer (u0 T V : Set G) :=
     (hPU.trans hUH).trans (hz_le_normalizer_u0 h hMod)
   have hPcard : Nat.card ↥P = 8 := by
-    have := L32NSet14.card_sup_mul_card_inf hPN
+    have := TJ1.card_sup_mul_card_inf hPN
     rw [hPsup, hPU0, hVU0card, hF.card_V₁, h4] at this
     omega
   have hPVeq : P ⊓ V = V₂ := by
@@ -353,7 +354,7 @@ theorem zα_le_of_card_four (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h63 : 
     · rw [show y = (y * c⁻¹) * c by group]
       exact mul_mem (hV2.1 h1) hcV2
   have hcomm : ∀ {a b : G}, a ∈ fsuU T V → b ∈ fsuU T V → a * b = b * a :=
-    fun ha hb => F7.isElemAbelian_comm (isElemAbelian_fsuU_of h hMod) ha hb
+    fun ha hb => StandardType.a8nr_comm_of_mem (isElemAbelian_fsuU_of h hMod) ha hb
   have hPNV : P ≤ Subgroup.normalizer (V : Set G) := by
     intro y hy
     rw [Subgroup.mem_normalizer_iff]
@@ -368,7 +369,7 @@ theorem zα_le_of_card_four (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h63 : 
         rwa [show y⁻¹ * (y * v * y⁻¹) * y = v by group] at this
       rwa [hcomm (hPU hy) hvU, mul_inv_cancel_right] at hv
   have hPVcard : Nat.card ↥(P ⊔ V) = 16 := by
-    have := L32NSet14.card_sup_mul_card_inf hPNV
+    have := TJ1.card_sup_mul_card_inf hPNV
     rw [hPVeq, hPcard, hV8, hV2.2.2.2] at this
     omega
   have hPVle : P ⊔ V ≤ V ⊔ u0 T V := sup_le (le_sup_left.trans hPsup.le) le_sup_left
@@ -405,7 +406,7 @@ theorem lemma14_7_70_three_four (h : Hyp147 G T L V) (hMod : StmtL32NModule)
         ⁅fsuU T V, conjSub (k : G) (F8.Uγ V (hz T V) (g : G))⁆ ⊔ u0 T V ∧
       F8.b T V L (hz T V) = 3 ∧
       ∃ l ∈ L, conjSub (k : G) (F8.Uγ V (hz T V) (g : G)) = conjSub l (fsuU T V) := by
-  have h13322 := stmt13_3_2_two_of h1332
+  have h13322 := CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332
   have S0 : Setting147 G T L V (hz T V) := ⟨h, h.isHzOne_hz h63⟩
   have hUeq := fsuU_eq_conjClosure_hz hMod h
   obtain ⟨-, -, hLTV, -, -⟩ := hMod G T L V h.hyp h.fsu
@@ -418,7 +419,7 @@ theorem lemma14_7_70_three_four (h : Hyp147 G T L V) (hMod : StmtL32NModule)
   rw [uα_eq (g := g) (k := k) h hMod] at hl ⊢
   have hVW : V ≤ conjSub ((k : G) * g) (fsuU T V) := by
     rw [hl]
-    calc V = conjSub l V := (conjSub_eq_self_iff.mpr (hLTV (Subgroup.mem_sup_left hlL))).symm
+    calc V = conjSub l V := (ASVolI.burnsideF437_conjSub_eq_iff.mpr (hLTV (Subgroup.mem_sup_left hlL))).symm
       _ ≤ conjSub l (fsuU T V) := conjSub_mono l (le_conjClosure V _)
   obtain ⟨s, hsW, hsQ, -⟩ := N.exists_mem_not_mem h hMod hF h2
   have hsR : s ∈ pCoreOf 2 (L₁Of L (fsuV1 T V) ⊔ T) := by
@@ -431,7 +432,7 @@ theorem lemma14_7_70_three_four (h : Hyp147 G T L V) (hMod : StmtL32NModule)
       a * b = b * a := by
     intro a ha b hb
     rw [mem_conjSub] at ha hb
-    have h1 := F7.isElemAbelian_comm (isElemAbelian_fsuU_of h hMod) ha hb
+    have h1 := StandardType.a8nr_comm_of_mem (isElemAbelian_fsuU_of h hMod) ha hb
     set x := (k : G) * g
     calc a * b = x * ((x⁻¹ * a * x) * (x⁻¹ * b * x)) * x⁻¹ := by group
       _ = x * ((x⁻¹ * b * x) * (x⁻¹ * a * x)) * x⁻¹ := by rw [h1]

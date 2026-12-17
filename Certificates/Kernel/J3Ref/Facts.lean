@@ -4,6 +4,10 @@ public import Certificates.Kernel.J3Ref.EnumFacts
 public import Certificates.Kernel.J3Ref.Perm
 import CFSG.Certificates.Kernel.J2ModelsSound
 import CFSG.Certificates.Kernel.Spor.HKeyUSound
+import CFSG.Init.Data.List.Basic
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Certificates.Kernel.Sporadic.OddCore.MulHGlue
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -23,7 +27,7 @@ theorem tbP_cls {k : Nat} (hk : k < 10) : tbP (k + 1) = J3ClsP k := by
     · exact absurd (Nat.eq_of_beq_eq_true e) (by omega)
   have h2 : Nat.blt (k + 1) 11 = true := Nat.blt_eq.mpr (by omega)
   unfold tbP
-  rw [CFSG.KS.Raw.Orb.nIf_eq, CFSG.KS.Raw.Orb.nIf_eq, h1, h2]
+  rw [CFSG.KC.SlpM.chk_nIf, CFSG.KC.SlpM.chk_nIf, h1, h2]
   simp
 
 theorem tbI_cls {k : Nat} (hk : k < 10) : tbI (k + 1) = J3ClsI k := by
@@ -33,7 +37,7 @@ theorem tbI_cls {k : Nat} (hk : k < 10) : tbI (k + 1) = J3ClsI k := by
     · exact absurd (Nat.eq_of_beq_eq_true e) (by omega)
   have h2 : Nat.blt (k + 1) 11 = true := Nat.blt_eq.mpr (by omega)
   unfold tbI
-  rw [CFSG.KS.Raw.Orb.nIf_eq, CFSG.KS.Raw.Orb.nIf_eq, h1, h2]
+  rw [CFSG.KC.SlpM.chk_nIf, CFSG.KC.SlpM.chk_nIf, h1, h2]
   simp
 
 theorem tbP_cent {k : Nat} (hk : 10 ≤ k) : tbP (k + 1) = J3CentP k := by
@@ -46,7 +50,7 @@ theorem tbP_cent {k : Nat} (hk : 10 ≤ k) : tbP (k + 1) = J3CentP k := by
     · rfl
     · exact absurd (Nat.blt_eq.mp e) (by omega)
   unfold tbP
-  rw [CFSG.KS.Raw.Orb.nIf_eq, CFSG.KS.Raw.Orb.nIf_eq, h1, h2]
+  rw [CFSG.KC.SlpM.chk_nIf, CFSG.KC.SlpM.chk_nIf, h1, h2]
   simp
 
 theorem tbI_cent {k : Nat} (hk : 10 ≤ k) : tbI (k + 1) = J3CentI k := by
@@ -59,7 +63,7 @@ theorem tbI_cent {k : Nat} (hk : 10 ≤ k) : tbI (k + 1) = J3CentI k := by
     · rfl
     · exact absurd (Nat.blt_eq.mp e) (by omega)
   unfold tbI
-  rw [CFSG.KS.Raw.Orb.nIf_eq, CFSG.KS.Raw.Orb.nIf_eq, h1, h2]
+  rw [CFSG.KC.SlpM.chk_nIf, CFSG.KC.SlpM.chk_nIf, h1, h2]
   simp
 
 theorem tbP_zero : tbP 0 = J3CentP 9 := rfl
@@ -69,9 +73,9 @@ theorem allTbls_eq : allTbls = (List.range 16).map fun i => tab (tbP i) := by
   rw [clsTbl_tab (by norm_num), clsTbl_tab (by norm_num), clsTbl_tab (by norm_num),
     clsTbl_tab (by norm_num), clsTbl_tab (by norm_num), clsTbl_tab (by norm_num),
     clsTbl_tab (by norm_num), clsTbl_tab (by norm_num), clsTbl_tab (by norm_num),
-    clsTbl_tab (by norm_num), tbl_unpack (by norm_num), tbl_unpack (by norm_num),
-    tbl_unpack (by norm_num), tbl_unpack (by norm_num), tbl_unpack (by norm_num),
-    tbl_unpack (by norm_num)]
+    clsTbl_tab (by norm_num), Batch12625.tbl_eq (by norm_num), Batch12625.tbl_eq (by norm_num),
+    Batch12625.tbl_eq (by norm_num), Batch12625.tbl_eq (by norm_num), Batch12625.tbl_eq (by norm_num),
+    Batch12625.tbl_eq (by norm_num)]
   simp only [List.range_succ, List.range_zero, List.nil_append, List.map_cons,
     List.map_nil, List.cons_append]
   rw [tbP_zero, tbP_cls (k := 0) (by norm_num), tbP_cls (k := 1) (by norm_num),
@@ -85,7 +89,7 @@ theorem allTbls_eq : allTbls = (List.range 16).map fun i => tab (tbP i) := by
 theorem eB_eq : eB = ebL.map tab := by
   simp only [eB, ebL, List.map_cons, List.map_nil]
   rw [clsTbl_tab (by norm_num), clsTbl_tab (by norm_num), clsTbl_tab (by norm_num),
-    tbl_unpack (by norm_num)]
+    Batch12625.tbl_eq (by norm_num)]
 
 theorem hasP_pidn : HasP (pidn 6156 13) 1 :=
   ⟨mj_faith.canon _ mj_faith.id, KernelK426J3.GJ.one_mem, fun x => by
@@ -102,22 +106,6 @@ theorem eb_perms : ∃ Ls : List Pm, List.Forall₂ HasP ebL Ls := by
   rw [tbP_cls (k := 1) (by norm_num)] at h2
   rw [tbP_cls (k := 2) (by norm_num)] at h3
   exact ⟨[A0, A1, A2, A3], .cons h0 (.cons h1 (.cons h2 (.cons h3 .nil)))⟩
-
-theorem all_congr_mem {α : Type} {l : List α} {f g : α → Bool} (h : ∀ a ∈ l, f a = g a) :
-    l.all f = l.all g := by
-  induction l with
-  | nil => rfl
-  | cons a l ih =>
-    rw [List.all_cons, List.all_cons, h a List.mem_cons_self,
-      ih fun b hb => h b (List.mem_cons_of_mem a hb)]
-
-theorem any_congr_mem {α : Type} {l : List α} {f g : α → Bool} (h : ∀ a ∈ l, f a = g a) :
-    l.any f = l.any g := by
-  induction l with
-  | nil => rfl
-  | cons a l ih =>
-    rw [List.any_cons, List.any_cons, h a List.mem_cons_self,
-      ih fun b hb => h b (List.mem_cons_of_mem a hb)]
 
 theorem forall₂_mem_left {L : List Nat} {Ls : List Pm} (hL : List.Forall₂ HasP L Ls) :
     ∀ X ∈ L, ∃ A, HasP X A := by
@@ -193,13 +181,13 @@ theorem s_enum : enumOK 6156 3000 128 sGens = true ∧
     s_hd.2.2 ?_ (fun i hi => by
       unfold hvK
       rw [← hkeyU_eq]
-      exact blocks_spec (f := fun i => Nat.beq (hkeyU 6156 13 (mask 13) (J3RS.T i)) (J3RSV i))
-        (B := 16) (N := 8) (fun b hb => hvS_all b hb) i (by rwa [s_hd.2.1] at hi)) ?_ ?_ s_hd.2.1
+      exact ON.slice_pt (F := fun i => Nat.beq (hkeyU 6156 13 (mask 13) (J3RS.T i)) (J3RSV i))
+        (SL := 16) (NS := 8) (fun b hb => hvS_all b hb) i (by rwa [s_hd.2.1] at hi)) ?_ ?_ s_hd.2.1
   · rw [hGI j hj]
     refine ⟨?_, (cls_mj (by omega)).1⟩
     interval_cases j <;> simp [sGens, clsTbl_tab]
   · rw [s_hd.2.1]
-    refine blocks_spec (B := 32) (N := 4) (fun b hb => ?_)
+    refine ON.slice_pt (SL := 32) (NS := 4) (fun b hb => ?_)
     interval_cases b
     · exact sE0
     · exact sE1
@@ -232,12 +220,12 @@ theorem c_enum : enumOK 6156 3000 1920 cGens = true ∧
       exact hvC_all i (by rwa [c_hd.2.1] at hi)) ?_ ?_ c_hd.2.1
   · rw [hGI j hj]
     refine ⟨?_, (cent_mj (by omega) (by omega)).1⟩
-    interval_cases j <;> simp [cGens, tbl_unpack]
+    interval_cases j <;> simp [cGens, Batch12625.tbl_eq]
   · rw [c_hd.2.1]
-    exact blocks_spec (B := 64) (N := 30) (fun b hb => cPt_all b hb)
+    exact ON.slice_pt (SL := 64) (NS := 30) (fun b hb => cPt_all b hb)
   · intro i hi
     rw [c_hd.2.1] at hi
-    exact blocks_spec (B := 64) (N := 30) (fun b hb => cHS_all b hb) i hi
+    exact ON.slice_pt (SL := 64) (NS := 30) (fun b hb => cHS_all b hb) i hi
   · intro c hc
     exact bounded_spec (B := 640) (N := 30) (by simp [c_hd.2.1]) cCl_all c
       (by rw [c_hd.2.1] at hc ⊢; simpa using hc)
@@ -264,10 +252,10 @@ theorem m_enum : enumOK 6156 3000 960 mGens = true ∧
     refine ⟨?_, (cls_mj (by omega)).1⟩
     interval_cases j <;> simp [mGens, clsTbl_tab]
   · rw [m_hd.2.1]
-    exact blocks_spec (B := 64) (N := 15) (fun b hb => mPt_all b hb)
+    exact ON.slice_pt (SL := 64) (NS := 15) (fun b hb => mPt_all b hb)
   · intro i hi
     rw [m_hd.2.1] at hi
-    exact blocks_spec (B := 64) (N := 15) (fun b hb => mHS_all b hb) i hi
+    exact ON.slice_pt (SL := 64) (NS := 15) (fun b hb => mHS_all b hb) i hi
   · intro c hc
     exact bounded_spec (B := 640) (N := 6) (by simp [m_hd.2.1]) mCl_all c
       (by rw [m_hd.2.1] at hc ⊢; simpa using hc)
@@ -300,10 +288,10 @@ theorem n_enum : enumOK 6156 3000 2880 nGens = true ∧
     refine ⟨?_, (cls_mj (hk j hj)).1⟩
     interval_cases j <;> simp [nGens, clsTbl_tab]
   · rw [n_hd.2.1]
-    exact blocks_spec (B := 64) (N := 45) (fun b hb => nPt_all b hb)
+    exact ON.slice_pt (SL := 64) (NS := 45) (fun b hb => nPt_all b hb)
   · intro i hi
     rw [n_hd.2.1] at hi
-    exact blocks_spec (B := 64) (N := 45) (fun b hb => nHS_all b hb) i hi
+    exact ON.slice_pt (SL := 64) (NS := 45) (fun b hb => nHS_all b hb) i hi
   · intro c hc
     exact bounded_spec (B := 640) (N := 27) (by simp [n_hd.2.1]) nCl_all c
       (by rw [n_hd.2.1] at hc ⊢; simpa using hc)
@@ -336,21 +324,21 @@ theorem eb_true : ebasisOK 6156 eB = true := by
   simp only [Bool.and_eq_true]
   refine ⟨⟨?_, ?_⟩, ?_⟩
   · rw [List.all_map, ← h1]
-    refine all_congr_mem fun X hXm => ?_
+    refine CFSG.all_eq_of fun X hXm => ?_
     obtain ⟨A, hA⟩ := hX X hXm
     rw [Function.comp_apply]
     exact tblEq_sq hA
   · rw [List.all_map, ← h2]
-    refine all_congr_mem fun X hXm => ?_
+    refine CFSG.all_eq_of fun X hXm => ?_
     obtain ⟨A, hA⟩ := hX X hXm
     rw [Function.comp_apply, List.all_map]
-    refine all_congr_mem fun Y hYm => ?_
+    refine CFSG.all_eq_of fun Y hYm => ?_
     obtain ⟨B, hB⟩ := hX Y hYm
     rw [Function.comp_apply]
     exact commT_eq hA hB
   · rw [CFSG.KS.Raw.Orb.allN_eq] at h3
     rw [show (2 : Nat) ^ 4 = 16 by norm_num, ← h3]
-    refine all_congr_mem fun c _ => ?_
+    refine CFSG.all_eq_of fun c _ => ?_
     rw [tblEq_eq (rep_maskProd ebL Ls hL c) (Rep.idT (by norm_num)), CFSG.KS.Raw.Orb.bIf_eq,
       spanEqB_eq hL hasP_pidn c]
     by_cases hc : c = 0
@@ -376,7 +364,7 @@ theorem masks_of {G : Nat} (hG : MJ G) {masks : List Nat} (hlen : masks.length =
   simp only [beq_self_eq_true, Bool.true_and]
   unfold masksB at hk
   rw [← hk, List.zip_map_left, List.all_map]
-  refine all_congr_mem fun p hp => ?_
+  refine CFSG.all_eq_of fun p hp => ?_
   obtain ⟨B, hB⟩ := hX p.1 (List.of_mem_zip hp).1
   rw [Function.comp_apply]
   simp only [Prod.map_fst, Prod.map_snd, id_eq]
@@ -403,7 +391,7 @@ theorem cent_true : centCount 6156 3000 cGens eB = 16 := by
   · obtain ⟨A, hA⟩ := hasP_of_mj (c_enum.2.2 i hi)
     unfold centB
     rw [listRec_all, eB_eq, List.all_map]
-    refine all_congr_mem fun Y hYm => ?_
+    refine CFSG.all_eq_of fun Y hYm => ?_
     obtain ⟨B, hB⟩ := hX Y hYm
     rw [Function.comp_apply]
     exact commTT_eq hA hB
@@ -418,10 +406,10 @@ theorem norm_true : normCount = 192 := by
   · obtain ⟨A, hA⟩ := hasP_of_mj (c_enum.2.2 i hi)
     unfold normB normPred spanTabs
     rw [listRec_all, eB_eq, List.all_map, len_ebL]
-    refine all_congr_mem fun Y hYm => ?_
+    refine CFSG.all_eq_of fun Y hYm => ?_
     obtain ⟨B, hB⟩ := hX Y hYm
     rw [Function.comp_apply, anyMaskB_eq, List.any_map, show (2 : Nat) ^ (ebL.length) = 16 from rfl]
-    refine any_congr_mem fun c _ => ?_
+    refine CFSG.KTabPack.any_congr_mem fun c _ => ?_
     have hr : Rep 6156 (conjT 6156 (tab (J3RC.T i)) (invT 6156 (tab (J3RC.T i))) (tab Y))
         (A * B * A⁻¹) :=
       ((rep_tab hA).compT (rep_tab hB)).compT (CFSG.KS.Tbl.invT_rep (by norm_num) (rep_tab hA))
@@ -496,12 +484,12 @@ theorem cls_true : clsOK = true := by
     show (2 : Nat) ^ 4 = 16 by norm_num]
   have e1 : (List.range 16).any (tblEq 6156 (tab (J3RS.T i)) ∘ maskProd 6156 (List.map tab ebL)) =
       (List.range 16).any (spanEqB 13 (mask 13) bsJ ebL (J3RS.T i)) :=
-    any_congr_mem fun c _ => by
+    CFSG.KTabPack.any_congr_mem fun c _ => by
       rw [Function.comp_apply, tblEq_eq (rep_tab hA) (rep_maskProd ebL Ls hL c), spanEqB_eq hL hA c]
   have e2 : (List.range 16).any ((fun u => tblEq 6156 (compT 6156 scT u)
       (compT 6156 (tab (J3RS.T i)) scT)) ∘ maskProd 6156 (List.map tab ebL)) =
       (List.range 16).any (conjSpanB 13 (mask 13) bsJ ebL (J3ClsP 4) (J3RS.T i)) :=
-    any_congr_mem fun c _ => by
+    CFSG.KTabPack.any_congr_mem fun c _ => by
       rw [Function.comp_apply]
       unfold scT
       rw [clsTbl_tab (by norm_num), tblEq_eq ((rep_tab hS).compT (rep_maskProd ebL Ls hL c))

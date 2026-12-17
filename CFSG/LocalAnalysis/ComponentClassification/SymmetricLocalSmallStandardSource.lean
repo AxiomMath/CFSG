@@ -4,16 +4,14 @@ public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourAlternatingExcl
 public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalPSLTwoSections
 public import CFSG.LocalAnalysis.ComponentInitial.AlternatingFourGroup
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
 namespace CFSG.ComponentClassification.SymmetricLocal
 
 open Equiv CFSG.Assembly.LowTwoRank
-
-theorem isElementaryAbelian_of_mulEquiv {p : ℕ} {G H : Type*} [Group G] [Group H] (e : G ≃* H)
-    [CFSG.IsElementaryAbelian p G] : CFSG.IsElementaryAbelian p H :=
-  CFSG.IsElementaryAbelian.of_mulEquiv e inferInstance
 
 theorem exists_elementary_eight_of_commute {H : Type*} [Group H] [Finite H] {x y c : H}
     (hx : orderOf x = 2) (hy : orderOf y = 2) (hc : orderOf c = 2) (hxy : x * y = y * x)
@@ -47,11 +45,6 @@ theorem exists_elementary_eight_of_commute {H : Type*} [Group H] [Finite H] {x y
       (ProperTwoGeneratedCore.involution_zpowers_disjoint V c hc hcV)
   exact ⟨E, (SectionRank.isElementaryAbelian_iff_isElemAbelian 2 E).2 hE, by
     rw [hEcard]; norm_num⟩
-
-theorem swap_mul_swap_mem_alternatingGroup {α : Type*} [Fintype α] [DecidableEq α] {a b c d : α}
-    (hab : a ≠ b) (hcd : c ≠ d) : swap a b * swap c d ∈ alternatingGroup α := by
-  rw [Perm.mem_alternatingGroup, map_mul, Perm.sign_swap hab, Perm.sign_swap hcd]
-  decide
 
 theorem exists_elementary_eight_alternating_eight :
     ∃ E : Subgroup (alternatingGroup (Fin 8)), CFSG.IsElementaryAbelian 2 E ∧ Nat.card E = 8 := by
@@ -110,30 +103,6 @@ theorem le_twenty_of_mul_sq_sub_one {q N : ℕ} (hq : q * (q ^ 2 - 1) = N) (hN :
   have hmul : 21 * 440 ≤ q * (q ^ 2 - 1) := Nat.mul_le_mul (Nat.succ_le_of_lt h) (by omega)
   omega
 
-theorem prime_pow_eq_prime {p f r : ℕ} (hp : p.Prime) (hr : r.Prime) (h : p ^ f = r) :
-    p = r ∧ f = 1 := by
-  have hf : f ≠ 0 := by
-    rintro rfl
-    rw [pow_zero] at h
-    exact hr.one_lt.ne h
-  have hpr : p = r := (Nat.prime_dvd_prime_iff_eq hp hr).mp (h ▸ dvd_pow_self p hf)
-  subst hpr
-  exact ⟨rfl, Nat.pow_right_injective hp.two_le (h.trans (pow_one p).symm)⟩
-
-theorem prime_pow_eq_nine {p f : ℕ} (hp : p.Prime) (h : p ^ f = 9) : p = 3 ∧ f = 2 := by
-  have hf : f ≠ 0 := by
-    rintro rfl
-    rw [pow_zero] at h
-    exact absurd h (by decide)
-  have hp3 : p = 3 := by
-    have hdvd : p ∣ 3 ^ 2 := by
-      rw [show (3 : ℕ) ^ 2 = 9 by norm_num, ← h]
-      exact dvd_pow_self p hf
-    exact (Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).mp (hp.dvd_of_dvd_pow hdvd)
-  subst hp3
-  exact ⟨rfl, Nat.pow_right_injective (by norm_num : 2 ≤ 3)
-    (show 3 ^ f = 3 ^ 2 by rw [h])⟩
-
 theorem alternating_psl_two_parameters_and_degree_seven_stated {X : Type} [Group X]
     {Ω : Type*} [Fintype Ω] [DecidableEq Ω] (hm : 5 ≤ Fintype.card Ω)
     (hX : Nonempty (X ≃* alternatingGroup Ω)) :
@@ -164,7 +133,7 @@ theorem alternating_psl_two_parameters_and_degree_seven_stated {X : Type} [Group
       have hAcard : Nat.card (E.map ψ.toMonoidHom) = 8 := by
         rw [Subgroup.card_map_of_injective ψ.injective, hEcard]
       have hbound := hEl (E.map ψ.toMonoidHom) ⊥
-        (isElementaryAbelian_of_mulEquiv QuotientGroup.quotientBot.symm)
+        (Quasithin.H13.NQRigid.isElementaryAbelian_congr QuotientGroup.quotientBot.symm)
       rw [Nat.card_congr (QuotientGroup.quotientBot).toEquiv, hAcard] at hbound
       omega
     have hq : p ^ f * ((p ^ f) ^ 2 - 1) = (Fintype.card Ω).factorial := by
@@ -183,12 +152,12 @@ theorem alternating_psl_two_parameters_and_degree_seven_stated {X : Type} [Group
     · have hq5 : q = 5 := by
         rw [show Nat.factorial 5 = 120 from rfl] at hq
         interval_cases q <;> first | rfl | (norm_num at hq)
-      obtain ⟨hp5, hf1⟩ := prime_pow_eq_prime hp Nat.prime_five hq5
+      obtain ⟨hp5, hf1⟩ := eq_of_pow_eq_prime hp Nat.prime_five hq5
       exact Or.inl ⟨rfl, hp5, hf1⟩
     · have hq9 : q = 9 := by
         rw [show Nat.factorial 6 = 720 from rfl] at hq
         interval_cases q <;> first | rfl | (norm_num at hq)
-      obtain ⟨hp3, hf2⟩ := prime_pow_eq_nine hp hq9
+      obtain ⟨hp3, hf2⟩ := eq_of_pow_eq_nine hp hq9
       exact Or.inr ⟨rfl, hp3, hf2⟩
     · rw [show Nat.factorial 7 = 5040 from rfl] at hq
       exfalso

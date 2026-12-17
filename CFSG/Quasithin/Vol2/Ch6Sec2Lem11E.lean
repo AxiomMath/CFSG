@@ -77,7 +77,7 @@ theorem transvGroup_le_transvSubCh611 (Gm : Subgroup (MulAut V)) {x : V} (hx : x
   unfold transvGroup
   rw [Subgroup.closure_le]
   rintro g ⟨-, hg⟩ u
-  exact (mem_zpowers_iff_of_sq hx).mp (hg u)
+  exact (Subgroup.mem_zpowers_iff_of_sq_eq_one hx).mp (hg u)
 
 namespace G31Out
 
@@ -90,7 +90,7 @@ abbrev G0 : Subgroup (MulAut V) := g31G Gm (D.Δ ⟨0, D.hs⟩)
 theorem g31G_le_stab (i : Fin D.s) : g31G Gm (D.Δ i) ≤ stabSubCh611 (g31V (D.Δ i)) :=
   iSup₂_le fun _ hX => transvGroup_le_stabSubCh611 Gm (le_g31V hX)
 
-theorem g31G_le_Gm (i : Fin D.s) : g31G Gm (D.Δ i) ≤ Gm := g31G_le Gm _
+theorem g31G_le_Gm (i : Fin D.s) : g31G Gm (D.Δ i) ≤ Gm := G31.g31G_le Gm _
 
 theorem mem_orbit_of_mem {i : Fin D.s} {X : Subgroup V} (hX : X ∈ D.Δ i) :
     X ∈ orbitCh611 Gm X₀ := by
@@ -130,7 +130,7 @@ theorem card_V0_eq_eight [Finite V] (hV : ∀ v : V, v ^ 2 = 1) (hX₀ : Nat.car
   have hX₀eq : X₀ = Subgroup.zpowers x₀ := by
     symm
     apply Subgroup.eq_of_le_of_card_ge ((Subgroup.zpowers_le).mpr hx₀X)
-    rw [hX₀, card_zpowers_of_sq hx₀2 hx₀1]
+    rw [hX₀, FFC.card_zpowers_of_sq hx₀2 hx₀1]
   have hX₀V0 : X₀ ≤ D.V0 := le_g31V D.mem0
   have hx₀V0 : x₀ ∈ D.V0 := hX₀V0 hx₀X
   have hAG0 : transvGroup Gm X₀ ≤ D.G0 := transvGroup_le_g31G Gm D.mem0

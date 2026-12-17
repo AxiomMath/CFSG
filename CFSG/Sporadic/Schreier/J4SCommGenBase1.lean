@@ -9,7 +9,6 @@ public import CFSG.Sporadic.Schreier.J4SCols
 public import CFSG.Sporadic.Schreier.J4SOrbits
 public meta import CFSG.Sporadic.Schreier.J4SOrbits
 public import CFSG.Sporadic.Schreier.J4SCommGenInputs
-public import Certificates.Certificate2169
 public import CFSG.Sporadic.J4.Local
 
 @[expose] public noncomputable section
@@ -53,13 +52,6 @@ theorem orbit_two_eq : {m : J | ∃ k ∈ K ⊓ Subgroup.centralizer {η 1}, m =
     · show ((ρK ⟨k, hkK⟩) (ηN 2) : J) = k * η 2 * k⁻¹
       rw [ρK_apply]
       rfl
-
-theorem commVec_span : ∀ c < 2048, ∃ m < 2048, xorSub (commPicks.map commVec) m = c :=
-  Certificates.certificate2169
-
-theorem η_inv (b : ℕ) : (η b)⁻¹ = η b := by
-  refine inv_eq_of_mul_eq_one_right ?_
-  rw [← η_xor, Nat.xor_self, η_zero]
 
 theorem η_xorSub_mem {D : Subgroup J} :
     ∀ (ws : List ℕ), (∀ w ∈ ws, η w ∈ D) → ∀ m, η (xorSub ws m) ∈ D

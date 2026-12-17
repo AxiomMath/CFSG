@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC8R95A3
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC8R95B0U4
 import CFSG.Quasithin.H13.GoldschmidtC137SQL32
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section9.R920OddQ7U3Max
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -146,7 +147,7 @@ theorem r95_u3_index_centralizer_odd {F : Type} [Field F] [Finite F] {p f : ℕ}
   set q : ℕ := p ^ f with hq
   set C : Subgroup (SU (unitaryInvolution F p f) 3) :=
     Subgroup.centralizer ({zSU hF} : Set (SU (unitaryInvolution F p f) 3)) with hCdef
-  have hq2 : 2 ≤ q := by rw [hq]; exact two_le_prime_pow_of_card hF
+  have hq2 : 2 ≤ q := by rw [hq]; exact RankThreeTheoremC.WeakClosureHeis.psu_two_le hF
   have hG : Nat.card (SU (unitaryInvolution F p f) 3) = q ^ 3 * (q ^ 2 - 1) * (q ^ 3 + 1) := by
     rw [hq]; exact card_SU3 hF
   have hC : Nat.card C = (q + 1) * (q * (q ^ 2 - 1)) := by

@@ -18,17 +18,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
     ∀ (news : List GGDepANPair) (w : GGTWLE8), (∀ q ∈ news, GGTWNValid p N q) → allow = 8 →
       ggTWLE8Test p N news w = true → Out (ggTWGens p N (ggTWNNews p N news))
 
-private lemma l05nLC_pat1_wit {N : ℕ} {pos : GGTWPos} {c0 : ℕ} {m n : ℤ}
-    (h : GGTWPat1 N pos c0 m n) :
-    ∃ mi ni : ℕ, (mi = 1 ∨ mi = 2) ∧ (ni = 1 ∨ ni = 2) ∧
-      m = -(mi : ℤ) ∧ n = -(ni : ℤ) := by
-  obtain ⟨hm, hn⟩ := ggTWPat1_mn h
-  rcases hm with rfl | rfl <;> rcases hn with rfl | rfl
-  · exact ⟨1, 1, Or.inl rfl, Or.inl rfl, rfl, rfl⟩
-  · exact ⟨1, 2, Or.inl rfl, Or.inr rfl, rfl, rfl⟩
-  · exact ⟨2, 1, Or.inr rfl, Or.inl rfl, rfl, rfl⟩
-  · exact ⟨2, 2, Or.inr rfl, Or.inr rfl, rfl, rfl⟩
-
 private theorem l05nLC_surv1_false {p N allow : ℕ} [Fact p.Prime] (hp : 3 ≤ p) (hN : 5 ≤ N)
     (Out : Set (Module.End (ZMod p) (GGTWE p N)) → Prop) (hOutS : GGTWLOutSound p N allow Out)
     (d : GGTWLData) (h : ggTWLCheck p N allow d = true)

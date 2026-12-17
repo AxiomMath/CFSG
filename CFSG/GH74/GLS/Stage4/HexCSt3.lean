@@ -17,27 +17,6 @@ namespace CFSG.GH74.GLS.Stage4.Hex
 variable {G : Type} [Group G] {H : Subgroup G} {r₁ r₂ : G} {U : Subgroup G}
   {root : ℤ → Subgroup G} {F : Type} [Field F]
 
-theorem exists_u_ne [Finite F] (h5 : 5 ≤ Nat.card F) : ∃ u : F, u ≠ 0 ∧ u ^ 2 ≠ 1 := by
-  by_contra hcon
-  simp only [not_exists, not_and, not_not] at hcon
-  have := Fintype.ofFinite F
-  classical
-  have hsub : (Finset.univ : Finset F) ⊆ {0, 1, -1} := by
-    intro x _
-    by_cases hx : x = 0
-    · simp [hx]
-    · have h := hcon x hx
-      have h1 : (x - 1) * (x + 1) = 0 := by linear_combination h
-      rcases mul_eq_zero.1 h1 with h | h
-      · simp [show x = 1 by linear_combination h]
-      · simp [show x = -1 by linear_combination h]
-  have h3 : Fintype.card F ≤ 3 :=
-    calc Fintype.card F = (Finset.univ : Finset F).card := Finset.card_univ.symm
-      _ ≤ ({0, 1, -1} : Finset F).card := Finset.card_le_card hsub
-      _ ≤ 3 := Finset.card_le_three
-  rw [Nat.card_eq_fintype_card] at h5
-  omega
-
 theorem stage2_lin (R : RGD2 6 H r₁ r₂ U root) (hC : Hex6Comm root) (D : HexData root F)
     (h2 : (2 : F) ≠ 0) {u : F} (hu : u ≠ 0) (hu2 : u ^ 2 ≠ 1) {μ : G → F} (hμ : MuData D μ)
     {a2 a4 : F → F → F} {L : F → F → G} (hcd : CommData D a2 a4 L) {A2 A4 : F → F → F}

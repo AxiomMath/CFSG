@@ -1,7 +1,7 @@
 module
 
-public import Certificates.Certificate919008
 public import Certificates.Data.Foote82InvolAutA6
+public import CFSG.CGT.Foote82.T66.BASThreeA6Defs
 
 public section
 
@@ -19,8 +19,5 @@ theorem anyLt_iff {n : ℕ} {p : ℕ → Bool} : anyLt n p = true ↔ ∃ i < n,
 end CFSG.CGT.Foote82.InvolA6
 
 namespace CFSG.CGT.Foote82
-
-theorem involAutA6Cases_holds : InvolAutA6Cases :=
-  Certificates.certificate919008
 
 end CFSG.CGT.Foote82

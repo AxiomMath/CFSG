@@ -77,7 +77,7 @@ theorem nParam_le_of_isPSp4_of_twisted {T : Subgroup G} {n : ℕ}
   have hTsyl : IsSylowIn 2 T ⊤ := ⟨le_top, hT.1, by rw [Subgroup.relIndex_top_right]; exact hT.2⟩
   obtain ⟨ψ, hψ⟩ := Sp4.exists_equiv_antiUnipotent e' hTsyl
   set D := Subgroup.normalizer ((T ⊓ L : Subgroup G) : Set G) with hD
-  have hTD : T ≤ D := SecE3.le_normalizer_inf
+  have hTD : T ≤ D := LocalAnalysis.RankThreeTheoremC.TenThirteen.self_le_normalizer_inf_normal
   have hDc := Sp4.isCoatom_normalizer ψ hK hn hψ hFT (Sp4.exists_swap ψ hK hn hψ hTsyl htw)
   have hDs := Sp4.isSolvable_normalizer ψ hK hn hψ hAS.two
   have hDE : E1.InEFor n D T := by

@@ -1,19 +1,12 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGTypeABstarFarProofCoxeter
+import CFSG.Mathlib.GroupTheory.Coxeter.Basic
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
 
 public section
 
 namespace CFSG.StandardType
-
-private lemma l05nK6b_reindex_refl {ι : Type} (M : CoxeterMatrix ι) :
-    M.reindex (Equiv.refl ι) = M :=
-  CoxeterMatrix.ext (Matrix.ext fun _ _ => rfl)
-
-private theorem l05nK6b_groupEquiv_of_eq {B : Type} {M M' : CoxeterMatrix B} (h : M = M') :
-    ∃ φ : M.Group ≃* M'.Group, ∀ i, φ (M.simple i) = M'.simple i := by
-  subst h
-  exact ⟨MulEquiv.refl _, fun _ => rfl⟩
 
 private theorem l05nK6b_conj_reflection {G : Type} [Group G] {Bs : Subgroup G} {p : ℕ}
     {φ : MulAut ↥Bs} (h : GGIsReflection p φ) (ψ : MulAut ↥Bs) :
@@ -90,8 +83,8 @@ theorem ggRC_weyl_of_perm {p : ℕ} {G : Type} [Group G] {Bs : Subgroup G}
   have hn : 1 ≤ (n + 1) - 1 := by omega
   refine ⟨Fin ((n + 1) - 1), CoxeterMatrix.A ((n + 1) - 1), ?_, ?_⟩
   · refine Or.inl ⟨(n + 1) - 1, Equiv.refl _, hn, Or.inl ?_⟩
-    exact (l05nK6b_reindex_refl _).symm
-  · obtain ⟨φ, hφ⟩ := l05nK6b_groupEquiv_of_eq (coxeterMatrix_isFiniteType_A_eq n).symm
+    exact (pws_reindex_refl _).symm
+  · obtain ⟨φ, hφ⟩ := ggOrthA_exists_groupEquiv_of_eq (coxeterMatrix_isFiniteType_A_eq n).symm
     let ee : (CoxeterMatrix.A n).Group ≃* Equiv.Perm (Fin (n + 1)) :=
       φ.trans (typeAWeylEquiv n).symm
     have hee : ∀ k : Fin n,

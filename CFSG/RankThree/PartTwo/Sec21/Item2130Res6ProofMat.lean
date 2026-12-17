@@ -2,6 +2,10 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiTypes
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiRank
+import CFSG.Init.Core
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs_2
 
 public section
 
@@ -17,12 +21,6 @@ theorem sub_smul_one_mul_sub_smul_one (x : Matrix (Fin 3) (Fin 3) K) (a b : K) :
   rw [sub_mul, mul_sub, mul_sub, Matrix.smul_mul, Matrix.mul_smul, Matrix.smul_mul,
     Matrix.one_mul, Matrix.mul_one, Matrix.one_mul, smul_smul, add_smul]
   abel
-
-theorem eq_zero_of_forall_mulVec {M : Matrix (Fin 3) (Fin 3) K} (hM : ∀ v, M *ᵥ v = 0) :
-    M = 0 := by
-  ext i j
-  have := congrFun (hM (Pi.single j 1)) i
-  simpa [Matrix.mulVec_single_one] using this
 
 theorem eq_smul_one_or_eq_smul_one {x y : Matrix (Fin 3) (Fin 3) K}
     (hirr : ∀ W : Submodule K (Fin 3 → K), (∀ v ∈ W, y *ᵥ v ∈ W) → W = ⊥ ∨ W = ⊤)
@@ -184,17 +182,6 @@ theorem offDiag_eq_zero_of_sq (h2 : (2 : K) ≠ 0) {a b c e a' b' c' e' : K}
     exact (mul_eq_zero.mp this).resolve_left h2
   · have : 2 * (c * a' + -a * c') = 0 := by linear_combination hc21
     exact (mul_eq_zero.mp this).resolve_left h2
-
-theorem entry_eq_zero_of_commute_diagonal {m : Matrix (Fin 3) (Fin 3) K} {d : Fin 3 → K}
-    (h : m * diagonal d = diagonal d * m) {r s : Fin 3} (hrs : d r ≠ d s) : m r s = 0 := by
-  have h1 := congrFun (congrFun h r) s
-  rw [Matrix.mul_diagonal, Matrix.diagonal_mul] at h1
-  have h2 : (d s - d r) * m r s = 0 := by linear_combination h1
-  exact (mul_eq_zero.mp h2).resolve_left (sub_ne_zero.mpr (Ne.symm hrs))
-
-theorem eq_or_eq_or_eq_of_distinct :
-    ∀ i j k r : Fin 3, i ≠ j → i ≠ k → j ≠ k → r = i ∨ r = j ∨ r = k := by
-  decide
 
 theorem mul_apply_of_distinct (m n : Matrix (Fin 3) (Fin 3) K) {i j k : Fin 3} (hij : i ≠ j)
     (hik : i ≠ k) (hjk : j ≠ k) (r s : Fin 3) :

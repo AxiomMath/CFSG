@@ -4,6 +4,15 @@ public import CFSG.LocalAnalysis.StandardType.GGPSUGraphAlgebra
 public import CFSG.LocalAnalysis.StandardType.GGBlockEmbed
 public import CFSG.LocalAnalysis.StandardType.GGHermTools
 public import CFSG.LocalAnalysis.StandardType.GGFormTransvection
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Mathlib.Data.Nat.PrimeFin
+import CFSG.Mathlib.FieldTheory.Normal.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.RingTheory.Trace.Basic
+import CFSG.Shared.LocalAnalysis.ComponentInitial.TwoPrimeSolvable
+import CFSG.Shared.LocalAnalysis.StandardType.GGPSUGraphDefs
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_11
 
 public section
 
@@ -159,7 +168,7 @@ private lemma psuC2d_SUid_nontrivial {E : Type} [Field E] [CharP E 2]
   have h1 := congrFun hv i1
   simp [v, a, i0, i1, Pi.single_eq_same, Pi.single_eq_of_ne] at h1
 
-private lemma psuC2d_SU_equiv_SUid {E : Type} [Field E] [CharP E 2]
+public lemma psuC2d_SU_equiv_SUid {E : Type} [Field E] [CharP E 2]
     (σ : E ≃+* E) (hσ : CFSG.ClassicalGroups.Unitary.IsUnitaryInvolution σ) (k : ℕ) :
     Nonempty (↥(CFSG.LieType.Universal.Unitary.SU σ k) ≃*
       ↥(CFSG.LieType.Universal.Unitary.SUid σ k)) := by
@@ -283,26 +292,9 @@ private abbrev psuC2dS_V {n : ℕ} {K : Type} [Field K] (e : Matrix (Fin n) (Fin
     Submodule K (Fin n → K) :=
   LinearMap.range e.mulVecLin
 
-private lemma psuC2dS_J_mul_self (n : ℕ) (K : Type) [Field K] :
-    psuJ n K * psuJ n K = (1 : Matrix (Fin n) (Fin n) K) := by
-  simpa [psuJ, AutPSU.coe_gramJ] using
-    (CFSG.LieType.Universal.Unitary.antidiag_mul_self (F := K) n)
-
-private lemma psuC2dS_J_inv (n : ℕ) (K : Type) [Field K] :
-    (psuJ n K)⁻¹ = psuJ n K :=
-  Matrix.inv_eq_right_inv (psuC2dS_J_mul_self n K)
-
-private lemma psuC2dS_J_transpose (n : ℕ) (K : Type) [Field K] :
-    (psuJ n K)ᵀ = psuJ n K := by
-  simpa [psuJ] using (AutPSU.isPrimeFormGram_gramJ (K := K) (n := n)).symm
-
-private lemma psuC2dS_J_map {f n : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K) :
-    (psuJ n K).map h.bar = psuJ n K := by
-  simpa [psuJ] using (AutPSU.isPrimeFormGram_gramJ (K := K) (n := n)).map_eq h.bar
-
 private lemma psuC2dS_J_apply {f n : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K)
     (i j : Fin n) : h.bar (psuJ n K i j) = psuJ n K i j := by
-  have h := congrFun (congrFun (psuC2dS_J_map (h := h) (n := n)) i) j
+  have h := congrFun (congrFun (psuLayer0a_J_map (h := h) (n := n)) i) j
   simpa [Matrix.map_apply] using h
 
 private lemma psuC2dS_dot_symm {n : ℕ} {K : Type} [Field K] (u v : Fin n → K) :
@@ -310,7 +302,7 @@ private lemma psuC2dS_dot_symm {n : ℕ} {K : Type} [Field K] (u v : Fin n → K
   calc v ⬝ᵥ (psuJ n K *ᵥ u)
       = (psuJ n K *ᵥ u) ⬝ᵥ v := dotProduct_comm _ _
     _ = (u ᵥ* psuJ n K) ⬝ᵥ v := by
-          rw [(mulVec_transpose (psuJ n K) u).symm, psuC2dS_J_transpose]
+          rw [(mulVec_transpose (psuJ n K) u).symm, psuLayer0a_J_transpose]
     _ = u ⬝ᵥ (psuJ n K *ᵥ v) := (dotProduct_mulVec u (psuJ n K) v).symm
 
 private lemma psuC2dS_bar_dotProduct {f n : ℕ} {K : Type} [Field K]
@@ -371,24 +363,6 @@ private lemma psuC2dS_dag_zero {f n : ℕ} {K : Type} [Field K]
     (h : UnitaryFieldData 2 f K) : psuDag h (0 : Matrix (Fin n) (Fin n) K) = 0 := by
   simp [psuDag, formAdj]
 
-private lemma psuC2dS_comm {n : ℕ} {K : Type} [Field K] (B : GL (Fin n) K) :
-    ∀ a ∈ psuAlg B, ∀ b ∈ psuAlg B, a * b = b * a := by
-  have hcommP : (Units.val '' ({B} : Set (GL (Fin n) K)) :
-      Set (Matrix (Fin n) (Fin n) K)).Pairwise Commute := by
-    rintro a ⟨s, hs, rfl⟩ b ⟨s', hs', rfl⟩ _
-    rw [Set.mem_singleton_iff] at hs hs'
-    rw [hs, hs']
-  have : IsMulCommutative (psuAlg B) := Algebra.isMulCommutative_adjoin K hcommP
-  intro a ha b hb
-  exact Subtype.ext_iff.mp (mul_comm' (⟨a, ha⟩ : psuAlg B) (⟨b, hb⟩ : psuAlg B))
-
-private lemma psuC2dS_factor {A B E : Type*} [Ring A] [Ring B] [Ring E]
-    (π : A →+* B) (hπ : Function.Surjective π) (ρ : A →+* E)
-    (hker : ∀ a, π a = 0 → ρ a = 0) :
-    ∃ φ : B →+* E, ∀ a, φ (π a) = ρ a :=
-  ⟨RingHom.liftOfSurjective π hπ ⟨ρ, fun a ha => hker a ha⟩,
-    fun a => RingHom.liftOfSurjective_comp_apply π hπ ⟨ρ, fun a ha => hker a ha⟩ a⟩
-
 private lemma psuC2dS_dag_algebraMap {f n : ℕ} {K : Type} [Field K]
     (h : UnitaryFieldData 2 f K) (B : GL (Fin n) K) (c : K) :
     psuDag h ((algebraMap K (psuAlg B) c) : Matrix (Fin n) (Fin n) K) =
@@ -447,12 +421,12 @@ private lemma psuC2dS_tau {f n : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2
       rw [hae, psuC2dS_dag_zero]
     rw [psuDag_mul, hde] at h1
     have h2 : psuDag h (a : Matrix (Fin n) (Fin n) K) * e = 0 := by
-      rw [psuC2dS_comm B (psuDag h (a : Matrix (Fin n) (Fin n) K))
+      rw [psuCPF_comm B (psuDag h (a : Matrix (Fin n) (Fin n) K))
         (psuGraph_star_mem S a a.2).1 e he]
       exact h1
     exact (hker ⟨psuDag h (a : Matrix (Fin n) (Fin n) K),
       (psuGraph_star_mem S a a.2).1⟩).mpr h2
-  obtain ⟨φ, hφ⟩ := psuC2dS_factor π.toRingHom hπ ρ hkerρ
+  obtain ⟨φ, hφ⟩ := tck_factor π.toRingHom hπ ρ hkerρ
   have hφ' : ∀ a : psuAlg B, φ (π a) =
       π ⟨psuDag h (a : Matrix (Fin n) (Fin n) K), (psuGraph_star_mem S a a.2).1⟩ :=
     fun a => hφ a
@@ -485,10 +459,10 @@ private lemma psuC2dS_J_dag {f n : ℕ} {K : Type} [Field K]
     (h : UnitaryFieldData 2 f K) (a : Matrix (Fin n) (Fin n) K) :
     (a.map h.bar)ᵀ * psuJ n K = psuJ n K * psuDag h a := by
   have hdag : psuDag h a = psuJ n K * (a.map h.bar)ᵀ * psuJ n K := by
-    simp only [psuDag, formAdj, psuC2dS_J_inv]
+    simp only [psuDag, formAdj, psuLayer0a_J_inv]
   calc (a.map h.bar)ᵀ * psuJ n K
       = (psuJ n K * psuJ n K) * (a.map h.bar)ᵀ * psuJ n K := by
-          rw [psuC2dS_J_mul_self, Matrix.one_mul]
+          rw [psuLayer0a_J_mul_J, Matrix.one_mul]
     _ = psuJ n K * (psuJ n K * (a.map h.bar)ᵀ * psuJ n K) := by noncomm_ring
     _ = psuJ n K * psuDag h a := by rw [hdag]
 
@@ -498,19 +472,10 @@ private lemma psuC2dS_bar_mulVec {f n : ℕ} {K : Type} [Field K]
   funext i
   simp only [Matrix.mulVec, Matrix.map_apply, dotProduct, map_sum, map_mul]
 
-private lemma psuC2dS_mulVec_dot {n : ℕ} {K : Type} [Field K]
-    (A : Matrix (Fin n) (Fin n) K) (u w : Fin n → K) :
-    (A *ᵥ u) ⬝ᵥ w = u ⬝ᵥ (Aᵀ *ᵥ w) := by
-  calc (A *ᵥ u) ⬝ᵥ w
-      = w ⬝ᵥ (A *ᵥ u) := dotProduct_comm _ _
-    _ = (w ᵥ* A) ⬝ᵥ u := dotProduct_mulVec w A u
-    _ = u ⬝ᵥ (w ᵥ* A) := dotProduct_comm _ _
-    _ = u ⬝ᵥ (Aᵀ *ᵥ w) := by rw [← mulVec_transpose]
-
 private lemma psuC2dS_hf_dag {f n : ℕ} {K : Type} [Field K]
     (h : UnitaryFieldData 2 f K) (a : Matrix (Fin n) (Fin n) K) (x y : Fin n → K) :
     psuC2dS_hf h (a *ᵥ x) y = psuC2dS_hf h x (psuDag h a *ᵥ y) := by
-  rw [psuC2dS_hf, psuC2dS_hf, psuC2dS_bar_mulVec h a x, psuC2dS_mulVec_dot,
+  rw [psuC2dS_hf, psuC2dS_hf, psuC2dS_bar_mulVec h a x, mulVec_dotProduct_eq_dotProduct_transpose,
     Matrix.mulVec_mulVec, psuC2dS_J_dag, Matrix.mulVec_mulVec]
 
 private lemma psuC2dS_mulVec_eq_of_mem {n : ℕ} {K : Type} [Field K]
@@ -520,18 +485,6 @@ private lemma psuC2dS_mulVec_eq_of_mem {n : ℕ} {K : Type} [Field K]
   rw [← hv, Matrix.mulVecLin_apply]
   change e *ᵥ (e *ᵥ v) = e *ᵥ v
   rw [Matrix.mulVec_mulVec, hee]
-
-private lemma psuC2dS_e_mul_one_sub {n : ℕ} {K : Type} [Field K]
-    {e : Matrix (Fin n) (Fin n) K} (hee : e * e = e) (v : Fin n → K) :
-    e *ᵥ ((1 - e) *ᵥ v) = 0 := by
-  rw [Matrix.mulVec_mulVec]
-  have h : e * (1 - e) = 0 := by rw [Matrix.mul_sub, Matrix.mul_one, hee, sub_self]
-  rw [h, Matrix.zero_mulVec]
-
-private lemma psuC2dS_add_one_sub {n : ℕ} {K : Type} [Field K]
-    (e : Matrix (Fin n) (Fin n) K) (v : Fin n → K) :
-    e *ᵥ v + (1 - e) *ᵥ v = v := by
-  rw [← Matrix.add_mulVec, add_sub_cancel, Matrix.one_mulVec]
 
 private lemma psuC2dS_hf_single {f n : ℕ} {K : Type} [Field K]
     (h : UnitaryFieldData 2 f K) (x : Fin n → K) (i : Fin n) :
@@ -550,7 +503,7 @@ private lemma psuC2dS_eq_zero_of_forall_hf {f n : ℕ} {K : Type} [Field K]
       exact hx (Pi.single i 1)
     calc (fun j => h.bar (x j))
         = (fun j => h.bar (x j)) ᵥ* 1 := by rw [Matrix.vecMul_one]
-      _ = (fun j => h.bar (x j)) ᵥ* (psuJ n K * psuJ n K) := by rw [psuC2dS_J_mul_self]
+      _ = (fun j => h.bar (x j)) ᵥ* (psuJ n K * psuJ n K) := by rw [psuLayer0a_J_mul_J]
       _ = ((fun j => h.bar (x j)) ᵥ* psuJ n K) ᵥ* psuJ n K := by
             rw [Matrix.vecMul_vecMul]
       _ = 0 := by rw [hvec, Matrix.zero_vecMul]
@@ -595,11 +548,11 @@ private lemma psuC2dS_compat {f n : ℕ} {K : Type} [Field K] [Finite K] [CharP 
           _ = psuC2dS_hf h (x : Fin n → K) (psuDag h e *ᵥ ((1 - e) *ᵥ v)) :=
                 psuC2dS_hf_dag h e (x : Fin n → K) ((1 - e) *ᵥ v)
           _ = psuC2dS_hf h (x : Fin n → K) (e *ᵥ ((1 - e) *ᵥ v)) := by rw [hde]
-          _ = psuC2dS_hf h (x : Fin n → K) 0 := by rw [psuC2dS_e_mul_one_sub hee v]
+          _ = psuC2dS_hf h (x : Fin n → K) 0 := by rw [gbeAux_e_mulVec_one_sub hee v]
           _ = 0 := psuC2dS_hf_zero_right h (x : Fin n → K)
       calc psuC2dS_hf h (x : Fin n → K) v
           = psuC2dS_hf h (x : Fin n → K) (e *ᵥ v + (1 - e) *ᵥ v) := by
-              rw [psuC2dS_add_one_sub]
+              rw [gbeAux_add_one_sub_mulVec]
         _ = psuC2dS_hf h (x : Fin n → K) (e *ᵥ v) +
               psuC2dS_hf h (x : Fin n → K) ((1 - e) *ᵥ v) :=
               psuC2dS_hf_add_right h _ _ _
@@ -672,37 +625,6 @@ private lemma psuC2dS_isUnitaryInvolution {F : Type} [Field F] [Finite F] [CharP
   rw [hτe, hbar]
   exact CFSG.ClassicalGroups.Unitary.isUnitaryInvolution_unitaryInvolution hcardE
 
-private lemma psuC2dG_SU_equiv_SUid {E : Type} [Field E] [CharP E 2]
-    (σ : E ≃+* E) (hσ : CFSG.ClassicalGroups.Unitary.IsUnitaryInvolution σ) (k : ℕ) :
-    Nonempty (↥(CFSG.LieType.Universal.Unitary.SU σ k) ≃*
-      ↥(CFSG.LieType.Universal.Unitary.SUid σ k)) := by
-  classical
-  obtain ⟨c, hc⟩ := hσ.exists_ne
-  have hchar : (1 : E) + 1 = 0 := by
-    have h2 : (2 : E) = 0 := CharP.cast_eq_zero E 2
-    rw [show (2 : E) = 1 + 1 by norm_num] at h2
-    exact h2
-  have hone : (1 : E) = -1 := eq_neg_of_add_eq_zero_left hchar
-  have hc0 : c ≠ 0 := by
-    intro h0
-    exact hc (by rw [h0, map_zero])
-  have hσc0 : σ c ≠ 0 := fun h0 => hc0 (σ.injective (by rw [h0, map_zero]))
-  let ω : E := c * (σ c)⁻¹
-  have hω : σ ω * ω = 1 := by
-    dsimp only [ω]
-    rw [map_mul, map_inv₀, hσ.invol]
-    field_simp [hc0, hσc0]
-  have hω1 : ω ≠ 1 := by
-    intro h
-    apply hc
-    dsimp only [ω] at h
-    rw [mul_inv_eq_one₀ hσc0] at h
-    exact h.symm
-  have hu : σ (1 : E) * 1 = -1 := by
-    simpa only [map_one, one_mul] using hone
-  obtain ⟨P, hP⟩ := CFSG.LieType.Universal.Unitary.exists_wittMatrix_of σ hu hω hω1
-  exact ⟨CFSG.LieType.Universal.Unitary.conjEquiv P hP⟩
-
 private lemma psuC2dS_SUid_perfect {E : Type} [Field E] [Finite E] [CharP E 2] (σ : E ≃+* E)
     (hσ : CFSG.ClassicalGroups.Unitary.IsUnitaryInvolution σ) {Q k : ℕ}
     (hcard : Nat.card E = Q ^ 2) (hk : 2 ≤ k) (hex : ¬ (Q = 2 ∧ (k = 2 ∨ k = 3))) :
@@ -754,7 +676,7 @@ private lemma psuC2dS_SUid_perfect {E : Type} [Field E] [Finite E] [CharP E 2] (
         ↥(CFSG.LieType.Universal.Unitary.SU
           (CFSG.LieType.BorelTits.unitaryInvolution E 2 m) 2) :=
       Group.IsPerfect.ofSurjective (f := eSL.toMonoidHom) eSL.surjective
-    obtain ⟨eSU2⟩ := psuC2dG_SU_equiv_SUid
+    obtain ⟨eSU2⟩ := psuC2d_SU_equiv_SUid
       (CFSG.LieType.BorelTits.unitaryInvolution E 2 m) hσ' 2
     exact Group.IsPerfect.ofSurjective (f := eSU2.toMonoidHom) eSU2.surjective
   · have hk3 : 3 ≤ k := by omega
@@ -766,37 +688,11 @@ private lemma psuC2dS_SUid_perfect {E : Type} [Field E] [Finite E] [CharP E 2] (
     rw [CFSG.LieType.Universal.Unitary.SUid_eq_statedSU hK k]
     exact CFSG.ClassicalGroups.Unitary.isPerfect_statedSU hK hk3 hnq
 
-private lemma psuC2dE_hf_add_left {f n : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K)
-    (u₁ u₂ v : Fin n → K) :
-    psuC2dS_hf h (u₁ + u₂) v = psuC2dS_hf h u₁ v + psuC2dS_hf h u₂ v := by
-  simp only [psuC2dS_hf, dotProduct, Pi.add_apply, map_add, add_mul,
-    Finset.sum_add_distrib]
-
-private lemma psuC2dE_hf_add_right {f n : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K)
-    (u v₁ v₂ : Fin n → K) :
-    psuC2dS_hf h u (v₁ + v₂) = psuC2dS_hf h u v₁ + psuC2dS_hf h u v₂ := by
-  simp only [psuC2dS_hf, dotProduct, Matrix.mulVec_add, Pi.add_apply, mul_add,
-    Finset.sum_add_distrib]
-
-private lemma psuC2dE_hf_zero_right {f n : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K)
-    (u : Fin n → K) : psuC2dS_hf h u 0 = 0 := by
-  simp [psuC2dS_hf, dotProduct]
-
-private lemma psuC2dE_J_mul_self {n : ℕ} {K : Type} [Field K] :
-    psuJ n K * psuJ n K = 1 := by
-  rw [psuJ, AutPSU.coe_gramJ]
-  exact antidiag_mul_self n
-
 private lemma psuC2dE_J_det_isUnit {n : ℕ} {K : Type} [Field K] :
     IsUnit (psuJ n K).det := by
   refine ⟨⟨(psuJ n K).det, (psuJ n K).det, ?_, ?_⟩, rfl⟩
-  · rw [← Matrix.det_mul, psuC2dE_J_mul_self, Matrix.det_one]
-  · rw [← Matrix.det_mul, psuC2dE_J_mul_self, Matrix.det_one]
-
-private lemma psuC2dE_dag_one {f n : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K) :
-    psuDag h (1 : Matrix (Fin n) (Fin n) K) = 1 := by
-  rw [psuDag, formAdj, Matrix.map_one h.bar (map_zero h.bar) (map_one h.bar),
-    Matrix.transpose_one, Matrix.mul_one, Matrix.nonsing_inv_mul _ psuC2dE_J_det_isUnit]
+  · rw [← Matrix.det_mul, psuLayer0b_J_mul_self, Matrix.det_one]
+  · rw [← Matrix.det_mul, psuLayer0b_J_mul_self, Matrix.det_one]
 
 private lemma psuC2dE_dag_one_sub {f n : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K)
     {e : Matrix (Fin n) (Fin n) K} (hde : psuDag h e = e) :
@@ -804,50 +700,7 @@ private lemma psuC2dE_dag_one_sub {f n : ℕ} {K : Type} [Field K] (h : UnitaryF
   have h1 : psuDag h (1 - e) = psuDag h 1 + (-1 : K) • psuDag h e := by
     rw [sub_eq_add_neg, show -e = (-1 : K) • e from (neg_one_smul K e).symm, psuDag, psuDag,
       psuDag, Geo.formAdj_add, Geo.formAdj_smul, map_neg, map_one]
-  rw [h1, psuC2dE_dag_one h, hde, neg_one_smul, sub_eq_add_neg]
-
-private lemma psuC2dE_dotProduct_mulVec_mul {k : ℕ} {F : Type} [Field F]
-    (A : Matrix (Fin k) (Fin k) F) (x y : Fin k → F) :
-    (A *ᵥ x) ⬝ᵥ y = x ⬝ᵥ (Aᵀ *ᵥ y) := by
-  have hL : (A *ᵥ x) ⬝ᵥ y = ∑ j, ∑ i, (A j i * x i) * y j := by
-    simp only [dotProduct, Matrix.mulVec, Finset.sum_mul]
-  have hR : x ⬝ᵥ (Aᵀ *ᵥ y) = ∑ i, ∑ j, x i * (A j i * y j) := by
-    simp only [dotProduct, Matrix.mulVec, Finset.mul_sum, Matrix.transpose_apply]
-  rw [hL, hR, Finset.sum_comm]
-  exact Finset.sum_congr rfl (fun i _ => Finset.sum_congr rfl (fun j _ => by ring))
-
-private lemma psuC2dE_hf_dag {f n : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K)
-    (a : Matrix (Fin n) (Fin n) K) (u v : Fin n → K) :
-    psuC2dS_hf h (a *ᵥ u) v = psuC2dS_hf h u (psuDag h a *ᵥ v) := by
-  have hJmul : psuJ n K * psuDag h a = (a.map h.bar)ᵀ * psuJ n K := by
-    have hJdet := psuC2dE_J_det_isUnit (n := n) (K := K)
-    calc psuJ n K * psuDag h a
-        = psuJ n K * ((psuJ n K)⁻¹ * ((a.map h.bar)ᵀ * psuJ n K)) := by
-            simp only [psuDag, formAdj, Matrix.mul_assoc]
-      _ = (psuJ n K * (psuJ n K)⁻¹) * ((a.map h.bar)ᵀ * psuJ n K) := by
-            rw [Matrix.mul_assoc]
-      _ = 1 * ((a.map h.bar)ᵀ * psuJ n K) := by rw [Matrix.mul_nonsing_inv _ hJdet]
-      _ = (a.map h.bar)ᵀ * psuJ n K := by rw [Matrix.one_mul]
-  have hmap : (fun i => h.bar ((a *ᵥ u) i)) =
-      (a.map h.bar) *ᵥ (fun i => h.bar (u i)) := by
-    ext i
-    simp only [Matrix.mulVec, dotProduct, Matrix.map_apply, map_sum, map_mul]
-  change (fun i => h.bar ((a *ᵥ u) i)) ⬝ᵥ (psuJ n K *ᵥ v) =
-    (fun i => h.bar (u i)) ⬝ᵥ (psuJ n K *ᵥ (psuDag h a *ᵥ v))
-  rw [hmap, psuC2dE_dotProduct_mulVec_mul]
-  congr 1
-  rw [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, ← hJmul]
-
-private lemma psuC2dE_add_one_sub_mulVec {n : ℕ} {K : Type} [Field K]
-    (e : Matrix (Fin n) (Fin n) K) (v : Fin n → K) :
-    e *ᵥ v + (1 - e) *ᵥ v = v := by
-  rw [← Matrix.add_mulVec, add_sub_cancel, Matrix.one_mulVec]
-
-private lemma psuC2dE_mulVec_eq_of_mem_Ve {n : ℕ} {K : Type} [Field K]
-    {e : Matrix (Fin n) (Fin n) K} (hee : e * e = e) {w : Fin n → K}
-    (hw : w ∈ psuC2dS_V e) : e *ᵥ w = w := by
-  obtain ⟨v, hv⟩ := hw
-  rw [← hv, Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, hee]
+  rw [h1, psuDag_one h, hde, neg_one_smul, sub_eq_add_neg]
 
 private lemma psuC2dE_one_sub_mulVec_eq_zero_of_mem_Ve {n : ℕ} {K : Type} [Field K]
     {e : Matrix (Fin n) (Fin n) K} (hee : e * e = e) {w : Fin n → K}
@@ -857,13 +710,6 @@ private lemma psuC2dE_one_sub_mulVec_eq_zero_of_mem_Ve {n : ℕ} {K : Type} [Fie
   have h : (1 - e) * e = 0 := by rw [Matrix.sub_mul, Matrix.one_mul, hee, sub_self]
   rw [h, Matrix.zero_mulVec]
 
-private lemma psuC2dE_e_mulVec_one_sub {n : ℕ} {K : Type} [Field K]
-    {e : Matrix (Fin n) (Fin n) K} (hee : e * e = e) (v : Fin n → K) :
-    e *ᵥ ((1 - e) *ᵥ v) = 0 := by
-  rw [Matrix.mulVec_mulVec]
-  have h : e * (1 - e) = 0 := by rw [Matrix.mul_sub, Matrix.mul_one, hee, sub_self]
-  rw [h, Matrix.zero_mulVec]
-
 private lemma psuC2dE_one_sub_mulVec_e {n : ℕ} {K : Type} [Field K]
     {e : Matrix (Fin n) (Fin n) K} (hee : e * e = e) (v : Fin n → K) :
     (1 - e) *ᵥ (e *ᵥ v) = 0 := by
@@ -871,36 +717,27 @@ private lemma psuC2dE_one_sub_mulVec_e {n : ℕ} {K : Type} [Field K]
   have h : (1 - e) * e = 0 := by rw [Matrix.sub_mul, Matrix.one_mul, hee, sub_self]
   rw [h, Matrix.zero_mulVec]
 
-private lemma psuC2dE_one_sub_mulVec_one_sub {n : ℕ} {K : Type} [Field K]
-    {e : Matrix (Fin n) (Fin n) K} (hee : e * e = e) (v : Fin n → K) :
-    (1 - e) *ᵥ ((1 - e) *ᵥ v) = (1 - e) *ᵥ v := by
-  rw [Matrix.mulVec_mulVec]
-  have h : (1 - e) * (1 - e) = 1 - e := by
-    rw [Matrix.sub_mul, Matrix.one_mul, Matrix.mul_sub, Matrix.mul_one, hee]
-    abel
-  rw [h]
-
 private lemma psuC2dE_hf_Ve_ker {f n : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K)
     {e : Matrix (Fin n) (Fin n) K} (hee : e * e = e) (hde : psuDag h e = e)
     (u v : Fin n → K) :
     psuC2dS_hf h (e *ᵥ u) ((1 - e) *ᵥ v) = 0 := by
-  rw [psuC2dE_hf_dag h e u ((1 - e) *ᵥ v), hde, psuC2dE_e_mulVec_one_sub hee,
-    psuC2dE_hf_zero_right h]
+  rw [psuC2dS_hf_dag h e u ((1 - e) *ᵥ v), hde, gbeAux_e_mulVec_one_sub hee,
+    psuC2dS_hf_zero_right h]
 
 private lemma psuC2dE_hf_ker_Ve {f n : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K)
     {e : Matrix (Fin n) (Fin n) K} (hee : e * e = e) (hde : psuDag h e = e)
     (u v : Fin n → K) :
     psuC2dS_hf h ((1 - e) *ᵥ u) (e *ᵥ v) = 0 := by
-  rw [psuC2dE_hf_dag h (1 - e) u (e *ᵥ v), psuC2dE_dag_one_sub h hde,
-    psuC2dE_one_sub_mulVec_e hee, psuC2dE_hf_zero_right h]
+  rw [psuC2dS_hf_dag h (1 - e) u (e *ᵥ v), psuC2dE_dag_one_sub h hde,
+    psuC2dE_one_sub_mulVec_e hee, psuC2dS_hf_zero_right h]
 
 private lemma psuC2dE_hf_decomp {f n : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K)
     {e : Matrix (Fin n) (Fin n) K} (hee : e * e = e) (hde : psuDag h e = e)
     (u v : Fin n → K) :
     psuC2dS_hf h u v = psuC2dS_hf h (e *ᵥ u) (e *ᵥ v) +
       psuC2dS_hf h ((1 - e) *ᵥ u) ((1 - e) *ᵥ v) := by
-  conv_lhs => rw [← psuC2dE_add_one_sub_mulVec e u, ← psuC2dE_add_one_sub_mulVec e v]
-  rw [psuC2dE_hf_add_left, psuC2dE_hf_add_right, psuC2dE_hf_add_right,
+  conv_lhs => rw [← gbeAux_add_one_sub_mulVec e u, ← gbeAux_add_one_sub_mulVec e v]
+  rw [psuC2dS_hf_add_left, psuC2dS_hf_add_right, psuC2dS_hf_add_right,
     psuC2dE_hf_Ve_ker h hee hde, psuC2dE_hf_ker_Ve h hee hde, add_zero, zero_add]
 
 private lemma psuC2dE_H_zero_left {V : Type} {F : Type} [AddCommGroup V] [Field F]
@@ -960,7 +797,7 @@ private lemma psuC2dE_Hc_mulVec {k : ℕ} {F : Type} [Field F] {τ : F ≃+* F}
   change (fun i => τ ((((A : GL (Fin k) F) : Matrix (Fin k) (Fin k) F) *ᵥ u) i)) ⬝ᵥ
     (((A : GL (Fin k) F) : Matrix (Fin k) (Fin k) F) *ᵥ v) =
     (fun i => τ (u i)) ⬝ᵥ v
-  rw [hstar, psuC2dE_dotProduct_mulVec_mul]
+  rw [hstar, mulVec_dotProduct_eq_dotProduct_transpose]
   congr 1
   rw [Matrix.mulVec_mulVec,
     show ((((A : GL (Fin k) F)) : Matrix (Fin k) (Fin k) F).map τ)ᵀ *
@@ -1064,14 +901,14 @@ private lemma psuC2dE_e_psi_mulVec {n : ℕ} {K : Type} [Field K]
   have hdecomp : (ψ g : Matrix (Fin n) (Fin n) K) *ᵥ u =
       (ψ g : Matrix (Fin n) (Fin n) K) *ᵥ (e *ᵥ u) +
         (ψ g : Matrix (Fin n) (Fin n) K) *ᵥ ((1 - e) *ᵥ u) := by
-    rw [← Matrix.mulVec_add, psuC2dE_add_one_sub_mulVec]
+    rw [← Matrix.mulVec_add, gbeAux_add_one_sub_mulVec]
   calc e *ᵥ ((ψ g : Matrix (Fin n) (Fin n) K) *ᵥ u)
       = e *ᵥ ((ψ g : Matrix (Fin n) (Fin n) K) *ᵥ (e *ᵥ u)) +
           e *ᵥ ((ψ g : Matrix (Fin n) (Fin n) K) *ᵥ ((1 - e) *ᵥ u)) := by
           rw [hdecomp, Matrix.mulVec_add]
     _ = e *ᵥ ((g w : psuC2dS_V e) : Fin n → K) + e *ᵥ ((1 - e) *ᵥ u) := by rw [h1, h2]
     _ = ((g w : psuC2dS_V e) : Fin n → K) + 0 := by
-          rw [psuC2dE_mulVec_eq_of_mem_Ve hee (g w).2, psuC2dE_e_mulVec_one_sub hee]
+          rw [psuC2dS_mulVec_eq_of_mem hee (g w).2, gbeAux_e_mulVec_one_sub hee]
     _ = ((g w : psuC2dS_V e) : Fin n → K) := by rw [add_zero]
 
 private lemma psuC2dE_one_sub_psi_mulVec {n : ℕ} {K : Type} [Field K]
@@ -1092,7 +929,7 @@ private lemma psuC2dE_one_sub_psi_mulVec {n : ℕ} {K : Type} [Field K]
   have hdecomp : (ψ g : Matrix (Fin n) (Fin n) K) *ᵥ u =
       (ψ g : Matrix (Fin n) (Fin n) K) *ᵥ (e *ᵥ u) +
         (ψ g : Matrix (Fin n) (Fin n) K) *ᵥ ((1 - e) *ᵥ u) := by
-    rw [← Matrix.mulVec_add, psuC2dE_add_one_sub_mulVec]
+    rw [← Matrix.mulVec_add, gbeAux_add_one_sub_mulVec]
   calc (1 - e) *ᵥ ((ψ g : Matrix (Fin n) (Fin n) K) *ᵥ u)
       = (1 - e) *ᵥ ((ψ g : Matrix (Fin n) (Fin n) K) *ᵥ (e *ᵥ u)) +
           (1 - e) *ᵥ ((ψ g : Matrix (Fin n) (Fin n) K) *ᵥ ((1 - e) *ᵥ u)) := by
@@ -1101,7 +938,7 @@ private lemma psuC2dE_one_sub_psi_mulVec {n : ℕ} {K : Type} [Field K]
           rw [h1, h2]
     _ = 0 + (1 - e) *ᵥ u := by
           rw [psuC2dE_one_sub_mulVec_eq_zero_of_mem_Ve hee (g w).2,
-            psuC2dE_one_sub_mulVec_one_sub hee]
+            gbeAux_one_sub_mulVec_one_sub hee]
     _ = (1 - e) *ᵥ u := by rw [zero_add]
 
 private lemma psuC2dE_hf_psi_Ve {f n : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K)
@@ -1192,17 +1029,6 @@ private lemma psuC2dE_psi_unitary {f n : ℕ} {K : Type} [Field K]
   intro u v
   exact psuC2dE_psi_hf (K := K) (h := h) (e := e) (F := F) hee hde ψ hψw hψfix g H hg htr u v
 
-private lemma psuC2dE_hom_trivial_of_perfect {G A : Type} [Group G] [CommGroup A]
-    [Group.IsPerfect G] (f : G →* A) : f = 1 := by
-  rw [← MonoidHom.ker_eq_top_iff]
-  apply top_le_iff.mp
-  rw [← Group.IsPerfect.commutator_eq_top (G := G)]
-  change ⁅(⊤ : Subgroup G), (⊤ : Subgroup G)⁆ ≤ f.ker
-  rw [Subgroup.commutator_le]
-  intro a _ b _
-  rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_def, mul_comm (f a) (f b),
-    mul_assoc (f b) (f a) ((f a)⁻¹), mul_inv_cancel (f a), mul_one, mul_inv_cancel (f b)]
-
 private noncomputable def psuC2dE_psiA {n k : ℕ} {K : Type} [Field K]
     {F : Type} [Field F] {τ : F ≃+* F} {V : Type} [AddCommGroup V] [Module F V]
     (b : Module.Basis (Fin k) F V) (ψ : (V ≃ₗ[F] V) →* GL (Fin n) K) :
@@ -1224,7 +1050,7 @@ private lemma psuC2dE_psiA_det {n k : ℕ} {K : Type} [Field K]
     ((psuC2dE_psiA b ψ A : GL (Fin n) K) : Matrix (Fin n) (Fin n) K).det = 1 := by
   have : Group.IsPerfect (SUid τ k) := hperf
   have htriv : Matrix.GeneralLinearGroup.det.comp (psuC2dE_psiA (τ := τ) b ψ) = 1 :=
-    psuC2dE_hom_trivial_of_perfect _
+    pslB2d_hom_trivial_of_perfect _
   have h := congrArg (fun f : SUid τ k →* Kˣ => f A) htriv
   simpa using congrArg Units.val h
 
@@ -1391,20 +1217,6 @@ private lemma psuC2dD_k_ge_two {d k r : ℕ} (hrank : r = d * k) (hr : r ≠ d) 
   have hk1 : k = 1 := by omega
   exact hr (by rw [hrank, hk1, mul_one])
 
-private lemma psuC2dD_SL_isPerfect {k : ℕ} {F : Type} [Field F] [Finite F]
-    (hk : 2 ≤ k) (hbig : 4 ≤ Nat.card F) :
-    Group.IsPerfect (Matrix.SpecialLinearGroup (Fin k) F) := by
-  refine CFSG.LinearGroups.special_linear_isPerfect hk ?_
-  by_cases hk3 : 3 ≤ k
-  · exact Or.inl hk3
-  · right
-    have : Fintype F := Fintype.ofFinite F
-    have h4 : 4 ≤ (Finset.univ : Finset F).card := by
-      rw [Finset.card_univ, ← Nat.card_eq_fintype_card]
-      exact hbig
-    obtain ⟨s, -, hs⟩ := Finset.exists_subset_card_eq (s := Finset.univ) h4
-    exact ⟨s, hs⟩
-
 private lemma psuC2dD_hom_trivial_of_perfect {G M : Type} [Group G] [Group.IsPerfect G]
     [CommGroup M] (f : G →* M) : ∀ g : G, f g = 1 := by
   have h : f = 1 := by
@@ -1452,31 +1264,6 @@ private lemma psuC2dD_SL_to_lin {k : ℕ} {F V : Type} [Field F] [AddCommGroup V
   let iota : Matrix.SpecialLinearGroup (Fin k) F →* (V ≃ₗ[F] V) := conjC.toMonoidHom.comp iotaBar
   exact ⟨iota, conjC.injective.comp hIotaBar⟩
 
-private lemma psuC2dD_B_dag {f n : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
-    {h : UnitaryFieldData 2 f K} {X B : GL (Fin n) K} (S : PSUGraphSetting h n X B) :
-    psuDag h (B : Matrix (Fin n) (Fin n) K) =
-      ((B⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) := by
-  have hB : ((B : Matrix (Fin n) (Fin n) K).map h.bar)ᵀ * psuJ n K *
-      (B : Matrix (Fin n) (Fin n) K) = psuJ n K := (mem_primeFormUnitary).mp S.B_mem
-  have hJinv : (psuJ n K)⁻¹ * psuJ n K = 1 := by
-    rw [psuJ, ← Matrix.coe_units_inv, ← Units.val_mul, inv_mul_cancel, Units.val_one]
-  have hmul : psuDag h (B : Matrix (Fin n) (Fin n) K) * (B : Matrix (Fin n) (Fin n) K) = 1 := by
-    calc psuDag h (B : Matrix (Fin n) (Fin n) K) * (B : Matrix (Fin n) (Fin n) K)
-        = (psuJ n K)⁻¹ * (((B : Matrix (Fin n) (Fin n) K).map h.bar)ᵀ * psuJ n K *
-            (B : Matrix (Fin n) (Fin n) K)) := by
-          rw [psuDag, formAdj]
-          noncomm_ring
-      _ = (psuJ n K)⁻¹ * psuJ n K := by rw [hB]
-      _ = 1 := hJinv
-  calc psuDag h (B : Matrix (Fin n) (Fin n) K)
-      = psuDag h (B : Matrix (Fin n) (Fin n) K) *
-          ((B : Matrix (Fin n) (Fin n) K) *
-            ((B⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K)) := by
-        rw [← Units.val_mul, mul_inv_cancel, Units.val_one, Matrix.mul_one]
-    _ = (psuDag h (B : Matrix (Fin n) (Fin n) K) * (B : Matrix (Fin n) (Fin n) K)) *
-          ((B⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) := by rw [Matrix.mul_assoc]
-    _ = ((B⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) := by rw [hmul, Matrix.one_mul]
-
 private lemma psuC2dD_dag_one_sub {f n : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K)
     (a : Matrix (Fin n) (Fin n) K) :
     psuDag h (1 - a) = 1 - psuDag h a := by
@@ -1517,7 +1304,7 @@ private lemma psuC2dD_dag_comm_B {f n : ℕ} {K : Type} [Field K] [Finite K] [Ch
       (B : Matrix (Fin n) (Fin n) K) * (M : Matrix (Fin n) (Fin n) K)) :
     psuDag h (M : Matrix (Fin n) (Fin n) K) * (B : Matrix (Fin n) (Fin n) K) =
       (B : Matrix (Fin n) (Fin n) K) * psuDag h (M : Matrix (Fin n) (Fin n) K) := by
-  have hBdag := psuC2dD_B_dag S
+  have hBdag := psuC1_dag_B S
   have h1 : psuDag h (M : Matrix (Fin n) (Fin n) K) *
       ((B⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) =
       ((B⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) *
@@ -2570,17 +2357,6 @@ private lemma psuK_psi_mul_eq_one_of_theta_fixed {f n : ℕ} {K : Type} [Field K
   rw [psuTheta_mul, psuTheta_one, hθ] at h1
   exact h1
 
-private lemma psuKg2_perfect_le_commutator {G : Type} [Group G] (H : Subgroup G)
-    [Group.IsPerfect ↥H] : H ≤ ⁅(⊤ : Subgroup G), (⊤ : Subgroup G)⁆ := by
-  have htop : (commutator ↥H) = ⊤ := Group.IsPerfect.commutator_eq_top
-  have hmap : Subgroup.map H.subtype (⊤ : Subgroup ↥H) = H := by
-    ext x
-    simp [Subgroup.mem_map]
-  calc H = Subgroup.map H.subtype (⊤ : Subgroup ↥H) := hmap.symm
-    _ = Subgroup.map H.subtype (commutator ↥H) := by rw [htop]
-    _ = ⁅H, H⁆ := Subgroup.map_subtype_commutator H
-    _ ≤ ⁅(⊤ : Subgroup G), (⊤ : Subgroup G)⁆ := Subgroup.commutator_mono le_top le_top
-
 private noncomputable def psuKg2_slEquiv {k : ℕ} {F : Type} [Field F] {V : Type}
     [AddCommGroup V] [Module F V] (b : Module.Basis (Fin k) F V) :
     Matrix.SpecialLinearGroup (Fin k) F →* (V ≃ₗ[F] V) :=
@@ -2726,32 +2502,6 @@ private lemma psuK_sl_in_commutator {f n : ℕ} {K : Type} [Field K] [Finite K] 
       ((g w : LinearMap.range e.mulVecLin) : Fin n → K)
     rw [psuKg2_x_apply S P hP e he hde ψ hbd.hψe hbd.hψfix hbd.hψw x hx (ι s) w, hs']
 
-private lemma psuKg3_comm_alg {n : ℕ} {K : Type} [Field K] {B : GL (Fin n) K}
-    (x : GL (Fin n) K)
-    (hxB : (x : Matrix (Fin n) (Fin n) K) * (B : Matrix (Fin n) (Fin n) K) =
-      (B : Matrix (Fin n) (Fin n) K) * (x : Matrix (Fin n) (Fin n) K)) :
-    ∀ a ∈ psuAlg B, (x : Matrix (Fin n) (Fin n) K) * a =
-      a * (x : Matrix (Fin n) (Fin n) K) := by
-  intro a ha
-  refine Algebra.adjoin_induction (p := fun a _ =>
-    (x : Matrix (Fin n) (Fin n) K) * a = a * (x : Matrix (Fin n) (Fin n) K)) ?_ ?_ ?_ ?_ ha
-  · rintro y ⟨u, hu, rfl⟩
-    rw [Set.mem_singleton_iff] at hu
-    subst hu
-    exact hxB
-  · intro r
-    rw [Algebra.algebraMap_eq_smul_one, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one,
-      Matrix.one_mul]
-  · intro a b _ _ ha hb
-    rw [mul_add, add_mul, ha, hb]
-  · intro a b _ _ ha hb
-    calc (x : Matrix (Fin n) (Fin n) K) * (a * b)
-        = ((x : Matrix (Fin n) (Fin n) K) * a) * b := by rw [mul_assoc]
-      _ = (a * (x : Matrix (Fin n) (Fin n) K)) * b := by rw [ha]
-      _ = a * ((x : Matrix (Fin n) (Fin n) K) * b) := by rw [mul_assoc]
-      _ = a * (b * (x : Matrix (Fin n) (Fin n) K)) := by rw [hb]
-      _ = (a * b) * (x : Matrix (Fin n) (Fin n) K) := by rw [mul_assoc]
-
 private lemma psuKg3_hf_unitary {f n : ℕ} {K : Type} [Field K]
     {h : UnitaryFieldData 2 f K} (x : GL (Fin n) K) (hxU : x ∈ AutPSU.XJ h n)
     (u v : Fin n → K) :
@@ -2773,7 +2523,7 @@ private lemma psuKg3_hf_unitary {f n : ℕ} {K : Type} [Field K]
     _ = (fun i => h.bar (u i)) ⬝ᵥ
           (((x : Matrix (Fin n) (Fin n) K).map h.bar)ᵀ *ᵥ
             (psuJ n K *ᵥ ((x : Matrix (Fin n) (Fin n) K) *ᵥ v))) :=
-        psuC2dS_mulVec_dot _ _ _
+        mulVec_dotProduct_eq_dotProduct_transpose _ _ _
     _ = (fun i => h.bar (u i)) ⬝ᵥ
           ((((x : Matrix (Fin n) (Fin n) K).map h.bar)ᵀ * psuJ n K *
             (x : Matrix (Fin n) (Fin n) K)) *ᵥ v) := by
@@ -2924,11 +2674,11 @@ private lemma psuKg3_eq_one_selfdual {n : ℕ} {K : Type} [Field K]
     rw [Matrix.mulVec_mulVec, hxfix]
   calc (x : Matrix (Fin n) (Fin n) K) *ᵥ v
       = (x : Matrix (Fin n) (Fin n) K) *ᵥ (e *ᵥ v + (1 - e) *ᵥ v) := by
-        rw [psuC2dS_add_one_sub]
+        rw [gbeAux_add_one_sub_mulVec]
     _ = (x : Matrix (Fin n) (Fin n) K) *ᵥ (e *ᵥ v) +
         (x : Matrix (Fin n) (Fin n) K) *ᵥ ((1 - e) *ᵥ v) := by rw [Matrix.mulVec_add]
     _ = e *ᵥ v + (1 - e) *ᵥ v := by rw [h1, h2]
-    _ = v := psuC2dS_add_one_sub e v
+    _ = v := gbeAux_add_one_sub_mulVec e v
     _ = (1 : Matrix (Fin n) (Fin n) K) *ᵥ v := by rw [Matrix.one_mulVec]
 
 private lemma psuKg3_eq_one_dual {f n : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
@@ -3041,35 +2791,6 @@ private lemma psuKg3_eq_one_of_restrict_trivial {f n : ℕ} {K : Type} [Field K]
     exact Units.ext (psuKg3_eq_one_dual S P hP he ((x : AutPSU.XJ h n) : GL (Fin n) K)
       (x : AutPSU.XJ h n).2 hde hxcde hfix' hxe)
 
-private lemma psuKg3_gl_solvable_one {F V : Type} [Field F] [AddCommGroup V] [Module F V]
-    [FiniteDimensional F V] (h : Module.finrank F V = 1) :
-    Group.IsSolvable (V ≃ₗ[F] V) := by
-  apply Group.isSolvable_of_comm
-  intro f g
-  apply LinearEquiv.ext
-  intro x
-  by_cases hx : x = 0
-  · simp [hx]
-  · have hspan : Submodule.span F {x} = ⊤ := by
-      apply Submodule.eq_top_of_finrank_eq
-      rw [finrank_span_singleton hx, h]
-    have hgx : g x ∈ Submodule.span F {x} := by rw [hspan]; trivial
-    have hfx : f x ∈ Submodule.span F {x} := by rw [hspan]; trivial
-    obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp hgx
-    obtain ⟨d, hd⟩ := Submodule.mem_span_singleton.mp hfx
-    have hc' : g x = c • x := hc.symm
-    have hd' : f x = d • x := hd.symm
-    show f (g x) = g (f x)
-    calc f (g x) = f (c • x) := by rw [hc']
-      _ = c • f x := by rw [map_smul]
-      _ = c • (d • x) := by rw [hd']
-      _ = (c * d) • x := by rw [smul_smul]
-      _ = (d * c) • x := by rw [mul_comm]
-      _ = d • (c • x) := by rw [smul_smul]
-      _ = d • g x := by rw [hc']
-      _ = g (d • x) := by rw [map_smul]
-      _ = g (f x) := by rw [hd']
-
 private lemma psuK_solvable_of_finrank_one {f n : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
     {h : UnitaryFieldData 2 f K} {X B : GL (Fin n) K} (S : PSUGraphSetting h n X B)
     (P : Finset (Matrix (Fin n) (Fin n) K)) (hP : PrimFamily (psuAlg B) P)
@@ -3130,19 +2851,6 @@ private lemma psuK_solvable_of_finrank_one {f n : ℕ} {K : Type} [Field K] [Fin
     psuKg3_gl_solvable_one hk
   exact Group.isSolvable_of_isSolvable_injective hρinj
 
-private lemma psuCKU_alg_comm {n : ℕ} {K : Type} [Field K] (B : GL (Fin n) K) :
-    ∀ a ∈ psuAlg B, ∀ b ∈ psuAlg B, a * b = b * a := by
-  intro a ha b hb
-  have hcommP : (Units.val '' ({B} : Set (GL (Fin n) K)) :
-      Set (Matrix (Fin n) (Fin n) K)).Pairwise Commute := by
-    rintro x ⟨s, hs, rfl⟩ y ⟨t, ht, rfl⟩ _
-    rw [Set.mem_singleton_iff] at hs ht
-    subst hs
-    subst ht
-    exact Commute.refl _
-  have : IsMulCommutative (psuAlg B) := Algebra.isMulCommutative_adjoin K hcommP
-  exact Subtype.ext_iff.mp (mul_comm' (⟨a, ha⟩ : psuAlg B) (⟨b, hb⟩ : psuAlg B))
-
 private lemma psuCKU_comm_of_centralizes {n : ℕ} {K : Type} [Field K] {B : GL (Fin n) K}
     {z : Matrix (Fin n) (Fin n) K}
     (hz : (B : Matrix (Fin n) (Fin n) K) * z = z * (B : Matrix (Fin n) (Fin n) K)) :
@@ -3161,20 +2869,6 @@ private lemma psuCKU_comm_of_centralizes {n : ℕ} {K : Type} [Field K] {B : GL 
   · intro x y hx hy hpx hpy
     rw [← Matrix.mul_assoc z x y, hpx, Matrix.mul_assoc x z y, hpy,
       ← Matrix.mul_assoc x y z]
-
-private lemma psuCKU_star_mem_of_primFamily {f n : ℕ} {K : Type} [Field K] [Finite K]
-    [CharP K 2] {h : UnitaryFieldData 2 f K} {X B : GL (Fin n) K}
-    (S : PSUGraphSetting h n X B) (P : Finset (Matrix (Fin n) (Fin n) K))
-    (hP : PrimFamily (psuAlg B) P) :
-    ∀ e ∈ P, psuDag h e ∈ P ∧ psuPsi h X e ∈ P := by
-  intro e he
-  refine ⟨?_, ?_⟩
-  · exact primFamily_map_mem hP (psuDag h) (psuDag_add h) (psuDag_mul h)
-      (fun a ha => (psuGraph_star_mem S a ha).1) (fun a _ => psuDag_dag h a)
-      (psuCKU_alg_comm B) e he
-  · exact primFamily_map_mem hP (psuPsi h X) (psuPsi_add h X) (psuPsi_mul h X)
-      (fun a ha => (psuGraph_star_mem S a ha).2)
-      (fun a _ => psuPsi_psi h X S.X_mem S.X_sq a) (psuCKU_alg_comm B) e he
 
 private lemma psuCKU_orbitIdem_mem {f n : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
     {h : UnitaryFieldData 2 f K} {X B : GL (Fin n) K} (S : PSUGraphSetting h n X B)
@@ -3379,7 +3073,7 @@ private theorem psuCK_kind_unstable_commutator {f n : ℕ} {K : Type} [Field K] 
   have hzero := psuCKU_orbitIdem_mul_theta_eq_zero S P hP e he hk
   exact psuCKU_eq_one_of hθ hmem.2 hcomm hzero
 
-private theorem psuCK_kind_unstable_core {f n : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
+public theorem psuCK_kind_unstable_core {f n : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
     {h : UnitaryFieldData 2 f K} {X B : GL (Fin n) K} (S : PSUGraphSetting h n X B)
     (P : Finset (Matrix (Fin n) (Fin n) K)) (hP : PrimFamily (psuAlg B) P)
     (e : Matrix (Fin n) (Fin n) K) (he : e ∈ P)
@@ -3423,7 +3117,7 @@ private lemma psuCDg1_exists_dual_eq_zero_ne {F V : Type} [Field F]
     refine ⟨b.repr z j / b.repr v j, ?_⟩
     apply b.repr.injective
     ext p
-    simp only [map_smul, Finsupp.smul_apply, smul_eq_mul]
+    simp only [map_smul, smul_apply, smul_eq_mul]
     have hp : b.repr v j * b.repr z p = b.repr v p * b.repr z j := sub_eq_zero.mp (h p)
     rw [div_mul_eq_mul_div, div_eq_iff hj, mul_comm (b.repr z j) (b.repr v p),
       mul_comm (b.repr z p) (b.repr v j)]
@@ -3622,11 +3316,6 @@ private lemma psuCKD_eq_zero_of_smul_mem {F V : Type} [Field F]
     exact hs0
   · rw [hlam x, hlam0, zero_smul]
 
-private lemma psuCDg2_inv_mul_self {n : ℕ} {K : Type} [Field K] (X : GL (Fin n) K) :
-    ((X⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) * (X : Matrix (Fin n) (Fin n) K) = 1 := by
-  rw [← Units.val_mul]
-  simp
-
 private lemma psuCDg2_theta_mul_X {f n : ℕ} {K : Type} [Field K]
     (h : UnitaryFieldData 2 f K) (X : GL (Fin n) K) (a : Matrix (Fin n) (Fin n) K) :
     psuTheta h X a * (X : Matrix (Fin n) (Fin n) K) =
@@ -3767,7 +3456,7 @@ private lemma psuCKD_theta_ringEquiv {f n : ℕ} {K : Type} [Field K] [Finite K]
       simp [psuTheta]
     rw [psuTheta_mul, hθe] at h1
     exact (hker ⟨psuTheta h X (a : Matrix (Fin n) (Fin n) K), hθmem a⟩).mpr h1
-  obtain ⟨φ, hφ⟩ := psuC2dS_factor π.toRingHom hπ ρ hkerρ
+  obtain ⟨φ, hφ⟩ := tck_factor π.toRingHom hπ ρ hkerρ
   have hφ' : ∀ a : psuAlg B, φ (π a) =
       π ⟨psuTheta h X (a : Matrix (Fin n) (Fin n) K), hθmem a⟩ := fun a => hφ a
   have hφφa : ∀ a : psuAlg B, φ (φ (π a)) = π a := by
@@ -3961,10 +3650,6 @@ private lemma psuCKCg1_M_formAdj {f n : ℕ} {K : Type} [Field K]
     psuPsi h X a = formAdj (RingHom.id K) (psuCKCg1_M X) a := by
   simpa [psuCKCg1_M] using (psuPsi_eq_adjoint h X hX hXs a).2
 
-private lemma psuCKCg1_dotProduct_smul {n : ℕ} {K : Type} [Field K] (c : K) (u w : Fin n → K) :
-    u ⬝ᵥ (c • w) = c * (u ⬝ᵥ w) := by
-  rw [dotProduct_comm u (c • w), smul_dotProduct, dotProduct_comm w u, smul_eq_mul]
-
 private lemma psuCKCg1_b_addL {n : ℕ} {K : Type} [Field K] (X : GL (Fin n) K)
     (x y z : Fin n → K) : psuCKC_b X (x + y) z = psuCKC_b X x z + psuCKC_b X y z := by
   unfold psuCKC_b
@@ -3978,7 +3663,7 @@ private lemma psuCKCg1_b_addR {n : ℕ} {K : Type} [Field K] (X : GL (Fin n) K)
 private lemma psuCKCg1_b_smulR {n : ℕ} {K : Type} [Field K] (X : GL (Fin n) K)
     (c : K) (x y : Fin n → K) : psuCKC_b X x (c • y) = c * psuCKC_b X x y := by
   unfold psuCKC_b
-  rw [Matrix.mulVec_smul, psuCKCg1_dotProduct_smul]
+  rw [Matrix.mulVec_smul, pslBTg4_dotProduct_smul]
 
 private lemma psuCKCg1_b_symm {n : ℕ} {K : Type} [Field K] (X : GL (Fin n) K)
     (hsymm : (psuCKCg1_M X)ᵀ = psuCKCg1_M X) (x y : Fin n → K) :
@@ -4146,12 +3831,12 @@ private lemma psuCKCg1_tau {f n : ℕ} {K : Type} [Field K] [Finite K] [CharP K 
       rw [hae, hpsi0]
     rw [psuPsi_mul, hψ] at h1
     have h2 : psuPsi h X (a : Matrix (Fin n) (Fin n) K) * e = 0 := by
-      rw [psuC2dS_comm B (psuPsi h X (a : Matrix (Fin n) (Fin n) K))
+      rw [psuCPF_comm B (psuPsi h X (a : Matrix (Fin n) (Fin n) K))
         (psuGraph_star_mem S a a.2).2 e he]
       exact h1
     exact (hker ⟨psuPsi h X (a : Matrix (Fin n) (Fin n) K),
       (psuGraph_star_mem S a a.2).2⟩).mpr h2
-  obtain ⟨φ, hφ⟩ := psuC2dS_factor π.toRingHom hπ ρ hkerρ
+  obtain ⟨φ, hφ⟩ := tck_factor π.toRingHom hπ ρ hkerρ
   have hφ' : ∀ a : psuAlg B, φ (π a) =
       π ⟨psuPsi h X (a : Matrix (Fin n) (Fin n) K),
         (psuGraph_star_mem S a a.2).2⟩ := fun a => hφ a
@@ -4231,44 +3916,6 @@ private lemma psuCKCg1_trace_form {f n : ℕ} {K : Type} [Field K] [Finite K] [C
     (hKnd := fun x hx => psuCKCg1_b_nd S.X_mem S.X_sq hee hψ x hx)
     (hKF := hKF)
 
-private lemma psuCKCg1_trace_ext {K F : Type} [Field K] [Field F] [Algebra K F]
-    [FiniteDimensional K F] [Algebra.IsSeparable K F] {z z' : F}
-    (h : ∀ c : F, Algebra.trace K F (c * z) = Algebra.trace K F (c * z')) : z = z' := by
-  have hzero : ∀ c : F, Algebra.trace K F (c * (z - z')) = 0 := by
-    intro c
-    rw [mul_sub, map_sub, h c, sub_self]
-  have hz : z - z' = 0 := by
-    let D : F ≃ₗ[K] Module.Dual K F :=
-      (Algebra.traceForm K F).toDual (traceForm_nondegenerate K F)
-    have hD : D (z - z') = 0 := by
-      ext c
-      rw [LinearMap.BilinForm.toDual_def, Algebra.traceForm_apply, mul_comm]
-      exact hzero c
-    exact D.injective (by rw [hD, map_zero])
-  exact sub_eq_zero.mp hz
-
-private lemma psuCKCg1_H_preserved {K F V : Type} [Field K] [Field F] [Algebra K F]
-    [FiniteDimensional K F] [Algebra.IsSeparable K F] [AddCommGroup V] [Module F V]
-    (τ : F ≃+* F) (hK : V → V → K) (H : V → V → F)
-    (htrace : ∀ x y, hK x y = Algebra.trace K F (H x y))
-    (hHsmulL : ∀ (a : F) x y, H (a • x) y = τ a * H x y)
-    (hHsmulR : ∀ (a : F) x y, H x (a • y) = a * H x y)
-    (hKF : ∀ (a : F) x y, hK (a • x) y = hK x (τ a • y))
-    (g : V ≃ₗ[F] V) (hpres : ∀ x y, hK (g x) (g y) = hK x y) :
-    ∀ x y, H (g x) (g y) = H x y := by
-  intro x y
-  apply psuCKCg1_trace_ext (K := K) (F := F)
-  intro c
-  obtain ⟨a, rfl⟩ := τ.surjective c
-  calc Algebra.trace K F (τ a * H (g x) (g y))
-      = Algebra.trace K F (H (a • g x) (g y)) := by rw [hHsmulL]
-    _ = hK (a • g x) (g y) := (htrace (a • g x) (g y)).symm
-    _ = hK (g (a • x)) (g y) := by rw [map_smul]
-    _ = hK (a • x) y := hpres (a • x) y
-    _ = hK x (τ a • y) := hKF a x y
-    _ = Algebra.trace K F (H x (τ a • y)) := htrace x (τ a • y)
-    _ = Algebra.trace K F (τ a * H x y) := by rw [hHsmulR]
-
 private lemma psuCKCg1_isometry {f n : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
     {h : UnitaryFieldData 2 f K} {X B : GL (Fin n) K} (S : PSUGraphSetting h n X B)
     (P : Finset (Matrix (Fin n) (Fin n) K)) (hP : PrimFamily (psuAlg B) P)
@@ -4311,7 +3958,7 @@ private lemma psuCKCg1_isometry {f n : ℕ} {K : Type} [Field K] [Finite K] [Cha
     intro x y
     rw [← hy0act x, ← hy0act y]
     rw [psuCKCg1_b_adj S.X_mem S.X_sq, Matrix.mulVec_mulVec, hpsiy, Matrix.one_mulVec]
-  exact fun x y => psuCKCg1_H_preserved τ
+  exact fun x y => pslBTg4_H_preserved τ
     (fun x y : LinearMap.range e.mulVecLin => psuCKC_b X (x : Fin n → K) (y : Fin n → K))
     H htrace hHsmulL hHsmulR hKF t hpres x y
 
@@ -4373,7 +4020,7 @@ private lemma psuCKCg2_psi_mul_e {f n : ℕ} {K : Type} [Field K] [Finite K] [Ch
     psuPsi h X ((a : Matrix (Fin n) (Fin n) K) * e) =
       psuPsi h X (a : Matrix (Fin n) (Fin n) K) * e := by
   rw [psuPsi_mul h X (a : Matrix (Fin n) (Fin n) K) e, hψ]
-  exact psuC2dS_comm B e heA (psuPsi h X (a : Matrix (Fin n) (Fin n) K))
+  exact psuCPF_comm B e heA (psuPsi h X (a : Matrix (Fin n) (Fin n) K))
     (psuGraph_star_mem S a a.2).2
 
 private lemma psuCKC_tau_ne {f n : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
@@ -4538,27 +4185,6 @@ private theorem psuCK_kind_C1_core {f n : ℕ} {K : Type} [Field K] [Finite K] [
   · exact absurd (psuK_solvable_of_finrank_one S P hP e he π ψ hbd hk1) hns
   · exact psuCKC_kind2_rank S P hP e he hne hψ htriv π ψ hbd hk1
 
-private lemma psuCKAsg1_isCyclic_ringAut (F : Type) [Field F] [Finite F] :
-    IsCyclic (F ≃+* F) := by
-  let : Fintype F := Fintype.ofFinite F
-  obtain ⟨p, hpchar, n, hp, _hcard⟩ := FiniteField.card' F
-  let : Fact p.Prime := ⟨hp⟩
-  let : CharP F p := hpchar
-  let : Algebra (ZMod p) F := ZMod.algebra F p
-  let e : (F ≃+* F) ≃* (F ≃ₐ[ZMod p] F) := {
-    toFun := fun σ =>
-      AlgEquiv.ofRingEquiv (f := σ) (by
-        intro x
-        have h :
-            (σ.toRingHom.comp (algebraMap (ZMod p) F) : ZMod p →+* F) =
-              algebraMap (ZMod p) F := RingHom.ext_zmod _ _
-        exact DFunLike.congr_fun h x)
-    invFun := fun σ => σ.toRingEquiv
-    left_inv := by intro σ; ext x; rfl
-    right_inv := by intro σ; ext x; rfl
-    map_mul' := by intro σ τ; ext x; rfl }
-  exact e.isCyclic.mpr inferInstance
-
 private lemma psuCKAs_involutions_eq {F : Type} [Field F] [Finite F]
     (α β : F ≃+* F) (hα : ∀ x, α (α x) = x) (hβ : ∀ x, β (β x) = x)
     (hαne : ∃ x, α x ≠ x) (hβne : ∃ x, β x ≠ x) : α = β := by
@@ -4567,7 +4193,7 @@ private lemma psuCKAs_involutions_eq {F : Type} [Field F] [Finite F]
   have : Finite (F ≃+* F) :=
     Finite.of_injective (fun σ : F ≃+* F => (σ : F → F)) DFunLike.coe_injective
   have : Fintype (F ≃+* F) := Fintype.ofFinite _
-  have : IsCyclic (F ≃+* F) := psuCKAsg1_isCyclic_ringAut F
+  have : IsCyclic (F ≃+* F) := isCyclic_ringEquiv F
   have hα2 : α ^ 2 = 1 := by
     rw [pow_two]
     ext x
@@ -4744,7 +4370,7 @@ private lemma psuCKAs_thetaBar {f n : ℕ} {K : Type} [Field K] [Finite K] [Char
     rw [psuTheta_mul, hθe] at h1
     exact (hker ⟨psuTheta h X (a : Matrix (Fin n) (Fin n) K),
       psuCKAs_theta_mem_alg (a := (a : Matrix (Fin n) (Fin n) K)) S a.2⟩).mpr h1
-  obtain ⟨φ, hφ⟩ := psuC2dS_factor π.toRingHom hπ ρ hkerρ
+  obtain ⟨φ, hφ⟩ := tck_factor π.toRingHom hπ ρ hkerρ
   have hφ' : ∀ a : psuAlg B, φ (π a) =
       π ⟨psuTheta h X (a : Matrix (Fin n) (Fin n) K),
         psuCKAs_theta_mem_alg (a := (a : Matrix (Fin n) (Fin n) K)) S a.2⟩ :=
@@ -4887,16 +4513,6 @@ private lemma psuCKAsg3_map_mulVec {k : ℕ} {F : Type} [Field F] (τ : F →+* 
   ext i
   simp only [Matrix.mulVec, dotProduct, Matrix.map_apply, map_sum, map_mul]
 
-private lemma psuCKAsg3_perfect_le_commutator {G : Type} [Group G] (H : Subgroup G)
-    [Group.IsPerfect ↥H] : H ≤ ⁅(⊤ : Subgroup G), (⊤ : Subgroup G)⁆ := by
-  have htop : commutator ↥H = ⊤ := Group.IsPerfect.commutator_eq_top
-  have hmap : Subgroup.map H.subtype (⊤ : Subgroup ↥H) = H := by
-    ext x; simp [Subgroup.mem_map]
-  calc H = Subgroup.map H.subtype (⊤ : Subgroup ↥H) := hmap.symm
-    _ = Subgroup.map H.subtype (commutator ↥H) := by rw [htop]
-    _ = ⁅H, H⁆ := Subgroup.map_subtype_commutator H
-    _ ≤ ⁅(⊤ : Subgroup G), (⊤ : Subgroup G)⁆ := Subgroup.commutator_mono le_top le_top
-
 private lemma psuCKAsg3_permMatrix_mem {k : ℕ} {F : Type} [Field F] [CharP F 2]
     (τ : F ≃+* F) (ρ : Equiv.Perm (Fin k)) :
     ∃ A : SUid τ k, ((A : GL (Fin k) F) : Matrix (Fin k) (Fin k) F) = ρ.permMatrix F := by
@@ -4991,7 +4607,7 @@ private lemma psuCKAs_comm_gA {f n : ℕ} {K : Type} [Field K] [Finite K] [CharP
     psuC2dE_phi hee hde ψ hψw hψfix hψB τ H hHaddL hHaddR hHsmulL hHsmulR htr k b hb hperf
   have : Group.IsPerfect ↥φ.range := Group.IsPerfect.range φ
   have hle : φ.range ≤ ⁅(⊤ : Subgroup ↥(psuBlock h B e)), ⊤⁆ :=
-    psuCKAsg3_perfect_le_commutator φ.range
+    psuKg2_perfect_le_commutator φ.range
   have hmemCom : φ A ∈ ⁅(⊤ : Subgroup ↥(psuBlock h B e)), ⊤⁆ := hle ⟨A, rfl⟩
   have hmemXJ : (((φ A : ↥(psuBlock h B e)) : AutPSU.XJ h n)) ∈
       ⁅psuBlock h B e, psuBlock h B e⁆ := by
@@ -5342,32 +4958,6 @@ private lemma psuCKAg1_hfK_nondegenerate {f n : ℕ} {K : Type} [Field K] [Finit
       psuC2dS_hf_herm h (x : Fin n → K) (y : Fin n → K)
     rw [h2, h1, map_zero]
 
-private lemma psuCKAg1_comm_alg {n : ℕ} {K : Type} [Field K] {B : GL (Fin n) K}
-    (x : GL (Fin n) K)
-    (hxB : (x : Matrix (Fin n) (Fin n) K) * (B : Matrix (Fin n) (Fin n) K) =
-      (B : Matrix (Fin n) (Fin n) K) * (x : Matrix (Fin n) (Fin n) K)) :
-    ∀ a ∈ psuAlg B, (x : Matrix (Fin n) (Fin n) K) * a =
-      a * (x : Matrix (Fin n) (Fin n) K) := by
-  intro a ha
-  refine Algebra.adjoin_induction (p := fun a _ =>
-    (x : Matrix (Fin n) (Fin n) K) * a = a * (x : Matrix (Fin n) (Fin n) K)) ?_ ?_ ?_ ?_ ha
-  · rintro y ⟨u, hu, rfl⟩
-    rw [Set.mem_singleton_iff] at hu
-    subst hu
-    exact hxB
-  · intro r
-    rw [Algebra.algebraMap_eq_smul_one, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one,
-      Matrix.one_mul]
-  · intro a b _ _ ha hb
-    rw [mul_add, add_mul, ha, hb]
-  · intro a b _ _ ha hb
-    calc (x : Matrix (Fin n) (Fin n) K) * (a * b)
-        = ((x : Matrix (Fin n) (Fin n) K) * a) * b := by rw [mul_assoc]
-      _ = (a * (x : Matrix (Fin n) (Fin n) K)) * b := by rw [ha]
-      _ = a * ((x : Matrix (Fin n) (Fin n) K) * b) := by rw [mul_assoc]
-      _ = a * (b * (x : Matrix (Fin n) (Fin n) K)) := by rw [hb]
-      _ = (a * b) * (x : Matrix (Fin n) (Fin n) K) := by rw [mul_assoc]
-
 private noncomputable def psuCKAg1_resLin {n : ℕ} {K : Type} [Field K]
     {e : Matrix (Fin n) (Fin n) K} (x : GL (Fin n) K)
     (hxe : (x : Matrix (Fin n) (Fin n) K) * e = e * (x : Matrix (Fin n) (Fin n) K)) :
@@ -5403,7 +4993,7 @@ private noncomputable def psuCKAg1_res {f n : ℕ} {K : Type} [Field K]
     simpa using congrArg (fun u : GL (Fin n) K => (u : Matrix (Fin n) (Fin n) K)) h
   have hxe : (((x : AutPSU.XJ h n) : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) * e =
       e * (((x : AutPSU.XJ h n) : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) :=
-    psuCKAg1_comm_alg ((x : AutPSU.XJ h n) : GL (Fin n) K) hxB e heA
+    psuKg3_comm_alg ((x : AutPSU.XJ h n) : GL (Fin n) K) hxB e heA
   have hxinv : (((x⁻¹ : AutPSU.XJ h n) : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) *
       (((x : AutPSU.XJ h n) : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) = 1 := by
     rw [← Units.val_mul]; simp
@@ -5909,7 +5499,7 @@ private lemma psuCKA_small_k_two_Q_two_solvable {f n : ℕ} {K : Type} [Field K]
   obtain ⟨hf1, hd1, hcardK, hcardF⟩ := psuCKAg1_Q2_facts S P hP e he π ψ hbd hQ
   have heA : e ∈ psuAlg B := ((hP.1 e).1 he).1
   have hrank : Module.finrank K (LinearMap.range e.mulVecLin) = 2 := by
-    rw [← show Matrix.rank e = Module.finrank K (LinearMap.range e.mulVecLin) from rfl,
+    rw [← show Matrix.rank e = Module.finrank K (LinearMap.range e.mulVecLin) from (Matrix.finrank_range_mulVecLin e).symm,
       hbd.hrank, hbd.hdim, hd1, one_mul, hk]
   have : Group.IsSolvable
       ↥(CFSG.ComponentClassification.CatalogueBUnitaryIsometry.isometryGroup
@@ -6166,11 +5756,11 @@ private lemma psuCKAg2_form_sep {f n : ℕ} {K : Type} [Field K]
       _ = psuC2dS_hf h (u : Fin n → K) (psuDag h e *ᵥ ((1 - e) *ᵥ v)) :=
             psuC2dS_hf_dag h e (u : Fin n → K) ((1 - e) *ᵥ v)
       _ = psuC2dS_hf h (u : Fin n → K) (e *ᵥ ((1 - e) *ᵥ v)) := by rw [hde]
-      _ = psuC2dS_hf h (u : Fin n → K) 0 := by rw [psuC2dS_e_mul_one_sub hee v]
+      _ = psuC2dS_hf h (u : Fin n → K) 0 := by rw [gbeAux_e_mulVec_one_sub hee v]
       _ = 0 := psuC2dS_hf_zero_right h (u : Fin n → K)
   calc psuC2dS_hf h (u : Fin n → K) v
       = psuC2dS_hf h (u : Fin n → K) (e *ᵥ v + (1 - e) *ᵥ v) := by
-          rw [psuC2dS_add_one_sub]
+          rw [gbeAux_add_one_sub_mulVec]
     _ = psuC2dS_hf h (u : Fin n → K) (e *ᵥ v) +
           psuC2dS_hf h (u : Fin n → K) ((1 - e) *ᵥ v) :=
           psuC2dS_hf_add_right h _ _ _
@@ -6231,22 +5821,11 @@ private lemma psuCKAg2_embed_injective {f n : ℕ} {K : Type} [Field K] [Finite 
   apply Units.ext
   apply Matrix.ext_iff_mulVec.mpr
   intro v
-  rw [← psuC2dS_add_one_sub e v, Matrix.mulVec_add, Matrix.mulVec_add]
+  rw [← gbeAux_add_one_sub_mulVec e v, Matrix.mulVec_add, Matrix.mulVec_add]
   congr 1
   · exact hxv ⟨e *ᵥ v, ⟨v, Matrix.mulVecLin_apply e v⟩⟩
   · rw [Matrix.mulVec_mulVec, psuCKAg2_fixes e hde x,
       Matrix.mulVec_mulVec, psuCKAg2_fixes e hde y]
-
-private theorem psuCKAg2_card_primeFactors_two_three (a b : ℕ) (ha : a ≠ 0) (hb : b ≠ 0) :
-    (2 ^ a * 3 ^ b).primeFactors.card ≤ 2 := by
-  rw [Nat.primeFactors_mul (by positivity) (by positivity),
-    Nat.primeFactors_prime_pow ha Nat.prime_two, Nat.primeFactors_prime_pow hb Nat.prime_three]
-  exact (Finset.card_union_le _ _).trans (by simp)
-
-private theorem psuCKAg2_isSolvable_of_card_two_three {G : Type*} [Group G] [Finite G] {a b : ℕ}
-    (ha : a ≠ 0) (hb : b ≠ 0) (h : Nat.card G = 2 ^ a * 3 ^ b) : Group.IsSolvable G :=
-  isSolvable_of_card_primeFactors_le_two
-    (h ▸ psuCKAg2_card_primeFactors_two_three a b ha hb)
 
 private lemma psuCKAg2_card {n : ℕ} {K : Type} [Field K]
     {h : UnitaryFieldData 2 1 K} (e : Matrix (Fin n) (Fin n) K)
@@ -6299,7 +5878,7 @@ private lemma psuCKA_small_k_three_Q_two_solvable {f n : ℕ} {K : Type} [Field 
     rw [hdimKF, hk, one_mul] at h
     omega
   have : Group.IsSolvable ↥(sesqUnitaryGroup (psuCKAg2_form h e)) :=
-    psuCKAg2_isSolvable_of_card_two_three (a := 3) (b := 4) (by norm_num) (by norm_num)
+    HardMathSupport.Solomon.Coordinator.LieComp.isSolvable_of_card_two_three (a := 3) (b := 4) (by norm_num) (by norm_num)
       (by rw [psuCKAg2_card e hee hde hdim]; norm_num)
   exact Group.isSolvable_of_isSolvable_injective (f := psuCKAg2_embed h P hP e he)
     (psuCKAg2_embed_injective h P hP e he hde)
@@ -6455,14 +6034,6 @@ private lemma psuCT_kind_zero_facts {f n : ℕ} {K : Type} [Field K]
     rw [ite_eq_left hde, ite_eq_right hψ] at hk
     omega
   exact ⟨hde, hψ⟩
-
-theorem psuGraph_kind_unstable {f n : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
-    {h : UnitaryFieldData 2 f K} {X B : GL (Fin n) K} (S : PSUGraphSetting h n X B)
-    (P : Finset (Matrix (Fin n) (Fin n) K)) (hP : PrimFamily (psuAlg B) P)
-    (e : Matrix (Fin n) (Fin n) K) (he : e ∈ P)
-    (hk : psuKind h X B e = 1 ∨ psuKind h X B e = 5) :
-    Group.IsSolvable ↥(psuBlock h B e) := by
-  exact psuCK_kind_unstable_core S P hP e he hk
 
 theorem psuGraph_kind_D {f n : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
     {h : UnitaryFieldData 2 f K} {X B : GL (Fin n) K} (S : PSUGraphSetting h n X B)

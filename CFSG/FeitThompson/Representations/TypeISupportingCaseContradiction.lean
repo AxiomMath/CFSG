@@ -32,6 +32,11 @@ import CFSG.FeitThompson.Representations.AlgebraicIntegersRing
 import CFSG.FeitThompson.Representations.CyclicTIIsometryExistence
 import CFSG.FeitThompson.Representations.SchurLemmaIntertwiningMaps
 import CFSG.FeitThompson.Representations.TypeVTwoFamilyCoherenceJoining
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.FeitThompson.Statements.SignalizerTypeStatements_4
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_2
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -254,7 +259,7 @@ theorem add_one_le_relIndex_commutator_hallCoreOf
     intro d hd hd1
     refine (inf_centralizer_singleton_subgroupOf_eq_bot_iff hKM d).2 ?_
     have h := hD₀free (d : G) (Subgroup.mem_subgroupOf.1 hd) (fun h => hd1 (Subtype.ext h))
-    rwa [centralizerIn_eq, centralizer_coe_zpowers] at h
+    rwa [centralizerIn_eq, centralizer_zpowers_om] at h
   have hpKM : ¬ p ∣ Nat.card ↥((hallCoreOf M).subgroupOf M) := by
     rwa [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hKM).toEquiv]
   obtain ⟨S⟩ : Nonempty (Sylow p ↥M) := inferInstance
@@ -367,7 +372,7 @@ theorem FPF_type_i_supporting_case_contradiction
     Nat.card_pos Nat.card_pos Nat.card_pos Nat.card_pos hbk hE3 hmkh hu hv huv
   have hrel : Nat.card ↥(⁅hallCoreOf M, hallCoreOf M⁆ : Subgroup G)
       * (⁅hallCoreOf M, hallCoreOf M⁆ : Subgroup G).relIndex (hallCoreOf M)
-      = Nat.card ↥(hallCoreOf M) := natCard_mul_relIndex (Subgroup.commutator_le_self _)
+      = Nat.card ↥(hallCoreOf M) := ComponentClassification.AutL2Facts.card_mul_relIndex (Subgroup.commutator_le_self _)
   have hge := add_one_le_relIndex_commutator_hallCoreOf hG hM hKbot hMnormK hMsd hD₀ hexp
     hD₀free hp hpK hpM
   have hbpos : 0 < Nat.card ↥(⁅hallCoreOf M, hallCoreOf M⁆ : Subgroup G) := Nat.card_pos

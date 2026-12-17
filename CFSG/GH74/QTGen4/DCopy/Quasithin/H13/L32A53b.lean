@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.L32A53b
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A53a
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32ASk1
+import CFSG.Shared.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
 
 public section
 
@@ -19,7 +20,7 @@ variable {T L V V₂ Y : Subgroup G} (C : Ctx_F4 G T L V V₂ Y)
 include C
 
 theorem isSylowTwoOf_T_F4 {K : Subgroup G} (hTK : T ≤ K) : IsSylowTwoOf T K :=
-  isSylowTwoOf_of_quasithinIsSylowTwo C.hyp.fsu.sylow hTK
+  isSylowTwoOf_of_isSylowTwo C.hyp.fsu.sylow hTK
 
 theorem pCoreOf_g1_le_T_F4 : pCoreOf 2 (A6.g1 T V) ≤ T :=
   pCoreOf_le_of_le C.hyp (C.hyp.isTSub_V1_F4 (stmtL32NModule_of_inputs_F4 C.h1332 C.h1334)).2.2
@@ -69,7 +70,7 @@ theorem oTwoUpper_sup_T_F4 {K : Subgroup G} (hK : oTwoUpper K = K)
     obtain ⟨a, ha, p, hp, rfl⟩ := (F1.mem_sup_iff_exists_mul_of_normalizes hTK).1 hx
     obtain ⟨k, hk⟩ := hT ⟨p, hp⟩
     have hk' : p ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-    obtain ⟨x', hx', hxe⟩ := A4.exists_pow_mul_eq ha (hTK hp) (2 ^ k)
+    obtain ⟨x', hx', hxe⟩ := GroupTheory.CoprimeActionSupport.exists_pow_eq_mul_pow ha (hTK hp) (2 ^ k)
     exact ⟨k, by rw [hxe, hk', mul_one]; exact hx'⟩
   · calc K = oTwoUpper K := hK.symm
       _ ≤ oTwoUpper (K ⊔ T) := oTwoUpper_mono le_sup_left

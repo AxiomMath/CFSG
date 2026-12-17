@@ -5,6 +5,13 @@ public import CFSG.RankThree.OrthogonalInvolutions.Dickson
 public import CFSG.ClassicalGroups.Orthogonal.Eichler
 import CFSG.LargeExtraspecial.OrthoF2PairsCases
 public import CFSG.RankThree.OrthogonalInvolutions.Witt
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Shared.LargeExtraspecial.OrthoF2Eichler
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
+import CFSG.Shared.Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
 
 public section
 
@@ -19,14 +26,6 @@ open TauCeti.QuadraticMap (orthogonalGroup)
 open CFSG.ClassicalGroups.Orthogonal (eichler eichler_conj eichler_mul)
 
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] {Q : QuadraticForm (ZMod 2) V}
-
-private theorem eichler_comm_of_singular {a u : V} (ha : Q a = 0) (hu : Q u = 0)
-    (hau : polar Q a u = 0) : eichler Q a u = eichler Q u a := by
-  have hua : polar Q u a = 0 := by rw [polar_comm, hau]
-  refine LinearEquiv.ext fun x => ?_
-  rw [eichler_apply_zmod2 ha hau, eichler_apply_zmod2 hu hua, ha, hu]
-  simp only [zero_mul, add_zero]
-  abel
 
 section Finite
 
@@ -49,7 +48,7 @@ private theorem apply_eq_of_pow_two_pow {P : Submodule (ZMod 2) V}
       abel
     have h0 := hfpf _ hr hθr
     rw [add_assoc] at h0
-    rw [eq_neg_of_add_eq_zero_left h0, vec_neg]
+    rw [eq_neg_of_add_eq_zero_left h0, neg_eq_self']
   have hspan : ∀ p ∈ P, p ≠ 0 → Submodule.span (ZMod 2) {p, θ p} = P := by
     intro p hp hp0
     have hθp0 : θ p ≠ 0 := fun h => hp0 (θ.injective (by rw [h, map_zero]))
@@ -64,8 +63,8 @@ private theorem apply_eq_of_pow_two_pow {P : Submodule (ZMod 2) V}
     intro p hp hp0 x hx
     rw [← hspan p hp hp0] at hx
     obtain ⟨a, b, rfl⟩ := Submodule.mem_span_pair.mp hx
-    rcases zmod2_eq_zero_or_eq_one a with rfl | rfl <;>
-      rcases zmod2_eq_zero_or_eq_one b with rfl | rfl
+    rcases A2Mod.zmodTwo_eq_zero_or_one a with rfl | rfl <;>
+      rcases A2Mod.zmodTwo_eq_zero_or_one b with rfl | rfl
     · exact Or.inl (by simp)
     · exact Or.inr (Or.inr (Or.inl (by simp)))
     · exact Or.inr (Or.inl (by simp))
@@ -133,7 +132,7 @@ theorem exists_siegel_of_pow_three (hQ : Q.polarBilin.Nondegenerate) {ρ ρ' : V
     omega
   obtain ⟨d, hd1, hd2⟩ := exists_pair_scalar hQ hρ hρ'
   have hd : d = 1 := by
-    rcases zmod2_eq_zero_or_eq_one d with rfl | rfl
+    rcases A2Mod.zmodTwo_eq_zero_or_one d with rfl | rfl
     · rw [zero_smul] at hd2
       exact absurd hperp (inf_orthogonal_ne_bot_of_scalar_zero hQ hρ hρ'O hd2)
     · rfl
@@ -184,7 +183,7 @@ theorem exists_siegel_of_pow_three (hQ : Q.polarBilin.Nondegenerate) {ρ ρ' : V
     rw [← hf] at h
     exact eq_add_of_sub_eq' h
   have hθe : (ρ * ρ') e = f := by
-    rw [mul_apply_eq_comp, hρ'e, map_add, hρe, hρf, add_comm f e, ← add_assoc, vec_add_self,
+    rw [mul_apply_eq_comp, hρ'e, map_add, hρe, hρf, add_comm f e, ← add_assoc, f2_add_self,
       zero_add]
   have hθf : (ρ * ρ') f = f + e := by
     rw [mul_apply_eq_comp, hρ'f, hρf]
@@ -278,7 +277,7 @@ theorem eq_one_or_eq_of_commute (hQ : Q.polarBilin.Nondegenerate) {σ θ c : V �
       have hy' : c y = y := hcfix y (hperp.le hy)
       rw [QuadraticMap.polar_sub_left,
         ← TauCeti.QuadraticMap.polar_apply_of_mem_orthogonalGroup hcO x y, hy', sub_self]
-    rwa [LinearMap.BilinForm.orthogonal_orthogonal hQ (isRefl_polarBilin Q)] at hmem
+    rwa [LinearMap.BilinForm.orthogonal_orthogonal hQ (omegaA2_isRefl Q)] at hmem
   obtain ⟨t, -, huniq⟩ := existsUnique_of_totallySingular_finrank_two hQ hσ.2.2.2.2 hσ.2.2.2.1
   by_cases hc1' : c = 1
   · exact Or.inl hc1'

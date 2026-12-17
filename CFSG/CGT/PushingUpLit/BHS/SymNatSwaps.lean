@@ -1,6 +1,11 @@
 module
 
 public import CFSG.CGT.PushingUpLit.BHS.SymNatWeight
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Perm.Support
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Support
 
 public section
 
@@ -12,22 +17,11 @@ section Perm
 
 variable {α : Type*} [DecidableEq α]
 
-theorem eq_swap_of_isSwap_apply_ne {t : Equiv.Perm α} (ht : t.IsSwap) {x : α} (hx : t x ≠ x) :
-    t = Equiv.swap x (t x) := by
-  obtain ⟨a, b, hab, rfl⟩ := ht
-  by_cases hxa : x = a
-  · subst hxa
-    rw [Equiv.swap_apply_left]
-  · by_cases hxb : x = b
-    · subst hxb
-      rw [Equiv.swap_apply_right, Equiv.swap_comm]
-    · exact absurd (Equiv.swap_apply_of_ne_of_ne hxa hxb) hx
-
 theorem apply_eq_of_commute_swap {t t' : Equiv.Perm α} (ht : t.IsSwap) (ht' : t'.IsSwap)
     (hcomm : t * t' = t' * t) (hne : t ≠ t') {x : α} (hx : t x ≠ x) : t' x = x := by
   by_contra hx'
-  have e1 := eq_swap_of_isSwap_apply_ne ht hx
-  have e2 := eq_swap_of_isSwap_apply_ne ht' hx'
+  have e1 := HardMathSupport.RichardWeiss.ExceptionalClosure.AutSym.eq_swap_of_isSwap ht hx
+  have e2 := HardMathSupport.RichardWeiss.ExceptionalClosure.AutSym.eq_swap_of_isSwap ht' hx'
   by_cases hyz : t x = t' x
   · apply hne
     calc t = Equiv.swap x (t x) := e1
@@ -52,11 +46,6 @@ theorem apply_eq_of_mem_closure {S : Set (Equiv.Perm α)} {x : α} (h : ∀ s �
   exact MulAction.mem_stabilizer_iff.1 (hle ha)
 
 end Perm
-
-theorem closure_comm {G : Type*} [Group G] {T : Set G} (hc : ∀ t ∈ T, ∀ t' ∈ T, t * t' = t' * t)
-    {x y : G} (hx : x ∈ Subgroup.closure T) (hy : y ∈ Subgroup.closure T) : x * y = y * x := by
-  have := Subgroup.isMulCommutative_closure (k := T) fun a ha b hb _ => hc a ha b hb
-  exact setLike_mul_comm hx hy
 
 variable {n : ℕ}
 
@@ -109,7 +98,7 @@ theorem two_pow_ncard_le_card_closure {T : Set (Equiv.Perm (Fin n))} (hfin : T.F
         rw [hclos]
         exact Subgroup.mem_sup_right hw
       exact closure_comm hc hu' hw'
-    have hcard := card_sup_mul_card_inf' hcomm
+    have hcard := card_sup_mul_card_inf_of_forall_commute hcomm
     have hinf : Subgroup.closure S ⊓ Subgroup.zpowers a = ⊥ := by
       rw [eq_bot_iff]
       intro g hg
@@ -143,7 +132,7 @@ theorem two_pow_ncard_le_card_closure {T : Set (Equiv.Perm (Fin n))} (hfin : T.F
   mul_mem' := fun {a b} ha hb i => by rw [Equiv.Perm.mul_apply, ha, hb]
   inv_mem' := fun {a} ha i => by
     have := ha (a⁻¹ i)
-    rw [perm_apply_inv_self] at this
+    rw [evenb_apply_inv_self] at this
     exact this.symm
 
 theorem mem_stabFun {f : Fin n → ZMod 2} {a : Equiv.Perm (Fin n)} :

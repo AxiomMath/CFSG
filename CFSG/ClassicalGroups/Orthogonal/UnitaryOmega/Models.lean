@@ -42,16 +42,11 @@ public import CFSG.Sporadic.Bridge.LyData
 public import CFSG.Sporadic.Bridge.TableSurj
 public import CFSG.Sporadic.HN.LevelChainSpec
 public import CFSG.Sporadic.Ly.ActionBase
-public import CFSG.Sporadic.Ly.CertificateBase
 public import CFSG.Sporadic.Ly.FaithSpec
 public import CFSG.Sporadic.Ly.OrbitSpec
 public import CFSG.Sporadic.Ly.Simple
-public import CFSG.Sporadic.LyBase
-public import CFSG.Sporadic.McL
 public import CFSG.Sporadic.Presentation.Common
-public import CFSG.Sporadic.Presentation.Ly
 public import CFSG.Sporadic.Schreier.LyChain11
-public import Certificates.Certificate3085Base
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 import CFSG.Certificates.WordSubgroupRel
@@ -61,8 +56,6 @@ import CFSG.LieType.Multipliers.U43Action
 import CFSG.LieType.Multipliers.U43BridgeInputs
 import CFSG.LieType.Multipliers.U62Action
 import CFSG.LieType.Multipliers.U62Bridge
-import CFSG.LieType.Multipliers.U62Kernel
-import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeModel
 import CFSG.LocalAnalysis.EvenSmallLie.Sp6JCondition
 import CFSG.LocalAnalysis.SectionRank.Ccomm.Supercritical
@@ -86,25 +79,13 @@ import Certificates.Certificate10006
 import Certificates.Certificate10007
 import Certificates.Certificate10008
 import Certificates.Certificate10009
-import Certificates.Certificate10010
 import Certificates.Certificate10012
-import Certificates.Certificate10013
-import Certificates.Certificate10014
-import Certificates.Certificate10016
 import Certificates.Certificate10018
 import Certificates.Certificate119
-import Certificates.Certificate12041
 import Certificates.Certificate12042
-import Certificates.Certificate12043
-import Certificates.Certificate12044
-import Certificates.Certificate12045
-import Certificates.Certificate12046
 import Certificates.Certificate122
 import Certificates.Certificate16015
 import Certificates.Certificate16040
-import Certificates.Certificate2154
-import Certificates.Certificate2157
-import Certificates.Certificate2267
 import Certificates.Certificate2326
 import Certificates.Certificate3006
 import Certificates.Certificate3007
@@ -115,6 +96,16 @@ import Certificates.Certificate3082
 import Certificates.Certificate3083
 import Certificates.Certificate3951
 import Certificates.Certificate9130
+import CFSG.LieType.Multipliers.F42Data
+import CFSG.LieType.Multipliers.G24Data
+import CFSG.LieType.Multipliers.U43Kernel
+public import CFSG.Sporadic.Presentation.LyInputs
+import CFSG.Sporadic.Schreier.Co3FirstCheckInputs
+import CFSG.Sporadic.Schreier.Co3OrbitZCheckInputs
+import Certificates.Certificate10017
+import Certificates.Certificate2264
+meta import Certificates.Certificate2264
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -139,30 +130,14 @@ section HypPlane
 
 variable {F : Type} [Field F]
 
-private theorem polar_hypPlane (p q : F × F) :
-    QuadraticMap.polar (hypPlane F) p q = p.1 * q.2 + q.1 * p.2 := by
-  simp only [QuadraticMap.polar, hypPlane_apply, Prod.fst_add, Prod.snd_add]
-  ring
-
 private theorem hypPlane_polarBilin_nondegenerate :
     (QuadraticMap.polarBilin (hypPlane F)).Nondegenerate := by
-  refine CFSG.LieType.Universal.Spin.nondegenerate_polarBilin_of_forall fun p hp => ?_
+  refine nondegenerate_polarBilin fun p hp => ?_
   have h1 := hp (0, 1)
   have h2 := hp (1, 0)
   rw [polar_hypPlane] at h1 h2
   simp only [mul_one, one_mul, mul_zero, zero_mul, add_zero, zero_add] at h1 h2
   exact Prod.ext h1 h2
-
-private theorem isPlusType_hypPlane : IsPlusType (hypPlane F) := by
-  refine ⟨LinearMap.range (LinearMap.inl F F F), ?_, ?_⟩
-  · have hinj : Function.Injective (LinearMap.inl F F F) := by
-      intro a b h
-      simpa using congrArg Prod.fst h
-    rw [LinearMap.finrank_range_of_inj hinj, Module.finrank_self, Module.finrank_prod,
-      Module.finrank_self]
-  · rintro _ ⟨a, rfl⟩
-    rw [hypPlane_apply]
-    simp
 
 end HypPlane
 

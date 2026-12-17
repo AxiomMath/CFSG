@@ -65,11 +65,11 @@ theorem claim_n2 (h11 : StageLemma14111) (h113 : StageLemma14113) (cx : Ctx49 G 
     simpa using this
   have eVk : conjSub (y : G) (conjClosure (VZ T M) H) = F8.Uγ (VZ T M) H (k : G) := by
     have e : (y : G) = (k : G) * ((k : G)⁻¹ * (y : G)) := by group
-    rw [F8.Uγ, e, conjSub_mul, F7.conjSub_eq_of_mem_normalizer
+    rw [F8.Uγ, e, conjSub_mul, SzVB.OddAux.conjSub_eq_of_mem_normalizer'
       (le_normalizer_conjClosure _ H hky)]
   have eA : conjSub (y : G) (F8.A₁ (quasithinOmegaOneCenter T) (g : G)) =
       quasithinOmegaOneCenter T := by
-    rw [F8.A₁, ← conjSub_mul, F7.conjSub_eq_of_mem_normalizer (h98.H_normalizes_V₁ hyg)]
+    rw [F8.A₁, ← conjSub_mul, SzVB.OddAux.conjSub_eq_of_mem_normalizer' (h98.H_normalizes_V₁ hyg)]
   have hEH : conjSub (y : G)
       (F9.EH (VZ T M) (ZS153 T M V₁) (quasithinOmegaOneCenter T) H (g : G)) =
       F9.Eγ (VZ T M) (ZS153 T M V₁) (quasithinOmegaOneCenter T) H (k : G) := by

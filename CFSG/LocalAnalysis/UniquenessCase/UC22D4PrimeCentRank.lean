@@ -46,7 +46,7 @@ theorem uc22d4_le_pRank_of_sl2 {ℓ m : ℕ} (hℓ : ℓ.Prime) {F : Type*} [Fie
           Matrix (Fin 2) (Fin 2) F) 0 1 := by
       simpa [φ] using congrArg (fun u : SL(2, F) =>
         (u : Matrix (Fin 2) (Fin 2) F) 0 1) hxy
-    simp [Matrix.SpecialLinearGroup.transvection_coe, h01] at hentry
+    simp at hentry
     exact Multiplicative.toAdd.injective hentry
   let f : Multiplicative F →* G := L.subtype.comp (e.symm.toMonoidHom.comp φ)
   have hf : Function.Injective f := by

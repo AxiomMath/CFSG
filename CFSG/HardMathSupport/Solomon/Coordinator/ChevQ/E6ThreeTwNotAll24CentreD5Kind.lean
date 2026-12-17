@@ -34,21 +34,11 @@ theorem D5Inv.neg {Ψ : Set (Fin Tag.E6.rank → ℤ)} {Ω x : Fin Tag.E6.rank �
     ring
   exact ⟨fun γ hγ => by rw [e]; exact (dvd_neg).2 (hx.1 γ hγ), by rw [e]; exact (dvd_neg).2 hx.2⟩
 
-theorem iform_self_E6 {γ : Fin Tag.E6.rank → ℤ} (hγ : IsRoot Tag.E6 γ) : iform γ γ = 2 := by
-  rw [← dotProduct_mulVec_eq_iform]
-  exact rootForm_self (Or.inr (Or.inl rfl)) hγ
-
-theorem corootPair_E6 {γ : Fin Tag.E6.rank → ℤ} (hγ : IsRoot Tag.E6 γ)
-    (x : Fin Tag.E6.rank → ℤ) : corootPair γ x = iform γ x := by
-  unfold corootPair
-  rw [iform_self_E6 hγ]
-  omega
-
 theorem D5Inv.reflect {Ψ : Set (Fin Tag.E6.rank → ℤ)} {Ω : Fin Tag.E6.rank → ℤ}
     (hΨ : ∀ γ ∈ Ψ, IsRoot Tag.E6 γ) (h4 : ∀ γ ∈ Ψ, (4 : ℤ) ∣ iform Ω γ)
     {γ₀ : Fin Tag.E6.rank → ℤ} (hγ₀ : γ₀ ∈ Ψ) {x : Fin Tag.E6.rank → ℤ} (hx : D5Inv Ψ Ω x) :
     D5Inv Ψ Ω (rootReflection γ₀ • x) := by
-  rw [rootReflection_smul (hΨ γ₀ hγ₀), corootPair_E6 (hΨ γ₀ hγ₀)]
+  rw [rootReflection_smul (hΨ γ₀ hγ₀), StandardType.ggQ2HeartJDictAux_corootPair (hΨ γ₀ hγ₀)]
   have hc : (4 : ℤ) ∣ iform γ₀ x := by rw [iform_comm]; exact hx.1 γ₀ hγ₀
   obtain ⟨c', hc'⟩ := hc
   refine ⟨fun γ hγ => ?_, ?_⟩
@@ -98,7 +88,7 @@ theorem D5Good.reflect {Ψ : Set (Fin Tag.E6.rank → ℤ)} {Ω : Fin Tag.E6.ran
   refine ⟨fun x hx => ⟨D5Inv.reflect hΨ h4 hγ₀ hx, ?_⟩, ?_⟩
   · rw [rootReflection_inv hr]
     exact D5Inv.reflect hΨ h4 hγ₀ hx
-  · rw [rootReflection_smul hr, corootPair_E6 hr]
+  · rw [rootReflection_smul hr, StandardType.ggQ2HeartJDictAux_corootPair hr]
     have hc : (4 : ℤ) ∣ iform γ₀ Ω := by rw [iform_comm]; exact h4 γ₀ hγ₀
     obtain ⟨c', hc'⟩ := hc
     have e : Ω - iform γ₀ Ω • γ₀ - Ω = -(iform γ₀ Ω • γ₀) := by abel
@@ -213,12 +203,6 @@ theorem d5Vec_c_self : iform (d5Vec lD5c) (d5Vec lD5c) = 20 := by decide +kernel
 end Nodes
 
 section Transport
-
-theorem iform_neg_right_E6 (x y : Fin Tag.E6.rank → ℤ) : iform x (-y) = -iform x y := by
-  have := iform_smul_right (τ := Tag.E6) (-1) x y
-  rw [neg_one_smul] at this
-  rw [this]
-  ring
 
 theorem dvd_iform_of_mem_rootsOf {C : Finset (Option (Fin Tag.E6.rank))}
     {Ω : Fin Tag.E6.rank → ℤ} (h4 : ∀ x ∈ C, (4 : ℤ) ∣ iform Ω (e6ExtVec x))

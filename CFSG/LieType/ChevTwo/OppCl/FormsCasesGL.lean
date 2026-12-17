@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.ChevTwo.OppCl.FormsCasesUrad
 public import CFSG.LieType.ChevTwo.OppCl.FormsCasesLift
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic_3
 
 public section
 
@@ -20,9 +21,6 @@ variable {Φ : ReflForm F V} {Sing : V → Prop} {TS : Submodule F V → Prop}
   {ρ : H →* Module.End F V} {p : ℕ} [Fact p.Prime]
   {Rh : Subgroup (Equiv.Perm V)} {X : ℕ → Submodule F V} {m : ℕ} {M W' : Submodule F V}
 
-private theorem perm_apply_inv_self {α : Type} (r : Equiv.Perm α) (v : α) : r (r⁻¹ v) = v :=
-  r.apply_symm_apply v
-
 omit [Finite F] [CharP F 2] [Finite V] in
 private theorem preserves_of_conj {r : Equiv.Perm V} (hr : r ∈ Rh) {g' h : H}
     (hh : ∀ v, r (ρ g' v) = ρ h (r v)) (U : Submodule F V)
@@ -30,7 +28,7 @@ private theorem preserves_of_conj {r : Equiv.Perm V} (hr : r ∈ Rh) {g' h : H}
     ∀ v ∈ U, ρ h v ∈ U := by
   intro v hv
   have h1 := hh (r⁻¹ v)
-  rw [perm_apply_inv_self] at h1
+  rw [sylApplyInv] at h1
   rw [← h1]
   exact hU r hr _ (hg' _ (hU r⁻¹ (inv_mem hr) v hv))
 
@@ -44,7 +42,7 @@ theorem lift_levi_core (hp2 : p ≠ 2) (C : RaiseCtx Φ Sing TS ρ p Rh X m M W'
     isoCompletion Φ (fun k => if k = 0 then (⊥ : Submodule F V) else X m) 1
   have hWinv : ∀ r ∈ Rh, ∀ v ∈ X m, r v ∈ X m := fun r hr v hv => C.hXinv r hr m v hv
   have hPinv : ∀ r ∈ Rh, ∀ v ∈ Φ.perp (X m), r v ∈ Φ.perp (X m) :=
-    perp_invariant Φ Rh C.hiso (X m) hWinv
+    FS.perp_inv Φ Rh C.hiso (X m) hWinv
   have hu₀W : ∀ w ∈ X m, ρ u₀ w ∈ X m := by
     intro w hw
     have h1 : g w ∈ X m := by
@@ -76,7 +74,7 @@ theorem lift_levi_core (hp2 : p ≠ 2) (C : RaiseCtx Φ Sing TS ρ p Rh X m M W'
     intro r hr h hh
     have hrepr : ∀ v, ρ h v = r (ρ u₀ (r⁻¹ v)) := fun v => by
       have h1 := hh (r⁻¹ v)
-      rw [perm_apply_inv_self] at h1
+      rw [sylApplyInv] at h1
       exact h1.symm
     have hradd : ∀ u v : V, r (u + v) = r u + r v := (C.hs hr).1
     have hmul : ∀ v, ρ (u₀⁻¹ * h) v = ρ u₀⁻¹ (ρ h v) := fun v => by
@@ -84,7 +82,7 @@ theorem lift_levi_core (hp2 : p ≠ 2) (C : RaiseCtx Φ Sing TS ρ p Rh X m M W'
     have hW : ∀ w ∈ X m, ρ h w = ρ u₀ w := by
       intro w hw
       have hw' : r⁻¹ w ∈ X m := hWinv r⁻¹ (inv_mem hr) w hw
-      rw [hrepr, hu1 _ hw', hu1 _ hw, hradd, hgc r hr, perm_apply_inv_self]
+      rw [hrepr, hu1 _ hw', hu1 _ hw, hradd, hgc r hr, sylApplyInv]
     rw [mem_Urad_iff hWiso C.hρ]
     refine ⟨fun w hw => ?_, fun v hv => ?_⟩
     · rw [hmul, hW w hw, hinv]
@@ -92,7 +90,7 @@ theorem lift_levi_core (hp2 : p ≠ 2) (C : RaiseCtx Φ Sing TS ρ p Rh X m M W'
       have e1 : ρ u₀ (r⁻¹ v) - r⁻¹ v ∈ X m := hu2 _ hv'
       have e2 : ρ h v - v ∈ X m := by
         have : ρ h v - v = r (ρ u₀ (r⁻¹ v) - r⁻¹ v) := by
-          rw [hrepr, semilin_sub (C.hs hr), perm_apply_inv_self]
+          rw [hrepr, semilin_sub (C.hs hr), sylApplyInv]
         rw [this]
         exact hWinv r hr _ e1
       have e3 : ρ u₀ v - v ∈ X m := hu2 v hv

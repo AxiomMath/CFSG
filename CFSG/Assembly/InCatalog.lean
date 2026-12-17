@@ -26,3 +26,13 @@ theorem inCatalog_containsAbelianSimple : KCore.ContainsAbelianSimple InCatalog 
   fun S _ _ _ hcomm => abelian_simple S hcomm
 
 end CFSG.Assembly
+
+end
+
+namespace CFSG.ComponentClassification.StandardRecognition
+
+public theorem inCatalog_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
+    (h : Assembly.InCatalog Y) : Assembly.InCatalog X :=
+  CFSG.Assembly.inCatalog_isoInvariant e h
+
+end CFSG.ComponentClassification.StandardRecognition

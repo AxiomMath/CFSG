@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.F3.Defs
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T23Two
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -9,20 +12,6 @@ namespace CFSG.OddStandard.HigherRank.F3
 
 open Subgroup CFSG CFSG.ComponentClassification.HarrisLit
 open scoped MatrixGroups
-
-private theorem not_isPerfect_sl2_zmod3 : ¬ Group.IsPerfect SL(2, ZMod 3) := by
-  intro hP
-  have : (CFSG.ClassicalInvolution.sl2ThreeQ).Normal := CFSG.ClassicalInvolution.sl2ThreeQ_normal
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have : IsCyclic (SL(2, ZMod 3) ⧸ CFSG.ClassicalInvolution.sl2ThreeQ) :=
-    isCyclic_of_prime_card (p := 3)
-      (by rw [← Subgroup.index_eq_card]; exact CFSG.ClassicalInvolution.sl2ThreeQ_index)
-  have hle := (Subgroup.Normal.quotient_commutative_iff_commutator_le
-    (N := CFSG.ClassicalInvolution.sl2ThreeQ)).mp inferInstance
-  rw [hP.commutator_eq_top, top_le_iff] at hle
-  have h3 := CFSG.ClassicalInvolution.sl2ThreeQ_index
-  rw [hle, Subgroup.index_top] at h3
-  omega
 
 theorem isTwoQuasisimple_of_classBMember {L : Type} [Group L] {J : Subgroup L} {u : L}
     (hJ : IsClassBMember L J u) : IsTwoQuasisimple ↥J := by
@@ -73,13 +62,13 @@ theorem exists_fourGroup_of_classBMember
     rw [hWdef]; exact Subgroup.subset_closure (by simp)
   have htu : t ∉ zpowers (u : G) := by
     intro hmem
-    rcases eq_one_or_eq_of_mem_zpowers_two hu'2 hmem with h | h
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements hu'2 hmem with h | h
     · exact ht1 h
     · exact htu_ne h
   have hCW : centralizer (W : Set G) =
       centralizer ({t} : Set G) ⊓ centralizer ({(u : G)} : Set G) := by
     rw [hWdef]
-    exact Lemma47.centralizer_closure_pair t (u : G)
+    exact centralizer_closure_pair_eq_inf t (u : G)
   have hCWleC : centralizer (W : Set G) ≤ centralizer ({t} : Set G) := by
     rw [hCW]; exact inf_le_left
   have hLeq : L ⊓ centralizer (W : Set G) =

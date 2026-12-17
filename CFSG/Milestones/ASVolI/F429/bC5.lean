@@ -4,6 +4,9 @@ public import CFSG.Milestones.ASVolI.F429.C5Gen
 import all CFSG.Milestones.ASVolI.F4
 public import CFSG.Milestones.ASVolI.F429.bC7
 public import CFSG.Quasithin.Vol2.GoldschmidtSec53FactsG2
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -14,11 +17,6 @@ open CFSG.Open CFSG.ASVolI.ChF CFSG.Quasithin CFSG.Quasithin.H13.Sec53F.BA
 section Generic
 
 variable {Y : Type} [Group Y]
-
-theorem burnsideF429b_mul_conj (τ : MulAut Y) (g : Y) :
-    τ * MulAut.conj g = MulAut.conj (τ g) * τ := by
-  ext x
-  simp [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv]
 
 theorem burnsideF429b_pow_conj_mul (g : Y) (τ : MulAut Y) (n : ℕ) :
     ∃ w : Y, (MulAut.conj g * τ) ^ n = MulAut.conj w * τ ^ n := by
@@ -31,7 +29,7 @@ theorem burnsideF429b_pow_conj_mul (g : Y) (τ : MulAut Y) (n : ℕ) :
     calc MulAut.conj w * τ ^ n * (MulAut.conj g * τ)
         = MulAut.conj w * (τ ^ n * MulAut.conj g) * τ := by simp only [mul_assoc]
       _ = MulAut.conj w * (MulAut.conj ((τ ^ n) g) * τ ^ n) * τ := by
-          rw [burnsideF429b_mul_conj]
+          rw [mulAut_mul_conj_eq]
       _ = MulAut.conj w * MulAut.conj ((τ ^ n) g) * (τ ^ n * τ) := by simp only [mul_assoc]
 
 variable {U H : Subgroup Y} {F : Subgroup (MulAut Y)}
@@ -107,12 +105,12 @@ theorem burnsideF429b_keyL_of_borelAutData {E : Type} [Group E] {Gp M₁ M₂ : 
   set φ : C →* E := Gp.subtype.comp Ψ.toMonoidHom with hφdef
   have hφ : Function.Injective φ := Gp.subtype_injective.comp Ψ.injective
   have hφx : ∀ x : C, φ x = ((Ψ x : ↥Gp) : E) := fun x => rfl
-  have hGB : Gp ⊓ (M₁ ⊓ M₂) = B.map φ := burnsideF429_inf_eq_map Ψ hB
-  have hGM : Gp ⊓ M = P.map φ := burnsideF429_inf_eq_map Ψ hM
+  have hGB : Gp ⊓ (M₁ ⊓ M₂) = B.map φ := burnsideF4m_inf_eq_map Ψ hB
+  have hGM : Gp ⊓ M = P.map φ := burnsideF4m_inf_eq_map Ψ hM
   have hS : pCoreOf 2 (Gp ⊓ (M₁ ⊓ M₂)) = U.map φ := by
-    rw [hGB, CFSG.Quasithin.H13.F431.pCoreOf_map_of_injective _ hφ, hU]
+    rw [hGB, burnsideB46_pCoreOf_map _ hφ, hU]
   have hO : oPPrime 2 (Gp ⊓ M) = (oPPrime 2 P).map φ := by
-    rw [hGM, burnsideF4gF4Inv_oPPrime_map_inj _ hφ]
+    rw [hGM, burnsideF4d_oPPrime_map _ hφ]
   have hrN := burnsideF429_le_normalizer_pCore_inf (Gp := Gp) (M₁ ⊓ M₂) hr
   let β : MulAut C := (Ψ.trans (burnsideF4d_rho Gp r)).trans Ψ.symm
   have hβφ : ∀ x : C, φ (β x) = r * φ x * r⁻¹ := by
@@ -259,7 +257,7 @@ theorem burnsideF429b_G2_chartPB {f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : 
   · exact absurd hk (by cases c' <;> decide)
   · let := fK
     have := finK
-    have : CharP K 2 := burnsideF4f_charP_of_card hd card
+    have : CharP K 2 := burnsideB49_charP_two hd card
     let Ψ : H13.F431.G2.C K ≃* ↥Gp := (H13.F431.G2.mk K).trans marking
     have hΨ : ∀ L : Subgroup (G2Native.Parent K),
         G2Native.fullImage K marking L = L.map Ψ.toMonoidHom := by
@@ -274,8 +272,8 @@ theorem burnsideF429b_G2_chartPB {f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : 
       rw [← Subgroup.inf_subgroupOf_left X Gp, hX, ← hΨ]
       exact Subgroup.comap_map_eq_self_of_injective Gp.subtype_injective _
     refine ⟨K, fK, finK, inferInstance, card, Ψ, ?_, ?_, ?_⟩
-    · rw [hsub _ _ (hpts.trans h2), burnsideF429b_G2_point_eq]
-    · rw [hsub _ _ (hlns.trans h3), burnsideF429b_G2_line_eq]
+    · rw [hsub _ _ (hpts.trans h2), burnsideF4gG2Inv_point_eq]
+    · rw [hsub _ _ (hlns.trans h3), burnsideF4gG2Inv_line_eq]
     · rw [hsub _ _ (hb.trans h1), burnsideF429b_G2_positiveBorel_eq]
   all_goals exact absurd hk (by decide)
 

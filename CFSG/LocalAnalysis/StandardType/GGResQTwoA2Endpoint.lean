@@ -49,9 +49,7 @@ public import CFSG.Quasithin.Background.B5CompB
 public import CFSG.Quasithin.Background.B69Core
 public import CFSG.Quasithin.Background.C1GNSolvConnect
 public import CFSG.Quasithin.Background.C1PackS1531Top
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.E2Statements
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F6CatRecogL2
@@ -110,9 +108,6 @@ public import CFSG.RankThree.PartTwo.Sec4.Item47Statement
 public import CFSG.RankThree.PartTwo.Sec4.Item47Witness
 public import CFSG.RankThree.PartTwo.Sec6.Statements
 public import CFSG.RankThree.PartTwo.Sec8.Statements
-public import CFSG.Walter.J1Props
-public import CFSG.Walter.J1Recog
-public import CFSG.Walter.PSL2Facts
 public import Certificates.Kernel.J4Count.Prim
 
 public section
@@ -303,7 +298,7 @@ theorem ggResQTwoA2Endpoint
     decide
   have hmodel : StatedClassicalModel (↥J ⧸ Subgroup.center ↥J) .PSL 4 2 1 :=
     statedClassicalModel_of_hasLabel_typeA (n := 3) (f := 1) hΛ3 hA3
-  obtain ⟨eQ⟩ := CFSG.CGT.PushingUpLit.CGT6.nonempty_mulEquiv_alt_eight_of_psl_four_two hmodel
+  obtain ⟨eQ⟩ := Quasithin.He4.nonempty_mulEquiv_alt8 hmodel
   let eJ : ↥J ≃* alternatingGroup (Fin 8) :=
     ((QuotientGroup.quotientMulEquivOfEq hZJ).trans QuotientGroup.quotientBot).symm.trans eQ
   have hBsE : IsElemAbelian 3 Bs := hH.1.2.1.2.1

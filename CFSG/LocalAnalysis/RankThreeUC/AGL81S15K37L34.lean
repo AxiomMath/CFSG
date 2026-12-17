@@ -75,23 +75,12 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7bPairs
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19Defs
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K37Rest
 public import CFSG.Monster.AxisCount.HSIdentBaby
-public import CFSG.Monster.AxisCount.HSIdentRec0
-public import CFSG.Monster.AxisCount.HSIdentRec1
-public import CFSG.Monster.AxisCount.HSIdentRec2
-public import CFSG.Monster.AxisCount.HSIdentRec3
-public import CFSG.Monster.AxisCount.HSIdentRec4
-public import CFSG.Monster.AxisCount.HSIdentRec5
-public import CFSG.Monster.AxisCount.HSIdentRec6
-public import CFSG.Monster.AxisCount.HSIdentRec7
 public import CFSG.Monster.AxisCount.HSIdentSmall
-public import CFSG.Permutation.UnitaryThreeRecognition.Model
 public import CFSG.Quasithin.Background.A3Structure314Defs
 public import CFSG.Quasithin.Background.C1PackS15212C
 public import CFSG.Quasithin.Background.C1PackS1531Top
 public import CFSG.Quasithin.Background.C2PushThree
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Cyclic
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F918H5
@@ -143,19 +132,19 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2NormalizedRootSylowCount
 public import Certificates.Certificate10027
-public import Certificates.Certificate10107
-public import Certificates.Certificate10108
-public import Certificates.Certificate10110
-public import Certificates.Certificate10111
 public import Certificates.Certificate16018
 public import Certificates.Certificate16041
-public import Certificates.Certificate2098
-public import Certificates.Certificate2103
-public import Certificates.Certificate2108
-public import Certificates.Certificate2109
-public import Certificates.Certificate2274
 public import Certificates.Certificate2323
 public import Certificates.Certificate6006
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+public import CFSG.YGroups.Y443.Native.BrayWords
+public import CFSG.Sporadic.SmallOddCore.HSWordBoundInputs
+public meta import Certificates.Certificate2097
+public import Certificates.Kernel.SporSch.HN.Pt2108
+public meta import Certificates.Kernel.SporSch.HN.Pt2108
+import CFSG.Shared.LocalAnalysis.GLTheoremB.UniqDefs_2
+import CFSG.Shared.LocalAnalysis.RankThreeUC.AGL81S15K37Split
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -169,7 +158,6 @@ open CFSG.ComponentClassification.PerfectAutomorphisms
   (centerQuotientHom centerQuotientHom_injective onCenterQuotient onCenterQuotient_apply_mk)
 open CFSG.LocalAnalysis.AGL81TheoremCD.Section14 (isLThreeFour_or_isSLThreeFour_of_isL34Type
   nonempty_mulEquiv_projSL_quotient_center_of_isL34Type gammaClBelow_le_of_rankThreeGamma_le)
-open CFSG.RankThree.PartTwo.KFacts (congr_mulAutConj mul_mulAutConj_mul_inv)
 open CFSG.RankThree.PartTwo.KFacts.L34 (eq_bot_or_eq_zpowers_graphField
   card_autFixed_of_isGraphField)
 
@@ -229,7 +217,7 @@ theorem apply_eq_of_conj_mem_normalizer {k : Type} [Field k] (hk : Nat.card k = 
   have hcomm : τ * MulAut.conj z * τ⁻¹ = MulAut.conj z := by
     have h1 : MulAut.conj z * τ = τ * MulAut.conj z := mul_inv_eq_iff_eq_mul.mp hc
     rw [← h1, mul_inv_cancel_right]
-  rw [mul_mulAutConj_mul_inv] at hcomm
+  rw [Fischer.mul_conj_mul_inv] at hcomm
   exact CFSG.RankThree.PartTwo.KFacts.L34.conj_injective hk hcomm
 
 theorem K37Setting.concl_of_l34
@@ -307,7 +295,7 @@ theorem K37Setting.concl_of_l34
       rw [Subgroup.normalizer_eq_top]
       trivial
     have h1 := mem_normalizer_autIm hyK hyS
-    rw [normalizerMonoidHom_of_mem y.2 hyK] at h1
+    rw [normalizerMonoidHom_eq_conj_of_mem y.2 hyK] at h1
     have h2 := Subgroup.le_normalizer_map Ψ (Subgroup.mem_map_of_mem Ψ h1)
     rw [← hY, hτ, hΨc] at h2
     exact apply_eq_of_conj_mem_normalizer hk hτ1 hττ h2

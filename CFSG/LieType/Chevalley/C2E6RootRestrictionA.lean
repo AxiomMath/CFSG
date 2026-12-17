@@ -133,7 +133,7 @@ theorem linearIndependent_vecA : LinearIndependent K vecA := by
     (fun j j' h => rootA_injective (by simpa using h))
   convert h using 1
   funext j
-  simp [vecA, rootVec_eq_single (isRoot_rootA j)]
+  simp [vecA, Monster.B.Classical.E6Adjoint.rootVec_eq_single (isRoot_rootA j)]
 
 @[expose] def basisA : Module.Basis (Fin 20) K moduleA :=
   (Module.Basis.span linearIndependent_vecA).map (LinearEquiv.ofEq _ _ moduleA_eq_span.symm)
@@ -275,7 +275,7 @@ theorem phiA_xOp
   have key : phiA.toLinearMap ∘ₗ (xOp Tag.E6 K (jA t) c).restrict (xOp_mem_moduleA t c) =
       exteriorPower.map 3 (transvLin t.castSucc t.succ c) ∘ₗ phiA.toLinearMap := by
     refine basisA.ext fun j => ?_
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, basisA_apply, LinearMap.restrict_apply]
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, basisA_apply, LinearMap.restrict_apply]
     have hadj : (t.castSucc).val + 1 = (t.succ).val ∨ (t.succ).val + 1 = (t.castSucc).val :=
       Or.inl (by simp)
     rw [phiA_vecA, map_transvection_wedgeBasis hadj]
@@ -310,7 +310,7 @@ theorem phiA_yOp
   have key : phiA.toLinearMap ∘ₗ (yOp Tag.E6 K (jA t) c).restrict (yOp_mem_moduleA t c) =
       exteriorPower.map 3 (transvLin t.succ t.castSucc c) ∘ₗ phiA.toLinearMap := by
     refine basisA.ext fun j => ?_
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, basisA_apply, LinearMap.restrict_apply]
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, basisA_apply, LinearMap.restrict_apply]
     have hadj : (t.succ).val + 1 = (t.castSucc).val ∨ (t.castSucc).val + 1 = (t.succ).val :=
       Or.inr (by simp)
     rw [phiA_vecA, map_transvection_wedgeBasis hadj]
@@ -394,9 +394,37 @@ theorem phiA_diagramMap {v : RootModule Tag.E6 K} (hv : v ∈ moduleA) :
         ⟨vecA j', vecA_mem j'⟩ :=
       Subtype.ext (show diagE6 (vecA j) = vecA j' by rw [diagramMap_vecA, ← hj'])
     refine (congrArg phiA this).trans ?_
-    rw [LinearEquiv.coe_coe, phiA_vecA, phiA_vecA, diagA_wedgeBasis]
+    rw [LinearEquiv.coe_toLinearMap, phiA_vecA, phiA_vecA, diagA_wedgeBasis]
     congr 1
     exact Subtype.ext hsub
   exact congrArg (fun F : moduleA →ₗ[K] ⋀[K]^3 (Fin 6 → K) => F ⟨v, hv⟩) key
+
+end CFSG.LieType.Chevalley.C2E6Std
+
+end
+
+namespace CFSG.LieType.Chevalley.C2E6Std
+
+public theorem jA_mem_setA (t : Fin 5) : jA t ∈ setA := by
+  fin_cases t
+  exacts [Or.inl rfl, Or.inr (Or.inl rfl), Or.inr (Or.inr (Or.inl rfl)),
+    Or.inr (Or.inr (Or.inr (Or.inl rfl))), Or.inr (Or.inr (Or.inr (Or.inr rfl)))]
+
+end CFSG.LieType.Chevalley.C2E6Std
+
+namespace CFSG.LieType.Chevalley.C2E6Std
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+
+public theorem perm_jA_val : ∀ t : Fin 5, (TwistTag.E6.perm (jA t)).val = (jA (Fin.rev t)).val := by
+  decide
+
+end CFSG.LieType.Chevalley.C2E6Std
+
+namespace CFSG.LieType.Chevalley.C2E6Std
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+
+public theorem perm_jA (t : Fin 5) : TwistTag.E6.perm (jA t) = jA (Fin.rev t) := Fin.ext (perm_jA_val t)
 
 end CFSG.LieType.Chevalley.C2E6Std

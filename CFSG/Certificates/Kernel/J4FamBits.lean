@@ -3,6 +3,8 @@ module
 public import Certificates.Data.Kernel.J4Fam
 public import CFSG.Sporadic.J4.QTRankProof
 public import CFSG.LocalAnalysis.EvenSporadicStandard.J4Std.DataLocalFam
+import CFSG.Init.Data.List.Basic
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -230,16 +232,10 @@ theorem testBit_orFold (G : Nat → Nat) (q : Nat) :
   | k :: l, a => by
     rw [List.foldl_cons, testBit_orFold G q l, Nat.testBit_or, List.any_cons, Bool.or_assoc]
 
-theorem testBit_one_eq (q : Nat) : (1 : Nat).testBit q = decide (q = 0) := by
-  by_cases h : q = 0
-  · rw [h]; rfl
-  · rw [Nat.testBit_eq_false_of_lt (Nat.one_lt_two_pow h)]
-    simp [h]
-
 theorem testBit_REP (q : Nat) : REP.testBit q = (decide (q % 11 = 0) && decide (q / 11 < 191)) := by
   have hq : q = 11 * (q / 11) + q % 11 := (Nat.div_add_mod q 11).symm
   unfold REP lanes
-  rw [hq, lanesW_bit (fun _ => by norm_num) (Nat.mod_lt _ (by norm_num)), ← hq, testBit_one_eq]
+  rw [hq, lanesW_bit (fun _ => by norm_num) (Nat.mod_lt _ (by norm_num)), ← hq, testBit_one']
   simp [Bool.and_comm]
 
 theorem testBit_spread (m q : Nat) : (spread m).testBit q =
@@ -253,7 +249,7 @@ theorem testBit_spread (m q : Nat) : (spread m).testBit q =
   rw [hm]
   cases m.testBit (q / 11)
   · simp
-  · simp only [_root_.Bool.cond_true, testBit_one_eq, Bool.and_true]
+  · simp only [_root_.Bool.cond_true, testBit_one', Bool.and_true]
     exact Bool.and_comm _ _
 
 theorem testBit_laneNZ (X q : Nat) : (laneNZ X).testBit q =
@@ -587,33 +583,6 @@ theorem incr_spec : ∀ {l : List Nat}, incr l = true → l.Pairwise (· < ·)
     rcases List.mem_cons.1 hx with rfl | hx
     · exact h.1
     · exact Nat.lt_trans h.1 (List.rel_of_pairwise_cons ih hx)
-
-theorem eq_of_pairwise_lt : ∀ {l₁ l₂ : List Nat}, l₁.Pairwise (· < ·) → l₂.Pairwise (· < ·) →
-    (∀ x, x ∈ l₁ ↔ x ∈ l₂) → l₁ = l₂
-  | [], [], _, _, _ => rfl
-  | [], b :: _, _, _, h => absurd ((h b).2 List.mem_cons_self) (by simp)
-  | a :: _, [], _, _, h => absurd ((h a).1 List.mem_cons_self) (by simp)
-  | a :: l₁, b :: l₂, h₁, h₂, h => by
-    have hab : a = b := by
-      rcases List.mem_cons.1 ((h a).1 List.mem_cons_self) with e | ha
-      · exact e
-      · rcases List.mem_cons.1 ((h b).2 List.mem_cons_self) with e | hb
-        · exact e.symm
-        · have := List.rel_of_pairwise_cons h₂ ha
-          have := List.rel_of_pairwise_cons h₁ hb
-          omega
-    subst hab
-    congr 1
-    refine eq_of_pairwise_lt (List.Pairwise.of_cons h₁) (List.Pairwise.of_cons h₂) fun x => ?_
-    constructor
-    · intro hx
-      rcases List.mem_cons.1 ((h x).1 (List.mem_cons_of_mem _ hx)) with e | e
-      · exact absurd (List.rel_of_pairwise_cons h₁ hx) (by omega)
-      · exact e
-    · intro hx
-      rcases List.mem_cons.1 ((h x).2 (List.mem_cons_of_mem _ hx)) with e | e
-      · exact absurd (List.rel_of_pairwise_cons h₂ hx) (by omega)
-      · exact e
 
 set_option exponentiation.threshold 2048 in
 theorem fixRowOK_spec {INV : List (List Nat)} {FB : List Nat} {FLL : List (List Nat)}

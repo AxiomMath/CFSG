@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.SevenTwelveConfMap
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -134,39 +135,21 @@ theorem sevenTwelveConfig_lift_reflect (π : X →* X') {t g₂ g₃ : X} {y' : 
   · intro heq
     exact h.ne (by
       have := congrArg (Subgroup.map π) heq
-      rwa [sevenTwelve_map_conjSubgroup, MonoidHom.map_zpowers] at this)
+      rwa [spUCitedParQuot_conjSubgroup_map, MonoidHom.map_zpowers] at this)
   · intro heq
     exact h.comm₁₃ (by
       have := congrArg (Subgroup.map π) heq
-      rwa [Subgroup.map_commutator, sevenTwelve_map_conjSubgroup, MonoidHom.map_zpowers,
+      rwa [Subgroup.map_commutator, spUCitedParQuot_conjSubgroup_map, MonoidHom.map_zpowers,
         Subgroup.map_bot] at this)
   · intro heq
     exact h.comm₂₃ (by
       have := congrArg (Subgroup.map π) heq
-      rwa [Subgroup.map_commutator, sevenTwelve_map_conjSubgroup, sevenTwelve_map_conjSubgroup,
+      rwa [Subgroup.map_commutator, spUCitedParQuot_conjSubgroup_map, spUCitedParQuot_conjSubgroup_map,
         MonoidHom.map_zpowers, Subgroup.map_bot] at this)
   · intro y hy
     have hmap := Subgroup.le_normalizer_map (H := Subgroup.zpowers t) π
       (Subgroup.mem_map_of_mem π hy)
     rwa [MonoidHom.map_zpowers] at hmap
-
-omit [Finite X] in
-private lemma sevenTwelveLift_conj_sq_eq_one {t g : X} (ht : t * t = 1) :
-    (g⁻¹ * t * g) * (g⁻¹ * t * g) = 1 := by
-  rw [show (g⁻¹ * t * g) * (g⁻¹ * t * g) = g⁻¹ * (t * t) * g by group, ht]
-  group
-
-private lemma sevenTwelveLift_zpowers_involution_eq {a x : X'} (ha : a * a = 1)
-    (hx : x ∈ Subgroup.zpowers a) : x = 1 ∨ x = a := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  have ha2 : a ^ (2 : ℤ) = 1 := by
-    rw [show (2 : ℤ) = ((2 : ℕ) : ℤ) by norm_num, zpow_natCast, pow_two, ha]
-  obtain ⟨m, hm | hm⟩ := Int.even_or_odd' k
-  · left
-    rw [hm, zpow_mul, ha2, one_zpow]
-  · right
-    rw [hm, zpow_add, zpow_mul, ha2, one_zpow]
-    simp
 
 omit [Finite X] in
 private lemma sevenTwelveLift_ker_sq_eq_one (π : X →* X')
@@ -190,7 +173,7 @@ private lemma sevenTwelveLift_involution_mem_zpowers (π : X →* X')
     (ht : t * t = 1) (hs : s * s = 1) (hmem : π s ∈ Subgroup.zpowers (π t)) :
     s = 1 ∨ s = t := by
   have hπt : π t * π t = 1 := by rw [← map_mul, ht, map_one]
-  rcases sevenTwelveLift_zpowers_involution_eq hπt hmem with h1 | h1
+  rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hπt hmem with h1 | h1
   · left
     exact sevenTwelveLift_ker_sq_eq_one π hodd (by rw [MonoidHom.mem_ker]; exact h1) hs
   · right
@@ -280,8 +263,8 @@ theorem sevenTwelveConfig_lift_perfect (π : X →* X') (hcen : π.ker ≤ Subgr
       sevenTwelveGen (Subgroup.zpowers (π t)) (π g₂) (π g₃)) :
     ⁅sevenTwelveGen (Subgroup.zpowers t) g₂ g₃, sevenTwelveGen (Subgroup.zpowers t) g₂ g₃⁆ =
       sevenTwelveGen (Subgroup.zpowers t) g₂ g₃ := by
-  have hx₂sq : (g₂⁻¹ * t * g₂) * (g₂⁻¹ * t * g₂) = 1 := sevenTwelveLift_conj_sq_eq_one ht
-  have hx₃sq : (g₃⁻¹ * t * g₃) * (g₃⁻¹ * t * g₃) = 1 := sevenTwelveLift_conj_sq_eq_one ht
+  have hx₂sq : (g₂⁻¹ * t * g₂) * (g₂⁻¹ * t * g₂) = 1 := sevenTwelveMap_conj_sq_eq_one ht
+  have hx₃sq : (g₃⁻¹ * t * g₃) * (g₃⁻¹ * t * g₃) = 1 := sevenTwelveMap_conj_sq_eq_one ht
   have htL : t ∈ sevenTwelveGen (Subgroup.zpowers t) g₂ g₃ :=
     Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_zpowers t))
   have hx₂L : g₂⁻¹ * t * g₂ ∈ sevenTwelveGen (Subgroup.zpowers t) g₂ g₃ :=
@@ -313,7 +296,7 @@ theorem sevenTwelveConfig_lift_w (π : X →* X') (hcen : π.ker ≤ Subgroup.ce
         π y ∈ Subgroup.normalizer (W' : Set X') → y ∈ Subgroup.normalizer (W : Set X) := by
   obtain ⟨W, hW2, hWchar, -⟩ :=
     exists_twoSubgroup_lift π hcen hodd (sevenTwelveGen (Subgroup.zpowers t) g₂ g₃) hW
-  have hx₂sq : (g₂⁻¹ * t * g₂) * (g₂⁻¹ * t * g₂) = 1 := sevenTwelveLift_conj_sq_eq_one ht
+  have hx₂sq : (g₂⁻¹ * t * g₂) * (g₂⁻¹ * t * g₂) = 1 := sevenTwelveMap_conj_sq_eq_one ht
   refine ⟨W, hW2, ?_, ?_, ?_, ?_⟩
   · refine Subgroup.zpowers_le.mpr ?_
     rw [hWchar]
@@ -388,7 +371,7 @@ theorem sevenTwelveConfig_lift_t (π : X →* X') (hπ : Function.Surjective π)
     have hπu : π u ∈ Subgroup.normalizer (Subgroup.zpowers (π t) : Set X') :=
       hle ((hQchars u).mp hu).1
     have hutu_sq : (u * t * u⁻¹) * (u * t * u⁻¹) = 1 := by
-      simpa using sevenTwelveLift_conj_sq_eq_one (g := u⁻¹) ht
+      simpa using sevenTwelveMap_conj_sq_eq_one (c := u⁻¹) ht
     have hmem : π (u * t * u⁻¹) ∈ Subgroup.zpowers (π t) := by
       have := (Subgroup.mem_normalizer_iff.mp hπu (π t)).mp (Subgroup.mem_zpowers (π t))
       simpa only [map_mul, map_inv] using this

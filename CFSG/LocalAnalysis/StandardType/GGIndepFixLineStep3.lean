@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.StandardType.GGIndepFixLineStep2
 public import CFSG.LocalAnalysis.StandardType.GGIndepFixLineStep2Defs
 public import CFSG.LocalAnalysis.StandardType.GGRCAbsIrred
 public import CFSG.LocalAnalysis.StandardType.GGDepARefl
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LocalAnalysis.StandardType.GGIndepFixLineStep2Defs
 
 public section
 
@@ -20,14 +22,6 @@ private lemma l6f3_walk_map {V W : Type*} {G : SimpleGraph V} {R : W → W → P
   | nil => exact Relation.ReflTransGen.refl
   | cons hadj _ ih => exact Relation.ReflTransGen.head (h _ _ hadj) ih
 
-private lemma l6f3_isRefl_iff {p : ℕ} [Fact p.Prime] {U : Type} [AddCommGroup U]
-    [Module (ZMod p) U] (t : U ≃ₗ[ZMod p] U) : ZS.IsRefl p t ↔ GGLinRefl t := Iff.rfl
-
-private lemma l6f3_restrict_apply {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
-    [Module (ZMod p) V] (T : Submodule (ZMod p) V) (g : ↥(ggLinStab T)) (w : ↥T) :
-    ((ggLinRestrictHom T g w : ↥T) : V) = (g : V ≃ₗ[ZMod p] V) w := by
-  simp [ggLinRestrictHom]
-
 private lemma l6f3_move_eq_span {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {V : Type}
     [AddCommGroup V] [Module (ZMod p) V] (a : V ≃ₗ[ZMod p] V) {c : V}
     {β : Module.Dual (ZMod p) V} (hβc : β c = 2) (hform : ∀ v, a v = v - β v • c) :
@@ -35,7 +29,7 @@ private lemma l6f3_move_eq_span {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {V : Ty
   have hβ0 : β ≠ 0 := by
     intro hzero
     rw [hzero] at hβc
-    exact (zmod_two_ne_zero hp2) hβc.symm
+    exact (two_ne_zero_of_ne_two hp2) hβc.symm
   have hL : a.toLinearMap - LinearMap.id = (-β).smulRight c := by
     ext v
     change a v - v = (-β) v • c
@@ -43,24 +37,6 @@ private lemma l6f3_move_eq_span {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {V : Ty
     simp only [LinearMap.neg_apply, neg_smul]
     abel
   rw [ggLinMove, hL, LinearMap.range_smulRight_apply (neg_ne_zero.mpr hβ0)]
-
-private lemma l6f3_restrict_refl {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {V : Type}
-    [AddCommGroup V] [Module (ZMod p) V] (T : Submodule (ZMod p) V) (g : ↥(ggLinStab T))
-    {c : V} (hcT : c ∈ T) {β : Module.Dual (ZMod p) V} (hβc : β c = 2)
-    (hform : ∀ v, (g : V ≃ₗ[ZMod p] V) v = v - β v • c) :
-    GGLinRefl (ggLinRestrictHom T g) := by
-  have hform_t : ∀ w : ↥T, ggLinRestrictHom T g w =
-      w - (β.comp T.subtype) w • (⟨c, hcT⟩ : ↥T) := by
-    intro w
-    apply Subtype.ext
-    show ((ggLinRestrictHom T g w : ↥T) : V) =
-      (w : V) - (β.comp T.subtype w) • c
-    rw [l6f3_restrict_apply, hform]
-    simp [LinearMap.comp_apply, Submodule.subtype_apply]
-  have hβ'c' : (β.comp T.subtype) (⟨c, hcT⟩ : ↥T) = 2 := by
-    simp [LinearMap.comp_apply, Submodule.subtype_apply, hβc]
-  exact (ggDepA_linRefl_iff hp2 (ggLinRestrictHom T g)).mpr
-    ⟨⟨c, hcT⟩, β.comp T.subtype, hβ'c', hform_t⟩
 
 private structure L6f3Setup {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
     [Module (ZMod p) V] {ι : Type} {h : Fin (N - 1) → V}
@@ -203,7 +179,7 @@ private noncomputable def l6f3_setup {p N : ℕ} [Fact p.Prime] {V : Type} [AddC
     rw [hQeq, MonoidHom.range_eq_map, ← hS0, MonoidHom.map_closure, hgU_range]
   have hreflU : ∀ o, ZS.IsRefl p (gU o) := by
     intro o
-    refine (l6f3_isRefl_iff (gU o)).mpr ?_
+    refine (ZS.isRefl_iff_ggLinRefl (gU o)).mpr ?_
     have hg : GGLinRefl (ggLinRestrictHom (ggFixLineT r s)
         ((Subgroup.inclusion (ggFixLine_A_le_stab S)) (gen o))) :=
       l6f3_restrict_refl S.odd (ggFixLineT r s)
@@ -213,7 +189,7 @@ private noncomputable def l6f3_setup {p N : ℕ} [Fact p.Prime] {V : Type} [AddC
   have hgU : ∀ o w, gU o w = w - βU o w • cU o := by
     intro o w
     have h1 : ((gU o) w : V) = (gV o) (w : V) := by
-      have := l6f3_restrict_apply (ggFixLineT r s)
+      have := l6f2_restrict_apply (ggFixLineT r s)
         ((Subgroup.inclusion (ggFixLine_A_le_stab S)) (gen o)) w
       simpa [gU, F, gen] using this
     apply Subtype.ext

@@ -8,6 +8,7 @@ import CFSG.RankThree.PartTwo.Sec13.Item135CritProofTrans
 import CFSG.RankThree.PartTwo.Sec8.Item812Res4ProofTools
 public import CFSG.Sporadic.Suz.Simple
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection1.CentralizerLemmas
+import CFSG.Mathlib.Algebra.CharZero.Quotient
 
 public section
 
@@ -120,7 +121,7 @@ theorem exists_component_mem_not_mem (h1 : Sec4.Item4_1LargePrime)
     exists_mem_normalizer_not_commute_of_le hCdef hAab hAC hAmax hY hYaut hKle
   have hc3 : c ^ 3 = 1 := hA.1.2 c hcA
   have hdc : d * c = c * d :=
-    Sec8.Item812Res4.commute_of_mem_normalizer_zpowers hc3 hdk (hW hdA)
+    res1_commute_of_threeElem_normalizer hc3 hdk (hW hdA)
   have hsup : Subgroup.zpowers c ⊔ (A ⊓ B) = A :=
     TransProof.sup_eq_of_card hA27 (by rw [inf_eq_right.mpr hBA.1]; exact hB9) hcA hcB
   have hACd : A ≤ Subgroup.centralizer ({d} : Set G) := by

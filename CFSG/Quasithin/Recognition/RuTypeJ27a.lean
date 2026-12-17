@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Recognition.RuTypeJ25
 public import CFSG.Quasithin.Recognition.RuTypeSD16
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -510,7 +512,7 @@ theorem conj_z_GB {g : G} (hg : g * M.z * g⁻¹ ∈ M.GB) :
       _ = g⁻¹ * M.bel * g * M.z := by group
   have h3 : orderOf (g⁻¹ * (M.bel : G) * g) = 3 := by
     rw [show g⁻¹ * (M.bel : G) * g = g⁻¹ * (M.bel : G) * g⁻¹⁻¹ by rw [inv_inv],
-      orderOf_conj_eq, M.orderOf_bel]
+      Monster.GMS.orderOf_conj_aux, M.orderOf_bel]
   obtain ⟨h, hhH, hh⟩ := M.exists_conj_bel hH h3
   have hhz : h * M.z * h⁻¹ = M.z := by
     rw [(M.mem_H_iff_comm.mp hhH).symm, mul_inv_cancel_right]
@@ -561,7 +563,7 @@ theorem eq_TB_of_le {P : Subgroup G} (hP : IsPGroup 2 P) (hTP : M.TB ≤ P) (hPB
     exact this
   have : Finite P := inferInstance
   have hnil : Group.IsNilpotent P := hP.isNilpotent
-  obtain ⟨x, hxN, hxT⟩ := IsConcreteLE.exists_of_lt
+  obtain ⟨x, hxN, hxT⟩ := exists_mem_notMem_of_lt
     (Group.normalizerCondition_of_isNilpotent _ hlt)
   have hxP : (x : G) ∈ P := x.2
   have hxT' : (x : G) ∉ M.TB := fun h => hxT h
@@ -625,7 +627,7 @@ theorem eq_TB_of_le {P : Subgroup G} (hP : IsPGroup 2 P) (hTP : M.TB ≤ P) (hPB
   toSubgroup := M.TB.subgroupOf M.GB
   maximal_isPGroup := ⟨by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    exact IsPGroup.iff_card.mpr ⟨4, (card_subgroupOf_of_le M.TB_le_GB).trans M.card_TB⟩,
+    exact IsPGroup.iff_card.mpr ⟨4, (GH74.GLS.TwoThin.card_subgroupOf_eq M.TB_le_GB).trans M.card_TB⟩,
   by
     intro Q hQ hTQ
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩

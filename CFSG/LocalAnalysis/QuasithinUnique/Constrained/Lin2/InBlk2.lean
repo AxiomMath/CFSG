@@ -5,6 +5,9 @@ public import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
 public import CFSG.Walter.PSL2Facts.Even
 public import CFSG.GroupTheory.LocalCores.Layer.CentralExtension
 import CFSG.GroupTheory.PCore.OpenTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_2
 
 public section
 
@@ -16,29 +19,6 @@ open scoped MatrixGroups commutatorElement
 section SL2
 
 variable {F : Type} [Field F]
-
-theorem sl2_eq_one_of_fix {g : SL(2, F)}
-    (h : ∀ w : Fin 2 → F, (g : Matrix (Fin 2) (Fin 2) F).mulVec w = w) : g = 1 := by
-  apply Subtype.ext
-  ext i j
-  have := congrFun (h (Pi.single j 1)) i
-  simpa [Matrix.mulVec_single_one, Matrix.one_apply, Pi.single_apply] using this
-
-theorem eq_zero_of_fixed_by_sl2 {w : Fin 2 → F}
-    (h : ∀ g : SL(2, F), (g : Matrix (Fin 2) (Fin 2) F).mulVec w = w) : w = 0 := by
-  by_contra hw
-  obtain ⟨w', hw'0, hw'⟩ : ∃ w' : Fin 2 → F, w' ≠ 0 ∧ w' ≠ w := by
-    by_cases h1 : w = ![1, 0]
-    · refine ⟨![0, 1], fun e => ?_, fun e => ?_⟩
-      · have := congrFun e 1
-        simp at this
-      · have := congrFun (e.trans h1) 0
-        simp at this
-    · refine ⟨![1, 0], fun e => ?_, fun e => h1 e.symm⟩
-      have := congrFun e 0
-      simp at this
-  obtain ⟨g, hg⟩ := exists_sl2_mulVec_eq hw hw'0
-  exact hw' (hg.symm.trans (h g))
 
 theorem isSimpleGroup_sl2_of_charTwo [Fintype F] (hF2 : (2 : F) = 0) (h4 : 4 ≤ Fintype.card F) :
     IsSimpleGroup SL(2, F) := by
@@ -76,16 +56,6 @@ theorem not_isPGroup_sl2 (hF2 : (2 : F) = 0) : ¬ IsPGroup 2 SL(2, F) := by
     exact Nat.Coprime.eq_one_of_dvd (Nat.Coprime.coprime_dvd_left h1 hcop) h2
   exact hM1 (orderOf_eq_one_iff.1 h3)
 
-theorem exists_noncomm_sl2 : ∃ x y : SL(2, F), x * y ≠ y * x := by
-  let x : SL(2, F) := ⟨!![1, 1; 0, 1], by simp [Matrix.det_fin_two]⟩
-  let y : SL(2, F) := ⟨!![1, 0; 1, 1], by simp [Matrix.det_fin_two]⟩
-  have hx : (x : Matrix (Fin 2) (Fin 2) F) = !![1, 1; 0, 1] := rfl
-  have hy : (y : Matrix (Fin 2) (Fin 2) F) = !![1, 0; 1, 1] := rfl
-  refine ⟨x, y, fun h => ?_⟩
-  have h00 := congrArg (fun g : SL(2, F) => (g : Matrix (Fin 2) (Fin 2) F) 0 0) h
-  simp only [Matrix.SpecialLinearGroup.coe_mul, hx, hy] at h00
-  simp [Matrix.mul_apply, Fin.sum_univ_two] at h00
-
 theorem eq_bot_of_normal_isPGroup_sl2 [Fintype F] (hF2 : (2 : F) = 0) (h4 : 4 ≤ Fintype.card F)
     (N : Subgroup SL(2, F)) [N.Normal] (hN : IsPGroup 2 N) : N = ⊥ := by
   have := isSimpleGroup_sl2_of_charTwo hF2 h4
@@ -104,10 +74,6 @@ section Data
 variable {G : Type} [Group G] [Finite G] {C V Zf : Subgroup G} {F : Type} [Field F] [Fintype F]
 
 omit [Finite G] in
-theorem mem_pCoreOf_iff_mem_pCore {X : Subgroup G} (x : X) :
-    (x : G) ∈ pCoreOf 2 X ↔ x ∈ CFSG.pCore 2 ↥X := CFSG.mem_openPCoreOf_iff x
-
-omit [Finite G] in
 theorem lin2_of_data {m : ℕ} (hm : 2 ≤ m) (hcard : Fintype.card F = 2 ^ m) (hF2 : (2 : F) = 0)
     (hVC : V ≤ C) (hVel : IsElemAbelian 2 V) (hVn : ∀ c ∈ C, ∀ v ∈ V, c * v * c⁻¹ ∈ V)
     (α : ↥C →* SL(2, F)) (hα : Function.Surjective α) (hαk : ∀ c : ↥C, α c = 1 ↔ (c : G) ∈ V)
@@ -124,8 +90,8 @@ theorem lin2_of_data {m : ℕ} (hm : 2 ≤ m) (hcard : Fintype.card F = 2 ^ m) (
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) hm
   have hV2 : IsPGroup 2 V := fun x => ⟨1, Subtype.ext (by simpa using hVel.2 x x.2)⟩
-  have hCN : C ≤ Subgroup.normalizer (V : Set G) := le_normalizer_of_conj_mem hVn
-  have hVP : V ≤ pCoreOf 2 C := le_pCoreOf_of_normalizes hVC hCN hV2
+  have hCN : C ≤ Subgroup.normalizer (V : Set G) := le_normalizer_of_forall_conj hVn
+  have hVP : V ≤ pCoreOf 2 C := GroupTheory.le_pCoreOf_of_le_normalizer' hVC hCN hV2
   have hPV : pCoreOf 2 C ≤ V := by
     have hPC : pCoreOf 2 C ≤ C := CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 C
     have hCP : C ≤ Subgroup.normalizer (pCoreOf 2 C : Set G) :=
@@ -174,7 +140,7 @@ theorem lin2_of_data {m : ℕ} (hm : 2 ≤ m) (hcard : Fintype.card F = 2 ^ m) (
       exact ⟨hZV hz, Subgroup.mem_centralizer_iff.2 fun c hc => hZc c hc z hz⟩
   have hker : α.ker = CFSG.pCore 2 ↥C := by
     ext c
-    rw [MonoidHom.mem_ker, hαk, ← hP, mem_pCoreOf_iff_mem_pCore]
+    rw [MonoidHom.mem_ker, hαk, ← hP, RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523]
   have hLin : IsLin2Type C m := by
     refine ⟨F, inferInstance, inferInstance, hcard, α, hα, hker,
       β.comp (Subgroup.inclusion hU.le), ?_, ?_, ?_⟩
@@ -268,7 +234,7 @@ theorem lin2_of_data {m : ℕ} (hm : 2 ≤ m) (hcard : Fintype.card F = 2 ^ m) (
     have : IsSimpleGroup SL(2, F) := isSimpleGroup_sl2_of_charTwo hF2 h4
     have : IsSimpleGroup (↥C ⧸ CFSG.pCore 2 ↥C) := e.isSimpleGroup
     have hnc : ∃ a b : (↥C ⧸ CFSG.pCore 2 ↥C), a * b ≠ b * a := by
-      obtain ⟨x, y, hxy⟩ := exists_noncomm_sl2 (F := F)
+      obtain ⟨x, y, hxy⟩ := GH74.GLS.Stage2.Signalizer.Odd87.sl2_exists_not_comm (F := F)
       exact ⟨e.symm x, e.symm y, fun h => hxy (by simpa using congrArg e h)⟩
     exact (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hnc).1
   · rw [hZ, hU]
@@ -301,7 +267,7 @@ theorem lin2_of_data {m : ℕ} (hm : 2 ≤ m) (hcard : Fintype.card F = 2 ^ m) (
           have hbv : Multiplicative.toAdd (β ⟨v, hv⟩) ≠ 0 := by
             intro h0
             exact hvZ ((hβk ⟨v, hv⟩).1 (Multiplicative.toAdd.injective (by rw [h0]; rfl)))
-          obtain ⟨g, hg⟩ := exists_sl2_mulVec_eq hbx hbv
+          obtain ⟨g, hg⟩ := exists_SL_mulVec_eq hbx hbv
           obtain ⟨c, rfl⟩ := hα g
           have hcx : (c : G) * x * (c : G)⁻¹ ∈ W :=
             (Subgroup.mem_normalizer_iff.1 (hCW c.2) x).1 hxW

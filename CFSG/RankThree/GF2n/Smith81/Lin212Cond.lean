@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.GF2n.Smith81.LinCoord
 public import CFSG.RankThree.GF2n.Smith81.LinOddAssembly
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -177,7 +179,7 @@ theorem OddSetup.not_mem_QB_of_dual {V V' : Subgroup G} (S : OddSetup M Q Z B V 
   have hZY : Z ⊓ Y = ⊥ := by
     obtain ⟨g, rfl⟩ := hY
     exact inf_conjSubgroup_eq_bot_of_isTI H.ti hYZ
-  obtain ⟨⟨z₀, hz₀⟩, hz₀1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp (Z_ne_bot H)
+  obtain ⟨⟨z₀, hz₀⟩, hz₀1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp (Stroth80.Z_ne_bot H)
   have hz₀1' : z₀ ≠ 1 := fun h => hz₀1 (Subtype.ext h)
   obtain ⟨g, hg⟩ := hY
   have hu1 : u ≠ 1 := fun h => huZ (h ▸ Z.one_mem)
@@ -393,7 +395,7 @@ theorem lin212Cond_of (h28 : Lin28CondStatement) (hα : LinModuleStatement)
       obtain ⟨g, rfl⟩ := hA
       exact inf_conjSubgroup_eq_bot_of_isTI H.ti hAZ
     have h2 : Nat.card ↥(A ⊔ Z) = Nat.card Z ^ 2 := by
-      rw [card_sup_of_comm_inf_bot (fun a ha z hz => (SW.abV a (hAW ha) z (SW.ZV hz)))
+      rw [card_sup_eq_mul (fun a ha z hz => (SW.abV a (hAW ha) z (SW.ZV hz)))
         (by rw [inf_comm]; exact hZA), IsZConjugate.card_eq (Z := Z) hA, pow_two]
     rw [← h2]
     exact Subgroup.card_le_of_le (sup_le_sup_right hcomm Z)

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.Foote81L6.TStruct.ElemBound
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
@@ -9,22 +10,6 @@ namespace CFSG.CGT.Foote81L6.TStruct
 open Subgroup DihedralGroup
 
 variable {G : Type*} [Group G]
-
-theorem exists_mul_of_mulEquiv_dihedral {H : Subgroup G} {k : ℕ} (e : H ≃* DihedralGroup k)
-    {y : G} (hy : y ∈ H) :
-    ∃ x₁ ∈ H, ∃ x₂ ∈ H, x₁ * x₁ = 1 ∧ x₂ * x₂ = 1 ∧ y = x₁ * x₂ := by
-  have hsr : ∀ i, (e.symm (sr i) : G) * e.symm (sr i) = 1 := fun i =>
-    congrArg Subtype.val (show e.symm (sr i) * e.symm (sr i) = 1 by
-      rw [← map_mul, sr_mul_self, map_one])
-  rcases h : e ⟨y, hy⟩ with i | i
-  · refine ⟨_, (e.symm (sr 0)).2, _, (e.symm (sr i)).2, hsr 0, hsr i, ?_⟩
-    have h1 : e.symm (sr 0) * e.symm (sr i) = ⟨y, hy⟩ := by
-      rw [← map_mul, sr_mul_sr, sub_zero, ← h, MulEquiv.symm_apply_apply]
-    exact (congrArg Subtype.val h1).symm
-  · refine ⟨y, hy, 1, one_mem _, ?_, mul_one 1, (mul_one y).symm⟩
-    have h1 : (⟨y, hy⟩ : H) * ⟨y, hy⟩ = 1 :=
-      e.injective (by rw [map_mul, h, sr_mul_self, map_one])
-    exact congrArg Subtype.val h1
 
 theorem exists_four_of_mulEquiv_dihedral {H : Subgroup G} {k : ℕ} (hk : 1 ≤ k)
     (e : H ≃* DihedralGroup (2 ^ k)) {x : G} (hx : x ∈ H) (hx2 : x * x = 1) :
@@ -51,7 +36,7 @@ theorem exists_four_of_mulEquiv_dihedral {H : Subgroup G} {k : ℕ} (hk : 1 ≤ 
     refine ⟨zpowers v ⊔ zpowers (e.symm (zc k) : G), sup_le (zpowers_le.2 hv) (zpowers_le.2 hzH),
       fun g hg => mul_self_of_mem_zpowers_sup_zpowers hv2 hz2 (hzc v hv) hg,
       card_zpowers_sup_zpowers hv2 hz2 hv1 hz1 hvz (hzc v hv),
-      mem_sup_left (mem_zpowers v), mem_sup_right (mem_zpowers _)⟩
+      Subgroup.mem_sup_left (mem_zpowers v), Subgroup.mem_sup_right (mem_zpowers _)⟩
   by_cases hxz : x = 1 ∨ x = (e.symm (zc k) : G)
   · have hs2 : (e.symm (sr 0) : G) * e.symm (sr 0) = 1 :=
       congrArg Subtype.val (show e.symm (sr 0) * e.symm (sr 0) = 1 by
@@ -81,7 +66,7 @@ theorem le_of_forall_four_le {H X : Subgroup G} {k : ℕ} (hk : 1 ≤ k)
     (hX : ∀ V : Subgroup G, V ≤ H → (∀ v ∈ V, v * v = 1) → Nat.card V = 4 → V ≤ X) :
     H ≤ X := by
   intro y hy
-  obtain ⟨x₁, h₁, x₂, h₂, hx₁, hx₂, rfl⟩ := exists_mul_of_mulEquiv_dihedral e hy
+  obtain ⟨x₁, h₁, x₂, h₂, hx₁, hx₂, rfl⟩ := exists_mul_of_dihedral e hy
   obtain ⟨V₁, hV₁H, hV₁2, hV₁4, hxV₁⟩ := exists_four_of_mulEquiv_dihedral hk e h₁ hx₁
   obtain ⟨V₂, hV₂H, hV₂2, hV₂4, hxV₂⟩ := exists_four_of_mulEquiv_dihedral hk e h₂ hx₂
   exact mul_mem (hX V₁ hV₁H hV₁2 hV₁4 hxV₁) (hX V₂ hV₂H hV₂2 hV₂4 hxV₂)

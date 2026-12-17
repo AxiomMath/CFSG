@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanLieOutFieldDefs
 public import CFSG.RankThree.PartOne.S11d.FixedFactsPSL
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -14,7 +16,6 @@ open CFSG.Assembly.LowTwoRank
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.LinearFlag
 open CFSG.GroupTheory.SteinbergBK (semilinearFixedSubfield)
 open CFSG.ComponentClassification.CatalogueSchreierLinearTwo
-open CFSG.LieType.CurtisTits (lieModel_of_mulEquiv)
 open CFSG.SignalizerFunctorTheorem.CatalogBridge (NonLocalized)
 
 theorem fixesNonLocalized_psl_ge_three {T : Type} [Group T] [Finite T] {p f n : ℕ}
@@ -123,12 +124,12 @@ theorem fixesNonLocalized_psl_ge_three {T : Type} [Group T] [Finite T] {p f n : 
     (MonoidHom.ofInjective hinj).symm
   have hNperf : Group.IsPerfect ↥N := by
     have hperf : Group.IsPerfect (projectiveSL n ↥(semilinearFixedSubfield σ)) :=
-      isPerfect_of_simple_nonabelian hnab
+      Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hnab
     exact Group.IsPerfect.ofSurjective (f := eNk.symm.toMonoidHom) eNk.symm.surjective
   have hZ : Subgroup.center (projectiveSL n ↥(semilinearFixedSubfield σ)) = ⊥ :=
-    center_eq_bot_of_simple' hnab
+    HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnab
   have hX : LieModel (↥N ⧸ Subgroup.center ↥N) .PSL n 2 f₀ :=
-    lieModel_of_mulEquiv
+    LieModel.of_mulEquiv
       ((centerQuotientCongr eNk).trans (centerQuotientEquivSelf hZ)).symm hXmodel
   exact FixesNonLocalized.of_fixedFacts
     (fixedFacts_of_iso φ α ((lieModel_classical_iff (by decide)).mpr h0) hf₀ N hNΓ hNnorm hNperf

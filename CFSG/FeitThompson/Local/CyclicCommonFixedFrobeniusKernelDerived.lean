@@ -16,6 +16,8 @@ public import Mathlib.Tactic.NormNum.Abs
 public import Mathlib.Tactic.NormNum.DivMod
 public import Mathlib.Tactic.NormNum.OfScientific
 import CFSG.FeitThompson.Foundations.OrderDescentProperSubgroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -185,7 +187,7 @@ private theorem forall_apply_eq_self_aux [Finite A] [Group.IsSolvable A]
       have hNlt : N < ⊤ := lt_of_le_of_ne le_top hNtop
       have hNpos : ⊥ < N := lt_of_le_of_ne bot_le (Ne.symm hNb)
       have hNcard : Nat.card ↥N ≤ n :=
-        Nat.lt_succ_iff.1 (lt_of_lt_of_le (natCard_lt_natCard_of_lt_top hNlt) hn)
+        Nat.lt_succ_iff.1 (lt_of_lt_of_le (GorensteinWalter.natCard_lt_of_lt_top hNlt) hn)
       have hQcard : Nat.card (V ⧸ N) ≤ n :=
         Nat.lt_succ_iff.1 (lt_of_lt_of_le (natCard_quotient_lt_natCard_of_bot_lt N hNpos) hn)
       have hcopN : (Nat.card A).Coprime (Nat.card ↥N) :=

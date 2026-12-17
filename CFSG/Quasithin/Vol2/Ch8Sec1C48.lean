@@ -8,6 +8,8 @@ public import CFSG.Timmesfeld.Orders.ClassicalLinear
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.Sporadic.J1
 import CFSG.Adapters.StatedClassicalSmallOrders
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -18,12 +20,6 @@ open CFSG.Open CFSG.Quasithin CFSG.Blueprint CFSG.Assembly.LowTwoRank CFSG.Quasi
 section Orders
 
 variable {X Y : Type*} [Group X] [Group Y]
-
-theorem card_dvd_of_surjective [Finite X] (ψ : X →* Y) (hψ : Function.Surjective ψ) :
-    Nat.card Y ∣ Nat.card X := by
-  rw [← Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective ψ hψ).toEquiv,
-    ψ.ker.card_eq_card_quotient_mul_card_subgroup]
-  exact Dvd.intro _ rfl
 
 private theorem card_eq_of_surjective_of_isSimpleGroup [Finite X] [IsSimpleGroup X] [Nontrivial Y]
     (ψ : X →* Y) (hψ : Function.Surjective ψ) : Nat.card X = Nat.card Y := by
@@ -42,22 +38,6 @@ theorem card_modO2_eq {G : Type} [Group G] {L : Subgroup G} {A : Type*} [Group A
   have : (CFSG.pCore 2 ↥L).Normal := CFSG.pCore_normal
   exact Nat.card_congr ((QuotientGroup.quotientMulEquivOfEq hker.symm).trans
     (QuotientGroup.quotientKerEquivOfSurjective α hα)).toEquiv
-
-theorem card_alternatingGroup_six : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [Nat.card_eq_fintype_card]
-  have := two_mul_card_alternatingGroup (α := Fin 6)
-  rw [Fintype.card_perm, Fintype.card_fin] at this
-  have h720 : (6 : ℕ).factorial = 720 := by decide
-  rw [h720] at this
-  omega
-
-private theorem card_alternatingGroup_seven : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-  rw [Nat.card_eq_fintype_card]
-  have := two_mul_card_alternatingGroup (α := Fin 7)
-  rw [Fintype.card_perm, Fintype.card_fin] at this
-  have h5040 : (7 : ℕ).factorial = 5040 := by decide
-  rw [h5040] at this
-  omega
 
 theorem card_psl_two {K : Type} [Field K] [Finite K] :
     Nat.card (StatedProj (StatedSL 2 K)) =
@@ -164,7 +144,7 @@ theorem false_of_c48Conclusion
       have h2 := sz_card_ne hn
       omega
     · obtain ⟨e⟩ := hJ
-      have hd := card_dvd_of_surjective ψ hψ
+      have hd := GH72.G4c.card_dvd_of_surjective ψ hψ
       rw [Nat.card_congr e.toEquiv] at hd
       change Nat.card Y ∣ Nat.card NativeSporadic.J1 at hd
       rw [CFSG.Sporadic.J1.card_J1] at hd
@@ -204,16 +184,16 @@ theorem false_of_c48Conclusion
       rcases hV with h | h <;> rw [h] at hc <;> norm_num at hc
   ·
     obtain ⟨-, -, α, hα, hker, -⟩ := h3
-    rw [card_modO2_eq α hα hker, card_alternatingGroup_six] at hle
+    rw [card_modO2_eq α hα hker, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at hle
     omega
   ·
     obtain ⟨-, -, ⟨α, hα, hker⟩, -⟩ := h4
-    rw [card_modO2_eq α hα hker, card_alternatingGroup_seven] at hle
+    rw [card_modO2_eq α hα hker, card_alt7] at hle
     omega
   ·
     obtain ⟨-, -, ⟨-, hZ, ⟨e⟩⟩, -⟩ := h5
     have hc := (Subgroup.center (ModO2 L)).card_eq_card_quotient_mul_card_subgroup
-    rw [hZ, Nat.card_congr e.toEquiv, card_alternatingGroup_six] at hc
+    rw [hZ, Nat.card_congr e.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at hc
     omega
   ·
     obtain ⟨-, -, ⟨⟨e⟩, -⟩ | ⟨hp, -⟩⟩ := h6
@@ -240,7 +220,7 @@ theorem false_of_c48Conclusion
     omega
   ·
     obtain ⟨-, -, α, hα, hker, -⟩ := h8
-    rw [card_modO2_eq α hα hker, card_alternatingGroup_six] at hle
+    rw [card_modO2_eq α hα hker, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at hle
     omega
   ·
     obtain ⟨-, -, ⟨e⟩⟩ := h9

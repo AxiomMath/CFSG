@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieFam
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieCoreX
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieCore
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -29,11 +33,6 @@ theorem OuterCoreTrivAt.outerCoreAt {i : MulAut S} (h : OuterCoreTrivAt i) :
   intro R hRodd hRi hRc r₁ h₁ r₂ h₂
   rw [h R hRodd hRi hRc r₁ h₁, h R hRodd hRi hRc r₂ h₂]
 
-theorem congr_conj' {T : Type} [Group T] (e : S ≃* T) (s : S) :
-    MulAut.congr e (MulAut.conj s) = MulAut.conj (e s) := by
-  ext x
-  simp [MulAut.congr_apply]
-
 theorem outerCoreAt_of_congr {T : Type} [Group T] (e : S ≃* T) {i : MulAut S}
     (h : OuterCoreAt (MulAut.congr e i)) : OuterCoreAt i := by
   intro R hRodd hRi hRc r₁ h₁ r₂ h₂
@@ -55,7 +54,7 @@ theorem outerCoreAt_of_congr {T : Type} [Group T] (e : S ≃* T) {i : MulAut S}
       simpa [MulAut.congr_apply] using this
     have hso' : Odd (orderOf (e.symm s)) := by rwa [MulEquiv.orderOf_eq]
     refine ⟨_, hRc _ hs' hso' r hr, ?_⟩
-    rw [hφapp, map_mul, map_mul, map_inv, congr_conj', MulEquiv.apply_symm_apply, hφapp]
+    rw [hφapp, map_mul, map_mul, map_inv, ggCongr_conj_eq, MulEquiv.apply_symm_apply, hφapp]
   apply hinj
   have := h R' hR'odd hR'i hR'c (φ r₁) ⟨r₁, h₁, rfl⟩ (φ r₂) ⟨r₂, h₂, rfl⟩
   rw [map_mul, map_mul]
@@ -79,33 +78,11 @@ theorem sq_eq_one_of_orderOf {i : MulAut S} (hi : orderOf i = 2) : i ^ 2 = 1 := 
   rw [← hi]
   exact pow_orderOf_eq_one i
 
-theorem center_eq_bot_of_simple' {J : Type*} [Group J] [IsSimpleGroup J]
-    (hna : ∃ a b : J, a * b ≠ b * a) : center J = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center J) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hna
-    have hb : b ∈ center J := h ▸ mem_top b
-    exact hab (mem_center_iff.mp hb a)
-
-theorem commutator_eq_top_of_simple' {J : Type*} [Group J] [IsSimpleGroup J]
-    (hna : ∃ a b : J, a * b ≠ b * a) : _root_.commutator J = ⊤ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (_root_.commutator J) with h | h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hna
-    apply hab
-    have h1 : ⁅a, b⁆ ∈ _root_.commutator J := by
-      rw [_root_.commutator_def]
-      exact commutator_mem_commutator (mem_top a) (mem_top b)
-    rw [h, mem_bot, commutatorElement_eq_one_iff_mul_comm] at h1
-    exact h1
-  · exact h
-
 theorem gw_isQuasisimple_of_simple {J : Type*} [Group J] [hs : IsSimpleGroup J]
     (hna : ∃ a b : J, a * b ≠ b * a) : GorensteinWalter.IsQuasisimple J := by
-  refine ⟨hs.toNontrivial, commutator_eq_top_of_simple' hna, ?_⟩
+  refine ⟨hs.toNontrivial, commutator_eq_top_of_simple hna, ?_⟩
   exact (MulEquiv.isSimpleGroup_congr ((QuotientGroup.quotientMulEquivOfEq
-    (center_eq_bot_of_simple' hna)).trans QuotientGroup.quotientBot)).2 hs
+    (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hna)).trans QuotientGroup.quotientBot)).2 hs
 
 theorem fix_of_fixed_simple [Finite S] (hZ : center S = ⊥) {i : MulAut S}
     {R : Subgroup (MulAut S)} (hRodd : Odd (Nat.card R)) (hRi : ∀ r ∈ R, r * i = i * r)
@@ -114,7 +91,7 @@ theorem fix_of_fixed_simple [Finite S] (hZ : center S = ⊥) {i : MulAut S}
     {J : Subgroup S} (hJ : ∀ s, i s = s ↔ s ∈ J) (hJs : IsSimpleGroup J)
     (hJna : ∃ a b : J, a * b ≠ b * a) {r : MulAut S} (hr : r ∈ R) {j : S} (hj : j ∈ J) :
     r j = j := by
-  have hperf : _root_.commutator J = ⊤ := commutator_eq_top_of_simple' hJna
+  have hperf : _root_.commutator J = ⊤ := commutator_eq_top_of_simple hJna
   have hJT : J ≤ oddFixed i := by
     refine (le_oddClosure_of_perfect le_rfl hperf).trans (closure_mono ?_)
     rintro g ⟨hgJ, hgo⟩
@@ -139,11 +116,5 @@ theorem eq_one_of_odd_of_mem_zpowers {G : Type*} [Group G] {x y : G} (hx : x ^ 2
     · rw [h] at hyo
       exact absurd hyo (by decide)
   exact orderOf_eq_one_iff.1 h2
-
-theorem odd_orderOf_of_mem {G : Type*} [Group G] {R : Subgroup G}
-    (hRodd : Odd (Nat.card R)) {r : G} (hr : r ∈ R) : Odd (orderOf r) := by
-  have h := orderOf_dvd_natCard (⟨r, hr⟩ : R)
-  rw [Subgroup.orderOf_mk] at h
-  exact Odd.of_dvd_nat hRodd h
 
 end CFSG.ComponentClassification.Foote5.OddLieCore.Exc

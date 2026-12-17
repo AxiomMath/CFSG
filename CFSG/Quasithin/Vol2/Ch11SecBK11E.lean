@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecBK11D
 public import CFSG.Quasithin.Vol2.Ch11SecBK11A
 public import CFSG.Quasithin.Vol2.Ch11SecBK11B
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -35,7 +36,7 @@ theorem card_le_of_pCore_ne_bot (h2 : (2 : K) ≠ 0)
     · exact absurd (Subgroup.eq_bot_of_card_eq _ (by rw [hm₀, pow_zero])) hO
     · exact dvd_pow_self 2 (Nat.succ_ne_zero m₀)
   obtain ⟨z₀, hz₀⟩ := exists_prime_orderOf_dvd_card' 2 h2O
-  have hzO : (((z₀ : ↥B) : S)) ∈ pCoreOf 2 B := coe_mem_pCoreOf_iff.mpr z₀.2
+  have hzO : (((z₀ : ↥B) : S)) ∈ pCoreOf 2 B := Stroth.mem_pCoreOf_iff_mem_pCore.mpr z₀.2
   have hz2 : ((z₀ : ↥B) : S) ^ 2 = 1 := by
     have h := pow_orderOf_eq_one z₀
     rw [hz₀] at h
@@ -144,8 +145,8 @@ theorem outerLevi_of_model (h2 : (2 : K) ≠ 0)
   have hZB := commute_pCore hB hF4 eF (card_pCore_le_eight h64 h60)
   have hZB' : ∀ o ∈ pCoreOf 2 B, ∀ y ∈ B, o * y = y * o := by
     intro o ho y hy
-    have hoB := pCoreOf_le ho
-    exact congrArg Subtype.val (hZB ⟨o, hoB⟩ (coe_mem_pCoreOf_iff.mp ho) ⟨y, hy⟩)
+    have hoB := LocalAnalysis.RankThreeUC.ConstrainedNormalCoreNontrivial.pCoreOf_le ho
+    exact congrArg Subtype.val (hZB ⟨o, hoB⟩ (Stroth.mem_pCoreOf_iff_mem_pCore.mp ho) ⟨y, hy⟩)
   have hTB : ∀ x ∈ secCent B ⊓ R, ∀ y ∈ B, x * y = y * x := fun x hx =>
     commute_of_mem_secCent hB hZB' (Subgroup.mem_inf.mp hx).1
   have hT2 : ∀ x ∈ secCent B ⊓ R, ∃ k : ℕ, x ^ 2 ^ k = 1 := fun x hx => by

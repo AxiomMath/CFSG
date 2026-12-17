@@ -222,3 +222,10 @@ open CFSG.KC.Ord
 end CFSG.KC.SlpPc
 
 end
+
+namespace CFSG.KC.SlpPc
+
+public theorem sB_eq (y : Nat) (k : Nat → Bool) : sB y k = k y := by
+  cases y <;> rfl
+
+end CFSG.KC.SlpPc

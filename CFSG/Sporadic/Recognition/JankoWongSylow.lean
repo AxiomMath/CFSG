@@ -3,6 +3,7 @@ module
 public import CFSG.Sporadic.Recognition.JankoWongCover
 public import CFSG.GH74.GLS.Classes
 public import CFSG.Adapters.Involutions
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -257,14 +258,6 @@ omit [Finite G] in
 instance normal_zpowers_zIn (z : G) : (zpowers (zIn z)).Normal :=
   Subgroup.normal_of_le_center (Subgroup.zpowers_le.mpr (zIn_mem_center z))
 
-theorem alternatingGroup_fin_eight_nonabelian :
-    ∃ a b : alternatingGroup (Fin 8), a * b ≠ b * a := by
-  by_contra hcon
-  push Not at hcon
-  have : IsMulCommutative (alternatingGroup (Fin 8)) := ⟨⟨fun a b => hcon a b⟩⟩
-  have h8 := (alternatingGroup.isMulCommutative_iff_card_le_three (α := Fin 8)).mp this
-  simp at h8
-
 theorem isCentralInvolution_and_oneClass_of_doubleCover (hs : IsSimpleGroup G)
     (hnab : ∃ a b : G, a * b ≠ b * a) {z : G} (hz : orderOf z = 2)
     (hH : IsDoubleCoverOfAlt ↥(centralizer ({z} : Set G)) 8) :
@@ -289,7 +282,7 @@ theorem isDoubleCoverOfAlt_of_perfect_centralizer {t : G} (ht : orderOf t = 2)
       alternatingGroup (Fin 8) := (QuotientGroup.quotientMulEquivOfEq hnc).trans e
   have : IsSimpleGroup (alternatingGroup (Fin 8)) := alternatingGroup.isSimpleGroup (by simp)
   refine ⟨⟨hperf, e'.isSimpleGroup, ?_⟩, ?_, ⟨e'⟩⟩
-  · obtain ⟨a, b, hab⟩ := alternatingGroup_fin_eight_nonabelian
+  · obtain ⟨a, b, hab⟩ := alt8_nonabelian
     refine ⟨e'.symm a, e'.symm b, fun hc => hab ?_⟩
     have := congrArg e' hc
     simpa using this

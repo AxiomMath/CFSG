@@ -5,6 +5,8 @@ public import CFSG.Open.StatedCenterThree
 public import CFSG.RankThree.PerfectCover.HopfCentralCoversSetup
 public import CFSG.RankThree.PerfectCover.HopfFormula
 public import CFSG.LieType.CurtisTits.Recognition
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Open.GriessAllModelsStatement
 
 public section
 
@@ -21,8 +23,8 @@ theorem mulEquiv_of_card_center_le {X Y₁ Y₂ : Type} [Group X] [Finite X] [Gr
     Nonempty (Y₁ ≃* Y₂) := by
   have hF₁ : Finite Y₁ := Finite.of_surjective f₁ h₁
   have hF₂ : Finite Y₂ := Finite.of_surjective f₂ h₂
-  have hX1 := CFSG.RankThree.PerfectCover.card_eq_card_mul_card_ker f₁ h₁
-  have hX2 := CFSG.RankThree.PerfectCover.card_eq_card_mul_card_ker f₂ h₂
+  have hX1 := card_eq_mul_card_ker f₁ h₁
+  have hX2 := card_eq_mul_card_ker f₂ h₂
   have hY1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center Y₁)
   have hY2 := Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center Y₂)
   have hqe : Nat.card (Y₁ ⧸ Subgroup.center Y₁) = Nat.card (Y₂ ⧸ Subgroup.center Y₂) :=
@@ -46,29 +48,6 @@ theorem mulEquiv_of_card_center_le {X Y₁ Y₂ : Type} [Group X] [Finite X] [Gr
   exact ⟨(QuotientGroup.quotientKerEquivOfSurjective f₁ h₁).symm.trans
     ((QuotientGroup.quotientMulEquivOfEq hker).trans
       (QuotientGroup.quotientKerEquivOfSurjective f₂ h₂))⟩
-
-theorem card_center_dvd_table_of_model (hGA : CFSG.Open.GriessAllModelsStatement)
-    {L : Type} [Group L] [Finite L] (hL : CFSG.IsQuasisimple L) {t : StatedLieTag} {n p f : ℕ}
-    (hmod : StatedClassicalModel (L ⧸ Subgroup.center L) t n p f) :
-    Nat.card (Subgroup.center L) ∣
-      ((genericOrders t n p f).1 * (genericOrders t n p f).2) *
-        ((exceptionalOrders t n p f).1 * (exceptionalOrders t n p f).2) := by
-  have : Group.IsPerfect L := hL.1
-  have hm : CFSG.Models.LieModel (L ⧸ Subgroup.center L) t n p f := ⟨hmod.1, .inl hmod⟩
-  obtain ⟨-, ⟨e⟩⟩ := hGA _ t n p f hm
-  let q := CFSG.RankThree.PerfectCover.centralQuotientMap (MulEquiv.refl (L ⧸ Subgroup.center L))
-  have hq : Function.Surjective q :=
-    CFSG.RankThree.PerfectCover.centralQuotientMap_surjective _
-  have hk : q.ker = Subgroup.center L := CFSG.RankThree.PerfectCover.centralQuotientMap_ker _
-  have hXp : Group.IsPerfect (L ⧸ Subgroup.center L) :=
-    CFSG.RankThree.PerfectCover.isPerfect_of_quasisimple_quotient hL (MulEquiv.refl _)
-  have hψ := CFSG.RankThree.PerfectCover.hopfMultiplierToKer_surjective q hq hk.le
-  have h1 : Nat.card q.ker ∣ Nat.card (CFSG.RankThree.PerfectCover.hopfMultiplier (L ⧸ Subgroup.center L)) :=
-    Subgroup.card_dvd_of_surjective hψ
-  rw [hk, Nat.card_congr (CFSG.RankThree.PerfectCover.hopfMultiplierEquivGriess _).symm.toEquiv,
-    Nat.card_congr e.toEquiv] at h1
-  simpa only [generic, exceptional, Nat.card_prod,
-    Nat.card_congr (Multiplicative.toAdd : Multiplicative (ZMod _) ≃ _), Nat.card_zmod] using h1
 
 theorem quotCenter_statedProj {ι : Type} [Fintype ι] [DecidableEq ι] {F : Type} [Field F]
     (Γ : Subgroup (GL ι F)) [hperf : Group.IsPerfect Γ] [hs : IsSimpleGroup (StatedProj Γ)]

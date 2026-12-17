@@ -20,7 +20,7 @@ omit [Finite G] in
 theorem normal_Opp (p : ℕ) (X : Subgroup G) :
     ((Opp p X).subgroupOf X).Normal :=
   (Subgroup.normal_subgroupOf_iff_le_normalizer
-    (CFSG.LocalAnalysis.RankThreeUC.pElementSubgroup_le p X)).2
+    (s13_Thirteen2_pElementSubgroup_le p X)).2
     (CFSG.LocalAnalysis.RankThreeUC.le_normalizer_pElementSubgroup p X)
 
 theorem normal_of_J2_ctx
@@ -86,7 +86,7 @@ theorem hjSetup_of_ctx17
   have h25L := h25 L c
   have hirr : IsIrrOn (barSub V₀ V hV L) ⊤ ⊥ := h25L.1
   have hrk : rk (Vtil V₀ V hV) = 12 := h25L.2.1
-  have hsq : ∀ w : Vtil V₀ V hV, w ^ 2 = 1 := s15_Infra_vtil_sq_eq_one V₀ V hV
+  have hsq : ∀ w : Vtil V₀ V hV, w ^ 2 = 1 := s15_LP_vtil_sq_eq_one V₀ V hV
   have hcardW : Nat.card (Vtil V₀ V hV) = 2 ^ 12 := by
     rw [← Subgroup.card_top (G := Vtil V₀ V hV),
       CFSG.Quasithin.card_eq_two_pow hsq ⊤, CFSG.Quasithin.rk_top, hrk]
@@ -212,7 +212,7 @@ theorem seventeen_twentynine_one_bot
   have hsetup : HJSetup (Vtil ⊥ V hV) (Mbar D.M ⊥ V hV) (barSub ⊥ V hV L) :=
     hjSetup_of_ctx D h22 h23 h25 hHJ c
   obtain ⟨v₁m, v₂m, hv₁m, hv₂m, hcover, hnonconj, hcard₁, hcont, hshape, hinv⟩ :=
-    hLS (Vtil ⊥ V hV) (s15_Infra_vtil_sq_eq_one ⊥ V hV)
+    hLS (Vtil ⊥ V hV) (s15_LP_vtil_sq_eq_one ⊥ V hV)
       (Mbar D.M ⊥ V hV) (barSub ⊥ V hV L) hsetup (barSub ⊥ V hV D.T)
       (barSub_mono ⊥ V hV D.sylowM.le) (isSylowIn_barSub_sylow D hV hMS)
   let v₁ : V := p29vec V hV v₁m
@@ -344,7 +344,7 @@ theorem seventeen_twentynine_two_bot
   have hsetup : HJSetup (Vtil ⊥ V hV) (Mbar D.M ⊥ V hV) (barSub ⊥ V hV L) :=
     hjSetup_of_ctx D h22 h23 h25 hHJ c
   obtain ⟨-, -, -, -, -, -, -, -, -, hinv⟩ :=
-    hLS (Vtil ⊥ V hV) (s15_Infra_vtil_sq_eq_one ⊥ V hV)
+    hLS (Vtil ⊥ V hV) (s15_LP_vtil_sq_eq_one ⊥ V hV)
       (Mbar D.M ⊥ V hV) (barSub ⊥ V hV L) hsetup (barSub ⊥ V hV D.T)
       (barSub_mono ⊥ V hV D.sylowM.le) (isSylowIn_barSub_sylow D hV hMS)
   have hcard : Nat.card ↥(MulAction.stabilizer (MulAut (Vtil ⊥ V hV))
@@ -397,46 +397,6 @@ theorem imgTil_mono {V₀ V : Subgroup G} (hV : IsElemAbelian 2 V)
     imgTil V₀ V hV U ≤ imgTil V₀ V hV X :=
   Subgroup.map_mono (Subgroup.subgroupOf_mono V h)
 
-omit [Finite G] in
-theorem fixV_actTil_eq_imgTil {V : Subgroup G} (hV : IsElemAbelian 2 V) {a : G}
-    (haS : a ∈ stabTil ⊥ V) :
-    fixV (Subgroup.zpowers (actTil ⊥ V hV ⟨a, haS⟩)) =
-      imgTil ⊥ V hV (V ⊓ Subgroup.centralizer ({a} : Set G)) := by
-  ext q
-  constructor
-  · intro hq
-    have hq' : actTil ⊥ V hV ⟨a, haS⟩ q = q :=
-      (CFSG.Quasithin.mem_fixV_zpowers_iff_apply).1 hq
-    obtain ⟨y, hy⟩ := mkTil_surjective ⊥ V hV q
-    refine (mem_imgTil ⊥ V hV _ q).2 ⟨y, ⟨y.val_mem, ?_⟩, hy⟩
-    change y.val ∈ Subgroup.centralizer ({a} : Set G)
-    rw [mem_centralizer_singleton_iff]
-    have h2 : mkTil ⊥ V hV (actStab ⊥ V hV ⟨a, haS⟩ y) = mkTil ⊥ V hV y := by
-      rw [show mkTil ⊥ V hV (actStab ⊥ V hV ⟨a, haS⟩ y) =
-        actTil ⊥ V hV ⟨a, haS⟩ (mkTil ⊥ V hV y) from
-        mkTil_actStab_mk hV ⟨a, haS⟩ y]
-      rw [hy]
-      exact hq'
-    have h3 : actStab ⊥ V hV ⟨a, haS⟩ y = y := mkTil_mk_injective hV h2
-    have h4 := congrArg (fun z : IntMod V hV => IntMod.val z) h3
-    rw [actStab_apply_val] at h4
-    calc y.val * a = (a * y.val * a⁻¹) * a := by rw [h4]
-      _ = a * y.val := by group
-  · rintro ⟨y, ⟨hyV, hya⟩, hyq⟩
-    change y.val ∈ Subgroup.centralizer ({a} : Set G) at hya
-    rw [mem_centralizer_singleton_iff] at hya
-    rw [CFSG.Quasithin.mem_fixV_zpowers_iff_apply, ← hyq]
-    have haey : a * y.val * a⁻¹ = y.val := by
-      calc a * y.val * a⁻¹ = (y.val * a) * a⁻¹ := by rw [hya]
-        _ = y.val := by group
-    have h3 : actStab ⊥ V hV ⟨a, haS⟩ y = y := by
-      apply IntMod.val_injective
-      rw [actStab_apply_val, haey]
-    rw [show actTil ⊥ V hV ⟨a, haS⟩ (mkTil ⊥ V hV y) =
-      mkTil ⊥ V hV (actStab ⊥ V hV ⟨a, haS⟩ y) from
-      (mkTil_actStab_mk hV ⟨a, haS⟩ y).symm]
-    rw [h3]
-
 theorem gammaOneMod_le_imgTil_gammaOneABarB (D : Data G) {V A : Subgroup G}
     (hV : IsElemAbelian 2 V) (hAnorm : A ≤ stabTil ⊥ V) (_hAM : A ≤ D.M) :
     gammaOneMod (Vtil ⊥ V hV) (barSub ⊥ V hV A) ≤
@@ -457,7 +417,7 @@ theorem gammaOneMod_le_imgTil_gammaOneABarB (D : Data G) {V A : Subgroup G}
       rw [Subgroup.mem_bot]
       calc (g : G) * v * (g : G)⁻¹ * v⁻¹ = v * v⁻¹ := by rw [hgv]
         _ = 1 := mul_inv_cancel v)
-  have hfix := fixV_actTil_eq_imgTil hV hgS
+  have hfix := s16c167_fixV_actTil hV hgS
   rw [← hga, hfix]
   exact imgTil_mono hV (le_iSup₂_of_le (g : G) hgA (le_iSup_of_le hgne le_rfl))
 
@@ -473,7 +433,7 @@ theorem mem_commutator_of_mem_commSub_gammaOne (D : Data G) {V A : Subgroup G}
     (hc : c ∈ commSub (gammaOneMod (Vtil ⊥ V hV) (barSub ⊥ V hV A)) (barSub ⊥ V hV A))
     {x : V} (hx : mkTil ⊥ V hV (IntMod.mk hV x) = c) :
     (x : G) ∈ ⁅gammaOneABarB D ⊥ V A, A⁆ := by
-  have hsq : ∀ z : Vtil ⊥ V hV, z ^ 2 = 1 := s15_Infra_vtil_sq_eq_one ⊥ V hV
+  have hsq : ∀ z : Vtil ⊥ V hV, z ^ 2 = 1 := s15_LP_vtil_sq_eq_one ⊥ V hV
   have hinv : ∀ z : Vtil ⊥ V hV, z⁻¹ = z := fun z =>
     inv_eq_of_mul_eq_one_right (by simpa [pow_two] using hsq z)
   have key : ∀ c : Vtil ⊥ V hV,
@@ -582,7 +542,7 @@ theorem seventeen_twentynine_three_bot
       imgTil ⊥ V hV (gammaOneABarB D ⊥ V A) :=
     gammaOneMod_le_imgTil_gammaOneABarB D hV hAnorm hAM
   obtain ⟨lbar, hlbar, hcomm⟩ :=
-    hΓ (Vtil ⊥ V hV) (s15_Infra_vtil_sq_eq_one ⊥ V hV)
+    hΓ (Vtil ⊥ V hV) (s15_LP_vtil_sq_eq_one ⊥ V hV)
       (Mbar D.M ⊥ V hV) (barSub ⊥ V hV L) hsetup (barSub ⊥ V hV D.T)
       (barSub_mono ⊥ V hV D.sylowM.le) (isSylowIn_barSub_sylow D hV hMS)
       (mkTil ⊥ V hV (IntMod.mk hV v₂)) hne hcard

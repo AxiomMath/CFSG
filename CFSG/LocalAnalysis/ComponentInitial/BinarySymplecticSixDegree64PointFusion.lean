@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixDegree64PointNormalizer
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public noncomputable section
 
@@ -12,25 +14,6 @@ namespace CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSix.Degree64
 open Subgroup Module Matrix SymplecticFlag CFSG.Assembly.LowTwoRank RadicalLabels FusionOrbits
 open LinearMap (BilinForm)
 open scoped Pointwise
-
-theorem mem_normalizer_of_map_le {G : Type*} [Group G] [Finite G] {X : Subgroup G} {g : G}
-    (h : X.map (MulAut.conj g).toMonoidHom ≤ X) : g ∈ normalizer (X : Set G) := by
-  have heq : X.map (MulAut.conj g).toMonoidHom = X :=
-    eq_of_le_of_card_ge h (by rw [card_map_of_injective (MulAut.conj g).injective])
-  rw [mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have h1 : g * x * g⁻¹ ∈ X.map (MulAut.conj g).toMonoidHom := ⟨x, hx, rfl⟩
-    rwa [heq] at h1
-  · intro hx
-    rw [← heq] at hx
-    obtain ⟨y, hy, hyx⟩ := hx
-    have h2 : y = x := by
-      simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at hyx
-      have h4 := congrArg (fun w => g⁻¹ * w * g) hyx
-      simpa [mul_assoc] using h4
-    rwa [← h2]
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] {b : BilinForm (ZMod 2) V}
   {e : Basis (Fin 3 ⊕ Fin 3) (ZMod 2) V} (he : IsSymplecticBasis b e) (hb : b.IsAlt)
@@ -49,22 +32,22 @@ theorem mem_normalizer_ptSub_of_comm [Finite G] {d : G}
     (hdR : d ∈ normalizer ((radSub φ z e : Subgroup G) : Set G))
     (hcomm : ∀ a ∈ 𝒜₁, d⁻¹ * a * d * a⁻¹ ∈ radSub φ z e) :
     d ∈ normalizer ((ptSub φ z hb e : Subgroup G) : Set G) := by
-  have hzR : z ∈ radSub φ z e := mem_sup_right (mem_zpowers z)
+  have hzR : z ∈ radSub φ z e := Subgroup.mem_sup_right (mem_zpowers z)
   have hR : ∀ r ∈ radSub φ z e, d⁻¹ * r * d ∈ radSub φ z e := fun r hr => by
     have h := (mem_normalizer_iff.1 (inv_mem hdR) r).1 hr
     rwa [inv_inv] at h
   have hX : d⁻¹ ∈ normalizer ((ptSub φ z hb e ⊔ radSub φ z e : Subgroup G) : Set G) := by
-    refine mem_normalizer_of_map_le ?_
+    refine mem_normalizer_of_map_conj_le ?_
     rw [Subgroup.map_le_iff_le_comap]
     refine sup_le (sup_le (fun a ha => ?_) ?_) (fun r hr => ?_)
     · rw [mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
       have h1 : d⁻¹ * a * d = (d⁻¹ * a * d * a⁻¹) * a := by group
       rw [h1]
-      exact mul_mem (mem_sup_right (hcomm a ha)) (mem_sup_left (mem_sup_left ha))
+      exact mul_mem (Subgroup.mem_sup_right (hcomm a ha)) (Subgroup.mem_sup_left (Subgroup.mem_sup_left ha))
     · rw [zpowers_le, mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
-      exact mem_sup_right (hR z hzR)
+      exact Subgroup.mem_sup_right (hR z hzR)
     · rw [mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
-      exact mem_sup_right (hR r hr)
+      exact Subgroup.mem_sup_right (hR r hr)
   have hX' := inv_mem hX
   rw [inv_inv] at hX'
   exact mem_normalizer_ptSub he hb hnd φ hzC hinf hz hdR hX'
@@ -117,7 +100,7 @@ theorem card_conjClass_dvd_GL_six [Finite G] :
   have hAut : Nat.card (MulAut B) = ∏ i : Fin 6, (2 ^ 6 - 2 ^ (i : ℕ)) :=
     card_mulAut_of_sq_eq_one (fun x => Subtype.ext (by
       rw [SubgroupClass.coe_pow, pow_two]
-      exact mul_self_of_isElementaryAbelian hBe x.2)) (by rw [hBc]; norm_num)
+      exact Sporadic.LySchreier.ea_sq hBe x.2)) (by rw [hBc]; norm_num)
   have hker := ker_conjNormalizer hBC
   have h1 : B.relIndex N ∣ Nat.card (MulAut B) := by
     have := Subgroup.index_ker (conjNormalizer B)
@@ -126,8 +109,8 @@ theorem card_conjClass_dvd_GL_six [Finite G] :
     rw [this]
     exact Subgroup.card_subgroup_dvd_card _
   have hBz : B ≤ centralizer ({z} : Set G) := fun x hx =>
-    mem_centralizer_singleton_iff.2 (mul_comm_of_isElementaryAbelian hBe hx
-      (mem_sup_right (mem_zpowers z)))
+    mem_centralizer_singleton_iff.2 (Sporadic.LySchreier.ea_comm hBe hx
+      (Subgroup.mem_sup_right (mem_zpowers z)))
   have h2 : (centralizer ({z} : Set G)).relIndex N ∣ B.relIndex N :=
     relIndex_dvd_of_le_left N hBz
   rw [card_conjClass, ← hAut]
@@ -142,7 +125,7 @@ theorem ptSub_le_normalizer_radSub :
 include hzC hz in
 theorem ptLevi_mem_normalizer [Finite G] (s : bilinIsometryGroup (b.restrict 𝔼)) :
     ptLevi he hb φ s ∈ normalizer ((ptSub φ z hb e : Subgroup G) : Set G) := by
-  refine mem_normalizer_of_map_le ?_
+  refine mem_normalizer_of_map_conj_le ?_
   rw [Subgroup.map_le_iff_le_comap]
   intro x hx
   rw [mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
@@ -208,13 +191,13 @@ theorem mem_normalizer_ptSub_of_mem [Finite G] {D₂ : Subgroup G} {ν₂ : G �
   obtain ⟨-, hBe, -, -⟩ := ptSub_facts he hb hnd φ hzC hinf hz
   refine mem_normalizer_ptSub_of_comm he hb hnd φ hzC hinf hz (hDN hd) fun a ha => ?_
   have haN : a ∈ normalizer ((radSub φ z e : Subgroup G) : Set G) :=
-    ptSub_le_normalizer_radSub he hb φ hzC hz (mem_sup_left ha)
+    ptSub_le_normalizer_radSub he hb φ hzC hz (Subgroup.mem_sup_left ha)
   have hd' : a * d * a⁻¹ ∈ D₂ := hDn a haN d hd
   have haL : a ∈ L := (ptA_facts he hb hnd φ).1 ha
   have hza : a * z = z * a := mul_comm_z hzC haL
   have hcomm : a * tauHom φ he (Multiplicative.ofAdd (ν₂ d)) =
       tauHom φ he (Multiplicative.ofAdd (ν₂ d)) * a :=
-    mul_comm_of_isElementaryAbelian hBe (mem_sup_left ha) (mem_sup_left hdA)
+    Sporadic.LySchreier.ea_comm hBe (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_left hdA)
   have hR1 : ∀ B : 𝕍, radHom φ he hzC hz (Multiplicative.ofAdd (B, 1)) =
       z * tauHom φ he (Multiplicative.ofAdd B) := fun B => by
     rw [radHom_apply, zPow_one, mul_comm_z hzC (tauHom_mem φ he _)]
@@ -253,7 +236,7 @@ theorem conjClass_subset_smul_ptA [Finite G] [FiniteDimensional (ZMod 2) V]
     conjClass (normalizer ((ptSub φ z hb e : Subgroup G) : Set G)) z ⊆ z • (𝒜₁ : Set G) := by
   rintro x ⟨g, hg, rfl⟩
   exact conj_mem_ptSub he hb hnd φ hzC hsup hinf hz hV
-    ((mem_normalizer_iff.1 hg z).1 (mem_sup_right (mem_zpowers z)))
+    ((mem_normalizer_iff.1 hg z).1 (Subgroup.mem_sup_right (mem_zpowers z)))
 
 theorem zmod_two_eq_or_eq_add_one : ∀ x y : ZMod 2, x = y ∨ x = y + 1 := by
   decide
@@ -315,7 +298,7 @@ theorem ptHom_mem_conjClass [Finite G] [FiniteDimensional (ZMod 2) V]
         have h := hinv s _ hw₀S
         rw [OddQuadraticFive.hV_apply, hs] at h
         have ht : ptQuad e w₀ + 1 + ptQuad e w₀ + ptQuad e w = ptQuad e w + 1 := by
-          rw [add_right_comm (ptQuad e w₀), add_self_eq_zero_zmod_two, zero_add, add_comm]
+          rw [add_right_comm (ptQuad e w₀), f2_add_self, zero_add, add_comm]
         rw [ht] at h
         exact h
   · exfalso

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.SmithB57EF
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -119,11 +120,6 @@ theorem eq_of_card_le_two {H : Subgroup V} (h : Nat.card H ≤ 2) {a b : V} (ha 
   omega
 
 omit [Finite V] in
-theorem comm_mul (g : MulAut V) (y y' : V) :
-    g (y * y') * (y * y')⁻¹ = (g y * y⁻¹) * (g y' * y'⁻¹) := by
-  rw [map_mul, mul_inv_rev, mul_comm y'⁻¹, mul_mul_mul_comm]
-
-omit [Finite V] in
 theorem eq_of_fix_q (hV : ∀ v : V, v ^ 2 = 1) {c : MulAut V} (hc3 : c ^ 3 = 1) {y : V}
     (h : c (c⁻¹ y * (c y)⁻¹) = c⁻¹ y * (c y)⁻¹) : c y = y := by
   have hinv : ∀ v : V, v⁻¹ = v := fun v =>
@@ -143,13 +139,13 @@ variable (G : Subgroup (MulAut V))
 omit [Finite V] in
 theorem commV_X_invariant {g : MulAut V} (hg : g ∈ G) {v : V}
     (hv : v ∈ commV (pCoreOf 3 G)) : g v ∈ commV (pCoreOf 3 G) :=
-  FFC.commV_invariant (fun x hx => (Subgroup.mem_normalizer_iff.1
+  CGT.PushingUpLit.CGT6.commV_invariant_norm (fun x hx => (Subgroup.mem_normalizer_iff.1
     ((le_normalizer_pCore3 G) hg) x).1 hx) hv
 
 omit [Finite V] in
 theorem fixV_X_invariant {g : MulAut V} (hg : g ∈ G) {v : V}
     (hv : v ∈ fixV (pCoreOf 3 G)) : g v ∈ fixV (pCoreOf 3 G) := by
-  refine FFC.fixV_invariant (fun x hx => ?_) hv
+  refine Setup.X1.Tight.fixV_stable (fun x hx => ?_) hv
   have h := (Subgroup.mem_normalizer_iff.1 ((le_normalizer_pCore3 G) (G.inv_mem hg)) x).1 hx
   rwa [inv_inv] at h
 
@@ -285,7 +281,7 @@ theorem offender_eq : Nat.card A = 8 ∧ Nat.card ↥(fixN6 D.abar) = 4 ∧
   have hFc : Nat.card (fixV A) = Nat.card ↥(Y ⊓ fixV A) * Nat.card ↥(W ⊓ fixV A) :=
     card_fixV_of_decomp hsup hinf (fun b hb v hv => commV_X_invariant G (D.hA.1 hb) hv)
       (fun b hb v hv => fixV_X_invariant G (D.hA.1 hb) hv)
-  have hoff := SmithB57.card_le_of_offender D.hA
+  have hoff := ASVolI.burnsideB49x_offender_card D.hA
   have hY2 : 2 * Nat.card ↥(Y ⊓ fixV A) ≤ Nat.card Y :=
     two_mul_card_le inf_le_left fun h => D.not_fix_Y (h.trans inf_le_right)
   have hUW : commV L ≤ W := D.U_le_W
@@ -357,7 +353,7 @@ theorem card_Y : Nat.card ↥(commV (pCoreOf 3 G)) = 4 := by
       rw [Subgroup.mem_centralizer_iff]
       intro x hx
       exact (S.commute_X_of_trivial_commV htG
-        (fun y hy => mem_fixV_zpowers_iff.1 (h hy).2) x hx).symm
+        (fun y hy => mem_fixV_zpowers_iff_apply.1 (h hy).2) x hx).symm
     omega
   have hc1 : c ≠ 1 := by
     intro h
@@ -366,7 +362,7 @@ theorem card_Y : Nat.card ↥(commV (pCoreOf 3 G)) = 4 := by
   have htY0 : ∀ z ∈ Y, c z = z → t z = z := by
     intro z hzY hcz
     by_contra htz
-    have hzK : z ∉ K := fun h => htz (mem_fixV_zpowers_iff.1 h.2)
+    have hzK : z ∉ K := fun h => htz (mem_fixV_zpowers_iff_apply.1 h.2)
     have hcinv : c⁻¹ z = z := by
       conv_lhs => rw [← hcz]
       exact MulAut.inv_apply_self _ c z
@@ -376,9 +372,9 @@ theorem card_Y : Nat.card ↥(commV (pCoreOf 3 G)) = 4 := by
     have hp : ∀ y ∈ Y, c (t y * y⁻¹) = t y * y⁻¹ := by
       intro y hy
       rcases mem_or_mul_mem_of_card hV hKY hcardK.le hzY hzK hy with h | h
-      · rw [mem_fixV_zpowers_iff.1 h.2, mul_inv_cancel, map_one]
+      · rw [mem_fixV_zpowers_iff_apply.1 h.2, mul_inv_cancel, map_one]
       · have h1 : t (y * z) * (y * z)⁻¹ = 1 := by
-          rw [mem_fixV_zpowers_iff.1 h.2, mul_inv_cancel]
+          rw [mem_fixV_zpowers_iff_apply.1 h.2, mul_inv_cancel]
         rw [comm_mul] at h1
         rw [eq_inv_of_mul_eq_one_left h1, map_inv, hpz]
     have hcY : ∀ y ∈ Y, c y = y := by
@@ -422,7 +418,7 @@ theorem card_Y : Nat.card ↥(commV (pCoreOf 3 G)) = 4 := by
       have hx1 : x ^ (2 * m + 1) = 1 := by rw [← hm]; exact pow_orderOf_eq_one x
       have hxe : x = (x * x) ^ (m + 1) := by
         rw [← sq, ← pow_mul, show 2 * (m + 1) = 2 * m + 1 + 1 by ring, pow_succ, hx1, one_mul]
-      have hfix : z ∈ fixV (Subgroup.zpowers (x * x)) := mem_fixV_zpowers_iff.2 h3
+      have hfix : z ∈ fixV (Subgroup.zpowers (x * x)) := mem_fixV_zpowers_iff_apply.2 h3
       rw [hxe]
       exact hfix _ (Subgroup.pow_mem _ (Subgroup.mem_zpowers _) _)
     have : z ∈ Y ⊓ fixV X := ⟨hzY, hzW⟩
@@ -442,8 +438,8 @@ theorem card_Y : Nat.card ↥(commV (pCoreOf 3 G)) = 4 := by
     have hcw : c⁻¹ w ∈ K := by
       rw [hwc, MulAut.inv_apply_self]
       exact K.mul_mem b.2 (K.inv_mem b'.2)
-    have h1 : t w = w := mem_fixV_zpowers_iff.1 hwK.2
-    have h2 : t (c⁻¹ w) = c⁻¹ w := mem_fixV_zpowers_iff.1 hcw.2
+    have h1 : t w = w := mem_fixV_zpowers_iff_apply.1 hwK.2
+    have h2 : t (c⁻¹ w) = c⁻¹ w := mem_fixV_zpowers_iff_apply.1 hcw.2
     have e : c w = c⁻¹ w :=
       calc c w = c (t w) := by rw [h1]
         _ = (t * c⁻¹) w := by rw [htc']; rfl

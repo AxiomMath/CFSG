@@ -16,12 +16,6 @@ variable {n : ℕ}
 
 theorem d_fpf : ∀ d ∈ [d₁, d₂, d₃], (∀ i, d i ≠ i) ∧ d * d = 1 := by decide +kernel
 
-theorem perm_cases_kList : ∀ a ∈ kList, a.perm = 1 ∨ a.perm = d₁ ∨ a.perm = d₂ ∨ a.perm = d₃ := by
-  decide +kernel
-
-theorem perm_cases_kStarList :
-    ∀ a ∈ kStarList, a.perm = 1 ∨ a.perm = d₁ ∨ a.perm = d₂ ∨ a.perm = d₃ := by decide +kernel
-
 theorem e64_ext_dec : ∀ ℓ ∈ fanoLines, ∀ q : Equiv.Perm {x : Fin 7 // x ∈ ℓᶜ},
     (∀ x, q x ≠ x) → q * q = 1 → ∀ s ∈ fanoLines, s.image (extIn ℓᶜ q) ∈ fanoLines := by
   decide +kernel
@@ -103,11 +97,11 @@ theorem memBar_le_aeBarOver {F : List (Finset (Fin n))} {β : Finset (Fin n)} (h
   · obtain ⟨a, ha, rfl⟩ := hk
     exact ⟨embed_mem_aeSub _ (kStarList_even a ha), by
       show (embed (emb β h) a).perm ∈ stabFamily F
-      rw [embed_perm]; exact hperm a (perm_cases_kStarList a ha)⟩
+      rw [embed_perm]; exact hperm a (AE.e16n_kStarList_perm a ha)⟩
   · obtain ⟨a, ha, rfl⟩ := hk
     exact ⟨embed_mem_aeSub _ (kList_even a ha), by
       show (embed (emb β h) a).perm ∈ stabFamily F
-      rw [embed_perm]; exact hperm a (perm_cases_kList a ha)⟩
+      rw [embed_perm]; exact hperm a (AE.e16n_kList_perm a ha)⟩
 
 theorem memBar_le_e64 : ∀ β ∈ e64Sets, ∀ hβ : β.card = 4, ∀ b, memBar β hβ b ≤ e64Sub := by
   rintro β ⟨ℓ, hℓ, rfl⟩ hβ b

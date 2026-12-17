@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotThreeCoverModel
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotThreeGraphNormalUnitary
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -29,31 +31,13 @@ theorem map_conj_modelToG (e : L ≃* StatedSp n K) (π : Equiv.Perm (Fin n))
   ext x
   simp [map_mul, map_inv]
 
-theorem map_centralizer_mulAut_three (c : MulAut G) (Y : Subgroup G) :
-    (centralizer (Y : Set G)).map c.toMonoidHom =
-      centralizer ((Y.map c.toMonoidHom : Subgroup G) : Set G) := by
-  ext b
-  constructor
-  · rintro ⟨a, ha, rfl⟩
-    rw [mem_centralizer_iff]
-    rintro _ ⟨y, hy, rfl⟩
-    change c y * c a = c a * c y
-    rw [← map_mul, ← map_mul, mem_centralizer_iff.1 ha y hy]
-  · intro hb
-    refine ⟨c.symm b, ?_, by simp⟩
-    rw [SetLike.mem_coe, mem_centralizer_iff]
-    intro y hy
-    apply c.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact mem_centralizer_iff.1 hb (c y) ⟨y, hy, rfl⟩
-
 variable [Finite G]
 
 theorem map_centralizerPerfectCore_mulAut_three (c : MulAut G) (Y : Subgroup G) :
     (centralizerPerfectCore Y).map c.toMonoidHom =
       centralizerPerfectCore (Y.map c.toMonoidHom) := by
   rw [centralizerPerfectCore, centralizerPerfectCore, CFSG.Quasithin.map_perfectCore,
-    map_centralizer_mulAut_three]
+    map_centralizer_aut]
 
 theorem map_conj_edgeCoreSp (e : L ≃* StatedSp n K) (π : Equiv.Perm (Fin n)) (k l : Fin n) :
     (edgeCoreSp e k l).map (MulAut.conj ((e.symm (permSp K π) : L) : G)).toMonoidHom =

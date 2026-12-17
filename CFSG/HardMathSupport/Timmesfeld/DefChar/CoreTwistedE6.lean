@@ -23,6 +23,7 @@ public import CFSG.LieType.Chevalley.EvenRootCommutatorF4
 public import CFSG.LocalAnalysis.GLTheoremB.BarXTools
 public import CFSG.LocalAnalysis.GLTheoremB.QuotientTools
 public import CFSG.Sporadic.ThSchreier.AutCore
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -31,22 +32,6 @@ namespace CFSG.HardMathSupport.Timmesfeld.DefChar
 open CFSG.Open CFSG.LieType.Chevalley CFSG.LieType.BorelTits CFSG.Blueprint
   CFSG.Blueprint.Chevalley CFSG.GH74.GLS.Stage2.OddAut CFSG.GH74.GLS.Stage2.Bender.Thm1
   CFSG.HardMathSupport.Solomon.LocalBalance
-
-theorem gLAPPrimeCoreOf_map_mulEquiv {M M' : Type} [Group M] [Group M'] (p : ℕ) (φ : M ≃* M')
-    (B : Subgroup M) :
-    GLAPPrimeCoreOf p (B.map φ.toMonoidHom) = (GLAPPrimeCoreOf p B).map φ.toMonoidHom := by
-  let e : ↥B ≃* ↥(B.map φ.toMonoidHom) :=
-    Subgroup.equivMapOfInjective B φ.toMonoidHom φ.injective
-  have h := CFSG.HardMathSupport.Timmesfeld.Balance.gLAPPrimeCoreOf_eq_map_of_mulEquiv p
-    (φ.toMonoidHom.comp B.subtype) e (fun x => rfl)
-  rw [h]
-  unfold GLAPPrimeCoreOf
-  rw [Subgroup.map_map]
-
-theorem congr_conj_eq {S Y : Type} [Group S] [Group Y] (e : S ≃* Y) (g : S) :
-    MulAut.congr e (MulAut.conj g) = MulAut.conj (e g) := by
-  refine MulEquiv.ext fun y => ?_
-  simp [MulAut.congr_apply, MulAut.conj_apply]
 
 theorem gLAPPrimeCoreOf_inf_centralizer_of_congr {S Y : Type} [Group S] [Group Y] (p : ℕ)
     (e : S ≃* Y) (H : Subgroup (MulAut S)) (x : MulAut S)
@@ -73,7 +58,7 @@ theorem gLAPPrimeCoreOf_inf_centralizer_of_congr {S Y : Type} [Group S] [Group Y
       refine ⟨⟨y', hy', rfl⟩, ?_⟩
       have := congrArg φ hc
       simpa using this
-  rw [hmap, gLAPPrimeCoreOf_map_mulEquiv] at h
+  rw [hmap, gLAPPrimeCoreOf_map_mulEquiv_E] at h
   exact (Subgroup.map_eq_bot_iff_of_injective _ φ.injective).1 h
 
 theorem fixedDiagonalFieldActors_E6_eq_top_all {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f)
@@ -133,14 +118,14 @@ theorem defCharInnerCoreFreeFamTwistedE6 : DefCharInnerCoreFreeFam .twistedE6 :=
   have hS : (MulAut.congr e) x ∈ (MulAut.conj : graphFixedRootGroup TwistTag.E6 K σ.toRingHom →*
       MulAut (graphFixedRootGroup TwistTag.E6 K σ.toRingHom)).range := by
     obtain ⟨g, rfl⟩ := hx
-    exact ⟨e g, (congr_conj_eq e g).symm⟩
+    exact ⟨e g, (congr_conj' e g).symm⟩
   refine gLAPPrimeCoreOf_inf_centralizer_of_congr q.p e H x ?_
   refine gLAPPrimeCoreOf_centralizer_eq_bot_of_parCharP hBT hcen hpc
     (A := fixedDiagonalFieldActors TwistTag.E6 K σ) (by rw [hAtop]; exact le_top) ?_ hS ?_
   · rintro _ ⟨g, rfl⟩
     exact ⟨MulAut.conj (e.symm g), hH ⟨e.symm g, rfl⟩, by
       show MulAut.congr e (MulAut.conj (e.symm g)) = _
-      rw [congr_conj_eq, MulEquiv.apply_symm_apply]⟩
+      rw [congr_conj', MulEquiv.apply_symm_apply]⟩
   · rw [MulEquiv.orderOf_eq]
     exact hxo
 

@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartTwo.Sec21.Item222ProofKlein
 import CFSG.RankThree.PartTwo.Sec6.Item612Local
 import CFSG.Sporadic.J2
 public import CFSG.RankThree.PartTwo.Sec21.Item22Equivariance
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -17,23 +18,6 @@ open CFSG.Assembly.LowTwoRank (StatedClassicalModel)
 open CFSG.Blueprint
 
 variable {G : Type} [Group G]
-
-theorem exists_not_commute_of_isPerfect {X : Type*} [Group X] [Nontrivial X]
-    (hX : Group.IsPerfect X) : ∃ a b : X, a * b ≠ b * a := by
-  by_contra h
-  push Not at h
-  have hc : commutator X = ⊥ := by
-    rw [commutator_def, Subgroup.commutator_eq_bot_iff_le_centralizer]
-    intro x _
-    rw [Subgroup.mem_centralizer_iff]
-    intro y _
-    exact h y x
-  have ht : commutator X = ⊤ := hX.commutator_eq_top
-  obtain ⟨a, b, hab⟩ := exists_pair_ne X
-  have ha : a ∈ (⊥ : Subgroup X) := hc ▸ ht ▸ Subgroup.mem_top a
-  have hb : b ∈ (⊥ : Subgroup X) := hc ▸ ht ▸ Subgroup.mem_top b
-  rw [Subgroup.mem_bot] at ha hb
-  exact hab (ha.trans hb.symm)
 
 theorem star_simple_three [Finite G] (h211 : Item211) (h2131 : Item2131One)
     {A E U L : Subgroup G} {c : G} (hpair : Sec21Pair G A E U c L) (h27 : Nat.card A = 3 ^ 3)
@@ -54,7 +38,7 @@ theorem star_simple_three [Finite G] (h211 : Item211) (h2131 : Item2131One)
   have hLp : Group.IsPerfect L := Sec6.isPerfect_of_mem_thetaComponentsAt hLc
   have hL3 : L ∈ lThreeStar A := ⟨mem_lZeroStar_of_mem_lThreeStarPairs hpair.mem_pair, E,
     hpair.mem_E, U, hpair.mem_U, c, hpair.mem_pair⟩
-  have hab := exists_not_commute_of_isPerfect hLp
+  have hab := exists_ne_comm_of_isPerfect hLp
   have hcL := not_mem_of_isSimpleGroup hab hc1 hLC
   obtain ⟨σ₁, h₁, σ₂, h₂, h11, h22, hr₁, hr₂, hcl, hcase⟩ :=
     star_three_cases h211 h2131 hpair hcA h27
@@ -132,7 +116,7 @@ theorem star_four [Finite G] (h211 : Item211)
   have eθ := mulEquiv_lBar_of_theta_eq_bot (inSubgroup_theta_eq_bot_of_mulEquiv hLp eL)
   have : IsSimpleGroup (lBar L) := eθ.symm.isSimpleGroup
   have hab : ∃ a b : lBar L, a * b ≠ b * a := by
-    obtain ⟨a, b, hab⟩ := exists_not_commute_of_isPerfect hLp
+    obtain ⟨a, b, hab⟩ := exists_ne_comm_of_isPerfect hLp
     exact ⟨eθ a, eθ b, fun h => hab (eθ.injective (by rw [map_mul, map_mul, h]))⟩
   rcases h211 G A E U c L hpair with ⟨-, -, h27, -⟩ | ⟨-, h27, -⟩ | ⟨-, h27, -⟩ | ⟨-, h27, -⟩ |
       ⟨-, h27, -⟩ | ⟨-, h27, -⟩ | ⟨-, h27, -⟩ | ⟨-, h27, -⟩ | ⟨-, h27, -⟩ | ⟨-, -, he⟩ |

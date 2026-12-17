@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1G47GapQ
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1G47Schur
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1G47QuotAct
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1Bot47Plane
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -54,12 +56,12 @@ theorem s16c1_G47_gap_bot (D : Data G) (hkit : OmegaKit) (h41 : R16_41 D)
     (Subgroup.mem_normalizer_iff.1 (hHE hh) e).1 he
   have hZc : ∀ h ∈ centralizer ({x.val} : Set G), ∀ c ∈ Subgroup.zpowers x.val,
       h * c = c * h := fun h hh c hc =>
-    mul_inv_eq_iff_eq_mul.1 (s16c1_G47_conj_zpowers_fix hh hc)
+    mul_inv_eq_iff_eq_mul.1 (conj_eq_of_mem_centralizer_of_mem_zpowers hh hc)
   have hZnorm : ((Subgroup.zpowers x.val).subgroupOf (eOne V x.val)).Normal := by
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer hZE]
     intro e he
     exact (conjSubgroup_eq_iff_mem_normalizer (A := Subgroup.zpowers x.val) (g := e)).1
-      (s16c1_G47_conj_zpowers (hEH he))
+      (s16c1_conjSubgroup_zpowers_eq (hEH he))
   have hUQ := s16c1_G47_comm_UQ D hkit h41 ctx h47
   have hEQc := s16c1_G47_comm_EQ hUQ
   obtain ⟨ρ, hρ⟩ := s16c1_G47_quot_action (H := centralizer ({x.val} : Set G))
@@ -128,7 +130,7 @@ theorem s16c1_G47_gap_bot (D : Data G) (hkit : OmegaKit) (h41 : R16_41 D)
     have hv' : QuotientGroup.mk' (CFSG.pCore 2 ↥(centralizer ({x.val} : Set G)))
         ⟨v, hVH hv⟩ ∈ starImg (centralizer ({x.val} : Set G)) V :=
       Subgroup.mem_map.2 ⟨⟨v, hVH hv⟩, Subgroup.mem_subgroupOf.2 hv, rfl⟩
-    rcases s16c1_G47_two_elems h47.1 hu hw1 _ hv' with h1 | h1
+    rcases card_two_cases h47.1 hu hw1 _ hv' with h1 | h1
     · left
       refine Subgroup.mem_inf.2 ⟨hv, Subgroup.mem_map.2 ⟨⟨v, hVH hv⟩, ?_, rfl⟩⟩
       exact (QuotientGroup.eq_one_iff _).1 h1
@@ -262,7 +264,7 @@ theorem s16c1_G47_gap_bot (D : Data G) (hkit : OmegaKit) (h41 : R16_41 D)
       have hB : QuotientGroup.mk' (CFSG.pCore 2 ↥(centralizer ({x.val} : Set G))) h ∈
           starImg (centralizer ({x.val} : Set G)) (centralizer ({x.val} : Set G) ⊓ D.M) :=
         Subgroup.mem_map.2 ⟨h, Subgroup.mem_subgroupOf.2 (Subgroup.mem_inf.2 ⟨h.2, hM⟩), rfl⟩
-      exact hr (s16c1_G47_conj_eq_of_two hu1 (s16c1_G47_two_elems h47.1 hu hu1)
+      exact hr (s16c1_G47_conj_eq_of_two hu1 (card_two_cases h47.1 hu hu1)
         (hSt.conj_B _ hB _ hu))
     · have hle : uOne V x.val ⊓ conjSubgroup (uOne V x.val) (h : G) ≤ Subgroup.zpowers x.val := by
         by_contra hnle

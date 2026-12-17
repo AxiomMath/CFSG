@@ -35,9 +35,9 @@ public import CFSG.RankThree.PartOne.N143.Weyl613Defs
 public import CFSG.RankThree.PartOne.N143X.KF64WSimple
 public import CFSG.RankThree.PartOne.S11d.OutExceptional
 public import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import Certificates.Certificate1953
 public import Certificates.Certificate1954
+import CFSG.Mathlib.GroupTheory.Coxeter.Basic
 
 public section
 
@@ -50,29 +50,13 @@ open scoped Matrix
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private theorem e7Lift_cartan_eq : Tag.cartan .E7 = CartanMatrix.E 7 := by
-  change Tag.cartanE 7 = CartanMatrix.E 7
-  exact cartanE_eq 7
-
-private theorem e7Lift_symm (i j : Fin Tag.E7.rank) :
+public theorem e7Lift_symm (i j : Fin Tag.E7.rank) :
     (CartanMatrix.E 7) i j = (CartanMatrix.E 7) j i := by
   fin_cases i <;> fin_cases j <;> rfl
 
 private theorem e7Lift_cartan_diag (i : Fin Tag.E7.rank) : Tag.cartan .E7 i i = 2 := by
   change Tag.cartanE 7 i i = 2
   exact ite_eq_left rfl
-
-private theorem e7Lift_det : ((CartanMatrix.E 7)).det = 2 := by
-  rw [← CFSG.LieType.Chevalley.laplaceDet_eq_det]
-  decide +kernel
-
-private theorem e7Lift_two_ne_zero (p : ℕ) [Fact p.Prime] (hp2 : p ≠ 2) :
-    (2 : ZMod p) ≠ 0 := by
-  intro h
-  have hdvd : p ∣ 2 := (ZMod.natCast_eq_zero_iff 2 p).mp h
-  rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h1 | h2
-  · exact (Fact.out : p.Prime).ne_one h1
-  · exact hp2 h2
 
 private def e7Lift_label (x : Fin Tag.E7.rank → ℤ) (i : Fin Tag.E7.rank) : ℤ :=
   ∑ j, Tag.cartan .E7 i j * x j
@@ -188,7 +172,7 @@ private theorem e7Lift_A_h {p : ℕ} {V : Type*} [AddCommGroup V] [Module (ZMod 
   rw [Finset.sum_congr rfl (fun k _ => h1 k), ← Int.cast_sum]
   congr 1
   simp only [e7Lift_label]
-  exact Finset.sum_congr rfl fun k _ => by rw [e7Lift_cartan_eq]
+  exact Finset.sum_congr rfl fun k _ => by rw [LieType.Steinberg.Minuscule.cartan_E7]
 
 private theorem e7Lift_A_reflect_left {p : ℕ} {V : Type*} [AddCommGroup V] [Module (ZMod p) V]
     (α : Fin Tag.E7.rank → Module.Dual (ZMod p) V) (i : Fin Tag.E7.rank)
@@ -211,22 +195,16 @@ private theorem e7Lift_alpha_H {p : ℕ} {V : Type*} [AddCommGroup V] [Module (Z
   rw [Finset.sum_congr rfl (fun k _ => h1 k), ← Int.cast_sum]
   congr 1
   simp only [e7Lift_label]
-  exact Finset.sum_congr rfl fun k _ => by rw [e7Lift_cartan_eq]
-
-private theorem e7Lift_cast_simple {ι : Type*} {M N : CoxeterMatrix ι} (h : M = N) (i : ι) :
-    (Eq.ndrec (motive := fun (N' : CoxeterMatrix ι) => M.Group ≃* N'.Group)
-      (MulEquiv.refl M.Group) h) (M.simple i) = N.simple i := by
-  subst h
-  rfl
+  exact Finset.sum_congr rfl fun k _ => by rw [LieType.Steinberg.Minuscule.cartan_E7]
 
 private noncomputable def e7LiftEquiv : CoxeterMatrix.E₇.Group ≃* WeylGroup .E7 :=
   Eq.ndrec (motive := fun (N : CoxeterMatrix (Fin 7)) => CoxeterMatrix.E₇.Group ≃* N.Group)
-    (MulEquiv.refl CoxeterMatrix.E₇.Group) CFSG.StandardType.FrameRoute.coxeterE7_eq
+    (MulEquiv.refl CoxeterMatrix.E₇.Group) pnx_hmat_E7
 
 private theorem e7LiftEquiv_simple (i : Fin 7) :
     e7LiftEquiv (CoxeterMatrix.E₇.simple i) = simple .E7 i := by
   unfold e7LiftEquiv
-  exact e7Lift_cast_simple CFSG.StandardType.FrameRoute.coxeterE7_eq i
+  exact e7Lift_cast_simple pnx_hmat_E7 i
 
 private theorem e7Lift_claim1 {p : ℕ} {V : Type*} [AddCommGroup V] [Module (ZMod p) V]
     (h : Fin Tag.E7.rank → V) (α : Fin Tag.E7.rank → Module.Dual (ZMod p) V)

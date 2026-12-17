@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.I811.U3.Even
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -31,7 +32,7 @@ theorem rootU_le_conj_of_not_two_dvd_index (hF : Nat.card F = (2 ^ f) ^ 2)
     rw [sSU_conj_tSU, hω', map_inv]
   have hZW : ∀ μ ∈ rootsOfUnity (2 ^ f + 1) F, tSU hF μ ∈ W := by
     intro μ _
-    refine hNW (mem_normalizer_zpowers_of_commute ?_)
+    refine hNW (BenderSuzuki.PFchapter1section1.proposition_6_b_mem_normalizer_zpowers_of_commute ?_)
     show tSU hF μ * tSU hF ω = tSU hF ω * tSU hF μ
     rw [← map_mul, ← map_mul, mul_comm]
   have hconj : ∀ y : 𝔾, (MulAut.conj 𝔤₀⁻¹).toMonoidHom y = 𝔤₀⁻¹ * y * 𝔤₀ := by
@@ -97,7 +98,7 @@ theorem rootU_le_conj_of_not_two_dvd_index (hF : Nat.card F = (2 ^ f) ^ 2)
     have hdvd := two_pow_dvd_of_mul (N := Nat.card 𝔾) (a := Nat.card W') (b := W'.index)
       (n := 3 * f) (v := f)
       W'.card_mul_index.symm Nat.card_pos.ne' Subgroup.index_ne_zero_of_finite
-      (by rw [card_SU_even hF]; exact factorization_two_pow_mul_odd (odd_index_factor hF))
+      (by rw [card_SU_even hF]; exact factorization_two_pow_mul_of_not_dvd (odd_index_factor hF))
       hv (by omega)
     have h16 : 16 ∣ W'.index :=
       (Nat.pow_dvd_pow 2 (by omega : 4 ≤ 3 * f - f)).trans hdvd

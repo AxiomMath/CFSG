@@ -3,6 +3,7 @@ module
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.Quasithin.Background.F1Models
 public import CFSG.Quasithin.Vol2.Ch11SecBHBBorel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -10,19 +11,6 @@ namespace CFSG.Quasithin.Vol2.Ch11.SecB
 
 open CFSG.Open CFSG.QuasithinUnique
 open scoped commutatorElement
-
-theorem center_eq_bot_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : Subgroup.center B = ⊥) : Subgroup.center A = ⊥ := by
-  rw [eq_bot_iff]
-  intro z hz
-  have hz' : e z ∈ Subgroup.center B := by
-    rw [Subgroup.mem_center_iff]
-    intro b
-    obtain ⟨a, rfl⟩ := e.surjective b
-    rw [← map_mul, ← map_mul, (Subgroup.mem_center_iff.mp hz) a]
-  rw [h, Subgroup.mem_bot] at hz'
-  rw [Subgroup.mem_bot]
-  exact e.injective (by rw [hz', map_one])
 
 theorem dvd_card_normalizer_of_mulEquiv {A B : Type*} [Group A] [Group B] [Finite A] (e : A ≃* B)
     {m : ℕ} (h : ∀ S : Subgroup B, IsSylowTwoOf S ⊤ →
@@ -63,7 +51,7 @@ theorem card_normalizer_subgroupOf {Γ : Type*} [Group Γ] {Ks S : Subgroup Γ} 
           simpa [mul_assoc] using this
         exact iff_of_false h1 h2
     · rintro x ⟨hxK, hxN⟩
-      exact ⟨⟨x, hxK⟩, mem_normalizer_subgroupOf hxN, rfl⟩
+      exact ⟨⟨x, hxK⟩, aor_mem_normalizer_subgroupOf_of_mem hxN, rfl⟩
   rw [← heq, Subgroup.card_map_of_injective Ks.subtype_injective]
 
 variable {G : Type} [Group G] [Finite G]

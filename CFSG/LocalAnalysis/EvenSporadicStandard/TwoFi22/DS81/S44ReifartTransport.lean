@@ -55,17 +55,6 @@ section InGroup
 
 variable {G G' : Type} [Group G] [Group G'] {H : Subgroup G} {H' : Subgroup G'}
 
-theorem mem_map_subtype_iff {S : Subgroup ↥H} {x : G} :
-    x ∈ S.map H.subtype ↔ ∃ hx : x ∈ H, (⟨x, hx⟩ : ↥H) ∈ S := by
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact ⟨y.2, hy⟩
-  · rintro ⟨hx, hS⟩
-    exact ⟨⟨x, hx⟩, hS, rfl⟩
-
-theorem subgroupOf_map_subtype_eq (S : Subgroup ↥H) : (S.map H.subtype).subgroupOf H = S :=
-  comap_map_eq_self_of_injective H.subtype_injective S
-
 theorem O2In_eq (H : Subgroup G) : O2In H = (CFSG.pCore 2 ↥H).map H.subtype := rfl
 
 theorem O23In_eq (H : Subgroup G) : O23In H = (O23Abs ↥H).map H.subtype := rfl
@@ -80,7 +69,7 @@ theorem centralizer_O2In_le (e : ↥H ≃* ↥H')
   have hmem : ((e ⟨g, hgH⟩ : ↥H') : G') ∈ centralizer (O2In H' : Set G') := by
     rw [Subgroup.mem_centralizer_iff]
     intro y hy
-    rw [SetLike.mem_coe, O2In_eq, mem_map_subtype_iff] at hy
+    rw [SetLike.mem_coe, O2In_eq, Fi24Branch.mem_map_E_subtype_iff] at hy
     obtain ⟨hyH, hyP⟩ := hy
     rw [← CFSG.pCore_map_iso 2 e, Subgroup.mem_map_equiv] at hyP
     have hx : ((e.symm ⟨y, hyH⟩ : ↥H) : G) ∈ O2In H := by
@@ -91,7 +80,7 @@ theorem centralizer_O2In_le (e : ↥H ≃* ↥H')
     rw [map_mul, map_mul, MulEquiv.apply_symm_apply] at h3
     exact congrArg Subtype.val h3
   have h4 := hcent (Subgroup.mem_inf.2 ⟨(e ⟨g, hgH⟩).2, hmem⟩)
-  rw [O2In_eq, mem_map_subtype_iff] at h4
+  rw [O2In_eq, Fi24Branch.mem_map_E_subtype_iff] at h4
   obtain ⟨_, hP⟩ := h4
   rw [← CFSG.pCore_map_iso 2 e, Subgroup.mem_map_equiv, MulEquiv.symm_apply_apply] at hP
   rw [O2In_eq]

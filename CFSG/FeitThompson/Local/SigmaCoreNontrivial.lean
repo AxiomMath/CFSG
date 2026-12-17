@@ -5,6 +5,8 @@ import CFSG.FeitThompson.Local.LargestPrimeCharacteristicSylow
 import CFSG.FeitThompson.Local.CentralSylowFixedFreeCycle
 import CFSG.FeitThompson.OddOrder.NontrivialPSubgroupProper
 import CFSG.FeitThompson.Foundations.OrderDescentProperSubgroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -62,7 +64,7 @@ theorem sigmaPrimes_nonempty [Finite G] (hG : IsOddOrderMinimalSimple G)
       have : q ∣ 1 := hPcard ▸ dvd_pow_self q hv.ne'
       exact hqp.one_lt.ne' (Nat.dvd_one.1 this)
     have hMN : M ≤ normalizer (P : Set G) :=
-      le_trans Subgroup.le_normalizer (normalizer_le_normalizer_map_subtype M Q)
+      le_trans Subgroup.le_normalizer (normalizer_le_normalizer_map_characteristic M Q)
     have hlt : normalizer (P : Set G) < ⊤ :=
       normalizer_lt_top_of_isPGroup hG.not_isMulCommutative hqp hPbot (IsPGroup.of_card hPcard)
     have hNM : normalizer (P : Set G) = M := by

@@ -41,7 +41,7 @@ theorem a6grp_normal_dichotomy {L : Subgroup (Y ⧸ O)} [L.Normal] [IsSimpleGrou
       have h2 : n⁻¹ * g ∈ O := QuotientGroup.eq.mp hng
       have h3 : g = n * (n⁻¹ * g) := by group
       rw [h3]
-      exact mul_mem (mem_sup_left hn) (mem_sup_right h2)
+      exact mul_mem (Subgroup.mem_sup_left hn) (Subgroup.mem_sup_right h2)
 
 theorem a6grp_oddCore_le_center {L : Subgroup (Y ⧸ O)} [L.Normal] [IsSimpleGroup L] {z : Y}
     (hzJ : z ∈ L.comap (QuotientGroup.mk' O)) (hzO : z ∉ O)
@@ -98,7 +98,7 @@ theorem a6grp_mem_of_sq {J N : Subgroup Y} [N.Normal] (hJ : N ⊔ O = J) (hbot :
     (hodd : Odd (Nat.card O)) (hc : ∀ j ∈ J, ∀ o ∈ O, j * o = o * j) {z : Y} (hzJ : z ∈ J)
     (hz2 : z * z = 1) : z ∈ N := by
   obtain ⟨j, hj, o, ho, hjo⟩ := Subgroup.mem_sup_of_normal_left.mp (hJ ▸ hzJ)
-  have hjJ : j ∈ J := hJ ▸ mem_sup_left hj
+  have hjJ : j ∈ J := hJ ▸ Subgroup.mem_sup_left hj
   have hoj : j * o = o * j := hc j hjJ o ho
   have hcom : Commute j o := hoj
   have h1 : o * o = (j * j)⁻¹ := by

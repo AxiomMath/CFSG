@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecKIK4l
 public import CFSG.Quasithin.Vol2.Ch10SecKIK4g
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Quasithin.Background.F1Models
 
 public section
 
@@ -80,10 +82,10 @@ omit [Finite G] in
 theorem conjAct_mul_mem_autOn {L W : Subgroup G} {g : Subgroup.normalizer (W : Set G)}
     (hg : (g : G) ∈ Subgroup.normalizer (L : Set G)) {φ : MulAut ↥W} (hφ : φ ∈ autOn L W) :
     conjAct W g * φ * (conjAct W g)⁻¹ ∈ autOn L W := by
-  obtain ⟨l, hl, rfl⟩ := Setup.mem_autOn_iff.1 hφ
+  obtain ⟨l, hl, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hφ
   have hgl : (g : G) * l * (g : G)⁻¹ ∈ L := (Subgroup.mem_normalizer_iff.mp hg l).mp hl
   rw [← map_inv, ← map_mul, ← map_mul]
-  exact Setup.mem_autOn_iff.2 ⟨g * l * g⁻¹, hgl, rfl⟩
+  exact CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨g * l * g⁻¹, hgl, rfl⟩
 
 theorem card_comap_of_bijective {A B : Type*} [Group A] [Group B] {π : A →* B}
     (hπ : Function.Bijective π) (S : Subgroup B) : Nat.card ↥(S.comap π) = Nat.card ↥S := by

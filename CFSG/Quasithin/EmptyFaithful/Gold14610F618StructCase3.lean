@@ -3,6 +3,11 @@ module
 public import CFSG.Quasithin.EmptyFaithful.Gold14610F618StructCase3Aux
 public import CFSG.Quasithin.EmptyFaithfulMultiple.F618CompThree
 public import CFSG.Quasithin.EmptyFaithful.Gold14610F618StructBase
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -16,30 +21,10 @@ namespace Struct
 
 variable {D : Type} [Group D] [Finite D]
 
-theorem center_eq_bot_of_nonab {Y : Type*} [Group Y] [IsSimpleGroup Y]
-    (hnc : ∃ a b : Y, a * b ≠ b * a) : Subgroup.center Y = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center Y) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnc
-    exact hab ((Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b)) a)
-
-omit [Finite D] in
-theorem exists_mul_of_mem_sup_of_comm {K Z : Subgroup D}
-    (hcomm : ∀ k ∈ K, ∀ z ∈ Z, k * z = z * k) {x : D} (hx : x ∈ K ⊔ Z) :
-    ∃ k ∈ K, ∃ z ∈ Z, x = k * z := by
-  have hZN : Z ≤ Subgroup.normalizer (K : Set D) := fun z hz =>
-    Subgroup.centralizer_le_normalizer _
-      (Subgroup.mem_centralizer_iff.mpr fun k hk => hcomm k hk z hz)
-  have hx' : x ∈ ((K ⊔ Z : Subgroup D) : Set D) := hx
-  rw [Subgroup.coe_mul_of_right_le_normalizer_left K Z hZN] at hx'
-  obtain ⟨k, hk, z, hz, rfl⟩ := hx'
-  exact ⟨k, hk, z, hz, rfl⟩
-
 theorem inf_sup_twoResidual_eq_top {D₁ D₂ : Subgroup D} (hT : IsGoldschmidtTriple D₁ D₂) :
     (D₁ ⊓ D₂) ⊔ twoResidual (⊤ : Subgroup D) = ⊤ := by
   obtain ⟨T, hTe⟩ := hT.sylow
-  exact sup_twoResidual_eq (hTe ▸ isSylowTwoOf_top_of_sylow T)
+  exact sup_twoResidual_eq (hTe ▸ H13.L32A.C.SkPf.isSylowTwoOf_sylow T)
 
 theorem case3_core {H₁ H₂ : Subgroup D} (h : F6.IsF618CaseThree H₁ H₂) :
     ∃ (p : ℕ) (K Z : Subgroup D), p.Prime ∧ (p % 24 = 11 ∨ p % 24 = 13) ∧ F6.IsL2 p 1 ↥K ∧
@@ -55,7 +40,7 @@ theorem case3_core {H₁ H₂ : Subgroup D} (h : F6.IsF618CaseThree H₁ H₂) :
     obtain ⟨w, hw, hw'⟩ := EmptyFaithfulMultiple.F618Comp.psl2_card_eq_of_mod_eight (q := p)
       (by omega)
     exact ⟨w, hw, by rw [hcard]; exact hw'⟩
-  have : Group.IsPerfect ↥K := F6.isPerfect_of_isSimpleGroup hnab
+  have : Group.IsPerfect ↥K := Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hnab
   have hZ : ∀ z ∈ Z, ∀ z' ∈ Z, z * z' = z' * z := by
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     have : IsCyclic ↥Z := isCyclic_of_prime_card hZ3
@@ -87,7 +72,7 @@ theorem case3_core {H₁ H₂ : Subgroup D} (h : F6.IsF618CaseThree H₁ H₂) :
             _ = k * (g * z) := by rw [← h2]
             _ = k * g * z := by rw [← mul_assoc]
         exact mul_right_cancel h3
-      rw [center_eq_bot_of_nonab hnab, Subgroup.mem_bot] at hkc
+      rw [GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab, Subgroup.mem_bot] at hkc
       have hk1 : k = 1 := congrArg Subtype.val hkc
       rw [hk1, one_mul]
       exact hz
@@ -104,7 +89,7 @@ theorem case3_core {H₁ H₂ : Subgroup D} (h : F6.IsF618CaseThree H₁ H₂) :
     apply hne
     rw [← htC y hyZ]
     group
-  refine ⟨p, K, Z, hp, hp24, hK, ⟨isQuasisimple_of_simple_nonab hnab,
+  refine ⟨p, K, Z, hp, hp24, hK, ⟨LocalAnalysis.RankThreeTheoremC.zja_isQuasisimple_of_simple hnab,
     Subgroup.Normal.isSubnormal hKn⟩, hKn, hZn, hKZ, ?_, not_twoResidual_le_of_perm hZ3 e₂⟩
   intro hle
   have hne : ∃ a ∈ twoResidual H₁, a ≠ 1 := by

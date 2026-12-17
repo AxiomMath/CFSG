@@ -3,6 +3,7 @@ module
 public import CFSG.Milestones.ASVolI.F431.BCoreGen
 import all CFSG.Milestones.ASVolI.F4
 public import CFSG.Quasithin.H13.U4ParOuter
+import CFSG.Shared.Quasithin.H13.U4ParYAmalgam
 
 public section
 
@@ -122,34 +123,6 @@ theorem burnsideF4m_U4_P_center_le (hm : 2 ≤ m) :
   refine ⟨burnsideF4gU4Inv_mem_oPPrime hxP hx2, Subgroup.mem_centralizer_iff.mpr fun g hg => ?_⟩
   exact Subgroup.mem_centralizer_iff.mp hxc g (hOP hg)
 
-theorem burnsideF4m_U4_P2_center_eq_bot (hm : 2 ≤ m) :
-    centerOf (perfectCore (parP2 h)) = ⊥ := by
-  have := h.charP
-  rw [eq_bot_iff]
-  rintro x ⟨hxC, hxc⟩
-  have hxH : x ∈ parH2 h := perfectCore_parP2_le_parH2 h hxC
-  have hcomm : ∀ A : Matrix.SpecialLinearGroup (Fin 2) K,
-      lev2Hom h A * x = x * lev2Hom h A := fun A =>
-    Subgroup.mem_centralizer_iff.mp hxc _ (lev2Hom_range_le_perfectCore h ⟨A, rfl⟩)
-  have hcen : rho2F h ⟨x, hxH⟩ ∈ Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) K) := by
-    rw [Subgroup.mem_center_iff]
-    intro A
-    have e : (⟨lev2Hom h A, lev2Hom_le_parH2 h ⟨A, rfl⟩⟩ : parH2 h) * ⟨x, hxH⟩ =
-        ⟨x, hxH⟩ * ⟨lev2Hom h A, lev2Hom_le_parH2 h ⟨A, rfl⟩⟩ := Subtype.ext (hcomm A)
-    have e2 := congrArg (rho2F h) e
-    rw [map_mul, map_mul, rho2F_lev2Hom] at e2
-    exact e2
-  rw [center_sl2_eq_bot_of_charTwo K, Subgroup.mem_bot] at hcen
-  have hrho : rho2 h x = 1 := by
-    have := congrArg (fun A : Matrix.SpecialLinearGroup (Fin 2) K => (A : Matrix (Fin 2) (Fin 2) K))
-      hcen
-    exact this
-  have hxQ : x ∈ radQ2 h := mem_radQ2_of_rho2 h hxH.1 hrho
-  obtain ⟨c, hc0, hc1, hc2⟩ := exists_torus_param h hm
-  set d : Matrix.SpecialLinearGroup (Fin 2) K :=
-    ⟨!![c, 0; 0, c⁻¹], by simp [det_fin_two_of, hc0]⟩ with hd
-  exact Subgroup.mem_bot.2 (eq_one_of_comm_lev2 h hc0 hc1 hc2 (d := d) rfl hxQ (hcomm d).symm)
-
 end U4Model
 
 theorem burnsideF4m_U4_chart {f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : Subgroup E}
@@ -177,7 +150,7 @@ theorem burnsideF4m_core12_U4 {f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : Sub
   refine ⟨burnsideF4m_core1_of_model hc _ hφ h1 (burnsideF4m_U4_P_center_le h hf), ?_⟩
   intro x hx hx1 _
   rw [burnsideF4m_centerOf_perfectCore_eq_bot_of_model hc _ hφ h2
-    (burnsideF4m_U4_P2_center_eq_bot h hf)] at hx
+    (H13.Sec53F.Unit.centerOf_perfectCore_parP2_eq_bot h hf)] at hx
   exact absurd (Subgroup.mem_bot.1 hx) hx1
 
 end CFSG.ASVolI

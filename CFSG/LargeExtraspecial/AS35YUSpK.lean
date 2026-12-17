@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.AS35YTCaseB
+import CFSG.Shared.LargeExtraspecial.AS35EFiveOne
 
 public section
 
@@ -87,9 +88,9 @@ theorem mem_LbarAsc_of_odd_psp_YU (hS : S.SixHyp) (hst : S.Asc512Standing)
     (hs : s ∈ TauCeti.QuadraticMap.orthogonalGroup S.q) (hsW : ∀ w ∈ fixW_YS S, s w = w)
     (heven : Even (finrank (ZMod 2) (commSpace s))) : (⟨s, hs⟩ : S.O) ∈ S.LbarAsc := by
   have : Module.Finite (ZMod 2) S.Qt := Module.Finite.of_finite
-  have : Finite (S.Qt ≃ₗ[ZMod 2] S.Qt) := AS35YR.finite_linearEquiv_YR
+  have : Finite (S.Qt ≃ₗ[ZMod 2] S.Qt) := O62.finite_linearEquiv
   have : Finite (V0_YS S) := Module.finite_of_finite (ZMod 2)
-  have : Finite (V0_YS S ≃ₗ[ZMod 2] V0_YS S) := AS35YR.finite_linearEquiv_YR
+  have : Finite (V0_YS S ≃ₗ[ZMod 2] V0_YS S) := O62.finite_linearEquiv
   have hc := center_LbarAsc_eq_bot_YL hS hst hnd
   have hr0 : r ≠ 0 := fun h => by
     rw [h, QuadraticMap.map_zero] at hr
@@ -102,7 +103,7 @@ theorem mem_LbarAsc_of_odd_psp_YU (hS : S.SixHyp) (hst : S.Asc512Standing)
       show closure S.DbarAsc ≤ _
       rw [closure_le]
       intro d hd
-      have hdA := isTypeA_of_mem_DbarAsc_YL hS hd
+      have hdA := AS35V.isTypeA_of_mem_DbarAsc hS hd
       rw [SetLike.mem_coe, mem_subgroupOf, mem_omegaGroup]
       exact ⟨d.2, by rw [hdA.2.2.2.1]; exact even_two⟩
     rintro _ ⟨x, hx, rfl⟩
@@ -116,8 +117,8 @@ theorem mem_LbarAsc_of_odd_psp_YU (hS : S.SixHyp) (hst : S.Asc512Standing)
           (mem_omegaGroup.mp (mem_inf.mp hg).1).1]
       exact mem_commU_YS.mp hu w hw
   set φ := AS35YS.quoHom S.q (commU_YS S) K hiso hUinv with hφ
-  have hmem : ∀ k : K, φ k ∈ LinearMap.BilinForm.isometryGroup (AS35YS.bQuo S.q (commU_YS S)) :=
-    fun k => LinearMap.BilinForm.mem_isometryGroup_iff.mpr fun v w => AS35YS.bQuo_quoHom k v w
+  have hmem : ∀ k : K, φ k ∈ LinearMap.isometryGroup (AS35YS.bQuo S.q (commU_YS S)) :=
+    fun k => LinearMap.mem_isometryGroup_iff.mpr fun v w => AS35YS.bQuo_quoHom k v w
   have hinj : Function.Injective φ := by
     rw [injective_iff_map_eq_one]
     intro k hk
@@ -136,7 +137,7 @@ theorem mem_LbarAsc_of_odd_psp_YU (hS : S.SixHyp) (hst : S.Asc512Standing)
   subst hjm
   have h1 := Nat.card_le_card_of_injective
     (fun k : K => (⟨φ k, hmem k⟩ :
-      LinearMap.BilinForm.isometryGroup (AS35YS.bQuo S.q (commU_YS S))))
+      LinearMap.isometryGroup (AS35YS.bQuo S.q (commU_YS S))))
     fun a b hab => hinj (congrArg Subtype.val hab)
   rw [CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_isometryGroup j
     (AS35YS.bQuo S.q (commU_YS S)) AS35YS.bQuo_isAlt AS35YS.bQuo_nondegenerate hjV,

@@ -19,6 +19,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.CaseThreeFamilies
 public import CFSG.LocalAnalysis.AGLEmbedding.ResidualTools
 public import CFSG.LocalAnalysis.GLTheoremB.Lemma911Defs
 public import CFSG.RankThree.PartTwo.Sec8.Steps
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -50,7 +51,7 @@ private theorem ltrsm8_component_label
   have hSUZ := CFSG.LieType.Universal.Unitary.isQuasisimple_statedSU_of_card
     (p := 2) (f := 2 * a + 1) (F := GaloisField 2 (2 * (2 * a + 1))) hF le_rfl hnq
   have hqC : CFSG.Open.IsQuasisimple ↥(ggAutFixedSubgroup τ) :=
-    CFSG.HardMathSupport.Solomon.Coordinator.isQuasisimple_open
+    LocalAnalysis.GLTheoremA.T263.DX.open_of_native
       (CFSG.LocalCores.isQuasisimple_of_mulEquiv eCent.symm hSUZ.1)
   have hJopen : CFSG.Open.IsComponentOf L (ggAutFixedSubgroup τ) :=
     (CFSG.Assembly.isComponentOf_iff_open).1 hL

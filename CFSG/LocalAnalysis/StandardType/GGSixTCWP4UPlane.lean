@@ -32,7 +32,7 @@ theorem exists_langSetup_of_tcPlane
   have hperf : commutator ↥(adjointGroup τ K) = ⊤ := by
     rcases hτ with h | h | h | h <;> exact single_edge_perfect τ K (by simp [h])
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : CharP K 2 := charP_two_of_finite_field_card_two_pow hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have hf1 : 1 ≤ f := by
     by_contra h
     have h0 : f = 0 := by omega
@@ -57,7 +57,7 @@ theorem exists_langSetup_of_tcPlane
       rw [iterateFrobenius_def, ← map_pow, ← hcardK]
       congr 1
       exact FiniteField.pow_card c
-    rw [entrywiseFrobGL, CFSG.LieType.Chevalley.units_map_entrywiseHom_eq_baseChangeGL,
+    rw [entrywiseFrobGL, HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
       CFSG.LieType.Chevalley.baseChangeGL_baseChangeGL, hcomp]
   have hpq : Nat.Coprime p (2 ^ f) := by
     refine Nat.Coprime.pow_right _ ?_

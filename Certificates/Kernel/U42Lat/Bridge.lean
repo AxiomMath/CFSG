@@ -32,8 +32,8 @@ noncomputable abbrev T : Subgroup (Perm (Fin 45)) := Subgroup.closure {g | g ∈
 theorem tAt (k : ℕ) (hk : k < 64) :
     treeAt mU oneU EL tGens.length TE TP k = true ∧ sortAt 64 TE TS k = true ∧
       closedAt mU EL tGens.length 64 TE TC k = true := by
-  obtain ⟨h1, h2⟩ := andB_eq_true ((allN_iff _ _).1 ch409001t k hk)
-  obtain ⟨h2, h3⟩ := andB_eq_true h2
+  obtain ⟨h1, h2⟩ := CFSG.KS.Mat3.andB_true3 ((allN_iff _ _).1 ch409001t k hk)
+  obtain ⟨h2, h3⟩ := CFSG.KS.Mat3.andB_true3 h2
   exact ⟨h1, h2, h3⟩
 
 theorem T_codes : ∀ k < 64, ∃ g ∈ T, wcode 6 g = TE k :=

@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartOne.S9.Sylow.ExclusionRank
 public import CFSG.RankThree.PartOne.S13K.KFLiftRows
 public import CFSG.RankThree.Theta.ThreeComponentOrbitCover
 public import CFSG.RankThree.LocalRank.SelectorCases
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -344,20 +345,6 @@ theorem elemAbelian_product {G : Type} [Group G] {r : ℕ} {A B : Subgroup G}
     obtain ⟨a, ha, b, hb, rfl⟩ := hXmem x hx
     have hab : Commute a b := hc a ha b hb
     rw [hab.mul_pow, hAr a ha, hBr b hb, one_mul]
-
-theorem inf_eq_bot_of_centralizes' {G : Type} [Group G] {K₁ K₂ : Subgroup G}
-    (hc : K₁ ≤ Subgroup.centralizer (K₂ : Set G)) (hcen : Subgroup.center ↥K₁ = ⊥) :
-    K₁ ⊓ K₂ = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  have hmem : (⟨x, hx.1⟩ : ↥K₁) ∈ Subgroup.center ↥K₁ := by
-    rw [Subgroup.mem_center_iff]
-    intro y
-    apply Subtype.ext
-    exact (Subgroup.mem_centralizer_iff.1 (hc y.2) x hx.2).symm
-  rw [hcen, Subgroup.mem_bot] at hmem
-  rw [Subgroup.mem_bot]
-  exact congrArg Subtype.val hmem
 
 theorem dvd_card_of_dvd_psl2 {K : Type} [Group K] [Finite K] {g r : ℕ}
     (hK : StatedClassicalModel K .PSL 2 2 g) (hrg : r ∣ 2 ^ g - 1) : r ∣ Nat.card K := by

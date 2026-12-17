@@ -4,6 +4,8 @@ public import Mathlib.LinearAlgebra.SpecialLinearGroup
 public import Mathlib.FieldTheory.Finite.GaloisField
 public import CFSG.LinearAlgebra.SLCocycleVanishing
 public import CFSG.LinearAlgebra.GLTwoCocycle
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import Mathlib.LinearAlgebra.Matrix.Dual
 
 public section
 
@@ -124,10 +126,10 @@ private theorem matrix_cocycle_coboundary {N : ℕ} (hN : 4 ≤ N)
     rw [h1 i, Pi.sub_apply, Pi.sub_apply, map_sub, hmap_mulVec, ha'φ]
     simp
   ·
-    refine CFSG.LinearAlgebra.exists_eq_mulVec_sub_of_cocycle_sl ?_ (by omega) c hc
+    refine coboundary_of_diag_data ?_ (by omega) c hc
     rw [hcard]
     calc (4 : ℕ) = 2 ^ 2 := by norm_num
-      _ ≤ 2 ^ (n : ℕ) := pow_le_pow_right' (by norm_num) hn
+      _ ≤ 2 ^ (n : ℕ) := pow_le_pow_right (by norm_num) hn
 
 omit [Module.Finite k V] in
 private theorem exists_eq_sub_of_cocycle_natural_aux {N : ℕ} (b : Module.Basis (Fin N) k V)
@@ -189,36 +191,13 @@ private lemma dualBasis_equivFun_comp {N : ℕ} (b : Module.Basis (Fin N) k V)
     LinearMap.toMatrix_transpose, Basis.equivFun_apply b.dualBasis f]
 
 omit [Finite k] [CharP k 2] in
-private lemma transpose_mul' {N : ℕ} (A B : Matrix.SpecialLinearGroup (Fin N) k) :
-    Matrix.SpecialLinearGroup.transpose (A * B) =
-      Matrix.SpecialLinearGroup.transpose B * Matrix.SpecialLinearGroup.transpose A := by
-  apply Subtype.ext
-  change ((A : Matrix (Fin N) (Fin N) k) * (B : Matrix (Fin N) (Fin N) k))ᵀ =
-    (B : Matrix (Fin N) (Fin N) k)ᵀ * (A : Matrix (Fin N) (Fin N) k)ᵀ
-  rw [Matrix.transpose_mul]
-
-omit [Finite k] [CharP k 2] in
-private lemma transpose_one' {N : ℕ} :
-    Matrix.SpecialLinearGroup.transpose (1 : Matrix.SpecialLinearGroup (Fin N) k) = 1 := by
-  apply Subtype.ext
-  change ((1 : Matrix (Fin N) (Fin N) k))ᵀ = 1
-  rw [Matrix.transpose_one]
-
-omit [Finite k] [CharP k 2] in
 private lemma transpose_inv' {N : ℕ} (A : Matrix.SpecialLinearGroup (Fin N) k) :
     Matrix.SpecialLinearGroup.transpose A⁻¹ =
       (Matrix.SpecialLinearGroup.transpose A)⁻¹ := by
   have h : Matrix.SpecialLinearGroup.transpose A *
       Matrix.SpecialLinearGroup.transpose A⁻¹ = 1 := by
-    rw [← transpose_mul', inv_mul_cancel, transpose_one']
+    rw [← transposeSL_mul, inv_mul_cancel, transposeSL_one]
   exact eq_inv_of_mul_eq_one_right h
-
-omit [Finite k] [CharP k 2] in
-private lemma transpose_transpose' {N : ℕ} (A : Matrix.SpecialLinearGroup (Fin N) k) :
-    Matrix.SpecialLinearGroup.transpose (Matrix.SpecialLinearGroup.transpose A) = A := by
-  apply Subtype.ext
-  change ((A : Matrix (Fin N) (Fin N) k)ᵀ)ᵀ = (A : Matrix (Fin N) (Fin N) k)
-  rw [Matrix.transpose_transpose]
 
 private noncomputable def inverseTransposeEquiv {N : ℕ} :
     Matrix.SpecialLinearGroup (Fin N) k ≃* Matrix.SpecialLinearGroup (Fin N) k where
@@ -227,13 +206,13 @@ private noncomputable def inverseTransposeEquiv {N : ℕ} :
   left_inv M := by
     change Matrix.SpecialLinearGroup.transpose
       (Matrix.SpecialLinearGroup.transpose M⁻¹)⁻¹ = M
-    rw [transpose_inv', transpose_transpose', inv_inv]
+    rw [transpose_inv', transposeSL_transpose, inv_inv]
   right_inv M := by
     change Matrix.SpecialLinearGroup.transpose
       (Matrix.SpecialLinearGroup.transpose M⁻¹)⁻¹ = M
-    rw [transpose_inv', transpose_transpose', inv_inv]
+    rw [transpose_inv', transposeSL_transpose, inv_inv]
   map_mul' M M' := by
-    rw [_root_.mul_inv_rev, transpose_mul']
+    rw [_root_.mul_inv_rev, transposeSL_mul]
 
 omit [Finite k] [CharP k 2] in
 private lemma inverseTransposeEquiv_coe {N : ℕ} (M : Matrix.SpecialLinearGroup (Fin N) k) :

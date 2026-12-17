@@ -32,7 +32,7 @@ theorem not_le_coreActionKernel_of_diagonal {a : X} {J K M : Subgroup X}
         rw [(mem_centralizer_singleton_iff.mp (hJa hj)).symm, mul_inv_cancel_right]]
       exact hL hj)
   have hKaa : conjugate (conjugate K a) a = K := by
-    rw [UnbalancedLayer.conjugate_conjugate, haa, UnbalancedLayer.conjugate_one]
+    rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, haa, LiteratureLocal.conjugate_one']
   have hJK : J ≤ coreActionKernel K ∧ J ≤ coreActionKernel (conjugate K a) := by
     rcases hJ with h | h
     · exact ⟨h, hconj K h⟩
@@ -70,7 +70,7 @@ theorem not_le_coreActionKernel_of_diagonal {a : X} {J K M : Subgroup X}
     rw [← GSThmB.commutator_eq_self_of_isPComponent hJa hJc, commutator_le]
     intro j₁ hj₁ j₂ hj₂
     exact (hJZ hj₂).2 j₁ hj₁
-  exact GrS4.not_odd_card_of_isPComponent hJa hJc
-    (Odd.of_dvd_nat (UnbalancedCorr.odd_card_map_pPrimeCore M) (card_dvd_of_le hJO))
+  exact HeDB.not_odd_card hJa hJc
+    (Odd.of_dvd_nat (UnbalancedGS.odd_card_map_pPrimeCore_two M) (card_dvd_of_le hJO))
 
 end CFSG.ComponentClassification.GrSLit.Single

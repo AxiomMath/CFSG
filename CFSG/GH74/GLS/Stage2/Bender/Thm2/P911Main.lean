@@ -72,7 +72,7 @@ theorem prop9_11core_of_leaves (hCF : CF911) (h913a : Lemma913a) (hEnd : End911)
   have hVn : V' ≤ normalizer (J : Set ↥N) := hodd_norm V' hVodd
   have hJW : J.map N.subtype ≤ centralizer (X : Set G) := by
     have h1 : J.map N.subtype ≤ Em N := by
-      rw [Em_def]
+      rw [Final.Thm4.Em_eq]
       exact Subgroup.map_mono (le_sSup hJ)
     exact h1.trans (Subgroup.le_centralizer_iff.mp hXE)
   have hH2 : ∀ v ∈ V', v ≠ 1 → layer ↥(J ⊓ centralizer ({v} : Set ↥N)) = ⊥ := by

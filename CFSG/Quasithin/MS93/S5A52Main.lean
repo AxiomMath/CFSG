@@ -6,6 +6,9 @@ public import CFSG.Quasithin.MS93.S5A56
 public import CFSG.Quasithin.MS93.S38EPU
 public import CFSG.Quasithin.MS93.MSPLevi
 public import CFSG.Quasithin.MS93.S33SpS5
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -181,7 +184,7 @@ theorem commutator_zm_le_centralizer_of_small (hd : IsSp4Data M T L k F a)
   have hP'2 : IsPGroup 2 P' := hP2.map _
   have hmemγ : ∀ w, w ∈ ZM (puAmalgam h.le) (c⁻¹ • γ) ↔ c * w * c⁻¹ ∈ ZM _ γ := by
     intro w
-    rw [hZγ', mem_map_conj, inv_inv]
+    rw [hZγ', mem_map_conj_iff', inv_inv]
   have hP'n : P' ≤ Subgroup.normalizer (ZM (puAmalgam h.le) (c⁻¹ • γ) : Set _) := by
     rintro _ ⟨x, hx, rfl⟩
     rw [Subgroup.mem_normalizer_iff]
@@ -224,7 +227,7 @@ theorem commutator_zm_qv_le_of_small (hd : IsSp4Data M T L k F a)
       Subgroup.centralizer (ZM (puAmalgam h.le) δ : Set (puAmalgam h.le).Universal) := by
   have hyp := h.hyp20
   have hb0 := h.critDist_pos
-  have hα := isMVtx_baseA (puAmalgam h.le)
+  have hα := PU.isMVtx_baseA (puAmalgam h.le)
   have hQγ := qv_le_stab_of_dist_le_two h hα hdγ
   have hQδ := qv_le_stab_of_dist_le_two h hα hdδ
   have hle : ⁅ZM (puAmalgam h.le) γ, Qv _ (baseA _)⁆ ≤ ZM _ γ :=
@@ -263,7 +266,7 @@ open S5 in
 theorem s52_of (h52i : S52i) : S52 := by
   intro G _ _ M T L h hmin hb k F _ _ a hd α' hc
   have hyp := h.hyp20
-  have hα := isMVtx_baseA (puAmalgam h.le)
+  have hα := PU.isMVtx_baseA (puAmalgam h.le)
   have hVQ : ⁅Vv (puAmalgam h.le) (baseA _), Qv (puAmalgam h.le) (baseA _)⁆ ≤
       centerOf (Vv (puAmalgam h.le) (baseA _)) := by
     have hev := ms21_v _ hyp
@@ -289,7 +292,7 @@ theorem s52_of (h52i : S52i) : S52 := by
         refine commutator_vv_qv_le_center_of _ hyp hb hα (adj_baseA_baseB _)
           (S38E.stab_baseA_eq h) ?_
         exact hON.2 _ _ _ le_rfl le_sup_right (sup_le hVQV hZV) le_rfl hZs
-          (le_normalizer_sup (S38E.le_normalizer_commutator' hVs hQs) hZs) hVs
+          (A1a.le_normalizer_sup (LocalAnalysis.GLTheoremB.Prop95Iv.I2810.BlocksAux.le_normalizer_commutator hVs hQs) hZs) hVs
       · push Not at hΛ
         exact commutator_vv_qv_le_center_of_pairs _ hα
           (commutator_zm_qv_le_of_small h hd hb4 fun α'' hc'' => not_le.2 (hΛ α'' hc''))

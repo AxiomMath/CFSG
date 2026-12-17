@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15InnerL4X
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -31,7 +33,7 @@ theorem aut_fix_blocks_U1 [Finite F] (h2 : (2 : F) ≠ 0) (φ : MulAut (projecti
     have h1 : fieldAut 4 F (RingEquiv.refl F) = 1 := map_one _
     rw [h1, mul_one] at hU ⊢
     left
-    have hrel := exact_rel_conj (four_ne_zero h2) A hU trace_U1
+    have hrel := exact_rel_conj (four_ne_zero_of h2) A hU trace_U1
     rw [hM, coe_U1] at hrel
     have e := congrFun (congrFun hrel 0) 2
     simp [Matrix.mul_apply, Fin.sum_univ_four] at e
@@ -49,12 +51,6 @@ theorem aut_fix_blocks_U1 [Finite F] (h2 : (2 : F) ≠ 0) (φ : MulAut (projecti
     right
     exact sq_of_antidiag A m n hm hn hM
 
-theorem eq_one_of_pow_odd {G : Type*} [Group G] {g : G} {n : ℕ} (hn : Odd n) (hgn : g ^ n = 1)
-    (hsq : g * g = 1) : g = 1 := by
-  obtain ⟨k, rfl⟩ := hn
-  rw [pow_succ, pow_mul, pow_two, hsq, one_pow, one_mul] at hgn
-  exact hgn
-
 theorem eq_one_of_fix_U1 [Finite F] (h2 : (2 : F) ≠ 0) (φ : MulAut (projectiveSL 4 F)) {n : ℕ}
     (hn : Odd n) (hφn : φ ^ n = 1)
     (hfix : ∀ r ∈ (blockSL F 4 2 0 (by norm_num)).range, φ (proj 4 F r) = proj 4 F r)
@@ -62,6 +58,6 @@ theorem eq_one_of_fix_U1 [Finite F] (h2 : (2 : F) ≠ 0) (φ : MulAut (projectiv
     (hU : φ (proj 4 F (U1 F)) = proj 4 F (U1 F)) : φ = 1 := by
   rcases aut_fix_blocks_U1 h2 φ hfix hfix' hU with h | h
   · exact h
-  · exact eq_one_of_pow_odd hn hφn h
+  · exact pow_eq_one_of_odd_of_mul_self hn hφn h
 
 end CFSG.ClassicalInvolution.ModelFacts.Orth15.InnerL4

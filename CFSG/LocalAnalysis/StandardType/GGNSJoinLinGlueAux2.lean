@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.StandardType.GGNbrLangQ2CoverData
 public import CFSG.LocalAnalysis.StandardType.GGNbrBalance
 public import CFSG.LocalAnalysis.StandardType.GGOneFiveDefs
 public import CFSG.LocalAnalysis.StandardType.GGNbrMarkingLabel
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -23,21 +25,6 @@ theorem nsLG_recipeLinear_of_rawDatum {ℓ : ℕ} {Q : LargeEvenRawCont}
         (LargeEvenMatConjImage (LargeEvenProjMk _) Set.univ)
         (LargeEvenMatFieldImage (LargeEvenProjMk _)) := by
   simpa only [LargeEvenRawDatum, LargeEvenRecipeLinear, pow_one] using h
-
-theorem nsLG_charP_two_of_card_two {K : Type} [Field K] [Finite K]
-    (h : Nat.card K = 2) : CharP K 2 := by
-  have : Fintype K := Fintype.ofFinite K
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact charP_of_card_eq_prime (by rw [← Nat.card_eq_fintype_card, h])
-
-theorem nsLG_subsingleton_units_of_card_two {K : Type} [Field K] [Finite K]
-    (h : Nat.card K = 2) : Subsingleton Kˣ := by
-  have hu : Nat.card Kˣ = 1 := by
-    rw [Nat.card_units, h]
-  have : Fintype Kˣ := Fintype.ofFinite Kˣ
-  have h1 : Fintype.card Kˣ = 1 := by rw [← Nat.card_eq_fintype_card, hu]
-  obtain ⟨a, ha⟩ := Fintype.card_eq_one_iff.mp h1
-  exact ⟨fun x y => by rw [ha x, ha y]⟩
 
 theorem nsLG_linear_bound
     (hLin : GGLabelRigidInput → ∀ {N : ℕ}, 6 ≤ N → ∀ {F : Type} [Field F] [Finite F] [CharP F 2],
@@ -84,7 +71,7 @@ theorem nsLG_linear_bound
   obtain ⟨K0, hfieldK0, hfinK0, hcardK0, hQ⟩ := nsLG_recipeLinear_of_rawDatum hraw''
   let := hfieldK0
   let := hfinK0
-  have : CharP K0 2 := nsLG_charP_two_of_card_two hcardK0
+  have : CharP K0 2 := charP_two_of_card_two hcardK0
   obtain ⟨-, -, θ0, -, hNK, hind⟩ := hQ
   have hxN : x ∈ Subgroup.normalizer (K : Set G) := hNK hxBs
   let e : MulAut ↥K := K.normalizerMonoidHom ⟨x, hxN⟩
@@ -111,7 +98,7 @@ theorem nsLG_linear_bound
     have h1 : TableB.linConjAut (Fin (ℓ + 1)) K0 (A ^ 3) = 1 := by
       rw [map_pow, ← hA, hφpow]
     obtain ⟨c, hc⟩ := q1CentLin_scalar_of_linConjAut_eq_one (by omega : 2 ≤ ℓ + 1) h1
-    have : Subsingleton K0ˣ := nsLG_subsingleton_units_of_card_two hcardK0
+    have : Subsingleton K0ˣ := Monster.Existence.Compat.subsingleton_units_of_card_two hcardK0
     have hc1 : c = 1 := Subsingleton.elim c 1
     rw [hc1, map_one] at hc
     exact hc.symm
@@ -131,10 +118,10 @@ theorem nsLG_linear_bound
     exact hJ₀comp
   have hhasJsub : GGHasLabel labJ
       (↥(J.subgroupOf K) ⧸ Subgroup.center ↥(J.subgroupOf K)) :=
-    ggHasLabel_of_mulEquiv (QuotientGroup.congr _ _ (Subgroup.subgroupOfEquivOfLe hJK)
+    ggTP_hasLabel_of_mulEquiv (QuotientGroup.congr _ _ (Subgroup.subgroupOfEquivOfLe hJK)
       (Subgroup.map_center_eq _)).symm hhasJ
   have hhasJ₀ : GGHasLabel labJ (↥J₀ ⧸ Subgroup.center ↥J₀) :=
-    ggHasLabel_of_mulEquiv ι hhasJsub
+    ggTP_hasLabel_of_mulEquiv ι hhasJsub
   exact hLin hRig (by omega : 6 ≤ ℓ + 1) (F := K0) hcardK0 (g := A) hA3
     (J₀ := J₀) hJ₀comp' (labJ := labJ) hΛJ hhasJ₀
 

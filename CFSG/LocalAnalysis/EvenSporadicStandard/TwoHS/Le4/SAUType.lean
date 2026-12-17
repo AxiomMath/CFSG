@@ -3,16 +3,13 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.SAFyAssembly
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.SAFyClass
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.SAFySignA
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
 namespace CFSG.EvenSporadicStandard.TwoHS
 
 open Subgroup
-
-theorem d8_sq : ∀ d : DihedralGroup 4, d * d = 1 ∨ d * d = DihedralGroup.r 2 := by decide
-
-theorem d8_cube : ∀ d : DihedralGroup 4, d ^ 3 = 1 → d = 1 := by decide
 
 set_option maxRecDepth 100000 in
 theorem s5_even_four :
@@ -105,7 +102,7 @@ theorem FyConf.sig_ne_one (hconf : FyConf t r Θ) {a : HModel} {u e : G} (hu : u
     congr 1
     refine Prod.ext rfl (Prod.ext (by simp [hc1]) ?_)
     simpa using hσ₀
-  rcases d8_sq e'.1 with hd | hd
+  rcases dih_sq e'.1 with hd | hd
   · rw [hd, show ((1 : DihedralGroup 4), (1 : Z3), (1 : Equiv.Perm (Fin 5))) = 1 from rfl,
       map_one] at hee
     exact h1 hee
@@ -173,7 +170,7 @@ theorem FyConf.sq_eq_one_of_odd (hconf : FyConf t r Θ) {a b : HModel} {u w : G}
   have hxx : (u⁻¹ * w) * (u⁻¹ * w) = Θ ((a⁻¹ * b) * (a⁻¹ * b)) := by
     rw [hxh]
     exact (map_mul Θ _ _).symm
-  rcases d8_sq (a⁻¹ * b).1 with hd | hd
+  rcases dih_sq (a⁻¹ * b).1 with hd | hd
   · rw [hxx, hhh, hd]
     exact map_one Θ
   · exfalso

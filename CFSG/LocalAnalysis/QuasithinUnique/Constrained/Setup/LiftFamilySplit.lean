@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftFamilyDel
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftDeletedSplit
 public import CFSG.Quasithin.Background.G2SL2
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -105,7 +106,7 @@ theorem odd_index_natData {n : ℕ} (hn : 1 ≤ n) (hF : Fintype.card F = 2 ^ n)
   have hLcard : Nat.card ↥L = Nat.card SL(2, F) :=
     Nat.card_congr (MulEquiv.ofBijective (thetaL L α) ⟨hinj, hsurj⟩).toEquiv
   have hSL : Nat.card SL(2, F) = Nat.card F * (Nat.card F ^ 2 - 1) :=
-    CFSG.Quasithin.SL2Model.card_SL2
+    card_specialLinear_two
   have hAsub : Nat.card ↥(A.subgroupOf L) = Nat.card F := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAL).toEquiv, hAcard, Nat.card_eq_fintype_card]
   have hidx : (A.subgroupOf L).index = Nat.card F ^ 2 - 1 := by

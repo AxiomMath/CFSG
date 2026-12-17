@@ -39,7 +39,7 @@ theorem p42_alt2_of_ne
   · obtain ⟨n, hSp4 | hG2, -, -, -, -, -⟩ := h4
     · exact absurd (hsimple_of
         (LieModel.isSimpleGroup_of_mem_classicalTags (by decide) hSp4)) hne
-    · exact absurd (hsimple_of (uc22p22r_lieModel_isSimple_G2 hG2)) hne
+    · exact absurd (hsimple_of (EvenBN.G2.isSimpleGroup_of_lieModel_G2 hG2)) hne
   · obtain ⟨n, hU4, -, -, -⟩ := h5
     exact absurd (hsimple_of
       (LieModel.isSimpleGroup_of_mem_classicalTags (by decide) hU4)) hne
@@ -142,7 +142,7 @@ theorem ncard_eq_two_of_p42 {D : Data G} {L : Subgroup G} {x : G}
   have hXM : conjClosure D.M L ≤ D.M :=
     CFSG.LocalAnalysis.UniquenessCase.PartTwo.TwelveTwentyThree.conjClosure_le hL.1.le
   have hLX : L ≤ conjClosure D.M L :=
-    CFSG.LocalAnalysis.UniquenessCase.PartTwo.TwelveTwentyThree.le_conjClosure D.M L
+    InS3.Campbell340.le_conjClosure_self D.M L
   have hKX : K ≤ conjClosure D.M L := by
     rw [hXsup]
     exact le_sup_right
@@ -160,7 +160,7 @@ theorem ncard_eq_two_of_p42 {D : Data G} {L : Subgroup G} {x : G}
     have hK'calX : L.map (MulAut.conj g).toMonoidHom ∈ calC (conjClosure D.M L) :=
       hsubset.2.2 _ ⟨g, hgM, rfl⟩
     have hLcalX : L ∈ calC (conjClosure D.M L) :=
-      hsubset.2.2 L (self_mem_conjSetOf D.M L)
+      hsubset.2.2 L (PartOne.Section8.mem_conjSetOf_self D.M L)
     have hKcalX : K ∈ calC (conjClosure D.M L) := hsubset.2.2 K hKmem
     have hK'Lc : ⁅L.map (MulAut.conj g).toMonoidHom, L⁆ ≤
         CFSG.Quasithin.solvRad (conjClosure D.M L) :=
@@ -214,7 +214,7 @@ theorem ncard_eq_two_of_p42 {D : Data G} {L : Subgroup G} {x : G}
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hK'
     rcases hK' with h | h
     · rw [h]
-      exact self_mem_conjSetOf D.M L
+      exact PartOne.Section8.mem_conjSetOf_self D.M L
     · rw [h]
       exact hKmem
   have heq : conjSetOf D.M L = {L, K} := Set.Subset.antisymm hsub hpair

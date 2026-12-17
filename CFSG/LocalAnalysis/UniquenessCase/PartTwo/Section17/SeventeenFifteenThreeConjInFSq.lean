@@ -19,7 +19,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22P22ua
 public import CFSG.Quasithin.Background.S1567BYE
 public import CFSG.Quasithin.Vol2.Ch11SecE3L0
 public import CFSG.Quasithin.Vol2.Ch3Sec2Lem328Iso
-public import TauCeti.GroupTheory.PGroup
+public import TauCeti.GroupTheory.PGroup.Basic
 
 public section
 
@@ -38,7 +38,7 @@ variable {G : Type} [Group G] [Finite G]
 theorem gap17_15_pCore_top_eq_bot {D : Data G} {V₀ V L : Subgroup G} {r q : ℕ}
     (_hC : Ctx17_6 D V₀ V L r q) :
     pCoreOf 2 (⊤ : Subgroup (Bar2 (L ⊔ D.T))) = ⊥ := by
-  rw [CFSG.CGT.PushingUpLit.Glue.pCoreOf_top_eq, pCore_two_bar2_eq_bot]
+  rw [ASVolI.burnsideB2d_pCoreOf_top, s13_pCore_bar_eq_bot]
 
 theorem gap17_15_orbitClosure_normal {D : Data G} {V₀ V L : Subgroup G} {r q : ℕ}
     (hC : Ctx17_6 D V₀ V L r q) :
@@ -84,7 +84,7 @@ theorem gap17_15_component_conj {D : Data G} {V₀ V L : Subgroup G} {r q : ℕ}
   push Not at hnot
   have hcomm : ∀ t ∈ Tb, ⁅K.map (MulAut.conj t).toMonoidHom, J⁆ = ⊥ := by
     intro t ht
-    rcases distinct_components_commute hJ (isComponent_map_conjAut hK t) with h | h
+    rcases distinct_components_commute hJ (RankThree.PartTwo.Sec4.dmr_conj_isComponent hK t) with h | h
     · exact absurd h (hnot t ht)
     · rwa [Subgroup.commutator_comm]
   have hFleC : orbitClosure K Tb ≤ Subgroup.centralizer (J : Set (Bar2 (L ⊔ D.T))) := by
@@ -121,7 +121,7 @@ theorem gap17_15_center_barImage_eq_bot {D : Data G} {V₀ V L : Subgroup G} {r 
     CFSG.ComponentClassification.GSThmB.Catalog7Std.Om8.simple_of_lieModel_psl_two hm'
   have : IsSimpleGroup (Bar2 L) := hsimple
   have hbarZ : Subgroup.center (Bar2 L) = ⊥ :=
-    CFSG.Quasithin.Vol2.Ch11.SecE3.center_eq_bot_of_simple hnab
+    HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnab
   have hmap := Subgroup.map_center_eq e
   rw [hbarZ, Subgroup.map_bot] at hmap
   exact hmap.symm
@@ -242,7 +242,7 @@ theorem gap17_15_centSection_eq_pCoreOf {D : Data G} {V₀ V L : Subgroup G} {r 
     obtain ⟨hsimple, hnab⟩ :=
       CFSG.ComponentClassification.GSThmB.Catalog7Std.Om8.simple_of_lieModel_psl_two hm'
     have : IsSimpleGroup (Bar2 L) := hsimple
-    exact CFSG.Quasithin.Vol2.Ch11.SecE3.center_eq_bot_of_simple hnab
+    exact HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnab
   have hO2L_le_C : pCoreOf 2 L ≤ centSection N L (pCoreOf 2 L) := by
     intro x hx
     have hxL : x ∈ L := CFSG.LieType.BorelTits.pCoreOf_le 2 L hx
@@ -291,7 +291,7 @@ theorem gap17_15_centSection_eq_pCoreOf {D : Data G} {V₀ V L : Subgroup G} {r 
           ext
           simp [div_eq_mul_inv, mul_assoc]
         rw [hdiv]
-        exact (CFSG.mem_openPCoreOf_iff (⟨x * (l : G) * x⁻¹ * (l : G)⁻¹,
+        exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (⟨x * (l : G) * x⁻¹ * (l : G)⁻¹,
           L.mul_mem (L.mul_mem (L.mul_mem hxL l.2) (L.inv_mem hxL))
             (L.inv_mem l.2)⟩ : ↥L)).mp (by simpa using hcomm)
       have hxl' : (⟨x, hxL⟩ * l : ↥L) = ⟨x * (l : G), hxl⟩ := rfl
@@ -306,7 +306,7 @@ theorem gap17_15_centSection_eq_pCoreOf {D : Data G} {V₀ V L : Subgroup G} {r 
             QuotientGroup.mk_mul (pCore 2 ↥L) ⟨x, hxL⟩ l
     rw [hZ] at hxcenter
     have hx1 : (QuotientGroup.mk ⟨x, hxL⟩ : Bar2 L) = 1 := Subgroup.mem_bot.mp hxcenter
-    exact (CFSG.mem_openPCoreOf_iff (⟨x, hxL⟩ : ↥L)).mpr
+    exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (⟨x, hxL⟩ : ↥L)).mpr
       ((QuotientGroup.eq_one_iff (⟨x, hxL⟩ : ↥L)).mp hx1)
   have hkerNormal : ((centSection N L (pCoreOf 2 L) ⊓ L).subgroupOf
       (centSection N L (pCoreOf 2 L))).Normal := by
@@ -368,7 +368,7 @@ theorem gap17_15_centSection_eq_pCoreOf {D : Data G} {V₀ V L : Subgroup G} {r 
   have hC2 : IsPGroup 2 ↥(centSection N L (pCoreOf 2 L)) :=
     IsPGroup.of_subgroup_of_quotient hNgroup hQgroup
   refine le_antisymm ?_ hO2N_le
-  exact CFSG.ClassicalGroups.PCoreSection.le_pCoreOf hC_le_N
+  exact ASVolI.ChH.le_pCoreOf_of_isPGroup_normal hC_le_N
     (fun x hx y hy => (Subgroup.mem_normalizer_iff.mp (hN_norm_C hx) y).mp hy) hC2
 
 theorem gap17_15_barImage_NTL {D : Data G} {V₀ V L : Subgroup G} {r q : ℕ}
@@ -450,8 +450,8 @@ theorem gap17_15_barImage_NTL {D : Data G} {V₀ V L : Subgroup G} {r q : ℕ}
         (sup_le hPH (CFSG.LieType.BorelTits.pCoreOf_le 2 H)) le_sup_right
         (sup_le hLH (CFSG.LieType.BorelTits.pCoreOf_le 2 H)) ?_
       change UC22.barImage H (P ⊔ pCoreOf 2 H) = UC22.barImage H (L ⊔ pCoreOf 2 H)
-      rw [s13_barImage_sup hPH (CFSG.LieType.BorelTits.pCoreOf_le 2 H),
-        s13_barImage_sup hLH (CFSG.LieType.BorelTits.pCoreOf_le 2 H),
+      rw [UC22.u4x_barImage_sup hPH (CFSG.LieType.BorelTits.pCoreOf_le 2 H),
+        UC22.u4x_barImage_sup hLH (CFSG.LieType.BorelTits.pCoreOf_le 2 H),
         uc22p22u_barImage_pCore]
       simpa only [P, sup_bot_eq] using hImg
     have hPL : P = L := by
@@ -529,7 +529,7 @@ theorem gap17_15_barImage_pCoreOf_le_autC {D : Data G} {V₀ V L : Subgroup G} {
   have hA' : UC22.barImage (L ⊔ D.T) (L ⊔ NTL17 D L) =
       CFSG.LocalAnalysis.UniquenessCase.UC22.F12.autNL
         (UC22.barImage (L ⊔ D.T) D.T) (UC22.barImage (L ⊔ D.T) L) := by
-    rw [s13_barImage_sup (M := L ⊔ D.T) (A := L) (B := NTL17 D L)
+    rw [UC22.u4x_barImage_sup (M := L ⊔ D.T) (L := L) (K := NTL17 D L)
       (le_sup_left : L ≤ L ⊔ D.T)
       (inf_le_left.trans le_sup_right : NTL17 D L ≤ L ⊔ D.T),
       gap17_15_barImage_NTL hC]
@@ -572,7 +572,7 @@ theorem gap17_15_barImage_pCoreOf_le_autC {D : Data G} {V₀ V L : Subgroup G} {
       ext
       simp [div_eq_mul_inv, mul_assoc]
     rw [hdiv]
-    exact (CFSG.mem_openPCoreOf_iff _).mp (hO2LH hcommL)
+    exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff _).mp (hO2LH hcommL)
   rw [← hlk, ← hnx]
   calc (QuotientGroup.mk l : Bar2 H) * (QuotientGroup.mk n)
       = (QuotientGroup.mk (l * n) : Bar2 H) :=
@@ -612,7 +612,7 @@ theorem gap17_15_autC_le_barImage_pCoreOf {D : Data G} {V₀ V L : Subgroup G} {
   have hA' : UC22.barImage (L ⊔ D.T) (L ⊔ NTL17 D L) =
       CFSG.LocalAnalysis.UniquenessCase.UC22.F12.autNL
         (UC22.barImage (L ⊔ D.T) D.T) (UC22.barImage (L ⊔ D.T) L) := by
-    rw [s13_barImage_sup (M := L ⊔ D.T) (A := L) (B := NTL17 D L)
+    rw [UC22.u4x_barImage_sup (M := L ⊔ D.T) (L := L) (K := NTL17 D L)
       (le_sup_left : L ≤ L ⊔ D.T)
       (inf_le_left.trans le_sup_right : NTL17 D L ≤ L ⊔ D.T),
       gap17_15_barImage_NTL hC]
@@ -669,7 +669,7 @@ theorem gap17_15_autC_le_barImage_pCoreOf {D : Data G} {V₀ V L : Subgroup G} {
         ext
         simp [div_eq_mul_inv, mul_assoc]
       rw [hdiv] at hqdiv
-      exact (CFSG.mem_openPCoreOf_iff (⟨l * (n : G) * l⁻¹ * (n : G)⁻¹,
+      exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (⟨l * (n : G) * l⁻¹ * (n : G)⁻¹,
         H.mul_mem (H.mul_mem (H.mul_mem hlH (hNH hnN)) (H.inv_mem hlH))
           (H.inv_mem (hNH hnN))⟩ : ↥H)).mpr (by simpa using hqdiv)
     have hmemH' : (n : G) * l * (n : G)⁻¹ * l⁻¹ ∈ pCoreOf 2 H := by
@@ -726,7 +726,7 @@ theorem gap17_15_autQuot_mulEquiv {D : Data G} {V₀ V L : Subgroup G} {r q : �
   have hA' : UC22.barImage (L ⊔ D.T) (L ⊔ NTL17 D L) =
       CFSG.LocalAnalysis.UniquenessCase.UC22.F12.autNL
         (UC22.barImage (L ⊔ D.T) D.T) (UC22.barImage (L ⊔ D.T) L) := by
-    rw [s13_barImage_sup (M := L ⊔ D.T) (A := L) (B := NTL17 D L)
+    rw [UC22.u4x_barImage_sup (M := L ⊔ D.T) (L := L) (K := NTL17 D L)
       (le_sup_left : L ≤ L ⊔ D.T)
       (inf_le_left.trans le_sup_right : NTL17 D L ≤ L ⊔ D.T),
       gap17_15_barImage_NTL hC]
@@ -858,7 +858,7 @@ theorem gap17_15_cfAutPGL2_Tbar {D : Data G} {V₀ V L : Subgroup G} {r q : ℕ}
       (CFSG.Open.IsSubnormal.of_mathlib (Subgroup.Normal.isSubnormal hFnormal))
   have hL'compQ : CFSG.IsComponent L' :=
     ⟨CFSG.Quasithin.A3.isQuasisimple_iff_open.mpr hL'F.2.2,
-      CFSG.Quasithin.A3.subnormal_top_iff.mp hL'subOpen⟩
+      IsSubnormal.top_iff.mp hL'subOpen⟩
   obtain ⟨t, ht, hL't⟩ := gap17_15_component_conj hC hL'compQ
   have hTbmap : Tb.map (MulAut.conj t).toMonoidHom = Tb :=
     (Subgroup.mem_normalizer_iff_map_conj_eq).mp (Subgroup.le_normalizer ht)

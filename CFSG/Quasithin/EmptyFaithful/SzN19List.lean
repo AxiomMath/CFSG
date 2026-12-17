@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Background.S1549CIn
 public import CFSG.Quasithin.EmptyFaithful.R3c2Types
 public import CFSG.Quasithin.EmptyFaithful.SzN19B56
 public import CFSG.Quasithin.EmptyFaithful.T1515C4Mod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -26,8 +29,8 @@ theorem list_of_mem_cComp {J K : Subgroup (MulAut V)}
       ⟨N₁, N₂, -, -, -, -, -, hq₁, hq₂, hall⟩
   · exact (false_of_mem_cComp_of_solvable hK (S153L.comp_solvable_of_card_six hc6)).elim
   · have hs : Group.IsSolvable ↥(G₁ ⊔ G₂) :=
-      F1.isSolvable_sup_of_le_normalizer (S153L.comp_solvable_of_card_six h6₁)
-        (S153L.comp_solvable_of_card_six h6₂) (le_normalizer_of_commute hc)
+      AGLEmbeddingD2.Tits.GN516.Indep.isSolvable_sup_of_le_normalizer (S153L.comp_solvable_of_card_six h6₁)
+        (S153L.comp_solvable_of_card_six h6₂) (le_normalizer_of_elementwise_commute hc)
     rw [hsup] at hs
     exact (false_of_mem_cComp_of_solvable hK hs).elim
   · have hKne := ne_bot_of_mem_cComp hK
@@ -59,29 +62,29 @@ theorem isListL_of_b56
     ⟨n, K, hKf, hKfin, hK, ⟨e⟩⟩ | ⟨n, K, hKf, hKfin, hK, ⟨e⟩⟩ | he6 | he7 | hhat |
     ⟨K, hKf, hKfin, hK, ⟨e⟩⟩ | ⟨e4⟩ | ⟨e5⟩
   ·
-    have h1 := R3c2.one_le_of_natCard_eq_two_pow hK
+    have h1 := one_le_of_card_field hK
     by_cases hn : 2 ≤ n
     · exact (hE n hn (Or.inl ⟨K, hKf, hKfin, hK, ⟨e⟩⟩)).elim
     · obtain rfl : n = 1 := by omega
       have hcard : Nat.card X = 6 := by
-        rw [Nat.card_congr e.toEquiv, R3c.card_statedSL_two_pow hK]
+        rw [Nat.card_congr e.toEquiv, SmithD321.card_statedSL_two hK]
         norm_num
       exact (false_of_quasisimple_card_six hq hcard).elim
   ·
-    have h1 := R3c2.one_le_of_natCard_eq_two_pow hK
+    have h1 := one_le_of_card_field hK
     by_cases hn : 2 ≤ n
     · exact (hE n hn (Or.inr (Or.inl ⟨K, hKf, hKfin, hK, ⟨e⟩⟩))).elim
     · obtain rfl : n = 1 := by omega
       have hK2 : Nat.card K = 2 := by simpa using hK
       exact Or.inl ⟨3, le_rfl, by norm_num, ⟨e.trans (Insp9.statedSLEquivZMod2 K hK2 3)⟩⟩
   ·
-    have h1 := R3c2.one_le_of_natCard_eq_two_pow hK
+    have h1 := one_le_of_card_field hK
     by_cases hn : 2 ≤ n
     · exact (hE n hn (Or.inr (Or.inr (Or.inl ⟨K, hKf, hKfin, hK, ⟨e⟩⟩)))).elim
     · obtain rfl : n = 1 := by omega
       exact (R3c2.not_isQuasisimple_statedSp_two (by simpa using hK) e hq).elim
   ·
-    have h1 := R3c2.one_le_of_natCard_eq_two_pow hK
+    have h1 := one_le_of_card_field hK
     by_cases hn : 2 ≤ n
     · exact (hE n hn (Or.inr (Or.inr (Or.inr ⟨K, hKf, hKfin, hK, ⟨e⟩⟩)))).elim
     · obtain rfl : n = 1 := by omega

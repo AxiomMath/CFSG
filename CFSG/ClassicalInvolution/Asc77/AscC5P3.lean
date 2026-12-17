@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscCX9W
 public import CFSG.ClassicalInvolution.Asc77.AscC5OM30
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -65,8 +66,8 @@ theorem om5StabDiag_proved : Om5StabDiag p f := by
   intro K₀ K₀' _ _ L hL s hA hA'
   obtain ⟨Φ, z', a₀, b₀, hD⟩ := hL
   obtain ⟨fr⟩ := C5O.M.exists_frame hD
-  have h2 : (2 : GaloisField p f) ≠ 0 := C5O.M.two_ne_zero_gf f hD.odd
-  have h5 := C5O.M.five_le_card_gf (p := p) (f := f) hD.five
+  have h2 : (2 : GaloisField p f) ≠ 0 := ModelFacts.two_ne_zero_galoisField f hD.odd
+  have h5 := five_le_card_gf (p := p) (f := f) hD.five
   have h4 : 4 ≤ Nat.card (GaloisField p f) := by omega
   obtain ⟨M, σ, hs⟩ := fr.exists_lift_aut h2 s
   have hi := C5O.M.Frame.lift_longInv h2 h4 fr fr s M σ hs hA.le

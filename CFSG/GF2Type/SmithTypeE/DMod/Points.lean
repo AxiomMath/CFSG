@@ -1,6 +1,8 @@
 module
 
 public import Certificates.Certificate38700
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.Data.Finset.Insert
 
 public noncomputable section
 
@@ -24,29 +26,8 @@ theorem lineCompleteCheck_holds :
     ∀ a ∈ singArr, ∀ b ∈ singArr, a ≠ b → bf a b = false → lineIdx3 a b (a ^^^ b) < 365211 :=
   Certificates.certificate38700.2
 
-theorem nat_xor_eq_zero {p q : ℕ} : p ^^^ q = 0 ↔ p = q := by
-  constructor
-  · intro h
-    calc p = p ^^^ (q ^^^ q) := by rw [Nat.xor_self, Nat.xor_zero]
-      _ = (p ^^^ q) ^^^ q := by rw [Nat.xor_assoc]
-      _ = q := by rw [h, Nat.zero_xor]
-  · rintro rfl
-    exact Nat.xor_self p
-
 theorem nat_xor_three {p q r : ℕ} (h : p ^^^ q ^^^ r = 0) : p = q ^^^ r :=
-  nat_xor_eq_zero.mp (by rw [← Nat.xor_assoc]; exact h)
-
-theorem sorted_triple_unique {u w x u' w' x' : ℕ} (h1 : u < w) (h2 : w < x) (h1' : u' < w')
-    (h2' : w' < x') (h : ({u, w, x} : Finset ℕ) = {u', w', x'}) :
-    u = u' ∧ w = w' ∧ x = x' := by
-  have hu : u ∈ ({u', w', x'} : Finset ℕ) := by rw [← h]; simp
-  have hw : w ∈ ({u', w', x'} : Finset ℕ) := by rw [← h]; simp
-  have hx : x ∈ ({u', w', x'} : Finset ℕ) := by rw [← h]; simp
-  have hu' : u' ∈ ({u, w, x} : Finset ℕ) := by rw [h]; simp
-  have hw' : w' ∈ ({u, w, x} : Finset ℕ) := by rw [h]; simp
-  have hx' : x' ∈ ({u, w, x} : Finset ℕ) := by rw [h]; simp
-  simp only [Finset.mem_insert, Finset.mem_singleton] at hu hw hx hu' hw' hx'
-  omega
+  Nat.xor_eq_zero_iff.mp (by rw [← Nat.xor_assoc]; exact h)
 
 theorem nat_sort3 {a b c : ℕ} (hab : a ≠ b) (hbc : b ≠ c) (hac : a ≠ c)
     (h : a ^^^ b ^^^ c = 0) :
@@ -127,10 +108,6 @@ structure LineFacts : Prop where
 theorem lineFacts : LineFacts :=
   ⟨lineKeysCheck_holds.1, lineKeysCheck_holds.2, lineCompleteCheck_holds⟩
 
-theorem mem_singArr {x : ℕ} : x ∈ singArr ↔ x < 4096 ∧ x ≠ 0 ∧ qf x = false := by
-  simp only [singArr, List.mem_toArray, List.mem_filter, List.mem_range, Bool.and_eq_true,
-    bne_iff_ne, ne_eq, Bool.not_eq_true']
-
 theorem linePair_lineIdx {u w : ℕ} (_hu : u < 4096) (hw : w < 4096)
     (h : lineIdx u w < 365211) : linePair (lineIdx u w) = (u, w) := by
   unfold lineIdx at h ⊢
@@ -165,9 +142,6 @@ theorem lineSet_eq (k : ℕ) :
       dec12 ((linePair k).1 ^^^ (linePair k).2)} := by
   rw [lineSet, lineOfPair, dec12_xor]
 
-theorem xor_lt_4096 {a b : ℕ} (ha : a < 4096) (hb : b < 4096) : a ^^^ b < 4096 :=
-  Nat.xor_lt_two_pow (n := 12) ha hb
-
 theorem lineSet_lineIdx3 {x y : ℕ} (hx : x < 4096) (hy : y < 4096)
     (hx0 : x ≠ 0) (hy0 : y ≠ 0) (hqx : qf x = false) (hqy : qf y = false) (hxy : x ≠ y)
     (hb : bf x y = false) :
@@ -175,7 +149,7 @@ theorem lineSet_lineIdx3 {x y : ℕ} (hx : x < 4096) (hy : y < 4096)
       lineSet (lineIdx3 x y (x ^^^ y)) = lineOfPair (dec12 x) (dec12 y) := by
   have hF := lineFacts
   have hlt : lineIdx3 x y (x ^^^ y) < 365211 :=
-    hF.complete x (mem_singArr.mpr ⟨hx, hx0, hqx⟩) y (mem_singArr.mpr ⟨hy, hy0, hqy⟩) hxy hb
+    hF.complete x (CertificateChecks.SmithD6Lines.mem_singArr'.mpr ⟨hx, hx0, hqx⟩) y (CertificateChecks.SmithD6Lines.mem_singArr'.mpr ⟨hy, hy0, hqy⟩) hxy hb
   refine ⟨hlt, ?_⟩
   obtain ⟨hs1, hs2, hs3⟩ := sort_line hx0 hy0 hxy
   have hxy4 : x ^^^ y < 4096 := xor_lt_4096 hx hy

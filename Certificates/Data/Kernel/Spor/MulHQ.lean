@@ -20,3 +20,12 @@ open CFSG.KC.Enum
 end CFSG.KS.MulH
 
 end
+
+namespace CFSG.KS.MulH
+
+public theorem bothK_lt {k j : Nat} {G GI : Nat → Nat} (h : j < k) : bothK k G GI j = G j := by
+  have hb : Nat.blt j k = true := Eq.mpr Nat.blt_eq h
+  unfold bothK
+  rw [hb]
+
+end CFSG.KS.MulH

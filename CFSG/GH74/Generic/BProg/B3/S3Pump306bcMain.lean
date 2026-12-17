@@ -4,6 +4,7 @@ public import CFSG.GH74.Generic.BProg.B3.S3Pump306bcAux
 public import CFSG.GH74.Generic.BProg.B3.S3Pump305
 public import CFSG.GH74.GLS.C3.Layer1.BkIv81Core
 public import CFSG.GH74.Generic.BProg.B3.S3Pump306Core
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -24,7 +25,7 @@ theorem le_CxK {H H₁ : Subgroup G} (hH₁ : IsPCompIn 2 (centralizer ({y} : Se
 theorem barSub_comm_of_ne {J J' : Subgroup G} (hJ : IsPCompIn 2 (centralizer ({y} : Set G)) J)
     (hJ' : IsPCompIn 2 (centralizer ({y} : Set G)) J') (hne : J ≠ J') :
     ∀ a ∈ barSub y J, ∀ b ∈ barSub y J', a * b = b * a :=
-  comm_of_commutator_eq_bot ((FalseCtxS45Comp.pCompIn_eq_or_commute hJ hJ').resolve_left hne)
+  mul_comm_of_commutator_bot ((FalseCtxS45Comp.pCompIn_eq_or_commute hJ hJ').resolve_left hne)
 
 theorem normalizer_of_ne (h : Setup30 G x K A y) (hT : IsZT x y T) (hF : Prop301Concl x y T)
     (hxy : x ∈ centralizer ({y} : Set G)) {H₁ : Subgroup G}

@@ -3,6 +3,7 @@ module
 public import CFSG.GF2Type.Smith1979.WidthFourKP.OmegaPlus.OmegaFour
 public import CFSG.GF2Type.Smith1979.W4AsOmega
 public import CFSG.GF2Type.Smith1979.WidthFourKP.OmegaCases
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -13,16 +14,6 @@ namespace CFSG.GF2Type.Smith1979.OmegaPlus
 
 open Subgroup Module CFSG.Open CFSG.LargeExtraspecial CFSG.LargeExtraspecial.S4
   CFSG.RankThree.OrthogonalInvolutions
-
-theorem eq_one_or_eq_of_mem_zpowers {X : Type} [Group X] {t u : X} (ht2 : t * t = 1)
-    (hu : u ∈ zpowers t) : u = 1 ∨ u = t := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hu
-  have h2 : t ^ (2 : ℤ) = 1 := by rw [zpow_two, ht2]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [← Int.emod_add_mul_ediv k 2, h, zero_add, zpow_mul, h2, one_zpow]
-  · right
-    rw [← Int.emod_add_mul_ediv k 2, h, zpow_add, zpow_mul, h2, one_zpow, mul_one, zpow_one]
 
 variable {G : Type} [Group G] [Finite G] {S : Setting G} {g : G}
 
@@ -109,6 +100,6 @@ theorem eq_one_or_eq_of_commute_card_nine (hCE : CentralExtInput.{0}) (hw : S.wi
   rw [hσdef] at hσ1
   have huN : u ∈ Nbar S g t := (resV_eq_one_iff H.conj_mem ⟨u, huR⟩).mp hσ1
   rw [hN] at huN
-  exact eq_one_or_eq_of_mem_zpowers (mul_self_of_mem_Lbar S H.conj_mem ht) huN
+  exact eq_one_or_eq_of_mem_zpowers_of_mul_self (mul_self_of_mem_Lbar S H.conj_mem ht) huN
 
 end CFSG.GF2Type.Smith1979.OmegaPlus

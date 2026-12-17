@@ -138,7 +138,7 @@ theorem exists_J_involution (hσ : ∀ c, σ c = c ^ (ℓ ^ f))
     have hg0' : F.g0 = g₂ * nU⁻¹ := hg0
     rw [hg0', hsz]
     group
-  have hdaA : da ∈ adjointGroup TwistTag.D4.tag L := torusGroup_le_adjointGroup' hdaT
+  have hdaA : da ∈ adjointGroup TwistTag.D4.tag L := LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup hdaT
   have hzA : z ∈ adjointGroup TwistTag.D4.tag L :=
     monomialSubgroup_le_adjointGroup' trialityOpposition_mem_monomialSubgroup
   have hŵA : g₂ * (da * z) * g₂⁻¹ ∈ adjointGroup TwistTag.D4.tag L :=
@@ -202,7 +202,7 @@ theorem exists_elt_of_mem_twistedTorus {ε : ℤ} {p : ℕ} (F : D4PhiFrame ℓ 
     (ht : t ∈ twistedTorusOf F.n (twistHom TwistTag.D4 L (iterateFrobenius L ℓ f))) :
     ∃ y : 𝒞[K, σ], F.g0⁻¹ * triEmb K σ L y * F.g0 = t := by
   obtain ⟨htT, htF⟩ := mem_twistedTorusOf.1 ht
-  have htA : t ∈ adjointGroup TwistTag.D4.tag L := torusGroup_le_adjointGroup' htT
+  have htA : t ∈ adjointGroup TwistTag.D4.tag L := LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup htT
   have hA : F.g0 * t * F.g0⁻¹ ∈ adjointGroup TwistTag.D4.tag L :=
     mul_mem (mul_mem F.hg0C htA) (inv_mem F.hg0C)
   have hF : twistHom TwistTag.D4 L (iterateFrobenius L ℓ f) (F.g0 * t * F.g0⁻¹) =

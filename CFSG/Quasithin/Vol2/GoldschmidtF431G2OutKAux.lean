@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431G2OutKExt
 public import CFSG.Quasithin.Vol2.GoldschmidtSec53FactsModG2Ctr
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Quasithin.Vol2.KGNatSL3Point
 
 public noncomputable section
 
@@ -15,36 +17,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.Quasith
 section Generic
 
 variable {D H : Type*} [Group D] [Group H]
-
-theorem perfectCore_map_inj (Φ : D →* H) (hΦ : Function.Injective Φ) (X : Subgroup D) :
-    perfectCore (X.map Φ) = (perfectCore X).map Φ := by
-  unfold perfectCore
-  rw [Subgroup.map_iInf Φ hΦ]
-  congr 1
-  funext n
-  exact (map_derivedSeriesOf Φ X n).symm
-
-theorem centerOf_map_inj (Φ : D →* H) (hΦ : Function.Injective Φ) (X : Subgroup D) :
-    centerOf (X.map Φ) = (centerOf X).map Φ := by
-  ext g
-  constructor
-  · rintro ⟨hgX, hgc⟩
-    obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.mp hgX
-    refine Subgroup.mem_map.mpr ⟨x, ⟨hx, ?_⟩, rfl⟩
-    show x ∈ Subgroup.centralizer (X : Set D)
-    rw [Subgroup.mem_centralizer_iff]
-    intro y hy
-    have := Subgroup.mem_centralizer_iff.mp hgc (Φ y) (Subgroup.mem_map_of_mem Φ hy)
-    exact hΦ (by simpa [map_mul] using this)
-  · rintro hg
-    obtain ⟨x, ⟨hx, hxc⟩, rfl⟩ := Subgroup.mem_map.mp hg
-    refine ⟨Subgroup.mem_map_of_mem Φ hx, ?_⟩
-    show Φ x ∈ Subgroup.centralizer ((X.map Φ : Subgroup H) : Set H)
-    rw [Subgroup.mem_centralizer_iff]
-    rintro _ ⟨y, hy, rfl⟩
-    have := Subgroup.mem_centralizer_iff.mp hxc y hy
-    simp only [← map_mul]
-    exact congrArg Φ this
 
 end Generic
 
@@ -90,7 +62,7 @@ theorem inf_range_eq_map {n : ℕ} (hn : 2 ≤ n) (hK : Nat.card K = 2 ^ n)
       (x : MulAut (C K)) = MulAut.conj g * fieldAut K σ) :
     N ⊓ (iK A hgen).range = P.map (iK A hgen) := by
   have hinj : Function.Injective (MulAut.conj : C K →* MulAut (C K)) :=
-    conj_injective_of_center center_C_eq_bot'
+    conj_inj_of_center_bot center_C_eq_bot'
   ext x
   constructor
   · rintro ⟨hxN, y, rfl⟩
@@ -114,8 +86,8 @@ theorem centerOf_perfectCore_eq {n : ℕ} (hn : 2 ≤ n) (hK : Nat.card K = 2 ^ 
       (x : MulAut (C K)) = MulAut.conj g * fieldAut K σ) :
     centerOf (perfectCore N) = (centerOf (perfectCore Pc)).map (iK A hgen) := by
   have hinj : Function.Injective (iK A hgen) := iK_injective A hgen center_C_eq_bot'
-  rw [P.perfectCore_eq_inf_range N, inf_range_eq_map hn hK hgen hN, perfectCore_map_inj _ hinj,
-    centerOf_map_inj _ hinj]
+  rw [P.perfectCore_eq_inf_range N, inf_range_eq_map hn hK hgen hN, perfectCore_map_of_injective _ hinj,
+    ASVolI.burnsideB46_centerOf_map _ hinj]
 
 end Perfect
 

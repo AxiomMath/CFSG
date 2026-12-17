@@ -44,7 +44,7 @@ theorem e7_perx_of_family {K : Type} [Field K] [Finite K] {ℓ f p : ℕ} [Fact 
   set Fr : L →+* L := iterateFrobenius L ℓ f with hFrdef
   have hS : ∀ α ∈ rootCharKernel b, IsRoot Tag.E7 α := fun α hα => hα.1
   have hSn : ∀ α ∈ rootCharKernel b, -α ∈ rootCharKernel b := fun α hα =>
-    ⟨IsRoot.neg hα.1, by rw [rootChar_neg', hα.2, inv_one]⟩
+    ⟨IsRoot.neg hα.1, by rw [ClassicalInvolution.G2D4Models.rootChar_neg_inv, hα.2, inv_one]⟩
   have hFr : ∀ c, Fr c = c ^ Nat.card K := fun c => by
     rw [hK]
     exact iterateFrobenius_def ℓ f c

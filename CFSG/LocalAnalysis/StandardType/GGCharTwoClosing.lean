@@ -50,7 +50,6 @@ import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 import CFSG.RankThree.Theta.ThreeComponentOrbitCover
 import CFSG.StronglyEmbedded
-import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.IG1114
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
@@ -64,7 +63,6 @@ import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section1
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Bender1970_18
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.PreambleHSU
 import CFSG.Walter.JRFacts
-import Certificates.Certificate1
 import Certificates.Certificate10
 import Certificates.Certificate100
 import Certificates.Certificate101
@@ -78,7 +76,6 @@ import Certificates.Certificate108
 import Certificates.Certificate109
 import Certificates.Certificate11
 import Certificates.Certificate12
-import Certificates.Certificate2
 import Certificates.Certificate3
 import Certificates.Certificate4
 import Certificates.Certificate42
@@ -107,6 +104,11 @@ import Certificates.Certificate96
 import Certificates.Certificate97
 import Certificates.Certificate98
 import Certificates.Certificate99
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Open.Catalog
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -189,25 +191,6 @@ theorem inLieTypeCharTwoCatalog_of_centQIndexCases {R : Type} [Group R] [Finite 
 
 section Bender
 
-private theorem card_psl_two_galoisField_two' : Nat.card PSL(2, GaloisField 2 2) = 60 := by
-  have hK : Nat.card (GaloisField 2 2) = 4 := by
-    rw [GaloisField.card 2 2 (by norm_num)]
-    norm_num
-  have : CharP (GaloisField 2 2) 2 := inferInstance
-  have hcenter := CFSG.BenderSuzuki.External.huppert614_card_center_of_neg_one_eq_one
-    (K := GaloisField 2 2) (CharTwo.neg_eq 1)
-  have hcard := CFSG.BenderSuzuki.External.huppert614_card_psl_mul_center
-    (K := GaloisField 2 2)
-  rw [hK, hcenter] at hcard
-  norm_num at hcard
-  exact hcard
-
-private theorem not_isMulCommutative_of_mulEquiv_aux' {G H : Type*} [Group G] [Group H]
-    (e : G ≃* H) (h : ∃ a b : G, a * b ≠ b * a) : ¬ IsMulCommutative H := by
-  rintro ⟨hc⟩
-  obtain ⟨a, b, hab⟩ := h
-  exact hab (e.injective (by rw [map_mul, map_mul]; exact hc.comm _ _))
-
 theorem inLieTypeCharTwoCatalog_of_fusionIsBenderGroup {X : Type} [Group X] [Finite X]
     [IsSimpleGroup X] (hnonab : ∃ a b : X, a * b ≠ b * a) (he : 4 ≤ evenRank X)
     (h : CFSG.Open.fusionIsBenderGroup X) : InLieTypeCharTwoCatalog X := by
@@ -216,7 +199,7 @@ theorem inLieTypeCharTwoCatalog_of_fusionIsBenderGroup {X : Type} [Group X] [Fin
     · exfalso
       have hcard : Nat.card X = 60 := by
         rw [Nat.card_congr e.toEquiv]
-        exact card_psl_two_galoisField_two'
+        exact QuasithinUnique.K1.Alt.card_psl_two_four
       have := evenRank_le_three_of_card_dvd (R := X) (by rw [hcard]; norm_num)
       omega
     · let q : TauCeti.PrimePower := ⟨2, f, Nat.prime_two, by omega⟩
@@ -237,7 +220,7 @@ theorem inLieTypeCharTwoCatalog_of_fusionIsBenderGroup {X : Type} [Group X] [Fin
       CFSG.Models.benderPSU3Model_eq_psu3 f
     let e' : X ≃* CFSG.Theory.Comparator.PSU3Model f := e.trans (MulEquiv.subgroupCongr hmodel.symm)
     have := e'.symm.isSimpleGroup
-    have hP := not_isMulCommutative_of_mulEquiv_aux' e' hnonab
+    have hP := not_isMulCommutative_of_mulEquiv e' hnonab
     have h4 : 4 ≤ 2 ^ f := le_trans (by norm_num) (Nat.pow_le_pow_right (by norm_num) hf)
     have hv : (TauCeti.LieTypeIndex.twistedA 2 ⟨2, f, Nat.prime_two, by omega⟩).Valid := by
       rw [TauCeti.LieTypeIndex.valid_iff, TauCeti.LieTypeIndex.inStandardRange_iff,
@@ -307,7 +290,7 @@ theorem inLieTypeCharTwoCatalog_of_ggSixV2Core (hHolt : HoltUniqueFixedPointSimp
         intro g
         have hg : g ∈ ggG0 p B x L D J := htop ▸ Subgroup.mem_top g
         exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hz ⟨g, hg⟩)
-      rw [center_eq_bot_of_simple hnonab, Subgroup.mem_bot] at hzG
+      rw [GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnonab, Subgroup.mem_bot] at hzG
       exact Subgroup.mem_bot.mpr (Subtype.ext hzG)
     have e1 : G ≃* ↥(ggG0 p B x L D J) :=
       Subgroup.topEquiv.symm.trans (MulEquiv.subgroupCongr htop.symm)

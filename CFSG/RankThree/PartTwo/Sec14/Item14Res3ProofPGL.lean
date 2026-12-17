@@ -5,6 +5,7 @@ import CFSG.RankThree.PartOne.S11d.BenderLemma
 import CFSG.RankThree.GroupTheory.SteinbergBYRelativeCores
 import CFSG.RankThree.PartTwo.Sec14.Item142ResProofCore
 import CFSG.RankThree.PartTwo.Sec16.Item1613StepsProofTrans
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -189,47 +190,6 @@ section Lift
 
 variable {C : Type*} [Group C] [Finite C] {p : ℕ} [Fact p.Prime]
 
-theorem exists_pSubgroup_lift (N : Subgroup C) [N.Normal] {A₀ : Subgroup C}
-    (hA₀ : IsPGroup p A₀) {E : Subgroup (C ⧸ N)} (hE : IsPGroup p E)
-    (hAE : A₀.map (QuotientGroup.mk' N) ≤ E) :
-    ∃ P : Subgroup C, IsPGroup p P ∧ A₀ ≤ P ∧ P.map (QuotientGroup.mk' N) = E := by
-  classical
-  set π := QuotientGroup.mk' N with hπ
-  set M : Subgroup C := E.comap π with hM
-  have hA₀M : A₀ ≤ M := fun a ha => hAE ⟨a, ha, rfl⟩
-  let f : ↥M →* C ⧸ N := π.comp M.subtype
-  have hfrange : f.range = E := by
-    ext e
-    constructor
-    · rintro ⟨m, rfl⟩
-      exact m.2
-    · intro he
-      obtain ⟨c, rfl⟩ := QuotientGroup.mk_surjective e
-      exact ⟨⟨c, he⟩, rfl⟩
-  have hA₀' : IsPGroup p (A₀.subgroupOf M) := hA₀.comap_subtype
-  obtain ⟨P₀, hP₀⟩ := hA₀'.exists_le_sylow
-  set Q₀ : Subgroup ↥M := (P₀ : Subgroup ↥M) with hQ₀
-  refine ⟨Q₀.map M.subtype, P₀.isPGroup.map _, ?_, ?_⟩
-  · intro a ha
-    exact ⟨⟨a, hA₀M ha⟩, hP₀ (Subgroup.mem_subgroupOf.mpr ha), rfl⟩
-  · have hpf : IsPGroup p f.range := by
-      intro x
-      obtain ⟨k, hk⟩ := hE ⟨x.1, by rw [← hfrange]; exact x.2⟩
-      exact ⟨k, Subtype.ext (by simpa using congrArg Subtype.val hk)⟩
-    have hf' : Function.Surjective f.rangeRestrict := MonoidHom.rangeRestrict_surjective f
-    have hT : ⊤ ≤ Q₀.map f.rangeRestrict :=
-      (P₀.mapSurjective hf').maximal_isPGroup.2 (hpf.to_subgroup ⊤) le_top
-    have hmap : Q₀.map f.rangeRestrict = ⊤ := le_antisymm le_top hT
-    have hf'' : f = f.range.subtype.comp f.rangeRestrict := by ext; rfl
-    have key : Q₀.map f = f.range := by
-      calc Q₀.map f = (Q₀.map f.rangeRestrict).map f.range.subtype := by
-            rw [Subgroup.map_map, ← hf'']
-        _ = (⊤ : Subgroup f.range).map f.range.subtype := by rw [hmap]
-        _ = f.range := by rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
-    calc (Q₀.map M.subtype).map π = Q₀.map f := by rw [Subgroup.map_map]
-      _ = f.range := key
-      _ = E := hfrange
-
 end Lift
 
 section F3
@@ -382,7 +342,7 @@ theorem step142PGLCentO3 : Step142PGLCentO3 := by
     exact h1 ▸ Subgroup.card_dvd_of_le inf_le_right
   have hML : M ≤ Subgroup.normalizer (L : Set G) := centralizer_le_normalizer_of_three_dvd h h3L
   have hMT : M ≤ Subgroup.normalizer (T : Set G) :=
-    hML.trans (Proof142Res.normalizer_le_normalizer_thetaQuotCentralizer L)
+    hML.trans (Sec13.RonanStep131b.s1gen_normalizer_le_quot L)
   have hCn : (cStar142 c L).Normal := by
     have h1 : ((M ⊓ T).subgroupOf M).Normal := by
       rw [Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left]
@@ -396,7 +356,7 @@ theorem step142PGLCentO3 : Step142PGLCentO3 := by
       rw [Subgroup.normalizer_eq_top_iff.mpr hCn] at h1
       exact Subgroup.normalizer_eq_top_iff.mp (top_le_iff.mp h1)
     exact le_sSup ⟨hnorm,
-      CFSG.RankThree.GroupTheory.SteinbergBY.isPGroup_inSubgroup_pCore 3 (cStar142 c L)⟩
+      LocalAnalysis.GorensteinLyons.isPGroup_inSubgroup_pCore 3 (cStar142 c L)⟩
   exact hB.trans (Subgroup.centralizer_le hle)
 
 theorem step142PGLKer_of_res3 (hSz : KFacts.KPSz) :

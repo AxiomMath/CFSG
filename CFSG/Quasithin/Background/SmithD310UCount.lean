@@ -357,7 +357,7 @@ theorem smul_tilde_eq {g : ↥M} (hg : (g : MulAut W) ∈ stabSub V) :
     g • tilde L ⊤ V = tilde L ⊤ V := by
   let _i := qAct hS.hD.hyp.Mp_normal
   rw [smul_tildeQ hS.hD.hyp.Mp_normal g V]
-  have h1 : (g : MulAut W) • V = V := mem_stabSub_iff_map_eq.1 hg
+  have h1 : (g : MulAut W) • V = V := StabLat.mem_stabSub_iff_map.1 hg
   rw [h1]
 
 theorem smul_isoSum_self {g : ↥M} (hg : (g : MulAut W) ∈ stabSub V) :
@@ -642,7 +642,7 @@ theorem false_of_le_stabSub {n : ℕ} (hn : Odd n) (hα : BinaryNaturalSL L V (V
     rw [rk_smul, hrkV]
   have hUA : ¬ fixV B ≤ fixV A := by
     intro hle
-    obtain ⟨a, ha, hac⟩ := IsConcreteLE.not_le_iff_exists.mp hAB
+    obtain ⟨a, ha, hac⟩ := not_le_iff_exists_mem_notMem.mp hAB
     apply hac
     rw [Subgroup.mem_centralizer_iff]
     intro l hl
@@ -908,7 +908,7 @@ theorem caseII_false {W : Type} [CommGroup W] [Finite W] {M T L : Subgroup (MulA
     (hAB : ¬ A ≤ Subgroup.centralizer (L : Set (MulAut W))) : False := by
   by_cases hAV : A ≤ stabSub V
   · exact hS.false_of_le_stabSub hn hα hAB hAV
-  · obtain ⟨a₀, ha₀, ha₀V⟩ := IsConcreteLE.not_le_iff_exists.mp hAV
+  · obtain ⟨a₀, ha₀, ha₀V⟩ := not_le_iff_exists_mem_notMem.mp hAV
     exact hS.false_of_not_le_stabSub hn hα ha₀ ha₀V
 
 end CFSG.Quasithin.SmithD310U

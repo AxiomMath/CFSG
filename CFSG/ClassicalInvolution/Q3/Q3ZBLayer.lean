@@ -70,7 +70,7 @@ theorem eq_top_of_planeGroups_le {S : Subgroup (StatedSp 2 F3)}
   have hq := Q3T6.isQuasisimple_sp4_of_three_le (K := F3) (by rw [card_F3])
   have : Group.IsPerfect (StatedSp 2 F3) := hq.1
   have hH : Subgroup.normalClosure (planeGroup (stdPlane F3 2 0) : Set (StatedSp 2 F3)) = ⊤ := by
-    rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top
+    rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple
       ⟨Group.IsPerfect.commutator_eq_top, hq.2.1⟩
       (Subgroup.normalClosure (planeGroup (stdPlane F3 2 0) : Set (StatedSp 2 F3))) with h | h
     · exact absurd (Subgroup.le_normalClosure.trans h)

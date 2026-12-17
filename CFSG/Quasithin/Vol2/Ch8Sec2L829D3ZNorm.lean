@@ -15,19 +15,6 @@ open CFSG.Open
 
 variable {G : Type} [Group G]
 
-theorem fsuV_le_reducedAggregate_d3z [Finite G] {T L I : Subgroup G} (hfsu : FSU G T L I) :
-    fsuV T I ≤ reducedAggregate (L ⊔ T) := by
-  have hN := (CFSG.Quasithin.Vol2.Ch11.SecA.reducedAggregate_props (L ⊔ T)).2.2.2
-  refine conjClosure_le fun t ht z hz => ?_
-  exact (Subgroup.mem_normalizer_iff.mp (hN (Subgroup.mem_sup_right ht)) z).mp
-    (hfsu.irrPlus.1 hz)
-
-theorem isElemAbelian_fsuV_d3z [Finite G] {T L I : Subgroup G} (hfsu : FSU G T L I) :
-    IsElemAbelian 2 (fsuV T I) := by
-  obtain ⟨hsq, hcomm, -⟩ := CFSG.Quasithin.Vol2.Ch11.SecA.reducedAggregate_props (L ⊔ T)
-  have hV := fsuV_le_reducedAggregate_d3z hfsu
-  exact ⟨⟨⟨fun a b => Subtype.ext (hcomm _ (hV a.2) _ (hV b.2))⟩⟩, fun x hx => hsq x (hV hx)⟩
-
 theorem fsuL0_sup_le_normalizer_fsuV_d3z [Finite G] {T L I : Subgroup G} (hfsu : FSU G T L I) :
     fsuL0 T L ⊔ T ≤ Subgroup.normalizer (fsuV T I : Set G) := by
   refine sup_le ?_ (CFSG.Quasithin.le_normalizer_conjClosure I T)
@@ -36,7 +23,7 @@ theorem fsuL0_sup_le_normalizer_fsuV_d3z [Finite G] {T L I : Subgroup G} (hfsu :
 
 theorem fsuV_inf_omegaOneCenter_ne_bot_d3z [Finite G] {T L I : Subgroup G}
     (hfsu : FSU G T L I) : fsuV T I ⊓ quasithinOmegaOneCenter T ≠ ⊥ := by
-  have hV := isElemAbelian_fsuV_d3z hfsu
+  have hV := Vol2.Ch11.O10.isElemAbelian_fsuV_of_fsu hfsu
   have hN := fsuL0_sup_le_normalizer_fsuV_d3z hfsu
   have hT2 : IsPGroup 2 T := hfsu.sylow.1
   have : Group.IsNilpotent T := hT2.isNilpotent
@@ -62,20 +49,6 @@ theorem fsuV_inf_omegaOneCenter_ne_bot_d3z [Finite G] {T L I : Subgroup G}
   rw [h, Subgroup.mem_bot] at hmem
   exact hy1 (Subtype.ext (Subtype.ext hmem))
 
-theorem mem_normalizer_of_ti_d3z {V M U : Subgroup G} (hTI : IsTISetUnder V M)
-    (hUV : U ≤ V) (hU : U ≠ ⊥) {g : G} (hgM : g ∈ M)
-    (hgU : g ∈ Subgroup.centralizer (U : Set G)) :
-    g ∈ Subgroup.normalizer (V : Set G) := by
-  by_contra hgN
-  apply hU
-  rw [eq_bot_iff, ← hTI g hgM hgN]
-  intro u hu
-  refine Subgroup.mem_inf.2 ⟨hUV hu, ?_⟩
-  have hcomm : g * u = u * g := (Subgroup.mem_centralizer_iff.1 hgU u hu).symm
-  refine ⟨u, hUV hu, ?_⟩
-  change g⁻¹ * u * g⁻¹⁻¹ = u
-  rw [inv_inv, mul_assoc, ← hcomm, ← mul_assoc, inv_mul_cancel, one_mul]
-
 theorem zNormVStmt_m22f_holds (h325 : Stmt3_2_5) (h711n : Stmt7_1_1_normal) :
     ZNormVStmt_m22f := by
   intro G _ _ T L I hyp _ _ hc _ hrowM _ x hx
@@ -87,6 +60,6 @@ theorem zNormVStmt_m22f_holds (h325 : Stmt3_2_5) (h711n : Stmt7_1_1_normal) :
   have hgU : x ∈ Subgroup.centralizer
       ((fsuV T I ⊓ quasithinOmegaOneCenter T : Subgroup G) : Set G) :=
     Subgroup.centralizer_le (SetLike.coe_subset_coe.mpr inf_le_right) hx.2
-  exact mem_normalizer_of_ti_d3z hTI inf_le_left hne hx.1 hgU
+  exact mem_normalizer_of_ti hTI inf_le_left hne hx.1 hgU
 
 end CFSG.Quasithin.H13

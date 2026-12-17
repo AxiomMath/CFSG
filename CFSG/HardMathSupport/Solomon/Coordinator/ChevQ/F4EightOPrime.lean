@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.F4EightOuterFix
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerTwRigid
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -223,7 +224,7 @@ theorem pow_nine_mem_rootSpan8 (hw₀ : ∀ u : Fin τ.rank → ℤ, w₀ • u 
     (hgTL : g ∈ torusGroup τ L ⊔ rootSpan τ L {α, -α}) : g ^ 9 ∈ rootSpan τ L {α, -α} := by
   obtain ⟨μ, hμ⟩ := exists_twFrob_rootSL2_8 (L := L) hw₀ hα
   have hspan : rootSpan τ L {α, -α} = (rootSL2 τ L α).range := by
-    rw [range_rootSL2_of_isRoot hα, rootSpan, iSup_insert, iSup_singleton]
+    rw [ComponentClassification.ExcSelector.range_rootSL2_eq hα, rootSpan, iSup_insert, iSup_singleton]
   have hTN : torusGroup τ L ≤ Subgroup.normalizer (rootSpan τ L {α, -α} : Set (ModGL τ L)) :=
     CFSG.LieType.Chevalley.torusGroup_le_normalizer_rootSpan fun β hβ => by
       rcases hβ with rfl | rfl
@@ -288,7 +289,7 @@ theorem eq_bot_of_le_rootSpan8 [IsAlgClosed L] {K : Type} [Field K] [Finite K] [
     rw [hK, iterateFrobenius_three_apply]
   obtain ⟨P, hP, -⟩ := exists_twisted_rootSL2 (τ := τ) (K := K) hFr hα (hw₀ α)
   have hspan : rootSpan τ L {α, -α} = (rootSL2 τ L α).range := by
-    rw [range_rootSL2_of_isRoot hα, rootSpan, iSup_insert, iSup_singleton]
+    rw [ComponentClassification.ExcSelector.range_rootSL2_eq hα, rootSpan, iSup_insert, iSup_singleton]
   set ψ : SL(2, K) →* ModGL τ L :=
     (rootSL2 τ L α).comp ((conjSL P).comp (Matrix.SpecialLinearGroup.map (algebraMap K L)))
     with hψ
@@ -426,7 +427,7 @@ theorem oPrimeCoreTrivialAt_eight (K : Type) [Field K] [Finite K] (hK : Nat.card
       (canonicalRep_conj_rootDiagUnit_sq f4Neg_smul ha3) c hc
   have hfus : ∀ s ∈ W, s ^ 3 = 1 → ∃ u ∈ W, ∃ x : Fin Tag.F4.rank → ZMod 3,
       u * s * u⁻¹ = dV ω x := fun s hs hs3 =>
-    exists_conj_dV_twModel8 (isAlgebraic_zmod_algebraicClosure_of_finite K 2)
+    exists_conj_dV_twModel8 (OddE6AllInvolution.isAlgebraic_zmod_algebraicClosure K 2)
       (monomialToralAt_three_of_block a2BlockToral_F4) f4Neg_smul hLang hω hs hs3
   have hcert : Native.hypOK Tag.F4 = true := Certificates.certificate13666.1
   have hK8 : Nat.card K = 8 := by rw [hK]; norm_num

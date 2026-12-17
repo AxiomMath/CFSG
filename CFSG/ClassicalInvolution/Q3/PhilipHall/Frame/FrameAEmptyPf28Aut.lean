@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf27Q8
 import Mathlib.Tactic.Group
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -30,8 +31,6 @@ theorem q8_pairs : ∀ p q : Q8, p ∈ S0 → q ∈ S1 → p * p ≠ 1 → q * q
   unfold S0 S1
   decide +kernel
 
-theorem a2_ne_one : (a 2 : Q8) ≠ 1 := by decide
-
 theorem exists_inner_of_act_eq_one (α : MulAut Q8) (h : Idx2.act α = 1) :
     ∃ g : Q8, ∀ y, α y = g * y * g⁻¹ := by
   have key : ∀ (s : Finset Q8) (hs : IdxFin s) (x : Q8), x ∈ s → α x ∈ s := by
@@ -43,7 +42,7 @@ theorem exists_inner_of_act_eq_one (α : MulAut Q8) (h : Idx2.act α = 1) :
   have hq : α (xa 0) ∈ S1 := key S1 idxFin_S1 _ (by decide)
   have h2 : α (a 2) ≠ 1 := by
     intro h0
-    apply a2_ne_one
+    apply q8_ne
     have : α (a 2) = α 1 := by rw [h0, map_one]
     exact α.injective this
   have e1 : (a 1 : Q8) * a 1 = a 2 := by decide

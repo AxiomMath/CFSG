@@ -188,7 +188,7 @@ theorem setting1910_of_jM_ne_four (D : Data G) {V₀ V : Subgroup G} {p : ℕ} {
       conjClosure_eq_self_of_isSimpleGroup_bar2 h.hL.1 hsX
     have hnotalt : ¬ IsAlt (Bar2 L) 5 := by
       intro halt
-      have h2 : IsL2 (Bar2 L) 2 := CFSG.Quasithin.H13.A5.lieModel_of_alternating_five halt.some
+      have h2 : IsL2 (Bar2 L) 2 := OddStandard.Seitz77.lieModel_of_alt halt.some
       exact h1.1 h2
     have hj4 : jM D p = 4 :=
       jM_eq_four_of_mem_calL0Star (X := L) (hXL ▸ h.hX) h.hL

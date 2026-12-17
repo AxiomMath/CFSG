@@ -6,6 +6,9 @@ public import CFSG.GroupTheory.KleinFourAutomorphism
 public import CFSG.Quasithin.Background.E3Weak
 public import CFSG.Quasithin.Background.F9Basic
 public import CFSG.Quasithin.EmptyFaithful.T1531Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -79,10 +82,10 @@ theorem exists_conj_singular (h : Hyp153 G T Mc M) (D : Decomp153 T M V₁ V₂ 
     (hx : x ∈ VZ T M ∧ x ∉ V₁ ∧ x ∉ V₂) (hy : y ∈ VZ T M ∧ y ∉ V₁ ∧ y ∉ V₂) :
     ∃ m ∈ M, m * x * m⁻¹ = y := by
   have hc : ∀ a ∈ V₁, ∀ b ∈ V₂, a * b = b * a := fun a ha b hb =>
-    B2F.isElemAbelian_comm h.elemAbelian (D.le₁ ha) (D.le₂ hb)
+    LocalAnalysis.RankThreeTheoremC.parity_comm h.elemAbelian (D.le₁ ha) (D.le₂ hb)
   have hdec : ∀ {w : G}, w ∈ VZ T M → ∃ w₁ ∈ V₁, ∃ w₂ ∈ V₂, w₁ * w₂ = w := fun {w} hw => by
     have : w ∈ V₁ ⊔ V₂ := by rw [D.sup]; exact hw
-    exact exists_mul_of_mem_sup_of_commute hc this
+    exact mem_sup_of_comm hc this
   obtain ⟨x₁, hx₁, x₂, hx₂, rfl⟩ := hdec hx.1
   obtain ⟨y₁, hy₁, y₂, hy₂, rfl⟩ := hdec hy.1
   have hx₁1 : x₁ ≠ 1 := fun e => hx.2.2 (by rw [e, one_mul]; exact hx₂)
@@ -115,7 +118,7 @@ theorem card_le_four_of_isTotSingular153 (h : Hyp153 G T Mc M) (D : Decomp153 T 
   obtain ⟨hAV, h1, -⟩ := hA
   have hV₁N : V₁ ≤ Subgroup.normalizer (A : Set G) :=
     D.le₁.trans (HypF91.le_normalizer_of_isElemAbelian_le h.elemAbelian hAV)
-  have hprod := S143.card_sup_mul_card_inf_of_le_normalizer hV₁N
+  have hprod := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hV₁N
   rw [h1, Subgroup.card_bot, D.card₁] at hprod
   have hcard : Nat.card ↥(A ⊔ V₁) ≤ Nat.card (VZ T M) := Subgroup.card_le_of_le (sup_le hAV D.le₁)
   rw [h.card_VZ] at hcard
@@ -267,7 +270,7 @@ theorem not_isTotSingular153_commutator (h : Hyp153 G T Mc M) (D : Decomp153 T M
       have : a₁ ∈ commV L₁ ⊓ commV L₂ := ⟨hF.sylow.a₁_mem, h2⟩
       rw [hS.inf, Subgroup.mem_bot] at this
       exact hF.sylow.a₁_ne this
-  obtain ⟨l₁, hl₁, l₂, hl₂, hxl⟩ := exists_mul_of_mem_sup_of_commute hS.comm hxbsup
+  obtain ⟨l₁, hl₁, l₂, hl₂, hxl⟩ := mem_sup_of_comm hS.comm hxbsup
   have hxb1 : convI hV ⟨x, hxN⟩ ≠ 1 := by
     intro e
     apply hne
@@ -339,7 +342,7 @@ theorem exists_conj_eq_of_card_le (h : Hyp153 G T Mc M) {P : Subgroup G} (hPM : 
   have hT' : IsSylowIn 2 T M := h.isSylowTwoOf
   obtain ⟨m, hm, hle⟩ := E3.exists_le_conj_of_isSylowIn hT' hPM hP
   refine ⟨m, hm, Subgroup.eq_of_le_of_card_ge hle ?_⟩
-  rw [E3.card_conjSubgroup]
+  rw [S153E.card_conjSubgroup153]
   exact hcard
 
 theorem exists_ne_one_mem_Z (h : Hyp153 G T Mc M) :
@@ -386,7 +389,7 @@ theorem false_of_conj_fixed_nonsingular (h : Hyp153 G T Mc M) (D : Decomp153 T M
   have hPM : conjSubgroup T a⁻¹ ≤ M := fun x hx => hCv₀ x (hPC x hx)
   have hPp : IsPGroup 2 (conjSubgroup T a⁻¹) := E3.isPGroup_conjSubgroup h.isSylowTwoOf.2.1 a⁻¹
   obtain ⟨m', hm', hPeq⟩ :=
-    exists_conj_eq_of_card_le h hPM hPp (by rw [E3.card_conjSubgroup])
+    exists_conj_eq_of_card_le h hPM hPp (by rw [S153E.card_conjSubgroup153])
   have hv₂T : ∀ τ ∈ T, τ * (m' * v₀ * m'⁻¹) * τ⁻¹ = m' * v₀ * m'⁻¹ := fun τ hτ => by
     have hx : m'⁻¹ * τ * m' ∈ conjSubgroup T m' := by
       rw [mem_conjSubgroup_iff]
@@ -499,7 +502,7 @@ theorem one_lt_rParam_153 (h : Hyp153 G T Mc M) (D : Decomp153 T M V₁ V₂ t)
     have hm : E3.mQuot (VZ T M) U ≤ 1 := by
       have : E3.mQuot (VZ T M) U < 2 := by exact_mod_cast hlt
       omega
-    have hcard := E3.card_eq_two_pow_mul (B2F.isPGroup_of_isElemAbelian h.elemAbelian) hUV
+    have hcard := E3.card_eq_two_pow_mul (G92.isPGroup_two_of_elem h.elemAbelian) hUV
     rw [h.card_VZ] at hcard
     have hU8 : 8 ≤ Nat.card U := by
       have h1 : 2 ^ E3.mQuot (VZ T M) U ≤ 2 := by

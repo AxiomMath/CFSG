@@ -15,15 +15,6 @@ section Glue
 
 variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] [FiniteDimensional K V]
 
-private theorem det_glue {U R : Submodule K V} (hc : IsCompl U R) (a : U ≃ₗ[K] U) (b : R ≃ₗ[K] R) :
-    LinearEquiv.det (glue hc a b) = LinearEquiv.det a * LinearEquiv.det b := by
-  have h : glue hc a b = ((Submodule.prodEquivOfIsCompl U R hc).symm.trans
-      (LinearEquiv.prodCongr a b)).trans (Submodule.prodEquivOfIsCompl U R hc) :=
-    LinearEquiv.ext fun _ => rfl
-  rw [h, LinearEquiv.det_conj]
-  ext
-  simp [LinearEquiv.coe_det, LinearMap.det_prodMap]
-
 end Glue
 
 section Others
@@ -120,7 +111,7 @@ theorem det_restrict_others (hx : OddOrderIsometry Q p x) (hp : Odd p)
   refine det_eq_one_of_isAlt (othersForm_isAlt hx) (othersForm_nondegenerate hx hp) _
     fun u v => ?_
   rw [othersForm_apply, othersForm_apply]
-  simp only [LinearEquiv.coe_coe, coe_restrictEquiv]
+  simp only [LinearEquiv.coe_toLinearMap, coe_restrictEquiv]
   rw [← hcx, ← hcsymm, ← map_sub, TauCeti.QuadraticMap.polar_apply_of_mem_orthogonalGroup hcO]
 
 theorem det_restrict_fixed (hx : OddOrderIsometry Q p x) (hp : Odd p)
@@ -140,7 +131,7 @@ theorem det_restrict_fixed (hx : OddOrderIsometry Q p x) (hp : Odd p)
     obtain ⟨u, r, rfl⟩ := exists_coe_add_of_isCompl hcpl v
     rw [glue_apply, map_add, coe_restrictEquiv, coe_restrictEquiv]
   have h := congrArg LinearEquiv.det hglue
-  rw [det_glue, det_restrict_others hx hp hc k1 k2, mul_one, hdet] at h
+  rw [Y10F.LinEngine.det_glue, det_restrict_others hx hp hc k1 k2, mul_one, hdet] at h
   exact h.symm
 
 end Others
@@ -159,7 +150,7 @@ private theorem det_mulRight_matrix (M : Matrix (Fin 2) (Fin 2) K) :
     simp [φ, Matrix.mul_apply, Matrix.vecMul, dotProduct]
   have h2 := LinearMap.det_conj (LinearMap.mulRight K M) φ.symm
   rw [h, LinearMap.det_pi] at h2
-  rw [← h2, ← Matrix.mulVecLin_transpose, ← Matrix.toLin'_apply', LinearMap.det_toLin',
+  rw [← h2, ← Matrix.mulVecLin_transpose, Matrix.det_mulVecLin,
     Matrix.det_transpose, Fin.prod_const]
 
 private theorem det_mulLeft_matrix (M : Matrix (Fin 2) (Fin 2) K) :

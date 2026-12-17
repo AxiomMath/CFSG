@@ -91,3 +91,15 @@ abbrev X24 : Type := ↥NativeSporadic.M24
 @[expose] def Q1X : List X24 := closureListH tabX hkey q1gen 40
 
 end CFSG.QuasithinUnique.Vol2Native.L239.M24Pairs
+
+end
+
+namespace CFSG.KC.LQT.PH
+open Equiv
+open CFSG.QuasithinUnique.Vol2Native.L239
+open CFSG.QuasithinUnique.Vol2Native.L239.M24Pairs
+open scoped Pointwise
+
+public theorem _root_.CFSG.KD.LQT.C4094.tabX_eq' (x : X24) : tabX x = x := Subtype.ext (CFSG.Sporadic.Schreier.tab_eq x.1)
+
+end CFSG.KC.LQT.PH

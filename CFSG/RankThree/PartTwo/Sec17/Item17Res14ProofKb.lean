@@ -128,7 +128,7 @@ theorem not_isSolvable_perfectResidual {K : Subgroup G}
     ¬ Group.IsSolvable
       ↥(inSubgroup perfectResidual (K ⊓ Subgroup.centralizer ({b} : Set G))) := by
   obtain ⟨eJ⟩ := Proof17Res12.nonempty_quotTheta_perfectResidual hcen hθ hSz hbY hbK hb
-  exact not_isSolvable_of_suzukiModel_quot _ (Proof17Res12.suzukiModel_of_mulEquiv' eJ hSz)
+  exact not_isSolvable_of_suzukiModel_quot _ (EvenSporadicStandard.Induction.RuSz.suzukiModel_of_equiv eJ hSz)
 
 theorem perfectResidual_mem_scriptQ (h : Sec17Std G A c L Y₀) (h146 : Item146 A (lB A))
     {X K : Subgroup G} (hXΔ : X = delta A (lB A) X) (hX3 : ¬ 3 ∣ Nat.card X)
@@ -153,7 +153,7 @@ theorem perfectResidual_mem_scriptQ (h : Sec17Std G A c L Y₀) (h146 : Item146 
   have hAb : A ≤ Subgroup.centralizer ({b} : Set G) := fun a ha =>
     Subgroup.mem_centralizer_singleton_iff.mpr (h.toSec13Data.commute ha hb)
   have hAJ : A ≤ Subgroup.normalizer (J : Set G) :=
-    (Late.le_normalizer_inf hAK (hAb.trans Subgroup.le_normalizer)).trans
+    (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAK (hAb.trans Subgroup.le_normalizer)).trans
       (CFSG.RankThreeCoreUniqueness.Helpers.perfectResidualOf_normalizer_contains _)
   have hJQ : J ∈ scriptQ A (lB A) :=
     mem_scriptQ_of_le hXQ (hJK.trans (le_of_mem_thetaComponentsIn hK)) hAJ
@@ -254,16 +254,16 @@ theorem le_M_of_le_pPrimeCoreOf (h : Sec17Std G A c L Y₀) (h166 : Item166 A (l
     have hQE : Q ≤ Subgroup.normalizer (E : Set G) := hQ.2.trans hDE
     have hHinv : Q ⊔ E ∈ invariantPiSubgroups ⊤ A (piCompl 3) :=
       ⟨le_top, isPiSubgroup_piCompl_sup hQ.1.1.2.1 hEQ.1.2.1 hQE,
-        Sec14.le_normalizer_sup hQ.1.1.2.2 hAE⟩
+        Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hQ.1.1.2.2 hAE⟩
     have hHQ : Q ⊔ E ∈ scriptQ A (lB A) := by
       have := delta_mem_scriptQ hA h146 hHinv
       rwa [le_antisymm (delta_le _)
         (sup_le (le_delta hQ.1 le_sup_left) (le_delta hEQ le_sup_right))] at this
-    have hfr := Proof17Res12.le_sup_inf_normalizer (H := Q ⊔ E) le_sup_right
+    have hfr := LocalAnalysis.RankThreeUC.AGL81C.frattini_le_sup_normalizer (H := Q ⊔ E) le_sup_right
       (sup_le hQE Subgroup.le_normalizer) hT'syl
     have hHNT : (Q ⊔ E) ⊓ Subgroup.normalizer (T' : Set G) ≤
         delta A (lB A) (Subgroup.normalizer (T' : Set G)) :=
-      le_delta (mem_scriptQ_of_le hHQ inf_le_left (Late.le_normalizer_inf hHQ.1.2.2 hAN))
+      le_delta (mem_scriptQ_of_le hHQ inf_le_left (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hHQ.1.2.2 hAN))
         inf_le_right
     exact (le_sup_left.trans hfr).trans (sup_le hEM (hHNT.trans hNT))
   calc D = delta A (lB A) D := hDΔ

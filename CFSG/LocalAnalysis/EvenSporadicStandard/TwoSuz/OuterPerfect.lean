@@ -2,9 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoSuz.Model
 public import CFSG.Sporadic.SuzOddCore.InvPerms
-public import Certificates.Certificate25030
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Suzuki
+import Certificates.Kernel.EvenSporSuz.Outer25030F
+public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoSuz.OuterCheck
 
 public section
 
@@ -268,7 +269,7 @@ theorem exists_perfect_of_outerBlockOK {H : Type*} [Group H] {i : ℕ} {b : Oute
   have hAinv : ∀ j < 2, Rep 1782 ((#[b0Arr, b1Arr] : Array (Array ℕ)).map (invCand 1782))[j]!
       (q (gensL j))⁻¹ := by
     intro j hj
-    rw [getElem!_map_of_lt (by simp; omega)]
+    rw [CertificateChecks.KernelOm2.get_map (by simp; omega)]
     interval_cases j
     · exact rep_inv_of_isInvA hqa hinv0
     · exact rep_inv_of_isInvA hqc hinv1
@@ -397,7 +398,7 @@ theorem exists_perfect_outer_model {L : Type} [Group L] [Finite L] [Group.IsPerf
       ∀ p ∈ P, (q p : Equiv.Perm (Fin 1782)) * suzInv i = suzInv i * (q p) := by
   obtain ⟨ψ, a, c, hψ, hψt, hψ0, hψ1, hr0, hr1, hinv0, hinv1⟩ :=
     exists_twisted_gens q hq ht hker hcen
-  have hcert := Certificates.certificate25030
+  have hcert := CertificateChecks.KernelSpor.S26990.check25030
   simp only [outerCheck, Bool.and_eq_true] at hcert
   have hblk : outerBlockOK i (outerBlock i) = true := by
     rcases hi with rfl | rfl

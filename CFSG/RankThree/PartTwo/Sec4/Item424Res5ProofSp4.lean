@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.Item424Res5ProofTools
 public import CFSG.RankThree.PartTwo.Sec4.Item424Res5ProofBlock
 public import CFSG.LieType.SeitzGeneration.SpFourData
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -63,7 +64,7 @@ theorem exists_form_eq [Finite K] {ω : LinearMap.BilinForm K V} (hω : ω.IsAlt
     (hnorm : ∀ v ∈ P, v + A v + A (A v) = 0) (hnd : (ω.restrict P).Nondegenerate)
     (hP : P ≠ ⊥) (h3 : (3 : K) ≠ 0) (c : K) : ∃ u ∈ P, ω u (A u) = c := by
   obtain ⟨u₀, hu₀, hc₀⟩ := exists_form_ne_zero hω hiso hstab hnorm hnd hP h3
-  obtain ⟨s, t, hst⟩ := exists_normForm_eq h3 (c / ω u₀ (A u₀))
+  obtain ⟨s, t, hst⟩ := Sec11.Item1118Res3Proof.exists_normForm_eq h3 (c / ω u₀ (A u₀))
   refine ⟨s • u₀ + t • A u₀, P.add_mem (P.smul_mem s hu₀) (P.smul_mem t (hstab u₀ hu₀)), ?_⟩
   have hAA : A (A u₀) = -u₀ - A u₀ := by
     have := hnorm u₀ hu₀
@@ -129,7 +130,7 @@ theorem exists_weyl_sp4 [Finite K] (h3 : (3 : K) ≠ 0) (E : Subgroup (StatedSp 
     norm_num at this
   obtain ⟨u, hu, huA⟩ := exists_form_eq hω (spEnd_isometry a) B.stab_a₀ B.norm_a B.nd₀ hP₀ h3 1
   obtain ⟨w, hw, hwB⟩ := exists_form_eq hω (spEnd_isometry b) B.stab_b₁ B.norm_b B.nd₁ hP₁ h3 1
-  obtain ⟨s, t, hst⟩ := exists_normForm_eq h3 (-1)
+  obtain ⟨s, t, hst⟩ := Sec11.Item1118Res3Proof.exists_normForm_eq h3 (-1)
   have hAA : u + spEnd a u + spEnd a (spEnd a u) = 0 := B.norm_a u hu
   have hAw : spEnd a w = w := B.fix_a w hw
   have hABw : spEnd a (spEnd b w) = spEnd b w := B.fix_a _ (B.stab_b₁ w hw)
@@ -184,12 +185,12 @@ theorem exists_weyl_sp4 [Finite K] (h3 : (3 : K) ≠ 0) (E : Subgroup (StatedSp 
           change spEnd y w = w at hy
           change spEnd (x * y) w = w
           rw [spEnd_comp_apply, hy, hx]
-        one_mem' := spEnd_one_apply w
+        one_mem' := LieType.SeitzGeneration.spEnd_one_apply_aux w
         inv_mem' := fun {x} hx => by
           change spEnd x w = w at hx
           change spEnd x⁻¹ w = w
           conv_lhs => rw [← hx]
-          rw [← spEnd_comp_apply, inv_mul_cancel, spEnd_one_apply] }
+          rw [← spEnd_comp_apply, inv_mul_cancel, LieType.SeitzGeneration.spEnd_one_apply_aux] }
     have hle : Subgroup.zpowers a ≤ S := (Subgroup.zpowers_le).mpr hAw
     have hbw : spEnd b w = w := hle hb
     rw [hbw, hbw] at hBB

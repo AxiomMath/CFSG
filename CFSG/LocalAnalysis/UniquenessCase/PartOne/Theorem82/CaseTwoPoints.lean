@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.CaseTwoNormali
 import CFSG.RankThree.GroupTheory.SteinbergBYAschCoreConjugacy
 import all CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.CaseTwoSylow
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.SylowThreeFrame
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -373,13 +374,6 @@ private theorem L_normal_in_M : t.d.M ≤ Subgroup.normalizer (t.d.L : Set G) :=
           _ = (t.d.Lf i).map (↑(MulAut.conj m) : G →* G) := (hσ i).symm
       exact h ▸ Subgroup.map_mono (t.d.Lf_le_L i)
 
-private theorem A_le_AA (i : Fin 3) : t.d.A i ≤ t.d.AA := by
-  rw [t.d.AA_def]
-  fin_cases i
-  · exact le_sup_left.trans le_sup_left
-  · exact le_sup_right.trans le_sup_left
-  · exact le_sup_right
-
 private theorem AA_le_M : t.d.AA ≤ t.d.M := by
   rw [t.hdM]
   exact (t.d.AA_le_L.trans (by rw [t.hdL]; exact c.hyp81.1))
@@ -643,7 +637,7 @@ theorem normalizer_Z_le {p : ℕ} (hp : p ∈ c.sig) (hN : t.PairNormalizerLe p)
   let P' : Subgroup G := t.P.map (MulAut.conj h).toMonoidHom
   have hCZmap : CZ.map (MulAut.conj h).toMonoidHom = CZ := by
     rw [show CZ = Subgroup.centralizer (t.Z : Set G) from rfl,
-      CFSG.RankThree.GroupTheory.SteinbergBY.map_centralizer_mulEquiv]
+      map_centralizer_tri]
     congr 1
     exact congrArg (fun H : Subgroup G => (H : Set G))
       (Subgroup.mem_normalizer_iff_map_conj_eq.mp hhN)
@@ -695,3 +689,18 @@ end
 end CaseTwoTransitive
 
 end CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.CaseTwoTransitive
+open Subgroup
+variable {G : Type} [Group G] [Finite G] {c : Ctx812E G} (t : CaseTwoTransitive c)
+
+public theorem eq_zpowers_of_mem_Z {z : G} (hzZ : z ∈ t.Z) (hz1 : z ≠ 1) :
+    t.Z = Subgroup.zpowers z := by
+  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+  refine (Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr hzZ) ?_).symm
+  rw [Nat.card_zpowers,
+    orderOf_eq_prime (t.d.isElemAbelian_AA.2 z (t.Z_le_AA hzZ)) hz1, t.card_Z]
+
+end CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.CaseTwoTransitive

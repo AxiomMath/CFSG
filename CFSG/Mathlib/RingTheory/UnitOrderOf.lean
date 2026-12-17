@@ -2,6 +2,8 @@ module
 
 public import Mathlib.RingTheory.RootsOfUnity.AlgebraicallyClosed
 public import Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -65,14 +67,6 @@ end CFSG.RankThree.PartOne.KLCE
 
 namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs141e
 
-theorem odd_card_sub_one {K : Type*} [Field K] [Finite K] [CharP K 2] :
-    Odd (Nat.card K - 1) := by
-  have : Fintype K := Fintype.ofFinite K
-  have h0 : Fintype.card K % 2 = 0 := FiniteField.even_card_of_char_two (ringChar.eq K 2)
-  have h1 : 1 < Fintype.card K := Fintype.one_lt_card
-  rw [← Nat.card_eq_fintype_card] at h0 h1
-  exact Nat.odd_iff.mpr (by omega)
-
 theorem exists_odd_pow_eq_one {K L : Type*} [Field K] [Finite K] [Field L]
     [Algebra K L] [Algebra.IsAlgebraic K L] (hK2 : ringChar K = 2) {ι : Type*} [Finite ι]
     (b : ι → Lˣ) : ∃ N : ℕ, Odd N ∧ ∀ i, b i ^ N = 1 := by
@@ -85,7 +79,7 @@ theorem exists_odd_pow_eq_one {K L : Type*} [Field K] [Finite K] [Field L]
       (Algebra.IsAlgebraic.isAlgebraic x).isIntegral
   have : Finite F := Module.finite_of_finite K
   have : CharP F 2 := charP_of_injective_algebraMap (algebraMap K F).injective 2
-  refine ⟨Nat.card F - 1, odd_card_sub_one, fun i => Units.ext ?_⟩
+  refine ⟨Nat.card F - 1, odd_card_sub_one_of_charTwo, fun i => Units.ext ?_⟩
   have hmem : (b i : L) ∈ F := IntermediateField.subset_adjoin K _ ⟨i, rfl⟩
   let y : F := ⟨b i, hmem⟩
   have hy0 : y ≠ 0 := fun h => (b i).ne_zero (congrArg Subtype.val h)

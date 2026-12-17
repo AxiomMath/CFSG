@@ -433,7 +433,7 @@ theorem conj_eq_or_eq_mul_z_of_trace (h : Tim79a.ParrottHyp z) {j : G} (hj : j �
       simp only [k52C]; group
     rw [hU]
     rfl
-  rcases CFSG.GF2Type.Aschbacher1976Full.Z4Q8.mem_zpowers_two h.1 hc_zp with h1 | hz
+  rcases eq_one_or_eq_of_mem_zpowers_two h.1 hc_zp with h1 | hz
   · left; rw [← hUcoe, hUc, h1, mul_one]
   · right; rw [← hUcoe, hUc, hz]
 
@@ -560,7 +560,7 @@ private theorem k52_hfmem (h : Tim79a.ParrottHyp z) {j' : G} (hj' : j' ∈ J z)
   have heqH : y.1 * k52JH hj' * y.1⁻¹ = k52JH hj' * eH := by
     apply Subtype.ext
     simpa [k52JH, eH] using heq
-  rcases CFSG.GF2Type.Aschbacher1976Full.Z4Q8.mem_zpowers_two h.1 he with h1 | hz
+  rcases eq_one_or_eq_of_mem_zpowers_two h.1 he with h1 | hz
   · left
     rw [heqH, show eH = 1 from Subtype.ext h1, mul_one]
   · right

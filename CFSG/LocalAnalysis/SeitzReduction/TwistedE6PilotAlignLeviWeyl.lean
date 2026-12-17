@@ -124,15 +124,6 @@ theorem smul_apply_eq_of_forall_e6ToF4 {w : WeylGroup TwistTag.E6.tag}
 
 end Stabilizer
 
-theorem smul_eq_sum_smul_single {τ : Tag} (w : WeylGroup τ) (v : Fin τ.rank → ℤ) :
-    w • v = ∑ k, v k • (w • (Pi.single k 1 : Fin τ.rank → ℤ)) := by
-  have hv : v = ∑ k, v k • (Pi.single k 1 : Fin τ.rank → ℤ) := by
-    ext i
-    simp [Finset.sum_apply, Pi.single_apply]
-  conv_lhs => rw [hv]
-  rw [Finset.smul_sum]
-  exact Finset.sum_congr rfl fun k _ => smul_comm w (v k) _
-
 theorem e6ToF4_single_check : ∀ (j : Fin Tag.E6.rank) (b : Fin Tag.F4.rank),
     e6ToF4 (Pi.single j 1 : Fin Tag.E6.rank → ℤ) b = 0 ∨
       e6ToF4 (Pi.single j 1 : Fin Tag.E6.rank → ℤ) b = 1 := by
@@ -226,13 +217,13 @@ theorem commutator_smul_apply_eq_of_mem_tuples {T : List (Fin Tag.E6.rank → Fi
   have hsingle : ∀ j, ∀ i ∉ Js, ((w₁ * w₂) • (Pi.single j 1 : Fin Tag.E6.rank → ℤ)) i =
       ((w₂ * w₁) • (Pi.single j 1 : Fin Tag.E6.rank → ℤ)) i := by
     intro j i hi
-    rw [mul_smul, mul_smul, smul_eq_sum_smul_single w₁ (w₂ • _),
-      smul_eq_sum_smul_single w₂ (w₁ • _), Finset.sum_apply, Finset.sum_apply]
+    rw [mul_smul, mul_smul, LieType.Chevalley.smul_eq_sum_smul_single w₁ (w₂ • _),
+      LieType.Chevalley.smul_eq_sum_smul_single w₂ (w₁ • _), Finset.sum_apply, Finset.sum_apply]
     simp only [Pi.smul_apply, smul_eq_mul]
     exact hpair _ h₁ _ h₂ j i hi
   have hall : ∀ x : Fin Tag.E6.rank → ℤ, ∀ i ∉ Js, ((w₁ * w₂) • x) i = ((w₂ * w₁) • x) i := by
     intro x i hi
-    rw [smul_eq_sum_smul_single (w₁ * w₂) x, smul_eq_sum_smul_single (w₂ * w₁) x,
+    rw [LieType.Chevalley.smul_eq_sum_smul_single (w₁ * w₂) x, LieType.Chevalley.smul_eq_sum_smul_single (w₂ * w₁) x,
       Finset.sum_apply, Finset.sum_apply]
     exact Finset.sum_congr rfl fun j _ => by
       simp only [Pi.smul_apply, smul_eq_mul, hsingle j i hi]

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscC5OM1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -30,14 +31,6 @@ section Helpers
 
 variable {G : Type} [Group G]
 
-theorem map_conj_mul (g h : G) (H : Subgroup G) :
-    H.map (MulAut.conj (g * h)).toMonoidHom =
-      (H.map (MulAut.conj h).toMonoidHom).map (MulAut.conj g).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [mul_assoc]
-
 end Helpers
 
 variable {F : Type} [Field F]
@@ -65,23 +58,6 @@ theorem map_planeGroup_comp_conj {Y : Type} [Group Y] (ψ : StatedSp 2 F →* Y)
     (planeGroup (Submodule.span F {u, w})).map (ψ.comp (MulAut.conj g).toMonoidHom) =
       (planeGroup (Submodule.span F {mat 2 F g *ᵥ u, mat 2 F g *ᵥ w})).map ψ := by
   rw [planeGroup_span_conj, Subgroup.map_map]
-
-theorem map_inv_eq (h2 : (2 : F) ≠ 0) {Y : Type} [Group Y] (ψ : StatedSp 2 F →* Y)
-    (hker : ψ.ker ≤ Subgroup.center (StatedSp 2 F)) {L : Subgroup (StatedSp 2 F)}
-    {j : StatedSp 2 F} (hL : IsLongRootSp2 L j) {z : Y} (hzL : IsUniqueInvolution (L.map ψ) z) :
-    ψ j = z := by
-  have hjL : j ∈ L := (hL.isClassicalSL2 h2).mem
-  have hj2 : j * j = 1 := hL.mul_self h2
-  rcases hzL.unique (ψ j) (Subgroup.mem_map_of_mem ψ hjL) (by rw [← map_mul, hj2, map_one]) with
-    h | h
-  · exfalso
-    have hjc := hker (show j ∈ ψ.ker from h)
-    rw [CFSG.LieType.Universal.Symplectic.center_eq] at hjc
-    obtain ⟨c, hc⟩ := C25W.Sp.scalar_of_mem_spScalars hjc
-    obtain ⟨k, g, -, hjg⟩ := hL
-    rw [hjg] at hc
-    exact C25W.Sp.longInv_conj_not_scalar h2 k g ⟨c, hc⟩
-  · exact h
 
 theorem exists_frame_model [Finite F] (h2 : (2 : F) ≠ 0) {Y : Type} [Group Y]
     (ψ : StatedSp 2 F →* Y) (hker : ψ.ker ≤ Subgroup.center (StatedSp 2 F))
@@ -120,9 +96,9 @@ theorem exists_frame_model [Finite F] (h2 : (2 : F) ≠ 0) {Y : Type} [Group Y]
     fin_cases k₀
     · exact ⟨g, hRg, hR'g⟩
     · refine ⟨g * sw F, ?_, ?_⟩
-      · rw [map_conj_mul, map_sw_L h2]
+      · rw [swap_map_conj_mul, map_sw_L h2]
         exact hRg
-      · rw [map_conj_mul, map_sw_L h2]
+      · rw [swap_map_conj_mul, map_sw_L h2]
         exact hR'g
   refine ⟨⟨ψ.comp (MulAut.conj g').toMonoidHom, ?_, ker_comp_conj ψ hkψ g', ?_, ?_, ?_, ?_, ?_⟩⟩
   · intro y

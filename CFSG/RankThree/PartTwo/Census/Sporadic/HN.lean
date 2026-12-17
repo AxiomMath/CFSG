@@ -4,21 +4,16 @@ public import CFSG.RankThree.PartTwo.Census.Sporadic.NotCharTwoFacts
 public import CFSG.RankThree.PartTwo.Census.Sporadic.Centralizer
 public import CFSG.Sporadic.HN.Local.Main
 public import CFSG.Sporadic.Bridge.HNSurj
-public import Certificates.Certificate8158
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import Certificates.Kernel.Census.NC2.HNFacts
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Census
 
 open CFSG.Blueprint CFSG.SectionRank CFSG.SectionRank.Native
-
-theorem hnNC2_check :
-    ∃ (t g x : NativeSporadic.HN) (S : Subgroup NativeSporadic.HN),
-      orderOf t = 2 ∧ S ≤ Subgroup.centralizer {t} ∧ Nat.card S = 2 ^ 11 ∧
-      g ∈ Subgroup.centralizer {t} ∧ x ∈ Subgroup.centralizer {t} ∧ x ≠ 1 ∧ Odd (orderOf x) ∧
-      (∀ s ∈ S ⊓ S.map (MulAut.conj g).toMonoidHom, x * s = s * x) ∧
-      11 ∣ Nat.card (Subgroup.centralizer ({t} : Set NativeSporadic.HN)) :=
-  Certificates.certificate8158
 
 open CFSG.Sporadic.HN.Local in
 theorem card_centralizer_HN_of_eleven_dvd
@@ -31,15 +26,15 @@ theorem card_centralizer_HN_of_eleven_dvd
     rw [orderOf_one] at hu
     omega
   rcases hn_involution_cover u hu2 hu1 with h | h
-  · rw [← card_centralizer_of_isConj h, hn_card_centralizer_t2]
-  · rw [← card_centralizer_of_isConj h, hn_card_centralizer_t4] at h11
+  · rw [← natCard_centralizer_eq_of_isConj h, hn_card_centralizer_t2]
+  · rw [← natCard_centralizer_eq_of_isConj h, hn_card_centralizer_t4] at h11
     exact absurd h11 (by decide)
 
 theorem not_isCharTwoType_HN :
     ¬ CFSG.Assembly.IsCharTwoType NativeSporadic.HN :=
-  not_isCharTwoType_of_nc2Facts' hnNC2_check fun u hu hq => by
+  not_isCharTwoType_of_nc2Facts' CertificateChecks.KernelNC2.HN.facts fun u hu hq => by
     rw [card_centralizer_HN_of_eleven_dvd hu hq,
-      factorization_two_of_eq (show 177408000 = 2 ^ 11 * 86625 by norm_num) (by norm_num)]
+      k32_factorization_two (show 177408000 = 2 ^ 11 * 86625 by norm_num) (by norm_num)]
 
 theorem excluded433_HN :
     Excluded433 (.sporadic .HN) :=

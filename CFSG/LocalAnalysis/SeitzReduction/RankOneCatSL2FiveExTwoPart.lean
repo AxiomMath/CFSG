@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofOddG2Inner
 public import CFSG.LocalAnalysis.SeitzReduction.CrossCharCert
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -29,19 +33,6 @@ theorem InvolutionTwoPart.of_mulEquiv {J J' : Type} [Group J] [Group J'] (e : J 
   exact h _ hβ
 
 namespace FiveEx
-
-theorem eight_dvd_sq_sub_one {q : ℕ} (hq : Odd q) : 8 ∣ q ^ 2 - 1 := by
-  obtain ⟨r, rfl⟩ := hq
-  have h : (2 * r + 1) ^ 2 - 1 = 4 * (r * (r + 1)) := Nat.sub_eq_of_eq_add (by ring)
-  rw [h]
-  obtain ⟨s, hs⟩ := Nat.even_mul_succ_self r
-  rw [hs]
-  exact ⟨s, by ring⟩
-
-theorem eight_dvd_pow_two_mul_sub_one {q : ℕ} (hq : Odd q) (m : ℕ) : 8 ∣ q ^ (2 * m) - 1 := by
-  have h := Nat.sub_dvd_pow_sub_pow (q ^ 2) 1 m
-  rw [one_pow, ← pow_mul] at h
-  exact (eight_dvd_sq_sub_one hq).trans h
 
 theorem mul_dvd_mul_mul_mul (M A B : ℕ) : A * B ∣ M * A * B :=
   Nat.mul_dvd_mul (Nat.dvd_mul_left A M) dvd_rfl
@@ -72,7 +63,7 @@ open FiveEx in
 theorem two_pow_six_dvd_card_of_lieModel {X : Type} [Group X] {t : StatedLieTag} {p f : ℕ}
     (ht : t ∈ chevalleyExceptionalTags) (hp2 : p ≠ 2) (h : LieModel X t 0 p f) :
     2 ^ 6 ∣ Nat.card X := by
-  have hadm := SeitzReduction.CrossChar.statedLieAdmissible_of_lieModel h
+  have hadm := LieModel.admissible h
   have hq : Odd (p ^ f) := (hadm.1.eq_two_or_odd'.resolve_left hp2).pow
   have hcard := SeitzReduction.CrossChar.card_mul_lieOrderDivisor_of_ne_Tits hadm h
     (by rintro rfl; exact absurd ht (by decide))
@@ -327,7 +318,7 @@ theorem two_pow_six_dvd_card_fixed_field {t : StatedLieTag} {τ : Tag}
     rw [← h1]
     exact Subgroup.card_dvd_of_le hJΓ
   have hk := ComponentClassification.CatLeafProof.card_fixSubfield_of_sq_pow hp he hKe δ hδ
-  have h3 := ComponentClassification.CatLeafProof.three_le_pow_of_odd_prime hp hp2 he
+  have h3 := three_le_prime_pow hp hp2 he
   have hadm : StatedLieAdmissible t 0 p e := by
     rcases htτ with ⟨rfl, -⟩ | ⟨rfl, -⟩ | ⟨rfl, -⟩ | ⟨rfl, -⟩ | ⟨rfl, -⟩
     · exact ⟨hp, he, rfl, h3⟩
@@ -347,7 +338,7 @@ theorem excTwoPartInput_of_adjointGroup {t : StatedLieTag} {τ : Tag}
       InvolutionTwoPart (adjointGroup τ K) k) : ExcTwoPartInput t p f k := by
   intro J _ hJ
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := nonempty_mulEquiv_adjointGroup τ
-    (hmodel J p f (GH74.chevalleyExceptionalModel_of_lieModel ht hJ))
+    (hmodel J p f (ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional ht hJ))
   exact (h F hF).of_mulEquiv e
 
 theorem involutionTwoPart_F4_E8_G2_of_innerDiag {τ : Tag} (hτ : τ = .F4 ∨ τ = .E8 ∨ τ = .G2)
@@ -406,18 +397,6 @@ theorem bE8_mul_cartan : bE8 * Tag.cartan .E8 = ((1 : ℕ) : ℤ) • 1 := by
 theorem bE6_mul_cartan : bE6 * Tag.cartan .E6 = ((3 : ℕ) : ℤ) • 1 := by
   decide +kernel
 
-theorem one_le_of_card {K : Type} [Field K] [Finite K] {p f : ℕ} (hK : Nat.card K = p ^ f) :
-    1 ≤ f := by
-  rcases Nat.eq_zero_or_pos f with h0 | h0
-  · rw [h0, pow_zero] at hK
-    exact absurd hK (Finite.one_lt_card).ne'
-  · exact h0
-
-theorem odd_card {K : Type} {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hK : Nat.card K = p ^ f) :
-    Odd (Nat.card K) := by
-  rw [hK]
-  exact (hp.eq_two_or_odd'.resolve_left hp2).pow
-
 theorem two_dvd_sub_one {q : ℕ} (hq : Odd q) : 2 ^ 1 ∣ q - 1 := by
   obtain ⟨r, rfl⟩ := hq
   exact ⟨r, by omega⟩
@@ -432,7 +411,7 @@ theorem excTwoPartInput_G2_of_pow {p f k s : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     fun K _ _ hK => ?_
   have hKodd := odd_card hp hp2 hK
   refine involutionTwoPart_F4_E8_G2_of_innerDiag (Or.inr (Or.inr rfl)) hp hp2 (fun _ => hp3)
-    (one_le_of_card hK) hK hk fun α g a hαg hα => ?_
+    (one_le_of_card_eq_pow hK) hK hk fun α g a hαg hα => ?_
   have hα2 : α ^ 2 = 1 := hα ▸ pow_orderOf_eq_one α
   have hα1 : α ≠ 1 := fun h => by
     rw [h, orderOf_one] at hα
@@ -448,7 +427,7 @@ open FiveEx in
 theorem excTwoPartInput_G2 {p f k : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hp3 : p ≠ 3) (hk : k ≤ 5) :
     ExcTwoPartInput .G2 p f k :=
   excTwoPartInput_G2_of_pow (s := 3) hp hp2 hp3
-    (eight_dvd_sq_sub_one ((hp.eq_two_or_odd'.resolve_left hp2).pow)) (by omega) (by omega)
+    (Nat.eight_dvd_sq_sub_one_of_odd ((hp.eq_two_or_odd'.resolve_left hp2).pow)) (by omega) (by omega)
 
 open FiveEx in
 theorem excTwoPartInput_F4 {p f k s : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hs : 2 ^ s ∣ p ^ f - 1)
@@ -457,7 +436,7 @@ theorem excTwoPartInput_F4 {p f k s : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hs : 
     fun K _ _ hK => ?_
   have hKodd := odd_card hp hp2 hK
   refine involutionTwoPart_F4_E8_G2_of_innerDiag (Or.inl rfl) hp hp2
-    (fun h => absurd h (by decide)) (one_le_of_card hK) hK hk fun α g a hαg hα => ?_
+    (fun h => absurd h (by decide)) (one_le_of_card_eq_pow hK) hK hk fun α g a hαg hα => ?_
   have hα2 : α ^ 2 = 1 := hα ▸ pow_orderOf_eq_one α
   obtain ⟨B, hB, -⟩ := (G2_F4_root_character_diagonals_inner .F4 (Or.inr rfl) K).1
   have hB' : B * Tag.cartan .F4 = ((1 : ℕ) : ℤ) • 1 := by rw [hB]; simp
@@ -472,7 +451,7 @@ theorem excTwoPartInput_E8 {p f k : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hk : k 
     fun K _ _ hK => ?_
   have hKodd := odd_card hp hp2 hK
   refine involutionTwoPart_F4_E8_G2_of_innerDiag (Or.inr (Or.inl rfl)) hp hp2
-    (fun h => absurd h (by decide)) (one_le_of_card hK) hK hk fun α g a hαg hα => ?_
+    (fun h => absurd h (by decide)) (one_le_of_card_eq_pow hK) hK hk fun α g a hαg hα => ?_
   have hα2 : α ^ 2 = 1 := hα ▸ pow_orderOf_eq_one α
   have h := two_pow_dvd_card_fixed_innerDiag (Or.inr (Or.inr (Or.inr rfl))) hKodd
     bE8_mul_cartan odd_one (two_dvd_sub_one hKodd) hαg hα2

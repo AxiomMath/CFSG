@@ -46,12 +46,12 @@ theorem u3EndingCommInput_of_radical (hrad : U3EndingRadicalInput) : U3EndingCom
   have htt : t * t = 1 := by rw [← sq]; exact hR.t_sq
   have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_right htt
   have htU : t ∈ normalizer (U₁ : Set G) := hU.normalizer_le (Subgroup.le_normalizer
-    (show t ∈ szT₁ L T ⊔ R₂ ⊔ zpowers t from mem_sup_right (mem_zpowers t)))
+    (show t ∈ szT₁ L T ⊔ R₂ ⊔ zpowers t from Subgroup.mem_sup_right (mem_zpowers t)))
   have hUR : ∀ x ∈ U₁, ∀ r ∈ R₂, x * r = r * x := fun x hx r hr =>
     (mem_centralizer_iff.mp (hU.le_centralizer hx) r hr).symm
   have hRU : R₂ ≤ U₁ := le_sup_right.trans hU.le
   have hcent : ∀ x ∈ U₁, (∀ y ∈ U₁, x * y = y * x) → x ∈ R₂ := fun x hx hxy =>
-    hU.mem_of_forall_comm hR hx fun y hy => hxy y (hU.le (mem_sup_left hy))
+    hU.mem_of_forall_comm hR hx fun y hy => hxy y (hU.le (Subgroup.mem_sup_left hy))
   have hZt' : ∀ z ∈ Z, t⁻¹ * z * t ∈ Z → z = 1 := fun z hz hzt => by
     rw [htinv] at hzt
     exact hZt z hz (by rwa [htinv])

@@ -15,8 +15,7 @@ open CFSG.ComponentClassification.CatalogueBOrthogonalPointAction (Points pointM
   exists_eq_pointMk)
 open CFSG.ComponentClassification.Burgoyne.Proj
 open CFSG.ComponentClassification.Burgoyne.O
-open CFSG.ComponentClassification.Burgoyne.PSL (signMat signMat_mul_self reflGL rotGL
-  mul_conj_mul_inv)
+open CFSG.ComponentClassification.Burgoyne.PSL (signMat signMat_mul_self reflGL rotGL)
 open scoped commutatorElement
 
 variable {K : Type} [Field K]
@@ -281,7 +280,7 @@ theorem pc_sq_false [Finite K] (hK : ringChar K ≠ 2) {s : K} (hs : s ≠ 0)
     {y : MulAut (StatedProj (matrixDerived (oQ R)))} (h : Sit (oQ R) B (oκ _ g) y) : False := by
   have h2 : (2 : K) ≠ 0 := Ring.two_ne_zero hK
   have hRs : (R : Matrix (Fin (2 * 4)) (Fin (2 * 4)) K)ᵀ = R := by
-    rw [hR, blkDiag_transpose', wMat_transpose]
+    rw [hR, O.blkDiag_transpose, wMat_transpose]
   have hcd := compData_anti h2 hs (by norm_num) hR hgA
   obtain ⟨e₁, hm₁, hv₁⟩ := exists_kron_sign hR hgA (i := 0) (k := 1) (by decide)
   obtain ⟨e₂, hm₂, hv₂⟩ := exists_kron_sign hR hgA (i := 1) (k := 2) (by decide)

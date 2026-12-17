@@ -4,6 +4,8 @@ public import CFSG.Monster.B.Short.Extraspecial
 public import Mathlib.LinearAlgebra.Matrix.Nondegenerate
 
 import Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public noncomputable section
 
@@ -40,20 +42,7 @@ structure Rel (z : G) (q : Fin n → G) (c : Fin n → Fin n → ZMod 2) : Prop 
 instance instDecidableNondegenerate (c : Fin n → Fin n → ZMod 2) : Decidable (Nondegenerate c) :=
   inferInstanceAs (Decidable (∀ v : Fin n → ZMod 2, v ≠ 0 → ∃ w, bil c v w ≠ 0))
 
-theorem zmod_two_cases (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  revert a; decide
-
 theorem val_one_two : (1 : ZMod 2).val = 1 := rfl
-
-theorem pow_val_add {x : G} (hx : x * x = 1) (a b : ZMod 2) :
-    x ^ (a + b).val = x ^ a.val * x ^ b.val := by
-  rcases zmod_two_cases a with rfl | rfl <;> rcases zmod_two_cases b with rfl | rfl
-  · simp
-  · simp
-  · simp
-  · have h11 : (1 + 1 : ZMod 2) = 0 := by decide
-    rw [h11]
-    simp [val_one_two, hx]
 
 theorem mon_zero (q : Fin 0 → G) (v : Fin 0 → ZMod 2) : mon q v = 1 := by
   simp [mon]
@@ -112,13 +101,13 @@ theorem mon_mul_gen {z : G} (hzz : z * z = 1) {y : G} (q : Fin n → G)
     have ih' := ih (fun i => q i.succ) (fun i => hz i.succ) (fun i => d i.succ)
       (fun i => hy i.succ) (fun i => u i.succ)
     have h0 : q 0 ^ (u 0).val * y = y * q 0 ^ (u 0).val * z ^ (d 0 * u 0).val := by
-      rcases zmod_two_cases (u 0) with h | h
+      rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (u 0) with h | h
       · simp [h]
       · simp [h, val_one_two, hy 0]
     have hcz : ∀ k : ℕ, z ^ k * mon (fun i => q i.succ) (fun i => u i.succ) =
         mon (fun i => q i.succ) (fun i => u i.succ) * z ^ k := fun k =>
       ((commute_mon (fun i => hz i.succ) _).pow_left k).eq
-    rw [mon_succ, Fin.sum_univ_succ, pow_val_add hzz]
+    rw [mon_succ, Fin.sum_univ_succ, zpow_val_add hzz]
     exact step_aux h0 ih' (hcz _)
 
 variable {z : G} {q : Fin n → G} {c : Fin n → Fin n → ZMod 2}
@@ -176,7 +165,7 @@ theorem mon_mul_mon (h : Rel z q c) (v w : Fin n → ZMod 2) :
     have hy : ∀ i : Fin n, q i.succ * q 0 ^ (w 0).val =
         q 0 ^ (w 0).val * q i.succ * z ^ (c i.succ 0 * w 0).val := by
       intro i
-      rcases zmod_two_cases (w 0) with hw | hw
+      rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (w 0) with hw | hw
       · simp [hw]
       · simp [hw, val_one_two, h.comm i.succ 0]
     have hM := mon_mul_gen h.z_sq (fun i => q i.succ) (fun i => h.z_comm i.succ)
@@ -188,13 +177,13 @@ theorem mon_mul_mon (h : Rel z q c) (v w : Fin n → ZMod 2) :
         ∑ i : Fin n, c i.succ 0 * w 0 * v i.succ :=
       Finset.sum_congr rfl fun i _ => mul_right_comm _ _ _
     have hAB : q 0 ^ (v 0).val * q 0 ^ (w 0).val = q 0 ^ (v 0 + w 0).val :=
-      (pow_val_add (h.q_sq 0) _ _).symm
+      (zpow_val_add (h.q_sq 0) _ _).symm
     have hzAB : ∀ k : ℕ, z ^ k * (q 0 ^ (v 0 + w 0).val) = q 0 ^ (v 0 + w 0).val * z ^ k :=
       fun k => ((show Commute z (q 0) from h.z_comm 0).pow_pow k _).eq
     have hvw : (fun i : Fin n => (v + w) i.succ) = (fun i => v i.succ) + (fun i => w i.succ) :=
       rfl
     rw [mon_succ q v, mon_succ q w, mon_succ q (v + w), collect_succ, hvw, hE,
-      step_aux' hM (hcz _), hAB, ih', pow_val_add h.z_sq, mul_assoc (z ^ _)]
+      step_aux' hM (hcz _), hAB, ih', zpow_val_add h.z_sq, mul_assoc (z ^ _)]
     exact mul_mul_comm_aux (hzAB _) (hzAB _)
 
 theorem nf_zero_zero (z : G) (q : Fin n → G) : nf z q 0 0 = 1 := by
@@ -219,7 +208,7 @@ theorem nf_mul_nf (h : Rel z q c) (s t : ZMod 2) (v w : Fin n → ZMod 2) :
     _ = z ^ s.val * z ^ t.val * (z ^ (collect c v w).val * mon q (v + w)) := by
         rw [mon_mul_mon h]
     _ = nf z q (s + t + collect c v w) (v + w) := by
-        simp only [nf, pow_val_add h.z_sq, mul_assoc]
+        simp only [nf, zpow_val_add h.z_sq, mul_assoc]
 
 theorem nf_mul_zpow (h : Rel z q c) (s b : ZMod 2) (v : Fin n → ZMod 2) :
     nf z q s v * z ^ b.val = nf z q (s + b) v := by
@@ -406,7 +395,7 @@ theorem Rel.pow_diag (h : Rel z q c) (i : Fin n) : z ^ (c i i).val = 1 :=
   mul_eq_left.1 (h.comm i i).symm
 
 theorem Rel.diag_eq_zero (h : Rel z q c) (hz : z ≠ 1) (i : Fin n) : c i i = 0 := by
-  rcases zmod_two_cases (c i i) with h0 | h1
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (c i i) with h0 | h1
   · exact h0
   · exact absurd (by simpa [h1, val_one_two] using h.pow_diag i) hz
 
@@ -420,7 +409,7 @@ theorem Rel.symm_of_ne_one (h : Rel z q c) (hz : z ≠ 1) (i j : Fin n) : c i j 
         _ = q j * q i * z ^ (c i j).val := by rw [← h2]
         _ = q i * q j := h1.symm
     exact mul_eq_left.1 this
-  rcases zmod_two_cases (c i j) with a | a <;> rcases zmod_two_cases (c j i) with b | b
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (c i j) with a | a <;> rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (c j i) with b | b
   · rw [a, b]
   · exact absurd (by simpa [a, b, val_one_two] using h3) hz
   · exact absurd (by simpa [a, b, val_one_two] using h3) hz
@@ -438,7 +427,7 @@ theorem nf_sq_eq_one_iff (h : Rel z q c) (hinj : Function.Injective (Function.un
     (s : ZMod 2) (v : Fin n → ZMod 2) : nf z q s v ^ 2 = 1 ↔ qf c v = 0 := by
   have hz1 : z ≠ 1 := ne_one_of_injective hinj
   rw [nf_sq h (h.symm_of_injective hinj)]
-  rcases zmod_two_cases (qf c v) with h0 | h1
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (qf c v) with h0 | h1
   · simp [h0]
   · rw [h1, val_one_two, pow_one]
     exact iff_of_false hz1 (by decide)
@@ -487,11 +476,11 @@ theorem mem_zpowers_iff_exists (h : Rel z q c) {x : G} :
     | succ i ih =>
       obtain ⟨b, hb⟩ := ih
       refine ⟨b + 1, ?_⟩
-      rw [pow_val_add h.z_sq, val_one_two, pow_one, hb, zpow_add_one]
+      rw [zpow_val_add h.z_sq, val_one_two, pow_one, hb, zpow_add_one]
     | pred i ih =>
       obtain ⟨b, hb⟩ := ih
       refine ⟨b + 1, ?_⟩
-      rw [pow_val_add h.z_sq, val_one_two, pow_one, hb, zpow_sub_one,
+      rw [zpow_val_add h.z_sq, val_one_two, pow_one, hb, zpow_sub_one,
         inv_eq_of_mul_eq_one_right h.z_sq]
   · rintro ⟨b, rfl⟩
     exact Subgroup.pow_mem _ (Subgroup.mem_zpowers z) _
@@ -518,7 +507,7 @@ theorem center_eq (h : Rel z q c) (hinj : Function.Injective (Function.uncurry (
     obtain ⟨w, hw⟩ := hnd v hv0
     have hcw := congrArg Subtype.val (hcen ⟨nf z q 0 w, nf_mem_closure z q 0 w⟩)
     have hc := nf_mul_comm h hsymm hdiag s 0 v w
-    have hb : bil c v w = 1 := (zmod_two_cases _).resolve_left hw
+    have hb : bil c v w = 1 := (LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one _).resolve_left hw
     rw [hb, val_one_two, pow_one] at hc
     have hcw' : nf z q 0 w * nf z q s v = nf z q s v * nf z q 0 w := hcw
     rw [← hcw'] at hc
@@ -591,7 +580,7 @@ theorem Nondegenerate.of_matrix {c : Fin n → Fin n → ZMod 2}
 
 theorem Nondegenerate.of_det_ne_zero {c : Fin n → Fin n → ZMod 2}
     (hc : (Matrix.of c).det ≠ 0) : Nondegenerate c :=
-  .of_matrix (Matrix.nondegenerate_of_det_ne_zero hc)
+  .of_matrix (Matrix.Nondegenerate.of_det_ne_zero hc)
 
 theorem Nondegenerate.of_mul_eq_one {c : Fin n → Fin n → ZMod 2}
     {d : Matrix (Fin n) (Fin n) (ZMod 2)} (hcd : Matrix.of c * d = 1) : Nondegenerate c :=
@@ -768,3 +757,17 @@ theorem isExtraspecialPGroup (h : Rel z q c)
   exact IsExtraspecial.isExtraspecialPGroup (hE := hE)
 
 end CFSG.Certificates.ExtraspecialNF
+
+end
+
+namespace CFSG.ComponentClassification.RankTwoAltFive.IIbM12
+open CFSG.Certificates.ExtraspecialNF
+variable {n : ℕ} {c : Fin n → Fin n → ZMod 2}
+
+public theorem bil_sub_left (c : Fin n → Fin n → ZMod 2) (v w u : Fin n → ZMod 2) :
+    bil c (v - w) u = bil c v u - bil c w u := by
+  simp only [bil, Pi.sub_apply, sub_mul]
+  rw [← Finset.sum_sub_distrib]
+  exact Finset.sum_congr rfl fun i _ => Finset.sum_sub_distrib _ _
+
+end CFSG.ComponentClassification.RankTwoAltFive.IIbM12

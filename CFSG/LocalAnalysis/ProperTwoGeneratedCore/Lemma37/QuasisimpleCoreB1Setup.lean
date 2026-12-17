@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreB1SetupMixed
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreB1SetupPsi
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
@@ -94,7 +95,7 @@ theorem psi_mk (hb : CaseB1 Q B T L M) :
       (1, DihedralGroup.r ((M / 2 : ℕ) : ZMod M)) := by
   have h1 : (hb.psi ⟨(u : J ⧸ Subgroup.center J), hb.mk_mem_S⟩).1 = 1 :=
     (hb.mem_D_iff_psi _).mp hb.mk_mem_D
-  refine Prod.ext h1 (dihedralGroup_eq_of_mem_center hb.even (by have := hb.four_le; omega) ?_ ?_)
+  refine Prod.ext h1 (eq_r_half_of_central hb.even (by have := hb.four_le; omega) ?_ ?_)
   · refine Subgroup.mem_center_iff.mpr fun b => ?_
     have key := congrArg (fun s => (hb.psi s).2)
       (Subgroup.mem_center_iff.mp hb.mk_mem_center (hb.psi.symm (1, b)))

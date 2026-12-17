@@ -90,25 +90,11 @@ theorem GGFixLineComp.card_fix {p : ℕ} {Bs P : Subgroup G} {u : G} (h : GGFixL
   have := Fact.mk hp
   rw [hcard, Nat.card_zpowers, orderOf_eq_prime (hBs.2 u h.mem) hu]
 
-theorem forall_map_congr_fix_iff {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    (A : Subgroup (MulAut X)) (b : X) :
-    (∀ w ∈ A.map (MulAut.congr e).toMonoidHom, w (e b) = e b) ↔ ∀ ψ ∈ A, ψ b = b := by
-  constructor
-  · intro h ψ hψ
-    have h1 := h _ ⟨ψ, hψ, rfl⟩
-    change e (ψ (e.symm (e b))) = e b at h1
-    rw [MulEquiv.symm_apply_apply] at h1
-    exact e.injective h1
-  · rintro h w hw
-    obtain ⟨ψ, hψ, rfl⟩ := hw
-    change e (ψ (e.symm (e b))) = e b
-    rw [MulEquiv.symm_apply_apply, h ψ hψ]
-
 theorem GGFixLineComp.forall_map_congr_fix_iff {Bs P : Subgroup G} {u : G}
     (h : GGFixLineComp Bs u P) {V : Type*} [Group V] (eta : ↥Bs ≃* V) (f : V) :
     (∀ w ∈ (ggAutomizer P Bs).map (MulAut.congr eta).toMonoidHom, w f = f) ↔
       ((eta.symm f : ↥Bs) : G) ∈ Subgroup.zpowers u := by
-  have h1 := CFSG.StandardType.forall_map_congr_fix_iff eta (ggAutomizer P Bs) (eta.symm f)
+  have h1 := fixed_map_congr_iff eta (ggAutomizer P Bs) (eta.symm f)
   simp only [MulEquiv.apply_symm_apply] at h1
   rw [h1]
   exact h.fix_iff (eta.symm f)
@@ -174,7 +160,7 @@ theorem isComponentOf_centralizer_map_conj {u : G} {P : Subgroup G}
       (Subgroup.centralizer ({g * u * g⁻¹} : Set G)) := by
   have hcent : (Subgroup.centralizer ({u} : Set G)).map (MulAut.conj g).toMonoidHom =
       Subgroup.centralizer ({g * u * g⁻¹} : Set G) := by
-    simpa only [MulAut.conj_apply] using CFSG.centralizer_singleton_map (MulAut.conj g) u
+    simpa only [MulAut.conj_apply] using map_centralizer_singleton_eq (MulAut.conj g) u
   rw [← hcent]
   exact (isComponentOf_iff_open).mpr
     (CFSG.SignalizerFunctorTheorem.TransportA.isComponentOf_map (MulAut.conj g)

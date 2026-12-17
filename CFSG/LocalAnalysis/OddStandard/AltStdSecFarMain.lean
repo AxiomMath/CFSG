@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecFarNear
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecFarExcl
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -48,22 +51,6 @@ section Conj
 
 variable {G : Type*} [Group G]
 
-theorem nat_card_centralizer_conj (g w : G) :
-    Nat.card (centralizer ({g * w * g⁻¹} : Set G)) = Nat.card (centralizer ({w} : Set G)) := by
-  refine Nat.card_congr ⟨fun x => ⟨g⁻¹ * x * g, ?_⟩, fun y => ⟨g * y * g⁻¹, ?_⟩, ?_, ?_⟩
-  · rw [mem_centralizer_singleton_iff]
-    have hx := mem_centralizer_singleton_iff.1 x.2
-    calc g⁻¹ * x * g * w = g⁻¹ * ((x : G) * (g * w * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * w * g⁻¹) * x) * g := by rw [hx]
-      _ = w * (g⁻¹ * x * g) := by group
-  · rw [mem_centralizer_singleton_iff]
-    have hy := mem_centralizer_singleton_iff.1 y.2
-    calc g * y * g⁻¹ * (g * w * g⁻¹) = g * ((y : G) * w) * g⁻¹ := by group
-      _ = g * (w * y) * g⁻¹ := by rw [hy]
-      _ = g * w * g⁻¹ * (g * y * g⁻¹) := by group
-  · intro x; ext; simp [mul_assoc]
-  · intro y; ext; simp [mul_assoc]
-
 end Conj
 
 section Main
@@ -76,7 +63,7 @@ theorem swapIota_mem_of_even (h : Setting G L n) (d : Cyc L Q z) (T : ShapeTwo L
       ((e ⟨swapIota h d T e σ, hw⟩ : alternatingGroup (Fin n)) : Perm (Fin n)) = σ := by
   set l : L := e.symm ⟨σ, hσ⟩ with hl
   have hlC : (l : G) ∈ centralizer ({z} : Set G) := le_centralizer_single h d l.2
-  have hlS : (l : G) ∈ L ⊔ zpowers u := mem_sup_left l.2
+  have hlS : (l : G) ∈ L ⊔ zpowers u := Subgroup.mem_sup_left l.2
   have hperm : permOf h d e hlC = σ := by
     rw [permOf_of_mem h d e hlC l.2]
     simp [hl]
@@ -119,7 +106,7 @@ theorem isSwap_permOf_of_centDoubleAt (h47 : ShapeTwoCentDoubleAt n) (h : Settin
       simp [Fin.ext_iff] at this
     have hc0 : swap (⟨0, by omega⟩ : Fin (m + 1)) ⟨1, by omega⟩ * swap ⟨2, by omega⟩ ⟨3, by omega⟩
         = swap ⟨2, by omega⟩ ⟨3, by omega⟩ * swap ⟨0, by omega⟩ ⟨1, by omega⟩ :=
-      swap_mul_swap_comm_of_ne (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff])
+      Permutation.SymmetricCoxeter.swap_mul_swap_comm (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff])
         (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff])
     have hct0 : σ₀.cycleType = {2, 2} := cycleType_mul_swap hs1 hs2 hne0 hc0
     have heven : σ₀ ∈ alternatingGroup (Fin (m + 1)) := by
@@ -140,7 +127,7 @@ theorem isSwap_permOf_of_centDoubleAt (h47 : ShapeTwoCentDoubleAt n) (h : Settin
       rfl
     have hcard : Nat.card (centralizer ({(eM (e₁ * e₂) : G)} : Set G)) ≤
         8 * (m + 1 - 2).factorial := by
-      rw [hw, nat_card_centralizer_conj]; exact hcard0
+      rw [hw, natCard_centralizer_conj]; exact hcard0
     set K : Subgroup G := (centralizer ({e₁ * e₂} : Set (Perm (Fin (m + 3))))).map
       (M.subtype.comp eM.toMonoidHom) with hK
     have hKle : K ≤ centralizer ({(eM (e₁ * e₂) : G)} : Set G) := by

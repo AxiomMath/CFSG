@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4Dec2B1B7W
 public import CFSG.Sporadic.J4.QT2LocBasicRep
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4Dec2B1B7Gen
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4Fix
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import Certificates.Kernel.J4Q.Orb
 
 public section
 
@@ -238,7 +240,7 @@ theorem b7_fixed_of_goodW
   · exact fin (u := rootV) h1 hS0
   · exact orb (by norm_num) hS5 (Dlt_card_le_of_vorb hM hok5 (rep_toVec hM (by norm_num)))
       ((Rel_smul_w₀_b hF).1 h1)
-  · exact orb (by norm_num) hS6 (Dlt_card_le_of_vorb hM orb6_ok (rep_toVec hM (by norm_num)))
+  · exact orb (by norm_num) hS6 (Dlt_card_le_of_vorb hM CertificateChecks.KernelJ4Q.orb6_vorbOK (rep_toVec hM (by norm_num)))
       ((Rel_smul_w₀_b hF).1 h1)
 
 theorem noNonHBlockAt_b7W
@@ -283,7 +285,7 @@ theorem noNonHBlockAt_b7W
       have e : fiveElt * x⁻¹ * fiveElt⁻¹ = (fiveElt * x * fiveElt⁻¹)⁻¹ := by group
       rw [e]
       exact Subgroup.inv_mem _ hx
-  have hxiN := normalizer_of_conj_maps (Eg (vEl t) 4) fiveElt hcm
+  have hxiN := normalizer_of_conj_le (Eg (vEl t) 4) fiveElt hcm
   refine noNonHBlockAt_of_conj_fixed h5 Hj 1 hxiN (orderOf_fiveElt hM) ?_
   intro m hm
   have hn : m⁻¹ ∈ Subgroup.normalizer ((Eg (vEl t) 4 : Subgroup J) : Set J) := inv_mem hm
@@ -327,6 +329,6 @@ theorem noNonHBlockAt_b7W_closure
     fun j hj => Mx_words_rows hM (by omega)
   have heq := Eg_eq_of_rows hu hg (cross_of_chk h1) (cross_of_chk h2)
   rw [closure_words_eq_Eg hlen, ← heq]
-  exact noNonHBlockAt_b7W hF h5 (Mx_el5 hM tw) hV hS0 hS5 hS6 hB orb5_ok
+  exact noNonHBlockAt_b7W hF h5 (Mx_el5 hM tw) hV hS0 hS5 hS6 hB Certificates.certificate4028
 
 end CFSG.QuasithinUnique.A5.B7

@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.Notation
 public import CFSG.RankThree.PartTwo.Sec15.KSL3TwoProofDiag
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -18,14 +19,6 @@ theorem isDiag_of_commute_diagonal {M : Matrix (Fin 3) (Fin 3) K} {d : Fin 3 →
   rw [Matrix.mul_diagonal, Matrix.diagonal_mul] at h1
   have h' : M i j * (d j - d i) = 0 := by linear_combination h1
   exact (mul_eq_zero.mp h').resolve_right (sub_ne_zero.mpr fun e => hij (hd e).symm)
-
-theorem apply_self_ne_zero_of_isDiag {D : GL (Fin 3) K}
-    (h : (D : Matrix (Fin 3) (Fin 3) K).IsDiag) (i : Fin 3) :
-    (D : Matrix (Fin 3) (Fin 3) K) i i ≠ 0 := by
-  have hdet : (D : Matrix (Fin 3) (Fin 3) K).det ≠ 0 :=
-    (D.isUnit.map (Matrix.detMonoidHom : Matrix (Fin 3) (Fin 3) K →* K)).ne_zero
-  rw [← h.diagonal_diag, Matrix.det_diagonal] at hdet
-  exact Finset.prod_ne_zero_iff.mp hdet i (Finset.mem_univ i)
 
 theorem coe_inv_of_isDiag {D : GL (Fin 3) K} (h : (D : Matrix (Fin 3) (Fin 3) K).IsDiag) :
     ((D⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) =
@@ -215,7 +208,7 @@ theorem nonempty_autIn_equiv_perm {H : Type} [Group H] {L A : Subgroup H}
     obtain ⟨l, hlN, hlL, rfl⟩ := mem_autIn_iff.mp hα
     obtain ⟨σ, hσ⟩ := hsurj l hlL hlN
     refine ⟨σ, Subtype.ext (MulEquiv.ext fun a => Subtype.ext ?_)⟩
-    rw [hφ, normalizerMonoidHom_apply_coe]
+    rw [hφ, StandardType.GGRootNorm.coe_normalizerMonoidHom]
     exact (hσ a a.2).symm
   exact ⟨(MulEquiv.ofBijective φ ⟨hinj', hsurj'⟩).symm⟩
 

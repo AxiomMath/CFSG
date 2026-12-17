@@ -49,7 +49,7 @@ public theorem CFSG.section12_exists_rankTwo_in_noncyclic_pSubgroup
     rw [hcard, hA₀card]
   have hAelem : IsElementaryAbelian p.val A := by
     simpa [A] using
-      section12_isElementaryAbelian_map (p := p.val) (A := A₀) P.subtype
+      IsElementaryAbelian.map (p := p.val) (A := A₀) P.subtype
   exact ⟨A, ⟨hA_le_P, hAcard, hAelem⟩⟩
 
 public theorem CFSG.section12_inf_msigma_eq_bot_of_pSubgroup_not_sigma
@@ -71,7 +71,7 @@ public theorem CFSG.section12_inf_msigma_eq_bot_of_pSubgroup_not_sigma
     exact hAM hx.2
   let I : Subgroup M := J.subgroupOf M
   have hIcard : Nat.card I = Nat.card J :=
-    natCard_subgroupOf_eq _ _ hJM
+    CFSG.rankThree_card_subgroupOf_eq _ _ hJM
   have hqIdiv : q.val ∣ Nat.card I := by
     simpa [I, hIcard, J] using hqdiv
   have hI_sigma : IsPiSubgroup (G := M) (section10SigmaPrimes M) I := by
@@ -111,7 +111,7 @@ public theorem CFSG.section12_primeRank_E_ge_two_of_tau2
   classical
   rcases (by simpa [section12Tau2Primes] using hp) with ⟨hpσ, hprank⟩
   obtain ⟨A, hAp, hAcomm, hAgen⟩ :=
-    section12_exists_pSubgroup_two_le_generatorRank_of_two_le_primeRank
+    CFSG.section10_exists_pSubgroup_two_le_generatorRank_of_two_le_primeRank_pre
       (R := M) (p := p.val) (by simp [hprank])
   have hAinf : section10Msigma M ⊓ (A.map M.subtype) = ⊥ := by
     have hAmap_p : IsPGroup p.val (A.map M.subtype) :=
@@ -160,7 +160,7 @@ public theorem CFSG.section12_primeRank_E_ge_two_of_tau2
           (f := eME.toMonoidHom)
           (A.map (QuotientGroup.mk' (section10MsigmaSubgroup M)))
           eME.injective)
-    exact section12_generatorRank_le_of_equiv (R := Abar) (S := A) eAbar.symm
+    exact CFSG.section9_c95_generatorRank_le_of_equiv (R := Abar) (S := A) eAbar.symm
   exact hAgen.trans
     (hgen_le_Abar.trans
       (section12_generatorRank_le_primeRank_of_subgroup
@@ -176,10 +176,10 @@ public theorem CFSG.section12_exists_rankTwo_in_E_of_tau2
   have hErank : 2 ≤ primeRank q.val E :=
     section12_primeRank_E_ge_two_of_tau2 hM hE.1 hq
   obtain ⟨A, hAp, hAcomm, hAgen⟩ :=
-    section12_exists_pSubgroup_two_le_generatorRank_of_two_le_primeRank
+    CFSG.section10_exists_pSubgroup_two_le_generatorRank_of_two_le_primeRank_pre
       (R := E) (p := q.val) hErank
   have hAnoncyc : ¬ IsCyclic A :=
-    section12_not_isCyclic_of_two_le_generatorRank hAgen
+    CFSG.section9_not_isCyclic_of_two_le_generatorRank hAgen
   let Aamb : Subgroup G := A.map E.subtype
   have hAamb_p : IsPGroup q.val Aamb := IsPGroup.map hAp E.subtype
   have hAamb_noncyc : ¬ IsCyclic Aamb := by
@@ -284,81 +284,6 @@ public theorem CFSG.section12_sylow_contained_in_E_forces_abelian_sylow_pre
       setLike_mul_comm
         (s := (PM : Subgroup M)) hxsub hysub
 
-omit [IsMinCE G] in
-public theorem CFSG.section12_exists_mem_section7HStarFamily_of_mem_family_pre
-    {H A R : Subgroup G} {π : Set Nat.Primes}
-    (hR : R ∈ section7HFamily H A π) :
-    ∃ Q ∈ section7HStarFamily H A π, R ≤ Q := by
-  let s : Set (Subgroup G) := {Q | R ≤ Q ∧ Q ∈ section7HFamily H A π}
-  have hsfin : s.Finite := Set.toFinite s
-  have hsne : s.Nonempty := ⟨R, le_rfl, hR⟩
-  obtain ⟨Q, hQ, hQmax⟩ := hsfin.exists_maximal hsne
-  refine ⟨Q, ?_, hQ.1⟩
-  refine ⟨hQ.2, ?_⟩
-  intro S hQS hS
-  exact le_antisymm (hQmax ⟨hQ.1.trans hQS, hS⟩ hQS) hQS
-
-omit [Finite G] [IsMinCE G] in
-public theorem CFSG.section12_rankTwoMaximal_subgroupOf_of_le_pre
-    {p : Nat.Primes} {A S : Subgroup G} (hAS : A ≤ S)
-    (hArankTwo : A ∈ elementaryAbelianSubgroupsOfRank p.val 2 G)
-    (hAmax : A ∈ maximalElementaryAbelianSubgroups p.val G) :
-    A.subgroupOf S ∈ section10RankTwoMaximalElementaryAbelianSubgroups p S := by
-  classical
-  have : Fact p.val.Prime := ⟨p.property⟩
-  rcases hArankTwo with ⟨hAcard, hAelem⟩
-  rcases hAmax with ⟨_hAelem', hAmax'⟩
-  have : IsElementaryAbelian p.val A := hAelem
-  have hAsub_card : Nat.card (A.subgroupOf S) = p.val ^ 2 := by
-    simpa [hAcard] using
-      natCard_subgroupOf_eq A S hAS
-  have hAsub_elem : IsElementaryAbelian p.val (A.subgroupOf S) := by
-    refine
-      { toIsMulCommutative := by
-          exact
-            { is_comm := ⟨fun x y =>
-                Subtype.ext <| Subtype.ext <|
-                  setLike_mul_comm (s := A)
-                    (Subgroup.mem_subgroupOf.mp x.2) (Subgroup.mem_subgroupOf.mp y.2)⟩ }
-        exponent_dvd_p := ?_ }
-    refine Monoid.exponent_dvd_iff_forall_pow_eq_one.2 ?_
-    intro x
-    apply Subtype.ext
-    apply Subtype.ext
-    let xA : A := ⟨((x : A.subgroupOf S) : S), Subgroup.mem_subgroupOf.mp x.2⟩
-    have hxpow : xA ^ p.val = 1 := by
-      exact Monoid.exponent_dvd_iff_forall_pow_eq_one.mp
-        (IsElementaryAbelian.exponent_dvd_p p.val A) xA
-    simpa [xA] using congrArg (fun y : A => ((y : A) : G)) hxpow
-  have hAsub_max : A.subgroupOf S ∈ maximalElementaryAbelianSubgroups p.val S := by
-    refine ⟨hAsub_elem, ?_⟩
-    intro B hAB hBelem
-    let Bmap : Subgroup G := B.map S.subtype
-    have hA_le_Bmap : A ≤ Bmap := by
-      intro a ha
-      let aS : A.subgroupOf S := ⟨⟨a, hAS ha⟩, ha⟩
-      exact Subgroup.mem_map.mpr ⟨aS, hAB aS.2, rfl⟩
-    have hBmap_elem : IsElementaryAbelian p.val Bmap := by
-      let : IsElementaryAbelian p.val B := hBelem
-      simpa [Bmap] using
-        section12_isElementaryAbelian_map
-          (R := S) (S := G) (p := p.val) (A := B) S.subtype
-    have hEq : A = Bmap := hAmax' Bmap hA_le_Bmap hBmap_elem
-    apply Subgroup.ext
-    intro x
-    constructor
-    · intro hx
-      have hxA : ((x : S) : G) ∈ A := hx
-      rw [hEq] at hxA
-      rcases Subgroup.mem_map.mp hxA with ⟨y, hyB, hyx⟩
-      have : y = x := Subtype.ext hyx
-      simpa [this] using hyB
-    · intro hx
-      have hxMap : ((x : S) : G) ∈ Bmap := Subgroup.mem_map.mpr ⟨x, hx, rfl⟩
-      rw [← hEq] at hxMap
-      exact hxMap
-  exact ⟨⟨hAsub_card, hAsub_elem⟩, hAsub_max⟩
-
 /-- Theorem 12.7(a). -/
 public theorem CFSG.theorem_12_7_a
     {M E E₁₂ E₁ E₂ E₃ A : Subgroup G} {p : Nat.Primes}
@@ -422,7 +347,7 @@ public theorem CFSG.theorem_12_7_a
       · exact section12_isPiSubgroup_of_isPGroup_of_mem hBq (by simp)
       · exact hA_cent_B.trans (centralizer_le_normalizer B)
     obtain ⟨Q, hQstar, hB_le_Q⟩ :=
-      section12_exists_mem_section7HStarFamily_of_mem_family_pre hBfam
+      CFSG.exists_mem_section7HStarFamily_of_mem_family hBfam
     have hB_M : B ∈ section12RankTwoElementaryAbelianIn q M :=
       section12_rankTwo_of_EData hE hB
     have hBmaxG : B ∈ maximalElementaryAbelianSubgroups q.val G :=
@@ -434,7 +359,7 @@ public theorem CFSG.theorem_12_7_a
           ∃ B' : Subgroup Q, B' ∈ section10RankTwoMaximalElementaryAbelianSubgroups q Q := by
       right
       exact ⟨B.subgroupOf Q,
-        section12_rankTwoMaximal_subgroupOf_of_le_pre
+        CFSG.section10_rankTwoMaximal_subgroupOf_of_le_pre
           (G := G) (p := q) (A := B) (S := Q) hB_le_Q
           (section12_rankTwo_elementary hB) hBmaxG⟩
     obtain ⟨P, _hA_le_P, hP_le_CQ⟩ :=

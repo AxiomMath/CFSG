@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.Vol2.F134A7
 public import CFSG.Walter.W67.W2Cor32A
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -25,7 +29,7 @@ theorem le_of_card_three {H P N : Subgroup G} (hH : Nat.card H = 72) (hPH : P �
     · intro hn
       have := hnorm p⁻¹ (H.inv_mem (hPH hp)) _ hn
       rwa [show p⁻¹ * (p * n * p⁻¹) * p⁻¹⁻¹ = n by group] at this
-  have hprod := CFSG.Walter.W67.card_sup_mul_card_inf_of_le_normalizer hPN
+  have hprod := GroupTheory.card_sup_mul_card_inf_of_normalizes hPN
   rw [hN, hP] at hprod
   have hsup : Nat.card (N ⊔ P : Subgroup G) ∣ 72 := hH ▸ Subgroup.card_dvd_of_le (sup_le hNH hPH)
   have hinf : Nat.card (N ⊓ P : Subgroup G) ∣ 3 := hN ▸ Subgroup.card_dvd_of_le inf_le_left
@@ -67,7 +71,7 @@ theorem false_of_normal_three {A : Type} [Group A] [Finite A] {L P T : Subgroup 
   have hL := h.normal
   have htH : ∀ t ∈ T ⊓ Subgroup.normalizer (P : Set A), ∀ x ∈ H, t * x * t⁻¹ ∈ H := by
     intro t ht
-    refine conj_mem_sup (fun p hp => Subgroup.mem_sup_left ?_)
+    refine mono_conj_mem_sup (fun p hp => Subgroup.mem_sup_left ?_)
       (fun s hs => Subgroup.mem_sup_right ?_)
     · exact (Subgroup.mem_normalizer_iff.mp ht.2 p).1 hp
     · exact ⟨T.mul_mem (T.mul_mem ht.1 hs.1) (T.inv_mem ht.1), hL.conj_mem s hs.2 t⟩
@@ -96,7 +100,7 @@ theorem false_of_normal_three {A : Type} [Group A] [Finite A] {L P T : Subgroup 
       obtain ⟨x, hx, p, hp, hxp⟩ := hP
       refine hxp ?_
       rw [← hsup] at hp ⊢
-      exact conj_mem_sup (fun n hn => Subgroup.mem_sup_left (hNnorm x hx n hn))
+      exact mono_conj_mem_sup (fun n hn => Subgroup.mem_sup_left (hNnorm x hx n hn))
         (fun n hn => Subgroup.mem_sup_right (hNtnorm x hx n hn)) p hp
     rw [Subgroup.mem_normalizer_iff]
     intro n
@@ -117,20 +121,12 @@ theorem false_of_normal_three {A : Type} [Group A] [Finite A] {L P T : Subgroup 
   · rw [htop, h.card] at hN3
     omega
 
-theorem card_alternating_seven : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-  rw [nat_card_alternatingGroup]
-  simp [Nat.card_eq_fintype_card, Nat.factorial]
-
 theorem isSylow_three_of_card_nine {Q : Subgroup (alternatingGroup (Fin 7))}
     (hQ : Nat.card Q = 9) : IsPGroup 3 Q ∧ ¬ 3 ∣ Q.index := by
   refine ⟨IsPGroup.of_card (n := 2) (by rw [hQ]; norm_num), ?_⟩
   have h := Q.card_mul_index
-  rw [hQ, card_alternating_seven] at h
+  rw [hQ, card_alt7] at h
   omega
-
-theorem mem_map_subgroupOf_iff {A G : Type*} [Group A] [Group G] {L K : Subgroup A}
-    (ψ : ↥L ≃* G) (m : ↥L) : ψ m ∈ (K.subgroupOf L).map ψ.toMonoidHom ↔ (m : A) ∈ K := by
-  rw [Subgroup.mem_map_equiv, MulEquiv.symm_apply_apply, Subgroup.mem_subgroupOf]
 
 theorem noE9Config_alt7 :
     NoE9Config fun (X : Type) [Group X] => Nonempty (X ≃* alternatingGroup (Fin 7)) := by
@@ -141,7 +137,7 @@ theorem noE9Config_alt7 :
   have hHL : H ≤ L := E9Config.sup_inf_le hcfg
   have hPH : P ≤ H := le_sup_left
   have hS := E9Config.isSylowTwoOf_inf hcfg
-  have hL : Nat.card L = 2520 := (Nat.card_congr e.toEquiv).trans card_alternating_seven
+  have hL : Nat.card L = 2520 := (Nat.card_congr e.toEquiv).trans card_alt7
   obtain ⟨k, hk⟩ := (IsPGroup.iff_card).1 hS.2.1
   have hidx := ((T ⊓ L).subgroupOf L).card_mul_index
   rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hS.1).toEquiv, hk, hL] at hidx

@@ -4,6 +4,7 @@ public import CFSG.CGT.T75Q.F1
 public import CFSG.CGT.T75Q.SylowFin
 public import CFSG.CGT.T75P.SylowSplit
 public import CFSG.CGT.T75P.Inputs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -128,7 +129,7 @@ theorem false_of_rank_one (hEnd : EndHyp T (ugen T)) {S₁ : Subgroup G}
   refine false_of_sylow_split s.hc.hy.nonab hP.symm hiAS hAS hne hrank ?_
   intro g c hcS hcc hc1 hx
   have hxP : g⁻¹ * c * g ∈ A ⊔ S₁ := hP ▸ hx
-  obtain ⟨a, haA, s₁, hs₁, hxas⟩ := exists_mul_of_mem_sup hAS hxP
+  obtain ⟨a, haA, s₁, hs₁, hxas⟩ := exists_mul_of_mem_sup_of_comm hAS hxP
   by_contra hxS
   have haH : a ∈ H := hAH haA
   have hs₁C : s₁ ∈ C := hS₁C hs₁

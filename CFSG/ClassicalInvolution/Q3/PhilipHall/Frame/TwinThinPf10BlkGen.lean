@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThinPf10Blk
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -19,7 +20,7 @@ theorem exists_twin_vec' (hn7 : n ≤ 7 ∨ 9 ≤ n) {α β : Finset (Fin n)} (h
   · obtain ⟨a, c, haα, haβ, hcα, hcβ⟩ := exists_twin_vec hn7 hα hβ hne
     refine ⟨a, c, ?_, ?_⟩
     · rw [sum_pairVec_emb, ite_eq_left haα, ite_eq_left hcα]
-      exact zmod_two_add_self _
+      exact zmod2_add_self _
     · rw [sum_pairVec_emb, ite_eq_right haβ, ite_eq_left hcβ]
       simp
   · have h1 : ∃ b ∈ β, b ∉ α := by

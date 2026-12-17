@@ -67,7 +67,7 @@ private theorem s16k_z3_model_data (h : S16kBase D V₀ V L hV)
       (Mbar D.M V₀ V hV).map φ.toMonoidHom ≤
         Subgroup.normalizer (s16kScal : Set S16kGL6) := by
   classical
-  have hW : ∀ x : Vtil V₀ V hV, x ^ 2 = 1 := s15_Infra_vtil_sq_eq_one V₀ V hV
+  have hW : ∀ x : Vtil V₀ V hV, x ^ 2 = 1 := s15_LP_vtil_sq_eq_one V₀ V hV
   have hcard : Nat.card (Vtil V₀ V hV) = 2 ^ 6 := by
     rw [s16e_card_eq_two_pow_rk_top (T := Vtil V₀ V hV) hW, hrk]
   have hfpf : ∀ l ∈ lBar V₀ V hV L, ∀ x : Vtil V₀ V hV, l x = x → l = 1 ∨ x = 1 := by
@@ -77,7 +77,7 @@ private theorem s16k_z3_model_data (h : S16kBase D V₀ V L hV)
     · right
       have hfix : fixV (lBar V₀ V hV L) = ⊥ := by
         have hodd : Odd (Nat.card ↥(lBar V₀ V hV L)) := by rw [hZ.2]; norm_num
-        have hb := CFSG.Quasithin.Asc81c.fixV_inf_commSub_eq_bot' hW hodd
+        have hb := EmptyFaithfulMultiple.L15412.fixV_inf_commSub_eq_bot hW hodd
           (Y := lBar V₀ V hV L)
         rw [h.comm_top, inf_top_eq] at hb
         exact hb
@@ -97,7 +97,7 @@ private theorem s16k_z3_model_data (h : S16kBase D V₀ V L hV)
           · exact absurd h1 hne1
           · exact h3
         exact Subgroup.eq_of_le_of_card_ge hle (by rw [hZ.2, hcard3])
-      have hxmem : x ∈ fixV (Subgroup.zpowers l) := (mem_fixV_zpowers l x).2 hlx
+      have hxmem : x ∈ fixV (Subgroup.zpowers l) := (ASVolI.ChH.mem_fixV_zpowers l x).2 hlx
       rw [hzpl, hfix] at hxmem
       exact Subgroup.mem_bot.1 hxmem
   obtain ⟨e, φ, hmul, hφL⟩ := s16k_z3_model (W := Vtil V₀ V hV) hW hcard hZ hfpf
@@ -168,10 +168,10 @@ theorem s16k_z3_image_torus (h : S16kBase D V₀ V L hV)
       (c23_card_v0_le_four D h.setting.hyp16) (s16k_z3_three_mem_sig h hZ hrk)
   have hCTle : F11.CTilde A V₀ V ≤ F11.CTilde D.M V₀ V := s16k_cTilde_mono hV hAM hMnorm
   have hCTel : IsElemAbelian 3 (F11.CTilde A V₀ V) :=
-    hA.mono (WeakClosure81.cTilde_le_M A V₀ V)
+    hA.mono (c8_cTilde_le A V₀ V)
   have hker_card : Nat.card ↥(φbar.ker) ≤ 3 := by
     rw [hker_eq,
-      Nat.card_congr (Subgroup.subgroupOfEquivOfLe (WeakClosure81.cTilde_le_M A V₀ V)).toEquiv]
+      Nat.card_congr (Subgroup.subgroupOfEquivOfLe (c8_cTilde_le A V₀ V)).toEquiv]
     calc Nat.card ↥(F11.CTilde A V₀ V)
         ≤ 3 ^ CFSG.Open.pRank 3 (F11.CTilde D.M V₀ V) :=
           s16k_card_le_pow_pRank Nat.prime_three hCTle hCTel

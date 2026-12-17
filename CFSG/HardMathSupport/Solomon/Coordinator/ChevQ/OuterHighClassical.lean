@@ -9,6 +9,9 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.SeitzOuterCube.OrthFixedL
 public import CFSG.HardMathSupport.Malle.Coordinator.SubfieldPairs.SUOddTwoBig
 public import CFSG.LieType.SeitzGeneration.FixPlaneGenUnitary
 public import CFSG.LieType.SeitzGeneration.RootPairOrthOmega
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
 
 public section
 
@@ -69,7 +72,7 @@ theorem planeCentGen_projectiveSL_kfact (hS : KFactSeitzRankTwo) {m : ℕ} (hm :
       have := hz (e₁.symm g)
       have h5 := congrArg e₁ this
       simpa using h5.symm
-    rw [CFSG.RankThree.RegularUnipotent.center_projectiveSL_eq_bot hn3, Subgroup.mem_bot] at hc
+    rw [SeitzReduction.LinearPilot.center_projectiveSL_eq_bot' hn3, Subgroup.mem_bot] at hc
     have : y⁻¹ * x = 1 := e₁.injective (by rw [hc, map_one])
     exact (inv_mul_eq_one.mp this).symm
   have hpd : p ≠ d₀.1.characteristic := by simpa [hd₀] using hpℓ
@@ -258,7 +261,7 @@ theorem fixPlaneGen_projectiveSp_three {r : ℕ} (hr : 2 ≤ r) {K : Type} [Fiel
     exact Nat.prime_three.one_lt.ne' (Nat.eq_one_of_dvd_coprimes h1 hd (dvd_refl 3))
   · intro E' hc' he' hcd' _
     have hcard9 : Nat.card E' = 9 := hcd'.trans (hcard₁.trans (by norm_num))
-    exact closure_centralizers_spPlane_three h3k (exists_ne_zero_ne_one_of_card_three_le hk3) hr
+    exact closure_centralizers_spPlane_three h3k (exists_ne_zero_ne_one_of_three_le_card hk3) hr
       hc' he' hcard9
 
 theorem excIndex_B_eight {r : ℕ} (hr : 2 ≤ r) {q : TauCeti.PrimePower}
@@ -426,7 +429,7 @@ theorem fixPlaneGen_orthOdd_kfact (hS : KFactSeitzRankTwo) {n ℓ f p : ℕ} {K 
     have hF0 : Nat.card ↥(TauCeti.ValidLieTypeIndex.fixedField d0) = ℓ ^ e :=
       CFSG.RankThree.PartOne.CTP.card_fixedField_B n q0 hv
     have hF0fin : Finite ↥(TauCeti.ValidLieTypeIndex.fixedField d0) :=
-      CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+      TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
     have hM1 : StatedClassicalModel (StatedProj (StatedOmega (StatedQuadOdd n
         ↥(TauCeti.ValidLieTypeIndex.fixedField d0)))) .POmegaOdd n ℓ e :=
       ⟨hadm0, _, inferInstance, inferInstance, hF0, ⟨MulEquiv.refl _⟩⟩
@@ -513,7 +516,7 @@ theorem fixPlaneGen_orthPlus_kfact (hS : KFactSeitzRankTwo) {n ℓ f p : ℕ} {K
       simp [d0, q0, TauCeti.ValidLieTypeIndex.characteristic,
         TauCeti.ValidLieTypeIndex.fieldExponent]
     have hF0fin : Finite ↥(TauCeti.ValidLieTypeIndex.fixedField d0) :=
-      CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+      TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
     have hM1 : StatedClassicalModel (StatedProj (StatedOmega (StatedQuadPlus n
         ↥(TauCeti.ValidLieTypeIndex.fixedField d0)))) .POmegaPlus n ℓ e :=
       ⟨hadm0, _, inferInstance, inferInstance, hF0, ⟨MulEquiv.refl _⟩⟩
@@ -612,7 +615,7 @@ theorem fixPlaneGen_minus_rational_kfact (hS : KFactSeitzRankTwo)
       simp [d0, q0, TauCeti.ValidLieTypeIndex.characteristic,
         TauCeti.ValidLieTypeIndex.fieldExponent]
     have hF0fin : Finite ↥(TauCeti.ValidLieTypeIndex.fixedField d0) :=
-      CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+      TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
     obtain ⟨b0, c0, hirr0, ⟨eD⟩⟩ :=
       CFSG.RankThree.PartTwo.Census.Carrier.SpinD.exists_typeTwistedDGroupEquivStatedProj_of_valid
         n q0 hv
@@ -678,7 +681,7 @@ theorem fixPlaneGen_orthogonal_index_kfact (hS : KFactSeitzRankTwo)
     let e := CFSG.RankThree.PartTwo.Census.Carrier.SpinB.typeBGroupEquivStatedProj_odd r q hv hq
       hr3
     have : Finite ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.B r q, hv⟩) :=
-      CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+      TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
     have hcard : Nat.card ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.B r q, hv⟩) =
         q.p ^ q.exponent := by
       rw [card_fixedField_eq]
@@ -701,7 +704,7 @@ theorem fixPlaneGen_orthogonal_index_kfact (hS : KFactSeitzRankTwo)
       · left; omega
     let e := CFSG.RankThree.PartTwo.Census.Carrier.SpinD.typeDGroupEquivStatedProj_of_valid r q hv
     have : Finite ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.D r q, hv⟩) :=
-      CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+      TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
     have hcard : Nat.card ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.D r q, hv⟩) =
         q.p ^ q.exponent := by
       rw [card_fixedField_eq]
@@ -717,7 +720,7 @@ theorem fixPlaneGen_orthogonal_index_kfact (hS : KFactSeitzRankTwo)
       CFSG.RankThree.PartTwo.Census.Carrier.SpinD.exists_typeTwistedDGroupEquivStatedProj_of_valid
         r q hv
     have : Finite ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.twistedD r q, hv⟩) :=
-      CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+      TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
     have hcard : Nat.card ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.twistedD r q, hv⟩) =
         q.p ^ q.exponent := by
       rw [card_fixedField_eq]
@@ -739,12 +742,12 @@ theorem fieldAutData_orthogonal_index_three
     let e := CFSG.RankThree.PartTwo.Census.Carrier.SpinB.typeBGroupEquivStatedProj_odd r q hv hq
       hr3
     have : Finite ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.B r q, hv⟩) :=
-      CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+      TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
     have hcardK : Nat.card ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.B r q, hv⟩) =
         q.p ^ q.exponent := by
       rw [card_fixedField_eq]
       simp [TauCeti.ValidLieTypeIndex.characteristic, TauCeti.ValidLieTypeIndex.fieldExponent]
-    exact fieldAutData_of_model_three subfieldPairOmegaThree_holds (Or.inl rfl) (n := r)
+    exact fieldAutData_of_model_three CFSG.LieType.SeitzGeneration.subfieldPairOmegaThree_of_F2 (Or.inl rfl) (n := r)
       (ℓ := q.p) (f := q.exponent)
       ⟨⟨q.prime_p, q.exponent_pos, hr3, hq⟩, _, inferInstance, inferInstance, hcardK, ⟨e⟩⟩
       (fun h => by cases h) Nat.prime_three rfl hq'
@@ -752,12 +755,12 @@ theorem fieldAutData_orthogonal_index_three
     have hr4 : 4 ≤ r := hrange
     let e := CFSG.RankThree.PartTwo.Census.Carrier.SpinD.typeDGroupEquivStatedProj_of_valid r q hv
     have : Finite ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.D r q, hv⟩) :=
-      CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+      TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
     have hcardK : Nat.card ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.D r q, hv⟩) =
         q.p ^ q.exponent := by
       rw [card_fixedField_eq]
       simp [TauCeti.ValidLieTypeIndex.characteristic, TauCeti.ValidLieTypeIndex.fieldExponent]
-    exact fieldAutData_of_model_three subfieldPairOmegaThree_holds (Or.inr (Or.inl rfl)) (n := r)
+    exact fieldAutData_of_model_three CFSG.LieType.SeitzGeneration.subfieldPairOmegaThree_of_F2 (Or.inr (Or.inl rfl)) (n := r)
       (ℓ := q.p) (f := q.exponent)
       ⟨⟨q.prime_p, q.exponent_pos, hr4⟩, _, inferInstance, inferInstance, hcardK, ⟨e⟩⟩
       (fun _ h4 => hD4 ⟨q, by subst h4; rfl⟩) Nat.prime_three rfl hq'
@@ -767,12 +770,12 @@ theorem fieldAutData_orthogonal_index_three
       CFSG.RankThree.PartTwo.Census.Carrier.SpinD.exists_typeTwistedDGroupEquivStatedProj_of_valid
         r q hv
     have : Finite ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.twistedD r q, hv⟩) :=
-      CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+      TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
     have hcardK : Nat.card ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.twistedD r q, hv⟩) =
         q.p ^ q.exponent := by
       rw [card_fixedField_eq]
       simp [TauCeti.ValidLieTypeIndex.characteristic, TauCeti.ValidLieTypeIndex.fieldExponent]
-    exact fieldAutData_of_model_three subfieldPairOmegaThree_holds (Or.inr (Or.inr rfl)) (n := r)
+    exact fieldAutData_of_model_three CFSG.LieType.SeitzGeneration.subfieldPairOmegaThree_of_F2 (Or.inr (Or.inr rfl)) (n := r)
       (ℓ := q.p) (f := q.exponent)
       ⟨⟨q.prime_p, q.exponent_pos, hr4⟩, _, inferInstance, inferInstance, hcardK, b, c', hirr,
         ⟨e⟩⟩ (fun h => by cases h) Nat.prime_three rfl hq'

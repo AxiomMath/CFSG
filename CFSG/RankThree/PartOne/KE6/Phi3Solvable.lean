@@ -96,7 +96,7 @@ theorem phi3_perx (K : Type) [Field K] [Finite K] {ℓ f : ℕ} [Fact ℓ.Prime]
   have hnC : phi3N L ∈ adjointGroup .E6 L := canonicalRep_mem_adjointGroup _ L _
   have hrootneg : ∀ α ∈ torusRootKernel h, -α ∈ torusRootKernel h := fun α hα => by
     rw [hb, torusRootKernel_rootDiagUnit] at hα ⊢
-    exact ⟨CFSG.LieType.Chevalley.IsRoot.neg hα.1, by rw [CFSG.RankThree.Classical2.rootChar_neg', hα.2, inv_one]⟩
+    exact ⟨CFSG.LieType.Chevalley.IsRoot.neg hα.1, by rw [ClassicalInvolution.ModelFacts.twistedE6_rootChar_neg, hα.2, inv_one]⟩
   have finish : ∀ {ι' : Type} (KL : KernelLayer (phi3N L) (Units.map (entrywiseHom Fr))
       (torusRootKernel h) K ι'), ∃ (ι'' : Type) (KL' : KernelLayer (phi3N L)
         (Units.map (entrywiseHom Fr)) (torusRootKernel h) K ι'')
@@ -143,13 +143,6 @@ theorem phi3_perx (K : Type) [Field K] [Finite K] {ℓ f : ℕ} [Fact ℓ.Prime]
     exact finish KL
   · obtain ⟨KL⟩ := phi3_D4_kernelLayer hf hK hFr hh hD4
     exact finish KL
-
-theorem phi3_torusGroup_comm {Ω : Type} [Field Ω] :
-    ∀ a ∈ torusGroup Tag.E6 Ω, ∀ b ∈ torusGroup Tag.E6 Ω, a * b = b * a := by
-  intro a ha b hb
-  obtain ⟨a', rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup ha
-  obtain ⟨b', rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hb
-  rw [← rootDiagUnit_mul, ← rootDiagUnit_mul, mul_comm]
 
 theorem e6_three_solvable (K : Type) [Field K] [Finite K] {ℓ f : ℕ} [Fact ℓ.Prime]
     [CharP K ℓ] (hf : 1 ≤ f) (hK : Nat.card K = ℓ ^ f) {p : ℕ} (hp : p.Prime) (hp3 : 3 < p)

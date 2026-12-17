@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Lemma610
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Lemma611Def
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.BetaTransfer
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.NotZ2A6Base
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -44,15 +45,6 @@ theorem eq_on_closure {G : Type*} [Group G] {E : Subgroup G} {s : Set G}
   | inv x hx ih =>
     rw [hE] at hx
     rw [hinv x hx, hinv' x hx, ih]
-
-theorem cmt_eq_one_iff {G : Type*} [Group G] {q e : G} : q * e * q⁻¹ * e⁻¹ = 1 ↔ q * e = e * q := by
-  constructor
-  · intro h1
-    calc q * e = (q * e * q⁻¹ * e⁻¹) * (e * q) := by group
-      _ = e * q := by rw [h1, one_mul]
-  · intro h1
-    rw [h1]
-    group
 
 theorem mem_on_closure {G : Type*} [Group G] {E : Subgroup G} {s : Set G}
     (hE : Subgroup.closure s = E) {f : G → G} (hf : ∀ e ∈ E, ∀ e' ∈ E, f (e * e') = f e * f e')
@@ -243,7 +235,7 @@ theorem Zg_cent_Q {α : G} (hα : AlphaSpec S z t α) {a : G}
 
 theorem E_le_Qs {α : G} (hα : AlphaSpec S z t α) :
     E ≤ Fsub h hα ⊓ centralizer ({α} : Set G) := fun e he =>
-  ⟨h.U_le_Fsub hα (mem_sup_right he),
+  ⟨h.U_le_Fsub hα (Subgroup.mem_sup_right he),
     mem_centralizer_singleton_iff.2 (h.S_comm_E α hα.mem e he).symm⟩
 
 theorem Zg_le_Qs {α : G} (hα : AlphaSpec S z t α) :
@@ -340,7 +332,7 @@ theorem chi_conj_z {q e : G} (he : e ∈ E) :
 theorem z_norm_Qs {α : G} (hα : AlphaSpec S z t α) {q : G}
     (hq : q ∈ Fsub h hα ⊓ centralizer ({α} : Set G)) :
     z * q * z⁻¹ ∈ Fsub h hα ⊓ centralizer ({α} : Set G) :=
-  h.QF_normal hα (le_normalizer (mem_sup_left h.zS)) hq
+  h.QF_normal hα (le_normalizer (Subgroup.mem_sup_left h.zS)) hq
 
 theorem z_conj_t : z * t * z⁻¹ = t := h.conj_t_of_M h.z_mem_M
 

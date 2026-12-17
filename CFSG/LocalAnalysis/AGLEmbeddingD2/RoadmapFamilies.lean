@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.SeitzLTwoEight
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.CatalogSchreier
 public import CFSG.LocalAnalysis.AGLEmbedding.ThreeOrFiveDvd
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.ThreeStrong
+import CFSG.Shared.RankThree.PartOne.TCB.SchreierFinal
 
 public section
 

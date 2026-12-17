@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.H13.GoldschmidtM22CaseA3Inter
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -87,7 +89,7 @@ theorem inter_V0_le_zs {x : G} (hx : x ∈ V ⊓ D) (hx' : d₀⁻¹ * x * d₀ 
     apply not_normalizes_V0 C hd
     have hYeq : Y = V ⊓ D := Subgroup.eq_of_le_of_card_ge hYV0 (by rw [h8, C.card_V_inf_D])
     have hnorm : d₀ ∈ Subgroup.normalizer ((V ⊓ D : Subgroup G) : Set G) := by
-      refine mem_normalizer_of_conj_le fun v hv => ?_
+      refine StandardType.mem_normalizer_of_forall_conj_mem fun v hv => ?_
       have hvY : v ∈ Y := by rw [hYeq]; exact hv
       rw [hY] at hvY
       simpa [mem_conjSubgroup_iff] using hvY.2

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_4Aux
 public import CFSG.Quasithin.H13.U3S1348J
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -34,7 +36,7 @@ theorem s134_bar_ctx (S : A6.Setting134 G T L V) {Lp : Subgroup G} (P : S134Plus
   have hOn : H ≤ normalizer (O₁ : Set G) := hHL1.trans (normalizer_le_normalizer_pCoreOf 2 Lp)
   have hO₁O : O₁ ≤ pCoreOf 2 H := by
     have hO₁H : O₁ ≤ H := (pCoreOf_le 2 Lp).trans hLpH
-    exact CFSG.RankThreeEvenClassification.Helpers.normal_pSubgroup_le_pCoreOf 2 _ _ hO₁H
+    exact RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf 2 _ _ hO₁H
       ((normal_subgroupOf_iff_le_normalizer hO₁H).2 hOn) (pCoreOf_isPGroup 2 Lp)
   have hLpC : Lp ≤ centralizer (VH : Set G) :=
     hL1eq.le.trans ((oTwoRes_le _).trans inf_le_right)
@@ -52,7 +54,7 @@ theorem s134_bar_ctx (S : A6.Setting134 G T L V) {Lp : Subgroup G} (P : S134Plus
   have hHN : H ≤ normalizer (VH : Set G) := hred.2.1
   have hCn : H ≤ normalizer ((H ⊓ centralizer (VH : Set G) : Subgroup G) : Set G) :=
     fun h hh => mem_normalizer_inf_of (le_normalizer hh)
-      (mem_normalizer_centralizer_of_mem (hHN hh))
+      (mem_normalizer_centralizer_of_mem_normalizer (hHN hh))
   have hH₁n : H ≤ normalizer (H₁ : Set G) := le_normalizer_centralizerMod hOn le_normalizer hHL1
   have hRH : r1Of T L V ≤ H := (r1Of_le_T T L V).trans hTH
   have hsylC : IsSylowTwoOf (pCoreOf 2 H) ((H ⊓ centralizer (VH : Set G)) ⊓ H₁) := by
@@ -106,7 +108,7 @@ theorem s134_bar_ctx (S : A6.Setting134 G T L V) {Lp : Subgroup G} (P : S134Plus
       (fun g hg => le_normalizer_pCoreOf 2 H hg.1.1)
       ⟨⟨hzpow hx hy, hzpow hxC hy⟩, hzpow hxH₁ hy⟩ ⟨k, hyk⟩
   have hzL : z' ∈ Lp :=
-    hL1eq.ge (mem_oTwoRes_of_odd (mem_inf.2 ⟨hzpow hx hz', hzpow hxC hz'⟩) hm hzm)
+    hL1eq.ge (A6.mem_oTwoRes_of_odd (mem_inf.2 ⟨hzpow hx hz', hzpow hxC hz'⟩) hm hzm)
   obtain ⟨j, hj⟩ := hLpbar z' hzL
   refine ⟨j, ?_⟩
   rw [hxyz, mul_assoc]

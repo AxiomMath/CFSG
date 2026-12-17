@@ -2,6 +2,9 @@ module
 
 public import CFSG.CGT.PushingUpLit.ThmOne.AmbKSharp
 public import CFSG.CGT.PushingUpLit.BHS6.NestedModel
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,30 +16,6 @@ open CFSG.Open (IsElemAbelian)
 open scoped commutatorElement
 
 variable {Γ G : Type} [Group Γ] [Group G] {f : Γ →* G}
-
-theorem ThreeSix.map_inf_centralizer_eq_inf_centralizer_map (hf : Function.Injective f)
-    (A B : Subgroup Γ) : (A ⊓ Subgroup.centralizer (B : Set Γ)).map f =
-      A.map f ⊓ Subgroup.centralizer ((B.map f : Subgroup G) : Set G) := by
-  ext g
-  constructor
-  · rintro ⟨a, ha, rfl⟩
-    obtain ⟨haA, haC⟩ := Subgroup.mem_inf.mp ha
-    refine Subgroup.mem_inf.mpr ⟨⟨a, haA, rfl⟩, Subgroup.mem_centralizer_iff.mpr ?_⟩
-    rintro _ ⟨b, hb, rfl⟩
-    rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_iff.mp haC b hb]
-  · intro hg
-    obtain ⟨⟨a, haA, rfl⟩, hgC⟩ := Subgroup.mem_inf.mp hg
-    refine ⟨a, Subgroup.mem_inf.mpr ⟨haA, Subgroup.mem_centralizer_iff.mpr fun b hb => hf ?_⟩,
-      rfl⟩
-    rw [map_mul, map_mul]
-    exact Subgroup.mem_centralizer_iff.mp hgC (f b) ⟨b, hb, rfl⟩
-
-theorem ThreeSix.map_mem_centralizer_map {B : Subgroup Γ} {c : Γ}
-    (hc : c ∈ Subgroup.centralizer (B : Set Γ)) :
-    f c ∈ Subgroup.centralizer ((B.map f : Subgroup G) : Set G) := by
-  refine Subgroup.mem_centralizer_iff.mpr ?_
-  rintro _ ⟨b, hb, rfl⟩
-  rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_iff.mp hc b hb]
 
 theorem ThreeSix.isNatBy_map {S M : Type*} [Group S] [Group M] {act : S → M → M}
     (hf : Function.Injective f) {E W : Subgroup Γ} (h : IsNatBy act E W) :
@@ -50,13 +29,13 @@ theorem ThreeSix.isNatBy_map {S M : Type*} [Group S] [Group M] {act : S → M �
     obtain ⟨y, rfl⟩ := eE.surjective x
     rw [MonoidHom.mem_ker, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom,
       MulEquiv.symm_apply_apply, ← MonoidHom.mem_ker, hφk, Subgroup.mem_subgroupOf,
-      Subgroup.mem_subgroupOf, ← ThreeSix.map_inf_centralizer_eq_inf_centralizer_map hf]
+      Subgroup.mem_subgroupOf, ← map_inf_centralizer_subgroup hf]
     exact (Subgroup.mem_map_iff_mem hf).symm
   · ext x
     obtain ⟨y, rfl⟩ := eW.surjective x
     rw [MonoidHom.mem_ker, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom,
       MulEquiv.symm_apply_apply, ← MonoidHom.mem_ker, hψk, Subgroup.mem_subgroupOf,
-      Subgroup.mem_subgroupOf, ← ThreeSix.map_inf_centralizer_eq_inf_centralizer_map hf]
+      Subgroup.mem_subgroupOf, ← map_inf_centralizer_subgroup hf]
     exact (Subgroup.mem_map_iff_mem hf).symm
   · intro e w hw
     obtain ⟨e₀, rfl⟩ := eE.surjective e
@@ -83,52 +62,39 @@ theorem ThreeSix.isElemAbelian_of_map_of_injective (hf : Function.Injective f) {
   · rw [map_pow, map_one]
     exact h2 _ ⟨x, hx, rfl⟩
 
-theorem ThreeSix.map_mem_normalizer_map_iff (hf : Function.Injective f) (V : Subgroup Γ) (a : Γ) :
-    f a ∈ Subgroup.normalizer ((V.map f : Subgroup G) : Set G) ↔
-      a ∈ Subgroup.normalizer (V : Set Γ) := by
-  have h := Subgroup.comap_normalizer_eq_of_le_range (Subgroup.map_le_range f V)
-  rw [Subgroup.comap_map_eq_self_of_injective hf] at h
-  rw [← h]
-  exact Subgroup.mem_comap.symm
-
-theorem ThreeSix.coe_conjAct_apply_eq {Λ : Type} [Group Λ] (W : Subgroup Λ)
-    (g : ↥(Subgroup.normalizer (W : Set Λ))) (w : ↥W) :
-    ((conjAct W g w : ↥W) : Λ) = g * w * (g : Λ)⁻¹ :=
-  CFSG.Quasithin.AutOn.coe_conjAct_apply W g w
-
 theorem ThreeSix.autOn_map (hf : Function.Injective f) (A V : Subgroup Γ) :
     autOn (A.map f) (V.map f) =
       (autOn A V).map (MulAut.congr (V.equivMapOfInjective f hf)).toMonoidHom := by
   have hconj : ∀ (a : Γ) (ha : a ∈ Subgroup.normalizer (V : Set Γ)),
-      conjAct (V.map f) ⟨f a, (ThreeSix.map_mem_normalizer_map_iff hf V a).mpr ha⟩ =
+      conjAct (V.map f) ⟨f a, (map_mem_normalizer_map_iff hf V a).mpr ha⟩ =
         MulAut.congr (V.equivMapOfInjective f hf) (conjAct V ⟨a, ha⟩) := by
     intro a ha
     refine MulEquiv.ext fun w => ?_
     obtain ⟨v, rfl⟩ := (V.equivMapOfInjective f hf).surjective w
-    rw [congr_apply_apply]
+    rw [mulAut_congr_apply_apply]
     apply Subtype.ext
-    rw [ThreeSix.coe_conjAct_apply_eq, Subgroup.coe_equivMapOfInjective_apply,
-      Subgroup.coe_equivMapOfInjective_apply, ThreeSix.coe_conjAct_apply_eq, map_mul, map_mul,
+    rw [H13.M22F.conjAct_apply_m22f, Subgroup.coe_equivMapOfInjective_apply,
+      Subgroup.coe_equivMapOfInjective_apply, H13.M22F.conjAct_apply_m22f, map_mul, map_mul,
       map_inv]
   ext φ
   constructor
   · rintro ⟨g, hg, rfl⟩
     obtain ⟨a, haA, hag⟩ := Subgroup.mem_subgroupOf.mp hg
     have ha : a ∈ Subgroup.normalizer (V : Set Γ) :=
-      (ThreeSix.map_mem_normalizer_map_iff hf V a).mp (hag ▸ g.2)
+      (map_mem_normalizer_map_iff hf V a).mp (hag ▸ g.2)
     refine ⟨conjAct V ⟨a, ha⟩, ⟨⟨a, ha⟩, Subgroup.mem_subgroupOf.mpr haA, rfl⟩, ?_⟩
     rw [MulEquiv.coe_toMonoidHom, ← hconj a ha]
     congr 1
     exact Subtype.ext hag
   · rintro ⟨_, ⟨⟨a, ha⟩, haA, rfl⟩, rfl⟩
-    exact ⟨⟨f a, (ThreeSix.map_mem_normalizer_map_iff hf V a).mpr ha⟩,
+    exact ⟨⟨f a, (map_mem_normalizer_map_iff hf V a).mpr ha⟩,
       Subgroup.mem_subgroupOf.mpr ⟨a, haA, rfl⟩, hconj a ha⟩
 
 theorem ThreeSix.natOmega_map (hf : Function.Injective f) {V : Subgroup Γ}
     (hV : IsElemAbelian 2 V) (hV' : IsElemAbelian 2 (V.map f)) {n : ℕ}
     {Xh : Subgroup (MulAut ↥V)} (h : NatOmega hV n Xh) :
     NatOmega hV' n (Xh.map (MulAut.congr (V.equivMapOfInjective f hf)).toMonoidHom) := by
-  have hc := @commV_map_congr ↥V ↥(V.map f) (commGroupOfElemAbelian hV)
+  have hc := @Quasithin.commV_map_congr_equiv ↥V ↥(V.map f) (commGroupOfElemAbelian hV)
     (commGroupOfElemAbelian hV') (V.equivMapOfInjective f hf) Xh
   rcases h with h | h
   · left
@@ -155,10 +121,10 @@ theorem ThreeSix.omegaFourOutcomeSharp_map (hf : Function.Injective f) {V Y X : 
     by rw [← Subgroup.map_commutator, h4], n, hn, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · rw [hXV]
     exact hnat.imp (ThreeSix.isNatBy_map hf) (ThreeSix.isNatBy_map hf)
-  · rw [hXV, ← ThreeSix.map_inf_centralizer_eq_inf_centralizer_map hf, hcap, Subgroup.map_bot]
-  · rw [hXV, ← ThreeSix.map_inf_centralizer_eq_inf_centralizer_map hf]
+  · rw [hXV, ← map_inf_centralizer_subgroup hf, hcap, Subgroup.map_bot]
+  · rw [hXV, ← map_inf_centralizer_subgroup hf]
     rintro _ ⟨x, hx, rfl⟩
-    exact ThreeSix.map_mem_centralizer_map (hcen hx)
+    exact map_mem_centralizer_map (hcen hx)
   · intro hsn
     apply hns
     have e1 : ((Y.map f).subgroupOf (X.map f)).comap

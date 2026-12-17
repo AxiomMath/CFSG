@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S14112
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -12,43 +13,7 @@ variable {G : Type} [Group G] [Finite G]
 
 section RankTwo
 
-private theorem s14118_card_mulAut_le_six {V : Type*} [Group V] [Finite V]
-    (hV : Nat.card V = 4) : Nat.card (MulAut V) ≤ 6 ∧ Finite (MulAut V) := by
-  classical
-  let f : MulAut V → Equiv.Perm {v : V // v ≠ 1} := fun a =>
-    Equiv.Perm.subtypePerm a.toEquiv (by intro v; simp)
-  have hf : Function.Injective f := by
-    intro a b hab
-    ext v
-    by_cases hv : v = 1
-    · simp [hv]
-    · exact congrArg Subtype.val (DFunLike.congr_fun hab ⟨v, hv⟩)
-  have : Fintype V := Fintype.ofFinite V
-  have hthree : Nat.card {v : V // v ≠ 1} = 3 := by
-    rw [Nat.card_eq_fintype_card, Fintype.card_subtype_compl]
-    have hone : Fintype.card {v : V // v = 1} = 1 := by simp
-    rw [hone, ← Nat.card_eq_fintype_card, hV]
-  refine ⟨?_, Finite.of_injective f hf⟩
-  calc Nat.card (MulAut V) ≤ Nat.card (Equiv.Perm {v : V // v ≠ 1}) :=
-        Nat.card_le_card_of_injective f hf
-    _ = 6 := by rw [Nat.card_perm, hthree]; rfl
-
-omit [Finite G] in
-private theorem s14118_conjAct_coe (V : Subgroup G) (g : Subgroup.normalizer (V : Set G))
-    (x : V) : ((conjAct V g x : V) : G) = g * x * (g : G)⁻¹ :=
-  CFSG.Quasithin.AutOn.coe_conjAct_apply V g x
-
-omit [Finite G] in
-private theorem s14118_conjAct_eq_one_iff {V : Subgroup G} {g : Subgroup.normalizer (V : Set G)} :
-    conjAct V g = 1 ↔ (g : G) ∈ Subgroup.centralizer (V : Set G) :=
-  CFSG.Quasithin.AutOn.conjAct_eq_one_iff g
-
-omit [Finite G] in
-theorem quasithinOmegaOneCenter_le_center (T : Subgroup G) :
-    quasithinOmegaOneCenter T ≤ T ⊓ Subgroup.centralizer (T : Set G) :=
-  (Subgroup.closure_le _).mpr fun _ hz => hz.1
-
-private theorem s14118_isTwoReducedIn {T Mc M : Subgroup G} (h : quasithinQTFE14Cat G T Mc)
+public theorem s14118_isTwoReducedIn {T Mc M : Subgroup G} (h : quasithinQTFE14Cat G T Mc)
     (hM : InM T M) : IsTwoReducedIn M (VZ T M) ∧ VZ T M ≤ T := by
   obtain ⟨S, hS⟩ := h.exists_sylow
   have hSM : (S : Subgroup G) ≤ M := hS ▸ hM.2
@@ -71,7 +36,7 @@ theorem eq_mc_of_le_centralizer_VZ {T Mc M : Subgroup G} (h : quasithinQTFE14Cat
     exact ((Subgroup.mem_centralizer_iff.mp (hTV ht)) v hv).symm
   have hVeq : VZ T M = quasithinOmegaOneCenter T := le_antisymm hVZ (le_conjClosure _ _)
   have hZ2 : IsPGroup 2 (quasithinOmegaOneCenter T) :=
-    h.sylow.1.to_le ((quasithinOmegaOneCenter_le_center T).trans inf_le_left)
+    h.sylow.1.to_le ((SzF53B2.B2Base.zb_le_S T).trans inf_le_left)
   have hMN : M ≤ Subgroup.normalizer (quasithinOmegaOneCenter T : Set G) := hVeq ▸ hVred.2.1
   have hNM : Subgroup.normalizer (quasithinOmegaOneCenter T : Set G) = M :=
     hM.1.2 _ ⟨_, h.omegaOneCenter_ne_bot, hZ2, rfl⟩ hMN
@@ -84,8 +49,8 @@ theorem autOn_eq_top_of_card_VZ_eq_four {T Mc M : Subgroup G} (h : quasithinQTFE
   obtain ⟨hVred, -⟩ := s14118_isTwoReducedIn h hM
   have hnot : ¬ T ≤ Subgroup.centralizer (VZ T M : Set G) := fun hTV =>
     hne (eq_mc_of_le_centralizer_VZ h hM hTV)
-  obtain ⟨hcard6, hfin⟩ := s14118_card_mulAut_le_six h4
-  obtain ⟨t, htT, htC⟩ := IsConcreteLE.not_le_iff_exists.mp hnot
+  obtain ⟨hcard6, hfin⟩ := card_mulAut_le_six_of_card_four h4
+  obtain ⟨t, htT, htC⟩ := not_le_iff_exists_mem_notMem.mp hnot
   have htN : t ∈ Subgroup.normalizer (VZ T M : Set G) := hVred.2.1 (hM.2 htT)
   have ha : conjAct (VZ T M) ⟨t, htN⟩ ∈ autOn M (VZ T M) :=
     ⟨⟨t, htN⟩, Subgroup.mem_subgroupOf.mpr (hM.2 htT), rfl⟩
@@ -146,7 +111,7 @@ theorem card_omegaOneCenter_eq_two_of_card_VZ_eq_four {T Mc M : Subgroup G}
   have hnot : ¬ T ≤ Subgroup.centralizer (VZ T M : Set G) := fun hTV =>
     hne (eq_mc_of_le_centralizer_VZ h hM hTV)
   have hZW : quasithinOmegaOneCenter T ≤ VZ T M ⊓ Subgroup.centralizer (T : Set G) :=
-    le_inf (le_conjClosure _ _) ((quasithinOmegaOneCenter_le_center T).trans inf_le_right)
+    le_inf (le_conjClosure _ _) ((SzF53B2.B2Base.zb_le_S T).trans inf_le_right)
   have hWne : VZ T M ⊓ Subgroup.centralizer (T : Set G) ≠ VZ T M := by
     intro hWV
     apply hnot
@@ -172,7 +137,7 @@ theorem ordLE_mc_of_card_two {T Mc M : Subgroup G} (h : quasithinQTFE14Cat G T M
   obtain ⟨C₂, hC⟩ := h11
   have hC₂p : IsPGroup 2 C₂ := h.sylow.1.to_le (hC.2.1.trans inf_le_left)
   obtain ⟨Mf, hMf, hNMf⟩ :=
-    exists_maxTwoLocal_ge (L := Subgroup.normalizer (C₂ : Set G)) ⟨C₂, hC.1, hC₂p, rfl⟩
+    H13.NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal (L := Subgroup.normalizer (C₂ : Set G)) ⟨C₂, hC.1, hC₂p, rfl⟩
   have hMfIs : IsMf T Mc Mf := isMf_of_lemma14111Concl h hC hMf hNMf
   have hMfeq : Mf = M := hM.1.2 Mf hMfIs.1.1 (hMfIs.2.2 M hM.1.1 hM.2.1)
   rcases hC.2.2.2 Mc h.inM_mc with hfac | ⟨-, hlt⟩
@@ -246,3 +211,17 @@ theorem stageRankTwoHyp1421_of_stageLemma14111 (h11 : StageLemma14111) :
       two_maximal := ⟨Mc, h.inM_mc, hne.symm⟩ }
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.Setting1422
+open CFSG.Open
+variable {G : Type} [Group G] [Finite G] {T : Subgroup G}
+
+omit [Finite G] in
+public theorem _root_.CFSG.Quasithin.H13.U3.s1347_Z_comm {a b : G} (ha : a ∈ quasithinOmegaOneCenter T)
+    (hb : b ∈ quasithinOmegaOneCenter T) : a * b = b * a :=
+  (Subgroup.mem_centralizer_iff.mp (SzF53B2.B2Base.zb_le_S T ha).2 b
+    (SzF53B2.B2Base.zb_le_S T hb).1).symm
+
+end CFSG.Quasithin.Setting1422

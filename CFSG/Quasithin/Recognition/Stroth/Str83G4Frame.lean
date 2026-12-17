@@ -228,3 +228,41 @@ theorem str83G4Data_nonempty {L1 L2 S : Subgroup G} {a : ℕ}
 end CFSG.Quasithin.Stroth
 
 end
+
+namespace CFSG.Quasithin.Stroth
+open CFSG.Open
+open CFSG.Quasithin
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+public theorem str83G4_sup_left_eq_sup_q1
+    {L1 L2 S : Subgroup G} {a : ℕ} (hfr : Str83G4Frame L1 L2 S a) :
+    L1 ⊔ S = L1 ⊔ Q1 L1 L2 S := by
+  obtain ⟨hF, hB, ha, ⟨e⟩, -, -⟩ := hfr
+  have hS1 : S = (S ⊓ L1) ⊔ Q1 L1 L2 S :=
+    eq_sup_pCoreOf_of_bender_left hF.1 hB (Or.inl ⟨a, ha, ⟨e⟩⟩)
+  have h1 : L1 ⊔ S = L1 ⊔ ((S ⊓ L1) ⊔ Q1 L1 L2 S) := congrArg (fun X => L1 ⊔ X) hS1
+  rw [h1, ← sup_assoc, show L1 ⊔ (S ⊓ L1) = L1 from sup_eq_left.mpr inf_le_right]
+
+end CFSG.Quasithin.Stroth
+
+namespace CFSG.Quasithin.Stroth
+open CFSG.Open
+open CFSG.Quasithin
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+public theorem str83G4_sup_le_centralizer_z1
+    {L1 L2 S : Subgroup G} {a : ℕ} (hfr : Str83G4Frame L1 L2 S a) :
+    L1 ⊔ S ≤ Subgroup.centralizer (Z1 L1 L2 S : Set G) := by
+  obtain ⟨hF, hB, ha, hSz, hL2, hZI⟩ := hfr
+  obtain ⟨hZ1eq, -⟩ := str83_caseI_basics hF hB ha hSz hL2 hZI
+  refine sup_le (le_sup_left.trans hZI) ?_
+  rw [hZ1eq]
+  intro s hs
+  rw [Subgroup.mem_centralizer_iff]
+  intro z hz
+  exact (Subgroup.mem_centralizer_iff.mp
+    (A4.centerOf_le_centralizer S (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le S hz)) s hs).symm
+
+end CFSG.Quasithin.Stroth

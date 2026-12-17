@@ -9,6 +9,10 @@ public import CFSG.ClassicalInvolution.Q3.Sec13PerpEndModel
 public import CFSG.ClassicalInvolution.Q3.Sec13PerpStar
 public import CFSG.ClassicalInvolution.Q3.TL3T35
 public import CFSG.ClassicalInvolution.Q3.TL3T38
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Data.Finset.Card
+import CFSG.Mathlib.GroupTheory.Perm.ClosureSwap
+import CFSG.Shared.ClassicalInvolution.Q3.TL3T10
 
 public section
 
@@ -226,68 +230,12 @@ private theorem endU_permBar_eq_one_of_two_normal {X : Type} [Group X] (φ : X �
   exact endU_eq_one_of_centralizes_alt (P n) hcent
 
 
-omit [Finite G] in
-private theorem endU_mem_RSet (h2 : ∀ J ∈ Ω, IsPGroup 2 ↥J) {R : Subgroup G} (hR : R ∈ Ω) :
-    R ∈ RSet Ω :=
-  mem_RSet_iff.mpr ⟨R, hR, le_rfl, h2 R hR, fun _R' hR'R _ hle => le_antisymm hR'R hle⟩
-
-private theorem endU_commutes_of_two_group (hΩ : HypOmegaGen Ω) (h2 : ∀ J ∈ Ω, IsPGroup 2 ↥J)
-    {T : Subgroup G} (hT : IsPGroup 2 ↥T) {R R' : Subgroup G} (hR : R ∈ Ω) (hR' : R' ∈ Ω)
-    (hRT : R ≤ T) (hR'T : R' ≤ T) (hne : R ≠ R') : Commutes R R' := by
-  obtain ⟨S, hS⟩ := hT.exists_le_sylow
-  exact Q3CP.l67Gen G Ω hΩ S R (endU_mem_RSet h2 hR) R' (endU_mem_RSet h2 hR')
-    (hRT.trans hS) (hR'T.trans hS) hne
-
-omit [Finite G] in
-private theorem endU_comm_symm {A B : Subgroup G} (h : Commutes A B) : Commutes B A :=
-  fun x hx y hy => (h y hy x hx).symm
-
-omit [Finite G] in
-private theorem endU_conj_fix {M : Subgroup G} {x : G} (hc : ∀ a ∈ M, a * x = x * a) :
-    conjSub x M = M := by
-  ext m
-  rw [mem_conjSub_iff]
-  constructor
-  · intro hm
-    have hcm := hc _ hm
-    have h3 : x⁻¹ * m * x = m := by
-      calc x⁻¹ * m * x = (x⁻¹ * m * x * x) * x⁻¹ := by group
-        _ = (x * (x⁻¹ * m * x)) * x⁻¹ := by rw [hcm]
-        _ = m := by group
-    rw [h3] at hm
-    exact hm
-  · intro hm
-    have hmx := hc m hm
-    have h3 : x⁻¹ * m * x = m := by
-      calc x⁻¹ * m * x = x⁻¹ * (m * x) := by group
-        _ = x⁻¹ * (x * m) := by rw [hmx]
-        _ = m := by group
-    rw [h3]
-    exact hm
-
-private theorem endU_omegaNbr_of_comm (h2 : ∀ J ∈ Ω, IsPGroup 2 ↥J) (hΩ : HypOmegaGen Ω)
-    {M X : Subgroup G} (hX : X ∈ Ω) (hne : X ≠ M) (hc : Commutes M X) :
-    X ∈ omegaNbr Ω M := by
-  refine (TC.mem_omegaNbr_iff hΩ h2).mpr ⟨hX, hne, ?_⟩
-  intro x hx
-  rw [mem_normalizer_iff_conjSub_eq]
-  exact endU_conj_fix (fun a ha => hc a ha x hx)
-
-private theorem endU_comm_of_omegaNbr (h2 : ∀ J ∈ Ω, IsPGroup 2 ↥J) (hΩ : HypOmegaGen Ω)
-    {M X : Subgroup G} (hM : M ∈ Ω) (hX : X ∈ omegaNbr Ω M) : Commutes M X :=
-  TC.Thin.comm_of_mem_omegaNbr hΩ h2 hM hX
-
 private theorem endU_mem_kperp_of_comm (h2 : ∀ J ∈ Ω, IsPGroup 2 ↥J) (hΩ : HypOmegaGen Ω)
     {M X : Subgroup G} (_hM : M ∈ Ω) (hX : X ∈ Ω) (hc : Commutes M X) : X ∈ KPerp Ω M := by
   by_cases hXM : X = M
   · rw [hXM]
     exact Set.mem_insert _ _
-  · exact Set.mem_insert_of_mem _ (endU_omegaNbr_of_comm h2 hΩ hX hXM hc)
-
-omit [Finite G] in
-private theorem endU_dComp_of_omegaNbr {M X : Subgroup G} (hX : X ∈ omegaNbr Ω M) :
-    X ∈ dComp Ω M :=
-  Relation.ReflTransGen.single ⟨hX.1, Or.inl hX⟩
+  · exact Set.mem_insert_of_mem _ (pc_omegaNbr_of_comm h2 hΩ hX hXM hc)
 
 omit [Finite G] in
 private theorem endU_mem_Omega_of_dComp {K X : Subgroup G} (hX : X ∈ dComp Ω K) (hne : X ≠ K) :
@@ -296,54 +244,9 @@ private theorem endU_mem_Omega_of_dComp {K X : Subgroup G} (hX : X ∈ dComp Ω 
   · exact absurd h hne
   · exact hY.1
 
-omit [Finite G] in
-private theorem endU_dComp_eq {K L : Subgroup G} (hK : K ∈ Ω) (hL : L ∈ dComp Ω K) :
-    dComp Ω L = dComp Ω K := by
-  ext J
-  constructor
-  · intro hJ
-    exact Relation.ReflTransGen.trans hL hJ
-  · intro hJ
-    exact Relation.ReflTransGen.trans (reflTransGen_dAdj_symm hK hL) hJ
-
 section AELayer
 
 variable {P : Set (Subgroup G)} (I : AEIdent P 5)
-
-private theorem endU_not_disjoint {α β : Finset (Fin 5)} (hα : α.card = 4) (hβ : β.card = 4) :
-    ¬ Disjoint α β := by
-  intro hd
-  have h1 := Finset.card_union_of_disjoint hd
-  have h2 := Finset.card_le_univ (α ∪ β)
-  simp only [Fintype.card_fin] at h2
-  omega
-
-omit [Finite G] in
-private theorem endU_same_set {L L' : Subgroup G} (hL : L ∈ P) (hL' : L' ∈ P)
-    {α β : Finset (Fin 5)} {hα : α.card = 4} {hβ : β.card = 4} {b c : Bool}
-    (hlab : (L.subgroupOf (pSpan P)).map I.φ = AE.memBar α hα b)
-    (hlab' : (L'.subgroupOf (pSpan P)).map I.φ = AE.memBar β hβ c)
-    (hc : Commutes L L') : α = β := by
-  by_contra hne
-  apply endU_not_disjoint hα hβ
-  refine AE.disjoint_of_zBar_comm (h := hα) (h' := hβ) hne (c := c) fun y hy => ?_
-  have hz : AE.zBar α hα ∈ (L.subgroupOf (pSpan P)).map I.φ := by
-    rw [hlab]
-    exact AE.zBar_mem_memBar α hα b
-  have hy' : y ∈ (L'.subgroupOf (pSpan P)).map I.φ := by
-    rw [hlab']
-    exact hy
-  obtain ⟨l, hl, hlz⟩ := I.exists_of_mem_map hL hz
-  obtain ⟨l', hl', hly⟩ := I.exists_of_mem_map hL' hy'
-  rw [← hlz, ← hly, ← map_mul, ← map_mul]
-  congr 1
-  exact Subtype.ext (hc l hl l' hl')
-
-private theorem endU_memBar_ne (α : Finset (Fin 5)) (hα : α.card = 4) (b : Bool) :
-    AE.memBar α hα b ≠ AE.memBar α hα (!b) := by
-  cases b
-  · exact fun h => AE.memBar_true_ne_false (by norm_num) α hα h.symm
-  · exact AE.memBar_true_ne_false (by norm_num) α hα
 
 private theorem endU_twin_comm (hΩ : HypOmegaGen Ω) (h2 : ∀ J ∈ Ω, IsPGroup 2 ↥J)
     (hPΩ : ∀ L ∈ P, L ∈ Ω) (hk : IsPGroup 2 ↥I.φ.ker)
@@ -388,8 +291,8 @@ private theorem endU_twin_comm (hΩ : HypOmegaGen Ω) (h2 : ∀ J ∈ Ω, IsPGro
     exact hX2 hm
   have hne : L ≠ L' := by
     rintro rfl
-    exact endU_memBar_ne α hα b (hlab.symm.trans hlab')
-  exact endU_commutes_of_two_group hΩ h2 hT (hPΩ L hL) (hPΩ L' hL') hLT hL'T hne
+    exact pc_memBar_ne α hα b (hlab.symm.trans hlab')
+  exact pc_commutes_of_two_group hΩ h2 hT (hPΩ L hL) (hPΩ L' hL') hLT hL'T hne
 
 private theorem endU_eq_of_map_eq (hI : I.φ.ker = ⊥) (h8 : ∀ L ∈ P, Nat.card L = 8)
     {L L' : Subgroup G} (hL : L ∈ P) (hL' : L' ∈ P)
@@ -408,11 +311,6 @@ private theorem endU_eq_of_map_eq (hI : I.φ.ker = ⊥) (h8 : ∀ L ∈ P, Nat.c
 
 end AELayer
 
-omit [Finite G] in
-private theorem endU_isSylow2_self (h2 : ∀ J ∈ Ω, IsPGroup 2 ↥J) {K : Subgroup G}
-    (hK : K ∈ Ω) : IsSylow2In K K :=
-  ⟨le_rfl, h2 K hK, fun _ hVK _ hKV => le_antisymm hVK hKV⟩
-
 private def endU_repOf (h : EndHyp Ω) {W R : Subgroup G} (hR : R ∈ DSet Ω W) {r : G}
     (hr : r ∈ R) (hrW : r ∉ W) : Asc77.Thompson.Rep Ω W :=
   ⟨R, R, r, (h.mem_dSet_iff.mp hR).1, hR,
@@ -422,76 +320,6 @@ private noncomputable def endU_rep (h : EndHyp Ω) {W R : Subgroup G} (hW : W �
     (hR : R ∈ DSet Ω W) : Asc77.Thompson.Rep Ω W :=
   endU_repOf h hR (Q3CL.Thompson.exists_not_mem_of_mem_D h.thmD.hyp hW hR).choose_spec.1
     (Q3CL.Thompson.exists_not_mem_of_mem_D h.thmD.hyp hW hR).choose_spec.2
-
-omit [Finite G] in
-private theorem endU_mem_kperp_iff {R T : Subgroup G} :
-    T ∈ KPerp Ω R ↔ T = R ∨ T ∈ omegaNbr Ω R :=
-  Iff.rfl
-
-private theorem endU_ncard_eq (h : EndHyp Ω) {W : Subgroup G} (hW : W ∈ WSet Ω)
-    {R : Subgroup G} (hR : R ∈ DSet Ω W) (ρ : Asc77.Thompson.Rep Ω W) (hρ : ρ.K = R) :
-    (KPerp Ω R ∩ DSet Ω W).ncard =
-      (Star3T.cent (Thompson.muDelta Ω W) (MuTab.muTabElt ρ)).ncard := by
-  have hP : Q3CL.PartIHypG Ω := ⟨h.thmD.hyp, h.cls, h.thmD.aEmpty⟩
-  have hrep : ∀ T ∈ DSet Ω W, ∃ σ : Asc77.Thompson.Rep Ω W, σ.K = T :=
-    fun T hT => ⟨endU_rep h hW hT, rfl⟩
-  have : Nonempty (Asc77.Thompson.Rep Ω W) := ⟨ρ⟩
-  choose! rep hrep using hrep
-  obtain ⟨f, hf⟩ : ∃ f : Subgroup G → ↥(muGroup Ω W),
-      ∀ T, f T = MuTab.muTabElt (rep T) := ⟨_, fun _ => rfl⟩
-  have hRρ : MuTab.muTabElt (rep R) = MuTab.muTabElt ρ :=
-    (Q3T6.Mu.muTabElt_eq_iff hP hW _ _).mpr (by rw [hrep R hR, hρ])
-  have hfR : f R = MuTab.muTabElt ρ := by rw [hf, hRρ]
-  have hinj : Set.InjOn f (KPerp Ω R ∩ DSet Ω W) := by
-    intro T hT T' hT' hTT'
-    rw [hf, hf] at hTT'
-    have e := (Q3T6.Mu.muTabElt_eq_iff hP hW (rep T) (rep T')).mp hTT'
-    rw [hrep T hT.2, hrep T' hT'.2] at e
-    exact e
-  have himg : f '' (KPerp Ω R ∩ DSet Ω W) =
-      Star3T.cent (Thompson.muDelta Ω W) (MuTab.muTabElt ρ) := by
-    ext x
-    constructor
-    · rintro ⟨T, ⟨hTp, hTD⟩, rfl⟩
-      refine ⟨by rw [hf]; exact MuTab.muTabElt_mem (rep T), ?_⟩
-      rw [← hfR]
-      by_cases hTR : T = R
-      · rw [hTR]
-      · have hTn : T ∈ omegaNbr Ω R := (endU_mem_kperp_iff.mp hTp).resolve_left hTR
-        have hne : (rep R).K ≠ (rep T).K := by
-          rw [hrep R hR, hrep T hTD]
-          exact fun e => hTR e.symm
-        have hc : MuTab.muTabElt (rep R) * MuTab.muTabElt (rep T) =
-            MuTab.muTabElt (rep T) * MuTab.muTabElt (rep R) :=
-          (Q3T6.Mu.muTab_commute_iff hP hW (rep R) (rep T) hne).mpr
-            (by rw [hrep R hR, hrep T hTD]; exact hTn)
-        rw [hf, hf]
-        exact hc.symm
-    · rintro ⟨hxΔ, hx⟩
-      obtain ⟨σ, rfl⟩ := MuTab.exists_rep_of_mem_muDelta hxΔ
-      have hσD : σ.K ∈ DSet Ω W := by
-        have hRK : σ.R = σ.K :=
-          (σ.hRK.2.2 σ.K le_rfl (h.thmD.two σ.K σ.hK) σ.hRK.1).symm
-        rw [← hRK]
-        exact σ.hR
-      refine ⟨σ.K, ⟨?_, hσD⟩, ?_⟩
-      · by_cases hσR : σ.K = R
-        · exact endU_mem_kperp_iff.mpr (Or.inl hσR)
-        · refine endU_mem_kperp_iff.mpr (Or.inr ?_)
-          have hne : (rep R).K ≠ σ.K := by
-            rw [hrep R hR]
-            exact fun e => hσR e.symm
-          have hcomm : MuTab.muTabElt (rep R) * MuTab.muTabElt σ =
-              MuTab.muTabElt σ * MuTab.muTabElt (rep R) := by
-            rw [hRρ]
-            exact hx.symm
-          have := (Q3T6.Mu.muTab_commute_iff hP hW (rep R) σ hne).mp hcomm
-          rw [hrep R hR] at this
-          exact this
-      · rw [hf]
-        exact (Q3T6.Mu.muTabElt_eq_iff hP hW _ _).mpr (hrep σ.K hσD)
-  rw [← himg]
-  exact hinj.ncard_image.symm
 
 variable {K : Subgroup G} {P₁ P₂ : Set (Subgroup G)} {g : G}
 
@@ -518,17 +346,6 @@ private theorem endU_two_more {C : Set (Subgroup G)} {K Ks : Subgroup G} (hC : C
     exact hJ'mem.2 (by rw [e]; exact Set.mem_insert _ _)
   · intro e
     exact hJ'mem.2 (by rw [e]; exact Set.mem_insert_of_mem _ rfl)
-
-omit [Finite G] in
-private theorem endU_comm_identity {x a bb : G} (h : x * bb = bb * x) :
-    x * (a * bb) * x⁻¹ * (a * bb)⁻¹ = x * a * x⁻¹ * a⁻¹ := by
-  have hbx : bb * x⁻¹ = x⁻¹ * bb := by
-    calc bb * x⁻¹ = x⁻¹ * (x * bb) * x⁻¹ := by group
-      _ = x⁻¹ * (bb * x) * x⁻¹ := by rw [h]
-      _ = x⁻¹ * bb := by group
-  calc x * (a * bb) * x⁻¹ * (a * bb)⁻¹ = x * a * (bb * x⁻¹) * bb⁻¹ * a⁻¹ := by group
-    _ = x * a * (x⁻¹ * bb) * bb⁻¹ * a⁻¹ := by rw [hbx]
-    _ = x * a * x⁻¹ * a⁻¹ := by group
 
 omit [Finite G] in
 private theorem endU_comm_pSpan (c : CaseBSit Ω K P₁ P₂ g) {L : Subgroup G} (hL : L ∈ P₂)
@@ -655,7 +472,7 @@ private theorem endU_mem_P₂ (c : CaseBSit Ω K P₁ P₂ g) (I : AEIdent P₁ 
   rcases hJ with hJ | hJ
   · exfalso
     obtain ⟨β, hβ, c', hlabJ⟩ := I.label J hJ
-    obtain rfl := endU_same_set I c.hK hJ hlabK hlabJ hcomm
+    obtain rfl := pc_same_set I c.hK hJ hlabK hlabJ hcomm
     have hbc : c' = b ∨ c' = !b := by
       cases c' <;> cases b <;> simp
     rcases hbc with rfl | rfl
@@ -672,29 +489,6 @@ private theorem endU_not_mem_dComp_pair (h : EndHyp Ω) {W : Subgroup G} (hW : W
   have hn : ρ₂.K ∉ omegaNbr Ω ρ₁.K := fun hn =>
     hnc ((Q3T6.Mu.muTab_commute_iff hP hW ρ₁ ρ₂ hne).mpr hn)
   exact not_mem_dComp_of_omegaStar h ρ₁.hK hs hn
-
-private theorem endU_exists_noncomm_pair {M : Type} [Group M] {S : Set M}
-    (ψ : ↥(Subgroup.closure S) ≃* Equiv.Perm (Fin 4))
-    (hψ : ∀ (x : M) (hx : x ∈ Subgroup.closure S), x ∈ S ↔ (ψ ⟨x, hx⟩).IsSwap) :
-    ∃ x₁ ∈ S, ∃ x₂ ∈ S, x₁ * x₂ ≠ x₂ * x₁ := by
-  set p₁ := ψ.symm (Equiv.swap (0 : Fin 4) 1) with hp₁
-  set p₂ := ψ.symm (Equiv.swap (1 : Fin 4) 2) with hp₂
-  have e1 : ψ p₁ = Equiv.swap 0 1 := ψ.apply_symm_apply _
-  have e2 : ψ p₂ = Equiv.swap 1 2 := ψ.apply_symm_apply _
-  have hs₁ : (ψ ⟨(p₁ : M), p₁.2⟩).IsSwap := by
-    rw [show (⟨(p₁ : M), p₁.2⟩ : ↥(Subgroup.closure S)) = p₁ from rfl, e1]
-    exact ⟨0, 1, by decide, rfl⟩
-  have hs₂ : (ψ ⟨(p₂ : M), p₂.2⟩).IsSwap := by
-    rw [show (⟨(p₂ : M), p₂.2⟩ : ↥(Subgroup.closure S)) = p₂ from rfl, e2]
-    exact ⟨1, 2, by decide, rfl⟩
-  refine ⟨p₁, (hψ _ p₁.2).mpr hs₁, p₂, (hψ _ p₂.2).mpr hs₂, fun heq => ?_⟩
-  have hp : p₁ * p₂ = p₂ * p₁ := Subtype.ext heq
-  have h12 : (Equiv.swap (0 : Fin 4) 1) * Equiv.swap 1 2 ≠ Equiv.swap 1 2 * Equiv.swap 0 1 := by
-    decide
-  apply h12
-  have := congrArg ψ hp
-  rw [map_mul, map_mul, e1, e2] at this
-  exact this
 
 private theorem endU_exists_T (h : EndHyp Ω) {W K Ks : Subgroup G} (hW : W ∈ WSet Ω)
     (hKD : K ∈ DSet Ω W) (hKsD : Ks ∈ DSet Ω W) (hKs : Commutes K Ks) (hKKs : K ≠ Ks)
@@ -721,7 +515,7 @@ private theorem endU_exists_T (h : EndHyp Ω) {W K Ks : Subgroup G} (hW : W ∈ 
   obtain ⟨a, haΔ, hconn⟩ :=
     Q3CL.Wyl.exists_not_conn_at hP hW (h.not_dbarConnected hW) (MuTab.muTabElt ρK)
   have hk : (Star3T.cent (Thompson.muDelta Ω W) (MuTab.muTabElt ρK)).ncard = 4 := by
-    rw [← endU_ncard_eq h hW hKD ρK rfl]
+    rw [← perpD_ncard_eq h hW hKD ρK rfl]
     exact hcls
   have hcomm : Thompson.piG W ρK.r * Thompson.piG W ρKs.r =
       Thompson.piG W ρKs.r * Thompson.piG W ρK.r := by
@@ -756,7 +550,7 @@ private theorem endU_exists_T (h : EndHyp Ω) {W K Ks : Subgroup G} (hW : W ∈ 
   have hnd : ρ₂.K ∉ dComp Ω ρ₁.K := endU_not_mem_dComp_pair h hW hne12 hnc'
   by_cases hT₁ : ρ₁.K ∈ dComp Ω K
   · refine ⟨ρ₂.K, ρ₂.hK, hT₂C.2, fun hT₂ => hnd ?_⟩
-    rw [endU_dComp_eq hKΩ hT₁]
+    rw [T7A.dComp_eq_of_mem hKΩ hT₁]
     exact hT₂
   · exact ⟨ρ₁.K, ρ₁.hK, hT₁C.2, hT₁⟩
 
@@ -797,7 +591,7 @@ theorem exists_caseBU (c : CaseBSit Ω K P₁ P₂ g) (I : AEIdent P₁ 5) (hI :
   obtain ⟨Ks, hKsP, hlabKs⟩ := I.label_surj α hα (!b)
   have hKsK : Ks ≠ K := by
     rintro rfl
-    exact endU_memBar_ne α hα b (hlabK.symm.trans hlabKs)
+    exact pc_memBar_ne α hα b (hlabK.symm.trans hlabKs)
   have hKsΩ : Ks ∈ Ω := hP1Ω Ks hKsP
   obtain ⟨z', hz'⟩ := (hΩ.omega1 Ks hKsΩ).1
   have hzz' : z' = z := by
@@ -817,27 +611,27 @@ theorem exists_caseBU (c : CaseBSit Ω K P₁ P₂ g) (I : AEIdent P₁ 5) (hI :
   have hJ'D : J' ∈ DSet Ω W := hJ'C.2
   have hJΩ : J ∈ Ω := (hEnd.mem_dSet_iff.mp hJD).1
   have hJ'Ω : J' ∈ Ω := (hEnd.mem_dSet_iff.mp hJ'D).1
-  have hJω : J ∈ omegaNbr Ω K := (endU_mem_kperp_iff.mp hJC.1).resolve_left hJK
-  have hJ'ω : J' ∈ omegaNbr Ω K := (endU_mem_kperp_iff.mp hJ'C.1).resolve_left hJ'K
+  have hJω : J ∈ omegaNbr Ω K := (perpD_mem_KPerp_iff.mp hJC.1).resolve_left hJK
+  have hJ'ω : J' ∈ omegaNbr Ω K := (perpD_mem_KPerp_iff.mp hJ'C.1).resolve_left hJ'K
   have hJPP : J ∈ P₁ ∪ P₂ := by
     rw [← c.dcomp]
-    exact endU_dComp_of_omegaNbr hJω
+    exact T7A.mem_dComp_of_mem_omegaNbr hJω
   have hJ'PP : J' ∈ P₁ ∪ P₂ := by
     rw [← c.dcomp]
-    exact endU_dComp_of_omegaNbr hJ'ω
-  have cKJ : Commutes K J := endU_comm_of_omegaNbr h2 hΩ hKΩ hJω
-  have cKJ' : Commutes K J' := endU_comm_of_omegaNbr h2 hΩ hKΩ hJ'ω
+    exact T7A.mem_dComp_of_mem_omegaNbr hJ'ω
+  have cKJ : Commutes K J := pc_comm_of_omegaNbr h2 hΩ hKΩ hJω
+  have cKJ' : Commutes K J' := pc_comm_of_omegaNbr h2 hΩ hKΩ hJ'ω
   have hJP₂ : J ∈ P₂ := endU_mem_P₂ c I hI h8 hα hKsP hlabK hlabKs hJPP cKJ hJK hJKs
   have hJ'P₂ : J' ∈ P₂ := endU_mem_P₂ c I hI h8 hα hKsP hlabK hlabKs hJ'PP cKJ' hJ'K hJ'Ks
-  have cKsJ : Commutes Ks J := endU_comm_of_omegaNbr h2 hΩ hKsΩ
-    ((endU_mem_kperp_iff.mp (dSet_comm_trans hEnd hW hKsD hKD hJD
-      (endU_mem_kperp_of_comm h2 hΩ hKsΩ hKΩ (endU_comm_symm cKKs)) hJC.1)).resolve_left hJKs)
-  have cKsJ' : Commutes Ks J' := endU_comm_of_omegaNbr h2 hΩ hKsΩ
-    ((endU_mem_kperp_iff.mp (dSet_comm_trans hEnd hW hKsD hKD hJ'D
-      (endU_mem_kperp_of_comm h2 hΩ hKsΩ hKΩ (endU_comm_symm cKKs)) hJ'C.1)).resolve_left hJ'Ks)
-  have cJJ' : Commutes J J' := endU_comm_of_omegaNbr h2 hΩ hJΩ
-    ((endU_mem_kperp_iff.mp (dSet_comm_trans hEnd hW hJD hKD hJ'D
-      (endU_mem_kperp_of_comm h2 hΩ hJΩ hKΩ (endU_comm_symm cKJ)) hJ'C.1)).resolve_left
+  have cKsJ : Commutes Ks J := pc_comm_of_omegaNbr h2 hΩ hKsΩ
+    ((perpD_mem_KPerp_iff.mp (dSet_comm_trans hEnd hW hKsD hKD hJD
+      (endU_mem_kperp_of_comm h2 hΩ hKsΩ hKΩ (pc_comm_symm cKKs)) hJC.1)).resolve_left hJKs)
+  have cKsJ' : Commutes Ks J' := pc_comm_of_omegaNbr h2 hΩ hKsΩ
+    ((perpD_mem_KPerp_iff.mp (dSet_comm_trans hEnd hW hKsD hKD hJ'D
+      (endU_mem_kperp_of_comm h2 hΩ hKsΩ hKΩ (pc_comm_symm cKKs)) hJ'C.1)).resolve_left hJ'Ks)
+  have cJJ' : Commutes J J' := pc_comm_of_omegaNbr h2 hΩ hJΩ
+    ((perpD_mem_KPerp_iff.mp (dSet_comm_trans hEnd hW hJD hKD hJ'D
+      (endU_mem_kperp_of_comm h2 hΩ hJΩ hKΩ (pc_comm_symm cKJ)) hJ'C.1)).resolve_left
       (Ne.symm hJJ'))
   have hP : Q3CL.PartIHypG Ω := ⟨hΩ, hEnd.cls, hEnd.thmD.aEmpty⟩
   have c' : Q3CL.Thompson.Ctx Ω W := Q3CL.T8.ctxOf hP hW
@@ -856,11 +650,11 @@ theorem exists_caseBU (c : CaseBSit Ω K P₁ P₂ g) (I : AEIdent P₁ 5) (hI :
     fin_cases i <;> fin_cases j <;>
       first
       | exact absurd rfl hij
-      | exact cKKs | exact endU_comm_symm cKKs | exact cKJ | exact endU_comm_symm cKJ
-      | exact cKJ' | exact endU_comm_symm cKJ' | exact cKsJ | exact endU_comm_symm cKsJ
-      | exact cKsJ' | exact endU_comm_symm cKsJ' | exact cJJ' | exact endU_comm_symm cJJ'
+      | exact cKKs | exact pc_comm_symm cKKs | exact cKJ | exact pc_comm_symm cKJ
+      | exact cKJ' | exact pc_comm_symm cKJ' | exact cKsJ | exact pc_comm_symm cKsJ
+      | exact cKsJ' | exact pc_comm_symm cKsJ' | exact cJJ' | exact pc_comm_symm cJJ'
   have hnbr : ∀ i j : Fin 4, i ≠ j → (ρs j).K ∈ omegaNbr Ω (ρs i).K := fun i j hij =>
-    endU_omegaNbr_of_comm h2 hΩ (ρs j).hK (hdist j i (Ne.symm hij)) (hcomm4 i j hij)
+    pc_omegaNbr_of_comm h2 hΩ (ρs j).hK (hdist j i (Ne.symm hij)) (hcomm4 i j hij)
   obtain ⟨σ, t, gg, hσt, -, hgg, htg⟩ :=
     Q3CL.Thompson.Ctx.exists_relation c' hEnd.cls (hEnd.not_dbarConnected hW) ρs hdist hnbr
   have hg0 : gg 0 ∈ K ⊓ W := (hgg 0).1

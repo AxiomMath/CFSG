@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsFieldCent
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsHarrisModel
 public import CFSG.Walter.PSL2Facts.Odd
 import CFSG.Dihedral.GorensteinWalter.PGL2SquareRange
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public noncomputable section
 
@@ -17,14 +18,6 @@ omit [Finite F] in
 theorem sq_mem_psl2Range (g : PGL2 F) :
     g ^ 2 ∈ (Matrix.ProjectiveSpecialLinearGroup.toPGL (n := Fin 2) (R := F)).range :=
   CFSG.GorensteinWalter.pgl2_sq_mem_psl2Range g
-
-theorem index_psl2Range (hodd : IsOddPrimePower (Nat.card F)) :
-    (Matrix.ProjectiveSpecialLinearGroup.toPGL (n := Fin 2) (R := F)).range.index = 2 := by
-  have h := (Matrix.ProjectiveSpecialLinearGroup.toPGL (n := Fin 2) (R := F)).range.card_mul_index
-  rw [← Nat.card_congr (MonoidHom.ofInjective
-      Matrix.ProjectiveSpecialLinearGroup.toPGL_injective).toEquiv,
-    pgl2_card_eq_two_mul hodd, mul_comm] at h
-  exact Nat.eq_of_mul_eq_mul_right Nat.card_pos h
 
 theorem eq_one_or_eq_of_sq_eq_one_cyclic {G : Type*} [Group G] [Finite G] [IsCyclic G]
     {s y : G} (hs : s ^ 2 = 1) (hs1 : s ≠ 1) (hy : y ^ 2 = 1) : y = 1 ∨ y = s := by
@@ -51,7 +44,7 @@ theorem psl2_fix_outer_involution (hodd : IsOddPrimePower (Nat.card F))
       DihedralGroup ((Nat.card F + 1) / 2)) := by
   classical
   set L := (Matrix.ProjectiveSpecialLinearGroup.toPGL (n := Fin 2) (R := F)).range with hLdef
-  have hL2 : L.index = 2 := index_psl2Range hodd
+  have hL2 : L.index = 2 := GH72.pgl2_index_range_toPGL hodd
   have : L.Normal := Subgroup.normal_of_index_eq_two hL2
   have hFodd : Odd (Nat.card F) := by
     obtain ⟨p, n, -, hpodd, -, hc⟩ := hodd

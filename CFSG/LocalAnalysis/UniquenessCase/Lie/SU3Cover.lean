@@ -16,7 +16,6 @@ public import CFSG.CharacterTheory.Semidihedral.Principal.LargePrimeTorusSylowCe
 public import CFSG.CharacterTheory.Semidihedral.Principal.PrimeTorusBlockAlignment
 public import CFSG.CharacterTheory.Wreathed.FourPointInvolutionHexagon
 public import CFSG.CharacterTheory.Wreathed.OrderThirtyTwoWreathFusion
-public import CFSG.ClassicalGroups
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.ShortRoot
 public import CFSG.Combinatorics.AperiodicCentralInvolution
 public import CFSG.Combinatorics.AperiodicFiveOfSix
@@ -47,7 +46,6 @@ public import CFSG.LocalAnalysis.SectionRank.QTK.OddOrth
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S20b
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S21a
 public import CFSG.Mathlib.LinearAlgebra.BilinForm.Determinant
-public import CFSG.Permutation.UnitaryThreeRecognition.Model
 public import CFSG.RankThree.CentralLiftSO.SplitTorusWeyl
 public import CFSG.RankThree.OddKernel.CompleteRankComparison
 public import CFSG.RankThree.PartOne.KF.ClsPSL
@@ -64,6 +62,11 @@ public import CFSG.RankThree.PartOne.S9.Sylow.ExclusionBasic
 public import CFSG.Sporadic.Recognition.JankoWongPSLNine
 public import CFSG.Sporadic.Schreier.J4SProfileNode
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2NormalizedRootSylowCount
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -74,22 +77,6 @@ open CFSG.Open CFSG.LieType.Universal.Unitary CFSG.LieType.BorelTits Subgroup
 section Push
 
 variable {S X : Type} [Group S] [Group X]
-
-theorem uc22pwsu3_map_normalizer_le (α : S →* X) (U : Subgroup S) :
-    (normalizer (U : Set S)).map α ≤ normalizer ((U.map α : Subgroup X) : Set X) := by
-  rintro _ ⟨s, hs, rfl⟩
-  rw [mem_normalizer_iff]
-  have hs' := mem_normalizer_iff.1 hs
-  have hsi := mem_normalizer_iff.1 (inv_mem hs)
-  intro x
-  constructor
-  · rintro ⟨u, hu, rfl⟩
-    exact ⟨s * u * s⁻¹, (hs' u).1 hu, by simp⟩
-  · rintro ⟨u', hu', hx⟩
-    refine ⟨s⁻¹ * u' * s, ?_, ?_⟩
-    · simpa using (hsi u').1 hu'
-    · rw [map_mul, map_mul, map_inv, hx]
-      group
 
 theorem uc22pwsu3_lift_pow {α : S →* X} {N M : ℕ} (hNM : Nat.Coprime N M)
     (hker : ∀ x ∈ α.ker, x ^ M = 1) {T : Subgroup S} {t' : X} (ht' : t' ∈ T.map α)
@@ -206,7 +193,7 @@ theorem uc22pwr1_datum_push [Finite S] {n : ℕ} (hn : 1 ≤ n) {α : S →* X}
     exact (sup_le_sup (uc22pwsu3_map_normalizer_le α U) le_rfl) this
   · intro ψ hψ
     obtain ⟨ψ', hψ'⟩ := hlift ψ
-    have hpres := uc22pwsu3_lift_preserves (uc22pwsu3_odd_two_pow_add_one hn) hker hcent hU hψ' hψ
+    have hpres := uc22pwsu3_lift_preserves (odd_two_pow_add_one_of_pos hn) hker hcent hU hψ' hψ
     obtain ⟨i, hi⟩ := hfrob ψ' hpres
     refine ⟨i, fun t' ht' ht'N => ?_⟩
     obtain ⟨t, htT, rfl, htN⟩ := hlt t' ht' ht'N
@@ -331,7 +318,7 @@ theorem uc22pwr1_concl_of_isSU3G
       uc22pwlie_Gal (U : Subgroup X) E ψ := by
   obtain ⟨-, hU3⟩ := hSU
   obtain ⟨-, K, hKf, hKfin, hK, ⟨e₁⟩⟩ := CFSG.Blueprint.LieModel.statedClassicalModel hU3 (by decide)
-  have : CharP K 2 := uc22pwlie_charP_two (n := 2 * n) (by rw [hK, ← pow_mul, mul_comm])
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 2 * n) (by rw [hK, ← pow_mul, mul_comm])
   have hn1 : 1 ≤ n := by omega
   obtain ⟨α, hα, hαc, hαk⟩ := uc22pwsu3_exists_cover hn hK hq e₁
   have hU₀ := uc22pwsu3X_isPGroup hK

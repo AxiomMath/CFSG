@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.Q3.ONanTA3SmallU33
 public import CFSG.GH74.KGroups.Generic6
 public import CFSG.ClassicalInvolution.Q3.TL4ExitDichA
 public import Certificates.Certificate55111
+import Certificates.Kernel.Misc.KGroups.U33Valid
 
 public section
 
@@ -23,7 +24,7 @@ theorem concl163Syl_u3_three {X : Type} [Group X] [Finite X] {R : Subgroup X} {S
   obtain ⟨e⟩ := U33.equiv_of_lieModel hL
   obtain ⟨M, hMP, hMA⟩ := U33.autModel e
   have hPA : M.P ≤ M.A := by
-    rw [hMP, hMA, QP_closure, u33_QA_closure]
+    rw [hMP, hMA, QP_closure, CFSG.GH74.KGroups.U33.QA_closure]
     exact Subgroup.closure_mono fun x hx => by
       rcases hx with rfl | rfl
       · exact Or.inl rfl
@@ -35,7 +36,7 @@ theorem concl163Syl_u3_three {X : Type} [Group X] [Finite X] {R : Subgroup X} {S
     show (M.Φ (MulAut.conjNormal n) : Equiv.Perm (Fin 28)) = _
     rw [show (MulAut.conjNormal n : MulAut N) = MulAut.conj ⟨n, hn⟩ from
       MulAut.conjNormal_val (h := ⟨n, hn⟩)]
-    exact autModel_Φ_conj_eq M hPA ⟨n, hn⟩
+    exact OddStandard.SmallF3.Omega.autModel_phi_conj M hPA ⟨n, hn⟩
   have hle1 : QP.originalSubgroup ≤ ψ.range := by
     intro m hm
     rw [← hMP] at hm
@@ -46,7 +47,7 @@ theorem concl163Syl_u3_three {X : Type} [Group X] [Finite X] {R : Subgroup X} {S
     rw [← hMA]
     exact M.actHom_mem N x
   have hP : Nat.card QP.originalSubgroup = 6048 := by rw [card_group QP QP_ok, QP_valid.2]
-  have hA : Nat.card QA.originalSubgroup = 12096 := by rw [card_group QA QA_ok, QA_valid.2]
+  have hA : Nat.card QA.originalSubgroup = 12096 := by rw [card_group QA CertificateChecks.KernelMisc.U33AC.valid, QA_valid.2]
   obtain ⟨k, hk⟩ : 6048 ∣ Nat.card ψ.range := hP ▸ Subgroup.card_dvd_of_le hle1
   have h2 : Nat.card ψ.range ∣ 12096 := hA ▸ Subgroup.card_dvd_of_le hle2
   have hk2 : k ∣ 2 := by
@@ -73,12 +74,12 @@ theorem concl163Syl_u3_three {X : Type} [Group X] [Finite X] {R : Subgroup X} {S
     have hLP : ∀ m, m ∈ elemsT QP ↔ ∃ y, ψ y = m := fun m => by
       rw [mem_elemsT QP QP_ok, ← hR]
       rfl
-    obtain ⟨x, k', hx, hxk, hxr, -⟩ := good_of_goodCheck (ι := ψ) hψi hLP u33_check_9743 hD hq8
+    obtain ⟨x, k', hx, hxk, hxr, -⟩ := good_of_goodCheck (ι := ψ) hψi hLP Certificates.certificate9743 hD hq8
     exact h3 ⟨x, k', hx, hxk, hxr⟩
   have hR : ψ.range = QA.originalSubgroup :=
     Subgroup.eq_of_le_of_card_ge hle2 (by rw [hk, hA])
   have hLA : ∀ m, m ∈ elemsT QA ↔ ∃ y, ψ y = m := fun m => by
-    rw [mem_elemsT QA QA_ok, ← hR]
+    rw [mem_elemsT QA CertificateChecks.KernelMisc.U33AC.valid, ← hR]
     rfl
   have hNtop : N ≠ ⊤ := by
     intro hN
@@ -89,7 +90,7 @@ theorem concl163Syl_u3_three {X : Type} [Group X] [Finite X] {R : Subgroup X} {S
     have := Subgroup.card_le_of_le hle
     rw [hR, hA, hP] at this
     omega
-  have hck := u33_check_9744
+  have hck := Certificates.certificate9744
   have hcov := (Bool.and_eq_true_iff.1 hck).1
   have h55 : Certificates.TL4MF163U3Inv.centInvCheck (elemsT QP) (elemsT QA)
       (pickReps (elemsT QA)) = true := Certificates.certificate55111

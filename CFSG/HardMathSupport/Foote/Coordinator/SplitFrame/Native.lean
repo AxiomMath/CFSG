@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Assembly
 public import CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Arith
 public import CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.ThirdLineE8
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -23,15 +24,6 @@ theorem not_dvd_and_ne_one_of_orderOf {p q e : ℕ} [Fact p.Prime] (he : e ≠ 0
       exact zero_ne_one h'
   · rw [h, orderOf_one] at hord
     exact he1 hord.symm
-
-theorem exists_charP_card (K : Type) [Field K] [Finite K] :
-    ∃ ℓ f : ℕ, ℓ.Prime ∧ CharP K ℓ ∧ 1 ≤ f ∧ Nat.card K = ℓ ^ f := by
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨ℓ, hchar⟩ := CharP.exists K
-  have hℓ : ℓ.Prime := CharP.char_is_prime K ℓ
-  have : Fact ℓ.Prime := ⟨hℓ⟩
-  obtain ⟨n, -, hn⟩ := FiniteField.card K ℓ
-  exact ⟨ℓ, n, hℓ, hchar, n.pos, by rw [Nat.card_eq_fintype_card, hn]⟩
 
 
 theorem closure_centralizers_eq_top_F4 (K : Type) [Field K] [Finite K]

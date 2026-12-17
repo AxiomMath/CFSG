@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs123b
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Claims1113
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs196
 public import CFSG.LocalAnalysis.AGLEmbedding.CompCenterNine
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.RankThree.PartTwo.Sec4.Census.Item44TwoCoverList
 
 public section
 
@@ -94,7 +96,7 @@ theorem isCyclic_center_lie (hGA : GriessAllModelsStatement) (hI196 : Lemma123.I
     (hnb : ¬ IsLocallyOTwoBalancedWrtP p 1 Y) (d : TauCeti.ValidLieTypeIndex)
     (e : Y ⧸ Subgroup.center Y ≃* (TauCeti.CFSGIndex.lie d).Group) :
     IsCyclic (Subgroup.center Y) := by
-  have hZ := SchurFacts.isPGroup_center_of_glaPPrimeCore_eq_bot hp hO
+  have hZ := HardMathSupport.Solomon.Coordinator.i271h_center_isPGroup hp hO
   apply isCyclic_center_of_card_roots_le hp hZ
   obtain ⟨t, n, p', f, hm⟩ := exists_lieModel d
   have hle := center_torsion_le hGA hq e hm hp
@@ -132,7 +134,7 @@ theorem isCyclic_center_of_index (hGA : GriessAllModelsStatement)
     [Finite Y] (hq : CFSG.Open.IsQuasisimple Y) (hO : GLAPPrimeCore p Y = ⊥)
     (hnb : ¬ IsLocallyOTwoBalancedWrtP p 1 Y) (i : TauCeti.CFSGIndex)
     (e : Y ⧸ Subgroup.center Y ≃* i.Group) : IsCyclic (Subgroup.center Y) := by
-  have hZ := SchurFacts.isPGroup_center_of_glaPPrimeCore_eq_bot hp hO
+  have hZ := HardMathSupport.Solomon.Coordinator.i271h_center_isPGroup hp hO
   cases i with
   | cyclic r hr => exact (false_of_cyclic_index hq e).elim
   | alternating n hn =>
@@ -159,26 +161,6 @@ theorem inputCyclicCentre_of_tables
 end Cyclic
 
 section U43
-
-theorem isPGroup_zpowers_of_pow_eq_one {M : Type*} [Group M] {p k : ℕ} {φ : M}
-    (h : φ ^ p ^ k = 1) : IsPGroup p (Subgroup.zpowers φ) := by
-  rintro ⟨g, hg⟩
-  refine ⟨k, Subtype.ext ?_⟩
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hg
-  simp only [Subgroup.coe_pow, Subgroup.coe_one]
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, h, one_zpow]
-
-theorem sporadicMultipliers_tables (h : CFSG.RankThree.PartTwo.Sec4.Census.SporadicMultipliers) :
-    CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.SporadicMultipliers :=
-  ⟨fun s => by rw [h.1 s]; cases s <;> rfl, h.2⟩
-
-theorem isQuasisimple_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (hA : CFSG.Open.IsQuasisimple A) : CFSG.Open.IsQuasisimple B := by
-  obtain ⟨hp, hs⟩ := hA
-  have hc : (Subgroup.center A).map (e : A →* B) = Subgroup.center B := Subgroup.map_center_eq e
-  refine ⟨?_, (QuotientGroup.congr _ _ e hc).symm.isSimpleGroup⟩
-  rw [_root_.commutator_def] at hp ⊢
-  rw [← Subgroup.map_top_of_surjective (e : A →* B) e.surjective, ← Subgroup.map_commutator, hp]
 
 variable {G : Type} [Group G]
 
@@ -218,7 +200,7 @@ theorem u43_one [Finite G] {K : Subgroup G}
     (h9 : Nat.card {z : Subgroup.center ↥K // z ^ 3 = 1} = 9) {D : Subgroup G}
     (hDZ : D ≤ centerOf K) (hD : CFSG.Open.IsElemAbelian 3 D) :
     Nat.card D ≤ 9 := by
-  have h := CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.card_le_torsion_center
+  have h := HardMathSupport.Solomon.Coordinator.ChevQ.card_le_center_torsion
     (CFSG.Open.IsElemAbelian.subgroupOf hD K) (subgroupOf_le_center hDZ)
   rwa [Nat.card_congr (Subgroup.subgroupOfEquivOfLe (le_of_le_centerOf hDZ)).toEquiv, h9] at h
 
@@ -235,7 +217,7 @@ theorem u43_two [Finite G] (hGA : GriessAllModelsStatement)
   obtain ⟨w, hw, rfl⟩ := hz
   have h := CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.kernel11_6U_fixes_center hGA hSpM hq
     hK Nat.prime_three (by norm_num) hU (K.normalizerMonoidHom γ)
-    (isPGroup_zpowers_of_pow_eq_one hφ3) w hw
+    (isPGroup_zpowers_of_pow_pow_eq_one hφ3) w hw
   have h' : g * (w : G) * g⁻¹ = w := congrArg Subtype.val h
   calc g * (w : G) = g * w * g⁻¹ * g := by group
     _ = w * g := by rw [h']
@@ -253,7 +235,7 @@ theorem u43_three [Finite G] (hkf : CFSG.AGLEmbedding.KFactCompCenterNine) {K : 
   have hDK := le_of_le_centerOf hDZ
   set L : Subgroup ↥N := K.subgroupOf N with hL
   have eL : ↥L ≃* ↥K := Subgroup.subgroupOfEquivOfLe hKN
-  have hLq : CFSG.Open.IsQuasisimple ↥L := isQuasisimple_of_mulEquiv eL.symm hq
+  have hLq : CFSG.Open.IsQuasisimple ↥L := RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv eL.symm hq
   have hLn : L.Normal := Subgroup.normal_in_normalizer
   have hcomp : CFSG.Open.IsComponentOf L ⊤ :=
     ⟨le_top, CFSG.Open.IsSubnormal.step le_top (hLn.subgroupOf ⊤) (CFSG.Open.IsSubnormal.refl ⊤),
@@ -517,7 +499,7 @@ theorem hasUniqueEA_of_map_eq_Psub {J : Type} [Group J] [Finite J] (ψ : J →* 
         one_pow, one_mul]
     have : (Subgroup.zpowers (s⁻¹ * x)).Normal :=
       Subgroup.normal_of_le_center (Subgroup.zpowers_le.2 hz)
-    have hle := (isPGroup_zpowers_of_pow_eq_one hzp).le_sylow_of_normal S
+    have hle := (isPGroup_zpowers_of_pow_pow_eq_one hzp).le_sylow_of_normal S
     have hzS : s⁻¹ * x ∈ (S : Subgroup J) := hle (Subgroup.mem_zpowers _)
     have hx' : x = s * (s⁻¹ * x) := by group
     rw [hx']
@@ -549,21 +531,12 @@ theorem hasUniqueEA_of_map_eq_Psub {J : Type} [Group J] [Finite J] (ψ : J →* 
     mem_powOneSubgroup.mpr ⟨hmapA ▸ Subgroup.mem_map_of_mem ψ hx, hF'.2 x hx⟩
   exact Subgroup.eq_of_le_of_card_ge hF'U (by rw [hUc, hF'c])
 
-theorem factorization_card_X₀ : (Nat.card X₀).factorization 3 = 6 := by
-  rw [CFSG.LieType.Multipliers.U43.card_X₀]
-  have h6 := (Nat.prime_three.pow_dvd_iff_le_factorization (by norm_num : (3265920 : ℕ) ≠ 0)).1
-    (by norm_num : 3 ^ 6 ∣ 3265920)
-  have h7 : ¬ 7 ≤ (3265920 : ℕ).factorization 3 := fun h =>
-    absurd ((Nat.prime_three.pow_dvd_iff_le_factorization (by norm_num : (3265920 : ℕ) ≠ 0)).2 h)
-      (by norm_num)
-  omega
-
 theorem hasUniqueEA_sylow {J : Type} [Group J] [Finite J] (ψ : J →* X₀)
     (hψ : Function.Surjective ψ) (hker : ψ.ker = Subgroup.center J)
     (h9 : Nat.card {z : Subgroup.center J // z ^ 3 = 1} = 9) (S : Sylow 3 J) :
     HasUniqueEA 3 6 (S : Subgroup J) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  let P0 : Sylow 3 X₀ := Sylow.ofCard Psub (by rw [card_Psub, factorization_card_X₀])
+  let P0 : Sylow 3 X₀ := Sylow.ofCard Psub (by rw [card_Psub, RankThree.PartTwo.Sec6.Res611Res6.U43P.factorization_three_card_X₀])
   obtain ⟨S₁, hS₁⟩ := Sylow.mapSurjective_surjective hψ 3 P0
   have hS₁' : (S₁ : Subgroup J).map ψ = Psub :=
     congrArg (fun Q : Sylow 3 X₀ => (Q : Subgroup X₀)) hS₁
@@ -594,7 +567,7 @@ theorem inputU43_of_tables (hGA : GriessAllModelsStatement)
     (hSp : CFSG.RankThree.PartTwo.Sec4.Census.SporadicMultipliers) : Claims1113.InputU43 := by
   intro G _ _ K hq hK hD
   obtain ⟨D, hDZ, hDab, hD9⟩ := hD
-  have hSpM := sporadicMultipliers_tables hSp
+  have hSpM := CFSG.HardMathSupport.Timmesfeld.Coordinator.sporadicMultipliers_of_census hSp
   obtain ⟨he, h9, hU⟩ := u43_setup hGA hSpM hq hK hDZ hDab hD9
   refine ⟨fun D' hD'Z hD' => u43_one h9 hD'Z hD',
     fun g hg hg3 z hz => u43_two hGA hSpM hq hK hU hg hg3 hz,
@@ -608,7 +581,7 @@ section Holds
 
 theorem inputCyclicCentre_holds : Inputs123b.InputCyclicCentre :=
   inputCyclicCentre_of_tables CFSG.Milestones.cl_lit_griess_schur_multipliers_all_models_statement
-    (sporadicMultipliers_tables
+    (CFSG.HardMathSupport.Timmesfeld.Coordinator.sporadicMultipliers_of_census
       CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.sporadicMultipliers_holds)
     Inputs196.input19_6_4_holds
 

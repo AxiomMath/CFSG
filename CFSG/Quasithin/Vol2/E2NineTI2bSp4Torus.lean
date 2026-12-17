@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.SteinbergBSSymplecticRoots
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -96,37 +98,16 @@ private theorem dd_conj_center_inv (x : kˣ) (β γ : k) :
     dd x x⁻¹ * uElt 0 β γ 0 * (dd x x⁻¹)⁻¹ = uElt 0 β ((x : k) ^ 2 * γ) 0 := by
   rw [dd_conj_center, Units.mul_inv, one_mul]
 
-private theorem uElt_center_mul (β γ β' γ' : k) :
-    uElt 0 β γ 0 * uElt 0 β' γ' 0 = uElt 0 (β + β') (γ + γ') 0 := by
-  rw [uElt_mul]
-  congr 1 <;> ring
-
-private theorem uElt_zero_eq_one' : uElt (0 : k) 0 0 0 = 1 :=
-  antiSp_ext uMat_zero
-
-omit [CharP k 2] in
-private theorem exists_ne_zero_ne_one_sp4 [Finite k] (hk : 4 ≤ Nat.card k) :
-    ∃ t : k, t ≠ 0 ∧ t ≠ 1 := by
-  classical
-  have := Fintype.ofFinite k
-  have hcard : ({0, 1} : Finset k).card < (Finset.univ : Finset k).card := by
-    have h1 : ({0, 1} : Finset k).card ≤ 2 := Finset.card_le_two
-    rw [Finset.card_univ, ← Nat.card_eq_fintype_card]
-    omega
-  obtain ⟨t, -, ht⟩ := Finset.exists_mem_notMem_of_card_lt_card hcard
-  simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at ht
-  exact ⟨t, ht.1, ht.2⟩
-
 private theorem rootLong_le_of_mem [Finite k] (hk : 4 ≤ Nat.card k) {W : Subgroup (antiSp k)}
     (hconj : ∀ x y : kˣ, ∀ w ∈ W, dd x y * w * (dd x y)⁻¹ ∈ W) {β γ : k}
     (hwγ : uElt 0 β γ 0 ∈ W) (hγ : γ ≠ 0) : rootLong k ≤ W := by
   have h2 : (2 : k) = 0 := CharTwo.two_eq_zero
-  obtain ⟨t, ht0, ht1⟩ := exists_ne_zero_ne_one_sp4 hk
+  obtain ⟨t, ht0, ht1⟩ := LocalAnalysis.RankThreeUC.S15.sp4e0_exists_ne_zero_one hk
   have hu := hconj (Units.mk0 t ht0) (Units.mk0 t ht0)⁻¹ _ hwγ
   rw [dd_conj_center_inv, Units.val_mk0] at hu
   have hprod : uElt 0 0 ((1 + t ^ 2) * γ) 0 ∈ W := by
     have hm := W.mul_mem hwγ hu
-    rw [uElt_center_mul, CharTwo.add_self_eq_zero] at hm
+    rw [Ch3E213M.G41.CTwo.center_mul, CharTwo.add_self_eq_zero] at hm
     have e : γ + t ^ 2 * γ = (1 + t ^ 2) * γ := by ring
     rwa [e] at hm
   have hsq : (1 : k) + t ^ 2 ≠ 0 := by
@@ -138,7 +119,7 @@ private theorem rootLong_le_of_mem [Finite k] (hk : 4 ≤ Nat.card k) {W : Subgr
   rintro _ ⟨c, rfl⟩
   by_cases hc : c = 0
   · subst hc
-    rw [uElt_zero_eq_one']
+    rw [LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one]
     exact W.one_mem
   ·
     obtain ⟨r, hr⟩ := FiniteField.isSquare_of_char_two (ringChar.eq k 2) (c / ((1 + t ^ 2) * γ))
@@ -156,11 +137,11 @@ private theorem rootShort_le_of_mem [Finite k] (hk : 4 ≤ Nat.card k) {W : Subg
     (hconj : ∀ x y : kˣ, ∀ w ∈ W, dd x y * w * (dd x y)⁻¹ ∈ W) {β γ : k}
     (hwβ : uElt 0 β γ 0 ∈ W) (hβ : β ≠ 0) : rootShort k ≤ W := by
   have h2 : (2 : k) = 0 := CharTwo.two_eq_zero
-  obtain ⟨y, hy0, hy1⟩ := exists_ne_zero_ne_one_sp4 hk
+  obtain ⟨y, hy0, hy1⟩ := LocalAnalysis.RankThreeUC.S15.sp4e0_exists_ne_zero_one hk
   have hu := hconj 1 (Units.mk0 y hy0) _ hwβ
   simp only [dd_conj_center, Units.val_one, Units.val_mk0, one_mul, one_pow] at hu
   have hm := W.mul_mem hwβ hu
-  rw [uElt_center_mul, CharTwo.add_self_eq_zero] at hm
+  rw [Ch3E213M.G41.CTwo.center_mul, CharTwo.add_self_eq_zero] at hm
   have e : β + y * β = (1 + y) * β := by ring
   rw [e] at hm
   have hne : (1 + y) * β ≠ 0 := by
@@ -170,7 +151,7 @@ private theorem rootShort_le_of_mem [Finite k] (hk : 4 ≤ Nat.card k) {W : Subg
   rintro _ ⟨b, rfl⟩
   by_cases hb : b = 0
   · subst hb
-    rw [uElt_zero_eq_one']
+    rw [LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one]
     exact W.one_mem
   ·
     have hs : b / ((1 + y) * β) ≠ 0 := div_ne_zero hb hne
@@ -227,6 +208,6 @@ theorem borelInvariant_center [Finite k] (hk : 4 ≤ Nat.card k) {W : Subgroup (
       have hγ : γ = 0 := hL β γ hw
       subst hβ
       subst hγ
-      exact (Subgroup.mem_bot).mpr uElt_zero_eq_one'
+      exact (Subgroup.mem_bot).mpr LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one
 
 end CFSG.Quasithin.E2.TI2b.Sp4

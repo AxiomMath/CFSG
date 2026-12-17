@@ -230,3 +230,23 @@ theorem isSimpleGroup_of_triality [Finite G] {H Q : Subgroup G} (hQH : Q ≤ H)
     · exact hHN hx
 
 end CFSG.Monster
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.K328
+
+public theorem k328dds_exists_zpow_eq {K : Type} [Group K] [Finite K] {Z : Subgroup K}
+    (hZ : Nat.card Z = 3) : ∃ z : K, Subgroup.zpowers z = Z := by
+  have hp3 : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+  obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card' (G := ↥Z) 3 (by rw [hZ])
+  refine ⟨(z : K), ?_⟩
+  have hcard : Nat.card (Subgroup.zpowers z) = 3 := by rw [Nat.card_zpowers, hz]
+  have htop : Subgroup.zpowers z = ⊤ :=
+    Subgroup.eq_of_le_of_card_ge (le_top : Subgroup.zpowers z ≤ (⊤ : Subgroup ↥Z)) (by
+      rw [Nat.card_congr (Subgroup.topEquiv (G := ↥Z)).toEquiv, hZ, hcard])
+  have hrange : (⊤ : Subgroup ↥Z).map Z.subtype = Z := by
+    rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
+  have hmap := congrArg (Subgroup.map Z.subtype) htop
+  rwa [MonoidHom.map_zpowers, hrange] at hmap
+
+end CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.K328

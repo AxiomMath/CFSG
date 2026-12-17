@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicYCriterion
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicDecodeR
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicSLP
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.LocalAnalysis.ComponentClassification.TightEmbeddingConjugate
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -38,7 +43,7 @@ theorem yCensusF_of_le_sylow {W : Type*} [Group W] [Finite W] {X S : Subgroup W}
       YWitness X E ∨ FWitness X E) :
     YCensusF X Exc := by
   intro E hE hE4 hExcE
-  obtain ⟨m, -, hm⟩ := exists_conj_le_of_isSylowOf hS (isPGroup_of_isElemAbelian hE) le_top
+  obtain ⟨m, -, hm⟩ := exists_conj_le_of_isSylowOf hS (Quasithin.G92.isPGroup_two_of_elem hE) le_top
   set σ := MulAut.conj m⁻¹
   have hle : E.map σ.toMonoidHom ≤ S := by
     rintro _ ⟨x, hx, rfl⟩
@@ -46,44 +51,12 @@ theorem yCensusF_of_le_sylow {W : Type*} [Group W] [Finite W] {X S : Subgroup W}
   have hw := h _ hle (isElemAbelian_map hE _)
     (by rwa [card_map_of_injective σ.injective])
     (fun hc => hExcE (hExc E m⁻¹ hc))
-  rwa [← map_conj_eq_of_normal hX m⁻¹, yWitness_map_iff σ.toMonoidHom σ.injective,
+  rwa [← map_conj_of_normal hX m⁻¹, yWitness_map_iff σ.toMonoidHom σ.injective,
     fWitness_map_iff σ.toMonoidHom σ.injective] at hw
 
 section GSide
 
 variable {G W : Type*} [Group G] [Group W]
-
-theorem nE_map_le {A Q T : Subgroup G} {X : Subgroup W} {ψ : normalizer (A : Set G) →* W}
-    (hψ : IsActionHom A X ψ) (hTQ : T ≤ Q) (hTN : T ≤ normalizer (A : Set G))
-    (hQ : ∀ t ∈ T, t ≠ 1 → ∀ c ∈ A, c * t = t * c → c ∈ normalizer (Q : Set G)) :
-    nE X ((T.subgroupOf (normalizer (A : Set G))).map ψ) ≤
-      ((A ⊓ Q).subgroupOf (normalizer (A : Set G))).map ψ := by
-  have hΓ : gammaE X ((T.subgroupOf (normalizer (A : Set G))).map ψ) ≤
-      ((A ⊓ normalizer (Q : Set G)).subgroupOf (normalizer (A : Set G))).map ψ := by
-    refine iSup₂_le fun e he => iSup_le fun he1 => ?_
-    obtain ⟨t, ht, rfl⟩ := he
-    have ht1 : (t : G) ≠ 1 := fun h => he1 (by rw [show t = 1 from Subtype.ext h, map_one])
-    refine (centDer_le_map hψ t).trans (Subgroup.map_mono fun c hc => ?_)
-    refine ⟨hc.1, hQ (t : G) ht ht1 (c : G) hc.1 ?_⟩
-    exact (mem_centralizer_iff.mp hc.2 (t : G) rfl).symm
-  have hcomm : ⁅T.subgroupOf (normalizer (A : Set G)),
-      (A ⊓ normalizer (Q : Set G)).subgroupOf (normalizer (A : Set G))⁆ ≤
-      (A ⊓ Q).subgroupOf (normalizer (A : Set G)) := by
-    rw [commutator_le]
-    intro v hv c hc
-    have h := commutator_le_inf hTQ hTN
-    rw [commutator_le] at h
-    have hvc := h (v : G) hv (c : G) hc
-    change ((⁅v, c⁆ : normalizer (A : Set G)) : G) ∈ A ⊓ Q
-    simpa [commutatorElement_def] using hvc
-  calc nE X ((T.subgroupOf (normalizer (A : Set G))).map ψ)
-      ≤ ⁅(T.subgroupOf (normalizer (A : Set G))).map ψ,
-          ((A ⊓ normalizer (Q : Set G)).subgroupOf (normalizer (A : Set G))).map ψ⁆ :=
-        commutator_mono le_rfl hΓ
-    _ = (⁅T.subgroupOf (normalizer (A : Set G)),
-          (A ⊓ normalizer (Q : Set G)).subgroupOf (normalizer (A : Set G))⁆).map ψ :=
-        (Subgroup.map_commutator _ _ ψ).symm
-    _ ≤ _ := Subgroup.map_mono hcomm
 
 theorem le_of_le_map {A Q : Subgroup G} {X : Subgroup W} {ψ : normalizer (A : Set G) →* W}
     (hψ : IsActionHom A X ψ) (hA : commutator ↥A = ⊤)
@@ -125,7 +98,7 @@ theorem not_fWitness_map {A T : Subgroup G} (hA : standardComponentIsStandard A)
       c ∈ normalizer (rightConjugate (centralizer (A : Set G)) g : Set G)) :
     ¬ FWitness X ((T.subgroupOf (normalizer (A : Set G))).map ψ) := by
   intro hF
-  have hAQ := le_of_le_map hψ hA.1.1 (hF.trans (nE_map_le hψ hTQ hTN hQ))
+  have hAQ := le_of_le_map hψ hA.1.1 (hF.trans (RankTwoHypIIY.nE_map_le hψ hTQ hTN hQ))
   apply hA.2.2.2.2 g
   rw [commutator_eq_bot_iff_le_centralizer]
   intro a ha
@@ -156,7 +129,7 @@ theorem exc_of_yCensusF (h32 : AS76b.Lemma32) (h33 : AS76b.Lemma33Three) {G : Ty
   · exact hExc
   exfalso
   have hR := h32 G A hA
-  have hK := tightlyEmbedded_centralizer_of_standard hA.standard
+  have hK := standardComponentIsStandard.tightlyEmbedded_centralizer hA.standard
   have hTab : ∀ x ∈ T, x ^ 2 = 1 := by
     intro x hx
     have hxK : g * x * g⁻¹ ∈ centralizer (A : Set G) :=
@@ -173,7 +146,7 @@ theorem exc_of_yCensusF (h32 : AS76b.Lemma32) (h33 : AS76b.Lemma33Three) {G : Ty
   have hQ : ∀ t ∈ T, t ≠ 1 → ∀ c ∈ A, c * t = t * c →
       c ∈ normalizer (rightConjugate (centralizer (A : Set G)) g : Set G) :=
     fun t ht ht1 c _ hct => mem_normalizer_of_commute_of_tightlyEmbedded
-      (tightlyEmbedded_rightConjugate' hK g) (hT2.le ht) ht1 (hTab t ht) hct
+      (StandardSubgroupAPI.tightlyEmbedded_rightConjugate hK g) (hT2.le ht) ht1 (hTab t ht) hct
   exact not_fWitness_map hA.standard hψ hT2.le (hT1.le.trans inf_le_right) hQ hF
 
 theorem sporadicCaseOdd_of_yCensusF (h32 : AS76b.Lemma32) (h33 : AS76b.Lemma33Three)

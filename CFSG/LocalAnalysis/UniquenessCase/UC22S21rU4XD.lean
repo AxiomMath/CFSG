@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22P2214g
 import CFSG.LocalAnalysis.UniquenessCase.UC22InE229Cong
 import CFSG.LocalAnalysis.EvenBN.GMSK.SzFacts
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22S21a
 
 public section
 
@@ -24,15 +25,6 @@ structure U4X (D : Data G) (L K : Subgroup G) (n : ℕ) : Prop where
   hc2 : (conjSetOf D.M L).ncard = 2
   hLS : (n = 3 ∧ IsL2 (Bar2 L) n) ∨ (n = 5 ∧ IsSz (Bar2 L) n)
   hσ : n ∈ D.sig
-
-theorem u4x_B0_le_normalizer {D : Data G} {Ch : Choice2011 G} (c : Ctx21 D Ch) (hodd : Odd c.n) :
-    c.B0 ≤ normalizer (D.T : Set G) := by
-  have hα := c.hα 0 c.n hodd (by simp)
-  have hle : c.B0 ≤ oPi (etaSet c.n) c.B0 := by
-    refine le_iSup₂_of_le c.B0 ⟨le_rfl, ?_, c.hpi.subset⟩ le_rfl
-    rw [Subgroup.subgroupOf_self]
-    exact Subgroup.normal_top
-  exact hle.trans (by simpa [etaSet] using hα)
 
 theorem u4x_eq_one_of_pow {Q : Type} [Group Q] [Finite Q] {F : Subgroup Q} {x : Q} (hx : x ∈ F)
     {q : ℕ} (hq : q.Prime) (hqF : ¬ q ∣ Nat.card F) (hxq : x ^ q = 1) : x = 1 := by
@@ -53,7 +45,7 @@ theorem shape (u : U4X D L K n) : IsL2 (Bar2 L) n ∨ IsSz (Bar2 L) n := by
 theorem mem_K (u : U4X D L K n) : K ∈ conjSetOf D.M L := by rw [u.hset]; simp
 
 theorem shapeK (u : U4X D L K n) : IsL2 (Bar2 K) n ∨ IsSz (Bar2 K) n :=
-  uc22s21ru4e_shape_conj u.mem_K u.shape
+  shape_conj u.mem_K u.shape
 
 theorem prime_n (u : U4X D L K n) : n.Prime := by
   rcases u.hLS with ⟨rfl, -⟩ | ⟨rfl, -⟩ <;> norm_num
@@ -157,7 +149,7 @@ theorem eq_r (u : U4X D L K n) {Ch : Choice2011 G}
   obtain ⟨x₀, hx₀, x₁, hx₁, hx₀q, hx₁q, hc₀, hc₁, hc⟩ :=
     u.decomp c hb hq (u.ne_n hSg h1930 c hb hq hbo) hbo
   have hbN := uc22ine229_mk_mem_normalizer (L := D.T) (x := ⟨b, c.hBM hb⟩)
-    (u4x_B0_le_normalizer c (u.odd_n hSg h869 h1930 c) hb)
+    (Ctx21.B0_le_normalizer c (u.odd_n hSg h869 h1930 c) hb)
   obtain ⟨hcomm, -, -, -, hX, hN, -⟩ := u4x_bar_structure u.hL u.hK u.hne u.hset u.shape
   have hT := u4x_isSylowOf_barImage D.sylowM
   have hnot : x₀ ≠ 1 ∨ x₁ ≠ 1 := by

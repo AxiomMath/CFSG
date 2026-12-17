@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.PhanELocalRank3A22xDef
 public import CFSG.LocalAnalysis.StandardType.PhanELocalSigma
+import CFSG.Mathlib.Data.Finset.Card
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
 
 public section
 
@@ -284,14 +286,6 @@ private theorem plh_pair_good (hK : Nat.card K = (2 ^ f) ^ 2) {u u' : Fin 2 → 
       · exact plh_good_of_ne_bad f hK hu plh_e1_mem_Vsub plh_e1_ne_zero (fun h => h1 h.symm)
       · exact plh_good_of_ne_bad f hK hu' plh_e1_mem_Vsub plh_e1_ne_zero (fun h => h1' h.symm)
 
-private theorem plh_card_le_three {α : Type*} [DecidableEq α] (a b c : α) :
-    ({a, b, c} : Finset α).card ≤ 3 := by
-  classical
-  calc ({a, b, c} : Finset α).card
-      ≤ ({b, c} : Finset α).card + 1 := Finset.card_insert_le a _
-    _ ≤ (({c} : Finset α).card + 1) + 1 := Nat.add_le_add_right (Finset.card_insert_le b _) 1
-    _ ≤ 3 := by simp
-
 theorem clsHyp_a3_22x (hK : Nat.card K = (2 ^ f) ^ 2) (hq : 4 ≤ 2 ^ f) :
     ClsHyp (D22x (K := K) f) 3 := by
   classical
@@ -331,7 +325,7 @@ theorem clsHyp_a3_22x (hK : Nat.card K = (2 ^ f) ^ 2) (hq : 4 ≤ 2 ^ f) :
     refine ⟨({plh_bad f ua, plh_bad f ub, plh_bad f ud} :
       Finset (Submodule K (Fin 4 → K))), ?_, ?_, ?_, ?_⟩
     · exact Finset.insert_nonempty _ _
-    · exact plh_card_le_three _ _ _
+    · exact plh_card_three _ _ _
     · intro m hm
       simp only [Finset.mem_insert, Finset.mem_singleton] at hm
       rcases hm with rfl | rfl | rfl

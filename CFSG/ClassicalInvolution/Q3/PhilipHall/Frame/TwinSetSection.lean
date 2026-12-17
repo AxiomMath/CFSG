@@ -72,7 +72,7 @@ theorem datumOutcomeS_quotient {n : ℕ} (hT : Thm1RTwinLiftSetBelow n) (hB : Ti
     image_conjClass (N := N₀) J₀
   have hR2 : IsPGroup 2 (J₀.map (QuotientGroup.mk' N₀)) := h2.map _
   have htc : tightCore (J₀.map (QuotientGroup.mk' N₀)) = J₀.map (QuotientGroup.mk' N₀) :=
-    tightCore_eq_self_of_isPGroup hR2
+    TA3.tightCore_eq_of_pGroup hR2
   have hq := OddQuot.hypOmegaGen_quotFamily hΩ hmem hNodd
   have hAall := aEmpty_forall_of_transitive hΩ.conjInvariant (fun _ ⟨g, hg⟩ => ⟨g, hg⟩) hA
   have hAq := OddQuot.aEmpty_quotFamily hΩ hmem hNodd hAall (J₀.map (QuotientGroup.mk' N₀))

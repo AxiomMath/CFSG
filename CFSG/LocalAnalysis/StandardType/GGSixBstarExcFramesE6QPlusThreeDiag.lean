@@ -47,36 +47,10 @@ theorem e6ThreeDiag_apply (ζ : Lˣ) (hζ : ζ ^ 3 = 1) (s : Fin Tag.F4.rank →
     e6ThreeDiag ζ hζ (Multiplicative.ofAdd s) =
       rootDiagUnit .E6 (TableBExc.E6Three.zetaVec ζ hζ (twE6ThreeFrame s)) := rfl
 
-private theorem rootDiag_rootVec' {τ : Tag} {K : Type} [Field K]
-    (b : Fin τ.rank → Kˣ) {α : Fin τ.rank → ℤ} (hα : IsRoot τ α) :
-    rootDiag b (rootVec τ K α) = ((rootChar b α : Kˣ) : K) • rootVec τ K α := by
-  rw [CFSG.LieType.Chevalley.rootVec_eq_single hα, rootDiag_single_inr]
-  rfl
-
-private theorem rootDiagUnit_injective' {τ : Tag} {K : Type} [Field K] :
-    Function.Injective (rootDiagUnit τ : (Fin τ.rank → Kˣ) → ModGL τ K) := by
-  intro b b' h
-  funext i
-  have hv := congrArg (fun g : ModGL τ K => (g : Module.End K (RootModule τ K))
-    (rootVec τ K (Pi.single i 1))) h
-  change rootDiag b (rootVec τ K (Pi.single i 1)) =
-    rootDiag b' (rootVec τ K (Pi.single i 1)) at hv
-  rw [rootDiag_rootVec' b (isRoot_single τ i),
-    rootDiag_rootVec' b' (isRoot_single τ i)] at hv
-  have hne : rootVec τ K (Pi.single i 1 : Fin τ.rank → ℤ) ≠ 0 := by
-    rw [CFSG.LieType.Chevalley.rootVec_eq_single (isRoot_single τ i)]
-    exact Finsupp.single_ne_zero.2 one_ne_zero
-  have h1 := smul_left_injective K hne hv
-  have e : ∀ c : Fin τ.rank → Kˣ, rootChar c (Pi.single i 1) = c i := fun c => by
-    have := rootChar_nsmul_single c i 1
-    rwa [one_nsmul, pow_one] at this
-  rw [e, e] at h1
-  exact Units.ext h1
-
 theorem e6ThreeDiag_injective {ζ : Lˣ} (hζo : orderOf ζ = 3) (hζ : ζ ^ 3 = 1) :
     Function.Injective (e6ThreeDiag ζ hζ) := by
   intro s t h
-  have h1 := rootDiagUnit_injective' (τ := .E6) (K := L) h
+  have h1 := HardMathSupport.C14W1.rootDiagUnit_injective' (τ := .E6) (K := L) h
   have h2 := TableBExc.E6Three.zetaVec_injective (τ := .E6) hζo hζ h1
   have h3 := twE6ThreeFrame_injective h2
   exact h3

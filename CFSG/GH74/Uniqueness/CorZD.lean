@@ -9,13 +9,6 @@ namespace CFSG.GH74.Uniqueness
 
 open Subgroup
 
-theorem isBenderGroup_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : CFSG.BenderSuzuki.IsBenderGroup B) : CFSG.BenderSuzuki.IsBenderGroup A := by
-  rcases h with ⟨n, hn, e'⟩ | ⟨n, hn, e'⟩ | ⟨n, hn, e'⟩
-  · exact CFSG.BenderSuzuki.IsBenderGroup.isPSL2 n hn (e.trans e')
-  · exact CFSG.BenderSuzuki.IsBenderGroup.isSuzuki n hn (e.trans e')
-  · exact CFSG.BenderSuzuki.IsBenderGroup.isPSU3 n hn (e.trans e')
-
 theorem IsInvariantInvolutionSet.normal_closure {X : Type*} [Group X] {Z : Set X}
     (hZ : IsInvariantInvolutionSet Z) : (Subgroup.closure Z).Normal := by
   refine ⟨fun n hn g => ?_⟩
@@ -97,11 +90,11 @@ theorem S_CorZD_of_S_ZD_gen (h : S_ZD_gen) : S_CorZD := by
         (even_card_of_nonabelian_simple hnonab)
   rcases h X Z M hZ hclos hPD with hrank | ⟨u, -, -, -, -, -, -, -, hBender, hBorel, -⟩
   · exfalso
-    have h2 : 2 ≤ Open.twoRank X := CFSG.Milestones.lr_nonabelian_simple_two_rank_lower_bound X
+    have h2 : 2 ≤ Open.twoRank X := Assembly.LowTwoRank.two_le_twoRank X
       hnonab (even_card_of_nonabelian_simple hnonab)
     omega
   · obtain ⟨e, he⟩ := exists_mulEquiv_derivedBar X hD hN
-    refine ⟨isBenderGroup_of_mulEquiv e hBender, ?_⟩
+    refine ⟨CGT.Timmesfeld75.isBenderGroup_of_mulEquiv e hBender, ?_⟩
     obtain ⟨S', hS'⟩ := hBorel
     have hsurj : Function.Surjective (e.symm.toMonoidHom : derivedBar X →* X) := e.symm.surjective
     have hbij : Function.Bijective (e.symm.toMonoidHom : derivedBar X →* X) := e.symm.bijective

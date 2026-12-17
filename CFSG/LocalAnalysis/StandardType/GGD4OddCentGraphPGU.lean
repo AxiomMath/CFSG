@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixOrderPAutTrialityBridgeSecond
 public import CFSG.RankThree.PartTwo.Sec21.LangTwisted2ProofD4
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.Basic
+import CFSG.Shared.LieType.Chevalley.GraphFixedHighestRoot
 
 public section
 
@@ -256,7 +258,7 @@ theorem ggD4OddCent_secondCent_isoPGU
   have hFr' : ∀ c : L, Fr c = c ^ 2 ^ n := fun c => by
     rw [hFrdef]
     exact iterateFrobenius_def 2 n c
-  obtain ⟨μ, hμ⟩ := LangTwisted2Proof.exists_cube_root_unit (L := L)
+  obtain ⟨μ, hμ⟩ := exists_sq_add_self_add_one (L := L)
   have hFrμ : Fr (μ : L) = (μ : L) ^ 2 := by
     rw [hFr']
     exact LangTwisted2Proof.pow_two_pow_odd hμ hn

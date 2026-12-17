@@ -20,7 +20,7 @@ theorem finite_of_natCard_eq_sixteen (hK : Nat.card K = 16) : Finite K :=
 theorem charP_two_of_natCard_eq_sixteen (hK : Nat.card K = 16) : CharP K 2 := by
   have := finite_of_natCard_eq_sixteen hK
   let : Fintype K := Fintype.ofFinite K
-  have h16 : ((Fintype.card K : ℕ) : K) = 0 := FiniteField.cast_card_eq_zero K
+  have h16 : ((Fintype.card K : ℕ) : K) = 0 := Nat.cast_card_eq_zero K
   rw [← Nat.card_eq_fintype_card, hK] at h16
   have h2 : (2 : K) ^ 4 = 0 := by
     rw [show (2 : K) ^ 4 = ((16 : ℕ) : K) by norm_num]

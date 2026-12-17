@@ -3,6 +3,8 @@ module
 public import CFSG.CharacterTheory.Semidihedral.CentralQuotients
 public import CFSG.CharacterTheory.Semidihedral.Principal.DihedralDerivedInvolutions
 public import CFSG.LocalAnalysis.RankTwoShapes.FourShapes.SelfCentralizingFour
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -54,7 +56,7 @@ theorem semidihedral_perfect_no_central_involution {X : Type} [Group X] [Finite 
       exact (QuotientGroup.eq_one_iff z).mpr (Subgroup.mem_zpowers z)
     · intro h1
       have hmem : c ∈ ambientZ z hz := (QuotientGroup.eq_one_iff c).mp h1
-      rcases CFSG.RankTwoShapes.eq_one_or_eq_of_mem_zpowers hz2 hmem with h | h
+      rcases ProperTwoGeneratedCore.involution_zpowers_elements hz2 hmem with h | h
       · rw [h, one_pow] at hcz
         exact hz1 hcz.symm
       · rw [h, ← hz2, pow_orderOf_eq_one] at hcz
@@ -68,7 +70,7 @@ theorem semidihedral_perfect_no_central_involution {X : Type} [Group X] [Finite 
       using hw
   have hkc : k ∈ Subgroup.center X := Subgroup.zpowers_le.mpr hz hk
   have hk2 : k ^ 2 = 1 := by
-    rcases CFSG.RankTwoShapes.eq_one_or_eq_of_mem_zpowers hz2 hk with h | h
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements hz2 hk with h | h
     · rw [h, one_pow]
     · rw [h, ← hz2, pow_orderOf_eq_one]
   have hck : c = g * b * g⁻¹ * k := by rw [hkdef]; group

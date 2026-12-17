@@ -28,7 +28,7 @@ theorem i9List93At_of_residual (G : Type) [Group G] [Finite G] (p : ℕ)
     rcases hH4 with ⟨b, hb, hnin⟩ | hdvd
     · have hpow : b ^ 3 = 1 := hB.2 b hb
       have hD := hD4 b (hBN hb) hpow hnin
-      exact List93.catalogIs_mono (fun i hi => Or.inr ⟨rfl, Or.inl hi⟩) hD
+      exact S10.catalogIs_imp (fun i hi => Or.inr ⟨rfl, Or.inl hi⟩) hD
     · rw [hcenter, Subgroup.card_bot] at hdvd
       exact absurd hdvd (by norm_num)
   · exact absurd (exists_elemAb_chevAut hp hL hB hBN hcard) hnoE

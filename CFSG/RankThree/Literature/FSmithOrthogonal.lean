@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalGroups.Orthogonal.CharTwoTransvection
 public import CFSG.RankThree.OrthogonalInvolutions.Dickson
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.ClassicalGroups.Orthogonal.Derived
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -15,25 +18,8 @@ open scoped commutatorElement
 
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] {Q : QuadraticForm (ZMod 2) V}
 
-theorem zmod2_add_self (a : ZMod 2) : a + a = 0 := by
-  revert a
-  decide
-
-theorem zmod2_eq_one_of_ne_zero {a : ZMod 2} (h : a ≠ 0) : a = 1 := by
-  revert a
-  decide
-
-theorem zmod2_eq_zero_or_eq_one (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  revert a
-  decide
-
-theorem zmod2_eq_of_add_eq_zero {a b : ZMod 2} (h : a + b = 0) : a = b := by
-  revert h
-  revert a b
-  decide
-
 theorem polar_self_zmod2 (x : V) : polar Q x x = 0 := by
-  rw [polar_self, two_nsmul, zmod2_add_self]
+  rw [polar_self, two_nsmul, two_add_self]
 
 theorem reflect_mul_reflect_pow_three {u u' : V} (hu : Q u = 1) (hu' : Q u' = 1)
     (huu' : polar Q u u' = 1) : (reflect Q u * reflect Q u') ^ 3 = 1 := by
@@ -43,8 +29,8 @@ theorem reflect_mul_reflect_pow_three {u u' : V} (hu : Q u = 1) (hu' : Q u' = 1)
   set g := reflect Q u * reflect Q u' with hgdef
   have hg : ∀ x, g x = x + polar Q x u' • u' + (polar Q x u + polar Q x u') • u := by
     intro x
-    rw [hgdef, mul_apply_eq_comp, reflect_apply_of_map_eq_one hu',
-      reflect_apply_of_map_eq_one hu, polar_add_left, polar_smul_left, hu'u, smul_eq_mul,
+    rw [hgdef, mul_apply_eq_comp, LocalAnalysis.ComponentInitial.BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one hu',
+      LocalAnalysis.ComponentInitial.BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one hu, polar_add_left, polar_smul_left, hu'u, smul_eq_mul,
       mul_one]
   have hs : ∀ x, polar Q (g x) u = polar Q x u + polar Q x u' := by
     intro x
@@ -98,7 +84,7 @@ theorem eq_one_or_eq_reflect_of_fix (hQ : (polarBilin Q).Nondegenerate) {v : V} 
     (hfix : ∀ y, polar Q y v = 0 → g y = y) : g = 1 ∨ g = reflect Q v := by
   have hv0 : v ≠ 0 := fun h0 => by rw [h0, map_zero] at hv; exact zero_ne_one hv
   obtain ⟨x₁, hx₁⟩ := exists_polar_ne_zero hQ hv0
-  have hx₁' : polar Q v x₁ = 1 := zmod2_eq_one_of_ne_zero hx₁
+  have hx₁' : polar Q v x₁ = 1 := zmod_two_eq_one hx₁
   set w := g x₁ - x₁ with hw
   have hwperp : ∀ y, polar Q y v = 0 → polar Q w y = 0 := by
     intro y hy
@@ -123,36 +109,36 @@ theorem eq_one_or_eq_reflect_of_fix (hQ : (polarBilin Q).Nondegenerate) {v : V} 
     rw [map_sub, map_smul, sub_eq_iff_eq_add] at h1
     rw [h1, hw]
     module
-  rcases zmod2_eq_zero_or_eq_one (polar Q w x₁) with h | h
+  rcases zmod2_cases (polar Q w x₁) with h | h
   · left
     ext x
     rw [hgx, hwv, h, zero_smul, smul_zero, add_zero, FunLike.coe_one_eq_id, id]
   · right
     ext x
-    rw [hgx, reflect_apply_of_map_eq_one hv, hwv, h, one_smul, polar_comm]
+    rw [hgx, LocalAnalysis.ComponentInitial.BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one hv, hwv, h, one_smul, polar_comm]
 
 theorem eq_reflect_of_apply {v : V} (hv : Q v = 1) {r : V ≃ₗ[ZMod 2] V}
     (hr : ∀ u, r u = u + polar Q u v • v) : r = reflect Q v := by
   ext u
-  rw [hr, reflect_apply_of_map_eq_one hv]
+  rw [hr, LocalAnalysis.ComponentInitial.BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one hv]
 
 theorem exists_polar_eq_one_polar_eq_one (hQ : (polarBilin Q).Nondegenerate) {u u' : V}
     (hu : u ≠ 0) (hu' : u' ≠ 0) : ∃ x, polar Q x u = 1 ∧ polar Q x u' = 1 := by
   obtain ⟨x₁, hx₁⟩ := exists_polar_ne_zero hQ hu
   obtain ⟨x₂, hx₂⟩ := exists_polar_ne_zero hQ hu'
   rw [polar_comm] at hx₁ hx₂
-  have h1 := zmod2_eq_one_of_ne_zero hx₁
-  have h2 := zmod2_eq_one_of_ne_zero hx₂
+  have h1 := zmod_two_eq_one hx₁
+  have h2 := zmod_two_eq_one hx₂
   by_cases h12 : polar Q x₁ u' = 1
   · exact ⟨x₁, h1, h12⟩
   by_cases h21 : polar Q x₂ u = 1
   · exact ⟨x₂, h21, h2⟩
   have h12' : polar Q x₁ u' = 0 := by
-    rcases zmod2_eq_zero_or_eq_one (polar Q x₁ u') with h | h
+    rcases zmod2_cases (polar Q x₁ u') with h | h
     · exact h
     · exact absurd h h12
   have h21' : polar Q x₂ u = 0 := by
-    rcases zmod2_eq_zero_or_eq_one (polar Q x₂ u) with h | h
+    rcases zmod2_cases (polar Q x₂ u) with h | h
     · exact h
     · exact absurd h h21
   refine ⟨x₁ + x₂, ?_, ?_⟩
@@ -186,7 +172,7 @@ theorem exists_map_eq_one_polar_eq_one (hQ : (polarBilin Q).Nondegenerate)
   have hzero : ∀ y ∈ LinearMap.ker f, Q (x₀ + y) = 0 := by
     intro y hy
     obtain ⟨hyu, hyu'⟩ := (hmem y).mp hy
-    rcases zmod2_eq_zero_or_eq_one (Q (x₀ + y)) with h | h
+    rcases zmod2_cases (Q (x₀ + y)) with h | h
     · exact h
     · exfalso
       refine hno (x₀ + y) h ?_ ?_
@@ -238,7 +224,7 @@ theorem reflect_mul_reflect_mem_commutator (hQ : (polarBilin Q).Nondegenerate)
     rw [reflect_mul_reflect_eq_commutator_sq ha hb hab]
     exact Subgroup.pow_mem _ (Subgroup.commutator_mem_commutator
       (reflect_mem_orthogonalGroup Q a) (reflect_mem_orthogonalGroup Q b)) 2
-  rcases zmod2_eq_zero_or_eq_one (polar Q u u') with h | h
+  rcases zmod2_cases (polar Q u u') with h | h
   · have hu0 : u ≠ 0 := fun h0 => by rw [h0, map_zero] at hu; exact zero_ne_one hu
     have hu'0 : u' ≠ 0 := fun h0 => by rw [h0, map_zero] at hu'; exact zero_ne_one hu'
     obtain ⟨x, hx, hxu, hxu'⟩ := exists_map_eq_one_polar_eq_one hQ h5 hu0 hu'0
@@ -268,7 +254,7 @@ theorem commutator_orthogonalGroup_eq_omegaGroup (hQ : (polarBilin Q).Nondegener
     exact hk
   have : Nontrivial V := Module.nontrivial_of_finrank_pos (R := ZMod 2) (by omega)
   obtain ⟨v₀, hv₀⟩ := exists_map_ne_zero hQ
-  have hv₀1 : Q v₀ = 1 := zmod2_eq_one_of_ne_zero hv₀
+  have hv₀1 : Q v₀ = 1 := zmod_two_eq_one hv₀
   set r₀ := reflect Q v₀ with hr₀
   have hr₀O : r₀ ∈ O := reflect_mem_orthogonalGroup Q v₀
   have hr₀2 : r₀ * r₀ = 1 := reflect_mul_self Q v₀
@@ -290,7 +276,7 @@ theorem commutator_orthogonalGroup_eq_omegaGroup (hQ : (polarBilin Q).Nondegener
       (fun x _ hx => ?_) hg |>.2
     · obtain ⟨v, rfl⟩ := hx
       refine ⟨reflect_mem_orthogonalGroup Q v, ?_⟩
-      rcases zmod2_eq_zero_or_eq_one (Q v) with h | h
+      rcases zmod2_cases (Q v) with h | h
       · left
         rw [reflect_of_map_eq_zero h]
         exact one_mem _

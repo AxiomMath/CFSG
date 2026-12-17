@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.GlobLocal
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -122,9 +123,6 @@ end Edges
 section TwoAdic
 
 variable {X : Type} [Group X] [Finite X]
-
-theorem fi24in_relIndex_ne_zero {H K : Subgroup X} : H.relIndex K ≠ 0 :=
-  (Nat.pos_of_dvd_of_pos (Subgroup.relIndex_dvd_card H K) Nat.card_pos).ne'
 
 theorem fi24in_twoAdic_eq_add_of_le {H K : Subgroup X} (h : H ≤ K) :
     twoAdic K = (H.relIndex K).factorization 2 + twoAdic H := by

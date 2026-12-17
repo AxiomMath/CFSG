@@ -3,6 +3,12 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3CHSec
 public import CFSG.ClassicalInvolution.Q3.Q3NMClass
 public import CFSG.ClassicalInvolution.Q3.Q3NMInner
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.ClassicalInvolution.Q3.Closing
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -27,7 +33,7 @@ theorem m11OddAutInner3_of_card_le
     (h : Nat.card (MulAut ↥CFSG.Blueprint.NativeSporadic.M11) ≤
       Nat.card ↥CFSG.Blueprint.NativeSporadic.M11) : M11OddAutInner3 := by
   intro _ _ α _ _
-  have hinj := conj_injective_of_center_eq_bot (center_m11_eq_bot m11Facts)
+  have hinj := conj_inj_of_center_bot (center_m11_eq_bot MilestoneAssembly.m11Facts)
   have : Finite (MulAut ↥CFSG.Blueprint.NativeSporadic.M11) :=
     Finite.of_injective (fun β : MulAut ↥CFSG.Blueprint.NativeSporadic.M11 =>
       (β : ↥CFSG.Blueprint.NativeSporadic.M11 → ↥CFSG.Blueprint.NativeSporadic.M11))
@@ -41,7 +47,7 @@ theorem m11OddAutInner3 :
 
 theorem autOddFreeInner_m11 (hM11 : M11OddAutInner3) :
     AutOddFreeInner ↥CFSG.Blueprint.NativeSporadic.M11 :=
-  autOddFreeInner_of_centralizing_inner (center_m11_eq_bot m11Facts)
+  autOddFreeInner_of_centralizing_inner (center_m11_eq_bot MilestoneAssembly.m11Facts)
     (fun x hx => m11OddCentralizerFree x hx) hM11
 
 theorem autOddFreeInner_of_mulEquiv {X X' : Type} [Group X] [Finite X] [Group X'] [Finite X']
@@ -94,16 +100,6 @@ theorem sl2Three_eq_neg_one {g : SL(2, ZMod 3)} (h : g * g = 1) (h1 : g ≠ 1) :
   have key : ∀ g : SL(2, ZMod 3), g * g = 1 → g = 1 ∨ g = -1 := by decide +kernel
   exact (key g h).resolve_left h1
 
-theorem eq_one_of_mul_self_of_odd {Y : Type} [Group Y] {N : Subgroup Y} (hN : Odd (Nat.card N))
-    {u : Y} (hu : u ∈ N) (hu2 : u * u = 1) : u = 1 := by
-  have h1 : orderOf u ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [sq]; exact hu2)
-  have h2 : orderOf u ∣ Nat.card N := Subgroup.orderOf_dvd_natCard N hu
-  rcases (Nat.dvd_prime Nat.prime_two).mp h1 with h3 | h3
-  · exact orderOf_eq_one_iff.mp h3
-  · exfalso
-    rw [h3] at h2
-    exact (Nat.not_even_iff_odd.mpr hN) (even_iff_two_dvd.mpr h2)
-
 theorem mk_eq_mk_of_isClassicalMember3 {Y : Type} [Group Y] [Finite Y] {K : Subgroup Y} {z : Y}
     (h : IsClassicalMember3 K z) {w : ↥K} (hw2 : w * w = 1) (hw1 : w ≠ 1) :
     (QuotientGroup.mk w : ↥K ⧸ classicalInvolutionOddCore ↥K) =
@@ -139,7 +135,7 @@ theorem isClassicalMember3_map_center {X : Type} [Group X] [Finite X] {K : Subgr
     hz ((QuotientGroup.eq_one_iff z).mp h1)
   refine ⟨orderOf_eq_prime (by rw [sq, ← map_mul, hz2, map_one]) hπz,
     Subgroup.mem_map_of_mem _ h.mem, ?_, ?_⟩
-  · have h1 := Components.chain_map (QuotientGroup.mk' (Subgroup.center X)) h.subnormal
+  · have h1 := LocalAnalysis.GLTheoremA.I142N.isSubnormal_map (QuotientGroup.mk' (Subgroup.center X)) h.subnormal
     have h2 : (Subgroup.centralizer ({z} : Set X)).map (QuotientGroup.mk' (Subgroup.center X)) ≤
         Subgroup.centralizer
           ({QuotientGroup.mk' (Subgroup.center X) z} : Set (X ⧸ Subgroup.center X)) := by
@@ -147,7 +143,7 @@ theorem isClassicalMember3_map_center {X : Type} [Group X] [Finite X] {K : Subgr
       have hc' : Commute c z := Subgroup.mem_centralizer_singleton_iff.mp hc
       rw [Subgroup.mem_centralizer_singleton_iff]
       exact hc'.map (QuotientGroup.mk' (Subgroup.center X))
-    refine isSubnormal_trans h1 (isSubnormal_of_normal_subgroupOf h2 ?_)
+    refine IsSubnormal.trans h1 (Quasithin.A3.subnormal_of_normal h2 ?_)
     rw [Subgroup.normal_subgroupOf_iff h2]
     rintro _ x ⟨c, hc', rfl⟩ hx
     obtain ⟨x₀, rfl⟩ := QuotientGroup.mk'_surjective (Subgroup.center X) x
@@ -184,7 +180,7 @@ theorem isClassicalMember3_map_center {X : Type} [Group X] [Finite X] {K : Subgr
       have hwZ : ((w : ↥K) : X) ∈ Subgroup.center X := by
         have h3 : π (w : ↥K) = 1 := w.2
         exact (QuotientGroup.eq_one_iff _).mp (congrArg Subtype.val h3)
-      have hww : (w : ↥K) * (w : ↥K) = 1 := mul_self_eq_one_of_orderOf_eq_two' hw2
+      have hww : (w : ↥K) * (w : ↥K) = 1 := mul_self_eq_one_of_orderOf_eq_two hw2
       have hw1 : (w : ↥K) ≠ 1 := fun h1 => by rw [h1, orderOf_one] at hw2; omega
       have hmk := mk_eq_mk_of_isClassicalMember3 h hww hw1
       rw [QuotientGroup.eq] at hmk
@@ -250,7 +246,7 @@ theorem autOddFreeOn_range {X : Type} [Group X] [Finite X] (hM11 : M11OddAutInne
           ψ.rangeRestrict_surjective hker'
       · exact autOddFreeInnerTag_of_not_D4 hD4 hT Nat.prime_three ht hadm _ ψ.rangeRestrict
           ψ.rangeRestrict_surjective hker'
-  · obtain ⟨-, ⟨e⟩⟩ := range_m11 m11Facts rfl ψ hψ1
+  · obtain ⟨-, ⟨e⟩⟩ := range_m11 MilestoneAssembly.m11Facts rfl ψ hψ1
     exact autOddFreeOn_classicalInner_of_inner
       (autOddFreeInner_of_mulEquiv e.symm (autOddFreeInner_m11 hM11))
 
@@ -295,13 +291,13 @@ theorem exists_mul_central_of_mem_modOdd {A : Subgroup G} {s z₁ z₂ : G}
     · exact hCA hz₁A
     · exact hCA hz₂A
   have hZC : Subgroup.zpowers s ≤ Subgroup.centralizer ({s} : Set G) :=
-    Subgroup.zpowers_le.mpr (Lemma52Proof.self_mem_centralizer_singleton s)
+    Subgroup.zpowers_le.mpr (mem_centralizer_self s)
   obtain ⟨d, hd, e, he, hde⟩ := exists_mul_of_mem_sup_central hle (fun e he c hc => by
     obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp he
     exact ((Commute.zpow_right (Subgroup.mem_centralizer_singleton_iff.mp hc) m).eq).symm) hk
   have hdset : d ∈ ({1, z₁, z₂, z₁ * z₂} : Set G) := by
-    rcases TypeCSetup.mem_closure_pair (Lemma52Proof.mul_self_eq_one_of_mem hA hz₁A)
-      (Lemma52Proof.mul_self_eq_one_of_mem hA hz₂A)
+    rcases TypeCSetup.mem_closure_pair (PhilipHall.Frame.FrameAEmptyPf.elem_sq hA hz₁A)
+      (PhilipHall.Frame.FrameAEmptyPf.elem_sq hA hz₂A)
       (Subgroup.mem_centralizer_singleton_iff.mp (Lemma52Proof.le_centralizer_of_mem hA hz₂A hz₁A))
       hd with h | h | h | h <;> simp [h]
   refine ⟨d, hdset, hle hd, oddQuotMk s ⟨e, hZC he⟩,
@@ -337,7 +333,7 @@ theorem alphaOf_inducedImage_eq_bot_of_classical {A : Subgroup G} {s z₁ z₂ :
       apply Subtype.ext
       obtain ⟨k, hkA, hk⟩ := hw
       have hk' : oddQuotMk s k = (w : OddQuot s) := hk
-      have hkk : k * k = 1 := Subtype.ext (Lemma52Proof.mul_self_eq_one_of_mem hA hkA)
+      have hkk : k * k = 1 := Subtype.ext (PhilipHall.Frame.FrameAEmptyPf.elem_sq hA hkA)
       show (w : OddQuot s) * w = 1
       rw [← hk', ← map_mul, hkk, map_one]
     rw [← map_mul, hww, map_one]
@@ -410,7 +406,7 @@ theorem hyp51At_of_layers (hM11 : M11OddAutInner3) {G : Type} [Group G] [Finite 
   have hz₃C : z₁ * z₂ ∈ Subgroup.centralizer ({s} : Set G) := h₃.le h₃.mem
   have hz₃A : z₁ * z₂ ∈ A := A.mul_mem hz₁A hz₂A
   have hz₃1 : z₁ * z₂ ≠ 1 := fun h => hz₁₂ (by
-    have hz₂2 : z₂ * z₂ = 1 := Lemma52Proof.mul_self_eq_one_of_mem hA hz₂A
+    have hz₂2 : z₂ * z₂ = 1 := PhilipHall.Frame.FrameAEmptyPf.elem_sq hA hz₂A
     calc z₁ = z₁ * z₂ * z₂ := by rw [mul_assoc, hz₂2, mul_one]
       _ = z₂ := by rw [h, one_mul])
   obtain ⟨j₁, hj₁⟩ := exists_modOdd_le_secComp hΦ D (mem_sFamily3_one s L₁ L₂ L₃)

@@ -19,6 +19,9 @@ public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 public import CFSG.Walter.JRFacts
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.LocalAnalysis.StandardType.GGReverseMarking
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -32,20 +35,6 @@ open CFSG.Assembly CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalle
 
 namespace KGExc
 
-private theorem largeEvenMarking_of_rawDatum_inn {X : Type} [Group X]
-    (hX : CFSG.Assembly.IsQuasisimple X) {lab : LargeEvenLabel}
-    (hlab : LargeEvenInLambda2 lab) (hChev : GGChevStTag lab) {Q : LargeEvenRawCont}
-    (hraw : LargeEvenRawDatum lab Q)
-    (hQ : ∀ (R : Type) [Group R] (I F : Set (MulAut R)), Q R I F →
-      Nonempty (X ⧸ Subgroup.center X ≃* R) ∧ LargeEvenInnSet R ⊆ I) :
-    LargeEvenMarking X (fun lab R _ I _ _ => GGChevStTag lab ∧ LargeEvenInnSet R ⊆ I) := by
-  have : IsSimpleGroup (X ⧸ Subgroup.center X) := hX.2
-  refine ⟨hX.1, lab, hlab, ?_⟩
-  refine largeEvenRawDatum_mono (fun R _ I F hRI => ?_) hraw
-  obtain ⟨⟨e⟩, hInn⟩ := hQ R I F hRI
-  exact ⟨e.symm.isSimpleGroup, nonabelian_of_mulEquiv e
-    (exists_mul_ne_mul_centerQuot_of_perfect hX.1 inferInstance), e, hChev, hInn⟩
-
 theorem largeEvenMarking_inn_of_lieModel {X : Type} [Group X]
     (hX : CFSG.Assembly.IsQuasisimple X) {t : StatedLieTag} {n f : ℕ}
     (ht : GGInnerTag t) (hM : LieModel (X ⧸ Subgroup.center X) t n 2 f) :
@@ -54,7 +43,7 @@ theorem largeEvenMarking_inn_of_lieModel {X : Type} [Group X]
   have hnab := exists_mul_ne_mul_centerQuot_of_perfect hX.1 inferInstance
   obtain ⟨lab, hlab, htag, -, -, -, hraw⟩ :=
     exists_label_rawDatum_of_lieModel
-      (center_eq_bot_of_isSimpleGroup_of_nonabelian hnab) hM
+      (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab) hM
   have hChev : GGChevStTag lab := by
     obtain ⟨tg, l, n⟩ := lab
     have hinner : GGInnerTag (markTag ⟨tg, l, n⟩) := htag ▸ ht
@@ -82,7 +71,7 @@ theorem kgPieces_highRoot_E8 {K : Type} [Field K] [Finite K] [CharP K 2] {f : �
   · exact E8Pilot.commutator_centralizer_pinnedElt_highRoot_E8_of_one_le hf hK
   · have hM : LieModel (↥(E8Pilot.e7Levi K) ⧸
         Subgroup.center ↥(E8Pilot.e7Levi K)) .E7 0 2 f :=
-      CFSG.LieType.CurtisTits.lieModel_of_mulEquiv
+      LieModel.of_mulEquiv
         ((QuotientGroup.quotientMulEquivOfEq E8Pilot.center_e7Levi_eq_bot).trans
           QuotientGroup.quotientBot).symm (E8Pilot.lieModel_e7Levi hf hK)
     exact largeEvenMarking_inn_of_lieModel hLq

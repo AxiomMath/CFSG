@@ -40,7 +40,6 @@ public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
 public import Certificates.Certificate3014
-public import Certificates.Certificate3017
 public import Certificates.Certificate3019
 public import Certificates.Certificate3026
 public import Certificates.Certificate3028
@@ -51,24 +50,17 @@ public import Certificates.Certificate16022
 public import Certificates.Certificate80
 public import Certificates.Certificate81
 public import Certificates.Certificate120
-public import Certificates.Certificate3011
-public import Certificates.Certificate3012
-public import Certificates.Certificate3025
 public import Certificates.Certificate3041
-public import Certificates.Certificate3042
-public import Certificates.Certificate3045
 public import Certificates.Certificate3048
 public import Certificates.Certificate3049
 public import Certificates.Certificate3050
 public import Certificates.Certificate3051
 public import Certificates.Certificate3054
 public import Certificates.Certificate3055
-public import Certificates.Certificate3056
 public import Certificates.Certificate3059
 public import Certificates.Certificate3061
 public import Certificates.Certificate3062
 public import Certificates.Certificate3063
-public import Certificates.Certificate3072
 public import Certificates.Certificate3073
 public import Certificates.Certificate3074
 public import Certificates.Certificate3075
@@ -77,22 +69,13 @@ public import Certificates.Certificate3077
 public import Certificates.Certificate3078
 public import Certificates.Certificate3079
 public import Certificates.Certificate3080
-public import Certificates.Certificate3098
 public import Certificates.Certificate3099
 public import Certificates.Certificate3100
-public import Certificates.Certificate3101
-public import Certificates.Certificate3102
 public import Certificates.Certificate3103
-public import Certificates.Certificate3106
-public import Certificates.Certificate3107
-public import Certificates.Certificate3108
 public import Certificates.Certificate3109
 public import Certificates.Certificate3110
 public import Certificates.Certificate3111
-public import Certificates.Certificate3114
 public import Certificates.Certificate3115
-public import Certificates.Certificate3116
-public import Certificates.Certificate3117
 public import Certificates.Certificate3118
 public import Certificates.Certificate3121
 public import Certificates.Certificate3122
@@ -119,22 +102,21 @@ public import Certificates.Certificate3083
 public import Certificates.Certificate1953
 public import Certificates.Certificate1954
 public import Certificates.Certificate16042
-public import Certificates.Certificate3029
 public import Certificates.Certificate3030
 public import Certificates.Certificate3031
 public import Certificates.Certificate16003
 public import Certificates.Certificate16010
 public import Certificates.Certificate16023
-public import Certificates.Certificate3033
 public import Certificates.Certificate3034
 public import Certificates.Certificate3035
 public import Certificates.Certificate3036
-public import Certificates.Certificate3065
-public import Certificates.Certificate3066
-public import Certificates.Certificate3067
 public import Certificates.Certificate3032
-public import Certificates.Certificate3068
 public import Certificates.Certificate3069
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -154,16 +136,6 @@ section Generic
 
 variable {A B : Type*} [Group A] [Group B]
 
-theorem eq_one_or_eq_of_mem_zpowers {c y : A} (hc : orderOf c = 2)
-    (hy : y ∈ Subgroup.zpowers c) : y = 1 ∨ y = c := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-  rw [← zpow_mod_orderOf, hc]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [show ((2 : ℕ) : ℤ) = 2 from rfl, h, zpow_zero]
-  · right
-    rw [show ((2 : ℕ) : ℤ) = 2 from rfl, h, zpow_one]
-
 theorem fiber_eq_pair (ρ : A →* B) {c : A} (hker : ρ.ker = Subgroup.zpowers c)
     (hc : orderOf c = 2) (y : A) : {a : A | ρ a = ρ y} = {y, c * y} := by
   have hc1 : ρ c = 1 := MonoidHom.mem_ker.1 (hker ▸ Subgroup.mem_zpowers c)
@@ -174,7 +146,7 @@ theorem fiber_eq_pair (ρ : A →* B) {c : A} (hker : ρ.ker = Subgroup.zpowers 
     have hk : a * y⁻¹ ∈ ρ.ker := by
       rw [MonoidHom.mem_ker, map_mul, map_inv, h, mul_inv_cancel]
     rw [hker] at hk
-    rcases eq_one_or_eq_of_mem_zpowers hc hk with h1 | h1
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements hc hk with h1 | h1
     · exact Or.inl (mul_inv_eq_one.1 h1)
     · exact Or.inr (by rw [← h1, inv_mul_cancel_right])
   · rintro (rfl | rfl)
@@ -267,22 +239,6 @@ theorem conj_eq_or_of_commute_map (ρ : A →* B) {c : A} (hker : ρ.ker = Subgr
   rw [fiber_eq_pair ρ hker hc y] at hmem
   exact hmem
 
-theorem commute_of_conj_eq {a y : A} (h : a * y * a⁻¹ = y) : Commute a y := by
-  rw [mul_inv_eq_iff_eq_mul] at h
-  exact h
-
-theorem mul_mul_cancel_of_mul_self {c y : A} (hc : c * c = 1) : c * (c * y) = y := by
-  rw [← mul_assoc, hc, one_mul]
-
-theorem orderOf_eq_two_of {y : A} (hy : y * y = 1) (hne : y ≠ 1) : orderOf y = 2 :=
-  orderOf_eq_prime (by rw [sq]; exact hy) hne
-
-theorem mul_self_mul_of_commute {a b : A} (h : Commute a b) (ha : a * a = 1) (hb : b * b = 1) :
-    a * b * (a * b) = 1 := by
-  calc a * b * (a * b) = a * (b * a) * b := by rw [mul_assoc, mul_assoc, mul_assoc]
-    _ = a * (a * b) * b := by rw [h.eq]
-    _ = 1 := by rw [← mul_assoc, ha, one_mul, hb]
-
 theorem not_isConj_of_map (ρ : A →* B) {a y : A} (h : ¬ IsConj (ρ a) (ρ y)) : ¬ IsConj a y :=
   fun h' => h (ρ.map_isConj h')
 
@@ -311,10 +267,10 @@ theorem outer_fibres_of [Finite A] (ρ : A →* B) (hsurj : Function.Surjective 
     by rw [← hx]; exact fiber_eq_pair ρ hker hc _,
     fun y => by rw [← hb]; exact isConj_map_iff_of_ker ρ hsurj hker hc y b,
     fun y => by rw [← hx]; exact isConj_map_iff_of_ker ρ hsurj hker hc y _,
-    orderOf_eq_two_of hbb (hne b (by rw [hb]; exact hβ₀)),
-    orderOf_eq_two_of (mul_self_mul_of_commute (hcomm b) hcc hbb) (hne _ (by rw [hcb]; exact hβ₀)),
-    orderOf_eq_two_of hbxbx (hne _ (by rw [hx]; exact hτ₀)),
-    orderOf_eq_two_of (mul_self_mul_of_commute (hcomm _) hcc hbxbx)
+    orderOf_eq_two' hbb (hne b (by rw [hb]; exact hβ₀)),
+    orderOf_eq_two' (mul_self_mul_of_commute (hcomm b) hcc hbb) (hne _ (by rw [hcb]; exact hβ₀)),
+    orderOf_eq_two' hbxbx (hne _ (by rw [hx]; exact hτ₀)),
+    orderOf_eq_two' (mul_self_mul_of_commute (hcomm _) hcc hbxbx)
       (hne _ (by rw [hcbx]; exact hτ₀)), ?_, ?_, ?_, ?_,
     not_isConj_of_map ρ (by rw [hcb, hcbx]; exact hn3)⟩
   · rw [← hb]
@@ -518,7 +474,7 @@ theorem exists_dist_three_beta
   have hs2 : s₀ * s₀ = 1 := by
     apply Subtype.ext
     rw [Subgroup.coe_mul, hs₀, Subgroup.coe_one]
-    exact clabelS_mul_clabelS u₀
+    exact HardMathSupport.Dickson.I271.TabBThreeTri.mul_self_clabelS u₀
   have hsq : (SemidirectProduct.inl (ρ s₀).left * betaStarElt) ^ 2 = 1 := by
     rw [← hform, sq, ← map_mul, hs2, map_one]
   rcases CFSG.Monster.B.E6.FieldInvF4.exists_conj_of_sq_eq_one hsq with ⟨g, hg⟩ | ⟨g, hg⟩
@@ -540,7 +496,7 @@ theorem exists_dist_three_beta
       exact eq_conj_of_conj_eq hg
     have h2 : Nat.card (Subgroup.centralizer {ρ s₀}) = 95126814720 := by
       rw [hρs]
-      exact (CFSG.Monster.B.E6.FieldInvF4.card_centralizer_conj _ _).trans
+      exact (natCard_centralizer_conj _ _).trans
         CFSG.Monster.B.E6.FieldInvF4.card_centralizer_tStar
     obtain ⟨s, c, hsc⟩ := native_distance_three_canonical_F4_centralizer_image_final hvu₀
     have e : s = s₀ := Subtype.ext (hsc.1.trans hs₀.symm)
@@ -663,7 +619,7 @@ theorem clabelS_mul_mul_mul
         clabelS v * ((clabelS u * clabelS v) * clabelS z) := by rw [mul_assoc]
     _ = clabelS v * ((clabelS v * clabelS u) * clabelS z) := by rw [hcu.eq]
     _ = (clabelS v * clabelS v) * (clabelS u * clabelS z) := by group
-    _ = clabelS u * clabelS z := by rw [clabelS_mul_clabelS, one_mul]
+    _ = clabelS u * clabelS z := by rw [HardMathSupport.Dickson.I271.TabBThreeTri.mul_self_clabelS, one_mul]
 
 set_option maxHeartbeats 8000000 in
 theorem native_H_outer_involution_classes
@@ -699,7 +655,7 @@ theorem native_H_outer_involution_classes
   have hk : ρ.ker = Subgroup.zpowers (cStab v) := ker_eq_zpowers_cStab hρ.2.1
   have hc2 : orderOf (cStab v) = 2 := orderOf_cStab v
   have hcen : cStab v ∈ Subgroup.center (vStab v) := cStab_mem_center v
-  have hcc : cStab v * cStab v = 1 := Subtype.ext (clabelS_mul_clabelS v)
+  have hcc : cStab v * cStab v = 1 := Subtype.ext (HardMathSupport.Dickson.I271.TabBThreeTri.mul_self_clabelS v)
   have hcuz : Commute (clabelS u) (clabelS z) := by
     have h := hbw.map (vStab v).subtype
     simp only [Subgroup.coe_subtype] at h
@@ -739,11 +695,11 @@ theorem native_H_outer_involution_classes
   have hbb : b * b = 1 := by
     apply Subtype.ext
     rw [Subgroup.coe_mul, hbu, Subgroup.coe_one]
-    exact clabelS_mul_clabelS u
+    exact HardMathSupport.Dickson.I271.TabBThreeTri.mul_self_clabelS u
   have hww : w * w = 1 := by
     apply Subtype.ext
     rw [Subgroup.coe_mul, hw, Subgroup.coe_one]
-    exact clabelS_mul_clabelS z
+    exact HardMathSupport.Dickson.I271.TabBThreeTri.mul_self_clabelS z
   have hxx : cStab v * w * (cStab v * w) = 1 := mul_self_mul_of_commute hcw hcc hww
   have hβ1 : betaStarElt ≠ 1 := fun h => by
     have := CFSG.Monster.B.E6.FieldInvF4.orderOf_betaStarElt

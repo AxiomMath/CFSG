@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.W183K3Sup
 public import CFSG.LocalAnalysis.WeakClosure81.W183Br1Alpha
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -63,7 +65,7 @@ theorem w183k3_diag_mem_sup {Y T L₁ L₂ A : Subgroup (LGL 2 V)}
     htwo.cent _ hdY
       (fun l hl => (Subgroup.mem_centralizer_iff.mp hdC₁ l hl).symm)
       (fun l hl => (Subgroup.mem_centralizer_iff.mp (hd_eq ▸ hdC₂) l hl).symm)
-  obtain ⟨u₀, hu₀, v₀, hv₀, huv₀⟩ := w183k3_exists_mul_of_mem_sup htwo.comm hd
+  obtain ⟨u₀, hu₀, v₀, hv₀, huv₀⟩ := mem_sup_of_comm htwo.comm hd
   have haeq : a = (u₀ * x) * (v₀ * y) := by
     calc a = ((a * x⁻¹) * y⁻¹) * y * x := by
           show a = ((a * x⁻¹) * y⁻¹) * y * x; group
@@ -87,7 +89,7 @@ theorem w183k3_diag_split {Y T L₁ L₂ A : Subgroup (LGL 2 V)}
     {a : LGL 2 V} (ha : a ∈ A) :
     ∃ x ∈ L₁, ∃ y ∈ L₂, a = x * y ∧ x * x = 1 ∧ y * y = 1 := by
   have hmem := w183k3_diag_mem_sup htwo hA hAn₁ hAn₂ hin₁ hin₂ ha
-  obtain ⟨u, hu, v, hv, huv⟩ := w183k3_exists_mul_of_mem_sup htwo.comm hmem
+  obtain ⟨u, hu, v, hv, huv⟩ := mem_sup_of_comm htwo.comm hmem
   have huv2 : (u * v) * (u * v) = 1 := by
     rw [huv, ← pow_two]
     exact hel.2 a ha

@@ -7,6 +7,10 @@ import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabThree
 import CFSG.LocalAnalysis.QuasithinUnique.SQTK.UnitaryTauCeti
 import CFSG.RankThree.PartOne.N143.Inspect613Even
 import CFSG.Quasithin.Recognition.CertU33Simple
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Shared.Adapters.LinearCatalogStated
+import CFSG.Shared.LocalAnalysis.ComponentInitial.SmallLinearIsomorphisms
 
 public section
 
@@ -93,7 +97,7 @@ theorem normalizer_pCoreOf_le_of_latCert {n : ℕ} {A : Subgroup (Perm (Fin n))}
         · exact hJne h
         · have hJ1 : J ≤ ⊥ := by
             have hc' := h
-            rw [CharTwo, hO, Subgroup.coe_bot, Subgroup.centralizer_singleton_one,
+            rw [CharTwo, hO, Subgroup.coe_bot, centralizer_one_eq_top,
               inf_top_eq] at hc'
             exact hc'
           have := Subgroup.card_le_of_le hJ1
@@ -110,10 +114,10 @@ theorem radicalSelfNormOver_catalog_seven {Y : Type} [Group Y] [Finite Y]
   obtain ⟨dd, hv⟩ := d
   simp only at hd
   subst hd
-  obtain ⟨hp, hf⟩ := ParabHub.primePower_eq_of_card_eq Nat.prime_seven hq
-  have h := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+  obtain ⟨hp, hf⟩ := primePower_eq_of_card Nat.prime_seven hq
+  have h := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
   rw [hp, hf] at h
-  obtain ⟨e₇⟩ := nonempty_equiv_sl_three_two_of_model_seven h
+  obtain ⟨e₇⟩ := StatedAPI.nonempty_mulEquiv_sl_three_two_of_psl_two_seven h
   have h2 : Nat.card (ZMod 2) = 2 := Nat.card_zmod 2
   exact radicalSelfNormOver_of_model_psl (n := 3) (f := 1)
     ⟨⟨Nat.prime_two, le_rfl, by norm_num, by decide, by decide⟩, ZMod 2, inferInstance,
@@ -123,7 +127,7 @@ theorem radicalSelfNormOver_catalog_seven {Y : Type} [Group Y] [Finite Y]
 theorem radicalSelfNormOver_alt_five :
     RadicalSelfNormOver ↥(alternatingGroup (Fin 5)) := by
   have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
-  obtain ⟨T₀, hT₀⟩ := exists_sylow_of_isSylowTwoOf_top CertA5.isSylow_D
+  obtain ⟨T₀, hT₀⟩ := Quasithin.wj_sylow_of_top CertA5.isSylow_D
   refine RadicalSelfNormOver.of_sylow T₀ fun J hNJ => ?_
   rw [hT₀] at hNJ
   exact normalizer_pCoreOf_le_of_latCert CertA5.cert CertA5.closure_mGens CertA5.D_le
@@ -134,7 +138,7 @@ theorem radicalSelfNormOver_alt_five :
 theorem radicalSelfNormOver_alt_six :
     RadicalSelfNormOver ↥(alternatingGroup (Fin 6)) := by
   have : IsSimpleGroup ↥(alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)
-  obtain ⟨T₀, hT₀⟩ := exists_sylow_of_isSylowTwoOf_top Even6.isSylow_D
+  obtain ⟨T₀, hT₀⟩ := Quasithin.wj_sylow_of_top Even6.isSylow_D
   refine RadicalSelfNormOver.of_sylow T₀ fun J hNJ => ?_
   rw [hT₀] at hNJ
   exact normalizer_pCoreOf_le_of_latCert Even6.cert Even6.closure_mGens Even6.D_le
@@ -142,7 +146,7 @@ theorem radicalSelfNormOver_alt_six :
 
 instance BlockToralCensusRadicalSmall_isSimpleGroup_u33QP :
     IsSimpleGroup ↥CFSG.GH74.KGroups.U33.QP.originalSubgroup := by
-  have hsz : CFSG.Quasithin.u33Gens.size = 5 := CFSG.Quasithin.u33Chain_check.1
+  have hsz : CFSG.Quasithin.u33Gens.size = 5 := Certificates.certificate8080.1
   have hset : {g | ∃ k < CFSG.Quasithin.u33Gens.size,
       CFSG.Monster.B.Co2.permOfArr 28 CFSG.Quasithin.u33Gens[k]! = g} =
       Set.range CFSG.Quasithin.u33Img := by
@@ -158,7 +162,7 @@ instance BlockToralCensusRadicalSmall_isSimpleGroup_u33QP :
 
 theorem radicalSelfNormOver_u33 :
     RadicalSelfNormOver ↥CFSG.GH74.KGroups.U33.QP.originalSubgroup := by
-  obtain ⟨T₀, hT₀⟩ := exists_sylow_of_isSylowTwoOf_top CertU33.isSylow_D
+  obtain ⟨T₀, hT₀⟩ := Quasithin.wj_sylow_of_top CertU33.isSylow_D
   refine RadicalSelfNormOver.of_sylow T₀ fun J hNJ => ?_
   rw [hT₀] at hNJ
   exact normalizer_pCoreOf_le_of_latCert CertU33.cert CertU33.closure_mGens CertU33.D_le
@@ -174,7 +178,7 @@ theorem radicalSelfNormOver_catalog_u33
   obtain ⟨dd, hv⟩ := d
   simp only at hd
   subst hd
-  obtain ⟨hp, hf⟩ := ParabHub.primePower_eq_of_card_eq Nat.prime_three hq
+  obtain ⟨hp, hf⟩ := primePower_eq_of_card Nat.prime_three hq
   have h := CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA 2 q hv e
   rw [hp, hf] at h
   obtain ⟨e₃⟩ := CFSG.GH74.KGroups.U33.equiv_of_lieModel (Or.inl ⟨by decide, h⟩)

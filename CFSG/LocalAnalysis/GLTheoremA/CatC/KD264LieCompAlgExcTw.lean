@@ -7,6 +7,7 @@ import CFSG.LieType.ChevTwo.OppositeFixedExcReeModel
 import CFSG.RankThree.PartTwo.Sec8.Item8KFacts2ProofReeConj
 import CFSG.GroupTheory.CenterlessInnerCentralizer
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieCompAlgExc
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -16,13 +17,13 @@ open CFSG.Open CFSG.Blueprint CFSG.LieType.Ree CFSG.LieType.Chevalley CFSG.Bluep
 open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup)
 open CFSG.ComponentClassification.OuterAutomorphisms (innAutDerived inner Outer)
 open CFSG.ComponentClassification.PerfectAutomorphisms (centerQuotientHom)
-open CFSG.HardMathSupport.Dickson.SuzukiReeB (exists_eq_conj_of_mem_range fixSubgroup_conj)
+open CFSG.HardMathSupport.Dickson.SuzukiReeB (exists_eq_conj_of_mem_range)
 
 theorem compAlgAt_of_isSolvable_fixSubgroup_kd264alg {S : Type} [Group S]
     (h : ∀ β : MulAut S, β ∈ innAutDerived S → β ^ 3 = 1 → β ≠ 1 →
       Group.IsSolvable ↥(fixSubgroup β)) : CompAlgAt S := by
   intro β hβ hβ3 hβ1 K hK
-  exact (CFSG.HardMathSupport.Solomon.Coordinator.LieComp.not_isComponentOf_of_isSolvable
+  exact (HSubT.not_isComponentOf_of_solvable
     (h β hβ hβ3 hβ1) hK).elim
 
 theorem subgroupStabRestrict_conj_of_mem_kd264alg {G : Type*} [Group G] {K : Subgroup G} {w : G}
@@ -42,7 +43,7 @@ theorem compAlgAt_of_inner_of_component_eq_fixSubgroup_kd264alg {S : Type} [Grou
   obtain ⟨b, rfl⟩ := hinn hβ
   obtain ⟨w, rfl⟩ := hinn hx
   have hbw : b * w = w * b := by
-    apply CFSG.mulAutConj_injective_of_center_eq_bot hZ
+    apply conj_injective_of_center_bot hZ
     rw [map_mul, map_mul]
     exact hβx
   have hwK : w ∈ K := by
@@ -60,13 +61,13 @@ theorem compAlgAt_suzukiGroup {a : ℕ} (ha : 1 ≤ a) {K : Type}
   have hinn : β ∈ inner ↥(suzukiGroup a K) := innAutDerived_le_inner_excTw_of_isCyclic
     (CFSG.LieType.Suzuki.suzukiGroup_outer_isCyclic_card_dvd ha hK).1 hβ
   obtain ⟨x, rfl, hxp, hx1⟩ :=
-    exists_eq_conj_of_mem_range (CFSG.RankThree.PartOne.KE.suzuki_center_eq_bot ha hK) hinn hβ3 hβ1
+    exists_eq_conj_of_mem_range (Quasithin.Vol2.Ch10.SecD.C10P06.center_suzuki_eq_bot ha hK) hinn hβ3 hβ1
   have hodd : Odd (orderOf x) := by
     rw [orderOf_eq_prime hxp hx1]
     decide
   obtain ⟨hcard, -⟩ :=
     (CFSG.RankThree.Suzuki_involution_centralizers_and_inner_odd_centralizers ha hK).2 x hx1 hodd
-  rw [fixSubgroup_conj]
+  rw [HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj]
   exact CFSG.FeitThompson.isSolvable_of_odd_natCard _ hcard
 
 theorem compAlgAt_cat_suzuki (m : ℕ)
@@ -96,7 +97,7 @@ theorem component_eq_fixSubgroup_reeGamma_F4_kd264alg {a : ℕ} (ha : 1 ≤ a) {
     (F := GaloisField 2 (2 * (2 * a + 1))) (f := 2 * a + 1) hFcard (by omega)).1
   let E : ↥(fixSubgroup (MulAut.conj y)) ≃*
       ↥(StatedSU 3 (2 ^ (2 * a + 1)) (GaloisField 2 (2 * (2 * a + 1)))) :=
-    (MulEquiv.subgroupCongr (fixSubgroup_conj y)).trans e
+    (MulEquiv.subgroupCongr (HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj y)).trans e
   have hCq : CFSG.IsQuasisimple ↥(fixSubgroup (MulAut.conj y)) :=
     CFSG.IsQuasisimple.of_mulEquiv E hq
   exact CFSG.HardMathSupport.Solomon.Coordinator.component_eq_of_normal_quasisimple hJ le_rfl
@@ -254,7 +255,7 @@ theorem exists_langSetup_of_inndiag_twE6_conj_kd264alg {ℓ f : ℕ} (hℓ : ℓ
   have hup : u ^ p = 1 := by rw [hu, ← map_pow, hp1, map_one]
   have hu1 : u ≠ 1 := fun h' => hh1 (baseChangeGL_injective ι₁ (by rw [map_one]; exact h'))
   have hconj := exists_conj_torusGroup_of_pow_eq_one hp hmon hpℓ.symm
-    (isAlgebraic_zmod_algebraicClosure_of_finite K ℓ) huG hup
+    (OddE6AllInvolution.isAlgebraic_zmod_algebraicClosure K ℓ) huG hup
   obtain ⟨D, hΦ, hDq, hmem⟩ := exists_langDatum_of_toral_twisted TwistTag.E6 f hf hufix hconj
   set ι₀ : ↥(twistedE6RootGroup K σ) →* ModGL TwistTag.E6.tag L :=
     (baseChangeGL ι₁).comp (twistedE6RootGroup K σ).subtype with hι₀
@@ -338,7 +339,7 @@ theorem compAlgAt_twistedE6Model_kd264alg {K : Type} [Field K] (hK : Nat.card K 
   have hq8 : S.D.q = 8 := by rw [hSq]; norm_num
   have hpL : ((3 : ℕ) : AlgebraicClosure K) ≠ 0 :=
     natCast_ne_zero_algebraicClosure_of_ne Nat.prime_two Nat.prime_three hK (by norm_num)
-  have hTame := langSetup_hTame_of_prime S Nat.prime_three hpL (fun h => absurd h (by decide)) hT
+  have hTame := HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_tame_of_prime S Nat.prime_three hpL (fun h => absurd h (by decide)) hT
     hap h1
   have hN := card_eq_of_compAlgEight_kd264alg e he hiso
   have hβ : ∀ c, ι (twistedE6InndiagConj K σ h c) =

@@ -430,3 +430,23 @@ theorem fritzA7Sections4to8_of_parts (h4 : FritzA7Section4) (h5 : FritzA7Section
   · exact h5 hH X hnonab hnot S F T₁ h4T hF hc
 
 end CFSG.ComponentClassification.HSFLit
+
+end
+
+namespace CFSG.ComponentClassification.HSFLit.Sec7
+open CFSG
+open Subgroup
+variable {X : Type} [Group X] [Finite X]
+
+omit [Finite X] in
+public theorem conj_mem_oddTwoCoreIn {N : Subgroup X} {m κ : X} (hm : m ∈ N)
+    (hκ : κ ∈ A7Base.oddTwoCoreIn N) : m * κ * m⁻¹ ∈ A7Base.oddTwoCoreIn N := by
+  obtain ⟨n, hn, rfl⟩ := hκ
+  have hn' : QuotientGroup.mk' (CFSG.oddCore N) n ∈ CFSG.pCore 2 (N ⧸ CFSG.oddCore N) := hn
+  refine ⟨⟨m, hm⟩ * n * ⟨m, hm⟩⁻¹, ?_, by simp⟩
+  show QuotientGroup.mk' (CFSG.oddCore N) (⟨m, hm⟩ * n * ⟨m, hm⟩⁻¹) ∈
+    CFSG.pCore 2 (N ⧸ CFSG.oddCore N)
+  rw [map_mul, map_mul, map_inv]
+  exact (CFSG.pCore_normal (p := 2) (G := N ⧸ CFSG.oddCore N)).conj_mem _ hn' _
+
+end CFSG.ComponentClassification.HSFLit.Sec7

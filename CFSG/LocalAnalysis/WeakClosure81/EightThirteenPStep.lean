@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.EightThirteenPComp
 import CFSG.LocalAnalysis.WeakClosure81.EightThirteenPStepCentral
 import CFSG.LocalAnalysis.WeakClosure81.EightThirteenPStepDecomp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -46,19 +48,6 @@ private theorem wc813pstep_exists_sq_not_comm {J : Subgroup Q} (hJ : IsComponent
   have : IsSimpleGroup (↥J ⧸ Subgroup.center ↥J) := hJ.2.2.2
   have : Group.IsPerfect (↥J ⧸ Subgroup.center ↥J) := inferInstance
   exact Group.IsPerfect.not_isMulCommutative (↥J ⧸ Subgroup.center ↥J) hcomm
-
-omit [Finite Q] in
-private theorem wc813pstep_conjSubgroup_eq_iff {J : Subgroup Q} {c d : Q} :
-    conjSubgroup J c = conjSubgroup J d ↔ c * d⁻¹ ∈ normalizer (J : Set Q) := by
-  rw [← conjSubgroup_eq_iff_mem_normalizer]
-  constructor
-  · intro heq
-    have h := congrArg (fun K => conjSubgroup K d⁻¹) heq
-    simpa [conjSubgroup_conjSubgroup, conjSubgroup_one] using h
-  · intro heq
-    have h := congrArg (fun K => conjSubgroup K d) heq
-    rw [conjSubgroup_conjSubgroup] at h
-    simpa using h
 
 theorem Cfg813.exists_normalizing_of_moved (h : Cfg813 T A B R L₀) {J : Subgroup Q}
     (hJ : IsComponentOf J ⊤) {a : Q} (ha : a ∈ A) (hmoved : conjSubgroup J a ≠ J) :
@@ -123,7 +112,7 @@ theorem Cfg813.exists_normalizing_of_moved (h : Cfg813 T A B R L₀) {J : Subgro
     hnoN (a*b) habA hab1 (conjSubgroup_eq_iff_mem_normalizer.mp heq)
   have hdistinct : ∀ c ∈ A, ∀ d ∈ A, c ≠ d → conjSubgroup J c ≠ conjSubgroup J d := by
     intro c hc d hd hcd heq
-    have hmem : c * d⁻¹ ∈ normalizer (J : Set Q) := wc813pstep_conjSubgroup_eq_iff.mp heq
+    have hmem : c * d⁻¹ ∈ normalizer (J : Set Q) := conjSubgroup_eq_conjSubgroup_iff_mul_inv_mem.mp heq
     have hne1 : c * d⁻¹ ≠ 1 := by
       intro h1
       have h1' : c = d := by
@@ -347,14 +336,6 @@ private theorem wc813pstep_sq_central_of_decomp (h : Cfg813 T A B R L₀) {J : S
       l * ((s * (w * s * w⁻¹)) * (s * (w * s * w⁻¹))) :=
   sq_central_of_decomp_of_k1 h.K1 h.A_elem hJ ha hb hmoved hsJ hs hc hbsc
 
-omit [Finite Q] in
-private theorem wc813pstep_central_of_commuting_conjugates {J : Subgroup Q}
-    (hJ : IsComponentOf J ⊤) {s : Q} (hsJ : s ∈ J) (hs : s * s = 1)
-    (h : ∀ w ∈ J, ∀ l ∈ J, ((s * (w * s * w⁻¹)) * (s * (w * s * w⁻¹))) * l =
-      l * ((s * (w * s * w⁻¹)) * (s * (w * s * w⁻¹)))) :
-    ∀ l ∈ J, s * l = l * s :=
-  central_of_commuting_conjugates hJ hsJ hs h
-
 theorem Cfg813.false_of_normalizing_of_moved (hF1 : InvolutionCentralizerFact)
     (h : Cfg813 T A B R L₀) {J : Subgroup Q} (hJ : IsComponentOf J ⊤) (hJ5 : OddShape5 J)
     {a b : Q} (ha : a ∈ A) (hb : b ∈ A) (hb1 : b ≠ 1) (hbJ : b ∈ normalizer (J : Set Q))
@@ -368,7 +349,7 @@ theorem Cfg813.false_of_normalizing_of_moved (hF1 : InvolutionCentralizerFact)
       l * ((s * (w * s * w⁻¹)) * (s * (w * s * w⁻¹))) :=
     wc813pstep_sq_central_of_decomp h hJ ha hb hmoved hsJ hs hc hbsc
   have hs_cent : ∀ l ∈ J, s * l = l * s :=
-    wc813pstep_central_of_commuting_conjugates hJ hsJ hs h2
+    central_of_commuting_conjugates hJ hsJ hs h2
   have hs1 : s = 1 := by
     have hmem : (⟨s, hsJ⟩ : ↥J) ∈ Subgroup.center ↥J := by
       rw [Subgroup.mem_center_iff]
@@ -400,18 +381,6 @@ theorem Cfg813.A_le_normalizer (hF0 : OddSchurMultiplierFact) (hF1 : InvolutionC
     hna (conjSubgroup_eq_iff_mem_normalizer.mp hEq)
   obtain ⟨b, hbA, hb1, hbJ⟩ := h.exists_normalizing_of_moved hJ ha hmoved
   exact h.false_of_normalizing_of_moved hF1 hJ (h.oddShape5 hF0 hJ) ha hbA hb1 hbJ hmoved
-
-private theorem wc813pstep_eq_bot_of_isPGroup_odd {H : Subgroup Q} (h2 : IsPGroup 2 H)
-    (hodd : Odd (Nat.card ↥H)) : H = ⊥ := by
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_card).mp h2
-  have hk0 : k = 0 := by
-    by_contra hk0
-    have heven : Even (2 ^ k) := by
-      rw [Nat.even_pow]
-      exact ⟨even_two, hk0⟩
-    exact (Nat.not_even_iff_odd.mpr hodd) (hk.symm ▸ heven)
-  rw [hk0, pow_zero] at hk
-  exact Subgroup.eq_bot_of_card_eq H hk
 
 private theorem wc813pstep_inf_centralizer_odd (h : Cfg813 T A B R L₀) {J : Subgroup Q}
     (hJ : IsComponentOf J ⊤) : Odd (Nat.card ↥(J ⊓ centralizer (J : Set Q))) := by
@@ -492,7 +461,7 @@ theorem Cfg813.inf_centralizer_eq_bot (h : Cfg813 T A B R L₀) {J : Subgroup Q}
           (Subtype.ext (by simpa using hW.2 (y : Q) y.2))⟩
     have hoddJ : Odd (Nat.card ↥(J ⊓ centralizer (J : Set Q))) :=
       wc813pstep_inf_centralizer_odd h hJ
-    rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hJ.2.2
+    rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hJ.2.2
         ((Subgroup.closure W ⊓ J).subgroupOf J) with hcenter | htop
     · have hleC : Subgroup.closure W ⊓ J ≤ centralizer (J : Set Q) := by
         rintro y ⟨hyW, hyJ⟩
@@ -502,7 +471,7 @@ theorem Cfg813.inf_centralizer_eq_bot (h : Cfg813 T A B R L₀) {J : Subgroup Q}
           rw [Subgroup.mem_subgroupOf]; exact ⟨hyW, hyJ⟩
         exact congrArg Subtype.val (Subgroup.mem_center_iff.mp (hcenter hmem) ⟨z, hz⟩)
       have hbotWJ : Subgroup.closure W ⊓ J = ⊥ :=
-        wc813pstep_eq_bot_of_isPGroup_odd (hWc2.to_le inf_le_left)
+        eq_bot_of_two_group_odd (hWc2.to_le inf_le_left)
           (hoddJ.of_dvd_nat (Subgroup.card_dvd_of_le (le_inf inf_le_right hleC)))
       have hcW : x * a * x⁻¹ * a⁻¹ ∈ Subgroup.closure W :=
         (Subgroup.closure W).mul_mem (Subgroup.subset_closure (hgen x hx))
@@ -539,66 +508,6 @@ theorem Cfg813.A_le_sup_centralizer (hF0 : OddSchurMultiplierFact) (hF1 : Involu
     (h.inf_centralizer_eq_bot hJ (h.oddShape5 hF0 hJ) (h.A_le_normalizer hF0 hF1 hJ) hne)
     (K1In.of_top J h.K1)
 
-omit [Finite Q] in
-private theorem wc813pstep_relIndex_inf_eq_of_sup_eq {B R S : Subgroup Q} (hBS : B ≤ S)
-    (hRS : R ≤ S) (hsup : B ⊔ R = S) (hRn : (R.subgroupOf S).Normal) :
-    (B ⊓ R).relIndex B = R.relIndex S := by
-  have : (R.subgroupOf S).Normal := hRn
-  have hsup' : (B.subgroupOf S) ⊔ (R.subgroupOf S) = ⊤ := by
-    rw [← Subgroup.subgroupOf_sup hBS hRS, hsup]
-    exact Subgroup.subgroupOf_self S
-  have h1 := Subgroup.relIndex_sup_right (H := B.subgroupOf S) (K := R.subgroupOf S)
-  rw [hsup', Subgroup.relIndex_top_right] at h1
-  have h2 : (R.subgroupOf S).relIndex (B.subgroupOf S) = R.relIndex B :=
-    Subgroup.relIndex_subgroupOf hBS
-  calc (B ⊓ R).relIndex B = R.relIndex B := Subgroup.inf_relIndex_left (H := B) (K := R)
-    _ = (R.subgroupOf S).relIndex (B.subgroupOf S) := h2.symm
-    _ = (R.subgroupOf S).index := h1.symm
-    _ = R.relIndex S := rfl
-
-omit [Finite Q] in
-private theorem wc813pstep_card_sup_mul_card_inf {A B : Subgroup Q}
-    (hAB : A ≤ normalizer (B : Set Q)) :
-    Nat.card ↥(A ⊔ B) * Nat.card ↥(A ⊓ B) = Nat.card ↥A * Nat.card ↥B := by
-  have hBn : (B.subgroupOf (A ⊔ B)).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_right).mpr
-      (sup_le hAB Subgroup.le_normalizer)
-  have hrel : (A ⊓ B).relIndex A = B.relIndex (A ⊔ B) :=
-    wc813pstep_relIndex_inf_eq_of_sup_eq le_sup_left le_sup_right rfl hBn
-  have hA := Subgroup.relIndex_mul_card (H := A ⊓ B) (K := A)
-  have hB := Subgroup.relIndex_mul_card (H := B) (K := A ⊔ B)
-  rw [inf_of_le_left (inf_le_left : A ⊓ B ≤ A)] at hA
-  rw [inf_of_le_left le_sup_right] at hB
-  rw [hrel] at hA
-  rw [← hB, ← hA]
-  ring
-
-omit [Finite Q] in
-private theorem wc813pstep_normalizer_le_normalizer_centralizer {J : Subgroup Q} :
-    normalizer (J : Set Q) ≤ normalizer ((centralizer (J : Set Q) : Subgroup Q) : Set Q) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff] at hg ⊢
-  intro x
-  constructor
-  · intro hx
-    rw [Subgroup.mem_centralizer_iff] at hx ⊢
-    intro j hj
-    have hg' : g⁻¹ ∈ normalizer (J : Set Q) := (normalizer (J : Set Q)).inv_mem hg
-    have hconj : g⁻¹ * j * g ∈ J := by
-      simpa using (Subgroup.mem_normalizer_iff.mp hg' j).1 hj
-    have h1 := hx (g⁻¹ * j * g) hconj
-    calc j * (g * x * g⁻¹) = g * ((g⁻¹ * j * g) * x) * g⁻¹ := by group
-      _ = g * (x * (g⁻¹ * j * g)) * g⁻¹ := by rw [h1]
-      _ = (g * x * g⁻¹) * j := by group
-  · intro hx
-    rw [Subgroup.mem_centralizer_iff] at hx ⊢
-    intro j hj
-    have hconj : g * j * g⁻¹ ∈ J := (Subgroup.mem_normalizer_iff.mp hg j).1 hj
-    have h1 := hx (g * j * g⁻¹) hconj
-    calc j * x = g⁻¹ * ((g * j * g⁻¹) * (g * x * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * x * g⁻¹) * (g * j * g⁻¹)) * g := by rw [h1]
-      _ = x * j := by group
-
 private theorem wc813pstep_sylow_eq_sup {J C P : Subgroup Q} (hJC : J ≤ centralizer (C : Set Q))
     (hCJ : C ≤ normalizer (J : Set Q)) (hodd : Odd (Nat.card ↥(J ⊓ C)))
     (hP : IsSylowIn 2 P (J ⊔ C)) :
@@ -617,7 +526,7 @@ private theorem wc813pstep_sylow_eq_sup {J C P : Subgroup Q} (hJC : J ≤ centra
   have hbot : (P ⊓ J) ⊓ (P ⊓ C) = ⊥ := by
     have hleZ : (P ⊓ J) ⊓ (P ⊓ C) ≤ J ⊓ C :=
       le_inf (inf_le_left.trans inf_le_right) (inf_le_right.trans inf_le_right)
-    exact wc813pstep_eq_bot_of_isPGroup_odd
+    exact eq_bot_of_two_group_odd
       (hP.isPGroup.to_le (inf_le_left.trans inf_le_left))
       (hodd.of_dvd_nat (Subgroup.card_dvd_of_le hleZ))
   have hP'card : Nat.card ↥((P ⊓ J) ⊔ (P ⊓ C)) =
@@ -626,13 +535,13 @@ private theorem wc813pstep_sylow_eq_sup {J C P : Subgroup Q} (hJC : J ≤ centra
       (inf_le_right : P ⊓ J ≤ J).trans (hJC.trans
         ((Subgroup.centralizer_le (inf_le_right : P ⊓ C ≤ C)).trans
           (Subgroup.centralizer_le_normalizer _)))
-    have hform := wc813pstep_card_sup_mul_card_inf hAB
+    have hform := nfCard_sup_mul_card_inf hAB
     rw [hbot, Subgroup.card_bot, mul_one] at hform
     exact hform
   have hfac : (Nat.card ↥(J ⊔ C)).factorization 2 =
       (Nat.card ↥J).factorization 2 + (Nat.card ↥C).factorization 2 := by
     have hform : Nat.card ↥(J ⊔ C) * Nat.card ↥(J ⊓ C) = Nat.card ↥J * Nat.card ↥C :=
-      wc813pstep_card_sup_mul_card_inf hJnorm
+      nfCard_sup_mul_card_inf hJnorm
     have hZfac : (Nat.card ↥(J ⊓ C)).factorization 2 = 0 :=
       Nat.factorization_eq_zero_of_not_dvd hodd.not_two_dvd_nat
     have h1 := congrArg (fun n : ℕ => n.factorization 2) hform
@@ -640,7 +549,7 @@ private theorem wc813pstep_sylow_eq_sup {J C P : Subgroup Q} (hJC : J ≤ centra
         (Nat.card_pos.ne' : Nat.card ↥(J ⊓ C) ≠ 0),
       Nat.factorization_mul (Nat.card_pos.ne' : Nat.card ↥J ≠ 0)
         (Nat.card_pos.ne' : Nat.card ↥C ≠ 0)] at h1
-    simp only [Finsupp.coe_add, Pi.add_apply, hZfac, add_zero] at h1
+    simp only [FunLike.coe_add, Pi.add_apply, hZfac, add_zero] at h1
     exact h1
   refine Subgroup.eq_of_le_of_card_ge (sup_le inf_le_left inf_le_left) ?_
   rw [hP'card]
@@ -758,7 +667,7 @@ theorem Cfg813.exists_decomp (_hF0 : OddSchurMultiplierFact) (h : Cfg813 T A B R
     hJcent.trans (Subgroup.centralizer_le_normalizer (C : Set Q))
   have hCnorm : C ≤ normalizer (J : Set Q) := Subgroup.centralizer_le_normalizer _
   have hNJ : normalizer (J : Set Q) ≤ normalizer (C : Set Q) :=
-    wc813pstep_normalizer_le_normalizer_centralizer
+    normalizer_le_normalizer_centralizer_self
   have hD_le : D ≤ normalizer (J : Set Q) := by
     rw [hD]
     exact sup_le Subgroup.le_normalizer hCnorm
@@ -789,7 +698,7 @@ theorem Cfg813.exists_decomp (_hF0 : OddSchurMultiplierFact) (h : Cfg813 T A B R
 private theorem wc813pstep_inf_inf_centralizer_eq_bot {J : Subgroup Q} (hT2 : IsPGroup 2 T)
     (hodd : Odd (Nat.card ↥(J ⊓ centralizer (J : Set Q)))) :
     T ⊓ (J ⊓ centralizer (J : Set Q)) = ⊥ :=
-  wc813pstep_eq_bot_of_isPGroup_odd (hT2.to_le inf_le_left)
+  eq_bot_of_two_group_odd (hT2.to_le inf_le_left)
     (hodd.of_dvd_nat (Subgroup.card_dvd_of_le inf_le_right))
 
 private theorem wc813pstep_astar_unique {J : Subgroup Q} (hT2 : IsPGroup 2 T)
@@ -813,7 +722,7 @@ private theorem wc813pstep_astar_unique {J : Subgroup Q} (hT2 : IsPGroup 2 T)
     exact (centralizer (J : Set Q)).mul_mem hc'C
       ((centralizer (J : Set Q)).inv_mem hcC)
   have hbot : T ⊓ (J ⊓ centralizer (J : Set Q)) = ⊥ :=
-    wc813pstep_eq_bot_of_isPGroup_odd (hT2.to_le inf_le_left)
+    eq_bot_of_two_group_odd (hT2.to_le inf_le_left)
       (hodd.of_dvd_nat (Subgroup.card_dvd_of_le inf_le_right))
   rw [hbot] at hmem
   have h1 : ℓ'⁻¹ * ℓ = 1 := Subgroup.mem_bot.mp hmem

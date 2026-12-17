@@ -2,6 +2,11 @@ module
 
 public import CFSG.Quasithin.Recognition.CertTwoF4Lattice
 public import CFSG.Quasithin.Recognition.CertTitsVertex
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.RankThree.Native.PermEnumeration
+import Certificates.Kernel.Misc.Tits.PBatch8079
+import Certificates.Kernel.SporSch.Tits.Central2263
+import Certificates.Kernel.Sporadic.Tits.Final2268
 
 public noncomputable section
 
@@ -78,8 +83,8 @@ theorem titsJ_isPGroup
 
 theorem jGen_comm_pi
     (k : Fin 3) : jGen k * tπ * (jGen k)⁻¹ * tπ⁻¹ ∈ titsJ := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, hgi, -⟩ := jModel_check
-  obtain ⟨-, -, -, -, -, -, -, hgc, -⟩ := twoF4Pi_check
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, hgi, -⟩ := Certificates.certificate8073
+  obtain ⟨-, -, -, -, -, -, -, hgc, -⟩ := CertificateChecks.KernelMisc.TitsJT.PV.B2.batch2
   have hr := rep_compA (rep_compA (rep_compA (jGen_rep k) tπ_rep)
     (rep_inv_of_isInvA (jGen_rep k) (allLt_spec hgi k.2))) tπ_inv_rep
   exact mem_titsJ_of_sift hr (allLt_spec hgc k.2)
@@ -128,7 +133,7 @@ theorem comm_pi_mem_J
 theorem titsH_le_normalizer_twoF4P
     :
     titsH ≤ Subgroup.normalizer (twoF4P : Set (Equiv.Perm (Fin 1755))) := fun h hh => by
-  apply mem_normalizer_of_forall_conj_mem_f4
+  apply mem_normalizer_of_forall
   intro p hp
   rcases hp with hp | hp
   · exact Or.inl ((Subgroup.mem_normalizer_iff.1 (titsH_le_normalizer_titsJ hh) p).1 hp)
@@ -140,7 +145,7 @@ theorem titsH_le_normalizer_twoF4P
 
 theorem tπ_norm_twoF4P
     : tπ ∈ Subgroup.normalizer (twoF4P : Set (Equiv.Perm (Fin 1755))) := by
-  apply mem_normalizer_of_forall_conj_mem_f4
+  apply mem_normalizer_of_forall
   intro p hp
   rcases hp with hp | hp
   · exact Or.inl ((Subgroup.mem_normalizer_iff.1 tπ_norm_J p).1 hp)
@@ -197,31 +202,26 @@ theorem pCoreOf_twoF4H
     : pCoreOf 2 twoF4H = twoF4P :=
   le_antisymm pCoreOf_twoF4H_le twoF4P_le_pCoreOf
 
-theorem titsQS_baseCount
-    : titsQS.baseCount = 5 := by
-  show (finList 1755 titsSBase).length = 5
-  simp [finList, titsCentral_check.1]
-
 theorem mul_pi_not_mem_centralizer_S
     {y : Equiv.Perm (Fin 1755)} (hy : y ∈ titsS) :
     y * tπ ∉ Subgroup.centralizer (titsS : Set (Equiv.Perm (Fin 1755))) := by
   intro hc
-  obtain ⟨-, -, -, -, -, -, -, -, hall, -⟩ := twoF4Pi_check
+  obtain ⟨-, -, -, -, -, -, -, -, hall, -⟩ := CertificateChecks.KernelMisc.TitsJT.PV.B2.batch2
   have hyS : y ∈ titsQS.originalSubgroup := by
     rw [titsQS_facts.2.2.1]
     exact hy
   obtain ⟨a, ha, hp⟩ := all5_spec titsS_chainArrays (by norm_num : 0 < 4)
-    titsLocalChains_check.2.1 titsQS_baseCount hall hyS
+    CertificateChecks.KernelSpor.Tits2268.chains.2.1 titsQS_baseCount hall hyS
   have hcomm := (commutesAll_wordGroup_iff (hk := by rw [titsSArrs_size]; norm_num)
     (hb := by decide) (s := 9) (D := titsSDerivations)
-    titsLocalData_check.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 titsQS_facts.2.1
+    CertificateChecks.KernelSpor.Tits2268.data.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 titsQS_facts.2.1
     (rep_compA ha tπ_rep)).2 hc
   simp only [hcomm, Bool.not_true] at hp
   exact Bool.false_ne_true hp
 
 theorem tπ_comm_titsZ
     : tπ * titsZ = titsZ * tπ := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, hz, -⟩ := twoF4Pi_check
+  obtain ⟨-, -, -, -, -, -, -, -, -, hz, -⟩ := CertificateChecks.KernelMisc.TitsJT.PV.B2.batch2
   have h := eq_of_eqA (rep_compA (rep_compA tπ_rep titsZ_rep) tπ_inv_rep) titsZ_rep hz
   calc tπ * titsZ = tπ * titsZ * tπ⁻¹ * tπ := by group
     _ = titsZ * tπ := by rw [h]
@@ -289,7 +289,7 @@ theorem pElAlt_rep
     exact rep_compA (jEl_rep ⟨(i : ℕ) - 512, by have := i.2; omega⟩) tπ_rep
 
 theorem pEl_eq
-    (i : Fin 1024) : pEl i = pElAlt i := permOfArr_eq_of_rep' (pElAlt_rep i)
+    (i : Fin 1024) : pEl i = pElAlt i := RankThree.Native.permOfArr_eq_of_rep (pElAlt_rep i)
 
 theorem pEl_rep
     (i : Fin 1024) : Rep 1755 pPel[(i : ℕ)]! (pEl i) := by
@@ -336,7 +336,7 @@ theorem pEl_inj
   rcases h with h | ⟨p, hp, hne'⟩
   · exact hne (Fin.ext h)
   · have hp' : p < 1755 := by
-      rw [jModel_check.2.1] at hp
+      rw [Certificates.certificate8073.2.1] at hp
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
       omega
     apply hne'
@@ -352,13 +352,13 @@ theorem twoF4P_fix_base
     exfalso
     have hxe : x = jEl j * tπ := by rw [hj]; simp
     subst hxe
-    obtain ⟨-, -, -, -, -, -, -, -, -, -, hbase⟩ := twoF4Pi_check
+    obtain ⟨-, -, -, -, -, -, -, -, -, -, hbase⟩ := CertificateChecks.KernelMisc.TitsJT.PV.B2.batch2
     have h := allLt_spec hbase j.2
     have hall : titsJBase.all (fun p => (jPel[(j : ℕ)]!)[titsPiArr[p]!]! == p) = true := by
       rw [List.all_eq_true]
       intro p hp
       have hb : p = 5 ∨ p = 1 ∨ p = 24 ∨ p = 12 := by
-        rw [jModel_check.2.1] at hp
+        rw [Certificates.certificate8073.2.1] at hp
         simpa using hp
       have hp' : p < 1755 := by omega
       have h1 := hfix ⟨p, hp'⟩ hb
@@ -389,7 +389,7 @@ theorem pEl_mul
   have hk : ((pOps.mul i j : Fin 1024) : ℕ) = (pMulT[(i : ℕ)]!)[(j : ℕ)]! := finPt_val hlt
   refine twoF4P_agree (pEl_mem _) (twoF4P.mul_mem (pEl_mem i) (pEl_mem j)) fun b hb => ?_
   have hb' : (b : ℕ) ∈ titsJBase := by
-    rw [jModel_check.2.1]
+    rw [Certificates.certificate8073.2.1]
     simpa using hb
   have h1 := List.all_eq_true.1 hall (b : ℕ) hb'
   rw [beq_iff_eq, ← hk] at h1
@@ -427,13 +427,13 @@ theorem pEl_z
 
 theorem pGenArrs_get_lt
     {k : ℕ} (hk : k < 3) : pGenArrs[k]! = jGenArrs[k]! := by
-  have hs : jGenArrs.size = 3 := jModel_check.2.2.1
+  have hs : jGenArrs.size = 3 := Certificates.certificate8073.2.2.1
   unfold pGenArrs
   rw [getElem!_pos _ k (by simp [hs]; omega), getElem!_pos jGenArrs k (by omega)]
   exact Array.getElem_push_lt (by omega)
 
 theorem pGenArrs_get_three : pGenArrs[3]! = titsPiArr := by
-  have hs : jGenArrs.size = 3 := jModel_check.2.2.1
+  have hs : jGenArrs.size = 3 := Certificates.certificate8073.2.2.1
   unfold pGenArrs
   have h : (jGenArrs.push titsPiArr)[jGenArrs.size]! = titsPiArr := by
     rw [getElem!_pos _ jGenArrs.size (by simp)]
@@ -480,7 +480,7 @@ theorem pEl_cj
 theorem pEl_cc
     (i : Fin 1024) : pEl (pCc i) = jC * pEl i * jC⁻¹ := by
   obtain ⟨-, -, -, -, -, -, -, -, -, -, hcc, -⟩ := pModel_check
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, hci, -⟩ := jModel_check
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, hci, -⟩ := Certificates.certificate8073
   have h := allLt_spec hcc i.2
   simp only [Bool.and_eq_true, decide_eq_true_eq] at h
   obtain ⟨hlt, heq⟩ := h
@@ -527,3 +527,21 @@ theorem twoF4VertexFacts
   · exact pEl_cj
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.LocalAnalysis.EvenBN.Tits.Model
+open Subgroup
+open CFSG.Sporadic.Schreier.Tits
+open CFSG.Quasithin (tπ twoF4M twoF4S twoF4H twoF4N twoF4P tπ_mem_twoF4M)
+
+public theorem card_twoF4H :
+    Nat.card twoF4H = 20480 := by
+  have h := relIndex_mul_card titsH twoF4H
+  have h2 : titsH.relIndex twoF4H = 2 :=
+    CFSG.Quasithin.relIndex_extSub fun h => CFSG.Quasithin.tπ_not_mem_D (titsH_le_titsD h)
+  have h3 : titsH ⊓ twoF4H = titsH := inf_of_le_left CFSG.Quasithin.le_extSub
+  rw [h2, h3, titsQH_facts.2.2.2] at h
+  exact h.symm
+
+end CFSG.LocalAnalysis.EvenBN.Tits.Model

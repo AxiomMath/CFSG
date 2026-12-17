@@ -183,7 +183,7 @@ private theorem perfect_le_iSup_of_map_le {M L : Subgroup G} {a : G} {D : Subgro
     rwa [Subgroup.map_sup, Subgroup.map_subgroupOf_eq_of_le hDM,
       Subgroup.map_subgroupOf_eq_of_le hXM] at h1
   have hSolv : Group.IsSolvable ↥((pCoreOf 2 M).subgroupOf Y) := by
-    have : Group.IsSolvable ↥(pCoreOf 2 M) := uc22p22u_isSolvable_pCoreOf M
+    have : Group.IsSolvable ↥(pCoreOf 2 M) := Quasithin.Vol2.Ch11.SecS.isSolvable_pCoreOf_two M
     let e := Subgroup.subgroupOfEquivOfLe (show pCoreOf 2 M ≤ Y from le_sup_right)
     exact Group.isSolvable_of_isSolvable_injective (f := e.toMonoidHom)
       (fun x y h => e.injective h)

@@ -89,7 +89,7 @@ theorem twinYConfigL3_of_partner {m : ℕ} (hm : 4 ≤ m) (hcls : TwinInvolution
   have hzt : Commute z t := standardPair_involutions_commute h2 hW₀ hR.cls.mem ht.mem
     hR.cls.orderOf_eq_two ht.orderOf_eq_two
   have hMz : M ∈ centralizingMembers (conjClass3 K) {z} :=
-    mem_centralizingMembers_of_commutes hMΩ hR.cls.mem (commutes_symm hKM)
+    mem_centralizingMembers_of_commutes hMΩ hR.cls.mem (Commutes.symm hKM)
   have hMK : M ≠ K := fun h => not_commutes_self3 hR.cls (by rw [h] at hKM; exact hKM)
   have hMT : M ≠ T := fun h => hMnon (fun N hN hNM => by
     rw [h]; exact hT.comm_T N hN (by rw [← h]; exact hNM))
@@ -124,7 +124,7 @@ theorem twinYConfigL3_of_partner {m : ℕ} (hm : 4 ≤ m) (hcls : TwinInvolution
   have hJ'Tc : Commutes J' T := hJ'.comm_T T hTw hJ'T.symm
   have hJ'z : J' ∈ centralizingMembers (conjClass3 K) {z} :=
     mem_centralizingMembers_of_commutes hJ'Ω hR.cls.mem hJ'Kc
-  have hβJ' : β ≠ J' := fun h => hnKβ (by rw [h]; exact commutes_symm hJ'Kc)
+  have hβJ' : β ≠ J' := fun h => hnKβ (by rw [h]; exact Commutes.symm hJ'Kc)
   have hJ'βc : Commutes J' β := hJ'.comm_T β hβw hβJ'
   obtain ⟨e'⟩ := exists_twinElt3 hw clsJ' (hex M hMΩ) (hex J' hJ'Ω)
   have hβT : β ≠ T := fun h => hnKβ (by rw [h]; exact hKT)
@@ -143,11 +143,11 @@ theorem twinYConfigL3_of_partner {m : ℕ} (hm : 4 ≤ m) (hcls : TwinInvolution
   obtain ⟨W₁, hW₁⟩ := cx.sign_config3 (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr rfl))))) hadm
     hKw hβw hTw hR.cls ht clsT hKβne hβT hKβ hnβT hKT hna
   have hTβ : ∃ W, LinearBlockStandardPair (GaloisField 3 1) W T β :=
-    ⟨W₁, linearBlockStandardPair_symm hW₁⟩
+    ⟨W₁, Generic.linearBlockStandardPair_symm hW₁⟩
   obtain ⟨e, he⟩ := exists_twinElt_comm3 hR.cls clsT ht hKβ hTβ
   exact ⟨T, e, M, J', w, e', t, ⟨hT, clsT, hMz, hJ'z, hMK, hMT, hJ'K, hJ'T, hJ', hw, clsJ',
-    e'.mem_centralizingMembers_u hβ hβM (commutes_symm hJ'βc), ht, hKβ, he, hβM,
-    commutes_symm hJ'βc⟩⟩
+    e'.mem_centralizingMembers_u hβ hβM (Commutes.symm hJ'βc), ht, hKβ, he, hβM,
+    Commutes.symm hJ'βc⟩⟩
 
 end Config
 

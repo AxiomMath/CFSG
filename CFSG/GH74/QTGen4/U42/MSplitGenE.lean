@@ -26,13 +26,6 @@ theorem pa_t3_pow_five : (pa * t3) ^ 5 = 1 := by decide
 theorem fix_t3 : ∀ x : W5, pact pa x = x → pact t3 x = x → x = 1 := by
   decide +kernel
 
-theorem sq_W5 (x : W5) : x * x = 1 := by
-  apply Multiplicative.toAdd.injective
-  apply Subtype.ext
-  funext i
-  have h : ∀ a : ZMod 2, a + a = 0 := by decide
-  simpa using h _
-
 theorem pact_mul_apply (σ τ : Equiv.Perm (Fin 5)) (x : W5) :
     pact (σ * τ) x = pact σ (pact τ x) := by
   rw [map_mul]
@@ -229,7 +222,7 @@ theorem rgL_V (hVL : V ≤ L) {v : G} (hv : v ∈ V) : rgL S v = 1 := by
   refine S.frame.rho_eq_one_of_mem _ ?_
   rw [Subgroup.mem_centralizer_iff]
   intro w hw
-  exact B2F.isElemAbelian_comm S.elemAbelian_V hw hv
+  exact LocalAnalysis.RankThreeTheoremC.parity_comm S.elemAbelian_V hw hv
 
 theorem rgL_sign {g : G} (hg : g ∈ L) : (rgL S g).sign = 1 :=
   (S.frame.image_L (rgL S g)).1 ⟨⟨g, S.frame.L_le hg⟩, hg, (rgL_of_mem S hg).symm⟩

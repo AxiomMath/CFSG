@@ -37,16 +37,13 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
 namespace CFSG.SignalizerFunctorTheorem.McBride.UnitaryFrame
 
 variable {G : Type*} [Group G]
-
-theorem orderOf_conj_eq (g t : G) : orderOf (g * t * g⁻¹) = orderOf t := by
-  have := orderOf_injective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective t
-  simpa [MulAut.conj_apply] using this
 
 theorem exists_conj_eq_of_mul_mem {K : Subgroup G} (hK : Odd (Nat.card K)) {t u : G}
     (ht : orderOf t = 2) (hu : orderOf u = 2) (huk : u * t ∈ K) :
@@ -104,7 +101,7 @@ theorem exists_involution_mul_centralizer (heven : 2 ∣ Nat.card G)
       ⟨s, hs⟩ ⟨t, t.2⟩)
   · have hcentral := CFSG.BrauerSuzuki.brauer_suzuki r hr S hquat (t : G) t.2 ht2
     have hKodd : Odd (Nat.card (CFSG.oddCore G)) := CFSG.ComponentClassification.OddCore.odd_card G
-    have hu : orderOf (g * (t : G) * g⁻¹) = 2 := by rw [orderOf_conj_eq, ht2]
+    have hu : orderOf (g * (t : G) * g⁻¹) = 2 := by rw [Monster.GMS.orderOf_conj_aux, ht2]
     have hmk : ((g * (t : G) * g⁻¹ : G) : G ⧸ CFSG.oddCore G) = ((t : G) : G ⧸ CFSG.oddCore G) := by
       have := Subgroup.mem_center_iff.mp hcentral (g : G ⧸ CFSG.oddCore G)
       rw [QuotientGroup.mk_mul, QuotientGroup.mk_mul, QuotientGroup.mk_inv]
@@ -233,7 +230,7 @@ theorem eq_top_of_sylow_two_cyclic_or_quaternion (C : Subgroup G) (P : Sylow 3 G
     have hxK : x ∈ K := Subgroup.map_subtype_le _ hx
     have hxdvd : orderOf x ∣ Nat.card K₃ := Subgroup.orderOf_dvd_natCard K₃ hx
     refine hK₃char _ ((inferInstance : K.Normal).conj_mem x hxK c) ?_
-    rw [orderOf_conj_eq]
+    rw [Monster.GMS.orderOf_conj_aux]
     exact fun h => hK₃3 (h.trans hxdvd)
   have hCnorm : C ≤ Subgroup.normalizer (K₃ : Set G) := by
     intro c hc

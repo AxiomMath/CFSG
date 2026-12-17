@@ -6,6 +6,7 @@ public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.GroupTheory.ABGLocalTools.Basic
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.GlaubermanNiles
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -23,7 +24,7 @@ theorem zjc_sylow_le {p : ℕ} [Fact p.Prime] {J : Type} [Group J] [Finite J] {H
   have hH0 : Nat.card H ≠ 0 := Nat.card_pos.ne'
   have hi0 : H.index ≠ 0 := Subgroup.index_ne_zero_of_finite
   have hfac : (Nat.card J).factorization p = (Nat.card H).factorization p := by
-    rw [hcard, Nat.factorization_mul hi0 hH0, Finsupp.add_apply,
+    rw [hcard, Nat.factorization_mul hi0 hH0, add_apply,
       Nat.factorization_eq_zero_of_not_dvd hidx, zero_add]
   have h2 : Nat.card P = Nat.card S := by
     rw [Sylow.card_eq_multiplicity P, Sylow.card_eq_multiplicity S, hfac]

@@ -336,7 +336,7 @@ theorem blockPart_blockExtend (h : ℓ + m = n) (g : (Fin (2 * m) → K) ≃ₗ[
       (g : (Fin (2 * m) → K) →ₗ[K] (Fin (2 * m) → K)) := by
   refine LinearMap.ext fun w => ?_
   rw [blockPart_apply]
-  simp only [LinearEquiv.coe_coe]
+  simp only [LinearEquiv.coe_toLinearMap]
   rw [blockExtend_comp_blockCoord, extend_blockCoord_comp]
 
 theorem coordinateQuadPlus_blockPart (h : ℓ + m = n)

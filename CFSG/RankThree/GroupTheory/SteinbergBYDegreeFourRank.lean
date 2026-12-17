@@ -17,7 +17,7 @@ theorem exists_elementaryAbelian_power_action_of_mulEquiv {T T' : Type*} [Group 
     ∃ U : Subgroup T, IsElementaryAbelian ℓ U ∧ Nat.card U = n ∧
       ∃ d : T, ∀ u ∈ U, d * u * d⁻¹ = u ^ 4 := by
   obtain ⟨U, hU, hUc, d, hd⟩ := h
-  obtain ⟨hU', hUc'⟩ := RankThree.Coprime.isElementaryAbelian_map_mulEquiv e.symm hU
+  obtain ⟨hU', hUc'⟩ := PartOne.isElementaryAbelian_map_of_mulEquiv e.symm hU
   refine ⟨U.map e.symm.toMonoidHom, hU', hUc'.trans hUc, e.symm d, ?_⟩
   rintro _ ⟨u, hu, rfl⟩
   change e.symm d * e.symm u * (e.symm d)⁻¹ = (e.symm u) ^ 4

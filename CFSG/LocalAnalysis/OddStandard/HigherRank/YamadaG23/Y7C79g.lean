@@ -11,25 +11,10 @@ namespace CFSG.OddStandard.HigherRank.YamadaG23
 open Subgroup CFSG.Open CFSG.OddStandard.HigherRank.G2Three.Sec1
 open Matrix CFSG.Quasithin.H13.I1277
 
-private lemma conjSub_sup {Γ : Type} [Group Γ] (c : Γ) (H K : Subgroup Γ) :
-    conjSub c (H ⊔ K) = conjSub c H ⊔ conjSub c K := by
-  unfold conjSub
-  exact Subgroup.map_sup H K _
-
 private lemma conjSub_top {Γ : Type} [Group Γ] (c : Γ) :
     conjSub c (⊤ : Subgroup Γ) = ⊤ := by
   unfold conjSub
   exact Subgroup.map_top_of_surjective _ (MulAut.conj c).surjective
-
-private lemma conjSub_mul {Γ : Type} [Group Γ] (a b : Γ) (H : Subgroup Γ) :
-    conjSub a (conjSub b H) = conjSub (a * b) H := by
-  unfold conjSub
-  rw [Subgroup.map_map]
-  congr 1
-  ext h
-  simp only [MulEquiv.coe_toMonoidHom, MonoidHom.coe_comp, Function.comp_apply,
-    MulAut.conj_apply]
-  group
 
 private lemma map_conjSub {Γ Δ : Type} [Group Γ] [Group Δ] (ψ : Γ →* Δ) (c : Γ)
     (F : Subgroup Γ) : (conjSub c F).map ψ = conjSub (ψ c) (F.map ψ) := by
@@ -93,7 +78,7 @@ theorem y7c_gl3Two_gen_sylow (S : Subgroup (Matrix.GeneralLinearGroup (Fin 3) (Z
     rw [← hcoe, ← hg, Sylow.coe_subgroup_smul]
     rfl
   have hconj : conjSub (g * x0 * g⁻¹) S = conjSub g (conjSub x0 dih) := by
-    rw [hS_eq, conjSub_mul, conjSub_mul]
+    rw [hS_eq, conjSub_conjSub, conjSub_conjSub]
     congr 1
     group
   refine ⟨g * x0 * g⁻¹, ?_⟩

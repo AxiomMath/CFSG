@@ -4,6 +4,8 @@ public import CFSG.GH74.ThompsonOrderFormula
 public import Mathlib.Combinatorics.Enumerative.DoubleCounting
 
 import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -12,13 +14,6 @@ namespace CFSG.Quasithin.RuType.A65
 open CFSG.ShultStronglyClosedTI.InvolutionCounting
 
 variable {G : Type*} [Group G]
-
-theorem mul_pow_eq {a b : G} (ha : a * a = 1) (hb : b * b = 1) (k : ℕ) :
-    a * (a * b) ^ k = ((a * b) ^ k)⁻¹ * a := by
-  have hk : a * (a * b) ^ k * a⁻¹ = ((a * b) ^ k)⁻¹ := by
-    rw [← conj_pow, conj_mul_left_eq_inv ha hb, inv_pow]
-  calc a * (a * b) ^ k = (a * (a * b) ^ k * a⁻¹) * a := by group
-    _ = ((a * b) ^ k)⁻¹ * a := by rw [hk]
 
 theorem isConj_mul_pow_half {a b : G} (ha : a * a = 1) (hb : b * b = 1) (m : ℕ) :
     (Even m → IsConj a (a * (a * b) ^ m)) ∧ (Odd m → IsConj a (b * (a * b) ^ m)) := by
@@ -52,8 +47,8 @@ theorem pair_t_facts {z t : G} (hz : orderOf z = 2) (ht : orderOf t = 2) (hzt : 
     {a b : G} (hp : (a, b) ∈ thompsonPairs z t t) :
     a * t = t * a ∧ IsConj z (b * t) ∧ b * t * t = t * (b * t) := by
   obtain ⟨hza, htb, hmem⟩ := hp
-  have hz2 : z * z = 1 := mul_self_eq_one_of_orderOf_eq_two hz
-  have ht2 : t * t = 1 := mul_self_eq_one_of_orderOf_eq_two ht
+  have hz2 : z * z = 1 := mul_self_of_orderOf_eq_two hz
+  have ht2 : t * t = 1 := mul_self_of_orderOf_eq_two ht
   have ha2 : a * a = 1 := mul_self_eq_one_of_isConj hz2 hza
   have hb2 : b * b = 1 := mul_self_eq_one_of_isConj ht2 htb
   have hab : ¬ IsConj a b := fun h => hzt (hza.trans (h.trans (isConj_comm.mp htb)))
@@ -103,8 +98,8 @@ theorem pairCount_z_le {z t : G} (hz : orderOf z = 2) (ht : orderOf t = 2) :
     thompsonPairCount z t z ≤ Nat.card {u : G // IsConj z u ∧ u * z = z * u} *
       Nat.card {v : G // IsConj t v ∧ v * z = z * v} := by
   rw [← Nat.card_prod]
-  have hz2 : z * z = 1 := mul_self_eq_one_of_orderOf_eq_two hz
-  have ht2 : t * t = 1 := mul_self_eq_one_of_orderOf_eq_two ht
+  have hz2 : z * z = 1 := mul_self_of_orderOf_eq_two hz
+  have ht2 : t * t = 1 := mul_self_of_orderOf_eq_two ht
   have hc : ∀ p : thompsonPairs z t z, p.1.1 * z = z * p.1.1 ∧ p.1.2 * z = z * p.1.2 := by
     intro p
     have h := mem_centralizer_of_mem_thompsonPairs hz2 ht2 hz2 p.2

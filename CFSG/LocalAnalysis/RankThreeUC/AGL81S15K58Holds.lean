@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K1525dRed
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_20Aux
 public import CFSG.LargeExtraspecial.S5Syl
 public import CFSG.LargeExtraspecial.S5Defs
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -30,7 +31,7 @@ theorem omegaOneCenterOf_subset (L : Subgroup X) :
   refine ⟨Subgroup.subset_normalClosure hx, ?_⟩
   exact Subgroup.centralizer_le (inf_le_left : T ⊓ Subgroup.normalizer (L : Set X) ≤ T)
     (CFSG.Quasithin.A4.centerOf_le_centralizer _
-      (CFSG.Quasithin.A4.omegaOneCenterOf_le_centerOf _ hx))
+      (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _ hx))
 
 end Z
 
@@ -53,7 +54,7 @@ theorem exists_minOver_fixing [Finite X] (hT : IsSylowTwoOf T ⊤) {Ls : Subgrou
     rwa [Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective _)] at this
   have hS₀ : IsSylowTwoOf (T.map (QuotientGroup.mk' (gnC T)) ⊓ Ls) Ls :=
     hTmap.inf_of_isSubnormal hL
-  have hS := isSylowTwoOf_subgroupOf_top hS₀
+  have hS := Quasithin.isSylowTwoOf_top_subgroupOf hS₀
   obtain ⟨A, B, hAB⟩ := hlat _ hS
   obtain ⟨w₀, -, hfixS, hstab⟩ := fixed_eq_pair_of_lattice (secW (gnRep hV) Ls) hW
     (secW_fixed_eq_zero (gnRep hV) Ls) hS.2.1 hAB.lt_index hAB.lattice hAB.index_A hAB.index_B
@@ -114,7 +115,7 @@ theorem K58_holds : K58 := by
   have hC : CharTwo (⊤ : Subgroup X) := hX.charTwo
   have hT2 : IsPGroup 2 T := hX.sylow.isPGroup
   have hQT : pCoreOf 2 (⊤ : Subgroup X) ≤ T :=
-    CFSG.Quasithin.B6.pCoreOf_two_le_of_isSylowTwoOf hX.sylow
+    Quasithin.pCoreOf_le_of_isSylowTwoOf hX.sylow
   have hV := isElemAbelian_gnV_of_le hC hQT
   let : Module (ZMod 2) (Additive (IntMod (gnV T) hV)) :=
     binModule (fun v : IntMod (gnV T) hV => IntMod.sq_eq_one v)

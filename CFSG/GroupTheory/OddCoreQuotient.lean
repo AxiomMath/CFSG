@@ -5,6 +5,7 @@ public import CFSG.OddTranspositions.WidthSylow
 
 import CFSG.Timmesfeld.Bridge.Asc72Bender
 public import CFSG.Timmesfeld.Bridge.Asc73Quotient
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -99,7 +100,7 @@ theorem isPGroup_two_map_mk_oddCore_of_le_center {H : Type*} [Group H] [Finite H
     have hodd : Odd (Nat.card (Subgroup.zpowers (s ^ 2 ^ a))) := by
       rw [Nat.card_zpowers]
       exact Odd.of_dvd_nat hmodd hyOrd
-    exact CFSG.ABGLocalTools.le_oddCore_of_normal
+    exact ComponentClassification.UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal
       (Subgroup.normal_of_le_center (Subgroup.zpowers_le.mpr hyZ)) hodd
       (Subgroup.mem_zpowers _)
   refine ⟨a, Subtype.ext ?_⟩
@@ -190,8 +191,8 @@ theorem eq_of_mul_mem_oddCore_of_mem_center {H : Type*} [Group H] [Finite H] {c 
     by_contra hne
     have hord : orderOf (c * z) = 2 :=
       @orderOf_eq_prime H _ (c * z) 2 ⟨Nat.prime_two⟩ (by rwa [pow_two]) hne
-    exact CFSG.Timmesfeld.Connectivity.not_mem_of_odd_card
-      (CFSG.ABGLocalTools.odd_card_oddCore (H := H)) hord hO
+    exact Goldschmidt.LemmaX.not_mem_of_odd_card
+      (GH74.GLS.SP.Local.zstar_odd_card_oddCore (H := H)) hord hO
   calc c = c * (z * z) := by rw [hz2, mul_one]
     _ = (c * z) * z := by group
     _ = z := by rw [hcz1, one_mul]
@@ -213,7 +214,7 @@ theorem exists_conj_mem_sylow_of_commute {G : Type} [Group G] [Finite G] {z b : 
     rintro ⟨y, hy⟩
     refine ⟨1, Subtype.ext ?_⟩
     have hyy : y * y = 1 := by
-      rcases (CFSG.Timmesfeld.Bridge.mem_zpowers_of_mul_self hx2).mp hy with rfl | rfl
+      rcases (mem_zpowers_sq hx2).mp hy with rfl | rfl
       · exact one_mul 1
       · exact Subtype.ext hb2
     simp [pow_two, hyy]

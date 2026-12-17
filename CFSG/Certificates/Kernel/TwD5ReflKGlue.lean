@@ -9,16 +9,6 @@ namespace CFSG.KC.TwD5R
 open scoped Matrix
 open CFSG.StandardType.FrameRoute.FS81
 
-theorem getN_eq (l : List ℕ) (i : ℕ) : getN l i = l.getD i 0 := by
-  induction l generalizing i with
-  | nil => simp [getN]
-  | cons x t ih =>
-    cases i with
-    | zero => simp [getN]
-    | succ k =>
-      rw [List.getD_cons_succ, ← ih k]
-      rfl
-
 theorem getN_mem_of_lt {l : List ℕ} {i : ℕ} (h : i < l.length) : getN l i ∈ l :=
   getN_mem l i h
 
@@ -203,7 +193,7 @@ theorem k1_class {fx : Bool} {goods reps repsH : List ℕ} {repsB : List (ℕ ×
     hK1 (k / 729) (k % 729) (by omega) hcv (Nat.mod_lt _ (by norm_num)) hd
   obtain ⟨hn, hat⟩ := tabOK_sound htab
   refine ⟨repAt repTab r, hc, hv, ?_, ?_⟩
-  · rw [← repsOK_sound hreps, hat r hr, ← getN_eq]
+  · rw [← repsOK_sound hreps, hat r hr, ← WE6K.getN_eq]
     exact getN_mem_of_lt (by rw [← hn]; exact hr)
   · rw [hcMat_conj hv k, he]
 

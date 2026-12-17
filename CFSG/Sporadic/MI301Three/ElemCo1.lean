@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabMThreeALeech
 import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264SporCo13
+import Certificates.Kernel.Co1ThreeK.GlueNodes
 
 public section
 
@@ -15,7 +16,7 @@ theorem exists_elemAbelian_mem_of_isConj_c0 {y : CFSG.Blueprint.NativeSporadic.C
       Nat.card ↥E = 3 ^ 6 ∧ y ∈ E := by
   obtain ⟨v, rfl⟩ := isConj_iff.1 hy
   obtain ⟨u, x, hux, hx⟩ := CFSG.HardMathSupport.Dickson.I271.TabMThreeALeech.exists_conj_root
-  have hxr : co1MatEquiv x = Co1T.root 1 := Subtype.ext (hx.eq (Co1T.wordL_rep _))
+  have hxr : co1MatEquiv x = Co1T.root 1 := Subtype.ext (hx.eq (CertificateChecks.KernelCo1ThreeK.wordL_repK _))
   have hgx : gaToCo1 (Co1T.root 1) = x :=
     Units.ext (Subtype.ext (by rw [gaToCo1_val, ← hxr, co1MatEquiv_val]))
   obtain ⟨n, -, hnT, -⟩ := CFSG.LocalAnalysis.GLTheoremA.KD264Gen.Co13.plane_data

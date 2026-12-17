@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.H13.U3S1348R
 public import CFSG.Quasithin.H13.U3S1348N
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -44,7 +47,7 @@ theorem quasithinO2QuotientIso_prod {H A B : Subgroup G} {Q₁ Q₂ : Type*} [Gr
         rw [hOB, ← hc]
         exact hO
       have h2 : ((b : G))⁻¹ * bOf h ∈ pCoreOf 2 B := by
-        have := conj_mem_pCoreOf (le_normalizer (inv_mem b.2)) hO'
+        have := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.hypPCore_conj_pCoreOf (le_normalizer (inv_mem b.2)) hO'
         have e2 : (b : G)⁻¹ * (bOf h * (b : G)⁻¹) * (b : G)⁻¹⁻¹ = (b : G)⁻¹ * bOf h := by group
         rwa [e2] at this
       exact ((map_eq_map_iff_of_ker hker₂ _ _).2 h2).symm
@@ -63,7 +66,7 @@ theorem quasithinO2QuotientIso_prod {H A B : Subgroup G} {Q₁ Q₂ : Type*} [Gr
         aOf y * ⟨((aOf y : G))⁻¹ * (bOf x * aOf y * ((bOf x : G))⁻¹), hc⟩ :=
       Subtype.ext (by simp only [Subgroup.coe_mul]; group)
     have hk : φ₁ ⟨((aOf y : G))⁻¹ * (bOf x * aOf y * ((bOf x : G))⁻¹), hc⟩ = 1 := by
-      rw [map_eq_one_iff_of_ker hker₁, hOA]
+      rw [SBc17.map_eq_one_iff_mem_pCoreOf hker₁, hOA]
       refine mem_inf.2 ⟨hc, hAB (mem_inf.2 ⟨hc, ?_⟩)⟩
       show ((aOf y : G))⁻¹ * (bOf x * aOf y * ((bOf x : G))⁻¹) ∈ B
       have hb' : ((aOf y : G))⁻¹ * bOf x * aOf y ∈ B := by
@@ -87,7 +90,7 @@ theorem quasithinO2QuotientIso_prod {H A B : Subgroup G} {Q₁ Q₂ : Type*} [Gr
   ·
     ext h
     rw [MonoidHom.mem_ker, MonoidHom.mk'_apply, ← coe_mem_pCoreOf_iff,
-      Prod.mk_eq_one, map_eq_one_iff_of_ker hker₁, map_eq_one_iff_of_ker hker₂, hOA, hOB]
+      Prod.mk_eq_one, SBc17.map_eq_one_iff_mem_pCoreOf hker₁, SBc17.map_eq_one_iff_mem_pCoreOf hker₂, hOA, hOB]
     constructor
     · rintro ⟨⟨-, ha⟩, hb⟩
       rw [hab h]
@@ -110,7 +113,7 @@ theorem s134_le_normalizer_U {H VH : Subgroup G} (hV : IsElemAbelian 2 VH)
     {K : Subgroup (MulAut (IntMod VH hV))} (hHN : H ≤ normalizer (VH : Set G))
     (hHK : ∀ g ∈ autI hV H, B1.conjAut g K = K) :
     H ≤ normalizer (C124.toG hV (commSub (⊤ : Subgroup (IntMod VH hV)) K) : Set G) := by
-  refine A5.le_normalizer_of_forall_conj_mem fun h hh x hx => ?_
+  refine CFSG.le_normalizer_of_conj fun h hh x hx => ?_
   obtain ⟨w, hw, rfl⟩ := (C124.mem_toG hV).1 hx
   have hg := convI_mem_autI hV hh (hHN hh)
   exact (C124.mem_toG hV).2 ⟨convI hV ⟨h, hHN hh⟩ w, mem_commSub_of_conjAut (hHK _ hg) hw,
@@ -169,25 +172,25 @@ theorem s134_quot_C (S : A6.Setting134 G T L V)
   have hCH : C ≤ H := inf_le_left
   have hHU := s134_le_normalizer_U hred.2.2.1 hHN hHK
   have hHC : H ≤ normalizer (C : Set G) := fun h hh =>
-    mem_normalizer_inf_of (le_normalizer hh) (mem_normalizer_centralizer_of_mem (hHU hh))
+    mem_normalizer_inf_of (le_normalizer hh) (mem_normalizer_centralizer_of_mem_normalizer (hHU hh))
   have hUV : U ≤ VH := C124.toG_le hred.2.2.1 _
   have hCV : H ⊓ centralizer (VH : Set G) ≤ C :=
     fun x hx => ⟨hx.1, centralizer_le (SetLike.coe_subset_coe.2 hUV) hx.2⟩
   have hOC : pCoreOf 2 H ≤ C := fun x hx =>
-    hCV ⟨pCoreOf_le 2 H hx, pCoreOf_le_centralizer_of_reduced' hred hx⟩
+    hCV ⟨pCoreOf_le 2 H hx, pCoreOf_le_centralizer_of_reduced hred hx⟩
   have hsup : I ⊔ C = H := by
     refine le_antisymm (sup_le hIH hCH) fun h hh => ?_
     obtain ⟨i, hi, hiC⟩ := s134_exists_I_mul hred.2.2.1 hb hK hIK hHN hHK hh
     have e : h = i * (i⁻¹ * h) := by group
     rw [e]
-    exact mul_mem (mem_sup_left hi)
-      (mem_sup_right (mem_inf.2 ⟨mul_mem (inv_mem (hIH hi)) hh, hiC⟩))
+    exact mul_mem (Subgroup.mem_sup_left hi)
+      (Subgroup.mem_sup_right (mem_inf.2 ⟨mul_mem (inv_mem (hIH hi)) hh, hiC⟩))
   have hIC : I ⊓ C = I ⊓ centralizer (VH : Set G) :=
     le_antisymm (le_inf inf_le_left fun x hx =>
       s134_I_inf_CU_le hred.2.2.1 hb hK hIK hIN ⟨hx.1, hx.2.2⟩)
       fun x hx => ⟨hx.1, hCV ⟨hIH hx.1, hx.2⟩⟩
   have h6 : C.relIndex H = 6 := by
-    have h1 := relIndex_sup_eq (K := I) (T := C) (hCH.trans hHI)
+    have h1 := burnsideF429_relIndex_sup (L := I) (T := C) (hCH.trans hHI)
     rw [hsup, hIC] at h1
     rw [h1, ← card_autI_eq hred.2.2.1 hIN, hIK, hb.card_eq K hK]
   have hsylC : IsSylowTwoOf (T ⊓ C) C := A4.isSylowTwoOf_inf_normal hTsyl hCH hHC
@@ -228,26 +231,26 @@ theorem s134_quot_C (S : A6.Setting134 G T L V)
   have hN : ¬ C ≤ normalizer ((T ⊓ C : Subgroup G) : Set G) := by
     intro hN
     have hTO : T ⊓ C ≤ pCoreOf 2 H := by
-      refine (CFSG.RankThreeEvenClassification.Helpers.normal_pSubgroup_le_pCoreOf 2 _ _
-        inf_le_right ?_ (hT2.to_le inf_le_left)).trans (pCoreOf_le_pCoreOf hCH hHC)
+      refine (RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf 2 _ _
+        inf_le_right ?_ (hT2.to_le inf_le_left)).trans (S1549D.pCoreOf_le_pCoreOf_of_normalizes hCH hHC)
       exact (normal_subgroupOf_iff_le_normalizer inf_le_right).2 hN
     have heq : T ⊓ C = pCoreOf 2 H :=
-      le_antisymm hTO (le_inf (pCoreOf_two_le_of_isSylowTwoOf hTsyl) hOC)
+      le_antisymm hTO (le_inf (F53Push.pCoreOf_le_of_sylow hTsyl) hOC)
     rw [heq] at hrT
     have hOR : pCoreOf 2 H ≤ r1Of T L V := hcR ▸ inf_le_left
     have hRT : r1Of T L V ≤ T := r1Of_le_T T L V
     have hm := relIndex_mul_relIndex (pCoreOf 2 H) (r1Of T L V) T hOR hRT
     rw [hrT] at hm
     have h1 : (pCoreOf 2 H).relIndex (r1Of T L V) ≠ 1 := fun h =>
-      hJ ((hJR.trans (relIndex_eq_one.1 h)).trans (pCoreOf_le_centralizer_of_reduced' hred))
+      hJ ((hJR.trans (relIndex_eq_one.1 h)).trans (pCoreOf_le_centralizer_of_reduced hred))
     have h2 : (r1Of T L V).relIndex T ≠ 1 := fun h =>
       s134_T_ne_r1 S he (le_antisymm (relIndex_eq_one.1 h) hRT)
     rcases (Nat.dvd_prime Nat.prime_two).1 (Dvd.intro _ hm) with ha | ha
     · exact h1 ha
     · rw [ha] at hm
       exact h2 (by omega)
-  refine ⟨quot_S3_of_index_three hsylC h3 hN, le_antisymm (pCoreOf_le_pCoreOf hCH hHC) ?_⟩
-  refine CFSG.RankThreeEvenClassification.Helpers.normal_pSubgroup_le_pCoreOf 2 _ _ hOC ?_
+  refine ⟨quot_S3_of_index_three hsylC h3 hN, le_antisymm (S1549D.pCoreOf_le_pCoreOf_of_normalizes hCH hHC) ?_⟩
+  refine RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf 2 _ _ hOC ?_
     (pCoreOf_isPGroup 2 H)
   exact (normal_subgroupOf_iff_le_normalizer hOC).2 (hCH.trans (le_normalizer_pCoreOf 2 H))
 

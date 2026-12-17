@@ -52,7 +52,7 @@ theorem facts_of_caseA (B : Base G T L V V₂ g) (h12213 : Stmt12_2_13) {b : Boo
     (hW8 : Nat.card ↥(D.img (CFSG.conjugate (l32nW T V V₂) g)) = 2 ^ 3) :
     F1 T V V₂ ∧ F2 T V V₂ g ∧ F3 T V V₂ g := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have himgH := img8_eq_of_iso hiso
+  have himgH := L1442E8.img8_eq_of_iso hiso
   have hZ2 : Nat.card ↥(centerOf (fsuU T V)) = 2 := by
     rw [l32n_card_centerOf]
     exact B.ext.2.2.2

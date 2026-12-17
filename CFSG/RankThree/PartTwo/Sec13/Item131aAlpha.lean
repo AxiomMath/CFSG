@@ -5,6 +5,8 @@ import CFSG.RankThree.PartTwo.Sec13.Item13Theta
 import CFSG.RankThree.PartTwo.Sec6.Item612
 import CFSG.RankThree.PartTwo.Sec13.Naturality
 public import CFSG.RankThree.PartTwo.Sec8.Notation
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.RankThree.LocalRank.ThetaPlaneAlpha
 
 public section
 
@@ -57,21 +59,6 @@ theorem map_inSubgroup_theta_centralizer_eq {N : Subgroup X} (hN : N.Normal) (b 
   have hle : inSubgroup (aschbacherSolvableCore 3) C ≤ C := Subgroup.map_subtype_le _
   change N ⊓ C ⊓ inSubgroup (aschbacherSolvableCore 3) C = _
   rw [inf_assoc, inf_eq_right.mpr hle]
-
-theorem eq_one_of_mem_inSubgroup_theta_of_pow_three {K : Subgroup X} {z : X}
-    (hz : z ∈ inSubgroup (aschbacherSolvableCore 3) K) (h3 : z ^ 3 = 1) : z = 1 := by
-  obtain ⟨w, hw, rfl⟩ := hz
-  have hp := (solvable_prime_complement_core_characterization (H := K) Nat.prime_three).2.2.1
-  have hw3 : (⟨w, hw⟩ : aschbacherSolvableCore 3 K) ^ 3 = 1 :=
-    Subtype.ext (Subtype.ext (by simpa using h3))
-  have hdvd : orderOf (⟨w, hw⟩ : aschbacherSolvableCore 3 K) ∣ 3 := orderOf_dvd_of_pow_eq_one hw3
-  rcases (Nat.dvd_prime Nat.prime_three).mp hdvd with h | h
-  · have h1 := orderOf_eq_one_iff.mp h
-    have : w = 1 := congrArg Subtype.val h1
-    simp [this]
-  · have hd := orderOf_dvd_natCard (⟨w, hw⟩ : aschbacherSolvableCore 3 K)
-    rw [h] at hd
-    exact absurd hd hp
 
 theorem thetaJ_eq_bot_of_thetaAlpha_subgroupOf_eq_bot {N B : Subgroup X} (hN : N.Normal)
     (hBN : B ≤ N) (hB3 : ∀ β ∈ B, β ^ 3 = 1) (hBc : ∀ β ∈ B, ∀ γ ∈ B, β * γ = γ * β)
@@ -128,7 +115,7 @@ theorem thetaJ_eq_bot_of_thetaAlpha_subgroupOf_eq_bot {N B : Subgroup X} (hN : N
     rw [hB3 β hβ, one_mul, inv_one, mul_one] at h
     have : z ^ 3 * q * q⁻¹ = q * q⁻¹ := by rw [← h]
     simpa using this
-  have hz1 : z = 1 := eq_one_of_mem_inSubgroup_theta_of_pow_three hzQ hz3
+  have hz1 : z = 1 := Sec11.eq_one_of_mem_inSubgroup_theta hzQ hz3
   have : β * q * β⁻¹ * q⁻¹ = 1 := hz1
   have e : β * q = q * β := by
     calc β * q = (β * q * β⁻¹ * q⁻¹) * q * β := by group
@@ -268,23 +255,6 @@ theorem sq_mem_autThetaQuot_centralizer {c : G} (hc : orderOf c = 3) (L : Subgro
   have e : (⟨h ^ 2, pow_mem hN 2⟩ : Subgroup.normalizer (L : Set G)) = ⟨h, hN⟩ ^ 2 :=
     Subtype.ext (by simp)
   rw [e, map_pow, map_pow]
-
-theorem autThetaQuot_pow_three {E L : Subgroup G} (hE : ∀ x ∈ E, x ^ 3 = 1)
-    {τ : MulAut (L ⧸ aschbacherSolvableCore 3 L)} (hτ : τ ∈ Sec4.autThetaQuot E L) :
-    τ ^ 3 = 1 := by
-  obtain ⟨z, hzN, hzE, rfl⟩ := Sec4.mem_autThetaQuot_iff.mp hτ
-  have h1 : (⟨z, hzN⟩ : Subgroup.normalizer (L : Set G)) ^ 3 = 1 :=
-    Subtype.ext (by simpa using hE z hzE)
-  rw [← map_pow, ← map_pow, h1, map_one, map_one]
-
-theorem autThetaQuot_commute {E L : Subgroup G} (hE : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x)
-    {τ τ' : MulAut (L ⧸ aschbacherSolvableCore 3 L)} (hτ : τ ∈ Sec4.autThetaQuot E L)
-    (hτ' : τ' ∈ Sec4.autThetaQuot E L) : τ * τ' = τ' * τ := by
-  obtain ⟨z, hzN, hzE, rfl⟩ := Sec4.mem_autThetaQuot_iff.mp hτ
-  obtain ⟨z', hz'N, hz'E, rfl⟩ := Sec4.mem_autThetaQuot_iff.mp hτ'
-  have h1 : (⟨z, hzN⟩ : Subgroup.normalizer (L : Set G)) * ⟨z', hz'N⟩ =
-      ⟨z', hz'N⟩ * ⟨z, hzN⟩ := Subtype.ext (hE z hzE z' hz'E)
-  rw [← map_mul, ← map_mul, h1, map_mul, map_mul]
 
 end Automizers
 
@@ -506,15 +476,6 @@ theorem inSubgroup_theta_inf_centralizer_le {c a : G} {L : Subgroup G}
     exact ⟨fun h => h.1, fun h => ⟨h, x.2.2⟩⟩
   exact inSubgroup_theta_le_of_isSubnormal hKD hsn
 
-omit [Finite G] in
-theorem centralizer_closure_pair (c a : G) :
-    Subgroup.centralizer ((Subgroup.closure {c, a} : Subgroup G) : Set G) =
-      Subgroup.centralizer ({c} : Set G) ⊓ Subgroup.centralizer ({a} : Set G) := by
-  rw [Subgroup.centralizer_closure]
-  ext g
-  simp only [Subgroup.mem_centralizer_iff, Subgroup.mem_inf, Set.mem_insert_iff,
-    Set.mem_singleton_iff, forall_eq_or_imp, forall_eq]
-
 theorem exists_hyperplane_of_theta_inf_centralizer {A L : Subgroup G} {c a : G}
     (hD : Sec13Data G A c L) (haA : a ∈ A) (hac : a ∉ Subgroup.zpowers c)
     (h : ¬ ⁅inSubgroup (aschbacherSolvableCore 3) (L ⊓ Subgroup.centralizer ({a} : Set G)), A⁆ ≤
@@ -548,7 +509,7 @@ theorem exists_hyperplane_of_theta_inf_centralizer {A L : Subgroup G} {c a : G}
   · intro hle
     apply h
     refine le_trans (Subgroup.commutator_mono ?_ le_rfl) hle
-    rw [centralizer_closure_pair]
+    rw [ggCentralizer_closure_pair]
     exact inSubgroup_theta_inf_centralizer_le hD.mem_thetaComponentsAt
 
 end PartTwo

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtFamJ4M2Str
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsSporJ4Cz
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 

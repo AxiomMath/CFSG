@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.KGroups.L3EpsUniAut
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherAntiunitaryTransport
 public import CFSG.GH74.KGroups.L3EpsInvLin
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -70,7 +71,7 @@ theorem isQuasisimple_commutator_isometryGroup {k : Type} [Field k] [Finite k] (
     (h3 : Nat.card k ≠ 3) (R : GL (Fin 3) k) (hR : (R : Matrix (Fin 3) (Fin 3) k)ᵀ = R) :
     CFSG.IsQuasisimple ↥⁅CatalogueBGraphForm.isometryGroup 3 k R,
       CatalogueBGraphForm.isometryGroup 3 k R⁆ := by
-  have hodd := CatalogueBLinearHigherB.odd_card_of_ringChar_ne_two k hk
+  have hodd := Semidihedral.ProjectiveSL2Cover.odd_card_of_odd_characteristic k hk
   have hQnd := CatalogueBLinearHigherB.polarBilin_matrixQuadraticForm_nondegenerate hk R hR
   have hdim : Module.finrank k (Fin 3 → k) = 3 := Module.finrank_fin_fun k
   obtain ⟨d, ψ, e, -, -, -, hq0, -⟩ := orthogonal_three_derived hodd h3
@@ -174,7 +175,7 @@ theorem inclK_mem_gramSU {X : GL (Fin 3) h.fixedField} (hX : X ∈ D.Iso1) :
 theorem kappa_mem_su {X : GL (Fin 3) h.fixedField} (hX : X ∈ D.Iso1) :
     D.kappa X ∈ unitarySU p f F 3 := by
   rw [unitarySU_eq_gramSU h 3]
-  exact conj_mem_gramSU_of_gram h D.hH (D.inclK_mem_gramSU hX)
+  exact RankThree.PartOne.KCUnitaryDefining.conj_mem_gramSU_of_gram h D.hH (D.inclK_mem_gramSU hX)
 
 @[expose] noncomputable def Phi : ↥D.Iso1 →* ↥(unitarySU p f F 3) :=
   (D.kappa.comp D.Iso1.subtype).codRestrict (unitarySU p f F 3) (fun X => D.kappa_mem_su X.2)
@@ -229,8 +230,8 @@ theorem exists_Phi_of_fixed {φ : F ≃+* F} (hφ : ∀ c, φ c = h.bar c) {g : 
   have hinv : (((D.Pu⁻¹ : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F).map h.bar)ᵀ *
       (D.G : Matrix (Fin 3) (Fin 3) h.fixedField).map h.fixedField.subtype *
         ((D.Pu⁻¹ : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) = 1 :=
-    inv_gram_eq h D.hH
-  have hYsu := conj_mem_gramSU_of_gram h hinv hgsu
+    RankThree.PartOne.KCUnitaryDefining.gram_inv_of_gram h D.hH
+  have hYsu := RankThree.PartOne.KCUnitaryDefining.conj_mem_gramSU_of_gram h hinv hgsu
   rw [inv_inv] at hYsu
   obtain ⟨hY1, hY2⟩ := mem_gramSU.1 hYsu
   rw [hYreal] at hY1

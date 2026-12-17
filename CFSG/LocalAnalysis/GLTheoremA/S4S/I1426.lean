@@ -5,6 +5,10 @@ public import CFSG.LocalAnalysis.GLTheoremA.PartI.Transfer
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.Lift
 public import CFSG.LocalAnalysis.GLTheoremA.S4S.Common
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCoreLinear
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -24,18 +28,10 @@ private theorem i1426_center_map {Q Q' : Type} [Group Q] [Group Q'] (e : Q ≃* 
     (Subgroup.center Q).map (e : Q →* Q') = Subgroup.center Q' :=
   Subgroup.map_center_eq e
 
-private theorem i1426_center_eq_bot {Q Q' : Type} [Group Q] [Group Q'] (e : Q ≃* Q')
-    (h : Subgroup.center Q = ⊥) : Subgroup.center Q' = ⊥ := by
-  rw [← i1426_center_map e, h, Subgroup.map_bot]
-
-private theorem i1426_quotCenter {Q Q' : Type} [Group Q] [Group Q'] (e : Q ≃* Q') :
-    Nonempty ((Q ⧸ Subgroup.center Q) ≃* (Q' ⧸ Subgroup.center Q')) :=
-  ⟨QuotientGroup.congr _ _ e (i1426_center_map e)⟩
-
 private theorem i1426_isChevSimple_congr {Q Q' : Type} [Group Q] [Group Q'] (e : Q ≃* Q')
     (r : ℕ) (h : IsChevSimple r (Q ⧸ Subgroup.center Q)) :
     IsChevSimple r (Q' ⧸ Subgroup.center Q') := by
-  obtain ⟨f⟩ := i1426_quotCenter e
+  obtain ⟨f⟩ := psimple_equiv e
   unfold IsChevSimple at h ⊢
   rcases h with h | h
   · exact Or.inl (i1426_catalogIs_congr f _ h)
@@ -68,7 +64,7 @@ private theorem i1426_k3LinearCover_congr {Q Q' : Type} [Group Q] [Group Q'] (e 
 
 private theorem i1426_simpleCoverList_congr {Q Q' : Type} [Group Q] [Group Q'] (e : Q ≃* Q')
     (P : TauCeti.CFSGIndex → Prop) (h : SimpleCoverList Q P) : SimpleCoverList Q' P :=
-  ⟨i1426_center_eq_bot e h.1, i1426_catalogIs_congr e P h.2⟩
+  ⟨kdSporC_center_eq_bot_of_equiv e h.1, i1426_catalogIs_congr e P h.2⟩
 
 private theorem i1426_maximalOddCover_congr {Q Q' : Type} [Group Q] [Group Q'] (e : Q ≃* Q')
     (i : TauCeti.CFSGIndex) (h : MaximalOddCover Q i) : MaximalOddCover Q' i := by
@@ -82,7 +78,7 @@ private theorem i1426_maximalOddCover_congr {Q Q' : Type} [Group Q] [Group Q'] (
     let φ := (Subgroup.equivMapOfInjective (Subgroup.center Q) (e : Q →* Q') e.injective).trans
       (MulEquiv.subgroupCongr (i1426_center_map e))
     exact (MulEquiv.isCyclic φ).mp hcyc
-  refine ⟨hfin', TransportA.isQuasisimple_of_mulEquiv e hq, hsimp, hnab,
+  refine ⟨hfin', RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e hq, hsimp, hnab,
     π.comp (e.symm : Q' →* Q), hπs.comp e.symm.surjective, ?_, hcyc', ?_, ?_⟩
   · have hmem : ∀ x : Q', x ∈ Subgroup.center Q' ↔ e.symm x ∈ Subgroup.center Q := by
       intro x
@@ -110,12 +106,12 @@ private theorem i1426_hatCoverList_congr {Q Q' : Type} [Group Q] [Group Q'] (e :
 
 private theorem i1426_k1Cover_congr {Q Q' : Type} [Group Q] [Group Q'] (e : Q ≃* Q') (p : ℕ)
     (h : K1Cover p Q) : K1Cover p Q' :=
-  ⟨TransportA.isQuasisimple_of_mulEquiv e h.1, i1426_isChevSimple_congr e p h.2⟩
+  ⟨RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e h.1, i1426_isChevSimple_congr e p h.2⟩
 
 private theorem i1426_k2Cover_congr {Q Q' : Type} [Group Q] [Group Q'] (e : Q ≃* Q') (p : ℕ)
     (h : K2Cover p Q) : K2Cover p Q' := by
   obtain ⟨hq, h⟩ := h
-  refine ⟨TransportA.isQuasisimple_of_mulEquiv e hq, ?_⟩
+  refine ⟨RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e hq, ?_⟩
   rcases h with h | h | h | h
   · exact Or.inl (i1426_simpleCoverList_congr e _ h)
   · exact Or.inr (Or.inl (i1426_simpleCoverList_congr e _ h))
@@ -125,7 +121,7 @@ private theorem i1426_k2Cover_congr {Q Q' : Type} [Group Q] [Group Q'] (e : Q �
 private theorem i1426_k3Cover_congr {Q Q' : Type} [Group Q] [Group Q'] (e : Q ≃* Q') (p : ℕ)
     (h : K3Cover p Q) : K3Cover p Q' := by
   obtain ⟨hq, h⟩ := h
-  refine ⟨TransportA.isQuasisimple_of_mulEquiv e hq, ?_⟩
+  refine ⟨RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e hq, ?_⟩
   rcases h with h | h | h
   · exact Or.inl (i1426_simpleCoverList_congr e _ h)
   · exact Or.inr (Or.inl (i1426_k3LinearCover_congr e p h))
@@ -252,12 +248,6 @@ private theorem i1426_component_unique_of_map {X : Type} [Group X] [Finite X] {p
     exact ⟨j, hj, i1426_mem_core_of_mem hp N hN (Z.mul_mem (Z.inv_mem (hJ'.1 hj)) (hJ.1 hk)) hjk'⟩
   exact glaPComponent_unique h₁ h₂ (le_antisymm (key h₁ h₂ hmap) (key h₂ h₁ hmap.symm))
 
-private theorem i1426_component_eq_of_le {X : Type} [Group X] [Finite X] {p : ℕ} (hp : p.Prime)
-    {Z J₀ J : Subgroup X} (hJ₀ : GLAPComponent p Z J₀) (hJ : GLAPComponent p Z J)
-    (hJJ₀ : J ≤ J₀) : J = J₀ :=
-  glaPComponent_eq_of_isQuasisimple (isQuasisimple_pQuot_of_glaPComponent hp hJ₀)
-    (glaPComponent_of_le hp hJ hJJ₀ hJ₀.1) (glaPComponent_of_le hp hJ₀ le_rfl hJ₀.1)
-
 private instance i1426_core_normal {X : Type} [Group X] (L₀ : Subgroup X) [L₀.Normal] :
     (GLAPPrimeCoreOf 3 L₀).Normal := by
   have h := normalizer_le_normalizer_glaPPrimeCoreOf 3 L₀
@@ -281,33 +271,7 @@ private theorem i1426_kb_quasisimple {X : Type} [Group X] [Finite X] (L₀ : Sub
     (hq : CFSG.Open.IsQuasisimple (PQuot 3 L₀)) :
     CFSG.Open.IsQuasisimple ↥(L₀.map (QuotientGroup.mk' (GLAPPrimeCoreOf 3 L₀))) := by
   obtain ⟨e⟩ := i1426_kb_iso L₀
-  exact CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv e hq
-
-private theorem i1426_elemAbelian_map {X Y : Type} [Group X] [Group Y] {p : ℕ} (f : X →* Y)
-    {E : Subgroup X} (hE : IsElemAbelian p E) : IsElemAbelian p (E.map f) := by
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, ?_⟩
-  · obtain ⟨x, hx, hxa⟩ := Subgroup.mem_map.1 a.2
-    obtain ⟨y, hy, hyb⟩ := Subgroup.mem_map.1 b.2
-    apply Subtype.ext
-    show (a : Y) * (b : Y) = (b : Y) * (a : Y)
-    rw [← hxa, ← hyb, ← map_mul, ← map_mul, isElemAbelian_commute hE hx hy]
-  · rintro _ ⟨x, hx, rfl⟩
-    rw [← map_pow, hE.2 x hx, map_one]
-
-private theorem i1426_card_map {X Y : Type} [Group X] [Group Y] (f : X →* Y) (B : Subgroup X)
-    (hf : ∀ x ∈ B, f x = 1 → x = 1) : Nat.card (B.map f) = Nat.card B := by
-  have hinj : Function.Injective (f.comp B.subtype) := by
-    rw [injective_iff_map_eq_one]
-    intro a ha
-    exact Subtype.ext (hf a.1 a.2 (by simpa using ha))
-  have hm : (⊤ : Subgroup B).map (f.comp B.subtype) = B.map f := by
-    ext y
-    constructor
-    · rintro ⟨z, -, rfl⟩
-      exact ⟨z.1, z.2, rfl⟩
-    · rintro ⟨z, hz, rfl⟩
-      exact ⟨⟨z, hz⟩, Subgroup.mem_top _, rfl⟩
-  rw [← hm, Subgroup.card_map_of_injective hinj, Subgroup.card_top]
+  exact RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e hq
 
 private theorem i1426_inj_of_coprime {X : Type} [Group X] {N B : Subgroup X} (hp : Nat.Prime 3)
     [Finite N] (hN : ¬ 3 ∣ Nat.card N) (hB : IsElemAbelian 3 B) (x : X) (hxB : x ∈ B)
@@ -350,13 +314,6 @@ private theorem i1426_le_layer {X : Type} [Group X] {Z J : Subgroup X}
     (h : GLAPComponent 3 Z J) : J ≤ GLAPLayer 3 Z :=
   le_sSup h
 
-private theorem i1426_le_normalizer_of_normal {X : Type} [Group X] (N A : Subgroup X) [N.Normal] :
-    A ≤ Subgroup.normalizer (N : Set X) := by
-  have h : Subgroup.normalizer (N : Set X) = ⊤ := Subgroup.normalizer_eq_top_iff.2 inferInstance
-  intro x _
-  rw [h]
-  exact Subgroup.mem_top x
-
 private theorem i1426_lift_elemAbelian {X : Type} [Group X] [Finite X] (L₀ : Subgroup X)
     [L₀.Normal] {E : Subgroup (X ⧸ GLAPPrimeCoreOf 3 L₀)} (hE : IsElemAbelian 3 E) :
     ∃ W : Subgroup X, IsElemAbelian 3 W ∧ W.map (QuotientGroup.mk' (GLAPPrimeCoreOf 3 L₀)) = E ∧
@@ -382,8 +339,8 @@ private theorem i1426_lift_elemAbelian {X : Type} [Group X] [Finite X] (L₀ : S
     exact ⟨0, by rw [hg]; simp⟩
   have hDE : (⊥ : Subgroup X) ≤ Subgroup.normalizer (E' : Set X) := bot_le
   obtain ⟨W, hWle, hWp, -, hWsup⟩ := exists_pGroup_lift Nat.prime_three hN hOE
-    (i1426_le_normalizer_of_normal N₀ E') hEp hD hDE hDE
-    (i1426_le_normalizer_of_normal N₀ E') le_sup_left
+    (ordP_le_normalizer N₀ E') hEp hD hDE hDE
+    (ordP_le_normalizer N₀ E') le_sup_left
   have hWE' : W ≤ E' := hWle.trans inf_le_right
   have hmap : W.map (QuotientGroup.mk' N₀) = E := by
     apply le_antisymm
@@ -399,7 +356,7 @@ private theorem i1426_lift_elemAbelian {X : Type} [Group X] [Finite X] (L₀ : S
       rw [← hx, ← hwn, map_mul, h1, mul_one]
   have hcardW : Nat.card W = Nat.card E := by
     rw [← hmap]
-    exact (i1426_card_map (QuotientGroup.mk' N₀) W (fun x hx hx1 =>
+    exact (card_map_injOn (QuotientGroup.mk' N₀) W (fun x hx hx1 =>
       i1426_inj_pgroup hN hWp x hx ((QuotientGroup.eq_one_iff x).1 hx1))).symm
   have hinj : ∀ x ∈ W, QuotientGroup.mk' N₀ x = 1 → x = 1 := fun x hx hx1 =>
     i1426_inj_pgroup hN hWp x hx ((QuotientGroup.eq_one_iff x).1 hx1)
@@ -409,7 +366,7 @@ private theorem i1426_lift_elemAbelian {X : Type} [Group X] [Finite X] (L₀ : S
     have hyE : QuotientGroup.mk' N₀ y ∈ E := (hψE' y).1 (hWE' hy)
     have hcW : (y * x)⁻¹ * (x * y) ∈ W := W.mul_mem (W.inv_mem (W.mul_mem hy hx)) (W.mul_mem hx hy)
     have hψc : QuotientGroup.mk' N₀ ((y * x)⁻¹ * (x * y)) = 1 := by
-      rw [map_mul, map_inv, map_mul, map_mul, isElemAbelian_commute hE hxE hyE, inv_mul_cancel]
+      rw [map_mul, map_inv, map_mul, map_mul, RankThreeUC.S15.tiPair_comm hE hxE hyE, inv_mul_cancel]
     have h1 := hinj _ hcW hψc
     exact (inv_mul_eq_one.1 h1).symm
   refine ⟨W, ⟨⟨⟨fun a b => Subtype.ext (hcomm _ a.2 _ b.2)⟩⟩, fun x hx => ?_⟩, hmap, hcardW⟩
@@ -418,26 +375,6 @@ private theorem i1426_lift_elemAbelian {X : Type} [Group X] [Finite X] (L₀ : S
     exact hE.2 _ ((hψE' x).1 (hWE' hx))
   exact hinj _ (W.pow_mem hx 3) h3
 
-private theorem i1426_normalizes_map {X Y : Type} [Group X] [Group Y] (f : X →* Y)
-    (U : Subgroup X) (b : X) (hb : b ∈ Subgroup.normalizer (U : Set X)) :
-    f b ∈ Subgroup.normalizer ((U.map f : Subgroup Y) : Set Y) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  have key : ∀ u, u ∈ U ↔ b * u * b⁻¹ ∈ U := fun u => (Subgroup.mem_normalizer_iff.1 hb u)
-  constructor
-  · intro hy
-    obtain ⟨u, hu, rfl⟩ := Subgroup.mem_map.1 hy
-    exact Subgroup.mem_map.2 ⟨b * u * b⁻¹, (key u).1 hu, by simp [map_mul, map_inv]⟩
-  · intro hy
-    obtain ⟨v, hv, hvy⟩ := Subgroup.mem_map.1 hy
-    refine Subgroup.mem_map.2 ⟨b⁻¹ * v * b, ?_, ?_⟩
-    · apply (key (b⁻¹ * v * b)).2
-      have e : b * (b⁻¹ * v * b) * b⁻¹ = v := by group
-      rw [e]
-      exact hv
-    · rw [map_mul, map_mul, map_inv, hvy]
-      group
-
 private theorem i1426_maxRank_quot {X : Type} [Group X] [Finite X] (L₀ : Subgroup X) [L₀.Normal]
     (B₀ : Subgroup X) (hB : IsElemAbelian 3 B₀) (hmax : IsMaxRankIn 3 B₀ ⊤) :
     IsMaxRankIn 3 (B₀.map (QuotientGroup.mk' (GLAPPrimeCoreOf 3 L₀))) ⊤ := by
@@ -445,7 +382,7 @@ private theorem i1426_maxRank_quot {X : Type} [Group X] [Finite X] (L₀ : Subgr
   obtain ⟨W, hWab, -, hWcard⟩ := i1426_lift_elemAbelian L₀ hE
   have hN : ¬ 3 ∣ Nat.card (GLAPPrimeCoreOf 3 L₀) := not_dvd_card_glaPPrimeCoreOf Nat.prime_three L₀
   have hcard : Nat.card (B₀.map (QuotientGroup.mk' (GLAPPrimeCoreOf 3 L₀))) = Nat.card B₀ :=
-    i1426_card_map _ B₀ (fun x hx hx1 =>
+    card_map_injOn _ B₀ (fun x hx hx1 =>
       i1426_inj_of_coprime Nat.prime_three hN hB x hx ((QuotientGroup.eq_one_iff x).1 hx1))
   rw [hcard, ← hWcard]
   exact hmax W le_top hWab
@@ -468,7 +405,7 @@ private theorem i1426_E_cond {X : Type} [Group X] [Finite X] (L₀ : Subgroup X)
   have hN : ¬ 3 ∣ Nat.card (GLAPPrimeCoreOf 3 L₀) := not_dvd_card_glaPPrimeCoreOf Nat.prime_three L₀
   set E : Subgroup X := Ē.comap (QuotientGroup.mk' (GLAPPrimeCoreOf 3 L₀)) ⊓ B₀ with hEdef
   have hEB : E ≤ B₀ := inf_le_right
-  have hEab : IsElemAbelian 3 E := isElemAbelian_mono hB inf_le_right
+  have hEab : IsElemAbelian 3 E := MovingAround.l1110_isElemAbelian_of_le hB inf_le_right
   have hEmap : E.map (QuotientGroup.mk' (GLAPPrimeCoreOf 3 L₀)) = Ē := by
     apply le_antisymm
     · rintro _ ⟨x, hx, rfl⟩
@@ -478,7 +415,7 @@ private theorem i1426_E_cond {X : Type} [Group X] [Finite X] (L₀ : Subgroup X)
       exact Subgroup.mem_map.2 ⟨b, ⟨Subgroup.mem_comap.2 (by rw [hbe]; exact he), hb⟩, hbe⟩
   have hcardE : Nat.card E = 3 ^ 3 := by
     rw [← hcard, ← hEmap]
-    exact (i1426_card_map _ E (fun x hx hx1 => i1426_inj_of_coprime Nat.prime_three hN hB x
+    exact (card_map_injOn _ E (fun x hx hx1 => i1426_inj_of_coprime Nat.prime_three hN hB x
       (hEB hx) ((QuotientGroup.eq_one_iff x).1 hx1))).symm
   have hL : GLAPLayer 3 (L₀ ⊓ Subgroup.centralizer (E : Set X)) = ⊥ := hE E hEB hEab hcardE
   by_contra hne
@@ -487,7 +424,7 @@ private theorem i1426_E_cond {X : Type} [Group X] [Finite X] (L₀ : Subgroup X)
       (L₀ ⊓ Subgroup.centralizer (E : Set X)).map (QuotientGroup.mk' (GLAPPrimeCoreOf 3 L₀)) := by
     rw [← hEmap]
     exact i1426_map_inf_centralizer Nat.prime_three _ hN (Subgroup.map_subtype_le _)
-      (isPGroup_of_isElemAbelian hEab)
+      (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hEab)
   obtain ⟨J', hJ'c, hJ'ne⟩ := i1426_exists_ne_bot_component hne
   rw [hcentr] at hJ'c
   obtain ⟨J, hJc, hJJ'⟩ := exists_glaPComponent_map_eq Nat.prime_three _
@@ -530,7 +467,7 @@ private theorem i1426_M12 {X : Type} [Group X] [Finite X] (L₀ : Subgroup X) [L
           Subgroup.normalizer (U : Set (X ⧸ GLAPPrimeCoreOf 3 L₀)) := by
   intro hsc
   obtain ⟨e⟩ := i1426_kb_iso L₀
-  obtain ⟨f⟩ := i1426_quotCenter e.symm
+  obtain ⟨f⟩ := psimple_equiv e.symm
   obtain ⟨U, hUL, hUp, hUB, hUnot⟩ := hq (i1426_catalogIs_congr f isM12 hsc)
   refine ⟨U.map (QuotientGroup.mk' (GLAPPrimeCoreOf 3 L₀)), Subgroup.map_mono hUL, ?_,
     hUp.map _, ?_⟩
@@ -543,7 +480,7 @@ private theorem i1426_M12 {X : Type} [Group X] [Finite X] (L₀ : Subgroup X) [L
     exact (QuotientGroup.eq_one_iff u).1 (Subgroup.mem_bot.1 h1)
   · intro y hy
     obtain ⟨b, hb, rfl⟩ := Subgroup.mem_map.1 hy
-    exact i1426_normalizes_map _ U b (hUB hb)
+    exact f13_normalizer_map _ U b (hUB hb)
 
 private theorem i1426_pullback_map {X : Type} [Group X] (L₀ B₀ : Subgroup X) [L₀.Normal]
     (Ā : Subgroup (X ⧸ GLAPPrimeCoreOf 3 L₀))
@@ -566,7 +503,7 @@ private theorem i1426_pullback_centralizer {X : Type} [Group X] [Finite X] (L₀
       L₀.map (QuotientGroup.mk' (GLAPPrimeCoreOf 3 L₀)) ⊓ Subgroup.centralizer (Ā : Set _) := by
   have hN : ¬ 3 ∣ Nat.card (GLAPPrimeCoreOf 3 L₀) := not_dvd_card_glaPPrimeCoreOf Nat.prime_three L₀
   have hP : IsPGroup 3 ↥(B₀ ⊓ Ā.comap (QuotientGroup.mk' (GLAPPrimeCoreOf 3 L₀)) : Subgroup X) :=
-    isPGroup_of_isElemAbelian (isElemAbelian_mono hB inf_le_left)
+    RankThreeTheoremC.isPGroup_of_openIsElemAbelian (MovingAround.l1110_isElemAbelian_of_le hB inf_le_left)
   have h := i1426_map_inf_centralizer Nat.prime_three (GLAPPrimeCoreOf 3 L₀) hN
     (Subgroup.map_subtype_le _) hP
   rw [i1426_pullback_map L₀ B₀ Ā hĀ] at h
@@ -593,7 +530,7 @@ private theorem i1426_components_of_layer {X : Type} [Group X] [Finite X] (L₀ 
   set Z := L₀ ⊓ Subgroup.centralizer ((B₀ ⊓ Ā.comap
     (QuotientGroup.mk' (GLAPPrimeCoreOf 3 L₀)) : Subgroup X) : Set X) with hZ
   have hall_bar : ∀ J', GLAPComponent 3 Yb J' → J' = GLAPLayer 3 Yb := fun J' hJ' =>
-    i1426_component_eq_of_le hp hJ hJ' (i1426_le_layer hJ')
+    S10.y9xG_L_uniq hp hJ hJ' (i1426_le_layer hJ')
   have hZmap : Z.map (QuotientGroup.mk' (GLAPPrimeCoreOf 3 L₀)) = Yb :=
     i1426_pullback_centralizer L₀ B₀ hB Ā hĀ
   have hcop : Nat.Coprime 3 (Nat.card ↥(Z ⊓ (QuotientGroup.mk' (GLAPPrimeCoreOf 3 L₀)).ker)) :=
@@ -612,13 +549,6 @@ private theorem i1426_components_of_layer {X : Type} [Group X] [Finite X] (L₀ 
     rw [hall_bar _ hJψ, hJ₀m]
   exact i1426_component_unique_of_map hp _ hN hJc hJ₀c heq
 
-private theorem i1426_normalizer_of_unique {X : Type} [Group X] {p : ℕ} {Z J₀ : Subgroup X}
-    (hJ₀ : GLAPComponent p Z J₀) (hall : ∀ J, GLAPComponent p Z J → J = J₀) {g : X}
-    (hg : g ∈ Subgroup.normalizer (Z : Set X)) : g ∈ Subgroup.normalizer (J₀ : Set X) := by
-  have h1 := glaPComponent_gLBConj hJ₀ g
-  rw [mem_normalizer_iff_gLBConj_eq.1 hg] at h1
-  exact mem_normalizer_iff_gLBConj_eq.2 (hall _ h1)
-
 private theorem i1426_normalizes_centralizer {X : Type} [Group X] (L₀ B₀ A : Subgroup X)
     [L₀.Normal] (hB : IsElemAbelian 3 B₀) (hA : A ≤ B₀) {b : X} (hb : b ∈ B₀) :
     b ∈ Subgroup.normalizer ((L₀ ⊓ Subgroup.centralizer (A : Set X) : Subgroup X) : Set X) := by
@@ -626,7 +556,7 @@ private theorem i1426_normalizes_centralizer {X : Type} [Group X] (L₀ B₀ A :
       L₀ ⊓ Subgroup.centralizer (A : Set X) := by
     intro c hc z hz
     refine ⟨Subgroup.Normal.conj_mem z hz.1 c, Subgroup.mem_centralizer_iff.2 fun a ha => ?_⟩
-    have hab : c * a = a * c := isElemAbelian_commute hB hc (hA ha)
+    have hab : c * a = a * c := RankThreeUC.S15.tiPair_comm hB hc (hA ha)
     have hza : a * z = z * a := (Subgroup.mem_centralizer_iff.1 hz.2) a ha
     calc a * (c * z * c⁻¹) = (a * c) * z * c⁻¹ * (c * c⁻¹) := by group
       _ = (c * a) * z * c⁻¹ := by rw [← hab]; group
@@ -644,13 +574,6 @@ private theorem i1426_normalizes_centralizer {X : Type} [Group X] (L₀ B₀ A :
     have h3 : b⁻¹ * (b * h * b⁻¹) * b⁻¹⁻¹ = h := by group
     rw [h3] at h2
     exact h2
-
-private theorem i1426_normalizer_inf {X : Type} [Group X] {g : X} {A B : Subgroup X}
-    (hA : g ∈ Subgroup.normalizer (A : Set X)) (hB : g ∈ Subgroup.normalizer (B : Set X)) :
-    g ∈ Subgroup.normalizer ((A ⊓ B : Subgroup X) : Set X) := by
-  rw [Subgroup.mem_normalizer_iff] at hA hB ⊢
-  intro h
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, hA h, hB h]
 
 private theorem i1426_two_lift {X : Type} [Group X] [Finite X] (L₀ B₀ J₀ : Subgroup X)
     [L₀.Normal] (hB : IsElemAbelian 3 B₀) (T : Subgroup (X ⧸ GLAPPrimeCoreOf 3 L₀))
@@ -683,7 +606,7 @@ private theorem i1426_two_lift {X : Type} [Group X] [Finite X] (L₀ B₀ J₀ :
       intro h
       rw [Subgroup.mem_comap, Subgroup.mem_comap, map_mul, map_mul, map_inv]
       exact hbT (ψ h)
-    exact i1426_normalizer_inf (hBJ hb) h2
+    exact mem_normalizer_inf_of (hBJ hb) h2
   have hP3 : ¬ 3 ∣ Nat.card P := by
     intro h3
     obtain ⟨g, hg⟩ := exists_prime_orderOf_dvd_card' (G := ↥P) 3 h3
@@ -705,7 +628,7 @@ private theorem i1426_two_lift {X : Type} [Group X] [Finite X] (L₀ B₀ J₀ :
     rw [Subgroup.orderOf_mk, ho] at hdv
     exact hN hdv
   obtain ⟨Ps, hPs⟩ := exists_sylow_normalized (r := 2) (p := 3) (W := P) (S := B₀) hBP
-    (isPGroup_of_isElemAbelian hB) hP3
+    (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hB) hP3
   refine ⟨(Ps : Subgroup P).map P.subtype, (Subgroup.map_subtype_le _).trans hPJ,
     Ps.isPGroup.map P.subtype, hPs, ?_⟩
   set φ : P →* (X ⧸ GLAPPrimeCoreOf 3 L₀) := ψ.comp P.subtype with hφ
@@ -890,11 +813,11 @@ private theorem i1426_comm_comm {X : Type} [Group X] [Finite X] (B T : Subgroup 
   have hcop : Nat.Coprime 3 (Nat.card T) := by
     obtain ⟨n, hn⟩ := isPGroup_iff_card_dvd_pow.1 hT
     exact (Nat.Coprime.coprime_dvd_left hn (Nat.Coprime.pow_left n (by norm_num))).symm
-  have hBp : IsPGroup 3 B := isPGroup_of_isElemAbelian hB
+  have hBp : IsPGroup 3 B := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hB
   have hres : ∀ N : Subgroup X, N ≤ B → (N.subgroupOf B).Normal →
       Nat.Coprime 3 (N.subgroupOf B).index → N = B := by
     intro N hNB hNn hcop'
-    obtain ⟨n, hn⟩ := (isPGroup_of_isElemAbelian hB).index (N.subgroupOf B)
+    obtain ⟨n, hn⟩ := (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hB).index (N.subgroupOf B)
     rw [hn] at hcop'
     have h1 : (N.subgroupOf B).index = 1 := by
       rcases n with _ | n
@@ -953,10 +876,10 @@ private theorem i1426_xlevel {X : Type} [Group X] [Finite X] (L₀ B₀ : Subgro
   have hN : ¬ 3 ∣ Nat.card (GLAPPrimeCoreOf 3 L₀) := not_dvd_card_glaPPrimeCoreOf Nat.prime_three L₀
   have hÂle : B₀ ⊓ Ā.comap (QuotientGroup.mk' (GLAPPrimeCoreOf 3 L₀)) ≤ B₀ := inf_le_left
   have hÂab : IsElemAbelian 3 (B₀ ⊓ Ā.comap (QuotientGroup.mk' (GLAPPrimeCoreOf 3 L₀))) :=
-    isElemAbelian_mono hB inf_le_left
+    MovingAround.l1110_isElemAbelian_of_le hB inf_le_left
   have hÂmap := i1426_pullback_map L₀ B₀ Ā hĀ
   have hÂcard : Nat.card ↥(B₀ ⊓ Ā.comap (QuotientGroup.mk' (GLAPPrimeCoreOf 3 L₀)) : Subgroup X) = 3 ^ 2 := by
-    have h1 := i1426_card_map (QuotientGroup.mk' (GLAPPrimeCoreOf 3 L₀))
+    have h1 := card_map_injOn (QuotientGroup.mk' (GLAPPrimeCoreOf 3 L₀))
       (B₀ ⊓ Ā.comap (QuotientGroup.mk' (GLAPPrimeCoreOf 3 L₀))) (fun x hx hx1 =>
         i1426_inj_of_coprime hp hN hB x (hÂle hx) ((QuotientGroup.eq_one_iff x).1 hx1))
     rw [hÂmap, hĀcard] at h1
@@ -969,11 +892,11 @@ private theorem i1426_xlevel {X : Type} [Group X] [Finite X] (L₀ B₀ : Subgro
         Subgroup X) : Set X) := fun b hb =>
     i1426_normalizes_centralizer L₀ B₀ _ hB hÂle hb
   have hBJ : B₀ ≤ Subgroup.normalizer (J₀ : Set X) := fun b hb =>
-    i1426_normalizer_of_unique hJ₀c hall (hBZ b hb)
+    S8.L84.mem_normalizer_of_uniq hJ₀c hall (hBZ b hb)
   have hcat' : catalogIs (PSimple 3 J₀) k3NoA10 := by
     obtain ⟨e⟩ := nonempty_pQuot_equiv_map (ψ := QuotientGroup.mk' (GLAPPrimeCoreOf 3 L₀)) hp
       (by rw [QuotientGroup.ker_mk']; exact hN) J₀
-    obtain ⟨f⟩ := i1426_quotCenter e
+    obtain ⟨f⟩ := psimple_equiv e
     rw [← hJ₀m] at hcat
     exact i1426_catalogIs_congr f.symm _ hcat
   have hCM : ∀ b ∈ B₀, CentMod 3 J₀ b ↔
@@ -1057,7 +980,7 @@ private theorem i1426_centMod_map {X G : Type} [Group X] [Group G] {p : ℕ} (s 
     · rw [← MonoidHom.map_zpowers, ← Subgroup.map_commutator, Subgroup.map_le_map_iff_of_injective hs] at hc
       exact hc
   · rintro ⟨hn, hc⟩
-    refine ⟨i1426_normalizes_map s K b hn, ?_⟩
+    refine ⟨f13_normalizer_map s K b hn, ?_⟩
     rw [← MonoidHom.map_zpowers, ← Subgroup.map_commutator, Subgroup.map_le_map_iff_of_injective hs]
     exact hc
 
@@ -1076,31 +999,8 @@ private theorem i1426_pSimple_map {X G : Type} [Group X] [Group G] [Finite X]
   have h1 : Nonempty (PQuot 3 K ≃* PQuot 3 (K.map s)) :=
     ⟨QuotientGroup.congr _ _ e (glaPPrimeCore_map_iso 3 e)⟩
   obtain ⟨f⟩ := h1
-  obtain ⟨g⟩ := i1426_quotCenter f
+  obtain ⟨g⟩ := psimple_equiv f
   exact i1426_catalogIs_congr g k h
-
-private theorem i1426_elemAbelian_of_map_inj {X G : Type} [Group X] [Group G] {p : ℕ}
-    (s : X →* G) (hs : Function.Injective s) {E : Subgroup X}
-    (h : IsElemAbelian p (E.map s)) : IsElemAbelian p E := by
-  refine ⟨⟨⟨fun a b => Subtype.ext (hs ?_)⟩⟩, fun x hx => hs ?_⟩
-  · simp only [Subgroup.coe_mul, map_mul]
-    exact isElemAbelian_commute h (Subgroup.mem_map_of_mem s a.2) (Subgroup.mem_map_of_mem s b.2)
-  · rw [map_pow, map_one]
-    exact h.2 _ (Subgroup.mem_map_of_mem s hx)
-
-private theorem i1426_normalizer_map_iff {X G : Type} [Group X] [Group G] (s : X →* G)
-    (hs : Function.Injective s) (K : Subgroup X) (b : X) :
-    s b ∈ Subgroup.normalizer ((K.map s : Subgroup G) : Set G) ↔
-      b ∈ Subgroup.normalizer (K : Set X) := by
-  constructor
-  · intro hn
-    rw [Subgroup.mem_normalizer_iff]
-    intro h
-    have hh := Subgroup.mem_normalizer_iff.1 hn (s h)
-    have e : s b * s h * (s b)⁻¹ = s (b * h * b⁻¹) := by simp [map_mul, map_inv]
-    rw [e, Subgroup.mem_map_iff_mem hs, Subgroup.mem_map_iff_mem hs] at hh
-    exact hh
-  · exact i1426_normalizes_map s K b
 
 private theorem i1426_map_inf_centralizer_subtype {G : Type} [Group G] {H K : Subgroup G}
     (hKH : K ≤ H) {S : Subgroup H} :
@@ -1145,19 +1045,6 @@ private theorem i1426_imageMod_iso {X G : Type} [Group X] [Group G] (s : X →* 
     show QuotientGroup.mk (e.symm (e t)) = QuotientGroup.mk t
     rw [e.symm_apply_apply]
 
-private theorem i1426_subgroupOf_map_subtype {G : Type} [Group G] {H : Subgroup G}
-    (Z : Subgroup H) : (Z.map H.subtype).subgroupOf H = Z := by
-  ext z
-  rw [Subgroup.mem_subgroupOf]
-  constructor
-  · intro hz
-    obtain ⟨z', hz', hz'eq⟩ := Subgroup.mem_map.1 hz
-    have : z' = z := Subtype.ext hz'eq
-    rw [← this]
-    exact hz'
-  · intro hz
-    exact Subgroup.mem_map_of_mem _ hz
-
 theorem i1426At_of {G : Type} [Group G] [Finite G] (h : KD1426Cat) {p : ℕ} :
     I1426At G p := by
   unfold I1426At
@@ -1184,7 +1071,7 @@ theorem i1426At_of {G : Type} [Group G] [Finite G] (h : KD1426Cat) {p : ℕ} :
   have hmax₀ : IsMaxRankIn 3 (B.subgroupOf H) ⊤ := by
     intro E _ hE'
     have h1 := hmax (E.map H.subtype) (Subgroup.map_subtype_le E)
-      (i1426_elemAbelian_map H.subtype hE')
+      (S9.l94t_isElemAbelian_map H.subtype hE')
     rw [Subgroup.card_map_of_injective hinj] at h1
     rw [hcardB₀]
     exact h1
@@ -1197,7 +1084,7 @@ theorem i1426At_of {G : Type} [Group G] [Finite G] (h : KD1426Cat) {p : ℕ} :
     exact Subgroup.mem_centralizer_iff.1 (hcomp.1 hlG) x (Set.mem_singleton x)
   obtain ⟨e₁⟩ := nonempty_pQuot_equiv_subgroupOf 3 hLH
   have hQ : CFSG.Open.IsQuasisimple (PQuot 3 (L.subgroupOf H)) :=
-    CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv e₁.symm
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e₁.symm
       (isQuasisimple_pQuot_of_glaPComponent hp hcomp)
   have hfc₀ : fullCoverLevel 3 (PQuot 3 (L.subgroupOf H)) = 3 :=
     (i1426_fullCoverLevel_congr e₁ 3).trans hfc
@@ -1205,7 +1092,7 @@ theorem i1426At_of {G : Type} [Group G] [Finite G] (h : KD1426Cat) {p : ℕ} :
       GLAPLayer 3 (L.subgroupOf H ⊓ Subgroup.centralizer (E : Set H)) = ⊥ := by
     intro E hEB hEab hEc
     have hE' := hE (E.map H.subtype) (by rw [← hB₀map]; exact Subgroup.map_mono hEB)
-      (i1426_elemAbelian_map H.subtype hEab)
+      (S9.l94t_isElemAbelian_map H.subtype hEab)
       (by rw [Subgroup.card_map_of_injective hinj]; exact hEc)
     by_contra hne
     obtain ⟨J, hJc, hJne⟩ := i1426_exists_ne_bot_component hne
@@ -1218,7 +1105,7 @@ theorem i1426At_of {G : Type} [Group G] [Finite G] (h : KD1426Cat) {p : ℕ} :
       ∃ U : Subgroup H, U ≤ L.subgroupOf H ∧ IsPGroup 2 U ∧ B.subgroupOf H ≤
         Subgroup.normalizer (U : Set H) ∧ ¬ U ≤ GLAPPrimeCoreOf 3 (L.subgroupOf H) := by
     intro hc
-    obtain ⟨f⟩ := i1426_quotCenter e₁
+    obtain ⟨f⟩ := psimple_equiv e₁
     obtain ⟨U, hUL, hUp, hUB, hUnot⟩ := hM12 (i1426_catalogIs_congr f isM12 hc)
     have hUH : U ≤ H := hUL.trans hLH
     refine ⟨U.subgroupOf H, fun y hy => Subgroup.mem_subgroupOf.2
@@ -1229,7 +1116,7 @@ theorem i1426At_of {G : Type} [Group G] [Finite G] (h : KD1426Cat) {p : ℕ} :
       exact IsPGroup.of_card_dvd_pow (by rw [hcard]; exact hn)
     · intro b hb
       have hbG : (b : G) ∈ B := Subgroup.mem_subgroupOf.1 hb
-      have := (i1426_normalizer_map_iff H.subtype hinj (U.subgroupOf H) b).1 (by
+      have := (e2_mem_normalizer_map_iff H.subtype hinj (U.subgroupOf H) b).1 (by
         rw [Subgroup.map_subgroupOf_eq_of_le hUH]
         exact hUB hbG)
       exact this
@@ -1244,7 +1131,7 @@ theorem i1426At_of {G : Type} [Group G] [Finite G] (h : KD1426Cat) {p : ℕ} :
     not_dvd_card_glaPPrimeCoreOf Nat.prime_three (L.subgroupOf H)
   have hBcardY : Nat.card ↥((B.subgroupOf H).map
       (QuotientGroup.mk' (GLAPPrimeCoreOf 3 (L.subgroupOf H)))) = Nat.card (B.subgroupOf H) :=
-    i1426_card_map (QuotientGroup.mk' (GLAPPrimeCoreOf 3 (L.subgroupOf H))) (B.subgroupOf H)
+    card_map_injOn (QuotientGroup.mk' (GLAPPrimeCoreOf 3 (L.subgroupOf H))) (B.subgroupOf H)
       (fun x hx hx1 => i1426_inj_of_coprime hp hN hB₀ x hx ((QuotientGroup.eq_one_iff x).1 hx1))
   obtain ⟨hcardBY, A, T, hAB, hA, hAcard, hAcomp, hAcat, hAcent, hTL, hTab, hTcard, hBT, hTc, hOc⟩ :=
     h (H ⧸ GLAPPrimeCoreOf 3 (L.subgroupOf H))
@@ -1254,7 +1141,7 @@ theorem i1426At_of {G : Type} [Group G] [Finite G] (h : KD1426Cat) {p : ℕ} :
       (i1426_kb_quasisimple (L.subgroupOf H) hQ)
       (i1426_kb_core (L.subgroupOf H))
       ((i1426_fullCoverLevel_congr eK 3).symm.trans hfc₀)
-      (i1426_elemAbelian_map _ hB₀)
+      (S9.l94t_isElemAbelian_map _ hB₀)
       (i1426_sup_map (L.subgroupOf H) (B.subgroupOf H) hsup)
       (by rw [hBcardY]; exact hcard₀)
       (i1426_maxRank_quot (L.subgroupOf H) (B.subgroupOf H) hB₀ hmax₀)
@@ -1288,7 +1175,7 @@ theorem i1426At_of {G : Type} [Group G] [Finite G] (h : KD1426Cat) {p : ℕ} :
       have h2 : (L ⊓ Subgroup.centralizer (A' : Set G)).subgroupOf H =
           L.subgroupOf H ⊓ Subgroup.centralizer (Âh : Set H) := by
         rw [← hZG]
-        exact i1426_subgroupOf_map_subtype _
+        exact EvenSporadicStandard.TwoFi22.DS81.Reifart.subgroupOf_map_subtype_eq _
       have hJx : GLAPComponent 3 (L.subgroupOf H ⊓ Subgroup.centralizer (Âh : Set H))
           (J.subgroupOf H) := by
         rw [← h2]
@@ -1305,7 +1192,7 @@ theorem i1426At_of {G : Type} [Group G] [Finite G] (h : KD1426Cat) {p : ℕ} :
   have hΨimg : (imageMod 3 J₁ T₁G).map (Φ.comp (ε : PQuot 3 J₁ →* PQuot 3 J₀)) = T := by
     rw [← Subgroup.map_map, hε', hΦimg]
   refine ⟨hBcardG, A', J₁, T₁G, (Subgroup.map_mono hÂle).trans hB₀le,
-    i1426_elemAbelian_map H.subtype hÂab, ?_,
+    S9.l94t_isElemAbelian_map H.subtype hÂab, ?_,
     hlayer.symm, hJ₁comp, i1426_pSimple_map H.subtype hinj J₀ k3NoA10 hcat₀, ?_,
     Subgroup.map_mono hT₁J, hT₁2.map H.subtype, ?_, ?_,
     i1426_elemAbelian_of_map_inj (Φ.comp (ε : PQuot 3 J₁ →* PQuot 3 J₀)) hΨinj
@@ -1321,7 +1208,7 @@ theorem i1426At_of {G : Type} [Group G] [Finite G] (h : KD1426Cat) {p : ℕ} :
     exact (Subgroup.mem_map_iff_mem hinj).symm
   · intro b hb
     have hb₀ : (⟨b, hBH hb⟩ : H) ∈ B.subgroupOf H := Subgroup.mem_subgroupOf.2 hb
-    exact i1426_normalizes_map H.subtype T₁ ⟨b, hBH hb⟩ (hT₁N hb₀)
+    exact f13_normalizer_map H.subtype T₁ ⟨b, hBH hb⟩ (hT₁N hb₀)
   · rw [hT₁G, ← hB₀map, ← Subgroup.map_commutator, hBT₁]
   · rw [← Subgroup.card_map_of_injective (f := Φ.comp (ε : PQuot 3 J₁ →* PQuot 3 J₀)) hΨinj
       (K := imageMod 3 J₁ T₁G), hΨimg, hTcard]

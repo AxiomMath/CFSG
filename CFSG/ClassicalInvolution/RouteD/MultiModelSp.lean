@@ -113,7 +113,7 @@ theorem eq_of_orth_orth_two {P₀ P₁ P₂ : Submodule F (Fin 2 ⊕ Fin 2 → F
     have ha0 : a = 0 := by
       refine hd₀.2 a ha fun c hc => ?_
       have h1 := (form_zero_of_orth o02 hc hv).1
-      rw [form_add_right] at h1
+      rw [HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right] at h1
       have h2 := (form_zero_of_orth o01 hc hb).1
       rw [h2, add_zero] at h1
       rw [form_antisymm, h1, neg_zero]

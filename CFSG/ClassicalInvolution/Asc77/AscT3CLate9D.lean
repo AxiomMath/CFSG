@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT3CLate9C
 public import CFSG.ClassicalInvolution.Asc77.AscT3CLate8A
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -16,19 +17,6 @@ section Std
 
 variable {p f : ℕ} [Fact p.Prime] {G : Type} [Group G] [Finite G]
   {K K' J : Subgroup G} {S : Sylow 2 G} {R R' W V : Subgroup G} {z t : G}
-
-omit [Finite G] in
-theorem late_orderOf_four {w a₀ : G} (hw : w * w = a₀) (ha₀ : a₀ ≠ 1) (ha₀2 : a₀ * a₀ = 1) :
-    orderOf w = 4 := by
-  have h2 : w ^ (2 ^ 1) ≠ 1 := by
-    rw [pow_one, pow_two, hw]
-    exact ha₀
-  have h4 : w ^ (2 ^ (1 + 1)) = 1 := by
-    have : w ^ (2 ^ (1 + 1)) = (w * w) * (w * w) := by
-      rw [show 2 ^ (1 + 1) = 2 + 2 by norm_num, pow_add, pow_two]
-    rw [this, hw, ha₀2]
-  have := orderOf_eq_prime_pow h2 h4
-  simpa using this
 
 theorem Std20.late_no_sq_W (d : Std20 p f K K' J S R R' W V z t) (h8 : 8 < Nat.card R)
     {σ : G} (hσ : σ ∈ (S : Subgroup G)) (hσK : conjSub σ K = K') (hσ2 : σ * σ ∈ W) :

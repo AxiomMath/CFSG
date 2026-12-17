@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma15420Factors
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_3
 
 public section
 
@@ -13,24 +17,6 @@ section Perm
 
 variable {G : Type*} [Group G]
 
-theorem map_conj_mul (x y : G) (A : Subgroup G) :
-    A.map (MulAut.conj (x * y)).toMonoidHom =
-      (A.map (MulAut.conj y).toMonoidHom).map (MulAut.conj x).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext a
-  simp [mul_assoc]
-
-theorem map_conj_inv_map_conj (x : G) (A : Subgroup G) :
-    (A.map (MulAut.conj x).toMonoidHom).map (MulAut.conj x⁻¹).toMonoidHom = A := by
-  rw [← map_conj_mul, inv_mul_cancel]
-  ext a
-  simp
-
-theorem map_conj_injective (x : G) {A B : Subgroup G}
-    (h : A.map (MulAut.conj x).toMonoidHom = B.map (MulAut.conj x).toMonoidHom) : A = B := by
-  rw [← map_conj_inv_map_conj x A, h, map_conj_inv_map_conj]
-
 @[expose] def PermutesPair (g : G) (A B : Subgroup G) : Prop :=
   (A.map (MulAut.conj g).toMonoidHom = A ∧ B.map (MulAut.conj g).toMonoidHom = B) ∨
     (A.map (MulAut.conj g).toMonoidHom = B ∧ B.map (MulAut.conj g).toMonoidHom = A)
@@ -38,7 +24,7 @@ theorem map_conj_injective (x : G) {A B : Subgroup G}
 theorem PermutesPair.mul {A B : Subgroup G} {x y : G} (hx : PermutesPair x A B)
     (hy : PermutesPair y A B) : PermutesPair (x * y) A B := by
   unfold PermutesPair at hx hy ⊢
-  rw [map_conj_mul, map_conj_mul]
+  rw [LieType.Chevalley.map_conj_mul, LieType.Chevalley.map_conj_mul]
   rcases hy with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> rw [h1, h2] <;> rcases hx with ⟨h3, h4⟩ | ⟨h3, h4⟩ <;>
     rw [h3, h4] <;> first | exact Or.inl ⟨rfl, rfl⟩ | exact Or.inr ⟨rfl, rfl⟩
 
@@ -49,31 +35,27 @@ theorem PermutesPair.inv {A B : Subgroup G} {x : G} (hx : PermutesPair x A B) :
   · left
     constructor
     · conv_lhs => rw [← h1]
-      exact map_conj_inv_map_conj x A
+      exact map_conj_inv_map_conj_eq x A
     · conv_lhs => rw [← h2]
-      exact map_conj_inv_map_conj x B
+      exact map_conj_inv_map_conj_eq x B
   · right
     constructor
     · conv_lhs => rw [← h2]
-      exact map_conj_inv_map_conj x B
+      exact map_conj_inv_map_conj_eq x B
     · conv_lhs => rw [← h1]
-      exact map_conj_inv_map_conj x A
+      exact map_conj_inv_map_conj_eq x A
 
 theorem PermutesPair.fix_mul_iff {A B : Subgroup G} (hAB : A ≠ B) {x y : G}
     (hx : PermutesPair x A B) (hy : PermutesPair y A B) :
     A.map (MulAut.conj (x * y)).toMonoidHom = A ↔
       (A.map (MulAut.conj x).toMonoidHom = A ↔ A.map (MulAut.conj y).toMonoidHom = A) := by
-  rw [map_conj_mul]
+  rw [LieType.Chevalley.map_conj_mul]
   unfold PermutesPair at hx hy
   rcases hy with ⟨h1, -⟩ | ⟨h1, -⟩
   · rw [h1]
     simp
   · rw [h1]
     rcases hx with ⟨h3, h4⟩ | ⟨h3, h4⟩ <;> rw [h4, h3] <;> simp [hAB.symm]
-
-theorem map_conj_one (A : Subgroup G) : A.map (MulAut.conj (1 : G)).toMonoidHom = A := by
-  ext a
-  simp
 
 theorem PermutesPair.commutator_fix {A B : Subgroup G} (hAB : A ≠ B) {x y : G}
     (hx : PermutesPair x A B) (hy : PermutesPair y A B) :
@@ -84,7 +66,7 @@ theorem PermutesPair.commutator_fix {A B : Subgroup G} (hAB : A ≠ B) {x y : G}
       (A.map (MulAut.conj z⁻¹).toMonoidHom = A ↔ A.map (MulAut.conj z).toMonoidHom = A) := by
     intro z hz
     have := PermutesPair.fix_mul_iff hAB hz hz.inv
-    rw [mul_inv_cancel, map_conj_one] at this
+    rw [mul_inv_cancel, map_conj_one'] at this
     exact (this.mp rfl).symm
   have h1 := PermutesPair.fix_mul_iff hAB hx hy
   have h2 := PermutesPair.fix_mul_iff hAB (hx.mul hy) hxi
@@ -92,14 +74,10 @@ theorem PermutesPair.commutator_fix {A B : Subgroup G} (hAB : A ≠ B) {x y : G}
   rw [commutatorElement_def, h3, h2, h1, hinv hx, hinv hy]
   tauto
 
-theorem mem_normalizer_iff_map_conj {H : Subgroup G} {g : G} :
-    g ∈ Subgroup.normalizer (H : Set G) ↔ H.map (MulAut.conj g).toMonoidHom = H :=
-  Subgroup.mem_normalizer_iff_map_conj_eq
-
 theorem PermutesPair.mem_normalizer_iff {A B : Subgroup G} (hAB : A ≠ B) {g : G}
     (hg : PermutesPair g A B) :
     g ∈ Subgroup.normalizer (A : Set G) ↔ g ∈ Subgroup.normalizer (B : Set G) := by
-  rw [mem_normalizer_iff_map_conj, mem_normalizer_iff_map_conj]
+  rw [mem_normalizer_iff_map, mem_normalizer_iff_map]
   rcases hg with ⟨h1, h2⟩ | ⟨h1, h2⟩
   · exact ⟨fun _ => h2, fun _ => h1⟩
   · rw [h1, h2]
@@ -130,12 +108,12 @@ theorem sixTwo_permutesPair (hyp : MultipleCentralizerHypothesis G T) (h12 : Stm
   have hgV : g ∈ Subgroup.normalizer (VZ T M : Set G) := le_normalizer_conjClosure _ _ hg
   have hgY : g ∈ Subgroup.normalizer (Y : Set G) := hMY hg
   obtain ⟨hYeq, hO₁, hO₂, hi₁, hi₂, -, hinf, hc₁, hc₂, -, -, -, -, ⟨t, -, ht₂⟩, -, hN₁, hN₂⟩ := hd
-  have hcard : Nat.card Y₂ = Nat.card Y₁ := by rw [ht₂, card_map_mulEquiv]
+  have hcard : Nat.card Y₂ = Nat.card Y₁ := by rw [ht₂, QuasithinUnique.card_map_equiv]
   have h1 := map_conj_eq_or_eq hV hYV hYeq hO₁ hO₂ hi₁ hi₂ hinf hc₁ hc₂ hN₁ hN₂ hcard hgY hgV
   have h2 := map_conj_eq_or_eq hV hYV (hYeq.trans (sup_comm _ _)) hO₂ hO₁ hi₂ hi₁
     ((inf_comm _ _).trans hinf) hc₂ hc₁ hN₂ hN₁ hcard.symm hgY hgV
   have hinj : Y₁.map (MulAut.conj g).toMonoidHom ≠ Y₂.map (MulAut.conj g).toMonoidHom :=
-    fun h => hne (map_conj_injective g h)
+    fun h => hne (map_conj_inj g h)
   unfold PermutesPair
   rcases h1 with h1 | h1 <;> rcases h2 with h2 | h2
   · exact Or.inl ⟨h1, h2⟩
@@ -157,15 +135,6 @@ theorem permutesY (hyp : MultipleCentralizerHypothesis G T) (h12 : Stmt15412 G T
     (s : Setting15419 G T) {g : G} (hg : g ∈ s.M₂) : PermutesPair g s.Y₁ s.Y₂ :=
   sixTwo_permutesPair hyp h12 s.inM₂ s.famY s.le_Y s.dataY hg
 
-omit [Finite G] in
-theorem baum_le_T₀ (s : Setting15419 G T) : baum T ≤ s.T₀ := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, hSY, -⟩ := s.dataY
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, hSX, -⟩ := s.dataX
-  exact le_inf (le_inf (inf_le_left) hSY) hSX
-
-omit [Finite G] in
-theorem T₀_le (s : Setting15419 G T) : s.T₀ ≤ T := inf_le_left.trans inf_le_left
-
 theorem commutator_le_T₀ (hyp : MultipleCentralizerHypothesis G T) (h12 : Stmt15412 G T)
     (s : Setting15419 G T) : ⁅T, T⁆ ≤ s.T₀ := by
   have hTM₁ : T ≤ s.M₁ := s.inM₁.2
@@ -176,11 +145,11 @@ theorem commutator_le_T₀ (hyp : MultipleCentralizerHypothesis G T) (h12 : Stmt
     rw [commutatorElement_def]
     exact T.mul_mem (T.mul_mem (T.mul_mem hu hv) (T.inv_mem hu)) (T.inv_mem hv)
   have h2 : ⁅u, v⁆ ∈ Subgroup.normalizer (s.Y₁ : Set G) := by
-    rw [mem_normalizer_iff_map_conj]
+    rw [mem_normalizer_iff_map]
     exact PermutesPair.commutator_fix s.dataY.ne (s.permutesY hyp h12 (hTM₂ hu))
       (s.permutesY hyp h12 (hTM₂ hv))
   have h3 : ⁅u, v⁆ ∈ Subgroup.normalizer (s.X₁ : Set G) := by
-    rw [mem_normalizer_iff_map_conj]
+    rw [mem_normalizer_iff_map]
     exact PermutesPair.commutator_fix s.dataX.ne (s.permutesX hyp h12 (hTM₁ hu))
       (s.permutesX hyp h12 (hTM₁ hv))
   exact Subgroup.mem_inf.mpr ⟨Subgroup.mem_inf.mpr ⟨h1, h2⟩, h3⟩
@@ -231,7 +200,7 @@ theorem conjL_I (hyp : MultipleCentralizerHypothesis G T) (h12 : Stmt15412 G T)
     (s : Setting15419 G T) (g : G) (hg : g ∈ s.M₁ ⊓ s.M₂)
     (hgT : g ∈ Subgroup.normalizer (s.T₀ : Set G)) :
     (s.conjL hyp h12 g hg).I = s.I.map (MulAut.conj g).toMonoidHom := by
-  have hT := map_conj_eq_of_mem_normalizer hgT
+  have hT := map_conj_eq_of_mem_normalizer' hgT
   simp only [I, G₁, G₂, Subgroup.map_sup, hT]
   rfl
 

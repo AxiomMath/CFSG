@@ -3,6 +3,11 @@ module
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.BaumannS3
 public import CFSG.Quasithin.Background.B2FactorizationR2
 public import CFSG.Adapters.QiuzhenLegacy.GorensteinWalter.Section2.CoprimeTools
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -19,21 +24,6 @@ variable {G : Type} [Group G]
 theorem perm3_sq_exists_pow (δ τ : Equiv.Perm (Fin 3)) (hδ3 : δ ^ 3 = 1) (hδ1 : δ ≠ 1) :
     ∃ j : Fin 3, τ * τ = δ ^ (j : ℕ) := by
   revert δ τ; decide
-
-theorem sl2_zmod2_fixed_zero : ∀ A : Matrix.SpecialLinearGroup (Fin 2) (ZMod 2), A ^ 3 = 1 →
-    A ≠ 1 → ∀ v : Fin 2 → ZMod 2, (A : Matrix (Fin 2) (Fin 2) (ZMod 2)).mulVec v = v → v = 0 := by
-  decide +kernel
-
-theorem conj_mem_centralizer_of_mem_normalizer {S : Subgroup G} {g c : G}
-    (hg : g ∈ Subgroup.normalizer (S : Set G)) (hc : c ∈ Subgroup.centralizer (S : Set G)) :
-    g * c * g⁻¹ ∈ Subgroup.centralizer (S : Set G) := by
-  rw [Subgroup.mem_centralizer_iff] at hc ⊢
-  intro s hs
-  have hs' : g⁻¹ * s * g ∈ S := (Subgroup.mem_normalizer_iff''.mp hg s).mp hs
-  have key := hc _ hs'
-  calc s * (g * c * g⁻¹) = g * ((g⁻¹ * s * g) * c) * g⁻¹ := by group
-    _ = g * (c * (g⁻¹ * s * g)) * g⁻¹ := by rw [key]
-    _ = g * c * g⁻¹ * s := by group
 
 section Quotient
 
@@ -56,7 +46,7 @@ theorem exists_order_three_mem (e : OTwoQuot X ≃* Equiv.Perm (Fin 3)) {C : Sub
       rfl
     have hne : toS3 e ⟨(c : G) * g * (c : G)⁻¹, hg'X⟩ ≠ toS3 e ⟨g, hCX hgC⟩ := by
       rw [hθ]
-      exact perm3_conj_ne _ _ ht hg cyc3_pow_three cyc3_ne_one
+      exact CFSG.perm3_conj_ne_self _ _ ht hg cyc3_pow_three cyc3_ne_one
     have ht1' : toS3 e ⟨(c : G) * g * (c : G)⁻¹, hg'X⟩ ≠ 1 := by
       intro h1
       apply hg
@@ -124,7 +114,7 @@ theorem centralizer_conjClosure_le {T : Subgroup G} (hT : IsSylowTwoOf T X) (hF 
   have hCn : ∀ x ∈ X, ∀ c ∈ X ⊓ Subgroup.centralizer (V : Set G),
       x * c * x⁻¹ ∈ X ⊓ Subgroup.centralizer (V : Set G) := fun x hx c hc =>
     ⟨X.mul_mem (X.mul_mem hx hc.1) (X.inv_mem hx),
-      conj_mem_centralizer_of_mem_normalizer (hVred.2.1 hx) hc.2⟩
+      CFSG.EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hVred.2.1 hx) hc.2⟩
   obtain ⟨d, hdC, hdX, hd3, hd1⟩ := exists_order_three_mem e (C := X ⊓ Subgroup.centralizer
     (V : Set G)) inf_le_left hCn hg hg1
   have hRC : pCoreOf 2 X ≤ X ⊓ Subgroup.centralizer (V : Set G) :=
@@ -266,8 +256,8 @@ theorem card_commutator_mul_card_centralizer {V : Subgroup G} {u : G}
   have hcard : Nat.card f.ker * Nat.card f.range = Nat.card ↥V := by
     rw [← Subgroup.index_ker f]
     exact Subgroup.card_mul_index f.ker
-  rw [← hrange, ← hker, CFSG.QuasithinUnique.Setup.card_map_subtype,
-    CFSG.QuasithinUnique.Setup.card_map_subtype, mul_comm]
+  rw [← hrange, ← hker, CFSG.card_map_subtype,
+    CFSG.card_map_subtype, mul_comm]
   exact hcard
 
 theorem mem_zZero_of_centralizes {T V : Subgroup G} (h : PushHyp X T V)
@@ -298,10 +288,10 @@ theorem mem_zZero_of_centralizes {T V : Subgroup G} (h : PushHyp X T V)
     intro h1
     have hmem := (hαk g).mp h1
     have hfact : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-    exact hu1 (eq_one_of_odd_orderOf_of_mem_pCoreOf hmem
+    exact hu1 (Setting1422.eq_one_of_odd_of_mem_pCoreOf hmem
       (by rw [orderOf_eq_prime hu3 hu1]; decide))
   have hv0 : v = 0 := by
-    refine sl2_zmod2_fixed_zero (α g) hA3 hA1 v ?_
+    refine CFSG.sl2_fixed_of_order_three (α g) hA3 hA1 v ?_
     have h2 := hfix
     rw [slPerm_apply, Matrix.SpecialLinearGroup.smul_def] at h2
     exact h2

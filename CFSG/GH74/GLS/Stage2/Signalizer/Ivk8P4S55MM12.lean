@@ -22,6 +22,6 @@ theorem noN1_M12
     {R₀ : Subgroup Y} : ¬ N1Config Y p b R₀ := by
   obtain ⟨e⟩ := hY
   exact noN1_of_noP (e : Y ≃* ↥NativeSporadic.M12) m12_center_eq_bot' m12_mulAut_card (k := 6)
-    (by rw [m12_card]; norm_num) (by rw [m12_card]; norm_num) Certificates.certificate5253.1
+    (by rw [CFSG.Sporadic.Mathieu.card_M12]; norm_num) (by rw [CFSG.Sporadic.Mathieu.card_M12]; norm_num) Certificates.certificate5253.1
 
 end CFSG.GH74.GLS.Stage2.Signalizer.Ivk8

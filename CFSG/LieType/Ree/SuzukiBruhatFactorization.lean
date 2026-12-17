@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Ree.SuzukiMatrixIdentities
 public import CFSG.LieType.Ree.SuzukiNorm
+import CFSG.Mathlib.Algebra.Ring.Defs
 
 public section
 
@@ -144,11 +145,6 @@ theorem suzukiBruhat_entry_12 {R : Type*} [CommRing R] (u v U V τ T s : R)
       (-1) * u * v * s ^ 2 + (-1) * u ^ 2 * U * s ^ 2) * hT + ((-1) * v ^ 2 * V * s ^ 2 + (-1) * u *
       v ^ 3 * s ^ 2 + (-1) * u ^ 2 * v ^ 2 * U * s ^ 2) * h2
 
-theorem suzukiBruhat_entry_13 {R : Type*} [CommRing R] (v τ s : R)
-    (hts : τ * s = 1) :
-    v = v * τ * s := by
-  linear_combination ((-1) * v) * hts
-
 theorem suzukiBruhat_entry_20 {R : Type*} [CommRing R] (u v U V τ T s S : R)
     (hts : τ * s = 1) (hTS : T * S = 1) (ht : τ = U * u ^ 2 + u * v + V) (hT : T = U ^ 2 * u ^ 2 + U
     * V + v ^ 2) (h2 : (2 : R) = 0) :
@@ -236,11 +232,6 @@ theorem suzukiBruhat_entry_22 {R : Type*} [CommRing R] (u v U V τ T s S : R)
   linear_combination ((-1) * T * S + (-1) * τ * T * s * S + V * T ^ 2 * s * S ^ 2) * hts + ((-1) + V
       * T * s * S + (-1) * V * τ * T * s ^ 2 * S + u * v * τ * s ^ 2 + u ^ 2 * U * τ * s ^ 2) * hTS
       + (τ * T * s ^ 2 * S) * ht
-
-theorem suzukiBruhat_entry_23 {R : Type*} [CommRing R] (u τ s : R)
-    (hts : τ * s = 1) :
-    u = u * τ * s := by
-  linear_combination ((-1) * u) * hts
 
 theorem suzukiBruhat_entry_30 {R : Type*} [CommRing R] (u v U V τ T s S : R)
     (hts : τ * s = 1) (hTS : T * S = 1) (ht : τ = U * u ^ 2 + u * v + V) (hT : T = U ^ 2 * u ^ 2 + U
@@ -551,7 +542,7 @@ theorem suzuki_bruhat_factorization [Finite K] (hK : Nat.card K = 2 ^ (2 * a + 1
   · linear_combination suzukiBruhat_entry_10 u v U V τ T s S hts hTS ht hT h2
   · linear_combination suzukiBruhat_entry_11 u v U V τ T s S hts hTS ht hT h2
   · linear_combination suzukiBruhat_entry_12 u v U V τ T s hts ht hT h2
-  · linear_combination suzukiBruhat_entry_13 v τ s hts
+  · linear_combination suzukiBruhat_entry_23 v τ s hts
   · linear_combination suzukiBruhat_entry_20 u v U V τ T s S hts hTS ht hT h2
   · linear_combination suzukiBruhat_entry_21 u v U V τ T s S hts hTS ht hT h2
   · linear_combination suzukiBruhat_entry_22 u v U V τ T s S hts hTS ht

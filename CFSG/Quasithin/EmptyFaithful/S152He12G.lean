@@ -5,6 +5,7 @@ public import CFSG.Quasithin.EmptyFaithful.S152L15
 public import CFSG.Quasithin.EmptyFaithful.S152L26One
 public import CFSG.Quasithin.EmptyFaithful.S152L28
 public import CFSG.Quasithin.EmptyFaithful.S152L26
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -69,7 +70,7 @@ theorem stageLemma15226OneW_of (h15209 : StageNotation15209) (h15211 : StageLemm
   have hVZ : V154 T Mc M = conjClosure (quasithinOmegaOneCenter T) M :=
     (h15212 G T Mc M hs H hH B hB).eq_VZ
   have hV : IsElemAbelian 2 (V154 T Mc M) :=
-    isElemAbelian_mono151 (V154_le_VZ T Mc M) (isElemAbelian_VZ hs.qtfe hs.mf.1.1)
+    HardMathSupport.Solomon.Proving.isElemAbelian_two_of_le (V154_le_VZ T Mc M) (isElemAbelian_VZ hs.qtfe hs.mf.1.1)
   have hMV : M ≤ Subgroup.normalizer (V154 T Mc M : Set G) := le_normalizer_V154 T Mc M
   have hr : (2 : ℕ∞) ≤ E3.rParam (V154 T Mc M) := by
     refine two_le_rParam hV fun U hUV hidx => ?_

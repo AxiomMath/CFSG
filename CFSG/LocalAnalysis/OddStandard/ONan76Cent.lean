@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.ONan76P
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 

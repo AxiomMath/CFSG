@@ -5,6 +5,8 @@ import CFSG.Walter.W67.Section4.Prop43cA
 import CFSG.Walter.W67.W2Cor32A
 public import CFSG.Walter.W67.Interface
 import CFSG.Walter.W67.W2Lemma26A
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -43,7 +45,7 @@ theorem factorization_ree {ℓ r : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) (
   rw [ree_order_eq hr hr1, Nat.factorization_mul (Nat.mul_ne_zero (Nat.mul_ne_zero h2ne hK0)
     hr2ne) hqne, Nat.factorization_mul (Nat.mul_ne_zero h2ne hK0) hr2ne,
     Nat.factorization_mul h2ne hK0]
-  simp only [Finsupp.add_apply]
+  simp only [add_apply]
   rw [Nat.factorization_eq_zero_of_not_dvd (fun h => hℓ2 ((Nat.prime_dvd_prime_iff_eq hℓ
       Nat.prime_two).mp h)),
     Nat.factorization_eq_zero_of_not_dvd (fun h => hℓr (hℓ.dvd_of_dvd_pow h)),
@@ -107,7 +109,7 @@ theorem factorization_card_L
     rw [hcard, hKc, hr5]
     have e1 : (2 ^ 3 * 3 * 5 * 7 * 11 * 19 : ℕ) = (5 * (5 ^ 2 - 1) / 2) * (2 * 7 * 11 * 19) := by
       norm_num
-    rw [e1, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    rw [e1, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.factorization_eq_zero_of_not_dvd (n := 2 * 7 * 11 * 19), add_zero]
     intro h
     have h' : ℓ ∣ 2 * 7 * 11 * 19 := h
@@ -149,7 +151,7 @@ theorem factorization_card_L
       have hr3 : r = 3 := hqL ▸ hq3
       rw [h168, hr3]
       have e1 : (168 : ℕ) = (3 * (3 ^ 2 - 1) / 2) * 14 := by norm_num
-      rw [e1, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      rw [e1, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
         Nat.factorization_eq_zero_of_not_dvd (n := 14), add_zero]
       intro h
       rw [hr3] at hℓr2
@@ -184,11 +186,11 @@ theorem card_normalizer_dvd
   have hNX := hLS.normalizer_eq (by rw [s.F_eq_bot]; exact bot_le)
   obtain ⟨hLN, hLn⟩ := hLS.normal
   have hNL : Subgroup.normalizer (X : Set G) ≤ Subgroup.normalizer (s.L X : Set G) :=
-    le_normalizer_of_normal_subgroupOf hLN hLn
+    normalizer_of_normal_subgroupOf hLN hLn
   have hEN : s.fr.E ≤ Subgroup.normalizer (X : Set G) :=
     (s.E_le_centralizer hXE).trans (Subgroup.centralizer_le_normalizer _)
   rw [hNX]
-  exact Dvd.intro _ (card_sup_mul_card_inf_of_le_normalizer (hEN.trans hNL))
+  exact Dvd.intro _ (GroupTheory.card_sup_mul_card_inf_of_normalizes (hEN.trans hNL))
 
 theorem factorization_card_normalizer_le
     (hJ : s.p ≠ 3 → JFacts) (hR : RFacts) {ℓ : ℕ}
@@ -200,7 +202,7 @@ theorem factorization_card_normalizer_le
       (Nat.card (s.KX X)).factorization ℓ + (Nat.card s.fr.E).factorization ℓ := by
   have hle := (Nat.factorization_le_iff_dvd Nat.card_pos.ne'
     (Nat.mul_ne_zero Nat.card_pos.ne' Nat.card_pos.ne')).mpr (s.card_normalizer_dvd hXE hX) ℓ
-  rw [Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply,
+  rw [Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply,
     s.factorization_card_L hJ hR hℓ2 h3 h5 hXE hX hXℓ] at hle
   exact hle
 

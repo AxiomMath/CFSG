@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KSL3PointTorusProof
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.SL3FrameMatrices
 public import CFSG.Quasithin.H13.PSL3Tools
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 

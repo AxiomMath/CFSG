@@ -5,6 +5,7 @@ public import CFSG.Open.GriessAllModelsStatement
 import CFSG.Models.Blueprint
 import CFSG.RankThree.PerfectCover.HopfFormula
 import CFSG.LieType.Simplicity.Classical
+import CFSG.Shared.Open.GriessAllModelsStatement_2
 
 public section
 
@@ -13,49 +14,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open Subgroup CFSG.Blueprint CFSG.Blueprint.Multiplier
 open CFSG.Open (StatedLieTag)
 open scoped commutatorElement
-
-private theorem l34g_card_center_dvd_hopf {L : Type} [Group L] [Finite L]
-    (hL : CFSG.IsQuasisimple L) :
-    Nat.card (center L) ∣ Nat.card (CFSG.Open.griessHopfMultiplier (L ⧸ center L)) := by
-  have : Group.IsPerfect L := hL.1
-  have : Group.IsPerfect (L ⧸ center L) :=
-    Group.IsPerfect.ofSurjective (f := QuotientGroup.mk' (center L))
-      (QuotientGroup.mk'_surjective _)
-  obtain ⟨-, h, -, -, -, -, e, -⟩ :=
-    CFSG.RankThree.PerfectCover.perfect_central_kernel_quotient_of_hopf_multiplier
-      (S := L ⧸ center L) (QuotientGroup.mk' (center L)) (QuotientGroup.mk'_surjective _)
-      (by rw [QuotientGroup.ker_mk'])
-  rw [Nat.card_congr (CFSG.RankThree.PerfectCover.hopfMultiplierEquivGriess _).toEquiv]
-  have hk : Nat.card (center L) = Nat.card (QuotientGroup.mk' (center L)).ker := by
-    rw [QuotientGroup.ker_mk']
-  rw [hk, ← Nat.card_congr e.toEquiv]
-  exact Subgroup.card_quotient_dvd_card _
-
-private theorem l34g_card_generic_exceptional (t : StatedLieTag) (n p f : ℕ) :
-    Nat.card (generic t n p f × exceptional t n p f) =
-      ((genericOrders t n p f).1 * (genericOrders t n p f).2) *
-        ((exceptionalOrders t n p f).1 * (exceptionalOrders t n p f).2) := by
-  simp only [generic, exceptional, Nat.card_prod,
-    Nat.card_congr (Multiplicative.toAdd : Multiplicative (ZMod _) ≃ _), Nat.card_zmod]
-
-private theorem l34g_card_center_dvd_table (hGA : CFSG.Open.GriessAllModelsStatement)
-    {L : Type} [Group L] [Finite L] (hL : CFSG.IsQuasisimple L) {t : StatedLieTag} {n p f : ℕ}
-    (hm : CFSG.Models.LieModel (L ⧸ center L) t n p f) :
-    Nat.card (center L) ∣ ((genericOrders t n p f).1 * (genericOrders t n p f).2) *
-      ((exceptionalOrders t n p f).1 * (exceptionalOrders t n p f).2) := by
-  obtain ⟨-, ⟨e⟩⟩ := hGA _ t n p f hm
-  have hcard : Nat.card (CFSG.Open.griessHopfMultiplier (L ⧸ center L)) =
-      ((genericOrders t n p f).1 * (genericOrders t n p f).2) *
-        ((exceptionalOrders t n p f).1 * (exceptionalOrders t n p f).2) := by
-    rw [Nat.card_congr e.toEquiv, l34g_card_generic_exceptional]
-  have h1 := l34g_card_center_dvd_hopf hL
-  rwa [hcard] at h1
-
-private theorem l34g_odd_card_oddCore (X : Type) [Group X] [Finite X] :
-    Odd (Nat.card (CFSG.oddCore X)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [CFSG.oddCore_eq_piCore, ← CFSG.pPrimeCore_eq_piCore 2 (G := X)]
-  exact Nat.coprime_two_left.mp (CFSG.pPrimeCore_coprime_card (p := 2) (G := X))
 
 private theorem l34g_oddCore_le_center {L : Type} [Group L] (hq : CFSG.IsQuasisimple L)
     (hne : oddCore L ≠ ⊤) : oddCore L ≤ center L := by
@@ -112,7 +70,7 @@ private theorem l34g_isPGroup_oddCore_of_card_dvd {L : Type} [Group L] [Finite L
     IsPGroup 3 ↥(oddCore L) := by
   have hdvd' : Nat.card ↥(oddCore L) ∣ 2 ^ a * 3 ^ b :=
     (Subgroup.card_dvd_of_le hOZ).trans hdvd
-  have hodd : Odd (Nat.card ↥(oddCore L)) := l34g_odd_card_oddCore L
+  have hodd : Odd (Nat.card ↥(oddCore L)) := ff_odd_card_oddCore L
   have hcop : Nat.Coprime (Nat.card ↥(oddCore L)) (2 ^ a) :=
     (Nat.coprime_two_left.mpr hodd).symm.pow_right a
   have h3 : Nat.card ↥(oddCore L) ∣ 3 ^ b := hcop.dvd_of_dvd_mul_left hdvd'

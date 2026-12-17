@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Harada75Four
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -123,7 +124,7 @@ theorem card_quotFixD {S : Type} [Group S] [Finite S] (K E : Subgroup S) [K.Norm
   have hcard : Nat.card m.range = Nat.card {q : K ⧸ E.subgroupOf K // quotConj K E g q = q} := by
     rw [hrange]
     rfl
-  have hsplit := card_eq_ker_mul_range m
+  have hsplit := u42_card_eq_ker_mul_range m
   rw [hkerN, hcard] at hsplit
   exact hsplit
 
@@ -172,7 +173,7 @@ theorem card_quotFixD_le {S : Type} [Group S] [Finite S] (K E : Subgroup S) [K.N
     obtain ⟨d, rfl⟩ := MonoidHom.mem_range.mp hy
     exact Subgroup.mem_inf.mpr ⟨hcE d, Subgroup.mem_centralizer_singleton_iff.mpr (hcC d)⟩
   have hrangeC' : Nat.card c.range ≤ 4 := le_trans (Subgroup.card_le_of_le hrangeC) hCE
-  have hsplit := card_eq_ker_mul_range c
+  have hsplit := u42_card_eq_ker_mul_range c
   calc Nat.card (quotFixD K E g) = Nat.card c.ker * Nat.card c.range := hsplit
     _ ≤ 4 * 4 := Nat.mul_le_mul hkerC hrangeC'
     _ = 16 := by norm_num

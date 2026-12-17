@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec16.SuzukiSectionProofFactors
 import CFSG.RankThree.PartTwo.Sec14.Wales1411WHJCoreA5J2
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -130,19 +132,6 @@ theorem injective_inr_inr_three :
     Function.Injective ((MonoidHom.inr A (B × C)).comp (MonoidHom.inr B C)) :=
   fun _ _ h => congrArg (fun x : A × (B × C) => x.2.2) h
 
-theorem exists_not_commute_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
-    (h : ∃ a b : X, a * b ≠ b * a) : ∃ a b : Y, a * b ≠ b * a := by
-  obtain ⟨a, b, hab⟩ := h
-  refine ⟨e a, e b, fun h' => hab (e.injective ?_)⟩
-  rw [map_mul, map_mul, h']
-
-theorem eq_one_of_forall_commute_of_simple {X : Type} [Group X] [IsSimpleGroup X]
-    (hX : ∃ a b : X, a * b ≠ b * a) {x : X} (hx : ∀ y : X, x * y = y * x) : x = 1 := by
-  apply CFSG.RankThree.PartTwo.Sec14.Wales1411W.HJProd.conj_injective_of_simple hX
-  rw [map_one]
-  refine MulEquiv.ext fun y => ?_
-  rw [MulAut.conj_apply, MulAut.one_apply, hx y, mul_inv_cancel_right]
-
 variable [IsSimpleGroup A] [IsSimpleGroup B] [IsSimpleGroup C]
 
 theorem isSimpleProduct_prodThreeFactors (hA : ∃ a b : A, a * b ≠ b * a)
@@ -158,9 +147,9 @@ theorem isSimpleProduct_prodThreeFactors (hA : ∃ a b : A, a * b ≠ b * a)
     · exact e1.symm.isSimpleGroup
     · exact e2.symm.isSimpleGroup
   · fin_cases i
-    · exact exists_not_commute_of_mulEquiv e0 hA
-    · exact exists_not_commute_of_mulEquiv e1 hB
-    · exact exists_not_commute_of_mulEquiv e2 hC
+    · exact nonab_of_mulEquiv e0 hA
+    · exact nonab_of_mulEquiv e1 hB
+    · exact nonab_of_mulEquiv e2 hC
   · fin_cases i
     · obtain ⟨a, rfl⟩ := hs
       exact ⟨v.1 * a * v.1⁻¹, by ext <;> simp⟩

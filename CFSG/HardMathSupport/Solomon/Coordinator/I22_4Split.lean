@@ -1,34 +1,14 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.I22_4Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
 namespace CFSG.HardMathSupport.Solomon.Coordinator
 
 variable {Ω : Type*} [Group Ω]
-
-theorem i224_mem_sup_of_comm {P Q : Subgroup Ω} (hc : ∀ x ∈ P, ∀ y ∈ Q, x * y = y * x) {z : Ω}
-    (hz : z ∈ P ⊔ Q) : ∃ x ∈ P, ∃ y ∈ Q, z = x * y := by
-  let T : Subgroup Ω :=
-    { carrier := {z | ∃ x ∈ P, ∃ y ∈ Q, z = x * y}
-      mul_mem' := by
-        rintro _ _ ⟨x, hx, y, hy, rfl⟩ ⟨x', hx', y', hy', rfl⟩
-        refine ⟨x * x', P.mul_mem hx hx', y * y', Q.mul_mem hy hy', ?_⟩
-        have h := hc x' hx' y hy
-        calc x * y * (x' * y') = x * (y * x') * y' := by group
-          _ = x * (x' * y) * y' := by rw [← h]
-          _ = x * x' * (y * y') := by group
-      one_mem' := ⟨1, P.one_mem, 1, Q.one_mem, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨x, hx, y, hy, rfl⟩
-        refine ⟨x⁻¹, P.inv_mem hx, y⁻¹, Q.inv_mem hy, ?_⟩
-        have h := hc x⁻¹ (P.inv_mem hx) y⁻¹ (Q.inv_mem hy)
-        calc (x * y)⁻¹ = y⁻¹ * x⁻¹ := by group
-          _ = x⁻¹ * y⁻¹ := h.symm }
-  have hP : P ≤ T := fun x hx => ⟨x, hx, 1, Q.one_mem, by simp⟩
-  have hQ : Q ≤ T := fun y hy => ⟨1, P.one_mem, y, hy, by simp⟩
-  exact (sup_le hP hQ) hz
 
 section Elem
 
@@ -43,7 +23,7 @@ theorem i224_exists_complement (hB : CFSG.Open.IsElemAbelian p B) (hAB : A ≤ B
     ∃ C : Subgroup Ω, C ≤ B ∧ A ⊓ C = ⊥ ∧ A ⊔ C = B ∧ Nat.card B = Nat.card A * Nat.card C := by
   obtain ⟨C, hCB, hd, hs⟩ := i224_exists_compl hB hAB
   refine ⟨C, hCB, hd, hs, ?_⟩
-  have := i224_card_sup (comm_of_le hB hAB hCB) hd
+  have := card_sup_of_comm (comm_of_le hB hAB hCB) hd
   rw [hs] at this
   exact this
 
@@ -75,7 +55,7 @@ theorem i224_split (hB : CFSG.Open.IsElemAbelian p B) (hAB : A ≤ B) {s : Ω} (
       exact this.1
   have hcAS : ∀ x ∈ A, ∀ y ∈ S, x * y = y * x := comm_of_le hB hAB hSB
   have hVcard : Nat.card ↥(A ⊔ S) = Nat.card A * p := by
-    rw [i224_card_sup hcAS hAS, hScard]
+    rw [card_sup_of_comm hcAS hAS, hScard]
   have hVB : A ⊔ S ≤ B := sup_le hAB hSB
   obtain ⟨R₃, hR₃B, hVR, hVsup, hBcard⟩ := i224_exists_complement hB hVB
   rw [hVcard] at hBcard
@@ -117,7 +97,7 @@ theorem i224_split (hB : CFSG.Open.IsElemAbelian p B) (hAB : A ≤ B) {s : Ω} (
       rw [hAS, Subgroup.mem_bot] at this
       rw [this]
       exact Subgroup.one_mem _
-    · rw [i224_card_sup hcSR hSR, hScard]
+    · rw [card_sup_of_comm hcSR hSR, hScard]
       rw [hBcard]; ring
 
 end Elem

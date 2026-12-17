@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaSec3XSpec
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaSec3YCheck
+import Certificates.Kernel.UnitarySix.Sec3.G3600
+import Certificates.Kernel.UnitarySix.Sec3.G3602
+import Certificates.Kernel.UnitarySix.Sec3.Sound.Elt3602
 
 public noncomputable section
 
@@ -63,38 +66,34 @@ theorem zCls_lt : ∀ c ∈ zCls, ∀ k ∈ c, k < 18 := by decide +kernel
 theorem zMs_lt : ∀ j < 20, ∀ k ∈ zMs[j]!, k < 18 ∧ [k] ∈ chK2.gens := by decide +kernel
 
 theorem card_chA2s0 : Nat.card chA2s0.grp = 512 := by
-  rw [ChainData.card_grp tabs_check gensOK_chA2s0 chA2s0_ok nodup_chA2s0, chA2s0_order]
+  rw [ChainData.card_grp CertificateChecks.KernelU6.Sec3.tabs_k gensOK_chA2s0 chA2s0_ok nodup_chA2s0, chA2s0_order]
 
 theorem card_chA2s1 : Nat.card chA2s1.grp = 512 := by
-  rw [ChainData.card_grp tabs_check gensOK_chA2s1 chA2s1_ok nodup_chA2s1, chA2s1_order]
+  rw [ChainData.card_grp CertificateChecks.KernelU6.Sec3.tabs_k gensOK_chA2s1 chA2s1_ok nodup_chA2s1, chA2s1_order]
 
 theorem card_chA2s2 : Nat.card chA2s2.grp = 512 := by
-  rw [ChainData.card_grp tabs_check gensOK_chA2s2 chA2s2_ok nodup_chA2s2, chA2s2_order]
+  rw [ChainData.card_grp CertificateChecks.KernelU6.Sec3.tabs_k gensOK_chA2s2 chA2s2_ok nodup_chA2s2, chA2s2_order]
 
 theorem card_chA1s0 : Nat.card chA1s0.grp = 512 := by
-  rw [ChainData.card_grp tabs_check gensOK_chA1s0 chA1s0_ok nodup_chA1s0, chA1s0_order]
+  rw [ChainData.card_grp CertificateChecks.KernelU6.Sec3.tabs_k gensOK_chA1s0 chA1s0_ok nodup_chA1s0, chA1s0_order]
 
 theorem card_chA1s1 : Nat.card chA1s1.grp = 512 := by
-  rw [ChainData.card_grp tabs_check gensOK_chA1s1 chA1s1_ok nodup_chA1s1, chA1s1_order]
+  rw [ChainData.card_grp CertificateChecks.KernelU6.Sec3.tabs_k gensOK_chA1s1 chA1s1_ok nodup_chA1s1, chA1s1_order]
 
 theorem card_chA3s0 : Nat.card chA3s0.grp = 4096 := by
-  rw [ChainData.card_grp tabs_check gensOK_chA3s0 chA3s0_ok nodup_chA3s0, chA3s0_order]
+  rw [ChainData.card_grp CertificateChecks.KernelU6.Sec3.tabs_k gensOK_chA3s0 chA3s0_ok nodup_chA3s0, chA3s0_order]
 
 theorem card_chA3s1 : Nat.card chA3s1.grp = 4096 := by
-  rw [ChainData.card_grp tabs_check gensOK_chA3s1 chA3s1_ok nodup_chA3s1, chA3s1_order]
+  rw [ChainData.card_grp CertificateChecks.KernelU6.Sec3.tabs_k gensOK_chA3s1 chA3s1_ok nodup_chA3s1, chA3s1_order]
 
 theorem card_chA3s2 : Nat.card chA3s2.grp = 4096 := by
-  rw [ChainData.card_grp tabs_check gensOK_chA3s2 chA3s2_ok nodup_chA3s2, chA3s2_order]
+  rw [ChainData.card_grp CertificateChecks.KernelU6.Sec3.tabs_k gensOK_chA3s2 chA3s2_ok nodup_chA3s2, chA3s2_order]
 
 theorem card_chA3s3 : Nat.card chA3s3.grp = 4096 := by
-  rw [ChainData.card_grp tabs_check gensOK_chA3s3 chA3s3_ok nodup_chA3s3, chA3s3_order]
+  rw [ChainData.card_grp CertificateChecks.KernelU6.Sec3.tabs_k gensOK_chA3s3 chA3s3_ok nodup_chA3s3, chA3s3_order]
 
 theorem card_chA3s4 : Nat.card chA3s4.grp = 4096 := by
-  rw [ChainData.card_grp tabs_check gensOK_chA3s4 chA3s4_ok nodup_chA3s4, chA3s4_order]
-
-theorem inv_mul_fix {t g : Equiv.Perm (Fin 693)} {p : Fin 693} (h : t p = g p) :
-    (t⁻¹ * g) p = p := by
-  rw [Equiv.Perm.mul_apply, ← h, perm_inv_apply']
+  rw [ChainData.card_grp CertificateChecks.KernelU6.Sec3.tabs_k gensOK_chA3s4 chA3s4_ok nodup_chA3s4, chA3s4_order]
 
 theorem apply_eq_of_get {a b : Array ℕ} {X Y : Equiv.Perm (Fin 693)} (hX : Rep 693 a X)
     (hY : Rep 693 b Y) {p : ℕ} (hp : p < 693) (h : a[p]! = b[p]!) :
@@ -134,7 +133,7 @@ theorem yKeys_spec : a2Tab.map (fun p => key3 (wA (cjW p.1 a2Reps[p.2]!))) = a2K
     a3Tab.map (fun p => keyA3 (wA (cjW p.1 a3Reps[p.2]!))) = a3Keys ∧
     singReps.map (fun s => (wA s)[1]!) = singKeys ∧
     singReps.map (fun s => (wA (s ++ [14]))[1]!) = singKeysZ := by
-  have h := yKeys_check
+  have h := CertificateChecks.KernelU6.Sec3.yKeys_k
   unfold yKeysCheck at h
   rw [Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true,
     Bool.and_eq_true] at h
@@ -151,7 +150,7 @@ theorem a2Tab_mem : ∀ p ∈ a2Tab, wP (cjW p.1 a2Reps[p.2]!) ∈ chA2.grp := b
 
 theorem A2_base : ∀ h ∈ chA2.grp, h 45 = 45 → h 3 = 3 → h 1 = 1 → h = 1 := by
   intro h hh h45 h3 h1
-  obtain ⟨a, hX, ha⟩ := a2Orb_check h hh
+  obtain ⟨a, hX, ha⟩ := CertificateChecks.KernelU6.Sec3.a2Orb_k' h hh
   unfold a2OrbAt at ha
   simp only [Bool.and_eq_true, Bool.or_eq_true, bne_iff_ne, ne_eq] at ha
   rcases ha.1 with ((h' | h') | h') | he
@@ -162,13 +161,13 @@ theorem A2_base : ∀ h ∈ chA2.grp, h 45 = 45 → h 3 = 3 → h 1 = 1 → h = 
 
 theorem a2Orb_spec : ∀ g ∈ chA2.grp, g ≠ 1 → ∃ p ∈ a2Tab, wP (cjW p.1 a2Reps[p.2]!) = g := by
   intro g hg hne
-  obtain ⟨a, hX, ha⟩ := a2Orb_check g hg
+  obtain ⟨a, hX, ha⟩ := CertificateChecks.KernelU6.Sec3.a2Orb_k' g hg
   unfold a2OrbAt at ha
   rw [Bool.and_eq_true] at ha
   rcases Bool.or_eq_true _ _ ▸ ha.2 with hk | he
   · rw [← yKeys_spec.1, List.contains_iff_mem, List.mem_map] at hk
     obtain ⟨p, hp, hkey⟩ := hk
-    have hr := rep_wA tabs_check _ (a2Tab_lt p hp)
+    have hr := rep_wA CertificateChecks.KernelU6.Sec3.tabs_k _ (a2Tab_lt p hp)
     unfold key3 at hkey
     obtain ⟨e1, e2, e3⟩ := key3_inj (hr.lt (by norm_num : 3 < 693)) (hr.lt (by norm_num : 45 < 693))
       (hX.lt (by norm_num : 3 < 693)) (hX.lt (by norm_num : 45 < 693)) hkey
@@ -180,7 +179,7 @@ theorem a2Orb_spec : ∀ g ∈ chA2.grp, g ≠ 1 → ∃ p ∈ a2Tab, wP (cjW p.
 
 theorem A1_reg : ∀ h ∈ chA1.grp, h 1 = 1 → h = 1 := by
   intro h hh h1
-  obtain ⟨a, hX, ha⟩ := a1Orb_check h hh
+  obtain ⟨a, hX, ha⟩ := CertificateChecks.KernelU6.Sec3.a1Orb_k' h hh
   unfold a1OrbAt at ha
   rw [Bool.and_eq_true] at ha
   have hb := ha.1
@@ -211,23 +210,23 @@ theorem gP14_mem : gP 14 ∈ chA1.grp := by
 theorem a1Orb_spec : ∀ g ∈ chA1.grp, g ∉ chZ.grp → ∃ p ∈ a1Tab,
     wP (cjW p.1 a1Reps[p.2]!) = g ∨ wP (cjW p.1 a1Reps[p.2]!) * gP 14 = g := by
   intro g hg hne
-  obtain ⟨a, hX, ha⟩ := a1Orb_check g hg
+  obtain ⟨a, hX, ha⟩ := CertificateChecks.KernelU6.Sec3.a1Orb_k' g hg
   unfold a1OrbAt at ha
   rw [Bool.and_eq_true] at ha
   have hy := ha.2
   rw [Bool.or_eq_true, Bool.or_eq_true, Bool.or_eq_true] at hy
-  have hz := rep_gA tabs_check (by norm_num : 14 < 18)
+  have hz := rep_gA CertificateChecks.KernelU6.Sec3.tabs_k (by norm_num : 14 < 18)
   have h1g : g 1 = ⟨a[1]!, hX.lt (by norm_num)⟩ := Fin.ext (hX.apply (by norm_num)).symm
   rcases hy with ((hk | hk) | h1) | h2
   · rw [← yKeys_spec.2.1, List.contains_iff_mem, List.mem_map] at hk
     obtain ⟨p, hp, hkey⟩ := hk
-    have hr := rep_wA tabs_check _ (a1Tab_lt p hp)
+    have hr := rep_wA CertificateChecks.KernelU6.Sec3.tabs_k _ (a1Tab_lt p hp)
     exact ⟨p, hp, Or.inl (A1_eq_of' (a1Tab_mem p hp) hg (apply_eq_of_get hr hX _ hkey))⟩
   · rw [← yKeys_spec.2.2.1, List.contains_iff_mem, List.mem_map] at hk
     obtain ⟨p, hp, hkey⟩ := hk
     have hlt : ∀ k ∈ cjW p.1 a1Reps[p.2]! ++ [14], k < 18 := fun k hk =>
       (List.mem_append.1 hk).elim (a1Tab_lt p hp k) fun h => by simp at h; omega
-    have hr := rep_wA tabs_check _ hlt
+    have hr := rep_wA CertificateChecks.KernelU6.Sec3.tabs_k _ hlt
     rw [wP_append, wP_single] at hr
     exact ⟨p, hp, Or.inr (A1_eq_of' (mul_mem (a1Tab_mem p hp) gP14_mem) hg
       (apply_eq_of_get hr hX _ hkey))⟩
@@ -250,7 +249,7 @@ theorem a1Orb_spec : ∀ g ∈ chA1.grp, g ∉ chZ.grp → ∃ p ∈ a1Tab,
     exact hne hz'
 
 theorem a1Reps_sq : wP (a1Reps[0]! ++ a1Reps[0]!) = 1 ∧ wP (a1Reps[1]! ++ a1Reps[1]!) = gP 14 := by
-  have h0 := a1Reps_check
+  have h0 := CertificateChecks.KernelU6.Sec3.a1Reps_k
   unfold a1RepsCheck at h0
   rw [Bool.and_eq_true] at h0
   replace h0 := And.intro (beq_iff_eq.1 h0.1) (beq_iff_eq.1 h0.2)
@@ -259,9 +258,9 @@ theorem a1Reps_sq : wP (a1Reps[0]! ++ a1Reps[0]!) = 1 ∧ wP (a1Reps[1]! ++ a1Re
     refine wP_mem_of_letters _ fun k hk => ?_
     have : ∀ i < 2, ∀ k ∈ a1Reps[i]! ++ a1Reps[i]!, [k] ∈ chA1.gens := by decide
     exact this i hi k hk
-  have hr0 := rep_wA tabs_check (a1Reps[0]! ++ a1Reps[0]!) (by decide)
-  have hr1 := rep_wA tabs_check (a1Reps[1]! ++ a1Reps[1]!) (by decide)
-  have hz := rep_gA tabs_check (by norm_num : 14 < 18)
+  have hr0 := rep_wA CertificateChecks.KernelU6.Sec3.tabs_k (a1Reps[0]! ++ a1Reps[0]!) (by decide)
+  have hr1 := rep_wA CertificateChecks.KernelU6.Sec3.tabs_k (a1Reps[1]! ++ a1Reps[1]!) (by decide)
+  have hz := rep_gA CertificateChecks.KernelU6.Sec3.tabs_k (by norm_num : 14 < 18)
   refine ⟨A1_eq_of' (hm 0 (by norm_num)) (one_mem _) (Fin.ext ((hr0.apply _).symm.trans ?_)),
     A1_eq_of' (hm 1 (by norm_num)) gP14_mem (apply_eq_of_get hr1 hz _ h0.2)⟩
   rw [h0.1]
@@ -304,7 +303,7 @@ theorem a3Tab_mem : ∀ p ∈ a3Tab, wP (cjW p.1 a3Reps[p.2]!) ∈ chA3.grp := b
 
 theorem A3_stab : ∀ h ∈ chA3.grp, h 205 = 205 → h 251 = 251 → h ∈ chA4.grp := by
   intro h hh h1 h2
-  obtain ⟨a, hX, ha⟩ := a3Orb_check h hh
+  obtain ⟨a, hX, ha⟩ := CertificateChecks.KernelU6.Sec3.a3Orb_k' h hh
   unfold a3OrbAt at ha
   simp only [Bool.and_eq_true, Bool.or_eq_true, bne_iff_ne, ne_eq] at ha
   rcases ha.1 with (h' | h') | hs
@@ -315,7 +314,7 @@ theorem A3_stab : ∀ h ∈ chA3.grp, h 205 = 205 → h 251 = 251 → h ∈ chA4
 theorem a3Orb_spec : ∀ g ∈ chA3.grp, g ∉ chA4.grp → ∃ p ∈ a3Tab,
     (wP (cjW p.1 a3Reps[p.2]!))⁻¹ * g ∈ chA4.grp := by
   intro g hg hne
-  obtain ⟨a, hX, ha⟩ := a3Orb_check g hg
+  obtain ⟨a, hX, ha⟩ := CertificateChecks.KernelU6.Sec3.a3Orb_k' g hg
   unfold a3OrbAt at ha
   rw [Bool.and_eq_true] at ha
   have ha2 := ha.2
@@ -325,7 +324,7 @@ theorem a3Orb_spec : ∀ g ∈ chA3.grp, g ∉ chA4.grp → ∃ p ∈ a3Tab,
   rcases ha2 with hk | h0
   · rw [← yKeys_spec.2.2.2.1, List.contains_iff_mem, List.mem_map] at hk
     obtain ⟨p, hp, hkey⟩ := hk
-    have hr := rep_wA tabs_check _ (a3Tab_lt p hp)
+    have hr := rep_wA CertificateChecks.KernelU6.Sec3.tabs_k _ (a3Tab_lt p hp)
     unfold keyA3 at hkey
     obtain ⟨e1, e2⟩ := keyA3_inj (hr.lt (by norm_num : 251 < 693)) (b2) hkey
     exact ⟨p, hp, A3_stab _ (mul_mem (inv_mem (a3Tab_mem p hp)) hg)
@@ -340,21 +339,21 @@ theorem sing_spec : (∀ s ∈ singReps, wP s ∈ chA1.grp ∧ wP s * wP s = 1) 
     (∀ i (hi : i < singReps.length) j (hj : j < singReps.length), i ≠ j →
       wP singReps[i] ≠ wP singReps[j] ∧ wP singReps[i] * gP 14 ≠ wP singReps[j]) ∧
     ∀ g ∈ chA1.grp, g * g = 1 → ∃ s ∈ singReps, wP s = g ∨ wP s * gP 14 = g := by
-  have h0 := singGen_check
+  have h0 := CertificateChecks.KernelU6.Sec3.singGen_k
   unfold singGenCheck at h0
   rw [Bool.and_eq_true, decide_eq_true_eq] at h0
   obtain ⟨h1, hnd⟩ := h0
   have hK := yKeys_spec
   have hrep : ∀ s ∈ singReps, Rep 693 (wA s) (wP s) := fun s hs =>
-    rep_wA tabs_check _ (singReps_lt s hs)
+    rep_wA CertificateChecks.KernelU6.Sec3.tabs_k _ (singReps_lt s hs)
   have hlet : ∀ s ∈ singReps, ∀ k ∈ s, [k] ∈ chA1.gens := by
     have h1 : ∀ s ∈ singReps, ∀ k ∈ s, k ∈ [0, 1, 5, 6, 9, 10, 12, 13] := by decide +kernel
     have h2 : ∀ k ∈ [0, 1, 5, 6, 9, 10, 12, 13], [k] ∈ chA1.gens := by decide
     exact fun s hs k hk => h2 k (h1 s hs k hk)
   have hmem : ∀ s ∈ singReps, wP s ∈ chA1.grp := fun s hs => wP_mem_of_letters s (hlet s hs)
-  have hz := rep_gA tabs_check (by norm_num : 14 < 18)
+  have hz := rep_gA CertificateChecks.KernelU6.Sec3.tabs_k (by norm_num : 14 < 18)
   have hrepZ : ∀ s ∈ singReps, Rep 693 (wA (s ++ [14])) (wP s * gP 14) := fun s hs => by
-    have := rep_wA tabs_check (s ++ [14]) fun k hk =>
+    have := rep_wA CertificateChecks.KernelU6.Sec3.tabs_k (s ++ [14]) fun k hk =>
       (List.mem_append.1 hk).elim (singReps_lt s hs k) fun h => by simp at h; omega
     rwa [wP_append, wP_single] at this
   have hk1 : singKeys = singReps.map fun s => (wA s)[1]! := hK.2.2.2.2.1.symm
@@ -362,7 +361,7 @@ theorem sing_spec : (∀ s ∈ singReps, wP s ∈ chA1.grp ∧ wP s * wP s = 1) 
   refine ⟨fun s hs => ⟨hmem s hs, ?_⟩, fun i hi j hj hij => ?_, ?_⟩
   · have hsq := List.all_eq_true.1 h1 s hs
     rw [beq_iff_eq] at hsq
-    have hr := rep_wA tabs_check (s ++ s) fun k hk =>
+    have hr := rep_wA CertificateChecks.KernelU6.Sec3.tabs_k (s ++ s) fun k hk =>
       (List.mem_append.1 hk).elim (singReps_lt s hs k) (singReps_lt s hs k)
     rw [wP_append] at hr
     exact A1_eq_of' (mul_mem (hmem s hs) (hmem s hs)) (one_mem _)
@@ -387,7 +386,7 @@ theorem sing_spec : (∀ s ∈ singReps, wP s ∈ chA1.grp ∧ wP s * wP s = 1) 
     · rw [g1, g2, (hrep _ hi').apply (by norm_num), (hrep _ hj').apply (by norm_num), he]
     · rw [g3, g2, (hrepZ _ hi').apply (by norm_num), (hrep _ hj').apply (by norm_num), he]
   · intro g hg hsq
-    obtain ⟨a, hX, ha⟩ := sing_check g hg
+    obtain ⟨a, hX, ha⟩ := CertificateChecks.KernelU6.Sec3.sing_k' g hg
     unfold singAt at ha
     simp only [Bool.or_eq_true, bne_iff_ne, ne_eq] at ha
     have h1g : g 1 = ⟨a[1]!, hX.lt (by norm_num)⟩ := Fin.ext (hX.apply (by norm_num)).symm
@@ -409,11 +408,11 @@ theorem zCls_spec : (∀ w ∈ chK2.gens, ∀ c ∈ zCls, ∃ c' ∈ zCls,
       wP w * wP c * (wP w)⁻¹ = wP c') ∧
     ∀ j < 20, wP zMs[j]! * gP 14 = gP 14 * wP zMs[j]! ∧
       wP (cjW zMs[j]! zCls[1]!) = wP zCls[j + 1]! := by
-  have h0 := zCls_check
+  have h0 := CertificateChecks.KernelU6.Sec3.zCls_k
   unfold zClsCheck at h0
   simp only [Bool.and_eq_true, List.all_eq_true, List.mem_range] at h0
   obtain ⟨h1, h2⟩ := h0
-  have hrep : ∀ c ∈ zCls, Rep 693 (wA c) (wP c) := fun c hc => rep_wA tabs_check _ (zCls_lt c hc)
+  have hrep : ∀ c ∈ zCls, Rep 693 (wA c) (wP c) := fun c hc => rep_wA CertificateChecks.KernelU6.Sec3.tabs_k _ (zCls_lt c hc)
   refine ⟨fun w hw c hc => ?_, fun j hj => ?_⟩
   · have hs := all_O_spec (p := fun s => zClsA.all fun c => zClsA.any fun c' =>
       eqA 693 (conjA 693 s c) c') h1 w hw
@@ -430,11 +429,11 @@ theorem zCls_spec : (∀ w ∈ chK2.gens, ∀ c ∈ zCls, ∃ c' ∈ zCls,
     have hm : ∀ k ∈ zMs[j]!, k < 18 := fun k hk => (zMs_lt j hj k hk).1
     have hc1 : ∀ k ∈ zCls[1]!, k < 18 := zCls_lt _ (by decide)
     have hcj : ∀ k ∈ zCls[j + 1]!, k < 18 := zCls_lt _ (by interval_cases j <;> decide)
-    have e1 := eq_of_eqA (rep_wA tabs_check _ (fun k hk => (List.mem_append.1 hk).elim (hm k)
-      (fun h => by simp at h; omega))) (rep_wA tabs_check _ (fun k hk =>
+    have e1 := eq_of_eqA (rep_wA CertificateChecks.KernelU6.Sec3.tabs_k _ (fun k hk => (List.mem_append.1 hk).elim (hm k)
+      (fun h => by simp at h; omega))) (rep_wA CertificateChecks.KernelU6.Sec3.tabs_k _ (fun k hk =>
         (List.mem_append.1 hk).elim (fun h => by simp at h; omega) (hm k))) this.1
     rw [wP_append, wP_append, wP_single] at e1
-    refine ⟨e1, eq_of_eqA (rep_wA tabs_check _ ?_) (rep_wA tabs_check _ hcj) this.2⟩
+    refine ⟨e1, eq_of_eqA (rep_wA CertificateChecks.KernelU6.Sec3.tabs_k _ ?_) (rep_wA CertificateChecks.KernelU6.Sec3.tabs_k _ hcj) this.2⟩
     intro k hk
     simp only [cjW, List.mem_append, List.mem_reverse] at hk
     rcases hk with (h | h) | h

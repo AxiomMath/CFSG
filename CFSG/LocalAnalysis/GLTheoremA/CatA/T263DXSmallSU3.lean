@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T263DXLangSel2
 import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs141g
 import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs256j
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.Basic
 
 public section
 
@@ -20,19 +22,6 @@ open scoped MatrixGroups commutatorElement
 section Matrices
 
 variable {L : Type} [Field L] [CharP L 2]
-
-private theorem eq_one_of_pow_two_pow {x : L} {n : ℕ} (h : x ^ 2 ^ n = 1) : x = 1 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h4 : (x - 1) ^ 2 ^ n = 0 := by rw [sub_pow_char_pow, one_pow, h, sub_self]
-  exact sub_eq_zero.1 ((pow_eq_zero_iff (pow_ne_zero _ two_ne_zero)).1 h4)
-
-omit [CharP L 2] in
-private theorem exists_omega [IsAlgClosed L] : ∃ ω : L, ω ^ 2 + ω + 1 = 0 := by
-  have hdeg : (Polynomial.X ^ 2 + Polynomial.X + 1 : Polynomial L).degree = 2 := by
-    compute_degree!
-  obtain ⟨ω, hω⟩ := IsAlgClosed.exists_root (Polynomial.X ^ 2 + Polynomial.X + 1 : Polynomial L)
-    (by rw [hdeg]; norm_num)
-  exact ⟨ω, by simpa using hω⟩
 
 section Mat
 
@@ -179,27 +168,6 @@ private theorem exists_su3_elements [IsAlgClosed L] :
 end Matrices
 
 section GroupTheory
-
-private theorem commutator_pow_of_central {G : Type*} [Group G] {x d : G}
-    (hc : ⁅x, d⁆ ∈ Subgroup.center G) (k : ℕ) : ⁅x ^ k, d⁆ = ⁅x, d⁆ ^ k := by
-  set c : G := ⁅x, d⁆ with hcdef
-  have hxd : x * d * x⁻¹ = c * d := by
-    rw [hcdef, commutatorElement_def]
-    group
-  have hconj : ∀ k : ℕ, x ^ k * d * (x ^ k)⁻¹ = c ^ k * d := by
-    intro k
-    induction k with
-    | zero => simp
-    | succ k ih =>
-      have hck : x * c ^ k = c ^ k * x :=
-        Subgroup.mem_center_iff.1 (Subgroup.pow_mem _ hc k) x
-      calc x ^ (k + 1) * d * (x ^ (k + 1))⁻¹ = x * (x ^ k * d * (x ^ k)⁻¹) * x⁻¹ := by group
-        _ = x * (c ^ k * d) * x⁻¹ := by rw [ih]
-        _ = (x * c ^ k) * (d * x⁻¹) := by group
-        _ = c ^ k * (x * d * x⁻¹) := by rw [hck]; group
-        _ = c ^ (k + 1) * d := by rw [hxd]; group
-  rw [commutatorElement_def, hconj k]
-  group
 
 end GroupTheory
 
@@ -462,7 +430,7 @@ private theorem smallSU3_core {τ : Tag} {K : Type} [Field K] [Finite K] (hK2 : 
     rw [map_commutatorElement, hXz, commutatorElement_eq_one_iff_mul_comm]
     exact (hzc _ hDmem).eq
   have hcn : ⁅X, ⁅T, A⁆⁆ ^ 2 ^ n = 1 := by
-    rw [← commutator_pow_of_central hcen, hXn]
+    rw [← commutatorElement_pow_left_of_mem_center hcen, hXn]
     simp
   have hc1 : ⁅X, ⁅T, A⁆⁆ = 1 :=
     eq_one_of_mem_center_SL_charPow (ℓ := 2) (by omega) hcen hcn

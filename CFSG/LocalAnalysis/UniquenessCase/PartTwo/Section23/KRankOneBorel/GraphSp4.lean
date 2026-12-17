@@ -7,6 +7,9 @@ import CFSG.Milestones.ASVolI.F411.aSwSp4
 import CFSG.Milestones.ASVolI.F411.SpOdd
 import CFSG.Quasithin.EmptyFaithful.T1521SSp4Std
 import CFSG.RankThree.PartTwo.Sec17.Item17HeadProofFour
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -75,9 +78,9 @@ theorem isInnDiagFieldAut_of_map_eq_sp {X : Type} [Group X] {K : Type} [Field K]
         ⟨n, K, inferInstance, inferInstance, φ, σ, hK, ?_⟩)))
       intro g
       refine ⟨SymplecticHigher.fieldSp 2 K σ g, rfl, ?_⟩
-      rw [CFSG.ASVolI.burnsideA26_congr_congr_symm]
+      rw [congr_congr_symm]
       rfl
-    · rw [← map_mul, ← hAσ, hα, CFSG.ASVolI.burnsideA26_congr_symm_congr]
+    · rw [← map_mul, ← hAσ, hα, congr_symm_congr]
   · exfalso
     have hAτ : α = SymplecticHigher.conjAut 2 K A * SymplecticHigher.fieldAut 2 K σ *
         (CFSG.QuasithinUnique.Lin2.Five.tauAut (F := K)) := by
@@ -85,13 +88,13 @@ theorem isInnDiagFieldAut_of_map_eq_sp {X : Type} [Group X] {K : Type} [Field K]
     have hσU : (SymplecticFlag.projUnipotent 2 K).map
         (SymplecticHigher.fieldAut 2 K σ).toMonoidHom =
         SymplecticFlag.projUnipotent 2 K :=
-      CFSG.RankThree.PartTwo.Sec17.HeadProof.map_eq_of_forall_mem
+      map_eq_of_le
         (SymplecticHigher.fieldAut 2 K σ) fun x hx =>
           (CFSG.Quasithin.Sp4.fieldAut_mem_projUnipotent_iff σ x).2 hx
     have hτU : (SymplecticFlag.projUnipotent 2 K).map
         (CFSG.QuasithinUnique.Lin2.Five.tauAut (F := K)).toMonoidHom =
         SymplecticFlag.projUnipotent 2 K :=
-      CFSG.RankThree.PartTwo.Sec17.HeadProof.map_eq_of_forall_mem
+      map_eq_of_le
         (CFSG.QuasithinUnique.Lin2.Five.tauAut (F := K)) fun x hx =>
           (CFSG.Quasithin.Sp4.tauAut_mem_projUnipotent_iff x).2 hx
     have hAU : (SymplecticFlag.projUnipotent 2 K).map
@@ -101,8 +104,8 @@ theorem isInnDiagFieldAut_of_map_eq_sp {X : Type} [Group X] {K : Type} [Field K]
           (SymplecticFlag.projUnipotent 2 K).map
             (SymplecticHigher.conjAut 2 K A).toMonoidHom := by
         conv_lhs => rw [hAτ]
-        rw [CFSG.LieType.Chevalley.map_mulAut_mul,
-          CFSG.LieType.Chevalley.map_mulAut_mul, hτU, hσU]
+        rw [map_mul_toMonoidHom,
+          map_mul_toMonoidHom, hτU, hσU]
       rw [hU'] at h1
       exact h1.symm
     obtain ⟨g, hg⟩ := CFSG.RankThree.PartTwo.KFacts.conjAut_mem_inner_of_charTwo A
@@ -125,7 +128,7 @@ theorem isInnDiagFieldAut_of_map_eq_sp {X : Type} [Group X] {K : Type} [Field K]
         (SymplecticHigher.conjAut 2 K A).toMonoidHom =
         SymplecticHigher.projStabilizer 2 K (SymplecticFlag.flag 2 K 2) := by
       rw [← hg]
-      exact CFSG.LieType.Chevalley.map_conj_self hgQ2
+      exact map_conj_self_of_mem hgQ2
     have hσQ2 : (SymplecticHigher.projStabilizer 2 K (SymplecticFlag.flag 2 K 2)).map
         (SymplecticHigher.fieldAut 2 K σ).toMonoidHom =
         SymplecticHigher.projStabilizer 2 K (SymplecticFlag.flag 2 K 2) := by
@@ -140,8 +143,8 @@ theorem isInnDiagFieldAut_of_map_eq_sp {X : Type} [Group X] {K : Type} [Field K]
         α.toMonoidHom =
         SymplecticHigher.projStabilizer 2 K (SymplecticFlag.flag 2 K 2) := by
       conv_lhs => rw [hAτ]
-      rw [CFSG.LieType.Chevalley.map_mulAut_mul,
-        CFSG.LieType.Chevalley.map_mulAut_mul, hτ12, hσQ2, hA2]
+      rw [map_mul_toMonoidHom,
+        map_mul_toMonoidHom, hτ12, hσQ2, hA2]
     have hEq : SymplecticHigher.projStabilizer 2 K (SymplecticFlag.flag 2 K 1) =
         SymplecticHigher.projStabilizer 2 K (SymplecticFlag.flag 2 K 2) := by
       rw [← hP', hαQ1]
@@ -156,7 +159,7 @@ theorem graphSp4_dich {X : Type} [Group X] [Finite X] {n : ℕ} (hX : LieModel X
   have hX' : StatedClassicalModel X .PSp 2 2 n :=
     LieModel.statedClassicalModel_of_ne_zero (by norm_num) hX
   have hU : CFSG.QuasithinUnique.IsSylowTwoOf (S : Subgroup X) ⊤ :=
-    CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow S
+    Quasithin.H13.L32A.C.SkPf.isSylowTwoOf_sylow S
   obtain ⟨K, _, _, _, φ, hK, hφU, hR, -⟩ :=
     CFSG.QuasithinUnique.Setup.X7a.even_rank_two_residual_symplectic hX' hU
   let Q : ℕ → Subgroup (StatedProj (StatedSp 2 K)) := fun d =>

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec1Lem4MS
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -39,7 +40,7 @@ theorem le_T₁_of_isMaxElemAbelian (hFF : LemH9FF4) {A : Subgroup G} (hA : IsMa
   have hAL := hFF _ _ _ _ _ _ hH9 (autI hV A) (autI_mono hV (hA.1.trans c.S.ctx.hTL))
     (isElemAbelian2_autI hV hA.2.1 hAN) hAs.2.1 hr
   have hφ : convI hV ⟨a, hAN ha⟩ ∈ autI hV L := hAL ((mem_autI hV).2 ⟨⟨a, hAN ha⟩, ha, rfl⟩)
-  refine Sec121Swap.mem_normalizer_of_conj_mem fun x hx => ?_
+  refine mem_normalizer_of_forall_conj_mem fun x hx => ?_
   have h1 := hH9.inv₁ hφ (IntMod.mk hV ⟨x, hV₁V hx⟩)
   rw [mem_subI, mem_subI, convI_apply_val] at h1
   exact h1.mp hx
@@ -50,7 +51,7 @@ theorem thompsonJ_le (hFF : LemH9FF4) :
 
 theorem thompsonJ_T₁ (hFF : LemH9FF4) :
     thompsonJ (T ⊓ Subgroup.normalizer (V₁ : Set G)) = thompsonJ T :=
-  B6.thompsonJ_eq_of_le (c.thompsonJ_le hFF) inf_le_left
+  GammaExtra.thompsonJ_eq_of_le (c.thompsonJ_le hFF) inf_le_left
 
 theorem T₀_le_normalizer_thompsonJ (hFF : LemH9FF4) :
     T₀ ≤ Subgroup.normalizer (thompsonJ T : Set G) := by
@@ -74,11 +75,11 @@ theorem not_thompsonJ_le_Q (hFF : LemH9FF4) :
     ¬ thompsonJ T ≤ T ⊓ Subgroup.centralizer (V : Set G) := by
   intro hJQ
   have hJ : thompsonJ (T ⊓ Subgroup.centralizer (V : Set G)) = thompsonJ T :=
-    B6.thompsonJ_eq_of_le hJQ inf_le_left
+    GammaExtra.thompsonJ_eq_of_le hJQ inf_le_left
   have huniq := Sec1215.isUniqueM_of_hyp121 c.h331 c.S.ctx.hyp c.S.ctx.hTL
   have hJ2 : IsPGroup 2 ↥(thompsonJ T) :=
     c.S.ctx.hyp.sylow.1.to_le (B6.thompsonJ_le T)
-  obtain ⟨M'', hM'', hle⟩ := exists_maxTwoLocal_ge ⟨thompsonJ T, c.thompsonJ_ne_bot, hJ2, rfl⟩
+  obtain ⟨M'', hM'', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal ⟨thompsonJ T, c.thompsonJ_ne_bot, hJ2, rfl⟩
   have hNQ : Subgroup.normalizer ((T ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) : Set G) ≤
       Subgroup.normalizer (thompsonJ T : Set G) :=
     hJ ▸ normalizer_le_normalizer_thompsonJ _

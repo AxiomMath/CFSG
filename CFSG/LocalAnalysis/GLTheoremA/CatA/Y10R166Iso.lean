@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10F166
 public import CFSG.HardMathSupport.Timmesfeld.Tables.Census.FieldBonusIso
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -50,7 +51,7 @@ theorem glaPLayer_inf_centralizer_mulEquiv {X Y : Type} [Group X] [Finite Y] [Gr
       Subgroup.centralizer ((E.map e.symm.toMonoidHom : Subgroup X) : Set X) =
       (J ⊓ Subgroup.centralizer (E : Set Y)).map e.symm.toMonoidHom := by
     rw [Subgroup.map_inf _ _ _ e.symm.injective, Subgroup.coe_map, MulEquiv.coe_toMonoidHom,
-      CFSG.Walter.map_centralizer_mulEquiv e.symm (E : Set Y)]
+      map_centralizer_set e.symm (E : Set Y)]
   rw [harg, glaPLayer_map hq e.symm.injective]
 
 theorem concl166S_of_mulEquiv {K K' : Type} [Group K] [Finite K] [Group K'] [Finite K']
@@ -134,7 +135,7 @@ theorem concl166S_of_mulEquiv {K K' : Type} [Group K] [Finite K] [Group K'] [Fin
     refine ⟨S'.map e.symm.toMonoidHom, Subgroup.map_mono hS'J, hS'2.map _,
       (Subgroup.map_mono hBS').trans (Subgroup.le_normalizer_map e.symm.toMonoidHom), ?_⟩
     rw [Subgroup.coe_map, MulEquiv.coe_toMonoidHom,
-      ← CFSG.Walter.map_centralizer_mulEquiv e.symm (S' : Set K'),
+      ← map_centralizer_set e.symm (S' : Set K'),
       ← Subgroup.map_inf _ _ _ e.symm.injective, hBC, MonoidHom.map_zpowers]
     rfl
   · intro h3 hlab

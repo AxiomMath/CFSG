@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3ZFraFrame
 public import CFSG.ClassicalInvolution.Generic.Frame
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -9,7 +10,7 @@ namespace CFSG.ClassicalInvolution.Q3.Q3V.Frame
 
 open Matrix CFSG.Assembly.LowTwoRank CFSG.ClassicalInvolution.Generic
 open CFSG.ClassicalInvolution.Models.SymplecticPairs (planeGroup IsHyperbolicPlane orthSet form
-  form_add_left form_smul_left form_add_right form_smul_right mem_orthSet_span_pair mem_fixing)
+  form_add_left form_smul_left form_smul_right mem_orthSet_span_pair mem_fixing)
 open CFSG.LieType.Universal.Symplectic.SpExtras (mat)
 open scoped commutatorElement
 
@@ -91,14 +92,14 @@ theorem commutes_map_planeGroup_iff (hm : 3 ≤ m) {Θ : StatedSp m (GaloisField
     (hP : IsHyperbolicPlane P) (hP' : IsHyperbolicPlane P') :
     Commutes ((planeGroup P).map Θ) ((planeGroup P').map Θ) ↔
       ∀ u ∈ P, ∀ v ∈ P', form u v = 0 := by
-  rw [← Q3Z.commute_planeGroup_iff Q3Z.gf3_two_ne_zero (by omega) hP hP']
+  rw [← Q3Z.commute_planeGroup_iff two_ne_zero_gf3 (by omega) hP hP']
   constructor
   · intro h x hx y hy
     have hxy : Θ (x * y * x⁻¹ * y⁻¹) = 1 := by
       have h1 := h _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
       rw [map_mul, map_mul, map_mul, map_inv, map_inv, h1]
       group
-    exact mul_comm_of_commutator_mem_center hm Q3Z.gf3_two_ne_zero hP hP' hx hy
+    exact mul_comm_of_commutator_mem_center hm two_ne_zero_gf3 hP hP' hx hy
       (hker (MonoidHom.mem_ker.2 hxy))
   · rintro h _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
     rw [← map_mul, ← map_mul, h x hx y hy]

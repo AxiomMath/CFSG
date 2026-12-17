@@ -2,8 +2,6 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec15.Item1514Steps1518
 public import CFSG.RankThree.PartTwo.Sec13.Item135Simple
-public import Certificates.Certificate10019
-public import Certificates.Certificate3139
 public import Certificates.Certificate8166
 public import Certificates.Certificate113
 public import Certificates.Certificate114
@@ -26,7 +24,6 @@ import CFSG.LieType.Multipliers.U43Action
 import CFSG.LieType.Multipliers.U43BridgeInputs
 import CFSG.LieType.Multipliers.U62Action
 import CFSG.LieType.Multipliers.U62Bridge
-import CFSG.LieType.Multipliers.U62Kernel
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHermitianIsometry
 import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 import CFSG.LocalAnalysis.ComponentClassification.LayerMultiplication
@@ -37,7 +34,6 @@ import CFSG.LocalAnalysis.ComponentClassification.TBLitCover
 import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSBFixedLayer
 import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
-import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeModel
 import CFSG.LocalAnalysis.EvenSmallLie.Sp6JCondition
 import CFSG.LocalAnalysis.SectionRank.Sporadic.TitsGen
@@ -57,23 +53,11 @@ import Certificates.Certificate10006
 import Certificates.Certificate10007
 import Certificates.Certificate10008
 import Certificates.Certificate10009
-import Certificates.Certificate10010
 import Certificates.Certificate10012
-import Certificates.Certificate10013
-import Certificates.Certificate10014
-import Certificates.Certificate10016
 import Certificates.Certificate10018
-import Certificates.Certificate12041
 import Certificates.Certificate12042
-import Certificates.Certificate12043
-import Certificates.Certificate12044
-import Certificates.Certificate12045
-import Certificates.Certificate12046
 import Certificates.Certificate16015
 import Certificates.Certificate16040
-import Certificates.Certificate2154
-import Certificates.Certificate2157
-import Certificates.Certificate2267
 import Certificates.Certificate2326
 import Certificates.Certificate3006
 import Certificates.Certificate3007
@@ -85,6 +69,16 @@ import Certificates.Certificate3083
 import Certificates.Certificate3951
 import Certificates.Certificate8033
 import Certificates.Certificate9130
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.LieType.Multipliers.F42Data
+import CFSG.LieType.Multipliers.G24Data
+import CFSG.LieType.Multipliers.U43Kernel
+import CFSG.Sporadic.Schreier.Co3FirstCheckInputs
+import CFSG.Sporadic.Schreier.Co3OrbitZCheckInputs
+import Certificates.Certificate10017
+import Certificates.Certificate2264
+meta import Certificates.Certificate2264
+meta import Certificates.Data.CFSGNative.SectionRank.TitsChain
 
 public section
 
@@ -146,35 +140,12 @@ theorem isSimpleGroup_of_noY2
   have := Proof1514.isSimpleGroup_of_isoLThreePi h.mem_thetaComponentsAt he hiso
   exact ((QuotientGroup.quotientMulEquivOfEq hθ).trans QuotientGroup.quotientBot).symm.isSimpleGroup
 
-omit [Finite G] in
-theorem center_eq_bot_of_isSimpleGroup {X : Type*} [Group X] [IsSimpleGroup X]
-    (hX : Group.IsPerfect X) : Subgroup.center X = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center X) with h | h
-  · exact h
-  · exfalso
-    have hcomm : ∀ x y : X, x * y = y * x := fun x y =>
-      (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top y) x)
-    have hbot : commutator X = ⊥ := by
-      rw [eq_bot_iff, commutator_def, Subgroup.commutator_le]
-      intro x _ y _
-      rw [commutatorElement_def, hcomm x y, mul_inv_cancel_right, mul_inv_cancel]
-      exact Subgroup.one_mem _
-    have htop : commutator X = ⊤ := hX.commutator_eq_top
-    obtain ⟨a, b, hab⟩ := exists_pair_ne X
-    have ha : a = 1 := by
-      have : a ∈ commutator X := htop ▸ Subgroup.mem_top a
-      rwa [hbot, Subgroup.mem_bot] at this
-    have hb : b = 1 := by
-      have : b ∈ commutator X := htop ▸ Subgroup.mem_top b
-      rwa [hbot, Subgroup.mem_bot] at this
-    exact hab (ha.trans hb.symm)
-
 theorem center_eq_bot {A : Subgroup G} {c : G} {L Y : Subgroup G} (h : Sec15R G A c L)
     (hctx : Ctx1514 A (lB A) c L Y) :
     Subgroup.center (↥L ⧸ aschbacherSolvableCore 3 ↥L) = ⊥ := by
   obtain ⟨p, e, hp, he, hiso, -⟩ := hctx.concl1515
   have := Proof1514.isSimpleGroup_of_isoLThreePi h.mem_thetaComponentsAt he hiso
-  exact center_eq_bot_of_isSimpleGroup
+  exact center_eq_bot_of_simple_perfect
     (Sec6.isQuasisimple_of_mem_thetaComponentsAt h.mem_thetaComponentsAt).1
 
 theorem point_facts {A : Subgroup G} {c : G} {L Y : Subgroup G} (h : Sec15R G A c L)

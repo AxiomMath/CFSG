@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch11SecQ9aCartF
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts12c
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts12
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts12b
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -68,11 +70,6 @@ theorem mulVec_eq_of_triv (hf : IsCoord (linModelNat (StatedSL 3 K)) H Z π f)
     Matrix (Fin 3) (Fin 3) K) *ᵥ v) h1
   simpa only [ginv_g_mulVec] using h2
 
-theorem eq_one_of_sq_eq_one [CharP K 2] {s : Kˣ} (hs : s ^ 2 = 1) : s = 1 := by
-  refine Units.ext (frobenius_inj K 2 ?_)
-  rw [frobenius_def, frobenius_def, Units.val_one, one_pow, ← Units.val_pow_eq_pow_val, hs,
-    Units.val_one]
-
 theorem tvec_eq_of_three {t : Kˣ × Kˣ} (h1 : t.1 * t.2 ^ 2 = 1) (h3 : t.2 ^ 3 = 1) :
     tvec t = fun _ => (t.2 : K) := by
   have e1 : t.1 = t.2 := by
@@ -125,7 +122,7 @@ theorem factCartanPointSL3_holds : FactCartanPointSL3 := by
     have := congrFun he0 0
     simpa using this
   rw [ht1, one_mul] at h1
-  rw [show t = 1 from Prod.ext ht1 (eq_one_of_sq_eq_one h1), map_one, map_one]
+  rw [show t = 1 from Prod.ext ht1 (units_eq_one_of_sq_eq_one h1), map_one, map_one]
 
 theorem factCartanLineSL3_holds : FactCartanLineSL3 := by
   intro K _ _ n hn hK W _ _ hW H Z π hπ P hP U₂ hU₂ D hD

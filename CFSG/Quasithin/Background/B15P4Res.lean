@@ -174,7 +174,7 @@ theorem isFFStarOffender_sup {G A E : Subgroup (MulAut V)} (hA : IsFFStarOffende
 theorem isFFStarOffender_autSub_Kspan {G A K : Subgroup (MulAut V)} (hA : IsFFStarOffender G A)
     {W : Subgroup V} (hAW : ∀ a ∈ A, ∀ w ∈ W, a w ∈ W) (hWA : commSub W A ≠ ⊥) :
     IsFFStarOffender (autSub (Kspan A K ⊔ A) W) (autSub A W) :=
-  B1_5_1 (isFFStarOffender_sup hA) hAW hWA
+  B7_1_1 (isFFStarOffender_sup hA) hAW hWA
 
 omit [Finite V] in
 theorem isComponentOf_autSub_Kspan {G A K : Subgroup (MulAut V)} (hK : IsComponentOf K G)
@@ -183,7 +183,7 @@ theorem isComponentOf_autSub_Kspan {G A K : Subgroup (MulAut V)} (hK : IsCompone
     IsComponentOf (autSub K W) (autSub (Kspan A K ⊔ A) W) := by
   have hG' : Kspan A K ⊔ A ≤ G := sup_le (Kspan_le hK.1 hAG) hAG
   have hK' : IsComponentOf K (Kspan A K ⊔ A) :=
-    isComponentOf_of_le hK ((le_Kspan A K).trans le_sup_left) hG'
+    CGT.Foote82.isComponentOf_of_le_of_le hK ((le_Kspan A K).trans le_sup_left) hG'
   have hS : Kspan A K ⊔ A ≤ stabSub W := sup_le hEW hAW
   have h1 := isComponentOf_subgroupOf (stabSub W) hK' hS
   refine isComponentOf_map_hom (resHom W) h1 ?_
@@ -204,8 +204,8 @@ theorem restrict_package {G A K : Subgroup (MulAut V)} (hA : IsFFStarOffender G 
       IsComponentOf (autSub K W) (autSub (Kspan A K ⊔ A) W) ∧
       (autSub A W ≤ Subgroup.normalizer (autSub K W : Set (MulAut W)) →
         A ≤ Subgroup.normalizer (K : Set (MulAut V))) := by
-  have hAS := B1.le_stabSub_of_invariant hAW
-  have hES := B1.le_stabSub_of_invariant hEW
+  have hAS := le_stabSub_of_forall hAW
+  have hES := le_stabSub_of_forall hEW
   exact ⟨isFFStarOffender_autSub_Kspan hA hAW hWA,
     isComponentOf_autSub_Kspan hK hA.1 hES hAS hKW,
     normalizer_of_autSub hK hA.1 hES hAS hKW⟩
@@ -215,9 +215,6 @@ end Pkg
 section CommE
 
 variable {V : Type*} [CommGroup V]
-
-theorem eq_bot_of_commV_eq_bot {X : Subgroup (MulAut V)} (h : commV X = ⊥) : X = ⊥ :=
-  CFSG.Quasithin.FixVLat.eq_bot_of_commV_eq_bot h
 
 theorem Kspan_invariant_commV (A K : Subgroup (MulAut V)) :
     ∀ e ∈ Kspan A K, ∀ c ∈ commV (Kspan A K), e c ∈ commV (Kspan A K) :=
@@ -257,7 +254,7 @@ theorem Kspan_le_centSub_of_le {A K : Subgroup (MulAut V)} {W : Subgroup V} (hAW
 
 theorem Kspan_le_stabSub_commV (A K : Subgroup (MulAut V)) :
     Kspan A K ≤ stabSub (commV (Kspan A K)) :=
-  B1.le_stabSub_of_invariant (Kspan_invariant_commV A K)
+  le_stabSub_of_forall (Kspan_invariant_commV A K)
 
 theorem not_le_centSub_commV_Kspan {G A K : Subgroup (MulAut V)} (hK : IsComponentOf K G) :
     ¬ K ≤ centSub (commV (Kspan A K)) := by
@@ -266,11 +263,11 @@ theorem not_le_centSub_commV_Kspan {G A K : Subgroup (MulAut V)} (hK : IsCompone
   have h1 : commSub (commV K) K = ⊥ := by
     rw [commSub_eq_bot_iff]
     intro u hu k hk
-    have : u ∈ commV (Kspan A K) := G6.commV_mono (le_Kspan A K) hu
+    have : u ∈ commV (Kspan A K) := H13.Mat.commV_mono_mat (le_Kspan A K) hu
     exact mem_centSub.mp (h hk) u this
   have h2 := commSub_commV_of_perfect hperf
   rw [h1] at h2
-  exact ne_bot_of_isComponentOf hK (eq_bot_of_commV_eq_bot h2.symm)
+  exact ne_bot_of_isComponentOf hK (FixVLat.eq_bot_of_commV_eq_bot h2.symm)
 
 variable [Finite V]
 
@@ -288,7 +285,7 @@ theorem commSub_commV_Kspan_ne_bot {G A K : Subgroup (MulAut V)} (hK : IsCompone
     exact mem_centSub.mp (hEc he) u hu
   have h2 := commSub_commV_of_perfect (Kspan_perfect hK hAG)
   rw [h1] at h2
-  have h3 := eq_bot_of_commV_eq_bot h2.symm
+  have h3 := FixVLat.eq_bot_of_commV_eq_bot h2.symm
   exact ne_bot_of_isComponentOf hK (eq_bot_iff.mpr ((le_Kspan A K).trans h3.le))
 
 theorem restrict_commV {G A K : Subgroup (MulAut V)} (hA : IsFFStarOffender G A)
@@ -326,7 +323,7 @@ theorem restrict_irrPlus {G A K : Subgroup (MulAut V)} (hA : IsFFStarOffender G 
       exact mem_centSub.mp (h1 he) u hu)
   · intro hKI
     exact hbot (by
-      have h1 := Kspan_le_centSub_of_le (B1.le_stabSub_of_invariant hIA) hKI
+      have h1 := Kspan_le_centSub_of_le (le_stabSub_of_forall hIA) hKI
       rw [commSub_eq_bot_iff]
       intro u hu e he
       exact mem_centSub.mp (h1 he) u hu)
@@ -387,7 +384,7 @@ theorem part4_of_key₂
           IHn (Nat.card V') (lt_of_lt_of_eq hlt hVn) (Nat.card A') V' rfl hV' G' A' hA' rfl K' hK'
         have hA' : IsFFStarOffender (Kspan A K ⊔ A) A := isFFStarOffender_sup hA
         have hK' : IsComponentOf K (Kspan A K ⊔ A) :=
-          isComponentOf_of_le hK ((le_Kspan A K).trans le_sup_left)
+          CGT.Foote82.isComponentOf_of_le_of_le hK ((le_Kspan A K).trans le_sup_left)
             (sup_le (Kspan_le hK.1 hA.1) hA.1)
         have hmin : ∀ W : Subgroup V, W ≠ ⊤ → (∀ a ∈ A, ∀ w ∈ W, a w ∈ W) →
             (∀ e ∈ Kspan A K, ∀ w ∈ W, e w ∈ W) → commSub W A ≠ ⊥ → ¬ K ≤ centSub W →
@@ -435,7 +432,7 @@ theorem le_fixV_of_not_restrictable {A K : Subgroup (MulAut V)}
     intro w hw e he
     exact mem_centSub.mp (h he) w hw
   · by_cases h2 : K ≤ centSub W
-    · have h := Kspan_le_centSub_of_le (B1.le_stabSub_of_invariant hAW) h2
+    · have h := Kspan_le_centSub_of_le (le_stabSub_of_forall hAW) h2
       intro w hw e he
       exact mem_centSub.mp (h he) w hw
     · exact (hmin h1 h2).elim
@@ -452,7 +449,7 @@ theorem centralizer_Kspan_eq_bot (hV : ∀ v : V, v ^ 2 = 1) [Finite V] {A K : S
     ((Subgroup.mem_centralizer_iff.mp hb.2) e he).symm
   by_contra hB1
   have hnormB : ∀ g : MulAut V, (∀ b ∈ B, g * b * g⁻¹ ∈ B) →
-      ∀ c ∈ commV B, g c ∈ commV B := fun g hg c hc => G6.apply_mem_commV hg hc
+      ∀ c ∈ commV B, g c ∈ commV B := fun g hg c hc => commV_apply_mem_of_normalizes hg hc
   have hAinv : ∀ a ∈ A, ∀ w ∈ commV B, a w ∈ commV B := by
     intro a ha w hw
     refine hnormB a (fun b hb => ?_) w hw
@@ -485,7 +482,7 @@ theorem centralizer_Kspan_eq_bot (hV : ∀ v : V, v ^ 2 = 1) [Finite V] {A K : S
     · rw [commV_eq_commSub]
       intro h
       have h2 : commSub (⊤ : Subgroup V) (⊥ : Subgroup (MulAut V)) = ⊥ :=
-        commSub_eq_bot_iff.mpr (by rw [B1.fixV_bot])
+        commSub_eq_bot_iff.mpr (by rw [S146zU.UF0.fixV_bot])
       rw [h2] at h
       exact bot_ne_top h
   have hfix : commV B ≤ fixV (Kspan A K) :=
@@ -496,7 +493,7 @@ theorem centralizer_Kspan_eq_bot (hV : ∀ v : V, v ^ 2 = 1) [Finite V] {A K : S
   intro b hb
   have hgen : ∀ e ∈ Kspan A K, ∀ v : V, b (e v * v⁻¹) = e v * v⁻¹ := by
     intro e he v
-    have hw : b v * v⁻¹ ∈ commV B := G6.mem_commV_of_mem hb v
+    have hw : b v * v⁻¹ ∈ commV B := AGLEmbeddingD2.GN.mem_commV_gen' hb v
     have h1 : e (b v * v⁻¹) = b v * v⁻¹ := hfix hw e he
     have h2 : b (e v) = e (b v) := by
       have := hBE b hb e he
@@ -510,7 +507,7 @@ theorem centralizer_Kspan_eq_bot (hV : ∀ v : V, v ^ 2 = 1) [Finite V] {A K : S
     simp only [ofMul_mul, ofMul_inv]
     abel
   have hle : commV (Kspan A K) ≤ MonoidHom.eqLocus b.toMonoidHom (MonoidHom.id V) :=
-    G6.commV_le_iff.mpr fun x hx v => hgen x hx v
+    FixVLat.commV_le_iff.mpr fun x hx v => hgen x hx v
   rw [hcomm] at hle
   ext x
   exact hle (Subgroup.mem_top x)
@@ -518,3 +515,20 @@ theorem centralizer_Kspan_eq_bot (hV : ∀ v : V, v ^ 2 = 1) [Finite V] {A K : S
 end Reduced
 
 end CFSG.Quasithin.B15P4
+
+end
+
+namespace CFSG.Quasithin.MS93.S32
+
+public theorem map_commV_eq {V : Type*} [CommGroup V] {K : Subgroup (MulAut V)} {σ : MulAut V}
+    (hσ : σ ∈ Subgroup.normalizer (K : Set (MulAut V))) :
+    (commV K).map σ.toMonoidHom = commV K := by
+  apply le_antisymm
+  · rintro _ ⟨v, hv, rfl⟩
+    exact B15P4.map_commV_mem hσ v hv
+  · intro v hv
+    refine ⟨σ⁻¹ v, B15P4.map_commV_mem (Subgroup.inv_mem _ hσ) v hv, ?_⟩
+    show σ (σ⁻¹ v) = v
+    rw [← MulAut.mul_apply, mul_inv_cancel, MulAut.one_apply]
+
+end CFSG.Quasithin.MS93.S32

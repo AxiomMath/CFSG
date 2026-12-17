@@ -184,8 +184,8 @@ theorem centralizes_of_noStronglyClosed {G : Type} [Group G] [Finite G] {H S U L
   have hLN : L ≤ N := le_inf hLH Subgroup.le_normalizer
   have hUN : U ≤ N := le_inf (hUS.trans hS.1) hUL
   have hU2 : IsPGroup 2 U := fun x => ⟨1, Subtype.ext (by simpa using hU.2 x x.2)⟩
-  obtain ⟨R, hR, hUR⟩ := EscapingLocal.exists_isSylowTwoOf_ge hUN hU2
-  obtain ⟨S₁, hS₁, hRS₁⟩ := EscapingLocal.exists_isSylowTwoOf_ge (hR.1.trans hNH) hR.2.1
+  obtain ⟨R, hR, hUR⟩ := Quasithin.Loc442Q.exists_sylowTwo_ge hUN hU2
+  obtain ⟨S₁, hS₁, hRS₁⟩ := Quasithin.Loc442Q.exists_sylowTwo_ge (hR.1.trans hNH) hR.2.1
   have hcl₁ := stronglyClosed_of_le_pGroup hS hS₁.1 hS₁.2.1 (hUR.trans hRS₁) hcl
   have hclR : ∀ a ∈ U, ∀ g ∈ N, g⁻¹ * a * g ∈ R → g⁻¹ * a * g ∈ U := fun a ha g hg hgR =>
     hcl₁ a ha g (hNH hg) (hRS₁ hgR)
@@ -286,7 +286,7 @@ theorem centralizes_of_noStronglyClosed {G : Type} [Group G] [Finite G] {H S U L
         _ = (n : G) * y := by rw [h]
     exact (QuotientGroup.eq_one_iff n).mpr hnC
   have hUbar := eq_bot_of_stronglyClosed_complement Lbar (Rbar : Subgroup (N ⧸ C)) Ubar hSbar
-    hUbar_le (isElemAbelian_map (isElemAbelian_subgroupOf hU) π)
+    hUbar_le (isElemAbelian_map (Quasithin.F112RR.isElemAbelian_subgroupOf hU) π)
     (fun a ha g hg => hclbar a ha g hg) hX' hodd' hC'
   intro u hu
   let u' : N := ⟨u, hUN hu⟩

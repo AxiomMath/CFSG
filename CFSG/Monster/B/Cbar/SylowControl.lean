@@ -1,6 +1,9 @@
 module
 
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -9,23 +12,6 @@ namespace CFSG.Monster.B
 open Subgroup
 
 variable {G : Type*} [Group G]
-
-theorem map_center_eq_inf_centralizer (K : Subgroup G) :
-    (center K).map K.subtype = K ⊓ centralizer (K : Set G) := by
-  ext y
-  constructor
-  · rintro ⟨w, hw, rfl⟩
-    refine mem_inf.2 ⟨w.2, mem_centralizer_iff.2 fun s hs => ?_⟩
-    exact congrArg Subtype.val ((mem_center_iff.1 hw) ⟨s, hs⟩)
-  · intro hy
-    obtain ⟨hyK, hy⟩ := mem_inf.1 hy
-    refine ⟨⟨y, hyK⟩, mem_center_iff.2 fun s => Subtype.ext ?_, rfl⟩
-    exact (mem_centralizer_iff.1 hy) s s.2
-
-theorem mem_sylow_smul_iff {p : ℕ} {c y : G} {S : Sylow p G} :
-    y ∈ ((c • S : Sylow p G) : Subgroup G) ↔ c⁻¹ * y * c ∈ (S : Subgroup G) := by
-  rw [Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem]
-  simp [MulAut.smul_def, MulAut.inv_def, mul_assoc]
 
 variable [Finite G] {p : ℕ} [hp : Fact p.Prime]
 
@@ -62,7 +48,7 @@ private theorem le_centralizer_of_le {z : G} (hz : orderOf z = p) {Q : Subgroup 
   have hcnt := hSp.center_nontrivial
   obtain ⟨w, hw1⟩ := exists_ne (1 : center S)
   have hwmem : ((w : S) : G) ∈ S ⊓ centralizer (S : Set G) := by
-    rw [← map_center_eq_inf_centralizer]
+    rw [← center_map_subtype_eq_inf_centralizer]
     exact ⟨w, w.2, rfl⟩
   have hw1' : ((w : S) : G) ≠ 1 := by
     intro h
@@ -118,7 +104,7 @@ theorem prime_centralizer_sylow_control {z : G} (hz : orderOf z = p) {Q : Subgro
   obtain ⟨S₀, -, hS₀H, hS₀Z⟩ := hmain default
   refine ⟨fun P => ?_, ?_, ?_, ?_⟩
   · obtain ⟨S, hS, -, hSZ⟩ := hmain P
-    exact ⟨S, hS, by rw [map_center_eq_inf_centralizer, hSZ]⟩
+    exact ⟨S, hS, by rw [center_map_subtype_eq_inf_centralizer, hSZ]⟩
   ·
     have h1 := S₀.not_dvd_index
     have h2 : (centralizer {z}).index ∣ (S₀ : Subgroup G).index := Subgroup.index_dvd_of_le hS₀H
@@ -143,7 +129,7 @@ theorem prime_centralizer_sylow_control {z : G} (hz : orderOf z = p) {Q : Subgro
     intro S
     obtain ⟨c, hc⟩ := MulAction.exists_smul_eq G S₀ S
     refine ⟨c, ?_⟩
-    rw [map_center_eq_inf_centralizer, ← hc]
+    rw [center_map_subtype_eq_inf_centralizer, ← hc]
     ext y
     rw [mem_inf, mem_centralizer_iff, mem_sylow_smul_iff]
     have hcen : (∀ h ∈ (((c • S₀ : Sylow p G) : Subgroup G) : Set G), h * y = y * h) ↔

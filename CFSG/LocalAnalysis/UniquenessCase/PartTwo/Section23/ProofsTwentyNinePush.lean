@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.TwelveEight
 public import CFSG.LocalAnalysis.UniquenessCase.UC22SeedG
 public import CFSG.Quasithin.Background.FFC4Small1
 public import CFSG.LocalAnalysis.UniquenessCase.UC1S3Defs340
+import CFSG.Shared.Adapters.StatedPSLTwo
 
 public section
 
@@ -87,7 +88,7 @@ private theorem sup_pCoreOf_eq_of_barImage_eq_top {M K : Subgroup G} (hKM : K �
     rw [map_mul, map_inv, hmq]
     group
   have hmemO : ((m : G)⁻¹ * x) ∈ CFSG.Open.pCoreOf 2 M := by
-    refine (CFSG.mem_openPCoreOf_iff (⟨(m : G)⁻¹ * x,
+    refine (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (⟨(m : G)⁻¹ * x,
       M.mul_mem (M.inv_mem hmM) hx⟩ : ↥M)).2 ?_
     exact (QuotientGroup.eq_one_iff (N := CFSG.pCore 2 ↥M) _).1 hker
   have hxeq : x = (m : G) * ((m : G)⁻¹ * x) := by group
@@ -263,7 +264,7 @@ private theorem Z_eq_bot_of_fixV_barSub_eq_bot {D : Data G} {Ch : Choice2011 G}
   have hLstab : c.L ≤ stabTil ⊥ c.V := le_stabTil hLV hLbot
   rw [eq_bot_iff]
   intro z hz
-  have hzV : z ∈ c.V := uc22p22v_le_conjClosure c.N D.Z hz
+  have hzV : z ∈ c.V := InS3.Campbell340.le_conjClosure_self c.N D.Z hz
   let x : IntMod c.V hV := IntMod.mk hV ⟨z, hzV⟩
   have hxfix : mkTil ⊥ c.V hV x ∈ CFSG.Quasithin.fixV (barSub ⊥ c.V hV c.L) := by
     rw [mem_fixV]
@@ -384,9 +385,9 @@ private theorem commV_map_conj_eq_bot {D : Data G} {Ch : Choice2011 G} (h4 : S23
     simpa [commutatorElement_def] using
       Ctx23L.commutator_mem_Z_of_mem_T D Ch h4 h23 h1930 c (hT₀ ht) hv
   have hmapZ : D.Z.map (MulAut.conj a).toMonoidHom = D.Z :=
-    CFSG.QuasithinUnique.GammaExtra.map_conj_eq_self_of_mem_normalizer haZ
+    map_conj_eq_of_mem_normalizer' haZ
   have hmapT₀ : T₀.map (MulAut.conj a).toMonoidHom = T₀ :=
-    CFSG.QuasithinUnique.GammaExtra.map_conj_eq_self_of_mem_normalizer haT₀
+    map_conj_eq_of_mem_normalizer' haT₀
   have hmapcomm : ⁅T₀, c.V.map (MulAut.conj a).toMonoidHom⁆ =
       (⁅T₀, c.V⁆).map (MulAut.conj a).toMonoidHom := by
     rw [Subgroup.map_commutator (H₁ := T₀) (H₂ := c.V)
@@ -411,9 +412,9 @@ private theorem V_le_omegaOneZJ {D : Data G} {Ch : Choice2011 G} (hOff : Offende
     rw [Subgroup.mem_normalizer_iff]
     intro x
     constructor
-    · exact uc22main1_conj_mem_pCoreOf_self hh
+    · exact H13.kzPCoreOfConj_kz3 hh
     · intro hx
-      have h := uc22main1_conj_mem_pCoreOf_self (K := H) (k := h⁻¹) (H.inv_mem hh) hx
+      have h := H13.kzPCoreOfConj_kz3 (N := H) (g := h⁻¹) (H.inv_mem hh) hx
       simpa [mul_assoc] using h
   have hWnormH : H ≤ Subgroup.normalizer (W : Set G) := by
     have h := hRnormH.trans (CFSG.Quasithin.A4.normalizer_le_normalizer_omegaOneCenterOf R)
@@ -427,7 +428,7 @@ private theorem V_le_omegaOneZJ {D : Data G} {Ch : Choice2011 G} (hOff : Offende
     have hWeq : W = CFSG.Quasithin.omegaOneCenterOf R :=
       CFSG.CGT.PushingUpLit.Glue.omegaOneCenterIn_eq R
     simpa [hWeq, CFSG.Quasithin.omegaOneCenterOf_eq] using
-      omegaOneCenter_le_omegaOneCenterOf_thompsonJ R
+      S1417.omegaOneCenter_le_omegaOneCenterOf R
   exact hVLW.le.trans (hLWleW.trans hWleF)
 
 private theorem first_alternative_le_N {D : Data G} {Ch : Choice2011 G} (h4 : S23_4 D Ch)
@@ -447,7 +448,7 @@ private theorem first_alternative_le_N {D : Data G} {Ch : Choice2011 G} (h4 : S2
   have hFne : F ≠ ⊥ := by
     intro hF
     exact c.V_ne_bot h4 h1930 (le_bot_iff.mp (hVF.trans (le_of_eq hF)))
-  have hFC : F ≤ C := uc22p22v_le_conjClosure (X ⊔ D.T) F
+  have hFC : F ≤ C := InS3.Campbell340.le_conjClosure_self (X ⊔ D.T) F
   have hCne : C ≠ ⊥ := by
     intro hC
     exact hFne (le_bot_iff.mp (hFC.trans (le_of_eq hC)))

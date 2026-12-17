@@ -66,3 +66,19 @@ theorem e7_exists_section_of_central (hk : 5 ≤ Nat.card k) {E : Type*} [Group 
     (fun _ hγ => exists_unitVec_of_neighbour neighbour_E7 hγ) hπ hcen
 
 end CFSG.LieType.Steinberg.CentralExt.MinusculeClosed
+
+end
+
+namespace CFSG.LieType.SeitzGeneration.CubeCoverE6
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Steinberg
+open CFSG.LieType.Steinberg.Minuscule
+open CFSG.LieType.Steinberg.CentralExt.MinusculeClosed
+open scoped commutatorElement
+
+public theorem minTorus_mul_comm {k : Type} [Field k] (u v : Fin Tag.E6.rank → kˣ) :
+    minTorus e6Data_valid k u * minTorus e6Data_valid k v =
+      minTorus e6Data_valid k v * minTorus e6Data_valid k u := by
+  rw [← map_mul, ← map_mul, mul_comm]
+
+end CFSG.LieType.SeitzGeneration.CubeCoverE6

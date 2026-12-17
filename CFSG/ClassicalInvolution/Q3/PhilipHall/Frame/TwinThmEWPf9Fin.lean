@@ -26,7 +26,7 @@ theorem MinCexQ8.e18_5 {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {
   by_contra hX
   set Y : Subgroup G := ⨆ J ∈ Ω, J with hYdef
   have hΩ : HypOmegaGen Ω := c.stand.hyp
-  have hEA : EtaAbelian Ω := etaAbelian_of_gen hΩ
+  have hEA : EtaAbelian Ω := TwinThmE.etaAbelian_of_gen hΩ
   have hEM : EtaMeet Ω := etaMeet_of_gen hΩ
   obtain ⟨K', hK'tw, hK'ne, R', hR', hR'K', hR'S⟩ := c.stand.twin
   obtain ⟨hRR, hRK, hRS⟩ := c.stand.hR
@@ -39,7 +39,7 @@ theorem MinCexQ8.e18_5 {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {
   have hRY : R ≤ Y := hRK.trans hKY
   have hR'Y : R' ≤ Y := hR'K'.trans hK'Y
   have hSY : IsSylow2In ((S : Subgroup G) ⊓ Y) Y := by
-    refine isSylow2In_inf_of_le_normalizer ?_ le_top ?_
+    refine Sec7.isSylow2In_inf_of_normal ?_ le_top ?_
     · exact ⟨le_top, S.isPGroup, fun V' _ hV'2 hSV' => (S.maximal_isPGroup.eq_of_ge hV'2 hSV')⟩
     · intro x _
       exact mem_normalizer_iff_conjSub_eq.mpr (AscQuot.conjSub_eq_of_normal _ x)
@@ -56,8 +56,8 @@ theorem MinCexQ8.e18_5 {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {
     refine le_iSup₂_of_le (J.subgroupOf Y) (subgroupOf_mem_restrictFamily hJ hJY) ?_
     rw [Subgroup.map_subgroupOf_eq_of_le hJY]
   have hYH : Y ≤ H :=
-    c.section_le_H hT4 hYtop hΛ (classicalClause_restrict c.stand.cls Y)
-      (q8_restrict c.stand.q8 Y) (two_restrict c.stand.two Y) (AscQuot.sylowOfIsSylow2In' hSY)
+    c.section_le_H hT4 hYtop hΛ (TwinThmE.classicalClause_restrict c.stand.cls Y)
+      (TwinThmE.q8_restrict c.stand.q8 Y) (TwinThmE.two_restrict c.stand.two Y) (AscQuot.sylowOfIsSylow2In' hSY)
       (subgroupOf_mem_restrictFamily hK hKY) (twinSet_subgroupOf hKY hK'Y hK'tw)
       (subgroupOf_ne_of_ne hKY hK'Y hK'ne)
       (mem_RSet_restrict hK hKY hRsyl) (Subgroup.subgroupOf_mono _ hRK)
@@ -73,8 +73,8 @@ theorem MinCexQ8.e18_5 {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {
       (fun L _ hg => c.restrictGood_le_H hg)
       (fun _ L hL => by
         obtain ⟨J, hJ, hJY, rfl⟩ := hL
-        exact AEmpty.restrict hΩ hJY (hAΩ J hJ))
-  obtain ⟨u, huR, hu4⟩ := exists_orderOf_eq_four_of_mem_RSet_gen hΩ hRR
+        exact C25J.aEmpty_restrict_gen hΩ hJY (hAΩ J hJ))
+  obtain ⟨u, huR, hu4⟩ := TwinThmE.exists_orderOf_eq_four_of_mem_RSet_gen hΩ hRR
   refine c.proper (eq_top_iff.mpr fun g _ => ?_)
   have hle : conjSub g K ≤ Y :=
     le_iSup₂_of_le (conjSub g K) (hΩ.conjInvariant g K hK) le_rfl
@@ -104,7 +104,7 @@ theorem e18_6Q8_of_5 (hOdd : PrintedQuotOdd) (hCent : PrintedQuotCent)
   have htrans : ∀ J ∈ Ω, ∃ g : G, conjSub g K = J := e18_3Q8 G Ω K S R W H c
   have hAΩ : ∀ L ∈ Ω, AEmpty Ω L :=
     aEmpty_forall_of_transitive hΩ.conjInvariant htrans c.stand.aEmpty
-  have hZ2 : IsPGroup 2 ↥(Subgroup.center G) := center_isPGroup_two hO
+  have hZ2 : IsPGroup 2 ↥(Subgroup.center G) := Generic.isPGroup_center_of_corefree hO
   have hZH : Subgroup.center G ≤ H := by
     obtain ⟨z', -, hcz'⟩ := c.exists_centralizer_le
     intro x hx

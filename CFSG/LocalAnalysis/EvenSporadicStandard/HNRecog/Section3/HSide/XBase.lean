@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.HSide.Map
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 

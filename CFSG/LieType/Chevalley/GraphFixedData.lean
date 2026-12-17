@@ -172,7 +172,7 @@ theorem diagramMap_pow_rootVec
 
 theorem diagramMap_pow_order :
     diagramMap t K ^ t.order = 1 := by
-  refine Units.ext (rootModule_end_ext (fun j => ?_) (fun α _ => ?_))
+  refine Units.ext (Chevalley.end_ext (fun j => ?_) (fun α _ => ?_))
   · rw [diagramMap_pow_hVec, t.perm_pow_order]
     rfl
   · rw [diagramMap_pow_rootVec, t.perm_pow_order]
@@ -205,3 +205,43 @@ theorem twistHom_iterate_order_of_pow_eq_one
   exact Units.ext (entrywise_id (g : Module.End K (RootModule t.tag K)))
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.TwCardAux
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open scoped MatrixGroups
+set_option linter.unusedSectionVars false
+variable {τ : Tag}
+
+public theorem units_map_comp {L : Type} [Field L] (σ σ' : L →+* L) (g : ModGL τ L) :
+    Units.map (entrywiseHom σ) (Units.map (entrywiseHom σ') g) =
+      Units.map (entrywiseHom (σ.comp σ')) g :=
+  Units.ext (entrywise_entrywise σ σ' _)
+
+end CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.TwCardAux
+
+namespace CFSG.ComponentClassification.UnbalancedCatalog
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+variable {K : Type} [Field K]
+
+public theorem units_map_entrywise_refl (h : ModGL .G2 K) :
+    Units.map (entrywiseHom (RingEquiv.refl K).toRingHom) h = h :=
+  Units.ext (entrywise_id (h : Module.End K (RootModule .G2 K)))
+
+end CFSG.ComponentClassification.UnbalancedCatalog
+
+namespace CFSG.SeitzReduction.F4Pilot
+open Subgroup
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+
+public theorem graphFixedRootGroup_E6_le_adjointGroup {K : Type} [Field K] (σ : K →+* K) :
+    graphFixedRootGroup TwistTag.E6 K σ ≤ adjointGroup TwistTag.E6.tag K :=
+  (graphFixedRootGroup_le TwistTag.E6 K σ).trans (twistedFixedGroup_le_adjointGroup _ _ _)
+
+end CFSG.SeitzReduction.F4Pilot

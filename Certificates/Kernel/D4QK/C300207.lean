@@ -4,6 +4,11 @@ public import Certificates.Kernel.D4QK.Glue
 public import Certificates.Kernel.D4QK.Checks7
 public import Certificates.Kernel.S63K.L4234
 public import CFSG.Certificates.Kernel.D4QK.PlSound
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Certificates.Kernel.SporSch.PairJ3FaithSound
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
+import CFSG.Shared.Certificates.Kernel.S63K.Pack
+import CFSG.Shared.Init.Data.Nat.Package
 
 public section
 
@@ -32,7 +37,7 @@ theorem ptArr_get : ∀ (w : List ℕ), (∀ k ∈ w, k < 8) → ∀ x < 819,
     have e : HD.ptW (k :: w) x = HD.im k (HD.ptW w x) := rfl
     refine ⟨?_, by rw [e]; exact (HD.pa_get hk h2).2⟩
     unfold ptArr
-    rw [List.foldr_cons, HD.compA_get' hx]
+    rw [List.foldr_cons, KernelSpor.OddCore.compA_get hx]
     change (CFSG.D4Hex.permArrs[k]!)[(ptArr w)[x]!]! = _
     rw [h1, HD.perm_get hk h2, e]
 
@@ -42,7 +47,7 @@ theorem flagP : (CFSG.D4Hex.sortKey (HD.ptW (nWords.getD 4 []) 0) (HD.ptW (nWord
     Nat.beq (HD.ptW (hWords.getD 2 []) 0) 0 = true ∧ Nat.beq (HD.ptW (hWords.getD 3 []) 0) 0 = true := by
   have h := flag
   unfold flagK at h
-  simp only [bAnd_eq', Bool.and_eq_true] at h
+  simp only [CFSG.KC.C690.gcBA, Bool.and_eq_true] at h
   exact h
 
 theorem fixLine_eq (w : List ℕ) (hw : ∀ k ∈ w, k < 8) :
@@ -55,11 +60,11 @@ theorem fixLine_eq (w : List ℕ) (hw : ∀ k ∈ w, k < 8) :
 theorem movePt_eq (w : List ℕ) (hw : ∀ k ∈ w, k < 8) :
     movePt w = notB (Nat.beq (HD.ptW w 0) 0) := by
   unfold movePt
-  rw [(ptArr_get w hw 0 (by norm_num)).1, HD.beq_nat, ← notB_eq]
+  rw [(ptArr_get w hw 0 (by norm_num)).1, CFSG.KC.NatBuckets.beqN, ← notB_eq]
 
 theorem fixPt_eq (w : List ℕ) (hw : ∀ k ∈ w, k < 8) : fixPt w = Nat.beq (HD.ptW w 0) 0 := by
   unfold fixPt
-  rw [(ptArr_get w hw 0 (by norm_num)).1, HD.beq_nat]
+  rw [(ptArr_get w hw 0 (by norm_num)).1, CFSG.KC.NatBuckets.beqN]
 
 theorem n4 : ∀ k ∈ nWords.getD 4 [], k < 8 := by decide
 
@@ -96,7 +101,7 @@ theorem zconjP :
       true := by
   have h := zconj
   unfold zconjK at h
-  simp only [bAnd_eq', Bool.and_eq_true] at h
+  simp only [CFSG.KC.C690.gcBA, Bool.and_eq_true] at h
   exact h
 
 theorem conj1 {k : ℕ} (hk : k < 8) {w : List ℕ} (hw : ∀ k ∈ w, k < 8)
@@ -121,7 +126,7 @@ theorem c7 : vCommOK = true := by
           (eqM (mulWK g Z0) (mulWK Z0 g)) := by
     refine congrArg (allN 14) (funext fun l => ?_)
     dsimp only
-    rw [strictB_eq', bAnd_eq', mulWK_eq, mulWK_eq, mulWK_eq, mulWK_eq, beq_eqM, beq_eqM]
+    rw [CFSG.KC.C690.gcSB, CFSG.KC.C690.gcBA, mulWK_eq, mulWK_eq, mulWK_eq, mulWK_eq, beq_eqM, beq_eqM]
   rw [e]
   exact vcomm
 
@@ -157,11 +162,11 @@ theorem c12 : sInQ2 = true := by
   unfold sInQ2
   change sGensA.all (memR tQ (lookup (mkIdx tQ))) = true
   obtain ⟨-, -, hP, hinj, -⟩ := pin_parts qPin
-  rw [tQ_eq, hsA, all_ofFn, allN_iff']
+  rw [tQ_eq, hsA, all_ofFn, CFSG.KS.SporSch.M24.MatL.allN_iff]
   intro l hl
   rw [memR_elG (N := 2048) hP hinj]
-  have h := allN_iff'.1 sin l hl
-  rw [strictB_eq', anyK_iff] at h
+  have h := CFSG.KS.SporSch.M24.MatL.allN_iff.1 sin l hl
+  rw [CFSG.KC.C690.gcSB, anyK_iff] at h
   obtain ⟨w, hw, e⟩ := h
   exact ⟨w, hw, eqM_iff.1 e⟩
 

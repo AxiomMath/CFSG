@@ -5,6 +5,13 @@ public import CFSG.LocalAnalysis.WeakClosure81.SevenFifteenMod
 import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeFactorization
 import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec3.IntrThm35Aux2
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -14,106 +21,6 @@ open CFSG.Open
 open scoped commutatorElement
 
 variable {G : Type*} [Group G]
-
-private theorem zpow_eq_one_or_self_of_mul_self_eq_one {x : G} (hx : x * x = 1) (n : ℤ) :
-    x ^ n = 1 ∨ x ^ n = x := by
-  obtain ⟨k, hk | hk⟩ := Int.even_or_odd' n
-  · left
-    rw [hk, zpow_mul]
-    have h2 : x ^ (2 : ℤ) = 1 := by
-      rw [show (2 : ℤ) = ((2 : ℕ) : ℤ) by norm_num, zpow_natCast, pow_two, hx]
-    rw [h2, one_zpow]
-  · right
-    rw [hk, zpow_add, zpow_one, zpow_mul]
-    have h2 : x ^ (2 : ℤ) = 1 := by
-      rw [show (2 : ℤ) = ((2 : ℕ) : ℤ) by norm_num, zpow_natCast, pow_two, hx]
-    rw [h2, one_zpow, one_mul]
-
-private theorem mem_normalizer_commutator_of_mem_normalizer {A B : Subgroup G} {g : G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((⁅A, B⁆ : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hA hB ⊢
-  rw [Subgroup.map_commutator, hA, hB]
-
-private theorem mem_normalizer_sup_of_mem_normalizer {A B : Subgroup G} {g : G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hA hB ⊢
-  rw [Subgroup.map_sup, hA, hB]
-
-private theorem mem_normalizer_inf_of_mem_normalizer {A B : Subgroup G} {g : G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hA hB ⊢
-  intro x
-  rw [Subgroup.mem_inf, Subgroup.mem_inf]
-  exact ⟨fun hx => ⟨(hA x).mp hx.1, (hB x).mp hx.2⟩,
-    fun hx => ⟨(hA x).mpr hx.1, (hB x).mpr hx.2⟩⟩
-
-private theorem mem_normalizer_centralizer_of_mem_normalizer {A : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (A : Set G)) :
-    g ∈ Subgroup.normalizer (Subgroup.centralizer (A : Set G)) := by
-  rw [Subgroup.mem_normalizer_iff] at hg ⊢
-  intro t
-  constructor
-  · intro ht
-    rw [Subgroup.mem_centralizer_iff] at ht ⊢
-    intro a ha
-    have hga : g⁻¹ * a * g ∈ A := (hg (g⁻¹ * a * g)).mpr (by
-      have h : g * (g⁻¹ * a * g) * g⁻¹ = a := by group
-      rw [h]; exact ha)
-    have hta : (g⁻¹ * a * g) * t = t * (g⁻¹ * a * g) := ht _ hga
-    calc a * (g * t * g⁻¹) = g * ((g⁻¹ * a * g) * t) * g⁻¹ := by group
-      _ = g * (t * (g⁻¹ * a * g)) * g⁻¹ := by rw [hta]
-      _ = (g * t * g⁻¹) * a := by group
-  · intro ht
-    rw [Subgroup.mem_centralizer_iff] at ht ⊢
-    intro a ha
-    have hga : g * a * g⁻¹ ∈ A := (hg a).mp ha
-    have hta : (g * a * g⁻¹) * (g * t * g⁻¹) = (g * t * g⁻¹) * (g * a * g⁻¹) :=
-      ht _ hga
-    calc a * t = g⁻¹ * ((g * a * g⁻¹) * (g * t * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * t * g⁻¹) * (g * a * g⁻¹)) * g := by rw [hta]
-      _ = t * a := by group
-
-private theorem mem_normalizer_centralizer_singleton_of_mem_centralizer {b t : G}
-    (ht : t ∈ Subgroup.centralizer ({b} : Set G)) :
-    t ∈ Subgroup.normalizer (Subgroup.centralizer ({b} : Set G)) := by
-  have htzn : t ∈ Subgroup.normalizer (Subgroup.zpowers b : Set G) := by
-    have htcent : t ∈ Subgroup.centralizer (Subgroup.zpowers b : Set G) := by
-      rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-      exact ht
-    exact Subgroup.centralizer_le_normalizer _ htcent
-  have h := mem_normalizer_centralizer_of_mem_normalizer htzn
-  rwa [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure] at h
-
-private theorem mem_normalizer_of_conj_mem {M : Subgroup G} {v : G} (hv : v * v = 1)
-    (h : ∀ a ∈ M, v * a * v⁻¹ ∈ M) : v ∈ Subgroup.normalizer (M : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro a
-  constructor
-  · exact h a
-  · intro ha
-    have h2 : v * (v * a * v⁻¹) * v⁻¹ ∈ M := h (v * a * v⁻¹) ha
-    have haeq : a = v * (v * a * v⁻¹) * v⁻¹ := by
-      have hv' : v⁻¹ * v⁻¹ = 1 := by rw [← mul_inv_rev, hv, inv_one]
-      calc a = (v * v) * a * (v⁻¹ * v⁻¹) := by rw [hv, hv']; group
-        _ = v * (v * a * v⁻¹) * v⁻¹ := by group
-    rw [haeq]
-    exact h2
-
-private theorem mem_normalizer_of_conj_mem' {M : Subgroup G} {v : G}
-    (h1 : ∀ a ∈ M, v * a * v⁻¹ ∈ M) (h2 : ∀ a ∈ M, v⁻¹ * a * v ∈ M) :
-    v ∈ Subgroup.normalizer (M : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro a
-  constructor
-  · exact h1 a
-  · intro ha
-    have h := h2 (v * a * v⁻¹) ha
-    have haeq : a = v⁻¹ * (v * a * v⁻¹) * v := by group
-    rw [haeq]
-    exact h
 
 theorem commutator_closure_le {I T : Subgroup G} {S : Set G}
     (hS : ∀ s ∈ S, s ∈ Subgroup.normalizer (T : Set G) ∧ ∀ a ∈ I, ⁅a, s⁆ ∈ T) :
@@ -191,8 +98,8 @@ theorem inf_centralizer_eq_bot_of_commutator_generation {p : ℕ} [Fact p.Prime]
     exact hI.comm (hCleI hc) (hRleI hr)
   have hvC : v ∈ Subgroup.normalizer (C : Set G) := by
     rw [hCdef]
-    exact mem_normalizer_inf_of_mem_normalizer hvI
-      (mem_normalizer_centralizer_of_mem_normalizer hvP)
+    exact mem_normalizer_inf_of_mem hvI
+      (RankThree.GF2n.mem_normalizer_centralizer hvP)
   have hDleC : D ≤ C := by
     rw [hDdef, Subgroup.commutator_comm]
     exact Subgroup.le_normalizer_iff_commutator_le_right.mp (Subgroup.zpowers_le.mpr hvC)
@@ -200,10 +107,10 @@ theorem inf_centralizer_eq_bot_of_commutator_generation {p : ℕ} [Fact p.Prime]
   have hTleI : T ≤ I := by rw [hTdef]; exact sup_le hRleI hDleI
   have hvRnorm : v ∈ Subgroup.normalizer (R : Set G) := by
     rw [hRdef]
-    exact mem_normalizer_commutator_of_mem_normalizer hvI hvP
+    exact mem_normalizer_commutator' hvI hvP
   have hvDnorm : v ∈ Subgroup.normalizer (D : Set G) := by
     rw [hDdef]
-    exact mem_normalizer_commutator_of_mem_normalizer hvC
+    exact mem_normalizer_commutator' hvC
       (Subgroup.le_normalizer (Subgroup.mem_zpowers v))
   have hPRnorm : P ≤ Subgroup.normalizer (R : Set G) := by
     rw [hRdef]
@@ -230,14 +137,14 @@ theorem inf_centralizer_eq_bot_of_commutator_generation {p : ℕ} [Fact p.Prime]
         exact T.one_mem
     · refine ⟨?_, ?_⟩
       · rw [hTdef]
-        exact mem_normalizer_sup_of_mem_normalizer (hPRnorm hsP) (hPDnorm hsP)
+        exact mem_normalizer_sup' (hPRnorm hsP) (hPDnorm hsP)
       · intro a ha
         rw [hTdef]
         exact Subgroup.mem_sup_left (hRdef.symm ▸ Subgroup.commutator_mem_commutator ha hsP)
     · rw [hsv]
       refine ⟨?_, ?_⟩
       · rw [hTdef]
-        exact mem_normalizer_sup_of_mem_normalizer hvRnorm hvDnorm
+        exact mem_normalizer_sup' hvRnorm hvDnorm
       · intro a ha
         have ha' : a ∈ R ⊔ C := by rw [← hfac]; exact ha
         rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right R C
@@ -293,7 +200,7 @@ theorem inf_centralizer_eq_bot_of_commutator_generation {p : ℕ} [Fact p.Prime]
     rw [hDdef, Subgroup.commutator_le]
     intro c hc w hw
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw
-    rcases zpow_eq_one_or_self_of_mul_self_eq_one hv n with h | h
+    rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq hv n with h | h
     · rw [h, commutatorElement_one_right]
       exact (Subgroup.centralizer ({v} : Set G)).one_mem
     · rw [h, Subgroup.mem_centralizer_singleton_iff]
@@ -438,7 +345,7 @@ theorem inf_centralizer_le_centralizer_involution {p : ℕ} {I P : Subgroup G} {
           _ = x * (v⁻¹ * a * v) := by rw [hvxinv''])
   have hvM : v ∈ Subgroup.normalizer
       ((I ⊓ Subgroup.centralizer ({x} : Set G) : Subgroup G) : Set G) :=
-    mem_normalizer_of_conj_mem' hM1 hM2
+    FeitThompson.mem_normalizer_of_forall_conj hM1 hM2
   exact le_centralizer_involution_of_le_centralizer
     (I := I) (M := I ⊓ Subgroup.centralizer ({x} : Set G))
     (y := x) (z := z) inf_le_left hvI hvM hvP hPIbot cfg.x_mem (hPI cfg.x_mem)
@@ -466,14 +373,14 @@ theorem inf_centralizer_eq_bot {p : ℕ} [Fact p.Prime] (hp : p ≠ 2) [Finite G
       exact cfg.z_central t ht
     have htCz := mem_normalizer_centralizer_singleton_of_mem_centralizer htz
     rw [hNdef]
-    exact mem_normalizer_inf_of_mem_normalizer htI htCz
+    exact mem_normalizer_inf_of_mem htI htCz
   have hvN : v ∈ Subgroup.normalizer (N : Set G) := by
     have hvz : v ∈ Subgroup.centralizer ({z} : Set G) := by
       rw [Subgroup.mem_centralizer_singleton_iff]
       exact cfg.v_comm_z
     have hvCz := mem_normalizer_centralizer_singleton_of_mem_centralizer hvz
     rw [hNdef]
-    exact mem_normalizer_inf_of_mem_normalizer hvI hvCz
+    exact mem_normalizer_inf_of_mem hvI hvCz
   have hxN : x ∈ Subgroup.normalizer (N : Set G) := hPN cfg.x_mem
   have hgN : g ∈ Subgroup.normalizer (N : Set G) := hPN cfg.g_mem
   have hzg : z * g = g * z := (cfg.z_central g cfg.g_mem).symm
@@ -572,7 +479,7 @@ theorem inf_centralizer_eq_bot {p : ℕ} [Fact p.Prime] (hp : p ≠ 2) [Finite G
       (I := I) (M := N ⊓ Subgroup.centralizer ({y'} : Set G)) (y := y') (z := z)
       (inf_le_left.trans hNleI) hvI ?_ hvP hPIbot hy'P (hPI hy'P) cfg.centralizer_le hy'z hT
       inf_le_right
-    refine mem_normalizer_of_conj_mem hv ?_
+    refine mem_normalizer_of_involution hv ?_
     intro a ha
     have haN : a ∈ N := ha.1
     have hay' : a * y' = y' * a := Subgroup.mem_centralizer_singleton_iff.mp ha.2
@@ -608,7 +515,7 @@ theorem inf_centralizer_eq_bot {p : ℕ} [Fact p.Prime] (hp : p ≠ 2) [Finite G
     rw [Subgroup.commutator_le]
     intro y hy w hw
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw
-    rcases zpow_eq_one_or_self_of_mul_self_eq_one hv n with h | h
+    rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq hv n with h | h
     · rw [h, commutatorElement_one_right]
       exact (Subgroup.centralizer (N : Set G)).one_mem
     · rw [h, Subgroup.mem_centralizer_iff]

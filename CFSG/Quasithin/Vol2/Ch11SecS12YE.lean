@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecS12YD
 public import CFSG.Quasithin.Vol2.Ch11SecS12YB
 public import CFSG.Quasithin.Vol2.Ch11SecS12YC
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -34,10 +36,6 @@ theorem mk_eq_dgP {g : GL (Fin 3) F} {x : Fin 3 → Fˣ}
   dgP.comp (MonoidHom.mulSingle (fun _ : Fin 3 => Fˣ) 0)
 
 variable [Finite F]
-
-omit [Finite F] in
-theorem card_units_four (hF : Nat.card F = 4) : Nat.card Fˣ = 3 := by
-  rw [Nat.card_units, hF]
 
 theorem card_range_dgP_le_nine (hF : Nat.card F = 4) :
     Nat.card ↥(dgP (F := F)).range ≤ 9 := by
@@ -134,7 +132,7 @@ theorem exists_weyl_pgl (hF : Nat.card F = 4) {j : Fin 2} {g₁ h₀ : GL (Fin 3
     have := hX.trans (hcard.trans (card_range_dgP0_le hF))
     norm_num at this
   have hω : (a / d) ^ 2 + a / d + 1 = 0 := by
-    have h3 : (a / d) ^ 3 = 1 := cube_eq_one_of_card_four hF (div_ne_zero ha0 hd0)
+    have h3 : (a / d) ^ 3 = 1 := StandardType.QTwoFrameTorus.frame_pow_three_eq_one hF (div_ne_zero ha0 hd0)
     have h1 : a / d ≠ 1 := fun h => had ((div_eq_one_iff_eq hd0).mp h)
     have : (a / d - 1) * ((a / d) ^ 2 + a / d + 1) = 0 := by linear_combination h3
     exact (mul_eq_zero.mp this).resolve_left (sub_ne_zero.mpr h1)

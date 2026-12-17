@@ -341,3 +341,70 @@ theorem citInductiveU_of_step (h : ∀ n, CITStepU p f n) : CITInductiveU p f :=
 end Induction
 
 end CFSG.ClassicalInvolution.Generic
+
+end
+
+namespace CFSG.ClassicalInvolution.Balance.Bootstrap
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+variable {p : ℕ} {f : ℕ} [Fact p.Prime] {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem range_inf_range_le_center {X : Type} [Group X] {Φ : Set (Subgroup X)}
+    (D : LieSystemData p f X Φ) {i j : Fin D.card} (h : i ≠ j) :
+    (D.hom i).range ⊓ (D.hom j).range ≤ Subgroup.center X := by
+  rintro x ⟨hxi, hxj⟩
+  have key : ∀ k, (D.hom k).range ≤ Subgroup.centralizer ({x} : Set X) := by
+    intro k y hy
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    obtain ⟨u, rfl⟩ := hy
+    by_cases hki : k = i
+    · subst hki
+      obtain ⟨v, hv⟩ := hxj
+      rw [← hv]
+      exact D.commute k j h u v
+    · obtain ⟨v, hv⟩ := hxi
+      rw [← hv]
+      exact D.commute k i hki u v
+  rw [Subgroup.mem_center_iff]
+  intro g
+  have hg : g ∈ (⨆ k, (D.hom k).range : Subgroup X) := by rw [D.generate]; trivial
+  exact Subgroup.mem_centralizer_singleton_iff.mp ((iSup_le key) hg)
+
+end CFSG.ClassicalInvolution.Balance.Bootstrap
+
+namespace CFSG.ClassicalInvolution.Asc77.R31
+open CFSG.ClassicalInvolution.Generic
+open CFSG.LieType.Universal
+set_option linter.unusedSectionVars false
+variable {p : ℕ} {f : ℕ} [Fact p.Prime]
+
+public theorem surjective_hom_of_card_eq_one {G : Type} [Group G] {Ω : Set (Subgroup G)}
+    (D : LieSystemData p f G Ω) (hc : D.card = 1) (i : Fin D.card) :
+    Function.Surjective (D.hom i) := by
+  have hsub : Subsingleton (Fin D.card) := by rw [hc]; infer_instance
+  rw [← MonoidHom.range_eq_top, eq_top_iff]
+  calc (⊤ : Subgroup G) = ⨆ j, (D.hom j).range := D.generate.symm
+    _ ≤ (D.hom i).range := iSup_le fun j => by rw [Subsingleton.elim j i]
+
+end CFSG.ClassicalInvolution.Asc77.R31
+
+namespace CFSG.ClassicalInvolution.Generic.DeltaClosure
+open CFSG.Open
+open CFSG.ClassicalInvolution
+variable {p : ℕ} {f : ℕ} [Fact p.Prime] {Y : Type} [Group Y]
+
+public theorem _root_.CFSG.ClassicalInvolution.RouteD.le_centralizer_of_isClassicalMember {L : Subgroup Y} {z : Y} (h : IsClassicalMember p f L z) :
+    L ≤ Subgroup.centralizer ({z} : Set Y) := IsSubnormal.le h.subnormal
+
+end CFSG.ClassicalInvolution.Generic.DeltaClosure
+
+namespace CFSG.ClassicalInvolution.Generic.DeltaClosure
+open CFSG.ClassicalInvolution
+variable {p : ℕ} {f : ℕ} [Fact p.Prime] {Y : Type} [Group Y]
+
+public theorem _root_.CFSG.ClassicalInvolution.RouteD.mul_self_of_isClassicalMember {L : Subgroup Y} {z : Y} (h : IsClassicalMember p f L z) : z * z = 1 := by
+  rw [← pow_two]
+  exact orderOf_dvd_iff_pow_eq_one.mp (by rw [h.orderOf_eq_two])
+
+end CFSG.ClassicalInvolution.Generic.DeltaClosure

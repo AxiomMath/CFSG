@@ -73,7 +73,7 @@ theorem conjTwinInv_of_model {tg : StatedLieTag} {k ee : ℕ} (M : Ih8Model p f 
     (hzA : IsUniqueInvolution A z) : ConjTwinInv Φ z := by
   intro B hB zB hzB
   have hsc := ModelFacts.fundamentalSingleClass tg k p ee Fact.out
-    (ih8_isFundTag_mf M.isFundTag) M.admissible hG2 hD4
+    (isFundTag_modelFacts M.isFundTag) M.admissible hG2 hD4
   obtain ⟨RA, hRA, rfl⟩ := (M.mem_iff A).mp hA
   obtain ⟨RB, hRB, rfl⟩ := (M.mem_iff B).mp hB
   obtain ⟨g, hg⟩ := hsc RA (M.cls_sub hRA) RB (M.cls_sub hRB)

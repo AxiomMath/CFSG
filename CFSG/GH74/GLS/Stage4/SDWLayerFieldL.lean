@@ -2,6 +2,13 @@ module
 
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma41aL3
 public import CFSG.GH74.GLS.Stage4.SDWLayerAbs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -13,10 +20,6 @@ namespace CFSG.GH74.GLS.Stage4.Rest.FieldL3
 section Matrices
 
 variable {F : Type} [Field F]
-
-theorem mem_statedSL_iff (A : GL (Fin 2) F) :
-    A ∈ StatedSL 2 F ↔ (A : Matrix (Fin 2) (Fin 2) F).det = 1 :=
-  CFSG.Open.StatedAPI.mem_statedSL_iff
 
 theorem statedSL_eq_ker_det :
     StatedSL 2 F = (Matrix.GeneralLinearGroup.det : GL (Fin 2) F →* Fˣ).ker :=
@@ -36,7 +39,7 @@ theorem exists_scalar_of_commute {g : GL (Fin 2) F}
   refine Matrix.mem_range_scalar_of_commute_transvectionStruct ?_
   intro t
   have hs : (Matrix.SpecialLinearGroup.toGL t.toSpecialLinearGroup) ∈ StatedSL 2 F := by
-    rw [mem_statedSL_iff]
+    rw [ComponentClassification.AutL2Facts.mem_statedSL_iff]
     exact t.toSpecialLinearGroup.prop
   have h := congrArg (fun x : GL (Fin 2) F => (x : Matrix (Fin 2) (Fin 2) F)) (hg _ hs)
   simp at h
@@ -45,7 +48,7 @@ theorem exists_scalar_of_commute {g : GL (Fin 2) F}
 theorem sq_eq_one_of_central {t : GL (Fin 2) F} (ht : t ∈ StatedSL 2 F)
     (hc : ∀ s ∈ StatedSL 2 F, t * s = s * t) : t * t = 1 := by
   obtain ⟨c, hc⟩ := exists_scalar_of_commute hc
-  have hdet := (mem_statedSL_iff t).1 ht
+  have hdet := (ComponentClassification.AutL2Facts.mem_statedSL_iff t).1 ht
   rw [← hc, Matrix.scalar_apply, Matrix.det_diagonal] at hdet
   simp only [Finset.prod_const, Finset.card_univ, Fintype.card_fin] at hdet
   apply Units.ext
@@ -62,43 +65,17 @@ theorem centralizes_of_commute_statedSL (g h : GL (Fin 2) F)
   exact Matrix.scalar_commute c (fun r => Commute.all _ _) _
 
 theorem toGL_mem_statedSL (g : SL(2, F)) : Matrix.SpecialLinearGroup.toGL g ∈ StatedSL 2 F := by
-  rw [mem_statedSL_iff]
+  rw [ComponentClassification.AutL2Facts.mem_statedSL_iff]
   exact g.prop
-
-theorem field_cond_of_four_le_card [Finite F] (hF : 4 ≤ Nat.card F) :
-    ∃ a : F, a ≠ 0 ∧ a ^ 2 ≠ 1 := by
-  obtain ⟨x, hx⟩ : IsCyclic Fˣ := by infer_instance
-  refine ⟨x, Units.ne_zero x, fun h ↦ ?_⟩
-  grw [Nat.card_eq_card_units_add_one F, ← orderOf_eq_card_of_forall_mem_zpowers hx,
-    orderOf_le_of_pow_eq_one zero_lt_two (Units.ext <| by simpa using h)] at hF
-  omega
 
 theorem statedSL_perfect [Finite F] (hF : 4 ≤ Nat.card F) :
     ⁅StatedSL 2 F, StatedSL 2 F⁆ = StatedSL 2 F := by
-  obtain ⟨a, ha, hasq⟩ := field_cond_of_four_le_card hF
+  obtain ⟨a, ha, hasq⟩ := exists_ne_zero_sq_ne_one hF
   have hP : Group.IsPerfect SL(2, F) := ⟨Matrix.SL2.commutator_eq_top ha hasq⟩
   have h2 : Group.IsPerfect (StatedSL 2 F) :=
     Group.IsPerfect.ofSurjective (f := (specialLinearGroupEquivStatedSL 2 F).toMonoidHom)
       (specialLinearGroupEquivStatedSL 2 F).surjective
   exact Subgroup.isPerfect_iff.1 h2
-
-theorem comm_mul_central_left {G : Type*} [Group G] {g h c : G} (hc : c ∈ center G) :
-    ⁅g * c, h⁆ = ⁅g, h⁆ := by
-  have hch : c * h * c⁻¹ = h := by
-    rw [mul_inv_eq_iff_eq_mul]
-    exact (Subgroup.mem_center_iff.1 hc h).symm
-  rw [commutatorElement_def, commutatorElement_def]
-  calc g * c * h * (g * c)⁻¹ * h⁻¹ = g * (c * h * c⁻¹) * g⁻¹ * h⁻¹ := by group
-    _ = g * h * g⁻¹ * h⁻¹ := by rw [hch]
-
-theorem comm_mul_central_right {G : Type*} [Group G] {g h c : G} (hc : c ∈ center G) :
-    ⁅g, h * c⁆ = ⁅g, h⁆ := by
-  have hcg : c * g⁻¹ * c⁻¹ = g⁻¹ := by
-    rw [mul_inv_eq_iff_eq_mul]
-    exact (Subgroup.mem_center_iff.1 hc g⁻¹).symm
-  rw [commutatorElement_def, commutatorElement_def]
-  calc g * (h * c) * g⁻¹ * (h * c)⁻¹ = g * h * (c * g⁻¹ * c⁻¹) * h⁻¹ := by group
-    _ = g * h * g⁻¹ * h⁻¹ := by rw [hcg]
 
 theorem statedSL_hq [Finite F] (hF : 4 ≤ Nat.card F) (T : Subgroup (GL (Fin 2) F))
     (hTS : T ≤ StatedSL 2 F) (hTn : ∀ s ∈ StatedSL 2 F, ∀ t ∈ T, s * t * s⁻¹ ∈ T) :
@@ -139,22 +116,12 @@ theorem statedSL_hq [Finite F] (hF : 4 ≤ Nat.card F) (T : Subgroup (GL (Fin 2)
       intro a _ a' _
       obtain ⟨t₁, ht₁, c₁, hc₁, rfl⟩ := key a
       obtain ⟨t₂, ht₂, c₂, hc₂, rfl⟩ := key a'
-      rw [comm_mul_central_left hc₁, comm_mul_central_right hc₂, commutatorElement_def]
+      rw [StandardType.TwoLocalAt.commutatorElement_mul_center_left hc₁, StandardType.TwoLocalAt.commutatorElement_mul_center_right hc₂, commutatorElement_def]
       exact T₀.mul_mem (T₀.mul_mem (T₀.mul_mem ht₁ ht₂) (T₀.inv_mem ht₁)) (T₀.inv_mem ht₂)
-    obtain ⟨a, ha, hasq⟩ := field_cond_of_four_le_card hF
+    obtain ⟨a, ha, hasq⟩ := exists_ne_zero_sq_ne_one hF
     have hperf : commutator SL(2, F) = ⊤ := Matrix.SL2.commutator_eq_top ha hasq
     have : b ∈ commutator SL(2, F) := by rw [hperf]; trivial
     exact hcomm this
-
-theorem card_statedSL2 [Finite F] :
-    Nat.card (StatedSL 2 F) = Nat.card F * (Nat.card F ^ 2 - 1) :=
-  CFSG.Open.StatedAPI.card_statedSL_two F
-
-theorem card_GL2 [Finite F] :
-    Nat.card (GL (Fin 2) F) = (Nat.card F ^ 2 - 1) * (Nat.card F ^ 2 - Nat.card F) := by
-  have := Fintype.ofFinite F
-  rw [Matrix.card_GL_field, Fin.prod_univ_two, Nat.card_eq_fintype_card (α := F)]
-  simp
 
 theorem statedSL_nonabelian : ∃ a ∈ StatedSL 2 F, ∃ b ∈ StatedSL 2 F, a * b ≠ b * a := by
   let A : SL(2, F) := ⟨!![1, 1; 0, 1], by simp [Matrix.det_fin_two_of]⟩
@@ -169,7 +136,7 @@ theorem statedSL_nonabelian : ∃ a ∈ StatedSL 2 F, ∃ b ∈ StatedSL 2 F, a 
 
 theorem statedSL_involution_central (h2 : (2 : F) ≠ 0) {t : GL (Fin 2) F}
     (ht : t ∈ StatedSL 2 F) (htt : t * t = 1) : ∀ s ∈ StatedSL 2 F, t * s = s * t := by
-  have hdet := (mem_statedSL_iff t).1 ht
+  have hdet := (ComponentClassification.AutL2Facts.mem_statedSL_iff t).1 ht
   have hm : (t : Matrix (Fin 2) (Fin 2) F) * t = 1 := by
     have := congrArg (fun x : GL (Fin 2) F => (x : Matrix (Fin 2) (Fin 2) F)) htt
     simpa using this
@@ -250,10 +217,6 @@ theorem nonabelian_comap (π : Γ →* Q) (hπ : Function.Surjective π) {M₀ :
   obtain ⟨b, rfl⟩ := hπ y
   exact ⟨a, hx, b, hy, fun hab => hxy (by rw [← map_mul, ← map_mul, hab])⟩
 
-theorem card_comap_mk (N : Subgroup Γ) [N.Normal] (M₀ : Subgroup (Γ ⧸ N)) :
-    Nat.card (M₀.comap (QuotientGroup.mk' N)) = Nat.card N * Nat.card M₀ :=
-  QuotientGroup.card_preimage_mk N (M₀ : Set (Γ ⧸ N))
-
 theorem exists_normal_model {E : Type} [Group E] {C K : Subgroup E} (hKC : K ≤ C)
     (Φ : ↥C ≃* Q) (hCK : ∀ c ∈ C, ∀ k ∈ K, c * k * c⁻¹ ∈ K) :
     ∃ M₀ : Subgroup Q, M₀.Normal ∧ Nonempty (↥K ≃* ↥M₀) := by
@@ -298,7 +261,7 @@ theorem inf_eq_bot_of_card (hF : 4 ≤ Nat.card F) (N : Subgroup (GL (Fin 2) F))
   · exfalso
     have hle : StatedSL 2 F ≤ N := by rw [← heq]; exact inf_le_left
     have h1 := Subgroup.card_le_of_le hle
-    rw [card_statedSL2] at h1
+    rw [ng_card_statedSL] at h1
     have h16 : 16 ≤ Nat.card F ^ 2 := by nlinarith [hF]
     have h4 : 4 * 15 ≤ Nat.card F * (Nat.card F ^ 2 - 1) :=
       Nat.mul_le_mul hF (by omega)
@@ -313,7 +276,7 @@ theorem card_le_of_nonabelian (hF : 4 ≤ Nat.card F) (N : Subgroup (GL (Fin 2) 
     CFSG.GH74.GLS.Stage4.Rest.nonabelian_normal_contains (StatedSL 2 F) (statedSL_perfect hF)
       (fun T hTS hTn => statedSL_hq hF T hTS hTn) centralizes_of_commute_statedSL _ hMnc
   have h := Subgroup.card_le_of_le hS
-  rwa [card_comap_mk, card_statedSL2] at h
+  rwa [HardMathSupport.Timmesfeld.Balance.Alt.card_comap_mk, ng_card_statedSL] at h
 
 theorem card_eq_of_perfect (hF : 4 ≤ Nat.card F) (N : Subgroup (GL (Fin 2) F)) [N.Normal]
     (hN : Nat.card N = 1 ∨ Nat.card N = 3)
@@ -332,7 +295,7 @@ theorem card_eq_of_perfect (hF : 4 ≤ Nat.card F) (N : Subgroup (GL (Fin 2) F))
     (inf_eq_bot_of_card hF N hN) commutator_mem_statedSL (statedSL_perfect hF)
     (fun T hTS hTn => statedSL_hq hF T hTS hTn) centralizes_of_commute_statedSL
     (M₀.comap (QuotientGroup.mk' N)) hNM hMperf hMnc
-  rw [card_comap_mk, card_statedSL2] at hcard
+  rw [HardMathSupport.Timmesfeld.Balance.Alt.card_comap_mk, ng_card_statedSL] at hcard
   have hNpos : 0 < Nat.card N := Nat.card_pos
   rw [mul_comm (Nat.card F * _)] at hcard
   exact (Nat.eq_of_mul_eq_mul_left hNpos hcard)
@@ -340,15 +303,6 @@ theorem card_eq_of_perfect (hF : 4 ≤ Nat.card F) (N : Subgroup (GL (Fin 2) F))
 end Layer
 
 section KSide
-
-theorem two_ne_zero_of_odd_card {F₂ : Type} [Field F₂] [Finite F₂] (hodd : Odd (Nat.card F₂)) :
-    (2 : F₂) ≠ 0 := by
-  refine Ring.two_ne_zero fun h => ?_
-  have := Fintype.ofFinite F₂
-  have h1 : Fintype.card F₂ % 2 = 0 := FiniteField.even_card_of_char_two h
-  rw [← Nat.card_eq_fintype_card] at h1
-  have := Nat.odd_iff.mp hodd
-  omega
 
 theorem le_centralizer_of_involution {E : Type} [Group E] {K : Subgroup E} {F₂ : Type} [Field F₂]
     (h2 : (2 : F₂) ≠ 0) (e : ↥K ≃* StatedSL 2 F₂) {z : E} (hzK : z ∈ K) (hz : orderOf z = 2) :
@@ -386,22 +340,6 @@ end KSide
 
 section Arith
 
-theorem sl2_card_strictMono {a b : ℕ} (ha : 1 ≤ a) (hab : a < b) :
-    a * (a ^ 2 - 1) < b * (b ^ 2 - 1) := by
-  have h1 : a ^ 2 - 1 < b ^ 2 - 1 := by
-    have : a ^ 2 < b ^ 2 := Nat.pow_lt_pow_left hab (by norm_num)
-    have : 1 ≤ a ^ 2 := Nat.one_le_pow _ _ ha
-    omega
-  calc a * (a ^ 2 - 1) ≤ b * (a ^ 2 - 1) := Nat.mul_le_mul_right _ hab.le
-    _ < b * (b ^ 2 - 1) := Nat.mul_lt_mul_of_pos_left h1 (by omega)
-
-theorem eq_of_sl2_card_eq {a b : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b)
-    (h : a * (a ^ 2 - 1) = b * (b ^ 2 - 1)) : a = b := by
-  by_contra hne
-  rcases Nat.lt_or_gt_of_ne hne with hlt | hlt
-  · exact absurd h (sl2_card_strictMono ha hlt).ne
-  · exact absurd h.symm (sl2_card_strictMono hb hlt).ne
-
 end Arith
 
 end CFSG.GH74.GLS.Stage4.Rest.FieldL3
@@ -424,13 +362,13 @@ theorem field_eq_of_component_L3 {E : Type} [Group E] [Finite E] {p' f p n : ℕ
     rw [hFcard]; exact (hp'.eq_two_or_odd'.resolve_left hp'2).pow
   have hodd₂ : Odd (Nat.card F₂) := by
     rw [hF₂card']; exact (hp.eq_two_or_odd'.resolve_left hp2).pow
-  have h2 : (2 : F₂) ≠ 0 := two_ne_zero_of_odd_card hodd₂
+  have h2 : (2 : F₂) ≠ 0 := two_ne_zero_of_odd_card' hodd₂
   have hKC : K ≤ Subgroup.centralizer {z} := le_centralizer_of_involution h2 e hzK hz
   obtain ⟨M₀, hM₀n, ⟨eM⟩⟩ := exists_normal_model hKC Φ
     (fun c hc k hk => hCK c (Subgroup.mem_centralizer_singleton_iff.1 hc) k hk)
   let eMS : ↥M₀ ≃* StatedSL 2 F₂ := eM.symm.trans e
   have hMcard : Nat.card M₀ = Nat.card F₂ * (Nat.card F₂ ^ 2 - 1) := by
-    rw [Nat.card_congr eMS.toEquiv, card_statedSL2]
+    rw [Nat.card_congr eMS.toEquiv, ng_card_statedSL]
   have hnc : ∃ x ∈ M₀, ∃ y ∈ M₀, x * y ≠ y * x := nonabelian_of_equiv eMS
   have hF2 : 2 ≤ Nat.card F := Finite.one_lt_card
   have hq2 : 3 ≤ Nat.card F₂ := by rw [hF₂card']; exact h3
@@ -438,7 +376,7 @@ theorem field_eq_of_component_L3 {E : Type} [Group E] [Finite E] {p' f p n : ℕ
   obtain ⟨k, hk⟩ := hodd
   by_cases hF3 : Nat.card F = 3
   ·
-    have hΓ : Nat.card (GL (Fin 2) F) = 48 := by rw [card_GL2, hF3]; norm_num
+    have hΓ : Nat.card (GL (Fin 2) F) = 48 := by rw [card_GL_two, hF3]; norm_num
     have hQ : Nat.card (GL (Fin 2) F ⧸ N) ≤ 48 := by
       have := Subgroup.card_quotient_dvd_card N
       rw [hΓ] at this
@@ -474,6 +412,6 @@ theorem field_eq_of_component_L3 {E : Type} [Group E] [Finite E] {p' f p n : ℕ
         exact Subgroup.isPerfect_iff.1 this
       have hcard := card_eq_of_perfect hF4 N hN M₀ hperf hnc
       rw [hMcard] at hcard
-      exact (eq_of_sl2_card_eq (by omega) (by omega) hcard).symm
+      exact (eq_of_mul_sq_sub_one_eq (by omega) (by omega) hcard).symm
 
 end CFSG.GH74.GLS.Stage4.Rest

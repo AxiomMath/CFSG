@@ -2,25 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.SquareCase
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.LinearSetup
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
 namespace CFSG.ProperTwoGeneratedCore.Lemma37
 
 open CFSG.Open CFSG.ProperTwoGeneratedCore.Assembly
-
-theorem exists_conj_mem_sylow_of_pow {X : Type*} [Group X] [Finite X] (T : Sylow 2 X) {x : X}
-    {n : ℕ} (hx : x ^ 2 ^ n = 1) : ∃ g : X, g * x * g⁻¹ ∈ (T : Subgroup X) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one hx)
-  have hP : IsPGroup 2 (Subgroup.zpowers x) := IsPGroup.of_card (n := k)
-    (by rw [Nat.card_zpowers, hk])
-  obtain ⟨Q, hQ⟩ := hP.exists_le_sylow
-  obtain ⟨g, rfl⟩ := MulAction.exists_smul_eq X T Q
-  refine ⟨g⁻¹, ?_⟩
-  have h := hQ (Subgroup.mem_zpowers x)
-  rw [Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem] at h
-  simpa [MulAut.smul_def, mul_assoc] using h
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -131,7 +119,7 @@ theorem exists_root : ∃ k ∈ escapingSylowImage S z,
 theorem exists_involution_mem_sylow : ∃ x ∈ J, orderOf x = 2 ∧ x ≠ escapingBar z ∧
     x ∈ escapingSylowImage S z := by
   obtain ⟨x, hxJ, hx, hne⟩ := hs.involution
-  obtain ⟨g, hg⟩ := exists_conj_mem_sylow_of_pow (sylowBarSylow hs.central) (n := 1)
+  obtain ⟨g, hg⟩ := exists_conj_mem_of_pow (sylowBarSylow hs.central) (n := 1)
     (x := x) (by rw [pow_one]; have h := pow_orderOf_eq_one x; rwa [hx] at h)
   rw [coe_sylowBarSylow, sylowBar_range] at hg
   refine ⟨g * x * g⁻¹, Subgroup.Normal.conj_mem (H := J) (self := hs.normal) x hxJ g, ?_, fun h => hne ?_, hg⟩

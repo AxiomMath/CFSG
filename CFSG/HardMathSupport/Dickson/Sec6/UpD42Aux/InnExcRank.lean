@@ -25,13 +25,13 @@ open CFSG.Open CFSG.Blueprint CFSG.Assembly.LowTwoRank CFSG.ComponentClassificat
 theorem exists_elemAbelian_81_of_isD42 {G : Type} [Group G] (h : IsCatalogLieIso G IsD42Index) :
     ∃ E : Subgroup G, CFSG.Assembly.IsElemAbelian 3 E ∧ Nat.card E = 81 := by
   obtain ⟨-, K₀, _, _, hK₀, ⟨e⟩⟩ :=
-    CFSG.GH74.statedClassicalModel_of_lieModel (by decide) (lieModel_of_isD42 h)
+    LieModel.statedClassicalModel_of_ne_zero (by decide) (lieModel_of_isD42 h)
   obtain ⟨e'⟩ := CFSG.LocalAnalysis.GLTheoremA.D4XF.equiv_projOmegaPlus_of_statedProj
     (by rw [hK₀]; norm_num) e
   obtain ⟨D, hD, hDc⟩ :=
     CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIV.exists_e81_of_three_lt_pRank
       CFSG.RankThree.PartTwo.Sec4.Census.three_lt_pRank_omegaPlus
-  refine ⟨D.map e'.symm.toMonoidHom, isElemAbelian_map_up34 _ e'.symm.injective hD, ?_⟩
+  refine ⟨D.map e'.symm.toMonoidHom, LocalAnalysis.UniquenessCase.UC22.uc22p20d_isElemAbelian_map _ e'.symm.injective hD, ?_⟩
   rw [Subgroup.card_map_of_injective e'.symm.injective, hDc]
 
 theorem UpD42Pumpup.exists_elemAbelian_81_fixed {S : Type} [Group S] [Finite S] {α : MulAut S}
@@ -47,7 +47,7 @@ theorem UpD42Pumpup.exists_elemAbelian_81_fixed {S : Type} [Group S] [Finite S] 
     (GLAPPrimeCore 3 ↥I) hN3 hEb
   have hinj := Subgroup.inclusion_injective hI.1
   refine ⟨P.map (Subgroup.inclusion hI.1),
-    isElemAbelian_map_up34 _ hinj hP, ?_⟩
+    LocalAnalysis.UniquenessCase.UC22.uc22p20d_isElemAbelian_map _ hinj hP, ?_⟩
   rw [Subgroup.card_map_of_injective hinj, hPcard, hEb81]
 
 theorem UpD42Pumpup.exists_elemAbelian_81 {S : Type} [Group S] [Finite S] {α : MulAut S}
@@ -55,7 +55,7 @@ theorem UpD42Pumpup.exists_elemAbelian_81 {S : Type} [Group S] [Finite S] {α : 
     ∃ E : Subgroup S, CFSG.Assembly.IsElemAbelian 3 E ∧ Nat.card E = 81 := by
   obtain ⟨E, hE, hc⟩ := h.exists_elemAbelian_81_fixed
   refine ⟨E.map (fixSubgroup α).subtype,
-    isElemAbelian_map_up34 _ (Subgroup.subtype_injective _) hE, ?_⟩
+    LocalAnalysis.UniquenessCase.UC22.uc22p20d_isElemAbelian_map _ (Subgroup.subtype_injective _) hE, ?_⟩
   rw [Subgroup.card_map_of_injective (Subgroup.subtype_injective _), hc]
 
 theorem UpD42Pumpup.card_dvd {S : Type} [Group S] [Finite S] {α : MulAut S}
@@ -133,7 +133,7 @@ theorem upD42Chev2Inn_tits : UpD42Chev2Inn FamTits := by
   cases d with
   | tits =>
     have hadm : StatedLieAdmissible .Tits 0 2 1 := ⟨Nat.prime_two, le_rfl, rfl, rfl, rfl⟩
-    have hm := blueprintLieModel_tits hv e
+    have hm := LieType.Steinberg.CentralExt.GriessExceptional.lieModel_of_tits hv e
     obtain ⟨-, hord, -⟩ := CFSG.ComponentClassification.CatLeafProof.lieOrderFormulasInput S
       .Tits 0 2 1 hadm hm
     have h7 : 7 ∣ Nat.card S := (by norm_num : 7 ∣ 174182400).trans hx.card_dvd

@@ -40,34 +40,6 @@ section Helpers
 
 variable {G : Type*} [Group G]
 
-theorem isQuasisimple_of_simple_nonabelian [IsSimpleGroup G] (hn : ¬ ∀ x y : G, x * y = y * x) :
-    CFSG.IsQuasisimple G := by
-  have hperf : Group.IsPerfect G := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator G) with h | h
-    · exfalso
-      apply hn
-      intro x y
-      have : ⁅x, y⁆ ∈ commutator G := Subgroup.commutator_mem_commutator trivial trivial
-      rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at this
-      exact this
-    · exact ⟨h⟩
-  have hcenter : Subgroup.center G = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center G) with h | h
-    · exact h
-    · exfalso
-      apply hn
-      intro x y
-      exact (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top y)) x
-  let e : G ⧸ Subgroup.center G ≃* G :=
-    (QuotientGroup.quotientMulEquivOfEq hcenter).trans QuotientGroup.quotientBot
-  refine ⟨hperf, MulEquiv.isSimpleGroup e, ?_⟩
-  by_contra hcon
-  push Not at hcon
-  apply hn
-  intro x y
-  have := hcon (e.symm x) (e.symm y)
-  simpa using congrArg e this
-
 end Helpers
 
 section Quasisimple
@@ -203,13 +175,13 @@ theorem orthogonal_regular_space_coverage (Q : QuadraticForm K W)
               hidx, hnorm, hodd⟩ := even_minus_four_actual_derived_extraction Q hQ (by omega) hts
             have := hsimple
             exact derivedCoverage_of_quasisimple Q ρ.range
-              (by rintro _ ⟨g, rfl⟩; exact hmem g) (isQuasisimple_of_simple_nonabelian hnonab)
+              (by rintro _ ⟨g, rfl⟩; exact hmem g) (HardMathSupport.Timmesfeld.CrossChar.isQuasisimple_of_simple_nonabelian hnonab)
               hcomm hodd
           · obtain ⟨E, _, _, D, ψ, ρ, hψ, hρψ, hinj, hmem, hcomm, hsimple, hperf, hnonab, hcard,
               hidx, hnorm, hodd⟩ := even_minus_six_actual_derived_extraction Q hQ (by omega) hts
             have := hsimple
             exact derivedCoverage_of_quasisimple Q ρ.range
-              (by rintro _ ⟨g, rfl⟩; exact hmem g) (isQuasisimple_of_simple_nonabelian hnonab)
+              (by rintro _ ⟨g, rfl⟩; exact hmem g) (HardMathSupport.Timmesfeld.CrossChar.isQuasisimple_of_simple_nonabelian hnonab)
               hcomm hodd
     ·
       have hdim6 : finrank K W ≤ 6 :=

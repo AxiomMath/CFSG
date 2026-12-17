@@ -1,30 +1,13 @@
 module
 
 public import CFSG.Open.FusionDefs
+import CFSG.Mathlib.Algebra.Group.Pointwise.Set.Card
 
 public section
 
 namespace CFSG.Quasithin.Loc442
 
 open MulAction CFSG.Open
-
-theorem free_card_dvd {Q α : Type*} [Group Q] [Finite Q] [MulAction Q α] [Finite α]
-    (h : ∀ g : Q, g ≠ 1 → ∀ a : α, g • a ≠ a) : Nat.card Q ∣ Nat.card α := by
-  classical
-  have := Fintype.ofFinite Q
-  have := Fintype.ofFinite α
-  have hb := MulAction.sum_card_fixedBy_eq_card_orbits_mul_card_group Q α
-  have hs : ∑ g : Q, Fintype.card (MulAction.fixedBy α g) = Fintype.card α := by
-    rw [Finset.sum_eq_single (1 : Q)]
-    · rw [Fintype.card_eq_nat_card, Fintype.card_eq_nat_card]
-      simp [fixedBy_one_eq_univ]
-    · intro g _ hg
-      rw [Fintype.card_eq_zero_iff]
-      exact ⟨fun ⟨a, ha⟩ => h g hg a ha⟩
-    · simp
-  rw [hs] at hb
-  rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
-  exact ⟨_, by rw [hb, mul_comm]⟩
 
 section Group8
 
@@ -72,10 +55,6 @@ variable {K : Type*} [Group K] {X L : Subgroup K}
 
 @[expose] def deltaSet (X L : Subgroup K) : Set (K ⧸ X) :=
   {c | ∃ l ∈ L, l ∉ X ∧ c = (l : K ⧸ X)}
-
-theorem mk_eq_one_iff (l : K) : ((l : K ⧸ X) = ((1 : K) : K ⧸ X)) ↔ l ∈ X := by
-  rw [QuotientGroup.eq]
-  simp
 
 theorem smul_ne_of_stronglyEmbedded [L.Normal]
     (hSE : fusionStronglyEmbedded ((X ⊓ L).subgroupOf L)) {w : K} (hwL : w ∈ L) (hwX : w ∈ X)

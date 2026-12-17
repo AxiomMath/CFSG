@@ -3,6 +3,7 @@ module
 public import CFSG.Permutation.FiveTransitive.Degree18Centralizer
 public import CFSG.Permutation.FiveTransitive.Degree15FourTuples
 public import CFSG.Permutation.FiveTransitive.Degree18SylowSevenCard
+import Mathlib.Data.Fintype.CardEmbedding
 
 public section
 
@@ -116,10 +117,10 @@ private theorem nonidentity_sylowSeven_fixed_points_of_card_seven
   have hsum := g.sum_cycleType
   rw [hm, Multiset.sum_replicate, nsmul_eq_mul,
     Nat.cast_id, hgorder] at hsum
-  have hsupportLe : g.support.card ≤ 18 := by
+  have hsupportLe : g.supportFinset.card ≤ 18 := by
     calc
-      g.support.card ≤ Fintype.card X :=
-        Finset.card_le_univ g.support
+      g.supportFinset.card ≤ Fintype.card X :=
+        Finset.card_le_univ g.supportFinset
       _ = 18 := hcard
   have hmTwo : m + 1 = 2 := by
     have hmLe : m + 1 ≤ 2 := by
@@ -128,16 +129,16 @@ private theorem nonidentity_sylowSeven_fixed_points_of_card_seven
     · have hgcycle : g.IsCycle := by
         rw [← Equiv.Perm.card_cycleType_eq_one, hm, hmOne]
         simp
-      have hgsupport : g.support.card = 7 := by
+      have hgsupport : g.supportFinset.card = 7 := by
         omega
       exact (hnotAlt
         (alternatingGroup_le_of_sevenCycle
           X P hcard h5 (u : P).prop hgcycle hgsupport)).elim
     · exact hmTwo
-  have hgsupport : g.support.card = 14 := by
+  have hgsupport : g.supportFinset.card = 14 := by
     omega
   rw [Degree15.card_fixedBy_subgroup_perm, hcard]
-  change 18 - g.support.card = 4
+  change 18 - g.supportFinset.card = 4
   rw [hgsupport]
 
 theorem alternatingGroup_le_of_five_transitive_of_card_eq_eighteen

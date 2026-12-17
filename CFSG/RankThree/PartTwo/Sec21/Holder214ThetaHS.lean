@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.Holder214ThetaA8
 public import CFSG.RankThree.Native.HSMcLAut
 public import Certificates.Certificate799102
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -51,22 +53,6 @@ theorem map_centralizer_of_injective {f : G →* G'} (hf : Function.Injective f)
     refine ⟨y, Subgroup.mem_centralizer_iff.mpr fun u hu => hf ?_, rfl⟩
     rw [map_mul, map_mul]
     exact Subgroup.mem_centralizer_iff.mp hxC (f u) ⟨u, hu, rfl⟩
-
-theorem map_conj_eq_self_of_mem {H : Subgroup G} {g : G} (hg : g ∈ H) :
-    H.map (MulAut.conj g).toMonoidHom = H := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact H.mul_mem (H.mul_mem hg hy) (H.inv_mem hg)
-  · intro hx
-    refine ⟨g⁻¹ * x * g, H.mul_mem (H.mul_mem (H.inv_mem hg) hx) hg, ?_⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    group
-
-theorem commutator_self_le (H : Subgroup G) : ⁅H, H⁆ ≤ H :=
-  Subgroup.commutator_le.mpr fun x hx y hy => by
-    rw [commutatorElement_def]
-    exact H.mul_mem (H.mul_mem (H.mul_mem hx hy) (H.inv_mem hx)) (H.inv_mem hy)
 
 theorem eq_bot_of_commCheck {D Q : Subgroup G} {c c' : G} (hc : c ∈ D) (hc' : c' ∈ D)
     (hQD : Q ≤ D) (hDN : D ≤ Subgroup.normalizer (Q : Set G)) (hpow : ∀ q ∈ Q, q ^ 512 = 1)
@@ -426,7 +412,7 @@ theorem f3At_hs {E U : Subgroup (Perm (Fin 100))} (hEP : E ≤ hs100P) (hE : Nat
   have hgc : ∀ c ∈ hsE0, MulAut.conj g c ∈ E := fun c hc => hg ▸ ⟨c, hc, rfl⟩
   have hF := (f3At_hs_e0 (U := U.comap (MulAut.conj g).toMonoidHom) ?_ ?_ ?_ ?_).map
     (MulAut.conj g)
-  · rwa [map_conj_eq_self_of_mem hgP, hg, map_centralizer_equiv, hU'm] at hF
+  · rwa [map_conj_self_of_mem hgP, hg, map_centralizer_of_equiv, hU'm] at hF
   · intro x hx
     have hxR : MulAut.conj g x ∈ hs100R := hUR hx
     have hgR := hs100P_le_R hgP

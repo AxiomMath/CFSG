@@ -4,6 +4,12 @@ public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps6L2Transport
 public import CFSG.Quasithin.Background.AutOnBasics
 public import CFSG.GroupTheory.ConjKerCenter
 public import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -182,35 +188,6 @@ private theorem QE_mul_self (htt : t * t = 1) (huu : u * u = 1)
     (htu : t * u = u * t) {e : P} (he : e ∈ QE t u) : e * e = 1 :=
   (QE_elemAbelian htt huu htu).mul_self_eq_one he
 
-private theorem inf_centralizer_eq_bot (hZ : center ↥L = ⊥) :
-    L ⊓ Subgroup.centralizer (L : Set P) = ⊥ := by
-  have hcent : (Subgroup.centralizer (L : Set P)).subgroupOf L = Subgroup.center ↥L := by
-    ext x
-    rw [Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_iff, Subgroup.mem_center_iff]
-    constructor
-    · intro h y
-      exact Subtype.ext (h (y : P) y.2)
-    · intro h l hl
-      exact congrArg Subtype.val (h ⟨l, hl⟩)
-  rw [Subgroup.eq_bot_iff_forall]
-  intro x hx
-  have hxcenter : (⟨x, hx.1⟩ : ↥L) ∈ Subgroup.center ↥L := by
-    rw [← hcent]
-    exact hx.2
-  rw [hZ] at hxcenter
-  exact congrArg Subtype.val (Subgroup.mem_bot.mp hxcenter)
-
-private theorem conj_mem_L {g l : P} (hg : g ∈ normalizer (L : Set P)) (hl : l ∈ L) :
-    g * l * g⁻¹ ∈ L :=
-  (Subgroup.mem_normalizer_iff.mp hg l).mp hl
-
-private theorem commutator_mem_L_of_normalizer {a g : P} (ha : a ∈ L)
-    (hg : g ∈ normalizer (L : Set P)) : ⁅a, g⁆ ∈ L := by
-  have hconj : g * a⁻¹ * g⁻¹ ∈ L :=
-    (Subgroup.mem_normalizer_iff.mp hg a⁻¹).mp (L.inv_mem ha)
-  rw [commutatorElement_def]
-  simpa only [mul_assoc] using L.mul_mem ha hconj
-
 private theorem exists_mul_QE_L (htN : t ∈ normalizer (L : Set P))
     (huN : u ∈ normalizer (L : Set P)) {x : P} (hx : x ∈ QG L t u) :
     ∃ e ∈ QE t u, ∃ l ∈ L, e * l = x := by
@@ -243,21 +220,21 @@ private theorem commutator_mem_L (htN : t ∈ normalizer (L : Set P))
   have hecomm : ⁅e₁, e₂⁆ = 1 :=
     commutatorElement_eq_one_iff_mul_comm.mpr (QE_comm htu e₁ he₁ e₂ he₂)
   rw [hecomm, one_mul]
-  have h1 : ⁅l₁, e₂⁆ ∈ L := commutator_mem_L_of_normalizer hl₁ he₂N
+  have h1 : ⁅l₁, e₂⁆ ∈ L := commutator_mem_of_left hl₁ he₂N
   have h2 : e₂ * ⁅l₁, l₂⁆ * e₂⁻¹ ∈ L :=
-    conj_mem_L he₂N
+    uq_conj_mem he₂N
       (Subgroup.commutator_le_self L (Subgroup.commutator_mem_commutator hl₁ hl₂))
   have hinner1 : ⁅l₁, e₂⁆ * e₂ * ⁅l₁, l₂⁆ * e₂⁻¹ ∈ L := by
     simpa only [mul_assoc] using L.mul_mem h1 h2
   have h3' : ⁅l₂, e₁⁆ ∈ L :=
-    commutator_mem_L_of_normalizer (a := l₂) (g := e₁) hl₂ he₁N
+    commutator_mem_of_left (x := l₂) (y := e₁) hl₂ he₁N
   have h3 : ⁅e₁, l₂⁆ ∈ L := by
     rw [← commutatorElement_inv]
     exact L.inv_mem h3'
-  have hinner2 : e₂ * ⁅e₁, l₂⁆ * e₂⁻¹ ∈ L := conj_mem_L he₂N h3
-  simpa only [mul_assoc] using L.mul_mem (conj_mem_L he₁N hinner1) hinner2
+  have hinner2 : e₂ * ⁅e₁, l₂⁆ * e₂⁻¹ ∈ L := uq_conj_mem he₂N h3
+  simpa only [mul_assoc] using L.mul_mem (uq_conj_mem he₁N hinner1) hinner2
 
-private theorem conjAct_mk_eq_conj {l : P} (hl : l ∈ L) :
+public theorem conjAct_mk_eq_conj {l : P} (hl : l ∈ L) :
     conjAct L ⟨l, Subgroup.le_normalizer hl⟩ =
       (MulAut.conj : ↥L →* MulAut ↥L) ⟨l, hl⟩ := by
   ext v
@@ -266,7 +243,7 @@ private theorem conjAct_mk_eq_conj {l : P} (hl : l ∈ L) :
 
 private theorem conj_injective (hZ : center ↥L = ⊥) :
     Function.Injective (MulAut.conj : ↥L →* MulAut ↥L) := by
-  rw [← MonoidHom.ker_eq_bot_iff, CFSG.GroupTheory.ker_conj_eq_center, hZ]
+  rw [← MonoidHom.ker_eq_bot_iff, UniquenessCase.PartOne.Section8.ker_conj, hZ]
 
 private theorem map_subgroupOf_liftAlpha_eq_range
     (hGN : QG L t u ≤ normalizer (L : Set P)) :
@@ -290,21 +267,6 @@ private theorem map_subgroupOf_liftAlpha_eq_range
         ⟨(l : P), Subgroup.le_normalizer l.2⟩ from Subtype.ext rfl]
     exact conjAct_mk_eq_conj l.2
 
-private theorem subgroupOf_closure_eq {B : Subgroup P} {S : Set P} (hS : S ⊆ B) :
-    (Subgroup.closure S).subgroupOf B =
-      Subgroup.closure ((Subtype.val) ⁻¹' S : Set ↥B) := by
-  apply Subgroup.map_injective (Subgroup.subtype_injective B)
-  rw [Subgroup.map_subgroupOf_eq_of_le ((Subgroup.closure_le B).mpr hS),
-    MonoidHom.map_closure]
-  have himg : (⇑B.subtype : ↥B → P) '' ((Subtype.val) ⁻¹' S : Set ↥B) = S := by
-    ext y
-    constructor
-    · rintro ⟨x, hx, rfl⟩
-      exact hx
-    · intro hy
-      exact ⟨⟨y, hS hy⟩, hy, rfl⟩
-  rw [himg]
-
 private theorem map_QE_eq_closure (htN : t ∈ normalizer (L : Set P))
     (huN : u ∈ normalizer (L : Set P)) (hGN : QG L t u ≤ normalizer (L : Set P)) :
     ((QE t u).subgroupOf (QG L t u)).map (liftAlpha hGN) = QEbar L t u htN huN := by
@@ -314,7 +276,7 @@ private theorem map_QE_eq_closure (htN : t ∈ normalizer (L : Set P))
   let uG : ↥(QG L t u) := ⟨u, QE_le_QG huQE⟩
   have hsub : (QE t u).subgroupOf (QG L t u) =
       Subgroup.closure ((Subtype.val) ⁻¹' ({t, u} : Set P) : Set ↥(QG L t u)) :=
-    subgroupOf_closure_eq (B := QG L t u) (S := ({t, u} : Set P)) (by
+    StandardType.FrameRoute.FS81.subgroupOf_closure_eq (H := QG L t u) (S := ({t, u} : Set P)) (by
       intro x hx
       rcases hx with rfl | rfl
       · exact QE_le_QG htQE
@@ -400,7 +362,7 @@ private theorem commute_of_commute_images (htN : t ∈ normalizer (L : Set P))
     have := commutator_mem_L (L := L) (t := t) (u := u) htN huN htu hx (QE_le_QG ha)
     simpa [commutatorElement_def] using this
   have hzbot : ⁅x, a⁆ ∈ (⊥ : Subgroup P) := by
-    rw [← inf_centralizer_eq_bot hZ]
+    rw [← inf_centralizer_eq_bot_of_center_eq_bot hZ]
     exact ⟨hzL, hzC⟩
   exact commutatorElement_eq_one_iff_mul_comm.mp (Subgroup.mem_bot.mp hzbot)
 
@@ -449,7 +411,7 @@ private theorem centralizes_G_of_mem_QN (htN : t ∈ normalizer (L : Set P))
     have := commutator_mem_L (L := L) (t := t) (u := u) htN huN htu hnG hx
     simpa [commutatorElement_def] using this
   have hbot : ⁅n, x⁆ ∈ (⊥ : Subgroup P) := by
-    rw [← inf_centralizer_eq_bot hZ]
+    rw [← inf_centralizer_eq_bot_of_center_eq_bot hZ]
     exact ⟨hcommL, hcommC⟩
   exact commutatorElement_eq_one_iff_mul_comm.mp (Subgroup.mem_bot.mp hbot)
 
@@ -460,7 +422,7 @@ private theorem sq_one_QN (htN : t ∈ normalizer (L : Set P))
   obtain ⟨e, he, l, hl, rfl⟩ := exists_mul_QE_L htN huN hn.1
   have hnC : e * l ∈ Subgroup.centralizer (L : Set P) := hn.2
   have he2 : e * e = 1 := QE_mul_self htt huu htu he
-  have hconj : e * l * e⁻¹ ∈ L := conj_mem_L (QE_le_normalizer htN huN he) hl
+  have hconj : e * l * e⁻¹ ∈ L := uq_conj_mem (QE_le_normalizer htN huN he) hl
   have hsqL : (e * l) * (e * l) ∈ L := by
     have hcalc : (e * l) * (e * l) = (e * l * e⁻¹) * l := by
       calc (e * l) * (e * l) = (e * l * e⁻¹) * (e * e) * l := by group
@@ -470,7 +432,7 @@ private theorem sq_one_QN (htN : t ∈ normalizer (L : Set P))
   have hsqC : (e * l) * (e * l) ∈ Subgroup.centralizer (L : Set P) :=
     (Subgroup.centralizer (L : Set P)).mul_mem hnC hnC
   have hbot : (e * l) * (e * l) ∈ (⊥ : Subgroup P) := by
-    rw [← inf_centralizer_eq_bot hZ]
+    rw [← inf_centralizer_eq_bot_of_center_eq_bot hZ]
     exact ⟨hsqL, hsqC⟩
   exact Subgroup.mem_bot.mp hbot
 
@@ -587,11 +549,6 @@ private theorem map_subgroupOf_map_conj {H : Subgroup P} (hH : H ≤ L) {g : P}
     · rw [subgroupOf_map_conj hH hg]
       exact Subgroup.mem_map.mpr ⟨y, hy, rfl⟩
     · exact (conjAct_mulAut_conj hg y).symm.trans hzw
-
-private theorem subgroupOf_map_subtype' (C : Subgroup ↥L) :
-    (C.map L.subtype).subgroupOf L = C := by
-  change Subgroup.comap L.subtype (Subgroup.map L.subtype C) = C
-  exact Subgroup.comap_map_eq_self_of_injective L.subtype_injective C
 
 end LiftingAux
 
@@ -721,8 +678,8 @@ theorem exists_of_l2CaseIII_conjAct {L : Subgroup P} (_hL : IsSimpleGroup ↥L)
   have hC₀map : C₀.map (MulAut.conj : ↥L →* MulAut ↥L) =
       Ubar ⊓ Subgroup.centralizer ({conjAct L ⟨u, huN⟩} : Set (MulAut ↥L)) :=
     Subgroup.map_comap_eq_self (inf_le_left.trans hUbar_le)
-  have hUsub : U.subgroupOf L = C := subgroupOf_map_subtype' C
-  have hU₀sub : U₀.subgroupOf L = C₀ := subgroupOf_map_subtype' C₀
+  have hUsub : U.subgroupOf L = C := map_subtype_subgroupOf_eq C
+  have hU₀sub : U₀.subgroupOf L = C₀ := map_subtype_subgroupOf_eq C₀
   have hUleL : U ≤ L := Subgroup.map_subtype_le C
   have hU₀leU : U₀ ≤ U := Subgroup.map_mono (Subgroup.comap_mono inf_le_left)
   have hCne : C ≠ ⊥ := by
@@ -936,11 +893,11 @@ theorem exists_of_l2CaseIII_conjAct {L : Subgroup P} (_hL : IsSimpleGroup ↥L)
       have hXleL : X ≤ L := by
         intro z hz
         obtain ⟨h, hh, rfl⟩ := Subgroup.mem_map.mp hz
-        exact conj_mem_L (Subgroup.le_normalizer s₁.2) (hHL hh)
+        exact uq_conj_mem (Subgroup.le_normalizer s₁.2) (hHL hh)
       have hYleL : Y ≤ L := by
         intro z hz
         obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.mp hz
-        exact conj_mem_L huN (hXleL hx)
+        exact uq_conj_mem huN (hXleL hx)
       have hXbar : (X.subgroupOf L).map (MulAut.conj : ↥L →* MulAut ↥L) =
           Hbar.map (MulAut.conj (MulAut.conj s₁)).toMonoidHom := by
         have h := map_subgroupOf_map_conj (H := H) hHL (Subgroup.le_normalizer s₁.2)

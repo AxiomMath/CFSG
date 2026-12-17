@@ -72,7 +72,7 @@ theorem commutator_uGrp_eq_unitarySU {p f : ℕ} {E : Type} [Field E] [Finite E]
       rw [mem_uGrp, Matrix.mul_one] at hm
       exact hm
   · have e : ⁅unitarySU p f E n, unitarySU p f E n⁆ = unitarySU p f E n :=
-      PSL.commutator_eq_self_of_isQuasisimple hqs
+      HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hqs
     rw [← e]
     exact commutator_mono hle hle
 
@@ -101,7 +101,7 @@ theorem compData_unit (hK : ringChar K ≠ 2) {c : K} (hc : ¬ IsSquare c) {p f 
   have hq : p ^ f ≠ 2 := by
     rw [← hKc]
     intro h2
-    have := CatalogueBLinearHigherB.odd_card_of_ringChar_ne_two K hK
+    have := Semidihedral.ProjectiveSL2Cover.odd_card_of_odd_characteristic K hK
     rw [h2] at this
     exact (by decide : ¬ Odd 2) this
   rw [hZ, commutator_uGrp_eq_unitarySU h hn hq]

@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.E27.FixG2Model
 public import CFSG.RankThree.PartTwo.Sec4.E27.InnerRank
 public import CFSG.RankThree.PartTwo.Sec4.E27.FixStandard
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -13,44 +14,12 @@ open CFSG.RankThree.PartOne CFSG.RankThree.PartOne.CTP CFSG.RankThree.PartOne.SE
 
 namespace CFSG.RankThree.PartTwo.Sec4.E27
 
-theorem le_closure_centralizers_of_equiv {Y Q : Type} [Group Y] [Group Q] {H A : Subgroup Y}
-    (_hAH : A ≤ H) (e : ↥H ≃* Q)
-    (h : Subgroup.closure {c : Q | ∃ b ∈ (A.subgroupOf H).map e.toMonoidHom, b ≠ 1 ∧
-      c * b = b * c} = ⊤) :
-    H ≤ Subgroup.closure {x : Y | x ∈ H ∧ ∃ b ∈ A, b ≠ 1 ∧ x * b = b * x} := by
-  intro x hx
-  set SH : Set ↥H := {y | ∃ b ∈ A.subgroupOf H, b ≠ 1 ∧ y * b = b * y} with hSHdef
-  have hsub1 : e.symm.toMonoidHom '' {c : Q | ∃ b ∈ (A.subgroupOf H).map e.toMonoidHom, b ≠ 1 ∧
-      c * b = b * c} ⊆ SH := by
-    rintro _ ⟨c, ⟨_, ⟨a, ha, rfl⟩, hb1, hcb⟩, rfl⟩
-    refine ⟨a, ha, fun h => hb1 (by simp [h]), ?_⟩
-    have := congrArg e.symm hcb
-    simpa [map_mul] using this
-  have hSH : Subgroup.closure SH = ⊤ := by
-    rw [eq_top_iff]
-    intro y _
-    have h1 : e y ∈ Subgroup.closure {c : Q | ∃ b ∈ (A.subgroupOf H).map e.toMonoidHom, b ≠ 1 ∧
-        c * b = b * c} := by rw [h]; trivial
-    have h2 : e.symm.toMonoidHom (e y) ∈ (Subgroup.closure {c : Q | ∃ b ∈
-        (A.subgroupOf H).map e.toMonoidHom, b ≠ 1 ∧ c * b = b * c}).map e.symm.toMonoidHom :=
-      ⟨_, h1, rfl⟩
-    rw [MonoidHom.map_closure] at h2
-    simpa using (Subgroup.closure_mono hsub1) h2
-  have hsub2 : H.subtype '' SH ⊆ {x : Y | x ∈ H ∧ ∃ b ∈ A, b ≠ 1 ∧ x * b = b * x} := by
-    rintro _ ⟨y, ⟨b, hb, hb1, hyb⟩, rfl⟩
-    refine ⟨y.2, (b : Y), hb, fun h => hb1 (Subtype.ext h), ?_⟩
-    exact congrArg Subtype.val hyb
-  have h3 : H.subtype ⟨x, hx⟩ ∈ (Subgroup.closure SH).map H.subtype :=
-    ⟨⟨x, hx⟩, by rw [hSH]; trivial, rfl⟩
-  rw [MonoidHom.map_closure] at h3
-  exact (Subgroup.closure_mono hsub2) h3
-
 
 
 theorem fixPlaneGen_g2_three {K : Type} [Field K] [Finite K] {f : ℕ} (hf : 4 ≤ f)
     (hK : Nat.card K = 2 ^ f) : FixPlaneGen (adjointGroup .G2 K) 3 := by
   classical
-  have : CharP K 2 := charP_two_of_card hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   refine fixPlaneGen_of_standard (MulAut.conj : adjointGroup .G2 K →* MulAut _).range
     {g | ∃ σ : K ≃+* K, orderOf σ = 3 ∧ g = entrywiseAdjointAut .G2 σ} ?_ ?_
   · intro α hα

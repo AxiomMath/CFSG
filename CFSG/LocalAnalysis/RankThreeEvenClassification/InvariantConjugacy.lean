@@ -9,16 +9,6 @@ namespace CFSG.RankThreeEvenClassification.Helpers
 
 universe u v
 
-theorem subgroup_map_conj_mul {G : Type u} [Group G]
-    (subgroup : Subgroup G) (first second : G) :
-    subgroup.map (MulAut.conj (first * second)).toMonoidHom =
-      (subgroup.map (MulAut.conj second).toMonoidHom).map (MulAut.conj first).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext element
-  simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply,
-    mul_inv_rev, mul_assoc]
-
 def conjugatorEquivNormalizer {G : Type u} [Group G]
     (first second : Subgroup G) (representative : G)
     (hrepresentative : first.map (MulAut.conj representative).toMonoidHom = second) :

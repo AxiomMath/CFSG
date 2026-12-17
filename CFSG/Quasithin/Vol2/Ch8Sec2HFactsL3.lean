@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch8Sec2HFactsDPf
 public import CFSG.Quasithin.Background.HFL3Alpha
 public import CFSG.Quasithin.Background.HFL3Q
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -30,7 +31,7 @@ theorem hTab82Nine_holds : HTab82Nine := by
   intro V _ _ L M hLM n hn hL
   obtain ⟨K, _, _, _, hK, e, -, hMN⟩ := exists_model_l3nine hLM hL
   have : Finite (L3Nine.HMod n K) := Finite.of_equiv V e.toEquiv
-  have : Finite (MulAut V) := finite_mulAut V
+  have : Finite (MulAut V) := finite_mulAut_of_finite V
   refine ⟨?_, ?_, fun hn1 => ?_, fun hn1 => ?_⟩
   · rw [← pRank_two_map_congrHom e M]
     refine pRank_le_of_card_le fun A hAM hAe k hk => ?_
@@ -61,7 +62,7 @@ theorem hTab82Nine_holds : HTab82Nine := by
       rw [hyo]
       exact hp.odd_of_ne_two hp2
     have hUy : U ≤ fixV (Subgroup.zpowers (y : MulAut (L3Nine.HMod n K))) := fun u hu =>
-      H.mem_fixV_zpowers_iff.mpr (mem_centSub.mp y.2.2 u hu)
+      mem_fixV_zpowers_iff_apply.mpr (mem_centSub.mp y.2.2 u hu)
     have h4 := L3Nine.le_rkIdx_of_odd hn hK (hMN y.2.1) hy1 hodd
     exact_mod_cast h4.trans (L3Nine.rkIdx_anti hUy)
   · refine le_iInf₂ fun k hk => ?_
@@ -79,7 +80,7 @@ theorem hOffNormal82L3_holds : HOffNormal82L3 := by
   intro V _ _ L M hLM S A hSM hS _ hAS hAe hL hA4 hfix4
   obtain ⟨K, _, _, _, hK, e, -, hMN⟩ := exists_model_l3nine hLM hL
   have : Finite (L3Nine.HMod 1 K) := Finite.of_equiv V e.toEquiv
-  have : Finite (MulAut V) := finite_mulAut V
+  have : Finite (MulAut V) := finite_mulAut_of_finite V
   have hV : ∀ v : V, v ^ 2 = 1 := fun v => by
     have h := L3Nine.sq_eq_one_HMod (e v)
     rw [← map_pow] at h

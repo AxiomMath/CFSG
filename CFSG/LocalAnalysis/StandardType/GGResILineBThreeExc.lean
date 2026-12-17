@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.StandardType.GGKGAF4Aut
 public import CFSG.LocalAnalysis.StandardType.GGPumpTwExcKnownHolds
 public import CFSG.LocalAnalysis.StandardType.GGTableB
 public import CFSG.LocalAnalysis.StandardType.GGReverseMarking
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -28,7 +30,7 @@ theorem ggResILineBThreeExc_F4
   refine hfacts0.mono ?_
   rintro R _ I _ ⟨⟨hsimple, hnab, _hlab, hinn⟩, hAO⟩
   have hZ : Subgroup.center R = ⊥ :=
-    @center_eq_bot_of_isSimpleGroup_of_nonabelian R _ hsimple hnab
+    @GorensteinWalter.Helpers.center_eq_bot_of_noncommutative R _ hsimple hnab
   have hI : GGOutdiagPrime 3 R I := by
     intro φ hφ _
     obtain ⟨r, hr⟩ := hinn φ hφ

@@ -6,6 +6,7 @@ public import CFSG.LieType.Chevalley.E6SecondGraphFixedSubgroup
 public import CFSG.LieType.Chevalley.GraphFixedCenterTrivial
 public import CFSG.LieType.Chevalley.AdjointCenter
 public import CFSG.LieType.Chevalley.GraphFixedF4Canonical
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -32,7 +33,7 @@ theorem graphNone_hyps_conj {H : Type*} [Group H] (φ : MulAut H) {p : ℕ} {α 
     ?_, ?_⟩
   · rintro _ ⟨e, he, rfl⟩
     obtain ⟨c, rfl⟩ := hEinn he
-    exact ⟨φ c, (mulAut_mul_conj_mul_inv φ c).symm⟩
+    exact ⟨φ c, (Fischer.mul_conj_mul_inv φ c).symm⟩
   · rw [Subgroup.card_map_of_injective (MulAut.conj φ).injective]
     exact hEcard
   · rintro _ ⟨e, he, rfl⟩
@@ -60,8 +61,8 @@ theorem le_centralizer_of_fix_le {H : Type*} [Group H] (hZ : Subgroup.center H =
   obtain ⟨c, rfl⟩ := hEI he
   have hcξ := Subgroup.mem_centralizer_singleton_iff.mp (hEξ he)
   have hc : ξ c = c := mulAut_conj_injective_of_center_eq_bot hZ
-    (by rw [← mulAut_mul_conj_mul_inv, ← hcξ, mul_inv_cancel_right])
-  have h := mulAut_mul_conj_mul_inv η c
+    (by rw [← Fischer.mul_conj_mul_inv, ← hcξ, mul_inv_cancel_right])
+  have h := Fischer.mul_conj_mul_inv η c
   rw [hξη c hc] at h
   rw [Subgroup.mem_centralizer_singleton_iff]
   calc MulAut.conj c * η = (η * MulAut.conj c * η⁻¹) * η := by rw [h]

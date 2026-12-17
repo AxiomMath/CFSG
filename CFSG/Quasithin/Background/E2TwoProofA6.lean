@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.E2TwoProofFam
 public import CFSG.Quasithin.Background.E2TwoProofPerm
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246C127Even6
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -70,21 +72,21 @@ theorem overgroups (Y : Subgroup ↥A)
   obtain ⟨j, hj, hjA, hYj, hcard⟩ :=
     lat_cases Even6.cert Even6.closure_mGens Even6.cert_check Y hY
   have hcY : Nat.card Y = Even6.cert.sizes.getD j 0 := by
-    rw [hYj, card_subgroupOf_of_le hjA, hcard]
+    rw [hYj, LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hjA, hcard]
   have hj4 : j < 4 := hj
   interval_cases j
   · exact Or.inl hYj
   · exact Or.inr (Or.inl hYj)
   · exact Or.inr (Or.inr (Or.inl hYj))
   · refine Or.inr (Or.inr (Or.inr (Subgroup.eq_top_of_card_eq _ ?_)))
-    rw [hcY, Even6.card_alt]
+    rw [hcY, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
     rfl
 
 theorem ne_top_of_card {H : Subgroup (Perm (Fin 6))} (hH : H ≤ A) (hc : Nat.card H = 24) :
     H.subgroupOf A ≠ ⊤ := by
   intro h
-  have h1 := card_subgroupOf_of_le hH
-  rw [h, Subgroup.card_top, Even6.card_alt, hc] at h1
+  have h1 := LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hH
+  rw [h, Subgroup.card_top, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six, hc] at h1
   exact absurd h1 (by decide)
 
 theorem D_le_L1 : Even6.D ≤ L1 :=
@@ -113,13 +115,13 @@ theorem eq_of_le_card {P P' : Subgroup ↥A} (h : P ≤ P')
   Subgroup.eq_of_le_of_card_ge h (by rw [hc, hc'])
 
 theorem card_P1 : Nat.card P1 = 24 := by
-  rw [card_subgroupOf_of_le L1_le, card_L1]
+  rw [LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf L1_le, card_L1]
 
 theorem card_P2 : Nat.card P2 = 24 := by
-  rw [card_subgroupOf_of_le L2_le, card_L2]
+  rw [LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf L2_le, card_L2]
 
 theorem card_U : Nat.card U = 8 := by
-  rw [card_subgroupOf_of_le Even6.D_le, card_D]
+  rw [LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf Even6.D_le, card_D]
 
 theorem isCoatom_iff (Y : Subgroup ↥A) (hY : U ≤ Y) :
     IsCoatom Y ↔ Y = P1 ∨ Y = P2 := by

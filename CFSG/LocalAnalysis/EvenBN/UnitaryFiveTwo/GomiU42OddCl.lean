@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Blueprint.Catalog
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LocalAnalysis.ComponentClassification.OuterAutomorphisms_2
 
 public section
 
@@ -32,7 +35,7 @@ theorem factorization_two_three_five (a b c r : ℕ) :
       (if r = 2 then a else 0) + (if r = 3 then b else 0) + (if r = 5 then c else 0) := by
   rw [Nat.factorization_mul (by positivity) (by positivity),
     Nat.factorization_mul (by positivity) (by positivity)]
-  simp only [Nat.factorization_pow, Finsupp.add_apply, Finsupp.smul_apply,
+  simp only [Nat.factorization_pow, add_apply, smul_apply,
     Nat.Prime.factorization Nat.prime_two, Nat.Prime.factorization Nat.prime_three,
     Nat.Prime.factorization Nat.prime_five, Finsupp.single_apply, smul_eq_mul]
   by_cases h2 : r = 2
@@ -41,7 +44,7 @@ theorem factorization_two_three_five (a b c r : ℕ) :
   · subst h3; norm_num
   by_cases h5 : r = 5
   · subst h5; norm_num
-  simp [h2, h3, h5, Ne.symm h2, Ne.symm h3, Ne.symm h5]
+  simp [h2, h3, h5]
 
 theorem factorization_25920 (r : ℕ) :
     (25920 : ℕ).factorization r =
@@ -103,44 +106,9 @@ section Transport
 
 variable {S S' : Type} [Group S] [Group S']
 
-theorem u42FixedSubgroup_congr_eq (e : S ≃* S') (σ : MulAut S) :
-    fixedSubgroup (MulAut.congr e σ) = (fixedSubgroup σ).map e.toMonoidHom := by
-  ext x
-  rw [Subgroup.mem_map_equiv]
-  change e (σ (e.symm x)) = x ↔ σ (e.symm x) = e.symm x
-  constructor
-  · intro h
-    have := congrArg e.symm h
-    simpa using this
-  · intro h
-    rw [h]
-    simp
-
 def u42FixedEquiv (e : S ≃* S') (σ : MulAut S) :
     ↥(fixedSubgroup σ) ≃* ↥(fixedSubgroup (MulAut.congr e σ)) :=
-  (MulEquiv.subgroupMap e _).trans (MulEquiv.subgroupCongr (u42FixedSubgroup_congr_eq e σ).symm)
-
-theorem u42Congr_conj_eq (e : S ≃* S') (g : S) :
-    MulAut.congr e (MulAut.conj g) = MulAut.conj (e g) := by
-  ext x
-  simp [MulAut.congr_apply, MulAut.conj_apply]
-
-theorem u42Congr_mem_inner_iff (e : S ≃* S') (σ : MulAut S) :
-    MulAut.congr e σ ∈ inner S' ↔ σ ∈ inner S := by
-  constructor
-  · rintro ⟨g', hg'⟩
-    refine ⟨e.symm g', ?_⟩
-    have h1 : MulAut.congr e σ = MulAut.conj g' := hg'.symm
-    have h2 : σ = MulAut.congr e.symm (MulAut.conj g') := by
-      rw [← h1]; ext x; simp [MulAut.congr_apply]
-    rw [h2, u42Congr_conj_eq]
-  · rintro ⟨g, hg⟩
-    refine ⟨e g, ?_⟩
-    rw [← hg, u42Congr_conj_eq]
-
-theorem u42OrderOf_congr (e : S ≃* S') (σ : MulAut S) :
-    orderOf (MulAut.congr e σ) = orderOf σ :=
-  orderOf_injective (MulAut.congr e).toMonoidHom (MulAut.congr e).injective σ
+  (MulEquiv.subgroupMap e _).trans (MulEquiv.subgroupCongr (ComponentClassification.CatFC.fixedSubgroup_congr_eq e σ).symm)
 
 theorem U42Hyp.congr (e : S ≃* S') (σ : MulAut S) (J : Subgroup ↥(fixedSubgroup σ))
     (h : U42Hyp σ J) :
@@ -155,10 +123,10 @@ theorem U42Hyp.congr (e : S ≃* S') (σ : MulAut S) (J : Subgroup ↥(fixedSubg
     exact hJc
   · intro hσ
     rw [hcard]
-    exact hin ((u42Congr_mem_inner_iff e σ).1 hσ)
+    exact hin ((GLTheoremA.KDRank3SmallReeMain.congr_mem_inner_iff e σ).1 hσ)
   · intro hσ
     rw [hcard]
-    exact hout fun h' => hσ ((u42Congr_mem_inner_iff e σ).2 h')
+    exact hout fun h' => hσ ((GLTheoremA.KDRank3SmallReeMain.congr_mem_inner_iff e σ).2 h')
 
 end Transport
 
@@ -171,6 +139,6 @@ theorem oddU42Free_of_concrete {t : StatedLieTag}
     OddU42Free t := by
   intro S _ _ n f hadm hm σ J hσ hJ
   obtain ⟨X, _, _, e, hX⟩ := H S n f hadm hm
-  exact hX (MulAut.congr e σ) _ ((u42OrderOf_congr e σ).trans hσ) (hJ.congr e σ J)
+  exact hX (MulAut.congr e σ) _ ((orderOf_congr e σ).trans hσ) (hJ.congr e σ J)
 
 end CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo

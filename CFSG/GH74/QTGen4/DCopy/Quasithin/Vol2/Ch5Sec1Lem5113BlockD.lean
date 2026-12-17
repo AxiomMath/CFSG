@@ -32,7 +32,7 @@ theorem stmt5_1_13_four_block_bcd_of_F4 (hbc : Stmt5_1_13_four_block_bc_F4) :
   refine ⟨hnb, hn, ?_⟩
 
   have hBC : Subgroup.normalizer (baum T : Set G) ≤ Subgroup.normalizer (C : Set G) := by
-    have := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic (H := baum T)
+    have := Holt.General.NoRelevant.normalizer_le_normalizer_map (M := baum T)
       (C.subgroupOf (baum T))
     rwa [Subgroup.map_subgroupOf_eq_of_le hCB] at this
   refine sup_le ((m.le_normalizer_baum_of_nat hV' hZV' hnat hZL).trans hBC) ?_

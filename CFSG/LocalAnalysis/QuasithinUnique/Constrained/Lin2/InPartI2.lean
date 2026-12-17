@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InPartI1
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InCount
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -12,30 +16,6 @@ open CFSG.Open CFSG.Quasithin
 section Generic
 
 variable {G : Type*} [Group G]
-
-theorem mem_of_sq_mem_of_odd {X : Subgroup G} {d : G} (hodd : Odd (orderOf d))
-    (h : d * d ∈ X) : d ∈ X := by
-  obtain ⟨j, hj⟩ := hodd
-  have hd : d ^ (2 * j + 1) = 1 := by rw [← hj]; exact pow_orderOf_eq_one d
-  have e : d = (d * d) ^ (j + 1) := by
-    have : (d * d) ^ (j + 1) = d ^ (2 * (j + 1)) := by rw [← pow_two, ← pow_mul]
-    rw [this]
-    have h2 : 2 * (j + 1) = (2 * j + 1) + 1 := by ring
-    rw [h2, pow_succ, hd, one_mul]
-  rw [e]
-  exact Subgroup.pow_mem X h (j + 1)
-
-theorem mem_normalizer_inf_centralizer {R L' : Subgroup G} {d : G}
-    (hR : d ∈ Subgroup.normalizer (R : Set G)) (hL : d ∈ Subgroup.normalizer (L' : Set G)) :
-    d ∈ Subgroup.normalizer ((R ⊓ Subgroup.centralizer (L' : Set G) : Subgroup G) : Set G) := by
-  rw [← conjR_eq_self_iff, conjR_inf, conjR_eq_of_mem_normalizer hR, ← conjR_centralizer,
-    conjR_eq_of_mem_normalizer hL]
-
-theorem mem_normalizer_blockZ_of {L : Subgroup G} {a : G}
-    (ha : a ∈ Subgroup.normalizer (L : Set G)) : a ∈ Subgroup.normalizer (blockZ L : Set G) := by
-  unfold blockZ
-  rw [← conjR_eq_self_iff, conjR_inf, ← conjR_centralizer, conjR_eq_of_mem_normalizer ha,
-    conjR_eq_self_iff.2 (mem_normalizer_blockU_of ha)]
 
 theorem isMaxElemAbelian_conjR_of_normalizer {S R A : Subgroup G} (hA : IsMaxElemAbelian S A)
     (hRS : R ≤ S) (hAR : A ≤ R) {d : G} (hd : d ∈ Subgroup.normalizer (R : Set G)) :
@@ -92,7 +72,7 @@ end XFacts
 
 omit [Finite G] in
 theorem Lin2Data.x_sq_mem (dat : Lin2Data T M H S L n) {x : G} (hx : x ∈ T) : x * x ∈ S := by
-  have := sq_mem_of_relIndex_two dat.index_two hx
+  have := sq_mem_of_relIndex_eq_two dat.index_two hx
   rwa [pow_two] at this
 
 section DQ
@@ -104,7 +84,7 @@ theorem Lin2Data.D_normalizes_Q {x : G} (hx : x ∈ T) (hxS : x ∉ S) {d : G} (
     d ∈ Subgroup.normalizer (pCoreOf 2 H : Set G) ∧
       d ∈ Subgroup.normalizer ((conjR (pCoreOf 2 H) x : Subgroup G) : Set G) := by
   have hdR : d ∈ Subgroup.normalizer (thompsonJ S : Set G) := dat.D_le_normalizer_R h hd
-  have hRS : thompsonJ S ≤ S := thompsonJ_le_self S
+  have hRS : thompsonJ S ≤ S := Setup.Campbell.thompsonJ_le_self' S
   have hQR : pCoreOf 2 H ≤ thompsonJ S := dat.Q_le_R h
   have hQxR : conjR (pCoreOf 2 H) x ≤ thompsonJ S := by
     calc conjR (pCoreOf 2 H) x ≤ conjR (thompsonJ S) x := conjR_mono hQR x
@@ -131,7 +111,7 @@ theorem Lin2Data.D_normalizes_Q {x : G} (hx : x ∈ T) (hxS : x ∉ S) {d : G} (
       rw [← h1', conjR_conjR]
     rcases hA _ (Or.inr rfl) with h2 | h2
     · apply hdQ
-      refine mem_of_sq_mem_of_odd hodd ?_
+      refine mem_of_mul_self_mem hodd ?_
       rw [← conjR_eq_self_iff, ← e2]
       exact h2
     · apply h1
@@ -195,7 +175,7 @@ theorem Lin2Data.D₀_eq_inf_R : blockD S L = thompsonJ S ⊓ Subgroup.centraliz
   apply le_antisymm
   · exact le_inf (dat.D₀_le_R h) (by rw [dat.D₀_eq]; exact inf_le_right)
   · rw [dat.D₀_eq]
-    exact inf_le_inf_right _ (thompsonJ_le_self S)
+    exact inf_le_inf_right _ (Setup.Campbell.thompsonJ_le_self' S)
 
 theorem Lin2Data.conjR_D₀ {x : G} (hx : x ∈ T) :
     conjR (blockD S L) x =
@@ -207,7 +187,7 @@ theorem Lin2Data.mem_normalizer_D₀ {a : G} (haR : a ∈ Subgroup.normalizer (t
     (haL : a ∈ Subgroup.normalizer (L : Set G)) :
     a ∈ Subgroup.normalizer (blockD S L : Set G) := by
   rw [dat.D₀_eq_inf_R h]
-  exact mem_normalizer_inf_centralizer haR haL
+  exact mem_normalizer_inf_centralizer_of_mem haR haL
 
 theorem Lin2Data.conjR_D₀_le_P {x : G} (hx : x ∈ T) (hxS : x ∉ S) :
     conjR (blockD S L) x ≤ S ⊓ L := by
@@ -232,7 +212,7 @@ theorem Lin2Data.conjR_D₀_le_P {x : G} (hx : x ∈ T) (hxS : x ∉ S) :
     intro z hz
     have hn : (δ : G) ∈ Subgroup.normalizer ((conjR (blockD S L) x : Subgroup G) : Set G) := by
       rw [hXeq]
-      exact mem_normalizer_inf_centralizer hδR (dat.D_normalizes_conjL h hx hxS hδD)
+      exact mem_normalizer_inf_centralizer_of_mem hδR (dat.D_normalizes_conjL h hx hxS hδD)
     exact (Subgroup.mem_normalizer_iff.1 hn z).1 hz
   have hfix : ∀ z ∈ conjR (blockD S L) x, (δ : G) * z * (δ : G)⁻¹ = z → z = 1 := by
     intro z hz hc
@@ -318,7 +298,7 @@ theorem Lin2Data.blockZ_eq_D₀ (hZ : blockZ L ≠ ⊥) :
   have hz1 : (z : G) ≠ 1 := fun e => hz (Subtype.ext e)
   have hle := card_add_one_le_of_free (A := conjR D x) (Y := blockZ L)
     (fun a ha y hy => by
-      have hn := mem_normalizer_blockZ_of (dat.conjR_D_le_normalizer_L h hx hxS ha)
+      have hn := C1.mem_normalizer_blockZ (dat.conjR_D_le_normalizer_L h hx hxS ha)
       have := (Subgroup.mem_normalizer_iff.1 (Subgroup.inv_mem _ hn) y).1 hy
       simpa using this)
     (fun a ha ha1 y hy hay => dat.conjR_D_free h hx hxS ha ha1 (dat.Z_le_D₀ h hy) hay) z.2 hz1

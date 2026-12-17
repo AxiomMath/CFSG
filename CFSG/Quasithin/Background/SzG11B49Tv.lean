@@ -110,7 +110,7 @@ theorem tv_conj (h : B49Tv B H U t v z) {g : GLV V} (hg : g ∈ H) :
     exact h.vz
   · intro u hu
     change g (t (g⁻¹ u)) = u + B (g v) u • g z
-    rw [h.act _ (hy.inv_apply_mem hg hu), map_add, map_smul, apply_inv_apply, hy.B_apply_left hg]
+    rw [h.act _ (hy.inv_apply_mem hg hu), map_add, map_smul, CGT.Foote82.BAS.glv_apply_inv_apply, hy.B_apply_left hg]
 
 theorem tv_eq_one (h : B49Tv B H U t v z) (hv : ∀ u ∈ U, B v u = 0) : t = 1 :=
   hy.eq_one_of_eqOn h.mem fun u hu => by rw [h.act u hu, hv u hu, zero_smul, add_zero]

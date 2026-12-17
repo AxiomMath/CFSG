@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.Vol2.Ch3Sec3NFa2LG4App
 public import CFSG.Quasithin.Vol2.Ch3Sec3NFa2LPsl2
 public import CFSG.Quasithin.Vol2.Ch3Sec3NFa2LE5cG
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -90,13 +94,13 @@ theorem AData.normalizer_of_comm {c : A2Cfg G T M L D H K q} {t a : G} (hd : ADa
     have e : r * w * r⁻¹ * w⁻¹ =
         a * ((a⁻¹ * r) * w * (a⁻¹ * r)⁻¹ * w⁻¹) * a⁻¹ * (a * w * a⁻¹ * w⁻¹) := by group
     rw [e]
-    exact (pCoreOf 2 K).mul_mem (conj_mem_pCoreOf_of_mem_normalizer haN h3) h4
+    exact (pCoreOf 2 K).mul_mem (EvenSporadicStandard.HNRecog.Section3.mem_pCoreOf_conj haN h3) h4
 
 theorem AData.actA_R_dich {c : A2Cfg G T M L D H K q} {t a : G} (hd : AData c t a)
     (hRN : pCoreOf 2 H ≤ Subgroup.normalizer (K : Set G)) {w : ↥K ⧸ CFSG.pCore 2 ↥K}
     (hw : w ∈ KAct.actA K (pCoreOf 2 H) hRN) :
     w = 1 ∨ w = (QuotientGroup.mk (⟨a, hd.aK⟩ : ↥K) : ↥K ⧸ CFSG.pCore 2 ↥K) := by
-  have hinj := KAct.conj_injective_of_center_eq_bot (KAct.center_quot_eq_bot c)
+  have hinj := conj_inj_of_center_bot (KAct.center_quot_eq_bot c)
   obtain ⟨r, hr⟩ := KAct.mem_actA_iff.mp hw
   have hrN : (r : G) ∈ Subgroup.normalizer (K : Set G) := hRN r.2
   have haN : a ∈ Subgroup.normalizer (K : Set G) := Subgroup.le_normalizer hd.aK
@@ -156,13 +160,13 @@ theorem A2Cfg.normalizer_Vp_le_normalizer_R
   obtain ⟨a, hd, hxa⟩ := c.exists_AData_of_x h5 h7 h9 h128 h37 h38 h39 ht hxY hxK hx3
   have hRN : pCoreOf 2 H ≤ Subgroup.normalizer (K : Set G) := c.R_le_normalizer_K h37 h38
   have hOR : pCoreOf 2 K ≤ pCoreOf 2 H := c.pCoreOf_K_le_R h37 h38
-  have hinj := KAct.conj_injective_of_center_eq_bot (KAct.center_quot_eq_bot c)
+  have hinj := conj_inj_of_center_bot (KAct.center_quot_eq_bot c)
   have hTH : T ≤ H := c.sylow_H.1
   have hTR : ∀ s ∈ T, s ∈ Subgroup.normalizer (pCoreOf 2 H : Set G) := fun s hs =>
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H (hTH hs)
   obtain ⟨-, hLV, hTV, -, -, -, -⟩ := L3321.setting_facts c.nf.hyp c.TL
   have hHN : H ≤ Subgroup.normalizer (a2Vp L T H : Set G) := fun h hh =>
-    mem_normalizer_commutator_of ((sup_le hLV hTV) (c.nf.HLT hh)) (le_normalizer_oTwoUpper H hh)
+    mem_normalizer_commutator' ((sup_le hLV hTV) (c.nf.HLT hh)) (le_normalizer_oTwoUpper H hh)
   set N₀ : Subgroup G := a2G2 K T ⊓ Subgroup.normalizer (a2Vp L T H : Set G) with hN₀
   have hHN₀ : H ≤ N₀ := le_inf c.H_le_G2 hHN
   have hRN₀ : pCoreOf 2 H ≤ N₀ := (CFSG.LieType.BorelTits.pCoreOf_le 2 H).trans hHN₀
@@ -324,7 +328,7 @@ theorem A2Cfg.normalizer_Vp_le_normalizer_R
   have hK'perm : ∀ k' ∈ K.map (MulAut.conj t).toMonoidHom, t * k' * t⁻¹ ∈ K := by
     intro k' hk'
     rcases ctx.perm t ht with ⟨h1, -⟩ | ⟨-, h2⟩
-    · exact absurd (A38.map_conj_eq_iff.mp h1) htK
+    · exact absurd (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h1) htK
     · rw [← h2]
       exact ⟨k', hk', by simp [MulAut.conj_apply]⟩
   have hK0 : ∀ n ∈ conjClosure K T, n ∈ N₀ → n ∈ Subgroup.normalizer (pCoreOf 2 H : Set G) := by

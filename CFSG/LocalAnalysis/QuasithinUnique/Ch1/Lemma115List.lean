@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Type
 
 public section
 
@@ -145,21 +146,12 @@ theorem lemma115CaseC_symmetric_six :
   rw [alternatingGroup.center_eq_bot (by simp)]
   simp
 
-private theorem cycleType_three_swaps :
-    (Equiv.swap (0 : Fin 7) 1 * Equiv.swap 2 3 * Equiv.swap 4 5).cycleType = {2, 2, 2} := by
-  have hd : Equiv.Perm.Disjoint (Equiv.swap (0 : Fin 7) 1 * Equiv.swap 2 3) (Equiv.swap 4 5) :=
-    Equiv.Perm.Disjoint.mul_left (Equiv.Perm.disjoint_swap_swap (by decide))
-      (Equiv.Perm.disjoint_swap_swap (by decide))
-  rw [hd.cycleType_mul, Equiv.Perm.cycleType_swap_mul_swap_of_nodup (by decide),
-    Equiv.Perm.isSwap_iff_cycleType.mp (Equiv.Perm.swap_isSwap_iff.mpr (by decide))]
-  rfl
-
 theorem lemma115CaseD_symmetric_seven :
     Lemma115CaseD (alternatingGroup (Fin 7) : Subgroup (Equiv.Perm (Fin 7)))
       (Equiv.swap 0 1 * Equiv.swap 2 3 * Equiv.swap 4 5) := by
   obtain ⟨φ, hφ⟩ := InducesPermAction.of_alternatingGroup (n := 7) (by norm_num)
     (Equiv.swap 0 1 * Equiv.swap 2 3 * Equiv.swap 4 5)
-  refine ⟨φ, Equiv.swap 0 1 * Equiv.swap 2 3 * Equiv.swap 4 5, Or.inl ?_, cycleType_three_swaps, hφ⟩
+  refine ⟨φ, Equiv.swap 0 1 * Equiv.swap 2 3 * Equiv.swap 4 5, Or.inl ?_, s7_sym7_cycleType_three, hφ⟩
   rw [alternatingGroup.center_eq_bot (by simp)]
   simp
 

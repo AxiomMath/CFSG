@@ -2,6 +2,7 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection14.PFsection14_9_Delta
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection8.PFsection8_15
+import CFSG.Mathlib.NumberTheory.MulChar.Duality
 
 namespace CFSG
 end CFSG
@@ -272,45 +273,6 @@ public theorem section14_theorem_14_9_Tmax_typePDefinitionData_of_context
       _hChoice, _hMin⟩
   exact hTTypeP
 
-public theorem section14_not_subgroupInKernel_top_of_ne_principal
-    {H : Type u} [Group H] [Finite H]
-    {θ : Section1.ClassFunction H}
-    (hθirr : Section1.IsIrreducibleCharacterOnGroup θ)
-    (hθne : θ ≠ Section1.principalCharacter H) :
-    ¬ Section1.subgroupInKernel' θ (⊤ : Subgroup H) := by
-  intro hker
-  have horth :
-      Section1.scalarProduct H θ (Section1.principalCharacter H) = 0 :=
-    Section1.scalarProduct_irreducibleCharacter_principal_eq_zero_of_ne
-      hθirr hθne
-  have hspdeg :
-      Section1.scalarProduct H θ (Section1.principalCharacter H) =
-        Section1.degree θ := by
-    unfold Section1.scalarProduct Section1.principalCharacter Section1.degree
-    have hsum :
-        (∑ g : H, θ g * star (1 : ℂ)) = ∑ _g : H, θ 1 := by
-      refine Finset.sum_congr rfl ?_
-      intro g _hg
-      have hg := hker ⟨g, by simp⟩
-      simpa [Section1.degree] using hg
-    rw [hsum]
-    simp
-  have hdeg0 : Section1.degree θ = 0 := by
-    rw [← hspdeg, horth]
-  rcases hθirr with ⟨_n, ρ, hρirr, hθeq⟩
-  have hself : Section1.scalarProduct H θ θ = 1 := by
-    rw [hθeq]
-    exact Section1.scalarProduct_representation_char_self ρ hρirr
-  have hself0 : Section1.scalarProduct H θ θ = 0 := by
-    unfold Section1.scalarProduct Section1.degree at hdeg0
-    unfold Section1.scalarProduct
-    have hzero : ∀ g : H, θ g = 0 := by
-      intro g
-      have hg := hker ⟨g, by simp⟩
-      simpa [Section1.degree, hdeg0] using hg
-    simp [hzero]
-  norm_num [hself0] at hself
-
 public theorem section14_kernelInducedFamily_top_bot_of_puncturedInducedFamily
     {G : Type u} [Group G] [Finite G]
     (M N : Subgroup G)
@@ -326,7 +288,7 @@ public theorem section14_kernelInducedFamily_top_bot_of_puncturedInducedFamily
     refine ⟨θ, hθirr, ?_, ?_, hχeq⟩
     · have hnotTop :
           ¬ Section1.subgroupInKernel' θ (⊤ : Subgroup (N.subgroupOf M)) :=
-        section14_not_subgroupInKernel_top_of_ne_principal hθirr hθne
+        Section6.theorem_6_8_not_subgroupInKernel_top_of_ne_principal hθirr hθne
       intro hker
       apply hnotTop
       intro a
@@ -374,15 +336,6 @@ public theorem section14_late_type_T1_kernelInducedFamily_of_puncturedInducedFam
       Tmax (Q ⊔ V) (Q ⊔ V) (⊥ : Subgroup G) Q T0
       hQle bot_le hbase
   exact ⟨T1T, hT1T⟩
-
-public theorem section14_scalarProduct_self_eq_one_of_irreducible
-    {G : Type u} [Group G] [Finite G]
-    {χ : Section1.ClassFunction G}
-    (hχ : Section1.IsIrreducibleCharacterOnGroup χ) :
-    Section1.scalarProduct G χ χ = 1 := by
-  rcases hχ with ⟨_n, ρ, hρirr, hχeq⟩
-  rw [hχeq]
-  exact Section1.scalarProduct_representation_char_self ρ hρirr
 
 public theorem section14_hypothesis_5_2_a_of_kernelInducedFamily_self
     {G : Type u} [Group G] [Finite G]
@@ -472,7 +425,7 @@ public theorem section14_inducedKernelFamily_of_kernelInducedFamily_self
       refine ⟨θ, hθirr, ?_, hθker, hχeq⟩
       have hnotTop :
           ¬ Section1.subgroupInKernel' θ (⊤ : Subgroup (N.subgroupOf M)) :=
-        section14_not_subgroupInKernel_top_of_ne_principal hθirr hθne
+        Section6.theorem_6_8_not_subgroupInKernel_top_of_ne_principal hθirr hθne
       intro hker
       apply hnotTop
       intro n
@@ -589,8 +542,8 @@ public theorem section14_typeP_quotient_card_eq_card_V_of_sup
   have hVKcard : Nat.card VK = Nat.card V := by
     calc
       Nat.card VK = Nat.card Vsub :=
-        natCard_subgroupOf_eq Vsub K hVsub_le_K
-      _ = Nat.card V := natCard_subgroupOf_eq V Tmax hVleT
+        rankThree_card_subgroupOf_eq Vsub K hVsub_le_K
+      _ = Nat.card V := rankThree_card_subgroupOf_eq V Tmax hVleT
   calc
     Nat.card (K ⧸ QK) = QK.index :=
       (Subgroup.index_eq_card (H := QK)).symm
@@ -761,7 +714,7 @@ public theorem section14_typeP_frobeniusQuotientWithKernel_of_frobeniusJoin
   have hfrobMap :
       IsFrobeniusGroupWithKernelComplement
         (Vsub.map e.toMonoidHom) (Wsub.map e.toMonoidHom) :=
-    section14_isFrobeniusGroupWithKernelComplement_map_mulEquiv
+    Section8.theorem_8_18_isFrobeniusGroupWithKernelComplement_map_mulEquiv
       (e := e) hfrobLocal
   have hVmap :
       Vsub.map e.toMonoidHom = K.map qT := by
@@ -876,7 +829,7 @@ public theorem section14_theorem_14_9_late_type_T1CalTFactsSourceData_of_core
       (section12_normalIn_ambientDerivedSubgroup (G := G) (E := Tmax)).2
     simpa [hDerEq] using hDerNormal
   have hoddT : Odd (Nat.card Tmax) :=
-    odd_of_card_dvd IsMinCE.odd_order (Subgroup.card_subgroup_dvd_card Tmax)
+    Odd.of_dvd_nat IsMinCE.odd_order (Subgroup.card_subgroup_dvd_card Tmax)
   have h52a : Section5.hypothesis_5_2_a_statement T1T :=
     section14_hypothesis_5_2_a_of_kernelInducedFamily_self
       (M := Tmax) (N := Q ⊔ V) (Y := Q) (S := T1T)
@@ -905,7 +858,7 @@ public theorem section14_theorem_14_9_late_type_T1CalTSourceData_of_facts
   have hself :
       ∀ ζ ∈ T1T, Section1.scalarProduct Tmax ζ ζ = 1 := by
     intro ζ hζ
-    exact section14_scalarProduct_self_eq_one_of_irreducible (hIrr ζ hζ)
+    exact Section1.scalarProduct_irreducibleCharacter_self (hIrr ζ hζ)
   have horth :
       ∀ ζ ∈ T1T, ∀ ξ ∈ T1T, ζ ≠ ξ →
         Section1.scalarProduct Tmax ζ ξ = 0 := by
@@ -951,7 +904,7 @@ public theorem section14_v_card_eq_of_late_type_context
   have hd_one : d = 1 :=
     Section13.theorem_13_12 Tmax Smax W W2 W1 Q P V U D C
       Tfam Sfam τT τS q p v u d c
-      (section14_hypothesis_13_1_sourceData_swap hctx.1)
+      (Section13.section13_hypothesis_13_1_sourceData_swap hctx.1)
   rw [hVcard, hd_one, Nat.mul_one]
 
 public theorem section14_theorem_14_9_late_type_T1_calt_nonempty_of_context
@@ -975,7 +928,7 @@ public theorem section14_theorem_14_9_late_type_T1_calt_nonempty_of_context
   have hT13 :=
     Section13.theorem_13_2 Tmax Smax W W2 W1 Q P V U D C
       Tfam Sfam τT τS q p v u d c
-      (section14_hypothesis_13_1_sourceData_swap hctx.1)
+      (Section13.section13_hypothesis_13_1_sourceData_swap hctx.1)
   rcases hT13 with
     ⟨_hTmaxMF, _htypeT, _htypeII_of_pq, _hVcomm, hfrobVW2, _hQelem,
       _hQcard, _hv, _hTfamCoh, _hTI, _hTauT, _hnormT⟩
@@ -987,7 +940,7 @@ public theorem section14_theorem_14_9_late_type_T1_calt_nonempty_of_context
       _hFitLe, _hW1le, _hW1cyc, _hW1ne, _hCent, _hNorm⟩
   have hDerEq : ambientDerivedSubgroup Tmax = Q ⊔ V := hDerComp.2.2.1
   have hDleT : ambientDerivedSubgroup Tmax ≤ Tmax :=
-    section12_ambientDerivedSubgroup_le
+    section15_ambientDerived_le
   have hKsolv : Group.IsSolvable ((Q ⊔ V).subgroupOf Tmax) := by
     have hDsolvSub : Group.IsSolvable ((ambientDerivedSubgroup Tmax).subgroupOf Tmax) := by
       let e := Subgroup.subgroupOfEquivOfLe
@@ -998,7 +951,7 @@ public theorem section14_theorem_14_9_late_type_T1_calt_nonempty_of_context
     rw [hDerEq] at hDsolvSub
     exact hDsolvSub
   have hVleT : V ≤ Tmax :=
-    hVleDer.trans section12_ambientDerivedSubgroup_le
+    hVleDer.trans section15_ambientDerived_le
   have hVne : V ≠ ⊥ := by
     let S : Subgroup G := V ⊔ W2
     let Vsub : Subgroup S := V.subgroupOf S
@@ -1101,7 +1054,7 @@ public theorem section14_linearCharacter_orbit_card_eq_div
     (A := A) (G := Q →* ℂˣ) hfreeChar
   let : CommGroup Q := IsMulCommutative.instCommGroup
   have : HasEnoughRootsOfUnity ℂ (Monoid.exponent Q) :=
-    Section1.complex_hasEnoughRootsOfUnity (Monoid.exponent Q)
+    complex_hasEnoughRootsOfUnity (Monoid.exponent Q)
   have hchars : Nat.card (Q →* ℂˣ) = Nat.card Q := by
     exact CommGroup.card_monoidHom_of_hasEnoughRootsOfUnity Q ℂ
   rw [hchars] at horbit
@@ -1135,7 +1088,7 @@ public theorem section14_linearCharacter_orbit_card_mul_eq_sub_one
     (A := A) (G := Q →* ℂˣ) hfreeChar
   let : CommGroup Q := IsMulCommutative.instCommGroup
   have : HasEnoughRootsOfUnity ℂ (Monoid.exponent Q) :=
-    Section1.complex_hasEnoughRootsOfUnity (Monoid.exponent Q)
+    complex_hasEnoughRootsOfUnity (Monoid.exponent Q)
   have hchars : Nat.card (Q →* ℂˣ) = Nat.card Q := by
     exact CommGroup.card_monoidHom_of_hasEnoughRootsOfUnity Q ℂ
   rw [hchars] at horbit
@@ -1186,7 +1139,7 @@ public theorem section14_typeP_quotient_fixed_eq_one_of_W2_ne_one
   let N : Subgroup K := (Q.subgroupOf Tmax).subgroupOf K
   have hQleT : Q ≤ Tmax := Section12.section16MFSubgroup_le hQMF
   have hVleT : V ≤ Tmax :=
-    hVleDer.trans section12_ambientDerivedSubgroup_le
+    hVleDer.trans section15_ambientDerived_le
   have hDerEq : ambientDerivedSubgroup Tmax = Q ⊔ V := hDerComp.2.2.1
   have hQVdisj : Disjoint Q V := hDerComp.2.2.2
   have hKnormal : K.Normal := by
@@ -1365,35 +1318,6 @@ public theorem section14_typeP_quotient_fixed_eq_one_of_W2_ne_one
     simpa [N, Qsub, Subgroup.mem_subgroupOf] using hkQ
   exact (QuotientGroup.eq_one_iff (N := N) k).2 hkN
 
-public theorem section14_quotientCharacterInflation_conjugate_kernel_eq
-    {M : Type u} [Group M] [Finite M]
-    {K H : Subgroup M}
-    [K.Normal] [(H.subgroupOf K).Normal]
-    [IsMulCommutative (K ⧸ H.subgroupOf K)]
-    (k : K)
-    (ψ : (K ⧸ H.subgroupOf K) →* ℂˣ) :
-    Section1.conjugateOnNormal K
-        (Section1.quotientCharacterInflation H K ψ) (k : M) =
-      Section1.quotientCharacterInflation H K ψ := by
-  classical
-  ext x
-  let y : K := ⟨(k : M) * (x : M) * (k : M)⁻¹,
-    (inferInstance : K.Normal).conj_mem (x : M) x.2 (k : M)⟩
-  change ((ψ ((y : K) : K ⧸ H.subgroupOf K) : ℂˣ) : ℂ) =
-    ((ψ ((x : K) : K ⧸ H.subgroupOf K) : ℂˣ) : ℂ)
-  have hy : y = k * x * k⁻¹ := by
-    apply Subtype.ext
-    rfl
-  have hq : (y : K ⧸ H.subgroupOf K) =
-      ((x : K) : K ⧸ H.subgroupOf K) := by
-    let : CommGroup (K ⧸ H.subgroupOf K) := IsMulCommutative.instCommGroup
-    rw [hy]
-    change QuotientGroup.mk' (H.subgroupOf K) (k * x * k⁻¹) =
-      QuotientGroup.mk' (H.subgroupOf K) x
-    rw [map_mul, map_mul, map_inv]
-    simp [mul_assoc]
-  rw [hq]
-
 public theorem section14_typeP_quotientCharacterInflation_smul_eq_conjugateOnNormal
     {G : Type u} [Group G] [Finite G]
     {Tmax Q V W2 : Subgroup G}
@@ -1478,7 +1402,7 @@ public theorem section14_typeP_inducedCF_quotientCharacterInflation_smul_eq
   have htheta :=
     section14_typeP_quotientCharacterInflation_smul_eq_conjugateOnNormal
       (Q := Q) (V := V) (W2 := W2) hQnormal hKnormal hNinv a ψ
-  rcases Section6.quotientCharacterInflation_isIrreducibleCharacterOnGroup
+  rcases Section1.quotientCharacterInflation_isIrreducibleCharacterOnGroup
       (Q.subgroupOf Tmax) K ψ with
     ⟨n, ρ, _hρirr, hρchar⟩
   have hphi :
@@ -1602,10 +1526,10 @@ public theorem section14_typeP_orbitRel_of_inducedCF_quotientCharacterInflation_
       {ψ : (K ⧸ N) →* ℂˣ // ψ ≠ 1} :=
     Section10.nonidentitySubMulAction (W2.subgroupOf Tmax) ((K ⧸ N) →* ℂˣ)
   intro ψ η hInd
-  rcases Section6.quotientCharacterInflation_isIrreducibleCharacterOnGroup
+  rcases Section1.quotientCharacterInflation_isIrreducibleCharacterOnGroup
       (Q.subgroupOf Tmax) K ψ.1 with
     ⟨_nψ, ρψ, hρψirr, hρψchar⟩
-  rcases Section6.quotientCharacterInflation_isIrreducibleCharacterOnGroup
+  rcases Section1.quotientCharacterInflation_isIrreducibleCharacterOnGroup
       (Q.subgroupOf Tmax) K η.1 with
     ⟨_nη, ρη, hρηirr, hρηchar⟩
   have hIndRep : Section1.inducedCF K ρψ.character =
@@ -1644,8 +1568,8 @@ public theorem section14_typeP_orbitRel_of_inducedCF_quotientCharacterInflation_
     let y : K := ⟨(a : Tmax) * (x : Tmax) * (a : Tmax)⁻¹,
       (inferInstance : K.Normal).conj_mem (x : Tmax) x.2 (a : Tmax)⟩
     have htriv := congrFun
-      (section14_quotientCharacterInflation_conjugate_kernel_eq
-        (M := Tmax) (K := K) (H := Q.subgroupOf Tmax) k η.1) y
+      (Section10.quotientCharacterInflation_conjugate_kernel_eq
+        (L := Tmax) (K := K) (A := Q.subgroupOf Tmax) k η.1) y
     change Section1.quotientCharacterInflation (Q.subgroupOf Tmax) K η.1
         ⟨((k : Tmax) * (a : Tmax)) * (x : Tmax) *
             ((k : Tmax) * (a : Tmax))⁻¹,
@@ -1658,7 +1582,7 @@ public theorem section14_typeP_orbitRel_of_inducedCF_quotientCharacterInflation_
       (Q := Q) (V := V) (W2 := W2) hQnormal hKnormal hNinv
       (a⁻¹ : W2.subgroupOf Tmax) η.1
   have hψeq : ψ.1 = (a⁻¹ : W2.subgroupOf Tmax) • η.1 := by
-    apply Section6.quotientCharacterInflation_injective (Q.subgroupOf Tmax) K
+    apply Section1.quotientCharacterInflation_injective (Q.subgroupOf Tmax) K
     change Section1.quotientCharacterInflation (Q.subgroupOf Tmax) K ψ.1 =
       Section1.quotientCharacterInflation (Q.subgroupOf Tmax) K
         ((a⁻¹ : W2.subgroupOf Tmax) • η.1)
@@ -1708,7 +1632,7 @@ public theorem section14_theorem_14_9_late_type_T1_calt1_card_source_bridge
   have hT13 :=
     Section13.theorem_13_2 Tmax Smax W W2 W1 Q P V U D C
       Tfam Sfam τT τS q p v u d c
-      (section14_hypothesis_13_1_sourceData_swap hctx.1)
+      (Section13.section13_hypothesis_13_1_sourceData_swap hctx.1)
   rcases hT13 with
     ⟨_hTmaxMF, _htypeT, _htypeII_of_pq, hVcomm, hfrobVW2, _hQelem,
       _hQcard, _hv, _hTfamCoh, _hTI, _hTauT, _hnormT⟩
@@ -1718,7 +1642,7 @@ public theorem section14_theorem_14_9_late_type_T1_calt1_card_source_bridge
       _hFitLe, _hW1le, _hW1cyc, _hW1ne, _hCent, _hNorm⟩
   have hQleT : Q ≤ Tmax := Section12.section16MFSubgroup_le hQMF
   have hVleT : V ≤ Tmax :=
-    hVleDer.trans section12_ambientDerivedSubgroup_le
+    hVleDer.trans section15_ambientDerived_le
   have hW2leT : W2 ≤ Tmax := hTcomp.2.1
   have hDerEq : ambientDerivedSubgroup Tmax = Q ⊔ V := hDerComp.2.2.1
   have hQVdisj : Disjoint Q V := hDerComp.2.2.2
@@ -1781,7 +1705,7 @@ public theorem section14_theorem_14_9_late_type_T1_calt1_card_source_bridge
   have hW2card : Nat.card W2 = p :=
     section14_theorem_14_2_a_cardW2_of_sourceData hctx.1
   have hAcard : Nat.card (W2.subgroupOf Tmax) = p :=
-    (natCard_subgroupOf_eq W2 Tmax hW2leT).trans hW2card
+    (rankThree_card_subgroupOf_eq W2 Tmax hW2leT).trans hW2card
   have horbit_vp :
       Nat.card (Section10.nonidentityOrbitQuotient (W2.subgroupOf Tmax)
         ((K ⧸ N) →* ℂˣ)) = (v - 1) / p := by
@@ -1806,9 +1730,9 @@ public theorem section14_theorem_14_9_late_type_T1_calt1_card_source_bridge
             (Section1.inducedCF K
               (Section1.quotientCharacterInflation (Q.subgroupOf Tmax) K ψ.1))).mpr
             ⟨Section1.quotientCharacterInflation (Q.subgroupOf Tmax) K ψ.1,
-              Section6.quotientCharacterInflation_isIrreducibleCharacterOnGroup
+              Section1.quotientCharacterInflation_isIrreducibleCharacterOnGroup
                 (Q.subgroupOf Tmax) K ψ.1,
-              Section6.subgroupInKernel'_quotientCharacterInflation
+              Section1.subgroupInKernel'_quotientCharacterInflation
                 (Q.subgroupOf Tmax) K ψ.1,
               Section6.quotientCharacterInflation_ne_principal_of_ne_one
                 (Q.subgroupOf Tmax) K ψ.2,
@@ -2035,7 +1959,7 @@ public theorem section14_theorem_14_9_late_type_T1_calt_core_source_remaining_in
   have hT13 :=
     Section13.theorem_13_2 Tmax Smax W W2 W1 Q P V U D C
       Tfam Sfam τT τS q p v u d c
-      (section14_hypothesis_13_1_sourceData_swap hctx.1)
+      (Section13.section13_hypothesis_13_1_sourceData_swap hctx.1)
   rcases hT13 with
     ⟨_hTmaxMF, _htypeT, _htypeII_of_pq, _hVcomm, hfrobVW2, _hQelem,
       _hQcard, _hv, _hTfamCoh, _hTI, _hTauT, _hnormT⟩
@@ -2045,7 +1969,7 @@ public theorem section14_theorem_14_9_late_type_T1_calt_core_source_remaining_in
       _hFitLe, _hW1le, _hW1cyc, _hW1ne, _hCent, _hNorm⟩
   have hQleT : Q ≤ Tmax := Section12.section16MFSubgroup_le hQMF
   have hVleT : V ≤ Tmax :=
-    hVleDer.trans section12_ambientDerivedSubgroup_le
+    hVleDer.trans section15_ambientDerived_le
   have hW2leT : W2 ≤ Tmax := hTcomp.2.1
   have hDerEq : ambientDerivedSubgroup Tmax = Q ⊔ V := hDerComp.2.2.1
   have hQVdisj : Disjoint Q V := hDerComp.2.2.2
@@ -2094,7 +2018,7 @@ public theorem section14_theorem_14_9_late_type_T1_calt_core_source_inputs_bridg
   have hT13 :=
     Section13.theorem_13_2 Tmax Smax W W2 W1 Q P V U D C
       Tfam Sfam τT τS q p v u d c
-      (section14_hypothesis_13_1_sourceData_swap hctx.1)
+      (Section13.section13_hypothesis_13_1_sourceData_swap hctx.1)
   rcases hT13 with
     ⟨_hTmaxMF, _htypeT, _htypeII_of_pq, hVcomm, _hfrobVW2, _hQelem,
       _hQcard, _hv, _hTfamCoh, _hTI, _hTauT, _hnormT⟩
@@ -2104,7 +2028,7 @@ public theorem section14_theorem_14_9_late_type_T1_calt_core_source_inputs_bridg
       _hFitLe, _hW1le, _hW1cyc, _hW1ne, _hCent, _hNorm⟩
   have hQleT : Q ≤ Tmax := Section12.section16MFSubgroup_le hQMF
   have hVleT : V ≤ Tmax :=
-    hVleDer.trans section12_ambientDerivedSubgroup_le
+    hVleDer.trans section15_ambientDerived_le
   have hquotComm :
       IsMulCommutative
         (((Q ⊔ V).subgroupOf Tmax) ⧸
@@ -2142,7 +2066,7 @@ public theorem section14_theorem_14_9_late_type_T1_calt_core_source_bridge
   have hT13 :=
     Section13.theorem_13_2 Tmax Smax W W2 W1 Q P V U D C
       Tfam Sfam τT τS q p v u d c
-      (section14_hypothesis_13_1_sourceData_swap hctx.1)
+      (Section13.section13_hypothesis_13_1_sourceData_swap hctx.1)
   rcases hT13 with
     ⟨_hTmaxMF, _htypeT, _htypeII_of_pq, _hVcomm, hfrobVW2, _hQelem,
       _hQcard, _hv, _hTfamCoh, _hTI, _hTauT, _hnormT⟩
@@ -2156,7 +2080,7 @@ public theorem section14_theorem_14_9_late_type_T1_calt_core_source_bridge
   have hQnormal : (Q.subgroupOf Tmax).Normal :=
     Section12.section16MFSubgroup_subgroupOf_normal hQMF
   have hDleT : ambientDerivedSubgroup Tmax ≤ Tmax :=
-    section12_ambientDerivedSubgroup_le
+    section15_ambientDerived_le
   have hKsolv : Group.IsSolvable ((Q ⊔ V).subgroupOf Tmax) := by
     have hDsolvSub : Group.IsSolvable ((ambientDerivedSubgroup Tmax).subgroupOf Tmax) := by
       let e := Subgroup.subgroupOfEquivOfLe
@@ -2167,7 +2091,7 @@ public theorem section14_theorem_14_9_late_type_T1_calt_core_source_bridge
     rw [hDerEq] at hDsolvSub
     exact hDsolvSub
   have hVleT : V ≤ Tmax :=
-    hVleDer.trans section12_ambientDerivedSubgroup_le
+    hVleDer.trans section15_ambientDerived_le
   have hVne : V ≠ ⊥ := by
     let S : Subgroup G := V ⊔ W2
     let Vsub : Subgroup S := V.subgroupOf S
@@ -2429,7 +2353,7 @@ public theorem section14_theorem_14_9_late_type_T1_sigma_orth_of_53b_extra
       simp [Section1.scalarProduct]
   | @insert a E ha ih =>
       intro hE
-      rw [Finset.sum_insert ha, Section5.scalarProduct_add_right]
+      rw [Finset.sum_insert ha, Section3.sp_add_right]
       have ha0 : Section1.scalarProduct G (σ ξ) a = 0 :=
         horth (hE (Finset.mem_insert_self a E))
       have hEsub : E ⊆ R X := by

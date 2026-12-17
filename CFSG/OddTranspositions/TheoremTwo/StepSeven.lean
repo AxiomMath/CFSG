@@ -347,7 +347,7 @@ theorem false_of_disconnected
   let ψ : K₁ →* ((Y ⧸ O) ⧸ M₀) :=
     (QuotientGroup.mk' M₀).comp ((QuotientGroup.mk' O).comp (Subgroup.inclusion hK₁Y))
   have hψ := eq_one_of_isSimpleGroup_of_odd_index_two (by omega) (by rw [hcardK₁]; decide)
-    (oddCore_odd_cfsg (G := (Y ⧸ O) ⧸ M₀)) hP2 ψ
+    (oddCore_odd_cfsg (X := (Y ⧸ O) ⧸ M₀)) hP2 ψ
   have hK₁M : ∀ (k : G) (hk : k ∈ Y), k ∈ K₁ → QuotientGroup.mk' O ⟨k, hk⟩ ∈ M₀ := by
     intro k hk hkK
     exact (QuotientGroup.eq_one_iff _).mp (hψ ⟨k, hkK⟩)

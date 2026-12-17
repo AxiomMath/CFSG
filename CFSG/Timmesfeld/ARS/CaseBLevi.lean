@@ -3,6 +3,7 @@ module
 public import CFSG.Timmesfeld.ARS.CaseBPlane
 public import CFSG.Timmesfeld.ARS.Sec8Natural
 public import CFSG.Timmesfeld.ARS.Sec8Components
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -104,11 +105,6 @@ theorem exists_conjSub_eq_of_natural {P₁ P₂ : Subgroup G} (hP₁ : P₁ ∈ 
     hmemP₂ h1
 
 end Natural
-
-theorem gen_pair (X Y : Subgroup G) : gen {X, Y} = X ⊔ Y := by
-  rw [Sec5.gen_insert]
-  congr 1
-  simp [gen]
 
 section Line
 
@@ -647,8 +643,8 @@ theorem opposite_of_mem_leviSet {B₁ B₂ : Subgroup G} (hB₁ : B₁ ∈ leviS
   have hcop : Nat.Coprime (2 ^ a) (C.subgroupOf (C ⊔ D)).index :=
     Nat.Coprime.pow_left a ((Nat.prime_two.coprime_iff_not_dvd).2 hodd)
   have h1 := hcop.dvd_of_dvd_mul_right hdvd
-  rw [← ha, CFSG.Timmesfeld.card_subgroupOf_of_le le_sup_left,
-    CFSG.Timmesfeld.card_subgroupOf_of_le hle, hR.card_eq hC.1.1 hA] at h1
+  rw [← ha, natCard_subgroupOf_eq_natCard_of_le le_sup_left,
+    natCard_subgroupOf_eq_natCard_of_le hle, hR.card_eq hC.1.1 hA] at h1
   have := Nat.le_of_dvd (by omega) h1
   nlinarith
 

@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Background.G11Basic
 public import CFSG.LocalAnalysis.WeakClosure81.TenFive
 public import CFSG.LocalAnalysis.WeakClosure81.LemmaD
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -85,13 +88,7 @@ private def fixingSubgroup (v : V) : Subgroup (LGL 2 V) where
       _ = v := LinearEquiv.symm_apply_apply a v
 
 omit [Finite V] in
-private theorem add_self_two (v : V) : v + v = 0 := ZModModule.add_self v
-
-omit [Finite V] in
-private theorem sub_eq_add_two (x y : V) : x - y = x + y := ZModModule.sub_eq_add x y
-
-omit [Finite V] in
-private theorem apply_eq_of_sq_apply_eq_of_odd {g : LGL 2 V} {w : V}
+public theorem apply_eq_of_sq_apply_eq_of_odd {g : LGL 2 V} {w : V}
     (hodd : Odd (orderOf g)) (h : g (g w) = w) : g w = w := by
   obtain ⟨m, hm⟩ := hodd
   have hg : g = (g ^ 2) ^ (m + 1) := by
@@ -111,19 +108,19 @@ private theorem apply_eq_of_sq_apply_eq_of_odd {g : LGL 2 V} {w : V}
   exact hpow (m + 1)
 
 omit [Finite V] in
-private theorem mul_comm_of_conj_eq_self {g x : LGL 2 V} (h : g * x * g⁻¹ = x) :
+public theorem mul_comm_of_conj_eq_self {g x : LGL 2 V} (h : g * x * g⁻¹ = x) :
     g * x = x * g := by
   conv_rhs => rw [← h]
   group
 
 omit [Finite V] in
-private theorem quadratic_apply_sub {A : Subgroup (LGL 2 V)}
+public theorem quadratic_apply_sub {A : Subgroup (LGL 2 V)}
     (hquad : commSpace A (commSub A) = ⊥) {a b : LGL 2 V} (ha : a ∈ A) (hb : b ∈ A)
     (v : V) : b (a v - v) = a v - v :=
   (commSpace_eq_bot_iff.mp hquad) b hb (a v - v) (sub_mem_commSub A ha v)
 
 omit [Finite V] in
-private theorem apply_eq_of_quadratic_conj {A : Subgroup (LGL 2 V)}
+public theorem apply_eq_of_quadratic_conj {A : Subgroup (LGL 2 V)}
     (hquad : commSpace A (commSub A) = ⊥)
     {a₁ a₂ x₂ : LGL 2 V} (ha₁ : a₁ ∈ A) (ha₂ : a₂ ∈ A)
     (ha₁sq : a₁ * a₁ = 1) (ha₂sq : a₂ * a₂ = 1)
@@ -166,7 +163,7 @@ private theorem apply_eq_of_quadratic_conj {A : Subgroup (LGL 2 V)}
   exact apply_eq_of_sq_apply_eq_of_odd hodd hsq
 
 omit [Finite V] in
-private theorem x1_fixes_span_of_forall_apply_eq {a₁ x₁ : LGL 2 V}
+public theorem x1_fixes_span_of_forall_apply_eq {a₁ x₁ : LGL 2 V}
     (ha₁sq : a₁ * a₁ = 1) (hinv : a₁ * x₁ * a₁⁻¹ = x₁⁻¹)
     (hno : ∀ v : V, a₁ (x₁ (a₁ v - v)) = x₁ (a₁ v - v))
     (hodd : Odd (orderOf x₁)) :
@@ -176,7 +173,7 @@ private theorem x1_fixes_span_of_forall_apply_eq {a₁ x₁ : LGL 2 V}
     calc a₁ (a₁ v - v) = a₁ (a₁ v) - a₁ v := map_sub a₁ (a₁ v) v
       _ = (a₁ * a₁) v - a₁ v := by rw [← mul_apply_eq_comp]
       _ = v - a₁ v := by rw [ha₁sq]; rfl
-      _ = a₁ v - v := by rw [sub_eq_add_two, sub_eq_add_two, add_comm]
+      _ = a₁ v - v := by rw [sub_V, sub_V, add_comm]
   have ha₁x₁ : a₁ * x₁ = x₁⁻¹ * a₁ := by rw [← hinv]; group
   have hgen : ∀ v : V, x₁ (a₁ v - v) = a₁ v - v := by
     intro v
@@ -198,7 +195,7 @@ private theorem x1_fixes_span_of_forall_apply_eq {a₁ x₁ : LGL 2 V}
   | smul c x _ hx => rw [map_smul, hx]
 
 omit [Finite V] in
-private theorem x1_pow_four_eq_one_of_fixes_span {a₁ x₁ : LGL 2 V}
+public theorem x1_pow_four_eq_one_of_fixes_span {a₁ x₁ : LGL 2 V}
     (ha₁sq : a₁ * a₁ = 1) (hinv : a₁ * x₁ * a₁⁻¹ = x₁⁻¹)
     (hfix : ∀ w ∈ Submodule.span (ZMod 2) {w : V | ∃ v : V, w = a₁ v - v}, x₁ w = w) :
     x₁ ^ 4 = 1 := by
@@ -207,7 +204,7 @@ private theorem x1_pow_four_eq_one_of_fixes_span {a₁ x₁ : LGL 2 V}
     calc a₁ (a₁ v - v) = a₁ (a₁ v) - a₁ v := map_sub a₁ (a₁ v) v
       _ = (a₁ * a₁) v - a₁ v := by rw [← mul_apply_eq_comp]
       _ = v - a₁ v := by rw [ha₁sq]; rfl
-      _ = a₁ v - v := by rw [sub_eq_add_two, sub_eq_add_two, add_comm]
+      _ = a₁ v - v := by rw [sub_V, sub_V, add_comm]
   have ha₁inv_eq : a₁⁻¹ = a₁ := inv_eq_of_mul_eq_one_right ha₁sq
   have ha₁x₁a₁ : a₁ * x₁ * a₁ = x₁⁻¹ := by rwa [ha₁inv_eq] at hinv
   have hsq_eq : x₁⁻¹ * x₁⁻¹ = a₁ * (x₁ * a₁ * x₁⁻¹) := by
@@ -250,15 +247,15 @@ private theorem x1_pow_four_eq_one_of_fixes_span {a₁ x₁ : LGL 2 V}
   have hfour : ∀ v : V, (x₁⁻¹ * x₁⁻¹) ((x₁⁻¹ * x₁⁻¹) v) = v := by
     intro v
     have hzv' : (x₁⁻¹ * x₁⁻¹) v = ((x₁⁻¹ * x₁⁻¹) v - v) + v := by
-      rw [sub_eq_add_two, add_assoc, add_self_two, add_zero]
+      rw [sub_V, add_assoc, add_self_V, add_zero]
     calc (x₁⁻¹ * x₁⁻¹) ((x₁⁻¹ * x₁⁻¹) v)
         = (x₁⁻¹ * x₁⁻¹) (((x₁⁻¹ * x₁⁻¹) v - v) + v) := by
             conv_lhs => rw [hzv']
       _ = (x₁⁻¹ * x₁⁻¹) ((x₁⁻¹ * x₁⁻¹) v - v) + (x₁⁻¹ * x₁⁻¹) v := map_add _ _ _
       _ = ((x₁⁻¹ * x₁⁻¹) v - v) + (x₁⁻¹ * x₁⁻¹) v := by rw [hfixz v]
       _ = v := by
-            rw [sub_eq_add_two, add_assoc, add_comm v ((x₁⁻¹ * x₁⁻¹) v), ← add_assoc,
-              add_self_two, zero_add]
+            rw [sub_V, add_assoc, add_comm v ((x₁⁻¹ * x₁⁻¹) v), ← add_assoc,
+              add_self_V, zero_add]
   have hyy : (x₁⁻¹ * x₁⁻¹) * (x₁⁻¹ * x₁⁻¹) = 1 := by
     apply LinearEquiv.ext
     intro v
@@ -271,7 +268,7 @@ private theorem x1_pow_four_eq_one_of_fixes_span {a₁ x₁ : LGL 2 V}
   rw [show (4 : ℕ) = 2 * 2 by norm_num, pow_mul, pow_two, pow_two, hx₁2, hyy]
 
 omit [Finite V] in
-private theorem exists_apply_sub_ne {A : Subgroup (LGL 2 V)}
+public theorem exists_apply_sub_ne {A : Subgroup (LGL 2 V)}
     (_hquad : commSpace A (commSub A) = ⊥)
     {a₁ x₁ : LGL 2 V} (_ha₁ : a₁ ∈ A) (ha₁sq : a₁ * a₁ = 1)
     (hinv : a₁ * x₁ * a₁⁻¹ = x₁⁻¹) (hprime : (orderOf x₁).Prime)
@@ -433,5 +430,49 @@ theorem index_centralizer_le_two (h : Assumption131 G Γ VA i) {A : Subgroup (LG
   rw [hp₂2] at hp₂odd
   obtain ⟨k, hk⟩ := hp₂odd
   omega
+
+end CFSG.LocalAnalysis.WeakClosure81
+
+end
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open CFSG.SignalizerFunctorTheorem.Quadratic
+open Subgroup
+variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
+
+public theorem w183b2_eight_le_card_of_three_le_mRank {A : Subgroup (LGL 2 V)}
+    (h : 3 ≤ mRank A) : 8 ≤ Nat.card A := by
+  have hne : Nat.card A ≠ 0 := Nat.card_ne_zero.mpr ⟨⟨1, A.one_mem⟩, inferInstance⟩
+  have hlog : 3 ≤ Nat.log 2 (Nat.card A) := by simpa only [mRank] using h
+  have hpow : 2 ^ 3 ≤ Nat.card A := Nat.pow_le_of_le_log hne hlog
+  simpa using hpow
+
+end CFSG.LocalAnalysis.WeakClosure81
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open CFSG.SignalizerFunctorTheorem.Quadratic
+open Subgroup
+variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
+
+public theorem w183_master2_four_le_card_of_two_le_mRank {D : Subgroup (LGL 2 V)}
+    (h : 2 ≤ mRank D) : 4 ≤ Nat.card D := by
+  have hne : Nat.card D ≠ 0 := Nat.card_ne_zero.mpr ⟨⟨1, D.one_mem⟩, inferInstance⟩
+  have hlog : 2 ≤ Nat.log 2 (Nat.card D) := by simpa only [mRank] using h
+  have hpow : 2 ^ 2 ≤ Nat.card D := Nat.pow_le_of_le_log hne hlog
+  simpa using hpow
+
+end CFSG.LocalAnalysis.WeakClosure81
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open CFSG.SignalizerFunctorTheorem.Quadratic
+open Subgroup
+variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
+
+public theorem w183_master2_mOf_le_mRank {A B : Subgroup (LGL 2 V)} (_hBA : B ≤ A) :
+    mOf A B ≤ mRank A := by
+  unfold mOf mRank
+  apply Nat.log_mono_right
+  rw [← Subgroup.index_bot]
+  exact Subgroup.index_antitone (show (⊥ : Subgroup ↥A) ≤ B.subgroupOf A from bot_le)
 
 end CFSG.LocalAnalysis.WeakClosure81

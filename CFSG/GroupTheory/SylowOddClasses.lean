@@ -12,20 +12,6 @@ section Sylow
 
 variable {G : Type*} [Group G] [Finite G]
 
-theorem exists_conj_mem_of_card {p : ℕ} [Fact p.Prime] (P : Subgroup G)
-    (hP : Nat.card P = p ^ (Nat.card G).factorization p) {g : G} {k : ℕ}
-    (hg : orderOf g = p ^ k) : ∃ c : G, c * g * c⁻¹ ∈ P := by
-  have hpg : IsPGroup p (Subgroup.zpowers g) :=
-    IsPGroup.of_card (by rw [Nat.card_zpowers, hg])
-  obtain ⟨Q, hQ⟩ := hpg.exists_le_sylow
-  obtain ⟨c, hc⟩ := MulAction.exists_smul_eq G Q (Sylow.ofCard P hP)
-  refine ⟨c, ?_⟩
-  have h1 : g ∈ (Q : Subgroup G) := hQ (Subgroup.mem_zpowers g)
-  have h2 : MulAut.conj c • g ∈ MulAut.conj c • (Q : Subgroup G) :=
-    Subgroup.smul_mem_pointwise_smul g _ _ h1
-  rw [← Sylow.coe_subgroup_smul, hc, Sylow.coe_ofCard] at h2
-  simpa [MulAut.smul_def] using h2
-
 @[expose] def listSubgroup (V : List G) (h1 : (1 : G) ∈ V) (hmul : ∀ x ∈ V, ∀ y ∈ V, x * y ∈ V) :
     Subgroup G where
   carrier := {x | x ∈ V}
@@ -100,14 +86,14 @@ theorem fix_modEq {q : ℕ} [Fact q.Prime] {x y : Equiv.Perm α} (hxy : Commute 
     rw [pow_one, Equiv.Perm.subtypePerm_pow]
     ext a
     simp [hy]
-  have h := Equiv.Perm.card_compl_support_modEq hτ
+  have h := Equiv.Perm.card_compl_supportFinset_modEq hτ
   have e1 : Fintype.card {a // x a = a} = fixCard x := by
     rw [Fintype.card_subtype]
     rfl
-  have e2 : τ.supportᶜ.card = (Finset.univ.filter fun a => x a = a ∧ y a = a).card := by
-    have e : τ.supportᶜ = Finset.univ.filter fun a : {a // x a = a} => y a = a := by
+  have e2 : τ.supportFinsetᶜ.card = (Finset.univ.filter fun a => x a = a ∧ y a = a).card := by
+    have e : τ.supportFinsetᶜ = Finset.univ.filter fun a : {a // x a = a} => y a = a := by
       ext a
-      simp [τ, Equiv.Perm.mem_support, Subtype.ext_iff]
+      simp [τ, Equiv.Perm.mem_supportFinset_iff, Subtype.ext_iff]
     rw [e]
     refine Finset.card_bij (fun a _ => a.1) (fun a ha => ?_) (fun a _ b _ h => Subtype.ext h)
       (fun b hb => ?_)

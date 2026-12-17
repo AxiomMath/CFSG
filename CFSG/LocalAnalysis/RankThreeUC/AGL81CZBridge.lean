@@ -9,6 +9,9 @@ import CFSG.LocalAnalysis.RankThreeUC.Focal
 import CFSG.LocalAnalysis.SectionRank.AmbientRank
 import CFSG.LocalAnalysis.SectionRank.GroupRankTransport
 public import CFSG.GroupTheory.PRankCoprimeQuotient
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -91,12 +94,6 @@ theorem commutator_le_map_subtype_of_index_eq {H : Subgroup G} {N₀ : Subgroup 
       rw [map_commutatorElement, hcomm]
     exact (QuotientGroup.eq_one_iff (N := N₀) ⁅a, b⁆).mp h1
   exact ⟨⁅a, b⁆, hcab, by simp [map_commutatorElement, a, b]⟩
-
-omit [Finite G] in
-theorem relIndex_map_subtype {H : Subgroup G} (N₀ : Subgroup ↥H) :
-    (N₀.map H.subtype).relIndex H = N₀.index := by
-  show ((N₀.map H.subtype).comap H.subtype).index = N₀.index
-  rw [Subgroup.comap_map_eq_self_of_injective H.subtype_injective N₀]
 
 namespace NineSettingGen
 
@@ -213,7 +210,7 @@ theorem dEmbConfig (h : NineSettingGen G M 3 Q H E k) {g : G}
       h.setting.maxLocal (MulAut.conj g)).1
   obtain ⟨W, hWp, hW3⟩ := h.exists_sylow_image hg hd hM
   have : IsSimpleGroup G := h.setting.cstar.simple
-  have hperf : commutator G = ⊤ := commutator_eq_top_of_standing h.setting.cstar.nonab
+  have hperf : commutator G = ⊤ := commutator_eq_top_of_nonabelian h.setting.cstar.nonab
   refine ⟨W, ?_⟩
   exact ⟨hdp, hd5, h.isKGroup_quotient 3, CFSG.pPrimeCore_quotient_eq_bot Nat.prime_three,
     h.pRank_quotient_le_three hH2 h3, h.not_dvd_card_barInf hg hM, hWp, hW3,

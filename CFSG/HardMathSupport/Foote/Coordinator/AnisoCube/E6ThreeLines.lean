@@ -24,16 +24,6 @@ open scoped MatrixGroups
 local notation "RA2" => CFSG.LieType.RootSystem.roots
   (CFSG.LieType.Universal.SpecialLinear.isFiniteType_A (m := 2)) ∅
 
-theorem map_baseChangeGL_rootSpan_le
-    {τ : Tag} {K L : Type} [Field K] [Field L] (f : K →+* L)
-    (S : Set (Fin τ.rank → ℤ)) : (rootSpan τ K S).map (baseChangeGL f) ≤ rootSpan τ L S := by
-  simp only [rootSpan, Subgroup.map_iSup]
-  refine iSup₂_le fun α hα => ?_
-  rw [rootSubgroup, MonoidHom.map_closure, Subgroup.closure_le]
-  rintro _ ⟨_, ⟨c, rfl⟩, rfl⟩
-  rw [SetLike.mem_coe, baseChangeGL_pinnedX]
-  exact pinnedX_mem_rootSpan hα (f c)
-
 theorem mem_range_algebraMap_of_pow_card_eq {K : Type} [Field K] [Finite K] {r : ℕ}
     [Fact r.Prime] [CharP K r] {n : ℕ} [NeZero n] {c : FiniteField.Extension K r n}
     (hc : c ^ Nat.card K = c) : c ∈ (algebraMap K (FiniteField.Extension K r n)).range := by
@@ -179,7 +169,7 @@ theorem conj_mem_rootSpan_kernel_of_commute {K L : Type} [Field K] [Field L] (f 
     exact conj_mul_conj_eq (hΦc 0 1 (by decide) s s) (hΦc 0 1 (by decide) s _)
       (hΦc 0 1 (by decide) _ s)
   set uL := baseChangeGL f u with huLdef
-  have huL : uL ∈ rootSpan Tag.E6 L S := map_baseChangeGL_rootSpan_le f S ⟨u, hu, rfl⟩
+  have huL : uL ∈ rootSpan Tag.E6 L S := StandardType.LieCore.l10lG1_map_baseChangeGL_rootSpan_le f S ⟨u, hu, rfl⟩
   have hcL : Commute uL (h * X * h⁻¹) := by
     rw [← hbX]
     exact (show Commute u (φ 0 (g ^ x) * φ 1 (g ^ y)) from hc).map (baseChangeGL f)

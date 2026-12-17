@@ -1,6 +1,9 @@
 module
 
 public import CFSG.CGT.Stroth77.Section223Frame
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -9,16 +12,6 @@ namespace CFSG.CGT.Stroth77.S223
 open CFSG.OddStandard.HigherRank.G2Three.Sec1 (IsSylowIn)
 
 variable {G : Type} [Group G]
-
-theorem mem_normalizer_of_conj_mem [Finite G] {H : Subgroup G} {g : G}
-    (h : ∀ x ∈ H, g * x * g⁻¹ ∈ H) : g ∈ Subgroup.normalizer (H : Set G) := by
-  have hmap : H.map (MulAut.conj g).toMonoidHom ≤ H := by
-    rintro _ ⟨x, hx, rfl⟩
-    simpa [MulAut.conj_apply] using h x hx
-  have hEq : H.map (MulAut.conj g).toMonoidHom = H :=
-    Subgroup.eq_of_le_of_card_ge hmap
-      (by rw [Subgroup.card_map_of_injective (MulAut.conj g).injective])
-  exact Subgroup.mem_normalizer_iff_map_conj_eq.mpr hEq
 
 theorem mem_sup_zpowers_iff {K : Subgroup G} {a : G}
     (ha : a ∈ Subgroup.normalizer (K : Set G)) (hsq : a * a ∈ K) {b : G} :
@@ -81,7 +74,7 @@ theorem exists_mem_sq_comm_mem [Finite G] {P B N : Subgroup G} (hP : IsPGroup 2 
   have hQnil : Group.IsNilpotent (P ⧸ B.subgroupOf P) := hQ.isNilpotent
   set N' := (N.subgroupOf P).map (QuotientGroup.mk' (B.subgroupOf P)) with hN'
   have hN'nn : N'.Normal := hN'n.map _ (QuotientGroup.mk'_surjective _)
-  obtain ⟨n, hnN, hnB⟩ := _root_.IsConcreteLE.exists_of_lt hBN
+  obtain ⟨n, hnN, hnB⟩ := _root_.exists_mem_notMem_of_lt hBN
   have hN'ne : N' ≠ ⊥ := by
     intro h
     have hmem : (QuotientGroup.mk' (B.subgroupOf P) ⟨n, hNP hnN⟩) ∈ N' :=
@@ -197,40 +190,6 @@ theorem card_eq_of_isSylowIn [Finite G] {X Q₁ Q₂ : Subgroup G} (h₁ : IsSyl
       simpa [MulAut.conj_apply, mul_assoc] using hz
   rw [hQ, Subgroup.card_map_of_injective (MulAut.conj x).injective]
 
-theorem exists_fixed_of_involutive {α : Type*} [Finite α] (f : α → α)
-    (hf : Function.Involutive f) (hodd : Odd (Nat.card α)) : ∃ a, f a = a := by
-  classical
-  have : Fintype α := Fintype.ofFinite α
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  let F : Function.End α := f
-  have hf2 : F ^ 2 ^ 1 = 1 := by
-    rw [pow_one, pow_two]
-    funext a
-    exact hf a
-  have hmod := Equiv.Perm.card_fixedPoints_modEq hf2
-  by_contra hno
-  have hfix : Fintype.card (Function.fixedPoints F) = 0 := by
-    rw [Fintype.card_eq_zero_iff]
-    exact ⟨fun ⟨a, ha⟩ => hno ⟨a, ha⟩⟩
-  rw [hfix, ← Nat.card_eq_fintype_card] at hmod
-  rw [Nat.odd_iff] at hodd
-  rw [Nat.ModEq, Nat.zero_mod, hodd] at hmod
-  exact absurd hmod (by norm_num)
-
-theorem two_pow_eq_of_mul_odd {a b o₁ o₂ : ℕ} (h : 2 ^ a * o₁ = 2 ^ b * o₂) (h₁ : Odd o₁)
-    (h₂ : Odd o₂) : a = b := by
-  have key : ∀ {a b o₁ o₂ : ℕ}, 2 ^ a * o₁ = 2 ^ b * o₂ → Odd o₁ → a < b → False := by
-    intro a b o₁ o₂ h h₁ hab
-    obtain ⟨c, rfl⟩ := Nat.exists_eq_add_of_lt hab
-    rw [show a + c + 1 = a + (c + 1) by ring, pow_add, mul_assoc] at h
-    have h' := Nat.eq_of_mul_eq_mul_left (by positivity) h
-    rw [h', pow_succ, mul_assoc] at h₁
-    exact Nat.not_odd_iff_even.mpr ((even_two_mul _).mul_left _) h₁
-  rcases lt_trichotomy a b with hab | hab | hab
-  · exact (key h h₁ hab).elim
-  · exact hab
-  · exact (key h.symm h₂ hab).elim
-
 theorem exists_mul_eq_of_isSylowIn [Finite G] {X Q O : Subgroup G} (hQ : IsSylowIn 2 X Q)
     (hOX : O ≤ X) (hXO : X ≤ Subgroup.normalizer (O : Set G)) (hOodd : Odd (Nat.card O))
     (hpow : ∀ x ∈ X, ∃ n : ℕ, x ^ (2 ^ n) ∈ O) :
@@ -324,21 +283,13 @@ theorem odd_card_fixed_of_involutive {α : Type*} [Finite α] (f : α → α)
   rw [← e, ← hodd]
   exact hmod.symm
 
-theorem mem_map_conj {Q : Subgroup G} {g y : G} :
-    y ∈ Q.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * y * g ∈ Q := by
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hz
-  · intro hy
-    exact ⟨g⁻¹ * y * g, hy, by simp [MulAut.conj_apply, mul_assoc]⟩
-
 theorem isSylowIn_map_conj [Finite G] {X Q : Subgroup G} (hQ : IsSylowIn 2 X Q) {g : G}
     (hg : g ∈ Subgroup.normalizer (X : Set G)) :
     IsSylowIn 2 X (Q.map (MulAut.conj g).toMonoidHom) := by
   refine isSylowIn_of_card_eq hQ ?_ (hQ.2.1.map _)
     (Subgroup.card_map_of_injective (MulAut.conj g).injective)
   intro y hy
-  rw [mem_map_conj] at hy
+  rw [mem_conj_map] at hy
   have := (Subgroup.mem_normalizer_iff''.mp (inv_mem hg) _).mp (hQ.1 hy)
   simpa [mul_assoc] using this
 
@@ -355,9 +306,9 @@ theorem exists_isSylowIn_mem_normalizer [Finite G] {X : Subgroup G} {g : G}
     apply Subtype.ext
     change (Q.1.map (MulAut.conj g).toMonoidHom).map (MulAut.conj g).toMonoidHom = Q.1
     ext y
-    rw [mem_map_conj, mem_map_conj, hginv]
+    rw [mem_conj_map, mem_conj_map, hginv]
     rw [show g * (g * y * g) * g = (g * g) * y * (g * g) by group, hg2, one_mul, mul_one]
-  obtain ⟨Q, hQ⟩ := exists_fixed_of_involutive f hf (odd_card_isSylowIn X)
+  obtain ⟨Q, hQ⟩ := exists_fixedPoint_of_involutive f hf (odd_card_isSylowIn X)
   refine ⟨Q.1, Q.2, Subgroup.mem_normalizer_iff_map_conj_eq.mpr ?_⟩
   exact congrArg Subtype.val hQ
 
@@ -377,7 +328,7 @@ theorem exists_isSylowIn_mem_normalizer₂ [Finite G] {X : Subgroup G} {g h : G}
     apply Subtype.ext
     change (Q.1.map (MulAut.conj g).toMonoidHom).map (MulAut.conj g).toMonoidHom = Q.1
     ext y
-    rw [mem_map_conj, mem_map_conj, hginv]
+    rw [mem_conj_map, mem_conj_map, hginv]
     rw [show g * (g * y * g) * g = (g * g) * y * (g * g) by group, hg2, one_mul, mul_one]
   have hodd := odd_card_fixed_of_involutive f hf (odd_card_isSylowIn X)
   let f' : {Q // f Q = Q} → {Q // f Q = Q} := fun Q =>
@@ -388,9 +339,9 @@ theorem exists_isSylowIn_mem_normalizer₂ [Finite G] {X : Subgroup G} {g h : G}
       have hQ : Q.1.1.map (MulAut.conj g).toMonoidHom = Q.1.1 := congrArg Subtype.val Q.2
       have hQg : ∀ z : G, z ∈ Q.1.1 ↔ g⁻¹ * z * g ∈ Q.1.1 := fun z => by
         conv_lhs => rw [← hQ]
-        exact mem_map_conj
+        exact mem_conj_map
       ext y
-      rw [mem_map_conj, mem_map_conj, mem_map_conj]
+      rw [mem_conj_map, mem_conj_map, mem_conj_map]
       have e2 : h⁻¹ * (g⁻¹ * y * g) * h = g⁻¹ * (h⁻¹ * y * h) * g := by
         rw [hginv, hhinv]
         calc h * (g * y * g) * h = (h * g) * y * (g * h) := by group
@@ -403,9 +354,9 @@ theorem exists_isSylowIn_mem_normalizer₂ [Finite G] {X : Subgroup G} {g h : G}
     apply Subtype.ext
     change (Q.1.1.map (MulAut.conj h).toMonoidHom).map (MulAut.conj h).toMonoidHom = Q.1.1
     ext y
-    rw [mem_map_conj, mem_map_conj, hhinv]
+    rw [mem_conj_map, mem_conj_map, hhinv]
     rw [show h * (h * y * h) * h = (h * h) * y * (h * h) by group, hh2, one_mul, mul_one]
-  obtain ⟨Q, hQ⟩ := exists_fixed_of_involutive f' hf' hodd
+  obtain ⟨Q, hQ⟩ := exists_fixedPoint_of_involutive f' hf' hodd
   refine ⟨Q.1.1, Q.1.2, Subgroup.mem_normalizer_iff_map_conj_eq.mpr ?_,
     Subgroup.mem_normalizer_iff_map_conj_eq.mpr ?_⟩
   · exact congrArg Subtype.val Q.2

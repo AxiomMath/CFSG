@@ -17,8 +17,6 @@ theorem wi1_surj : ∀ w ∈ wi1, ∃ c < 64, w = c ^^^ i1.app c := by decide
 
 theorem i1_app_10 : i1.app 10 = 15 := by decide
 
-theorem id_app : ∀ c < 64, B6.id.app c = c := by decide
-
 theorem mem_p1c_10 : 10 ∈ p1c := by decide
 
 end CFSG.Quasithin.H13.S127.Mod
@@ -77,7 +75,7 @@ theorem comm_code
     rfl
   rw [e, C.cd_mul, C.cd_inv, cd_conj C huN v]
   rcases code_U hsmall hu huN with h1 | h1
-  · rw [h1, id_app _ (C.cd_lt v), Nat.xor_self]
+  · rw [h1, KS.S1277Q.id_app _ (C.cd_lt v), Nat.xor_self]
     decide
   · rw [h1]
     exact wi1_comm _ (C.cd_lt v)
@@ -90,7 +88,7 @@ theorem conj_eq_of_code
   have h1 : C.cd ⟨u * w * u⁻¹, (Subgroup.mem_normalizer_iff.1 huN w).1 w.2⟩ = C.cd w := by
     rw [cd_conj C huN w]
     rcases code_U hsmall hu huN with h2 | h2
-    · rw [h2, id_app _ (C.cd_lt w)]
+    · rw [h2, KS.S1277Q.id_app _ (C.cd_lt w)]
     · rw [h2, wi1_fix _ hw]
   exact congrArg Subtype.val (C.cd_injective h1)
 
@@ -189,7 +187,7 @@ theorem Hs_conj_Zt
     (hx : x ∈ Zt T L V z) : ψ x ∈ Zt T L V z := by
   obtain ⟨y, hyN, hyH, rfl⟩ := mem_autOn'.1 hψ
   rw [Subgroup.mem_subgroupOf] at hx ⊢
-  rw [conjAct_val]
+  rw [SimsF5.tr_conjAct_apply]
   obtain ⟨h, hh, rfl⟩ := mem_secImg.1 hyH
   have hhN : (h : G) ∈ Subgroup.normalizer (ZU T L V z : Set G) := s.H_le_normalizer_ZU h1222 hh
   exact secMk_conj_mem_secImg hhN hx

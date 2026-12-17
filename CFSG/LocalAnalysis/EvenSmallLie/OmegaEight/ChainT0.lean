@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.ChainT0Check
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.ChainLevelTwo
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -223,12 +224,6 @@ section Kill
 variable {G : Type*} [Group G] {t : G} {L U Q P : Subgroup G} {a : G} {ψ : V6 → G}
   {p u : Fin 6 → G}
 
-theorem vecBits_single (j : Fin 6) : vecBits (Pi.single j 1 : V6) = 2 ^ (j : ℕ) := by
-  have h : 2 ^ (j : ℕ) < 64 :=
-    calc 2 ^ (j : ℕ) < 2 ^ 6 := Nat.pow_lt_pow_right (by norm_num) j.isLt
-      _ = 64 := by norm_num
-  rw [← toVec_two_pow' j, vecBits_toVec h]
-
 theorem homocyclic_false_plus [Finite G]
     (hS : Setup .plus t L U Q P a ψ p) (hu : UData .plus U Q ψ u)
     (hU6 : closure (Set.range u) ⊓ Q = ⊥)
@@ -258,14 +253,14 @@ theorem homocyclic_false_plus [Finite G]
     fun i hi x hx h => eq_of_lin_eq_closure hS hu hU6 hx (hℓU i) fun v => by rw [h, hℓl i hi]
   have hℓ0 : ℓ 0 = 1 := (hℓuniq 0 (by norm_num) 1 (one_mem _) fun v => by
     rw [hR.lin_one, s0Mat_zero, one_mulVec]).symm
-  have htN : t ∈ normalizer (Q : Set G) := mem_normalizer_of_conj_mem fun q hq => by
+  have htN : t ∈ normalizer (Q : Set G) := mem_normalizer_of_forall fun q hq => by
     rw [← hS.shape.commute_of_mem (hR.Q_le_L hq), mul_inv_cancel_right]
     exact hq
   have htl : ∀ v, lin ψ t v = v := fun v => by
     rw [hR.lin_eq_iff htN, ← hS.shape.commute_of_mem (hR.Q_le_L (hR.ψ_mem v)),
       mul_inv_cancel_right]
   have hWN : ∀ x ∈ W, x ∈ normalizer (Q : Set G) := fun x hx =>
-    mem_normalizer_of_conj_mem fun q hq => by
+    mem_normalizer_of_forall fun q hq => by
       rw [hW.comm x hx q (hW.Q_le hq), mul_inv_cancel_right]
       exact hq
   have hWl : ∀ x ∈ W, ∀ v, lin ψ x v = v := fun x hx v => by
@@ -347,15 +342,15 @@ theorem homocyclic_false_plus [Finite G]
     rw [e]
     exact mul_mem (inv_mem (hR.Q_le_U hdQ)) hy
   have hn₁N : Φ (Pi.single 0 1) ∈ normalizer ((U ⊔ zpowers t : Subgroup G) : Set G) :=
-    mem_normalizer_of_conj_mem fun x hx => by
+    mem_normalizer_of_forall fun x hx => by
       obtain ⟨y, hy, hxy | hxy⟩ := (hS.shape.mem_sup_iff hR.U_le_L).1 hx
       · rw [hxy]
-        exact mem_sup_left (hUn₁ y hy)
+        exact Subgroup.mem_sup_left (hUn₁ y hy)
       · rw [hxy, show Φ (Pi.single 0 1) * (y * t) * (Φ (Pi.single 0 1))⁻¹ =
           (Φ (Pi.single 0 1) * y * (Φ (Pi.single 0 1))⁻¹) *
             (Φ (Pi.single 0 1) * t * (Φ (Pi.single 0 1))⁻¹) by group, hn₁t]
-        exact mul_mem (mem_sup_left (hUn₁ y hy))
-          (mul_mem (mem_sup_right (mem_zpowers t)) (mem_sup_left (hR.Q_le_U haQ)))
+        exact mul_mem (Subgroup.mem_sup_left (hUn₁ y hy))
+          (mul_mem (Subgroup.mem_sup_right (mem_zpowers t)) (Subgroup.mem_sup_left (hR.Q_le_U haQ)))
   obtain ⟨n₃, hn₃N, hn₃t, hn₃c⟩ := hn3
   have hxN : (Φ (Pi.single 0 1))⁻¹ * n₃ ∈ normalizer ((U ⊔ zpowers t : Subgroup G) : Set G) :=
     mul_mem (inv_mem hn₁N) hn₃N

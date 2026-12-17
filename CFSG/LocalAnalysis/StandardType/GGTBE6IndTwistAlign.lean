@@ -7,6 +7,8 @@ public import CFSG.LieType.SeitzGeneration.ExcHigh.TwE6FiveConjSix
 public import CFSG.LocalAnalysis.StandardType.GGTwE6WeylTorusTransferCore
 public import CFSG.LocalAnalysis.StandardType.GGTableBTwE6DeltaCenter
 public import CFSG.LocalAnalysis.StandardType.GGTableBTwE6RankOuter
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public noncomputable section
 
@@ -43,9 +45,9 @@ theorem exists_normOne_prime {f p : ℕ} (_hf : 1 ≤ f) (hK : Nat.card K = (2 ^
     ∃ ζ : CFSG.LieType.Steinberg.normOne θ, orderOf (ζ : Kˣ) = p := by
   have hd : p ∣ Nat.card K - 1 := by
     rw [hK]
-    exact hpq.trans (TwE6Lang.add_one_dvd_sq_sub_one _)
+    exact hpq.trans (RankThree.PartTwo.Sec13.K135GL12.gl12kE_add_one_dvd _)
   obtain ⟨ζ, hζ⟩ := CFSG.LocalAnalysis.RankThreeTheoremC.WeakClosureThree.exists_orderOf_eq_of_dvd_card_sub_one
-    (F := K) hd
+    (K := K) hd
   have hζp : ζ ^ p = 1 := hζ ▸ pow_orderOf_eq_one ζ
   have hζq : ζ ^ (2 ^ f + 1) = 1 := by
     obtain ⟨k, hk⟩ := hpq
@@ -124,7 +126,7 @@ theorem exists_graph_frame_conj_of_selfCent {f p : ℕ} (hf : 1 ≤ f) (hK : Nat
   have hι : Function.Injective ι := cover_langPFrame_injective K θ hθ l hl hK hθq hp hp3 q hqc ζ hζ hζo'
   have hE₀ : IsElemAbelian p E₀ := NoOffE8Five.isElemAbelian_range_of_module ι
   have hE₀c : Nat.card E₀ = p ^ 6 := by
-    rw [← Nat.card_congr (MonoidHom.ofInjective hι).toEquiv, card_multiplicative_fin_zmod]
+    rw [← Nat.card_congr (MonoidHom.ofInjective hι).toEquiv, SectionRank.OddCover.card_multiplicative_zmod]
     rfl
   have hE₀sc := graph_frame_selfCent K θ hθ l hl hf hK hθq hp hp2 hp3 ζ hζ hζo
   by_cases hpFive : p = 5
@@ -288,7 +290,7 @@ theorem ggTorusTorW_recipe_twE6 {f p : ℕ} (hf : 2 ≤ f)
   obtain ⟨θ, hθq, hθo, -⟩ :=
     finite_graph_field_parameter_fields TwistTag.E6 Nat.prime_two hf1 K hK
   have hθ : ∀ c, θ.toRingHom (θ.toRingHom c) = c :=
-    CFSG.SeitzReduction.F4Pilot.involutive_of_natCard_eq hK (fun c => hθq c)
+    involutive_of_natCard_eq hK (fun c => hθq c)
   have hθ1 : θ ≠ 1 := by
     change orderOf θ = 2 at hθo
     intro h

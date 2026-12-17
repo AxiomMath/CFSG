@@ -6,6 +6,8 @@ public import CFSG.Quasithin.Background.A3Structure312Nonquasi
 public import CFSG.Quasithin.Background.DicksonA312
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A3Native36
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyP2Cover
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.FeitThompson.OddOrderTheorem_10
 
 public section
 
@@ -91,7 +93,7 @@ theorem le_sup_of_le_sup_oddCore {H K₀ Ke C : Subgroup G} (hK₀H : K₀ ≤ H
     rw [sup_comm]
     exact hL hkL
   obtain ⟨o, ho, b, hb, hob⟩ :=
-    Setup.Family.mem_sup_of_le_normalizer (hBL.trans hLN) hkBO
+    exists_mul_of_sup (hBL.trans hLN) hkBO
   obtain ⟨x, hx, rfl⟩ := hb
   have hxKe : (x : G) ∈ Ke := Subgroup.mem_subgroupOf.1 hx
   have hxK₀ : (x : G) ∈ K₀ := hKeK₀ hxKe

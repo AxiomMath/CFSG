@@ -50,7 +50,7 @@ theorem w1369_ta_iso_case {Q : Type} [CommGroup Q] [Finite Q] (hQ : ∀ x : Q, x
         | exact absurd rfl hij
         | exact absurd rfl hab
         | exact hsecab
-        | exact w1369_ta_SecIsoOn_symm hsecab
+        | exact w16g_secIsoOn_symm hsecab
     have hpart : ∀ i : Fin 2, ∃ j : Fin 2, j ≠ i := by
       intro i
       fin_cases i

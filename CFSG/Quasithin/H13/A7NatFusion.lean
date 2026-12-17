@@ -118,13 +118,6 @@ theorem A7NatPre.exists_aligned_central (hT : quasithinIsSylowTwo T) (h : A7NatP
       (fun g hg => by rw [map_add, hf2 g hg, hf4 g hg])
     exact ⟨x, by rw [hx]; exact hw6, hxc⟩
 
-omit [Finite G] in
-theorem mem_normalizer_of_conjugate_eq {V : Subgroup G} {n : G} (h : CFSG.conjugate V n = V) :
-    n ∈ normalizer (V : Set G) := by
-  rw [mem_normalizer_iff]
-  intro z
-  rw [← mem_conjugate_iff_mem, h]
-
 theorem A7NatPre.exists_conj_of_conj (h331 : Stmt3_3_1) (hyp : Hyp1223 G T L V)
     (h : A7NatPre T L V ψ) {u w : V} {g : G} (hg : (w : G) = g * u * g⁻¹) :
     ∃ l ∈ L, (w : G) = l * u * l⁻¹ := by
@@ -172,12 +165,12 @@ theorem A7NatPre.exists_conj_of_conj (h331 : Stmt3_3_1) (hyp : Hyp1223 G T L V)
     rcases hwt w hw with h2 | h2 | h2 <;> rw [← hy] at h2 <;> simp at h2
   have hnV : n ∈ normalizer (V : Set G) := by
     rcases h'.TI n hnM with hVn | hVn
-    · exact mem_normalizer_of_conjugate_eq hVn
+    · exact CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' hVn
     · exfalso
       have hmem : (y : G) ∈ V ⊓ CFSG.conjugate V n := by
         refine ⟨y.2, ?_⟩
         show (y : G) ∈ CFSG.conjugate V n
-        rw [mem_conjugate_iff_mem, hnx]
+        rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, hnx]
         have : n * (n⁻¹ * (x : G) * n) * n⁻¹ = x := by group
         rw [this]
         exact x.2

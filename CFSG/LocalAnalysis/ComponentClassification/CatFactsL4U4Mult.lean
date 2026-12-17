@@ -36,22 +36,6 @@ theorem card_table_dvd_four {t : Assembly.LowTwoRank.StatedLieTag} {p f : ℕ} (
     Nat.card_zmod, Nat.card_zmod, Nat.card_zmod, Nat.card_zmod, he, hg.2]
   simpa using hg.1
 
-theorem card_center_dvd_hopfMultiplier {S : Type} [Group S] {Q : Type} [Group Q]
-    [Group.IsPerfect Q] (e : Q ⧸ center Q ≃* S) :
-    Nat.card (center Q) ∣ Nat.card (Open.griessHopfMultiplier S) := by
-  let q : Q →* S := e.toMonoidHom.comp (QuotientGroup.mk' (center Q))
-  have hq : Function.Surjective q := e.surjective.comp (QuotientGroup.mk'_surjective _)
-  have hker : q.ker = center Q := by
-    ext x
-    rw [MonoidHom.mem_ker]
-    change e (QuotientGroup.mk' (center Q) x) = 1 ↔ _
-    rw [map_eq_one_iff _ e.injective, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
-  have hmap := RankThree.PerfectCover.map_hopfMultiplier_hopfLift q hq hker.le
-  rw [Nat.card_congr (RankThree.PerfectCover.hopfMultiplierEquivGriess S).toEquiv, ← hker,
-    ← hmap]
-  exact Subgroup.card_map_dvd (H := RankThree.PerfectCover.hopfMultiplier S)
-    (RankThree.PerfectCover.hopfLift q hq hker.le)
-
 end Mult
 
 theorem multiplierL4U4 :
@@ -70,7 +54,7 @@ theorem multiplierL4U4 :
         .PSU (Mult.models_lieModel hm) (Or.inr (Or.inl ⟨rfl, ⟨2, rfl⟩, Or.inl (by omega)⟩))
       rw [Nat.card_congr e.toEquiv]
       exact Mult.card_table_dvd_four hp2 (Or.inr ⟨rfl, hq⟩)
-  have hdvd := Mult.card_center_dvd_hopfMultiplier (MulEquiv.refl (Y ⧸ center Y))
+  have hdvd := Quasithin.H13.SLMult.card_center_dvd_multiplier (MulEquiv.refl (Y ⧸ center Y))
   obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).1
     (hdvd.trans (hM.trans (by norm_num : 4 ∣ 2 ^ 2)))
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩

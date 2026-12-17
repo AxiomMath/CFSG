@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.I269R1
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -44,14 +46,10 @@ theorem NoNineFive.of_mulEquiv (e : G ≃* H) (h : NoNineFive H) : NoNineFive G 
   show e x * e y = e y * e x
   rw [← map_mul, ← map_mul, hc x hx]
 
-theorem congr_conj (e : G ≃* H) (g : G) : MulAut.congr e (MulAut.conj g) = MulAut.conj (e g) := by
-  refine MulEquiv.ext fun x => ?_
-  simp [MulAut.congr_apply, MulAut.conj_apply]
-
 theorem conj_of_congr (e : G ≃* H) {α : MulAut G} {g' : H} (h : MulAut.conj g' = MulAut.congr e α) :
     MulAut.conj (e.symm g') = α := by
   apply (MulAut.congr e).injective
-  rw [congr_conj, MulEquiv.apply_symm_apply, h]
+  rw [congr_conj', MulEquiv.apply_symm_apply, h]
 
 theorem InnerPair.of_mulEquiv (e : G ≃* H) (h : InnerPair H) : InnerPair G := by
   intro α β hα hβ
@@ -72,15 +70,6 @@ theorem OuterNoFive.of_mulEquiv (e : G ≃* H) (h : OuterNoFive H) : OuterNoFive
 
 end Transport
 
-theorem mem_center_of_conj_eq_one {G : Type} [Group G] {z : G} (h : MulAut.conj z = 1) :
-    z ∈ Subgroup.center G := by
-  rw [Subgroup.mem_center_iff]
-  intro g
-  have := congrArg (fun φ : MulAut G => φ g) h
-  simp only [MulAut.conj_apply, MulAut.one_apply] at this
-  rw [mul_inv_eq_iff_eq_mul] at this
-  exact this.symm
-
 theorem e9Solv_of_props {G : Type} [Group G] [Finite G] (hZ : Subgroup.center G = ⊥)
     (hcard : Nat.card G = 2 ^ 12 * 3 ^ 5 * 5 ^ 2 * 7) (h7 : NoThreeSeven G) (h5 : NoNineFive G)
     (hout3 : InnerPair G) (hout5 : OuterNoFive G) : E9Solv G := by
@@ -89,7 +78,7 @@ theorem e9Solv_of_props {G : Type} [Group G] [Finite G] (hZ : Subgroup.center G 
   have hinj : Function.Injective (MulAut.conj : G →* MulAut G) := by
     rw [injective_iff_map_eq_one]
     intro g hg
-    have hc := mem_center_of_conj_eq_one hg
+    have hc := ii4_mem_center_of_conj_eq_one hg
     rw [hZ, Subgroup.mem_bot] at hc
     exact hc
   have : Finite E := Nat.finite_of_card_ne_zero (by rw [hE9]; norm_num)
@@ -191,7 +180,7 @@ theorem e9Solv_of_props {G : Type} [Group G] [Finite G] (hZ : Subgroup.center G 
     have hc5 : Nat.Coprime (Nat.card (i269Fix E)) (5 ^ 2) :=
       Nat.Coprime.pow_right 2 ((Nat.Prime.coprime_iff_not_dvd (by norm_num)).2 h5').symm
     exact hc5.dvd_of_dvd_mul_right (hc7.dvd_of_dvd_mul_right h1)
-  exact isSolvable_of_card_dvd hdvd
+  exact HardMathSupport.Dickson.I271.isSolvable_of_card_dvd_two_three hdvd
 
 end I269R
 

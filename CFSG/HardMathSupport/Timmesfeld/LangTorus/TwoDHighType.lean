@@ -62,7 +62,7 @@ theorem setReflection_singleton (β : Fin τ.rank → ℤ) :
 theorem setReflection_pair {β γ : Fin τ.rank → ℤ} (hβ : IsRoot τ β) (hγ : IsRoot τ γ)
     (hne : β ≠ γ) (h0 : iform β γ = 0) :
     setReflection ({β, γ} : Set (Fin τ.rank → ℤ)) = rootReflection β * rootReflection γ := by
-  have hc := commute_rootReflection_of_iform_eq_zero hβ hγ h0
+  have hc := LieType.Chevalley.rootReflection_commute hβ hγ h0
   have hpw : ({β, γ} : Set (Fin τ.rank → ℤ)).Pairwise
       fun x y => Commute (rootReflection x) (rootReflection y) := by
     rw [Set.pairwise_pair]
@@ -166,7 +166,7 @@ theorem injective_of_iform (δ : (Fin τ.rank → ℤ) →+ (Fin τ.rank → ℤ
   have h0 : iform (x - y) (x - y) = 0 := by
     rw [← hiso, map_sub, h, sub_self]
     exact iform_self_eq_zero_of_zero
-  exact sub_eq_zero.1 (eq_zero_of_iform_self_eq_zero h0)
+  exact sub_eq_zero.1 (StandardType.TableCRes.vec_eq_zero_of_iform_self_eq_zero h0)
 
 theorem isGraphTwist_of_twoD
     (hΨ : IsRootComponent Ψ) (hsl : ∀ β ∈ Ψ, iform β β = 2) (h5 : 5 ≤ compRank Ψ)
@@ -192,7 +192,7 @@ theorem isGraphTwist_of_twoD
   have hcardΔ : (simpleRoots Ψ).card = t.rank := by
     rw [← Fintype.card_coe, Fintype.card_congr e, Fintype.card_fin]
   have hrank : compRank Ψ = t.rank := by rw [compRank_eq_card hΨ, hcardΔ]
-  have hr8 : t.rank ≤ 8 := hrank ▸ (compRank_le Ψ).trans (rank_le_eight τ)
+  have hr8 : t.rank ≤ 8 := hrank ▸ (compRank_le_rank Ψ).trans (rank_le_eight τ)
   set π : simpleRoots Ψ → simpleRoots Ψ := fun β =>
     ⟨δ (β : Fin τ.rank → ℤ), hf.apply_mem_simpleRoots hΨ hpos β.2⟩ with hπ
   have hπinj : Function.Injective π := fun β γ h =>

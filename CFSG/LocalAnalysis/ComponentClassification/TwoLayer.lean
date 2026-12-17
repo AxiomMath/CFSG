@@ -59,14 +59,14 @@ theorem good_equiv_invariant {G H : Type*} [Group G] [Finite G] [Group H] [Finit
     apply Subgroup.map_le_iff_le_comap.mp
     apply le_sSup
     exact ⟨(TwoComponentTransport.equiv_iff equivalence component).mpr hgood.1,
-      Components.quasisimple_of_equiv
+      Open.IsQuasisimple.of_mulEquiv
         (component.equivMapOfInjective equivalence.toMonoidHom equivalence.injective).symm hgood.2⟩
   · apply sSup_le
     intro component hgood
     let preimage := component.map equivalence.symm.toMonoidHom
     have hpreimage : TwoComponents.IsTwoComponent preimage :=
       (TwoComponentTransport.equiv_iff equivalence.symm component).mpr hgood.1
-    have hpreimageQuasisimple : IsQuasisimple preimage := Components.quasisimple_of_equiv
+    have hpreimageQuasisimple : IsQuasisimple preimage := Open.IsQuasisimple.of_mulEquiv
       (component.equivMapOfInjective equivalence.symm.toMonoidHom equivalence.symm.injective).symm
         hgood.2
     have hle : preimage ≤ goodSubgroup G := le_sSup ⟨hpreimage, hpreimageQuasisimple⟩
@@ -137,9 +137,9 @@ theorem local_component_in_layer_or_bad {G : Type*} [Group G] [Finite G]
       exact hcomponentProduct
     have hcomap := Subgroup.map_le_iff_le_comap.mp hmap
     rwa [Subgroup.comap_map_eq_self_of_injective centralizer.subtype_injective] at hcomap
-  have hlocalGoodChain : IsSubnormal localGood ⊤ := Components.chain_of_mathlib_subnormal
+  have hlocalGoodChain : IsSubnormal localGood ⊤ := IsSubnormal.of_mathlib
     (Subgroup.IsSubnormal.step localGood ⊤ le_top Subgroup.IsSubnormal.top inferInstance)
-  have hlocalBadChain : IsSubnormal localBad ⊤ := Components.chain_of_mathlib_subnormal
+  have hlocalBadChain : IsSubnormal localBad ⊤ := IsSubnormal.of_mathlib
     (Subgroup.IsSubnormal.step localBad ⊤ le_top Subgroup.IsSubnormal.top inferInstance)
   have hpairJoin : sSup ({localGood, localBad} : Set (Subgroup centralizer)) =
       localGood ⊔ localBad := by simp
@@ -161,3 +161,66 @@ theorem local_component_in_layer_or_bad {G : Type*} [Group G] [Finite G]
     exact Subgroup.map_le_iff_le_comap.mpr hcontained
 
 end CFSG.ComponentClassification.TwoLayer
+
+end
+
+namespace CFSG.ClassicalInvolution.Balance
+open CFSG.Open
+open CFSG.ComponentClassification
+open scoped commutatorElement
+variable {X : Type} [Group X] [Finite X]
+
+public theorem twoComponent_le_or_le_of_le_sup {A B : Subgroup X} (hAsub : IsSubnormal A ⊤)
+    (hBsub : IsSubnormal B ⊤) (hcomm : ⁅A, B⁆ = ⊥) {t : X}
+    (hAinv : A.map (MulAut.conj t).toMonoidHom = A)
+    (hBinv : B.map (MulAut.conj t).toMonoidHom = B) {C : Subgroup X}
+    (hC : C = Subgroup.centralizer ({t} : Set X)) {Lc : Subgroup C}
+    (hLc : TwoComponents.IsTwoComponent Lc) (hle : Lc.map C.subtype ≤ A ⊔ B) :
+    Lc.map C.subtype ≤ A ∨ Lc.map C.subtype ≤ B := by
+  classical
+  have hfixed : FixedCommutingProduct.fixedSubgroup (MulAut.conj t) = C := by
+    rw [hC]
+    exact AschbacherComponentInvolution.fixed_conjugation_eq_centralizer t
+  have : Group.IsPerfect Lc := ⟨TwoComponents.perfect hLc⟩
+  have : Group.IsPerfect (Lc.map C.subtype) := Group.IsPerfect.map C.subtype
+  have hderived := FixedCommutingProduct.derived_fixed A B hcomm (MulAut.conj t) hAinv hBinv
+  rw [hfixed] at hderived
+  have hle'' : Lc.map C.subtype ≤ (A ⊔ B) ⊓ C := le_inf hle (Subgroup.map_subtype_le Lc)
+  have hprod : Lc.map C.subtype ≤ (A ⊓ C) ⊔ (B ⊓ C) :=
+    calc Lc.map C.subtype = ⁅Lc.map C.subtype, Lc.map C.subtype⁆ :=
+          Subgroup.commutator_eq_self.symm
+      _ ≤ ⁅(A ⊔ B) ⊓ C, (A ⊔ B) ⊓ C⁆ := Subgroup.commutator_mono hle'' hle''
+      _ ≤ (A ⊓ C) ⊔ (B ⊓ C) := hderived
+  have hlocal : Lc ≤ A.subgroupOf C ⊔ B.subgroupOf C := by
+    have hmap : Lc.map C.subtype ≤ (A.subgroupOf C ⊔ B.subgroupOf C).map C.subtype := by
+      rw [Subgroup.map_sup, Subgroup.subgroupOf_map_subtype, Subgroup.subgroupOf_map_subtype]
+      exact hprod
+    have hcomap := Subgroup.map_le_iff_le_comap.mp hmap
+    rwa [Subgroup.comap_map_eq_self_of_injective C.subtype_injective] at hcomap
+  have hAlocal : IsSubnormal (A.subgroupOf C) ⊤ := IsSubnormal.of_mathlib
+    ((IsSubnormal.mathlib hAsub Subgroup.IsSubnormal.top).subgroupOf)
+  have hBlocal : IsSubnormal (B.subgroupOf C) ⊤ := IsSubnormal.of_mathlib
+    ((IsSubnormal.mathlib hBsub Subgroup.IsSubnormal.top).subgroupOf)
+  have hpairJoin : sSup ({A.subgroupOf C, B.subgroupOf C} : Set (Subgroup C)) =
+      A.subgroupOf C ⊔ B.subgroupOf C := by simp
+  have hpairSub : ∀ s ∈ ({A.subgroupOf C, B.subgroupOf C} : Set (Subgroup C)),
+      IsSubnormal s ⊤ := by
+    intro s hs
+    rcases Set.mem_insert_iff.mp hs with rfl | hs
+    · exact hAlocal
+    · rw [Set.mem_singleton_iff.mp hs]
+      exact hBlocal
+  obtain ⟨cont, hcont, hcontle⟩ := TwoComponentJoins.exists_le_of_le_sSup Lc hLc
+    ({A.subgroupOf C, B.subgroupOf C} : Set (Subgroup C)) hpairSub (by rwa [hpairJoin])
+  rcases Set.mem_insert_iff.mp hcont with rfl | hcont
+  · left
+    calc Lc.map C.subtype ≤ (A.subgroupOf C).map C.subtype := Subgroup.map_mono hcontle
+      _ = A ⊓ C := Subgroup.subgroupOf_map_subtype A C
+      _ ≤ A := inf_le_left
+  · right
+    rw [Set.mem_singleton_iff.mp hcont] at hcontle
+    calc Lc.map C.subtype ≤ (B.subgroupOf C).map C.subtype := Subgroup.map_mono hcontle
+      _ = B ⊓ C := Subgroup.subgroupOf_map_subtype B C
+      _ ≤ B := inf_le_left
+
+end CFSG.ClassicalInvolution.Balance

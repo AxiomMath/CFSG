@@ -28,12 +28,19 @@ public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.ZJTheorem
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ConjugatedInvertedSubgroup
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.GW1965RemarkDGroup
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2InnerInvolutionFusion
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Bender1970
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Bender1970_19
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.CoprimeActionNontrivialTransfer
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseComponentData
-public import CFSG.ThirdParty.QiuzhenCFSG.Theory.Character
 public import CFSG.Walter.J1.Inv
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -72,28 +79,13 @@ theorem LUSyl.toGen {G : Type} [Group G] {z : G} {S : Sylow 2 G} {K₁ K₂ : Su
     (h : LUSyl G z S K₁ K₂ t u) : GenSyl G z S K₁ K₂ t u :=
   ⟨h.z_inv, h.z_mem, fun _ hs => h.comm_z hs, h.t_mem, h.t_swap, h.u_mem, h.u_norm, h.u_sq, h.cs⟩
 
-theorem card_sylow_eq_of_le (S : Sylow 2 G) {C : Subgroup G} (hSC : (S : Subgroup G) ≤ C) :
-    Nat.card ↥(S : Subgroup G) = 2 ^ (Nat.card ↥C).factorization 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h := Sylow.card_eq_multiplicity (S.subtype hSC)
-  rw [Sylow.coe_subtype] at h
-  rw [← Nat.card_congr (Subgroup.subgroupOfEquivOfLe hSC).toEquiv]
-  exact h
-
-omit [Finite G] in
-theorem normal_subgroupOf_of_conj {L C : Subgroup G} (h : ∀ c ∈ C, ∀ l ∈ L, c * l * c⁻¹ ∈ L) :
-    (L.subgroupOf C).Normal := by
-  refine ⟨fun n hn g => ?_⟩
-  rw [Subgroup.mem_subgroupOf] at hn ⊢
-  simpa using h g g.2 n hn
-
 abbrev Nz (z : G) (K₁ K₂ : Subgroup G) : Subgroup G := A0 z ⊔ (K₁ ⊔ K₂)
 
 variable {q : ℕ} {z : G} {S : Sylow 2 G} {K₁ K₂ : Subgroup G} {t u : G}
 
 omit [Finite G] in
 theorem A0_conj {c : G} (hcz : c ∈ Cz z) {a : G} (ha : a ∈ A0 z) : c * a * c⁻¹ ∈ A0 z :=
-  (mem_normalizer_iff.mp (mem_normalizer_pPrimeCoreOf hcz) a).mp ha
+  (mem_normalizer_iff.mp (Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem hcz) a).mp ha
 
 theorem Nz_conj (hc : LUComps G q z K₁ K₂) {c : G} (hcz : c ∈ Cz z) {n : G}
     (hn : n ∈ Nz z K₁ K₂) : c * n * c⁻¹ ∈ Nz z K₁ K₂ := by
@@ -117,7 +109,7 @@ theorem A0_comm [IsCyclic ↥(A0 z)] (hc : LUComps G q z K₁ K₂) {a k : G} (h
 
 theorem two_elt_mem_K [IsCyclic ↥(A0 z)] (hc : LUComps G q z K₁ K₂) {x : G}
     (hx : x ∈ Nz z K₁ K₂) {n : ℕ} (hord : orderOf x = 2 ^ n) : x ∈ K₁ ⊔ K₂ := by
-  obtain ⟨a, ha, k, hk, rfl⟩ := mem_sup_of_commute (fun a ha k hk => A0_comm hc ha hk) hx
+  obtain ⟨a, ha, k, hk, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (fun a ha k hk => A0_comm hc ha hk) hx
   have hcomm : Commute a k := A0_comm hc ha hk
   have h1 : (a * k) ^ (2 ^ n) = 1 := by rw [← hord]; exact pow_orderOf_eq_one _
   rw [hcomm.mul_pow] at h1
@@ -154,7 +146,7 @@ theorem Nz_le_Cz (hc : LUComps G q z K₁ K₂) : Nz z K₁ K₂ ≤ Cz z :=
 
 theorem K₁_conj_mem (hc : LUComps G q z K₁ K₂) {c l : G} (hcK : c ∈ K₁ ⊔ K₂) (hl : l ∈ K₁) :
     c * l * c⁻¹ ∈ K₁ := by
-  obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute hc.comm hcK
+  obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc.comm hcK
   have hbl : b * l = l * b := (hc.comm l hl b hb).symm
   have : a * b * l * (a * b)⁻¹ = a * l * a⁻¹ := by
     calc a * b * l * (a * b)⁻¹ = a * (b * l) * b⁻¹ * a⁻¹ := by group
@@ -164,7 +156,7 @@ theorem K₁_conj_mem (hc : LUComps G q z K₁ K₂) {c l : G} (hcK : c ∈ K₁
 
 theorem K₂_conj_mem (hc : LUComps G q z K₁ K₂) {c l : G} (hcK : c ∈ K₁ ⊔ K₂) (hl : l ∈ K₂) :
     c * l * c⁻¹ ∈ K₂ := by
-  obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute hc.comm hcK
+  obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc.comm hcK
   have hal : a * (b * l * b⁻¹) = (b * l * b⁻¹) * a :=
     hc.comm a ha _ (K₂.mul_mem (K₂.mul_mem hb hl) (K₂.inv_mem hb))
   have : a * b * l * (a * b)⁻¹ = b * l * b⁻¹ := by
@@ -176,13 +168,13 @@ theorem K₂_conj_mem (hc : LUComps G q z K₁ K₂) {c l : G} (hcK : c ∈ K₁
 theorem card_Q [IsCyclic ↥(A0 z)] (hc : LUComps G q z K₁ K₂) (hs : GenSyl G z S K₁ K₂ t u) :
     Nat.card ↥((S : Subgroup G) ⊓ (K₁ ⊔ K₂)) = 2 ^ (Nat.card ↥(K₁ ⊔ K₂)).factorization 2 :=
   card_inf_of_sylow_of_normal 2 hs.S_le_Cz (card_sylow_eq_of_le S hs.S_le_Cz) (K_le_Cz hc)
-    (normal_subgroupOf_of_conj (fun _ hc' _ hl => hc.conj_sup_mem hc' hl))
+    (normal_of_conj (fun _ hc' _ hl => hc.conj_sup_mem hc' hl))
 
 theorem card_Q₁ [IsCyclic ↥(A0 z)] (hc : LUComps G q z K₁ K₂) (hs : GenSyl G z S K₁ K₂ t u) :
     Nat.card ↥((S : Subgroup G) ⊓ K₁) = 2 ^ (Nat.card ↥K₁).factorization 2 := by
   have h := card_inf_of_sylow_of_normal 2 (M := K₁ ⊔ K₂) (P := (S : Subgroup G) ⊓ (K₁ ⊔ K₂))
     (L := K₁) inf_le_right (card_Q hc hs) le_sup_left
-    (normal_subgroupOf_of_conj (fun _ hc' _ hl => K₁_conj_mem hc hc' hl))
+    (normal_of_conj (fun _ hc' _ hl => K₁_conj_mem hc hc' hl))
   have e : (S : Subgroup G) ⊓ (K₁ ⊔ K₂) ⊓ K₁ = (S : Subgroup G) ⊓ K₁ := by
     ext x
     constructor
@@ -194,7 +186,7 @@ theorem card_Q₂ [IsCyclic ↥(A0 z)] (hc : LUComps G q z K₁ K₂) (hs : GenS
     Nat.card ↥((S : Subgroup G) ⊓ K₂) = 2 ^ (Nat.card ↥K₂).factorization 2 := by
   have h := card_inf_of_sylow_of_normal 2 (M := K₁ ⊔ K₂) (P := (S : Subgroup G) ⊓ (K₁ ⊔ K₂))
     (L := K₂) inf_le_right (card_Q hc hs) le_sup_right
-    (normal_subgroupOf_of_conj (fun _ hc' _ hl => K₂_conj_mem hc hc' hl))
+    (normal_of_conj (fun _ hc' _ hl => K₂_conj_mem hc hc' hl))
   have e : (S : Subgroup G) ⊓ (K₁ ⊔ K₂) ⊓ K₂ = (S : Subgroup G) ⊓ K₂ := by
     ext x
     constructor
@@ -204,7 +196,7 @@ theorem card_Q₂ [IsCyclic ↥(A0 z)] (hc : LUComps G q z K₁ K₂) (hs : GenS
 
 theorem card_K_mul_two [IsCyclic ↥(A0 z)] (hc : LUComps G q z K₁ K₂) (hs : GenSyl G z S K₁ K₂ t u) :
     Nat.card ↥(K₁ ⊔ K₂) * 2 = Nat.card ↥K₁ * Nat.card ↥K₂ := by
-  have h := card_sup_mul_card_inf_of_commute hc.comm
+  have h := card_sup_mul_card_inf_of_forall_commute hc.comm
   rw [hc.inf_eq, Nat.card_zpowers, hs.z_inv] at h
   exact h
 
@@ -216,7 +208,7 @@ theorem Q_eq_sup [IsCyclic ↥(A0 z)] (hc : LUComps G q z K₁ K₂) (hs : GenSy
   apply Subgroup.eq_of_le_of_card_ge hle
   have hcomm : ∀ a ∈ (S : Subgroup G) ⊓ K₁, ∀ b ∈ (S : Subgroup G) ⊓ K₂, a * b = b * a :=
     fun a ha b hb => hc.comm a ha.2 b hb.2
-  have h1 := card_sup_mul_card_inf_of_commute hcomm
+  have h1 := card_sup_mul_card_inf_of_forall_commute hcomm
   have hzmem : ∀ x : G, x ∈ ((S : Subgroup G) ⊓ K₁) ⊓ ((S : Subgroup G) ⊓ K₂) ↔ x ∈ zpowers z := by
     intro x
     constructor
@@ -237,7 +229,7 @@ theorem Q_eq_sup [IsCyclic ↥(A0 z)] (hc : LUComps G q z K₁ K₂) (hs : GenSy
     have := congrArg (fun n => n.factorization 2) (card_K_mul_two hc hs)
     have h22 : (Nat.factorization 2) 2 = 1 := Nat.Prime.factorization_self Nat.prime_two
     rw [Nat.factorization_mul Nat.card_pos.ne' (by norm_num), Nat.factorization_mul hKne hK2ne,
-      Finsupp.add_apply, Finsupp.add_apply, h22] at this
+      add_apply, add_apply, h22] at this
     omega
   have h2 : Nat.card ↥(((S : Subgroup G) ⊓ K₁) ⊔ ((S : Subgroup G) ⊓ K₂)) * 2 =
       2 ^ ((Nat.card ↥(K₁ ⊔ K₂)).factorization 2 + 1) := by
@@ -251,7 +243,7 @@ omit [Finite G] in
 theorem le_A0_of_normal_odd {N : Subgroup G} (hNC : N ≤ Cz z)
     (hnorm : ∀ c ∈ Cz z, ∀ n ∈ N, c * n * c⁻¹ ∈ N) (hcop : Nat.Coprime 2 (Nat.card N)) :
     N ≤ A0 z := by
-  have hn : (N.subgroupOf (Cz z)).Normal := normal_subgroupOf_of_conj hnorm
+  have hn : (N.subgroupOf (Cz z)).Normal := normal_of_conj hnorm
   have hcop' : Nat.Coprime 2 (Nat.card ↥(N.subgroupOf (Cz z))) := by
     rwa [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hNC).toEquiv]
   have hle : N.subgroupOf (Cz z) ≤ pPrimeCore 2 ↥(Cz z) := le_sSup ⟨hn, hcop'⟩
@@ -293,7 +285,7 @@ theorem card_Dz_two [IsCyclic ↥(A0 z)] (hc : LUComps G q z K₁ K₂) (hs : Ge
     (Nat.card ↥(Dz z K₁ K₂)).factorization 2 = 1 := by
   have h := card_inf_of_sylow_of_normal 2 hs.S_le_Cz (card_sylow_eq_of_le S hs.S_le_Cz)
     (Dz_le_Cz (z := z) (K₁ := K₁) (K₂ := K₂))
-    (normal_subgroupOf_of_conj (fun _ hc' _ hl => Dz_conj hc hc' hl))
+    (normal_of_conj (fun _ hc' _ hl => Dz_conj hc hc' hl))
   rw [S_inf_Dz hc hs, Nat.card_zpowers, hs.z_inv] at h
   have h2 : (2 : ℕ) ^ 1 = 2 ^ (Nat.card ↥(Dz z K₁ K₂)).factorization 2 := by simpa using h
   exact (Nat.pow_right_injective le_rfl h2).symm
@@ -359,11 +351,6 @@ theorem aut_comm_inner {K : Type} [Group K] {F : Type} [Field F] [Finite F]
   simp only [map_mul, map_inv]
   exact hs.symm
 
-omit [Finite G] in
-theorem normalizerMonoidHom_coe (K : Subgroup G) (c : normalizer (K : Set G)) (x : ↥K) :
-    ((K.normalizerMonoidHom c x : ↥K) : G) = (c : G) * x * (c : G)⁻¹ := by
-  simp
-
 
 omit [Finite G] in
 theorem comm_acts_inner {K : Subgroup G} {F : Type} [Field F] [Finite F]
@@ -378,7 +365,7 @@ theorem comm_acts_inner {K : Subgroup G} {F : Type} [Field F] [Finite F]
     rw [hγ]; simp only [map_mul, map_inv]; exact hk
   refine ⟨k, k.2, fun x hx => ?_⟩
   have := congrArg (fun φ : MulAut ↥K => ((φ ⟨x, hx⟩ : ↥K) : G)) hk'
-  simp only [normalizerMonoidHom_coe, MulAut.conj_apply, hγG] at this
+  simp only [actN_mk_coe, MulAut.conj_apply, hγG] at this
   simpa using this
 
 
@@ -471,19 +458,6 @@ theorem commutator_mem_Nz [IsCyclic ↥(A0 z)] (hc : LUComps G q z K₁ K₂)
   refine Subgroup.mul_mem _ (Subgroup.mul_mem _ (K₁_le_Nz hk₁) (K₂_le_Nz hk₂)) (Subgroup.mul_mem _ (A0_le_Nz ha) (Subgroup.zpow_mem _ (K₁_le_Nz hc.z_mem₁) i))
 
 
-omit [Finite G] in
-theorem mem_map_conj_iff {K : Subgroup G} {c x : G} :
-    x ∈ K.map (MulAut.conj c).toMonoidHom ↔ c⁻¹ * x * c ∈ K := by
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    rw [show c⁻¹ * (c * y * c⁻¹) * c = y by group]
-    exact hy
-  · intro h
-    refine ⟨c⁻¹ * x * c, h, ?_⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    group
-
 theorem C1z_normal (hc : LUComps G q z K₁ K₂) {c l : G} (hcz : c ∈ Cz z) (hl : l ∈ C1z z K₁) :
     c * l * c⁻¹ ∈ C1z z K₁ := by
   refine ⟨Subgroup.mul_mem _ (Subgroup.mul_mem _ hcz hl.1) (Subgroup.inv_mem _ hcz), ?_⟩
@@ -492,7 +466,7 @@ theorem C1z_normal (hc : LUComps G q z K₁ K₂) {c l : G} (hcz : c ∈ Cz z) (
   intro x
   rcases hc.perm hcz with ⟨e1, e2⟩ | ⟨e1, e2⟩
   · have hmem : ∀ y, y ∈ K₁ ↔ c⁻¹ * y * c ∈ K₁ := by
-      intro y; rw [← mem_map_conj_iff, e1]
+      intro y; rw [← mem_conj_map, e1]
     calc x ∈ K₁ ↔ c⁻¹ * x * c ∈ K₁ := hmem x
       _ ↔ l * (c⁻¹ * x * c) * l⁻¹ ∈ K₁ := mem_normalizer_iff.mp hl.2 _
       _ ↔ c * l * c⁻¹ * x * (c * l * c⁻¹)⁻¹ ∈ K₁ := by
@@ -500,9 +474,9 @@ theorem C1z_normal (hc : LUComps G q z K₁ K₂) {c l : G} (hcz : c ∈ Cz z) (
         have : c⁻¹ * (c * l * c⁻¹ * x * (c * l * c⁻¹)⁻¹) * c = l * (c⁻¹ * x * c) * l⁻¹ := by group
         rw [this]
   · have hmem₁ : ∀ y, y ∈ K₁ ↔ c⁻¹ * y * c ∈ K₂ := by
-      intro y; rw [← mem_map_conj_iff, e2]
+      intro y; rw [← mem_conj_map, e2]
     have hmem₂ : ∀ y, y ∈ K₂ ↔ c⁻¹ * y * c ∈ K₁ := by
-      intro y; rw [← mem_map_conj_iff, e1]
+      intro y; rw [← mem_conj_map, e1]
     calc x ∈ K₁ ↔ c⁻¹ * x * c ∈ K₂ := hmem₁ x
       _ ↔ l * (c⁻¹ * x * c) * l⁻¹ ∈ K₂ := mem_normalizer_iff.mp hl₂ _
       _ ↔ c * l * c⁻¹ * x * (c * l * c⁻¹)⁻¹ ∈ K₁ := by
@@ -516,13 +490,13 @@ theorem C1z_le_Cz : C1z z K₁ ≤ Cz z := inf_le_left
 theorem card_S1 [IsCyclic ↥(A0 z)] (hs : GenSyl G z S K₁ K₂ t u) (hc : LUComps G q z K₁ K₂) :
     Nat.card ↥((S : Subgroup G) ⊓ C1z z K₁) = 2 ^ (Nat.card ↥(C1z z K₁)).factorization 2 :=
   card_inf_of_sylow_of_normal 2 hs.S_le_Cz (card_sylow_eq_of_le S hs.S_le_Cz) C1z_le_Cz
-    (normal_subgroupOf_of_conj (fun _ hc' _ hl => C1z_normal hc hc' hl))
+    (normal_of_conj (fun _ hc' _ hl => C1z_normal hc hc' hl))
 
 
 theorem Nz_card_sylow [IsCyclic ↥(A0 z)] (hc : LUComps G q z K₁ K₂) (hs : GenSyl G z S K₁ K₂ t u) :
     Nat.card ↥((S : Subgroup G) ⊓ (K₁ ⊔ K₂)) = 2 ^ (Nat.card ↥(Nz z K₁ K₂)).factorization 2 := by
   have h := card_inf_of_sylow_of_normal 2 hs.S_le_Cz (card_sylow_eq_of_le S hs.S_le_Cz)
-    (Nz_le_Cz hc) (normal_subgroupOf_of_conj (fun _ hc' _ hl => Nz_conj hc hc' hl))
+    (Nz_le_Cz hc) (normal_of_conj (fun _ hc' _ hl => Nz_conj hc hc' hl))
   rwa [S_inf_Nz hc] at h
 
 theorem frattini_Q [IsCyclic ↥(A0 z)] (hc : LUComps G q z K₁ K₂) (hs : GenSyl G z S K₁ K₂ t u)
@@ -544,7 +518,7 @@ theorem frattini_Q [IsCyclic ↥(A0 z)] (hc : LUComps G q z K₁ K₂) (hs : Gen
   refine ⟨n, hn, ?_⟩
   refine mem_normalizer_iff.mpr (fun y => ?_)
   have h1 : y ∈ Q ↔ c * y * c⁻¹ ∈ T := by
-    rw [hT, mem_map_conj_iff]
+    rw [hT, mem_conj_map]
     have : c⁻¹ * (c * y * c⁻¹) * c = y := by group
     rw [this]
   rw [h1, hnT]
@@ -585,13 +559,13 @@ theorem adjust_component (hK : SL2SylowLeaf) {K : Subgroup G} {q : ℕ}
     rw [← hR]; exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hRK).toEquiv
   have hpres : ∀ x : ↥K, x ∈ R.subgroupOf K ↔ α x ∈ R.subgroupOf K := by
     intro x
-    rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf, hα, normalizerMonoidHom_coe]
+    rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf, hα, actN_mk_coe]
     exact hvR x
   obtain ⟨g', -, hg'⟩ := ((hK ↥K q hmod hodd h5 (R.subgroupOf K) hcard).2) α hαodd hpres
   refine ⟨(g' : G), g'.2, fun x hx => ?_⟩
   have h1 := hg' ⟨x, hRK hx⟩ (by rw [Subgroup.mem_subgroupOf]; exact hx)
   have h2 := congrArg (fun y : ↥K => (y : G)) h1
-  simp only [hα, normalizerMonoidHom_coe] at h2
+  simp only [hα, actN_mk_coe] at h2
   simpa using h2
 
 
@@ -694,8 +668,8 @@ theorem Nz_cent_Q (hK : SL2SylowLeaf) [IsCyclic ↥(A0 z)] (hc : LUComps G q z K
     (hs : GenSyl G z S K₁ K₂ t u) (hodd : Odd q) (h5 : 5 ≤ q) {n : G} (hn : n ∈ Nz z K₁ K₂)
     (hcQ : ∀ x ∈ (S : Subgroup G) ⊓ (K₁ ⊔ K₂), n * x = x * n) :
     ∃ a ∈ A0 z, ∃ i : ℤ, n = a * z ^ i := by
-  obtain ⟨a, ha, k, hk, rfl⟩ := mem_sup_of_commute (fun a ha k hk => A0_comm hc ha hk) hn
-  obtain ⟨k₁, hk₁, k₂, hk₂, rfl⟩ := mem_sup_of_commute hc.comm hk
+  obtain ⟨a, ha, k, hk, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (fun a ha k hk => A0_comm hc ha hk) hn
+  obtain ⟨k₁, hk₁, k₂, hk₂, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc.comm hk
   have hQ₁ : ∀ x ∈ (S : Subgroup G) ⊓ K₁, k₁ * x = x * k₁ := by
     intro x hx
     have hxK : x ∈ K₁ ⊔ K₂ := Subgroup.mem_sup_left hx.2
@@ -744,13 +718,6 @@ theorem Nz_le_C1z [IsCyclic ↥(A0 z)] (hc : LUComps G q z K₁ K₂) : Nz z K�
   refine mem_centralizer_iff.mpr ?_
   intro h hh
   exact A0_comm hc ha (Subgroup.mem_sup_left hh) |>.symm
-
-omit [Finite G] in
-theorem exists_orderOf_pow_of_pow_eq_one {x : G} {k : ℕ} (h : x ^ (2 ^ k) = 1) :
-    ∃ j : ℕ, orderOf x = 2 ^ j := by
-  have := orderOf_dvd_of_pow_eq_one h
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp this
-  exact ⟨j, hj⟩
 
 theorem gen_decomp (hK : SL2SylowLeaf) [IsCyclic ↥(A0 z)] (hc : LUComps G q z K₁ K₂)
     (hs : GenSyl G z S K₁ K₂ t u) (hodd : Odd q) (h5 : 5 ≤ q) {c : G} (hc1 : c ∈ C1z z K₁) :
@@ -930,10 +897,10 @@ theorem normalizer_of_cent_Q [IsCyclic ↥(A0 z)] (hc : LUComps G q z K₁ K₂)
     (hh : ∀ x ∈ (S : Subgroup G) ⊓ (K₁ ⊔ K₂), h * x = x * h) : h ∈ normalizer (K₁ : Set G) := by
   by_contra hn
   obtain ⟨e1, -⟩ := hc.swap_of_not_normalizer hz hn
-  obtain ⟨x, hxQ, hxz⟩ := (IsConcreteLE.not_le_iff_exists).mp (Q₁_not_le_zpowers hc hs)
+  obtain ⟨x, hxQ, hxz⟩ := (not_le_iff_exists_mem_notMem).mp (Q₁_not_le_zpowers hc hs)
   have hxQ' : x ∈ (S : Subgroup G) ⊓ (K₁ ⊔ K₂) := ⟨hxQ.1, Subgroup.mem_sup_left hxQ.2⟩
   have h1 : h * x * h⁻¹ = x := by rw [hh x hxQ']; group
-  have h2 : h * x * h⁻¹ ∈ K₂ := LUComps.mem_of_map e1 hxQ.2
+  have h2 : h * x * h⁻¹ ∈ K₂ := mem_of_map e1 hxQ.2
   rw [h1] at h2
   apply hxz
   rw [← hc.inf_eq]
@@ -977,8 +944,8 @@ theorem y_mem_Fstar (hK : SL2SylowLeaf) [IsCyclic ↥(A0 z)] (hc : LUComps G q z
   set O₁ : Subgroup G := A0 z ⊔ zpowers y with hO₁
   have hO₁H : O₁ ≤ H := sup_le hA0H (by rw [zpowers_le]; exact hyH)
   have hO₁odd : Odd (Nat.card ↥O₁) := by
-    refine odd_card_sup_of_le_normalizer ?_ ?_ ?_
-    · rw [zpowers_le]; exact mem_normalizer_pPrimeCoreOf hy.1
+    refine odd_card_sup_of_odd ?_ ?_ ?_
+    · rw [zpowers_le]; exact Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem hy.1
     · exact Nat.coprime_two_left.mp (coprime_card_A0 z)
     · rw [Nat.card_zpowers]; exact hyodd
   have hz2 := hs.z_sq
@@ -1050,7 +1017,7 @@ theorem lu_gen_of_sl2 (hK : SL2SylowLeaf) [IsCyclic ↥(A0 z)] (hc : LUComps G q
     obtain ⟨n, hn, s, hs', y, hy, rfl, hyodd, hyQ⟩ := gen_decomp hK hc hs hodd h5 hc'
     have hyu := y_comm_u hK hc hs hodd h5 hu hy hyodd hyQ
     have hyF := y_mem_Fstar hK hc hs hodd h5 hu hy hyodd hyQ hyu
-    obtain ⟨a, ha, k, hk, rfl⟩ := mem_sup_of_commute (fun a ha k hk => A0_comm hc ha hk) hn
+    obtain ⟨a, ha, k, hk, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (fun a ha k hk => A0_comm hc ha hk) hn
     exact ⟨a, ha, k, hk, s, hs'.1, y, hyF, rfl⟩
   intro c hcz
   by_cases hn : c ∈ normalizer (K₁ : Set G)
@@ -1061,9 +1028,9 @@ theorem lu_gen_of_sl2 (hK : SL2SylowLeaf) [IsCyclic ↥(A0 z)] (hc : LUComps G q
       refine ⟨Subgroup.mul_mem _ (Subgroup.inv_mem _ htC) hcz, ?_⟩
       refine mem_normalizer_iff.mpr (fun x => ?_)
       have h1 : ∀ y, y ∈ K₂ ↔ c⁻¹ * y * c ∈ K₁ := by
-        intro y; rw [← e1, mem_map_conj_iff]
+        intro y; rw [← e1, mem_conj_map]
       have h2 : ∀ y, y ∈ K₂ ↔ t⁻¹ * y * t ∈ K₁ := by
-        intro y; rw [← hs.t_swap, mem_map_conj_iff]
+        intro y; rw [← hs.t_swap, mem_conj_map]
       calc x ∈ K₁ ↔ c * x * c⁻¹ ∈ K₂ := by
             rw [h1 (c * x * c⁻¹)]
             have : c⁻¹ * (c * x * c⁻¹) * c = x := by group

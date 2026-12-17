@@ -71,22 +71,6 @@ theorem markLabel_deg_aux {lab : LargeEvenLabel} {t : StatedLieTag} {f : ℕ}
   subst h1
   cases tg <;> simp_all [markTag, markChar, markDeg]; split_ifs at * <;> simp_all
 
-theorem ggHasLabel_congr_aux {lab : LargeEvenLabel} {R R' : Type} [Group R] [Group R']
-    (h : GGHasLabel lab R) (e : R ≃* R') : GGHasLabel lab R' := by
-  unfold GGHasLabel at h ⊢
-  refine largeEvenRawDatum_mono ?_ h
-  rintro R₀ _ I F ⟨e'⟩
-  exact ⟨e.symm.trans e'⟩
-
-theorem nonempty_centerQuotEquiv_aux {P Q : Type*} [Group P] [Group Q] (hP : Group.IsPerfect P)
-    (f : P →* Q) (hf : Function.Surjective f) (hker : f.ker ≤ Subgroup.center P) :
-    Nonempty (P ⧸ Subgroup.center P ≃* Q ⧸ Subgroup.center Q) := by
-  have hc : Subgroup.center P = ((QuotientGroup.mk' (Subgroup.center Q)).comp f).ker := by
-    rw [← MonoidHom.comap_ker, QuotientGroup.ker_mk']
-    exact (CFSG.LocalCores.comap_center_eq_of_perfect hP f hf hker).symm
-  exact ⟨(QuotientGroup.quotientMulEquivOfEq hc).trans
-    (QuotientGroup.quotientKerEquivOfSurjective _ ((QuotientGroup.mk'_surjective _).comp hf))⟩
-
 section Inputs
 
 theorem ggSplitLie_markLabel
@@ -109,13 +93,13 @@ theorem ggSplitLie_markLabel
   obtain ⟨hq, hm⟩ := key _ heq
   have hperf : commutator (ggU t n f).K = ⊤ := hq.1
   subst hrange
-  obtain ⟨e⟩ := nonempty_centerQuotEquiv_aux (Group.isPerfect_def.mpr hperf) ψ.rangeRestrict
+  obtain ⟨e⟩ := Goldschmidt.G37.nonempty_centerQuotientEquiv (Group.isPerfect_def.mpr hperf) ψ.rangeRestrict
     ψ.rangeRestrict_surjective (by rwa [MonoidHom.ker_rangeRestrict])
   obtain ⟨lab, hlab, hhas, R, _, I, F, θ, hP⟩ :=
     largeEvenMarking_exists_hasLabel
       (CFSG.StandardType.largeEvenMarking_of_lieModel_centerQuot hperf hm)
   obtain ⟨h1, -, h2, h3⟩ := hP
-  exact ⟨lab, hlab, ggHasLabel_congr_aux hhas e, h1, h2, h3⟩
+  exact ⟨lab, hlab, LocalAnalysis.GLTheoremA.Y10GField.ggHasLabel_congr hhas e, h1, h2, h3⟩
 
 theorem ggSplitLie_label
     {G : Type} [Group G] [Finite G] {p : ℕ} {L : Subgroup G}

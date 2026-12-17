@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2TwE6NDefs
 public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2TwE6Data
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Ring.Int.Units
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -73,18 +78,9 @@ private lemma teNV_ArootT_surj {γ : Fin (Tag.rank .F4) → ℤ} (hγ : γ ∈ t
 private lemma teNV_ArootT_mem (t : Fin 3) : teNV_ArootT t ∈ twE6A :=
   teNV_Aset_iff_range.2 ⟨t, rfl⟩
 
-private lemma teNV_memF4_iff
-    (v : Fin (Tag.rank .F4) → ℤ) : memF4 v = true ↔ IsRoot .F4 v :=
-  StringData.memDec_iff (Tag.rootCertificate_check .F4) (Tag.stringData_check .F4)
-
-private lemma teNV_apply_nsmul_add {ι : Type} (i : ι) (a b : ℕ) (x y : ι → ℤ) :
-    (a • x + b • y) i = (a : ℤ) * x i + (b : ℤ) * y i := by
-  simp only [Pi.add_apply, Pi.smul_apply]
-  rw [nsmul_eq_mul, nsmul_eq_mul]
-
 private lemma teNV_ArootT_isRoot
     (t : Fin 3) : IsRoot .F4 (teNV_ArootT t) := by
-  fin_cases t <;> exact (teNV_memF4_iff _).1 (by decide +kernel)
+  fin_cases t <;> exact (memF4_iff _).1 (by decide +kernel)
 
 private lemma teNV_ArootT_level (t : Fin 3) : teNV_ArootT t twE6Last = 2 := by
   fin_cases t <;> decide +kernel
@@ -105,12 +101,6 @@ private lemma teNV_A_level {γ : Fin (Tag.rank .F4) → ℤ} (hγ : γ ∈ twE6A
     γ twE6Last = 2 := by
   obtain ⟨t, rfl⟩ := teNV_ArootT_surj hγ
   exact teNV_ArootT_level t
-
-private lemma teNV_alpha_isRoot :
-    IsRoot .F4 twE6Alpha :=
-  (teNV_memF4_iff _).1 (by decide +kernel)
-
-private lemma teNV_alpha_level : twE6Alpha twE6Last = 2 := by decide +kernel
 
 private lemma teNV_alpha_third : twE6Alpha teNV_third = 3 := by decide +kernel
 
@@ -258,7 +248,7 @@ private lemma teNV_openCone_A
   · rcases hrest a (by omega) t with hnr | hina
     · exfalso
       have htrue : memF4 (a • f4Root m + teNV_ArootT t) = true :=
-        (teNV_memF4_iff _).2 (by simpa [hδm] using hεroot')
+        (memF4_iff _).2 (by simpa [hδm] using hεroot')
       rw [hnr] at htrue
       exact Bool.false_ne_true htrue
     · have hmem := teNV_inA_eq_true hina
@@ -281,7 +271,7 @@ private lemma teNV_openCone_alpha
       omega
   have hεle : (a • δ + b • twE6Alpha) twE6Last ≤ 2 := teNV_level_le_two hεroot
   have hlv := teNV_apply_nsmul_add twE6Last a b δ twE6Alpha
-  rw [hlv, teNV_alpha_level] at hεle
+  rw [hlv, teRad_alpha_level] at hεle
   have hδge : 0 ≤ δ twE6Last := hδnn twE6Last
   have haZ : (1 : ℤ) ≤ (a : ℤ) := by exact_mod_cast ha
   have hb1 : b = 1 := by
@@ -330,7 +320,7 @@ private lemma teNV_openCone_alpha
     · omega
     · exfalso
       have htrue : memF4 (a • f4Root m + twE6Alpha) = true :=
-        (teNV_memF4_iff _).2 (by simpa [hδm] using hεroot')
+        (memF4_iff _).2 (by simpa [hδm] using hεroot')
       rw [hnr] at htrue
       exact Bool.false_ne_true htrue
     · have hmem := teNV_inA_eq_true hina
@@ -391,84 +381,19 @@ private lemma teNV_commute_of_level_sumD
     simp only [Set.mem_empty_iff_false, iSup_false, iSup_bot, Subgroup.mem_bot] at hc
     exact commutatorElement_eq_one_iff_commute.1 hc
 
-private lemma teNV_mem_normalizer_ggSub_of_forall
-    {k : Type} [Field k] (θ : k →+* k)
-    (S : Set (Fin (Tag.rank .F4) → ℤ)) {u : fixedGroup k θ}
-    (h : ∀ γ ∈ S, ∀ x ∈ twistedRootGroup k θ γ, u * x * u⁻¹ ∈ ggSub (twistedDatum k θ) S)
-    (h' : ∀ γ ∈ S, ∀ x ∈ twistedRootGroup k θ γ, u⁻¹ * x * u ∈ ggSub (twistedDatum k θ) S) :
-    u ∈ Subgroup.normalizer
-      ((ggSub (twistedDatum k θ) S : Subgroup (fixedGroup k θ)) : Set (fixedGroup k θ)) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have hm : (ggSub (twistedDatum k θ) S).map (MulAut.conj u).toMonoidHom ≤
-        ggSub (twistedDatum k θ) S := by
-      change (⨆ γ ∈ S, (twistedDatum k θ).rootGroup γ).map
-        (MulAut.conj u).toMonoidHom ≤ ⨆ γ ∈ S, (twistedDatum k θ).rootGroup γ
-      rw [Subgroup.map_iSup]
-      refine iSup_le fun γ => ?_
-      rw [Subgroup.map_iSup]
-      refine iSup_le fun hγ => ?_
-      rintro y ⟨z, hz, rfl⟩
-      change u * z * u⁻¹ ∈ ggSub (twistedDatum k θ) S
-      exact h γ hγ z hz
-    exact hm ⟨x, hx, rfl⟩
-  · intro hx
-    have hm : (ggSub (twistedDatum k θ) S).map (MulAut.conj u⁻¹).toMonoidHom ≤
-        ggSub (twistedDatum k θ) S := by
-      change (⨆ γ ∈ S, (twistedDatum k θ).rootGroup γ).map
-        (MulAut.conj u⁻¹).toMonoidHom ≤ ⨆ γ ∈ S, (twistedDatum k θ).rootGroup γ
-      rw [Subgroup.map_iSup]
-      refine iSup_le fun γ => ?_
-      rw [Subgroup.map_iSup]
-      refine iSup_le fun hγ => ?_
-      rintro y ⟨z, hz, rfl⟩
-      change u⁻¹ * z * u ∈ ggSub (twistedDatum k θ) S
-      exact h' γ hγ z hz
-    have hmem := hm ⟨u * x * u⁻¹, hx, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hmem
-
 private lemma teNV_hHat_mem_normalizer_ggSub
     {k : Type} [Field k] (θ : k →+* k) (S : Set (Fin (Tag.rank .F4) → ℤ))
     (hS : ∀ γ ∈ S, IsRoot .F4 γ) (i : Fin (Tag.rank .F4)) {h : fixedGroup k θ}
     (hh : h ∈ hHat k θ i) :
     h ∈ Subgroup.normalizer
       ((ggSub (twistedDatum k θ) S : Subgroup (fixedGroup k θ)) : Set (fixedGroup k θ)) := by
-  apply teNV_mem_normalizer_ggSub_of_forall θ S
+  apply mem_normalizer_ggSub_of_forall θ S
   · intro γ hγ x hx
     exact le_iSup₂_of_le (f := fun γ (_ : γ ∈ S) => twistedRootGroup k θ γ) γ hγ le_rfl
       (hHat_conj_mem θ i (hS γ hγ) hh hx)
   · intro γ hγ x hx
     exact le_iSup₂_of_le (f := fun γ (_ : γ ∈ S) => twistedRootGroup k θ γ) γ hγ le_rfl
       (by simpa only [inv_inv] using hHat_conj_mem θ i (hS γ hγ) (inv_mem hh) hx)
-
-private lemma teNV_le_normalizer_of_comm {G : Type*} [Group G] {H K : Subgroup G}
-    (hc : ∀ x ∈ H, ∀ y ∈ K, x * y = y * x) : K ≤ Subgroup.normalizer (H : Set G) := by
-  intro y hy
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    have : y * h * y⁻¹ = h := by rw [← hc h hh y hy, mul_inv_cancel_right]
-    rw [this]
-    exact hh
-  · intro hh
-    have h2 := hc _ hh y hy
-    have : h = y * h * y⁻¹ := by
-      calc h = y⁻¹ * ((y * h * y⁻¹) * y) := by group
-        _ = y⁻¹ * (y * (y * h * y⁻¹)) := by rw [h2]
-        _ = y * h * y⁻¹ := by group
-    rw [this]
-    exact hh
-
-private lemma teNV_mem_sup_iff_of_le_normalizer {G : Type*} [Group G] {H K : Subgroup G}
-    (hK : K ≤ Subgroup.normalizer (H : Set G)) {g : G} :
-    g ∈ H ⊔ K ↔ ∃ x ∈ H, ∃ y ∈ K, g = x * y := by
-  rw [← SetLike.mem_coe, Subgroup.coe_mul_of_right_le_normalizer_left H K hK, Set.mem_mul]
-  constructor
-  · rintro ⟨x, hx, y, hy, rfl⟩; exact ⟨x, hx, y, hy, rfl⟩
-  · rintro ⟨x, hx, y, hy, rfl⟩; exact ⟨x, hx, y, hy, rfl⟩
 
 private lemma teNV_A_isRootD
     {k : Type} [Field k] (θ : k →+* k) {γ : Fin (twistedDatum k θ).rank → ℤ}
@@ -479,7 +404,7 @@ private lemma teNV_A_levelD
     (hγ : γ ∈ twE6A) : γ (teNV_lastD θ) = 2 := teNV_A_level hγ
 
 private lemma teNV_alpha_levelD
-    {k : Type} [Field k] (θ : k →+* k) : twE6Alpha (teNV_lastD θ) = 2 := teNV_alpha_level
+    {k : Type} [Field k] (θ : k →+* k) : twE6Alpha (teNV_lastD θ) = 2 := teRad_alpha_level
 
 private lemma teNV_posUnipotent_le_normalizer_V
     {k : Type} [Field k] (θ : k →+* k) (hθ : ∀ c, θ (θ c) = c) :
@@ -535,7 +460,7 @@ private lemma teNV_posUnipotent_le_normalizer_Va
         (f := fun γ (_ : γ ∈ insert twE6Alpha twE6A) => (twistedDatum k θ).rootGroup γ)
         twE6Alpha (Set.mem_insert_iff.2 (Or.inl rfl)) le_rfl
         (mul_mem (mul_mem hx' hy') (inv_mem hx'))
-    · have hγroot : IsRoot .F4 twE6Alpha := teNV_alpha_isRoot
+    · have hγroot : IsRoot .F4 twE6Alpha := twE6Alpha_isRoot
       have hlin : LinIndepPair δ twE6Alpha := by
         by_contra hdep
         rcases TagRoots.eq_or_eq_neg_of_not_linIndepPair hδroot hγroot hdep with h | h
@@ -650,7 +575,7 @@ private lemma teNV_L_mem_iff {β : Fin (Tag.rank .F4) → ℤ} :
 private lemma teNV_L_isRoot
     {β : Fin (Tag.rank .F4) → ℤ} (hβ : β ∈ teNV_L) : IsRoot .F4 β := by
   rcases teNV_L_mem_iff.1 hβ with h | h
-  · rw [h]; exact teNV_alpha_isRoot
+  · rw [h]; exact twE6Alpha_isRoot
   · exact teNV_A_isRoot h
 
 private lemma teNV_L_ht_pos {β : Fin (Tag.rank .F4) → ℤ} (hβ : β ∈ teNV_L) : 0 < ht β := by
@@ -666,53 +591,6 @@ private lemma teNV_L_prodInjective
   prodInjective_twisted θ 1 teNV_L teNV_L_nodup
     (fun β hβ => ⟨teNV_L_isRoot hβ, by rw [one_mul]; exact teNV_L_ht_pos hβ⟩)
     (by simpa using teNV_L_sorted)
-
-private lemma teNV_list_prod_single {M : Type*} [Group M] {α : Type} [DecidableEq α]
-    {L : List α} (hL : L.Nodup) {a : α} (ha : a ∈ L) (x : M) :
-    (L.map fun b => if b = a then x else 1).prod = x := by
-  induction L with
-  | nil => exact absurd ha (List.not_mem_nil)
-  | cons b L ih =>
-    rw [List.nodup_cons] at hL
-    obtain ⟨hbL, hL⟩ := hL
-    rw [List.map_cons, List.prod_cons]
-    by_cases hba : b = a
-    · rw [ite_eq_left hba]
-      have hzero : ∀ c ∈ L, (if c = a then x else 1) = 1 := by
-        intro c hc
-        rw [ite_eq_right]
-        intro h
-        exact hbL (by rw [hba, ← h]; exact hc)
-      rw [List.prod_eq_one (fun y hy => by
-        obtain ⟨c, hc, rfl⟩ := List.mem_map.1 hy
-        exact hzero c hc), mul_one]
-    · rw [ite_eq_right hba]
-      have haL : a ∈ L := by
-        rcases List.mem_cons.1 ha with h | h
-        · exact absurd h.symm hba
-        · exact h
-      rw [ih hL haL, one_mul]
-
-private lemma teNV_list_prod_pointwise_mul {M : Type*} [Group M] {α : Type} {L : List α}
-    {f g : α → M} {s : Subgroup M} (hs : ∀ x ∈ s, ∀ y ∈ s, x * y = y * x)
-    (hf : ∀ a ∈ L, f a ∈ s) (hg : ∀ a ∈ L, g a ∈ s) :
-    (L.map fun a => f a * g a).prod = (L.map f).prod * (L.map g).prod := by
-  induction L with
-  | nil => simp
-  | cons a L ih =>
-    rw [List.map_cons, List.prod_cons, List.map_cons, List.prod_cons, List.map_cons,
-      List.prod_cons, ih (fun (b : α) hb => hf b (List.mem_cons_of_mem a hb))
-        (fun (b : α) hb => hg b (List.mem_cons_of_mem a hb))]
-    have hfL : (L.map f).prod ∈ s :=
-      Subgroup.list_prod_mem _ fun y hy => by
-        obtain ⟨b, hb, rfl⟩ := List.mem_map.1 hy
-        exact hf b (List.mem_cons_of_mem a hb)
-    have hga : g a ∈ s := hg a (by simp)
-    calc (f a * g a) * ((L.map f).prod * (L.map g).prod)
-        = f a * (g a * (L.map f).prod) * (L.map g).prod := by group
-      _ = f a * ((L.map f).prod * g a) * (L.map g).prod := by
-            rw [hs (g a) hga ((L.map f).prod) hfL]
-      _ = (f a * (L.map f).prod) * (g a * (L.map g).prod) := by group
 
 private lemma teNV_V_comm_aux
     {k : Type} [Field k] (θ : k →+* k) (hθ : ∀ c, θ (θ c) = c) :
@@ -785,7 +663,7 @@ private lemma teNV_V_decomp
       rw [hfα, hgα, one_mul]
     · change x * y = (teNV_L.map fun β => f β * g β).prod
       rw [hfx, hgy]
-      exact (teNV_list_prod_pointwise_mul
+      exact (list_prod_pointwise_mul
         (fun a ha b hb => (teNV_V_comm_aux θ hθ a ha b hb).eq) hfV hgV).symm
 
 theorem twE6V_comm
@@ -802,7 +680,7 @@ theorem twE6Alpha_comm_V
     have hsum : 3 ≤ twE6Alpha (teNV_lastD θ) + γ (teNV_lastD θ) := by
       rw [teNV_alpha_levelD θ, teNV_A_levelD θ hγ]; norm_num
     exact teNV_commute_of_level_sumD θ hθ
-      (by rw [twistedDatum_roots]; exact teNV_alpha_isRoot)
+      (by rw [twistedDatum_roots]; exact twE6Alpha_isRoot)
       (by rw [twistedDatum_roots]; exact teNV_A_isRootD θ hγ) hsum x hx y hy'
   exact hcomm.eq
 
@@ -826,7 +704,7 @@ theorem twE6_borel_le_normalizer_Va
   · refine iSup_le fun i => ?_
     exact fun h hh => teNV_hHat_mem_normalizer_ggSub θ (insert twE6Alpha twE6A)
       (fun γ hγ => (Set.mem_insert_iff.1 hγ).elim
-        (fun h0 => by rw [h0]; exact teNV_alpha_isRoot) (fun h0 => teNV_A_isRoot h0)) i hh
+        (fun h0 => by rw [h0]; exact twE6Alpha_isRoot) (fun h0 => teNV_A_isRoot h0)) i hh
   · exact teNV_posUnipotent_le_normalizer_Va θ hθ
 
 theorem twE6Alpha_inf_V
@@ -876,8 +754,8 @@ theorem mem_twE6Va_iff
           (f := fun γ (_ : γ ∈ insert twE6Alpha twE6A) =>
             (twistedDatum k θ).rootGroup γ) γ (Set.mem_insert_of_mem _ hγ) le_rfl
   rw [hVa]
-  refine teNV_mem_sup_iff_of_le_normalizer (H := twE6RA θ) (K := twE6V θ) ?_
-  exact teNV_le_normalizer_of_comm (fun a ha b hb => twE6Alpha_comm_V θ hθ ha hb)
+  refine SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (Q := twE6RA θ) (P := twE6V θ) ?_
+  exact le_normalizer_of_elementwise_commute (fun a ha b hb => twE6Alpha_comm_V θ hθ ha hb)
 
 theorem twE6_conj_alpha_le_Va
     {k : Type} [Field k] (θ : k →+* k) (hθ : ∀ c, θ (θ c) = c)
@@ -885,7 +763,7 @@ theorem twE6_conj_alpha_le_Va
     twE6Cj b (twE6RA θ) ≤ twE6Va θ := by
   have hB := twE6_borel_le_normalizer_Va θ hθ hb
   have hmap : (twE6Va θ).map (MulAut.conj b).toMonoidHom = twE6Va θ :=
-    mem_normalizer_iff_map_conj.1 hB
+    sz32b_mem_normalizer_iff_map.1 hB
   have hle : twE6RA θ ≤ twE6Va θ := by
     rw [twE6Va, ggSub]
     exact le_iSup₂_of_le (f := fun γ (_ : γ ∈ insert twE6Alpha twE6A) =>
@@ -900,7 +778,7 @@ theorem twE6_conj_alpha_inf_V
     twE6Cj b (twE6RA θ) ⊓ twE6V θ = ⊥ := by
   have hB := twE6_borel_le_normalizer_V θ hθ hb
   have hmapV : (twE6V θ).map (MulAut.conj b).toMonoidHom = twE6V θ :=
-    mem_normalizer_iff_map_conj.1 hB
+    sz32b_mem_normalizer_iff_map.1 hB
   change ((twE6RA θ).map (MulAut.conj b).toMonoidHom) ⊓ twE6V θ = ⊥
   rw [← hmapV]
   rw [← Subgroup.map_inf (twE6RA θ) (twE6V θ) (MulAut.conj b).toMonoidHom

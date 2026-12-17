@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoRankAux
 public import CFSG.LocalAnalysis.AGLEmbedding.ComponentTrichotomy
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -39,7 +41,7 @@ theorem isSimpleGroup_of_isCyclic {Y : Type} [Group Y] [Finite Y] {Rb : Sylow p 
   obtain ⟨hsimple, hnonab, hcat⟩ :=
     hX.isSimpleGroup_of_center_eq_bot hL (h.center_eq_bot_of_isCyclic hL hcyc)
   obtain ⟨T, hT⟩ := CFSG.Walter.exists_sylow_map_eq_inf_of_isSubnormal Rb
-    (ComponentClassification.Components.mathlib_subnormal_of_chain hL.2.1
+    (IsSubnormal.mathlib hL.2.1
       Subgroup.IsSubnormal.top)
   have hTcyc : IsCyclic (T : Subgroup L) := by
     rw [← hT] at hcyc
@@ -103,10 +105,10 @@ theorem three_le_pRank_inf_centralizer_sup_zpowers (h : ReducedNongeneration p X
   obtain ⟨A, hAR, hA, hAcard⟩ := pRank_attained p hp (R : Subgroup X)
   refine h.three_le_pRank.trans (le_csSup (pRank_bddAbove p hp _) ⟨A, le_inf hAR
     (le_centralizer_sup_zpowers (fun v hv => ?_) (fun v hv => ?_)), hA, hAcard⟩)
-  · exact commute_of_mem_normalizer_zpowers_of_pow_eq_one hp ha
-      (mem_normalizer_zpowers_of_mem_zpowers (haR v (hAR hv))) (hA.2 v hv)
-  · exact commute_of_mem_normalizer_zpowers_of_pow_eq_one hp hb
-      (mem_normalizer_zpowers_of_mem_zpowers (hbR v (hAR hv))) (hA.2 v hv)
+  · exact commute_of_mem_normalizer_zpowers hp ha
+      (mem_normalizer_zpowers_of_mem (haR v (hAR hv))) (hA.2 v hv)
+  · exact commute_of_mem_normalizer_zpowers hp hb
+      (mem_normalizer_zpowers_of_mem (hbR v (hAR hv))) (hA.2 v hv)
 
 theorem conj_mem_zpowers_of_component (h : ReducedNongeneration p X R X₀) {L : Subgroup X}
     (hL : IsComponentOf L ⊤) (hcyc : IsCyclic ((R : Subgroup X) ⊓ L : Subgroup X)) {t v : X}
@@ -160,7 +162,7 @@ theorem false_of_two_components (h : ReducedNongeneration p X R X₀) {L₁ L₂
     (fun v hv => h.conj_mem_zpowers_of_component h₂ (hcyc L₂ h₂) ⟨ht₂R, ht₂L⟩ hv)
   have hF : CFSG.layer X ≤ CFSG.generalizedFitting X := le_sup_right
   refine h.false_of_normalizer_inf_generalizedFitting_le hall hQR hQ2 hC fun g hg =>
-    mem_normalizer_sup_zpowers ?_ ?_
+    RankThree.PartTwo.Sec13.Item131bProof.mem_normalizer_sup ?_ ?_
   · exact hmem L₁ h₁ t₁ ht₁L ht₁ g ((Subgroup.mem_normalizer_iff.mp hg t₁).mp
       ⟨ht₁R, hF (le_layer_of_isComponentOf h₁ ht₁L)⟩).1
   · exact hmem L₂ h₂ t₂ ht₂L ht₂ g ((Subgroup.mem_normalizer_iff.mp hg t₂).mp
@@ -208,7 +210,7 @@ theorem false_of_unique_component_of_pCore_ne_bot (h : ReducedNongeneration p X 
     (fun v hv => h.conj_mem_zpowers_of_component hL hcyc ⟨htR, htL⟩ hv) fun v _ => hzconj v
   have hF : CFSG.layer X ≤ CFSG.generalizedFitting X := le_sup_right
   refine h.false_of_normalizer_inf_generalizedFitting_le (fun L' hL' => huniq L' hL' ▸ hLX₀)
-    hQR hQ2 hC fun g hg => mem_normalizer_sup_zpowers ?_ (Subgroup.mem_sup_right (hzconj g))
+    hQR hQ2 hC fun g hg => RankThree.PartTwo.Sec13.Item131bProof.mem_normalizer_sup ?_ (Subgroup.mem_sup_right (hzconj g))
   have hgt := (Subgroup.mem_normalizer_iff.mp hg t).mp
     ⟨htR, hF (le_layer_of_isComponentOf hL htL)⟩
   have hgtL : g * t * g⁻¹ ∈ L := huniq _

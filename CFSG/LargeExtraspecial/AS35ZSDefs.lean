@@ -2,6 +2,8 @@ module
 
 public import CFSG.Fischer.Classification.Unitary.Model
 public import CFSG.LargeExtraspecial.A2ModBasic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -36,12 +38,6 @@ theorem rs_apply (g : SUid frob n) : rs ρ g = ρ (QuotientGroup.mk g) := rfl
 
 theorem rs_tvU (x : Fin n → K) : rs ρ (tvU x) = ρ (tq x) := rfl
 
-theorem add_self_V (v : V) : v + v = 0 := by
-  rw [← two_smul (ZMod 2) v, show (2 : ZMod 2) = 0 from rfl, zero_smul]
-
-theorem sub_eq_add_V (u v : V) : u - v = u + v := by
-  rw [sub_eq_add_neg, neg_eq_of_add_eq_zero_left (add_self_V v)]
-
 theorem apply_mem_commSpace_conj' {X : Type*} [Group X] (σ : X →* (V ≃ₗ[ZMod 2] V)) (g : X)
     {a : X} {v : V} (hv : v ∈ commSpace (σ a)) : σ g v ∈ commSpace (σ (g * a * g⁻¹)) := by
   obtain ⟨y, rfl⟩ := mem_commSpace.mp hv
@@ -59,7 +55,7 @@ theorem apply_mem_commSpace_of_commute {a b : V ≃ₗ[ZMod 2] V} (hab : a * b =
 theorem apply_eq_self_of_mem_commSpace {t : V ≃ₗ[ZMod 2] V} (ht : t * t = 1) {v : V}
     (hv : v ∈ commSpace t) : t v = v := by
   obtain ⟨y, rfl⟩ := mem_commSpace.mp hv
-  rw [map_sub, apply_apply_of_mul_self ht, sub_eq_add_V, sub_eq_add_V, add_comm]
+  rw [map_sub, apply_apply_of_mul_self ht, sub_V, sub_V, add_comm]
 
 theorem lineA_smul {x : Fin n → K} (hx : herm frob x x = 0) {c : K} (hc : c ≠ 0) :
     lineA ρ (c • x) = lineA ρ x := by

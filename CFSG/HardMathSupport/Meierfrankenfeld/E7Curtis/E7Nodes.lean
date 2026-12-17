@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Meierfrankenfeld.E7Curtis.Coprime
 public import CFSG.HardMathSupport.Meierfrankenfeld.E7Curtis.E7Families
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisExc.E8CaseI
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.PlanesWeyl
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public noncomputable section
 
@@ -11,10 +12,6 @@ namespace CFSG.HardMathSupport.Meierfrankenfeld.E7Curtis
 
 open CFSG.Quasithin.SmithCurtis CFSG.Quasithin.SmithCurtis.Chev CFSG.Blueprint.Chevalley
   CFSG.LieType.Chevalley CoxeterSystem CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisExc
-
-theorem two_pow_ge_133 {t : ℕ} (h : 12 ≤ t) : 133 * t + 1 ≤ 2 ^ t := by
-  have := two_pow_ge_of_ge_twelve h
-  omega
 
 theorem odd_two_pow_sub_one {n : ℕ} (hn : 1 ≤ n) : Odd (((2 ^ n - 1 : ℕ) : ℤ)) :=
   (Int.odd_natCast _).2 (Nat.Even.sub_odd Nat.one_le_two_pow (Nat.even_pow.2 ⟨even_two, by omega⟩)

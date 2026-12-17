@@ -14,31 +14,6 @@ section TwistedField
 
 variable {K : Type} [Field K] [Finite K]
 
-omit [Finite K] in
-theorem card_fixSubfield_pow_two {n : ℕ} (hn : 1 ≤ n) (hK : Nat.card K = 2 ^ n)
-    (δ : K ≃+* K) : orderOf δ ∣ n ∧ Nat.card (fixSubfield δ) = 2 ^ (n / orderOf δ) := by
-  obtain ⟨-, -, -, -, -, hA⟩ :=
-    finite_field_automorphism_fixed_field_cardinality Nat.prime_two hn hK
-  obtain ⟨hdvd, S, hS, hcard⟩ := hA (Subgroup.zpowers δ)
-  rw [Nat.card_zpowers] at hdvd hcard
-  refine ⟨hdvd, ?_⟩
-  have hSeq : fixSubfield δ = S := by
-    ext c
-    have hc : c ∈ S ↔ ∀ τ ∈ Subgroup.zpowers δ, τ c = c := by
-      rw [← SetLike.mem_coe, hS]
-      rfl
-    rw [hc, mem_fixSubfield]
-    constructor
-    · intro h τ hτ
-      have hle : Subgroup.zpowers δ ≤ MulAction.stabilizer (K ≃+* K) c := by
-        rw [Subgroup.zpowers_le, MulAction.mem_stabilizer_iff]
-        exact h
-      exact hle hτ
-    · intro h
-      exact h δ (Subgroup.mem_zpowers δ)
-  rw [hSeq]
-  exact hcard
-
 theorem exists_fixSubfield_twisted {f : ℕ} (hf : 1 ≤ f) (hK : Nat.card K = (2 ^ f) ^ 2) {p : ℕ}
     [Fact p.Prime] (hp2 : p ≠ 2) {δ : K ≃+* K} (hδ : δ ^ p = 1) :
     ∃ f₀ : ℕ, 1 ≤ f₀ ∧ Nat.card (fixSubfield δ) = (2 ^ f₀) ^ 2 ∧
@@ -46,7 +21,7 @@ theorem exists_fixSubfield_twisted {f : ℕ} (hf : 1 ≤ f) (hK : Nat.card K = (
       ((2 ^ f₀ : ℕ) : ZMod p) = ((2 ^ f : ℕ) : ZMod p) := by
   have hpp : p.Prime := Fact.out
   have hK' : Nat.card K = 2 ^ (2 * f) := by rw [hK, ← pow_mul, mul_comm]
-  obtain ⟨hdvd, hcard⟩ := card_fixSubfield_pow_two (by omega : 1 ≤ 2 * f) hK' δ
+  obtain ⟨hdvd, hcard⟩ := ExcFieldAutCentRankF4.card_fixSubfield_two (by omega : 1 ≤ 2 * f) hK' δ
   obtain ⟨d, hd⟩ : ∃ d, d = orderOf δ := ⟨_, rfl⟩
   rw [← hd] at hdvd hcard
   have hdp : d ∣ p := hd ▸ orderOf_dvd_of_pow_eq_one hδ

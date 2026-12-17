@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.GL4Vanish
 public import CFSG.GroupTheory.GLnTwoSplitting.Transvection
 public import Mathlib.LinearAlgebra.FreeModule.Finite.Matrix
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
+import CFSG.Shared.Mathlib.NumberTheory.ModularForms.EisensteinSeries.QExpansion
 
 public section
 
@@ -25,7 +30,7 @@ private lemma transvection_toLin (φ : Dual (ZMod 2) V) {w : V} (h : φ w = 0) :
 
 private lemma transvection_symm (φ : Dual (ZMod 2) V) {w : V} (h : φ w = 0) :
     (LinearEquiv.transvection h).symm.toLinearMap = (LinearEquiv.transvection h).toLinearMap := by
-  have h' : (LinearEquiv.transvection h).symm = LinearEquiv.transvection h := transvection_inv h
+  have h' : (LinearEquiv.transvection h).symm = LinearEquiv.transvection h := GF2Type.Smith1979.Case2.Sp.transvection_inv h
   rw [h']
 
 private lemma transvection_conj_sub (f : V →ₗ[ZMod 2] V) (φ : Dual (ZMod 2) V) {w : V}
@@ -106,27 +111,27 @@ private lemma linearIndependent_three_of_notMem {w e2 e3 : V}
   change g 0 • w + g 1 • e2 + g 2 • e3 = 0 at hg
   have hg2 : g 2 = 0 := by
     by_contra h2
-    rw [zmod_two_eq_one_of_ne_zero h2, one_smul] at hg
+    rw [zmod_two_eq_one h2, one_smul] at hg
     apply he3
     rw [Submodule.mem_span_pair]
     have h' : g 0 • w + g 1 • e2 + e3 = 0 := by simpa [add_assoc] using hg
     have hneg : e3 = -(g 0 • w + g 1 • e2) := eq_neg_of_add_eq_zero_right h'
-    rw [two_neg] at hneg
+    rw [neg_eq_self'] at hneg
     exact ⟨g 0, g 1, hneg.symm⟩
   have hg1 : g 1 = 0 := by
     by_contra h1
-    rw [hg2, zmod_two_eq_one_of_ne_zero h1, one_smul] at hg
+    rw [hg2, zmod_two_eq_one h1, one_smul] at hg
     simp only [zero_smul, add_zero] at hg
     apply he2
     rw [Submodule.mem_span_singleton]
     have hneg : e2 = -(g 0 • w) := eq_neg_of_add_eq_zero_right hg
-    rw [two_neg] at hneg
+    rw [neg_eq_self'] at hneg
     exact ⟨g 0, hneg.symm⟩
   have hg0 : g 0 = 0 := by
     by_contra h0
     rw [hg1, hg2] at hg
     simp only [zero_smul, add_zero] at hg
-    rw [zmod_two_eq_one_of_ne_zero h0, one_smul] at hg
+    rw [zmod_two_eq_one h0, one_smul] at hg
     exact hw hg
   fin_cases i <;> assumption
 
@@ -173,7 +178,7 @@ private lemma exists_basis_of_nilpotent [FiniteDimensional (ZMod 2) V]
     by_contra h
     push Not at h
     exact hψ (LinearMap.ext h)
-  have hy1 : ψ y = 1 := zmod_two_eq_one_of_ne_zero hy
+  have hy1 : ψ y = 1 := zmod_two_eq_one hy
   have hwker : w ∈ LinearMap.ker ψ := LinearMap.mem_ker.2 hψw
   obtain ⟨e2, he2ker, he2span⟩ := exists_mem_notMem_span_of_card_lt
     (U := LinearMap.ker ψ) (s := ({w} : Finset V))
@@ -237,10 +242,6 @@ private lemma coord_self (b : Basis (Fin 4) (ZMod 2) V) (i : Fin 4) :
 private lemma coord_of_ne (b : Basis (Fin 4) (ZMod 2) V) {i j : Fin 4} (h : i ≠ j) :
     b.coord i (b j) = 0 := by
   rw [Module.Basis.coord_apply, Module.Basis.repr_self_apply b j i, ite_eq_right (Ne.symm h)]
-
-private lemma neg_eq_self_zmod2 (a : ZMod 2) : -a = a := by
-  have h : a + a = 0 := zmod_two_add_self a
-  exact neg_eq_of_add_eq_zero_left h
 
 private noncomputable abbrev E (b : Basis (Fin 4) (ZMod 2) V) (i j : Fin 4) : V →ₗ[ZMod 2] V :=
   (b.coord j).smulRight (b i)
@@ -446,7 +447,7 @@ private lemma exists_nilpotent_of_eigen {W : AddSubgroup (Module.End (ZMod 2) V)
   have hrW : r ∈ W := W.sub_mem hfW (smul_one_mem h1 c)
   have hrne : r ≠ 0 := by
     intro hr0
-    rcases zmod_two_eq_zero_or_one c with rfl | rfl
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl
     · apply hf0
       simpa [r] using hr0
     · apply hf1
@@ -471,7 +472,7 @@ private lemma exists_nilpotent_of_eigen {W : AddSubgroup (Module.End (ZMod 2) V)
       rw [hψr, hψ0]
       simp
     exact ⟨ψ, v, hψne, hv, hψv, by rw [← hψr]; exact hrW⟩
-  · obtain ⟨y, hyrange, hyspan⟩ := IsConcreteLE.not_le_iff_exists.1 hle
+  · obtain ⟨y, hyrange, hyspan⟩ := not_le_iff_exists_mem_notMem.1 hle
     obtain ⟨x, rfl⟩ := hyrange
     obtain ⟨φ, hφy, hφv⟩ := CFSG.EvenSporadicStandard.ThStd.exists_dual_one_of_notMem
       (p := Submodule.span (ZMod 2) ({v} : Set V)) (v := r x) hyspan
@@ -485,7 +486,7 @@ private lemma exists_nilpotent_of_eigen {W : AddSubgroup (Module.End (ZMod 2) V)
       ext z
       simp [r, LinearMap.smulRight_apply, LinearMap.sub_apply, LinearMap.smul_apply,
         map_sub, map_smul, hfv, hφv0, smul_smul, mul_comm]
-      rw [sub_eq_add_neg, neg_eq_self_zmod2, ← add_smul]
+      rw [sub_eq_add_neg, neg_zmod2, ← add_smul]
     have hψne : φ.comp r ≠ 0 := by
       intro hψ0
       have hval : (φ.comp r) x = 0 := by simp [hψ0]

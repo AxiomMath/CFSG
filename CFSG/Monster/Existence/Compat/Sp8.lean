@@ -52,17 +52,6 @@ theorem range_spHom (n : ℕ) (K : Type) [Field K] : (spHom n K).range = StatedS
   right_inv A := Subtype.ext (by ext i j; simp)
   map_mul' A B := Subtype.ext (by simp [Matrix.map_mul])
 
-theorem subsingleton_units_of_card_two {K : Type} [Field K] [Finite K] (h : Nat.card K = 2) :
-    Subsingleton Kˣ := by
-  classical
-  have := Fintype.ofFinite K
-  rw [Nat.card_eq_fintype_card] at h
-  rw [← Fintype.card_le_one_iff_subsingleton, Fintype.card_units, h]
-
-theorem statedScalars_eq_bot {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K] [Finite K]
-    (h : Nat.card K = 2) : StatedScalars ι K = ⊥ :=
-  CFSG.HardMathSupport.Foote.E27.Q2.statedScalars_eq_bot h
-
 @[expose] noncomputable def statedProjEquivOfBot {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type}
     [Field K] (H : Subgroup (GL ι K)) (hb : StatedScalars ι K = ⊥) : StatedProj H ≃* H :=
   (QuotientGroup.quotientMulEquivOfEq (by rw [hb, Subgroup.bot_subgroupOf])).trans
@@ -78,7 +67,7 @@ theorem sp8_equiv_of_lieModel (X : Type) [Group X] (h : LieModel X .PSp 4 2 1) :
     Nonempty (X ≃* Matrix.symplecticGroup (Fin 4) (ZMod 2)) := by
   rcases h with ⟨-, -, K, _, hfin, hK, ⟨e⟩⟩ | ⟨h4, -⟩ | ⟨h4, -⟩ | ⟨h4, -⟩
   · have hK2 : Nat.card K = 2 := by simpa using hK
-    exact ⟨e.trans ((statedProjEquivOfBot _ (statedScalars_eq_bot hK2)).trans
+    exact ⟨e.trans ((statedProjEquivOfBot _ (LocalAnalysis.RankThreeTheoremC.KFactProofs.statedScalars_eq_bot_of_card_two hK2)).trans
       ((statedSpEquiv 4 K).trans (sympMapEquiv (ringEquivZMod2 hK2))))⟩
   all_goals exact absurd h4 (by norm_num)
 

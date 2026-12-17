@@ -1,9 +1,15 @@
 module
 
-public import CFSG.Sporadic.Ly.IndexNineA11
 public import CFSG.Sporadic.Schreier.LyGeneration
 public import CFSG.LocalAnalysis.WeakClosure81.GF2RepsAsch54SporZTwo
 public import CFSG.Sporadic.SmallOddCore.GroupFacts
+import Certificates.Kernel.LyIndexNine.Glue
+public import CFSG.CGT.PushingUpLit.Transport
+public import CFSG.Fischer.Classification.Recognition.PSU6
+public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
+public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.SporadicPermutesPackage
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -104,24 +110,6 @@ private theorem lyS_isSylow : CFSG.QuasithinUnique.IsSylowTwoOf
       hfac, show (2 : ℕ) ^ 8 = 256 by norm_num]
     exact CFSG.Sporadic.LySchreier.card_lyS
 
-private theorem lyCenter_characterization :
-    ∀ x ∈ lyS lySeed, (∀ p ∈ lyS lySeed, x * p = p * x) → x = 1 ∨ x = lyz lySeed := by
-  intro x hx hc
-  have hcen : (⟨x, hx⟩ : lyS lySeed) ∈ Subgroup.center (lyS lySeed) := by
-    rw [Subgroup.mem_center_iff]
-    intro p
-    apply Subtype.ext
-    rw [Subgroup.coe_mul, Subgroup.coe_mul]
-    exact (hc p p.2).symm
-  rw [center_lyS, mem_zpowers_zS] at hcen
-  rcases hcen with h | h
-  · left
-    have h' := congrArg Subtype.val h
-    rw [Subgroup.coe_one] at h'
-    exact h'
-  · right
-    exact congrArg Subtype.val h
-
 private theorem lyS_map_eq {α : ↥(J lySeed) ≃* ↥(J lySeed)}
     (hα : (lyS lySeed).map (α : ↥(J lySeed) →* ↥(J lySeed)) = lyS lySeed) :
     α (lyz lySeed) = lyz lySeed :=
@@ -140,7 +128,7 @@ private theorem alt_no_normal_two :
     rw [h] at h2
     obtain ⟨k, hk⟩ := h2.exists_card_eq
     have hcard : Nat.card (⊤ : Subgroup ↥(alternatingGroup (Fin 11))) = 19958400 := by
-      rw [Subgroup.card_top, card_alternating_eleven]
+      rw [Subgroup.card_top, card_alternatingGroup_eleven]
     rw [hcard] at hk
     have h3 : (3 : ℕ) ∣ 2 ^ k := by rw [← hk]; norm_num
     have h32 : ¬ (3 : ℕ) ∣ 2 := by norm_num
@@ -166,7 +154,7 @@ theorem ly_index_nine_package :
   exact CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.indexNinePackage_of_char_quotient
     (Γ := ↥(CFSG.Sporadic.Ly.J lySeed)) (Δ := ↥(alternatingGroup (Fin 11)))
     (U := lyS lySeed) (C := lyCz) lyS_isSylow hUC lyPiC lyPiC_surjective lyPiC_isPGroup
-    (fun α hα => lyCz_map_of_aut hα) lyA11_index_nine_package
+    (fun α hα => lyCz_map_of_aut hα) CertificateChecks.KernelLy9.packageLy744104
 
 end
 

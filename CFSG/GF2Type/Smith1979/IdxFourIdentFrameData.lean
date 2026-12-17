@@ -3,6 +3,7 @@ module
 public import CFSG.GF2Type.Smith1979.IdxFourIdentSix
 public import CFSG.GF2Type.Smith1979.IdxFourIdentFrame
 public import CFSG.GF2Type.Smith1979.IdxFourIdentMon
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -41,7 +42,7 @@ theorem exists_beta {A : Type} [CommGroup A] [Finite A] {ρ : A →* G12}
 theorem eps_zero_of_commute {c : Fin 6 → ZMod 3} {π : Equiv.Perm (Fin 6)} {ε : ZMod 2}
     (h : (diagE c * permE π * frobE ^ ε.val) * theta0e =
       theta0e * (diagE c * permE π * frobE ^ ε.val)) : ε = 0 := by
-  rcases MonAux.zmod2_cases ε with rfl | rfl
+  rcases CFSG.zmod2_cases ε with rfl | rfl
   · rfl
   · exfalso
     rw [MonAux.frobPow_one] at h
@@ -94,12 +95,6 @@ theorem conj_plane {A : Type} [CommGroup A] [Finite A] (hA3 : ∀ a : A, a ^ 3 =
   exact h2
 
 
-theorem theta0e_pow_three : theta0e ^ 3 = 1 := by
-  refine LinearEquiv.ext fun x => ?_
-  show theta0e (theta0e (theta0e x)) = x
-  simp only [theta0e_apply]
-  exact theta0_theta0_theta0 x
-
 theorem theta0e_pow_plane (n : ℕ) {i : Fin 6} {x : V12} (hx : x ∈ plane i) :
     (theta0e ^ n) x ∈ plane i := by
   induction n generalizing x with
@@ -117,7 +112,7 @@ theorem theta0e_zpow_plane (m : ℤ) {i : Fin 6} {x : V12} (hx : x ∈ plane i) 
     omega
   have h2 : theta0e ^ m = theta0e ^ r := by
     rw [h1, zpow_add, zpow_mul, show ((3 : ℤ)) = ((3 : ℕ) : ℤ) from rfl, zpow_natCast,
-      theta0e_pow_three, one_zpow, one_mul, zpow_natCast]
+      Ctx.theta0e_pow_three, one_zpow, one_mul, zpow_natCast]
   rw [h2]
   exact theta0e_pow_plane _ hx
 
@@ -167,7 +162,7 @@ theorem frame_data
     (((hcomm_g.inv_left).mul_left (hbu k)).mul_left hcomm_g)
   have hdec : ∀ k, ∃ c' : Fin 6 → ZMod 3, g⁻¹ * b k * g = diagE c' * permE (p k) := by
     intro k
-    obtain ⟨c', ε, h⟩ := exists_diag_perm_of_planes (hb'g k) (hplane' k)
+    obtain ⟨c', ε, h⟩ := CFSG.GF2Type.Smith1979.IdxFour.MonAux.exists_diag_perm_aux (hb'g k) (hplane' k)
     have hc := hb'comm k
     rw [h] at hc
     have hε := FrameData.eps_zero_of_commute hc

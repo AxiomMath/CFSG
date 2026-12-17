@@ -22,7 +22,7 @@ theorem card_of_statedClassicalModel_psp_two_two {E : Type} [Group E]
 theorem eData_Sp44
     {E : Type} [Group E] (h : LieModel E .PSp 2 2 2) : EData E := by
   have hc : StatedClassicalModel E .PSp 2 2 2 :=
-    CFSG.LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) h
+    ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h
   have hcard := card_of_statedClassicalModel_psp_two_two hc
   have : IsSimpleGroup E :=
     CFSG.ClassicalGroups.Symplectic.isSimpleGroup_of_statedClassicalModel_PSp E 2 2 2 hc
@@ -43,7 +43,7 @@ theorem eData_Sp44
     norm_num
   · obtain ⟨-, ⟨f⟩⟩ := CFSG.LieType.Steinberg.CentralExt.GriessClassical.psp_row hc
       (Or.inr (Or.inl (by norm_num)))
-    rw [Nat.card_congr f.toEquiv, card_generic_prod_exceptional]
+    rw [Nat.card_congr f.toEquiv, GH74.GLS.Stage2.Signalizer.Odd87.card_generic_exceptional']
     simp [genericOrders, exceptionalOrders]
 
 end CFSG.EvenSporadicStandard.M24Std

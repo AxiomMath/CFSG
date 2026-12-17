@@ -44,10 +44,6 @@ theorem IsDecP.types_of_fix (S : Setting146 G T M) {PQ : Subgroup G}
   exact ⟨h.conj_rotation_aux hp hp2 φ₁ hker₁ ha₁ hxH hxN₁ hxQ,
     h.swap.conj_rotation_aux hp hp2 φ₂ hker₂ ha₂ hxH hxN₂ hxQ⟩
 
-omit [Finite G] in
-theorem zlElemAbelian_mono {B B₀ : Subgroup G} (hB : IsElemAbelian 2 B) (hle : B₀ ≤ B) :
-    IsElemAbelian 2 B₀ := CFSG.Open.IsElemAbelian.mono hB hle
-
 end Types
 
 
@@ -68,7 +64,7 @@ theorem input14613B2In_proved : Input14613B2In := by
   have hDeq := h98.Dγ_eq_inf_pCoreOf sk
   rw [hDeq] at hle
   set B := F8.Uγ (VZ T M) H (k : G) with hB
-  have hUp : IsPGroup 2 B := isPGroup_of_isElemAbelian hBab
+  have hUp : IsPGroup 2 B := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hBab
   set s := mIdx (conjClosure (VZ T M) H)
     (F8.DH (VZ T M) (quasithinOmegaOneCenter T) H (k : G)) with hs
   have hrel : (B ⊓ pCoreOf 2 H).relIndex B = 2 ^ mIdx B (B ⊓ pCoreOf 2 H) :=
@@ -95,8 +91,8 @@ theorem input14613B2In_proved : Input14613B2In := by
     · exact h2
     · exact absurd (hf₁.symm.trans h1) hne
   obtain ⟨w, hwB, hw₁, hw₂⟩ : ∃ w ∈ B, w ∉ H₁ ∧ w ∉ H₂ := by
-    obtain ⟨x, hxB, hxH₁⟩ := IsConcreteLE.not_le_iff_exists.mp hno₁
-    obtain ⟨y, hyB, hyH₂⟩ := IsConcreteLE.not_le_iff_exists.mp hno₂
+    obtain ⟨x, hxB, hxH₁⟩ := not_le_iff_exists_mem_notMem.mp hno₁
+    obtain ⟨y, hyB, hyH₂⟩ := not_le_iff_exists_mem_notMem.mp hno₂
     by_cases hx2' : x ∈ H₂
     · by_cases hy1 : y ∈ H₁
       · refine ⟨x * y, B.mul_mem hxB hyB, fun hxy => hxH₁ ?_, fun hxy => hyH₂ ?_⟩
@@ -144,7 +140,7 @@ theorem input14613B2In_proved : Input14613B2In := by
     let B₀ : Subgroup G := B ⊓ Subgroup.normalizer (uHi T M H H₁ : Set G)
     have hB₀B : B₀ ≤ B := inf_le_left
     have hB₀f₁ : ∀ x ∈ B₀, conjSub x (uHi T M H H₁) = uHi T M H H₁ := fun x hx =>
-      conjSub_eq_of_mem_normalizer hx.2
+      SzVB.OddAux.conjSub_eq_of_mem_normalizer' hx.2
     have hB₀f₂ : ∀ x ∈ B₀, conjSub x (uHi T M H H₂) = uHi T M H H₂ := fun x hx =>
       hfix₂ x hx.1 (hB₀f₁ x hx)
     have hQB₀ : B ⊓ pCoreOf 2 H ≤ B₀ := fun x hx =>
@@ -157,13 +153,13 @@ theorem input14613B2In_proved : Input14613B2In := by
       refine index_le_two_of_forall _ (⟨σ, hσB⟩ : ↥B) fun z => ?_
       rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
       by_cases hz : conjSub (z : G) (uHi T M H H₁) = uHi T M H H₁
-      · exact Or.inl ⟨z.2, CosetGeom.mem_normalizer_of_conjSub_eq hz⟩
+      · exact Or.inl ⟨z.2, SBc13.mem_normalizer_of_conjSub_eq_self hz⟩
       · right
         have hzswap : conjSub (z : G) (uHi T M H H₁) = uHi T M H H₂ := by
           rcases h.normalizer_or_swap S hred (hBH z.2) with ⟨-, h1, -⟩ | ⟨h1, -⟩
           · exact absurd h1 hz
           · exact h1
-        refine ⟨B.mul_mem (B.inv_mem hσB) z.2, CosetGeom.mem_normalizer_of_conjSub_eq ?_⟩
+        refine ⟨B.mul_mem (B.inv_mem hσB) z.2, SBc13.mem_normalizer_of_conjSub_eq_self ?_⟩
         show conjSub (σ⁻¹ * (z : G)) (uHi T M H H₁) = uHi T M H H₁
         rw [conjSub_mul, hzswap, ← hσ₁, conjSub_conjSub_inv]
     have hB₀types := fun x (hx : x ∈ B₀) => h.types_of_fix S hred φ₁ hker₁ ha₁ φ₂ hker₂ ha₂ hne
@@ -174,7 +170,7 @@ theorem input14613B2In_proved : Input14613B2In := by
       have hs4 := h.four_le_of_swap_inv S hred sk h91 hcard₁ hcard₂ φ₂ hker₂ ha₂ hσB hσH hσ₁ hσ₂
         (hB₀B hyB₀) (hBH (hB₀B hyB₀)) hy₂ (hB₀f₁ y hyB₀) (hB₀f₂ y hyB₀)
       have hr4 : 4 ≤ mIdx B (B ⊓ pCoreOf 2 H) := hs4.trans hle
-      have h4 := h.relIndex_le_four S hred φ₁ hker₁ ha₁ φ₂ hker₂ ha₂ (hBH.trans' hB₀B) (zlElemAbelian_mono hBab hB₀B)
+      have h4 := h.relIndex_le_four S hred φ₁ hker₁ ha₁ φ₂ hker₂ ha₂ (hBH.trans' hB₀B) (OddStandard.SmallF3.HarrisU33.S4A.pt_elem_of_le hBab hB₀B)
         (fun x hx => (hB₀types x hx).1) (fun x hx => (hB₀types x hx).2)
       rw [hB₀Q] at h4
       have h8' : (B ⊓ pCoreOf 2 H).relIndex B ≤ 8 := by
@@ -187,7 +183,7 @@ theorem input14613B2In_proved : Input14613B2In := by
       have hcent₂ : ∀ x ∈ B₀, x * (a₂ : G) * x⁻¹ * (a₂ : G)⁻¹ ∈ pCoreOf 2 H := fun x hx =>
         (hB₀types x hx).2.resolve_right (hinv x hx)
       have h2 := h.relIndex_le_two_of_cent S hred φ₁ hker₁ ha₁ φ₂ hker₂ ha₂ (hBH.trans' hB₀B)
-        (zlElemAbelian_mono hBab hB₀B) (fun x hx => (hB₀types x hx).1) hcent₂
+        (OddStandard.SmallF3.HarrisU33.S4A.pt_elem_of_le hBab hB₀B) (fun x hx => (hB₀types x hx).1) hcent₂
       rw [hB₀Q] at h2
       have h4' : (B ⊓ pCoreOf 2 H).relIndex B ≤ 4 := by
         rw [← hmul]

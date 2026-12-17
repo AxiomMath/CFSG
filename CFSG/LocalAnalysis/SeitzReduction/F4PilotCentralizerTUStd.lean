@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.F4PilotCentralizerTUBasic
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotLeviSp6B3
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotToral
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneF4InnerVBasic
+import CFSG.FeitThompson.Local.CriticalRegularComplementFixedPoints
 
 public section
 
@@ -42,10 +43,6 @@ theorem decomp_subgroupOf {G : Type*} [Group G] {C Q M : Subgroup G} (hQC : Q �
     have hmN := mem_normalizer_iff.1 (h3 (mem_subgroupOf.1 hm)) (y : G)
     simp only [mem_subgroupOf, coe_mul, coe_inv]
     exact hmN
-
-theorem isPGroup_subgroupOf_of_le {G : Type*} [Group G] {C Q : Subgroup G} {p : ℕ} (hQC : Q ≤ C)
-    (hQ : IsPGroup p Q) : IsPGroup p (Q.subgroupOf C) :=
-  hQ.of_equiv (subgroupOfEquivOfLe hQC).symm
 
 @[expose] def nodesT : Set (Fin (Tag.rank .F4)) := {j | j ≠ 0}
 
@@ -145,7 +142,7 @@ theorem mem_parabolicSubgroup_nodesT_of_conj [CharP K 2] {g : ModGL .F4 K}
     rw [← hd, ← he, ← hc]
     group
   simp only [f4x] at hnd
-  rw [canonicalRep_mul_pinnedX_mul_inv_of_two CharTwo.two_eq_zero w hr.1 d] at hnd
+  rw [StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two CharTwo.two_eq_zero w hr.1 d] at hnd
   have hwr := eq_of_pinnedX_eq_pinnedX (IsRoot.smul hr.1 w) hr hd0 hnd
   rw [orbitCertRoot_47_44.1] at hwr
   have hmem : b * n * b' ∈ (parabolicSubgroup .F4 K nodesT : Set (ModGL .F4 K)) := by
@@ -203,8 +200,8 @@ theorem mem_parabolicSubgroup_nodesTU_of_commute [CharP K 2] {g : ModGL .F4 K}
     rw [e1, e2]
     conv_rhs => rw [← hc]
     group
-  have hn1 := canonicalRep_mul_pinnedX_mul_inv_of_two h2 w hr.1 d
-  have hn2 := canonicalRep_mul_pinnedX_mul_inv_of_two h2 w hs.1 d'
+  have hn1 := StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 w hr.1 d
+  have hn2 := StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 w hs.1 d'
   rw [← hn] at hn1 hn2
   have hkey : pinnedX .F4 K (w • orbitCertRoot .F4 47) d *
       pinnedX .F4 K (w • orbitCertRoot .F4 44) d' = f4x K 47 e * f4x K 44 e' := by
@@ -220,7 +217,7 @@ theorem mem_parabolicSubgroup_nodesTU_of_commute [CharP K 2] {g : ModGL .F4 K}
       (f4x_mem_posUnipotent ⟨by norm_num, by norm_num⟩ e')
   have hBN : ∀ x : ModGL .F4 K, x ∈ posUnipotent .F4 K → x ∈ negUnipotent .F4 K → x = 1 := by
     intro x hxU hxN
-    have h : x ∈ borelGroup .F4 K ⊓ negUnipotent .F4 K := mem_inf.2 ⟨mem_sup_right hxU, hxN⟩
+    have h : x ∈ borelGroup .F4 K ⊓ negUnipotent .F4 K := mem_inf.2 ⟨Subgroup.mem_sup_right hxU, hxN⟩
     rwa [borelGroup_inf_negUnipotent, mem_bot] at h
   have hrs : orbitCertRoot .F4 47 ≠ orbitCertRoot .F4 44 := by decide
   have hpos : 0 < height α ∧ 0 < height β := by
@@ -363,7 +360,7 @@ theorem mem_sup_rootSpan_of_mem_parabolicSubgroup {J : Set (Fin (Tag.rank .F4))}
     have e : rootDiagUnit .F4 a = q⁻¹ * (q * (rootDiagUnit .F4 a * l)) * l⁻¹ := by group
     rw [e]
     exact (hcq.inv_left.mul_left hcg).mul_left hcl.inv_left
-  exact mul_mem (mem_sup_left hq) (mem_sup_right (mul_mem (hH a hch.eq) hl))
+  exact mul_mem (Subgroup.mem_sup_left hq) (Subgroup.mem_sup_right (mul_mem (hH a hch.eq) hl))
 
 theorem commute_f4x47_of_mem_rootSpan_c3 {l : ModGL .F4 K}
     (hl : l ∈ rootSpan .F4 K c3LeviRoots) : l * f4x K 47 1 = f4x K 47 1 * l := by
@@ -551,7 +548,7 @@ theorem isPGroup_parabolicRadical_subgroupOf [Finite K] [CharP K 2] (J : Set (Fi
     IsPGroup 2 ((parabolicRadical .F4 K J).subgroupOf (adjointGroup .F4 K)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨-, hQp, -⟩ := (parabolic_root_radical_Levi_factors .F4 K J).2.2.2.2.2.2.2.2.2.2.2.2 2
-  exact isPGroup_subgroupOf_of_le ((parabolicRadical_le_posUnipotent _).trans
+  exact FeitThompson.isPGroup_subgroupOf ((parabolicRadical_le_posUnipotent _).trans
     posUnipotent_le_adjointGroup) hQp
 
 theorem isTwoRadicalDecomp_zT [Finite K] [CharP K 2] :

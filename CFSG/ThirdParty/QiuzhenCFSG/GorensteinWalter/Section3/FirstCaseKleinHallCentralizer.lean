@@ -17,43 +17,6 @@ namespace CFSG.GorensteinWalter
 
 universe u
 
-private theorem piCore_nat_eq_root_piCore_local
-    {F : Type u} [Group F] [Finite F] (π : Set ℕ) :
-    GorensteinWalter.piCore π F =
-      _root_.CFSG.piCore {p : Nat.Primes | (p : ℕ) ∈ π} F := by
-  unfold GorensteinWalter.piCore _root_.CFSG.piCore
-  congr 1
-  ext K
-  constructor
-  · intro hK
-    refine ⟨hK.1, ?_⟩
-    intro p hp
-    apply hK.2 p.1
-    exact Nat.mem_primeFactors.mpr ⟨p.2, hp, Nat.card_pos.ne'⟩
-  · intro hK
-    refine ⟨hK.1, ?_⟩
-    intro q hq
-    have hqprime : q.Prime := Nat.prime_of_mem_primeFactors hq
-    let p : Nat.Primes := ⟨q, hqprime⟩
-    exact hK.2 p (by simpa using (Nat.dvd_of_mem_primeFactors hq))
-
-private theorem hallSubgroup_of_isHallIn_local
-    {G : Type u} [Group G] [Finite G]
-    {K H : Subgroup G} (hHall : IsHallIn K H) :
-    IsHallSubgroup (subgroupPrimeSet K) (K.subgroupOf H) := by
-  classical
-  rcases hHall with ⟨hKH, hcop⟩
-  have hcard : Nat.card (K.subgroupOf H) = Nat.card K :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hKH).toEquiv
-  refine isHallSubgroup_of (G := H) (subgroupPrimeSet K) (K.subgroupOf H) ?_ ?_
-  · intro q hq
-    simpa [subgroupPrimeSet, hcard] using hq
-  · intro q hqK hqIndex
-    have hqCard : q.1 ∣ Nat.card K := by
-      simpa [subgroupPrimeSet] using hqK
-    exact ((q.2.coprime_iff_not_dvd).1
-      (hcop.coprime_dvd_left hqCard)) hqIndex
-
 /-- In the Klein-four branch, the Hall subgroup inverted by a reflection is
 centralized by the whole Fitting subgroup. -/
 public theorem firstCase_klein_FU_centralizes_hall
@@ -70,9 +33,9 @@ public theorem firstCase_klein_FU_centralizes_hall
   let F : Subgroup G := c.FU
   let A : Subgroup G := piCoreOf F π
   let B : Subgroup G := piCoreOf F πᶜ
-  have hFNil : Group.IsNilpotent (↥F) := fittingSubgroupOf_isNilpotent c.U
+  have hFNil : Group.IsNilpotent (↥F) := fittingSubgroupOf_isNilpotent_local c.U
   have hKFUHall : IsHallSubgroup πK (K.subgroupOf F) :=
-    hallSubgroup_of_isHallIn_local hKHall
+    hallSubgroup_subgroupPrimeSet_of_isHallIn hKHall
   have hKNormal : (K.subgroupOf F).Normal :=
     section15_hall_subgroup_normal_of_nilpotent hFNil hKFUHall
   have hKPi : (K.subgroupOf F) = _root_.CFSG.piCore πK (↥F) := by
@@ -81,7 +44,7 @@ public theorem firstCase_klein_FU_centralizes_hall
     exact hPiHall.eq_of_normal hKFUHall
   have hpi : GorensteinWalter.piCore πᶜ (↥F) =
       _root_.CFSG.piCore πK (↥F) := by
-    rw [piCore_nat_eq_root_piCore_local]
+    rw [piCore_nat_eq_root_piCore]
     congr 1
     ext p
     constructor

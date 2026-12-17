@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.NQCatG24Split
 public import CFSG.Quasithin.Vol2.Ch5Sec2LocalLem528SKG
 public import CFSG.LieType.Chevalley.ExceptionalLargeEvenCoverTorus
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -19,19 +21,11 @@ variable {G G' : Type*} [Group G] [Group G']
 def X3 (M : Subgroup G) : Prop :=
   ∃ x ∈ M, orderOf x = 3 ∧ ∀ k ∈ perfectCore M, x * k * x⁻¹ * k⁻¹ ∈ pCoreOf 2 (perfectCore M)
 
-theorem pCoreOf_map_of_inj (f : G →* G') (hf : Function.Injective f) (X : Subgroup G) :
-    pCoreOf 2 (X.map f) = (pCoreOf 2 X).map f := by
-  let e : ↥X ≃* ↥(X.map f) := X.equivMapOfInjective f hf
-  have h1 := map_pCore_mulEquiv 2 e
-  unfold pCoreOf
-  rw [← h1, Subgroup.map_map, Subgroup.map_map]
-  congr 1
-
 theorem X3.map [Finite G] [Finite G'] {M : Subgroup G} (h : X3 M) (f : G →* G')
     (hf : Function.Injective f) : X3 (M.map f) := by
   obtain ⟨x, hxM, hx3, hx⟩ := h
   refine ⟨f x, Subgroup.mem_map_of_mem f hxM, (orderOf_injective f hf x).trans hx3, ?_⟩
-  rw [← map_perfectCore, pCoreOf_map_of_inj f hf]
+  rw [← map_perfectCore, ASVolI.burnsideB46_pCoreOf_map f hf]
   rintro _ ⟨k, hk, rfl⟩
   exact ⟨_, hx k hk, by simp only [map_mul, map_inv]⟩
 
@@ -40,7 +34,7 @@ theorem X3.of_map [Finite G] [Finite G'] {M : Subgroup G} (f : G →* G')
   obtain ⟨_, ⟨x, hxM, rfl⟩, hx3, hx⟩ := h
   refine ⟨x, hxM, (orderOf_injective f hf x).symm.trans hx3, fun k hk => ?_⟩
   have h1 := hx (f k) (by rw [← map_perfectCore]; exact Subgroup.mem_map_of_mem f hk)
-  rw [← map_perfectCore, pCoreOf_map_of_inj f hf] at h1
+  rw [← map_perfectCore, ASVolI.burnsideB46_pCoreOf_map f hf] at h1
   obtain ⟨y, hy, hyx⟩ := h1
   have : y = x * k * x⁻¹ * k⁻¹ := hf (by rw [hyx]; simp only [map_mul, map_inv])
   rwa [this] at hy
@@ -72,11 +66,6 @@ section Model
 
 variable {K : Type} [Field K]
 
-theorem units_pow_three (hK : Nat.card K = 4) (t : Kˣ) : t ^ 3 = 1 := by
-  have h : Nat.card Kˣ = 3 := by rw [Nat.card_units, hK]
-  rw [← h]
-  exact pow_card_eq_one'
-
 theorem rootChar_neg_eq_inv {τ : Tag} (α : Fin τ.rank → ℤ) (s : Fin τ.rank → Kˣ) :
     rootChar K (-α) s = (rootChar K α s)⁻¹ := by
   simp only [rootChar_apply, cartanCoord, Pi.neg_apply, mul_neg, Finset.sum_neg_distrib,
@@ -96,7 +85,7 @@ theorem exists_comm_mem_parabolicRadical
         x * k * x⁻¹ * k⁻¹ ∈ parabolicRadical Tag.G2 K {i} := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨ω, hω⟩ := G2.exists_units_ne_one hK.ge
-  have h3 := units_pow_three hK
+  have h3 := unit_pow_three hK
   obtain ⟨s, β, hβ, hs, hsβ⟩ : ∃ (s : Fin Tag.G2.rank → Kˣ) (β : Fin Tag.G2.rank → ℤ),
       IsRoot Tag.G2 β ∧ rootChar K (Pi.single i 1) s = 1 ∧ rootChar K β s = ω := by
     rcases G2.fin_two_cases i with rfl | rfl

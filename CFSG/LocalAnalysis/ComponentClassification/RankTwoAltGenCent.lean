@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltGenClosed
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Generation
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AS76bInputs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -64,10 +69,10 @@ theorem centralizer_pi0A_le (hGA : Asc76X.GoldschmidtTheoremA) {h8 : 2 * 4 ≤ n
     exact s.mem_sup_of_conj_root_mem_of hN hF hρ
       (ye_le_sup ((mem_normalizer_iff.mp hc _).mp hq))
   have hYeO : Ye ≤ normalizer (O : Set G) := hYeC.trans (AS76b.le_normalizer_oddCoreIn C)
-  have hMC : Ye ⊔ O ≤ C := sup_le hYeC (AS76b.oddCoreIn_le C)
+  have hMC : Ye ⊔ O ≤ C := sup_le hYeC (Asc76X.oddCoreIn_le C)
   have hMY : Ye ⊔ O ≤ Yp := sup_le ye_le_sup hOY
   have hcardM : Nat.card ↥(Ye ⊔ O) = Nat.card Ye * Nat.card O := by
-    have h := Asc76X.card_sup_mul_card_inf hYeO
+    have h := card_sup_mul_card_inf_of_normalizes hYeO
     have hinf : Ye ⊓ O = ⊥ := by rw [inf_comm]; exact AS76b.oddCoreIn_inf_eq_bot hYe2
     rw [hinf, card_bot, mul_one] at h
     exact h
@@ -85,12 +90,12 @@ theorem centralizer_pi0A_le (hGA : Asc76X.GoldschmidtTheoremA) {h8 : 2 * 4 ≤ n
   set S' := Ye.map (MulAut.conj c).toMonoidHom with hS'def
   have hS'M : S' ≤ Ye ⊔ O := by
     rintro _ ⟨y, hy, rfl⟩
-    exact (mem_normalizer_iff.mp hcM y).mp (mem_sup_left hy)
+    exact (mem_normalizer_iff.mp hcM y).mp (Subgroup.mem_sup_left hy)
   have hS'card : Nat.card S' = Nat.card Ye := card_map_of_injective (MulAut.conj c).injective
   obtain ⟨k, hkM, hk⟩ := IsSylowOf.exists_mem_conj (hsyl Ye le_sup_left hYe2 rfl)
     (hsyl S' hS'M (hYe2.map _) hS'card)
   have hkcN : k⁻¹ * c ∈ normalizer (Ye : Set G) := by
-    refine AS76b.mem_normalizer_of_map_conj_le ?_
+    refine mem_normalizer_of_map_le ?_
     rintro _ ⟨y, hy, rfl⟩
     have h1 : c * y * c⁻¹ ∈ S' := ⟨y, hy, rfl⟩
     have h2 := (hk _).mp h1
@@ -118,7 +123,7 @@ theorem typeTwoCentralizerAt_of (hGA : Asc76X.GoldschmidtTheoremA)
       _ = (Φ β)⁻¹ * ((Φ β * Φ (pi0A h8) * (Φ β)⁻¹) * x) * Φ β := by rw [hx]
       _ = Φ (pi0A h8) * ((Φ β)⁻¹ * x * Φ β) := by group
   have h2 := s.centralizer_pi0A_le hGA hN hF hyc
-  have hβY : Φ β ∈ Φ.range ⊔ centralizer (Φ.range : Set G) := mem_sup_left ⟨β, rfl⟩
+  have hβY : Φ β ∈ Φ.range ⊔ centralizer (Φ.range : Set G) := Subgroup.mem_sup_left ⟨β, rfl⟩
   have h3 : x = Φ β * y * (Φ β)⁻¹ := by rw [hy]; group
   rw [h3]
   exact mul_mem (mul_mem hβY h2) (inv_mem hβY)

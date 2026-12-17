@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscS24Alpha2
 public import CFSG.ClassicalInvolution.Asc77.AscT7Z23
 public import CFSG.ClassicalInvolution.AschTight.S1916Local
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -199,7 +200,7 @@ theorem oddCoreOf_K_eq_bot [IsSimpleGroup G]
       at h2
   have hzO : oddCoreOf K ≤ oddCoreOf (Subgroup.centralizer ({z} : Set G)) :=
     CFSG.ClassicalInvolution.Balance.oddCoreIn_le_of_isSubnormal
-      (T7A.isSubnormal_centralizer hΩ hst.mem C.hs.hz)
+      (AscE184Sect.isSubnormal_member hΩ hst.mem C.hs.hz)
   have hAze : IsElemAbelian2 (Subgroup.closure ({z, C.e0} : Set G)) 2 :=
     T7A.isElemAbelian2_closure_pair C.z_sq (C.e0_sq hZ) C.hs.hz.ne_one C.e0_ne_one
       C.e0_ne_z.symm C.comm_ze
@@ -209,7 +210,7 @@ theorem oddCoreOf_K_eq_bot [IsSimpleGroup G]
     · exact C.z_mem_B
     · exact C.e0_mem_B
   refine oddCoreOf_eq_bot_of_alphaOf (hα _ hAzeB hAze) fun a ha ha1 => ?_
-  rcases Bootstrap.mem_closure_pair_cases C.z_sq (C.e0_sq hZ) C.comm_ze ha with
+  rcases fzfus_mem_four C.z_sq (C.e0_sq hZ) C.comm_ze ha with
     rfl | rfl | rfl | rfl
   · exact absurd rfl ha1
   · exact hzO

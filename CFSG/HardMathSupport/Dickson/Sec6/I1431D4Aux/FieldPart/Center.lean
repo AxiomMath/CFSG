@@ -4,6 +4,7 @@ public import CFSG.LieType.Chevalley.HeightSeries
 public import CFSG.HardMathSupport.Dickson.DefCharOuter.TrialityChar3.D4Comm
 public import CFSG.Blueprint.ChevalleyRootArtifact
 public import CFSG.HardMathSupport.Dickson.DefCharOuter.TrialityChar3.LayerRoots
+import CFSG.Shared.LieType.Ree.FaithfulTriangular
 
 public section
 
@@ -27,13 +28,6 @@ theorem isRoot_of_mem_d4 {v : Fin Tag.D4.rank → ℤ} (h : List.ofFn v ∈ d4Ar
 theorem isRoot_hrD4 : IsRoot .D4 hrD4 := isRoot_of_mem_d4 (by decide)
 
 theorem height_hrD4 : height hrD4 = 5 := by decide
-
-theorem height_le_five_d4 {v : Fin Tag.D4.rank → ℤ} (hv : IsRoot .D4 v) : height v ≤ 5 := by
-  have hm := (d4_root_certificate.1 v).1 hv
-  have key : ∀ l ∈ d4ArtifactRoots, l.sum ≤ 5 := by decide
-  have h := key _ hm
-  rw [List.sum_ofFn] at h
-  rwa [height]
 
 theorem eq_hrD4_of_five_le_height {v : Fin Tag.D4.rank → ℤ} (hv : IsRoot .D4 v)
     (h5 : 5 ≤ height v) : v = hrD4 := by

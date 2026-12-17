@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC6TitsGen
 public import CFSG.LocalAnalysis.UniquenessCase.UC6K591Cent
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.SignalizerTrivialSporadicTits
 public import CFSG.RankThree.PartOne.CTP.SeitzExcModels
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_4
+import CFSG.Shared.RankThree.PartOne.CTP.SeitzExcModels
 
 public section
 
@@ -35,15 +39,6 @@ end Model
 section Iso
 
 
-theorem isoLie_of_lieModel {X : Type} [Group X] (h : LieModel X .Tits 0 2 1) : IsoLie X .tits := by
-  have hv : TauCeti.LieTypeIndex.tits.Valid := by simp
-  refine ⟨hv, ?_⟩
-  obtain ⟨e₁⟩ := titsModelEquiv X 2 1 (CFSG.Blueprint.LieModel.reeTitsModel h (by decide)).2
-  have hT : CFSG.Blueprint.ReeTitsModel (TauCeti.CFSGIndex.lie ⟨.tits, hv⟩).Group .Tits 2 1 :=
-    CFSG.RankThree.PartOne.CTP.reeTitsModel_tits ⟨hv, ⟨MulEquiv.refl _⟩⟩
-  obtain ⟨e₂⟩ := titsModelEquiv _ 2 1 hT
-  exact ⟨e₁.trans e₂.symm⟩
-
 theorem center_eq_bot {K : Type} [Group K] (hK : IsoLie K .tits) : Subgroup.center K = ⊥ := by
   obtain ⟨hv, ⟨e⟩⟩ := hK
   obtain ⟨eS⟩ := titsModelEquiv K 2 1 (CFSG.RankThree.PartOne.CTP.reeTitsModel_tits ⟨hv, ⟨e⟩⟩)
@@ -56,7 +51,7 @@ theorem card_eq {K : Type} [Group K] (hK : IsoLie K .tits) : Nat.card K = 179712
 
 theorem factorization_five {K : Type} [Group K] (hK : IsoLie K .tits) : (Nat.card K).factorization 5 = 2 := by
   rw [card_eq hK, show (17971200 : ℕ) = 5 ^ 2 * 718848 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow (by norm_num), Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
@@ -76,7 +71,7 @@ theorem sylowAutSelfCent {K : Type} [Group K] [Finite K] (hK : IsoLie K .tits) :
   have hd : (⟨.tits, hv⟩ : TauCeti.ValidLieTypeIndex).1 = .tits := rfl
   intro R
   have h := d2TorusLocalAt_tits _ hd (MulAut K) (MulAut.conj : K →* MulAut K).range
-    normal_range_conj (centralizer_range_conj_eq_bot hcen)
+    conj_range_normal (RankThreeTheoremC.RankOneCent.centralizer_conj_range_eq_bot hcen)
     ⟨(mulEquivRangeConj hcen).symm.trans e⟩ 5 rfl R
   exact ⟨h.2.1, h.2.2.2.1⟩
 
@@ -145,7 +140,7 @@ theorem kMult_Tits (J : Type) [Group J] [Finite J] (hq : CFSG.Open.IsQuasisimple
       obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective N b
       exact hab (by rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.1 hx y])
   have e' : J ⧸ center J ≃* titsD := (QuotientGroup.quotientMulEquivOfEq hCN).trans e
-  have hdvd := CFSG.Sporadic.Recognition.HeMultiplier.card_center_dvd_griess (S := titsD) ⟨hq.1⟩ e'
+  have hdvd := AGLEmbedding.KlingenSpFour.card_center_dvd_griess (S := titsD) ⟨hq.1⟩ e'
   have hM : Nat.card (CFSG.Open.griessHopfMultiplier titsD) = 1 := by
     obtain ⟨hM'⟩ := (CFSG.LieType.Multipliers.Tits.multiplier_of_mulEquiv_titsD (MulEquiv.refl titsD)).2
     rw [Nat.card_congr hM'.toEquiv]

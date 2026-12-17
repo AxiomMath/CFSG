@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGQTwoDRMStabDefs
 public import CFSG.LocalAnalysis.StandardType.GGQTwoDUnitWeylGen
 import CFSG.LocalAnalysis.StandardType.ZS.MonomialBasic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -36,26 +37,7 @@ private lemma qtwoDB36_diag_perm_apply {m : ℕ} (T : Finset (Fin m))
     (σ : Equiv.Perm (Fin m)) (i : Fin m) :
     (ZS.diagMap 3 (dBasis m) (qtwoDB36_signUnit T) * dPerm m σ) (dBasis m i) =
       qtwoDB36_sign T (σ i) • dBasis m (σ i) := by
-  rw [mul_apply_eq_comp, dPerm_apply, ZS.diagMap_apply_basis, qtwoDB36_signUnit_coe]
-
-private lemma qtwoDB36_smul_basis_inj {m : ℕ} {x y : ZMod 3} {i j : Fin m} (hx : x ≠ 0)
-    (h : x • dBasis m i = y • dBasis m j) : i = j := by
-  by_contra hne
-  have hval := congrFun h i
-  rw [Pi.smul_apply, Pi.smul_apply, smul_eq_mul, smul_eq_mul] at hval
-  simp only [dBasis, Pi.basisFun_apply] at hval
-  rw [Pi.single_eq_same, Pi.single_eq_of_ne hne, mul_zero, mul_one] at hval
-  exact hx hval
-
-private lemma qtwoDB36_smul_basis_eq {m : ℕ} {x y : ZMod 3} {i j : Fin m} (hx : x ≠ 0)
-    (h : x • dBasis m i = y • dBasis m j) : i = j ∧ x = y := by
-  have hij : i = j := qtwoDB36_smul_basis_inj hx h
-  refine ⟨hij, ?_⟩
-  rw [← hij] at h
-  have hval := congrFun h i
-  simp only [Pi.smul_apply, smul_eq_mul, dBasis, Pi.basisFun_apply, Pi.single_eq_same,
-    mul_one] at hval
-  exact hval
+  rw [mul_apply_eq_comp, dPerm_apply, ZS.wMon_diagMap_apply, qtwoDB36_signUnit_coe]
 
 private lemma qtwoDB36_single_eq_dBasis (m : ℕ) (c : Fin m) :
     Pi.single c 1 = dBasis m c := by
@@ -153,12 +135,12 @@ private theorem qtwoDB36_ofPair_injective (m : ℕ) (c : Fin m) :
     rwa [qtwoDB36_diag_perm_apply, qtwoDB36_diag_perm_apply] at hk
   have hσ : p.1.1 = q.1.1 := by
     refine Equiv.ext fun k => ?_
-    exact (qtwoDB36_smul_basis_eq (qtwoDB36_sign_ne_zero p.2.1 (p.1.1 k)) (hstep k)).1
+    exact (qtwoDB34_smul_basis_eq (qtwoDB36_sign_ne_zero p.2.1 (p.1.1 k)) (hstep k)).1
   have hsign : qtwoDB36_sign p.2.1 = qtwoDB36_sign q.2.1 := by
     funext j
     obtain ⟨k, hk⟩ := p.1.1.surjective j
     have hcoef :=
-      (qtwoDB36_smul_basis_eq (qtwoDB36_sign_ne_zero p.2.1 (p.1.1 k)) (hstep k)).2
+      (qtwoDB34_smul_basis_eq (qtwoDB36_sign_ne_zero p.2.1 (p.1.1 k)) (hstep k)).2
     rw [← hσ, hk] at hcoef
     exact hcoef
   have hT : p.2.1 = q.2.1 := by
@@ -181,11 +163,6 @@ private theorem qtwoDB36_ofPair_surjective (m : ℕ) (c : Fin m) :
     by_cases h : σ k ∈ T
     · simp only [qtwoDB36_sign, h, ite_true]
     · simp only [qtwoDB36_sign, h, ite_false]
-
-private lemma qtwoDB36_card_compl (m : ℕ) (c : Fin m) :
-    Nat.card {x : Fin m // x ≠ c} = m - 1 := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_subtype, Finset.filter_ne',
-    Finset.card_erase_of_mem (Finset.mem_univ c), Finset.card_univ, Fintype.card_fin]
 
 private theorem qtwoDB36_card_permStab (m : ℕ) (c : Fin m) :
     Nat.card (qtwoDB36_PermStab m c) = (m - 1).factorial := by

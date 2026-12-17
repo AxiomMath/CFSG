@@ -19,9 +19,9 @@ theorem T4Hyp.commutes_of_not_mem_component (h : T4Hyp r G Δ) (hgen : omegaGen 
   obtain ⟨L', hL', hL'n, htL'⟩ := h.exists_component hgen hno hJ ht
   have hne : L ≠ L' := fun e => htL (e ▸ htL')
   have hLt : L ≤ Subgroup.centralizer ({t} : Set G) := fun x hx =>
-    Subgroup.mem_centralizer_singleton_iff.mpr (comm_of_ne hL hL' hne hx htL')
+    Subgroup.mem_centralizer_singleton_iff.mpr (LocalAnalysis.GLTheoremA.commute_of_comp_ne hL hL' hne hx htL')
   have hL'z : L' ≤ Subgroup.centralizer ({z} : Set G) := fun x hx =>
-    Subgroup.mem_centralizer_singleton_iff.mpr (comm_of_ne hL' hL hne.symm hx hzL)
+    Subgroup.mem_centralizer_singleton_iff.mpr (LocalAnalysis.GLTheoremA.commute_of_comp_ne hL' hL hne.symm hx hzL)
   have hJL := h.le_centralizer_component_of_le hJ ht hL hLn hLt
   have hKL' := h.le_centralizer_component_of_le hK hz hL' hL'n hL'z
   have hJN : J ≤ Subgroup.normalizer (K : Set G) := fun j hj =>

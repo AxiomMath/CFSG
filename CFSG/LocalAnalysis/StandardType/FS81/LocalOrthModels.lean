@@ -6,6 +6,7 @@ public import CFSG.LieType.ChevTwo.Orthogonal
 public import CFSG.LieType.ChevTwo.OrthogonalAutEquiv
 public import CFSG.LieType.Universal.Spin.Forms
 public import CFSG.RankThree.PartOne.S11d.LieCentralizerPOmega
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -182,7 +183,7 @@ theorem isSimpleGroup_and_mulEquiv_of_isRow_twD {G : Type} [Group G] {K : Subgro
   have hq : IsSimpleGroup (↥K ⧸ Subgroup.center ↥K) := θ.isSimpleGroup
   have : IsSimpleGroup (↥K ⧸ Subgroup.center ↥K) := hq
   have hsimple : IsSimpleGroup ↥K :=
-    CFSG.RankThree.Classical2.isSimpleGroup_of_center_eq_bot hZ
+    isSimpleGroup_of_center_eq_bot hZ
   obtain ⟨e⟩ := CFSG.StandardType.FrameRoute.nonempty_mulEquiv_omegaMinus_of_marking hr hm hZ
   exact ⟨hsimple, ⟨e.trans (CFSG.RankThree.PartOne.statedOmegaOrthEquiv
     (Q := quadMinus r (ZMod 2) 1 1) (Q₀ := StatedQuadMinus r (ZMod 2) 1 1)

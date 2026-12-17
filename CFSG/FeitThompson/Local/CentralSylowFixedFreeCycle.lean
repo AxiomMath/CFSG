@@ -5,6 +5,8 @@ import CFSG.FeitThompson.Foundations.FullExponentCyclicLiftLayer
 public import CFSG.FeitThompson.Definitions.ElementaryAbelianPRank
 public import CFSG.FeitThompson.Local.ClassTwoPrimeTorsionCharacteristic
 import CFSG.FeitThompson.Foundations.SylowExponentPrimePart
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -40,18 +42,6 @@ theorem normal_subgroupOf_of_le_centralizer {U Z : Subgroup G}
   push_cast
   rw [hc]
   simpa using hx
-
-theorem normalizer_le_normalizer_map_subtype (S : Subgroup G) (T : Subgroup ↥S)
-    [T.Characteristic] :
-    normalizer (S : Set G) ≤ normalizer ((T.map S.subtype : Subgroup G) : Set G) := by
-  rw [Subgroup.le_normalizer_iff]
-  intro g hg x hx
-  obtain ⟨y, hy, rfl⟩ := hx
-  refine ⟨S.normalizerMonoidHom ⟨g, hg⟩ y, ?_, ?_⟩
-  · rw [← Subgroup.characteristic_iff_map_eq.1 ‹T.Characteristic›
-      (S.normalizerMonoidHom ⟨g, hg⟩)]
-    exact ⟨y, hy, rfl⟩
-  · simp [Subgroup.normalizerMonoidHom_apply_apply_coe S ⟨g, hg⟩ y]
 
 theorem coe_inf_omega1_map_eq {A : Type*} [CommGroup A] (f : A →* G) (hf : Function.Injective f)
     {K B : Subgroup A} {K' B' : Subgroup G} (hK : K.map f = K') (hB : B.map f = B')
@@ -119,7 +109,7 @@ theorem exists_cyclic_normal_exponent_eq [Finite G] (hp : p.Prime) {M H U S B₀
         Nat.card ↥(((powMonoidHom (p ^ (n - 1)) : ↥S →* ↥S).range).map S.subtype) = p := by
       rw [Subgroup.card_map_of_injective S.subtype_injective, hcard]
     have hCB := inf_centralizer_eq_bot_of_normalizer_not_le (H := H) hNS
-      (normalizer_le_normalizer_map_subtype S _) (hreg _ hBS hBcard)
+      (normalizer_le_normalizer_map_characteristic S _) (hreg _ hBS hBcard)
     exact exists_cyclic_normal_of_omega1_eq hp hSp hSC w.2
       (by rw [Subgroup.orderOf_coe, hw])
       (coe_inf_omega1_map_eq S.subtype S.subtype_injective

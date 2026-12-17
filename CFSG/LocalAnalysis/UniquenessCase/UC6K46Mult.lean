@@ -5,13 +5,15 @@ public import CFSG.GH74.Generic.GKFBridge
 public import CFSG.CGT.PushingUpLit.CGT6.EmbEndSmall
 public import CFSG.LocalAnalysis.UniquenessCase.UC22Defs
 public import CFSG.GH74.Generic.Certificates
+import CFSG.Models.Blueprint
+import CFSG.Shared.LocalAnalysis.ComponentClassification.TBLitInputs
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.UCK
 
 open CFSG CFSG.Blueprint CFSG.Blueprint.Multiplier CFSG.Assembly.LowTwoRank CFSG.RankThree.PerfectCover
-open CFSG.GH74.Generic (card_hopfMultiplier_of_griess card_center_dvd_hopfMultiplier models_of_blueprint_of_ne_zero)
+open CFSG.GH74.Generic (card_hopfMultiplier_of_griess card_center_dvd_hopfMultiplier)
 open CFSG.ComponentClassification.TBLit (GriessMultipliersAllModels)
 open CFSG.CGT.PushingUpLit.CGT6 (SporadicThreeCenterSmallPrimes)
 
@@ -91,11 +93,11 @@ theorem center_eq_bot_of_catalog (hGA : GriessMultipliersAllModels) (hSp : Spora
   have hdvd := card_center_dvd_hopfMultiplier hqs (MulEquiv.refl (G ⧸ Subgroup.center G))
   rcases hL with ⟨p, f, hm⟩ | ⟨p, f, hq, hm⟩ | ⟨p, f, hq, hm⟩ | hJ
   · exact center_eq_bot_of_card_dvd_twelve
-      (card_hopfMultiplier_psl2_dvd hGA (models_of_blueprint_of_ne_zero (by norm_num) hm)) hdvd hodd h3
+      (card_hopfMultiplier_psl2_dvd hGA (Models.LieModel.of_blueprint_of_ne_zero (by norm_num) hm)) hdvd hodd h3
   · exact center_eq_bot_of_card_dvd_twelve
-      (card_hopfMultiplier_psl3_dvd hGA (models_of_blueprint_of_ne_zero (by norm_num) hm) hq) hdvd hodd h3
+      (card_hopfMultiplier_psl3_dvd hGA (Models.LieModel.of_blueprint_of_ne_zero (by norm_num) hm) hq) hdvd hodd h3
   · exact center_eq_bot_of_card_dvd_twelve
-      (card_hopfMultiplier_psu3_dvd hGA (models_of_blueprint_of_ne_zero (by norm_num) hm) hq) hdvd hodd h3
+      (card_hopfMultiplier_psu3_dvd hGA (Models.LieModel.of_blueprint_of_ne_zero (by norm_num) hm) hq) hdvd hodd h3
   · by_contra hne
     have h1 : Nat.card (Subgroup.center G) ≠ 1 := fun h => hne (Subgroup.card_eq_one.1 h)
     obtain ⟨r, hr, hrZ⟩ := Nat.exists_prime_and_dvd h1

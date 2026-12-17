@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GroupTheory.SylowInfSup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -52,67 +53,10 @@ theorem map_conj_twoGen (n : G) (X : Subgroup G) :
     rw [← map_pow] at hk
     exact (MulAut.conj n).injective (by simpa using hk)
 
-theorem conj_mem_of_le_normalizer {A B : Subgroup G} (hA : A ≤ normalizer (B : Set G)) {a b : G}
-    (ha : a ∈ A) (hb : b ∈ B) : a * b * a⁻¹ ∈ B :=
-  (mem_normalizer_iff.mp (hA ha) b).mp hb
-
-theorem mem_sup_iff_mul_of_le_normalizer {A B : Subgroup G} (hA : A ≤ normalizer (B : Set G))
-    {g : G} : g ∈ A ⊔ B ↔ ∃ a ∈ A, ∃ b ∈ B, g = a * b := by
-  let T : Subgroup G :=
-    { carrier := {g | ∃ a ∈ A, ∃ b ∈ B, g = a * b}
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        refine ⟨a * a', A.mul_mem ha ha', a'⁻¹ * b * a' * b', B.mul_mem ?_ hb', ?_⟩
-        · simpa using conj_mem_of_le_normalizer hA (A.inv_mem ha') hb
-        · group
-      one_mem' := ⟨1, A.one_mem, 1, B.one_mem, (mul_one 1).symm⟩
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, A.inv_mem ha, a * b⁻¹ * a⁻¹, ?_, ?_⟩
-        · exact conj_mem_of_le_normalizer hA ha (B.inv_mem hb)
-        · group }
-  have hT : A ⊔ B = T := by
-    refine le_antisymm (sup_le (fun a ha => ⟨a, ha, 1, B.one_mem, (mul_one a).symm⟩)
-      (fun b hb => ⟨1, A.one_mem, b, hb, (one_mul b).symm⟩)) ?_
-    rintro _ ⟨a, ha, b, hb, rfl⟩
-    exact mul_mem (mem_sup_left ha) (mem_sup_right hb)
-  rw [hT]
-  exact Iff.rfl
-
-theorem card_sup_mul_card_inf_of_le_normalizer [Finite G] {A B : Subgroup G}
-    (hAB : A ≤ normalizer (B : Set G)) :
-    Nat.card ↥(A ⊔ B) * Nat.card ↥(A ⊓ B) = Nat.card ↥A * Nat.card ↥B := by
-  have hAK : A ≤ A ⊔ B := le_sup_left
-  have hBK : B ≤ A ⊔ B := le_sup_right
-  have hKn : A ⊔ B ≤ normalizer (B : Set G) := sup_le hAB le_normalizer
-  have : (B.subgroupOf (A ⊔ B)).Normal := (normal_subgroupOf_iff_le_normalizer hBK).mpr hKn
-  have h1 := relIndex_sup_eq_relIndex_of_normal (B.subgroupOf (A ⊔ B)) (A.subgroupOf (A ⊔ B))
-  have h2 : B.subgroupOf (A ⊔ B) ⊔ A.subgroupOf (A ⊔ B) = ⊤ := by
-    rw [← subgroupOf_sup hBK hAK, sup_comm B A, subgroupOf_self]
-  rw [h2, relIndex_top_right] at h1
-  have h3 := relIndex_mul_card (A.subgroupOf (A ⊔ B)) (B.subgroupOf (A ⊔ B))
-  have h4 := Subgroup.index_mul_card (H := A.subgroupOf (A ⊔ B))
-  have e1 : Nat.card ↥(A.subgroupOf (A ⊔ B)) = Nat.card ↥A :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAK).toEquiv
-  have e2 : Nat.card ↥(B.subgroupOf (A ⊔ B)) = Nat.card ↥B :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hBK).toEquiv
-  have e3 : Nat.card ↥(A.subgroupOf (A ⊔ B) ⊓ B.subgroupOf (A ⊔ B)) = Nat.card ↥(A ⊓ B) := by
-    have e : A.subgroupOf (A ⊔ B) ⊓ B.subgroupOf (A ⊔ B) = (A ⊓ B).subgroupOf (A ⊔ B) :=
-      (Subgroup.comap_inf A B (A ⊔ B).subtype).symm
-    rw [e]
-    exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_left.trans hAK)).toEquiv
-  calc Nat.card ↥(A ⊔ B) * Nat.card ↥(A ⊓ B)
-      = (A.subgroupOf (A ⊔ B)).relIndex (B.subgroupOf (A ⊔ B)) * Nat.card ↥A *
-        Nat.card ↥(A.subgroupOf (A ⊔ B) ⊓ B.subgroupOf (A ⊔ B)) := by
-        rw [← h4, h1, e1, e3]
-    _ = Nat.card ↥A * ((A.subgroupOf (A ⊔ B)).relIndex (B.subgroupOf (A ⊔ B)) *
-        Nat.card ↥(A.subgroupOf (A ⊔ B) ⊓ B.subgroupOf (A ⊔ B))) := by ring
-    _ = Nat.card ↥A * Nat.card ↥B := by rw [h3, e2]
-
 theorem twoElt_mem_sup [Finite G] {X O : Subgroup G} (hXO : X ≤ normalizer (O : Set G))
     (hO : Odd (Nat.card ↥O)) {t : G} (ht : t ∈ X ⊔ O) {k : ℕ} (htk : t ^ (2 ^ k) = 1) :
     t ∈ twoGen X ⊔ O := by
-  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_mul_of_le_normalizer hXO).mp ht
+  obtain ⟨a, ha, b, hb, rfl⟩ := (OddStandard.HigherRank.YamadaG23.mem_sup_exists_mul_of_le_normalizer_aux hXO).mp ht
   have hpow : ∀ n : ℕ, ∃ o ∈ O, (a * b) ^ n = a ^ n * o := by
     intro n
     induction n with
@@ -120,7 +64,7 @@ theorem twoElt_mem_sup [Finite G] {X O : Subgroup G} (hXO : X ≤ normalizer (O 
     | succ n ih =>
       obtain ⟨o, ho, h⟩ := ih
       refine ⟨(a⁻¹ * o * a) * b, O.mul_mem ?_ hb, ?_⟩
-      · simpa using conj_mem_of_le_normalizer hXO (X.inv_mem ha) ho
+      · simpa using conj_mem_of_normalizes hXO (X.inv_mem ha) ho
       · rw [pow_succ, h, pow_succ]
         group
   obtain ⟨o, ho, h⟩ := hpow (2 ^ k)
@@ -164,7 +108,7 @@ theorem isSylowOf_sup_of_normalizes [Finite G] {X O S : Subgroup G}
   rw [isSylowOf_iff]
   refine ⟨hSX.trans le_sup_left, hSp, ?_⟩
   rw [← Subgroup.relIndex_mul_relIndex S X (X ⊔ O) hSX le_sup_left]
-  have hPF := card_sup_mul_card_inf_of_le_normalizer hXO
+  have hPF := ComponentClassification.GrSLit.GrS4.card_sup_mul_inf_eq_mul_of_normalizes hXO
   have h1 := relIndex_mul_card X (X ⊔ O)
   rw [inf_eq_left.mpr le_sup_left] at h1
   have hpos : 0 < Nat.card ↥X := Nat.card_pos

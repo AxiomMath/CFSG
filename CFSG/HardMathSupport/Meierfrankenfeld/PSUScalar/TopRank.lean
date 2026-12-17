@@ -5,6 +5,7 @@ public import CFSG.LieType.SpecialLinear.ExteriorModel.WeightRank
 public import CFSG.LieType.SpecialLinear.ExteriorModel.Reversal
 public import CFSG.HardMathSupport.Meierfrankenfeld.PSUScalar.CaseAnalysis
 public import CFSG.HardMathSupport.Meierfrankenfeld.PSUScalar.EndFieldModel
+import CFSG.Mathlib.RepresentationTheory.Basic
 
 public section
 
@@ -12,24 +13,6 @@ namespace CFSG.HardMathSupport.Meierfrankenfeld.PSUScalar
 
 open Module CFSG.Open CFSG.HardMathSupport.GuralnickMalle CFSG.LieType.Universal.Unitary
   CFSG.LieType.BorelTits CFSG.LieType.SpecialLinear CFSG.LieType.SpecialLinear.ExteriorModel Matrix
-
-theorem finrank_range_rep_conj_sub_one {G k V : Type*} [Group G] [Field k] [AddCommGroup V]
-    [Module k V] (ρ : Representation k G V) (g a : G) :
-    finrank k (LinearMap.range (ρ (g * a * g⁻¹) - 1)) = finrank k (LinearMap.range (ρ a - 1)) := by
-  have hinv : ∀ v, ρ g (ρ g⁻¹ v) = v := fun v => by
-    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
-  have hinv' : ∀ v, ρ g⁻¹ (ρ g v) = v := fun v => by
-    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
-  have h : ρ (g * a * g⁻¹) - 1 = ρ g ∘ₗ ((ρ a - 1) ∘ₗ ρ g⁻¹) := by
-    refine LinearMap.ext fun v => ?_
-    simp only [LinearMap.sub_apply, one_apply_eq_self, LinearMap.comp_apply, map_sub, hinv,
-      map_mul, mul_apply_eq_comp]
-  have hsurj : LinearMap.range (ρ g⁻¹) = ⊤ :=
-    LinearMap.range_eq_top.mpr fun v => ⟨ρ g v, hinv' v⟩
-  have hinj : Function.Injective (ρ g) := fun v w hvw => by
-    rw [← hinv' v, ← hinv' w, hvw]
-  rw [h, LinearMap.range_comp, LinearMap.range_comp, hsurj, Submodule.map_top]
-  exact (Submodule.equivMapOfInjective _ hinj _).finrank_eq.symm
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2] {f : ℕ} {k : Type} [Field k] [CharP k 2]
 

@@ -8,6 +8,7 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec12Defs
 public import CFSG.RankThree.GF2n.Stroth80.Sec39
 public import CFSG.RankThree.GF2n.Stroth80.Sec3Action
 public import CFSG.RankThree.GF2n.Stroth80.Sec3Stmt
+import CFSG.Mathlib.Algebra.Module.Torsion.Basic
 
 public section
 
@@ -66,7 +67,7 @@ theorem Ctx.exists_Rt_ne_of_not_TI (hc : Ctx M Q Z B) (hnt : ¬ IsTIMod M Q (LB 
     le_iSup₂_of_le m hm (le_iSup_of_le htL.2 le_rfl)
   rw [heq] at hle
   have hcard : conjSubgroup m (LB M Q B) = LB M Q B :=
-    Subgroup.eq_of_le_of_card_ge hle (by rw [card_conjSubgroup])
+    Subgroup.eq_of_le_of_card_ge hle (by rw [natCard_conjSubgroup])
   rw [hcard, inf_idem]
 
 theorem IsSLModel.congr {n q : ℕ} {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)

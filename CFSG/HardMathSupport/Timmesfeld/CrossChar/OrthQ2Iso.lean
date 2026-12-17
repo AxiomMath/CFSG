@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.OrthQ2Six
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -14,10 +15,6 @@ theorem zmod3_cases : ∀ a s : ZMod 3, s ≠ 0 → a = 0 ∨ a = s ∨ a = s + 
   decide
 
 theorem zmod3_ne : ∀ s : ZMod 3, s ≠ 0 → s ≠ 0 ∧ s + s ≠ 0 ∧ s ≠ s + s := by
-  decide
-
-theorem zmod3_three (s : ZMod 3) : s + s + s = 0 := by
-  revert s
   decide
 
 theorem exists_mem_ker_not_mem : ∀ φ ∈ Rset, ∀ ψ ∈ Rset, φ ≠ ψ →
@@ -71,7 +68,7 @@ theorem sum_three_cosets {M : Type*} [AddCommMonoid M] (f : Z3 → M) (P : Z3 �
     · rintro ⟨hz, hzs⟩
       refine ⟨x + x + z, ⟨(hP _).1 (by rw [h3x]; exact hz), ?_⟩, h3x z⟩
       rw [dot_add, dot_add, hzs, ← hs]
-      have := zmod3_three s
+      have := zmod_three_add_self s
       linear_combination this
   have hmap2 : A₀.map (addLeftEmbedding (x + x)) =
       Finset.univ.filter (fun z => P z ∧ dot ψ z = s + s) := by
@@ -85,7 +82,7 @@ theorem sum_three_cosets {M : Type*} [AddCommMonoid M] (f : Z3 → M) (P : Z3 �
     · rintro ⟨hz, hzs⟩
       refine ⟨x + z, ⟨(hP z).2 hz, ?_⟩, h3x' z⟩
       rw [dot_add, hzs, ← hs]
-      have := zmod3_three s
+      have := zmod_three_add_self s
       linear_combination this
   obtain ⟨hs0, hss0, hsss⟩ := zmod3_ne s hx
   have hunion : Finset.univ.filter P = A₀ ∪ (A₀.map (addLeftEmbedding x) ∪

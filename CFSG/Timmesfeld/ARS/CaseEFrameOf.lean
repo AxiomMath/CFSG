@@ -38,7 +38,7 @@ theorem frame_of_surjective {Δ' : Set (Subgroup G)}
     rw [hΨ, ← Subgroup.map_map, hQ k, Subgroup.map_subgroupOf_eq_of_le (le_gen (hPQ k).2)]
   have hrange : ∀ g, Ψ g ∈ gen Δ' := fun g => (Ψ₀ g).2
   refine ⟨hP', hQ', fun γ hγ => ?_, hrange, fun v hv => ?_, fun k => ?_⟩
-  · obtain ⟨w, i, rfl⟩ := exists_eq_weylAction_single hdiv hγ
+  · obtain ⟨w, i, rfl⟩ := StandardType.exists_eq_weylAction hdiv hγ
     rw [← actsAs_nrep hct w _ ((RootSystem.ofCartan D.isFiniteType D.divisible).single_mem i),
       ← map_conjSub_eq, hP' i]
     exact hinv _ (hPQ i).1 _ (hrange _)
@@ -103,14 +103,7 @@ theorem adj_E8 (a b : Fin 8) (h : Tag.cartan .E8 a b = -1) :
 
 theorem posDef_D (n : ℕ) : ((Spin.cartanD n).map (Int.cast : ℤ → ℚ)).PosDef := by
   rw [Spin.cartanD_eq]
-  exact TauCeti.posDef_map_intCast_cartanMatrix_D n
-
-theorem posDef_E8 : ((Tag.cartan .E8).map (Int.cast : ℤ → ℚ)).PosDef := by
-  have e : Tag.cartan .E8 = CartanMatrix.E 8 := by
-    ext i j
-    fin_cases i <;> fin_cases j <;> rfl
-  rw [e]
-  exact TauCeti.posDef_map_intCast_cartanMatrix_E8
+  exact (TauCeti.posDef_map_intCast_cartanMatrix_D n).submatrix Fin.rev_injective
 
 theorem highest_mem_A {m : ℕ} (hm : 1 ≤ m) (F : Type) [Field F] :
     (fun _ => 1 : Fin m → ℤ) ∈ (SpecialLinear.rootDatum m F).roots := by

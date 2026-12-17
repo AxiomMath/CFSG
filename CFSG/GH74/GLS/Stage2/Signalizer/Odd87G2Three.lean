@@ -6,6 +6,8 @@ public import CFSG.ClassicalInvolution.Asc77.AscThm5IHG2
 public import CFSG.ClassicalInvolution.SmallCases.UpgradeCover
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93ResG2
 public import CFSG.GH74.GLS.IVK.Proofs2.GHInvCent
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -193,7 +195,7 @@ theorem invOddCore_of_equiv {Y Γ : Type} [Group Y] [Group Γ] (ψ : Y ≃* Γ) 
   have hψ2 : ψ g * ψ g = 1 := by rw [← map_mul, hg2, map_one]
   have hψ1 : ψ g ≠ 1 := fun h1 => hg1 (ψ.injective (by rw [h1, map_one]))
   have hmap : (centralizer ({g} : Set Y)).map ψ.toMonoidHom = centralizer ({ψ g} : Set Γ) :=
-    CFSG.GH74.GLS.IVK.GHInv.map_centralizer_singleton' ψ g
+    map_centralizer_singleton_eq ψ g
   have h1 : N.map ψ.toMonoidHom ≤ centralizer ({ψ g} : Set Γ) := by
     rw [← hmap]
     exact Subgroup.map_mono hN
@@ -327,7 +329,7 @@ theorem g2_three_fixOddFree {Y : Type} [Group Y] [Finite Y] (hm : LieModel Y .G2
   have hadm : StatedLieAdmissible .G2 0 3 1 := ⟨hp, le_rfl, rfl, le_rfl⟩
   by_cases hin : α ∈ (MulAut.conj : Y →* MulAut Y).range
   · obtain ⟨ψ⟩ := equiv_modelUniv_g2 hp (by norm_num) le_rfl (by norm_num) hm
-    have hZ : center Y = ⊥ := center_eq_bot_of_mulEquiv_target ψ
+    have hZ : center Y = ⊥ := center_bot_of_mulEquiv ψ
       (RouteD.G2D4.center_modelUniv_g2d4_eq_bot (by norm_num) (Or.inl rfl) 0 le_rfl)
     have hO : InvOddCore Y :=
       invOddCore_of_equiv ψ fun u hu2 hu1 N hN hNn hNodd =>

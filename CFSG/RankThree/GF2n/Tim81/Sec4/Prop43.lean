@@ -23,7 +23,7 @@ theorem conj_le_of_le_of_normalizer (h : RootHyp M V) (hPH : Pc M V ≤ H) {h₀
   obtain ⟨y, hyH, -, hVy, -⟩ := h.exists_mem_conj_eq_of_eq_sup hPH hH
   rw [hVy]
   calc conjSubgroup y V ≤ conjSubgroup y W₀ := conjSubgroup_mono hVW₀
-    _ = W₀ := conjSubgroup_eq_self_iff.mpr (hN hyH)
+    _ = W₀ := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hN hyH)
 
 theorem exists_orth_xOf_of_kOf_abelian
     {hW : Assembly.IsElemAbelian 2 (Tim79a.xOf V H)}

@@ -61,7 +61,7 @@ theorem exists_symplectic_weight_basis {p : ℕ} [hpF : Fact p.Prime] (hpK : (p 
     HasEnoughRootsOfUnity.of_dvd K (Monoid.exponent_dvd_of_forall_pow_eq_one fun a =>
       Subtype.ext (hE.2 a a.2))
   have hcard : IsUnit (Nat.card E : K) := by
-    obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (TableB.isPGroup_of_isElemAbelian hE)
+    obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE)
     rw [hk, Nat.cast_pow]
     exact (IsUnit.mk0 _ hpK).pow k
   have hW := TauCeti.iSup_iInf_eigenspace_unitHom_eq_top_of_commGroup (ρ := ρ) hcard
@@ -128,7 +128,7 @@ theorem exists_symplectic_weight_basis_GL {p : ℕ} [Fact p.Prime] (hpK : (p : K
     {ζ : Kˣ} (hζo : orderOf ζ = p) {E : Subgroup (GL (Fin m ⊕ Fin m) K)} [Finite E]
     (hESp : E ≤ LargeEvenSpGroup K m) (hE : IsElemAbelian p E) :
     ∃ P : GL (Fin m ⊕ Fin m) K, P ∈ LargeEvenSpGroup K m ∧ ∃ u : Fin m → E →* Kˣ, ∀ a : E,
-      (a : GL (Fin m ⊕ Fin m) K) * P = P * TauCeti.diagGL (pairedUnits fun i => u i a) := by
+      (a : GL (Fin m ⊕ Fin m) K) * P = P * Matrix.GeneralLinearGroup.diagonal (pairedUnits fun i => u i a) := by
   obtain ⟨P, hP, u, hu⟩ := exists_symplectic_weight_basis hpK hζo hESp hE
   refine ⟨TauCeti.GLSymplectic.ofSymplecticGroup (Fin m) K ⟨P, hP⟩, ?_, u, fun a => ?_⟩
   · apply mem_sp_of_mem_symplecticGroup
@@ -136,7 +136,7 @@ theorem exists_symplectic_weight_basis_GL {p : ℕ} [Fact p.Prime] (hpK : (p : K
     exact hP
   · apply Units.ext
     rw [Units.val_mul, Units.val_mul, TauCeti.GLSymplectic.coe_ofSymplecticGroup,
-      TauCeti.diagGL_coe]
+      Matrix.GeneralLinearGroup.coe_diagonal_apply]
     exact hu a
 
 theorem weight_pow_eq_one {p : ℕ} {E : Subgroup (GL (Fin m ⊕ Fin m) K)} (hE : IsElemAbelian p E)
@@ -189,7 +189,7 @@ theorem exists_conj_eq_range_spTorusGL [Finite K] {p : ℕ} [hpF : Fact p.Prime]
       funext i
       rw [zmodPowHom_natCast, hk]
     rw [h1, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv, mul_assoc,
-      show a * P = P * TauCeti.diagGL (pairedUnits fun i => u i ⟨a, ha⟩) from hu ⟨a, ha⟩,
+      show a * P = P * Matrix.GeneralLinearGroup.diagonal (pairedUnits fun i => u i ⟨a, ha⟩) from hu ⟨a, ha⟩,
       inv_mul_cancel_left]
   have hinj : Function.Injective (spTorusGL (m := m) hζ) := by
     intro f f' h

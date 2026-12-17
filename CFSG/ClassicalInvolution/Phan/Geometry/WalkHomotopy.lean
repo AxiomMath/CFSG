@@ -339,3 +339,27 @@ theorem cycleHomotopic_cone_nil {e u : V} (S : V → V → Prop)
 end Cone
 
 end CFSG.ClassicalInvolution.Phan
+
+end
+
+namespace CFSG.ClassicalInvolution.PhanB3.S
+open SimpleGraph
+open CFSG.ClassicalInvolution.Phan
+variable {V : Type*} {G : SimpleGraph V}
+
+public theorem cycleHomotopic_mono {E₁ E₂ : ∀ x : V, Set (G.Walk x x)}
+    (h : ∀ (x : V) (c : G.Walk x x), c ∈ E₁ x → CycleHomotopic E₂ c .nil) {u v : V}
+    {p q : G.Walk u v} (hpq : CycleHomotopic E₁ p q) : CycleHomotopic E₂ p q := by
+  refine CycleHomotopic.induction (R := fun a b => CycleHomotopic E₂ a b) hpq ?_ ?_ ?_ ?_
+  · intro a b hab
+    cases hab with
+    | backtrack p q h' => exact cycleHomotopic_backtrack E₂ p q h'
+    | elem p q c hc => exact cycleHomotopic_insert_null E₂ p q (h _ c hc)
+  · intro a
+    exact CycleHomotopic.refl a
+  · intro a b hab
+    exact hab.symm
+  · intro a b c hab hbc
+    exact hab.trans hbc
+
+end CFSG.ClassicalInvolution.PhanB3.S

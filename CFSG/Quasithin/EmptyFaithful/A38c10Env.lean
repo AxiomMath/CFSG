@@ -7,6 +7,9 @@ public import CFSG.Quasithin.EmptyFaithful.LRed4Alt
 public import CFSG.Quasithin.Background.FLcPerf
 public import CFSG.Quasithin.EmptyFaithful.S153D0Star
 public import CFSG.Quasithin.EmptyFaithful.S153DInputs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_4
 
 public section
 
@@ -58,7 +61,7 @@ theorem Env4.O2L (E : Env4 L S R Yp Y₁ Y₂ Vp) : pCoreOf 2 (autOn L Vp) = ⊥
 
 theorem Env4.psl (E : Env4 L S R Yp Y₁ Y₂ Vp) : IsPSL 4 2 1 (↥L ⧸ CFSG.pCore 2 ↥L) := by
   obtain ⟨e⟩ := E.quot4
-  exact LRed4.isPSL_two_of_statedSL' (by norm_num) e
+  exact R3c2.isPSL_two_of_statedSL (by norm_num) e
 
 theorem Env4.simple (E : Env4 L S R Yp Y₁ Y₂ Vp) : IsSimpleGroup (↥L ⧸ CFSG.pCore 2 ↥L) :=
   (CFSG.LieType.Simplicity.fam_PSL_simplicity _ 4 2 1 E.psl).2
@@ -79,10 +82,10 @@ theorem Env4.equiv4 (E : Env4 L S R Yp Y₁ Y₂ Vp) :
 theorem Env4.card_Λ (E : Env4 L S R Yp Y₁ Y₂ Vp) : Nat.card ↥(autOn L Vp) = 20160 := by
   obtain ⟨e⟩ := E.equiv4
   rw [Nat.card_congr e.toEquiv]
-  exact card_statedSL_four_zmod1527d
+  exact Open.StatedAPI.card_statedSL_four_zmod_two
 
 theorem Env4.Λne (E : Env4 L S R Yp Y₁ Y₂ Vp) : autOn L Vp ≠ ⊥ := fun h =>
-  E.nt (S153D.le_centralizer_of_autOn_eq_bot E.L_N h)
+  E.nt (C1Pack5.le_centralizer_of_autOn_eq_bot E.L_N h)
 
 end Lambda
 section B51
@@ -119,7 +122,7 @@ theorem card_form_autOn {A V : Subgroup G} (hA : A ≤ Subgroup.normalizer (V : 
     ∃ b : ℕ, Nat.card ↥(autOn A V) = 2 ^ b * 3 := by
   obtain ⟨j, hj⟩ := (IsPGroup.iff_card (p := 2)).1 hC
   have h2 := Subgroup.relIndex_mul_card (A ⊓ Subgroup.centralizer (V : Set G)) A
-  rw [inf_of_le_left inf_le_left, h, hj, ← card_autOn_eq_relIndex hA] at h2
+  rw [inf_of_le_left inf_le_left, h, hj, ← AutOn.card_autOn_eq_relIndex hA] at h2
   have hdvd : 2 ^ j ∣ 2 ^ a * 3 := ⟨_, by rw [← h2]; ring⟩
   have hcop : Nat.Coprime (2 ^ j) 3 := Nat.Coprime.pow_left j (by norm_num)
   have hja : j ≤ a := (Nat.pow_dvd_pow_iff_le_right (by norm_num)).1 (hcop.dvd_of_dvd_mul_right hdvd)
@@ -131,7 +134,7 @@ theorem nine_dvd_autOn {A V : Subgroup G} (hA : A ≤ Subgroup.normalizer (V : S
     9 ∣ Nat.card ↥(autOn A V) := by
   obtain ⟨j, hj⟩ := (IsPGroup.iff_card (p := 2)).1 hC
   have h2 := Subgroup.relIndex_mul_card (A ⊓ Subgroup.centralizer (V : Set G)) A
-  rw [inf_of_le_left inf_le_left, hj, ← card_autOn_eq_relIndex hA] at h2
+  rw [inf_of_le_left inf_le_left, hj, ← AutOn.card_autOn_eq_relIndex hA] at h2
   rw [← h2] at h
   exact (Nat.Coprime.pow_right j (by norm_num : Nat.Coprime 9 2)).dvd_of_dvd_mul_right h
 
@@ -140,30 +143,10 @@ section MSTransport
 
 variable {G : Type} [Group G] [Finite G] {L S R Yp Y₁ Y₂ Vp : Subgroup G}
 
-omit [Finite G] in
-theorem mem_normalizer_centralizer_aux {V : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (V : Set G)) :
-    g ∈ Subgroup.normalizer ((Subgroup.centralizer (V : Set G) : Subgroup G) : Set G) := by
-  have key : ∀ g ∈ Subgroup.normalizer (V : Set G), ∀ c ∈ Subgroup.centralizer (V : Set G),
-      g * c * g⁻¹ ∈ Subgroup.centralizer (V : Set G) := by
-    intro g hg c hc
-    rw [Subgroup.mem_centralizer_iff]
-    intro v hv
-    have hv' : g⁻¹ * v * g ∈ V := by
-      have := (Subgroup.mem_normalizer_iff.mp (inv_mem hg) v).mp hv
-      simpa using this
-    have h1 := Subgroup.mem_centralizer_iff.mp hc _ hv'
-    calc v * (g * c * g⁻¹) = g * ((g⁻¹ * v * g) * c) * g⁻¹ := by group
-      _ = g * (c * (g⁻¹ * v * g)) * g⁻¹ := by rw [h1]
-      _ = (g * c * g⁻¹) * v := by group
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  exact ⟨fun hc => key g hg c hc, fun hc => by simpa [mul_assoc] using key g⁻¹ (inv_mem hg) _ hc⟩
-
 theorem Env4.ker_le (E : Env4 L S R Yp Y₁ Y₂ Vp) : L ⊓ Subgroup.centralizer (Vp : Set G) ≤ S ⊓ L := by
   have hnorm : L ≤ Subgroup.normalizer ((L ⊓ Subgroup.centralizer (Vp : Set G) : Subgroup G) : Set G) :=
     fun g hg => Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer hg,
-      mem_normalizer_centralizer_aux (E.L_N hg)⟩
+      mem_normalizer_centralizer_of_mem_normalizer (E.L_N hg)⟩
   exact (le_pCoreOf_of_le_normalizer inf_le_left hnorm E.kerP).trans
     (pCoreOf_le_of_isSylowTwoOf E.sylow)
 

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.SPLMSidePieceCtildeAux
 public import CFSG.LocalAnalysis.AGLEmbedding.OneLieMSideDefsAux
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -68,7 +70,7 @@ variable {X : Type} [Group X] [Finite X]
 theorem mem_normalizer_centerOf_of_mem_normalizer {S : Subgroup X} {g : X}
     (hg : g ∈ Subgroup.normalizer (S : Set X)) :
     g ∈ Subgroup.normalizer ((centerOf S : Subgroup X) : Set X) := by
-  apply mem_normalizer_of_conj_map_le
+  apply CFSG.mem_normalizer_of_map_conj_le
   rintro _ ⟨x, ⟨hxS, hxC⟩, rfl⟩
   refine ⟨(Subgroup.mem_normalizer_iff.mp hg x).mp hxS, Subgroup.mem_centralizer_iff.mpr ?_⟩
   intro s hs
@@ -220,7 +222,7 @@ theorem exists_ppd_of_torus [Fact p.Prime] (hp2 : p ≠ 2) {K : Subgroup X} {T :
   obtain ⟨-, -, -, hppd⟩ := hTF.pair rfl
   obtain ⟨c, hcN, hcr, hirr⟩ := hppd r hr hr4 hrk
   have hcNX : (c : X) ∈ Subgroup.normalizer (((R : Subgroup X) ⊓ K : Subgroup X) : Set X) :=
-    hT ▸ coe_mem_normalizer_map_of_mem hcN
+    hT ▸ CFSG.coe_mem_normalizer_map hcN
   have hZmap : ((T : Subgroup K) ⊓ Subgroup.centralizer ((T : Subgroup K) : Set K)).map
       K.subtype = centerOf ((R : Subgroup X) ⊓ K) := by
     rw [map_inf_centralizer_eq_centerOf, hT]
@@ -245,7 +247,7 @@ theorem exists_ppd_of_torus [Fact p.Prime] (hp2 : p ≠ 2) {K : Subgroup X} {T :
       exact (Subtype.ext hwy : w = y) ▸ hw
     have hcV' : c ^ 1 ∈ Subgroup.normalizer (V' : Set K) := by
       rw [pow_one]
-      apply mem_normalizer_of_conj_map_le
+      apply CFSG.mem_normalizer_of_map_conj_le
       rintro _ ⟨y, hy, rfl⟩
       exact hcV _ hy
     rcases (hirr 1 hr.not_dvd_one).2 V' hZ hV'T hcV' with h | h

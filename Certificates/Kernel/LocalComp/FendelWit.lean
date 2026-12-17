@@ -10,6 +10,8 @@ import CFSG.Certificates.Kernel.Common.Harness
 public import CFSG.Certificates.Kernel.FendelSound
 public import CFSG.Certificates.Kernel.Spor.RawSlSound
 public import CFSG.Certificates.Kernel.Spor.SiftRSound
+import CFSG.Certificates.Kernel.Spor.PK.ChainSim
+import CFSG.Certificates.Kernel.Spor.PackFld
 
 public section
 
@@ -162,7 +164,7 @@ theorem wit_eq : fendelWit = WL.toArray := by
   exact hexTab_sound kTab
 
 theorem w_eq (j : Nat) : fendelWit[j]! = lget WL j := by
-  rw [wit_eq, lget_eq]
+  rw [wit_eq, CFSG.KC.E3.lget_eq3]
   simp [getElem!_def, List.getD_eq_getElem?_getD]
   cases WL[j]? <;> rfl
 
@@ -223,7 +225,7 @@ theorem witOK_all : ∀ x : Fin 128 × Fin 4 × Fin 2, fendelWitOK x.1 x.2.1 x.2
   have h0 := kW_all (a / 16) (by omega)
   unfold kW witAll at h0
   have h := allN_spec h0 (a % 16) (Nat.mod_lt _ (by omega))
-  rw [CFSG.KC.Fendel.strictB_eq] at h
+  rw [PackFld.strictB_eqP] at h
   have e : 16 * (a / 16) + a % 16 = a := Nat.div_add_mod a 16
   have h2 := allN_spec (allN_spec h b hb) c hc
   rw [show Nat.add (16 * (a / 16)) (a % 16) = a from e] at h2

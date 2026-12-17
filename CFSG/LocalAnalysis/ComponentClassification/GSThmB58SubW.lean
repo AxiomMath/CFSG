@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB58SubDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -13,12 +15,6 @@ open scoped commutatorElement
 namespace SubWAux
 
 variable {G : Type*} [Group G]
-
-theorem conjugate_le_of_mem {M H : Subgroup G} (hMH : M ≤ H) {g : G} (hg : g ∈ H) :
-    conjugate M g ≤ H := fun x hx => by
-  rw [UnbalancedLayer.mem_conjugate_iff] at hx
-  have h := mul_mem (mul_mem (inv_mem hg) (hMH hx)) hg
-  rwa [show g⁻¹ * (g * x * g⁻¹) * g = x by group] at h
 
 theorem conjClosure_subgroupOf {H T Y : Subgroup G} (hT : T ≤ H) (hY : Y ≤ H) :
     conjClosure (T.subgroupOf H) (Y.subgroupOf H) = (conjClosure T Y).subgroupOf H := by
@@ -34,24 +30,12 @@ theorem conjClosure_subgroupOf {H T Y : Subgroup G} (hT : T ≤ H) (hY : Y ≤ H
         (conjClosure (T.subgroupOf H) (Y.subgroupOf H)).map H.subtype := by
       refine iSup₂_le fun g hg => ?_
       have h2 : conjugate T g = (conjugate (T.subgroupOf H) ⟨g, hY hg⟩).map H.subtype := by
-        rw [conjugate_subgroupOf_eq, map_subgroupOf_eq_of_le (conjugate_le_of_mem hT (hY hg))]
+        rw [conjugate_subgroupOf_eq, map_subgroupOf_eq_of_le (UnbalancedCorr.conjugate_le_of_mem hT (hY hg))]
       rw [h2]
       exact map_mono (le_iSup₂_of_le (f := fun g (_ : g ∈ Y.subgroupOf H) =>
         conjugate (T.subgroupOf H) g) (⟨g, hY hg⟩ : ↥H) hg le_rfl)
     obtain ⟨c, hc, hcx⟩ := mem_map.mp (h1 (mem_subgroupOf.mp hx))
     rwa [show c = x from Subtype.ext hcx] at hc
-
-theorem commutator_subgroupOf {H A C : Subgroup G} (hA : A ≤ H) (hC : C ≤ H) :
-    ⁅A.subgroupOf H, C.subgroupOf H⁆ = ⁅A, C⁆.subgroupOf H := by
-  apply map_injective H.subtype_injective
-  rw [map_commutator, map_subgroupOf_eq_of_le ((commutator_mono hA hC).trans
-    (commutator_le_self _)), map_subgroupOf_eq_of_le hA, map_subgroupOf_eq_of_le hC]
-
-theorem zpowers_subgroupOf {H : Subgroup G} {g : G} (hg : g ∈ H) :
-    zpowers (⟨g, hg⟩ : ↥H) = (zpowers g).subgroupOf H := by
-  show zpowers (⟨g, hg⟩ : ↥H) = (zpowers (H.subtype ⟨g, hg⟩)).subgroupOf H
-  rw [← MonoidHom.map_zpowers]
-  exact (comap_map_eq_self_of_injective H.subtype_injective _).symm
 
 end SubWAux
 
@@ -170,8 +154,8 @@ theorem SecCond.commutator_subW (hc : h.SecCond y) :
   have hC : ⁅h.secImage y h.V, zpowers hc.secA⁆ = h.secImage y h.V := by
     have h1 := commutator_secW hc
     rwa [layerIn_secW hc] at h1
-  rw [hc.layerIn_subW, SubWAux.zpowers_subgroupOf hc.secA_mem_secSubImg,
-    SubWAux.commutator_subgroupOf (secImage_V_le hc) (zpowers_le.mpr hc.secA_mem_secSubImg), hC]
+  rw [hc.layerIn_subW, zpowers_mk_eq hc.secA_mem_secSubImg,
+    rcs_commutator_subgroupOf (secImage_V_le hc) (zpowers_le.mpr hc.secA_mem_secSubImg), hC]
 
 theorem SecCond.subB_le_kernel (hc : h.SecCond y) :
     h.subB y ≤ normalizer ((h.subB y : Subgroup ↥(h.secSubImg y)) : Set ↥(h.secSubImg y)) ⊓
@@ -237,7 +221,7 @@ theorem SecCond.layer_eq_subK (hc : h.SecCond y) :
       layerIn (normalizer ((h.subB y : Subgroup ↥(h.secSubImg y)) : Set ↥(h.secSubImg y))) := by
   have hK := secImage_K_le hc
   have hKa : conjugate (h.secImage y h.K) hc.secA ≤ h.secSubImg y :=
-    SubWAux.conjugate_le_of_mem hK hc.secA_mem_secSubImg
+    UnbalancedCorr.conjugate_le_of_mem hK hc.secA_mem_secSubImg
   have e : conjugate (h.subK y) hc.subA =
       (conjugate (h.secImage y h.K) hc.secA).subgroupOf (h.secSubImg y) :=
     conjugate_subgroupOf_eq _ _ _
@@ -258,7 +242,7 @@ theorem SecCond.type_subK (hc : h.SecCond y) :
   · exact Or.inl (OddQuot.gsRestricted_of_mulEquiv eK.symm hR)
   · refine Or.inr ⟨fun heq => hne ?_, ⟨eK.trans (e.trans eJ.symm)⟩⟩
     have hKa : conjugate (h.secImage y h.K) hc.secA ≤ h.secSubImg y :=
-      SubWAux.conjugate_le_of_mem hK hc.secA_mem_secSubImg
+      UnbalancedCorr.conjugate_le_of_mem hK hc.secA_mem_secSubImg
     have e1 : conjugate (h.subK y) hc.subA =
         (conjugate (h.secImage y h.K) hc.secA).subgroupOf (h.secSubImg y) :=
       conjugate_subgroupOf_eq _ _ _

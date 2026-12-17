@@ -10,30 +10,6 @@ open Subgroup
 
 variable {G : Type*} [Group G] [Finite G]
 
-theorem card_mul_le_of_inf_eq_bot {A B C : Subgroup G} (hA : A ≤ C) (hB : B ≤ C)
-    (hAB : A ⊓ B = ⊥) : Nat.card A * Nat.card B ≤ Nat.card C := by
-  rw [← Nat.card_prod]
-  refine Nat.card_le_card_of_injective
-    (fun p : A × B => (⟨p.1.1 * p.2.1, C.mul_mem (hA p.1.2) (hB p.2.2)⟩ : C)) ?_
-  rintro ⟨⟨a1, ha1⟩, ⟨b1, hb1⟩⟩ ⟨⟨a2, ha2⟩, ⟨b2, hb2⟩⟩ h
-  have hmul : (a1 : G) * b1 = a2 * b2 := congrArg Subtype.val h
-  have key : a2⁻¹ * a1 = b2 * b1⁻¹ := by
-    have hh := congrArg (fun x : G => a2⁻¹ * x * b1⁻¹) hmul
-    simpa [mul_assoc] using hh
-  have hmemA : a2⁻¹ * a1 ∈ A := A.mul_mem (A.inv_mem ha2) ha1
-  have hmemB : a2⁻¹ * a1 ∈ B := by rw [key]; exact B.mul_mem hb2 (B.inv_mem hb1)
-  have hone : a2⁻¹ * a1 = 1 := by
-    have : a2⁻¹ * a1 ∈ (⊥ : Subgroup G) := by rw [← hAB]; exact ⟨hmemA, hmemB⟩
-    simpa using this
-  have haeq : a1 = a2 := by
-    have hh := congrArg (fun x : G => a2 * x) hone
-    simpa [mul_assoc] using hh
-  have hone' : b2 * b1⁻¹ = 1 := key ▸ hone
-  have hbeq : b1 = b2 := by
-    have hh := congrArg (fun x : G => x * b1) hone'
-    simpa [mul_assoc] using hh.symm
-  exact Prod.ext (Subtype.ext haeq) (Subtype.ext hbeq)
-
 omit [Finite G] in
 theorem isPGroup_two_of_normal {K N : Subgroup G} {n : ℕ} (hK : Nat.card K = 3 * 2 ^ n)
     (hNK : N ≤ K) (hN : ∀ k ∈ K, ∀ x ∈ N, k * x * k⁻¹ ∈ N) {ρ : G} (hρK : ρ ∈ K)

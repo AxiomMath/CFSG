@@ -73,7 +73,7 @@ theorem exists_inverting_commuting {Y : Subgroup F} {x y d : F} (hY : Mem3 Y y) 
   have hR2 : IsPGroup 2 R := hRH.2.1
   have hxR : x ∈ R := hTR hxT
   have hdR : d ∈ R := hTR hdT
-  have hRY : IsSylow2In (R ⊓ Y) Y := isSylow2In_inf_of_le_normalizer hRH hYH hHN
+  have hRY : IsSylow2In (R ⊓ Y) Y := Disconnected.AschTight.Sec7.isSylow2In_inf_of_normal hRH hYH hHN
   have hnt : ¬ ∀ k ∈ Y, ⁅x, k⁆ ∈ oddCoreOf Y := by
     intro hall
     obtain ⟨a, haR, ha2⟩ := exists_sq_eq_of_isSylow2In hY hRY
@@ -88,7 +88,7 @@ theorem exists_inverting_commuting {Y : Subgroup F} {x y d : F} (hY : Mem3 Y y) 
         (hR2.to_le (Subgroup.zpowers_le.mpr h2))
     have hxa : a * x = x * a := (commutatorElement_eq_one_iff_mul_comm.mp h3).symm
     have hap : IsPGroup 2 (Subgroup.zpowers a) := hR2.to_le (Subgroup.zpowers_le.mpr haR.1)
-    have h4 : 4 ≤ orderOf a := four_le_orderOf hap (by rw [ha2]; exact hY.ne_one)
+    have h4 : 4 ≤ orderOf a := AscFusion.four_le_orderOf_of_sq_ne_one hap (by rw [ha2]; exact hY.ne_one)
     have h4' : orderOf a ∣ 4 := by
       apply orderOf_dvd_of_pow_eq_one
       calc a ^ 4 = (a * a) * (a * a) := by

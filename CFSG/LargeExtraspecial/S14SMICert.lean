@@ -1,8 +1,8 @@
 module
 
 public import CFSG.LargeExtraspecial.S14SMGCert
-public import Certificates.Certificate21114
-public import Certificates.Certificate21115
+public import Certificates.Kernel.SmithEK.ChkCW
+public import Certificates.Kernel.SmithEK.ChkPr
 
 public section
 
@@ -10,18 +10,12 @@ namespace CFSG.LargeExtraspecial.S14.SMI
 
 open CFSG.SmithE CFSG.F4.Native SMG
 
-theorem commWtCheck_holds : chkCommWt = true :=
-  Certificates.certificate21114
-
-theorem prodCheck_holds : chkProd = true :=
-  Certificates.certificate21115
-
 theorem exists_comm_wt {k : Nat}
     (hk : k < 693) : ∃ e < 2 ^ 20, ∃ j < 891, wt j = applyCols (tvCols k) e ^^^ e := by
-  have h := commWtCheck_holds
+  have h := CertificateChecks.KernelSmithEK.chkCommWt_eq
   simp only [chkCommWt, commWt, List.all_eq_true, List.mem_range, List.any_eq_true] at h
   obtain ⟨e, he, hwt⟩ := h k hk
-  rw [tvArr_get hk] at hwt
+  rw [CFSG.SmithE.K.tvArr_get hk] at hwt
   obtain ⟨j, hj, hje⟩ := (isWt_iff _).mp hwt
   exact ⟨e, lt_trans he (by norm_num), j, hj, hje⟩
 
@@ -45,13 +39,13 @@ theorem prodCols_ne {k l m : Nat} (hkl : k < l) (hl : l < 693)
     (hm : m < 693) (h0 : hermC uPts[k]! uPts[l]! = 0) :
     prodCols (tvCols k) (tvCols l) ≠ tvCols m := by
   intro he
-  have h := prodCheck_holds
+  have h := CertificateChecks.KernelSmithEK.chkProd_eq
   simp only [chkProd, List.all_eq_true, List.mem_range, Bool.or_eq_true, decide_eq_true_eq,
     bne_iff_ne, ne_eq, Bool.not_eq_true'] at h
   rcases h k (by omega) l hl with (h1 | h1) | h1
   · omega
   · exact h1 h0
-  · rw [tvArr_get (by omega), tvArr_get hl, he] at h1
+  · rw [CFSG.SmithE.K.tvArr_get (by omega), CFSG.SmithE.K.tvArr_get hl, he] at h1
     have hmem : tvCols m ∈ tvArr := by
       unfold tvArr
       exact Array.mem_ofFn.mpr ⟨⟨m, hm⟩, rfl⟩

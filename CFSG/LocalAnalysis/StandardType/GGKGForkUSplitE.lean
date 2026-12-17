@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBUnitaryTorus
 public import CFSG.LocalAnalysis.StandardType.GGNbrFrameOneUnitaryLabel
 public import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerMoreU
 public import CFSG.ClassicalGroups.UnitaryFlag.ModelTransport
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 

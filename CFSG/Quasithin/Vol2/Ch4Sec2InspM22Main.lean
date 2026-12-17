@@ -33,7 +33,7 @@ theorem inspBM22Cover_of
     eD.surjective.comp QuotientGroup.mk_surjective
   have hdvd : 443520 ∣ Nat.card (fixSub β) := by
     have hM22 : Nat.card (NativeSporadic.Carrier .M22) = 443520 :=
-      CFSG.Sporadic.Schreier.m22_card
+      CFSG.Sporadic.Mathieu.card_M22
     have hD22 : 443520 ∣ Nat.card ↥D := by
       rw [← hM22]
       exact Subgroup.card_dvd_of_surjective hφ

@@ -45,7 +45,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesBor
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -71,11 +70,9 @@ public import CFSG.RankThree.GF2n.Tim79aSec2
 public import CFSG.RankThree.GF2n.Tim79aWCQInputs
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Defs
 public import CFSG.Sporadic.Th.Max3.Involutions
-public import Certificates.Certificate10089Base
-public import Certificates.Certificate10091Base
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -87,68 +84,6 @@ open CFSG.LieType.Universal.Symplectic CFSG.LieType.Universal.Symplectic.SpExtra
 open CFSG.LieType.BorelTits CFSG.LocalAnalysis.ComponentInitial TauCeti.GLSymplecticFin
 open CFSG.StandardType.LieKnownR2.Short
 open scoped Matrix
-
-private theorem l10ss2_allEven_positiveLong {n : ℕ} (i : Fin n) :
-    GGRootSp.AllEven (stdVec (.positiveLong i)) := by
-  intro a
-  simp only [stdVec, Pi.smul_apply, Pi.single_apply]
-  split_ifs <;> simp
-
-private theorem l10ss2_allEven_negativeLong {n : ℕ} (i : Fin n) :
-    GGRootSp.AllEven (stdVec (.negativeLong i)) := by
-  intro a
-  simp only [stdVec, Pi.neg_apply, Pi.smul_apply, Pi.single_apply]
-  split_ifs <;> simp
-
-private theorem l10ss2_allEven_of_ggLongRoot {n : ℕ} {F : Type} [Field F]
-    {β : Fin (Symplectic.rootDatum n F).rank → ℤ}
-    (hl : GGLongRoot (Symplectic.rootDatum n F) β) :
-    GGRootSp.AllEven (toStd n β) := by
-  obtain ⟨w, γ₀, hγ₀, hmax, rfl⟩ := hl
-  refine (GGRootSp.allEven_toStd_weylAction_iff w γ₀).2 ?_
-  obtain ⟨r₀, hr₀⟩ := exists_stdVec_of_mem_roots hγ₀
-  change GGRootSp.AllEven (toStd n γ₀)
-  rw [← hr₀]
-  have hn0 : 0 < n := by
-    rcases r₀ with i | i | ⟨i, _, _⟩ | ⟨i, _, _⟩ | ⟨i, _, _⟩ <;> exact i.pos
-  obtain ⟨θ, hθ, hθstd⟩ := GGRootSp.exists_root_toStd_eq (n := n) (.positiveLong ⟨0, hn0⟩)
-  have hθ2 : 2 * ht θ = 2 * (2 * n - 1) := by
-    rw [two_mul_ht, hθstd, stdVec, map_nsmul, lv_single, nsmul_eq_mul]
-    push_cast
-    ring_nf
-  have hle : ht (ι := Fin n) θ ≤ ht (ι := Fin n) γ₀ := hmax θ hθ
-  have hγ2 := two_mul_ht (n := n) γ₀
-  rw [← hr₀] at hγ2
-  have h4 : 4 * (n : ℤ) - 4 < lv n (stdVec r₀) := by omega
-  by_cases hn2 : 2 ≤ n
-  · rw [GGRootSp.stdVec_eq_of_lv_lt hn2 r₀ h4]
-    exact l10ss2_allEven_positiveLong _
-  · rcases r₀ with i | i | ⟨i, j, hij⟩ | ⟨i, j, hij⟩ | ⟨i, j, hij⟩
-    · exact l10ss2_allEven_positiveLong i
-    · exact l10ss2_allEven_negativeLong i
-    · exact absurd (Fin.ext (by have := i.isLt; have := j.isLt; omega)) hij
-    all_goals
-      exact absurd (Fin.lt_def.1 hij) (by have := i.isLt; have := j.isLt; omega)
-
-private theorem l10ss2_longIndex {n : ℕ} {F : Type} [Field F]
-    {β : Fin (Symplectic.rootDatum n F).rank → ℤ}
-    (hβ : β ∈ (Symplectic.rootDatum n F).roots)
-    (hl : GGLongRoot (Symplectic.rootDatum n F) β) :
-    ∃ i : Fin n, stdVec (.positiveLong i) = toStd n β ∨
-      stdVec (.negativeLong i) = toStd n β := by
-  obtain ⟨r, hr⟩ := exists_stdVec_of_mem_roots hβ
-  have hev := l10ss2_allEven_of_ggLongRoot hl
-  change GGRootSp.AllEven (toStd n β) at hev
-  rw [← hr] at hev
-  rcases r with i | i | ⟨i, j, hij⟩ | ⟨i, j, hij⟩ | ⟨i, j, hij⟩
-  · exact ⟨i, Or.inl hr⟩
-  · exact ⟨i, Or.inr hr⟩
-  · have h := hev i
-    simp [stdVec, hij] at h
-  · have h := hev i
-    simp [stdVec, hij.ne] at h
-  · have h := hev i
-    simp [stdVec, hij.ne] at h
 
 private theorem l10ss2_spForm_single_single {n : ℕ} {F : Type} [Field F] [CharP F 2]
     (b c : Fin n ⊕ Fin n) :
@@ -697,7 +632,7 @@ private theorem l10ss2_fpf_long {n : ℕ} {F : Type} [Field F] [Finite F] [CharP
       orderOf h = 3 ∧ ∀ y ∈ pCoreOf 2 (Subgroup.normalizer
         (((Symplectic.rootDatum n F).rootGroup β : Subgroup ↥(StatedSp n F)) :
           Set ↥(StatedSp n F))), h * y = y * h → y ∈ (Symplectic.rootDatum n F).rootGroup β := by
-  obtain ⟨i, hpos | hneg⟩ := l10ss2_longIndex hβ hl
+  obtain ⟨i, hpos | hneg⟩ := Geo.exists_long_index hβ hl
   · obtain ⟨h, hh⟩ := l10ss2_exists_h (F := F) i
     have hT := l10ss2_isTransGroup_pos (n := n) (F := F) (γ := β) hpos.symm
     have hfix := l10ss2_h_plane (i := i) hh
@@ -725,50 +660,6 @@ private theorem l10ss2_fpf_long {n : ℕ} {F : Type} [Field F] [Finite F] [CharP
     rw [CFSG.RankThree.GF2n.Tim79a.spCoreStmt_holds n F hvi hT] at hy
     exact l10ss2_long_fix_neg hT hh hfix.2 hfix.1 hy hyc
 
-private theorem l10ss2_ggLongRoot_of_allEven {n : ℕ} {F : Type} [Field F]
-    {β : Fin (Symplectic.rootDatum n F).rank → ℤ}
-    (hβ : β ∈ (Symplectic.rootDatum n F).roots)
-    (hev : GGRootSp.AllEven (toStd n β)) : GGLongRoot (Symplectic.rootDatum n F) β := by
-  have hn0 : 0 < n := by
-    obtain ⟨r, -⟩ := exists_stdVec_of_mem_roots hβ
-    rcases r with i | i | ⟨i, _, _⟩ | ⟨i, _, _⟩ | ⟨i, _, _⟩ <;> exact i.pos
-  obtain ⟨θ, hθ, hθstd⟩ := GGRootSp.exists_root_toStd_eq (n := n) (.positiveLong ⟨0, hn0⟩)
-  have hθe : GGRootSp.AllEven (toStd n θ) := by
-    rw [hθstd]
-    exact l10ss2_allEven_positiveLong _
-  have hθ2 : 2 * ht θ = 2 * (2 * n - 1) := by
-    rw [two_mul_ht, hθstd, stdVec, map_nsmul, lv_single, nsmul_eq_mul]
-    push_cast
-    ring_nf
-  have hmax : ∀ δ ∈ (Symplectic.rootDatum n F).roots, ∑ i, δ i ≤ ∑ i, θ i := by
-    intro δ hδ
-    obtain ⟨r, hr'⟩ := exists_stdVec_of_mem_roots hδ
-    have h1 := two_mul_ht (n := n) δ
-    rw [← hr'] at h1
-    have h2 := GGRootSp.lv_stdVec_le r
-    change ht (ι := Fin n) δ ≤ ht (ι := Fin n) θ
-    omega
-  have hθ' := hθ
-  rcases hθ' with ⟨wθ, kθ, rfl⟩ | ⟨_, _, hk, -⟩
-  swap
-  · exact hk.elim
-  have hβ' : β ∈ roots (isFiniteType_cartanC n) ∅ := hβ
-  rcases hβ' with ⟨w, k, rfl⟩ | ⟨_, _, hk, -⟩
-  swap
-  · exact hk.elim
-  have hkθ : ¬ kθ.val + 1 < n :=
-    (GGRootSp.allEven_toStd_single_iff kθ).1
-      ((GGRootSp.allEven_toStd_weylAction_iff wθ _).1 hθe)
-  have hk : ¬ k.val + 1 < n :=
-    (GGRootSp.allEven_toStd_single_iff k).1
-      ((GGRootSp.allEven_toStd_weylAction_iff w _).1 hev)
-  obtain rfl : k = kθ := Fin.ext (by have := k.isLt; have := kθ.isLt; omega)
-  refine ⟨w * wθ⁻¹, _, hθ, hmax, ?_⟩
-  exact (by rw [weylAction_mul_apply, weylAction_inv_apply_apply] :
-    weylAction (isFiniteType_cartanC n) (w * wθ⁻¹)
-      (weylAction (isFiniteType_cartanC n) wθ (Pi.single k 1)) =
-        weylAction (isFiniteType_cartanC n) w (Pi.single k 1)).symm
-
 private theorem l10ss2_shortIndex {n : ℕ} {F : Type} [Field F]
     {β : Fin (Symplectic.rootDatum n F).rank → ℤ}
     (hβ : β ∈ (Symplectic.rootDatum n F).roots)
@@ -778,38 +669,18 @@ private theorem l10ss2_shortIndex {n : ℕ} {F : Type} [Field F]
       (∃ i j : Fin n, ∃ hij : i < j, stdVec (.negativeSum i j hij) = toStd n β) := by
   obtain ⟨r, hr⟩ := exists_stdVec_of_mem_roots hβ
   rcases r with i | i | ⟨i, j, hij⟩ | ⟨i, j, hij⟩ | ⟨i, j, hij⟩
-  · exact absurd (l10ss2_ggLongRoot_of_allEven hβ
-      (by rw [← hr]; exact l10ss2_allEven_positiveLong i)) hs
-  · exact absurd (l10ss2_ggLongRoot_of_allEven hβ
-      (by rw [← hr]; exact l10ss2_allEven_negativeLong i)) hs
+  · exact absurd (Geo.ggLongRoot_of_allEven hβ
+      (by rw [← hr]; exact Geo.allEven_stdVec_positiveLong i)) hs
+  · exact absurd (Geo.ggLongRoot_of_allEven hβ
+      (by rw [← hr]; exact Geo.allEven_stdVec_negativeLong i)) hs
   · exact Or.inl ⟨i, j, hij, hr⟩
   · exact Or.inr (Or.inl ⟨i, j, hij, hr⟩)
   · exact Or.inr (Or.inr ⟨i, j, hij, hr⟩)
-
-private theorem l10ss2b_beta_symm {n : ℕ} {F : Type} [Field F] [CharP F 2]
-    (u v : Fin n ⊕ Fin n → F) : (spForm n F).β u v = (spForm n F).β v u := by
-  rw [ReflForm.β_swap_of_alt (spForm n F) (spForm_self n F) v u, CharTwo.neg_eq]
 
 private theorem l10ss2b_beta_eq {n : ℕ} {F : Type} [Field F]
     (u v : Fin n ⊕ Fin n → F) :
     (spForm n F).β u v = CFSG.Timmesfeld.ARS.CaseM.spForm u v := by
   rw [CFSG.LieType.BorelTits.spForm_β, CFSG.Timmesfeld.ARS.CaseM.spForm]
-
-private theorem l10ss2b_spJ_mulVec_single {n : ℕ} {F : Type} [Field F] [CharP F 2]
-    (b : Fin n ⊕ Fin n) :
-    (spJ n F) *ᵥ Pi.single b (1 : F) = Pi.single b.swap 1 := by
-  ext k
-  rcases b with i | i <;> rcases k with k | k <;>
-    simp [Matrix.mulVec, dotProduct, Pi.single_apply, spJ, Matrix.fromBlocks,
-      Matrix.one_apply, CharTwo.neg_eq, eq_comm]
-
-private theorem l10ss2b_add_self {n : ℕ} {F : Type} [Field F] [CharP F 2]
-    (v : Fin n ⊕ Fin n → F) : v + v = 0 := by
-  have h2 : (2 : F) • v = 0 := by rw [CharTwo.two_eq_zero, zero_smul]
-  rwa [two_smul F v] at h2
-
-private theorem l10ss2b_sigma {n : ℕ} {F : Type} [Field F] (c : F) :
-    (spForm n F).σ c = c := rfl
 
 private theorem l10ss2b_exists_h {n : ℕ} {F : Type} [Field F] [CharP F 2]
     {a₁ a₂ b₁ b₂ : Fin n ⊕ Fin n → F} (hp : SpPlanePair n F a₁ a₂ b₁ b₂) :
@@ -826,12 +697,12 @@ private theorem l10ss2b_exists_h {n : ℕ} {F : Type} [Field F] [CharP F 2]
   have hB_b1b2 : (spForm n F).β b₁ b₂ = 0 := by rw [spForm_β]; exact hp.2.2.2.1
   have hB_a1b2 : (spForm n F).β a₁ b₂ = 0 := by rw [spForm_β]; exact hp.2.2.2.2.1
   have hB_a2b1 : (spForm n F).β a₂ b₁ = 0 := by rw [spForm_β]; exact hp.2.2.2.2.2
-  have hB_b1a1 : (spForm n F).β b₁ a₁ = 1 := by rw [l10ss2b_beta_symm]; exact hB_a1b1
-  have hB_b2a2 : (spForm n F).β b₂ a₂ = 1 := by rw [l10ss2b_beta_symm]; exact hB_a2b2
-  have hB_b2b1 : (spForm n F).β b₂ b₁ = 0 := by rw [l10ss2b_beta_symm]; exact hB_b1b2
-  have hB_a2a1 : (spForm n F).β a₂ a₁ = 0 := by rw [l10ss2b_beta_symm]; exact hB_a1a2
-  have hB_b1a2 : (spForm n F).β b₁ a₂ = 0 := by rw [l10ss2b_beta_symm]; exact hB_a2b1
-  have hB_b2a1 : (spForm n F).β b₂ a₁ = 0 := by rw [l10ss2b_beta_symm]; exact hB_a1b2
+  have hB_b1a1 : (spForm n F).β b₁ a₁ = 1 := by rw [Short.spForm_β_symm]; exact hB_a1b1
+  have hB_b2a2 : (spForm n F).β b₂ a₂ = 1 := by rw [Short.spForm_β_symm]; exact hB_a2b2
+  have hB_b2b1 : (spForm n F).β b₂ b₁ = 0 := by rw [Short.spForm_β_symm]; exact hB_b1b2
+  have hB_a2a1 : (spForm n F).β a₂ a₁ = 0 := by rw [Short.spForm_β_symm]; exact hB_a1a2
+  have hB_b1a2 : (spForm n F).β b₁ a₂ = 0 := by rw [Short.spForm_β_symm]; exact hB_a2b1
+  have hB_b2a1 : (spForm n F).β b₂ a₁ = 0 := by rw [Short.spForm_β_symm]; exact hB_a1b2
   have hB_a1a1 : (spForm n F).β a₁ a₁ = 0 := spForm_self n F a₁
   have hB_a2a2 : (spForm n F).β a₂ a₂ = 0 := spForm_self n F a₂
   have hB_b1b1 : (spForm n F).β b₁ b₁ = 0 := spForm_self n F b₁
@@ -861,7 +732,7 @@ private theorem l10ss2b_exists_h {n : ℕ} {F : Type} [Field F] [CharP F 2]
   refine ⟨s₂ * s₁, hformula, ?_, ?_, ?_, ?_⟩
   · rw [hformula a₁]
     simp only [hB_b1a1, hB_b2a1, hB_a1a1, hB_a2a1, one_smul, zero_smul, add_zero]
-    rw [← add_assoc, l10ss2b_add_self, zero_add]
+    rw [← add_assoc, add_self_vec, zero_add]
   · rw [hformula a₂]
     simp only [hB_b1a2, hB_b2a2, hB_a1a2, hB_a2a2, one_smul, zero_smul, add_zero]
     exact add_comm a₂ a₁
@@ -870,7 +741,7 @@ private theorem l10ss2b_exists_h {n : ℕ} {F : Type} [Field F] [CharP F 2]
   · rw [hformula b₂]
     simp only [hB_b1b2, hB_b2b2, hB_a1b2, hB_a2b2, one_smul, zero_smul, add_zero,
       zero_add]
-    rw [add_comm b₂ b₁, add_assoc, l10ss2b_add_self, add_zero]
+    rw [add_comm b₂ b₁, add_assoc, add_self_vec, add_zero]
 
 private theorem l10ss2b_perp_eq {n : ℕ} {F : Type} [Field F] [CharP F 2]
     {a₁ a₂ b₁ b₂ : Fin n ⊕ Fin n → F} (hp : SpPlanePair n F a₁ a₂ b₁ b₂)
@@ -887,11 +758,11 @@ private theorem l10ss2b_perp_eq {n : ℕ} {F : Type} [Field F] [CharP F 2]
   have hB_a1a2 : (spForm n F).β a₁ a₂ = 0 := by rw [spForm_β]; exact hp.2.2.1
   have hB_a1b2 : (spForm n F).β a₁ b₂ = 0 := by rw [spForm_β]; exact hp.2.2.2.2.1
   have hB_a2b1 : (spForm n F).β a₂ b₁ = 0 := by rw [spForm_β]; exact hp.2.2.2.2.2
-  have hB_b1a1 : (spForm n F).β b₁ a₁ = 1 := by rw [l10ss2b_beta_symm]; exact hB_a1b1
-  have hB_b2a2 : (spForm n F).β b₂ a₂ = 1 := by rw [l10ss2b_beta_symm]; exact hB_a2b2
-  have hB_a2a1 : (spForm n F).β a₂ a₁ = 0 := by rw [l10ss2b_beta_symm]; exact hB_a1a2
-  have hB_b1a2 : (spForm n F).β b₁ a₂ = 0 := by rw [l10ss2b_beta_symm]; exact hB_a2b1
-  have hB_b2a1 : (spForm n F).β b₂ a₁ = 0 := by rw [l10ss2b_beta_symm]; exact hB_a1b2
+  have hB_b1a1 : (spForm n F).β b₁ a₁ = 1 := by rw [Short.spForm_β_symm]; exact hB_a1b1
+  have hB_b2a2 : (spForm n F).β b₂ a₂ = 1 := by rw [Short.spForm_β_symm]; exact hB_a2b2
+  have hB_a2a1 : (spForm n F).β a₂ a₁ = 0 := by rw [Short.spForm_β_symm]; exact hB_a1a2
+  have hB_b1a2 : (spForm n F).β b₁ a₂ = 0 := by rw [Short.spForm_β_symm]; exact hB_a2b1
+  have hB_b2a1 : (spForm n F).β b₂ a₁ = 0 := by rw [Short.spForm_β_symm]; exact hB_a1b2
   have hB_a1a1 : (spForm n F).β a₁ a₁ = 0 := spForm_self n F a₁
   have hB_a2a2 : (spForm n F).β a₂ a₂ = 0 := spForm_self n F a₂
   constructor
@@ -943,7 +814,7 @@ private theorem l10ss2b_perp_eq {n : ℕ} {F : Type} [Field F] [CharP F 2]
     obtain ⟨c, d, rfl⟩ := Submodule.mem_span_pair.mp hw
     simp only [(spForm n F).add_left, (spForm n F).smul_left, (spForm n F).β_sub_right, hb,
       (spForm n F).add_right, (spForm n F).smul_right, hB_a1b1, hB_a2b2, hB_a2b1,
-      hB_a1b2, l10ss2b_sigma]
+      hB_a1b2, CFSG.StandardType.LieKnownR2.Short.spForm_sigma]
     ring
 
 private theorem l10ss2b_order {n : ℕ} {F : Type} [Field F] [CharP F 2]
@@ -975,14 +846,14 @@ private theorem l10ss2b_order {n : ℕ} {F : Type} [Field F] [CharP F 2]
       _ = H (a₁ + a₂) := by rw [hHa₂]
       _ = H a₁ + H a₂ := by rw [map_add]
       _ = a₂ + (a₁ + a₂) := by rw [hHa₁, hHa₂]
-      _ = a₁ := by rw [add_comm a₂ (a₁ + a₂), add_assoc, l10ss2b_add_self, add_zero]
+      _ = a₁ := by rw [add_comm a₂ (a₁ + a₂), add_assoc, add_self_vec, add_zero]
   have h3a₂ : (H ^ 3) a₂ = a₂ := by
     calc (H ^ 3) a₂ = H (H (H a₂)) := by rw [h3, mul_apply_eq_comp, mul_apply_eq_comp]
       _ = H (H (a₁ + a₂)) := by rw [hHa₂]
       _ = H (H a₁ + H a₂) := by rw [map_add]
       _ = H (a₂ + (a₁ + a₂)) := by rw [hHa₁, hHa₂]
       _ = H a₁ := by rw [show a₂ + (a₁ + a₂) = a₁ by
-            rw [add_comm a₂ (a₁ + a₂), add_assoc, l10ss2b_add_self, add_zero]]
+            rw [add_comm a₂ (a₁ + a₂), add_assoc, add_self_vec, add_zero]]
       _ = a₂ := by rw [hHa₁]
   have h3b₁ : (H ^ 3) b₁ = b₁ := by
     calc (H ^ 3) b₁ = H (H (H b₁)) := by rw [h3, mul_apply_eq_comp, mul_apply_eq_comp]
@@ -990,7 +861,7 @@ private theorem l10ss2b_order {n : ℕ} {F : Type} [Field F] [CharP F 2]
       _ = H (H b₁ + H b₂) := by rw [map_add]
       _ = H ((b₁ + b₂) + b₁) := by rw [hHb₁, hHb₂]
       _ = H b₂ := by rw [show (b₁ + b₂) + b₁ = b₂ by
-            rw [add_comm (b₁ + b₂) b₁, ← add_assoc, l10ss2b_add_self, zero_add]]
+            rw [add_comm (b₁ + b₂) b₁, ← add_assoc, add_self_vec, zero_add]]
       _ = b₁ := by rw [hHb₂]
   have h3b₂ : (H ^ 3) b₂ = b₂ := by
     calc (H ^ 3) b₂ = H (H (H b₂)) := by rw [h3, mul_apply_eq_comp, mul_apply_eq_comp]
@@ -998,7 +869,7 @@ private theorem l10ss2b_order {n : ℕ} {F : Type} [Field F] [CharP F 2]
       _ = H (b₁ + b₂) := by rw [hHb₁]
       _ = H b₁ + H b₂ := by rw [map_add]
       _ = (b₁ + b₂) + b₁ := by rw [hHb₁, hHb₂]
-      _ = b₂ := by rw [add_comm (b₁ + b₂) b₁, ← add_assoc, l10ss2b_add_self, zero_add]
+      _ = b₂ := by rw [add_comm (b₁ + b₂) b₁, ← add_assoc, add_self_vec, zero_add]
   have h3z : ∀ z ∈ (spForm n F).perp
       (Submodule.span F ({a₁, a₂, b₁, b₂} : Set (Fin n ⊕ Fin n → F))), (H ^ 3) z = z := by
     intro z hz
@@ -1072,10 +943,10 @@ private theorem l10ss2b_fix_short {n : ℕ} {F : Type} [Field F] [CharP F 2]
   have hB_a1a2 : (spForm n F).β a₁ a₂ = 0 := by rw [spForm_β]; exact hp.2.2.1
   have hB_a1b2 : (spForm n F).β a₁ b₂ = 0 := by rw [spForm_β]; exact hp.2.2.2.2.1
   have hB_a2b1 : (spForm n F).β a₂ b₁ = 0 := by rw [spForm_β]; exact hp.2.2.2.2.2
-  have hB_b1a1 : (spForm n F).β b₁ a₁ = 1 := by rw [l10ss2b_beta_symm]; exact hB_a1b1
-  have hB_b2a2 : (spForm n F).β b₂ a₂ = 1 := by rw [l10ss2b_beta_symm]; exact hB_a2b2
-  have hB_b2a1 : (spForm n F).β b₂ a₁ = 0 := by rw [l10ss2b_beta_symm]; exact hB_a1b2
-  have hB_b1a2 : (spForm n F).β b₁ a₂ = 0 := by rw [l10ss2b_beta_symm]; exact hB_a2b1
+  have hB_b1a1 : (spForm n F).β b₁ a₁ = 1 := by rw [Short.spForm_β_symm]; exact hB_a1b1
+  have hB_b2a2 : (spForm n F).β b₂ a₂ = 1 := by rw [Short.spForm_β_symm]; exact hB_a2b2
+  have hB_b2a1 : (spForm n F).β b₂ a₁ = 0 := by rw [Short.spForm_β_symm]; exact hB_a1b2
+  have hB_b1a2 : (spForm n F).β b₁ a₂ = 0 := by rw [Short.spForm_β_symm]; exact hB_a2b1
   have hYfix : ∀ w ∈ Y, natRep (StatedSp n F) y w = w := hy.1
   have hTY : ∀ w ∈ Y, T w = 0 := by
     intro w hw
@@ -1105,9 +976,9 @@ private theorem l10ss2b_fix_short {n : ℕ} {F : Type} [Field F] [CharP F 2]
   have hnoFixY : ∀ u ∈ Y, natRep (StatedSp n F) h u = u → u = 0 := by
     intro u hu hueq
     have hu1 : (spForm n F).β a₁ u = 0 := by
-      rw [l10ss2b_beta_symm]; exact (hW ha₁) u hu
+      rw [Short.spForm_β_symm]; exact (hW ha₁) u hu
     have hu2 : (spForm n F).β a₂ u = 0 := by
-      rw [l10ss2b_beta_symm]; exact (hW ha₂) u hu
+      rw [Short.spForm_β_symm]; exact (hW ha₂) u hu
     have hmod : (spForm n F).β b₁ u • (a₁ + a₂) + (spForm n F).β b₂ u • a₁ = 0 := by
       have hthis := congrArg (fun w => w - u) hueq
       rw [hh u, hu1, hu2] at hthis
@@ -1158,9 +1029,9 @@ private theorem l10ss2b_fix_short {n : ℕ} {F : Type} [Field F] [CharP F 2]
   have hYmaps : ∀ u ∈ Y, natRep (StatedSp n F) h u ∈ Y := by
     intro u hu
     have hu1 : (spForm n F).β a₁ u = 0 := by
-      rw [l10ss2b_beta_symm]; exact (hW ha₁) u hu
+      rw [Short.spForm_β_symm]; exact (hW ha₁) u hu
     have hu2 : (spForm n F).β a₂ u = 0 := by
-      rw [l10ss2b_beta_symm]; exact (hW ha₂) u hu
+      rw [Short.spForm_β_symm]; exact (hW ha₂) u hu
     have hval : natRep (StatedSp n F) h u =
         u + (spForm n F).β b₁ u • (a₁ + a₂) + (spForm n F).β b₂ u • a₁ := by
       rw [hh u, hu1, hu2]
@@ -1210,7 +1081,7 @@ private theorem l10ss2b_fix_short {n : ℕ} {F : Type} [Field F] [CharP F 2]
   have hself : ∀ x w, (spForm n F).β (T x) w = (spForm n F).β x (T w) := by
     intro x w
     have hzero : (spForm n F).β (T x) (T w) = 0 := by
-      rw [l10ss2b_beta_symm]
+      rw [Short.spForm_β_symm]
       exact (hW (hTV x)) (T w) (hTV w)
     have hx : natRep (StatedSp n F) y x = x + T x := by
       rw [hT]; simp only [LinearMap.sub_apply, one_apply_eq_self]; abel
@@ -1269,7 +1140,7 @@ private theorem l10ss2b_fix_short {n : ℕ} {F : Type} [Field F] [CharP F 2]
     rw [← hpq, ← hrs] at h
     simp only [(spForm n F).add_left, (spForm n F).add_right, (spForm n F).smul_left,
       (spForm n F).smul_right, hB_a1b2, hB_a2b2, hB_b1a1, hB_b1a2, mul_zero, mul_one,
-      add_zero, zero_add, l10ss2b_sigma] at h
+      add_zero, zero_add, CFSG.StandardType.LieKnownR2.Short.spForm_sigma] at h
     exact h
   have hp0 : p = 0 := by
     have h := hp_add_r
@@ -1326,12 +1197,12 @@ private theorem l10ss2b_isTotallyIsotropic {n : ℕ} {F : Type} [Field F] [CharP
     (h11 : (spForm n F).β a₁ a₁ = 0) (h12 : (spForm n F).β a₁ a₂ = 0)
     (h22 : (spForm n F).β a₂ a₂ = 0) :
     (spForm n F).IsTotallyIsotropic (Submodule.span F ({a₁, a₂} : Set _)) := by
-  have h21 : (spForm n F).β a₂ a₁ = 0 := by rw [l10ss2b_beta_symm]; exact h12
+  have h21 : (spForm n F).β a₂ a₁ = 0 := by rw [Short.spForm_β_symm]; exact h12
   intro x hx y hy
   obtain ⟨c, d, rfl⟩ := Submodule.mem_span_pair.mp hx
   obtain ⟨e, f, rfl⟩ := Submodule.mem_span_pair.mp hy
   simp only [(spForm n F).add_left, (spForm n F).add_right, (spForm n F).smul_left,
-    (spForm n F).smul_right, h11, h12, h21, h22, l10ss2b_sigma]
+    (spForm n F).smul_right, h11, h12, h21, h22, CFSG.StandardType.LieKnownR2.Short.spForm_sigma]
   ring
 
 private theorem l10ss2b_vecMulVec_single_single {ι F : Type} [Field F] [DecidableEq ι]
@@ -1408,9 +1279,9 @@ private theorem l10ss2b_short_case {n : ℕ} {F : Type} [Field F] [Finite F] [Ch
       natRep (StatedSp n F) h u ∈ Submodule.span F ({a₁, a₂} : Set _) := by
     intro u hu
     have hu1 : (spForm n F).β a₁ u = 0 := by
-      rw [l10ss2b_beta_symm]; exact (hW (Submodule.subset_span (by simp))) u hu
+      rw [Short.spForm_β_symm]; exact (hW (Submodule.subset_span (by simp))) u hu
     have hu2 : (spForm n F).β a₂ u = 0 := by
-      rw [l10ss2b_beta_symm]; exact (hW (Submodule.subset_span (by simp))) u hu
+      rw [Short.spForm_β_symm]; exact (hW (Submodule.subset_span (by simp))) u hu
     rw [hh u, hu1, hu2]
     simp only [zero_smul, add_zero]
     exact Submodule.add_mem _ (Submodule.add_mem _ hu
@@ -1472,7 +1343,7 @@ private theorem l10ss2_fpf_short {n : ℕ} {F : Type} [Field F] [Finite F] [Char
       rw [show E F (.difference i j hij) = Matrix.single (Sum.inl i) (Sum.inl j) 1 +
         Matrix.single (Sum.inr j) (Sum.inr i) 1 by
           ext a b; simp [E, CharTwo.sub_eq_add]]
-      rw [l10ss2b_spJ_mulVec_single, l10ss2b_spJ_mulVec_single,
+      rw [l10ss1c_spJ_mulVec_single, l10ss1c_spJ_mulVec_single,
         l10ss2b_vecMulVec_single_single, l10ss2b_vecMulVec_single_single]
       simp
   ·
@@ -1492,7 +1363,7 @@ private theorem l10ss2_fpf_short {n : ℕ} {F : Type} [Field F] [Finite F] [Char
     · refine l10ss2b_rootGroup_eq_spAltSiegel hβstd ?_
       rw [show E F (.positiveSum i j hij) = Matrix.single (Sum.inl i) (Sum.inr j) 1 +
         Matrix.single (Sum.inl j) (Sum.inr i) 1 from rfl]
-      rw [l10ss2b_spJ_mulVec_single, l10ss2b_spJ_mulVec_single,
+      rw [l10ss1c_spJ_mulVec_single, l10ss1c_spJ_mulVec_single,
         l10ss2b_vecMulVec_single_single, l10ss2b_vecMulVec_single_single]
       simp
   ·
@@ -1512,28 +1383,9 @@ private theorem l10ss2_fpf_short {n : ℕ} {F : Type} [Field F] [Finite F] [Char
     · refine l10ss2b_rootGroup_eq_spAltSiegel hβstd ?_
       rw [show E F (.negativeSum i j hij) = Matrix.single (Sum.inr i) (Sum.inl j) 1 +
         Matrix.single (Sum.inr j) (Sum.inl i) 1 from rfl]
-      rw [l10ss2b_spJ_mulVec_single, l10ss2b_spJ_mulVec_single,
+      rw [l10ss1c_spJ_mulVec_single, l10ss1c_spJ_mulVec_single,
         l10ss2b_vecMulVec_single_single, l10ss2b_vecMulVec_single_single]
       simp
-
-private theorem l10ss2_fpf_map {K : Type*} [Group K] (e : K ≃* K) {X : Subgroup K} {h : K}
-    (hhN : h ∈ Subgroup.normalizer (X : Set K))
-    (hfix : ∀ y ∈ pCoreOf 2 (Subgroup.normalizer (X : Set K)), h * y = y * h → y ∈ X) :
-    e h ∈ Subgroup.normalizer ((X.map e.toMonoidHom : Subgroup K) : Set K) ∧
-      ∀ y ∈ pCoreOf 2 (Subgroup.normalizer ((X.map e.toMonoidHom : Subgroup K) : Set K)),
-        e h * y = y * e h → y ∈ X.map e.toMonoidHom := by
-  constructor
-  · rw [GGRootNorm.normalizer_map_mulEquiv e X, Subgroup.mem_map_equiv]
-    simpa using hhN
-  · intro y hy hcomm
-    refine Subgroup.mem_map.mpr ⟨e.symm y, hfix (e.symm y) ?_ ?_, e.apply_symm_apply y⟩
-    · rw [GGRootNorm.normalizer_map_mulEquiv e X,
-        GGRootNorm.pCoreOf_map_mulEquiv e (Subgroup.normalizer (X : Set K)),
-        Subgroup.mem_map_equiv] at hy
-      exact hy
-    · apply e.injective
-      rw [map_mul, map_mul, e.apply_symm_apply]
-      exact hcomm
 
 private theorem l10ss2_noCentral {n : ℕ} {F : Type} [Field F] [Finite F]
     {β : Fin (Symplectic.rootDatum n F).rank → ℤ} {h : ↥(StatedSp n F)}
@@ -1551,7 +1403,7 @@ private theorem l10ss2_noCentral {n : ℕ} {F : Type} [Field F] [Finite F]
   have : Finite ↥(StatedSp n F) := by
     have : Fintype F := Fintype.ofFinite F
     infer_instance
-  obtain ⟨hhN', hfix'⟩ := l10ss2_fpf_map (MulAut.conj u) hhN hfix
+  obtain ⟨hhN', hfix'⟩ := PSU.l10su4_fpf_map (MulAut.conj u) hhN hfix
   refine noCentral_of_fixedPoint (X := ↥(StatedSp n F)) (K := ⊤)
     (R := (((Symplectic.rootDatum n F).rootGroup β).map (MulAut.conj u).toMonoidHom))
     (r := 3) (h := (MulAut.conj u) h) Nat.prime_three (by decide) ?_ ?_ ?_

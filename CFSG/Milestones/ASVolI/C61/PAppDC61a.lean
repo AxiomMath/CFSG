@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppDC61a
 public import CFSG.Milestones.ASVolI.C61.PAppDCls3
 public import CFSG.Milestones.ASVolI.C61.PBasic245C61Base
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -131,7 +132,7 @@ theorem a5_members {r v : G} (hrS : r ∈ S) (hrB : r ∉ baum S) (hv : v ∈ co
             rw [h1]; exact hσ1
       have heq := GMate.eq_Yv_of_type_t1 (m := m) C hA' hty' hv hπ
       rw [C56.conjR_eq, ← heq]
-      exact (C5.conjSubgroup_inv_conjSubgroup B' r).symm
+      exact (E3.conjSubgroup_inv_conj B' r).symm
     · exact Or.inr (Or.inl ((GMate.eq_VD_of_type_E (m := m) C hB' h).trans (GMate.Qx_eq (m := m) C).symm))
   · intro hB'
     rcases hB' with rfl | rfl | rfl | rfl
@@ -146,7 +147,7 @@ theorem a5_classification {r : G} (hrS : r ∈ S) (hrB : r ∉ baum S) :
         B' = pCoreOf 2 H ∨ B' = conjR (pCoreOf 2 H) x ∨ B' = A ∨ B' = conjR A r := by
   have hVN : conjR (C.U) x ≤ S := (GMate.V_le_S (m := m) C)
   have ht1 : swap (0 : Fin 5) 1 ∈ C.P.im (conjR C.U x) := by
-    rw [GMate.im_V (m := m) C]; exact (mem_Estd _).2 t1_mem_Eset
+    rw [GMate.im_V (m := m) C]; exact (mem_Estd _).2 A5.StdCfg.cert14951_swap_zero_one_mem_Eset
   obtain ⟨v, hv, hπ⟩ := (C.P.mem_im_pf hVN).1 ht1
   exact ⟨GYv C.U (blockD S L) v, (GMate.Yv_isMax (m := m) C hv hπ).2, GMate.a5_members (m := m) C hrS hrB hv hπ⟩
 
@@ -210,7 +211,7 @@ theorem normT_le : normT T S ≤ M₀ := by
     exact mul_mem (m.hSM hσx) m.hx
 
 theorem normT_eq : normT T S = M₀ :=
-  le_antisymm (GMate.normT_le (m := m) C) fun _ hm' => ⟨m.hMT hm', normalizer_of_relIndex_two m.hSM m.h2 hm'⟩
+  le_antisymm (GMate.normT_le (m := m) C) fun _ hm' => ⟨m.hMT hm', le_normalizer_of_relIndex_two m.hSM m.h2 hm'⟩
 
 end GMate
 

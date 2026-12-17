@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.Lemma24Ind
+import CFSG.Shared.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.Basic
 
 public section
 
@@ -9,10 +10,6 @@ namespace CFSG.EvenSporadicStandard.HNRecog.Harada
 open Subgroup CFSG.EvenSporadicStandard.HNRecog.HaradaLA
 
 variable {G : Type} [Group G] {ι : Elem2 6 →* G} {a : G}
-
-private theorem coordElt_injective (hι : Function.Injective ι) :
-    Function.Injective (coordElt ι) :=
-  fun _ _ huv => Multiplicative.ofAdd.injective (hι huv)
 
 private theorem mem_range_iff_exists_coordElt {x : G} :
     x ∈ ι.range ↔ ∃ v : V6, x = coordElt ι v := by

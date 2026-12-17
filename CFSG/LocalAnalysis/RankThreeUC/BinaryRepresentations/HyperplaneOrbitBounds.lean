@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeUC.BinaryRepresentations.ExtraspecialDimensionDivisibility
 public import CFSG.CGT.Timmesfeld75.Defs
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -22,11 +25,6 @@ variable {G : Type} [Group G] {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
   if Even (WeakClosure.dOfPrime p) then WeakClosure.dOfPrime p else 2 * WeakClosure.dOfPrime p
 
 namespace HyperplaneOrbitBounds
-
-theorem two_v (v : V) : v + v = 0 := by
-  rw [← two_smul (ZMod 2) v]
-  have : (2 : ZMod 2) = 0 := by decide
-  rw [this, zero_smul]
 
 theorem key_pair (ρ : Representation (ZMod 2) G V) (X : Subgroup G) [Fintype X] (t : G)
     (hinv : ∀ x ∈ X, t * x * t⁻¹ = x⁻¹) (hX2 : ∀ x ∈ X, x ^ 2 = 1 → x = 1)
@@ -55,7 +53,7 @@ theorem key_pair (ρ : Representation (ZMod 2) G V) (X : Subgroup G) [Fintype X]
       intro a
       by_cases h : c a
       · simp only [h, ite_true, h1]
-        have := two_v (ρ a u)
+        have := add_self_V (ρ a u)
         rw [sub_eq_add_neg, neg_eq_of_add_eq_zero_right this]
       · simp [h]
     rw [Finset.sum_congr rfl (fun a _ => h3 a), Finset.sum_add_distrib]
@@ -90,7 +88,7 @@ theorem key_pair (ρ : Representation (ZMod 2) G V) (X : Subgroup G) [Fintype X]
         by_cases ha : a = 1 <;> simp [ha]
       rw [this, Finset.sum_ite_eq' Finset.univ (1 : X)]
       simp
-    rw [h6, hN]; simp [neg_eq_of_add_eq_zero_right (two_v u)]
+    rw [h6, hN]; simp [neg_eq_of_add_eq_zero_right (add_self_V u)]
 
 theorem finrank_eq_two_mul [FiniteDimensional (ZMod 2) V] (ρ : Representation (ZMod 2) G V)
     (X : Subgroup G) [Fintype X] (t : G) (ht : t * t = 1)
@@ -105,7 +103,7 @@ theorem finrank_eq_two_mul [FiniteDimensional (ZMod 2) V] (ρ : Representation (
     intro v
     have h0 : ρ t (ρ t v) = v := by rw [← rho_mul_apply, ht]; simp
     rw [hfa, hfa, map_sub, h0]
-    rw [show v - ρ t v - (ρ t v - v) = (v + v) - (ρ t v + ρ t v) by abel, two_v, two_v, sub_zero]
+    rw [show v - ρ t v - (ρ t v - v) = (v + v) - (ρ t v + ρ t v) by abel, add_self_V, add_self_V, sub_zero]
   have hRK : U.map f = U ⊓ LinearMap.ker f := by
     apply le_antisymm
     · rintro _ ⟨u, hu, rfl⟩
@@ -285,14 +283,6 @@ theorem fixed_map (ρ : Representation (ZMod 2) G V) (X : Subgroup G) (W : Submo
     apply Subtype.ext
     exact (mem_fixedSpace_iff ρ _ v).1 hv d ⟨d, hd, rfl⟩
 
-theorem relIndex_map_sub {X : Subgroup G} (D' : Subgroup X) :
-    (D'.map X.subtype).relIndex X = D'.index := by
-  have := Subgroup.relIndex_map_map_of_injective D' ⊤ (f := X.subtype) X.subtype_injective
-  rw [Subgroup.relIndex_top_right] at this
-  rw [← this]
-  congr 1
-  ext x; simp
-
 theorem finrank_commSpace_eq_two_mul_iterated_commutator [Finite G] [FiniteDimensional (ZMod 2) V] (ρ : Representation (ZMod 2) G V)
     (X : Subgroup G) [Fintype X] (t : G) (ht : orderOf t = 2)
     (_hodd : Odd (Fintype.card X)) (hX2 : ∀ x ∈ X, x ^ 2 = 1 → x = 1)
@@ -381,7 +371,7 @@ theorem minHyperplaneOrbit_degree_le_finrank_commSpace [Finite G] [FiniteDimensi
       obtain ⟨w, hw, hw0⟩ := (Submodule.ne_bot_iff _).1 hDne
       exact (Submodule.ne_bot_iff _).2 ⟨W.subtype w, ⟨w, hw, rfl⟩, by simpa using hw0⟩
     have := e_bound ρ X hp2 hcomm hXp hodd t ht hinv (D.1.map X.subtype)
-      (Subgroup.map_subtype_le _) (by rw [relIndex_map_sub, ← Subgroup.relIndex_top_right]; exact D.2.2) hne
+      (Subgroup.map_subtype_le _) (by rw [relIndex_map_subtype, ← Subgroup.relIndex_top_right]; exact D.2.2) hne
     rw [← hmap, Submodule.finrank_map_subtype_eq] at this
     exact this
   have hS'e : S'.card * eOfPrime p ≤ Module.finrank (ZMod 2) W := by
@@ -427,8 +417,8 @@ theorem minHyperplaneOrbit_degree_le_finrank_commSpace [Finite G] [FiniteDimensi
         have : ρ x (ρ x v) = (ρ x v - v) + ρ x v := by
           rw [← sub_eq_zero] at h ⊢
           rw [← h]; abel
-        rw [this, show ρ (x:G) v - v + ρ (x:G) v = (ρ x v + ρ x v) - v by abel, two_v, zero_sub]
-        exact neg_eq_of_add_eq_zero_right (two_v v)
+        rw [this, show ρ (x:G) v - v + ρ (x:G) v = (ρ x v + ρ x v) - v by abel, add_self_V, zero_sub]
+        exact neg_eq_of_add_eq_zero_right (add_self_V v)
       have := hρ hsq
       exact Subtype.ext (hX2 x.1 x.2 (by rw [pow_two]; exact this))
     by_contra hlt
@@ -457,7 +447,7 @@ theorem minHyperplaneOrbit_degree_le_finrank_commSpace [Finite G] [FiniteDimensi
         · rintro ⟨z, hz, rfl⟩; exact hz
         · intro hy; exact ⟨⟨y, hDX hy⟩, hy, rfl⟩
       have hidx : (D.comap X.subtype).relIndex ⊤ = p := by
-        rw [Subgroup.relIndex_top_right, ← relIndex_map_sub, hmapcomap]; exact hDi
+        rw [Subgroup.relIndex_top_right, ← relIndex_map_subtype, hmapcomap]; exact hDi
       refine ⟨⟨D.comap X.subtype, le_top, hidx⟩, ?_, hmapcomap⟩
       refine Finset.mem_coe.2 (Finset.mem_filter.2 ⟨Finset.mem_univ _, ?_⟩)
       intro hbot
@@ -474,7 +464,7 @@ theorem minHyperplaneOrbit_degree_le_finrank_commSpace [Finite G] [FiniteDimensi
     obtain ⟨D1, hD1⟩ := hne
     set D0 := D1.1.map X.subtype with hD0
     have hD0SG : D0 ∈ SG := ⟨⟨Subgroup.map_subtype_le _, by
-      rw [hD0, relIndex_map_sub, ← Subgroup.relIndex_top_right]; exact D1.2.2⟩, hS'ne D1 hD1⟩
+      rw [hD0, relIndex_map_subtype, ← Subgroup.relIndex_top_right]; exact D1.2.2⟩, hS'ne D1 hD1⟩
     set O : Set (Subgroup G) := {E | ∃ g ∈ normalizer (X : Set G),
       E = CFSG.CGT.Timmesfeld75.conjSubgroup g D0} with hO
     have hOsub : O ⊆ SG := by

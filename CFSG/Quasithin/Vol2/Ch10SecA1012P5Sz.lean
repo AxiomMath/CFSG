@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecA1012P5Fix
 public import CFSG.Quasithin.Vol2.Ch10SecAFactsTorus
 public import CFSG.Quasithin.Vol2.Ch10SecA1012P5Vec
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -23,24 +24,24 @@ theorem centralizes_of_case_seven (hFS : FactSzTorus) (h37 : Vol2Native.A37ForSQ
   obtain ⟨n, -, hUab, hSz⟩ := h7
   have hloc := hyp.fsu.maximal.1
   have hL0U : fsuL0 T L ≤ Subgroup.normalizer (fsuUL T L I : Set G) :=
-    le_normalizer_commutator (fsuL0_le_normalizer_fsuVM T L I) (fsuL0_le_normalizer hloc)
+    A5.le_normalizer_commutator (fsuL0_le_normalizer_fsuVM T L I) (fsuL0_le_normalizer hloc)
   rw [hC0] at hwC hwS hwy
   have hφ1 : conjAct (fsuUL T L I) ⟨y, hL0U hyL0⟩ = 1 := by
     refine hFS ↥(fsuUL T L I) (autOn L (fsuUL T L I)) n hSz _ (isSylowTwoOf_autOn_inf hyp) _
       (conjAct_mem_autOn_of_mem_fsuL0 h37 h38 hyp hyL0 (hL0U hyL0))
-      (conjAct_mem_normalizer_autOn (hL0U hyL0) hyN) (odd_orderOf_conjAct (hL0U hyL0) hyodd)
+      (CGT.PushingUpLit.ThmOne.OmegaNorm.conjAct_normalizes_autOn (hL0U hyL0) hyN) (H23P4.odd_orderOf_conjAct (hL0U hyL0) hyodd)
       ⟨w, hwU⟩ (fun h => hwC (Subgroup.mem_bot.mpr (congrArg Subtype.val h))) ?_ ?_
     · intro p hp
       obtain ⟨g, hgK, rfl⟩ := mem_autOn_iff'.mp hp
       apply Subtype.ext
-      rw [coe_conjAct_apply']
+      rw [Ch4.G2Ru.conjAct_apply_coe]
       exact mul_inv_eq_one.mp (Subgroup.mem_bot.mp (hwS g hgK))
     · apply Subtype.ext
-      rw [coe_conjAct_apply']
+      rw [Ch4.G2Ru.conjAct_apply_coe]
       exact mul_inv_eq_one.mp (Subgroup.mem_bot.mp hwy)
   intro u hu
   have h5 := congrArg (fun f : MulAut ↥(fsuUL T L I) => ((f ⟨u, hu⟩ : ↥(fsuUL T L I)) : G)) hφ1
-  simp only [coe_conjAct_apply', MulAut.one_apply] at h5
+  simp only [Ch4.G2Ru.conjAct_apply_coe, MulAut.one_apply] at h5
   exact h5
 
 theorem inf_centralizer_eq_bot_of_case_seven

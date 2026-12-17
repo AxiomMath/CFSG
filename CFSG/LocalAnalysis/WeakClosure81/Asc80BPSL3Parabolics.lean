@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.EightEightDefs
 import CFSG.LocalAnalysis.WeakClosure81.FiveCoatom
 import CFSG.RankThree.PartTwo.Sec19.KF1923L3Par
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -46,7 +48,7 @@ theorem graphExponent_eq_one_of_actsOnDynkinMod {Q : Type} [Group Q] [Finite Q] 
   set U : Submodule K (Fin 3 → K) :=
     (coordImage σ W).map (mulVecLin (D : Matrix (Fin 3) (Fin 3) K)) with hU
   have hfinU : Module.finrank K W = Module.finrank K U := by
-    rw [hU, kfl3_finrank_map, CFSG.RankThree.PartTwo.Sec20.Res7.finrank_coordImage]
+    rw [hU, finrank_map_mulVecLin, CFSG.RankThree.PartTwo.Sec20.Res7.finrank_coordImage]
   obtain ⟨y, hy⟩ := kfl3_stab_conj_of_finrank hfinU
   have hstep : (projStabilizer W).map
       (MulEquiv.toMonoidHom (conjAut 3 K D * fieldAut 3 K σ)) = projStabilizer U := by
@@ -64,7 +66,7 @@ theorem graphExponent_eq_one_of_actsOnDynkinMod {Q : Type} [Group Q] [Finite Q] 
     calc ((R.subgroupOf L).map α.toMonoidHom).map e.toMonoidHom
         = ((R.subgroupOf L).map e.toMonoidHom).map
             (MulEquiv.toMonoidHom (MulAut.congr e α)) :=
-          (kfl3_map_congr e α (R.subgroupOf L)).symm
+          (map_map_congr e α (R.subgroupOf L)).symm
       _ = ((R.subgroupOf L).map e.toMonoidHom).map
             (MulEquiv.toMonoidHom (conjAut 3 K D * fieldAut 3 K σ)) := by rw [hstd]
       _ = (projStabilizer W).map

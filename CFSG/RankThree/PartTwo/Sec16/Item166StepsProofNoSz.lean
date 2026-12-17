@@ -7,6 +7,8 @@ import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
 public import CFSG.Monster.B.TwoA.Base.ElemAut
 public import CFSG.RankThree.PartTwo.Sec13.Item13Models
 public import CFSG.Sporadic.Mathieu.M22
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -37,7 +39,7 @@ theorem noSzSection_of_injective {M M' : Type} [Group M] [Group M'] (φ : M →*
   set N' : Subgroup X' := N.map e.toMonoidHom with hN'
   have : N'.Normal := Subgroup.Normal.map inferInstance _ e.surjective
   have e' : X ⧸ N ≃* X' ⧸ N' := QuotientGroup.congr N N' e rfl
-  exact h X' N' p f (suzukiModel_of_mulEquiv e'.symm hSz)
+  exact h X' N' p f (EvenSporadicStandard.Induction.RuSz.suzukiModel_of_equiv e'.symm hSz)
 
 theorem noSzSection_of_card {M : Type} [Group M] [Finite M]
     (h13 : ¬ 13 ∣ Nat.card M) (h2 : ¬ 2 ^ 10 ∣ Nat.card M) : NoSzSection M :=
@@ -67,13 +69,13 @@ theorem noSzSection_mulAut_j2 :
     NoSzSection (MulAut CFSG.Blueprint.NativeSporadic.J2) := by
   have h :=
     (CFSG.ComponentClassification.J2Cover.ctuc_j2_full_automorphism_permutation_model).2.2.2.2.1
-  have : Finite (MulAut CFSG.Blueprint.NativeSporadic.J2) := KFacts.KP7.finite_mulAut _
+  have : Finite (MulAut CFSG.Blueprint.NativeSporadic.J2) := finite_mulAut_of_finite _
   refine noSzSection_of_card ?_ ?_ <;> rw [h] <;> norm_num
 
 theorem noSzSection_mulAut_m22 :
     NoSzSection (MulAut CFSG.Blueprint.NativeSporadic.M22) := by
   have h := (CFSG.Monster.B.TwoA.Fischer.catalog_M22_full_automorphism_order).1
-  have : Finite (MulAut CFSG.Blueprint.NativeSporadic.M22) := KFacts.KP7.finite_mulAut _
+  have : Finite (MulAut CFSG.Blueprint.NativeSporadic.M22) := finite_mulAut_of_finite _
   refine noSzSection_of_card ?_ ?_ <;> rw [h] <;> norm_num
 
 end NoSzSection
@@ -160,45 +162,15 @@ theorem noSzSection_of_cover {L Y : Subgroup G} (hLY : L ≤ Y)
     (CFSG.ComponentClassification.PerfectAutomorphisms.centerQuotientHom_injective _)
     (noSzSection_mulAut_of_mulEquiv e hT)
 
-theorem isSimpleGroup_of_isQuasisimple_of_center_eq_bot {T : Type} [Group T]
-    (hq : CFSG.IsQuasisimple T) (hc : Subgroup.center T = ⊥) : IsSimpleGroup T := by
-  have : IsSimpleGroup (T ⧸ Subgroup.center T) := hq.2.1
-  have e : T ⧸ Subgroup.center T ≃* T :=
-    (QuotientGroup.quotientMulEquivOfEq hc).trans QuotientGroup.quotientBot
-  exact e.symm.isSimpleGroup
-
-theorem center_eq_bot_of_mulEquiv {T T' : Type} [Group T] [Group T'] (e : T ≃* T')
-    (h : Subgroup.center T' = ⊥) : Subgroup.center T = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  have hx' : e x ∈ Subgroup.center T' := by
-    rw [Subgroup.mem_center_iff] at hx ⊢
-    intro y
-    obtain ⟨z, rfl⟩ := e.surjective y
-    rw [← map_mul, ← map_mul, hx z]
-  rw [h, Subgroup.mem_bot, MulEquiv.map_eq_one_iff] at hx'
-  rw [hx', Subgroup.mem_bot]
-
-theorem not_isSolvable_of_isQuasisimple {T : Type} [Group T] (hq : CFSG.IsQuasisimple T) :
-    ¬ Group.IsSolvable T := by
-  intro hsol
-  have : Group.IsPerfect T := hq.1
-  obtain ⟨x, y, hxy⟩ := hq.2.2
-  have : Nontrivial (T ⧸ Subgroup.center T) := by
-    refine ⟨⟨x * y, y * x, hxy⟩⟩
-  have : Group.IsSolvable (T ⧸ Subgroup.center T) :=
-    Group.isSolvable_of_surjective (QuotientGroup.mk'_surjective (Subgroup.center T))
-  exact Group.IsPerfect.not_isSolvable (T ⧸ Subgroup.center T) this
-
 theorem isSimpleGroup_of_isLThreePi {T : Type} [Group T] (hq : CFSG.IsQuasisimple T)
     (hT : IsLThreePi T) : IsSimpleGroup T := by
   obtain ⟨p, e, hp, he, hiso⟩ := hT
   rcases hiso with ⟨hmod, ⟨φ⟩⟩ | ⟨hmod, ⟨φ⟩⟩
-  · exact isSimpleGroup_of_isQuasisimple_of_center_eq_bot hq
-      (center_eq_bot_of_mulEquiv φ (isPerfect_center_projSL p e he hmod).2)
+  · exact Quasithin.H13.Ch4.FFG2.isSimpleGroup_of_quasisimple hq
+      (center_bot_of_mulEquiv φ (isPerfect_center_projSL p e he hmod).2)
   · by_cases hq2 : 2 < p ^ e
-    · exact isSimpleGroup_of_isQuasisimple_of_center_eq_bot hq
-        (center_eq_bot_of_mulEquiv φ (isPerfect_center_projSU p e he hmod hq2).2)
+    · exact Quasithin.H13.Ch4.FFG2.isSimpleGroup_of_quasisimple hq
+        (center_bot_of_mulEquiv φ (isPerfect_center_projSU p e he hmod hq2).2)
     · exfalso
       have hp2 : p = 2 ∧ e = 1 := by
         have h1 : p ≤ p ^ e := Nat.le_self_pow (by omega) p
@@ -211,7 +183,7 @@ theorem isSimpleGroup_of_isLThreePi {T : Type} [Group T] (hq : CFSG.IsQuasisimpl
         omega
       obtain ⟨rfl, rfl⟩ := hp2
       have hsol := isSolvable_projSU_two
-      exact not_isSolvable_of_isQuasisimple hq
+      exact GH74.GLS.Stage1.Main.g2_not_solvable_of_quasisimple hq
         (Group.isSolvable_of_isSolvable_injective (f := φ.toMonoidHom) φ.injective)
 
 end Cover
@@ -241,8 +213,8 @@ theorem noSz166_of_item1514
         (fun X N _ p f => hL3 _ hL3' X N p f)
     · obtain ⟨e7⟩ := h7
       have hs : IsSimpleGroup (↥L ⧸ aschbacherSolvableCore 3 ↥L) :=
-        isSimpleGroup_of_isQuasisimple_of_center_eq_bot hLq
-          (center_eq_bot_of_mulEquiv e7 isPerfect_center_alt7.2)
+        Quasithin.H13.Ch4.FFG2.isSimpleGroup_of_quasisimple hLq
+          (center_bot_of_mulEquiv e7 isPerfect_center_alt7.2)
       exact noSzSection_of_cover h.le_y0 hY hQ hs
         (noSzSection_mulAut_of_mulEquiv e7 noSzSection_mulAut_alt7)
     · obtain ⟨e22⟩ := h22

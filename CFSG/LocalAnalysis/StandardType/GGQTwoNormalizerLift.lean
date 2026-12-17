@@ -3,6 +3,7 @@ module
 public import CFSG.Walter.W67.Section6.Util
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Lemma43Lift
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConj
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -78,8 +79,8 @@ theorem exists_normalizer_lift_of_isComplement
   obtain ⟨z, hzK, hn'S⟩ := exists_mul_mem_normalizer_of_isComplement
     hKH hKHnorm hcop hSH hS'H hKS hKsupS hKS' hKsupS' rfl
   have hnormB : z⁻¹ * n0 ∈ Subgroup.normalizer (B : Set G) :=
-    (CFSG.LocalAnalysis.RankThreeTheoremC.l43_normalizer_le_of_characteristic
-      (G := G) (Y := S) (Y₀ := B) hBS hBchar) hn'S
+    (normalizer_le_normalizer_of_characteristic
+      (G := G) (S := S) (C := B) hBS hBchar) hn'S
   have hzY : z ∈ Y := hKY hzK
   have hn'Y : z⁻¹ * n0 ∈ Y := Y.mul_mem (Y.inv_mem hzY) hn0Y
   refine ⟨z⁻¹ * n0, J.mul_mem (J.inv_mem (hKJ hzK)) hn0J, hnormB, hn'Y, ?_⟩

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofQ81P2L33E2Open
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofQ81P2L33E2Tools
+import CFSG.Shared.LieType.Simplicity.Exceptional
 
 public section
 
@@ -25,7 +26,7 @@ theorem F4_centralizer_not_isPGroup
     LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic Nat.prime_two hf hk
   have := finite_modGL (τ := Tag.F4) (K := k)
   have hsimp : IsSimpleGroup ↥(adjointGroup .F4 k) :=
-    ExcSelector.isSimpleGroup_adjointGroup_of_isQuasisimple
+    SignalizerFunctorTheorem.NonLocalExc.isSimpleGroup_adjointGroup_of_quasisimple
       (CFSG.LieType.Steinberg.Adjoint.isQuasisimple_f4 k)
   have h := inner_not_isPGroup (Y := ↥(adjointGroup .F4 k)) (C := ↥(adjointGroup .F4 k))
     (MulEquiv.refl _)

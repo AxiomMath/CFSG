@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.CosetNormalizerTorusIndex
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -38,7 +41,7 @@ theorem relIndex_eq_ncard_conj {G : Type*} [Group G] [Finite G] (E I X : Subgrou
   set Z : Subgroup G := Subgroup.centralizer {w * t} with hZ
   set K : Subgroup G := E ⊓ Z
   set C : Subgroup G := I ⊓ Z
-  have htinv : t⁻¹ = t := inv_eq_of_orderOf_eq_two ht
+  have htinv : t⁻¹ = t := inv_eq_self_of_orderOf_eq_two ht
   have htt : t * t = 1 := by rw [← pow_two, ← ht, pow_orderOf_eq_one]
   have htZ : t ∈ Z := by
     rw [hZ, Subgroup.mem_centralizer_singleton_iff]
@@ -63,7 +66,7 @@ theorem relIndex_eq_ncard_conj {G : Type*} [Group G] [Finite G] (E I X : Subgrou
     have hinv : ∀ a : Subgroup.zpowers t, ∀ x : G, x * k⁻¹ ∈ C → α a x * k⁻¹ ∈ C := by
       rintro ⟨a, ha⟩ x hx
       change a * x * a⁻¹ * k⁻¹ ∈ C
-      rcases eq_one_or_eq_of_mem_zpowers ht ha with h | h
+      rcases involution_zpowers_elements ht ha with h | h
       · simpa [h] using hx
       · rw [h]
         have h1 : t * k * t⁻¹ * k⁻¹ ∈ C := by
@@ -105,7 +108,7 @@ theorem relIndex_eq_ncard_conj {G : Type*} [Group G] [Finite G] (E I X : Subgrou
         exact hsq
       have hdodd : Odd (orderOf d) := hIodd.of_dvd_nat (I.orderOf_dvd_natCard (hX hdX).1)
       obtain ⟨n, hn⟩ := exists_pow_sq_eq_of_odd hdodd
-      have hmt := conj_pow_eq_inv hdinv n
+      have hmt := inv_conj_pow hdinv n
       refine ⟨(d ^ n)⁻¹, X.inv_mem (X.pow_mem hdX n), ?_⟩
       rw [hct, inv_inv, ← hmt, mul_assoc (t⁻¹ * d ^ n) t t, htt, mul_one, htinv, mul_assoc,
         ← pow_two, hn]

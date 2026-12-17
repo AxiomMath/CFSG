@@ -6,6 +6,7 @@ public import CFSG.ClassicalInvolution.Balance.StrongPowSuDiag
 import CFSG.LocalAnalysis.StandardType.GGTableBUnitaryEndNodeLift
 import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R166Layer
 import CFSG.GroupTheory.PLayer.CentralQuotient
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -318,13 +319,13 @@ theorem eq_of_glaPComponent_centralizer_projU_yU {L : Subgroup (PS h)}
 
 omit hp hp2 hμ hpq in
 theorem isQuasisimple_JU : CFSG.Open.IsQuasisimple ↥(JU h) :=
-  CFSG.ComponentClassification.Components.quasisimple_of_equiv
+  Open.IsQuasisimple.of_mulEquiv
     (mapProjUEquiv _ le_rfl).symm (isQuasisimple_blockU hK hq (by decide))
 
 omit [Fact ℓ.Prime] [CharP K ℓ] hK hq in
 omit [Finite K] in
 theorem dvd_card_JU : p ∣ Nat.card (↥(JU h) ⧸ Subgroup.center ↥(JU h)) := by
-  rw [← natCard_quotient_center_congr (mapProjUEquiv _ le_rfl)]
+  rw [← card_quotient_center_congr (mapProjUEquiv _ le_rfl)]
   exact dvd_card_blockU_blockJ hp hp2 hμ hpq
 
 theorem glaPLayer_JU_inf_centralizer_ne_bot :
@@ -355,10 +356,10 @@ theorem glaPLayer_JU_inf_centralizer_ne_bot :
     rw [← hmg, ← hkn, ← map_inv, ← map_mul, ← map_mul]
     exact Subgroup.mem_map_of_mem _ (conj_mem_blockU_of_mem_centralizer hdist hm hk)
   have hqs : CFSG.Open.IsQuasisimple ↥K₂ :=
-    CFSG.ComponentClassification.Components.quasisimple_of_equiv (mapProjUEquiv _ hK₂J).symm
+    Open.IsQuasisimple.of_mulEquiv (mapProjUEquiv _ hK₂J).symm
       (isQuasisimple_blockU hK hq (I := blockI) (by decide))
   have hdvd : p ∣ Nat.card (↥K₂ ⧸ Subgroup.center ↥K₂) := by
-    rw [← natCard_quotient_center_congr (mapProjUEquiv _ hK₂J)]
+    rw [← card_quotient_center_congr (mapProjUEquiv _ hK₂J)]
     have hab : (2 : Fin 4) ≠ 3 := by decide
     refine dvd_card_quotient_center_of_not_commute hp
       (x := diagU h (t2d μ) (norm_of_pow hpq (t2d_pow hμ))

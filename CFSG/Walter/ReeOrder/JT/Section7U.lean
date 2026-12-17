@@ -2,6 +2,8 @@ module
 
 public import CFSG.Walter.ReeOrder.JT.Section7T
 public import CFSG.Walter.ReeOrder.JT.Section7S
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -119,7 +121,7 @@ theorem commute_of_isPGroup_pi
   have hKL : K ≤ L := le_sup_left
   have hKcard : Nat.card (K.subgroupOf L) = r ^ (Nat.card L).factorization r := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hKL).toEquiv, hLcard, ha, hb,
-      Nat.factorization_mul (by positivity) (by positivity), Finsupp.add_apply,
+      Nat.factorization_mul (by positivity) (by positivity), add_apply,
       Nat.Prime.factorization_pow hr.out, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (fun hd => by
         have := (Nat.prime_dvd_prime_iff_eq hr.out Nat.prime_three).mp (hr.out.dvd_of_dvd_pow hd)
@@ -159,7 +161,7 @@ theorem commute_of_isPGroup_pi
       MulEquiv.orderOf_eq, h.orderOf_t]
   have huu : u * u = 1 := by rw [← pow_two, ← huo, pow_orderOf_eq_one]
   set Y := Subgroup.normalizer (K : Set G) ⊓ M with hYdef
-  have hYs : Group.IsSolvable Y := isSolvable_of_le inf_le_right hMs
+  have hYs : Group.IsSolvable Y := isSolvable_of_le_of_isSolvable inf_le_right hMs
   have huY : u ∈ Y := ⟨huK, huM⟩
   set π : Set Nat.Primes := {⟨2, Nat.prime_two⟩, ⟨3, Nat.prime_three⟩}
   have huπ : IsPiSubgroup π ((Subgroup.zpowers u).subgroupOf Y) := by
@@ -216,7 +218,7 @@ theorem commute_of_isPGroup_pi
   have hPM : P ≤ M := hPY.trans inf_le_right
   have hPK : P ≤ Subgroup.normalizer (K : Set G) := hPY.trans inf_le_left
   have huP : u ∈ Subgroup.normalizer (P : Set G) := by
-    refine mem_normalizer_of_conj_mem fun z hz => ?_
+    refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun z hz => ?_
     obtain ⟨z', hz', rfl⟩ := hz
     exact ⟨⟨u, huZG⟩ * z' * ⟨u, huZG⟩⁻¹, hS₃n.conj_mem z' hz' _, rfl⟩
   have hPcard : Nat.card P = 3 ^ (Nat.card Y).factorization 3 := by
@@ -225,7 +227,7 @@ theorem commute_of_isPGroup_pi
     congr 1
     have hc := Z.card_mul_index
     rw [← hc, Nat.factorization_mul Nat.card_pos.ne' Subgroup.index_ne_zero_of_finite,
-      Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd (fun hd =>
+      add_apply, Nat.factorization_eq_zero_of_not_dvd (fun hd =>
         hZ.p_in_pi_of_p_dvd_index ⟨3, Nat.prime_three⟩ hd (Or.inr rfl)), add_zero]
   have h710 := h.lemma_7_10 hp3 c hrq hK hP3 hPK huo huK huP
   have hdecomp : ∀ y ∈ P, ∃ a ∈ H, ∃ n ∈ Subgroup.centralizer (K : Set G), y = a * n := by
@@ -236,9 +238,9 @@ theorem commute_of_isPGroup_pi
       rw [hn]
       exact Nat.odd_iff.mpr (by rw [Nat.pow_mod]; norm_num)
     have huP₂ : u ∈ Subgroup.normalizer (P₂ : Set G) :=
-      Walter.Transitivity.le_normalizer_inf (A := Subgroup.zpowers u)
+      LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (S := Subgroup.zpowers u)
         ((Subgroup.zpowers_le).mpr huP)
-        ((Subgroup.zpowers_le).mpr (mem_normalizer_of_conj_mem fun z hz => by
+        ((Subgroup.zpowers_le).mpr (CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun z hz => by
           rw [Subgroup.mem_centralizer_iff] at hz ⊢
           intro k hk
           have hk' : u⁻¹ * k * u ∈ K := by
@@ -335,7 +337,7 @@ theorem lemma_7_11_a
     by_contra hf
     interval_cases hf' : h.f <;> norm_num at this
   have htN : h.t ∈ Subgroup.normalizer (R : Set G) :=
-    mem_normalizer_of_conj_mem fun x hx => by
+    CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun x hx => by
       rw [← h.commute_of_mem_F (hRF hx), mul_inv_cancel_right]
       exact hx
   set T := c.C ⊔ Subgroup.zpowers h.t with hTdef
@@ -379,7 +381,7 @@ theorem lemma_7_11_a
   obtain ⟨M', hM', hTM'⟩ := SolvableHall.solvable_hall_containment hNs σ₀ _ hTσ
   set M := M'.map N.subtype with hMdef
   have hMN : M ≤ N := Subgroup.map_subtype_le M'
-  have hMs : Group.IsSolvable M := isSolvable_of_le hMN hNs
+  have hMs : Group.IsSolvable M := isSolvable_of_le_of_isSolvable hMN hNs
   have hMcard : Nat.card M = Nat.card M' := Subgroup.card_map_of_injective N.subtype_injective
   have hTM : T ≤ M := fun x hx => ⟨⟨x, hTH hx⟩, hTM' (by rw [Subgroup.mem_subgroupOf]; exact hx),
     rfl⟩
@@ -388,7 +390,7 @@ theorem lemma_7_11_a
     have hidx : ¬ 3 ∣ M'.index := fun hd =>
       hM'.p_in_pi_of_p_dvd_index ⟨3, Nat.prime_three⟩ hd (Or.inr (Or.inl rfl))
     rw [← M'.card_mul_index, Nat.factorization_mul Nat.card_pos.ne'
-      Subgroup.index_ne_zero_of_finite, Finsupp.add_apply,
+      Subgroup.index_ne_zero_of_finite, add_apply,
       Nat.factorization_eq_zero_of_not_dvd hidx, add_zero]
   have hHM : H ≤ M := by
     obtain ⟨SM⟩ : Nonempty (Sylow 3 M') := inferInstance

@@ -53,7 +53,7 @@ theorem exists_fixed_of_sq {U : Subgroup M} (hU : IVK.IsFourSubgroup U) {t : M}
     rw [this, inv_eq_of_mul_eq_one_right (hsq v' hv'U)]
   · calc t * (v * v') * t⁻¹ = (t * v * t⁻¹) * (t * v' * t⁻¹) := by group
       _ = v' * v := by rw [← hv', hback]
-      _ = v * v' := P49T.comm_of_four hU hv'U hvU
+      _ = v * v' := Stage2.Signalizer.Odd87.comm_of_mem_four hU hv'U hvU
 
 end FourGroup
 
@@ -388,7 +388,7 @@ theorem abstract_N (A S U : Subgroup M) (u' x p : M)
           _ = (n₂ * n₂) * v := by group
       have hvw : ∀ w ∈ U, v * w * v⁻¹ = w := by
         intro w hw
-        calc v * w * v⁻¹ = (w * v) * v⁻¹ := by rw [P49T.comm_of_four hU hvU hw]
+        calc v * w * v⁻¹ = (w * v) * v⁻¹ := by rw [Stage2.Signalizer.Odd87.comm_of_mem_four hU hvU hw]
           _ = w := by group
       refine ⟨n₂ * v, ?_, ?_, ?_⟩
       · calc n₂ * v * (n₂ * v) = (n₂ * n₂) * (n₂⁻¹ * v * n₂) * v := by group

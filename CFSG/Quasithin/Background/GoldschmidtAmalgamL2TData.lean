@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL2TQY
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3Hyp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -29,7 +30,7 @@ theorem centralizer_U_le_QB :
   have hCB : B ⊓ Subgroup.centralizer (conjClosure V B : Set D) ≤ B := inf_le_left
   have hBC : B ≤ Subgroup.normalizer
       ((B ⊓ Subgroup.centralizer (conjClosure V B : Set D) : Subgroup D) : Set D) := by
-    refine le_normalizer_of_conj_mem fun b hb c hc =>
+    refine le_normalizer_of_forall_conj fun b hb c hc =>
       ⟨B.mul_mem (B.mul_mem hb hc.1) (B.inv_mem hb), ?_⟩
     refine Subgroup.mem_centralizer_iff.mpr fun u hu => ?_
     have hu' : b⁻¹ * u * b ∈ conjClosure V B := by

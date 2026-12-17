@@ -58,7 +58,7 @@ theorem w183l312_NOf_eq_inf_centralizer {n : ℕ} {M V₀ V : Subgroup G} {g : G
     have huMg : u ∈ conjSubgroup M g := by
       rwa [hnormEq] at huNormVg
     have huU : u ∈ UOf M V g := Subgroup.mem_inf.mpr ⟨huV, huMg⟩
-    obtain ⟨x, hxVg, hxM⟩ := IsConcreteLE.not_le_iff_exists.mp h.inCalOStar.1.1.1
+    obtain ⟨x, hxVg, hxM⟩ := not_le_iff_exists_mem_notMem.mp h.inCalOStar.1.1.1
     have hxB : x ∉ BOf M V g := by
       intro hxB
       exact hxM (Subgroup.mem_inf.mp hxB).2
@@ -228,7 +228,7 @@ theorem w183l312_normalizes_sup (x : Ctx188 D V₀ V H i 3) (M : ModDataE H (eOm
         _ = conjSubgroup (conjSubgroup V s) h' :=
             (conjSubgroup_conjSubgroup V s h').symm
         _ = conjSubgroup V h' := by rw [hVs]
-    rw [conjSubgroup_sup, hVs, hconj]
+    rw [nineThree_conj_sup, hVs, hconj]
     exact sup_le le_sup_left (x.w183l312_conj_le_sup M hLH hV1 hhH hsup hh')
   have hleft := hmap t ht
   have hright := hmap t⁻¹ (D.T.inv_mem ht)

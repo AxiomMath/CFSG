@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.Ch5Sec1Lem513Sub
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34ModCoord
 public import CFSG.Quasithin.Vol2.Ch6OrthIrred
 public import CFSG.Quasithin.Vol2.Ch6Remark612
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -49,14 +50,14 @@ theorem IsOrthCh5.exists_not_conj_ch6 {L V : Subgroup G} {n : ℕ} (h : IsOrthCh
     simp only [hEv₂, map_one] at this
     exact one_ne_zero this
   ·
-    have hmem : conjAct V ⟨ℓ, hLV hℓ⟩ ∈ autOn L V := mem_autOn_iff.mpr ⟨⟨ℓ, hLV hℓ⟩, hℓ, rfl⟩
+    have hmem : conjAct V ⟨ℓ, hLV hℓ⟩ ∈ autOn L V := Vol2.Ch10.SecA.mem_autOn_iff'.mpr ⟨⟨ℓ, hLV hℓ⟩, hℓ, rfl⟩
     set γ := eρ.symm ⟨_, hmem⟩ with hγ
     have hγ' : ((eρ γ : ↥(autOn L V)) : MulAut ↥V) = conjAct V ⟨ℓ, hLV hℓ⟩ := by
       rw [hγ, MulEquiv.apply_symm_apply]
     have hconj : ((eρ γ : ↥(autOn L V)) : MulAut ↥V) v₁ = v₂ := by
       rw [hγ']
       apply Subtype.ext
-      rw [conjAct_apply_coe]
+      rw [Ch4.G2Ru.conjAct_apply_coe]
       exact heq
     have h1 := hE γ v₁
     rw [hconj, hEv₂, hEv₁] at h1
@@ -78,7 +79,7 @@ theorem IsNatQuotCh5.exists_conj_mul_mem_ch6 {L N : Subgroup G} {n : ℕ} (h : I
   have hYx : Multiplicative.toAdd (Y ⟨x, hx⟩) ≠ 0 := fun h0 => hxC ((hYk _).mp h0)
   have hYy : Multiplicative.toAdd (Y ⟨y, hy⟩) ≠ 0 := fun h0 => hyC ((hYk _).mp h0)
   obtain ⟨A, hA⟩ := exists_sl2_mulVec_eq _ _ hYx hYy
-  obtain ⟨ℓN, hℓL, hℓ⟩ := mem_autOn_iff.mp (π (slToStated A)).2
+  obtain ⟨ℓN, hℓL, hℓ⟩ := Vol2.Ch10.SecA.mem_autOn_iff'.mp (π (slToStated A)).2
   refine ⟨ℓN, hℓL, ?_⟩
   have hw : (ℓN : G) * x * (ℓN : G)⁻¹ ∈ N :=
     (Subgroup.mem_normalizer_iff.mp ℓN.2 x).mp hx
@@ -88,7 +89,7 @@ theorem IsNatQuotCh5.exists_conj_mul_mem_ch6 {L N : Subgroup G} {n : ℕ} (h : I
       ⟨(ℓN : G) * x * (ℓN : G)⁻¹, hw⟩ := by
     rw [← hℓ]
     apply Subtype.ext
-    rw [conjAct_apply_coe]
+    rw [Ch4.G2Ru.conjAct_apply_coe]
   rw [h2] at h1
   have h3 : Y (⟨(ℓN : G) * x * (ℓN : G)⁻¹, hw⟩ * ⟨y, hy⟩⁻¹) = 1 := by
     rw [map_mul, map_inv]
@@ -203,7 +204,7 @@ theorem commutator_eq_and_inf_of_orth_ch6 (h : Hyp611 G T M L V n) (horth : IsOr
     rw [e]
     exact V.mul_mem hv ((Subgroup.mem_normalizer_iff.mp (hLV hl) v⁻¹).mp (V.inv_mem hv))
   have hLc : L ≤ Subgroup.normalizer ((⁅V, L⁆ : Subgroup G) : Set G) :=
-    le_normalizer_commutator_of hLV Subgroup.le_normalizer
+    A5.le_normalizer_commutator hLV Subgroup.le_normalizer
   refine ⟨?_, ?_⟩
   · rcases horth.irreducible_ch6 hn ⁅V, L⁆ hVL hLc with h0 | h0
     · exact absurd h0 h.module.2.2
@@ -233,13 +234,13 @@ theorem omegaOne_le_of_orth_ch6 (h512 : Stmt5_1_2) (h513 : Stmt5_1_3) (h : Hyp61
   set Q := pCoreOf 2 (L ⊔ T) with hQdef
   set R := omegaOneCenterOf Q with hRdef
   have hQ : ch6Q T V = Q := h.centralizer_eq
-  have hRZ : R ≤ centerOf Q := A4.omegaOneCenterOf_le_centerOf Q
+  have hRZ : R ≤ centerOf Q := RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le Q
   have hQLT : Q ≤ L ⊔ T := CFSG.LieType.BorelTits.pCoreOf_le 2 _
   have hRN : L ⊔ T ≤ Subgroup.normalizer (R : Set G) :=
     (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (L ⊔ T)).trans
       (normalizer_le_normalizer_of_map_mulEquiv (F := fun X => omegaOneCenterOf X)
         (fun φ X => omegaOneCenterOf_map_mulEquiv φ X) _)
-  have hRe : IsElemAbelian 2 R := B2F.isElemAbelian_omegaOneCenterOf Q
+  have hRe : IsElemAbelian 2 R := RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian Q
   have hVR : V ≤ R := by
     intro v hv
     have hvC : v ∈ Subgroup.centralizer (Q : Set G) := by
@@ -283,7 +284,7 @@ theorem omegaOne_le_of_orth_ch6 (h512 : Stmt5_1_2) (h513 : Stmt5_1_3) (h : Hyp61
   obtain ⟨hVLc, hVC⟩ := h.commutator_eq_and_inf_of_orth_ch6 horth (by omega)
   rcases ((stmt6_1_2 h512 h513) G T M L R n hR611).1 with hsum | hnat | ⟨-, hRorth⟩
   · exact (horth.false_of_sumTwo_ch6 (by omega) hVR hsum
-      (fun a ha b hb => B2F.isElemAbelian_comm hRe ha hb)).elim
+      (fun a ha b hb => LocalAnalysis.RankThreeTheoremC.parity_comm hRe ha hb)).elim
   · have hVRc : V ≤ ⁅R, L⁆ := hVLc ▸ Subgroup.commutator_mono hVR le_rfl
     exact (horth.false_of_isNatQuot_ch6 hVRc hVC hnat).elim
   · rcases hRorth.irreducible_ch6 (by omega) V hVR h.L_le_normalizer with h0 | h0

@@ -1,8 +1,12 @@
 module
 
 public import CFSG.Sporadic.SuzRecog.Fibre
-public import CFSG.Sporadic.SuzRecog.RigidL2Cert
 public import CFSG.Sporadic.Co1Patterson.AmalgamInnerCore
+import Certificates.Kernel.Sporadic.OddCore.SuzRg
+public import CFSG.Sporadic.SuzRecog.RigidL2Tests
+import CFSG.Init.Data.Array.Basic
+import CFSG.Shared.Init.Data.Array.Lemmas
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
 
 public section
 
@@ -130,13 +134,13 @@ theorem rigUTest_iff {t : Tab} {l : Lm} (ht : TabRep t (kapL l)) :
     rcases h1 with h1 | h1
     · exact Or.inl ((tab_eq_iff ht hv hv).1 h1)
     · right
-      rw [(tab_eq_iff ht hv (xor_lt hv (by norm_num))).1 h1, bitVec_xor]
+      rw [(tab_eq_iff ht hv (Certificates.Kernel.RouteCK.xor_lt64 hv (by norm_num))).1 h1, bitVec_xor]
   · have key : rigBil v ≠ 0 ∨ t[v]! = v ∨ t[v]! = v ^^^ 1 := by
       by_cases hb : rigBil v = 0
       · right
         rcases h (bitVec v) ((rigBil_eq_zero_iff v hv).1 hb) with h1 | h1
         · exact Or.inl ((tab_eq_iff ht hv hv).2 h1)
-        · refine Or.inr ((tab_eq_iff ht hv (xor_lt hv (by norm_num))).2 ?_)
+        · refine Or.inr ((tab_eq_iff ht hv (Certificates.Kernel.RouteCK.xor_lt64 hv (by norm_num))).2 ?_)
           rw [bitVec_xor]
           exact h1
       · exact Or.inl hb
@@ -177,19 +181,19 @@ section Tables
 
 theorem rigCommV_iff {a b : Array ℕ} {X Y : Equiv.Perm (Fin 1782)} (ha : Rep 1782 a X)
     (hb : Rep 1782 b Y) : rigCommV a b = true ↔ ∃ i < 4, X * Y = qE i * (Y * X) := by
-  rw [rigCommV, anyBelow_eq_true]
+  rw [rigCommV, KS.MaxD2.anyBelow_iff]
   refine exists_congr fun i => and_congr_right fun hi => allLt_eq_iff fun z => ?_
   rw [beq_iff_eq, hb z, ha (Y z), ha z, hb (X z), rep_qE (by omega) (Y (X z))]
   rfl
 
 theorem rigModV_iff {a s : Array ℕ} {X S : Equiv.Perm (Fin 1782)} (ha : Rep 1782 a X)
     (hs : Rep 1782 s S) : rigModV a s = true ↔ ∃ i < 4, X = S * qE i := by
-  rw [rigModV, anyBelow_eq_true]
+  rw [rigModV, KS.MaxD2.anyBelow_iff]
   exact exists_congr fun i => and_congr_right fun hi => rigEqComp_iff ha hs (rep_qE (by omega))
 
 theorem rigInV_iff {a : Array ℕ} {X : Equiv.Perm (Fin 1782)} (ha : Rep 1782 a X) :
     rigInV a = true ↔ ∃ i < 4, X = qE i := by
-  rw [rigInV, anyBelow_eq_true]
+  rw [rigInV, KS.MaxD2.anyBelow_iff]
   exact exists_congr fun i => and_congr_right fun hi => eqA_iff ha (rep_qE (by omega))
 
 end Tables
@@ -199,10 +203,6 @@ theorem rigUWords_lt (c : ℕ) : ∀ k ∈ rigUWords.getD c [], k < 10 := by
   · interval_cases c <;> decide
   · rw [List.getD_eq_default _ _ (by simp [rigUWords]; omega)]
     simp
-
-theorem rigRTab_eq {c j : ℕ} (hc : c < 16) (hj : j < 128) :
-    rigRTab c j = compA 1782 (rigUTab c) qElts[j]! := by
-  rw [rigRTab, rigRTabs, getElem!_ofFn' _ hc, getElem!_ofFn' _ hj]
 
 section Elements
 
@@ -335,7 +335,7 @@ theorem uHat_zero : uHat 0 = 1 := by
 
 theorem rep_rElt {c j : ℕ} (hc : c < 16) (hj : j < 128) :
     Rep 1782 (rigRTab c j) (rElt c j : Equiv.Perm (Fin 1782)) := by
-  rw [rigRTab_eq hc hj]
+  rw [CertificateChecks.KernelSpor.SuzRg.rtab_eq hc hj]
   exact rep_compA (rep_uHat c) (rep_qE hj)
 
 theorem phi0_rElt {c j : ℕ} (hj : j < 128) : phi0 (rElt c j) = phi0 (uHat c) := by
@@ -368,8 +368,8 @@ theorem exists_eq_rElt {r : ↥(invE 1)} (hr : phi0 r ∈ uSub) :
   obtain ⟨t, ht, hrep⟩ := kappa_rho1_enumerates.complete _ hmem
   obtain ⟨i, hi, rfl⟩ := exists_getElem!_of_mem ht
   have hU : rigUTest matEnum.tabs[i]! = true := (rigUTest_iff hrep).2 hr
-  have hc := allLt_iff.1 rigUComplete_check i (by rwa [matEnum_size] at hi)
-  rw [hU, Bool.not_true, Bool.false_or, anyBelow_eq_true] at hc
+  have hc := allLt_iff.1 CertificateChecks.KernelSpor.SuzRg.rigUCompleteOK_true i (by rwa [matEnum_size] at hi)
+  rw [hU, Bool.not_true, Bool.false_or, KS.MaxD2.anyBelow_iff] at hc
   obtain ⟨c, hc16, hce⟩ := hc
   rw [beq_iff_eq] at hce
   rw [hce] at hrep
@@ -391,7 +391,7 @@ theorem exists_eq_rElt {r : ↥(invE 1)} (hr : phi0 r ∈ uSub) :
 
 theorem phi0_uHat_mem {c : ℕ} (hc : c < 16) :
     phi0 (uHat c) ∈ uSub := by
-  have h := rigLift_check
+  have h := CertificateChecks.KernelSpor.SuzRg.rigLiftOK_true
   rw [rigLiftOK, List.all_eq_true] at h
   have h' := h c (List.mem_range.2 hc)
   simp only [Bool.and_eq_true] at h'
@@ -428,7 +428,7 @@ theorem gen_spec {i : ℕ} (hi : i < 8) :
       (∀ k ∈ u, k < 10) ∧ rigComm (cWord u) w0Tab = true ∧ rigComm (rigRTab c j) w0Tab = true ∧
       allLt 1782 (fun z => (cWord u)[(rigSTab s)[z]!]! == (rigRTab c j)[(cWord u)[z]!]!) =
         true := by
-  have h := rigGen_check
+  have h := CertificateChecks.KernelSpor.SuzRg.rigGenOK_true
   rw [rigGenOK, List.all_eq_true] at h
   have h' := h i (List.mem_range.2 hi)
   rcases e : rigGens.getD i (0, [], 0, 0) with ⟨s, u, c, j⟩
@@ -447,7 +447,7 @@ theorem seed_spec {s : ℕ} (hs : s < 2) :
         eqA 1782 (compA 1782 (rigRTab c' j') (rigRTab c' j'))
           (compA 1782 (rigSTab s) (rigSTab s)) = true →
         rigModV (rigRTab c' j') (rigSTab s) = true := by
-  have h := rigStab_check
+  have h := CertificateChecks.KernelSpor.SuzRg.rigStabOK_true
   rw [rigStabOK, List.all_eq_true] at h
   have h' := h s (List.mem_range.2 hs)
   rcases e : rigSeeds.getD s (0, 0) with ⟨c, j⟩
@@ -514,7 +514,7 @@ theorem rep_tProd {m : ℕ} (hm : m < 256) :
         exact h
       · simp only [↓reduceIte]
         exact rep_compA h (rep_tElt (hl i List.mem_cons_self))
-  rw [rigProdTabs, getElem!_ofFn' _ hm]
+  rw [rigProdTabs, GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hm]
   exact key _ (fun i hi => List.mem_range.1 hi) _ _ rep_idA
 
 theorem tProd_mem {F : Subgroup ↥(invE 1)} (hT : ∀ i < 8, tElt i ∈ F) (m : ℕ) : tProd m ∈ F := by
@@ -536,12 +536,12 @@ theorem R0_le_of {F : Subgroup ↥(invE 1)} (hV : vSub ≤ F) (hT : ∀ i < 8, t
     R0 ≤ F := by
   intro r hr
   obtain ⟨c, hc, j, hj, rfl, hcomm⟩ := exists_of_mem_R0 hr
-  have h0 := rigDecomp_check
+  have h0 := CertificateChecks.KernelSpor.SuzRg.rigDecompOK_true
   rw [rigDecompOK, List.all_eq_true] at h0
   have h1 := allLt_iff.1 (h0 c (List.mem_range.2 hc)) j hj
-  rw [hcomm, Bool.not_true, Bool.false_or, anyBelow_eq_true] at h1
+  rw [hcomm, Bool.not_true, Bool.false_or, KS.MaxD2.anyBelow_iff] at h1
   obtain ⟨m, hm, h2⟩ := h1
-  obtain ⟨i, hi, he⟩ := anyBelow_eq_true.1 h2
+  obtain ⟨i, hi, he⟩ := KS.MaxD2.anyBelow_iff.1 h2
   have e : rElt c j = tProd m * qEC i :=
     Subtype.ext ((rigEqComp_iff (rep_rElt hc hj) (rep_tProd hm) (rep_qE (by omega))).1 he)
   rw [e]
@@ -555,7 +555,7 @@ theorem vSub_le_vCent {r : ↥(invE 1)} (hr : r ∈ K0) : vSub ≤ vCent vSub_ce
 
 theorem comm_tElt {i k : ℕ} (hi : i < 8) (hk : k < 8) :
     tElt i * tElt k * (tElt i)⁻¹ * (tElt k)⁻¹ ∈ vSub := by
-  have h := rigComm_check
+  have h := CertificateChecks.KernelSpor.SuzRg.rigCommOK_true
   rw [rigCommOK, List.all_eq_true] at h
   have h' := List.all_eq_true.1 (h i (List.mem_range.2 hi)) k (List.mem_range.2 hk)
   obtain ⟨v, hv, e⟩ := (rigCommV_iff (rep_tElt hi) (rep_tElt hk)).1 h'
@@ -566,7 +566,7 @@ theorem comm_tElt {i k : ℕ} (hi : i < 8) (hk : k < 8) :
 theorem mem_vSub_of_comm {r : ↥(invE 1)} (hr : r ∈ R0) (h : ∀ i < 8, r * tElt i = tElt i * r) :
     r ∈ vSub := by
   obtain ⟨c, hc, j, hj, rfl, hcomm⟩ := exists_of_mem_R0 hr
-  have h0 := rigCenter_check
+  have h0 := CertificateChecks.KernelSpor.SuzRg.rigCenterOK_true
   rw [rigCenterOK, List.all_eq_true] at h0
   have h1 := allLt_iff.1 (h0 c (List.mem_range.2 hc)) j hj
   have h2 : ((List.range 8).all fun i => rigComm (rigRTab c j) (rigTTab i)) = true := by
@@ -696,7 +696,7 @@ theorem R0_le_of_seeds {F : Subgroup ↥(invE 1)} (hV : vSub ≤ F) (hS0 : sElt 
 
 theorem x1_spec : x1E ∈ K0 ∧ x1E ^ 5 = 1 ∧
     ∀ t ∈ R0, t * x1E * t⁻¹ * x1E⁻¹ ∈ vSub → t ∈ vSub := by
-  have h := rigX1_check
+  have h := CertificateChecks.KernelSpor.SuzRg.rigX1OK_true
   rw [rigX1OK] at h
   simp only [Bool.and_eq_true, List.all_eq_true] at h
   obtain ⟨⟨⟨-, h1⟩, h2⟩, h3⟩ := h
@@ -726,7 +726,7 @@ theorem x1_spec : x1E ∈ K0 ∧ x1E ^ 5 = 1 ∧
     exact qEC_mem_vSub hj4
 
 theorem x2_spec : x2E ∈ K0 ∧ x2E ^ 3 ∈ R0 := by
-  have h := rigX2_check
+  have h := CertificateChecks.KernelSpor.SuzRg.rigX2OK_true
   rw [rigX2OK] at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨-, h1⟩, h2⟩ := h
@@ -774,7 +774,7 @@ theorem K0_le_of_gens {D : Subgroup ↥(invE 1)} (hD : D ≤ K0) (hR : R0 ≤ D)
   obtain ⟨i, hi, rfl⟩ := exists_getElem!_of_mem ht
   have h1t : (matEnum.tabs[i]!)[1]! = 1 :=
     (tab_eq_iff hrep (by norm_num) (by norm_num)).2 (phi0_e0 hk)
-  have hb := rigBfs_check
+  have hb := CertificateChecks.KernelSpor.SuzRg.rigBfsOK_true
   simp only [rigBfsOK] at hb
   have hb' := allLt_iff.1 hb i (by rwa [matEnum_size] at hi)
   rw [h1t] at hb'
@@ -951,7 +951,7 @@ theorem le_R0 {P : Subgroup ↥(invE 1)} (hPK : P ≤ K0)
     rw [← hxv, h, bitVec_one_zero] at this
     exact one_ne_zero this
   have hbv : rigBil v = 0 := (rigBil_eq_zero_iff v hv).2 (by rw [hxv]; exact x₀.2.2)
-  have hirr := rigIrred_check
+  have hirr := CertificateChecks.KernelSpor.SuzRg.rigIrredOK_true
   simp only [rigIrredOK] at hirr
   have h1 := allLt_iff.1 hirr v hv
   simp only [Bool.or_eq_true, beq_iff_eq, hv0, hv1, hbv, bne_self_eq_false, Bool.false_eq_true,
@@ -974,7 +974,7 @@ theorem le_R0 {P : Subgroup ↥(invE 1)} (hPK : P ≤ K0)
     obtain ⟨u, hu, rfl⟩ := exists_bitVec y
     have h2 := allLt_iff.1 h1 u hu
     have hbu : rigBil u = 0 := (rigBil_eq_zero_iff u hu).2 hy
-    simp only [hbu, bne_self_eq_false, Bool.false_or, anyBelow_eq_true, beq_iff_eq] at h2
+    simp only [hbu, bne_self_eq_false, Bool.false_or, KS.MaxD2.anyBelow_iff, beq_iff_eq] at h2
     obtain ⟨m, -, hm⟩ := h2
     rw [← hm]
     exact bitVec_rigXor_mem hb m

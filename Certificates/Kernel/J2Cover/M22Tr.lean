@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.J2Cover.M22TrN
 public import Certificates.Kernel.J2Cover.M22Fold
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -14,13 +15,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KC.J2Models
 open CFSG.Monster.B.Co2.Native
 open CFSG.ComponentClassification.J2Cover.Models
 open CFSG.Monster.B.Co2 (allLt_iff)
-
-private theorem strictB_m22 (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
-private theorem blt_m22 {a b : Nat} (h : a < b) : Nat.blt a b = true := by
-  rw [Nat.blt_eq]
-  exact h
 
 theorem testBit_xorRN (p : Nat → Nat) (j lo : Nat) :
     ∀ len, (xorRN p lo len).testBit j = xorR (fun i => (p i).testBit j) lo len
@@ -58,7 +52,7 @@ theorem pK_lt (i a : Nat) : pK i a < 128 := by
 theorem stR_eq (R : Nat) {a d : Nat} (ha : a < 128) (hd : d < 128) (i : Nat) :
     stR R (DP a) (DI a) (DP d) i = t7 R (pK i a) (pK (iK i a) d) := by
   unfold pK iK
-  rw [blt_m22 ha, blt_m22 hd]
+  rw [CFSG.blt_t ha, CFSG.blt_t hd]
   rfl
 
 theorem r7_spec {x y : Nat} (hx : x < 128) (hy : y < 128) :
@@ -108,7 +102,7 @@ theorem fT7_spec {k d : Nat} (hk : k < 3) (hd : d < 128) :
   unfold fT7P fT7 at h
   rw [e1, e2] at h
   beta_reduce at h
-  rw [strictB_m22] at h
+  rw [Raw.strictB_eq] at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨h0, h1⟩, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩ := h
   refine ⟨fun j hj => ?_, h6⟩
@@ -121,7 +115,7 @@ theorem fT7_spec {k d : Nat} (hk : k < 3) (hd : d < 128) :
   · exact h5
 
 theorem kTrAB : ((allLt 6 fun j => !maskBit (bMask j) 0) && !maskBit muMask 0) = true := by
-  rw [allLt_eq_allN]
+  rw [KernelTitsW.allLt_allN]
   quickRfl
 
 theorem trC : transferCheck = true := by

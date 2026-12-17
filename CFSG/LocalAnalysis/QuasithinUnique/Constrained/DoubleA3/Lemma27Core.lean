@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.Lemma27
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -23,7 +24,7 @@ theorem lemma2_4_27A3_part34 (hD : AppC.C56DoubleA3) (h27_1 : Lemma2_4_27_1A3)
       ⁅conjJoin S L, conjR (blockU0 S L) x⁆ = conjJoin S L) := by
   obtain ⟨s, hcfg⟩ := exists_A3A3 hcs h3 hne
   obtain ⟨hidx, hbJ, hJT⟩ := h27_1 G T M H S L hcs h3 hne
-  have hTN : T ≤ normalizer (S : Set G) := normalizer_of_relIndex_two hcs.le_T hidx
+  have hTN : T ≤ normalizer (S : Set G) := le_normalizer_of_relIndex_two hcs.le_T hidx
   obtain ⟨hU0, hDab, hbD, hQ, -, -, hx⟩ := hD G T M H S L hcs h3 hne T hcs.le_T le_rfl hidx
   have hQ' : pCoreOf 2 H = blockD S L ⊔ blockU0 S L := by rw [← hbD]; exact hQ
   have hUL : blockU L ≤ L := hcfg.isA4.le

@@ -4,6 +4,8 @@ public import CFSG.GroupTheory.ABGLocalTools.PStabilityCoreGW
 public import CFSG.GroupTheory.ABGLocalTools.PStabilitySL2Props
 import CFSG.GroupTheory.ABGLocalTools.PStabilityDGroup
 import CFSG.GroupTheory.ABGLocalTools.RelativeStability
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -12,17 +14,6 @@ open Subgroup
 namespace CFSG.ABGLocalTools
 
 variable {G M : Type*} [Group G] [Group M]
-
-theorem eq_one_of_pow_two_pow_eq_one_of_odd {N : Subgroup G} (hN : Odd (Nat.card N)) {g : G}
-    (hgN : g ∈ N) {k : ℕ} (hg : g ^ 2 ^ k = 1) : g = 1 := by
-  have h1 : orderOf g ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hg
-  have h2 : orderOf g ∣ Nat.card N := by
-    have h := orderOf_dvd_natCard (⟨g, hgN⟩ : N)
-    rw [← orderOf_coe] at h
-    exact h
-  have hcop : Nat.Coprime (2 ^ k) (Nat.card N) :=
-    Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr hN)
-  exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hcop h1 h2)
 
 theorem twoSubgroupsCyclic_bot : TwoSubgroupsCyclic (⊥ : Subgroup M) := by
   intro T hT _
@@ -65,7 +56,7 @@ theorem mem_pCore_comap_of_twoSubgroupsCyclic (hp : p ≠ 2) (π : G →* M)
       have hk' : ((d : B.comap π) : G) ^ 2 ^ k = 1 := by
         have := congrArg (fun y : D => ((y : B.comap π) : G)) hk
         simpa using this
-      have h1 := eq_one_of_pow_two_pow_eq_one_of_odd hker (g := ((d : B.comap π) : G)) hd hk'
+      have h1 := eq_one_of_mem_odd hker (x := ((d : B.comap π) : G)) hd hk'
       rw [mem_bot]
       exact Subtype.ext (Subtype.ext h1)
     have hrange : f.range ≤ B := by

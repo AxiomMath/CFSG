@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.BigAnyHex
+import CFSG.Shared.LieType.Steinberg.Adjoint.Pairs
 
 public section
 
@@ -18,20 +19,12 @@ section TriData
 
 variable {τ : Tag} {w : WeylGroup τ}
 
-theorem iform_neg_right_tri (x y : Fin τ.rank → ℤ) : iform x (-y) = -iform x y := by
-  have := iform_smul_right (τ := τ) (-1) x y
-  simpa using this
-
-theorem rootChar_neg_tri {L : Type} [Field L] (a : Fin τ.rank → Lˣ) (x : Fin τ.rank → ℤ) :
-    rootChar a (-x) = (rootChar a x)⁻¹ := by
-  rw [← zero_sub, rootChar_sub, rootChar_zero, one_mul]
-
 theorem tri_form01 (hτ : SimplyLacedTag τ)
     (hw3 : ∀ δ : Fin τ.rank → ℤ, IsRoot τ δ → w • w • δ = -(w • δ) - δ) {γ : Fin τ.rank → ℤ}
     (hγ : IsRoot τ γ) : iform γ (w • γ) = -1 := by
   have h1 : iform (w • γ) (w • w • γ) = iform γ (w • γ) := iform_smul w γ (w • γ)
-  rw [hw3 γ hγ, iform_sub_right, iform_neg_right_tri, iform_comm (w • γ) γ,
-    iform_self_eq_two hτ ((isRoot_smul_iff w).2 hγ)] at h1
+  rw [hw3 γ hγ, iform_sub_right, CrossChar.iform_neg_snd, iform_comm (w • γ) γ,
+    outer_iform_self_of_simplyLaced hτ ((isRoot_smul_iff w).2 hγ)] at h1
   omega
 
 theorem tri_w3 (hw3 : ∀ δ : Fin τ.rank → ℤ, IsRoot τ δ → w • w • δ = -(w • δ) - δ)
@@ -56,8 +49,8 @@ theorem tri_refl10 (hτ : SimplyLacedTag τ)
 theorem tri_form12 (hτ : SimplyLacedTag τ)
     (hw3 : ∀ δ : Fin τ.rank → ℤ, IsRoot τ δ → w • w • δ = -(w • δ) - δ) {γ : Fin τ.rank → ℤ}
     (hγ : IsRoot τ γ) : iform (w • γ) (w • w • γ) = -1 := by
-  rw [hw3 γ hγ, iform_sub_right, iform_neg_right_tri, iform_comm (w • γ) γ, tri_form01 hτ hw3 hγ,
-    iform_self_eq_two hτ ((isRoot_smul_iff w).2 hγ)]
+  rw [hw3 γ hγ, iform_sub_right, CrossChar.iform_neg_snd, iform_comm (w • γ) γ, tri_form01 hτ hw3 hγ,
+    outer_iform_self_of_simplyLaced hτ ((isRoot_smul_iff w).2 hγ)]
   norm_num
 
 theorem tri_refl12 (hτ : SimplyLacedTag τ)
@@ -205,15 +198,15 @@ theorem triY_ne_one (hτ : SimplyLacedTag τ)
     have : rootDiagUnit τ (hexY w q γ ω) = rootDiagUnit τ (1 : Fin τ.rank → Lˣ) := by
       rw [h, rootDiagUnit_one]
     exact CFSG.LieType.Chevalley.rootDiagUnit_injective this
-  have hc : rootChar (hexY w q γ ω) γ = 1 := by rw [hY, rootChar_one']
+  have hc : rootChar (hexY w q γ ω) γ = 1 := by rw [hY, KE.CTTorus.rootChar_one]
   have h01 := tri_form01 hτ hw3 hγ
   have hf1 : iform (w • γ) γ = -1 := by rw [iform_comm]; exact h01
   have hf2 : iform (w • w • γ) γ = -1 := by
-    rw [hw3 γ hγ, iform_sub_left, iform_neg_left', hf1, iform_self_eq_two hτ hγ]
+    rw [hw3 γ hγ, iform_sub_left, CrossChar.iform_neg_fst, hf1, outer_iform_self_of_simplyLaced hτ hγ]
     norm_num
   unfold hexY at hc
-  rw [rootChar_mul_tuple, rootChar_mul_tuple, rootChar_Hchar, rootChar_Hchar, rootChar_Hchar,
-    iform_self_eq_two hτ hγ, hf1, hf2] at hc
+  rw [ClassicalInvolution.ModelFacts.Levi.rootChar_mul, ClassicalInvolution.ModelFacts.Levi.rootChar_mul, rootChar_Hchar, rootChar_Hchar, rootChar_Hchar,
+    outer_iform_self_of_simplyLaced hτ hγ, hf1, hf2] at hc
   have hz : ω ^ ((2 : ℤ) - q - (q : ℤ) ^ 2) = 1 := by
     rw [← hc, zpow_sub, zpow_sub, zpow_neg_one, zpow_neg_one, ← Nat.cast_pow, zpow_natCast,
       zpow_natCast]
@@ -239,7 +232,7 @@ theorem triY_conj (hτ : SimplyLacedTag τ)
     abel
   have hc2 : (rootReflection (w • γ) * rootReflection γ) • (w • w • γ) = w • γ := by
     have hf : iform γ (w • w • γ) = -1 := by
-      rw [hr2eq, iform_sub_right, iform_neg_right_tri, h01, iform_self_eq_two hτ hγ]
+      rw [hr2eq, iform_sub_right, CrossChar.iform_neg_snd, h01, outer_iform_self_of_simplyLaced hτ hγ]
       norm_num
     rw [mul_smul, rootReflection_smul_sl hτ hγ, hf, hr2eq,
       show -(w • γ) - γ - (-1 : ℤ) • γ = -(w • γ) by simp, smul_neg,
@@ -325,7 +318,7 @@ theorem bigAnyPBig_of_phi3 (hp7 : 7 ≤ p) (hMΓ : S.D.model ≤ S.Γ) : BigAnyP
   set q := S.D.q with hq
   set ω : Lˣ := rootChar a' γ with hω
   have hωp : ω ^ p = 1 := by
-    rw [hω, ← rootChar_pow, hpow', rootChar_one']
+    rw [hω, ← rootChar_pow, hpow', KE.CTTorus.rootChar_one]
   have hχ : ∀ δ, IsRoot τ δ → rootChar a' (w • δ) = rootChar a' δ ^ q := fun δ hδ => by
     rw [← S.rho_eq_smul_of_frob hFr hΦ hn hδ]
     exact S.frob.rootChar_eq a' htor δ hδ
@@ -334,7 +327,7 @@ theorem bigAnyPBig_of_phi3 (hp7 : 7 ≤ p) (hMΓ : S.D.model ≤ S.Γ) : BigAnyP
   have h2 : rootChar a' (w • w • γ) = ω ^ q ^ 2 := by
     rw [hχ _ hr1, h1, ← pow_mul, sq]
   have h2' : rootChar a' (w • w • γ) = (rootChar a' (w • γ))⁻¹ * ω⁻¹ := by
-    rw [hw3 γ hγ, rootChar_sub, rootChar_neg_tri]
+    rw [hw3 γ hγ, rootChar_sub, ClassicalInvolution.G2D4Models.rootChar_neg_inv]
   have hω1 : ω ≠ 1 := hχa'
   have hord : orderOf ω = p := by
     have : Fact p.Prime := ⟨hp⟩

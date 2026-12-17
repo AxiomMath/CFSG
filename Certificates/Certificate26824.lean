@@ -19,7 +19,4 @@ theorem mzOK_true : mzOK = true := by
     mz_ab2, mz_ra, mz_p3, mz_pr, mz_pa, mz_g1, mz_g2, mz_r, mz_p, mz_pR, mz_prr, Bool.and_self,
     Bool.not_false]
 
-open CFSG.EvenSporadicStandard.TwoHS in
-theorem certificate26824 : mzOK = true := mzOK_true
-
 end Certificates

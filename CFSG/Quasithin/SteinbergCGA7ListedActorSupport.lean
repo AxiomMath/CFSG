@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SectionRank.SQT
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.GroupTheory.Exponent
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -12,23 +14,6 @@ open Equiv Module
 theorem perm_three_centralizer_involution : ∀ t : Perm (Fin 3), t ≠ 1 → t * t = 1 →
     ∀ g : Perm (Fin 3), g * t = t * g → g = 1 ∨ g = t := by
   decide
-
-theorem eq_one_or_eq_of_card_two {G : Type*} [Group G] {T : Subgroup G} (hT : Nat.card T = 2)
-    {t : G} (htT : t ∈ T) (ht1 : t ≠ 1) {x : G} (hxT : x ∈ T) : x = 1 ∨ x = t := by
-  classical
-  have : Finite T := Nat.finite_of_card_ne_zero (by rw [hT]; norm_num)
-  have : Fintype T := Fintype.ofFinite T
-  by_contra h
-  push Not at h
-  have hcard : ({⟨1, T.one_mem⟩, ⟨t, htT⟩, ⟨x, hxT⟩} : Finset T).card = 3 := by
-    rw [Finset.card_insert_of_notMem, Finset.card_pair]
-    · exact fun h' => h.2 (congrArg Subtype.val h').symm
-    · simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-      exact ⟨fun h' => ht1 (congrArg Subtype.val h').symm,
-        fun h' => h.1 (congrArg Subtype.val h').symm⟩
-  have h2 := Finset.card_le_univ ({⟨1, T.one_mem⟩, ⟨t, htT⟩, ⟨x, hxT⟩} : Finset T)
-  rw [hcard, ← Nat.card_eq_fintype_card, hT] at h2
-  omega
 
 theorem normalizer_eq_of_card_two_perm_three {T : Subgroup (Perm (Fin 3))} (hT : Nat.card T = 2) :
     Subgroup.normalizer (T : Set (Perm (Fin 3))) = T := by
@@ -102,19 +87,10 @@ theorem s7R_normalizer : Subgroup.normalizer (s7R : Set (Perm (Fin 7))) = s7R :=
     (Subgroup.mem_normalizer_iff.mp hg _).mp (mem_s7R.mpr (by decide))
   exact mem_s7R.mpr (s7_normalizer_check g (mem_s7R.mp ha) (mem_s7R.mp hb) (mem_s7R.mp hu))
 
-theorem factorization_card_perm_seven : (Nat.card (Perm (Fin 7))).factorization 2 = 4 := by
-  rw [Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_fin]
-  have h : (Nat.factorial 7) = 2 ^ 4 * 315 := by decide
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two]
-  simp only [Finsupp.single_eq_same]
-  have h315 : (Nat.factorization 315) 2 = 0 := Nat.factorization_eq_zero_of_not_dvd (by norm_num)
-  omega
-
 theorem factorization_card_perm_three : (Nat.card (Perm (Fin 3))).factorization 2 = 1 := by
   rw [Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_fin]
   have h : Nat.factorial 3 = 2 ^ 1 * 3 := by decide
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_two]
   simp only [Finsupp.single_eq_same]
   have h3 : (Nat.factorization 3) 2 = 0 := Nat.factorization_eq_zero_of_not_dvd (by norm_num)
@@ -158,12 +134,6 @@ theorem normalizer_inf_eq_of_mulEquiv {G Q : Type*} [Group G] [Group Q] {H T : S
     rw [hyx, SetLike.mem_coe, Subgroup.mem_subgroupOf] at hy
     exact hy
   · exact le_inf Subgroup.le_normalizer hTH
-
-theorem card_map_subgroupOf {G Q : Type*} [Group G] [Group Q] {H T : Subgroup G}
-    (hTH : T ≤ H) (e : H ≃* Q) :
-    Nat.card ((T.subgroupOf H).map e.toMonoidHom) = Nat.card T := by
-  rw [Subgroup.card_map_of_injective e.injective]
-  exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hTH).toEquiv
 
 section GLTwo
 

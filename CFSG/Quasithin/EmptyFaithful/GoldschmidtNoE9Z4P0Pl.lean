@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S14612GA2
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -24,10 +25,6 @@ theorem conjBy_eq_of_involution (h : E9Z4Str X Tb P) {x : MulAut V} (hx : x ∈ 
   · intro hy
     have h1 := mem_conjBy_of_mem (g := x) (Q.inv_mem hy)
     rwa [key y⁻¹ (Q.inv_mem hy), inv_inv] at h1
-
-theorem zmod_three_mul_self_add_one_ne_zero (m : ZMod 3) : m * m + 1 ≠ 0 := by
-  revert m
-  decide
 
 theorem conjBy_ne_of_orderOf_four (h : E9Z4Str X Tb P) {x : MulAut V} (hx : x ∈ X)
     (hx4 : orderOf x = 4) {Q : Subgroup (MulAut V)} (hQ : Q ≤ P) (hQ3 : Nat.card Q = 3) :

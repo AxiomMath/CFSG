@@ -27,7 +27,7 @@ theorem localRank_le_one_of_not_sq_dvd {G : Type} [Group G] [Finite G] {p : ℕ}
 omit [Finite K] in
 theorem card_statedSU_six_one [CharP K 2] (hK : Nat.card K = (2 ^ 1) ^ 2) :
     Nat.card (StatedSU 6 (2 ^ 1) K) = 2 ^ 15 * 841995 := by
-  have h := card_statedSU_eq (unitaryFieldData_two hK (by norm_num)) (n := 6) (by norm_num)
+  have h := card_statedSU_eq (SeitzReduction.SymplecticPilot.ctua_unitaryFieldData hK (by norm_num)) (n := 6) (by norm_num)
   have hprod : ∏ i ∈ Finset.Icc 2 6, (((2 ^ 1 : ℕ) : ℤ) ^ i - (-1) ^ i) = 841995 := by decide
   rw [hprod] at h
   have : (Nat.card (StatedSU 6 (2 ^ 1) K) : ℤ) = 2 ^ 15 * 841995 := by
@@ -38,7 +38,7 @@ theorem card_statedSU_six_one [CharP K 2] (hK : Nat.card K = (2 ^ 1) ^ 2) :
 omit [Finite K] in
 theorem card_statedSU_six_three [CharP K 2] (hK : Nat.card K = (2 ^ 3) ^ 2) :
     Nat.card (StatedSU 6 (2 ^ 3) K) = 8 ^ 15 * (63 * 513 * 4095 * 32769 * 262143) := by
-  have h := card_statedSU_eq (unitaryFieldData_two hK (by norm_num)) (n := 6) (by norm_num)
+  have h := card_statedSU_eq (SeitzReduction.SymplecticPilot.ctua_unitaryFieldData hK (by norm_num)) (n := 6) (by norm_num)
   have hprod : ∏ i ∈ Finset.Icc 2 6, (((2 ^ 3 : ℕ) : ℤ) ^ i - (-1) ^ i) =
       63 * 513 * 4095 * 32769 * 262143 := by decide
   rw [hprod] at h
@@ -125,7 +125,7 @@ theorem psu_six_false {G : Type} [Group G] [Finite G] {p : ℕ} {L A₀ F : Subg
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     exact charP_of_card_eq_prime_pow (p := 2) (f := f * 2)
       (by rw [Fintype.card_eq_nat_card, hK, pow_mul])
-  have hU : UnitaryFieldData 2 f K := unitaryFieldData_two hK hf1
+  have hU : UnitaryFieldData 2 f K := SeitzReduction.SymplecticPilot.ctua_unitaryFieldData hK hf1
   rcases (show f = 1 ∨ f = 3 ∨ (2 ≤ f ∧ f ≠ 3) by omega) with rfl | rfl | ⟨hf2, hf3⟩
   ·
     have hrank := h.localRank_eq_two_of_mulEquiv e

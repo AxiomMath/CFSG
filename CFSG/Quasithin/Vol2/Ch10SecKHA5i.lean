@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecKHA5f
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.G3J4N3Done
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -106,7 +107,7 @@ theorem sl25_exists_normalizer_dvd {X : Type} [Group X] [Finite X] {T B : Subgro
   have h4 : 4 ∣ Nat.card ((B.subgroupOf (B ⊔ T)).subgroupOf M) :=
     hW4.trans (Subgroup.card_dvd_of_injective f hf)
   refine ⟨P.map (B ⊔ T).subtype, M.map (B ⊔ T).subtype, ?_,
-    A5.G3.map_subtype_le_normalizer (le_refl M), ?_⟩
+    map_subtype_le_normalizer (le_refl M), ?_⟩
   · rw [Subgroup.card_map_of_injective (B ⊔ T).subtype_injective, hP3]
   · rw [Subgroup.card_map_of_injective (B ⊔ T).subtype_injective, hMcard]
     obtain ⟨c, hc⟩ := h4

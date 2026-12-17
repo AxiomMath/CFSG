@@ -5,6 +5,10 @@ public import CFSG.Sporadic.Schreier.LyCentralizer
 public import CFSG.Sporadic.SchreierLemmas.CentralizerAutomorphismKernel
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import Certificates.Kernel.SporSch.Ly.Perm2186
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -95,25 +99,6 @@ theorem cycHom_mem {G : Type*} [Group G] (p : ℕ) [Fact p.Prime] (g : G) (hg : 
 theorem cycHom_injective {G : Type*} [Group G] (p : ℕ) [Fact p.Prime] (g : G)
     (hg : orderOf g = p) : Function.Injective (cycHom p g hg) :=
   (Subgroup.zpowers g).subtype_injective.comp (MulEquiv.injective _)
-
-theorem pow_eq_one_of_mem_zpowers {G : Type*} [Group G] {g y : G} {n : ℕ} (hg : g ^ n = 1)
-    (hy : y ∈ Subgroup.zpowers g) : y ^ n = 1 := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hg, one_zpow]
-
-theorem mem_zpowers_of_orderOf_two {G : Type*} [Group G] {g y : G} (hg : orderOf g = 2)
-    (hy : y ∈ Subgroup.zpowers g) : y = 1 ∨ y = g := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-  rw [← zpow_mod_orderOf, hg, Nat.cast_ofNat]
-  rcases Int.emod_two_eq k with h | h
-  · left; rw [h, zpow_zero]
-  · right; rw [h, zpow_one]
-
-theorem commute_of_mem_zpowers {G : Type*} [Group G] {g k x y : G} (hgk : Commute g k)
-    (hx : x ∈ Subgroup.zpowers g) (hy : y ∈ Subgroup.zpowers k) : Commute x y := by
-  obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-  obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-  exact hgk.zpow_zpow i j
 
 @[expose] def wArr : Mat := evalWordM seedM (seedMInv (powM 5 111 matB 4)) fusionWord
 
@@ -367,7 +352,7 @@ theorem imgCQ_mem
     rw [← hcand, ← hcand, hcomm]
   have hinj : ∀ a b, qCand (σ 0) (σ 8) (σ 9) (σ 10) a = qCand (σ 0) (σ 8) (σ 9) (σ 10) b →
       a = b := fun a b h => σ.injective (by rw [hcand a, hcand b]; exact h)
-  obtain ⟨m, hm⟩ := qCand_check _ _ _ _ hcomm' hinj
+  obtain ⟨m, hm⟩ := CertificateChecks.KernelSporSch.LyPerm.facts _ _ _ _ hcomm' hinj
   have hσm : σ = natPerm m := Equiv.ext fun y => (hcand y).trans (hm y)
   refine ⟨m, ?_, hσm⟩
   by_contra hodd
@@ -432,11 +417,6 @@ theorem sE_ne
     {i j : ℕ} (hi : i < 256) (hj : j < 256) (h : i ≠ j) : (sE i : J lySeed) ≠ sE j :=
   fun e => h (sE_inj hi hj (Subtype.ext e))
 
-theorem lyz_ne_one :
-    lyz lySeed ≠ 1 := by
-  rw [← sE_six, ← show ((sE 0 : lyS lySeed) : J lySeed) = 1 by rw [sE_zero]; rfl]
-  exact sE_ne (by norm_num) (by norm_num) (by norm_num)
-
 theorem lyf_ne_one :
     lyf lySeed ≠ 1 := by
   rw [lyf_eq, ← show ((sE 0 : lyS lySeed) : J lySeed) = 1 by rw [sE_zero]; rfl]
@@ -485,19 +465,19 @@ theorem commute_f_h :
 theorem commute_cyc_zf
     (a b : Multiplicative (ZMod 2)) :
     Commute (cycHom 2 (lyz lySeed) orderOf_lyz a) (cycHom 2 (lyf lySeed) orderOf_lyf b) :=
-  commute_of_mem_zpowers (G := J lySeed) commute_z_f (cycHom_mem 2 (lyz lySeed) orderOf_lyz a)
+  Quasithin.S151S9T.NineCore.commute_of_mem_zpowers (G := J lySeed) commute_z_f (cycHom_mem 2 (lyz lySeed) orderOf_lyz a)
     (cycHom_mem 2 (lyf lySeed) orderOf_lyf b)
 
 theorem commute_cyc_zh
     (a : Multiplicative (ZMod 2)) (c : Multiplicative (ZMod 3)) :
     Commute (cycHom 2 (lyz lySeed) orderOf_lyz a) (cycHom 3 lyh orderOf_lyh c) :=
-  commute_of_mem_zpowers (G := J lySeed) commute_z_h (cycHom_mem 2 (lyz lySeed) orderOf_lyz a)
+  Quasithin.S151S9T.NineCore.commute_of_mem_zpowers (G := J lySeed) commute_z_h (cycHom_mem 2 (lyz lySeed) orderOf_lyz a)
     (cycHom_mem 3 lyh orderOf_lyh c)
 
 theorem commute_cyc_fh
     (b : Multiplicative (ZMod 2)) (c : Multiplicative (ZMod 3)) :
     Commute (cycHom 2 (lyf lySeed) orderOf_lyf b) (cycHom 3 lyh orderOf_lyh c) :=
-  commute_of_mem_zpowers (G := J lySeed) commute_f_h (cycHom_mem 2 (lyf lySeed) orderOf_lyf b)
+  Quasithin.S151S9T.NineCore.commute_of_mem_zpowers (G := J lySeed) commute_f_h (cycHom_mem 2 (lyf lySeed) orderOf_lyf b)
     (cycHom_mem 3 lyh orderOf_lyh c)
 
 @[expose] def fhHom :
@@ -566,8 +546,8 @@ theorem c223Hom_injective :
   rintro ⟨a, b, c⟩ hx
   rw [c223Hom_apply] at hx
   simp only at hx
-  have hu := mem_zpowers_of_orderOf_two (G := J lySeed) orderOf_lyz (cycHom_mem 2 (lyz lySeed) orderOf_lyz a)
-  have hv := mem_zpowers_of_orderOf_two (G := J lySeed) orderOf_lyf (cycHom_mem 2 (lyf lySeed) orderOf_lyf b)
+  have hu := ProperTwoGeneratedCore.involution_zpowers_elements (G := J lySeed) orderOf_lyz (cycHom_mem 2 (lyz lySeed) orderOf_lyz a)
+  have hv := ProperTwoGeneratedCore.involution_zpowers_elements (G := J lySeed) orderOf_lyf (cycHom_mem 2 (lyf lySeed) orderOf_lyf b)
   have hw3 : cycHom 3 lyh orderOf_lyh c ^ 3 = 1 :=
     pow_eq_one_of_mem_zpowers (G := J lySeed) lyh_cube (cycHom_mem 3 lyh orderOf_lyh c)
   have hwe : cycHom 3 lyh orderOf_lyh c =
@@ -612,23 +592,15 @@ theorem exists_mulEquiv_lyCQ :
     Nonempty (lyCQ ≃* C223) :=
   ⟨(MulEquiv.ofBijective (M := C223) (N := lyCQ) c223HomCQ c223HomCQ_bijective).symm⟩
 
-theorem isSolvable_of_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H)
-    (h : Group.IsSolvable H) : Group.IsSolvable G :=
-  Group.isSolvable_of_isSolvable_injective (f := (e : G →* H)) e.injective
-
-theorem isSolvable_mulAut_of_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H)
-    (h : Group.IsSolvable (MulAut H)) : Group.IsSolvable (MulAut G) :=
-  isSolvable_of_mulEquiv (MulAut.congr e) h
-
 theorem isSolvable_lyCQ :
     Group.IsSolvable lyCQ := by
   obtain ⟨e⟩ := exists_mulEquiv_lyCQ
-  exact isSolvable_of_mulEquiv (G := lyCQ) (H := C223) e inferInstance
+  exact FischerOddCore.isSolvable_of_mulEquiv (A := lyCQ) (B := C223) e inferInstance
 
 theorem isSolvable_mulAut_lyCQ :
     Group.IsSolvable (MulAut lyCQ) := by
   obtain ⟨e⟩ := exists_mulEquiv_lyCQ
-  exact isSolvable_mulAut_of_mulEquiv (G := lyCQ) (H := C223) e isSolvable_mulAut_C223
+  exact isSolvable_mulAut_congr (S := lyCQ) (S' := C223) e isSolvable_mulAut_C223
 
 theorem lyCQ_le_lyN :
     lyCQ ≤ lyN lySeed := Subgroup.centralizer_le_normalizer _
@@ -673,9 +645,9 @@ theorem isSolvable_fixes_Q :
 
     Group.IsSolvable (pointwiseFixingAut ((lyQ lySeed).subgroupOf (lyN lySeed))) := by
   have hT : Group.IsSolvable lyCQN :=
-    isSolvable_of_mulEquiv (G := lyCQN) (H := lyCQ) centralizerEquiv isSolvable_lyCQ
+    FischerOddCore.isSolvable_of_mulEquiv (A := lyCQN) (B := lyCQ) centralizerEquiv isSolvable_lyCQ
   have hAT : Group.IsSolvable (MulAut lyCQN) :=
-    isSolvable_mulAut_of_mulEquiv (G := lyCQN) (H := lyCQ) centralizerEquiv
+    isSolvable_mulAut_congr (S := lyCQN) (S' := lyCQ) centralizerEquiv
       isSolvable_mulAut_lyCQ
   obtain ⟨-, -, -, -, hsolv⟩ := centralizer_automorphism_kernel _ hT hAT
   exact hsolv

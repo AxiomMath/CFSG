@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GF2n.Stroth80.Sec4Bar
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -16,12 +17,6 @@ theorem isComponent_of_normal_normal {Γ : Type} [Group Γ] {N X : Subgroup Γ} 
     IsComponent X :=
   ⟨hq, Subgroup.IsSubnormal.step X N hXN hN.isSubnormal hX⟩
 
-theorem conj_mem_of_subgroupOf_normal {Γ : Type} [Group Γ] {N X : Subgroup Γ} (hXN : X ≤ N)
-    (hX : (X.subgroupOf N).Normal) {r : Γ} (hr : r ∈ N) {x : Γ} (hx : x ∈ X) :
-    r * x * r⁻¹ ∈ X := by
-  have := hX.conj_mem ⟨x, hXN hx⟩ (Subgroup.mem_subgroupOf.mpr hx) ⟨r, hr⟩
-  exact Subgroup.mem_subgroupOf.mp this
-
 end Abstract
 
 section
@@ -32,7 +27,7 @@ variable {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G}
 omit [Finite G] in
 theorem Ctx.bar_Rt_le_bar_Lgen (t : G) :
     bar M Q (Rt M (LB M Q B) t) ≤ bar M Q (Lgen M (LB M Q B)) :=
-  Subgroup.map_mono fun _ hx => Rt_le_Lgen' M (LB M Q B) t hx
+  Subgroup.map_mono fun _ hx => Rt_le_Lgen M (LB M Q B) t hx
 
 omit [Finite G] in
 theorem Ctx.bar_CN_le_bar_Rt (hc : Ctx M Q Z B) (t : G) :
@@ -78,12 +73,12 @@ theorem Ctx.normal_simple_embed (h34 : Stroth34Statement) (h310 : Stroth310State
     have : CharP K 2 := charP_two_of_card_eq_two_pow (hK.trans hZ2)
     exact (hCQ K (by rw [hK]; exact hq4)).1 2 le_rfl
   have hΛ := hc.swapHyp hw hn hno
-  have := isSimpleGroup_of_center_eq_bot hX (hcs X hX)
+  have := LocalAnalysis.RankThreeUC.AGL81C.isSimpleGroup_of_isComponent_center_eq_bot hX (hcs X hX)
   have hXN : X ⊓ bar M Q (hc.CN t) = ⊥ :=
     hc.component_inf_CN_eq_bot h34 hw hn hno hgen hcs ht hX hXR
   have hRne : Rt M (LB M Q B) t ≠ LB M Q B := by
     intro hRL
-    obtain ⟨a, b, hab⟩ := exists_noncomm_of_isComponent hX
+    obtain ⟨a, b, hab⟩ := LocalAnalysis.UniquenessCase.PartTwo.s13_Layer13_component_not_commutative hX
     have hXΛ : X ≤ bar M Q (LB M Q B) := by
       have := hXR
       rwa [hRL] at this
@@ -178,8 +173,8 @@ theorem Ctx.inf_CN_inf_CN_eq_bot (h34 : Stroth34Statement) (h310 : Stroth310Stat
   have hRM : bar M Q (Rt M (LB M Q B) (c : G)) ≤ bar M Q (Lgen M (LB M Q B)) :=
     Ctx.bar_Rt_le_bar_Lgen (c : G)
   have hn₁ : ∀ r ∈ bar M Q (Rt M (LB M Q B) (c : G)), ∀ x ∈ X₁, r * x * r⁻¹ ∈ X₁ :=
-    fun r hr x hx => conj_mem_of_subgroupOf_normal h₁.1 h₁.2.1 (hRM hr) hx
-  have := isSimpleGroup_of_center_eq_bot hX₁c (hcs X₁ hX₁c)
+    fun r hr x hx => conj_mem_of_normal h₁.1 h₁.2.1 (hRM hr) hx
+  have := LocalAnalysis.RankThreeUC.AGL81C.isSimpleGroup_of_isComponent_center_eq_bot hX₁c (hcs X₁ hX₁c)
   have hXN₁ : X₁ ⊓ bar M Q (hc.CN (c : G)) = ⊥ :=
     hc.component_inf_CN_eq_bot h34 hw hn hno hgen hcs hcLB hX₁c hR₁
   have hSup : (X₁ ⊔ X₂) ⊓ bar M Q (hc.CN (c : G)) = ⊥ := by
@@ -193,7 +188,7 @@ theorem Ctx.inf_CN_inf_CN_eq_bot (h34 : Stroth34Statement) (h310 : Stroth310Stat
     rwa [sSup_pair] at this
   have hRne : Rt M (LB M Q B) (c : G) ≠ LB M Q B := by
     intro hRL
-    obtain ⟨a, b, hab⟩ := exists_noncomm_of_isComponent hX₁c
+    obtain ⟨a, b, hab⟩ := LocalAnalysis.UniquenessCase.PartTwo.s13_Layer13_component_not_commutative hX₁c
     have hXΛ : X₁ ≤ bar M Q (LB M Q B) := by
       have := hR₁
       rwa [hRL] at this
@@ -217,7 +212,7 @@ theorem Ctx.inf_CN_inf_CN_eq_bot (h34 : Stroth34Statement) (h310 : Stroth310Stat
     have : Finite Gc := Finite.of_equiv _ e.toEquiv
     have hbij : Function.Bijective φ :=
       hφinj.bijective_of_nat_card_le (Nat.card_congr e.toEquiv).symm.le
-    apply ne_bot_of_isComponent hX₂c
+    apply PartTwo.Sec21.FF79.e34_comp_ne_bot hX₂c
     rw [eq_bot_iff]
     intro y hy
     obtain ⟨x, hx⟩ := hbij.2 (π ⟨y, hR₂ hy⟩)
@@ -292,10 +287,10 @@ theorem stroth41ii_of_tensor (h34 : Stroth34Statement) (h310 : Stroth310Statemen
     rw [hτmk]
     exact hcomm x hx _ τb.2.2
   have hn₂ : ∀ r ∈ bar M Q (Rt M (LB M Q B) (t : G)), ∀ x ∈ X₂, r * x * r⁻¹ ∈ X₂ :=
-    fun r hr x hx => conj_mem_of_subgroupOf_normal h₂.1 h₂.2.1
+    fun r hr x hx => conj_mem_of_normal h₂.1 h₂.2.1
       (Ctx.bar_Rt_le_bar_Lgen (t : G) hr) hx
   have hn₁ : ∀ r ∈ bar M Q (Rt M (LB M Q B) (τ : G)), ∀ x ∈ X₁, r * x * r⁻¹ ∈ X₁ :=
-    fun r hr x hx => conj_mem_of_subgroupOf_normal h₁.1 h₁.2.1
+    fun r hr x hx => conj_mem_of_normal h₁.1 h₁.2.1
       (Ctx.bar_Rt_le_bar_Lgen (τ : G) hr) hx
   have hcomm₂ := hc.comm_of_normal_Rt htLB hR₂ hn₂
     (hc.component_inf_CN_eq_bot h34 hw hn hno hgen hcs htLB hX₂c hR₂)

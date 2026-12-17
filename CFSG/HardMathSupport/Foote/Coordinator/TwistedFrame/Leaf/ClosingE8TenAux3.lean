@@ -102,9 +102,9 @@ theorem heisCoord_Frob (Fr : L →+* L) {q : ModGL Tag.E8 L} (hq : q ∈ Qθ Tag
     Frob Fr q ∈ Qθ Tag.E8 L ∧ heisCoord Tag.E8 L (Frob Fr q) = Fv Fr (heisCoord Tag.E8 L q) := by
   have hle : Qθ Tag.E8 L ≤ frobGood Fr := by
     refine Qθ_le_of_gen (fun β hβ c => ?_) (fun c => ?_)
-    · refine ⟨pinnedX_mem_Qθ_of_mem_Deg1 hβ c, ?_, ?_⟩
+    · refine ⟨IrredE6Aux.pinnedX_mem_Qθ_of_Deg1 hβ c, ?_, ?_⟩
       · rw [Frob_pinnedX]
-        exact pinnedX_mem_Qθ_of_mem_Deg1 hβ _
+        exact IrredE6Aux.pinnedX_mem_Qθ_of_Deg1 hβ _
       · rw [Frob_pinnedX, (heisCoord_spec _ L).pinnedX_deg1 β hβ,
           (heisCoord_spec _ L).pinnedX_deg1 β hβ, Fv_single]
     · refine ⟨pinnedX_highRoot_mem_Qθ c, ?_, ?_⟩
@@ -138,9 +138,9 @@ theorem heisCoord_baseChange (ι : K →+* L) {q : ModGL Tag.E8 K} (hq : q ∈ Q
       heisCoord Tag.E8 L (baseChangeGL ι q) = ιFn ι (heisCoord Tag.E8 K q) := by
   have hle : Qθ Tag.E8 K ≤ bcGood ι := by
     refine Qθ_le_of_gen (fun β hβ c => ?_) (fun c => ?_)
-    · refine ⟨pinnedX_mem_Qθ_of_mem_Deg1 hβ c, ?_, ?_⟩
+    · refine ⟨IrredE6Aux.pinnedX_mem_Qθ_of_Deg1 hβ c, ?_, ?_⟩
       · rw [baseChangeGL_pinnedX]
-        exact pinnedX_mem_Qθ_of_mem_Deg1 hβ _
+        exact IrredE6Aux.pinnedX_mem_Qθ_of_Deg1 hβ _
       · rw [baseChangeGL_pinnedX, (heisCoord_spec _ L).pinnedX_deg1 β hβ,
           (heisCoord_spec _ K).pinnedX_deg1 β hβ, ιFn_single]
     · refine ⟨pinnedX_highRoot_mem_Qθ c, ?_, ?_⟩
@@ -205,9 +205,9 @@ theorem actsBy_mono {n : ModGL Tag.E8 L} {w : WeylGroup Tag.E8}
   rw [actsBy_iff_le]
   refine Qθ_le_of_gen (fun β hβ c => ?_) (fun c => ?_)
   · obtain ⟨-, hc⟩ := hm β hβ.1
-    refine ⟨pinnedX_mem_Qθ_of_mem_Deg1 hβ c, ?_, ?_⟩
+    refine ⟨IrredE6Aux.pinnedX_mem_Qθ_of_Deg1 hβ c, ?_, ?_⟩
     · rw [hc c]
-      exact pinnedX_mem_Qθ_of_mem_Deg1 (hD β hβ) _
+      exact IrredE6Aux.pinnedX_mem_Qθ_of_Deg1 (hD β hβ) _
     · rw [hc c, (heisCoord_spec _ L).pinnedX_deg1 (w • β) (hD β hβ),
         (heisCoord_spec _ L).pinnedX_deg1 β hβ, Mg_single]
   · obtain ⟨-, hc⟩ := hm _ (isRoot_highRoot Tag.E8)

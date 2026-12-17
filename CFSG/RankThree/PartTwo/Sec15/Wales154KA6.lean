@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec15.Wales154KFacts
 import CFSG.RankThree.PartTwo.Sec15.Item15Res8ProofDiagK
 import CFSG.GH74.Generic.S45.LAlt6
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -96,7 +97,7 @@ theorem ks1543A6 : KS1543A6 := by
       rw [MulAut.one_apply]
       exact hfixT x (hTt ▸ Subgroup.mem_top x)
     · have : IsSimpleGroup (Q ⧸ Z) := hQ.2.1
-      exact GH74.Generic.S45.LAlt.aut_eq_one_of_fixes_index_six (Proof15Res8Diag.card_six φ) _ T
+      exact GH74.Generic.S45.LAlt.aut_eq_one_of_fixes_index_six (card_six φ) _ T
         h60 hfixT
   exact PerfectAutomorphisms.onCenterQuotient_eq_one_imp σ hσ1
 

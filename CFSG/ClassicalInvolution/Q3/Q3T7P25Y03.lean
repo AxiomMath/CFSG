@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3T7P25Y02
 public import CFSG.ClassicalInvolution.Asc77.AscC5O9H
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_4
 
 public section
 
@@ -361,7 +364,7 @@ theorem mem_oddCore_of_odd [IsSimpleGroup G] (hM5 : Om5Centerless)
   obtain ⟨o, ho, b, hb, rfl⟩ := exists_oddCore_mul_of_normalizer_le hsyl hNC n hn
   obtain ⟨k, rfl⟩ := hb
   dsimp only at hodd ⊢
-  rcases zpow_of_sq C.ha2 k with h | h
+  rcases zpow_eq_one_or_eq C.ha2 k with h | h
   · rw [h, mul_one]; exact ho
   · exfalso
     rw [h] at hodd
@@ -375,7 +378,7 @@ theorem mem_oddCore_of_odd [IsSimpleGroup G] (hM5 : Om5Centerless)
     have h2 : a = (o ^ (2 * j + 1))⁻¹ := eq_inv_of_mul_eq_one_right h1
     have h3 : (o ^ (2 * j + 1))⁻¹ ∈ oddCoreIn (kerLayer Ω a) := inv_mem (pow_mem ho _)
     rw [← h2] at h3
-    have h4 := eq_one_of_isPGroup_of_odd (isPGroup_zpowers_of_sq_eq_one C.ha2)
+    have h4 := eq_one_of_pgroup_of_odd (isPGroup_zpowers_of_sq_eq_one C.ha2)
       (odd_card_oddCoreIn _) (Subgroup.mem_zpowers a) h3
     exact C.ha1 h4
 
@@ -462,7 +465,7 @@ theorem a_not_mem_hSub [IsSimpleGroup G] (hM : ModelFacts)
   have haK := C.a_mem_kerLayer
   rintro ⟨y, ⟨k, rfl⟩, w, ⟨x, hx, o, ho, rfl⟩, ha⟩
   have hoN : o ∈ kerLayer Ω a := oddCoreIn_le _ ho
-  rcases zpow_of_sq hτ2 k with h | h <;> dsimp only at h ha <;> rw [h] at ha
+  rcases zpow_eq_one_or_eq hτ2 k with h | h <;> dsimp only at h ha <;> rw [h] at ha
   ·
     rw [one_mul] at ha
     have hxN : x ∈ kerLayer Ω a := by
@@ -484,7 +487,7 @@ theorem a_not_mem_hSub [IsSimpleGroup G] (hM : ModelFacts)
     have hxO' := C.oddCore_layer_le hxO
     have haO : x * o ∈ oddCoreIn (kerLayer Ω a) := mul_mem hxO' ho
     rw [← ha] at haO
-    exact C.ha1 (eq_one_of_isPGroup_of_odd (isPGroup_zpowers_of_sq_eq_one C.ha2)
+    exact C.ha1 (eq_one_of_pgroup_of_odd (isPGroup_zpowers_of_sq_eq_one C.ha2)
       (odd_card_oddCoreIn _) (Subgroup.mem_zpowers a) haO)
   ·
     have hτX : conjSub τ (ExactLayer.exactLayer Ω a) = ExactLayer.exactLayer Ω a :=

@@ -104,7 +104,7 @@ theorem uframe_main_twE6
         iform γ δ = 0 ∧ ¬ IsRoot Tag.E6 (γ + δ)) ∧
       Nat.card B ≤ p ^ (2 + Module.finrank ℤ (Submodule.span ℤ Ψ)) ∧
       2 * Module.finrank ℤ (Submodule.span ℤ Ψ) ≤ Tag.E6.rank := by
-  have : CharP K 2 := charP_two_of_finite_field_card_two_pow (f := f * 2) (by rw [hK, pow_mul])
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := f * 2) (by rw [hK, pow_mul])
   obtain ⟨S, hq, ⟨fr⟩⟩ :=
     exists_uframe_twE6 hf hp hp2 hK σ hσ θ hBN hin hfaith hBel hDB hDcard
   obtain ⟨S₁, hq₁, fr₁, hBT⟩ :=

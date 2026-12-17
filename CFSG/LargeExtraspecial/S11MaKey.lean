@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.S11EightD
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -99,9 +100,9 @@ theorem Conf.Lbar_inf_Lbar_le_Nbar : S.Lbar k₁ ⊓ S.Lbar k₂ ≤ Nbar S g t 
     exact Lbar_le_Rbar htk₁ hx.1
   have h1 := Lbar_apply_sub_mem_span' hk₁.1 (K.Vt_le_clSub hy hk₁ hv) hx.1
   have h2 := Lbar_apply_sub_mem_span' hk₂.1 (K.Vt_le_clSub hy hk₂ hv) hx.2
-  rcases mem_span_cl_iff.mp h1 with h0 | h0
+  rcases mem_span_singleton_iff.mp h1 with h0 | h0
   · exact sub_eq_zero.mp h0
-  rcases mem_span_cl_iff.mp h2 with h0' | h0'
+  rcases mem_span_singleton_iff.mp h2 with h0' | h0'
   · exact sub_eq_zero.mp h0'
   exfalso
   rcases (S.cl_eq_cl_iff hk₁.1 hk₂.1).mp (h0.symm.trans h0') with h3 | h3

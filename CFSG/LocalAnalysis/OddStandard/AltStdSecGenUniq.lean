@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecGenDichAll
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -17,7 +20,7 @@ theorem exists_global_lift {H : Subgroup G} (hH : WreathPair L z n H) (hn : 4 �
       (∀ x y, Ψ x * (z * Ψ y * z⁻¹) = (z * Ψ y * z⁻¹) * Ψ x) ∧ Function.Injective Ψ ∧
       (∀ a ∈ H, ∃ x, Ψ x = a) ∧ (∀ x, Ψ x = z * Ψ x * z⁻¹ → x = 1) := by
   obtain ⟨eH⟩ := hH.iso
-  have hcen : Subgroup.center ↥H = ⊥ := center_eq_bot_of_alt hn eH
+  have hcen : Subgroup.center ↥H = ⊥ := center_eq_bot_of_mulEquiv_alt hn eH
   have hcomm : ∀ a b : ↥H, (a : G) * (z * (b : G) * z⁻¹) = (z * (b : G) * z⁻¹) * (a : G) :=
     fun a b => hH.comm a a.2 _ ⟨b, b.2, rfl⟩
   let θ : ↥H →* G := MonoidHom.mk' (fun a => (a : G) * (z * (a : G) * z⁻¹)) (fun a b => by

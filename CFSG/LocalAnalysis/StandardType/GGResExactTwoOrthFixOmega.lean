@@ -29,6 +29,7 @@ import CFSG.LocalAnalysis.GLTheoremA.Sec5Setup
 import CFSG.RankThree.PartOne.FOC.CompCommutator
 import CFSG.RankThree.PartOne.S15K.FixedWitt
 import CFSG.RankThree.PartOne.S15K.LayerModel
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -241,15 +242,6 @@ private theorem ggResX2FixAux_eq_one_of_sq [Fact p.Prime] (hp2 : p ≠ 2)
     exact (IsUnit.mul_left_eq_zero hunit).mp h'
   exact toAdd.injective (by rw [hzero, toAdd_one])
 
-private theorem ggResX2FixAux_dinv_apply_self {n : ℕ} {i k : Fin n} (hik : i ≠ k)
-    (f : Fin n → Multiplicative (ZMod p)) : (dinv i k f) i = (f i)⁻¹ := by
-  rw [dinv]
-  simp [Function.update_of_ne hik]
-
-private theorem ggResX2FixAux_sgnAut_apply_self {n : ℕ} (i : Fin n)
-    (f : Fin n → Multiplicative (ZMod p)) : (sgnAut i f) i = (f i)⁻¹ := by
-  rw [sgnAut_apply, Function.update_self]
-
 omit [Finite K] in
 private theorem ggResX2FixAux_finrank_fixedSpace (Δ : TBJOmData Q p A r)
     (hQ : (polarBilin Q).Nondegenerate) (hps : IsPlaneSystem Q Δ.F.U)
@@ -402,7 +394,7 @@ theorem ggResX2FixAux_dinv_eq_one [Fact p.Prime] (hp2 : p ≠ 2)
     rw [← hconjΩ f, h1]
   have h3 : dinv i k f = f := ggResX2FixAux_tauOmega_injective Δ hA h2
   have hfi : (dinv i k f) i = f i := by rw [h3]
-  rw [ggResX2FixAux_dinv_apply_self hik f] at hfi
+  rw [tbjT_dinv_apply_self hik f] at hfi
   have hsq : f i ^ 2 = 1 := by
     rw [pow_two]
     have h := congrArg (fun x => x * f i) hfi
@@ -442,7 +434,7 @@ private theorem ggResX2FixAux_sign_eq_one [Fact p.Prime] (hp2 : p ≠ 2)
     rw [← hconjΩ f, h1]
   have h3 : sgnAut i f = f := ggResX2FixAux_tauOmega_injective Δ hA h2
   have hfi : (sgnAut i f) i = f i := by rw [h3]
-  rw [ggResX2FixAux_sgnAut_apply_self i f] at hfi
+  rw [SpCoord.rk1All_sgnAut_self i f] at hfi
   have hsq : f i ^ 2 = 1 := by
     rw [pow_two]
     have h := congrArg (fun x => x * f i) hfi
@@ -562,7 +554,7 @@ theorem ggResX2FixAux_isPlaneSystem [Fact p.Prime] (hp2 : p ≠ 2) (Δ : TBJOmDa
       (S := Δ.F.U j) fun u hu hperp => Δ.F.nondeg j u hu fun v hv => by
         rw [polar_comm]; exact hperp v hv
   · intro j hplus
-    exact (CFSG.RankThree.PartOne.K159.not_dvd_card_sub_one (Fact.out : p.Prime) hp2 hpq)
+    exact (not_dvd_card_sub_one (Fact.out : p.Prime) hp2 hpq)
       ((Δ.isPlusType_piece_iff_dvd_card_sub_one hp2 hA j).mp hplus)
 end OrthTorus
 

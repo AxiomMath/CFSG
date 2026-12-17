@@ -31,13 +31,6 @@ open CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs141d
 variable {K : Type} [Field K] [Finite K] [CharP K 2] {V : Type} [AddCommGroup V] [Module K V]
   [FiniteDimensional K V] {Q : QuadraticForm K V}
 
-private theorem fixSubgroup_conj_eq_centralizer {X : Type*} [Group X] (x : X) :
-    fixSubgroup (MulAut.conj x) = Subgroup.centralizer ({x} : Set X) := by
-  ext g
-  rw [mem_fixSubgroup, MulAut.conj_apply, mul_inv_eq_iff_eq_mul,
-    Subgroup.mem_centralizer_singleton_iff]
-  exact ⟨fun h => h.symm, fun h => h.symm⟩
-
 private theorem exists_decomp_supportedBlock {K : Type} [Field K] [Finite K] {V : Type}
     [AddCommGroup V] [Module K V] [FiniteDimensional K V] {Q : QuadraticForm K V} [CharP K 2]
     {p : ℕ} {x : V ≃ₗ[K] V} (hQ : (QuadraticMap.polarBilin Q).Nondegenerate)
@@ -83,7 +76,7 @@ private theorem exists_decomp_supportedBlock {K : Type} [Field K] [Finite K] {V 
         exact h0.symm
       rw [ha1, one_mul, mul_one]
   obtain ⟨w, hw, z, hz, hyz⟩ :=
-    CFSG.LocalAnalysis.GLTheoremB.MovingAround.Input183.mem_sup_of_commute hcomm (hle hy)
+    RankThreeTheoremC.u3l42_decomp hcomm (hle hy)
   have hzΩ : z ∈ orthDerived Q :=
     iSup_le (fun r => supportedBlock_le_orthDerived hQ hT hx hp (hRep.1 r.1.2) r.2) hz
   have hwΩ : w ∈ orthDerived Q := by
@@ -191,7 +184,7 @@ theorem compNormal_conj_projOrth_two {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
         (conj_mem_fixedFactor hQ hT hx (hp.odd_of_ne_two hp2) hRep hFq hFn0 hcI c.2
           (Subgroup.mem_subgroupOf.mp hg))
   have hfix : fixSubgroup (MulAut.conj a) = centralizerImage Q (x : V ≃ₗ[K] V) := by
-    rw [fixSubgroup_conj_eq_centralizer, hcent]
+    rw [HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj, hcent]
     exact map_centralizer_eq_centralizerImage x
   have hcomp : ∀ J : Subgroup (ProjOrthDerived Q),
       CFSG.Open.IsComponentOf J (fixSubgroup (MulAut.conj a)) → ∃ i, J = projImage (Fm i) :=
@@ -236,7 +229,7 @@ theorem shapeModelNormAt_projOrth_two {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.perfectInLayer_conj_projOrth_of_orderOf
       hQ hT hp hp2 hpℓ x (orderOf_eq_prime hxp hx1)
   have hCN := compNormal_conj_projOrth_two hp hp2 hQ hT x hxp hx1
-  have hfix := CFSG.HardMathSupport.Solomon.LocalBalance.Lemma27Ns.I1433.fixSubgroup_conj_eq x
+  have hfix := HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj x
   rw [← hfix] at hJ
   have hperf := CFSG.HardMathSupport.Solomon.LocalBalance.Lemma53Ns.glaPComponent_perfect hJ
   have hle := hPL J hJ.1 hperf

@@ -10,6 +10,9 @@ import CFSG.GroupTheory.Fitting.CharacteristicP
 import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 public import CFSG.GroupTheory.HallHigmanPiCore
 public import CFSG.GroupTheory.LocalCores.Components
+import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -50,9 +53,9 @@ theorem card_inf_centralizer_layer_le (h : Ctx434Core G A M Q) :
   have hB9 : Nat.card B = 3 ^ 2 := by
     rw [hB, Subgroup.card_map_of_injective D.subtype_injective, hK]
   have hBA : B ≤ A := hBD.trans inf_le_left
-  have hBe : CFSG.Assembly.IsElemAbelian 3 B := Source.isElemAbelian_of_le h.isE27.1 hBA
+  have hBe : CFSG.Assembly.IsElemAbelian 3 B := Open.IsElemAbelian.mono h.isE27.1 hBA
   have hB2 : 2 ≤ CFSG.Open.pRank 3 B :=
-    le_csSup (CFSG.RankThreeEvenClassification.Helpers.pRank_bddAbove 3 Nat.prime_three B)
+    le_csSup (PreuniquenessRankFour.Helpers.pRank_bddAbove 3 Nat.prime_three B)
       ⟨B, le_rfl, hBe, hB9⟩
   apply h.not_le
   have hLB : layer G ≤ Subgroup.centralizer (B : Set G) :=
@@ -95,9 +98,9 @@ theorem three_dvd_card_layer (h : Ctx434Core G A M Q) : 3 ∣ Nat.card (layer G)
   refine Sec5.le_of_forall_inf_centralizer_sub_le (k := 2) Nat.prime_three h.isE27.1
     (by rw [h.isE27.2]; norm_num) hAL ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).2 h3)
     fun H hHA hH9 => ?_
-  have hHe := Source.isElemAbelian_of_le h.isE27.1 hHA
+  have hHe := Open.IsElemAbelian.mono h.isE27.1 hHA
   have hH2 : 2 ≤ CFSG.Open.pRank 3 H :=
-    le_csSup (CFSG.RankThreeEvenClassification.Helpers.pRank_bddAbove 3 Nat.prime_three H)
+    le_csSup (PreuniquenessRankFour.Helpers.pRank_bddAbove 3 Nat.prime_three H)
       ⟨H, le_rfl, hHe, hH9⟩
   exact inf_le_right.trans ((Subgroup.centralizer_le_normalizer _).trans
     ((normalizer_le_gamma hHA hH2).trans h.gamma_le))
@@ -120,13 +123,13 @@ theorem center_layer_eq_bot (h : Ctx434Core G A M Q)
     le_sSup ⟨hnorm, inferInstance⟩
   have hZp : IsPGroup 3 ((Subgroup.center (layer G)).map (layer G).subtype) :=
     (CFSG.pCore_isPGroup (p := 3) (G := G)).to_le
-      (hF.trans (fittingSubgroup_le_pCore_three h.theta_eq_bot))
+      (hF.trans (Sec11.compT_fitting_le_pCore_three h.theta_eq_bot))
   by_contra hne
   have hAZ := inf_ne_bot_of_gamma_le h.isE27 h.gamma_le h.pRank_eq hZp hne
   apply hZL
   have hZcC : (Subgroup.center (layer G)).map (layer G).subtype ≤
       Subgroup.centralizer (layer G : Set G) := by
-    rw [← CFSG.GroupTheory.inf_centralizer_eq_map_center]
+    rw [← inf_centralizer_self_eq]
     exact inf_le_right
   have hle : A ⊓ (Subgroup.center (layer G)).map (layer G).subtype ≤
       A ⊓ Subgroup.centralizer (layer G : Set G) := inf_le_inf_left _ hZcC
@@ -156,7 +159,7 @@ theorem rank3II_4_39 (h : Ctx434Core G A M Q)
   have hAc : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x := fun x hx y hy =>
     congrArg Subtype.val (h.isE27.1.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
   have hLC : layer G ⊓ Subgroup.centralizer (layer G : Set G) = ⊥ := by
-    rw [CFSG.GroupTheory.inf_centralizer_eq_map_center, h.center_layer_eq_bot hZL]
+    rw [inf_centralizer_self_eq, h.center_layer_eq_bot hZL]
   have hZO : A ⊓ CFSG.pCore 3 G = A ⊓ Subgroup.centralizer (layer G : Set G) := by
     rcases h.rank3II_4_38 with ⟨-, hF, -⟩ | h2
     · exfalso
@@ -224,7 +227,7 @@ theorem rank3II_4_39 (h : Ctx434Core G A M Q)
     rw [hLC] at hmem
     exact hu1 hmem
   have hzE : CFSG.Assembly.IsElemAbelian 3 (Subgroup.zpowers z) :=
-    Source.isElemAbelian_of_le h.isE27.1 (Subgroup.zpowers_le.mpr hzA)
+    Open.IsElemAbelian.mono h.isE27.1 (Subgroup.zpowers_le.mpr hzA)
   obtain ⟨hBe, hBcard⟩ := Sec5.isElemAbelian_sup_zpowers hzE hu_notin hu3
     fun b hb => hAc _ (Subgroup.zpowers_le.mpr hzA hb) _ huA
   have hzcard : Nat.card (Subgroup.zpowers z) = 3 := by
@@ -233,7 +236,7 @@ theorem rank3II_4_39 (h : Ctx434Core G A M Q)
   have hBA : Subgroup.zpowers z ⊔ Subgroup.zpowers u ≤ A :=
     sup_le (Subgroup.zpowers_le.mpr hzA) (Subgroup.zpowers_le.mpr huA)
   have hB2 : 2 ≤ CFSG.Open.pRank 3 (Subgroup.zpowers z ⊔ Subgroup.zpowers u) :=
-    le_csSup (CFSG.RankThreeEvenClassification.Helpers.pRank_bddAbove 3 Nat.prime_three _)
+    le_csSup (PreuniquenessRankFour.Helpers.pRank_bddAbove 3 Nat.prime_three _)
       ⟨_, le_rfl, hBe, by rw [hBcard, hzcard]; norm_num⟩
   have hPM : (P : Subgroup G) ≤ M := by
     have hBP : Subgroup.zpowers z ⊔ Subgroup.zpowers u ≤
@@ -312,7 +315,7 @@ theorem rank3II_4_39 (h : Ctx434Core G A M Q)
       by_contra hgt
       push Not at hgt
       obtain ⟨E, hEle, hEe, hEcard⟩ :=
-        CFSG.RankThreeEvenClassification.Helpers.pRank_attained 3 Nat.prime_three
+        PreuniquenessRankFour.Helpers.pRank_attained 3 Nat.prime_three
           (layer G ⊓ Subgroup.centralizer {a})
       obtain ⟨K, hK⟩ := Sylow.exists_subgroup_card_pow_prime 3 (G := E) (n := 2)
         (by rw [hEcard]; exact pow_dvd_pow 3 hgt)
@@ -321,7 +324,7 @@ theorem rank3II_4_39 (h : Ctx434Core G A M Q)
       have hE₂card : Nat.card E₂ = 9 := by
         rw [hE₂, Subgroup.card_map_of_injective E.subtype_injective, hK]
         norm_num
-      have hE₂e : CFSG.Assembly.IsElemAbelian 3 E₂ := Source.isElemAbelian_of_le hEe hE₂E
+      have hE₂e : CFSG.Assembly.IsElemAbelian 3 E₂ := Open.IsElemAbelian.mono hEe hE₂E
       have hE₂L : E₂ ≤ layer G := hE₂E.trans (hEle.trans inf_le_left)
       have hE₂a : E₂ ≤ Subgroup.centralizer {a} := hE₂E.trans (hEle.trans inf_le_right)
       have hz_notin : z ∉ E₂ := by
@@ -341,7 +344,7 @@ theorem rank3II_4_39 (h : Ctx434Core G A M Q)
       obtain ⟨hFe, hFcard⟩ := Sec5.isElemAbelian_sup_zpowers hB₂e ha_notin ha3
         fun b hb => Subgroup.mem_centralizer_singleton_iff.mp (hB₂a hb)
       have h4 : 4 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup G) :=
-        le_csSup (CFSG.RankThreeEvenClassification.Helpers.pRank_bddAbove 3 Nat.prime_three _)
+        le_csSup (PreuniquenessRankFour.Helpers.pRank_bddAbove 3 Nat.prime_three _)
           ⟨_, le_top, hFe, by rw [hFcard, hB₂card, hE₂card]; norm_num⟩
       omega
     ·
@@ -356,7 +359,7 @@ theorem rank3II_4_39 (h : Ctx434Core G A M Q)
         refine ⟨inferInstance, fun x hx => ?_⟩
         obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
         rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hv3, one_zpow]
-      exact le_csSup (CFSG.RankThreeEvenClassification.Helpers.pRank_bddAbove 3 Nat.prime_three _)
+      exact le_csSup (PreuniquenessRankFour.Helpers.pRank_bddAbove 3 Nat.prime_three _)
         ⟨_, Subgroup.zpowers_le.mpr ⟨hvLP.1, hva⟩, hvE, by
           rw [Nat.card_zpowers, orderOf_eq_prime hv3 hv1, pow_one]⟩
 

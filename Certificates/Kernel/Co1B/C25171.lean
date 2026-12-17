@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.Co1CenterInputs
 public import Certificates.Kernel.Co1B.C2047
 public import Certificates.Kernel.Co1B.KZ25171
+import CFSG.Shared.Certificates.Kernel.Co1BSound
 
 public section
 
@@ -12,10 +13,6 @@ namespace CertificateChecks.KernelCo1B.C25171
 
 open CFSG.KS.SporSch.M24 CFSG.KS.Raw CFSG.Sporadic.Co1Schreier.Native CFSG.Sporadic.Co1Block
   CFSG.Sporadic.Co1Block.Native CFSG.Sporadic.Co1.InvNative CFSG.EvenSporadicStandard.Solomon78
-
-theorem eqU (A B : Nat) : (unpack 24 24 A == unpack 24 24 B) = CFSG.KC.Co1B.eqK A B := by
-  rw [← unpackR_eq_unpack, ← unpackR_eq_unpack]
-  exact CFSG.KC.Co1B.beq_unpack A B
 
 theorem commC_eq (P : Nat) : commutesWithAll
     ((List.range twoCBray.length).map fun i => unpack 24 24 (C2047.D2.M i)) (unpack 24 24 P) =

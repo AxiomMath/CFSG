@@ -15,6 +15,10 @@ import CFSG.RankThree.PartTwo.KFacts.L34Aut
 import CFSG.RankThree.PartTwo.Sec4.Item413AutL3
 import CFSG.RankThree.Coprime.InvolutionFixedRankBound
 public import CFSG.RankThree.PartTwo.Sec19.Step1911EndProof
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
+import CFSG.Shared.RankThree.PartTwo.KFacts.K72SLPiElems
 
 public section
 
@@ -139,29 +143,6 @@ theorem le_closure_sup_of_closure_eq_top {K : Subgroup G} {Nq : Subgroup K} [Nq.
   rw [hk']
   exact H.mul_mem (Subgroup.mem_subgroupOf.mp hhH) (Subgroup.mem_sup_right ⟨_, h1, rfl⟩)
 
-omit [Finite G] in
-theorem mem_map_conj_iff {X : Subgroup G} {y z : G} :
-    z ∈ X.map (MulAut.conj y).toMonoidHom ↔ y⁻¹ * z * y ∈ X := by
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hx
-  · intro h
-    exact ⟨y⁻¹ * z * y, h, by simp [MulAut.conj_apply, mul_assoc]⟩
-
-omit [Finite G] in
-theorem map_conj_map_conj (X : Subgroup G) (x y : G) :
-    (X.map (MulAut.conj y).toMonoidHom).map (MulAut.conj x).toMonoidHom =
-      X.map (MulAut.conj (x * y)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext g
-  simp [MulAut.conj_apply, mul_assoc]
-
-omit [Finite G] in
-theorem map_conj_one (X : Subgroup G) : X.map (MulAut.conj (1 : G)).toMonoidHom = X := by
-  ext g
-  simp
-
 variable {A L E M : Subgroup G} {c : G}
 
 theorem A_le_of_ctx195 (hctx : Ctx195 G A c L E M) : A ≤ M :=
@@ -239,7 +220,7 @@ theorem isSLThreePi_of_ctx195 (h197 : Step197) (hctx : Ctx195 G A c L E M) :
     exact Group.IsPerfect.not_isSolvable Λ inferInstance
   have hL₀ : D.L₀ = Λ := le_antisymm (D.le_of_normal hq2 hΛn hΛp hΛ1) (D.le_of_isPerfect hΛp)
   obtain ⟨η, -⟩ := exists_lBarEquiv hD.mem_thetaComponentsAt
-  exact isSLThreePi_of_mulEquiv
+  exact SimsC198.iso_isSLThreePi
     (((MulEquiv.subgroupCongr hL₀).trans (Subgroup.subgroupOfEquivOfLe lBar_le_lBarA)).trans
       η.symm) (Sec4.isSLThreePi_of_equiv D.piField D.modThree D.e)
 
@@ -302,7 +283,7 @@ theorem mem_normalizer_of_pow_three_eq_one (hctx : Ctx195 G A c L E M)
     intro h
     apply hJK
     have h1 := congrArg (Subgroup.map (MulAut.conj a⁻¹).toMonoidHom) h
-    rw [hJ, hJ₂, map_conj_map_conj, map_conj_map_conj, inv_mul_cancel, map_conj_one,
+    rw [hJ, hJ₂, LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul, LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul, inv_mul_cancel, conj_map_one,
       show a⁻¹ * (a * a) = a by group] at h1
     exact h1.symm
   have haQ : ∀ b ∈ M, b ∈ Subgroup.normalizer (Q : Set G) := fun b hb =>
@@ -485,7 +466,7 @@ theorem card_le_nine_of_SL34 {X : Type} [Group X] [Finite X]
     (CFSG.LocalAnalysis.ComponentInitial.LinearFlag.descendAut 3 (GaloisField 2 2)).comp
       (MulAut.congr ψ).toMonoidHom with hφ
   have hφinj : Function.Injective φ :=
-    (Sec4.descendAut_three_injective).comp (MulAut.congr ψ).injective
+    (Quasithin.F6.G22M12Ident.descendAut_injective_three).comp (MulAut.congr ψ).injective
   set W' := W.map φ with hW'
   have hW'card : Nat.card W' = Nat.card W := Subgroup.card_map_of_injective hφinj
   have hW3 : IsPGroup 3 W := fun w => ⟨1, Subtype.ext (by simpa using hWe w w.2)⟩
@@ -502,7 +483,7 @@ theorem card_le_nine_of_SL34 {X : Type} [Group X] [Finite X]
         apply Subtype.ext
         change φ x ^ 3 = 1
         rw [← map_pow, hWe x hx, map_one] }
-  have hle := CFSG.RankThree.Coprime.le_pRank_of_isElementaryAbelian (by norm_num) hW'ea
+  have hle := GroupTheory.SteinbergBY.le_pRank_of_elementaryAbelian_card (by norm_num) hW'ea
     (k := n) (by rw [hW'card, hn])
   rw [KFacts.L34.pRank_three_mulAut hk] at hle
   rw [hn]
@@ -569,7 +550,7 @@ theorem exists_mul_eq_of_mem (hctx : Ctx195 G A c L E M)
       exact hb
   have hsup : T ⊔ B₀ = E := by
     refine Subgroup.eq_of_le_of_card_ge (sup_le inf_le_left inf_le_left) ?_
-    have h1 := Sec6.card_sup_mul_card_inf hTN
+    have h1 := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hTN
     have h81 : 9 * 9 ≤ Nat.card T * Nat.card B₀ := Nat.mul_le_mul hT9 hB9
     rw [hE.2]
     nlinarith
@@ -683,7 +664,7 @@ theorem eq_of_inner_SL34 (h197 : Step197) (hctx : Ctx195 G A c L E M)
     B = E ⊓ A := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hA := isE27_of_mem_partTwoE hctx.mem_partTwoE
-  have hZ3 := Sec12.card_center_eq_three_of_isSLThreePi (isSLThreePi_of_ctx195 h197 hctx)
+  have hZ3 := Sec13.card_center_of_isSLThreePi (isSLThreePi_of_ctx195 h197 hctx)
   have hAK := A_le_normalizer_of_mem hctx hK hLK
   have hEK : E ≤ Subgroup.normalizer (K : Set G) :=
     (hctx.le_sup.trans inf_le_left).trans
@@ -817,7 +798,7 @@ theorem false_of_trialityD4_three
     CFSG.LocalAnalysis.ComponentInitial.finite_field_automorphism_fixed_field_cardinality
       Nat.prime_three (by omega : 1 ≤ 3 * f) hF
   have hσfr : σ' = fr ^ f := RingEquiv.ext fun c => by
-    rw [hσ'c, CFSG.LieType.Chevalley.ringAut_pow_apply_of_frobenius hfr f c]
+    rw [hσ'c, pow_apply_eq_pow_of_frobenius hfr f c]
   have hσo : orderOf σ' = 3 := by
     rw [hσfr, orderOf_pow_of_dvd (by omega) (by rw [hord]; exact Dvd.intro_left 3 rfl), hord,
       Nat.mul_div_cancel _ (by omega)]
@@ -862,7 +843,7 @@ theorem step199_of
     rw [h, Subgroup.card_bot] at hD9
     norm_num at hD9
   have hSL := isSLThreePi_of_ctx195 h197 hctx
-  have hZ3 := Sec12.card_center_eq_three_of_isSLThreePi hSL
+  have hZ3 := Sec13.card_center_of_isSLThreePi hSL
   have hΓA : ¬ gamma 2 A ≤ M := fun hle => hctx.not_mem_partTwoT
     (mem_partTwoT_iff.mpr ⟨hctx.mem_partTwoE, M, hctx.mem_scriptM.1, hle⟩)
   rw [gamma_le_iff] at hΓA
@@ -885,7 +866,7 @@ theorem step199_of
     have hBN : B ≤ Subgroup.normalizer (D : Set G) := fun b hb =>
       (Subgroup.centralizer_le_normalizer (D : Set G))
         (Subgroup.mem_centralizer_iff.mpr fun d hd => (hAc b (hBA hb) d (hDA hd)).symm)
-    have h1 := Sec6.card_sup_mul_card_inf hBN
+    have h1 := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hBN
     rw [h, Subgroup.card_bot, mul_one, hD9] at h1
     have h2 : Nat.card (B ⊔ D : Subgroup G) ≤ 27 :=
       hA.2 ▸ Subgroup.card_le_of_le (sup_le hBA hDA)
@@ -919,7 +900,7 @@ theorem step199_of
     rw [← map_pow, hAe a ha, map_one]
   have hBA' : B ≤ A' := by
     intro b hb
-    rw [mem_map_conj_iff, inv_inv]
+    rw [mem_conj_map, inv_inv]
     exact hBA ((Subgroup.mem_normalizer_iff.mp hgB b).mp hb)
   have hD'A' : D' ≤ A' := Subgroup.map_mono hDA
   have hA'K : A' ≤ Subgroup.normalizer (K : Set G) := fun a ha =>
@@ -938,9 +919,9 @@ theorem step199_of
       exact hd1 (map_one _)
     have hX : Subgroup.zpowers d₀ ≠ ⊥ := by
       rwa [Ne, Subgroup.zpowers_eq_bot]
-    rw [mem_map_conj_iff, inv_inv]
+    rw [mem_conj_map, inv_inv]
     apply hND _ ((Subgroup.zpowers_le).mpr hd₀) hX
-    apply Sec12.mem_normalizer_zpowers_of_commute
+    apply LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm
     have hx' : x * (g⁻¹ * d₀ * g) = (g⁻¹ * d₀ * g) * x := by
       have := (Subgroup.mem_centralizer_singleton_iff.mp hx).eq
       simpa [MulAut.conj_apply] using this
@@ -968,7 +949,7 @@ theorem step199_of
         LocalCores.isQuasisimple_of_mulEquiv ι
           (Sec12.isQuasisimple_thetaQuot_of_mem hctx.mem_lA.1)
       have hSLK : Sec4.IsSLThreePi (K ⧸ aschbacherSolvableCore 3 K) :=
-        isSLThreePi_of_mulEquiv ι hSL
+        SimsC198.iso_isSLThreePi ι hSL
       have hexp : ∀ φ ∈ ρ.range, φ ^ 3 = 1 := by
         rintro _ ⟨d, rfl⟩
         have hd3 : d ^ 3 = 1 := Subtype.ext (by simpa using hA'e d (hD'A' d.2))
@@ -1028,7 +1009,7 @@ theorem step199_of
   have hgK : K.map (MulAut.conj g).toMonoidHom ≤ M := by
     rintro _ ⟨k, hk, rfl⟩
     have h1 := hKM' hk
-    rw [hM'def, mem_map_conj_iff, inv_inv] at h1
+    rw [hM'def, mem_conj_map, inv_inv] at h1
     exact h1
   have hgE : E.map (MulAut.conj g).toMonoidHom ≤ M := by
     have hELA : E ≤ L ⊔ A := hctx.le_sup.trans inf_le_left

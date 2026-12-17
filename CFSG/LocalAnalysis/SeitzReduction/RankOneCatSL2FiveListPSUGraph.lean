@@ -49,14 +49,14 @@ theorem FiveList.five_commutingUnitary {f : ℕ} {E V : Type}
     have h2 : (2 : h.fixedField) ≠ 0 := fun h0 => by
       have h1 := congrArg h.fixedField.subtype h0
       rw [map_ofNat, map_zero] at h1
-      exact two_ne_zero_of_odd h hp2 h1
+      exact GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2 h1
     have hQ : (CatalogueBOrthogonalDescent.originalQuadratic B').polarBilin.Nondegenerate := by
       rw [CatalogueBOrthogonalDescent.originalQuadratic_polarBilin B' hsym h2]
       exact hnd
     let Ψ := Φ.trans (MulEquiv.subgroupCongr
       (CatalogueBUnitaryB.isometryGroup_eq_orthogonalGroup B' hsym h2))
     have hL' := LocalCores.isComponent_map_mulEquiv Ψ hL
-    have hL'm := FiveList.lieModel_centerQuotient_of_mulEquiv
+    have hL'm := LinearPilot.lieModel_quotient_center_congr
       (L.equivMapOfInjective Ψ.toMonoidHom Ψ.injective) hLm
     obtain ⟨hf1, hd⟩ := oddFiveOrthComponentInput_holds h.fixedField
       (conjFixed h ((b : E) • τ₀)) f h.one_le hkc _ hQ (by rw [hfinW]; exact hn) _ hL' hL'm
@@ -68,7 +68,7 @@ theorem FiveList.five_commutingUnitary {f : ℕ} {E V : Type}
     obtain ⟨eS⟩ := OutcomeLocal.nonempty_altIsometry_mulEquiv_statedSp B' halt hnd hdm
     let Ψ := Φ.trans eS
     have hL' := LocalCores.isComponent_map_mulEquiv Ψ hL
-    have hL'm := FiveList.lieModel_centerQuotient_of_mulEquiv
+    have hL'm := LinearPilot.lieModel_quotient_center_congr
       (L.equivMapOfInjective Ψ.toMonoidHom Ψ.injective) hLm
     obtain ⟨hadmS, hmodS⟩ := FiveList.lieModel_of_isComponent_statedSp h.prime hp2 h.one_le hkc
       (by omega) hL'
@@ -206,13 +206,13 @@ theorem oddFivePSUGraphInput_of_U45 (h45 : OddFiveU45GraphInput) : OddFivePSUGra
   have hdim : 3 ≤ Module.finrank K (Fin n → K) := by
     rw [Module.finrank_fin_fun]
     exact hn
-  have hL'm := FiveList.lieModel_centerQuotient_of_mulEquiv
+  have hL'm := LinearPilot.lieModel_quotient_center_congr
     (L.equivMapOfInjective eF.toMonoidHom eF.injective) hLm
-  have hMm : LieModel (M ⧸ center M) .PSL 2 2 2 := LieType.CurtisTits.lieModel_of_mulEquiv eLM hL'm
+  have hMm : LieModel (M ⧸ center M) .PSL 2 2 2 := LieModel.of_mulEquiv eLM hL'm
   let eMN := ((M.equivMapOfInjective (fixedSubgroup ψ).subtype (subtype_injective _)).trans
       ((M.map (fixedSubgroup ψ).subtype).equivMapOfInjective φS hφS)).trans
     (Subgroup.subgroupOfEquivOfLe h2.1).symm
-  have hNm := FiveList.lieModel_centerQuotient_of_mulEquiv eMN hMm
+  have hNm := LinearPilot.lieModel_quotient_center_congr eMN hMm
   obtain ⟨hf1, hn34⟩ := FiveList.five_commutingUnitary h hdim (idForm_isSymm h n)
     (idForm_separatingLeft h n) τ₀ hτ₀ hτ₀B c hμ h3 hNm
   rw [Module.finrank_fin_fun] at hn34

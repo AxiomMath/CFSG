@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Background.E1SolvAux
 public import CFSG.Quasithin.Background.E1Param
 public import CFSG.Quasithin.Background.E1Invariance
 public import CFSG.Quasithin.Background.E1Sec6
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -18,28 +21,13 @@ universe u
 
 section ETwo
 
-theorem not_isSolvable_of_isComponent {P : Type*} [Group P] {L : Subgroup P}
-    (hL : CFSG.IsComponent L) : ¬ Group.IsSolvable L := by
-  intro hsolv
-  obtain ⟨⟨hperf, -, a, b, hab⟩, -⟩ := hL
-  have hnt : Nontrivial L := by
-    by_contra h
-    rw [not_nontrivial_iff_subsingleton] at h
-    have : Subsingleton (↥L ⧸ Subgroup.center ↥L) := by
-      show Subsingleton (Quotient (QuotientGroup.leftRel (Subgroup.center ↥L)))
-      infer_instance
-    exact hab (Subsingleton.elim _ _)
-  have h1 := Group.IsSolvable.commutator_lt_top_of_nontrivial (↥L)
-  rw [hperf.commutator_eq_top] at h1
-  exact lt_irrefl _ h1
-
 theorem not_eTwo_of_isSolvable {Q : Type*} [Group Q] {S B : Subgroup Q}
     (hQ : Group.IsSolvable Q) : ¬ ETwo Q S B := by
   rintro ⟨-, -, -, L, hL, -⟩
   have h1 : Group.IsSolvable (Q ⧸ solvableRadical Q) :=
     Group.isSolvable_of_surjective (QuotientGroup.mk'_surjective _)
   have h2 : Group.IsSolvable L := inferInstance
-  exact not_isSolvable_of_isComponent hL h2
+  exact E3.component_not_isSolvable hL h2
 
 theorem isE_eOne_of_isSolvable {Q : Type*} [Group Q] {i : ℕ} {H T A K : Subgroup Q}
     (h : IsE i H T A K) (hK : Group.IsSolvable K) :
@@ -75,7 +63,7 @@ theorem normal_pGroup_le {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {T N M : Subgr
       refine iSup₂_le fun K hK => (twoResidual_le K).trans ?_
       exact (le_eGen hA hAT hK.1).trans hM1
   have hN₁ : T ≤ Subgroup.normalizer ((N ⊓ M : Subgroup Q) : Set Q) := fun t ht =>
-    mem_normalizer_inf (hNnorm t) (Subgroup.le_normalizer (hTM ht))
+    mem_normalizer_inf_of_mem (hNnorm t) (Subgroup.le_normalizer (hTM ht))
   have hcomm : ⁅N, W⁆ ≤ N ⊓ M := commutator_weakClosure_le hN₁ hAM
   have hWN : W ≤ Subgroup.normalizer (N : Set Q) := fun w _ => hNnorm w
   have hW2 : IsPGroup 2 W := hT.isPGroup.to_le weakClosure_le
@@ -91,7 +79,7 @@ theorem normal_pGroup_le {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {T N M : Subgr
   refine sup_le (hcomm.trans inf_le_right) ?_
   intro x hx
   apply hM2
-  apply mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall
   intro w hw
   have hxw : w * x = x * w := Subgroup.mem_centralizer_iff.mp hx.2 w hw
   have e : x * w * x⁻¹ = w := by
@@ -128,7 +116,7 @@ theorem inEFor_one_of_quotient (hQ : Group.IsSolvable Q) {N : Subgroup Q} [N.Nor
       refine iSup₂_le fun B hB => iSup_le fun hBT => iSup₂_le fun K hK => ?_
       obtain ⟨A₀, hA₀, rfl⟩ := hB
       obtain ⟨n, hn, hnA⟩ := exists_mem_conj_le_of_map_le hT
-        (isPGroup_of_isElemAbelian (hΩ.isElemAbelian A₀ hA₀)) hBT
+        (IsElemAbelian.isPGroup (hΩ.isElemAbelian A₀ hA₀)) hBT
       have hAΩ : conjSub n A₀ ∈ Ω := hΩ.conj A₀ hA₀ n (Subgroup.mem_top n)
       have hAT : conjSub n A₀ ≤ T := by
         intro y hy

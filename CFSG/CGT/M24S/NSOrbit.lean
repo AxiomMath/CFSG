@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CGT.M24S.NSForm
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -18,7 +20,7 @@ theorem exists_mul_of_over {v : Fin 3 → ZMod 2} {y y' : G} (hy : Over c v y)
   have hs : y⁻¹ * y' ∈ T := by
     apply mem_T_of_top_eq_zero c (c.E.mul_mem (c.E.inv_mem hy.1) hy'.1)
     rw [top_mul_of_mem_E c (c.E.inv_mem hy.1) hy'.1, top_inv_of_mem_E c hy.1, hy.2.1, hy'.2.1,
-      vec_add_self]
+      inv_add_self_fin]
   refine ⟨y⁻¹ * y', hs, by group, ?_⟩
   rcases zmod_two_eq_zero_or_one (v ⬝ᵥ tail (c.vec (y⁻¹ * y'))) with h | h
   · exact h

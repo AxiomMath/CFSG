@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6FInputs
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6FStmts
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6DClaim
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -89,11 +90,6 @@ theorem no_slThreeFour_section (hNoSL : InputNoSLSection) {Ka J : Subgroup G}
   exact hNoSL (barOf 3 Ka) hKaT φ.range ψ.ker ⟨K', hf, hfin, hc, ⟨e2.trans iso⟩⟩
 
 
-omit [Finite G] in
-theorem core_le_self (K : Subgroup G) : GLAPPrimeCoreOf 3 K ≤ K := by
-  rintro _ ⟨y, -, rfl⟩
-  exact y.2
-
 theorem surj_of_le_sup {K J : Subgroup G} (hJK : J ≤ K) (h : K ≤ J ⊔ GLAPPrimeCoreOf 3 K) :
     Function.Surjective
       ((QuotientGroup.mk' (GLAPPrimeCore 3 ↥K)).comp (Subgroup.inclusion hJK)) := by
@@ -172,25 +168,25 @@ theorem claimA (hcov : CoverStmt) (iL3 : InputL3U3Facts) (i183 : Input18_3_4) (h
   have hKa : GLAPComponent 3 Ca (kOf L A a) := Ka_comp iL3 e.X haA ha1
   have hKaB : B ≤ Subgroup.normalizer (kOf L A a : Set G) := Ka_B h515 e haA ha1
   have hBCa : B ≤ Ca := fun c hc => by
-    rw [hCa, Subgroup.mem_centralizer_singleton_iff]; exact ea_comm e.X.Bel hc haB
+    rw [hCa, Subgroup.mem_centralizer_singleton_iff]; exact LocalAnalysis.RankThreeUC.S15.tiPair_comm e.X.Bel hc haB
   have hzp : IsPGroup 3 ↥(Subgroup.zpowers a) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, orderOf_eq_prime ha3 ha1]; simp)
   have hzle : Subgroup.zpowers a ≤ dQ K := (Subgroup.zpowers_le).2 haD
   obtain ⟨J0, hJ0c, hKJ0, huniq, hO⟩ := hcov G Cx K (Subgroup.zpowers a) hcomp hzp hzle
-  rw [centralizer_zpowers_eq_singleton] at hJ0c huniq
+  rw [centralizer_zpowers_om] at hJ0c huniq
   have hJ0K : J0 ≤ K := hJ0c.1.trans inf_le_left
   have hJ0Ca : J0 ≤ Ca := hJ0c.1.trans inf_le_right
   have hsn : IsSubnormal J0 (Ca ⊓ Cx) := by
-    have h1 : IsSubnormal (K ⊓ Ca) (Cx ⊓ Ca) := isSubnormal_inf hcomp.2.1 Ca
+    have h1 : IsSubnormal (K ⊓ Ca) (Cx ⊓ Ca) := IsSubnormal.inf hcomp.2.1 Ca
     rw [inf_comm Cx Ca] at h1
-    exact isSubnormal_trans' hJ0c.2.1 h1
+    exact LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' hJ0c.2.1 h1
   have hJ0c' : GLAPComponent 3 (Ca ⊓ Cx) J0 :=
     Lemma512Ns.glaPComponent_up Nat.prime_three hJ0c
       (le_inf inf_le_right (inf_le_left.trans hcomp.1)) hsn
   have hCaK : CFSG.Open.IsKGroup ↥Ca :=
     isKGroup_of_isKProper e.S.kProper (centralizer_ne_top_of_simple e.S ha1)
   have hxCa : x ∈ Ca := by
-    rw [hCa, Subgroup.mem_centralizer_singleton_iff]; exact (ea_comm e.X.Bel haB hx).symm
+    rw [hCa, Subgroup.mem_centralizer_singleton_iff]; exact (LocalAnalysis.RankThreeUC.S15.tiPair_comm e.X.Bel haB hx).symm
   have hKax : GLBConj x (kOf L A a) = kOf L A a := gLBConj_eq_of_mem_normalizer (hKaB hx)
   obtain ⟨hJJ, hstar⟩ := jstar_dichotomy i183 hCaK hKa hxCa hx3 hKax hJ0c'
   rcases hstar with hEq | hcq

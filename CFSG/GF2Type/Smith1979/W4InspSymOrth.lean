@@ -26,12 +26,6 @@ theorem nonempty_mulEquiv_orthogonalGroup {ι : Type} [Fintype ι] [DecidableEq 
   exact Subgroup.map_comap_eq_self_of_surjective
     (CFSG.ClassicalGroups.Orthogonal.toLinEquiv ι K).surjective _
 
-theorem orthogonalGroup_eq_orthSub {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
-    (Q : QuadraticForm (ZMod 2) V) : TauCeti.QuadraticMap.orthogonalGroup Q = orthSub (⇑Q) := by
-  ext g
-  rw [TauCeti.QuadraticMap.mem_orthogonalGroup_iff]
-  exact Iff.rfl
-
 theorem nonempty_mulEquiv_orthSub {U V : Type} [AddCommGroup U] [Module (ZMod 2) U]
     [AddCommGroup V] [Module (ZMod 2) V] {q : U → ZMod 2} {q' : V → ZMod 2}
     (ι : U ≃ₗ[ZMod 2] V) (hι : ∀ x, q' (ι x) = q x) :

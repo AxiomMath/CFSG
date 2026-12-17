@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGIOneRestFiveUnitaryRoot
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -176,7 +178,7 @@ theorem exists_rootEndNode_diag_five (hK : Nat.card K = (2 ^ n) ^ 2) (hp : p.Pri
   have htS : t ∈ S := (hmemS t).mpr hct.symm
   have hwS : swapSU h s t ∈ blockSU S := isBlockOn_permGL_swap hsS htS
   refine ⟨π x, hend, ?_, (Subgroup.zpowers (swapSU h s t)).map π, ?_, ?_,
-    (isPGroup_two_zpowers (swapSU_sq h s t)).map π, ?_⟩
+    (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (swapSU_sq h s t)).map π, ?_⟩
   · rw [hlayer, ← hScard]
     exact blockSU_map_iso h (by omega)
   · rw [hlayer]
@@ -281,7 +283,7 @@ theorem exists_rootEndNode_unitary_five (hK : Nat.card K = (2 ^ n) ^ 2) (hp : p.
   rw [hAbeq] at hend'
   have hC : Subgroup.centralizer ({cR.symm t₀} : Set (LargeEvenProj (unitarySU 2 n K d))) =
       (Subgroup.centralizer ({t₀} : Set _)).map cR.symm.toMonoidHom :=
-    (TableBSymp.map_centralizer_singleton cR.symm t₀).symm
+    (map_centralizer_singleton_eq cR.symm t₀).symm
   have hL : LargeEvenLayer
       (Subgroup.centralizer ({cR.symm t₀} : Set (LargeEvenProj (unitarySU 2 n K d)))) =
       (LargeEvenLayer (Subgroup.centralizer ({t₀} : Set _))).map cR.symm.toMonoidHom := by

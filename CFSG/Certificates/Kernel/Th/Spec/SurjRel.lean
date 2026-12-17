@@ -10,21 +10,16 @@ namespace CFSG.KC.Th.Spec
 
 open CFSG.KC.Th CFSG.KC.Th.BigS CFSG.KC.Th.Soundness
 
-private theorem srAndB {a b : Bool} : andB a b = true ↔ a = true ∧ b = true := by
-  cases a <;> cases b <;> simp [andB]
-
 private theorem srRels (RB : ℕ → ℕ) (c rm ONE GR IR : ℕ) : ∀ n : ℕ,
     (Nat.rec (motive := fun _ => Bool) true (fun r ih => andB ih (relOK RB c rm ONE GR IR r)) n) =
       true → ∀ k < n, relOK RB c rm ONE GR IR k = true
   | 0, _, k, hk => absurd hk (Nat.not_lt_zero _)
   | n + 1, h, k, hk => by
-    obtain ⟨h1, h2⟩ := srAndB.1 h
+    obtain ⟨h1, h2⟩ := stAndB.1 h
     by_cases hkn : k = n
     · subst hkn
       exact h2
     · exact srRels RB c rm ONE GR IR n h1 k (by omega)
-
-private theorem srSel : ∀ k < 39, Hsw.sel k = Hsw.list.getD k 0 := by decide +kernel
 
 private theorem srByte : ∀ (r : List (ℕ × Bool)), (∀ l ∈ r, l.1 < 8) →
     ∀ (i : ℕ) (hi : i < r.length), wordNatN r / 256 ^ i % 256 = codeN (r[i]'hi)
@@ -97,7 +92,7 @@ theorem relators_spec {RB : ℕ → ℕ} {c rm tm0 tm1 tm2 tm3 tm4 tm5 tm6 tm7 u
   have hrel := srRels RB c rm ONE SurjS.GR SurjS.IR 39 h k hk39
   unfold relOK at hrel
   rw [hsel] at hrel
-  obtain ⟨-, hrel2⟩ := srAndB.1 hrel
+  obtain ⟨-, hrel2⟩ := stAndB.1 hrel
   have hONE := Nat.eq_of_beq_eq_true hrel2
   obtain ⟨he1, he2⟩ := srEnt r hl (hlen r hr)
   have hprod := relProd_spec (RB := RB) K hl he1 he2

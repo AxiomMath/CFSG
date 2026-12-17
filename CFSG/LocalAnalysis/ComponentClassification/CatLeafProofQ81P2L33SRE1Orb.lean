@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofQ81P2L33SRE1Comp
 public import CFSG.LieType.Chevalley.OrthogonalSemilinearFixedTotalComponents
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 
 public section
 
@@ -86,13 +87,6 @@ section Datum
 variable {τ : Tag} {p₀ : ℕ} [Fact p₀.Prime] {k : Type} [Field k] [CharP k p₀] [IsAlgClosed k]
   (D : OrthogonalSemilinearFixedRootDatum τ p₀ k)
 
-theorem three_le_q : 3 ≤ D.q := by
-  have h2 := (Fact.out : p₀.Prime).two_le
-  have hodd := D.odd
-  have hpe : p₀ ≤ p₀ ^ D.e := Nat.le_self_pow (by have := D.one_le_e; omega) p₀
-  show 3 ≤ p₀ ^ D.e
-  omega
-
 theorem isQuasisimple_orbitGroup_of_two_le (h : 2 ≤ D.simpleRootsJ.ncard) :
     CFSG.IsQuasisimple D.orbitGroup := by
   obtain ⟨-, -, h2, h1, -⟩ := orthogonal_semilinear_fixed_root_quasisimplicity D
@@ -122,7 +116,7 @@ theorem isQuasisimple_orbitGroup_of_two_le (h : 2 ≤ D.simpleRootsJ.ncard) :
   have hOf : O.Finite := Set.finite_of_ncard_pos hOpos
   have hOc : 2 ≤ orbitCard O := h.trans (Set.ncard_le_ncard hsub hOf)
   rw [D.card_orbitField hOm]
-  have hq := three_le_q D
+  have hq := OrthogonalSemilinearFixedRootDatum.three_le_q D
   calc 3 < 3 ^ 2 := by norm_num
     _ ≤ D.q ^ 2 := Nat.pow_le_pow_left hq 2
     _ ≤ D.q ^ orbitCard O := Nat.pow_le_pow_right (by omega) hOc
@@ -174,11 +168,11 @@ theorem orbitGroupC_isComponent (J' : Set.range D.classOrbit)
         (D.conj_mem_orbitFixedJoin g.2 (mem_subgroupOf.1 hn))⟩
     · exact ⟨fun n hn g => mem_subgroupOf.2
         (D.conj_mem_kernelFixedGroup g.2 (mem_subgroupOf.1 hn))⟩
-  refine ⟨h1.trans (h2.trans (h3.trans h4)), isSubnormal_subgroupOf_of_open hsn, ?_⟩
+  refine ⟨h1.trans (h2.trans (h3.trans h4)), Open.IsSubnormal.subgroupOf hsn, ?_⟩
   have hq := isQuasisimple_orbitGroup_of_two_le (D.withOrbit J') h
-  exact gw_isQuasisimple_of_mulEquiv
+  exact Quasithin.Vol2.Ch11.SecS.KF.gwQuasisimple_of_mulEquiv
     (subgroupOfEquivOfLe (D.withOrbit J').orbitGroup_le_adjointGroup).symm
-    (gw_isQuasisimple_of_isQuasisimple hq)
+    (Quasithin.SBc3.gwQuasisimple hq)
 
 end Datum
 

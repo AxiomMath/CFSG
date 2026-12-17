@@ -2,6 +2,7 @@ module
 
 public import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -17,7 +18,7 @@ private lemma card_mulAut_eq_card_GL {A : Subgroup G} [IsElementaryAbelian 2 A] 
     Nat.card (MulAut ↥A) = Nat.card (GL (Fin n) (ZMod 2)) := by
   have : Finite ↥A :=
     Nat.finite_of_card_ne_zero (by rw [hA]; exact (pow_pos (by norm_num) n).ne')
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2)
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := 2)
     (W := ↥A) (fun a b => mul_comm' a b)
     (fun a => Monoid.exponent_dvd_iff_forall_pow_eq_one.mp
       (IsElementaryAbelian.exponent_dvd_p 2 A) a) (n := n) hA

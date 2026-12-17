@@ -40,10 +40,6 @@ theorem mem_inf_W_of_isUniqueInvolution (ρ : Rep Ω W) {z : G} (hz : IsUniqueIn
   rw [← hwz]
   exact ⟨hwwR, W.mul_mem hwRW.2 hwRW.2⟩
 
-theorem mem_W_of_isUniqueInvolution (ρ : Rep Ω W) {z : G} (hz : IsUniqueInvolution ρ.K z) :
-    z ∈ W :=
-  (c.mem_inf_W_of_isUniqueInvolution ρ hz).2
-
 theorem exists_rep_of_involution_mem {J : Subgroup G} (hJ : J ∈ Ω) {t : G}
     (ht : IsUniqueInvolution J t) (htW : t ∈ W) : ∃ ρ : Rep Ω W, ρ.K = J := by
   have hW2 : IsPGroup 2 W := isPGroup_of_mem_WSet c.hW
@@ -51,7 +47,7 @@ theorem exists_rep_of_involution_mem {J : Subgroup G} (hJ : J ∈ Ω) {t : G}
     Subgroup.mem_centralizer_singleton_iff.mpr (c.comm_W w hw t htW)
   obtain ⟨T, hT, hWT⟩ := IsSylow2In.exists_ge hW2 hWC
   have hR : IsSylow2In (T ⊓ J) J :=
-    AscP1Nine3.isSylow2In_inf_of_isSubnormal hT (T7A.isSubnormal_centralizer c.hΩ hJ ht)
+    AscP1Nine3.isSylow2In_inf_of_isSubnormal hT (AscE184Sect.isSubnormal_member c.hΩ hJ ht)
   obtain ⟨S, hTS⟩ := hT.2.1.exists_le_sylow
   have hRD : T ⊓ J ∈ DSet Ω W :=
     mem_DSet_of_le_sylow c.hp c.hq c.hΩ c.hW (hWT.trans hTS) (mem_RSet_of_isSylow2In hJ hR)

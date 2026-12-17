@@ -2,33 +2,14 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.Vocabulary
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.ONThree
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec14.Res9ON
 
 open CFSG CFSG.ComponentClassification.OuterAutomorphisms
-
-theorem mulAut_eq_one_of_central148 {X : Type*} [Group X] (hX : Group.IsPerfect X) (σ : MulAut X)
-    (h : ∀ x : X, x⁻¹ * σ x ∈ Subgroup.center X) : σ = 1 := by
-  let δ : X →* Subgroup.center X :=
-    { toFun := fun x => ⟨x⁻¹ * σ x, h x⟩
-      map_one' := by ext; simp
-      map_mul' := fun x y => by
-        ext
-        have hc := Subgroup.mem_center_iff.1 (h x) y⁻¹
-        show (x * y)⁻¹ * σ (x * y) = x⁻¹ * σ x * (y⁻¹ * σ y)
-        calc (x * y)⁻¹ * σ (x * y) = y⁻¹ * (x⁻¹ * σ x) * σ y := by simp [mul_assoc]
-          _ = x⁻¹ * σ x * y⁻¹ * σ y := by rw [hc]
-          _ = x⁻¹ * σ x * (y⁻¹ * σ y) := by simp [mul_assoc] }
-  have hker : _root_.commutator X ≤ δ.ker := Group.Abelianization.commutator_le_ker δ
-  rw [hX.commutator_eq_top] at hker
-  ext x
-  have hx : δ x = 1 := MonoidHom.mem_ker.1 (hker (Subgroup.mem_top x))
-  have := congrArg Subtype.val hx
-  simp only [OneMemClass.coe_one] at this
-  rw [MulAut.one_apply]
-  exact (inv_mul_eq_one.1 this).symm
 
 @[expose] noncomputable def centerQuotientAut {X : Type*} [Group X] (σ : MulAut X) :
     MulAut (X ⧸ Subgroup.center X) :=
@@ -78,7 +59,7 @@ theorem exists_conj_of_pow_three_ON
   obtain ⟨t, rfl⟩ := QuotientGroup.mk'_surjective Z tbar
   refine ⟨t, ?_⟩
   have hτ : (MulAut.conj t)⁻¹ * σ = 1 := by
-    refine mulAut_eq_one_of_central148 hXq.1 _ fun x => ?_
+    refine mulAut_eq_one_of_central hXq.1 _ fun x => ?_
     have h1 := congrArg (fun f : MulAut (X ⧸ Z) => f (x : X ⧸ Z)) htbar
     simp only [MulAut.conj_apply, QuotientGroup.mk'_apply] at h1
     have h2 : (t * x * t⁻¹)⁻¹ * σ x ∈ Z := by
@@ -95,12 +76,6 @@ theorem exists_conj_of_pow_three_ON
   calc σ = MulAut.conj t * ((MulAut.conj t)⁻¹ * σ) := by group
     _ = MulAut.conj t := by rw [hτ, mul_one]
 
-theorem factorization_ON_three : (460815505920 : ℕ).factorization 3 = 4 := by
-  rw [show (460815505920 : ℕ) = 3 ^ 4 * 5689080320 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
-
 theorem exists_elemAbelian_le_ON
     {T : Type} [Group T] [Finite T] (ψ : T ≃* CFSG.Blueprint.NativeSporadic.ON)
     {P : Subgroup T} (hP : IsPGroup 3 P) :
@@ -111,8 +86,8 @@ theorem exists_elemAbelian_le_ON
     T ψ
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq T Q₀ Q
   refine ⟨Q, hPQ, ?_, ?_⟩
-  · rw [Sylow.card_eq_multiplicity, Nat.card_congr ψ.toEquiv, CFSG.Sporadic.ON.card_ON,
-      factorization_ON_three]
+  · rw [Sylow.card_eq_multiplicity, Nat.card_congr ψ.toEquiv, CFSG.Sporadic.ON.card_ON_eq,
+      factorization_three]
     norm_num
   · have hQeq : (Q : Subgroup T) = (Q₀ : Subgroup T).map (MulAut.conj g).toMonoidHom := by
       rw [← hg, Sylow.coe_subgroup_smul, Subgroup.pointwise_smul_def]

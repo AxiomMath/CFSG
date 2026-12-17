@@ -34,7 +34,7 @@ theorem s15Small_T7_rt7_of_one (D : Data G) (h1 : RT7OneSmall D) : RT7Small D :=
       v1Sub D.M V₀ V h.hyp151.isElemAbelian L) g =
       conjSubgroup (wSub V₀ V h.hyp151.isElemAbelian L ⊔
         v1Sub D.M V₀ V h.hyp151.isElemAbelian L) (m * g) := by
-    rw [← conjSubgroup_conjSubgroup, s15_T7_conjSubgroup_sup (wSub V₀ V _ L) _ m, hv1]
+    rw [← conjSubgroup_conjSubgroup, WeakClosure81.nineThree_conj_sup (wSub V₀ V _ L) _ m, hv1]
   have hU : conjSubgroup (v1Sub D.M V₀ V h.hyp151.isElemAbelian L) g =
       conjSubgroup (v1Sub D.M V₀ V h.hyp151.isElemAbelian L) (m * g) := by
     rw [← conjSubgroup_conjSubgroup, hv1]

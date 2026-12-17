@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12Defs
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10Inputs2
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12L121A
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12L124Z4Pow
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -13,18 +14,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
-
-theorem z4o_eq_of_orderOf_eq_two {A : Type*} [Group A] [Finite A] [IsCyclic A]
-    {x y : A} (hx : orderOf x = 2) (hy : orderOf y = 2) : x = y := by
-  have : Fintype A := Fintype.ofFinite A
-  have hd : 2 ∣ Fintype.card A := hx ▸ orderOf_dvd_card
-  have h := IsCyclic.card_orderOf_eq_totient (α := A) (d := 2) hd
-  rw [Nat.totient_two] at h
-  obtain ⟨a, ha⟩ := Finset.card_eq_one.mp h
-  have hxa : x ∈ ({a} : Finset A) := ha ▸ Finset.mem_filter.mpr ⟨Finset.mem_univ _, hx⟩
-  have hya : y ∈ ({a} : Finset A) := ha ▸ Finset.mem_filter.mpr ⟨Finset.mem_univ _, hy⟩
-  rw [Finset.mem_singleton] at hxa hya
-  rw [hxa, hya]
 
 theorem z4o_isCyclic_of_le_centralizer [Finite G] {I X : Subgroup G}
     (hcyc : ∀ P : Sylow 2 (centralizer (I : Set G)),
@@ -83,15 +72,15 @@ theorem sec123z4_false_of_cyclic [Finite G] (hAut : Asc82FactAutAb) {t : G}
       exact (Commute.zpow_zpow
         (show Commute y s from Subgroup.mem_centralizer_singleton_iff.mp hys) i j).eq
     have hPel : CFSG.Open.IsElemAbelian 2 (zpowers y ⊔ zpowers s) :=
-      CFSG.Open.IsElemAbelian.sup_of_commute (CFSG.Open.isElemAbelian_zpowers hy2')
-        (CFSG.Open.isElemAbelian_zpowers hs2') hcomm
+      CFSG.Open.IsElemAbelian.sup_of_commute (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hy2')
+        (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hs2') hcomm
     have hPC : zpowers y ⊔ zpowers s ≤ centralizer (I : Set G) :=
       sup_le (zpowers_le.mpr hyI) (zpowers_le.mpr hsI)
     have : IsCyclic ↥(zpowers y ⊔ zpowers s) :=
       z4o_isCyclic_of_le_centralizer hcyc hPC hPel.isPGroup
     have hyP : y ∈ zpowers y ⊔ zpowers s := Subgroup.mem_sup_left (Subgroup.mem_zpowers y)
     have hsP : s ∈ zpowers y ⊔ zpowers s := Subgroup.mem_sup_right (Subgroup.mem_zpowers s)
-    have heq := z4o_eq_of_orderOf_eq_two (A := ↥(zpowers y ⊔ zpowers s))
+    have heq := eq_of_orderOf_two_of_isCyclic (A := ↥(zpowers y ⊔ zpowers s))
       (x := ⟨y, hyP⟩) (y := ⟨s, hsP⟩) (by rw [Subgroup.orderOf_mk]; exact hy2)
       (by rw [Subgroup.orderOf_mk]; exact hs)
     have hys' : y = s := congrArg Subtype.val heq

@@ -74,3 +74,31 @@ theorem torus_eq_one_of_forall {q : ℕ} (hconj : ∀ x : K, J.conj x = x ^ q)
   rw [Units.val_one]; exact this
 
 end CFSG.UnitaryThreeRecognition.WeylAlg
+
+end
+
+namespace CFSG.UnitaryThreeRecognition.DThree
+open CFSG.BenderSuzuki.MatrixGroups
+open CFSG.BenderSuzuki.External
+open CFSG.UnitaryThreeRecognition.Model
+open CFSG.UnitaryThreeRecognition.WeylAlg
+variable {K : Type*} [Field K] {J : HermitianForm 3 K}
+
+public theorem torus_inv_torus (m : Kˣ) (x : Coord J) :
+    hermitianTorusAction J m⁻¹ (hermitianTorusAction J m x) = x := by
+  rw [← torus_mul_apply, inv_mul_cancel, torus_one_apply]
+
+end CFSG.UnitaryThreeRecognition.DThree
+
+namespace CFSG.UnitaryThreeRecognition.DThree
+open CFSG.BenderSuzuki.MatrixGroups
+open CFSG.BenderSuzuki.External
+open CFSG.UnitaryThreeRecognition.Model
+open CFSG.UnitaryThreeRecognition.WeylAlg
+variable {K : Type*} [Field K] {J : HermitianForm 3 K}
+
+public theorem torus_torus_inv (m : Kˣ) (x : Coord J) :
+    hermitianTorusAction J m (hermitianTorusAction J m⁻¹ x) = x := by
+  rw [← torus_mul_apply, mul_inv_cancel, torus_one_apply]
+
+end CFSG.UnitaryThreeRecognition.DThree

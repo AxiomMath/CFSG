@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.SBd14LieG
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -66,7 +67,7 @@ theorem conj_mem_N0 {L : Subgroup G} {g : G} (hg : g ∈ Subgroup.normalizer (L 
     g * x * g⁻¹ ∈ L ⊔ Subgroup.centralizer (L : Set G) := by
   have hcomm : ∀ a ∈ L, ∀ b ∈ Subgroup.centralizer (L : Set G), a * b = b * a := fun a ha b hb =>
     Subgroup.mem_centralizer_iff.mp hb a ha
-  obtain ⟨l, hl, c, hc, rfl⟩ := mem_sup_of_commute' hcomm hx
+  obtain ⟨l, hl, c, hc, rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm hx
   have e : g * (l * c) * g⁻¹ = (g * l * g⁻¹) * (g * c * g⁻¹) := by group
   rw [e]
   refine Subgroup.mul_mem_sup ((Subgroup.mem_normalizer_iff.mp hg l).mp hl) ?_
@@ -79,18 +80,6 @@ theorem conj_mem_N0 {L : Subgroup G} {g : G} (hg : g ∈ Subgroup.normalizer (L 
   calc x * (g * c * g⁻¹) = g * ((g⁻¹ * x * g) * c) * g⁻¹ := by group
     _ = g * (c * (g⁻¹ * x * g)) * g⁻¹ := by rw [h2]
     _ = (g * c * g⁻¹) * x := by group
-
-theorem pow_mul_form {N : Subgroup G} {n₀ c : G} (hn₀ : n₀ ∈ N)
-    (hc : c ∈ Subgroup.normalizer (N : Set G)) (m : ℕ) : ∃ n ∈ N, (n₀ * c) ^ m = n * c ^ m := by
-  induction m with
-  | zero => exact ⟨1, N.one_mem, by simp⟩
-  | succ m ih =>
-    obtain ⟨n, hn, h⟩ := ih
-    refine ⟨n * (c ^ m * n₀ * (c ^ m)⁻¹), N.mul_mem hn ?_, ?_⟩
-    · have hcm : c ^ m ∈ Subgroup.normalizer (N : Set G) := Subgroup.pow_mem _ hc m
-      exact (Subgroup.mem_normalizer_iff.mp hcm n₀).mp hn₀
-    · rw [pow_succ, h]
-      group
 
 end N0
 

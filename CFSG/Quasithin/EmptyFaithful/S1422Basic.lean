@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S1421F112
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -9,8 +11,6 @@ open scoped MatrixGroups
 namespace CFSG.Quasithin
 
 open CFSG.Open
-
-instance s1422FactPrimeTwo : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
 
 theorem center_sl_two_gf2 (f : ℕ) :
     Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 f)) = ⊥ := by
@@ -27,15 +27,6 @@ theorem center_sl_two_gf2 (f : ℕ) :
   rw [← hrz]
   simp
 
-private theorem s1422_nat_aux (q : ℕ) (hq : 2 ≤ q) :
-    (q ^ 2 - 1) * (q ^ 2 - q) / (q - 1) = q * (q ^ 2 - 1) := by
-  have h1 : 1 ≤ q ^ 2 := Nat.one_le_pow _ _ (by omega)
-  have h2 : q ≤ q ^ 2 := by nlinarith
-  have h3 : (q ^ 2 - 1) * (q ^ 2 - q) = q * (q ^ 2 - 1) * (q - 1) := by
-    zify [h1, h2, (by omega : 1 ≤ q)]
-    ring
-  exact Nat.div_eq_of_eq_mul_left (by omega) h3
-
 theorem card_sl_two_gf2 (f : ℕ) (hf : 1 ≤ f) :
     Nat.card (Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 f)) = 2 ^ f * (4 ^ f - 1) := by
   classical
@@ -47,7 +38,7 @@ theorem card_sl_two_gf2 (f : ℕ) (hf : 1 ≤ f) :
   have h2f : 2 ≤ 2 ^ f := by
     calc 2 = 2 ^ 1 := by norm_num
       _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
-  rw [s1422_nat_aux _ h2f]
+  rw [s1422_nat_aux' _ h2f]
   have : (4 : ℕ) ^ f = (2 ^ f) ^ 2 := by
     rw [← pow_mul, mul_comm, pow_mul]; norm_num
   rw [this]
@@ -139,25 +130,9 @@ theorem slNonzeroPerm_injective (F : Type) [Field F] : Function.Injective (slNon
   ext i j
   fin_cases i <;> fin_cases j <;> simp [a00, a10, a01, a11]
 
-theorem card_gf2_one : Nat.card (GaloisField 2 1) = 2 := by
-  simpa using GaloisField.card 2 1 one_ne_zero
-
-theorem card_nonzero_vectors_gf2 :
-    Nat.card {v : Fin 2 → GaloisField 2 1 // v ≠ 0} = 3 := by
-  classical
-  let _ : Fintype (GaloisField 2 1) := Fintype.ofFinite _
-  have hq : Fintype.card (GaloisField 2 1) = 2 := by
-    rw [← Nat.card_eq_fintype_card]; exact card_gf2_one
-  rw [Nat.card_eq_fintype_card]
-  have h1 : Fintype.card {v : Fin 2 → GaloisField 2 1 // v ≠ 0} =
-      Fintype.card (Fin 2 → GaloisField 2 1) - Fintype.card {v : Fin 2 → GaloisField 2 1 // v = 0} :=
-    Fintype.card_subtype_compl (fun v : Fin 2 → GaloisField 2 1 => v = 0)
-  rw [h1, Fintype.card_subtype_eq, Fintype.card_fun, hq, Fintype.card_fin]
-  norm_num
-
 noncomputable def slTwoEquivPermThree : SL(2, GaloisField 2 1) ≃* Equiv.Perm (Fin 3) := by
   classical
-  have hcardN : Nat.card {v : Fin 2 → GaloisField 2 1 // v ≠ 0} = 3 := card_nonzero_vectors_gf2
+  have hcardN : Nat.card {v : Fin 2 → GaloisField 2 1 // v ≠ 0} = 3 := S1421L2Two.card_nonzero_vectors
   have hbij : Function.Bijective (slNonzeroPerm (GaloisField 2 1)) := by
     refine ⟨slNonzeroPerm_injective _, ?_⟩
     have : Finite (Equiv.Perm {v : Fin 2 → GaloisField 2 1 // v ≠ 0}) := inferInstance
@@ -190,3 +165,60 @@ theorem isRankOneListed_perm_three {X : Type*} [Group X] (e : X ≃* Equiv.Perm 
   Or.inl ⟨1, le_rfl, ⟨e.trans permThreeEquivPSL⟩⟩
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.QA19
+
+public theorem three_dvd_card_isL2Quot {n : ℕ} (hn : 1 ≤ n) {X : Type*} [Group X] (h : IsL2Quot n X) :
+    3 ∣ Nat.card X := by
+  rw [h.card hn]
+  have : 3 ∣ 4 ^ n - 1 := by
+    have := Nat.sub_dvd_pow_sub_pow 4 1 n
+    simpa using this
+  exact Dvd.dvd.mul_left this _
+
+end CFSG.Quasithin.QA19
+
+namespace CFSG.Quasithin.F112L24G2
+
+public theorem eq_two_of_isL2Quot_card_sixty {f : ℕ} (hf : 1 ≤ f) {X : Type*} [Group X]
+    (h : IsL2Quot f X) (hX : Nat.card X = 60) : f = 2 := by
+  have hc := h.card hf
+  rw [hX] at hc
+  by_contra hne
+  rcases Nat.lt_or_ge f 2 with h1 | h2
+  · obtain rfl : f = 1 := by omega
+    norm_num at hc
+  · have h3 : 3 ≤ f := by omega
+    have h8 : 8 ≤ 2 ^ f := by
+      calc 8 = 2 ^ 3 := by norm_num
+        _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) h3
+    have h64 : 64 ≤ 4 ^ f := by
+      calc 64 = 4 ^ 3 := by norm_num
+        _ ≤ 4 ^ f := Nat.pow_le_pow_right (by norm_num) h3
+    have : 8 * 63 ≤ 2 ^ f * (4 ^ f - 1) := Nat.mul_le_mul h8 (by omega)
+    omega
+
+end CFSG.Quasithin.F112L24G2
+
+namespace CFSG.GroupTheory.AlternatingFive
+open CFSG.Quasithin
+open scoped commutatorElement
+variable {G : Type} [Group G]
+
+public theorem exists_orderOf_eq_three_of_isL2Quot [Finite G]
+    {L : Subgroup G} (h : IsL2Quot 2 (oTwoQuot ↥L)) : ∃ x ∈ L, orderOf x = 3 := by
+  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+  have h60 : Nat.card (oTwoQuot ↥L) = 60 := by
+    rw [CFSG.Quasithin.IsL2Quot.card (by norm_num : 1 ≤ 2) h]
+    norm_num
+  have hcard : Nat.card ↥L = Nat.card (oTwoQuot ↥L) * Nat.card (pCore 2 ↥L) :=
+    Subgroup.card_eq_card_quotient_mul_card_subgroup (pCore 2 ↥L)
+  have h3dvd : 3 ∣ Nat.card ↥L := by
+    rw [hcard, h60]
+    exact (show (3 : ℕ) ∣ 60 by norm_num).trans (dvd_mul_right 60 _)
+  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' 3 h3dvd
+  exact ⟨(x : G), x.2, by rw [Subgroup.orderOf_coe]; exact hx⟩
+
+end CFSG.GroupTheory.AlternatingFive

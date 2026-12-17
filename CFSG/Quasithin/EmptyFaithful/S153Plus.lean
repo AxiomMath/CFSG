@@ -40,11 +40,6 @@ section General
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem le_of_isUniqueM {X M H : Subgroup G} (hU : IsUniqueM X M) (hH : InH X H) : H ≤ M := by
-  obtain ⟨M', hM'⟩ := exists_inM_of_pCoreOf_ne_bot hH.2
-  have h1 : M' = M := hU.2 M' ⟨hM'.1, hH.1.trans hM'.2⟩
-  exact h1 ▸ hM'.2
-
 end General
 
 namespace Hyp153
@@ -170,7 +165,7 @@ theorem normalizer_V_le (h113 : StageLemma14113) (h : Hyp153 G T Mc M)
       Y153 Mc M ⊔ Sgp153 T V₁ ≤ Subgroup.normalizer (V' : Set G) →
         Subgroup.normalizer (V' : Set G) ≤ M := by
     intro V' hV'V hV'4 hle
-    have hp2 : IsPGroup 2 V' := (B2F.isPGroup_of_isElemAbelian h.elemAbelian).to_le hV'V
+    have hp2 : IsPGroup 2 V' := (G92.isPGroup_two_of_elem h.elemAbelian).to_le hV'V
     have hbot : V' ≠ ⊥ := by
       intro hb
       rw [hb, Subgroup.card_bot] at hV'4
@@ -223,10 +218,10 @@ theorem normalizer_Yplus_le (h113 : StageLemma14113) (h : Hyp153 G T Mc M)
   have hKY : K ≤ Y153 Mc M := inf_le_left
   have hYK : Y153 Mc M ≤ Subgroup.normalizer (K : Set G) := fun g hg =>
     Subgroup.inf_normalizer_le_normalizer_inf
-      ⟨Subgroup.le_normalizer hg, B2F.le_normalizer_centralizer hY₁ hg⟩
+      ⟨Subgroup.le_normalizer hg, B6.le_normalizer_centralizer hY₁ hg⟩
   have hSK : Sgp153 T V₁ ≤ Subgroup.normalizer (K : Set G) := fun g hg =>
     Subgroup.inf_normalizer_le_normalizer_inf
-      ⟨hMY (h.T_le hg.1), B2F.le_normalizer_centralizer (inf_le_right : Sgp153 T V₁ ≤ _) hg⟩
+      ⟨hMY (h.T_le hg.1), B6.le_normalizer_centralizer (inf_le_right : Sgp153 T V₁ ≤ _) hg⟩
   have hYp := normalizer_le_normalizer_oTwoUpper K
   have hchar : CharTwo (oTwoUpper K) := by
     obtain ⟨S, hS⟩ := h.qtfe.exists_sylow
@@ -288,3 +283,30 @@ theorem lemma_15_3_11_two_case_one (h113 : StageLemma14113)
 end Hyp15310
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.SBd9
+open CFSG.Open
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {T : Subgroup G} {Mc : Subgroup G} {M : Subgroup G} {V₁ : Subgroup G} {V₂ : Subgroup G} {Yp : Subgroup G} {t : G}
+
+public theorem pow72_mem_centralizer (hh : Hyp15310 G T Mc M V₁ V₂ Yp t) {g : G} (hg : g ∈ M) :
+    g ^ 72 ∈ Subgroup.centralizer (VZ T M : Set G) := by
+  obtain ⟨hV, L₁, L₂, tb, hS, -⟩ := hh.decomp.model
+  have hcard : Nat.card ↥(autI hV M) = 72 := hS.card_X
+  have hgN : g ∈ Subgroup.normalizer (VZ T M : Set G) := hh.hyp.le_normalizer hg
+  have hmem : convI hV ⟨g, hgN⟩ ∈ autI hV M := convI_mem_autI hV hg hgN
+  have h1 : (⟨convI hV ⟨g, hgN⟩, hmem⟩ : ↥(autI hV M)) ^ 72 = 1 := by
+    rw [← hcard]
+    exact pow_card_eq_one'
+  have h2 : convI hV ⟨g, hgN⟩ ^ 72 = 1 := by
+    have := congrArg Subtype.val h1
+    simpa using this
+  have h3 : convI hV ((⟨g, hgN⟩ : ↥(Subgroup.normalizer (VZ T M : Set G))) ^ 72) = 1 := by
+    rw [map_pow]
+    exact h2
+  have h4 := (convI_eq_one_iff hV _).mp h3
+  simpa using h4
+
+end CFSG.Quasithin.SBd9

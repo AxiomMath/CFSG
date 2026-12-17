@@ -43,6 +43,7 @@ public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -141,20 +142,6 @@ theorem sylow_normal_of_card {H : Type*} [Group H] [Finite H]
     rw [this, Subgroup.card_bot] at hK8
     omega
 
-theorem centralizer_normal_of_normal {H : Type*} [Group H] (P : Subgroup H) [P.Normal] :
-    (Subgroup.centralizer (P : Set H)).Normal := by
-  refine ⟨fun g hg h => ?_⟩
-  rw [Subgroup.mem_centralizer_iff] at hg
-  rw [Subgroup.mem_centralizer_iff]
-  intro x hx
-  have hx' : h⁻¹ * x * h ∈ P := by
-    have := (inferInstance : P.Normal).conj_mem x hx h⁻¹
-    simpa using this
-  have := hg (h⁻¹ * x * h) hx'
-  calc x * (h * g * h⁻¹) = h * ((h⁻¹ * x * h) * g) * h⁻¹ := by group
-    _ = h * (g * (h⁻¹ * x * h)) * h⁻¹ := by rw [this]
-    _ = h * g * h⁻¹ * x := by group
-
 theorem sylow_centralizer_eq {H : Type*} [Group H] [Finite H]
     (hO : ∀ K : Subgroup H, K.Normal → IsPGroup 2 K → K = ⊥)
     {p a : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2)
@@ -165,7 +152,7 @@ theorem sylow_centralizer_eq {H : Type*} [Group H] [Finite H]
   set C : Subgroup H := Subgroup.centralizer (P : Set H) with hC
   have hPC : (P : Subgroup H) ≤ C := fun x hx => by
     rw [hC, Subgroup.mem_centralizer_iff]; intro y hy; exact hPcomm y hy x hx
-  have hCn : C.Normal := centralizer_normal_of_normal (P : Subgroup H)
+  have hCn : C.Normal := normal_centralizer_of_normal (P : Subgroup H)
   set P' : Subgroup C := (P : Subgroup H).subgroupOf C with hP'
   have hP'card : Nat.card P' = p := by
     rw [← hPcard]

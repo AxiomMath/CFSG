@@ -201,28 +201,9 @@ private theorem frameDiag_mem_twistedTorus_p {L : Type} [Field L] [IsAlgClosed L
           (frameCoord TwistTag.E6.tag p s)) u) = 1 := by
       rw [← pow_succ, hsucc]
     exact eq_inv_of_mul_eq_one_left hmul
-  rw [hMu, show -u = (-1 : ℤ) • u by simp, rootChar_zsmul,
+  rw [hMu, show -u = (-1 : ℤ) • u by simp, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul,
     CFSG.RankThree.PartOne.KE.CTTorus.map_units_eq_pow hFr, huq]
   simp
-
-private theorem natAbs_det_neg_one_sub_smul_one (q : ℕ) :
-    (((-1 : Matrix (Fin TwistTag.E6.tag.rank) (Fin TwistTag.E6.tag.rank) ℤ) -
-      (q : ℤ) • 1).det).natAbs = (q + 1) ^ 6 := by
-  have hneg : (-1 : Matrix (Fin TwistTag.E6.tag.rank)
-      (Fin TwistTag.E6.tag.rank) ℤ) = (-1 : ℤ) • 1 := by simp
-  have hmat : ((-1 : Matrix (Fin TwistTag.E6.tag.rank)
-        (Fin TwistTag.E6.tag.rank) ℤ) - (q : ℤ) • 1) =
-      (-(q + 1 : ℤ)) • (1 : Matrix (Fin TwistTag.E6.tag.rank)
-        (Fin TwistTag.E6.tag.rank) ℤ) := by
-    rw [hneg, ← sub_smul]
-    congr 1
-    ring
-  rw [hmat, Matrix.det_smul, Matrix.det_one, mul_one,
-    show Fintype.card (Fin TwistTag.E6.tag.rank) = 6 from rfl]
-  have h1 : (-(q + 1 : ℤ)) ^ 6 = (((q + 1 : ℕ)) : ℤ) ^ 6 := by
-    push_cast
-    ring
-  rw [h1, Int.natAbs_pow, Int.natAbs_natCast]
 
 theorem exists_langFrame {f p : ℕ} [Fact p.Prime] [NeZero p] (hp5 : 5 ≤ p) (hf : 1 ≤ f)
     (hpq : p ∣ 2 ^ f + 1) (K : Type) [Field K] (hK : Nat.card K = (2 ^ f) ^ 2) (σ : K →+* K)
@@ -267,7 +248,7 @@ theorem exists_langFrame {f p : ℕ} [Fact p.Prime] [NeZero p] (hp5 : 5 ≤ p) (
   have : IsAlgClosed L := IsAlgClosure.isAlgClosed K
   obtain ⟨ζK, hζKord⟩ :=
     CFSG.LocalAnalysis.RankThreeTheoremC.WeakClosureThree.exists_orderOf_eq_of_dvd_card_sub_one
-      (F := K) hpdvd
+      (K := K) hpdvd
   let ζ : Lˣ := Units.map (algebraMap K L).toMonoidHom ζK
   have hmapinj : Function.Injective (Units.map (algebraMap K L).toMonoidHom) := by
     intro a b h

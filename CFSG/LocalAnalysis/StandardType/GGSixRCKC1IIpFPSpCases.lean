@@ -138,7 +138,7 @@ theorem rckIIp_PSp_dualPair_one
     subst ht'
     exact Commute.refl _
   obtain ⟨k, ι, -, -, -, hcent, hrange, -⟩ :=
-    exists_blockModel_dualPair_PSp_explicit n f {s} hSU hS he hpair hdeg hJe
+    ClassicalPosition.bmDPS_dualPair_PSp_explicit_aux n f {s} hSU hS he hpair hdeg hJe
   let ιA : (ggU .PSL (k + 1) f).K →* (ggU .PSp n f).K := ι
   let π : (ggU .PSL (k + 1) f).K →* X := φ.comp ιA
   have hπr : π.range = J'.map φ := by
@@ -212,7 +212,7 @@ private lemma rckIIp_PSp_component_model_PSL_or_PSU {n f : ℕ} (hf : 1 ≤ f) {
     have hcomm := fePSp_dualPair_commutatorModel hc hSU hS hε he heε hne hd hgl
     have hJ := fePSp_dualPair_componentModel ψ hψ hJε' hcomm
       (by simpa using Nat.mul_le_mul hd hf)
-    obtain ⟨m', hlt, hLM⟩ := fePSp_dualPair_lieModelData hc ψ hd hJ
+    obtain ⟨m', hlt, hLM⟩ := ClassicalPosition.fePSp_dualPair_lieModel hc ψ hd hJ
     exact ⟨.PSL, m', blockDegree (Algebra.adjoin (GaloisField 2 f) (Units.val '' S)) e * f, hlt,
       Or.inl rfl, hLM⟩
 

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.PartTwo.Census.DoubleCoverLift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -102,7 +105,7 @@ theorem exists_triple {E : Subgroup X} (hE2 : ∀ x ∈ E, x ^ 2 = 1) (hE8 : 8 �
   obtain ⟨c, hc, hc1⟩ := exists_mem_notMem (E := E) {1, a, b, a * b} (by
     have := Finset.card_le_four (a := (1 : X)) (b := a) (c := b) (d := a * b); omega)
   simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at ha1 hb1 hc1
-  have hab : b * a = a * b := DoubleCoverLift.mul_comm_of_sq_eq_one hE2 hb ha
+  have hab : b * a = a * b := ComponentClassification.FooteLit.commute_of_sq_eq_one hE2 hb ha
   refine ⟨a, ha, b, hb, c, hc, ha1, hb1.1, hc1.1, fun h => hb1.2 ?_, fun h => hc1.2.1 ?_,
     fun h => hc1.2.2.1 ?_, fun h => hc1.2.2.2 ?_⟩
   · rw [eq_inv_of_mul_eq_one_right h, hinv a ha]
@@ -146,7 +149,7 @@ theorem exists_mul_commutator_eq_sq {e : J} (he : φ e = e₀) {y y' : J} (hy : 
     ∃ c : J, φ c = 1 ∧ e ^ 2 * ⁅y', y⁆ = c ^ 2 := by
   have hB : φ ⁅y', y⁆ = 1 := by
     rw [map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
-    exact DoubleCoverLift.mul_comm_of_sq_eq_one hE2 hy' hy
+    exact ComponentClassification.FooteLit.commute_of_sq_eq_one hE2 hy' hy
   obtain ⟨c₁, hc₁, h₁⟩ := exists_sq_eq_mul_sq hφ hker hE2 htr he hy hy1
   obtain ⟨c₂, hc₂, h₂⟩ := exists_sq_eq_mul_sq hφ hker hE2 htr he hy' hy1'
   obtain ⟨c₃, hc₃, h₃⟩ := exists_sq_eq_mul_sq hφ hker hE2 htr he (y := y * y')
@@ -173,13 +176,13 @@ theorem exists_sq_eq_sq_lift {e : J} (he : φ e = e₀) : ∃ c : J, φ c = 1 �
   have hE : ∀ k : J, φ k = 1 → k ∈ Subgroup.center J := fun k hk => hker hk
   have hB : ∀ {x y : J}, φ x ∈ E → φ y ∈ E → φ ⁅y, x⁆ = 1 := fun hx hy => by
     rw [map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
-    exact DoubleCoverLift.mul_comm_of_sq_eq_one hE2 hy hx
+    exact ComponentClassification.FooteLit.commute_of_sq_eq_one hE2 hy hx
   have hbc' : φ (b' * c') ∈ E := by rw [map_mul]; exact E.mul_mem hb hc
   obtain ⟨d₁, hd₁, h₁⟩ := exists_mul_commutator_eq_sq hφ hker hE2 htr he ha hb ha1 hb1 hab
   obtain ⟨d₂, hd₂, h₂⟩ := exists_mul_commutator_eq_sq hφ hker hE2 htr he ha hc ha1 hc1 hac
   obtain ⟨d₃, hd₃, h₃⟩ := exists_mul_commutator_eq_sq hφ hker hE2 htr he ha hbc' ha1
     (by rwa [map_mul]) (by rwa [map_mul])
-  rw [commutator_mul_left_of_central (hE _ (hB ha hc))] at h₃
+  rw [commutatorElement_mul_left_of_mem_center (hE _ (hB ha hc))] at h₃
   have he' := map_sq_eq_one hE2 htr he ha ha1
   set S : Subgroup.center J := ⟨e ^ 2, hE _ he'⟩
   set B₁ : Subgroup.center J := ⟨⁅b', a'⁆, hE _ (hB ha hb)⟩

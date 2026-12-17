@@ -2,6 +2,9 @@ module
 
 public import CFSG.CGT.Foote82.T66.BranchASmallDim
 import CFSG.CGT.Foote82.T66.OddTranspTools
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -11,28 +14,6 @@ open CFSG.Open CFSG.Quasithin.G11
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
 variable {G L : Subgroup (GLV V)} {z : GLV V}
-
-private theorem closure_comm {Γ : Type*} [Group Γ] {S : Set Γ}
-    (hS : ∀ a ∈ S, ∀ b ∈ S, a * b = b * a) :
-    ∀ x ∈ Subgroup.closure S, ∀ y ∈ Subgroup.closure S, x * y = y * x := by
-  have h1 : Subgroup.closure S ≤ Subgroup.centralizer S := by
-    rw [Subgroup.closure_le]
-    intro a ha
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-    intro b hb
-    exact hS b hb a ha
-  have h2 : Subgroup.closure S ≤ Subgroup.centralizer (Subgroup.closure S : Set Γ) := by
-    rw [Subgroup.closure_le]
-    intro a ha
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-    intro b hb
-    have := h1 hb
-    rw [Subgroup.mem_centralizer_iff] at this
-    exact (this a ha).symm
-  intro x hx y hy
-  have := h2 hy
-  rw [Subgroup.mem_centralizer_iff] at this
-  exact this x hx
 
 omit [Finite V] in
 theorem mem_centralizer_of_forall_commute {e : GLV V} (hq : Open.IsQuasisimple ↥L)
@@ -49,7 +30,7 @@ theorem mem_centralizer_of_forall_commute {e : GLV V} (hq : Open.IsQuasisimple �
       _ = l * (((l⁻¹ * m) * e * (l⁻¹ * m)⁻¹) * e) * l⁻¹ := by rw [h]
       _ = m * e * m⁻¹ * (l * e * l⁻¹) := by group
   set E := Subgroup.closure S with hE
-  have hEcomm := closure_comm hS
+  have hEcomm := GroupTheory.TwoWeights.closure_comm hS
   have heE : e ∈ E := Subgroup.subset_closure ⟨1, L.one_mem, by simp⟩
   have hnorm : ∀ x ∈ L, ∀ n ∈ L ⊓ E, x * n * x⁻¹ ∈ L ⊓ E := by
     intro x hx n hn
@@ -61,7 +42,7 @@ theorem mem_centralizer_of_forall_commute {e : GLV V} (hq : Open.IsQuasisimple �
       exact Subgroup.subset_closure ⟨x * l, L.mul_mem hx hl, by group⟩
     exact hEx hn.2
   have hcent : ∀ n ∈ L ⊓ E, ∀ a ∈ L, n * a = a * n := by
-    rcases CFSG.LargeExtraspecial.S5.commute_or_eq_of_normalized hq inf_le_left hnorm with h | h
+    rcases HardMathSupport.Solomon.LocalBalance.Lemma514Ns.normal_central_or_eq hq inf_le_left hnorm with h | h
     · exact h
     · exfalso
       have hLE : L ≤ E := fun x hx => by
@@ -174,7 +155,7 @@ theorem le_normalizer_of_transv {h : GLV V} (hh : h ∈ G) (hne : h * z * h⁻¹
   have hf2 : f * f = 1 := by
     calc f * f = l₀ * (e * e) * l₀⁻¹ := by rw [hf_def]; group
       _ = 1 := by rw [he2, mul_one, mul_inv_cancel]
-  have hfo : orderOf f = 2 := by rw [hf_def, orderOf_conj, heo]
+  have hfo : orderOf f = 2 := by rw [hf_def, Monster.GMS.orderOf_conj_aux, heo]
   have hfG : f = (l₀ * h) * z * (l₀ * h)⁻¹ := by rw [hf_def, he_def]; group
   have hl₀hG : l₀ * h ∈ G := G.mul_mem (hc.L_le hl₀) hh
   have hfN : f ∈ Subgroup.normalizer (L : Set (GLV V)) :=

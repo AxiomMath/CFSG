@@ -15,11 +15,9 @@ open CFSG.ASVolI.ChH
 section Native
 
 
-theorem deltaCheck_true : Native.deltaCheck () = true := Certificates.certificate89012
-
 theorem lTabs_fix {g : Array ℕ} (hg : g ∈ Native.lTabs) :
     Native.imgTrio g Native.baseTrio = Native.baseTrio := by
-  have h := deltaCheck_true
+  have h := CertificateChecks.Batch89012.check_holds
   simp only [Native.deltaCheck, Bool.and_eq_true] at h
   have ha := List.all_eq_true.1 h.1.1.1 g hg
   simpa only [beq_iff_eq] using ha
@@ -27,7 +25,7 @@ theorem lTabs_fix {g : Array ℕ} (hg : g ∈ Native.lTabs) :
 theorem deltaCheck_orbit :
     Native.classOrbitCheck 3795 (labelClasses 3795 5 (Native.deltaB (Native.trioSexts ()) 0))
       [1, 42, 56, 1008, 2688] (Native.trioSteps Native.lTabs) = true := by
-  have h := deltaCheck_true
+  have h := CertificateChecks.Batch89012.check_holds
   simp only [Native.deltaCheck, Bool.and_eq_true] at h
   exact h.1.1.2
 
@@ -36,7 +34,7 @@ theorem coplanar_deltaB {p : ℕ} (hp : p < 3795) :
       ((Native.deltaB (Native.trioSexts ()) 0 p).getD 0 false = true ∨
         (Native.deltaB (Native.trioSexts ()) 0 p).getD 1 false = true ∨
         (Native.deltaB (Native.trioSexts ()) 0 p).getD 2 false = true) := by
-  have h := deltaCheck_true
+  have h := CertificateChecks.Batch89012.check_holds
   simp only [Native.deltaCheck, Bool.and_eq_true] at h
   have hc := List.all_eq_true.1 h.1.2 (p, Native.deltaB (Native.trioSexts ()) 0 p)
     (List.mem_map.2 ⟨p, List.mem_range.2 hp, rfl⟩)
@@ -46,7 +44,7 @@ theorem coplanar_deltaB {p : ℕ} (hp : p < 3795) :
 
 theorem deltaB_symm {p : ℕ} (hp : p < 3795) :
     Native.deltaB (Native.trioSexts ()) p 0 = Native.deltaB (Native.trioSexts ()) 0 p := by
-  have h := deltaCheck_true
+  have h := CertificateChecks.Batch89012.check_holds
   simp only [Native.deltaCheck, Bool.and_eq_true] at h
   have hd := List.all_eq_true.1 h.2 (p, Native.deltaB (Native.trioSexts ()) 0 p)
     (List.mem_map.2 ⟨p, List.mem_range.2 hp, rfl⟩)

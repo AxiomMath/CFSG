@@ -13,7 +13,7 @@ open CFSG.CosetTable CFSG.AGLEmbedding CFSG.Blueprint
 theorem kernelTrivialAt_three_Th :
     KernelTrivialAt (NativeSporadic.Carrier .Th) 3 := by
   have hcard : Nat.card (NativeSporadic.Carrier .Th) = 90745943887872000 :=
-    CFSG.RankThree.OddKernel.card_Th_eq
+    CFSG.Sporadic.Th.card_nativeTh_kernel
   have hsyl : (Nat.card (NativeSporadic.Carrier .Th)).factorization 3 ≤
       thULocal3.n.factorization 3 := by
     rw [hcard]

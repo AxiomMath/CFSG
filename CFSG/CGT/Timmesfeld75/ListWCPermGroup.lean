@@ -101,7 +101,7 @@ theorem eq_one_or_eq_z_of_central (hF : Facts D) (hinv : ∀ l, genG (-l) = (gen
       Subgroup.subset_closure (List.mem_map.2 ⟨w, hw, rfl⟩)
     have he := hc _ hmem
     exact beq_of_eq (he ▸ Rep.compT (rep_el hn hgen m) (rep_wT hn hgen w))
-      (Rep.compT (rep_wT hn hgen w) (rep_el hn hgen m)) (size_compT' _ _) (size_compT' _ _)
+      (Rep.compT (rep_wT hn hgen w) (rep_el hn hgen m)) (RankThree.Asc83Table.size_compT _ _) (RankThree.Asc83Table.size_compT _ _)
   rcases hF.center _ (el_mem_elts hm) hcomm with h | h
   · exact Or.inl (eq_of_rep (h ▸ rep_el hn hgen m) (Rep.idT (G := M) hn))
   · exact Or.inr (eq_of_rep (h ▸ rep_el hn hgen m) (rep_el hn hgen D.zIdx))

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416SporSevenType
+import CFSG.Mathlib.GroupTheory.Exponent
 
 public section
 
@@ -20,7 +21,7 @@ theorem card_centralizer_five_fi22P (k : ↥fi22P) (hk : orderOf k = 5) :
   have hlines := lines_of_eq hlinesSet
   have hko : orderOf (k : Equiv.Perm (Fin 3510)) = 5 := by rw [Subgroup.orderOf_coe]; exact hk
   obtain ⟨g, hgP, hgQ⟩ :=
-    CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co3T.exists_conj_mem_of_full hQP hQ k.2 hko
+    RankThree.PartTwo.KFacts.K426.exists_conj_mem_of_card hQP hQ k.2 hko
   set t := g⁻¹ * (k : Equiv.Perm (Fin 3510)) * g with htdef
   have hto : orderOf t = 5 := by
     have := (MulAut.conj g⁻¹ : Equiv.Perm (Fin 3510) ≃* Equiv.Perm (Fin 3510)).orderOf_eq k

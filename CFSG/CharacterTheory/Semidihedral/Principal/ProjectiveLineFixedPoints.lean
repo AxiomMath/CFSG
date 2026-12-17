@@ -32,11 +32,6 @@ theorem coordinateGLAction_toGL (X : Matrix.SpecialLinearGroup (Fin 2) F) :
   rw [← Matrix.ProjectiveSpecialLinearGroup.toPGL_mk, coordinatePGLAction_toPGL]
   rfl
 
-theorem exists_coordinateGLAction_eq {d : Equiv.Perm (Omega F)} (hd : d ∈ coordinateD F) :
-    ∃ A : Matrix.GeneralLinearGroup (Fin 2) F, coordinateGLAction F A = d := by
-  rw [← coordinateGLAction_range] at hd
-  exact hd
-
 theorem mul_self_mem_coordinateG {d : Equiv.Perm (Omega F)} (hd : d ∈ coordinateD F) :
     d * d ∈ coordinateG F := by
   obtain ⟨A, rfl⟩ := exists_coordinateGLAction_eq hd

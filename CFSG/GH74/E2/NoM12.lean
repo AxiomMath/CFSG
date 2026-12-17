@@ -8,6 +8,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.M12CoverKernel
 public import CFSG.LocalAnalysis.ComponentClassification.J2CoverRigid
 public import CFSG.LocalAnalysis.ComponentClassification.J2CoverExternal
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Assembly.OddCoreBalance
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -27,36 +29,6 @@ open Subgroup CFSG.Assembly CFSG.ComponentClassification.StandardRecognition CFS
 section Transport
 
 variable {G : Type} [Group G] {C L : Subgroup G}
-
-private theorem isQuasisimple_of_mulEquiv {A B : Type} [Group A] [Group B] (e : A ≃* B)
-    (h : CFSG.Assembly.IsQuasisimple A) : CFSG.Assembly.IsQuasisimple B :=
-  h.of_mulEquiv e.symm
-
-private theorem isSporadic_quotient_of_mulEquiv {A B : Type} [Group A] [Group B] (e : A ≃* B)
-    {s : TauCeti.SporadicName}
-    (h : CFSG.Blueprint.NativeSporadic.IsSporadic (A ⧸ center A) s) :
-    CFSG.Blueprint.NativeSporadic.IsSporadic (B ⧸ center B) s := by
-  obtain ⟨f⟩ := h
-  exact ⟨(QuotientGroup.congr (center A) (center B) e (map_center_eq e)).symm.trans f⟩
-
-private theorem map_subtype_centralizer_singleton (p : C) :
-    (centralizer ({p} : Set C)).map C.subtype = centralizer ({(p : G)} : Set G) ⊓ C := by
-  ext x
-  simp only [mem_map, mem_inf, mem_centralizer_singleton_iff, coe_subtype]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact ⟨congrArg Subtype.val hy, y.2⟩
-  · rintro ⟨hx, hxC⟩
-    exact ⟨⟨x, hxC⟩, Subtype.ext hx, rfl⟩
-
-private theorem mem_zpowers_coe_iff (t x : C) : x ∈ zpowers t ↔ (x : G) ∈ zpowers (t : G) := by
-  rw [← (Subgroup.mem_map_iff_mem (subtype_injective C)), MonoidHom.map_zpowers]
-  rfl
-
-private theorem commutator_eq_top_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : _root_.commutator A = ⊤) : _root_.commutator B = ⊤ := by
-  have hP : Group.IsPerfect A := (Group.isPerfect_def).2 h
-  exact (Group.isPerfect_def).1 (Group.IsPerfect.ofSurjective (f := e.toMonoidHom) e.surjective)
 
 end Transport
 
@@ -137,12 +109,12 @@ theorem exclusion_of_local (hK : LocalKernelNoK) (hD : M12J2LocalInvolutionData)
   set t' : C := ⟨t, htC⟩
   set L' : Subgroup C := L.subgroupOf C
   let e : L' ≃* L := subgroupOfEquivOfLe hLC
-  have hLq' : CFSG.Assembly.IsQuasisimple L' := isQuasisimple_of_mulEquiv e.symm hL.1
+  have hLq' : CFSG.Assembly.IsQuasisimple L' := ExcSelector.assembly_isQuasisimple_of_equiv e.symm hL.1
   have ht2' : orderOf t' = 2 := by rw [Subgroup.orderOf_mk, ht2]
   have hmemL' : ∀ x : C, x ∈ L' ↔ (x : G) ∈ L := fun x => mem_subgroupOf
   have hZt' : (center L').map L'.subtype = zpowers t' := by
     ext x
-    have hxz : x ∈ zpowers t' ↔ (x : G) ∈ zpowers t := mem_zpowers_coe_iff t' x
+    have hxz : x ∈ zpowers t' ↔ (x : G) ∈ zpowers t := smallSub_mem_zpowers_sub t' x
     rw [hxz, ← hZt]
     constructor
     · rintro ⟨y, hy, rfl⟩
@@ -154,10 +126,10 @@ theorem exclusion_of_local (hK : LocalKernelNoK) (hD : M12J2LocalInvolutionData)
       · rw [← map_center_eq e.symm]
         exact ⟨y, hy, rfl⟩
       · exact hyx
-  have hQ' : IsM12OrJ2Quotient L' := Or.inl (isSporadic_quotient_of_mulEquiv e.symm hQ)
+  have hQ' : IsM12OrJ2Quotient L' := Or.inl (StandardRecognition.isSporadic_quotient_of_mulEquiv e.symm hQ)
   have hCL' : centralizer (L' : Set C) = zpowers t' := by
     ext x
-    have hxz : x ∈ zpowers t' ↔ (x : G) ∈ zpowers t := mem_zpowers_coe_iff t' x
+    have hxz : x ∈ zpowers t' ↔ (x : G) ∈ zpowers t := smallSub_mem_zpowers_sub t' x
     rw [hxz, ← hker, mem_inf, mem_centralizer_iff, mem_centralizer_iff]
     constructor
     · intro h
@@ -185,7 +157,7 @@ theorem exclusion_of_local (hK : LocalKernelNoK) (hD : M12J2LocalInvolutionData)
         refine ⟨A.map C.subtype, ?_, ?_, ?_⟩
         · have h1 := congrArg (Subgroup.map C.subtype) hAsup
           rw [Subgroup.map_sup, MonoidHom.map_zpowers,
-            Subgroup.map_inf_eq _ _ _ (subtype_injective C), map_subtype_centralizer_singleton,
+            Subgroup.map_inf_eq _ _ _ (subtype_injective C), StandardRecognition.map_subtype_centralizer_singleton,
             subgroupOf_map_subtype] at h1
           refine h1.trans ?_
           rw [inf_of_le_left hLC, ← inf_assoc, inf_right_comm, inf_of_le_left hLC]
@@ -222,13 +194,6 @@ theorem exclusion_of_local (hK : LocalKernelNoK) (hD : M12J2LocalInvolutionData)
   exact absurd ht2 (by norm_num)
 
 
-theorem oddCore_eq_pPrimeCore_two (H : Type*) [Group H] :
-    CFSG.Assembly.oddCore H = CFSG.pPrimeCore 2 H := by
-  unfold CFSG.Assembly.oddCore CFSG.pPrimeCore
-  congr 1
-  ext N
-  simp only [Set.mem_ofPred_eq, Nat.coprime_two_left]
-
 theorem exclusion_noKProper
     (G : Type) [Group G] [Finite G] [IsSimpleGroup G]
     (hnonab : ∃ a b : G, a * b ≠ b * a) (L : Subgroup G)
@@ -254,7 +219,7 @@ theorem noComponent2M12_of
   obtain ⟨S⟩ := (inferInstance : Nonempty (Sylow 2 ↥(centralizer (K : Set G))))
   have := isCyclic_centralizer hH hw huniq hK hsh
   exact exclusion_noKProper G hH.nonabelian K (isStandardSubgroup hH hw huniq hK hsh)
-    (fun x hx => by rw [oddCore_eq_pPrimeCore_two]; exact hH.pPrimeCore_cen_bot hx) S
+    (fun x hx => by rw [Dichotomy.oddCore_eq_pPrimeCore]; exact hH.pPrimeCore_cen_bot hx) S
     inferInstance hsh.2.1 hsh.2.2
 
 end CFSG.GH74.E2.NoM12

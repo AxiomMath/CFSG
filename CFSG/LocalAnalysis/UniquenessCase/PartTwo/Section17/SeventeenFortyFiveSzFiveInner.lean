@@ -83,7 +83,7 @@ private theorem exists_elemAbelian_sq_statedProj_statedSL_of_dvd_add_one
     rw [hbot, orderOf_one] at this
     omega
   obtain ⟨hEel, hEcard⟩ := CFSG.Quasithin.H13.U3.elemAbelian_sup_zpowers
-    (p := 5) (A := Subgroup.zpowers A) (CFSG.Open.isElemAbelian_zpowers hA5) hBnot hB5
+    (p := 5) (A := Subgroup.zpowers A) (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hA5) hBnot hB5
     (fun a ha => by
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
       exact (Commute.zpow_left hcomm k).eq)
@@ -163,7 +163,7 @@ private theorem exists_elemAbelian_sq_statedProj_statedSU_of_dvd_sub_one
     rw [hbot, orderOf_one] at this
     omega
   obtain ⟨hEel, hEcard⟩ := CFSG.Quasithin.H13.U3.elemAbelian_sup_zpowers
-    (p := 5) (A := Subgroup.zpowers A) (CFSG.Open.isElemAbelian_zpowers hA5) hBnot hB5
+    (p := 5) (A := Subgroup.zpowers A) (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hA5) hBnot hB5
     (fun a ha => by
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
       exact (Commute.zpow_left hcomm k).eq)
@@ -329,7 +329,7 @@ theorem card_dvd_of_mem_funSet_psl
     obtain ⟨k, rfl⟩ := hK
     refine (Subgroup.card_map_dvd _ _).trans ((Subgroup.card_map_dvd _ _).trans ?_)
     refine (Subgroup.card_range_dvd _).trans ?_
-    rw [CFSG.LieType.HighestRoot.card_SL2, hF]
+    rw [card_specialLinearGroup_two, hF]
   · let ψ : Matrix.SpecialLinearGroup (Fin (2 * m + 1 + 1 + 1)) (GaloisField p f) →* X := ψ0
     obtain ⟨c, hfull⟩ := UC22.exists_full_coordinate_frame_funSet_psl_odd hp2 hm hadm hX ψ hψ0
       hker0 P
@@ -337,7 +337,7 @@ theorem card_dvd_of_mem_funSet_psl
     obtain ⟨k, rfl⟩ := hK
     refine (Subgroup.card_map_dvd _ _).trans ((Subgroup.card_map_dvd _ _).trans ?_)
     refine (Subgroup.card_range_dvd _).trans ?_
-    rw [CFSG.LieType.HighestRoot.card_SL2, hF]
+    rw [card_specialLinearGroup_two, hF]
 
 theorem card_dvd_of_mem_funSet_psu
     {X : Type} [Group X] [Finite X] [IsSimpleGroup X] {n p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)

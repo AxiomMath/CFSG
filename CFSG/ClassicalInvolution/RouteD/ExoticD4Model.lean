@@ -51,6 +51,7 @@ public import Certificates.Certificate120
 public import Certificates.Certificate121
 public import Certificates.Certificate122
 public import Certificates.Certificate123
+import CFSG.Shared.ClassicalInvolution.Generic.Frame
 
 public section
 
@@ -60,7 +61,7 @@ open CFSG.ClassicalInvolution.Models.OrthogonalPairs CFSG.ClassicalGroups.Orthog
 open CFSG.ClassicalInvolution.Generic CFSG.Assembly.LowTwoRank CFSG.LieType.Universal
 open CFSG.LieType.Universal.Spin
 open CFSG.ClassicalInvolution.RouteD.Gaps (fundSet orth_or_twin finrank_negSpace
-  involution_eq_of_negSpace_eq commutes_symm)
+  involution_eq_of_negSpace_eq)
 
 local notation "OFrame" => CFSG.ClassicalInvolution.Models.OrthogonalPairs.Frame
 
@@ -68,17 +69,6 @@ section Geometry
 
 variable {K V : Type} [Field K] [Finite K] [AddCommGroup V] [Module K V] [FiniteDimensional K V]
   {Q : QuadraticForm K V}
-
-omit [FiniteDimensional K V] in
-theorem commutes_of_orth_negSpace (hodd : Odd (Nat.card K)) {L L' : Subgroup (V ≃ₗ[K] V)}
-    {i i' : V ≃ₗ[K] V} (h : IsFundamental Q L i) (h' : IsFundamental Q L' i')
-    (horth : ∀ x ∈ negSpace i, ∀ y ∈ negSpace i', polar Q x y = 0) : Commutes L L' := by
-  have h2 := IsFundamental.two_ne_zero_of_odd hodd
-  obtain ⟨F, rfl, rfl⟩ := h
-  obtain ⟨F', rfl, rfl⟩ := h'
-  rw [negSpace_La_neg_one h2, negSpace_La_neg_one h2] at horth
-  rintro _ ⟨A, rfl⟩ _ ⟨B, rfl⟩
-  exact Frame.La_comm_of_orth (fun X Y => horth _ ⟨X, rfl⟩ _ ⟨Y, rfl⟩) A B
 
 theorem negSpace_eq_orthogonal (hodd : Odd (Nat.card K)) (hQ : (polarBilin Q).Nondegenerate)
     (hdim : Module.finrank K V = 8) {L L' : Subgroup (V ≃ₗ[K] V)} {i i' : V ≃ₗ[K] V}
@@ -169,18 +159,6 @@ theorem exists_k4_of_twin_pair (hodd : Odd (Nat.card K)) (hQ : (polarBilin Q).No
     · exact hcases hc hc' (Or.inr rfl)
     · exact hcases hd hc' (Or.inr rfl)
 
-omit [FiniteDimensional K V] in
-theorem not_commutes_self (hodd : Odd (Nat.card K)) (h4 : 4 ≤ Nat.card K)
-    {L : Subgroup (V ≃ₗ[K] V)} {i : V ≃ₗ[K] V} (h : IsFundamental Q L i) : ¬ Commutes L L := by
-  intro hc
-  have hcomm := IsFundamental.commutator_eq h4 h
-  have hbot : L ≤ ⊥ := by
-    rw [← hcomm]
-    refine Subgroup.commutator_le.mpr fun x hx y hy => ?_
-    rw [Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm]
-    exact hc x hx y hy
-  exact IsFundamental.ne_one hodd h (Subgroup.mem_bot.mp (hbot h.mem))
-
 theorem exists_k4_of_three (hodd : Odd (Nat.card K)) (hQ : (polarBilin Q).Nondegenerate)
     (hdim : Module.finrank K V = 8) {R₁ R₂ R₃ : Subgroup (V ≃ₗ[K] V)}
     (h₁ : ∃ i, IsFundamental Q R₁ i) (h₂ : ∃ i, IsFundamental Q R₂ i)
@@ -219,7 +197,7 @@ theorem exists_k4_of_three (hodd : Odd (Nat.card K)) (hQ : (polarBilin Q).Nondeg
   by_cases e23 : i₃ = i₂
   · have e21 : i₁ ≠ i₂ := fun e => e12 e.symm
     obtain ⟨R₄, hd, d2, d3, d1, c2, c3, c1, hall⟩ :=
-      exists_k4_of_twin_pair hodd hQ hdim h₂ h₃ h₁ n23 e23 e21 (commutes_symm k12)
+      exists_k4_of_twin_pair hodd hQ hdim h₂ h₃ h₁ n23 e23 e21 (Commutes.symm k12)
     refine ⟨R₄, ⟨_, hd⟩, d1, d2, d3, c1, c2, c3, fun R' hR' hcom => ?_⟩
     have := hall R' hR' (by tauto)
     tauto
@@ -230,8 +208,8 @@ theorem exists_k4_of_three (hodd : Odd (Nat.card K)) (hQ : (polarBilin Q).Nondeg
   obtain ⟨F₁, rfl, rfl⟩ := h₁
   obtain ⟨F₂, rfl, rfl⟩ := h₂
   obtain ⟨F₃, rfl, rfl⟩ := h₃
-  exact false_of_orth_three hdim (span_le_perp_of_negSpace hodd o12)
-    (span_le_perp_of_negSpace hodd o13) (span_le_perp_of_negSpace hodd o23)
+  exact false_of_orth_three hdim (Gaps.span_le_perp_of_orth hodd o12)
+    (Gaps.span_le_perp_of_orth hodd o13) (Gaps.span_le_perp_of_orth hodd o23)
 
 end Geometry
 
@@ -256,7 +234,7 @@ theorem cliqueFour_fund_spin (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) (hn3 : 3 ≤ 4)
       R' ∈ fundamentalSubgroups .POmegaPlus (plusDatum 4 (GaloisField p f) hn3) →
       R.map (spinAction (quadPlus 4 (GaloisField p f))) =
         R'.map (spinAction (quadPlus 4 (GaloisField p f))) → R = R' :=
-    fun hR hR' h => ModelFacts.eq_of_map_eq_of_isPerfect _ hker (hperf _ hR) (hperf _ hR') h
+    fun hR hR' h => StandardType.TableCRes.tcPerfect_eq_of_map_eq _ hker (hperf _ hR) (hperf _ hR') h
   intro F₁ F₂ F₃ n12 n13 n23 c12 c13 c23
   have hc : ∀ {A B : ↥(fundamentalSubgroups .POmegaPlus (plusDatum 4 (GaloisField p f) hn3))},
       Commutes A.1 B.1 → Commutes (A.1.map (spinAction (quadPlus 4 (GaloisField p f))))

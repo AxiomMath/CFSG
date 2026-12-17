@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.PushingUpLit.CGT6M.FiveInspG2
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -15,11 +17,6 @@ section Core
 
 variable {K : Type} [Field K] [Finite K]
 
-theorem charP_five_of_natCard {f : ℕ} (h : Nat.card K = 5 ^ f) : CharP K 5 := by
-  have : Fintype K := Fintype.ofFinite K
-  have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
-  exact charP_of_card_eq_prime_pow (p := 5) (f := f) (by rw [← Nat.card_eq_fintype_card]; exact h)
-
 theorem invData_charFive_of_toral
     {τ : Tag} (hτ : τ = .G2 ∨ τ = .F4 ∨ τ = .E6 ∨ τ = .E8) {f : ℕ} (hKc : Nat.card K = 5 ^ f)
     (htoral : ∀ (ι : K →+* AlgebraicClosure K) (w : ↥(adjointGroup τ K))
@@ -28,7 +25,7 @@ theorem invData_charFive_of_toral
     (t : ↥(adjointGroup τ K)) (ht1 : t ≠ 1) (ht2 : t * t = 1) :
     InvData ↥(adjointGroup τ K) t := by
   classical
-  have h5K : CharP K 5 := charP_five_of_natCard hKc
+  have h5K : CharP K 5 := charP_five_of_card hKc
   have hK : Odd (Nat.card K) := by rw [hKc]; exact Odd.pow (by decide)
   have : Fintype K := Fintype.ofFinite K
   set L := AlgebraicClosure K
@@ -103,7 +100,7 @@ theorem coverInv_of_invData (hECS : ExceptionalCenterSmallPrimes) {Q : Type} [Gr
       ChevalleyExceptionalModel (L ⧸ Subgroup.center L) t 5 f)
     (hinv : ∀ w : Q, w ≠ 1 → w * w = 1 → InvData Q w) : CoverInv Q :=
   coverInv_of_data hinv fun L _ _ hq _ he =>
-    hECS L (isQuasisimple_of_open hq) (Or.inl ⟨t, 5, f, ht, hmod L he⟩) 5 Nat.prime_five
+    hECS L (Quasithin.E2.isQuasisimple_of_open hq) (Or.inl ⟨t, 5, f, ht, hmod L he⟩) 5 Nat.prime_five
       (by norm_num)
 
 end Core
@@ -115,7 +112,7 @@ variable {K : Type} [Field K] [Finite K]
 theorem g2_invData_charFive
     {f : ℕ} (hKc : Nat.card K = 5 ^ f) (t : ↥(adjointGroup Tag.G2 K))
     (ht1 : t ≠ 1) (ht2 : t * t = 1) : InvData ↥(adjointGroup Tag.G2 K) t := by
-  have : CharP K 5 := charP_five_of_natCard hKc
+  have : CharP K 5 := charP_five_of_card hKc
   exact invData_charFive_of_toral (τ := Tag.G2) (Or.inl rfl) hKc
     (fun ι w a ha ha1 hw => g2_invData_of_toral ι w a ha ha1 hw) t ht1 ht2
 

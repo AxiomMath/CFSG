@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.E68Spor.Gr
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatCore
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -28,9 +29,6 @@ theorem grAct_tab (g : Γ) (L : List ℕ) :
 theorem code_div {a b : ℕ} (hb : b < n) : (a * n + b) / n = a := by
   have hn : 0 < n := by omega
   rw [Nat.add_comm, Nat.add_mul_div_right _ _ hn, Nat.div_eq_of_lt hb, Nat.zero_add]
-
-theorem code_mod {a b : ℕ} (hb : b < n) : (a * n + b) % n = b := by
-  rw [Nat.add_comm, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hb]
 
 theorem code_lt {c : ℕ} (hc : c < n * n) : c / n < n ∧ c % n < n := by
   have hn : 0 < n := by
@@ -59,7 +57,7 @@ theorem grLab_lawful : LabLawful Γ n (grLab n) (GrValid n) where
     obtain ⟨h1, h2⟩ := code_lt (hL.2 c hc)
     have h4 := act_lt h h2
     simp only [Function.comp]
-    rw [code_div h4, code_mod h4, act_mul g h h1, act_mul g h h2]
+    rw [code_div h4, idx_mod h4, act_mul g h h1, act_mul g h h2]
   act_one {L} hL := by
     show grAct n (tab n (1 : Γ)).toArray L = L
     rw [grAct_tab]
@@ -126,7 +124,7 @@ theorem lab_graph_of_commute {z g : Γ} (h : g * z = z * g) :
     have hp' := List.mem_range.mp hp
     have hz := act_lt z hp'
     simp only [Function.comp]
-    rw [code_div hz, code_mod hz, ← act_mul g z hp', h, act_mul z g hp']
+    rw [code_div hz, idx_mod hz, ← act_mul g z hp', h, act_mul z g hp']
   rw [h1, ← List.map_map]
   have h2 : sortN (((List.range n).map (act n g)).map fun q => q * n + act n z q) =
       sortN ((List.range n).map fun q => q * n + act n z q) :=

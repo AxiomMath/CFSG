@@ -53,7 +53,6 @@ public import CFSG.RankThree.PartOne.KLR.Master
 public import CFSG.RankThree.PartOne.KLR.SectorAssembly
 public import CFSG.RankThree.PartOne.S11d.OutExceptional
 public import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import Certificates.Certificate1953
 public import Certificates.Certificate1954
 
@@ -141,7 +140,7 @@ theorem isComponentOf_orbitRankOneGroup_twE6Split [Finite K] [CharP K 2] (σ : K
       familyCentralizer TwistTag.E6.tag K b := by
     rintro g ⟨x, hx, rfl⟩
     rw [mem_familyCentralizer]
-    refine ⟨CFSG.SeitzReduction.TwistedE6Pilot.graphFixedRootGroup_le_adjointGroup' σ x.2,
+    refine ⟨SeitzReduction.F4Pilot.graphFixedRootGroup_E6_le_adjointGroup σ x.2,
       fun s => ?_⟩
     have hxs : u s ∈ SuSplitRootGen.torusFix T f := by
       rw [hfix]

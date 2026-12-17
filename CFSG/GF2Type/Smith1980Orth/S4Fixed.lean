@@ -1,6 +1,8 @@
 module
 
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -17,19 +19,6 @@ theorem cubePerm_pow_three {α : Type*} (f : α → α) (hf : ∀ x, f (f (f x))
   ext x
   rw [Equiv.Perm.coe_pow]
   exact hf x
-
-theorem exists_fixed_of_pow_three {α : Type*} [Finite α] (σ : Equiv.Perm α) (hσ : σ ^ 3 = 1)
-    (h3 : ¬ 3 ∣ Nat.card α) : ∃ a, σ a = a := by
-  have := Fintype.ofFinite α
-  rw [Nat.card_eq_fintype_card] at h3
-  have hσ' : σ ^ 3 ^ 1 = 1 := by rw [pow_one]; exact hσ
-  exact Equiv.Perm.exists_fixed_point_of_prime (p := 3) (n := 1) h3 hσ'
-
-theorem conj_cube_eq {G : Type*} [Group G] {θ : G} (hθ : θ ^ 3 = 1) (z : G) :
-    θ * (θ * (θ * z * θ⁻¹) * θ⁻¹) * θ⁻¹ = z := by
-  have h3 : θ * θ * θ = 1 := (pow_three' θ).symm.trans hθ
-  calc θ * (θ * (θ * z * θ⁻¹) * θ⁻¹) * θ⁻¹ = (θ * θ * θ) * z * (θ * θ * θ)⁻¹ := by group
-    _ = z := by rw [h3]; simp
 
 theorem exists_fixed_mem_coset {G : Type*} [Group G] {H : Subgroup G} [Finite H]
     (hH : IsPGroup 2 H) {θ : G} (hθ : θ ^ 3 = 1) (hθH : ∀ h ∈ H, θ * h * θ⁻¹ ∈ H) {g : G}
@@ -48,7 +37,7 @@ theorem exists_fixed_mem_coset {G : Type*} [Group G] {H : Subgroup G} [Finite H]
     have e1 : g * ((f (f k) : H) : G) = θ * (g * ((f k : H) : G)) * θ⁻¹ := hA (f k)
     have e2 : g * ((f k : H) : G) = θ * (g * (k : G)) * θ⁻¹ := hA k
     show g⁻¹ * (θ * (g * ((f (f k) : H) : G)) * θ⁻¹) = (k : G)
-    rw [e1, e2, conj_cube_eq hθ (g * (k : G))]
+    rw [e1, e2, B_comm_conj_pow3 hθ (g * (k : G))]
     group
   have h3 : ¬ 3 ∣ Nat.card H := by
     obtain ⟨n, hn⟩ := hH.exists_card_dvd_pow
@@ -109,7 +98,7 @@ theorem exists_unique_fixed_of_orbit {G : Type*} [Group G] {Q : Subgroup G} [Fin
   have hf3 : ∀ s : MulAction.orbit Q y, f (f (f s)) = s := by
     intro s
     apply Subtype.ext
-    exact conj_cube_eq hθ (s : G)
+    exact B_comm_conj_pow3 hθ (s : G)
   obtain ⟨v₀, hv₀⟩ := exists_fixed_of_pow_three (cubePerm f hf3) (cubePerm_pow_three f hf3) h3S
   have hθv₀ : θ * (v₀ : G) * θ⁻¹ = (v₀ : G) := congrArg Subtype.val hv₀
   obtain ⟨v, hvS, hθv⟩ : ∃ v ∈ MulAction.orbit Q y, θ * v * θ⁻¹ = v := ⟨v₀, v₀.2, hθv₀⟩

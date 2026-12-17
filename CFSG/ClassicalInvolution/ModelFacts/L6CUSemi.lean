@@ -104,10 +104,6 @@ theorem uadj_diagonal (d : Fin 4 → K) :
     simp [uadj]
   · simp [uadj, hij, Ne.symm hij]
 
-theorem exists_norm_eq {d : K} (hd : h.bar d = d) : ∃ t : K, h.bar t * t = d := by
-  obtain ⟨c, hc⟩ := h.normHom_surjective ⟨d, hd⟩
-  exact ⟨c, by rw [mul_comm]; exact congrArg Subtype.val hc⟩
-
 theorem det_uadj (M : 𝕄₄) : (uadj h M).det = h.bar M.det := by
   rw [uadj, det_transpose, ← RingHom.mapMatrix_apply, ← RingHom.map_det]
 
@@ -116,7 +112,7 @@ theorem exists_frame_sym (hp2 : p ≠ 2) {M : 𝕄₄} (hM : uadj h M * M = 1)
     ∃ Q : 𝕄₄, uadj h Q * Q = 1 ∧
       M * ((Q * (rot4 K : 𝕄₄) * uadj h Q).map h.bar) = Q * (rot4 K : 𝕄₄) * uadj h Q * M := by
   have := h.finite
-  have h2 : (2 : K) ≠ 0 := UnitaryHigher.two_ne_zero_of_odd h hp2
+  have h2 : (2 : K) ≠ 0 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   obtain ⟨H, hH⟩ := exists_descent h hMM
   set G : 𝕄₄ := uadj h (H : 𝕄₄) * (H : 𝕄₄) with hG
   have hH1 : M * (H : 𝕄₄).map h.bar = (1 : K) • (H : 𝕄₄) := by rw [one_smul]; exact hH
@@ -168,9 +164,9 @@ theorem exists_frame_sym (hp2 : p ≠ 2) {M : 𝕄₄} (hM : uadj h M * M = 1)
     congr 1
     funext i
     fin_cases i <;> rfl
-  obtain ⟨t₁, ht₁⟩ := exists_norm_eq h (d := ((a : K))⁻¹) (by rw [map_inv₀, hfix a])
-  obtain ⟨t₃, ht₃⟩ := exists_norm_eq h (d := ((c₃ : K))⁻¹) (by rw [map_inv₀, hfix c₃])
-  obtain ⟨t₄, ht₄⟩ := exists_norm_eq h (d := ((c₄ : K))⁻¹) (by rw [map_inv₀, hfix c₄])
+  obtain ⟨t₁, ht₁⟩ := RankThree.PartOne.KCUnitaryHerm.exists_bar_mul_eq h (d := ((a : K))⁻¹) (by rw [map_inv₀, hfix a])
+  obtain ⟨t₃, ht₃⟩ := RankThree.PartOne.KCUnitaryHerm.exists_bar_mul_eq h (d := ((c₃ : K))⁻¹) (by rw [map_inv₀, hfix c₃])
+  obtain ⟨t₄, ht₄⟩ := RankThree.PartOne.KCUnitaryHerm.exists_bar_mul_eq h (d := ((c₄ : K))⁻¹) (by rw [map_inv₀, hfix c₄])
   have ha' : (a : K) ≠ 0 := fun h0 => ha (Subtype.ext h0)
   have hc₃' : (c₃ : K) ≠ 0 := fun h0 => hc₃ (Subtype.ext h0)
   have hc₄' : (c₄ : K) ≠ 0 := fun h0 => hc₄ (Subtype.ext h0)
@@ -211,7 +207,7 @@ theorem exists_frame_alt (hp2 : p ≠ 2) (hq4 : p ^ f % 4 = 1) {M : 𝕄₄} (hM
     ∃ Q : 𝕄₄, uadj h Q * Q = 1 ∧
       M * ((Q * (rot4 K : 𝕄₄) * uadj h Q).map h.bar) = Q * (rot4 K : 𝕄₄) * uadj h Q * M := by
   have := h.finite
-  have h2 : (2 : K) ≠ 0 := UnitaryHigher.two_ne_zero_of_odd h hp2
+  have h2 : (2 : K) ≠ 0 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   obtain ⟨i, hi, hbi⟩ := exists_sqrt_neg_one h hq4
   have hi0 : i ≠ 0 := by
     rintro rfl

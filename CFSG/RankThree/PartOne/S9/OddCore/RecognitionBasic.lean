@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.ExponentPrimeSmallRank
 public import CFSG.RankThree.Classical.EvenSurvivingScalarRank
 public import CFSG.RankThree.PartOne.S9.Defs
+import CFSG.Mathlib.GroupTheory.Frattini
+import CFSG.Shared.Foundations.Basic
 
 public section
 
@@ -118,10 +120,6 @@ theorem isQDShape_isPGroup {q : ℕ} {D : Subgroup G} (h : IsQDShape q D) : IsPG
   · exact IsPGroup.of_card hc
   · exact IsPGroup.of_card hc
 
-theorem map_subtype_commutator (D : Subgroup G) :
-    (commutator ↥D).map D.subtype = ⁅D, D⁆ := by
-  rw [commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-
 theorem isQDShape_relIndex_frattini [Finite G] {q : ℕ} (hq : q.Prime) {D : Subgroup G}
     (h : IsQDShape q D) : (inSubgroup frattini D).relIndex D = q ^ 4 := by
   have : Fact q.Prime := ⟨hq⟩
@@ -167,7 +165,7 @@ theorem three_le_pRank_of_isQDShape [Finite G] {q : ℕ} (hq : q.Prime) {D : Sub
     obtain ⟨h1, -, -⟩ := CFSG.RankThree.PartTwo.class_two_small_rank_order_bounds hP hexp' hclass
     have h2 := h1 (by omega)
     have hcard : Nat.card (commutator ↥D) = q := by
-      rw [← hcomm, ← map_subtype_commutator,
+      rw [← hcomm, ← Subgroup.map_subtype_commutator,
         Subgroup.card_map_of_injective D.subtype_injective]
     have hk : Nat.card (↥D ⧸ commutator ↥D) = q ^ 4 := by
       have h3 := Subgroup.card_eq_card_quotient_mul_card_subgroup (commutator ↥D)
@@ -182,16 +180,6 @@ end Shape
 section Transport
 
 variable {G G' : Type*} [Group G] [Group G']
-
-theorem map_frattini_mulEquiv {P Q : Type*} [Group P] [Group Q] (e : P ≃* Q) :
-    (frattini P).map e.toMonoidHom = frattini Q :=
-  OrderIso.map_radical (MulEquiv.mapSubgroup e)
-
-theorem inSubgroup_frattini_map (f : G →* G') (hf : Function.Injective f) (D : Subgroup G) :
-    inSubgroup frattini (D.map f) = (inSubgroup frattini D).map f := by
-  unfold inSubgroup
-  rw [← map_frattini_mulEquiv (D.equivMapOfInjective f hf), Subgroup.map_map, Subgroup.map_map]
-  rfl
 
 theorem map_inf_centralizer (f : G →* G') (hf : Function.Injective f) (D : Subgroup G) :
     D.map f ⊓ Subgroup.centralizer ((D.map f : Subgroup G') : Set G') =

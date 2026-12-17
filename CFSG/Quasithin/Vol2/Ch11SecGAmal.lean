@@ -47,7 +47,7 @@ theorem exists_even_pair (hyp : AmalgamHypV G₀ G₁ G₂ T V) (hV : V ≠ ⊥)
   rw [hγ'eq, hγeq, stab_smul, stab_smul, ← conjSub_inf, pCoreOf_conjSub, stab_γ₁ hyp.le₂,
     stab_γ₀ hyp.le₁, inf_comm] at hV'
   have hy : conjSub ((x * k : ↥G₀) : G) V = conjSub (x : G) V := by
-    rw [Subgroup.coe_mul, conjSub_mul, F7.conjSub_eq_of_mem_normalizer (hN hkG₁)]
+    rw [Subgroup.coe_mul, conjSub_mul, SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hN hkG₁)]
   refine ⟨((x * k : ↥G₀) : G), hy ▸ hA, ?_, hy ▸ hne⟩
   rw [conjSub_le_iff, inv_inv]
   exact hV'

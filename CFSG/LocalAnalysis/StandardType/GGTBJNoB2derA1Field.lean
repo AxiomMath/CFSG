@@ -41,7 +41,7 @@ theorem simpleSympFieldInput_holds :
       rintro rfl
       exact hφ1 (by simpa using hg.symm)
     have hg3 : g ^ 3 = 1 := by
-      apply mulAut_conj_injective hcenter
+      apply conj_injective_of_center_bot hcenter
       rw [map_pow, hg, hφ3, map_one]
     obtain ⟨x, hx⟩ :=
       CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher.proj_surjective (r := rank) (K := K) g

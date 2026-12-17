@@ -23,9 +23,9 @@ theorem CR.eq_iff {X Y : Nat} {x y : Equiv.Perm (Fin n)} (hX : CR n w X x) (hY :
     x = y ↔ X = Y := by
   constructor
   · rintro rfl
-    exact eq_of_prep hX.1 hY.1 hX.2 hY.2
+    exact KC.ThreeChain.code_eq_of_prep hX.1 hY.1 hX.2 hY.2
   · rintro rfl
-    exact prep_unique hX.2 hY.2
+    exact Suz27216.suzPrep_eq hX.2 hY.2
 
 theorem CR.beq_iff {X Y : Nat} {x y : Equiv.Perm (Fin n)} (hX : CR n w X x) (hY : CR n w Y y) :
     x = y ↔ Nat.beq X Y = true := by
@@ -60,7 +60,7 @@ theorem TwinSet.mem_iff {L : List (Equiv.Perm (Fin n))} {N X : Nat} {Q : Nat →
   constructor
   · rintro ⟨k, hk, hp⟩
     refine ⟨k, List.mem_range.2 hk, ?_⟩
-    rw [eq_of_prep (h.1 k hk) hX.1 hp hX.2]
+    rw [KC.ThreeChain.code_eq_of_prep (h.1 k hk) hX.1 hp hX.2]
     exact Nat.beq_refl X
   · rintro ⟨k, hk, e⟩
     refine ⟨k, List.mem_range.1 hk, ?_⟩
@@ -112,14 +112,14 @@ theorem q8_twin {Q : Nat → Nat} {i j : Equiv.Perm (Fin n)} (hsz : szOK n w = t
     · exact ⟨7, by norm_num, p7⟩
   · simp only [List.mem_cons, List.not_mem_nil, or_false]
     interval_cases k
-    · exact Or.inl (prep_unique hp p0)
-    · exact Or.inr (Or.inl (prep_unique hp hI))
-    · exact Or.inr (Or.inr (Or.inl (prep_unique hp p2)))
-    · exact Or.inr (Or.inr (Or.inr (Or.inl (prep_unique hp p3))))
-    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (prep_unique hp hJ)))))
-    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (prep_unique hp p5))))))
-    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (prep_unique hp p6)))))))
-    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (prep_unique hp p7)))))))
+    · exact Or.inl (Suz27216.suzPrep_eq hp p0)
+    · exact Or.inr (Or.inl (Suz27216.suzPrep_eq hp hI))
+    · exact Or.inr (Or.inr (Or.inl (Suz27216.suzPrep_eq hp p2)))
+    · exact Or.inr (Or.inr (Or.inr (Or.inl (Suz27216.suzPrep_eq hp p3))))
+    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (Suz27216.suzPrep_eq hp hJ)))))
+    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (Suz27216.suzPrep_eq hp p5))))))
+    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (Suz27216.suzPrep_eq hp p6)))))))
+    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Suz27216.suzPrep_eq hp p7)))))))
   · interval_cases k
     · exact ⟨1, by simp, p0⟩
     · exact ⟨i, by simp, hI⟩

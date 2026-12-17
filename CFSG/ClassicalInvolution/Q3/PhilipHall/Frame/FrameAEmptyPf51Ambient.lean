@@ -64,7 +64,7 @@ variable [Finite T] [CaseIAmbient T]
 
 theorem centralizer_fstar_eq_bot :
     Subgroup.centralizer (genFittingFStar T : Set T) = ⊥ :=
-  CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.centralizer_fstar_eq_bot fstar_nonabelian
+  centralizer_genFittingFStar_eq_bot fstar_nonabelian
 
 theorem fstar_le_of_normal {N : Subgroup T} (hN : N.Normal) (hN1 : N ≠ ⊥) :
     genFittingFStar T ≤ N :=

@@ -4,6 +4,8 @@ public import CFSG.Sporadic.SchreierLemmas.MoorePresentation
 public import CFSG.Quasithin.Background.A3ComponentsBasic
 public import CFSG.Quasithin.H13.HSLocR
 public import Certificates.Certificate589207
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import Certificates.Kernel.HS589207.Final
 
 public section
 
@@ -12,20 +14,6 @@ namespace CFSG.Quasithin.H13.LocDbl.HSLoc
 open CFSG.QuasithinUnique.K1.SporadicPerm hiding img keyNat
 open CFSG.Quasithin.H13.LocDbl.DcNative CFSG.Quasithin.H13.LocDbl.DcRank CFSG.Quasithin.H13.LocDbl.Dc
 open CFSG.RankThree.Native CFSG.Open CFSG.Sporadic.SchreierLemmas
-
-theorem not_perfect_of_index_two' {H : Type*} [Group H] {N : Subgroup H} (hN : N.index = 2) :
-    ¬ Group.IsPerfect H := by
-  intro hH
-  have : N.Normal := Subgroup.normal_of_index_eq_two hN
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hcard : Nat.card (H ⧸ N) = 2 := by rw [← Subgroup.index_eq_card]; exact hN
-  have : IsCyclic (H ⧸ N) := isCyclic_of_prime_card hcard
-  have : IsMulCommutative (H ⧸ N) := IsCyclic.isMulCommutative
-  have hc : commutator H ≤ N :=
-    Subgroup.Normal.quotient_commutative_iff_commutator_le.mp inferInstance
-  rw [hH.commutator_eq_top, top_le_iff] at hc
-  rw [hc, Subgroup.index_top] at hN
-  omega
 
 theorem card_alt8 {G : Type*} [Group G] {Q : Subgroup G} :
     Nonempty (alternatingGroup (Fin 8) ≃* Q) → Nat.card Q = 20160 := by
@@ -77,7 +65,7 @@ theorem perfectCore_eq_of_a8 {G : Type*} [Group G] [Finite G] {C Q : Subgroup G}
     rw [hQ', hcard, hk] at hm
     omega
   have hperfS : Group.IsPerfect (perfectCore C) := Subgroup.isPerfect_iff.mpr hS
-  exact not_perfect_of_index_two' hidx hperfS
+  exact not_isPerfect_of_index_eq_two hidx hperfS
 
 @[expose] def CPG (r : Equiv.Perm (Fin 100)) : Subgroup PG where
   carrier := {p | (p : Equiv.Perm (Fin 100)) * r = r * (p : Equiv.Perm (Fin 100))}
@@ -93,8 +81,6 @@ theorem perfectCore_eq_of_a8 {G : Type*} [Group G] [Finite G] {C Q : Subgroup G}
           (a : Equiv.Perm (Fin 100))⁻¹ := by rw [ha]
       _ = r * (a : Equiv.Perm (Fin 100))⁻¹ := by group
 
-theorem mooreWords_lt : ∀ w ∈ mooreWords, ∀ l ∈ w, l < 4 := by decide +kernel
-
 @[expose] noncomputable def xe (i : ℕ) : PG := wAB ga gb (mooreWords.getD (i - 1) [])
 
 theorem T_xe {i : ℕ} (h1 : 1 ≤ i) (h6 : i ≤ 6) : T (xe i) = mooreX i := by
@@ -103,7 +89,7 @@ theorem T_xe {i : ℕ} (h1 : 1 ≤ i) (h6 : i ≤ 6) : T (xe i) = mooreX i := by
   have hmem : mooreWords.getD (i - 1) [] ∈ mooreWords := by
     rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hlt, Option.getD_some]
     exact List.getElem_mem hlt
-  rw [xe, T_wAB (mooreWords_lt _ hmem), mooreX, mooreTabs]
+  rw [xe, T_wAB (KD.HS589207.Final.moore_letters _ hmem), mooreX, mooreTabs]
   simp [List.getD_eq_getElem?_getD, hlt]
 
 theorem sq_one_of_T {g : PG} (h : compT (T g) (T g) = idT 100) : g ^ 2 = 1 := by
@@ -182,8 +168,6 @@ theorem cjConjs_nodup : cjConjs.Nodup := by
   simp only [cjOK, Bool.and_eq_true] at h
   exact (pwDistinct_iff _).mp h.2
 
-theorem cjElems_size : cjElems.size = 1100 := by simp [cjElems, enumTabs]
-
 theorem T_cjElt {k : ℕ} (hk : k < 1100) : T (cjElt k) = cjElems.getD k #[] := by
   have h := enumTabs_getD AB_hG cj_enumOK hk
   rw [Prod.mk.eta] at h
@@ -197,14 +181,14 @@ theorem T_cjElt_conj {r₀ : Equiv.Perm (Fin 100)} (hr₀ : T r₀ = r0Tab) {k :
     T ((cjElt k : Equiv.Perm (Fin 100)) * r₀ * (cjElt k : Equiv.Perm (Fin 100))⁻¹) =
       cjConjs.getD k #[] := by
   rw [T_conj, T_coe, T_cjElt hk, hr₀, cjConjs,
-    getD_map_toList cjElems _ (by rw [cjElems_size]; exact hk) _ #[]]
+    getD_map_toList cjElems _ (by rw [KD.HS589207.Final.cjElems_size]; exact hk) _ #[]]
 
 theorem card_CPG_le {r₀ : Equiv.Perm (Fin 100)} (hr₀ : T r₀ = r0Tab) (h : PG) :
     Nat.card (CPG ((h : Equiv.Perm (Fin 100)) * r₀ * (h : Equiv.Perm (Fin 100))⁻¹)) ≤ 40320 := by
   classical
   set r : Equiv.Perm (Fin 100) := (h : Equiv.Perm (Fin 100)) * r₀ * (h : Equiv.Perm (Fin 100))⁻¹
     with hr
-  have hlen : cjConjs.length = 1100 := by simp [cjConjs, cjElems_size]
+  have hlen : cjConjs.length = 1100 := by simp [cjConjs, KD.HS589207.Final.cjElems_size]
   have hinj : Function.Injective fun k : Fin 1100 =>
       (QuotientGroup.mk (cjElt k * h⁻¹) : PG ⧸ CPG r) := by
     intro k l hkl

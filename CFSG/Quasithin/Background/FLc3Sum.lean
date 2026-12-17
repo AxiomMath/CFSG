@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.FLc3Core
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -453,7 +454,7 @@ theorem not_ff_sum_any [Finite V] {m : ℕ} (hm : 1 ≤ m) {ρ : SLt (m + 2) →
         rw [eq_bot_iff, ← hinfbot]
         intro v hv
         exact ⟨hv.2, ⟨v, hv.2, hv.1 a haA⟩⟩
-      have h0 := card_mul_card_le_inf U₁ (fixV A)
+      have h0 := card_mul_le_card_mul_inf U₁ (fixV A)
       rw [hCU, Subgroup.card_bot, mul_one] at h0
       have hU1 : Nat.card U₁ = 2 ^ (m + 2) := by
         rw [← card_multiplicative_Vt (m + 2)]

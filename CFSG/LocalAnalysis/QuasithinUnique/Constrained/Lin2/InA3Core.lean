@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InA3Fusion
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InA3Sq
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -62,20 +67,20 @@ theorem card_S_eq {F : Subgroup G} (hFS : F ≤ S) (hRF : thompsonJ S ⊓ F = �
     (hRFS : thompsonJ S ⊔ F = S) :
     Nat.card S = Nat.card (thompsonJ S) * Nat.card F := by
   have hSR : S ≤ Subgroup.normalizer (thompsonJ S : Set G) := hcfg.S_le_T.trans (E.TnR hcfg)
-  have h := card_sup_mul_card_inf (A := F) (B := thompsonJ S) (hFS.trans hSR)
+  have h := LocalAnalysis.UniquenessCase.PartTwo.s16t3_card_sup_mul_card_inf_of_le_normalizer (H := F) (K := thompsonJ S) (hFS.trans hSR)
   rw [sup_comm, hRFS, inf_comm, hRF, Subgroup.card_bot, mul_one] at h
   rw [h, mul_comm]
 
 theorem card_T_eq : Nat.card T = 2 * Nat.card S := by
-  rw [card_eq_mul_of_relIndex hcfg.S_le_T, E.idxTS hcfg, mul_comm]
+  rw [card_eq_mul_relIndex_le hcfg.S_le_T, E.idxTS hcfg, mul_comm]
 
 theorem card_T_mul_Rs {s : G} (hs : s ∈ S) (hsR : s ∉ thompsonJ S) (hs2 : s ^ 2 = 1) :
     Nat.card T * Nat.card (thompsonJ S ⊓ Subgroup.centralizer ({s} : Set G) : Subgroup G) =
       Nat.card (T ⊓ Subgroup.centralizer ({s} : Set G) : Subgroup G) *
         Nat.card (thompsonJ S) := by
-  have hRT : thompsonJ S ≤ T := (thompsonJ_le_self S).trans hcfg.S_le_T
-  have h := card_sup_mul_card_inf (A := T ⊓ Subgroup.centralizer ({s} : Set G))
-    (B := thompsonJ S) (inf_le_left.trans (E.TnR hcfg))
+  have hRT : thompsonJ S ≤ T := (Setup.Campbell.thompsonJ_le_self' S).trans hcfg.S_le_T
+  have h := LocalAnalysis.UniquenessCase.PartTwo.s16t3_card_sup_mul_card_inf_of_le_normalizer (H := T ⊓ Subgroup.centralizer ({s} : Set G))
+    (K := thompsonJ S) (inf_le_left.trans (E.TnR hcfg))
   rw [sup_comm, ← E.T_eq_sup_centralizer hcfg hs hsR hs2] at h
   have e : T ⊓ Subgroup.centralizer ({s} : Set G) ⊓ thompsonJ S =
       thompsonJ S ⊓ Subgroup.centralizer ({s} : Set G) := by
@@ -93,7 +98,7 @@ theorem false_of_odd (hc : centerOf L ≠ ⊥) (hodd : Odd (n / 2)) : False := b
   obtain ⟨f₀, hf₀S, hf₀R, hf₀2, hev, hconj, -⟩ := E.exists_f₀ hcfg
   obtain ⟨F, hFcyc, hFS, hRF, hRFS, -⟩ := E.exists_F hcfg
   have hF2 : IsPGroup 2 F := hcfg.S_isPGroup.to_le hFS
-  have hRT : thompsonJ S ≤ T := (thompsonJ_le_self S).trans hcfg.S_le_T
+  have hRT : thompsonJ S ≤ T := (Setup.Campbell.thompsonJ_le_self' S).trans hcfg.S_le_T
   have hTR : T ≤ Subgroup.normalizer (thompsonJ S : Set G) := E.TnR hcfg
   have hFle : Nat.card F ≤ 2 := by
     by_contra hlt
@@ -145,7 +150,7 @@ theorem false_of_odd (hc : centerOf L ≠ ⊥) (hodd : Odd (n / 2)) : False := b
     hB.2.2.2.2.2.2.2.2.2.1
   set TB := T ⊓ Subgroup.normalizer (B : Set G) with hTB
   have hTBcard : Nat.card TB = 4 := by
-    have h := card_sup_mul_card_inf (A := TB) (B := thompsonJ S) (inf_le_left.trans hTR)
+    have h := LocalAnalysis.UniquenessCase.PartTwo.s16t3_card_sup_mul_card_inf_of_le_normalizer (H := TB) (K := thompsonJ S) (inf_le_left.trans hTR)
     rw [sup_comm, hRTB, inf_comm, hRTB', Subgroup.card_bot, mul_one, hTc] at h
     exact Nat.eq_of_mul_eq_mul_right (Nat.card_pos : 0 < Nat.card (thompsonJ S))
       (by rw [mul_comm, h]; ring)
@@ -173,7 +178,7 @@ theorem false_of_odd (hc : centerOf L ≠ ⊥) (hodd : Odd (n / 2)) : False := b
   obtain ⟨x, hxTB, hxS⟩ : ∃ x ∈ TB, x ∉ S := by
     by_contra hne
     have hTBS : TB ≤ S := fun y hy => by_contra fun hyS => hne ⟨y, hy, hyS⟩
-    have : T ≤ S := by rw [← hRTB]; exact sup_le (thompsonJ_le_self S) hTBS
+    have : T ≤ S := by rw [← hRTB]; exact sup_le (Setup.Campbell.thompsonJ_le_self' S) hTBS
     exact hcfg.S_ne_T (le_antisymm hcfg.S_le_T this)
   have hxT : x ∈ T := hxTB.1
   have hx2 : x ^ 2 = 1 := hsq x hxTB
@@ -204,7 +209,7 @@ theorem false_of_odd (hc : centerOf L ≠ ⊥) (hodd : Odd (n / 2)) : False := b
     by_cases hgR : g⁻¹ * x * g ∈ thompsonJ S
     · have := (E.h21 G T M H S L D n hcfg).2 (g⁻¹ * x * g) hgR hy2 g⁻¹ (by rw [e]; exact hxT)
       rw [e] at this
-      exact hxS (thompsonJ_le_self S this)
+      exact hxS (Setup.Campbell.thompsonJ_le_self' S this)
     · refine E.not_conj_of_card hcfg hgS hgR hy2 hx2 (fun g' hg' => hcomm x hxT g' hg') htrans
         ?_ ?_ g⁻¹ e
       · rw [hcardR, (E.card_R_inf_centralizer hcfg hgS hgR hy2).2 hc]
@@ -215,7 +220,7 @@ theorem false_of_odd (hc : centerOf L ≠ ⊥) (hodd : Odd (n / 2)) : False := b
     · intro k hk
       by_cases hkS : k ∈ S
       · exact Subgroup.mem_sup_left hkS
-      · have h1 : x⁻¹ * k ∈ S := inv_mul_mem_of_relIndex_two (E.idxTS hcfg) hxT hk hxS hkS
+      · have h1 : x⁻¹ * k ∈ S := index_two_inv_mul_mem (E.idxTS hcfg) hxT hk hxS hkS
         have e : k = x * (x⁻¹ * k) := by group
         rw [e]
         exact (S ⊔ Subgroup.zpowers x).mul_mem (Subgroup.mem_sup_right (Subgroup.mem_zpowers x))
@@ -229,7 +234,7 @@ theorem false_of_even (h5 : Lemma2_4_23_five) (hc : centerOf L ≠ ⊥) (heven :
     False := by
   obtain ⟨f₀, hf₀S, hf₀R, hf₀2, hev, hconj, -⟩ := E.exists_f₀ hcfg
   have hn := hcfg.one_lt
-  have hRS : thompsonJ S ≤ S := thompsonJ_le_self S
+  have hRS : thompsonJ S ≤ S := Setup.Campbell.thompsonJ_le_self' S
   have hST : S ≤ T := hcfg.S_le_T
   have hRT : thompsonJ S ≤ T := hRS.trans hST
   have hTR : T ≤ Subgroup.normalizer (thompsonJ S : Set G) := E.TnR hcfg
@@ -256,7 +261,7 @@ theorem false_of_even (h5 : Lemma2_4_23_five) (hc : centerOf L ≠ ⊥) (heven :
     set J : Subgroup G := Subgroup.zpowers f₀ ⊔ R ⊓ C with hJ
     have hJle : J ≤ T ⊓ C := by rw [hTseq]; exact le_sup_left
     have hJcard : Nat.card (T ⊓ C : Subgroup G) = Nat.card J * 2 ^ n.factorization 2 := by
-      rw [card_eq_mul_of_relIndex hJle, hidx]
+      rw [card_eq_mul_relIndex_le hJle, hidx]
     have hsN : f₀ ∈ Subgroup.normalizer ((R ⊓ C : Subgroup G) : Set G) := by
       rw [← conjR_eq_self_iff, conjR_inf, conjR_eq_of_mem_normalizer (hSR hf₀S),
         conjR_eq_of_mem hf₀C]
@@ -264,14 +269,14 @@ theorem false_of_even (h5 : Lemma2_4_23_five) (hc : centerOf L ≠ ⊥) (heven :
       rw [eq_bot_iff]
       intro y ⟨hy1, hy2⟩
       obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy1
-      rcases zpow_of_sq_eq_one hf₀2 j with h | h
+      rcases zpow_sq_eq hf₀2 j with h | h
       · rw [h]; exact one_mem _
       · exact absurd (h ▸ hy2.1) hf₀R
     have hz : Nat.card (Subgroup.zpowers f₀) = 2 := by
       rw [Nat.card_zpowers]
       exact orderOf_eq_prime hf₀2 hf₀1
     have hJ2 : Nat.card J = 2 * Nat.card (R ⊓ C : Subgroup G) := by
-      have h := card_sup_mul_card_inf (A := Subgroup.zpowers f₀) (B := R ⊓ C)
+      have h := LocalAnalysis.UniquenessCase.PartTwo.s16t3_card_sup_mul_card_inf_of_le_normalizer (H := Subgroup.zpowers f₀) (K := R ⊓ C)
         (Subgroup.zpowers_le.2 hsN)
       rw [hbot, Subgroup.card_bot, mul_one, hz] at h
       exact h
@@ -311,7 +316,7 @@ theorem false_of_even (h5 : Lemma2_4_23_five) (hc : centerOf L ≠ ⊥) (heven :
       ∀ y ∈ K, g * y * g⁻¹ ∈ K := by
     intro g hg hgt y hy
     obtain ⟨r, hr, u, hu, rfl⟩ :=
-      (mem_sup_iff_of_le_normalizer (Subgroup.zpowers_le.2 (hTR htT))).1 hy
+      (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (Subgroup.zpowers_le.2 (hTR htT))).1 hy
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hu
     have h1 : g * t ^ j * g⁻¹ = t ^ j := by
       have : g * t ^ j = t ^ j * g := ((Commute.zpow_right (show Commute g t from hgt) j)).eq
@@ -325,7 +330,7 @@ theorem false_of_even (h5 : Lemma2_4_23_five) (hc : centerOf L ≠ ⊥) (heven :
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hg
     exact ((Commute.zpow_left (show Commute f₀ t from hts.symm) j)).eq
   have hsN : Subgroup.zpowers f₀ ≤ Subgroup.normalizer (K : Set G) :=
-    le_normalizer_of_conj_mem fun g hg y hy =>
+    le_normalizer_of_forall_conj fun g hg y hy =>
       hconjK g ((Subgroup.zpowers_le.2 (hSR hf₀S)) hg) (hcommt g hg) y hy
   have hTle : T ≤ K ⊔ Subgroup.zpowers f₀ := by
     have hTeq := E.T_eq_sup_centralizer hcfg hf₀S hf₀R hf₀2
@@ -336,9 +341,9 @@ theorem false_of_even (h5 : Lemma2_4_23_five) (hc : centerOf L ≠ ⊥) (heven :
     exact (Subgroup.zpowers_le.2 htK).trans le_sup_left
   have hw2K : w ^ 2 ∈ K := by
     have hwT : w ∈ K ⊔ Subgroup.zpowers f₀ := hTle (hST (hFS hwF))
-    obtain ⟨k, hk, h, hh, hwe⟩ := (mem_sup_iff_of_le_normalizer hsN).1 hwT
+    obtain ⟨k, hk, h, hh, hwe⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hsN).1 hwT
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hh
-    rcases zpow_of_sq_eq_one hf₀2 j with h1 | h1
+    rcases zpow_sq_eq hf₀2 j with h1 | h1
     · rw [h1, mul_one] at hwe
       rw [hwe]
       exact K.pow_mem hk 2

@@ -77,7 +77,7 @@ theorem conj_trivial_mod_odd_core [Finite G] {Q : Subgroup G} [Q.Normal]
   have hnil : Group.IsNilpotent Q := by
     have : IsMulCommutative Q := ⟨⟨hQab'⟩⟩
     infer_instance
-  have htop := CFSG.nilpotent_top_le_pCore_sup_pPrimeCore (p := 2) hnil
+  have htop := GorensteinWalter.top_le_pCore_sup_pPrimeCore (p := 2) hnil
   have hmk2 : (pCore 2 Q).map mk = ⊤ := by
     rw [eq_top_iff]
     rintro q -
@@ -182,7 +182,7 @@ theorem abelian_two_generator_two_part_commutators_odd [Finite G] {Q : Subgroup 
       have hnil : Group.IsNilpotent Q := by
         have : IsMulCommutative Q := ⟨⟨fun x y => Subtype.ext (hQab x x.2 y y.2)⟩⟩
         infer_instance
-      have htop := CFSG.nilpotent_top_le_pCore_sup_pPrimeCore (p := 2) hnil
+      have htop := GorensteinWalter.top_le_pCore_sup_pPrimeCore (p := 2) hnil
       refine (CFSG.pCore_isPGroup (p := 2) (G := Q)).of_surjective
         (mk.comp (pCore 2 Q).subtype) fun q => ?_
       obtain ⟨q, rfl⟩ := QuotientGroup.mk'_surjective _ q

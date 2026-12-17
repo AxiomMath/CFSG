@@ -2,6 +2,7 @@ module
 
 import CFSG.GroupTheory.SteinbergBSQuotientLifting
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenElevenOneLieClRankFour
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -59,17 +60,6 @@ theorem injective_comp_subtype {Y G : Type*} [Group Y] [Finite Y] [Group G] (ρ 
     · exact absurd (hj ▸ h2) fun h => hk ((dvd_pow_self 3 (Nat.succ_ne_zero j)).trans h)
   have := congrArg Subtype.val (orderOf_eq_one_iff.1 h3)
   exact Subtype.ext this
-
-theorem conj_injective_of_center {X : Type*} [Group X] (hc : center X = ⊥) :
-    Function.Injective (MulAut.conj : X →* MulAut X) := by
-  refine (injective_iff_map_eq_one _).2 fun x hx => ?_
-  have hxc : x ∈ center X := mem_center_iff.2 fun y => by
-    have h := congrArg (fun τ : MulAut X => τ y) hx
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h
-    calc y * x = x * y * x⁻¹ * x := by rw [h]
-      _ = x * y := by group
-  rw [hc] at hxc
-  exact (mem_bot.1 hxc)
 
 theorem eq_or_eq_inv_of_isCyclic {G : Type*} [Group G] [Finite G] [IsCyclic G] {a b : G}
     (hb3 : b ^ 3 = 1) (hb1 : b ≠ 1) (ha3 : a ^ 3 = 1) (ha1 : a ≠ 1) : a = b ∨ a = b⁻¹ := by
@@ -136,7 +126,7 @@ theorem three_le_pRank_of_abelian {X : Type} [Group X] [Finite X] (hc : center X
   classical
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   set I := (MulAut.conj : X →* MulAut X).range with hI
-  have hconj := conj_injective_of_center hc
+  have hconj := conj_injective_of_center_bot hc
   set F₀ := ((MulAut.conj : X →* MulAut X).comp f).range with hF₀
   have hF₀c : Nat.card F₀ = 9 := by
     rw [← hA]
@@ -218,7 +208,7 @@ theorem three_le_pRank_of_abelian {X : Type} [Group X] [Finite X] (hc : center X
   have hE'c : Nat.card E' = 9 := by
     rw [hE', Subgroup.card_map_of_injective (MulEquiv.injective _), hEc]
   have hE'F : ∀ a ∈ E', ∀ x ∈ F₀, a * x = x * a := fun a ha x hx =>
-    hkey S hSH hSp (hQS (mem_sup_right (mem_zpowers β))) (le_sup_left.trans hQS) a (hE'S ha)
+    hkey S hSH hSp (hQS (Subgroup.mem_sup_right (mem_zpowers β))) (le_sup_left.trans hQS) a (hE'S ha)
       (hE'ab.2 a ha) x hx
   have hmain : ∃ F : Subgroup (MulAut X), F ≤ H ⊓ centralizer (E' : Set (MulAut X)) ∧
       IsElemAbelian 3 F ∧ ∃ k : ℕ, 3 ≤ k ∧ Nat.card F = 3 ^ k := by
@@ -306,7 +296,7 @@ theorem kFactTenElevenOneLieAutFieldTwo_of_rankTwo (h : KFactOuterThreeRankTwo) 
     rw [← hr, ← hE₀c]
     exact (Nat.card_congr (MonoidHom.ofInjective
       (LieClAut.injective_comp_subtype ρ hk3 hE₀p)).toEquiv).symm
-  have h3r := h _ d hd hl hA2 h3 hG he (LieClAut.center_quotient_eq_bot hq) ρ.range hinn
+  have h3r := h _ d hd hl hA2 h3 hG he (HardMathSupport.Timmesfeld.ComponentBalance.center_quotient_eq_bot_of_quasisimple hq) ρ.range hinn
     ⟨ρ u, ⟨u, rfl⟩, ⟨k, by rw [← map_pow, hk, map_one]⟩, hout⟩ (E₀.map ρ)
     (map_le_range ρ E₀) (CFSG.SectionRank.isElemAbelian_map hE₀ ρ) hcard
   have h1 := CFSG.SectionRank.pRank_mono (p := 3) (by norm_num)

@@ -11,6 +11,7 @@ import CFSG.RankThree.PartTwo.Sec18.Item186a
 import CFSG.RankThree.PartTwo.Sec6.Item612Local
 import CFSG.RankThree.PartTwo.Sec19.Step1914Tri
 import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -78,12 +79,6 @@ theorem commutator_mem_of_eq_sup {X L : Subgroup G} {c : G}
   rw [hXL] at hx
   exact (sup_le hLS hOS hx).2
 
-omit [Finite G] in
-theorem centralizer_le_normalizer_zpowers (c : G) :
-    Subgroup.centralizer ({c} : Set G) ≤ Subgroup.normalizer (Subgroup.zpowers c : Set G) := by
-  rw [← Subgroup.centralizer_closure, ← Subgroup.zpowers_eq_closure]
-  exact Subgroup.centralizer_le_normalizer _
-
 end Item19Res3Proof
 
 open Item19Res3Proof
@@ -129,7 +124,7 @@ theorem step1917EqCentral_of
     exact (CFSG.LieType.BorelTits.pCoreOf_le 2 _).trans inf_le_right
   have hXM : X ≤ M := by
     refine hgen.trans (sup_le (sup_le ?_ ?_) ?_)
-    · exact inf_le_right.trans ((Item19Res3Proof.centralizer_le_normalizer_zpowers c).trans
+    · exact inf_le_right.trans ((ggCentralizer_le_normalizer_zpowers c).trans
         (step1916_of h1913 G A c L E M hctx hLM))
     · refine iSup_le fun F => inf_le_right.trans ?_
       have hFab : CFSG.Assembly.IsElemAbelian 3 (F : Subgroup G) :=

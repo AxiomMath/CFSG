@@ -350,3 +350,18 @@ theorem exists_secSub_eq (hIP : I ≤ P) (hκ : IsSecMod R P I M κ) (W : AddSub
 end Between
 
 end CFSG.RankThree.GF2n.Stroth80
+
+end
+
+namespace CFSG.RankThree.GF2n.Stroth80
+open CFSG
+open scoped commutatorElement Matrix
+variable {G : Type} [Group G] [Finite G] {M : Subgroup G} {Q : Subgroup G} {Z : Subgroup G} {B : Subgroup G}
+
+public theorem sec7ctr_secHyp (hc : Ctx M Q Z B) {R : Subgroup G} (hRM : R ≤ M) : SecHyp R Q Z :=
+  ⟨hc.Z_le_Q, fun _x hx _y hy => hc.hyp.toHyp79.comm_mem_V hx hy,
+    fun _x hx => hc.hyp.toHyp79.sq_mem_V hx,
+    fun _r hr _x hx => (Subgroup.mem_normalizer_iff.mp (hc.hyp.Q_normal.2 (hRM hr)) _x).mp hx,
+    fun _r hr _x hx => (Subgroup.mem_normalizer_iff.mp (hc.hyp.Z_normal.2 (hRM hr)) _x).mp hx⟩
+
+end CFSG.RankThree.GF2n.Stroth80

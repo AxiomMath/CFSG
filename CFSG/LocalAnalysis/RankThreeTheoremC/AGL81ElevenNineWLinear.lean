@@ -49,7 +49,7 @@ theorem blockOKP_linBlockSL {p : ℕ} [OddPrime p] (a : Fin n) (h : linBlockSL K
   · exact absurd h' h
   · exact blockOK_gl_slP _ (by omega)
   · exact blockOK_gl_slP _ (two_le_of_isQuasisimple_specialLinear
-      (isQuasisimple_of_mulEquiv (slEquivToGLRange (K := K) (linBlockLen n I a)).symm hq))
+      (GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv (slEquivToGLRange (K := K) (linBlockLen n I a)).symm hq))
 
 omit [Finite K] [CharP K 2] in
 theorem conj_mem_linBlockSL (a : Fin n) (g : GL (Fin (linBlockLen n I a)) K)
@@ -128,7 +128,7 @@ theorem actsInnerlyW_linear_of_compatP (p : ℕ) [OddPrime p] {Y : Type} [Group 
   have hconjA : ∀ x, slConjugation n F A x =
       s * slConjugation n F (diagGL d) x * s⁻¹ := by
     intro x
-    rw [hAs, map_mul, MulAut.mul_apply, slConjugation_toGL_apply]
+    rw [hAs, map_mul, MulAut.mul_apply, ComponentClassification.RankTwoClassical.slConjugation_toGL_eq_mul_mul_inv]
   have hsQ : s ∈ flagStabilizer n F I := by
     refine mem_of_normalizes_coverSub hCP ρ hρs hcomap.symm fun x hx => ?_
     have h1 : slConjugation n F (diagGL (d⁻¹)) x ∈ flagStabilizer n F I :=

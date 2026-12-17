@@ -18,7 +18,7 @@ variable {F : Type} [Field F] {n : ℕ}
 theorem mulVec_eq_neg_of_mem_center (hn : 1 ≤ n) {ζ : StatedSp n F}
     (hζ : ζ ∈ Subgroup.center (StatedSp n F)) (hζ1 : ζ ≠ 1) (hζ2 : ζ * ζ = 1)
     (v : Fin n ⊕ Fin n → F) : mat n F ζ *ᵥ v = -v := by
-  obtain ⟨c, hc⟩ := exists_scalar_of_mem_center hζ
+  obtain ⟨c, hc⟩ := ComponentClassification.OddSelector.exists_scalar_of_mem_center_statedSp hζ
   have hmat : mat n F ζ = Matrix.diagonal (fun _ => (c : F)) := by
     change ((ζ : GL (Fin n ⊕ Fin n) F) : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) = _
     rw [hc, Matrix.GeneralLinearGroup.coe_scalar]
@@ -177,28 +177,28 @@ theorem e189Sp4_std (h2 : (2 : F) ≠ 0) {ζ a : StatedSp 2 F}
   obtain ⟨c4, c4'⟩ := hcross w₂ F0 hw2v hF0v
   have hinv : (2 : F)⁻¹ * 2 = 1 := inv_mul_cancel₀ h2
   have h₁ : form (E0 + w₂) ((2 : F)⁻¹ • F0 + (-(2 : F)⁻¹) • u₂) = 1 := by
-    simp only [form_add_left, form_add_right, form_smul_right, hEF,
+    simp only [form_add_left, HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right, form_smul_right, hEF,
       hWU, c1', c4]
     linear_combination hinv
   have h₂ : form (u₂ + F0) ((2 : F)⁻¹ • w₂ + (-(2 : F)⁻¹) • E0) = 1 := by
-    simp only [form_add_left, form_add_right, form_smul_right, hFE, hUW,
+    simp only [form_add_left, HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right, form_smul_right, hFE, hUW,
       c1, c4']
     linear_combination hinv
   have o₁ : form (E0 + w₂) (u₂ + F0) = 0 := by
-    simp only [form_add_left, form_add_right, hEF,
+    simp only [form_add_left, HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right, hEF,
       hWU, c1', c4]
     ring
   have o₂ : form (E0 + w₂) ((2 : F)⁻¹ • w₂ + (-(2 : F)⁻¹) • E0) = 0 := by
-    simp only [form_add_left, form_add_right, form_smul_right,
+    simp only [form_add_left, HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right, form_smul_right,
       hE0E0, hw2w2, c3, c3']
     ring
   have o₃ : form ((2 : F)⁻¹ • F0 + (-(2 : F)⁻¹) • u₂) (u₂ + F0) = 0 := by
-    simp only [form_add_left, form_add_right, form_smul_left,
+    simp only [form_add_left, HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right, form_smul_left,
       hF0F0, hu2u2, c2, c2']
     ring
   have o₄ : form ((2 : F)⁻¹ • F0 + (-(2 : F)⁻¹) • u₂)
       ((2 : F)⁻¹ • w₂ + (-(2 : F)⁻¹) • E0) = 0 := by
-    simp only [form_add_left, form_add_right, form_smul_left, form_smul_right, hFE, hUW,
+    simp only [form_add_left, HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right, form_smul_left, form_smul_right, hFE, hUW,
       c1, c4']
     ring
   obtain ⟨g, hg1, hg2, hg3, hg4⟩ : ∃ g : StatedSp 2 F,

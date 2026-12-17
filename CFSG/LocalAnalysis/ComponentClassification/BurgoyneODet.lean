@@ -158,15 +158,15 @@ theorem qLamMat_mulVec (h2 : (2 : K) ≠ 0) {a : K} (ha : a ≠ 0) (g : SL(2, K)
 
 theorem qLamMat_mul (h2 : (2 : K) ≠ 0) {a : K} (ha : a ≠ 0) (g g' : SL(2, K)) :
     qLamMat h2 ha (g * g') = qLamMat h2 ha g * qLamMat h2 ha g' := by
-  refine (Matrix.toLin' (R := K)).injective (LinearMap.ext fun x => ?_)
-  rw [Matrix.toLin'_apply, Matrix.toLin'_mul, LinearMap.comp_apply, Matrix.toLin'_apply,
-    Matrix.toLin'_apply, qLamMat_mulVec, qLamMat_mulVec, qLamMat_mulVec,
+  refine Matrix.mulVecLin_injective (LinearMap.ext fun x => ?_)
+  rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_mul, LinearMap.comp_apply, Matrix.mulVecLin_apply,
+    Matrix.mulVecLin_apply, qLamMat_mulVec, qLamMat_mulVec, qLamMat_mulVec,
     LinearEquiv.apply_symm_apply, Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_assoc]
 
 theorem qLamMat_one (h2 : (2 : K) ≠ 0) {a : K} (ha : a ≠ 0) : qLamMat h2 ha 1 = 1 := by
-  refine (Matrix.toLin' (R := K)).injective (LinearMap.ext fun x => ?_)
-  rw [Matrix.toLin'_apply, qLamMat_mulVec, Matrix.SpecialLinearGroup.coe_one, Matrix.one_mul,
-    LinearEquiv.symm_apply_apply, Matrix.toLin'_one]
+  refine Matrix.mulVecLin_injective (LinearMap.ext fun x => ?_)
+  rw [Matrix.mulVecLin_apply, qLamMat_mulVec, Matrix.SpecialLinearGroup.coe_one, Matrix.one_mul,
+    LinearEquiv.symm_apply_apply, Matrix.mulVecLin_one]
   rfl
 
 theorem qLamMat_isometry (h2 : (2 : K) ≠ 0) {a : K} (ha : a ≠ 0) (g : SL(2, K)) :
@@ -213,10 +213,10 @@ theorem qLambda_injective (h2 : (2 : K) ≠ 0) {a : K} (ha : a ≠ 0) :
 theorem qLambda_neg_one (h2 : (2 : K) ≠ 0) {a : K} (ha : a ≠ 0) :
     (((qLambda h2 ha (-1) : CatalogueBGraphForm.isometryGroup 4 K (PSL.diagGL (qW_ne_zero ha))) :
       GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K) = -1 := by
-  refine (Matrix.toLin' (R := K)).injective (LinearMap.ext fun x => ?_)
-  rw [Matrix.toLin'_apply, coe_qLambda, qLamMat_mulVec, Matrix.SpecialLinearGroup.coe_neg,
+  refine Matrix.mulVecLin_injective (LinearMap.ext fun x => ?_)
+  rw [Matrix.mulVecLin_apply, coe_qLambda, qLamMat_mulVec, Matrix.SpecialLinearGroup.coe_neg,
     Matrix.SpecialLinearGroup.coe_one, Matrix.neg_mul, Matrix.one_mul, map_neg,
-    LinearEquiv.symm_apply_apply, Matrix.toLin'_apply, neg_mulVec, one_mulVec]
+    LinearEquiv.symm_apply_apply, Matrix.mulVecLin_apply, neg_mulVec, one_mulVec]
 
 theorem commutator_mem_leftRightImage (g h : DeterminantIsometries K) :
     ⁅g, h⁆ ∈ leftRightImage K := by

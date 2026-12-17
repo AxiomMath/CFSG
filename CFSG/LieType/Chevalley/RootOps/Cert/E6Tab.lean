@@ -10,10 +10,4 @@ public section
 
 namespace CFSG.LieType.Chevalley.RootOps
 
-theorem e6_tabCheck : tabCheck .E6 = true := by
-  exact Certificates.certificate52.1
-
-theorem e6_allValid : allValid .E6 = true := by
-  exact Certificates.certificate52.2
-
 end CFSG.LieType.Chevalley.RootOps

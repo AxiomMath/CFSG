@@ -5,6 +5,8 @@ import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 import Mathlib.Combinatorics.Matroid.Init
 import Mathlib.FieldTheory.Finite.Basic
 import Mathlib.LinearAlgebra.Eigenspace.Basic
+import CFSG.Mathlib.Data.Matrix.Basic
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -37,7 +39,7 @@ theorem pow_fifteen_eq_one_of_commute {L : Type*} [Field L] [CharP L 2] [IsAlgCl
     linear_combination (1 + B.det ^ 3) * h - B.det * h5'
   obtain ⟨μ, v, hv, hBv, hμ1⟩ :=
     exists_eigenvalue_ne_one_of_pow_eq_one (natCast_ne_zero_of_odd (L := L) (n := 5) rfl) h5 hB1
-  have hμ5 : μ ^ 5 = 1 := eigenvalue_pow_eq_one h5 hv hBv
+  have hμ5 : μ ^ 5 = 1 := pow_eq_one_of_mulVec_eq_smul h5 hv hBv
   have hμ15 : μ ^ 15 = 1 := by rw [show 15 = 5 * 3 by norm_num, pow_mul, hμ5, one_pow]
   have hprim : IsPrimitiveRoot μ 5 := isPrimitiveRoot_of_eigen h5 hv hBv hμ1
   obtain ⟨hv4, hBv4⟩ := eigen_map f4 hB4' hv hBv
@@ -58,7 +60,7 @@ theorem pow_fifteen_eq_one_of_commute {L : Type*} [Field L] [CharP L 2] [IsAlgCl
     intro c w hw hBw
     rw [Polynomial.mem_roots hmon.ne_zero, Polynomial.IsRoot, Matrix.eval_charpoly]
     exact Matrix.exists_mulVec_eq_zero_iff.mp
-      ⟨w, hw, by rw [sub_mulVec, scalar_mulVec_eq, hBw, sub_self]⟩
+      ⟨w, hw, by rw [sub_mulVec, scalar_mulVec, hBw, sub_self]⟩
   have hne : ∀ i j : ℕ, i < 5 → j < 5 → i ≠ j → μ ^ i ≠ μ ^ j := fun i j hi hj hij h =>
     hij (hprim.pow_inj hi hj h)
   set M4 : Multiset L := μ ::ₘ (μ ^ 2) ::ₘ (μ ^ 3) ::ₘ {μ ^ 4} with hM4
@@ -104,7 +106,7 @@ theorem pow_fifteen_eq_one_of_commute {L : Type*} [Field L] [CharP L 2] [IsAlgCl
     rw [Polynomial.mem_roots hmon.ne_zero, Polynomial.IsRoot, Matrix.eval_charpoly] at h1mem
     obtain ⟨w, hw, hBw⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr h1mem
     refine ⟨w, hw, ?_⟩
-    rw [sub_mulVec, scalar_mulVec_eq, sub_eq_zero] at hBw
+    rw [sub_mulVec, scalar_mulVec, sub_eq_zero] at hBw
     rw [pow_zero]
     exact hBw.symm
   set lam : Fin 5 → L := fun i => μ ^ (i : ℕ) with hlam
@@ -120,7 +122,7 @@ theorem pow_fifteen_eq_one_of_commute {L : Type*} [Field L] [CharP L 2] [IsAlgCl
     · exact ⟨by simpa [hvec] using hv4, by simpa [hvec, hlam] using hBv4⟩
   have hli : LinearIndependent L vec :=
     Module.End.eigenvectors_linearIndependent' (Matrix.toLin' B) lam hlaminj vec fun k => by
-      rw [Module.End.hasEigenvector_iff, Module.End.mem_eigenspace_iff, Matrix.toLin'_apply]
+      rw [Module.End.hasEigenvector_iff, Module.End.mem_eigenspace_iff, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
       exact ⟨(hvB k).2, (hvB k).1⟩
   have hspan : Submodule.span L (Set.range vec) = ⊤ :=
     hli.span_eq_top_of_card_eq_finrank (by simp)
@@ -181,10 +183,10 @@ theorem pow_fifteen_eq_one_of_commute {L : Type*} [Field L] [CharP L 2] [IsAlgCl
       | zero => simp
       | succ n ih => rw [pow_succ' U, ← mulVec_mulVec, ih, mulVec_smul, hc, smul_smul, ← pow_succ]
     rw [hn, hc15, one_smul]
-  have hlin : Matrix.toLin' (U ^ 15) = Matrix.toLin' (1 : Matrix (Fin 5) (Fin 5) L) :=
+  have hlin : (U ^ 15).mulVecLin = (1 : Matrix (Fin 5) (Fin 5) L).mulVecLin :=
     LinearMap.ext_on_range hspan fun i => by
-      rw [Matrix.toLin'_apply, Matrix.toLin'_apply, one_mulVec, hU15 i]
-  exact Matrix.toLin'.injective hlin
+      rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, one_mulVec, hU15 i]
+  exact Matrix.mulVecLin_injective hlin
 
 theorem pow_fifteen_eq_one_of_commute' {F : Type*} [Field F] [Finite F] [CharP F 2]
     (hF : Nat.card F = 4) {B U : Matrix (Fin 5) (Fin 5) F}

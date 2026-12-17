@@ -97,7 +97,7 @@ private lemma cast3_two {K : Type*} [Field K] [CharP K 3] :
 
 private lemma toK_T3 {K : Type*} [Field K] [CharP K 3] :
     toK (K := K) T3 = tGL K := by
-  rw [T3, toK_diag, tGL, negCoordGL, TauCeti.diagGL_coe]
+  rw [T3, toK_diag, tGL, negCoordGL, Matrix.GeneralLinearGroup.coe_diagonal_apply]
   congr 1
   funext i
   obtain ⟨a, rfl⟩ := coordEquiv.surjective i
@@ -106,7 +106,7 @@ private lemma toK_T3 {K : Type*} [Field K] [CharP K 3] :
 
 private lemma toK_D3 {K : Type*} [Field K] [CharP K 3] :
     toK (K := K) D3 = negCoordGL (K := K) {coord 0, coord 1, coord 2, coord 3} := by
-  rw [D3, toK_diag, negCoordGL, TauCeti.diagGL_coe]
+  rw [D3, toK_diag, negCoordGL, Matrix.GeneralLinearGroup.coe_diagonal_apply]
   congr 1
   funext i
   obtain ⟨a, rfl⟩ := coordEquiv.surjective i

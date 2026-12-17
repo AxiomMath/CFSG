@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Foundations.Basic
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -30,45 +34,15 @@ section Helpers
 
 variable {G : Type*} [Group G]
 
-private theorem orderOf_conj_eq' (g x : G) : orderOf (g * x * g⁻¹) = orderOf x :=
-  (SemiconjBy.orderOf_eq g
-    (show SemiconjBy g x (g * x * g⁻¹) by simp [SemiconjBy, mul_assoc])).symm
-
 private theorem conj_mem_zpowers' {g s z : G} (h : z ∈ zpowers s) :
     g * z * g⁻¹ ∈ zpowers (g * s * g⁻¹) := by
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp h
   exact Subgroup.mem_zpowers_iff.mpr ⟨k, by rw [conj_zpow]⟩
 
-private theorem conj_commute_iff' (g a b : G) :
-    g * a * g⁻¹ * (g * b * g⁻¹) = g * b * g⁻¹ * (g * a * g⁻¹) ↔ a * b = b * a := by
-  constructor
-  · intro h
-    have h' : g * (a * b) * g⁻¹ = g * (b * a) * g⁻¹ := by
-      calc g * (a * b) * g⁻¹ = g * a * g⁻¹ * (g * b * g⁻¹) := by group
-        _ = g * b * g⁻¹ * (g * a * g⁻¹) := h
-        _ = g * (b * a) * g⁻¹ := by group
-    exact mul_left_cancel (mul_right_cancel h')
-  · intro h
-    calc g * a * g⁻¹ * (g * b * g⁻¹) = g * (a * b) * g⁻¹ := by group
-      _ = g * (b * a) * g⁻¹ := by rw [h]
-      _ = g * b * g⁻¹ * (g * a * g⁻¹) := by group
-
 private theorem conj_mem_centralizer_conj' {g s c : G} :
     g * c * g⁻¹ ∈ Subgroup.centralizer {g * s * g⁻¹} ↔ c ∈ Subgroup.centralizer {s} := by
   rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
-  exact conj_commute_iff' g c s
-
-private theorem mem_centralizer_of_conj_eq' {z g : G} (h : g * z * g⁻¹ = z) :
-    g ∈ Subgroup.centralizer {z} := by
-  rw [Subgroup.mem_centralizer_singleton_iff]
-  calc g * z = g * z * g⁻¹ * g := by group
-    _ = z * g := by rw [h]
-
-private theorem conj_eq_of_mem_centralizer' {z g : G} (h : g ∈ Subgroup.centralizer {z}) :
-    g * z * g⁻¹ = z := by
-  rw [Subgroup.mem_centralizer_singleton_iff] at h
-  calc g * z * g⁻¹ = z * g * g⁻¹ := by rw [h]
-    _ = z := by group
+  exact HardMathSupport.Solomon.Coordinator.Fi24PumpProof.conj_comm_iff g c s
 
 private theorem eq_of_orderOf_eq_two_of_mem_zpowers' [Finite G] {x a b : G}
     (ha : orderOf a = 2) (hb : orderOf b = 2)
@@ -135,7 +109,7 @@ private theorem mem_centralizer_of_S2 [Finite G] {z : G} (hz : orderOf z = 2) {K
     {s g : G} (hs : s ∈ S2set z) (hs' : g * s * g⁻¹ ∈ Sset z K₁ K₂) :
     g ∈ Subgroup.centralizer {z} :=
   mem_centralizer_of_conj_eq'
-    (eq_of_mem_zpowers_Sset hz hK3 hs' (conj_mem_zpowers' hs.2) (by rw [orderOf_conj_eq', hz]))
+    (eq_of_mem_zpowers_Sset hz hK3 hs' (conj_mem_zpowers' hs.2) (by rw [Monster.GMS.orderOf_conj_aux, hz]))
 
 private theorem mem_centralizer_of_S3 [Finite G] {z : G} (hz : orderOf z = 2)
     (hK3 : ∀ y : G, y ∈ Subgroup.centralizer {z} → orderOf y = 3 →
@@ -146,11 +120,11 @@ private theorem mem_centralizer_of_S3 [Finite G] {z : G} (hz : orderOf z = 2)
   obtain ⟨hsC', -⟩ := hs'
   obtain ⟨m, hm⟩ := exists_pow_orderOf_eq_three' h3s
   have hy'eq : (g * s * g⁻¹) ^ m = g * s ^ m * g⁻¹ := conj_pow
-  have hy'3 : orderOf ((g * s * g⁻¹) ^ m) = 3 := by rw [hy'eq, orderOf_conj_eq', hm]
+  have hy'3 : orderOf ((g * s * g⁻¹) ^ m) = 3 := by rw [hy'eq, Monster.GMS.orderOf_conj_aux, hm]
   have hcomm : s ^ m * z = z * s ^ m :=
     Subgroup.mem_centralizer_singleton_iff.mp (pow_mem hsC m)
   refine mem_centralizer_of_conj_eq' (hK3 _ (pow_mem hsC' m) hy'3 (g * z * g⁻¹)
-    (by rw [orderOf_conj_eq', hz]) ?_)
+    (by rw [Monster.GMS.orderOf_conj_aux, hz]) ?_)
   rw [Subgroup.mem_centralizer_singleton_iff, hy'eq]
   calc g * z * g⁻¹ * (g * s ^ m * g⁻¹) = g * (z * s ^ m) * g⁻¹ := by group
     _ = g * (s ^ m * z) * g⁻¹ := by rw [← hcomm]
@@ -172,7 +146,7 @@ private theorem mem_centralizer_of_S5 {z : G} (hz : orderOf z = 2) {K₁ K₂ : 
     exact hsC.symm
   have hcent := (hK5 s hsK hs5).1
   refine mem_centralizer_of_conj_eq' ((hK5 _ hsK' hs5').2 (g * z * g⁻¹)
-    (conj_mem_centralizer_conj'.2 hzs) (by rw [orderOf_conj_eq', hz]) ?_)
+    (conj_mem_centralizer_conj'.2 hzs) (by rw [Monster.GMS.orderOf_conj_aux, hz]) ?_)
   intro c' hc'
   have hd : g⁻¹ * c' * g ∈ Subgroup.centralizer {s} := by
     have hc'eq : g * (g⁻¹ * c' * g) * g⁻¹ = c' := by group
@@ -208,13 +182,13 @@ private theorem mem_centralizer_of_conj_mem_Sset [Finite G] {z : G} (hz : orderO
     · exact mem_centralizer_of_S3 hz hK3 hs3 hs3'
     · exfalso
       have h := hs3.2
-      rw [← orderOf_conj_eq' g s, hs5'.2] at h
+      rw [← Monster.GMS.orderOf_conj_aux g s, hs5'.2] at h
       omega
   · rcases hs' with (hs2' | hs3') | hs5'
     · exact absurd hs2' h2'
     · exfalso
       have h := hs3'.2
-      rw [orderOf_conj_eq', hs5.2] at h
+      rw [Monster.GMS.orderOf_conj_aux, hs5.2] at h
       omega
     · exact mem_centralizer_of_S5 hz hK₁ hK₂ hK5 hs5 hs5'
 
@@ -226,9 +200,9 @@ private theorem conj_mem_Sset {z : G} {K₁ K₂ : Subgroup G}
   rcases hs with (⟨hsC, hzs⟩ | ⟨hsC, h3⟩) | ⟨hK, h5⟩
   · refine Or.inl (Or.inl ⟨mul_mem (mul_mem hc hsC) (inv_mem hc), ?_⟩)
     have h := conj_mem_zpowers' (g := c) hzs
-    rwa [conj_eq_of_mem_centralizer' hc] at h
-  · exact Or.inl (Or.inr ⟨mul_mem (mul_mem hc hsC) (inv_mem hc), by rwa [orderOf_conj_eq']⟩)
-  · exact Or.inr ⟨hK.imp (hn₁ c hc s) (hn₂ c hc s), by rwa [orderOf_conj_eq']⟩
+    rwa [conj_iota_eq hc] at h
+  · exact Or.inl (Or.inr ⟨mul_mem (mul_mem hc hsC) (inv_mem hc), by rwa [Monster.GMS.orderOf_conj_aux]⟩)
+  · exact Or.inr ⟨hK.imp (hn₁ c hc s) (hn₂ c hc s), by rwa [Monster.GMS.orderOf_conj_aux]⟩
 
 end Key
 

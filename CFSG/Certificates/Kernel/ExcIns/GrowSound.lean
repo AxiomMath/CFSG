@@ -4,6 +4,7 @@ public import Certificates.Data.Kernel.ExcIns.Grow
 public import CFSG.Certificates.Kernel.ExcExt.Sound
 public import Certificates.Data.CFSGNative.ExcCensus.Inside
 public import CFSG.LocalAnalysis.StandardType.GGQ2ExcRaw
+import CFSG.Init.Prelude
 
 public section
 

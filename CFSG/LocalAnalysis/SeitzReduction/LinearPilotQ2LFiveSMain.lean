@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveSOne
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveHCore
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 

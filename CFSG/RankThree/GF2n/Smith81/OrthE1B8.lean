@@ -111,7 +111,7 @@ theorem mk_mem_normalizer_bar {S : Subgroup G} (hQS : Q ≤ S) {n : ↥M}
   rw [Subgroup.mem_normalizer_iff]
   intro y
   obtain ⟨y', rfl⟩ := QuotientGroup.mk'_surjective (Q.subgroupOf M) y
-  rw [← map_inv, ← map_mul, ← map_mul, mk_mem_bar_iff_sec4 hQS, mk_mem_bar_iff_sec4 hQS]
+  rw [← map_inv, ← map_mul, ← map_mul, Stroth80.mk_mem_bar_iff hQS, Stroth80.mk_mem_bar_iff hQS]
   have := (Subgroup.mem_normalizer_iff.mp hn) (y' : G)
   simpa using this
 
@@ -124,7 +124,7 @@ theorem mem_normalizer_of_mk_mem {S : Subgroup G} (hQS : Q ≤ S) (hSM : S ≤ M
   intro z
   by_cases hz : z ∈ M
   · have := (Subgroup.mem_normalizer_iff.mp hn) (QuotientGroup.mk' (Q.subgroupOf M) ⟨z, hz⟩)
-    rw [← map_inv, ← map_mul, ← map_mul, mk_mem_bar_iff_sec4 hQS, mk_mem_bar_iff_sec4 hQS]
+    rw [← map_inv, ← map_mul, ← map_mul, Stroth80.mk_mem_bar_iff hQS, Stroth80.mk_mem_bar_iff hQS]
       at this
     simpa using this
   · have hz' : z ∉ S := fun h => hz (hSM h)
@@ -170,7 +170,7 @@ theorem fitting_bar (hF : M1FittingTrivialStatement) {M Q Z B : Subgroup G} {t :
     rw [e]
     exact hAn.conj_mem _ hpx _
   have hnorm : ∀ s ∈ L, conjSubgroup s A' = A' := fun s hs => by
-    refine conjSubgroup_eq_self_iff.mpr (Subgroup.mem_normalizer_iff.mpr fun x => ?_)
+    refine LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.mem_normalizer_iff.mpr fun x => ?_)
     refine ⟨hconj s hs x, fun h => ?_⟩
     have := hconj s⁻¹ (L.inv_mem hs) _ h
     have e : s⁻¹ * (s * x * s⁻¹) * s⁻¹⁻¹ = x := by group
@@ -178,7 +178,7 @@ theorem fitting_bar (hF : M1FittingTrivialStatement) {M Q Z B : Subgroup G} {t :
   have hbar : bar L Q A' = A := by
     ext z
     obtain ⟨y, rfl⟩ := hpsurj z
-    rw [mk_mem_bar_iff_sec4 hQA']
+    rw [Stroth80.mk_mem_bar_iff hQA']
     constructor
     · intro hy
       obtain ⟨h, hpy⟩ := (hmemA' _).mp hy
@@ -198,10 +198,6 @@ theorem fitting_bar (hF : M1FittingTrivialStatement) {M Q Z B : Subgroup G} {t :
   rw [hA'Q] at hyA'
   rw [Subgroup.mem_bot]
   exact (QuotientGroup.eq_one_iff _).mpr (Subgroup.mem_subgroupOf.mpr hyA')
-
-omit [Finite G] in
-theorem bar_mono_le {S T : Subgroup G} (h : S ≤ T) : bar M Q S ≤ bar M Q T :=
-  Subgroup.map_mono fun _ hx => Subgroup.mem_subgroupOf.mpr (h (Subgroup.mem_subgroupOf.mp hx))
 
 end Transport
 
@@ -279,8 +275,8 @@ theorem b8_of (hW : CFSG.Walter.WalterModelsForm) (hWL : KFacts.WalterListLargeS
     obtain ⟨x', rfl⟩ := QuotientGroup.mk'_surjective (Q.subgroupOf Lg) x
     have hn' := B8.mem_normalizer_of_mk_mem hQLb hLbLg n' hn
     have hconj := hNormE n' n'.2 hn'
-    rw [← map_inv, ← map_mul, ← map_mul, mk_mem_bar_iff_sec4 hQE0]
-    rw [mk_mem_bar_iff_sec4 hQE0] at hx
+    rw [← map_inv, ← map_mul, ← map_mul, Stroth80.mk_mem_bar_iff hQE0]
+    rw [Stroth80.mk_mem_bar_iff hQE0] at hx
     have : (n' : G) * x' * (n' : G)⁻¹ ∈ conjSubgroup (n' : G) (D.Y ⊔ D.Fb ⊔ D.Fc) := by
       rw [mem_conjSubgroup]
       have e : (n' : G)⁻¹ * ((n' : G) * x' * (n' : G)⁻¹) * (n' : G) = x' := by group
@@ -298,7 +294,7 @@ theorem b8_of (hW : CFSG.Walter.WalterModelsForm) (hWL : KFacts.WalterListLargeS
     rw [← hNQ]
     exact inf_le_left
   have hL16 : 16 ≤ Nat.card ↥(bar Lg Q Lb) := by
-    have h1 := bar_card_mul_card_of_le (M := Lg) hQLb hLbLg
+    have h1 := Tim37.card_bar_mul_card_of_le (M := Lg) hQLb hLbLg
     have h2 : Nat.card ↥(Lb ⊓ E1Xpre M Q B t) ≤ Nat.card ↥Lb :=
       Subgroup.card_le_of_le inf_le_left
     have h3 : 16 ≤ Nat.card Z ^ 2 := by nlinarith
@@ -330,7 +326,7 @@ theorem b8_of (hW : CFSG.Walter.WalterModelsForm) (hWL : KFacts.WalterListLargeS
       have e : D.g * (D.g⁻¹ * x * D.g) * D.g⁻¹ = x := by group
       rw [e] at this
       exact hQN' this
-    exact Subgroup.eq_of_le_of_card_ge hle (by rw [card_conjSubgroup])
+    exact Subgroup.eq_of_le_of_card_ge hle (by rw [Stroth80.natCard_conjSubgroup])
   obtain ⟨n, hnN, hngQ⟩ := hex
   have hnQ : n ∉ Q := fun h => hngQ ((Subgroup.mem_normalizer_iff.mp hgQ n).mp h)
   have hnY : n ∈ D.Y := D.N_le_Y hnN
@@ -357,7 +353,7 @@ theorem b8_of (hW : CFSG.Walter.WalterModelsForm) (hWL : KFacts.WalterListLargeS
   · intro h
     exact hnQ (Subgroup.mem_subgroupOf.mp ((QuotientGroup.eq_one_iff _).mp h))
   · rw [← map_inv, ← map_mul, ← map_mul]
-    exact (mk_mem_bar_iff_sec4 hQFb _).mpr hgnFb
+    exact (Stroth80.mk_mem_bar_iff hQFb _).mpr hgnFb
 
 end Main
 

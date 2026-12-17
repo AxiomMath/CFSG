@@ -12,22 +12,6 @@ open CFSG.Open CFSG.QuasithinUnique
 
 namespace X1512
 
-theorem sylow_top_iff {X : Type*} [Group X] {Q : Subgroup X} :
-    IsSylowTwoOf Q ⊤ ↔ IsPGroup 2 Q ∧ ¬ 2 ∣ Q.index := by
-  unfold IsSylowTwoOf
-  rw [show (Q.subgroupOf ⊤).index = Q.index from Subgroup.relIndex_top_right Q]
-  exact ⟨fun h => ⟨h.2.1, h.2.2⟩, fun h => ⟨le_top, h.1, h.2⟩⟩
-
-theorem sylow_subgroupOf_top {G : Type*} [Group G] {H T : Subgroup G} (hT : IsSylowTwoOf T H) :
-    IsSylowTwoOf (T.subgroupOf H) (⊤ : Subgroup ↥H) := by
-  rw [sylow_top_iff]
-  refine ⟨?_, ?_⟩
-  · have e : ↥(T.subgroupOf H) ≃* ↥T := Subgroup.subgroupOfEquivOfLe hT.1
-    exact hT.2.1.of_injective e.toMonoidHom e.injective
-  · have e : (T.subgroupOf H).index = T.relIndex H := rfl
-    rw [e]
-    exact hT.2.2
-
 theorem sylow_subgroupOf_of_le {G : Type*} [Group G] {K H S : Subgroup G} (hS : IsSylowTwoOf S H)
     (hHK : H ≤ K) : IsSylowTwoOf (S.subgroupOf K) (H.subgroupOf K) := by
   refine ⟨fun x hx => hS.1 hx, ?_, ?_⟩
@@ -52,7 +36,7 @@ theorem sylow_map_of_map_eq_top {X Y : Type*} [Group X] [Group Y] {φ : X →* Y
     have : y ∈ H₁.map φ := by rw [hH]; trivial
     obtain ⟨x, hx, rfl⟩ := this
     exact ⟨⟨x, hx⟩, rfl⟩
-  have h := sylow_map_top (φ.comp H₁.subtype) hsurj (sylow_subgroupOf_top hT)
+  have h := sylow_map_top (φ.comp H₁.subtype) hsurj (AGLEmbedding.isSylowTwoOf_subgroupOf_top_of_isSylowTwoOf hT)
   have e2 : (T.subgroupOf H₁).map (φ.comp H₁.subtype) = T.map φ := by
     rw [← Subgroup.map_map, Subgroup.map_subgroupOf_eq_of_le hT.1]
   rwa [e2] at h
@@ -92,7 +76,7 @@ theorem isElemAbelian_map_subgroupOf {G Y : Type*} [Group G] [Group Y] {K A : Su
     show (a : Y) * b = b * a
     rw [← hxa, ← hyb, ← map_mul, ← map_mul]
     congr 1
-    exact Subtype.ext (B2F.isElemAbelian_comm hA (Subgroup.mem_subgroupOf.mp hx)
+    exact Subtype.ext (LocalAnalysis.RankThreeTheoremC.parity_comm hA (Subgroup.mem_subgroupOf.mp hx)
       (Subgroup.mem_subgroupOf.mp hy))
   · intro z hz
     obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.mp hz

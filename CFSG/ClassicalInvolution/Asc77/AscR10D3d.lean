@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscR10D3b
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -52,14 +53,6 @@ end Linear
 
 section Unitary
 
-private theorem map_equiv_symm_map' {G H : Type} [Group G] [Group H] (φ : G ≃* H)
-    (R : Subgroup G) : (R.map φ.toMonoidHom).map φ.symm.toMonoidHom = R := by
-  rw [Subgroup.map_map]
-  have : φ.symm.toMonoidHom.comp φ.toMonoidHom = MonoidHom.id G := by
-    ext x
-    simp
-  rw [this, Subgroup.map_id]
-
 theorem stdDich3_psu {n : ℕ} (hadm : CFSG.Assembly.LowTwoRank.StatedLieAdmissible .PSU n 3 1) :
     StdDich3 .PSU n := by
   intro R₁ hR₁ R₂ hR₂ c₁ c₂ hc₁ hc₂ ho₁ ho₂ hc
@@ -82,15 +75,15 @@ theorem stdDich3_psu {n : ℕ} (hadm : CFSG.Assembly.LowTwoRank.StatedLieAdmissi
   by_cases hne : i₁ = i₂
   · left
     have h12 : R₁.map φ.toMonoidHom = R₂.map φ.toMonoidHom := by
-      rw [hi₁.eq_longRootGroupSU (two_ne_zero_of_charP_ne_two hp2),
-        hi₂.eq_longRootGroupSU (two_ne_zero_of_charP_ne_two hp2), hne]
+      rw [hi₁.eq_longRootGroupSU (RankThree.PartOne.Census3.two_ne_zero_of_charP hp2),
+        hi₂.eq_longRootGroupSU (RankThree.PartOne.Census3.two_ne_zero_of_charP hp2), hne]
     exact Subgroup.map_injective φ.injective h12
   · rcases commute_or_unitaryBlockStandardPair hF hp2 hn3 hi₁ hi₂ hcφ hne with h | ⟨-, h⟩
     · refine Or.inr (Or.inl fun x hx y hy => φ.injective ?_)
       rw [map_mul, map_mul]
       exact h _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
     · have h' := unitaryBlockStandardPair_map h φ.symm.toMonoidHom φ.symm.injective
-      rw [map_equiv_symm_map', map_equiv_symm_map'] at h'
+      rw [map_symm_map_equiv, map_symm_map_equiv] at h'
       exact Or.inr (Or.inr (Or.inr ⟨_, h'⟩))
 
 end Unitary

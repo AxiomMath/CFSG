@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.StandardType.GGBstarDeltaUnitaryField
 import CFSG.SignalizerFunctorTheorem.CatalogBridge.FixedFieldCard
 public import Mathlib.LinearAlgebra.Dual.Lemmas
 import Mathlib
+import CFSG.Mathlib.LinearAlgebra.AffineSpace.MidpointZero
 
 public section
 
@@ -52,7 +53,7 @@ theorem kgLangTorA_hilbert90_unitary {F : Type} [Field F] [Finite F] {n p : ℕ}
     intro h
     rw [h, orderOf_one] at hσ
     exact hp.ne_one hσ.symm
-  have hω : σ ω = ω := TableBUF.ringEquiv_apply_eq_of_pow_eq_one hp hσp hωp
+  have hω : σ ω = ω := ringEquiv_fixes_rootsOfUnity hp hσp hωp
   have hfix : ∀ i : ℕ, (σ ^ i) ω = ω := by
     intro i
     induction i with

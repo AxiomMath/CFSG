@@ -2,6 +2,8 @@ module
 
 public import Certificates.Data.Kernel.O8.EnumK
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Stage2Bridge
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Data.Nat.Init
 
 namespace CFSG.KC.O8
 
@@ -25,23 +27,6 @@ theorem testBit_orN_iff (f : ℕ → ℕ) (p : ℕ) : ∀ n,
       · exact Or.inr ⟨i, hi, h⟩
       · exact Or.inl h
 
-theorem beq_bitN (x q : ℕ) : Nat.beq (bitN x q) 1 = x.testBit q := by
-  unfold bitN
-  change Nat.beq ((x >>> q) &&& 1) 1 = _
-  have e : x.testBit q = (x >>> q).testBit 0 := by rw [Nat.testBit_shiftRight, Nat.add_zero]
-  rw [Nat.and_one_is_mod, e, Nat.testBit_zero]
-  rcases Nat.mod_two_eq_zero_or_one (x >>> q) with h | h <;> rw [h] <;> rfl
-
-theorem shl_eq' (a b : ℕ) : Nat.shiftLeft a b = a <<< b := rfl
-
-theorem div_eq' (a b : ℕ) : Nat.div a b = a / b := rfl
-
-theorem mod_eq' (a b : ℕ) : Nat.mod a b = a % b := rfl
-
-theorem testBit_nIf (c : Bool) (x t : ℕ) :
-    (Bool.rec (motive := fun _ => ℕ) 0 x c).testBit t = (c && x.testBit t) := by
-  cases c <;> simp
-
 theorem pw2_pow (w : ℕ) : pw2 w = 2 ^ w := by
   change 1 <<< w = 2 ^ w
   rw [Nat.one_shiftLeft]
@@ -52,8 +37,8 @@ public theorem kronK_eq_proved (rows : Array ℕ) : kronK rows = kron6K fun i =>
   rw [Bool.eq_iff_iff]
   unfold kron6K
   rw [testBit_orN_iff]
-  simp only [shl_eq', div_eq', mod_eq', Nat.mul_eq, Nat.add_eq, Nat.testBit_shiftLeft,
-    Bool.and_eq_true, decide_eq_true_eq, testBit_orN_iff, beq_bitN, testBit_nIf, pw2_pow,
+  simp only [CFSG.r_shl, CFSG.ndiv_eq, CFSG.nmod_eq, Nat.mul_eq, Nat.add_eq, Nat.testBit_shiftLeft,
+    Bool.and_eq_true, decide_eq_true_eq, testBit_orN_iff, OrthPf.beq_bitN, testBit_nIf, pw2_pow,
     Nat.testBit_two_pow]
   rw [kronK, testBit_keyOf, Bool.and_eq_true, decide_eq_true_eq]
   constructor

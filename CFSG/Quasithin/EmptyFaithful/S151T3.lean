@@ -1,6 +1,11 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S151T1
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -23,17 +28,6 @@ theorem s151t_altType_three_of_solvable [Finite G] {K : Subgroup G} (hK : IsShor
       exact Group.IsPerfect.not_isSolvable (↥K ⧸ CFSG.pCore 2 ↥K) hQs
     · exact h3
   exact CFSG.Quasithin.C1Pack.isAltType_three_of_card_three hK h3
-
-theorem s151t_comm_mul_of_central {a x z : G} (hza : z * a = a * z) :
-    ⁅a, x * z⁆ = ⁅a, x⁆ := by
-  have h1 : z * a⁻¹ = a⁻¹ * z := by
-    have := congrArg (fun t => a⁻¹ * t * a⁻¹) hza
-    simp only [mul_assoc, inv_mul_cancel_left] at this
-    simpa [mul_assoc] using this.symm
-  simp only [commutatorElement_def, mul_inv_rev]
-  calc a * (x * z) * a⁻¹ * (z⁻¹ * x⁻¹) = a * x * (z * a⁻¹ * z⁻¹) * x⁻¹ := by group
-    _ = a * x * (a⁻¹ * z * z⁻¹) * x⁻¹ := by rw [h1]
-    _ = a * x * a⁻¹ * x⁻¹ := by group
 
 namespace WreathCfg
 
@@ -141,11 +135,11 @@ theorem not_C126Third [Finite G] : ¬ C126Third (P ⊔ S) S := by
       have hnil : Group.IsNilpotent ↥A := hA.isNilpotent
       infer_instance
     have e1Q : ⁅⁅pCoreOf 2 W, Py⁆, Py⁆ = ⁅pCoreOf 2 W, Py⁆ :=
-      zb_commutator_double_eq_self Py _ hPyQ (hcopC hQp) (hsolvC hQp)
+      F53.Stellmacher.S35.K6b.comm_comm_eq_of_coprime Py _ hPyQ (hcopC hQp) (hsolvC hQp)
     have hW3 : ⁅⁅⁅pCoreOf 2 W, Py⁆, Py⁆, Py⁆ = ⁅pCoreOf 2 W, Py⁆ := by rw [e1Q, e1Q]
     rw [hW3] at hcard hdisj
     have e1X : ⁅⁅pCoreOf 2 P, Py⁆, Py⁆ = ⁅pCoreOf 2 P, Py⁆ :=
-      zb_commutator_double_eq_self Py _ hPyX (hcopC hXp) (hsolvC hXp)
+      F53.Stellmacher.S35.K6b.comm_comm_eq_of_coprime Py _ hPyX (hcopC hXp) (hsolvC hXp)
     have hXPyQ : ⁅pCoreOf 2 P, Py⁆ ≤ pCoreOf 2 W := by
       rw [Subgroup.commutator_le]
       intro a ha t ht
@@ -163,14 +157,14 @@ theorem not_C126Third [Finite G] : ¬ C126Third (P ⊔ S) S := by
           ((pCoreOf 2 P).inv_mem ha))
       have hXW : pCoreOf 2 P ⊓ W ≤ pCoreOf 2 W :=
         CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_right
-          (fun g hg => zb_mem_normalizer_inf (hWX hg) (Subgroup.le_normalizer hg))
+          (fun g hg => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hWX hg) (Subgroup.le_normalizer hg))
           (hXp.to_le inf_le_left)
       exact hXW ⟨h2, h1⟩
     have hXV : ⁅pCoreOf 2 P, Py⁆ ≤ ⁅pCoreOf 2 W, Py⁆ := by
       rw [← e1X]
       exact Subgroup.commutator_mono hXPyQ le_rfl
     set Y : Subgroup G := ⁅pCoreOf 2 L, Py⁆ with hYdef
-    have hYR : Y ≤ pCoreOf 2 L := CFSG.QuasithinUnique.Setup.Layer.commutator_le_left hPyR
+    have hYR : Y ≤ pCoreOf 2 L := comm_le_of_le_normalizer hPyR
     have hYX : Y ≤ ⁅pCoreOf 2 P, Py⁆ := Subgroup.commutator_mono hRX le_rfl
     have hYV : Y ≤ ⁅pCoreOf 2 W, Py⁆ := hYX.trans hXV
     have hYC : Y ⊓ Subgroup.centralizer (Py : Set G) = ⊥ :=
@@ -193,10 +187,10 @@ theorem not_C126Third [Finite G] : ¬ C126Third (P ⊔ S) S := by
             _ = x * q * p'' := by group
         exact mul_right_cancel h4
       have hxR : x ∈ pCoreOf 2 L := c.blk.1.2.1 ⟨c.par.le hxP, hxC⟩
-      exact zb_not_mem_of_orderOf_three hRp hxR hx3
+      exact false_of_orderOf_three_mem hRp hxR hx3
     have hYp : IsPGroup 2 ↥Y := hRp.to_le hYR
     have hYy : y ∈ Subgroup.normalizer (Y : Set G) :=
-      CFSG.QuasithinUnique.Setup.Layer.le_normalizer_commutator hPyR (Subgroup.mem_zpowers y)
+      AGLEmbedding.le_normalizer_commutator_of_le_normalizer hPyR (Subgroup.mem_zpowers y)
     have hY4 : 4 ≤ Nat.card ↥Y := zb_card_ge_four hYp hYy hY0 hYC
     have hVcard : Nat.card ↥(⁅pCoreOf 2 P, Py⁆ : Subgroup G) ≤ 4 :=
       (Subgroup.card_le_of_le hXV).trans hcard

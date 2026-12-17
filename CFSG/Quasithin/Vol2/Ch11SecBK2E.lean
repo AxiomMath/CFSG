@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecBK2D
 public import CFSG.Quasithin.Vol2.Ch11SecAKA1
 public import CFSG.Quasithin.H13.NQCatParabolicSp4
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -61,13 +62,6 @@ variable {K : Type} [Field K] [Finite K] {W : Type} [CommGroup W] {H : Subgroup 
   {Z : Subgroup W} {π : ↥(StatedSp 2 K) →* ↥H} {f : W → (Fin 2 ⊕ Fin 2 → K)}
 
 omit [Finite K] in
-theorem e0_ne_zero_sp (g : StatedSp 2 K) : mat 2 K g *ᵥ KGNat.vec4 (1 : K) 0 0 0 ≠ 0 := by
-  intro h0
-  have := congrArg (fun x => mat 2 K g⁻¹ *ᵥ x) h0
-  simp only [KGNat.mat_inv_mulVec, Matrix.mulVec_zero] at this
-  exact one_ne_zero (congrFun this (.inl 0))
-
-omit [Finite K] in
 theorem conj_g_mulVec_sp (g u : StatedSp 2 K) (x : Fin 2 ⊕ Fin 2 → K) :
     mat 2 K (g * u * g⁻¹) *ᵥ (mat 2 K g *ᵥ x) = mat 2 K g *ᵥ (mat 2 K u *ᵥ x) := by
   rw [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, ← map_mul, ← map_mul,
@@ -81,7 +75,7 @@ theorem mem_pre_line_iff_of_stable_sp
     (hst : ∀ r : K, ∀ w ∈ Y, ((π (g * nSp r * g⁻¹) : ↥H) : MulAut W) w ∈ Y) :
     ∀ w, w ∈ Y ↔ w ∈ hf.pre (KGNat.gmapSp g (KGNat.spLine K)).toAddSubgroup := by
   set v₀ := mat 2 K g *ᵥ KGNat.vec4 (1 : K) 0 0 0 with hv₀def
-  have hv₀ : v₀ ≠ 0 := e0_ne_zero_sp g
+  have hv₀ : v₀ ≠ 0 := KGNat.v0_ne_zero g
   have hI : Nat.card (hf.img Y) = Nat.card K := by rw [hf.card_img, hYi]
   have hline : ∀ y ∈ hf.img Y, ∃ c : K, y = c • v₀ := by
     rintro _ ⟨w, hw, rfl⟩
@@ -140,7 +134,7 @@ theorem l2Point_Sp4 {n : ℕ} (hn : 2 ≤ n) (hK : Nat.card K = 2 ^ n) [Finite W
     ∃ x ∈ perfectCore (H ⊓ Ch11.SecA.stabW U₂), ∀ w, w ∈ Y ↔ x w ∈ U₁ := by
   have : CharP K 2 := KGNat.charP_two_of_card (by omega) hK
   have hK4 := CFSG.QuasithinUnique.Vol2Native.A312L.exists_finset_card_four
-    (KGNat.four_le_card hn hK)
+    (four_le_card hn hK)
   obtain ⟨f, hf, g, hg, rfl⟩ := KGNat.KA.exists_point_coords hn hK hW hπ hP hU₁
   rw [← hK] at hU₂ hYi
   obtain ⟨S, hS, hc, rfl⟩ := KGNat.exists_eq_pre_of_isFlagW_sp hW hf hg hU₂

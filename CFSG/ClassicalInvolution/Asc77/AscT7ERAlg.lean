@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscL62Quat
 import CFSG.ClassicalInvolution.Asc77.AscT7ASetup
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -13,19 +15,12 @@ namespace T7ER
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem isPGroup_zpowers_of_sq {b : G} (hb : b * b = 1) : IsPGroup 2 (Subgroup.zpowers b) := by
-  have hdvd : orderOf b ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact hb)
-  rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h | h
-  · exact IsPGroup.of_card (n := 0) (by rw [Nat.card_zpowers, h]; rfl)
-  · exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, h]; rfl)
-
 theorem exists_conj_eq_mul_inv {R : Subgroup G} (hR : IsQuatSub R) {z₀ : G}
     (hz₀ : IsUniqueInvolution R z₀) {b : G} (hb2 : b * b = 1)
     (hbR : ∀ r ∈ R, b * r * b⁻¹ ∈ R) (hfix : ∀ x ∈ R, orderOf x = 4 → b * x * b⁻¹ ≠ x) :
     ∃ ρ ∈ R, b * ρ * b⁻¹ = ρ * z₀ := by
   have hbN : b ∈ Subgroup.normalizer (R : Set G) := Subgroup.mem_normalizer_fintype hbR
-  have hV2 := isPGroup_zpowers_of_sq hb2
+  have hV2 := isPGroup_zpowers_of_mul_self hb2
   have hVR : ∀ y ∈ Subgroup.zpowers b, conjSub y R = R := fun y hy =>
     mem_normalizer_iff_conjSub_eq.mp ((Subgroup.zpowers_le.mpr hbN) hy)
   obtain ⟨C, hCR, hCc, hCcard, hCinv⟩ := AscL62.exists_invariant_cyclic hR hz₀ hV2 hVR
@@ -64,7 +59,7 @@ theorem exists_conj_eq_mul_inv {R : Subgroup G} (hR : IsQuatSub R) {z₀ : G}
       exact (conj_pow : (b * (g : G) * b⁻¹) ^ m = b * (g : G) ^ m * b⁻¹).symm
     rw [h1, hj, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, hu, zpow_natCast]
   have huR : u ∈ R := hCR huC
-  have hsq : u * u = z₀ := T7A.sq_eq_of_orderOf_four hz₀ huR hu4
+  have hsq : u * u = z₀ := Uniform.U4.mul_self_eq_of_orderOf_four hz₀ huR hu4
   have hτo : orderOf (u ^ j) = 4 := by
     have h1 := MulEquiv.orderOf_eq (MulAut.conj b) u
     simp only [MulAut.conj_apply] at h1
@@ -100,19 +95,6 @@ theorem exists_conj_eq_mul_inv {R : Subgroup G} (hR : IsQuatSub R) {z₀ : G}
       rw [show (3 : ℤ) = ((3 : ℕ) : ℤ) by norm_num, zpow_natCast, pow_succ, pow_two]
       simp [mul_assoc]
     rw [this, hsq]
-
-theorem exists_orderOf_four_of_cyclic {C : Subgroup G} (hC : IsCyclic ↥C) (h4 : 4 ∣ Nat.card C) :
-    ∃ u ∈ C, orderOf u = 4 := by
-  obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := ↥C)
-  have hord : orderOf g = Nat.card C := orderOf_eq_card_of_forall_mem_zpowers hg
-  obtain ⟨m, hm⟩ := h4
-  have hm0 : m ≠ 0 := by
-    rintro rfl
-    have : 0 < Nat.card C := Nat.card_pos
-    omega
-  refine ⟨((g ^ m : ↥C) : G), (g ^ m).2, ?_⟩
-  rw [Subgroup.orderOf_coe, orderOf_pow_of_dvd hm0 ⟨4, by rw [hord, hm]; ring⟩, hord, hm]
-  exact Nat.mul_div_cancel 4 (Nat.pos_of_ne_zero hm0)
 
 omit [Finite G] in
 theorem eq_one_or_of_fixed {R : Subgroup G} (hR : IsQuatSub R) {z₀ : G}
@@ -290,9 +272,9 @@ theorem exists_twisted_conj {R R' : Subgroup G} {z t : G} (hRq : IsQuatSub R)
   have hx₂ : orderOf c₂ = 4 := by rw [hc₂]; exact hx₂'
   have hc₁R : c₁ ∈ R := by rw [hc₁]; exact R.mul_mem (R.inv_mem (htR x₁ hx₁R)) hx₁R
   have hc₂R : c₂ ∈ R' := by rw [hc₂]; exact R'.mul_mem (R'.inv_mem (htR' x₂ hx₂R)) hx₂R
-  have hc₁sq : c₁ * c₁ = z := T7A.sq_eq_of_orderOf_four hzR hc₁R hx₁
-  have hc₂sq : c₂ * c₂ = z := T7A.sq_eq_of_orderOf_four hzR' hc₂R hx₂
-  have hzc₂ : c₂ * z = z * c₂ := AscL62.uniqueInvolution_comm hzR' hc₂R
+  have hc₁sq : c₁ * c₁ = z := Uniform.U4.mul_self_eq_of_orderOf_four hzR hc₁R hx₁
+  have hc₂sq : c₂ * c₂ = z := Uniform.U4.mul_self_eq_of_orderOf_four hzR' hc₂R hx₂
+  have hzc₂ : c₂ * z = z * c₂ := Q3.Sec13.comm_uniqueInvolution hzR' hc₂R
   have hcc : c₁ * c₂ = c₂ * c₁ := hc c₁ hc₁R c₂ hc₂R
   have hzz : z * z = 1 := hzR.sq
   have hinv₁ : c₁⁻¹ = c₁ * z := by

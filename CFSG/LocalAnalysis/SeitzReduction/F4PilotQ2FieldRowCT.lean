@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotQ2FieldRowParam
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotCTField
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -20,12 +21,6 @@ local instance f4PilotQ2FieldRowCTNeZeroRank : NeZero Tag.F4.rank := ⟨by decid
 
 theorem c3Node_mem_one_two_three (j : Fin 3) :
     c3Node j ∈ ({1, 2, 3} : Finset (Fin (Tag.rank .F4))) := by
-  fin_cases j <;> decide
-
-theorem single_mem_c3Roots_q2 (j : Fin 3) : (Pi.single j 1 : Fin 3 → ℤ) ∈ c3Roots := by
-  fin_cases j <;> decide
-
-theorem neg_single_mem_c3Roots_q2 (j : Fin 3) : (-Pi.single j 1 : Fin 3 → ℤ) ∈ c3Roots := by
   fin_cases j <;> decide
 
 theorem zero_not_mem_one_two_three : (0 : Fin (Tag.rank .F4)) ∉ ({1, 2, 3} : Finset _) := by
@@ -61,12 +56,12 @@ theorem top_le_C3Levi_sup_range_fixedFieldInclusion (σ : K ≃+* K) :
   have hn : fixedFieldInclusion σ (n1242 (fixSubfield σ)) = n1242 K :=
     Subtype.ext (by rw [coe_fixedFieldInclusion, baseChangeGL_n1242])
   have hnr : n1242 K ∈ C3Levi K ⊔ (fixedFieldInclusion (τ := .F4) σ).range :=
-    mem_sup_right ⟨_, hn⟩
+    Subgroup.mem_sup_right ⟨_, hn⟩
   have h1242 : C3Levi1242 K ≤ C3Levi K ⊔ (fixedFieldInclusion (τ := .F4) σ).range := by
     rw [← map_conj_n1242_C3Levi]
     rintro _ ⟨x, hx, rfl⟩
     change n1242 K * x * (n1242 K)⁻¹ ∈ _
-    exact mul_mem (mul_mem hnr (mem_sup_left hx)) (inv_mem hnr)
+    exact mul_mem (mul_mem hnr (Subgroup.mem_sup_left hx)) (inv_mem hnr)
   have key : ∀ i : Fin (Tag.rank .F4),
       CFSG.LieType.CurtisTits.levi (Adjoint.f4Datum K).rootGroup {i} ≤
         C3Levi K ⊔ (fixedFieldInclusion (τ := .F4) σ).range := by
@@ -284,7 +279,7 @@ theorem q2FieldFamily_fix {hX : Q2FieldParam σ e .X EX} {hY : Q2FieldParam σ e
       have hyab : (⟨y, levi_le_sup_of_mem_of_mem_q2 J.2 h0 h3 y.2⟩ :
           ↥(CFSG.LieType.CurtisTits.levi (Adjoint.f4Datum K).rootGroup {0} ⊔
             CFSG.LieType.CurtisTits.levi (Adjoint.f4Datum K).rootGroup {3})) =
-          ⟨a', mem_sup_left a'.2⟩ * ⟨b', mem_sup_right b'.2⟩ := by
+          ⟨a', Subgroup.mem_sup_left a'.2⟩ * ⟨b', Subgroup.mem_sup_right b'.2⟩ := by
         refine Subtype.ext (Subtype.ext ?_)
         change ((y : adjointGroup .F4 K) : ModGL .F4 K) =
           ((a' : adjointGroup .F4 K) : ModGL .F4 K) * ((b' : adjointGroup .F4 K) : ModGL .F4 K)
@@ -337,7 +332,7 @@ theorem exists_injective_q2FieldRow (hX : Q2FieldParam σ e .X EX) (hY : Q2Field
     have hu0 : (u : adjointGroup .F4 (fixSubfield σ)) ∈
         CFSG.LieType.CurtisTits.levi (Adjoint.f4Datum (fixSubfield σ)).rootGroup {0} := by
       rw [CFSG.LieType.CurtisTits.levi_singleton]
-      exact mem_sup_left u.2
+      exact Subgroup.mem_sup_left u.2
     obtain ⟨y, hy⟩ := exists_levi_baseChangeGL (K := K) (fixSubfield σ).subtype hu0
     refine ⟨⟨{0}, hcard 0⟩, y, fun h => hu ?_⟩
     have h1 : φ ⟨{0}, hcard 0⟩ y = 1 := congrArg Subtype.val h

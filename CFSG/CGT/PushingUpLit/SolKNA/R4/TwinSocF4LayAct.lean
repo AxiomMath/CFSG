@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinPerp22RestLayer
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -75,18 +77,13 @@ theorem odd_card_layerO (K' K : Subgroup Y) (c : Y) : Odd (Nat.card ↥(layerO K
   rw [Subgroup.card_map_of_injective (LayerΓ.toY_injective K' c)] at h1
   exact (odd_card_oddCoreIn K).of_dvd_nat h1
 
-theorem isPGroup_zpowers_of_pow {G : Type*} [Group G] {v : G} {k : ℕ} (h : v ^ 2 ^ k = 1) :
-    IsPGroup 2 ↥(Subgroup.zpowers v) := by
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one h)
-  exact IsPGroup.of_card (n := j) (by rw [Nat.card_zpowers, hj])
-
 theorem exists_sylow_centralized' {R : Subgroup Y} {C : Subgroup Y} {v : ↥C} {k : ℕ}
     (hvN : v ∈ Subgroup.normalizer ((tightCore (R.subgroupOf C) : Subgroup ↥C) : Set ↥C))
     (hv2 : v ^ 2 ^ k = 1)
     (hvt : ∀ x ∈ tightCore (R.subgroupOf C), ⁅((v : ↥C) : Y), ((x : ↥C) : Y)⁆ ∈ oddCoreIn R) :
     ∃ P : Subgroup ↥C, IsSylow2In P (tightCore (R.subgroupOf C)) ∧ ∀ x ∈ P, v * x * v⁻¹ = x := by
   classical
-  have hW2 : IsPGroup 2 ↥(Subgroup.zpowers v) := isPGroup_zpowers_of_pow hv2
+  have hW2 : IsPGroup 2 ↥(Subgroup.zpowers v) := GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hv2
   have hWN : Subgroup.zpowers v ≤ Subgroup.normalizer ((tightCore (R.subgroupOf C) :
       Subgroup ↥C) : Set ↥C) := Subgroup.zpowers_le.mpr hvN
   obtain ⟨P, hP, hfix⟩ := AscQuot.exists_sylow_normalized' hW2 hWN
@@ -128,7 +125,7 @@ theorem exists_layerElt_of_centralizes {K' : Subgroup Y} {c t : Y}
   have htH2 : tH ^ 2 ^ 1 = 1 := by
     rw [pow_one, pow_two]
     exact Subtype.ext (Subtype.ext ht2)
-  have : Fact (IsPGroup 2 ↥(Subgroup.zpowers tH)) := ⟨isPGroup_zpowers_of_pow htH2⟩
+  have : Fact (IsPGroup 2 ↥(Subgroup.zpowers tH)) := ⟨GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two htH2⟩
   have hcop : Nat.Coprime 2 (Nat.card ↥(classicalInvolutionOddCore ↥(secH K' c))) :=
     Nat.coprime_two_left.mpr (CFSG.ComponentClassification.OddCore.odd_card ↥(secH K' c))
   have h := CFSG.centralizer_map_quotient_eq_map_centralizer 2 (Subgroup.zpowers tH)

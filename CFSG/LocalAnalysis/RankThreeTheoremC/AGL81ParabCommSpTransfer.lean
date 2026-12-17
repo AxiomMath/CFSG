@@ -111,7 +111,7 @@ theorem exists_big_block (hI : ∀ i ∈ I, 1 ≤ i ∧ i ≤ r) {t : ℕ} (htI 
   have hsub : Subsingleton (StatedSp (r - t) K) := by
     have h0 : r - t = 0 := by omega
     rw [h0]
-    exact subsingleton_statedSp_zero
+    exact WeakClosure81.wc85s0_subsingleton_statedSp_zero
   have hcomm : spFlagLeviHom hI₀ htI ⁅x', y'⁆ = 1 := by
     refine leviHom_eq_one_of_blocks hI₀ htI (fun b hb => ?_) ?_
     · have hk : b - spFlagPrev I b = 1 := by

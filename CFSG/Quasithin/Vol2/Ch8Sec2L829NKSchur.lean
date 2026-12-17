@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch8Sec2L829NKDefs
 public import CFSG.Adapters.StatedClassicalSmallOrders
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -15,12 +16,6 @@ theorem nk_not_sq_dvd_168 {p : ℕ} (hp : p.Prime) (hodd : p % 2 = 1) : ¬ p ^ 2
   all_goals first
     | omega
     | exact absurd hp (by norm_num)
-
-theorem nk_hom_comm_trivial {G A : Type} [Group G] [CommGroup A]
-    (hperf : _root_.commutator G = ⊤) (f : G →* A) (g : G) : f g = 1 := by
-  have hle : _root_.commutator G ≤ f.ker := Group.Abelianization.commutator_le_ker f
-  rw [hperf] at hle
-  exact MonoidHom.mem_ker.mp (hle (Subgroup.mem_top g))
 
 theorem nk_pow_index_eq_one {G : Type} [Group G] [Finite G] (hperf : _root_.commutator G = ⊤)
     (H : Subgroup G) (hH : ∀ a b : H, a * b = b * a) {z : G} (_hz : z ∈ H)

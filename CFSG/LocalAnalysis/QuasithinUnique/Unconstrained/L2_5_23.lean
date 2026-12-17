@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.D8
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.A6Fusion
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -17,13 +21,13 @@ theorem conjugate_inf_normalizer {A E : Subgroup G} {s : G} (hs : s ∈ A) :
     CFSG.conjugate (A ⊓ Subgroup.normalizer (E : Set G)) s =
       A ⊓ Subgroup.normalizer ((CFSG.conjugate E s : Subgroup G) : Set G) := by
   unfold CFSG.conjugate
-  rw [map_equiv_inf, normalizer_map_equiv, map_conj_eq_self_of_mem (A.inv_mem hs)]
+  rw [Literature.GL52.map_inf_equiv, HSType.normalizer_map_mulEquiv, map_conj_self_of_mem (A.inv_mem hs)]
 
 theorem IsUStarPair.conjugate {M H U HU : Subgroup G} {g : G} (hgM : g ∈ M) (hgH : g ∈ H)
     (h : IsUStarPair M H U HU) :
     IsUStarPair M H (CFSG.conjugate U g) (CFSG.conjugate HU g) := by
-  have hf : M.map (MulAut.conj g⁻¹).toMonoidHom = M := map_conj_eq_self_of_mem (M.inv_mem hgM)
-  have hfH : H.map (MulAut.conj g⁻¹).toMonoidHom = H := map_conj_eq_self_of_mem (H.inv_mem hgH)
+  have hf : M.map (MulAut.conj g⁻¹).toMonoidHom = M := map_conj_self_of_mem (M.inv_mem hgM)
+  have hfH : H.map (MulAut.conj g⁻¹).toMonoidHom = H := map_conj_self_of_mem (H.inv_mem hgH)
   have hf' := map_symm_eq_self_of_map_eq_self hf
   refine ⟨⟨h.1.1.map_equiv hf, ?_⟩, ?_⟩
   · rw [← hfH]
@@ -55,7 +59,7 @@ theorem Notation25.exists_ustar_pair_le_S (N : Notation25 hs) :
         Subgroup.map_mono hU₀S'
     _ = N.S := by
       rw [hS'm, ← hsymm]
-      exact map_equiv_symm_map_equiv _ _
+      exact SignalizerFunctorTheorem.Glauberman.map_map_symm _ _
 
 end Stage
 

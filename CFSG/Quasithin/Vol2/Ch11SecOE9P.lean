@@ -93,10 +93,10 @@ theorem exists_member_of_not_le_even (hK : Nat.card K = 2 ^ n) (hn : 2 ≤ n) (h
   have hcard : Nat.card A ≤ 2 * Nat.card (A.comap (emb ψ)) := by
     rw [← card_inf_eq ψ]
     exact card_le_two_mul_inf (by omega) hK ψ hC h2
-  obtain ⟨a, haA, haL⟩ := IsConcreteLE.not_le_iff_exists.mp hAL
+  obtain ⟨a, haA, haL⟩ := not_le_iff_exists_mem_notMem.mp hAL
   refine ⟨_, isE_parC ψ hK hn hψ hT hAT hA .one (fun t ht => ?_) ?_,
     fun hs => not_le_of_isSolvable hK hn (emb_injective ψ) .one hs le_sup_left⟩
-  · have htN := SecE3.le_normalizer_inf (T := T) (L := L) (E1.tauOf_le _ _ _ ht)
+  · have htN := LocalAnalysis.RankThreeTheoremC.TenThirteen.self_le_normalizer_inf_normal (K := T) (L := L) (E1.tauOf_le _ _ _ ht)
     rcases fix_or_swap ψ hψ htN with ⟨h1, -⟩ | ⟨h1, -⟩
     · exact h1
     · exfalso
@@ -111,7 +111,7 @@ theorem exists_member_of_not_le_even (hK : Nat.card K = 2 ^ n) (hn : 2 ≤ n) (h
         omega
       omega
   · refine ⟨a, haA, ?_⟩
-    have haN := SecE3.le_normalizer_inf (T := T) (L := L) (hAT haA)
+    have haN := LocalAnalysis.RankThreeTheoremC.TenThirteen.self_le_normalizer_inf_normal (K := T) (L := L) (hAT haA)
     have hθ2 : autHom ψ a * autHom ψ a = 1 := by rw [← map_mul, h2 a haA, map_one]
     have hθi : autHom ψ a ∉ CFSG.ComponentClassification.OuterAutomorphisms.inner (antiSp K) := by
       intro hin

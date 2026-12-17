@@ -65,7 +65,7 @@ theorem uc22r3e5c_link_mem_of_snd_eq_one {X L K : Subgroup G} (hLX : L ≤ X)
   have hmem : ((⟨(l : G), hLX l.2⟩ : ↥X)⁻¹ * x : ↥X) ∈ CFSG.pCore 2 ↥X :=
     QuotientGroup.eq.mp hq
   have hmemG : (l : G)⁻¹ * (x : G) ∈ pCoreOf 2 X := by
-    have h := (CFSG.mem_openPCoreOf_iff ((⟨(l : G), hLX l.2⟩ : ↥X)⁻¹ * x)).mpr hmem
+    have h := (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff ((⟨(l : G), hLX l.2⟩ : ↥X)⁻¹ * x)).mpr hmem
     simpa using h
   have hsup : (x : G) ∈ L ⊔ pCoreOf 2 X := by
     have h := Subgroup.mul_mem_sup (S := L) (T := pCoreOf 2 X) l.2 hmemG
@@ -89,7 +89,7 @@ theorem uc22r3e5c_link_mem_of_fst_eq_one {X L K : Subgroup G} (hKX : K ≤ X)
   have hmem : ((⟨(k : G), hKX k.2⟩ : ↥X)⁻¹ * x : ↥X) ∈ CFSG.pCore 2 ↥X :=
     QuotientGroup.eq.mp hq
   have hmemG : (k : G)⁻¹ * (x : G) ∈ pCoreOf 2 X := by
-    have h := (CFSG.mem_openPCoreOf_iff ((⟨(k : G), hKX k.2⟩ : ↥X)⁻¹ * x)).mpr hmem
+    have h := (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff ((⟨(k : G), hKX k.2⟩ : ↥X)⁻¹ * x)).mpr hmem
     simpa using h
   have hsup : (x : G) ∈ K ⊔ pCoreOf 2 X := by
     have h := Subgroup.mul_mem_sup (S := K) (T := pCoreOf 2 X) k.2 hmemG
@@ -175,7 +175,7 @@ theorem uc22r3e5c_eq_one_of_mk_eq_one {X C : Subgroup G} (hCodd : Odd (Nat.card 
     {x : ↥X} (hxC : (x : G) ∈ C) (h : (QuotientGroup.mk x : Bar2 X) = 1) : x = 1 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hpc : x ∈ CFSG.pCore 2 ↥X := (QuotientGroup.eq_one_iff x).mp h
-  have hpcG : (x : G) ∈ pCoreOf 2 X := (CFSG.mem_openPCoreOf_iff x).mpr hpc
+  have hpcG : (x : G) ∈ pCoreOf 2 X := (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff x).mpr hpc
   have hbot : C ⊓ pCoreOf 2 X = ⊥ := by
     refine (Disjoint.eq_bot (_root_.Subgroup.disjoint_of_coprime_natCard ?_))
     obtain ⟨n, hn⟩ := (CFSG.ClassicalGroups.PCoreSection.isPGroup_pCoreOf 2 X).exists_card_eq

@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.LinearSetup
 public import CFSG.StronglyEmbedded
 public import CFSG.Models.BenderSuzuki
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Open.Catalog
 
 public section
 
@@ -40,26 +43,6 @@ theorem involution_centralizer_le_of_fusionStronglyEmbedded {X : Type*} [Group X
   rw [ht] at hdvd
   exact (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr hdvd)
 
-theorem isSolvable_normalizer_sylow {X : Type*} [Group X] [Finite X] (P : Sylow 2 X) :
-    Group.IsSolvable (Subgroup.normalizer ((P : Subgroup X) : Set X)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set N := Subgroup.normalizer ((P : Subgroup X) : Set X)
-  set P' := (P : Subgroup X).subgroupOf N
-  have : P'.Normal := Subgroup.normal_in_normalizer
-  have h2 : IsPGroup 2 P' := fun g => by
-    obtain ⟨k, hk⟩ := P.isPGroup ⟨((g : N) : X), g.2⟩
-    refine ⟨k, Subtype.ext (Subtype.ext ?_)⟩
-    simpa using congrArg Subtype.val hk
-  have : Group.IsNilpotent P' := h2.isNilpotent
-  have hodd : Odd (Nat.card (N ⧸ P')) := by
-    rw [← Subgroup.index]
-    have h := Subgroup.relIndex_dvd_index_of_le
-      (Subgroup.le_normalizer : (P : Subgroup X) ≤ Subgroup.normalizer ((P : Subgroup X) : Set X))
-    exact Odd.of_dvd_nat (Nat.odd_iff.mpr (Nat.two_dvd_ne_zero.mp (Sylow.not_dvd_index P))) h
-  have : Group.IsSolvable (N ⧸ P') := CFSG.FeitThompson.isSolvable_of_odd_natCard _ hodd
-  exact Group.isSolvable_of_ker_le_range P'.subtype (QuotientGroup.mk' P')
-    (by rw [QuotientGroup.ker_mk', Subgroup.range_subtype])
-
 variable {G : Type} [Group G] [Finite G] {S : Sylow 2 G} {H : Subgroup G} {z : G}
 
 theorem caseOne_generated_eq_top (hset : CoreSetting G S H)
@@ -86,13 +69,13 @@ theorem caseOne_generated_eq_top (hset : CoreSetting G S H)
   have hconj : ∀ x ∈ H₀, orderOf x = 2 → ∃ h ∈ H₀, h⁻¹ * z * h = x := by
     intro x hx hx2
     obtain ⟨g, hg⟩ := exists_conj_mem_sylow (S.subtype hset₀.sylow_le)
-      (isPGroup_zpowers_of_orderOf_eq_two (x := (⟨x, hx⟩ : H₀)) (by rw [Subgroup.orderOf_mk, hx2]))
+      (isPGroup_zpowers_of_two (v := (⟨x, hx⟩ : H₀)) (by rw [Subgroup.orderOf_mk, hx2]))
     have hy := hg _ (Subgroup.mem_zpowers _)
     rw [Sylow.coe_subtype, Subgroup.mem_subgroupOf] at hy
     have hyS : (g : G)⁻¹ * x * g ∈ (S : Subgroup G) := by simpa using hy
     have hy1 : (g : G)⁻¹ * x * g ≠ 1 := by
       intro h
-      have h2 := (orderOf_inv_mul_mul_eq x (g : G)).trans hx2
+      have h2 := (GF2Type.CenterFour.orderOf_conj_eq' x (g : G)).trans hx2
       rw [h, orderOf_one] at h2
       exact absurd h2 (by decide)
     obtain ⟨n, hn, hny⟩ := htrans z hz.1 _ hyS hz1 hy1
@@ -111,7 +94,7 @@ theorem caseOne_generated_eq_top (hset : CoreSetting G S H)
       obtain ⟨y, hyH, hyx⟩ := Subgroup.mem_map.mp x.2.2
       have hyx' : g * y * g⁻¹ = x := hyx
       have hy2 : orderOf y = 2 := by
-        rw [← hx2, ← hyx', ← orderOf_inv_mul_mul_eq y g⁻¹, inv_inv]
+        rw [← hx2, ← hyx', ← GF2Type.CenterFour.orderOf_conj_eq' y g⁻¹, inv_inv]
       obtain ⟨a, haH, hax⟩ := hconj _ x.2.1 hx2
       obtain ⟨b, hbH, hby⟩ := hconj y hyH hy2
       have hc : a * g * b⁻¹ ∈ Subgroup.centralizer ({z} : Set G) := by

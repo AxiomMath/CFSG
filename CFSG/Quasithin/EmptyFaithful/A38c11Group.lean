@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.Ordering
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -12,31 +13,6 @@ open scoped Pointwise commutatorElement
 section Group
 
 variable {G : Type} [Group G]
-
-theorem conj_mem_commutator {U K : Subgroup G} {y : G}
-    (hU : y ∈ Subgroup.normalizer (U : Set G)) (hK : y ∈ Subgroup.normalizer (K : Set G)) :
-    ∀ x ∈ ⁅U, K⁆, y * x * y⁻¹ ∈ ⁅U, K⁆ := by
-  intro x hx
-  rw [Subgroup.commutator_def] at hx
-  induction hx using Subgroup.closure_induction with
-  | mem x hx =>
-    obtain ⟨g₁, hg₁, g₂, hg₂, rfl⟩ := hx
-    have h1 : y * g₁ * y⁻¹ ∈ U := (Subgroup.mem_normalizer_iff.mp hU g₁).mp hg₁
-    have h2 : y * g₂ * y⁻¹ ∈ K := (Subgroup.mem_normalizer_iff.mp hK g₂).mp hg₂
-    have := Subgroup.commutator_mem_commutator h1 h2
-    have e : y * ⁅g₁, g₂⁆ * y⁻¹ = ⁅y * g₁ * y⁻¹, y * g₂ * y⁻¹⁆ := by
-      simp only [commutatorElement_def]; group
-    rw [e]
-    exact this
-  | one => simp
-  | mul x z _ _ ihx ihz =>
-    have e : y * (x * z) * y⁻¹ = (y * x * y⁻¹) * (y * z * y⁻¹) := by group
-    rw [e]
-    exact (⁅U, K⁆).mul_mem ihx ihz
-  | inv x _ ih =>
-    have e : y * x⁻¹ * y⁻¹ = (y * x * y⁻¹)⁻¹ := by group
-    rw [e]
-    exact (⁅U, K⁆).inv_mem ih
 
 theorem exists_mul_of_sup {H Kp H' : Subgroup G} (hH'H : H' ≤ Subgroup.normalizer (Kp : Set G))
     (hHeq : H = Kp ⊔ H') : ∀ h ∈ H, ∃ y ∈ Kp, ∃ h' ∈ H', h = y * h' := by
@@ -181,7 +157,7 @@ theorem case3_group {H K Kp H' V Z : Subgroup G} (hKH : K ≤ H) (hKpH : Kp ≤ 
         (⁅conjClosure V H, K⁆ ⊔ Z).comap (MulAut.conj y).toMonoidHom := by
       refine sup_le (fun x hx => ?_) (fun z hz => ?_)
       · show y * x * y⁻¹ ∈ ⁅conjClosure V H, K⁆ ⊔ Z
-        exact Subgroup.mem_sup_left (conj_mem_commutator (hUN hy) (hHK hy) x hx)
+        exact Subgroup.mem_sup_left (conj_mem_commutator_of_normalizes (hUN hy) (hHK hy) x hx)
       · show y * z * y⁻¹ ∈ ⁅conjClosure V H, K⁆ ⊔ Z
         rw [hZc z hz y hy]
         exact Subgroup.mem_sup_right hz

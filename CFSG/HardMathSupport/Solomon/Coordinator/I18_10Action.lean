@@ -107,7 +107,7 @@ theorem i1810_component_fixed (hSch : CFSG.AGLEmbedding.KFactCatalogSchreier)
   set ρK := i1810_restrict ρ K hinv with hρK
   have : Group.IsSolvable (Outer K) :=
     CFSG.LocalAnalysis.GLTheoremB.outer_solvable_of_isQuasisimple hSch
-      (CFSG.LocalAnalysis.GLTheoremB.isKGroup_subgroup' hX K)
+      (Open.IsKGroup.subgroup hX K)
       ⟨hK.1.1.commutator_eq_top, hK.1.2.1⟩
   obtain ⟨k0, hk0⟩ := CFSG.ComponentClassification.OuterAutomorphisms.perfect_action_inner ρK d
   have h1 : orderOf (ρK d) ∣ p ^ k := by

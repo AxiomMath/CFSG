@@ -1,17 +1,13 @@
 module
 
 public import CFSG.Quasithin.AppendixH.H9.H92.RadDefs
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
 open scoped Matrix
 
 namespace CFSG.ASVolI.ChH
-
-private theorem gl_mulVec_inv_mulVec {n : ℕ} (B : GL (Fin n) (ZMod 2)) (x : Fin n → ZMod 2) :
-    (B : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ
-      (((B⁻¹ : GL (Fin n) (ZMod 2)) : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ x) = x := by
-  rw [Matrix.mulVec_mulVec, ← Units.val_mul, mul_inv_cancel, Units.val_one, Matrix.one_mulVec]
 
 private theorem conj_mem_radMat {n : ℕ} {D₁ D₂ : Submodule (ZMod 2) (Fin n → ZMod 2)}
     (B : GL (Fin n) (ZMod 2))
@@ -26,15 +22,15 @@ private theorem conj_mem_radMat {n : ℕ} {D₁ D₂ : Submodule (ZMod 2) (Fin n
           (((C : Matrix (Fin n) (Fin n) (ZMod 2)) - 1) *ᵥ
             (((B⁻¹ : GL (Fin n) (ZMod 2)) : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ x)) := by
       rw [Matrix.sub_mulVec, Matrix.one_mulVec, Matrix.sub_mulVec, Matrix.one_mulVec,
-        Matrix.mulVec_sub, gl_mulVec_inv_mulVec, Units.val_mul, Units.val_mul,
+        Matrix.mulVec_sub, GL_mulVec_inv_mulVec, Units.val_mul, Units.val_mul,
         ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
     rw [e]
     exact h
   · have hd : ((B⁻¹ : GL (Fin n) (ZMod 2)) : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ u ∈ D₁ := by
-      rw [← hB, gl_mulVec_inv_mulVec]
+      rw [← hB, GL_mulVec_inv_mulVec]
       exact hu
     rw [Units.val_mul, Units.val_mul, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, hC2 _ hd,
-      gl_mulVec_inv_mulVec]
+      GL_mulVec_inv_mulVec]
 
 theorem map_conj_radMat {n : ℕ} {D₁ D₂ : Submodule (ZMod 2) (Fin n → ZMod 2)}
     (B : GL (Fin n) (ZMod 2))
@@ -47,7 +43,7 @@ theorem map_conj_radMat {n : ℕ} {D₁ D₂ : Submodule (ZMod 2) (Fin n → ZMo
     have hB' : ∀ x, ((B⁻¹ : GL (Fin n) (ZMod 2)) : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ x ∈ D₁ ↔
         x ∈ D₂ := by
       intro x
-      rw [← hB, gl_mulVec_inv_mulVec]
+      rw [← hB, GL_mulVec_inv_mulVec]
     refine ⟨B⁻¹ * C * B, conj_mem_radMat B⁻¹ hB' hC, ?_⟩
     simp [MulAut.conj_apply, mul_assoc]
 
@@ -72,16 +68,6 @@ private theorem exists_linearEquiv_map_submodule_eq_zmod {n : ℕ}
     ∃ g : (Fin n → ZMod 2) ≃ₗ[ZMod 2] (Fin n → ZMod 2), ∀ x, g x ∈ D₂ ↔ x ∈ D₁ := by
   exact @exists_linearEquiv_map_submodule_eq (ZMod 2) (Fin n → ZMod 2) _ _
     (inferInstanceAs (Module (ZMod 2) (Fin n → ZMod 2))) inferInstance D₁ D₂ h
-
-theorem exists_gl_mulVec_eq_linearEquiv {n : ℕ}
-    (g : (Fin n → ZMod 2) ≃ₗ[ZMod 2] (Fin n → ZMod 2)) :
-    ∃ B : GL (Fin n) (ZMod 2), ∀ x, (B : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ x = g x := by
-  refine ⟨Matrix.GeneralLinearGroup.toLin.symm
-    (LinearMap.GeneralLinearGroup.ofLinearEquiv g), fun x => ?_⟩
-  have h := Matrix.GeneralLinearGroup.toLin_apply
-    (Matrix.GeneralLinearGroup.toLin.symm (LinearMap.GeneralLinearGroup.ofLinearEquiv g)) x
-  rw [MulEquiv.apply_symm_apply] at h
-  simpa using h.symm
 
 theorem exists_gl_map_submodule_eq {n : ℕ} {D₁ D₂ : Submodule (ZMod 2) (Fin n → ZMod 2)}
     (h : Module.finrank (ZMod 2) D₁ = Module.finrank (ZMod 2) D₂) :

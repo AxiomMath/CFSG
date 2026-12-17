@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7E6Tor
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public noncomputable section
 
@@ -95,8 +97,8 @@ theorem eq_one_or_neg_of_commute_typeII (h2 : (2 : K) ≠ 0) {d : K} (hd0 : d �
   rw [hab] at hM₁sq hM₁μ
   rw [blk_mul, blk_eq_smul_one_iff] at hM₁sq
   rw [formJ_eq_blk, blk_transpose, blk_mul, blk_mul,
-    show aᵀ * J₁ * a = a.det • J₁ from transpose_mul_J₁_mul a,
-    show bᵀ * J₁ * b = b.det • J₁ from transpose_mul_J₁_mul b, ← blk_smul] at hM₁μ
+    show aᵀ * J₁ * a = a.det • J₁ from transpose_mul_gram_two_mul a,
+    show bᵀ * J₁ * b = b.det • J₁ from transpose_mul_gram_two_mul b, ← blk_smul] at hM₁μ
   obtain ⟨h1, -⟩ := blk_injective _ _ _ _ hM₁μ
   have hdet : a.det = d := by
     have := congrFun (congrFun h1 0) 1

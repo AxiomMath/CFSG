@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.RankThreeUC.AGL81S16ONorm
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P2214Rk
 public import CFSG.Quasithin.Background.HMultNorm
 public import CFSG.Quasithin.Vol2.Ch11SecBK8Base4
+import CFSG.Mathlib.Data.Int.ModEq
 
 public section
 
@@ -57,7 +58,7 @@ theorem exists_elemAbelian_fix_of_quadMinus_ne_zero {K : Type} [Field K] [Finite
     hirr hK hn
   have hpq : p ∣ Nat.card K + 1 := by
     rw [hK]
-    exact CFSG.LocalAnalysis.UniquenessCase.UC22.P2214R.dvd_of_cong hcong
+    exact dvd_of_cong hcong
   exact CFSG.LocalAnalysis.RankThreeUC.exists_stab_nonsing M hirr hp hpq ha
 
 open CFSG.Quasithin.H.Mult in

@@ -82,7 +82,7 @@ theorem gff_torsion_reeGamma (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1)) 
         ↥(commutator ↥(reeFixed ReeTag.F4 k 0)) :=
       (CFSG.LieType.BorelTits.commutatorSubgroupEquiv (ggAutFixedSubgroup ψ)).trans
         (CFSG.LieType.BorelTits.commutatorEquiv E'')
-    have : IsSimpleGroup ↥(commutator ↥(reeFixed ReeTag.F4 k 0)) := gff_isSimpleGroup_tits hk2
+    have : IsSimpleGroup ↥(commutator ↥(reeFixed ReeTag.F4 k 0)) := Sporadic.Schreier.Tits.commutator_reeFixed_simple hk2
     have : IsSimpleGroup ↥⁅ggAutFixedSubgroup ψ, ggAutFixedSubgroup ψ⁆ := eJ.isSimpleGroup
     have hQeq : Q = ⁅ggAutFixedSubgroup ψ, ggAutFixedSubgroup ψ⁆ :=
       CFSG.ComponentClassification.ExcSelector.eq_of_isComponentOf_of_commutator_eq rfl hQ

@@ -46,9 +46,9 @@ theorem mem_of_lin_SL3 {π : ↥(StatedSL 3 K) →* ↥H} {f : W → (Fin 3 → 
   set A := LinearMap.toMatrix' T with hA
   have hAx : ∀ x, A *ᵥ x = T x := fun x => LinearMap.toMatrix'_mulVec T x
   have hAA : A * A = 1 := by
-    apply Matrix.toLin'.injective
+    apply Matrix.mulVecLin_injective
     refine LinearMap.ext fun x => ?_
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.one_mulVec, ← Matrix.mulVec_mulVec,
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Matrix.one_mulVec, ← Matrix.mulVec_mulVec,
       hAx, hAx, hTT]
   have hdet : A.det = 1 := by
     have h1 : A.det ^ 2 ^ 1 = 1 := by rw [pow_one, sq, ← Matrix.det_mul, hAA, Matrix.det_one]
@@ -124,7 +124,7 @@ theorem mem_of_lin_G2 {K : Type} [Field K] [Finite K] [CharP K 2] {G : Type} [Gr
     intro d
     obtain ⟨w', hw'⟩ := hf.surj (d • f w)
     have h1 := hlin d w w' hw'
-    rw [hcγ, hcγ, hw', G2Q8.frobQ_smul, G2Q8.g2Act_smul, smul_comm c, RingHom.id_apply,
+    rw [hcγ, hcγ, hw', G2Q8.frobQ_smul, JonesParshall.g2Act_smul, smul_comm c, RingHom.id_apply,
       ← hcγ] at h1
     exact smul_left_injective K hne h1
   have hfrob : ∀ y, G2Q8.frobQ (σ : K →+* K) y = y := fun y => funext fun j => hσ (y j)

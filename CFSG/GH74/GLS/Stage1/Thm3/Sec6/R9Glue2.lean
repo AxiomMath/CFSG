@@ -53,7 +53,7 @@ theorem kconj_step (hlift : II4_ord4_lift) (h : Std4r1 G z S K F) {p u₁ x : G}
   have hxS : x ∈ S := hx.1
   have hprod : e * t' = x * o * x⁻¹ := by
     have hzx : z * x = x * z := h.z_cent hxS
-    have hoK : o ∈ K := (TwoThin.pPrimeCoreOf_le K) hoO
+    have hoK : o ∈ K := (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le K) hoO
     have hzo : z * o = o * z := hzcom o hoK
     have hxinv : x⁻¹ = x * z := by
       have : x * (x * z) = 1 := by rw [← mul_assoc, hxsq]; exact hz2
@@ -74,7 +74,7 @@ theorem kconj_step (hlift : II4_ord4_lift) (h : Std4r1 G z S K F) {p u₁ x : G}
   have hodd : Odd (orderOf (e * t')) := by
     rw [hprod]
     have hmem : x * o * x⁻¹ ∈ pPrimeCoreOf 2 K := (mem_normalizer_iff.1 hx.2.2.1 o).1 hoO
-    exact Odd.of_dvd_nat (TwoThin.card_pPrimeCoreOf_odd K) (Subgroup.orderOf_dvd_natCard _ hmem)
+    exact Odd.of_dvd_nat (Stage2.Signalizer.L52Two.odd_card_O K) (Subgroup.orderOf_dvd_natCard _ hmem)
   obtain ⟨m, hm⟩ := R1.conj_of_odd_mul he2 ht2 hodd
   have hzt' : IsConj z t' := hzt.trans (isConj_iff.2 ⟨k, rfl⟩)
   exact hzt'.trans (isConj_iff.2 ⟨m, hm⟩ : IsConj e t').symm

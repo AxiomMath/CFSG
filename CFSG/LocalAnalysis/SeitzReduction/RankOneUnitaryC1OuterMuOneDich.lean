@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1OuterMuOneWeight
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -40,7 +42,7 @@ theorem muOne_exists_mu_eq_one (hμV : ¬ U₁ ≤ centralizer (V : Set G))
     have := hA₁2 _ hu2A
     rwa [← pow_mul] at this
   have e1 : (u * u) * t * (u * u)⁻¹ * t⁻¹ = σu ^ 2 * (σu⁻¹ * (u * σu * u⁻¹)) := by
-    rw [SzC1.comm_t_mul, ← hσu]
+    rw [comm_t_mul, ← hσu]
     have hcm : σu * (σu⁻¹ * (u * σu * u⁻¹)) = (σu⁻¹ * (u * σu * u⁻¹)) * σu :=
       hS.conf.comm _ hσ _ (hS.conf.le hχA)
     calc u * σu * u⁻¹ * σu = σu * (σu⁻¹ * (u * σu * u⁻¹)) * σu := by group
@@ -59,7 +61,7 @@ theorem muOne_exists_mu_eq_one (hμV : ¬ U₁ ≤ centralizer (V : Set G))
 
 theorem muOne_mem_V_of_mem_sup_of_comm {x : G} (hx : x ∈ szT₁ L T ⊔ V)
     (hxC : x ∈ centralizer (szT₁ L T : Set G)) : x ∈ V := by
-  obtain ⟨y₁, hy₁, r, hr, rfl⟩ := ncyc_exists_mul_of_mem_sup (hL.muOne_T₁_le_normalizer hS) hx
+  obtain ⟨y₁, hy₁, r, hr, rfl⟩ := gmh_exists_mul_of_mem_sup (hL.muOne_T₁_le_normalizer hS) hx
   have hy₁A : y₁ ∈ szA₁ (szT₁ L T) := by
     refine mem_szA₁.mpr ⟨hy₁, mem_centralizer_iff.mpr fun y₀ hy₀ => ?_⟩
     have hz₀ := mem_centralizer_iff.mp hxC y₀ hy₀
@@ -108,11 +110,11 @@ theorem muOne_dichotomy (hμV : ¬ U₁ ≤ centralizer (V : Set G)) (hK : Finty
     intro ρ hρ
     obtain ⟨y, hy, hyρ⟩ := hL.muOne_exists_comm_t_eq hS hc hμV hμ hρ
     rw [hlam] at hy
-    obtain ⟨y₀, hy₀, z, hz, rfl⟩ := ncyc_exists_mul_of_mem_sup hV₁N hy
+    obtain ⟨y₀, hy₀, z, hz, rfl⟩ := gmh_exists_mul_of_mem_sup hV₁N hy
     obtain ⟨hzU, hzC⟩ := mem_outerV₁.mp hz
     have hσz := hL.muOne_comm_t_mem hS (hL.U₁_le hzU)
     have hzρ : z * t * z⁻¹ * t⁻¹ = ρ := by
-      rw [← hyρ, SzC1.comm_t_mul, show y₀ * t * y₀⁻¹ * t⁻¹ = 1 by
+      rw [← hyρ, comm_t_mul, show y₀ * t * y₀⁻¹ * t⁻¹ = 1 by
         rw [mem_centralizer_iff.mp hS.start.mem_centralizer_szT₁ y₀ hy₀]; group, mul_one,
         show y₀ * (z * t * z⁻¹ * t⁻¹) = (z * t * z⁻¹ * t⁻¹) * y₀ from
           hL.muOne_T₁_comm hS hy₀ hσz, mul_inv_cancel_right]
@@ -157,7 +159,7 @@ theorem muOne_dichotomy (hμV : ¬ U₁ ≤ centralizer (V : Set G)) (hK : Finty
       exact eq_inv_of_mul_eq_one_right e2
     have hδ : ρ⁻¹ * (w * ρ * w⁻¹) = r ^ 2 := by
       have h5 : w * ρ * w⁻¹ = ρ * r ^ 2 := by
-        rw [← hzρ, ← hσw, hrz, SzC1.comm_t_mul, SzC1.comm_eq_sq_of_inv (hS.conf.inv r hrV),
+        rw [← hzρ, ← hσw, hrz, comm_t_mul, SzC1.comm_eq_sq_of_inv (hS.conf.inv r hrV),
           show r * (z * t * z⁻¹ * t⁻¹) * r⁻¹ = z * t * z⁻¹ * t⁻¹ by
             rw [hS.conf.comm r hrV _ hσz, mul_inv_cancel_right]]
       rw [h5, inv_mul_cancel_left]

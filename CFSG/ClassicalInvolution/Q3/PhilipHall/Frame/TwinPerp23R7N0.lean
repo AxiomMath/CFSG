@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R7Not9
 import CFSG.ClassicalInvolution.AschTight.Sec7L714F
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -23,7 +25,7 @@ variable {Y : Type} [Group Y] [Finite Y]
 theorem sq_eq_one_of_mem_closure {Q : Type} [Group Q] {X : Set Q}
     (hXc : ∀ x ∈ X, ∀ y ∈ X, x * y = y * x) (hX2 : ∀ x ∈ X, x * x = 1) :
     ∀ a ∈ Subgroup.closure X, a * a = 1 := by
-  have hcomm := F7I.closure_comm hXc
+  have hcomm := GH74.GLS.Stage2.Signalizer.Odd87.closure_comm hXc
   intro a ha
   induction ha using Subgroup.closure_induction with
   | mem x hx => exact hX2 x hx
@@ -174,7 +176,7 @@ theorem exists_zdata (C : Subgroup Y) (Pb : Subgroup (↥C ⧸ classicalInvoluti
     have := hPnorm h⁻¹ (C.inv_mem (hHC hh)) _ hp
     simpa [mul_assoc] using this
   obtain ⟨T, hT, hBT⟩ := IsSylow2In.exists_ge hB2 hBH
-  have hZP : IsSylow2In (T ⊓ P) P := Asc77.isSylow2In_inf_of_le_normalizer hT le_sup_left hHN
+  have hZP : IsSylow2In (T ⊓ P) P := Sec7.isSylow2In_inf_of_normal hT le_sup_left hHN
   set Z := T ⊓ P with hZdef
   have hT2 : IsPGroup 2 T := hT.2.1
   have hTC : T ≤ C := hT.1.trans hHC
@@ -183,7 +185,7 @@ theorem exists_zdata (C : Subgroup Y) (Pb : Subgroup (↥C ⧸ classicalInvoluti
     have hcl : Pu = Subgroup.closure ((Pb : Set _) ∪ {π u}) := by
       rw [hPudef, Subgroup.closure_union, Subgroup.closure_eq, Subgroup.zpowers_eq_closure]
     rw [hcl]
-    apply F7I.closure_comm
+    apply GH74.GLS.Stage2.Signalizer.Odd87.closure_comm
     rintro x (hx | hx) y (hy | hy)
     · exact hPc x hx y hy
     · rw [Set.mem_singleton_iff] at hy; rw [hy]; exact (huP x hx).symm
@@ -255,7 +257,7 @@ theorem exists_zdata (C : Subgroup Y) (Pb : Subgroup (↥C ⧸ classicalInvoluti
       rintro _ ⟨z, hz, rfl⟩
       exact hPnorm c hc z ((inf_le_right : Z ≤ P) hz)
     have hcZ2 : IsPGroup 2 (conjSub c Z) := hZ2.map _
-    obtain ⟨p, hp, hle⟩ := Asc77.exists_conj_of_isSylow2In hZP hcZ2 hcZ
+    obtain ⟨p, hp, hle⟩ := Sec7.exists_conj_le_of_isSylow2In hZP hcZ2 hcZ
     have hcard : Nat.card (conjSub p Z) ≤ Nat.card (conjSub c Z) := by
       rw [show Nat.card (conjSub p Z) = Nat.card Z from
           Subgroup.card_map_of_injective (MulAut.conj p).injective,
@@ -376,7 +378,7 @@ theorem p23E7ZEx_proved : P23E7ZEx n := by
         _ = 1 := by rw [heb2, mul_one, mul_inv_cancel]
   set Pb := Subgroup.closure Sb with hPbdef
   have hPn : Pb.Normal := F7N.normal_closure_of_conj hSinv
-  have hPc : ∀ a ∈ Pb, ∀ b ∈ Pb, a * b = b * a := F7I.closure_comm hScomm
+  have hPc : ∀ a ∈ Pb, ∀ b ∈ Pb, a * b = b * a := GH74.GLS.Stage2.Signalizer.Odd87.closure_comm hScomm
   have hP2 : ∀ a ∈ Pb, a * a = 1 := F7N.sq_eq_one_of_mem_closure hScomm hS2
   have hu' : (⟨u, huC⟩ : ↥C) = b₁ * b' := Subtype.ext hub.symm
   have huS : ∀ x ∈ Sb, x * π ⟨u, huC⟩ = π ⟨u, huC⟩ * x := by

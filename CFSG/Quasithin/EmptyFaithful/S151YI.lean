@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S151YH
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerOddAvg
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -11,26 +14,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Assembly.LowTwoRank
 open scoped commutatorElement
 
 variable {G : Type} [Group G]
-
-theorem ya7_exists_orderOf_three [Finite G] {K : Subgroup G} (h : IsAltType K 3) :
-    ∃ b ∈ K, orderOf b = 3 := by
-  obtain ⟨α₃, hs, -⟩ := h
-  have hdvd := Subgroup.card_dvd_of_surjective hs
-  have hcard : Nat.card (alternatingGroup (Fin 3)) = 3 := by
-    rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-    decide
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨b₀, hb₀⟩ := exists_prime_orderOf_dvd_card' 3 (hcard ▸ hdvd)
-  exact ⟨(b₀ : G), b₀.2, by rw [Subgroup.orderOf_coe, hb₀]⟩
-
-theorem ya7_not_mem_of_orderOf_three {Q : Subgroup G} (hQ : IsPGroup 2 ↥Q) {y : G} (hy : y ∈ Q)
-    (h3 : orderOf y = 3) : False := by
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.mp hQ) ⟨y, hy⟩
-  rw [Subgroup.orderOf_mk, h3] at hk
-  have h1 : 3 ∣ 2 ^ k := hk ▸ dvd_refl 3
-  have h2 := (Nat.prime_dvd_prime_iff_eq Nat.prime_three Nat.prime_two).mp
-    (Nat.prime_three.dvd_of_dvd_pow h1)
-  omega
 
 theorem ya7_coe_sub_perm (σ : Equiv.Perm (Fin 7)) (ζ : ↥(evenWeight 7)) :
     ((ζ - permWeight 7 σ ζ : ↥(evenWeight 7)) : Fin 7 → ZMod 2) = ya7Sub σ (ζ : Fin 7 → ZMod 2) := rfl
@@ -44,17 +27,17 @@ theorem ya7_rank3_le_card [Finite G] {U : Subgroup G} {x : G}
       Nat.card ↥⁅⁅⁅U, Subgroup.zpowers x⁆, Subgroup.zpowers x⁆, Subgroup.zpowers x⁆ := by
   have hPN : Subgroup.zpowers x ≤ Subgroup.normalizer (U : Set G) := Subgroup.zpowers_le.mpr hxU
   have hW₁U : ⁅U, Subgroup.zpowers x⁆ ≤ U :=
-    CFSG.QuasithinUnique.Setup.Layer.commutator_le_left hPN
+    comm_le_of_le_normalizer hPN
   have hPW₁ : Subgroup.zpowers x ≤ Subgroup.normalizer ((⁅U, Subgroup.zpowers x⁆ : Subgroup G) : Set G) :=
-    CFSG.QuasithinUnique.Setup.Layer.le_normalizer_commutator hPN
+    AGLEmbedding.le_normalizer_commutator_of_le_normalizer hPN
   have hW₂W₁ : ⁅⁅U, Subgroup.zpowers x⁆, Subgroup.zpowers x⁆ ≤ ⁅U, Subgroup.zpowers x⁆ :=
-    CFSG.QuasithinUnique.Setup.Layer.commutator_le_left hPW₁
+    comm_le_of_le_normalizer hPW₁
   have hPW₂ : Subgroup.zpowers x ≤
       Subgroup.normalizer ((⁅⁅U, Subgroup.zpowers x⁆, Subgroup.zpowers x⁆ : Subgroup G) : Set G) :=
-    CFSG.QuasithinUnique.Setup.Layer.le_normalizer_commutator hPW₁
+    AGLEmbedding.le_normalizer_commutator_of_le_normalizer hPW₁
   have hW₃W₂ : ⁅⁅⁅U, Subgroup.zpowers x⁆, Subgroup.zpowers x⁆, Subgroup.zpowers x⁆ ≤
       ⁅⁅U, Subgroup.zpowers x⁆, Subgroup.zpowers x⁆ :=
-    CFSG.QuasithinUnique.Setup.Layer.commutator_le_left hPW₂
+    comm_le_of_le_normalizer hPW₂
   have hW₃U : ⁅⁅⁅U, Subgroup.zpowers x⁆, Subgroup.zpowers x⁆, Subgroup.zpowers x⁆ ≤ U :=
     hW₃W₂.trans (hW₂W₁.trans hW₁U)
   have hstep : ∀ a : ↥U, ∃ b : ↥U, (b : G) = ⁅(a : G), x⁆ ∧
@@ -102,7 +85,7 @@ theorem ya7_rank3_le_card_block [Finite G] {L : Subgroup G} {α : ↥L →* alte
       Nat.card ↥⁅⁅⁅blockU L, Subgroup.zpowers x⁆, Subgroup.zpowers x⁆, Subgroup.zpowers x⁆ := by
   obtain ⟨γ, hγs, hγe⟩ := ya7_gamma hα
   have hUn : L ≤ Subgroup.normalizer ((blockU L : Subgroup G) : Set G) :=
-    CFSG.QuasithinUnique.Setup.Layer.le_normalizer_commutator
+    AGLEmbedding.le_normalizer_commutator_of_le_normalizer
       (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 L)
   exact ya7_rank3_le_card (hUn hxL) hγs (fun u v huv => hγe ⟨x, hxL⟩ u v huv)
 
@@ -117,13 +100,13 @@ theorem ya7_commutator_card_le [Finite G] {U Kt : Subgroup G} {x : G} (hUp : IsP
   set W₁ : Subgroup G := ⁅U, P⁆ with hW₁def
   set W₂ : Subgroup G := ⁅W₁, P⁆ with hW₂def
   set W₃ : Subgroup G := ⁅W₂, P⁆ with hW₃def
-  have hW₁U : W₁ ≤ U := CFSG.QuasithinUnique.Setup.Layer.commutator_le_left hPN
+  have hW₁U : W₁ ≤ U := comm_le_of_le_normalizer hPN
   have hPW₁ : P ≤ Subgroup.normalizer (W₁ : Set G) :=
-    CFSG.QuasithinUnique.Setup.Layer.le_normalizer_commutator hPN
-  have hW₂W₁ : W₂ ≤ W₁ := CFSG.QuasithinUnique.Setup.Layer.commutator_le_left hPW₁
+    AGLEmbedding.le_normalizer_commutator_of_le_normalizer hPN
+  have hW₂W₁ : W₂ ≤ W₁ := comm_le_of_le_normalizer hPW₁
   have hPW₂ : P ≤ Subgroup.normalizer (W₂ : Set G) :=
-    CFSG.QuasithinUnique.Setup.Layer.le_normalizer_commutator hPW₁
-  have hW₃W₂ : W₃ ≤ W₂ := CFSG.QuasithinUnique.Setup.Layer.commutator_le_left hPW₂
+    AGLEmbedding.le_normalizer_commutator_of_le_normalizer hPW₁
+  have hW₃W₂ : W₃ ≤ W₂ := comm_le_of_le_normalizer hPW₂
   have hW₂U : W₂ ≤ U := hW₂W₁.trans hW₁U
   have hN_le_Kt : ⁅U, Kt⁆ ≤ Kt := by
     refine Subgroup.commutator_le.2 fun u hu k hk => ?_
@@ -131,9 +114,9 @@ theorem ya7_commutator_card_le [Finite G] {U Kt : Subgroup G} {x : G} (hUp : IsP
     have e : ⁅u, k⁆ = (u * k * u⁻¹) * k⁻¹ := by rw [commutatorElement_def]
     rw [e]
     exact Kt.mul_mem h1 (Kt.inv_mem hk)
-  have hN_le_U : ⁅U, Kt⁆ ≤ U := CFSG.QuasithinUnique.Setup.Layer.commutator_le_left hKU
+  have hN_le_U : ⁅U, Kt⁆ ≤ U := comm_le_of_le_normalizer hKU
   have hN_norm : Kt ≤ Subgroup.normalizer ((⁅U, Kt⁆ : Subgroup G) : Set G) :=
-    CFSG.QuasithinUnique.Setup.Layer.le_normalizer_commutator hKU
+    AGLEmbedding.le_normalizer_commutator_of_le_normalizer hKU
   have hN_p : IsPGroup 2 ↥(⁅U, Kt⁆ : Subgroup G) := hUp.to_le hN_le_U
   have hN_O2 : ⁅U, Kt⁆ ≤ pCoreOf 2 Kt :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hN_le_Kt hN_norm hN_p
@@ -189,7 +172,7 @@ theorem Ya7Core.alpha_order_three [Finite G] (hc : Ya7Core L S α P) {y : G}
     rw [← map_pow, this, map_one]
   · intro h1
     have hR : y ∈ pCoreOf 2 L := (mem_pCoreOf_iff_ker hc.ker).mpr ⟨hyL, h1⟩
-    exact ya7_not_mem_of_orderOf_three (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L) hR hy3
+    exact false_of_orderOf_three_mem (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L) hR hy3
 
 theorem Ya7Core.eq_of_alpha_eq [Finite G] (hc : Ya7Core L S α P) {a b : G} (ha : a ∈ L) (hb : b ∈ L)
     (hab : a * b = b * a) (ha3 : a ^ 3 = 1) (hb3 : b ^ 3 = 1)
@@ -225,7 +208,7 @@ theorem ya7_module_contra [Finite G] (hc : Ya7Core L S α P) (hα : IsAltBlockTy
   have h16 := hrank _ hσQ hσ3 hσ1
   have hA := ya7_rank3_le_card_block hα hxL
   have hUn : L ≤ Subgroup.normalizer ((blockU L : Subgroup G) : Set G) :=
-    CFSG.QuasithinUnique.Setup.Layer.le_normalizer_commutator
+    AGLEmbedding.le_normalizer_commutator_of_le_normalizer
       (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 L)
   have hUp : IsPGroup 2 ↥(blockU L) :=
     (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L).to_le (ya7_blockU_le L)
@@ -250,7 +233,7 @@ theorem Ya7Core.not_C126Third [Finite G] (hc : Ya7Core L S α P) (hα : IsAltBlo
     calc K i ≤ ⨆ j, K j := le_iSup K i
       _ = twoResidual (ya7Pre L α P ⊔ S) := hres.symm
       _ ≤ ya7Pre L α P := hTR
-  have hx3 : ∀ i, ∃ y ∈ K i, orderOf y = 3 := fun i => ya7_exists_orderOf_three (hA3 i)
+  have hx3 : ∀ i, ∃ y ∈ K i, orderOf y = 3 := fun i => zb_exists_orderOf_three (hA3 i)
   have hr1 : r = 1 := by
     by_contra hne
     have hr2 : 2 ≤ r := by omega
@@ -297,7 +280,7 @@ theorem Ya7Core.not_C126Third [Finite G] (hc : Ya7Core L S α P) (hα : IsAltBlo
       have := commutatorElement_eq_one_iff_mul_comm.mp (Subgroup.mem_bot.mp h1)
       exact this.symm
     have hx₁O : x₁ ∈ pCoreOf 2 (K j0) := (hshort j0).2.1 ⟨hx₁K, hx₁C⟩
-    exact ya7_not_mem_of_orderOf_three (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 (K j0)) hx₁O hx₁3
+    exact false_of_orderOf_three_mem (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 (K j0)) hx₁O hx₁3
   subst hr1
   have hK0 : twoResidual (ya7Pre L α P ⊔ S) = K 0 := by
     rw [hres]

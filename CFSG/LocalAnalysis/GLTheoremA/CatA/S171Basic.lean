@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S171Defs
 public import CFSG.LocalAnalysis.GLTheoremA.S12.Common
 public import CFSG.LocalAnalysis.GLTheoremA.S3.ChevTools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.LocalAnalysis.GLTheoremA.Lemma44
+import CFSG.Shared.LocalAnalysis.StandardType.Marking
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -23,7 +27,7 @@ theorem rank_of_two_group (hB : IsElemAbelian p B) {T : Subgroup G} (hMax : MaxG
     (hT2 : IsPGroup 2 T) (hTc : T ≤ Subgroup.centralizer (L : Set G))
     (hBT : B ≤ Subgroup.normalizer (T : Set G)) : Rank p B L := by
   intro E hEL hE
-  have hC : IsElemAbelian p (B ⊓ Subgroup.centralizer (L : Set G)) := isElemAbelian_mono hB inf_le_left
+  have hC : IsElemAbelian p (B ⊓ Subgroup.centralizer (L : Set G)) := MovingAround.l1110_isElemAbelian_of_le hB inf_le_left
   have hcomm : ∀ a ∈ E, ∀ b ∈ B ⊓ Subgroup.centralizer (L : Set G), a * b = b * a := fun a ha b hb =>
     Subgroup.mem_centralizer_iff.1 hb.2 a (hEL ha)
   refine hMax _ T (IsElemAbelian.sup_of_commute hE hC hcomm) hT2 hT ?_
@@ -37,10 +41,10 @@ theorem B_norm_K (hB : IsElemAbelian p B) (hBL : B ≤ Subgroup.normalizer (L : 
   have hbcs : ∀ b ∈ B, b ∈ Subgroup.centralizer (D : Set G) := fun b hb => by
     rw [Subgroup.mem_centralizer_iff]
     intro d hd
-    exact isElemAbelian_commute hB (hpre.1 hd) hb
+    exact RankThreeUC.S15.tiPair_comm hB (hpre.1 hd) hb
   intro b hb
   rw [hpre.2.2.2.2.1]
-  exact S12.mem_normalizer_glaLayer' (S12.mem_normalizer_inf' (hBL hb)
+  exact S12.mem_normalizer_glaLayer' (WeakClosure81.seven_twelve_root_mem_normalizer_inf (hBL hb)
     (Subgroup.le_normalizer (hbcs b hb)))
 
 theorem exists_y (hp : p.Prime) (hx1 : x ≠ 1) (hpre : GLAStdSubPre p B x L D K) :
@@ -96,7 +100,7 @@ theorem dvd_of_faithful (i713 : CFSG.HardMathSupport.Solomon.Coordinator.I_7_13_
   have hna : ∃ a b : ↥Q ⧸ Subgroup.center ↥Q, a * b ≠ b * a :=
     CFSG.ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian ↥Q hQ
   have hcat : CFSG.Open.IsCatalogGroup (↥Q ⧸ Subgroup.center ↥Q) :=
-    CFSG.HardMathSupport.Solomon.LocalBalance.isCatalogGroup_center_quotient_of_isKGroup hKG hQ
+    I2611.isCatalogGroup_center_quotient' hKG hQ
   have h1 := i713 p hp hp2 (↥Q ⧸ Subgroup.center ↥Q) hs hna hcat hnd
   have : Group.IsPerfect ↥Q := ⟨hQ.1⟩
   let φ : ↥A →* MulAut (↥Q ⧸ Subgroup.center ↥Q) :=
@@ -130,7 +134,7 @@ theorem dvd_of_faithful (i713 : CFSG.HardMathSupport.Solomon.Coordinator.I_7_13_
   have hrange_el : IsElemAbelian p φ.range := by
     have := CFSG.Open.IsElemAbelian.map (CFSG.Open.IsElemAbelian.subgroupOf hA A) φ
     rwa [Subgroup.subgroupOf_self, ← MonoidHom.range_eq_map] at this
-  obtain ⟨e, he⟩ := exists_card_eq_pow_of_isElemAbelian hp hrange_el
+  obtain ⟨e, he⟩ := RankThreeUC.S15.two_le_pRank_centralizer_aux_card_pow hp hrange_el
   have he2 : 2 ≤ e := by
     rw [he] at hrange
     exact (Nat.pow_le_pow_iff_right hp.one_lt).1 hrange
@@ -150,8 +154,8 @@ theorem cent_of_cyc (hp : p.Prime) (hB : IsElemAbelian p B) (hx : x ∈ B) (hx1 
       sup_le (Subgroup.zpowers_le.2 hxc) (Subgroup.zpowers_le.2 hbc)
     have hSB : Subgroup.zpowers x ⊔ Subgroup.zpowers b ≤ B :=
       sup_le (Subgroup.zpowers_le.2 hx) (Subgroup.zpowers_le.2 hb)
-    have hSel : IsElemAbelian p (Subgroup.zpowers x ⊔ Subgroup.zpowers b) := isElemAbelian_mono hB hSB
-    have hcyc' := hcyc _ hle (isPGroup_of_isElemAbelian hSel)
+    have hSel : IsElemAbelian p (Subgroup.zpowers x ⊔ Subgroup.zpowers b) := MovingAround.l1110_isElemAbelian_of_le hB hSB
+    have hcyc' := hcyc _ hle (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hSel)
     have hcard := card_le_of_isCyclic_of_pow hp hcyc' (fun d hd => hB.2 d (hSB hd))
     exact mem_zpowers_of_card_sup_le hp (hB.2 x hx) hx1 hcard
   · intro hbx
@@ -171,7 +175,7 @@ theorem sstarMax_layer_eq' (hp : p.Prime) (hp2 : p ≠ 2) (h : IsSStarMax p B x 
   have hLc : GLAPComponent p (Subgroup.centralizer ({x} : Set G)) L := IsSStarMax.component h
   have hxp : x ^ p = 1 := (IsSStarMax.bmax h).1.2 x hxB
   have hxL : x ∈ centModSubgroup p L := by
-    refine centMod_iff.1 (centMod_of_mem_centralizer ?_)
+    refine centMod_iff.1 (Yardstones.Md0ec50421ce4.centMod_of_mem_centralizer ?_)
     rw [Subgroup.mem_centralizer_iff]
     intro l hl
     exact Subgroup.mem_centralizer_singleton_iff.1 (hLc.1 hl)
@@ -181,7 +185,7 @@ theorem sstarMax_layer_eq' (hp : p.Prime) (hp2 : p ≠ 2) (h : IsSStarMax p B x 
     · exact hJL ▸ le_rfl
     exfalso
     have hJCm : J ≤ centModSubgroup p L := le_centModSubgroup_of_ne hp hJ hLc hJL
-    obtain ⟨w, hwJ, hwp, k, hkJ, hkw⟩ := exists_pow_eq_one_noncomm_of_component hp hp2 hJ
+    obtain ⟨w, hwJ, hwp, k, hkJ, hkw⟩ := exists_pow_eq_one_noncomm hp hp2 hJ
     have hkx : Commute k x := Subgroup.mem_centralizer_singleton_iff.1 (hJ.1 hkJ)
     have hwx : w * x = x * w := Subgroup.mem_centralizer_singleton_iff.1 (hJ.1 hwJ)
     have hwnx : w ∉ Subgroup.zpowers x := by
@@ -193,7 +197,7 @@ theorem sstarMax_layer_eq' (hp : p.Prime) (hp2 : p ≠ 2) (h : IsSStarMax p B x 
       sup_le (Subgroup.zpowers_le.2 (hJCm hwJ)) (Subgroup.zpowers_le.2 hxL)
     have hcycS : IsCyclic (Subgroup.zpowers w ⊔ Subgroup.zpowers x : Subgroup G) :=
       IsSStarMax.cycMod h (Subgroup.zpowers w ⊔ Subgroup.zpowers x)
-        (fun g hg => centMod_iff.2 (hle hg)) (isPGroup_of_isElemAbelian hE)
+        (fun g hg => centMod_iff.2 (hle hg)) (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hE)
     have hdiv : Nat.card (Subgroup.zpowers w ⊔ Subgroup.zpowers x : Subgroup G) ≤ p :=
       card_le_of_isCyclic_of_pow hp hcycS (fun d hd => hE.2 d hd)
     rw [hcard] at hdiv
@@ -222,18 +226,13 @@ theorem cfg_of_sstarMax (hp : p.Prime) (hp2 : p ≠ 2) (h : IsSStarMax p B x L) 
     exact Subgroup.mem_centralizer_singleton_iff.1 ((IsSStarMax.component h).1 hl)
   refine cfg_mk hp hp2 (IsSStarMax.bmax h).1 h4 (IsSStarMax.essential h).1 (IsSStarMax.essential h).2.1
     (IsSStarMax.normalizes h) hq hchev hxc (fun S hS hSp => ?_) hid
-  exact IsSStarMax.cycMod h S (fun g hg => centMod_of_mem_centralizer (hS hg)) hSp
+  exact IsSStarMax.cycMod h S (fun g hg => Yardstones.Md0ec50421ce4.centMod_of_mem_centralizer (hS hg)) hSp
 
 theorem exists_T_of_sstarMax (hp : p.Prime) (hp2 : p ≠ 2) (h : IsSStarMax p B x L) :
     ∃ T : Subgroup G, T ≤ Subgroup.normalizer (L : Set G) ∧ T ≤ Subgroup.centralizer ({x} : Set G) ∧
       IsPGroup 2 T ∧ B ≤ Subgroup.normalizer (T : Set G) ∧ (⁅T, B⁆ : Subgroup G) ≠ ⊥ := by
   obtain ⟨-, -, T, hTC, hT2, hBT, hne, -⟩ := IsSStarMax.essential h
   exact ⟨T, (hTC.trans (cx_le_normalizer hp hp2 h)), hTC, hT2, hBT, hne⟩
-
-omit [Finite G] in
-theorem normalizer_of_innerDiagMarking (h : InnerDiagMarking B L) : B ≤ Subgroup.normalizer (L : Set G) := by
-  obtain ⟨-, -, -, R, _, I, F, θ, -, -, hB1⟩ := CFSG.StandardType.Canonical.largeEvenMarking_exists h
-  exact hB1.1
 
 omit [Finite G] in
 theorem innerDiagMarking_mono {A : Subgroup G} (h : InnerDiagMarking B L) (hAB : A ≤ B) :
@@ -248,7 +247,7 @@ theorem cfg_of_sStar (hS : GLASStar 3 B x L) (h4 : 3 ^ 4 ≤ Nat.card B) (hchev 
     rw [Subgroup.mem_centralizer_iff]
     intro l hl
     exact Subgroup.mem_centralizer_singleton_iff.1 (hcomp.1 hl)
-  exact cfg_mk Nat.prime_three (by norm_num) hBmax.1 h4 hxB hx1 (normalizer_of_innerDiagMarking hid) hcomp.2.2
+  exact cfg_mk Nat.prime_three (by norm_num) hBmax.1 h4 hxB hx1 (S11.le_normalizer_of_innerDiag hid) hcomp.2.2
     hchev hxc hcyc hid
 
 theorem ker_chevQuotHom_eq_center' (hp : p.Prime) {X : Subgroup G} (hL : GLAPComponent p X L)
@@ -314,7 +313,7 @@ theorem not_rank_of_big_elem (hcfg : Cfg G p B x L) {E : Subgroup G} (hEL : E �
   have hCN : C ≤ Subgroup.normalizer (E : Set G) := fun c hc =>
     Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.2 fun e he =>
       (Subgroup.mem_centralizer_iff.1 hc.2 e (hEL he)))
-  have h2 := card_sup_mul_card_inf_of_le_normalizer hCN
+  have h2 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hCN
   rw [card_cenB hcfg] at h2
   have h3 : Nat.card ↥(E ⊓ C) ≤ Nat.card ↥(E ⊓ Subgroup.centralizer (L : Set G)) :=
     Subgroup.card_le_of_le (inf_le_inf_left E inf_le_right)

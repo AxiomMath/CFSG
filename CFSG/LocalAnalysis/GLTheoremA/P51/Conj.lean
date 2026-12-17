@@ -4,6 +4,7 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.GLTheoremB.GammaStarConj
 public import CFSG.Yardstones.Md0ec50421ce4.Definitions
+import CFSG.Shared.LocalAnalysis.GLTheoremB.GammaStarConj
 
 public section
 
@@ -13,11 +14,6 @@ open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremB
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem nonempty_pQuot_gLBConj (p : ℕ) (g : G) (K : Subgroup G) :
-    Nonempty (PQuot p (GLBConj g K) ≃* PQuot p K) :=
-  ⟨(CFSG.LocalAnalysis.GLTheoremB.conjQuotEquiv p g K).symm⟩
 
 omit [Finite G] in
 theorem commutator_le_normalizer_of_forall {p : ℕ} {X J D Q : Subgroup G}
@@ -32,7 +28,7 @@ theorem commutator_le_normalizer_of_forall {p : ℕ} {X J D Q : Subgroup G}
     have h := glaPComponent_gLBConj hJ q
     rwa [hXq] at h
   have hDK : D ≤ Subgroup.normalizer (GLBConj q J : Set G) :=
-    hD (GLBConj q J) hK (nonempty_pQuot_gLBConj p q J)
+    hD (GLBConj q J) hK (S8.L84.pQuot_conj p q J)
   have hDJ : D ≤ Subgroup.normalizer (J : Set G) := hD J hJ ⟨MulEquiv.refl _⟩
   have hdJ : GLBConj d J = J := mem_normalizer_iff_gLBConj_eq.1 (hDJ hd)
   have hdK : GLBConj d⁻¹ (GLBConj q J) = GLBConj q J :=

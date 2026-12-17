@@ -70,7 +70,7 @@ theorem torusSignedEltSC_isom (hp : p.Prime) (hpq : p ∣ Nat.card K + 1) {V : T
   have hp2 : p ≠ 2 := ne_two_of_dvd_card_add_one hpq
   have : Fact p.Prime := ⟨hp⟩
   have : NeZero p := ⟨hp.ne_zero⟩
-  have hpK : (p : K) ≠ 0 := TableBSymp.natCast_ne_zero_of_charTwo hp hp2
+  have hpK : (p : K) ≠ 0 := natCast_ne_zero_of_odd hp hp2
   have hne : ¬ IsUnit (cyclotomic p K) := by
     rw [Polynomial.isUnit_iff_degree_eq_zero, degree_eq_natDegree (cyclotomic_ne_zero p _),
       natDegree_cyclotomic, Nat.totient_prime hp]

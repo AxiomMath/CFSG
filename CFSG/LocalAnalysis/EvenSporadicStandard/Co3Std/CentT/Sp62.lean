@@ -18,26 +18,6 @@ open CFSG.EvenSmallLie.Sp6
 open CFSG.ComponentClassification.M12Cover
 open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Sp0Aut
 
-private theorem fixedSubgroup_conj_eq_centralizer {G : Type*} [Group G] (a : G) :
-    fixedSubgroup (MulAut.conj a) = Subgroup.centralizer ({a} : Set G) := by
-  ext x
-  rw [Subgroup.mem_centralizer_singleton_iff]
-  change a * x * a⁻¹ = x ↔ x * a = a * x
-  constructor
-  · intro h
-    calc
-      x * a = (a * x * a⁻¹) * a := by rw [h]
-      _ = a * x := by group
-  · intro h
-    calc
-      a * x * a⁻¹ = (x * a) * a⁻¹ := by rw [← h]
-      _ = x := by group
-
-private theorem fixedSubgroup_one {G : Type*} [Group G] :
-    fixedSubgroup (1 : MulAut G) = ⊤ := by
-  ext x
-  simp [fixedSubgroup]
-
 @[expose] def IsSp62Cover (K : Type) [Group K] : Prop :=
   commutator K = ⊤ ∧ LieModel (K ⧸ center K) .PSp 3 2 1
 
@@ -193,7 +173,7 @@ theorem IsSp62Cover.two_pow_dvd_fixed {K : Type} [Group K] [Finite K] (h : IsSp6
   by_cases hg1 : gb = 1
   · have hfix : fixedSubgroup (centerQuotAut ζ) = ⊤ := by
       rw [hgb, hg1, map_one]
-      exact fixedSubgroup_one
+      exact Sporadic.ONOddCore.fixedSubgroup_one
     have hcard : Nat.card (fixedSubgroup (centerQuotAut ζ)) = Nat.card Q := by
       rw [hfix, Subgroup.card_top]
     exact dvd_trans (by rw [hcard]; exact hdvdQ) (card_fixed_centerQuotAut_dvd ζ)
@@ -202,7 +182,7 @@ theorem IsSp62Cover.two_pow_dvd_fixed {K : Type} [Group K] [Finite K] (h : IsSp6
     have hfix : fixedSubgroup (centerQuotAut ζ) =
         Subgroup.centralizer ({gb} : Set Q) := by
       rw [hgb]
-      exact fixedSubgroup_conj_eq_centralizer gb
+      exact ComponentClassification.AschbacherComponentInvolution.fixed_conjugation_eq_centralizer gb
     exact dvd_trans (by rw [hfix]; exact hdvdC) (card_fixed_centerQuotAut_dvd ζ)
 
 theorem IsSp62Cover.four_lt_fixed {K : Type} [Group K] [Finite K] (h : IsSp62Cover K)

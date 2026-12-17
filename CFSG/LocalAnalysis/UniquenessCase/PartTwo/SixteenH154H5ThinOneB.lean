@@ -5,6 +5,8 @@ public import CFSG.Open.StatedZModTwo
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.RootSp2
 public import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.SymmetricGroup
 public import CFSG.Quasithin.Background.A3FactsRank
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.LocalAnalysis.SectionRank.CentralLift
 
 public section
 
@@ -16,15 +18,6 @@ open Matrix
 
 variable {W : Type} [CommGroup W]
 
-private theorem s16h_nontrivial_of_isQuasisimple {X : Type} [Group X]
-    (h : CFSG.Open.IsQuasisimple X) : Nontrivial X := by
-  have : Nontrivial (X ⧸ Subgroup.center X) := h.2.toNontrivial
-  exact (QuotientGroup.mk'_surjective (Subgroup.center X)).nontrivial
-
-private theorem s16h_isSolvable_of_mulEquiv {G H : Type} [Group G] [Group H] (e : G ≃* H)
-    [Group.IsSolvable H] : Group.IsSolvable G :=
-  Group.isSolvable_of_surjective (f := e.symm.toMonoidHom) e.symm.surjective
-
 private theorem s16h_H5_false_of_oddRankTwo [Finite W] {A L : Subgroup (MulAut W)}
     {t : MulAut W} (hc : s16h_H5Cfg A L t) (h : CFSG.Quasithin.A3Facts.OddRankTwo ↥L) :
     False := by
@@ -34,13 +27,13 @@ private theorem s16h_H5_false_of_oddRankTwo [Finite W] {A L : Subgroup (MulAut W
     exact hc.thin q hq hq2
   omega
 
-private theorem s16h_H5_two_le_pRank_three_of_rotGL {ι : Type} [Fintype ι] [DecidableEq ι]
+public theorem s16h_H5_two_le_pRank_three_of_rotGL {ι : Type} [Fintype ι] [DecidableEq ι]
     {K : Type} [Field K] [Finite K] {H : Subgroup (GL ι K)} {e : Fin 2 ⊕ Fin 2 → ι}
     (he : Function.Injective e) (hH : ∀ k, rotGL (e (.inl k)) (e (.inr k)) ∈ H) :
     2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup ↥H) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hne : ∀ a b : Fin 2 ⊕ Fin 2, a ≠ b → e a ≠ e b := fun _ _ h => he.ne h
-  refine CFSG.Quasithin.A3Facts.two_le_pRank_of_gens (x := ⟨_, hH 0⟩) (y := ⟨_, hH 1⟩) ?_ ?_
+  refine SectionRank.two_le_pRank_top_of_commute (x := ⟨_, hH 0⟩) (y := ⟨_, hH 1⟩) ?_ ?_
     ?_ ?_ ?_
   · exact Subtype.ext (rotGL_pow_three _ _)
   · exact Subtype.ext (rotGL_pow_three _ _)
@@ -76,15 +69,6 @@ private theorem s16h_subsingleton_statedSp_zero (K : Type) [Field K] :
   have : IsEmpty (Fin 0 ⊕ Fin 0) := inferInstance
   have : Subsingleton (GL (Fin 0 ⊕ Fin 0) K) := inferInstance
   exact ⟨fun a b => Subtype.ext (Subsingleton.elim (a : GL (Fin 0 ⊕ Fin 0) K) b)⟩
-
-private theorem s16h_subsingleton_statedSL_le_one {n : ℕ} (hn : n ≤ 1) (K : Type) [Field K] :
-    Subsingleton ↥(StatedSL n K) := by
-  have : Subsingleton (Fin n) := ⟨fun a b => Fin.ext (by have := a.isLt; have := b.isLt; omega)⟩
-  rw [CFSG.Open.StatedAPI.statedSL_eq_range_toGL]
-  refine ⟨fun a b => ?_⟩
-  obtain ⟨x, hx⟩ := MonoidHom.mem_range.mp a.2
-  obtain ⟨y, hy⟩ := MonoidHom.mem_range.mp b.2
-  exact Subtype.ext (by rw [← hx, ← hy, Subsingleton.elim x y])
 
 private theorem s16h_isSolvable_GL_two_of_card_two {K : Type} [Field K] (hK : Nat.card K = 2) :
     Group.IsSolvable (GL (Fin 2) K) := by
@@ -141,7 +125,7 @@ theorem s16h_H5_oddRankTwo_statedSL_three {a : ℕ} (ha : 2 ≤ a) {K : Type} [F
   let y : ↥(StatedSL 3 K) :=
     ⟨torusDiag (torusVec ω 1 2), torusDiag_mem_SL (prod_torusVec ω 1 2)⟩
   refine ⟨q, hq, hq2, ?_⟩
-  refine CFSG.Quasithin.A3Facts.two_le_pRank_of_gens (x := x) (y := y) ?_ ?_ ?_ ?_ ?_
+  refine SectionRank.two_le_pRank_top_of_commute (x := x) (y := y) ?_ ?_ ?_ ?_ ?_
   · apply Subtype.ext
     rw [SubgroupClass.coe_pow, OneMemClass.coe_one, ← map_pow, torusVec_pow, ← hω,
       pow_orderOf_eq_one, torusVec_one, map_one]
@@ -203,7 +187,7 @@ theorem s16h_H5_not_quasisimple_of_isSLn_two_one [Finite W] {A L : Subgroup (Mul
     (MulEquiv.subgroupCongr htop).trans Subgroup.topEquiv
   have : Group.IsSolvable ↥(StatedSL 2 K) :=
     Group.isSolvable_of_surjective (f := e2.symm.toMonoidHom) e2.symm.surjective
-  have : Group.IsSolvable ↥L := s16h_isSolvable_of_mulEquiv e
+  have : Group.IsSolvable ↥L := isSolvable_of_mulEquiv_lifted e
   exact (Group.IsPerfect.not_isSolvable ↥L) inferInstance
 
 theorem s16h_H5_isSpn_class [Finite W] {A L : Subgroup (MulAut W)} {t : MulAut W}
@@ -234,7 +218,7 @@ theorem s16h_H5_isSpn_class [Finite W] {A L : Subgroup (MulAut W)} {t : MulAut W
         have : Group.IsPerfect ↥L := ⟨hc.comp.2.2.1⟩
         have : Group.IsSolvable ↥(StatedSp (2 / 2) K) :=
           s16h_isSolvable_statedSp_one_of_card_two (by rw [hKcard]; norm_num)
-        have : Group.IsSolvable ↥L := s16h_isSolvable_of_mulEquiv e
+        have : Group.IsSolvable ↥L := isSolvable_of_mulEquiv_lifted e
         exact (Group.IsPerfect.not_isSolvable ↥L) inferInstance
       · exact Or.inl ⟨rfl, rfl⟩
       · exact Or.inr ⟨rfl, rfl⟩
@@ -250,7 +234,7 @@ theorem s16h_H5_not_quasisimple_of_isAlt_le_four [Finite W] {A L : Subgroup (Mul
   have : Group.IsPerfect ↥L := ⟨hc.comp.2.2.1⟩
   have : Group.IsSolvable (alternatingGroup (Fin n)) :=
     alternatingGroup.isSolvable (by rwa [Nat.card_fin])
-  have : Group.IsSolvable ↥L := s16h_isSolvable_of_mulEquiv e
+  have : Group.IsSolvable ↥L := isSolvable_of_mulEquiv_lifted e
   exact (Group.IsPerfect.not_isSolvable ↥L) inferInstance
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

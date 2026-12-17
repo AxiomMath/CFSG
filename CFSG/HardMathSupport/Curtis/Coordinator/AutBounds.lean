@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
 import CFSG.LocalAnalysis.AGLEmbedding.BlockFactReductionsII
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -18,17 +19,6 @@ theorem le_sup_centralizer_of_isPGroup_of_not_dvd {L U : Subgroup Y} {p : ℕ} (
   obtain ⟨k, hk⟩ := hUp ⟨u, hu⟩
   exact CFSG.AGLEmbedding.mem_sup_centralizer_of_not_dvd_card_outer hp hOut (hU hu)
     (by simpa using congrArg Subtype.val hk)
-
-theorem inf_centralizer_subgroupOf_eq_center (L : Subgroup Y) :
-    (L ⊓ Subgroup.centralizer (L : Set Y)).subgroupOf L = Subgroup.center ↥L := by
-  ext x
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_center_iff]
-  constructor
-  · rintro ⟨-, hx⟩ g
-    exact Subtype.ext ((Subgroup.mem_centralizer_iff.mp hx) g g.2)
-  · intro hx
-    refine ⟨x.2, Subgroup.mem_centralizer_iff.mpr fun g hg => ?_⟩
-    exact congrArg Subtype.val (hx ⟨g, hg⟩)
 
 theorem relIndex_centralizer_dvd_card_center_quotient {L U : Subgroup Y}
     (hU : U ≤ Subgroup.normalizer (L : Set Y)) (hUL : U ≤ L ⊔ Subgroup.centralizer (L : Set Y)) :
@@ -50,7 +40,7 @@ theorem relIndex_centralizer_dvd_card_center_quotient {L U : Subgroup Y}
     rw [hUs, hLs]
     exact Dvd.intro _ (Subgroup.relIndex_mul_relIndex _ _ _ le_sup_right hle)
   refine hdvd.trans (dvd_of_eq ?_)
-  rw [Subgroup.relIndex, inf_centralizer_subgroupOf_eq_center, Subgroup.index]
+  rw [Subgroup.relIndex, inf_centralizer_self_subgroupOf, Subgroup.index]
 
 theorem relIndex_centralizer_le_of_le_sup [Finite Y] {L U : Subgroup Y} {p k : ℕ} (hp : p.Prime)
     (hU : U ≤ Subgroup.normalizer (L : Set Y)) (hUL : U ≤ L ⊔ Subgroup.centralizer (L : Set Y))

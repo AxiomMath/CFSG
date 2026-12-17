@@ -4,6 +4,7 @@ public import Certificates.Data.D4HexLineChar
 public import Certificates.Kernel.S63K.KChecks
 public import Certificates.Kernel.S63K.L4234
 public import CFSG.Certificates.Kernel.S63K.SortSound
+import CFSG.Init.Prelude
 
 public section
 
@@ -25,7 +26,7 @@ theorem klein : lineKleinOK (ElG ID.ZP 819) = true := by
   obtain ⟨p1, p2, p3⟩ := G4235.pts_parts l hl
   have h := MatL.allN_iff.1 KK.ch4239L l hl
   unfold KK.kleinAt at h
-  simp only [MatL.bAnd_eq, Bool.and_eq_true] at h
+  simp only [CFSG.KC.C690.gcBA, Bool.and_eq_true] at h
   rw [L4234.lnPt0, L4234.lnPt1, L4234.lnPt2, el (x := LTf (3 * l)) (by omega),
     el (x := LTf (3 * l + 1)) (by omega), el (x := LTf (3 * l + 2)) p3, mulR_unpackR,
     mulR_unpackR, beq_unpackR, beq_unpackR]
@@ -41,16 +42,16 @@ theorem kline : kleinLineOK (CkG ID.ZP LK.PAR LK.LAB 819) = true := by
   intro q hq
   have h := MatL.allN_iff.1 KK.ch4239Q q hq
   unfold KK.klAt at h
-  rcases rec_true h with ⟨h0, -⟩ | ⟨h0, h1⟩
+  rcases CFSG.bIf_cases h with ⟨h0, -⟩ | ⟨h0, h1⟩
   · obtain rfl : q = 0 := Nat.eq_of_beq_eq_true h0
     simp
   rw [el (x := 0) (by norm_num), el hq, mulR_unpackR, mulR_unpackR, beq_unpackR]
-  simp only [MatL.strictB_eq] at h1
-  rcases rec_true h1 with ⟨hb, h2⟩ | ⟨hb, -⟩
+  simp only [CFSG.KC.C690.gcSB] at h1
+  rcases CFSG.bIf_cases h1 with ⟨hb, h2⟩ | ⟨hb, -⟩
   · have hb' : Nat.beq (CFSG.KC.F2W.mulW 24 (ID.ZP 0) (ID.ZP q) % 2 ^ 576)
         (CFSG.KC.F2W.mulW 24 (ID.ZP q) (ID.ZP 0) % 2 ^ 576) = true := hb
     rw [hb']
-    rcases rec_true h2 with ⟨hm, -⟩ | ⟨-, h3⟩
+    rcases CFSG.bIf_cases h2 with ⟨hm, -⟩ | ⟨-, h3⟩
     · have hz := memS_zero I21111.zdist (Nat.eq_of_beq_eq_true hm)
       have hmem : memR (ElG ID.ZP 819) (lookup (mkIdx (ElG ID.ZP 819)))
           (unpackR 24 (CFSG.KC.F2W.mulW 24 (ID.ZP 0) (ID.ZP q))) = false := by
@@ -66,7 +67,7 @@ theorem kline : kleinLineOK (CkG ID.ZP LK.PAR LK.LAB 819) = true := by
         exact hz _ hk' he
       rw [hmem]
       simp
-    · simp only [MatL.bAnd_eq, Bool.and_eq_true, Nat.blt_eq] at h3
+    · simp only [CFSG.KC.C690.gcBA, Bool.and_eq_true, Nat.blt_eq] at h3
       obtain ⟨hr, hzr, hany⟩ := h3
       generalize ID.ZS (CFSG.KC.S63K.bsK ID.ZP ID.ZS
         (Nat.mod (CFSG.KC.F2W.mulW 24 (ID.ZP 0) (ID.ZP q)) (2 ^ 576)) 32 0 819) = r at hr hzr hany
@@ -88,7 +89,7 @@ theorem kline : kleinLineOK (CkG ID.ZP LK.PAR LK.LAB 819) = true := by
         rw [Nat.mul_zero, Nat.zero_add] at this
         exact this
       unfold KK.lineIs at hl
-      simp only [MatL.bAnd_eq, Bool.and_eq_true, Nat.beq_eq] at hl
+      simp only [CFSG.KC.C690.gcBA, Bool.and_eq_true, Nat.beq_eq] at hl
       simp only [Bool.or_eq_true]
       right
       refine List.any_eq_true.2 ⟨KK.pl0 k, List.mem_range.2 hlt, ?_⟩

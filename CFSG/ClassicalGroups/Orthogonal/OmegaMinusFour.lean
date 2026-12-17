@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartOne.KC.OrthogonalEvenMinusFourExtract
 public import CFSG.ClassicalGroups.Orthogonal.RootGroupCard
 public import CFSG.ClassicalGroups.Orthogonal.RootGroupChar
 public import CFSG.ClassicalGroups.Orthogonal.RootGroupNormalizer
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 

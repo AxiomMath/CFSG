@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.DefsModule
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection4.lemma_4_5_a
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -54,12 +55,6 @@ theorem s15_Three_two_le_pRank {H Q : Subgroup G} (hQH : Q ≤ H) (hQ : IsPGroup
     exact hQH y.2
   exact CFSG.SectionRank.le_pRank (p := 3) (by norm_num) hle hE' hcard'
 
-private theorem s15_Three_isCyclic_of_map {S : Type*} [Group S] {H : Subgroup S} {P : Subgroup H}
-    (hc : IsCyclic ↥(P.map H.subtype)) : IsCyclic ↥P :=
-  isCyclic_of_surjective
-    (Subgroup.equivMapOfInjective P H.subtype H.subtype_injective).symm.toMonoidHom
-    (Subgroup.equivMapOfInjective P H.subtype H.subtype_injective).symm.surjective
-
 theorem s15_Three_lift_sylow {S A : Type} [Group S] [Finite S] [Group A] (ρ : S →* A)
     {E : Subgroup A} (hE : E ≤ ρ.range) (hE3 : IsPGroup 3 E) (hnc : ¬ IsCyclic E) :
     ∃ Q : Subgroup S, IsPGroup 3 Q ∧ ¬ IsCyclic Q ∧ Q ≤ E.comap ρ := by
@@ -83,7 +78,7 @@ theorem s15_Three_lift_sylow {S A : Type} [Group S] [Finite S] [Group A] (ρ : S
     simpa using this
   refine ⟨(P : Subgroup ↥T).map T.subtype, P.isPGroup.map _, ?_, ?_⟩
   · intro hcyc
-    have hPc : IsCyclic (P : Subgroup ↥T) := s15_Three_isCyclic_of_map hcyc
+    have hPc : IsCyclic (P : Subgroup ↥T) := s16h_isCyclic_of_map_subtype hcyc
     have hsurj : Function.Surjective (f.domRestrict (P : Subgroup ↥T)) := by
       intro a
       have : a ∈ (P : Subgroup ↥T).map f := by rw [hPtop]; trivial
@@ -110,7 +105,7 @@ theorem s15_Three_lift_rank {M V₁ V Y : Subgroup G} (hV : IsElemAbelian 2 V) (
   obtain ⟨Q, hQ3, hQnc, hQE⟩ := s15_Three_lift_sylow ρ hrange hE3 hEnc
   have hQ3' : IsPGroup 3 (Q.map Y.subtype) := hQ3.map _
   have hQnc' : ¬ IsCyclic (Q.map Y.subtype) := fun hc =>
-    hQnc (s15_Three_isCyclic_of_map hc)
+    hQnc (s16h_isCyclic_of_map_subtype hc)
   have hle : Q.map Y.subtype ≤ M ⊓ centralizer ({v} : Set G) := by
     rintro x ⟨q, hq, rfl⟩
     refine ⟨hYM q.2, ?_⟩

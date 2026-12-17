@@ -5,6 +5,7 @@ public import CFSG.Quasithin.EmptyFaithful.SzN28S8Mod
 public import CFSG.Quasithin.EmptyFaithful.SzN28Split
 public import CFSG.Quasithin.EmptyFaithful.S143VSq
 public import CFSG.Quasithin.EmptyFaithful.S143WNo
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -17,10 +18,6 @@ open CFSG.Open CFSG.LieType.BorelTits CFSG.QuasithinUnique CFSG.Quasithin.G11 CF
 open scoped commutatorElement
 
 namespace SzN28
-
-theorem add_self_zmod_two {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] (v : V) : v + v = 0 := by
-  have h2 : (2 : ZMod 2) = 0 := by decide
-  rw [← two_smul (ZMod 2) v, h2, zero_smul]
 
 theorem exists_selfDual_equiv {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
     (B : LinearMap.BilinForm (ZMod 2) V) (hB : ∀ v, (∀ w, B v w = 0) → v = 0) :
@@ -106,7 +103,7 @@ theorem false_of_lt_s8
     have huw : (γ a₁ - a₁) + (γ b₁ - b₁) = 0 := by
       calc (γ a₁ - a₁) + (γ b₁ - b₁) = (γ a₁ + γ b₁) - (a₁ + b₁) := by abel
         _ = 0 := by rw [h4]; exact sub_self _
-    exact (eq_neg_of_add_eq_zero_left huw).trans (neg_eq_of_add_eq_zero_right (add_self_zmod_two _))
+    exact (eq_neg_of_add_eq_zero_left huw).trans (neg_eq_of_add_eq_zero_right (f2_add_self _))
   obtain ⟨y, hyH, hyX, w, hzgU, hcom⟩ :=
     exists_commutator_vec h hU hg D Tm haV haZ hperp hlt hzZ hz1 hzz hall
   set rh := S143V.rhoH h D with hrh
@@ -245,7 +242,7 @@ theorem false_of_lt_s8
       exact hu k)
     (fun δ hδ hδker => t.coh σK hσA hsA δ hδ hδker)
   have hker0 := ker_eq_bot_of_decomp Tm.ρ (Tm.phi h D) K hKn hsplit.1 hsplit.2 Y hYZ _ hv hgen
-  obtain ⟨-, u, huC, huN⟩ := IsConcreteLE.lt_iff_le_and_exists.mp hlt
+  obtain ⟨-, u, huC, huN⟩ := lt_iff_le_and_exists_mem_notMem.mp hlt
   have huU : u ∈ uOfL22 T M := huC.1
   have hu0 : Tm.phi h D (Tm.c ⟨u, huU⟩) = 0 := by
     rw [Tm.phi_c h D, D.π_eq_zero_iff huU]

@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.Sec20.OneSteps
 import CFSG.RankThree.PartTwo.Sec18.Item182
 public import CFSG.RankThree.PartTwo.Sec20.OneTools
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.GroupTheory.Fitting.CharacteristicP
+import CFSG.Shared.LieType.BorelTits.Basic_2
 
 public section
 
@@ -102,9 +105,9 @@ theorem mem_of_centralizes_quotient (h187 : Sec18.Item187) (hO2 : Step189O2)
   have hcO : Subgroup.zpowers c ≤ Subgroup.normalizer (O : Set G) :=
     (Subgroup.zpowers_le.mpr (hKM hcK)).trans hMO
   have hsyl : CFSG.ABGLocalTools.IsSylowOf 3 (Subgroup.zpowers c) (Subgroup.zpowers c ⊔ O) :=
-    isSylowOf_sup_of_coprime (isPGroup_zpowers_of_pow_three hc3) hO3 hcO
+    isSylowOf_sup_of_coprime (isPGroup_three_zpowers hc3) hO3 hcO
   have hqY : q ∈ Subgroup.normalizer ((Subgroup.zpowers c ⊔ O : Subgroup G) : Set G) := by
-    apply mem_normalizer_of_map_conj_le
+    apply Sec21.Item2113Proof.mem_normalizer_of_map_le
     rw [Subgroup.map_sup]
     refine sup_le ?_ ?_
     · rw [Subgroup.map_le_iff_le_comap, Subgroup.zpowers_le, Subgroup.mem_comap]
@@ -142,13 +145,13 @@ theorem sup_pCoreOf_eq_core (h321 : Sec3.Item321Split)
   have hT2 : IsPGroup 2 T := hT.sylow.isPGroup
   have hT1 : T ≠ ⊥ := by
     intro hbot
-    have := pCoreOf_le_of_isSylowOf hT.sylow
+    have := CGT.PushingUpLit.A78Sp4.pCoreOf_le_of_isSylowOf hT.sylow
     rw [hbot, le_bot_iff] at this
     exact pCoreOf_ne_bot_of_isMaximalTwoLocal hM this
   have hF : CFSG.generalizedFitting ↥(K ⊔ T) = CFSG.pCore 2 ↥(K ⊔ T) := by
     obtain ⟨P, hP, hP2, hMP⟩ := hM.1
     exact generalizedFitting_eq_of_pCoreOf_le hT.charTwoType ⟨P, hP, hP2, hMP⟩ hXM
-      ((pCoreOf_le_of_isSylowOf hT.sylow).trans le_sup_right)
+      ((CGT.PushingUpLit.A78Sp4.pCoreOf_le_of_isSylowOf hT.sylow).trans le_sup_right)
   have hKX : K ∈ oTwoComponentsIn (K ⊔ T) := by
     obtain ⟨-, ⟨-, hsn, -⟩⟩ := mem_oTwoComponentsIn_iff.mp hKC
     exact Sec18.mem_oTwoComponentsIn_of_le hKC le_sup_left
@@ -165,7 +168,7 @@ theorem sup_pCoreOf_eq_core (h321 : Sec3.Item321Split)
     rw [Sec3.thompsonOf, hbot, Subgroup.map_bot]
   · exfalso
     have : (CFSG.omegaOneCenter (⊤ : Subgroup T)).Characteristic :=
-      omegaOneCenter_top_characteristic
+      Sec18.Item181ThreeProof.omegaOneCenter_top_characteristic
     refine h2 (CFSG.omegaOneCenter (⊤ : Subgroup T)) this ?_ ?_
     · intro hbot
       apply omegaZOf_ne_bot hT2 hT1
@@ -178,7 +181,7 @@ theorem sup_pCoreOf_eq_core (h321 : Sec3.Item321Split)
         exact Subgroup.le_centralizer_iff.mp h1
       refine sup_le (hKZ.trans (Subgroup.centralizer_le_normalizer _)) ?_
       exact Subgroup.le_normalizer.trans
-        (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _)
+        (Holt.General.NoRelevant.normalizer_le_normalizer_map _)
   · exact hLQ
 
 theorem sup_pCoreOf_eq (h321 : Sec3.Item321Split) (h189 : Sec18.Item189)
@@ -189,31 +192,6 @@ theorem sup_pCoreOf_eq (h321 : Sec3.Item321Split) (h189 : Sec18.Item189)
       projSL 3 (GaloisField 2 n))) :
     kTwenty M c ⊔ CFSG.Open.pCoreOf 2 (kTwenty M c ⊔ T) = kTwenty M c ⊔ T :=
   sup_pCoreOf_eq_core h321 hT.toCtx20 (item189_case_one h189 hT h3).1 h2 h3
-
-theorem exists_isSylowOf_le_inf_core {M N : Subgroup G} {c : G}
-    (hO2K : CFSG.Open.pCoreOf 2 (kTwenty M c) ≤ N)
-    (hpar : Sec18.IsMaxParabolicRankTwo (((kTwenty M c ⊓ N).subgroupOf (kTwenty M c)).map
-        (QuotientGroup.mk' (CFSG.pCore 2 (kTwenty M c))))) :
-    ∃ S₀ : Subgroup G, S₀ ≤ kTwenty M c ⊓ N ∧
-      CFSG.ABGLocalTools.IsSylowOf 2 S₀ (kTwenty M c) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set K := kTwenty M c with hKdef
-  obtain ⟨-, S, hS⟩ := hpar
-  have hodd : ¬ 2 ∣ (((K ⊓ N).subgroupOf K).map (QuotientGroup.mk' (CFSG.pCore 2 K))).index := by
-    intro h
-    have hle : (S : Subgroup (K ⧸ CFSG.pCore 2 K)) ≤
-        ((K ⊓ N).subgroupOf K).map (QuotientGroup.mk' (CFSG.pCore 2 K)) :=
-      Subgroup.le_normalizer.trans hS
-    exact S.not_dvd_index (h.trans (Subgroup.index_dvd_of_le hle))
-  have hker : (QuotientGroup.mk' (CFSG.pCore 2 K)).ker ≤ (K ⊓ N).subgroupOf K := by
-    rw [QuotientGroup.ker_mk']
-    intro x hx
-    rw [Subgroup.mem_subgroupOf]
-    refine ⟨x.2, hO2K ?_⟩
-    exact ⟨x, hx, rfl⟩
-  rw [Subgroup.index_map_eq _ (QuotientGroup.mk'_surjective _) hker] at hodd
-  obtain ⟨S₀, hS₀⟩ := CFSG.ABGLocalTools.exists_isSylowOf 2 (K ⊓ N)
-  exact ⟨S₀, hS₀.le, isSylowOf_of_le_of_not_dvd hS₀ inf_le_left hodd⟩
 
 theorem exists_isSylowOf_le_inf (h187 : Sec18.Item187) {A M L N : Subgroup G} {c : G}
     {T : Subgroup G} (hT : Ctx20One G A M L N c T)
@@ -232,7 +210,7 @@ theorem step2054_of (h321 : Sec3.Item321Split) (h187 : Sec18.Item187) (h189 : Se
   have hKM : K ≤ M := kTwenty_le_of_hyp201 hT.toHyp201
   have hTM : T ≤ M := hT.sylow.le
   have hMK : M ≤ Subgroup.normalizer (K : Set G) := le_normalizer_normalClosureIn M c
-  have hQT : Q ≤ T := pCoreOf_le_of_isSylowOf (hT.sylow.of_le le_sup_right (sup_le hKM hTM))
+  have hQT : Q ≤ T := CGT.PushingUpLit.A78Sp4.pCoreOf_le_of_isSylowOf (hT.sylow.of_le le_sup_right (sup_le hKM hTM))
   have hXQ : K ⊔ T ≤ Subgroup.normalizer (Q : Set G) :=
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _
   have hQK : ∀ q ∈ Q, ∀ k ∈ K, q * k * q⁻¹ * k⁻¹ ∈ CFSG.Open.pCoreOf 2 K := by
@@ -240,7 +218,7 @@ theorem step2054_of (h321 : Sec3.Item321Split) (h187 : Sec18.Item187) (h189 : Se
       refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_right ?_
         ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _).to_le inf_le_left)
       intro k hk
-      exact mem_normalizer_inf_of_mem (hXQ (Subgroup.mem_sup_left hk))
+      exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hXQ (Subgroup.mem_sup_left hk))
         (Subgroup.le_normalizer hk)
     intro q hq k hk
     refine hle ⟨?_, ?_⟩
@@ -272,7 +250,7 @@ theorem step2054_of (h321 : Sec3.Item321Split) (h187 : Sec18.Item187) (h189 : Se
   obtain ⟨S₀, hS₀N, hS₀⟩ := exists_isSylowOf_le_inf h187 hT hpar
   have hTK : CFSG.ABGLocalTools.IsSylowOf 2 (T ⊓ K) K :=
     hT.sylow.inf_of_le_normalizer hKM hMK
-  obtain ⟨k, hk, hkS⟩ := Sec18.exists_map_conj_eq_of_isSylowOf hTK hS₀
+  obtain ⟨k, hk, hkS⟩ := Quasithin.SteinbergBS.isSylowOf_exists_map_conj hTK hS₀
   have hLQ := sup_pCoreOf_eq h321 h189 hT h2 h3
   have hTkN : T.map (MulAut.conj k).toMonoidHom ≤ N := by
     rintro _ ⟨t, ht, rfl⟩
@@ -312,7 +290,7 @@ theorem step2054_of (h321 : Sec3.Item321Split) (h187 : Sec18.Item187) (h189 : Se
       change x * c * x⁻¹ = c
       rw [Subgroup.mem_centralizer_singleton_iff.mp hx, mul_inv_cancel_right]
   obtain ⟨Sc, hSc⟩ := CFSG.ABGLocalTools.exists_isSylowOf 2 (M ⊓ Subgroup.centralizer {c})
-  obtain ⟨T', hT', hScT'⟩ := exists_isSylowOf_le hSc.isPGroup (hSc.le.trans hCc)
+  obtain ⟨T', hT', hScT'⟩ := LocalAnalysis.RankThreeTheoremC.GL83P3A6Off.exists_isSylowOf_of_le hSc.isPGroup (hSc.le.trans hCc)
   have hT'M : CFSG.ABGLocalTools.IsSylowOf 2 T' M := isSylowOf_of_le_of_not_dvd hT' inf_le_left hodd
   refine ⟨T', ⟨⟨hT.toHyp201, hT'M, ?_⟩, hT.one⟩, hT'.le.trans inf_le_right⟩
   have heq : T' ⊓ Subgroup.centralizer {c} = Sc :=

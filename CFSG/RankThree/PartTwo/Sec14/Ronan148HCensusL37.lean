@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec14.Ronan148HCensusCover
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.L37.Kit
 public import CFSG.RankThree.PartTwo.KFacts.KS12MovesSL
 public import CFSG.RankThree.PartTwo.Sec12.Item128BarProofStatements
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -375,7 +376,7 @@ theorem conj_mem_map_iff {H₀ : Type*} [Group H₀] (g c : H₀) (V : Subgroup 
   rw [Subgroup.mem_map_equiv, hV]
   have : (MulAut.conj g).symm h = g⁻¹ * h * g := by
     rw [MulAut.conj_symm_apply]
-  rw [this, conj_comm_iff, conj_sq_iff]
+  rw [this, fi24in_conj_comm_iff, conj_sq_iff]
 
 set_option maxRecDepth 100000 in
 theorem tSL7_cube' : tSL7 * (tSL7 * tSL7) = 1 := by decide +kernel

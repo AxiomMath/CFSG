@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergBXSymplecticCentralPro
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergBMFrattiniGeneratorBound
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticFourSylow
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixMaximalElementaryRadicals
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -20,12 +23,6 @@ namespace CenterFourSixtyFour
 open CFSG.Assembly.LowTwoRank CFSG.LocalAnalysis.ComponentInitial
   CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag
   CFSG.LocalAnalysis.ComponentInitial.SymplecticFour
-
-theorem le_of_two_pow_le_two_pow {k m : ℕ} (h : 2 ^ k ≤ 2 ^ m) : k ≤ m :=
-  (Nat.pow_le_pow_iff_right (by norm_num)).mp h
-
-theorem lt_of_two_pow_lt_two_pow {k m : ℕ} (h : 2 ^ k < 2 ^ m) : k < m :=
-  (Nat.pow_lt_pow_iff_right (by norm_num)).mp h
 
 theorem exists_mul_ne_unipotent : ∃ x y : unipotent 2 (ZMod 2), x * y ≠ y * x := by
   obtain ⟨-, -, hU, -, -, -, -, hcen, -⟩ :=
@@ -72,8 +69,8 @@ theorem card_frattini_quotient_le_eight {X : Type*} [Group X] [Finite X] (hX : I
   · obtain ⟨k, hk⟩ := (IsPGroup.iff_card).mp hX
     have hk4 : k = 4 := by
       rw [hk] at hX16 h8
-      have h1 : k ≤ 4 := le_of_two_pow_le_two_pow (m := 4) (by simpa using hX16)
-      have h2 : 3 < k := lt_of_two_pow_lt_two_pow (k := 3) (by simpa using (not_le.mp h8))
+      have h1 : k ≤ 4 := RankThree.PartTwo.Sec21.FF81.S36.pow_le_two_pow (n := 4) (by simpa using hX16)
+      have h2 : 3 < k := lt_of_two_pow_lt (k := 3) (by simpa using (not_le.mp h8))
       omega
     have hAeq : ι.range = S :=
       Subgroup.eq_of_le_of_card_ge hAS (by rw [hS16, ← hXA, hk, hk4]; norm_num)
@@ -112,7 +109,7 @@ theorem false_of_index_two_elementary {G : Type*} [Group G] [Finite G]
     (hKc : ∀ a ∈ K, ∀ b ∈ K, a * b = b * a) (hK2 : ∀ a ∈ K, a ^ 2 = 1) : False := by
   have hgK : g ∉ K := fun h => hg2 (hK2 g h)
   have hlt : K < K ⊔ zpowers g := lt_of_le_of_ne le_sup_left fun h =>
-    hgK (h ▸ mem_sup_right (mem_zpowers g))
+    hgK (h ▸ Subgroup.mem_sup_right (mem_zpowers g))
   have htop : K ⊔ zpowers g = ⊤ := by
     have h1 := Subgroup.card_lt_of_lt hlt
     have h2 := Subgroup.card_subgroup_dvd_card (K ⊔ zpowers g)
@@ -258,7 +255,7 @@ theorem center_four_order_sixty_four_extension_seven_generated {H : Type*} [Grou
     simp at hz2
   have hzle : zpowers z ≤ center Q := zpowers_le.mpr hzZ
   have hpair : ∀ x : Q, x ∈ zpowers z → x = 1 ∨ x = z := fun x hx =>
-    eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two hz2 hx
+    ProperTwoGeneratedCore.involution_zpowers_elements hz2 hx
   have hC : CommPairHyp Q z :=
     { mem_center := hzZ
       orderOf_eq := hz2
@@ -338,12 +335,12 @@ theorem center_four_order_sixty_four_extension_seven_generated {H : Type*} [Grou
         (QuotientGroup.kerLift_injective φP).comp (MulEquiv.injective _)
       have h8 := card_frattini_quotient_le_eight (hP.to_quotient N) ι hι
       rw [hdQ] at h8
-      exact le_of_two_pow_le_two_pow (m := 3) (by simpa using h8)
+      exact RankThree.PartTwo.Sec21.FF81.S36.pow_le_two_pow (n := 3) (by simpa using h8)
     by_cases hQP : Q ≤ P
     ·
       let zP : P := Subgroup.inclusion hQP z
       have hzD : zP ∈ D := by
-        apply mem_sup_right
+        apply Subgroup.mem_sup_right
         have h1 : Subgroup.inclusion hQP z ∈ (commutator Q).map (Subgroup.inclusion hQP) :=
           mem_map_of_mem _ (hcomm ▸ mem_zpowers z)
         rw [_root_.commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
@@ -373,10 +370,10 @@ theorem center_four_order_sixty_four_extension_seven_generated {H : Type*} [Grou
             rw [← hdN, ← hN64, ← hquot]
             exact Nat.mul_le_mul_left _ (Nat.le_of_dvd (Nat.card_pos) hD2)
           have h2 : 2 ^ dN ≤ 2 ^ 5 := by omega
-          exact le_of_two_pow_le_two_pow h2
+          exact RankThree.PartTwo.Sec21.FF81.S36.pow_le_two_pow h2
         refine ⟨dP, hdP, by omega, S, by omega, hSc⟩
       ·
-        obtain ⟨x, hxP, hxQ⟩ := IsConcreteLE.not_le_iff_exists.mp hPQ
+        obtain ⟨x, hxP, hxQ⟩ := not_le_iff_exists_mem_notMem.mp hPQ
         have hx := (hker x).not.mpr hxQ
         push Not at hx
         obtain ⟨q, hq⟩ := hx
@@ -385,14 +382,14 @@ theorem center_four_order_sixty_four_extension_seven_generated {H : Type*} [Grou
           simp only [cP, commutatorElement_def, Subgroup.coe_mul, Subgroup.coe_inv, inv_inv]
           group
         have hcD : cP ∈ D := by
-          apply mem_sup_right
+          apply Subgroup.mem_sup_right
           refine Subgroup.commutator_mem_commutator ?_ (mem_top _)
           rw [Subgroup.mem_subgroupOf]
           exact Q.inv_mem q.2
         have hcz : cP ∉ zpowers zP := by
           intro hc
           apply hq
-          rcases eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two hzP2 hc with h1 | h1
+          rcases ProperTwoGeneratedCore.involution_zpowers_elements hzP2 hc with h1 | h1
           · rw [← hcP, h1]
             exact one_mem _
           · rw [← hcP, h1]
@@ -408,7 +405,7 @@ theorem center_four_order_sixty_four_extension_seven_generated {H : Type*} [Grou
             rw [← hdN, ← hN64, ← hquot]
             exact Nat.mul_le_mul_left _ hD4
           have h2 : 2 ^ dN ≤ 2 ^ 4 := by omega
-          exact le_of_two_pow_le_two_pow h2
+          exact RankThree.PartTwo.Sec21.FF81.S36.pow_le_two_pow h2
         refine ⟨dP, hdP, by omega, S, by omega, hSc⟩
     ·
       have hKlt : Q ⊓ P < Q := lt_of_le_of_ne inf_le_left fun h => hQP (h ▸ inf_le_right)
@@ -433,8 +430,8 @@ theorem center_four_order_sixty_four_extension_seven_generated {H : Type*} [Grou
               obtain ⟨k, hk⟩ := (IsPGroup.iff_card).mp hNp
               rw [hk] at h16 ⊢
               have hN32' : 2 ^ k ≤ 2 ^ 5 := by rw [← hk, hNcard]; simpa using hK32
-              have h1 : k ≤ 5 := le_of_two_pow_le_two_pow hN32'
-              have h2 : 4 < k := lt_of_two_pow_lt_two_pow (k := 4)
+              have h1 : k ≤ 5 := RankThree.PartTwo.Sec21.FF81.S36.pow_le_two_pow hN32'
+              have h2 : 4 < k := lt_of_two_pow_lt (k := 4)
                 (by simpa using (not_le.mp h16))
               rw [show k = 5 by omega]
               norm_num
@@ -476,7 +473,7 @@ theorem center_four_order_sixty_four_extension_seven_generated {H : Type*} [Grou
               rw [← hN32, ← hquot]
               exact Nat.mul_le_mul_left _ hD2
             omega
-        exact le_of_two_pow_le_two_pow (m := 4) (by simpa using hNle)
+        exact RankThree.PartTwo.Sec21.FF81.S36.pow_le_two_pow (n := 4) (by simpa using hNle)
       refine ⟨dP, hdP, by omega, S, by omega, hSc⟩
   refine ⟨fun P hP => ?_, fun P hP N _ hEA => ?_⟩
   · obtain ⟨-, -, -, S, hS, hSc⟩ := hmain P hP

@@ -52,7 +52,7 @@ theorem exists_normOne_pow_eq (h : UnitaryFieldData p f F) {σ : F ≃+* F}
         rw [UnitaryFieldData.mem_ker_normUnits h]
         have h1 : h.norm (((Units.map σ.toRingHom.toMonoidHom (u : Fˣ) : Fˣ) : F)) =
             σ (h.norm ((u : Fˣ) : F)) :=
-          CFSG.LocalAnalysis.ComponentInitial.ProjectivePlane.unitary_norm_apply
+          norm_map_sigma
             h σ ((u : Fˣ) : F)
         rw [h1, (UnitaryFieldData.mem_ker_normUnits h).mp u.2, map_one]⟩
       map_one' := Subtype.ext (map_one _)

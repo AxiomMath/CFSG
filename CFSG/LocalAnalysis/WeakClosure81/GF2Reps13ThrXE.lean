@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13ThrXA
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13OneBA
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13OneBetaCA
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 

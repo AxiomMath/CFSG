@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSteinbergCorrection
 public import CFSG.LocalAnalysis.StandardType.GGOuterInvFieldTags
 public import CFSG.LocalAnalysis.StandardType.GGFieldOuterModel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -48,9 +49,9 @@ theorem ggOuterInvAt_of_none
   have hNorm := ggG1_conj_mem_of_steinberg hctx.range_eq hSt'
   have hRC := ggR_le_centralizer_ggG1 hctx.range_eq hNorm hR1
   have hrM : r ∈ ggM p B x L D J :=
-    (pCoreOf_le' 2 (ggM p B x L D J ⊓ Subgroup.centralizer {b}) hr).1
+    (LocalAnalysis.RankThreeUC.Section5.uc59_pCoreOf_le 2 (ggM p B x L D J ⊓ Subgroup.centralizer {b}) hr).1
   have hrb : r ∈ Subgroup.centralizer {b} :=
-    (pCoreOf_le' 2 (ggM p B x L D J ⊓ Subgroup.centralizer {b}) hr).2
+    (LocalAnalysis.RankThreeUC.Section5.uc59_pCoreOf_le 2 (ggM p B x L D J ⊓ Subgroup.centralizer {b}) hr).2
   have hrG₀ : r ∉ ggG0 p B x L D J := by
     intro h
     have hmem : r ∈ pCoreOf 2 (ggM p B x L D J ⊓ Subgroup.centralizer {b}) ⊓ ggG1 ψ :=
@@ -82,14 +83,6 @@ theorem ggOuterInvAt_of_none
         ∀ c ∈ Subgroup.normalizer (ψ.range : Set G), GGPsiInnerDiag (ggU t n f).D ψ c →
           ∃ φ ∈ I, ∀ u u', c * ψ u * c⁻¹ = ψ u' → φ (π u) = π u') ∧
       GGOuterInvNoneModel C I
-
-theorem ggOuterInv_conj_range_normal (C : Type*) [Group C] : (MulAut.conj : C →* MulAut C).range.Normal :=
-  ⟨by
-    rintro _ ⟨c, rfl⟩ φ
-    refine ⟨φ c, ?_⟩
-    ext x
-    simp only [MulAut.conj_apply, MulAut.mul_apply, map_mul, map_inv,
-      MulAut.apply_inv_self]⟩
 
 theorem ggOuterInv_mem_of_mul_self_mem_of_odd {K : Type*} [Group K] {H I : Subgroup K} [H.Normal]
     (hodd : Odd (H.relIndex I)) {g : K} (hg : g ∈ I) (hg2 : g * g ∈ H) : g ∈ H := by
@@ -135,18 +128,6 @@ theorem ggOuterInvModelEquiv_apply {U C G : Type*} [Group U] [Group C] [Group G]
     rfl
   simp only [ggOuterInvModelEquiv, MulEquiv.trans_apply, e]
   rfl
-
-theorem ggOuterInv_ker_eq_center_of_centralizer {U G : Type*} [Group U] [Group G] (ψ : U →* G)
-    (hker : ψ.ker ≤ Subgroup.center U) (hC : Subgroup.centralizer (ψ.range : Set G) = ⊥) :
-    ψ.ker = Subgroup.center U := by
-  refine le_antisymm hker fun z hz => ?_
-  rw [MonoidHom.mem_ker]
-  have hcent : ψ z ∈ Subgroup.centralizer (ψ.range : Set G) := by
-    rw [Subgroup.mem_centralizer_iff]
-    rintro _ ⟨y, rfl⟩
-    rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hz y]
-  rw [hC, Subgroup.mem_bot] at hcent
-  exact hcent
 
 theorem ggOuterInv_exists_modelHom
     {U C G : Type*} [Group U] [Group C] [Group G] {G₀ : Subgroup G}
@@ -311,7 +292,7 @@ theorem ggOuterInvNoneAt_of_modelData
     rw [this, map_one]
   have hαI : α ∉ I := by
     intro hαI
-    have := ggOuterInv_conj_range_normal C
+    have := normal_range_conj C
     obtain ⟨c, hc⟩ := ggOuterInv_mem_of_mul_self_mem_of_odd hodd hαI (by rw [hα2]; exact Subgroup.one_mem _)
     apply hrG₀
     have h1 : Φ ⟨r, hrN⟩ = Φ ⟨Θ c, Subgroup.le_normalizer (Θ c).2⟩ := by

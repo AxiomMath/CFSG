@@ -10,8 +10,7 @@ open Matrix CFSG Subgroup CFSG.Assembly.LowTwoRank Module
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
 open CFSG.ClassicalGroups.UnitaryFlag CFSG.LinearGroups
 open CFSG.ComponentClassification.Burgoyne.Proj
-open CFSG.ComponentClassification.Burgoyne.PSL (commutator_eq_self_of_isQuasisimple
-  mem_of_mem_oddCoreIn eq_scalar_of_commute_single)
+open CFSG.ComponentClassification.Burgoyne.PSL (mem_of_mem_oddCoreIn eq_scalar_of_commute_single)
 open scoped MatrixGroups
 
 variable {p f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData p f K) {m : ℕ}
@@ -105,7 +104,7 @@ theorem paired_oddCoreIn (hp2 : p ≠ 2) (h2 : (2 : K) ≠ 0) (hm : 2 ≤ m)
       (((D : GL (Fin (m + m)) K)⁻¹ : GL (Fin (m + m)) K) :
         Matrix (Fin (m + m)) (Fin (m + m)) K) =
       ((g : GL (Fin (m + m)) K) : Matrix (Fin (m + m)) (Fin (m + m)) K) := fun g hg =>
-    uSemilinear_eq_of_fix h (by omega) (commutator_eq_self_of_isQuasisimple hQ)
+    uSemilinear_eq_of_fix h (by omega) (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hQ)
       (fun g' hg' => commute_oddCoreIn_of_normal hinj hB (uLift h A₀ 1) hlift hQF hQn
         (isQuasisimple_map_conjProjH hinj hQ) hy hg') hg
   have h01 : (⟨0, by omega⟩ : Fin m) ≠ ⟨1, by omega⟩ := by simp

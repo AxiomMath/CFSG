@@ -3,7 +3,8 @@ module
 public import CFSG.LocalAnalysis.SectionRank.QTK.Insp443.CoverThree
 public import CFSG.RankThree.PartTwo.KFacts.K426McL
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SporGenArr
-public import Certificates.Certificate589302
+import Certificates.Kernel.Cover3.McLFacts
+public import Certificates.Data.McLCover3
 
 public section
 
@@ -45,7 +46,7 @@ theorem covM_dist (ha : mclCovSift (mclCovArr 1) = true) (hb : mclCovSift (mclCo
     (i j k l : Fin 3)
     (h : covM ha ^ (i : ℕ) * covM hb ^ (j : ℕ) = covM ha ^ (k : ℕ) * covM hb ^ (l : ℕ)) :
     i = k ∧ j = l := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, hd, -⟩ := Certificates.certificate589302
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, hd, -⟩ := CertificateChecks.KernelCover3.facts589302
   have hrep : ∀ u : ℕ, Rep 275 (mclCovProd u)
       ((covM ha : Equiv.Perm (Fin 275)) ^ (u % 3) * (covM hb : Equiv.Perm (Fin 275)) ^ (u / 3)) :=
     fun u => rep_pN (rep_covM ha) (rep_covM hb) (u % 3, u / 3)
@@ -73,7 +74,7 @@ theorem KConf.false_of_threeMcL
     (e : K ⧸ Subgroup.center K ≃* CFSG.Blueprint.NativeSporadic.Carrier .McL)
     (hZ : Nat.card (Subgroup.center K) = 3) : False := by
   obtain ⟨s0, s1, s2, s3, s4, hz2, hz1, ha3, hb3, hab, haz, hbz, -, hg1, hg2a, hg2b⟩ :=
-    Certificates.certificate589302
+    CertificateChecks.KernelCover3.facts589302
   set z := covM s0
   set a := covM s1
   set b := covM s2

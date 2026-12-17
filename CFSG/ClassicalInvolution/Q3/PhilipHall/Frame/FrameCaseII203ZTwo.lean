@@ -2,6 +2,10 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameCaseII203ZGlauber
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameCaseII203ZKey
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_4
 
 public section
 
@@ -70,7 +74,7 @@ theorem padicValNat_index_N203_le_one (d : Std20Frame K K' J S R R' W V z t) :
       QuotientGroup.mk (s := N203X K K' z) u = 1 ∨
         QuotientGroup.mk (s := N203X K K' z) u = QuotientGroup.mk (s := N203X K K' z) vX := by
     intro u hu
-    obtain ⟨a, ha, b, hb, hab⟩ := mem_sup_decomp_of_normalizes
+    obtain ⟨a, ha, b, hb, hab⟩ := mem_sup_of_normalizes
       (fun b' hb' a' ha' => conj_mem_N203 d (V_le_X203 d hb') ha') hu
     obtain ⟨k, rfl⟩ := hgen b hb
     have haX : a ∈ X203 K K' z := N203_le_X203 K K' z ha
@@ -81,7 +85,7 @@ theorem padicValNat_index_N203_le_one (d : Std20Frame K K' J S R R' W V z t) :
     have ha1 : QuotientGroup.mk (⟨a, haX⟩ : ↥(X203 K K' z)) = 1 :=
       (QuotientGroup.eq_one_iff _).mpr (Subgroup.mem_subgroupOf.mpr ha)
     rw [hu', QuotientGroup.mk_mul, ha1, one_mul, hvk', QuotientGroup.mk_zpow]
-    exact zpow_eq_one_or_self_203Z hz2 k
+    exact zpow_eq_one_or_eq hz2 k
   have Qlem : ∀ x : ↥(X203 K K' z),
       ((x⁻¹ * vX * x : ↥(X203 K K' z)) : G) ∈ N203 K K' z ⊔ ((S : Subgroup G) ⊓ X203 K K' z) →
       QuotientGroup.mk (s := N203X K K' z) (x⁻¹ * vX * x : ↥(X203 K K' z)) =

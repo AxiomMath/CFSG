@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch4Sec2NSBC41
 public import CFSG.Quasithin.Background.C48PfA
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Adapters.StatedClassicalSmallOrders
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -22,8 +25,8 @@ theorem c41Case4_of_conclusion {G : Type} [Group G] [Finite G] {T M L Mm I H K :
   have hLHcard : (Nat.card (ModO2 (perfectCore (L ⊓ H))) = 168 ∧ m = 3) ∨
       (Nat.card (ModO2 (perfectCore (L ⊓ H))) = 20160 ∧ m = 4) := by
     rcases hm with rfl | rfl
-    · exact Or.inl ⟨card_psl3_nsb41 hPSLLH, rfl⟩
-    · exact Or.inr ⟨F420.card_of_l42 hPSLLH, rfl⟩
+    · exact Or.inl ⟨SBc11.card_of_isPSL_three_two hPSLLH, rfl⟩
+    · exact Or.inr ⟨StatedAPI.card_of_statedClassicalModel_psl_four_two hPSLLH, rfl⟩
   rcases h41.2.2.2 with h1 | h2 | h3 | h4
   · exfalso
     obtain ⟨n, hn, hAlt, -⟩ := h1
@@ -34,9 +37,9 @@ theorem c41Case4_of_conclusion {G : Type} [Group G] [Finite G] {T M L Mm I H K :
         (QuotientGroup.quotientKerEquivOfSurjective α hα)
       exact Nat.card_congr e.toEquiv
     rcases hn with rfl | rfl
-    · rw [card_alt5_nsb41] at hcardA
+    · rw [card_alternatingGroup_fin_five] at hcardA
       rcases hLHcard with ⟨h, -⟩ | ⟨h, -⟩ <;> omega
-    · rw [C489.card_alt6] at hcardA
+    · rw [ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at hcardA
       rcases hLHcard with ⟨h, -⟩ | ⟨h, -⟩ <;> omega
   · exfalso
     obtain ⟨-, -, -, -, -, -, -, -, -, -, -, hpsl⟩ := h2

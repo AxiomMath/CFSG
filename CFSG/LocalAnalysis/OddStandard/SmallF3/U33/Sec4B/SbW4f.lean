@@ -61,7 +61,7 @@ theorem w4_normal_centE
   rw [← w4_cent_E hc]
   refine ⟨inf_le_left.trans (p0_O_le_M t tau x₁ x₂), fun g hg c hcc => ?_⟩
   obtain ⟨hcO, hcC⟩ := Subgroup.mem_inf.mp hcc
-  refine Subgroup.mem_inf.mpr ⟨(p0_normal_O t tau x₁ x₂).2 g hg c hcO, ?_⟩
+  refine Subgroup.mem_inf.mpr ⟨(L34.O_normal_M t tau x₁ x₂).2 g hg c hcO, ?_⟩
   rw [Subgroup.mem_centralizer_iff]
   intro e he
   have he' : g⁻¹ * e * g ∈ ctxE t x₁ x₂ := by
@@ -79,9 +79,9 @@ private theorem w4_lam_normalizes_Q (hc : W4Ctxa t L S x₁ x₂ lam rho tau) :
     rw [Subgroup.mem_normalizer_iff]
     intro h
     constructor
-    · intro hh; exact (p0_normal_O t tau x₁ x₂).2 lam hlamM h hh
+    · intro hh; exact (L34.O_normal_M t tau x₁ x₂).2 lam hlamM h hh
     · intro hh
-      have hh' := (p0_normal_O t tau x₁ x₂).2 lam⁻¹ (inv_mem hlamM) (lam * h * lam⁻¹) hh
+      have hh' := (L34.O_normal_M t tau x₁ x₂).2 lam⁻¹ (inv_mem hlamM) (lam * h * lam⁻¹) hh
       simpa [mul_assoc] using hh'
   have hOmap : (ctxO t tau x₁ x₂).map (MulAut.conj lam) = ctxO t tau x₁ x₂ :=
     Subgroup.mem_normalizer_iff_map_conj_eq.mp hlam_normO
@@ -100,7 +100,7 @@ theorem w4_Q_le_O (hc : W4Ctxa t L S x₁ x₂ lam rho tau) :
   have hg₂M : g₂ ∈ ctxM t tau x₁ x₂ := (Subgroup.zpowers_le.mpr hρM) hg₂
   rw [commutatorElement_def]
   have h1 : g₂ * g₁⁻¹ * g₂⁻¹ ∈ ctxO t tau x₁ x₂ :=
-    (p0_normal_O t tau x₁ x₂).2 g₂ hg₂M g₁⁻¹ (inv_mem hg₁)
+    (L34.O_normal_M t tau x₁ x₂).2 g₂ hg₂M g₁⁻¹ (inv_mem hg₁)
   have h2 : g₁ * (g₂ * g₁⁻¹ * g₂⁻¹) ∈ ctxO t tau x₁ x₂ := mul_mem hg₁ h1
   simpa [mul_assoc] using h2
 

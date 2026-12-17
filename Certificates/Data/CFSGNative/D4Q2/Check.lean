@@ -150,3 +150,19 @@ structure Tabs where
         !memC T.pts (T.frames[j']!) (u ^^^ smulC 3 v)
 
 end CFSG.ClassicalInvolution.PhanDn.D4Q2
+
+end
+
+namespace CFSG.KC.D4Q2K
+open CFSG.ClassicalInvolution.PhanDn.D4Q2
+
+public theorem el_pts (P : Array Nat) (F : Array (Array Nat)) : (mkTabs P F).pts = P := rfl
+
+end CFSG.KC.D4Q2K
+
+namespace CFSG.KC.D4Q2K
+open CFSG.ClassicalInvolution.PhanDn.D4Q2
+
+public theorem pf_cd_lt (v k : Nat) : cd v k < 4 := Nat.mod_lt _ (by decide)
+
+end CFSG.KC.D4Q2K

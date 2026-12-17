@@ -1,29 +1,14 @@
 module
 
 public import Mathlib.GroupTheory.SpecificGroups.Cyclic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
 namespace CFSG.RankThree.PartOne.K1214
 
 variable {p e r : ℕ}
-
-theorem card_torsion_zmod [Fact p.Prime] (he : 1 ≤ e) :
-    Nat.card {x : Multiplicative (ZMod (p ^ e)) // x ^ p = 1} = p := by
-  have : NeZero (p ^ e) := ⟨pow_ne_zero _ (Fact.out : p.Prime).ne_zero⟩
-  have : Fintype (Multiplicative (ZMod (p ^ e))) :=
-    Fintype.ofEquiv _ Multiplicative.ofAdd
-  have : Finite (Multiplicative (ZMod (p ^ e))) := Finite.of_fintype _
-  have h := IsCyclic.card_powMonoidHom_ker (G := Multiplicative (ZMod (p ^ e))) p
-  have hc : Nat.card (Multiplicative (ZMod (p ^ e))) = p ^ e := by
-    rw [Nat.card_congr Multiplicative.toAdd, Nat.card_eq_fintype_card]
-    exact ZMod.card _
-  rw [hc, Nat.gcd_eq_right (dvd_pow_self p (by omega : e ≠ 0))] at h
-  have h2 : Nat.card {x : Multiplicative (ZMod (p ^ e)) // x ^ p = 1} =
-      Nat.card (powMonoidHom p : Multiplicative (ZMod (p ^ e)) →* _).ker :=
-    Nat.card_congr (Equiv.subtypeEquivRight (fun x => by
-      rw [MonoidHom.mem_ker, powMonoidHom_apply]))
-  rw [h2, h]
 
 theorem card_torsion_pi [Fact p.Prime] (he : 1 ≤ e) :
     Nat.card {v : Fin r → Multiplicative (ZMod (p ^ e)) // v ^ p = 1} = p ^ r := by
@@ -39,14 +24,6 @@ theorem card_torsion_pi [Fact p.Prime] (he : 1 ≤ e) :
   rw [Nat.card_congr (h1.trans (Equiv.subtypePiEquivPi (p := fun _ x => x ^ p = 1)))]
   rw [Nat.card_pi, Finset.prod_const, Finset.card_univ, Fintype.card_fin,
     card_torsion_zmod he]
-
-theorem pow_card_eq_one (v : Fin r → Multiplicative (ZMod (p ^ e))) : v ^ (p ^ e) = 1 := by
-  funext i
-  show (v i) ^ (p ^ e) = 1
-  have : Multiplicative.toAdd (v i ^ (p ^ e)) = 0 := by
-    rw [toAdd_pow]
-    simp
-  exact Multiplicative.toAdd.injective (by simp)
 
 theorem exists_pow_ne_one [Fact p.Prime] (he : 1 ≤ e) (hr : 1 ≤ r) :
     ∃ v : Fin r → Multiplicative (ZMod (p ^ e)), v ^ (p ^ (e - 1)) ≠ 1 := by
@@ -68,7 +45,7 @@ theorem exists_pow_ne_one [Fact p.Prime] (he : 1 ≤ e) (hr : 1 ≤ r) :
 theorem exponent_pi_eq [Fact p.Prime] (he : 1 ≤ e) (hr : 1 ≤ r) :
     Monoid.exponent (Fin r → Multiplicative (ZMod (p ^ e))) = p ^ e := by
   have h1 : Monoid.exponent (Fin r → Multiplicative (ZMod (p ^ e))) ∣ p ^ e :=
-    Monoid.exponent_dvd_iff_forall_pow_eq_one.2 fun v => pow_card_eq_one v
+    Monoid.exponent_dvd_iff_forall_pow_eq_one.2 fun v => pow_pPow_eq_one_pi v
   obtain ⟨i, hi, hi'⟩ := (Nat.dvd_prime_pow (Fact.out : p.Prime)).1 h1
   by_cases hie : i = e
   · rw [hi', hie]

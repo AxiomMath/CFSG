@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch3Sec3NFa2Out
 public import CFSG.Quasithin.Vol2.Ch3Sec3NFa2Alpha
 public import CFSG.Quasithin.Vol2.Ch3Sec3NFa2Ext2
 public import CFSG.Quasithin.Background.MulAutTwo
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -134,11 +136,6 @@ variable {G : Type} [Group G] [Finite G]
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem lsrq_le_normalizer_L {L T : Subgroup G} (hTL : T ≤ Subgroup.normalizer (L : Set G)) :
-    L ⊔ T ≤ Subgroup.normalizer (L : Set G) :=
-  sup_le Subgroup.le_normalizer hTL
-
-omit [Finite G] in
 theorem lsrq_le_normalizer_O2 {L T : Subgroup G} (hTL : T ≤ Subgroup.normalizer (L : Set G)) :
     L ⊔ T ≤ Subgroup.normalizer (pCoreOf 2 L : Set G) :=
   sup_le (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 L)
@@ -161,7 +158,7 @@ theorem lsrq_le_normalizer_O2 {L T : Subgroup G} (hTL : T ≤ Subgroup.normalize
     refine ⟨Subgroup.inv_mem _ hc, fun x hx => ?_⟩
     have hy : c⁻¹ * x * c ∈ L := by
       have := (Subgroup.mem_normalizer_iff.mp
-        (Subgroup.inv_mem _ (lsrq_le_normalizer_L hTL hc)) x).mp hx
+        (Subgroup.inv_mem _ (sup_le_normalizer_L hTL hc)) x).mp hx
       simpa using this
     have e : c⁻¹ * x * c⁻¹⁻¹ * x⁻¹ = (c * (c⁻¹ * x * c) * c⁻¹ * (c⁻¹ * x * c)⁻¹)⁻¹ := by group
     rw [e]
@@ -193,7 +190,7 @@ theorem lsrq_actSub_inf_le {L T : Subgroup G} (hTL : T ≤ Subgroup.normalizer (
     exact h3.symm
   have h4 : α ⟨c, hcL⟩ = 1 := by
     have h := hcent
-    rw [MulAutTwo.center_SL_eq_bot (n := 4) (by norm_num), Subgroup.mem_bot] at h
+    rw [center_SL_eq_bot (n := 4) (by norm_num), Subgroup.mem_bot] at h
     exact h
   have h5 : (⟨c, hcL⟩ : ↥L) ∈ α.ker := MonoidHom.mem_ker.2 h4
   rw [hαk] at h5
@@ -205,7 +202,7 @@ theorem lsrq_actSub_conj_mem {L T : Subgroup G} (hTL : T ≤ Subgroup.normalizer
   obtain ⟨hcLT, hk⟩ := (lsrq_mem_actSub hTL).1 hc
   refine (lsrq_mem_actSub hTL).2 ⟨Subgroup.mul_mem _ (Subgroup.mul_mem _ hg hcLT) (Subgroup.inv_mem _ hg),
     fun x hx => ?_⟩
-  have hgL : g ∈ Subgroup.normalizer (L : Set G) := lsrq_le_normalizer_L hTL hg
+  have hgL : g ∈ Subgroup.normalizer (L : Set G) := sup_le_normalizer_L hTL hg
   have hx' : g⁻¹ * x * g ∈ L := by
     have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hgL) x).mp hx
     simpa using this
@@ -386,7 +383,7 @@ theorem leaf_LSRQ_of (h9 : Stmt3_3_9) (hGA : GriessAllModelsStatement) :
   have hT2 : IsPGroup 2 T := c.nf.hyp.sylow.1
   have hQN : L ⊔ T ≤ Subgroup.normalizer (pCoreOf 2 (L ⊔ T) : Set G) :=
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (L ⊔ T)
-  have hLN : L ⊔ T ≤ Subgroup.normalizer (L : Set G) := lsrq_le_normalizer_L hTL
+  have hLN : L ⊔ T ≤ Subgroup.normalizer (L : Set G) := sup_le_normalizer_L hTL
   have hLQN : L ⊔ T ≤ Subgroup.normalizer ((L ⊔ pCoreOf 2 (L ⊔ T) : Subgroup G) : Set G) := by
     intro g hg
     refine Subgroup.mem_normalizer_iff_map_conj_eq.2 ?_

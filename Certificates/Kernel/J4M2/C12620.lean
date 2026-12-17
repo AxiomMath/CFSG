@@ -102,9 +102,6 @@ theorem ls_ok : lsOK () = true := by
   · rw [eqRows_of (pow_enc hK (mul_enc hK hA hB) 7) cMat_encK]
     exact h5
 
-open CFSG.AGLEmbeddingD2.Wilson.NormalizerAction in
-theorem c12620 : lsOK () = true := ls_ok
-
 end CertificateChecks.KernelJ4M2
 
 end

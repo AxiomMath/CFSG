@@ -4,6 +4,10 @@ public import CFSG.Quasithin.Background.Harris.AutBorel.U3Core
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67U3Coord
 public import CFSG.Quasithin.Vol2.Ch12Sec6P31WXBT
 public import CFSG.Quasithin.Vol2.Ch12Sec6P31WXCS
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -98,13 +102,7 @@ theorem u3_cyc_E (h : UnitaryFieldData 2 n K) :
 theorem u3_isSylow_E (h : UnitaryFieldData 2 n K) : IsSylowTwoOf (hypUnitriangular h 1 1) ⊤ := by
   obtain ⟨-, ⟨P, hP⟩, -⟩ := unitary_order_and_Sylow h (r := 1) (ε := 1) le_rfl le_rfl
   rw [← hP]
-  exact isSylowTwoOf_top_of_sylow P
-
-theorem u3_isSylow_P (h : UnitaryFieldData 2 n K) :
-    IsSylowTwoOf (hypProjUnitriangular h 1 1) ⊤ := by
-  obtain ⟨-, -, -, -, ⟨P, hP⟩, -⟩ := unitary_order_and_Sylow h (r := 1) (ε := 1) le_rfl le_rfl
-  rw [← hP]
-  exact isSylowTwoOf_top_of_sylow P
+  exact L32A.C.SkPf.isSylowTwoOf_sylow P
 
 theorem u3_coatom_E (h : UnitaryFieldData 2 n K) :
     IsCoatom (Subgroup.normalizer (hypUnitriangular h 1 1 : Set (hypSU h 1 1))) := by
@@ -218,24 +216,6 @@ theorem u3_core (h : UnitaryFieldData 2 n K) {σ : K ≃+* K} {j : ℕ}
   simpa [mul_assoc] using this
 
 
-theorem u3_ringEquiv_pow [Finite K] [CharP K 2] (σ : K ≃+* K) :
-    ∃ j : ℕ, ∀ x : K, σ x = x ^ 2 ^ j := by
-  let _ : Algebra (ZMod 2) K := ZMod.algebra K 2
-  have _ : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hcomm : ∀ x : ZMod 2, σ (algebraMap (ZMod 2) K x) = algebraMap (ZMod 2) K x := fun x =>
-    DFunLike.congr_fun (RingHom.ext_zmod ((σ : K →+* K).comp (algebraMap (ZMod 2) K))
-      (algebraMap (ZMod 2) K)) x
-  let f : K ≃ₐ[ZMod 2] K := AlgEquiv.ofRingEquiv hcomm
-  obtain ⟨n, hn⟩ := (FiniteField.bijective_frobeniusAlgEquivOfAlgebraic_pow (ZMod 2) K).2 f
-  refine ⟨n, fun x => ?_⟩
-  have h1 : ((FiniteField.frobeniusAlgEquivOfAlgebraic (ZMod 2) K) ^ (n : ℕ)) x = f x :=
-    DFunLike.congr_fun hn x
-  have h2 : ((FiniteField.frobeniusAlgEquivOfAlgebraic (ZMod 2) K) ^ (n : ℕ)) x =
-      x ^ 2 ^ (n : ℕ) := by
-    rw [AlgEquiv.coe_pow, FiniteField.coe_frobeniusAlgEquivOfAlgebraic_iterate]
-    simp [ZMod.card]
-  exact (h2.symm.trans h1).symm
-
 open CFSG.ShultStronglyClosedTI.UnitaryAutomorphism CFSG.Quasithin.Background.Harris.AutBorel in
 theorem u3_aut_data (h : UnitaryFieldData 2 n K) (hn : 2 ≤ n) (α : MulAut (hypPSU h 1 1))
     (hα : (hypProjUnitriangular h 1 1).map α.toMonoidHom = hypProjUnitriangular h 1 1) :
@@ -267,20 +247,9 @@ theorem u3_aut_data (h : UnitaryFieldData 2 n K) (hn : 2 ≤ n) (α : MulAut (hy
     rcases h1 with h1 | h1
     · exact absurd h1 (by simpa using hc0)
     · exact h1
-  obtain ⟨j, hj⟩ := u3_ringEquiv_pow σ
+  obtain ⟨j, hj⟩ := exists_frob_pow σ
   exact ⟨σ, j, B, hj, CFSG.GH74.GLS.Stage2.Bender.Thm1.u3_blockTriangular_of_hyp3 hwe hfe hfw, hα'⟩
 
-
-theorem mem_center_iff_of_mulEquiv' {G H : Type*} [Group G] [Group H] (e : G ≃* H) (g : G) :
-    g ∈ Subgroup.center G ↔ e g ∈ Subgroup.center H := by
-  simp only [Subgroup.mem_center_iff]
-  constructor
-  · intro hg k
-    have := congrArg e (hg (e.symm k))
-    simpa using this
-  · intro hg k
-    apply e.injective
-    simpa using hg (e k)
 
 theorem u3_hypScalars_eq_center (h : UnitaryFieldData 2 n K) (hn : 2 ≤ n) :
     hypScalars h 1 1 = Subgroup.center (hypSU h 1 1) := by
@@ -298,7 +267,7 @@ theorem u3_hypScalars_eq_center (h : UnitaryFieldData 2 n K) (hn : 2 ≤ n) :
   obtain ⟨R, hR⟩ := exists_isHypTransport (r := 1) (ε := 1) h
   let e : hypSU h 1 1 ≃* ↥(StatedSU 3 (2 ^ n) K) := hypTransport h hR
   ext z
-  rw [mem_hypScalars_iff_transport hR z, mem_center_iff_of_mulEquiv' e z]
+  rw [mem_hypScalars_iff_transport hR z, mem_center_equiv_iff e z]
   have hiff : e z ∈ unitaryScalars h 3 ↔ e z ∈ Subgroup.center (StatedSU 3 (2 ^ n) K) := by
     rw [hZ]
   exact hiff
@@ -360,7 +329,7 @@ theorem u3_aut_E (h : UnitaryFieldData 2 n K) (hn : 2 ≤ n) (α : MulAut (hypSU
         simp only [Subgroup.coe_mul, map_mul]
         group }
   have hφ : α.toMonoidHom = φ₂ := by
-    apply bt_eq_of_inv_mul_mem_center
+    apply eq_of_inv_mul_mem_center
     intro g
     obtain ⟨hg, hβg⟩ := hα' g
     rw [← hZ, ← ker_hypProj, MonoidHom.mem_ker, map_mul, map_inv]

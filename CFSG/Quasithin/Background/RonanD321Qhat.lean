@@ -34,6 +34,6 @@ theorem qhatStar_le_stabSub
     (htop : orbSup T V ≠ ⊤) (h3L : 3 ∣ Nat.card ↥L) :
     ∀ A ∈ QhatStar M, A ≤ stabSub (commV L) := fun A hA _ ha =>
   have hN := qhatStar_le_normalizer hB hqM htop h3L A hA
-  mem_stabSub_of_inv (B15P4.map_commV_mem (hN ha)) (B15P4.map_commV_mem (hN (A.inv_mem ha)))
+  LocalAnalysis.RankThreeUC.mem_stabSub_of_inv (B15P4.map_commV_mem (hN ha)) (B15P4.map_commV_mem (hN (A.inv_mem ha)))
 
 end CFSG.Quasithin.RonanD321

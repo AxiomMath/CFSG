@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AGenB
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4ARemXA
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -11,14 +12,6 @@ open Subgroup
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ lam rho tau : G}
 
-private lemma conj_conj_eq_of_commute {G : Type*} [Group G] {a b x : G}
-    (h : a * b = b * a) : a * (b * x * b⁻¹) * a⁻¹ = b * (a * x * a⁻¹) * b⁻¹ := by
-  have hinv : b⁻¹ * a⁻¹ = a⁻¹ * b⁻¹ := by rw [← mul_inv_rev, h, mul_inv_rev]
-  calc a * (b * x * b⁻¹) * a⁻¹
-      = (a * b) * x * (b⁻¹ * a⁻¹) := by group
-    _ = (b * a) * x * (a⁻¹ * b⁻¹) := by rw [h, hinv]
-    _ = b * (a * x * a⁻¹) * b⁻¹ := by group
-
 private lemma conj_eq_self_of_relations {G : Type*} [Group G] {a w β u v : G}
     (haw : a * w = w * a) (hw : w * β * w⁻¹ = u * β) (ha : a * β * a⁻¹ = v * β)
     (hwv : w * v = v * w) (huv : u * v = v * u) : a * u * a⁻¹ = u := by
@@ -26,7 +19,7 @@ private lemma conj_eq_self_of_relations {G : Type*} [Group G] {a w β u v : G}
     calc (a * u * a⁻¹) * (v * β)
         = a * (u * β) * a⁻¹ := by rw [← ha]; group
       _ = a * (w * β * w⁻¹) * a⁻¹ := by rw [hw]
-      _ = w * (a * β * a⁻¹) * w⁻¹ := conj_conj_eq_of_commute haw
+      _ = w * (a * β * a⁻¹) * w⁻¹ := gconj_rho haw
       _ = w * (v * β) * w⁻¹ := by rw [ha]
       _ = (w * v * w⁻¹) * (w * β * w⁻¹) := by group
       _ = v * (u * β) := by

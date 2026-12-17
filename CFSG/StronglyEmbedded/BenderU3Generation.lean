@@ -4,6 +4,8 @@ import CFSG.GH74.Uniqueness.Bender.Unitary
 import CFSG.GH74.Uniqueness.Bender.UnitaryIrreducible
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitBenderBasic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -110,7 +112,7 @@ theorem u3NormalizedGenerationStatement_holds :
     intro d hd w hw
     have hsup : d ∈ ⁅cartan (S : Subgroup K) a, Subgroup.zpowers a⁆ ⊔
         fixCartan (S : Subgroup K) a := hc.cartan_eq_sup ▸ hd
-    obtain ⟨τ, hτ, φ, hφ, rfl⟩ := exists_mul_of_mem_sup_of_commute hF_comm hsup
+    obtain ⟨τ, hτ, φ, hφ, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hF_comm hsup
     have : τ * φ * w * (τ * φ)⁻¹ = τ * (φ * w * φ⁻¹) * τ⁻¹ := by group
     rw [this]
     exact hconjTL τ hτ _ (hconjF φ hφ w hw)

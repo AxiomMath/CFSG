@@ -8,6 +8,8 @@ public import Mathlib.LinearAlgebra.Matrix.CharP
 public import Certificates.Certificate43
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherFactsL2Maximal
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Contragredient
+import CFSG.Mathlib.CategoryTheory.Preadditive.Mat
+import CFSG.Mathlib.Data.Matrix.Block
 
 public section
 
@@ -64,11 +66,6 @@ theorem eq_fromBlocks_of_isBlockDiag {M : Matrix V₄ V₄ F} (h : IsBlockDiag M
 theorem isBlockDiag_fromBlocks (A D : Matrix (Fin 2) (Fin 2) F) :
     IsBlockDiag (fromBlocks A 0 0 D) := by
   simp [IsBlockDiag]
-
-theorem fromBlocks_diag_mul (A D A' D' : Matrix (Fin 2) (Fin 2) F) :
-    fromBlocks A 0 0 D * fromBlocks A' 0 0 D' = fromBlocks (A * A') 0 0 (D * D') := by
-  rw [Matrix.fromBlocks_multiply]
-  simp
 
 theorem toBlocks₁₁_mul_of_isBlockDiag {X Y : Matrix V₄ V₄ F} (hX : IsBlockDiag X) :
     (X * Y).toBlocks₁₁ = X.toBlocks₁₁ * Y.toBlocks₁₁ := by
@@ -146,22 +143,6 @@ theorem coe_blockHom₁ (g : blockDiagGL F) :
     ((blockHom₁ F g : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) =
       ((g : GL V₄ F) : Matrix V₄ V₄ F).toBlocks₁₁ := rfl
 
-theorem fromBlocks_diag_pow (A D : Matrix (Fin 2) (Fin 2) F) (n : ℕ) :
-    (fromBlocks A 0 0 D) ^ n = fromBlocks (A ^ n) 0 0 (D ^ n) := by
-  induction n with
-  | zero => simp [Matrix.fromBlocks_one]
-  | succ n ih => rw [pow_succ, ih, fromBlocks_diag_mul, ← pow_succ, ← pow_succ]
-
-theorem diag_two_pow (a b : F) (n : ℕ) : !![a, 0; 0, b] ^ n = !![a ^ n, 0; 0, b ^ n] := by
-  induction n with
-  | zero =>
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp
-  | succ n ih =>
-    rw [pow_succ, ih]
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two, pow_succ]
-
 theorem fromBlocks_diag_sub_one (A D : Matrix (Fin 2) (Fin 2) F) :
     fromBlocks A 0 0 D - 1 = fromBlocks (A - 1) 0 0 (D - 1) := by
   ext i j
@@ -178,13 +159,13 @@ theorem isSqZero_of_pow_char {p : ℕ} [Fact p.Prime] [CharP F p] {h : GL V₄ F
   set D := (h : Matrix V₄ V₄ F).toBlocks₂₂
   have hpow : (h : Matrix V₄ V₄ F) ^ p = 1 := by
     rw [← Units.val_pow_eq_pow_val, hp, Units.val_one]
-  rw [hX, fromBlocks_diag_pow, ← Matrix.fromBlocks_one, Matrix.fromBlocks_inj] at hpow
+  rw [hX, PartTwo.Sec21.Item211Res4Proof.fromBlocks_diag_pow, ← Matrix.fromBlocks_one, Matrix.fromBlocks_inj] at hpow
   obtain ⟨hA, -, -, hD⟩ := hpow
   have hA' : (A - 1) * (A - 1) = 0 := by
-    apply mul_self_eq_zero_of_pow_eq_zero (k := p)
+    apply sq_eq_zero_of_pow_eq_zero (n := p)
     rw [sub_pow_char_of_commute (p := p) (Commute.one_right A), hA, one_pow, sub_self]
   have hD' : (D - 1) * (D - 1) = 0 := by
-    apply mul_self_eq_zero_of_pow_eq_zero (k := p)
+    apply sq_eq_zero_of_pow_eq_zero (n := p)
     rw [sub_pow_char_of_commute (p := p) (Commute.one_right D), hD, one_pow, sub_self]
   unfold IsSqZero
   rw [hX, fromBlocks_diag_sub_one, fromBlocks_diag_mul, hA', hD', Matrix.fromBlocks_zero]
@@ -275,7 +256,7 @@ theorem false_of_thm_eight_core (p : ℕ) [Fact p.Prime] [CharP F p] {G : Subgro
     rw [Matrix.ProjGenLinGroup.mk_eq_one, Matrix.GeneralLinearGroup.center_eq_range_scalar] at hmk
     obtain ⟨u, hu⟩ := hmk
     have hmat := congrArg (fun g : GL (Fin 2) F => (g : Matrix (Fin 2) (Fin 2) F)) hu
-    simp only [Units.val_pow_eq_pow_val, hρz, hDm, diag_two_pow] at hmat
+    simp only [Units.val_pow_eq_pow_val, hρz, hDm, diag_pow] at hmat
     have h00 := congrFun (congrFun hmat 0) 0
     have h11 := congrFun (congrFun hmat 1) 1
     simp [Matrix.GeneralLinearGroup.coe_scalar] at h00 h11

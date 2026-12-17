@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixRCKRPrimeSLBlock
 public import CFSG.LocalAnalysis.StandardType.GGSixRCKRPrimeGeoFlagDualPair
 public import CFSG.LocalAnalysis.StandardType.GGSixRCKRPrimeFEBlockPSp
 public import CFSG.LocalAnalysis.StandardType.GGSixRCKRPrimeModelII
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -20,22 +21,6 @@ private lemma rckRPfe_J_transpose {n f : ℕ} :
   ext i j
   rcases i with i | i <;> rcases j with j | j <;>
     simp [Matrix.fromBlocks, Matrix.one_apply, CharTwo.neg_eq, eq_comm]
-
-private lemma rckRPfe_J_eq_matJ {n f : ℕ} :
-    (Matrix.fromBlocks 0 1 (-1) 0 :
-      Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) (GaloisField 2 f)) =
-      Matrix.J (Fin n) (GaloisField 2 f) := by
-  have hneg : (-1 : Matrix (Fin n) (Fin n) (GaloisField 2 f)) = 1 := by
-    ext i j
-    simp [CharTwo.neg_eq]
-  rw [Matrix.J, Matrix.fromBlocks_inj]
-  exact ⟨rfl, hneg.symm, hneg, rfl⟩
-
-private lemma rckRPfe_J_isUnit_det {n f : ℕ} :
-    IsUnit (Matrix.fromBlocks 0 1 (-1) 0 :
-      Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) (GaloisField 2 f)).det := by
-  rw [rckRPfe_J_eq_matJ]
-  exact Matrix.isUnit_det_J (Fin n) (GaloisField 2 f)
 
 private lemma rckRPfe_mem_statedSp_transpose {n f : ℕ}
     {s : GL (Fin n ⊕ Fin n) (GaloisField 2 f)}
@@ -80,8 +65,8 @@ private lemma rckRPfe_dualPair_orth {n f : ℕ}
       (Matrix.fromBlocks 0 1 (-1) 0 :
         Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) (GaloisField 2 f)) :=
     fun s hs => rckRPfe_mem_statedSp_transpose (hSU s hs)
-  exact CFSG.StandardType.ClassicalPosition.Geo.mul_formAdj_eq_zero_of_dualPair
-    (RingHom.id (GaloisField 2 f)) (fun _ => rfl) rckRPfe_J_isUnit_det hGh hSU' hS he hpair
+  exact Geo.gDP_mul_formAdj_eq_zero
+    (RingHom.id (GaloisField 2 f)) (fun _ => rfl) ClassicalPosition.sA2_psp_isUnit hGh hSU' hS he hpair
 
 theorem rckRP_flaggedModel_PSp_fieldExtPair
     (n f : ℕ) (hf : 1 ≤ f) (S : Set (GL (Fin n ⊕ Fin n) (GaloisField 2 f)))

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotGraphSpinFinalComm
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -62,8 +63,8 @@ theorem xm_single_mem_e6ScLevi_A3 {k : Fin 5} (hk : k = 1 ∨ k = 2 ∨ k = 3) (
   have hrank : CFSG.LieType.CurtisTits.rankOne (e6Datum K).rootGroup (E6Pilot.chainNode k) ≤
       e6ScLevi K e6A3Nodes := CFSG.LieType.CurtisTits.rankOne_le_levi _ hnode
   rw [CFSG.LieType.CurtisTits.rankOne] at hrank
-  exact ⟨hrank (mem_sup_left (e6Data_valid.xm_mem_rootGroup K _ c)),
-    hrank (mem_sup_right (e6Data_valid.xm_mem_rootGroup K _ c))⟩
+  exact ⟨hrank (Subgroup.mem_sup_left (e6Data_valid.xm_mem_rootGroup K _ c)),
+    hrank (Subgroup.mem_sup_right (e6Data_valid.xm_mem_rootGroup K _ c))⟩
 
 theorem graphParamHom_transvection_mem_A3 {i j : Fin 6} (hij : i ≠ j) (hi : i ∈ lin6BlockA)
     (hj : j ∈ lin6BlockA) (c : K) :
@@ -77,9 +78,9 @@ theorem graphParamHom_transvection_mem_A3 {i j : Fin 6} (hij : i ≠ j) (hi : i 
     intro i j hij k hk h c
     rw [hΘ, graphParamHom_transvection]
     rcases h with ⟨h1, h2⟩ | ⟨h1, h2⟩
-    · rw [h1, h2, E6Pilot.a5Root_castSucc_succ]
+    · rw [h1, h2, CFSG.SeitzReduction.E6Pilot.a5Root_castSucc_succ_check]
       exact (xm_single_mem_e6ScLevi_A3 hk c).1
-    · rw [h1, h2, E6Pilot.a5Root_succ_castSucc]
+    · rw [h1, h2, CFSG.SeitzReduction.E6Pilot.a5Root_succ_castSucc_check]
       exact (xm_single_mem_e6ScLevi_A3 hk c).2
   have hc : ∀ {i j k : Fin 6} (hij : i ≠ j) (hjk : j ≠ k) (hik : i ≠ k) (c : K),
       (∀ c : K, Θ (SpecialLinearGroup.transvection hij c) ∈ e6ScLevi K e6A3Nodes) →
@@ -182,7 +183,7 @@ theorem range_scLeviRestrict_A3_eq_pieceCore_A [Finite G] (hq : 4 ≤ Nat.card K
     (scLeviRestrict ΦA e6A3Nodes_subset_e6A5Nodes).range = pieceCore e₁ {1, 2} := by
   classical
   refine le_antisymm (range_scLeviRestrict_A3_le_pieceCore_A hq (N := .X) rfl hrA hnA) ?_
-  obtain ⟨a₀, ha₀⟩ := exists_units_sq_ne_one_of_four_le hq
+  obtain ⟨a₀, ha₀⟩ := exists_unit_sq_ne_one_fin hq
   set Θ := graphParamEquiv K (RingEquiv.refl K) with hΘ
   set Ψ : SpecialLinearGroup (Fin 6) K →* G := ΦA.comp Θ.toMonoidHom with hΨ
   have hr : Ψ.range = neighbourCore e₁ .X := by

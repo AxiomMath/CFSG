@@ -32,7 +32,7 @@ include h
 
 theorem normIn_le_normalizer_conj [Finite G] : normIn T₁ T ≤ normIn T₁ (conjSubgroup a T₁) := by
   have hbot : conjSubgroup a (normIn T₁ T) ≠ ⊥ := fun h0 =>
-    h.sec.cfg.ne₁ (conjSubgroup_eq_bot_iff.1 h0)
+    h.sec.cfg.ne₁ (LargeExtraspecial.S8.conjSubgroup_eq_bot_iff.1 h0)
   obtain ⟨f', hf'⟩ := (Subgroup.ne_bot_iff_exists_ne_one).1 hbot
   have hf : (f' : G) ∈ conjSubgroup a (normIn T₁ T) := f'.2
   have hf1 : (f' : G) ≠ 1 := fun h1 => hf' (Subtype.ext h1)
@@ -64,7 +64,7 @@ theorem mem_normalizer_sup :
 
 theorem card_T₁ [Finite G] : Nat.card T₁ = Nat.card (normIn T₁ T) * 2 := by
   obtain ⟨x₀, -, hx₀⟩ := h.sec.conj
-  have h1 : Nat.card T₁ = Nat.card T := by rw [hx₀, card_conjSubgroup]
+  have h1 : Nat.card T₁ = Nat.card T := by rw [hx₀, RankThree.GF2n.Stroth80.natCard_conjSubgroup]
   have h2 : Nat.card (normIn T₁ T) = Nat.card (normIn T T₁) := h.sec.card_normIn_swap
   rw [h1, h2, h.hcard]
 

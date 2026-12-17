@@ -7,6 +7,7 @@ public import CFSG.CGT.Foote81L6.Lemma1
 public import CFSG.ClassicalInvolution.NormalQuaternion
 public import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
 public import CFSG.LocalAnalysis.GH72.Sec4Residual
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -43,7 +44,7 @@ theorem commutator_P_X_eq : ⁅𝔠.P, ρ.X⁆ = ⁅𝔠.Q, ρ.X⁆ := by
   rw [coe_mul_of_right_le_normalizer_left _ _ hRQ] at hg'
   obtain ⟨q, hq, r, hr, rfl⟩ := Set.mem_mul.mp hg'
   have hr' : r ∈ 𝔠.R := hr
-  rw [commutatorElement_mul_of_commute (mem_centralizer_iff.mp hr'.2 x hx).symm]
+  rw [OddStandard.SmallF3.Omega.commutatorElement_mul_left_central (mem_centralizer_iff.mp hr'.2 x hx).symm]
   exact commutator_mem_commutator hq hx
 
 theorem lemma_5_12_of_ne_bot
@@ -83,7 +84,7 @@ theorem lemma_5_12_of_ne_bot
     exact normalizer_commutator_ge_left _ _
   have hAE : A ≤ normalizer (E : Set G) := by
     rw [hEdef]
-    exact le_normalizer_commutator 𝔠.A_le_normalizer_P (ρ.A_le_normalizer_of_le ρ.X_le_A)
+    exact Quasithin.H13.A5.le_normalizer_commutator 𝔠.A_le_normalizer_P (ρ.A_le_normalizer_of_le ρ.X_le_A)
   have hQU : 𝔠.Q ⊓ 𝔠.U = 𝔠.Q ⊓ centralizer (ρ.X : Set G) := by
     apply le_antisymm
     · exact le_inf inf_le_left (inf_le_right.trans (inf_le_left.trans inf_le_right))
@@ -106,7 +107,7 @@ theorem lemma_5_12_of_ne_bot
     obtain ⟨WK, hWK, hXWK, -, hK₁WK, hWKn, -, hL₀⟩ := 𝔠.exists_W
     have hWKK₁ : WK ≤ 𝔠.K₁ := hWK.trans inf_le_left
     have hJn : (bar 𝔠.K₁ WK).Normal := 𝔠.bar_W_normal hWKK₁ hWKn
-    have hXJ : bar 𝔠.K₁ ρ.X ≤ bar 𝔠.K₁ WK := bar_mono hXWK
+    have hXJ : bar 𝔠.K₁ ρ.X ≤ bar 𝔠.K₁ WK := G4b.bar_mono hXWK
     have hXb := 𝔠.isKleinFour_bar_X
     have hEb : bar 𝔠.K₁ E = ⁅bar 𝔠.K₁ 𝔠.P, bar 𝔠.K₁ ρ.X⁆ := by
       rw [hEdef]
@@ -121,7 +122,7 @@ theorem lemma_5_12_of_ne_bot
       exact le_top
     have hUbX := 𝔠.bar_U_le_centralizer_bar_X
     have hUb : IsPGroup p (bar 𝔠.K₁ 𝔠.U) := isPGroup_bar_of_isPGroup (𝔠.isPGroup_P.to_le hUP)
-    have hUbodd : Odd (Nat.card (bar 𝔠.K₁ 𝔠.U)) := CFSG.GH72.odd_card_of_isPGroup hp hp2 hUb
+    have hUbodd : Odd (Nat.card (bar 𝔠.K₁ 𝔠.U)) := ABGTheoremB.odd_card_of_isPGroup_of_ne_two hp hp2 hUb
     have hUb1 : bar 𝔠.K₁ 𝔠.U ≠ ⊥ := 𝔠.bar_U_ne_bot hQUV
     have hJU : bar 𝔠.K₁ WK ⊔ bar 𝔠.K₁ 𝔠.U =
         bar 𝔠.K₁ WK ⊔ bar 𝔠.K₁ 𝔠.Pstar := by
@@ -133,7 +134,7 @@ theorem lemma_5_12_of_ne_bot
       hJU ▸ 𝔠.bar_W_sup_Pstar_normal hWKK₁ hK₁WK
     have hWb1 : bar 𝔠.K₁ W ≠ ⊥ := fun h =>
       hW1 (𝔠.eq_bot_of_bar_eq_bot (hWP.trans hPP.le) hW.2.2.2.2 h)
-    have hWEb : bar 𝔠.K₁ W ≤ bar 𝔠.K₁ E := bar_mono hWE
+    have hWEb : bar 𝔠.K₁ W ≤ bar 𝔠.K₁ E := G4b.bar_mono hWE
     have hEb1 : bar 𝔠.K₁ E ≠ ⊥ := fun h => hWb1 (eq_bot_iff.mpr (hWEb.trans h.le))
     have hEbp : IsPGroup p (bar 𝔠.K₁ E) := isPGroup_bar_of_isPGroup (𝔠.isPGroup_P.to_le hEP)
     rcases hL₀ with hL | ⟨-, hL⟩
@@ -177,7 +178,7 @@ theorem lemma_5_12_of_ne_bot
           Or.inl (Or.inr ⟨r, k, hrF, hr2, hrk, ⟨e⟩⟩)
         have hXE : bar 𝔠.K₁ ρ.X ≤ normalizer (bar 𝔠.K₁ E : Set (Bar 𝔠.K₁)) :=
           hEb ▸ normalizer_commutator_ge_right _ _
-        obtain ⟨F, hF, hEF⟩ := G5d.exists_isMaxInvIn_ge hEJ hEbp hXE
+        obtain ⟨F, hF, hEF⟩ := exists_isMaxInvIn_le hEJ hEbp hXE
         have hPbF : bar 𝔠.K₁ 𝔠.P ≤ normalizer (F : Set (Bar 𝔠.K₁)) := by
           rw [hPb]
           refine sup_le ?_ (hEF.trans le_normalizer)
@@ -200,7 +201,7 @@ theorem lemma_5_12_of_ne_bot
         have hFC : F ⊓ centralizer (bar 𝔠.K₁ ρ.X : Set (Bar 𝔠.K₁)) = ⊥ := by
           have h1 := inf_eq_bot_of_odd_of_le_centralizer_kleinFour hr2 hrk e hXb hXJ
             (U := F ⊓ centralizer (bar 𝔠.K₁ ρ.X : Set (Bar 𝔠.K₁)))
-            ((CFSG.GH72.odd_card_of_isPGroup hp hp2 hF.2.1).of_dvd_nat (card_dvd_of_le inf_le_left))
+            ((ABGTheoremB.odd_card_of_isPGroup_of_ne_two hp hp2 hF.2.1).of_dvd_nat (card_dvd_of_le inf_le_left))
             inf_le_right
           rwa [inf_eq_left.mpr (inf_le_left.trans hF.1)] at h1
         have hFE : F ≤ bar 𝔠.K₁ E := by
@@ -218,13 +219,13 @@ theorem lemma_5_12_of_ne_bot
             bar 𝔠.K₁ 𝔠.U ⊓ centralizer (bar 𝔠.K₁ E : Set (Bar 𝔠.K₁)) :=
           ⟨mk_mem_bar huK₁ hu.1, bar_le_centralizer (P := E) (Q := 𝔠.U ⊓ centralizer (E : Set G))
             inf_le_right (mk_mem_bar huK₁ hu)⟩
-        rw [h21, mem_bot, mk_eq_one_iff] at hub
+        rw [h21, mem_bot, mk_eq_one_iff_mem_O] at hub
         rw [← 𝔠.V_eq]
         exact ⟨𝔠.U_le_Pstar hu.1, hub⟩
     ·
       exfalso
       exact hEb1 (eq_bot_of_le_of_isKleinFour hL hEJ
-        (CFSG.GH72.odd_card_of_isPGroup hp hp2 hEbp))
+        (ABGTheoremB.odd_card_of_isPGroup_of_ne_two hp hp2 hEbp))
   have hQsV : Qs ≤ 𝔠.V := hQsdef ▸ (inf_le_inf_right _ inf_le_right).trans hUEV
   have hQsp : IsPGroup p Qs :=
     𝔠.isPGroup_P.to_le (hQsdef ▸ inf_le_left.trans (inf_le_left.trans 𝔠.Q_le_P))
@@ -257,7 +258,7 @@ theorem lemma_5_12_of_ne_bot
     have hgX : g ∈ centralizer (ρ.X : Set G) := (ρ.M₀_le) hgM₀
     have hgE : g ∈ normalizer (E : Set G) := by
       rw [hEQX]
-      exact le_normalizer_commutator (L := normalizer (𝔠.Q : Set G) ⊓ centralizer (ρ.X : Set G))
+      exact Quasithin.H13.A5.le_normalizer_commutator (N := normalizer (𝔠.Q : Set G) ⊓ centralizer (ρ.X : Set G))
         inf_le_left (inf_le_right.trans (centralizer_le_normalizer _)) ⟨hgQ, hgX⟩
     rw [hQsdef, hQU]
     exact inf_normalizer_le_normalizer_inf

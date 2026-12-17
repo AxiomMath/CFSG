@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.H13.L32A520j
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.QTKECore
 
 public section
 
@@ -10,12 +12,6 @@ open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.LieType.BorelTits CFSG.H
 open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem relIndex_mul_card' {A B : Subgroup G} (h : A ≤ B) :
-    A.relIndex B * Nat.card A = Nat.card B := by
-  rw [Subgroup.relIndex, mul_comm, ← Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv,
-    Subgroup.card_mul_index]
 
 abbrev cRP (Y R : Subgroup G) : Subgroup G := R ⊓ Subgroup.centralizer (pP Y R : Set G)
 
@@ -115,7 +111,7 @@ theorem cent_le_P : cRP Y R ≤ pP Y R := by
     have hPE : pP Y R ≤ E := le_sup_left
     have hne : (pP Y R).relIndex E ≠ 1 := fun h =>
       hcP (Subgroup.relIndex_eq_one.mp h (Subgroup.mem_sup_right (Subgroup.mem_zpowers c)))
-    have hm := relIndex_mul_card' hPE
+    have hm := relIndex_mul_card_of_le hPE
     rw [B.card_P] at hm
     have hpos : (pP Y R).relIndex E ≠ 0 := Subgroup.index_ne_zero_of_finite
     omega
@@ -261,7 +257,7 @@ theorem cube_mem_P1 {r : G} (hr : r ∈ R) : r ^ 3 ∈ pP1 T L V Y R := by
       exact Subgroup.mem_centralizer_singleton_iff.mp
         (Subgroup.mem_inf.mp (h ▸ hp : p ∈ Z)).2⟩)
   have h3 : (pP1 T L V Y R).relIndex (pP Y R) = 3 := by
-    have hm := relIndex_mul_card' B.P1_le_P
+    have hm := relIndex_mul_card_of_le B.P1_le_P
     rw [B.card_P, B.card_P1] at hm
     omega
   have hm := Subgroup.relIndex_mul_relIndex _ _ _ hP1Z hZP

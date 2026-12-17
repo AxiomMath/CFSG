@@ -3,6 +3,8 @@ module
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.GroupTheory.GLnTwoSplitting.Transvection
 public import CFSG.Open.StatedAPI
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -43,10 +45,7 @@ theorem eq_of_mulVec_eq {g h : ↥(StatedSL n (ZMod 2))} (hgh : ∀ x, mat g *�
     g = h :=
   mat_injective (Matrix.toLin'.injective (LinearMap.ext hgh))
 
-theorem mem_statedSL (M : GL (Fin n) (ZMod 2)) : M ∈ StatedSL n (ZMod 2) :=
-  CFSG.Open.StatedAPI.mem_statedSL_zmod_two M
-
-@[expose] def ofGL (M : GL (Fin n) (ZMod 2)) : ↥(StatedSL n (ZMod 2)) := ⟨M, mem_statedSL M⟩
+@[expose] def ofGL (M : GL (Fin n) (ZMod 2)) : ↥(StatedSL n (ZMod 2)) := ⟨M, Open.StatedAPI.mem_statedSL_zmod_two M⟩
 
 @[simp] theorem mat_ofGL (M : GL (Fin n) (ZMod 2)) :
     mat (ofGL M) = (M : Matrix (Fin n) (Fin n) (ZMod 2)) := rfl
@@ -100,11 +99,6 @@ theorem sub_mem_commN {B : Subgroup ↥(StatedSL n (ZMod 2))} {g : ↥(StatedSL 
   zero_mem' := fun g _ => mulVec_zero _
   smul_mem' := fun c x hx g hg => by rw [mulVec_smul, hx g hg]
 
-theorem eq_of_dotProduct_eq {v w : Fin n → ZMod 2} (h : ∀ u, v ⬝ᵥ u = w ⬝ᵥ u) : v = w := by
-  funext i
-  have := h (Pi.single i 1)
-  simpa [dotProduct_single] using this
-
 theorem mem_fixD_iff {B : Subgroup ↥(StatedSL n (ZMod 2))} {w : Fin n → ZMod 2} :
     w ∈ fixD B ↔ ∀ y ∈ commN B, w ⬝ᵥ y = 0 := by
   constructor
@@ -118,7 +112,7 @@ theorem mem_fixD_iff {B : Subgroup ↥(StatedSL n (ZMod 2))} {w : Fin n → ZMod
     | add x y _ _ hx hy => rw [dotProduct_add, hx, hy, add_zero]
     | smul c x _ hx => rw [dotProduct_smul, hx, smul_zero]
   · intro h g hg
-    apply eq_of_dotProduct_eq
+    apply vec_ext_dot
     intro v
     have h1 := h _ (sub_mem_commN (B.inv_mem hg) v)
     rw [dotProduct_sub, sub_eq_zero, dotProduct_mulVec, ← mulVec_transpose] at h1
@@ -164,7 +158,7 @@ theorem card_le_two_pow_mul (B : Subgroup ↥(StatedSL n (ZMod 2))) :
     intro x
     have := congrArg (fun ψ => ((ψ (Submodule.Quotient.mk x) : ↥C) : Fin n → ZMod 2)) hgh
     simp only [φ, f, Submodule.liftQ_apply, LinearMap.codRestrict_apply, LinearMap.sub_apply,
-      Matrix.toLin'_apply, LinearMap.id_apply] at this
+      Matrix.toLin'_apply', Matrix.mulVecLin_apply, LinearMap.id_apply] at this
     exact sub_left_injective this
   have : Finite (((Fin n → ZMod 2) ⧸ F) →ₗ[ZMod 2] ↥C) := Module.finite_of_finite (ZMod 2)
   have h1 := Nat.card_le_card_of_injective φ hinj
@@ -389,7 +383,7 @@ theorem exists_conj_of_intertwine {φ : (Fin n → ZMod 2) →+ (Fin n → ZMod 
   apply Matrix.toLin'.injective
   apply LinearMap.ext
   intro x
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply, ← mulVec_mulVec, ← mulVec_mulVec, hP₀, hP₀, h]
+  rw [Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, ← mulVec_mulVec, ← mulVec_mulVec, hP₀, hP₀, h]
 
 @[expose] def dualHom : ↥(StatedSL n (ZMod 2)) →* ↥(StatedSL n (ZMod 2)) where
   toFun g := ofGL (invT (g : GL (Fin n) (ZMod 2)))
@@ -464,7 +458,7 @@ theorem eq_one_of_forall_commute {z : ↥(StatedSL n (ZMod 2))}
     rw [← hy, h0, mulVec_zero] at this
     exact this.symm
   have hind : y ∉ (ZMod 2) ∙ x := by
-    rw [CFSG.GroupTheory.GLnTwoSplitting.mem_span_singleton_iff_two]
+    rw [mem_span_singleton_iff]
     rintro (h | h)
     · exact hy0 h
     · exact hne h

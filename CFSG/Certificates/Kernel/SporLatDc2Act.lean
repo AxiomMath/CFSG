@@ -2,6 +2,7 @@ module
 
 public import CFSG.Certificates.Kernel.SporLatDcPair
 public import CFSG.Certificates.Kernel.SporLatOmegaSound
+import CFSG.Certificates.Kernel.SporLatDcLabels
 
 public section
 
@@ -38,17 +39,10 @@ theorem mem_smul_val {g : Γ} {L : PtL m} {p : ℕ} :
     p ∈ (g • L).val ↔ ∃ q ∈ L.val, act m g q = p := by
   rw [smul_val, ptAct_tab, mem_sortN, List.mem_map]
 
-theorem act_inj {g : Γ} {p q : ℕ} (hp : p < m) (hq : q < m) (h : act m g p = act m g q) :
-    p = q := by
-  have e1 : act m g p = (g • (⟨p, hp⟩ : Fin m)).val := act_eq g ⟨p, hp⟩
-  have e2 : act m g q = (g • (⟨q, hq⟩ : Fin m)).val := act_eq g ⟨q, hq⟩
-  rw [e1, e2] at h
-  exact congrArg Fin.val (smul_left_cancel g (Fin.ext h))
-
 theorem nodup_smul {g : Γ} {L : PtL m} (h : L.val.Nodup) : (g • L).val.Nodup := by
   rw [smul_val, ptAct_tab]
   exact (sortN_perm _).nodup_iff.2
-    (List.Nodup.map_on (fun p hp q hq e => act_inj (L.valid.2 p hp) (L.valid.2 q hq) e) h)
+    (List.Nodup.map_on (fun p hp q hq e => SLDc.DcSoundCtx.act_inj (L.valid.2 p hp) (L.valid.2 q hq) e) h)
 
 theorem act_val {g : Γ} {p : ℕ} (hp : p < m) : (g • (⟨p, hp⟩ : Fin m)).val = act m g p :=
   (act_eq g ⟨p, hp⟩).symm

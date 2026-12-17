@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec4.T444.Item434CharThree
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434CharThreeL33Tools
 import CFSG.LocalAnalysis.SectionRank.OddCover.PrimeThree
 import CFSG.RankThree.PartTwo.Sec5.Tools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -59,7 +61,7 @@ theorem false_of_projSL_three_three (h : Ctx434Core G A M Q)
     have := Nat.le_of_dvd (by norm_num) (h3.trans (card_outer_SL_three_dvd (e := 1) le_rfl))
     omega
   set Astar := A.map (Item434Alt.quotConj θ) with hAstar
-  have hinj := Item434Kit.conj_injective_of_center_eq_bot
+  have hinj := conj_injective_of_center_bot
     (center_SL_three_eq_bot (GaloisField 3 1))
   set P : Subgroup SL(3, GaloisField 3 1) :=
     Astar.comap (MulAut.conj : SL(3, GaloisField 3 1) →* MulAut SL(3, GaloisField 3 1)) with hP
@@ -67,10 +69,10 @@ theorem false_of_projSL_three_three (h : Ctx434Core G A M Q)
   have hPcard : Nat.card P = Nat.card Astar := by
     rw [← hAmap, Subgroup.card_map_of_injective hinj]
   have hPe : CFSG.Assembly.IsElemAbelian 3 P :=
-    Item434Kit.isElemAbelian_of_map_injective hinj
+    HardMathSupport.Dickson.I271.isElemAbelian_of_map_injective' hinj
       (by rw [hAmap]; exact Item434Kit.isElemAbelian_map_quotConj h θ)
   have hA9 : 9 ≤ Nat.card Astar := by
-    have h27 := Item434Alt.card_eq_card_inf_ker_mul_card_map (Item434Alt.quotConj θ) A
+    have h27 := card_eq_card_inf_ker_mul_card_map (Item434Alt.quotConj θ) A
     rw [Item434Kit.ker_quotConj h.isQuasisimple θ, h.isE27.2, ← hAstar] at h27
     have hC3 := h.card_inf_centralizer_layer_le
     by_contra hlt
@@ -82,7 +84,7 @@ theorem false_of_projSL_three_three (h : Ctx434Core G A M Q)
   obtain ⟨g, hg⟩ := Item434AltPerm.exists_le_map_conj_of_card
     (P₀ := heis (GaloisField 3 1))
     (by rw [card_heis, hK3, factorization_card_SL_three one_ne_zero, mul_one])
-    (Sec5.isPGroup_of_isElemAbelian hPe)
+    (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hPe)
   set P' := P.map (MulAut.conj g⁻¹).toMonoidHom with hP'
   have hP'le : P' ≤ heis (GaloisField 3 1) := Item434AltPerm.map_conj_inv_le hg
   have hP'c : ∀ x ∈ P', ∀ y ∈ P', x * y = y * x := by

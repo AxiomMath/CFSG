@@ -7,6 +7,7 @@ public import CFSG.RankThree.PartOne.KFOUT3.L12Levi
 public import CFSG.RankThree.PartOne.CTP.Phan5Group
 public import CFSG.RankThree.PartOne.LSTD.Lift
 public import CFSG.RankThree.PartOne.LSTD.TorusFacts
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -200,6 +201,6 @@ theorem false_of_B5 [Finite K] (hU : UnitaryFieldData 2 f K) (h5 : 5 ∣ 2 ^ f +
   have hdvd2 : Nat.card ↥X ∣ Nat.card ↥H := by
     have := Subgroup.card_map_dvd (H := H) (projU K f)
     rwa [hHmap] at this
-  exact not_dvd_card_su hU (two_le_of_five_dvd h5) (hXcard ▸ hdvd2.trans hdvd1)
+  exact not_dvd_card_su hU (two_le_of_dvd_five h5) (hXcard ▸ hdvd2.trans hdvd1)
 
 end CFSG.RankThree.PartOne.LSTD

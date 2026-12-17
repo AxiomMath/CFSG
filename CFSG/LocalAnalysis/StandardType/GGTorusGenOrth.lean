@@ -365,7 +365,7 @@ private theorem component_meets_map_subtype {E : Subgroup ↥(orthDerived Q)} {e
           (orthDerived Q).subtype) :=
       CFSG.LocalAnalysis.ComponentInitial.isComponentOf_map_of_injective hJ
         (orthDerived Q).subtype (orthDerived Q).subtype_injective
-    rwa [CFSG.LocalAnalysis.ComponentInitial.map_subtype_centralizer_singleton
+    rwa [map_subtype_centralizer
       (orthDerived Q) x] at h1
   obtain ⟨s', hs'J, hs'E, hs'ord⟩ :=
     hcomp (x : V ≃ₗ[K] V) (Subgroup.mem_map.mpr ⟨x, hx, rfl⟩) J' hJ'

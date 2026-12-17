@@ -24,42 +24,12 @@ section Embedding
 
 variable {C G : Type*} [Group C] [Group G]
 
-theorem isComponentOf_map_of_injective (f : C →* G) (hf : Function.Injective f)
-    {K X : Subgroup C} (h : IsComponentOf K X) : IsComponentOf (K.map f) (X.map f) := by
-  refine ⟨Subgroup.map_mono h.1, CFSG.Open.IsSubnormal.map f h.2.1, ?_⟩
-  set e : K ≃* K.map f := K.equivMapOfInjective f hf
-  obtain ⟨hp, hs⟩ := h.2.2
-  have hc : (Subgroup.center K).map (e : K →* K.map f) = Subgroup.center (K.map f) :=
-    Subgroup.map_center_eq e
-  let e' := QuotientGroup.congr _ _ e hc
-  refine ⟨?_, e'.symm.isSimpleGroup⟩
-  rw [_root_.commutator_def] at hp ⊢
-  rw [← Subgroup.map_top_of_surjective (e : K →* K.map f) e.surjective,
-    ← Subgroup.map_commutator, hp]
-
-theorem map_fixSubgroup_eq_of_embedding (ι : C →* G) (hι : Function.Injective ι) (β : MulAut C)
-    (z : G) (hβ : ∀ c, ι (β c) = z * ι c * z⁻¹) :
-    (fixSubgroup β).map ι = ι.range ⊓ Subgroup.centralizer {z} := by
-  ext y
-  constructor
-  · rintro ⟨c, hc, rfl⟩
-    refine ⟨⟨c, rfl⟩, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
-    have h := hβ c
-    rw [(mem_fixSubgroup).1 hc] at h
-    calc ι c * z = (z * ι c * z⁻¹) * z := by rw [← h]
-      _ = z * ι c := by group
-  · rintro ⟨⟨c, rfl⟩, hz⟩
-    refine ⟨c, (mem_fixSubgroup).2 (hι ?_), rfl⟩
-    rw [hβ c]
-    have hz' : ι c * z = z * ι c := Subgroup.mem_centralizer_singleton_iff.1 hz
-    rw [← hz', mul_inv_cancel_right]
-
 theorem isComponentOf_map_of_embedding (ι : C →* G) (hι : Function.Injective ι) (β : MulAut C)
     (z : G) (hβ : ∀ c, ι (β c) = z * ι c * z⁻¹) {J : Subgroup C}
     (hJ : IsComponentOf J (fixSubgroup β)) :
     IsComponentOf (J.map ι) (ι.range ⊓ Subgroup.centralizer {z}) := by
   rw [← map_fixSubgroup_eq_of_embedding ι hι β z hβ]
-  exact isComponentOf_map_of_injective ι hι hJ
+  exact StandardType.TableCRes.isComponentOf_map_injective ι hι hJ
 
 theorem commute_of_fixed_of_embedding (ι : C →* G) (β : MulAut C) (z : G)
     (hβ : ∀ c, ι (β c) = z * ι c * z⁻¹) {J : Subgroup C} (hJ : ∀ c ∈ J, β c = c) :

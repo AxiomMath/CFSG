@@ -7,6 +7,7 @@ import CFSG.Goldschmidt75.OddCore
 import CFSG.OddTranspositions.SevenThreeKind
 import CFSG.Timmesfeld.CorollaryBBasic
 public import CFSG.Monster.B.Fischer.Fi22Order
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -69,7 +70,7 @@ theorem oddTranspositionCoreInputSCCls_of_cases (hI : OddTranspCoreThreeTranspIn
       have hmem : s ∈ fusionOddCore X := (QuotientGroup.eq_one_iff s).mp h
       have hodd' : Odd (Nat.card (fusionOddCore X)) := CFSG.Goldschmidt75.odd_card_oddCore
       have h1 : s = 1 :=
-        CFSG.Goldschmidt75.eq_one_of_mem_odd_of_two_power hodd' hmem (k := 1) (by
+        eq_one_of_two_elem hodd' hmem (a := 1) (by
           rw [pow_one, ← hord, pow_orderOf_eq_one])
       rw [h1, orderOf_one] at hord
       exact absurd hord (by decide)

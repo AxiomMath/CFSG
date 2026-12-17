@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGLHyp111ElevenTwentySix
 public import CFSG.LocalAnalysis.RankThreeTheoremC.PGroupRankTwoCharSubgroupOf
 public import CFSG.GroupTheory.PRankCoprimeQuotient
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.LocalAnalysis.AGLEmbedding.KFactProofs.L34Local
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
+import CFSG.Shared.Quasithin.Vol2.Ch11SecQ9aL3D
 
 public section
 
@@ -57,14 +61,14 @@ theorem le_of_le_sup_of_not_dvd {p : ℕ} [hp : Fact p.Prime] {S T C : Subgroup 
 
 theorem center_eq_bot_of_isLinThreeFour {K : Type} [Group K] (h : IsLinThreeFour K) :
     Subgroup.center K = ⊥ := by
-  have := isSimpleGroup_of_isLinThreeFour' h
+  have := HardMathSupport.Meierfrankenfeld.L34Offender.isSimpleGroup_of_isLinThreeFour h
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center K) with hb | ht
   · exact hb
   · exfalso
     let : CommGroup K := { ‹Group K› with
       mul_comm := fun a b => (Subgroup.mem_center_iff.1 (ht ▸ Subgroup.mem_top a) b).symm }
     have hp := IsSimpleGroup.prime_card (α := K)
-    rw [card_of_isLinThreeFour h] at hp
+    rw [AGLEmbedding.card_of_isLinThreeFour h] at hp
     exact absurd hp (by norm_num)
 
 theorem not_dvd_card_centralizer {K E : Subgroup X} (hK : IsLinThreeFour K) (hEK : E ≤ K)
@@ -243,7 +247,7 @@ theorem image_facts_of_isAltTwoP {H N W : Subgroup G} (hWH : W ≤ H) (hWN : W �
   refine ⟨⟨r, hS⟩, ?_, ?_, ?_⟩
   ·
     intro hSK
-    have := isSimpleGroup_of_isLinThreeFour' hK₂
+    have := HardMathSupport.Meierfrankenfeld.L34Offender.isSimpleGroup_of_isLinThreeFour hK₂
     have hr₂' : φ₂.range = K₂ := hr₂.trans hSK
     set φ₂' : W →* K₂ := φ₂.codRestrict K₂ fun w => hr₂' ▸ MonoidHom.mem_range.mpr ⟨w, rfl⟩
     have hsurj₂ : Function.Surjective φ₂' := by
@@ -253,7 +257,7 @@ theorem image_facts_of_isAltTwoP {H N W : Subgroup G} (hWH : W ≤ H) (hWN : W �
       exact ⟨w, rfl⟩
     have hker₂' : φ₂'.ker = φ₂.ker := MonoidHom.ker_codRestrict _ _ _
     have hn : (φ₁.ker.map φ₂').Normal := (MonoidHom.normal_ker φ₁).map φ₂' hsurj₂
-    have hK₂c := card_of_isLinThreeFour hK₂
+    have hK₂c := AGLEmbedding.card_of_isLinThreeFour hK₂
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (φ₁.ker.map φ₂') with h | h
     · have hle' : φ₁.ker ≤ φ₂.ker := by rw [← hker₂']; exact (Subgroup.map_eq_bot_iff _).mp h
       have hc : Nat.card φ₁.ker = Nat.card φ₂.ker :=
@@ -360,16 +364,6 @@ theorem hyp111Pre_le {p : ℕ} {H : Subgroup G}
     {K : Subgroup (H ⧸ primeComplementCore (G := H) p)} : hyp111Pre p H K ≤ H :=
   fun _ hx => (mem_hyp111Pre_iff.mp hx).1
 
-omit [Finite G] in
-theorem subgroupOf_le_normalizer {N B W : Subgroup G}
-    (h : B ≤ Subgroup.normalizer (W : Set G)) :
-    B.subgroupOf N ≤ Subgroup.normalizer ((W.subgroupOf N : Subgroup N) : Set N) := by
-  intro b hb
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
-  simpa using (Subgroup.mem_normalizer_iff.mp (h (Subgroup.mem_subgroupOf.mp hb)) (x : G))
-
 theorem three_le_pRank_of_sylow {p : ℕ} [hp : Fact p.Prime] {H₀ Q₀ : Subgroup G}
     (S : Sylow p H₀) (hS : (S : Subgroup H₀).map H₀.subtype = Q₀)
     (h : 3 ≤ Open.pRank p H₀) : 3 ≤ Open.pRank p Q₀ := by
@@ -414,7 +408,7 @@ theorem base_of_l34Step (hKF : KFactL34A6Normalizer) (hS : Setting G)
   have hμ := muAt_of_escape he
   have hK := exists_component_of_d1KBar_ne_bot (d1KBar_ne_bot_of_isAltTwoP hA6)
   have hK₀ := exists_component_of_d1KBar_ne_bot (M := M) (N := H₀) (p := 3) fun hb => by
-    have h := card_of_isLinThreeFour hL34
+    have h := AGLEmbedding.card_of_isLinThreeFour hL34
     rw [hb, Subgroup.card_bot] at h
     norm_num at h
   have : (d1KBar 3 M H).Normal :=
@@ -480,7 +474,7 @@ theorem base_of_l34Step (hKF : KFactL34A6Normalizer) (hS : Setting G)
       CFSG.SectionRank.pRank_coe_eq_openPRank]
     exact pRank_le_two_of_l34 hS he hcex hB hH₀ hH₀M hBH₀ hK₀ hL34
   have hBp : IsPGroup 3 (B.subgroupOf H₀) := hB.2.1.comap_subtype
-  have hBN₀ := subgroupOf_le_normalizer (N := H₀) hBN
+  have hBN₀ := le_normalizer_subgroupOf (H := H₀) hBN
   have hTS := le_of_kFactL34A6Normalizer hKF hL34 hrkbar h₂ hne h360 hS2
     (hBp.map (QuotientGroup.mk' (primeComplementCore (G := H₀) 3)))
     ((Subgroup.map_mono hBN₀).trans (Subgroup.le_normalizer_map _))

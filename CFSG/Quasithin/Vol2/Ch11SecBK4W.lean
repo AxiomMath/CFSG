@@ -36,9 +36,6 @@ theorem hstep_map {K M : Type*} [Field K] [AddCommGroup M] [Module K M] (Φ Ψ :
 
 variable {G : Type} [Group G] {L V : Subgroup G}
 
-theorem autOn_mono' {Y₁ Y₂ : Subgroup G} (h : Y₁ ≤ Y₂) : autOn Y₁ V ≤ autOn Y₂ V :=
-  Subgroup.map_mono fun _ hx => h hx
-
 theorem mem_normalizer_inf {T : Subgroup G} {t : G} (ht : t ∈ T)
     (htL : t ∈ Subgroup.normalizer (L : Set G)) :
     t ∈ Subgroup.normalizer ((T ⊓ L : Subgroup G) : Set G) := by
@@ -86,9 +83,9 @@ theorem cartanPower_of_flag [Finite G] [IsMulCommutative ↥V] {Dm : FFModel} {K
     exact Group.isSolvable_of_isSolvable_injective
       (Subgroup.inclusion_injective (inf_le_left : (D ⊔ T) ⊓ L ≤ D ⊔ T))
   have hA := isSolvable_autOn V hYs
-  have hAH : autOn ((D ⊔ T) ⊓ L) V ≤ autOn L V := autOn_mono' inf_le_right
+  have hAH : autOn ((D ⊔ T) ⊓ L) V ≤ autOn L V := SmithC27.autOn_mono' inf_le_right
   have hPA : autOn (T ⊓ L) V ≤ autOn ((D ⊔ T) ⊓ L) V :=
-    autOn_mono' (inf_le_inf_right L le_sup_right)
+    SmithC27.autOn_mono' (inf_le_inf_right L le_sup_right)
   have hDF : ∀ d (hd : d ∈ D), ∀ i, ∀ w : ↥V, f w ∈ F i →
       f (SecA.conjV V d (hLV (hDL hd)) w) ∈ F i := fun d hd i w hw =>
     hover _ hAH hPA hA _ (SecA.conjV_mem_autOn (L := (D ⊔ T) ⊓ L)

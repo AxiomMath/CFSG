@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Families
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115CoverEven
 public import CFSG.LocalAnalysis.QuasithinUnique.RankOneRecognitionCover
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -35,7 +38,7 @@ theorem sylowCentralizerCentral_of_cover_trivial {K : Type} [Group K] [Finite K]
   exfalso
   apply hne
   have := hperf
-  have hker := RankOneRecog.ker_comp_centerQuotient e
+  have hker := ker_comp_mk'_center e
   have hsurj : Function.Surjective (e.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center L))) :=
     e.surjective.comp (QuotientGroup.mk'_surjective _)
   have h2 : IsPGroup 2 (e.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center L))).ker := by
@@ -82,7 +85,7 @@ theorem exists_noncentral_sylow_centralizer (h : InvDatum L α) (hi : IsInnerAut
     calc l ^ 2 ^ (k + 1) = (l ^ 2) ^ 2 ^ k := by rw [pow_succ', pow_mul]
       _ = (l * l) ^ 2 ^ k := by rw [pow_two]
       _ = 1 := hk'
-  have hz : IsPGroup 2 ↥(Subgroup.zpowers l) := isPGroup_zpowers_of_pow hl'
+  have hz : IsPGroup 2 ↥(Subgroup.zpowers l) := GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hl'
   have hsup : IsPGroup 2 ↥((P : Subgroup L) ⊔ Subgroup.zpowers l) := by
     refine P.isPGroup.to_sup_of_normal_right' hz fun a ha => ?_
     refine Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun b hb => ?_)

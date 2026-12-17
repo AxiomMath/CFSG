@@ -50,22 +50,6 @@ theorem uc22p22r_conj_self_of_mem (X : Subgroup G) {g : G} (hg : g ∈ X) : uniq
     exact X.mul_mem (X.mul_mem hg h) (X.inv_mem hg)
 
 omit [Finite G] in
-theorem uc22p22r_conj_mono {X Y : Subgroup G} (h : X ≤ Y) (g : G) :
-    uniqueFourConj g X ≤ uniqueFourConj g Y := by
-  intro x hx
-  rw [uc22p22f_mem_conj] at hx ⊢
-  exact h hx
-
-omit [Finite G] in
-theorem uc22p22r_card_conj (X : Subgroup G) (g : G) : Nat.card ↥(uniqueFourConj g X) = Nat.card ↥X :=
-  Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective
-
-omit [Finite G] in
-theorem uc22p22r_isPGroup_conj {p : ℕ} {X : Subgroup G} (h : IsPGroup p ↥X) (g : G) :
-    IsPGroup p ↥(uniqueFourConj g X) :=
-  h.map _
-
-omit [Finite G] in
 theorem uc22p22r_pow_conj {q : ℕ} {X : Subgroup G} (h : ∀ x ∈ X, x ^ q = 1) (g : G) :
     ∀ x ∈ uniqueFourConj g X, x ^ q = 1 := by
   intro x hx

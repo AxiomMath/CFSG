@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.Lattice.SteinbergBIE6OrderThree
 public import CFSG.Assembly.LowTwoRankDefs
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public noncomputable section
 

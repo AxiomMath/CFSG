@@ -30,6 +30,7 @@ public import CFSG.RankThree.PartTwo.Sec21.KS21U4Transport
 public import CFSG.RankThree.PartTwo.Sec21.Membership
 public import CFSG.RankThree.PartTwo.Sec21.SylowThree
 import CFSG.ClassicalInvolution.Asc77.AscSCH03
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -153,7 +154,7 @@ theorem not_dvd_card_centralizer_D0_sl {q p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p
   have hdvdq : p ∣ q - 1 := by
     rw [← hxord]
     exact orderOf_dvd_iff_pow_eq_one.mpr hxCpow
-  exact (CFSG.RankThree.PartOne.KFU.not_dvd_add_one_of_dvd_sub_one
+  exact (not_dvd_add_one_of_dvd_sub_one'
     hp (by omega) hq hdvdq) hpq
 
 private theorem pow_eq_one_of_diagUnit_mem_statedSU {f : ℕ}
@@ -212,7 +213,7 @@ theorem not_dvd_card_centralizer_D0_su {f p : ℕ}
   have hdvdq : p ∣ 2 ^ f + 1 := by
     rw [← hxord]
     exact orderOf_dvd_iff_pow_eq_one.mpr hxCpow
-  exact CFSG.RankThree.PartOne.KFU.not_dvd_add_one_of_dvd_sub_one
+  exact not_dvd_add_one_of_dvd_sub_one'
     hp (by omega) hq hpq hdvdq
 
 theorem one_le_pRank_centralizer_stdDiagHomH_sl23 {q p : ℕ} (hp : p.Prime)
@@ -247,7 +248,7 @@ theorem one_le_pRank_centralizer_stdDiagHomH_sl23 {q p : ℕ} (hp : p.Prime)
     hpdvdB'.trans (Subgroup.card_dvd_of_le hBleC)
   have h1 : 1 ≤ CFSG.Open.pRank p
       (⊤ : Subgroup (↥(Subgroup.centralizer (stdDiagHomH ζ hD '' S)))) :=
-    CFSG.one_le_pRank_of_dvd_card hp hpdvdC
+    PartTwo.s15_Three_one_le_pRank_of_dvd hp hpdvdC
   rwa [← CFSG.SectionRank.pRank_eq_pRank_top_subgroup] at h1
 
 theorem one_le_pRank_centralizer_stdDiagHomH_sl01 {q p : ℕ} (hp : p.Prime)
@@ -282,7 +283,7 @@ theorem one_le_pRank_centralizer_stdDiagHomH_sl01 {q p : ℕ} (hp : p.Prime)
     hpdvdB'.trans (Subgroup.card_dvd_of_le hBleC)
   have h1 : 1 ≤ CFSG.Open.pRank p
       (⊤ : Subgroup (↥(Subgroup.centralizer (stdDiagHomH ζ hD '' S)))) :=
-    CFSG.one_le_pRank_of_dvd_card hp hpdvdC
+    PartTwo.s15_Three_one_le_pRank_of_dvd hp hpdvdC
   rwa [← CFSG.SectionRank.pRank_eq_pRank_top_subgroup] at h1
 
 theorem one_le_pRank_centralizer_stdDiagHomH_su23 {f p : ℕ}
@@ -323,7 +324,7 @@ theorem one_le_pRank_centralizer_stdDiagHomH_su23 {f p : ℕ}
     hpdvdB'.trans (Subgroup.card_dvd_of_le hBleC)
   have h1 : 1 ≤ CFSG.Open.pRank p
       (⊤ : Subgroup (↥(Subgroup.centralizer (stdDiagHomH ζ hD '' S)))) :=
-    CFSG.one_le_pRank_of_dvd_card hp hpdvdC
+    PartTwo.s15_Three_one_le_pRank_of_dvd hp hpdvdC
   rwa [← CFSG.SectionRank.pRank_eq_pRank_top_subgroup] at h1
 
 theorem one_le_pRank_centralizer_stdDiagHomH_su01 {f p : ℕ}
@@ -364,7 +365,7 @@ theorem one_le_pRank_centralizer_stdDiagHomH_su01 {f p : ℕ}
     hpdvdB'.trans (Subgroup.card_dvd_of_le hBleC)
   have h1 : 1 ≤ CFSG.Open.pRank p
       (⊤ : Subgroup (↥(Subgroup.centralizer (stdDiagHomH ζ hD '' S)))) :=
-    CFSG.one_le_pRank_of_dvd_card hp hpdvdC
+    PartTwo.s15_Three_one_le_pRank_of_dvd hp hpdvdC
   rwa [← CFSG.SectionRank.pRank_eq_pRank_top_subgroup] at h1
 
 end CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3

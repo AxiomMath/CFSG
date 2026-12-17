@@ -32,11 +32,11 @@ theorem exists_comm_section_Wt (h52a : Stroth52aStatement) (hA : Sec7AExistsStat
   set R := Rt M (LB M Q B) t with hRdef
   have hVW : V ≤ W := sec7_V_le_W h310chi hc hs
   have hWQ : W ≤ Q := inf_le_left
-  have hZV : Z ≤ V := sec39_Z_le_Vt
+  have hZV : Z ≤ V := aux_Z_le_Vt
   have hQM : M ≤ Subgroup.normalizer (Q : Set G) := hc.hyp.Q_normal.2
   have hRM : R ≤ M := hc.Rt_le_M t
   have hxVn : x ∈ Subgroup.normalizer (V : Set G) :=
-    conjSubgroup_eq_self_iff.mp (endg_F0_Vt hc hxM hxt)
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp (endg_F0_Vt hc hxM hxt)
   have hxQn : x ∈ Subgroup.normalizer (Q : Set G) := hQM hxM
   have hnormW : ∀ l, l ∈ Subgroup.normalizer (Q : Set G) →
       l ∈ Subgroup.normalizer (V : Set G) → l ∈ Subgroup.normalizer (W : Set G) :=
@@ -221,7 +221,7 @@ theorem step71TypeSec_of_inputs (h52a : Stroth52aStatement) (h52b : Stroth52bSta
     have hcardP : Nat.card ↥P ≤
         Nat.card ↥(Vt M (LB M Q B) B Z t ⊔ conjSubgroup g (Vt M (LB M Q B) B Z t)) :=
       Nat.card_mono (Set.toFinite _) hPle
-    have h1 := card_sup_conj_mul_le hc sec39_Z_le_Vt (hc.Vt_le_Q t) hg
+    have h1 := card_sup_conj_mul_le hc aux_Z_le_Vt (hc.Vt_le_Q t) hg
     have hV := card_Vt_orthogonal hc hm2 hmtype
     have hZpos : 0 < Nat.card ↥Z := Nat.card_pos
     refine Nat.le_of_mul_le_mul_right ?_ hZpos

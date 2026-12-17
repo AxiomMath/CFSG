@@ -30,7 +30,7 @@ include F c hc
 
 theorem g_cases {i : Fin 4} {g : Y} (hg : g ∈ (F.ρ i).K ⊓ W ∧ orderOf g = 4) :
     g * (F.a i)⁻¹ = 1 ∨ g * (F.a i)⁻¹ = z := by
-  have hgsq : g * g = z := T7A.sq_eq_of_orderOf_four (F.hz i) hg.1.1 hg.2
+  have hgsq : g * g = z := Uniform.U4.mul_self_eq_of_orderOf_four (F.hz i) hg.1.1 hg.2
   have hu : g * (F.a i)⁻¹ ∈ (F.ρ i).K :=
     (F.ρ i).K.mul_mem hg.1.1 ((F.ρ i).K.inv_mem (F.a_mem_K i))
   have hcomm : (F.a i)⁻¹ * g = g * (F.a i)⁻¹ :=
@@ -98,7 +98,7 @@ theorem mgrp_le (hclC : Q3CL.ClassicalClause Ω) (hnc : ¬ DbarConnected Ω W) {
   obtain ⟨ρ', hρ'K, hρ'R⟩ := Q3T8.Asc77.T7D.exists_rep c.hΩ c.hW hJ hRJ hR
   obtain ⟨w, hw⟩ := Sec6Gen.exists_uniqueInvolution c.hΩ hJ
   have hwρ : IsUniqueInvolution ρ'.K w := by rw [hρ'K]; exact hw
-  have hRC : R ≤ Subgroup.centralizer ({w} : Set Y) := hRJ.1.trans (isUniqueInvolution_le_centralizer hw)
+  have hRC : R ≤ Subgroup.centralizer ({w} : Set Y) := hRJ.1.trans (PhilipHall.Frame.le_centralizer_of_unique hw)
   rcases F.mem_E_of_isUniqueInvolution c hc hclC hnc ρ' hwρ with h | h | h
   · rw [h] at hRC; exact hRC.trans hz
   · rw [h] at hRC; exact hRC.trans ht

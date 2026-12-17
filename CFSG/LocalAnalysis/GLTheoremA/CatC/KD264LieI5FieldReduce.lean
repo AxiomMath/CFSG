@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieI5FieldPieces
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieI5FieldCentre
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -60,7 +62,7 @@ theorem pRank_center_le_of_surjective {L K : Type} [Group L] [Group K] [Finite L
       Subgroup.card_dvd_of_surjective hsurjc
     have h3L : 3 ∣ Nat.card (Subgroup.center L) := dvd_trans h3K hdiv
     have hm1 : 1 ≤ CFSG.Open.pRank 3 (Subgroup.center L) :=
-      one_le_pRank_three_of_three_dvd _ h3L
+      RankThreeTheoremC.one_le_pRank_three_of_dvd_card _ h3L
     omega
 
 
@@ -85,21 +87,21 @@ theorem kd264I5Field_of_pieces (hC : KD264I5CoverLift) (hU : KD264I5Universal) :
     pRank_center_le_of_surjective π hs hk
   have hFle : E₀ ⊓ π.ker ≤ Subgroup.center L := fun x hx =>
     hk x (MonoidHom.mem_ker.mp (Subgroup.mem_inf.mp hx).2)
-  have hFel : IsElemAbelian 3 (E₀ ⊓ π.ker) := isElemAbelian_mono hE₀el inf_le_left
+  have hFel : IsElemAbelian 3 (E₀ ⊓ π.ker) := GLTheoremB.MovingAround.l1110_isElemAbelian_of_le hE₀el inf_le_left
   have hFcard_le : Nat.card ↥(E₀ ⊓ π.ker) ≤ 3 := card_le_three_of_isElemAbelian_le hFle hFel
   have hE₁el : IsElemAbelian 3 (E₀.map π) := I5Field.isElemAbelian_map hE₀el π
   have hE₁fix : E₀.map π ≤ fixSubgroup β := by
     rintro _ ⟨x, hx, rfl⟩
     show β (π x) = π x
     rw [← hcomm x, hE₀fix x hx]
-  have hsplit := card_map_mul_card_inf_ker π E₀
+  have hsplit := inv_card_map_mul_card_inf_ker π E₀
   rw [hE₀card] at hsplit
   by_cases hF : E₀ ⊓ π.ker = ⊥
   ·
     rw [hF, Subgroup.card_bot, mul_one] at hsplit
     refine ⟨E₀.map π, hE₁fix, hE₁el, ?_⟩
-    have hle := le_pRank_three_of_card (le_refl (E₀.map π)) hE₁el
-      (m := CFSG.Open.pRank 3 E) hsplit
+    have hle := Lemma27Ns.rk5_le_pRank (le_refl (E₀.map π)) hE₁el
+      (k := CFSG.Open.pRank 3 E) hsplit
     omega
   ·
     have hFcard : Nat.card ↥(E₀ ⊓ π.ker) = 3 := card_eq_three_of_ne_bot hFel hFcard_le hF
@@ -107,7 +109,7 @@ theorem kd264I5Field_of_pieces (hC : KD264I5CoverLift) (hU : KD264I5Universal) :
       rw [← hFcard]
       exact Subgroup.card_dvd_of_le hFle
     have hm1 : 1 ≤ CFSG.Open.pRank 3 (Subgroup.center L) :=
-      one_le_pRank_three_of_three_dvd _ h3L
+      RankThreeTheoremC.one_le_pRank_three_of_dvd_card _ h3L
     obtain ⟨q, hq⟩ : ∃ q, CFSG.Open.pRank 3 E = q + 1 := ⟨CFSG.Open.pRank 3 E - 1, by omega⟩
     have hcardE₁ : Nat.card ↥(E₀.map π) = 3 ^ q := by
       rw [hFcard, hq, pow_succ] at hsplit
@@ -115,7 +117,7 @@ theorem kd264I5Field_of_pieces (hC : KD264I5CoverLift) (hU : KD264I5Universal) :
     rcases Nat.lt_or_ge (CFSG.Open.pRank 3 (Subgroup.center K)) 1 with hr0 | hr1'
     ·
       refine ⟨E₀.map π, hE₁fix, hE₁el, ?_⟩
-      have hle := le_pRank_three_of_card (le_refl (E₀.map π)) hE₁el (m := q) hcardE₁
+      have hle := Lemma27Ns.rk5_le_pRank (le_refl (E₀.map π)) hE₁el (k := q) hcardE₁
       omega
     ·
       have hr : CFSG.Open.pRank 3 (Subgroup.center K) = 1 := by omega
@@ -163,15 +165,15 @@ theorem kd264I5Field_of_pieces (hC : KD264I5CoverLift) (hU : KD264I5Universal) :
             exact Subgroup.mem_zpowers z
           exact hzE₁ (Subgroup.mem_inf.mp hzmem).1
       have hcardE : Nat.card ↥(E₀.map π ⊔ Subgroup.zpowers z) = 3 ^ (q + 1) := by
-        have hmul := card_sup_mul_card_inf_of_le_normalizer hBnorm
+        have hmul := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hBnorm
         rw [hinf, Subgroup.card_bot, mul_one, hcardE₁, Nat.card_zpowers, hzord] at hmul
         rw [hmul, pow_succ]
       have hEel : IsElemAbelian 3 (E₀.map π ⊔ Subgroup.zpowers z) :=
         I5Field.isElemAbelian_sup_zpowers hE₁el hzc hz3
       have hzfix' : Subgroup.zpowers z ≤ fixSubgroup β := hzfix
       refine ⟨E₀.map π ⊔ Subgroup.zpowers z, sup_le hE₁fix hzfix', hEel, ?_⟩
-      have hle := le_pRank_three_of_card (le_refl (E₀.map π ⊔ Subgroup.zpowers z)) hEel
-        (m := q + 1) hcardE
+      have hle := Lemma27Ns.rk5_le_pRank (le_refl (E₀.map π ⊔ Subgroup.zpowers z)) hEel
+        (k := q + 1) hcardE
       omega
 end CFSG.LocalAnalysis.GLTheoremA.KD264Lie
 

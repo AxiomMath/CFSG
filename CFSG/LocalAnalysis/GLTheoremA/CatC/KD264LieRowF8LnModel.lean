@@ -5,6 +5,14 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowF8LnDesc
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowF8Pieces
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieOutCycLinear
 public import CFSG.HardMathSupport.Solomon.Coordinator.InndiagPSLn
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Basic.Finite.Prod
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -21,34 +29,12 @@ open CFSG.Open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentI
 
 section Aux
 
-theorem finite_mulAut' {P : Type*} [Group P] [Finite P] : Finite (MulAut P) :=
-  Finite.of_injective (fun α : MulAut P => (α : P → P)) fun _ _ h => MulEquiv.ext (congrFun h)
-
 theorem center_projectiveSL_eq_bot {N : ℕ} (hN : 3 ≤ N) {K : Type} [Field K] :
     Subgroup.center (projectiveSL N K) = ⊥ := by
   have : IsSimpleGroup (projectiveSL N K) :=
     CFSG.GH74.GLS.Stage2.Bender.Thm1.Ln.isSimpleGroup_projectiveSL hN
-  exact center_eq_bot_of_simple_nonabelian
+  exact GorensteinWalter.Helpers.center_eq_bot_of_noncommutative
     (CFSG.GH74.GLS.Stage2.Bender.Thm1.Ln.exists_noncomm_projectiveSL hN)
-
-theorem conj_injective' {P : Type*} [Group P] (hZ : Subgroup.center P = ⊥) :
-    Function.Injective (MulAut.conj : P →* MulAut P) := by
-  rw [injective_iff_map_eq_one]
-  intro x hx
-  have hmem : x ∈ Subgroup.center P := by
-    rw [Subgroup.mem_center_iff]
-    intro z
-    have h1 : x * z * x⁻¹ = z := by
-      simpa [MulAut.conj_apply] using congrArg (fun φ : MulAut P => φ z) hx
-    calc z * x = (x * z * x⁻¹) * x := by rw [h1]
-      _ = x * z := by group
-  rw [hZ] at hmem
-  exact hmem
-
-theorem mulAut_conj_conj {P : Type*} [Group P] (φ : MulAut P) (x : P) :
-    φ * MulAut.conj x * φ⁻¹ = MulAut.conj (φ x) := by
-  ext z
-  simp [MulAut.conj_apply]
 
 theorem mem_inner_of_pow_three {N : ℕ} (hN : 3 ≤ N) {K : Type} [Field K] [Finite K]
     (hK : Nat.card K = 8) {a : MulAut (projectiveSL N K)}
@@ -57,7 +43,7 @@ theorem mem_inner_of_pow_three {N : ℕ} (hN : 3 ≤ N) {K : Type} [Field K] [Fi
   obtain ⟨X, rfl⟩ := (mem_linearAutGroup_iff).1
     (CFSG.HardMathSupport.Solomon.Coordinator.innAutDerived_le_linearAutGroup hN ha)
   have h1 : conjAut N K (X ^ 3) = 1 := by rw [map_pow]; exact ha3
-  obtain ⟨u, hu⟩ := (conjAut_eq_one_iff hN _).1 h1
+  obtain ⟨u, hu⟩ := (GH74.GLS.Stage2.OddAut.conjAut_eq_one_iff_of_three_le hN _).1 h1
   have h7 : ∀ w : Kˣ, w ^ 7 = 1 := fun w => by
     have : Nat.card Kˣ = 7 := by rw [Nat.card_units, hK]
     rw [← this]
@@ -80,7 +66,7 @@ theorem mem_inner_of_pow_three {N : ℕ} (hN : 3 ≤ N) {K : Type} [Field K] [Fi
       rw [← Matrix.GeneralLinearGroup.val_det_apply, hZdet, Units.val_one]⟩
   have hg : Matrix.SpecialLinearGroup.toGL g = Z := Units.ext rfl
   refine ⟨proj N K g, ?_⟩
-  rw [← conjAut_toGL_eq, hg]
+  rw [← RankFourTheoremC.l212in_conjAut_toGL, hg]
   show conjAut N K Z = conjAut N K X
   rw [map_mul, conjAut_scalar, one_mul]
 
@@ -90,14 +76,10 @@ section Model
 
 variable {N : ℕ} {K : Type} [Field K] [Finite K]
 
-theorem card_quotient_center_of_equiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    Nat.card (A ⧸ Subgroup.center A) = Nat.card (B ⧸ Subgroup.center B) :=
-  Nat.card_congr (QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)).toEquiv
-
 theorem card_eq_pow_pRank {G : Type*} [Group G] [Finite G] {E : Subgroup G}
     (hE : IsElemAbelian 3 E) : Nat.card E = 3 ^ CFSG.Open.pRank 3 E := by
-  obtain ⟨k, hk⟩ := card_eq_pow_three hE
-  rw [hk, pRank_eq_of_card' Nat.prime_three hE hk]
+  obtain ⟨k, hk⟩ := HardMathSupport.Timmesfeld.Tables.T1b.exists_card_pow_of_isElemAbelian hE
+  rw [hk, HardMathSupport.Solomon.Coordinator.i224_pRank_eq Nat.prime_three hE hk]
 
 theorem kerLn_model (hN : 4 ≤ N) (hK : Nat.card K = 8)
     (A : Subgroup (MulAut (projectiveSL N K))) (hA : IsElemAbelian 3 A)
@@ -108,23 +90,23 @@ theorem kerLn_model (hN : 4 ≤ N) (hK : Nat.card K = 8)
     KD264F8Datum (projectiveSL N K) A := by
   classical
   have hN3 : 3 ≤ N := by omega
-  have := finite_mulAut' (P := projectiveSL N K)
-  obtain ⟨b, hbA, hbout⟩ := IsConcreteLE.not_le_iff_exists.1 hnot
+  have := finite_mulAut_82 (G := projectiveSL N K)
+  obtain ⟨b, hbA, hbout⟩ := not_le_iff_exists_mem_notMem.1 hnot
   have hb3 : b ^ 3 = 1 := hA.2 b hbA
   obtain ⟨ι, hιinj, hιfix, hιnorm, hι3⟩ := exists_descent hN3 hK b hb3 hbout
   have hZ := center_projectiveSL_eq_bot (K := K) hN3
-  have hconjinj := conj_injective' hZ
+  have hconjinj := conj_injective_of_center_bot hZ
   have hbnotinn : b ∉ (MulAut.conj : projectiveSL N K →* MulAut (projectiveSL N K)).range :=
     fun h => hbout (inner_le_innAutDerived _ h)
   obtain ⟨E0, hE0, hE0card⟩ := exists_elemAb_card (Fin N → ZMod 2) N (Module.finrank_fin_fun _)
   have hbound : N / 2 + 1 ≤ CFSG.Open.pRank 3 A := by
-    have hE0ab : IsElemAbelian 3 (E0.map ι) := isElemAbelian_map_gen ι hE0
+    have hE0ab : IsElemAbelian 3 (E0.map ι) := StandardType.ExcFrames.isElemAbelian_map_frame ι hE0
     have hc : Nat.card (E0.map ι) = 3 ^ (N / 2) := by
       rw [Subgroup.card_map_of_injective hιinj, hE0card]
     have h1 := hout b hbA hbnotinn (E0.map ι) (by
       rintro _ ⟨v, -, rfl⟩
       exact mem_fixSubgroup.2 (hιfix v)) hE0ab
-    rwa [pRank_eq_of_card' Nat.prime_three hE0ab hc] at h1
+    rwa [HardMathSupport.Solomon.Coordinator.i224_pRank_eq Nat.prime_three hE0ab hc] at h1
   have hAcard := card_eq_pow_pRank hA
   have hout3 := outCycAt_projectiveSL (K := K) hN3 Nat.prime_three (by norm_num) A hA
   have hA0inn : A ⊓ innAutDerived (projectiveSL N K) ≤
@@ -152,13 +134,13 @@ theorem kerLn_model (hN : 4 ≤ N) (hK : Nat.card K = 8)
         _ ≤ 3 * Nat.card Ebar := Nat.mul_le_mul_left _ h1
     omega
   have hEbar_ab : IsElemAbelian 3 Ebar := by
-    refine isElemAbelian_of_map_injective _ hconjinj ?_
-    exact isElemAbelian_of_le (by rw [hEbar_map]; exact inf_le_right) hA
+    refine om_isElemAbelian_of_map_injective _ hconjinj ?_
+    exact GorensteinLyons.isElemAbelian_of_le_elem (by rw [hEbar_map]; exact inf_le_right) hA
   have hEbar_fix : ∀ x ∈ Ebar, b x = x := by
     intro x hx
     have hcomm : Commute b (MulAut.conj x) := kd264F8_commute hA hbA hx
     have h1 : MulAut.conj (b x) = MulAut.conj x := by
-      rw [← mulAut_conj_conj, hcomm.eq]
+      rw [← Fischer.mul_conj_mul_inv, hcomm.eq]
       group
     exact hconjinj h1
   have hEbar_ι : Ebar ≤ ι.range := by
@@ -174,7 +156,7 @@ theorem kerLn_model (hN : 4 ≤ N) (hK : Nat.card K = 8)
     rw [← Subgroup.card_map_of_injective (K := Et) hιinj, hEt_map]
     exact hcardEbar
   have hEt_ab : IsElemAbelian 3 Et :=
-    isElemAbelian_of_map_injective ι hιinj (by rw [hEt_map]; exact hEbar_ab)
+    om_isElemAbelian_of_map_injective ι hιinj (by rw [hEt_map]; exact hEbar_ab)
   obtain ⟨ct, hctE, hct1, L, hLc, hLn, hLq, hLd⟩ :=
     core_c (V := Fin N → ZMod 2) (Module.finrank_fin_fun _) hN Et hEt_ab hEt_card
   set x : projectiveSL N K := ι ct with hx
@@ -254,9 +236,9 @@ theorem kerLn_model (hN : 4 ≤ N) (hK : Nat.card K = 8)
       rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, ← hgn, ← hv]
     exact CFSG.Open.IsSubnormal.step hHM hHMn
       (CFSG.Open.IsSubnormal.step hMT hMTn (CFSG.Open.IsSubnormal.refl _))
-  · exact CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv
+  · exact RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv
       (L.equivMapOfInjective ι hιinj) hLq
-  · rw [← card_quotient_center_of_equiv (L.equivMapOfInjective ι hιinj)]
+  · rw [← card_quotient_center_congr (L.equivMapOfInjective ι hιinj)]
     exact hLd
 
 end Model

@@ -2,21 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafBasic
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafLieOrder
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
 namespace CFSG.ComponentClassification.EvenPump
 
 open CFSG CFSG.Blueprint CFSG.Assembly.LowTwoRank CFSG.ComponentClassification.CatLeaf
-
-theorem prime_dvd_HN {p : ℕ} (hp : p.Prime) (h : p ∣ 273030912000000) :
-    p = 2 ∨ p = 3 ∨ p = 5 ∨ p = 7 ∨ p = 11 ∨ p = 19 := by
-  have h1 : p ∈ Nat.primeFactors 273030912000000 :=
-    Nat.mem_primeFactors.2 ⟨hp, h, by norm_num⟩
-  have hpf : Nat.primeFactors 273030912000000 = {2, 3, 5, 7, 11, 19} := by
-    norm_num [Nat.primeFactors]
-  rw [hpf] at h1
-  simpa only [Finset.mem_insert, Finset.mem_singleton] using h1
 
 theorem le_five_of_choose_le_fourteen {n : ℕ} (h : n * (n - 1) / 2 ≤ 14) : n ≤ 5 := by
   by_contra hn

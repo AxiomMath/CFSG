@@ -4,6 +4,8 @@ public import CFSG.LargeExtraspecial.AS35WSp4
 public import CFSG.LargeExtraspecial.AS35WL5U5
 public import CFSG.LargeExtraspecial.AS35WComp
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4Classify
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -17,14 +19,9 @@ namespace AS35W
 
 variable {K : Type} [Field K] [Finite K]
 
-theorem card_SL2 : Nat.card (Matrix.SpecialLinearGroup (Fin 2) K) =
-    Nat.card K * (Nat.card K ^ 2 - 1) := by
-  rw [LinearFlag.card_SL_eq (by norm_num)]
-  simp
-
 theorem sq_dvd_card_X0 (hodd : Odd (Nat.card K)) : Nat.card K ^ 2 ∣ Nat.card (X0 K) := by
   classical
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : K) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   set φ := (proj 2 K).comp (blkSL K)
   have hX0 : X0 K = φ.range := by
     have e : centralizer ({T1 K} : Set (StatedSp 2 K)) = (blkSL K).range := by
@@ -46,7 +43,7 @@ theorem sq_dvd_card_X0 (hodd : Odd (Nat.card K)) : Nat.card K ^ 2 ∣ Nat.card (
         exact Prod.ext (Subtype.ext (h1.trans rfl)) (Subtype.ext (h1'.trans rfl))
     exact (card_le_of_forall_mem _ _ hsub).trans Finset.card_le_two
   have hmul := Subgroup.card_mul_index φ.ker
-  rw [Subgroup.index_ker, Nat.card_prod, card_SL2] at hmul
+  rw [Subgroup.index_ker, Nat.card_prod, card_specialLinearGroup_two] at hmul
   rw [hX0]
   have hdvd : Nat.card K ^ 2 ∣ Nat.card φ.ker * Nat.card φ.range := by
     rw [hmul]
@@ -77,7 +74,7 @@ theorem conj_mem_Lsub (hodd : Odd (Nat.card K)) (hK : 4 ≤ Nat.card K)
       ((centralizer _).inv_mem hc)
   have hperf : ⁅(Lsub K).map φ, (Lsub K).map φ⁆ = (Lsub K).map φ := by
     rw [← map_commutator, lsub_perfect hK]
-  exact perfect_le_L (two_ne_zero_of_odd_card hodd) hM hperf ⟨n, hn, rfl⟩
+  exact perfect_le_L (ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd) hM hperf ⟨n, hn, rfl⟩
 
 open CFSG.ComponentClassification.CatFactsSmall.PSp43 in
 theorem sp4W2Input :
@@ -85,7 +82,7 @@ theorem sp4W2Input :
   intro X _ _ p f hp hp2 hf h
   obtain ⟨-, -, K, _, _, hK, ⟨e⟩⟩ := CFSG.GH74.Generic.lieModel_psp_data h
   by_cases h3 : p ^ f = 3
-  · obtain ⟨rfl, rfl⟩ := CFSG.GH74.Generic.eq_three_of_pow_eq_three hp hf h3
+  · obtain ⟨rfl, rfl⟩ := eq_three_of_pow_eq_three hp hf h3
     obtain ⟨e'⟩ := equiv_of_lieModel h
     exact W2Good.of_mulEquiv e' w2Good_QP45
   intro z hz

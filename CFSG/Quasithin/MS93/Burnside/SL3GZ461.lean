@@ -131,9 +131,9 @@ include h
 
 theorem burnsideSL3G_stab_le_normalizer_centerOf_vi (α : Vtx (puAmalgam h.le)) (k : ℕ) :
     stab _ α ≤ Subgroup.normalizer (centerOf (Vi (puAmalgam h.le) α k) : Set _) := by
-  refine le_normalizer_of_map_conj_le fun g hg => ?_
-  rw [← PU.centerOf_map (MulAut.conj g).injective,
-    map_conj_eq_of_mem_normalizer (S38G.stab_le_normalizer_vi α k hg)]
+  refine AGLEmbedding.le_normalizer_of_forall_map_conj_le fun g hg => ?_
+  rw [← AGLEmbedding.KFactProofs.Sp48.centerOf_map (MulAut.conj g).injective,
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (S38G.stab_le_normalizer_vi α k hg)]
 
 theorem burnsideSL3G_zm_le_centerOf_vi {α : Vtx (puAmalgam h.le)} (hα : IsMVtx _ α) {k : ℕ}
     (hk : k < critDist (puAmalgam h.le)) : ZM (puAmalgam h.le) α ≤ centerOf (Vi _ α k) := by
@@ -156,7 +156,7 @@ theorem burnsideSL3G_commutator_centerOf_zm_le (hb : 2 < critDist (puAmalgam h.l
   refine le_inf ?_ ?_
   · rw [Subgroup.commutator_comm, commutator_zm_eq_commutator_uloc_of_le_qv h hc'.1 hα'ε hNε]
     exact Subgroup.le_normalizer_iff_commutator_le_left.mp
-      (hNs.trans (stab_le_normalizer_puTrans h.le (S4A.Uq_normal h) α'))
+      (hNs.trans (stab_le_normalizer_puTrans h.le (S36.Uq_normal h) α'))
   · have h1 : ⁅centerOf (burnsideSL3G_vb (puAmalgam h.le) α), ZM _ α'⁆ ≤
         centerOf (burnsideSL3G_vb (puAmalgam h.le) α) :=
       Subgroup.le_normalizer_iff_commutator_le_left.mp

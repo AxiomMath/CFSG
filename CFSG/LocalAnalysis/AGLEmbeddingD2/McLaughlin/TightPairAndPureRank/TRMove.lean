@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.TRBridge
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -59,8 +60,8 @@ theorem false_of_both_le_gnC {M X₀ T L₁ L₂ : Subgroup G} (hTX : T ≤ X₀
     exact Subgroup.mem_centralizer_iff.mpr fun g hg => hc' g hg u hu.2
   have hrk : 2 ≤ Open.pRank 3 (Subgroup.normalizer (Z : Set ↥X₀)) := by
     have h1 := pRank_add_le_pRank_sup_of_coprime Nat.prime_three hc' hi
-    have h2 := CFSG.AGLEmbeddingD2.one_le_pRank_of_dvd Nat.prime_three h3₁
-    have h3 := CFSG.AGLEmbeddingD2.one_le_pRank_of_dvd Nat.prime_three h3₂
+    have h2 := KFactProofs.GLBCoreNormalizer.one_le_pRank_of_dvd Nat.prime_three h3₁
+    have h3 := KFactProofs.GLBCoreNormalizer.one_le_pRank_of_dvd Nat.prime_three h3₂
     have h4 : Open.pRank 3 (barM M L₁ ⊔ barM M L₂) =
         Open.pRank 3 (L₁.subgroupOf X₀ ⊔ L₂.subgroupOf X₀) := by
       rw [← barM_sup_eq hL₁M hL₂M, pRank_barM_eq Nat.prime_three (by norm_num) M _ (sup_le hL₁M hL₂M),
@@ -79,7 +80,7 @@ theorem false_of_both_le_gnC {M X₀ T L₁ L₂ : Subgroup G} (hTX : T ≤ X₀
   have h3L₁' : 3 ∣ Nat.card (L₁.subgroupOf X₀) := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hL₁X).toEquiv]
     exact h3L₁
-  exact hp hrk _ (fun l hl => hsup (Subgroup.mem_sup_left hl)) (perfect_subgroupOf hL₁X hp₁) h3L₁'
+  exact hp hrk _ (fun l hl => hsup (Subgroup.mem_sup_left hl)) (commutator_subgroupOf_eq_of_commutator_eq hL₁X hp₁) h3L₁'
 
 omit [Finite G] in
 theorem le_gnC_of_conj {M X₀ T L₁ L₂ : Subgroup G} (hXM : X₀ ≤ M) (hTX : T ≤ X₀)

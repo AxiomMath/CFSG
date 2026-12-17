@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecKId
 public import CFSG.Quasithin.Vol2.Ch10SecQ1SU3
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherEvenSymplecticNormalForm
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -20,7 +23,7 @@ theorem nontrivial_of_targetCard (hT : TargetCard (Nat.card ↥L)) : Nontrivial 
 theorem false_of_row_alt7 (h : AlternatingNatural L ⊤ ⊥ 7) (hT : TargetCard (Nat.card ↥L)) :
     False := by
   obtain ⟨π, hR⟩ := h
-  refine false_of_simple_surj (SecA.isSimpleGroup_alt (n := 7) (by norm_num)) ?_ hT π hR.1
+  refine false_of_simple_surj (Bridge.alt_isSimple (m := 7) (by norm_num)) ?_ hT π hR.1
   rw [SecA.card_alt 7 (by norm_num)]
   exact not_targetCard_2520
 
@@ -32,7 +35,7 @@ theorem false_of_row_orth {m : ℕ} (hm : 1 ≤ m) (h : BinaryOrthogonalFour L �
   have hs' : IsSimpleGroup ↥(StatedSL 2 K) :=
     (specialLinearGroupEquivStatedSL 2 K).symm.isSimpleGroup
   refine false_of_simple_surj hs' ?_ hT π hR.1
-  rw [SecA.card_statedSL, SecA.card_SL_two_pow hK]
+  rw [Open.StatedAPI.card_statedSL, SecA.card_SL_two_pow hK]
   exact not_targetCard_sl2 _
 
 theorem false_of_row_su3 {m : ℕ} (h : BinaryNaturalSU3 L ⊤ ⊥ m) (hT : TargetCard (Nat.card ↥L))
@@ -120,7 +123,7 @@ theorem false_of_part3 [Finite V] (h3 : AsB45Part3 G L)
     have hsimple' : IsSimpleGroup ↥(StatedSp 2 K) := (MulEquiv.ofBijective _ hbij).isSimpleGroup
     refine false_of_simple_surj hsimple' ?_ hT π hR.1
     rw [SecA.card_Sp4_pow hK]
-    exact not_targetCard_of_dvd (sixteen_dvd_two_pow_mul (by omega) _)
+    exact not_targetCard_of_dvd (sixteen_dvd_pow_mul (by omega) _)
   · refine not_sixteen_dvd hT ?_
     have hc : Nat.card ↥L = 604800 := (Nat.card_congr e.toEquiv).trans CFSG.Sporadic.J2.card_J2
     rw [hc]

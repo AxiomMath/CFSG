@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Foote47L216Config
 public import CFSG.LocalAnalysis.ComponentClassification.Foote47P4Common
 public import CFSG.LocalAnalysis.ComponentClassification.Foote47L216AbelianKernel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -75,7 +78,7 @@ theorem P_le_normalizer_Q (c : ActualConf M T S P t z) :
     P ≤ normalizer ((T ⊓ centralizer ({t} : Set G) : Subgroup G) : Set G) := by
   intro p hp
   rw [← c.hQP]
-  exact mem_normalizer_inf' (le_normalizer hp)
+  exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hp)
     (mem_normalizer_coreActionKernel (P_le_normalizer_Kt c hp))
 
 theorem P_le_centralizer_z (c : ActualConf M T S P t z) :
@@ -105,7 +108,7 @@ theorem eq_one_of_mem_Q_Kt_of_center_eq_bot (c : ActualConf M T S P t z)
     (hZ : center (K t ⧸ pPrimeCore 2 (K t)) = ⊥) {x : G}
     (hxQ : x ∈ T ⊓ centralizer ({t} : Set G)) (hxF : x ∈ K t) : x = 1 := by
   have hxO := mem_oddCoreIn_of_mem_coreActionKernel hZ hxF (c.hQF hxQ)
-  exact eq_one_of_mem_of_odd (c.hPsyl.isPGroup.to_le (Q_le_P c))
+  exact eq_one_of_pgroup_of_odd (c.hPsyl.isPGroup.to_le (Q_le_P c))
     (odd_card_oddCoreIn _) hxQ hxO
 
 theorem eq_one_of_mem_Q_Kt (c : ActualConf M T S P t z)
@@ -132,7 +135,7 @@ theorem R_isElemAbelian_card_sixteen (c : ActualConf M T S P t z)
     (eKt : K t ⧸ pPrimeCore 2 (K t) ≃* PSL(2, GaloisField 2 4)) :
     CFSG.Open.IsElemAbelian 2 (P ⊓ K t) ∧ Nat.card ↥(P ⊓ K t) = 16 := by
   have hR : IsSylowOf 2 (P ⊓ K t) (K t) := isSylowOf_R_Kt c hKt
-  obtain ⟨S, hS, hPS⟩ := exists_isSylowOf_ge_of_le (P_le_normalizer_Kt c) c.hPsyl.isPGroup
+  obtain ⟨S, hS, hPS⟩ := GH74.Generic.BProg.B2.twoSided_exists_isSylowOf_ge (P_le_normalizer_Kt c) c.hPsyl.isPGroup
   have hSinf : IsSylowOf 2 (S ⊓ K t) (K t) :=
     hS.inf_of_le_normalizer le_normalizer le_rfl
   have hRle : P ⊓ K t ≤ S ⊓ K t := inf_le_inf hPS le_rfl

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.ONanLemma
 public import Mathlib
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -25,18 +27,6 @@ theorem mem_fixSp {η : V ≃ₗ[ZMod 2] V} {v : V} : v ∈ fixSp η ↔ η v = 
 
 theorem mem_comSp {η : V ≃ₗ[ZMod 2] V} {v : V} : v ∈ comSp η ↔ ∃ u, η u - u = v := by
   simp [comSp]
-
-theorem add_self (v : V) : v + v = 0 := (ONan.add_eq_zero_iff_eq v v).mpr rfl
-
-theorem neg_eq (v : V) : -v = v := by
-  rw [neg_eq_iff_add_eq_zero, add_self]
-
-theorem sub_eq_add (u v : V) : u - v = u + v := by
-  rw [sub_eq_add_neg, neg_eq]
-
-theorem odd_nsmul {n : ℕ} (hn : Odd n) (v : V) : n • v = v := by
-  obtain ⟨t, rfl⟩ := hn
-  rw [add_nsmul, mul_comm, mul_nsmul, two_nsmul, add_self, zero_add, one_nsmul]
 
 theorem apply_mem_comSp {η g : V ≃ₗ[ZMod 2] V} (hg : g * η = η * g) {v : V}
     (hv : v ∈ comSp η) : g v ∈ comSp η := by
@@ -83,7 +73,7 @@ theorem isCompl_comSp_fixSp [Finite V] {η : V ≃ₗ[ZMod 2] V} (hodd : Odd (or
     have hfix : η (η u - u) = η u - u := mem_fixSp.mp hv'
     have hu : η u = u + (η u - u) := by abel
     have h1 := pow_apply_eq_add_nsmul hu hfix (orderOf η)
-    rw [pow_orderOf_eq_one, FunLike.coe_one_eq_id, id, odd_nsmul hodd] at h1
+    rw [pow_orderOf_eq_one, FunLike.coe_one_eq_id, id, odd_nsmul_eq_self hodd] at h1
     have h2 : u + (η u - u) - u = u - u := by rw [← h1]
     simpa using h2
   · rw [comSp, fixSp, LinearMap.finrank_range_add_finrank_ker]

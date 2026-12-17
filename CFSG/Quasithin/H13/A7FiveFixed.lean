@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.A7AltFive
 public import CFSG.Quasithin.H13.StatementsL3
 public import CFSG.Quasithin.SteinbergCBAlternatingFive
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -55,7 +57,7 @@ theorem exists_conj_kleinV0 {S : Subgroup (Perm (Fin 5))} (hSA : S ≤ alternati
       rw [Nat.card_congr (subgroupOfEquivOfLe hXA).toEquiv, hX]
     refine ⟨IsPGroup.of_card (n := 2) (by rw [hc]; norm_num), ?_⟩
     have h := (X.subgroupOf (alternatingGroup (Fin 5))).index_mul_card
-    rw [hc, SteinbergCB.nat_card_alternating_five] at h
+    rw [hc, card_alternatingGroup_fin_five] at h
     omega
   obtain ⟨h1, h1'⟩ := key S hSA hS
   obtain ⟨h2, h2'⟩ := key kleinV0 kleinV0_le_alternating nat_card_kleinV0
@@ -133,28 +135,11 @@ theorem toAdd_allOnes_zpow (k : ℤ) (i : Fin 5) :
   rw [toAdd_zpow]
   simp [G6.allOnes]
 
-theorem altDn_five_ker_eq_bot : (FFModel.altDn 5).ker = ⊥ := by
-  show Subgroup.zpowers (G6.allOnes 5) ⊓ G6.coreMod 5 = ⊥
-  rw [eq_bot_iff]
-  rintro x ⟨hx1, hx2⟩
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx1
-  have hx2 : G6.allOnes 5 ^ k ∈ G6.coreMod 5 := hx2
-  rw [G6.mem_coreMod] at hx2
-  simp only [toAdd_allOnes_zpow, Finset.sum_const, Finset.card_univ, Fintype.card_fin] at hx2
-  have hk : (k : ZMod 2) = 0 := by
-    have h5 : (5 : ZMod 2) = 1 := by decide
-    rwa [nsmul_eq_mul, Nat.cast_ofNat, h5, one_mul] at hx2
-  rw [Subgroup.mem_bot]
-  apply Multiplicative.toAdd.injective
-  funext i
-  rw [toAdd_allOnes_zpow, hk]
-  rfl
-
 theorem altDn_five_mk_injective :
     Function.Injective (QuotientGroup.mk : ↥(FFModel.altDn 5).sec →
       ↥(FFModel.altDn 5).sec ⧸ (FFModel.altDn 5).ker.subgroupOf (FFModel.altDn 5).sec) := by
   intro a b h
-  rw [QuotientGroup.eq, mem_subgroupOf, altDn_five_ker_eq_bot, Subgroup.mem_bot] at h
+  rw [QuotientGroup.eq, mem_subgroupOf, altDn5_ker_828, Subgroup.mem_bot] at h
   have h' : a⁻¹ * b = 1 := Subtype.ext h
   rw [inv_mul_eq_one] at h'
   exact h'
@@ -162,23 +147,6 @@ theorem altDn_five_mk_injective :
 section Module
 
 variable {G : Type} [Group G]
-
-theorem nat_card_sylow_two_of_card_sixty {H : Type*} [Group H] [Finite H] (hH : Nat.card H = 60)
-    (P : Sylow 2 H) : Nat.card P = 4 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_card).1 P.isPGroup
-  have h1 := (P : Subgroup H).index_mul_card
-  rw [hH, hk] at h1
-  have h2 := P.not_dvd_index
-  have hk6 : k < 6 := by
-    by_contra hlt
-    push Not at hlt
-    have : 2 ^ 6 ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) hlt
-    have hpos : 0 < (P : Subgroup H).index := Nat.pos_of_ne_zero
-      (fun h => by rw [h, zero_mul] at h1; norm_num at h1)
-    nlinarith
-  rw [hk]
-  interval_cases k <;> omega
 
 theorem IsA5ModuleUnder.conj_eq_of_fixed [Finite G] {K W S : Subgroup G}
     (hW : IsA5ModuleUnder K W) (hS2 : IsPGroup 2 S) (hSodd : ¬ 2 ∣ S.relIndex K) {x : G}
@@ -234,9 +202,9 @@ theorem IsA5ModuleUnder.conj_eq_of_fixed [Finite G] {K W S : Subgroup G}
   have hP2 : (P2 : Subgroup (autOn K W)) = (S.subgroupOf K).map f := by
     rw [hP2def, Sylow.coe_mapSurjective, hP1]
   have hP2card : Nat.card P2 = 4 := by
-    refine nat_card_sylow_two_of_card_sixty ?_ P2
+    refine card_sylow_two_of_card_sixty ?_ P2
     rw [← Nat.card_congr (MulEquiv.ofBijective π ⟨hπi, hπs⟩).toEquiv]
-    exact SteinbergCB.nat_card_alternating_five
+    exact card_alternatingGroup_fin_five
   set S' : Subgroup (alternatingGroup (Fin 5)) := (P2 : Subgroup (autOn K W)).comap π
     with hS'def
   have hS'card : Nat.card S' = 4 := by

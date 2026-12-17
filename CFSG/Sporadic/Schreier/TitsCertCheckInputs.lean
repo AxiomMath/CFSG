@@ -36,3 +36,15 @@ open CFSG.Certificates.Native CFSG.Monster.B.Co2.Native
   commArr 1755 (wordArr 1755 titsDArrs (titsPerfR j)) (wordArr 1755 titsDArrs (titsPerfS j))
 
 end CFSG.Sporadic.Schreier.Tits
+
+end
+
+namespace CFSG.AGLEmbeddingD2
+open CFSG.Sporadic.Schreier.Tits
+
+public theorem tits_five_dArr_size (j : ℕ) : (titsDArr j).size = 1755 := by
+  unfold titsDArr CFSG.Sporadic.Schreier.Tits.commArr
+  unfold CFSG.Monster.B.Co2.Native.compA
+  exact Array.size_ofFn
+
+end CFSG.AGLEmbeddingD2

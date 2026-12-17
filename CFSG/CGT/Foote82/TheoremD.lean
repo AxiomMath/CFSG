@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.AGLEmbedding.WeakBlockInputs
 import CFSG.LocalAnalysis.QuasithinUnique.Ch1.CharTwo
 import CFSG.RankThree.PartTwo.Sec19.SimsTheoremCFooteBlocks
 import CFSG.RankThree.PartTwo.Sec19.SimsTheoremCTI
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.LocalCore_2
+import CFSG.Shared.Open.LocalVocabulary
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -14,61 +17,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.AGLEmbedding CFSG.RankThree.PartTwo
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem le_normalizer_commutator {X A B : Subgroup G}
-    (hA : X ≤ Subgroup.normalizer (A : Set G)) (hB : X ≤ Subgroup.normalizer (B : Set G)) :
-    X ≤ Subgroup.normalizer ((⁅A, B⁆ : Subgroup G) : Set G) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, Subgroup.map_commutator,
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hA hx),
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hB hx)]
-
-omit [Finite G] in
-private theorem commutator_eq_bot_of_perfect {X A : Subgroup G} (hA : ⁅A, A⁆ = A)
-    (h : ⁅⁅X, A⁆, A⁆ = ⊥) : ⁅X, A⁆ = ⊥ := by
-  have h1 : ⁅⁅A, X⁆, A⁆ = ⊥ := by rw [Subgroup.commutator_comm A X]; exact h
-  have h3 := Subgroup.commutator_commutator_eq_bot_of_rotate h1 h
-  rw [hA] at h3
-  rw [Subgroup.commutator_comm]
-  exact h3
-
-omit [Finite G] in
-private theorem commutator_commutator_le_of_rotate {N H₁ H₂ H₃ : Subgroup G}
-    (h₁ : H₁ ≤ Subgroup.normalizer (N : Set G)) (h₂ : H₂ ≤ Subgroup.normalizer (N : Set G))
-    (h₃ : H₃ ≤ Subgroup.normalizer (N : Set G)) (h1 : ⁅⁅H₂, H₃⁆, H₁⁆ ≤ N)
-    (h2 : ⁅⁅H₃, H₁⁆, H₂⁆ ≤ N) : ⁅⁅H₁, H₂⁆, H₃⁆ ≤ N := by
-  set K := Subgroup.normalizer (N : Set G) with hK
-  set f : ↥K →* ↥K ⧸ N.subgroupOf K := QuotientGroup.mk' (N.subgroupOf K) with hf
-  have hmap : ∀ {H : Subgroup G}, H ≤ K → (H.subgroupOf K).map K.subtype = H := fun hH => by
-    rw [Subgroup.subgroupOf_map_subtype, inf_of_le_left hH]
-  have key : ∀ X : Subgroup ↥K, X.map K.subtype ≤ N ↔ X.map f = ⊥ := by
-    intro X
-    rw [Subgroup.map_eq_bot_iff, hf, QuotientGroup.ker_mk', Subgroup.map_le_iff_le_comap]
-    rfl
-  have e : ∀ {H H' H'' : Subgroup G}, H ≤ K → H' ≤ K → H'' ≤ K →
-      ⁅⁅H, H'⁆, H''⁆ =
-        (⁅⁅H.subgroupOf K, H'.subgroupOf K⁆, H''.subgroupOf K⁆).map K.subtype := by
-    intro H H' H'' hH hH' hH''
-    rw [Subgroup.map_commutator, Subgroup.map_commutator, hmap hH, hmap hH', hmap hH'']
-  rw [e h₂ h₃ h₁, key, Subgroup.map_commutator, Subgroup.map_commutator] at h1
-  rw [e h₃ h₁ h₂, key, Subgroup.map_commutator, Subgroup.map_commutator] at h2
-  rw [e h₁ h₂ h₃, key, Subgroup.map_commutator, Subgroup.map_commutator]
-  exact Subgroup.commutator_commutator_eq_bot_of_rotate h1 h2
-
-private theorem inf_centralizer_ne_bot {Q : Subgroup G} (hQ : IsPGroup 2 Q) (hQ0 : Q ≠ ⊥) :
-    Q ⊓ Subgroup.centralizer (Q : Set G) ≠ ⊥ := by
-  have : Nontrivial Q := (Subgroup.nontrivial_iff_ne_bot Q).mpr hQ0
-  have : Nontrivial (Subgroup.center Q) := hQ.center_nontrivial
-  obtain ⟨⟨z, hz⟩, hz1⟩ := exists_ne (1 : Subgroup.center Q)
-  intro hbot
-  have hzmem : (z : G) ∈ Q ⊓ Subgroup.centralizer (Q : Set G) := by
-    refine ⟨z.2, Subgroup.mem_centralizer_iff.mpr fun h hh => ?_⟩
-    have := Subgroup.mem_center_iff.mp hz ⟨h, hh⟩
-    exact congrArg Subtype.val this
-  rw [hbot, Subgroup.mem_bot] at hzmem
-  apply hz1
-  exact Subtype.ext (Subtype.ext hzmem)
 
 private theorem le_normalizer_inf_centralizer {X Q : Subgroup G}
     (hX : X ≤ Subgroup.normalizer (Q : Set G)) :
@@ -89,21 +37,6 @@ private theorem le_normalizer_inf_centralizer {X Q : Subgroup G}
   calc q * (x * n * x⁻¹) = x * ((x⁻¹ * q * x) * n) * x⁻¹ := by group
     _ = x * (n * (x⁻¹ * q * x)) * x⁻¹ := by rw [hc]
     _ = x * n * x⁻¹ * q := by group
-
-omit [Finite G] in
-private theorem pCoreOf_le_pCoreOf_of_subnormal {H K : Subgroup G} (h : IsSubnormal H K) :
-    pCoreOf 2 H ≤ pCoreOf 2 K := by
-  induction h with
-  | refl => exact le_rfl
-  | @step H M K hle hN _ ih =>
-    refine le_trans ?_ ih
-    refine le_pCoreOf_of_le_normalizer
-      ((CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 H).trans hle) ?_
-      (CFSG.RankThree.PartTwo.Sec19.SimsTheoremC.isPGroup_pCoreOf H)
-    intro m hm
-    have hmH : m ∈ Subgroup.normalizer (H : Set G) :=
-      (Subgroup.normal_subgroupOf_iff_le_normalizer hle).mp hN hm
-    exact CFSG.RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf H hmH
 
 omit [Finite G] in
 private theorem pCoreOf_ne_bot_of_max {M : Subgroup G} (hM : GLBIsMaxTwoLocal M) :
@@ -183,15 +116,15 @@ private theorem commutator_commutator_eq_bot_of_not_abelian {H J R : Subgroup G}
     CFSG.RankThreeCoreUniqueness.Helpers.localGroup_le_normalizer_pCoreOf 2 J
   have hRQ : R ≤ Subgroup.normalizer (blockQ J : Set G) :=
     hRJ.trans (CFSG.RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf J)
-  have hRU : R ≤ Subgroup.normalizer (blockU J : Set G) := le_normalizer_commutator hRQ hRJ
+  have hRU : R ≤ Subgroup.normalizer (blockU J : Set G) := LocalAnalysis.WeakClosure81.le_normalizer_commutator_of_le_of_le hRQ hRJ
   have hJU : J ≤ Subgroup.normalizer (blockU J : Set G) :=
-    le_normalizer_commutator hJQ Subgroup.le_normalizer
+    LocalAnalysis.WeakClosure81.le_normalizer_commutator_of_le_of_le hJQ Subgroup.le_normalizer
   have hUU : blockU J ≤ Subgroup.normalizer ((⁅blockU J, blockU J⁆ : Subgroup G) : Set G) :=
     Subgroup.normalizer_commutator_ge_left _ _
-  have hRU' := le_normalizer_commutator hRU hRU
-  have hJU' := le_normalizer_commutator hJU hJU
+  have hRU' := LocalAnalysis.WeakClosure81.le_normalizer_commutator_of_le_of_le hRU hRU
+  have hJU' := LocalAnalysis.WeakClosure81.le_normalizer_commutator_of_le_of_le hJU hJU
   have h1 : ⁅blockU J, R⁆ ≤ ⁅blockU J, blockU J⁆ := by
-    have := commutator_commutator_le_of_rotate (N := ⁅blockU J, blockU J⁆) (H₁ := blockU J)
+    have := covtwoc_three_subgroups_le (N := ⁅blockU J, blockU J⁆) (H₁ := blockU J)
       (H₂ := J) (H₃ := R) hUU hJU' hRU'
       ((Subgroup.commutator_mono hJRU le_rfl))
       ((Subgroup.commutator_mono hRUZ le_rfl).trans (hZJbot.le.trans bot_le))
@@ -238,7 +171,7 @@ private theorem commutator_commutator_eq_bot_of_not_abelian {H J R : Subgroup G}
   have h11 : ⁅⁅⁅R, R⁆, J⁆, J⁆ = ⊥ := by
     rw [Subgroup.commutator_comm ⁅R, R⁆ J]
     exact h10
-  exact commutator_eq_bot_of_perfect (IsFooteBlock.commutator_eq hJ) h11
+  exact commutator_eq_bot_of_commutator_commutator_eq_bot (IsFooteBlock.commutator_eq hJ) h11
 
 private theorem forall_conj_mem_of_abelian (hc : IsCharTwoType G) {M J M₁ R : Subgroup G}
     (hJ : IsFooteBlock M J) (hM₁ : GLBIsMaxTwoLocal M₁) (hR : IsPGroup 2 R)
@@ -252,7 +185,7 @@ private theorem forall_conj_mem_of_abelian (hc : IsCharTwoType G) {M J M₁ R : 
   have hYne : Y ≠ ⊥ := inf_centralizer_ne_bot hQ₁2 (pCoreOf_ne_bot_of_max hM₁)
   have hM₁Y : M₁ ≤ Subgroup.normalizer (Y : Set G) :=
     le_normalizer_inf_centralizer
-      (CFSG.RankThree.PartTwo.Sec19.SimsTheoremC.le_normalizer_pCoreOf M₁)
+      (AGLEmbeddingD2.le_normalizer_twoCore M₁)
   have hNY : Subgroup.normalizer (Y : Set G) = M₁ :=
     normalizer_eq_of_max hM₁ inf_le_left hYne hM₁Y
   have hUQ : blockU J ≤ blockQ J := Subgroup.le_normalizer_iff_commutator_le_left.mp
@@ -312,7 +245,7 @@ private theorem forall_conj_mem_of_not_abelian {M J M₁ R : Subgroup G}
     (hU : ¬ ∀ u ∈ blockU J, ∀ v ∈ blockU J, u * v = v * u) :
     ∀ g ∈ Subgroup.normalizer (R : Set G), ∀ j ∈ J, g⁻¹ * j * g ∈ M₁ := by
   have hQ₁N : M₁ ≤ Subgroup.normalizer (pCoreOf 2 M₁ : Set G) :=
-    CFSG.RankThree.PartTwo.Sec19.SimsTheoremC.le_normalizer_pCoreOf M₁
+    AGLEmbeddingD2.le_normalizer_twoCore M₁
   have hUQ : blockU J ≤ blockQ J := Subgroup.le_normalizer_iff_commutator_le_left.mp
     (CFSG.RankThreeCoreUniqueness.Helpers.localGroup_le_normalizer_pCoreOf 2 J)
   have hYne : ⁅pCoreOf 2 M₁, pCoreOf 2 M₁⁆ ≠ ⊥ := by
@@ -322,7 +255,7 @@ private theorem forall_conj_mem_of_not_abelian {M J M₁ R : Subgroup G}
     have h1 := Subgroup.commutator_eq_bot_iff_le_centralizer.mp h
     exact (Subgroup.mem_centralizer_iff.mp (h1 (hQQ₁ (hUQ hu))) v (hQQ₁ (hUQ hv))).symm
   have hM₁Y : M₁ ≤ Subgroup.normalizer ((⁅pCoreOf 2 M₁, pCoreOf 2 M₁⁆ : Subgroup G) : Set G) :=
-    le_normalizer_commutator hQ₁N hQ₁N
+    LocalAnalysis.WeakClosure81.le_normalizer_commutator_of_le_of_le hQ₁N hQ₁N
   have hNY : Subgroup.normalizer ((⁅pCoreOf 2 M₁, pCoreOf 2 M₁⁆ : Subgroup G) : Set G) = M₁ :=
     normalizer_eq_of_max hM₁ (Subgroup.commutator_le_of_le le_rfl le_rfl) hYne hM₁Y
   have hR'J : ⁅R, R⁆ ≤ Subgroup.centralizer (J : Set G) :=
@@ -333,7 +266,7 @@ private theorem forall_conj_mem_of_not_abelian {M J M₁ R : Subgroup G}
   apply Subgroup.mem_normalizer_fintype
   intro y hy
   have hgR' : g ∈ Subgroup.normalizer ((⁅R, R⁆ : Subgroup G) : Set G) :=
-    le_normalizer_commutator (X := Subgroup.normalizer (R : Set G)) le_rfl le_rfl hg
+    LocalAnalysis.WeakClosure81.le_normalizer_commutator_of_le_of_le (X := Subgroup.normalizer (R : Set G)) le_rfl le_rfl hg
   have hw : g * y * g⁻¹ ∈ ⁅R, R⁆ :=
     (Subgroup.mem_normalizer_iff.mp hgR' y).mp (Subgroup.commutator_mono hQ₁R hQ₁R hy)
   have hwj : j * (g * y * g⁻¹) = (g * y * g⁻¹) * j :=
@@ -388,10 +321,10 @@ theorem footeSix_of_D1 (hc : IsCharTwoType G) {M J : Subgroup G} (hJ : IsFooteBl
   have hQ₁2 : IsPGroup 2 (pCoreOf 2 M₁) :=
     CFSG.RankThree.PartTwo.Sec19.SimsTheoremC.isPGroup_pCoreOf M₁
   have hQ₁N : M₁ ≤ Subgroup.normalizer (pCoreOf 2 M₁ : Set G) :=
-    CFSG.RankThree.PartTwo.Sec19.SimsTheoremC.le_normalizer_pCoreOf M₁
+    AGLEmbeddingD2.le_normalizer_twoCore M₁
   have hQ₁M : pCoreOf 2 M₁ ≤ M₁ := CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 M₁
-  have hQQ₁ : blockQ J ≤ pCoreOf 2 M₁ := pCoreOf_le_pCoreOf_of_subnormal hsub
-  obtain ⟨R, hRsyl, -⟩ := EscapingLocal.exists_isSylowTwoOf_ge (H := centralizerModTwoCore J)
+  have hQQ₁ : blockQ J ≤ pCoreOf 2 M₁ := LocalAnalysis.UniquenessCase.PartOne.Section8.r873s52_pCoreOf_le_pCoreOf_of_isSubnormal hsub
+  obtain ⟨R, hRsyl, -⟩ := Quasithin.Loc442Q.exists_sylowTwo_ge (H := centralizerModTwoCore J)
     (P := ⊥) bot_le (by simp [IsPGroup])
   have hRC : R ≤ centralizerModTwoCore J := hRsyl.1
   have hR2 : IsPGroup 2 R := hRsyl.2.1

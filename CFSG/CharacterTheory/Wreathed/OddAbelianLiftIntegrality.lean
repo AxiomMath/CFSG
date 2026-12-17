@@ -3,6 +3,7 @@ module
 public import CFSG.CharacterTheory.Semidihedral.Principal.TensorGapBound
 public import CFSG.CharacterTheory.Semidihedral.Principal.CentralQuotientRegular
 public import CFSG.CharacterTheory.Wreathed.WeightedCentralInvolutionSum
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public noncomputable section
 
@@ -65,10 +66,6 @@ theorem characterPairing_const_add_regular {U : Type u} [Group U] [Fintype U] (a
   simp only [mul_assoc, ← Finset.mul_sum]
   ring
 
-theorem isMulCommutative_of_forall_commute {H : Type u} [Group H] (U : Subgroup H)
-    (hU : ∀ a ∈ U, ∀ b ∈ U, a * b = b * a) : IsMulCommutative U :=
-  ⟨⟨fun a b => Subtype.ext (hU a a.2 b b.2)⟩⟩
-
 theorem regular_coefficients_natural {H : Type u} [Group H] [Fintype H] (U : Subgroup H)
     (hUcomm : ∀ a ∈ U, ∀ b ∈ U, a * b = b * a) (hU : 1 < Nat.card U) (Φ : H → ℂ)
     (hΦ1 : Φ 1 = Nat.card U) (hΦ : ∀ u ∈ U, u ≠ 1 → Φ u = 0)
@@ -80,7 +77,7 @@ theorem regular_coefficients_natural {H : Type u} [Group H] [Fintype H] (U : Sub
     (principalFiniteComplexRepresentation U) (principalFiniteComplexRepresentation_isIrreducible U)
   rw [principalFiniteComplexRepresentation_character] at hp₀
   obtain ⟨ψ, hψ⟩ := exists_basis_label_ne_one hU basis
-  have : IsMulCommutative U := isMulCommutative_of_forall_commute U hUcomm
+  have : IsMulCommutative U := isMulCommutative_of_forall U hUcomm
   have hψdeg : (basis.representation ψ).character 1 = 1 := by
     have : (basis.representation ψ).representation.IsIrreducible := basis.irreducible ψ
     rw [FiniteComplexRepresentation.character, Representation.char_one,
@@ -106,8 +103,8 @@ theorem regular_coefficients_natural {H : Type u} [Group H] [Fintype H] (U : Sub
   have hp₀p₀ : characterPairing (1 : U → ℂ) (1 : U → ℂ) = 1 := by
     rw [← hp₀, characterPairing_irreducible _ _ (basis.irreducible p₀) (basis.irreducible p₀),
       ite_eq_left rfl]
-  obtain ⟨m₁, hm₁⟩ := characterPairing_basis_natural basis ρ ψ
-  obtain ⟨m₀, hm₀⟩ := characterPairing_basis_natural basis ρ p₀
+  obtain ⟨m₁, hm₁⟩ := CyclicInversion.character_pairing_nat basis ρ ψ
+  obtain ⟨m₀, hm₀⟩ := CyclicInversion.character_pairing_nat basis ρ p₀
   rw [hρ, characterPairing_const_add_regular, hp₀ψ, hψdeg] at hm₁
   rw [hρ, characterPairing_const_add_regular, hp₀, hp₀p₀] at hm₀
   refine ⟨⟨m₁, ?_⟩, ⟨m₀, ?_⟩⟩

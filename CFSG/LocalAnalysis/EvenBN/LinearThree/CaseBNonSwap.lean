@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.EvenBN.LinearThree.CaseBPerfect
 public import CFSG.LocalAnalysis.EvenBN.LinearThree.CoverFixed
 public import CFSG.LargeExtraspecial.S8CBFL3
 public import CFSG.LocalAnalysis.EvenBN.LinearThree.ElementaryAbelianCard
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -34,10 +38,6 @@ section Contradiction
 
 variable {G : Type} [Group G] [Finite G] {A : Subgroup G} {f : ℕ}
 
-theorem isElemAbelian_two_of_forall {H : Type*} [Group H] {E : Subgroup H}
-    (hc : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a) (h2 : ∀ a ∈ E, a * a = 1) : IsElemAbelian 2 E :=
-  ⟨⟨⟨fun a b => Subtype.ext (hc a a.2 b b.2)⟩⟩, fun a ha => by rw [sq]; exact h2 a ha⟩
-
 theorem Hyp.card_le_two_of_le_centralizer (h : Hyp G A f) {E : Subgroup G}
     (hEC : E ≤ centralizer (A : Set G)) (hE2 : ∀ x ∈ E, x * x = 1) : Nat.card E ≤ 2 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -66,7 +66,7 @@ theorem Hyp.card_le_eight_mul (h : Hyp G A f) (hK : Nat.card K = 2 ^ f)
       (MulAut.conj : projectiveSL 3 K →* MulAut (projectiveSL 3 K)).range) := by
   have hf1 : 1 ≤ f := by have := h.three_le; omega
   set φ := (act e).comp (inclusion hEN) with hφ
-  have hR : IsElemAbelian 2 φ.range := isElemAbelian_two_of_forall
+  have hR : IsElemAbelian 2 φ.range := Tits.N.P2b.elemAb_of
     (by
       rintro _ ⟨x, rfl⟩ _ ⟨y, rfl⟩
       have hxy : x * y = y * x := Subtype.ext (hEc x x.2 y y.2)
@@ -155,7 +155,7 @@ theorem eq_bot_of_le_centralizer (hKc : Nat.card K = 2 ^ f) (e : A ≃* projecti
     have h2 := congrArg Subtype.val (e.injective h1)
     exact Subtype.ext h2
   have : Group.IsSolvable P := Group.isSolvable_of_isSolvable_injective hψ
-  exact eq_bot_of_commutator_eq_of_isSolvable hPp
+  exact eq_bot_of_perfect_of_isSolvable hPp
 
 theorem Hyp.card_le_eight_of_centralizes (h : Hyp G A f) (hKc : Nat.card K = 2 ^ f)
     (e : A ≃* projectiveSL 3 K) {D E : Subgroup G} (hDA : D ≤ A) (hDp : ⁅D, D⁆ = D)
@@ -169,7 +169,7 @@ theorem Hyp.card_le_eight_of_centralizes (h : Hyp G A f) (hKc : Nat.card K = 2 ^
     have hxI' : act e ⟨x, hEN x.2⟩ ∈
         (MulAut.conj : projectiveSL 3 K →* MulAut (projectiveSL 3 K)).range := hxI
     have hxAC := (act_mem_range_iff e (hEN x.2)).1 hxI'
-    obtain ⟨a, haA, k, hkC, hxak⟩ := OddStandard.Seitz77.mem_sup_of_commute
+    obtain ⟨a, haA, k, hkC, hxak⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
       (fun a ha k hk => mem_centralizer_iff.1 hk a ha) hxAC
     have hak : a * k = k * a := mem_centralizer_iff.1 hkC a haA
     have haD : D ≤ A ⊓ centralizer ({a} : Set G) := by
@@ -251,8 +251,8 @@ theorem Hyp.false_of_fixesLarge (h : Hyp G A f) (d : Datum A) {X Y : Subgroup G}
     set E := EX ⊔ EY with hE
     have hEc : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a := by
       intro a ha b hb
-      obtain ⟨x, hx, y, hy, rfl⟩ := exists_mul_of_mem_sup hc ha
-      obtain ⟨x', hx', y', hy', rfl⟩ := exists_mul_of_mem_sup hc hb
+      obtain ⟨x, hx, y, hy, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc ha
+      obtain ⟨x', hx', y', hy', rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc hb
       have h1 := hEXc x hx x' hx'
       have h2 := hEYc y hy y' hy'
       have h3 := hc x' hx' y hy
@@ -266,7 +266,7 @@ theorem Hyp.false_of_fixesLarge (h : Hyp G A f) (d : Datum A) {X Y : Subgroup G}
         _ = x' * y' * (x * y) := by group
     have hE2 : ∀ a ∈ E, a * a = 1 := by
       intro a ha
-      obtain ⟨x, hx, y, hy, rfl⟩ := exists_mul_of_mem_sup hc ha
+      obtain ⟨x, hx, y, hy, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc ha
       calc x * y * (x * y) = x * (y * x) * y := by group
         _ = x * (x * y) * y := by rw [hc x hx y hy]
         _ = (x * x) * (y * y) := by group
@@ -274,7 +274,7 @@ theorem Hyp.false_of_fixesLarge (h : Hyp G A f) (d : Datum A) {X Y : Subgroup G}
     have hEN : E ≤ normalizer (A : Set G) :=
       (sup_le (fun x hx => (hEX hx).2) fun y hy => (hEY hy).2).trans hCt
     have hcard : Nat.card E = (2 ^ f) ^ 2 * (2 ^ f) ^ 2 := by
-      rw [hE, card_sup_of_commute hc hinf, hEXcard, hEYcard]
+      rw [hE, card_sup_of_comm hc hinf, hEXcard, hEYcard]
     have h8 := h.card_le_eight_mul hKc e hEN hEc hE2
     have hI := card_actRange_inf_le e hEN hE2
     rw [hKc] at hI

@@ -7,6 +7,10 @@ import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B113CentLift
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B113CentBender
 import CFSG.GH74.GLS.Balance.CompNormalizes
 import CFSG.GroupTheory.OddOrderClosurePerfect
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.GroupTheory.Fitting.CharacteristicP_2
 
 public section
 
@@ -17,34 +21,6 @@ namespace Sylow155E0
 open CFSG CFSG.QuasithinUnique CFSG.QuasithinUnique.Bridge CFSG.RankThree.S4Free
 
 variable {Q : Type} [Group Q] [Finite Q]
-
-omit [Finite Q] in
-private theorem odd_orderOf_of_coprime {K : Subgroup Q} (hK : Nat.Coprime 2 (Nat.card K)) {k : Q}
-    (hk : k ∈ K) : Odd (orderOf k) := by
-  have h1 : orderOf k ∣ Nat.card K := by
-    have := orderOf_dvd_natCard (⟨k, hk⟩ : K)
-    rwa [Subgroup.orderOf_mk] at this
-  exact Nat.coprime_two_left.mp (hK.coprime_dvd_right h1)
-
-omit [Finite Q] in
-private theorem eq_one_of_odd_of_isPGroup {T : Subgroup Q} (hT : IsPGroup 2 T) {t : Q}
-    (ht : t ∈ T) (hto : Odd (orderOf t)) : t = 1 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨n, hn⟩ := IsPGroup.iff_orderOf.mp hT ⟨t, ht⟩
-  rw [Subgroup.orderOf_mk] at hn
-  have hcop : Nat.Coprime (orderOf t) (2 ^ n) := (Nat.coprime_two_right.mpr hto).pow_right n
-  exact orderOf_eq_one_iff.mp (Nat.Coprime.eq_one_of_dvd hcop (hn ▸ dvd_refl _))
-
-omit [Finite Q] in
-private theorem mem_centralizer_sup {H K : Subgroup Q} {x : Q}
-    (hH : x ∈ Subgroup.centralizer (H : Set Q)) (hK : x ∈ Subgroup.centralizer (K : Set Q)) :
-    x ∈ Subgroup.centralizer ((H ⊔ K : Subgroup Q) : Set Q) := by
-  have hle : H ⊔ K ≤ Subgroup.centralizer ({x} : Set Q) := by
-    refine sup_le (fun y hy => ?_) (fun y hy => ?_)
-    · exact Subgroup.mem_centralizer_singleton_iff.mpr (Subgroup.mem_centralizer_iff.mp hH y hy)
-    · exact Subgroup.mem_centralizer_singleton_iff.mpr (Subgroup.mem_centralizer_iff.mp hK y hy)
-  exact Subgroup.mem_centralizer_iff.mpr fun y hy =>
-    Subgroup.mem_centralizer_singleton_iff.mp (hle hy)
 
 omit [Finite Q] in
 private theorem coe_mem_centralizer {N T : Subgroup Q} (hTN : T ≤ N) {n : ↥N}
@@ -62,7 +38,7 @@ private theorem mem_centralizer_of_coprime {N : Subgroup Q} {K : Subgroup ↥N} 
   have hdis : Disjoint K (T.subgroupOf N) := by
     rw [Subgroup.disjoint_def]
     intro z hzK hzT
-    refine Subtype.ext (eq_one_of_odd_of_isPGroup hT hzT ?_)
+    refine Subtype.ext (Quasithin.F53Push.eq_one_of_odd_of_mem hT hzT ?_)
     rw [Subgroup.orderOf_coe]
     exact odd_orderOf_of_coprime hK hzK
   rw [Subgroup.mem_centralizer_iff]
@@ -88,14 +64,9 @@ theorem card_le_card_inf_sylow (S : Sylow 2 Q) {H : Subgroup Q} [H.Normal] {T : 
     _ = Nat.card ((S : Subgroup Q) ⊓ H : Subgroup Q) := e2.symm
 
 omit [Finite Q] in
-private theorem layer_normal : (layer Q).Normal := by
-  have := CFSG.LocalCores.layer_characteristic (G := Q)
-  infer_instance
-
-omit [Finite Q] in
 theorem sylow_le_normalizer_inf (S : Sylow 2 Q) :
     (S : Subgroup Q) ≤ Subgroup.normalizer (((S : Subgroup Q) ⊓ layer Q : Subgroup Q) : Set Q) := by
-  have : (layer Q).Normal := layer_normal
+  have : (layer Q).Normal := ClassicalInvolution.Asc77.AscThmA.normal_layer
   intro s hs
   have hsS : s ∈ Subgroup.normalizer ((S : Subgroup Q) : Set Q) := Subgroup.le_normalizer hs
   have hsE : s ∈ Subgroup.normalizer ((layer Q : Subgroup Q) : Set Q) := by
@@ -110,7 +81,7 @@ theorem mem_centralizer_layer
     (hx : x ∈ Subgroup.centralizer (((S : Subgroup Q) ⊓ layer Q : Subgroup Q) : Set Q))
     (hxo : Odd (orderOf x)) : x ∈ Subgroup.centralizer (layer Q : Set Q) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : (layer Q).Normal := layer_normal
+  have : (layer Q).Normal := ClassicalInvolution.Asc77.AscThmA.normal_layer
   set P : Subgroup Q := (S : Subgroup Q) ⊓ layer Q with hPdef
   have hPE : P ≤ layer Q := inf_le_right
   have hP2 : IsPGroup 2 P := S.isPGroup.to_le inf_le_left
@@ -142,7 +113,7 @@ theorem mem_centralizer_layer
 theorem centralizer_generalizedFitting_le_pCore (hO : pPrimeCore 2 Q = ⊥) :
     Subgroup.centralizer (generalizedFitting Q : Set Q) ≤ pCore 2 Q := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : (layer Q).Normal := layer_normal
+  have : (layer Q).Normal := ClassicalInvolution.Asc77.AscThmA.normal_layer
   have : (generalizedFitting Q).Normal := by
     rw [generalizedFitting.eq_sup]
     infer_instance
@@ -195,7 +166,7 @@ theorem pPrimeCore_normalizer_eq_bot (hO : pPrimeCore 2 Q = ⊥)
     mem_centralizer_of_coprime hKn hKc pCore_isPGroup (pCore_le_normalizer S)
       (pCore_normal.subgroupOf N) hk
   have hkF := mem_centralizer_generalizedFitting hO hkO (mem_centralizer_layer hSA S hkP hko)
-  exact Subtype.ext (eq_one_of_odd_of_isPGroup pCore_isPGroup
+  exact Subtype.ext (Quasithin.F53Push.eq_one_of_odd_of_mem pCore_isPGroup
     (centralizer_generalizedFitting_le_pCore hO hkF) hko)
 
 theorem layer_normalizer_eq_bot (hO : pPrimeCore 2 Q = ⊥)

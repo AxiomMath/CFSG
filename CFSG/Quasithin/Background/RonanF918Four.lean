@@ -28,9 +28,6 @@ open CFSG.Blueprint
     (Group.IsPerfect Ks ∧ Nat.card (Subgroup.center Ks) = 3 ∧
       Nonempty ((Ks ⧸ Subgroup.center Ks) ≃* ↥CFSG.Blueprint.NativeSporadic.M22))
 
-theorem lieModel_of_isPSL {X : Type} [Group X] {n p e : ℕ} (h : IsPSL n p e X) :
-    LieModel X .PSL n p e := Or.inl ⟨by decide, h⟩
-
 theorem lieModel_of_isPSU {X : Type} [Group X] {n p e : ℕ} (h : IsPSU n p e X) :
     LieModel X .PSU n p e := Or.inl ⟨by decide, h⟩
 
@@ -64,10 +61,10 @@ theorem isF918FourListU_of_fourListFine {X : Type} [Group X] (hq : CFSG.IsQuasis
   obtain ⟨hL, hA7, hM⟩ := hF
   unfold IsF918FourListU IsBenderGroupU
   rcases hL with ⟨n, -, h | h | h⟩ | ⟨n, hn, h⟩ | ⟨n, hn, h⟩ | h | ⟨n, hn, h⟩ | h | h | h | h | h
-  · exact Or.inl (Or.inl ⟨n, lieModel_of_isPSL h⟩)
+  · exact Or.inl (Or.inl ⟨n, H13.T326.lieModel_of_isPSL h⟩)
   · exact Or.inl (Or.inr (Or.inr ⟨n, lieModel_of_isSz h⟩))
   · exact Or.inl (Or.inr (Or.inl ⟨n, lieModel_of_isPSU h⟩))
-  · right; left; exact ⟨n, lieModel_of_isPSL h⟩
+  · right; left; exact ⟨n, H13.T326.lieModel_of_isPSL h⟩
   · iterate 3 right
     left
     exact ⟨n, hn, lieModel_of_isPSp4 h⟩
@@ -82,10 +79,10 @@ theorem isF918FourListU_of_fourListFine {X : Type} [Group X] (hq : CFSG.IsQuasis
     exact lieModel_of_isPSU h
   · iterate 6 right
     left
-    exact lieModel_of_isPSL h
+    exact H13.T326.lieModel_of_isPSL h
   · iterate 7 right
     left
-    exact lieModel_of_isPSL h
+    exact H13.T326.lieModel_of_isPSL h
   · iterate 8 right
     left
     refine ⟨h, fun h3 => hA7 h ?_⟩

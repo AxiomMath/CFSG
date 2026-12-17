@@ -64,7 +64,7 @@ theorem sec11_inf_le_CQg {z g : G} {C Q V : Subgroup G}
   intro v hv
   rw [Subgroup.mem_inf] at hv
   obtain ⟨hvV, hvCQ⟩ := hv
-  obtain ⟨c, hc, q, hq, hcq⟩ := exists_mul_of_mem_sup_of_commute hcomm hvCQ
+  obtain ⟨c, hc, q, hq, hcq⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hcomm hvCQ
   have hqg : q ∈ sec11Qg z g Q := by
     refine sec11_mem_Qg_of_mul hg hn hcomm hc hq (hQz q hq) ?_
     rw [← hcq]
@@ -81,7 +81,7 @@ theorem sec11_inf_le_CQg_pair {z g1 g2 : G} {C Q V : Subgroup G}
   intro v hv
   rw [Subgroup.mem_inf] at hv
   obtain ⟨hvV, hvCQ⟩ := hv
-  obtain ⟨c, hc, q, hq, hcq⟩ := exists_mul_of_mem_sup_of_commute hcomm hvCQ
+  obtain ⟨c, hc, q, hq, hcq⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hcomm hvCQ
   have hq1 : q ∈ sec11Qg z g1 Q := by
     refine sec11_mem_Qg_of_mul hg1 hn1 hcomm hc hq (hQz q hq) ?_
     rw [← hcq]

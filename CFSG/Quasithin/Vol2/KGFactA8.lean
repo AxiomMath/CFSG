@@ -2,16 +2,13 @@ module
 
 public import Certificates.Certificate7154
 public import CFSG.Quasithin.Vol2.Ch12Sec6L19
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
 namespace CFSG.Quasithin.H13.KGA8
 
 open Equiv
-
-theorem card_alternating : Nat.card (alternatingGroup (Fin 8)) = 20160 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  decide
 
 theorem factA8SolvNormPartition_holds :
     FactA8SolvNormPartition := by
@@ -49,7 +46,7 @@ theorem factA8SolvNormPartition_holds :
     · rw [hb, Subgroup.card_bot] at hYeq
       rw [← hYeq] at h9
       norm_num at h9
-    · rw [ht, Subgroup.card_top, card_alternating] at hYeq
+    · rw [ht, Subgroup.card_top, card_alt8] at hYeq
       rw [← hYeq] at h5
       norm_num at h5
   obtain ⟨S, hS, hSN⟩ := Certificates.certificate7154.1 N inf_le_right h288 hne

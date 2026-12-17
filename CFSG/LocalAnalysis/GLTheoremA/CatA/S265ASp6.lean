@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatB.U4InnSp8a
 public import CFSG.RankThree.PartOne.KC.SymplecticIsotypicFixed
 public import CFSG.RankThree.PartOne.TCP.SurvPrimary
 public import CFSG.Sporadic.Suz.Simple
+import CFSG.Mathlib.Algebra.Polynomial.Basic
+import CFSG.Mathlib.Algebra.Polynomial.Degree.Defs
 
 public section
 

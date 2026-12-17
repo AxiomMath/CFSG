@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.Harris.KFact2d.F1
 public import CFSG.Quasithin.Background.Harris.KFact2d.CaseI
 public import CFSG.Quasithin.Background.Harris.OrdinaryProofs.F5Setup
 public import CFSG.Quasithin.EmptyFaithful.SzN22Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -15,39 +16,14 @@ open CFSG.Quasithin.Background.Harris.OrdinaryProofs
 
 variable {X : Type} [Group X]
 
-private lemma mem_norm_inf' {t : X} {A B : Subgroup X}
-    (hA : t ∈ Subgroup.normalizer (A : Set X)) (hB : t ∈ Subgroup.normalizer (B : Set X)) :
-    t ∈ Subgroup.normalizer ((A ⊓ B : Subgroup X) : Set X) := by
-  rw [Subgroup.mem_normalizer_iff] at hA hB ⊢
-  intro h
-  have h1 := hA h
-  have h2 := hB h
-  simp only [Subgroup.mem_inf] at h1 h2 ⊢
-  tauto
-
-private lemma conj_mem_centralizer' {t : X} {A : Subgroup X}
-    (hA : t ∈ Subgroup.normalizer (A : Set X)) {h : X}
-    (hh : h ∈ Subgroup.centralizer (A : Set X)) :
-    t * h * t⁻¹ ∈ Subgroup.centralizer (A : Set X) := by
-  rw [Subgroup.mem_centralizer_iff] at hh ⊢
-  intro g hg
-  have hg' : t⁻¹ * g * t ∈ A := by
-    have := (Subgroup.mem_normalizer_iff.mp hA (t⁻¹ * g * t)).mpr
-    apply this
-    simpa [mul_assoc] using hg
-  have := hh _ hg'
-  calc g * (t * h * t⁻¹) = t * ((t⁻¹ * g * t) * h) * t⁻¹ := by group
-    _ = t * (h * (t⁻¹ * g * t)) * t⁻¹ := by rw [this]
-    _ = t * h * t⁻¹ * g := by group
-
 private lemma mem_norm_centralizer' {t : X} {A : Subgroup X}
     (hA : t ∈ Subgroup.normalizer (A : Set X)) :
     t ∈ Subgroup.normalizer ((Subgroup.centralizer (A : Set X) : Subgroup X) : Set X) := by
   rw [Subgroup.mem_normalizer_iff]
   intro h
-  refine ⟨fun hh => conj_mem_centralizer' hA hh, fun hh => ?_⟩
+  refine ⟨fun hh => conj_mem_centralizer hA hh, fun hh => ?_⟩
   have hA' : t⁻¹ ∈ Subgroup.normalizer (A : Set X) := (Subgroup.normalizer _).inv_mem hA
-  have := conj_mem_centralizer' hA' hh
+  have := conj_mem_centralizer hA' hh
   simpa [mul_assoc] using this
 
 variable [Finite X]
@@ -92,14 +68,14 @@ theorem comm_mem_zOf {K T A W V S : Subgroup X} (hKn : K.Normal) (hSdef : S = T 
     rw [@Subgroup.normalizer_eq_top _ _ K hKn]; exact Subgroup.mem_top g
   set E := W ⊓ K with hE
   have hEW : E ≤ W := inf_le_left
-  have hE' : IsElemAbelian 2 E := isElemAbelian_mono hW hEW
+  have hE' : IsElemAbelian 2 E := S153D.isElemAbelian_mono_152 hW hEW
   have hE2 : IsPGroup 2 ↥E := fun g => ⟨1, by
     have := hE'.2 (g : X) g.2
     simp only [pow_one]
     exact Subtype.ext (by simpa using this)⟩
   have hSA : S ≤ A := by rw [hSdef]; exact inf_le_left.trans hTA
   have hSN : S ≤ Subgroup.normalizer (E : Set X) := fun s hs =>
-    mem_norm_inf' (hAW (hSA hs)) (hKnorm s)
+    mem_normalizer_inf_of (hAW (hSA hs)) (hKnorm s)
   have hES : E ≤ S := by
     have hsup : IsPGroup 2 ↥(S ⊔ E) := hS.isPGroup.to_sup_of_normal_right' hE2 hSN
     have := hS.eq_of_le le_sup_left (sup_le hS.1 inf_le_right) hsup
@@ -133,9 +109,9 @@ theorem f5_five :
   have hCM : cenZ K S = M ⊓ K := hMK.symm
   have hsup : K ⊔ T = ⊤ := hA.sup
   have hTS : ∀ t ∈ T, t ∈ Subgroup.normalizer (S : Set X) := fun t ht =>
-    mem_norm_inf' (hTT ht) (hKnorm t)
+    mem_normalizer_inf_of (hTT ht) (hKnorm t)
   have hTz : ∀ t ∈ T, t ∈ Subgroup.normalizer ((E2P.zOf S : Subgroup X) : Set X) := fun t ht =>
-    mem_norm_inf' (hTS t ht) (mem_norm_centralizer' (hTS t ht))
+    mem_normalizer_inf_of (hTS t ht) (mem_norm_centralizer' (hTS t ht))
   by_cases hVK : V ≤ K
   · have hVS : V ≤ S := fun v hv => ⟨hVT hv, hVK hv⟩
     have hSV : S ≤ Subgroup.normalizer (V : Set X) := fun s hs => hTV hs.1
@@ -156,7 +132,7 @@ theorem f5_five :
     exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
       (hzS.trans (inf_le_left.trans hTM)) hnorm hz2
   · exfalso
-    obtain ⟨u, hu, huK⟩ := IsConcreteLE.not_le_iff_exists.mp hVK
+    obtain ⟨u, hu, huK⟩ := not_le_iff_exists_mem_notMem.mp hVK
     have huu : u * u = 1 := by
       have := hV.2 u hu
       simpa [pow_two] using this

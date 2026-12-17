@@ -161,7 +161,7 @@ theorem w115_N0_mem_cases_u
         (x : Equiv.Perm (Fin 22)) = h) ∨
       (∃ h : CFSG.Sporadic.Mathieu.Asc1113M22.H0,
         (x : Equiv.Perm (Fin 22)) = h * u) := by
-  have h2 : u * u = 1 := CFSG.Sporadic.Mathieu.Asc1113M22.uU_sq
+  have h2 : u * u = 1 := Certificates.certificate660109_usq
   have hu_inv : u⁻¹ = u := inv_eq_of_mul_eq_one_right h2
   let K : Subgroup (Equiv.Perm (Fin 22)) :=
     { carrier := {y | (∃ h : CFSG.Sporadic.Mathieu.Asc1113M22.H0, y = h) ∨

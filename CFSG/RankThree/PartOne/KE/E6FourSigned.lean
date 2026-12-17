@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.KE.E6FourBlock
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public noncomputable section
 
@@ -250,7 +251,7 @@ theorem e6S_rootChar_col {L : Type} [Field L] (Fr : L →+* L) {q : ℕ}
   have hδ2 : δ * δ = 1 := by rcases hδ with rfl | rfl <;> norm_num
   constructor
   · have h := rootChar_pow_mulVec_of_mem_fixedCharTuples hFr ha 1 (e6F4Col o)
-    rw [e6S_pow_col_one o ho, rootChar_zsmul, pow_one] at h
+    rw [e6S_pow_col_one o ho, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, pow_one] at h
     calc rootChar a (e6F4Col (o + 1))
         = (rootChar a (e6F4Col (o + 1)) ^ δ) ^ δ := by rw [← zpow_mul, hδ2, zpow_one]
       _ = (rootChar a (e6F4Col o) ^ q) ^ δ := by rw [h]
@@ -287,7 +288,7 @@ theorem e6S_values_injective {L : Type} [Field L] (Fr : L →+* L) {q : ℕ}
       exact hcols k
     | zero => rw [rootChar_zero, rootChar_zero]
     | add x y _ _ hx hy => rw [rootChar_add, rootChar_add, hx, hy]
-    | smul n x _ hx => rw [rootChar_zsmul, rootChar_zsmul, hx]
+    | smul n x _ hx => rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, hx]
   funext i
   rw [← CTTorus.rootChar_single a i, ← CTTorus.rootChar_single a' i, hall]
 

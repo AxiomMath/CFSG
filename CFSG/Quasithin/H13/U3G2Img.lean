@@ -85,7 +85,7 @@ theorem inf_centralizer_eq
   · rintro ⟨hv, hvC⟩
     refine ⟨hv, mem_linFix_iff.2 fun g hg => ?_⟩
     obtain ⟨x, hxN, hxX, rfl⟩ := S.mem_imgL.1 hg
-    have h1 := phi_conj' hxN (S.rho_spec ⟨x, hxN⟩) hv
+    have h1 := phi_conj hxN (S.rho_spec ⟨x, hxN⟩) hv
     have h2 : x * v * x⁻¹ = v := by
       rw [mem_centralizer_iff.1 hvC x hxX, mul_inv_cancel_right]
     rw [show (⟨x * v * x⁻¹, (mem_normalizer_iff.1 hxN v).1 hv⟩ : V) = ⟨v, hv⟩ from
@@ -94,7 +94,7 @@ theorem inf_centralizer_eq
   · rintro ⟨hv, hfix⟩
     refine ⟨hv, mem_centralizer_iff.2 fun x hxX => ?_⟩
     have hxN := hXN hxX
-    have h1 := phi_conj' hxN (S.rho_spec ⟨x, hxN⟩) hv
+    have h1 := phi_conj hxN (S.rho_spec ⟨x, hxN⟩) hv
     rw [mem_linFix_iff.1 hfix _ (S.glLin_rho_mem_imgL hxX hxN)] at h1
     have h2 := phi_injective' _ hv h1
     calc x * v = x * v * x⁻¹ * x := by group
@@ -116,7 +116,7 @@ theorem isElementaryAbelian_imgL
     simp only [Subgroup.coe_mul]
     rw [← map_mul, ← map_mul, ← map_mul, ← map_mul]
     congr 2
-    exact Subtype.ext (B2F.isElemAbelian_comm hX hxX hyX)
+    exact Subtype.ext (LocalAnalysis.RankThreeTheoremC.parity_comm hX hxX hyX)
   have : IsMulCommutative (S.imgL X) := IsMulCommutative.of_comm hcomm
   refine ⟨Monoid.exponent_dvd_of_forall_pow_eq_one fun ⟨a, ha⟩ => ?_⟩
   obtain ⟨x, hxN, hxX, rfl⟩ := S.mem_imgL.1 ha
@@ -141,13 +141,13 @@ theorem phi_comm
       glLin (S.rho ⟨n, hn⟩) (S.Φ (Additive.ofMul (⟨v, hv⟩ : V))) -
         S.Φ (Additive.ofMul (⟨v, hv⟩ : V)) := by
   rw [phi_mul' ((mem_normalizer_iff.1 hn v).1 hv) (V.inv_mem hv),
-    phi_conj' hn (S.rho_spec ⟨n, hn⟩) hv, phi_inv' hv, sub_eq_add_neg]
+    phi_conj hn (S.rho_spec ⟨n, hn⟩) hv, phi_inv' hv, sub_eq_add_neg]
 
 theorem comm_iff_fix
     (S : HullSetting G T L V z) {n v : G} (hn : n ∈ normalizer (V : Set G)) (hv : v ∈ V) :
     n * v = v * n ↔ glLin (S.rho ⟨n, hn⟩) (S.Φ (Additive.ofMul (⟨v, hv⟩ : V))) =
       S.Φ (Additive.ofMul (⟨v, hv⟩ : V)) := by
-  have h1 := phi_conj' hn (S.rho_spec ⟨n, hn⟩) hv
+  have h1 := phi_conj hn (S.rho_spec ⟨n, hn⟩) hv
   constructor
   · intro h
     have h2 : n * v * n⁻¹ = v := by rw [h, mul_inv_cancel_right]

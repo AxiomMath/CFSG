@@ -8,6 +8,7 @@ public import CFSG.Quasithin.Background.HConj
 public import CFSG.RankThree.GF2n.Stroth80.GriessLinear
 public import CFSG.Models.Blueprint
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KTab23bL2Parabolic
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22S20
 
 public section
 
@@ -38,23 +39,6 @@ theorem isL2_bar2_perfectCore_Q3 {K : Type} [Field K] [Finite K] [CharP K 2]
     (modO2EquivOfHom hnab (blk3 (K := K) j)
       (blk3_surjective hK4 j) (blk3_ker_isPGroup ⟨n, hK⟩ j)).trans sl2EquivStatedProj
   exact CFSG.Blueprint.LieModel.of_mulEquiv (t := .PSL) (n := 2) (p := 2) (f := n) e.symm hmodel
-
-theorem perfectCore_Q3_eq_bot_of_card_two {K : Type} [Field K] [Finite K]
-    (hK2 : Nat.card K = 2) (j : Fin 2) : perfectCore (Q3 K j) = ⊥ := by
-  have hK : ∃ k : ℕ, Nat.card K = 2 ^ k := ⟨1, by rw [hK2]; norm_num⟩
-  have hSL : Group.IsSolvable (SpecialLinearGroup (Fin 2) K) := by
-    refine isSolvable_of_card_two_three (a := 1) (b := 1) ?_
-    rw [CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two, hK2]
-    norm_num
-  have hkerS : Group.IsSolvable (blk3 (K := K) j).ker := by
-    have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    have := (blk3_ker_isPGroup hK j).isNilpotent
-    infer_instance
-  have hN : Group.IsSolvable ↥(perfectCore (Q3 K j)) :=
-    Group.isSolvable_of_ker_le_range (blk3 (K := K) j).ker.subtype (blk3 j)
-      (by rw [Subgroup.range_subtype])
-  have := (isSolvable_iff_perfectCore_eq_bot (perfectCore (Q3 K j))).mp hN
-  rwa [perfectCore_eq_self_of_perfect (perfectCore_perfect _)] at this
 
 @[expose] def stdLineSub (K : Type) [Field K] : Subgroup (CFSG.Quasithin.H.StdMod (Fin 3) K) where
   carrier := {x | Multiplicative.toAdd x ∈ stdLine K}
@@ -112,45 +96,6 @@ theorem stdLineSub_eq_submoduleSub (K : Type) [Field K] :
 
 theorem stdPlaneSub_eq_submoduleSub (K : Type) [Field K] :
     stdPlaneSub K = submoduleSub K (stdPlane K) := rfl
-
-theorem fixV_map_conj {V : Type} [CommGroup V] (A : Subgroup (MulAut V)) (h : MulAut V) :
-    fixV (A.map (MulAut.conj h).toMonoidHom) = (fixV A).map h.toMonoidHom := by
-  ext v
-  constructor
-  · intro hv
-    refine Subgroup.mem_map.mpr ⟨h⁻¹ v, ?_, by simp⟩
-    intro a ha
-    have hmem : h * a * h⁻¹ ∈ A.map (MulAut.conj h).toMonoidHom :=
-      Subgroup.mem_map_of_mem _ ha
-    have hfix := hv (h * a * h⁻¹) hmem
-    change (h * a * h⁻¹) v = v at hfix
-    have := congrArg (fun w => h⁻¹ w) hfix
-    change a (h⁻¹ v) = h⁻¹ v
-    simpa [MulAut.mul_apply, mul_assoc] using this
-  · rintro ⟨w, hw, rfl⟩ a ha
-    obtain ⟨b, hb, hau⟩ := Subgroup.mem_map.mp ha
-    change (a : MulAut V) (h w) = h w
-    rw [← hau]
-    change (h * (b : MulAut V) * h⁻¹) (h w) = h w
-    simp only [MulAut.mul_apply]
-    rw [MulAut.inv_apply_self, hw b hb]
-
-theorem commV_map_conj {V : Type} [CommGroup V] (A : Subgroup (MulAut V)) (h : MulAut V) :
-    commV (A.map (MulAut.conj h).toMonoidHom) = (commV A).map h.toMonoidHom := by
-  have hset : {w : V | ∃ x ∈ A.map (MulAut.conj h).toMonoidHom, ∃ v : V, x v * v⁻¹ = w} =
-      h.toMonoidHom '' {w : V | ∃ x ∈ A, ∃ v : V, x v * v⁻¹ = w} := by
-    ext w
-    constructor
-    · rintro ⟨x, hx, v, rfl⟩
-      obtain ⟨b, hb, hau⟩ := Subgroup.mem_map.mp hx
-      refine ⟨b (h⁻¹ v) * (h⁻¹ v)⁻¹, ⟨b, hb, h⁻¹ v, rfl⟩, ?_⟩
-      rw [← hau]
-      simp [MulAut.mul_apply, mul_assoc]
-    · rintro ⟨g, ⟨b, hb, v, rfl⟩, rfl⟩
-      refine ⟨h * (b : MulAut V) * h⁻¹, Subgroup.mem_map_of_mem _ hb, h v, ?_⟩
-      simp [MulAut.mul_apply, mul_assoc]
-  unfold commV
-  rw [hset, MonoidHom.map_closure]
 
 @[expose] noncomputable def piNat {K : Type} [Field K] :
     Matrix.SpecialLinearGroup (Fin 3) K →* MulAut (CFSG.Quasithin.H.StdMod (Fin 3) K) :=
@@ -300,7 +245,7 @@ theorem isSylowTwoOf_StdS (K : Type) [Field K] [Finite K] [CharP K 2] :
     CFSG.QuasithinUnique.IsSylowTwoOf (StdS K) ⊤ := by
   obtain ⟨P, hP⟩ := exists_sylow_unitriangular (p := 2) (K := K) (n := 3) (by norm_num)
   have hU0 : CFSG.QuasithinUnique.IsSylowTwoOf (unitriangular 3 K) ⊤ :=
-    hP ▸ CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P
+    hP ▸ H13.L32A.C.SkPf.isSylowTwoOf_sylow P
   have h := CFSG.Quasithin.H13.A5.isSylowTwoOf_map hU0 (eSL K).toMonoidHom
   rwa [Subgroup.map_top_of_surjective _ (eSL K).surjective] at h
 
@@ -550,10 +495,6 @@ theorem StdQ_one_eq_stabilizer_stdPlaneSub (K : Type) [Field K] [Finite K] [Char
       (CFSG.Quasithin.H.StdMod (Fin 3) K)) '' z
     rw [← eSL_coe K g]
 
-theorem Hinf_eq_perfectCore {G : Type} [Group G] (H : Subgroup G) :
-    Hinf H = CFSG.Quasithin.perfectCore H :=
-  (CFSG.Quasithin.perfectCore_eq_map_perfectResidual H).symm
-
 theorem Hinf_map_eq_bot {X Y : Type} [Group X] [Group Y] [Finite X] [Finite Y]
     (e : X ≃* Y) (P : Subgroup X) (h : Hinf P = ⊥) :
     Hinf (P.map e.toMonoidHom) = ⊥ := by
@@ -683,7 +624,7 @@ theorem sl3NaturalLine_holds : SL3NaturalLine := by
   intro S ℓ Pℓ Tstar hTnorm hT2 hST Good Pstar hmin
   classical
   have hSylS : CFSG.QuasithinUnique.IsSylowTwoOf (S : Subgroup ↥H) ⊤ :=
-    CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow S
+    H13.L32A.C.SkPf.isSylowTwoOf_sylow S
   have hSylStd : CFSG.QuasithinUnique.IsSylowTwoOf (StdS K) ⊤ := isSylowTwoOf_StdS (K := K)
   obtain ⟨h, -, hconj⟩ :=
     CFSG.QuasithinUnique.IsSylowTwoOf.exists_conj hSylStd hSylS
@@ -700,9 +641,9 @@ theorem sl3NaturalLine_holds : SL3NaturalLine := by
     have h1 : ℓ = fixV SH := by
       dsimp [ℓ, SH]
       rw [fixedPointSubgroup_sylow_map S, fixedPointSubgroup_eq_fixV]
-    rw [h1, hSH, fixV_map_conj, fixV_UH]
+    rw [h1, hSH, H13.fixV_conj627, fixV_UH]
   have hW2 : commV SH = (stdPlaneSub K).map ((h : ↥H) : MulAut V).toMonoidHom := by
-    rw [hSH, commV_map_conj, commV_UH]
+    rw [hSH, CGT.PushingUpLit.CGT6.nrr_commV_map_conj, commV_UH]
   have hPℓ : Pℓ = (StdQ K 0).map (MulAut.conj h).toMonoidHom := by
     have hstab : MulAction.stabilizer ↥H
         (((stdLineSub K).map ((h : ↥H) : MulAut V).toMonoidHom : Subgroup V) : Set V) =
@@ -794,7 +735,7 @@ theorem sl3NaturalLine_holds : SL3NaturalLine := by
       (Qplane.map H.subtype).map (MulAut.conj t).toMonoidHom = Qplane.map H.subtype := by
     intro t ht
     have hW2_t : (commV SH).map t.toMonoidHom = commV SH := by
-      rw [← commV_map_conj SH t, hSH_normal t ht]
+      rw [← CGT.PushingUpLit.CGT6.nrr_commV_map_conj SH t, hSH_normal t ht]
     have hstab := map_subtype_stabilizer_conj_normalizer t (hTnorm ht) (commV SH)
     dsimp [Qplane]
     calc

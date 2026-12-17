@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.SubgroupLists.ExtraspecialCore
 public import Mathlib.Tactic.Basify
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -73,7 +76,7 @@ theorem normalForm_mul {x y : R} (hclass : commutator R ≤ Subgroup.center R) (
     {w w' : R} (hw : w ∈ Subgroup.center R) :
     ∃ c ∈ Subgroup.center R, x ^ i * y ^ j * w * (x ^ i' * y ^ j' * w') =
       x ^ (i + i') * y ^ (j + j') * (c * w') := by
-  have hc := commutatorElement_mem_center hclass (y ^ j) (x ^ i')
+  have hc := central_of_class hclass (y ^ j) (x ^ i')
   have hcc := Subgroup.mem_center_iff.mp hc
   have hww := Subgroup.mem_center_iff.mp hw
   have hswap : y ^ j * x ^ i' = ⁅y ^ j, x ^ i'⁆ * (x ^ i' * y ^ j) := by
@@ -130,11 +133,11 @@ theorem exists_normalForm {p : ℕ} (hp : 0 < p) (hclass : commutator R ≤ Subg
 theorem pow_normalForm (hclass : commutator R ≤ Subgroup.center R) (x y : R) (a b e i : ℕ) :
     ∃ c ∈ Subgroup.center R,
       (x ^ a * y ^ b * ⁅x, y⁆ ^ e) ^ i = x ^ (a * i) * y ^ (b * i) * c := by
-  have hz : ⁅x, y⁆ ∈ Subgroup.center R := commutatorElement_mem_center hclass x y
+  have hz : ⁅x, y⁆ ∈ Subgroup.center R := central_of_class hclass x y
   have hze : ⁅x, y⁆ ^ e ∈ Subgroup.center R := pow_mem hz e
   have hcomm : Commute (x ^ a * y ^ b) (⁅x, y⁆ ^ e) := Subgroup.mem_center_iff.mp hze _
   refine ⟨⁅y ^ b, x ^ a⁆ ^ (∑ k ∈ Finset.range i, k) * (⁅x, y⁆ ^ e) ^ i,
-    mul_mem (pow_mem (commutatorElement_mem_center hclass _ _) _) (pow_mem hze _), ?_⟩
+    mul_mem (pow_mem (central_of_class hclass _ _) _) (pow_mem hze _), ?_⟩
   rw [hcomm.mul_pow, mul_pow_eq_class_two hclass (x ^ a) (y ^ b) i, ← pow_mul, ← pow_mul]
   group
 
@@ -165,8 +168,8 @@ theorem commutator_normalForm (hclass : commutator R ≤ Subgroup.center R) (x y
     commutatorElement_eq_one_iff_mul_comm.2 (Subgroup.mem_center_iff.mp hw g).symm
   have hwg' : ∀ g : R, ⁅g, w'⁆ = 1 := fun g =>
     commutatorElement_eq_one_iff_mul_comm.2 (Subgroup.mem_center_iff.mp hw' g)
-  simp only [commutatorElement_mul_left hclass, commutatorElement_mul_right hclass,
-    commutatorElement_pow_left hclass, commutatorElement_pow_right hclass, commutatorElement_self,
+  simp only [commutatorElement_mul_left_of_commutator_le_center_local hclass, commutatorElement_mul_right_of_commutator_le_center_local hclass,
+    class_two_commutator_pow_left hclass, RankThree.GroupTheory.SteinbergBY.commutatorElement_pow_right_of_le_center hclass, commutatorElement_self,
     hwg, hwg', one_pow, mul_one, one_mul]
   rw [← pow_mul, ← pow_mul, (commutatorElement_inv x y).symm]
 
@@ -184,7 +187,7 @@ theorem commutator_ne_one_of_anisotropic {p : ℕ} (hp : p.Prime)
   obtain ⟨w', hw', hα⟩ := map_normalForm hclass x y α a b c d e f i j hw hαx hαy
   rw [hα, commutator_normalForm hclass x y i j _ _ hw hw']
   have hzp : ⁅x, y⁆ ^ p = 1 := by
-    rw [← commutatorElement_pow_left hclass, hx]
+    rw [← class_two_commutator_pow_left hclass, hx]
     simp [commutatorElement_def]
   have hzo : orderOf ⁅x, y⁆ = p := orderOf_eq_prime hzp hz
   intro h1
@@ -215,12 +218,12 @@ theorem automorphism_commutator_ne {p : ℕ} (hp : p.Prime)
     (hαx : α x = x ^ a * y ^ b * ⁅x, y⁆ ^ e) (hαy : α y = x ^ c * y ^ d * ⁅x, y⁆ ^ f)
     (hdet : (a : ZMod p) * d - b * c ≠ 1) : α ⁅x, y⁆ ≠ ⁅x, y⁆ := by
   have : Fact p.Prime := ⟨hp⟩
-  have hzc : ⁅x, y⁆ ∈ Subgroup.center R := commutatorElement_mem_center hclass x y
+  have hzc : ⁅x, y⁆ ∈ Subgroup.center R := central_of_class hclass x y
   have hα : α ⁅x, y⁆ = ⁅x, y⁆ ^ (d * a) * (⁅x, y⁆⁻¹) ^ (c * b) := by
     rw [show α ⁅x, y⁆ = ⁅α x, α y⁆ from map_commutatorElement α.toMonoidHom x y, hαx, hαy,
       commutator_normalForm hclass x y a b c d (pow_mem hzc e) (pow_mem hzc f)]
   have hzp : ⁅x, y⁆ ^ p = 1 := by
-    rw [← commutatorElement_pow_left hclass, hx]
+    rw [← class_two_commutator_pow_left hclass, hx]
     simp [commutatorElement_def]
   have hzo : orderOf ⁅x, y⁆ = p := orderOf_eq_prime hzp hz
   rw [hα]
@@ -332,7 +335,7 @@ theorem conjWitness_of_data {G : Type*} [Group G] {p : ℕ} (hp : p.Prime) {x y 
   · have := (⁅xS, yS⁆ : S).2
     rwa [hcomm, hxc, hyc] at this
   · intro u hu
-    have h1 := Subgroup.mem_center_iff.mp (commutatorElement_mem_center hclass xS yS) ⟨u, hu⟩
+    have h1 := Subgroup.mem_center_iff.mp (central_of_class hclass xS yS) ⟨u, hu⟩
     have h2 := congrArg Subtype.val h1
     rw [Subgroup.coe_mul, Subgroup.coe_mul, hcomm, hxc, hyc] at h2
     exact h2.symm
@@ -343,31 +346,6 @@ theorem conjWitness_of_data {G : Type*} [Group G] {p : ℕ} (hp : p.Prime) {x y 
     rw [hα, hcomm, hxc, hyc]
     exact h2
   · exact noncomm_conj_of_anisotropic hp S hcard hnc hS hx hy hz hh a b c d e f hhx hhy hΔ ht htn
-
-theorem mem_normalizer_closure_pair {G : Type*} [Group G] [Finite G] {x y h : G}
-    (hx : h * x * h⁻¹ ∈ Subgroup.closure ({x, y} : Set G))
-    (hy : h * y * h⁻¹ ∈ Subgroup.closure ({x, y} : Set G)) :
-    h ∈ Subgroup.normalizer ((Subgroup.closure ({x, y} : Set G) : Subgroup G) : Set G) := by
-  set S : Subgroup G := Subgroup.closure ({x, y} : Set G) with hS
-  have hle : S.map (MulAut.conj h).toMonoidHom ≤ S := by
-    rw [Subgroup.map_le_iff_le_comap, hS, Subgroup.closure_le]
-    rintro g (rfl | rfl)
-    · exact hx
-    · exact hy
-  have heq : S.map (MulAut.conj h).toMonoidHom = S := by
-    refine Subgroup.eq_of_le_of_card_ge hle ?_
-    rw [Subgroup.card_map_of_injective (MulAut.conj h).injective]
-  rw [Subgroup.mem_normalizer_iff]
-  intro g
-  constructor
-  · intro hg
-    exact hle ⟨g, hg, rfl⟩
-  · intro hg
-    rw [← heq] at hg
-    obtain ⟨s, hs, hsg⟩ := hg
-    have : s = g := by
-      simpa using hsg
-    rwa [← this]
 
 @[expose] def NormalizerWitness {G : Type*} [Group G] (T : Subgroup G) : Prop :=
   ∃ n₁ ∈ Subgroup.normalizer (T : Set G), ∃ n₂ ∈ Subgroup.normalizer (T : Set G),

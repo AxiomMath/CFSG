@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotPositionBasic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -11,28 +12,6 @@ open Subgroup CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 section Conj
 
 variable {G : Type*} [Group G]
-
-theorem centralizer_map_conj (H : Subgroup G) (m : G) :
-    centralizer ((H.map (MulAut.conj m).toMonoidHom : Subgroup G) : Set G) =
-      (centralizer (H : Set G)).map (MulAut.conj m).toMonoidHom := by
-  ext g
-  constructor
-  · intro hg
-    refine ⟨m⁻¹ * g * m, ?_, by simp [MulAut.conj_apply, mul_assoc]⟩
-    rw [SetLike.mem_coe, mem_centralizer_iff]
-    intro h hh
-    have := mem_centralizer_iff.1 hg (m * h * m⁻¹) ⟨h, hh, by simp [MulAut.conj_apply]⟩
-    calc h * (m⁻¹ * g * m) = m⁻¹ * ((m * h * m⁻¹) * g) * m := by group
-      _ = m⁻¹ * (g * (m * h * m⁻¹)) * m := by rw [this]
-      _ = m⁻¹ * g * m * h := by group
-  · rintro ⟨c, hc, rfl⟩
-    rw [mem_centralizer_iff]
-    rintro _ ⟨h, hh, rfl⟩
-    have := mem_centralizer_iff.1 hc h hh
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    calc m * h * m⁻¹ * (m * c * m⁻¹) = m * (h * c) * m⁻¹ := by group
-      _ = m * (c * h) * m⁻¹ := by rw [this]
-      _ = m * c * m⁻¹ * (m * h * m⁻¹) := by group
 
 end Conj
 
@@ -139,7 +118,7 @@ theorem exists_le_centralizer_mulEquiv_of_two_levi (hF3 : FactF3 K) (hF3p : Fact
       have : x = ((ι ⟨x, hXM₁ hx⟩ : (levi K κ').map φ') : G) *
           (((ι ⟨x, hXM₁ hx⟩ : (levi K κ').map φ') : G)⁻¹ * x) := by group
       rw [this]
-      exact mul_mem (mem_sup_right hιx) (mem_sup_left h)
+      exact mul_mem (Subgroup.mem_sup_right hιx) (Subgroup.mem_sup_left h)
     · refine sup_le le_sup_left ?_
       rintro _ ⟨_, ⟨x, hx, rfl⟩, rfl⟩
       have h := hι x
@@ -148,7 +127,7 @@ theorem exists_le_centralizer_mulEquiv_of_two_levi (hF3 : FactF3 K) (hF3p : Fact
           (x : G) * ((((ι x : (levi K κ').map φ') : G))⁻¹ * x)⁻¹ := by group
       simp only [MulEquiv.coe_toMonoidHom, coe_subtype]
       rw [this]
-      exact mul_mem (mem_sup_right hxX) (mem_sup_left (inv_mem h))
+      exact mul_mem (Subgroup.mem_sup_right hxX) (Subgroup.mem_sup_left (inv_mem h))
   have hX2 : ¬ 2 ∣ Nat.card X := fun h => (Nat.not_even_iff_odd.2 hXodd) (even_iff_two_dvd.2 h)
   obtain ⟨n, hn, hX₂eq⟩ := exists_mem_conj_eq_of_complement hQ₁p hX2 (hXM₁.trans hN₁)
     (hX₂M₂.trans hN₂) hQX hQX₂ hsup
@@ -184,7 +163,7 @@ theorem exists_le_centralizer_mulEquiv_of_two_levi (hF3 : FactF3 K) (hF3p : Fact
       ((centralizer (J' : Set (adjointGroup .F4 K))).equivMapOfInjective _ hφ').symm
     have hcJ : centralizer (J' : Set (adjointGroup .F4 K)) =
         (centralizer (rootSL2 K γ : Set (adjointGroup .F4 K))).map (MulAut.conj m).toMonoidHom := by
-      rw [centralizer_map_conj]
+      rw [centralizer_map_conj_eq_map_centralizer]
     have e3 : centralizer (J' : Set (adjointGroup .F4 K)) ≃*
         centralizer (rootSL2 K γ : Set (adjointGroup .F4 K)) := by
       rw [hcJ]

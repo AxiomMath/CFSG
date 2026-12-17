@@ -5,6 +5,8 @@ public import CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.ClKlein
 public import CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.ClClean
 public import CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.ClD8
 public import CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.ClR2
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Data.Finset.Card
 
 public section
 
@@ -245,7 +247,7 @@ theorem false_of_klein_theta (hE0 : E0Statement) (hE0n : E0NotYStatement) {X S L
       have hF : ({1, swap (e0 0) (e0 1) * swap (e0 2) (e0 3),
           swap (e0 0) (e0 2) * swap (e0 1) (e0 3), swap (e0 0) (e0 3) * swap (e0 1) (e0 2)} :
           Finset (Perm (Fin m))).card = 4 := by
-        refine Classif.card_four ?_ ?_ ?_ ?_ ?_ ?_
+        refine pos_card_four ?_ ?_ ?_ ?_ ?_ ?_
         · intro h; have := congrArg (fun f : Perm (Fin m) => f (e0 0)) h
           simp only [Perm.one_apply, hD1a] at this; exact hdist 0 1 (by decide) this
         · intro h; have := congrArg (fun f : Perm (Fin m) => f (e0 0)) h

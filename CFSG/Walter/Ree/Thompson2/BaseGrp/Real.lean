@@ -3,6 +3,7 @@ module
 public import CFSG.Walter.ReeOrder.WardLocal.Four
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Walter.Ree.Thompson2.BaseGrp.Setup
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -21,7 +22,7 @@ theorem exists_inv_of_inverted {p : ℕ} [Fact p.Prime] {A : Subgroup G} {ι : G
   have hcard : Nat.card Q ≤ Nat.card ((P : Subgroup A).map A.subtype) := by
     rw [Subgroup.card_map_of_injective A.subtype_injective, Sylow.card_eq_multiplicity,
       Sylow.card_eq_multiplicity, ← Subgroup.card_mul_index A, Nat.factorization_mul
-      Nat.card_pos.ne' (Subgroup.index_ne_zero_of_finite), Finsupp.add_apply,
+      Nat.card_pos.ne' (Subgroup.index_ne_zero_of_finite), add_apply,
       Nat.factorization_eq_zero_of_not_dvd hp, add_zero]
   have hQeq : ((P : Subgroup A).map A.subtype) = Q := Subgroup.eq_of_le_of_card_ge hQ hcard
   obtain ⟨Q', hQ'⟩ := hc.exists_le_sylow
@@ -129,7 +130,7 @@ theorem exists_inv_of_orderOf_seven
     have hιι : ι * ι = 1 := by rw [← sq, ← hι, pow_orderOf_eq_one]
     have hι1 : ι ≠ 1 := by rintro rfl; simp at hι
     have hιN : ι ∈ Subgroup.normalizer (M : Set G) := by rw [hN]; exact Subgroup.mem_sup_right hιW
-    have hinv := JT.inv_of_inf_centralizer_eq_bot hιι hιN (hfpf ι hιW hι1)
+    have hinv := inv_of_inf_centralizer_eq_bot hιι hιN (hfpf ι hιW hι1)
     refine exists_inv_of_inverted (A := M) (ι := ι) hinv ?_ hp7
     intro h7
     rw [← hMc] at hs

@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.Background.C41PfM
 public import CFSG.Quasithin.Background.C41PfG
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -55,18 +59,6 @@ theorem oTwoZIn_le_pCoreOf {K : Subgroup G}
   rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hw1
   rw [C2A3Orbits.pCoreOf_eq_map_pCore K]
   exact ⟨w, hw1, rfl⟩
-
-theorem eq_one_or_eq_of_mem_zpowers {X : Type*} [Group X] {s y : X} (hs : orderOf s = 2)
-    (hy : y ∈ Subgroup.zpowers s) : y = 1 ∨ y = s := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  rw [← zpow_mod_orderOf, hs]
-  have h0 : 0 ≤ k % ((2 : ℕ) : ℤ) := Int.emod_nonneg _ (by norm_num)
-  have h1 : k % ((2 : ℕ) : ℤ) < 2 := Int.emod_lt_of_pos _ (by norm_num)
-  rcases (show k % ((2 : ℕ) : ℤ) = 0 ∨ k % ((2 : ℕ) : ℤ) = 1 by omega) with h | h
-  · left
-    rw [h, zpow_zero]
-  · right
-    rw [h, zpow_one]
 
 theorem inf_eq_of_c27Alt {H R M L V K : Subgroup G} (hP : C41Post H R M L V K)
     (h1 : SmithC27.C27One R K (omegaOneCenterOf (pCoreOf 2 (K ⊔ R)))) {n : ℕ} (hn : 4 ≤ n)
@@ -131,10 +123,10 @@ theorem inf_eq_of_c27Alt {H R M L V K : Subgroup G} (hP : C41Post H R M L V K)
       have hc2 : conjAct W (⟨x, hxN⟩ * r * ⟨x, hxN⟩⁻¹) ∈
           Subgroup.zpowers (conjAct W ⟨t, htV⟩) := hRt ▸ ⟨_, hxr, rfl⟩
       rw [map_mul, map_mul, map_inv] at hc2
-      rcases eq_one_or_eq_of_mem_zpowers ht2 hc1 with h0 | h0
+      rcases ProperTwoGeneratedCore.involution_zpowers_elements ht2 hc1 with h0 | h0
       · rw [h0]
         group
-      · rcases eq_one_or_eq_of_mem_zpowers ht2 hc2 with h3 | h3
+      · rcases ProperTwoGeneratedCore.involution_zpowers_elements ht2 hc2 with h3 | h3
         · exfalso
           rw [h0] at h3
           have h4 : conjAct W ⟨t, htV⟩ = 1 := by
@@ -210,7 +202,7 @@ theorem inducesTransposition_of_c27Alt {R K W : Subgroup G}
   · have hgW : (g : G) ∈ Subgroup.normalizer (W : Set G) := hRW hgR
     have hg1 : conjAct W ⟨g, hgW⟩ ∈ Subgroup.zpowers (conjAct W ⟨t, htV⟩) :=
       hRt ▸ ⟨⟨g, hgW⟩, hgR, rfl⟩
-    rcases eq_one_or_eq_of_mem_zpowers ht2 hg1 with h0 | h0
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements ht2 hg1 with h0 | h0
     · left
       intro k
       have := hfix g hgR (A4.conjAct_eq_one_iff.mp h0) k

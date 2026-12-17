@@ -66,9 +66,6 @@ end U3C1
 
 section E6Row
 
-theorem twoE6PairInput_of_final8 (hR : F4Pilot.TwoE6RelayEdgeInput) : F4Pilot.TwoE6PairInput :=
-  F4Pilot.twoE6PairInput_of_edgeInput hR
-
 section TwistedE6Row
 
 theorem twoTwistedE6PairInput_of_final8 (hR : F4Pilot.TwoTwistedE6RelayInput) :
@@ -93,7 +90,7 @@ theorem twoRowsInput_of_final8 (hGLS : GLS3OddLieAutComponentsInput)
     F4Pilot.TwoRowsInput :=
   twoRowsInput_of_cat_of_gls3 hGLS
     (F4Pilot.twoRowsCatInput_of_rows F4Pilot.twoFieldPairInput_holds F4Pilot.twoSwapPairInput_holds
-      (twoE6PairInput_of_final8 hRE) (twoTwistedE6PairInput_of_final8 hRT))
+      (F4Pilot.twoE6PairInput_of_edgeInput hRE) (twoTwistedE6PairInput_of_final8 hRT))
 
 theorem seitzExclusion_highF4_of_final8 (hGLS : GLS3OddLieAutComponentsInput)
     (hRE : F4Pilot.TwoE6RelayEdgeInput) (hRT : F4Pilot.TwoTwistedE6RelayInput) :

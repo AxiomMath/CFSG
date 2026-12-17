@@ -74,7 +74,7 @@ theorem exists_centralizer_eq (hperf : Group.IsPerfect X)
     · intro h
       exact h.map φ
   refine ⟨K.comap φ.toMonoidHom, ?_, ?_, ?_, ?_⟩
-  · refine Sec4.Sporadic.J2.isExtOf_of_mulEquiv ?_ hK
+  · refine Sec19.Step1914MoreProof.isExtOf_of_mulEquiv' ?_ hK
     exact (φ.subgroupMap (K.comap φ.toMonoidHom)).trans
       (MulEquiv.subgroupCongr (Subgroup.map_comap_eq_self_of_surjective φ.surjective K))
   · rw [← hCq, hC, ← hzq, hcomap, hcomap, hcomap, Subgroup.map_sup]

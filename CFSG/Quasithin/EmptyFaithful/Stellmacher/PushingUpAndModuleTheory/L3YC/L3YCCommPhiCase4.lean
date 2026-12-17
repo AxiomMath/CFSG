@@ -24,7 +24,7 @@ theorem comm_frattini_eq_CQ {G₀ R L : Subgroup G} (hLG : L ≤ G₀)
     have h2 : 2 ^ n = 2 ^ 1 := by rw [← hFc, hF]; norm_num
     exact Nat.pow_right_injective (le_refl 2) h2
   subst hn1
-  obtain ⟨hC4', -⟩ := isE2_card_sq hE2
+  obtain ⟨hC4', -⟩ := H13.C45.isE2_card_sq hE2
   have hQO : c134Q G₀ L ≤ pCoreOf 2 L := MS93.commutator_le_pCoreOf hLG hGL
   have hΦQ : frattiniIn (c134Q G₀ L) ≤ c134Q G₀ L := Subgroup.map_subtype_le _
   have hZQ : centerOf (c134Q G₀ L) ≤ c134Q G₀ L := inf_le_left

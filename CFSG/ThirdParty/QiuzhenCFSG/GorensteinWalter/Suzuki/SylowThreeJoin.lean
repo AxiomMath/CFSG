@@ -18,6 +18,9 @@ public import Mathlib.GroupTheory.GroupAction.Quotient
 public import Mathlib.GroupTheory.IndexNormal
 public import Mathlib.GroupTheory.Sylow
 import Mathlib.Tactic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 namespace CFSG
 end CFSG
@@ -250,53 +253,6 @@ private lemma order_four_sq_eq_unique_involution {G : Type*} [Group G] [Finite G
         simpa [htk] using h1
     omega
 
-/-- In a subgroup of order two, every nonidentity element is the same. -/
-private lemma eq_of_mem_card_two {G : Type*} [Group G] [Finite G]
-    (A : Subgroup G) (hA : Nat.card ↥A = 2)
-    {a b : G} (ha : a ∈ A) (hb : b ∈ A) (hane : a ≠ 1) (hbne : b ≠ 1) :
-    a = b := by
-  classical
-  have hle : Subgroup.zpowers a ≤ A := by
-    intro x hx
-    rcases Subgroup.mem_zpowers_iff.mp hx with ⟨n, rfl⟩
-    exact A.zpow_mem ha n
-  have hord2 : orderOf a = 2 := by
-    have hdvd := Subgroup.orderOf_dvd_natCard A ha
-    rw [hA] at hdvd
-    rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h1 | h2
-    · exfalso
-      exact hane (orderOf_eq_one_iff.mp h1)
-    · exact h2
-  have hgen : Subgroup.zpowers a = A := by
-    apply Subgroup.eq_of_le_of_card_ge (H := Subgroup.zpowers a) (K := A) hle
-    rw [Nat.card_zpowers, hord2, hA]
-  have hbzp : b ∈ Subgroup.zpowers a := by
-    rw [hgen]
-    exact hb
-  rcases (Subgroup.mem_zpowers_iff).mp hbzp with ⟨n, hbn⟩
-  have hnmod : n % (2 : ℤ) = 1 := by
-    by_contra hn0
-    have hn0' : n % (2 : ℤ) = 0 := by
-      have hlt : n % (2 : ℤ) < 2 :=
-        Int.emod_lt_of_pos n (by norm_num : 0 < (2 : ℤ))
-      have hge : 0 ≤ n % (2 : ℤ) :=
-        Int.emod_nonneg n (by norm_num : (2 : ℤ) ≠ 0)
-      omega
-    have h1 : a ^ n = 1 := by
-      rw [← zpow_mod_orderOf a n, hord2]
-      change a ^ (n % (2 : ℤ)) = 1
-      rw [hn0']
-      simp
-    apply hbne
-    calc
-      b = a ^ n := hbn.symm
-      _ = 1 := h1
-  calc
-    a = a ^ n := by
-      rw [← zpow_mod_orderOf a n]
-      norm_num [hord2, hnmod]
-    _ = b := hbn
-
 private lemma exists_ne_of_card_gt_two {α : Type*} [Fintype α]
     (h : 2 < Fintype.card α) (a b : α) (hab : a ≠ b) :
     ∃ x, x ≠ a ∧ x ≠ b := by
@@ -426,48 +382,6 @@ private lemma zmod4_eq_one_or_three_of_ne_zero_two {a : ZMod 4}
     rw [← ZMod.natCast_zmod_val a, h3v]
     norm_num
 
-private lemma d8_r2_central (x : DihedralGroup 4) :
-    DihedralGroup.r 2 * x = x * DihedralGroup.r 2 := by
-  decide +revert
-
-private lemma d8_involution_ne_one_ne_r2_is_sr (x : DihedralGroup 4)
-    (hx2 : x ^ 2 = 1) (hxne : x ≠ 1)
-    (hxne2 : x ≠ DihedralGroup.r 2) :
-    ∃ j : ZMod 4, x = DihedralGroup.sr j := by
-  rcases dihedralGroup_cases x with ⟨i, hi⟩ | ⟨j, hj⟩
-  · exfalso
-    have hord : orderOf (DihedralGroup.r i) = 2 := by
-      rw [hi] at hx2
-      exact orderOf_eq_prime (by simpa [pow_two] using hx2) (by
-        intro h
-        apply hxne
-        rw [hi, h])
-    have hival : i.val = 0 ∨ i.val = 1 ∨ i.val = 2 ∨ i.val = 3 := by
-      have hlt : i.val < 4 := ZMod.val_lt i
-      omega
-    rcases hival with h0 | h1 | h2 | h3
-    · have hord1 : orderOf (DihedralGroup.r i) = 1 := by
-        rw [← ZMod.natCast_zmod_val i, h0]
-        norm_num
-      omega
-    · have hord4 : orderOf (DihedralGroup.r i) = 4 := by
-        rw [← ZMod.natCast_zmod_val i, h1, DihedralGroup.orderOf_r]
-        have hval : ZMod.val ((1 : ℕ) : ZMod 4) = 1 := by decide
-        rw [hval]
-        norm_num
-      omega
-    · have hR : DihedralGroup.r i = DihedralGroup.r 2 := by
-        rw [← ZMod.natCast_zmod_val i, h2]
-        norm_num
-      exact hxne2 (hi ▸ hR)
-    · have hord4 : orderOf (DihedralGroup.r i) = 4 := by
-        rw [← ZMod.natCast_zmod_val i, h3, DihedralGroup.orderOf_r]
-        have hval : ZMod.val ((3 : ℕ) : ZMod 4) = 3 := by decide
-        rw [hval]
-        norm_num
-      omega
-  · exact ⟨j, hj⟩
-
 /-- In the dihedral group of order eight, conjugating a reflection of a
 Klein-four subgroup by any element outside that subgroup multiplies it by
 the central involution. -/
@@ -478,7 +392,7 @@ private lemma d8_conj_v4_reflection (j0 : ZMod 4)
     (hv2 : v ^ 2 = 1) (hvne : v ≠ 1)
     (hvneR2 : v ≠ DihedralGroup.r 2) :
     r * v * r⁻¹ = DihedralGroup.r 2 * v := by
-  rcases d8_involution_ne_one_ne_r2_is_sr v hv2 hvne hvneR2 with ⟨j, hvj⟩
+  rcases dihedral4_involution v hv2 hvne hvneR2 with ⟨j, hvj⟩
   rcases dihedralGroup_cases r with ⟨i, hi⟩ | ⟨i, hi⟩
   · have hrA' : DihedralGroup.r i ∉ dihedralIndexTwoSubgroup 2 j0 := by
       simpa [hi] using hrA
@@ -685,7 +599,7 @@ public theorem firstCase_sylow3_normalizer_index
     (Subgroup.normalizer (P : Set G)).index = 70 := by
   classical
   let : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  exact P.card_eq_index_normalizer.symm.trans (firstCase_sylow3_count hmin c hfirst d)
+  exact P.card_eq_index_normalizer.symm.trans (sylow3_count hmin c hfirst d)
 
 /-- A simple group of order `2520` has no subgroup of index two. -/
 private theorem index_ne_two_of_simple_of_card
@@ -923,75 +837,6 @@ public theorem firstCase_normalizer_sylow3_sup_sylow2
   exact (Subgroup.eq_of_le_of_card_ge (H := (P : Subgroup G) ⊔ Tg) (K := NP)
     (sup_le (P : Subgroup G).le_normalizer hTgN)
     (by rw [hNPcard]; exact hsupcard.ge)).symm
-
-/-- If a subgroup `H` contains a Sylow 3-subgroup `P` and its normalizer
-`N_G(P)`, then the number of Sylow 3-subgroups of `H` is the relative index
-`[N_G(P) : N_G(P) ∩ H] = N_G(P).relIndex H`. -/
-private lemma sylow3_count_eq_relIndex
-    {G : Type u} [Group G] [Finite G]
-    (H : Subgroup G)
-    (P : Sylow 3 G) (hPleH : (P : Subgroup G) ≤ H) :
-    Nat.card (Sylow 3 (↥H)) =
-      (Subgroup.normalizer (((P : Subgroup G) : Set G))).relIndex H := by
-  classical
-  let : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  let Q : Sylow 3 (↥H) := P.subtype hPleH
-  have hQ : (Q : Subgroup (↥H)) = (P : Subgroup G).subgroupOf H := by
-    exact Sylow.coe_subtype P hPleH
-  have hQset : (Q : Set (↥H)) = (((P : Subgroup G).subgroupOf H) : Set (↥H)) := by
-    exact congrArg (fun S : Subgroup (↥H) => (S : Set (↥H))) hQ
-  have hnorm : Subgroup.normalizer (Q : Set (↥H)) =
-      (Subgroup.normalizer (((P : Subgroup G) : Set G))).subgroupOf H := by
-    ext x
-    rw [Subgroup.mem_subgroupOf]
-    rw [hQset]
-    rw [Subgroup.mem_normalizer_iff]
-    have hmemP : (x : G) ∈ Subgroup.normalizer (((P : Subgroup G) : Set G)) ↔
-        ∀ g : G, g ∈ (P : Subgroup G) ↔ (x : G) * g * (x : G)⁻¹ ∈ (P : Subgroup G) :=
-      Subgroup.mem_normalizer_iff
-    rw [hmemP]
-    constructor
-    · intro hx g
-      constructor
-      · intro hgP
-        have hx' := hx (⟨g, hPleH hgP⟩ : ↥H)
-        have hleft : (⟨g, hPleH hgP⟩ : ↥H) ∈ (P : Subgroup G).subgroupOf H := by
-          rw [Subgroup.mem_subgroupOf]
-          exact hgP
-        have hz : x * (⟨g, hPleH hgP⟩ : ↥H) * x⁻¹ ∈ (P : Subgroup G).subgroupOf H :=
-          hx'.mp hleft
-        rw [Subgroup.mem_subgroupOf] at hz
-        change (x : G) * g * (x : G)⁻¹ ∈ P
-        exact hz
-      · intro hg'
-        have hgH : g ∈ H := by
-          have hxmem : (x : G) ∈ H := x.2
-          have hxg : (x : G) * g * (x : G)⁻¹ ∈ H := hPleH hg'
-          have hg_eq : g = (x : G)⁻¹ * ((x : G) * g * (x : G)⁻¹) * (x : G) := by
-            group
-          rw [hg_eq]
-          exact H.mul_mem (H.mul_mem (H.inv_mem hxmem) hxg) x.2
-        have hx' := hx (⟨g, hgH⟩ : ↥H)
-        have hright : x * (⟨g, hgH⟩ : ↥H) * x⁻¹ ∈ (P : Subgroup G).subgroupOf H := by
-          rw [Subgroup.mem_subgroupOf]
-          change (x : G) * g * (x : G)⁻¹ ∈ P
-          exact hg'
-        have hz : (⟨g, hgH⟩ : ↥H) ∈ (P : Subgroup G).subgroupOf H := hx'.mpr hright
-        rw [Subgroup.mem_subgroupOf] at hz
-        exact hz
-    · intro hxR h
-      constructor
-      · intro hh
-        rw [Subgroup.mem_subgroupOf] at hh ⊢
-        simpa using ((hxR (h : G)).mp hh)
-      · intro hh
-        rw [Subgroup.mem_subgroupOf] at hh ⊢
-        simpa using ((hxR (h : G)).mpr hh)
-  have hcard := Q.card_eq_index_normalizer
-  rw [hnorm] at hcard
-  change Nat.card (Sylow 3 (↥H)) =
-    (Subgroup.normalizer (((P : Subgroup G) : Set G))).relIndex H
-  exact hcard
 
 /-- If `H` contains `P` and `N_G(P)`, then `|H| ≠ 72`: otherwise
 `[H : N_G(P)] = 2`, so `n₃(H) = 2`, contradicting `n₃(H) ≡ 1 [MOD 3]`. -/
@@ -1824,86 +1669,6 @@ private lemma mem_sup_product
         (H.inv_mem hh)
     · group
 
-/-- A Sylow 3-subgroup containing `U` centralizes `U` (groups of order
-`p²` are commutative). -/
-private lemma sylow3_le_centralizer_U
-    {G : Type u} [Group G] [Finite G]
-    (c : CentralizerSetup G) (d : FirstCaseCountData c)
-    (P : Sylow 3 G) (hPU : c.U ≤ (P : Subgroup G)) :
-    (P : Subgroup G) ≤ Subgroup.centralizer (c.U : Set G) := by
-  intro p hp
-  rw [Subgroup.mem_centralizer_iff]
-  intro u hu
-  have hP9' : Nat.card P = 3 ^ 2 := by
-    simpa using firstCase_sylow3_card_nine c d P
-  have : IsMulCommutative P :=
-    IsPGroup.isMulCommutative_of_card_eq_prime_sq (p := 3) hP9'
-  exact (congrArg Subtype.val
-    (((IsPGroup.isMulCommutative_of_card_eq_prime_sq (p := 3) hP9').is_comm).comm
-      ⟨p, hp⟩ ⟨u, hPU hu⟩)).symm
-
-/-- A Sylow 3-subgroup containing `U` lies in `Ĥ = N_G(U)`. -/
-private lemma sylow3_le_hhat
-    {G : Type u} [Group G] [Finite G]
-    (hmin : IsMinimalCounterexample G)
-    (c : CentralizerSetup G) (hfirst : FirstCase c) (d : FirstCaseCountData c)
-    (P : Sylow 3 G) (hPU : c.U ≤ (P : Subgroup G)) :
-    (P : Subgroup G) ≤ c.Hhat := by
-  have hPleC := sylow3_le_centralizer_U c d P hPU
-  have hCleN : Subgroup.centralizer (c.U : Set G) ≤ Subgroup.normalizer (c.U : Set G) := by
-    intro x hx
-    rw [Subgroup.mem_normalizer_iff]
-    intro u
-    rw [Subgroup.mem_centralizer_iff] at hx
-    constructor
-    · intro hu
-      have hxu : x * u * x⁻¹ = u := by
-        have hc := hx u hu
-        calc
-          x * u * x⁻¹ = u * x * x⁻¹ := by rw [hc]
-          _ = u := by group
-      simpa [hxu] using hu
-    · intro hu
-      have hxuv : x * (x * u * x⁻¹) = (x * u * x⁻¹) * x := (hx (x * u * x⁻¹) hu).symm
-      have hxv' : (x * u * x⁻¹) * x⁻¹ = x⁻¹ * (x * u * x⁻¹) := by
-        calc
-          (x * u * x⁻¹) * x⁻¹ = x⁻¹ * (x * (x * u * x⁻¹)) * x⁻¹ := by group
-          _ = x⁻¹ * ((x * u * x⁻¹) * x) * x⁻¹ := by rw [hxuv]
-          _ = x⁻¹ * (x * u * x⁻¹) := by group
-      have hxv : x⁻¹ * (x * u * x⁻¹) = (x * u * x⁻¹) * x⁻¹ := hxv'.symm
-      have h_eq : u = x * u * x⁻¹ := by
-        calc
-          u = x⁻¹ * (x * u * x⁻¹) * x := by group
-          _ = (x * u * x⁻¹) * x⁻¹ * x := by rw [hxv]
-          _ = x * u * x⁻¹ := by group
-      rw [h_eq]
-      exact hu
-  have hklein : IsKleinFour (pCore 2 c.Hhat) := firstCase_twoCore_isKleinFour hmin c hfirst
-  have hVK : IsKleinFour (twoCoreOf c.Hhat) := firstCase_klein_V_klein c hklein
-  have hO2 : twoCoreOf c.Hhat ≠ ⊥ := by
-    intro hbot
-    have hcard : Nat.card (twoCoreOf c.Hhat) = 1 := by rw [hbot]; simp
-    have hfour : Nat.card (twoCoreOf c.Hhat) = 4 := hVK.card_four
-    omega
-  have hUne : c.U ≠ ⊥ := (lemma_2_2 hmin c).2
-  have hNorm : Subgroup.normalizer (c.U : Set G) = c.Hhat :=
-    theorem26_normalizer_U_eq_Hhat hmin c hO2 hUne
-  exact hPleC.trans (hCleN.trans (le_of_eq hNorm))
-
-/-- `|Ĥ| = 72` from `[G : Ĥ] = 35` and `|G| = 2520`. -/
-private lemma hhat_card
-    {G : Type u} [Group G] [Finite G]
-    (c : CentralizerSetup G) (d : FirstCaseCountData c) :
-    Nat.card (↥c.Hhat) = 72 := by
-  rcases firstCase_index_card_of_countData c d with ⟨hHidx, hGcard⟩
-  have hm := c.Hhat.index_mul_card
-  rw [hHidx, hGcard] at hm
-  have hm' : 35 * Nat.card (↥c.Hhat) = 35 * 72 := by
-    rw [hm]
-    norm_num
-  exact Nat.eq_of_mul_eq_mul_left (by norm_num : 0 < 35) (by
-    exact hm')
-
 /-- Every coset of `Ĥ` outside `Ĥ` contains at most four involutions.
 This is the finite-support half of the Section-3 count: the restriction-(7)
 data (`firstCase_klein_restriction_seven_data`) force the high coset fibers
@@ -1920,7 +1685,7 @@ private theorem firstCase_coset_involution_le_four
     firstCase_twoCore_isKleinFour hmin c hfirst
   have h7 := firstCase_klein_restriction_seven_data hmin c hfirst hklein
   have hvanish : ∀ n : ℕ, 5 ≤ n → cosetInvolution_b c.Hhat n = 0 :=
-    firstCase_klein_high_fiber_vanish_of_n_eq_four hmin c hfirst hklein h7
+    firstCase_klein_high_fiber_vanish_of_restrictionSeven hmin c hfirst hklein h7
   by_contra hgt
   have hn5 : 5 ≤ firstCaseCosetInvolutions c y := by omega
   have hcard : Nat.card (cosetInvolution_fiber c.Hhat
@@ -2108,7 +1873,7 @@ public theorem firstCase_t2_inter_hhat_not_mem_twoCore
 inverts every element of `U`.  This is the uniform-Hall part of
 `firstCase_klein_data_complete`, specialized from `t'` to an arbitrary
 involution. -/
-private lemma firstCase_hhat_involution_not_twoCore_inverts_U
+public lemma firstCase_hhat_involution_not_twoCore_inverts_U
     {G : Type u} [Group G] [Finite G]
     (hmin : IsMinimalCounterexample G)
     (c : CentralizerSetup G) (hfirst : FirstCase c) (d : FirstCaseCountData c)
@@ -2331,7 +2096,7 @@ public theorem firstCase_t2_inter_hhat_inverts_P
     intro hbot
     have hc : Nat.card (twoCoreOf c.Hhat) = 1 := by rw [hbot]; simp
     have h4 : Nat.card (twoCoreOf c.Hhat) = 4 :=
-      (firstCase_klein_V_klein c hklein).card_four
+      (twoCoreOf_isKleinFour_of_centralizerStructure c hklein).card_four
     omega
   have haU : conjugateSubgroup U a = W := by
     have hconj : ∃ g : G, conjugateSubgroup U a = conjugateSubgroup c.U g := by
@@ -2355,7 +2120,7 @@ public theorem firstCase_t2_inter_hhat_inverts_P
       rw [hUeq]
       intro hEq
       apply haHhat
-      rw [← theorem26_normalizer_U_eq_Hhat hmin c hO2 (lemma_2_2 hmin c).2]
+      rw [← branch_one_normalizer_U_eq_Hhat hmin c hO2 (lemma_2_2 hmin c).2]
       change a ∈ Subgroup.normalizer (c.U : Set G)
       rw [Subgroup.mem_normalizer_iff_map_conj_eq]
       simpa [conjugateSubgroup] using hEq
@@ -2542,7 +2307,7 @@ public theorem firstCase_centralizer_U_card
   have hP9 : Nat.card (P : Subgroup G) = 9 := firstCase_sylow3_card_nine c d P
   have hklein : IsKleinFour (pCore 2 c.Hhat) := firstCase_twoCore_isKleinFour hmin c hfirst
   have hV4 : Nat.card (twoCoreOf c.Hhat) = 4 := by
-    exact (firstCase_klein_V_klein c hklein).card_four
+    exact (twoCoreOf_isKleinFour_of_centralizerStructure c hklein).card_four
   have hdisj : Disjoint (P : Subgroup G) (twoCoreOf c.Hhat) := by
     have hcop : Nat.Coprime 9 4 := by norm_num
     exact Subgroup.disjoint_of_coprime_natCard (by simpa [hP9, hV4] using hcop)
@@ -2564,7 +2329,7 @@ public theorem firstCase_centralizer_U_card
   have hUne : c.U ≠ ⊥ := (lemma_2_2 hmin c).2
   have hC_le_Hhat : C ≤ c.Hhat := by
     exact (Subgroup.centralizer_le_normalizer (c.U : Set G)).trans
-      (le_of_eq (theorem26_normalizer_U_eq_Hhat hmin c hO2 hUne))
+      (le_of_eq (branch_one_normalizer_U_eq_Hhat hmin c hO2 hUne))
   have hCdvd72 : Nat.card ↥C ∣ 72 := by
     have hdvd := Subgroup.card_dvd_of_le hC_le_Hhat
     have hh : Nat.card (↥c.Hhat) = 72 := hhat_card c d
@@ -2732,7 +2497,7 @@ public theorem firstCase_centralizer_U_eq_P_sup_twoCore
   have hP9 : Nat.card (P : Subgroup G) = 9 := firstCase_sylow3_card_nine c d P
   have hklein : IsKleinFour (pCore 2 c.Hhat) := firstCase_twoCore_isKleinFour hmin c hfirst
   have hV4 : Nat.card (twoCoreOf c.Hhat) = 4 := by
-    exact (firstCase_klein_V_klein c hklein).card_four
+    exact (twoCoreOf_isKleinFour_of_centralizerStructure c hklein).card_four
   have hdisj : Disjoint (P : Subgroup G) (twoCoreOf c.Hhat) := by
     have hcop : Nat.Coprime 9 4 := by norm_num
     exact Subgroup.disjoint_of_coprime_natCard (by simpa [hP9, hV4] using hcop)
@@ -2833,11 +2598,11 @@ private lemma inter_hhat_card_four_is_klein
       intro hbot
       have hc : Nat.card (twoCoreOf c.Hhat) = 1 := by rw [hbot]; simp
       have h4 : Nat.card (twoCoreOf c.Hhat) = 4 :=
-        (firstCase_klein_V_klein c hklein).card_four
+        (twoCoreOf_isKleinFour_of_centralizerStructure c hklein).card_four
       omega
     have hUne : c.U ≠ ⊥ := (lemma_2_2 hmin c).2
     have hNormU : Subgroup.normalizer (c.U : Set G) = c.Hhat :=
-      theorem26_normalizer_U_eq_Hhat hmin c hO2 hUne
+      branch_one_normalizer_U_eq_Hhat hmin c hO2 hUne
     have hxHhat : (x : G) ∈ c.Hhat := (Subgroup.mem_inf.mp x.2).2
     have hxN : (x : G) ∈ Subgroup.normalizer (c.U : Set G) := by
       rw [hNormU]
@@ -2943,7 +2708,7 @@ private lemma sylow2_join_inter_hhat_ne_four
     calc
       eS2 (a * zS) = eS2 a * eS2 zS := eS2.map_mul a zS
       _ = eS2 a * DihedralGroup.r 2 := by rw [hzEq']
-      _ = DihedralGroup.r 2 * eS2 a := by rw [d8_r2_central (eS2 a)]
+      _ = DihedralGroup.r 2 * eS2 a := by rw [ComponentClassification.GSThmB.A10T.r_two_comm (eS2 a)]
       _ = eS2 zS * eS2 a := by rw [hzEq']
       _ = eS2 (zS * a) := (eS2.map_mul zS a).symm
   have hzCentral : ∀ y : G, y ∈ (S2 : Subgroup G) → z * y = y * z := by
@@ -3022,7 +2787,7 @@ private lemma sylow2_join_inter_hhat_ne_four
         apply Subtype.ext
         exact ht'2
       have ht'ImRefl : ∃ j : ZMod 4, eS2 tS = DihedralGroup.sr j := by
-        apply d8_involution_ne_one_ne_r2_is_sr (eS2 tS)
+        apply dihedral4_involution (eS2 tS)
         · change (eS2.toMonoidHom tS) ^ 2 = 1
           rw [← eS2.toMonoidHom.map_pow, htS2, eS2.toMonoidHom.map_one]
         · intro h1
@@ -3283,14 +3048,14 @@ private lemma sylow2_join_inter_hhat_ne_four
     have hklein0 : IsKleinFour (pCore 2 c.Hhat) :=
       firstCase_twoCore_isKleinFour hmin c hfirst
     have hV4 : Nat.card (twoCoreOf c.Hhat) = 4 :=
-      (firstCase_klein_V_klein c hklein0).card_four
+      (twoCoreOf_isKleinFour_of_centralizerStructure c hklein0).card_four
     have hO2 : twoCoreOf c.Hhat ≠ ⊥ := by
       intro hbot
       have hc : Nat.card (twoCoreOf c.Hhat) = 1 := by rw [hbot]; simp
       omega
     have hUne : c.U ≠ ⊥ := (lemma_2_2 hmin c).2
     have hNormU : Subgroup.normalizer (c.U : Set G) = c.Hhat :=
-      theorem26_normalizer_U_eq_Hhat hmin c hO2 hUne
+      branch_one_normalizer_U_eq_Hhat hmin c hO2 hUne
     have hTgNP : Tg ≤ NP := by
       intro y hy
       rcases Subgroup.mem_map.mp hy with ⟨z, hz, rfl⟩
@@ -3750,14 +3515,6 @@ private lemma sylow2_inter_hhat_card_eq_two
     exact Nat.le_of_dvd (by norm_num : 0 < 8) hd
   interval_cases m <;> omega
 
-private lemma conjugateSubgroup_mul {G : Type u} [Group G] (H : Subgroup G) (g h : G) :
-    conjugateSubgroup (conjugateSubgroup H h) g = conjugateSubgroup H (g * h) := by
-  unfold conjugateSubgroup
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply]
-
 -- local copy of the private lemma for probing
 private lemma sylow2_t2_inter_hhat_eq_s2_inter_hhat
     {G : Type u} [Group G] [Finite G]
@@ -3865,11 +3622,11 @@ private lemma sylow2_exists_t2_swap_U_W
     have hklein : IsKleinFour (pCore 2 c.Hhat) := firstCase_twoCore_isKleinFour hmin c hfirst
     intro hbot
     have hc : Nat.card (twoCoreOf c.Hhat) = 1 := by rw [hbot]; simp
-    have h4 : Nat.card (twoCoreOf c.Hhat) = 4 := (firstCase_klein_V_klein c hklein).card_four
+    have h4 : Nat.card (twoCoreOf c.Hhat) = 4 := (twoCoreOf_isKleinFour_of_centralizerStructure c hklein).card_four
     omega
   have hUne : c.U ≠ ⊥ := (lemma_2_2 hmin c).2
   have hNormU : Subgroup.normalizer (c.U : Set G) = c.Hhat :=
-    theorem26_normalizer_U_eq_Hhat hmin c hO2 hUne
+    branch_one_normalizer_U_eq_Hhat hmin c hO2 hUne
   let : Fintype G := Fintype.ofFinite G
   let F : Finset G := {x : G | x ∈ Tg}.toFinset
   let E : Finset G := {x : G | x ∈ Tg ∧ x ∈ c.Hhat}.toFinset
@@ -3895,7 +3652,7 @@ private lemma sylow2_exists_t2_swap_U_W
   have hconj_a : conjugateSubgroup U a = W := by
     have hUconj_a : ∃ g : G, conjugateSubgroup U a = conjugateSubgroup c.U g := by
       rcases hUconj with ⟨g, rfl⟩
-      exact ⟨a * g, conjugateSubgroup_mul c.U a g⟩
+      exact ⟨a * g, UConjugates.conjugateSubgroup_mul c.U a g⟩
     have hUa_le : conjugateSubgroup U a ≤ (P : Subgroup G) := by
       have hN : a ∈ NP := hTgNP haTg
       have hmap : (U.map (MulAut.conj a) : Subgroup G) ≤ P := by
@@ -3955,11 +3712,11 @@ private lemma sylow2_reflection_not_swap_U
     have hklein : IsKleinFour (pCore 2 c.Hhat) := firstCase_twoCore_isKleinFour hmin c hfirst
     intro hbot
     have hc : Nat.card (twoCoreOf c.Hhat) = 1 := by rw [hbot]; simp
-    have h4 : Nat.card (twoCoreOf c.Hhat) = 4 := (firstCase_klein_V_klein c hklein).card_four
+    have h4 : Nat.card (twoCoreOf c.Hhat) = 4 := (twoCoreOf_isKleinFour_of_centralizerStructure c hklein).card_four
     omega
   have hUne : c.U ≠ ⊥ := (lemma_2_2 hmin c).2
   have hNormU : Subgroup.normalizer (c.U : Set G) = c.Hhat :=
-    theorem26_normalizer_U_eq_Hhat hmin c hO2 hUne
+    branch_one_normalizer_U_eq_Hhat hmin c hO2 hUne
   rcases sylow2_exists_t2_swap_U_W hmin c hfirst d P hPU T2 U W hUeq hUle hWle hUconj honly with
     ⟨a, haTg, haHhat, hconj_a⟩
   have hr2 : r ^ 2 ∈ Tg :=
@@ -3967,7 +3724,7 @@ private lemma sylow2_reflection_not_swap_U
   have hr2_normalizes : (r ^ 2) ∈ NP := hTgNP hr2
   have hr2U_conj : ∃ g : G, conjugateSubgroup U (r ^ 2) = conjugateSubgroup c.U g := by
     rcases hUconj with ⟨g, rfl⟩
-    exact ⟨(r ^ 2) * g, conjugateSubgroup_mul c.U (r ^ 2) g⟩
+    exact ⟨(r ^ 2) * g, UConjugates.conjugateSubgroup_mul c.U (r ^ 2) g⟩
   have hr2U_le : conjugateSubgroup U (r ^ 2) ≤ (P : Subgroup G) := by
     have hmap : (U.map (MulAut.conj (r ^ 2)) : Subgroup G) ≤ P := by
       intro x hx
@@ -3982,11 +3739,11 @@ private lemma sylow2_reflection_not_swap_U
   · have hrWU : conjugateSubgroup W r = U := by
       calc
         conjugateSubgroup W r = conjugateSubgroup (conjugateSubgroup U r) r := by rw [hswap]
-        _ = conjugateSubgroup U (r * r) := conjugateSubgroup_mul U r r
+        _ = conjugateSubgroup U (r * r) := UConjugates.conjugateSubgroup_mul U r r
         _ = conjugateSubgroup U (r ^ 2) := by rw [pow_two]
         _ = U := hr2U_eq
     have hra : conjugateSubgroup U (r * a) = U := by
-      rw [← conjugateSubgroup_mul U r a, hconj_a, hrWU]
+      rw [← UConjugates.conjugateSubgroup_mul U r a, hconj_a, hrWU]
     have hraHhat : r * a ∈ (c.Hhat : Set G) := by
       have hN : r * a ∈ Subgroup.normalizer (c.U : Set G) := by
         rw [Subgroup.mem_normalizer_iff_map_conj_eq]
@@ -4023,7 +3780,7 @@ private lemma sylow2_reflection_not_swap_U
   · have hrWW : conjugateSubgroup W r = W := by
       calc
         conjugateSubgroup W r = conjugateSubgroup (conjugateSubgroup U r) r := by rw [hswap]
-        _ = conjugateSubgroup U (r * r) := conjugateSubgroup_mul U r r
+        _ = conjugateSubgroup U (r * r) := UConjugates.conjugateSubgroup_mul U r r
         _ = conjugateSubgroup U (r ^ 2) := by rw [pow_two]
         _ = W := hr2U_eq
     have hUU : U = W := by
@@ -4077,7 +3834,7 @@ private lemma sylow2_reflection_not_swap_U_sym
   calc
     conjugateSubgroup U r⁻¹ = conjugateSubgroup (conjugateSubgroup W r) r⁻¹ := by rw [h]
     _ = conjugateSubgroup W (r⁻¹ * r) := by
-      exact conjugateSubgroup_mul W r⁻¹ r
+      exact UConjugates.conjugateSubgroup_mul W r⁻¹ r
     _ = conjugateSubgroup W 1 := by rw [inv_mul_cancel]
     _ = W := by
       ext x
@@ -4136,11 +3893,11 @@ private lemma sylow2_reflection_not_fix_W
     have hklein : IsKleinFour (pCore 2 c.Hhat) := firstCase_twoCore_isKleinFour hmin c hfirst
     intro hbot
     have hc : Nat.card (twoCoreOf c.Hhat) = 1 := by rw [hbot]; simp
-    have h4 : Nat.card (twoCoreOf c.Hhat) = 4 := (firstCase_klein_V_klein c hklein).card_four
+    have h4 : Nat.card (twoCoreOf c.Hhat) = 4 := (twoCoreOf_isKleinFour_of_centralizerStructure c hklein).card_four
     omega
   have hUne : c.U ≠ ⊥ := (lemma_2_2 hmin c).2
   have hNormU : Subgroup.normalizer (c.U : Set G) = c.Hhat :=
-    theorem26_normalizer_U_eq_Hhat hmin c hO2 hUne
+    branch_one_normalizer_U_eq_Hhat hmin c hO2 hUne
   let : Fintype G := Fintype.ofFinite G
   let F : Finset G := {x : G | x ∈ Tg}.toFinset
   let E : Finset G := {x : G | x ∈ Tg ∧ x ∈ c.Hhat}.toFinset
@@ -4202,7 +3959,7 @@ private lemma sylow2_reflection_not_fix_W
   have hWa : conjugateSubgroup W a⁻¹ = U := by
     calc
       conjugateSubgroup W a⁻¹ = conjugateSubgroup (conjugateSubgroup U a) a⁻¹ := by rw [haU]
-      _ = conjugateSubgroup U (a⁻¹ * a) := conjugateSubgroup_mul U a⁻¹ a
+      _ = conjugateSubgroup U (a⁻¹ * a) := UConjugates.conjugateSubgroup_mul U a⁻¹ a
       _ = conjugateSubgroup U 1 := by rw [inv_mul_cancel]
       _ = U := by
         ext x
@@ -4210,9 +3967,9 @@ private lemma sylow2_reflection_not_fix_W
   have haraU : conjugateSubgroup U (a⁻¹ * r * a) = U := by
     calc
       conjugateSubgroup U (a⁻¹ * r * a) = conjugateSubgroup (conjugateSubgroup U a) (a⁻¹ * r) := by
-        rw [conjugateSubgroup_mul U (a⁻¹ * r) a]
+        rw [UConjugates.conjugateSubgroup_mul U (a⁻¹ * r) a]
       _ = conjugateSubgroup (conjugateSubgroup (conjugateSubgroup U a) r) a⁻¹ := by
-        rw [← conjugateSubgroup_mul (conjugateSubgroup U a) a⁻¹ r]
+        rw [← UConjugates.conjugateSubgroup_mul (conjugateSubgroup U a) a⁻¹ r]
       _ = conjugateSubgroup (conjugateSubgroup W r) a⁻¹ := by rw [haU]
       _ = conjugateSubgroup W a⁻¹ := by rw [hfix]
       _ = U := hWa
@@ -4261,11 +4018,11 @@ private lemma sylow2_centralizer_U_eq_one
     have hklein : IsKleinFour (pCore 2 c.Hhat) := firstCase_twoCore_isKleinFour hmin c hfirst
     intro hbot
     have hc : Nat.card (twoCoreOf c.Hhat) = 1 := by rw [hbot]; simp
-    have h4 : Nat.card (twoCoreOf c.Hhat) = 4 := (firstCase_klein_V_klein c hklein).card_four
+    have h4 : Nat.card (twoCoreOf c.Hhat) = 4 := (twoCoreOf_isKleinFour_of_centralizerStructure c hklein).card_four
     omega
   have hUne : c.U ≠ ⊥ := (lemma_2_2 hmin c).2
   have hNormU : Subgroup.normalizer (c.U : Set G) = c.Hhat :=
-    theorem26_normalizer_U_eq_Hhat hmin c hO2 hUne
+    branch_one_normalizer_U_eq_Hhat hmin c hO2 hUne
   have hCle : C ≤ (S2 : Subgroup G) ⊓ c.Hhat := by
     intro x hx
     exact ⟨hx.1, by
@@ -4368,11 +4125,11 @@ private lemma sylow2_stabilizer_U_eq_inter_hhat
     have hklein : IsKleinFour (pCore 2 c.Hhat) := firstCase_twoCore_isKleinFour hmin c hfirst
     intro hbot
     have hc : Nat.card (twoCoreOf c.Hhat) = 1 := by rw [hbot]; simp
-    have h4 : Nat.card (twoCoreOf c.Hhat) = 4 := (firstCase_klein_V_klein c hklein).card_four
+    have h4 : Nat.card (twoCoreOf c.Hhat) = 4 := (twoCoreOf_isKleinFour_of_centralizerStructure c hklein).card_four
     omega
   have hUne : c.U ≠ ⊥ := (lemma_2_2 hmin c).2
   have hNormU : Subgroup.normalizer (c.U : Set G) = c.Hhat :=
-    theorem26_normalizer_U_eq_Hhat hmin c hO2 hUne
+    branch_one_normalizer_U_eq_Hhat hmin c hO2 hUne
   have hstabG : MulAction.stabilizer G (UConjugates.base c) =
       Subgroup.normalizer (c.U : Set G) := by
     ext g
@@ -4462,14 +4219,6 @@ private lemma sylow2_orbit_U_card_eq_four
         rw [hindex, hS2card]
   omega
 
-/-- Four elements of a finset are pairwise distinct iff the finset has
-cardinality four. -/
-private lemma finset_card_four {α : Type*} [DecidableEq α]
-    {a b c d : α} (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d)
-    (hbc : b ≠ c) (hbd : b ≠ d) (hcd : c ≠ d) :
-    ({a, b, c, d} : Finset α).card = 4 := by
-  simp [hab, hac, had, hbc, hbd, hcd]
-
 /-- The four `U`-lines `U, W, r·U, r·W` are distinct, and each lies in the
 `S₂`-orbit of `U`. -/
 private lemma sylow2_orbit_U_eq_four_lines
@@ -4504,11 +4253,11 @@ private lemma sylow2_orbit_U_eq_four_lines
     have hklein : IsKleinFour (pCore 2 c.Hhat) := firstCase_twoCore_isKleinFour hmin c hfirst
     intro hbot
     have hc : Nat.card (twoCoreOf c.Hhat) = 1 := by rw [hbot]; simp
-    have h4 : Nat.card (twoCoreOf c.Hhat) = 4 := (firstCase_klein_V_klein c hklein).card_four
+    have h4 : Nat.card (twoCoreOf c.Hhat) = 4 := (twoCoreOf_isKleinFour_of_centralizerStructure c hklein).card_four
     omega
   have hUneC : c.U ≠ ⊥ := (lemma_2_2 hmin c).2
   have hNormU : Subgroup.normalizer (c.U : Set G) = c.Hhat :=
-    theorem26_normalizer_U_eq_Hhat hmin c hO2 hUneC
+    branch_one_normalizer_U_eq_Hhat hmin c hO2 hUneC
   have hUneqUr : U ≠ conjugateSubgroup U r := by
     intro hEq
     have hrH : r ∈ (c.Hhat : Set G) := by
@@ -4580,7 +4329,7 @@ private lemma sylow2_orbit_U_eq_four_lines
         rw [UConjugates.smul_def]
         change conjugateSubgroup (↑(UConjugates.base c)) (r * a) = H
         rw [UConjugates.base_val]
-        rw [← hUeq, ← conjugateSubgroup_mul U r a, haU, ← hH]
+        rw [← hUeq, ← UConjugates.conjugateSubgroup_mul U r a, haU, ← hH]
 
 
 /-- A Sylow 3-subgroup of the first case is elementary abelian: every

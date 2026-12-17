@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartTwo.Sec21.Hering214KJ3CycInputs
 public meta import CFSG.RankThree.PartTwo.Sec21.Hering214KJ3CycInputs
 import Certificates.Kernel.Sporadic.OddCore.C799250
 import Certificates.Kernel.Sporadic.OddCore.J3PGGlue
+import CFSG.Init.Prelude
+import CFSG.Shared.Certificates.Kernel.Sporadic.OddCore.CentGlue
+import CFSG.Shared.Init.Data.Bool
 
 namespace CertificateChecks.Batch799250
 
@@ -26,16 +29,16 @@ theorem c_eq : j3NineTbl () = tabT (unpack 6156 13 C799250) ∧
 
 theorem divParts9 : CFSG.Sporadic.Schreier.Native.divParts 9 = [3, 1] := by decide
 
-theorem holds : j3NineOK = true := by
+public theorem holds : j3NineOK = true := by
   have h := k799250
   simp only [bAnd_iff] at h
   obtain ⟨hinv, hcomm, h9, h3, h1⟩ := h
-  have h3' : Nat.beq (ppw 6156 13 C799250 3) (pidn 6156 13) = false := not_of_bIf h3
-  have h1' : Nat.beq (ppw 6156 13 C799250 1) (pidn 6156 13) = false := not_of_bIf h1
+  have h3' : Nat.beq (ppw 6156 13 C799250 3) (pidn 6156 13) = false := MaxD2.bnot_e h3
+  have h1' : Nat.beq (ppw 6156 13 C799250 1) (pidn 6156 13) = false := MaxD2.bnot_e h1
   have hidA : CFSG.Monster.B.Co2.Native.idA 6156 = unpack 6156 13 (pidn 6156 13) := idA_eq cn.1
   simp only [j3NineOK]
   rw [perm_t, c_eq.1, permOK_unpack c_eq.2 hinv, t_eq, commTT_unpack c_eq.2 cn.2.1, hcomm,
-    ordTest_unpack (pows _) hidA cn.2.2.2.2 c_eq.2, divParts9, h9]
+    ordTest_unpack (B24603.pows _) hidA cn.2.2.2.2 c_eq.2, divParts9, h9]
   simp only [List.all_cons, List.all_nil, h3', h1']
   rfl
 
@@ -46,7 +49,5 @@ public section
 namespace Certificates
 
 open CertificateChecks
-
-theorem certificate799250 : CFSG.RankThree.PartTwo.Sec21.Hering214.j3NineOK = true := CertificateChecks.Batch799250.holds
 
 end Certificates

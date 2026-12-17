@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Ctx24
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -47,8 +49,8 @@ theorem W_eq_M {G : Type*} [Group G] [Finite G] {Q W M : Subgroup G} {z : G} (hW
 theorem card_le_two_mul_inf {G : Type*} [Group G] [Finite G] {C S S₁ : Subgroup G} (hCS : C ≤ S)
     (h2 : S₁.relIndex S ≤ 2) : Nat.card ↥C ≤ 2 * Nat.card ↥(S₁ ⊓ C) := by
   have h1 : S₁.relIndex C ≤ S₁.relIndex S :=
-    Subgroup.relIndex_le_of_le_right hCS (relIndex_ne_zero' _ _)
-  have h3 := card_mul_relIndex_of_le (A := S₁ ⊓ C) (B := C) inf_le_right
+    Subgroup.relIndex_le_of_le_right hCS (relIndex_ne_zero_of_finite' _ _)
+  have h3 := ComponentClassification.AutL2Facts.card_mul_relIndex (A := S₁ ⊓ C) (B := C) inf_le_right
   rw [Subgroup.inf_relIndex_right] at h3
   have h4 : Nat.card ↥(S₁ ⊓ C) * S₁.relIndex C ≤ Nat.card ↥(S₁ ⊓ C) * 2 :=
     Nat.mul_le_mul_left _ (h1.trans h2)
@@ -114,7 +116,7 @@ theorem w_mem_S1 (hII : II4_4_4_center) (hs : Setup8 G z S K₁ K₂ W₁ W₂ U
       rw [hinv x hx]
       exact hxinv.2
     have hxK₂ : x ∈ K₂ := by
-      have hx' : x ∈ conjugate K₁ w := mem_conjugate_iff.2 hwx
+      have hx' : x ∈ conjugate K₁ w := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.2 hwx
       rw [h1] at hx'
       exact hx'
     exact ⟨hxP, ⟨hxP.1, hxK₂⟩⟩

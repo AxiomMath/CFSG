@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec21.Item221ProofZGenStatements
 public import CFSG.RankThree.PartTwo.Sec21.Item223PrintProofOne
 public import CFSG.RankThree.PartTwo.Sec21.Item233OneProofHull
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -23,7 +24,7 @@ theorem eq_top_of_isPerfect_le {X : Type*} [Group X] (hX : Group.IsPerfect X)
   have : Group.IsPerfect X := hX
   have hM : (C.map (QuotientGroup.mk' T)).Normal := hC.map _ (QuotientGroup.mk'_surjective T)
   rcases CFSG.LocalCores.quasisimple_normal_subgroups hq hM with h | h
-  · refine Sec4.Census.eq_top_of_isSolvable_quotient ?_
+  · refine eq_top_of_solvable_quotient ?_
     have hsurj : Function.Surjective ((QuotientGroup.mk' C).comp T.subtype) := by
       intro x
       induction x using QuotientGroup.induction_on with
@@ -47,7 +48,7 @@ theorem eq_top_of_isPerfect_le {X : Type*} [Group X] (hX : Group.IsPerfect X)
       apply Subtype.ext
       have hp : f p ∈ Subgroup.center (X ⧸ T) := h ⟨p, hPC p.2, rfl⟩
       exact (Subgroup.mem_center_iff.mp hp (f q)).symm
-    have hsub := subsingleton_of_isPerfect_of_isSolvable hrange (Group.isSolvable_of_comm hcomm)
+    have hsub := ComponentClassification.HarrisLit.L35.subsingleton_of_isPerfect_of_isSolvable hrange (Group.isSolvable_of_comm hcomm)
     have hPT : P ≤ T := by
       intro p hp
       have h1 : f ⟨p, hp⟩ = 1 := by
@@ -58,7 +59,7 @@ theorem eq_top_of_isPerfect_le {X : Type*} [Group X] (hX : Group.IsPerfect X)
     have hPs : Group.IsSolvable P :=
       Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hPT)
         (Subgroup.inclusion_injective hPT)
-    have := subsingleton_of_isPerfect_of_isSolvable hP hPs
+    have := ComponentClassification.HarrisLit.L35.subsingleton_of_isPerfect_of_isSolvable hP hPs
     apply hP1
     rw [eq_bot_iff]
     intro p hp

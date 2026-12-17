@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.Schreier.RuB1Objects
 public import Certificates.Data.GMS78RuB1Check
+import CFSG.Mathlib.Data.Array
 
 public noncomputable section
 
@@ -18,7 +19,7 @@ theorem rep_xArr (j : ℕ) :
     (rep_powA (rep_ruInv rep_ruC0 ruBasic_check.2.2.2.2.2.2.1) _)
 
 theorem xList_getElem {j : ℕ} (hj : j < 35) : xList[j]! = xArr j := by
-  rw [xList, getElem!_ofFn' _ hj]
+  rw [xList, getElem!_ofFn_lt _ hj]
 
 theorem rep_xList {j : ℕ}
     (hj : j < 35) : Rep 4060 xList[j]! (ruXElt j) := by

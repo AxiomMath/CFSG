@@ -13,6 +13,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC7P3Theorem76
 public import Certificates.Certificate17430
 public import Certificates.Certificate9726
 public import Certificates.Certificate9530
+import CFSG.Shared.RankThree.PartOne.TCB.SchreierFinal
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -54,7 +56,7 @@ theorem r76Sig_of_s168e3Std {D : Data G} (s : S168e3Std D) :
   have hSE3 :
       CFSG.LocalAnalysis.UniquenessCase.PartOne.Section7.StronglyEmbeddedThree :=
     CFSG.LocalAnalysis.UniquenessCase.PartOne.Section7.StronglyEmbeddedThree_of_KIB hG3
-      CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+      AGLEmbedding.kFactCatalogSchreier
       (CFSG.LocalAnalysis.UniquenessCase.PartOne.Section7.StronglyEmbeddedThreeKIB_of_small
         hG3 CFSG.LocalAnalysis.UniquenessCase.PartOne.Section7.KIB3Small_holds)
   rcases eq_or_ne p 3 with rfl | hp3
@@ -86,7 +88,7 @@ theorem r72_of_s168e3Std {D : Data G} (s : S168e3Std D) : UC22.F07.R72 D := by
     UCK.kFactSmallIdent_holds UCK.kFactOneLieIdent_holds
     UCK.stronglyEmbeddedCyclicOuter_holds
     (CFSG.AGLEmbedding.kFactSmallOutPPrime_of_smallIdent UCK.kFactSmallIdent_holds)
-    CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+    RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
     (fun _ _ _ => CFSG.LocalAnalysis.UniquenessCase.PartOne.Section7.R72.isReeType_one_of_psl28)
     k
     (fun hp5 => ⟨k.kIDExcluded_of_evenRank_le_three (le_of_eq s.h3),

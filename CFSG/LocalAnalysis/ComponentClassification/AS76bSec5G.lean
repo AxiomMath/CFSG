@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec5GDefs
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec5
+public import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -15,13 +16,6 @@ section Comm
 
 variable {V : Subgroup G}
 
-theorem mul_comm_of_two (two : ∀ v ∈ V, v * v = 1) {a b : G} (ha : a ∈ V) (hb : b ∈ V) :
-    a * b = b * a := by
-  have hinv : ∀ c ∈ V, c⁻¹ = c := fun c hc => inv_eq_of_mul_eq_one_right (two c hc)
-  calc a * b = (a * b)⁻¹ := (hinv _ (V.mul_mem ha hb)).symm
-    _ = b⁻¹ * a⁻¹ := mul_inv_rev a b
-    _ = b * a := by rw [hinv b hb, hinv a ha]
-
 theorem exists_mul_of_mem_sup (two : ∀ v ∈ V, v * v = 1) {K L : Subgroup G} (hK : K ≤ V)
     (hL : L ≤ V) {g : G} (hg : g ∈ K ⊔ L) : ∃ k ∈ K, ∃ l ∈ L, k * l = g := by
   let S : Subgroup G :=
@@ -29,13 +23,13 @@ theorem exists_mul_of_mem_sup (two : ∀ v ∈ V, v * v = 1) {K L : Subgroup G} 
       mul_mem' := by
         rintro _ _ ⟨k, hk, l, hl, rfl⟩ ⟨k', hk', l', hl', rfl⟩
         refine ⟨k * k', K.mul_mem hk hk', l * l', L.mul_mem hl hl', ?_⟩
-        rw [mul_assoc k l, ← mul_assoc l k' l', mul_comm_of_two two (hL hl) (hK hk'),
+        rw [mul_assoc k l, ← mul_assoc l k' l', four_comm two (hL hl) (hK hk'),
           mul_assoc k' l l', ← mul_assoc k k' (l * l')]
       one_mem' := ⟨1, K.one_mem, 1, L.one_mem, mul_one 1⟩
       inv_mem' := by
         rintro _ ⟨k, hk, l, hl, rfl⟩
         refine ⟨k⁻¹, K.inv_mem hk, l⁻¹, L.inv_mem hl, ?_⟩
-        rw [mul_inv_rev, mul_comm_of_two two (hL (L.inv_mem hl)) (hK (K.inv_mem hk))] }
+        rw [mul_inv_rev, four_comm two (hL (L.inv_mem hl)) (hK (K.inv_mem hk))] }
   have hle : K ⊔ L ≤ S := sup_le (fun k hk => ⟨k, hk, 1, L.one_mem, mul_one k⟩)
     (fun l hl => ⟨1, K.one_mem, l, hl, one_mul l⟩)
   exact hle hg
@@ -51,7 +45,7 @@ namespace EA
 variable {V X : Subgroup G} {two : ∀ v ∈ V, v * v = 1} {hX : X ≤ normalizer (V : Set G)}
 
 abbrev commGroup (two : ∀ v ∈ V, v * v = 1) : CommGroup V :=
-  { V.toGroup with mul_comm := fun a b => Subtype.ext (mul_comm_of_two two a.2 b.2) }
+  { V.toGroup with mul_comm := fun a b => Subtype.ext (four_comm two a.2 b.2) }
 
 instance : AddCommGroup (EA V X two hX) := @Additive.addCommGroup V (commGroup two)
 

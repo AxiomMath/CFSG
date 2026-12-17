@@ -83,13 +83,9 @@ private theorem beta_sq_conj :
 private theorem wt_zero {k : ℕ} : wt (0 : Coords k) = 0 := by
   simp [wt]
 
-private theorem wt_single_one (i : Fin 8) : wt (Pi.single i 1 : Coords 8) = 1 := by
-  revert i
-  decide
-
 private theorem single_one_ne_zero (i : Fin 8) : (Pi.single i 1 : Coords 8) ≠ 0 := by
   intro h
-  have h1 := wt_single_one i
+  have h1 := wt_single i
   rw [h, wt_zero] at h1
   omega
 
@@ -165,7 +161,7 @@ theorem conj_b_zero_eq_of_mem_zpowers_twD7 {G : Type} [Group G] [Finite G] {B : 
         _ = B.b 0 * B.b 1 ^ 2 := beta_sq_conj (B := B)
     have hline : IsConjLine (B.b 0) (B.line (Pi.single 1 1)) :=
       (hrec.2.1 _ (single_one_ne_zero 1)).mpr
-        (Or.inl (wt_single_one 1))
+        (Or.inl (wt_single 1))
     have hmapped := isConjLine_map_conj hline g
     have hmap : (B.line (Pi.single 1 1)).map (MulAut.conj g).toMonoidHom =
         B.line (Pi.single 0 1 + (Pi.single 1 1 + Pi.single 1 1) : Coords 8) := by
@@ -217,7 +213,7 @@ theorem mem_centralizer_span_of_conj_mem_zpowers_twD7 {G : Type} [Group G] [Fini
             exact (vec_single_mul_beta (B := B) j.succ.succ).symm
           have hline : IsConjLine (B.b 0) (B.line (Pi.single j.succ.succ 1)) :=
             (hrec.2.1 _ (single_one_ne_zero j.succ.succ)).mpr
-              (Or.inl (wt_single_one j.succ.succ))
+              (Or.inl (wt_single j.succ.succ))
           have hmapped := isConjLine_map_conj hline g
           have hmap : (B.line (Pi.single j.succ.succ 1)).map (MulAut.conj g).toMonoidHom =
               B.line (Pi.single j.succ.succ 1 + (Pi.single 0 1 + Pi.single 1 1) :
@@ -237,7 +233,7 @@ theorem mem_centralizer_span_of_conj_mem_zpowers_twD7 {G : Type} [Group G] [Fini
             exact (vec_single_mul_beta_sq (B := B) j.succ.succ).symm
           have hline : IsConjLine (B.b 0) (B.line (Pi.single j.succ.succ 1)) :=
             (hrec.2.1 _ (single_one_ne_zero j.succ.succ)).mpr
-              (Or.inl (wt_single_one j.succ.succ))
+              (Or.inl (wt_single j.succ.succ))
           have hmapped := isConjLine_map_conj hline g
           have hmap : (B.line (Pi.single j.succ.succ 1)).map (MulAut.conj g).toMonoidHom =
               B.line (Pi.single j.succ.succ 1 + ((Pi.single 0 1 + Pi.single 1 1) +

@@ -6,6 +6,8 @@ import CFSG.RankThree.PartTwo.Sec17.Item176ProofTwo
 import CFSG.RankThree.PartTwo.Sec16.Item16Tail
 import CFSG.RankThree.PartTwo.Sec14.Item147
 import CFSG.CharacterTheory.Semidihedral.Principal.CoprimeFixedPointLifting
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -19,13 +21,6 @@ open scoped Pointwise
 namespace Steps165
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem coprime_three_of_isPGroup_two {X : Subgroup G} (hX : IsPGroup 2 X) :
-    Nat.Coprime 3 (Nat.card X) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hX
-  rw [hk]
-  exact Nat.Coprime.pow_right _ (by norm_num)
 
 theorem inf_centralizer_sup_le {N S B : Subgroup G} (hSN : S ≤ Subgroup.normalizer (N : Set G))
     (hBS : B ≤ Subgroup.normalizer (S : Set G)) (hBN : B ≤ Subgroup.normalizer (N : Set G))
@@ -106,7 +101,7 @@ theorem pCoreOf_mem_scriptQ (hQ : Step171CommQ) {A : Subgroup G} {c : G} {L Y₀
   have key : ∀ K : Subgroup G, K ≤ Subgroup.normalizer (Y₀ : Set G) →
       V ⊓ K ≤ pPrimeCoreOf 3 K := fun K hK =>
     le_pPrimeCoreOf inf_le_right
-      (Proof169.le_normalizer_inf (hK.trans hMV) Subgroup.le_normalizer)
+      (le_normalizer_inf' (hK.trans hMV) Subgroup.le_normalizer)
       (coprime_three_of_isPGroup_two (hV2.to_le inf_le_left))
   have hAC : ∀ B : Subgroup G, B ≤ A → A ≤ Subgroup.centralizer (B : Set G) := by
     intro B hBA a ha
@@ -126,7 +121,7 @@ theorem pCoreOf_mem_scriptQ (hQ : Step171CommQ) {A : Subgroup G} {c : G} {L Y₀
   have hAcB := Proof169.le_zpowers_sup_of_not_mem hB h.mem_A hcB
   set VB := V ⊓ Subgroup.centralizer (B : Set G) with hVB
   have hVBA : A ≤ Subgroup.normalizer (VB : Set G) :=
-    Proof169.le_normalizer_inf hAV ((hAC B hB.1).trans Subgroup.le_normalizer)
+    le_normalizer_inf' hAV ((hAC B hB.1).trans Subgroup.le_normalizer)
   have hVB3 : ¬ 3 ∣ Nat.card VB :=
     (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp
       (coprime_three_of_isPGroup_two (hV2.to_le inf_le_left))
@@ -151,7 +146,7 @@ theorem pCoreOf_mem_scriptQ (hQ : Step171CommQ) {A : Subgroup G} {c : G} {L Y₀
       have h2 : pPrimeCoreOf 3 (Subgroup.centralizer ({b} : Set G)) ⊓
           Subgroup.centralizer (B : Set G) ≤ pPrimeCoreOf 3 (Subgroup.centralizer (B : Set G)) :=
         le_pPrimeCoreOf inf_le_right
-          (Proof169.le_normalizer_inf ((hCBb.trans Subgroup.le_normalizer).trans
+          (le_normalizer_inf' ((hCBb.trans Subgroup.le_normalizer).trans
             (normalizer_le_normalizer_pPrimeCoreOf 3 _)) Subgroup.le_normalizer)
           (Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_le inf_le_left)
             (coprime_card_pPrimeCoreOf 3 _))
@@ -197,12 +192,12 @@ theorem q0R165_of (hQ : Step171CommQ) : Q0R165 := by
   have hVS2 : IsPGroup 2 (V ⊔ S : Subgroup G) := hV2.to_sup_of_normal_left' hS2 hSV
   have hVSQ : V ⊔ S ∈ scriptQ A (lB A) := by
     refine mem_scriptQ_iff.mpr ⟨(isPiSubgroup_piCompl_iff Nat.prime_three _).mpr ?_,
-      Sec14.le_normalizer_sup hVQ.1.2.2 hAS, fun B hB => ?_⟩
+      Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hVQ.1.2.2 hAS, fun B hB => ?_⟩
     · exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp
-        (Steps165.coprime_three_of_isPGroup_two hVS2)
+        (coprime_three_of_isPGroup_two hVS2)
     have hcop : ¬ 3 ∣ Nat.card (S ⊓ V : Subgroup G) :=
       (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp
-        (Steps165.coprime_three_of_isPGroup_two (hS2.to_le inf_le_left))
+        (coprime_three_of_isPGroup_two (hS2.to_le inf_le_left))
     refine (Steps165.inf_centralizer_sup_le hSV (hB.1.trans hAS) (hB.1.trans hVQ.1.2.2)
       (hA.isPGroup.to_le hB.1) hcop).trans ?_
     exact sup_le (hVQ.2 B hB) (hSQ.2 B hB)

@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.OddStandard.Seitz77Sec27Quot
 public import CFSG.LocalAnalysis.OddStandard.Seitz77Levi
 public import CFSG.LocalAnalysis.OddStandard.Seitz77PlaneASide
 public import CFSG.LocalAnalysis.OddStandard.Seitz77WModule
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -177,21 +178,6 @@ structure PStruct27 {G : Type} [Group G] [Finite G] (A R P : Subgroup G) : Prop 
   cent : ∀ g : MulAut ↥R, (∀ p : ↥P, g * conjAct27 R P le_norm p = conjAct27 R P le_norm p * g) →
     g ^ 3 = 1
 
-theorem s27_nat_card_alt5 : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  simp [Nat.factorial]
-
-theorem s27_commutator_eq_top_of_equiv_alt5 {S : Type*} [Group S]
-    (e : S ≃* alternatingGroup (Fin 5)) : commutator S = ⊤ := by
-  have h5 : commutator (alternatingGroup (Fin 5)) = ⊤ :=
-    commutator_alternatingGroup_eq_top (by simp)
-  have h1 : (commutator S).map e.toMonoidHom = commutator (alternatingGroup (Fin 5)) := by
-    rw [commutator_def, commutator_def, Subgroup.map_commutator,
-      Subgroup.map_top_of_surjective _ e.surjective]
-  rw [h5] at h1
-  exact Subgroup.map_injective e.injective
-    (h1.trans (Subgroup.map_top_of_surjective e.toMonoidHom e.surjective).symm)
-
 theorem exists_pstruct27_of_hom {G : Type} [Group G] [Finite G] {A R : Subgroup G}
     (L : Levi.LeviData A R) {K : Type*} [Group K] (eK : K ≃* alternatingGroup (Fin 5))
     (Λ : ↥(A ⊓ normalizer (R : Set G)) →* K) (hΛs : Function.Surjective Λ)
@@ -219,8 +205,8 @@ theorem exists_pstruct27_of_hom {G : Type} [Group G] [Finite G] {A R : Subgroup 
   let eS : ↥ρ.range ≃* alternatingGroup (Fin 5) := e₁.trans (e₂.trans eK)
   have hsimple : IsSimpleGroup ↥ρ.range :=
     (MulEquiv.isSimpleGroup_congr eS).2 (alternatingGroup.isSimpleGroup (by simp))
-  have hcard : Nat.card ↥ρ.range = 60 := (Nat.card_congr eS.toEquiv).trans s27_nat_card_alt5
-  have hperf : commutator ↥ρ.range = ⊤ := s27_commutator_eq_top_of_equiv_alt5 eS
+  have hcard : Nat.card ↥ρ.range = 60 := (Nat.card_congr eS.toEquiv).trans card_alternatingGroup_fin_five
+  have hperf : commutator ↥ρ.range = ⊤ := commutator_eq_top_of_alt_five eS
   obtain ⟨P₀, hP₀perf, hP₀map, hP₀char⟩ :=
     exists_perfect_residual ρ.rangeRestrict (MonoidHom.rangeRestrict_surjective ρ) hperf
   set P : Subgroup G := P₀.map NAR.subtype with hP
@@ -278,7 +264,7 @@ theorem exists_pstruct27_of_hom {G : Type} [Group G] [Finite G] {A R : Subgroup 
       exact ⟨q, hq, rfl⟩
     exact (hmemP _).mpr ⟨f q, hf, rfl⟩
   ·
-    exact (Nat.card_congr eP.toEquiv).trans s27_nat_card_alt5
+    exact (Nat.card_congr eP.toEquiv).trans card_alternatingGroup_fin_five
   ·
     intro r hr s hs hr1 hs1
     obtain ⟨x, hxA, hxN, hx⟩ := L.exists_conj_of_ne_one hr hs hr1 hs1
@@ -321,7 +307,7 @@ theorem Hyp.exists_pstruct27
   have hWA : W ≤ A := hWV.trans d.V_isSylow.le
   obtain ⟨L⟩ := h.exists_leviData d hR hW
   obtain ⟨c, φ, i, hφs, hφk, hmap, -⟩ := exists_cover_data h.standard.1
-    (CFSG.LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) h.model) h.odd
+    (ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h.model) h.odd
     d.V_isSylow hWV hWe hW16
   obtain ⟨Λ, hΛs, hΛk⟩ := exists_levi_hom hWA hWe c.card_k i φ hφs hφk.le
     (by rw [hφk]; exact h.odd) hmap

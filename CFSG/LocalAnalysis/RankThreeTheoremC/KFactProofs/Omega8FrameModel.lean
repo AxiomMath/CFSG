@@ -21,10 +21,10 @@ theorem countP_range_eq_sum (n : ℕ) (p : ℕ → Bool) :
     cases h : p n <;> simp [h]
 
 theorem suppA_eq {t : Array ℕ} {g : Equiv.Perm (Fin 136)} (h : Rep 136 t g) :
-    suppA t = g.support.card := by
+    suppA t = g.supportFinset.card := by
   rw [suppA, countP_range_eq_sum,
     ← Fin.sum_univ_eq_sum_range (fun i => if (t[i]! != i) = true then 1 else 0) 136,
-    Equiv.Perm.support, Finset.card_filter]
+    Equiv.Perm.supportFinset, Finset.card_filter]
   refine Finset.sum_congr rfl fun x _ => ?_
   have hx := h x
   by_cases hgx : g x = x
@@ -42,7 +42,7 @@ theorem rep_six (k : Fin 6) :
     Rep 136 sixArrs[(k : ℕ)]! (sixP k) := by
   have r : ∀ i < 3, Rep 136 betaArrs[i]! (betaP i) := fun i hi => rep_beta hi
   have ri : ∀ i < 3, Rep 136 (invCand 136 betaArrs[i]!) (betaP i)⁻¹ := fun i hi =>
-    EvenSporadicStandard.HSStd.PumpTC7.rep_invCand_of_rep (rep_beta hi)
+    ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om2.pr2_rep_invCand (rep_beta hi)
   fin_cases k
   · exact r 0 (by norm_num)
   · exact ri 0 (by norm_num)
@@ -69,7 +69,7 @@ theorem sixP_injective : Function.Injective sixP := by
   exact h hkl
 
 theorem setOf_eq_range :
-    {x : Equiv.Perm (Fin 136) | x ∈ J0 ∧ x.support.card = 108} = Set.range sixP := by
+    {x : Equiv.Perm (Fin 136) | x ∈ J0 ∧ x.supportFinset.card = 108} = Set.range sixP := by
   ext x
   constructor
   · rintro ⟨hx, h108⟩
@@ -133,7 +133,7 @@ theorem nGenP_mem_normalizer {i : ℕ} (hi : i < 3) :
     nGenP i ∈ Subgroup.normalizer (J0 : Set (Equiv.Perm (Fin 136))) := by
   refine mem_normalizer_J0 fun j hj => mem_J0_of_sift ?_ (mem_ok.2.2.2.2.2.1 i hi j hj)
   exact rep_compA (rep_compA (rep_nGen hi) (rep_beta hj))
-    (EvenSporadicStandard.HSStd.PumpTC7.rep_invCand_of_rep (rep_nGen hi))
+    (ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om2.pr2_rep_invCand (rep_nGen hi))
 
 theorem rep_nWord :
     ∀ w : List ℕ, (∀ i ∈ w, i < 3) → Rep 136 (nWordA w) (nWordP w)
@@ -160,10 +160,10 @@ theorem nWordP_mem :
 
 theorem rep_conjA {g x : Array ℕ} {G X : Equiv.Perm (Fin 136)} (hg : Rep 136 g G)
     (hx : Rep 136 x X) : Rep 136 (conjA g x) (G * X * G⁻¹) :=
-  rep_compA (rep_compA hg hx) (EvenSporadicStandard.HSStd.PumpTC7.rep_invCand_of_rep hg)
+  rep_compA (rep_compA hg hx) (ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om2.pr2_rep_invCand hg)
 
 theorem sep_J0
-    {x : Equiv.Perm (Fin 136)} (hx : x ∈ J0) (hx1 : x ≠ 1) (hx108 : x.support.card ≠ 108) :
+    {x : Equiv.Perm (Fin 136)} (hx : x ∈ J0) (hx1 : x ≠ 1) (hx108 : x.supportFinset.card ≠ 108) :
     ∃ m : Fin 4 → Equiv.Perm (Fin 136),
       (∀ k, m k ∈ omegaT ∧ m k ∈ Subgroup.normalizer (J0 : Set (Equiv.Perm (Fin 136)))) ∧
       ∀ k l, k ≠ l → m k * x * (m k)⁻¹ ≠ m l * x * (m l)⁻¹ ∧
@@ -187,7 +187,7 @@ theorem sep_J0
   have hk := rep_conjA (rep_nWord _ (hletk k)) hrep
   have hl := rep_conjA (rep_nWord _ (hletk l)) hrep
   have hl' := rep_conjA (rep_nWord _ (hletk l))
-    (EvenSporadicStandard.HSStd.PumpTC7.rep_invCand_of_rep hrep)
+    (ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om2.pr2_rep_invCand hrep)
   rcases hd k k.2 l l.2 with h | ⟨h1, h2⟩
   · exact absurd (Fin.ext h) hkl
   · refine ⟨fun e => ?_, fun e => ?_⟩
@@ -218,7 +218,7 @@ theorem hasW_six (k : Fin 6) :
   · exact hasW_inv h2
 
 theorem frameProps_J0 :
-    FrameProps (fun g : Equiv.Perm (Fin 136) => g.support.card) 108 omegaT J0 where
+    FrameProps (fun g : Equiv.Perm (Fin 136) => g.supportFinset.card) 108 omegaT J0 where
   one_ne := by simp
   ncard_eq := by
     rw [setOf_eq_range, Set.ncard_range_of_injective sixP_injective, Nat.card_eq_fintype_card,
@@ -233,16 +233,16 @@ theorem frameProps_J0 :
     · exact ⟨4, rfl⟩
   sep := fun x hx hx1 hx108 => sep_J0 hx hx1 hx108
   simple := fun x hx h108 => by
-    have hmem : x ∈ {x : Equiv.Perm (Fin 136) | x ∈ J0 ∧ x.support.card = 108} := ⟨hx, h108⟩
+    have hmem : x ∈ {x : Equiv.Perm (Fin 136) | x ∈ J0 ∧ x.supportFinset.card = 108} := ⟨hx, h108⟩
     rw [setOf_eq_range] at hmem
     obtain ⟨k, rfl⟩ := hmem
     exact hasW_six k
 
 theorem aut_holds (α : MulAut omegaT) (z : omegaT) :
-    ((α z : omegaT) : Equiv.Perm (Fin 136)).support.card =
-      (z : Equiv.Perm (Fin 136)).support.card := by
+    ((α z : omegaT) : Equiv.Perm (Fin 136)).supportFinset.card =
+      (z : Equiv.Perm (Fin 136)).supportFinset.card := by
   obtain ⟨a, rfl⟩ := autEquiv.surjective α
-  rw [autEquiv_apply, Equiv.Perm.card_support_conj]
+  rw [autEquiv_apply, Equiv.Perm.card_supportFinset_conj]
 
 theorem bridge_holds (L : Type) [Group L]
     (d : TauCeti.ValidLieTypeIndex) (hd : IsOmegaMinusTwoIndex 4 d)

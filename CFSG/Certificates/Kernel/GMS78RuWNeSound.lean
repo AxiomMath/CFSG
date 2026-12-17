@@ -3,6 +3,7 @@ module
 public import CFSG.Certificates.Kernel.GMS78RuWSound
 import all CFSG.Certificates.Kernel.Spor.OrdSound
 public import CFSG.Certificates.Kernel.Spor.OrdSound
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -118,22 +119,10 @@ private theorem packV_field : ∀ R : List Nat, (∀ x ∈ R, x < 64) → ∀ i,
     simp only [packV]
     omega
 
-private theorem bitsN_eq (x o m : Nat) : bitsN x o m = x / 2 ^ o % 2 ^ m := by
-  unfold bitsN
-  change (x >>> o) &&& ((1 <<< m) - 1) = _
-  rw [Nat.shiftLeft_eq, Nat.one_mul, Nat.and_two_pow_sub_one_eq_mod, Nat.shiftRight_eq_div_pow]
-
-private theorem bit_cond (i j : Nat) :
-    Nat.beq (Nat.land (Nat.shiftRight i j) 1) 1 = i.testBit j := by
-  change ((i >>> j) &&& 1 == 1) = _
-  unfold Nat.testBit
-  rw [Nat.and_comm 1, Nat.and_one_is_mod]
-  rcases Nat.mod_two_eq_zero_or_one (i >>> j) with h | h <;> simp [h]
-
 private theorem allLtK_spec : ∀ R : List Nat, allLtK R 64 = true → ∀ x ∈ R, x < 64
   | [], _ => by simp
   | x :: R, h => by
-    obtain ⟨h1, h2⟩ := andB_eq_true.1 (h : andB (Nat.blt x 64) (allLtK R 64) = true)
+    obtain ⟨h1, h2⟩ := KS.SlpPc.slw_and.1 (h : andB (Nat.blt x 64) (allLtK R 64) = true)
     intro y hy
     rcases List.mem_cons.1 hy with rfl | hy
     · exact Nat.blt_eq.mp h1
@@ -148,7 +137,7 @@ private theorem xorRec_eq (i : Nat) (F : Nat → Nat) : ∀ n,
   | n + 1 => by
     change Bool.rec (motive := fun _ => Nat) _ (Nat.xor _ (F n))
       (Nat.beq (Nat.land (Nat.shiftRight i n) 1) 1) = _
-    rw [xorRec_eq i F n, bit_cond, List.range_succ, List.filter_append, List.foldl_append]
+    rw [xorRec_eq i F n, beq_bit, List.range_succ, List.filter_append, List.foldl_append]
     cases h : i.testBit n <;> simp [h]
 
 
@@ -159,19 +148,19 @@ theorem linTab_sound {T : List (List Nat)} (h : linTabK T = true) :
   intro k hk i hi
   have h' : andB (Nat.beq (lenL T) 6) (List.rec (motive := fun _ => Bool) true
       (fun R _ ih => andB (rowLinK R) ih) T) = true := h
-  obtain ⟨hlen, hrows⟩ := andB_eq_true.1 h'
+  obtain ⟨hlen, hrows⟩ := KS.SlpPc.slw_and.1 h'
   have hrow : ∀ R ∈ T, rowLinK R = true := by
     clear hlen h h' hk
     induction T with
     | nil => simp
     | cons R T ih =>
-      obtain ⟨h1, h2⟩ := andB_eq_true.1 hrows
+      obtain ⟨h1, h2⟩ := KS.SlpPc.slw_and.1 hrows
       intro R' hR'
       rcases List.mem_cons.1 hR' with rfl | hR'
       · exact h1
       · exact ih h2 R' hR'
   have hkT : k < T.length := by
-    rw [← lenL_eq, Nat.eq_of_beq_eq_true hlen]
+    rw [← KS.Ord.lenL_eq, Nat.eq_of_beq_eq_true hlen]
     exact hk
   have hmem : T.getD k [] ∈ T := by
     rw [List.getD_eq_getElem _ _ hkT]
@@ -182,8 +171,8 @@ theorem linTab_sound {T : List (List Nat)} (h : linTabK T = true) :
       (Nat.rec (motive := fun _ => Bool) true
         (fun i ih => andB ih (Nat.beq (bitsN (packK R 0) (Nat.mul 6 i) 6) (xorBitsK (packK R 0) i)))
         64)) = true := hR
-  obtain ⟨-, hR'⟩ := andB_eq_true.1 hR'
-  obtain ⟨hlt, hlin⟩ := andB_eq_true.1 hR'
+  obtain ⟨-, hR'⟩ := KS.SlpPc.slw_and.1 hR'
+  obtain ⟨hlt, hlin⟩ := KS.SlpPc.slw_and.1 hR'
   have hb := allLtK_spec R hlt
   have hP : packK R 0 = packV R := by rw [packK_eq R hb 0, Nat.mul_zero, Nat.shiftLeft_zero]
   have hfld : ∀ t, bitsN (packK R 0) (6 * t) 6 = R.getD t 0 := fun t => by

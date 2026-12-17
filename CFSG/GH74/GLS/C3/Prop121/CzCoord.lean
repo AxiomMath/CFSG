@@ -13,7 +13,6 @@ public meta import Mathlib.Logic.Equiv.Option
 public meta import Mathlib.Data.List.FinRange
 public import CFSG.GH74.GLS.C3.Prop121.CzCoordInputs
 public meta import CFSG.GH74.GLS.C3.Prop121.CzCoordInputs
-public import Certificates.Certificate5086
 public import CFSG.CharacterTheory.CyclicBlocks.Family
 public import CFSG.CharacterTheory.PSL2Table.BlocksProduct
 public import CFSG.CharacterTheory.Semidihedral.Principal.LargePrimeTorusSylowCentralizers
@@ -28,20 +27,18 @@ public import CFSG.Combinatorics.OuterLayerPredecessors
 public import CFSG.GH74.GLS.C3.Layer2.Final
 public import CFSG.GH74.GLS.C3.Layer3.Main
 public import CFSG.GH74.GLS.C3.Prop121.Recog
-public import CFSG.GH74.GLS.Defs
 public import CFSG.LieType.CurtisTits.Conclusion
 public import CFSG.LinearAlgebra.LinearGroups.UnitaryThreeOverNine
 public import CFSG.LinearAlgebra.LinearGroups.UnitaryThreeOverNineInvolutions
 public import CFSG.LocalAnalysis.ComponentClassification.AssemblyBPredicates
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProperGroups
-public import CFSG.Permutation.UnitaryThreeRecognition.Model
-public import CFSG.StronglyEmbedded.MatrixGroups.PSL2
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_1_12
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2NormalizedRootSylowCount
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import Certificates.Kernel.Census.Small.C5086
 
 public section
 
@@ -50,11 +47,11 @@ namespace CFSG.GH74.GLS.C3.Prop121
 open Subgroup Equiv Perm CFSG.GH74.GLS CFSG.GH74.GLS.C3.Layer2.Model
 
 theorem okOdd5 : okOdd 5 = true :=
-  Certificates.certificate5086.1
+  CertificateChecks.KernelCensus.check5086.1
 theorem okOdd6 : okOdd 6 = true :=
-  Certificates.certificate5086.2.1
+  CertificateChecks.KernelCensus.check5086.2.1
 theorem okOdd7 : okOdd 7 = true :=
-  Certificates.certificate5086.2.2
+  CertificateChecks.KernelCensus.check5086.2.2
 
 theorem exists_odd_inv_comm_ord3
     {n : ℕ} (hn : n = 5 ∨ n = 6 ∨ n = 7) {σ : Perm (Fin n)}
@@ -239,7 +236,7 @@ theorem card_centralizer_x_t' (hn : n = 5 ∨ n = 6 ∨ n = 7) (hG4 : pRank 2 G 
         (congrArg Subtype.val (mem_centralizer_singleton_iff.1 d.2))
   have hH'f : Nat.card ↥(centralizer ({T'} : Set ↥(centralizer ({x} : Set G)))) =
       Nat.card ↥(centralizer ({ι T'} : Set ↥(Fgrp n))) :=
-    (CFSG.GH74.GLS.Layer3.card_centralizer_mulEquiv ι T').symm
+    (card_centralizer_equiv ι T').symm
   rw [hHH', hH'f]
   let Φ : ↥(Fgrp n) →* Perm (Fin n) :=
     (MonoidHom.fst (Perm (Fin n)) (Perm (Fin 4))).comp (Fgrp n).subtype

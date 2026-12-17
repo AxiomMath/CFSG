@@ -5,6 +5,9 @@ import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ReeAut
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoReeFacts
 import CFSG.LieType.Ree.SmallReeFixedGroupSchreier
 import CFSG.LieType.Steinberg.CentralExt.SmallReeThreeCover
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -27,7 +30,7 @@ theorem kFactReeBorelMaximal :
   have hK : Nat.card (GaloisField 3 (2 * a + 1)) = 3 ^ (2 * a + 1) :=
     GaloisField.card 3 (2 * a + 1) (by omega)
   obtain ⟨⟨P, hP⟩, hNU, hco, -⟩ := ReeModel.std_facts hK
-  obtain ⟨e', he'⟩ := ReeModel.exists_equiv_map_eq e U P
+  obtain ⟨e', he'⟩ := exists_equiv_map_eq e U P
   have h1 : (Subgroup.normalizer ((U : Subgroup L) : Set L)).map e'.toMonoidHom =
       ReeModel.stdB a (GaloisField 3 (2 * a + 1)) := by
     rw [Subgroup.map_equiv_normalizer_eq, he', hP, hNU]
@@ -73,7 +76,7 @@ theorem kFactReeSylowCenterTorus :
   have hK : Nat.card (GaloisField 3 (2 * a + 1)) = 3 ^ (2 * a + 1) :=
     GaloisField.card 3 (2 * a + 1) (by omega)
   obtain ⟨⟨P, hP⟩, hNU, -, -⟩ := ReeModel.std_facts hK
-  obtain ⟨e', he'⟩ := ReeModel.exists_equiv_map_eq e U P
+  obtain ⟨e', he'⟩ := exists_equiv_map_eq e U P
   have hU : (U : Subgroup L).map e'.toMonoidHom = ReeModel.stdU a (GaloisField 3 (2 * a + 1)) :=
     he'.trans hP
   have hN : (Subgroup.normalizer ((U : Subgroup L) : Set L)).map e'.toMonoidHom =
@@ -85,7 +88,7 @@ theorem kFactReeSylowCenterTorus :
     (ReeModel.zHom_injective hK), ?_, fun μ => ?_⟩
   · ext x
     rw [ReeModel.mem_range_comp_symm, ReeModel.zHom_range hK, Subgroup.mem_inf, Subgroup.mem_inf,
-      ← hU, ReeModel.mem_map_iff, ReeModel.mem_centralizer_map_iff]
+      ← hU, mem_map_equiv_iff, ReeModel.mem_centralizer_map_iff]
   · obtain ⟨g, hg, hgc⟩ := ReeModel.exists_normalizer_mul hK μ
     refine ⟨e'.symm g, ?_, fun c => ?_⟩
     · rw [← hN] at hg
@@ -101,7 +104,7 @@ theorem kFactReeInvolution :
   have hK : Nat.card (GaloisField 3 (2 * a + 1)) = 3 ^ (2 * a + 1) :=
     GaloisField.card 3 (2 * a + 1) (by omega)
   obtain ⟨⟨P, hP⟩, hNU, -, -⟩ := ReeModel.std_facts hK
-  obtain ⟨e', he'⟩ := ReeModel.exists_equiv_map_eq e U P
+  obtain ⟨e', he'⟩ := exists_equiv_map_eq e U P
   have hU : (U : Subgroup L).map e'.toMonoidHom = ReeModel.stdU a (GaloisField 3 (2 * a + 1)) :=
     he'.trans hP
   have hN : (Subgroup.normalizer ((U : Subgroup L) : Set L)).map e'.toMonoidHom =
@@ -111,15 +114,15 @@ theorem kFactReeInvolution :
   have hmemN : ∀ x : L, x ∈ Subgroup.normalizer ((U : Subgroup L) : Set L) ↔
       e' x ∈ Subgroup.normalizer ((ReeModel.stdU a (GaloisField 3 (2 * a + 1)) :
         Subgroup ↥(ReeTag.G2.reeGamma (GaloisField 3 (2 * a + 1)) a)) : Set _) := fun x => by
-    rw [← hN, ReeModel.mem_map_iff]
+    rw [← hN, mem_map_equiv_iff]
   have hC : ((U : Subgroup L) ⊓ Subgroup.centralizer ({e'.symm (ReeModel.jElt hK)} : Set L)).map
       e'.toMonoidHom = (ReeModel.xHom hK).range := by
     ext y
     rw [ReeModel.xHom_range hK, Subgroup.mem_inf]
     obtain ⟨x, rfl⟩ := e'.surjective y
-    rw [ReeModel.mem_map_iff, Subgroup.mem_inf, ← hU, ReeModel.mem_map_iff]
+    rw [mem_map_equiv_iff, Subgroup.mem_inf, ← hU, mem_map_equiv_iff]
     refine and_congr_right fun _ => ?_
-    have := ReeModel.mem_centralizer_image_iff e' {e'.symm (ReeModel.jElt hK)} x
+    have := mem_centralizer_image_iff e' {e'.symm (ReeModel.jElt hK)} x
     rw [Set.image_singleton, MulEquiv.apply_symm_apply] at this
     exact this.symm
   refine ⟨e'.symm (ReeModel.jElt hK), ?_, ?_, ?_, ?_, ?_, ?_⟩
@@ -160,7 +163,7 @@ theorem kFactReeSylowNormalizerSolvable :
   have hK : Nat.card (GaloisField 3 (2 * a + 1)) = 3 ^ (2 * a + 1) :=
     GaloisField.card 3 (2 * a + 1) (by omega)
   obtain ⟨⟨P, hP⟩, hNU, -, -⟩ := ReeModel.std_facts hK
-  obtain ⟨e', he'⟩ := ReeModel.exists_equiv_map_eq e U P
+  obtain ⟨e', he'⟩ := exists_equiv_map_eq e U P
   have hU : (U : Subgroup L).map e'.toMonoidHom = ReeModel.stdU a (GaloisField 3 (2 * a + 1)) :=
     he'.trans hP
   have hO := small_Ree_fixed_group_Schreier a ha (GaloisField 3 (2 * a + 1)) hK
@@ -223,14 +226,14 @@ theorem kFactReeCenterCentralizer :
   have hK : Nat.card (GaloisField 3 (2 * a + 1)) = 3 ^ (2 * a + 1) :=
     GaloisField.card 3 (2 * a + 1) (by omega)
   obtain ⟨⟨P, hP⟩, hNU, -, -⟩ := ReeModel.std_facts hK
-  obtain ⟨e', he'⟩ := ReeModel.exists_equiv_map_eq e U P
+  obtain ⟨e', he'⟩ := exists_equiv_map_eq e U P
   have hU : (U : Subgroup L).map e'.toMonoidHom = ReeModel.stdU a (GaloisField 3 (2 * a + 1)) :=
     he'.trans hP
   have hmem : ∀ x : L, x ∈ (U : Subgroup L) ⊓ Subgroup.centralizer ((U : Subgroup L) : Set L) ↔
       e' x ∈ ReeModel.stdU a (GaloisField 3 (2 * a + 1)) ⊓ Subgroup.centralizer
         ((ReeModel.stdU a (GaloisField 3 (2 * a + 1)) : Subgroup
           ↥(ReeTag.G2.reeGamma (GaloisField 3 (2 * a + 1)) a)) : Set _) := fun x => by
-    rw [Subgroup.mem_inf, Subgroup.mem_inf, ← hU, ReeModel.mem_map_iff,
+    rw [Subgroup.mem_inf, Subgroup.mem_inf, ← hU, mem_map_equiv_iff,
       ReeModel.mem_centralizer_map_iff]
   have hcongr : ∀ y, (MulAut.congr e' α) y = e' (α (e'.symm y)) := fun y => rfl
   obtain ⟨u, hu, hαu⟩ := ReeModel.eq_conj_of_fixes_center ha hK (MulAut.congr e' α) (by

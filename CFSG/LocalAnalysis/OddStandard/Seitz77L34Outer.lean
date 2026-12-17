@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.Seitz77L34Act
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -88,16 +89,6 @@ theorem exists_conj_of_involution
     exact key r₃ (by simp) u hu hyu
   · obtain ⟨u, hu, hyu⟩ := PSL3Four.eq_conj_of_isConj h
     exact key r₄ (by simp) u hu hyu
-
-theorem commutator_eq_top_of_simple {K : Type*} [Group K] [IsSimpleGroup K]
-    (hnab : ∃ a b : K, a * b ≠ b * a) : commutator K = ⊤ := by
-  rcases Subgroup.Normal.eq_bot_or_eq_top (commutator K) with h | h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    have h1 : (⊤ : Subgroup K) ≤ centralizer ((⊤ : Subgroup K) : Set K) :=
-      Subgroup.commutator_eq_bot_iff_le_centralizer.1 h
-    exact hab (mem_centralizer_iff.1 (h1 (Subgroup.mem_top b)) a (Subgroup.mem_top a))
-  · exact h
 
 theorem exists_perfect_involution {H K : Type*} [Group H] [Finite H] [Group K] [IsSimpleGroup K]
     (π : H →* K) (hπ : Function.Surjective π) (hnab : ∃ a b : K, a * b ≠ b * a)

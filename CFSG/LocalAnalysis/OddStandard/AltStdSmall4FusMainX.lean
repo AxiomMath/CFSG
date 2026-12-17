@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.AltStdSmall4FusMainSetup
+import CFSG.Shared.LocalAnalysis.OddStandard.AltStdSmall4Defs
 
 public section
 
@@ -168,12 +169,12 @@ theorem conj_z_eq_mul (c : Config G L Q n θ z) (hxz : x⁻¹ * z * x = z * w θ
 theorem z_mem_vOne (c : Config G L Q n θ z) (hxz : x⁻¹ * z * x = z * w θ c.hn8)
     (hxw : x⁻¹ * w θ c.hn8 * x = w θ c.hn8) : z ∈ vOne θ c.hn8 z x := by
   rw [mem_vOne_iff, conj_z_eq_mul c hxz hxw]
-  exact mul_mem (mem_sup_right (mem_zpowers z)) (mem_sup_left (w_mem_E c.hn8))
+  exact mul_mem (Subgroup.mem_sup_right (mem_zpowers z)) (Subgroup.mem_sup_left (w_mem_E c.hn8))
 
 omit [Finite G] in
 theorem w_mem_vOne {hn : 8 ≤ n} (hxw : x⁻¹ * w θ hn * x = w θ hn) : w θ hn ∈ vOne θ hn z x := by
   rw [mem_vOne_iff, conj_w_eq hxw]
-  exact mem_sup_left (w_mem_E hn)
+  exact Subgroup.mem_sup_left (w_mem_E hn)
 
 theorem IsHStar.V0_le_sSyl (hH : IsHStar c H Nbar) (htr : ∀ v : Fin 8, tr c.hn8 v ∈ Rbar) :
     E θ c.hn8 ⊔ zpowers z ≤ sSyl c H Rbar :=
@@ -266,7 +267,7 @@ theorem IsHStar.xBar_le (hH : IsHStar c H Nbar) (htr : ∀ v : Fin 8, tr c.hn8 v
 
 theorem IsHStar.tr_one_mem_xBar (hH : IsHStar c H Nbar) (hxw : x⁻¹ * w θ c.hn8 * x = w θ c.hn8) :
     tr c.hn8 1 ∈ xBar c H x :=
-  mem_xBar_iff.2 ⟨⟨w θ c.hn8, L_le_cent c (w_mem_L c)⟩, hH.w_mem_xSub hxw, rhoC_w c _⟩
+  mem_xBar_iff.2 ⟨⟨w θ c.hn8, G2.L_le_centralizer_z c (w_mem_L c)⟩, hH.w_mem_xSub hxw, rhoC_w c _⟩
 
 theorem mul_self_of_mem_xBar {σ : Perm (Fin n)} (hσ : σ ∈ xBar c H x) : σ * σ = 1 := by
   obtain ⟨g, hg, rfl⟩ := mem_xBar_iff.1 hσ

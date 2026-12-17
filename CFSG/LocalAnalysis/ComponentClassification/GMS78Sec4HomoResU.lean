@@ -2,6 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec4HomoRes
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec4Homo
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -53,34 +59,6 @@ open scoped MatrixGroups
 
 variable {G : Type} [Group G]
 
-theorem isPGroup_zpowers_of_mul_self {x : G} (hxx : x * x = 1) : IsPGroup 2 (zpowers x) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h2 : orderOf x ∣ 2 ^ 1 := orderOf_dvd_of_pow_eq_one (by rw [pow_one, sq, hxx])
-  obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h2
-  exact IsPGroup.of_card (n := k) (by rw [Nat.card_zpowers, hk])
-
-theorem card_inf_centralizer_conj_eq {A : Subgroup G} {c : G}
-    (hc : c ∈ normalizer (A : Set G)) (w : G) :
-    Nat.card (A ⊓ centralizer ({c * w * c⁻¹} : Set G) : Subgroup G) =
-      Nat.card (A ⊓ centralizer ({w} : Set G) : Subgroup G) := by
-  have heq : (A ⊓ centralizer ({w} : Set G)).map (MulAut.conj c).toMonoidHom =
-      A ⊓ centralizer ({c * w * c⁻¹} : Set G) := by
-    ext b
-    rw [mem_map_equiv, MulAut.conj_symm_apply, mem_inf, mem_inf,
-      mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
-    have hA : c⁻¹ * b * c ∈ A ↔ b ∈ A := by
-      rw [mem_normalizer_iff.mp hc (c⁻¹ * b * c)]
-      rw [show c * (c⁻¹ * b * c) * c⁻¹ = b by group]
-    rw [hA]
-    refine and_congr_right fun _ => ⟨fun h1 => ?_, fun h1 => ?_⟩
-    · calc b * (c * w * c⁻¹) = c * (c⁻¹ * b * c * w) * c⁻¹ := by group
-        _ = c * (w * (c⁻¹ * b * c)) * c⁻¹ := by rw [h1]
-        _ = c * w * c⁻¹ * b := by group
-    · calc c⁻¹ * b * c * w = c⁻¹ * (b * (c * w * c⁻¹)) * c := by group
-        _ = c⁻¹ * (c * w * c⁻¹ * b) * c := by rw [h1]
-        _ = w * (c⁻¹ * b * c) := by group
-  rw [← heq, card_map_of_injective (MulAut.conj c).injective]
-
 variable {L T U₁ : Subgroup G} {f : ℕ}
 
 theorem Lemma313.normalizer_V_le {q : ℕ} (h313 : Lemma313 L T q) :
@@ -125,10 +103,10 @@ theorem exists_conj_mem_normalizer_of_commute
 theorem T_le_normalizer_V (h : Sec3 G L T) : T ≤ normalizer (gmsV L T : Set G) := by
   intro t ht
   have h1 : t ∈ normalizer ((T ⊓ L : Subgroup G) : Set G) :=
-    mem_normalizer_inf (le_normalizer ht) (h.sylow.le ht)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer ht) (h.sylow.le ht)
   have hA : t ∈ normalizer (gmsA L T : Set G) :=
-    mem_normalizer_inf h1 (AS76b.Lemma22.normalizer_le_normalizer_centralizer _ h1)
-  exact mem_normalizer_sup hA (mem_normalizer_inf (le_normalizer ht)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf h1 (AS76b.Lemma22.normalizer_le_normalizer_centralizer _ h1)
+  exact mem_normalizer_sup_of_mem hA (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer ht)
     (h.normalizer_le_normalizer_centralizer (h.sylow.le ht)))
 
 theorem exists_conj_mem_T_of_mem_normalizer (h : Sec3 G L T) {x : G}
@@ -180,7 +158,7 @@ theorem le_centralizer_of_card
       have h2 : b = a⁻¹ * (a * b * a⁻¹) * a := by group
       rw [h2, hcommV _ (inv_mem (hH ha)) _ h1, mul_assoc, inv_mul_cancel, mul_one]
       exact hb
-  have h1 := CFSG.Walter.W67.card_sup_mul_card_inf_of_le_normalizer (hnorm hAV hDV)
+  have h1 := GroupTheory.card_sup_mul_card_inf_of_normalizes (hnorm hAV hDV)
   have hDA : D ⊓ gmsA L T = gmsA L T ⊓ centralizer ({x} : Set G) := by
     rw [hD, inf_comm, ← inf_assoc, inf_eq_left.mpr hAV]
   rw [hDA] at h1
@@ -189,14 +167,14 @@ theorem le_centralizer_of_card
   have hsup : D ⊔ gmsA L T = gmsV L T := eq_of_le_of_card_ge (sup_le hDV hAV) h2.ge
   intro t ht
   have htV : t ∈ D ⊔ gmsA L T := hsup ▸ (le_sup_right : T ⊓ centralizer (L : Set G) ≤ _) ht
-  obtain ⟨d, hd, a, ha, rfl⟩ := CFSG.Goldschmidt.G37.mem_sup_of_le_normalizer (hnorm hDV hAV) htV
+  obtain ⟨d, hd, a, ha, rfl⟩ := gmh_exists_mul_of_mem_sup (hnorm hDV hAV) htV
   have hxA : x * a * x⁻¹ ∈ gmsA L T := by
     have hxN : x ∈ normalizer ((T ⊓ L : Subgroup G) : Set G) :=
-      mem_normalizer_inf (le_normalizer hxT) (h.sylow.le hxT)
-    exact (mem_normalizer_iff.mp (mem_normalizer_inf hxN
+      LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hxT) (h.sylow.le hxT)
+    exact (mem_normalizer_iff.mp (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hxN
       (AS76b.Lemma22.normalizer_le_normalizer_centralizer _ hxN)) a).mp ha
   have hxK : x * (d * a) * x⁻¹ ∈ T ⊓ centralizer (L : Set G) :=
-    (mem_normalizer_iff.mp (mem_normalizer_inf (le_normalizer hxT)
+    (mem_normalizer_iff.mp (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hxT)
       (h.normalizer_le_normalizer_centralizer (h.sylow.le hxT))) _).mp ht
   have hdx : x * d = d * x := (mem_centralizer_singleton_iff.mp (mem_inf.mp hd).2).symm
   have hu : (d * a)⁻¹ * (x * (d * a) * x⁻¹) = a⁻¹ * (x * a * x⁻¹) := by
@@ -280,11 +258,11 @@ theorem gms42ResidualU_of
   obtain ⟨c, hc, hcT⟩ := hE.exists_conj_mem_T h hF (by norm_num) e hX h313 hwS hww htV htA
     (mem_centralizer_singleton_iff.mp htw).symm
   have hcA : Nat.card (gmsA L T ⊓ centralizer ({c * w * c⁻¹} : Set G) : Subgroup G) = 4 :=
-    (card_inf_centralizer_conj_eq (h313.normalizer_V_le hc) w).trans hCA
+    (card_inf_centralizer_conj_of_mem_normalizer (h313.normalizer_V_le hc) w).trans hCA
   have hcV : c * w * c⁻¹ ∉ gmsV L T := h.not_mem_V_of_card_lt hF hX (by rw [hcA]; norm_num)
   have hcT₀ : T ⊓ centralizer (L : Set G) ≤ centralizer ({c * w * c⁻¹} : Set G) := by
     refine h.le_centralizer_of_card hF hX hcT ?_
-    rw [card_inf_centralizer_conj_eq hc w, hCw, hcA, (hX.sylow h).1, (hX.vFacts h hF).1, hq]
+    rw [card_inf_centralizer_conj_of_mem_normalizer hc w, hCw, hcA, (hX.sylow h).1, (hX.vFacts h hF).1, hq]
     norm_num
   have hgw : g * w * g⁻¹ ∈ gmsV L T := hUV ((mem_rightConjugate_iff _ _ _).mp hwU')
   by_cases hroot : g * w * g⁻¹ ∈ gmsA L T

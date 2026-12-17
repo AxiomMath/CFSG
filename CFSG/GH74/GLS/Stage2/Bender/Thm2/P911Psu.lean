@@ -181,16 +181,6 @@ theorem isCyclic_oddCoreIn_uPairA (hp2 : p ≠ 2) (h2 : (2 : K) ≠ 0) (hm : 2 �
 
 end Paired
 
-include h in
-theorem two_ne_zero_of_ne_two (hp2 : p ≠ 2) : (2 : K) ≠ 0 := by
-  have := h.charP
-  intro e
-  have e' : ((2 : ℕ) : K) = 0 := by exact_mod_cast e
-  rw [CharP.cast_eq_zero_iff K p] at e'
-  have := Nat.le_of_dvd (by norm_num) e'
-  have := h.prime.two_le
-  exact hp2 (by omega)
-
 theorem uConjAut_conj_eq (hn : 3 ≤ n) {A A' H : uU h n} {c : K} (hc : c ≠ 0)
     (hH : ((((H : GL (Fin n) K)⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) *
       ((A : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) *
@@ -217,7 +207,7 @@ theorem isCyclic_oddCoreIn_innerSplit (hp2 : p ≠ 2) (hn : 3 ≤ n)
     (hns : ∀ c : Kˣ, (A : GL (Fin n) K) ≠ GeneralLinearGroup.scalar (Fin n) c) :
     IsCyclic ↥(oddCoreIn B t) := by
   have := h.finite
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_ne_two h hp2
+  have h2 : (2 : K) ≠ 0 := Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   set M := ((A : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) with hM
   have hU : (M.map h.bar)ᵀ * M = 1 := (mem_uU h).1 A.2
   have hNi : h.bar l⁻¹ * l⁻¹ = 1 := by
@@ -286,7 +276,7 @@ theorem isCyclic_oddCoreIn_innerPaired (hp2 : p ≠ 2) (hn : 3 ≤ n)
       ((A : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) = (l ^ 2) • 1) :
     IsCyclic ↥(oddCoreIn B t) := by
   have := h.finite
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_ne_two h hp2
+  have h2 : (2 : K) ≠ 0 := Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   set M := ((A : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) with hM
   have hU : (M.map h.bar)ᵀ * M = 1 := (mem_uU h).1 A.2
   have hNi : h.bar l⁻¹ * l⁻¹ = -1 := by

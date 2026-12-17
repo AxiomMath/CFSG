@@ -3,6 +3,9 @@ module
 public import Certificates.Data.Kernel.G2Three.Syl
 public import CFSG.Certificates.Kernel.G2Three.Tables
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434G23Check
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Data.Array
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -15,7 +18,7 @@ theorem allL_true {p : ℕ → Bool} : ∀ {l : List ℕ}, allL p l = true → �
   | [], _, x, hx => absurd hx List.not_mem_nil
   | y :: l, h, x, hx => by
     have h' : Bool.rec (motive := fun _ => Bool) false (allL p l) (p y) = true := h
-    obtain ⟨h1, h2⟩ := bAnd_g2 h'
+    obtain ⟨h1, h2⟩ := KS.SporSch.Pf.band_t h'
     rcases List.mem_cons.1 hx with rfl | hx
     · exact h1
     · exact allL_true h2 x hx
@@ -34,11 +37,6 @@ theorem row_at {PP RTP R : ℕ} (h : rowK PP RTP R = true) :
   have := allBelow_g2 h (by decide) k hk
   exact Nat.eq_of_beq_eq_true this
 
-theorem beq_false {a b : ℕ} (h : a ≠ b) : Nat.beq a b = false := by
-  cases hq : Nat.beq a b
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true hq) h
-
 variable (hc : consts3OK 14 5 196 LO RM CI ONE UP = true) (hone : pk one14 = ONE)
 
 include hc hone in
@@ -53,15 +51,10 @@ theorem pow14_pk {c : List ℕ} {E : ℕ} (h : canon14 c = true ∧ pk c = E) (k
   · have h0 : Nat.beq 1 0 = false := rfl
     rw [ite_eq_right (by omega), ite_eq_left rfl, h0, Bool.cond_false, Nat.beq_refl, _root_.Bool.cond_true]
     exact h
-  · have h0 : Nat.beq k 0 = false := beq_false (by omega)
-    have h1 : Nat.beq k 1 = false := beq_false (by omega)
+  · have h0 : Nat.beq k 0 = false := nbeqF (by omega)
+    have h1 : Nat.beq k 1 = false := nbeqF (by omega)
     rw [ite_eq_right (by omega), ite_eq_right (by omega), h0, h1, Bool.cond_false, Bool.cond_false]
     exact mulE hc h h
-
-theorem blt_false {a b : ℕ} (h : ¬ a < b) : Nat.blt a b = false := by
-  cases hq : Nat.blt a b
-  · rfl
-  · exact absurd (Nat.blt_eq.mp hq) h
 
 include hc hone in
 theorem letterCode_pk {A : ℕ → ℕ}

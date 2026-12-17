@@ -18,10 +18,6 @@ open CFSG.Assembly (evenRank)
 open CFSG.Assembly.LowTwoRank (StatedLieTag StatedLieAdmissible)
 
 
-theorem ree_of_lieModel {T : Type} [Group T] {n f : ℕ} (hM : LieModel T .twistedF4 n 2 f) :
-    n = 0 ∧ ReeTitsModel T .twistedF4 2 f :=
-  CFSG.Blueprint.LieModel.reeTitsModel hM (by decide)
-
 theorem tits_of_lieModel {T : Type} [Group T] {n f : ℕ} (hM : LieModel T .Tits n 2 f) :
     n = 0 ∧ ReeTitsModel T .Tits 2 f :=
   CFSG.Blueprint.LieModel.reeTitsModel hM (by decide)
@@ -48,7 +44,7 @@ theorem ree_class {a : ℕ} {K : Type} [Field K] [Finite K] [CharP K ReeTag.F4.p
 theorem kf128SylTag_twistedF4_of : KF128SylTag .twistedF4 := by
   intro J _ _ hq he T _ _ π hπ hker p hp hp5 hZ hLR2 n f₀ hf₀ hM α hαp hinn hLRA hFix hF hrk
   have hp2 : p ≠ 2 := by omega
-  obtain ⟨hn0, hRee⟩ := ree_of_lieModel hM
+  obtain ⟨hn0, hRee⟩ := KLC.reeModel_of_lieModel hM
   subst hn0
   obtain ⟨a, K, _, _, _, ha, hfa, hK, ⟨eT⟩⟩ := exists_gamma_of_model hRee
   have hK' : Nat.card K = 2 ^ (2 * a + 1) := by rw [hK, hfa]
@@ -76,7 +72,7 @@ theorem kf128SylTag_twistedF4_of : KF128SylTag .twistedF4 := by
   rw [← hQ] at hlte
   rcases hFix with hN | ⟨-, -, hf1, hTits⟩
   ·
-    obtain ⟨-, hRee'⟩ := ree_of_lieModel hN
+    obtain ⟨-, hRee'⟩ := KLC.reeModel_of_lieModel hN
     obtain ⟨a', K', _, _, _, ha', hfa', hK'', ⟨e'⟩⟩ := exists_gamma_of_model hRee'
     have hK2 : Nat.card K' = 2 ^ (2 * a' + 1) := by rw [hK'', hfa']
     have eN : ↥(fixRes α) ≃* ReeTag.F4.reeGamma K' a' := (fixResEquivQuotient hF).trans e'
@@ -119,8 +115,5 @@ theorem kf128SylTag_twistedF4_of : KF128SylTag .twistedF4 := by
 end Main
 
 set_option linter.unusedSectionVars false
-
-theorem kf128SylTag_twistedF4 : KF128SylTag .twistedF4 := by
-  exact kf128SylTag_twistedF4_of
 
 end CFSG.RankThree.PartOne.K128

@@ -3,20 +3,15 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.Cyclic
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.Data
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Common.Centralizer
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
 namespace CFSG.EvenSporadicStandard.ThStd
 
 open Subgroup CFSG.Open
-
-theorem center_eq_bot_of_simple_nonabelian {F : Type*} [Group F] (hs : IsSimpleGroup F)
-    (hn : ∃ a b : F, a * b ≠ b * a) : center F = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center F) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hn
-    exact hab (mem_center_iff.1 (h ▸ mem_top b) a)
 
 structure ThCyc (G : Type) [Group G] [Finite G] (L R : Subgroup G) (t : G) : Prop where
   simple : IsSimpleGroup G
@@ -64,9 +59,9 @@ theorem exists_thCyc (h : StdHyp G L) (hD : ThData ↥L) :
       rwa [inv_mul_cancel_left] at this
     have hcR : c ∈ (Q : Subgroup C).map C.subtype := hR ▸ ⟨hc, hcH⟩
     exact mul_mem_sup hl hcR
-  · have hcen : center L = ⊥ := center_eq_bot_of_simple_nonabelian hD.simple hD.nonabelian
+  · have hcen : center L = ⊥ := sd_center_eq_bot_of_simple hD.simple hD.nonabelian
     have h1 : L ⊓ C = ⊥ := by
-      rw [← map_center_eq_inf_centralizer, hcen, Subgroup.map_bot]
+      rw [← center_map_subtype_eq_inf_centralizer, hcen, Subgroup.map_bot]
     exact disjoint_iff.2 (eq_bot_iff.2 ((inf_le_inf_left L hRC).trans h1.le))
 
 end CFSG.EvenSporadicStandard.ThStd

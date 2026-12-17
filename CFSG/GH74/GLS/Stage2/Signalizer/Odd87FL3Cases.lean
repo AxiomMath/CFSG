@@ -4,6 +4,7 @@ public import CFSG.GH74.KGroups.L3EpsOuterLin
 public import CFSG.GH74.KGroups.L3EpsBlockLin
 public import CFSG.GH74.Generic.S3.L3Class
 public import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedGraphTools
+import CFSG.Shared.GH74.Generic.S3.L3Class
 
 public section
 
@@ -87,19 +88,11 @@ theorem linear3_involution_cases (h2 : (2 : F) ≠ 0) (α : MulAut (projectiveSL
     · right; right; right; exact ⟨A, σ, hσ, hαeq⟩
 
 omit [Finite F] in
-theorem singleInv_projectiveSL_fl3 (h2 : (2 : F) ≠ 0) :
-    CFSG.GH74.Generic.S3.SingleInv (projectiveSL 3 F) :=
-  CFSG.GH74.Generic.S3.SingleInv.of_mulEquiv
-    ((CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 3 F).symm.trans
-      (QuotientGroup.quotientMulEquivOfEq (scalars_eq_center 3 F)).symm)
-    (CFSG.GH74.Generic.S3.singleInv_psl h2)
-
-omit [Finite F] in
 theorem exists_equiv_tInv {K : Type} [Group K] (h2 : (2 : F) ≠ 0) (e : K ≃* projectiveSL 3 F) {y : K}
     (hy2 : y * y = 1) (hy1 : y ≠ 1) : ∃ e' : K ≃* projectiveSL 3 F, e' y = tInv := by
   have hex2 : e y * e y = 1 := by rw [← map_mul, hy2, map_one]
   have hex1 : e y ≠ 1 := fun h => hy1 (e.injective (h.trans (map_one e).symm))
-  obtain ⟨g, hg⟩ := singleInv_projectiveSL_fl3 h2 (e y) tInv hex2 hex1 tInv_mul_self (tInv_ne_one h2)
+  obtain ⟨g, hg⟩ := Generic.BProg.B3.LocBalL3Lin.singleInv_proj h2 (e y) tInv hex2 hex1 tInv_mul_self (tInv_ne_one h2)
   refine ⟨e.trans (MulAut.conj g), ?_⟩
   show MulAut.conj g (e y) = tInv
   rw [MulAut.conj_apply]

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.R3c3Inner
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -11,26 +13,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.Assembly.LowTwoRank
 open scoped commutatorElement
 
 section S3
-
-theorem perm_three_pow_three_eq_one_of_odd {g : Equiv.Perm (Fin 3)} (hg : Odd (orderOf g)) :
-    g ^ 3 = 1 := by
-  have h6 : g ^ 6 = 1 := by
-    have : ∀ x : Equiv.Perm (Fin 3), x ^ 6 = 1 := by decide +kernel
-    exact this g
-  have hm : g ^ orderOf g = 1 := pow_orderOf_eq_one g
-  have hgcd := pow_gcd_eq_one.2 ⟨hm, h6⟩
-  obtain ⟨d, hd⟩ : ∃ d, d = Nat.gcd (orderOf g) 6 := ⟨_, rfl⟩
-  rw [← hd] at hgcd
-  have hd1 : d ∣ 6 := hd ▸ Nat.gcd_dvd_right _ _
-  have hd2 : Odd d := hd ▸ hg.of_dvd_nat (Nat.gcd_dvd_left _ _)
-  have hd3 : d ∣ 3 := by
-    have hle : d ≤ 6 := Nat.le_of_dvd (by norm_num) hd1
-    rw [Nat.odd_iff] at hd2
-    interval_cases d <;> omega
-  obtain ⟨k, hk⟩ := hd3
-  have h3 : g ^ 3 = g ^ (d * k) := congrArg (fun n => g ^ n) hk
-  rw [pow_mul, hgcd, one_pow] at h3
-  exact h3
 
 variable {G : Type} [Group G]
 
@@ -48,7 +30,7 @@ theorem rho_eq_one_of_s3 [Finite G] {H Y : Subgroup G} {A : Type} [Group A] (hA 
       rwa [this]
     have hψo : Odd (orderOf (ψ ⟨y, hyH⟩)) := hord.of_dvd_nat (orderOf_map_dvd ψ _)
     have hψ3 : ψ ⟨y, hyH⟩ ^ 3 = 1 := perm_three_pow_three_eq_one_of_odd hψo
-    obtain ⟨a, b, hab⟩ := R3c3.exists_commutator_perm_three _ hψ3
+    obtain ⟨a, b, hab⟩ := exists_commutator_perm_three _ hψ3
     obtain ⟨a', rfl⟩ := hψs a
     obtain ⟨b', rfl⟩ := hψs b
     obtain ⟨k, hkdef⟩ : ∃ k : ↥H, k = a' * b' * a'⁻¹ * b'⁻¹ := ⟨_, rfl⟩

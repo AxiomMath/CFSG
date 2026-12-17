@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsOuter
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma47Inputs
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsInner
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsLift
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_3
 
 public section
 
@@ -52,7 +54,7 @@ theorem l34CoverInvolutionFact :
             rw [Subgroup.coe_pow, hU.pow_four_of_ker z.2]
             rfl))
         obtain ⟨hK4, hsq, -⟩ := hU.noncyclic_case hcyc
-        refine ⟨fixT0 q (betaHat J hxN), ⟨fun u hu v hv => comm_of_mul_self (hsq u hu)
+        refine ⟨fixT0 q (betaHat J hxN), ⟨fun u hu v hv => comm_of_sq_eq_one (hsq u hu)
           (hsq v hv) (hsq _ (mul_mem hu hv)), hsq⟩, by rw [← hqker]; exact hK4,
           fun e he => he.2, fun h => absurd h hxW, fun _ => hU.card_fixT0⟩
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩

@@ -8,6 +8,9 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveKBasic
 public import CFSG.LocalAnalysis.UniquenessCase.UC22Defs
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyLinearBinary_2
 
 public section
 
@@ -111,41 +114,29 @@ private theorem gl32_two_parabolics (T : Subgroup GL32) (hT : Nat.card ↥T = 8)
       rw [h, htop] at hQ'
       norm_num at hQ'
 
-private theorem map_equiv_symm_self {G H : Type} [Group G] [Group H] (e : G ≃* H)
-    (S : Subgroup G) : (S.map e.toMonoidHom).map e.symm.toMonoidHom = S := by
-  rw [Subgroup.map_map]
-  have hcomp : e.symm.toMonoidHom.comp e.toMonoidHom = MonoidHom.id G := by ext x; simp
-  rw [hcomp, Subgroup.map_id]
-
-private theorem map_equiv_self_symm {G H : Type} [Group G] [Group H] (e : G ≃* H)
-    (S : Subgroup H) : (S.map e.symm.toMonoidHom).map e.toMonoidHom = S := by
-  rw [Subgroup.map_map]
-  have hcomp : e.toMonoidHom.comp e.symm.toMonoidHom = MonoidHom.id H := by ext x; simp
-  rw [hcomp, Subgroup.map_id]
-
 theorem s1611e3_l3_two_parabolics {L : Type} [Group L] [Finite L] (hL : IsL3 L 1)
     {T₁ : Subgroup L} (hT₁ : Nat.card ↥T₁ = 8) :
     ∃ P₁ P₂ : Subgroup L, T₁ ≤ P₁ ∧ T₁ ≤ P₂ ∧ Nat.card ↥P₁ = 24 ∧ Nat.card ↥P₂ = 24 ∧
       P₁ ≠ P₂ ∧ P₁ ⊓ P₂ = T₁ ∧
       ∀ Q : Subgroup L, T₁ ≤ Q → Nat.card ↥Q = 24 → Q = P₁ ∨ Q = P₂ := by
-  obtain ⟨e⟩ := CFSG.SeitzReduction.LinearPilot.nonempty_equiv_GL32_of_lieModel hL
+  obtain ⟨e⟩ := LieType.SteinbergBR.AltFiveGL3.nonempty_equiv_GL32 hL
   let T : Subgroup GL32 := T₁.map e.toMonoidHom
   have hcardT : Nat.card ↥T = 8 := by
     rw [Subgroup.card_map_of_injective e.injective, hT₁]
   obtain ⟨P₁, P₂, hTP₁, hTP₂, hc₁, hc₂, hne, hinf, huniq⟩ := gl32_two_parabolics T hcardT
   refine ⟨P₁.map e.symm.toMonoidHom, P₂.map e.symm.toMonoidHom,
     ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [← map_equiv_symm_self e T₁]
+  · rw [← map_symm_map_equiv e T₁]
     exact Subgroup.map_mono hTP₁
-  · rw [← map_equiv_symm_self e T₁]
+  · rw [← map_symm_map_equiv e T₁]
     exact Subgroup.map_mono hTP₂
   · rw [Subgroup.card_map_of_injective e.symm.injective, hc₁]
   · rw [Subgroup.card_map_of_injective e.symm.injective, hc₂]
   · intro h
     exact hne (by
       have := congrArg (Subgroup.map e.toMonoidHom) h
-      rwa [map_equiv_self_symm e P₁, map_equiv_self_symm e P₂] at this)
-  · rw [← map_equiv_symm_self e T₁,
+      rwa [WeakClosure81.w183finSp44Pair_map_map_symm e P₁, WeakClosure81.w183finSp44Pair_map_map_symm e P₂] at this)
+  · rw [← map_symm_map_equiv e T₁,
       ← Subgroup.map_inf P₁ P₂ e.symm.toMonoidHom e.symm.injective, hinf]
   · intro Q hTQ hQ
     have hQ' : Nat.card ↥(Q.map e.toMonoidHom) = 24 := by
@@ -154,10 +145,10 @@ theorem s1611e3_l3_two_parabolics {L : Type} [Group L] [Finite L] (hL : IsL3 L 1
     rcases huniq (Q.map e.toMonoidHom) hTQ' hQ' with h | h
     · left
       have := congrArg (Subgroup.map e.symm.toMonoidHom) h
-      rwa [map_equiv_symm_self e Q] at this
+      rwa [map_symm_map_equiv e Q] at this
     · right
       have := congrArg (Subgroup.map e.symm.toMonoidHom) h
-      rwa [map_equiv_symm_self e Q] at this
+      rwa [map_symm_map_equiv e Q] at this
 
 theorem s1611e3_natural_stab {W : Type} [CommGroup W] [Finite W] {L : Subgroup (MulAut W)}
     (_hL : IsL3 ↥L 1) {I : Subgroup W} (hI : BinaryNaturalSL L I ⊥ 3 1)

@@ -22,9 +22,6 @@ theorem i28_14_identB_finite_gl [Finite M] : Finite 𝔾 :=
   Finite.of_injective (fun g : 𝔾 => ((g : M →ₗ[ZMod 2] M) : M → M))
     (fun _ _ hgh => Units.ext (LinearMap.ext (congrFun hgh)))
 
-theorem i28_14_identB_finite_submodule [Finite M] : Finite (Submodule (ZMod 2) M) :=
-  Finite.of_injective (fun T : Submodule (ZMod 2) M => (T : Set M)) SetLike.coe_injective
-
 namespace i285_Setup
 
 variable (S : i285_Setup M)

@@ -10,10 +10,6 @@ namespace CFSG.GH74.GLS.Stage2.Local.Prop28
 open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.Blueprint CFSG.Assembly.LowTwoRank
   CFSG.GH74.GLS.Stage12
 
-theorem quot_pPrimeCore_congr {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    Nonempty ((A ⧸ pPrimeCore 2 A) ≃* (B ⧸ pPrimeCore 2 B)) :=
-  ⟨QuotientGroup.congr _ _ e (pPrimeCore_map_iso 2 e)⟩
-
 theorem hat_equiv_of_subnormal_of_simple {X : Type} [Group X] [Finite X] {A B : Subgroup X}
     (hAB : A ≤ B) (hA : A.IsSubnormal) (hB : IsSimpleGroup (↥B ⧸ pPrimeCore 2 ↥B))
     (hnt : Nontrivial (↥A ⧸ pPrimeCore 2 ↥A)) :
@@ -49,9 +45,6 @@ theorem hat_equiv_of_subnormal_of_simple {X : Type} [Group X] [Finite X] {A B : 
     exact ⟨e₁.trans ((QuotientGroup.quotientMulEquivOfEq hker.symm).trans
       (QuotientGroup.quotientKerEquivOfSurjective φ hsurj))⟩
 
-
-theorem Jx_le_cen {G : Type} [Group G] (y : G) : Jx y ≤ centralizer ({y} : Set G) :=
-  sSup_le fun _ hL => hL.1
 
 theorem component_equiv_hat_of_simple {G : Type} [Group G] [Finite G] {y : G}
     (hJ : IsSimpleGroup (↥(Jx y) ⧸ pPrimeCore 2 ↥(Jx y)))

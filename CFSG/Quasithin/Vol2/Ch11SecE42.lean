@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecE42S2
 public import CFSG.Quasithin.Vol2.Ch11SecE42Obl
 public import CFSG.Quasithin.Vol2.Ch11SecE42Setup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -31,7 +32,7 @@ theorem stmt11_4_2_of
   by_contra hne
   have hne' : KOf L V₁ V₁ ≠ kz L V₁ z := fun e => hne e.symm
   have hnC := not_le_centralizer_of_ne h1110 h1111 h hV₁ hV₁1 hK hle hne'
-  have hTz := le_centralizer_of_mem hz.2
+  have hTz := le_centralizer_of_mem_centralizer hz.2
   have hloc : quasithinIsLocal T (kz L V₁ z) :=
     isLocal_of_mem_cComp_of_sylow (isSylowTwoOf_of_quasithinIsSylowTwo h.fsu.sylow hTz)
       (pCoreOf_centralizer_ne_bot h hz hz1) hK

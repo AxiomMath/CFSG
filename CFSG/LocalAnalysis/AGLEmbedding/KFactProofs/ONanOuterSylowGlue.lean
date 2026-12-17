@@ -19,14 +19,6 @@ open CFSG.ComponentClassification.OuterAutomorphisms (inner)
     ∀ S : Subgroup K, IsPGroup p S → ¬ p ∣ S.index → IsCyclic S →
     ∀ α : MulAut K, α ^ p = 1 → (∀ s ∈ S, α s = s) → α ∈ inner K
 
-theorem centerQuotientConj_pow_eq_one {Y : Type} [Group Y] {L : Subgroup Y} {x : Y}
-    (hx : x ∈ Subgroup.normalizer (L : Set Y)) {p : ℕ} (hxp : x ^ p = 1) :
-    centerQuotientConj L ⟨x, hx⟩ ^ p = 1 := by
-  rw [← map_pow]
-  have : (⟨x, hx⟩ : Subgroup.normalizer (L : Set Y)) ^ p = 1 :=
-    Subtype.ext (by simpa using hxp)
-  rw [this, map_one]
-
 theorem centerQuotientConj_mk_of_commute {Y : Type} [Group Y] {L : Subgroup Y} {x : Y}
     (hx : x ∈ Subgroup.normalizer (L : Set Y)) (s : L) (hs : x * (s : Y) = (s : Y) * x) :
     centerQuotientConj L ⟨x, hx⟩ (QuotientGroup.mk s) = QuotientGroup.mk s := by
@@ -66,7 +58,7 @@ theorem kFactOuterSylowInner_of_reduced (h : ReducedOuterSylow) : KFactOuterSylo
     rintro t ⟨s, hs, rfl⟩
     exact centerQuotientConj_mk_of_commute hx s (hxS _ hs)
   have hα := h (↥L ⧸ Subgroup.center ↥L) hsimple hnab hcat p hp hp2 hpT _ hSbp hSbidx hSbcyc
-    (centerQuotientConj L ⟨x, hx⟩) (centerQuotientConj_pow_eq_one hx hxp) hfix
+    (centerQuotientConj L ⟨x, hx⟩) (RankThree.PartOne.Sec66T.centerQuotientConj_pow hx hxp) hfix
   exact (centerQuotientConj_mem_innerAut_iff hperf hx).1 hα
 
 end CFSG.AGLEmbedding.OuterSylow

@@ -65,22 +65,13 @@ theorem t₀_right (S : Subgroup (GL (Fin 6) (ZMod 2))) (h : GL62.z₀ ∈ S) :
 @[expose] def cyc3 : GL (Fin 3) (ZMod 2) :=
   ⟨!![0, 0, 1; 1, 0, 0; 0, 1, 0], !![0, 1, 0; 0, 0, 1; 1, 0, 0], by decide, by decide⟩
 
-theorem z0_mem_B₀ : GL62.z₀ ∈ GL62.B₀ := mem_sup_right (mem_zpowers _)
+theorem z0_mem_MW : GL62.z₀ ∈ GL62.MW := Subgroup.mem_sup_left GL62.z0_mem_B₀
 
-theorem dg_mem_B₀ (A : GL (Fin 3) (ZMod 2)) : GL62.dg A ∈ GL62.B₀ :=
-  mem_sup_left (MonoidHom.mem_range.2 ⟨A, rfl⟩)
+theorem dg_mem_MW (A : GL (Fin 3) (ZMod 2)) : GL62.dg A ∈ GL62.MW := Subgroup.mem_sup_left (GL62.dg_mem_B₀ A)
 
-theorem z0_mem_MW : GL62.z₀ ∈ GL62.MW := mem_sup_left z0_mem_B₀
+theorem gW_mem_MW : GL62.gW ∈ GL62.MW := Subgroup.mem_sup_right (mem_zpowers _)
 
-theorem dg_mem_MW (A : GL (Fin 3) (ZMod 2)) : GL62.dg A ∈ GL62.MW := mem_sup_left (dg_mem_B₀ A)
-
-theorem gW_mem_MW : GL62.gW ∈ GL62.MW := mem_sup_right (mem_zpowers _)
-
-theorem z0_mem_MS : GL62.z₀ ∈ GL62.MS := mem_sup_left z0_mem_B₀
-
-theorem dg_mem_MS (A : GL (Fin 3) (ZMod 2)) : GL62.dg A ∈ GL62.MS := mem_sup_left (dg_mem_B₀ A)
-
-theorem gS_mem_MS : GL62.gS ∈ GL62.MS := mem_sup_right (mem_zpowers _)
+theorem gS_mem_MS : GL62.gS ∈ GL62.MS := Subgroup.mem_sup_right (mem_zpowers _)
 
 @[expose] def wrH₁ : GL (Fin 6) (ZMod 2) :=
   GL62.dg cyc3 * GL62.gW * GL62.dg e12 * GL62.gW * (GL62.dg cyc3)⁻¹
@@ -145,23 +136,23 @@ theorem slH₂_mem_slS : slH₂ ∈ slS := subset_closure (by simp)
 
 theorem slH₁_mem_MS : slH₁ ∈ GL62.MS := by
   unfold slH₁
-  exact mul_mem (mul_mem (mul_mem (mul_mem gS_mem_MS (inv_mem (dg_mem_MS _))) (dg_mem_MS _))
-    (dg_mem_MS _)) gS_mem_MS
+  exact mul_mem (mul_mem (mul_mem (mul_mem gS_mem_MS (inv_mem (HigherRank.YamadaG23.n24_dg_mem_MS _))) (HigherRank.YamadaG23.n24_dg_mem_MS _))
+    (HigherRank.YamadaG23.n24_dg_mem_MS _)) gS_mem_MS
 
 theorem slH₂_mem_MS : slH₂ ∈ GL62.MS := by
   unfold slH₂
   exact mul_mem (mul_mem (mul_mem (mul_mem (mul_mem (mul_mem (mul_mem (mul_mem gS_mem_MS
-    z0_mem_MS) gS_mem_MS) (dg_mem_MS _)) (dg_mem_MS _)) (inv_mem (dg_mem_MS _))) z0_mem_MS)
-    gS_mem_MS) (inv_mem (dg_mem_MS _))
+    HigherRank.YamadaG23.n24_z0_mem_MS) gS_mem_MS) (HigherRank.YamadaG23.n24_dg_mem_MS _)) (HigherRank.YamadaG23.n24_dg_mem_MS _)) (inv_mem (HigherRank.YamadaG23.n24_dg_mem_MS _))) HigherRank.YamadaG23.n24_z0_mem_MS)
+    gS_mem_MS) (inv_mem (HigherRank.YamadaG23.n24_dg_mem_MS _))
 
 theorem slS_le_MS : slS ≤ GL62.MS := by
   refine closure_le _ |>.2 ?_
   intro x hx
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
   rcases hx with rfl | rfl | rfl | rfl | rfl
-  · exact z0_mem_MS
-  · exact dg_mem_MS _
-  · exact dg_mem_MS _
+  · exact HigherRank.YamadaG23.n24_z0_mem_MS
+  · exact HigherRank.YamadaG23.n24_dg_mem_MS _
+  · exact HigherRank.YamadaG23.n24_dg_mem_MS _
   · exact slH₁_mem_MS
   · exact slH₂_mem_MS
 

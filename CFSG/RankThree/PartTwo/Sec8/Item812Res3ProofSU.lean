@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec8.Item812Res2ProofGen
 import CFSG.RankThree.PartTwo.Sec8.Item812Res3ProofTools
 import CFSG.RankThree.PartOne.KF.ClsSUUpper
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -68,7 +70,7 @@ theorem card_sec8B_eq_of_projSp {G : Type} [Group G] [Finite G] (h3 : localRank 
   set e : Lf ⧸ aschbacherSolvableCore 3 Lf ≃* StatedProj (StatedSp 2 F) :=
     hX.some.trans (Sec4.projSpEquivStatedProj 2 F) with he
   have hZ : Subgroup.center (StatedProj (StatedSp 2 F)) = ⊥ :=
-    Item812Res2.center_statedProj_eq_bot
+    Sec6.BThreeCensus.center_statedProj_sp4_eq_bot
   have hinf : Subgroup.zpowers f ⊓ S' = ⊥ := by
     rw [eq_bot_iff]
     rintro z ⟨hzf, hzS⟩
@@ -170,7 +172,7 @@ theorem pair811GenSU_of
     Subgroup.mem_centralizer_singleton_iff.mpr (hAc b hbA e heA)
   have hbN : b ∈ Subgroup.normalizer (Le : Set G) :=
     mem_normalizer_of_commute_perfect hLe_mem hbe hKne
-      (isPerfect_inSubgroup_perfectResidual_sec8 _) hKLe hKb
+      (Item87Proof.isPerfect_residual _) hKLe hKb
   set τ := thetaQuotMulAut Le (compAction Le ⟨b, hbN⟩) with hτ
   have hτ3 : τ ^ 3 = 1 := by
     have hb3' : (⟨b, hbN⟩ : Subgroup.normalizer (Le : Set G)) ^ 3 = 1 :=
@@ -189,7 +191,7 @@ theorem pair811GenSU_of
     exact h7.trans (Subgroup.card_dvd_of_le (Subgroup.map_subtype_le _))
   have hinner : KFacts.IsInnerAut τ := hK _ hLe τ hτ3 hτ7
   have heN : e ∈ Subgroup.normalizer (Le : Set G) :=
-    mem_normalizer_of_forall_commute fun y hy =>
+    mem_normalizer_of_commutes fun y hy =>
       (Subgroup.mem_centralizer_singleton_iff.mp (hLce hy)).symm
   have heB : e ∈ sec8B A Le := by
     refine ⟨heA, (mem_sup_thetaQuotCentralizer_iff heN).mpr ?_⟩

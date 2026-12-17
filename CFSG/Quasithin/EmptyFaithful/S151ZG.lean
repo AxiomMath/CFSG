@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S151ZD
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -60,9 +61,9 @@ theorem input15122ThreeC_of (h118 : TheoremC118) (h126 : TheoremC126) (h37 : A37
   have hSM : S ≤ M := (s1516_le T Z₁).trans hMf.1.1.2
   have hBML : S ⊓ L ≤ mZ1516 Mc Z₁ ⊓ L := inf_le_inf_right _ hSMZ
   have hSML : S ≤ Subgroup.normalizer ((mZ1516 Mc Z₁ ⊓ L : Subgroup G) : Set G) :=
-    fun s hs => zb_mem_normalizer_inf (Subgroup.le_normalizer (hSMZ hs)) (hSN hs)
+    fun s hs => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer (hSMZ hs)) (hSN hs)
   have hSB : S ≤ Subgroup.normalizer ((S ⊓ L : Subgroup G) : Set G) :=
-    fun s hs => zb_mem_normalizer_inf (Subgroup.le_normalizer hs) (hSN hs)
+    fun s hs => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hs) (hSN hs)
   have hSP : S ≤ Subgroup.normalizer (P : Set G) := by
     intro s hs
     have hmax' := zb_isMax_conj (hSN hs) hPmax

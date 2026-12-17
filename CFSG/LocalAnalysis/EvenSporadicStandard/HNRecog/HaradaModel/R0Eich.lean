@@ -18,13 +18,13 @@ include hP hι
 theorem r0_inter (v : V6) :
     ι (Multiplicative.ofAdd v) ∈ wordSubgroupP nWords1 ↔ bil v (Pi.single 0 1) = 0 := by
   rw [hι v]
-  exact (r0Facts hP).r0_inter v
+  exact (Certificates.certificate441665 hP).r0_inter v
 
 theorem r0_eichler : ∀ r ∈ wordSubgroupP nWords1, ∃ u : V6, bil u (Pi.single 0 1) = 0 ∧
     lam u = 0 ∧ ∀ x : V6, r * ι (Multiplicative.ofAdd x) * r⁻¹ =
       ι (Multiplicative.ofAdd (eichF (Pi.single 0 1) u x)) := by
   intro r hr
-  obtain ⟨u, hb, hl, hact⟩ := (r0Facts hP).r0_eichler r hr
+  obtain ⟨u, hb, hl, hact⟩ := (Certificates.certificate441665 hP).r0_eichler r hr
   refine ⟨u, hb, hl, fun x => ?_⟩
   rw [hι x, hι (eichF (Pi.single 0 1) u x)]
   exact hact x
@@ -33,7 +33,7 @@ theorem r0_surj : ∀ u : V6, bil u (Pi.single 0 1) = 0 → lam u = 0 →
     ∃ r ∈ wordSubgroupP nWords1, ∀ x : V6, r * ι (Multiplicative.ofAdd x) * r⁻¹ =
       ι (Multiplicative.ofAdd (eichF (Pi.single 0 1) u x)) := by
   intro u hbil hlam
-  obtain ⟨r, hr, hact⟩ := (r0Facts hP).r0_surj u hbil hlam
+  obtain ⟨r, hr, hact⟩ := (Certificates.certificate441665 hP).r0_surj u hbil hlam
   refine ⟨r, hr, fun x => ?_⟩
   rw [hι x, hι (eichF (Pi.single 0 1) u x)]
   exact hact x

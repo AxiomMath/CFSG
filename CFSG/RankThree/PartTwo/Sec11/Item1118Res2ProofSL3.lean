@@ -4,6 +4,7 @@ public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 public import Mathlib.LinearAlgebra.Eigenspace.Basic
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67A2Diag
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -155,7 +156,7 @@ theorem exists_frame (hω : ω ^ 2 + ω + 1 = 0) (hω1 : ω ≠ 1) (hA : IsUnit 
   have hli : LinearIndependent L U := by
     refine Module.End.eigenvectors_linearIndependent' (Matrix.toLin' B)
       ![μ, ω ^ 2 * μ, ω * μ] (diag_injective hω hω1 hμ) U fun i => ?_
-    rw [Module.End.hasEigenvector_iff, Module.End.mem_eigenspace_iff, Matrix.toLin'_apply]
+    rw [Module.End.hasEigenvector_iff, Module.End.mem_eigenspace_iff, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     fin_cases i
     · exact ⟨hBu, hu⟩
     · exact ⟨hu1, hAinj _ hu⟩
@@ -356,10 +357,6 @@ end Frame
 section Group
 
 variable {A B : Matrix.SpecialLinearGroup (Fin 3) L}
-
-theorem sl_ext {X Y : Matrix.SpecialLinearGroup (Fin 3) L}
-    (h : (X : Matrix (Fin 3) (Fin 3) L) = Y) : X = Y :=
-  Matrix.SpecialLinearGroup.ext _ _ fun i j => by rw [h]
 
 theorem det_scalar_three (r : L) : (scalar (Fin 3) r).det = r ^ 3 := by
   rw [Matrix.scalar_apply, Matrix.det_diagonal, Fin.prod_univ_three]

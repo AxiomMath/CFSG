@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.StandardType.GGKGOrd
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I141FDynExc
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.L154NonCfgF4
 public import CFSG.LocalAnalysis.StandardType.GGTCJDatum
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 
 public section
 
@@ -143,7 +145,7 @@ private theorem kgf_quotSp_iso
     (CFSG.HardMathSupport.Solomon.Coordinator.LieComp.spFactorFacts_holds K m hm hne').perfect
   obtain ⟨e₁⟩ :=
     CFSG.LocalAnalysis.GLTheoremA.Y10GInnLin.center_quot_equiv_of_surjective hSpPerf g hg hker
-  have hchar : CharP K 2 := CFSG.RankThree.PartOne.charP_two_of_card_eq_pow hK
+  have hchar : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   obtain ⟨e₂⟩ := CFSG.LocalAnalysis.GLTheoremA.Y10GCenterQuot.nonempty_centerQuot_sp
     (s := m) hm hne hchar (MulEquiv.refl _)
   exact ⟨e₁.trans e₂⟩
@@ -179,15 +181,15 @@ private theorem kgf_adjoint
       hmon hperf β h (baseChange_mem_adjointGroup_of_mem_inndiag hh) hβh hp1 hh1
   have hℓL : ringChar (AlgebraicClosure K) = ringChar K := ringChar_algebraicClosure K
   have hpL : ((p : ℕ) : AlgebraicClosure K) ≠ 0 :=
-    natCast_ne_zero_of_ringChar_ne hp (by rw [hℓL]; exact hpℓ.symm)
+    famComp_natCast_ne_zero_of_ringChar_ne hp (by rw [hℓL]; exact hpℓ.symm)
   have hsmall : Tag.F4 = .G2 → 5 ≤ p ∨ 4 ≤ S.D.q := fun h => absurd h (by decide)
-  have hTame := langSetup_hTame_of_prime S hp hpL hsmall hT hap h1
+  have hTame := HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_tame_of_prime S hp hpL hsmall hT hap h1
   obtain ⟨i, hqs, hJR⟩ := components_of_langSetup S hp ι hinj hrange β hconj hT hap h1 hTame hJ
   let R := ↥(rationalComponent S.ρ S.Γ (rootCharHom a) i)
   let eJ : ↥J ≃* R := (J.equivMapOfInjective ι hinj).trans (MulEquiv.subgroupCongr hJR)
   have hch : ringChar (AlgebraicClosure K) = 2 := by rw [hℓL, hK2]
   have : CharP (AlgebraicClosure K) 2 := ringChar.of_eq hch
-  have hTp := rootDiagUnit_pow_eq_one_of_forall hap
+  have hTp := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   have hp2' : p % 2 = 1 := (hp.eq_two_or_odd).resolve_left hp2
   have hpLp : ringChar (AlgebraicClosure K) ≠ p := ringChar_ne_of_pow_eq_one hp hap h1
   let eJQ : ↥J ⧸ Subgroup.center ↥J ≃* R ⧸ Subgroup.center R :=
@@ -228,7 +230,7 @@ private theorem kgf_adjoint
                 refine ⟨(CFSG.HardMathSupport.Solomon.Coordinator.LieComp.spFactorFacts_holds
                   ↥K' 2 (by norm_num) hne2').perfect, ?_⟩
                 obtain ⟨Ψ, hΨk, hΨr⟩ :=
-                  CFSG.LocalAnalysis.GLTheoremA.K155X.l154f4_cover_B2 (h4' rfl)
+                  CanonTriL.spRange_f4_B2 (h4' rfl)
                 obtain ⟨Ψ', hk', hr'⟩ :=
                   CFSG.LocalAnalysis.GLTheoremA.K155X.l154f4_spRange_smul v hΨk hΨr
                 refine ⟨Ψ', hk', ?_⟩
@@ -254,7 +256,7 @@ private theorem kgf_adjoint
               hroots hinner (not_le.1 hQ) hqs
           have := hfin
           have hcardR : Nat.card (R ⧸ Subgroup.center R) = 360 :=
-            CFSG.LocalAnalysis.GLTheoremA.I141F.Cls.card_quot_center_eq_360_of_sp42 hK2' eR
+            K1419.sbc_card_quot_center_a6 hK2' eR
           have hcardJ : Nat.card (↥J ⧸ Subgroup.center ↥J) = 360 := by
             rw [Nat.card_congr eJQ.toEquiv, hcardR]
           have hf1 : 1 ≤ f := (kg_inLambda2_C hk hClab).1
@@ -295,7 +297,7 @@ private theorem kgf_adjoint
               refine ⟨(CFSG.HardMathSupport.Solomon.Coordinator.LieComp.spFactorFacts_holds
                 ↥K' 3 (by norm_num) hne3').perfect, ?_⟩
               obtain ⟨Ψ, hΨk, hΨr⟩ :=
-                CFSG.LocalAnalysis.GLTheoremA.K155X.l154f4_cover_levi hJc hf' hKf'
+                GGK0LQ.lqRecC_cover_levi hJc hf' hKf'
               obtain ⟨Ψ', hk', hr'⟩ :=
                 CFSG.LocalAnalysis.GLTheoremA.K155X.l154f4_spRange_smul v hΨk hΨr
               refine ⟨Ψ', hk', ?_⟩
@@ -340,13 +342,13 @@ theorem kgExcF4_holds :
   subst htag
   have hLM : CFSG.Blueprint.LieModel (S ⧸ Subgroup.center S) .F4 0 2 n := hM
   obtain ⟨-, Kf, _, _, hKf, ⟨e₀⟩⟩ :=
-    CFSG.GH74.chevalleyExceptionalModel_of_lieModel (by decide) hLM
+    ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hLM
   have hZ : Subgroup.center ↥(adjointGroup .F4 Kf) = ⊥ := center_adjointGroup_eq_bot
   let ψ : S ≃* ↥(adjointGroup .F4 Kf) :=
     (CFSG.LocalAnalysis.GLTheoremA.CanonInn.quotCenterEquivOfBot hcen).symm.trans
       (e₀.trans ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot))
   have hKf2 : ringChar Kf = 2 := by
-    have := CFSG.RankThree.PartOne.charP_two_of_card_eq_pow hKf
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hKf
     exact ringChar.eq Kf 2
   have hα'mem : MulAut.congr ψ α ∈ innAutDerived _ := (mem_innAutDerived_congr ψ).2 hαmem
   have hα'p : (MulAut.congr ψ α) ^ p = 1 := by rw [← map_pow, hαp, map_one]
@@ -363,7 +365,7 @@ theorem kgExcF4_holds :
     QuotientGroup.congr _ _ eKm (Subgroup.map_center_eq eKm)
   have hC' : GGHasLabel ⟨.C, k, f⟩
       (↥(K.map ψ.toMonoidHom) ⧸ Subgroup.center ↥(K.map ψ.toMonoidHom)) :=
-    CFSG.StandardType.ggHasLabel_of_mulEquiv eQ hC
+    ggTP_hasLabel_of_mulEquiv eQ hC
   obtain ⟨hk3, hfn⟩ := kgf_adjoint hKf2 hp hp2 hKf hα'mem hα'p hα'1 hcomp' hk hC'
   exact Or.inr ⟨hk3, rfl, hfn.symm⟩
 

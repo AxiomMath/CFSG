@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyDichotomy
 public import CFSG.LocalAnalysis.StandardType.GGNbrBalance
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -39,7 +40,7 @@ theorem ggDichotomy_refined (hL : GGLBalanceInput) (hP : GGStdSubPrimeInput) {p 
   have hpJ : p ∣ Nat.card J := hP G p B x L D J hI hDJ
   have hJJ : ⁅J, J⁆ = J :=
     commutator_self_eq_of_isQuasisimple hDJ.1.2.2.2.2.2.1.2.2
-  have hBsL : Bs ≤ normalizer (L : Set G) := GGDichotomy.le_normalizer_of_innerDiagOn hInn.1
+  have hBsL : Bs ≤ normalizer (L : Set G) := ggInnerDiagOn_le_normalizer hInn.1
   have hBsJ : Bs ≤ normalizer (J : Set G) :=
     GGDichotomy.le_normalizer_stdSub hcomm hBsB.1 hDJ.1 hBsL
   have hEBs : ggFixG Bs t ≤ Bs := Subgroup.map_subtype_le _
@@ -47,7 +48,7 @@ theorem ggDichotomy_refined (hL : GGLBalanceInput) (hP : GGStdSubPrimeInput) {p 
     (CatalogueBAlternating.pComponent_subgroupOf_iff_lBalance p _ Jt hJC).mp hpc
   have hKGroup : ∀ d : G, d ≠ 1 →
       CFSG.Open.lBalanceIsKGroup ↥(centralizer ({d} : Set G)) := fun d hd =>
-    lBalanceIsKGroup_of_kProper hKP (centralizer_singleton_ne_top_of_isSimpleGroup hnab hd)
+    lBalanceIsKGroup_of_kProper hKP (centralizer_ne_top hnab hd)
   have step : ∀ (d : G) (X : Subgroup G), d ≠ 1 → d ∈ ggFixG Bs t →
       LargeEvenPComponent p (centralizer ({d} : Set G)) X → J ≤ X →
       Jt ≤ X ∨ ∀ a ∈ ggInduced J Bs, t * a = a * t := by

@@ -22,18 +22,6 @@ theorem Perfect360.of_injective {G G' : Type} [Group G] [Group G'] (ψ : G →* 
   obtain ⟨Q, _, _, ι, hι, hQ, h360⟩ := h
   exact ⟨Q, inferInstance, inferInstance, ψ.comp ι, hψ.comp hι, hQ, h360⟩
 
-theorem commutator_prod_eq_top {G₁ G₂ : Type} [Group G₁] [Group G₂] (h₁ : commutator G₁ = ⊤)
-    (h₂ : commutator G₂ = ⊤) : commutator (G₁ × G₂) = ⊤ := by
-  rw [eq_top_iff]
-  rintro ⟨g₁, g₂⟩ -
-  have h1 : (MonoidHom.inl G₁ G₂).range ≤ commutator (G₁ × G₂) :=
-    a6sq_range_le_derived _ h₁
-  have h2 : (MonoidHom.inr G₁ G₂).range ≤ commutator (G₁ × G₂) :=
-    a6sq_range_le_derived _ h₂
-  have e : ((g₁, g₂) : G₁ × G₂) = (g₁, 1) * (1, g₂) := by simp
-  rw [e]
-  exact Subgroup.mul_mem _ (h1 ⟨g₁, rfl⟩) (h2 ⟨g₂, rfl⟩)
-
 theorem PerfectBig3.prod_left {G₁ G₂ : Type} [Group G₁] [Group G₂] (h : PerfectBig3 G₁) :
     PerfectBig3 (G₁ × G₂) :=
   h.of_injective (MonoidHom.inl G₁ G₂) (fun _ _ h => (Prod.mk.inj h).1)
@@ -41,14 +29,6 @@ theorem PerfectBig3.prod_left {G₁ G₂ : Type} [Group G₁] [Group G₂] (h : 
 theorem PerfectBig3.prod_right {G₁ G₂ : Type} [Group G₁] [Group G₂] (h : PerfectBig3 G₂) :
     PerfectBig3 (G₁ × G₂) :=
   h.of_injective (MonoidHom.inr G₁ G₂) (fun _ _ h => (Prod.mk.inj h).2)
-
-theorem three_dvd_card_of_lieModel (hO : LieOrderFormulasInput) {X : Type} [Group X]
-    {τ : StatedLieTag} {n j : ℕ} (hadm : StatedLieAdmissible τ n 3 j)
-    (hm : LieModel X τ n 3 j) (h3 : 3 ≤ lieSylowExponent τ n * j) : 27 ∣ Nat.card X := by
-  obtain ⟨-, -, hfac⟩ := hO X τ n 3 j hadm hm
-  have h1 : 3 ^ (Nat.card X).factorization 3 ∣ Nat.card X := Nat.ordProj_dvd _ 3
-  rw [hfac] at h1
-  exact (pow_dvd_pow 3 h3).trans h1
 
 section Sp
 
@@ -130,7 +110,7 @@ theorem perfectBig3_GL (hO : LieOrderFormulasInput) {r j : ℕ} (hr : 3 ≤ r) (
         LieType.Universal.SpecialLinear.statedClassicalModel_center_quotient m k hadm hk⟩
     have h3 : 3 ≤ lieSylowExponent .PSL (m + 1) * j :=
       (three_le_tri (by omega)).trans (Nat.le_mul_of_pos_right _ hj)
-    exact (three_dvd_card_of_lieModel hO hadm hm h3).trans (Subgroup.card_quotient_dvd_card _)
+    exact (psu_dvd_27_of_lieModel hO hadm hm h3).trans (Subgroup.card_quotient_dvd_card _)
 
 end Lin
 

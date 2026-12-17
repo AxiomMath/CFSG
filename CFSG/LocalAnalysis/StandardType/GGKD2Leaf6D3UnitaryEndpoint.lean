@@ -19,6 +19,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.S11.Inputs119
 public import Certificates.Certificate8046
 public import Certificates.Certificate8049
 public import Certificates.Certificate8052
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -28,13 +29,6 @@ open CFSG CFSG.Assembly CFSG.StandardType
 open CFSG.ClassicalGroups.UnitaryFlag CFSG.Open
 
 noncomputable section
-
-private theorem ltrd3j8_factorization_504 : (504 : ℕ).factorization 2 = 3 := by
-  rw [show (504 : ℕ) = 2 ^ 3 * 63 by norm_num]
-  rw [Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.factorization_pow_self (p := 2) (n := 3) (by norm_num : Nat.Prime 2),
-    Nat.factorization_eq_zero_of_not_dvd (p := 2) (n := 63)
-      (by norm_num : ¬ 2 ∣ 63), add_zero]
 
 private theorem ltrd3j8_arith {m n : ℕ} (hm : 2 ≤ m)
     (h : 3 * n * (m * (m - 1) / 2) = 3) : m = 2 ∧ n = 1 := by
@@ -113,10 +107,10 @@ theorem unitaryA1EightForcesSixOne_of_component (h : UnitaryComponentContractSim
         (p := 2) (n := Nat.card (Subgroup.center ↥(unitarySU 2 (3 * n) E m))) (by
           intro hdvd
           exact (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr hdvd))
-    rw [hcardN, Nat.factorization_mul hQnz hZnz, Finsupp.add_apply, hZfac, add_zero]
+    rw [hcardN, Nat.factorization_mul hQnz hZnz, add_apply, hZfac, add_zero]
   have hNfac : (Nat.card (unitarySU 2 (3 * n) E m)).factorization 2 = 3 := by
     rw [hcenter, hcardQ]
-    exact ltrd3j8_factorization_504
+    exact CFSG.ltromm_factorization_504
   have hexp : 3 * n * (m * (m - 1) / 2) = 3 := by
     have h2 : 2 ^ (3 * n * (m * (m - 1) / 2)) = 2 ^ 3 := by
       rw [pow_mul, ← hfac, hNfac]

@@ -4,6 +4,7 @@ public import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.LocalAnalysis.EvenBN.Common.Endgames
 public import CFSG.LocalAnalysis.EvenBN.Common.SwapUnique
 public import CFSG.LocalAnalysis.SteinbergBNPerfectFirstTransferExclusion
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 
@@ -17,36 +18,6 @@ namespace LinCase
 section SwapEndgame
 
 variable {G : Type} [Group G]
-
-theorem swap_map_conj_apply (n : G) (X : Subgroup G) (x : G) :
-    x ∈ X.map (MulAut.conj n).toMonoidHom ↔ n⁻¹ * x * n ∈ X := by
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hy
-  · intro hx
-    refine ⟨n⁻¹ * x * n, hx, ?_⟩
-    simp [MulAut.conj_apply, mul_assoc]
-
-theorem swap_mem_normalizer_of_map_eq {n : G} {X : Subgroup G}
-    (h : X.map (MulAut.conj n).toMonoidHom = X) : n ∈ normalizer (X : Set G) := by
-  rw [mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have : n * x * n⁻¹ ∈ X.map (MulAut.conj n).toMonoidHom := ⟨x, hx, by simp [MulAut.conj_apply]⟩
-    rwa [h] at this
-  · intro hx
-    rw [← h] at hx
-    obtain ⟨y, hy, hyx⟩ := hx
-    have : y = x := by simpa [MulAut.conj_apply] using hyx
-    rwa [← this]
-
-theorem swap_map_eq_of_mem_normalizer {n : G} {X : Subgroup G}
-    (hn : n ∈ normalizer (X : Set G)) : X.map (MulAut.conj n).toMonoidHom = X := by
-  ext x
-  rw [swap_map_conj_apply]
-  have := mem_normalizer_iff.1 (inv_mem hn) x
-  simpa using this.symm
 
 variable [Finite G]
 
@@ -138,15 +109,6 @@ theorem swap_exists_elemAb_of_not_mem {B : Subgroup G} (hB : CFSG.IsElementaryAb
     rw [hcardC₀]
     calc Nat.card B = Nat.card φ.ker * Nat.card φ.range := h1.symm
       _ ≤ Nat.card C * Nat.card C := Nat.mul_le_mul le_rfl h2
-
-omit [Finite G] in
-theorem swap_map_conj_mul (b t : G) (X : Subgroup G) :
-    X.map (MulAut.conj (b * t)).toMonoidHom =
-      (X.map (MulAut.conj t).toMonoidHom).map (MulAut.conj b).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
 
 theorem swap_pow_arith {q : ℕ} (hq : 4 ≤ q) : 2 * q ^ 4 < q ^ 12 ∧ 2 * q ^ 4 < 2 * q ^ 6 := by
   have h4 : 0 < q ^ 4 := by positivity

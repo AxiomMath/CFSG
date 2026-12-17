@@ -4,6 +4,7 @@ public import CFSG.Quasithin.H13.L32A720c
 public import CFSG.Quasithin.H13.L32A719a
 public import CFSG.Quasithin.H13.L32A720b
 public import CFSG.Quasithin.H13.L32AS4d
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -23,7 +24,7 @@ theorem le_normalizer_pre_of_act {X Y A : Subgroup G} (h : IsElemSection X Y)
     {W : Subgroup (SecW X Y h)} (hW : ∀ a : ↥A, ∀ w ∈ W, SecW.act h A hAX hAY a w ∈ W) :
     A ≤ Subgroup.normalizer (SecW.pre h W : Set G) := by
   intro a ha
-  refine mem_normalizer_of_forall_conj (Q := A) (fun a' ha' x hx => ?_) ha
+  refine GH74.GLS.C3.Layer1.U1a.mem_normalizer_of_norm (M := A) (fun a' ha' x hx => ?_) ha
   obtain ⟨hxX, hxW⟩ := (SecW.mem_pre h).mp hx
   have hx' : a' * x * a'⁻¹ ∈ X := (Subgroup.mem_normalizer_iff.mp (hAX ha') x).mp hxX
   refine (SecW.mem_pre h).mpr ⟨hx', ?_⟩
@@ -215,7 +216,7 @@ theorem chief_faithful {Z₀ Z : Subgroup G} (hUZ₀ : fsuU T V ≤ Z₀) (hZ₀
       exact hQ _ hx')
   have hρd : ∀ x : ↥(hz T V), ρd (QuotientGroup.mk x) = ρ x := fun x => rfl
   have hne : ∃ w : SecW Z Z₀ hsec, w ≠ 1 := by
-    obtain ⟨z, hz, hz0⟩ := IsConcreteLE.exists_of_lt hZ₀Z
+    obtain ⟨z, hz, hz0⟩ := exists_mem_notMem_of_lt hZ₀Z
     exact ⟨SecW.mk hsec ⟨z, hz⟩, fun h => hz0 ((SecW.mk_eq_one_iff hsec _).mp h)⟩
   have hyU := E.ualpha_eq hF N hy2 hy4 huniq
   obtain ⟨s, hsU, hsy⟩ := mem_modO2Image_iff.mp

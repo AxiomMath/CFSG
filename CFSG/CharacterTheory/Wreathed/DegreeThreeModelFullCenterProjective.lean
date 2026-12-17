@@ -4,6 +4,7 @@ public import CFSG.CharacterTheory.Wreathed.DegreeThreeModelFullCenterScalars
 public import CFSG.CharacterTheory.Wreathed.ProjectiveTwoParameterUniqueness
 public import CFSG.GroupTheory.LocalCores.Layer.CentralExtension
 import CFSG.GroupTheory.Fitting.SelfCentralizingComponent
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public noncomputable section
 
@@ -171,7 +172,7 @@ theorem projectiveSpecialHom_range_index_two [Finite F] (hFodd : Odd (Nat.card F
     _ = 2 * Nat.card (projectiveSpecialHom i b B hSB).range := by
       rw [card_projectiveSpecialHom_range_of_odd hFodd i b B hSB]
       exact (Nat.mul_div_cancel'
-        (ProjectiveTwoParameterUniqueness.numerator_even_of_odd hFodd)).symm
+        (numerator_even_of_odd hFodd)).symm
 
 theorem matrix_overgroup_scalar_quotient_three [Finite F] (hF : Nat.card F = 3)
     (i : F →+* E) (b : GeneralLinearGroup (Fin 2) E)
@@ -192,16 +193,11 @@ theorem matrix_overgroup_scalar_quotient_three [Finite F] (hF : Nat.card F = 3)
   rw [card_matrix_overgroup_scalar_quotient B hB, hF]
   norm_num
 
-theorem generalizedFitting_eq_of_selfCentralizing_component
-    {G : Type u} [Group G] [Finite G] (Q : Subgroup G) (hQ : CFSG.IsComponent Q)
-    (hC : Subgroup.centralizer (Q : Set G) = ⊥) : CFSG.generalizedFitting G = Q :=
-  CFSG.generalizedFitting_eq_of_isComponent_of_centralizer_eq_bot Q hQ hC
-
 theorem generalizedFitting_eq_of_selfCentralizing_simple_normal
     {G : Type u} [Group G] [Finite G] (Q : Subgroup G) (hQn : Q.Normal)
     [IsSimpleGroup Q] (hQab : ∃ x y : Q, x * y ≠ y * x)
     (hC : Subgroup.centralizer (Q : Set G) = ⊥) : CFSG.generalizedFitting G = Q := by
-  exact generalizedFitting_eq_of_selfCentralizing_component Q
+  exact generalizedFitting_eq_of_isComponent_of_centralizer_eq_bot Q
     ⟨(CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hQab).1, hQn.isSubnormal⟩ hC
 
 theorem matrix_overgroup_generalizedFitting_eq_projectiveSpecial [Finite F]

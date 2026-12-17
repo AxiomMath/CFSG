@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Outside.OutHS27Char
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
 
 public section
 
@@ -17,12 +18,6 @@ private theorem natCard_ZmodSq (n : ℕ) :
     _ = 2 ^ n * 2 ^ n := by simp only [h1]
     _ = 4 ^ n := by rw [← mul_pow]; norm_num
 
-private theorem comm_of_mulEquiv {G H : Type*} [Group G] [CommGroup H]
-    (e : G ≃* H) (a b : G) : a * b = b * a := by
-  apply e.injective
-  rw [map_mul, map_mul]
-  exact mul_comm (e a) (e b)
-
 theorem HS27_card32 {T : Type} [Group T] [Finite T] (hT : IsPGroup 2 T) {t : T}
     (ht : orderOf t = 2) (hC : Nonempty (↥(centralizer ({t} : Set T)) ≃* E2 3))
     {α : MulAut T} (hα1 : α ≠ 1) (hα3 : ∃ n : ℕ, orderOf α = 3 ^ n) (hαt : α t = t)
@@ -38,7 +33,7 @@ theorem HS27_card32 {T : Type} [Group T] [Finite T] (hT : IsPGroup 2 T) {t : T}
   have hab : ∀ a ∈ commAut α, ∀ b ∈ commAut α, a * b = b * a := by
     rcases hY with hE | hSLc | hSUc | ⟨n, hn1, hZn⟩
     · intro a ha b hb
-      have h := comm_of_mulEquiv hE.some ⟨a, ha⟩ ⟨b, hb⟩
+      have h := comm_of_equiv_comm hE.some ⟨a, ha⟩ ⟨b, hb⟩
       simpa using h
     · obtain ⟨e⟩ := hSLc
       exfalso
@@ -51,7 +46,7 @@ theorem HS27_card32 {T : Type} [Group T] [Finite T] (hT : IsPGroup 2 T) {t : T}
         (Nat.card_congr e.toEquiv).trans (L26.sfacts_SylSU3_4).1
       omega
     · intro a ha b hb
-      have h := comm_of_mulEquiv hZn.some ⟨a, ha⟩ ⟨b, hb⟩
+      have h := comm_of_equiv_comm hZn.some ⟨a, ha⟩ ⟨b, hb⟩
       simpa using h
   have hchar : (commAut α).Characteristic :=
     hs27_char_abelian hT ht hC hα1 hα3 hαt hab (by omega)

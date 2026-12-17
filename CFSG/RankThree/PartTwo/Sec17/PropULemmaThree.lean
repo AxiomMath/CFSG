@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec14.Item14Tools
 public import CFSG.RankThree.PartTwo.Sec14.Item147
 public import CFSG.RankThree.PartTwo.Sec14.Item148HJRes2ProofInner
 public import CFSG.RankThree.PartTwo.Sec15.Item1515StepsProofHJList
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -147,7 +148,7 @@ theorem eq_of_mem_lA {A : Subgroup G} {c : G} {L : Subgroup G} (hch : Chosen136 
     rw [hΩ] at hc'
     exact Set.mem_singleton_iff.mp hc'
   have hL'c : L' ∈ lA A c := by
-    have h := CFSG.RankThree.PartTwo.Sec14.lA_eq_of_zpowers_eq (A := A) hc'eq
+    have h := Sec13.lA_congr (A := A) hc'eq
     rw [h] at hL'
     exact hL'
   have hcΩ : Subgroup.zpowers c ∈ omegaA A := by
@@ -198,19 +199,6 @@ theorem isEmpty_equiv_alt_ten_of_equiv_J2 {X : Type} [Group X]
     CFSG.RankThree.PartTwo.KFacts.KS14.card_alternatingGroup_five_seven_ten.2.2] at hc
   norm_num at hc
 
-theorem pu_card_sup_mul_card_inf {Y : Type} [Group Y] (U V : Subgroup Y) [U.Normal] :
-    Nat.card ↥(U ⊔ V) * Nat.card ↥(U ⊓ V) = Nat.card ↥U * Nat.card ↥V := by
-  have h1 : U.relIndex (U ⊔ V) * Nat.card ↥U = Nat.card ↥(U ⊔ V) := by
-    have h := Subgroup.relIndex_mul_card (H := U) (K := U ⊔ V)
-    rwa [inf_eq_left.mpr (le_sup_left : U ≤ U ⊔ V)] at h
-  have h2 : U.relIndex V * Nat.card ↥(U ⊓ V) = Nat.card ↥V :=
-    Subgroup.relIndex_mul_card (H := U) (K := V)
-  have h3 : U.relIndex (U ⊔ V) = U.relIndex V := by
-    rw [sup_comm]
-    exact Subgroup.relIndex_sup_right (H := V) (K := U)
-  rw [← h1, ← h2, h3]
-  ring
-
 theorem not_dvd_card_of_case148 {Y : Type} [Group Y]
     (h : Sec4.IsTripleCover Y (alternatingGroup (Fin 6)) ∨ Nonempty (Y ≃* alternatingGroup (Fin 5)) ∨
       Sec4.IsTripleCover Y CFSG.Blueprint.NativeSporadic.ON ∨ IsCentralProductA6Covers Y ∨
@@ -220,7 +208,7 @@ theorem not_dvd_card_of_case148 {Y : Type} [Group Y]
     ¬ 604800 ∣ Nat.card Y := by
   rcases h with h | h | h | h | h | h | h | h
   ·
-    rw [CFSG.RankThree.PartTwo.Sec14.HJRes2.card_of_isTripleCover_six h]
+    rw [Res7DescFix.card_eq_of_isTripleCover_a6 h]
     omega
   ·
     obtain ⟨φ⟩ := h
@@ -232,15 +220,15 @@ theorem not_dvd_card_of_case148 {Y : Type} [Group Y]
     omega
   ·
     obtain ⟨U, V, hUn, hVn, hsup, _, hcard3, hU, hV⟩ := h
-    have hU' := CFSG.RankThree.PartTwo.Sec14.HJRes2.card_of_isTripleCover_six hU
-    have hV' := CFSG.RankThree.PartTwo.Sec14.HJRes2.card_of_isTripleCover_six hV
+    have hU' := Res7DescFix.card_eq_of_isTripleCover_a6 hU
+    have hV' := Res7DescFix.card_eq_of_isTripleCover_a6 hV
     have key := pu_card_sup_mul_card_inf U V
     rw [hsup, Subgroup.card_top, hcard3, hU', hV'] at key
     omega
   ·
     obtain ⟨U, V, hUn, hVn, hinf, hsup, hU, hV⟩ := h
     obtain ⟨φ⟩ := hV
-    have hU' := CFSG.RankThree.PartTwo.Sec14.HJRes2.card_of_isTripleCover_six hU
+    have hU' := Res7DescFix.card_eq_of_isTripleCover_a6 hU
     have hV' := Nat.card_congr φ.toEquiv
     rw [CFSG.RankThree.PartTwo.KFacts.KS14.card_alternatingGroup_five_seven_ten.1] at hV'
     have key := pu_card_sup_mul_card_inf U V
@@ -422,12 +410,6 @@ theorem case148_j2 {A : Subgroup G}
 
 end Item148Binders
 
-omit [Finite G] in
-theorem pu_oPrimeResidualOf_mono {p : ℕ} {K K' : Subgroup G} (h : K ≤ K') :
-    oPrimeResidualOf p K ≤ oPrimeResidualOf p K' := by
-  rw [oPrimeResidualOf_eq_closure, oPrimeResidualOf_eq_closure]
-  exact Subgroup.closure_mono fun x ⟨hx, k, hk⟩ => ⟨h hx, k, hk⟩
-
 theorem X_image_dvd {K X : Subgroup G} {Q : Type} [Group Q]
     (ρ : ↥K →* Q) (hρ : ρ.ker = CFSG.pPrimeCore 3 ↥K) (hXK : X ≤ K)
     (hX3 : oPrimeResidualOf 3 X = X) (hXJ : Nonempty (↥X ⧸ CFSG.pCore 2 ↥X ≃* J2)) :
@@ -477,7 +459,7 @@ theorem lemma33 {A : Subgroup G}
       calc X = delta A (lB A) X := hX4.2.2.1
         _ ≤ delta A (lB A) K := delta_mono hXK
     calc X = oPrimeResidualOf 3 X := hX3.symm
-      _ ≤ oPrimeResidualOf 3 (delta A (lB A) K) := pu_oPrimeResidualOf_mono hXΔ
+      _ ≤ oPrimeResidualOf 3 (delta A (lB A) K) := oPrimeResidualOf_mono' hXΔ
   have hXD : X ≤ D := by
     calc X = deltaZero A (lB A) X := rank3II_15_1_lB hs.isE27 hbot hX4
       _ ≤ D := deltaZero_mono hXK

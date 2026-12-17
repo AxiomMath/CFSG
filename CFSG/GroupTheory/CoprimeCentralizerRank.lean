@@ -5,6 +5,8 @@ public import CFSG.GroupTheory.CoprimeCentralizerCover
 import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
 import CFSG.GroupTheory.SteinbergBSQuotientLifting
 import CFSG.GroupTheory.SteinbergCBFTFactorization
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Coset.Card
 
 public section
 
@@ -14,19 +16,6 @@ open Subgroup
 open scoped Pointwise commutatorElement
 
 variable {G : Type*} [Group G]
-
-private theorem map_conj_eq_self_of_mem {H : Subgroup G} {g : G} (hg : g ∈ H) :
-    H.map (MulAut.conj g).toMonoidHom = H := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.mp (Subgroup.le_normalizer hg) y).mp hy
-  · intro hx
-    refine ⟨g⁻¹ * x * g, ?_, ?_⟩
-    · exact (Subgroup.mem_normalizer_iff.mp (Subgroup.le_normalizer hg) _).mpr
-        (by simpa [mul_assoc] using hx)
-    · rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-      group
 
 theorem exists_map_conj_le_centralizer_of_commutator_le [Finite G] {p q : ℕ} [Fact p.Prime]
     [Fact q.Prime] {N R B : Subgroup G} (hRN : R ≤ Subgroup.normalizer (N : Set G))
@@ -71,7 +60,7 @@ theorem exists_map_conj_le_centralizer_of_commutator_le [Finite G] {p q : ℕ} [
       rw [← Subgroup.coe_mul_of_left_le_normalizer_right R N hRN]
       exact hx
     obtain ⟨r, hr, n, hn, rfl⟩ := hx'
-    rw [CFSG.commutator_mul_left]
+    rw [commutatorElement_mul_left_eq_conj_mul]
     have h1 : ⁅r, b⁆ ∈ N := hcomm (Subgroup.commutator_mem_commutator hr hb)
     have h2 : ⁅n, b⁆ ∈ N := by
       have hbn : b * n⁻¹ * b⁻¹ ∈ N :=
@@ -85,7 +74,7 @@ theorem exists_map_conj_le_centralizer_of_commutator_le [Finite G] {p q : ℕ} [
       (Subgroup.mem_normalizer_iff.mp (hRN hr) ⁅n, b⁆).mp h2
     exact N.mul_mem hconj h1
   have hcardX : Nat.card (R ⊔ N : Subgroup G) = Nat.card R * Nat.card N := by
-    have h := CFSG.GroupTheory.FT63ChII.card_setMul_mul_card_inf (A := R) (B := N)
+    have h := card_setMul_mul_card_inf (A := R) (B := N)
     rw [hbot, Subgroup.card_bot, mul_one] at h
     rw [← Subgroup.coe_mul_of_left_le_normalizer_right R N hRN] at h
     simpa using h
@@ -131,7 +120,7 @@ theorem exists_map_conj_le_centralizer_of_commutator_le [Finite G] {p q : ℕ} [
       ext y
       simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
       group
-    rw [hcomp, ← Subgroup.map_map, map_conj_eq_self_of_mem hr]
+    rw [hcomp, ← Subgroup.map_map, map_conj_self_of_mem hr]
   refine ⟨n', hnN, ?_⟩
   calc R.map (MulAut.conj n').toMonoidHom = R.map (MulAut.conj k).toMonoidHom := hmap.symm
     _ = S := hSk.symm

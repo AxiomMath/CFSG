@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.T123CBlockAbs
 import CFSG.LocalAnalysis.GLTheoremA.CatA.T123CBlockLinA
 import CFSG.RankThree.SteinbergR3ELinearFieldDescent
 import CFSG.RankThree.PartOne.KC.LinearSubfieldFixedPoints
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -15,39 +17,6 @@ open CFSG.ComponentClassification.OuterAutomorphisms (inner inner_normal)
 open CFSG.GroupTheory.SteinbergBK (semilinearFixedSubfield)
 open scoped commutatorElement
 
-private theorem isQuasisimple_of_simple_nonabelian {X : Type*} [Group X] [IsSimpleGroup X]
-    (hnab : ∃ a b : X, a * b ≠ b * a) : CFSG.Open.IsQuasisimple X := by
-  have hZ : Subgroup.center X = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center X) with h | h
-    · exact h
-    · obtain ⟨a, b, hab⟩ := hnab
-      exact absurd ((Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b)) a) hab
-  refine ⟨?_, ((QuotientGroup.quotientMulEquivOfEq hZ).trans
-    QuotientGroup.quotientBot).isSimpleGroup⟩
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator X) with h | h
-  · obtain ⟨a, b, hab⟩ := hnab
-    have h1 : ⁅a, b⁆ = 1 := by
-      rw [← Subgroup.mem_bot, ← h]
-      exact Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-    exact absurd (commutatorElement_eq_one_iff_mul_comm.mp h1) hab
-  · exact h
-
-private theorem exists_char_card_of_finite (K : Type) [Field K] [Finite K] :
-    ∃ ℓ f : ℕ, ℓ.Prime ∧ CharP K ℓ ∧ 1 ≤ f ∧ Nat.card K = ℓ ^ f := by
-  have := Fintype.ofFinite K
-  obtain ⟨ℓ, hcharK⟩ := CharP.exists K
-  have hℓ : ℓ.Prime := CharP.char_is_prime K ℓ
-  have : Fact ℓ.Prime := ⟨hℓ⟩
-  obtain ⟨n, -, hn⟩ := FiniteField.card K ℓ
-  exact ⟨ℓ, n, hℓ, hcharK, n.pos, by rw [Nat.card_eq_fintype_card, hn]⟩
-
-theorem not_dvd_sub_one_of_dvd_add_one {p q : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hq : 1 ≤ q)
-    (hdvd : p ∣ q + 1) : ¬ p ∣ q - 1 := by
-  intro h
-  have h2 : p ∣ q + 1 - (q - 1) := Nat.dvd_sub hdvd h
-  rw [show q + 1 - (q - 1) = 2 by omega] at h2
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h2)
-
 theorem dvd_card_projectiveSL_of_dvd_succ {m : ℕ} {k : Type} [Field k] [Finite k] (hm : 2 ≤ m)
     {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hdvd : p ∣ Nat.card k + 1) :
     p ∣ Nat.card (projectiveSL m k) := by
@@ -55,7 +24,7 @@ theorem dvd_card_projectiveSL_of_dvd_succ {m : ℕ} {k : Type} [Field k] [Finite
   let : Fintype k := Fintype.ofFinite k
   have := Fact.mk hp
   have hk1 : 1 < Nat.card k := Finite.one_lt_card
-  have hq1 := not_dvd_sub_one_of_dvd_add_one hp hp2 hk1.le hdvd
+  have hq1 := not_dvd_pred_of_dvd_succ hp hp2 hk1.le hdvd
   have hq2 : p ∣ Nat.card k ^ 2 - 1 := by
     obtain ⟨r, hr⟩ : ∃ r, Nat.card k = r + 1 := ⟨Nat.card k - 1, by omega⟩
     have h1 : (r + 1) ^ 2 = (r + 1 + 1) * r + 1 := by ring
@@ -75,12 +44,12 @@ theorem fieldBlockAt_projectiveSL_of_dvd_succ {n : ℕ} {K : Type} [Field K] [Fi
   classical
   have := Fact.mk hp
   intro α hαp hαo
-  obtain ⟨ℓ, f, hℓ, hchar, hf1, hK⟩ := exists_char_card_of_finite K
+  obtain ⟨ℓ, f, hℓ, hchar, hf1, hK⟩ := exists_charP_card K
   have := hchar
   have hα1 : α ≠ 1 := fun h => hαo 1 (by rw [h, map_one])
   have hord : orderOf α = p := orderOf_eq_prime hαp hα1
   have hK1 : 1 < Nat.card K := Finite.one_lt_card
-  have hq1 := not_dvd_sub_one_of_dvd_add_one hp hp2 hK1.le hdvd
+  have hq1 := not_dvd_pred_of_dvd_succ hp hp2 hK1.le hdvd
   have hpℓ : p ≠ ℓ := by
     rintro rfl
     have h1 : p ∣ Nat.card K := by rw [hK]; exact dvd_pow_self p (by omega)
@@ -166,7 +135,7 @@ theorem fieldBlockAt_projectiveSL_of_dvd_succ {n : ℕ} {K : Type} [Field K] [Fi
     rwa [ZMod.pow_card] at hdvd
   refine ⟨M, ?_, ?_, fun P hP _ => hMeq ▸ hP, fun β hβ => ?_⟩
   · rw [hMeq]
-    exact ⟨le_rfl, IsSubnormal.refl M, isQuasisimple_of_simple_nonabelian hnM⟩
+    exact ⟨le_rfl, IsSubnormal.refl M, HardMathSupport.Solomon.Coordinator.b3Lie_isQuasisimple_of_simple hnM⟩
   · rw [hcardM]
     exact dvd_card_projectiveSL_of_dvd_succ (by omega) hp hp2 hk0
   ·

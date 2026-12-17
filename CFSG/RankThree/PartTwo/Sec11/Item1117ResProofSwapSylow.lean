@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec11.Item1117StepsProofSwap
 import CFSG.RankThree.PartTwo.Sec11.Item1117ResProofSwap
 import CFSG.RankThree.PartTwo.Sec11.Item1119Proof
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -171,7 +173,7 @@ theorem gap1117SwapSylow_of_W (h45 : Sec4.Item4_5) (h113 : Item113) (h117 : Item
     have hzc : z ∈ Subgroup.centralizer ({c} : Set G) :=
       Subgroup.mem_centralizer_singleton_iff.mpr
         ((Subgroup.mem_centralizer_iff.mp hz c h.mem_A).symm)
-    rw [GroupTheory.SteinbergBY.centralizer_singleton_eq_centralizer_zpowers] at hzc
+    rw [centralizer_singleton_eq_centralizer_zpowers] at hzc
     exact Subgroup.centralizer_le_normalizer _ hzc
   have hNCA : Subgroup.normalizer (Subgroup.zpowers c : Set G) ⊓
       Subgroup.normalizer (A : Set G) ≤ Subgroup.normalizer (CA : Set G) := by
@@ -200,10 +202,10 @@ theorem gap1117SwapSylow_of_W (h45 : Sec4.Item4_5) (h113 : Item113) (h117 : Item
   have hgxc : g * x ^ n ∉ T ⊓ CA := by
     intro hm
     have hxc : x * c = c * x := Subgroup.mem_centralizer_singleton_iff.mp
-      (Item1117Proof.R_le_centralizer_c h (Item1116Proof.mem_R h).2.1)
+      (Item1119Proof.R_le_centralizer_c h (Item1116Proof.mem_R h).2.1)
     have h1 := Subgroup.mem_centralizer_iff.mp hm.2 c h.mem_A
     apply h.g_not_mem
-    apply Sec10.mem_normalizer_zpowers_of_conj_mem
+    apply mem_normalizer_zpowers
     have e1 : g * c * g⁻¹ = (g * x ^ n) * c * (g * x ^ n)⁻¹ := by
       have := (Commute.pow_left hxc n).eq
       calc g * c * g⁻¹ = g * (x ^ n * c * (x ^ n)⁻¹) * g⁻¹ := by
@@ -218,7 +220,7 @@ theorem gap1117SwapSylow_of_W (h45 : Sec4.Item4_5) (h113 : Item113) (h117 : Item
   have hgoal : Nat.card R' ≤ Nat.card T := by omega
   have hTN : T ≤ Subgroup.normalizer (Subgroup.zpowers e : Set G) := by
     refine inf_le_right.trans ?_
-    rw [GroupTheory.SteinbergBY.centralizer_singleton_eq_centralizer_zpowers]
+    rw [centralizer_singleton_eq_centralizer_zpowers]
     exact Subgroup.centralizer_le_normalizer _
   exact Item1117StepsProof.isSylowOf_of_card_le hTN (h.isPGroup_sec11P.to_le inf_le_left)
     hstd.isSylowOf hgoal

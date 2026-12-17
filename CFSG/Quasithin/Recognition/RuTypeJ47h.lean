@@ -8,14 +8,6 @@ namespace CFSG.Quasithin.RuType
 
 open CFSG.Open CFSG.Quasithin Sigma47
 
-theorem conj_pow_of_conj_eq {X : Type*} [Group X] {g c : X} (h : g * c * g⁻¹ = c) :
-    ∀ k : ℕ, g ^ k * c * (g ^ k)⁻¹ = c
-  | 0 => by rw [pow_zero, one_mul, inv_one, mul_one]
-  | k + 1 => by
-    calc g ^ (k + 1) * c * (g ^ (k + 1))⁻¹ = g * (g ^ k * c * (g ^ k)⁻¹) * g⁻¹ := by
-          rw [pow_succ']; group
-      _ = c := by rw [conj_pow_of_conj_eq h k, h]
-
 theorem zmod_ne_zero_of_pow_ne_one {X : Type*} [Group X] {b : X} (hb5 : orderOf b = 5) {l : ℕ}
     (h : b ^ l ≠ 1) : (l : ZMod 5) ≠ 0 := by
   intro h0

@@ -24,10 +24,10 @@ theorem card_autSub_mul_card_le_of_sec (hV : ∀ v : V, v ^ 2 = 1) {X A L : Subg
   have hAn : ∀ a ∈ A, ∀ l ∈ L, a * l * a⁻¹ ∈ L := fun a ha l hl =>
     B19Aux.conj_mem_of_le_normalizer hAnL ha hl
   have hAW := a_stab_irr hV hA hL hLA hW
-  have hAst : A ≤ stabSub W := B1.le_stabSub_of_invariant hAW
+  have hAst : A ≤ stabSub W := le_stabSub_of_forall hAW
   have hUW : W ⊓ fixV L ≤ W := inf_le_left
   have hAU : A ≤ stabSub (W ⊓ fixV L) :=
-    B1.le_stabSub_of_invariant (isInv_inf hAW (B1Red.fixV_inv_of_normalizes hAn))
+    le_stabSub_of_forall (isInv_inf hAW (B1Red.fixV_inv_of_normalizes hAn))
   have hker : A ⊓ centSec W (W ⊓ fixV L) = A ⊓ centSub W := by
     apply le_antisymm
     · rintro a ⟨haA, ha⟩
@@ -91,7 +91,7 @@ theorem not_rAV_lt_one_of_shape (hV : ∀ v : V, v ^ 2 = 1) {X T M A L : Subgrou
   · have hS := sec_card_le_of_natural hV hA hL hLA hW he hnat hsyl
     have hle := card_autSub_mul_card_le_of_sec hV hA hL hLA hW hS
     obtain ⟨hsup, hfaith⟩ := eq_sup_fixV_of_natural hV hA hL hLA hW he hnat hsyl
-    have hAst : A ≤ stabSub W := B1.le_stabSub_of_invariant (a_stab_irr hV hA hL hLA hW)
+    have hAst : A ≤ stabSub W := le_stabSub_of_forall (a_stab_irr hV hA hL hLA hW)
     intro hlt
     have h1 := (rAV_lt_one_iff hV hA.1.isA2).1 hlt
     have h2 := card_mul_card_fixV_le_of_sup_eq_top hAst hsup hfaith hle

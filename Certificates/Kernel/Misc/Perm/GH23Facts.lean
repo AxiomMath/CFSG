@@ -28,8 +28,8 @@ theorem all_of_chunks {N : ℕ} {f : ℕ → Bool} (hN : N = 20160)
   exact forall_of_chunks 2016 10 f h
 
 theorem q2_checks : trB 41 = true ∧ srB 41 = true ∧ clB 41 = true := by
-  obtain ⟨h1, h2⟩ := andB_eq_true (QK.all 0 (by norm_num))
-  obtain ⟨h2, h3⟩ := andB_eq_true h2
+  obtain ⟨h1, h2⟩ := CFSG.KS.Mat3.andB_true3 (QK.all 0 (by norm_num))
+  obtain ⟨h2, h3⟩ := CFSG.KS.Mat3.andB_true3 h2
   exact ⟨h1, h2, h3⟩
 
 theorem tree_ok (m : ℕ) (hm : m < 42) :

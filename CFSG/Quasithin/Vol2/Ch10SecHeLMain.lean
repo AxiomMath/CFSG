@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Vol2.Ch10SecHeLOrd
 public import CFSG.Quasithin.Vol2.Ch10SecHeLAut
 public import CFSG.Quasithin.Vol2.Ch10SecHeLDefs
 public import CFSG.Quasithin.Vol2.Ch5Sec1Thm5114Excl
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -14,25 +17,6 @@ open CFSG.Assembly.LowTwoRank HeL
 open scoped IsMulCommutative
 
 namespace HeL
-
-theorem sl2_isSimpleGroup {K : Type} [Field K] [Finite K] [CharP K 2] (h4 : 4 ≤ Nat.card K) :
-    IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 2) K) := by
-  have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  have hc : Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) K) = ⊥ := by
-    refine eq_bot_iff.mpr fun A hA => ?_
-    obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hA
-    rw [Fintype.card_fin] at hr
-    have h5 : (r - 1) ^ 2 = 0 := by linear_combination hr + (1 - r) * h2
-    have hr1 : r = 1 := sub_eq_zero.mp ((pow_eq_zero_iff two_ne_zero).mp h5)
-    subst hr1
-    rw [Subgroup.mem_bot]
-    ext i j
-    have := congrFun (congrFun hrA i) j
-    simpa [Matrix.scalar_apply, Matrix.one_apply] using this.symm
-  have : IsSimpleGroup (Matrix.ProjectiveSpecialLinearGroup (Fin 2) K) :=
-    Matrix.ProjectiveSpecialLinearGroup.rank_two_simple h4
-  exact (QuotientGroup.quotientBot.symm.trans (QuotientGroup.quotientMulEquivOfEq hc.symm) :
-    Matrix.SpecialLinearGroup (Fin 2) K ≃* _).isSimpleGroup
 
 variable {G : Type} [Group G]
 
@@ -59,7 +43,7 @@ theorem not_card_he_of_sl2 {F : Type} [Field F] [Finite F] [CharP F 2] {n : ℕ}
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ (2 * n) := Nat.pow_le_pow_right (by norm_num) (by omega)
   have hs : IsSimpleGroup ↥(CFSG.Assembly.LowTwoRank.StatedSL 2 F) :=
-    @MulEquiv.isSimpleGroup _ _ _ _ (sl2_isSimpleGroup h4)
+    @MulEquiv.isSimpleGroup _ _ _ _ (isSimpleGroup_SL_two_of_charTwo h4)
       (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 2 F).symm
   have hinj : Function.Injective π := by
     rcases hs.eq_bot_or_eq_top_of_normal π.ker with h | h
@@ -91,7 +75,7 @@ theorem noHeLStarF_of
     rwa [hKT] at h
   have hR : V₀ ≤ reducedAggregate (K ⊔ T) := hV₀.1
   have hKV₀ : K ≤ Subgroup.normalizer (V₀ : Set G) := hV₀.2.2.1
-  have hne₀ : ¬ K ≤ Subgroup.centralizer (V₀ : Set G) := not_le_centralizer_of_isIrrPlusIn hV₀
+  have hne₀ : ¬ K ≤ Subgroup.centralizer (V₀ : Set G) := H13.not_le_centralizer_of_isIrrPlusIn hV₀
   have hKV : K ≤ Subgroup.normalizer (conjClosure V₀ T : Set G) :=
     le_normalizer_conjClosure_K hTK hKV₀
   have hVR : conjClosure V₀ T ≤ reducedAggregate (K ⊔ T) := conjClosure_le_reducedAggregate hR
@@ -109,16 +93,16 @@ theorem noHeLStarF_of
       · exact card_SL3_ne hF ((Nat.card_congr e'.toEquiv).symm.trans hcardV)
       · exact card_statedSp_ne hF ((Nat.card_congr e'.toEquiv).symm.trans hcardV)
       · have h1 := (Nat.card_congr e'.toEquiv).symm.trans hcardV
-        rw [L34Orders.card_alt 6 (by norm_num)] at h1
+        rw [SecA.card_alt 6 (by norm_num)] at h1
         norm_num [Nat.factorial] at h1
       · have h1 := (Nat.card_congr e'.toEquiv).symm.trans hcardV
-        rw [L34Orders.card_SL4_two] at h1
+        rw [card_SL_four_two] at h1
         norm_num at h1
       · have h1 := (Nat.card_congr e'.toEquiv).symm.trans hcardV
-        rw [L34Orders.card_SL5_two] at h1
+        rw [card_sl_five_zmod_two] at h1
         norm_num at h1
       · have h1 := (Nat.card_congr e'.toEquiv).symm.trans hcardV
-        rw [L34Orders.card_alt 7 (by norm_num)] at h1
+        rw [SecA.card_alt 7 (by norm_num)] at h1
         norm_num [Nat.factorial] at h1
   have hcard := card_autOn_eq e hTK hKV₀ hR hne₀
   have hTV₀ : T ≤ Subgroup.normalizer (V₀ : Set G) := by
@@ -143,39 +127,39 @@ theorem noHeLStarF_of
     · exact card_statedSp_ne hF ((Nat.card_congr e'.toEquiv).symm.trans hcard)
     · exact card_G2_derived_ne hF ((Nat.card_congr e'.toEquiv).symm.trans hcard)
     · have h1 := (Nat.card_congr e'.toEquiv).symm.trans hcard
-      rw [L34Orders.card_alt 5 (by norm_num)] at h1
+      rw [SecA.card_alt 5 (by norm_num)] at h1
       norm_num [Nat.factorial] at h1
     · have h1 := (Nat.card_congr e'.toEquiv).symm.trans hcard
-      rw [L34Orders.card_alt 7 (by norm_num)] at h1
+      rw [SecA.card_alt 7 (by norm_num)] at h1
       norm_num [Nat.factorial] at h1
     · have h1 := (Nat.card_congr e'.toEquiv).symm.trans hcard
-      rw [L34Orders.card_alt 6 (by norm_num)] at h1
+      rw [SecA.card_alt 6 (by norm_num)] at h1
       norm_num [Nat.factorial] at h1
     · have h1 := Nat.card_congr e'.toEquiv
-      rw [hk, L34Orders.card_alt 7 (by norm_num), show Nat.factorial 7 / 2 = 2520 by decide]
+      rw [hk, SecA.card_alt 7 (by norm_num), show Nat.factorial 7 / 2 = 2520 by decide]
         at h1
       exact mul_two_pow_ne (by norm_num) k h1
     · have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup
         (Subgroup.center ↥(autOn K V₀))
-      rw [hcard, hZ, Nat.card_congr e'.toEquiv, L34Orders.card_alt 6 (by norm_num)] at h1
+      rw [hcard, hZ, Nat.card_congr e'.toEquiv, SecA.card_alt 6 (by norm_num)] at h1
       norm_num [Nat.factorial] at h1
     · rcases hm with rfl | rfl
       · have h1 := Nat.card_congr e'.toEquiv
-        rw [hk, L34Orders.card_SL4_two] at h1
+        rw [hk, card_SL_four_two] at h1
         exact mul_two_pow_ne (by norm_num) k h1
       · have h1 := Nat.card_congr e'.toEquiv
-        rw [hk, L34Orders.card_SL5_two] at h1
+        rw [hk, card_sl_five_zmod_two] at h1
         exact mul_two_pow_ne (by norm_num) k h1
     · have h1 := (Nat.card_congr e'.toEquiv).symm.trans hcard
-      rw [L34Orders.card_SL4_two] at h1
+      rw [card_SL_four_two] at h1
       norm_num at h1
     · have h1 := Nat.card_congr e'.toEquiv
-      rw [hk, L34Orders.card_SL5_two] at h1
+      rw [hk, card_sl_five_zmod_two] at h1
       exact mul_two_pow_ne (by norm_num) k h1
   ·
     obtain ⟨hcV, -, -, hcases⟩ := h701 G T K V₀ hfsu'
     rcases hcases with ⟨A, hA⟩ | hJ4 | ⟨n, hn, F, _, _, _, hF, π, hπ, -⟩ | hFour
-    · exact hFF ((isFFModule_congr hVeq.symm hKT).mp (isFFModule_of_isFFStarOffender hA))
+    · exact hFF ((isFFModule_congr hVeq.symm hKT).mp (IsFFStarOffender.isFFModule hA))
     · obtain ⟨-, -, -, -, -, ⟨eJ⟩⟩ := hJ4
       exact not_he_of_J4 e eJ
     · have hH : Nat.card ↥(autOn (fsuL0 T K) (fsuV T V₀)) = 4030387200 := by

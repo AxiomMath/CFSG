@@ -4,6 +4,9 @@ public import CFSG.Quasithin.H13.L32NLem1434
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A6Statements
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NLem143
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.Statements
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -39,13 +42,13 @@ theorem lemma1434One_of_inputs_F4 (h1332 : Stmt13_3_2_F4) (h1352 : A6.Stmt13_5_2
   · exfalso
     obtain ⟨e⟩ := he6
     have hc : Subgroup.center (↥K ⧸ CFSG.pCore 2 ↥K) = ⊥ :=
-      center_eq_bot_of_mulEquiv e (alternatingGroup.center_eq_bot (by norm_num))
+      GorensteinWalter.center_eq_bot_of_mulEquiv e (alternatingGroup.center_eq_bot (by norm_num))
     refine hexcl K (hK13 (not_iso_five_of_iso_six e)) ⟨?_⟩
     exact (QuotientGroup.quotientMulEquivOfEq hc).trans (QuotientGroup.quotientBot.trans e)
   · exfalso
     refine hexcl K (hK13 fun ⟨f⟩ => ?_) he
     have hc : Subgroup.center (↥K ⧸ CFSG.pCore 2 ↥K) = ⊥ :=
-      center_eq_bot_of_mulEquiv f (alternatingGroup.center_eq_bot (by norm_num))
+      GorensteinWalter.center_eq_bot_of_mulEquiv f (alternatingGroup.center_eq_bot (by norm_num))
     rw [hc, Subgroup.card_bot] at hc3
     omega
 
@@ -55,7 +58,7 @@ theorem lemma1433Six_of_inputs_F4 (h1332 : Stmt13_3_2_F4) (h1334 : A6.Stmt13_3_4
       ∀ U₀ H : Subgroup G, U₀ ≤ V → U₀ ≠ ⊥ → H ≤ Subgroup.normalizer (U₀ : Set G) →
         H ⊓ Subgroup.normalizer (L : Set G) = H ⊓ Subgroup.normalizer (V : Set G) := by
   intro G _ _ T L V h hF U₀ H hU₀ hU₀1 hH
-  have h13322 := stmt13_3_2_two_of_stmt13_3_2_F4 h1332
+  have h13322 := stmt13_3_2_two_of_F4 h1332
   have h1433 := lemma1433Five_of_inputs_F4 h1332 h1334 G T L V h hF
   have hmem : ∀ {x m : G}, x ∈ CFSG.conjugate V m ↔ m * x * m⁻¹ ∈ V := fun {x m} => by
     constructor

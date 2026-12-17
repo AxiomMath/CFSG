@@ -6,6 +6,8 @@ import CFSG.Certificates.Kernel.Spor.TabWords
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
 import CFSG.Certificates.Kernel.Spor.GaussInvSound
 import CFSG.Certificates.Kernel.Spor.PChainSound
+import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Shared.Mathlib.Data.Nat.Basic_2
 
 public section
 
@@ -20,25 +22,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.PEnum CFSG.Sporadic.J1.Native CFSG.Sporadic.Th
     Array.ofFn (n := N) fun i => UInt32.ofNat (r32 BE i.val),
     Array.ofFn (n := N) fun i => r32 PA i.val,
     Array.ofFn (n := N) fun i => r32 LA i.val⟩
-
-theorem allIn_iff0 {n : Nat} {p : Nat → Bool} : allIn 0 n p = true ↔ ∀ i < n, p i = true := by
-  unfold allIn
-  rw [Nat.sub_zero, Nat.all_eq_finRange_all, List.all_eq_true]
-  constructor
-  · intro h i hi
-    simpa using h ⟨i, hi⟩ (List.mem_finRange _)
-  · intro h ⟨i, hi⟩ _
-    simpa using h i hi
-
-theorem allIn_of {lo hi : Nat} {p : Nat → Bool} (h : ∀ i, lo ≤ i → i < hi → p i = true) :
-    allIn lo hi p = true := by
-  unfold allIn
-  rw [Nat.all_eq_finRange_all, List.all_eq_true]
-  intro ⟨k, hk⟩ _
-  exact h _ (by omega) (by omega)
-
-theorem strictB_eqV (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
 
 theorem decV_getD {d c k : Nat} (hk : k < d) : (decV d c).getD k 0 = (c >>> (4 * k)) &&& 15 := by
   unfold decV
@@ -72,7 +55,7 @@ theorem sort_facts {N : Nat} {PT SO : Nat → Nat} (hs : ∀ s < N, vorbSortK N 
     intro s hs'
     have h := hs s hs'
     unfold vorbSortK at h
-    rw [strictB_eqV] at h
+    rw [PackFld.strictB_eqP] at h
     have hx : Nat.blt (r32 SO s) N = true := by
       cases hx : Nat.blt (r32 SO s) N
       · rw [hx] at h
@@ -244,7 +227,7 @@ theorem vorbPt_facts {p d N : Nat} {key : List Nat → List Nat} {A B : List (Li
       key (mvL p A (decV d (PT i))) = decV d (PT (r32 AL i)) ∧
       key (mvL p B (decV d (PT i))) = decV d (PT (r32 BE i)) := by
   unfold vorbPtK at h
-  simp only [strictB_eqV, Raw.Orb.bAnd_eq, Bool.and_eq_true, Nat.blt_eq, PC.listEqK_iff,
+  simp only [PackFld.strictB_eqP, Raw.Orb.bAnd_eq, Bool.and_eq_true, Nat.blt_eq, PC.listEqK_iff,
     List.all_eq_true] at h
   obtain ⟨a1, a2, a3, a4, a5, a6⟩ := h
   refine ⟨?_, fun x hx => a2 x hx, a3, a4, a5, a6⟩
@@ -333,7 +316,7 @@ theorem vorb_sound {p d N cap : Nat} {key : List Nat → List Nat} {A B : List (
   unfold orbOK
   simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, hsz]
   refine ⟨⟨⟨⟨⟨hN, by omega⟩, by rw [hpt 0 hN, hroot]⟩, by simp [vorbRec]⟩, by simp [vorbRec]⟩,
-    allIn_iff0.2 fun i hi => ?_⟩
+    CFSG.KS.TW.allIn_iff.2 fun i hi => ?_⟩
   obtain ⟨-, hv, haN, hbN, ha, hb⟩ := hP i hi
   unfold orbCheckAt wfV
   simp only [Bool.and_eq_true, Bool.or_eq_true, beq_iff_eq, decide_eq_true_eq, hsz, hpt i hi,
@@ -355,9 +338,9 @@ theorem vecSep_of_sort {d N : Nat} {PT SO : Nat → Nat}
     vecSep (Array.ofFn (n := N) fun i => decV d (PT i.val)) = true := by
   have hinj := codes_inj_of_sort hs
   unfold vecSep
-  rw [Array.size_ofFn, allIn_iff0]
+  rw [Array.size_ofFn, CFSG.KS.TW.allIn_iff]
   intro i hi
-  refine allIn_of fun j hij hj => ?_
+  refine SporSch.LySyl.allIn_of fun j hij hj => ?_
   rw [getElem!_pos _ i (by simpa using hi), getElem!_pos _ j (by simpa using hj),
     Array.getElem_ofFn, Array.getElem_ofFn, bne_iff_ne]
   intro e
@@ -468,7 +451,7 @@ theorem pmSep_of_proj {p d N : Nat} {PT SP : Nat → Nat} (hp : p.Prime)
     have h := hs s hs0
     unfold projSortK at h
     unfold vorbSortK
-    rw [strictB_eqV] at h ⊢
+    rw [PackFld.strictB_eqP] at h ⊢
     cases hx : Nat.blt (r32 SP s) N
     · rw [hx] at h
       exact absurd h Bool.false_ne_true
@@ -501,7 +484,7 @@ theorem pmSep_of_proj {p d N : Nat} {PT SP : Nat → Nat} (hp : p.Prime)
     exact decV_inj (hc i hi) (Nat.two_pow_pos _) e
   unfold pmSep
   rw [Array.size_ofFn]
-  refine CFSG.KS.PC.parAll_of fun i hi => allIn_of fun j hij hj => ?_
+  refine KC.VecK.parAll_of fun i hi => SporSch.LySyl.allIn_of fun j hij hj => ?_
   rw [hpt i hi, hpt j hj]
   refine Classical.byContradiction fun hmn => ?_
   have hm : ∀ a < d, ∀ b < d, (decV d (PT i)).getD a 0 * (decV d (PT j)).getD b 0 % p =
@@ -619,12 +602,6 @@ theorem buildLetters_get {n : Nat} {gens : Int → Table} {words : Array (List I
   rw [e0, e1]
   refine ⟨(hw.2 x hx).1, ?_⟩
   exact (invT_get hn fun y hy => ⟨(hw.2 y hy).1, (hw.2 y hy).2, hH j hj y hy⟩).2 x hx
-
-theorem gaussInv_eq {p d : Nat} {X Y : List (List Nat)} (hp : p.Prime)
-    (hX : wfM d X = true ∧ X.all (fun r => r.all fun x => decide (x < p)) = true)
-    (hY : wfM d Y = true ∧ Y.all (fun r => r.all fun x => decide (x < p)) = true)
-    (h : mulL p d Y X = idL d) : gaussInv p d X = Y :=
-  GI.gaussInv_spec hp hX hY h
 
 end CFSG.KS.VO
 

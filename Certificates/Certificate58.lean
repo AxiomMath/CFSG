@@ -12,9 +12,9 @@ namespace CertificateChecks.Batch58
 
 open CFSG CFSG.LieType CFSG.LieType.Chevalley CFSG.LieType.Chevalley.RootOps
 
-private theorem e7_tabCheck : tabCheck .E7 = true := by decide +kernel
+public theorem e7_tabCheck : tabCheck .E7 = true := by decide +kernel
 
-private theorem e7_allValid : allValid .E7 = true := by decide +kernel
+public theorem e7_allValid : allValid .E7 = true := by decide +kernel
 
 end CertificateChecks.Batch58
 

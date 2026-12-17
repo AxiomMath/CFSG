@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.S153YCases
 public import CFSG.Quasithin.EmptyFaithful.S14620B
 public import CFSG.Quasithin.EmptyFaithful.S151Basic
 public import CFSG.Quasithin.Recognition.F112WLocal2
+import CFSG.Shared.Quasithin.EmptyFaithful.S14117Star
 
 public section
 
@@ -48,7 +49,7 @@ theorem isSylowTwoOf_imageOTwoQuot_top {X T : Subgroup G} (hT : IsSylowTwoOf T X
   have hQX : pCoreOf 2 X ≤ X := pCoreOf_le 2 X
   have h1 := card_imageOTwoQuot_mul (X := X) (Z := X) le_rfl
   have h2 := card_imageOTwoQuot_mul (X := X) (Z := T) hT.1
-  rw [imageOTwoQuot_self_eq_top, inf_eq_right.2 hQX, Subgroup.card_top] at h1
+  rw [QA12.imageOTwoQuot_self, inf_eq_right.2 hQX, Subgroup.card_top] at h1
   rw [inf_eq_right.2 hQT] at h2
   have hidx := Subgroup.card_mul_index (T.subgroupOf X)
   rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hT.1).toEquiv] at hidx
@@ -65,7 +66,7 @@ theorem isSylowTwoOf_imageOTwoQuot_top {X T : Subgroup G} (hT : IsSylowTwoOf T X
   have hidx' : (imageOTwoQuot X T).index = (T.subgroupOf X).index := by
     apply Nat.eq_of_mul_eq_mul_left hqpos
     rw [hi, hYcard]
-  refine ⟨le_top, isPGroup_imageOTwoQuot' hT.2.1, ?_⟩
+  refine ⟨le_top, isPGroup_imageOTwoQuot hT.2.1, ?_⟩
   change ¬ 2 ∣ (imageOTwoQuot X T).relIndex ⊤
   rw [Subgroup.relIndex_top_right, hidx']
   exact hT.2.2
@@ -125,7 +126,7 @@ theorem exists_subgroup_card_nine {H N : Subgroup G} (hN2 : IsPGroup 2 N)
       rw [Nat.Prime.factorization_pow Nat.prime_two]
       simp
     have : (2 ^ (a + 3) * 9).factorization 3 = 2 := by
-      rw [Nat.factorization_mul (by positivity) (by norm_num), Finsupp.add_apply, h9, h2]
+      rw [Nat.factorization_mul (by positivity) (by norm_num), add_apply, h9, h2]
     rw [this]
     norm_num
   exact ⟨(P : Subgroup ↥H).map H.subtype, Subgroup.map_subtype_le _, by
@@ -182,8 +183,8 @@ theorem exists_yData {T Mc H L : Subgroup G} (hT : quasithinIsSylowTwo T) (hTMc 
     sup_le Subgroup.le_normalizer hTn
   have hLnorm : ∀ x ∈ X, ∀ l ∈ L, x * l * x⁻¹ ∈ L := fun x hx l hl =>
     (Subgroup.mem_normalizer_iff.1 (hXn hx) l).1 hl
-  have hTS : IsSylowTwoOf T X := isSylowTwoOf_of_le151 hT hTX
-  have hTHS : IsSylowTwoOf T H := isSylowTwoOf_of_le151 hT hTH
+  have hTS : IsSylowTwoOf T X := isSylowTwoOf_of_isSylowTwo hT hTX
+  have hTHS : IsSylowTwoOf T H := isSylowTwoOf_of_isSylowTwo hT hTH
   have hHX : H ≤ X := by
     rw [← F112W.sup_oTwoUpper_eq_of_isSylowTwoOf hTHS]
     exact sup_le hTX (hKL.trans hLX)
@@ -202,7 +203,7 @@ theorem exists_yData {T Mc H L : Subgroup G} (hT : quasithinIsSylowTwo T) (hTMc 
   refine ⟨P, ⟨normal_imageOTwoQuot hLnorm, prod_imageOTwoQuot rfl hTn,
     isSylowTwoOf_imageOTwoQuot_top hTS, imageOTwoQuot_mono hTH,
     imageOTwoQuot_mono (pCoreOf_le 2 H), imageOTwoQuot_conj_mem' hHn,
-    isPGroup_imageOTwoQuot' (pCoreOf_isPGroup 2 H), ?_, imageOTwoQuot_mono hPH,
+    isPGroup_imageOTwoQuot (pCoreOf_isPGroup 2 H), ?_, imageOTwoQuot_mono hPH,
     imageOTwoQuot_mono hPL, ?_⟩, ?_⟩
   · have h1 := card_imageOTwoQuot_mul (X := X) (Z := H) hHX
     have h2 := card_imageOTwoQuot_mul (X := X) (Z := pCoreOf 2 H) ((pCoreOf_le 2 H).trans hHX)

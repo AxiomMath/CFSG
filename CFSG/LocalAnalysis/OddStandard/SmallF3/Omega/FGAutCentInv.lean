@@ -73,7 +73,7 @@ theorem fg_det_of_simInOmegaStar (hQ : Q.Nondegenerate) (S : FGSplit Q)
   have hdetg : QuadraticMap.orthogonalDet Q g = 1 :=
     congrArg Prod.fst ((mem_omegaGroup_iff hQ).mp hg)
   rw [← S.det_extP b]
-  rcases toProj_eq_or_eq_piOrth hgb with h | h
+  rcases fg_toProj_eq_or hgb with h | h
   · rw [← h]
     exact hdetg
   · rw [h, map_mul, orthogonalDet_piOrth, hev.neg_one_pow, one_mul] at hdetg

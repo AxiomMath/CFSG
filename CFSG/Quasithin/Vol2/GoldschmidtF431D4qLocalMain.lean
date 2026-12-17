@@ -6,6 +6,8 @@ public import CFSG.Quasithin.Vol2.GoldschmidtF431TSStd
 public import CFSG.Quasithin.Vol2.GoldschmidtF431AGLie
 public import CFSG.LieType.BorelTits.AllModels
 public import CFSG.Quasithin.Vol2.GoldschmidtF431D4qStructAut
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -32,36 +34,11 @@ theorem le_of_map_le (ε : D ≃* C) {P Q : Subgroup D}
     (h : P.map ε.toMonoidHom ≤ Q.map ε.toMonoidHom) : P ≤ Q :=
   (Subgroup.map_le_map_iff_of_injective (f := ε.toMonoidHom) ε.injective).1 h
 
-theorem center_eq_bot_of_equiv (ε : D ≃* C) (h : Subgroup.center C = ⊥) :
-    Subgroup.center D = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  have h1 : ε x ∈ Subgroup.center C := by
-    rw [Subgroup.mem_center_iff] at hx ⊢
-    intro y
-    obtain ⟨y', rfl⟩ := ε.surjective y
-    rw [← map_mul, ← map_mul, hx y']
-  rw [h, Subgroup.mem_bot] at h1
-  exact Subgroup.mem_bot.2 (ε.injective (h1.trans (map_one ε).symm))
-
 end Generic
 
 section Index
 
 variable {D : Type} [Group D] [Finite D] (A : LieAmalgamExt D)
-
-theorem not_two_dvd_index_iK (hgen : (MulAut.conj : D →* MulAut D).range ≤ A.K)
-    (hcen : Subgroup.center D = ⊥) (hodd : Odd (Nat.card ↥A.K / Nat.card D)) :
-    ¬ 2 ∣ (iK A hgen).range.index := by
-  have h := Subgroup.card_mul_index (iK A hgen).range
-  have hr : Nat.card (iK A hgen).range = Nat.card D :=
-    (Nat.card_congr (MonoidHom.ofInjective (iK_injective A hgen hcen)).toEquiv).symm
-  rw [hr] at h
-  have hpos : 0 < Nat.card D := Nat.card_pos
-  have e : (iK A hgen).range.index = Nat.card ↥A.K / Nat.card D := by
-    rw [← h, Nat.mul_div_cancel_left _ hpos]
-  rw [e]
-  exact hodd.not_two_dvd_nat
 
 end Index
 
@@ -80,20 +57,20 @@ theorem f431Local_d4q (f : ℕ) (hStd : Std3D4 f) : F431Local .trialityD4 0 f :=
   intro G _ _ hG hnab M1 M2 hyps D _ hD E hodd
   obtain ⟨-, hX⟩ := chevalley_of_lieModel hD (by decide)
   obtain ⟨K, hF, hFin, σ, hf, hK, hσ, ε, hU, hP⟩ := exists_std_iso hX E
-  have : CharP K 2 := charP_two_of_card hK
+  have : CharP K 2 := charP_two_of_card_d4 hK
   have : Finite (ModGL TwistTag.D4.tag K) := finite_modGL
   have : Finite D := Finite.of_injective ε ε.injective
   obtain ⟨V, L, Zd, Qd, Xd, Yd, v, nr, na, q, n, S1, S2, S3⟩ := hStd K σ hK hσ
   have hS := CFSG.Quasithin.H13.F431.D4q.Hex.d4_yamStd σ hf hK hσ
-  have hcen : Subgroup.center D = ⊥ := center_eq_bot_of_equiv ε (center_eq_bot σ)
+  have hcen : Subgroup.center D = ⊥ := center_bot_of_mulEquiv ε (center_eq_bot σ)
   have hinj : Function.Injective (MulAut.conj : D →* MulAut D) := fun a b h =>
-    conj_injective_of_center hcen h
+    conj_inj_of_center_bot hcen h
   have hsup : E.P1 ⊔ E.P2 = ⊤ := by
     rcases hP with ⟨h1, h2⟩ | ⟨h1, h2⟩
     · exact sup_eq_top_of_map ε (by rw [h1, h2]; exact Pst_sup σ hf hK hσ)
     · exact sup_eq_top_of_map ε (by rw [h1, h2, sup_comm]; exact Pst_sup σ hf hK hσ)
   have hgen := E.toLieAmalgamExt.range_conj_le_K hsup
-  have hodd' := not_two_dvd_index_iK E.toLieAmalgamExt hgen hcen hodd
+  have hodd' := Un.unOdd_index_iK E.toLieAmalgamExt hgen hcen hodd
   have hBT : CFSG.LieType.BorelTits.Holds D 2 :=
     CFSG.LieType.BorelTits.holds_of_lieModel hD (by decide)
   have habove : ∀ P : Subgroup D, Subgroup.normalizer (E.TD : Set D) ≤ P → P ≠ ⊤ →

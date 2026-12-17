@@ -6,6 +6,8 @@ import CFSG.LocalAnalysis.UniquenessCase.UC6K332OuterArith
 import CFSG.HardMathSupport.Lang.UnitaryAutomorphisms.OuterFixedPSL
 import CFSG.RankThree.SteinbergR3ELinearRegularUnipotent
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafInputs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
 
 public section
 
@@ -20,9 +22,9 @@ theorem outerRow_of_lieModel_psl {n : ℕ} (hn : 3 ≤ n) {S : Type} [Group S] [
   have hcl := h.statedClassicalModel (by decide)
   obtain ⟨K, _, _, hK, ⟨e⟩⟩ := hcl.2
   have hZ : Subgroup.center S = ⊥ :=
-    center_eq_bot_of_mulEquiv
+    center_bot_of_mulEquiv
       (e.trans (CFSG.HardMathSupport.Lang.UnitaryAutomorphisms.statedProjSLEquiv n K))
-      (CFSG.RankThree.RegularUnipotent.center_projectiveSL_eq_bot hn)
+      (SeitzReduction.LinearPilot.center_projectiveSL_eq_bot' hn)
   have hcard := CFSG.GH74.Generic.S1.kl5_card_mul_gcd_psl (by omega : 2 ≤ n) hcl
   exact outerRow_of_bound CFSG.HardMathSupport.Lang.UnitaryAutomorphisms.outerFixedOrderBoundAt_PSL
     (by decide) (by decide) (by decide) hcl.1 h hZ hD

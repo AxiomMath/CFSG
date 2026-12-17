@@ -2,6 +2,7 @@ module
 
 public import Certificates.Kernel.Co3Cent.CaseABound
 public import Certificates.Kernel.Co3Cent.CaseBCent
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -106,7 +107,7 @@ theorem TA_cent : ∀ t ∈ TA, (∀ r ∈ RA, r * t = t * r) → t = 1 := by
   rw [htt] at hpr
   by_cases hpid : p = pidn 276 9
   · rw [hpid] at hpr
-    exact CFSG.KC.OrbRow.prep_unique hpr prep_one
+    exact Suz27216.suzPrep_eq hpr prep_one
   · exfalso
     have hf := ncAllK_sound taFacts.2.2 p hp hpid
     have hall : allN 5 (fun j => commOK 276 9 (mask 9) p (RGp j)) = true :=
@@ -129,7 +130,7 @@ theorem not_centR {cp : ℕ} (hp : permB 276 9 cp = true)
   have hall : allN 5 (fun j => commOK 276 9 (mask 9) cp (RGp j)) = true :=
     allN_iff.2 fun j hj => (commOK_iff (prep_pv hp) (prepRG hj)).2 (hcon j hj)
   have hall' : allN 5 (fun j => commOK 276 9 511 cp (RGp j)) = true := hall
-  rw [false_of_not h] at hall'
+  rw [Bool.eq_false_of_not_eq_true' h] at hall'
   exact absurd hall' (by decide)
 
 theorem cent_dvd :
@@ -140,7 +141,7 @@ theorem cent_dvd :
     rw [mem_subgroupOf] at hn ⊢
     exact RA_norm g g.2 n hn⟩
   set N : Subgroup CA := centralizer (R' : Set CA)
-  have hNn : N.Normal := centralizer_normal R'
+  have hNn : N.Normal := CFSG.normal_centralizer_of_normal R'
   set T' : Subgroup CA := TA.subgroupOf CA
   have hT' : Nat.card T' = 2 ^ 5 := by
     rw [← (by norm_num : (32 : ℕ) = 2 ^ 5), ← card_TA]
@@ -170,19 +171,19 @@ theorem zMul_cases {a b : ℕ} {g h : Equiv.Perm (Fin 276)} (ha : PRep 276 9 a g
   split_ifs at hz with h1 h2
   · left
     have hb' : PRep 276 9 a h := by rw [Nat.eq_of_beq_eq_true h1]; exact hb
-    exact CFSG.KC.OrbRow.prep_unique ha hb'
+    exact Suz27216.suzPrep_eq ha hb'
   · right
     left
     have hb' : PRep 276 9 a (xA * h) := by
       rw [Nat.eq_of_beq_eq_true h2]
       exact prep_pcomp (by norm_num) prepXA hb
-    exact CFSG.KC.OrbRow.prep_unique ha hb'
+    exact Suz27216.suzPrep_eq ha hb'
   · right
     right
     have hb' : PRep 276 9 a (xA * (xA * h)) := by
       rw [Nat.eq_of_beq_eq_true hz]
       exact prep_pcomp (by norm_num) prepXA (prep_pcomp (by norm_num) prepXA hb)
-    exact CFSG.KC.OrbRow.prep_unique ha hb'
+    exact Suz27216.suzPrep_eq ha hb'
 
 theorem comm_R :
     ∀ a ∈ RA, ∀ b ∈ RA, a * b * a⁻¹ * b⁻¹ ∈ zpowers xA := by

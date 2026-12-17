@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma118R
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Perm.Support
 
 public section
 
@@ -14,14 +17,6 @@ open CFSG.Open MulAction Subgroup
 
 variable {α : Type} [Fintype α] [DecidableEq α]
 
-theorem mul_le_pow_of_two_le {p : ℕ} (hp : 2 ≤ p) (j : ℕ) : p * j ≤ p ^ j := by
-  cases j with
-  | zero => simp
-  | succ i =>
-    have h1 : i < p ^ i := Nat.lt_pow_self (by omega)
-    rw [pow_succ, mul_comm (p ^ i) p]
-    exact Nat.mul_le_mul_left p h1
-
 theorem mul_add_le_pow_of_three_le {p : ℕ} (hp : 3 ≤ p) {j : ℕ} (hj : 2 ≤ j) :
     p * j + p ≤ p ^ j := by
   induction j, hj using Nat.le_induction with
@@ -32,7 +27,7 @@ theorem mul_add_le_pow_of_three_le {p : ℕ} (hp : 3 ≤ p) {j : ℕ} (hj : 2 �
     have h3 : (p * i + p) * 3 ≤ (p * i + p) * p := Nat.mul_le_mul_left _ hp
     nlinarith
 
-def IsPCycle (p : ℕ) (g : Perm α) : Prop := g.IsCycle ∧ g.support.card = p
+def IsPCycle (p : ℕ) (g : Perm α) : Prop := g.IsCycle ∧ g.supportFinset.card = p
 
 section Orbits
 
@@ -147,7 +142,7 @@ theorem card_le_pow_div {E : Subgroup (Perm α)} (hE : IsElemAbelian p E) :
 end Bound
 
 theorem isCycle_of_pow_eq_one {p : ℕ} [hp : Fact p.Prime] {x : Perm α} (hx : x ^ p = 1)
-    (hcard : x.support.card = p) : x.IsCycle := by
+    (hcard : x.supportFinset.card = p) : x.IsCycle := by
   have h1 := Equiv.Perm.cycleType_of_pow_prime_eq_one hx
   have h2 := Equiv.Perm.sum_cycleType x
   rw [h1, Multiset.sum_replicate, smul_eq_mul, hcard] at h2
@@ -280,16 +275,16 @@ theorem exists_pcycles {p : ℕ} [hp : Fact p.Prime] (hp3 : 3 ≤ p) {E : Subgro
         rw [← h] at hy
         exact hy (mem_orbSet_mk y)
       exact hfixit _ hne y (mem_orbSet_mk y)
-    have hsupp : ((g0 : Perm α).support : Set α) = orbSet E ω := by
+    have hsupp : ((g0 : Perm α).supportFinset : Set α) = orbSet E ω := by
       ext y
-      rw [Finset.mem_coe, Equiv.Perm.mem_support]
+      rw [Finset.mem_coe, Equiv.Perm.mem_supportFinset_iff]
       constructor
       · intro hy
         by_contra hny
         exact hy (hout y hny)
       · intro hy
         exact hmoves y hy
-    have hcardsupp : (g0 : Perm α).support.card = p := by
+    have hcardsupp : (g0 : Perm α).supportFinset.card = p := by
       rw [← Set.ncard_coe_finset, hsupp, ← Nat.card_coe_set_eq, ← orbStab_index, hJ ω, hω, pow_one]
     have hpow : (g0 : Perm α) ^ p = 1 := hE.2 _ g0.2
     refine ⟨(g0 : Perm α), g0.2, ⟨isCycle_of_pow_eq_one hpow hcardsupp, hcardsupp⟩, ?_, ?_⟩
@@ -358,19 +353,19 @@ theorem closure_pcycles {p : ℕ} [_hp : Fact p.Prime] {k : ℕ} {x : Fin k → 
     intro i
     rw [Subgroup.disjoint_def]
     intro g hg hg'
-    set F : Subgroup (Perm α) := fixingSubgroup (Perm α) (((x i).support : Set α))
+    set F : Subgroup (Perm α) := fixingSubgroup (Perm α) (((x i).supportFinset : Set α))
       with hF
     have hle : (⨆ (j) (_ : j ≠ i), Subgroup.zpowers (x j)) ≤ F := by
       refine iSup₂_le fun j hj => Subgroup.zpowers_le.2 ?_
       rw [hF, mem_fixingSubgroup_iff]
       intro y hy
-      rw [Finset.mem_coe, Equiv.Perm.mem_support] at hy
+      rw [Finset.mem_coe, Equiv.Perm.mem_supportFinset_iff] at hy
       exact (hdisj i j (Ne.symm hj) y).resolve_left hy
     have hgF : g ∈ F := hle hg'
     obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hg
     ext y
     rw [Equiv.Perm.one_apply]
-    by_cases hy : y ∈ (x i).support
+    by_cases hy : y ∈ (x i).supportFinset
     · have := (mem_fixingSubgroup_iff _).1 hgF y (by simpa using hy)
       exact this
     · have hy' : (x i) y = y := by simpa using hy
@@ -414,8 +409,8 @@ theorem isPCycle_subtypePerm {p : ℕ} {β : Type} [Fintype β] [DecidableEq β]
       rw [← Equiv.Perm.cycleType_ofSubtype, hof]
       exact Equiv.Perm.card_cycleType_eq_one.2 hf.1
     exact Equiv.Perm.card_cycleType_eq_one.1 hct
-  · have hs : (subtypePerm f h1).support.card = f.support.card := by
-      rw [← Finset.card_map (Function.Embedding.subtype q), ← Equiv.Perm.support_ofSubtype, hof]
+  · have hs : (subtypePerm f h1).supportFinset.card = f.supportFinset.card := by
+      rw [← Finset.card_map (Function.Embedding.subtype q), ← Equiv.Perm.supportFinset_ofSubtype, hof]
     exact hs.trans hf.2
 
 theorem conj_pcycles_aux {p : ℕ} [_hp : Fact p.Prime] (k : ℕ) :
@@ -433,11 +428,11 @@ theorem conj_pcycles_aux {p : ℕ} [_hp : Fact p.Prime] (k : ℕ) :
     classical
     obtain ⟨τ, hτ⟩ := isConj_iff.1
       ((hx 0).1.isConj (hc 0).1 ((hx 0).2.trans (hc 0).2.symm))
-    set T : Finset β := (c 0).support with hT
+    set T : Finset β := (c 0).supportFinset with hT
     let x' : Fin k → Perm β := fun i => τ * x i.succ * τ⁻¹
     have hfixT : ∀ i : Fin k, ∀ a, a ∈ T → x' i a = a := by
       intro i a ha
-      have hca : c 0 a ≠ a := Equiv.Perm.mem_support.1 ha
+      have hca : c 0 a ≠ a := Equiv.Perm.mem_supportFinset_iff.1 ha
       have hs : x 0 (τ⁻¹ a) ≠ τ⁻¹ a := by
         intro h
         apply hca
@@ -452,7 +447,7 @@ theorem conj_pcycles_aux {p : ℕ} [_hp : Fact p.Prime] (k : ℕ) :
       simp
     have hfixTc : ∀ i : Fin k, ∀ a, a ∈ T → c i.succ a = a := by
       intro i a ha
-      have hca : c 0 a ≠ a := Equiv.Perm.mem_support.1 ha
+      have hca : c 0 a ≠ a := Equiv.Perm.mem_supportFinset_iff.1 ha
       exact (hcd 0 i.succ (Fin.succ_ne_zero i).symm a).resolve_left hca
     have hcomp : ∀ i : Fin k, ∀ a, a ∉ T → x' i a ∉ T := by
       intro i a ha hmem
@@ -483,7 +478,7 @@ theorem conj_pcycles_aux {p : ℕ} [_hp : Fact p.Prime] (k : ℕ) :
       · intro h
         exact hcompc i a h
     have hx'cyc : ∀ i : Fin k, IsPCycle p (x' i) := fun i =>
-      ⟨(hx i.succ).1.conj, by rw [Equiv.Perm.support_conj, Finset.card_map, (hx i.succ).2]⟩
+      ⟨(hx i.succ).1.conj, by rw [Equiv.Perm.supportFinset_conj, Finset.card_map, (hx i.succ).2]⟩
     have hx'd : ∀ i j : Fin k, i ≠ j → Equiv.Perm.Disjoint (x' i) (x' j) := by
       intro i j hij a
       rcases hxd i.succ j.succ (fun h => hij (Fin.succ_injective _ h)) (τ⁻¹ a) with h | h
@@ -537,14 +532,14 @@ theorem conj_pcycles_aux {p : ℕ} [_hp : Fact p.Prime] (k : ℕ) :
       ext a
       simp only [Equiv.Perm.mul_apply]
       by_cases ha : a ∈ T
-      · have hmem : c 0 a ∈ T := Equiv.Perm.apply_mem_support.2 ha
+      · have hmem : c 0 a ∈ T := Equiv.Perm.apply_mem_supportFinset.2 ha
         rw [hσT _ hmem, hσT a ha]
       · have hca : c 0 a = a := by
           by_contra hne
-          exact ha (Equiv.Perm.mem_support.2 hne)
+          exact ha (Equiv.Perm.mem_supportFinset_iff.2 hne)
         have hcfix : c 0 (σ a) = σ a := by
           by_contra hne
-          exact hσout a ha (Equiv.Perm.mem_support.2 hne)
+          exact hσout a ha (Equiv.Perm.mem_supportFinset_iff.2 hne)
         rw [hca, hcfix]
     refine ⟨σ * τ, ?_⟩
     intro i
@@ -667,15 +662,15 @@ variable [hp : Fact p.Prime]
 
 theorem addBlock_isPCycle [NeZero p] (i : Fin k) : IsPCycle p (addBlock (p := p) (r := r) i 1) := by
   have h10 : (1 : ZMod p) ≠ 0 := one_ne_zero
-  have hsupp : (addBlock (p := p) (r := r) i 1).support = Finset.univ.image
+  have hsupp : (addBlock (p := p) (r := r) i 1).supportFinset = Finset.univ.image
       (fun t : ZMod p => (Sum.inl (i, t) : (Fin k × ZMod p) ⊕ Fin r)) := by
     ext z
     rcases z with ⟨j, t⟩ | u
     · by_cases h : j = i
       · subst h
-        simp [Equiv.Perm.mem_support, addBlock_apply, addFun, h10]
-      · simp [Equiv.Perm.mem_support, addBlock_apply, addFun, h, Ne.symm h]
-    · simp [Equiv.Perm.mem_support, addBlock_apply, addFun]
+        simp [Equiv.Perm.mem_supportFinset_iff, addBlock_apply, addFun, h10]
+      · simp [Equiv.Perm.mem_supportFinset_iff, addBlock_apply, addFun, h, Ne.symm h]
+    · simp [Equiv.Perm.mem_supportFinset_iff, addBlock_apply, addFun]
   refine ⟨⟨Sum.inl (i, 0), ?_, ?_⟩, ?_⟩
   · simp [addBlock_apply, addFun, h10]
   · rintro (⟨j, t⟩ | u) hy
@@ -730,7 +725,7 @@ theorem mulBlock_isCycle [NeZero p] (i : Fin k) (a : ZMod p) (ha : a ≠ 0) (ha1
     · exact absurd (mulBlock_apply_inr i a ha u) hy
 
 theorem mulBlock_support_card [NeZero p] (i : Fin k) (a : ZMod p) (ha : a ≠ 0) (ha1 : a ≠ 1) :
-    (mulBlock (p := p) (r := r) i a ha).support.card = p - 1 := by
+    (mulBlock (p := p) (r := r) i a ha).supportFinset.card = p - 1 := by
   have key : ∀ t : ZMod p, a * t = t ↔ t = 0 := by
     intro t
     constructor
@@ -741,15 +736,15 @@ theorem mulBlock_support_card [NeZero p] (i : Fin k) (a : ZMod p) (ha : a ≠ 0)
       · exact h1
     · rintro rfl
       simp
-  have hsupp : (mulBlock (p := p) (r := r) i a ha).support = (Finset.univ.erase (0 : ZMod p)).image
+  have hsupp : (mulBlock (p := p) (r := r) i a ha).supportFinset = (Finset.univ.erase (0 : ZMod p)).image
       (fun t : ZMod p => (Sum.inl (i, t) : (Fin k × ZMod p) ⊕ Fin r)) := by
     ext z
     rcases z with ⟨j, t⟩ | u
     · by_cases h : j = i
       · subst h
-        simp [Equiv.Perm.mem_support, mulBlock_apply_inl, key]
-      · simp [Equiv.Perm.mem_support, mulBlock_apply_inl, h, Ne.symm h]
-    · simp [Equiv.Perm.mem_support, mulBlock_apply_inr]
+        simp [Equiv.Perm.mem_supportFinset_iff, mulBlock_apply_inl, key]
+      · simp [Equiv.Perm.mem_supportFinset_iff, mulBlock_apply_inl, h, Ne.symm h]
+    · simp [Equiv.Perm.mem_supportFinset_iff, mulBlock_apply_inr]
   rw [hsupp, Finset.card_image_of_injective _ (fun t t' h => by simpa using h),
     Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ, ZMod.card]
 
@@ -851,25 +846,6 @@ theorem permCongr_disjoint (ψ : β ≃ α) {f g : Perm β} (h : Equiv.Perm.Disj
   rcases h (ψ.symm x) with h1 | h1
   · exact Or.inl (by rw [Equiv.permCongr_apply, h1, Equiv.apply_symm_apply])
   · exact Or.inr (by rw [Equiv.permCongr_apply, h1, Equiv.apply_symm_apply])
-
-theorem permCongr_support_card (ψ : β ≃ α) (σ : Perm β) :
-    (ψ.permCongr σ).support.card = σ.support.card := by
-  have h : (ψ.permCongr σ).support = σ.support.map ψ.toEmbedding := by
-    ext z
-    rw [Equiv.Perm.mem_support, Finset.mem_map]
-    constructor
-    · intro hz
-      refine ⟨ψ.symm z, ?_, by simp⟩
-      rw [Equiv.Perm.mem_support]
-      intro h
-      apply hz
-      rw [Equiv.permCongr_apply, h, Equiv.apply_symm_apply]
-    · rintro ⟨w, hw, rfl⟩
-      rw [Equiv.Perm.mem_support] at hw
-      show (ψ.permCongr σ) (ψ w) ≠ ψ w
-      rw [Equiv.permCongr_apply, Equiv.symm_apply_apply]
-      exact fun h => hw (ψ.injective h)
-  rw [h, Finset.card_map]
 
 end Transport
 
@@ -1018,31 +994,11 @@ section Core2
 
 variable {α : Type} [Fintype α] [DecidableEq α]
 
-theorem isElemAbelian_map {G H : Type} [Group G] [Group H] {p : ℕ} {E : Subgroup G}
-    (f : G →* H) (_hf : Function.Injective f) (hE : IsElemAbelian p E) :
-    IsElemAbelian p (E.map f) := by
-  refine ⟨IsMulCommutative.of_comm ?_, ?_⟩
-  · rintro a b
-    obtain ⟨x, hx, hxa⟩ := Subgroup.mem_map.1 a.2
-    obtain ⟨y, hy, hyb⟩ := Subgroup.mem_map.1 b.2
-    apply Subtype.ext
-    have hcomm : x * y = y * x := congrArg Subtype.val (hE.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
-    show (a : H) * (b : H) = (b : H) * (a : H)
-    rw [← hxa, ← hyb, ← map_mul, ← map_mul, hcomm]
-  · rintro _ hx
-    obtain ⟨x, hx', rfl⟩ := Subgroup.mem_map.1 hx
-    rw [← map_pow, hE.2 x hx', map_one]
-
 theorem conj_symm_mem {G : Type} [Group G] {σ : G} {E : Subgroup G}
     (h : E.map (MulAut.conj σ).toMonoidHom = E) {z : G} (hz : z ∈ E) : σ⁻¹ * z * σ ∈ E := by
   have hz' : z ∈ E.map (MulAut.conj σ).toMonoidHom := by rw [h]; exact hz
   rw [Subgroup.mem_map_equiv] at hz'
   simpa [MulAut.conj_symm_apply] using hz'
-
-theorem mem_map_conj_iff {G : Type} [Group G] (σ : G) (E : Subgroup G) (y : G) :
-    y ∈ E.map (MulAut.conj σ).toMonoidHom ↔ σ⁻¹ * y * σ ∈ E := by
-  rw [Subgroup.mem_map_equiv]
-  simp [MulAut.conj_symm_apply]
 
 theorem standard_product_cycleType {p k : ℕ} [_hp : Fact p.Prime] {c : Fin k → Perm α}
     (hc : ∀ i, IsPCycle p (c i)) (hcd : ∀ i j, i ≠ j → Equiv.Perm.Disjoint (c i) (c j))
@@ -1107,7 +1063,7 @@ theorem core_conj {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2) {E₁ E₂ : Sub
     refine ⟨σ₂⁻¹ * σ₁, ?_, ?_⟩
     · rw [mem_alternatingGroup, map_mul, map_inv, hσ₁, hσ₂, inv_one, mul_one]
     · ext y
-      rw [mem_map_conj_iff, hch₁, hch₂]
+      rw [mem_conj_map_iff, hch₁, hch₂]
       have key : σ₁ * ((σ₂⁻¹ * σ₁)⁻¹ * y * (σ₂⁻¹ * σ₁)) * σ₁⁻¹ = σ₂ * y * σ₂⁻¹ := by group
       rw [key]
 
@@ -1123,7 +1079,7 @@ theorem core_order {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2) {y : Perm α}
       Nat.card E = p ^ (Fintype.card α / p) ∧ y ∈ E := by
   have hyt := Equiv.Perm.cycleType_of_pow_prime_eq_one hyp
   have hsum := Equiv.Perm.sum_cycleType y
-  have hsupp : y.support.card ≤ Fintype.card α := Finset.card_le_univ _
+  have hsupp : y.supportFinset.card ≤ Fintype.card α := Finset.card_le_univ _
   set m := Multiset.card y.cycleType with hm
   have hmp : m * p ≤ Fintype.card α := by
     rw [hyt, Multiset.sum_replicate, smul_eq_mul] at hsum
@@ -1179,26 +1135,12 @@ theorem core_order {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2) {y : Perm α}
     · exact isElemAbelian_map (MulAut.conj σ).toMonoidHom (fun x x' hxx' => (MulAut.conj σ).injective hxx') h2
     · rw [Subgroup.card_map_of_injective (fun x x' hxx' => (MulAut.conj σ).injective hxx')]
       exact h1.trans (by rfl)
-    · rw [mem_map_conj_iff]
+    · rw [mem_conj_map_iff]
       exact hσy
 
 end Core4
 
 section Transport2
-
-theorem isElemAbelian_subgroupOf {X : Type} [Group X] {p : ℕ} {K E : Subgroup X}
-    (hE : IsElemAbelian p E) : IsElemAbelian p (E.subgroupOf K) := by
-  refine ⟨IsMulCommutative.of_comm ?_, ?_⟩
-  · rintro ⟨a, ha⟩ ⟨b, hb⟩
-    apply Subtype.ext
-    apply Subtype.ext
-    have ha' : (a : X) ∈ E := Subgroup.mem_subgroupOf.1 ha
-    have hb' : (b : X) ∈ E := Subgroup.mem_subgroupOf.1 hb
-    have hc := congrArg Subtype.val (hE.1.is_comm.comm ⟨(a : X), ha'⟩ ⟨(b : X), hb'⟩)
-    exact hc
-  · rintro ⟨a, ha⟩ hx
-    apply Subtype.ext
-    exact hE.2 _ (Subgroup.mem_subgroupOf.1 hx)
 
 theorem isElemAbelian_of_map_injective {G H : Type} [Group G] [Group H] {p : ℕ} {F : Subgroup G}
     {f : G →* H} (hf : Function.Injective f) (h : IsElemAbelian p (F.map f)) :
@@ -1251,17 +1193,11 @@ end Transport2
 
 section KFinal
 
-theorem map_conj_comm {G H : Type} [Group G] [Group H] (f : G →* H) (g : G) (F : Subgroup G) :
-    (F.map (MulAut.conj g).toMonoidHom).map f = (F.map f).map (MulAut.conj (f g)).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  exact MonoidHom.ext fun x => by simp [MulAut.conj_apply, map_mul, map_inv]
-
 theorem transport_card_le {X : Type} [Group X] {n p : ℕ} [Fact p.Prime] (K : Subgroup X)
     (e : K ≃* alternatingGroup (Fin n)) {E : Subgroup X} (hEK : E ≤ K) (hE : IsElemAbelian p E) :
     IsElemAbelian p ((E.subgroupOf K).map (toPerm K e)) ∧
       Nat.card ((E.subgroupOf K).map (toPerm K e)) = Nat.card E := by
-  refine ⟨isElemAbelian_map _ (toPerm_injective K e) (isElemAbelian_subgroupOf hE), ?_⟩
+  refine ⟨isElemAbelian_map _ (toPerm_injective K e) (RankThreeUC.S15.L34Config.toAConfig_aux_elemAbelian hE), ?_⟩
   rw [Subgroup.card_map_of_injective (toPerm_injective K e)]
   exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEK).toEquiv
 
@@ -1322,14 +1258,14 @@ theorem Input10_5AltMax_holds : Lemma118R.Input10_5AltMax := by
       rw [AltInputs.toPerm_apply, hg', MulEquiv.apply_symm_apply]
     have hconj : E₂.subgroupOf K = (E₁.subgroupOf K).map (MulAut.conj g').toMonoidHom := by
       apply Subgroup.map_injective (AltInputs.toPerm_injective K e)
-      rw [AltInputs.map_conj_comm, hφg']
+      rw [k330c_map_conj_map, hφg']
       exact hEq
     refine ⟨(g' : X), g'.2, ?_⟩
     have hE₂eq : (E₂.subgroupOf K).map K.subtype = E₂ := by
       rw [Subgroup.subgroupOf_map_subtype, inf_eq_left.2 hE₂K]
     have hE₁eq : (E₁.subgroupOf K).map K.subtype = E₁ := by
       rw [Subgroup.subgroupOf_map_subtype, inf_eq_left.2 hE₁K]
-    rw [← hE₂eq, hconj, AltInputs.map_conj_comm, hE₁eq]
+    rw [← hE₂eq, hconj, k330c_map_conj_map, hE₁eq]
     rfl
   · intro y hy hyp
     have hyK : (⟨y, hy⟩ : K) ^ p = 1 := Subtype.ext (by simpa using hyp)

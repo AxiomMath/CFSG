@@ -17,50 +17,6 @@ open scoped commutatorElement
 
 section Quasisimple
 
-theorem mem_center_of_commutators_mem_center {K : Type*} [Group K]
-    (hK : CFSG.Open.IsQuasisimple K) {r : K}
-    (hr : ∀ y : K, r * y * r⁻¹ * y⁻¹ ∈ Subgroup.center K) : r ∈ Subgroup.center K := by
-  obtain ⟨hcomm, hsimple⟩ := hK
-  have hC : Subgroup.center (K ⧸ Subgroup.center K) = ⊥ := by
-    rcases hsimple.eq_bot_or_eq_top_of_normal (Subgroup.center (K ⧸ Subgroup.center K))
-      with h | h
-    · exact h
-    · exfalso
-      have hle : commutator K ≤ Subgroup.center K := by
-        rw [commutator_def]
-        refine Subgroup.commutator_le.mpr fun a _ b _ => ?_
-        have hb : (b : K ⧸ Subgroup.center K) ∈ Subgroup.center (K ⧸ Subgroup.center K) := by
-          rw [h]; trivial
-        have h1 := Subgroup.mem_center_iff.mp hb (a : K ⧸ Subgroup.center K)
-        rw [← QuotientGroup.eq_one_iff]
-        have h3 : ((⁅a, b⁆ : K) : K ⧸ Subgroup.center K) =
-            ⁅(a : K ⧸ Subgroup.center K), (b : K ⧸ Subgroup.center K)⁆ := by
-          simp [commutatorElement_def]
-        rw [h3, commutatorElement_eq_one_iff_mul_comm]
-        exact h1
-      rw [hcomm] at hle
-      have htop : Subgroup.center K = ⊤ := top_le_iff.mp hle
-      have hsub : Subsingleton (K ⧸ Subgroup.center K) := by
-        refine ⟨fun a b => ?_⟩
-        obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective a
-        obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective b
-        rw [QuotientGroup.eq, htop]
-        trivial
-      exact not_subsingleton _ hsub
-  have hmem : (r : K ⧸ Subgroup.center K) ∈ Subgroup.center (K ⧸ Subgroup.center K) := by
-    rw [Subgroup.mem_center_iff]
-    intro y'
-    obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective y'
-    have h2 : ((⁅r, y⁆ : K) : K ⧸ Subgroup.center K) = 1 :=
-      (QuotientGroup.eq_one_iff _).mpr (hr y)
-    have h3 : ((⁅r, y⁆ : K) : K ⧸ Subgroup.center K) =
-        ⁅(r : K ⧸ Subgroup.center K), (y : K ⧸ Subgroup.center K)⁆ := by
-      simp [commutatorElement_def]
-    rw [h3, commutatorElement_eq_one_iff_mul_comm] at h2
-    exact h2.symm
-  rw [hC] at hmem
-  exact (QuotientGroup.eq_one_iff r).mp hmem
-
 end Quasisimple
 
 section RankOne
@@ -110,7 +66,7 @@ theorem mem_torus_of_mem_center_of_mem_rankOne
       have hy : n i * (h * (v * x * v⁻¹) * h⁻¹) * (n i)⁻¹ ∈
           D.rootGroup (-Pi.single i 1) := by
         have := hct.conj_mem i _ hα _ hx'
-        rwa [weylAction_simple, reflection_single_self (D.isFiniteType.apply_self i)] at this
+        rwa [weylAction_simple, reflection_single_self (D.isFiniteType.isGeneralizedCartan.diag i)] at this
       have key : n i * (h * (v * x * v⁻¹) * h⁻¹) * (n i)⁻¹ = u⁻¹ * x * u := by
         have h1 : u * (n i * (h * (v * x * v⁻¹) * h⁻¹) * (n i)⁻¹) * u⁻¹ = x := by
           calc u * (n i * (h * (v * x * v⁻¹) * h⁻¹) * (n i)⁻¹) * u⁻¹ = r * x * r⁻¹ := by

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Co3Std.CentT.KDCatReduce
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Co3Std.CentT.KDCatCo3
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.NoFixedDoubleCover
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotCatEvenOuter
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -29,15 +30,6 @@ theorem rows_sp62 (s : TauCeti.SporadicName) (hd : 1451520 ∣ AGLEmbedding.spor
     | exact absurd hd (by simp only [AGLEmbedding.sporOrd]; decide)
     | (simp only [SporadicInnerRow, SporadicOuterRow]; decide)
 
-theorem center_eq_bot_of_simple_nonab {X : Type} [Group X] [IsSimpleGroup X]
-    (hna : ∃ a b : X, a * b ≠ b * a) : center X = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center X) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hna
-    have : a ∈ center X := by rw [h]; exact Subgroup.mem_top a
-    exact hab ((Subgroup.mem_center_iff.1 this b).symm)
-
 
 theorem kd_arms {S : Type} [Group S] [Finite S] [IsSimpleGroup S] (I : ArmInputs)
     (hEven : CatSp2mEvenOuterExact 3) (hna : ∃ a b : S, a * b ≠ b * a) (hcat : Catalog S)
@@ -52,7 +44,7 @@ theorem kd_arms {S : Type} [Group S] [Finite S] [IsSimpleGroup S] (I : ArmInputs
   have : Group.IsPerfect ↥D' := hD.1.1
   have hnaD : ∃ a b : ↥D', a * b ≠ b * a :=
     exists_noncomm_of_perfect_simple Group.IsPerfect.commutator_eq_top
-  have hZ : center ↥D' = ⊥ := center_eq_bot_of_simple_nonab hnaD
+  have hZ : center ↥D' = ⊥ := center_eq_bot_of_nonabelian hnaD
   have hcardDbar : Nat.card ↥Dbar = 1451520 := CFSG.EvenSmallLie.SympSix.card_of_lieModel hDm
   have hcardD : Nat.card ↥D' = 1451520 := (Nat.card_congr e.toEquiv).trans hcardDbar
   have hcardQ : Nat.card (↥D' ⧸ center ↥D') = 1451520 := by
@@ -69,7 +61,7 @@ theorem kd_arms {S : Type} [Group S] [Finite S] [IsSimpleGroup S] (I : ArmInputs
     · obtain ⟨-, h1, h2⟩ := I.order _ τ' n' p f' hadm' hY
       rw [hcardQ] at h1 h2
       exact absurd ⟨τ', n', p, f', hp, hp2, hadm', h1, h2⟩ not_oddLieOrder_Sp62
-    · have h504 := card_eq_504_of_lieModel_psl28 I.order hL8
+    · have h504 := ComponentClassification.GSThmB.X10Rec.card_psl_two_eight I.order hL8
       omega
   ·
     obtain ⟨hov, -⟩ := hEven S ‹IsSimpleGroup S› hna heven σ hσ hout 1 D' hD hDm'

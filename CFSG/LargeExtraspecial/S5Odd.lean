@@ -73,7 +73,7 @@ theorem eq_one_of_pow_eq_one_of_commute (H : S4.Hyp4 S g) {x : S.O} {m : ℕ} (h
     rw [he, ← Subgroup.coe_pow, hxm]
     rfl
   have hw' : e w - w = S.cl (g * S.z * g⁻¹) := by simpa [hf] using hw
-  exact S4.cl_conj_z_ne_zero S H.conj_mem H.conj_ne
+  exact Setting.cl_conj_z_ne_zero S H.conj_mem H.conj_ne
     (eq_zero_of_apply_eq_of_sub_eq hm hpow hfix hw')
 
 theorem eq_one_of_mem_of_commute (H : S4.Hyp4 S g) {F : Subgroup S.O}

@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Fi.Variant3TailGen
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Fi.Variant3TailFi23
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Fi.Even
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -31,7 +34,7 @@ theorem fi23TailMax_of_hyp12 (hyp12 : Hyp12Fi) (hmult : OddMultTrivial .Fi23) :
   have huK : u ∈ K := by
     rw [hKeq]
     exact ⟨huL, Subgroup.mem_centralizer_singleton_iff.2 rfl⟩
-  have hLN : L ≤ N := le_of_isPerfect_of_index_le_two hidx hcov.1.1
+  have hLN : L ≤ N := le_of_perfect_of_index_le_two hidx hcov.1.1
   have hKN : K ≤ N := hKL.trans hLN
   have hC := fun {y : H} (hy : y ∈ centralizer (K : Set H)) =>
     exists_mul_of_mem_centralizer hglob.hyp35 hKL hu2 huK hKu hinn hZ hmax hstar hy

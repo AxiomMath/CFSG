@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.RouteD.GapsEnd4Aux
 public import CFSG.ClassicalInvolution.Generic.CoreAssemblyBase
 public import CFSG.ClassicalInvolution.RouteD.NonClassicalLocal
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -12,14 +13,6 @@ open CFSG.Open CFSG.ClassicalInvolution.Generic CFSG.ClassicalInvolution.Generic
   CFSG.Assembly.LowTwoRank CFSG.ClassicalInvolution.RouteD.Gaps
 
 variable {p f : ℕ} [Fact p.Prime] {G : Type} [Group G]
-
-theorem commutes_join_of_commutes {A B C : Subgroup G} (hB : Commutes A B) (hC : Commutes A C) :
-    Commutes A (B ⊔ C) := by
-  intro a ha y hy
-  have hle : B ⊔ C ≤ Subgroup.centralizer ({a} : Set G) := sup_le
-    (fun b hb => Subgroup.mem_centralizer_singleton_iff.mpr (hB a ha b hb).symm)
-    (fun c hc => Subgroup.mem_centralizer_singleton_iff.mpr (hC a ha c hc).symm)
-  exact (Subgroup.mem_centralizer_singleton_iff.mp (hle hy)).symm
 
 @[expose] def commNbhd (Ω : Set (Subgroup G)) (a : Subgroup G) : Set (Subgroup G) :=
   {L | L ∈ Ω ∧ Commutes a L}
@@ -54,7 +47,7 @@ theorem commNbhd_eq (h2 : (2 : GaloisField p f) ≠ 0) (hΩ : InClass p f Ω) (h
   ext L
   constructor
   · rintro ⟨hL, hc⟩
-    refine ⟨⟨hL, NonClassical.le_centralizer_of_commutes hc.symm hu.mem⟩, ?_⟩
+    refine ⟨⟨hL, Q3.Q3W.le_centralizer_of_commutes3 hc.symm hu.mem⟩, ?_⟩
     rintro (rfl : L = a)
     exact not_commutes_self_of_isClassicalMember hu hc
   · rintro ⟨hL, hLa⟩
@@ -159,7 +152,7 @@ theorem false_of_nbhd_subset [IsSimpleGroup G] (hnab : ∃ x y : G, x * y ≠ y 
       intro g
       have hg : g ∈ M₁ := h ▸ Subgroup.mem_top g
       exact Subgroup.mem_centralizer_singleton_iff.mp (hle j₀ hj₀M u hu.mem hg)
-    rw [center_eq_bot hnab, Subgroup.mem_bot] at hmem
+    rw [center_eq_bot_of_nonabelian hnab, Subgroup.mem_bot] at hmem
     have := hu.orderOf_eq_two
     rw [hmem, orderOf_one] at this
     omega

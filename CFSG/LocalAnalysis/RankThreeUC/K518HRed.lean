@@ -5,6 +5,7 @@ import CFSG.GroupTheory.AllPSubgroupsIsCyclicOfPRankLeOne
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K518YCover
 public import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -120,46 +121,6 @@ private theorem exists_pElement_not_mem {G : Type*} [Group G] [Finite G] {p : �
     have h4 : QuotientGroup.mk' M x = 1 := orderOf_eq_one_iff.mp (Nat.dvd_one.mp h3)
     exact hxM ((QuotientGroup.eq_one_iff x).1 h4)
 
-private theorem conj_mem_sup_centralizer {Y : Type*} [Group Y] {L : Subgroup Y} {g : Y}
-    (hg : g ∈ Subgroup.normalizer (L : Set Y)) {z : Y}
-    (hz : z ∈ L ⊔ Subgroup.centralizer (L : Set Y)) :
-    g * z * g⁻¹ ∈ L ⊔ Subgroup.centralizer (L : Set Y) := by
-  have key : L ⊔ Subgroup.centralizer (L : Set Y) ≤
-      (L ⊔ Subgroup.centralizer (L : Set Y)).comap (MulAut.conj g).toMonoidHom := by
-    refine sup_le ?_ ?_
-    · intro l hl
-      exact Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.mp hg l).mp hl)
-    · intro c hc
-      refine Subgroup.mem_sup_right ?_
-      rw [Subgroup.mem_centralizer_iff]
-      intro l hl
-      have hl' : g⁻¹ * l * g ∈ L := by
-        have h := (Subgroup.mem_normalizer_iff.mp hg (g⁻¹ * l * g)).mpr
-        have e : g * (g⁻¹ * l * g) * g⁻¹ = l := by group
-        rw [e] at h
-        exact h hl
-      have h := (Subgroup.mem_centralizer_iff.mp hc) _ hl'
-      show l * (g * c * g⁻¹) = g * c * g⁻¹ * l
-      calc l * (g * c * g⁻¹) = g * ((g⁻¹ * l * g) * c) * g⁻¹ := by group
-        _ = g * (c * (g⁻¹ * l * g)) * g⁻¹ := by rw [h]
-        _ = g * c * g⁻¹ * l := by group
-  exact key hz
-
-private theorem mem_normalizer_of_subgroupOf {Y : Type*} [Group Y] {N S : Subgroup Y}
-    (hSN : S ≤ N) {b : N}
-    (hb : b ∈ Subgroup.normalizer ((S.subgroupOf N : Subgroup N) : Set N)) :
-    (b : Y) ∈ Subgroup.normalizer (S : Set Y) := by
-  rw [Subgroup.mem_normalizer_iff] at hb ⊢
-  intro h
-  constructor
-  · intro hh
-    exact (hb ⟨h, hSN hh⟩).mp hh
-  · intro hh
-    have hhN : h ∈ N := by
-      have := N.mul_mem (N.mul_mem (N.inv_mem b.2) (hSN hh)) b.2
-      simpa [mul_assoc] using this
-    exact (hb ⟨h, hhN⟩).mpr hh
-
 theorem kFact518Out_of_crit (hC : K518Crit) :
     CFSG.LocalAnalysis.RankThreeUC.S15.KFact518Out := by
   intro Y _ _ L N S P hL hcl hnr hNL hS hP hPN p hp hp2 hpZ hpNL hrk x hxN hxp
@@ -216,7 +177,7 @@ theorem kFact518Out_of_crit (hC : K518Crit) :
         ∃ b ∈ (Subgroup.normalizer (S : Set Y)).subgroupOf N, g = a * b := by
       intro g
       obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_mem_normalizer hS₀Q hp₀ hidx g
-      exact ⟨a, ha, b, mem_normalizer_of_subgroupOf hSN hb, hab⟩
+      exact ⟨a, ha, b, GorensteinWalter.normalizer_mem_of_normalizer_subgroupOf hSN hb, hab⟩
     have hKM : (N ⊓ L).subgroupOf N ≤ M.subgroupOf N := fun z hz =>
       Subgroup.mem_sup_left (Subgroup.mem_inf.mp hz).2
     refine exists_pElement_not_mem hp hKM hdec (x := ⟨x, hxN⟩) ?_ hxM

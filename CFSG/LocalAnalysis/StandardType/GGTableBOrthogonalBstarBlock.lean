@@ -74,12 +74,6 @@ theorem mul_apply_of_row {x y : Matrix ι ι K} {a b : ι} (hab : a ≠ b) {i : 
   · simp
   · simp
 
-theorem polar_mulVec_of_mem_orthGroup {QF : QuadraticForm K (ι → K)} {x : GL ι K}
-    (hx : x ∈ LargeEvenOrthGroup ⇑QF) (v w : ι → K) :
-    QuadraticMap.polar QF ((x : Matrix ι ι K) *ᵥ v) ((x : Matrix ι ι K) *ᵥ w) =
-      QuadraticMap.polar QF v w := by
-  simp only [QuadraticMap.polar, ← Matrix.mulVec_add, isometry_of_mem_orthGroup hx]
-
 theorem mulVec_single_eq_of_col {x : Matrix ι ι K} {j : ι}
     (h : ∀ i, x i j = (1 : Matrix ι ι K) i j) : x *ᵥ Pi.single j 1 = Pi.single j 1 := by
   rw [Matrix.mulVec_single_one]
@@ -99,7 +93,7 @@ theorem fix_or_fix_of_pGroup {QF : QuadraticForm K (ι → K)} {a0 b0 a1 b1 : ι
       (x : Matrix ι ι K) i a0 = 0 ∧ (x : Matrix ι ι K) i b1 = 0)
     (hcolW' : ∀ x ∈ P, ∀ i, i ≠ b0 → i ≠ a1 →
       (x : Matrix ι ι K) i b0 = 0 ∧ (x : Matrix ι ι K) i a1 = 0)
-    (hnorm : ∀ x ∈ P, TauCeti.diagGL δ₀ * x * (TauCeti.diagGL δ₀)⁻¹ ∈ P)
+    (hnorm : ∀ x ∈ P, Matrix.GeneralLinearGroup.diagonal δ₀ * x * (Matrix.GeneralLinearGroup.diagonal δ₀)⁻¹ ∈ P)
     (hrest : ∀ x ∈ P, ∀ i, i ≠ a0 → i ≠ b0 → i ≠ a1 → i ≠ b1 →
       ∀ i', (x : Matrix ι ι K) i' i = (1 : Matrix ι ι K) i' i) :
     (∀ x ∈ P, ∀ i, i ≠ b0 → i ≠ b1 → ∀ i', (x : Matrix ι ι K) i' i = (1 : Matrix ι ι K) i' i) ∨
@@ -119,10 +113,10 @@ theorem fix_or_fix_of_pGroup {QF : QuadraticForm K (ι → K)} {a0 b0 a1 b1 : ι
     rw [Matrix.trace_fin_two] at ht
     rw [Matrix.det_fin_two] at hd
     exact ⟨by simpa [blk] using ht, by simpa [blk] using hd⟩
-  have hconj : ∀ x : GL ι K, ∀ i j, ((TauCeti.diagGL δ₀ * x * (TauCeti.diagGL δ₀)⁻¹ : GL ι K) :
+  have hconj : ∀ x : GL ι K, ∀ i j, ((Matrix.GeneralLinearGroup.diagonal δ₀ * x * (Matrix.GeneralLinearGroup.diagonal δ₀)⁻¹ : GL ι K) :
       Matrix ι ι K) i j = (δ₀ i : K) * (x : Matrix ι ι K) i j * ((δ₀ j)⁻¹ : Kˣ) := by
     intro x i j
-    rw [← map_inv, Units.val_mul, Units.val_mul, TauCeti.diagGL_coe, TauCeti.diagGL_coe,
+    rw [← map_inv, Units.val_mul, Units.val_mul, Matrix.GeneralLinearGroup.coe_diagonal_apply, Matrix.GeneralLinearGroup.coe_diagonal_apply,
       Matrix.mul_diagonal, Matrix.diagonal_mul]
     rfl
   have hζK : (ζ : K) + ((ζ⁻¹ : Kˣ) : K) ≠ 0 := by
@@ -138,7 +132,7 @@ theorem fix_or_fix_of_pGroup {QF : QuadraticForm K (ι → K)} {a0 b0 a1 b1 : ι
   have htri : ∀ x ∈ P, (x : Matrix ι ι K) a0 a0 = 1 ∧ (x : Matrix ι ι K) b1 b1 = 1 ∧
       (x : Matrix ι ι K) a0 b1 * (x : Matrix ι ι K) b1 a0 = 0 := by
     intro x hx
-    set y := TauCeti.diagGL δ₀ * x * (TauCeti.diagGL δ₀)⁻¹ with hy
+    set y := Matrix.GeneralLinearGroup.diagonal δ₀ * x * (Matrix.GeneralLinearGroup.diagonal δ₀)⁻¹ with hy
     have hxy := hunip (x * y) (P.mul_mem hx (hnorm x hx))
     rw [Units.val_mul] at hxy
     have e1 := mul_apply_of_row (y := (y : Matrix ι ι K)) hab

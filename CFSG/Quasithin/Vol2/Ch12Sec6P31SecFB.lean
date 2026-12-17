@@ -40,14 +40,6 @@ theorem isQuasisimple_star {H K : Subgroup G} (hK : K ∈ cComp H)
   exact CFSG.IsQuasisimple.of_mulEquiv e.symm hq'
 
 omit [Finite G] in
-theorem map_conj_mem_cComp {H L : Subgroup G} (hL : L ∈ cComp H) {t : G} (ht : t ∈ H) :
-    L.map (MulAut.conj t).toMonoidHom ∈ cComp H := by
-  have h := cComp_map_mulEquiv (MulAut.conj t) hL
-  have hH : H.map (MulAut.conj t).toMonoidHom = H :=
-    Subgroup.mem_normalizer_iff_map_conj_eq.1 (Subgroup.le_normalizer ht)
-  rwa [hH] at h
-
-omit [Finite G] in
 theorem conjClosure_eq_iSup (K T : Subgroup G) :
     conjClosure K T = ⨆ t : ↥T, K.map (MulAut.conj (t : G)).toMonoidHom := by
   apply le_antisymm
@@ -111,7 +103,7 @@ theorem lieFam1_w31_of_mulEquiv {m : ℕ} {X Y : Type} [Group X] [Group Y] (e : 
   unfold lieFam1_w31 at h ⊢
   rcases h with h | h | h | h | h | ⟨hm, ⟨e'⟩⟩ | h | ⟨hm, h⟩
   · exact Or.inl (CFSG.SectionRank.statedClassicalModel_of_mulEquiv e h)
-  · exact Or.inr (Or.inl (CFSG.SectionRank.suzukiModel_of_mulEquiv e h))
+  · exact Or.inr (Or.inl (EvenSporadicStandard.Induction.RuSz.suzukiModel_of_equiv e h))
   · exact Or.inr (Or.inr (Or.inl (CFSG.SectionRank.statedClassicalModel_of_mulEquiv e h)))
   · exact Or.inr (Or.inr (Or.inr (Or.inl (CFSG.SectionRank.statedClassicalModel_of_mulEquiv e h))))
   · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl

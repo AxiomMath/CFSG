@@ -79,8 +79,8 @@ theorem normalizer_map_sup_eq_top {K₀ : Type} [Group K₀] (ψ : K₀ →* G)
     rw [Subgroup.map_top, MonoidHom.range_eq_top.mpr hsurj]
   rw [eq_top_iff, h1, ← h, Subgroup.map_sup]
   exact sup_le_sup
-    (Subgroup.map_le_iff_le_comap.mpr fun x hx => Models.Transfer.map_mem_normalizer ψ hx)
-    (Subgroup.map_le_iff_le_comap.mpr fun x hx => Models.Transfer.map_mem_normalizer ψ hx)
+    (Subgroup.map_le_iff_le_comap.mpr fun x hx => StandardType.mem_normalizer_map_aux ψ hx)
+    (Subgroup.map_le_iff_le_comap.mpr fun x hx => StandardType.mem_normalizer_map_aux ψ hx)
 
 end Graph
 

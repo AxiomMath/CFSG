@@ -7,6 +7,7 @@ import CFSG.Quasithin.Vol2.Ch10SecKRPb
 import all CFSG.LieType.Multipliers.G24Bridge
 import CFSG.Quasithin.Recognition.St84.Gen.G2qAmalParabolic
 import CFSG.Quasithin.H13.NQCatExcParSq
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -230,25 +231,25 @@ private theorem normalizer_T0 : Subgroup.normalizer (T0 : Set Y) = B0 :=
     CFSG.Quasithin.F112R.St84.G2q.g2ParA_inf_g2ParB
 
 private theorem card_T0 : Nat.card T0 = 4096 := by
-  rw [T0, card_subgroupOf_of_le posUnipotent_le_adjointGroup, card_posUnipotent,
+  rw [T0, natCard_subgroupOf_eq_natCard_of_le posUnipotent_le_adjointGroup, card_posUnipotent,
     CFSG.Timmesfeld.ExceptionalOrders.ncard_posRoots_G2, natCard_F4]
   norm_num
 
 private theorem card_B0 : Nat.card B0 = 36864 := by
-  rw [B0, card_subgroupOf_of_le (borelGroup_le_adjointGroup' (τ := Tag.G2) (K := F4)),
+  rw [B0, natCard_subgroupOf_eq_natCard_of_le (borelGroup_le_adjointGroup' (τ := Tag.G2) (K := F4)),
     card_borelGroup, CFSG.Timmesfeld.ExceptionalOrders.card_torusGroup_G2, card_posUnipotent,
     CFSG.Timmesfeld.ExceptionalOrders.ncard_posRoots_G2, natCard_F4]
   norm_num
 
 private theorem card_M1 : Nat.card M1 = 184320 := by
-  rw [M1, card_subgroupOf_of_le (parabolicSubgroup_le_adjointGroup Tag.G2 F4 _),
+  rw [M1, natCard_subgroupOf_eq_natCard_of_le (parabolicSubgroup_le_adjointGroup Tag.G2 F4 _),
     CFSG.Quasithin.F134.LieG2.card_parabolicSubgroup_singleton,
     card_borelGroup, CFSG.Timmesfeld.ExceptionalOrders.card_torusGroup_G2, card_posUnipotent,
     CFSG.Timmesfeld.ExceptionalOrders.ncard_posRoots_G2, natCard_F4]
   norm_num
 
 private theorem card_M2 : Nat.card M2 = 184320 := by
-  rw [M2, card_subgroupOf_of_le (parabolicSubgroup_le_adjointGroup Tag.G2 F4 _),
+  rw [M2, natCard_subgroupOf_eq_natCard_of_le (parabolicSubgroup_le_adjointGroup Tag.G2 F4 _),
     CFSG.Quasithin.F134.LieG2.card_parabolicSubgroup_singleton,
     card_borelGroup, CFSG.Timmesfeld.ExceptionalOrders.card_torusGroup_G2, card_posUnipotent,
     CFSG.Timmesfeld.ExceptionalOrders.ncard_posRoots_G2, natCard_F4]
@@ -261,7 +262,7 @@ private theorem isPGroup_T0 : IsPGroup 2 T0 := by
 private theorem isSylowTwoOf_T0_M1 : CFSG.QuasithinUnique.IsSylowTwoOf T0 M1 := by
   refine ⟨T0_le_B0.trans B0_le_M1, isPGroup_T0, ?_⟩
   have hcard : Nat.card (T0.subgroupOf M1) = 4096 := by
-    rw [card_subgroupOf_of_le (T0_le_B0.trans B0_le_M1), card_T0]
+    rw [natCard_subgroupOf_eq_natCard_of_le (T0_le_B0.trans B0_le_M1), card_T0]
   have h := (T0.subgroupOf M1).card_mul_index
   rw [hcard, card_M1] at h
   have hidx : (T0.subgroupOf M1).index = 45 := by omega
@@ -271,7 +272,7 @@ private theorem isSylowTwoOf_T0_M1 : CFSG.QuasithinUnique.IsSylowTwoOf T0 M1 := 
 private theorem isSylowTwoOf_T0_M2 : CFSG.QuasithinUnique.IsSylowTwoOf T0 M2 := by
   refine ⟨T0_le_B0.trans B0_le_M2, isPGroup_T0, ?_⟩
   have hcard : Nat.card (T0.subgroupOf M2) = 4096 := by
-    rw [card_subgroupOf_of_le (T0_le_B0.trans B0_le_M2), card_T0]
+    rw [natCard_subgroupOf_eq_natCard_of_le (T0_le_B0.trans B0_le_M2), card_T0]
   have h := (T0.subgroupOf M2).card_mul_index
   rw [hcard, card_M2] at h
   have hidx : (T0.subgroupOf M2).index = 45 := by omega
@@ -281,7 +282,7 @@ private theorem isSylowTwoOf_T0_M2 : CFSG.QuasithinUnique.IsSylowTwoOf T0 M2 := 
 private theorem le_T0_of_isPGroup {N : Subgroup Y} (hN : N ≤ B0) (hp : IsPGroup 2 N) : N ≤ T0 := by
   have hPN : (T0.subgroupOf B0).Normal := normal_posUnipotentSub
   have hcardP : Nat.card (T0.subgroupOf B0) = 4096 := by
-    rw [card_subgroupOf_of_le T0_le_B0, card_T0]
+    rw [natCard_subgroupOf_eq_natCard_of_le T0_le_B0, card_T0]
   have hidx : (T0.subgroupOf B0).index = 9 := by
     have h := (T0.subgroupOf B0).card_mul_index
     rw [hcardP, card_B0] at h
@@ -303,7 +304,7 @@ private theorem card_pCoreOf_M1 : Nat.card (CFSG.Open.pCoreOf 2 M1) = 1024 := by
       (adjointGroup Tag.G2 F4))) = 1024
   rw [← Subgroup.card_map_of_injective
       (Subgroup.subtype_injective (adjointGroup Tag.G2 F4)),
-    CFSG.Quasithin.Vol2.Ch10.SecB.KRP.map_pCoreOf_subgroupOf
+    LocalAnalysis.RankFourTheoremC.PEmpty.FongSporLocal.pCoreOf_subtype_map
       (parabolicSubgroup_le_adjointGroup Tag.G2 F4 {g2Index 1}),
     CFSG.StandardType.GGOppRadExc.pCoreOf_parabolicSubgroup,
     card_parabolicRadical, CFSG.Quasithin.H13.NQCat.ExcParSq.ncard_radicalRoots_g2,
@@ -316,7 +317,7 @@ private theorem card_pCoreOf_M2 : Nat.card (CFSG.Open.pCoreOf 2 M2) = 1024 := by
       (adjointGroup Tag.G2 F4))) = 1024
   rw [← Subgroup.card_map_of_injective
       (Subgroup.subtype_injective (adjointGroup Tag.G2 F4)),
-    CFSG.Quasithin.Vol2.Ch10.SecB.KRP.map_pCoreOf_subgroupOf
+    LocalAnalysis.RankFourTheoremC.PEmpty.FongSporLocal.pCoreOf_subtype_map
       (parabolicSubgroup_le_adjointGroup Tag.G2 F4 {g2Index 0}),
     CFSG.StandardType.GGOppRadExc.pCoreOf_parabolicSubgroup,
     card_parabolicRadical, CFSG.Quasithin.H13.NQCat.ExcParSq.ncard_radicalRoots_g2,

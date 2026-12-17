@@ -41,7 +41,7 @@ theorem exists_isometry_qm4 (hQ : Q.polarBilin.Nondegenerate)
     obtain ⟨u, ⟨w, hw, rfl⟩, hu⟩ := hmin (W.map (L₀.symm : _ →ₗ[ZMod 2] V))
       (by rw [LinearEquiv.finrank_map_eq, hW2])
     refine hu ?_
-    rw [LinearEquiv.coe_coe, ← hQ' (L₀.symm w), LinearEquiv.apply_symm_apply]
+    rw [LinearEquiv.coe_toLinearMap, ← hQ' (L₀.symm w), LinearEquiv.apply_symm_apply]
     exact hW0 w hw
   obtain ⟨L₁, hL₁⟩ := exists_linearEquiv_fin_of_ncard_eq Q' S12Insp5.quadMinusFour hnd
     S12Insp5.quadMinusFour_nondeg

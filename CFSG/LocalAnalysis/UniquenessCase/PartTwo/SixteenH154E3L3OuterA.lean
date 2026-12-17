@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3L3Twist
 import CFSG.Quasithin.Background.StabSubBasics
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3Fix
 public import CFSG.Quasithin.Background.B4L3Coord
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite_3
 
 public section
 
@@ -196,7 +197,7 @@ theorem s16h_e3_l3_section_outer {L : Subgroup (MulAut W)} {k : ℕ} (hk : 1 ≤
       rw [show ψ u = (QuotientGroup.mk (φ u) : W ⧸ Z) from rfl]
       exact (QuotientGroup.eq_one_iff (φ u)).2 ((hphiZ u (hZI i₀ hu)).2 hu)
   have hcardψ : Nat.card ↥((I i₀).map ψ) * Nat.card Z = 8 * Nat.card Z := by
-    have h := B1More.card_map_mul_card_inf_ker (I i₀) ψ
+    have h := S143.card_map_mul_card_inf_ker_of_hom (I i₀) ψ
     rw [hker, D.card_U] at h
     exact h
   have hψcard : Nat.card ↥((I i₀).map ψ) = 8 :=
@@ -212,7 +213,7 @@ theorem s16h_e3_l3_section_outer {L : Subgroup (MulAut W)} {k : ℕ} (hk : 1 ≤
         (by rw [QuotientGroup.ker_mk'])
     rw [Subgroup.map_sup, hZbot, sup_bot_eq]
   have hcardA : Nat.card ↥(A ⊔ Z) = 8 * Nat.card Z := by
-    have h := B1More.card_map_mul_card_inf_ker (A ⊔ Z) (QuotientGroup.mk' Z)
+    have h := S143.card_map_mul_card_inf_ker_of_hom (A ⊔ Z) (QuotientGroup.mk' Z)
     have hkerA : (A ⊔ Z) ⊓ (QuotientGroup.mk' Z).ker = Z := by
       rw [QuotientGroup.ker_mk']
       exact inf_eq_right.mpr le_sup_right

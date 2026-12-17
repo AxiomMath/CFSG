@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.GroupComponents
 public import CFSG.LocalAnalysis.ComponentInitial.StandardCriterion
 public import CFSG.LocalAnalysis.ComponentInitial.QuasisimpleRankOne
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 
@@ -15,7 +18,7 @@ variable {G : Type*} [Group G]
 
 theorem card_le_pow_pRank_of_le [Finite G] {p : ℕ} [hp : Fact p.Prime] {H E : Subgroup G}
     (hEH : E ≤ H) (hE : IsElemAbelian p E) : Nat.card E ≤ p ^ CFSG.Assembly.pRank p H := by
-  obtain ⟨k, hk⟩ := (isPGroup_of_isElemAbelian hE).exists_card_eq
+  obtain ⟨k, hk⟩ := (Open.IsElemAbelian.isPGroup hE).exists_card_eq
   have hbdd : BddAbove {k | ∃ E : Subgroup G, E ≤ H ∧ IsElemAbelian p E ∧ Nat.card E = p ^ k} := by
     refine ⟨Nat.card G, ?_⟩
     rintro k ⟨E, -, -, hk⟩
@@ -48,7 +51,7 @@ theorem pRank_le_one_of_map_conj_le_centralizer [Finite G] {J : Subgroup G} {g :
   have hEC : E ≤ centralizer (J : Set G) :=
     (map_mono (map_le_iff_le_comap.mpr fun x _ => x.2)).trans hJg
   have hE : IsElemAbelian 2 E :=
-    isElemAbelian_map (isElemAbelian_map (isElemAbelian_iff_isElementaryAbelian.mpr hA) _) _
+    isElemAbelian_map (isElemAbelian_map (Open.isElemAbelian_iff_isElementaryAbelian.mpr hA) _) _
   have hcard : Nat.card E = Nat.card A := by
     rw [card_map_of_injective (MulAut.conj g).injective,
       card_map_of_injective J.subtype_injective]
@@ -73,7 +76,7 @@ theorem rank_one_centralizer_standard_or_quaternion {a : G} {J : Subgroup G}
     isComponentOf_centralizer_of_no_four_group ha hJ (fun E hEC hE _ => hC2 E hEC hE) htC ht
   by_cases hLg : ∀ g : G, ⁅J, J.map (MulAut.conj g).toMonoidHom⁆ ≠ ⊥
   · left
-    have haC : a ∈ C := mem_centralizer_of_le_centralizer_singleton hJ.1
+    have haC : a ∈ C := cKind_mem_centralizer hJ.1
     have heven : Even (Nat.card C) := by
       have h := orderOf_dvd_natCard (⟨a, haC⟩ : C)
       rw [orderOf_mk, ha] at h

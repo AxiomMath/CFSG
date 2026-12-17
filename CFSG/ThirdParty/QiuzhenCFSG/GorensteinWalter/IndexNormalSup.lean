@@ -28,7 +28,7 @@ public theorem index_eq_relIndex_inf_of_normal_sup
   have horbit : MulAction.orbit N b = Set.univ := by
     apply Set.eq_univ_iff_forall.mpr
     intro q
-    refine Quotient.inductionOn' q ?_
+    refine Quotient.inductionOn q ?_
     intro g
     have hg : g ∈ N ⊔ K := by
       rw [hNK]

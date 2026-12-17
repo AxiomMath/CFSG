@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43OddDefs
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43BaseB
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -106,10 +108,6 @@ theorem Vn_le_stab_of_dist (hA : F53Amalgam H M S) (hs : Sit43 α) {δ x : Geo H
   rw [CosetGeom.dist_comm x δ, CosetGeom.dist_comm x l] at h1
   exact hs.Zv_le_stab_of_dist_le_false hA (Sit43.vtype_false_of_adj hδ hl) (by omega)
 
-omit [Finite G] in
-theorem Zv_le_Vn {δ l : Geo H M} (hl : l ∈ nbrs δ) : Zv l ≤ Vn δ :=
-  le_iSup₂_of_le (f := fun (m : Geo H M) (_ : m ∈ nbrs δ) => Zv m) l hl le_rfl
-
 section Crit
 
 variable {α' ν β : Geo H M}
@@ -133,7 +131,7 @@ theorem Zv_le_Qv_nu (hs : Sit43 α) (hdν : dist α ν + 1 = bMin H M) : Zv α �
 theorem Zv_le_edge_nu (hA : F53Amalgam H M S) (hs : Sit43 α) (hν : ν ∈ nbrs α')
     (hdν : dist α ν + 1 = bMin H M) : Zv α ≤ stab ν ⊓ stab α' :=
   le_inf ((Zv_le_Qv_nu hs hdν).trans (pCoreOf_le 2 _))
-    ((Zv_le_Qv_nu hs hdν).trans (Qv_le_stab_of_mem_nbrs hA (nbrs_symm hν)))
+    ((Zv_le_Qv_nu hs hdν).trans (Qv_le_stab_of_mem_nbrs hA (S42B1.nbrs_symm hν)))
 
 theorem Zv_nu_le_Qv (hA : F53Amalgam H M S) (hs : Sit43 α) (ho : Odd (bMin H M))
     (hc : IsCritPair₁ α α') (hν : ν ∈ nbrs α') (hdν : dist α ν + 1 = bMin H M) :
@@ -169,13 +167,13 @@ theorem Vn_le_stab_beta (hA : F53Amalgam H M S) (hs : Sit43 α) (ho : Odd (bMin 
 theorem Zv_le_stab_beta (hA : F53Amalgam H M S) (hs : Sit43 α) (ho : Odd (bMin H M))
     {α' β l : Geo H M} (hc : IsCritPair₁ α α') (hdβ : dist β α' + 1 = bMin H M)
     (hl : l ∈ nbrs α') : Zv l ≤ stab β :=
-  (Zv_le_Vn hl).trans (Vn_le_stab_beta hA hs ho hc hdβ)
+  (Sit43.Zv_le_Vn_nbrs hl).trans (Vn_le_stab_beta hA hs ho hc hdβ)
 
 theorem isCritPair₃_crit (hA : F53Amalgam H M S) (hs : Sit43 α) (ho : Odd (bMin H M))
     {α' β : Geo H M} (hc : IsCritPair₁ α α') (hβ : β ∈ nbrs α)
     (hdβ : dist β α' + 1 = bMin H M) : IsCritPair₃ β α' :=
   ⟨vtype_beta hs hβ, vtype_crit hA hs ho hc, hdβ,
-    fun h => hc.1 ((Zv_le_Vn (nbrs_symm hβ)).trans h)⟩
+    fun h => hc.1 ((Sit43.Zv_le_Vn_nbrs (S42B1.nbrs_symm hβ)).trans h)⟩
 
 end Crit
 
@@ -190,7 +188,7 @@ theorem exists_crit_of_crit3 (hA : F53Amalgam H M S) (hs : Sit43 α) {δ δ' : G
   have hlv : vtype l = false := Sit43.vtype_false_of_adj hδ hl
   refine ⟨l, hl, hlv, hlQ, ?_⟩
   have h1 := dist_triangle hA.amalgam.gen l δ δ'
-  have h2 : dist l δ = 1 := dist_eq_one_iff_adj.mpr (nbrs_symm hl)
+  have h2 : dist l δ = 1 := dist_eq_one_iff_adj.mpr (S42B1.nbrs_symm hl)
   by_contra hne
   exact hlQ (hs.Zv_le_Qv_of_dist_lt_false hlv (by omega))
 
@@ -240,7 +238,7 @@ theorem Zv_sup_Qv_crit (hA : F53Amalgam H M S) (hs : Sit43 α) (ho : Odd (bMin H
     Zv α ⊔ Qv α' = stab ν ⊓ stab α' := by
   have hνv := vtype_nu hA hs ho hc hν
   have h2 : (Qv α').relIndex (stab ν ⊓ stab α') = 2 :=
-    Sit43.relIndex_Qv_edge hA hνv (nbrs_symm hν)
+    Sit43.relIndex_Qv_edge hA hνv (S42B1.nbrs_symm hν)
   have hQE : Qv α' ≤ stab ν ⊓ stab α' :=
     le_inf (Qv_le_stab_of_mem_nbrs hA hν) (pCoreOf_le 2 _)
   have hKE : Zv α ⊔ Qv α' ≤ stab ν ⊓ stab α' := sup_le (Zv_le_edge_nu hA hs hν hdν) hQE
@@ -261,9 +259,9 @@ theorem relIndex_Zv_inf_Qv_crit (hA : F53Amalgam H M S) (hs : Sit43 α) (ho : Od
     (Zv α ⊓ Qv α').relIndex (Zv α) = 2 := by
   have hn : Zv α ≤ Subgroup.normalizer (Qv α' : Set G) :=
     (Zv_le_stab_crit hA hs hc).trans (le_normalizer_pCoreOf 2 _)
-  have h1 := Sit43.relIndex_sup_of_le_normalizer hn
+  have h1 := relIndex_sup_right_of_le_normalizer hn
   have hνv := vtype_nu hA hs ho hc hν
-  rw [Zv_sup_Qv_crit hA hs ho hc hν hdν, Sit43.relIndex_Qv_edge hA hνv (nbrs_symm hν)] at h1
+  rw [Zv_sup_Qv_crit hA hs ho hc hν hdν, Sit43.relIndex_Qv_edge hA hνv (S42B1.nbrs_symm hν)] at h1
   rw [inf_comm, Subgroup.inf_relIndex_right]
   exact h1.symm
 

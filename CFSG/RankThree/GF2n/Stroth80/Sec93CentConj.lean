@@ -41,7 +41,7 @@ theorem exists_isElemAbelian_gt {G : Type*} [Group G] {T : Subgroup G} (hT : IsE
     have : Commute a x := Subgroup.mem_centralizer_iff.1 hx a ha
     exact (this.zpow_right n).eq
   refine ⟨T ⊔ Subgroup.zpowers x, lt_of_le_of_ne le_sup_left fun h => hxT ?_,
-    IsElemAbelian.sup_of_commute hT (isElemAbelian_zpowers hx2') hc⟩
+    IsElemAbelian.sup_of_commute hT (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hx2') hc⟩
   rw [h]
   exact Subgroup.mem_sup_right (Subgroup.mem_zpowers x)
 

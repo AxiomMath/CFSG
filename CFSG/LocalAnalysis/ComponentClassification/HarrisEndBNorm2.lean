@@ -40,12 +40,12 @@ theorem isSylowOf_piSub {Y : Type*} [Group Y] [Finite Y] {E : Subgroup Y} (π : 
     rw [← isSylowOf_map_subtype_iff E, subgroupOf_map_subtype, subgroupOf_map_subtype,
       inf_of_le_left hAE, inf_of_le_left hBE]
     exact hAB
-  exact HarrisLit.isSylowOf_map P.subtype (HarrisLit.isSylowOf_map π h1)
+  exact LocalAnalysis.RankThreeUC.S15.autData_conjNormal_aux_isSylowOf_map P.subtype (LocalAnalysis.RankThreeUC.S15.autData_conjNormal_aux_isSylowOf_map π h1)
 
 theorem twoPart_P :
     twoPart P = 128 := by
   rw [twoPart, card_P, show (604800 : ℕ) = 2 ^ 7 * 4725 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.prime_two.factorization_pow, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   rfl

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatB.H301BCo1Nat
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H301Defs
 import CFSG.Sporadic.Co1Patterson.GraphCover
 import CFSG.Certificates.ExtraspecialNormalForm
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -154,7 +155,7 @@ private theorem exists_nrep (x : NativeSporadic.Co1) :
   have h : ∀ i : Fin 24, ∃ n : ℕ, n < 2 ^ 24 ∧ toVecD 24 n = matHom x i := by
     intro i
     have hmem : matHom x i ∈ toVecD 24 '' Set.Iio (2 ^ 24) := by
-      rw [toVecD_image_Iio]
+      rw [Odd.toVecD_image_Iio]
       trivial
     obtain ⟨n, hn, e⟩ := hmem
     exact ⟨n, hn, e⟩
@@ -225,8 +226,8 @@ private theorem comm_of_rows {Ri Rj Ra : Native.Rows} {xi xj a : NativeSporadic.
     split_ifs
     exacts [ha, NRep.one']
   rw [← h] at hrep
-  rw [eq_of_nrep (hi.mul hj) hrep]
-  rcases ExtraspecialNF.zmod_two_cases b with h0 | h1
+  rw [CFSG.Sporadic.Co1Patterson.NRep.unique (hi.mul hj) hrep]
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one b with h0 | h1
   · subst h0
     rw [ite_eq_right (by decide), ZMod.val_zero, pow_zero]
   · subst h1

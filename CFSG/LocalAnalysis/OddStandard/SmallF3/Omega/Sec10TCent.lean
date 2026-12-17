@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10Inputs2
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10L107bAux
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10Basic
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10Statements
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -12,45 +13,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
-
-private theorem tc_inv_eq_of_orderOf_eq_two {A : Type*} [Group A] [Finite A] [IsCyclic A]
-    {x y : A} (hx : orderOf x = 2) (hy : orderOf y = 2) : x = y := by
-  have : Fintype A := Fintype.ofFinite A
-  have hd : 2 ∣ Fintype.card A := hx ▸ orderOf_dvd_card
-  have h := IsCyclic.card_orderOf_eq_totient (α := A) (d := 2) hd
-  rw [Nat.totient_two] at h
-  obtain ⟨a, ha⟩ := Finset.card_eq_one.mp h
-  have hxa : x ∈ ({a} : Finset A) := ha ▸ Finset.mem_filter.mpr ⟨Finset.mem_univ _, hx⟩
-  have hya : y ∈ ({a} : Finset A) := ha ▸ Finset.mem_filter.mpr ⟨Finset.mem_univ _, hy⟩
-  rw [Finset.mem_singleton] at hxa hya
-  rw [hxa, hya]
-
-private theorem tc_isCyclic_of_isPGroup_le_centralizer [Finite G] (h102 : Asc82Lemma102)
-    {t : G} {L : Subgroup G} (hset : Sec10Setting G t L) {X : Subgroup G}
-    (hX : X ≤ centralizer (L : Set G)) (hX2 : IsPGroup 2 X) : IsCyclic ↥X := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hX'2 : IsPGroup 2 (X.subgroupOf (centralizer (L : Set G))) :=
-    hX2.of_equiv (Subgroup.subgroupOfEquivOfLe hX).symm
-  obtain ⟨Q, hQle⟩ := hX'2.exists_le_sylow
-  have hQcyc : IsCyclic ↥(Q : Subgroup (centralizer (L : Set G))) := h102 G t L hset Q
-  have : IsCyclic ↥(Q : Subgroup (centralizer (L : Set G))) := hQcyc
-  have hX'cyc : IsCyclic ↥(X.subgroupOf (centralizer (L : Set G))) :=
-    Subgroup.isCyclic_of_le hQle
-  have : IsCyclic ↥(X.subgroupOf (centralizer (L : Set G))) := hX'cyc
-  exact isCyclic_of_surjective (Subgroup.subgroupOfEquivOfLe hX)
-    (Subgroup.subgroupOfEquivOfLe hX).surjective
-
-private theorem tc_zpowers_eq_one_or_self {H : Type} [Group H] {t : H} (ht : orderOf t = 2)
-    {p : H} (hp : p ∈ Subgroup.zpowers t) : p = 1 ∨ p = t := by
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hp
-  have ht2 : t ^ (2 : ℤ) = 1 := by
-    rw [zpow_two, ← pow_two, ← ht]
-    exact pow_orderOf_eq_one t
-  rcases Int.even_or_odd' k with ⟨m, hm | hm⟩
-  · left
-    rw [← hk, hm, zpow_mul, ht2, one_zpow]
-  · right
-    rw [← hk, hm, zpow_add, zpow_mul, ht2, one_zpow, one_mul, zpow_one]
 
 theorem sec10T_invol_cent_eq [Finite G] (h102 : Asc82Lemma102) (hb : Asc82Basic10) {t : G}
     {L S : Subgroup G} {z : G} {K1 K2 : Subgroup G} (hctx : Sec10Ctx G t L S z K1 K2) {c : G}
@@ -62,12 +24,12 @@ theorem sec10T_invol_cent_eq [Finite G] (h102 : Asc82Lemma102) (hb : Asc82Basic1
   have hXS : X ≤ S := sup_le (Subgroup.zpowers_le.mpr hcS) (Subgroup.zpowers_le.mpr htS)
   have hX2 : IsPGroup 2 X := hctx.sylow.2.1.to_le hXS
   have : IsCyclic ↥X :=
-    tc_isCyclic_of_isPGroup_le_centralizer h102 hctx.toSec10Z.toSec10Setting hXcent hX2
+    isCyclic_of_isPGroup_le_centralizer h102 hctx.toSec10Z.toSec10Setting hXcent hX2
   have hcX : c ∈ X := Subgroup.mem_sup_left (Subgroup.mem_zpowers c)
   have htX : t ∈ X := Subgroup.mem_sup_right (Subgroup.mem_zpowers t)
   have hx2 : orderOf (⟨c, hcX⟩ : ↥X) = 2 := by rw [Subgroup.orderOf_mk, hc2]
   have hy2 : orderOf (⟨t, htX⟩ : ↥X) = 2 := by rw [Subgroup.orderOf_mk, hctx.involution]
-  have hxy := tc_inv_eq_of_orderOf_eq_two (A := ↥X) (x := ⟨c, hcX⟩) (y := ⟨t, htX⟩) hx2 hy2
+  have hxy := eq_of_orderOf_two_of_isCyclic (A := ↥X) (x := ⟨c, hcX⟩) (y := ⟨t, htX⟩) hx2 hy2
   exact congrArg Subtype.val hxy
 
 private theorem tc_cent_sq_eq_one_or_eq_t [Finite G] (h102 : Asc82Lemma102) (hb : Asc82Basic10)
@@ -106,7 +68,7 @@ theorem sec10T_cent_case [Finite G] (h102 : Asc82Lemma102) (hb : Asc82Basic10)
   rw [mem_sup_zpowers_iff_of_commute (B := centralizer (L : Set G)) (t := z) hcommL] at hsup
   obtain ⟨b, hbC, i, hbeq⟩ := hsup
   have hzpow : z ^ i = 1 ∨ z ^ i = z :=
-    tc_zpowers_eq_one_or_self hz2 (Subgroup.zpow_mem_zpowers z i)
+    sft_zpowers_cases hz2 (Subgroup.zpow_mem_zpowers z i)
   rcases hzpow with hzpow | hzpow
   · have hbs : s = b := by rw [hbeq, hzpow, mul_one]
     have hbS : b ∈ S := hbs ▸ hs

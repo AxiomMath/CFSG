@@ -19,14 +19,6 @@ section N2a
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem s828N_uniqueMax_le {H T M B : Subgroup G} (h : IsUniqueMaxOver H T M) (hTB : T ≤ B)
-    (hBH : B < H) : B ≤ M := by
-  obtain ⟨N₀, hN₀, hBN₀⟩ := exists_isMaxSubgroupIn hBH
-  obtain ⟨-, -, hu⟩ := isUniqueMaxOver_iff.mp h
-  have hNM : N₀ = M := hu N₀ hN₀ (hTB.trans hBN₀)
-  rw [← hNM]
-  exact hBN₀
-
 theorem s828N_not_le_kerIn {H M V : Subgroup G} (hMV : M ≤ Subgroup.normalizer (V : Set G))
     (hV2 : IsPGroup 2 ↥V) (hVH : V ≤ H) (hVO : ¬ V ≤ pCoreOf 2 H) : ¬ V ≤ kerIn M H := by
   intro hVJ

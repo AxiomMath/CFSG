@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.NQBlockRadicalR2
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.NQBlockRadicalR2Inputs
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL6
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final
+import CFSG.Shared.Quasithin.H13.StatementsFSU_2
 
 public section
 
@@ -27,7 +29,7 @@ theorem radical_le_centralizer_of_faithful_F4
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hloc : QuasithinUnique.LocalSQTK G := (QuasithinUnique.qtkeCore_of_cat hnab hQ).1
   have hTL := le_normalizer_of_not_isQuasisimple hs hnab hQ hL hLq
-  obtain ⟨K, hKm, hLK⟩ := exists_maximalLocal_ge hL
+  obtain ⟨K, hKm, hLK⟩ := A7.exists_maximalLocal_ge hL
   have hKf := local_faithfulness_upward LocDbl.local_double_embedding_exclusion hs hnab hQ hT
     hKm.1 hLK hLf
   have hO2 : pCoreOf 2 (K ⊔ T) ≠ ⊥ := hKm.1.2.2.2
@@ -121,7 +123,7 @@ theorem radical_le_centralizer_of_faithful_F4
   exact le_centralizer_of_oTwoUpper_le (isTwoReducedIn_reducedAggregate (L ⊔ T))
     ((map_subtype_le _).trans le_sup_left)
     ((sup_le le_normalizer hTL).trans
-      (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _)) hO
+      (Holt.General.NoRelevant.normalizer_le_normalizer_map _)) hO
 
 theorem stmt3_2_14_of_F4
     (ha : NoOddLinearThreeLStarF_F4) (hb : Lemma3_2_13Consumed)

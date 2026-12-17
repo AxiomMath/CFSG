@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.I23_26SCON
 public import CFSG.HardMathSupport.Solomon.Proving.AutSixBalance
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma510ii
 public import CFSG.RankThree.PartOne.S11d.OutAbstract
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -38,7 +39,7 @@ theorem i271h_inner_index_dvd_four (hK : IsHatSix K) :
   have hker : (MulAut.conj : K →* MulAut K).ker = Subgroup.center K := by
     ext g
     rw [MonoidHom.mem_ker]
-    exact i2326o_conj_eq_one_iff
+    exact conj_eq_one_iff_mem_center
   have hrange : Nat.card (MulAut.conj : K →* MulAut K).range = 360 := by
     have := Subgroup.card_ker_mul_card_range (MulAut.conj : K →* MulAut K)
     rw [hker, hZ, h1080] at this
@@ -57,7 +58,7 @@ omit [Finite K] in
 theorem i271h_mem_inner_of_pow_three (hK : IsHatSix K) {α : MulAut K} (h3 : α ^ 3 = 1) :
     α ∈ (MulAut.conj : K →* MulAut K).range := by
   have hdvd := i271h_inner_index_dvd_four hK
-  have : (MulAut.conj : K →* MulAut K).range.Normal := i2326o_normal_inner
+  have : (MulAut.conj : K →* MulAut K).range.Normal := mulAut_conj_range_normal
   have h1 := Subgroup.pow_index_mem (MulAut.conj : K →* MulAut K).range α
   have h4 : (MulAut.conj : K →* MulAut K).range.index ∈ ({1, 2, 4} : Set ℕ) := by
     obtain ⟨m, hm, hm'⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 (show _ ∣ 2 ^ 2 by simpa using hdvd)

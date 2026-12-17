@@ -3,6 +3,7 @@ module
 public import CFSG.Walter.ReeOrder.JT.AuxWeights
 public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import Mathlib.RingTheory.TensorProduct.Finite
 
 public noncomputable section
 

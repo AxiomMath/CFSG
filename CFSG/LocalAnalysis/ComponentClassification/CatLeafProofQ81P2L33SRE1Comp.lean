@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieCore
 public import CFSG.LocalAnalysis.ComponentClassification.FixedCommutingProduct
 public import CFSG.Foundations.Basic
 import CFSG.FeitThompson.OddOrderTheorem
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -16,28 +17,6 @@ open CFSG.ComponentClassification.Foote5.OddLieCore (oddFixed)
 section Subnormal
 
 variable {G : Type*} [Group G]
-
-theorem isSubnormal_subgroupOf_of_open {Y X : Subgroup G} (h : CFSG.Open.IsSubnormal Y X) :
-    (Y.subgroupOf X).IsSubnormal :=
-  h.subgroupOf
-
-theorem isSubnormal_subgroupOf_mono {Y N B : Subgroup G} (hNB : N ≤ B)
-    (h : (Y.subgroupOf B).IsSubnormal) : (Y.subgroupOf N).IsSubnormal := by
-  have h' := h.comap (inclusion hNB)
-  convert h' using 1
-  ext x
-  simp [mem_subgroupOf]
-
-theorem isSubnormal_subgroupOf_trans {Y A B : Subgroup G} (hYA : Y ≤ A) (hAB : A ≤ B)
-    (hY : (Y.subgroupOf A).IsSubnormal) (hA : (A.subgroupOf B).Normal) :
-    (Y.subgroupOf B).IsSubnormal := by
-  refine IsSubnormal.trans (K := A.subgroupOf B)
-    (fun x hx => mem_subgroupOf.2 (hYA (mem_subgroupOf.1 hx))) ?_ hA.isSubnormal
-  have h' := hY.comap (subgroupOfEquivOfLe hAB).toMonoidHom
-  convert h' using 1
-  ext x
-  simp only [mem_subgroupOf, mem_comap, MulEquiv.coe_toMonoidHom]
-  rfl
 
 theorem isSubnormal_subgroupOf_map {G' : Type*} [Group G'] (f : G →* G')
     (hf : Function.Injective f) {Y B : Subgroup G} (hYB : Y ≤ B)
@@ -57,24 +36,6 @@ theorem isSubnormal_subgroupOf_map {G' : Type*} [Group G'] (f : G →* G')
 end Subnormal
 
 section Quasisimple
-
-theorem gw_isQuasisimple_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (hA : GorensteinWalter.IsQuasisimple A) : GorensteinWalter.IsQuasisimple B := by
-  obtain ⟨hnt, hp, hs⟩ := hA
-  have hc : (center A).map (e : A →* B) = center B := map_center_eq e
-  let e' : A ⧸ center A ≃* B ⧸ center B := QuotientGroup.congr _ _ e hc
-  refine ⟨e.symm.toEquiv.nontrivial, ?_, e'.symm.isSimpleGroup⟩
-  rw [_root_.commutator_def] at hp ⊢
-  rw [← map_top_of_surjective (e : A →* B) e.surjective, ← map_commutator, hp]
-
-theorem gw_isQuasisimple_of_isQuasisimple {Q : Type*} [Group Q] (h : CFSG.IsQuasisimple Q) :
-    GorensteinWalter.IsQuasisimple Q := by
-  obtain ⟨hp, hs, a, b, hab⟩ := h
-  refine ⟨?_, hp.commutator_eq_top, hs⟩
-  obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b
-  refine ⟨a * b, b * a, fun h => hab ?_⟩
-  rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, h]
 
 theorem commutator_eq_self_of_gw {G : Type*} [Group G] {Y : Subgroup G}
     (h : GorensteinWalter.IsQuasisimple Y) : ⁅Y, Y⁆ = Y :=
@@ -174,7 +135,7 @@ theorem isComponentOf_oddFixed_of_map [Finite S] (α : MulAut S) (φ : S →* G)
     rw [← hφ he]
     exact hs'
   let e : X ≃* Y := (X.equivMapOfInjective φ hφ).trans (MulEquiv.subgroupCongr hXY)
-  have hXq : GorensteinWalter.IsQuasisimple X := gw_isQuasisimple_of_mulEquiv e.symm hq
+  have hXq : GorensteinWalter.IsQuasisimple X := Quasithin.Vol2.Ch11.SecS.KF.gwQuasisimple_of_mulEquiv e.symm hq
   let eF : F ≃* N := (F.equivMapOfInjective φ hφ).trans (MulEquiv.subgroupCongr hmap)
   have hXsF : (X.subgroupOf F).IsSubnormal := by
     have h' := hY.comap eF.toMonoidHom
@@ -187,7 +148,7 @@ theorem isComponentOf_oddFixed_of_map [Finite S] (α : MulAut S) (φ : S →* G)
     refine closure_mono ?_
     rintro y ⟨hyX, hyo⟩
     exact ⟨hXF hyX, hyo⟩
-  exact ⟨⟨hXo, isSubnormal_subgroupOf_mono (oddFixed_le_fixedSubgroup α) hXsF, hXq⟩, hXY⟩
+  exact ⟨⟨hXo, subgroupOf_isSubnormal_of_le (oddFixed_le_fixedSubgroup α) hXsF, hXq⟩, hXY⟩
 
 theorem perfect_even_of_isComponentOf [Finite S] {α : MulAut S} {X : Subgroup S}
     (h : GorensteinWalter.IsComponentOf X (oddFixed α)) :

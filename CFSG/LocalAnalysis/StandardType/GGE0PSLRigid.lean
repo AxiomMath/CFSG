@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixBstarUniqueToralA
 public import CFSG.LocalAnalysis.StandardType.GGE0PSLComp
 public import CFSG.LocalAnalysis.StandardType.ClassicalPosition.StepACore
 public import CFSG.LocalAnalysis.StandardType.GGE0RigidCount
+import CFSG.Mathlib.LinearAlgebra.Matrix.IsDiag
 
 public section
 
@@ -23,14 +24,6 @@ private theorem conjSL_of_isGLLift (m : ℕ) {F : Type} [Field F] {X : Type} [Gr
   congr 1
   apply Matrix.SpecialLinearGroup.toGL_injective
   rw [RootPlaneA.toGL_conjSL, hu'j]
-
-private theorem isDiag_mul_comm {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    {A B : Matrix ι ι F} (hA : A.IsDiag) (hB : B.IsDiag) : A * B = B * A := by
-  rw [← hA.diagonal_diag, ← hB.diagonal_diag, Matrix.diagonal_mul_diagonal,
-    Matrix.diagonal_mul_diagonal]
-  congr 1
-  funext i
-  exact mul_comm _ _
 
 private theorem pow_conj_eq_scalar {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
     {A t : GL ι F} {p : ℕ} {μ : F}
@@ -214,8 +207,8 @@ private theorem exists_not_le_scalarOnCoordEigenspace {ι F : Type} [Fintype ι]
     have h := congrArg (fun w : ι → F => w i) (hν _ hv)
     simpa [Matrix.mulVec_single_one, Matrix.col_apply, Pi.smul_apply,
       Pi.single_eq_of_ne hij] using h
-  refine (CFSG.LieType.SemisimpleCentralizers.Held.not_isQuasisimple_of_comm
-    (Γ := ↥J) ?_) hJq
+  refine (Quasithin.Background.Harris.CaseClassificationAndDescent.TwoComp.TensorAux.not_isQuasisimple_of_comm
+    (G := ↥J) ?_) hJq
   intro a b
   apply Subtype.ext
   apply Units.ext

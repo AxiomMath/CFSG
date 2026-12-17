@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15F1U3Glue
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OddIndex.U3Dickson
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OddIndex.U3OddGood
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OddIndex.U3OddPSLCard
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -63,7 +65,7 @@ theorem relIndex_centralizer_odd (hF : Nat.card F = (p ^ f) ^ 2) (hp2 : p ≠ 2)
   ·
     set C := Subgroup.centralizer ({zSU hF} : Set (SU (unitaryInvolution F p f) 3)) with hC
     set H := (W.comap (levi hζ0 hζ)).map (pslMk (fixedSubfield F p f)) with hH
-    have hq : 2 ≤ p ^ f := two_le_prime_pow_of_card' hF
+    have hq : 2 ≤ p ^ f := RankThreeTheoremC.WeakClosureHeis.psu_two_le hF
     have hqodd : Odd (p ^ f) := Nat.odd_iff.2 (by omega)
     have hcW := card_inf_centralizer_zSU_eq hζ0 hζ hF hp2 W hTW
     have hcT := card_inf_centralizer_zSU_eq hζ0 hζ hF hp2 ⊤ le_top
@@ -117,7 +119,7 @@ section Core
 theorem f1Core_SU3_of_mod4_three (hF : Nat.card F = (p ^ f) ^ 2) (hp2 : p ≠ 2)
     (hq3 : (p ^ f) % 3 = 1) (hq4 : (p ^ f) % 4 = 3) :
     F1Core (SU (unitaryInvolution F p f) 3) := by
-  have hq2 := two_le_prime_pow_of_card' hF
+  have hq2 := RankThreeTheoremC.WeakClosureHeis.psu_two_le hF
   have hF3 : 3 ∣ Nat.card Fˣ := by
     rw [Nat.card_units, hF]
     have h2 : (p ^ f) ^ 2 % 3 = 1 := by rw [Nat.pow_mod, hq3]
@@ -133,7 +135,7 @@ theorem f1Core_SU3_of_mod4_three (hF : Nat.card F = (p ^ f) ^ 2) (hp2 : p ≠ 2)
       (card_fixedSubfield hF) (by rw [card_fixedSubfield hF]; exact hq3)
       (by rw [card_fixedSubfield hF]; exact hq4) hA hAH
   obtain ⟨c, hc⟩ := exists_norm_eq_neg_one hF
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_char_ne_two hp2
+  have h2 : (2 : F) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP hp2
   refine f1Core_of_A0 (A₀ := Subgroup.zpowers (tSU hF ω)) ?_ ?_
   · rw [Nat.card_zpowers, orderOf_injective (tSU hF) (tSU_injective hF) ω, hω]
   · intro W Y hNW hYW hAY hY hWtop S hS hSW

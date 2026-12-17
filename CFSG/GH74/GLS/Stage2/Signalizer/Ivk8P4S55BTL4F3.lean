@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTL4F2
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTL4B2
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherSubspaceIndex
+import CFSG.Mathlib.Data.Matrix.Block
 
 public section
 

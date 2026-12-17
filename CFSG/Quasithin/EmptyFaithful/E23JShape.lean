@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Vol2.Ch3wPair
 public import CFSG.Quasithin.Vol2.Ch3xLem317
 public import CFSG.Quasithin.EmptyFaithful.S152FinChief
 public import CFSG.Quasithin.Vol2.Ch3zGood
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -27,7 +28,7 @@ theorem not_commute_of_mem_left (h : TwoBlk X H₁ H₂ m) {a x : MulAut V} (haH
   intro hc
   rcases h.conj_block hxX with h1 | h2
   · refine hx (h.mem_sup_of_normalizes hxX ?_)
-    refine B6.mem_normalizer_of_forall_mem (fun y hy => ?_) (fun y hy => ?_)
+    refine r5e_mem_normalizer_of_conj (fun y hy => ?_) (fun y hy => ?_)
     · have : x * y * x⁻¹ ∈ B6.conjSub x H₁ := B6.mem_conjSub.mpr (by simpa [mul_assoc] using hy)
       rwa [h1] at this
     · have hy' : y ∈ B6.conjSub x H₁ := by rwa [h1]
@@ -62,7 +63,7 @@ theorem setting_of_quadratic (h : Hyp319 T M M₀ H V) (hT : quasithinIsSylowTwo
     h.not_qInt_le_one ((isFFInt_iff_qInt_le_one _ _ _).mp hff)
   have hmp : MinParabolic H T (H ⊓ M) := hD.minParabolic hnff
   have hUe := D15Proof.isElemAbelian_conjClosure hD hnff h.le_pCore
-  have hUT := conjClosure_le_T hD h.le_pCore
+  have hUT := MS09.conjClosure_le_T hD h.le_pCore
   have hTH : T ≤ H := h.hStar.1.1
   have hq2 : (2 : WithTop ℚ) ≤ qInt M₀ V h.reduced.2.2.1 := h.q_eq.ge
   have hDnc := not_le_centralizer_conjClosure hD hnff hDT.1 hDn
@@ -228,7 +229,7 @@ theorem psi_J_le_ffJ' (hB1 : B69One) (h : Setting H T M₂ U A) (hstep : IsChief
     rintro x ⟨y, hy, rfl⟩
     exact ⟨y.2, hy⟩
   have hK : twoResidual H ≤ P := by
-    rw [F6.twoResidual_eq_oTwoUpper]
+    rw [H13.twoResidual_eq_oTwoUpper_bridge]
     refine (Subgroup.closure_le P).mpr ?_
     rintro x ⟨hxH, hodd⟩
     refine hmemP ⟨x, hxH⟩ ?_
@@ -357,7 +358,7 @@ theorem lemma319Shape_of_theorem317 (hB69 : B69Struct) (hB1 : B69One)
   have hmp : MinParabolic H T (H ⊓ M) := hD.minParabolic hnff
   have hsq : IsSQTKSub H := isSQTKSub_of_inH hK hs hnab h.inH_H
   have hUe := hmain.elemAbelian
-  have hUT : conjClosure V H ≤ T := conjClosure_le_T hD h.le_pCore
+  have hUT : conjClosure V H ≤ T := MS09.conjClosure_le_T hD h.le_pCore
   have hRT := h.pCoreOf_le hT
   have hTH : T ≤ H := h.hStar.1.1
   have hq2 : (2 : WithTop ℚ) ≤ qInt M₀ V h.reduced.2.2.1 := h.q_eq.ge

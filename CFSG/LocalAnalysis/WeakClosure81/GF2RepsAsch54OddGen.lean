@@ -100,11 +100,6 @@ theorem sectionalTwoRankLE_of_isCompositionFactor_iSup {G : Type} [Group G] [Fin
         (hsec A (Finset.mem_insert_self A S))
 
 
-theorem characteristic_eq_of_namesTag {d : TauCeti.LieTypeIndex}
-    {t : CFSG.Assembly.LowTwoRank.StatedLieTag} {p f : ℕ} (h : CFSG.Models.NamesTag d t p f) :
-    d.characteristic = p := by
-  cases d <;> cases t <;> simp_all [CFSG.Models.NamesTag]
-
 theorem exists_sl2_surjective_of_lieModel_psl_two {X : Type} [Group X] {p f : ℕ} (hp2 : p ≠ 2)
     (h : CFSG.Blueprint.LieModel X .PSL 2 p f) :
     ∃ (F : Type) (_ : Field F) (_ : Finite F), (2 : F) ≠ 0 ∧
@@ -234,17 +229,17 @@ theorem oddLie_generic_pRank_of_not_sl2Image
   obtain ⟨r, hr, hr2, t, n, f, hadm, hBL⟩ := exists_blueprint_of_oddLieType hodd
   have : Fact r.Prime := ⟨hr⟩
   have hZ : center ↥L = ⊥ :=
-    CFSG.ComponentClassification.RankTwoOddLie.center_eq_bot_of_simple hLnab
+    HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hLnab
   have hLZ : ∀ {t' : CFSG.Assembly.LowTwoRank.StatedLieTag} {n' p' f' : ℕ},
       CFSG.Blueprint.LieModel (↥L ⧸ center ↥L) t' n' p' f' →
         CFSG.Blueprint.LieModel ↥L t' n' p' f' :=
-    fun h => CFSG.Blueprint.LieModel.of_quotient_center hZ h
+    fun h => GH74.E2.lieModel_of_center_bot hZ h
   have hBLZ : CFSG.Blueprint.LieModel (↥L ⧸ center ↥L) t n r f :=
     CFSG.Blueprint.LieModel.quotient_center hZ hBL
   have hmod : ∃ (t' : CFSG.Assembly.LowTwoRank.StatedLieTag) (n' f' : ℕ),
       CFSG.Assembly.LowTwoRank.StatedLieAdmissible t' n' r f' ∧ r ^ f = r ^ f' ∧
         CFSG.Blueprint.LieModel (↥L ⧸ center ↥L) t' n' r f' := ⟨t, n, f, hadm, rfl, hBLZ⟩
-  have hQS : CFSG.Open.IsQuasisimple ↥L := CFSG.GH74.GLS.PU3.Thm5.isQuasisimple_of_simple hLnab
+  have hQS : CFSG.Open.IsQuasisimple ↥L := HardMathSupport.Solomon.Coordinator.b3Lie_isQuasisimple_of_simple hLnab
   have hoddZ : Odd (Nat.card (center ↥L)) := by rw [hZ]; simp
   have hnL2 : ¬ IsL2Over17 (↥L ⧸ center ↥L) (r ^ f) := by
     rintro ⟨r', f', -, hr'2, -, -, hm⟩
@@ -420,12 +415,12 @@ theorem oddLie_generic_pRank_of_not_sl2Image
     have hE' : E.map L.subtype ≤ lGen IsCalL0 ⊤ T :=
       (map_mono (hEle.trans (sup_le (hleN K₁ hK₁) (hleN K₂ hK₂)))).trans
         (le_sup_right.trans hlGen)
-    have hEel' := CFSG.LocalAnalysis.GLTheoremA.isElemAbelian_map_of_injective L.subtype
+    have hEel' := GLTheoremA.H248.isElemAbelian_map L.subtype
       L.subtype_injective hEel
     have hcard : Nat.card (E.map L.subtype) = r ^ 2 := by
       rw [card_map_of_injective L.subtype_injective]
       exact hEcard
-    have h2 := CFSG.Quasithin.H13.Ch4.le_pRank_of_isElemAbelian hr.one_lt hE' hEel' hcard
+    have h2 := RankThreeTheoremC.le_pRank_of_isElemAbelian' hr.one_lt hE' hEel' hcard
     omega
 
 theorem oddLie_generic_pRank

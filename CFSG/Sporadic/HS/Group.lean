@@ -5,6 +5,7 @@ public import CFSG.Blueprint.MatrixSeedIdentification
 public import CFSG.Certificates.SchreierStabilizerGenerators
 public import CFSG.Sporadic.Th.OrbitSpec
 public import CFSG.Sporadic.HS.SmallF2Spec
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -39,7 +40,7 @@ noncomputable abbrev J : Subgroup (GL (Fin D.d) (ZMod 2)) := Subgroup.closure {g
   ⟨gB D, Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl)⟩
 
 theorem closure_ab : Subgroup.closure ({a D, b D} : Set (J D)) = ⊤ := by
-  have h := CFSG.Certificates.schreier_subtype_generators_generate
+  have h := Subgroup.closure_preimage_eq_top
     ({gA D, gB D} : Set (GL (Fin D.d) (ZMod 2)))
   convert h using 2
   ext x
@@ -114,7 +115,7 @@ theorem orbit_parts : (O D).pts.size = D.n ∧ (O D).alpha.size = D.n ∧ (O D).
   simp only [Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ := h
   refine ⟨h1, h2, h3, fun i hi => ?_⟩
-  have := (allIn_eq_true.1 h4) i (Nat.zero_le _) hi
+  have := (KS.PK.mth_allIn_iff.1 h4) i (Nat.zero_le _) hi
   simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at this
   obtain ⟨⟨⟨⟨⟨h5, h6⟩, h7⟩, h8⟩, h9⟩, h10⟩ := this
   exact ⟨h5, h6, h7, h8, h9, h10⟩

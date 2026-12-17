@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.Background.FFC12D
 public import CFSG.Quasithin.Background.A3Structure312Embed
 import CFSG.FeitThompson.OddOrderTheorem
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Assembly.Subnormal
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -13,44 +17,6 @@ open scoped commutatorElement
 
 namespace B69
 
-theorem mem_normalizer_closure_of_gens {G : Type*} [Group G] {S : Set G} {g : G}
-    (h1 : ∀ y ∈ S, g * y * g⁻¹ ∈ Subgroup.closure S)
-    (h2 : ∀ y ∈ S, g⁻¹ * y * g ∈ Subgroup.closure S) :
-    g ∈ Subgroup.normalizer (Subgroup.closure S : Set G) := by
-  have f1 : ∀ y ∈ Subgroup.closure S, g * y * g⁻¹ ∈ Subgroup.closure S := by
-    intro y hy
-    induction hy using Subgroup.closure_induction with
-    | mem x hx => exact h1 x hx
-    | one => simp
-    | mul x y _ _ ihx ihy =>
-      have : g * (x * y) * g⁻¹ = (g * x * g⁻¹) * (g * y * g⁻¹) := by group
-      rw [this]
-      exact (Subgroup.closure S).mul_mem ihx ihy
-    | inv x _ ih =>
-      have : g * x⁻¹ * g⁻¹ = (g * x * g⁻¹)⁻¹ := by group
-      rw [this]
-      exact (Subgroup.closure S).inv_mem ih
-  have f2 : ∀ y ∈ Subgroup.closure S, g⁻¹ * y * g ∈ Subgroup.closure S := by
-    intro y hy
-    induction hy using Subgroup.closure_induction with
-    | mem x hx => exact h2 x hx
-    | one => simp
-    | mul x y _ _ ihx ihy =>
-      have : g⁻¹ * (x * y) * g = (g⁻¹ * x * g) * (g⁻¹ * y * g) := by group
-      rw [this]
-      exact (Subgroup.closure S).mul_mem ihx ihy
-    | inv x _ ih =>
-      have : g⁻¹ * x⁻¹ * g = (g⁻¹ * x * g)⁻¹ := by group
-      rw [this]
-      exact (Subgroup.closure S).inv_mem ih
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · exact f1 y
-  · intro hy
-    have := f2 _ hy
-    simpa [mul_assoc] using this
-
 theorem not_odd_card_quasisimple {G : Type*} [Group G] {L : Subgroup G} [Finite ↥L]
     (hL : CFSG.Open.IsQuasisimple ↥L) : ¬ Odd (Nat.card ↥L) := by
   intro hodd
@@ -58,26 +24,6 @@ theorem not_odd_card_quasisimple {G : Type*} [Group G] {L : Subgroup G} [Finite 
   have hperf : Group.IsPerfect ↥L := Group.isPerfect_def.mpr hL.1
   have hnt : Nontrivial ↥L := CFSG.ComponentClassification.Quasisimple.nontrivial hL
   exact Group.IsPerfect.not_isSolvable ↥L hsolv
-
-theorem mem_normalizer_of_commute_all {G : Type*} [Group G] {K : Subgroup G} {y : G}
-    (h : ∀ z ∈ K, z * y = y * z) : y ∈ Subgroup.normalizer (K : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro z
-  constructor
-  · intro hz
-    have e : y * z * y⁻¹ = z := by
-      calc y * z * y⁻¹ = (z * y) * y⁻¹ := by rw [h z hz]
-        _ = z := by group
-    rw [e]
-    exact hz
-  · intro hz
-    have hw := h _ hz
-    have e : z = y * z * y⁻¹ :=
-      calc z = y⁻¹ * ((y * z * y⁻¹) * y) := by group
-        _ = y⁻¹ * (y * (y * z * y⁻¹)) := by rw [hw]
-        _ = y * z * y⁻¹ := by group
-    rw [e]
-    exact hz
 
 section Main
 
@@ -97,17 +43,17 @@ theorem normalizer_le_M_of_component {X T M L : Subgroup (MulAut V)} (hmp : MinP
     intro t ht
     have htX : t ∈ X := hmp.isSylow.1 ht
     have htX' : t⁻¹ ∈ X := X.inv_mem htX
-    refine mem_normalizer_closure_of_gens (fun y hy => ?_) (fun y hy => ?_)
+    refine mem_normalizer_closure_of_conj (fun y hy => ?_) (fun y hy => ?_)
     · obtain ⟨hyT, L', hL', hyL'⟩ := hy
       refine Subgroup.subset_closure ⟨T.mul_mem (T.mul_mem ht hyT) (T.inv_mem ht),
-        B6.conjSub t L', B113.isComponentOf_conj hL' htX, ?_⟩
+        B6.conjSub t L', CGT.Foote82.BranchAAux.isComponentOf_conj hL' htX, ?_⟩
       rw [B6.mem_conjSub]
       have : t⁻¹ * (t * y * t⁻¹) * t = y := by group
       rw [this]
       exact hyL'
     · obtain ⟨hyT, L', hL', hyL'⟩ := hy
       refine Subgroup.subset_closure ⟨T.mul_mem (T.mul_mem (T.inv_mem ht) hyT) ht,
-        B6.conjSub t⁻¹ L', B113.isComponentOf_conj hL' htX', ?_⟩
+        B6.conjSub t⁻¹ L', CGT.Foote82.BranchAAux.isComponentOf_conj hL' htX', ?_⟩
       rw [B6.mem_conjSub]
       have : (t⁻¹)⁻¹ * (t⁻¹ * y * t) * t⁻¹ = y := by group
       rw [this]
@@ -153,7 +99,7 @@ theorem normalizer_le_M_of_component {X T M L : Subgroup (MulAut V)} (hmp : MinP
   refine ⟨hL.1 hb.1, ?_⟩
   have hb' : b⁻¹ ∈ L ⊓ Subgroup.normalizer ((T ⊓ L : Subgroup (MulAut V)) : Set (MulAut V)) :=
     (L ⊓ Subgroup.normalizer ((T ⊓ L : Subgroup (MulAut V)) : Set (MulAut V))).inv_mem hb
-  exact mem_normalizer_closure_of_gens (key b hb) (fun y hy => by simpa using key b⁻¹ hb' y hy)
+  exact mem_normalizer_closure_of_conj (key b hb) (fun y hy => by simpa using key b⁻¹ hb' y hy)
 
 theorem not_component_le_M {X T M L : Subgroup (MulAut V)} (hmp : MinParabolic X T M)
     (hO2 : CFSG.Open.pCoreOf 2 X = ⊥) (hL : CFSG.Open.IsComponentOf L X) : ¬ L ≤ M := by
@@ -167,7 +113,7 @@ theorem not_component_le_M {X T M L : Subgroup (MulAut V)} (hmp : MinParabolic X
   have hLY : L ≤ Y := fun l hl => Subgroup.subset_closure ⟨1, X.one_mem, l, hl, by group⟩
   have hYn : X ≤ Subgroup.normalizer (Y : Set (MulAut V)) := by
     intro g hg
-    refine mem_normalizer_closure_of_gens (fun y hy => ?_) (fun y hy => ?_)
+    refine mem_normalizer_closure_of_conj (fun y hy => ?_) (fun y hy => ?_)
     · obtain ⟨x, hx, l, hl, rfl⟩ := hy
       exact Subgroup.subset_closure ⟨g * x, X.mul_mem hg hx, l, hl, by group⟩
     · obtain ⟨x, hx, l, hl, rfl⟩ := hy
@@ -187,7 +133,7 @@ theorem not_component_le_M {X T M L : Subgroup (MulAut V)} (hmp : MinParabolic X
       intro L'' hL''
       refine (Subgroup.closure_le _).2 ?_
       rintro _ ⟨x, hx, l, hl, rfl⟩
-      have hL' : CFSG.Open.IsComponentOf (B6.conjSub x L) X := B113.isComponentOf_conj hL hx
+      have hL' : CFSG.Open.IsComponentOf (B6.conjSub x L) X := CGT.Foote82.BranchAAux.isComponentOf_conj hL hx
       have hy : x * l * x⁻¹ ∈ B6.conjSub x L := by
         rw [B6.mem_conjSub]
         have : x⁻¹ * (x * l * x⁻¹) * x = l := by group
@@ -203,11 +149,11 @@ theorem not_component_le_M {X T M L : Subgroup (MulAut V)} (hmp : MinParabolic X
       have hx' : x ∈ twoResidual X ⊔ T := by
         rw [← hmp.eq_twoResidual_sup]
         exact hx
-      obtain ⟨a, ha, b, hb, rfl⟩ := (B19Aux.mem_sup_iff_of_le_normalizer
+      obtain ⟨a, ha, b, hb, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer'
         (hmp.isSylow.1.trans (le_normalizer_twoResidual X))).1 hx'
       refine ⟨b, hb, ?_⟩
       have hLb : CFSG.Open.IsComponentOf (B6.conjSub b L) X :=
-        B113.isComponentOf_conj hL (hmp.isSylow.1 hb)
+        CGT.Foote82.BranchAAux.isComponentOf_conj hL (hmp.isSylow.1 hb)
       rw [B6.conjSub_mul, B6.conjSub_eq_self (hYcomp _ hLb (h2 ha))]
     have hYM : Y ≤ M := by
       refine (Subgroup.closure_le M).2 ?_
@@ -232,7 +178,7 @@ theorem asB69RankOneBorel_proved : AsB69RankOneBorel := by
   obtain ⟨e, he, hnat⟩ := hex
   obtain ⟨-, hmp, hO2, -, -, hA, hL, hLA⟩ := hH
   have hTL : CFSG.QuasithinUnique.IsSylowTwoOf (T ⊓ L) L :=
-    A312.isSylowTwoOf_inf_of_subnormal hL.2.1 hmp.isSylow
+    QuasithinUnique.L246C127.isSylowTwoOf_inf_of_isSubnormal' hL.2.1 hmp.isSylow
   apply le_antisymm
   · obtain ⟨K, hKf, hKfin, hK, π₀, hπ₀⟩ := hnat
     let π : ↥(StatedSL 2 K) →* ↥L := π₀

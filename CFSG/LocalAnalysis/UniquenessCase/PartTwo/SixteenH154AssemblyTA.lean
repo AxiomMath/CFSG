@@ -16,13 +16,6 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem s16h_isComponentOf_map_mulEquiv_apply {A B : Type} [Group A] [Group B]
-    (e : A ≃* B) {L H : Subgroup A} (h : CFSG.Open.IsComponentOf L H) :
-    CFSG.Open.IsComponentOf (L.map e.toMonoidHom) (H.map e.toMonoidHom) :=
-  ⟨Subgroup.map_mono h.1, CFSG.Open.IsSubnormal.map e.toMonoidHom h.2.1,
-    CFSG.Open.IsQuasisimple.of_mulEquiv (L.equivMapOfInjective e.toMonoidHom e.injective).symm
-      h.2.2⟩
-
 private theorem s16h_cyclic_sylow_three_of_lie_shape {X : Type} [Group X] [Finite X]
     (h : IsL3 X 1 ∨ UC22.IsL2 X 2 ∨ UC22.IsL2 X 3) :
     ∀ Q : Sylow 3 X, IsCyclic ↥(Q : Subgroup X) := by
@@ -75,7 +68,7 @@ theorem s16h_pRank_three_eq_one_of_lie_cover (D : Data G) {V₀ V : Subgroup G}
   refine le_antisymm ?_ ?_
   · exact s16h_pRank_cover_le_one_of_cyclic_sylow D h hK hne Nat.prime_three (by norm_num) hcyc
   · rw [CFSG.SectionRank.pRank_eq_pRank_top_subgroup (p := 3) K]
-    exact CFSG.one_le_pRank_of_dvd_card Nat.prime_three h3K
+    exact s15_Three_one_le_pRank_of_dvd Nat.prime_three h3K
 
 theorem s16h_four_or_strong_of_tensor (D : Data G) (S : s16h_Std D) (_hσ : D.sig = D.sig1)
     {V₀ V L : Subgroup G} (h : Setting16 D V₀ V L)
@@ -109,7 +102,7 @@ theorem s16h_four_or_strong_of_tensor (D : Data G) (S : s16h_Std D) (_hσ : D.si
   have hKb : IsComponentOf Kb (Mbar D.M V₀ V hV) := by
     have h1 : IsComponentOf (K.map (MulAut.conj g).toMonoidHom)
         ((Mbar D.M V₀ V hV).map (MulAut.conj g).toMonoidHom) :=
-      s16h_isComponentOf_map_mulEquiv_apply (MulAut.conj g) hK
+      WeakClosure81.fourFive_isComponentOf_map (MulAut.conj g) hK
     rw [hMbar] at h1
     exact h1
   obtain ⟨K₁, hK₁mem, hK₁bar⟩ := s16h_exists_cover D S.h127 S.h119 h.hyp151.hyp125 hK

@@ -40,7 +40,7 @@ theorem eq_of_isBlock2_of_quasisimple {G₀ R L B : Subgroup G} (hL : L ∈ cCom
   have hBL : B ≤ L := C2Push.le_of_perfect_le_sup hR2 hRL hBperf (by rw [sup_comm]; exact hB.2.1)
   have hsubH : IsSubnormal B (R ⊔ L) := IsBlock2.isSubnormal hB
   have hsubL : IsSubnormal B L := A3.subnormal_of_le_of_le hsubH hBL le_sup_right
-  have hsubG : IsSubnormal B G₀ := A3.subnormal_trans hsubL (subnormal_of_mem_cComp hL)
+  have hsubG : IsSubnormal B G₀ := LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' hsubL (subnormal_of_mem_cComp hL)
   have hBne : B ≠ ⊥ := by
     intro hB0
     have h1 : Subsingleton ↥B := by rw [hB0]; infer_instance

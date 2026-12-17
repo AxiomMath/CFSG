@@ -16,7 +16,7 @@ theorem card_projSL_two_of_odd {K : Type} [Field K] [Finite K] (hodd : Odd (Nat.
     Nat.card (projSL 2 K) = Nat.card K * (Nat.card K ^ 2 - 1) / 2 := by
   have e : StatedProj (StatedSL 2 K) ≃* projSL 2 K :=
     (CFSG.RankThree.PartTwo.Census.statedProjEquivProjImage (StatedSL 2 K)).trans
-      (MulEquiv.subgroupCongr (CFSG.RankThree.PartTwo.Census.projImage_statedSL 2 K))
+      (MulEquiv.subgroupCongr (PGLModel.projImage_statedSL 2 K))
   rw [← Nat.card_congr e.toEquiv,
     CFSG.Timmesfeld.ClassicalOrders.card_statedProj_statedSL (K := K) (n := 2) (by norm_num)]
   have hg : Nat.gcd 2 (Nat.card K - 1) = 2 := by

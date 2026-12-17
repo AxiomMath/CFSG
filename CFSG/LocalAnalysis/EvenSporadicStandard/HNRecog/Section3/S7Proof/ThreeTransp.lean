@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.S7Proof.Basic
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.PerpProof.PerpDihedral
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -10,25 +12,6 @@ namespace CFSG.EvenSporadicStandard.HNRecog.Section3
 open CFSG.EvenSporadicStandard.HNRecog
 
 variable {G : Type} [Group G]
-
-private theorem threeTransp_isConj_mul_comm (u v : G) : IsConj (u * v) (v * u) :=
-  isConj_iff.mpr ⟨u⁻¹, by group⟩
-
-private theorem threeTransp_pow_two_ne_three (k : ℕ) : 2 ^ k ≠ 3 := by
-  intro h
-  have hle : k ≤ 1 := by
-    by_contra hlt
-    push Not at hlt
-    have h4 : 2 ^ 2 ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) hlt
-    norm_num at h4
-    omega
-  have hkpos : k ≠ 0 := by
-    intro h0
-    rw [h0] at h
-    norm_num at h
-  have hk : k = 1 := by omega
-  rw [hk] at h
-  norm_num at h
 
 private theorem threeTransp_false_of_center {d e a x : G} (hd2 : d ^ 2 = 1) (he2 : e ^ 2 = 1)
     (ha2 : a ^ 2 = 1)
@@ -70,7 +53,7 @@ private theorem threeTransp_false_of_pcore {d e a x : G}
       (Subgroup.orderOf_coe (⟨a * x, hQax⟩ : ↥(CFSG.Open.pCoreOf 2 (Gxy d e)))).trans hk
     simpa using hcoe
   rw [haxord] at horder
-  exact threeTransp_pow_two_ne_three k horder.symm
+  exact two_pow_ne_three k horder.symm
 
 theorem s7_three {a z x d e : G} (H : S7Hyps a z) (hx : x ∈ orb3A a a)
     (hd : d ∈ orb2A a a ∩ orb2A a x) (he : e ∈ orb2A a a ∩ orb2A a x) :
@@ -84,7 +67,7 @@ theorem s7_three {a z x d e : G} (H : S7Hyps a z) (hx : x ∈ orb3A a a)
   have ha2 : a ^ 2 = 1 := s7_sq_of_isConj_a H (IsConj.refl a)
   have hda : IsConj d a := hd.1.1.symm
   have ha_dd : a ∈ orb2A d d :=
-    ⟨hda, (hda.trans hd.1.2).trans (threeTransp_isConj_mul_comm a d)⟩
+    ⟨hda, (hda.trans hd.1.2).trans (isConj_mul_comm a d)⟩
   have he_sBase : e ∈ sBase d a := by
     have hdm : d * d = 1 := by simpa [pow_two] using hd2
     refine ⟨hd.1.1.symm.trans he.1.1, hd.1.1.symm.trans he.1.2, ?_, ?_⟩
@@ -97,13 +80,13 @@ theorem s7_three {a z x d e : G} (H : S7Hyps a z) (hx : x ∈ orb3A a a)
   have hP : PerpFacts d z := H'.perp.self
   have hF5 : IsF5Type d z := H'.isF5
   have ha_inter : a ∈ orb2A d d ∩ orb2A d e :=
-    ⟨ha_dd, ⟨hda, (hda.trans he.1.2).trans (threeTransp_isConj_mul_comm a e)⟩⟩
+    ⟨ha_dd, ⟨hda, (hda.trans he.1.2).trans (isConj_mul_comm a e)⟩⟩
   have hx_dd : x ∈ orb2A d d :=
     ⟨hd.1.1.symm.trans hx.1,
-      (hd.1.1.symm.trans hd.2.2).trans (threeTransp_isConj_mul_comm x d)⟩
+      (hd.1.1.symm.trans hd.2.2).trans (isConj_mul_comm x d)⟩
   have hx_de : x ∈ orb2A d e :=
     ⟨hd.1.1.symm.trans hx.1,
-      (hd.1.1.symm.trans he.2.2).trans (threeTransp_isConj_mul_comm x e)⟩
+      (hd.1.1.symm.trans he.2.2).trans (isConj_mul_comm x e)⟩
   have hx_inter : x ∈ orb2A d d ∩ orb2A d e := ⟨hx_dd, hx_de⟩
   fin_cases i
   · have h0 : e ∈ sBase d a ∧ IsConj d (d * e) := by simpa [sSet] using hi

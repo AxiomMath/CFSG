@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SignalizerFunctor.IncompleteHallProduct
 public import CFSG.LocalAnalysis.SignalizerFunctor.SolvablePrimeCore
 public import CFSG.LocalAnalysis.SignalizerFunctor.NormalSylowPrimeExclusion
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -36,7 +37,7 @@ theorem incomplete_abelian_hall_product_commutator_centralizer_disjoint (acting 
   have commutator_factor : ⁅commutators, acting⁆ ≤ factor := by
     apply (Subgroup.commutator_mono le_rfl acting_le).trans
     rw [Subgroup.commutator_comm]
-    exact commutator_le_of_normalizing factor commutators commutators_normalizes
+    exact commutator_le_of_normalized factor commutators commutators_normalizes
   have factor_disjoint : commutators ⊓ factor = ⊥ := by
     obtain ⟨exponent, cardinality⟩ := datum.factor_pgroup.exists_card_eq
     have orders_coprime : Nat.Coprime (Nat.card commutators) (Nat.card factor) := by
@@ -45,7 +46,7 @@ theorem incomplete_abelian_hall_product_commutator_centralizer_disjoint (acting 
     exact (Subgroup.disjoint_of_coprime_natCard orders_coprime).eq_bot
   have commutator_trivial : ⁅commutators, acting⁆ = ⊥ := by
     apply le_bot_iff.mp
-    exact (le_inf (commutator_le_of_normalizing commutators acting normalized) commutator_factor).trans
+    exact (le_inf (commutator_le_of_normalized commutators acting normalized) commutator_factor).trans
       factor_disjoint.le
   exact nontrivial (idempotent.symm.trans commutator_trivial)
 

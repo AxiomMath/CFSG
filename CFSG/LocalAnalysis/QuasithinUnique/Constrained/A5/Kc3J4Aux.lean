@@ -2,6 +2,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4ClassBase
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 

@@ -10,6 +10,7 @@ public import CFSG.Quasithin.Background.F918V5GComp
 public import CFSG.Quasithin.EmptyFaithful.R3cBase
 public import CFSG.Quasithin.Background.F918G1
 public import CFSG.Quasithin.Background.FFC5Two
+import CFSG.Shared.Assembly.Subnormal
 
 public section
 
@@ -135,7 +136,7 @@ theorem s15_eq_one_of_tripleA6_component
     exists_faithful_barImage_of_tripleA6 c.setting.hyp16.hyp125 c.std.h127 c.std.h119
       hcompH hHhat ψ hψ
   have hcomp' : CFSG.Open.IsComponentOf (H.map (MulAut.conj g).toMonoidHom) A :=
-    CFSG.Quasithin.F918V5G.isComponentOf_map_conj hcompH hgA
+    CGT.Foote82.BranchAAux.isComponentOf_conj hcompH hgA
   have hH'hat : IsHat (H.map (MulAut.conj g).toMonoidHom) (alternatingGroup (Fin 6)) :=
     IsHat.of_mulEquiv (H.equivMapOfInjective (MulAut.conj g).toMonoidHom
       (MulAut.conj g).injective) hHhat

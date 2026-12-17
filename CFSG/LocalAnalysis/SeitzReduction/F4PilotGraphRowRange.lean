@@ -75,7 +75,7 @@ theorem pieceSpan_le_sup_neighbourCore [Finite G] [Finite K] (hq : 4 ≤ Nat.car
     have hn : ((e.symm (n1242 K) : L) : G) ∈ neighbourCore e .X ⊔ neighbourCore e .Y :=
       hL (e.symm (n1242 K)).2
     change ((e.symm (n1242 K) : L) : G) * g * ((e.symm (n1242 K) : L) : G)⁻¹ ∈ _
-    exact mul_mem (mul_mem hn (mem_sup_left hg)) (inv_mem hn)
+    exact mul_mem (mul_mem hn (Subgroup.mem_sup_left hg)) (inv_mem hn)
   refine iSup_le fun J => ?_
   by_cases h0 : (0 : Fin (Tag.rank .F4)) ∈ J.1
   · by_cases h3 : (3 : Fin (Tag.rank .F4)) ∈ J.1

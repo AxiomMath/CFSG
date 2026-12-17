@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.TBLitL34PFrame
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsSec5Four
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -38,13 +39,6 @@ theorem Z0_le_C₃ :
   · exact r₃_comm_tg8
   · exact r₃_comm_tg12
 
-theorem factorization_sixty_two : (60 : ℕ).factorization 2 = 2 := by
-  have hprod : (60 : ℕ) = 2 ^ 2 * 15 := by norm_num
-  rw [hprod, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.factorization_pow, Finsupp.smul_apply, Nat.Prime.factorization_self Nat.prime_two,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 15)]
-  rfl
-
 variable {X : Type} [Group X] [Finite X]
 
 theorem false_of_graph
@@ -65,7 +59,7 @@ theorem false_of_graph
     ((Q.isPGroup).map ψ).comap_subtype
   obtain ⟨P, hWP⟩ := hW.exists_le_sylow
   have hZ0card : Nat.card (Z0.subgroupOf C₃) = 2 ^ (Nat.card ↥C₃).factorization 2 := by
-    rw [card_C₃, factorization_sixty_two,
+    rw [card_C₃, factorization_sixty,
       Nat.card_congr (subgroupOfEquivOfLe Z0_le_C₃).toEquiv, card_Z0]
     norm_num
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq ↥C₃ (Sylow.ofCard _ hZ0card) P

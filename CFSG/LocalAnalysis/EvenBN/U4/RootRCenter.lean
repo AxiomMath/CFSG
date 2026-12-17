@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.U4.RootR
 public import CFSG.LocalAnalysis.EvenBN.U5.Prelim
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -9,8 +12,8 @@ namespace CFSG.LocalAnalysis.EvenBN.U4
 
 open Subgroup CFSG.Open CFSG.LocalAnalysis CFSG.LocalAnalysis.ComponentInitial
   CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
-open CFSG.LocalAnalysis.EvenBN.Common (mem_normalizer_sup mem_normalizer_inf
-  exists_mem_inf_centralizer_mul_of_coprime centralizerMod mem_centralizerMod)
+open CFSG.LocalAnalysis.EvenBN.Common (exists_mem_inf_centralizer_mul_of_coprime centralizerMod
+  mem_centralizerMod)
 
 section Model
 
@@ -82,7 +85,7 @@ theorem normalizer_P1_le_normalizer_F (hS : Setting h L η t Q T) :
   have key : ∀ g ∈ normalizer ((miyamotoF1G h L η t ⊔ miyamotoPG h L η : Subgroup G) : Set G),
       ∀ φ ∈ miyamotoFG h L η t Q, g * φ * g⁻¹ ∈ miyamotoFG h L η t Q := by
     intro g hg φ hφ
-    have hφP1 : φ ∈ miyamotoF1G h L η t ⊔ miyamotoPG h L η := mem_sup_left (hS.F_le_F1 hφ)
+    have hφP1 : φ ∈ miyamotoF1G h L η t ⊔ miyamotoPG h L η := Subgroup.mem_sup_left (hS.F_le_F1 hφ)
     have hgφ : g * φ * g⁻¹ ∈ miyamotoF1G h L η t ⊔ miyamotoPG h L η :=
       (mem_normalizer_iff.1 hg φ).1 hφP1
     refine hS.mem_F_of_commutator_mem_E hgφ fun y hy => ?_
@@ -102,7 +105,7 @@ theorem RG_le_normalizer_F (hS : Setting h L η t Q T) :
   hS.RG_le_normalizer_P1.trans hS.normalizer_P1_le_normalizer_F
 
 theorem F_le_RG (hS : Setting h L η t Q T) : miyamotoFG h L η t Q ≤ miyamotoRG h L η t Q :=
-  fun _ hx => hS.P1_le_miyamotoRG (mem_sup_left (hS.F_le_F1 hx))
+  fun _ hx => hS.P1_le_miyamotoRG (Subgroup.mem_sup_left (hS.F_le_F1 hx))
 
 theorem E_le_RG (hS : Setting h L η t Q T) : miyamotoEG h L η Q ≤ miyamotoRG h L η t Q :=
   hS.E_le_F.trans hS.F_le_RG
@@ -137,9 +140,9 @@ theorem commutator_W_Yc_mem_E (hS : Setting h L η t Q T) {w y : G}
   have hWF : W ≤ normalizer (miyamotoFG h L η t Q : Set G) :=
     inf_le_left.trans hS.RG_le_normalizer_F
   have hIW : miyamotoIG h L η ≤ normalizer (W : Set G) := fun i hi =>
-    mem_normalizer_inf (hS.IG_le_normalizer_RG hi) (hS.IG_le_normalizer_centralizer hJ₁ hi)
+    mem_normalizer_inf_of_mem (hS.IG_le_normalizer_RG hi) (hS.IG_le_normalizer_centralizer hJ₁ hi)
   have hJA : J₁ ⊔ J₂ ≤ normalizer (A : Set G) := fun j hj =>
-    mem_normalizer_sup (hIW (hJ hj)) (hS.IG_le_normalizer_FG (hJ hj))
+    BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes (hIW (hJ hj)) (hS.IG_le_normalizer_FG (hJ hj))
   have hERc := hS.RG_le_centralizer_E
   have hE := gomi_commutator_mem_conj (p := 2) (A := A) (N := miyamotoEG h L η Q) (J₁ := J₁)
     (J₂ := J₂) (hS.isPGroup_RG.to_le hAR)
@@ -152,7 +155,7 @@ theorem commutator_W_Yc_mem_E (hS : Setting h L η t Q T) {w y : G}
       rw [Subgroup.coe_mul_of_left_le_normalizer_right W _ hWF] at ha'
       obtain ⟨w', hw', φ, hφ, rfl⟩ := ha'
       obtain ⟨e, he, y', hy', rfl⟩ := hS.exists_mul_of_mem_F hφ
-      refine ⟨w', ⟨mem_sup_left hw', hw'.2⟩, y', ⟨mem_sup_right (mem_sup_right hy'), hy'.2⟩,
+      refine ⟨w', ⟨Subgroup.mem_sup_left hw', hw'.2⟩, y', ⟨Subgroup.mem_sup_right (Subgroup.mem_sup_right hy'), hy'.2⟩,
         e, he, ?_⟩
       have hey : e * y' = y' * e := hS.F1_comm (hS.E_le_F1 he) hy'.1
       rw [hey, mul_assoc])
@@ -164,7 +167,7 @@ theorem commutator_W_Yc_mem_E (hS : Setting h L η t Q T) {w y : G}
       rw [hS.F1_inf_centralizer_I1, mem_bot] at this
       rw [this]
       exact one_mem _)
-  exact hE w ⟨mem_sup_left hw, hw.2⟩ y ⟨mem_sup_right (mem_sup_right hy), hy.2⟩
+  exact hE w ⟨Subgroup.mem_sup_left hw, hw.2⟩ y ⟨Subgroup.mem_sup_right (Subgroup.mem_sup_right hy), hy.2⟩
 
 theorem commutator_F_RG_mem_E (hS : Setting h L η t Q T) {φ r : G}
     (hφ : φ ∈ miyamotoFG h L η t Q) (hr : r ∈ miyamotoRG h L η t Q) :
@@ -172,7 +175,7 @@ theorem commutator_F_RG_mem_E (hS : Setting h L η t Q T) {φ r : G}
   obtain ⟨w, hw, y, hy, rfl⟩ := hS.exists_mul_of_mem_RG hr
   obtain ⟨e, he, c, hc, rfl⟩ := hS.exists_mul_of_mem_F hφ
   have hcF : c ∈ miyamotoF1G h L η t := hc.1
-  have hcR : c ∈ miyamotoRG h L η t Q := hS.P1_le_miyamotoRG (mem_sup_left hcF)
+  have hcR : c ∈ miyamotoRG h L η t Q := hS.P1_le_miyamotoRG (Subgroup.mem_sup_left hcF)
   have hwR : w ∈ miyamotoRG h L η t Q := hw.1
   have hyc : y * c = c * y := hS.F1_comm hy hcF
   have hyc' : y * c⁻¹ = c⁻¹ * y := by
@@ -182,7 +185,7 @@ theorem commutator_F_RG_mem_E (hS : Setting h L η t Q T) {φ r : G}
   have hX := hS.commutator_W_Yc_mem_E hw hc
   have hz : c * w * (w⁻¹ * c⁻¹ * w * c)⁻¹ * (c * w)⁻¹ ∈ miyamotoEG h L η Q :=
     (mem_normalizer_iff.1 (hS.RG_le_normalizer_E (mul_mem hcR hwR)) _).1 (inv_mem hX)
-  have hyR : y ∈ miyamotoRG h L η t Q := hS.P1_le_miyamotoRG (mem_sup_left hy)
+  have hyR : y ∈ miyamotoRG h L η t Q := hS.P1_le_miyamotoRG (Subgroup.mem_sup_left hy)
   have hXR : c * w * y * c⁻¹ ∈ miyamotoRG h L η t Q :=
     mul_mem (mul_mem (mul_mem hcR hwR) hyR) (inv_mem hcR)
   have heX : e * (c * w * y * c⁻¹) = (c * w * y * c⁻¹) * e :=
@@ -215,11 +218,11 @@ theorem exists_ne_one_commute_t (hS : Setting h L η t Q T) {X : Subgroup G} (hX
 
 theorem t_mem_normalizer_RG (hS : Setting h L η t Q T) :
     t ∈ normalizer (miyamotoRG h L η t Q : Set G) :=
-  hS.miyamotoS_le_normalizer_RG (hS.Q1_le_miyamotoS (mem_sup_right hS.t_mem_Q))
+  hS.miyamotoS_le_normalizer_RG (hS.Q1_le_miyamotoS (Subgroup.mem_sup_right hS.t_mem_Q))
 
 theorem t_mem_normalizer_P1 (hS : Setting h L η t Q T) :
     t ∈ normalizer ((miyamotoF1G h L η t ⊔ miyamotoPG h L η : Subgroup G) : Set G) :=
-  hS.miyamotoS_le_normalizer_P1 (hS.Q1_le_miyamotoS (mem_sup_right hS.t_mem_Q))
+  hS.miyamotoS_le_normalizer_P1 (hS.Q1_le_miyamotoS (Subgroup.mem_sup_right hS.t_mem_Q))
 
 theorem t_mem_normalizer_centralizer_I1 (hS : Setting h L η t Q T) :
     t ∈ normalizer (centralizer (miyamotoI1G h L η : Set G) : Set G) :=
@@ -254,7 +257,7 @@ theorem mem_F_of_mem_RG_of_commutator (hS : Setting h L η t Q T) {x : G}
   have hY : Z ⊓ centralizer (miyamotoI1G h L η : Set G) = ⊥ := by
     by_contra hne
     obtain ⟨y, hy, hy1, hyt⟩ := hS.exists_ne_one_commute_t (hZ2.to_le inf_le_left) hne
-      (mem_normalizer_inf htZ hS.t_mem_normalizer_centralizer_I1)
+      (mem_normalizer_inf_of_mem htZ hS.t_mem_normalizer_centralizer_I1)
     obtain ⟨hyZ, hyI⟩ := mem_inf.1 hy
     have hyP : y ∈ miyamotoPG h L η := by
       rw [← hS.RG_inf_C]
@@ -271,13 +274,13 @@ theorem mem_F_of_mem_RG_of_commutator (hS : Setting h L η t Q T) {x : G}
   have hsolv : Group.IsSolvable Z := by
     have := hZ2.isNilpotent
     infer_instance
-  have hcop := coprime_of_odd_of_isPGroup (hS.odd_card_of_le_IG hI1) hZ2
+  have hcop := coprime_card_of_odd (hS.odd_card_of_le_IG hI1) hZ2
   have hxZ : x ∈ Z := ⟨hx, hc⟩
   have hZP : Z ≤ normalizer ((Z ⊓ (miyamotoF1G h L η t ⊔ miyamotoPG h L η) : Subgroup G) :
-      Set G) := fun z hz => mem_normalizer_inf (le_normalizer hz) (hS.RG_le_normalizer_P1 (hZR hz))
+      Set G) := fun z hz => mem_normalizer_inf_of_mem (le_normalizer hz) (hS.RG_le_normalizer_P1 (hZR hz))
   obtain ⟨c, hc', n, hn, rfl⟩ := exists_mem_inf_centralizer_mul_of_coprime inf_le_left hZP
     (hI1.trans hIZ)
-    (fun _ hs => mem_normalizer_inf (hIZ (hI1 hs)) (hS.IG_le_normalizer_P1 (hI1 hs)))
+    (fun _ hs => mem_normalizer_inf_of_mem (hIZ (hI1 hs)) (hS.IG_le_normalizer_P1 (hI1 hs)))
     hsolv hcop hxZ fun s hs => by
       refine mem_inf.2 ⟨mul_mem (inv_mem hxZ) ((mem_normalizer_iff.1 (hIZ (hI1 hs)) x).1 hxZ), ?_⟩
       exact hS.inv_mul_conj_mem_P1_of_mem_I1 hx hs
@@ -303,7 +306,7 @@ theorem centerIn_RG (hS : Setting h L η t Q T) :
     rw [← mem_centralizer_iff.1 hzC r hr, mul_inv_cancel_right, mul_inv_cancel]
     exact one_mem _
   rw [← hS.centerIn_P1]
-  exact mem_inf.2 ⟨mem_sup_left (hS.F_le_F1 hzF),
+  exact mem_inf.2 ⟨Subgroup.mem_sup_left (hS.F_le_F1 hzF),
     centralizer_le (SetLike.coe_subset_coe.2 hS.P1_le_miyamotoRG) hzC⟩
 
 theorem RG_inf_centralizer_F (hS : Setting h L η t Q T) :
@@ -321,8 +324,8 @@ theorem RG_inf_centralizer_F (hS : Setting h L η t Q T) :
     by_contra hne
     obtain ⟨y, hy, hy1, hyt⟩ := hS.exists_ne_one_commute_t
       (hS.isPGroup_RG.to_le (inf_le_left.trans inf_le_left)) hne
-      (mem_normalizer_inf (mem_normalizer_inf hS.t_mem_normalizer_RG
-        (mem_normalizer_centralizer htF)) hS.t_mem_normalizer_centralizer_I1)
+      (mem_normalizer_inf_of_mem (mem_normalizer_inf_of_mem hS.t_mem_normalizer_RG
+        (mem_normalizer_centralizer_of_mem htF)) hS.t_mem_normalizer_centralizer_I1)
     obtain ⟨⟨hyR, hyF⟩, hyI⟩ := hy
     have hyP : y ∈ miyamotoPG h L η := by
       rw [← hS.RG_inf_C]

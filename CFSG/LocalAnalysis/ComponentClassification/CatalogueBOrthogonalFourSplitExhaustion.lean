@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalFourSplitNormalization
+import Mathlib.Tactic.LinearCombination
 
 public noncomputable section
 

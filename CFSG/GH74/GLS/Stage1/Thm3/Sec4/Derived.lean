@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec4.Glue
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -15,7 +16,7 @@ theorem ivk_1_2f_lifted_of_II4 (h44 : II4_44) (hAut : II4_Aut) : IVK_1_2f_lifted
     simpa only [Set.mem_insert_iff, Set.mem_singleton_iff] using hK
   have hQ := h44 G h.simple z h.orderOf_z K (h.comp_isPCompIn hKc) (h.comp_pRank hKc)
   have hw : y * y ∈ normalizer (K : Set G) := mul_mem hyn hyn
-  have hw2 : (y * y) * (y * y) = 1 := mul_self_eq_one_of_orderOf_eq_two hord
+  have hw2 : (y * y) * (y * y) = 1 := mul_self_of_orderOf_eq_two hord
   have hD := ((hAut (↥K ⧸ pPrimeCore 2 ↥K) hQ).2.2 (phi K (y * y) hw)
     (phi_mul_self K hw hw2)).2
   by_contra hno

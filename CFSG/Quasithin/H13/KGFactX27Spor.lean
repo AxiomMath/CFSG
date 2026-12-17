@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.KGFactX27J4
 public import CFSG.Quasithin.H13.NQCoreP134X27Cfg
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.ThreeCoverFinal
+import CFSG.Shared.Sporadic.J4
 
 public section
 
@@ -98,7 +99,7 @@ theorem noX27ConfigQ_j4 :
     (noX27Simple_of_noIndex noIndexOvergroup_j4) fun X _ _ hX h3 ⟨e⟩ => ?_
   have : Group.IsPerfect X := hX.1
   exact false_of_odd_cover_trivial h3 e fun π hπ hC hodd =>
-    CFSG.SectionRank.J4_perfect_odd_cover_trivial CFSG.SectionRank.j4OrderHyp π hπ hC hodd
+    CFSG.SectionRank.J4_perfect_odd_cover_trivial RankThree.OddKernel.j4OrderHyp π hπ hC hodd
 
 theorem noX27ConfigQ_hs :
     NoX27ConfigQ fun (X : Type) [Group X] => Nonempty (X ≃* NativeSporadic.Carrier .HS) := by

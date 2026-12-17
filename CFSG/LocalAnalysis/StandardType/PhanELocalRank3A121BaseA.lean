@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.PhanELocalRank3A121T
 public import CFSG.LocalAnalysis.StandardType.PhanELocalRank3A121Nr
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
 
 public section
 
@@ -12,16 +13,6 @@ open CFSG.Monster.B.Geometry Module
 variable {K : Type} [Field K] [Finite K] (f : ℕ) [CharP K 2]
 
 omit [Finite K] [CharP K 2] in
-private theorem plh_mem_Vsub3 (v : Fin 4 → K) : v ∈ Vsub 4 3 ↔ v 3 = 0 := by
-  constructor
-  · intro hv
-    exact hv 3 (by norm_num)
-  · intro hv j hj
-    have hj3 : j = 3 := Fin.ext (by omega)
-    subst hj3
-    exact hv
-
-omit [Finite K] [CharP K 2] in
 private theorem plh_span_inf_Vsub3_bot {c : Fin 4 → K} (hc : c 3 ≠ 0) :
     Submodule.span K {c} ⊓ Vsub 4 3 = ⊥ := by
   rw [eq_bot_iff]
@@ -30,7 +21,7 @@ private theorem plh_span_inf_Vsub3_bot {c : Fin 4 → K} (hc : c 3 ≠ 0) :
   obtain ⟨hvs, hv3⟩ := Submodule.mem_inf.mp hv
   obtain ⟨a, rfl⟩ := Submodule.mem_span_singleton.mp hvs
   have h3 : a * c 3 = 0 := by
-    have hmem := (plh_mem_Vsub3 (a • c)).mp hv3
+    have hmem := (plh_mem_Vsub_three_iff (a • c)).mp hv3
     simpa using hmem
   have ha : a = 0 := by
     rcases mul_eq_zero.mp h3 with h | h
@@ -63,11 +54,11 @@ theorem exists_gen_off_V3 {u : Submodule K (Fin 4 → K)} (hu : BPt u)
     ∃ u₀ : Fin 4 → K, u = Submodule.span K {u₀} ∧ u₀ ∈ (Vtail : Submodule K (Fin 4 → K)) ∧
       u₀ 3 ≠ 0 := by
   obtain ⟨u₀, hu₀ne, hu₀span⟩ :=
-    CFSG.ClassicalInvolution.Phan.exists_eq_span_of_finrank_eq_one hu.2
+    exists_eq_span_of_finrank_eq_one hu.2
   have hu₀mem : u₀ ∈ u := hu₀span.symm ▸ Submodule.mem_span_singleton_self u₀
   refine ⟨u₀, hu₀span, hu.1 hu₀mem, ?_⟩
   intro h3
-  have hmem : u₀ ∈ u ⊓ Vsub 4 3 := ⟨hu₀mem, (plh_mem_Vsub3 u₀).mpr h3⟩
+  have hmem : u₀ ∈ u ⊓ Vsub 4 3 := ⟨hu₀mem, (plh_mem_Vsub_three_iff u₀).mpr h3⟩
   rw [hu3] at hmem
   exact hu₀ne (by simpa using hmem)
 
@@ -131,7 +122,7 @@ theorem sup_inf_V3 {c₀ y₀ : Fin 4 → K} (hc₀ : c₀ ∈ (Vtail : Submodul
           Submodule.mem_sup_left (Submodule.mem_sup_left
             (Submodule.mem_span_singleton_self c₀))
         have hcmem : c₀ ∈ Vsub (K := K) 4 3 := heq.symm ▸ hcmem'
-        exact hc3 ((plh_mem_Vsub3 c₀).mp hcmem)
+        exact hc3 ((plh_mem_Vsub_three_iff c₀).mp hcmem)
       have hlt' := Submodule.finrank_lt_finrank_of_lt hss
       rwa [hV3] at hlt'
     omega
@@ -190,7 +181,7 @@ theorem badj121_self (hK : Nat.card K = (2 ^ f) ^ 2) {c₀ δ : Fin 4 → K}
       rw [hδeq]
       exact Submodule.smul_mem _ _ hdiff
     have hδinf : δ ∈ Submodule.span K {c₀} ⊓ Vsub 4 3 :=
-      ⟨hδmem, (plh_mem_Vsub3 δ).mpr hδ3⟩
+      ⟨hδmem, (plh_mem_Vsub_three_iff δ).mpr hδ3⟩
     rw [plh_span_inf_Vsub3_bot (K := K) hc3] at hδinf
     exact hδn.1 (by simpa using hδinf)
   have hvec : (c₀ + s • δ) 3 • c₀ - c₀ 3 • (c₀ + s • δ) = (-(c₀ 3 * s)) • δ := by

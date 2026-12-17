@@ -8,9 +8,9 @@ public import CFSG.Certificates.Kernel.PermToolSound
 public import CFSG.Certificates.Kernel.Spor.SiftRSound
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
-public import CFSG.Certificates.Kernel.BfsPinSound
 public import CFSG.Certificates.Kernel.BfsPinUnpack
 public import CFSG.Certificates.Kernel.Spor.RawSlSound
+import CFSG.Init.Data.Nat.Fold
 
 public section
 
@@ -21,16 +21,6 @@ namespace CertificateChecks.KernelSpor.Co3First
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KC.BfsPin CFSG.KC.PermTool
 open CFSG.Sporadic.Schreier.Co3 CFSG.Sporadic.Schreier.Co3.Native CFSG.Sporadic.SuzOddCore
 open CFSG.Monster.B.Co2.Native CFSG.Certificates.Native
-
-theorem nat_all_iff {n : Nat} {f : (i : Nat) → i < n → Bool} :
-    Nat.all n f = true ↔ ∀ i (h : i < n), f i h = true := by
-  rw [Nat.all_eq_finRange_all, List.all_eq_true]
-  exact ⟨fun H i h => H ⟨i, h⟩ (List.mem_finRange _), fun H x _ => H x.1 x.2⟩
-
-theorem nat_any_iff {n : Nat} {f : (i : Nat) → i < n → Bool} :
-    Nat.any n f = true ↔ ∃ i, ∃ h : i < n, f i h = true := by
-  rw [Nat.any_eq_finRange_any, List.any_eq_true]
-  exact ⟨fun ⟨x, _, hx⟩ => ⟨x.1, x.2, hx⟩, fun ⟨i, h, hf⟩ => ⟨⟨i, h⟩, List.mem_finRange _, hf⟩⟩
 
 theorem posIn_toArray (L : List Nat) (x : Nat) : posIn L.toArray x = L.idxOf x := by
   unfold posIn
@@ -147,7 +137,7 @@ theorem cover : coversOK 36 co3KappaGens (co3M36Arrs.extract 0 6) = true := by
       exact ⟨Nat.eq_of_beq_eq_true a, b⟩
   have idA36 : idA 36 = unpack 36 6 (pidn 36 6) := (idK_sound hid).symm
   unfold coversOK allLt anyLt
-  rw [Bool.and_eq_true, nat_all_iff, nat_all_iff]
+  rw [Bool.and_eq_true, CFSG.nat_all_iff, CFSG.nat_all_iff]
   refine ⟨fun i hi => ?_, fun j hjl => ?_⟩
   · have hi7 : i < 7 := hgs ▸ hi
     rw [Bool.or_eq_true]
@@ -156,14 +146,14 @@ theorem cover : coversOK 36 co3KappaGens (co3M36Arrs.extract 0 6) = true := by
       rw [kappa_eq 0 (by norm_num), Nat.eq_of_beq_eq_true h0, idA36, eqA_unpack cid cid,
         Nat.beq_refl]
     · right
-      rw [nat_any_iff]
+      rw [CFSG.nat_any_iff]
       have hj6 : j < 6 := by omega
       refine ⟨j, by rw [hhs]; exact hj6, ?_⟩
       beta_reduce
       rw [kappa_eq (j + 1) hi7, hh j hj6, (key j hj6).1, eqA_unpack (key j hj6).2 (key j hj6).2,
         Nat.beq_refl]
   · have hj6 : j < 6 := hhs ▸ hjl
-    rw [nat_any_iff]
+    rw [CFSG.nat_any_iff]
     refine ⟨j + 1, by rw [hgs]; omega, ?_⟩
     beta_reduce
     rw [kappa_eq (j + 1) (by omega), hh j hj6, (key j hj6).1,

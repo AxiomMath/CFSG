@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3T7H4
 public import CFSG.ClassicalInvolution.Q3.Q3T7Q22Sect
 public import CFSG.ClassicalInvolution.Q3.Q3T7W21A01
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -79,10 +81,6 @@ theorem Frame21.le_centralizer_u {K K' J J' : Subgroup G} {z u t : G} {R R' T T'
       _ = (x * y) * s := by group
   exact ⟨key T hF.cRT hF.cR'T, key T' hF.cRT' hF.cR'T'⟩
 
-theorem sq_eq_one_of_natCard_le_two_frame {A : Subgroup G} (h : Nat.card A ≤ 2) {w : G}
-    (hw : w ∈ A) : w * w = 1 :=
-  CFSG.ClassicalInvolution.Asc77.sq_eq_one_of_natCard_le_two h hw
-
 variable {K K' J W : Subgroup G} {z u t : G}
 
 theorem Hyp21.exists_frame (h : Q3T8.Asc77.Hyp21 Ω K K' z u J t W) :
@@ -130,7 +128,7 @@ theorem Hyp21.exists_frame (h : Q3T8.Asc77.Hyp21 Ω K K' z u J t W) :
       (fun r hr => Subgroup.mem_centralizer_singleton_iff.mpr (hR'T₀ r hr t htT₀))
   have hB := twinFrame_isElemAbelian hΩ hd
   have hA2 : IsPGroup 2 (Subgroup.closure ({z, u, t} : Set G)) :=
-    CFSG.SignalizerFunctor.Helpers.elementary_abelian_isPGroup 2 _ hB
+    RankThreeCoreUniqueness.Helpers.elementary_isPGroup 2 _ hB
   have hKN' : K ≤ Subgroup.normalizer (K' : Set G) :=
     hΩ.le_normalizer_of_twin hK hK'Ω hne.symm hz hzK'
   have hK'N : K' ≤ Subgroup.normalizer (K : Set G) :=
@@ -179,7 +177,7 @@ theorem Hyp21.exists_frame (h : Q3T8.Asc77.Hyp21 Ω K K' z u J t W) :
     rw [← h1]
     exact ⟨(le_sup_left.trans le_sup_left : Subgroup.closure ({z, u, t} : Set G) ≤ Q) huA,
       hd.hu⟩
-  obtain ⟨x, hx, y, hy, hxy⟩ := AscE186.exists_mul_of_mem_sup_of_commutes hcomm huRR'
+  obtain ⟨x, hx, y, hy, hxy⟩ := ModelFacts.TG3.mem_sup_of_commutes hcomm huRR'
   have hcent : ∀ {L R₁ : Subgroup G}, IsSylow2In R₁ L → t ∈ Balance.Bootstrap.trivialOnQuot L →
       (∀ a ∈ Subgroup.closure ({z, u, t} : Set G), conjSub a R₁ = R₁) →
         ∀ r ∈ R₁, r * t = t * r := by
@@ -218,7 +216,7 @@ theorem Hyp21.exists_frame (h : Q3T8.Asc77.Hyp21 Ω K K' z u J t W) :
   have hcard : Nat.card ↥(R ⊓ R') ≤ 2 :=
     hΩ.card_le_two_of_le_inf hK hK'Ω hne.symm (hRsyl.2.1.to_le inf_le_left)
       (inf_le_left.trans hRsyl.1) (inf_le_right.trans hR'syl.1)
-  have hww : (x * x) * (x * x) = 1 := sq_eq_one_of_natCard_le_two_frame hcard hw
+  have hww : (x * x) * (x * x) = 1 := sq_eq_one_of_natCard_le_two hcard hw
   have hyy : y * y = x * x := by
     have : (y * y) = (x * x)⁻¹ := eq_inv_of_mul_eq_one_right hxy2
     rw [this]
@@ -292,7 +290,7 @@ theorem Hyp21.mem_tqMembers_u_J (h : Q3T8.Asc77.Hyp21 Ω K K' z u J t W) :
     J ∈ ExactLayer.tqMembers Ω u := by
   obtain ⟨J', R, R', T, T', x, y, -, -, -, hF⟩ := h.exists_frame
   exact (ExactLayer.mem_tqMembers_iff_exists_sylow h.std.stand.modU
-    (ExactLayer.isPGroup_zpowers_of_sq_eq_one h.hu2)).mpr ⟨h.hJ.1, T, hF.hT, hF.le_centralizer_u.1⟩
+    (isPGroup_two_zpowers_of_sq h.hu2)).mpr ⟨h.hJ.1, T, hF.hT, hF.le_centralizer_u.1⟩
 
 end Asc77
 end

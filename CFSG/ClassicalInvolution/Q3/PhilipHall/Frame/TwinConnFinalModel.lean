@@ -67,7 +67,7 @@ theorem isClassicalMember3On_conj_gen {X X' L : Subgroup G} {z : G} (c : G) (hX 
     rw [← hX]
     exact conj_mem_conjSub hz
   refine ⟨hz', ?_⟩
-  have h1 := TwinSecXg.isClassicalMember3_map_equiv φ h'
+  have h1 := IsClassicalMember3.map_mulEquiv φ h'
   have e1 : φ ⟨z, hz⟩ = ⟨c * z * c⁻¹, hz'⟩ := Subtype.ext (by rw [hφ])
   have e2 : (L.subgroupOf X).map φ.toMonoidHom = (conjSub c L).subgroupOf X' := by
     ext x
@@ -188,7 +188,7 @@ theorem model1520_of_twin_core {K₀ K' L : Subgroup G} {π : Set (Subgroup G)} 
     ⟨hcls _ hK'gπ, ⟨g * t * g⁻¹, htX⟩, isUniqueInvolution_subgroupOf hw hKgX,
       isUniqueInvolution_subgroupOf (hz'.conj g) hK'gX⟩
   have hne' : (conjSub g K').subgroupOf (piGen π) ≠ (conjSub g K₀).subgroupOf (piGen π) :=
-    subgroupOf_ne_of_ne hKgX hK'gX (fun h => hne (Frame.conjSub_injective g h))
+    subgroupOf_ne_of_ne hKgX hK'gX (fun h => hne (BSC.BSD.conjSub_inj g h))
   have hΩX := hypOmegaGen_conjClass_section hs.hyp hJΩ hKgX
   have h2X : IsPGroup 2 ↥((conjSub g K₀).subgroupOf (piGen π)) :=
     (hs.two _ hJΩ).of_equiv (Subgroup.subgroupOfEquivOfLe hKgX).symm

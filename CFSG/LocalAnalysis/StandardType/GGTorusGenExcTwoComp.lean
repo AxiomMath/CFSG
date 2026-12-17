@@ -10,6 +10,7 @@ import CFSG.LocalAnalysis.StandardType.GGTwE6RootKernelCount
 import CFSG.LocalAnalysis.ComponentInitial.BlockCentralQuotient
 import CFSG.HardMathSupport.Timmesfeld.LangTorus.RigidDescent
 import CFSG.HardMathSupport.Timmesfeld.LangTorus.ExcRoots
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -20,27 +21,6 @@ open CFSG CFSG.Assembly TableB CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley CFSG.LieType.AlgebraicGroups
 
 namespace ExcTwoGen
-
-theorem map_centralizer_singleton {G H : Type*} [Group G] [Group H]
-    (β : G →* H) (hβ : Function.Injective β) (x : G) :
-    (Subgroup.centralizer ({x} : Set G)).map β =
-      β.range ⊓ Subgroup.centralizer ({β x} : Set H) := by
-  ext z
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    refine Subgroup.mem_inf.2 ⟨⟨y, rfl⟩, ?_⟩
-    have hy' : Commute y x := Subgroup.mem_centralizer_singleton_iff.1 hy
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    exact hy'.map β
-  · rintro ⟨⟨y, rfl⟩, hz⟩
-    refine ⟨y, ?_, rfl⟩
-    have hz' : β y ∈ Subgroup.centralizer ({β x} : Set H) := hz
-    rw [Subgroup.mem_centralizer_singleton_iff] at hz'
-    change y ∈ Subgroup.centralizer ({x} : Set G)
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    apply hβ
-    rw [map_mul, map_mul]
-    exact hz'
 
 private theorem rootChar_latCorootZ_symmetrizedCartan
     {τ : Tag} {L : Type} [Field L] {α : Fin τ.rank → ℤ}
@@ -205,7 +185,7 @@ theorem exists_mem_ne_one_of_isComponentOf_of_langFrame_two
   have hJ' : CFSG.Open.IsComponentOf (J.map ι)
       (S.Γ ⊓ Subgroup.centralizer {rootDiagUnit τ a}) := by
     have h := CFSG.LocalAnalysis.ComponentInitial.isComponentOf_map_of_injective hJ ι hιinj
-    rw [map_centralizer_singleton ι hιinj x, hιrange, hιx] at h
+    rw [map_centralizer_single ι hιinj x, hιrange, hιx] at h
     exact CFSG.Assembly.isComponentOf_iff_open.1 h
   have hτ' : τ ≠ .G2 := by rcases hτ with rfl | rfl <;> decide
   obtain ⟨i, α, hJeq, hα⟩ := exists_rationalComponent_and_root S hτ' hpL hT hap h1 hJ'

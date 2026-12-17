@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GF2n.Stroth80.Sec12PerpModel
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -60,13 +61,13 @@ theorem Ctx.card_Spure_ge_pow {K : Type} [Field K] [Finite K] {γ : G → K}
   have hQS : Q ≤ hc.Spure := hc.Q_le_Spure
   have hCM : C ≤ M := fun t ht => hc.LB_le_M (hCS ht).1
   have hCN : C ≤ Subgroup.normalizer (Q : Set G) := fun t ht => hc.hyp.Q_normal.2 (hCM ht)
-  have hprod := card_sup_mul_card_inf_of_le_normalizer hCN
+  have hprod := GroupTheory.card_sup_mul_card_inf_of_normalizes hCN
   have hinf : Nat.card ↥(Q ⊓ C) ≤ Nat.card Z := by
     have hle : Q ⊓ C ≤ B := fun x hx => hc.conj_PerpB_inf_Q_le h2 h3 ⟨hx.2, hx.1⟩
     obtain ⟨g, hg⟩ := hc.conj
     calc Nat.card ↥(Q ⊓ C) ≤ Nat.card B := Subgroup.card_le_of_le hle
-      _ = Nat.card Z := by rw [hg, card_conjSubgroup]
-  have hCcard : Nat.card C = Nat.card (PerpB M Q B) := card_conjSubgroup ω _
+      _ = Nat.card Z := by rw [hg, natCard_conjSubgroup]
+  have hCcard : Nat.card C = Nat.card (PerpB M Q B) := natCard_conjSubgroup ω _
   have hsup : Nat.card ↥(Q ⊔ C) ≤ Nat.card hc.Spure := Subgroup.card_le_of_le (sup_le hQS hCS)
   have hPcard := hc.card_PerpB h
   rw [h.card] at hPcard

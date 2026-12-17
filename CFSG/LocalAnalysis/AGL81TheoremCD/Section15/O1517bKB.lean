@@ -28,6 +28,9 @@ public import CFSG.RankThree.LocalRank.SelectorCases
 public import CFSG.RankThree.PartOne.Assembly
 public import CFSG.RankThree.PartOne.S10.ThetaContract
 public import CFSG.RankThree.PartOne.S12.InputsBase
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_4
 
 public section
 
@@ -84,7 +87,7 @@ private lemma inner_conj_data {L : Type} [Group L] (hLsimple : IsSimpleGroup L)
   let _eK : ↥K ≃* L :=
     (Subgroup.subgroupOfEquivOfLe hInn).trans
       (MonoidHom.ofInjective
-        (CFSG.LocalAnalysis.RankThreeTheoremC.RankOneCent.conj_injective_of_center hZL)).symm
+        (conj_inj_of_center_bot hZL)).symm
   have hKsimple : IsSimpleGroup ↥K := _eK.isSimpleGroup
   have hKnonab : ∃ a b : ↥K, a * b ≠ b * a := by
     obtain ⟨a, b, hab⟩ := hLnonab
@@ -269,7 +272,7 @@ private lemma row_A6_gamma_primes {X : Type} [Group X] [Finite X] {K P : Subgrou
   have hno5 := not_five_dvd_card_gamma_of_partition hΓK hAcard hmem
   have hKcard : Nat.card K = 360 := by
     rw [Nat.card_congr φ.toEquiv,
-      CFSG.HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.alt6_A6_card]
+      ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   have hrK : r ∣ Nat.card K := hrdvd.trans (Subgroup.card_dvd_of_le hΓK)
   have hr360 : r ∣ 360 := by rwa [hKcard] at hrK
   have h360 : r ∣ 2 ^ 3 * (3 ^ 2 * 5) := by
@@ -362,7 +365,7 @@ private lemma row_A6_index_primes {L : Type} [Group L] {X₀ : Subgroup (MulAut 
     {r : ℕ} (hr : r.Prime) (hrdvd : r ∣ K.index) : r = 2 ∨ r = 3 := by
   have hKcard : Nat.card K = 360 := by
     rw [Nat.card_congr φ.toEquiv,
-      CFSG.HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.alt6_A6_card]
+      ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   have eL : L ≃* alternatingGroup (Fin 6) := eK.symm.trans φ
   have hAutL : Nat.card (MulAut L) ∣ 1440 := by
     have hcongr : Nat.card (MulAut L) =

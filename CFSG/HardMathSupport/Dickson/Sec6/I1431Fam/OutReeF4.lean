@@ -13,15 +13,6 @@ open CFSG.ComponentClassification.UnbalancedCatalog
 open CFSG.HardMathSupport.Dickson.Sec6.I923
 open scoped commutatorElement
 
-theorem t6outreef4_commutator_le_inner {G : Type} [Group G] (hc : IsCyclic (Outer G)) :
-    commutator (MulAut G) ≤ inner G := by
-  rw [commutator_def, Subgroup.commutator_le]
-  intro a _ b _
-  have h : (QuotientGroup.mk' (inner G)) ⁅a, b⁆ = 1 := by
-    rw [map_commutatorElement, commutatorElement_eq_one_iff_mul_comm.2
-      (hc.isMulCommutative.is_comm.comm _ _)]
-  exact (QuotientGroup.eq_one_iff _).1 h
-
 section
 
 

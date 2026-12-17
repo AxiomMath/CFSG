@@ -137,7 +137,7 @@ theorem ffJ_le_normalizer_of_card_three (hV : ∀ v : V, v ^ 2 = 1) {T K A : Sub
         rw [Subgroup.commutator_le]
         intro a ha j hj
         have haX : a ∈ autSub H U := autSub_mono hKH U ha
-        have hjJ : j ∈ ffJ (autSub H U) := B6.le_ffJ hAoff hj
+        have hjJ : j ∈ ffJ (autSub H U) := B19.le_ffJ hAoff hj
         have h1 : a * j * a⁻¹ ∈ ffJ (autSub H U) :=
           (Subgroup.mem_normalizer_iff.mp (B6.le_normalizer_ffJ _ haX) j).mp hjJ
         exact (ffJ _).mul_mem h1 ((ffJ _).inv_mem hjJ)
@@ -145,7 +145,7 @@ theorem ffJ_le_normalizer_of_card_three (hV : ∀ v : V, v ^ 2 = 1) {T K A : Sub
     hb.eq_oddCoreOfSub_of_inverted hG₀ hcardK hKJ hsG₀ hnorm ⟨k', hk', hsk'⟩
   have hJn : ffJ (autSub H U) ≤ Subgroup.normalizer (oddCoreOfSub G₀ : Set (MulAut ↥U)) := by
     rw [← hb.iSup_eq]
-    refine iSup₂_le fun H' hH' => le_normalizer_of_conj fun j hj y hy => ?_
+    refine iSup₂_le fun H' hH' => LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem fun j hj y hy => ?_
     by_cases hHG : H' = G₀
     · subst hHG
       obtain ⟨hyG, hy3⟩ := (hb.mem_oddCoreOfSub_iff_of_mem hH').1 hy
@@ -172,8 +172,8 @@ theorem ffJ_le_normalizer_of_card_three (hV : ∀ v : V, v ^ 2 = 1) {T K A : Sub
       (mem_stabSub.1 (hst (hBH hb)) w).2 hw
     have hBoff : IsFFStarOffender (autSub H U) (autSub B U) :=
       isFFStarOffender_autSub ⟨hBH, hB.2.1, hB.2.2.1, hB.2.2.2⟩ hBU' hBU
-    have hBJ : autSub B U ≤ ffJ (autSub H U) := B6.le_ffJ hBoff
-    refine le_normalizer_of_conj fun b hb k hk => ?_
+    have hBJ : autSub B U ≤ ffJ (autSub H U) := B19.le_ffJ hBoff
+    refine LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem fun b hb k hk => ?_
     have hbT : b ∈ T := hBT hb
     have hbs : b ∈ stabSub U := hst (hBH hb)
     have hks : k ∈ stabSub U := hKU hk

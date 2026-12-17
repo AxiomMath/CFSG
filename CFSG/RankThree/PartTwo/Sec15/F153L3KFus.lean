@@ -5,6 +5,9 @@ public import CFSG.RankThree.PartTwo.Sec15.F153L3KFusReg
 public import CFSG.RankThree.PartTwo.Sec15.F153L3KFusGT
 public import CFSG.RankThree.PartTwo.Sec15.F153L3KFusModel
 public import CFSG.RankThree.PartTwo.Sec15.ThmDDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Projective
 
 public section
 
@@ -60,19 +63,6 @@ theorem exists_beta {π : Bool} {f f₀ : ℕ} {K : Type} [Field K] (hK : PiFiel
     have hωu : ωu ^ ((2 ^ f₀) ^ 3 + 1) = 1 := by rw [hm, pow_mul, hωu3, one_pow]
     obtain ⟨β, hβ, hβω⟩ := CFSG.RankThree.PartTwo.Sec15.F153L3K.FusH90.exists_hilbert90_normOne hcard σ hσ' hωu hωu3
     exact ⟨β, fun _ => by rw [← h23]; exact hβ, hβω⟩
-
-theorem mat_of_conj_scalar {K : Type} [Field K] {h D : GL (Fin 3) K} {c : Kˣ}
-    (hc : h * D * h⁻¹ = GeneralLinearGroup.scalar (Fin 3) c * D) :
-    (h : Matrix (Fin 3) (Fin 3) K) * (D : Matrix (Fin 3) (Fin 3) K) =
-      (c : K) • ((D : Matrix (Fin 3) (Fin 3) K) * (h : Matrix (Fin 3) (Fin 3) K)) := by
-  have h1 : h * D = GeneralLinearGroup.scalar (Fin 3) c * D * h := mul_inv_eq_iff_eq_mul.mp hc
-  have h2 := congrArg (fun A : GL (Fin 3) K => (A : Matrix (Fin 3) (Fin 3) K)) h1
-  simp only [Units.val_mul, GeneralLinearGroup.coe_scalar, Matrix.scalar_apply] at h2
-  rw [h2, Matrix.smul_eq_diagonal_mul, Matrix.mul_assoc]
-
-theorem mk_scalar_mul {K : Type} [Field K] (u : Kˣ) (A : GL (Fin 3) K) :
-    ProjGenLinGroup.mk (GeneralLinearGroup.scalar (Fin 3) u * A) = ProjGenLinGroup.mk A := by
-  rw [map_mul, ProjGenLinGroup.mk_scalar, one_mul]
 
 theorem frame_case {π : Bool} {f f₀ : ℕ} {K : Type} [Field K] (hK : PiField π 2 f K)
     (hq : ModThree π (2 ^ f)) (hf : f = 3 * f₀) {σ : K ≃+* K} (hσ3 : orderOf σ = 3)
@@ -260,22 +250,6 @@ theorem mmt {π : Bool} {f f₀ : ℕ} {K : Type} [Field K] (hK : PiField π 2 f
     · exact CFSG.RankThree.PartTwo.Sec15.F153L3K.FusHB.noInvolution_of_heis h3 hE (mem_map_pglEquivQuot.mp h₁)
         (mem_map_pglEquivQuot.mp h₂) hζ1 hζ
 
-theorem isElemAbelian_range {Q : Type} [Group Q] {A₀ : Subgroup Q} {H : Type} [Group H]
-    (hel : CFSG.Assembly.IsElemAbelian 3 A₀) (φ : A₀ →* H) :
-    CFSG.Assembly.IsElemAbelian 3 φ.range := by
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, ?_⟩
-  · obtain ⟨x, hx⟩ := a.2
-    obtain ⟨y, hy⟩ := b.2
-    apply Subtype.ext
-    show (a : H) * b = b * a
-    rw [← hx, ← hy, ← map_mul, ← map_mul]
-    congr 1
-    exact hel.1.is_comm.comm x y
-  · rintro _ ⟨x, rfl⟩
-    rw [← map_pow]
-    have : x ^ 3 = 1 := Subtype.ext (hel.2 x x.2)
-    rw [this, map_one]
-
 end CFSG.RankThree.PartTwo.Sec15.F153L3K.Fus
 
 end FusMain
@@ -313,7 +287,7 @@ theorem l3FieldFusionK_holds : CFSG.RankThree.PartTwo.Sec15.ThmD.L3FieldFusionK 
   have hEP : φ₀.range ≤ projImage (slPi π 3 (2 ^ (3 * n)) K) := by
     rintro _ ⟨a, rfl⟩
     exact (e (Subgroup.inclusion hA₀K a)).2
-  have hEel : CFSG.Assembly.IsElemAbelian 3 φ₀.range := isElemAbelian_range hel φ₀
+  have hEel : CFSG.Assembly.IsElemAbelian 3 φ₀.range := LocalAnalysis.GLTheoremA.T266U6.tr_isElemAbelian_range hel φ₀
   have hE9 : Nat.card φ₀.range = 9 :=
     (Nat.card_congr (MonoidHom.ofInjective hφ₀inj).toEquiv).symm.trans hcard
   have hfix : ∀ y ∈ glPi π 3 (2 ^ (3 * n)) K, ProjGenLinGroup.mk y ∈ φ₀.range →
@@ -332,7 +306,7 @@ theorem l3FieldFusionK_holds : CFSG.RankThree.PartTwo.Sec15.ThmD.L3FieldFusionK 
       calc x * (k : Q) * x⁻¹ = x * (a : Q) * x⁻¹ := rfl
         _ = (a : Q) := by rw [← h1]; group
     have h1 := hmodel k k s hs hsk.symm hxk
-    rw [hk1, ← hu, map_mul (frobGL σ) y, frobGL_scalar, ← scalar_mul_comm, conj_scalar_mul,
+    rw [hk1, ← hu, map_mul (frobGL σ) y, frobGL_scalar, ← km4_scalar_comm, conj_scalar_mul,
       mk_scalar_mul] at h1
     exact h1.symm
   obtain ⟨rM, hrM, hfusM, hnoinv⟩ := mmt hK hq hf hσ3 hσ hEP hEel hE9 hfix

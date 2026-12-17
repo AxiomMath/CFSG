@@ -7,6 +7,7 @@ import CFSG.HardMathSupport.Cooperstein.StructureLie.TypeScriptLOrth
 import CFSG.RankThree.PartOne.LIT.McMitchell
 import CFSG.HardMathSupport.Timmesfeld.OrthogonalGeneration.Arf
 public import CFSG.HardMathSupport.Cooperstein.StructureLie.McLaughlinShape
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 

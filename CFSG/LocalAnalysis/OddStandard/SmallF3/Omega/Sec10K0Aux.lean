@@ -64,42 +64,6 @@ theorem exists_subgroup_odd_elems [Finite G] (Y : Subgroup G)
       have hone' : QuotientGroup.mk' Kc (⟨x, hxY⟩ : ↥Y) = 1 := orderOf_eq_one_iff.mp hone
       exact (QuotientGroup.eq_one_iff (N := Kc) (⟨x, hxY⟩ : ↥Y)).mp (by simpa using hone')
 
-theorem isCyclic_sylow_of_le [Finite G] {D C : Subgroup G} (hDC : D ≤ C)
-    (hC : ∀ P : Sylow 2 ↥C, IsCyclic (P : Subgroup ↥C)) :
-    ∀ P : Sylow 2 ↥D, IsCyclic (P : Subgroup ↥D) := by
-  intro P
-  have hinj : Function.Injective (Subgroup.inclusion hDC) := Subgroup.inclusion_injective hDC
-  obtain ⟨Q, hle⟩ := (P.isPGroup.map (Subgroup.inclusion hDC)).exists_le_sylow
-  have : IsCyclic ↥(Q : Subgroup ↥C) := hC Q
-  have hcyc' : IsCyclic ↥((P : Subgroup ↥D).map (Subgroup.inclusion hDC)) :=
-    Subgroup.isCyclic_of_le hle
-  exact isCyclic_of_surjective
-    (Subgroup.equivMapOfInjective (P : Subgroup ↥D) (Subgroup.inclusion hDC) hinj).symm
-    (MulEquiv.surjective _)
-
-theorem exists_mul_of_mem_sup_of_commute {H K : Subgroup G}
-    (hc : ∀ h ∈ H, ∀ k ∈ K, h * k = k * h) {x : G} (hx : x ∈ H ⊔ K) :
-    ∃ h ∈ H, ∃ k ∈ K, x = h * k := by
-  let D : Subgroup G :=
-    { carrier := {x | ∃ h ∈ H, ∃ k ∈ K, x = h * k}
-      one_mem' := ⟨1, H.one_mem, 1, K.one_mem, by simp⟩
-      mul_mem' := by
-        rintro _ _ ⟨h, hh, k, hk, rfl⟩ ⟨h', hh', k', hk', rfl⟩
-        refine ⟨h * h', H.mul_mem hh hh', k * k', K.mul_mem hk hk', ?_⟩
-        have hcomm : k * h' = h' * k := (hc h' hh' k hk).symm
-        calc h * k * (h' * k') = h * (k * h') * k' := by simp only [mul_assoc]
-          _ = h * (h' * k) * k' := by rw [hcomm]
-          _ = h * h' * (k * k') := by simp only [mul_assoc]
-      inv_mem' := by
-        rintro _ ⟨h, hh, k, hk, rfl⟩
-        refine ⟨h⁻¹, H.inv_mem hh, k⁻¹, K.inv_mem hk, ?_⟩
-        calc (h * k)⁻¹ = k⁻¹ * h⁻¹ := by rw [mul_inv_rev]
-          _ = h⁻¹ * k⁻¹ := (hc h⁻¹ (H.inv_mem hh) k⁻¹ (K.inv_mem hk)).symm }
-  have hle : H ⊔ K ≤ D :=
-    sup_le (fun h hh => ⟨h, hh, 1, K.one_mem, by simp⟩)
-      (fun k hk => ⟨1, H.one_mem, k, hk, by simp⟩)
-  exact hle hx
-
 theorem mem_of_odd_orderOf_of_relIndex_le_two [Finite G] {N X : Subgroup G} (_hNX : N ≤ X)
     (hI : N.relIndex X ≤ 2) {x : G} (hx : x ∈ X) (hodd : Odd (orderOf x)) : x ∈ N := by
   have hne : N.relIndex X ≠ 0 :=

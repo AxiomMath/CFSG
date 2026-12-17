@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixA6RedCoreShapeHerm
 public import CFSG.LocalAnalysis.StandardType.GGSixA6RedCoreShapeAlt
 public import CFSG.LocalAnalysis.StandardType.GGSixA6RedShapeSUCore
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerFactsOmegaFree
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -27,7 +28,7 @@ theorem ggA6_shape_orthFree {K : Type} [Field K] [Finite K] [CharP K 2] {V : Typ
   have : Fintype A := Fintype.ofFinite A
   have hA : (Fintype.card A : K) ≠ 0 := by
     rw [← Nat.card_eq_fintype_card]
-    exact natCast_card_ne_zero_of_odd hAodd
+    exact cast_ne_zero_of_odd hAodd
   set b := Module.finBasis K V with hb
   set M := LinearMap.BilinForm.toMatrix b (polarBilin Q) with hM
   have hMt : Mᵀ = M := by
@@ -49,7 +50,7 @@ theorem ggA6_shape_orthFree {K : Type} [Field K] [Finite K] [CharP K 2] {V : Typ
   have hcard : (Nat.card A' : K) ≠ 0 := by
     rw [hA', Nat.card_congr (A.equivMapOfInjective (matEquiv b).toMonoidHom
       (matEquiv b).injective).toEquiv.symm]
-    exact natCast_card_ne_zero_of_odd hAodd
+    exact cast_ne_zero_of_odd hAodd
   obtain ⟨Y₀, hY₀⟩ := exists_add_gramAdj_eq_one hMd hMt hd
   obtain ⟨Y, hYc, hY⟩ := exists_avg_add_eq_one hadj (gramAdj_smul M) hA'U hcard hY₀
   have hAn' : Group.IsNilpotent ↥A' :=
@@ -120,7 +121,7 @@ theorem ggA6_shape_orthFree {K : Type} [Field K] [Finite K] [CharP K 2] {V : Typ
       (((((S c).comap (matEquiv b).toMonoidHom).equivMapOfInjective (matEquiv b).toMonoidHom
         (matEquiv b).injective).trans (MulEquiv.subgroupCongr hmapS))).symm (hshape c)
   refine GGA6CharTwoLie_of_isCoreFamily (hC ▸ hcomap) hshape' ⟨?_, hJs, hJq⟩
-  exact ggIsSubnormal_le hJs
+  exact IsSubnormal.le hJs
 
 end CFSG.StandardType.A6Red
 

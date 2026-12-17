@@ -30,7 +30,7 @@ theorem s56_vL_le_L (d : Data G) : d.vL ⊆ d.L := by
 
 theorem s56_E_le_A (d : Data G) : d.E ≤ d.A := le_sup_left
 
-theorem s56_t_mem_A (d : Data G) : d.t ∈ d.A := mem_sup_right (mem_zpowers _)
+theorem s56_t_mem_A (d : Data G) : d.t ∈ d.A := Subgroup.mem_sup_right (mem_zpowers _)
 
 theorem Hyp.s56_z_mem_E (hd : d.Hyp) : d.z ∈ d.E := by
   have h := (hd.orbits_A).1

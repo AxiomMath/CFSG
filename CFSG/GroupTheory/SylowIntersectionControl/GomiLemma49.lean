@@ -16,13 +16,6 @@ open CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData
     ∀ (S : Sylow 2 G) (α : MulAut G), Odd (orderOf α) →
       (∀ s ∈ (S : Subgroup G), α s = s) → α = 1
 
-private theorem isSylowTwoOf_top_of_sylow_aux {G : Type} [Group G] [Finite G] (S : Sylow 2 G) :
-    CFSG.QuasithinUnique.IsSylowTwoOf (S : Subgroup G) ⊤ := by
-  refine ⟨le_top, S.isPGroup, ?_⟩
-  rw [show ((S : Subgroup G).subgroupOf ⊤).index = (S : Subgroup G).index from
-    Subgroup.relIndex_top_right _]
-  exact S.not_dvd_index
-
 private theorem pow_apply_eq_of_fix {G : Type} [Group G] {T : Set G} {α : MulAut G}
     (hfix : ∀ s ∈ T, α s = s) (m : ℕ) : ∀ s ∈ T, (α ^ m) s = s := by
   induction m with
@@ -64,7 +57,7 @@ private theorem eq_one_of_alt {G : Type} [Group G] [Finite G] {n : ℕ} (hn : 6 
       _ = e.symm x * s := by group
   have hyS : e.symm x ∈ (S : Subgroup G) :=
     PermSylowTwo.inf_normalizer_le_of_mulEquiv_alt hn (Subgroup.topEquiv.trans e)
-      (isSylowTwoOf_top_of_sylow_aux S)
+      (Quasithin.H13.L32A.C.SkPf.isSylowTwoOf_sylow S)
       (Subgroup.mem_inf.mpr ⟨Subgroup.mem_top _, Subgroup.centralizer_le_normalizer _ hcent⟩)
   obtain ⟨k, hk⟩ := S.isPGroup ⟨e.symm x, hyS⟩
   have hyk : e.symm x ^ 2 ^ k = 1 := congrArg Subtype.val hk

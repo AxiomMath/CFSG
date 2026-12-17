@@ -9,6 +9,9 @@ import CFSG.LocalAnalysis.StandardType.GGOppositeRadicalOmegaPlusModel
 import CFSG.ClassicalGroups.Orthogonal.RootGroupStabilizerFour
 public import CFSG.RankThree.OrthogonalInvolutions.Dickson
 import CFSG.ClassicalGroups.Orthogonal.RootGroupNormalizer
+import CFSG.Mathlib.Data.Fintype.Card
+import CFSG.Mathlib.LinearAlgebra.DFinsupp
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_17
 
 public section
 
@@ -21,17 +24,6 @@ open CFSG.RankThree.OrthogonalInvolutions
 open QuadraticMap Module
 
 variable {K : Type} [Field K]
-
-private theorem ompInv_funCongrLeft_single {ι : Type*} [DecidableEq ι] (π : Equiv.Perm ι)
-    (j : ι) :
-    LinearEquiv.funCongrLeft K K π (Pi.single j (1:K) : ι → K) = Pi.single (π.symm j) 1 := by
-  ext i
-  rw [LinearEquiv.funCongrLeft_apply, LinearMap.funLeft_apply, Pi.single_apply, Pi.single_apply]
-  by_cases h : π i = j
-  · have h' : i = π.symm j := by rw [← h, Equiv.symm_apply_apply]
-    rw [ite_eq_left h, ite_eq_left h']
-  · have h' : i ≠ π.symm j := fun hh => h (by rw [hh, Equiv.apply_symm_apply])
-    rw [ite_eq_right h, ite_eq_right h']
 
 private theorem ompInv_funCongrLeft_mul {ι : Type*} (π σ : Equiv.Perm ι) :
     LinearEquiv.funCongrLeft K K π * LinearEquiv.funCongrLeft K K σ =
@@ -47,7 +39,7 @@ private theorem ompInv_commSpace_funCongrLeft_of_involution {ι : Type*} [Fintyp
   have hsingle : ∀ j : ι, LinearEquiv.funCongrLeft K K π (Pi.single j (1:K) : ι → K) =
       Pi.single (π j) 1 := by
     intro j
-    rw [ompInv_funCongrLeft_single, hπ']
+    rw [funCongrLeft_single, hπ']
   rw [commSpace, LinearMap.range_eq_map, ← Module.Basis.span_eq (Pi.basisFun K ι),
     Submodule.map_span, ← Set.range_comp]
   congr 1
@@ -375,10 +367,10 @@ private theorem ompInv_toMatrix'_funCongrLeft {σ : Type*} [Fintype σ] [Decidab
     LinearMap.toMatrix' (LinearEquiv.funCongrLeft K K e : (σ → K) →ₗ[K] σ → K) =
       Equiv.Perm.permMatrix K e := by
   apply Matrix.toLin'.injective
-  rw [Matrix.toLin'_toMatrix']
+  rw [Matrix.toLin'_apply', LinearMap.mulVecLin_toMatrix']
   apply LinearMap.ext
   intro v
-  rw [Matrix.toLin'_apply, Matrix.permMatrix_mulVec]
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.permMatrix_mulVec]
   rfl
 
 private def ompInv_sa (n : ℕ) : Fin n → ℤ := fun a => if a.val < 2 then -1 else 1
@@ -532,19 +524,6 @@ private theorem ompInv_ec_inl {n r : ℕ} (h : 2 * r ≤ n) (a : Fin n) :
 private theorem ompInv_funCongrLeft_one {ι : Type*} :
     LinearEquiv.funCongrLeft K K (1 : Equiv.Perm ι) = 1 := rfl
 
-private theorem ompInv_funCongrLeft_injective {ι : Type*} [DecidableEq ι] :
-    Function.Injective (fun e : Equiv.Perm ι => LinearEquiv.funCongrLeft K K e) := by
-  intro e f h
-  apply inv_injective
-  ext x
-  have hx := congrArg (fun L : (ι → K) ≃ₗ[K] (ι → K) => L (Pi.single x (1:K))) h
-  simp only [ompInv_funCongrLeft_single] at hx
-  by_cases h' : e.symm x = f.symm x
-  · exact h'
-  · have hc := congrFun hx (e.symm x)
-    simp only [Pi.single_apply, ite_true, ite_eq_right h'] at hc
-    exact (one_ne_zero hc).elim
-
 private theorem ompInv_orderOf_funCongrLeft {ι : Type*} [Fintype ι] [DecidableEq ι]
     (e : Equiv.Perm ι) (he : e * e = 1) (he1 : e ≠ 1) :
     orderOf (LinearEquiv.funCongrLeft K K e) = 2 := by
@@ -553,7 +532,7 @@ private theorem ompInv_orderOf_funCongrLeft {ι : Type*} [Fintype ι] [Decidable
       ompInv_funCongrLeft_one])
   rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h | h
   · exact absurd (orderOf_eq_one_iff.mp h) (fun h1 =>
-      he1 (ompInv_funCongrLeft_injective (by simpa [ompInv_funCongrLeft_one] using h1)))
+      he1 (RankThreeUC.S15.GN15.FFO.D4.funCongrLeft_injective (by simpa [ompInv_funCongrLeft_one] using h1)))
   · exact h
 
 private theorem ompInv_pairPerm_ne_iff {n r : ℕ} (h : 2 * r ≤ n) (a : Fin n) :
@@ -602,13 +581,6 @@ private theorem ompInv_sa_ne_one_iff {n : ℕ} (a : Fin n) :
   constructor
   · intro h; by_contra hge; exact h (ompInv_sa_eq_one hge)
   · exact ompInv_sa_ne_one
-
-private theorem ompInv_card_fin_lt {n m : ℕ} (h : m ≤ n) :
-    (Finset.univ.filter (fun a : Fin n => a.val < m)).card = m := by
-  rw [show (Finset.univ.filter (fun a : Fin n => a.val < m)) =
-      (Finset.univ.filter (fun a : Fin n => a < m)) from by
-    apply Finset.filter_congr; intro a _; rfl]
-  rw [Fin.card_filter_val_lt, Nat.min_eq_right h]
 
 private theorem ompInv_e1_mem_orthogonalGroup {n r : ℕ} (h : 2 * r ≤ n) :
     LinearEquiv.funCongrLeft K K (ompInv_e1 h) ∈
@@ -667,7 +639,7 @@ private theorem ompInv_finrank_e1 {n r : ℕ} (h : 2 * r ≤ n) :
     intro a _
     rw [ompInv_pairPerm_ne_iff h a]
     exact ⟨fun hh => hh.elim id (fun h1 => absurd rfl h1), fun hh => Or.inl hh⟩]
-  exact ompInv_card_fin_lt h
+  exact q2cFM_card_fin_lt h
 
 private theorem ompInv_finrank_ec {n r : ℕ} (h : 2 * r ≤ n) (hr : 1 ≤ r) :
     finrank K (commSpace (LinearEquiv.funCongrLeft K K (ompInv_ec h))) = 2 * r := by
@@ -689,7 +661,7 @@ private theorem ompInv_finrank_ec {n r : ℕ} (h : 2 * r ≤ n) (hr : 1 ≤ r) :
       by_cases h2 : a.val < 2
       · exact Or.inr ((ompInv_sa_ne_one_iff a).mpr h2)
       · exact Or.inl ⟨by omega, hlt⟩]
-  exact ompInv_card_fin_lt h
+  exact q2cFM_card_fin_lt h
 
 private theorem ompInv_polar_spMonoPerm_one [CharP K 2] {n : ℕ} {π : Equiv.Perm (Fin n)}
     (hπ : π * π = 1) (v : Fin n ⊕ Fin n → K) :
@@ -762,7 +734,7 @@ private theorem ompInv_suzukiLetter_ec [CharP K 2] {n r : ℕ} (h : 2 * r ≤ n)
           (by show ¬ (2 ≤ (0:ℕ) ∧ (0:ℕ) < 2 * r); omega)]
     have hz : LinearEquiv.funCongrLeft K K (ompInv_ec h) (Pi.single (Sum.inl ⟨0, hn0⟩) 1) =
         Pi.single (Sum.inr ⟨0, hn0⟩) 1 := by
-      rw [ompInv_funCongrLeft_single, hinv, hfix]
+      rw [funCongrLeft_single, hinv, hfix]
     rw [hz, ompInv_quadPlus_sub_single hn0]
     exact fun h0 => one_ne_zero (neg_eq_zero.mp h0)
 
@@ -873,10 +845,6 @@ private theorem ompInv_e2_eq_conj {n r : ℕ} (h : 2 * r ≤ n) (hr : 1 ≤ r) :
   rw [hstep2]
   unfold ompInv_e2
   rw [ompInv_sgn_mul_sgn_pairPerm h hr]
-
-private theorem ompInv_prod_spSgn {n : ℕ} (i : Fin n) :
-    ∏ a : Fin n, spSgn i a = -1 := by
-  simp [spSgn]
 
 private theorem ompInv_prod_sa {n : ℕ} (hn : 2 ≤ n) :
     ∏ a : Fin n, ompInv_sa n a = 1 := by

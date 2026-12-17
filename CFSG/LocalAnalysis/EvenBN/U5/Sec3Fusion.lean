@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenBN.U5.Setting
 public import CFSG.LocalAnalysis.ZStar
 public import CFSG.RankThree.PartOne.U5K.Hyp.Parabolic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -15,33 +16,7 @@ open CFSG.ABGLocalTools (IsSylowOf)
 variable {G : Type} [Group G] [Finite G] {f : ℕ} {K : Type} [Field K]
   {h : UnitaryFieldData 2 f K} {d : Data G h}
 
-theorem exists_conj_le_of_isSylowOf {p : ℕ} [Fact p.Prime] {T H X : Subgroup G}
-    (hT : IsSylowOf p T H) (hXH : X ≤ H) (hX : IsPGroup p X) :
-    ∃ c ∈ H, ∀ x ∈ X, c⁻¹ * x * c ∈ T := by
-  obtain ⟨S, rfl⟩ := hT
-  obtain ⟨Q, hQ⟩ := (hX.comap_subtype (K := H)).exists_le_sylow
-  obtain ⟨c, hc⟩ := MulAction.exists_smul_eq H S Q
-  refine ⟨c, c.2, fun x hx => ?_⟩
-  have hxQ : (⟨x, hXH hx⟩ : H) ∈ (Q : Subgroup H) := hQ hx
-  rw [← hc, Sylow.coe_subgroup_smul, Subgroup.mem_smul_pointwise_iff_exists] at hxQ
-  obtain ⟨s, hs, hsx⟩ := hxQ
-  refine ⟨s, hs, ?_⟩
-  have : (c : G) * s * (c : G)⁻¹ = x := by
-    have := congrArg Subtype.val hsx
-    simpa [MulAut.smul_def, MulAut.conj_apply] using this
-  rw [Subgroup.subtype_apply, ← this]
-  group
-
 section Generic
-
-theorem exists_mul_of_mem_sup_of_commute {A B : Subgroup G}
-    (hc : ∀ x ∈ A, ∀ y ∈ B, x * y = y * x) {z : G} (hz : z ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, z = a * b := by
-  have hset := (CFSG.GroupTheory.card_sup_mul_card_inf_of_commute A B hc).2
-  have hz' : z ∈ ((A ⊔ B : Subgroup G) : Set G) := hz
-  rw [hset] at hz'
-  obtain ⟨a, ha, b, hb, rfl⟩ := hz'
-  exact ⟨a, ha, b, hb, rfl⟩
 
 theorem exists_conj_ne_commute [IsSimpleGroup G] (hnonab : ∃ a b : G, a * b ≠ b * a) {t : G}
     (ht1 : t ≠ 1) (ht2 : t * t = 1) :
@@ -107,7 +82,7 @@ theorem exists_normalizer_conj_eq_of_weakly_closed_in {p : ℕ} [Fact p.Prime] {
       exact hdvd
   have hRy : R ≤ centralizer ({y} : Set G) := fun r hr =>
     mem_centralizer_singleton_iff.2 (hy r hr)
-  obtain ⟨c, hcC, hc⟩ := exists_conj_le_of_isSylowOf hT' hRy
+  obtain ⟨c, hcC, hc⟩ := ComponentClassification.AschbacherTheorem3.FourEight.isSylowOf_exists_conj_mem hT' hRy
     ((hT.isPGroup).to_le hRT)
   have hmT : ∀ r ∈ R, (c * g⁻¹)⁻¹ * r * (c * g⁻¹) ∈ T := by
     intro r hr
@@ -122,7 +97,7 @@ theorem exists_normalizer_conj_eq_of_weakly_closed_in {p : ℕ} [Fact p.Prime] {
     exact hs
   have hmR := hwc _ hmT
   have hmN : (c * g⁻¹)⁻¹ ∈ normalizer (R : Set G) :=
-    mem_normalizer_of_conj_le fun r hr => by
+    mem_normalizer_of_forall fun r hr => by
       have := hmR r hr
       simpa using this
   refine ⟨(c * g⁻¹)⁻¹, hmN, ?_⟩
@@ -234,14 +209,14 @@ theorem Hyp.card_le_of_le_T (hd : d.Hyp) {X : Subgroup G} (hXT : X ≤ d.T)
           exact mem_zpowers _
       rw [show x = (a⁻¹ * x) * a by
         rw [← mem_centralizer_iff.1 hc a haL]; group]
-      exact mul_mem (mem_sup_left hct) (mem_sup_right haA)
+      exact mul_mem (Subgroup.mem_sup_left hct) (Subgroup.mem_sup_right haA)
     exact Subgroup.eq_of_le_of_card_ge hXB (by rw [hd.card_B₁, hcard])
 
 theorem Hyp.card_le_of_le_centralizer (hd : d.Hyp) {X : Subgroup G}
     (hXC : X ≤ centralizer ({d.t} : Set G)) (hX : CFSG.IsElementaryAbelian 2 X) :
     Nat.card X ≤ 2 * (2 ^ f) ^ 4 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨c, -, hc⟩ := exists_conj_le_of_isSylowOf hd.T_syl hXC (hX.isPGroup 2 X)
+  obtain ⟨c, -, hc⟩ := ComponentClassification.AschbacherTheorem3.FourEight.isSylowOf_exists_conj_mem hd.T_syl hXC (hX.isPGroup 2 X)
   set X' : Subgroup G := X.map (MulAut.conj c⁻¹).toMonoidHom with hX'
   have hX'T : X' ≤ d.T := by
     rintro _ ⟨x, hx, rfl⟩

@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.FiveCatTwoLayerC5Basic
 public import CFSG.LocalAnalysis.ComponentClassification.FiveCatC5PSp
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -25,8 +28,8 @@ theorem inner_unique [Finite K] {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf :
     (hn₁ : ¬ Nonempty (↥M₁ ≃* Matrix.SpecialLinearGroup (Fin 2) K))
     (hn₂ : ¬ Nonempty (↥M₂ ≃* Matrix.SpecialLinearGroup (Fin 2) K)) : M₁ = M₂ := by
   have hodd : Odd (Nat.card K) := odd_card_of_card_eq hp hp2 hK
-  have h2 := two_ne_zero_of_odd_card hodd
-  have hchar : ringChar K ≠ 2 := GH74.Generic.ringChar_ne_two_of_card_eq hp hp2 hK
+  have h2 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
+  have hchar : ringChar K ≠ 2 := ringChar_ne_two_of_card hp hp2 hK
   have h4 : 4 ≤ Nat.card K := by omega
   set Am : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K :=
     ((A : GL (Fin 2 ⊕ Fin 2) K) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) with hAm
@@ -155,7 +158,7 @@ theorem psp4_unique [Finite K] (hK : Nat.card K = 5)
     (hn₂ : ¬ Nonempty (↥M₂ ≃* Matrix.SpecialLinearGroup (Fin 2) K)) : M₁ = M₂ := by
   have hK1 : Nat.card K = 5 ^ 1 := by rw [hK]; norm_num
   have hchar : ringChar K ≠ 2 :=
-    GH74.Generic.ringChar_ne_two_of_card_eq Nat.prime_five (by norm_num) hK1
+    ringChar_ne_two_of_card Nat.prime_five (by norm_num) hK1
   obtain ⟨A, σ, hα, hσ2, ⟨d, hd⟩, -, hfield⟩ :=
     (CatalogueBSymplecticRepresentation.odd_symplectic_automorphism_semilinear_representation
       hchar le_rfl).2.2 α hα2 hα1
@@ -180,10 +183,6 @@ namespace CFSG.ComponentClassification.SolMax.FiveCat.TwoL5
 open CFSG Subgroup CFSG.Open CFSG.ComponentClassification.CatLeaf
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 open CFSG.ComponentClassification.SolMax.FiveCat
-
-private theorem card_alt_five : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  decide
 
 theorem fiveTwoLayer_char5_PSp : FiveTwoLayerCharFiveClause .PSp := by
   intro S _ _ hs hna ⟨n, f, hm⟩ σ P₁ P₂ h₁ h₂ hne hZ₁ hZ₂ e₁ e₂ huniq
@@ -234,9 +233,9 @@ theorem fiveTwoLayer_char5_PSp : FiveTwoLayerCharFiveClause .PSp := by
     obtain ⟨eS⟩ := hSL
     have hcardM : Nat.card M = 60 * Nat.card (pPrimeCore 2 ↥M) := by
       rw [card_eq_card_quotient_mul_card_subgroup (pPrimeCore 2 ↥M), Nat.card_congr eA.toEquiv,
-        card_alt_five]
+        card_alternatingGroup_fin_five]
     have h120 : Nat.card M = 120 := by
-      rw [Nat.card_congr eS.toEquiv, card_SL_two, hK5]
+      rw [Nat.card_congr eS.toEquiv, card_specialLinearGroup_two, hK5]
       norm_num
     have hodd : Odd (Nat.card (pPrimeCore 2 ↥M)) := by
       have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩

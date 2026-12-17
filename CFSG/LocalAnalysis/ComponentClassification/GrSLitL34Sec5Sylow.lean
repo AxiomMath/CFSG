@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.FooteLitCore
 public import CFSG.RankThree.PartTwo.KFacts.K72Moving
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBHypG
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Rank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -61,7 +62,7 @@ theorem card_le_eight_of_unitary (hUnit : L34UnbalancingUnitaryStep)
   have htz : IsPGroup 2 (zpowers t) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hto, pow_one])
   have htR : zpowers t ≤ normalizer (R : Set G) := zpowers_le.mpr
-    (mem_normalizer_of_commute fun y hy => (mem_centralizer_singleton_iff.mp (hRt hy)).symm)
+    (sec35_mem_normalizer_of_comm fun y hy => (mem_centralizer_singleton_iff.mp (hRt hy)).symm)
   have hB2 : IsPGroup 2 ↥(R ⊔ zpowers t) := hR2.to_sup_of_normal_left' htz htR
   have hBN : R ⊔ zpowers t ≤ normalizer (K : Set G) :=
     sup_le (hRK.trans le_normalizer) (zpowers_le.mpr htN)
@@ -76,27 +77,10 @@ theorem card_le_eight_of_unitary (hUnit : L34UnbalancingUnitaryStep)
     have heq := IsSylowTwoIn.eq_of_le hPsyl le_sup_left (sup_le hPsyl.1 hRK) h2
     calc R ≤ P ⊔ R := le_sup_right
       _ = P := heq
-  have htP : t ∈ normalizer (P : Set G) := hQ₁ (mem_sup_right (mem_zpowers t))
+  have htP : t ∈ normalizer (P : Set G) := hQ₁ (Subgroup.mem_sup_right (mem_zpowers t))
   obtain ⟨-, h8, -⟩ := hUC G K P t hperf htype hUt hPsyl htP
   calc Nat.card R ≤ Nat.card ↥(P ⊓ centralizer ({t} : Set G)) := card_le_of_le (le_inf hRP hRt)
     _ = 8 := h8
-
-omit [Finite G] in
-theorem conjugate_centralizer_singleton (u g : G) :
-    conjugate (centralizer ({u} : Set G)) g = centralizer ({g⁻¹ * u * g} : Set G) := by
-  ext y
-  simp only [conjugate, mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv,
-    mem_centralizer_singleton_iff]
-  constructor
-  · rintro ⟨c, hc, rfl⟩
-    calc g⁻¹ * c * g * (g⁻¹ * u * g) = g⁻¹ * (c * u) * g := by group
-      _ = g⁻¹ * (u * c) * g := by rw [hc]
-      _ = g⁻¹ * u * g * (g⁻¹ * c * g) := by group
-  · intro hy
-    refine ⟨g * y * g⁻¹, ?_, by group⟩
-    calc g * y * g⁻¹ * u = g * (y * (g⁻¹ * u * g)) * g⁻¹ := by group
-      _ = g * ((g⁻¹ * u * g) * y) * g⁻¹ := by rw [hy]
-      _ = u * (g * y * g⁻¹) := by group
 
 omit [Finite G] in
 theorem types_conjugate {K : Subgroup G} (g : G)
@@ -111,10 +95,10 @@ theorem types_conjugate {K : Subgroup G} (g : G)
     QuotientGroup.congr _ _ e (CFSG.pPrimeCore_map_iso 2 e)
   rcases h with h | h | h
   · exact Or.inl ⟨5, 1, by norm_num, by norm_num, le_rfl,
-      LieType.CurtisTits.lieModel_of_mulEquiv eO h⟩
+      Blueprint.LieModel.of_mulEquiv eO h⟩
   · exact Or.inl ⟨7, 1, by norm_num, by norm_num, le_rfl,
-      LieType.CurtisTits.lieModel_of_mulEquiv eO h⟩
-  · exact Or.inr (LieType.CurtisTits.lieModel_of_mulEquiv
+      Blueprint.LieModel.of_mulEquiv eO h⟩
+  · exact Or.inr (Blueprint.LieModel.of_mulEquiv
       (FooteLit.nonempty_quotient_fusionZStar_equiv e).some h)
 
 omit [Finite G] in
@@ -123,14 +107,8 @@ theorem isL34Type_of_conjugate {K : Subgroup G} (g : G)
     IsL34Type (K ⧸ Open.fusionZStar K) := by
   let e : ↥K ≃* ↥(conjugate K g) :=
     K.equivMapOfInjective (MulAut.conj g⁻¹).toMonoidHom (MulAut.conj g⁻¹).injective
-  exact LieType.CurtisTits.lieModel_of_mulEquiv
+  exact Blueprint.LieModel.of_mulEquiv
     (FooteLit.nonempty_quotient_fusionZStar_equiv e).some.symm h
-
-omit [Finite G] in
-theorem relIndex_mul_card_of_le {H K : Subgroup G} (h : H ≤ K) :
-    H.relIndex K * Nat.card H = Nat.card K := by
-  rw [Subgroup.relIndex, ← Nat.card_congr (subgroupOfEquivOfLe h).toEquiv]
-  exact Subgroup.index_mul_card _
 
 theorem relIndex_inf_le_of_le {A B K : Subgroup G} (hAB : A ≤ B) :
     (A ⊓ K).relIndex (B ⊓ K) ≤ A.relIndex B := by

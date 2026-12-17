@@ -18,13 +18,13 @@ theorem i2018_alt_absurd {X K J : Subgroup G} {x : G}
     (hNA : I2018U38NotAlt) {n : ℕ} (hn : 5 ≤ n) (eS : PSimple 3 K ≃* alternatingGroup (Fin n)) : False := by
   obtain ⟨hsimple, hna⟩ := chev_pSimple_simple_nonabelian Nat.prime_three hK
   have := hsimple
-  have hxp : IsPGroup 3 (Subgroup.zpowers x) := isPGroup_zpowers_of_pow_eq_one hx3
+  have hxp : IsPGroup 3 (Subgroup.zpowers x) := ggIsPGroup_zpowers hx3
   have hα3 : (chevAut 3 K ⟨x, hxN⟩) ^ 3 = 1 := chevAut_pow_eq_one 3 K hxN hx3
   have hJ' := glaPComponent_chevTransfer Nat.prime_three hxN hxp hJ
   obtain ⟨eJ⟩ := nonempty_pSimple_equiv_chevTransfer Nat.prime_three hxN hxp hJ
   by_cases hα1 : chevAut 3 K ⟨x, hxN⟩ = 1
-  · rw [hα1, fixSubgroup_one_eq_top] at hJ'
-    obtain ⟨eT⟩ := chevQ_pSimple_top_equiv Nat.prime_three hna hJ'
+  · rw [hα1, kdc_fixSubgroup_one] at hJ'
+    obtain ⟨eT⟩ := rtd_nonempty_pSimple_equiv_top Nat.prime_three hna hJ'
     exact hNA (PSimple 3 J) hU n hn ⟨eJ.trans (eT.trans eS)⟩
   · have hβ : (MulAut.congr eS) (chevAut 3 K ⟨x, hxN⟩) ^ 3 = 1 := by
       rw [← map_pow, hα3, map_one]

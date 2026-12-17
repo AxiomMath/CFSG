@@ -100,7 +100,7 @@ theorem exists_sylow_le_normalizer_of_key {K : Subgroup F} {z : F} (hK : IsClass
         have : (⟨x, hx⟩ : ↥(T : Subgroup F)) ∈ R.subgroupOf (T : Subgroup F) :=
           h ▸ Subgroup.mem_top _
         exact this
-    obtain ⟨y, hy, hyR'⟩ := IsConcreteLE.exists_of_lt (hNC _ hR'top)
+    obtain ⟨y, hy, hyR'⟩ := exists_mem_notMem_of_lt (hNC _ hR'top)
     apply hyR'
     have hyN : (y : F) ∈ Subgroup.normalizer (R : Set F) := by
       rw [Subgroup.mem_normalizer_iff]
@@ -132,7 +132,7 @@ theorem false_of_key (hnab : ∃ a b : F, a * b ≠ b * a)
     (KL : ∀ a ∈ cliqueGrp K, a ≠ 1 → ∀ g : F,
       g * a * g⁻¹ ∈ Subgroup.normalizer (cliqueGrp K : Set F) →
         g ∈ Subgroup.normalizer (cliqueGrp K : Set F)) : False := by
-  have hZ : CenterTrivial F := fun x hx => center_trivial_of_simple hnab x hx
+  have hZ : CenterTrivial F := fun x hx => LargeExtraspecial.AS35W.eq_one_of_central hnab x hx
   obtain ⟨T, hAT, hTH⟩ := exists_sylow_le_normalizer_of_key hZ IH hK KL
   refine false_of_cliqueGrp_strongly_closed hnab GS hZ IH hK T hAT ?_
   intro a ha g hg

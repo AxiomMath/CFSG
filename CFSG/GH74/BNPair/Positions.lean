@@ -190,3 +190,45 @@ theorem actsPos_lift₂ (m : D.N) (hm : (m : D.Weyl) = D.w₂) :
 end RankTwoSystem
 
 end CFSG.GH74.BNPair
+
+end
+
+namespace CFSG.GH74.GLS.SP
+open CFSG.GH74.BNPair
+open scoped Pointwise
+
+public theorem bruhat_rt_10 : Rt 6 10 = -5 := by decide
+
+end CFSG.GH74.GLS.SP
+
+namespace CFSG.GH74.GLS.SP
+open CFSG.GH74.BNPair
+open scoped Pointwise
+
+public theorem Rt_five_six : Rt 6 5 = 6 := by decide
+
+end CFSG.GH74.GLS.SP
+
+namespace CFSG.GH74.GLS.SP
+open CFSG.GH74.BNPair
+open scoped Pointwise
+
+public theorem Rt_one_six : Rt 6 1 = 2 := by decide
+
+end CFSG.GH74.GLS.SP
+
+namespace CFSG.GH74.GLS.SP
+open CFSG.GH74.BNPair
+open scoped Pointwise
+
+public theorem bruhat_rt_0 : Rt 6 0 = 1 := by decide
+
+end CFSG.GH74.GLS.SP
+
+namespace CFSG.GH74.GLS.SP
+open CFSG.GH74.BNPair
+open scoped Pointwise
+
+public theorem bruhat_rt_4 : Rt 6 4 = 5 := by decide
+
+end CFSG.GH74.GLS.SP

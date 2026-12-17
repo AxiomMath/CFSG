@@ -19,6 +19,11 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Extraspecial
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.LinearAlgebra.BlockElementaryMap
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.Representation.ConjugateRep
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection2.EndFieldRep
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.RepresentationTheory.Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import Mathlib.Algebra.CharP.CharAndCard
 
 namespace CFSG
 end CFSG
@@ -80,32 +85,6 @@ lemma CFSG.ringChar_prime
       · exfalso
         exact hc h
   }
-
-private lemma CFSG.card_odd_finite
-    {G : Type*} (ho : Odd (Nat.card G)) :
-    Finite G :=
-  Nat.finite_of_card_ne_zero (Nat.ne_of_odd_add ho)
-
-lemma CFSG.covby_top_of_index_eq_prime {p : ℕ} [Fact p.Prime] {G : Type*} [Group G] [Finite G] (h : IsPGroup p G)
-    {H : Subgroup G} (h_idx : H.index = p) : CovBy H ⊤ ∧ H.Normal := by
-  have hp : p.Prime := Fact.out
-  have (a b : Prop) : a ∧ b ↔ a ∧ (a → b) := by tauto
-  rw [this]
-  constructor
-  · refine ⟨Ne.lt_top (fun h ↦ ?_), fun K h₁ h₂ ↦ ?_⟩
-    · simp [h] at h_idx
-      simp [← h_idx, Nat.not_prime_one] at hp
-    · have h₃ := Subgroup.relIndex_mul_index h₁.le
-      have h₄ : (H.relIndex K * K.index).Prime := by rwa [h₃, h_idx]
-      rcases Nat.prime_mul_iff.mp h₄ with (⟨-, h₅⟩ | ⟨-, h₅⟩)
-      · rw [Subgroup.index_eq_one] at h₅
-        simp [h₅] at h₂
-      · rw [Subgroup.relIndex_eq_one] at h₅
-        exact h₁.not_ge h₅
-  · intro h_max
-    simp only [covBy_top_iff] at h_max
-    have G_nilpotent : Group.IsNilpotent G := IsPGroup.isNilpotent (p := p) h
-    exact Subgroup.NormalizerCondition.normal_of_coatom H Group.normalizerCondition_of_isNilpotent h_max
 
 /-
 **Kind**: Theorem
@@ -229,7 +208,7 @@ lemma CFSG.pGroup_fix_nonzero_vector
       have h_idx : M.index = ringChar F := by
         rw [Subgroup.index_eq_card, ← mul_left_inj' (c := Nat.card M) (ne_zero_of_lt Nat.card_pos), ← Subgroup.card_eq_card_quotient_mul_card_subgroup M, hH, hM, pow_succ']
       have hp : IsPGroup (ringChar F) ↥H := IsPGroup.to_subgroup hp H
-      obtain ⟨hM1, hM2⟩ := covby_top_of_index_eq_prime hp h_idx (H := M) (G := H)
+      obtain ⟨hM1, hM2⟩ := CFSG.covby_top_of_index_eq_prime hp h_idx (H := M) (G := H)
       obtain ⟨w, hw1, hw2⟩ := ih (M.map H.subtype) (by rw [Subgroup.card_subtype, hM])
       let φ : Subrepresentation (ρ.comp H.subtype) := {
         toSubmodule := {
@@ -568,15 +547,6 @@ lemma CFSG.eigenspace_eq_bot_of_isCompl_of_ne_left_right
     rw [Submodule.mem_bot, ← huw, hu_zero, hw_zero, zero_add]
   · exact bot_le
 
-lemma CFSG.representation_map_injective
-    {F G V : Type*} [Field F] [Group G]
-    [AddCommGroup V] [Module F V]
-    (ρ : Representation F G V) (g : G) :
-    Function.Injective (ρ g) := by
-  intro u v huv
-  have h' := congrArg (fun z => (ρ g⁻¹) z) huv
-  simpa [map_mul] using h'
-
 lemma CFSG.representation_pow_mem_submodule_of_map_mem
     {F G V : Type*} [Field F] [Group G]
     [AddCommGroup V] [Module F V]
@@ -634,15 +604,6 @@ lemma CFSG.exists_central_element_orderOf_eq_prime_of_nontrivial_pgroup_subgroup
     have : q = 1 := hzq.symm.trans horder
     exact (Fact.out : Nat.Prime q).ne_one this
 
-lemma CFSG.exists_prime_dvd_ne_of_not_prime_power_bg {m p : ℕ} (hm0 : m ≠ 0)
-    (hm_not : ∀ n, m ≠ p ^ n) : ∃ q, Nat.Prime q ∧ q ∣ m ∧ q ≠ p := by
-  by_contra! h
-  have h' : ∀ {d}, Nat.Prime d → d ∣ m → d = p := by
-    intro d hprime hdvd
-    exact h d hprime hdvd
-  apply hm_not (Nat.primeFactorsList m).length
-  exact Nat.eq_prime_pow_of_unique_prime_dvd hm0 h'
-
 set_option maxHeartbeats 1000000 in
 public theorem CFSG.theorem_2_6_b
     {F : Type*} [Field F]
@@ -651,7 +612,7 @@ public theorem CFSG.theorem_2_6_b
     (hdim : Module.finrank F V = 2)
     {ρ : Representation F G V} (hi : Function.Injective ρ) :
     ∃ C : Sylow (ringChar F) G, IsMulCommutative C ∧ commutator G ≤ C := by
-  let := card_odd_finite ho
+  let := CFSG.card_odd_finite ho
 
   -- Induction on Nat.card G
   suffices ∀ n, Nat.card G = n → ∃ C : Sylow (ringChar F) G, IsMulCommutative C ∧ commutator G ≤ C by exact this _ rfl
@@ -760,7 +721,7 @@ public theorem CFSG.theorem_2_6_b
             intro n hn
             exact hpow n hn
           obtain ⟨q, hq_prime, hq_dvd, hq_ne_char⟩ :=
-            exists_prime_dvd_ne_of_not_prime_power_bg hNcard_ne_zero hnotpow
+            CFSG.hkt_exists_prime_dvd_ne_of_not_prime_power hNcard_ne_zero hnotpow
           have : Fact q.Prime := ⟨hq_prime⟩
           let Q : Sylow q N := Classical.choice Sylow.nonempty
           by_cases hnormQ : Subgroup.normalizer (Q : Set N) = ⊤
@@ -1519,7 +1480,7 @@ public theorem CFSG.theorem_2_6_b
         let Ug : Submodule F' V' := U.map (ρ' g)
         have hUg1 : Module.finrank F' Ug = 1 := by
           let e : U ≃ₗ[F'] Ug :=
-            Submodule.equivMapOfInjective (ρ' g) (representation_map_injective ρ' g) U
+            Submodule.equivMapOfInjective (ρ' g) (CFSG.injective_rho ρ' g) U
           exact e.finrank_eq.symm.trans hU1
         let yg : K := ⟨g⁻¹ * x * g, Subgroup.Normal.conj_mem' hK2 x hxK g⟩
         obtain ⟨c, hc, _⟩ :=
@@ -1565,7 +1526,7 @@ public theorem CFSG.theorem_2_6_b
         let Wg : Submodule F' V' := W.map (ρ' g)
         have hWg1 : Module.finrank F' Wg = 1 := by
           let e : W ≃ₗ[F'] Wg :=
-            Submodule.equivMapOfInjective (ρ' g) (representation_map_injective ρ' g) W
+            Submodule.equivMapOfInjective (ρ' g) (CFSG.injective_rho ρ' g) W
           exact e.finrank_eq.symm.trans hW1
         let yg : K := ⟨g⁻¹ * x * g, Subgroup.Normal.conj_mem' hK2 x hxK g⟩
         obtain ⟨c, hc, _⟩ :=
@@ -1617,7 +1578,7 @@ public theorem CFSG.theorem_2_6_b
             omega
       have hmap_top (g : G) : (⊤ : Submodule F' V').map (ρ' g) = ⊤ := by
         rw [Submodule.map_top, LinearMap.range_eq_top]
-        exact LinearMap.surjective_of_injective (f := ρ' g) (representation_map_injective ρ' g)
+        exact LinearMap.surjective_of_injective (f := ρ' g) (CFSG.injective_rho ρ' g)
       have hU_map_eq (g : G) : U.map (ρ' g) = U := by
         rcases hU_map_or g with hUU | hUW
         · exact hUU
@@ -1761,7 +1722,7 @@ public theorem CFSG.theorem_2_6_a
     {ρ : Representation F G V} (hi : Function.Injective ρ)
     (hc : ¬ ringChar F ∣ Nat.card G) :
     IsMulCommutative G := by
-  let := card_odd_finite ho
+  let := CFSG.card_odd_finite ho
   rcases (theorem_2_6_b ho hdim hi) with ⟨C, hC, hC'⟩
   refine IsMulCommutative.mk <| Std.Commutative.mk <| fun a b ↦ ?_
   by_cases h : ringChar F = 0
@@ -1770,3 +1731,13 @@ public theorem CFSG.theorem_2_6_a
   · have : Fact (ringChar F).Prime := ringChar_prime h
     rw [card_not_dvd_sylow_eq_bot hc, commutator_def, Subgroup.commutator_le] at hC'
     exact commutatorElement_eq_one_iff_mul_comm.mp (hi (congrArg ρ (hC' a trivial b trivial)))
+
+namespace CFSG.LieType.ChevTwo.Semi
+variable {K : Type} [Field K]
+
+public theorem charP_two_of_card_two_pow {f : ℕ} [Finite K] (h : Nat.card K = 2 ^ f) : CharP K 2 := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have : Fintype K := Fintype.ofFinite K
+  exact charP_of_card_eq_prime_pow (f := f) (by rw [← Nat.card_eq_fintype_card]; exact h)
+
+end CFSG.LieType.ChevTwo.Semi

@@ -3,6 +3,12 @@ module
 public import Certificates.Data.Kernel.GMS78Ru
 public import CFSG.Certificates.Kernel.GMS78RuGen
 public import CFSG.Certificates.Kernel.GMS78RuSoundBase
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -18,7 +24,7 @@ theorem testBit_xorN (n : Nat) (f : Nat → Nat) (j : Nat) :
     (xorN n f).testBit j = bxorN n (fun i => (f i).testBit j) := by
   induction n with
   | zero => simp [xorN_zero, bxorN]
-  | succ n ih => rw [xorN_succ, Nat.testBit_xor, ih]; rfl
+  | succ n ih => rw [NG.xorN_succ, Nat.testBit_xor, ih]; rfl
 
 theorem bxorN_congr {n : Nat} {g g' : Nat → Bool} (h : ∀ i < n, g i = g' i) :
     bxorN n g = bxorN n g' := by
@@ -44,13 +50,13 @@ theorem xorN_add (a b : Nat) (g : Nat → Nat) :
     xorN (a + b) g = xorN b (fun i => g (a + i)) ^^^ xorN a g := by
   induction b with
   | zero => simp [xorN_zero]
-  | succ b ih => rw [← Nat.add_assoc, xorN_succ, ih, xorN_succ, Nat.xor_assoc]
+  | succ b ih => rw [← Nat.add_assoc, NG.xorN_succ, ih, NG.xorN_succ, Nat.xor_assoc]
 
 theorem xorN_mul (m n : Nat) (g : Nat → Nat) :
     xorN (m * n) g = xorN m (fun a => xorN n (fun b => g (n * a + b))) := by
   induction m with
   | zero => simp [xorN_zero]
-  | succ m ih => rw [Nat.succ_mul, xorN_add, ih, xorN_succ, Nat.mul_comm m n]
+  | succ m ih => rw [Nat.succ_mul, xorN_add, ih, NG.xorN_succ, Nat.mul_comm m n]
 
 theorem xorN_swap (m n : Nat) (f : Nat → Nat → Nat) :
     xorN m (fun a => xorN n (fun b => f a b)) = xorN n (fun b => xorN m (fun a => f a b)) := by
@@ -59,13 +65,13 @@ theorem xorN_swap (m n : Nat) (f : Nat → Nat → Nat) :
     simp only [xorN_zero]
     induction n with
     | zero => rfl
-    | succ n ih => rw [xorN_succ, ← ih, Nat.xor_zero]
-  | succ m ih => rw [xorN_succ, ih, ← xorN_xor]; rfl
+    | succ n ih => rw [NG.xorN_succ, ← ih, Nat.xor_zero]
+  | succ m ih => rw [NG.xorN_succ, ih, ← NG.xorN_xor]; rfl
 
 theorem xorN_zero_fun (n : Nat) : xorN n (fun _ => 0) = 0 := by
   induction n with
   | zero => rfl
-  | succ n ih => rw [xorN_succ, ih, Nat.xor_zero]
+  | succ n ih => rw [NG.xorN_succ, ih, Nat.xor_zero]
 
 theorem xorN_cut {n k : Nat} {f : Nat → Nat} (hk : k ≤ n) (h : ∀ i, k ≤ i → i < n → f i = 0) :
     xorN n f = xorN k f := by
@@ -75,7 +81,7 @@ theorem xorN_cut {n k : Nat} {f : Nat → Nat} (hk : k ≤ n) (h : ∀ i, k ≤ 
     rcases Nat.lt_or_ge n k with h1 | h1
     · have : k = n + 1 := by omega
       rw [this]
-    · rw [xorN_succ, h n h1 (Nat.lt_succ_self n), Nat.zero_xor]
+    · rw [NG.xorN_succ, h n h1 (Nat.lt_succ_self n), Nat.zero_xor]
       exact ih h1 fun i hi1 hi2 => h i hi1 (Nat.lt_succ_of_lt hi2)
 
 theorem xorN_bits (w n : Nat) :
@@ -98,7 +104,7 @@ theorem decomp {N : Nat} {f : Nat → Nat} (h0 : f 0 = 0)
     | zero => simp only [Nat.pow_zero, Nat.mod_one, h0, xorN_zero]
     | succ n ih =>
       have hsplit : w % 2 ^ (n + 1) = w % 2 ^ n ^^^ (if w.testBit n then 2 ^ n else 0) := by
-        rw [← xorN_bits, ← xorN_bits, xorN_succ, Nat.xor_comm]
+        rw [← xorN_bits, ← xorN_bits, NG.xorN_succ, Nat.xor_comm]
       have hlt1 : w % 2 ^ n < 2 ^ N :=
         Nat.lt_of_lt_of_le (Nat.mod_lt _ (Nat.two_pow_pos n))
           (Nat.pow_le_pow_right (by omega) (by omega))
@@ -106,7 +112,7 @@ theorem decomp {N : Nat} {f : Nat → Nat} (h0 : f 0 = 0)
         split
         · exact Nat.pow_lt_pow_right (by omega) (by omega)
         · exact Nat.two_pow_pos N
-      rw [hsplit, hadd _ _ hlt1 hlt2, ih (by omega), xorN_succ, Nat.xor_comm]
+      rw [hsplit, hadd _ _ hlt1 hlt2, ih (by omega), NG.xorN_succ, Nat.xor_comm]
       congr 1
       split <;> simp [h0]
   have := key N (Nat.le_refl N)
@@ -179,9 +185,6 @@ theorem commK_congr {c x x' z z' : Nat} (h0 : fget x 0 3 = fget x' 0 3)
     commK c x z = commK c x' z' := by
   rw [commK_eq, commK_eq, h0, h1, h2, k0, k1, k2]
 
-theorem xor_lt256 {i j : Nat} (hi : i < 256) (hj : j < 256) : i ^^^ j < 256 :=
-  Nat.xor_lt_two_pow (n := 8) hi hj
-
 structure Par (c e p q : Nat) : Prop where
   hc : c < 8
   he : e < 8
@@ -205,7 +208,7 @@ theorem wK_comp_xor {i j : Nat} (hi : i < 256) (hj : j < 256) :
     fget (wK p q (i ^^^ j)) 0 3 = fget (wK p q i ^^^ wK p q j) 0 3 ∧
       fget (wK p q (i ^^^ j)) 1 3 = fget (wK p q i ^^^ wK p q j) 1 3 ∧
       fget (wK p q (i ^^^ j)) 2 3 = fget (wK p q i ^^^ wK p q j) 2 3 := by
-  have hij := xor_lt256 hi hj
+  have hij := xor_lt_256 hi hj
   simp only [fget_xor, fget_wK0 P.hp P.hq hi, fget_wK0 P.hp P.hq hj, fget_wK0 P.hp P.hq hij,
     fget_wK1 P.hp P.hq hi, fget_wK1 P.hp P.hq hj, fget_wK1 P.hp P.hq hij,
     fget_wK2 P.hp P.hq hi, fget_wK2 P.hp P.hq hj, fget_wK2 P.hp P.hq hij]
@@ -272,7 +275,7 @@ theorem ALL_xor_lt {X : Nat} (hX : X < 2 ^ 256) : ALL ^^^ X < 2 ^ 256 := by
 theorem testBit_bmK (b x : Nat) : (bmK b).testBit x = (decide (x < 256) && x.testBit b) := by
   unfold bmK
   rw [Bool.eq_iff_iff, orN_testBit]
-  simp only [nIf_eq, bit_eq, pw2_eq, Bool.and_eq_true, decide_eq_true_eq]
+  simp only [nIf_eq, F2Mat.bit_eq_testBit, pw2_eq, Bool.and_eq_true, decide_eq_true_eq]
   constructor
   · rintro ⟨w, hw, h⟩
     split at h
@@ -309,7 +312,7 @@ theorem maF_lt (c p q ix : Nat) : maF c p q ix < 2 ^ 256 := by
 
 theorem maK_eq (c p q : Nat) : maK c p q = orN 24 (fun ix => maF c p q ix <<< (256 * ix)) := by
   unfold maK maF
-  simp only [nIf_eq, bit_eq, nat_div_eq, nat_mod_eq, nat_mul_eq, nat_shiftLeft_eq]
+  simp only [nIf_eq, F2Mat.bit_eq_testBit, CFSG.ndiv_eq, CFSG.nmod_eq, CFSG.r_mul, CFSG.r_shl]
 
 set_option exponentiation.threshold 1024 in
 theorem xwK_lt (MA w : Nat) : xwK MA w < 2 ^ 768 := by
@@ -342,7 +345,7 @@ theorem testBit_xwK {w w' t : Nat} (hw : w < 256) (hw' : w' < 256) (ht : t < 3) 
   have hmap : fget (xwK (maK c p q) w) t 256 =
       xorN 8 (fun a => fget (if w.testBit a then fget (maK c p q) a 768 else 0) t 256) := by
     unfold xwK
-    simp only [nIf_eq, bit_eq]
+    simp only [nIf_eq, F2Mat.bit_eq_testBit]
     exact xorN_map (fun X => fget X t 256) (fget_zero t 256) (fun a b => fget_xor a b t 256)
   rw [hmap, testBit_xorN, P.Bi_decomp_left _ hw, testBit_xorN]
   apply bxorN_congr
@@ -364,7 +367,7 @@ theorem radK_spec {d : Nat} (hd : d < 256) (h : (radK (maK c p q)).testBit d = t
     | succ n ih =>
       intro hn i hi
       change (Nat.land _ (Nat.xor ALL _)).testBit d = true at hn
-      rw [nat_land_eq, nat_xor_eq, Nat.testBit_and, testBit_ALL_xor hd, Bool.and_eq_true] at hn
+      rw [raw_land, raw_xor, Nat.testBit_and, testBit_ALL_xor hd, Bool.and_eq_true] at hn
       rcases Nat.lt_succ_iff_lt_or_eq.mp hi with hi | rfl
       · exact ih hn.1 i hi
       · simpa using hn.2
@@ -429,8 +432,8 @@ theorem Qi_expand {w : Nat} (hw : w < 256) :
           (Nat.pow_le_pow_right (n := 2) (by omega) (by omega) : 2 ^ n ≤ 2 ^ 8)
       have h2n : 2 ^ n < 256 := Nat.pow_lt_pow_right (a := 2) (by omega) (by omega : n < 8)
       have hsplit : w % 2 ^ (n + 1) = w % 2 ^ n ^^^ (if w.testBit n then 2 ^ n else 0) := by
-        rw [← xorN_bits, ← xorN_bits, xorN_succ, Nat.xor_comm]
-      rw [hsplit, xorN_succ, xorN_succ]
+        rw [← xorN_bits, ← xorN_bits, NG.xorN_succ, Nat.xor_comm]
+      rw [hsplit, NG.xorN_succ, NG.xorN_succ]
       by_cases hb : w.testBit n
       · simp only [hb, ↓reduceIte]
         have hB : Bi c p q (w % 2 ^ n) (2 ^ n) =
@@ -438,7 +441,7 @@ theorem Qi_expand {w : Nat} (hw : w < 256) :
           rw [P.Bi_decomp_left _ hx]
           rw [xorN_cut (n := 8) (k := n) (by omega) (fun a ha1 _ => by
             rw [Nat.testBit_mod_two_pow]; simp; omega)]
-          apply xorN_congr
+          apply NG.xorN_congr
           intro a ha
           rw [Nat.testBit_mod_two_pow]; simp [ha]
         rw [P.Qi_xor hx h2n, ih (by omega), hB]
@@ -459,13 +462,13 @@ theorem Qi_expand {w : Nat} (hw : w < 256) :
       (fun a ha _ => by simp; omega)]
     by_cases hwb : w.testBit b
     · simp only [hwb, ↓reduceIte]
-      apply xorN_congr; intro a ha; simp [ha]
+      apply NG.xorN_congr; intro a ha; simp [ha]
     · simp only [hwb, Bool.false_eq_true, ↓reduceIte, and_false]
       exact (xorN_zero_fun b).symm
   have e64 : (64 : Nat) = 8 * 8 := rfl
-  rw [xorN_congr hrow, xorN_swap, e64, xorN_mul]
-  apply xorN_congr; intro a ha
-  apply xorN_congr; intro b hb
+  rw [NG.xorN_congr hrow, xorN_swap, e64, xorN_mul]
+  apply NG.xorN_congr; intro a ha
+  apply NG.xorN_congr; intro b hb
   have h1 : (8 * a + b) / 8 = a := by omega
   have h2 : (8 * a + b) % 8 = b := by omega
   rw [h1, h2]
@@ -480,19 +483,14 @@ end Par
 
 theorem qbF_lt (c e p q GT BMS t : Nat) : qbF c e p q GT BMS t < 2 ^ 256 := by
   unfold qbF
-  rw [nat_xor_eq]
+  rw [raw_xor]
   refine Nat.xor_lt_two_pow (xorN_lt fun a _ => ?_) (xorN_lt fun ab _ => ?_)
   · rw [nIf_eq]; split
     · exact fget_lt _ _ _
     · exact Nat.two_pow_pos _
   · simp only [nIf_eq]; split
-    · rw [nat_land_eq]; exact Nat.and_lt_two_pow _ (fget_lt _ _ _)
+    · rw [raw_land]; exact Nat.and_lt_two_pow _ (fget_lt _ _ _)
     · exact Nat.two_pow_pos _
-
-theorem testBit_nIf (b : Bool) (x y j : Nat) :
-    (Bool.rec (motive := fun _ => Nat) y x b).testBit j =
-      if b then x.testBit j else y.testBit j := by
-  cases b <;> rfl
 
 namespace Par
 
@@ -502,19 +500,19 @@ include P
 theorem testBit_qbF {t w : Nat} (hw : w < 256) :
     (qbF c e p q (gtK c p q) BM t).testBit w = (Qi c e p q w).testBit t := by
   unfold qbF
-  rw [nat_xor_eq, Nat.testBit_xor, testBit_xorN, testBit_xorN, P.Qi_expand hw, Nat.testBit_xor,
+  rw [raw_xor, Nat.testBit_xor, testBit_xorN, testBit_xorN, P.Qi_expand hw, Nat.testBit_xor,
     testBit_xorN, testBit_xorN]
   refine congrArg₂ (fun a b => a ^^ b) ?_ ?_
   · apply bxorN_congr; intro a ha
-    rw [testBit_nIf, bit_eq, pw2_eq, BM_field ha]
+    rw [testBit_nIfF, F2Mat.bit_eq_testBit, pw2_eq, BM_field ha]
     change (if (Qi c e p q (2 ^ a)).testBit t = true then _ else _) = _
     cases h1 : (Qi c e p q (2 ^ a)).testBit t <;> cases h2 : w.testBit a <;>
       simp [testBit_bmK, hw, h1, h2]
   · apply bxorN_congr; intro ab hab
     have ha : ab / 8 < 8 := by omega
     have hb : ab % 8 < 8 := Nat.mod_lt _ (by omega)
-    simp only [testBit_nIf, andB_eq, nat_blt_eq, bit_eq, nat_add_eq, nat_mul_eq, nat_div_eq,
-      nat_mod_eq, gtK_field c p q ha hb, BM_field ha, BM_field hb, nat_land_eq]
+    simp only [testBit_nIfF, CertificateChecks.KernelCo1B.andB_eq_and, blt_eq_decide, F2Mat.bit_eq_testBit, CFSG.r_add, CFSG.r_mul, CFSG.ndiv_eq,
+      CFSG.nmod_eq, gtK_field c p q ha hb, BM_field ha, BM_field hb, CFSG.raw_land]
     by_cases hab' : ab / 8 < ab % 8
     · cases h1 : (Bi c p q (2 ^ (ab / 8)) (2 ^ (ab % 8))).testBit t <;>
         cases h2 : w.testBit (ab / 8) <;> cases h3 : w.testBit (ab % 8) <;>
@@ -544,10 +542,10 @@ theorem testBit_cmQ {v w : Nat} (hv : v < 8) (hw : w < 256) :
         (ALL ^^^ fget (orN 3 fun t => qbF c e p q (gtK c p q) BM t <<< (256 * t)) 2 256)
         (fget (orN 3 fun t => qbF c e p q (gtK c p q) BM t <<< (256 * t)) 2 256) (bit v 2)))
       <<< (256 * v)) := by
-    unfold cmQ; rw [strictN_eq]; rfl
+    unfold cmQ; rw [KS.Ord.strictN_eqO]; rfl
   rw [hcm, orN_field (fun i _ => Nat.and_lt_two_pow _ (Nat.and_lt_two_pow _ (hS i 2 (by omega))))
     hv]
-  simp only [Nat.testBit_and, testBit_nIf, bit_eq, hQB 0 (by omega), hQB 1 (by omega),
+  simp only [Nat.testBit_and, testBit_nIfF, F2Mat.bit_eq_testBit, hQB 0 (by omega), hQB 1 (by omega),
     hQB 2 (by omega), testBit_ALL_xor hw, P.testBit_qbF hw]
   rw [Bool.eq_iff_iff, decide_eq_true_iff]
   constructor
@@ -565,8 +563,8 @@ theorem testBit_cmQ {v w : Nat} (hv : v < 8) (hw : w < 256) :
 theorem testBit_perpK {y x : Nat} (hy : y < 256) (hx : x < 256) :
     (perpK (maK c p q) y).testBit x = decide (Bi c p q y x = 0) := by
   unfold perpK
-  rw [strictN_eq, nat_xor_eq, testBit_ALL_xor hx]
-  simp only [nat_lor_eq, Nat.testBit_or, P.testBit_xwK hy hx (by omega : 0 < 3),
+  rw [KS.Ord.strictN_eqO, raw_xor, testBit_ALL_xor hx]
+  simp only [CFSG.raw_lor, Nat.testBit_or, P.testBit_xwK hy hx (by omega : 0 < 3),
     P.testBit_xwK hy hx (by omega : 1 < 3), P.testBit_xwK hy hx (by omega : 2 < 3)]
   have hB := Bi_lt c p q y x
   rw [Bool.eq_iff_iff]
@@ -583,9 +581,9 @@ end Par
 
 theorem perpK_lt (MA y : Nat) : perpK MA y < 2 ^ 256 := by
   unfold perpK
-  rw [strictN_eq]
+  rw [KS.Ord.strictN_eqO]
   exact ALL_xor_lt (by
-    simp only [nat_lor_eq]
+    simp only [CFSG.raw_lor]
     exact Nat.or_lt_two_pow (fget_lt _ _ _) (Nat.or_lt_two_pow (fget_lt _ _ _) (fget_lt _ _ _)))
 
 theorem testBit_eqCnt {CN v x : Nat} (hx : x < 256) :
@@ -602,7 +600,7 @@ theorem testBit_eqCnt {CN v x : Nat} (hx : x < 256) :
       exact ⟨fun _ i hi => absurd hi (Nat.not_lt_zero i), fun _ => hx⟩
     | succ n ih =>
       change (Nat.land _ _).testBit x = true ↔ _
-      rw [nat_land_eq, Nat.testBit_and, Bool.and_eq_true, ih, testBit_nIf, bit_eq]
+      rw [raw_land, Nat.testBit_and, Bool.and_eq_true, ih, testBit_nIfF, F2Mat.bit_eq_testBit]
       constructor
       · rintro ⟨h1, h2⟩ i hi
         rcases Nat.lt_succ_iff_lt_or_eq.mp hi with hi | rfl
@@ -618,7 +616,7 @@ theorem testBit_cntAt (CN x i : Nat) :
     (cntAt CN x).testBit i = (decide (i < 9) && (fget CN i 256).testBit x) := by
   unfold cntAt
   rw [Bool.eq_iff_iff, orN_testBit]
-  simp only [nat_shiftLeft_eq, bitN_eq, Bool.and_eq_true, decide_eq_true_eq]
+  simp only [CFSG.r_shl, bitN_eq, Bool.and_eq_true, decide_eq_true_eq]
   constructor
   · rintro ⟨i', hi', h⟩
     split at h
@@ -653,7 +651,7 @@ theorem testBit_lvK {c e p q CM CN k w : Nat} (hk : k < 8) (hw : w < 256) :
 theorem foldUp_succ (n : Nat) (f : Nat → Nat → Nat) (s : Nat) :
     foldUp (n + 1) f s = f n (foldUp n f s) := by
   change strictN (foldUp n f s) (f n) = _
-  rw [strictN_eq]
+  rw [KS.Ord.strictN_eqO]
 
 theorem addCnt_eq (S m : Nat) :
     addCnt S m = foldUp 9 step256 (S ||| m <<< 2304) &&& maskN 2304 := rfl
@@ -690,8 +688,8 @@ theorem testBit_step256 {s i i' x : Nat} (hs : s < 2 ^ 2560) (hi : i < 9) (hi' :
       else (s.testBit (256 * i + x) && s.testBit (2304 + x)) := by
   have hz : ∀ j, 2560 ≤ j → s.testBit j = false := fun j hj =>
     Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le hs (Nat.pow_le_pow_right (by omega) hj))
-  simp only [step256, nat_lor_eq, nat_xor_eq, nat_land_eq, nat_shiftLeft_eq, nat_shiftRight_eq,
-    nat_mul_eq, maskN_eq, Nat.testBit_or, Nat.testBit_xor, Nat.testBit_and,
+  simp only [step256, CFSG.raw_lor, CFSG.raw_xor, CFSG.raw_land, CFSG.r_shl, Nat.shiftRight_eq,
+    CFSG.r_mul, maskN_eq, Nat.testBit_or, Nat.testBit_xor, Nat.testBit_and,
     Nat.testBit_shiftLeft, Nat.testBit_shiftRight, Nat.testBit_two_pow_sub_one, testBit_fget]
   by_cases h9 : i' < 9
   · have e1 : 256 * i' + x < 2304 := by omega
@@ -746,8 +744,8 @@ theorem testBit_step1 {t i i' : Nat} (ht : t < 1024) (hi : i < 9) (hi' : i' < 10
 
 set_option exponentiation.threshold 4096 in
 theorem step256_lt {s i : Nat} (hs : s < 2 ^ 2560) (hi : i < 9) : step256 i s < 2 ^ 2560 := by
-  simp only [step256, nat_lor_eq, nat_xor_eq, nat_land_eq, nat_shiftLeft_eq, nat_shiftRight_eq,
-    nat_mul_eq, maskN_eq]
+  simp only [step256, CFSG.raw_lor, CFSG.raw_xor, CFSG.raw_land, CFSG.r_shl, Nat.shiftRight_eq,
+    CFSG.r_mul, maskN_eq]
   have hc : s >>> 2304 < 2 ^ 256 := by
     rw [Nat.shiftRight_eq_div_pow]
     exact Nat.div_lt_of_lt_mul (by rw [← Nat.pow_add]; exact hs)
@@ -861,47 +859,39 @@ theorem colV_addCnt {S m x : Nat} (hS : S < 2 ^ 2304) (hm : m < 2 ^ 256) (hx : x
       split <;> simp [Nat.testBit_succ]
   rw [h1, h2]
 
-theorem sumN_succ (n : Nat) (g : Nat → Nat) : sumN (n + 1) g = g n + sumN n g := rfl
-
-theorem sumN_congr {n : Nat} {g g' : Nat → Nat} (h : ∀ i < n, g i = g' i) :
-    sumN n g = sumN n g' := by
-  induction n with
-  | zero => rfl
-  | succ n ih => rw [sumN_succ, sumN_succ, h n (by omega), ih fun i hi => h i (by omega)]
-
 theorem sumN_zero_fun (n : Nat) : sumN n (fun _ => 0) = 0 := by
   induction n with
   | zero => rfl
-  | succ n ih => rw [sumN_succ, ih]
+  | succ n ih => rw [Co1P.sumN_succ, ih]
 
 theorem sumN_split {n k : Nat} {g g' : Nat → Nat} (hk : k < n) (h : ∀ i, i ≠ k → g i = g' i)
     (h0 : g' k = 0) : sumN n g = sumN n g' + g k := by
   induction n with
   | zero => omega
   | succ n ih =>
-    rw [sumN_succ, sumN_succ]
+    rw [Co1P.sumN_succ, Co1P.sumN_succ]
     by_cases hkn : k = n
     · subst hkn
-      rw [h0, sumN_congr (fun i hi => h i (by omega))]; omega
+      rw [h0, CertificateChecks.KernelLC.Step44Check.sumN_congrV (fun i hi => h i (by omega))]; omega
     · rw [ih (by omega), h n (Ne.symm hkn)]; omega
 
 theorem sumN_bottom (n : Nat) (g : Nat → Nat) :
     sumN (n + 1) g = g 0 + sumN n (fun j => g (j + 1)) := by
   induction n with
   | zero => rfl
-  | succ n ih => rw [sumN_succ, ih, sumN_succ]; omega
+  | succ n ih => rw [Co1P.sumN_succ, ih, Co1P.sumN_succ]; omega
 
 theorem sumN_add (a b : Nat) (g : Nat → Nat) :
     sumN (a + b) g = sumN b (fun i => g (a + i)) + sumN a g := by
   induction b with
   | zero => simp; rfl
-  | succ b ih => rw [← Nat.add_assoc, sumN_succ, ih, sumN_succ]; omega
+  | succ b ih => rw [← Nat.add_assoc, Co1P.sumN_succ, ih, Co1P.sumN_succ]; omega
 
 theorem sumN_mul (m n : Nat) (g : Nat → Nat) :
     sumN (m * n) g = sumN m (fun a => sumN n (fun b => g (n * a + b))) := by
   induction m with
   | zero => rw [Nat.zero_mul]; rfl
-  | succ m ih => rw [Nat.succ_mul, sumN_add, ih, sumN_succ, Nat.mul_comm m n]
+  | succ m ih => rw [Nat.succ_mul, sumN_add, ih, Co1P.sumN_succ, Nat.mul_comm m n]
 
 theorem sumN_cut {n k : Nat} {g : Nat → Nat} (hk : k ≤ n) (h : ∀ i, k ≤ i → i < n → g i = 0) :
     sumN n g = sumN k g := by
@@ -911,7 +901,7 @@ theorem sumN_cut {n k : Nat} {g : Nat → Nat} (hk : k ≤ n) (h : ∀ i, k ≤ 
     rcases Nat.lt_or_ge n k with h1 | h1
     · have e : k = n + 1 := by omega
       rw [e]
-    · rw [sumN_succ, h n h1 (Nat.lt_succ_self n), Nat.zero_add]
+    · rw [Co1P.sumN_succ, h n h1 (Nat.lt_succ_self n), Nat.zero_add]
       exact ih h1 fun i hi1 hi2 => h i hi1 (Nat.lt_succ_of_lt hi2)
 
 @[expose] noncomputable def wFoldF (f : Nat → Nat → Nat) (base n : Nat) : Nat → Nat → Nat :=
@@ -939,7 +929,7 @@ theorem outerF_succ (f : Nat → Nat → Nat) (M' J j₀ s : Nat) :
   change strictN (CFSG.KC.Local.wordFold f (Nat.shiftLeft j₀ 6)
     (Nat.land (Nat.shiftRight M' (Nat.shiftLeft j₀ 6)) 18446744073709551615) s)
     (fun s2 => outerF f M' J (Nat.succ j₀) s2) = _
-  rw [strictN_eq, wordFold_eq, nat_shiftLeft_eq, nat_shiftRight_eq, nat_land_eq, land_max,
+  rw [KS.Ord.strictN_eqO, wordFold_eq, r_shl, Nat.shiftRight_eq, raw_land, land_max,
     Nat.shiftLeft_eq, Nat.mul_comm j₀]
 
 section Count
@@ -955,7 +945,7 @@ theorem wFoldF_count (base : Nat) : ∀ n w s, w < 2 ^ 64 → (∀ i < 64 - n, w
     by_cases hw0 : w = 0
     · subst hw0
       have : wFoldF f base n 0 s = s := by cases n <;> rfl
-      rw [this, sumN_congr (g' := fun _ => 0) (fun i _ => by simp), sumN_zero_fun, Nat.add_zero,
+      rw [this, CertificateChecks.KernelLC.Step44Check.sumN_congrV (g := fun _ => 0) (fun i _ => by simp), sumN_zero_fun, Nat.add_zero,
         Nat.mod_eq_of_lt (hφ s hs)]
       exact ⟨hs, rfl⟩
     cases n with
@@ -978,9 +968,9 @@ theorem wFoldF_count (base : Nat) : ∀ n w s, w < 2 ^ 64 → (∀ i < 64 - n, w
             ((fun low => strictN (f (Nat.add base (CFSG.KC.Local.pop64 (Nat.sub low 1))) s)
               (fun s2 => wFoldF f base n (Nat.xor w low) s2))
               (Nat.land w (Nat.xor w (Nat.sub w 1)))) s (Nat.beq w 0) := rfl
-        have hb : Nat.beq w 0 = false := by rw [nat_beq_eq]; simpa using hw0
+        have hb : Nat.beq w 0 = false := by rw [nbeq_eq]; simpa using hw0
         rw [h1, hb]
-        simp only [strictN_eq, nat_land_eq, nat_xor_eq, nat_sub_eq, nat_add_eq]
+        simp only [KS.Ord.strictN_eqO, CFSG.raw_land, CFSG.raw_xor, CFSG.r_sub, CFSG.r_add]
         rw [hl, pop64_pow k0 hk064]
       obtain ⟨hI1, hφ1⟩ := hf (base + k0) s hs
       obtain ⟨hI2, hφ2⟩ := wFoldF_count base n (w ^^^ 2 ^ k0) (f (base + k0) s)
@@ -1031,7 +1021,7 @@ theorem foldBits_count {n M s : Nat} (hs : I s) :
         intro k hk
         rw [Nat.testBit_mod_two_pow, Nat.testBit_shiftRight]
         simp only [hk, decide_true, Bool.true_and, Nat.add_zero, Nat.add_comm (64 * j₀) k]
-      rw [sumN_congr hw]
+      rw [CertificateChecks.KernelLC.Step44Check.sumN_congrV hw]
       have e : ∀ j, j₀ + 1 + j = j₀ + (j + 1) := fun j => by omega
       simp only [e]
       omega
@@ -1047,7 +1037,7 @@ theorem foldBits_count {n M s : Nat} (hs : I s) :
       Nat.shiftRight_eq_div_pow]
     rw [sumN_cut (k := n) (by omega) (fun i hi _ => by
       rw [Nat.testBit_mod_two_pow]; simp; omega)]
-    apply sumN_congr
+    apply CertificateChecks.KernelLC.Step44Check.sumN_congrV
     intro i hi
     rw [Nat.testBit_mod_two_pow]; simp [hi]
   rw [h2, hsum]
@@ -1140,8 +1130,8 @@ theorem candK_mem {TT XS k C w : Nat} (hw : w < 256) (hC : C.testBit w = true)
       change (Nat.land (candR TT XS k C n) _).testBit w = true
       have hn' := h n (by omega)
       have e : k - n - 1 = k - 1 - n := by omega
-      simp only [nat_land_eq, Nat.testBit_and, testBit_nIf_ALL hw, bit_eq, Bool.and_eq_true,
-        ih (by omega), nat_add_eq, nat_mul_eq, nat_sub_eq, e, hn' 0 (by omega),
+      simp only [CFSG.raw_land, Nat.testBit_and, testBit_nIf_ALL hw, F2Mat.bit_eq_testBit, Bool.and_eq_true,
+        ih (by omega), CFSG.r_add, CFSG.r_mul, CFSG.r_sub, e, hn' 0 (by omega),
         hn' 1 (by omega), hn' 2 (by omega), beq_self_eq_true, and_self]
   exact key k (Nat.le_refl k)
 
@@ -1158,7 +1148,7 @@ theorem c3Ext_sound {MA TT LV : Nat} {a : Nat → Nat} (ha : ∀ j, a j < 256)
     rw [Nat.add_zero] at hk
     subst hk
     change Nat.beq _ BIDR = true at h
-    rw [nat_beq_eq, beq_iff_eq] at h
+    rw [nbeq_eq, beq_iff_eq] at h
     exact h
   | d + 1, k, hk, h => by
     change strictB (candK TT (encF 768 (fun j => xwK MA (a j)) k) k (fget LV k 256)) (fun C =>
@@ -1166,7 +1156,7 @@ theorem c3Ext_sound {MA TT LV : Nat} {a : Nat → Nat} (ha : ∀ j, a j < 256)
         (Nat.lor (Nat.shiftLeft (encF 8 a k) 8) w)
         (Nat.lor (Nat.shiftLeft (encF 768 (fun j => xwK MA (a j)) k) 768) (xwK MA w))) C) =
       true at h
-    rw [strictB_eq] at h
+    rw [NG.strictB_eq] at h
     have hk8 : k < 8 := by omega
     have hmem : (candK TT (encF 768 (fun j => xwK MA (a j)) k) k (fget LV k 256)).testBit (a k) =
         true := by
@@ -1176,17 +1166,12 @@ theorem c3Ext_sound {MA TT LV : Nat} {a : Nat → Nat} (ha : ∀ j, a j < 256)
       exact (hval k hk8).2 j hj t ht
     exact c3Ext_sound ha hval d (k + 1) (by omega) (allBits_spec h (a k) (ha k) hmem)
 
-theorem eq_of_xor_eq_zero {a b : Nat} (h : a ^^^ b = 0) : a = b := by
-  have := xor_cancel_left a b
-  rw [h, Nat.xor_zero] at this
-  exact this
-
 theorem xorN_single {n b : Nat} {f : Nat → Nat} (h : ∀ i, i ≠ b → f i = 0) :
     xorN n f = if b < n then f b else 0 := by
   induction n with
   | zero => simp [xorN_zero]
   | succ n ih =>
-    rw [xorN_succ, ih]
+    rw [NG.xorN_succ, ih]
     by_cases hb : b = n
     · subst hb; simp
     · rw [h n (Ne.symm hb), Nat.zero_xor]
@@ -1203,13 +1188,13 @@ theorem sig_abit : ∀ i < 8, sig (abit i) = i := by decide +kernel
   xorN 8 fun b => if x.testBit b then a (sig b) else 0
 
 theorem Lmap_xor (a : Nat → Nat) (x y : Nat) : Lmap a (x ^^^ y) = Lmap a x ^^^ Lmap a y := by
-  rw [Lmap, Lmap, Lmap, ← xorN_xor]
-  apply xorN_congr; intro b _
+  rw [Lmap, Lmap, Lmap, ← NG.xorN_xor]
+  apply NG.xorN_congr; intro b _
   rw [Nat.testBit_xor]
   cases x.testBit b <;> cases y.testBit b <;> simp
 
 theorem Lmap_zero (a : Nat → Nat) : Lmap a 0 = 0 := by
-  rw [Lmap, xorN_congr (g := fun _ => 0) (fun i _ => by simp), xorN_zero_fun]
+  rw [Lmap, NG.xorN_congr (g := fun _ => 0) (fun i _ => by simp), xorN_zero_fun]
 
 theorem Lmap_lt {a : Nat → Nat} (ha : ∀ j, a j < 256) (x : Nat) : Lmap a x < 256 :=
   xorN_lt (w := 8) fun b _ => by split; exact ha _; exact Nat.two_pow_pos _
@@ -1222,7 +1207,7 @@ theorem sumN_eq_sum (n : Nat) (g : Nat → Nat) : sumN n g = ((List.range n).map
   induction n with
   | zero => rfl
   | succ n ih =>
-    rw [sumN_succ, ih, List.range_succ, List.map_append, List.sum_append]
+    rw [Co1P.sumN_succ, ih, List.range_succ, List.map_append, List.sum_append]
     simp [Nat.add_comm]
 
 theorem sumN_perm {n : Nat} {L : Nat → Nat} (hL : ∀ y < n, L y < n)
@@ -1261,7 +1246,7 @@ theorem radK_of {d : Nat} (hd : d < 256) (h : ∀ a < 8, Bi c p q (2 ^ a) d = 0)
       rw [ALL_eq, Nat.testBit_two_pow_sub_one]; simpa using hd
     | succ n ih =>
       change (Nat.land _ (Nat.xor ALL _)).testBit d = true
-      rw [nat_land_eq, nat_xor_eq, Nat.testBit_and, testBit_ALL_xor hd, ih (by omega)]
+      rw [raw_land, raw_xor, Nat.testBit_and, testBit_ALL_xor hd, ih (by omega)]
       have hn : n = 3 * (n / 3) + n % 3 := by omega
       rw [maK_field c p q (by omega), hn, P.testBit_maF (by omega) hd, h _ (by omega)]
       simp
@@ -1297,16 +1282,16 @@ theorem N0_assign {a : Nat → Nat} (ha : ∀ j, a j < 256)
         (by simp only [Lmap_zero, P.Bi_zero_left])
         (fun u v _ _ => by simp only [Lmap_xor]; exact P.Bi_xor_left (hLlt u) (hLlt v)) hx
       rw [this]
-      apply xorN_congr; intro b hb
+      apply NG.xorN_congr; intro b hb
       rw [Lmap_pow a hb]
     rw [h1, P.Bi_decomp_left _ hx]
-    apply xorN_congr; intro b hb
+    apply NG.xorN_congr; intro b hb
     congr 1
     have := decomp (N := 8) (f := fun y => Bi c p q (a (sig b)) (Lmap a y))
       (by simp only [Lmap_zero, P.Bi_zero_right])
       (fun u v _ _ => by simp only [Lmap_xor]; exact P.Bi_xor_right (hLlt u) (hLlt v)) hy
     rw [this, P.Bi_decomp_right _ hy]
-    apply xorN_congr; intro b' hb'
+    apply NG.xorN_congr; intro b' hb'
     rw [Lmap_pow a hb', hAB b hb b' hb']
   have hQL : ∀ x < 256, Qi c e p q (Lmap a x) = Qi c e p q x := by
     intro x hx
@@ -1316,12 +1301,12 @@ theorem N0_assign {a : Nat → Nat} (ha : ∀ j, a j < 256)
         simp only [Lmap_xor]
         rw [P.Qi_xor (hLlt u) (hLlt v), P.Qi_xor hu hv, hBL u hu v hv]
         xsimp) hx
-    rw [xorN_congr (g := fun _ => 0) (fun b hb => by
+    rw [NG.xorN_congr (g := fun _ => 0) (fun b hb => by
       rw [Lmap_pow a hb, hQA b hb, Nat.xor_self]; simp), xorN_zero_fun] at hh
-    exact eq_of_xor_eq_zero hh
+    exact Nat.eq_of_xor_eq_zero hh
   have hinj : ∀ x y, x < 256 → y < 256 → Lmap a x = Lmap a y → x = y := by
     intro x y hx hy hxy
-    have hd := xor_lt256 hx hy
+    have hd := xor_lt_256 hx hy
     have hL0 : Lmap a (x ^^^ y) = 0 := by rw [Lmap_xor, hxy, Nat.xor_self]
     have hrad1 : (radK (maK c p q)).testBit (x ^^^ y) = true := by
       apply P.radK_of hd
@@ -1336,14 +1321,14 @@ theorem N0_assign {a : Nat → Nat} (ha : ∀ j, a j < 256)
       by_contra hne
       rw [Nat.testBit_one_eq_true_iff_self_eq_zero] at h1
       exact hne h1
-    exact eq_of_xor_eq_zero this
+    exact Nat.eq_of_xor_eq_zero this
   intro i hi
   obtain ⟨hb, hab⟩ := bidx_eq i hi
   have hLi : Lmap a (bidx i) = a i := by rw [hb, Lmap_pow a hab, sig_abit i hi]
   have hbi : bidx i < 256 := by rw [hb]; exact Nat.pow_lt_pow_right (by omega) hab
   rw [← hLi, N0, N0]
   rw [← sumN_perm (L := Lmap a) (fun y _ => hLlt y) hinj]
-  apply sumN_congr
+  apply CertificateChecks.KernelLC.Step44Check.sumN_congrV
   intro y hy
   rw [hQL y hy, hBL y hy _ hbi]
 
@@ -1506,11 +1491,11 @@ theorem c3Check_of {mt : Array (Fin 8)} (hM : bindMul mt = true) (hMul : mulOK =
   have hC := h c.val c.isLt k (by lomega)
   unfold c3Pair at hC
   rw [hkp, hkq] at hC
-  simp only [strictB_eq] at hC
+  simp only [NG.strictB_eq] at hC
   rw [allN_iff] at hC
   have hpar := hC e.val e.isLt
   unfold c3Par at hpar
-  simp only [strictB_eq, andB_eq, Bool.and_eq_true, nat_beq_eq, beq_iff_eq, nat_land_eq] at hpar
+  simp only [NG.strictB_eq, CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, CFSG.nbeq_eq, beq_iff_eq, CFSG.raw_land] at hpar
   obtain ⟨hrad, hext⟩ := hpar
   apply isoExt_of
   intro ws hws
@@ -1576,7 +1561,7 @@ theorem c3Check_of {mt : Array (Fin 8)} (hM : bindMul mt = true) (hMul : mulOK =
               (if (perpK (maK c.val p.val q.val) y).testBit w then 1 else 0) else 0) =
             N0 c.val e.val p.val q.val w := by
           unfold N0
-          apply sumN_congr
+          apply CertificateChecks.KernelLC.Step44Check.sumN_congrV
           intro y hy
           rw [P.testBit_cmQ (by omega) hy, P.testBit_perpK hy hw]
           by_cases h1 : Qi c.val e.val p.val q.val y = 0 <;>

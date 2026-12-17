@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.FF81.Defs
 import CFSG.Mathlib.GroupTheory.ConjCentralizer
 import CFSG.GroupTheory.ConjTransport
 import CFSG.Mathlib.GroupTheory.CyclicSylowZPowers
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -15,15 +16,15 @@ private lemma map_conj_le_centralizer (hA : HypA G n b L) {g : G}
     (hg : g * b * g⁻¹ ∈ Subgroup.zpowers b) :
     L.map (MulAut.conj g).toMonoidHom ≤ Subgroup.centralizer ({b} : Set G) := by
   have hgb : g⁻¹ * b * g ∈ Subgroup.zpowers b := by
-    simpa using CFSG.GroupTheory.mem_normalizer_zpowers_iff.mp
-      (inv_mem (CFSG.GroupTheory.mem_normalizer_zpowers_iff.mpr hg))
+    simpa using Quasithin.H13.KGG2.mem_normalizer_zpowers_iff.mp
+      (inv_mem (Quasithin.H13.KGG2.mem_normalizer_zpowers_iff.mpr hg))
   intro w hw
   rcases Subgroup.mem_map.mp hw with ⟨x, hxL, rfl⟩
   rw [Subgroup.mem_centralizer_singleton_iff]
   rw [show (MulEquiv.toMonoidHom (MulAut.conj g)) x = g * x * g⁻¹ from by
     simp [MulAut.conj_apply]]
   have hxZ : x ∈ Subgroup.centralizer (Subgroup.zpowers b : Set G) := by
-    rw [CFSG.GroupTheory.centralizer_zpowers_eq]
+    rw [ComponentClassification.UnbalancedLayer.centralizer_zpowers_eq]
     exact hA.le hxL
   have hxcomm : Commute (g⁻¹ * b * g) x :=
     Subgroup.mem_centralizer_iff.mp hxZ (g⁻¹ * b * g) hgb
@@ -38,7 +39,7 @@ private lemma centralizer_le_normalizer_map_conj (hA : HypA G n b L) {g : G}
       Subgroup.normalizer ((L.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G) := by
   have hCmap : Subgroup.centralizer ({b} : Set G) ≤
       (Subgroup.centralizer ({b} : Set G)).map (MulAut.conj g).toMonoidHom := by
-    rw [Subgroup.map_conj_centralizer_singleton, ← CFSG.GroupTheory.centralizer_zpowers_eq]
+    rw [LocalAnalysis.ComponentInitial.map_conj_centralizer_singleton, ← ComponentClassification.UnbalancedLayer.centralizer_zpowers_eq]
     exact Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hg)
   calc Subgroup.centralizer ({b} : Set G)
       ≤ (Subgroup.centralizer ({b} : Set G)).map (MulAut.conj g).toMonoidHom := hCmap

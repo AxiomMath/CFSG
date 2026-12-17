@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Vol2.Ch8Sec2L828TNLie
 public import CFSG.Quasithin.Vol2.Ch8Sec2L828TNQuasi
 public import CFSG.Quasithin.Vol2.Ch8Sec2L829CS1
 public import CFSG.Quasithin.Vol2.Ch8Sec2L828TCtx
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.QTKECore
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -17,30 +19,6 @@ open scoped IsMulCommutative commutatorElement
   ∀ (Q X : Type) [Group Q] [Finite Q] [Group X], CFSG.IsQuasisimple Q →
     3 ∣ Nat.card (Subgroup.center Q) → Nonempty (Q ⧸ Subgroup.center Q ≃* X) → E22Simple X →
     ∀ S : Sylow 3 X, ¬ IsCyclic (S : Subgroup X)
-
-private theorem isQuasisimple_of_open_828N {Q : Type} [Group Q] (h : CFSG.Open.IsQuasisimple Q) :
-    CFSG.IsQuasisimple Q := by
-  refine ⟨⟨h.1⟩, h.2, ?_⟩
-  by_contra hne
-  push Not at hne
-  have hperf : commutator (Q ⧸ Subgroup.center Q) = ⊤ := by
-    rw [commutator_def]
-    have h1 : (⁅(⊤ : Subgroup Q), (⊤ : Subgroup Q)⁆).map (QuotientGroup.mk' (Subgroup.center Q)) =
-        ⁅(⊤ : Subgroup (Q ⧸ Subgroup.center Q)), (⊤ : Subgroup (Q ⧸ Subgroup.center Q))⁆ := by
-      rw [Subgroup.map_commutator, Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective _)]
-    rw [← h1, ← commutator_def, h.1]
-    exact Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective _)
-  have hbot : commutator (Q ⧸ Subgroup.center Q) = ⊥ := by
-    rw [commutator_def, eq_bot_iff, Subgroup.commutator_le]
-    intro a _ b _
-    rw [Subgroup.mem_bot]
-    exact commutatorElement_eq_one_iff_mul_comm.mpr (hne a b)
-  have := hperf.symm.trans hbot
-  obtain ⟨a, b, hab⟩ := h.2.exists_pair_ne
-  have ha : a ∈ (⊤ : Subgroup (Q ⧸ Subgroup.center Q)) := Subgroup.mem_top a
-  have hb : b ∈ (⊤ : Subgroup (Q ⧸ Subgroup.center Q)) := Subgroup.mem_top b
-  rw [this, Subgroup.mem_bot] at ha hb
-  exact hab (ha.trans hb.symm)
 
 section N5
 
@@ -131,7 +109,7 @@ theorem s828N_Y (hE22 : E2.E22StatementC) (hE4 : E4_828)
       exact Subtype.ext (Subtype.ext h2)
     have heZ' : e ∈ (K ⊓ Subgroup.centralizer (U : Set G)).subgroupOf Y :=
       Subgroup.mem_subgroupOf.mpr ⟨heK, hYC e.2⟩
-    have hYq' : CFSG.IsQuasisimple (↥Y ⧸ CFSG.pCore 2 ↥Y) := isQuasisimple_of_open_828N hYq
+    have hYq' : CFSG.IsQuasisimple (↥Y ⧸ CFSG.pCore 2 ↥Y) := E2.isQuasisimple_of_open hYq
     have h3c := three_dvd_center_of_solvable_normal hYq' _ heZ' he3
     obtain ⟨hsimp, hnonab⟩ := e22Simple_simple (e22Simple_of_cases hcases)
     obtain ⟨eQ⟩ := quasisimple_quot_equiv π hπ hsimp hnonab hYq'

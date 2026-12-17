@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3G2Para
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8G2LeviCent
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -161,19 +166,6 @@ theorem map_weylElt_r_g2BCGroup :
     show weylElt .G2 K g2ir 1 * g2N 0 0 0 0 y z * (weylElt .G2 K g2ir 1)⁻¹ = g2N 0 y 0 0 0 z
     exact weylElt_r_conj_bc y z
 
-theorem mem_normalizer_closure {G : Type*} [Group G] {T : Set G} {g : G}
-    (h₁ : ∀ t ∈ T, g * t * g⁻¹ ∈ closure T) (h₂ : ∀ t ∈ T, g⁻¹ * t * g ∈ closure T) :
-    g ∈ normalizer (closure T : Set G) := by
-  have key : ∀ k : G, (∀ t ∈ T, k * t * k⁻¹ ∈ closure T) →
-      ∀ w ∈ closure T, k * w * k⁻¹ ∈ closure T := by
-    intro k hk w hw
-    have hle : closure T ≤ (closure T).comap (MulAut.conj k).toMonoidHom :=
-      (closure_le _).2 fun t ht => hk t ht
-    exact hle hw
-  refine mem_normalizer_of_conj (key g h₁) (fun w hw => ?_)
-  have := key g⁻¹ (fun t ht => by rw [inv_inv]; exact h₂ t ht) w hw
-  rwa [inv_inv] at this
-
 theorem weylElt_r_mem_normalizer_g2LongA2 :
     weylElt .G2 K g2ir 1 ∈ normalizer (g2LongA2 K : Set (ModGL .G2 K)) := by
   have hinv : (weylElt .G2 K g2ir 1)⁻¹ = weylElt .G2 K g2ir 1 := weylElt_inv g2ir
@@ -197,7 +189,7 @@ theorem weylElt_r_mem_normalizer_g2LongA2 :
     · rw [weylElt_conj g2ir (IsRoot.neg isRoot_g2c),
         show reflect .G2 g2ir (-g2c) = -g2c from List.ofFn_injective (by decide +kernel)]
       exact pinnedX_nc_mem_g2LongA2 x
-  exact mem_normalizer_closure key (fun t ht => by
+  exact mem_normalizer_closure_of_conj key (fun t ht => by
     have := key t ht
     rw [hinv] at this ⊢
     exact this)
@@ -209,7 +201,7 @@ theorem weylElt_r_mem_normalizer_g2TorusR :
       weylElt .G2 K g2ir 1 * h * (weylElt .G2 K g2ir 1)⁻¹ ∈ g2TorusR K := by
     rintro _ ⟨t, rfl⟩
     exact ⟨t⁻¹, (weylElt_mul_torusElt_mul_inv g2ir t).symm⟩
-  exact mem_normalizer_of_conj key (fun h hh => by
+  exact mem_normalizer_of_both key (fun h hh => by
     have := key h hh
     rw [hinv] at this ⊢
     exact this)
@@ -243,20 +235,8 @@ theorem g2LongA2_le_centralizer_g2TorusR
   intro l hl
   rw [mem_centralizer_iff]
   rintro _ ⟨t, rfl⟩
-  have h := g2LongA2_le_centralizer_torusElt (pow_three_eq_one_of_card hK t) hl
+  have h := g2LongA2_le_centralizer_torusElt (StandardType.USixTwo.cube_unit_eq_one hK t) hl
   exact (mem_centralizer_singleton_iff.mp h).symm
-
-theorem isElemAbelian_map_of {H H' : Type*} [Group H] [Group H'] (f : H →* H')
-    {W : Subgroup H} (hW : IsElemAbelian 2 W) : IsElemAbelian 2 (W.map f) :=
-  CFSG.Open.IsElemAbelian.map hW _
-
-theorem map_conj_mul {G : Type*} [Group G] (W : Subgroup G) (a b : G) :
-    W.map (MulAut.conj (a * b)).toMonoidHom =
-      (W.map (MulAut.conj b).toMonoidHom).map (MulAut.conj a).toMonoidHom := by
-  rw [map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
 
 theorem exists_align
     [Finite K] (hK : Nat.card K = 4) {S W₁ W₂ : Subgroup (ModGL .G2 K)}
@@ -293,15 +273,15 @@ theorem exists_align
     centralizer_le_normalizer _ (g2LongA2_le_centralizer_g2TorusR hK hkL)
   have hnC : weylElt .G2 K g2ir 1 ∈ adjointGroup .G2 K :=
     g2RankOne_le_adjointGroup g2ir (weylElt_mem_g2RankOne g2ir 1)
-  rcases eq_or_eq_of_elem (hkS hW₁S) (isElemAbelian_map_of _ hW₁) (hcard h₁) with e₁ | e₁ <;>
-    rcases eq_or_eq_of_elem (hkS hW₂S) (isElemAbelian_map_of _ hW₂) (hcard h₂) with e₂ | e₂
+  rcases eq_or_eq_of_elem (hkS hW₁S) (KC.FixBoundK.isElemAbelian_map _ hW₁) (hcard h₁) with e₁ | e₁ <;>
+    rcases eq_or_eq_of_elem (hkS hW₂S) (KC.FixBoundK.isElemAbelian_map _ hW₂) (hcard h₂) with e₂ | e₂
   · exact absurd (e₁.trans e₂.symm) hinj
   · exact ⟨k, hkC, hkN, hkH, e₁, e₂⟩
   · refine ⟨weylElt .G2 K g2ir 1 * k, mul_mem hnC hkC,
       mul_mem weylElt_r_mem_normalizer_g2LongA2 hkN,
       mul_mem weylElt_r_mem_normalizer_g2TorusR hkH, ?_, ?_⟩
-    · rw [map_conj_mul, e₁, map_weylElt_r_g2ACGroup]
-    · rw [map_conj_mul, e₂, map_weylElt_r_g2BCGroup]
+    · rw [map_conj_mul_eq, e₁, map_weylElt_r_g2ACGroup]
+    · rw [map_conj_mul_eq, e₂, map_weylElt_r_g2BCGroup]
   · exact absurd (e₁.trans e₂.symm) hinj
 
 end CFSG.ComponentClassification.AS81.G2

@@ -72,11 +72,11 @@ theorem kernelRootWitness_F4
   have hlen : f4SignReps.length = 3 := rfl
   rw [hlen] at hρ
   interval_cases ρ
-  · exact WitCert.kernelRootWitness_of_check f4Certificate_check f4WitCert0_check
+  · exact WitCert.kernelRootWitness_of_check CertificateChecks.Batch113.f4Certificate_check f4WitCert0_check
       (fun _ => f4Certificate_root_rho) (fun _ => f4Certificate_root_sigma) hα
-  · exact WitCert.kernelRootWitness_of_check f4Certificate_check f4WitCert1_check
+  · exact WitCert.kernelRootWitness_of_check CertificateChecks.Batch113.f4Certificate_check f4WitCert1_check
       (fun _ => f4Certificate_root_rho) (fun _ => f4Certificate_root_sigma) hα
-  · exact WitCert.kernelRootWitness_of_check f4Certificate_check f4WitCert2_check
+  · exact WitCert.kernelRootWitness_of_check CertificateChecks.Batch113.f4Certificate_check f4WitCert2_check
       (fun _ => f4Certificate_root_rho) (fun _ => f4Certificate_root_sigma) hα
 
 end CFSG.LieType.Chevalley

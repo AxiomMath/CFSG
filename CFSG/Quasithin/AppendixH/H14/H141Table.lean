@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.AppendixH.H14.H142Arr
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
 
 public section
 
@@ -115,12 +117,6 @@ theorem tab64OK_spec {tab : Array (Array ℕ)} (h : tab64OK tab = true) :
       (by simp [comp24]) (hsize (n ^^^ m) (hxor64 hn hm))
   exact ⟨h0, fun n hn => ⟨hIA n hn, fun m hm => ⟨hcomp n hn m hm, hDist n hn m hm⟩⟩⟩
 
-theorem xor_lt_64 {n m : ℕ} (hn : n < 64) (hm : m < 64) : n ^^^ m < 64 := by
-  have hn' : n < 2 ^ 6 := by rw [show (2 : ℕ) ^ 6 = 64 by norm_num]; exact hn
-  have hm' : m < 2 ^ 6 := by rw [show (2 : ℕ) ^ 6 = 64 by norm_num]; exact hm
-  have h := Nat.xor_lt_two_pow hn' hm'
-  rwa [show (2 : ℕ) ^ 6 = 64 by norm_num] at h
-
 @[expose] noncomputable def tab64Perm (tab : Array (Array ℕ)) (n : ℕ) : S24 := permOfArrD tab[n]!
 
 variable {tab : Array (Array ℕ)}
@@ -141,7 +137,7 @@ theorem tab64Perm_zero (hT : tab64OK tab = true) : tab64Perm tab 0 = 1 := by
 
 theorem tab64Perm_mul (hT : tab64OK tab = true) {n m : ℕ} (hn : n < 64) (hm : m < 64) :
     tab64Perm tab n * tab64Perm tab m = tab64Perm tab (n ^^^ m) := by
-  refine hasArr_unique ?_ (hasArr_tab64Perm hT (xor_lt_64 hn hm))
+  refine hasArr_unique ?_ (hasArr_tab64Perm hT (Certificates.Kernel.RouteCK.xor_lt64 hn hm))
   have h := hasArr_mul (hasArr_tab64Perm hT hn) (hasArr_tab64Perm hT hm)
   rwa [((tab64OK_spec hT).2 n hn).2 m hm |>.1] at h
 
@@ -151,7 +147,7 @@ theorem tab64Perm_mul_self (hT : tab64OK tab = true) {n : ℕ} (hn : n < 64) :
 
 theorem tab64Perm_inj (hT : tab64OK tab = true) {n m : ℕ} (hn : n < 64) (hm : m < 64)
     (h : tab64Perm tab n = tab64Perm tab m) : n = m := by
-  have hnm_lt : n ^^^ m < 64 := xor_lt_64 hn hm
+  have hnm_lt : n ^^^ m < 64 := Certificates.Kernel.RouteCK.xor_lt64 hn hm
   have h1 : tab64Perm tab (n ^^^ m) = 1 := by
     have hsq : tab64Perm tab n * tab64Perm tab m = 1 := by rw [h, tab64Perm_mul_self hT hm]
     rw [← tab64Perm_mul hT hn hm, hsq]
@@ -180,7 +176,7 @@ theorem tab64Perm_comm (hT : tab64OK tab = true) {n m : ℕ} (hn : n < 64) (hm :
   carrier := {x | ∃ n < 64, x = tab64Perm tab n}
   mul_mem' := by
     rintro x y ⟨n, hn, rfl⟩ ⟨m, hm, rfl⟩
-    exact ⟨n ^^^ m, xor_lt_64 hn hm, tab64Perm_mul hT hn hm⟩
+    exact ⟨n ^^^ m, Certificates.Kernel.RouteCK.xor_lt64 hn hm, tab64Perm_mul hT hn hm⟩
   one_mem' := ⟨0, by norm_num, (tab64Perm_zero hT).symm⟩
   inv_mem' := by
     rintro x ⟨n, hn, rfl⟩

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch9Lem934
 public import CFSG.Quasithin.Vol2.Ch9Sec3Red
+import CFSG.Mathlib.Algebra.Field.Action.ConjAct
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -112,7 +114,7 @@ theorem V1_le_of_mem (h2 : n = 2)
   set q := Units.mk0 (c / c₀) (div_ne_zero hc0 hc₀) with hq
   obtain ⟨d, hdD, hdL, hψd⟩ := exists_mem_of_diag hdiag (q ^ 2) (q ^ 2)
   have hq4 : ((q ^ 2 : Kˣ) : K) * ((q ^ 2 : Kˣ) : K) = c / c₀ := by
-    have h3 := pow_three_eq_one_of_card_four hK4 q
+    have h3 := burnsideB4h_unq_pow_three hK4 q
     have : (q ^ 2) * (q ^ 2) = q := by
       calc q ^ 2 * q ^ 2 = q ^ 3 * q := by group
         _ = q := by rw [h3, one_mul]
@@ -169,7 +171,7 @@ theorem lem936 (h37 : A37ForSQTK) (h38 : A38ForSQTK)
     (sup_le (sup_le (sup_le (hLK₀.trans le_sup_left) (hDK₀.trans le_sup_left)) le_sup_right)
       (hKK₀.trans le_sup_left)) (sup_le hK₀M₀ hT₁M₀)
   have hT₁2 : IsPGroup 2 T₁ := hfsu.sylow.1.to_le inf_le_left
-  have hW := CFSG.QuasithinUnique.inf_centralizer_ne_bot_of_normalizes hT₁2 hOT₁
+  have hW := inf_centralizer_ne_bot_of_normalized hT₁2 hOT₁
     (hT₁M₀.trans hM₀N) hM₀O
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (hO2.to_le (inf_le_left : O ⊓ _ ≤ O))
   have hk0 : k ≠ 0 := by

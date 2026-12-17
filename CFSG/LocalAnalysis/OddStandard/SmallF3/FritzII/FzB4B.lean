@@ -56,7 +56,7 @@ theorem fzbs_Wtau_cases (h : Ctx t L S x₁ x₂ lam rho tau) (hK : Nat.card (tw
   have hcard' : Nat.card (ctxW t x₁ x₂ ⊔ zpowers tau : Subgroup G) =
       2 * Nat.card (ctxW t x₁ x₂) := by
     rw [hcard, fzbs_card_W h hK]
-  rcases fzl_index_two_cosets le_sup_left hcard' (mem_sup_right (mem_zpowers tau)) htauW
+  rcases fzl_index_two_cosets le_sup_left hcard' (Subgroup.mem_sup_right (mem_zpowers tau)) htauW
     g⁻¹ (inv_mem hg) with h1 | h1
   · left
     simpa using inv_mem h1

@@ -44,6 +44,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -54,11 +55,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Mathieu CFSG.KS.M11 CFSG.KS.MEnum CFSG.Certifi
 
 @[expose] def MPK (n w g : Nat) (σ : Equiv.Perm (Fin n)) : Prop :=
   g < 2 ^ (w * n) ∧ IsPermN n (fd w g) ∧ permOf n (fd w g) = σ
-
-private theorem mb_isPermN_congr {n : Nat} {f g : Nat → Nat} (h : ∀ x < n, f x = g x)
-    (hf : IsPermN n f) : IsPermN n g :=
-  ⟨fun x hx => by rw [← h x hx]; exact hf.1 x hx,
-    fun x hx y hy e => hf.2 x hx y hy (by rw [h x hx, h y hy]; exact e)⟩
 
 theorem mpk_pack {n w : Nat} (hw : n < 2 ^ w) {t : List Nat} {σ : Equiv.Perm (Fin n)}
     (h : t = imageList σ) : MPK n w (packL w t) σ := by
@@ -86,7 +82,7 @@ theorem mpk_pack {n w : Nat} (hw : n < 2 ^ w) {t : List Nat} {σ : Equiv.Perm (F
     rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hx', Option.getD_some]
     simp only [imageList, List.getElem_ofFn]
   have hperm : IsPermN n (fd w (packL w (imageList σ))) :=
-    mb_isPermN_congr (f := fun x => if h : x < n then (σ ⟨x, h⟩ : Nat) else x)
+    isPermN_congr (f := fun x => if h : x < n then (σ ⟨x, h⟩ : Nat) else x)
       (fun x hx => by simp [hx, hfd x hx]) (isPermN_val σ)
   refine ⟨?_, hperm, ?_⟩
   · rw [hpack]
@@ -118,7 +114,7 @@ theorem mpk_inv {n w g : Nat} {σ : Equiv.Perm (Fin n)} (hn0 : 0 < n) (hw : n < 
   refine ⟨?_, ?_, ?_⟩
   · rw [hpinv]
     exact enc_lt (fun i _ => hfv i)
-  · exact mb_isPermN_congr (fun x hx => (hfd x hx).symm) hperm.finv
+  · exact isPermN_congr (fun x hx => (hfd x hx).symm) hperm.finv
   · rw [← hσ, permOf_inv hperm]
     exact permOf_congr hfd
 
@@ -129,21 +125,6 @@ private def mb_Rel (n : Nat) (L : List (Nat → Nat)) (S : List (Equiv.Perm (Fin
   L.length = 2 * S.length ∧ (∀ l, IsPermN n (L.getD l id)) ∧
     ∀ j < S.length, permOf n (L.getD (2 * j) id) = S.getD j 1 ∧
       L.getD (2 * j + 1) id = finv n (L.getD (2 * j) id)
-
-private theorem mb_getD_pair (L : List (Nat → Nat)) (a b : Nat → Nat) (l : Nat) :
-    (L ++ [a, b]).getD l id = if l < L.length then L.getD l id
-      else if l = L.length then a else if l = L.length + 1 then b else id := by
-  by_cases h : l < L.length
-  · rw [ite_eq_left h, List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD,
-      List.getElem?_append_left h]
-  · rw [ite_eq_right h, List.getD_eq_getElem?_getD, List.getElem?_append_right (Nat.not_lt.1 h)]
-    obtain ⟨k, rfl⟩ : ∃ k, l = L.length + k := ⟨l - L.length, by omega⟩
-    rw [Nat.add_sub_cancel_left]
-    rcases k with _ | _ | k
-    · simp
-    · simp
-    · rw [ite_eq_right (by omega), ite_eq_right (by omega)]
-      simp
 
 private theorem mb_word {n : Nat} {gens : Int → Nat → Nat} {sh : Int → Int}
     (hsh : ∀ z, sh z = if 0 < z then z + 2 else z - 2) {L : List (Nat → Nat)}
@@ -305,41 +286,6 @@ private theorem mb_lettersFn_W (n : Nat) (fa fb : Nat → Nat) (ws : List (List 
   rw [e, mb_wordFn_one, mb_wordFn_two]
   rfl
 
-private theorem mb_range {sh : Int → Int} (hsh : ∀ z, sh z = if 0 < z then z + 2 else z - 2)
-    {words : List (List Int)}
-    (hws : CFSG.KS.Mathieu.wordsOK ([[1], [2]] ++ words.map (List.map sh)) 0 = true) :
-    ∀ i < words.length, ∀ z ∈ words.getD i [], 1 ≤ z.natAbs ∧ z.natAbs ≤ 2 + i := by
-  intro i hi z hz
-  have hget : ([[1], [2]] ++ words.map (List.map sh)).getD (i + 2) [] =
-      (words.getD i []).map sh := by
-    have e : ([[1], [2]] ++ words.map (List.map sh)).getD (i + 2) [] =
-        (words.map (List.map sh)).getD i [] := by
-      change ([1] :: [2] :: words.map (List.map sh)).getD (i + 1 + 1) [] = _
-      rw [List.getD_cons_succ, List.getD_cons_succ]
-    rw [e]
-    have hmapget : ∀ (l : List (List Int)) (i : Nat),
-        (l.map (List.map sh)).getD i [] = (l.getD i []).map sh := by
-      intro l
-      induction l with
-      | nil => intro i; simp
-      | cons a l ih =>
-        intro i
-        cases i with
-        | zero => simp
-        | succ i =>
-          simp only [List.map_cons, List.getD_cons_succ]
-          exact ih i
-    exact hmapget words i
-  have hmem : sh z ∈ ([[1], [2]] ++ words.map (List.map sh)).getD (i + 2) [] := by
-    rw [hget]
-    exact List.mem_map_of_mem hz
-  have hlen : i + 2 < ([[1], [2]] ++ words.map (List.map sh)).length := by
-    simp only [List.length_append, List.length_cons, List.length_nil, List.length_map]
-    omega
-  obtain ⟨h0, h1, h2⟩ := (wordsOK_iff _ 0).1 hws (i + 2) hlen (sh z) hmem
-  rw [hsh z] at h0 h1 h2
-  split_ifs at h0 h1 h2 <;> omega
-
 private theorem mb_rel_letters {n : Nat} {fa fb : Nat → Nat} {gA gB : Equiv.Perm (Fin n)}
     {sh : Int → Int} (hsh : ∀ z, sh z = if 0 < z then z + 2 else z - 2) (ha : IsPermN n fa)
     (hb : IsPermN n fb) (hpa : permOf n fa = gA) (hpb : permOf n fb = gB)
@@ -384,11 +330,6 @@ private theorem mb_LT_eq {n w A B : Nat} {gA gB : Equiv.Perm (Fin n)} (hn16 : n 
       · rw [ite_eq_right h1, ite_eq_right h2, ite_eq_left h3]; exact hB.2.1
       · rw [ite_eq_right h1, ite_eq_right h2, ite_eq_right h3]; exact hB.2.1.finv) hws
 
-private theorem mb_finv_finv {n : Nat} {f : Nat → Nat} (hf : IsPermN n f) {x : Nat} (hx : x < n) :
-    finv n (finv n f) x = f x := by
-  have h := finv_apply hf.finv (hf.1 x hx)
-  rwa [finv_apply hf hx] at h
-
 private theorem mb_letF {n w NL : Nat} {Fa : Nat → Nat → Nat} (hw : n < 2 ^ w)
     (hF : ∀ l, IsPermN n (Fa l)) {LT : Nat} (hLT : LT = enc (n * w) (fun l => enc w (Fa l) n) NL) :
     ∀ l < NL, ∀ x < n, letF n w LT l x = Fa l x := by
@@ -406,7 +347,7 @@ private theorem mb_PairsOK {n NL m : Nat} {F : Nat → Nat → Nat} {L : List (N
     (hNL : NL = 2 * m) (hF : ∀ l < NL, ∀ x < n, F l x = L.getD l id x)
     (hL : ∀ l, IsPermN n (L.getD l id))
     (hodd : ∀ j < m, L.getD (2 * j + 1) id = finv n (L.getD (2 * j) id)) : PairsOK n F NL := by
-  refine ⟨by omega, fun l hl => ⟨mb_isPermN_congr (fun x hx => (hF l hl x hx).symm) (hL l), ?_⟩⟩
+  refine ⟨by omega, fun l hl => ⟨isPermN_congr (fun x hx => (hF l hl x hx).symm) (hL l), ?_⟩⟩
   intro x hx
   unfold CFSG.Perm.Native.invL
   by_cases hev : l % 2 = 0
@@ -418,27 +359,7 @@ private theorem mb_PairsOK {n NL m : Nat} {F : Nat → Nat → Nat} {L : List (N
     obtain ⟨j, rfl⟩ : ∃ j, l = 2 * j + 1 := ⟨l / 2, by omega⟩
     have e : 2 * j + 1 - 1 = 2 * j := by omega
     rw [e, hF (2 * j) (by omega) x hx, finv_congr (fun y hy => hF (2 * j + 1) hl y hy) x,
-      hodd j (by omega), mb_finv_finv (hL (2 * j)) hx]
-
-private theorem mb_absChain_iff {n NL : Nat} {F : Nat → Nat → Nat} (ps : List (BS × Nat)) :
-    absChain n F NL ps = true ↔ ∀ i (h : i < ps.length),
-      absSch n F (maskL NL ps[i].2) ps[i].1 ((ps.drop (i + 1)).map Prod.fst) = true := by
-  induction ps with
-  | nil => simp [absChain]
-  | cons p ps ih =>
-    rw [absChain, Bool.and_eq_true, ih]
-    constructor
-    · rintro ⟨h0, h1⟩ i hi
-      cases i with
-      | zero => exact h0
-      | succ j => exact h1 j (Nat.lt_of_succ_lt_succ hi)
-    · intro h
-      exact ⟨h 0 (Nat.succ_pos _), fun j hj => h (j + 1) (Nat.succ_lt_succ hj)⟩
-
-private theorem mb_levLast (n w LT NL : Nat) (bs : List Nat) :
-    levLast n w LT NL bs (mask NL) = levMaskAt n w LT NL bs bs.length := by
-  unfold levMaskAt
-  rw [List.take_length]
+      hodd j (by omega), finv_finv (hL (2 * j)) hx]
 
 theorem mb_chain {n w LT NL : Nat} (hn16 : n < 2 ^ 16) (hw : n + 1 < 2 ^ w)
     (hL : ∀ l < NL, IsPermN n (letF n w LT l)) {bs sz : List Nat} (hbs : ∀ b ∈ bs, b < n)
@@ -494,7 +415,7 @@ theorem mb_chain {n w LT NL : Nat} (hn16 : n < 2 ^ 16) (hw : n + 1 < 2 ^ w)
     have habs : absChain n (letF n w LT) NL ps = true := by
       rw [← chainSch_eq hn16 hw hL hgood]
       exact hsch
-    have h1 := (mb_absChain_iff ps).1 habs i hi'
+    have h1 := (mth_absChain_iff ps).1 habs i hi'
     have e1 := hget i hi'
     have e2 : (ps[i]'hi').2 = levMaskAt n w LT NL bs i := by rw [e1]
     have e3 : (ps[i]'hi').1 =
@@ -549,44 +470,6 @@ theorem levN_eq {n w LT NL : Nat} (hn16 : n < 2 ^ 16) (hw : n + 1 < 2 ^ w)
     rw [strictN_eq, bfs_eq hn16 hw hb hLV, strictN_eq, ih hbs']
     rfl
 
-private theorem mb_map_idxOf {α β : Type*} [BEq α] [LawfulBEq α] {l : List α}
-    (hl : l.Nodup) (g : Nat → β) :
-    l.map (fun v => g (l.idxOf v)) = (List.range l.length).map g := by
-  apply List.ext_getElem
-  · simp
-  · intro i h1 h2
-    simp [hl.idxOf_getElem]
-
-private theorem mb_levelTransversals {n : Nat} {hn : 1 ≤ n} {F : Nat → Nat → Nat} {NL k : Nat}
-    {bs : Vector (Fin n) k} {hbs : bs.toList.Nodup} (hF : PairsOK n F NL) (i : Fin k) :
-    levelTransversals (rawOf n hn F NL bs hbs) i =
-      (List.range (BS.run F (lvAt F NL (bs.toList.map Fin.val) i.val) n
-          (bs.get i).val).pts.length).map
-        fun j => permOf n (BS.trans F (BS.run F (lvAt F NL (bs.toList.map Fin.val) i.val) n
-          (bs.get i).val) j) := by
-  have hkeys := rawOf_keys (hn := hn) (hbs := hbs) hF i
-  have hok : RunOK n F (lvAt F NL (bs.toList.map Fin.val) i.val) (bs.get i).val
-      (BS.run F (lvAt F NL (bs.toList.map Fin.val) i.val) n (bs.get i).val) :=
-    run_ok (fun l hl x hx => (hF.2 l (lvAt_sub _ _ _ _ l hl)).1.1 x hx) (bs.get i).isLt
-  have hnd := hok.nodup
-  have htr := rawOf_transversal (hn := hn) (hbs := hbs) hF i
-  set s := BS.run F (lvAt F NL (bs.toList.map Fin.val) i.val) n (bs.get i).val with hs
-  change ((rawOf n hn F NL bs hbs).orbitSearch i).keys.map
-    (fun x => (((rawOf n hn F NL bs hbs).orbitSearch i).transversal? x).getD 1) = _
-  rw [← mb_map_idxOf hnd]
-  have e := congrArg (List.map fun v => permOf n (BS.trans F s (s.pts.idxOf v))) hkeys
-  rw [List.map_map] at e
-  rw [← e]
-  refine List.map_congr_left fun x hx => ?_
-  have hxmem : x.val ∈ s.pts := by
-    rw [← hkeys]
-    exact List.mem_map_of_mem hx
-  change ((rawOf n hn F NL bs hbs).transversal? i x).getD 1 = _
-  rw [htr x]
-  dsimp only
-  rw [ite_eq_left hxmem]
-  rfl
-
 @[expose] noncomputable def mbF (n w : Nat) (tA tB : List Nat) (W : List (List Int)) :
     Nat → Nat → Nat :=
   letF n w (mLT n w tA tB W)
@@ -594,19 +477,13 @@ private theorem mb_levelTransversals {n : Nat} {hn : 1 ≤ n} {F : Nat → Nat �
 @[expose] def mbS (n : Nat) (F : Nat → Nat → Nat) (NL : Nat) (bs : List Nat) (i : Nat) : BS :=
   BS.run F (lvAt F NL bs i) n (bs.getD i 0)
 
-private theorem mb_allLtN_iff (n : Nat) : ∀ l : List Nat, allLtN n l = true ↔ ∀ x ∈ l, x < n
-  | [] => by simp [allLtN]
-  | x :: l => by
-    change bAnd(Nat.blt x n, allLtN n l) = true ↔ _
-    rw [bAnd_eq, Bool.and_eq_true, Nat.blt_eq, mb_allLtN_iff n l, List.forall_mem_cons]
-
 theorem mBase_facts {n w : Nat} {bs sz : List Nat} {NW : Nat} {tA tB : List Nat}
     {W : List (List Int)} (hbase : mBase n w bs sz NW tA tB W = true) :
     n < 2 ^ 24 ∧ n + 1 < 2 ^ w ∧ (∀ b ∈ bs, b < n) := by
   simp only [mBase, strictB_eq, bAnd_eq, Bool.and_eq_true, Nat.blt_eq] at hbase
   obtain ⟨h1, -, h3, h4, -⟩ := hbase
-  have hm := mask_eq w
-  refine ⟨by simpa using h1, by omega, (mb_allLtN_iff n bs).1 h4⟩
+  have hm := Raw.Orb.mask_eq' w
+  refine ⟨by simpa using h1, by omega, (SporSch.VOrb.TowerLib.allLtN_iff n bs).1 h4⟩
 
 theorem mBase_chain {n w k : Nat} {gA gB : Equiv.Perm (Fin n)} {words : List (List Int)}
     {hn : 1 ≤ n} {bv : Vector (Fin n) k} {hbs : bv.toList.Nodup}
@@ -632,7 +509,7 @@ theorem mBase_chain {n w k : Nat} {gA gB : Equiv.Perm (Fin n)} {words : List (Li
   simp only [mBase, strictB_eq, bAnd_eq, Bool.and_eq_true, Nat.mul_eq, Nat.add_eq] at hbase'
   obtain ⟨-, -, -, -, -, -, -, -, -, -, h11, h12, -, -, h15⟩ := hbase'
   have hlenW : W.length = NW := by
-    rw [← lenW_eq]
+    rw [← KC.O8.lenW_eq']
     exact Nat.eq_of_beq_eq_true h12
   have hws : CFSG.KS.Mathieu.wordsOK ([[1], [2]] ++ words.map (List.map sh)) 0 = true :=
     hW ▸ h11
@@ -657,7 +534,7 @@ theorem mBase_chain {n w k : Nat} {gA gB : Equiv.Perm (Fin n)} {words : List (Li
     rw [hNL]
     exact mb_letF hwn hRel0.2.1 hLT
   have hLperm : ∀ l < NW + NW, IsPermN n (mbF n w tA tB W l) := fun l hl =>
-    mb_isPermN_congr (fun x hx => (hF l hl x hx).symm) (hRel0.2.1 l)
+    isPermN_congr (fun x hx => (hF l hl x hx).symm) (hRel0.2.1 l)
   have h15' : levels n w (mask w) (n * w) (mask (n * w)) (pidn n w) (mLT n w tA tB W) (NW + NW) bs
       (mask (NW + NW)) (fun Ls LVt =>
         (chainSch n w (mask w) (n * w) (mask (n * w)) (pidn n w) (mLT n w tA tB W) (NW + NW) Ls &&
@@ -675,7 +552,7 @@ theorem mBase_chain {n w k : Nat} {gA gB : Equiv.Perm (Fin n)} {words : List (Li
     have hj12 : 2 * j < NW + NW := by omega
     have hj12' : 2 * j + 1 < NW + NW := by omega
     obtain ⟨h1, h2⟩ := hRel0.2.2 j (by rw [hS]; exact hj)
-    refine ⟨mb_isPermN_congr (fun x hx => (hF _ hj12 x hx).symm) (hRel0.2.1 _), ?_, ?_⟩
+    refine ⟨isPermN_congr (fun x hx => (hF _ hj12 x hx).symm) (hRel0.2.1 _), ?_, ?_⟩
     · rw [← h1]
       exact permOf_congr (fun x hx => hF _ hj12 x hx)
     · intro x hx
@@ -715,7 +592,7 @@ theorem mBase_chain {n w k : Nat} {gA gB : Equiv.Perm (Fin n)} {words : List (Li
       (2 * ([gA, gB].length + words.length)) bv hbs))) = _
     rw [← hfin]
     refine congrArg products (List.map_congr_left fun i _ =>
-      (mb_levelTransversals (hn := hn) (bs := bv) (hbs := hbs) hPairs i).trans ?_)
+      (levelTransversals_rawOf (hn := hn) (bs := bv) (hbs := hbs) hPairs i).trans ?_)
     rw [hget i]
     simp only [mbS, ← hNL', ← hbsv]
   refine ⟨hQchk, henum ▸ hperm, ?_, hLperm⟩

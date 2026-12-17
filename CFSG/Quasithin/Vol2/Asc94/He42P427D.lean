@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Asc94.He42P427C
+import CFSG.Shared.Mathlib.Data.Nat.Prime.Basic
 
 public section
 
@@ -9,14 +10,6 @@ namespace CFSG.Quasithin.A94.He42
 open Matrix Subgroup CFSG.Quasithin.A94.HeJ
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem p427_odd_dvd_two_pow {n k : ℕ} (hn : Odd n) (hd : n ∣ 2 ^ k) : n = 1 := by
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hd
-  rcases j with _ | j
-  · simpa using hj
-  · exfalso
-    rw [hj, pow_succ] at hn
-    exact (Nat.not_even_iff_odd.2 hn) (even_iff_two_dvd.2 (dvd_mul_left 2 _))
 
 set_option synthInstance.maxSize 1000 in
 set_option synthInstance.maxHeartbeats 400000 in
@@ -96,7 +89,7 @@ theorem p427_O_trivial (T : HeSetup G) (hB : T.BaseFacts) {z : G} (P : P427 T z)
     have hKB := P.hLodd (O ⊓ T.L) inf_le_right hnorm hKodd
     have hd := Subgroup.card_dvd_of_le hKB
     rw [hB.card_B] at hd
-    have h1 := p427_odd_dvd_two_pow (k := 2) hKodd hd
+    have h1 := SBc15.L3.odd_dvd_two_pow (k := 2) hKodd hd
     exact Subgroup.eq_bot_of_card_eq _ h1
   have hfpb : ∀ o ∈ O, b * o * b⁻¹ = o → o = 1 := by
     intro o ho hbo
@@ -113,7 +106,7 @@ theorem p427_O_trivial (T : HeSetup G) (hB : T.BaseFacts) {z : G} (P : P427 T z)
       O ⊓ (centralizer ({z} : Set G) ⊓ centralizer ({T.a} : Set G)) ≤
         centralizer ({z} : Set G) ⊓ centralizer ({T.a} : Set G))
     rw [P.hS] at hd
-    have h1 := p427_odd_dvd_two_pow (k := 9) hKodd hd
+    have h1 := SBc15.L3.odd_dvd_two_pow (k := 9) hKodd hd
     exact Subgroup.eq_bot_of_card_eq _ h1
   have hfpz : ∀ o ∈ O, z * o * z⁻¹ = o → o = 1 := by
     intro o ho hzo
@@ -153,7 +146,7 @@ theorem p427_O_trivial (T : HeSetup G) (hB : T.BaseFacts) {z : G} (P : P427 T z)
     exact this.symm
   have hd := Subgroup.card_dvd_of_le hOR
   rw [hk] at hd
-  have h1 := p427_odd_dvd_two_pow hodd hd
+  have h1 := SBc15.L3.odd_dvd_two_pow hodd hd
   exact Subgroup.eq_bot_of_card_eq _ h1
 
 end CFSG.Quasithin.A94.He42

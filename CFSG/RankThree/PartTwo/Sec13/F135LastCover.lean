@@ -9,14 +9,6 @@ namespace CFSG.RankThree.PartTwo.Sec13.F135Last
 open CFSG Subgroup
 open scoped commutatorElement
 
-theorem commutator_top_of_comm_eq_self {M : Type*} [Group M] (K : Subgroup M) (h : ⁅K, K⁆ = K) :
-    commutator ↥K = ⊤ :=
-  (Subgroup.isPerfect_iff.mpr h).commutator_eq_top
-
-theorem comm_eq_self_of_isPerfect {M : Type*} [Group M] (J : Subgroup M) (h : Group.IsPerfect ↥J) :
-    ⁅J, J⁆ = J :=
-  Subgroup.isPerfect_iff.mp h
-
 theorem sl3_mem_normalizer_comm {M : Type*} [Group M] (K : Subgroup M) {e : M}
     (he : e ∈ normalizer (K : Set M)) : e ∈ normalizer ((⁅K, K⁆ : Subgroup M) : Set M) := by
   rw [Subgroup.mem_normalizer_iff_map_conj_eq] at he ⊢

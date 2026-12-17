@@ -93,7 +93,4 @@ theorem NSLFrameData.comm_minusDatum {n : ℕ} (hn : 3 ≤ n) {K : Type*} [Field
 theorem cartan_G2_ne_cartanC : Tag.cartan .G2 ≠ Symplectic.cartanC (Tag.rank .G2) := by
   decide
 
-theorem cartan_F4_ne_cartanC : Tag.cartan .F4 ≠ Symplectic.cartanC (Tag.rank .F4) := by
-  decide
-
 end CFSG.Timmesfeld.ARS

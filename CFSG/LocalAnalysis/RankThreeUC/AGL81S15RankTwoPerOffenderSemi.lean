@@ -1,19 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15RankTwoPerOffenderNat
+import CFSG.Mathlib.RepresentationTheory.Basic
 
 public section
 
 namespace CFSG.LocalAnalysis.RankThreeUC.S15
 
 open Matrix
-
-private lemma semi_rho_comm {G : Type*} [Group G] {V : Type*} [AddCommGroup V]
-    [Module (ZMod 2) V] {ρ : Representation (ZMod 2) G V} {c l : G} (hcl : c * l = l * c)
-    (y : V) : ρ c (ρ l y) = ρ l (ρ c y) := by
-  have h : (ρ c : V →ₗ[ZMod 2] V) * ρ l = ρ l * ρ c := by
-    rw [← map_mul, hcl, map_mul]
-  simpa only [mul_apply_eq_comp] using congrArg (fun f : V →ₗ[ZMod 2] V => f y) h
 
 private lemma semi_rho_conj {G : Type*} [Group G] {V : Type*} [AddCommGroup V]
     [Module (ZMod 2) V] {ρ : Representation (ZMod 2) G V} (g l : G) (x : V) :
@@ -47,7 +41,7 @@ private theorem NatQuot.rho_eq_of_commute_of_quot_trivial {G : Type*} [Group G] 
         rw [map_sub, hcπ ⟨x, hx⟩, sub_self]
       have := (N.ker_iff (⟨ρ c x, hcI x hx⟩ - ⟨x, hx⟩)).mp hker l hl
       simpa using this
-    have hcommx : ρ c (ρ l x) = ρ l (ρ c x) := semi_rho_comm (hc l hl) x
+    have hcommx : ρ c (ρ l x) = ρ l (ρ c x) := natq_rho_comm (hc l hl) x
     calc ρ c (ρ l x - x)
         = ρ c (ρ l x) - ρ c x := map_sub (ρ c) _ _
       _ = ρ l (ρ c x) - ρ c x := by rw [hcommx]

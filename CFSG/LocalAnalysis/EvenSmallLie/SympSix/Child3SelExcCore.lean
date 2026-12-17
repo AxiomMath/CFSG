@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.ExcSelectorReduction
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBISp6EvenSymplecticCore
+import CFSG.LocalAnalysis.ComponentInitial.SteinbergCFOddLinearTwoSocleCore
 
 public section
 
@@ -10,15 +11,6 @@ namespace CFSG.EvenSmallLie.Child3.SelExc
 open Subgroup CFSG.Blueprint CFSG.Assembly.LowTwoRank CFSG.ComponentClassification.ExcSelector
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 open CFSG.LocalAnalysis.ComponentInitial.SteinbergBI
-open CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSix.FusionOrbits
-  (isSimpleGroup_GL_three_two)
-
-theorem isSimpleGroup_and_nonabelian_of_GL_three_two {X : Type} [Group X]
-    (e : X ≃* GL (Fin 3) (ZMod 2)) : IsSimpleGroup X ∧ ∃ x y : X, x * y ≠ y * x := by
-  have := isSimpleGroup_GL_three_two
-  refine ⟨e.isSimpleGroup, ?_⟩
-  obtain ⟨x, y, hxy⟩ := exists_mul_ne_mul_GL_three_two
-  exact ⟨e.symm x, e.symm y, fun h => hxy (by simpa using congrArg e h)⟩
 
 theorem smallType_of_GL_three_two {X : Type} [Group X] (e : X ≃* GL (Fin 3) (ZMod 2)) :
     SmallType X := by
@@ -64,7 +56,7 @@ theorem false_of_noSmallComponent {Y : Type} [Group Y] {D : Subgroup Y} [D.Norma
     rw [hfix]
     refine ⟨fun x hx => Subgroup.mem_subgroupOf.2 (hJa (Subgroup.mem_subgroupOf.1 hx)), ?_,
       assembly_isQuasisimple_of_equiv hKJ.symm hquasi⟩
-    exact CFSG.LocalAnalysis.ComponentInitial.assembly_isSubnormal_comap D.subtype
+    exact Assembly.IsSubnormal.comap D.subtype
       (Assembly.IsSubnormal.step hJa hJn (Assembly.IsSubnormal.refl _))
   have hKn : (K.subgroupOf (fixedSubgroup α)).Normal := by
     refine ⟨fun n hn g => ?_⟩

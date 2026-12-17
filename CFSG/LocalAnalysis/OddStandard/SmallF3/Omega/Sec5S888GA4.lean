@@ -14,15 +14,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 
 variable {H X : Type} [Group H] [Group X] {z : H} {K : Fin 4 → Subgroup H} {α : H →* X}
 
-private lemma ga4_mem_conjugate_iff {Y : Type*} [Group Y] {A : Subgroup Y} {g x : Y} :
-    x ∈ CFSG.conjugate A g ↔ g * x * g⁻¹ ∈ A := by
-  constructor
-  · rintro ⟨a, ha, rfl⟩
-    have h : g * (g⁻¹ * a * g) * g⁻¹ = a := by group
-    simpa [h] using ha
-  · intro h
-    exact ⟨g * x * g⁻¹, h, by simp [mul_assoc]⟩
-
 theorem closed_of_setup [Finite H] (hS : PlaneSetup z K α)
     (hperm : ∀ x ∈ normalizer (Sec5B517Q8 hS.quad : Set H), ∀ i : Fin 4,
       ∃ j, CFSG.conjugate (K i) x = K j)
@@ -59,7 +50,7 @@ theorem closed_of_setup [Finite H] (hS : PlaneSetup z K α)
     (mem_normalizer_planeV_iff hS).mpr hx
   have hconj : ∃ k : X, α (x⁻¹ * q * x) ∈ CFSG.conjugate (planeV hS.quad α) k := by
     refine ⟨α x, ?_⟩
-    rw [ga4_mem_conjugate_iff]
+    rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
     have e : α x * α (x⁻¹ * q * x) * (α x)⁻¹ = α q := by
       rw [← map_mul, ← map_inv, ← map_mul]
       congr 1

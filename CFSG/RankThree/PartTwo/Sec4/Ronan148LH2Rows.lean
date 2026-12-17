@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148LH2
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148SH2Assembly
 import CFSG.RankThree.PartTwo.Sec4.Item419ThetaProofTools
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Shared.Models.PGLOrders
 
 public section
 
@@ -159,8 +162,8 @@ theorem kH2_eight_OmegaMinus (b c : GaloisField 2 1)
       LieTypeIndex.isDuplicateRepresentative_iff]
     exact ⟨le_rfl, id⟩
   obtain ⟨b', c', hbc', ⟨e⟩⟩ := Census.bridgeOmega8MinusTwo _ hv rfl rfl
-  obtain ⟨rfl, rfl⟩ := eq_one_one_of_irreducible hbc
-  obtain ⟨rfl, rfl⟩ := eq_one_one_of_irreducible hbc'
+  obtain ⟨rfl, rfl⟩ := Census.RankOmegaF4.eq_one_of_irreducible hbc
+  obtain ⟨rfl, rfl⟩ := Census.RankOmegaF4.eq_one_of_irreducible hbc'
   exact rowOfH2_of_lie _ ⟨e.symm⟩
 
 theorem kH2_eight_SL4 : RowOfH2 (projSL 4 (GaloisField 2 2)) := by

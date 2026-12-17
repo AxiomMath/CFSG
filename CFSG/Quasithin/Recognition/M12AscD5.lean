@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Recognition.M12AscD4
 public import Certificates.Certificate1950
 public import CFSG.Quasithin.Recognition.M12AscD1
 public import CFSG.Quasithin.Recognition.M12AscD3
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -14,20 +15,6 @@ open Subgroup Equiv
 open CFSG.GH74.M12 (Asc03Hyp)
 
 variable {G : Type*} [Group G] {z : G}
-
-theorem conj_comm_of_comm {g q b : G} (hgb : g * b = b * g) (hqb : q * b = b * q) :
-    (g * q * g⁻¹) * b = b * (g * q * g⁻¹) := by
-  have h1 : g⁻¹ * b = b * g⁻¹ := by
-    calc g⁻¹ * b = g⁻¹ * (b * g) * g⁻¹ := by group
-      _ = g⁻¹ * (g * b) * g⁻¹ := by rw [hgb]
-      _ = b * g⁻¹ := by group
-  calc g * q * g⁻¹ * b = g * q * (g⁻¹ * b) := by group
-    _ = g * q * (b * g⁻¹) := by rw [h1]
-    _ = g * (q * b) * g⁻¹ := by group
-    _ = g * (b * q) * g⁻¹ := by rw [hqb]
-    _ = (g * b) * q * g⁻¹ := by group
-    _ = (b * g) * q * g⁻¹ := by rw [hgb]
-    _ = b * (g * q * g⁻¹) := by group
 
 namespace AscCox
 
@@ -94,7 +81,7 @@ theorem centralizer_D_b_trivial
   have hgqC : (c.ρ tau0 * y) * q * (c.ρ tau0 * y)⁻¹ ∈ Subgroup.centralizer (c.D : Set G) :=
     c.conj_mem_C hgN hq
   have hgqb : (c.ρ tau0 * y) * q * (c.ρ tau0 * y)⁻¹ ∈ ascH (c.u' * z) :=
-    Subgroup.mem_centralizer_singleton_iff.2 (conj_comm_of_comm hgb hqb')
+    Subgroup.mem_centralizer_singleton_iff.2 (mul_conj_commute hgb hqb')
   have hmem : (c.ρ tau0 * y) * q * (c.ρ tau0 * y)⁻¹ ∈ zpowers q := hSz ⟨hgqC, hgqb⟩
   have hsq := sq_conj_eq_of_mem_zpowers hq3 hq1 hmem
   have hsq' : ((c.ρ tau0 * y) * (c.ρ tau0 * y)) * q = q * ((c.ρ tau0 * y) * (c.ρ tau0 * y)) := by

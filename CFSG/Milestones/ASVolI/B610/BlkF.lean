@@ -3,6 +3,8 @@ module
 public import CFSG.Milestones.ASVolI.B610.BlkE
 public import CFSG.Milestones.ASVolI.B610.BlkB
 public import CFSG.Milestones.ASVolI.B610.Targets
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -15,11 +17,6 @@ namespace TwoBlk
 
 variable {G : Type} [Group G]
 
-theorem burnsideB610_le_of_isSubnormal {A B : Subgroup G} (h : IsSubnormal A B) : A ≤ B := by
-  induction h with
-  | refl A => exact le_rfl
-  | @step A M B hAM _ _ ih => exact hAM.trans ih
-
 variable [Finite G]
 
 theorem burnsideB610_exists_FOf_eq {H T M V L : Subgroup G} (hV : IsElemAbelian 2 V)
@@ -30,11 +27,11 @@ theorem burnsideB610_exists_FOf_eq {H T M V L : Subgroup G} (hV : IsElemAbelian 
       autI hV L = B19.FOf (pCoreOf 3 (autI hV H)) t := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hW : ∀ w : IntMod V hV, w ^ 2 = 1 := fun w => IntMod.sq_eq_one w
-  have hLH : L ≤ H := burnsideB610_le_of_isSubnormal hsub
+  have hLH : L ≤ H := LocalAnalysis.UniquenessCase.UC22.uc22p22a_le_of_isSubnormal hsub
   have hLN : L ≤ Subgroup.normalizer (V : Set G) := hLH.trans hred.2.1
   have hS := burnsideB610_setting (autI hV H)
   have hL3 := burnsideB610_card_autI_eq_three hV hLN hnat
-  obtain ⟨x, hxL, hx3, hx1, hLx⟩ := burnsideB610_exists_gen hL3
+  obtain ⟨x, hxL, hx3, hx1, hLx⟩ := exists_generator_three hL3
   have hLΦ : autI hV L ≤ pCoreOf 3 (autI hV H) :=
     burnsideB610_le_pCoreOf_of_isSubnormal 3 (burnsideB610_isSubnormal_autI hV hsub)
       (IsPGroup.of_card (n := 1) (by rw [hL3]; norm_num))
@@ -155,7 +152,7 @@ theorem burnsideB610_famS_conj {t₀ : MulAut (IntMod V hV)} :
     burnsideB610_map_conj_mem_blocks hS i.2 hhX⟩, ?_, ?_⟩
   · refine burnsideB610_mem_famS.2 ⟨convI hV ⟨h, hHN hh⟩ * g, Subgroup.mul_mem _ hhX hg, ?_⟩
     show i.1.map (MulAut.conj (convI hV ⟨h, hHN hh⟩)).toMonoidHom = _
-    rw [hig, B19.map_conj_map_conj]
+    rw [hig, Asc81c.Pf.map_conj_map_conj]
   · exact burnsideB610_cjSub_preI hV hHN hh i.1
 
 theorem burnsideB610_famS_orbit {t₀ : MulAut (IntMod V hV)} :
@@ -170,7 +167,7 @@ theorem burnsideB610_famS_orbit {t₀ : MulAut (IntMod V hV)} :
   show preI hV H hHN _ = preI hV H hHN j.1
   congr 1
   have hn' : convI hV ⟨(n : G), hHN hnH⟩ = g' * g⁻¹ := hn
-  rw [hn', hig, hjg, B19.map_conj_map_conj, inv_mul_cancel_right]
+  rw [hn', hig, hjg, Asc81c.Pf.map_conj_map_conj, inv_mul_cancel_right]
 
 end Family
 
@@ -184,7 +181,7 @@ theorem burnsideB610_twoFamTarget_holds : burnsideB610_TwoFamTarget := by
   have hHN : H ≤ Subgroup.normalizer (V : Set G) := hred.2.1
   have hW : ∀ w : IntMod V hV, w ^ 2 = 1 := fun w => IntMod.sq_eq_one w
   have hS := burnsideB610_setting (autI hV H)
-  have hLH : L ≤ H := burnsideB610_le_of_isSubnormal hsub
+  have hLH : L ≤ H := LocalAnalysis.UniquenessCase.UC22.uc22p22a_le_of_isSubnormal hsub
   have hLN : L ≤ Subgroup.normalizer (V : Set G) := hLH.trans hHN
   obtain ⟨t₀, ht₀, hLF⟩ := burnsideB610_exists_FOf_eq hV hMP hred hJ hsub hnat
   set Φ := pCoreOf 3 (autI hV H) with hΦ
@@ -194,7 +191,7 @@ theorem burnsideB610_twoFamTarget_holds : burnsideB610_TwoFamTarget := by
     refine burnsideB610_mem_famS.2 ⟨1, Subgroup.one_mem _, ?_⟩
     show B19.GOf Φ t₀ = (B19.GOf Φ t₀).map (MulAut.conj (1 : MulAut (IntMod V hV))).toMonoidHom
     ext x
-    rw [B19.mem_map_conj]
+    rw [mem_map_conj_iff']
     simp
   have hB₀H : B19.GOf Φ t₀ ≤ autI hV H := burnsideB610_block_le hW hS hB₀
   have hY₀ : autI hV (burnsideB610_famX hV H hHN b₀) = B19.GOf Φ t₀ := autI_preI hV hB₀H

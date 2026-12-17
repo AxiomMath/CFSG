@@ -123,7 +123,7 @@ theorem chi_mem (e : Multiplicative (ZMod 2)) : q.chi e ∈ zpowers q.t := by
 theorem hom_mem_sup {H : Subgroup G} (h₁ : q.g₁ ∈ H) (h₂ : q.g₂ ∈ H) (ha : q.a ∈ H)
     (hσ : q.σ ∈ H) (s : IIbSyl) : q.hom s ∈ H ⊔ zpowers q.t := by
   rw [← SemidirectProduct.inl_left_mul_inr_right s, map_mul, hom_inl, hom_inr]
-  exact mul_mem (mem_sup_left (q.toP0Gens.hom_mem h₁ h₂ ha hσ _)) (mem_sup_right (q.chi_mem _))
+  exact mul_mem (Subgroup.mem_sup_left (q.toP0Gens.hom_mem h₁ h₂ ha hσ _)) (Subgroup.mem_sup_right (q.chi_mem _))
 
 theorem map_P_le {H : Subgroup G} (h₁ : q.g₁ ∈ H) (h₂ : q.g₂ ∈ H) (ha : q.a ∈ H)
     (hσ : q.σ ∈ H) : IIbSyl.P.map q.hom ≤ H := by
@@ -157,8 +157,8 @@ theorem map_V_le {H K : Subgroup G} (h₁ : q.g₁ ^ 2 ∈ H) (h₂ : q.g₂ ^ 2
     (hσ : q.σ ∈ K) : IIbSyl.V.map q.hom ≤ H ⊔ K := by
   rintro _ ⟨_, ⟨p, rfl⟩, rfl⟩
   rw [IIbSyl.vHom_eq_mul, map_mul]
-  exact mul_mem (mem_sup_left (q.map_V0_le h₁ h₂ ⟨_, ⟨_, rfl⟩, rfl⟩))
-    (mem_sup_right (q.map_R_le ha hσ ⟨_, ⟨_, rfl⟩, rfl⟩))
+  exact mul_mem (Subgroup.mem_sup_left (q.map_V0_le h₁ h₂ ⟨_, ⟨_, rfl⟩, rfl⟩))
+    (Subgroup.mem_sup_right (q.map_R_le ha hσ ⟨_, ⟨_, rfl⟩, rfl⟩))
 
 end SGens
 
@@ -187,8 +187,8 @@ theorem exists_hom_of_mType (hm : MType (R ⊔ T) P) (hP64 : Nat.card P = 64) :
     rw [q.hom_z0, sq, hz]
     exact hx.z_ne)
   have haR : q.a ∈ R := hqa ▸ hx.r_mem
-  have haP : q.a ∈ P := hVP (mem_sup_left haR)
-  have hσP : q.σ ∈ P := hVP (mem_sup_left hσR)
+  have haP : q.a ∈ P := hVP (Subgroup.mem_sup_left haR)
+  have hσP : q.σ ∈ P := hVP (Subgroup.mem_sup_left hσR)
   have hz₁ : q.g₁ ^ 2 ∈ V₀ := by
     rw [sq, hz]
     exact hx.z_mem

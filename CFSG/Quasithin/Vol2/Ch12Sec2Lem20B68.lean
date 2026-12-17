@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem7One
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem21Stmts
 public import CFSG.Quasithin.Background.B6Sections
+import CFSG.Mathlib.GroupTheory.Frattini
 
 public section
 
@@ -12,14 +13,6 @@ open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.Quasithin
 open scoped IsMulCommutative
 
 namespace Lem20B68
-
-theorem map_frattini_mulEquiv {P Q : Type*} [Group P] [Group Q] (ι : P ≃* Q) :
-    (frattini P).map ι.toMonoidHom = frattini Q := by
-  refine le_antisymm ?_ fun x hx => ?_
-  · rw [Subgroup.map_le_iff_le_comap]
-    exact frattini_le_comap_frattini_of_surjective ι.surjective
-  · have h := frattini_le_comap_frattini_of_surjective (φ := ι.symm.toMonoidHom) ι.symm.surjective
-    exact ⟨ι.symm x, h hx, by simp⟩
 
 section Abstract
 
@@ -205,7 +198,7 @@ theorem exists_sylow_of_minParabolic {H T M : Subgroup G} (h : MinParabolic H T 
     exact this.symm
   · have h1 := congrArg (Subgroup.map H.subtype) hinf
     rw [Subgroup.map_inf _ _ _ H.subtype_injective, Subgroup.map_subgroupOf_eq_of_le hMH] at h1
-    rw [h1, ← map_frattini_mulEquiv
+    rw [h1, ← CFSG.map_frattini_mulEquiv
       (Subgroup.equivMapOfInjective (P₀ : Subgroup ↥H) H.subtype H.subtype_injective),
       Subgroup.map_map, Subgroup.map_map]
     rfl

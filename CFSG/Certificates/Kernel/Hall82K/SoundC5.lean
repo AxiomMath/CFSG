@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Certificates.Kernel.Hall82K.SoundBase
+import CFSG.Init.Core
 
 public section
 
@@ -138,17 +139,17 @@ theorem c5LvlK_mod {k : ℕ} (hk : k < 6) : c5LvlK k (codeL f % 2 ^ (6 * (k + 1)
   have ha := apL_mod hf (v := v) hv
   change band (bor (Bool.rec true false (inKK v.val)) (inKK (apL _ v.val)))
     (bor (Bool.rec true false (Nat.beq v.val 5)) (Nat.beq (apL _ 5) 5)) = true
-  rw [ha, band_eq_true, bor_eq_true, bor_eq_true, bnot_eq_true, bnot_eq_true]
+  rw [ha, band_eq_true, bor_eq_true, bor_eq_true, bNot_true, bNot_true]
   constructor
   · by_cases hkv : inKK v.val = true
     · exact Or.inr ((inKK_iff hkm _).2 (hK v ((inKK_iff hkm v).1 hkv)))
     · exact Or.inl (Bool.eq_false_iff.2 hkv)
   · by_cases h5v : Nat.beq v.val 5 = true
     · right
-      have hv5 : v = 5 := Fin.ext (nbeq_iff.1 h5v)
+      have hv5 : v = 5 := Fin.ext (beq_eq_true.1 h5v)
       have h5' : apL (codeL f % 2 ^ (6 * (k + 1))) (5 : Fin 64).val = (f 5).val :=
         apL_mod hf (by rw [← hv5]; exact hv)
-      rw [nbeq_iff]
+      rw [beq_eq_true]
       change apL (codeL f % 2 ^ (6 * (k + 1))) (5 : Fin 64).val = 5
       rw [h5', h5]
       rfl
@@ -170,7 +171,7 @@ theorem c5SrchK_step {n : ℕ} (hn : n < 6)
       codeL f % 2 ^ (6 * (5 - n + 1)) := by
     rw [mod_succ_eq, fld_codeL_pow hf hk]
     rfl
-  rw [he, bor_eq_true, bnot_eq_true] at hb
+  rw [he, bor_eq_true, bNot_true] at hb
   have hl : c5LvlK (Nat.sub 5 n) (codeL f % 2 ^ (6 * (5 - n + 1))) = true :=
     c5LvlK_mod hkm hf hK h5 hk
   rcases hb with hb | hb
@@ -191,23 +192,23 @@ theorem c5SrchK_sound (h : c5SrchK L 6 0 = true) (hinj : Function.Injective f) :
   rw [e6] at s0
   change bor (Bool.rec true false (allN (fun v => bor (Nat.beq v 0)
     (Bool.rec true false (Nat.beq (apL (codeL f) v) 0))) 64)) (memL (codeL f) L) = true at s0
-  rw [bor_eq_true, bnot_eq_true] at s0
+  rw [bor_eq_true, bNot_true] at s0
   rcases s0 with s0 | s0
   · exfalso
     have hall : allN (fun v => bor (Nat.beq v 0)
         (Bool.rec true false (Nat.beq (apL (codeL f) v) 0))) 64 = true := by
       rw [allN_iff]
       intro v hv
-      rw [bor_eq_true, bnot_eq_true]
+      rw [bor_eq_true, bNot_true]
       by_cases hv0 : v = 0
-      · exact Or.inl (nbeq_iff.2 hv0)
+      · exact Or.inl (beq_eq_true.2 hv0)
       · right
         have hf0 : f 0 = 0 := map_zero_of_add hf
         rw [apL_codeL hf ⟨v, hv⟩]
         cases hb : Nat.beq (f ⟨v, hv⟩).val 0
         · rfl
         · exfalso
-          have : f ⟨v, hv⟩ = f 0 := by rw [hf0]; exact Fin.ext (nbeq_iff.1 hb)
+          have : f ⟨v, hv⟩ = f 0 := by rw [hf0]; exact Fin.ext (beq_eq_true.1 hb)
           exact hv0 (congrArg Fin.val (hinj this))
     rw [hall] at s0
     exact absurd s0 (by simp)

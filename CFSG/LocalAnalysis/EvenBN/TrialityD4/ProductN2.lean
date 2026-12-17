@@ -2,6 +2,14 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.TrialityD4.ProductLayer
 public import CFSG.LocalAnalysis.EvenBN.Common.SL2Module
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
 
 public section
 
@@ -45,41 +53,6 @@ section Copies
 
 variable {Q : Type*} [Group Q]
 
-theorem map_inf_centralizer_aux (e : MulAut Q) (X H : Subgroup Q) :
-    (X ⊓ centralizer (H : Set Q)).map e.toMonoidHom =
-      X.map e.toMonoidHom ⊓ centralizer ((H.map e.toMonoidHom : Subgroup Q) : Set Q) := by
-  ext y
-  rw [mem_map_equiv, mem_inf, mem_inf, mem_map_equiv, mem_centralizer_iff, mem_centralizer_iff]
-  constructor
-  · rintro ⟨hX, hC⟩
-    refine ⟨hX, fun h hh => ?_⟩
-    rw [SetLike.mem_coe, mem_map_equiv] at hh
-    have := congrArg e (hC _ hh)
-    simpa using this
-  · rintro ⟨hX, hC⟩
-    refine ⟨hX, fun h hh => ?_⟩
-    have hh' : e h ∈ ((H.map e.toMonoidHom : Subgroup Q) : Set Q) := by
-      rw [SetLike.mem_coe, mem_map_equiv]
-      simpa using hh
-    have := congrArg e.symm (hC _ hh')
-    simpa using this
-
-theorem mem_normalizer_bot_aux (g : Q) : g ∈ normalizer ((⊥ : Subgroup Q) : Set Q) := by
-  rw [normalizer_eq_top (⊥ : Subgroup Q)]
-  exact mem_top g
-
-theorem centralizer_sup_aux (A B : Subgroup Q) :
-    centralizer ((A ⊔ B : Subgroup Q) : Set Q) =
-      centralizer (A : Set Q) ⊓ centralizer (B : Set Q) := by
-  refine le_antisymm (le_inf (centralizer_le (SetLike.coe_subset_coe.2 le_sup_left))
-    (centralizer_le (SetLike.coe_subset_coe.2 le_sup_right))) fun x hx => ?_
-  have h1 : zpowers x ≤ centralizer (A : Set Q) := (zpowers_le).2 (mem_inf.1 hx).1
-  have h2 : zpowers x ≤ centralizer (B : Set Q) := (zpowers_le).2 (mem_inf.1 hx).2
-  rw [le_centralizer_iff] at h1 h2
-  have h3 : A ⊔ B ≤ centralizer ((zpowers x : Subgroup Q) : Set Q) := sup_le h1 h2
-  rw [le_centralizer_iff] at h3
-  exact h3 (mem_zpowers x)
-
 end Copies
 
 variable {Q : Type*} [Group Q] [Finite Q]
@@ -91,11 +64,6 @@ abbrev hOf (t : Q) (A M : Subgroup Q) : Subgroup Q := A ⊔ zOf M (Aᵍ[t])
 section Generic
 
 variable {G : Type*} [Group G]
-
-theorem conj_eq_self_of_commute {A A' : Subgroup G} (hcomm : ∀ a ∈ A, ∀ b ∈ A', a * b = b * a)
-    {a y : G} (ha : a ∈ A) (hy : y ∈ A') : a * y * a⁻¹ = y := by
-  rw [hcomm a ha y hy]
-  group
 
 theorem conj_eq_self_of_commute' {A A' : Subgroup G} (hcomm : ∀ a ∈ A, ∀ b ∈ A', a * b = b * a)
     {a y : G} (ha : a ∈ A) (hy : y ∈ A') : y * a * y⁻¹ = a := by
@@ -124,11 +92,11 @@ theorem le_normalizer_of_commute {A A' H H' : Subgroup G}
   intro x
   constructor
   · intro hx
-    rw [conj_eq_self_of_commute hcomm (hH hh) (hH' hx)]
+    rw [mul_mul_inv_eq_of_commute hcomm (hH hh) (hH' hx)]
     exact hx
   · intro hx
     have h1 : h⁻¹ * (h * x * h⁻¹) * h⁻¹⁻¹ = h * x * h⁻¹ :=
-      conj_eq_self_of_commute hcomm (inv_mem (hH hh)) (hH' hx)
+      mul_mul_inv_eq_of_commute hcomm (inv_mem (hH hh)) (hH' hx)
     have h2 : x = h * x * h⁻¹ := by
       calc x = h⁻¹ * (h * x * h⁻¹) * h⁻¹⁻¹ := by group
         _ = h * x * h⁻¹ := h1
@@ -139,7 +107,7 @@ theorem eq_of_sup_eq_of_commute {A A' H H' : Subgroup G}
     (hcomm : ∀ a ∈ A, ∀ b ∈ A', a * b = b * a) (hinf : A ⊓ A' = ⊥) (hH : H ≤ A)
     (hH' : H' ≤ A') (hsup : H ⊔ H' = A ⊔ A') : H = A := by
   refine le_antisymm hH fun a ha => ?_
-  have ha' : a ∈ H ⊔ H' := hsup ▸ mem_sup_left ha
+  have ha' : a ∈ H ⊔ H' := hsup ▸ Subgroup.mem_sup_left ha
   have hnorm : H ≤ normalizer (H' : Set G) := le_normalizer_of_commute hcomm hH hH'
   rw [← SetLike.mem_coe, coe_mul_of_left_le_normalizer_right H H' hnorm] at ha'
   obtain ⟨h, hh, h', hh', rfl⟩ := ha'
@@ -150,64 +118,6 @@ theorem eq_of_sup_eq_of_commute {A A' H H' : Subgroup G}
   show h * h' ∈ H
   rw [hmem, mul_one]
   exact hh
-
-theorem card_sup_eq_mul_of_commute {A B : Subgroup G}
-    (hcomm : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) (hinf : A ⊓ B = ⊥) :
-    Nat.card ↥(A ⊔ B) = Nat.card A * Nat.card B := by
-  have hnorm : A ≤ normalizer (B : Set G) := le_normalizer_of_commute hcomm le_rfl le_rfl
-  have hmem : ∀ p : A × B, (p.1 : G) * p.2 ∈ A ⊔ B := fun p =>
-    mul_mem (mem_sup_left p.1.2) (mem_sup_right p.2.2)
-  have hbij : Function.Bijective
-      (fun p : A × B => (⟨(p.1 : G) * p.2, hmem p⟩ : ↥(A ⊔ B))) := by
-    constructor
-    · rintro ⟨⟨a, ha⟩, ⟨b, hb⟩⟩ ⟨⟨a', ha'⟩, ⟨b', hb'⟩⟩ h
-      have h' : a * b = a' * b' := congrArg Subtype.val h
-      have hm : a'⁻¹ * a = b' * b⁻¹ := by
-        calc a'⁻¹ * a = a'⁻¹ * (a * b) * b⁻¹ := by group
-          _ = a'⁻¹ * (a' * b') * b⁻¹ := by rw [h']
-          _ = b' * b⁻¹ := by group
-      have hmemi : a'⁻¹ * a ∈ A ⊓ B :=
-        Subgroup.mem_inf.2 ⟨mul_mem (inv_mem ha') ha, hm ▸ mul_mem hb' (inv_mem hb)⟩
-      rw [hinf, mem_bot] at hmemi
-      have haa : a = a' := by
-        have := congrArg (a' * ·) hmemi
-        simpa using this
-      subst haa
-      have hbb : b = b' := mul_left_cancel h'
-      subst hbb
-      rfl
-    · intro y
-      obtain ⟨x, hx⟩ := y
-      have hx' := hx
-      rw [← SetLike.mem_coe, coe_mul_of_left_le_normalizer_right A B hnorm] at hx'
-      obtain ⟨a, ha, b, hb, rfl⟩ := hx'
-      exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), rfl⟩
-  rw [← Nat.card_prod]
-  exact (Nat.card_congr (Equiv.ofBijective _ hbij)).symm
-
-theorem comm_mul_of_central {h h' z z' : G} (hzh' : z * h' = h' * z) (hzz' : z * z' = z' * z)
-    (hz'h : z' * h = h * z') :
-    ⁅h * z, h' * z'⁆ = ⁅h, h'⁆ := by
-  have hzc : z * (h' * z') * z⁻¹ = h' * z' := by
-    calc z * (h' * z') * z⁻¹ = (z * h') * z' * z⁻¹ := by group
-      _ = (h' * z) * z' * z⁻¹ := by rw [hzh']
-      _ = h' * (z * z') * z⁻¹ := by group
-      _ = h' * (z' * z) * z⁻¹ := by rw [hzz']
-      _ = h' * z' := by group
-  have hz'hinv : z' * h⁻¹ * z'⁻¹ = h⁻¹ := by
-    calc z' * h⁻¹ * z'⁻¹ = (z' * h * z'⁻¹)⁻¹ := by group
-      _ = (h * z' * z'⁻¹)⁻¹ := by rw [hz'h]
-      _ = h⁻¹ := by group
-  calc ⁅h * z, h' * z'⁆ = h * (z * (h' * z') * z⁻¹) * h⁻¹ * z'⁻¹ * h'⁻¹ := by
-        rw [commutatorElement_def]; group
-    _ = h * (h' * z') * h⁻¹ * z'⁻¹ * h'⁻¹ := by rw [hzc]
-    _ = h * h' * (z' * h⁻¹ * z'⁻¹) * h'⁻¹ := by group
-    _ = ⁅h, h'⁆ := by rw [hz'hinv, commutatorElement_def]
-
-theorem comm_le_self (H : Subgroup G) : ⁅H, H⁆ ≤ H :=
-  commutator_le.mpr fun a ha b hb => by
-    rw [commutatorElement_def]
-    exact mul_mem (mul_mem (mul_mem ha hb) (inv_mem ha)) (inv_mem hb)
 
 theorem conj_twice {t : G} (ht : t * t = 1) (x : G) : t⁻¹ * (t⁻¹ * x * t) * t = x := by
   rw [inv_eq_of_mul_eq_one_right ht]
@@ -248,13 +158,13 @@ theorem center_sup_of {A A' M : Subgroup Q} (hMc : ∀ x ∈ M, ∀ y ∈ M, x *
     have hxM : x ∈ M := by
       apply hc1 x (sup_le_sup_right le_sup_left M hxK)
       intro m hm
-      exact (mem_centralizer_iff.1 hxC m (mem_sup_right hm)).symm
+      exact (mem_centralizer_iff.1 hxC m (Subgroup.mem_sup_right hm)).symm
     exact Subgroup.mem_inf.2 ⟨hxM, centralizer_le (SetLike.coe_subset_coe.2
       (le_sup_left : A ≤ A ⊔ M)) hxC⟩
   · intro x hx
     obtain ⟨hxM, hxA⟩ := Subgroup.mem_inf.1 hx
-    refine Subgroup.mem_inf.2 ⟨mem_sup_right hxM, ?_⟩
-    rw [centralizer_sup_aux]
+    refine Subgroup.mem_inf.2 ⟨Subgroup.mem_sup_right hxM, ?_⟩
+    rw [centralizer_sup_eq_inf]
     exact Subgroup.mem_inf.2 ⟨hxA, hMc' x hxM⟩
 
 structure HatData (t v : Q) (A M Qs F Lv L0 : Subgroup Q) : Prop where
@@ -303,7 +213,7 @@ omit [Finite Q] in
 theorem v_mem : v ∈ (A ⊔ Aᵍ[t]) ⊔ M := by
   obtain ⟨v₁, hv₁, hv⟩ := D.v_dec
   rw [hv]
-  exact mem_sup_left (mul_mem (mem_sup_left hv₁) (mem_sup_right (conj_mem_map_conj_inv t hv₁)))
+  exact Subgroup.mem_sup_left (mul_mem (Subgroup.mem_sup_left hv₁) (Subgroup.mem_sup_right (conj_mem_map_conj_inv t hv₁)))
 
 omit [Finite Q] in
 theorem A'_M : Aᵍ[t] ≤ normalizer (M : Set Q) := by
@@ -337,7 +247,7 @@ theorem Qs'_v_le : (Qsᵍ[t]).map (MulAut.conj v).toMonoidHom ≤ Aᵍ[t] := by
       v₁ * ((t⁻¹ * v₁ * t) * q * (t⁻¹ * v₁ * t)⁻¹) * v₁⁻¹ := by
     simp only [MulEquiv.toMonoidHom_eq_coe, _root_.MonoidHom.coe_ofClass, MulAut.conj_apply, hv]
     group
-  rw [e, conj_eq_self_of_commute D.A_comm hv₁ hy]
+  rw [e, mul_mul_inv_eq_of_commute D.A_comm hv₁ hy]
   exact hy
 
 omit [Finite Q] in
@@ -366,12 +276,12 @@ theorem Z_inf : zOf M A ⊓ zOf M (Aᵍ[t]) = ⊥ := by
       (z ∈ M ∧ z ∈ centralizer ((Aᵍ[t] : Subgroup Q) : Set Q)))
   have hzM' : z ∈ centralizer (M : Set Q) := mem_centralizer_iff.2 fun m hm => D.M_comm m hm z hzM
   have hzN : z ∈ centralizer ((((A ⊔ Aᵍ[t]) ⊔ M : Subgroup Q)) : Set Q) := by
-    rw [centralizer_sup_aux, centralizer_sup_aux]
+    rw [centralizer_sup_eq_inf, centralizer_sup_eq_inf]
     exact ⟨⟨hzA, hzA'⟩, hzM'⟩
   have hPN : (M ⊔ (Qs ⊔ Qsᵍ[t]) : Subgroup Q) ≤ (A ⊔ Aᵍ[t]) ⊔ M :=
     sup_le le_sup_right (sup_le (D.Qs_A.trans (le_sup_left.trans le_sup_left))
       ((Subgroup.map_mono D.Qs_A).trans (le_sup_right.trans le_sup_left)))
-  have hzP : z ∈ (M ⊔ (Qs ⊔ Qsᵍ[t]) : Subgroup Q) := mem_sup_left hzM
+  have hzP : z ∈ (M ⊔ (Qs ⊔ Qsᵍ[t]) : Subgroup Q) := Subgroup.mem_sup_left hzM
   have hzF : z ∈ F := (D.F_ctr z).2 ⟨hzP, centralizer_le (SetLike.coe_subset_coe.2 hPN) hzN⟩
   have hvz : v * z * v⁻¹ = z := by
     have hc : v * z = z * v := mem_centralizer_iff.1 hzN v D.v_mem
@@ -418,14 +328,14 @@ theorem Z_ne_bot : zOf M A ≠ ⊥ := by
       have hxM : x ∈ M := by
         apply D.c1 x (hPN hxP)
         intro m hm
-        exact (mem_centralizer_iff.1 hxC m (mem_sup_left hm)).symm
+        exact (mem_centralizer_iff.1 hxC m (Subgroup.mem_sup_left hm)).symm
       exact ⟨⟨hxM, centralizer_le (SetLike.coe_subset_coe.2
           (le_sup_left.trans le_sup_right : Qs ≤ M ⊔ (Qs ⊔ Qs'))) hxC⟩,
         ⟨hxM, centralizer_le (SetLike.coe_subset_coe.2
           (le_sup_right.trans le_sup_right : Qs' ≤ M ⊔ (Qs ⊔ Qs'))) hxC⟩⟩
     · rintro ⟨⟨hxM, hxQ⟩, ⟨-, hxQ'⟩⟩
-      refine (D.F_ctr x).2 ⟨mem_sup_left hxM, ?_⟩
-      rw [centralizer_sup_aux, centralizer_sup_aux]
+      refine (D.F_ctr x).2 ⟨Subgroup.mem_sup_left hxM, ?_⟩
+      rw [centralizer_sup_eq_inf, centralizer_sup_eq_inf]
       exact ⟨hMc x hxM, hxQ, hxQ'⟩
   have hFZT : F ≤ M ⊓ centralizer (Qs : Set Q) := by
     rw [hF]
@@ -448,8 +358,8 @@ theorem Z_ne_bot : zOf M A ≠ ⊥ := by
   obtain ⟨x, hxM, hxne, hxfix⟩ := exists_mem_forall_conj_mem_of_isPGroup (p := 2)
     (R := Qs ⊔ Qs'') (H := M) (N := ⊥) hR2 D.M_two bot_le
     (fun hle => D.M_ne (le_bot_iff.1 hle)) hRM
-    (fun r _ => mem_normalizer_bot_aux r)
-    (fun r _ => mem_normalizer_bot_aux r)
+    (fun r _ => ffTorus_mem_normalizer_bot r)
+    (fun r _ => ffTorus_mem_normalizer_bot r)
   have hxC : ∀ r ∈ (Qs ⊔ Qs'' : Subgroup Q), r * x = x * r := by
     intro r hr
     have h1 := hxfix r hr
@@ -460,9 +370,9 @@ theorem Z_ne_bot : zOf M A ≠ ⊥ := by
     calc r * x = (r * x * r⁻¹) * r := by group
       _ = x * r := by rw [h2]
   have hxZT : x ∈ M ⊓ centralizer (Qs : Set Q) :=
-    ⟨hxM, mem_centralizer_iff.2 fun r hr => hxC r (mem_sup_left hr)⟩
+    ⟨hxM, mem_centralizer_iff.2 fun r hr => hxC r (Subgroup.mem_sup_left hr)⟩
   have hxZT'' : x ∈ M ⊓ centralizer (Qs'' : Set Q) :=
-    ⟨hxM, mem_centralizer_iff.2 fun r hr => hxC r (mem_sup_right hr)⟩
+    ⟨hxM, mem_centralizer_iff.2 fun r hr => hxC r (Subgroup.mem_sup_right hr)⟩
   have hx1 : x ≠ 1 := fun h => hxne (by rw [h]; exact one_mem _)
   have hA₀ : ∀ y ∈ (M ⊓ centralizer (Qs : Set Q)) ⊓ F.map cv.toMonoidHom, y = 1 := by
     intro y hy
@@ -474,7 +384,7 @@ theorem Z_ne_bot : zOf M A ≠ ⊥ := by
       exact this.2
     have hyA : y ∈ zOf M A := by
       refine ⟨hyM, ?_⟩
-      rw [D.A_eq, centralizer_sup_aux]
+      rw [D.A_eq, centralizer_sup_eq_inf]
       exact ⟨hyQ, hyQv⟩
     rw [hZ1] at hyA
     exact (Subgroup.mem_bot.1 hyA)
@@ -525,7 +435,7 @@ theorem M_eq_sup : M = zOf M A ⊔ zOf M (Aᵍ[t]) ∧
     have hz' : t⁻¹ * z * t ∈ Z₂ := by
       rw [hZ₂eq]
       exact conj_mem_map_conj_inv t hz
-    refine Subgroup.mem_inf.2 ⟨mul_mem (mem_sup_left hz) (mem_sup_right hz'), ?_⟩
+    refine Subgroup.mem_inf.2 ⟨mul_mem (Subgroup.mem_sup_left hz) (Subgroup.mem_sup_right hz'), ?_⟩
     rw [mem_centralizer_singleton_iff]
     have hy : t⁻¹ * (z * (t⁻¹ * z * t)) * t = z * (t⁻¹ * z * t) := by
       calc t⁻¹ * (z * (t⁻¹ * z * t)) * t = (t⁻¹ * z * t) * (t⁻¹ * (t⁻¹ * z * t) * t) := by group
@@ -598,7 +508,7 @@ theorem M_eq_sup : M = zOf M A ⊔ zOf M (Aᵍ[t]) ∧
   have hcard1 : Nat.card ↥((Z₁ ⊔ Z₂) ⊓ centralizer ({t} : Set Q)) = Nat.card ↥Z₁ :=
     (Nat.card_congr (Equiv.ofBijective f hfbij)).symm
   have hcard2 : Nat.card ↥(Z₁ ⊔ Z₂) = Nat.card ↥Z₁ * Nat.card ↥Z₁ := by
-    rw [card_sup_eq_mul_of_commute hcommZ hinf, hZ₂eq,
+    rw [card_sup_of_comm hcommZ hinf, hZ₂eq,
       Subgroup.card_map_of_injective (MulAut.conj t⁻¹).injective]
   have hÎM : Z₁ ⊔ Z₂ ≤ M := sup_le hZ₁M hZ₂M
   set S : Subgroup Q := (Z₁ ⊔ Z₂) ⊓ centralizer ({t} : Set Q) with hS
@@ -662,7 +572,7 @@ theorem H_comm : ∀ a ∈ hOf t A M, ∀ b ∈ (hOf t A M)ᵍ[t], a * b = b * a
   intro a ha b hb
   rw [D.H₂_eq] at hb
   have hle : hOf t A M ≤ centralizer (((Aᵍ[t] ⊔ zOf M A : Subgroup Q)) : Set Q) := by
-    rw [centralizer_sup_aux]
+    rw [centralizer_sup_eq_inf]
     refine le_inf (sup_le ?_ ?_) (sup_le ?_ ?_)
     · intro x hx
       exact mem_centralizer_iff.2 fun h hh => (D.A_comm x hx h hh).symm
@@ -700,7 +610,7 @@ theorem prod_decomp :
         _ = a'⁻¹ * (a' * z₁) * z₂⁻¹ := by rw [hxx']
         _ = z₁ * z₂⁻¹ := by group
     have hmem : a'⁻¹ * a ∈ (A ⊔ Aᵍ[t]) ⊓ M := Subgroup.mem_inf.2
-      ⟨mul_mem (inv_mem (mem_sup_right ha')) (mem_sup_left ha), by
+      ⟨mul_mem (inv_mem (Subgroup.mem_sup_right ha')) (Subgroup.mem_sup_left ha), by
         rw [hm]
         exact mul_mem (hz₁.1) (inv_mem hz₂.1)⟩
     rw [D.A_inf_M, Subgroup.mem_bot] at hmem
@@ -750,7 +660,7 @@ theorem fixed_eq :
         _ = h₁ * h₂ := by group
     have ha : t⁻¹ * h₁ * t ∈ H₁ᵍ[t] := conj_mem_map_conj_inv t hh₁
     have hb : t⁻¹ * h₂ * t ∈ H₁ := by
-      have := mem_map_conj_inv_iff.1 hh₂
+      have := mem_conjMap.1 hh₂
       rw [ht'] at this ⊢; assumption
     have hab : (t⁻¹ * h₂ * t) * (t⁻¹ * h₁ * t) = h₁ * h₂ := by
       calc (t⁻¹ * h₂ * t) * (t⁻¹ * h₁ * t) = (t⁻¹ * h₁ * t) * (t⁻¹ * h₂ * t) :=
@@ -808,7 +718,7 @@ theorem fixed_eq :
   have hAT : A ≤ T := D.A_eq.le.trans (sup_le hQsT hQsvT)
   have hZ₂T : zOf M (Aᵍ[t]) ≤ T := by
     intro z hz
-    have hzH : z ∈ H₁ := mem_sup_right hz
+    have hzH : z ∈ H₁ := Subgroup.mem_sup_right hz
     refine (hT z).2 ⟨hzH, ?_⟩
     have hz' : t⁻¹ * z * t ∈ zOf M A := by
       rw [← D.Z₂_t]
@@ -852,7 +762,7 @@ theorem K₄_eq : ⁅A ⊔ M, A ⊔ M⁆ ⊔ A = hOf t A M ∧ hOf t A M ≤ ⁅
   have hH₁K : H₁ ≤ A ⊔ M := sup_le le_sup_left (hZ₂M.trans le_sup_right)
   have hperf : H₁ ≤ ⁅H₁, H₁⁆ := by
     have hLvp : Group.IsPerfect ↥Lv :=
-      Subgroup.isPerfect_iff.2 (le_antisymm (comm_le_self Lv) D.Lv_perf)
+      Subgroup.isPerfect_iff.2 (le_antisymm (Subgroup.commutator_le_self Lv) D.Lv_perf)
     have : Group.IsPerfect ↥H₁ :=
       Group.IsPerfect.ofSurjective (G := ↥Lv) (G' := ↥H₁) (f := e.symm.toMonoidHom)
         e.symm.surjective
@@ -884,11 +794,11 @@ theorem K₄_eq : ⁅A ⊔ M, A ⊔ M⁆ ⊔ A = hOf t A M ∧ hOf t A M ≤ ⁅
     obtain ⟨h, hh, z, hz, rfl⟩ := hg₁
     obtain ⟨h', hh', z', hz', rfl⟩ := hg₂
     have e1 : ⁅h * z, h' * z'⁆ = ⁅h, h'⁆ :=
-      comm_mul_of_central (hZ₁c z hz h' hh') (D.M_comm z (hZ₁M hz) z' (hZ₁M hz'))
+      commutatorElement_mul_mul_of_commute' (hZ₁c z hz h' hh') (D.M_comm z (hZ₁M hz) z' (hZ₁M hz'))
         (hZ₁c z' hz' h hh)
     show ⁅h * z, h' * z'⁆ ∈ H₁
     rw [e1]
-    exact comm_le_self H₁ (Subgroup.commutator_mem_commutator hh hh')
+    exact Subgroup.commutator_le_self H₁ (Subgroup.commutator_mem_commutator hh hh')
   · exact hperf.trans ((commutator_mono hH₁K hH₁K).trans le_sup_left)
 
 theorem pcore_eq :
@@ -909,7 +819,7 @@ theorem pcore_eq :
   have haM : a ∈ M := by
     have := mul_mem (hRM hr) (inv_mem hz.1)
     simpa using this
-  have h1 : a ∈ (A ⊔ Aᵍ[t]) ⊓ M := Subgroup.mem_inf.2 ⟨mem_sup_left ha, haM⟩
+  have h1 : a ∈ (A ⊔ Aᵍ[t]) ⊓ M := Subgroup.mem_inf.2 ⟨Subgroup.mem_sup_left ha, haM⟩
   rw [D.A_inf_M, Subgroup.mem_bot] at h1
   show a * z ∈ zOf M (Aᵍ[t])
   rw [h1, one_mul]
@@ -924,20 +834,6 @@ section Hat
 open NormalizerQuotient
 
 variable {G : Type*} [Group G] {W : Subgroup G}
-
-theorem mem_bar_iff_exists {X : Subgroup G} {y : Bar W} :
-    y ∈ bar W X ↔ ∃ x : normalizer (W : Set G), (x : G) ∈ X ∧ proj W x = y := by
-  unfold bar
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    exact ⟨x, mem_subgroupOf.1 hx, rfl⟩
-  · rintro ⟨x, hx, rfl⟩
-    exact ⟨x, mem_subgroupOf.2 hx, rfl⟩
-
-theorem bar_sup {X Y : Subgroup G} (hX : X ≤ normalizer (W : Set G))
-    (hY : Y ≤ normalizer (W : Set G)) : bar W (X ⊔ Y) = bar W X ⊔ bar W Y := by
-  unfold bar
-  rw [Subgroup.subgroupOf_sup hX hY, Subgroup.map_sup]
 
 theorem bar_inf {X Y : Subgroup G} (hWX : W ≤ X) : bar W (X ⊓ Y) = bar W X ⊓ bar W Y := by
   apply le_antisymm (le_inf (bar_mono inf_le_left) (bar_mono inf_le_right))
@@ -1020,23 +916,10 @@ theorem lift_inf {Y₁ Y₂ : Subgroup (Bar W)} : lift (Y₁ ⊓ Y₂) = lift Y�
   · rintro ⟨⟨hg, h1⟩, ⟨hg', h2⟩⟩
     exact ⟨hg, Subgroup.mem_inf.2 ⟨h1, h2⟩⟩
 
-theorem map_subtype_center {Γ : Type*} [Group Γ] (H : Subgroup Γ) :
-    (Subgroup.center ↥H).map H.subtype = H ⊓ centralizer (H : Set Γ) := by
-  ext x
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    refine Subgroup.mem_inf.2 ⟨z.2, mem_centralizer_iff.2 fun y hy => ?_⟩
-    have := Subgroup.mem_center_iff.1 hz ⟨y, hy⟩
-    exact congrArg Subtype.val this
-  · intro hx
-    obtain ⟨hxH, hxC⟩ := Subgroup.mem_inf.1 hx
-    refine ⟨⟨x, hxH⟩, Subgroup.mem_center_iff.2 fun y => ?_, rfl⟩
-    exact Subtype.ext (mem_centralizer_iff.1 hxC y y.2)
-
 theorem bar_centerMod (A : Subgroup G) :
     bar W (centerMod W A) = bar W A ⊓ centralizer ((bar W A : Subgroup (Bar W)) : Set (Bar W)) := by
   unfold centerMod upperCenterMod
-  rw [bar_lift, Subgroup.upperCentralSeries_one, map_subtype_center]
+  rw [bar_lift, Subgroup.upperCentralSeries_one, center_map_subtype_eq_inf_centralizer]
 
 theorem isPGroup_lift_of [Finite G] {Y : Subgroup (Bar W)} (hW : IsPGroup 2 W)
     (hY : IsPGroup 2 Y) : IsPGroup 2 (lift Y) := by
@@ -1069,24 +952,10 @@ theorem bar_zpowers {t : G} (htW : t ∈ normalizer (W : Set G)) :
     refine mem_bar_iff_exists.2 ⟨⟨t, htW⟩ ^ n, ?_, by rw [map_zpow]⟩
     simp
 
-theorem centralizer_zpowers_eq {Γ : Type*} [Group Γ] (a : Γ) :
-    centralizer ((zpowers a : Subgroup Γ) : Set Γ) = centralizer ({a} : Set Γ) := by
-  ext x
-  rw [mem_centralizer_iff, mem_centralizer_iff]
-  constructor
-  · intro hx y hy
-    rw [Set.mem_singleton_iff] at hy
-    rw [hy]
-    exact hx a (Subgroup.mem_zpowers a)
-  · intro hx y hy
-    obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-    have hc : Commute a x := hx a rfl
-    exact (hc.zpow_left n).eq
-
 theorem centralizerMod_zpowers {t : G} (htW : t ∈ normalizer (W : Set G)) :
     centralizerMod W (zpowers t) = lift (centralizer ({proj W ⟨t, htW⟩} : Set (Bar W))) := by
   unfold centralizerMod
-  rw [bar_zpowers htW, centralizer_zpowers_eq]
+  rw [bar_zpowers htW, centralizer_zpowers_om]
 
 theorem bar_self (W : Subgroup G) : bar W W = ⊥ := by
   rw [eq_bot_iff]
@@ -1114,7 +983,7 @@ theorem le_sup_of_bar_le {X Y : Subgroup G} (hXN : X ≤ normalizer (W : Set G))
   have hw : (y : G)⁻¹ * z ∈ W := proj_eq_proj_iff.1 hyz
   have e : z = (y : G) * ((y : G)⁻¹ * z) := by group
   rw [e]
-  exact mul_mem (mem_sup_left hy) (mem_sup_right hw)
+  exact mul_mem (Subgroup.mem_sup_left hy) (Subgroup.mem_sup_right hw)
 
 theorem lift_bot : lift (⊥ : Subgroup (Bar W)) = W := by
   have h1 := lift_bar (A := W) (X := W) le_rfl le_normalizer
@@ -1154,7 +1023,7 @@ theorem centerMod_eq_lift (A : Subgroup G) :
     centerMod W A =
       lift (bar W A ⊓ centralizer ((bar W A : Subgroup (Bar W)) : Set (Bar W))) := by
   unfold centerMod upperCenterMod
-  rw [Subgroup.upperCentralSeries_one, map_subtype_center]
+  rw [Subgroup.upperCentralSeries_one, center_map_subtype_eq_inf_centralizer]
 
 end Hat
 
@@ -1312,9 +1181,6 @@ theorem le_oTwoPrimeRes_of_isPGroup {S X : Subgroup G} (hSX : S ≤ X) (hS : IsP
     simpa using this
   exact Subgroup.subset_closure ⟨hSX hs, k, hk'⟩
 
-theorem oTwoPrimeRes_le (X : Subgroup G) : oTwoPrimeRes X ≤ X :=
-  (Subgroup.closure_le _).2 fun _ hx => hx.1
-
 theorem conjT_eq_self_of_mem_normalizer {X : Subgroup G} {g : G}
     (hg : g ∈ normalizer (X : Set G)) : Xᵍ[g] = X :=
   mem_normalizer_iff_map_conj_eq.1 (inv_mem hg)
@@ -1399,14 +1265,6 @@ theorem isPGroup_of_isSylowOf {P K : Subgroup G} (h : IsSylowOf 2 P K) : IsPGrou
   have := Q.isPGroup.map K.subtype
   rwa [hQ] at this
 
-theorem t_mem_normalizer_M₆ (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f))
-    (hlay : h.LayerHyp d) : t ∈ normalizer (yamadaM₆ d t : Set G) := by
-  have htL₆ : t ∈ yamadaL₆ d t := by
-    rw [(h.yamada_5_29_1_of_layerHyp d hlay).1]
-    exact mem_sup_right (mem_zpowers t)
-  exact mem_normalizer_inf_D4 (le_normalizer htL₆)
-    (Setup.mem_normalizer_centralizer_C8 (h.t_mem_normalizer_yamadaY₂ d))
-
 theorem isPGroup_M₆ (d : TrialityD4Data L (2 ^ f)) : IsPGroup 2 (yamadaM₆ d t) :=
   (isPGroup_yamadaL₆ d t).to_le inf_le_left
 
@@ -1433,12 +1291,7 @@ theorem normalizer_P_le_normalizer_of_series {P X : Subgroup G} {n : ℕ}
     (hX : (Subgroup.upperCentralSeries ↥P n).map P.subtype = X) :
     normalizer (P : Set G) ≤ normalizer (X : Set G) := by
   rw [← hX]
-  exact LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _
-
-theorem t_mem_normalizer_W₃ (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f))
-    (hlay : h.LayerHyp d) : t ∈ normalizer (yamadaW₃ d t : Set G) :=
-  normalizer_P_le_normalizer_of_series (S5_upperCentralSeries_P h d hlay).2.2.1
-    (h.t_mem_normalizer_yamadaP d hlay)
+  exact Holt.General.NoRelevant.normalizer_le_normalizer_map _
 
 theorem W₃_le_M₆ (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hlay : h.LayerHyp d) :
     yamadaW₃ d t ≤ yamadaM₆ d t :=
@@ -1491,7 +1344,7 @@ theorem nTwo_conj_eq (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f))
     (nTwo d t)ᵍ[t] = nTwo d t := by
   show (nThree d t ⊔ yamadaM₆ d t)ᵍ[t] = _
   rw [Subgroup.map_sup, nThree_conj_eq h d hp hK,
-    conjT_eq_self_of_mem_normalizer (t_mem_normalizer_M₆ h d hp.layer)]
+    conjT_eq_self_of_mem_normalizer (ProductToolboxAux.P04.t_mem_normalizer_M₆ h d hp.layer)]
   rfl
 
 theorem not_P_le_centralizerMod (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f))
@@ -1499,8 +1352,8 @@ theorem not_P_le_centralizerMod (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f
     ¬ yamadaP d t ≤ centralizerMod (yamadaW₃ d t) (yamadaM₆ d t) := by
   intro hPc
   have hlay := hp.layer
-  obtain ⟨hS1, hS2, hS3, hS4⟩ := S5_upperCentralSeries_P h d hlay
-  obtain ⟨-, -, -, -, -, -, -, hD, hM, hP, -⟩ := T4_series_free h d hp
+  obtain ⟨hS1, hS2, hS3, hS4⟩ := ProductToolboxAux.P02.main h d hlay
+  obtain ⟨-, -, -, -, -, -, -, hD, hM, hP, -⟩ := ProductToolboxAux.P04.main h d hp
   have hmemZ3 : ∀ x : ↥(yamadaP d t), (x : G) ∈ yamadaW₃ d t →
       x ∈ Subgroup.upperCentralSeries ↥(yamadaP d t) 3 := by
     intro x hx
@@ -1526,7 +1379,7 @@ theorem not_P_le_centralizerMod (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f
     rw [e]
     exact inv_mem h3
   have hPD : yamadaP d t = yamadaD₅ d t :=
-    sup_eq_left.2 (hMF.trans (Setup.yamadaF₄_le_yamadaD₅_PA (t := t) d))
+    sup_eq_left.2 (hMF.trans (Setup.F₄_le_D₅ (t := t) d))
   have hcard : (2 ^ f) ^ 24 = (2 ^ f) ^ 18 := by
     rw [← hP, ← hD, hPD]
   have h2f : 2 ≤ 2 ^ f := by
@@ -1598,7 +1451,7 @@ theorem sup_le_centralizer_of_le {A E₁ : Subgroup G} {t : G}
     mem_centralizer_iff.2 fun e he => (hcomm e (hEA he) b hb)
   have hAC' : A ≤ centralizer ((E₁ᵍ[t] : Subgroup G) : Set G) := fun a ha =>
     mem_centralizer_iff.2 fun e he => (hcomm a ha e (Subgroup.map_mono hEA he)).symm
-  rw [centralizer_sup_aux]
+  rw [centralizer_sup_eq_inf]
   exact sup_le (le_inf hAC hAC') (le_inf hA'C₁ hA'C)
 
 omit [Finite G] in
@@ -1614,7 +1467,7 @@ theorem inf_centralizer_le {K A E₁ Q₃ : Subgroup G} {t : G}
     have hC : a ∈ centralizer (E₁ : Set G) := by
       refine mem_centralizer_iff.2 fun e he => ?_
       have h1 : (a * b) * e = e * (a * b) :=
-        (mem_centralizer_iff.1 hab e (mem_sup_left he)).symm
+        (mem_centralizer_iff.1 hab e (Subgroup.mem_sup_left he)).symm
       have h2 : b * e = e * b := (hKc e (hE₁K he) b hbK).symm
       have h3 : e * a = a * e := by
         have : (e * a) * b = (a * e) * b := by
@@ -1634,7 +1487,7 @@ theorem inf_centralizer_le {K A E₁ Q₃ : Subgroup G} {t : G}
       have hyK : t⁻¹ * e * t ∈ Kᵍ[t] := conj_mem_map_conj_inv t (hE₁K he)
       have h1 : (a * (MulAut.conj t⁻¹) a') * (t⁻¹ * e * t) =
           (t⁻¹ * e * t) * (a * (MulAut.conj t⁻¹) a') :=
-        (mem_centralizer_iff.1 hab _ (mem_sup_right (conj_mem_map_conj_inv t he))).symm
+        (mem_centralizer_iff.1 hab _ (Subgroup.mem_sup_right (conj_mem_map_conj_inv t he))).symm
       have h2 : a * (t⁻¹ * e * t) = (t⁻¹ * e * t) * a := hKc a (hQ₃K ha) _ hyK
       have h3 : (MulAut.conj t⁻¹) a' * (t⁻¹ * e * t) = (t⁻¹ * e * t) * (MulAut.conj t⁻¹) a' := by
         have : a * ((MulAut.conj t⁻¹) a' * (t⁻¹ * e * t)) =
@@ -1660,7 +1513,7 @@ theorem inf_centralizer_le {K A E₁ Q₃ : Subgroup G} {t : G}
       rw [← hcen]
       exact Subgroup.mem_inf.2 ⟨hQ₃A ha', hC⟩
     exact ⟨a', ha'E, rfl⟩
-  exact mul_mem (mem_sup_left haE) (mem_sup_right hbE)
+  exact mul_mem (Subgroup.mem_sup_left haE) (Subgroup.mem_sup_right hbE)
 
 theorem B1_abstract {T : Type*} [Group T] [IsSimpleGroup T] {t : G}
     {K A E₁ Y₂ M P X N₃ Q₃ : Subgroup G}
@@ -1690,7 +1543,7 @@ theorem B1_abstract {T : Type*} [Group T] [IsSimpleGroup T] {t : G}
   have hY₂M : Y₂ ≤ M := hN3M6 ▸ inf_le_right
   have hE₁Y : E₁ ≤ Y₂ := by rw [hYE]; exact le_sup_left
   have hE₁A' : E₁ᵍ[t] ≤ Aᵍ[t] := Subgroup.map_mono hEK
-  have hAKN : A ≤ K ⊓ normalizer (E₁ : Set G) := by rw [hA]; exact oTwoPrimeRes_le _
+  have hAKN : A ≤ K ⊓ normalizer (E₁ : Set G) := by rw [hA]; exact ProductLayerAux.oTwoPrimeRes_le_self _
   have hAY : ∀ x ∈ A, x ∈ Y₂ → x ∈ E₁ := by
     intro x hx hxY
     refine mem_of_mul_mem_prod hAcomm' hAinf hEK hE₁A' hx (one_mem _) ?_
@@ -2065,7 +1918,7 @@ theorem B1_proof (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hp : Produc
   obtain ⟨⟨hEK, hpc, hq3, hzc, hN3, hAinf, hAcomm, hq33⟩, ⟨hNX, hLv, hN3M, v₁, hv₁, hdec, hv₁n⟩,
     ⟨hN3M6, hpN2, hPeq, hPsyl, hCM⟩⟩ := A3_structure h d hp hK
   have hSL : IsSimpleGroup SL(2, d.Γ₀) := isSimpleGroup_SL d hp.two_le
-  have hS5 := S5_upperCentralSeries_P h d hlay
+  have hS5 := ProductToolboxAux.P02.main h d hlay
   have hKc : ∀ a ∈ K, ∀ b ∈ Kᵍ[t], a * b = b * a := fun a ha b hb =>
     (mem_centralizer_iff.1 (commutator_eq_bot_iff_le_centralizer.1 hK.comm ha) b hb).symm
   have hE₁abel : ∀ x ∈ eOne d t K, ∀ y ∈ eOne d t K, x * y = y * x := by
@@ -2079,7 +1932,7 @@ theorem B1_proof (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hp : Produc
   obtain ⟨part1, hMeq⟩ := B1_abstract (T := SL(2, d.Γ₀)) (t := t) (K := K)
     (A := kThree d t K) (E₁ := eOne d t K) (Y₂ := yamadaY₂ d t) (M := yamadaM₆ d t)
     (P := yamadaP d t) (X := prodX d t) (N₃ := nThree d t) (Q₃ := qThree d t K)
-    (t_mem_normalizer_M₆ h d hlay) hKc rfl hq3 hAinf hAcomm hN3 hEK inf_le_right hE₁abel hYE hEQ
+    (ProductToolboxAux.P04.t_mem_normalizer_M₆ h d hlay) hKc rfl hq3 hAinf hAcomm hN3 hEK inf_le_right hE₁abel hYE hEQ
     hEn inf_le_right (isPGroup_of_isSylowOf hQsyl) hXQ hQcomm
     (hNX ▸ le_sup_left) hN3M hN3M6 hPeq inf_le_right hXM (not_P_le_centralizer_Y₂ h d hlay)
   have hZ : (Subgroup.upperCentralSeries ↥(yamadaP d t) 2).map (yamadaP d t).subtype =
@@ -2088,8 +1941,8 @@ theorem B1_proof (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hp : Produc
     characteristic_subgroupOf_of_inf_centralizer hZ hMeq
   refine ⟨part1, hMeq, hchar, ?_⟩
   have hMP : yamadaM₆ d t ≤ yamadaP d t := yamadaM₆_le_yamadaP d t
-  have := LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
-    (H := yamadaP d t) ((yamadaM₆ d t).subgroupOf (yamadaP d t))
+  have := Holt.General.NoRelevant.normalizer_le_normalizer_map
+    (M := yamadaP d t) ((yamadaM₆ d t).subgroupOf (yamadaP d t))
   rwa [Subgroup.subgroupOf_map_subtype, inf_eq_left.2 hMP] at this
 
 end B1Main
@@ -2107,8 +1960,8 @@ theorem C1_proof (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hp : Produc
   have hMW : yamadaW₃ d t ≤ yamadaM₆ d t := W₃_le_M₆ h d hlay
   have hN₂W := nTwo_le_normalizer_W₃ h d hp hK
   have hN₂M := nTwo_le_normalizer_M₆ h d hp hK
-  have htW := t_mem_normalizer_W₃ h d hlay
-  have htM := t_mem_normalizer_M₆ h d hlay
+  have htW := ProductToolboxAux.P04.t_mem_normalizer_W₃ h d hlay
+  have htM := ProductToolboxAux.P04.t_mem_normalizer_M₆ h d hlay
   have hMt : (yamadaM₆ d t)ᵍ[t] = yamadaM₆ d t := conjT_eq_self_of_mem_normalizer htM
   have hMc : yamadaM₆ d t ≤ centralizerMod (yamadaW₃ d t) (yamadaM₆ d t) := by
     intro g hg
@@ -2151,14 +2004,14 @@ variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {f : ℕ} {t : G}
 
 noncomputable def hatT (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hp : ProductHyp h d) :
     Bar (yamadaW₃ d t) :=
-  proj (yamadaW₃ d t) ⟨t, t_mem_normalizer_W₃ h d hp.layer⟩
+  proj (yamadaW₃ d t) ⟨t, ProductToolboxAux.P04.t_mem_normalizer_W₃ h d hp.layer⟩
 
 noncomputable def hatV (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) :
     Bar (yamadaW₃ d t) :=
   proj (yamadaW₃ d t) ⟨vG d, h.v_mem_normalizer_yamadaW₃ d⟩
 
 theorem proj_inv_t (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hp : ProductHyp h d) :
-    proj (yamadaW₃ d t) ⟨t⁻¹, inv_mem (t_mem_normalizer_W₃ h d hp.layer)⟩ = (hatT h d hp)⁻¹ := by
+    proj (yamadaW₃ d t) ⟨t⁻¹, inv_mem (ProductToolboxAux.P04.t_mem_normalizer_W₃ h d hp.layer)⟩ = (hatT h d hp)⁻¹ := by
   unfold hatT
   rw [← map_inv]
   rfl
@@ -2166,7 +2019,7 @@ theorem proj_inv_t (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hp : Prod
 theorem bar_conjT (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hp : ProductHyp h d)
     {X : Subgroup G} (hX : X ≤ normalizer (yamadaW₃ d t : Set G)) :
     bar (yamadaW₃ d t) (Xᵍ[t]) = (bar (yamadaW₃ d t) X)ᵍ[hatT h d hp] := by
-  have := bar_map_conj (W := yamadaW₃ d t) (inv_mem (t_mem_normalizer_W₃ h d hp.layer)) hX
+  have := bar_map_conj (W := yamadaW₃ d t) (inv_mem (ProductToolboxAux.P04.t_mem_normalizer_W₃ h d hp.layer)) hX
   rw [proj_inv_t h d hp] at this
   exact this
 
@@ -2217,7 +2070,7 @@ theorem hat_M_two (d : TrialityD4Data L (2 ^ f)) :
 theorem not_M₆_le_D₅ (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hp : ProductHyp h d) :
     ¬ yamadaM₆ d t ≤ yamadaD₅ d t := by
   intro hMD
-  obtain ⟨-, -, -, -, -, -, -, hD, hM, hP, -⟩ := T4_series_free h d hp
+  obtain ⟨-, -, -, -, -, -, -, hD, hM, hP, -⟩ := ProductToolboxAux.P04.main h d hp
   have hPD : yamadaP d t = yamadaD₅ d t := sup_eq_left.2 hMD
   have hcard : (2 ^ f) ^ 24 = (2 ^ f) ^ 18 := by rw [← hP, ← hD, hPD]
   have h2f : 2 ≤ 2 ^ f := by
@@ -2234,31 +2087,19 @@ theorem hat_M_ne (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hp : Produc
   have h1 : proj (yamadaW₃ d t) ⟨m, (h.yamadaP_le_normalizer_yamadaW₃_PA d hp.layer)
       (yamadaM₆_le_yamadaP d t hm)⟩ ∈ bar (yamadaW₃ d t) (yamadaM₆ d t) := proj_mem_bar hm
   rw [hbot, Subgroup.mem_bot, proj_eq_one_iff] at h1
-  exact (Setup.yamadaF₄_le_yamadaD₅_PA (t := t) d)
+  exact (Setup.F₄_le_D₅ (t := t) d)
     ((h.yamadaW₃_le_yamadaF₄_R5 d hp.layer) h1)
 
 theorem hat_M_t (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hp : ProductHyp h d) :
     (bar (yamadaW₃ d t) (yamadaM₆ d t))ᵍ[hatT h d hp] = bar (yamadaW₃ d t) (yamadaM₆ d t) := by
   have hMN : yamadaM₆ d t ≤ normalizer (yamadaW₃ d t : Set G) :=
     (yamadaM₆_le_yamadaP d t).trans (h.yamadaP_le_normalizer_yamadaW₃_PA d hp.layer)
-  rw [← bar_conjT h d hp hMN, conjT_eq_self_of_mem_normalizer (t_mem_normalizer_M₆ h d hp.layer)]
+  rw [← bar_conjT h d hp hMN, conjT_eq_self_of_mem_normalizer (ProductToolboxAux.P04.t_mem_normalizer_M₆ h d hp.layer)]
 
 theorem hat_v_M (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hp : ProductHyp h d) :
     hatV h d ∈ normalizer ((bar (yamadaW₃ d t) (yamadaM₆ d t) : Subgroup _) : Set _) :=
   proj_mem_normalizer_bar (W₃_le_M₆ h d hp.layer) (h.v_mem_normalizer_yamadaW₃ d)
     (h.v_mem_normalizer_yamadaM₆_PA d hp.layer)
-
-theorem kThree_le_nThree (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f))
-    (hp : ProductHyp h d) {K : Subgroup G} (hK : IsLayerComponent d t K) :
-    kThree d t K ≤ nThree d t := by
-  obtain ⟨⟨-, -, -, -, hN3, -⟩, -⟩ := A3_structure h d hp hK
-  rw [hN3]; exact le_sup_left
-
-theorem kThree'_le_nThree (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f))
-    (hp : ProductHyp h d) {K : Subgroup G} (hK : IsLayerComponent d t K) :
-    (kThree d t K)ᵍ[t] ≤ nThree d t := by
-  obtain ⟨⟨-, -, -, -, hN3, -⟩, -⟩ := A3_structure h d hp hK
-  rw [hN3]; exact le_sup_right
 
 theorem kThree_commute (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f))
     (hp : ProductHyp h d) {K : Subgroup G} (hK : IsLayerComponent d t K) :
@@ -2269,23 +2110,15 @@ theorem kThree_commute (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f))
 
 theorem Y₂_le_W₃ (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hp : ProductHyp h d) :
     yamadaY₂ d t ≤ yamadaW₃ d t := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, hW3Y2, -⟩ := T4_series_free h d hp
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, hW3Y2, -⟩ := ProductToolboxAux.P04.main h d hp
   exact hW3Y2.1.le
-
-theorem qThree_le_kThree (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f))
-    (hp : ProductHyp h d) {K : Subgroup G} (hK : IsLayerComponent d t K) :
-    qThree d t K ≤ kThree d t K := by
-  obtain ⟨-, ⟨-, -, -, hQsyl, -⟩, ⟨-, -, -, -, hEQ, hEnorm, -⟩⟩ := A2_sylow h d hp hK
-  have hEn : qThree d t K ≤ normalizer ((eOne d t K : Subgroup G) : Set G) :=
-    (normal_subgroupOf_iff_le_normalizer hEQ).1 hEnorm
-  exact le_oTwoPrimeRes_of_isPGroup (le_inf inf_le_right hEn) (isPGroup_of_isSylowOf hQsyl)
 
 theorem hat_A_M (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hp : ProductHyp h d)
     {K : Subgroup G} (hK : IsLayerComponent d t K) :
     bar (yamadaW₃ d t) (kThree d t K) ≤
       normalizer ((bar (yamadaW₃ d t) (yamadaM₆ d t) : Subgroup _) : Set _) := by
   obtain ⟨-, ⟨-, -, hN3M, -⟩, -⟩ := A3_structure h d hp hK
-  exact bar_le_normalizer_bar (W₃_le_M₆ h d hp.layer) ((kThree_le_nThree h d hp hK).trans hN3M)
+  exact bar_le_normalizer_bar (W₃_le_M₆ h d hp.layer) ((ProductLayerAux.kThree_le_nThree h d hp hK).trans hN3M)
 
 theorem hat_A_comm (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hp : ProductHyp h d)
     {K : Subgroup G} (hK : IsLayerComponent d t K) :
@@ -2293,7 +2126,7 @@ theorem hat_A_comm (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hp : Prod
       ∀ b ∈ (bar (yamadaW₃ d t) (kThree d t K))ᵍ[hatT h d hp], a * b = b * a := by
   intro a ha b hb
   have hKW : kThree d t K ≤ normalizer (yamadaW₃ d t : Set G) :=
-    (kThree_le_nThree h d hp hK).trans (nThree_le_normalizer_W₃ h d hp hK)
+    (ProductLayerAux.kThree_le_nThree h d hp hK).trans (nThree_le_normalizer_W₃ h d hp hK)
   rw [← bar_conjT h d hp hKW] at hb
   obtain ⟨x, hx, rfl⟩ := mem_bar_iff_exists.1 ha
   obtain ⟨y, hy, rfl⟩ := mem_bar_iff_exists.1 hb
@@ -2306,7 +2139,7 @@ theorem hat_A_inf (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hp : Produ
     {K : Subgroup G} (hK : IsLayerComponent d t K) :
     bar (yamadaW₃ d t) (kThree d t K) ⊓ (bar (yamadaW₃ d t) (kThree d t K))ᵍ[hatT h d hp] = ⊥ := by
   have hKW : kThree d t K ≤ normalizer (yamadaW₃ d t : Set G) :=
-    (kThree_le_nThree h d hp hK).trans (nThree_le_normalizer_W₃ h d hp hK)
+    (ProductLayerAux.kThree_le_nThree h d hp hK).trans (nThree_le_normalizer_W₃ h d hp hK)
   obtain ⟨⟨hEK, -, -, -, hN3, hAinf, -⟩, -, ⟨hN3M6, -⟩⟩ := A3_structure h d hp hK
   obtain ⟨-, -, ⟨hYE, -⟩⟩ := A2_sylow h d hp hK
   rw [← bar_conjT h d hp hKW, eq_bot_iff]
@@ -2317,13 +2150,13 @@ theorem hat_A_inf (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hp : Produ
   have hw : (y : G)⁻¹ * x ∈ yamadaW₃ d t := proj_eq_proj_iff.1 hxy
   have hwY : (y : G)⁻¹ * x ∈ yamadaY₂ d t := by
     rw [← hN3M6]
-    exact Subgroup.mem_inf.2 ⟨mul_mem (inv_mem ((kThree'_le_nThree h d hp hK) hy))
-      ((kThree_le_nThree h d hp hK) hx), W₃_le_M₆ h d hp.layer hw⟩
+    exact Subgroup.mem_inf.2 ⟨mul_mem (inv_mem ((ProductLayerAux.kThree_conj_le_nThree h d hp hK) hy))
+      ((ProductLayerAux.kThree_le_nThree h d hp hK) hx), W₃_le_M₆ h d hp.layer hw⟩
   have hw' : (y : G)⁻¹ * x ∈ eOne d t K ⊔ (eOne d t K)ᵍ[t] := by rw [← hYE]; exact hwY
   have hxE : (x : G) ∈ eOne d t K :=
     mem_of_mul_mem_prod (kThree_commute h d hp hK) hAinf hEK (Subgroup.map_mono hEK) hx hy hw'
   have hxW : (x : G) ∈ yamadaW₃ d t :=
-    Y₂_le_W₃ h d hp (by rw [hYE]; exact mem_sup_left hxE)
+    Y₂_le_W₃ h d hp (by rw [hYE]; exact Subgroup.mem_sup_left hxE)
   rw [Subgroup.mem_bot, proj_eq_one_iff]
   exact hxW
 
@@ -2332,9 +2165,9 @@ theorem hat_A_inf_M (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hp : Pro
     (bar (yamadaW₃ d t) (kThree d t K) ⊔ (bar (yamadaW₃ d t) (kThree d t K))ᵍ[hatT h d hp]) ⊓
       bar (yamadaW₃ d t) (yamadaM₆ d t) = ⊥ := by
   have hKW : kThree d t K ≤ normalizer (yamadaW₃ d t : Set G) :=
-    (kThree_le_nThree h d hp hK).trans (nThree_le_normalizer_W₃ h d hp hK)
+    (ProductLayerAux.kThree_le_nThree h d hp hK).trans (nThree_le_normalizer_W₃ h d hp hK)
   have hK'W : (kThree d t K)ᵍ[t] ≤ normalizer (yamadaW₃ d t : Set G) :=
-    (kThree'_le_nThree h d hp hK).trans (nThree_le_normalizer_W₃ h d hp hK)
+    (ProductLayerAux.kThree_conj_le_nThree h d hp hK).trans (nThree_le_normalizer_W₃ h d hp hK)
   obtain ⟨⟨-, -, -, -, hN3, -⟩, -, ⟨hN3M6, -⟩⟩ := A3_structure h d hp hK
   rw [← bar_conjT h d hp hKW, ← bar_sup hKW hK'W, eq_bot_iff]
   intro z hz
@@ -2362,9 +2195,9 @@ theorem hat_c1 (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hp : ProductH
         x ∈ bar (yamadaW₃ d t) (yamadaM₆ d t) := by
   intro x hx hcomm
   have hKW : kThree d t K ≤ normalizer (yamadaW₃ d t : Set G) :=
-    (kThree_le_nThree h d hp hK).trans (nThree_le_normalizer_W₃ h d hp hK)
+    (ProductLayerAux.kThree_le_nThree h d hp hK).trans (nThree_le_normalizer_W₃ h d hp hK)
   have hK'W : (kThree d t K)ᵍ[t] ≤ normalizer (yamadaW₃ d t : Set G) :=
-    (kThree'_le_nThree h d hp hK).trans (nThree_le_normalizer_W₃ h d hp hK)
+    (ProductLayerAux.kThree_conj_le_nThree h d hp hK).trans (nThree_le_normalizer_W₃ h d hp hK)
   have hMW : yamadaM₆ d t ≤ normalizer (yamadaW₃ d t : Set G) :=
     (yamadaM₆_le_yamadaP d t).trans (h.yamadaP_le_normalizer_yamadaW₃_PA d hp.layer)
   obtain ⟨⟨-, -, -, -, hN3, -⟩, -⟩ := A3_structure h d hp hK
@@ -2387,7 +2220,7 @@ theorem hat_c1 (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hp : ProductH
 theorem hat_Qs_A (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hp : ProductHyp h d)
     {K : Subgroup G} (hK : IsLayerComponent d t K) :
     bar (yamadaW₃ d t) (qThree d t K) ≤ bar (yamadaW₃ d t) (kThree d t K) :=
-  bar_mono (qThree_le_kThree h d hp hK)
+  bar_mono (ProductLayerAux.qThree_le_kThree h d hp hK)
 
 theorem hat_Qs_two (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hp : ProductHyp h d)
     {K : Subgroup G} (hK : IsLayerComponent d t K) :
@@ -2401,9 +2234,9 @@ theorem hat_v_dec (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hp : Produ
       hatV h d = v₁ * ((hatT h d hp)⁻¹ * v₁ * hatT h d hp) := by
   obtain ⟨-, ⟨-, -, -, v₁, hv₁, hdec, -⟩, -⟩ := A3_structure h d hp hK
   have hKW : kThree d t K ≤ normalizer (yamadaW₃ d t : Set G) :=
-    (kThree_le_nThree h d hp hK).trans (nThree_le_normalizer_W₃ h d hp hK)
+    (ProductLayerAux.kThree_le_nThree h d hp hK).trans (nThree_le_normalizer_W₃ h d hp hK)
   have hvW := h.v_mem_normalizer_yamadaW₃ d
-  have htW := t_mem_normalizer_W₃ h d hp.layer
+  have htW := ProductToolboxAux.P04.t_mem_normalizer_W₃ h d hp.layer
   have e : (⟨vG d, hvW⟩ : normalizer (yamadaW₃ d t : Set G)) =
       ⟨v₁, hKW hv₁⟩ * (⟨t, htW⟩⁻¹ * ⟨v₁, hKW hv₁⟩ * ⟨t, htW⟩) := by
     apply Subtype.ext
@@ -2414,13 +2247,13 @@ theorem hat_v_dec (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hp : Produ
 
 theorem F₄_le_normalizer_W₃ (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f))
     (hp : ProductHyp h d) : yamadaF₄ d t ≤ normalizer (yamadaW₃ d t : Set G) :=
-  ((Setup.yamadaF₄_le_yamadaD₅_PA (t := t) d).trans (yamadaD₅_le_yamadaP d t)).trans
+  ((Setup.F₄_le_D₅ (t := t) d).trans (yamadaD₅_le_yamadaP d t)).trans
     (h.yamadaP_le_normalizer_yamadaW₃_PA d hp.layer)
 
 theorem mem_F₄_iff (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hp : ProductHyp h d)
     {g : G} : g ∈ yamadaF₄ d t ↔ g ∈ yamadaP d t ∧
       ∀ y ∈ yamadaP d t, g * y * g⁻¹ * y⁻¹ ∈ yamadaW₃ d t := by
-  obtain ⟨hS1, hS2, hS3, hS4⟩ := S5_upperCentralSeries_P h d hp.layer
+  obtain ⟨hS1, hS2, hS3, hS4⟩ := ProductToolboxAux.P02.main h d hp.layer
   have hmemZ3 : ∀ x : ↥(yamadaP d t), (x : G) ∈ yamadaW₃ d t →
       x ∈ Subgroup.upperCentralSeries ↥(yamadaP d t) 3 := by
     intro x hx
@@ -2462,9 +2295,9 @@ theorem hat_gen (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hp : Product
   obtain ⟨-, ⟨hXQ, -⟩, -⟩ := A2_sylow h d hp hK
   obtain ⟨⟨-, -, -, -, hN3, -⟩, ⟨hNX, -⟩, -⟩ := A3_structure h d hp hK
   have hKW : kThree d t K ≤ normalizer (yamadaW₃ d t : Set G) :=
-    (kThree_le_nThree h d hp hK).trans (nThree_le_normalizer_W₃ h d hp hK)
+    (ProductLayerAux.kThree_le_nThree h d hp hK).trans (nThree_le_normalizer_W₃ h d hp hK)
   have hK'W : (kThree d t K)ᵍ[t] ≤ normalizer (yamadaW₃ d t : Set G) :=
-    (kThree'_le_nThree h d hp hK).trans (nThree_le_normalizer_W₃ h d hp hK)
+    (ProductLayerAux.kThree_conj_le_nThree h d hp hK).trans (nThree_le_normalizer_W₃ h d hp hK)
   have hXW := prodX_le_normalizer_W₃ h d hp
   have hQW : qThree d t K ≤ normalizer (yamadaW₃ d t : Set G) := by
     refine le_trans ?_ hXW
@@ -2542,8 +2375,8 @@ theorem hat_free (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hp : Produc
       Nat.card ↥(bar (yamadaW₃ d t) (yamadaM₆ d t) ⊓
         centralizer ({hatT h d hp} : Set (Bar (yamadaW₃ d t)))) ^ 2 := by
   have hlay := hp.layer
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, hFW, -, -, hMF, -⟩ := T4_series_free h d hp
-  have htW := t_mem_normalizer_W₃ h d hlay
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, hFW, -, -, hMF, -⟩ := ProductToolboxAux.P04.main h d hp
+  have htW := ProductToolboxAux.P04.t_mem_normalizer_W₃ h d hlay
   have hWF := h.yamadaW₃_le_yamadaF₄_R5 d hlay
   have hFM := h.yamadaF₄_le_yamadaM₆_PA d hlay
   have hMN : yamadaM₆ d t ≤ normalizer (yamadaW₃ d t : Set G) :=
@@ -2552,7 +2385,7 @@ theorem hat_free (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hp : Produc
     ⟨hWF.trans hFM, fun x hx => h.mul_self_mem_yamadaW₃_of_mem_yamadaM₆ d hlay hx,
       fun x hx y hy => h.commutator_mem_yamadaW₃_of_mem_yamadaM₆ d hlay hx hy⟩
   have hfree : IsFreeSection t (yamadaM₆ d t) (yamadaW₃ d t) :=
-    T1_extension hMsec hWF hFM h.t_mul_t (t_mem_normalizer_M₆ h d hlay)
+    T1_extension hMsec hWF hFM h.t_mul_t (ProductToolboxAux.P04.t_mem_normalizer_M₆ h d hlay)
       (h.t_mem_normalizer_yamadaF₄ d hlay) htW hFW.2.1 hMF.2.1
   unfold IsFreeSection at hfree
   have hWM : yamadaW₃ d t ≤ yamadaM₆ d t := hWF.trans hFM
@@ -2568,14 +2401,14 @@ theorem hat_free (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hp : Produc
 theorem h1Zero_W₃ (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hp : ProductHyp h d) :
     H1Zero t (yamadaW₃ d t) := by
   have hlay := hp.layer
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, hV, hY, hW, -⟩ := T4_series_free h d hp
-  have htV := normalizer_P_le_normalizer_of_series (S5_upperCentralSeries_P h d hlay).1
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, hV, hY, hW, -⟩ := ProductToolboxAux.P04.main h d hp
+  have htV := normalizer_P_le_normalizer_of_series (ProductToolboxAux.P02.main h d hlay).1
     (h.t_mem_normalizer_yamadaP d hlay)
-  have htY := normalizer_P_le_normalizer_of_series (S5_upperCentralSeries_P h d hlay).2.1
+  have htY := normalizer_P_le_normalizer_of_series (ProductToolboxAux.P02.main h d hlay).2.1
     (h.t_mem_normalizer_yamadaP d hlay)
-  have htW := t_mem_normalizer_W₃ h d hlay
+  have htW := ProductToolboxAux.P04.t_mem_normalizer_W₃ h d hlay
   have hbot : t ∈ normalizer ((⊥ : Subgroup G) : Set G) :=
-    mem_normalizer_bot_aux t
+    ffTorus_mem_normalizer_bot t
   have hV1 : H1Zero t (yamadaV₁ d t) :=
     h1Zero_of_sec_bot (T1_h1_zero hV.1 h.t_mul_t htV hbot hV.2.1)
   have hY1 : H1Zero t (yamadaY₂ d t) :=
@@ -2589,21 +2422,10 @@ theorem J_comm {X : Type*} [Group X] {q : ℕ} (d : TrialityD4Data X q) :
   rintro _ ⟨x, rfl⟩ _ ⟨y, rfl⟩
   rw [← map_mul, ← map_mul, mul_comm]
 
-theorem L_le_centralizer_t (h : Setup G L f t) : L ≤ centralizer ({t} : Set G) := fun x hx =>
-  mem_centralizer_singleton_iff.2 (mem_centralizer_iff.1 h.htL x hx)
-
-omit [Finite G] in
-theorem J_map_le_centralizer_J₀ {q : ℕ} (d : TrialityD4Data L q) :
-    d.J.map L.subtype ≤ centralizer ((d.J₀.map L.subtype : Subgroup G) : Set G) := by
-  rintro _ ⟨a, ha, rfl⟩
-  rw [mem_centralizer_iff]
-  rintro _ ⟨b, hb, rfl⟩
-  exact congrArg Subtype.val (J_comm d b (d.J₀_le_J hb) a ha)
-
 theorem J_map_le_ncs (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) :
     d.J.map L.subtype ≤ ncs d t :=
-  le_inf ((map_subtype_le _).trans (L_le_centralizer_t h))
-    (Setup.map_le_normalizer_map d.J_le_normalizer_S)
+  le_inf ((map_subtype_le _).trans (Setup.L_le_centralizer h))
+    (map_subtype_le_normalizer d.J_le_normalizer_S)
 
 theorem J_map_le_normalizer_P (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f))
     (hlay : h.LayerHyp d) : d.J.map L.subtype ≤ normalizer (yamadaP d t : Set G) :=
@@ -2612,7 +2434,7 @@ theorem J_map_le_normalizer_P (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f))
 theorem J_map_le_normalizer_W₃ (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f))
     (hlay : h.LayerHyp d) : d.J.map L.subtype ≤ normalizer (yamadaW₃ d t : Set G) :=
   (J_map_le_normalizer_P h d hlay).trans
-    (normalizer_P_le_normalizer_of_series (S5_upperCentralSeries_P h d hlay).2.2.1)
+    (normalizer_P_le_normalizer_of_series (ProductToolboxAux.P02.main h d hlay).2.2.1)
 
 theorem J_map_le_normalizer_M₆ (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f))
     (hp : ProductHyp h d) {K : Subgroup G} (hK : IsLayerComponent d t K) :
@@ -2623,29 +2445,29 @@ theorem J_map_le_normalizer_nThree (h : Setup G L f t) (d : TrialityD4Data L (2 
     (hlay : h.LayerHyp d) : d.J.map L.subtype ≤ normalizer (nThree d t : Set G) := by
   intro x hx
   have hY : x ∈ normalizer (yamadaY₂ d t : Set G) :=
-    normalizer_P_le_normalizer_of_series (S5_upperCentralSeries_P h d hlay).2.1
+    normalizer_P_le_normalizer_of_series (ProductToolboxAux.P02.main h d hlay).2.1
       (J_map_le_normalizer_P h d hlay hx)
   have hE : x ∈ normalizer (jZeroLayer d : Set G) :=
-    Setup.le_normalizer_jZeroLayer d (J_map_le_centralizer_J₀ d hx)
+    Setup.le_normalizer_jZeroLayer d (Setup.J_map_le_centralizer_J₀ d hx)
   exact mem_normalizer_oTwoPrimeRes (mem_normalizer_inf_D4 hE (mem_normalizer_normalizer hY))
 
 theorem J_map_le_normalizer_nTwo (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f))
     (hp : ProductHyp h d) {K : Subgroup G} (hK : IsLayerComponent d t K) :
     d.J.map L.subtype ≤ normalizer (nTwo d t : Set G) := fun _x hx =>
-  mem_normalizer_sup (J_map_le_normalizer_nThree h d hp.layer hx)
+  conj_sup_mem (J_map_le_normalizer_nThree h d hp.layer hx)
     (J_map_le_normalizer_M₆ h d hp hK hx)
 
 theorem kTwo_le_normalizer_W₃ (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f))
     (hp : ProductHyp h d) {K : Subgroup G} (hK : IsLayerComponent d t K) :
     kTwo d t K ≤ normalizer (yamadaW₃ d t : Set G) :=
-  sup_le ((kThree_le_nThree h d hp hK).trans (nThree_le_normalizer_W₃ h d hp hK))
+  sup_le ((ProductLayerAux.kThree_le_nThree h d hp hK).trans (nThree_le_normalizer_W₃ h d hp hK))
     ((yamadaM₆_le_yamadaP d t).trans (h.yamadaP_le_normalizer_yamadaW₃_PA d hp.layer))
 
 theorem hat_bar_K₂ (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hp : ProductHyp h d)
     {K : Subgroup G} (hK : IsLayerComponent d t K) :
     bar (yamadaW₃ d t) (kTwo d t K) =
       bar (yamadaW₃ d t) (kThree d t K) ⊔ bar (yamadaW₃ d t) (yamadaM₆ d t) :=
-  bar_sup ((kThree_le_nThree h d hp hK).trans (nThree_le_normalizer_W₃ h d hp hK))
+  bar_sup ((ProductLayerAux.kThree_le_nThree h d hp hK).trans (nThree_le_normalizer_W₃ h d hp hK))
     ((yamadaM₆_le_yamadaP d t).trans (h.yamadaP_le_normalizer_yamadaW₃_PA d hp.layer))
 
 theorem hat_bar_K₂' (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hp : ProductHyp h d)
@@ -2676,11 +2498,8 @@ theorem hat_center_K₂' (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hp 
 theorem M₆_inf_centralizer (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f))
     (hp : ProductHyp h d) :
     yamadaM₆ d t ⊓ centralizer ({t} : Set G) = d.M.map L.subtype := by
-  obtain ⟨-, -, -, -, -, hM6, -⟩ := T4_series_free h d hp
+  obtain ⟨-, -, -, -, -, hM6, -⟩ := ProductToolboxAux.P04.main h d hp
   exact hM6
-
-theorem W_map_le_W₃ (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hlay : h.LayerHyp d) :
-    d.W.map L.subtype ≤ yamadaW₃ d t := Setup.W_map_le_yamadaW₃_S4C h d hlay
 
 theorem hat_Mfix (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hp : ProductHyp h d) :
     bar (yamadaW₃ d t) (yamadaM₆ d t) ⊓ centralizer ({hatT h d hp} : Set (Bar (yamadaW₃ d t))) =
@@ -2691,7 +2510,7 @@ theorem hat_Mfix (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hp : Produc
   have hM₀C : d.M.map L.subtype ≤ centralizer ({t} : Set G) := hM₀ ▸ inf_le_right
   have hMN : yamadaM₆ d t ≤ normalizer (yamadaW₃ d t : Set G) :=
     (yamadaM₆_le_yamadaP d t).trans (h.yamadaP_le_normalizer_yamadaW₃_PA d hlay)
-  have htW := t_mem_normalizer_W₃ h d hlay
+  have htW := ProductToolboxAux.P04.t_mem_normalizer_W₃ h d hlay
   apply le_antisymm
   · intro y hy
     obtain ⟨hyM, hyC⟩ := Subgroup.mem_inf.1 hy
@@ -2704,7 +2523,7 @@ theorem hat_Mfix (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hp : Produc
         group
       rw [← e]
       simpa using hmem
-    have hmem := T2_lift h.t_mul_t (W₃_le_M₆ h d hlay) hMN (t_mem_normalizer_M₆ h d hlay) htW
+    have hmem := T2_lift h.t_mul_t (W₃_le_M₆ h d hlay) hMN (ProductToolboxAux.P04.t_mem_normalizer_M₆ h d hlay) htW
       (h1Zero_W₃ h d hp) m hm hcomm
     rw [hM₀] at hmem
     have hM₀N : d.M.map L.subtype ≤ normalizer (yamadaW₃ d t : Set G) := hM₀M.trans hMN
@@ -2729,17 +2548,11 @@ theorem hat_Mfix (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hp : Produc
     rw [e]
     exact one_mem _
 
-theorem leviLong_map_le_nThree (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f))
-    (hp : ProductHyp h d) {K : Subgroup G} (hK : IsLayerComponent d t K) :
-    d.leviLong.map L.subtype ≤ nThree d t := by
-  obtain ⟨-, ⟨-, hLv, -⟩, -⟩ := A3_structure h d hp hK
-  exact hLv
-
 theorem proj_mem_centralizer_t (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f))
     (hp : ProductHyp h d) {x : normalizer (yamadaW₃ d t : Set G)} (hx : (x : G) * t = t * x) :
     proj (yamadaW₃ d t) x ∈ centralizer ({hatT h d hp} : Set (Bar (yamadaW₃ d t))) := by
   rw [mem_centralizer_singleton_iff]
-  refine (commutator_mem_iff_proj (N := yamadaW₃ d t) (t_mem_normalizer_W₃ h d hp.layer) x.2).2 ?_
+  refine (commutator_mem_iff_proj (N := yamadaW₃ d t) (ProductToolboxAux.P04.t_mem_normalizer_W₃ h d hp.layer) x.2).2 ?_
   have e : t * (x : G) * t⁻¹ * (x : G)⁻¹ = 1 := by
     rw [← hx]; group
   rw [e]
@@ -2751,7 +2564,7 @@ theorem hat_L0_M (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hp : Produc
       normalizer ((bar (yamadaW₃ d t) (yamadaM₆ d t) : Subgroup _) : Set _) := by
   obtain ⟨-, ⟨-, -, hN3M, -⟩, -⟩ := A3_structure h d hp hK
   exact bar_le_normalizer_bar (W₃_le_M₆ h d hp.layer)
-    (sup_le ((leviLong_map_le_nThree h d hp hK).trans hN3M)
+    (sup_le ((ProductLayerAux.leviLong_map_le_nThree h d hp hK).trans hN3M)
       (J_map_le_normalizer_M₆ h d hp hK))
 
 theorem hat_L0_t (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hp : ProductHyp h d) :
@@ -2760,7 +2573,7 @@ theorem hat_L0_t (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hp : Produc
   intro y hy
   obtain ⟨x, hx, rfl⟩ := mem_bar_iff_exists.1 hy
   have hxL : (x : G) ∈ L := (sup_le (map_subtype_le _) (map_subtype_le _) : _ ≤ L) hx
-  exact proj_mem_centralizer_t h d hp (mem_centralizer_singleton_iff.1 (L_le_centralizer_t h hxL))
+  exact proj_mem_centralizer_t h d hp (mem_centralizer_singleton_iff.1 (Setup.L_le_centralizer h hxL))
 
 theorem hat_L0_Z (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hp : ProductHyp h d)
     {K : Subgroup G} (hK : IsLayerComponent d t K) :
@@ -2770,14 +2583,14 @@ theorem hat_L0_Z (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hp : Produc
           ((bar (yamadaW₃ d t) (kThree d t K))ᵍ[hatT h d hp]) : Subgroup _) : Set _) := by
   have hSL : IsSimpleGroup SL(2, d.Γ₀) := isSimpleGroup_SL d hp.two_le
   have hlay := hp.layer
-  have htW := t_mem_normalizer_W₃ h d hlay
+  have htW := ProductToolboxAux.P04.t_mem_normalizer_W₃ h d hlay
   have hK₂W := kTwo_le_normalizer_W₃ h d hp hK
   have hK₂'W : (kTwo d t K)ᵍ[t] ≤ normalizer (yamadaW₃ d t : Set G) :=
     map_conj_le_normalizer (inv_mem htW) hK₂W
   obtain ⟨hN2eq, -, hcomm, hiso, -⟩ := (B1_proof h d hp hK).1
   have hMK : yamadaM₆ d t ≤ kTwo d t K := le_sup_right
   have hMt : (yamadaM₆ d t)ᵍ[t] = yamadaM₆ d t :=
-    conjT_eq_self_of_mem_normalizer (t_mem_normalizer_M₆ h d hlay)
+    conjT_eq_self_of_mem_normalizer (ProductToolboxAux.P04.t_mem_normalizer_M₆ h d hlay)
   have hcenT : ∀ x : SL(2, d.Γ₀), (∀ y, x * y = y * x) → x = 1 := fun x hx =>
     center_SL_trivial x hx
   obtain ⟨-, -, hK₂n, -, -⟩ := prod_facts hMK hN2eq hcomm hMt
@@ -2814,7 +2627,7 @@ theorem hat_L0_Z (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hp : Produc
     have := mem_normalizer_sup_center hhat
     rwa [hat_center_K₂ h d hp hK, hat_center_K₂' h d hp hK] at this
   have hLN : d.leviLong.map L.subtype ≤ normalizer (yamadaW₃ d t : Set G) :=
-    (leviLong_map_le_nThree h d hp hK).trans (nThree_le_normalizer_W₃ h d hp hK)
+    (ProductLayerAux.leviLong_map_le_nThree h d hp hK).trans (nThree_le_normalizer_W₃ h d hp hK)
   have hJN : d.J.map L.subtype ≤ normalizer (yamadaW₃ d t : Set G) :=
     J_map_le_normalizer_W₃ h d hlay
   rw [bar_sup hLN hJN]
@@ -2823,13 +2636,13 @@ theorem hat_L0_Z (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hp : Produc
     obtain ⟨x, hx, rfl⟩ := mem_bar_iff_exists.1 hy
     have hxL : (x : G) ∈ L := (map_subtype_le _ : d.leviLong.map L.subtype ≤ L) hx
     have hxN₂ : (x : G) ∈ nTwo d t :=
-      ((leviLong_map_le_nThree h d hp hK).trans le_sup_left) hx
-    exact key x x.2 (mem_centralizer_singleton_iff.1 (L_le_centralizer_t h hxL))
+      ((ProductLayerAux.leviLong_map_le_nThree h d hp hK).trans le_sup_left) hx
+    exact key x x.2 (mem_centralizer_singleton_iff.1 (Setup.L_le_centralizer h hxL))
       (Or.inl (mem_normalizer_iff_map_conj_eq.1 (hK₂n hxN₂)))
   · intro y hy
     obtain ⟨x, hx, rfl⟩ := mem_bar_iff_exists.1 hy
     have hxL : (x : G) ∈ L := (map_subtype_le _ : d.J.map L.subtype ≤ L) hx
-    exact key x x.2 (mem_centralizer_singleton_iff.1 (L_le_centralizer_t h hxL))
+    exact key x x.2 (mem_centralizer_singleton_iff.1 (Setup.L_le_centralizer h hxL))
       (perm_abstract hcenT hiso hMK hN2eq hcomm hMt
         (J_map_le_normalizer_nTwo h d hp hK hx) (J_map_le_normalizer_M₆ h d hp hK hx))
 
@@ -2877,12 +2690,12 @@ theorem hat_irr (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hp : Product
     intro x hx
     have hxM : (x : G) ∈ d.M.map L.subtype := ⟨x, d.F_le_M (d.W_le_F hx), rfl⟩
     refine (hmemT x).2 ⟨hxM, ?_⟩
-    have hxW : (x : G) ∈ yamadaW₃ d t := W_map_le_W₃ h d hlay ⟨x, hx, rfl⟩
+    have hxW : (x : G) ∈ yamadaW₃ d t := Setup.W_map_le_yamadaW₃_S4C h d hlay ⟨x, hx, rfl⟩
     have : θ ⟨x, hxM⟩ = 1 := proj_eq_one_iff.2 hxW
     rw [this]
     exact one_mem _
   have hLJ : d.leviLong.map L.subtype ⊔ d.J.map L.subtype ≤ normalizer (yamadaW₃ d t : Set G) :=
-    sup_le ((leviLong_map_le_nThree h d hp hK).trans (nThree_le_normalizer_W₃ h d hp hK))
+    sup_le ((ProductLayerAux.leviLong_map_le_nThree h d hp hK).trans (nThree_le_normalizer_W₃ h d hp hK))
       (J_map_le_normalizer_W₃ h d hlay)
   have hconj : ∀ g : L, (g : G) ∈ d.leviLong.map L.subtype ⊔ d.J.map L.subtype →
       g ∈ normalizer (d.M : Set L) → ∀ x ∈ T, g * x * g⁻¹ ∈ T := by
@@ -2908,10 +2721,10 @@ theorem hat_irr (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hp : Product
     exact (mem_normalizer_iff.1 hĝ _).1 hθx
   have hKT : d.leviLong ≤ normalizer (T : Set L) := fun g hg =>
     mem_normalizer_fintype fun x hx =>
-      hconj g (mem_sup_left ⟨g, hg, rfl⟩) (d.leviLong_le_normalizer_M hg) x hx
+      hconj g (Subgroup.mem_sup_left ⟨g, hg, rfl⟩) (d.leviLong_le_normalizer_M hg) x hx
   have hJT : d.J ≤ normalizer (T : Set L) := fun g hg =>
     mem_normalizer_fintype fun x hx =>
-      hconj g (mem_sup_right ⟨g, hg, rfl⟩) (d.J_le_normalizer_M hg) x hx
+      hconj g (Subgroup.mem_sup_right ⟨g, hg, rfl⟩) (d.J_le_normalizer_M hg) x hx
   rcases d.leviLong_J_irreducible_M_mod_W hWT hTM hKT hJT with hT | hT
   · left
     rw [eq_bot_iff]
@@ -2931,7 +2744,7 @@ theorem hat_irr (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hp : Product
     rw [hT] at hx'T
     rw [Subgroup.mem_bot, proj_eq_one_iff]
     rw [← hxx]
-    exact W_map_le_W₃ h d hlay ⟨x', hx'T, rfl⟩
+    exact Setup.W_map_le_yamadaW₃_S4C h d hlay ⟨x', hx'T, rfl⟩
   · right
     apply le_antisymm hS
     rw [hMfix]
@@ -2956,7 +2769,7 @@ variable {X : Type*} [Group X] {q : ℕ} (d : TrialityD4Data X q)
 theorem leviLong_le_commutator (hq : 4 ≤ Nat.card d.Γ₀) :
     d.leviLong ≤ ⁅d.leviLong, d.leviLong⁆ := by
   have hperf : Group.IsPerfect SL(2, d.Γ₀) :=
-    CFSG.LinearGroups.special_linear_dimension_two_perfect (exists_finset_card_four hq)
+    CFSG.LinearGroups.special_linear_dimension_two_perfect (exists_finset_card_four_of_le hq)
   have : Group.IsPerfect ↥d.leviLong :=
     Group.IsPerfect.ofSurjective (f := d.leviLongEquiv.symm.toMonoidHom)
       d.leviLongEquiv.symm.surjective
@@ -3034,8 +2847,8 @@ theorem core_abstract {G : Type*} [Group G] [Finite G] {K M R : Subgroup G} {T :
   have hXM : K ⊔ M ≤ normalizer (M : Set G) := sup_le hKM le_normalizer
   have hCX : R ⊔ M ≤ K ⊔ M := sup_le hR le_sup_right
   have hCn : K ⊔ M ≤ normalizer ((R ⊔ M : Subgroup G) : Set G) := by
-    refine sup_le (fun k hk => mem_normalizer_sup (hRK hk) (hKM hk)) ?_
-    exact fun m hm => le_normalizer (mem_sup_right hm)
+    refine sup_le (fun k hk => conj_sup_mem (hRK hk) (hKM hk)) ?_
+    exact fun m hm => le_normalizer (Subgroup.mem_sup_right hm)
   rcases eq_or_eq_of_quotient_simple hiso le_sup_right hCX hCn with hC | hC
   · exact le_sup_left.trans hC.le
   · exfalso
@@ -3070,7 +2883,7 @@ theorem not_isPGroup_SL (d : TrialityD4Data L (2 ^ f)) (hf : 2 ≤ f) :
   have : Finite SL(2, d.Γ₀) := inferInstance
   have : Group.IsPerfect SL(2, d.Γ₀) :=
     CFSG.LinearGroups.special_linear_dimension_two_perfect
-      (exists_finset_card_four (four_le_card_Γ₀ d hf))
+      (exists_finset_card_four_of_le (four_le_card_Γ₀ d hf))
   exact Group.IsPerfect.not_isNilpotent SL(2, d.Γ₀) h.isNilpotent
 
 end Core
@@ -3088,7 +2901,7 @@ theorem lvM_le_nTwo (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hp : Pro
     {K : Subgroup G} (hK : IsLayerComponent d t K) : lvM d ≤ nTwo d t := by
   show (d.leviLong ⊔ d.M).map L.subtype ≤ nThree d t ⊔ yamadaM₆ d t
   rw [Subgroup.map_sup]
-  exact sup_le_sup (leviLong_map_le_nThree h d hp hK) (M_map_le_M₆ h d hp)
+  exact sup_le_sup (ProductLayerAux.leviLong_map_le_nThree h d hp hK) (M_map_le_M₆ h d hp)
 
 theorem lvM_le_normalizer_W₃ (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f))
     (hp : ProductHyp h d) {K : Subgroup G} (hK : IsLayerComponent d t K) :
@@ -3117,9 +2930,9 @@ theorem hat_Lv_N (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hp : Produc
     bar (yamadaW₃ d t) (lvM d) ≤ (bar (yamadaW₃ d t) (kThree d t K) ⊔
       (bar (yamadaW₃ d t) (kThree d t K))ᵍ[hatT h d hp]) ⊔ bar (yamadaW₃ d t) (yamadaM₆ d t) := by
   have hKW : kThree d t K ≤ normalizer (yamadaW₃ d t : Set G) :=
-    (kThree_le_nThree h d hp hK).trans (nThree_le_normalizer_W₃ h d hp hK)
+    (ProductLayerAux.kThree_le_nThree h d hp hK).trans (nThree_le_normalizer_W₃ h d hp hK)
   have hK'W : (kThree d t K)ᵍ[t] ≤ normalizer (yamadaW₃ d t : Set G) :=
-    (kThree'_le_nThree h d hp hK).trans (nThree_le_normalizer_W₃ h d hp hK)
+    (ProductLayerAux.kThree_conj_le_nThree h d hp hK).trans (nThree_le_normalizer_W₃ h d hp hK)
   have hMW : yamadaM₆ d t ≤ normalizer (yamadaW₃ d t : Set G) :=
     (yamadaM₆_le_yamadaP d t).trans (h.yamadaP_le_normalizer_yamadaW₃_PA d hp.layer)
   obtain ⟨⟨-, -, -, -, hN3, -⟩, -⟩ := A3_structure h d hp hK
@@ -3136,12 +2949,12 @@ theorem hat_Lv_t (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hp : Produc
   intro y hy
   obtain ⟨x, hx, rfl⟩ := mem_bar_iff_exists.1 hy
   have hxL : (x : G) ∈ L := (Subgroup.map_subtype_le _ : lvM d ≤ L) hx
-  exact proj_mem_centralizer_t h d hp (mem_centralizer_singleton_iff.1 (L_le_centralizer_t h hxL))
+  exact proj_mem_centralizer_t h d hp (mem_centralizer_singleton_iff.1 (Setup.L_le_centralizer h hxL))
 
 theorem hat_Lv_v (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) :
     hatV h d ∈ bar (yamadaW₃ d t) (lvM d) :=
   proj_mem_bar (x := ⟨vG d, h.v_mem_normalizer_yamadaW₃ d⟩)
-    ⟨d.v, mem_sup_left d.v_mem_leviLong, rfl⟩
+    ⟨d.v, Subgroup.mem_sup_left d.v_mem_leviLong, rfl⟩
 
 theorem hat_Lv_Qs (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hp : ProductHyp h d)
     {K : Subgroup G} (hK : IsLayerComponent d t K) :
@@ -3150,10 +2963,10 @@ theorem hat_Lv_Qs (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hp : Produ
   intro y hy
   obtain ⟨x, hx, rfl⟩ := mem_bar_iff_exists.1 hy
   obtain ⟨-, ⟨hXQ, -, hQcomm, -⟩, -⟩ := A2_sylow h d hp hK
-  have htW := t_mem_normalizer_W₃ h d hp.layer
+  have htW := ProductToolboxAux.P04.t_mem_normalizer_W₃ h d hp.layer
   have hxt : t⁻¹ * (x : G) * t ∈ prodX d t := by
-    rw [hXQ]; exact mem_sup_right (conj_mem_map_conj_inv t hx)
-  have hxX : (x : G) ∈ prodX d t := by rw [hXQ]; exact mem_sup_left hx
+    rw [hXQ]; exact Subgroup.mem_sup_right (conj_mem_map_conj_inv t hx)
+  have hxX : (x : G) ∈ prodX d t := by rw [hXQ]; exact Subgroup.mem_sup_left hx
   have hc : (x : G) * (t⁻¹ * x * t) = (t⁻¹ * x * t) * x :=
     (mem_centralizer_iff.1 (commutator_eq_bot_iff_le_centralizer.1 hQcomm hx) _
       (conj_mem_map_conj_inv t hx)).symm
@@ -3162,7 +2975,7 @@ theorem hat_Lv_Qs (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hp : Produ
       ((inf_le_left : prodX d t ≤ yamadaD₅ d t) hxt), ?_⟩
     rw [mem_centralizer_singleton_iff]
     exact mul_conj_commute h.t_mul_t hc
-  obtain ⟨-, -, -, -, hDfix, -⟩ := T4_series_free h d hp
+  obtain ⟨-, -, -, -, hDfix, -⟩ := ProductToolboxAux.P04.main h d hp
   rw [hDfix] at hD
   have hmem : (x : G) * (t⁻¹ * x * t) ∈ lvM d := D_map_le_lvM d hD
   have hN : (x : G) * (t⁻¹ * (x : G) * t) ∈ normalizer (yamadaW₃ d t : Set G) :=
@@ -3192,7 +3005,7 @@ theorem hat_Lv_perf (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hp : Pro
   have h2 : lvM d ≤ ⁅lvM d, lvM d⁆ ⊔ yamadaW₃ d t := by
     refine (Subgroup.map_mono h1).trans ?_
     rw [Subgroup.map_sup, Subgroup.map_commutator]
-    exact sup_le_sup_left (W_map_le_W₃ h d hp.layer) _
+    exact sup_le_sup_left (Setup.W_map_le_yamadaW₃_S4C h d hp.layer) _
   have hCN : ⁅lvM d, lvM d⁆ ≤ normalizer (yamadaW₃ d t : Set G) :=
     (commutator_mono hLN hLN).trans (Subgroup.commutator_le_self _)
   have h4 := bar_mono (A := yamadaW₃ d t) h2
@@ -3207,13 +3020,13 @@ theorem hat_core (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hp : Produc
   intro R hR hR2 hRn
   have hSL : IsSimpleGroup SL(2, d.Γ₀) := isSimpleGroup_SL d hp.two_le
   have hKW : kThree d t K ≤ normalizer (yamadaW₃ d t : Set G) :=
-    (kThree_le_nThree h d hp hK).trans (nThree_le_normalizer_W₃ h d hp hK)
+    (ProductLayerAux.kThree_le_nThree h d hp hK).trans (nThree_le_normalizer_W₃ h d hp hK)
   have hK₂W := kTwo_le_normalizer_W₃ h d hp hK
   obtain ⟨-, ⟨-, -, hN3M, -⟩, -⟩ := A3_structure h d hp hK
   have hiso : IsQuotientIso (kThree d t K ⊔ yamadaM₆ d t) (yamadaM₆ d t) SL(2, d.Γ₀) :=
     (B1_proof h d hp hK).1.2.2.2.1
   have hKM : kThree d t K ≤ normalizer (yamadaM₆ d t : Set G) :=
-    (kThree_le_nThree h d hp hK).trans hN3M
+    (ProductLayerAux.kThree_le_nThree h d hp hK).trans hN3M
   have hW₃K : yamadaW₃ d t ≤ kTwo d t K := (W₃_le_M₆ h d hp.layer).trans le_sup_right
   have hRK2 : lift R ≤ kThree d t K ⊔ yamadaM₆ d t := by
     have h1 : lift R ≤ lift (bar (yamadaW₃ d t) (kTwo d t K)) :=
@@ -3278,19 +3091,19 @@ variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {f : ℕ} {t : G}
 theorem kFour_le_normalizer_W₃ (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f))
     (hp : ProductHyp h d) {K : Subgroup G} (hK : IsLayerComponent d t K) :
     kFour d t K ≤ normalizer (yamadaW₃ d t : Set G) :=
-  sup_le ((comm_le_self _).trans (kTwo_le_normalizer_W₃ h d hp hK))
-    ((kThree_le_nThree h d hp hK).trans (nThree_le_normalizer_W₃ h d hp hK))
+  sup_le ((Subgroup.commutator_le_self _).trans (kTwo_le_normalizer_W₃ h d hp hK))
+    ((ProductLayerAux.kThree_le_nThree h d hp hK).trans (nThree_le_normalizer_W₃ h d hp hK))
 
 theorem W₃_le_kFour (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hp : ProductHyp h d)
     (K : Subgroup G) : yamadaW₃ d t ≤ kFour d t K := by
-  calc yamadaW₃ d t = ⁅yamadaM₆ d t, yamadaM₆ d t⁆ := (S5_commutator_M₆ h d hp.layer).symm
+  calc yamadaW₃ d t = ⁅yamadaM₆ d t, yamadaM₆ d t⁆ := (ProductToolboxAux.P03.commutator h d hp.layer).symm
     _ ≤ ⁅kTwo d t K, kTwo d t K⁆ := commutator_mono le_sup_right le_sup_right
     _ ≤ kFour d t K := le_sup_left
 
 theorem W₃_le_kFour' (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hp : ProductHyp h d)
     (K : Subgroup G) : yamadaW₃ d t ≤ (kFour d t K)ᵍ[t] := by
   have := Subgroup.map_mono (f := (MulAut.conj t⁻¹).toMonoidHom) (W₃_le_kFour h d hp K)
-  rwa [conjT_eq_self_of_mem_normalizer (t_mem_normalizer_W₃ h d hp.layer)] at this
+  rwa [conjT_eq_self_of_mem_normalizer (ProductToolboxAux.P04.t_mem_normalizer_W₃ h d hp.layer)] at this
 
 theorem W₃_le_nTwo (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hp : ProductHyp h d) :
     yamadaW₃ d t ≤ nTwo d t := (W₃_le_M₆ h d hp.layer).trans le_sup_right
@@ -3300,9 +3113,9 @@ theorem hat_bar_nTwo (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hp : Pr
     bar (yamadaW₃ d t) (nTwo d t) = (bar (yamadaW₃ d t) (kThree d t K) ⊔
       (bar (yamadaW₃ d t) (kThree d t K))ᵍ[hatT h d hp]) ⊔ bar (yamadaW₃ d t) (yamadaM₆ d t) := by
   have hKW : kThree d t K ≤ normalizer (yamadaW₃ d t : Set G) :=
-    (kThree_le_nThree h d hp hK).trans (nThree_le_normalizer_W₃ h d hp hK)
+    (ProductLayerAux.kThree_le_nThree h d hp hK).trans (nThree_le_normalizer_W₃ h d hp hK)
   have hK'W : (kThree d t K)ᵍ[t] ≤ normalizer (yamadaW₃ d t : Set G) :=
-    (kThree'_le_nThree h d hp hK).trans (nThree_le_normalizer_W₃ h d hp hK)
+    (ProductLayerAux.kThree_conj_le_nThree h d hp hK).trans (nThree_le_normalizer_W₃ h d hp hK)
   have hMW : yamadaM₆ d t ≤ normalizer (yamadaW₃ d t : Set G) :=
     (yamadaM₆_le_yamadaP d t).trans (h.yamadaP_le_normalizer_yamadaW₃_PA d hp.layer)
   obtain ⟨⟨-, -, -, -, hN3, -⟩, -⟩ := A3_structure h d hp hK
@@ -3317,9 +3130,9 @@ theorem hat_bar_kFour (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hp : P
       (bar (yamadaW₃ d t) (yamadaM₆ d t)) := by
   have hK₂W := kTwo_le_normalizer_W₃ h d hp hK
   have hKW : kThree d t K ≤ normalizer (yamadaW₃ d t : Set G) :=
-    (kThree_le_nThree h d hp hK).trans (nThree_le_normalizer_W₃ h d hp hK)
+    (ProductLayerAux.kThree_le_nThree h d hp hK).trans (nThree_le_normalizer_W₃ h d hp hK)
   have hCN : ⁅kTwo d t K, kTwo d t K⁆ ≤ normalizer (yamadaW₃ d t : Set G) :=
-    (comm_le_self _).trans hK₂W
+    (Subgroup.commutator_le_self _).trans hK₂W
   show bar (yamadaW₃ d t) (⁅kTwo d t K, kTwo d t K⁆ ⊔ kThree d t K) = _
   rw [bar_sup hCN hKW, bar_commutator hK₂W hK₂W, hat_bar_K₂ h d hp hK]
   exact (hatData_of h d hp hK).K₄_eq.1
@@ -3343,7 +3156,7 @@ theorem card_hat_M₆ (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hp : P
   have hMN : yamadaM₆ d t ≤ normalizer (yamadaW₃ d t : Set G) :=
     (yamadaM₆_le_yamadaP d t).trans (h.yamadaP_le_normalizer_yamadaW₃_PA d hp.layer)
   have h1 := card_bar_mul (W₃_le_M₆ h d hp.layer) hMN
-  obtain ⟨-, -, -, -, -, -, -, -, hM, -⟩ := T4_series_free h d hp
+  obtain ⟨-, -, -, -, -, -, -, -, hM, -⟩ := ProductToolboxAux.P04.main h d hp
   rw [h.card_yamadaW₃ d hp.layer, hM] at h1
   have hpos : 0 < (2 ^ f) ^ 10 := by positivity
   have : Nat.card ↥(bar (yamadaW₃ d t) (yamadaM₆ d t)) * (2 ^ f) ^ 10 =
@@ -3398,7 +3211,7 @@ theorem relIndex_zKTwoT (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hp :
 theorem C2_two_a (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hp : ProductHyp h d)
     {K : Subgroup G} (hK : IsLayerComponent d t K) :
     nTwo d t = kFour d t K ⊔ (kFour d t K)ᵍ[t] := by
-  have htW := t_mem_normalizer_W₃ h d hp.layer
+  have htW := ProductToolboxAux.P04.t_mem_normalizer_W₃ h d hp.layer
   have hkN := kFour_le_normalizer_W₃ h d hp hK
   have hkN' : (kFour d t K)ᵍ[t] ≤ normalizer (yamadaW₃ d t : Set G) :=
     map_conj_le_normalizer (inv_mem htW) hkN
@@ -3419,11 +3232,11 @@ theorem C2_two_b (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hp : Produc
 theorem C2_two_c (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hp : ProductHyp h d)
     {K : Subgroup G} (hK : IsLayerComponent d t K) :
     ⁅kFour d t K, (kFour d t K)ᵍ[t]⁆ ≤ yamadaW₃ d t := by
-  have htW := t_mem_normalizer_W₃ h d hp.layer
+  have htW := ProductToolboxAux.P04.t_mem_normalizer_W₃ h d hp.layer
   have hkN := kFour_le_normalizer_W₃ h d hp hK
   have hkN' : (kFour d t K)ᵍ[t] ≤ normalizer (yamadaW₃ d t : Set G) :=
     map_conj_le_normalizer (inv_mem htW) hkN
-  refine le_of_bar_eq_bot ((commutator_mono hkN hkN').trans (comm_le_self _)) ?_
+  refine le_of_bar_eq_bot ((commutator_mono hkN hkN').trans (Subgroup.commutator_le_self _)) ?_
   rw [bar_commutator hkN hkN', bar_conjT h d hp hkN, hat_bar_kFour h d hp hK]
   exact (hatData_of h d hp hK).prod_decomp.2.2
 
@@ -3432,7 +3245,7 @@ theorem C2_two_d (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hp : Produc
     kFour d t K = kThree d t K ⊔ zKTwoT d t K := by
   have hkN := kFour_le_normalizer_W₃ h d hp hK
   have hKW : kThree d t K ≤ normalizer (yamadaW₃ d t : Set G) :=
-    (kThree_le_nThree h d hp hK).trans (nThree_le_normalizer_W₃ h d hp hK)
+    (ProductLayerAux.kThree_le_nThree h d hp hK).trans (nThree_le_normalizer_W₃ h d hp hK)
   have hZ : zKTwoT d t K ≤ normalizer (yamadaW₃ d t : Set G) := by
     rw [zKTwoT_eq h d hp hK]; exact lift_le_normalizer _
   have hWZ : yamadaW₃ d t ≤ zKTwoT d t K := by
@@ -3442,18 +3255,18 @@ theorem C2_two_d (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hp : Produc
 
 theorem lvM_inf_W₃ (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hp : ProductHyp h d) :
     lvM d ⊓ yamadaW₃ d t = d.W.map L.subtype := by
-  obtain ⟨-, -, hW3, -⟩ := T4_series_free h d hp
+  obtain ⟨-, -, hW3, -⟩ := ProductToolboxAux.P04.main h d hp
   apply le_antisymm
   · intro z hz
     obtain ⟨hzl, hzW⟩ := Subgroup.mem_inf.1 hz
     have hzL : z ∈ L := (Subgroup.map_subtype_le _ : lvM d ≤ L) hzl
     rw [← hW3]
     exact Subgroup.mem_inf.2 ⟨hzW, mem_centralizer_singleton_iff.2
-      (mem_centralizer_singleton_iff.1 (L_le_centralizer_t h hzL))⟩
+      (mem_centralizer_singleton_iff.1 (Setup.L_le_centralizer h hzL))⟩
   · intro z hz
-    refine Subgroup.mem_inf.2 ⟨?_, W_map_le_W₃ h d hp.layer hz⟩
+    refine Subgroup.mem_inf.2 ⟨?_, Setup.W_map_le_yamadaW₃_S4C h d hp.layer hz⟩
     obtain ⟨w, hw, rfl⟩ := hz
-    exact ⟨w, mem_sup_right (d.F_le_M (d.W_le_F hw)), rfl⟩
+    exact ⟨w, Subgroup.mem_sup_right (d.F_le_M (d.W_le_F hw)), rfl⟩
 
 omit [Finite G] in
 theorem W_map_le_lvM (d : TrialityD4Data L (2 ^ f)) : d.W.map L.subtype ≤ lvM d :=
@@ -3492,10 +3305,10 @@ theorem C2_fixed (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hp : Produc
     have hw : (ℓ : G)⁻¹ * x ∈ yamadaW₃ d t := proj_eq_proj_iff.1 hℓx
     have hℓL : (ℓ : G) ∈ L := (Subgroup.map_subtype_le _ : lvM d ≤ L) hℓ
     have hwC : (ℓ : G)⁻¹ * x ∈ centralizer ({t} : Set G) :=
-      mul_mem (inv_mem (L_le_centralizer_t h hℓL)) hxC
+      mul_mem (inv_mem (Setup.L_le_centralizer h hℓL)) hxC
     have hwW : (ℓ : G)⁻¹ * x ∈ lvM d := by
       have : (ℓ : G)⁻¹ * x ∈ d.W.map L.subtype := by
-        obtain ⟨-, -, hW3, -⟩ := T4_series_free h d hp
+        obtain ⟨-, -, hW3, -⟩ := ProductToolboxAux.P04.main h d hp
         rw [← hW3]
         exact Subgroup.mem_inf.2 ⟨hw, hwC⟩
       exact W_map_le_lvM d this
@@ -3503,7 +3316,7 @@ theorem C2_fixed (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hp : Produc
     rw [e]
     exact mul_mem hℓ hwW
   · exact le_inf (lvM_le_nTwo h d hp hK) (fun x hx =>
-      L_le_centralizer_t h ((Subgroup.map_subtype_le _ : lvM d ≤ L) hx))
+      Setup.L_le_centralizer h ((Subgroup.map_subtype_le _ : lvM d ≤ L) hx))
 
 theorem C2_fixedMod (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hp : ProductHyp h d)
     {K : Subgroup G} (hK : IsLayerComponent d t K) :
@@ -3511,7 +3324,7 @@ theorem C2_fixedMod (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hp : Pro
   have hD := hatData_of h d hp hK
   have hfix := hD.fixed_eq.1
   rw [← hat_bar_nTwo h d hp hK] at hfix
-  have htW := t_mem_normalizer_W₃ h d hp.layer
+  have htW := ProductToolboxAux.P04.t_mem_normalizer_W₃ h d hp.layer
   have hfix' : bar (yamadaW₃ d t) (nTwo d t) ⊓
       centralizer ({proj (yamadaW₃ d t) ⟨t, htW⟩} : Set (Bar (yamadaW₃ d t))) =
       bar (yamadaW₃ d t) (lvM d) := hfix
@@ -3530,7 +3343,7 @@ theorem C2_two_h (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hp : Produc
 theorem map_conj_lift (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hp : ProductHyp h d)
     (Y : Subgroup (Bar (yamadaW₃ d t))) :
     (lift Y : Subgroup G)ᵍ[t] = lift (Yᵍ[hatT h d hp]) := by
-  have htW := t_mem_normalizer_W₃ h d hp.layer
+  have htW := ProductToolboxAux.P04.t_mem_normalizer_W₃ h d hp.layer
   have hN : (lift Y : Subgroup G) ≤ normalizer (yamadaW₃ d t : Set G) := lift_le_normalizer Y
   have h1 : bar (yamadaW₃ d t) ((lift Y : Subgroup G)ᵍ[t]) = Yᵍ[hatT h d hp] := by
     rw [bar_conjT h d hp hN, bar_lift]
@@ -3626,36 +3439,6 @@ end ProductN2Aux
 section Statements
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {f : ℕ} {t : G}
-
-theorem B1_decomposition (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hp : ProductHyp h d)
-    {K : Subgroup G} (hK : IsLayerComponent d t K) :
-    (nTwo d t = kTwo d t K ⊔ (kTwo d t K)ᵍ[t] ∧ kTwo d t K ⊓ (kTwo d t K)ᵍ[t] = yamadaM₆ d t ∧
-      ⁅kTwo d t K, (kTwo d t K)ᵍ[t]⁆ ≤ yamadaM₆ d t ∧
-      IsQuotientIso (kTwo d t K) (yamadaM₆ d t) (SL(2, d.Γ₀)) ∧
-      SectionIso (kTwo d t K) (yamadaM₆ d t) (kThree d t K) (eOne d t K)) ∧
-    (yamadaP d t ⊓ centralizer ((yamadaY₂ d t : Subgroup G) : Set G) = yamadaM₆ d t ∧
-      ((yamadaM₆ d t).subgroupOf (yamadaP d t)).Characteristic ∧
-      normalizer ((yamadaP d t : Subgroup G) : Set G) ≤
-        normalizer ((yamadaM₆ d t : Subgroup G) : Set G)) :=
-  ProductN2Aux.B1_proof h d hp hK
-
-theorem C2_decomposition (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hp : ProductHyp h d)
-    {K : Subgroup G} (hK : IsLayerComponent d t K) :
-    (yamadaM₆ d t = zKTwo d t K ⊔ zKTwoT d t K ∧ zKTwo d t K ⊓ zKTwoT d t K = yamadaW₃ d t ∧
-      (yamadaW₃ d t).relIndex (zKTwo d t K) = (2 ^ f) ^ 6 ∧
-      (yamadaW₃ d t).relIndex (zKTwoT d t K) = (2 ^ f) ^ 6) ∧
-    (nTwo d t = kFour d t K ⊔ (kFour d t K)ᵍ[t] ∧
-      kFour d t K ⊓ (kFour d t K)ᵍ[t] = yamadaW₃ d t ∧
-      ⁅kFour d t K, (kFour d t K)ᵍ[t]⁆ ≤ yamadaW₃ d t ∧
-      kFour d t K = kThree d t K ⊔ zKTwoT d t K ∧
-      SectionIso (kFour d t K) (yamadaW₃ d t) (lvM d) (d.W.map L.subtype) ∧
-      nTwo d t ⊓ centralizer ({t} : Set G) = lvM d ∧
-      nTwo d t ⊓ centralizerMod (yamadaW₃ d t) (zpowers t) = lvM d ⊔ yamadaW₃ d t ∧
-      kFour d t K ≤ ⁅kFour d t K, kFour d t K⁆ ⊔ yamadaW₃ d t) ∧
-    (yamadaW₃ d t ≤ kFour d t K ∧ kFour d t K = kThree d t K ⊔ pCoreOf 2 (kFour d t K) ∧
-      yamadaM₆ d t = pCoreOf 2 (kFour d t K) ⊔ pCoreOf 2 ((kFour d t K)ᵍ[t]) ∧
-      pCoreOf 2 (kFour d t K) = zKTwoT d t K) :=
-  ProductN2Aux.C2_proof h d hp hK
 
 end Statements
 

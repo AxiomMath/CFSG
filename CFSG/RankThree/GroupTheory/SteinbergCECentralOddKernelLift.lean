@@ -4,6 +4,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
 import CFSG.LocalAnalysis.GorensteinLyons.SteinbergBXCentralLift
 public import Mathlib.LinearAlgebra.BilinearMap
 import CFSG.Assembly.RankThreeEvenDefs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -14,26 +17,14 @@ open scoped commutatorElement IsMulCommutative
 
 variable {Y S : Type*} [Group Y] [Group S]
 
-theorem commutatorElement_mul_center_left {u v z : Y} (hz : z ∈ Subgroup.center Y) :
-    ⁅u * z, v⁆ = ⁅u, v⁆ := by
-  have hzv : ⁅z, v⁆ = 1 := by
-    rw [commutatorElement_eq_one_iff_mul_comm]
-    exact (Subgroup.mem_center_iff.mp hz v).symm
-  rw [CFSG.LocalAnalysis.GorensteinLyons.commutatorElement_mul_left_of_mem_center
-    (hzv ▸ Subgroup.one_mem _), hzv, one_mul]
-
-theorem commutatorElement_mul_center_right {u v z : Y} (hz : z ∈ Subgroup.center Y) :
-    ⁅u, v * z⁆ = ⁅u, v⁆ := by
-  rw [← commutatorElement_inv, commutatorElement_mul_center_left hz, commutatorElement_inv]
-
 theorem commutatorElement_eq_of_map_eq {π : Y →* S} (hZ : π.ker ≤ Subgroup.center Y)
     {u u' v v' : Y} (hu : π u = π u') (hv : π v = π v') : ⁅u, v⁆ = ⁅u', v'⁆ := by
   have hu' : u⁻¹ * u' ∈ π.ker := by rw [MonoidHom.mem_ker, map_mul, map_inv, hu, inv_mul_cancel]
   have hv' : v⁻¹ * v' ∈ π.ker := by rw [MonoidHom.mem_ker, map_mul, map_inv, hv, inv_mul_cancel]
   have h1 : u' = u * (u⁻¹ * u') := by group
   have h2 : v' = v * (v⁻¹ * v') := by group
-  rw [h1, h2, commutatorElement_mul_center_left (hZ hu'),
-    commutatorElement_mul_center_right (hZ hv')]
+  rw [h1, h2, StandardType.TwoLocalAt.commutatorElement_mul_center_left (hZ hu'),
+    StandardType.TwoLocalAt.commutatorElement_mul_center_right (hZ hv')]
 
 theorem exists_unique_involution_lift [Finite Y] [Finite S] {π : Y →* S}
     (hπ : Function.Surjective π)
@@ -141,7 +132,7 @@ theorem commute_of_mem_comap_of_forms {π : Y →* S} (hπ : Function.Surjective
     have hap : a ^ p ∈ π.ker := by
       rw [MonoidHom.mem_ker, map_pow]
       exact CFSG.elemPow_eq_one_of_isElementaryAbelian (π a) ha
-    rw [← CFSG.LocalAnalysis.GorensteinLyons.commutatorElement_pow_left_of_mem_center
+    rw [← commutatorElement_pow_left_of_mem_center
       (hZ hker) p, commutatorElement_eq_one_iff_mul_comm]
     exact Subgroup.mem_center_iff.mp (hZ hap) b |>.symm
   have hℓE : ∀ x : E, π (ℓ x) ∈ E := fun x => by rw [hℓ]; exact x.2
@@ -154,7 +145,7 @@ theorem commute_of_mem_comap_of_forms {π : Y →* S} (hπ : Function.Surjective
     change ⁅ℓ (x * x' : E), ℓ y⁆ = ⁅ℓ x, ℓ y⁆ * ⁅ℓ x', ℓ y⁆
     rw [commutatorElement_eq_of_map_eq hZ (u' := ℓ x * ℓ x') (v' := ℓ y)
       (by rw [map_mul, hℓ, hℓ, hℓ]; rfl) rfl,
-      CFSG.LocalAnalysis.GorensteinLyons.commutatorElement_mul_left_of_mem_center (hcen x' y),
+      LocalAnalysis.GLTheoremA.H301.commutatorElement_mul_left_of_central (hcen x' y),
       (Subgroup.mem_center_iff.mp (hcen x' y) _).symm]
   have hpr : ∀ x y y' : E, pair x (y * y') = pair x y * pair x y' := by
     intro x y y'
@@ -165,7 +156,7 @@ theorem commute_of_mem_comap_of_forms {π : Y →* S} (hπ : Function.Surjective
       exact inv_mem (hcen x y')
     rw [commutatorElement_eq_of_map_eq hZ (u' := ℓ x) (v' := ℓ y * ℓ y') rfl
       (by rw [map_mul, hℓ, hℓ, hℓ]; rfl), ← commutatorElement_inv,
-      CFSG.LocalAnalysis.GorensteinLyons.commutatorElement_mul_left_of_mem_center hc',
+      LocalAnalysis.GLTheoremA.H301.commutatorElement_mul_left_of_central hc',
       mul_inv_rev, commutatorElement_inv, commutatorElement_inv]
   have hpd : ∀ x : E, pair x x = 1 := fun x => Subtype.ext (commutatorElement_self _)
   have hpc : ∀ (c : C) (x y : E), pair (E.normalizerMonoidHom ⟨c, hCE c.2⟩ x)
@@ -178,7 +169,7 @@ theorem commute_of_mem_comap_of_forms {π : Y →* S} (hπ : Function.Surjective
     rw [commutatorElement_eq_of_map_eq hZ (u' := g * ℓ x * g⁻¹) (v' := g * ℓ y * g⁻¹)
       (by simp only [Subgroup.normalizerMonoidHom_apply_apply_coe, map_mul, map_inv, hℓ, g])
       (by simp only [Subgroup.normalizerMonoidHom_apply_apply_coe, map_mul, map_inv, hℓ, g]),
-      ← CFSG.LocalAnalysis.GorensteinLyons.conj_commutatorElement_eq,
+      ← conj_commutatorElement_eq,
       Subgroup.mem_center_iff.mp (hcen x y) g, mul_inv_cancel_right]
   have hpair : ∀ x y : E, pair x y = 1 := by
     intro x y

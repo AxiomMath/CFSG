@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Fi22OuterWi
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4RowM4Z3Transport
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4RowM4Z3OuterEleven
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4RowM4Z3OuterGenIdx
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -36,13 +37,6 @@ private theorem fi22oi_conj_not_mem_P
   have hmem : c⁻¹ * (c * τ * c⁻¹) * (c⁻¹)⁻¹ ∈ fi22P := (hnorm (c * τ * c⁻¹)).1 h
   have heq : c⁻¹ * (c * τ * c⁻¹) * (c⁻¹)⁻¹ = τ := by group
   rwa [heq] at hmem
-
-private lemma fi22oi_pow_three_of_mem_center {L : Type*} [Group L]
-    (hZ : Nat.card (Subgroup.center L) = 3) {y : L} (hy : y ∈ Subgroup.center L) :
-    y ^ 3 = 1 := by
-  have h := pow_card_eq_one' (G := ↥(Subgroup.center L)) (x := ⟨y, hy⟩)
-  rw [hZ] at h
-  simpa using congrArg Subtype.val h
 
 theorem fi22_outer_index_ge_sixteen
     {W : Type} [CommGroup W] [Finite W] {Y L : Subgroup (MulAut W)} (hLY : L ≤ Y)
@@ -108,7 +102,7 @@ theorem fi22_outer_index_ge_sixteen
     intro y hy hFy
     have hinc : Subgroup.inclusion hLY (ι ⟨y, hy⟩) = y := Subtype.ext rfl
     have hl : ι ⟨y, hy⟩ ∈ Subgroup.center ↥L := hker (ι ⟨y, hy⟩) (by rw [hinc]; exact hFy)
-    have hl3 : (ι ⟨y, hy⟩) ^ 3 = 1 := fi22oi_pow_three_of_mem_center hZ hl
+    have hl3 : (ι ⟨y, hy⟩) ^ 3 = 1 := cover_cube_center hZ hl
     have hmap : (Subgroup.inclusion hLY (ι ⟨y, hy⟩)) ^ 3 = 1 := by
       rw [← map_pow, hl3, map_one]
     rwa [hinc] at hmap

@@ -29,7 +29,7 @@ theorem inv_of_dagK {M MI : Nat → Nat} {nb N : Nat} {ws : List (List Nat)}
     inv (unpack 24 24 (M k)) = unpack 24 24 (MI k) := by
   obtain ⟨_, h⟩ := MatS.bAnd_split h
   obtain ⟨hall, _⟩ := MatS.bAnd_split h
-  exact (invOKK_sound (MatL.allN_iff.1 hall k hk)).2
+  exact (CFSG.KS.SporSch.M24.MatL.invOK_of (MatL.allN_iff.1 hall k hk)).2
 
 theorem conjProdR_eq {M MI : Nat → Nat} {N : Nat}
     (hd : ∀ k < N, inv (unpack 24 24 (M k)) = unpack 24 24 (MI k)) (z : Nat) {ps : List Nat}

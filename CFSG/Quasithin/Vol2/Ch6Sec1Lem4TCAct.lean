@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4TCCore
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -10,25 +12,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem conj_inj614 {Q : Type} [Group Q] (hZ : Subgroup.center Q = ⊥) {p q : Q}
-    (h : MulAut.conj p = MulAut.conj q) : p = q := by
-  have hz : ∀ z : Q, p * z * p⁻¹ = q * z * q⁻¹ := fun z => by
-    have := congrArg (fun φ : MulAut Q => φ z) h
-    simpa using this
-  have hc : q⁻¹ * p ∈ Subgroup.center Q := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    calc g * (q⁻¹ * p) = q⁻¹ * (q * g * q⁻¹) * p := by group
-      _ = q⁻¹ * (p * g * p⁻¹) * p := by rw [hz g]
-      _ = q⁻¹ * p * g := by group
-  rw [hZ, Subgroup.mem_bot] at hc
-  exact (inv_mul_eq_one.mp hc).symm
-
-theorem conj_comm614 {Q : Type} [Group Q] (α : MulAut Q) (q : Q) :
-    MulAut.conj (α q) = α * MulAut.conj q * α⁻¹ := by
-  ext z
-  simp [MulAut.conj_apply, MulAut.mul_apply]
 
 omit [Finite G] in
 theorem conj_map_mem614 {K A : Subgroup G} (_hA : A ≤ Subgroup.normalizer (K : Set G))
@@ -157,7 +140,7 @@ theorem oTwoUpper_phiSup614 {K X O : Subgroup G} (hXK : X ≤ K) (hO2 : IsPGroup
       exact Subgroup.mul_mem_sup
         (Subgroup.mem_map.mpr ⟨⟨x, hxΓ⟩, Subgroup.mem_subgroupOf.mpr hx, rfl⟩)
         (Subgroup.mem_map.mpr ⟨⟨o, hoΓ⟩, Subgroup.mem_subgroupOf.mpr ho, rfl⟩)
-    exact CFSG.Quasithin.E1.exists_pow_mem_of_mem_sup
+    exact RankThree.PartTwo.Sec3.Sims321.exists_pow_mem_of_sup
       (phiImg614_isPGroup hO2 hOK) (phiImg614_normalizes hXK hON hOK) hsup
   · exact (le_of_eq hXh_O2.symm).trans (oTwoUpper_mono (phiImg614_mono le_sup_left))
 
@@ -175,14 +158,14 @@ theorem xbar_invariant614 {K X : Subgroup G} (hXK : X ≤ K) (htits : IsTits (Mo
   have hmem : actModO2_614 K ⟨(x : G), hxΓ⟩ ∈ phiImg614 K X :=
     Subgroup.mem_map.mpr ⟨⟨(x : G), hxΓ⟩, Subgroup.mem_subgroupOf.mpr hxX, rfl⟩
   have h1 := hα _ hmem
-  rw [hΦx, ← conj_comm614] at h1
+  rw [hΦx, ← StandardType.conj_apply_mulAut] at h1
   obtain ⟨y, hy, hyeq⟩ := Subgroup.mem_map.mp h1
   have hyX : (y : G) ∈ X := Subgroup.mem_subgroupOf.mp hy
   have hyK : (y : G) ∈ K := hXK hyX
   have hΦy : actModO2_614 K y = MulAut.conj (mk614 K ⟨(y : G), hyK⟩) :=
     actModO2_614_of_mem K hyK
   have hmk : mk614 K ⟨(y : G), hyK⟩ = α (mk614 K x) := by
-    apply conj_inj614 (hB _ htits).2.2
+    apply eq_of_conj_eq_conj (hB _ htits).2.2
     rw [← hΦy]
     exact hyeq
   exact Subgroup.mem_map.mpr ⟨⟨(y : G), hyK⟩, Subgroup.mem_subgroupOf.mpr hyX, hmk⟩

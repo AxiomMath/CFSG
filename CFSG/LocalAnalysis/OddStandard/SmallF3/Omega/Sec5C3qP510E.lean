@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5C3qP510R
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5C3qP510Ab
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -82,7 +83,7 @@ theorem sec5p510_E_eq_image (h : Sec510Ctx G t L S z r ρ B A φ) {i j : Fin 6}
       exact ⟨v + w, sec5p510_Vs_add hv hw, hmul v w⟩
     · rintro x _ ⟨v, hv, rfl⟩
       refine ⟨v, hv, ?_⟩
-      have hsq : φ v * φ v = 1 := by rw [← hmul, sec5p510_vec_add_self, h0]
+      have hsq : φ v * φ v = 1 := by rw [← hmul, w6_add_self, h0]
       exact (inv_eq_of_mul_eq_one_right hsq).symm
   · rintro ⟨v, hv, rfl⟩
     show φ v ∈ sec5p510_E t a b

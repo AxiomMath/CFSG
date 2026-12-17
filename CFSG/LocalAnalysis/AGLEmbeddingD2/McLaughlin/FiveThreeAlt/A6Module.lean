@@ -1,6 +1,9 @@
 module
 
 public import CFSG.HardMathSupport.Meierfrankenfeld.AGL81.I542.A6Core
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -38,7 +41,7 @@ theorem a6_commOn_quot [Finite G] [Finite W] (ρ : Representation (ZMod 2) G W)
   have : Module.Finite (ZMod 2) W := Module.Finite.of_finite
   have := isSimpleGroup_alt6
   have hsimpL : IsSimpleGroup ↥L := eL.isSimpleGroup
-  obtain ⟨hq, hLL, -, hLnab⟩ := isQuasisimple_of_mulEquiv center_alt6 exists_ne_comm_alt6 eL
+  obtain ⟨hq, hLL, -, hLnab⟩ := isQuasisimple_of_mulEquiv center_alternatingGroup_six LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian eL
   have hKnt : ¬ L ≤ cenOn ρ L ⊤ := by
     intro h
     obtain ⟨a, b, hab⟩ := hLnab
@@ -60,7 +63,7 @@ theorem a6_commOn_quot [Finite G] [Finite W] (ρ : Representation (ZMod 2) G W)
     CFSG.elemPow_eq_one_of_isElementaryAbelian (A := A) b (hBA hb)
   have hBN : B ≤ Subgroup.normalizer (L : Set G) := hBA.trans hAN
   have hLB : ⁅L, B⁆ = L := by
-    refine commutator_eq_of_ne_bot hq hBN fun hbot => ?_
+    refine QuasithinUnique.Setup.Layer.comm_eq_of_quasisimple hq hBN fun hbot => ?_
     obtain ⟨b, hb, hbc⟩ := Set.not_subset.mp hBU
     obtain ⟨k, hk, u, -, hne⟩ := hmove b hb hbc
     apply hne

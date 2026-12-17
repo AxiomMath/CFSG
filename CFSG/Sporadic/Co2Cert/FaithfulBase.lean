@@ -5,6 +5,7 @@ public import CFSG.Sporadic.Co2Cert.Cert
 public import CFSG.Sporadic.HS.SmallF2Spec
 import all CFSG.Blueprint.NativeSporadic
 public import CFSG.Sporadic.Co2Cert.FaithfulCheckInputs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -45,15 +46,11 @@ theorem co2PackedVecs_get {i : ℕ} (hi : i < 2300) :
   rw [co2PackedVecs, getElem!_pos _ i (by simpa using hl)]
   simp [List.getElem?_eq_getElem hl]
 
-theorem natCast_zmod_two (n : ℕ) : (n : ZMod 2) = if (n % 2 == 1) = true then 1 else 0 := by
-  rw [← ZMod.natCast_mod]
-  rcases Nat.mod_two_eq_zero_or_one n with h | h <;> simp [h]
-
 theorem co2Vec_eq
     {i : ℕ} (hi : i < 2300) : co2Vec i = toVecD 22 co2PackedVecs[i]! := by
   funext j
   rw [co2PackedVecs_get hi, packVec, toVecD_ofBits]
-  exact natCast_zmod_two _
+  exact natCast_zmod_two' _
 
 theorem co2BasisList_lt : ∀ t < 22, co2BasisList.getD t 0 < 2300 := by
   decide

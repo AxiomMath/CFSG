@@ -3,6 +3,8 @@ module
 public import CFSG.LieType.RootSystem.Cartan
 public import CFSG.LieType.RootSystem.Form
 public import CFSG.LieType.Steinberg.OfCartan
+import CFSG.Mathlib.Algebra.Module.Submodule.LinearMap
+import CFSG.Shared.LieType.RootSystem.Form
 
 public section
 
@@ -26,7 +28,7 @@ open CFSG.LieType.Steinberg.OfCartan
     (v w : I → ℤ) : ℚ :=
   2 * form hC (toRat v) (toRat w) / form hC (toRat w) (toRat w)
 
-private theorem ct_pr_coxPairing_eq_coroot
+public theorem ct_pr_coxPairing_eq_coroot
     {I : Type} [Fintype I] [DecidableEq I] {C : Matrix I I ℤ} (hC : TauCeti.IsFiniteType C)
     (g : (coxeterMatrix hC).Group) (i : I) (v : I → ℤ) :
     ((coroot C i (weylAction hC g⁻¹ v) : ℤ) : ℚ) = coxPairing hC v (coxRoot hC g i) := by
@@ -136,20 +138,6 @@ theorem coxPairing_mul_cases
     rw [← ha, ← hb, ← Int.cast_mul, h]
     norm_num
 
-private theorem ct_pr_pow_sub_mem_span {V : Type*} [AddCommGroup V] [Module ℤ V]
-    (F : Module.End ℤ V) (S : Submodule ℤ V)
-    (hmaps : ∀ s ∈ S, F s ∈ S) (hsub : ∀ v : V, F v - v ∈ S) (k : ℕ) (v : V) :
-    (F ^ k) v - v ∈ S := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    have h : (F ^ (k + 1)) v - v = F ((F ^ k) v - v) + (F v - v) := by
-      rw [pow_succ']
-      simp only [mul_apply_eq_comp, map_sub]
-      abel
-    rw [h]
-    exact S.add_mem (hmaps _ ih) (hsub v)
-
 private theorem ct_pr_weylAction_pow_fixes_span
     {I : Type} [Fintype I] [DecidableEq I] {C : Matrix I I ℤ} (hC : TauCeti.IsFiniteType C)
     (t : (coxeterMatrix hC).Group) (ρ σ : I → ℤ) (k : ℕ)
@@ -214,30 +202,6 @@ private theorem ct_pr_weylAction_pow_orthogonal
     rw [map_sub, map_sub, LinearMap.sub_apply]
   rw [hsplit, h2, hinvfix s hs, sub_self]
 
-private theorem ct_pr_weylAction_pow_eq_one_of_fixes_span {I : Type} [Fintype I] [DecidableEq I]
-    {C : Matrix I I ℤ} (hC : TauCeti.IsFiniteType C)
-    (t : (coxeterMatrix hC).Group) (ρ σ : I → ℤ) (k : ℕ)
-    (hsub : ∀ v : I → ℤ,
-      weylAction hC t v - v ∈ Submodule.span ℤ ({ρ, σ} : Set (I → ℤ)))
-    (hfixρ : weylAction hC (t ^ k) ρ = ρ)
-    (hfixσ : weylAction hC (t ^ k) σ = σ) :
-    weylAction hC (t ^ k) = 1 := by
-  have hfix := ct_pr_weylAction_pow_fixes_span hC t ρ σ k hfixρ hfixσ
-  have horth := ct_pr_weylAction_pow_orthogonal hC t ρ σ k hfix
-  have hfinal : ∀ v : I → ℤ, weylAction hC (t ^ k) v = v := by
-    intro v
-    have hy := ct_pr_weylAction_pow_sub_mem_span hC t ρ σ k hsub v
-    by_contra hv
-    have hne : toRat (weylAction hC (t ^ k) v - v) ≠ 0 := fun h =>
-      (sub_ne_zero.mpr hv) (toRat_injective (by simpa using h))
-    have hpos := form_pos hC hne
-    have hzero := horth v _ hy
-    rw [hzero] at hpos
-    exact (lt_irrefl (0 : ℚ)) hpos
-  apply LinearMap.ext
-  intro v
-  exact hfinal v
-
 private theorem ct_pr_coxRefl_apply
     {I : Type} [Fintype I] [DecidableEq I] {C : Matrix I I ℤ} (hC : TauCeti.IsFiniteType C)
     (g : (coxeterMatrix hC).Group) (i : I) (x : I → ℤ) :
@@ -253,7 +217,7 @@ private theorem ct_pr_coroot_weylAction_inv_coxRoot
   have h : weylAction hC g⁻¹ (coxRoot hC g i) = Pi.single i 1 := by
     change weylAction hC g⁻¹ (weylAction hC g (Pi.single i 1)) = Pi.single i 1
     rw [weylAction_inv_apply_apply]
-  rw [h, coroot_single, hC.apply_self]
+  rw [h, coroot_single, hC.isGeneralizedCartan.diag]
 
 private theorem ct_pr_coxRefl_mul_apply_left
     {I : Type} [Fintype I] [DecidableEq I] {C : Matrix I I ℤ} (hC : TauCeti.IsFiniteType C)
@@ -518,7 +482,7 @@ private theorem ct_pr_order_two
     show ((weylAction hC t) ^ 2) σ = σ
     rw [pow_two, mul_apply_eq_comp, hT2σ']
   have h1 : weylAction hC (t ^ 2) = 1 :=
-    ct_pr_weylAction_pow_eq_one_of_fixes_span hC t ρ σ 2 hspan hfixρ hfixσ
+    p10_weylAction_pow_eq_one_of_fixes_span hC t ρ σ 2 hspan hfixρ hfixσ
   have ht2 : t ^ 2 = 1 := hcyc 2 h1
   have htne : t ≠ 1 := by
     intro h1t
@@ -577,7 +541,7 @@ private theorem ct_pr_order_three
         (weylAction hC t) by rw [pow_succ, pow_two],
       mul_apply_eq_comp, mul_apply_eq_comp, hT3σ]
   have h1 : weylAction hC (t ^ 3) = 1 :=
-    ct_pr_weylAction_pow_eq_one_of_fixes_span hC t ρ σ 3 hspan hfixρ hfixσ
+    p10_weylAction_pow_eq_one_of_fixes_span hC t ρ σ 3 hspan hfixρ hfixσ
   have ht3 : t ^ 3 = 1 := hcyc 3 h1
   have hb0 : b ≠ 0 := by intro h0; rw [h0, mul_zero] at hab; norm_num at hab
   have htne : t ≠ 1 := by
@@ -627,7 +591,7 @@ private theorem ct_pr_order_four
       rw [show (4 : ℕ) = 2 + 2 by norm_num, pow_add],
       mul_apply_eq_comp, hpow2σ, map_neg, hpow2σ, neg_neg]
   have h1 : weylAction hC (t ^ 4) = 1 :=
-    ct_pr_weylAction_pow_eq_one_of_fixes_span hC t ρ σ 4 hspan hfixρ hfixσ
+    p10_weylAction_pow_eq_one_of_fixes_span hC t ρ σ 4 hspan hfixρ hfixσ
   have ht4 : t ^ 4 = 1 := hcyc 4 h1
   have ht2ne : t ^ 2 ≠ 1 := by
     intro h2t
@@ -705,7 +669,7 @@ private theorem ct_pr_pow_six_of_pairing_three
     rw [show (6 : ℕ) = 3 + 3 by norm_num, pow_add, mul_apply_eq_comp,
       hpow3σ, map_neg, hpow3σ, neg_neg]
   have h1 : weylAction hC (t ^ 6) = 1 :=
-    ct_pr_weylAction_pow_eq_one_of_fixes_span hC t ρ σ 6 hspan hfixρ hfixσ
+    p10_weylAction_pow_eq_one_of_fixes_span hC t ρ σ 6 hspan hfixρ hfixσ
   have ht6 : t ^ 6 = 1 := hcyc 6 h1
   exact ⟨ht6, hpow2ρ, hpow3ρ, hpow3σ⟩
 

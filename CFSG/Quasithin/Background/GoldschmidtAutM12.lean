@@ -31,7 +31,7 @@ theorem f618RecogAutM12_holds : F618RecogAutM12 := by
       norm_num
     have hQ : Nat.card ↥(Q : Subgroup (TwoResidualQuot D)) = 2 ^ 6 := by
       rw [Sylow.card_eq_multiplicity Q, hK, Nat.factorization_mul (by norm_num) (by norm_num),
-        Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
+        add_apply, Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
     have hT7 : Nat.card ↥CFSG.Quasithin.M12AmalAut.autData.T = 2 ^ 7 := hT.card
     have h2n : 2 ^ n = 2 := by

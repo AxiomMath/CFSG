@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SmallLocalSymmetric
 public import CFSG.LocalAnalysis.ComponentClassification.SymmetricLocalBasic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -83,7 +84,7 @@ end Pairs
 theorem apply_eq_self_of_apply_eq_pair {t δ : Perm Ω} (htt : ∀ ω, t (t ω) = ω)
     (hδ : ∀ x, δ (t x) = t (δ x)) (hodd : Odd (orderOf δ)) {x : Ω} (hx : δ x = t x) :
     δ x = x := by
-  apply SmallLocal.apply_eq_self_of_sq_apply_eq hodd
+  apply apply_eq_self_of_sq_apply_eq hodd
   rw [hx, hδ, hx, htt]
 
 variable [Fintype Ω] [DecidableEq Ω]
@@ -109,7 +110,7 @@ theorem commute_of_mem_oddCore_of_pair {C : Subgroup (Perm Ω)} {t : Perm Ω}
     apply Subtype.ext
     rw [sq, Subgroup.coe_mul, pair_mul_self htt hxpair, Subgroup.coe_one]
   have hodd : Odd (orderOf (d * u * d⁻¹ * u⁻¹)) :=
-    SmallLocal.odd_card_oddCore.of_dvd_nat (Subgroup.orderOf_dvd_natCard _ hx)
+    GH74.GLS.SP.Local.zstar_odd_card_oddCore.of_dvd_nat (Subgroup.orderOf_dvd_natCard _ hx)
   have hdvd : orderOf (d * u * d⁻¹ * u⁻¹) ∣ 2 := orderOf_dvd_of_pow_eq_one hxx
   have hone : orderOf (d * u * d⁻¹ * u⁻¹) = 1 := by
     rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h | h
@@ -130,7 +131,7 @@ theorem oddCore_apply_eq_self {C : Subgroup (Perm Ω)} {t : Perm Ω}
     simpa only [Perm.mul_apply] using h
   have horder : ∀ e ∈ oddCore C, Odd (orderOf (e : Perm Ω)) := fun e he => by
     rw [Subgroup.orderOf_coe]
-    exact SmallLocal.odd_card_oddCore.of_dvd_nat (Subgroup.orderOf_dvd_natCard _ he)
+    exact GH74.GLS.SP.Local.zstar_odd_card_oddCore.of_dvd_nat (Subgroup.orderOf_dvd_natCard _ he)
   have key : ∀ e ∈ oddCore C, ∀ x, (e : Perm Ω) x = t x → (e : Perm Ω) x = x :=
     fun e he x hx => apply_eq_self_of_apply_eq_pair htt (hcomm e) (horder e he) hx
   by_contra hδa
@@ -144,7 +145,7 @@ theorem oddCore_apply_eq_self {C : Subgroup (Perm Ω)} {t : Perm Ω}
   have hctb : (d : Perm Ω) ((d : Perm Ω) a) ≠ t ((d : Perm Ω) a) :=
     fun h => hcb (key d hd _ h)
   have hca : (d : Perm Ω) ((d : Perm Ω) a) ≠ a :=
-    fun h => hδa (SmallLocal.apply_eq_self_of_sq_apply_eq (horder d hd) h)
+    fun h => hδa (apply_eq_self_of_sq_apply_eq (horder d hd) h)
   have hcta : (d : Perm Ω) ((d : Perm Ω) a) ≠ t a := by
     intro h
     have h2 : ((d * d : C) : Perm Ω) a = a :=
@@ -198,7 +199,7 @@ theorem involution_permutation_centralizer_odd_core {H : Subgroup (Perm Ω)}
   have hcomm : ∀ e : C, ∀ x, (e : Perm Ω) (t x) = t ((e : Perm Ω) x) := fun e x => by
     have h := congrArg (fun g : Perm Ω => g x) (mem_centralizer_singleton_iff.mp e.2.2)
     simpa only [Perm.mul_apply] using h
-  have hDodd : Odd (Nat.card D) := SmallLocal.odd_card_oddCore
+  have hDodd : Odd (Nat.card D) := GH74.GLS.SP.Local.zstar_odd_card_oddCore
   have hpres : ∀ e : C, ∀ ω, t ((e : Perm Ω) ω) = (e : Perm Ω) ω ↔ t ω = ω := by
     intro e ω
     rw [← hcomm e ω]
@@ -252,7 +253,7 @@ theorem involution_permutation_centralizer_odd_core {H : Subgroup (Perm Ω)}
   have hKnormal : (D.map ρ).Normal := (oddCore_normal C).map ρ hρsurj
   have hKodd : Odd (Nat.card (D.map ρ)) := hDodd.of_dvd_nat (Subgroup.card_map_dvd D ρ)
   have hKcore : D.map ρ ≤ oddCore (Perm {ω // t ω = ω}) :=
-    SmallLocal.le_oddCore_of_normal_odd hKnormal hKodd
+    UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal hKnormal hKodd
   obtain ⟨hthree, hnotthree⟩ := SmallLocal.symmetric_group_odd_core {ω // t ω = ω}
   refine ⟨fun h3 => ?_, fun h3 => ?_⟩
   · rw [hnotthree h3] at hKcore
@@ -295,7 +296,7 @@ theorem involution_permutation_centralizer_odd_core {H : Subgroup (Perm Ω)}
     have hAodd : Odd (Nat.card (A.subgroupOf C)) := by
       rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAC).toEquiv, hA3]
       decide
-    have hAD : A.subgroupOf C ≤ D := SmallLocal.le_oddCore_of_normal_odd hAnormal hAodd
+    have hAD : A.subgroupOf C ≤ D := UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal hAnormal hAodd
     have heq : D.map C.subtype = A := by
       apply le_antisymm
       · rintro _ ⟨d, hd, rfl⟩

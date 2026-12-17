@@ -8,6 +8,12 @@ import CFSG.Goldschmidt.Steps.G76U34
 import CFSG.Goldschmidt.Steps.G76TypeI
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Goldschmidt.BasicG
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -45,7 +51,7 @@ theorem exists_mem_normalizer_of_maximal {N R : Subgroup X} (hRN : R ≤ N) (hR2
   obtain ⟨P₁, hP₁⟩ := hsyl R hRN hR2 le_rfl
   obtain ⟨P₂, hP₂⟩ := hsyl R₂ hR₂N (hR2.map _) hcR₂.ge
   obtain ⟨c, hc⟩ := MulAction.exists_smul_eq N P₁ P₂
-  refine ⟨c, c.2, mem_normalizer_of_conj_le fun y hy => ?_⟩
+  refine ⟨c, c.2, uc611_fus_mem_normalizer_of_conj_le fun y hy => ?_⟩
   have h1 : (⟨y, hRN hy⟩ : N) ∈ (P₁ : Subgroup N) := hP₁ ▸ Subgroup.mem_subgroupOf.mpr hy
   have h2 : c * ⟨y, hRN hy⟩ * c⁻¹ ∈ (P₂ : Subgroup N) := by
     rw [← hc, Sylow.coe_subgroup_smul]
@@ -63,16 +69,6 @@ theorem exists_mem_normalizer_of_maximal {N R : Subgroup X} (hRN : R ≤ N) (hR2
 end Frattini
 
 section Lift
-
-theorem injOn_of_isPGroup {Y Q : Type} [Group Y] [Finite Y] [Group Q] (π : Y →* Q)
-    (hπ : Odd (Nat.card π.ker)) {P : Subgroup Y} (hP : IsPGroup 2 P) :
-    ∀ s ∈ P, ∀ t ∈ P, π s = π t → s = t := by
-  intro s hs t ht hst
-  have h1 : s⁻¹ * t ∈ π.ker := by
-    rw [MonoidHom.mem_ker, map_mul, map_inv, hst, inv_mul_cancel]
-  obtain ⟨k, hk⟩ := hP ⟨_, P.mul_mem (P.inv_mem hs) ht⟩
-  have h2 := eq_one_of_pow_two_of_odd hπ h1 (k := k) (by simpa using congrArg Subtype.val hk)
-  exact inv_mul_eq_one.mp h2
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -94,7 +90,7 @@ theorem exists_u34_data
   set Ab := (A.subgroupOf M).map π with hAb
   have hA2 : IsPGroup 2 A := S.isPGroup.to_le hset.le
   obtain ⟨TM, hATM⟩ := (hA2.comap_subtype (K := M)).exists_le_sylow
-  have hinj := injOn_of_isPGroup π hπ TM.isPGroup
+  have hinj := wcgapsf_injOn_of_isPGroup π hπ TM.isPGroup
   set T := (TM : Subgroup M).map π with hT
   have hTscoe : ((TM.mapSurjective hπs : Sylow 2 Q) : Subgroup Q) = T :=
     Sylow.coe_mapSurjective _ _
@@ -114,7 +110,7 @@ theorem exists_u34_data
     exact congrArg π (Subtype.ext (hTMA t ht a ha))
   have hVT : Ab ≤ T := Subgroup.map_mono hATM
   have hV4 : Nat.card Ab = 4 := by
-    rw [hAb, G76.card_map_eq_of_injOn π (X := A.subgroupOf M) fun s hs t ht =>
+    rw [hAb, card_map_eq_of_injOn' π (X := A.subgroupOf M) fun s hs t ht =>
         hinj s (hATM hs) t (hATM ht),
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAM).toEquiv, h4]
   obtain ⟨-, -, -, h64, hcomm, r, -, hrN, hrC, hinvX⟩ :=
@@ -138,13 +134,13 @@ theorem exists_u34_data
   have hR2 : IsPGroup 2 R := (TM.isPGroup.to_le hR'TM).map _
   have hcardR : Nat.card R = 64 := by
     rw [hR, Subgroup.card_map_of_injective M.subtype_injective, ← h64, ← hR'map,
-      G76.card_map_eq_of_injOn π hinjR']
+      card_map_eq_of_injOn' π hinjR']
   have hARR : A ≤ ⁅R, R⁆ := by
     intro a ha
     have h1 : π ⟨a, hAM ha⟩ ∈ ⁅T ⊓ L, T ⊓ L⁆ := hcomm ⟨⟨a, hAM ha⟩, ha, rfl⟩
     rw [← hR'map, ← Subgroup.map_commutator] at h1
     obtain ⟨c, hc, hca⟩ := h1
-    have hceq : c = ⟨a, hAM ha⟩ := hinjR' c (commutator_self_le R' hc) _ (hAR' a ha) hca
+    have hceq : c = ⟨a, hAM ha⟩ := hinjR' c (sd_commutator_self_le R' hc) _ (hAR' a ha) hca
     rw [hR, ← Subgroup.map_commutator]
     exact ⟨c, hc, by rw [hceq]; rfl⟩
   obtain ⟨m, rfl⟩ := hπs r
@@ -159,8 +155,8 @@ theorem exists_u34_data
     exact Subgroup.mem_normalizer_iff.mp hrN (π s)
   have hmax : ∀ Y : Subgroup M, Y ≤ N → IsPGroup 2 Y → Nat.card Y ≤ Nat.card R' := by
     intro Y hYN hY2
-    rw [← G76.card_map_eq_of_injOn π (injOn_of_isPGroup π hπ hY2),
-      ← G76.card_map_eq_of_injOn π hinjR', hR'map]
+    rw [← card_map_eq_of_injOn' π (wcgapsf_injOn_of_isPGroup π hπ hY2),
+      ← card_map_eq_of_injOn' π hinjR', hR'map]
     exact Subgroup.card_le_of_le (Subgroup.map_le_iff_le_comap.mpr hYN)
   obtain ⟨n, hnN, hnm⟩ :=
     exists_mem_normalizer_of_maximal hR'N (TM.isPGroup.to_le hR'TM) hmax hmN
@@ -172,7 +168,7 @@ theorem exists_u34_data
     exact Subgroup.mul_mem _ (Subgroup.inv_mem _ (hTV hπn.1)) hrC
   refine ⟨R, (rt : G), hR2, hAR, hcardR, hARR, ?_, ?_, ?_⟩
   ·
-    refine mem_normalizer_of_conj_le fun v hv => ?_
+    refine uc611_fus_mem_normalizer_of_conj_le fun v hv => ?_
     obtain ⟨s, hs, rfl⟩ := hv
     refine ⟨_, (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hnm) s).mp hs, ?_⟩
     simp
@@ -197,7 +193,7 @@ theorem exists_u34_data
       exact ⟨x, hmemR x (hXR hx), rfl⟩
     have hnormXb : ∀ g : M, (g : G) ∈ Subgroup.normalizer (X : Set G) →
         π g ∈ Subgroup.normalizer (Xb : Set Q) := fun g hg =>
-      Subgroup.le_normalizer_map π ⟨g, G76.mem_normalizer_subgroupOf hg, rfl⟩
+      Subgroup.le_normalizer_map π ⟨g, uc22pwex_mem_normalizer_subgroupOf hg, rfl⟩
     have hTLXb : T ⊓ L ≤ Subgroup.normalizer (Xb : Set Q) := by
       rw [← hR'map]
       rintro _ ⟨s, hs, rfl⟩

@@ -9,6 +9,8 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbP0Fin
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbC13o
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbK18q2
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbK18r
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbConcl2
 
 public section
 
@@ -20,14 +22,6 @@ namespace S4B
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G}
   {x₁ x₂ lam rho tau om : G} {𝒮 : Subgroup G}
-
-omit [Finite G] in
-private lemma k18t2_inv_conj_eq_of_comm {x c : G} (h : x * c = c * x) : c⁻¹ * x * c = x := by
-  have h1 : c⁻¹ * x = x * c⁻¹ := by
-    calc c⁻¹ * x = c⁻¹ * (x * c) * c⁻¹ := by group
-      _ = c⁻¹ * (c * x) * c⁻¹ := by rw [h]
-      _ = x * c⁻¹ := by group
-  rw [h1]; group
 
 theorem k18_glob_B' {OK V W E₀ : Subgroup G} {g₁ : G}
     (hOKsylow : IsSylowIn 2 OK (centralizer (V : Set G)))
@@ -45,7 +39,7 @@ theorem k18_glob_B' {OK V W E₀ : Subgroup G} {g₁ : G}
       _ = V := by
         apply cj_eq_self_of_centralizes
         intro x hx
-        simpa using k18t2_inv_conj_eq_of_comm ((Subgroup.mem_centralizer_iff.mp hcV) x hx)
+        simpa using sec5b_conj_eq_of_comm ((Subgroup.mem_centralizer_iff.mp hcV) x hx)
   · calc cj (c⁻¹ * g₁) E₀ = cj c⁻¹ (cj g₁ E₀) := by rw [cj_cj c⁻¹ g₁ E₀]
       _ ≤ cj c⁻¹ T := cj_mono hE₁T
       _ = cj c⁻¹ (cj c OK) := by rw [hcT]
@@ -143,7 +137,7 @@ theorem k18_caseA_false_of_sylowV (hc : Ctx18A t L S x₁ x₂ lam rho tau om �
       (B₀ := k18B0 t tau x₁ x₂ rho) (Y := ctxYq t tau x₁ x₂ rho)
       (N := ctxQ t tau x₁ x₂ rho ⊔ zpowers tau) hg₂E (k18_B0_le_derived hc13 hVd)
       (k18_OK_derived_le hc) (k18_B0_card hc13) (k18_card_QT hc13) (k18_B0_cent hc13)
-      (l17_Y_elem hc13) (l17_card_Y hc13) (lemma4_15_proof hc13)
+      (Yq_elemAbelian hc13) (l17_card_Y hc13) (lemma4_15_proof hc13)
   exact k18_glob_D' (C := ctxCY t tau x₁ x₂ rho) (Y := ctxYq t tau x₁ x₂ rho)
     (V := fourGrp x₁ x₂) (W := ctxYq t tau x₁ x₂ rho ⊓ centralizer ({lam * t} : Set G))
     (Q := ctxQ t tau x₁ x₂ rho) (k18_C_sylow hc)

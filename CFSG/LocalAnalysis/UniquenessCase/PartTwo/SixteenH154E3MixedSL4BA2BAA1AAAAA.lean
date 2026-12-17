@@ -60,7 +60,7 @@ theorem s16h_sl4_bad_involution_codim
     unfold wTil at h2
     rw [← hconj]
     exact h2
-  exact s16h_sl4_frame_involution_rank (s15_Infra_vtil_sq_eq_one ⊥ V hV) F hne'.symm hrow hZ4
+  exact s16h_sl4_frame_involution_rank (s15_LP_vtil_sq_eq_one ⊥ V hV) F hne'.symm hrow hZ4
     hJoin hs hsq hs1 hsN
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

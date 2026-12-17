@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.GoldschmidtS146RLatGen
 public import CFSG.Quasithin.EmptyFaithful.SzN2Sp
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListSp4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -32,7 +33,7 @@ theorem latShape_statedProj_sp_two {n : ℕ} (hn : 2 ≤ n) (hK : Nat.card K = 2
       (Assembly.LowTwoRank.StatedProj (Assembly.LowTwoRank.StatedSp 2 K)) (projUnipotent 2 K)
       (fun j : Fin 2 => (Q2 K j).map (proj 2 K)) := symplectic_two_residualOvergroupsAt hK'
   have hk : Group.IsSolvable (proj 2 K).ker := by
-    rw [ker_proj, spScalars_eq_bot]
+    rw [ker_proj, RankThree.PartTwo.KFacts.spScalars_eq_bot]
     infer_instance
   have hsolv : ∀ Y : Subgroup (Assembly.LowTwoRank.StatedProj (Assembly.LowTwoRank.StatedSp 2 K)),
       (unipotent 2 K).map (proj 2 K) ≤ Y →
@@ -63,7 +64,7 @@ theorem latShape_of_isPSp_four {X : Type} [Group X] [Finite X] {n : ℕ} (hn : 2
   have h2 := (latShape_statedProj_sp_two hn hcard).map φ.symm
   have e : ((unipotent 2 K).map (proj 2 K)).map φ.symm.toMonoidHom = U := by
     have h3 : (U.map φ.toMonoidHom).map φ.symm.toMonoidHom = U := by
-      simpa using map_map_symm' φ.symm U
+      simpa using LocalAnalysis.WeakClosure81.w183finSp44Pair_map_map_symm φ.symm U
     rw [← h3, hφ]
     rfl
   rwa [e] at h2

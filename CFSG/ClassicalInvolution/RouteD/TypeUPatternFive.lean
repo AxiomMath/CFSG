@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.RouteD.TypeUPatternPartner
 public import CFSG.ClassicalInvolution.RouteD.TypeUE6
 public import CFSG.ClassicalInvolution.RouteD.GapsFive
+import CFSG.Shared.ClassicalInvolution.RouteD.GapsEnd4Aux
 
 public section
 
@@ -42,7 +43,7 @@ theorem UCtx.partner_commute_w3 (c : UCtx p f 5 Ω K z) (nd : UNodes c) (hMFZ : 
     · exact hβ.mid a (by simpa using h1) (by simp only at h2; omega)
   have hnorm := c.partner_normalizes_nodes (by norm_num) nd hMFZ hshape hsingle hβ.mem hwβ hβ.nK
     hβ.pK hfixed hβ.n0
-  exact commute_of_conjSub_eq (two_ne_zero_of_charP_ne_two c.hp2)
+  exact commute_of_conjSub_eq (RankThree.PartOne.Census3.two_ne_zero_of_charP c.hp2)
     (c.hex _ (nd.mem 3 (by norm_num)).1) (nd.isCl 3 (by norm_num)) (hnorm 3 (by norm_num))
 
 theorem UCtx.exists_adapted_partner (c : UCtx p f 5 Ω K z) (nd : UNodes c)

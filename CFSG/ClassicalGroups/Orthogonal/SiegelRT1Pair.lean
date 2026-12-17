@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalGroups.Orthogonal.SiegelRT1Basic
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -35,15 +36,6 @@ theorem exists_pair_of_mem_of_finrank_eq_two {A : Submodule K V} (hA : finrank K
     exact hb (ha ▸ Submodule.smul_mem _ a (Submodule.mem_span_singleton_self r))
   exact ⟨b, hbA, hli, span_pair_eq_of_finrank_eq_two hA hr hbA hli⟩
 
-omit [CharP K 2] in
-private theorem qf_add_three_smul (a b c : K) (p q s : V) :
-    Qf (a • p + b • q + c • s) = a * a * Qf p + b * b * Qf q + c * c * Qf s
-      + a * b * polar Qf p q + a * c * polar Qf p s + b * c * polar Qf q s := by
-  simp only [QuadraticMap.map_add Qf, QuadraticMap.map_smul Qf,
-    QuadraticMap.polar_add_left Qf, QuadraticMap.polar_smul_left Qf,
-    QuadraticMap.polar_smul_right Qf, smul_eq_mul]
-  ring
-
 theorem exists_qf_ne_zero_of_mem_movedSpace_mul
     (hnd : ∀ x : V, (∀ y, polar Qf x y = 0) → x = 0) {s s' : V ≃ₗ[K] V}
     (hs : IsLongRootElement Qf s) (hs' : IsLongRootElement Qf s')
@@ -67,10 +59,10 @@ theorem exists_qf_ne_zero_of_mem_movedSpace_mul
   have hQr : Qf r = 0 := hAs r hrA
   have hQb : Qf b = 0 := hAs b hbA
   have hQb' : Qf b' = 0 := hA's b' hb'A'
-  have hbr : polar Qf b r = 0 := polar_eq_zero_of_totallySingular hAs hbA hrA
-  have hrb : polar Qf r b = 0 := polar_eq_zero_of_totallySingular hAs hrA hbA
-  have hb'r : polar Qf b' r = 0 := polar_eq_zero_of_totallySingular hA's hb'A' hrA'
-  have hrb' : polar Qf r b' = 0 := polar_eq_zero_of_totallySingular hA's hrA' hb'A'
+  have hbr : polar Qf b r = 0 := polar_eq_zero_of_totally_singular hAs hbA hrA
+  have hrb : polar Qf r b = 0 := polar_eq_zero_of_totally_singular hAs hrA hbA
+  have hb'r : polar Qf b' r = 0 := polar_eq_zero_of_totally_singular hA's hb'A' hrA'
+  have hrb' : polar Qf r b' = 0 := polar_eq_zero_of_totally_singular hA's hrA' hb'A'
   have hbb' : polar Qf b b' ≠ 0 := by
     intro h0
     apply h2
@@ -83,7 +75,7 @@ theorem exists_qf_ne_zero_of_mem_movedSpace_mul
     obtain ⟨α', β', rfl⟩ := Submodule.mem_span_pair.mp hy
     have h0' : polar Qf b' b = 0 := by rw [polar_comm]; exact h0
     simp only [polar_add_left, polar_add_right, polar_smul_left, polar_smul_right,
-      polar_self_eq_zero, hrb, hb'r, h0', smul_zero, add_zero]
+      copl_polar_self, hrb, hb'r, h0', smul_zero, add_zero]
   obtain ⟨x, hxr, hxb⟩ := exists_polar_pair hnd hli 1 0
   refine ⟨(s * s') x - x, sub_mem_movedSpace (s * s') x, ?_⟩
   have hy : s' x = x + c' • b' + (c' * polar Qf x b') • r := by
@@ -91,7 +83,7 @@ theorem exists_qf_ne_zero_of_mem_movedSpace_mul
     module
   have hy1 : polar Qf (s' x) r = 1 := by
     rw [hy]
-    simp only [polar_add_left, polar_smul_left, hxr, hb'r, polar_self_eq_zero, smul_eq_mul,
+    simp only [polar_add_left, polar_smul_left, hxr, hb'r, copl_polar_self, smul_eq_mul,
       mul_zero, add_zero]
   have hy2 : polar Qf (s' x) b = c' * polar Qf b' b := by
     rw [hy]
@@ -144,7 +136,7 @@ theorem pow_four_eq_one_of_inf_orthogonal_ne_bot
     simpa [sub_eq_zero] using hmem
   have h1 : ∀ x, polar Qf (s x - x) r = 0 := fun x => by
     rw [polar_comm]
-    exact polar_eq_zero_of_totallySingular hAs hrA (sub_mem_movedSpace s x)
+    exact polar_eq_zero_of_totally_singular hAs hrA (sub_mem_movedSpace s x)
   have h2 : ∀ x, polar Qf (s' x - x) r = 0 := fun x => hrA' _ (sub_mem_movedSpace s' x)
   have h3 : ∀ x, polar Qf x r = 0 → s x - x ∈ Submodule.span K ({r} : Set V) := fun x hx =>
     sub_mem_span_singleton_of_polar_eq_zero hnd hs hrA hr0 hx
@@ -240,7 +232,7 @@ theorem corollary_one_three
           LinearMap.BilinForm.orthogonal (polarBilin Qf) (movedSpace s') := by
         refine Submodule.mem_inf.mpr ⟨hu, mem_orthogonal_iff_polar.mpr fun y hy => ?_⟩
         have h := hx0 y (Submodule.mem_sup_right hy)
-        rw [polar_add_left, polar_eq_zero_of_totallySingular hA's hu' hy, add_zero] at h
+        rw [polar_add_left, polar_eq_zero_of_totally_singular hA's hu' hy, add_zero] at h
         rw [polar_comm]
         exact h
       rw [h1, Submodule.mem_bot] at hmem
@@ -250,7 +242,7 @@ theorem corollary_one_three
           LinearMap.BilinForm.orthogonal (polarBilin Qf) (movedSpace s) := by
         refine Submodule.mem_inf.mpr ⟨hu', mem_orthogonal_iff_polar.mpr fun y hy => ?_⟩
         have h := hx0 y (Submodule.mem_sup_left hy)
-        rw [polar_add_left, polar_eq_zero_of_totallySingular hAs hu hy, zero_add] at h
+        rw [polar_add_left, polar_eq_zero_of_totally_singular hAs hu hy, zero_add] at h
         rw [polar_comm]
         exact h
       rw [h2, Submodule.mem_bot] at hmem

@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartOne.KC.OrthogonalNonbinaryData
 public import CFSG.RankThree.PartOne.KC.OrthogonalQuarticNonsplit
 public import CFSG.RankThree.PartOne.KC.OrthogonalNormPlaneFactors
 public import CFSG.RankThree.PartOne.KC.OrthogonalAutSemilinearTags
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -119,7 +120,7 @@ theorem not_split_four_aux (hp : p.Prime) (hp3 : 3 < p) (hpl : p ≠ ringChar K)
     have : Fact p.Prime := ⟨hp⟩
     exact orderOf_eq_prime hbp hb1
   have hℓ : (ringChar K).Prime := CharP.char_is_prime K _
-  obtain ⟨f, hf, hK⟩ := CFSG.RankThree.PartOne.KCOrthogonalAut.exists_card_eq_pow K
+  obtain ⟨f, hf, hK⟩ := card_eq_pow_ringChar K
   exact (quartic_prime_orthogonal_four_space_is_nonsplit hℓ hp hp3 hpl hf hK hc4 hdim
     (Q.comp W.subtype) hQW hxO hxp hx1).2.1
 

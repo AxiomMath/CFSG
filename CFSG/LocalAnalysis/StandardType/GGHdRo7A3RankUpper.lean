@@ -100,7 +100,7 @@ private theorem hdRo7A3RUAux_jAction {G : Type} [Group G] [Finite G] {p : ℕ}
   have hBs_ab : CFSG.Open.IsElemAbelian p Bs := hH.1.2.1.2.1
   have hB_le_Bs : B ≤ Bs := hH.1.2.1.1
   have hBsN_L : Bs ≤ Subgroup.normalizer (L : Set G) :=
-    CFSG.StandardType.GGDichotomy.le_normalizer_of_innerDiagOn hH.2.2.1.1
+    ggInnerDiagOn_le_normalizer hH.2.2.1.1
   have hBs_cent_D : Bs ≤ Subgroup.centralizer (D : Set G) := by
     intro b hb
     rw [Subgroup.mem_centralizer_iff]
@@ -108,7 +108,7 @@ private theorem hdRo7A3RUAux_jAction {G : Type} [Group G] [Finite G] {p : ℕ}
     exact (CFSG.Open.IsElemAbelian.comm hBs_ab hb (hB_le_Bs (hD_le_B hd))).symm
   have hBN : ∀ g ∈ Bs, g ∈ Subgroup.normalizer
       ((L ⊓ Subgroup.centralizer (D : Set G) : Subgroup G) : Set G) := fun g hg =>
-    mem_normalizer_inf_centralizer (hBsN_L hg) (hBs_cent_D hg)
+    l94_normalizes_inf (hBsN_L hg) (hBs_cent_D hg)
   have hBsN_J : Bs ≤ Subgroup.normalizer (J : Set G) := by
     intro b hb
     rw [Subgroup.mem_normalizer_iff_map_conj_eq, hJlayer]

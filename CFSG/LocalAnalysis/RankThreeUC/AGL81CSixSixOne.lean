@@ -15,6 +15,8 @@ import CFSG.LocalAnalysis.SectionRank.SubgroupRank
 import CFSG.Quasithin.Background.A1cRank
 import CFSG.RankThree.PartOne.K1214.CycAlg
 import Mathlib.Tactic.Group
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -289,8 +291,8 @@ private theorem three_le_pRank_top (hp : p.Prime) (hp3 : 3 < p) {R : Subgroup X}
       _ = p ^ 4 := by ring
   have : Fact (IsPGroup p P) := ⟨hPp⟩
   have hclass : CFSG.NilpotencyClassLe 3 P := CFSG.nilpotencyClassLe_of_card_le_p_four hPcard
-  have huP : u ∈ P := mem_sup_left (mem_zpowers u)
-  have hf₀P : ι f₀ ∈ P := mem_sup_right ⟨(f₀ : R), f₀.2, rfl⟩
+  have huP : u ∈ P := Subgroup.mem_sup_left (mem_zpowers u)
+  have hf₀P : ι f₀ ∈ P := Subgroup.mem_sup_right ⟨(f₀ : R), f₀.2, rfl⟩
   have hxp : x ^ p = 1 := by
     have h := CFSG.pth_mul_eq_one_of_class3 (R := P) hp2 hp3 hclass
       (u := ⟨u, huP⟩) (v := ⟨ι f₀, hf₀P⟩)
@@ -310,7 +312,7 @@ private theorem three_le_pRank_top (hp : p.Prime) (hp3 : 3 < p) {R : Subgroup X}
     exact mul_mem hxR (inv_mem (f₀ : R).2)
   have he1 : e ≠ 1 := fun h => he (h ▸ (center D).one_mem)
   have hE1 : IsElemAbelian p (zpowers (ι k)) :=
-    CFSG.Open.isElemAbelian_zpowers (by rw [← map_pow, hDp' k, map_one])
+    Quasithin.isElemAbelian_zpowers_of_pow_eq_one (by rw [← map_pow, hDp' k, map_one])
   have hE1c : Nat.card (zpowers (ι k)) = p := by rw [Nat.card_zpowers, hιord k hk1]
   have hE1eq : zpowers (ι k) = (zpowers k).map ι := (MonoidHom.map_zpowers ι k).symm
   have hιe : ι e ∉ zpowers (ι k) := by

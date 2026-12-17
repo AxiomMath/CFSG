@@ -5,7 +5,6 @@ public import Certificates.Certificate7093
 public import Certificates.Certificate919001
 public import Certificates.Certificate919003
 public import Certificates.Certificate919004
-public import Certificates.Certificate919010
 import CFSG.CGT.Foote82.T66.CertProofsBASMaximalAlt
 import CFSG.CGT.Foote82.T66.CertProofsBASMaximal
 import CFSG.CGT.Foote82.T66.CertProofsOmegaSixNormalizer
@@ -37,21 +36,26 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.Monster.Code.Weights
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.RankThree.PartTwo.Sec19.Item194Used
 public import CFSG.RankThree.PartTwo.Sec19.SimsTheoremCTypes
 public import CFSG.RankThree.PartTwo.Sec6.Statements
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 import CFSG.CGT.Foote82.T66.BranchAGen
 import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListA7Iso
+import Certificates.Kernel.Misc.OmegaSix.TIFacts
+public import Certificates.Data.Foote82OmegaSixTI
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -74,8 +78,8 @@ theorem ti_of_comm {L : Subgroup (GLV V)} {d l : GLV V}
   have heN : e ∈ Subgroup.normalizer (L : Set (GLV V)) :=
     Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.le_normalizer hl) hd)
       (Subgroup.inv_mem _ (Subgroup.le_normalizer hl))
-  have hew : e w ∈ commSpace L ⊤ := OmegaMinusMat.apply_mem_commSpace heN hw
-  have hdw : d w ∈ commSpace L ⊤ := OmegaMinusMat.apply_mem_commSpace hd hw
+  have hew : e w ∈ commSpace L ⊤ := BAS.apply_mem_commSpace_of_normalizer heN hw
+  have hdw : d w ∈ commSpace L ⊤ := BAS.apply_mem_commSpace_of_normalizer hd hw
   have hvv : ∀ y : V, y + y = 0 := fun y => by
     nth_rewrite 2 [← ZModModule.neg_eq_self y]
     exact add_neg_cancel y
@@ -128,9 +132,6 @@ open Matrix CFSG.CGT.Foote82.OmegaSix CFSG.ClassicalInvolution.Solomon73.Yamaki
 local notation "GL6" => GL (Fin 2 ⊕ Fin 2 ⊕ Fin 2) (ZMod 2)
 local notation "Mat6" => Matrix (Fin 2 ⊕ Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2 ⊕ Fin 2) (ZMod 2)
 
-theorem tiCheck_holds : tiCheck () = true :=
-  Certificates.certificate919010
-
 private theorem glCode_get_lt (t : GL6) {k : ℕ} (hk : k < 64) : (glCode t)[k]! < 64 := by
   rw [glCode, marr_get _ hk]
   exact vcode_lt _
@@ -142,7 +143,7 @@ theorem exists_ti_conj
     ∃ G ∈ omegaMinusTwo 2, D * (G * D * G⁻¹) = (G * D * G⁻¹) * D ∧
       ∃ v, ((D : Mat6) - 1) *ᵥ ((((G * D * G⁻¹ : GL6) : Mat6) - 1) *ᵥ v) ≠ 0 := by
   obtain ⟨i, hi, hie⟩ := exists_oEnum hDO
-  have h := tiCheck_holds
+  have h := KD.OmegaSix.tiCheck_ok
   simp only [tiCheck, allLt_iff] at h
   have hi' := h i hi
   rw [hie] at hi'
@@ -233,7 +234,7 @@ theorem basTIFails_omegaSix
     exact (α _).2
   have hrk := OmegaMinusMat.finrank_range_add hβs hβk hd hdd hD
   have hrk2 : 2 ≤ ((D : Mat6) - 1).rank := by
-    rw [Matrix.rank]
+    rw [← Matrix.finrank_range_mulVecLin]
     omega
   have hD1 : D ≠ 1 := by
     intro h
@@ -243,7 +244,7 @@ theorem basTIFails_omegaSix
   obtain ⟨ℓ, hℓ⟩ := hαs ⟨G, hG⟩
   have hαi := BASMax.injective_alpha hβk hrel' hf
   have hU : ∀ x ∈ Subgroup.normalizer (L : Set (GLV V)), ∀ w ∈ commSpace L ⊤,
-      x w ∈ commSpace L ⊤ := fun x hx w hw => OmegaMinusMat.apply_mem_commSpace hx hw
+      x w ∈ commSpace L ⊤ := fun x hx w hw => BAS.apply_mem_commSpace_of_normalizer hx hw
   have hαℓ : ((α ℓ : ↥(omegaMinusTwo 2)) : GL6) = G := by rw [hℓ]
   have hαℓi : ((α ℓ⁻¹ : ↥(omegaMinusTwo 2)) : GL6) = G⁻¹ := by
     rw [map_inv, Subgroup.coe_inv, hαℓ]
@@ -338,14 +339,6 @@ private theorem inv222_vec :
   apply key
   decide +kernel
 
-private theorem orderOf_eq_four {G : Type*} [Group G] {z : G} (h4 : z ^ 4 = 1) (h2 : z ^ 2 ≠ 1) :
-    orderOf z = 4 := by
-  have hd : orderOf z ∣ 4 := orderOf_dvd_of_pow_eq_one h4
-  have hn2 : ¬ orderOf z ∣ 2 := fun h => h2 (orderOf_dvd_iff_pow_eq_one.mp h)
-  have hle : orderOf z ≤ 4 := Nat.le_of_dvd (by norm_num) hd
-  generalize orderOf z = n at hd hn2 hle ⊢
-  interval_cases n <;> omega
-
 private theorem exists_order_four {π : Perm (Fin 6)} (hct : π.cycleType = {2, 2}) :
     ∃ σ : Perm (Fin 6), sign σ = 1 ∧ orderOf (π * (σ * π * σ⁻¹)) = 4 := by
   obtain ⟨g, hg⟩ := isConj_iff.mp (isConj_iff_cycleType_eq.mpr (cycleType_inv22.trans hct.symm))
@@ -356,7 +349,7 @@ private theorem exists_order_four {π : Perm (Fin 6)} (hct : π.cycleType = {2, 
     rw [← hg, MulAut.conj_apply]
     group
   rw [e, MulEquiv.orderOf_eq]
-  exact orderOf_eq_four inv22_facts.1 inv22_facts.2
+  exact OddStandard.SmallF3.HarrisU33.Outside.orderOf_eq_four inv22_facts.1 inv22_facts.2
 
 private theorem exists_ti_model {π : Perm (Fin 6)} (hct : π.cycleType = {2, 2, 2}) :
     ∃ σ : Perm (Fin 6), sign σ = 1 ∧
@@ -368,7 +361,7 @@ private theorem exists_ti_model {π : Perm (Fin 6)} (hct : π.cycleType = {2, 2,
   have hconj : ∀ (x : Perm (Fin 6)) (y : CFSG.Quasithin.AltHeart 6),
       heartAct 6 (g * x * g⁻¹) (heartAct 6 g y) = heartAct 6 g (heartAct 6 x y) := by
     intro x y
-    rw [← heartAct_mul, ← heartAct_mul, show g * x * g⁻¹ * g = g * x by group]
+    rw [← A6Coc.heartAct_mul_aux, ← A6Coc.heartAct_mul_aux, show g * x * g⁻¹ * g = g * x by group]
   have hσ : (g * cyc3 * g⁻¹) * π * (g * cyc3 * g⁻¹)⁻¹ = g * (cyc3 * inv222 * cyc3⁻¹) * g⁻¹ := by
     rw [← hg]
     group
@@ -430,13 +423,6 @@ private theorem heartAct_swap_sub {i j : Fin 6} (hij : i ≠ j) (y : CFSG.Quasit
         exact h1 _ _ (Ne.symm hx)
       · rw [swap_apply_of_ne_of_ne hki hkj, sub_self, ite_eq_right (by tauto)]
 
-private theorem eq_one_or_eq_of_mem_zpowers' {G : Type*} [Group G] {e k : G} (he : e * e = 1)
-    (hk : k ∈ Subgroup.zpowers e) : k = 1 ∨ k = e := by
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hk
-  have h2 : e ^ (2 : ℤ) = 1 := by rw [zpow_two, he]
-  rw [zpow_eq_zpow_emod n h2]
-  rcases Int.emod_two_eq_zero_or_one n with h | h <;> rw [h] <;> simp
-
 theorem basTIFails_altSix [Finite V] {L : Subgroup (GLV V)}
     (hL : IsAltNaturalModule L 6) (hf : FaithfulTildeV L) {d : GLV V}
     (hd : d ∈ Subgroup.normalizer (L : Set (GLV V))) (hd2 : orderOf d = 2)
@@ -480,7 +466,7 @@ theorem basTIFails_altSix [Finite V] {L : Subgroup (GLV V)}
     have hle : BAS.tvComm L d ≤ Submodule.span (ZMod 2) {(w₀ : V)} ⊔ tildeVBot L := by
       refine sup_le ?_ le_sup_right
       refine commSpace_le_iff.2 fun k hk u hu => ?_
-      rcases eq_one_or_eq_of_mem_zpowers' hdd hk with rfl | rfl
+      rcases mem_zpowers_involution hdd hk with rfl | rfl
       · rw [show (1 : GLV V) u = u from rfl, sub_self]
         exact Submodule.zero_mem _
       · have hdu : k u ∈ commSpace L ⊤ := d_mem_commSpace hd hu
@@ -593,7 +579,7 @@ theorem basTIFails_altSix [Finite V] {L : Subgroup (GLV V)}
       rw [Subgroup.coe_inv]
       rfl
     have hβw₃ : heartEquiv (β w₃) = heartAct 6 (σ * π * σ⁻¹) y := by
-      rw [hℓH, hπφ, hℓH, hwy, map_inv, Subgroup.coe_inv, hℓ, heartAct_mul, heartAct_mul]
+      rw [hℓH, hπφ, hℓH, hwy, map_inv, Subgroup.coe_inv, hℓ, A6Coc.heartAct_mul_aux, A6Coc.heartAct_mul_aux]
     set v₂ : ↥(commSpace L ⊤) := w₃ - w
     have hβv₂ : heartEquiv (β v₂) = heartAct 6 (σ * π * σ⁻¹) y - y := by
       rw [map_sub, map_sub, hβw₃, hwy]

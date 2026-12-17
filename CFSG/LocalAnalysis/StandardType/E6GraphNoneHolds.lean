@@ -5,6 +5,7 @@ public import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.LocalAnalysis.StandardType.E6GraphNoneStepFourField
 public import CFSG.LocalAnalysis.StandardType.E6GraphNoneStepFive
 public import CFSG.LocalAnalysis.StandardType.TwistedE6GraphNoneStepFiveField
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -20,7 +21,7 @@ private theorem mul_comm_of_conj_mem_centralizer {M : Type*} [Group M] {C : Subg
     P * c = c * P := by
   have hcη : MulAut.conj c * η = η * MulAut.conj c := Subgroup.mem_centralizer_singleton_iff.mp hc
   have hfix : η c = c := mulAut_conj_injective_of_center_eq_bot hZ
-    (by rw [← mulAut_mul_conj_mul_inv, ← hcη, mul_inv_cancel_right])
+    (by rw [← Fischer.mul_conj_mul_inv, ← hcη, mul_inv_cancel_right])
   have h := hηP c
   rw [hfix] at h
   calc P * c = (P * c * P⁻¹) * P := by group
@@ -35,12 +36,6 @@ private theorem not_fix_of_moved {M : Type*} [Group M] {C : Subgroup M} {P : M} 
   have h2 := congrArg Subtype.val (hfix _ h1)
   rw [hηP] at h2
   exact hzP h2
-
-private theorem card_comap_conj {H : Type*} [Group H]
-    (hinj : Function.Injective (MulAut.conj : H →* MulAut H))
-    {E : Subgroup (MulAut H)} (hEI : E ≤ (MulAut.conj : H →* MulAut H).range) :
-    Nat.card (E.comap (MulAut.conj : H →* MulAut H)) = Nat.card E := by
-  rw [← Subgroup.card_map_of_injective hinj, Subgroup.map_comap_eq_self hEI]
 
 
 section Eta
@@ -69,7 +64,7 @@ theorem e6_exists_moved_of_card_two {K : Type} [Field K] [Finite K] [CharP K 2]
   have hcard : Nat.card (E₁.subgroupOf (twistedFixedGroup TwistTag.E6 K (RingHom.id K))) =
       Nat.card E := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv,
-      Subgroup.card_map_of_injective (Subgroup.subtype_injective _), card_comap_conj hinj hEI]
+      Subgroup.card_map_of_injective (Subgroup.subtype_injective _), HardMathSupport.Seitz.TrialityOdd.Proving.card_comap_conj hinj hEI]
   exact E6GraphNoneSteps.e6_step5_K hK hp hp2 _ hE' (hcard ▸ hEcard)
     (b := ⟨c, hEP c hc⟩) ⟨c, hc, rfl⟩
 
@@ -122,7 +117,7 @@ theorem twistedE6GraphNoneEtaInn_holds : TwistedE6GraphNoneEtaInn := by
       · rintro _ ⟨e, he, rfl⟩
         exact hEP e he
       · rw [Subgroup.card_map_of_injective (Subgroup.subtype_injective _),
-          card_comap_conj hinj hEI]
+          HardMathSupport.Seitz.TrialityOdd.Proving.card_comap_conj hinj hEI]
         exact hEcard
     · have hcp : c ^ p = 1 := hinj (by rw [map_pow, map_one]; exact hEab.2 _ hβE)
       exact E6GraphNoneSteps.twE6_step4_K hf2 hK hσ hp hp2 c.2 (hEP c hβE)

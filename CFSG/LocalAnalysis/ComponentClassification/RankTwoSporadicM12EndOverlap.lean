@@ -5,6 +5,17 @@ public import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma38Core
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76S5C2
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicM12EndConfig
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicM12OverOdd
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.LocalAnalysis.ComponentClassification.TightEmbeddingConjugate
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -41,7 +52,7 @@ theorem exc_of_tightM {W : Type*} [Group W] [Finite W]
       mem_normalizer_of_commute_of_tightlyEmbedded hQ huQ
         (fun h => hu1 (congrArg Subtype.val h)) (Subtype.ext (by simpa using hUab u hu))
         (Subtype.ext hcu)
-    exact (Asc76.Sec5.mem_normalizer_map_subtype_iff Q _).mp h1
+    exact (mem_normalizer_map_subtype_iff Q _).mp h1
   by_contra hExc
   refine not_yWitness_map hψ hsyl hUab hQ' (hc _ ?_ ?_ hExc)
   · refine ⟨⟨⟨?_⟩⟩, ?_⟩
@@ -51,7 +62,7 @@ theorem exc_of_tightM {W : Type*} [Group W] [Finite W]
       rw [← map_mul, ← map_mul]
       congr 1
       apply Subtype.ext
-      exact commute_of_sq_eq_one hUab hx hy
+      exact FooteLit.commute_of_sq_eq_one hUab hx hy
     · rintro _ ⟨x, hx, rfl⟩
       rw [← map_pow]
       have : x ^ 2 = 1 := Subtype.ext (by simpa using hUab _ hx)
@@ -97,7 +108,7 @@ theorem m12_isSylowOf_overlap
     exact h1
   have hb₀E : permOfArr 24 m12E0[0]! ∈ E₀ := subset_closure ⟨0, by rw [hsz]; norm_num, rfl⟩
   have hnormD : autModel ≤ normalizer (blockGroup : Set (Equiv.Perm (Fin 24))) :=
-    (normal_subgroupOf_iff_le_normalizer blockGroup_le_autModel).1 m12_normal
+    (normal_subgroupOf_iff_le_normalizer blockGroup_le_autModel).1 ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp.Small.SM.normal_blockGroup_subgroupOf
   have hconjD : ∀ {v y : Equiv.Perm (Fin 24)}, v ∈ autModel → y ∈ blockGroup →
       v * y * v⁻¹ ∈ blockGroup := fun hv' hy => (mem_normalizer_iff.mp (hnormD hv') _).mp hy
   have hTc := hov.isMulCommutative h22 hm hnot
@@ -106,13 +117,13 @@ theorem m12_isSylowOf_overlap
   have hTM : T ≤ normalizer (A : Set G) := hov.sylow.le.trans inf_le_right
   have hTKg : T ≤ rightConjugate K g := hov.sylow.le.trans inf_le_left
   have hKg : TightlyEmbedded (rightConjugate K g) :=
-    AS76b.tightlyEmbedded_rightConjugate (AS76b.tightlyEmbedded_centralizer hA) g
+    CGT.PushingUpLit.LIT.Foote.tightlyEmbedded_conj (standardComponentIsStandard.tightlyEmbedded_centralizer hA) g
   have hPeven : Even (Nat.card (rightConjugate K g ⊓ normalizer (A : Set G) : Subgroup G)) :=
-    even_iff_two_dvd.mpr ((Asc76.Sec5.even_card_of_isPGroup hov.sylow.isPGroup hT1).two_dvd.trans
+    even_iff_two_dvd.mpr ((CGT.PushingUpLit.A4.L35.even_card_of_isPGroup hov.sylow.isPGroup hT1).two_dvd.trans
       (card_dvd_of_le hov.sylow.le))
   have hP' : TightlyEmbedded ((rightConjugate K g ⊓ normalizer (A : Set G)).subgroupOf
       (normalizer (A : Set G))) :=
-    AS76b.tightlyEmbedded_inf_subgroupOf_of_tightlyEmbedded hKg hPeven
+    CGT.PushingUpLit.LIT.Foote.tightlyEmbedded_inf_subgroupOf hKg hPeven
   have hT' : IsSylowOf 2 (T.subgroupOf (normalizer (A : Set G)))
       ((rightConjugate K g ⊓ normalizer (A : Set G)).subgroupOf (normalizer (A : Set G))) :=
     (Asc76.Sec5.isSylowOf_subgroupOf_iff hTM inf_le_right).mpr hov.sylow
@@ -203,7 +214,7 @@ theorem m12_isSylowOf_overlap
       simpa using (hψ.eq_one_iff _).mp h1
     have e1 : (t : G) = a' * (a'⁻¹ * t) := by group
     rw [e1]
-    exact mul_mem (mem_sup_left ha') (mem_sup_right hk')
+    exact mul_mem (Subgroup.mem_sup_left ha') (Subgroup.mem_sup_right hk')
   obtain ⟨a, ha, r, hr, htar⟩ := Asc76.Sec5.exists_mul_of_mem_sup_centralizer hov.sylowR htAK
     (hov.normalizesR htT) (m := 1) (by rw [pow_one]; exact ht2)
   have hrK : r ∈ K := hov.sylowR.le hr
@@ -311,9 +322,9 @@ theorem m12_isSylowOf_overlap
     (normal_subgroupOf_iff_le_normalizer hNQ).1 hNn
   have hT''N : T'' ≤ normalizer (N' : Set (normalizer (A : Set G))) := hT''Q.trans hQN
   have hNT : N' ⊓ T'' = ⊥ :=
-    two_subgroup_of_odd_eq_bot (N' ⊓ T'') N' hUQ'.isPGroup.to_inf_right hNodd inf_le_left
+    two_in_odd_eq_bot (N' ⊓ T'') N' hUQ'.isPGroup.to_inf_right hNodd inf_le_left
   have hcardsup : Nat.card (N' ⊔ T'' : Subgroup (normalizer (A : Set G))) =
-      Nat.card N' * Nat.card T'' := AS76b.card_sup_eq_mul hT''N hNT
+      Nat.card N' * Nat.card T'' := inv_card_sup hT''N hNT
   have hrel := relIndex_mul_card N' Q'
   rw [inf_eq_left.mpr hNQ, hkN] at hrel
   have hnd : ¬ 2 ∣ Nat.card N' := by
@@ -321,8 +332,8 @@ theorem m12_isSylowOf_overlap
     omega
   have hT''card : Nat.card T'' = 2 ^ kN := by
     rw [hUQ'.card_eq, ← hrel, Nat.factorization_mul (pow_ne_zero _ two_ne_zero) Nat.card_pos.ne',
-      Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hnd, add_zero,
-      Nat.factorization_pow, Finsupp.smul_apply, Nat.Prime.factorization_self Nat.prime_two,
+      add_apply, Nat.factorization_eq_zero_of_not_dvd hnd, add_zero,
+      Nat.factorization_pow, smul_apply, Nat.Prime.factorization_self Nat.prime_two,
       smul_eq_mul, mul_one]
   have hQeq : N' ⊔ T'' = Q' :=
     eq_of_le_of_card_ge (sup_le hNQ hT''Q) (by rw [hcardsup, hT''card, ← hrel, mul_comm])
@@ -346,7 +357,7 @@ theorem m12_isSylowOf_overlap
     exact Q'.mul_mem ((mem_normalizer_iff.mp hhQ b).mp hbQ |> fun h1 => by
       simpa [mul_assoc] using h1) (Q'.inv_mem hbQ)
   have hzA : ((⁅hN, b⁆ : normalizer (A : Set G)) : G) ∈ A := by
-    have := J2End.commutatorElement_mem_of_mem_left hhA b.2
+    have := comm_mem_of_normalizer hhA b.2
     simpa [commutatorElement_def] using this
   have hzψ : ψ ⁅hN, b⁆ = ψ t := by
     apply Subtype.ext
@@ -411,10 +422,10 @@ theorem m12_isSylowOf_of_overlap'
   have hR' : IsSylowOf 2 (S₀ ⊓ K) K :=
     hS₀.inf_of_le_normalizer le_sup_left (sup_le le_normalizer hTN)
   have hTR' : T ≤ normalizer ((S₀ ⊓ K : Subgroup G) : Set G) := fun t ht =>
-    Asc76.Sec5.mem_normalizer_inf (le_normalizer (hTS₀ ht)) (hTN ht)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer (hTS₀ ht)) (hTN ht)
   obtain ⟨c, -, hcR⟩ := exists_rightConjugate_eq_of_isSylowOf hR' hR
   have hR'd : ¬ IsDihedralTwoGroup (S₀ ⊓ K) := fun hd =>
-    hRd (Asc76.Sec5.isDihedralTwoGroup_of_mulEquiv
+    hRd (EvenSporadicStandard.Finkelstein77.Lemma25HProof.isDihedral_of_mulEquiv
       (by rw [← hcR]; exact R.equivMapOfInjective _ (MulAut.conj c⁻¹).injective) hd)
   exact m12_isSylowOf_overlap hc hE hO h22 h75 hA hm e hR'd ⟨hA, hy, hT, hT1, hR', hTR'⟩
 
@@ -435,21 +446,21 @@ theorem m12_isElemAbelian_of_not_dihedral
   set K := centralizer (A : Set G) with hKdef
   set K₀ := AS76b.oUpperTwoPrime K with hK₀def
   have hNA : normalizer (K : Set G) = normalizer (A : Set G) := AS76b.normalizer_centralizer_eq hA
-  have hRK₀ : R ≤ K₀ := Asc76.Sec5.le_oUpperTwoPrime_of_isPGroup hR.le hR.isPGroup
-  have hK₀K : K₀ ≤ K := AS76b.oUpperTwoPrime_le K
+  have hRK₀ : R ≤ K₀ := CGT.PushingUpLit.SolKNA.le_oUpperTwoPrime_of_isPGroup hR.le hR.isPGroup
+  have hK₀K : K₀ ≤ K := AS81.oUpper_le' K
   have hRK₀s : IsSylowOf 2 R K₀ := hR.of_le hRK₀ hK₀K
   have hNK : normalizer (K : Set G) ≤ normalizer (K₀ : Set G) :=
     AS76b.normalizer_le_normalizer_oUpperTwoPrime K
   have hReven : Even (Nat.card R) :=
     even_iff_two_dvd.mpr
-      (AS76b.two_dvd_card_of_isSylowOf hR (AS76b.tightlyEmbedded_centralizer hA).1)
+      (AS76b.two_dvd_card_of_isSylowOf hR (standardComponentIsStandard.tightlyEmbedded_centralizer hA).1)
   have hK₀even : Even (Nat.card K₀) :=
     even_iff_two_dvd.mpr (hReven.two_dvd.trans (card_dvd_of_le hRK₀))
   have hNeq : normalizer (K₀ : Set G) = normalizer (K : Set G) :=
     le_antisymm (Asc76.Sec5.normalizer_le_normalizer_of_tightlyEmbedded
-      (AS76b.tightlyEmbedded_centralizer hA) hK₀K hK₀even) hNK
+      (standardComponentIsStandard.tightlyEmbedded_centralizer hA) hK₀K hK₀even) hNK
   refine Asc76.Sec5.isElemAbelian_of_theorem4 h4' hA hodd hg hK₀K hNK
-    (Asc76.Sec5.oUpperTwoPrime_oUpperTwoPrime K) (fun y heven => ?_) hRK₀s
+    (ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.oUpperTwoPrime_idem K) (fun y heven => ?_) hRK₀s
     (Asc76.Sec5.one_lt_pRank_of_isSylowOf hR hm)
   by_cases hy : y ∈ normalizer (K : Set G)
   · have hKy : rightConjugate K₀ y = K₀ := (rightConjugate_eq_self_iff K₀ y).mpr (hNK hy)
@@ -465,7 +476,7 @@ theorem m12_isElemAbelian_of_not_dihedral
   have hTs := m12_isSylowOf_of_overlap' hc hE hO h22 h75 hA hm e hR hRd hyA hT hT1
   have hTK₀ : T ≤ rightConjugate K₀ y := by
     rw [hK₀def, ← Asc76X.oUpperTwoPrime_rightConjugate]
-    exact Asc76.Sec5.le_oUpperTwoPrime_of_isPGroup hTs.le hT.isPGroup
+    exact CGT.PushingUpLit.SolKNA.le_oUpperTwoPrime_of_isPGroup hTs.le hT.isPGroup
   refine ⟨T, hTs.of_le hTK₀ (rightConjugate_le_rightConjugate hK₀K y), ?_⟩
   rw [hNeq, hNA]
   exact hT.le.trans inf_le_right
@@ -491,7 +502,7 @@ theorem m12_false_of_not_dihedral
   have hTs := m12_isSylowOf_of_overlap' hc hE hO h22 h75 hA hm e hR hRd hg hT hT1
   have hRe := m12_isElemAbelian_of_not_dihedral hc hE hO h22 h75 h4' hA hodd hm e hR hRd hg
   have hR4 : 4 ≤ Nat.card R := by
-    obtain ⟨E, hER, -, hE4⟩ := Asc76X.exists_fourGroup_le
+    obtain ⟨E, hER, -, hE4⟩ := AS76b.exists_elemAbelian_four
       (Asc76.Sec5.one_lt_pRank_of_isSylowOf hR hm)
     rw [← hE4]
     exact card_le_of_le hER

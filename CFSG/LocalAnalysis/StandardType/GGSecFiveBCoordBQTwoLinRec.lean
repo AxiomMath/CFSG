@@ -159,7 +159,7 @@ private theorem ggSecFiveBCoordBLinQTwo_J_eq_block {B Bs : Subgroup G} {x : G}
     intro hi
     rw [hi, hI0, CFSG.SeitzReduction.SymplecticPilot.blockSpecialLinear_singleton_eq_bot,
       Subgroup.map_bot] at hJi
-    apply LinSemisimple.false_of_isQuasisimple_of_commute hJc.2.2
+    apply RootPlaneA.false_of_isQuasisimple_of_comm hJc.2.2
     intro a ha b hb
     simp only [hJi, Subgroup.mem_bot] at ha hb
     simp [ha, hb]

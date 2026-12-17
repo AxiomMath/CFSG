@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBUnitaryBHyper
 public import CFSG.LocalAnalysis.ComponentClassification.OddClassSelectorOrthLift
 public import CFSG.LocalAnalysis.ComponentInitial.EscapingNotOddUnitary
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -30,26 +31,6 @@ theorem le_ker_of_perfect {M : Type*} [CommGroup M] (χ : S →* M) {Y : Subgrou
   rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
   exact mul_comm _ _
 
-theorem commutatorElement_mul_central_left {a c z : S} (hz : z ∈ center S) :
-    ⁅a * z, c⁆ = ⁅a, c⁆ := by
-  have hz' := mem_center_iff.mp hz
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * z * c * (a * z)⁻¹ * c⁻¹ = a * (z * c) * z⁻¹ * a⁻¹ * c⁻¹ := by group
-    _ = a * (c * z) * z⁻¹ * a⁻¹ * c⁻¹ := by rw [← hz' c]
-    _ = a * c * a⁻¹ * c⁻¹ := by group
-
-theorem commutatorElement_mul_central_right {a c w : S} (hw : w ∈ center S) :
-    ⁅a, c * w⁆ = ⁅a, c⁆ := by
-  have hw' := mem_center_iff.mp hw
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * (c * w) * a⁻¹ * (c * w)⁻¹ = a * c * (w * a⁻¹) * w⁻¹ * c⁻¹ := by group
-    _ = a * c * (a⁻¹ * w) * w⁻¹ * c⁻¹ := by rw [← hw' a⁻¹]
-    _ = a * c * a⁻¹ * c⁻¹ := by group
-
-theorem commutatorElement_mul_central {a b z w : S} (hz : z ∈ center S) (hw : w ∈ center S) :
-    ⁅a * z, b * w⁆ = ⁅a, b⁆ := by
-  rw [commutatorElement_mul_central_left hz, commutatorElement_mul_central_right hw]
-
 theorem commutator_comap_perfect (θ : S →* P) (hθ : Function.Surjective θ)
     (hker : θ.ker ≤ center S) {X : Subgroup P} (hX : ⁅X, X⁆ = X) :
     ⁅⁅X.comap θ, X.comap θ⁆, ⁅X.comap θ, X.comap θ⁆⁆ = ⁅X.comap θ, X.comap θ⁆ ∧
@@ -68,7 +49,7 @@ theorem commutator_comap_perfect (θ : S →* P) (hθ : Function.Surjective θ)
   intro a ha b hb
   obtain ⟨y₁, hy₁, z₁, hz₁, rfl⟩ := hdec a ha
   obtain ⟨y₂, hy₂, z₂, hz₂, rfl⟩ := hdec b hb
-  rw [commutatorElement_mul_central hz₁ hz₂]
+  rw [commutatorElement_mul_center hz₁ hz₂]
   exact Subgroup.commutator_mem_commutator hy₁ hy₂
 
 theorem eq_of_mem_commutator_comap (θ : S →* P) (hker : θ.ker ≤ center S) {X : Subgroup P}
@@ -83,7 +64,7 @@ theorem eq_of_mem_commutator_comap (θ : S →* P) (hker : θ.ker ≤ center S) 
       rw [MonoidHom.mem_ker, map_mul, map_inv, hψ b hb, inv_mul_cancel])
     change ψ ⁅a, b⁆ = ⁅a, b⁆
     rw [map_commutatorElement, show ψ a = a * (a⁻¹ * ψ a) by group,
-      show ψ b = b * (b⁻¹ * ψ b) by group, commutatorElement_mul_central hza hzb]
+      show ψ b = b * (b⁻¹ * ψ b) by group, commutatorElement_mul_center hza hzb]
   exact fun g hg => hle hg
 
 theorem isComponentOf_map_of_intertwine {D : Type*} [Group D] (ι : P →* D)
@@ -105,7 +86,7 @@ theorem isComponentOf_map_of_intertwine {D : Type*} [Group D] (ι : P →* D)
       apply hι
       rw [he]
       exact hzψ
-  have h1 := SymmetricLocal.isComponentOf_map_of_injective ι hι hX
+  have h1 := StandardType.E6ThreeModel.isComponentOf_map_of_injective ι hι hX
   rw [hmap] at h1
   refine OddClassSelector.isComponentOf_of_normal_le h1 inf_le_right ?_
   constructor
@@ -145,7 +126,7 @@ theorem mem_range_toSesqUnitary {y : sesqUnitaryGroup (stdHermForm h 4)}
       rw [← hM]
       rfl
   have hdet : (M : Matrix (Fin 4) (Fin 4) K).det = 1 := by
-    rw [← LinearMap.det_toLin', Matrix.toLin'_apply']
+    rw [← Matrix.det_mulVecLin]
     have hMl : (M : Matrix (Fin 4) (Fin 4) K).mulVecLin =
         ((y : LinearMap.GeneralLinearGroup K (Fin 4 → K)) : (Fin 4 → K) →ₗ[K] Fin 4 → K) :=
       LinearMap.ext hMv

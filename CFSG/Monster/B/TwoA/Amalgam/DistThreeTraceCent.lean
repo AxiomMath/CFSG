@@ -42,33 +42,6 @@ theorem wAct_centU
     wAct v0 (centU w : Kstab v0) = rowsEnd (centRowsOf w) :=
   wAct_foldl_centU w 1 Co2Inv.idRows (by rw [OneMemClass.coe_one, wAct_one, rowsEnd_idRows])
 
-theorem centCheck_comm : ∀ w ∈ centWords,
-    rowsMul (centRowsOf w) (Unitary.genRows 6) = rowsMul (Unitary.genRows 6) (centRowsOf w) :=
-  Certificates.certificate3126.1
-
-theorem centCheck_rel :
-    (∀ t < 22, centP₁[t]! = relRow centRel₁ t ∧ centP₂[t]! = relRow centRel₂ t) ∧
-      Co2.Native.actD 22 centP₁ centW0 = 0 ∧ Co2.Native.actD 22 centP₂ centW0 = 0 ∧
-      (∀ t < 22, centP₁[t]! < 2 ^ 22 ∧ centP₂[t]! < 2 ^ 22) ∧
-      (∀ i ∈ centRel₁, i < 28) ∧ (∀ i ∈ centRel₂, i < 28) ∧ (∀ i ∈ centSel, i < 28) ∧
-      centWords.length = 28 ∧ centSel.length = 22 ∧ centW0 < 2 ^ 22 :=
-  Certificates.certificate3126.2.1
-
-theorem centCheck_brute : Nat.all (2 ^ 22) (fun y _ =>
-    !(Co2.Native.actD 22 centP₁ y == 0 && Co2.Native.actD 22 centP₂ y == 0) ||
-      centCands.contains y) = true :=
-  Certificates.certificate3126.2.2.1
-
-theorem centCheck_basis : frows centW0 = Co2Inv.idRows :=
-  Certificates.certificate3126.2.2.2.1
-
-theorem centCheck_cases : ∀ y ∈ centCands,
-    frows y = Co2Inv.idRows ∨ frows y = Unitary.genRows 6 ∨
-      (Co2.Native.actD 22 (frows y) 6144 ≠ 6144 ∧ Co2.Native.actD 22 (frows y) 6144 < 2 ^ 22) ∨
-      (Co2.Native.actD 22 (frows y) 60 < 2 ^ 22 ∧
-        ∀ j < 2300, Co2.Native.vectors[j]! ≠ Co2.Native.actD 22 (frows y) 60) :=
-  Certificates.certificate3126.2.2.2.2
-
 theorem actGo_lt22 (rows : Array ℕ) (v : ℕ) (hr : ∀ i < 22, rows[i]! < 2 ^ 22) :
     ∀ n acc, n ≤ 22 → acc < 2 ^ 22 → CFSG.Monster.VisCert.Native.actGo rows v n acc < 2 ^ 22
   | 0, acc, _, h => h
@@ -157,7 +130,7 @@ theorem wAct_eq_rowsEnd_frows
     {y : ℕ}
     (hy : wAct v0 (z : Kstab v0) (decW centW0) = decW y) :
     wAct v0 (z : Kstab v0) = rowsEnd (frows y) := by
-  obtain ⟨-, -, -, -, -, -, hsel, -, hlen, -⟩ := centCheck_rel
+  obtain ⟨-, -, -, -, -, -, hsel, -, hlen, -⟩ := CertificateChecks.Batch3126.centCheck_rel
   have hb : wAct v0 (z : Kstab v0) * rowsEnd (bvecs centW0) = rowsEnd (bvecs y) := by
     refine eq_rowsEnd_of fun s => ?_
     have hs : (s : ℕ) < centSel.length := by rw [hlen]; exact s.2
@@ -172,13 +145,13 @@ theorem wAct_eq_rowsEnd_frows
     rw [mul_apply_eq_comp, rowsEnd_qbW, e, e]
     exact wAct_actD_centW0 hz (hsel _ hmem) hy
   calc wAct v0 (z : Kstab v0) = wAct v0 (z : Kstab v0) * (rowsEnd (bvecs centW0) *
-        rowsEnd centBinv) := by rw [rowsEnd_mul, ← frows, centCheck_basis, rowsEnd_idRows, mul_one]
+        rowsEnd centBinv) := by rw [rowsEnd_mul, ← frows, CertificateChecks.Batch3126.centCheck_basis, rowsEnd_idRows, mul_one]
     _ = rowsEnd (frows y) := by rw [← mul_assoc, hb, rowsEnd_mul, frows]
 
 theorem mem_centCands
     {y : ℕ} (hy0 : y < 2 ^ 22)
     (hy : wAct v0 (z : Kstab v0) (decW centW0) = decW y) : y ∈ centCands := by
-  obtain ⟨hrows, h1, h2, hlt, hr1, hr2, -, -, -, -⟩ := centCheck_rel
+  obtain ⟨hrows, h1, h2, hlt, hr1, hr2, -, -, -, -⟩ := CertificateChecks.Batch3126.centCheck_rel
   have key : ∀ {r : List ℕ} {P : Array ℕ}, (∀ t < 22, P[t]! = relRow r t) →
       (∀ t < 22, P[t]! < 2 ^ 22) → (∀ i ∈ r, i < 28) → Co2.Native.actD 22 P centW0 = 0 →
       Co2.Native.actD 22 P y = 0 := by
@@ -190,7 +163,7 @@ theorem mem_centCands
     exact Co2.decW_injective (actD_lt22 hPlt y) (by norm_num) e2
   have hy1 := key (fun t ht => (hrows t ht).1) (fun t ht => (hlt t ht).1) hr1 h1
   have hy2 := key (fun t ht => (hrows t ht).2) (fun t ht => (hlt t ht).2) hr2 h2
-  have h := centCheck_brute
+  have h := CertificateChecks.Batch3126.centCheck_brute
   rw [Nat.all_eq_finRange_all, List.all_eq_true] at h
   have hy' := h ⟨y, hy0⟩ (List.mem_finRange _)
   simp only [hy1, hy2, beq_self_eq_true, Bool.and_self, Bool.not_true, Bool.false_or,
@@ -206,13 +179,13 @@ theorem centU_mem_Cr
   rw [Co2Inv.Cr, Subgroup.mem_centralizer_singleton_iff, ← genK_six]
   apply Co2Inv.eq_of_wAct_eq
   rw [wAct_mul, wAct_mul, wAct_centU, wAct_genK_eq_rowsEnd, rowsEnd_mul, rowsEnd_mul,
-    centCheck_comm w hw]
+    CertificateChecks.Batch3126.centCheck_comm w hw]
 
 theorem eq_one_or_eq_genU_six_of_commute
     {z : Unitary.Usig}
     (hz : ∀ u : Unitary.Usig, Unitary.sigmaAct Rsp (Unitary.phiU u) = Rsp → z * u = u * z) :
     z = 1 ∨ z = Unitary.genU 6 := by
-  obtain ⟨-, -, -, -, -, -, -, hlen, -, hw0⟩ := centCheck_rel
+  obtain ⟨-, -, -, -, -, -, -, hlen, -, hw0⟩ := CertificateChecks.Batch3126.centCheck_rel
   have hz' : ∀ i < 28, (z : Kstab v0) * (centU centWords[i]! : Kstab v0) =
       (centU centWords[i]! : Kstab v0) * z := by
     intro i hi
@@ -228,7 +201,7 @@ theorem eq_one_or_eq_genU_six_of_commute
   have hσ : wAct v0 (z : Kstab v0) (decW 6144) = decW 6144 := by
     rw [← Unitary.sigmaW_eq_decW]
     exact Unitary.mem_Usig.1 z.2
-  rcases centCheck_cases y hcand with h | h | ⟨hne, hlt⟩ | ⟨hlt, hnot⟩
+  rcases CertificateChecks.Batch3126.centCheck_cases y hcand with h | h | ⟨hne, hlt⟩ | ⟨hlt, hnot⟩
   · left
     apply Subtype.ext
     apply Co2Inv.eq_of_wAct_eq

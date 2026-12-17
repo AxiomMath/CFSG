@@ -170,7 +170,7 @@ set_option maxHeartbeats 0 in
 theorem keys_ok : keyCodes.all (fun m => G (rootsOf ()) (decodeB (rootsOf ()).length m)) = true := by
   decide +kernel
 
-private theorem a3_f4_check_0 : check () = true := by
+public theorem a3_f4_check_0 : check () = true := by
   show (rootsClosed (rootsOf ()) && mainCheck (rootsOf ())) = true
   rw [roots_closed, mainCheck_of _ keyCodes keys_cover keys_ok]
   rfl
@@ -178,9 +178,5 @@ private theorem a3_f4_check_0 : check () = true := by
 end CertificateChecks.Batch715501
 
 namespace Certificates
-
-open Certificates.A3LatticeF4 in
-theorem certificate715501 : check () = true := by
-  exact CertificateChecks.Batch715501.a3_f4_check_0
 
 end Certificates

@@ -38,13 +38,13 @@ theorem urPair_eq (C : Fin 3 → Array ℕ) (w : List (Fin 3)) :
 
 theorem cobFb_eq (v : ℕ) : cobFb v = cobFbK v := by
   rw [cobFb, packBlks_eq, packN_eq_proved]
-  refine orN_congr fun s hs => ?_
+  refine CFSG.KC.CTIBq.Aux.orN_congr fun s hs => ?_
   rw [unpackBlk_eq, packM_bxor_proved, packM_bmul_proved, packM_bmul_proved,
     packM_unpackN_proved, h1G_spec s hs]
 
 theorem h1Fb_eq (v : ℕ) : h1Fb v = h1FbK v := by
   rw [h1Fb, packBlks_eq, packN_eq_proved]
-  refine orN_congr fun k hk => ?_
+  refine CFSG.KC.CTIBq.Aux.orN_congr fun k hk => ?_
   have hw : ∀ s ∈ (h1Rels.getD k []).map Fin.val, s < 3 := by
     intro s hs
     obtain ⟨t, -, rfl⟩ := List.mem_map.mp hs

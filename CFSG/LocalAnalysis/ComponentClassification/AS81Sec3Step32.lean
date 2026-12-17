@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3Model
 public import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -73,7 +74,7 @@ theorem step32_of :
     refine isSylowOf_of_card hXaL ?_
     rw [hXa4, hLa60]
     have h1 : (60 : ℕ) = 2 ^ 2 * 15 := by norm_num
-    rw [h1, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    rw [h1, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by decide)]
     norm_num

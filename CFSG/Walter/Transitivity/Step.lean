@@ -5,6 +5,7 @@ import CFSG.Walter.Transitivity.Family
 import CFSG.Walter.Transitivity.OddCore
 import CFSG.Walter.Transitivity.Coprime
 import CFSG.Walter.Transitivity.Generation
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -21,7 +22,7 @@ theorem exists_mem_normalizer_not_mem {Q D : Subgroup G} {q : Nat.Primes}
     lt_top_iff_ne_top.mpr fun h => hne (le_antisymm hDQ (Subgroup.subgroupOf_eq_top.mp h))
   have h := normalizerCondition_of_isPiSubgroup_singleton hQ _ hlt
   rw [← Subgroup.subgroupOf_normalizer_eq hDQ] at h
-  obtain ⟨x, hxN, hxD⟩ := IsConcreteLE.exists_of_lt h
+  obtain ⟨x, hxN, hxD⟩ := exists_mem_notMem_of_lt h
   exact ⟨x, x.2, hxN, hxD⟩
 
 omit [Finite G] in
@@ -53,18 +54,18 @@ theorem exists_conjBy_of_not_le_normalizer {X T Q₁ Q₂ : Subgroup G} {q : Nat
     ∃ k : (X ⊓ Subgroup.centralizer (T : Set G) : Subgroup G), Q₂ = Q₁.conjBy (k : G) := by
   let D : Subgroup G := Q₁ ⊓ Q₂
   let Y : Subgroup G := X ⊓ Subgroup.normalizer (D : Set G)
-  have hTD : T ≤ Subgroup.normalizer (D : Set G) := le_normalizer_inf hQ₁.1.2.2 hQ₂.1.2.2
+  have hTD : T ≤ Subgroup.normalizer (D : Set G) := LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hQ₁.1.2.2 hQ₂.1.2.2
   have hTY : T ≤ Y := le_inf hTX hTD
   have hYX : Nat.card Y < Nat.card X :=
     Subgroup.card_lt_of_lt (lt_of_le_of_ne inf_le_left fun h => hXD (h.symm.le.trans inf_le_right))
   have hTnY : T ≤ Subgroup.normalizer (Y : Set G) :=
-    le_normalizer_inf (hTX.trans Subgroup.le_normalizer) (hTD.trans Subgroup.le_normalizer)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (hTX.trans Subgroup.le_normalizer) (hTD.trans Subgroup.le_normalizer)
   have hgrow : ∀ {Q : Subgroup G}, Q ∈ section7HStarFamily X T ({q} : Set Nat.Primes) →
       D ≤ Q → D ≠ Q → Q ⊓ Y ∈ section7HFamily Y T ({q} : Set Nat.Primes) ∧
         Nat.card D < Nat.card (Q ⊓ Y : Subgroup G) := by
     intro Q hQ hDQ hne
     refine ⟨⟨inf_le_right, IsPiSubgroup.of_le inf_le_left hQ.1.2.1,
-      le_normalizer_inf hQ.1.2.2 hTnY⟩, ?_⟩
+      LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hQ.1.2.2 hTnY⟩, ?_⟩
     obtain ⟨x, hxQ, hxN, hxD⟩ := exists_mem_normalizer_not_mem hQ.1.2.1 hDQ hne
     refine Subgroup.card_lt_of_lt (lt_of_le_of_ne
       (le_inf hDQ (le_inf (hDQ.trans hQ.1.1) Subgroup.le_normalizer)) fun heq => ?_)
@@ -113,7 +114,7 @@ theorem exists_conjBy_of_le_normalizer {X Q₁ Q₂ V : Subgroup G} {q : Nat.Pri
     intro Q hQ
     have hmem : Q ⊔ (Q₁ ⊓ Q₂) ∈ section7HFamily X T ({q} : Set Nat.Primes) := by
       refine ⟨sup_le hQ.1.1 (inf_le_left.trans hQ₁.1.1), ?_,
-        le_normalizer_sup hQ.1.2.2 (le_normalizer_inf hQ₁.1.2.2 hQ₂.1.2.2)⟩
+        le_normalizer_sup' hQ.1.2.2 (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hQ₁.1.2.2 hQ₂.1.2.2)⟩
       exact isPiSubgroup_singleton_of_isPGroup
         ((isPGroup_of_isPiSubgroup_singleton hQ.1.2.1).to_sup_of_normal_right'
           (isPGroup_of_isPiSubgroup_singleton (IsPiSubgroup.of_le inf_le_left hQ₁.1.2.1))
@@ -139,7 +140,7 @@ theorem exists_conjBy_of_le_normalizer {X Q₁ Q₂ V : Subgroup G} {q : Nat.Pri
       Q ⊓ C ≤ K := fun hQ =>
     le_map_pPrimeCore_of_sylow_le_normalizer T hTY (inf_le_inf_right C hQ.1.1)
       (Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_le inf_le_left) (hodd hQ.1.2.1))
-      (le_normalizer_inf hQ.1.2.2 hTnC)
+      (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hQ.1.2.2 hTnC)
   have hcop : Nat.Coprime (Nat.card (T : Subgroup G)) (Nat.card K) := by
     obtain ⟨n, hn⟩ := T.isPGroup.exists_card_eq
     rw [hn]
@@ -148,8 +149,8 @@ theorem exists_conjBy_of_le_normalizer {X Q₁ Q₂ V : Subgroup G} {q : Nat.Pri
     (hTY.trans (le_normalizer_map_pPrimeCore Y))
     (Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hKY)) hcop
     (hLK hQ₁) (hLK hQ₂) (IsPiSubgroup.of_le inf_le_left hQ₁.1.2.1)
-    (IsPiSubgroup.of_le inf_le_left hQ₂.1.2.1) (le_normalizer_inf hQ₁.1.2.2 hTnC)
-    (le_normalizer_inf hQ₂.1.2.2 hTnC)
+    (IsPiSubgroup.of_le inf_le_left hQ₂.1.2.1) (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hQ₁.1.2.2 hTnC)
+    (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hQ₂.1.2.2 hTnC)
   obtain ⟨Q₃, hQ₃, hSQ₃⟩ := exists_mem_section7HStarFamily_of_mem_family
     (⟨hSK.trans (hKY.trans inf_le_left), hSπ, hTS⟩ :
       S ∈ section7HFamily X T ({q} : Set Nat.Primes))

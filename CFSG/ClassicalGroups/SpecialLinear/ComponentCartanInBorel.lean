@@ -78,7 +78,7 @@ theorem exists_elemAbelian_diagTorus_meet_ker_eq_bot
       intro i
       change SpecialLinearGroup.toLin' (diagGen (n := n) (F := F) t hn i) (Pi.single j 1) =
         Pi.single j 1
-      rw [SpecialLinearGroup.toLin'_apply, Matrix.toLin'_apply, coe_diagGen,
+      rw [SpecialLinearGroup.toLin'_apply, coe_diagGen,
         Matrix.diagonal_mulVec_single]
       have hval : diagUnit (n := n) (F := F) t hn i j = 1 := diagUnit_of_ne t hn i (hj1 i) hj2
       rw [hval]
@@ -98,7 +98,7 @@ theorem exists_elemAbelian_diagTorus_meet_ker_eq_bot
     have hsc := Matrix.SpecialLinearGroup.scalar_eq_self_of_mem_center hgcen j
     have hlam : (g : Matrix (Fin n) (Fin n) F) j j = 1 := by
       have h1 := congrArg (fun v : Fin n → F => v j) hgfix
-      rw [SpecialLinearGroup.toLin'_apply, Matrix.toLin'_apply,
+      rw [SpecialLinearGroup.toLin'_apply,
         Matrix.mulVec_single_one, Matrix.col_apply] at h1
       simpa using h1
     have hone : (g : Matrix (Fin n) (Fin n) F) = 1 := by
@@ -151,7 +151,7 @@ theorem exists_cartan_in_borel_of_linear_component
   have hHc0rank : 3 ≤ CFSG.Open.pRank q Hc0 :=
     CFSG.SectionRank.le_pRank hq.one_lt le_rfl hHc0elem hHc0card
   have hU0map : CFSG.QuasithinUnique.IsSylowTwoOf (U0.map π) ⊤ :=
-    CFSG.AGLEmbedding.isSylowTwoOf_map_top_of_surjective hU0 hπsurj
+    Quasithin.H13.Ch4.L3M.isSylowTwoOf_map_top hU0 hπsurj
   have hHc0norm : Hc0 ≤ Subgroup.normalizer (U0.map π : Set L) := by
     calc Hc0 = T.map π := rfl
       _ ≤ (Subgroup.normalizer (U0 : Set SL)).map π := Subgroup.map_mono hTnorm

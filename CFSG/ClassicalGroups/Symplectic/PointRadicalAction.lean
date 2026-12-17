@@ -82,7 +82,7 @@ private theorem exists_orth_not_mem_span (hm : 2 ≤ m) {u : Fin m ⊕ Fin m →
   have h3 : Module.finrank K (LinearMap.ker (spForm m K u)) ≤ 1 := by
     calc _ ≤ Module.finrank K (Submodule.span K {u}) := Submodule.finrank_mono hker
       _ = 1 := finrank_span_singleton hu
-  rw [finrank_spSpace] at h1
+  rw [LocalAnalysis.ComponentInitial.OrthogonalSplit.finrank_split] at h1
   omega
 
 omit [Finite K] [CharP K 2] in

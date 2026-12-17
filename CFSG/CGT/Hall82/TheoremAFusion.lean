@@ -202,10 +202,6 @@ theorem conj_sq (H : Steps12 G M θ π) {g a : G}
   calc a * a = g * ((g⁻¹ * a * g) * (g⁻¹ * a * g)) * g⁻¹ := by group
     _ = 1 := by rw [h]; group
 
-omit [Finite G] in
-theorem card_conjSubgroup (g : G) (T : Subgroup G) : Nat.card (conjSubgroup g T) = Nat.card T :=
-  Subgroup.card_map_of_injective (MulAut.conj g).injective
-
 section Hall14
 
 variable (S : Setting G M θ z π) (F : Facts) (H : Steps12 G M θ π)
@@ -226,7 +222,7 @@ theorem conj_le_M : conjSubgroup g (CFSG.Open.pCoreOf 2 M) ≤ M := by
     rwa [e] at h
   have hP' : IsSylowOf 2 (conjSubgroup g⁻¹ P) M := by
     refine CFSG.ABGLocalTools.isSylowOf_of_card hP'M ?_
-    rw [card_conjSubgroup]
+    rw [RankThree.GF2n.Stroth80.endgC_card]
     exact hP.card_eq
   have hVP' : CFSG.Open.pCoreOf 2 M ≤ conjSubgroup g⁻¹ P :=
     CFSG.ClassicalInvolution.GlaubermanAut.isSylowOf_le_of_le_normalizer hP' S.isPGroup
@@ -330,7 +326,7 @@ theorem exists_t : ∃ t ∈ conjSubgroup g (CFSG.Open.pCoreOf 2 M), ∃ htM : t
     · exact (S.θ_eq_one_iff _).mp h
     · exact absurd h (hno w hw (hWM hw))
   have hWeq : conjSubgroup g (CFSG.Open.pCoreOf 2 M) = CFSG.Open.pCoreOf 2 M :=
-    Subgroup.eq_of_le_of_card_ge hWV (by rw [card_conjSubgroup])
+    Subgroup.eq_of_le_of_card_ge hWV (by rw [RankThree.GF2n.Stroth80.endgC_card])
   have hgN : g ∈ Subgroup.normalizer ((CFSG.Open.pCoreOf 2 M : Subgroup G) : Set G) := by
     rw [Subgroup.mem_normalizer_iff]
     intro h
@@ -363,7 +359,7 @@ theorem conj_inf_V_eq (t : G) (ht : t ∈ conjSubgroup g (CFSG.Open.pCoreOf 2 M)
   set f : ↥(W.subgroupOf M) →* Perm (Fin 6) := θ.comp (W.subgroupOf M).subtype with hfdef
   have hker := Subgroup.card_ker_mul_card_range f
   have hcardW : Nat.card ↥(W.subgroupOf M) = 32 := by
-    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hWM).toEquiv, card_conjSubgroup,
+    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hWM).toEquiv, RankThree.GF2n.Stroth80.endgC_card,
       S.card_V F]
   have hrange : Nat.card f.range ≤ 2 := by
     have hle2 : f.range ≤ Subgroup.zpowers (swap i j) := by
@@ -526,7 +522,7 @@ theorem conj_eq_z (S : Setting G M θ z π) (F : Facts) (H : Steps12 G M θ π) 
     have e : (g45⁻¹ * k)⁻¹ * (g45⁻¹ * w * g45) * (g45⁻¹ * k) = k⁻¹ * w * k := by group
     rw [e]
   have hcardA : Nat.card ↥(W02 ⊓ W) = 16 := by
-    rw [← hmap, card_conjSubgroup, hcard16]
+    rw [← hmap, RankThree.GF2n.Stroth80.endgC_card, hcard16]
   have hle : W02 ⊓ W ≤ CFSG.Open.pCoreOf 2 M := by
     rintro w ⟨hw02, hw45⟩
     have hwM := conj_le_M S F H h45 hx45π hg45 hw45

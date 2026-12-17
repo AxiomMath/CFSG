@@ -5,6 +5,7 @@ module
 public import CFSG.LinearAlgebra.CoprimeActions.BinarySmallAutomorphismOddRank
 public import CFSG.LocalAnalysis.RankThreeUC.WeakModules
 public import CFSG.LocalAnalysis.SectionRank.AmbientRank
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 

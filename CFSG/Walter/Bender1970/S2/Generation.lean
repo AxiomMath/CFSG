@@ -4,6 +4,11 @@ public import CFSG.Walter.Bender1970.S2.PSL2Overgroups
 public import CFSG.Walter.Bender1970.S2.Inner
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.FStarSubnormal
 public import CFSG.Walter.JRFacts
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -42,7 +47,7 @@ theorem centralizer_sup_centralizer_eq_top {L : Type*} [Group L] [Finite L] {u v
     obtain ⟨g, hg⟩ := isConj_iff.mp hconj
     have hcard : Nat.card (Subgroup.centralizer ({v} : Set L)) =
         Nat.card (Subgroup.centralizer ({u} : Set L)) := by
-      rw [← hg, centralizer_conj_eq_map]
+      rw [← hg, Assembly.Dichotomy.centralizer_conj_eq]
       exact Nat.card_congr ((MulAut.conj g).subgroupMap _).toEquiv.symm
     have heq : Subgroup.centralizer ({v} : Set L) = Subgroup.centralizer ({u} : Set L) :=
       Subgroup.eq_of_le_of_card_ge hle hcard.ge
@@ -51,7 +56,7 @@ theorem centralizer_sup_centralizer_eq_top {L : Type*} [Group L] [Finite L] {u v
       rw [← hZu, hZv]
       exact Subgroup.mem_zpowers v
     have hv1 : v ≠ 1 := by rintro rfl; simp at hv
-    rcases eq_one_or_eq_of_mem_zpowers hu hvu with h1 | h1
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements hu hvu with h1 | h1
     · exact hv1 h1
     · exact huv h1.symm
 
@@ -191,11 +196,6 @@ theorem bender1970_2_6
     · rintro _ ⟨y, hy, rfl⟩
       exact hsW b hb hb1 ⟨y.2, hy⟩
   exact hle ⟨⟨x, hx⟩, hx', rfl⟩
-
-theorem isKleinFour_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : IsKleinFour A) : IsKleinFour B :=
-  ⟨(Nat.card_congr e.toEquiv).symm.trans h.card_four,
-    (Monoid.exponent_eq_of_mulEquiv e).symm.trans h.exponent_two⟩
 
 theorem bender1970_2_6_subgroup
     {G : Type} [Group G] [Finite G] {H : Subgroup G}

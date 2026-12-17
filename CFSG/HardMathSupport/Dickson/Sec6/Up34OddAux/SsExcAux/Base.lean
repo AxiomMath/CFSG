@@ -7,6 +7,7 @@ public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma54
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7Case1
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7ToolsB
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -96,12 +97,6 @@ section Orders
 
 variable {R : Type} [Group R] [Finite R]
 
-theorem up34_not_sq_dvd_20160 {ℓ : ℕ} (hℓ : ℓ.Prime) (h5 : 5 ≤ ℓ) : ¬ ℓ ^ 2 ∣ 20160 := by
-  intro h
-  have hle : ℓ ^ 2 ≤ 20160 := Nat.le_of_dvd (by norm_num) h
-  have hl : ℓ ≤ 141 := by nlinarith
-  interval_cases ℓ <;> first | (exfalso; revert hℓ; norm_num; done) | (exfalso; revert h; norm_num)
-
 theorem up34_pow_dvd_20160 {ℓ n : ℕ} (hℓ : ℓ.Prime) (h5 : 5 ≤ ℓ) (h : ℓ ^ n ∣ 20160) :
     ℓ ^ n ≤ 7 := by
   have h2 : Nat.Coprime ℓ 2 := (Nat.coprime_primes hℓ Nat.prime_two).2 (by omega)
@@ -141,7 +136,7 @@ theorem up34_card_le_seven (hR : Group.IsPerfect R)
     exact card_eq_of_isLThreeFour h
   have hN : ¬ ℓ ^ 2 ∣ (Subgroup.center R).index := by
     rw [hidx]
-    exact up34_not_sq_dvd_20160 hℓ h5
+    exact not_sq_dvd_20160 hℓ h5
   let g : ↥V →* R ⧸ Subgroup.center R := (QuotientGroup.mk' (Subgroup.center R)).comp V.subtype
   have hinj : Function.Injective g := by
     rw [injective_iff_map_eq_one]
@@ -169,13 +164,6 @@ theorem not_isLThreeFour_of_pGroup (hR : Group.IsPerfect R) {ℓ : ℕ} (hℓ : 
 end Orders
 
 section Central
-
-theorem isLThreeFour_of_surjective_central {C R : Type*} [Group C] [Group R]
-    (hC : Group.IsPerfect C) (f : C →* R) (hf : Function.Surjective f)
-    (hker : f.ker ≤ Subgroup.center C) (h : IsLThreeFour (R ⧸ Subgroup.center R)) :
-    IsLThreeFour (C ⧸ Subgroup.center C) := by
-  obtain ⟨e⟩ := CFSG.Goldschmidt.G37.nonempty_centerQuotientEquiv hC f hf hker
-  exact IsLThreeFour.of_mulEquiv e.symm h
 
 theorem not_isLThreeFour_of_surjective_central {C R : Type} [Group C] [Group R] [Finite C]
     (hC : Group.IsPerfect C) (f : C →* R) (hf : Function.Surjective f)

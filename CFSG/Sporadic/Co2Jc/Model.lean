@@ -299,3 +299,26 @@ theorem Qj_induction {P : MulAut ↥Jc → Prop} (one : P 1)
 end Q
 
 end CFSG.Sporadic.Co2Jc
+
+end
+
+namespace CFSG.Sporadic.Co2Jc.NoZ4
+open CFSG.Sporadic.Co2Jc
+open CFSG.Sporadic.Co2Smith
+open Subgroup
+
+public theorem Jc_sq (a : ↥Jc) : a * a = 1 := by
+  obtain ⟨m, hm, rfl⟩ := exists_jcA a
+  rw [← jcA_xor, Nat.xor_self, jcA_zero]
+
+end CFSG.Sporadic.Co2Jc.NoZ4
+
+namespace CFSG.Sporadic.Co2Jc
+
+public theorem qWord_flatMap (w : List ℕ) (f : ℕ → List ℕ) :
+    qWord (w.flatMap f) = (w.map fun l => qWord (f l)).prod := by
+  induction w with
+  | nil => simp [qWord_nil]
+  | cons a t ih => simp [List.flatMap_cons, qWord_append, ih]
+
+end CFSG.Sporadic.Co2Jc

@@ -19,12 +19,6 @@ variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMo
   {Q : QuadraticForm (ZMod 3) V} {hQ : Q.Nondegenerate}
 
 omit [Finite G] in
-theorem t5_layerCent_le_inf (L : Subgroup G) (s : G) :
-    layerCent L s ≤ L ⊓ centralizer ({s} : Set G) := by
-  unfold layerCent CFSG.inSubgroup
-  exact Subgroup.map_subtype_le _
-
-omit [Finite G] in
 theorem t5_k1_comm {φ : ↥L →* omegaGroup hQ} {s : G} {τ : OGroup Q}
     (hact : CoverAct L φ s (orthToSim Q τ)) {g : G} (hgL : g ∈ L) (hgs : s * g = g * s) :
     τ * ((φ ⟨g, hgL⟩ : omegaGroup hQ) : OGroup Q) =

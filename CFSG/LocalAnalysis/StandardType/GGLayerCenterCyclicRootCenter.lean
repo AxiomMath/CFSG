@@ -25,10 +25,6 @@ theorem corootPair_sub_smul {δ : Fin τ.rank → ℤ} (hδ : IsRoot τ δ) (u w
     iform_sub_right, iform_smul_right]
   ring
 
-theorem corootPair_smul_smul (w : WeylGroup τ) (δ v : Fin τ.rank → ℤ) :
-    corootPair (w • δ) (w • v) = corootPair δ v := by
-  simp only [corootPair, iform_smul]
-
 theorem corootPair_rootReflection_smul {β δ : Fin τ.rank → ℤ} (hβ : IsRoot τ β)
     (hδ : IsRoot τ δ) (v : Fin τ.rank → ℤ) :
     corootPair (rootReflection β • δ) v = corootPair δ v - corootPair β v * corootPair δ β := by
@@ -80,14 +76,6 @@ theorem exists_corootPair_eq_sum (hΨ : IsRootComponent Ψ) {γ : Fin τ.rank �
   obtain ⟨u, hu, β', hβ', rfl⟩ := exists_smul_simpleRoot hΨ hγ
   exact exists_corootPair_eq_sum_of_mem hu hβ'
 
-theorem corootPair_eq_sum_single {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β) (v : Fin τ.rank → ℤ) :
-    corootPair β v = ∑ j, v j * corootPair β (Pi.single j 1) := by
-  have hv : v = ∑ j, v j • (Pi.single j 1 : Fin τ.rank → ℤ) := by
-    funext k
-    simp [Finset.sum_apply, Pi.single_apply]
-  conv_lhs => rw [hv]
-  exact CFSG.HardMathSupport.Timmesfeld.RootAut.corootPair_sum hβ _ _ _
-
 end Coroot
 
 section Torus
@@ -125,7 +113,7 @@ theorem rootChar_simpleCorootHom
     rootChar (simpleCorootHom Ψ x) v = ∏ β, x β ^ corootPair (β : Fin τ.rank → ℤ) v := by
   have hβ : ∀ β : simpleRoots Ψ, corootPair (β : Fin τ.rank → ℤ) v =
       ∑ j, corootPair (β : Fin τ.rank → ℤ) (Pi.single j 1) * v j := fun β => by
-    rw [corootPair_eq_sum_single (simpleRoots_isRoot β.2)]
+    rw [HardMathSupport.Timmesfeld.CrossChar.corootPair_eq_sum (simpleRoots_isRoot β.2)]
     exact Finset.sum_congr rfl fun j _ => mul_comm _ _
   calc rootChar (simpleCorootHom Ψ x) v
       = ∏ j, ∏ β, x β ^ (corootPair (β : Fin τ.rank → ℤ) (Pi.single j 1) * v j) := by

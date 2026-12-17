@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec11.KS11Lie6ProofACent
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67D4MnFrame
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67D4PlaneMinus
 public import CFSG.Sporadic.Suz.Simple
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -47,8 +48,8 @@ theorem exp_of_twistedTorus {ℓ f : ℕ} [Fact ℓ.Prime] {L : Type} [Field L] 
   obtain ⟨h1, h3⟩ := d4Q_eq_of_pow_eq_one hFr h3q ha ha3
   obtain ⟨γ, rfl⟩ := exists_tup_of_pow_three hζ ha3
   refine ⟨γ, ?_, hea.symm⟩
-  have h1' : γ i1 = γ i0 := pow_val_inj hζ h1
-  have h3' : γ i3 = γ i0 := pow_val_inj hζ h3
+  have h1' : γ i1 = γ i0 := StandardType.QTwo.qtwoDU5_pow_val_inj hζ h1
+  have h3' : γ i3 = γ i0 := StandardType.QTwo.qtwoDU5_pow_val_inj hζ h3
   funext i
   simp only [rhoExp]
   fin_cases i

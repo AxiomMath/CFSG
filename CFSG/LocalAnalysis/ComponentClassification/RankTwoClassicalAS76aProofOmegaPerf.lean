@@ -469,11 +469,11 @@ theorem mem_perfectCore_of_singular_two [Finite K] (hQ : Q.polarBilin.Nondegener
     ⟨hS₂w' ▸ hΩ (hLiso ⟨g', rfl⟩) (hiso h₁w' hQa₁ hQw'), hcomm h₂w' (Or.inr rfl) h₁w' h₂w'⟩
   have hS₁wcore : siegelGL Q a₁ w h₁w ∈
       perfectCore (StatedOmega ⇑Q ⊓ centralizer ({M} : Set (GL ι K))) :=
-    hS₁w ▸ commutatorElement_mem_perfectCore' hS₂wC (hLcore ⟨g, rfl⟩)
+    hS₁w ▸ Quasithin.F146Field.Case2b.comm_mem_perfectCore_left hS₂wC (hLcore ⟨g, rfl⟩)
   have hMc : M = ⁅siegelGL Q a₁ w h₁w, siegelGL Q a₂ w' h₂w'⁆ := by
     apply Units.ext
     rw [commutatorElement_siegelGL h₁w h₂w' h₁w' h₂w h12, hww', one_smul, hMN, hNa]
-  have h := commutatorElement_mem_perfectCore' hS₂w'C hS₁wcore
+  have h := Quasithin.F146Field.Case2b.comm_mem_perfectCore_left hS₂w'C hS₁wcore
   rwa [← hMc] at h
 
 theorem orthogonalSingularPerfect : OrthogonalSingularPerfect := by

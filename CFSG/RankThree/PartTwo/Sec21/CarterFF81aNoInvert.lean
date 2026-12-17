@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.CarterFF81aIsolationFix
 import CFSG.GroupTheory.CommutingProductFixedSubgroup
 public import CFSG.RankThree.PartTwo.Sec21.CarterFF81aXtau
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Tactic.Group
 
 @[expose] public section
 
@@ -313,7 +315,7 @@ theorem FF81Hyp.tau_isolated_of_no_conj_into_L (h : FF81Hyp b L)
     apply hbB_ne
     have h := congrArg (fun z => τ'⁻¹ z) h1
     simpa using h
-  rcases eq_or_eq_inv_of_mem_zpowers (b := bB) horderB hτ'b_mem hτ'b_ne with hfix | hinv'
+  rcases eq_or_eq_inv_of_orderOf_three (y := bB) horderB hτ'b_mem hτ'b_ne with hfix | hinv'
   · exact tau_eq_of_conj_commute_fix_b (B := B) hbB hb₁B hb₂B hb₃B rfl hE4 h.ord
       (FF81X.tau_mem hτN) hτX2 hτXb hτX₁ hτX₂ hτX₃ hτXfix hσX hcomm' hfix
   · exact absurd hinv'

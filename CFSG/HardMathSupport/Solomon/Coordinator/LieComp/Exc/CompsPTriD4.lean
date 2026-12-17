@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.CompsPFamilies
 import CFSG.HardMathSupport.Dickson.DefCharOuter.Export.ExcTrialityOrient
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.NotA6
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public section
 
@@ -14,13 +15,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.HardMathSupport.Dickson.DefCharOuter.Export CFSG.Yardstones.Md0ec50421ce4
 
 set_option linter.unusedSectionVars false
-
-theorem pow_pow_add_mul_eq_of_card_exc {k : Type*} [Field k] [Finite k] {ℓ m : ℕ}
-    (hk : Nat.card k = ℓ ^ m) (a b : ℕ) (c : k) : c ^ ℓ ^ (m * a + b) = c ^ ℓ ^ b := by
-  have : Fintype k := Fintype.ofFinite k
-  have hq : Fintype.card k = ℓ ^ m := by rw [← Nat.card_eq_fintype_card, hk]
-  have he : ℓ ^ (m * a + b) = (ℓ ^ m) ^ a * ℓ ^ b := by rw [pow_add, pow_mul]
-  rw [he, pow_mul, ← hq, FiniteField.pow_card_pow]
 
 theorem exists_cubic_exponent_exc {ℓ p f' : ℕ} (hp : p.Prime) (hp3 : p ≠ 3) {K : Type} [Field K]
     (K₀ : Subfield K) [Finite K₀] (hk : Nat.card K₀ = ℓ ^ (3 * f')) (σ : K ≃+* K)
@@ -35,7 +29,7 @@ theorem exists_cubic_exponent_exc {ℓ p f' : ℕ} (hp : p.Prime) (hp3 : p ≠ 3
   have hpe : f' * p = 3 * f' * (p / 3) + f' * (p % 3) := by
     have := Nat.div_add_mod p 3
     nlinarith [this]
-  have h1 := pow_pow_add_mul_eq_of_card_exc (ℓ := ℓ) (m := 3 * f') (k := K₀) hk (p / 3)
+  have h1 := SignalizerFunctorTheorem.CatalogBridge.pow_pow_add_mul_eq (ℓ := ℓ) (m := 3 * f') (k := K₀) hk (p / 3)
     (f' * (p % 3)) c
   rw [← hpe] at h1
   rw [hσ, SubmonoidClass.coe_pow, ← pow_mul]
@@ -76,7 +70,7 @@ theorem isChevSimple_graphFixedRootGroup_cubic_exc {ℓ f' : ℕ} (hℓ : ℓ.Pr
   have hA6 : IsEmpty (graphFixedRootGroup TwistTag.D4 K σ₁.toRingHom ≃*
       alternatingGroup (Fin 6)) :=
     ⟨fun f => (isEmpty_cat_alt6 ⟨.trialityD4 q', hv'⟩ (Or.inl rfl)).false (eCat.trans f)⟩
-  exact ⟨isChevSimple_congr e.symm hchev, ⟨fun f => hA6.false (e.symm.trans f)⟩⟩
+  exact ⟨LocalAnalysis.GLTheoremA.I141F.isChevSimple_congr' e.symm hchev, ⟨fun f => hA6.false (e.symm.trans f)⟩⟩
 
 theorem trialityFieldExportP {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) : TrialityFieldExportP p := by
   intro ℓ f hℓ' hf K _ _ hK σ hσ φ hφp hφout
@@ -105,7 +99,7 @@ theorem trialityFieldExportP {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) : Triality
   obtain ⟨δc, hδcdef⟩ : ∃ δc, φ' ^ (3 * f') = δc := ⟨_, rfl⟩
   have hδc : ∀ c, δc c = c ^ ℓ ^ (3 * f') := fun c => by
     rw [← hδcdef]
-    exact ringAut_pow_apply_of_frobenius hφ' _ c
+    exact pow_apply_eq_pow_of_frobenius hφ' _ c
   have hδcord : orderOf δc = p := by
     rw [← hδcdef, orderOf_pow_of_dvd (by omega)
       (by rw [hφord', hff']; exact ⟨p, by ring⟩), hφord', hff',
@@ -152,7 +146,7 @@ theorem trialityFieldExportP {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) : Triality
       (baseChangeGL_injective _)
   have eM : ↥(fixSubgroup δ₀) ≃* graphFixedRootGroup TwistTag.D4 (fixSubfield δc)
       (fixSubfieldRestrict σ δc).toRingHom := e3.trans eJ.symm
-  have hchevE : IsChevSimple ℓ ↥(fixSubgroup δ₀) := isChevSimple_congr eM.symm hG₀
+  have hchevE : IsChevSimple ℓ ↥(fixSubgroup δ₀) := LocalAnalysis.GLTheoremA.I141F.isChevSimple_congr' eM.symm hG₀
   have hA6E : IsEmpty ((↥(fixSubgroup δ₀) ⧸ Subgroup.center ↥(fixSubgroup δ₀)) ≃*
       alternatingGroup (Fin 6)) :=
     isEmpty_quotient_center_alt6 (b3Lie_center_eq_bot hncE)

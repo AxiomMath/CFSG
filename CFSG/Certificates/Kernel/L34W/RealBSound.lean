@@ -4,6 +4,10 @@ module
 public import Certificates.Data.Kernel.L34W.RealB
 public import CFSG.Certificates.Kernel.L34W.OutCovSound
 public import CFSG.Certificates.Kernel.L34W.FixSound
+import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Certificates.Kernel.Spor.RawSlSound
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_15
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_16
 
 public section
 
@@ -14,23 +18,9 @@ open CFSG.PSL3Four.Native CFSG.ComponentClassification.GrSLit.L34Facts
 open CFSG.ComponentClassification.GrSLit.L34Facts.Real CFSG.ComponentClassification.GrSLit.L34Facts.Real.WIso
 open CFSG.KLie.CT (notB)
 
-theorem fld_pmk' {n w : ℕ} {f : ℕ → ℕ} (hn : n < 16777216) (hf : ∀ x < n, f x < 2 ^ w) :
-    PF.Fld w (pmk n w f) (fun i => if i < n then f i else 0) := by
-  have hc := PF.clog_spec hn
-  have h := PF.fld_pmkT n w f hf (clog n) 0
-  have e : pmk n w f = pmkT n w f (clog n) 0 := by
-    unfold pmk
-    rw [PF.strictN_eqP]
-  rw [e]
-  refine PF.fld_congr h fun i => ?_
-  by_cases hi : i < n
-  · have h2 : i < 2 ^ clog n := by omega
-    simp [hi, h2]
-  · simp [hi]
-
 theorem pg_pmk' {n w i : ℕ} {f : ℕ → ℕ} (hn : n < 16777216) (hf : ∀ x < n, f x < 2 ^ w)
     (hi : i < n) : pg w (mask w) (pmk n w f) i = f i := by
-  rw [PF.pg_of_fld (fld_pmk' hn hf) (by simp only [hi, ↓reduceIte]; exact hf i hi)]
+  rw [PF.pg_of_fld (KLC.E8.fld_pmk hn hf) (by simp only [hi, ↓reduceIte]; exact hf i hi)]
   simp [hi]
 
 theorem allM_all {f : MElt → Bool} : allM.all f = true ↔ ∀ c < 1024, f (dec c) = true := by
@@ -66,10 +56,6 @@ theorem betaK_lt {A : ℕ → ℕ} (b i x : ℕ) : betaK A b i x < 1024 := by
   rw [betaK_eq]
   have : pg 10 (mask 10) b (x / 16) < 1024 := pg_lt' 10 b _
   exact mk_lt (by omega)
-
-theorem bIf_true {c x y : Bool} (hc : c = true) (h : bIf(c, x, y) = true) : x = true := by
-  subst hc
-  exact h
 
 theorem outI_eq : ∀ i < 36, outI i = !repInS.contains i := by decide +kernel
 
@@ -125,10 +111,10 @@ theorem isAhM_dec (hT : T1Of T)
     {v : ℕ} (hv : v < 1024) : isAhM κ (dec v) = hasBit AH (v / 16) := by
   have hk : v / 16 < 64 := by omega
   have h16 : 16 * (v / 16) < 1024 := by omega
-  rw [hAh _ hk, Bool.eq_iff_iff, isAhM, allM_all, allN_iff']
+  rw [hAh _ hk, Bool.eq_iff_iff, isAhM, allM_all, Orb.allN_iff]
   constructor
   · intro h j hj
-    rw [bIf_eq']
+    rw [Orb.bIf_eq]
     split
     · next hbj =>
       have h1 := h (bc j) (bc_lt hj)
@@ -142,7 +128,7 @@ theorem isAhM_dec (hT : T1Of T)
     cases hbc : isBhM κ (dec c)
     · rfl
     · obtain ⟨j, hj, rfl, hbj⟩ := (bh_iff hT hm hB hc).1 hbc
-      have h1 := bIf_true hbj (h j hj)
+      have h1 := Raw.bIf_of_true hbj (h j hj)
       unfold commC at h1
       rw [eqC_eq, dec_mulC hT h16 hc, dec_mulC hT hc h16, dec_sixteen] at h1
       rw [Bool.not_true, Bool.false_or, eqKM_eq hm, dec_eq v, eqKB_comm_ctr]
@@ -154,7 +140,7 @@ theorem invK_eq (hA : AlOf A) {i : ℕ} (hi : i < 36) (k₁ k₂ : ℕ) :
       ((k₁ : ZMod 4) * ((alphaEntry i 64).2.2.1 : ZMod 4) +
         (k₂ : ZMod 4) * ((alphaEntry i 65).2.2.1 : ZMod 4)).val) := by
   unfold invK
-  rw [strictB_eq', strictB_eq', bitC_eq, hA i 64 hi (by norm_num), hA i 65 hi (by norm_num)]
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, bitC_eq, hA i 64 hi (by norm_num), hA i 65 hi (by norm_num)]
   simp only [quad]
   rw [cast_val_add, cast_val_add]
   rfl
@@ -174,7 +160,7 @@ theorem liftsK_eq (hA : AlOf A)
     rw [invK_eq hA hi, hκ]
     push_cast
     rfl
-  rw [Bool.eq_iff_iff, liftK, allN_iff', liftsK, List.all_eq_true]
+  rw [Bool.eq_iff_iff, liftK, Orb.allN_iff, liftsK, List.all_eq_true]
   constructor
   · intro h n hn
     rw [key]
@@ -191,9 +177,9 @@ theorem fixB_of (hT : T1Of T) (hA : AlOf A) (hb : boundsOK T A = true)
     (hB : ∀ j < 64, hasBit BH j = eqC m (mulC T (bc j) (bc j)) 0) {t i : ℕ} (ht : t < 64)
     (hi : i < 36) (h : fixBM κ t i = true) : fixB T A m BH (16 * t) (invC T (16 * t)) i = true := by
   unfold fixB
-  rw [allN_iff']
+  rw [Orb.allN_iff]
   intro j hj
-  rw [bIf_eq']
+  rw [Orb.bIf_eq]
   split
   · next hbj =>
     have h1 := (allM_all.1 h) (bc j) (bc_lt hj)
@@ -212,7 +198,7 @@ theorem pow4M_eq (hG : GensG G) (hy : yOK G Y = true) {t i : ℕ} (ht : t < 64) 
   unfold pow4M pow4K
   dsimp only
   rw [e, comp_eq hc hc, comp_eq (cn_pc hc hc) (cn_pc hc hc), idTab42,
-    beq_unpack (cn_pc (cn_pc hc hc) (cn_pc hc hc)) cn_pidn, strictB_eq']
+    beq_unpack (cn_pc (cn_pc hc hc) (cn_pc hc hc)) cn_pidn, CFSG.KS.PF.strictB_eqP]
 
 theorem brow_pmk (hT : T1Of T) (hA : AlOf A) (hb : boundsOK T A = true) {t i : ℕ} (ht : t < 64)
     (hi : i < 36) :
@@ -232,20 +218,20 @@ theorem tagOK_spec {AH b i w f : ℕ} (h : tagOK T A m AH b i w f = true) :
     (∀ v < 1024, hasBit AH (v / 16) = true → uK T A b i w v / 16 = 0 ∧
       eqC m (mulC T (uK T A b i w v) (uK T A b i w v)) 0 = true ∧ eqC m (uK T A b i w v) 0 = false) := by
   unfold tagOK at h
-  simp only [strictB_eq'] at h
+  simp only [CFSG.KS.PF.strictB_eqP] at h
   have hv : f % 1024 < 1024 := Nat.mod_lt _ (by norm_num)
-  rcases bIf_iff.1 h with ⟨-, h⟩ | ⟨-, h⟩
+  rcases CertificateChecks.MonsterExist.ShortKey.bRec_true.1 h with ⟨-, h⟩ | ⟨-, h⟩
   · rw [bNot_eq, Bool.not_eq_true'] at h
     exact Or.inl ⟨_, hv, h⟩
-  rcases bIf_iff.1 h with ⟨-, h⟩ | ⟨-, h⟩
+  rcases CertificateChecks.MonsterExist.ShortKey.bRec_true.1 h with ⟨-, h⟩ | ⟨-, h⟩
   · rw [bAnd_iff] at h
     exact Or.inr (Or.inl ⟨_, hv, h.1, h.2⟩)
-  rcases bIf_iff.1 h with ⟨-, h⟩ | ⟨-, h⟩
+  rcases CertificateChecks.MonsterExist.ShortKey.bRec_true.1 h with ⟨-, h⟩ | ⟨-, h⟩
   · rw [bAnd_iff, bAnd_iff, bNot_eq, Bool.not_eq_true'] at h
     exact Or.inr (Or.inr (Or.inl ⟨_, hv, h.1, Nat.eq_of_beq_eq_true h.2.1, h.2.2⟩))
-  rcases bIf_iff.1 h with ⟨-, h⟩ | ⟨-, h⟩
+  rcases CertificateChecks.MonsterExist.ShortKey.bRec_true.1 h with ⟨-, h⟩ | ⟨-, h⟩
   · refine Or.inr (Or.inr (Or.inr fun v hv' hab => ?_))
-    have h1 := bIf_true hab (allN_spec h v hv')
+    have h1 := Raw.bIf_of_true hab (allN_spec h v hv')
     rw [bAnd_iff, bAnd_iff, bNot_eq, Bool.not_eq_true'] at h1
     exact ⟨Nat.eq_of_beq_eq_true h1.1, h1.2.1, h1.2.2⟩
   · exact absurd h (by decide)
@@ -281,7 +267,7 @@ theorem c6_core (hT : T1Of T) (hA : AlOf A) (hb : boundsOK T A = true)
     unfold fixKB
     rw [← eqKM_eq hm]
     exact hfix
-  have h1 := bIf_true hfc (allN_spec h w hw)
+  have h1 := Raw.bIf_of_true hfc (allN_spec h w hw)
   rw [Bool.not_true, Bool.false_or]
   rcases tagOK_spec h1 with ⟨v, hv, hne⟩ | ⟨v, hv, hab, h0⟩ | ⟨v, hv, hab, h2, h3⟩ | hall
   · have e : (allM.all fun x => eqKM κ (betaYM t i (betaYM t i x))
@@ -336,7 +322,7 @@ theorem cK_sound (hT : T1Of T) (hA : AlOf A) (hb : boundsOK T A = true) (hG : Ge
           !(allM.all fun x => eqKM κ (betaYM t i (betaYM t i x)) (mulM (mulM w x) (invM w))) ||
           trichM κ (allM.filter (isAhM κ)) t i w) = true := by
   unfold cK at h
-  simp only [strictB_eq'] at h
+  simp only [CFSG.KS.PF.strictB_eqP] at h
   rw [bAnd_iff, bAnd_iff] at h
   obtain ⟨⟨h1, h2⟩, h3⟩ := h
   generalize pg 64 (mask 64) (H hc) 0 = BH at h1 h2 h3
@@ -351,13 +337,13 @@ theorem cK_sound (hT : T1Of T) (hA : AlOf A) (hb : boundsOK T A = true) (hG : Ge
         c6T T A m AH (16 * t) (invC T (16 * t)) i (W (64 * (36 * hc + i) + t)) = true) := by
     intro i hi hl t ht hf
     rw [liftsK_eq hA hm hκ hi] at hl
-    have h4 := bIf_true hl (allN_spec h3 i hi)
-    have h5 := bIf_true (fixB_of hT hA hb hm hB ht hi hf) (allN_spec h4 t ht)
+    have h4 := Raw.bIf_of_true hl (allN_spec h3 i hi)
+    have h5 := Raw.bIf_of_true (fixB_of hT hA hb hm hB ht hi hf) (allN_spec h4 t ht)
     rw [bAnd_iff] at h5
     obtain ⟨h6, h7⟩ := h5
     refine ⟨by rw [pow4M_eq hG hy ht hi]; exact h6, fun hS => ?_⟩
     have ho : outI i = true := by rw [outI_eq i hi, hS]; rfl
-    exact bIf_true ho h7
+    exact Raw.bIf_of_true ho h7
   refine ⟨?_, ?_⟩
   · rw [List.all_eq_true]
     intro i hi'
@@ -385,7 +371,7 @@ theorem cK_sound (hT : T1Of T) (hA : AlOf A) (hb : boundsOK T A = true) (hG : Ge
       rw [Bool.not_true, Bool.false_or]
       have h6 := (main i hi hl t ht hf).2 hS
       unfold c6T at h6
-      rw [strictB_eq'] at h6
+      rw [CFSG.KS.PF.strictB_eqP] at h6
       exact c6_core hT hA hb hm hB hAh hi (brow_pmk hT hA hb ht hi) h6
     · rfl
 

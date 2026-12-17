@@ -12,7 +12,6 @@ import CFSG.Timmesfeld.Bridge.Asc72BenderInvolution
 import CFSG.Timmesfeld.Bridge.OddLocalCommonBasic
 import CFSG.GH74.GLS.Bg.Iii2.L41Basic
 import CFSG.GroupTheory.ABGLocalTools.Constraint
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
 public import CFSG.Timmesfeld.Bridge.Asc72Lift
@@ -20,7 +19,6 @@ public import CFSG.Timmesfeld.Bridge.Asc73Quotient
 import CFSG.CGT.Timmesfeld75.Statements
 import CFSG.CGT.Timmesfeld75.Targets
 import CFSG.Fischer.NoF25.Local
-import CFSG.GH74.GLS.Defs
 import CFSG.GH74.GLS.Stage1.Thm2.Recip.Comp
 import CFSG.GH74.Statements
 import CFSG.GroupTheory.Fitting.LayerTopBot
@@ -35,13 +33,13 @@ import CFSG.LocalAnalysis.ComponentClassification.RankTwoBenderAutE4Unitary
 import CFSG.LocalAnalysis.ComponentClassification.RankTwoBenderONan
 import CFSG.LocalAnalysis.ComponentInitial.BlockOvergroupDichotomy
 import CFSG.LocalAnalysis.ComponentInitial.GeneralizedFittingProduct
-import CFSG.OddTranspositions.AlmostSimple
-import CFSG.OddTranspositions.Disconnected
 import CFSG.OddTranspositions.WreathQuotient
 import CFSG.Sporadic.FischerOddCore.Fi24AlmostSimple
 import CFSG.Sporadic.FischerOddCore.Fi24R2CompBase
 import CFSG.Sporadic.FischerOddCore.FischerOuterBasic
 import CFSG.Timmesfeld.Transvection.Statement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 
 public section
@@ -54,15 +52,6 @@ section Helpers
 
 variable {X : Type} [Group X] {F : Set X} {U : Type} [Group U]
   (p : X →* Multiplicative (ZMod 2) × U)
-
-private theorem eq_one_of_mem_of_odd {K : Subgroup X} (hK : Odd (Nat.card K)) {k : X}
-    (hk : k ∈ K) (h2 : k * k = 1) : k = 1 := by
-  have hdvd : orderOf k ∣ Nat.card K := Subgroup.orderOf_dvd_natCard K hk
-  have h2' : orderOf k ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact h2)
-  rcases (Nat.dvd_prime Nat.prime_two).mp h2' with h | h
-  · exact orderOf_eq_one_iff.mp h
-  · rw [h] at hdvd
-    exact absurd hdvd hK.not_two_dvd_nat
 
 private theorem commute_iff_eq_or_map (hF : IsOddTransp F) (hodd : Odd (Nat.card p.ker))
     {d e : X} (hd : d ∈ F) (he : e ∈ F) :
@@ -81,7 +70,7 @@ private theorem commute_iff_eq_or_map (hF : IsOddTransp F) (hodd : Odd (Nat.card
           _ = d * (d * e) * e := by rw [hc.eq]
           _ = d * d * (e * e) := by group
           _ = 1 := by rw [hd2, he2, one_mul]
-      exact hF.eq_of_mul_eq_one hd (eq_one_of_mem_of_odd hodd hmem hsq)
+      exact hF.eq_of_mul_eq_one hd (eq_one_of_mul_self_of_odd hodd hmem hsq)
   · rintro (rfl | ⟨hne, hc⟩)
     · exact Commute.refl d
     · rcases hF.commute_or_odd hd he with h | h
@@ -473,7 +462,7 @@ theorem injOn_centSet_of_isTriangle (hS : Setup X F) (hU : CFSG.BenderSuzuki.IsB
   have hKL : Odd (Nat.card (p.ker.subgroupOf L)) :=
     Odd.of_dvd_nat hodd (Subgroup.card_comap_dvd_of_injective p.ker L.subtype
       Subtype.val_injective)
-  have hle := CFSG.ABGLocalTools.le_oddCore_of_normal (H := L) inferInstance hKL
+  have hle := ComponentClassification.UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal (X := L) inferInstance hKL
   intro x hx y hy hxy
   have hx2 := hS.oddT.mul_self_eq_one hx.1
   have hmem : x * y ∈ p.ker := by
@@ -549,7 +538,7 @@ theorem odd_card_twoOddCore (hQ1 : CFSG.pCore 2 X = ⊥) :
     Odd (Nat.card (EightOne.twoOddCore X)) := by
   have hinj : Function.Injective (QuotientGroup.mk' (CFSG.pCore 2 X)) := by
     rw [← MonoidHom.ker_eq_bot_iff, QuotientGroup.ker_mk', hQ1]
-  exact Odd.of_dvd_nat CFSG.ABGLocalTools.odd_card_oddCore
+  exact Odd.of_dvd_nat GH74.GLS.SP.Local.zstar_odd_card_oddCore
     (Subgroup.card_comap_dvd_of_injective _ _ hinj)
 
 omit [Finite U] in

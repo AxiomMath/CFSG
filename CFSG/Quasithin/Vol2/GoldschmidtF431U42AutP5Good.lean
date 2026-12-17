@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42AutP2That
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -71,27 +73,12 @@ theorem card_cent_e0_lt :
     exact Set.ncard_le_ncard hsub (Set.toFinite _)
   rw [List.toFinset_card_of_nodup hnd, List.length_map, eW37_length] at h1
   have h2 := Subgroup.card_mul_index (H := Subgroup.centralizer ({e0A} : Set Ah))
-  rw [Subgroup.index_centralizer_eq_ncard, card_A] at h2
+  rw [Subgroup.index_centralizer_eq_ncard, RankThree.GF2n.Parrott.card_QA45] at h2
   by_contra hge
   push Not at hge
   have h3 : 1440 * 37 ≤ Nat.card ↥(Subgroup.centralizer ({e0A} : Set Ah)) *
       (_root_.conjugatesOf e0A).ncard := Nat.mul_le_mul hge h1
   omega
-
-theorem card_centralizer_conj {G : Type*} [Group G] (f h : G) :
-    Nat.card ↥(Subgroup.centralizer ({h * f * h⁻¹} : Set G)) =
-      Nat.card ↥(Subgroup.centralizer ({f} : Set G)) := by
-  have e := U42.centralizer_map (MulAut.conj h) f
-  rw [show h * f * h⁻¹ = (MulAut.conj h) f from rfl, e]
-  exact Subgroup.card_map_of_injective (MulAut.conj h).injective
-
-theorem isPGroup_zpowers_of_sq {H : Type*} [Group H] {g : H} (h : g * g = 1) :
-    IsPGroup 2 ↥(Subgroup.zpowers g) := by
-  have hdvd : orderOf g ∣ 2 ^ 1 := by
-    rw [pow_one]
-    exact orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact h)
-  obtain ⟨m, -, hm⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hdvd
-  exact IsPGroup.of_card (n := m) (by rw [Nat.card_zpowers, hm])
 
 theorem signA_conj (a g : Ah) : signA (a⁻¹ * g * a) = signA g := by
   calc signA (a⁻¹ * g * a) = (signA a)⁻¹ * signA g * signA a := by simp [map_mul, map_inv]
@@ -101,8 +88,8 @@ theorem good_conj {g : Ah}
     (hg : IsGoodInv g) : ∃ a ∈ Bh, g = a * fhatA * a⁻¹ := by
   obtain ⟨hgB, hgY, hg2, hgc⟩ := hg
   have hg2' : g * g = 1 := by rw [← pow_two]; exact hg2
-  obtain ⟨T', hT', hgT'⟩ := A4.exists_isSylowTwoOf_ge (Subgroup.zpowers_le.2 hgB)
-    (isPGroup_zpowers_of_sq hg2')
+  obtain ⟨T', hT', hgT'⟩ := Loc442Q.exists_sylowTwo_ge (Subgroup.zpowers_le.2 hgB)
+    (isPGroup_two_zpowers_of_mul_self hg2')
   obtain ⟨a, haB, hTa⟩ := B6.isSylowTwoOf_exists_conj isSylowTwoOf_That_Bh hT'
   have hga : a⁻¹ * g * a ∈ That := by
     have : g ∈ T' := hgT' (Subgroup.mem_zpowers g)
@@ -151,11 +138,11 @@ theorem good_conj {g : Ah}
         _ = h * e0A * h⁻¹ := by rw [h1]
     have h3 : Nat.card ↥(Subgroup.centralizer ({a⁻¹ * g * a} : Set Ah)) =
         Nat.card ↥(Subgroup.centralizer ({g} : Set Ah)) :=
-      card_centralizer_conj g a⁻¹ ▸ (by simp)
+      card_centralizer_conj24650 g a⁻¹ ▸ (by simp)
     have h4 : Nat.card ↥(Subgroup.centralizer ({a⁻¹ * g * a} : Set Ah)) =
         Nat.card ↥(Subgroup.centralizer ({e0A} : Set Ah)) := by
       rw [h2]
-      exact card_centralizer_conj e0A h
+      exact card_centralizer_conj24650 e0A h
     have := card_cent_e0_lt
     omega
 

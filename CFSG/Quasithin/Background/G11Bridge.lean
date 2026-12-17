@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.G11Basic
 public import CFSG.Quasithin.Background.A1cModuleDefs
 public import CFSG.Quasithin.Background.Module
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -14,16 +16,12 @@ namespace G11
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
 
-theorem zmod2_eq_zero_or_one (c : ZMod 2) : c = 0 ∨ c = 1 := by
-  revert c
-  decide
-
 @[expose] def addEquivToLinear {V' : Type*} [AddCommGroup V'] [Module (ZMod 2) V'] (e : V ≃+ V') :
     V ≃ₗ[ZMod 2] V' where
   toFun := e
   map_add' := e.map_add
   map_smul' c v := by
-    rcases zmod2_eq_zero_or_one c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · simp
     · simp
   invFun := e.symm
@@ -58,12 +56,6 @@ theorem linEquivMulAut_symm_apply (f : MulAut (Multiplicative V)) (v : V) :
 theorem linEquivMulAut_injective : Function.Injective (linEquivMulAut (V := V)) :=
   linEquivMulAut.injective
 
-theorem multiplicative_sq_eq_one (q : Multiplicative V) : q ^ 2 = 1 := by
-  apply Multiplicative.toAdd.injective
-  rw [toAdd_pow, toAdd_one, ← Nat.cast_smul_eq_nsmul (ZMod 2)]
-  have h2 : ((2 : ℕ) : ZMod 2) = 0 := by decide
-  rw [h2, zero_smul]
-
 instance linMulAct : MulDistribMulAction (GLV V) (Multiplicative V) where
   smul g q := Multiplicative.ofAdd (g (Multiplicative.toAdd q))
   one_smul q := rfl
@@ -96,7 +88,7 @@ theorem linEquivMulAut_smul_eq (g : GLV V) (q : Multiplicative V) :
       add_mem' := fun {a b} ha hb => S.mul_mem ha hb
       zero_mem' := S.one_mem
       smul_mem' := fun c v hv => by
-        rcases zmod2_eq_zero_or_one c with rfl | rfl
+        rcases zmod2_cases c with rfl | rfl
         · rw [zero_smul]
           exact S.one_mem
         · rw [one_smul]
@@ -456,37 +448,34 @@ section ToMulSub
 
 variable {K : Subgroup (GLV V)} {U C L I J M : Submodule (ZMod 2) V}
 
-theorem toMulSubEquiv_compat (K : Subgroup (GLV V)) :
-    ∀ (k : ↥K) (q : Multiplicative V), toMulSubEquiv K k • q = k • q := fun _ _ => rfl
-
 theorem invariant_iff_isInv_toMulSub :
     Invariant K U ↔ XMod.IsInv ↥(toMulSub K) (subToSubgroup U) :=
   invariant_iff_isInv.trans
-    (XMod.isInv_congr_equiv (toMulSubEquiv K) (toMulSubEquiv_compat K) _).symm
+    (XMod.isInv_congr_equiv (toMulSubEquiv K) (toMulSubEquiv_smul K) _).symm
 
 theorem fixed_eq_toMulSub (U : Submodule (ZMod 2) V) :
     XMod.fixed ↥(toMulSub K) (subToSubgroup U) = subToSubgroup (fixedSpace K ⊓ U) :=
-  (XMod.fixed_congr_equiv (toMulSubEquiv K) (toMulSubEquiv_compat K) _).trans (fixed_eq U)
+  (XMod.fixed_congr_equiv (toMulSubEquiv K) (toMulSubEquiv_smul K) _).trans (fixed_eq U)
 
 theorem commOf_eq_toMulSub (U : Submodule (ZMod 2) V) :
     XMod.commOf ↥(toMulSub K) (subToSubgroup U) = subToSubgroup (commSpace K U) :=
-  (XMod.commOf_congr_equiv (toMulSubEquiv K) (toMulSubEquiv_compat K) _).trans (commOf_eq U)
+  (XMod.commOf_congr_equiv (toMulSubEquiv K) (toMulSubEquiv_smul K) _).trans (commOf_eq U)
 
 theorem irrSec_iff_toMulSub :
     IrrSec K C L ↔ XMod.IsIrrSec ↥(toMulSub K) (subToSubgroup C) (subToSubgroup L) :=
   irrSec_iff.trans
-    (XMod.isIrrSec_congr_equiv (toMulSubEquiv K) (toMulSubEquiv_compat K) _ _).symm
+    (XMod.isIrrSec_congr_equiv (toMulSubEquiv K) (toMulSubEquiv_smul K) _ _).symm
 
 theorem isIrr_iff_toMulSub : IsIrr K U ↔ XMod.IsIrr ↥(toMulSub K) (subToSubgroup U) :=
-  isIrr_iff.trans (XMod.isIrr_congr_equiv (toMulSubEquiv K) (toMulSubEquiv_compat K) _).symm
+  isIrr_iff.trans (XMod.isIrr_congr_equiv (toMulSubEquiv K) (toMulSubEquiv_smul K) _).symm
 
 theorem irrPlus_iff_toMulSub :
     IrrPlus K I ↔ XMod.IsIrrPlus ↥(toMulSub K) (subToSubgroup I) :=
-  irrPlus_iff.trans (XMod.isIrrPlus_congr_equiv (toMulSubEquiv K) (toMulSubEquiv_compat K) _).symm
+  irrPlus_iff.trans (XMod.isIrrPlus_congr_equiv (toMulSubEquiv K) (toMulSubEquiv_smul K) _).symm
 
 theorem hIso_iff_toMulSub :
     HIso K I J ↔ XMod.Iso ↥(toMulSub K) (subToSubgroup I) (subToSubgroup J) :=
-  hIso_iff.trans (XMod.iso_congr_equiv (toMulSubEquiv K) (toMulSubEquiv_compat K) _ _).symm
+  hIso_iff.trans (XMod.iso_congr_equiv (toMulSubEquiv K) (toMulSubEquiv_smul K) _ _).symm
 
 theorem fixed_top_eq_toMulSub :
     XMod.fixed ↥(toMulSub K) (⊤ : Subgroup (Multiplicative V)) = subToSubgroup (fixedSpace K) := by
@@ -502,7 +491,7 @@ theorem commOf_top_eq_toMulSub :
 theorem homComp_iff_toMulSub :
     HomComp K M L ↔ XMod.IsHomComp ↥(toMulSub K) (subToSubgroup M) (subToSubgroup L) :=
   homComp_iff.trans
-    (XMod.isHomComp_congr_equiv (toMulSubEquiv K) (toMulSubEquiv_compat K) _ _).symm
+    (XMod.isHomComp_congr_equiv (toMulSubEquiv K) (toMulSubEquiv_smul K) _ _).symm
 
 theorem homogeneous_iff_toMulSub :
     Homogeneous K ↔ ∀ I J : Subgroup (Multiplicative V), XMod.IsIrrPlus ↥(toMulSub K) I →
@@ -510,13 +499,13 @@ theorem homogeneous_iff_toMulSub :
   rw [homogeneous_iff]
   constructor
   · intro h I J hI hJ
-    exact (XMod.iso_congr_equiv (toMulSubEquiv K) (toMulSubEquiv_compat K) I J).2
-      (h I J ((XMod.isIrrPlus_congr_equiv (toMulSubEquiv K) (toMulSubEquiv_compat K) I).1 hI)
-        ((XMod.isIrrPlus_congr_equiv (toMulSubEquiv K) (toMulSubEquiv_compat K) J).1 hJ))
+    exact (XMod.iso_congr_equiv (toMulSubEquiv K) (toMulSubEquiv_smul K) I J).2
+      (h I J ((XMod.isIrrPlus_congr_equiv (toMulSubEquiv K) (toMulSubEquiv_smul K) I).1 hI)
+        ((XMod.isIrrPlus_congr_equiv (toMulSubEquiv K) (toMulSubEquiv_smul K) J).1 hJ))
   · intro h I J hI hJ
-    exact (XMod.iso_congr_equiv (toMulSubEquiv K) (toMulSubEquiv_compat K) I J).1
-      (h I J ((XMod.isIrrPlus_congr_equiv (toMulSubEquiv K) (toMulSubEquiv_compat K) I).2 hI)
-        ((XMod.isIrrPlus_congr_equiv (toMulSubEquiv K) (toMulSubEquiv_compat K) J).2 hJ))
+    exact (XMod.iso_congr_equiv (toMulSubEquiv K) (toMulSubEquiv_smul K) I J).1
+      (h I J ((XMod.isIrrPlus_congr_equiv (toMulSubEquiv K) (toMulSubEquiv_smul K) I).2 hI)
+        ((XMod.isIrrPlus_congr_equiv (toMulSubEquiv K) (toMulSubEquiv_smul K) J).2 hJ))
 
 end ToMulSub
 
@@ -603,14 +592,9 @@ theorem natCard_subToSubgroup (U : Submodule (ZMod 2) V) :
     Nat.card (subToSubgroup U) = Nat.card U :=
   Nat.card_congr (Multiplicative.toAdd.subtypeEquiv fun _ => Iff.rfl)
 
-theorem natCard_eq_two_pow_finrank [Finite V] (U : Submodule (ZMod 2) V) :
-    Nat.card U = 2 ^ Module.finrank (ZMod 2) U := by
-  have : Module.Finite (ZMod 2) U := Module.Finite.of_finite
-  rw [Module.natCard_eq_pow_finrank (K := ZMod 2) (V := U), Nat.card_zmod]
-
 theorem natCard_subToSubgroup_eq [Finite V] (U : Submodule (ZMod 2) V) :
     Nat.card (subToSubgroup U) = 2 ^ Module.finrank (ZMod 2) U := by
-  rw [natCard_subToSubgroup, natCard_eq_two_pow_finrank]
+  rw [natCard_subToSubgroup, natCard_submodule_eq]
 
 theorem natCard_subToSubgroup_le_iff [Finite V] (U : Submodule (ZMod 2) V) (n : ℕ) :
     Nat.card (subToSubgroup U) ≤ 2 ^ n ↔ Module.finrank (ZMod 2) U ≤ n := by

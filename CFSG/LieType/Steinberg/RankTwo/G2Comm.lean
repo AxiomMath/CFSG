@@ -4,6 +4,7 @@ public import CFSG.LieType.Steinberg.G2.Extras
 public import CFSG.LieType.Steinberg.RankTwo.G2CommData
 import CFSG.LieType.Steinberg.RankTwo.G2CommCheck
 import CFSG.Timmesfeld.RankTwo.ModelG2Comm
+import CFSG.Mathlib.Algebra.Group.Monoid
 
 public section
 
@@ -12,9 +13,6 @@ namespace CFSG.LieType.Steinberg.RankTwo
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Chevalley.RootOps
 open CFSG.LieType.Chevalley.RootWalk CFSG.LieType.Steinberg.Adjoint
 open scoped commutatorElement
-
-theorem g2CommRoot_length : (Tag.rootCertificate .G2).roots.length = 12 :=
-  rfl
 
 theorem g2CommPairOk_of {a b : ℕ} (ha : a < 12) (hb : b < 12) :
     g2CommPairOk a b = true ∧ g2CommNatAbs (g2CommFactors a b) = true ∧
@@ -142,27 +140,6 @@ theorem mem_g2CommExps_iff
     have e2 : Nat.blt 0 j = true := Nat.blt_eq.mpr h2
     simp only [hc, hv, e1, e2, Bool.and_true, Bool.not_true, Bool.false_or] at this
     simpa using this
-
-theorem prod_map_eq_filter_mul_filter_not {X G : Type*} [Monoid G] (L : List X) (q : X → Bool)
-    (f : X → G) (h : ∀ x ∈ L, q x = false → ∀ y ∈ L, Commute (f x) (f y)) :
-    (L.map f).prod = ((L.filter q).map f).prod * ((L.filter fun x => !q x).map f).prod := by
-  induction L with
-  | nil => simp
-  | cons a L ih =>
-    have ih' := ih fun x hx hq y hy =>
-      h x (List.mem_cons_of_mem a hx) hq y (List.mem_cons_of_mem a hy)
-    by_cases ha : q a = true
-    · rw [List.filter_cons_of_pos ha, List.filter_cons_of_neg (by simp [ha]), List.map_cons,
-        List.map_cons, List.prod_cons, List.prod_cons, ih', mul_assoc]
-    · have ha' : q a = false := by simpa using ha
-      rw [List.filter_cons_of_neg ha, List.filter_cons_of_pos (by simp [ha']), List.map_cons,
-        List.map_cons, List.prod_cons, List.prod_cons, ih']
-      have hc : Commute (f a) ((L.filter q).map f).prod :=
-        Commute.list_prod_right _ _ fun y hy => by
-          obtain ⟨z, hz, rfl⟩ := List.mem_map.1 hy
-          exact h a (List.mem_cons_self ..) ha' z
-            (List.mem_cons_of_mem a (List.mem_filter.1 hz).1)
-      rw [← mul_assoc, hc.eq, mul_assoc]
 
 section Group
 
@@ -404,8 +381,8 @@ theorem prod_g2CommFactors_eq
     exact commute_of_g2CommCommute hcone hcomm hf hf' hq _ _
   have hperm : L.Perm (g2CommExps fs) := (List.perm_ext_iff_of_nodup hL hnd).2 fun p => by
     rw [hmem p, mem_g2CommExps_iff hd hcone hcomp p]
-  rw [h1, prod_map_eq_filter_mul_filter_not _ (g2CommNonCentral a b) _ hcomm',
-    prod_map_eq_filter_mul_filter_not L (g2CommNonCentral a b) _ fun x hx hq y hy =>
+  rw [h1, prod_map_eq_filter_mul_filter _ (g2CommNonCentral a b) _ hcomm',
+    prod_map_eq_filter_mul_filter L (g2CommNonCentral a b) _ fun x hx hq y hy =>
       hcomm' x (hperm.subset hx) hq y (hperm.subset hy), hnc]
   congr 1
   refine ((hperm.symm.filter _).map _).prod_eq' (List.pairwise_map.2

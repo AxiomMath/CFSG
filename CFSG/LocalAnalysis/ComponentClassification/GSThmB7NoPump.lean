@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmB7NPMatch
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB7Cor
 public import CFSG.LocalAnalysis.ComponentClassification.TBLitIntrinsic
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.SectionRank.GroupRankTransport
 
 public section
 
@@ -17,14 +19,6 @@ open scoped MatrixGroups
 namespace Seven
 
 variable {X : Type} [Group X] [Finite X]
-
-theorem normal_layerIn_subgroupOf (Y : Subgroup X) :
-    ((layerIn Y).subgroupOf Y).Normal := by
-  have hc : (pLayer ↥Y 2).Characteristic := CatalogueBPrimeJoin.pLayer_characteristic
-  have heq : (layerIn Y).subgroupOf Y = pLayer ↥Y 2 :=
-    comap_map_eq_self_of_injective Y.subtype_injective _
-  rw [heq]
-  infer_instance
 
 theorem Setting.exists_sl2_inf_of_isSubnormal (hConj : CFSp4Conj) (hComp : CFSp4Comp)
     (hOut : CFSp4Outer) (hCent : CFL2Cent) (s : Setting X)
@@ -125,8 +119,8 @@ theorem Setting.exists_classical_of_sl2_inf (hS : SchreierFor Blueprint.Catalog)
     group
   have hCmap : (centralizer ({b} : Set X) ⊓ centralizer ({s.h.a * b * d.z} : Set X)).map
       φ.toMonoidHom = centralizer ({s.h.a} : Set X) ⊓ centralizer ({d.z} : Set X) := by
-    rw [Subgroup.map_inf _ _ _ φ.injective, CatFactsSp4.map_centralizer_singleton,
-      CatFactsSp4.map_centralizer_singleton, hφa, hφb, inf_comm]
+    rw [Subgroup.map_inf _ _ _ φ.injective, map_centralizer_singleton_eq,
+      map_centralizer_singleton_eq, hφa, hφb, inf_comm]
   have hN'pc : IsPComponent 2 ((N.map φ.toMonoidHom).subgroupOf (centralizer ({s.h.a} : Set X) ⊓
       centralizer ({d.z} : Set X))) := by
     have h1 := CatFactsSp4.isPComponent_map_subgroupOf 2 φ hNbX hN1
@@ -155,7 +149,7 @@ theorem Setting.exists_classical_of_sl2_inf (hS : SchreierFor Blueprint.Catalog)
     rw [hbot] at hcen
     exact mem_bot.mp hcen
   have hsch : LBalance.SchreierSections ↥(centralizer ({s.h.a} : Set X)) :=
-    schreierSections_of_isKGroupCat hS (isKGroupCat_of_ne_top' hK hCa)
+    schreierSections_of_isKGroupCat hS (EvenSporadicStandard.HSStd.Zassenhaus.isKGroupCat_of_kProper_aux hK hCa)
   have hzJ : d.z ∈ s.h.J := (mem_inf.mp d.hzD).2
   have hzC : d.z ∈ centralizer ({s.h.a} : Set X) := s.h.J_le hzJ
   have hN'L : N.map φ.toMonoidHom ≤ layerIn (centralizer ({s.h.a} : Set X)) := by

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.CoprimeCentralSeriesSplitting
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -105,7 +106,7 @@ theorem coprime_central_series_central_two_extension_splitting_of_commute
         intro hj a ha y hy
         by_contra hne
         have hw := hcmC a ha y
-        have hw1 : a⁻¹ * y⁻¹ * a * y ≠ 1 := fun h => hne (mul_comm_of_commutator_eq_one h)
+        have hw1 : a⁻¹ * y⁻¹ * a * y ≠ 1 := fun h => hne (comm_of_commutator_eq_one h)
         obtain ⟨φ, hφ, hφw⟩ := exists_zmod_two_functional hcen hw (hcm2 a ha y) hw1
         have hφ1 : φ 1 = 0 := by
           have h := hφ 1 (one_mem _) 1 (one_mem _) (one_pow 2) (one_pow 2)
@@ -392,7 +393,7 @@ theorem coprime_central_series_central_two_extension_splitting_of_commute
     · rw [codisjoint_iff, eq_top_iff]
       intro x _
       obtain ⟨c, hc, k, hk, rfl⟩ := hdec x
-      exact mul_mem (mem_sup_left hc) (mem_sup_right hk)
+      exact mul_mem (Subgroup.mem_sup_left hc) (Subgroup.mem_sup_right hk)
     · rw [injective_iff_map_eq_one]
       intro k hk
       exact Subtype.ext (hdisj k hk k.2)
@@ -442,7 +443,7 @@ theorem lift_commute_of_form_eq_zero {G E T : Type*} [Group G] [Group E] (η : E
   have hB : ∀ u ∈ B, η (lift u) ∈ B := fun u hu => by rw [hlift]; exact hu
   intro a y ha hy
   by_contra hne
-  have hw1 : a⁻¹ * y⁻¹ * a * y ≠ 1 := fun h => hne (mul_comm_of_commutator_eq_one h)
+  have hw1 : a⁻¹ * y⁻¹ * a * y ≠ 1 := fun h => hne (comm_of_commutator_eq_one h)
   obtain ⟨φ, hφ, hφw⟩ := exists_zmod_two_functional hcen (hcmC a y ha hy) (hcm2 a y ha hy) hw1
   let b : G → G → ZMod 2 := fun u v => φ ((lift u)⁻¹ * (lift v)⁻¹ * lift u * lift v)
   have hb : ∀ a' y' : E, b (η a') (η y') = φ (a'⁻¹ * y'⁻¹ * a' * y') := by

@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec21.FF81Sec56Defs
 public import CFSG.RankThree.PartTwo.Sec21.RudvalisFF81Sp4CenTup
 public import CFSG.RankThree.PartTwo.Sec21.RudvalisFF81Sp4CenBlk
 public import CFSG.RankThree.PartTwo.Sec21.RudvalisFF81Sp4CenNF
+import Certificates.Kernel.Misc.Sp4Cen.Facts
 
 public section
 
@@ -19,7 +20,7 @@ section Cert
 
 
 theorem exists_F5X3 : ∃ F X : GL4, orderOf F = 5 ∧ orderOf X = 3 ∧ F * X = X * F :=
-  Certificates.certificate899110.2.2.2.2
+  CertificateChecks.KernelMisc.Sp4Cen.sp4CenFacts_kernel.2.2.2.2
 
 theorem main_u0 {Y : Subgroup GL6} {φ : Equiv.Perm (Fin 6) →* GL6} (huY : u0 ∈ Y)
     (hYC : Y ≤ Subgroup.centralizer {u0}) (hφY : ∀ σ, φ σ ∈ Y)

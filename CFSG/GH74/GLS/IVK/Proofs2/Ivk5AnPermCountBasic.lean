@@ -10,17 +10,6 @@ namespace CFSG.GH74.GLS.IVK.Proofs2.Ivk5An
 
 open Equiv Equiv.Perm Nat
 
-private theorem cycleType_of_sq_card {α : Type*} [Fintype α] [DecidableEq α] {σ : Perm α}
-    (h : σ ^ 2 = 1) (k : ℕ) (hs : σ.support.card = 2 * k) :
-    σ.cycleType = Multiset.replicate k 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h1 := Perm.cycleType_of_pow_prime_eq_one h
-  have h2 := Perm.sum_cycleType σ
-  rw [h1, Multiset.sum_replicate, smul_eq_mul, hs] at h2
-  rw [h1]
-  congr 1
-  omega
-
 theorem card_eq_two_mul_card_inf_alt {α : Type*} [Fintype α] [DecidableEq α]
     (C : Subgroup (Perm α)) {ρ : Perm α} (hρC : ρ ∈ C) (hρ : Perm.sign ρ = -1) :
     Nat.card C = 2 * Nat.card ↥(C ⊓ alternatingGroup α) := by
@@ -46,7 +35,7 @@ variable (m : ℕ) (h7 : 7 ≤ m) (h10 : m ≤ 10)
 include h7 h10
 
 theorem ct_tb' : (tb m).cycleType = {2, 2, 2, 2} :=
-  cycleType_of_sq_card (σ := tb m) (by interval_cases m <;> decide) 4
+  cycleType_replicate_of_sq (σ := tb m) (by interval_cases m <;> decide) 4
     (by interval_cases m <;> decide)
 
 theorem card_centralizer_tb :

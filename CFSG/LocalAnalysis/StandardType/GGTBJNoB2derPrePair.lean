@@ -50,8 +50,8 @@ theorem ggB2der_prepair {G : Type} [Group G] [Finite G] {B : Subgroup G} {x : G}
   have hcomm_x_b0 : ∀ e ∈ Subgroup.zpowers x, e * (b₀ : G) = (b₀ : G) * e := by
     intro e he
     exact CFSG.Open.IsElemAbelian.comm hB (Subgroup.zpowers_le.mpr hxB he) hb0B
-  obtain ⟨hDEA, hDcard⟩ := isElemAbelian_sup_zpowers_of_card (G := G) (p := 3) Nat.prime_three
-    (CFSG.Open.isElemAbelian_zpowers hx3) hcardx hb03G hb0_not_mem hcomm_x_b0
+  obtain ⟨hDEA, hDcard⟩ := LocalAnalysis.GLTheoremA.isElemAbelian_sup_zpowers_of_card (G := G) (p := 3) Nat.prime_three
+    (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hx3) hcardx hb03G hb0_not_mem hcomm_x_b0
   let D₁ : Subgroup G := Subgroup.zpowers x ⊔ Subgroup.zpowers (b₀ : G)
   have hb0norm : (b₀ : G) ∈ Subgroup.normalizer (L : Set G) := hBL b₀.2
   set e' : MulAut ↥L := L.normalizerMonoidHom (Subgroup.inclusion hBL b₀) with he'

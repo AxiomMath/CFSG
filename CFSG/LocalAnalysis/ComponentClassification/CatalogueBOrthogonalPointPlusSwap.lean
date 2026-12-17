@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPoi
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointReindexCovarianceTransport
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalSmallFamilyOrbitBasic
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalStabilizerRigidityAction
+import CFSG.Mathlib.Algebra.Module.Submodule.Invariant
 
 public noncomputable section
 
@@ -191,8 +192,8 @@ theorem map_plusSwapDerived (hn : 0 < n) (A : StatedOmega (StatedQuadPlus n K))
         (toLinEquiv _ K (plusSwapDerived n K hn A).val).toLinearMap =
       (W.map (toLinEquiv _ K A.val).toLinearMap).map
         (toLinEquiv _ K (plusSwapMatrix n K hn)).toLinearMap := by
-  rw [plusSwapDerived_val, map_mul, map_mul, map_inv, ← map_mul_linearEquiv,
-    ← map_mul_linearEquiv, inv_mul_cancel_right]
+  rw [plusSwapDerived_val, map_mul, map_mul, map_inv, ← map_coe_mul,
+    ← map_coe_mul, inv_mul_cancel_right]
 
 theorem statedProjectiveSubspaceAction_plusSwapAut (hn : 0 < n)
     (g : StatedProj (StatedOmega (StatedQuadPlus n K))) (W : Submodule K (Fin n ⊕ Fin n → K)) :

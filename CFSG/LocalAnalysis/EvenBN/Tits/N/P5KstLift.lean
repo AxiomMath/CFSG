@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P5KstMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -55,7 +57,7 @@ theorem commutator_eq (hc : ∀ a ∈ U, ∀ b ∈ U, a * b = b * a) (hsq : ∀ 
   apply le_antisymm
   · rw [Subgroup.commutator_le]
     intro g₁ hg₁ g₂ hg₂
-    rcases eq_one_or_eq_of_mem_zpowers_invol hy2 hg₂ with rfl | rfl
+    rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases hy2 hg₂ with rfl | rfl
     · simp only [commutatorElement_def, mul_one, inv_one, mul_inv_cancel]
       exact one_mem _
     · refine ⟨commHom U hc g₂ hy ⟨g₁, hg₁⟩, ⟨⟨g₁, hg₁⟩, rfl⟩, ?_⟩

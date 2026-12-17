@@ -5,6 +5,8 @@ import CFSG.LocalAnalysis.AGLEmbedding.GapROneBSAux
 import CFSG.LocalAnalysis.AGLEmbedding.MonomialWeightsOne
 import CFSG.LocalAnalysis.AGLEmbedding.ResidualFiveOddCore
 public import CFSG.LocalAnalysis.AGLEmbedding.ResidualTools
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_2
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 
 public section
 
@@ -171,7 +173,7 @@ theorem D1A15Data.eq_one_of_forall_mem_centralizer (h : D1A15Data P M H R c σ �
     refine le_pCore_of_le_centralizer_components hAp (fun Lb hLb => ?_) fun l hl => ?_
     · exact (Subgroup.zpowers_le).mpr (hc Lb hLb)
     · by_cases hl2 : l = 2
-      · rw [hl2, pCore_quotient_pCore_eq_bot']
+      · rw [hl2, SteinbergBS.pCore_quotient_pCore_eq_bot]
         exact Subgroup.le_centralizer_iff.mp bot_le
       by_cases hl5 : l = 5
       · rw [hl5, h.pCore_five_eq_bot h84 hD2]

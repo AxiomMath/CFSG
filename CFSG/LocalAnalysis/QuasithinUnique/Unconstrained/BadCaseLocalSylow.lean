@@ -1,17 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Defs
+public import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
 namespace CFSG.QuasithinUnique
 
 namespace BadCaseLocal
-
-theorem inv_conj_mem {G : Type*} [Group G] {X : Subgroup G} {n w : G}
-    (hn : n ∈ Subgroup.normalizer (X : Set G)) (hw : w ∈ X) : n⁻¹ * w * n ∈ X := by
-  have := (Subgroup.mem_normalizer_iff.mp ((Subgroup.normalizer (X : Set G)).inv_mem hn)) w
-  simpa using this.1 hw
 
 end BadCaseLocal
 
@@ -58,7 +54,7 @@ variable {G : Type*} [Group G]
     ↥N →* Equiv.Perm ↥A where
   toFun n :=
     { toFun := fun a => ⟨(n : G) * a * (n : G)⁻¹, (Subgroup.mem_normalizer_iff.mp (h n.2) a).mp a.2⟩
-      invFun := fun a => ⟨(n : G)⁻¹ * a * (n : G), BadCaseLocal.inv_conj_mem (h n.2) a.2⟩
+      invFun := fun a => ⟨(n : G)⁻¹ * a * (n : G), inv_conj_mem_L (h n.2) a.2⟩
       left_inv := fun a => by
         apply Subtype.ext
         show (n : G)⁻¹ * ((n : G) * a * (n : G)⁻¹) * (n : G) = a

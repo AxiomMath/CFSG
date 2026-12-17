@@ -21,26 +21,6 @@ variable {d : ℕ} {a b : Fin 24} {O : Finset (Fin 24)} {Tr S : Finset (Finset (
   {β : ↥(⊤ : Subgroup V) →* ↥(mathModel false d a b Γ).sec ⧸
     (mathModel false d a b Γ).ker.subgroupOf (mathModel false d a b Γ).sec}
 
-private theorem conj_mem_mog22plus {a b : Fin 24} (hab : a ≠ b) {τ : S24}
-    (hτ : τ ∈ M24g) (h0 : τ 0 = a) (h1 : τ 1 = b) {Γ : Subgroup S24}
-    (hΓ : Γ ≤ M2ab a b) (x : ↥Γ) : τ⁻¹ * (x : S24) * τ ∈ mog22plus := by
-  have hmem : τ⁻¹ * (x : S24) * τ ∈ M2ab 0 1 := by
-    rw [mem_M2ab_iff 0 1 (by decide)]
-    obtain ⟨hxM, hxcase⟩ := (mem_M2ab_iff a b hab (x : S24)).1 (hΓ x.2)
-    refine ⟨?_, ?_⟩
-    · exact M24g.mul_mem (M24g.mul_mem (M24g.inv_mem hτ) hxM) hτ
-    · have hτa : τ⁻¹ a = 0 := by rw [← h0]; simp
-      have hτb : τ⁻¹ b = 1 := by rw [← h1]; simp
-      rcases hxcase with ⟨ha, hb⟩ | ⟨ha, hb⟩
-      · left
-        exact ⟨by rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, h0, ha, hτa],
-          by rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, h1, hb, hτb]⟩
-      · right
-        exact ⟨by rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, h0, ha, hτb],
-          by rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, h1, hb, hτa]⟩
-  have hM01 : M2ab 0 1 = mog22plus := CFSG.Quasithin.RonanH143.M2ab_zero_one
-  rwa [hM01] at hmem
-
 theorem offender_unique (hM : MCtx false d a b O Tr S B T₀ Γ ρ β)
     {A : Subgroup (MulAut V)} (hAT : A ≤ rImg ρ (T₀ ⊓ Γ)) (hA : H.IsFOneOffender ρ.range A) :
     A = rImg ρ (octFix O) := by

@@ -5,6 +5,8 @@ public import Certificates.Kernel.Ly3085.FiberGlue
 public import Certificates.Kernel.Ly3085.Omega.SmallK
 public import CFSG.Certificates.Kernel.LyOmega.SpanCount
 public import CFSG.Certificates.Kernel.Common.ForallTree
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Certificates.Kernel.LyOmega.SoundB5
 
 public section
 
@@ -66,7 +68,7 @@ theorem sClass_cls {X : ℕ} (hX : LCanon 11 7 7 X) :
     sClass CFSG.KD.LyOm.SC X = (if cls 0 (smM X) then 1 else 0) +
       (if cls 1 (smM X) then 2 ^ 16 else 0) + (if cls 2 (smM X) then 2 ^ 32 else 0) +
       (if cls 3 (smM X) then 2 ^ 48 else 0) := by
-  rw [sClass_sound hSC hX]
+  rw [SB5.sClass_sound hSC hX]
   simp only [cls]
   norm_num
 
@@ -189,7 +191,7 @@ theorem hMaps_sound {KS : List ℕ} {m : ℕ} {ws : List (List ℕ)}
         true := by
   unfold CFSG.KD.LyOm.hMaps at h
   obtain ⟨h1, h2⟩ := bAnd_true h
-  refine ⟨beq_eq h1, fun k hk => ?_⟩
+  refine ⟨Nat.eq_of_beq_eq_true h1, fun k hk => ?_⟩
   have := hMaps_rec ws 0 h2 k hk
   rwa [Nat.zero_add] at this
 
@@ -281,16 +283,6 @@ theorem enum_count
     Equiv.subtypeSubtypeEquivSubtypeInter (fun h : lyH hseed => h ∈ K) (fun h : lyH hseed => P (restr7 hseed (h : J hseed)))
   exact (Nat.card_congr (e1.trans e2)).symm
 
-theorem card_fin_filter {n : ℕ} (P : ℕ → Prop) [DecidablePred P] :
-    Nat.card {i : Fin n // P i.val} = ((Finset.range n).filter P).card := by
-  have e : {i : Fin n // P i.val} ≃ (((Finset.range n).filter P : Finset ℕ) : Set ℕ) :=
-    { toFun := fun i => ⟨i.1.1, by simp [i.1.2, i.2]⟩
-      invFun := fun j => ⟨⟨j.1, by have := j.2; simp at this; exact this.1⟩,
-        by have := j.2; simp at this; exact this.2⟩
-      left_inv := fun _ => rfl
-      right_inv := fun _ => rfl }
-  rw [Nat.card_congr e, Nat.card_coe_set_eq, Set.ncard_coe_finset]
-
 theorem sum_leaves (n nl : ℕ) (hnl : n ≤ 64 * nl) (f : ℕ → ℕ) :
     ∑ b ∈ Finset.range nl, ∑ r ∈ (Finset.range 64).filter (fun r => 64 * b + r < n), f (64 * b + r) =
       ∑ i ∈ Finset.range n, f i := by
@@ -318,16 +310,16 @@ theorem class_counts {KX CT : ℕ → ℕ} {n nl : ℕ} (hnl : n ≤ 64 * nl)
       4294967296 * Nat.card {i : Fin n // cls 2 (smM (getRec KX 539 i.val))} +
       281474976710656 * Nat.card {i : Fin n // cls 3 (smM (getRec KX 539 i.val))} := by
   classical
-  rw [card_fin_filter (fun x => cls 0 (smM (getRec KX 539 x))),
-    card_fin_filter (fun x => cls 1 (smM (getRec KX 539 x))),
-    card_fin_filter (fun x => cls 2 (smM (getRec KX 539 x))),
-    card_fin_filter (fun x => cls 3 (smM (getRec KX 539 x))), SpanC.sCountSum_eq]
+  rw [CFSG.card_fin_filter (fun x => cls 0 (smM (getRec KX 539 x))),
+    CFSG.card_fin_filter (fun x => cls 1 (smM (getRec KX 539 x))),
+    CFSG.card_fin_filter (fun x => cls 2 (smM (getRec KX 539 x))),
+    CFSG.card_fin_filter (fun x => cls 3 (smM (getRec KX 539 x))), SpanC.sCountSum_eq]
   have h1 : ∀ b < nl, getRec CT 64 b = sCountLeaf CFSG.KD.LyOm.SC KX n b := fun b hb => by
     have := SpanC.sCountRange_sound (hct b hb) 0 (by norm_num)
     rw [Nat.add_zero] at this
     exact this.symm
   rw [Finset.sum_congr rfl fun b hb => h1 b (Finset.mem_range.1 hb)]
-  simp only [sCountLeaf_eq]
+  simp only [CFSG.KS.LyOm.SB1.sCountLeaf_eq]
   rw [sum_leaves n nl hnl (fun i => sClass CFSG.KD.LyOm.SC (getRec KX 539 i)),
     Finset.sum_congr rfl fun i hi => sClass_cls (hcan i (Finset.mem_range.1 hi))]
   simp only [Finset.sum_add_distrib]
@@ -358,7 +350,7 @@ theorem h2_counts
   have hmaps : CFSG.KD.LyOm.hMaps CFSG.KD.LyH2.KS CFSG.KD.LyH2.m
       [CFSG.KD.LyOm.WH2_0, CFSG.KD.LyOm.WH2_1] = true := by rw [hm0]; exact hm1
   subst hone
-  have hroot : getRec CFSG.KD.LyH2.KX 539 0 = CFSG.KD.LyOm.SC.ONE := by rw [hr0]; exact beq_eq hr
+  have hroot : getRec CFSG.KD.LyH2.KX 539 0 = CFSG.KD.LyOm.SC.ONE := by rw [hr0]; exact Nat.eq_of_beq_eq_true hr
   have hn := CFSG.KD.LyH2.n_eq
   have hnl : CFSG.KD.LyH2.n ≤ 64 * CFSG.KD.LyH2.nl := by rw [hn, CFSG.KD.LyH2.nl_eq]; norm_num
   have hn' : CFSG.KD.LyH2.n ≤ 6048 := hn.le
@@ -375,25 +367,25 @@ theorem h2_counts
       have hk' := hk
       rw [hn] at hk'
       by_cases hl : k < 4096
-      · exact (sSort_sound CFSG.KD.LyH2.h2s0 k (by change 0 ≤ k; omega)
+      · exact (CFSG.KS.LyOm.SB1.sSort_sound CFSG.KD.LyH2.h2s0 k (by change 0 ≤ k; omega)
           (by change k < 0 + 4096; omega)).1
       · by_cases hm' : k < 6047
-        · exact (sSort_sound CFSG.KD.LyH2.h2s1 k (by change 4096 ≤ k; omega)
+        · exact (CFSG.KS.LyOm.SB1.sSort_sound CFSG.KD.LyH2.h2s1 k (by change 4096 ≤ k; omega)
             (by change k < 4096 + 1951; omega)).1
         · have : k = 6046 + 1 := by omega
           rw [this]
-          exact (sSort_sound CFSG.KD.LyH2.h2s1 6046 (by change 4096 ≤ 6046; omega)
+          exact (CFSG.KS.LyOm.SB1.sSort_sound CFSG.KD.LyH2.h2s1 6046 (by change 4096 ≤ 6046; omega)
             (by change 6046 < 4096 + 1951; omega)).2.1)
     (fun k hk => by
       rw [hn] at hk
       by_cases hl : k < 4096
-      · exact (sSort_sound CFSG.KD.LyH2.h2s0 k (by change 0 ≤ k; omega)
+      · exact (CFSG.KS.LyOm.SB1.sSort_sound CFSG.KD.LyH2.h2s0 k (by change 0 ≤ k; omega)
           (by change k < 0 + 4096; omega)).2.2
-      · exact (sSort_sound CFSG.KD.LyH2.h2s1 k (by change 4096 ≤ k; omega)
+      · exact (CFSG.KS.LyOm.SB1.sSort_sound CFSG.KD.LyH2.h2s1 k (by change 4096 ≤ k; omega)
           (by change k < 4096 + 1951; omega)).2.2)
   have hc := class_counts (CT := CFSG.KD.LyH2.CT) hnl (fun i hi => (hA i hi).1)
     (fun b hb => CFSG.KD.LyH2.countsOK b (by rw [CFSG.KD.LyH2.nl_eq] at hb; change b < 95; exact hb))
-  have hT : sCountSum CFSG.KD.LyH2.CT CFSG.KD.LyH2.nl = 44040255 := beq_eq CFSG.KD.LyH2.h2cs
+  have hT : sCountSum CFSG.KD.LyH2.CT CFSG.KD.LyH2.nl = 44040255 := Nat.eq_of_beq_eq_true CFSG.KD.LyH2.h2cs
   rw [hT] at hc
   have hcnt := fun P => enum_count hseed (n := CFSG.KD.LyH2.n) K (getRec CFSG.KD.LyH2.KX 539)
     (fun i hi => (hA i hi).2) hB (by omega) P
@@ -428,7 +420,7 @@ theorem h3_counts
   have hmaps : CFSG.KD.LyOm.hMaps CFSG.KD.LyH3.KS CFSG.KD.LyH3.m
       [CFSG.KD.LyOm.WH3_0, CFSG.KD.LyOm.WH3_1, CFSG.KD.LyOm.WH3_2] = true := by rw [hm0]; exact hm1
   subst hone
-  have hroot : getRec CFSG.KD.LyH3.KX 539 0 = CFSG.KD.LyOm.SC.ONE := by rw [hr0]; exact beq_eq hr
+  have hroot : getRec CFSG.KD.LyH3.KX 539 0 = CFSG.KD.LyOm.SC.ONE := by rw [hr0]; exact Nat.eq_of_beq_eq_true hr
   have hn := CFSG.KD.LyH3.n_eq
   have hnl : CFSG.KD.LyH3.n ≤ 64 * CFSG.KD.LyH3.nl := by rw [hn, CFSG.KD.LyH3.nl_eq]
   obtain ⟨hA, hB⟩ := enum_tree hseed (KX := CFSG.KD.LyH3.KX) (PT := CFSG.KD.LyH3.PT)
@@ -445,19 +437,19 @@ theorem h3_counts
       have hk' := hk
       rw [hn] at hk'
       by_cases hm' : k < 2879
-      · exact (sSort_sound CFSG.KD.LyH3.h3s0 k (by change 0 ≤ k; omega)
+      · exact (CFSG.KS.LyOm.SB1.sSort_sound CFSG.KD.LyH3.h3s0 k (by change 0 ≤ k; omega)
           (by change k < 0 + 2879; omega)).1
       · have : k = 2878 + 1 := by omega
         rw [this]
-        exact (sSort_sound CFSG.KD.LyH3.h3s0 2878 (by change 0 ≤ 2878; omega)
+        exact (CFSG.KS.LyOm.SB1.sSort_sound CFSG.KD.LyH3.h3s0 2878 (by change 0 ≤ 2878; omega)
           (by change 2878 < 0 + 2879; omega)).2.1)
     (fun k hk => by
       rw [hn] at hk
-      exact (sSort_sound CFSG.KD.LyH3.h3s0 k (by change 0 ≤ k; omega)
+      exact (CFSG.KS.LyOm.SB1.sSort_sound CFSG.KD.LyH3.h3s0 k (by change 0 ≤ k; omega)
         (by change k < 0 + 2879; omega)).2.2)
   have hc := class_counts (CT := CFSG.KD.LyH3.CT) hnl (fun i hi => (hA i hi).1)
     (fun b hb => CFSG.KD.LyH3.countsOK b (by rw [CFSG.KD.LyH3.nl_eq] at hb; change b < 45; exact hb))
-  have hT : sCountSum CFSG.KD.LyH3.CT CFSG.KD.LyH3.nl = 11010259 := beq_eq CFSG.KD.LyH3.h3cs
+  have hT : sCountSum CFSG.KD.LyH3.CT CFSG.KD.LyH3.nl = 11010259 := Nat.eq_of_beq_eq_true CFSG.KD.LyH3.h3cs
   rw [hT] at hc
   have hcnt := fun P => enum_count hseed (n := CFSG.KD.LyH3.n) K (getRec CFSG.KD.LyH3.KX 539)
     (fun i hi => (hA i hi).2) hB (by omega) P
@@ -494,7 +486,7 @@ theorem h4_counts
       [CFSG.KD.LyOm.WH4_0, CFSG.KD.LyOm.WH4_1, CFSG.KD.LyOm.WH4_2, CFSG.KD.LyOm.WH4_3] = true := by
     rw [hm0]; exact hm1
   subst hone
-  have hroot : getRec CFSG.KD.LyH4.KX 539 0 = CFSG.KD.LyOm.SC.ONE := by rw [hr0]; exact beq_eq hr
+  have hroot : getRec CFSG.KD.LyH4.KX 539 0 = CFSG.KD.LyOm.SC.ONE := by rw [hr0]; exact Nat.eq_of_beq_eq_true hr
   have hn := CFSG.KD.LyH4.n_eq
   have hnl : CFSG.KD.LyH4.n ≤ 64 * CFSG.KD.LyH4.nl := by rw [hn, CFSG.KD.LyH4.nl_eq]; norm_num
   obtain ⟨hA, hB⟩ := enum_tree hseed (KX := CFSG.KD.LyH4.KX) (PT := CFSG.KD.LyH4.PT)
@@ -513,19 +505,19 @@ theorem h4_counts
       have hk' := hk
       rw [hn] at hk'
       by_cases hm' : k < 1007
-      · exact (sSort_sound CFSG.KD.LyH4.h4s0 k (by change 0 ≤ k; omega)
+      · exact (CFSG.KS.LyOm.SB1.sSort_sound CFSG.KD.LyH4.h4s0 k (by change 0 ≤ k; omega)
           (by change k < 0 + 1007; omega)).1
       · have : k = 1006 + 1 := by omega
         rw [this]
-        exact (sSort_sound CFSG.KD.LyH4.h4s0 1006 (by change 0 ≤ 1006; omega)
+        exact (CFSG.KS.LyOm.SB1.sSort_sound CFSG.KD.LyH4.h4s0 1006 (by change 0 ≤ 1006; omega)
           (by change 1006 < 0 + 1007; omega)).2.1)
     (fun k hk => by
       rw [hn] at hk
-      exact (sSort_sound CFSG.KD.LyH4.h4s0 k (by change 0 ≤ k; omega)
+      exact (CFSG.KS.LyOm.SB1.sSort_sound CFSG.KD.LyH4.h4s0 k (by change 0 ≤ k; omega)
         (by change k < 0 + 1007; omega)).2.2)
   have hc := class_counts (CT := CFSG.KD.LyH4.CT) hnl (fun i hi => (hA i hi).1)
     (fun b hb => CFSG.KD.LyH4.countsOK b (by rw [CFSG.KD.LyH4.nl_eq] at hb; change b < 16; exact hb))
-  have hT : sCountSum CFSG.KD.LyH4.CT CFSG.KD.LyH4.nl = 11010153 := beq_eq CFSG.KD.LyH4.h4cs
+  have hT : sCountSum CFSG.KD.LyH4.CT CFSG.KD.LyH4.nl = 11010153 := Nat.eq_of_beq_eq_true CFSG.KD.LyH4.h4cs
   rw [hT] at hc
   have hcnt := fun P => enum_count hseed (n := CFSG.KD.LyH4.n) K (getRec CFSG.KD.LyH4.KX 539)
     (fun i hi => (hA i hi).2) hB (by omega) P

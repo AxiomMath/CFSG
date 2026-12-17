@@ -53,21 +53,6 @@ theorem spt_autBound_heis {p : ℕ} [Fact p.Prime] {K : Type} [Group K] [Finite 
   rw [(hK S).1]
   exact typeII_aut_pgroup_card_dvd hK hno hz A hA
 
-theorem spt_zin_eq {K : Type} [Group K] (S : Subgroup K) :
-    Zin S = S ⊓ Subgroup.centralizer (S : Set K) := by
-  ext y
-  constructor
-  · rintro ⟨⟨z, hz⟩, hzc, rfl⟩
-    refine Subgroup.mem_inf.2 ⟨hz, Subgroup.mem_centralizer_iff.2 ?_⟩
-    intro h hh
-    have := Subgroup.mem_center_iff.mp hzc ⟨h, hh⟩
-    exact congrArg Subtype.val this
-  · intro hy
-    obtain ⟨hyS, hyc⟩ := Subgroup.mem_inf.1 hy
-    refine Subgroup.mem_map.2 ⟨⟨y, hyS⟩, ?_, rfl⟩
-    refine Subgroup.mem_center_iff.2 fun g => ?_
-    exact Subtype.ext (Subgroup.mem_centralizer_iff.1 hyc g g.2)
-
 open CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3 (u3_sylow_data u3_aut_pgroup_card u3_torus_on_center
   card_inf_centralizer_of_nonabelian_card_p_cube)
 open CFSG.LocalAnalysis.RankThreeTheoremC (IsU3Pred)

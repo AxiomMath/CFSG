@@ -454,3 +454,17 @@ end Twist
 end XMod
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.H13
+
+public theorem _root_.CFSG.LocalAnalysis.UniquenessCase.PartTwo.s168e3_alt6_isIrr_of_iso {B : Type*} [Group B] {Q : Type*} [CommGroup Q]
+    [MulDistribMulAction B Q] {L L' : Subgroup Q} (hL' : XMod.IsInv B L') (hL : XMod.IsIrr B L)
+    (h : XMod.Iso B L' L) : XMod.IsIrr B L' := by
+  rw [XMod.isIrr_iff hL']
+  have := (XMod.isIrr_iff hL.1).1 hL
+  obtain ⟨e⟩ := XMod.nonempty_linearEquiv_of_iso hL' hL.1 h
+  exact IsSimpleModule.congr e
+
+end CFSG.Quasithin.H13

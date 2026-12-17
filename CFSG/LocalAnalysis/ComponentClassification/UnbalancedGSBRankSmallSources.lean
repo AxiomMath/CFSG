@@ -5,6 +5,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSBDihedralPa
 public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalDihedralLinearModel
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedLayerRankOneTwoGroups
 public import CFSG.Open.FusionDefs
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LocalAnalysis.SectionRank.GroupRankTransport
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -33,11 +37,11 @@ theorem two_le_pRank_of_commuting {X : Type*} [Group X] [Finite X] {z u : X}
 theorem two_le_pRank_psl_two {K : Type*} [Field K] [Finite K] (hK : ringChar K ≠ 2) :
     2 ≤ CFSG.pRank 2 (Matrix.ProjectiveSpecialLinearGroup (Fin 2) K) := by
   classical
-  obtain ⟨a, b, hab⟩ := CFSG.LocalAnalysis.ComponentInitial.finite_odd_field_two_squares hK (-1)
+  obtain ⟨a, b, hab⟩ := finite_odd_field_two_squares hK (-1)
   obtain ⟨x, y, -, -, hx, hy, hxy⟩ :=
     CFSG.LocalAnalysis.ComponentInitial.sl2_exists_anticommuting_pair hab
   have hneg : (-1 : Matrix.SpecialLinearGroup (Fin 2) K) ≠ 1 :=
-    CFSG.LocalAnalysis.ComponentInitial.sl2_neg_one_ne_one hK
+    Quasithin.H13.KGInspOdd.neg_one_ne_one hK
   have hnegc : (-1 : Matrix.SpecialLinearGroup (Fin 2) K) ∈
       center (Matrix.SpecialLinearGroup (Fin 2) K) := by
     rw [mem_center_iff]
@@ -67,7 +71,7 @@ theorem two_le_pRank_psl_two {K : Type*} [Field K] [Finite K] (hK : ringChar K �
     rw [← map_mul, ← map_mul, hxy, map_mul, hq1, one_mul]
   have hne : q y ∉ zpowers (q x) := by
     intro h
-    rcases DihedralPair.mem_zpowers_eq_one_or_eq (orderOf_eq_prime hx2 hx1) h with h1 | h1
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements (orderOf_eq_prime hx2 hx1) h with h1 | h1
     · exact hy1 h1
     ·
       have h2 : q (y * x⁻¹) = 1 := by rw [map_mul, h1, map_inv, mul_inv_cancel]
@@ -118,7 +122,7 @@ theorem two_le_pRank_alternating_seven : 2 ≤ CFSG.pRank 2 (alternatingGroup (F
     decide)
   have hne : y ∉ zpowers x := by
     intro h
-    rcases DihedralPair.mem_zpowers_eq_one_or_eq (orderOf_eq_prime hx2 hx1) h with h1 | h1
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements (orderOf_eq_prime hx2 hx1) h with h1 | h1
     · exact hy1 h1
     · exact hxy h1
   exact two_le_pRank_of_commuting (orderOf_eq_prime hx2 hx1) (orderOf_eq_prime hy2 hy1) hcomm hne
@@ -137,11 +141,6 @@ theorem quotient_center_equiv_zstar (J : Type*) [Group J] :
     Subgroup.map_comap_eq_self_of_surjective (QuotientGroup.mk'_surjective _) _
   exact ⟨(QuotientGroup.quotientMulEquivOfEq hmap.symm).trans
     (QuotientGroup.quotientQuotientEquivQuotient _ _ hle)⟩
-
-theorem statedClassicalModel_of_mulEquiv {G G' : Type} [Group G] [Group G'] (e : G' ≃* G)
-    {t : StatedLieTag} {n p f : ℕ} (h : StatedClassicalModel G t n p f) :
-    StatedClassicalModel G' t n p f :=
-  CFSG.Open.StatedAPI.statedClassicalModel_of_mulEquiv e.symm h
 
 end RankSmallSources
 
@@ -184,7 +183,7 @@ theorem small_source_models_force_rank_at_least_two {J : Type} [Group J] [Finite
     obtain ⟨-, z, hz, -, -, -, r, hr, -, -, -, -, hsylT, -⟩ :=
       rank_one_quasisimple_odd_core_quotient_central_cover.{0, 0} hle hA
     obtain ⟨eT⟩ := quotient_center_equiv_zstar J
-    have hT' := statedClassicalModel_of_mulEquiv eT hT
+    have hT' := RankThree.PartOne.statedClassicalModel_congr eT hT
     obtain ⟨P⟩ : Nonempty (Sylow 2 ((J ⧸ CFSG.oddCore J) ⧸ center (J ⧸ CFSG.oddCore J))) :=
       inferInstance
     obtain ⟨⟨eP⟩, -, -⟩ := hsylT P

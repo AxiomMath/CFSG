@@ -7,6 +7,9 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HypOne.Generic
 public import CFSG.Sporadic.Schreier.Co1OddCore
 public import CFSG.Sporadic.Co2Schreier.FullAut
 public import CFSG.Sporadic.Co2Schreier.OddCore
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -52,27 +55,6 @@ theorem fourClassesLarge_centralizerIn_GA :
     · rw [h]
       exact fourClassesLarge_C
 
-theorem center_eq_bot_of_mulEquiv' {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    (h : Subgroup.center X = ⊥) : Subgroup.center Y = ⊥ := by
-  rw [eq_bot_iff]
-  intro y hy
-  have hx : e.symm y ∈ Subgroup.center X := by
-    rw [Subgroup.mem_center_iff] at hy ⊢
-    intro g
-    apply e.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact hy (e g)
-  rw [h, Subgroup.mem_bot] at hx
-  rw [Subgroup.mem_bot, ← MulEquiv.apply_symm_apply e y, hx, map_one]
-
-theorem assembly_oddCore_eq_oddCore (X : Type*) [Group X] :
-    CFSG.Assembly.oddCore X = CFSG.oddCore X := rfl
-
-theorem oddCore_free_of_mulEquiv' {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : ∀ b : B, orderOf b = 2 → CFSG.oddCore (Subgroup.centralizer ({b} : Set B)) = ⊥) :
-    ∀ a : A, orderOf a = 2 → CFSG.oddCore (Subgroup.centralizer ({a} : Set A)) = ⊥ :=
-  fun a ha => CFSG.Sporadic.Co2Schreier.oddCore_free_of_mulEquiv e h a ha
-
 theorem center_GA : Subgroup.center GA = ⊥ := by
   have hs := CFSG.Sporadic.Co1.fam_co1_simplicity
   have hnp : ¬ (Nat.card NativeSporadic.Co1).Prime := by
@@ -81,8 +63,8 @@ theorem center_GA : Subgroup.center GA = ⊥ := by
     have h2 := hp.eq_one_or_self_of_dvd 2 (by norm_num)
     omega
   have h : Subgroup.center NativeSporadic.Co1 = ⊥ :=
-    @center_eq_bot_of_isSimpleGroup NativeSporadic.Co1 Units.instGroup hs.1 hs.2.2 hnp
-  exact @center_eq_bot_of_mulEquiv' NativeSporadic.Co1 GA Units.instGroup _ co1MatEquiv h
+    @ComponentClassification.StandardRecognition.center_eq_bot_of_not_prime NativeSporadic.Co1 Units.instGroup hs.1 hs.2.2 hnp
+  exact @center_eq_bot_congr NativeSporadic.Co1 GA Units.instGroup _ co1MatEquiv h
 
 theorem hypothesisOne_GA :
     HypothesisOne GA := by
@@ -95,9 +77,9 @@ theorem hypothesisOne_GA :
       hCo2odd x hx).2.2.2
   have hGA : ∀ a : GA, orderOf a = 2 →
       CFSG.oddCore (Subgroup.centralizer ({a} : Set GA)) = ⊥ :=
-    @oddCore_free_of_mulEquiv' GA NativeSporadic.Co1 _ Units.instGroup co1MatEquiv.symm hodd
-  refine hypothesisOne_of_inner (conj_injective_of_center_eq_bot center_GA)
-    (@CFSG.Sporadic.Co1Schreier.OddCore.inner_of_mulEquiv GA NativeSporadic.Co1 _ Units.instGroup
+    @Sporadic.Schreier.inner_of_equiv GA NativeSporadic.Co1 _ Units.instGroup co1MatEquiv.symm hodd
+  refine hypothesisOne_of_inner (conj_injective_of_center_bot center_GA)
+    (@allInner_of_mulEquiv GA NativeSporadic.Co1 _ Units.instGroup
       co1MatEquiv.symm (full_automorphisms_inner_of_inputs
           Sporadic.Co2Schreier.CTUC_Co2_full_automorphisms_inner)) fun y hy => ?_
   have hy' : orderOf (y : GL24) = 2 := by
@@ -105,7 +87,7 @@ theorem hypothesisOne_GA :
     exact hy
   refine SmallNormalFree.centralizer_of_centralizerIn GA y ?_
     (fourClassesLarge_centralizerIn_GA y y.2 hy')
-  rw [assembly_oddCore_eq_oddCore]
+  rw [ComponentClassification.AssemblyBPredicates.oddCore_eq_native]
   exact hGA y hy
 
 theorem hypothesisOne_native :
@@ -116,7 +98,7 @@ theorem hypothesisOne_native :
 theorem allInner_of_isSporadic
     {Y : Type} [Group Y] (h : IsSporadic Y .Co1) : ∀ α : MulAut Y, ∃ g : Y, α = MulAut.conj g := by
   obtain ⟨e⟩ := h
-  exact @CFSG.Sporadic.Co1Schreier.OddCore.inner_of_mulEquiv Y NativeSporadic.Co1 _
+  exact @allInner_of_mulEquiv Y NativeSporadic.Co1 _
     Units.instGroup e (full_automorphisms_inner_of_inputs
         Sporadic.Co2Schreier.CTUC_Co2_full_automorphisms_inner)
 

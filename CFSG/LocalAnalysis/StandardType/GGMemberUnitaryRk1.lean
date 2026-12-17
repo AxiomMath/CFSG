@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGMemberRowsDefs
 public import CFSG.LocalAnalysis.StandardType.GGMemberUnitaryPos
 public import CFSG.LocalAnalysis.StandardType.GGNSJoinQFourExact
 import CFSG.LocalAnalysis.StandardType.GGMemberUnitaryRk1Aux
+import CFSG.Shared.Mathlib.Logic.Equiv.Basic
 
 public section
 
@@ -28,7 +29,7 @@ theorem ggExists_sl2_of_tableBPosSU {G : Type} [Group G] [Finite G] {p : ℕ} {B
     ∃ θ : Matrix.SpecialLinearGroup (Fin 2) (fixedSubfield K 2 f) →* G,
       Function.Injective θ ∧ θ.range = ggRankOneIn X Bs r := by
   obtain ⟨ε, hεrefl, hεlevi⟩ := hpos
-  obtain ⟨a, b, hab, hr_eq⟩ := ggMUR1_refl_eq_swap hp hp2 hBs ε hεrefl hrA hrefl
+  obtain ⟨a, b, hab, hr_eq⟩ := ggPhanNSAPairAux_refl_eq_swap hp hp2 hBs ε hεrefl hrA hrefl
   have hrS : ggRankOneIn X Bs r = (ggSuPairBlock K 2 f n a b).map ψ := by
     rw [hr_eq]; exact hεlevi a b hab
   let a0 : Fin n := ⟨0, by omega⟩
@@ -38,7 +39,7 @@ theorem ggExists_sl2_of_tableBPosSU {G : Type} [Group G] [Finite G] {p : ℕ} {B
     have := congrArg Fin.val h
     simp [a0, b0] at this
   obtain ⟨σ, hσ0, hσ1⟩ :=
-    ggPhanNSAPairAux_exists_perm_two (n := n) (a := a0) (b := b0) (i := a) (j := b) ha0b0 hab
+    exists_perm_pair (n := n) (i := a0) (j := b0) (a := a) (b := b) ha0b0 hab
   let g : Su K 2 f n := ggPhanNSAPairAux_permElt (f := f) σ
   have hconj : (ggSuPairBlock K 2 f n a0 b0).map ((MulAut.conj g).toMonoidHom) =
       ggSuPairBlock K 2 f n a b := by

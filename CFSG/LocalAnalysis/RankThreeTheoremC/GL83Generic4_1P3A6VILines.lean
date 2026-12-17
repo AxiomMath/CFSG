@@ -3,6 +3,8 @@ module
 public import CFSG.GroupTheory.ABGLocalTools.Basic
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3A6VITools
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3R1P34f
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -52,10 +54,10 @@ theorem a6vi_exists_three_cycle {Q : Subgroup G} {x y y₂ n n' : G}
         rw [e, hn'x]
         exact hnx
       · have e : n * n' * y * (n * n')⁻¹ = n * (n' * y * n'⁻¹) * n⁻¹ := by group
-        rw [e, a6vi_zpowers_conj_congr hn'y n]
+        rw [e, zpowers_conj hn'y n]
         exact hny₂
       · have e : n * n' * y₂ * (n * n')⁻¹ = n * (n' * y₂ * n'⁻¹) * n⁻¹ := by group
-        rw [e, a6vi_zpowers_conj_congr hn'y₂ n]
+        rw [e, zpowers_conj hn'y₂ n]
         exact hny
     ·
       have hny₂ : zpowers (n * y₂ * n⁻¹) = zpowers x := by
@@ -69,12 +71,12 @@ theorem a6vi_exists_three_cycle {Q : Subgroup G} {x y y₂ n n' : G}
     have e : ∀ w : G, m ^ 3 * w * (m ^ 3)⁻¹ = m * (m * (m * w * m⁻¹) * m⁻¹) * m⁻¹ := by
       intro w; rw [pow_three]; group
     rintro w (rfl | rfl | rfl)
-    · rw [e, a6vi_zpowers_conj_congr (a6vi_zpowers_conj_congr hmx m) m,
-        a6vi_zpowers_conj_congr hmy m, hmy₂]
-    · rw [e, a6vi_zpowers_conj_congr (a6vi_zpowers_conj_congr hmy m) m,
-        a6vi_zpowers_conj_congr hmy₂ m, hmx]
-    · rw [e, a6vi_zpowers_conj_congr (a6vi_zpowers_conj_congr hmy₂ m) m,
-        a6vi_zpowers_conj_congr hmx m, hmy]
+    · rw [e, zpowers_conj (zpowers_conj hmx m) m,
+        zpowers_conj hmy m, hmy₂]
+    · rw [e, zpowers_conj (zpowers_conj hmy m) m,
+        zpowers_conj hmy₂ m, hmx]
+    · rw [e, zpowers_conj (zpowers_conj hmy₂ m) m,
+        zpowers_conj hmx m, hmy]
   have hfixq : ∀ q : ℕ, ∀ w : G, (w = x ∨ w = y ∨ w = y₂) →
       zpowers ((m ^ 3) ^ q * w * ((m ^ 3) ^ q)⁻¹) = zpowers w := by
     intro q
@@ -84,7 +86,7 @@ theorem a6vi_exists_three_cycle {Q : Subgroup G} {x y y₂ n n' : G}
       intro w hw
       have e : (m ^ 3) ^ (q + 1) * w * ((m ^ 3) ^ (q + 1))⁻¹ =
           m ^ 3 * ((m ^ 3) ^ q * w * ((m ^ 3) ^ q)⁻¹) * (m ^ 3)⁻¹ := by group
-      rw [e, a6vi_zpowers_conj_congr (ih w hw) (m ^ 3), hfix w hw]
+      rw [e, zpowers_conj (ih w hw) (m ^ 3), hfix w hw]
   have hmo : orderOf m ≠ 0 := (orderOf_pos m).ne'
   obtain ⟨e, b, hb3, hbo⟩ := Nat.exists_eq_pow_mul_and_not_dvd hmo 3 (by norm_num)
   obtain ⟨b', hb'b, hb'3⟩ : ∃ b' : ℕ, b ∣ b' ∧ b' % 3 = 1 := by
@@ -102,11 +104,11 @@ theorem a6vi_exists_three_cycle {Q : Subgroup G} {x y y₂ n n' : G}
     congr 1
     group
   have hrx : zpowers (r * x * r⁻¹) = zpowers y := by
-    rw [hract, a6vi_zpowers_conj_congr hmx, hfixq q y (Or.inr (Or.inl rfl))]
+    rw [hract, zpowers_conj hmx, hfixq q y (Or.inr (Or.inl rfl))]
   have hry : zpowers (r * y * r⁻¹) = zpowers y₂ := by
-    rw [hract, a6vi_zpowers_conj_congr hmy, hfixq q y₂ (Or.inr (Or.inr rfl))]
+    rw [hract, zpowers_conj hmy, hfixq q y₂ (Or.inr (Or.inr rfl))]
   have hry₂ : zpowers (r * y₂ * r⁻¹) = zpowers x := by
-    rw [hract, a6vi_zpowers_conj_congr hmy₂, hfixq q x (Or.inl rfl)]
+    rw [hract, zpowers_conj hmy₂, hfixq q x (Or.inl rfl)]
   have hre : r ^ (3 ^ e) = 1 := by
     rw [hr, ← pow_mul]
     apply orderOf_dvd_iff_pow_eq_one.mp
@@ -117,8 +119,8 @@ theorem a6vi_exists_three_cycle {Q : Subgroup G} {x y y₂ n n' : G}
   have hr3x : zpowers (r ^ 3 * x * (r ^ 3)⁻¹) = zpowers x := by
     have e3 : r ^ 3 * x * (r ^ 3)⁻¹ = r * (r * (r * x * r⁻¹) * r⁻¹) * r⁻¹ := by
       rw [pow_three]; group
-    rw [e3, a6vi_zpowers_conj_congr (a6vi_zpowers_conj_congr hrx r) r,
-      a6vi_zpowers_conj_congr hry r, hry₂]
+    rw [e3, zpowers_conj (zpowers_conj hrx r) r,
+      zpowers_conj hry r, hry₂]
   have hr3e : (r ^ 3) ^ (3 ^ e) = 1 := by rw [← pow_mul, mul_comm, pow_mul, hre, one_pow]
   have hr3c : r ^ 3 * x * (r ^ 3)⁻¹ = x :=
     p34_conj_eq_of_pow hx1 hx3 hr3e (by rw [← hr3x]; exact mem_zpowers _)
@@ -132,6 +134,6 @@ theorem a6vi_exists_three_cycle {Q : Subgroup G} {x y y₂ n n' : G}
   have hV : Q ⊔ zpowers (r ^ 3) = Q :=
     hQsyl.eq_of_le le_sup_left (sup_le hQsyl.le (zpowers_le.mpr hr3C)) hVp
   rw [← hV]
-  exact mem_sup_right (mem_zpowers _)
+  exact Subgroup.mem_sup_right (mem_zpowers _)
 
 end CFSG.LocalAnalysis.RankThreeTheoremC

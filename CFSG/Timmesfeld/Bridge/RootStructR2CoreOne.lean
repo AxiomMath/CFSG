@@ -3,6 +3,7 @@ module
 public import CFSG.Timmesfeld.Bridge.RootStructR2ManySplit
 public import CFSG.Timmesfeld.Bridge.RootStructWTIModStep
 public import CFSG.Timmesfeld.Bridge.RootSetsSyl
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -109,7 +110,7 @@ theorem exists_natural_line (ha : a ∈ D) (hd : d ∈ D) (had : Commute a d)
           calc x * δ = x * δ * x⁻¹ * x := by group
             _ = δ * x := by rw [h1]
         have hxd : Commute d x := (h2.2 x hx).1 hxδ.symm
-        exact not_commute_of_orderOf_mul_eq_four (hD.mul_self_eq_one hd) (hD.mul_self_eq_one hx)
+        exact Moufang.not_commute_of_orderOf_eq_four (hD.mul_self_eq_one hd) (hD.mul_self_eq_one hx)
           hxd4 hxd⟩
     (fun y' hy' δ hδ => by
       rw [Subgroup.mem_bot, (commute_of_mem_rootGroup_of_commute' hd (hyA y' hy') hδ
@@ -125,7 +126,7 @@ theorem exists_natural_line (ha : a ∈ D) (hd : d ∈ D) (had : Commute a d)
           calc y * α = y * α * y⁻¹ * y := by group
             _ = α * y := by rw [h1]
         have hay' : Commute a y := (h2.2 y hy).1 hyα.symm
-        exact not_commute_of_orderOf_mul_eq_four (hD.mul_self_eq_one ha) (hD.mul_self_eq_one hy)
+        exact Moufang.not_commute_of_orderOf_eq_four (hD.mul_self_eq_one ha) (hD.mul_self_eq_one hy)
           hya4 hay'⟩
   have hqK := hL.card_rootGroup_eq_card_field ha hx φ hφx
   have hcardT : Nat.card ↥(rootGroup D a ⊔ rootGroup D d) = Nat.card K ^ 2 := by
@@ -186,7 +187,7 @@ theorem thinGateCoreOneStep : ThinGateCoreOneStep := by
   obtain ⟨y, hy, hdy, hdyD, hay⟩ := exists_special_of_not_mem_line C.hyp hc C.special
     hL.lineCentralizerEq ha hd had hadD hdT hTI hx hax haxD hxTa hxT
   have hyT : y ∉ rootGroup D a ⊔ rootGroup D d := fun h =>
-    not_commute_of_orderOf_mul_eq_four (hD.mul_self_eq_one ha) (hD.mul_self_eq_one hy) hay
+    Moufang.not_commute_of_orderOf_eq_four (hD.mul_self_eq_one ha) (hD.mul_self_eq_one hy) hay
       (commute_of_mem_sup_rootGroup ha hd had (left_mem_line ha) h)
   obtain ⟨e, -, φ, hφx, hφy⟩ :=
     hL.exists_mulEquiv_SL2_line ha hd had hadD hdT hx hax haxD hxT hy hdy hdyD hyT
@@ -260,7 +261,7 @@ theorem thinGateCoreOneStep : ThinGateCoreOneStep := by
     have huA : ∀ x' ∈ rootGroup D x, Commute u x' := by
       intro x' hx'
       have h1 : u * x' * u⁻¹ ∈ rootGroup D x := by
-        have := RankOne.conj_mem_map_conj u hx'
+        have := LargeExtraspecial.DW.Sm77.conj_mem_map_conj u hx'
         rwa [← rootGroup_conj hclass, hux'.eq, mul_inv_cancel_right] at this
       have h2 := htr.2 x' (Subgroup.mem_sup_right hx')
       have hne : rootSet D a ≠ rootSet D x := fun h' => hxTa (h' ▸ mem_rootSet_self hx)

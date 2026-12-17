@@ -77,7 +77,7 @@ theorem exists_conj_eq_z_mul (hE : E7.SmithE7E23a) [Finite G] [IsSimpleGroup G]
     rw [show (g⁻¹ * t * g) * (g⁻¹ * u * g) = MulAut.conj g⁻¹ (t * u) by
       simp; group, MulEquiv.orderOf_eq]
     exact htu
-  have hz'Q : g⁻¹ * S.z * g ∈ S.QG := (SME.mem_Qa_iff S g S.z).mp (S.z_mem_Qa haQ haz)
+  have hz'Q : g⁻¹ * S.z * g ∈ S.QG := (Quasithin.H13.AS91.mem_Qa_iff_conj S g S.z).mp (S.z_mem_Qa haQ haz)
   have hzt : Commute S.z t := (mem_centralizer_singleton_iff.mp htM).symm
   have hzu : Commute S.z u := (mem_centralizer_singleton_iff.mp huM).symm
   have hcomm' : ∀ {x : G}, Commute S.z x → Commute (g⁻¹ * S.z * g) (g⁻¹ * x * g) :=

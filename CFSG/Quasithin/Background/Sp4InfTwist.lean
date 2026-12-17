@@ -229,7 +229,7 @@ theorem card_le_of_tau {n : ℕ} (hn : 1 ≤ n) (hK : Nat.card K = 2 ^ n) {A L :
       have : a ^ 2 = 1 := Subtype.ext (by rw [Subgroup.coe_pow]; exact hA.2 a a.2)
       rw [this, map_one]
   have hB1 : B ≠ ⊥ := by
-    obtain ⟨a, haA, haC⟩ := IsConcreteLE.not_le_iff_exists.1 hB
+    obtain ⟨a, haA, haC⟩ := not_le_iff_exists_mem_notMem.1 hB
     intro hbot
     have hmem : ξ ⟨a, haA⟩ ∈ B := ⟨_, rfl⟩
     rw [hbot, Subgroup.mem_bot, hξ] at hmem
@@ -296,7 +296,7 @@ theorem card_le_of_tau {n : ℕ} (hn : 1 ≤ n) (hK : Nat.card K = 2 ^ n) {A L :
     rw [hker]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hK0A).toEquiv
   have hcardA : Nat.card ↥B * Nat.card ↥ξ.ker = Nat.card ↥A := by
-    have := B1More.card_map_mul_card_inf_ker (⊤ : Subgroup ↥A) ξ
+    have := S143.card_map_mul_card_inf_ker_of_hom (⊤ : Subgroup ↥A) ξ
     rwa [← MonoidHom.range_eq_map, top_inf_eq, Subgroup.card_top] at this
   rw [hfixcard, hcardV] at h2
   rw [← hcardA, ← hcardK]
@@ -353,7 +353,7 @@ theorem false_of_two_sections₁ (hV : ∀ v : V, v ^ 2 = 1) {X A L : Subgroup (
   have hA₂ := a_stab_irr hV hA hL hLA h₂
   have hind := inf_le_fixV_of_ne h₁ h₂ hne
   have hAY : ∀ a ∈ A, ∀ y ∈ W₁ ⊔ W₂, a y ∈ W₁ ⊔ W₂ := isInv_sup hA₁ hA₂
-  have hAst : A ≤ stabSub (W₁ ⊔ W₂) := B1.le_stabSub_of_invariant hAY
+  have hAst : A ≤ stabSub (W₁ ⊔ W₂) := le_stabSub_of_forall hAY
   have hnt : commSub (W₁ ⊔ W₂) A ≠ ⊥ := fun h =>
     commSub_ne_bot_of_irr hLA h₁ (eq_bot_iff.2 (h ▸ commSub_mono le_sup_left le_rfl))
   obtain ⟨hmin, -⟩ := B1_5_2 hV hA hAY hnt

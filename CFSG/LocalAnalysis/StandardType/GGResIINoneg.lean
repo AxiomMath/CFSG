@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGForkClassify
 import TauCeti.LinearAlgebra.Matrix.Cartan.Classical
 import TauCeti.LinearAlgebra.IntegralLattice.RootLattice.TypeD.SimpleRoots
 public import CFSG.LocalAnalysis.StandardType.GGResIISmallDefs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -36,9 +37,11 @@ theorem ggResII_negOne_of_not_noneg {ι : Type} [Fintype ι] {M : CoxeterMatrix 
       Or.inr (Or.inl ?_)⟩
     rw [CartanMatrix.C_det (by omega)]
   · rcases Nat.even_or_odd n with he | ho
-    · refine ⟨n, e, CartanMatrix.D n, n - 1, hD,
+    · refine ⟨n, e, (CartanMatrix.D n).submatrix Fin.rev Fin.rev, n - 1, hD,
         ggNegOneCheck_D hn4 (by have := hcardn e; omega) he, Or.inr (Or.inr ?_)⟩
-      rw [CartanMatrix.D_det (by omega)]
+      rw [show (CartanMatrix.D n).submatrix Fin.rev Fin.rev =
+          (CartanMatrix.D n).submatrix Fin.revPerm Fin.revPerm from rfl,
+        Matrix.det_submatrix_equiv_self, CartanMatrix.D_det (by omega)]
     · have h5 : 5 ≤ n := by
         rcases ho with ⟨m, rfl⟩
         omega
@@ -137,7 +140,7 @@ theorem ggResIILin_tv_K [Module.Finite (ZMod p) V] (hp2 : p ≠ 2) {Λ : Type} [
     rw [RingHom.mapMatrix_apply] at hmap
     change (C₀.map (Int.castRingHom (ZMod p))).det ≠ 0
     rw [← hmap]
-    have h2 : (2 : ZMod p) ≠ 0 := zmod_two_ne_zero hp2
+    have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp2
     rcases hdet with h1 | h1 | h1 <;> rw [h1] <;> simp
     · exact h2
     · rw [show (4 : ZMod p) = 2 * 2 by norm_num]

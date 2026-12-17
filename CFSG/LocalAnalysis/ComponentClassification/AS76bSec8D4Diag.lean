@@ -39,6 +39,7 @@ public import Certificates.Certificate114
 public import Certificates.Certificate115
 public import Certificates.Certificate116
 public import Certificates.Certificate117
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 

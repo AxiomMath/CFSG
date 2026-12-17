@@ -5,6 +5,8 @@ public import Certificates.Kernel.Misc.RuBigZ.RefK
 public import Certificates.Kernel.Misc.RuBigZ.Ref
 public import Certificates.Kernel.Misc.RuScan.Cand
 public import CFSG.Certificates.Kernel.Misc.RuBigZSound
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import Certificates.Kernel.SporSch.Ru.I2250F
 
 public section
 
@@ -34,7 +36,7 @@ theorem qV_eq : ∀ k < 10, 2 ≤ k → qV k = rW (qd k) := by decide
 section Bind
 
 theorem prep_R {k : Nat} (hk : k < 21) : PRep 4060 12 (R k) (wG (rW k)) := by
-  have h := CFSG.KC.Misc.RuBase.allN_iff.1 ch7233rb_ok k hk
+  have h := CFSG.KS.Raw.Orb.allN_iff.1 ch7233rb_ok k hk
   rw [Nat.eq_of_beq_eq_true h, rW_eq k hk]
   have e : Nat.add 46 k = 46 + boff (tOf k) + iOf k := by interval_cases k <;> rfl
   rw [e]
@@ -91,7 +93,7 @@ theorem prep_QW {k : Nat} (hk : k = 10 ∨ k = 12 ∨ k = 14 ∨ k = 16) :
     · exact ch7233q_15
     · exact ch7233q_17
   have hp := (rep_word6 hw).2
-  refine ⟨hp, prep_of' ?_ (rep_ruInv' (rep_unpack hp))⟩
+  refine ⟨hp, RuI.prep_of ?_ (rep_ruInv' (rep_unpack hp))⟩
   rw [ruInv]
   exact (invEqK_sound hi).1
 
@@ -142,19 +144,19 @@ theorem ptR_pk2I {a b : Nat} {ga gb : Equiv.Perm (Fin 4060)} (ha : PRep 4060 12 
 theorem prep_inv' {a : Array Nat} {P PI : Nat} {g : Equiv.Perm (Fin 4060)}
     (ha : a = unpack 4060 12 P) (hP : RuG.pk P PI = true) (h : Rep 4060 a g) :
     PRep 4060 12 PI g⁻¹ :=
-  prep_of' (RuG.inv_of ha hP).1 (rep_ruInv' h)
+  RuI.prep_of (RuG.inv_of ha hP).1 (rep_ruInv' h)
 
-theorem prep_C0 : PRep 4060 12 RuG.C0 ruC0 := prep_of' RuG.c0_eq rep_ruC0
-theorem prep_C1 : PRep 4060 12 RuG.C1 ruC1 := prep_of' RuG.c1_eq rep_ruC1
+theorem prep_C0 : PRep 4060 12 RuG.C0 ruC0 := RuI.prep_of RuG.c0_eq rep_ruC0
+theorem prep_C1 : PRep 4060 12 RuG.C1 ruC1 := RuI.prep_of RuG.c1_eq rep_ruC1
 theorem prep_C0I : PRep 4060 12 RuG.C0I ruC0⁻¹ := prep_inv' RuG.c0_eq RuG.pC0 rep_ruC0
 theorem prep_C1I : PRep 4060 12 RuG.C1I ruC1⁻¹ := prep_inv' RuG.c1_eq RuG.pC1 rep_ruC1
-theorem prep_Ns0 : PRep 4060 12 RuG.Ns0 ruNs0 := prep_of' RuG.ns0_eq rep_ruNs0
-theorem prep_Ns1 : PRep 4060 12 RuG.Ns1 ruNs1 := prep_of' RuG.ns1_eq rep_ruNs1
+theorem prep_Ns0 : PRep 4060 12 RuG.Ns0 ruNs0 := RuI.prep_of RuG.ns0_eq rep_ruNs0
+theorem prep_Ns1 : PRep 4060 12 RuG.Ns1 ruNs1 := RuI.prep_of RuG.ns1_eq rep_ruNs1
 theorem prep_Ns0I : PRep 4060 12 RuG.Ns0I ruNs0⁻¹ := prep_inv' RuG.ns0_eq RuG.pNs0 rep_ruNs0
 theorem prep_Ns1I : PRep 4060 12 RuG.Ns1I ruNs1⁻¹ := prep_inv' RuG.ns1_eq RuG.pNs1 rep_ruNs1
 
 theorem ptR_A6 : (∀ k < 6, PtR (A6 k) (g6G.getD k 1)) ∧ ∀ k < 6, PtR (A6I k) (g6G.getD k 1)⁻¹ :=
-  ⟨ptR_pk6 (prep_of' RuG.a0_eq rep_ruA0) (prep_of' RuG.a1_eq rep_ruA1) prep_C0 prep_C1 prep_Ns0
+  ⟨ptR_pk6 (RuI.prep_of RuG.a0_eq rep_ruA0) (RuI.prep_of RuG.a1_eq rep_ruA1) prep_C0 prep_C1 prep_Ns0
       prep_Ns1,
     ptR_pk6I (prep_inv' RuG.a0_eq RuG.pA0 rep_ruA0) (prep_inv' RuG.a1_eq RuG.pA1 rep_ruA1)
       prep_C0I prep_C1I prep_Ns0I prep_Ns1I⟩
@@ -172,7 +174,7 @@ theorem prep_RW : ∀ m < 16,
     PRep 4060 12 (R (21 + m)) (mProd (fun i => wG (basis16W.getD i [])) 4 m) := by
   have h := ch7233rw_ok
   unfold ch7233rw at h
-  rw [CFSG.KC.Misc.RuBase.bAnd_eq', Bool.and_eq_true] at h
+  rw [Orb.bAnd_eq, Bool.and_eq_true] at h
   obtain ⟨h0, h1⟩ := h
   intro m
   induction m using Nat.strong_induction_on with
@@ -183,10 +185,10 @@ theorem prep_RW : ∀ m < 16,
       rw [Nat.eq_of_beq_eq_true h0, show mProd (fun i => wG (basis16W.getD i [])) 4 0 = 1 by
         simp [mProd]]
       exact prep_idP
-    · have hd := CFSG.KC.Misc.RuBase.allN_iff.1 h1 (m - 1) (by omega)
+    · have hd := CFSG.KS.Raw.Orb.allN_iff.1 h1 (m - 1) (by omega)
       have e : Nat.succ (m - 1) = m := by omega
-      rw [sB] at hd
-      rw [e, sB] at hd
+      rw [CFSG.KS.PF.strictB_eqP] at hd
+      rw [e, CFSG.KS.PF.strictB_eqP] at hd
       obtain ⟨hi4, hi2, hi3⟩ := hiB_tab m hm hpos
       obtain ⟨i, hi⟩ : ∃ i, hiB m = i := ⟨_, rfl⟩
       rw [hi] at hd hi4 hi2 hi3
@@ -197,7 +199,7 @@ theorem prep_RW : ∀ m < 16,
       have hw : rW (12 + i) = basis16W.getD i [] := by interval_cases i <;> rfl
       rw [hw] at hR
       have e2 : Nat.add 21 (Nat.sub m (Nat.shiftLeft 1 i)) = 21 + (m - 2 ^ i) := by
-        rw [shl1]
+        rw [CFSG.shl_one]
         rfl
       change PRep 4060 12 (mulP (R (Nat.add 12 i)) (R (Nat.add 21 (Nat.sub m (Nat.shiftLeft 1 i)))))
         _
@@ -213,8 +215,6 @@ end Bind
 section Facts
 
 theorem hbsJ : ∀ x ∈ ruJoinBase, x < 4 := by decide
-
-theorem bF : BaseFaithful ruP ruJoinBase := ruJoin_baseFaithful
 
 theorem wGv_mem (ws : List (List Int)) (i : Nat) : wG (ws.getD i []) ∈ ruP := wG_mem _
 
@@ -239,18 +239,18 @@ theorem ebasisK : EBasis vE ∧ EBasis v64 ∧ EBasis v3 ∧ EBasis v16 ∧ EBas
     EBasis vV32p := by
   have h := ch7233eb_ok
   unfold ch7233eb at h
-  simp only [CFSG.KC.Misc.RuBase.bAnd_eq', Bool.and_eq_true] at h
+  simp only [Orb.bAnd_eq, Bool.and_eq_true] at h
   obtain ⟨h1, h2, h3, h4, h5, h6, h7⟩ := h
-  exact ⟨ebB_sound bF hbsJ pE (wGv_mem _) h1, ebB_sound bF hbsJ p64 (wGv_mem _) h2,
-    ebB_sound bF hbsJ p3 (wGv_mem _) h3, ebB_sound bF hbsJ p16 (wGv_mem _) h4,
-    ebB_sound bF hbsJ p32 (wGv_mem _) h5, ebB_sound bF hbsJ pV32E (wGv_mem _) h6,
-    ebB_sound bF hbsJ pV32p (wGv_mem _) h7⟩
+  exact ⟨ebB_sound CFSG.Quasithin.KGC31.Ru.ruJoin_baseFaithful hbsJ pE (wGv_mem _) h1, ebB_sound CFSG.Quasithin.KGC31.Ru.ruJoin_baseFaithful hbsJ p64 (wGv_mem _) h2,
+    ebB_sound CFSG.Quasithin.KGC31.Ru.ruJoin_baseFaithful hbsJ p3 (wGv_mem _) h3, ebB_sound CFSG.Quasithin.KGC31.Ru.ruJoin_baseFaithful hbsJ p16 (wGv_mem _) h4,
+    ebB_sound CFSG.Quasithin.KGC31.Ru.ruJoin_baseFaithful hbsJ p32 (wGv_mem _) h5, ebB_sound CFSG.Quasithin.KGC31.Ru.ruJoin_baseFaithful hbsJ pV32E (wGv_mem _) h6,
+    ebB_sound CFSG.Quasithin.KGC31.Ru.ruJoin_baseFaithful hbsJ pV32p (wGv_mem _) h7⟩
 
 theorem mem_of_inSp {o r : Nat} {P : Nat → Nat} {ws : List (List Int)}
     (hP : ∀ i < r, PtR (apP (P (o + i))) (wG (ws.getD i [])))
     (hv : EBasis (vOf ws r)) {f : Nat → Nat} {g : Equiv.Perm (Fin 4060)} (hg : g ∈ ruP)
     (hf : PtR f g) (h : inSp P o r (img4 f) = true) : g ∈ refSub (vOf ws r) := by
-  obtain ⟨m, -, e⟩ := inSp_sound bF hbsJ hP (wGv_mem _) (comm_of_eb hv) hg hf h
+  obtain ⟨m, -, e⟩ := inSp_sound CFSG.Quasithin.KGC31.Ru.ruJoin_baseFaithful hbsJ hP (wGv_mem _) (comm_of_eb hv) hg hf h
   rw [refSub_eq hv, e]
   exact eElt_mem hv _
 
@@ -266,13 +266,13 @@ theorem inSp_of_mem {o r : Nat} {P : Nat → Nat} {ws : List (List Int)}
   rw [mProd_eq_eElt m (comm_of_eb hv)]
   exact hf
 
-theorem ptR_Z : PtR (apP RuG.Z) ruZ := ptR_apP (prep_of' RuG.z_eq rep_ruZ)
+theorem ptR_Z : PtR (apP RuG.Z) ruZ := ptR_apP (RuI.prep_of RuG.z_eq rep_ruZ)
 
 theorem ruZ_memK : ruZ ∈ uE ∧ ruZ ∈ u64 ∧ ruZ ∈ u3 ∧ ruZ ∈ u16 ∧ ruZ ∈ u32 := by
   have h := ch7233zs_ok
   unfold ch7233zs at h
-  rw [sB] at h
-  simp only [CFSG.KC.Misc.RuBase.bAnd_eq', Bool.and_eq_true] at h
+  rw [CFSG.KS.PF.strictB_eqP] at h
+  simp only [Orb.bAnd_eq, Bool.and_eq_true] at h
   obtain ⟨h1, h2, h3, h4, h5⟩ := h
   have eb := ebasisK
   exact ⟨mem_of_inSp pE eb.1 ruZ_mem ptR_Z h1, mem_of_inSp p64 eb.2.1 ruZ_mem ptR_Z h2,
@@ -281,7 +281,7 @@ theorem ruZ_memK : ruZ ∈ uE ∧ ruZ ∈ u64 ∧ ruZ ∈ u3 ∧ ruZ ∈ u16 ∧
 
 theorem uE_le_uV32EK : uE ≤ uV32E := by
   refine refSub_le_of_forall fun i => ?_
-  have h := CFSG.KC.Misc.RuBase.allN_iff.1 ch7233ev_ok i i.2
+  have h := CFSG.KS.Raw.Orb.allN_iff.1 ch7233ev_ok i i.2
   have hp := pE i i.2
   rw [Nat.zero_add] at hp
   exact mem_of_inSp pV32E ebasisK.2.2.2.2.2.1 (wG_mem _) hp h
@@ -301,7 +301,7 @@ theorem mProd_zero (v : Nat → Equiv.Perm (Fin 4060)) : ∀ r, mProd v r 0 = 1
 
 theorem ncard_fix {f : Nat → Nat} {g : Equiv.Perm (Fin 4060)} (hf : PtR f g) :
     (fixSet g).ncard = fixC f := by
-  rw [fixC_eq, ← ncard_finSet (pointList_fix f), finSet_fix hf]
+  rw [fixC_eq, ← CFSG.EvenSmallLie.UnitarySix.ncard_finSet (pointList_fix f), finSet_fix hf]
 
 theorem ncard_fix_uEK {g : Equiv.Perm (Fin 4060)} (hg : g ∈ uE) (h1 : g ≠ 1) :
     (fixSet g).ncard = 92 := by
@@ -309,7 +309,7 @@ theorem ncard_fix_uEK {g : Equiv.Perm (Fin 4060)} (hg : g ∈ uE) (h1 : g ≠ 1)
   have hm0 : m ≠ 0 := by
     rintro rfl
     exact h1 (mProd_zero _ _)
-  have h := CFSG.KC.Misc.RuBase.allN_iff.1 ch7233fe_ok (m - 1) (by omega)
+  have h := CFSG.KS.Raw.Orb.allN_iff.1 ch7233fe_ok (m - 1) (by omega)
   have e : Nat.succ (m - 1) = m := by omega
   rw [e] at h
   rw [ncard_fix (ptR_mAp m pE), Nat.eq_of_beq_eq_true h]
@@ -320,10 +320,10 @@ theorem ncard_fix_uV32EK {g : Equiv.Perm (Fin 4060)} (hg : g ∈ uV32E) (hE : g 
   have hm0 : m ≠ 0 := by
     rintro rfl
     exact hE (by rw [mProd_zero]; exact Subgroup.one_mem _)
-  have h := CFSG.KC.Misc.RuBase.allN_iff.1 ch7233fv_ok (m - 1) (by omega)
+  have h := CFSG.KS.Raw.Orb.allN_iff.1 ch7233fv_ok (m - 1) (by omega)
   have e : Nat.succ (m - 1) = m := by omega
-  rw [sB] at h
-  rw [e, CFSG.KC.Misc.RuBase.bIf_eq] at h
+  rw [CFSG.KS.PF.strictB_eqP] at h
+  rw [e, Orb.bIf_eq] at h
   have hP := ptR_mAp m pV32E
   split_ifs at h with hin
   · exact absurd (mem_of_inSp pE ebasisK.1 (mProd_mem (wGv_mem _) m 5) hP hin) hE
@@ -335,7 +335,7 @@ theorem mem_norm_of_normB {o r : Nat} {ws : List (List Int)}
     (hAI : PtR AI a⁻¹) (h : normB R o r A AI = true) :
     a ∈ Subgroup.normalizer (refSub (vOf ws r) : Set (Equiv.Perm (Fin 4060))) := by
   refine mem_normalizer_of_forall fun i => ?_
-  obtain ⟨m, -, e⟩ := normB_sound bF hbsJ hP (wGv_mem _) (comm_of_eb hv) ha hA hAI h i i.2
+  obtain ⟨m, -, e⟩ := normB_sound CFSG.Quasithin.KGC31.Ru.ruJoin_baseFaithful hbsJ hP (wGv_mem _) (comm_of_eb hv) ha hA hAI h i i.2
   rw [refSub_eq hv]
   change a * wG (ws.getD i []) * a⁻¹ ∈ _
   rw [e]
@@ -346,8 +346,8 @@ theorem normB_of_mem {o r : Nat} {ws : List (List Int)}
     {A AI : Nat → Nat} {a : Equiv.Perm (Fin 4060)} (hA : PtR A a) (hAI : PtR AI a⁻¹)
     (h : a ∈ Subgroup.normalizer (refSub (vOf ws r) : Set (Equiv.Perm (Fin 4060)))) :
     normB R o r A AI = true := by
-  refine CFSG.KC.Misc.RuBase.allN_iff.2 fun i hi => ?_
-  rw [sB]
+  refine CFSG.KS.Raw.Orb.allN_iff.2 fun i hi => ?_
+  rw [CFSG.KS.PF.strictB_eqP]
   have h1 : a * vOf ws r ⟨i, hi⟩ * a⁻¹ ∈ refSub (vOf ws r) :=
     (Subgroup.mem_normalizer_iff.mp h _).mp (Subgroup.subset_closure ⟨⟨i, hi⟩, rfl⟩)
   have hc : PtR (fun x => A (apP (R (o + i)) (AI x))) (a * wG (ws.getD i []) * a⁻¹) :=
@@ -362,7 +362,7 @@ theorem x16_mem_normK : x16 ∈ Subgroup.normalizer (u16 : Set (Equiv.Perm (Fin 
 theorem ruC_le_norm32K : ruC ≤ Subgroup.normalizer (u32 : Set (Equiv.Perm (Fin 4060))) := by
   have h := ch7233nc_ok
   unfold ch7233nc at h
-  simp only [CFSG.KC.Misc.RuBase.bAnd_eq', Bool.and_eq_true] at h
+  simp only [Orb.bAnd_eq, Bool.and_eq_true] at h
   obtain ⟨h0, h1⟩ := h
   rw [ruC, Subgroup.closure_le]
   rintro _ (rfl | rfl)
@@ -372,13 +372,13 @@ theorem ruC_le_norm32K : ruC ≤ Subgroup.normalizer (u32 : Set (Equiv.Perm (Fin
 theorem orderOf_of_ordB {p : Nat} (hp : p.Prime) {f : Nat → Nat} {g : Equiv.Perm (Fin 4060)}
     (hg : g ∈ ruP) (hf : PtR f g) (h : ordB f p = true) : orderOf g = p := by
   have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨h1, h2⟩ := ordB_sound bF hbsJ hg hf h
+  obtain ⟨h1, h2⟩ := ordB_sound CFSG.Quasithin.KGC31.Ru.ruJoin_baseFaithful hbsJ hg hf h
   exact orderOf_eq_prime h1 h2
 
 theorem orderOfK : orderOf xE = 7 ∧ orderOf x16 = 5 ∧ orderOf x32 = 5 := by
   have h := ch7233or_ok
   unfold ch7233or at h
-  simp only [CFSG.KC.Misc.RuBase.bAnd_eq', Bool.and_eq_true] at h
+  simp only [Orb.bAnd_eq, Bool.and_eq_true] at h
   obtain ⟨h1, h2, h3⟩ := h
   exact ⟨orderOf_of_ordB (by norm_num) (wG_mem _) (ptR_QW (Or.inl rfl)).1 h1,
     orderOf_of_ordB (by norm_num) (wG_mem _) (ptR_QW (Or.inr (Or.inl rfl))).1 h2,
@@ -397,13 +397,13 @@ theorem conj_x16_not_normK :
   have h1 := normB_of_mem p16 ebasisK.2.2.2.1 hA hAI h
   have h2 := ch7233gx_ok
   unfold ch7233gx at h2
-  rw [CFSG.KC.Misc.RuBase.bIf_eq, ite_eq_left h1] at h2
+  rw [Orb.bIf_eq, ite_eq_left h1] at h2
   exact Bool.false_ne_true h2
 
 theorem conj_k16_u32K : ∀ i, k16 * v32 i * k16⁻¹ ∈ uV32p := by
   intro i
-  have h := CFSG.KC.Misc.RuBase.allN_iff.1 ch7233kv_ok i i.2
-  rw [sB] at h
+  have h := CFSG.KS.Raw.Orb.allN_iff.1 ch7233kv_ok i i.2
+  rw [CFSG.KS.PF.strictB_eqP] at h
   have hk := ptR_wF (w := k16W) (by decide)
   exact mem_of_inSp pV32p ebasisK.2.2.2.2.2.2
     (ruP.mul_mem (ruP.mul_mem (wG_mem _) (wG_mem _)) (ruP.inv_mem (wG_mem _)))
@@ -440,11 +440,11 @@ theorem conj64_distinctK {i j : Nat} (hi : i < 20) (hj : j < 20) (hij : i ≠ j)
     u64.map (MulAut.conj (wG (conj64W.getD i []))).toMonoidHom ≠
       u64.map (MulAut.conj (wG (conj64W.getD j []))).toMonoidHom := by
   intro heq
-  have h := CFSG.KC.Misc.RuBase.allN_iff.1 (cd_all i hi) j hj
-  rw [CFSG.KC.Misc.RuBase.bIf_eq, ite_eq_right (by rw [Nat.beq_eq]; exact hij)] at h
+  have h := CFSG.KS.Raw.Orb.allN_iff.1 (cd_all i hi) j hj
+  rw [Orb.bIf_eq, ite_eq_right (by rw [Nat.beq_eq]; exact hij)] at h
   obtain ⟨k, hk, h⟩ := anyK_iff.1 h
-  rw [sB] at h
-  rw [CFSG.KC.Misc.RuBase.bIf_eq] at h
+  rw [CFSG.KS.PF.strictB_eqP] at h
+  rw [Orb.bIf_eq] at h
   have hci := ptR_wF (conj64W_letters i hi)
   have hcj := ptR_wF (conj64W_letters j hj)
   set ci := wG (conj64W.getD i []) with hci'
@@ -470,8 +470,8 @@ theorem ns_memP : ∀ g ∈ [ruNs0, ruNs1], g ∈ ruP := by
   intro g hg
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hg
   rcases hg with rfl | rfl
-  · exact ruNs0_mem'
-  · exact ruNs1_mem'
+  · exact CFSG.Sporadic.RuSchreier.ruNs0_mem
+  · exact CFSG.Sporadic.RuSchreier.ruNs1_mem
 
 theorem ns_memN : ∀ g ∈ [ruNs0, ruNs1], g ∈ ruN := by
   intro g hg
@@ -526,10 +526,10 @@ theorem cm_mem {a b : Equiv.Perm (Fin 4060)} (ha : a ∈ ruP) (hb : b ∈ ruP) :
 theorem ruK_sq_commK {a b : Nat} (ha : a < 8) (hb : b < 8) :
     ruKGens.getD a 1 * ruKGens.getD a 1 ∈ uE ∧
       ruKGens.getD a 1 * ruKGens.getD b 1 * (ruKGens.getD a 1)⁻¹ * (ruKGens.getD b 1)⁻¹ ∈ uE := by
-  have h := CFSG.KC.Misc.RuBase.allN_iff.1 ch7233ke_ok a ha
-  simp only [CFSG.KC.Misc.RuBase.bAnd_eq', Bool.and_eq_true] at h
+  have h := CFSG.KS.Raw.Orb.allN_iff.1 ch7233ke_ok a ha
+  simp only [Orb.bAnd_eq, Bool.and_eq_true] at h
   obtain ⟨h1, h2⟩ := h
-  have h3 := CFSG.KC.Misc.RuBase.allN_iff.1 h2 b hb
+  have h3 := CFSG.KS.Raw.Orb.allN_iff.1 h2 b hb
   have hA := ptR_kF ha
   have hB := ptR_kF hb
   exact ⟨mem_of_inSp pE ebasisK.1 (ruP.mul_mem (kG_mem a) (kG_mem a)) (ptR_comp hA.1 hA.1) h1,
@@ -542,17 +542,17 @@ theorem vE_commK :
       (ruKGens.getD 0 1)⁻¹ := by
   have h := ch7233kb_ok
   unfold ch7233kb at h
-  simp only [CFSG.KC.Misc.RuBase.bAnd_eq', Bool.and_eq_true] at h
+  simp only [Orb.bAnd_eq, Bool.and_eq_true] at h
   obtain ⟨h0, h1, h2⟩ := h
   have k0 := ptR_kF (a := 0) (by norm_num)
   have k1 := ptR_kF (a := 1) (by norm_num)
   have k3 := ptR_kF (a := 3) (by norm_num)
   have k4 := ptR_kF (a := 4) (by norm_num)
-  exact ⟨(eq_of_img4 bF hbsJ (cm_mem (kG_mem 3) (kG_mem 4)) (wG_mem _)
+  exact ⟨(eq_of_img4 CFSG.Quasithin.KGC31.Ru.ruJoin_baseFaithful hbsJ (cm_mem (kG_mem 3) (kG_mem 4)) (wG_mem _)
       (ptR_commF k3.1 k3.2 k4.1 k4.2) (pE 0 (by norm_num)) (Nat.eq_of_beq_eq_true h0)).symm,
-    (eq_of_img4 bF hbsJ (cm_mem (kG_mem 3) (kG_mem 1)) (wG_mem _)
+    (eq_of_img4 CFSG.Quasithin.KGC31.Ru.ruJoin_baseFaithful hbsJ (cm_mem (kG_mem 3) (kG_mem 1)) (wG_mem _)
       (ptR_commF k3.1 k3.2 k1.1 k1.2) (pE 1 (by norm_num)) (Nat.eq_of_beq_eq_true h1)).symm,
-    (eq_of_img4 bF hbsJ (cm_mem (kG_mem 4) (kG_mem 0)) (wG_mem _)
+    (eq_of_img4 CFSG.Quasithin.KGC31.Ru.ruJoin_baseFaithful hbsJ (cm_mem (kG_mem 4) (kG_mem 0)) (wG_mem _)
       (ptR_commF k4.1 k4.2 k0.1 k0.2) (pE 2 (by norm_num)) (Nat.eq_of_beq_eq_true h2)).symm⟩
 
 theorem ptR_AX : (∀ k < 2, PtR (AX k) ([xE, nE * xE * nE⁻¹].getD k 1)) ∧
@@ -587,12 +587,12 @@ theorem ruNs_wordsK : ruNs0 = evalSigned [xE, nE * xE * nE⁻¹] (nsInXW.getD 0 
     ruNs1 = evalSigned [xE, nE * xE * nE⁻¹] (nsInXW.getD 1 []) := by
   have h := ch7233ns_ok
   unfold ch7233ns at h
-  simp only [CFSG.KC.Misc.RuBase.bAnd_eq', Bool.and_eq_true] at h
+  simp only [Orb.bAnd_eq, Bool.and_eq_true] at h
   obtain ⟨h0, h1⟩ := h
-  exact ⟨(eq_of_img4 bF hbsJ (evalSigned_mem xs_memP _) ruNs0_mem'
+  exact ⟨(eq_of_img4 CFSG.Quasithin.KGC31.Ru.ruJoin_baseFaithful hbsJ (evalSigned_mem xs_memP _) CFSG.Sporadic.RuSchreier.ruNs0_mem
       (ptR_wAp ptR_AX.1 ptR_AX.2 _ (by decide)).1 (ptR_apP prep_Ns0)
       (Nat.eq_of_beq_eq_true h0)).symm,
-    (eq_of_img4 bF hbsJ (evalSigned_mem xs_memP _) ruNs1_mem'
+    (eq_of_img4 CFSG.Quasithin.KGC31.Ru.ruJoin_baseFaithful hbsJ (evalSigned_mem xs_memP _) CFSG.Sporadic.RuSchreier.ruNs1_mem
       (ptR_wAp ptR_AX.1 ptR_AX.2 _ (by decide)).1 (ptR_apP prep_Ns1)
       (Nat.eq_of_beq_eq_true h1)).symm⟩
 
@@ -602,8 +602,8 @@ theorem commut_not_centK :
   have h := ch7233cq_ok
   unfold ch7233cq at h
   obtain ⟨i, hi, h⟩ := anyK_iff.1 h
-  rw [sB] at h
-  rw [CFSG.KC.Misc.RuBase.bIf_eq] at h
+  rw [CFSG.KS.PF.strictB_eqP] at h
+  rw [Orb.bIf_eq] at h
   have hx : PtR (apP (Q 14)) x32 ∧ PtR (apP (Q 15)) x32⁻¹ :=
     ptR_QW (k := 14) (Or.inr (Or.inr (Or.inl rfl)))
   have hq : PtR (wF cQW) cQ ∧ PtR (wFI cQW) cQ⁻¹ := ptR_wF (by decide)
@@ -634,7 +634,7 @@ theorem cQ_memJK : cQ ∈ ruJ := by
     obtain ⟨w, -, rfl⟩ := List.mem_map.1 hg
     exact evalSigned_mem cs_memP w
   have hJ : ∀ g ∈ ruJGens, g ∈ ruJ := fun g hg => Subgroup.subset_closure hg
-  have e := eq_of_img4 bF hbsJ (evalSigned_mem hJP cQJW) (wG_mem cQW)
+  have e := eq_of_img4 CFSG.Quasithin.KGC31.Ru.ruJoin_baseFaithful hbsJ (evalSigned_mem hJP cQJW) (wG_mem cQW)
     (ptR_wAp ptR_jA.1 ptR_jA.2 cQJW (by decide)).1 (ptR_wF (w := cQW) (by decide)).1
     (Nat.eq_of_beq_eq_true h)
   change wG cQW ∈ ruJ
@@ -644,14 +644,14 @@ theorem cQ_memJK : cQ ∈ ruJ := by
 theorem eNW_letters : ∀ i < 3, ∀ l ∈ eNW.getD i [], l ≠ 0 ∧ l.natAbs ≤ 2 := by decide
 
 theorem vE_conjK (i : Fin 3) : ∃ m ∈ ruN, m * ruZ * m⁻¹ = vE i := by
-  have h := CFSG.KC.Misc.RuBase.allN_iff.1 ch7233ee_ok i i.2
+  have h := CFSG.KS.Raw.Orb.allN_iff.1 ch7233ee_ok i i.2
   have hw := ptR_wAp (ptR_pk2 prep_Ns0 prep_Ns1) (ptR_pk2I prep_Ns0I prep_Ns1I)
     (eNW.getD i []) (eNW_letters i i.2)
   have hm := evalSigned_mem ns_memP (eNW.getD i [])
   refine ⟨_, evalSigned_mem ns_memN (eNW.getD i []), ?_⟩
   have hP := pE i i.2
   rw [Nat.zero_add] at hP
-  exact eq_of_img4 bF hbsJ (ruP.mul_mem (ruP.mul_mem hm ruZ_mem) (ruP.inv_mem hm)) (wG_mem _)
+  exact eq_of_img4 CFSG.Quasithin.KGC31.Ru.ruJoin_baseFaithful hbsJ (ruP.mul_mem (ruP.mul_mem hm ruZ_mem) (ruP.inv_mem hm)) (wG_mem _)
     (ptR_comp (ptR_comp hw.1 ptR_Z) hw.2) hP (Nat.eq_of_beq_eq_true h).symm
 
 theorem evalSigned_congr {M : Type*} [Group M] {gens gens' : List M} :
@@ -692,14 +692,14 @@ theorem exists_conj_r30K {v : Equiv.Perm (Fin 4060)} (hv : v ∈ u32) (h1 : v �
   have hm0 : m ≠ 0 := by
     rintro rfl
     exact h1 (mProd_zero _ _)
-  have h := CFSG.KC.Misc.RuBase.allN_iff.1 ch7233r30_ok (m - 1) (by omega)
+  have h := CFSG.KS.Raw.Orb.allN_iff.1 ch7233r30_ok (m - 1) (by omega)
   have e : Nat.succ (m - 1) = m := by omega
-  rw [sB] at h
-  rw [e, CFSG.KC.Misc.RuBase.bIf_eq] at h
+  rw [CFSG.KS.PF.strictB_eqP] at h
+  rw [e, Orb.bIf_eq] at h
   have hP := ptR_mAp m p32
   have hmP := mProd_mem (wGv_mem basis32W) m 5
   split_ifs at h with hzI
-  · exact absurd (eq_of_img4 bF hbsJ hmP ruZ_mem hP ptR_Z (Nat.eq_of_beq_eq_true hzI)) hz
+  · exact absurd (eq_of_img4 CFSG.Quasithin.KGC31.Ru.ruJoin_baseFaithful hbsJ hmP ruZ_mem hP ptR_Z (Nat.eq_of_beq_eq_true hzI)) hz
   · obtain ⟨w, hw, h⟩ := anyK_iff.1 h
     have hc := ptR_wF (conj30W_letters w hw)
     have hh := ptR_wF (w := hWordsZ.getD 0 []) fun l hl => ⟨(hW_letters l hl).1,
@@ -711,7 +711,7 @@ theorem exists_conj_r30K {v : Equiv.Perm (Fin 4060)} (hv : v ∈ u32) (h1 : v �
       ruP.mul_mem (ruP.mul_mem (wG_mem _) ruZ_mem) (ruP.inv_mem (wG_mem _))
     refine ⟨wG (conj30W.getD w []), wG_memC (conj30W_C w hw), ?_⟩
     rw [← wG_eq_ab fun l hl => (hW_letters l hl).2]
-    exact eq_of_img4 bF hbsJ (ruP.mul_mem (ruP.mul_mem (wG_mem _) hrP) (ruP.inv_mem (wG_mem _)))
+    exact eq_of_img4 CFSG.Quasithin.KGC31.Ru.ruJoin_baseFaithful hbsJ (ruP.mul_mem (ruP.mul_mem (wG_mem _) hrP) (ruP.inv_mem (wG_mem _)))
       hmP (ptR_comp (ptR_comp hc.1 hr) hc.2) hP (Nat.eq_of_beq_eq_true h)
 
 end Facts

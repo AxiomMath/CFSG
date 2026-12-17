@@ -14,34 +14,6 @@ open CFSG.ComponentClassification.OuterAutomorphisms (inner innAutDerived inner_
   mem_innAutDerived_congr)
 open CFSG.LocalAnalysis.ComponentInitial LinearFlag
 
-theorem le_pRank_of_elemAbelian_card {G : Type} [Group G] [Finite G] {p : ℕ} (hp : 1 < p)
-    {H E : Subgroup G} {k : ℕ} (hEH : E ≤ H) (hE : IsElemAbelian p E)
-    (hc : Nat.card E = p ^ k) : k ≤ CFSG.Open.pRank p H := by
-  unfold CFSG.Open.pRank
-  refine le_csSup ⟨Nat.card G, ?_⟩ ⟨E, hEH, hE, hc⟩
-  rintro j ⟨F, -, -, hj⟩
-  have h1 : Nat.card F ≤ Nat.card G := Subgroup.card_le_card_group F
-  have h2 : j < p ^ j := Nat.lt_pow_self hp
-  rw [hj] at h1
-  omega
-
-theorem isElemAbelian_three_map {G G' : Type} [Group G] [Group G'] (φ : G ≃* G')
-    {E : Subgroup G} (hE : IsElemAbelian 3 E) :
-    IsElemAbelian 3 (E.map φ.toMonoidHom) := by
-  have hcomm : IsMulCommutative ↥(E.map φ.toMonoidHom) := by
-    refine ⟨⟨fun a b => ?_⟩⟩
-    obtain ⟨a', ha', ha⟩ := Subgroup.mem_map.mp a.2
-    obtain ⟨b', hb', hb⟩ := Subgroup.mem_map.mp b.2
-    apply Subtype.ext
-    have hab := congrArg Subtype.val (hE.1.is_comm.comm ⟨a', ha'⟩ ⟨b', hb'⟩)
-    simp only [Subgroup.coe_mul] at hab
-    show (a : G') * b = (b : G') * a
-    rw [← ha, ← hb, ← map_mul, ← map_mul, hab]
-  refine ⟨hcomm, ?_⟩
-  intro x hx
-  obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.mp hx
-  rw [← map_pow, hE.2 y hy, map_one]
-
 theorem A2_excluded (q : TauCeti.PrimePower) (h : 3 ∣ q.card - 1) :
     k2Lie 3 (TauCeti.LieTypeIndex.A 2 q) ∨ k3Lie (TauCeti.LieTypeIndex.A 2 q) := by
   have hq : q.card = q.p ^ q.exponent := TauCeti.PrimePower.card_def q
@@ -134,7 +106,7 @@ theorem kd264Y1OutLin_holds : ∀ (d : TauCeti.ValidLieTypeIndex)
       have hEs := isElemAbelian_three_map eS.symm hE
       have hcs : Nat.card (E.map eS.symm.toMonoidHom) = 3 ^ 4 := by
         rw [Subgroup.card_map_of_injective eS.symm.injective, hc]
-      have h4 := le_pRank_of_elemAbelian_card (p := 3) (by norm_num) (le_top) hEs hcs
+      have h4 := HardMathSupport.Malle.OvergroupTransport.le_pRank_of_elemAbelian (p := 3) (by norm_num) (le_top) hEs hcs
       omega
   ·
     have ha' : MulAut.congr eS a ∈ innAutDerived (projectiveSL (r + 1) K) :=

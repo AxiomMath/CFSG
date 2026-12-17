@@ -17,6 +17,8 @@ import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.GroupAction.Quotient
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConj
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConjAction
 import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderGlauberman.Defs
 
 namespace CFSG
 end CFSG
@@ -288,7 +290,7 @@ public lemma s_normalizes_U (c : Hyp11 G) {u : G} (hu : u ∈ c.U) :
   have huU : u ∈ (pPrimeCore 2 c.H).map c.H.subtype := by
     simpa [Hyp11.U, oddCoreOf] using hu
   have huH : u ∈ c.H :=
-    _root_.IsConcreteLE.le_iff.1 (Subgroup.map_subtype_le (H := c.H) (pPrimeCore 2 c.H)) huU
+    _root_.IsMemLE.le_iff_mem_imp_mem.1 (Subgroup.map_subtype_le (H := c.H) (pPrimeCore 2 c.H)) huU
   have hsH : c.s ∈ c.H := s_mem_H c
   have hchar : (pPrimeCore 2 c.H).Characteristic :=
     pPrimeCore_characteristic (p := 2) (G := c.H)
@@ -319,39 +321,9 @@ public lemma s_normalizes_H0 (c : Hyp11 G) (h12 : Hyp12 c) :
 
 open DihedralGroup
 
-/-- In the dihedral model `D_n` (`n = 2^m`), any element outside the rotation
-subgroup `⟨r 1⟩` inverts every rotation. -/
-private lemma dihedral_conj_rotate_inv (n : ℕ) [NeZero n] {w x : DihedralGroup n}
-    (hw : w ∉ Subgroup.zpowers (r 1 : DihedralGroup n))
-    (hx : x ∈ Subgroup.zpowers (r 1 : DihedralGroup n)) :
-    w * x * w⁻¹ = x⁻¹ := by
-  rcases x with ⟨b⟩ | ⟨b⟩
-  · -- x = r b
-    rcases w with ⟨i⟩ | ⟨i⟩
-    · -- w = r i ∈ ⟨r 1⟩: contradiction
-      exfalso
-      exact hw (by
-        refine (Subgroup.mem_zpowers_iff).2 ?_
-        refine ⟨(i.val : ℤ), ?_⟩
-        rw [r_one_zpow]
-        congr 1
-        simp)
-    · -- w = sr i inverts r b
-      rw [sr_mul_r, inv_sr, sr_mul_sr, inv_r]
-      congr 1
-      abel
-  · -- x = sr b ∉ ⟨r 1⟩: contradiction
-    have hnot : sr b ∉ Subgroup.zpowers (r 1 : DihedralGroup n) := by
-      intro h
-      rcases (Subgroup.mem_zpowers_iff.mp h) with ⟨k, hk⟩
-      rw [r_one_zpow] at hk
-      cases hk
-    exfalso
-    exact hnot hx
-
 /-- For `m ≥ 2`, the image of `S0` in the dihedral model is the rotation
 subgroup `⟨r 1⟩`. -/
-private lemma eS0_eq_zpowers_r1 (c : Hyp11 G) (hm2 : 2 ≤ c.m)
+public lemma eS0_eq_zpowers_r1 (c : Hyp11 G) (hm2 : 2 ≤ c.m)
     (e : ↥(c.S : Subgroup G) ≃* DihedralGroup (2 ^ c.m)) :
     (⊤ : Subgroup ↥(c.S0 : Subgroup G)).map
         (e.toMonoidHom.comp (Subgroup.inclusion c.S0_le_S)) =
@@ -475,7 +447,7 @@ private lemma s_inverts_S0 (c : Hyp11 G) {x : G} (hx : x ∈ (c.S0 : Subgroup G)
 /-- `S0 ≤ H0`. -/
 public lemma S0_le_H0 (c : Hyp11 G) : (c.S0 : Subgroup G) ≤ c.H0 := by
   intro y hy
-  exact _root_.IsConcreteLE.le_iff.mp le_sup_right hy
+  exact _root_.IsMemLE.le_iff_mem_imp_mem.mp le_sup_right hy
 
 /-- `S0` normalizes `U` (from `U ⊴ H0` and `S0 ≤ H0`). -/
 private lemma S0_le_normalizer_U (c : Hyp11 G) (h12 : Hyp12 c) :
@@ -580,7 +552,7 @@ public lemma lambda_hcomm (c : Hyp11 G) (h12 : Hyp12 c) :
     simp [div_eq_mul_inv, mul_inv_rev]
     group
   rw [hc]
-  exact _root_.IsConcreteLE.le_iff.mp h12.H0_comm_le_U
+  exact _root_.IsMemLE.le_iff_mem_imp_mem.mp h12.H0_comm_le_U
     (Subgroup.commutator_mem_commutator (H₁ := c.H0) (H₂ := c.H0) x.2 y.2)
 
 /-- `t ∉ U` (the odd core `U = O(H)` has odd order). -/
@@ -1866,7 +1838,7 @@ public def IsConstituentOf {G : Type u} [Group G] [Fintype G]
   (IsIrreducibleCharacter φ ∨ IsIrreducibleCharacter (-φ)) ∧ scalarProduct G φ ψ ≠ 0
 
 /-- `U ∩ S = 1`: the odd core of `H` meets the Sylow 2-subgroup trivially. -/
-private lemma U_inter_S_eq_bot' (c : Hyp11 G) {x : G} (hxU : x ∈ c.U)
+public lemma U_inter_S_eq_bot' (c : Hyp11 G) {x : G} (hxU : x ∈ c.U)
     (hxS : x ∈ (c.S : Subgroup G)) : x = 1 := by
   classical
   have hcop : Nat.Coprime 2 (Nat.card ↥c.U) := by
@@ -1908,7 +1880,7 @@ private lemma U_inter_S_eq_bot' (c : Hyp11 G) {x : G} (hxU : x ∈ c.U)
   exact hx1 (orderOf_eq_one_iff.mp h1')
 
 /-- An element of `S` lies in `H0` iff it lies in `S0`. -/
-private lemma S_mem_H0_iff_S0' (c : Hyp11 G) (h12 : Hyp12 c)
+public lemma S_mem_H0_iff_S0' (c : Hyp11 G) (h12 : Hyp12 c)
     {x : G} (hx : x ∈ (c.S : Subgroup G)) : x ∈ c.H0 ↔ x ∈ (c.S0 : Subgroup G) := by
   constructor
   · intro hxH0
@@ -1951,35 +1923,6 @@ directly from the paper's Hypothesis-1.1 notation-block component
 via `H = U·S` and `U ∩ S = 1`, the dihedral model `S ≅ D_{2^m}` separates the
 two reflection classes by the parity of the rotation index (`m = 1` is the
 abelian `D₂ = V₄` case). -/
-
-/-- `U ⊴ H`: conjugation by any element of `H` preserves `U = O(H)`. -/
-private lemma U_normal_in_H (c : Hyp11 G) {h u : G} (hh : h ∈ c.H) (hu : u ∈ c.U) :
-    h * u * h⁻¹ ∈ c.U := by
-  have huU : u ∈ (pPrimeCore 2 c.H).map c.H.subtype := by
-    simpa [Hyp11.U, oddCoreOf] using hu
-  have huH : u ∈ c.H :=
-    _root_.IsConcreteLE.le_iff.1 (Subgroup.map_subtype_le (H := c.H) (pPrimeCore 2 c.H)) huU
-  have hchar : (pPrimeCore 2 c.H).Characteristic :=
-    pPrimeCore_characteristic (p := 2) (G := c.H)
-  have hcomap : (pPrimeCore 2 c.H) ≤ (pPrimeCore 2 c.H).comap
-      (MulAut.conj ⟨h, hh⟩).toMonoidHom :=
-    (Subgroup.characteristic_iff_le_comap.mp hchar) (MulAut.conj ⟨h, hh⟩)
-  have huK : (⟨u, huH⟩ : ↥c.H) ∈ pPrimeCore 2 c.H := by
-    rcases (Subgroup.mem_map.mp huU) with ⟨x, hx, hxeq⟩
-    have hxeq' : (⟨u, huH⟩ : ↥c.H) = x := by
-      ext
-      simpa using hxeq.symm
-    simpa [hxeq'] using hx
-  have hconj : (MulAut.conj ⟨h, hh⟩) ⟨u, huH⟩ ∈ pPrimeCore 2 c.H :=
-    Subgroup.mem_comap.mp (hcomap huK)
-  refine (Subgroup.mem_map.mpr ?_)
-  refine ⟨⟨h * u * h⁻¹, c.H.mul_mem (c.H.mul_mem hh huH) (c.H.inv_mem hh)⟩, ?_, rfl⟩
-  have hcx : (MulAut.conj ⟨h, hh⟩) ⟨u, huH⟩ =
-      (⟨h * u * h⁻¹, c.H.mul_mem (c.H.mul_mem hh huH) (c.H.inv_mem hh)⟩ : ↥c.H) := by
-    ext
-    simp [MulAut.conj_apply, mul_assoc]
-  rw [← hcx]
-  exact hconj
 
 /-- Every element of `S` normalizes `U = O(H)` (from `U ⊴ H` and `S ≤ H`). -/
 private lemma S_le_normalizer_U (c : Hyp11 G) :
@@ -2057,7 +2000,7 @@ private lemma eq_sup_zpowers_of_index_two {H K : Subgroup G} (hK : K ≤ H) {x :
   refine le_antisymm ?_ ?_
   · intro y hy
     by_cases hyq : QuotientGroup.mk (s := K.subgroupOf H) (⟨y, hy⟩ : ↥H) = q1
-    · exact _root_.IsConcreteLE.le_iff.mp le_sup_left (by
+    · exact _root_.IsMemLE.le_iff_mem_imp_mem.mp le_sup_left (by
         simpa [inv_inv] using (K.inv_mem (by
           simpa [Subgroup.mem_subgroupOf, Subgroup.coe_mul, Subgroup.coe_inv]
             using (QuotientGroup.eq.mp hyq))))
@@ -2069,54 +2012,20 @@ private lemma eq_sup_zpowers_of_index_two {H K : Subgroup G} (hK : K ≤ H) {x :
       have hxEq : x * (y⁻¹ * x)⁻¹ = y := by group
       rw [← hxEq]
       exact (K ⊔ Subgroup.zpowers x).mul_mem
-        (_root_.IsConcreteLE.le_iff.mp le_sup_right (Subgroup.mem_zpowers x))
-        (_root_.IsConcreteLE.le_iff.mp le_sup_left (K.inv_mem hmem))
+        (_root_.IsMemLE.le_iff_mem_imp_mem.mp le_sup_right (Subgroup.mem_zpowers x))
+        (_root_.IsMemLE.le_iff_mem_imp_mem.mp le_sup_left (K.inv_mem hmem))
   · exact sup_le hK (by
       intro z hz
       rcases (Subgroup.mem_zpowers_iff.mp hz) with ⟨k, hk⟩
       rw [← hk]
       exact H.zpow_mem hxH k)
 
-/-- The parity contradiction: `r 1 ∈ ⟨r (b − a)⟩ ≤ ⟨r 2⟩` forces
-`n = orderOf (r 1) ∣ orderOf (r 2) ≤ n/2 < n`. -/
-private lemma dihedral_sr_not_conj_of_rotation_sq (n : ℕ) [NeZero n] (hn2 : 2 ∣ n)
-    {a b : ZMod n}
-    (hgen : (r 1 : DihedralGroup n) ∈ Subgroup.zpowers (r (b - a) : DihedralGroup n))
-    (hmem : (r (b - a) : DihedralGroup n) ∈ Subgroup.zpowers (r 2 : DihedralGroup n)) :
-    False := by
-  have hdvd1 : orderOf (r 1 : DihedralGroup n) ∣ orderOf (r (b - a) : DihedralGroup n) :=
-    orderOf_dvd_of_mem_zpowers hgen
-  have hdvd2 : orderOf (r (b - a) : DihedralGroup n) ∣ orderOf (r 2 : DihedralGroup n) :=
-    orderOf_dvd_of_mem_zpowers hmem
-  have hle1 : n ≤ orderOf (r (b - a) : DihedralGroup n) :=
-    orderOf_r_one.symm.trans_le (Nat.le_of_dvd (orderOf_pos _) hdvd1)
-  have hord2 : orderOf (r 2 : DihedralGroup n) ≤ n / 2 := by
-    have hpow : (r 2 : DihedralGroup n) ^ (n / 2) = 1 := by
-      rw [r_pow]
-      have h2 : 2 * (n / 2) = n := Nat.mul_div_cancel' hn2
-      have h3 : (2 : ZMod n) * ((n / 2 : ℕ) : ZMod n) = 0 := by
-        norm_cast
-        rw [h2]
-        exact ZMod.natCast_self n
-      rw [h3]
-      rfl
-    have h2le : 2 ≤ n := by
-      have hn0 : 0 < n := NeZero.pos n
-      omega
-    have hdiv : 0 < n / 2 := by
-      omega
-    exact Nat.le_of_dvd hdiv (orderOf_dvd_of_pow_eq_one hpow)
-  have hle2 : orderOf (r (b - a) : DihedralGroup n) ≤ orderOf (r 2 : DihedralGroup n) :=
-    Nat.le_of_dvd (orderOf_pos _) hdvd2
-  have hle : n ≤ n / 2 := le_trans hle1 (le_trans hle2 hord2)
-  exact (Nat.not_lt_of_ge hle) (Nat.div_lt_self (NeZero.pos n) (by norm_num))
-
 /-- In the dihedral model, if `r (b − a)` generates the rotation subgroup
 `⟨r 1⟩` (i.e. `S0 = ⟨t1·t2⟩` maps to it), then the reflections `sr a` and
 `sr b` are not conjugate: conjugation by a rotation sends `sr a` to
 `sr (a − 2c)` and by a reflection to `sr (2c − a)`, so `b − a = 2·d` lands in
 `⟨r 2⟩`, whose elements have order dividing `n/2 < n`. -/
-private lemma dihedral_sr_not_conj (n : ℕ) [NeZero n] (hn2 : 2 ∣ n) {a b : ZMod n}
+public lemma dihedral_sr_not_conj (n : ℕ) [NeZero n] (hn2 : 2 ∣ n) {a b : ZMod n}
     (hgen : (r 1 : DihedralGroup n) ∈ Subgroup.zpowers (r (b - a) : DihedralGroup n))
     (hconj : ∃ w : DihedralGroup n, w * (sr a : DihedralGroup n) * w⁻¹ = sr b) :
     False := by
@@ -2139,7 +2048,7 @@ private lemma dihedral_sr_not_conj (n : ℕ) [NeZero n] (hn2 : 2 ∣ n) {a b : Z
       rw [Int.cast_neg, Int.cast_natCast]
       rw [ZMod.natCast_zmod_val c]
       ring
-    exact dihedral_sr_not_conj_of_rotation_sq n hn2 hgen hmem
+    exact CFSG.dihedral_sr_not_conj_of_rotation_sq n hn2 hgen hmem
   · -- w = sr c: sr b = sr (2c - a)
     have hmem : (r (b - a) : DihedralGroup n) ∈ Subgroup.zpowers (r 2 : DihedralGroup n) := by
       have hb : b = 2 * c - a := by
@@ -2156,29 +2065,13 @@ private lemma dihedral_sr_not_conj (n : ℕ) [NeZero n] (hn2 : 2 ∣ n) {a b : Z
       rw [hd]
       rw [Int.cast_natCast]
       rw [ZMod.natCast_zmod_val (c - a)]
-    exact dihedral_sr_not_conj_of_rotation_sq n hn2 hgen hmem
-
-/-- Every rotation `r a` lies in `⟨r 1⟩`. -/
-private lemma mem_r_one_zpowers (n : ℕ) [NeZero n] (a : ZMod n) :
-    (r a : DihedralGroup n) ∈ Subgroup.zpowers (r 1 : DihedralGroup n) := by
-  rw [Subgroup.mem_zpowers_iff]
-  refine ⟨(a.val : ℤ), ?_⟩
-  rw [r_zpow]
-  congr 1
-  rw [Int.cast_natCast]
-  rw [ZMod.natCast_zmod_val a]
-  simp
-
-/-- `DihedralGroup 2` (the Klein four group) is commutative. -/
-private lemma dihedral2_comm (w1 w2 : DihedralGroup 2) : w1 * w2 = w2 * w1 := by
-  rcases w1 with ⟨a⟩ | ⟨a⟩ <;> rcases w2 with ⟨b⟩ | ⟨b⟩ <;>
-    fin_cases a <;> fin_cases b <;> decide
+    exact CFSG.dihedral_sr_not_conj_of_rotation_sq n hn2 hgen hmem
 
 /-- `DihedralGroup n` is commutative when `n = 2`. -/
-private lemma dihedral_comm_of_two {n : ℕ} (hn : n = 2) (w1 w2 : DihedralGroup n) :
+public lemma dihedral_comm_of_two {n : ℕ} (hn : n = 2) (w1 w2 : DihedralGroup n) :
     w1 * w2 = w2 * w1 := by
   subst hn
-  exact dihedral2_comm w1 w2
+  exact dihedralGroup_two_mul_comm w1 w2
 
 /-- `t1 ∈ H`. -/
 public lemma t1_mem_H (c : Hyp11 G) : c.t1 ∈ c.H := S_le_H c c.t1_mem_S
@@ -2635,17 +2528,17 @@ private noncomputable def kappaOneHom (c : Hyp11 G) (h12 : Hyp12 c)
       _ = l (uPart c h12 x) * l (uPart c h12 y) := by rw [hlconj]
 
 /-- Membership in `B1 = C_U(t1)` from membership in `B`. -/
-private lemma mem_B1_of_mem_B (c : Hyp11 G) {b : G} (hbB : b ∈ c.B) : b ∈ c.B1 := by
+public lemma mem_B1_of_mem_B (c : Hyp11 G) {b : G} (hbB : b ∈ c.B) : b ∈ c.B1 := by
   unfold Hyp11.B at hbB
   exact (inf_le_left : c.B1 ⊓ c.B2 ≤ c.B1) hbB
 
 /-- Membership in `B2 = C_U(t2)` from membership in `B`. -/
-private lemma mem_B2_of_mem_B (c : Hyp11 G) {b : G} (hbB : b ∈ c.B) : b ∈ c.B2 := by
+public lemma mem_B2_of_mem_B (c : Hyp11 G) {b : G} (hbB : b ∈ c.B) : b ∈ c.B2 := by
   unfold Hyp11.B at hbB
   exact (inf_le_right : c.B1 ⊓ c.B2 ≤ c.B2) hbB
 
 /-- `B ≤ U`. -/
-private lemma mem_U_of_mem_B (c : Hyp11 G) {b : G} (hbB : b ∈ c.B) : b ∈ c.U := by
+public lemma mem_U_of_mem_B (c : Hyp11 G) {b : G} (hbB : b ∈ c.B) : b ∈ c.U := by
   have hbB1 := mem_B1_of_mem_B c hbB
   unfold Hyp11.B1 centralizerIn at hbB1
   exact (inf_le_left : c.U ⊓ Subgroup.centralizer ({c.t1} : Set G) ≤ c.U) hbB1
@@ -2905,7 +2798,7 @@ theorem exists_kappaOne_ne_one (c : Hyp11 G) (h12 : Hyp12 c)
       (∀ x : ↥c.H0, (x : G) ∈ (c.S0 : Subgroup G) → κ1 x = 1) ∧
       (∀ x : ↥c.H0, (x : G) ∈ ⁅(c.S : Subgroup G), c.U⁆ → κ1 x = 1) := by
   classical
-  rcases (IsConcreteLE.not_le_iff_exists.mp hB) with ⟨b, hbB, hbU'⟩
+  rcases (not_le_iff_exists_mem_notMem.mp hB) with ⟨b, hbB, hbU'⟩
   let U' : Subgroup G := ⁅c.U, c.U⁆
   let C : Subgroup G := ⁅(c.S : Subgroup G), c.U⁆
   let N : Subgroup G := U' ⊔ C
@@ -2941,7 +2834,7 @@ theorem exists_kappaOne_ne_one (c : Hyp11 G) (h12 : Hyp12 c)
   refine ⟨κ1, ?_, ?_, ?_, ?_⟩
   · exact isLinearCharacter_of_hom φ
   · intro hk1
-    have hbH0 : b ∈ c.H0 := _root_.IsConcreteLE.le_iff.mp le_sup_left hbU
+    have hbH0 : b ∈ c.H0 := _root_.IsMemLE.le_iff_mem_imp_mem.mp le_sup_left hbU
     have hval1 : φ ⟨b, hbH0⟩ ≠ 1 := by
       intro hφ1
       have hup : uPart c h12 ⟨b, hbH0⟩ = ⟨b, hbU⟩ :=
@@ -2979,5 +2872,76 @@ theorem exists_kappaOne_ne_one (c : Hyp11 G) (h12 : Hyp12 c)
     simp [hup, hl1]
 
 end Section2
+
+end CFSG.BenderGlauberman
+
+end
+
+namespace CFSG.BenderGlauberman
+open CFSG
+open scoped BigOperators
+open scoped commutatorElement
+open scoped Pointwise
+universe u
+variable {G : Type u} [Group G] [Fintype G] (c : Hyp11 G)
+
+/-- `[H0 : U] = |S0|`: the map `S0 → H0/U`, `r ↦ rU` is a bijection
+(`H0 = U·S0` + `U ∩ S0 = 1`). -/
+public lemma _root_.CFSG.BenderGlauberman.U_index_eq_S0_card_s4 (c : Hyp11 G) (h12 : Hyp12 c) :
+    (c.U.subgroupOf c.H0).index = Nat.card (c.S0 : Subgroup G) := by
+  classical
+  let K : Subgroup (↥c.H0) := c.U.subgroupOf c.H0
+  have hKnormal : K.Normal := U_normal_subgroupOf c h12
+  let f : ↥c.S0 → ↥c.H0 ⧸ K := fun r =>
+    (QuotientGroup.mk (⟨(r : G), S0_le_H0 c r.2⟩ : ↥c.H0) : ↥c.H0 ⧸ K)
+  have hinj : Function.Injective f := by
+    intro r₁ r₂ hEq
+    unfold f at hEq
+    have hf1 : f (r₁ * r₂⁻¹) = 1 := by
+      unfold f
+      have hsub : (⟨((r₁ * r₂⁻¹ : ↥c.S0) : G), S0_le_H0 c ((r₁ * r₂⁻¹ : ↥c.S0)).2⟩ : ↥c.H0) =
+          (⟨(r₁ : G), S0_le_H0 c r₁.2⟩ : ↥c.H0) * (⟨(r₂ : G), S0_le_H0 c r₂.2⟩ : ↥c.H0)⁻¹ := by
+        apply Subtype.ext
+        rfl
+      rw [hsub, QuotientGroup.mk_mul, QuotientGroup.mk_inv, hEq]
+      simp
+    have hU : ((r₁ * r₂⁻¹ : ↥c.S0) : G) ∈ c.U := by
+      let y : ↥c.H0 := ⟨((r₁ * r₂⁻¹ : ↥c.S0) : G), S0_le_H0 c ((r₁ * r₂⁻¹ : ↥c.S0)).2⟩
+      have hk : y ∈ K := by
+        exact (QuotientGroup.eq_one_iff y).1 (by
+          simpa [f, y] using hf1)
+      exact Subgroup.mem_subgroupOf.mp hk
+    have hEq' : (r₁ * r₂⁻¹ : ↥c.S0) = 1 := by
+      apply Subtype.ext
+      exact U_inter_S0_eq_bot c hU ((r₁ * r₂⁻¹ : ↥c.S0)).2
+    apply Subtype.ext
+    exact mul_inv_eq_one.mp (congrArg (fun z : ↥c.S0 => (z : G)) hEq')
+  have hsurj : Function.Surjective f := by
+    intro q
+    rcases QuotientGroup.mk'_surjective K q with ⟨x, hx⟩
+    rcases H0_eq_U_mul_S0 c h12 (x := x) with ⟨u, r, hxEq⟩
+    refine ⟨r, ?_⟩
+    have huH0 : (u : G) ∈ c.H0 := by
+      exact (le_sup_left : c.U ≤ c.U ⊔ (c.S0 : Subgroup G)) u.2
+    let uH0 : ↥c.H0 := ⟨(u : G), huH0⟩
+    let rH0 : ↥c.H0 := ⟨(r : G), S0_le_H0 c r.2⟩
+    have hxEq'' : x = uH0 * rH0 := by
+      apply Subtype.ext
+      exact hxEq
+    have huK : uH0 ∈ K := by
+      exact Subgroup.mem_subgroupOf.mpr u.2
+    have hmk : (QuotientGroup.mk x : ↥c.H0 ⧸ K) = QuotientGroup.mk rH0 := by
+      rw [hxEq'', QuotientGroup.mk_mul]
+      have hu1 : (QuotientGroup.mk uH0 : ↥c.H0 ⧸ K) = 1 := by
+        exact (QuotientGroup.eq_one_iff uH0).mpr huK
+      rw [hu1, one_mul]
+    unfold f
+    exact hmk.symm.trans hx
+  have hcard : Nat.card (↥c.H0 ⧸ K) = Nat.card (↥c.S0) := by
+    exact Nat.card_congr (Equiv.ofBijective f ⟨hinj, hsurj⟩).symm
+  calc
+    (c.U.subgroupOf c.H0).index = Nat.card (↥c.H0 ⧸ K) := by
+      exact Subgroup.index_eq_card K
+    _ = Nat.card (↥c.S0) := hcard
 
 end CFSG.BenderGlauberman

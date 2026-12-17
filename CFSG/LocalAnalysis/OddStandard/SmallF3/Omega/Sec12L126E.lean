@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12L126U
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12L126Nc
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12L126Base
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4L46
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 

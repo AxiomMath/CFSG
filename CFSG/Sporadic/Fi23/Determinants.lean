@@ -10,14 +10,6 @@ namespace CFSG.Sporadic.Fi23
 
 open CFSG.Blueprint.NativeSporadic CFSG.F3.Native
 
-theorem rows_B_cube :
-    eqM 253 (powM 253 (rowsOf 253 Native.seedB) 3) (idM 253) = true := by
-  exact Certificates.certificate9000.1
-
-private theorem seedA_eq : Native.seedA = Fi23Seed1 := rfl
-
-private theorem seedB_eq : Native.seedB = Fi23Seed2 := rfl
-
 private theorem mul_size (X Y : Array V) : (mul 253 X Y).size = X.size := by
   unfold mul; simp
 

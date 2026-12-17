@@ -82,7 +82,7 @@ theorem exists_lift (hβs : Function.Surjective β)
     rw [MonoidHom.mem_ker] at hu ⊢
     rw [MonoidHom.comp_apply, hβk]
     have h1 := (hβk u).1 hu
-    exact ⟨apply_mem_fixV_of_conj hb' h1.1, apply_mem_commV_of_conj hb h1.2⟩
+    exact ⟨B69.mem_fixV_of_conj hb' h1.1, apply_mem_commV_of_conj hb h1.2⟩
   exact ⟨(β.liftOfRightInverse (Function.surjInv hβs) (Function.rightInverse_surjInv hβs))
     ⟨β.comp bU, hker⟩, fun u _ => MonoidHom.liftOfRightInverse_comp_apply _ _ _ _ u⟩
 
@@ -97,11 +97,11 @@ theorem lift_hom (hβs : Function.Surjective β) (hb : ∀ y ∈ Y, b * y * b⁻
     {γ γ' : Γ} (hγ : ((π γ' : ↥Y) : MulAut W) * b = b * ((π γ : ↥Y) : MulAut W)) (m : M) :
     f (ρ γ m) = ρ γ' (f m) := by
   obtain ⟨u, rfl⟩ := hβs m
-  have hu1 : ((π γ : ↥Y) : MulAut W) (u : W) ∈ commV Y := A6L76Oe.apply_mem_commV (π γ).2 u.2
+  have hu1 : ((π γ : ↥Y) : MulAut W) (u : W) ∈ commV Y := commV_apply_mem_of_mem (π γ).2 u.2
   have hu2 : b (u : W) ∈ commV Y := apply_mem_commV_of_conj hb u.2
   have hu3 : b (((π γ : ↥Y) : MulAut W) (u : W)) ∈ commV Y := apply_mem_commV_of_conj hb hu1
   have hu4 : ((π γ' : ↥Y) : MulAut W) (b (u : W)) ∈ commV Y :=
-    A6L76Oe.apply_mem_commV (π γ').2 hu2
+    commV_apply_mem_of_mem (π γ').2 hu2
   have e : (⟨b (((π γ : ↥Y) : MulAut W) (u : W)), hu3⟩ : ↥(commV Y)) = ⟨_, hu4⟩ :=
     Subtype.ext (by
       show b (((π γ : ↥Y) : MulAut W) (u : W)) = ((π γ' : ↥Y) : MulAut W) (b (u : W))
@@ -123,10 +123,10 @@ theorem cocyc_lift (hs : Function.Surjective π) (hβs : Function.Surjective β)
   have hγ' : ((π γ' : ↥Y) : MulAut W) * b = b * ((π γ : ↥Y) : MulAut W) := by
     rw [hγ1]
     group
-  have hmem := A6L76Oe.gen_mem_commV (π γ).2 v
+  have hmem := AGLEmbeddingD2.GN.mem_commV_gen' (π γ).2 v
   have hmem' := apply_mem_commV_of_conj hb hmem
   have e : (⟨((π γ' : ↥Y) : MulAut W) (b v) * (b v)⁻¹,
-      A6L76Oe.gen_mem_commV (π γ').2 (b v)⟩ : ↥(commV Y)) =
+      AGLEmbeddingD2.GN.mem_commV_gen' (π γ').2 (b v)⟩ : ↥(commV Y)) =
       ⟨b (((π γ : ↥Y) : MulAut W) v * v⁻¹), hmem'⟩ := Subtype.ext (by
     show ((π γ' : ↥Y) : MulAut W) (b v) * (b v)⁻¹ = b (((π γ : ↥Y) : MulAut W) v * v⁻¹)
     rw [map_mul, map_inv, ← MulAut.mul_apply, hγ', MulAut.mul_apply])

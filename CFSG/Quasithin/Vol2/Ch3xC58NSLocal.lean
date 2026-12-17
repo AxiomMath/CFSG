@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch3xC58NSSingle
 public import CFSG.Quasithin.Vol2.Ch3xC58NSA5Two
 public import CFSG.Quasithin.Vol2.Ch3xC58NSGamma
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.Commutation
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.PushingUp.Blocks
 
 public section
 
@@ -51,10 +53,10 @@ theorem baum_facts (hT2 : IsPGroup 2 T) (hRT : R ≤ T) (hRsyl : IsSylowTwoOf R 
   have hR2 : IsPGroup 2 R := hT2.to_le hRT
   have hR₁2 : IsPGroup 2 R₁ := hR2.to_le inf_le_left
   have hR₁N : R₁ ≤ normalizer (K₁ : Set G) := inf_le_right
-  have hJN : thompsonJ R ≤ normalizer (K₁ : Set G) := C56.le_normalizer_of_commutator_eq hcfg.comm_J
+  have hJN : thompsonJ R ≤ normalizer (K₁ : Set G) := le_normalizer_of_commutator_eq1521 hcfg.comm_J
   have hJR₁ : thompsonJ R ≤ R₁ := le_inf (GammaExtra.thompsonJ_le_self R) hJN
   have hJeq : thompsonJ R₁ = thompsonJ R := GammaExtra.thompsonJ_eq_of_le hJR₁ inf_le_left
-  have hUK : blockU K₁ ≤ K₁ := (C1.blockU_le_blockQ hcfg.short).trans (C1.blockQ_le K₁)
+  have hUK : blockU K₁ ≤ K₁ := (H13.Ch4.G2Ru.blockU_le_blockQ hcfg.short).trans (Setup.Campbell.blockQ_le_self K₁)
   have hUR₁ : blockU K₁ ≤ R₁ := le_inf hcfg.U_le_R (hUK.trans Subgroup.le_normalizer)
   have hsyl₁ : IsSylowTwoOf (R₁ ⊓ K₁) K₁ := by
     have e : R₁ ⊓ K₁ = R ⊓ K₁ :=
@@ -68,7 +70,7 @@ theorem baum_facts (hT2 : IsPGroup 2 T) (hRT : R ≤ T) (hRsyl : IsSylowTwoOf R 
       (fun y hy => hec y (hJR₁ hy))
   have hBeq : baum R = baum R₁ := baum_eq_of_le (le_inf inf_le_left hSN) inf_le_left
   exact ⟨hSN, hBeq, hJeq, hsyl₁,
-    CFSG.Quasithin.H13.VolI.isSylowTwoOf_sup_of_inf hR₁2 hR₁N hsyl₁, hUR₁⟩
+    A5.S2.isSylow_sup_of_inf hR₁2 hR₁N hsyl₁, hUR₁⟩
 
 omit [Finite G] in
 theorem exists_conj_not_le_centralizer {M₀ : Subgroup G} (hNC : NoCommonNormal R H M₀)
@@ -105,7 +107,7 @@ theorem exists_conj_not_le_centralizer {M₀ : Subgroup G} (hNC : NoCommonNormal
       have h1 := hall (x * g⁻¹) (mul_mem hx (inv_mem (hTM₀ hg)))
       rw [← conjSubgroup_conjSubgroup] at h1
       have h2 := (DoubleA3.le_centralizer_iff_conj g).mp h1
-      rwa [conjSubgroup_inv_conjSubgroup] at h2
+      rwa [E3.conjSubgroup_inv_conj] at h2
     exact (le_inf hxH hxC).trans hcfg.CH
   have hU₀Q : U₀ ≤ pCoreOf 2 H := by
     refine conjClosure_le fun m hm u hu => ?_
@@ -130,7 +132,7 @@ theorem exists_conj_not_le_centralizer {M₀ : Subgroup G} (hNC : NoCommonNormal
       have := mem_conjClosure (inv_mem (hTM₀ hg)) hw
       simpa using this
     intro k hk
-    exact B6.mem_normalizer_of_forall_mem (fun u hu => key k hk u hu)
+    exact r5e_mem_normalizer_of_conj (fun u hu => key k hk u hu)
       (fun u hu => by simpa using key k⁻¹ (inv_mem hk) u hu)
   have hHU₀ : H ≤ normalizer (U₀ : Set G) := by
     refine hH.trans (sup_le ?_ (hTM₀.trans hM₀U₀))

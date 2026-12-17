@@ -18,7 +18,7 @@ theorem not_isTransClass34_of_untwistedChevalleyModel
   have hZ := center_adjointGroup_eq_bot (τ := τ) (K := K)
   let e' : X ≃* adjointGroup τ K :=
     e.trans ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot)
-  have := charP_two_of_card_eq hcard
+  have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hcard
   have hK : 4 ≤ Nat.card K := by
     rw [hcard]
     calc 4 = 2 ^ 2 := by norm_num
@@ -35,7 +35,7 @@ theorem not_isTransClass34_of_twistedChevalleyModel
     finite_graph_field_parameter_fields t Nat.prime_two (by omega) K hcard
   obtain rfl : σ' = σ := RingEquiv.ext fun c => by rw [hσ', hσ]
   have hcard' : Nat.card K = 2 ^ (f * t.order) := by rw [hcard, ← pow_mul]
-  have := charP_two_of_card_eq hcard'
+  have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hcard'
   have hL4 : ∀ a, 4 ≤ Nat.card (orbitField t K σ'.toRingHom a) := fun a => by
     rw [hL a]
     calc 4 = 2 ^ 2 := by norm_num

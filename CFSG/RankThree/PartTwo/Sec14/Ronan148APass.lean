@@ -209,7 +209,7 @@ theorem img148_deltaZero_le_sup_pgl (h134 : Item134) (h48 : Sec4.Item4_8)
       exact hJpi
     have hKJ2 : IsEmpty (↥(img148 A Y K) ≃* CFSG.Blueprint.NativeSporadic.J2) :=
       ⟨fun χ => KFacts.KS14.ks17J2NotList.1 p f
-        (isoLThreePi_of_mulEquiv148 (p := p) (e := f) χ.symm hKpi)⟩
+        (isoLThreePi_of_mulEquiv148 (p := p) (n := f) χ.symm hKpi)⟩
     exact Ronan148N.false_of_kType148_j2 hkt hKJ2 φ
       (Sec15.center_eq_bot_of_types hLe'.1 (h.chosen136.2 e heΩ Le' hLe').1)
   have hLB : ∀ B' : Subgroup G, IsHyperplane A B' → lB A B' = ⊥ :=

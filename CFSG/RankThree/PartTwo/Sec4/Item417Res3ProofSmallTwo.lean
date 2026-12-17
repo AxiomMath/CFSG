@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.Item417Res3ProofChevTwo
+import CFSG.Shared.RankThree.PartTwo.Setup
 
 public section
 
@@ -42,7 +43,7 @@ theorem item417OutSmallTwo_of (hC : K417CenterSmallTwo) (hD : K417DatumSmallTwo)
   have hm3 := three_le_of_isQuad hconf.2.2.2.2.1
   have hθ : aschbacherSolvableCore 3 L = ⊥ := by
     refine theta_eq_bot_of_two_three hconf.2.1 hconf.2.2.1 fun r hr hr3 =>
-      hC L hconf.2.2.1.1 (sectionFourHyp_subgroup hconf.1 L) ?_ r hr hr3
+      hC L hconf.2.2.1.1 (Census.sectionFourHyp_subgroup hconf.1 L) ?_ r hr hr3
     rcases hX with ⟨⟨φ⟩⟩ | ⟨⟨φ⟩⟩ | ⟨⟨φ⟩⟩
     · exact Or.inl ⟨eC.trans φ⟩
     · exact Or.inr (Or.inl ⟨eC.trans φ⟩)

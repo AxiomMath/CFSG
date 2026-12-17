@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.GH71.Frame
 public import CFSG.LocalAnalysis.OddStandard.GH71.Covers
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -17,7 +18,7 @@ namespace Ctx71
 theorem exists_sylow_barIn (h : Ctx71 G z S U u) {H : Subgroup G} (hSH : S ≤ H) :
     ∃ Q : Sylow 2 (HBar H), (Q : Subgroup (HBar H)) = barIn H S := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨P, hP⟩ := Stage2.Final.sylow_of_sylowTop h.ctx.sylow_top
+  obtain ⟨P, hP⟩ := LocalAnalysis.RankThreeUC.Section5.NotIsPrimePowTwoPowSubOne.exists_sylow_coe h.ctx.sylow_top
   have hPH : (P : Subgroup G) ≤ H := hP ▸ hSH
   refine ⟨(P.subtype hPH).mapSurjective (QuotientGroup.mk'_surjective (pPrimeCore 2 ↥H)), ?_⟩
   rw [Sylow.coe_mapSurjective, Sylow.coe_subtype, hP]
@@ -37,9 +38,9 @@ theorem exists_maxSInv_not_le (h : Ctx71 G z S U u) (hB1 : SpecB1) {H : Subgroup
   have hWodd : Odd (Nat.card W) := by
     have h1 : Nat.card ((X.comap π).map (Cen z).subtype) =
         3 * Nat.card (pPrimeCore 2 ↥(Cen z)) := by
-      rw [card_map_of_injective (Cen z).subtype_injective, L121.card_comap_mk', hX3]
+      rw [card_map_of_injective (Cen z).subtype_injective, card_comap_quot, hX3]
     have h2 : Odd (3 * Nat.card (pPrimeCore 2 ↥(Cen z))) :=
-      (by norm_num : Odd 3).mul (L121.odd_card_pPrimeCore' ↥(Cen z))
+      (by norm_num : Odd 3).mul (ThmC.O2.A8.oc_odd_card ↥(Cen z))
     exact odd_card_of_le inf_le_left (h1 ▸ h2)
   have hSW : S ≤ normalizer (W : Set G) := by
     intro s hs
@@ -72,7 +73,7 @@ theorem exists_maxSInv_not_le (h : Ctx71 G z S U u) (hB1 : SpecB1) {H : Subgroup
       have := (mem_normalizer_iff.mp (inv_mem hsX) (π y')).mp hy'
       simpa [mul_assoc] using this
   obtain ⟨V₀, hV₀, -, hSV₀⟩ := Goldschmidt.G310.exists_invariant_sylow_containing Nat.prime_two
-    Nat.prime_three h.S2 (not_two_dvd_of_odd hWodd) hSW bot_le IsPGroup.of_bot
+    Nat.prime_three h.S2 (Odd.not_two_dvd_nat hWodd) hSW bot_le IsPGroup.of_bot
     (fun s _ => by
       rw [mem_normalizer_iff]
       intro x
@@ -91,9 +92,9 @@ theorem exists_maxSInv_not_le (h : Ctx71 G z S U u) (hB1 : SpecB1) {H : Subgroup
     · intro x hx
       obtain ⟨⟨m, hm⟩, rfl⟩ := QuotientGroup.mk'_surjective _ x
       have hOM : H ⊓ Cen z ≤ normalizer (O : Set G) := fun y hy =>
-        le_normalizer_pPrimeCoreOf' _ hy.2
+        Generic.BProg.B2.SD.TwoA7Geo.le_normalizer_pPrimeCoreOf' _ hy.2
       obtain ⟨a, ha, c, hc, hac⟩ := (covers_iff hOM).mp hcov m hm
-      have hcM : c ∈ Cen z := pPrimeCoreOf_le' _ hc
+      have hcM : c ∈ Cen z := L128.pPrimeCoreOf_le _ hc
       have hπa : π ⟨a, ha.2⟩ = π ⟨m, hm⟩ := by
         have e : (⟨m, hm⟩ : ↥(Cen z)) = ⟨a, ha.2⟩ * ⟨c, hcM⟩ := Subtype.ext hac
         rw [e, map_mul]
@@ -110,10 +111,10 @@ theorem exists_maxSInv_not_le (h : Ctx71 G z S U u) (hB1 : SpecB1) {H : Subgroup
     intro hle
     have hOHM : pPrimeCoreOf 2 H ⊓ Cen z ≤ O := by
       refine le_pPrimeCoreOf_of_covers hcov inf_le_right
-        (odd_card_of_le inf_le_left (odd_card_pPrimeCoreOf' H)) ?_
+        (odd_card_of_le inf_le_left (L52Two.odd_card_O H)) ?_
       intro y hy
       exact inf_normalizer_le_normalizer_inf
-        ⟨le_normalizer_pPrimeCoreOf' H hy.1, le_normalizer hy.2⟩
+        ⟨Generic.BProg.B2.SD.TwoA7Geo.le_normalizer_pPrimeCoreOf' H hy.1, le_normalizer hy.2⟩
     have hsub : V₀ ≤ W ⊓ O := le_inf hV₀.1 (le_inf hle (hV₀.1.trans hWM) |>.trans hOHM)
     have hdvd := relIndex_dvd_of_le_left W hsub
     rw [hrel] at hdvd

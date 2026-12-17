@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.MS93.S46R468Q2B
 public import CFSG.Quasithin.MS93.S46R468C4A
 public import CFSG.Quasithin.MS93.S46R468Q2A
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -60,8 +62,8 @@ theorem commute_vv_commutator_vv_ptQ' (h464 : I464) (h465 : I465) (h466a : I466a
   have hPk : IsPtOn (puAmalgam c.pu.le) x k P := ⟨m, hxm, Ne.symm hne, rfl⟩
   have hk : ¬ IsMVtx (puAmalgam c.pu.le) k := (isMVtx_iff_of_adj _ hxk).mp hx
   have hm : ¬ IsMVtx (puAmalgam c.pu.le) m := (isMVtx_iff_of_adj _ hxm).mp hx
-  have hVk := I466b.vv_le_vv_of_adj c.pu hx hxk
-  have hVm := I466b.vv_le_vv_of_adj c.pu hx hxm
+  have hVk := I467.vv_adj_le_vv c.pu hx hxk
+  have hVm := I467.vv_adj_le_vv c.pu hx hxm
   refine le_of_commute_commutator (A := Vv _ k) (B := Vv _ m) (K := ptQ _ x P)
     (S₁ := Qv _ k ⊓ ptQ _ x P) (S₂ := Qv _ m ⊓ ptQ _ x P)
     (ptQ_le_normalizer_vv h464 h465 h466a c hx hxk inf_le_left)
@@ -165,8 +167,8 @@ theorem mem_bzero_of_mem_vv_mul' (h464 : I464) (h465 : I465) (c : Hyp46 M T L φ
   set Z := Zloc c.pu.le L x with hZdef
   have hm : ¬ IsMVtx (puAmalgam c.pu.le) m := (isMVtx_iff_of_adj _ hxm).mp hx
   have hm' : ¬ IsMVtx (puAmalgam c.pu.le) m' := (isMVtx_iff_of_adj _ hxm').mp hx
-  have hwV : w ∈ Vv (puAmalgam c.pu.le) x := I466b.vv_le_vv_of_adj c.pu hx hxm hw
-  have hw'V : w' ∈ Vv (puAmalgam c.pu.le) x := I466b.vv_le_vv_of_adj c.pu hx hxm' hw'
+  have hwV : w ∈ Vv (puAmalgam c.pu.le) x := I467.vv_adj_le_vv c.pu hx hxm hw
+  have hw'V : w' ∈ Vv (puAmalgam c.pu.le) x := I467.vv_adj_le_vv c.pu hx hxm' hw'
   let S : Subgroup (puAmalgam c.pu.le).Universal :=
     { carrier := {v | v ∈ Vv (puAmalgam c.pu.le) x ∧ ⁅w, v⁆ ∈ Z}
       one_mem' := ⟨Subgroup.one_mem _, by
@@ -189,11 +191,11 @@ theorem mem_bzero_of_mem_vv_mul' (h464 : I464) (h465 : I465) (c : Hyp46 M T L φ
           (Subgroup.inv_mem _ ha)) _).mp (Subgroup.inv_mem _ ha') }
   suffices hVS : Vv (puAmalgam c.pu.le) x ≤ S from ⟨hwV, fun v hv => (hVS hv).2⟩
   rw [vv_eq_iSup_vv hx]
-  refine iSup₂_le fun k hxk => fun v hv => ⟨I466b.vv_le_vv_of_adj c.pu hx hxk hv, ?_⟩
+  refine iSup₂_le fun k hxk => fun v hv => ⟨I467.vv_adj_le_vv c.pu hx hxk hv, ?_⟩
   by_cases hPk : P ≤ Usup (puAmalgam c.pu.le) x k
   · exact hP k hxk hPk v hv
   have hk : ¬ IsMVtx (puAmalgam c.pu.le) k := (isMVtx_iff_of_adj _ hxk).mp hx
-  have hvV : v ∈ Vv (puAmalgam c.pu.le) x := I466b.vv_le_vv_of_adj c.pu hx hxk hv
+  have hvV : v ∈ Vv (puAmalgam c.pu.le) x := I467.vv_adj_le_vv c.pu hx hxk hv
   have hd : ∀ {ρ}, (puAmalgam c.pu.le).treeGraph.Adj x ρ →
       (puAmalgam c.pu.le).treeGraph.dist ρ k ≤ 2 := fun {ρ} hxρ => by
     have h1 := dist_triangle (puAmalgam c.pu.le) ρ x k
@@ -220,8 +222,8 @@ theorem mem_bzero_of_mem_vv_mul' (h464 : I464) (h465 : I465) (c : Hyp46 M T L φ
   have hA₁₂ : (Usup (puAmalgam c.pu.le) x m ⊓ Usup _ x k) ⊓ (Usup _ x m' ⊓ Usup _ x k) = ⊥ :=
     le_bot_iff.mp (le_trans (le_inf (le_inf (inf_le_left.trans inf_le_left)
       (inf_le_right.trans inf_le_left)) (inf_le_left.trans inf_le_right)) hPk'.le)
-  exact sup_zloc_inf_sup_zloc_le c hx (inf_le_left.trans (usup_le_uloc' c.pu hfull hx hxm))
-    (inf_le_left.trans (usup_le_uloc' c.pu hfull hx hxm')) hA₁₂ ⟨h1, h2⟩
+  exact sup_zloc_inf_sup_zloc_le c hx (inf_le_left.trans (S46.usup_le_uloc c.pu hfull hx hxm))
+    (inf_le_left.trans (S46.usup_le_uloc c.pu hfull hx hxm')) hA₁₂ ⟨h1, h2⟩
 
 theorem uloc_inf_sup_zloc (c : Hyp46 M T L φ) {x : Vtx (puAmalgam c.pu.le)}
     (hx : IsMVtx (puAmalgam c.pu.le) x) {A : Subgroup (puAmalgam c.pu.le).Universal}
@@ -233,7 +235,7 @@ theorem uloc_inf_sup_zloc (c : Hyp46 M T L φ) {x : Vtx (puAmalgam c.pu.le)}
   have hnZ : A ≤ Subgroup.normalizer (Zloc c.pu.le L x : Set _) :=
     (hA.trans hUs).trans ((Subgroup.le_centralizer_iff.mp hZc).trans
       (Subgroup.centralizer_le_normalizer _))
-  rw [S45.sup_inf_eq_of_le hA hnZ, inf_comm, uloc_inf_zloc c.pu hfull x, sup_bot_eq]
+  rw [sup_inf_eq_of_le' hA hnZ, inf_comm, uloc_inf_zloc c.pu hfull x, sup_bot_eq]
 
 theorem uloc_inf_zh (h464 : I464) (h465 : I465) (c : Hyp46 M T L φ)
     {x β : Vtx (puAmalgam c.pu.le)} (hx : IsMVtx (puAmalgam c.pu.le) x)
@@ -245,7 +247,7 @@ theorem uloc_inf_zh (h464 : I464) (h465 : I465) (c : Hyp46 M T L φ)
       Nat.card ↥(Usup (puAmalgam c.pu.le) δ ρ) = Fintype.card F ^ 2 := fun δ ρ hδ hδρ =>
     (h465 G M T L F φ c δ ρ hδ hδρ).1
   rw [zh_eq_usup_sup_zloc c.pu c.via h464' hsq hx hxβ]
-  exact uloc_inf_sup_zloc c hx (usup_le_uloc' c.pu hfull hx hxβ)
+  exact uloc_inf_sup_zloc c hx (S46.usup_le_uloc c.pu hfull hx hxβ)
 
 theorem usup_le_of_isPtOn_ne (h464 : I464) (h465 : I465) (c : Hyp46 M T L φ)
     {x β : Vtx (puAmalgam c.pu.le)} (hx : IsMVtx (puAmalgam c.pu.le) x)
@@ -259,7 +261,7 @@ theorem usup_le_of_isPtOn_ne (h464 : I464) (h465 : I465) (c : Hyp46 M T L φ)
   have hP'U : P' ≤ Usup (puAmalgam c.pu.le) x β := by
     obtain ⟨_, _, _, he⟩ := hP'; rw [he]; exact inf_le_left
   have hUZ : Usup (puAmalgam c.pu.le) x β ≤ ZM _ x :=
-    (usup_le_uloc' c.pu hfull hx hxβ).trans (uloc_le_zm c.pu hfull hx)
+    (S46.usup_le_uloc c.pu hfull hx hxβ).trans (uloc_le_zm c.pu hfull hx)
   have hcomm : P' ≤ Subgroup.centralizer (P : Set (puAmalgam c.pu.le).Universal) :=
     fun a ha => Subgroup.mem_centralizer_iff.mpr fun b hb =>
       commute_of_mem_zm c hx (hUZ (hPU hb)) (hUZ (hP'U ha))

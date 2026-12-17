@@ -4,6 +4,7 @@ import CFSG.ClassicalInvolution.Asc77.AscT8W8Eng
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.ClassicalInvolution.Asc77.AscT8S26UAction
 public import CFSG.ClassicalInvolution.Asc77.AscT8Y1
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -20,16 +21,6 @@ namespace T8W
 section Lift
 
 variable {G : Type} [Group G] [Finite G] {p f : ℕ} [Fact p.Prime] {Ω : Set (Subgroup G)}
-
-theorem mem_zpowers_involution {y : G} (hy2 : y * y = 1) {u : G} (hu : u ∈ Subgroup.zpowers y) :
-    u = 1 ∨ u = y := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hu
-  have hsq : y ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hy2
-  obtain ⟨m, rfl | rfl⟩ := Int.even_or_odd' k
-  · left
-    rw [zpow_mul, hsq, one_zpow]
-  · right
-    rw [zpow_add_one, zpow_mul, hsq, one_zpow, one_mul]
 
 theorem exists_fixed_lift (hΩ : HypOmegaMod p f Ω) {a y : G} (hy : y ∈ T8.cenZ a)
     (hy2 : y * y = 1) (u : T8.LayerQuot Ω a)
@@ -52,7 +43,7 @@ theorem exists_fixed_lift (hΩ : HypOmegaMod p f Ω) {a y : G} (hy : y ∈ T8.ce
   set N : Subgroup G := oddCoreOf (T8.layerJoin Ω a) with hN
   have hx : ∀ b ∈ Subgroup.zpowers y, (w₀ : G)⁻¹ * (b * (w₀ : G) * b⁻¹) ∈ N := by
     intro b hb
-    rcases mem_zpowers_involution hy2 hb with hb1 | hb1
+    rcases mem_zpowers_of_mul_self hy2 hb with hb1 | hb1
     · rw [hb1]
       simp
     · rw [hb1]
@@ -71,7 +62,7 @@ theorem exists_fixed_lift (hΩ : HypOmegaMod p f Ω) {a y : G} (hy : y ∈ T8.ce
     obtain ⟨m, hm⟩ := T8.exists_orderOf_eq_two_pow hy2
     exact IsPGroup.of_card (n := m) (by rw [Nat.card_zpowers, hm])
   obtain ⟨n, hnN, hfix⟩ := Balance.Bootstrap.exists_fixed_mem_coset_of_isPGroup hA2
-    (odd_natCard_oddCoreOf _) hAN hx
+    (oddCoreOf_odd_natCard _) hAN hx
   have hnY : n ∈ T8.layerJoin Ω a := (mem_oddCoreOf_iff.mp hnN).1
   refine ⟨⟨(w₀ : G) * n, (T8.layerJoin Ω a).mul_mem w₀.2 hnY⟩, ?_, ?_⟩
   · exact hfix y (Subgroup.mem_zpowers y)

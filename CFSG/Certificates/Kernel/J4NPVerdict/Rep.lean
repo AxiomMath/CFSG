@@ -102,7 +102,7 @@ theorem vjRep_wordFrom (hK : Consts c rm one pad t0 t1 t2 t3 t4 t5 t6) {mats inv
     simpa [wordProd] using h
   | l :: w, a, x, h => by
     change VjRep (strictN (mulJ c rm a (letJ one mats invs l)) (wordFrom c rm one mats invs w)) _
-    rw [vj_strictN_eq]
+    rw [KS.Ord.strictN_eqO]
     have e : wordProd gs (l :: w) =
         (if 0 < l then gs (l.toNat - 1) else (gs ((-l).toNat - 1))⁻¹) * wordProd gs w := by
       simp [wordProd]

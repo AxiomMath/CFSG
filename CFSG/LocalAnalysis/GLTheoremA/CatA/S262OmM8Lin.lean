@@ -5,6 +5,7 @@ public import CFSG.RankThree.Classical2.OrthogonalIsotropicUnipotent
 
 import CFSG.GroupTheory.Commutator.SubgroupOf
 import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R165Om
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -20,12 +21,6 @@ open CFSG.AGLEmbedding.ToralCensus
 
 variable {K V : Type} [Field K] [Finite K] [CharP K 2] [AddCommGroup V] [Module K V]
   [FiniteDimensional K V] {Q : QuadraticForm K V}
-
-omit [Finite K] in
-theorem three_ne_zero : ((3 : ℕ) : K) ≠ 0 := by
-  have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
-  rw [show ((3 : ℕ) : K) = 2 + 1 by norm_num, h2, zero_add]
-  exact one_ne_zero
 
 omit [Finite K] [FiniteDimensional K V] in
 theorem two_eq_zero_end : (2 : Module.End K V) = 0 := by
@@ -178,7 +173,7 @@ theorem even_finrank_inf_fixedSpace (_hQ : (polarBilin Q).Nondegenerate)
   have hcoe : ∀ u : fixedSpace x, ((y' u : fixedSpace x) : V) = y (u : V) := fun u =>
     coe_isometryRestrictFixed (x := x) ⟨y, hyC⟩ u
   have hy' : OddOrderIsometry (Q.comp (fixedSpace x).subtype) 3 y' := by
-    refine ⟨isometryRestrictFixed_mem_orthogonalGroup ⟨y, hyC⟩, ?_, three_ne_zero, ?_⟩
+    refine ⟨isometryRestrictFixed_mem_orthogonalGroup ⟨y, hyC⟩, ?_, ggTw_cast_three_ne_zero, ?_⟩
     · have h3 : (⟨y, hyC⟩ : ↥(isometryCentralizer Q x)) ^ 3 = 1 := by
         apply Subtype.ext
         change y ^ 3 = 1
@@ -300,7 +295,7 @@ theorem false_of_fixedSpace_le_three [Fintype V]
   have hyQ : ∀ v, Q (y v) = Q v := fun v =>
     TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mp hyO v
   have hxodd : OddOrderIsometry Q 3 x :=
-    ⟨hxO, hx3, three_ne_zero, fun v hv => hQ.1 v hv⟩
+    ⟨hxO, hx3, ggTw_cast_three_ne_zero, fun v hv => hQ.1 v hv⟩
   have hsup := sup_fixedSpace_eq_top_of_commute hx3 hy3 hcomm
   have hWx : (fixedSpace x ⊓ fixedSpace y : Submodule K V) ≤ fixedSpace x := inf_le_left
   have hWy : (fixedSpace x ⊓ fixedSpace y : Submodule K V) ≤ fixedSpace y := inf_le_right
@@ -353,7 +348,7 @@ theorem exists_fixedSpace_finrank_ge_four [Fintype V]
     intro hle
     have := Subgroup.card_le_of_le hle
     omega
-  obtain ⟨y, hyA, hyx⟩ := IsConcreteLE.not_le_iff_exists.mp hnotle
+  obtain ⟨y, hyA, hyx⟩ := not_le_iff_exists_mem_notMem.mp hnotle
   have hy1 : y ≠ 1 := fun h => hyx (h ▸ Subgroup.one_mem _)
   have hy3 : y ^ 3 = 1 := hA.2 y hyA
   have hcomm : Commute (x : V ≃ₗ[K] V) (y : V ≃ₗ[K] V) := by
@@ -422,7 +417,7 @@ theorem perfectThreeIn_subgroupOf_commutator {G : Type*} [Group G] {C O : Subgro
   have hVD : V ≤ ⁅O, O⁆ := hV ▸ Subgroup.commutator_mono hVO hVO
   refine ⟨V.subgroupOf ⁅O, O⁆, Subgroup.subgroupOf_mono _ hVC, ?_,
     ⟨x, hVD hxV⟩, hxV, ?_, ?_⟩
-  · rw [CFSG.GroupTheory.commutator_subgroupOf_eq hVD hVD, hV]
+  · rw [qd46_commutator_subgroupOf hVD hVD, hV]
   · apply Subtype.ext
     change x ^ 3 = 1
     exact hx3
@@ -436,7 +431,7 @@ theorem perfectThreeIn_of_four_le_finrank_fixedSpace [Fintype V]
     (hx3 : x ^ 3 = 1) (hx1 : x ≠ 1) (h4 : 4 ≤ finrank K (fixedSpace x)) :
     PerfectThreeIn ((isometryCentralizer Q x).subgroupOf (orthDerived Q)) := by
   have hx : OddOrderIsometry Q 3 x :=
-    ⟨hxO, hx3, three_ne_zero, fun v hv => hQ.1 v hv⟩
+    ⟨hxO, hx3, ggTw_cast_three_ne_zero, fun v hv => hQ.1 v hv⟩
   have heven := CFSG.LocalAnalysis.GLTheoremA.Y10F.OmEngine.even_finrank_fixedSpace hx
     (CharP.cast_eq_zero K 2)
   have hne : fixedSpace x ≠ ⊤ := by

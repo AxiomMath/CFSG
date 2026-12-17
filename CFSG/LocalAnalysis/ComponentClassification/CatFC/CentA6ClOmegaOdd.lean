@@ -19,13 +19,13 @@ theorem oddA6Shape_POmegaOdd
     OddA6Shape .POmegaOdd := by
   refine oddA6Shape_of_concrete fun S _ _ n p f hp hp2 hadm hm => ?_
   have hC : StatedClassicalModel S .POmegaOdd n p f :=
-    EvenOrthSelector.statedModel_of_lieModel (by decide) hm
+    HarrisLit.T1.F3FG.lieModel_classical (by decide) hm
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := hC
   let Q := coordinateQuadOdd n K
   let iso := coordinateOddWitnessEquiv K e
   have hfin : Finite (matrixProjectiveDerived Q) := Finite.of_equiv S iso.toEquiv
   refine ⟨matrixProjectiveDerived Q, inferInstance, hfin, iso, fun σ D hσ hD => ?_⟩
-  have hm' := LieType.CurtisTits.lieModel_of_mulEquiv iso hm
+  have hm' := LieModel.of_mulEquiv iso hm
   have hp3 : p = 3 := hD.char_three hO hgls hp hp2 hadm hm' hσ
   subst hp3
   have hstated : StatedClassicalModel S .POmegaOdd n 3 f := ⟨hadm, K, inferInstance, inferInstance,

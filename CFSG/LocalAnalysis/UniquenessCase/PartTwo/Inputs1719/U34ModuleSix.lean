@@ -187,7 +187,7 @@ theorem card_le_eight_of_isIrrOn_isSU3_two
     obtain ⟨x, y, hxy⟩ := (inferInstance : Nontrivial ↥K)
     exact hxy (Subtype.ext (MulEquiv.ext fun w => Subsingleton.elim _ _))
   have hodd := CFSG.QuasithinUnique.Setup.X5.centralizer_odd hsq K hirr
-  obtain ⟨eU⟩ := CFSG.CGT.Timmesfeld75.exists_psu3_of_statedClassicalModel le_rfl
+  obtain ⟨eU⟩ := ComponentClassification.GMS78.nonempty_mulEquiv_psu3_of_stated le_rfl
     (CFSG.Blueprint.LieModel.statedClassicalModel hSU.2 (by decide))
   have hB : CFSG.GH74.Uniqueness.Bender.BenderType (↥K ⧸ Subgroup.center ↥K) 2 3
       ((2 ^ 2 + 1) / Nat.gcd 3 (2 ^ 2 + 1)) :=

@@ -6,6 +6,8 @@ import CFSG.LocalAnalysis.AGLEmbedding.AltOuterOdd
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.UnitaryAutElemRank
 import CFSG.LocalAnalysis.AGLEmbedding.LinTwoAutRank
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -14,18 +16,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC
 open CFSG CFSG.Open CFSG.AGLEmbedding CFSG.PreuniquenessRankFour.Helpers
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner)
 open scoped MatrixGroups
-
-theorem isPGroup_of_openIsElemAbelian {G : Type} [Group G] {p : ℕ} {E : Subgroup G}
-    (hE : IsElemAbelian p E) : IsPGroup p E := CFSG.Open.IsElemAbelian.isPGroup hE
-
-theorem pRank_top_eq_zero_of_not_dvd {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)
-    (h : ¬ p ∣ Nat.card G) : Open.pRank p (⊤ : Subgroup G) = 0 := by
-  have : Fact p.Prime := ⟨hp⟩
-  refine Nat.le_zero.mp (SectionRank.pRank_le (k := 0) hp.one_lt fun E _ hE => ?_)
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (isPGroup_of_openIsElemAbelian hE)
-  rcases Nat.eq_zero_or_pos k with rfl | hk0
-  · simp [hk]
-  · exact absurd (dvd_trans (dvd_pow_self p hk0.ne') (hk ▸ Subgroup.card_subgroup_dvd_card E)) h
 
 theorem pRank_mulAut_le_of_not_dvd_card_outer {K : Type} [Group K] [Finite K] {p : ℕ}
     (hp : p.Prime) (hZ : Subgroup.center K = ⊥) (T : Sylow p K)
@@ -39,10 +29,10 @@ theorem pRank_mulAut_le_of_not_dvd_card_outer {K : Type} [Group K] [Finite K] {p
   have h1 : Open.pRank p (inner K) ≤ Open.pRank p (T : Subgroup K) := by
     have e1 : inner K = (⊤ : Subgroup K).map (MulAut.conj : K →* MulAut K) :=
       MonoidHom.range_eq_map _
-    rw [e1, pRank_map_of_injective p hp _ (mulAut_conj_injective hZ),
+    rw [e1, pRank_map_of_injective p hp _ (conj_injective_of_center_bot hZ),
       (CFSG.SectionRank.pRank_sylow T).1]
   have h2 : Open.pRank p (E.map (QuotientGroup.mk' (inner K))) = 0 :=
-    Nat.le_zero.mp ((pRank_mono p hp le_top).trans (pRank_top_eq_zero_of_not_dvd hp hOut).le)
+    Nat.le_zero.mp ((pRank_mono p hp le_top).trans (GLTheoremA.rk2_pRank_eq_zero_of_not_dvd hp hOut).le)
   omega
 
 theorem not_dvd_card_outer_of_alternating {K : Type} [Group K] {n : ℕ} (hn : 5 ≤ n)

@@ -33,9 +33,9 @@ theorem exists_sylow_card_eight {P : Subgroup X} {m : ℕ} (hm : ¬ 2 ∣ m)
   refine ⟨(T₀ : Subgroup P).map P.subtype, Subgroup.map_subtype_le _, T₀.isPGroup.map _, ?_⟩
   have hm0 : m ≠ 0 := fun h => hm (h ▸ dvd_zero 2)
   have hf : (Nat.card P).factorization 2 = 3 := by
-    rw [hP, Nat.factorization_mul (by norm_num) hm0, Finsupp.add_apply,
+    rw [hP, Nat.factorization_mul (by norm_num) hm0, add_apply,
       Nat.factorization_eq_zero_of_not_dvd hm, show (8 : ℕ) = 2 ^ 3 by norm_num,
-      Nat.factorization_pow, Finsupp.smul_apply, Nat.Prime.factorization_self Nat.prime_two]
+      Nat.factorization_pow, smul_apply, Nat.Prime.factorization_self Nat.prime_two]
     rfl
   rw [Subgroup.card_map_of_injective P.subtype_injective, Sylow.card_eq_multiplicity, hf]
   norm_num

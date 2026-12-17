@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.KInputs811K7Omega8
 import CFSG.ClassicalGroups.Orthogonal.OmegaMinus8ThreeLocalK7
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 

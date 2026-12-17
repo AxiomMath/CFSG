@@ -17,24 +17,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.AlgebraicGroups
   CFSG.HardMathSupport.C14Exc CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 
-private theorem kgLangS1ENormalFormTwE6DiagAux_sigma_pow
-    {K : Type} [Field K] [Finite K] {e : ℕ} (he : 1 ≤ e)
-    (hK : Nat.card K = (2 ^ e) ^ 2) (σ : K ≃+* K) (hσ : orderOf σ = 2) :
-    ∀ c, σ c = c ^ 2 ^ e := by
-  have hK2 : Nat.card K = 2 ^ (2 * e) := by
-    rw [hK, ← pow_mul]
-    congr 1
-    ring
-  have hσ2 : σ ^ 2 = 1 := by rw [← pow_orderOf_eq_one σ, hσ]
-  have hσ1 : σ ≠ 1 := by
-    intro h
-    rw [h, orderOf_one] at hσ
-    exact absurd hσ (by decide)
-  obtain ⟨-, hpow, -⟩ :=
-    ringEquiv_sq_eq_one_facts Nat.prime_two (f := 2 * e) (by omega) hK2 hσ2 hσ1
-  intro c
-  rw [hpow c, show 2 * e / 2 = e by omega]
-
 private theorem kgLangS1ENormalFormTwE6DiagAux_baseChange_mem
     {e : ℕ} (he : 1 ≤ e) {K₀ k : Type} [Field K₀] [Finite K₀] [Field k] [Finite k]
     (hK₀ : Nat.card K₀ = (2 ^ e) ^ 2)
@@ -54,7 +36,7 @@ private theorem kgLangS1ENormalFormTwE6DiagAux_baseChange_mem
       apply RecipeExcLang.graphFixedRootGroup_le_twInndiag σ
       rw [← hmap]
       exact Subgroup.mem_map_of_mem _ hc
-    · rw [SetLike.mem_coe, Subgroup.mem_comap, baseChangeGL_rootDiagUnit]
+    · rw [SetLike.mem_coe, Subgroup.mem_comap, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
       refine RecipeExcLang.rootDiagUnit_mem_twInndiag fun i => ?_
       apply Units.ext
       simp only [Units.coe_map, RingHom.toMonoidHom_eq_coe, MonoidHom.coe_ofClass]
@@ -74,8 +56,8 @@ private theorem kgLangS1ENormalFormTwE6DiagAux_mem_adjoint
     rintro _ (hc | ⟨b, -, rfl⟩)
     · exact baseChangeGL_mem_adjointGroup (τ := TwistTag.E6.tag) ι
         (graphFixedRootGroup_le TwistTag.E6 k σ.toRingHom hc).1
-    · rw [SetLike.mem_coe, Subgroup.mem_comap, baseChangeGL_rootDiagUnit]
-      exact CFSG.RankThree.Classical2.torusGroup_le_adjointGroup_of_field
+    · rw [SetLike.mem_coe, Subgroup.mem_comap, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
+      exact LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup
         (CFSG.LieType.Chevalley.rootDiagUnit_mem_torusGroup _)
   exact hle hg
 
@@ -273,7 +255,7 @@ private theorem kgLangS1ENormalFormTwE6DiagAux_normalForm
     rw [CFSG.LieType.Chevalley.normalActor, MulAut.mul_apply,
       CFSG.LieType.Chevalley.coe_compatDiagAutHom,
       CFSG.LieType.Chevalley.coe_fieldActor, hcoeφ z,
-      CFSG.LieType.Chevalley.units_map_entrywiseHom_eq_baseChangeGL,
+      HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
       CFSG.LieType.Chevalley.baseChangeGL_baseChangeGL]
   rw [hval, hcoef]
   rw [show g' = (g : ModGL TwistTag.E6.tag k) * dU from rfl]
@@ -323,7 +305,7 @@ theorem kgLangS1E_normalForm_toral_twE6_inndiag
     ExcFramesHalf.IsToralSubgroup TwistTag.E6.tag L
       (Subgroup.closure ((baseChangeGL (τ := TwistTag.E6.tag) ι) '' Y)) := by
   have hσ₀' : ∀ c, σ₀ c = c ^ 2 ^ e :=
-    kgLangS1ENormalFormTwE6DiagAux_sigma_pow he hK₀ σ₀ hσ₀
+    kgLangS1ENormalFormTwE6Aux_sigma_pow he hK₀ σ₀ hσ₀
   obtain ⟨β, g', hg', hnorm⟩ :=
     kgLangS1ENormalFormTwE6DiagAux_normalForm he hK₀ hk σ₀ hσ₀' σ hσ Ψ
   have hYmap : ∀ y ∈ Y, ∃ w ∈ W, y = g' * baseChangeGL (τ := TwistTag.E6.tag) β

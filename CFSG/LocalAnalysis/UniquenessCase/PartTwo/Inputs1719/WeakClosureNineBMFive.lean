@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNineBMK
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -125,7 +126,7 @@ theorem T0_le_normR1 : closureC t0Gen ≤ normalizer ((closureC t0Gen ⊓ fixLoP
 
 omit h0 in
 theorem L1b_le_normR1 : L1b i ≤ normalizer ((R1x i t0Gen : Subgroup ↥(GB i)) : Set ↥(GB i)) :=
-  le_normalizer_of_commute fun _ hk _ hx =>
+  le_normalizer_of_forall_comm fun _ hk _ hx =>
     Subtype.ext (commute_of_fixHiP_fixLoP (L01_le_fixHiP hk) hx.2)
 
 theorem T0x_le_normR1 : T0x i t0Gen ≤ normalizer ((R1x i t0Gen : Subgroup ↥(GB i)) : Set ↥(GB i)) :=
@@ -250,7 +251,7 @@ theorem fiveWit_of_chk {A : Subgroup ↥(GB i)} {AL : List (List ℕ)} (hA : XDe
     obtain ⟨cX, hcL, hcc⟩ := exists_L1b i hc
     obtain ⟨aX, haA, hac⟩ := hA.surj a ha
     obtain ⟨bX, hbA, hbc⟩ := hA.surj b hb
-    refine ⟨nX, mem_sup_left hnL, ?_, aX, haA, bX, hbA, ?_⟩
+    refine ⟨nX, Subgroup.mem_sup_left hnL, ?_, aX, haA, bX, hbA, ?_⟩
     · refine (hTp.map (MulAut.conj cX).toMonoidHom).to_le (sup_le ?_ ?_)
       · intro x hx
         have h1 := (hconj _ ((hA.mem x).1 hx)).1

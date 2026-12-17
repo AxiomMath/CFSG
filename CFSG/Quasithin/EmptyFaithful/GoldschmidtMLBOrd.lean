@@ -28,13 +28,13 @@ theorem quotModel_of_typeB {L : Subgroup G} (hperf : commutator ↥L = ⊤)
       (∃ n : ℕ, 2 ≤ n ∧ IsPSp4 2 n (↥L ⧸ CFSG.pCore 2 ↥L)) := by
   rcases hB with ⟨n, hn, h⟩ | ⟨n, hn, h⟩ | h
   · have hs : IsSimpleGroup ↥L := (CFSG.LieType.Simplicity.fam_PSL_simplicity ↥L 3 2 n h).2
-    have h0 := GoldMLA.pCore_two_eq_bot_of_simple hperf hs
+    have h0 := lred_pCore_two_eq_bot hperf hs
     left
     exact ⟨n, hn, isPSL_of_mulEquiv h
       ((QuotientGroup.quotientMulEquivOfEq h0).trans QuotientGroup.quotientBot).symm⟩
   · have hs : IsSimpleGroup ↥L :=
       CFSG.ClassicalGroups.Symplectic.isSimpleGroup_of_statedClassicalModel_PSp ↥L 2 2 n h
-    have h0 := GoldMLA.pCore_two_eq_bot_of_simple hperf hs
+    have h0 := lred_pCore_two_eq_bot hperf hs
     right
     exact ⟨n, hn, isPSp4_of_mulEquiv h
       ((QuotientGroup.quotientMulEquivOfEq h0).trans QuotientGroup.quotientBot).symm⟩

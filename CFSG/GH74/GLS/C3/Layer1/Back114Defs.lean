@@ -61,10 +61,6 @@ theorem Q_le_T (h : IsAConfigW n x K T Q S a) : Q ≤ T := by
 theorem Q_le_CxK (h : IsAConfigW n x K T Q S a) : Q ≤ CxK x K := by
   rw [h.hQ]; exact inf_le_right
 
-omit [Finite G] in
-theorem CxK_le_C : CxK x K ≤ centralizer ({x} : Set G) := by
-  unfold CxK; exact inf_le_left
-
 theorem x_mem_T (h : IsAConfigW n x K T Q S a) : x ∈ T :=
   C3.Layer1.Back.mem_of_isSylowOf_of_central h.sylowT (mem_centralizer_singleton_iff.2 rfl)
     (fun _ hs => mem_centralizer_singleton_iff.1 hs) h.x_order

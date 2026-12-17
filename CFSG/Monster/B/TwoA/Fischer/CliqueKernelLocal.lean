@@ -114,11 +114,6 @@ theorem eq_insert_of_isClique {C : Set V} (hC : (sliceGraph lab Y).IsClique C) {
     · exact hu
     · exact hz
 
-theorem sq_eq_one_of_mem_zpowers {G : Type*} [Group G] {g x : G} (hg : g ^ 2 = 1)
-    (hx : x ∈ Subgroup.zpowers g) : x ^ 2 = 1 := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hg, one_zpow]
-
 namespace LocalChart
 
 variable {u : V} (L : LocalChart act lab Y u)

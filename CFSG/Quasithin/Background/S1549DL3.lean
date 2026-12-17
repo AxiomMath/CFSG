@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.S1549DBr
 public import CFSG.Quasithin.Background.S1549DL3M
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -98,11 +100,11 @@ theorem _root_.CFSG.Quasithin.S1549C.input49L3_of
     · exfalso
       obtain ⟨e7⟩ := h7
       have h1 := Nat.card_congr e7.toEquiv
-      rw [hc168, card_alternatingGroup1527d 7 (by norm_num)] at h1
+      rw [hc168, Vol2.Ch10.SecA.card_alt 7 (by norm_num)] at h1
       norm_num [Nat.factorial] at h1
     · exfalso
       have h1 := card_of_isHat1527d hhat (by
-        rw [card_alternatingGroup1527d 6 (by norm_num)]
+        rw [Vol2.Ch10.SecA.card_alt 6 (by norm_num)]
         norm_num [Nat.factorial])
       omega
     · rwa [starOf_eq_starOfSub cx hb hLH,

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SignalizerFunctor.FittingCore
+import CFSG.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -9,20 +10,6 @@ universe groupUniverse
 namespace CFSG.SignalizerFunctor.Helpers
 
 variable {GroupType : Type groupUniverse} [Group GroupType]
-
-theorem nilpotent_subgroup_of_commutator_le_center (target : Subgroup GroupType)
-    (central : ⁅target, target⁆ ≤ Subgroup.center GroupType) : Group.IsNilpotent target := by
-  apply Group.IsNilpotent.mk
-  refine ⟨2, top_unique ?_⟩
-  intro element _
-  apply Subgroup.mem_upperCentralSeries_succ_iff.mpr
-  intro other
-  rw [Subgroup.upperCentralSeries_one]
-  apply Subgroup.mem_center_iff.mpr
-  intro third
-  apply Subtype.ext
-  exact Subgroup.mem_center_iff.mp
-    (central (Subgroup.commutator_mem_commutator element.property other.property)) third.val
 
 theorem fitting_centralizer_characteristic :
     (Subgroup.centralizer (fittingSubgroup (GroupType := GroupType) : Set GroupType)).Characteristic := by
@@ -38,7 +25,7 @@ theorem solvable_fitting_centralizer_le [Group.IsSolvable GroupType] :
     intro index next_central
     let internal := Subgroup.derivedSeries centralizer index
     have nilpotent : Group.IsNilpotent internal := by
-      apply nilpotent_subgroup_of_commutator_le_center
+      apply nilpotent_of_ambient_commutator_le_center
       exact (Subgroup.derivedSeries_succ centralizer index).symm.le.trans next_central
     let _internalCharacteristic : internal.Characteristic := inferInstance
     let embedded := internal.map centralizer.subtype

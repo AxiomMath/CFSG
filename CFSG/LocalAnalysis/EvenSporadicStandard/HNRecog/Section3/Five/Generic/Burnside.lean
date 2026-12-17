@@ -2,68 +2,14 @@ module
 
 public import Mathlib.GroupTheory.Transfer
 public import Mathlib.NumberTheory.Padics.PadicVal.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
 namespace CFSG.EvenSporadicStandard.HNRecog.Section3
 
 variable {G : Type*} [Group G]
-
-private theorem mem_closure_pair_of_involutions {x y : G} (hx : x * x = 1) (hy : y * y = 1)
-    (hxy : x * y = y * x) {g : G} :
-    g ∈ Subgroup.closure ({x, y} : Set G) ↔ g = 1 ∨ g = x ∨ g = y ∨ g = x * y := by
-  have hx' : ∀ z, x * (x * z) = z := fun z => by rw [← mul_assoc, hx, one_mul]
-  have hyx : y * x = x * y := hxy.symm
-  have hyx' : ∀ z, y * (x * z) = x * (y * z) := fun z => by rw [← mul_assoc, hyx, mul_assoc]
-  constructor
-  · intro hg
-    induction hg using Subgroup.closure_induction with
-    | mem z hz =>
-      rcases hz with rfl | rfl
-      · exact Or.inr (Or.inl rfl)
-      · exact Or.inr (Or.inr (Or.inl rfl))
-    | one => exact Or.inl rfl
-    | mul p q _ _ hp hq =>
-      rcases hp with rfl | rfl | rfl | rfl <;> rcases hq with rfl | rfl | rfl | rfl <;>
-        simp only [mul_assoc, one_mul, mul_one, hx, hy, hx', hyx, hyx', true_or, or_true]
-    | inv z _ hz =>
-      have hxinv : x⁻¹ = x := inv_eq_of_mul_eq_one_right hx
-      have hyinv : y⁻¹ = y := inv_eq_of_mul_eq_one_right hy
-      rcases hz with rfl | rfl | rfl | rfl <;>
-        simp only [inv_one, hxinv, hyinv, mul_inv_rev, hyx, true_or, or_true]
-  · rintro (rfl | rfl | rfl | rfl)
-    · exact Subgroup.one_mem _
-    · exact Subgroup.subset_closure (Or.inl rfl)
-    · exact Subgroup.subset_closure (Or.inr rfl)
-    · exact Subgroup.mul_mem _ (Subgroup.subset_closure (Or.inl rfl))
-        (Subgroup.subset_closure (Or.inr rfl))
-
-private theorem commute_and_mul_self_of_mem_closure_pair {x y : G} (hx : x * x = 1)
-    (hy : y * y = 1) (hxy : x * y = y * x) {g h : G}
-    (hg : g ∈ Subgroup.closure ({x, y} : Set G)) (hh : h ∈ Subgroup.closure ({x, y} : Set G)) :
-    g * h = h * g ∧ g * g = 1 := by
-  have hx' : ∀ z, x * (x * z) = z := fun z => by rw [← mul_assoc, hx, one_mul]
-  have hyx : y * x = x * y := hxy.symm
-  have hyx' : ∀ z, y * (x * z) = x * (y * z) := fun z => by rw [← mul_assoc, hyx, mul_assoc]
-  rw [mem_closure_pair_of_involutions hx hy hxy] at hg hh
-  rcases hg with rfl | rfl | rfl | rfl <;> rcases hh with rfl | rfl | rfl | rfl <;>
-    simp only [mul_assoc, one_mul, mul_one, hx, hy, hx', hyx, hyx', and_self]
-
-private theorem card_closure_pair_of_involutions {x y : G} (hx : x * x = 1) (hy : y * y = 1)
-    (hxy : x * y = y * x) (hx1 : x ≠ 1) (hy1 : y ≠ 1) (hne : x ≠ y) :
-    Nat.card ↥(Subgroup.closure ({x, y} : Set G)) = 4 := by
-  have hset : ((Subgroup.closure ({x, y} : Set G) : Subgroup G) : Set G) = {1, x, y, x * y} := by
-    ext g
-    simp only [SetLike.mem_coe, mem_closure_pair_of_involutions hx hy hxy, Set.mem_insert_iff,
-      Set.mem_singleton_iff]
-  have hxy1 : x * y ≠ 1 := fun h => hne (by
-    rw [eq_inv_of_mul_eq_one_right h, inv_eq_of_mul_eq_one_right hx])
-  change Nat.card ((Subgroup.closure ({x, y} : Set G) : Subgroup G) : Set G) = 4
-  rw [Nat.card_coe_set_eq, hset, Set.ncard_insert_of_notMem, Set.ncard_insert_of_notMem,
-    Set.ncard_insert_of_notMem, Set.ncard_singleton]
-  · simpa using hx1
-  · simpa [not_or] using ⟨hne, hy1⟩
-  · simpa [not_or, eq_comm] using ⟨hx1, hy1, hxy1⟩
 
 private theorem exists_normal_two_complement_transport {K : Subgroup G} [Finite K]
     {T : Subgroup G} (hTK : T ≤ K) (P : Sylow 2 ↥K)
@@ -134,7 +80,7 @@ theorem exists_normal_two_complement_of_klein {K : Subgroup G} [Finite K] {a u :
       rintro x (rfl | rfl)
       · exact haK
       · exact huK)
-  have hcardT : Nat.card T = 4 := card_closure_pair_of_involutions ha hu hau ha1 hu1 hne
+  have hcardT : Nat.card T = 4 := Monster.B.GSide.natCard_closure_pair ha hu hau ha1 hu1 hne
   have hcardSub : Nat.card (T.subgroupOf K) = 4 := by
     rw [← Subgroup.card_subtype K (T.subgroupOf K),
       Subgroup.map_subgroupOf_eq_of_le hTK, hcardT]
@@ -201,7 +147,7 @@ theorem exists_normal_two_complement_of_klein {K : Subgroup G} [Finite K] {a u :
         simpa [hainv, mul_assoc] using this
       exact hne this.symm
     have hcases : (n : G) * u * (n : G)⁻¹ = u ∨ (n : G) * u * (n : G)⁻¹ = a * u := by
-      have := (mem_closure_pair_of_involutions ha hu hau).mp hnu_mem
+      have := (mem_four_iff ha hu hau).mp hnu_mem
       rcases this with h | h | h | h
       · exact absurd h hnu_ne_one
       · exact absurd h hnu_ne_a
@@ -218,7 +164,7 @@ theorem exists_normal_two_complement_of_klein {K : Subgroup G} [Finite K] {a u :
         exact hp'
       apply Subtype.ext
       change (p : G) * (n : G) = (n : G) * (p : G)
-      rcases (mem_closure_pair_of_involutions ha hu hau).mp hpT with h | h | h | h
+      rcases (mem_four_iff ha hu hau).mp hpT with h | h | h | h
       · rw [h]; simp
       · rw [h]; exact hna.symm
       · rw [h]; exact hnu.symm
@@ -268,7 +214,7 @@ theorem exists_normal_two_complement_of_klein {K : Subgroup G} [Finite K] {a u :
       have hn2cent : (n : G) * (n : G) ∈ Subgroup.centralizer (T : Set G) := by
         rw [Subgroup.mem_centralizer_iff]
         intro t ht
-        rcases (mem_closure_pair_of_involutions ha hu hau).mp ht with h | h | h | h
+        rcases (mem_four_iff ha hu hau).mp ht with h | h | h | h
         · rw [h]; simp
         · rw [h]; exact hn2a.symm
         · rw [h]; exact hn2u.symm
@@ -298,7 +244,7 @@ theorem exists_normal_two_complement_of_klein {K : Subgroup G} [Finite K] {a u :
         rw [Subgroup.mem_subgroupOf]
         rw [Subgroup.mem_centralizer_iff]
         intro t ht
-        exact (commute_and_mul_self_of_mem_closure_pair ha hu hau hx ht).1.symm
+        exact (ComponentClassification.StandardRecognition.commute_and_mul_self_of_mem_closure_pair ha hu hau hx ht).1.symm
       let m : ↥M := ⟨(n : G), hnM⟩
       have hnD : m ∉ D := by
         intro h

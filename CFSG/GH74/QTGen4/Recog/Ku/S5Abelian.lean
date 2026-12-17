@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Data.Fintype.Perm
 public import Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Perm.DomMulAct
 
 public section
 
@@ -15,11 +16,6 @@ theorem perm5_cent_check :
       (perm5Cent c).card = 8 ∧
         ∃ x ∈ perm5Cent c, ∃ y ∈ perm5Cent c, x * y ≠ y * x := by
   decide +kernel
-
-theorem card_eq_card_filter_mem (H : Subgroup (Equiv.Perm (Fin 5))) [DecidablePred (· ∈ H)] :
-    Nat.card H = (Finset.univ.filter (· ∈ H)).card := by
-  classical
-  exact (Nat.card_eq_fintype_card).trans (Fintype.card_subtype (· ∈ H))
 
 theorem not_isMulCommutative_of_card_eq_eight_perm5 (K : Subgroup (Equiv.Perm (Fin 5)))
     (hK : Nat.card K = 8) : ¬ IsMulCommutative K := by
@@ -49,7 +45,7 @@ theorem not_isMulCommutative_of_card_eq_eight_perm5 (K : Subgroup (Equiv.Perm (F
     exact hcomm' c hcK x hx
   have hcardC : Nat.card (Subgroup.centralizer ({c} : Set (Equiv.Perm (Fin 5))))
       = (perm5Cent c).card := by
-    rw [card_eq_card_filter_mem]
+    rw [natCard_eq_card_filter]
     congr 1
     ext x
     simp [perm5Cent, Subgroup.mem_centralizer_iff]
@@ -58,7 +54,7 @@ theorem not_isMulCommutative_of_card_eq_eight_perm5 (K : Subgroup (Equiv.Perm (F
     rwa [hK, hcardC] at h1
   obtain ⟨hcard, x, hx, y, hy, hxy⟩ := perm5_cent_check c hc1 hpow h8
   have hKf : (Finset.univ.filter (· ∈ K)).card = 8 := by
-    rw [← card_eq_card_filter_mem K]
+    rw [← natCard_eq_card_filter K]
     exact hK
   have hsub : Finset.univ.filter (· ∈ K) ⊆ perm5Cent c := by
     intro z hz

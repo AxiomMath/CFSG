@@ -72,7 +72,7 @@ theorem TwoPar.exists_of_equiv [Finite S'] (e : S ≃* S') {T P₁ P₂ : Subgro
     (h : TwoPar S T P₁ P₂) {T' : Subgroup S'} (hT' : IsSylowTwoOf T' ⊤) :
     ∃ P₁' P₂' : Subgroup S', TwoPar S' T' P₁' P₂' := by
   have h1 := h.map e
-  obtain ⟨g, hg⟩ := exists_conj_of_sylowTwo h1.sylow hT'
+  obtain ⟨g, hg⟩ := Quasithin.H13.L32A.C.SkPf.exists_map_conj_eq h1.sylow hT'
   rw [← hg]
   have h2 := h1.map (MulAut.conj g)
   exact ⟨_, _, h2⟩

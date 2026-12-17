@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.RouteP.Pins.D
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.RouteP.Ext.Normalizer
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.Fi24Branch.CocodeStd
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.S44Glue1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -29,8 +30,8 @@ theorem nonempty_normCocode
   let := commGroupOfM24Out hm
   obtain ⟨z, hz⟩ := exists_isZ_of_m24Out hm
   obtain ⟨e₁, he₁, -, het₁⟩ := exists_equiv_std hm hz
-  obtain ⟨p, hp, hp0, hp1⟩ := CFSG.Monster.B.TwoA.autPerm_maps_two (1 : Fin 24) 3 (by decide)
-  obtain ⟨q, hq, hq0, hq1⟩ := CFSG.Monster.B.TwoA.autPerm_maps_two i j hij
+  obtain ⟨p, hp, hp0, hp1⟩ := Monster.Schur.autPerm_maps_two' (1 : Fin 24) 3 (by decide)
+  obtain ⟨q, hq, hq0, hq1⟩ := Monster.Schur.autPerm_maps_two' i j hij
   let σ : ↥AutPerm := ⟨q * p⁻¹, mul_mem hq (inv_mem hp)⟩
   have hpi1 : p⁻¹ 1 = 0 := by rw [Equiv.Perm.inv_eq_iff_eq]; exact hp0.symm
   have hpi3 : p⁻¹ 3 = 1 := by rw [Equiv.Perm.inv_eq_iff_eq]; exact hp1.symm
@@ -94,7 +95,7 @@ theorem Std.mem_iff_mem_Bduad
     ext n
     rw [mem_subgroupOf, D.mem_centralizer_iff_mem_Bhat hij n]
   have hcard : Nat.card ↥(D.ext.Bhat i j) = 2 * Nat.card ↥(L.subgroupOf N) := by
-    rw [hH, card_subgroupOf_eq_card_inf, card_subgroupOf_eq_card_inf]
+    rw [hH, card_subgroupOf_eq_inf, card_subgroupOf_eq_inf]
     exact S44.card_normalizer_inf_centralizer h.facts hr
   have heq : L.subgroupOf N = D.ext.Bduad i j :=
     eq_of_le_of_card_eq_two_mul hle (D.ext.Bduad_le_Bhat i j)
@@ -116,6 +117,6 @@ theorem Std.card_normalizer_inf_eq_mul_card_duadStab
   have hE : Nat.card ↥(E.subgroupOf (normalizer (E : Set G))) = 2 ^ 11 := by
     rw [Nat.card_congr (subgroupOfNormalizerEquiv E).toEquiv]
     exact h.facts.card_E
-  rw [← card_subgroupOf_eq_card_inf, hB, D.ext.card_Bduad i j, hE]
+  rw [← card_subgroupOf_eq_inf, hB, D.ext.card_Bduad i j, hE]
 
 end CFSG.EvenSporadicStandard.TwoFi22.DS81.RouteP

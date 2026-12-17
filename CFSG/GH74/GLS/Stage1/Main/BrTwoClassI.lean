@@ -6,6 +6,10 @@ public import CFSG.GH74.GLS.Stage1.Thm6.Prod.Resid
 public import CFSG.GH74.GLS.Stage2.Final.ModelGroupTheory
 public import CFSG.GH74.GLS.Stage2.Local.Defs
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_4
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -21,57 +25,6 @@ open scoped commutatorElement
 section Abstract
 
 variable {X : Type*} [Group X]
-
-theorem odd_orderOf_of_mem_odd {N : Subgroup X} (hN : Odd (Nat.card N)) {n : X} (hn : n ∈ N) :
-    Odd (orderOf n) :=
-  Odd.of_dvd_nat hN (Subgroup.orderOf_dvd_natCard N hn)
-
-theorem eq_one_of_mul_self_of_mem_odd {N : Subgroup X} (hN : Odd (Nat.card N)) {n : X} (hn : n ∈ N)
-    (hsq : n * n = 1) : n = 1 := by
-  have h1 : orderOf n ∣ 2 := orderOf_dvd_of_pow_eq_one (by rwa [pow_two])
-  have h2 := odd_orderOf_of_mem_odd hN hn
-  have h3 : orderOf n = 1 := by
-    rcases (Nat.dvd_prime Nat.prime_two).1 h1 with h | h
-    · exact h
-    · rw [h] at h2
-      exact absurd h2 (by decide)
-  exact orderOf_eq_one_iff.1 h3
-
-theorem exists_odd_conj {a b : X} (ha : a * a = 1) (hb : b * b = 1) (ho : Odd (orderOf (a * b))) :
-    ∃ g ∈ zpowers (a * b), g * a * g⁻¹ = b := by
-  obtain ⟨m, hm⟩ := ho
-  set o : X := a * b with ho'
-  have ha' : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  have hb' : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb
-  have hoinv : o⁻¹ = b * a := by
-    rw [ho', mul_inv_rev, ha', hb']
-  have hao : a * o * a⁻¹ = o⁻¹ := by
-    rw [hoinv, ha', ho']
-    calc a * (a * b) * a = (a * a) * b * a := by group
-      _ = b * a := by rw [ha, one_mul]
-  have ho2 : o ^ (2 * (m + 1)) = o := by
-    have h1 : o ^ (2 * m + 1) = 1 := by rw [← hm]; exact pow_orderOf_eq_one o
-    calc o ^ (2 * (m + 1)) = o ^ (2 * m + 1 + 1) := by
-          rw [show 2 * (m + 1) = 2 * m + 1 + 1 from by ring]
-      _ = o ^ (2 * m + 1) * o := pow_succ _ _
-      _ = o := by rw [h1, one_mul]
-  refine ⟨(o ^ (m + 1))⁻¹, ?_, ?_⟩
-  · exact Subgroup.inv_mem _ (Subgroup.pow_mem _ (Subgroup.mem_zpowers o) _)
-  · have hpow : a * o ^ (m + 1) * a⁻¹ = (o⁻¹) ^ (m + 1) := by
-      rw [← hao, conj_pow]
-    have hcomm : a * o ^ (m + 1) = (o⁻¹) ^ (m + 1) * a := by
-      calc a * o ^ (m + 1) = (a * o ^ (m + 1) * a⁻¹) * a := by group
-        _ = (o⁻¹) ^ (m + 1) * a := by rw [hpow]
-    calc (o ^ (m + 1))⁻¹ * a * ((o ^ (m + 1))⁻¹)⁻¹ = (o ^ (m + 1))⁻¹ * (a * o ^ (m + 1)) := by group
-      _ = (o ^ (m + 1))⁻¹ * ((o⁻¹) ^ (m + 1) * a) := by rw [hcomm]
-      _ = (o ^ (m + 1))⁻¹ * ((o ^ (m + 1))⁻¹ * a) := by rw [inv_pow]
-      _ = (o ^ (m + 1) * o ^ (m + 1))⁻¹ * a := by group
-      _ = (o ^ (2 * (m + 1)))⁻¹ * a := by rw [← pow_add, two_mul]
-      _ = o⁻¹ * a := by rw [ho2]
-      _ = b := by
-        rw [hoinv]
-        calc b * a * a = b * (a * a) := by group
-          _ = b := by rw [ha, mul_one]
 
 section Lift
 
@@ -89,14 +42,14 @@ theorem exists_invol_lift (hN : Odd (Nat.card N)) {Y : Subgroup X} {u : X} (hu :
     have h1 : (QuotientGroup.mk k : X ⧸ N) = QuotientGroup.mk u := hk
     rw [h1, ← QuotientGroup.mk_mul, hu2]
     rfl
-  have hodd : Odd (orderOf (k * k)) := odd_orderOf_of_mem_odd hN hkk
+  have hodd : Odd (orderOf (k * k)) := ABGTheoremB.odd_orderOf_of_mem hN hkk
   have hbar : orderOf (QuotientGroup.mk' N u) = 2 := by
     have hd : orderOf (QuotientGroup.mk' N u) ∣ 2 := hu ▸ orderOf_map_dvd (QuotientGroup.mk' N) u
     rcases (Nat.dvd_prime Nat.prime_two).1 hd with h | h
     · exfalso
       have h1 : QuotientGroup.mk' N u = 1 := orderOf_eq_one_iff.1 h
       have h2 : u ∈ N := (QuotientGroup.eq_one_iff u).1 h1
-      have := odd_orderOf_of_mem_odd hN h2
+      have := ABGTheoremB.odd_orderOf_of_mem hN h2
       rw [hu] at this
       exact absurd this (by decide)
     · exact h
@@ -146,7 +99,7 @@ theorem exists_conj_of_bar (hN : Odd (Nat.card N)) {L : Subgroup X} {a b k : X} 
       _ = QuotientGroup.mk (k * a * k⁻¹ * b) := by
           simp only [QuotientGroup.mk_mul, QuotientGroup.mk_inv]
       _ = 1 := h2
-  obtain ⟨g₁, hg₁, hg₁'⟩ := exists_odd_conj ha'2 hb2 (odd_orderOf_of_mem_odd hN hab)
+  obtain ⟨g₁, hg₁, hg₁'⟩ := Holt.H78.exists_mem_zpowers_conj_eq_of_odd ha'2 hb2 (ABGTheoremB.odd_orderOf_of_mem hN hab)
   have hg₁L : g₁ ∈ L := (Subgroup.zpowers_le.2 (L.mul_mem hal hb)) hg₁
   refine ⟨g₁ * l, L.mul_mem hg₁L hlL, ?_⟩
   calc g₁ * l * a * (g₁ * l)⁻¹ = g₁ * (l * a * l⁻¹) * g₁⁻¹ := by group
@@ -190,9 +143,6 @@ end Abstract
 section Glue
 
 variable {G : Type} [Group G] [Finite G] {z : G} {K₁ K₂ : Subgroup G}
-
-omit [Finite G] in
-theorem lc_le_cen (z : G) : LC z ≤ Cen z := Subgroup.map_subtype_le _
 
 theorem invol_L_of_lift
     (h31 : ∀ u v : G, u ∈ K₁ ⊔ K₂ → v ∈ K₁ ⊔ K₂ → u * u = 1 → v * v = 1 → u ≠ 1 → v ≠ 1 → u ≠ z →
@@ -251,7 +201,7 @@ theorem invol_L_of_lift
         _ = u₀ * (u₀ * ⟨u, lc_le_cen z hu⟩) * ⟨u, lc_le_cen z hu⟩ := by rw [hcomm]
         _ = (u₀ * u₀) * (⟨u, lc_le_cen z hu⟩ * ⟨u, lc_le_cen z hu⟩) := by group
         _ = 1 := by rw [hu0, hu1, one_mul]
-    have h1 := eq_one_of_mul_self_of_mem_odd hN hu₀N hsq
+    have h1 := QuasithinUnique.Setup.X5.eq_one_of_involution_mem_odd hN hu₀N hsq
     have h2 : (⟨u, lc_le_cen z hu⟩ : ↥(Cen z)) = u₀⁻¹ := by
       have := mul_eq_one_iff_eq_inv.1 h1
       exact (inv_eq_of_mul_eq_one_right h1).symm ▸ rfl
@@ -278,8 +228,8 @@ theorem invol_L_of_lift
   ·
     obtain ⟨k, -, hk⟩ := h31 x (u₀ : G) hxP hu₀K hxsq hu₀sq hx1 hu₀1 hxz hu₀z
     have hxu₀ : IsConj x (u₀ : G) := isConj_iff.2 ⟨k, hk⟩
-    obtain ⟨g, -, hg⟩ := exists_odd_conj (hmul hu₀o)
-      (hmul (by rw [Subgroup.orderOf_mk]; exact hu2)) (odd_orderOf_of_mem_odd hN hu₀N)
+    obtain ⟨g, -, hg⟩ := Holt.H78.exists_mem_zpowers_conj_eq_of_odd (hmul hu₀o)
+      (hmul (by rw [Subgroup.orderOf_mk]; exact hu2)) (ABGTheoremB.odd_orderOf_of_mem hN hu₀N)
     have hu₀u : IsConj (u₀ : G) u := by
       refine isConj_iff.2 ⟨(g : G), ?_⟩
       have := congrArg Subtype.val hg

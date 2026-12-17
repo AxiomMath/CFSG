@@ -13,6 +13,10 @@ import CFSG.RankThree.PartTwo.Sec4.LThreePiHessian
 import CFSG.RankThree.PartTwo.Sec4.Census.Lift46
 import CFSG.RankThree.PartTwo.Sec13.Item138NMod9
 public import CFSG.RankThree.PartTwo.Sec16.Item163Proof
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.RankThree.PartTwo.Sec13.Item13Models
 
 public section
 
@@ -75,7 +79,7 @@ theorem cycThree_mem_normalizer_ehatT (r : ℕ) :
     rintro _ ⟨⟨a, b⟩, ⟨ha, hb⟩, rfl⟩
     rw [cycThree_conj_torusHom]
     exact ⟨((a * b)⁻¹, a), Subgroup.mem_prod.mpr ⟨inv_mem (mul_mem ha hb), ha⟩, rfl⟩
-  have hord : cycThree ^ 3 = (1 : GL (Fin 3) K) := cycThree_pow_three
+  have hord : cycThree ^ 3 = (1 : GL (Fin 3) K) := RonanItem137PGL.cycThree_cube
   rw [Subgroup.mem_normalizer_iff]
   intro x
   refine ⟨key x, fun hx => ?_⟩
@@ -256,9 +260,9 @@ theorem exists_torus_cent_aux (hK : PiField π 2 f K) (hq : ModThree π (2 ^ f))
   obtain ⟨d, hdD, hdd'⟩ := hd'D
   refine ⟨E.map (MulAut.conj g⁻¹).toMonoidHom, ?_, ?_, ?_, d, hdD, ?_, ?_⟩
   · exact CFSG.SectionRank.isElemAbelian_map (CFSG.SectionRank.isElemAbelian_map
-      (Proof1517.isElemAbelian_subgroupOf (isElemAbelian_ehatT r) L) ρ) _
+      (Open.IsElemAbelian.subgroupOf (isElemAbelian_ehatT r) L) ρ) _
   · rw [Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective, hE]
-    rw [card_map_of_injOn ρ (H := Eh) fun x hx hx1 => ?_]
+    rw [Quasithin.RonanE43.card_map_of_injOn ρ (C := Eh) fun x hx hx1 => ?_]
     · rw [hEh, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEL).toEquiv]
       exact card_ehatT ((hrd.trans (qSubPi_dvd hK)))
     · have hz := ehatT_inf_center (K := K) hr hr3
@@ -308,12 +312,12 @@ theorem exists_torus_cent_of_isoLThreePi {X : Type} [Group X] [Finite X] {m p : 
   · exfalso
     rcases hiso with ⟨-, ⟨φ⟩⟩ | ⟨h2, -⟩
     · have hc := KFacts.KS14.card_projSL_three_mul_gcd (GaloisField 2 0)
-      rw [Sec21.natCard_galoisField_two_zero, ← Nat.card_congr φ.toEquiv] at hc
+      rw [card_galoisField_two_zero, ← Nat.card_congr φ.toEquiv] at hc
       norm_num at hc
       have hdvd : 9 ∣ Nat.card X := hD9 ▸ Subgroup.card_subgroup_dvd_card D
       omega
     · norm_num at h2
-  · obtain ⟨π, K, _, hK, hq, ⟨φ⟩⟩ := Sec13.exists_projImage_model hm hiso
+  · obtain ⟨π, K, _, hK, hq, ⟨φ⟩⟩ := L3Proof.exists_model_of_isoLThreePi hm hiso
     have hrd := dvd_qSubPi_of_sign hq hpm
     have hD3 : IsPGroup 3 (D.map φ.toMonoidHom) := IsPGroup.of_card (n := 2) (by
       rw [Subgroup.card_map_of_injective φ.injective, hD9]
@@ -364,7 +368,7 @@ theorem para1619At_of
     rw [hAb, hπ, card_map_mk_subgroupOf hD.isElemAbelian, h9]
   have hEab : CFSG.Assembly.IsElemAbelian 3 Ab :=
     CFSG.RankThreeEvenClassification.Helpers.isElemAbelian_map 3 π _
-      (isElemAbelian_subgroupOf hD.isElemAbelian)
+      (LocalAnalysis.RankThreeTheoremC.thg_isElemAbelian_subgroupOf hD.isElemAbelian)
   obtain ⟨Pb, hPbE, hPb2, hAbPb, db, hdb, hdb1, hPbC⟩ :=
     exists_torus_cent_of_isoLThreePi hiso hp hp3 hpn hEab hAb9
   obtain ⟨⟨b, hbL⟩, hbA, rfl⟩ := hdb
@@ -381,7 +385,7 @@ theorem para1619At_of
   set KG := (Pb.comap π).map L.subtype with hKG
   have hKG3 : ¬ 3 ∣ Nat.card KG := (isPiSubgroup_piCompl_iff Nat.prime_three KG).mp hKG3'
   have hA3 : IsPGroup 3 A := IsPGroup.of_card (n := 3) (by rw [hD.card_eq]; norm_num)
-  obtain ⟨P, hPK, hPp, hAP, hPcard⟩ := Sec17.HeadProof.exists_invariant_sylow hA3 hKG3 hAKG hp
+  obtain ⟨P, hPK, hPp, hAP, hPcard⟩ := Ronan1422IQB.exists_invariant_sylow_of_three hA3 hKG3 hAKG hp
   have hPL : P ≤ L := hPK.trans hKGL
   have hPimg : ∀ x (hx : x ∈ P), π ⟨x, hPL hx⟩ ∈ Pb := by
     intro x hx
@@ -467,7 +471,7 @@ theorem para1619At_of
       (Nat.prime_three.dvd_of_dvd_pow h3)).symm
   have hPQ : P ∈ scriptQ A (lB A) := mem_scriptQ_of_concl142 (h142 G A c L h.toSec15R)
     h.zpowers_mem_omegaA ⟨hPL.trans (h.le_centralizer.trans
-      (centralizer_singleton_le_normalizer_zpowers c)),
+      (ggCentralizer_le_normalizer_zpowers c)),
       (isPiSubgroup_piCompl_iff Nat.prime_three P).mpr hP3, hAP⟩
   exact ⟨b, P, ⟨hbA', hbL, hbc, hn, hp, hp3, hpn,
     ⟨⟨hPQ, le_inf hPL hPb⟩, (isPiSubgroup_piOf_iff hp P).mpr hPp⟩, hPE, hPcard2⟩⟩

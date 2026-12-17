@@ -64,7 +64,7 @@ variable {W : Type*} [CommGroup W] {Λ : Subgroup (MulAut W)}
 theorem isFFModule_normalizer_of_binaryOrthogonalFour_one (h : BinaryOrthogonalFour Λ ⊤ ⊥ 1) :
     IsFFModule (Subgroup.normalizer (Λ : Set (MulAut W))) := by
   obtain ⟨π, hπ⟩ := OrthFour.alternatingNatural_five_of_binaryOrthogonalFour_one h
-  obtain ⟨f, hfs, hfk, hfe⟩ := FFC.RealizesVia.secMap A7.altDn_five_ker_eq_bot hπ
+  obtain ⟨f, hfs, hfk, hfe⟩ := FFC.RealizesVia.secMap altDn5_ker_828 hπ
   have hfi : Function.Injective f := by
     rw [injective_iff_map_eq_one]
     intro u hu

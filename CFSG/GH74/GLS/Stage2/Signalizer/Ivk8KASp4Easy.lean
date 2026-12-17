@@ -13,11 +13,6 @@ open CFSG.ComponentClassification CFSG.ComponentClassification.CatFactsSp4
 open CFSG.GH74.GLS.Stage2.Signalizer.Odd87
 open scoped commutatorElement
 
-theorem ka_easy_scalar_sq {F : Type} [Field F] {z : StatedSp 2 F} (hz : z ∈ spScalars 2 F) :
-    z * z = 1 := by
-  apply sp_ext
-  rcases (mem_spScalars_iff z).mp hz with h | h <;> simp [h]
-
 theorem ka_odd_mem_map_fixOf {F : Type} [Field F] [Finite F] (θ : MulAut (StatedSp 2 F))
     (α : MulAut (StatedProj (StatedSp 2 F)))
     (hθα : ∀ g, α (proj 2 F g) = proj 2 F (θ g)) {c : StatedProj (StatedSp 2 F)}
@@ -72,7 +67,7 @@ theorem ka_hRp_of_quasisimple {F : Type} [Field F] [Finite F] (_hodd : ringChar 
     rw [map_mul, map_mul, map_inv]
     have hg : φ g ∈ (fixOf θ).map (proj 2 F) := ⟨g, g.2, rfl⟩
     exact (Subgroup.mem_normalizer_iff.1 (hXn _ hg) (φ n)).1 hn⟩
-  rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hQ N with hN | hN
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hQ N with hN | hN
   · rw [eq_bot_iff]
     intro x hx
     obtain ⟨e, he, rfl⟩ := hXR hx

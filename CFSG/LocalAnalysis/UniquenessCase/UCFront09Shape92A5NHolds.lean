@@ -69,7 +69,7 @@ theorem a5Normalizer_psu3_two {S : Type} [Group S] [Finite S] {f : ℕ}
   have h3 : 3 * f ≤ 3 :=
     (Nat.pow_dvd_pow_iff_le_right (by norm_num : 1 < 2)).mp
       (h8.trans (by norm_num : (8 : ℕ) = 2 ^ 3).dvd)
-  have := CFSG.LocalAnalysis.EvenBN.GMSK.two_le_of_lieModel_PSU3 hS
+  have := InS3.two_le_of_lieModel_psu3 hS
   omega
 
 theorem kFactShape92A5Normalizer_holds :

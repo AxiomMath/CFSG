@@ -1,10 +1,14 @@
 module
 
-public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicJ4FinkCheck
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicYCore
 public import CFSG.Sporadic.J4.QTOutChar
 public import CFSG.Sporadic.J4.QT2LocCntMain
 public import CFSG.Sporadic.J4.QT2AGen
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+public import Certificates.Certificate15039
+public import Certificates.Certificate15040
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Sporadic.J4_3
 
 public section
 
@@ -16,17 +20,6 @@ open CFSG.Sporadic.J4.Native
 section Generic
 
 variable {G : Type*} [Group G]
-
-theorem eq_one_or_eq_of_mem_zpowers {z g : G} (hz : z * z = 1) (hg : g ∈ zpowers z) :
-    g = 1 ∨ g = z := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hg
-  have h2 : z ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hz
-  rw [zpow_eq_zpow_emod k h2]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [h, zpow_zero]
-  · right
-    rw [h, zpow_one]
 
 theorem exists_mem_second_center [Finite G] {S N : Subgroup G} {z : G} (hS : IsPGroup 2 S)
     (hNS : N ≤ S) (hn : ∀ s ∈ S, ∀ x ∈ N, s * x * s⁻¹ ∈ N) (hz : ∀ s ∈ S, s * z = z * s)
@@ -55,7 +48,7 @@ theorem exists_mem_second_center [Finite G] {S N : Subgroup G} {z : G} (hS : IsP
     rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv]
     exact hn _ s'.2 _ hx'
   have hN'ne : (N.subgroupOf S).map (QuotientGroup.mk' Z) ≠ ⊥ := by
-    obtain ⟨y, hyN, hyz⟩ := IsConcreteLE.not_le_iff_exists.mp hN
+    obtain ⟨y, hyN, hyz⟩ := not_le_iff_exists_mem_notMem.mp hN
     intro hbot
     have hmem : QuotientGroup.mk' Z ⟨y, hNS hyN⟩ ∈ (N.subgroupOf S).map (QuotientGroup.mk' Z) :=
       ⟨⟨y, hNS hyN⟩, hyN, rfl⟩
@@ -113,7 +106,7 @@ theorem false_of_dihedral [Finite G] {M : Subgroup G} {u v : G} (hu : u ∈ M) (
     rw [hw]
     exact mul_mem hu hv
   have hDM : zpowers u ⊔ zpowers w ≤ M := sup_le (zpowers_le.mpr hu) (zpowers_le.mpr hwM)
-  have hcomm := hab _ hDM hD u (mem_sup_left (mem_zpowers u)) w (mem_sup_right (mem_zpowers w))
+  have hcomm := hab _ hDM hD u (Subgroup.mem_sup_left (mem_zpowers u)) w (Subgroup.mem_sup_right (mem_zpowers w))
   have h1 : w = w⁻¹ := by
     rw [← huw, hcomm, mul_assoc, mul_inv_cancel, mul_one]
   have hww : w * w = 1 := by
@@ -145,26 +138,18 @@ theorem eta_1131_mem_Zc_one :
   rw [Zc_one]
   exact mem_ZE.mpr ⟨1131, by simp, rfl⟩
 
-theorem P0_le_centralizer_z :
-    P0 ≤ centralizer ({eta uJ 11 1131} : Set J) := by
-  intro x hx
-  rw [mem_centralizer_singleton_iff]
-  have h := (mem_Zc_succ.mp eta_1131_mem_Zc_one).2 x hx
-  rw [mem_Zc_zero, mul_inv_eq_one, mul_inv_eq_iff_eq_mul] at h
-  exact h.symm
-
 theorem card_centralizer_z_factorization :
     (Nat.card ↥(centralizer ({eta uJ 11 1131} : Set J))).factorization 2 = 21 := by
   rw [card_centralizer_eta_1131]
   have h : (21799895040 : ℕ) = 2 ^ 21 * 10395 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.factorization_pow, Finsupp.smul_apply, Nat.Prime.factorization_self Nat.prime_two,
+  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
+    Nat.factorization_pow, smul_apply, Nat.Prime.factorization_self Nat.prime_two,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   norm_num
 
 theorem isSylowOf_P0_centralizer_z :
     IsSylowOf 2 P0 (centralizer ({eta uJ 11 1131} : Set J)) := by
-  refine isSylowOf_of_card P0_le_centralizer_z ?_
+  refine isSylowOf_of_card Quasithin.E2P.J4Two.P0_le_centralizer ?_
   rw [card_P0 j4Facts.mat j4Facts, card_centralizer_z_factorization]
 
 theorem eq_of_central
@@ -204,7 +189,7 @@ theorem c1_facts :
     rw [hinv, map_mul, map_mul, map_mul, map_pow, Mx_eta hM 11 le_rfl, Mx_mixElt hM,
       rowsMatrix_mulRows, rowsMatrix_mulRows, rowsMatrix_mulRows, rowsMatrix_powRows]
     rfl
-  have hC1 := fink_c1Check
+  have hC1 := Certificates.certificate15039
   unfold chkFinkC1 at hC1
   simp only [Bool.and_eq_true] at hC1
   obtain ⟨h4, h2⟩ := hC1
@@ -235,7 +220,7 @@ theorem false_of_twoA
       simp only at h
       exact Subtype.ext (mul_left_cancel (mul_right_cancel h))
   have hNn : ∀ s ∈ P0, ∀ x ∈ M ⊓ P0, s * x * s⁻¹ ∈ M ⊓ P0 := fun s hs x hx =>
-    mem_inf.mpr ⟨hMn s (P0_le_centralizer_z hs) x (mem_inf.mp hx).1,
+    mem_inf.mpr ⟨hMn s (Quasithin.E2P.J4Two.P0_le_centralizer hs) x (mem_inf.mp hx).1,
       mul_mem (mul_mem hs (mem_inf.mp hx).2) (inv_mem hs)⟩
   have hz2 : eta uJ 11 1131 * eta uJ 11 1131 = 1 := by
     rw [← eta_xor (elem_uJ hM) le_rfl, Nat.xor_self, eta_zero]
@@ -253,7 +238,7 @@ theorem false_of_twoA
       exact hz'N
   have hzc : ∀ s ∈ P0, s * eta uJ 11 1131 = eta uJ 11 1131 * s := by
     intro s hs
-    have h := P0_le_centralizer_z hs
+    have h := Quasithin.E2P.J4Two.P0_le_centralizer hs
     rw [mem_centralizer_singleton_iff] at h
     exact h
   have hNz : ¬ M ⊓ P0 ≤ zpowers (eta uJ 11 1131) := by
@@ -268,7 +253,7 @@ theorem false_of_twoA
   have hxZ2 : x ∈ Zc 2 := by
     refine mem_Zc_succ.mpr ⟨(mem_inf.mp hxN).2, fun y hy => ?_⟩
     have hcases : x * y * x⁻¹ * y⁻¹ = 1 ∨ x * y * x⁻¹ * y⁻¹ = eta uJ 11 1131 :=
-      eq_one_or_eq_of_mem_zpowers hz2 (hxc y hy)
+      mem_zpowers_involution hz2 (hxc y hy)
     rw [Zc_one]
     rcases hcases with h | h
     · exact mem_ZE.mpr ⟨0, by simp, by rw [h, eta_zero]⟩

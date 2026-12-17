@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10S109Da
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -9,24 +10,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
-
-private theorem exists_mem_normalizer_of_lt_pGroup [Finite G] {H P : Subgroup G}
-    (hP : IsPGroup 2 P) (hHP : H < P) :
-    ∃ x ∈ P, x ∉ H ∧ x ∈ normalizer (H : Set G) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set IP : Subgroup P := H.subgroupOf P with hIP
-  have hIPlt : IP < ⊤ := by
-    refine lt_of_le_of_ne le_top fun htop => hHP.ne (le_antisymm hHP.le fun x hx => ?_)
-    have : (⟨x, hx⟩ : P) ∈ IP := by rw [htop]; trivial
-    exact mem_subgroupOf.mp this
-  have : Group.IsNilpotent P := hP.isNilpotent
-  have hlt : IP < normalizer (IP : Set P) := Group.normalizerCondition_of_isNilpotent IP hIPlt
-  obtain ⟨x, hxN, hxnot⟩ := IsConcreteLE.exists_of_lt hlt
-  refine ⟨x, x.2, fun hx => hxnot (mem_subgroupOf.mpr hx), ?_⟩
-  have hxsub : x ∈ (normalizer (H : Set G)).subgroupOf P := by
-    rw [subgroupOf_normalizer_eq hHP.le]
-    exact hxN
-  exact mem_subgroupOf.mp hxsub
 
 theorem sec10D_sylow [Finite G] {t : G} {L S : Subgroup G} {z : G} {K1 K2 : Subgroup G}
     {g : G} (hz2 : z * z = 1) (htS : t ∈ S) (hctx : Sec109Ctx G t L S z K1 K2 g)
@@ -42,11 +25,11 @@ theorem sec10D_sylow [Finite G] {t : G} {L S : Subgroup G} {z : G} {K1 K2 : Subg
     calc g⁻¹ * z * g = g⁻¹ * (z * g) := by rw [mul_assoc]
       _ = g⁻¹ * (g * z) := by rw [h]
       _ = z := by group
-  obtain ⟨Q, hQ, hTQ⟩ := exists_isSylow2Of_ge hT2 hTH
+  obtain ⟨Q, hQ, hTQ⟩ := sec68_exists_sylow_ge hT2 hTH
   have hQT : Q = S ⊔ zpowers g := by
     by_contra hne
     have hlt : S ⊔ zpowers g < Q := lt_of_le_of_ne hTQ (Ne.symm hne)
-    obtain ⟨x, hxQ, hxT, hxN⟩ := exists_mem_normalizer_of_lt_pGroup hQ.2.1 hlt
+    obtain ⟨x, hxQ, hxT, hxN⟩ := exists_mem_normalizer_of_lt hQ.2.1 hlt
     have hxH : x ∈ centralizer ({z} : Set G) := hQ.1 hxQ
     have hxi : x⁻¹ * t * x ∈ S ⊔ zpowers g := by
       have h := (Subgroup.mem_set_normalizer_iff.mp (inv_mem hxN) t).mp htT

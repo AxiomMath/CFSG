@@ -51,12 +51,12 @@ theorem cayleyNorm_frobZ (σ : F →+* F) (x : quasithinZorn F) :
 theorem frobZ_symm (σ : F ≃+* F) (x : quasithinZorn F) :
     frobZ (σ : F →+* F) (frobZ (σ.symm : F →+* F) x) = x := by
   rw [zorn_eta x, frobZ_zmk, frobZ_zmk]
-  simp only [RingEquiv.coe_toRingHom, RingEquiv.apply_symm_apply]
+  simp only [RingHom.coe_coe, RingEquiv.apply_symm_apply]
 
 theorem frobZ_symm' (σ : F ≃+* F) (x : quasithinZorn F) :
     frobZ (σ.symm : F →+* F) (frobZ (σ : F →+* F) x) = x := by
   rw [zorn_eta x, frobZ_zmk, frobZ_zmk]
-  simp only [RingEquiv.coe_toRingHom, RingEquiv.symm_apply_apply]
+  simp only [RingHom.coe_coe, RingEquiv.symm_apply_apply]
 
 @[expose] def frobLE (σ : F ≃+* F) (g : quasithinZorn F ≃ₗ[F] quasithinZorn F) :
     quasithinZorn F ≃ₗ[F] quasithinZorn F where
@@ -65,7 +65,7 @@ theorem frobZ_symm' (σ : F ≃+* F) (x : quasithinZorn F) :
   map_add' x y := by rw [frobZ_add, map_add, frobZ_add]
   map_smul' c x := by
     rw [frobZ_smul, map_smul, frobZ_smul, RingHom.id_apply]
-    simp only [RingEquiv.coe_toRingHom, RingEquiv.apply_symm_apply]
+    simp only [RingHom.coe_coe, RingEquiv.apply_symm_apply]
   left_inv x := by
     show frobZ σ (g.symm (frobZ σ.symm (frobZ σ (g (frobZ σ.symm x))))) = x
     rw [frobZ_symm', LinearEquiv.symm_apply_apply, frobZ_symm]
@@ -83,9 +83,9 @@ theorem frobLE_apply (σ : F ≃+* F) (g : quasithinZorn F ≃ₗ[F] quasithinZo
     · rw [frobLE_apply, frobZ_one, h1, frobZ_one]
     · rw [frobLE_apply, frobLE_apply, frobLE_apply, frobZ_mul, hm, frobZ_mul]
     · rw [frobLE_apply, cayleyTr_frobZ, ht, cayleyTr_frobZ]
-      simp only [RingEquiv.coe_toRingHom, RingEquiv.apply_symm_apply]
+      simp only [RingHom.coe_coe, RingEquiv.apply_symm_apply]
     · rw [frobLE_apply, cayleyNorm_frobZ, hn, cayleyNorm_frobZ]
-      simp only [RingEquiv.coe_toRingHom, RingEquiv.apply_symm_apply]⟩
+      simp only [RingHom.coe_coe, RingEquiv.apply_symm_apply]⟩
 
 theorem cgE_frobConj (σ : F ≃+* F) (γ : ↥(cayleyGroup F)) (x : quasithinZorn F) :
     cgE (frobConj σ γ) x = frobZ σ (cgE γ (frobZ σ.symm x)) := rfl
@@ -139,7 +139,7 @@ theorem exists_eq_smul_frob_of_normG2 [Finite F] {n : ℕ} (hF : Nat.card F = 2 
           map_add]
       map_smul' := fun c x => by
         rw [frobQ_smul, hTσ, RingHom.id_apply]
-        simp only [RingEquiv.coe_toRingHom, RingEquiv.apply_symm_apply]
+        simp only [RingHom.coe_coe, RingEquiv.apply_symm_apply]
       left_inv := fun x => by
         show frobQ (σ : F →+* F) (E.symm (T (frobQ (σ.symm : F →+* F) x))) = x
         rw [show E.symm (T (frobQ (σ.symm : F →+* F) x)) = frobQ (σ.symm : F →+* F) x from

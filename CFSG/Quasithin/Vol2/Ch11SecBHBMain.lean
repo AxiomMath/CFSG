@@ -7,6 +7,9 @@ public import CFSG.Quasithin.Vol2.Ch1Local
 public import CFSG.Quasithin.EmptyFaithful.Setting
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SubnormalCore
 public import CFSG.Quasithin.Vol2.Ch11SecBHBBorel
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -23,14 +26,6 @@ theorem le_kerIn_of_le_normalizer {N X H : Subgroup G} (hNX : N ≤ X)
   show ∀ b ∈ H, b * x * b⁻¹ ∈ X
   intro b hb
   exact hNX ((Subgroup.mem_normalizer_iff.mp (hHN hb) x).mp hx)
-
-omit [Finite G] in
-theorem mem_normalizer_sup_of_mem {A B : Subgroup G} {g : G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  refine mem_normalizer_of_map_conj_eq ?_
-  rw [Subgroup.map_sup, map_conj_eq_self_of_mem_normalizer hA,
-    map_conj_eq_self_of_mem_normalizer hB]
 
 theorem derivedHallBorel_of (hE22 : E2.E22Statement) (hFB : FactBorelComm) :
     DerivedHallBorel := by
@@ -53,7 +48,7 @@ theorem derivedHallBorel_of (hE22 : E2.E22Statement) (hFB : FactBorelComm) :
   have hKperf : ⁅K, K⁆ = K := (show quasithinIsCComponent K H from hKc).2.1
   have hHO : H ≤ Subgroup.normalizer (pCoreOf 2 H : Set G) :=
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H
-  have hOT : pCoreOf 2 H ≤ T := B6.pCoreOf_two_le_of_isSylowTwoOf hTS
+  have hOT : pCoreOf 2 H ≤ T := pCoreOf_le_of_isSylowTwoOf hTS
   have hOJ : pCoreOf 2 H ≤ kerIn X H := le_kerIn_of_le_normalizer (hOT.trans hTX) hHO
   have hOK : pCoreOf 2 K ≤ kerIn X H :=
     (CFSG.RankThreeEvenClassification.Helpers.pCoreOf_le_pCoreOf_of_subnormal 2
@@ -70,7 +65,7 @@ theorem derivedHallBorel_of (hE22 : E2.E22Statement) (hFB : FactBorelComm) :
     have hcent : ∀ k ∈ K, k ∈ kerIn X H → ∀ y ∈ K, k * y * k⁻¹ * y⁻¹ ∈ pCoreOf 2 K := by
       intro k hk hkJ y hy
       rw [hJ] at hkJ
-      refine inf_pCoreOf_le_pCoreOf hKH ⟨K.mul_mem (K.mul_mem (K.mul_mem hk hy) (K.inv_mem hk))
+      refine U3.inf_pCoreOf_le_pCoreOf_of_le hKH ⟨K.mul_mem (K.mul_mem (K.mul_mem hk hy) (K.inv_mem hk))
         (K.inv_mem hy), ?_⟩
       have h3 : y * k⁻¹ * y⁻¹ ∈ pCoreOf 2 H :=
         (Subgroup.mem_normalizer_iff.mp (hHO (hKH hy)) _).mp ((pCoreOf 2 H).inv_mem hkJ)
@@ -123,7 +118,7 @@ theorem derivedHallBorel_of (hE22 : E2.E22Statement) (hFB : FactBorelComm) :
     obtain ⟨n, hn, htype, hBor⟩ := hn
     have hcent : ∀ k ∈ K, k ∈ kerIn X H → ∀ y ∈ K, k * y * k⁻¹ * y⁻¹ ∈ pCoreOf 2 K := by
       intro k hk hkJ y hy
-      refine inf_pCoreOf_le_pCoreOf hKH ⟨K.mul_mem (K.mul_mem (K.mul_mem hk hy) (K.inv_mem hk))
+      refine U3.inf_pCoreOf_le_pCoreOf_of_le hKH ⟨K.mul_mem (K.mul_mem (K.mul_mem hk hy) (K.inv_mem hk))
         (K.inv_mem hy), ?_⟩
       exact ((hJ k).mp hkJ).2 y (Subgroup.mem_sup_left hy)
     have hXK := isPGroup_commutator_inf_of_isBorelIn hFB hKH hKperf hOK hcent hn htype hBor

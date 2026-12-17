@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD1426AltTenTK
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD1426AltTenJ
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264AltZ
 public import CFSG.HardMathSupport.Solomon.Coordinator.B3Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -72,13 +73,13 @@ theorem card_sup_zpowers {a : Y} {B0 : Subgroup Y} (hza : Nat.card (Subgroup.zpo
     (hnorm0 : B0 ≤ Subgroup.normalizer (Subgroup.zpowers a : Set Y))
     (hBz : Nat.card ↥(Subgroup.zpowers a ⊓ B0) = 1) :
     Nat.card ↥(Subgroup.zpowers a ⊔ B0) = 3 * Nat.card ↥B0 := by
-  have hcard := card_sup_mul_card_inf_of_le_normalizer (A := Subgroup.zpowers a) (B := B0) hnorm0
+  have hcard := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := Subgroup.zpowers a) (B := B0) hnorm0
   rw [hBz, mul_one, hza] at hcard
   exact hcard
 
 theorem layer_sup {K B0 : Subgroup Y} (hK : K.Normal) (π : ↥K ≃* alternatingGroup (Fin 10))
     (a : Y) (σ : alternatingGroup (Fin 10)) (hσ3 : σ ^ 3 = 1)
-    (hσc : ((σ : alternatingGroup (Fin 10)) : Equiv.Perm (Fin 10)).support.card = 3)
+    (hσc : ((σ : alternatingGroup (Fin 10)) : Equiv.Perm (Fin 10)).supportFinset.card = 3)
     (hcomm : ∀ k : ↥K, π (KD264Inner.conjKequiv K hK a k) = σ * π k * σ⁻¹)
     (hB0C : ∀ b ∈ B0, b ∈ Subgroup.centralizer (K : Set Y)) :
     GLAPComponent 3 (K ⊓ Subgroup.centralizer ((Subgroup.zpowers a ⊔ B0 : Subgroup Y) : Set Y))
@@ -95,7 +96,7 @@ theorem criterion_sup {K B : Subgroup Y} (hK : K.Normal) (_hB : CFSG.Open.IsElem
       π (KD264Inner.conjKequiv K hK (b : Y) k) = ψ b * π k * (ψ b)⁻¹)
     (hψker : ∀ b : ↥B, ψ b = 1 ↔ (b : Y) ∈ Subgroup.centralizer (K : Set Y))
     (a : ↥B) (hσ3 : ψ a ^ 3 = 1)
-    (hσc : ((ψ a : alternatingGroup (Fin 10)) : Equiv.Perm (Fin 10)).support.card = 3)
+    (hσc : ((ψ a : alternatingGroup (Fin 10)) : Equiv.Perm (Fin 10)).supportFinset.card = 3)
     {J : Subgroup Y}
     (hJdef : J = ((altFix ((ψ a : alternatingGroup (Fin 10)) : Equiv.Perm (Fin 10))).comap
       π.toMonoidHom).map K.subtype)
@@ -124,7 +125,7 @@ theorem criterion_sup {K B : Subgroup Y} (hK : K.Normal) (_hB : CFSG.Open.IsElem
       calc ψ ⟨b, hb⟩ * f = (ψ ⟨b, hb⟩ * f * (ψ ⟨b, hb⟩)⁻¹) * ψ ⟨b, hb⟩ := by group
         _ = f * ψ ⟨b, hb⟩ := by rw [← h3]
     have hfixP : ∀ f : Equiv.Perm (Fin 10), Equiv.Perm.sign f = 1 →
-        (∀ t ∈ ((ψ a : alternatingGroup (Fin 10)) : Equiv.Perm (Fin 10)).support, f t = t) →
+        (∀ t ∈ ((ψ a : alternatingGroup (Fin 10)) : Equiv.Perm (Fin 10)).supportFinset, f t = t) →
         ((ψ ⟨b, hb⟩ : alternatingGroup (Fin 10)) : Equiv.Perm (Fin 10)) * f =
           f * ((ψ ⟨b, hb⟩ : alternatingGroup (Fin 10)) : Equiv.Perm (Fin 10)) := by
       intro f hf hft
@@ -180,7 +181,7 @@ theorem alt10_main {K B : Subgroup Y} (hK : K.Normal) (hB : CFSG.Open.IsElemAbel
     (hψker : ∀ b : ↥B, ψ b = 1 ↔ (b : Y) ∈ Subgroup.centralizer (K : Set Y))
     (hB0c : Nat.card ↥(B ⊓ Subgroup.centralizer (K : Set Y)) = 3)
     (hPc : Nat.card ψ.range = 27)
-    (a : ↥B) (ha : ((ψ a : alternatingGroup (Fin 10)) : Equiv.Perm (Fin 10)).support.card = 3) :
+    (a : ↥B) (ha : ((ψ a : alternatingGroup (Fin 10)) : Equiv.Perm (Fin 10)).supportFinset.card = 3) :
     Nat.card B = 3 ^ 4 ∧ ∃ A T : Subgroup Y, A ≤ B ∧ CFSG.Open.IsElemAbelian 3 A ∧ Nat.card A = 9 ∧
       GLAPComponent 3 (K ⊓ Subgroup.centralizer (A : Set Y))
         (GLAPLayer 3 (K ⊓ Subgroup.centralizer (A : Set Y))) ∧
@@ -283,7 +284,7 @@ theorem alt10_main {K B : Subgroup Y} (hK : K.Normal) (hB : CFSG.Open.IsElemAbel
   have hAB : Subgroup.zpowers (a : Y) ⊔ B0 ≤ B :=
     sup_le (Subgroup.zpowers_le.2 a.2) inf_le_left
   have hAel : CFSG.Open.IsElemAbelian 3 (Subgroup.zpowers (a : Y) ⊔ B0) :=
-    isElemAbelian_of_le hAB hB
+    MovingAround.l119_isElemAbelian_of_le hAB hB
   refine ⟨hcardB, Subgroup.zpowers (a : Y) ⊔ B0, TY, hAB, hAel, hAcard, ?_, ?_, ?_, ?_,
     hTYel, hTYc, hBnorm, hcommT, ?_⟩
   · rw [hlayJ]

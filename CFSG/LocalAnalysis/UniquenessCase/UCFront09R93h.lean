@@ -6,6 +6,7 @@ import CFSG.GroupTheory.ThreeTranspositions.CyclicSylow
 import CFSG.GroupTheory.ThreeTranspositions.QuotientLift
 import CFSG.LocalAnalysis.UniquenessCase.UCFront09R93d
 import CFSG.Quasithin.H13.GoldschmidtG52Sec
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -55,7 +56,7 @@ theorem eq_one_of_mem_ker_of_fixV_eq_bot {r : ℕ} {V : Type} [AddCommGroup V]
     d = 1 := by
   by_contra hd1
   have hDle : D ≤ ρ.ker := by
-    rw [(eq_zpowers_of_card_eq_three hD3 hd hd1).1]
+    rw [(Quasithin.Vol2.Ch11.SecS.C11AmS.S12.eq_zpowers_of_card_three hD3 hd hd1).1]
     exact Subgroup.zpowers_le.mpr hdk
   have htop : fixV ρ D = ⊤ := by
     rw [eq_top_iff]

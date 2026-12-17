@@ -4,6 +4,8 @@ public import CFSG.CharacterTheory.Semidihedral.Principal.TrivialCoreTorusTwenty
 public import CFSG.CharacterTheory.BrauerLinearThree.TenThirtyOne
 public import CFSG.CharacterTheory.Semidihedral.Principal.LocalParameterFiveRegular
 public import CFSG.CharacterTheory.Semidihedral.Principal.PureFivePowerNontrivialOddCore
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -167,7 +169,7 @@ theorem simple_trivial_core_field_factor_one_is_regular
           2 * (padicValNat p (Nat.card (Subgroup.centralizer ({t} : Set G) ⊓
             Subgroup.centralizer ({(fS (s n) : G)} : Set G) : Subgroup G)) : ℤ) := by
   have := Fintype.ofFinite G
-  have : Group.IsPerfect G := isPerfect_of_isSimpleGroup hGnonab
+  have : Group.IsPerfect G := Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hGnonab
   rcases perfect_trivial_core_field_factor_one_parameter_five_or_seven_regular n hn S fS t ht
       hnonab hcentral hnc p f hp hpodd hf hq hmodel hN hY with h5 | ⟨h7, hval⟩
   · refine ⟨Or.inl h5, ?_⟩

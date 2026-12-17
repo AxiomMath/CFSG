@@ -163,13 +163,6 @@ theorem mem_centralizer_iff_of_conj {H : Type} [Group H] {J : Subgroup H} {d j :
       _ = j * (u * x) := by rw [hcomm x hx]
       _ = (j * u) * x := by group
 
-theorem isComponentOf_subgroupOf {H : Type} [Group H] {J K X : Subgroup H} (hKJ : K ≤ J)
-    (hK : IsComponentOf K X) : IsComponentOf (K.subgroupOf J) (X.subgroupOf J) := by
-  refine ⟨fun y hy => hK.1 hy, ?_, ?_⟩
-  · exact CFSG.Open.IsSubnormal.comap J.subtype hK.2.1
-  · have hiso : ↥(K.subgroupOf J) ≃* ↥K := Subgroup.subgroupOfEquivOfLe hKJ
-    exact (IsQuasisimple.congr hiso).mpr hK.2.2
-
 end CFSG.LocalAnalysis.GLTheoremA.HSubT
 
 end

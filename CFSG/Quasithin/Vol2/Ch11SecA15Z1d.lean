@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecA15Inner
 public import CFSG.Quasithin.Vol2.Ch11SecA15Excl
 public import CFSG.Quasithin.Vol2.Ch11SecA15Z1c
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -26,40 +27,6 @@ theorem exp2_omegaOneCenterOf (X : Subgroup G) : ∀ z ∈ omegaOneCenterOf X, z
       _ = 1 := by rw [iha, ihb, one_mul]
   | inv a ha iha =>
     rw [← mul_inv_rev, iha, inv_one]
-
-theorem conj_mem_centerOf {X : Subgroup G} {y s : G} (hy : y ∈ Subgroup.normalizer (X : Set G))
-    (hs : s ∈ centerOf X) : y * s * y⁻¹ ∈ centerOf X := by
-  refine ⟨(Subgroup.mem_normalizer_iff.mp hy s).mp hs.1,
-    Subgroup.mem_centralizer_iff.mpr fun x hx => ?_⟩
-  have hx' : y⁻¹ * x * y ∈ X := by
-    have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hy) x).mp hx
-    simpa using this
-  have h1 := Subgroup.mem_centralizer_iff.mp hs.2 _ hx'
-  calc x * (y * s * y⁻¹) = y * ((y⁻¹ * x * y) * s) * y⁻¹ := by group
-    _ = y * (s * (y⁻¹ * x * y)) * y⁻¹ := by rw [h1]
-    _ = y * s * y⁻¹ * x := by group
-
-theorem normalizer_le_normalizer_omegaOneCenterOf (X : Subgroup G) :
-    Subgroup.normalizer (X : Set G) ≤ Subgroup.normalizer (omegaOneCenterOf X : Set G) := by
-  intro y hy
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, omegaOneCenterOf, omegaOneOf,
-    MonoidHom.map_closure]
-  congr 1
-  ext x
-  constructor
-  · rintro ⟨s, ⟨hs, hs2⟩, rfl⟩
-    change y * s * y⁻¹ ∈ centerOf X ∧ (y * s * y⁻¹) ^ 2 = 1
-    exact ⟨conj_mem_centerOf hy hs, by rw [conj_pow, hs2]; group⟩
-  · rintro ⟨hx, hx2⟩
-    refine ⟨y⁻¹ * x * y, ⟨?_, ?_⟩, ?_⟩
-    · have := conj_mem_centerOf (Subgroup.inv_mem _ hy) hx
-      simpa using this
-    · have : (y⁻¹ * x * y) ^ 2 = y⁻¹ * x ^ 2 * y := by
-        rw [show y⁻¹ * x * y = y⁻¹ * x * y⁻¹⁻¹ by rw [inv_inv], conj_pow, inv_inv]
-      rw [this, hx2]
-      group
-    · change y * (y⁻¹ * x * y) * y⁻¹ = x
-      group
 
 variable [Finite G] {T L I : Subgroup G} {n : ℕ} {V₁ : Subgroup G}
 
@@ -141,7 +108,7 @@ theorem Z1_le_sup (hF : Facts15) (hFc : Facts15c) (hF11 : Facts11) (hG2 : FactG2
       have hrz : r * z * r⁻¹ = z := by
         rw [Subgroup.mem_centralizer_iff.mp hz.2 r hr, mul_inv_cancel_right]
       have hrc : r * (v⁻¹ * z) * r⁻¹ ∈ Subgroup.centralizer (L : Set G) :=
-        (Subgroup.mem_normalizer_iff.mp (mem_normalizer_centralizer (h.normal hrT)) _).mp hvc
+        (Subgroup.mem_normalizer_iff.mp (mem_normalizer_centralizer_of_mem_normalizer (h.normal hrT)) _).mp hvc
       have hrv : r * v * r⁻¹ ∈ fsuV T I :=
         (Subgroup.mem_normalizer_iff.mp (T_le_normalizer_fsuV T I hrT) v).mp hv
       have e : v⁻¹ * (r * v * r⁻¹) = (v⁻¹ * z) * (r * (v⁻¹ * z) * r⁻¹)⁻¹ := by
@@ -170,7 +137,7 @@ theorem zC_ne_bot (h : Hyp11 G T L I n) (hC : T ⊓ Subgroup.centralizer (L : Se
   set U := T ⊓ Subgroup.centralizer (L : Set G) with hUdef
   have hUn : T ≤ Subgroup.normalizer (U : Set G) := fun t ht =>
     Subgroup.inf_normalizer_le_normalizer_inf
-      ⟨Subgroup.le_normalizer ht, mem_normalizer_centralizer (h.normal ht)⟩
+      ⟨Subgroup.le_normalizer ht, mem_normalizer_centralizer_of_mem_normalizer (h.normal ht)⟩
   have : Group.IsNilpotent T := hT.isNilpotent
   have hnormal : (U.subgroupOf T).Normal := Subgroup.normal_subgroupOf_of_le_normalizer hUn
   have hUT : U ≤ T := inf_le_left
@@ -193,7 +160,7 @@ theorem zC_ne_bot (h : Hyp11 G T L I n) (hC : T ⊓ Subgroup.centralizer (L : Se
     exact congrArg Subtype.val this
   have hy2 : orderOf y = 2 := by
     rw [hy, Subgroup.orderOf_coe, Subgroup.orderOf_coe, hg]
-  rw [Ne, eq_bot_iff, IsConcreteLE.not_le_iff_exists]
+  rw [Ne, eq_bot_iff, not_le_iff_exists_mem_notMem]
   refine ⟨y, ⟨Subgroup.subset_closure ⟨⟨inf_centralizer_le_ROf h hyU,
     Subgroup.mem_centralizer_iff.mpr fun r hr => hyZ r (ROf_le_T h hr)⟩, ?_⟩, hyU.2⟩, ?_⟩
   · rw [← hy2]; exact pow_orderOf_eq_one y

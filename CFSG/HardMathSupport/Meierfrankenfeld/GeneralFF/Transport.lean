@@ -6,6 +6,8 @@ public import CFSG.GroupTheory.LocalCores.Layer.CentralExtension
 public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+public import CFSG.Mathlib.RepresentationTheory.Basic
 
 public section
 
@@ -23,18 +25,6 @@ theorem binU_sq (U : Submodule (ZMod 2) V) (v : Multiplicative ↥U) : v * v = 1
   apply Multiplicative.toAdd.injective
   simpa using h
 
-theorem rep_mul_apply (ρ : Representation (ZMod 2) G V) (a b : G) (v : V) :
-    ρ (a * b) v = ρ a (ρ b v) := by
-  rw [map_mul, mul_apply_eq_comp]
-
-theorem rep_inv_apply (ρ : Representation (ZMod 2) G V) (a : G) (v : V) :
-    ρ a⁻¹ (ρ a v) = v := by
-  rw [← rep_mul_apply, inv_mul_cancel, map_one]; rfl
-
-theorem rep_apply_inv (ρ : Representation (ZMod 2) G V) (a : G) (v : V) :
-    ρ a (ρ a⁻¹ v) = v := by
-  rw [← rep_mul_apply, mul_inv_cancel, map_one]; rfl
-
 variable (ρ : Representation (ZMod 2) G V) (H : Subgroup G) (U : Submodule (ZMod 2) V)
   (hU : IsInvariant ρ H U)
 
@@ -42,7 +32,7 @@ variable (ρ : Representation (ZMod 2) G V) (H : Subgroup G) (U : Submodule (ZMo
   toFun u := ⟨ρ h u, hU h h.2 u u.2⟩
   invFun u := ⟨ρ (h : G)⁻¹ u, hU _ (H.inv_mem h.2) u u.2⟩
   left_inv _ := Subtype.ext (rep_inv_apply ρ _ _)
-  right_inv _ := Subtype.ext (rep_apply_inv ρ _ _)
+  right_inv _ := Subtype.ext (rho_apply_inv_apply ρ _ _)
   map_add' _ _ := Subtype.ext (map_add _ _ _)
 
 @[expose] noncomputable def resBin : H →* MulAut (Multiplicative ↥U) where
@@ -165,7 +155,7 @@ theorem rep_comm_eq (hU : IsInvariant ρ H U) {a b : G} (ha : a ∈ H) (hb : b �
     (h : ∀ u ∈ U, ρ (a * b * a⁻¹ * b⁻¹) u = u) {w : V} (hw : w ∈ U) :
     ρ (a * b) w = ρ (b * a) w := by
   have := h _ (hU (b * a) (H.mul_mem hb ha) w hw)
-  rw [← rep_mul_apply] at this
+  rw [← glRep_mul_apply] at this
   have e : a * b * a⁻¹ * b⁻¹ * (b * a) = a * b := by group
   rwa [e] at this
 
@@ -204,19 +194,9 @@ theorem isQuadratic_imgBin {B : Subgroup G} (_hB : B ≤ H) (h : IsQuadraticOn �
     rw [← map_sub]; exact hfix
   rw [← sub_eq_add_neg, ← sub_eq_add_neg, h2]
 
-theorem subgroupOf_commutator {K B : Subgroup G} (hK : K ≤ H) (hB : B ≤ H) :
-    ⁅K.subgroupOf H, B.subgroupOf H⁆ = ⁅K, B⁆.subgroupOf H := by
-  have hKB : ⁅K, B⁆ ≤ H := (Subgroup.commutator_mono hK hB).trans
-    (Subgroup.commutator_le.2 fun g₁ hg₁ g₂ hg₂ => by
-      simpa [commutatorElement_def] using
-        H.mul_mem (H.mul_mem (H.mul_mem hg₁ hg₂) (H.inv_mem hg₁)) (H.inv_mem hg₂))
-  apply Subgroup.map_injective H.subtype_injective
-  rw [Subgroup.map_commutator, Subgroup.subgroupOf_map_subtype, Subgroup.subgroupOf_map_subtype,
-    Subgroup.subgroupOf_map_subtype, inf_eq_left.2 hK, inf_eq_left.2 hB, inf_eq_left.2 hKB]
-
 theorem imgBin_commutator {K B : Subgroup G} (hK : K ≤ H) (hB : B ≤ H) :
     ⁅imgBin ρ H U hU K, imgBin ρ H U hU B⁆ = imgBin ρ H U hU ⁅K, B⁆ := by
-  rw [imgBin, imgBin, imgBin, ← Subgroup.map_commutator, subgroupOf_commutator hK hB]
+  rw [imgBin, imgBin, imgBin, ← Subgroup.map_commutator, rcs_commutator_subgroupOf hK hB]
 
 theorem imgBin_normal {K : Subgroup G}
     (hK : ∀ h ∈ H, ∀ k ∈ K, h * k * h⁻¹ ∈ K) :

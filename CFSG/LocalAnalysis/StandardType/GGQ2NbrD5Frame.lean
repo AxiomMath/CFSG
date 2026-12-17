@@ -18,7 +18,7 @@ open CFSG CFSG.Assembly Module
 @[expose] def GGQ2NbrD5Frame {G : Type} [Group G] [Finite G] (p : ℕ) [Fact p.Prime]
     (Bs : Subgroup G) (x y : G) (L J K : Subgroup G) : Prop :=
   ∃ M : GGQTwoAmbModel p Bs y x K (L ⊔ K), ∃ e : Fin 5 ≃ M.ι,
-    (∀ i j, M.cartan (e i) (e j) = CartanMatrix.D 5 i j) ∧ M.a = e 0 ∧
+    (∀ i j, M.cartan (e i) (e j) = (CartanMatrix.D 5).submatrix Fin.rev Fin.rev i j) ∧ M.a = e 0 ∧
       (M.b = e 1 ∨ M.b = e 3 ∨ M.b = e 4) ∧
       LinearIndependent (ZMod p) M.coroot ∧
       Submodule.span (ZMod p) (Set.range M.coroot) = ⊤ ∧

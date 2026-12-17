@@ -62,9 +62,9 @@ theorem rep_ruTEltInv :
 theorem ruTGen_mem (k : ℕ) : ruTGen k ∈ ruP := by
   by_cases hk : k = 0
   · simp only [ruTGen, hk, ↓reduceIte]
-    exact ruA0_mem
+    exact EvenSporadicStandard.Induction.TMemRu.tmA0_mem
   · simp only [ruTGen, hk, ↓reduceIte]
-    exact ruA1_mem
+    exact EvenSporadicStandard.Induction.TMemRu.tmA1_mem
 
 theorem ruTElt_mem : ∀ f j, ruTElt f j ∈ ruP
   | 0, _ => ruP.one_mem

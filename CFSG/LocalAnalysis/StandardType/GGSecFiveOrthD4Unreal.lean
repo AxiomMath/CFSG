@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveOrthSetup
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveOrthRefl
 public import CFSG.LocalAnalysis.StandardType.GGFixedRealizedConfig
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Radical
 
 public section
 
@@ -11,57 +12,6 @@ namespace CFSG.StandardType.OrthF3
 open CFSG CFSG.Assembly CFSG.Open CFSG.Blueprint CFSG.LieType.Universal TauCeti
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-private lemma ct_d4a_plane_regular
-    {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
-    {Q : QuadraticForm (ZMod 3) V} {xV y : V}
-    (hxx : Q xV = 0) (hxy : QuadraticMap.polar Q xV y ≠ 0) :
-    (Q.restrict (Submodule.span (ZMod 3) ({xV, y} : Set V))).Nondegenerate := by
-  have : Invertible (2 : ZMod 3) := invertibleOfNonzero (by decide)
-  set W : Submodule (ZMod 3) V := Submodule.span (ZMod 3) ({xV, y} : Set V)
-  have hB : LinearMap.BilinForm.IsSymm (QuadraticMap.polarBilin Q) :=
-    QuadraticMap.isSymm_polarBilin Q
-  have hBx : QuadraticMap.polarBilin Q xV xV = 0 := by
-    rw [QuadraticMap.polarBilin_apply_apply, QuadraticMap.polar_self, hxx]
-    simp
-  have hBxy : QuadraticMap.polarBilin Q xV y ≠ 0 := by
-    rwa [QuadraticMap.polarBilin_apply_apply]
-  have hByx : QuadraticMap.polarBilin Q y xV ≠ 0 := by
-    rw [QuadraticMap.polarBilin_apply_apply, QuadraticMap.polar_comm,
-      ← QuadraticMap.polarBilin_apply_apply]
-    exact hBxy
-  refine (QuadraticMap.nondegenerate_polar_iff (Q := Q.restrict W)).mp ?_
-  rw [QuadraticMap.polarBilin_restrict]
-  refine (LinearMap.IsRefl.nondegenerate_iff_separatingLeft
-    (B := (QuadraticMap.polarBilin Q).domRestrict₁₂ W W) ?_).mpr ?_
-  · exact hB.isRefl.domRestrict W
-  · intro w hw
-    obtain ⟨a, b, hab⟩ := Submodule.mem_span_pair.mp w.2
-    have hxW : xV ∈ W := Submodule.subset_span (by simp)
-    have hyW : y ∈ W := Submodule.subset_span (by simp)
-    have hwx : QuadraticMap.polarBilin Q (w : V) xV = 0 := by
-      have := hw ⟨xV, hxW⟩
-      simpa [LinearMap.domRestrict₁₂_apply] using this
-    have hwy : QuadraticMap.polarBilin Q (w : V) y = 0 := by
-      have := hw ⟨y, hyW⟩
-      simpa [LinearMap.domRestrict₁₂_apply] using this
-    have hb0 : b = 0 := by
-      have h := hwx
-      rw [← hab] at h
-      simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, hBx,
-        smul_zero, zero_add] at h
-      rcases smul_eq_zero.mp h with hb | hyx
-      · exact hb
-      · exact absurd hyx hByx
-    have ha0 : a = 0 := by
-      have h := hwy
-      rw [← hab, hb0] at h
-      simp only [zero_smul, add_zero, map_smul, LinearMap.smul_apply] at h
-      rcases smul_eq_zero.mp h with ha | hxy'
-      · exact ha
-      · exact absurd hxy' hBxy
-    refine Subtype.ext ?_
-    simp [← hab, ha0, hb0]
 
 private lemma ct_d4a_repr_regular
     {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V]
@@ -118,7 +68,7 @@ private lemma ct_d4a_perp_vec
       exact hxV (hQ.1 xV h)
     have hxy : QuadraticMap.polar Q xV y ≠ 0 := by
       rwa [QuadraticMap.polarBilin_apply_apply] at hy
-    refine ct_d4a_perp_of_regular hQnd (ct_d4a_plane_regular hxx hxy)
+    refine ct_d4a_perp_of_regular hQnd (nsPerp_restrict_nondegenerate_isotropic_pair hxx hxy)
       (Submodule.subset_span (by simp)) ?_ hc
     have hle : Module.finrank (ZMod 3) (Submodule.span (ZMod 3) ({xV, y} : Set V)) ≤ 2 := by
       have h := finrank_span_finset_le_card (R := ZMod 3) ({xV, y} : Finset V)

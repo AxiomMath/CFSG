@@ -14,29 +14,6 @@ namespace Res417Seven
 
 variable {k : Type} [Field k]
 
-theorem g2_eq_one_of_mem_rootCharStabilizer_three
-    {ζ : kˣ} (hζ : orderOf ζ = 3) {w : WeylGroup .G2}
-    (hw : ∀ i, w ∈ rootCharStabilizer (Pi.mulSingle i ζ)) : w = 1 := by
-  have hmod : ∀ (i : Fin Tag.G2.rank) (v : Fin Tag.G2.rank → ℤ), (w • v) i ≡ v i [ZMOD 3] := by
-    intro i v
-    have h0 : rootChar (Pi.mulSingle i ζ) (w • v) = rootChar (Pi.mulSingle i ζ) v := hw i v
-    rw [rootChar_mulSingle_eq_zpow, rootChar_mulSingle_eq_zpow, zpow_eq_zpow_iff_modEq,
-      hζ] at h0
-    exact_mod_cast h0
-  have k1 := hmod g2ia g2a
-  have k2 := hmod g2ir g2a
-  have k3 := hmod g2ia g2r
-  have k4 := hmod g2ir g2r
-  rcases g2_weyl_cases w with ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ |
-    ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩
-  · exact weyl_G2_ext (by rw [h1, one_smul]) (by rw [h2, one_smul])
-  all_goals
-    exfalso
-    rw [h1] at k1 k2
-    rw [h2] at k3 k4
-    revert k1 k2 k3 k4
-    decide
-
 theorem g2_eq_g2r_of_mem_rootCharKernel_three {ζ : kˣ}
     (hζ : orderOf ζ = 3) {α : Fin Tag.G2.rank → ℤ}
     (hα : α ∈ rootCharKernel (Pi.mulSingle g2ia ζ) ∩ {β | IsRoot .G2 β ∧ 0 < height β}) :
@@ -56,7 +33,7 @@ theorem g2_adjointGroup_inf_centralizer_torusTorsion_three [Finite k]
     adjointGroup .G2 k ⊓ Subgroup.centralizer (torusTorsion k 3 : Set (ModGL .G2 k)) =
       torusGroup .G2 k := by
   have hTcomm := (triangular_borel_structure.{0, 0} .G2 k).1
-  refine le_antisymm (fun z hz => ?_) (le_inf torusGroup_le_adjointGroup_G2 fun h hh =>
+  refine le_antisymm (fun z hz => ?_) (le_inf AGLEmbedding.KFactProofs.G2Q.torusGroup_le_adjoint fun h hh =>
     Subgroup.mem_centralizer_iff.2 fun x hx => hTcomm _ (torusTorsion_le_torusGroup 3 hx) _ hh)
   obtain ⟨hzC, hzV⟩ := Subgroup.mem_inf.1 hz
   obtain ⟨ζ, hζ⟩ := exists_units_orderOf_eq_of_dvd_card_sub_one Nat.prime_three hpq
@@ -76,7 +53,7 @@ theorem g2_adjointGroup_inf_centralizer_torusTorsion_three [Finite k]
     (rootSpan_mono Set.inter_subset_right hv) (rootSpan_mono Set.inter_subset_right hv')
     (hz1.symm.trans hz2)
   rw [← hww] at hw'
-  have hw1 : w = 1 := g2_eq_one_of_mem_rootCharStabilizer_three hζ fun i => by
+  have hw1 : w = 1 := GH74.GLS.Stage2.Bender.Thm1.G2_eq_one_of_mem_rootCharStabilizer_three hζ fun i => by
     rcases fin_G2_cases i with rfl | rfl
     · exact hw
     · exact hw'
@@ -88,7 +65,7 @@ theorem g2_adjointGroup_inf_centralizer_torusTorsion_three [Finite k]
     fun α hα => g2_eq_g2r_of_mem_rootCharKernel_three hζ hα
   have hur : u ∈ rootSubgroup .G2 k g2r := by
     have := rootSpan_mono hS hu
-    rwa [rootSpan_singleton] at this
+    rwa [Quasithin.SmithCurtis.Chev.rootSpan_singleton] at this
   obtain ⟨c, rfl⟩ := mem_rootSubgroup.1 hur
   rw [canonicalRep_one, mul_one, mul_one] at hz1
   have hfix := (mem_toralCentralizer.1 (hX g2ir)).2

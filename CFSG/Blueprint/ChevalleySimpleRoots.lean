@@ -35,3 +35,60 @@ theorem simple_root_parameter_addition_of_tag (τ : Tag) (R : Type*) [CommRing R
   simple_root_parameter_addition τ R (upTransport τ) (downTransport τ) i
 
 end CFSG.Blueprint.Chevalley
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs2311d
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+
+public theorem yOp_pow_eq (τ : Tag) {R : Type*} [CommRing R] (i : Fin τ.rank) (c : R) (n : ℕ) :
+    yOp τ R i c ^ n = yOp τ R i (n * c) := by
+  induction n with
+  | zero => rw [pow_zero, Nat.cast_zero, zero_mul, yOp_zero]
+  | succ n ih => rw [pow_succ, ih, yOp_mul_yOp (downTransport τ), Nat.cast_succ, add_mul, one_mul]
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs2311d
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs2311d
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+
+public theorem xOp_pow_eq (τ : Tag) {R : Type*} [CommRing R] (i : Fin τ.rank) (c : R) (n : ℕ) :
+    xOp τ R i c ^ n = xOp τ R i (n * c) := by
+  induction n with
+  | zero => rw [pow_zero, Nat.cast_zero, zero_mul, xOp_zero]
+  | succ n ih => rw [pow_succ, ih, xOp_mul_xOp (upTransport τ), Nat.cast_succ, add_mul, one_mul]
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs2311d
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs2311d
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+
+public theorem closure_pow_ringChar_adjointGroup (τ : Tag) (K : Type) [Field K] :
+    Subgroup.closure {g : adjointGroup τ K | g ^ ringChar K = 1} = ⊤ := by
+  rw [eq_top_iff]
+  rintro ⟨g, hg⟩ -
+  have key : ∀ (x : ModGL τ K) (hx : x ∈ Subgroup.closure {g : ModGL τ K | ∃ (i : Fin τ.rank) (c : K),
+      (g : Module.End K (RootModule τ K)) = xOp τ K i c ∨
+        (g : Module.End K (RootModule τ K)) = yOp τ K i c}),
+      (⟨x, hx⟩ : adjointGroup τ K) ∈ Subgroup.closure {g : adjointGroup τ K | g ^ ringChar K = 1} := by
+    intro x hx
+    induction hx using Subgroup.closure_induction with
+    | mem x hx =>
+      refine Subgroup.subset_closure ?_
+      show (⟨x, Subgroup.subset_closure hx⟩ : adjointGroup τ K) ^ ringChar K = 1
+      apply Subtype.ext
+      rw [SubgroupClass.coe_pow, OneMemClass.coe_one]
+      apply Units.ext
+      rw [Units.val_pow_eq_pow_val, Units.val_one]
+      obtain ⟨i, c, h | h⟩ := hx
+      · rw [h, xOp_pow_eq, ringChar.Nat.cast_ringChar, zero_mul, xOp_zero]
+      · rw [h, yOp_pow_eq, ringChar.Nat.cast_ringChar, zero_mul, yOp_zero]
+    | one => exact one_mem _
+    | mul x y _ _ ihx ihy => exact mul_mem ihx ihy
+    | inv x _ ih => exact inv_mem ih
+  exact key g hg
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs2311d

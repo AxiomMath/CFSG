@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch4Sec4Hyp
 public import CFSG.Quasithin.Vol2.Ch4Sec4Frattini
 public import CFSG.Quasithin.Vol2.Ch4Sec4Inputs
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Fitting.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -123,12 +125,6 @@ theorem normal_sup_pCore_two {X : Type} [Group X] [Finite X] (hX : Group.IsSolva
 
 variable {G : Type} [Group G]
 
-theorem le_normalizer_map_subtype_of_normal (Y : Subgroup G) (R : Subgroup ↥Y) [R.Normal] :
-    Y ≤ Subgroup.normalizer ((R.map Y.subtype : Subgroup G) : Set G) := by
-  have h := Subgroup.le_normalizer_map (H := R) Y.subtype
-  rw [Subgroup.normalizer_eq_top, ← MonoidHom.range_eq_map, Subgroup.range_subtype] at h
-  exact h
-
 theorem eq_commutator_sup_of_wielandt (hW : WielandtCoprimeProduct) [Finite G]
     {Tp B : Subgroup G} (hTp : IsPGroup 2 ↥Tp) [IsMulCommutative ↥B] (hBodd : Odd (Nat.card B))
     (hBT : (B : Set G) * (Tp : Set G) = (Tp : Set G) * (B : Set G)) :
@@ -138,7 +134,7 @@ theorem eq_commutator_sup_of_wielandt (hW : WielandtCoprimeProduct) [Finite G]
     coe_sup_of_mul_comm hBT
   have hTpX : Tp ≤ Tp ⊔ B := le_sup_left
   have hBX : B ≤ Tp ⊔ B := le_sup_right
-  have hTB : Tp ⊓ B = ⊥ := inf_eq_bot_of_isPGroup_two_of_odd hTp hBodd
+  have hTB : Tp ⊓ B = ⊥ := inf_eq_bot_of_two hTp hBodd
   have hcardTp : Nat.card (Tp.subgroupOf (Tp ⊔ B)) = Nat.card Tp :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hTpX).toEquiv
   have hcardB : Nat.card (B.subgroupOf (Tp ⊔ B)) = Nat.card B :=
@@ -174,7 +170,7 @@ theorem eq_commutator_sup_of_wielandt (hW : WielandtCoprimeProduct) [Finite G]
     rfl
   have hXBQ : Tp ⊔ B ≤ Subgroup.normalizer ((B ⊔ pCoreOf 2 (Tp ⊔ B) : Subgroup G) : Set G) := by
     rw [← hmap]
-    exact le_normalizer_map_subtype_of_normal _ _
+    exact uc22s218_le_normalizer_map_subtype _ _
   have hQX : pCoreOf 2 (Tp ⊔ B) ≤ Tp ⊔ B := pCoreOf_le 2 _
   have hQ2 : IsPGroup 2 ↥(pCoreOf 2 (Tp ⊔ B)) := pCoreOf_isPGroup 2 _
   have hXQ : Tp ⊔ B ≤ Subgroup.normalizer ((pCoreOf 2 (Tp ⊔ B) : Subgroup G) : Set G) :=
@@ -190,7 +186,7 @@ theorem eq_commutator_sup_of_wielandt (hW : WielandtCoprimeProduct) [Finite G]
       rw [he]
       exact Subgroup.mul_mem _ (Subgroup.mem_sup_left (Tp.inv_mem ht)) (Subgroup.mem_sup_right hx)
     have hb1 : b ∈ (Tp ⊔ pCoreOf 2 (Tp ⊔ B)) ⊓ B := ⟨hb', hb⟩
-    rw [inf_eq_bot_of_isPGroup_two_of_odd hTQ2 hBodd] at hb1
+    rw [inf_eq_bot_of_two hTQ2 hBodd] at hb1
     rw [(Subgroup.mem_bot).1 hb1]
     simpa using ht
   have hBQ : B ≤ Subgroup.normalizer ((pCoreOf 2 (Tp ⊔ B) : Subgroup G) : Set G) := hBX.trans hXQ

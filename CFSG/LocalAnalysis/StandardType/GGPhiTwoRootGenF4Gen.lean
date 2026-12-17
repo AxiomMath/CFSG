@@ -43,10 +43,6 @@ private theorem symmetrizedCartan_apply_F4 (i j : Fin Tag.F4.rank) :
     Tag.F4.symmetrizedCartan i j = Tag.F4.symmetrizer i i * Tag.F4.cartan i j := by
   fin_cases i <;> fin_cases j <;> rfl
 
-private theorem symmetrizedCartan_symm_F4 (i j : Fin Tag.F4.rank) :
-    Tag.F4.symmetrizedCartan i j = Tag.F4.symmetrizedCartan j i := by
-  fin_cases i <;> fin_cases j <;> rfl
-
 private theorem iform_single_left_F4 (i : Fin Tag.F4.rank) (y : Fin Tag.F4.rank → ℤ) :
     iform (Pi.single i 1) y =
       Tag.F4.symmetrizer i i * ∑ j, Tag.F4.cartan i j * y j := by
@@ -71,7 +67,7 @@ private theorem iform_comm_F4 (x y : Fin Tag.F4.rank → ℤ) : iform x y = ifor
   simp only [iform]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
-  rw [symmetrizedCartan_symm_F4 j i]
+  rw [LieCore.f4Symm_symm j i]
   ring
 
 private theorem iform_add_left_F4 (x x' y : Fin Tag.F4.rank → ℤ) :

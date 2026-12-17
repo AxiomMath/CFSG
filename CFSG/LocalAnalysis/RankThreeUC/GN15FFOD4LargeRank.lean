@@ -160,19 +160,6 @@ variable {K : Type} [Field K] [Finite K] [CharP K 2]
   [Module.Finite k V] {ρ : Representation k (adjointGroup .D4 K) V} {y : V}
   {χ : adjointGroup .D4 K → k} {J : Finset (Fin Tag.D4.rank)}
 
-private theorem wordProd_smul_D4 (l : List (Fin 4)) (v : Fin Tag.D4.rank → ℤ) :
-    (coxeterSystem .D4).wordProd l • v = l.foldr (reflect .D4) v :=
-  wordProd_smul' (τ := .D4) l v
-
-private theorem ofFn_foldr_reflectG_D4 (l : List (Fin 4)) (v : Fin Tag.D4.rank → ℤ) :
-    List.ofFn (l.foldr (reflect .D4) v) = l.foldr (reflectLG .D4) (List.ofFn v) :=
-  ofFn_foldr_reflectG (τ := .D4) l v
-
-private theorem wordProd_append_D4 (l l' : List (Fin 4)) :
-    (coxeterSystem .D4).wordProd (l ++ l') =
-      (coxeterSystem .D4).wordProd l * (coxeterSystem .D4).wordProd l' :=
-  CoxeterSystem.wordProd_append (cs := coxeterSystem .D4) l l'
-
 private theorem range_mul_eq_map {W : Type*} [AddCommGroup W] [Module k W]
     (f g : Module.End k W) :
     LinearMap.range (f * g) = (LinearMap.range g).map f := by

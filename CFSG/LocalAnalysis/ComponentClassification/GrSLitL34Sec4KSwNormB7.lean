@@ -70,42 +70,42 @@ theorem l34Lemma43TwistedStep_of_narrow
   have hTM := hTsyl.1
   have haT : a ∈ T := hST haS
   have htM := hTM htT
-  have hKt : conjugate K t ≠ K := fun e => htK (mem_normalizer_of_conjugate_eq e)
+  have hKt : conjugate K t ≠ K := fun e => htK (LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq e)
   have hKne : ∀ {v : G}, v ∈ M → v ∉ normalizer (K : Set G) → conjugate K v = conjugate K t :=
-    fun {v} hv hvK => (hr2 v hv).resolve_left fun e => hvK (mem_normalizer_of_conjugate_eq e)
+    fun {v} hv hvK => (hr2 v hv).resolve_left fun e => hvK (LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq e)
   have hsqN : ∀ v ∈ M, v * v ∈ normalizer (K : Set G) := by
     intro v hv
     by_cases hvK : v ∈ normalizer (K : Set G)
     · exact mul_mem hvK hvK
     · rcases hr2 (v * v) (mul_mem hv hv) with h1 | h1
-      · exact mem_normalizer_of_conjugate_eq h1
+      · exact LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq h1
       · exfalso
         apply hvK
-        apply mem_normalizer_of_conjugate_eq
+        apply LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq
         have h3 : conjugate (conjugate K v) v = conjugate K v := by
-          rw [conjugate_conjugate, h1, hKne hv hvK]
+          rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, h1, hKne hv hvK]
         have h4 := congrArg (fun H => conjugate H v⁻¹) h3
-        simpa only [conjugate_conjugate, mul_inv_cancel_right, mul_inv_cancel, conjugate_one]
+        simpa only [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel_right, mul_inv_cancel, LiteratureLocal.conjugate_one']
           using h4
   have hNKt : ∀ y ∈ M, y ∈ normalizer (K : Set G) →
       y ∈ normalizer (conjugate K t : Set G) := by
     intro y hy hyK
-    apply mem_normalizer_of_conjugate_eq
-    rw [conjugate_conjugate]
+    apply LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq
+    rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
     rcases hr2 (t * y) (mul_mem htM hy) with h1 | h1
     · exfalso
       apply htK
       rw [show t = t * y * y⁻¹ by group]
-      exact mul_mem (mem_normalizer_of_conjugate_eq h1) (inv_mem hyK)
+      exact mul_mem (LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq h1) (inv_mem hyK)
     · exact h1
   have hconjN : ∀ {y : G}, y ∈ normalizer (conjugate K t : Set G) →
       t * y * t⁻¹ ∈ normalizer (K : Set G) := by
     intro y hy
     have h1 : conjugate K (t * y) = conjugate K t := by
-      rw [← conjugate_conjugate]
+      rw [← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
       exact conjugate_eq_of_mem_normalizer hy
-    exact mem_normalizer_of_conjugate_eq (by
-      rw [← conjugate_conjugate, h1, conjugate_conjugate, mul_inv_cancel, conjugate_one])
+    exact LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq (by
+      rw [← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, h1, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel, LiteratureLocal.conjugate_one'])
   have htt : t * t ∈ normalizer (K : Set G) := hsqN t htM
   have hidx := HeSN.relIndex_eq_two htM htK htt hr2
   have hM₀n : M ≤ normalizer ((M ⊓ normalizer (K : Set G) : Subgroup G) : Set G) :=
@@ -158,8 +158,8 @@ theorem l34Lemma43TwistedStep_of_narrow
         rw [show t = b⁻¹ * (b * t) by group]
         exact mul_mem (inv_mem hbK) h2)⟩
     · refine Or.inl ⟨?_, hbK⟩
-      apply mem_normalizer_of_conjugate_eq
-      rw [← conjugate_conjugate, hKne (hTM hb) hbK, conjugate_conjugate]
+      apply LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq
+      rw [← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hKne (hTM hb) hbK, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
       exact conjugate_eq_of_mem_normalizer htt
   have hTidx : ¬ 2 ∣ T.index := by
     obtain ⟨P₀, hP₀⟩ := hTG

@@ -70,7 +70,7 @@ theorem GGResHyp.card_automizer_L_of_e7_two
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨V, _, _, ι, φ, h, α, _, _, _, ⟨e, _⟩, _⟩ :=
     e78_e7_actual_module hH (hL.mono_label fun _ h => ⟨rfl, h⟩)
-  exact (Nat.card_congr e.toEquiv).symm.trans card_coxeterE7_group
+  exact (Nat.card_congr e.toEquiv).symm.trans OrthF3.ct_od2_card_coxeterE7
 
 theorem GGResHyp.card_automizer_L_of_e8_two
     {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {x : G}
@@ -81,7 +81,7 @@ theorem GGResHyp.card_automizer_L_of_e8_two
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨V, _, _, ι, φ, h, α, _, _, _, ⟨e, _⟩, _⟩ :=
     e78_e8_actual_module hH (hL.mono_label fun _ h => ⟨rfl, h⟩)
-  exact (Nat.card_congr e.toEquiv).symm.trans card_coxeterE8_group
+  exact (Nat.card_congr e.toEquiv).symm.trans OrthF3.ct_od2_card_coxeterE8
 
 private theorem e78_matrix_of_large_order {Λ : Type} [Fintype Λ] [DecidableEq Λ]
     {M : CoxeterMatrix Λ} (hM : GGIsWeylMatrix M)
@@ -276,7 +276,7 @@ private theorem e78_core_std
     have hmem : φ (Sum.inl i) ∈ ggAutomizer L Bs := by
       rw [hgenL]
       exact Subgroup.subset_closure ⟨i, rfl⟩
-    have hfixφ := ggResI_automizer_fix hxBs hLx (φ (Sum.inl i)) hmem
+    have hfixφ := ggResII_automizer_fix hxBs hLx (φ (Sum.inl i)) hmem
     have hfixlin : ggLin (p := 3) ι (φ (Sum.inl i)) xv = xv := by
       simpa [xv] using
         (ggLin_fix_iff (p := 3) ι (φ (Sum.inl i)) ⟨x, hxBs⟩).mp hfixφ
@@ -354,7 +354,7 @@ private theorem e78_core_std
     have hmem : φ (Sum.inl (e i)) ∈ ggAutomizer L Bs := by
       rw [hgenL]
       exact Subgroup.subset_closure ⟨e i, rfl⟩
-    have hfixφ := ggResI_automizer_fix hxBs hLx (φ (Sum.inl (e i))) hmem
+    have hfixφ := ggResII_automizer_fix hxBs hLx (φ (Sum.inl (e i))) hmem
     simpa [r7, xv] using
       (ggLin_fix_iff (p := 3) ι (φ (Sum.inl (e i))) ⟨x, hxBs⟩).mp hfixφ
   obtain ⟨z, hzclosure, hzneg7, hzx⟩ :=
@@ -387,7 +387,7 @@ private theorem e78_core_std
     exact hH.2.2.2.1 ψ hψind (ggRC_isTransvection_of_lin (p := 3) ι ψ hcond)
   have hTFtop : QTwoLin.TransvectionFree
       ((ggAutomizer ⊤ Bs).map (ggLin (p := 3) ι)) :=
-    ggQ2P3P_transvectionFree (p := 3) ι hH.2.2.2.1
+    ggWAutP_transvectionFree (p := 3) ι hH.2.2.2.1
   have hAle : A ≤ (ggAutomizer ⊤ Bs).map (ggLin (p := 3) ι) := by
     dsimp [A]
     exact Subgroup.map_mono

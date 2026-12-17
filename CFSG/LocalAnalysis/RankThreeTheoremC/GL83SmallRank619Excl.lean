@@ -56,7 +56,7 @@ private theorem excl_exists_abelian (h : Data619 M B H S K z f) :
   have hN := normalizer_le_normalizer_thompsonSubgroup h.core_le
     (fun A hA => by_contra fun hA' => hcon ⟨A, hA, hA'⟩)
   exact h.K_not_le (h.K_le.trans (h.eq_normalizer.le.trans (hN.trans
-    (h.char_le _ (thompsonSubgroup_le' S) (thompsonSubgroup_ne_bot h.S_ne_bot)
+    (h.char_le _ (thompsonSubgroup_le S) (thompsonSubgroup_ne_bot h.S_ne_bot)
       (thompsonSubgroup_characteristic S)))))
 
 private theorem excl_le_normalizer (h : Data619 M B H S K z f) :
@@ -121,7 +121,7 @@ theorem Data619.false_of_inf_le (h : Data619 M B H S K z f) (hV : K ⊓ S ≤ pC
     False := by
   obtain ⟨Φ, hΦ⟩ := h.exists_phi
   obtain ⟨A, hA, hAO⟩ := excl_exists_abelian h
-  obtain ⟨a, haA, hao⟩ := IsConcreteLE.not_le_iff_exists.1 hAO
+  obtain ⟨a, haA, hao⟩ := not_le_iff_exists_mem_notMem.1 hAO
   have haS : a ∈ S := hA.1 haA
   have hVelem := isElemAbelian_omegaCenter (pCoreOf 2 H)
   have haN := excl_le_normalizer h (h.maxInv.1.1 haS)

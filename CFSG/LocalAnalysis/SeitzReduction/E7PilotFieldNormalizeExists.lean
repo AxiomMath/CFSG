@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.E7PilotAlignFieldFamily
 public import CFSG.LocalAnalysis.SeitzReduction.E7PilotNeighbourCentralizer
 public import CFSG.LocalAnalysis.SeitzReduction.E8PilotFieldNormalizeE7
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -59,7 +60,7 @@ theorem eqLocus_leviEntrywiseEquiv_high (hq : 4 ≤ Nat.card (fixSubfield σ)) :
       have h1 := congrArg (fun z : E7Neighbour.high.levi K => ((z : adjointGroup .E7 K) :
         ModGL .E7 K)) hd'
       simp only [coe_leviEntrywiseEquiv] at h1
-      rw [← CFSG.RankThree.Chevalley.units_map_entrywiseHom_eq_baseChangeGL_self] at h1
+      rw [← HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL] at h1
       exact h1
     rw [E8Pilot.eqLocus_entrywiseAdjointAut_E7 ι
       (F4Pilot.apply_eq_iff_mem_range_fixSubfield_subtype σ)] at hfixC
@@ -112,7 +113,7 @@ theorem NormalizationProperty.of_mulEquiv {A B A' B' : Type} [Group A] [Group B]
     set ε' : A' →* B' := αB.toMonoidHom.comp (ε.comp αA.symm.toMonoidHom) with hε'
     have hε'inj : Function.Injective ε' := αB.injective.comp (hε.comp αA.symm.injective)
     have hε'r : ε'.range = perfectCore (fixedSubgroup (MulAut.congr αB β)) := by
-      rw [CFSG.ComponentClassification.ExcSelector.fixedSubgroup_congr,
+      rw [ComponentClassification.CatFC.fixedSubgroup_congr_eq,
         ← CFSG.Quasithin.map_perfectCore, ← hεr, hε', MonoidHom.range_comp, MonoidHom.range_comp,
         MonoidHom.range_eq_top.2 αA.symm.surjective, ← MonoidHom.range_eq_map]
     exact h' _ hβ' ε' hε'inj hε'r
@@ -166,7 +167,7 @@ theorem exists_mulEquiv_leviInclusion_high_eq_of_normalization
   set ε' := ψ.symm.toMonoidHom.comp ε with hε'
   have hε'inj : Function.Injective ε' := ψ.symm.injective.comp hε
   have hε'r : ε'.range = perfectCore (fixedSubgroup β) := by
-    rw [hβdef, CFSG.ComponentClassification.ExcSelector.fixedSubgroup_congr,
+    rw [hβdef, ComponentClassification.CatFC.fixedSubgroup_congr_eq,
       ← CFSG.Quasithin.map_perfectCore, hε', MonoidHom.range_comp, hεr]
     rfl
   obtain ⟨ψ₂, hψ₂⟩ := hnorm β hβ ε' hε'inj hε'r
@@ -233,7 +234,7 @@ theorem nonempty_fieldNeighbourIso (hnorm : NormalizationProperty (leviInclusion
   have hεr : ε.range = perfectCore (MonoidHom.eqLocus
       ((neighbourCore e N).normalizerMonoidHom ⟨t, hN⟩).toMonoidHom (MonoidHom.id _)) := by
     apply map_injective (neighbourCore e N).subtype_injective
-    rw [CFSG.Quasithin.map_perfectCore, F4Pilot.map_eqLocus_normalizerMonoidHom hN, hfix,
+    rw [CFSG.Quasithin.map_perfectCore, map_eqLocus_normalizerMonoidHom_eq hN, hfix,
       hεrange]
   obtain ⟨ψ', hψ'⟩ := exists_mulEquiv_leviInclusion_high_eq_of_normalization hnorm
     ((highLeviConjEquiv K N).trans ψ₀) hθθ ε hεinj hεr

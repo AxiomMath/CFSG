@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGQ2PrimeNamed
 import CFSG.LocalAnalysis.StandardType.GGQ2PrimeF14Lin
 import CFSG.HardMathSupport.Foote.ModuleExclusions.PSUAlg
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TwelveLeU42O8U42
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -11,8 +12,7 @@ namespace CFSG.GGQ2Prime
 
 open Subgroup CFSG.Open CFSG.Models
 open CFSG.ComponentClassification.OuterAutomorphisms (inner Outer equivalence inner_map_congr)
-open CFSG.StandardType.PRankBounds (charP_two_of_card_four scalars_statedSU_five_eq_bot
-  card_outer_psu5 false_of_suFive_outer)
+open CFSG.StandardType.PRankBounds (charP_two_of_card_four card_outer_psu5 false_of_suFive_outer)
 
 theorem pow_fifteen_eq_one_of_commute_su5 {K : Type} [Field K] [Finite K]
     (hK : Nat.card K = (2 ^ 1) ^ 2) {t y : StatedSU 5 (2 ^ 1) K} (h5 : t ^ 5 = 1) (ht : t ≠ 1)
@@ -21,7 +21,7 @@ theorem pow_fifteen_eq_one_of_commute_su5 {K : Type} [Field K] [Finite K]
   set φ : StatedSU 5 (2 ^ 1) K →* Matrix (Fin 5) (Fin 5) K :=
     (Units.coeHom (Matrix (Fin 5) (Fin 5) K)).comp (StatedSU 5 (2 ^ 1) K).subtype
   have hφinj : Function.Injective φ := fun a b h => Subtype.ext (Units.ext h)
-  obtain ⟨hu, -⟩ := CFSG.HardMathSupport.Foote.ModuleExclusions.unitary_of_mem_statedSU
+  obtain ⟨hu, -⟩ := RankThree.PartTwo.Sec13.KF135Proof.FamOdd.unitary_det_of_mem_statedSU
     (frobenius K 2) (fun x => by rw [frobenius_def, pow_one]) t.2
   apply hφinj
   rw [map_pow, map_one]
@@ -40,8 +40,8 @@ theorem pow_three_eq_one_of_forall_commute {G : Type} [Group G] {X Xk : Subgroup
   have hcX := CFSG.Open.StatedAPI.card_of_statedClassicalModel_psu_five_two hX
   have hcXk := CFSG.Open.StatedAPI.card_of_statedClassicalModel_psu_four_two hXk
   have : Finite Xk := Nat.finite_of_card_ne_zero (by rw [hcXk]; norm_num)
-  have : IsSimpleGroup Xk := CFSG.Open.StatedAPI.isSimpleGroup_of_statedClassicalModel hXk
-  have hZ : center Xk = ⊥ := center_eq_bot_of_noncomm
+  have : IsSimpleGroup Xk := OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple hXk
+  have hZ : center Xk = ⊥ := center_eq_bot_of_nonabelian
     (exists_noncomm_of_simple Nat.prime_two (by rw [hcXk]; norm_num) (by rw [hcXk]; norm_num))
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   obtain ⟨t, ht⟩ := exists_prime_orderOf_dvd_card' (G := Xk) 5 (by rw [hcXk]; norm_num)
@@ -55,7 +55,7 @@ theorem pow_three_eq_one_of_forall_commute {G : Type} [Group G] {X Xk : Subgroup
   have h15 : y ^ 15 = 1 := by
     obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := hX
     let j : X ≃* StatedSU 5 (2 ^ 1) K := e.trans
-      ((QuotientGroup.quotientMulEquivOfEq (scalars_statedSU_five_eq_bot hK)).trans
+      ((QuotientGroup.quotientMulEquivOfEq (LocalAnalysis.EvenBN.UnitaryFiveTwo.statedScalars_subgroupOf_eq_bot hK)).trans
         QuotientGroup.quotientBot)
     have hj5 : j (Subgroup.inclusion hle t) ^ 5 = 1 := by
       rw [← map_pow, ← map_pow, ht5, map_one, map_one]
@@ -111,7 +111,7 @@ theorem false_of_outer_fix_u42 {G : Type} [Group G] {X Xk : Subgroup G}
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : CharP K 2 := charP_two_of_card_four hK
   set j : X ≃* StatedSU 5 (2 ^ 1) K := e.trans
-    ((QuotientGroup.quotientMulEquivOfEq (scalars_statedSU_five_eq_bot hK)).trans
+    ((QuotientGroup.quotientMulEquivOfEq (LocalAnalysis.EvenBN.UnitaryFiveTwo.statedScalars_subgroupOf_eq_bot hK)).trans
       QuotientGroup.quotientBot)
   have hOutS : Nat.card (Outer (StatedSU 5 (2 ^ 1) K)) = 2 :=
     (Nat.card_congr (equivalence j).toEquiv).symm.trans hOutX

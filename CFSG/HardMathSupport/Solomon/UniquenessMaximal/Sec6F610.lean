@@ -53,7 +53,7 @@ theorem lemma610 (hcov : CoverStmt) (iL3 : InputL3U3Facts) (i183 : Input18_3_4)
     · exact h
     · exact absurd h (not_isLTwoOddPow_slThreeFour hSL)
   have hxC : B ≤ Subgroup.centralizer ({x} : Set G) := fun c hc => by
-    rw [Subgroup.mem_centralizer_singleton_iff]; exact ea_comm e.Bel hc hxB
+    rw [Subgroup.mem_centralizer_singleton_iff]; exact LocalAnalysis.RankThreeUC.S15.tiPair_comm e.Bel hc hxB
   have hB81 : Nat.card B = 81 := e.Bc
   have h20 := h2320 G _ K B hcomp (Or.inr hSL) hxC e.Bel hBN
   obtain ⟨hInn, hrel⟩ : (∀ b ∈ B, ∃ k ∈ K, ∀ y ∈ K,

@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.K1.SporadicMathieu
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatLat
 public import CFSG.Quasithin.Background.HSporLatInputs
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Certificates.Kernel.LocalQTBaseSProved
+import Certificates.Kernel.LocalQT.Base.C4075
 
 set_option maxRecDepth 100000
 
@@ -50,14 +52,6 @@ theorem good_tabF {x : G} {t : List ℕ} (hx : (tab 12 x).toArray = t.toArray)
 
 @[irreducible] noncomputable def E (j : ℕ) : G := (slpElts m12a m12b m12Prog).getD j 1
 
-theorem slp_size : ∀ (l : List (ℕ × ℕ)) (T : Array (Array ℕ)),
-    (l.foldl slpStepA T).size = T.size + l.length
-  | [], T => rfl
-  | p :: l, T => by
-    rw [List.foldl_cons, slp_size l, List.length_cons]
-    simp only [slpStepA, Array.size_push]
-    omega
-
 theorem m12_ta : (tab 12 m12a).toArray = m12ta.toArray := by rw [m12_tab_a]
 
 theorem m12_tb : (tab 12 m12b).toArray = m12tb.toArray := by rw [m12_tab_b]
@@ -70,9 +64,9 @@ theorem tab_node {j : ℕ} (hj : j < m12Prog.length + 2) :
     (by
       intro i hi
       have hi' : i < 2 := by simpa using hi
-      interval_cases i <;> simp) (by simpa using m12_valid)
+      interval_cases i <;> simp) (by simpa using LQT.C4075.v12)
   have hs : j < (m12Prog.foldl slpStepA #[(tab 12 m12a).toArray, (tab 12 m12b).toArray]).size := by
-    rw [slp_size]
+    rw [KC.LQT.BS.Pf.foldl_slpStepA_size]
     simpa [Nat.add_comm] using hj
   have e := hinv.2 j hs
   have e2 : m12Prog.foldl slpStepA #[(tab 12 m12a).toArray, (tab 12 m12b).toArray] = m12SLP := by
@@ -141,7 +135,7 @@ theorem m12_sGens : genTabs 12 m12Sg = m12STabs ∧
     rw [m12_ta, m12_tb]
     exact m12_cert
   have := sGens_of_baseCertS (n := 12) (List.range 12) (fun b hb => List.mem_range.mp hb)
-    base_of_faithful m12a m12b m12Prog m12_valid m12Qp 153 204 208 206 210 m12Enum.1
+    base_of_faithful m12a m12b m12Prog LQT.C4075.v12 m12Qp 153 204 208 206 210 m12Enum.1
     m12Enum.2.1 m12Enum.2.2 6 hc
   refine ⟨?_, this.2⟩
   rw [m12Sg, this.1, m12_ta, m12_tb]

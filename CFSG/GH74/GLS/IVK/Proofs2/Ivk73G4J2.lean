@@ -6,6 +6,8 @@ public import CFSG.RankThree.PartOne.KS.J2
 public import Certificates.Certificate5157
 public import Certificates.Certificate5150
 public import CFSG.GH74.Generic.S45.LEvSporJ2Spec
+import Certificates.Kernel.GH74.J2Norm
+import Certificates.Kernel.Sporadic.OddCore.PerfWit5148
 
 public section
 
@@ -62,11 +64,6 @@ theorem card_centCountOuter {Q : CFSG.Certificates.RawSchreierDatum n} (hn : n <
 
 end Counts
 
-theorem j2_levelTables :
-    levelTables j2Chain = Certificates.IvkCent.j2ChainTbls :=
-  CFSG.ComponentClassification.J2Cover.levelTables_eq j2ChainArrays
-    (CFSG.Certificates.chainCheckFacts PairJ2.chain_check.1)
-
 theorem j2_cent_Kb :
     (∀ x ∈ j2R, (∀ a ∈ Subgroup.closure (tp 315 '' {x | x ∈ j2KbGens.toArray}), x * a = a * x) →
         x ∈ j2P) ∧
@@ -108,7 +105,7 @@ theorem j2_cent_Kb :
     have hc0 : Nat.card {y : j2Chain.originalSubgroup //
         y * tp 315 j2OuterTbl * tp 315 j2KbA = tp 315 j2KbA * (y * tp 315 j2OuterTbl) ∧
           y * tp 315 j2OuterTbl * tp 315 j2KbB = tp 315 j2KbB * (y * tp 315 j2OuterTbl)} = 0 := by
-      rw [card_centCountOuter hn j2Chain_valid.1 hA hB hrepU, j2_levelTables]
+      rw [card_centCountOuter hn j2Chain_valid.1 hA hB hrepU, CertificateChecks.KernelGH74.J2Norm.levelTables_j2]
       exact h2
     have hempty : IsEmpty {y : j2Chain.originalSubgroup //
         y * tp 315 j2OuterTbl * tp 315 j2KbA = tp 315 j2KbA * (y * tp 315 j2OuterTbl) ∧
@@ -125,7 +122,7 @@ theorem j2_cent_Kb :
       exact hxc _ hbM
   · have hc1 : Nat.card {y : j2Chain.originalSubgroup //
         y * tp 315 j2KbA = tp 315 j2KbA * y ∧ y * tp 315 j2KbB = tp 315 j2KbB * y} = 12 := by
-      rw [card_centCount hn j2Chain_valid.1 hA hB, j2_levelTables]
+      rw [card_centCount hn j2Chain_valid.1 hA hB, CertificateChecks.KernelGH74.J2Norm.levelTables_j2]
       exact h1
     rw [← hc1]
     refine Nat.card_congr
@@ -163,7 +160,7 @@ theorem j2_model :
     have hCA : j2C j2Row2A = centralizerIn j2P (tp 315 j2Row2A.rep) := hrA.2.2.2.1
     have hperf : ⁅centralizerIn j2P (tp 315 j2Row2A.rep), centralizerIn j2P (tp 315 j2Row2A.rep)⁆ =
         centralizerIn j2P (tp 315 j2Row2A.rep) := by
-      have hw := perfWit_of_all perfWit_j2_2A j2Row2A j2Row2A_mem j2Row2A_centOrder
+      have hw := perfWit_of_all CertificateChecks.KernelSpor.PerfWit5148.j2 j2Row2A j2Row2A_mem j2Row2A_centOrder
       rw [← hCA]
       exact (perfWitOK_spec (by norm_num) hw).1
     have hperf' := GHInv.commutator_centralizerIn_conj hg hperf

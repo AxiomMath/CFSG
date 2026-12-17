@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3T7P25X03
 public import CFSG.ClassicalInvolution.Asc77.AscC5O1C
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -365,7 +366,7 @@ theorem mem_S_triv [IsSimpleGroup G] (hM5 : Om5Centerless)
       exact (S : Subgroup G).mul_mem ((S : Subgroup G).mul_mem
         ((S : Subgroup G).mul_mem hwS hrS) ((S : Subgroup G).inv_mem hwS))
         ((S : Subgroup G).inv_mem hrS)
-    have h3 := eq_one_of_isPGroup_of_odd S.isPGroup hO h2 h1
+    have h3 := eq_one_of_pgroup_of_odd S.isPGroup hO h2 h1
     rw [commutatorElement_eq_one_iff_mul_comm] at h3
     exact Subgroup.mem_centralizer_singleton_iff.mpr h3.symm
   have hle : R ⊔ R' ≤ Subgroup.centralizer ({w} : Set G) :=
@@ -574,7 +575,7 @@ theorem mem_A_of_mem_cOne (C : Ctx Ω K K' W S R R' z t u₁ u₂ a) {s : G}
       exact (S : Subgroup G).mul_mem ((S : Subgroup G).mul_mem
         ((S : Subgroup G).mul_mem hsS hrS) ((S : Subgroup G).inv_mem hsS))
         ((S : Subgroup G).inv_mem hrS)
-    have h3 := eq_one_of_isPGroup_of_odd S.isPGroup (odd_card_oddCoreIn J) h2 h1
+    have h3 := eq_one_of_pgroup_of_odd S.isPGroup (odd_card_oddCoreIn J) h2 h1
     rw [commutatorElement_eq_one_iff_mul_comm] at h3
     exact Subgroup.mem_centralizer_singleton_iff.mpr h3.symm
   have hle : R ⊔ R' ≤ Subgroup.centralizer ({s} : Set G) :=
@@ -750,7 +751,7 @@ theorem conj_a_mem [IsSimpleGroup G] (C : Ctx Ω K K' W S R R' z t u₁ u₂ a) 
   · exfalso
     have hp : IsPGroup 2 (Subgroup.zpowers (c * a * c⁻¹)) := isPGroup_zpowers_of_sq_eq_one hinv
     have h1 : c * a * c⁻¹ ∈ oddCoreIn (cOne z K K') := by rw [hob, h, mul_one]; exact ho
-    have h2 := eq_one_of_isPGroup_of_odd hp (odd_card_oddCoreIn _) (Subgroup.mem_zpowers _) h1
+    have h2 := eq_one_of_pgroup_of_odd hp (odd_card_oddCoreIn _) (Subgroup.mem_zpowers _) h1
     apply C.ha1
     calc a = c⁻¹ * (c * a * c⁻¹) * c := by group
       _ = 1 := by rw [h2]; group

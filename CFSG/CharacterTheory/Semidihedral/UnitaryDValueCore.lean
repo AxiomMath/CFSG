@@ -4,6 +4,7 @@ public import CFSG.CharacterTheory.Semidihedral.UnitaryDValueCases
 public import CFSG.CharacterTheory.Semidihedral.UnitaryDValueColumns
 public import CFSG.CharacterTheory.Semidihedral.UnitaryDValueThreeAdicAuxClasses
 public import CFSG.CharacterTheory.Semidihedral.UnitaryDValueThreeAdicCentralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -21,10 +22,10 @@ theorem not_exceptional (hpair : D.PrincipalPair) (hgw : D.GWStep) (E : D.Except
   refine D.false_of_exceptional_columns hpair E.h E.three_le_h rfl D.QT (D.primaryPart 3)
     D.P_le_QT E.card_QT_eq E.card_P_eq D.tThree D.tThree_mem_QT D.tThree_not_mem_P3 ?_ ?_ ?_ ?_
   · intro v hv hvP
-    rw [centralizer_zpowers_eq]
+    rw [centralizer_zpowers_om]
     exact E.odd_card_centralizer hgw hv hvP
   · intro v hv hvP
-    rw [centralizer_zpowers_eq]
+    rw [centralizer_zpowers_om]
     exact hsyl v hv hvP
   · intro v hv hvP
     exact E.hasNormalPComplement_centralizer hgw hv hvP

@@ -91,12 +91,6 @@ theorem isPGroup_Q (c : Chain15358 cx N₁ N₂ g s y t₁) :
     IsPGroup 2 ↥(M ⊓ Subgroup.centralizer (VZ T M : Set G)) :=
   (cx.hF.sylow_H.2.1 : IsPGroup 2 T).to_le (Q_le_T c)
 
-omit B [Finite G] in
-theorem le_normalizer_Q {V : Subgroup G} (hMN : M ≤ Subgroup.normalizer (V : Set G)) :
-    M ≤ Subgroup.normalizer ((M ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) : Set G) :=
-  fun _ hx => Subgroup.inf_normalizer_le_normalizer_inf
-    ⟨Subgroup.le_normalizer hx, B2F.normalizer_le_normalizer_centralizer _ (hMN hx)⟩
-
 include B in
 theorem exists_sylow_three (c : Chain15358 cx N₁ N₂ g s y t₁) :
     ∃ R : Subgroup G, R ≤ M ⊓ Subgroup.centralizer (V₁ : Set G) ∧ IsPGroup 3 R ∧

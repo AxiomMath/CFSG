@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecK2Tg
 public import CFSG.Quasithin.Vol2.Ch11SecAKC7
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -17,8 +18,8 @@ theorem lineTorusFacts_G2 {K : Type} [Field K] [Finite K] {n : ℕ} (hn : 2 ≤ 
     {S : Subgroup (MulAut W)} (hS : QuasithinUnique.IsSylowTwoOf S H) {U₂ : Subgroup W}
     (hU₂ : IsFlagW H S Z (2 ^ n) 2 U₂) : LineTorusFacts H S Z U₂ (2 ^ n) := by
   have : CharP K 2 := KGNat.charP_two_of_card (by omega) hK
-  have h4 := four_le_card hn hK
-  obtain ⟨c₀, hc0, hc1⟩ := exists_ne_zero_ne_one_of_card hn hK
+  have h4 := CFSG.four_le_card hn hK
+  obtain ⟨c₀, hc0, hc1⟩ := LocalAnalysis.UniquenessCase.PartTwo.s16h_exists_ne_zero_ne_one hn hK
   obtain ⟨f, hf⟩ := exists_isCoord (lmG K) hR
   obtain ⟨g, hg⟩ := exists_sylow_eq_conj_U0 hK (by omega) hf hc0 hc1 hS
   have hU := eq_U2_of_isFlagWG hW2 hf hc0 hc1 hg (by rw [hK]; exact hU₂)

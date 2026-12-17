@@ -15,14 +15,10 @@ set_option linter.unusedSectionVars false
 section Transport
 
 
-theorem baseChangeGL_mem_adjointGroup_of_E7 {K K' : Type} [Field K] [Field K'] (ε : K →+* K')
-    (g : adjointGroup .E7 K) : baseChangeGL ε (g : ModGL .E7 K) ∈ adjointGroup .E7 K' :=
-  map_baseChangeGL_adjointGroup_le ε ⟨g, g.2, rfl⟩
-
 @[expose] noncomputable def adjointGroupE7OfRingEquiv {K K' : Type} [Field K] [Field K']
     (ε : K ≃+* K') : adjointGroup .E7 K ≃* adjointGroup .E7 K' where
-  toFun g := ⟨baseChangeGL (ε : K →+* K') g, baseChangeGL_mem_adjointGroup_of_E7 _ g⟩
-  invFun g := ⟨baseChangeGL (ε.symm : K' →+* K) g, baseChangeGL_mem_adjointGroup_of_E7 _ g⟩
+  toFun g := ⟨baseChangeGL (ε : K →+* K') g, E8Pilot.baseChangeGL_mem_adjointGroup_E7 _ g⟩
+  invFun g := ⟨baseChangeGL (ε.symm : K' →+* K) g, E8Pilot.baseChangeGL_mem_adjointGroup_E7 _ g⟩
   left_inv g := by
     apply Subtype.ext
     change baseChangeGL (ε.symm : K' →+* K) (baseChangeGL (ε : K →+* K') (g : ModGL .E7 K)) = g
@@ -85,7 +81,7 @@ theorem exists_e7Work {G : Type} [Group G] [Finite G] {L : Subgroup G} (hset : S
   let e : L ≃* adjointGroup .E7 (fixSubfield σ) :=
     (e₀.trans (CFSG.RankThree.Chevalley.adjointQuotientEquiv .E7 K)).trans
       (adjointGroupE7OfRingEquiv (FiniteField.ringEquivOfCardEq hc))
-  obtain ⟨t, htC, ht⟩ := F4Pilot.exists_orderOf_eq_two_mem_centralizer hset.standardSetting
+  obtain ⟨t, htC, ht⟩ := OmegaEight.Stage1.exists_involution_mem_centralizer hset.standardSetting
   exact ⟨K₂, inferInstance, inferInstance, inferInstance, σ, ⟨hK₂, hσ, hσc⟩, e, t,
     ⟨hset, hf, hk, ht, htC⟩⟩
 

@@ -101,10 +101,12 @@ theorem mPSL4_congr (a b : ℕ) (ha : 1 ≤ a) (hb : 1 ≤ b) (h : a ≡ b [MOD 
   unfold mPSL4
   exact (h.pow 6).mul ((p2 2).mul ((p2 3).mul (p2 4)))
 
+set_option maxRecDepth 100000 in
 theorem res_PSL4_k1 : ∀ r < 2048, r % 2 = 1 → (r % 8 = 3 ∨ r % 8 = 7) →
     ¬ (2 ^ 9 ∣ mPSL4 r ∧ ¬ 2 ^ 10 ∣ mPSL4 r) := by
   decide +kernel
 
+set_option maxRecDepth 100000 in
 theorem res_PSL4_k2 : ∀ r < 2048, r % 8 = 5 →
     ¬ (2 ^ 10 ∣ mPSL4 r ∧ ¬ 2 ^ 11 ∣ mPSL4 r) := by
   decide +kernel
@@ -155,10 +157,12 @@ theorem mPSU4_congr (a b : ℕ) (ha : 1 ≤ a) (hb : 1 ≤ b) (h : a ≡ b [MOD 
   unfold mPSU4
   exact (h.pow 6).mul ((p2 2).mul ((p3 3).mul (p2 4)))
 
+set_option maxRecDepth 100000 in
 theorem res_PSU4_k1 : ∀ r < 2048, r % 2 = 1 → (r % 8 = 1 ∨ r % 8 = 5) →
     ¬ (2 ^ 9 ∣ mPSU4 r ∧ ¬ 2 ^ 10 ∣ mPSU4 r) := by
   decide +kernel
 
+set_option maxRecDepth 100000 in
 theorem res_PSU4_k2 : ∀ r < 2048, r % 8 = 3 →
     ¬ (2 ^ 10 ∣ mPSU4 r ∧ ¬ 2 ^ 11 ∣ mPSU4 r) := by
   decide +kernel
@@ -205,6 +209,7 @@ theorem mPSL5_congr (a b : ℕ) (ha : 1 ≤ a) (hb : 1 ≤ b) (h : a ≡ b [MOD 
   unfold mPSL5
   exact (h.pow 10).mul ((p2 2).mul ((p2 3).mul ((p2 4).mul (p2 5))))
 
+set_option maxRecDepth 100000 in
 theorem res_PSL5 : ∀ r < 2048, r % 4 = 3 → ¬ (2 ^ 8 ∣ mPSL5 r ∧ ¬ 2 ^ 9 ∣ mPSL5 r) := by
   decide +kernel
 
@@ -247,6 +252,7 @@ theorem mPSU5_congr (a b : ℕ) (ha : 1 ≤ a) (hb : 1 ≤ b) (h : a ≡ b [MOD 
   unfold mPSU5
   exact (h.pow 10).mul ((p2 2).mul ((p3 3).mul ((p2 4).mul (p3 5))))
 
+set_option maxRecDepth 100000 in
 theorem res_PSU5 : ∀ r < 2048, r % 4 = 1 → ¬ (2 ^ 8 ∣ mPSU5 r ∧ ¬ 2 ^ 9 ∣ mPSU5 r) := by
   decide +kernel
 
@@ -278,6 +284,7 @@ theorem mRee_congr (a b : ℕ) (ha : 1 ≤ a) (hb : 1 ≤ b) (h : a ≡ b [MOD 2
   unfold mRee
   exact (h.pow 3).mul (((h.pow 3).add_right 1).mul (modEq_pred ha hb h))
 
+set_option maxRecDepth 100000 in
 theorem res_Ree : ∀ r < 2048, r % 8 = 3 → ¬ (2 ^ 8 ∣ mRee r ∧ ¬ 2 ^ 9 ∣ mRee r) := by
   decide +kernel
 

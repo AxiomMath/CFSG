@@ -97,7 +97,7 @@ theorem exists_conj_of_inv_mul_mem {O : Subgroup G} (hO : Odd (Nat.card O)) {x x
   obtain ⟨k, hkH, hconj⟩ := hS.exists_mem_conj hS'
   have h1 : k⁻¹ * x' * k ∈ zpowers x := (hconj x').1 (mem_zpowers x')
   have h2 : k⁻¹ * x' * k = x := by
-    rcases mem_zpowers_two hxo h1 with h0 | h0
+    rcases eq_one_or_eq_of_mem_zpowers_two hxo h1 with h0 | h0
     · exfalso
       apply hx'1
       have : x' = k * 1 * k⁻¹ := by rw [← h0]; group
@@ -126,9 +126,9 @@ theorem exists_centralizer_lift {J : Subgroup G} {x : G} (hxJ : x ∈ normalizer
     apply hx1
     calc x = j⁻¹ * (j * x * j⁻¹) * j := by group
       _ = 1 := by rw [h1]; group
-  obtain ⟨o, ho, hoeq⟩ := exists_conj_of_inv_mul_mem (TwoThin.card_pPrimeCoreOf_odd J) hx2 hx1 hx'2
+  obtain ⟨o, ho, hoeq⟩ := exists_conj_of_inv_mul_mem (Stage2.Signalizer.L52Two.odd_card_O J) hx2 hx1 hx'2
     hx'1 hn h
-  have hoJ : o ∈ J := TwoThin.pPrimeCoreOf_le J ho
+  have hoJ : o ∈ J := Stage2.Bender.Thm2.L128.pPrimeCoreOf_le J ho
   refine ⟨o⁻¹ * j, J.mul_mem (J.inv_mem hoJ) hj, ?_, ?_⟩
   · calc x * (o⁻¹ * j) = o⁻¹ * (o * x * o⁻¹) * j := by group
       _ = o⁻¹ * (j * x * j⁻¹) * j := by rw [← hoeq]

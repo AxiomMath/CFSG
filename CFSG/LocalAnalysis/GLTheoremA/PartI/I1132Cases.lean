@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.GLTheoremA.PartI.I1132Ehat
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.I1132Inner
 public import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.I_11_3_MinT
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.I113TCent
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -27,12 +31,6 @@ structure QSetting (B M : Subgroup Q) (c : Q) : Prop where
 section Cases
 
 variable {B M : Subgroup Q} {c : Q}
-
-omit [Finite Q] in
-theorem centralizer_le_normalizer_of_le {T : Subgroup Q} (hTM : T ≤ M) :
-    Subgroup.centralizer (M : Set Q) ≤ Subgroup.normalizer (T : Set Q) :=
-  (Subgroup.centralizer_le (s := (T : Set Q)) (t := (M : Set Q)) hTM).trans
-    (Subgroup.centralizer_le_normalizer _)
 
 theorem exists_two_of_central (h2M : 2 ∣ Nat.card M) {S : Subgroup Q}
     (hS : S ≤ Subgroup.centralizer (M : Set Q)) :
@@ -162,7 +160,7 @@ theorem exists_good_T (S : QSetting B M c)
             calc y * m = (y * m * y⁻¹) * y := by group
               _ = m * y := by rw [this])).2.2.1.trans hBR
         · intro e he
-          exact t113_mem_normalizer_of_commute fun j hj =>
+          exact mem_normalizer_of_commutes fun j hj =>
             Subgroup.mem_centralizer_iff.1 (hRC hj) e (hspec.1 he)
       ·
         push Not at hR
@@ -194,7 +192,7 @@ theorem exists_good_T (S : QSetting B M c)
                 exact h2
               exact mul_inv_eq_iff_eq_mul.1 h3
             have hHN : t113H B M ≤ Subgroup.normalizer (T' : Set (MulAut ↥M)) := by
-              apply mt113_le_normalizer
+              apply le_normalizer_of_forall_conj
               rintro _ ⟨a', rfl⟩ x hx
               obtain ⟨n, hn, rfl⟩ := hx
               have hn' : (n : Q) ∈ T := hn
@@ -235,7 +233,7 @@ theorem exists_good_T (S : QSetting B M c)
             rw [this]
             exact hy
           have ho4 : orderOf ((g * t)⁻¹ * y * (g * t)) = 3 := by
-            rw [t113_orderOf_conj, ho]
+            rw [orderOf_conj_inv, ho]
           have hH9 := S.hH9 (t113H B M) Tr.H_elem
           have hGood := Triple3.goodData_of_M4 Tr hy ho hnc hw hw3 hwy hwn (Tr.comp_conj (g * t)) hcomm
             hB0M4 hy4 ho4 (noncentral_conj (g * t) hnc) (by

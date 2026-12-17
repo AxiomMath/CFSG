@@ -10,6 +10,8 @@ public import CFSG.LocalAnalysis.StandardType.GGA8NbrOmTwoSub
 public import CFSG.LocalAnalysis.StandardType.GGA8NbrOmSiegel
 public import CFSG.LocalAnalysis.StandardType.GGA8NbrOmZblock
 public import CFSG.LocalAnalysis.StandardType.GGNbrBalance
+import CFSG.Mathlib.Logic.Equiv.Defs
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.Permutation
 
 public section
 
@@ -24,10 +26,6 @@ private def om8_etaSign : Fin 3 → (ZMod 7)ˣ := ![1, 1, -1]
 
 private theorem om8_etaSign_mem (i : Fin 3) : om8_etaSign i ∈ CoordSp.signs 7 := by
   fin_cases i <;> simp [om8_etaSign, CoordSp.mem_signs]
-
-private theorem om8_symm_zero (σ : Equiv.Perm (Fin 4)) (hσ : σ 0 = 0) : σ.symm 0 = 0 := by
-  have h := congrArg σ.symm hσ
-  simpa using h.symm
 
 private def om8_perm4Fun (π : Equiv.Perm (Fin 3)) : Fin 4 → Fin 4 :=
   Fin.cases 0 (fun i => (π.symm i).succ)
@@ -85,14 +83,6 @@ private theorem om8_perm4_symm_succ (π : Equiv.Perm (Fin 3)) (i : Fin 3) :
     (om8_perm4 π).symm i.succ = (π i).succ := by
   exact (Equiv.symm_apply_eq (om8_perm4 π)).mpr (by
     rw [om8_perm4_succ, Equiv.symm_apply_apply])
-
-private theorem om8_vecMul_a8PermMat (σ : Equiv.Perm (Fin 4)) (v : Fin 4 → ZMod 7) (j : Fin 4) :
-    vecMul v (a8PermMat σ) j = v (σ.symm j) := by
-  have h : a8PermMat σ = σ.permMatrix (ZMod 7) := by
-    ext i j
-    simp [a8PermMat, Equiv.Perm.permMatrix, eq_comm]
-  rw [h, Matrix.vecMul_permMatrix]
-  rfl
 
 private theorem om8_vecMul_perm4 (π : Equiv.Perm (Fin 3)) (s : Fin 3 → ZMod 7) (k : ℕ) :
     vecMul (Fin.cons (k : ZMod 7) s : Fin 4 → ZMod 7) (a8PermMat (om8_perm4 π)) =
@@ -193,58 +183,6 @@ private theorem om8_vecMul_signThree (v : Fin 4 → ZMod 7) :
           Fin 4 → ZMod 7) 3)
     rw [show (3 : Fin 4) = (2 : Fin 3).succ from rfl, Fin.cons_succ]
     simp [a8SignThree, om8_etaSign, Matrix.vecMul, dotProduct, Matrix.diagonal]
-
-private theorem om8_centralizer_inf_eq {G : Type} [Group G] {L D : Subgroup G} {x y e : G}
-    {k : ℕ} (hD : D = Subgroup.closure ({x, y} : Set G)) (hy : y = e * x ^ k)
-    (hLx : L ≤ Subgroup.centralizer ({x} : Set G)) (_heL : e ∈ L) :
-    L ⊓ Subgroup.centralizer (D : Set G) = L ⊓ Subgroup.centralizer ({e} : Set G) := by
-  apply le_antisymm
-  · rintro l ⟨hlL, hlD⟩
-    refine ⟨hlL, ?_⟩
-    refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
-    have hly : l * y = y * l := by
-      have h1 : l ∈ Subgroup.centralizer ({x, y} : Set G) := by
-        rwa [hD, Subgroup.centralizer_closure] at hlD
-      exact (Subgroup.mem_centralizer_iff.mp h1 y (by simp)).symm
-    have hlx : l * x = x * l := Subgroup.mem_centralizer_singleton_iff.mp (hLx hlL)
-    have he_eq : e = y * (x ^ k)⁻¹ := by rw [hy]; group
-    rw [he_eq]
-    exact (show Commute l y from hly).mul_right
-      (((show Commute l x from hlx).pow_right k).inv_right)
-  · rintro l ⟨hlL, hle⟩
-    refine ⟨hlL, ?_⟩
-    rw [hD, Subgroup.centralizer_closure]
-    refine Subgroup.mem_centralizer_iff.mpr ?_
-    intro g hg
-    rw [Set.mem_insert_iff, Set.mem_singleton_iff] at hg
-    rcases hg with hgx | hgy
-    · rw [hgx]
-      exact (Subgroup.mem_centralizer_singleton_iff.mp (hLx hlL)).symm
-    · rw [hgy]
-      have hle' : l * e = e * l := Subgroup.mem_centralizer_singleton_iff.mp hle
-      have hlx : l * x = x * l := Subgroup.mem_centralizer_singleton_iff.mp (hLx hlL)
-      have hly : l * y = y * l := by
-        rw [hy]
-        exact (show Commute l e from hle').mul_right ((show Commute l x from hlx).pow_right k)
-      exact hly.symm
-
-private theorem om8_not_mem_zpowers {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {x : G}
-    {L D J : Subgroup G} (hcfg : GGConfig 7 B Bs x L D J) {y : G} {K : Subgroup G}
-    (hnb : GGNbr 7 B x D J y K) : x ∉ Subgroup.zpowers y := by
-  intro hx
-  have hyBs : y ∈ Bs := hcfg.2.1.1 hnb.1.2.1
-  have hDle : D ≤ Subgroup.zpowers y := by
-    rw [hnb.2.1, Subgroup.closure_le]
-    rintro z hz
-    rw [Set.mem_insert_iff, Set.mem_singleton_iff] at hz
-    rcases hz with hzx | hzy
-    · rw [hzx]; exact hx
-    · rw [hzy]; exact Subgroup.mem_zpowers _
-  have hy7 : y ^ 7 = 1 := hcfg.2.1.2.1.2 y hyBs
-  have hord : orderOf y ≤ 7 := Nat.le_of_dvd (by norm_num) (orderOf_dvd_of_pow_eq_one hy7)
-  have hle : Nat.card D ≤ Nat.card (Subgroup.zpowers y) := Subgroup.card_le_of_le hDle
-  rw [hcfg.2.2.1.2.2.1, Nat.card_zpowers] at hle
-  omega
 
 private theorem om8_conjAut_perm {G : Type} [Group G] {Bs L J : Subgroup G} {x : G}
     (hxB : x ∈ Bs) (ιB : Additive ↥Bs ≃+ (Fin 4 → ZMod 7))
@@ -362,21 +300,6 @@ private theorem om8_orderOf_frame_single {A : Subgroup (OmV ≃ₗ[GaloisField 2
   have h2 : (ofAdd u : Multiplicative (Fin 3 → ZMod 7)) = 1 :=
     F.inj (h1.trans (map_one F.ι).symm)
   simpa using congrArg toAdd h2
-
-private theorem om8_map_normalizer_le {M N : Type*} [Group M] [Group N] (f : M →* N)
-    (K : Subgroup M) :
-    (Subgroup.normalizer K).map f ≤ Subgroup.normalizer (K.map f) := by
-  rintro _ ⟨g, hg, rfl⟩
-  have hg' : ∀ x, x ∈ K ↔ g * x * g⁻¹ ∈ K := Subgroup.mem_normalizer_iff.mp hg
-  refine Subgroup.mem_normalizer_iff.mpr fun y => ⟨?_, ?_⟩
-  · intro hy
-    obtain ⟨x, hx, hxval⟩ := Subgroup.mem_map.mp hy
-    exact ⟨g * x * g⁻¹, (hg' x).mp hx, by rw [map_mul, map_mul, map_inv, hxval]⟩
-  · intro hy
-    obtain ⟨x, hx, hxval⟩ := Subgroup.mem_map.mp hy
-    refine ⟨g⁻¹ * x * g, (hg' (g⁻¹ * x * g)).mpr ?_, ?_⟩
-    · rw [show g * (g⁻¹ * x * g) * g⁻¹ = x by group]; exact hx
-    · rw [map_mul, map_mul, map_inv, hxval]; group
 
 private theorem om8_class_seven_dvd {A : Subgroup (OmV ≃ₗ[GaloisField 2 3] OmV)}
     (hAΩ : A ≤ omΩ) (F : SevOm.Frame omQ 7 A 3) (ζ : (GaloisField 2 3)ˣ)
@@ -510,7 +433,7 @@ theorem ggA8Nbr_lSideOm
       rw [Nat.card_zpowers, Nat.card_zpowers, hyord, hx7]
     have heq : Subgroup.zpowers y = Subgroup.zpowers x :=
       Subgroup.eq_of_le_of_card_ge hyle hcard.symm.le
-    exact om8_not_mem_zpowers hcfg hnb (heq ▸ Subgroup.mem_zpowers x)
+    exact a8ja_not_mem_zpowers hcfg hnb (heq ▸ Subgroup.mem_zpowers x)
   obtain ⟨F, ζ, β, hmaxA, hζo, hdim, hal, hmoves, hβal, hφβ, ιB, hιBx, hιBt, hιBmove⟩ :=
     hframe e₀ he₀
   have hQ : (QuadraticMap.polarBilin omQ).Nondegenerate :=
@@ -647,7 +570,7 @@ theorem ggA8Nbr_lSideOm
   have hCJleD : Bs ⊓ Subgroup.centralizer (J : Set G) ≤ D :=
     ggStdSubBstarCentralizer_of_twoSubgroup hcfg ⟨T, hTne, hT2, hTJ, hBT⟩
   have hqs : CFSG.Assembly.IsQuasisimple L := isQuasisimple_of_largeEvenMarking hInnL
-  have hY : CFSG.IsQuasisimple ↥L := (TableBSymp.isQuasisimple_iff ↥L).mp hqs
+  have hY : CFSG.IsQuasisimple ↥L := (ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native ↥L).mp hqs
   have : Group.IsPerfect ↥L := hY.1
   have hZL : Subgroup.center L = ⊥ := HalfRowData.center_eq_bot_of_pomegaMinus_two hmod
   have hEx_disj : (Bs ⊓ L) ⊓ Subgroup.zpowers x = ⊥ := by

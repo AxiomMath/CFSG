@@ -520,7 +520,7 @@ theorem card_perpM_mul_le [CharP K 2] [Finite K] {X₁ : Matrix (Fin 2) (Fin 2) 
       have := congrArg Multiplicative.toAdd h
       simpa [f] using this
     have h2 := congrArg (detPolarCh6 X₁) h1
-    rw [detPolar_add_right, detPolar_add_right, detPolar_smul_right, detPolar_smul_right, hE₀,
+    rw [detPolarCh6_add_right, detPolarCh6_add_right, detPolar_smul_right, detPolar_smul_right, hE₀,
       show detPolarCh6 X₁ (Multiplicative.toAdd P) = 0 from hP,
       show detPolarCh6 X₁ (Multiplicative.toAdd P') = 0 from hP', zero_add, zero_add, mul_one,
       mul_one] at h2

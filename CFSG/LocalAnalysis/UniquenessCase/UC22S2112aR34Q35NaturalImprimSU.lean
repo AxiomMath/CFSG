@@ -6,6 +6,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.HallSubgroups.Core
 
 import CFSG.ClassicalGroups.UnitaryFlag.GroupData
 import CFSG.LinearAlgebra.LinearGroups.UnitaryOrder
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -241,21 +242,6 @@ theorem not_five_dvd_card_suPlaneStab {K : Type} [Field K] (hK : Nat.card K = 9)
     simpa [y0] using hy0eq
   rw [hy1, orderOf_one] at hyord
   norm_num at hyord
-
-private theorem ringChar_ne_two_of_card_eq_nine {K : Type} [Field K]
-    (hK : Nat.card K = 9) : ringChar K ≠ 2 := by
-  have : Finite K := Nat.finite_of_card_ne_zero (by rw [hK]; norm_num)
-  let : Fintype K := Fintype.ofFinite K
-  obtain ⟨n, hprime, hcard⟩ := FiniteField.card K (ringChar K)
-  have h9 : Fintype.card K = 9 := by rw [← Nat.card_eq_fintype_card, hK]
-  rw [h9] at hcard
-  have hpow : ringChar K ^ (n : ℕ) = 3 ^ 2 := by rw [← hcard]; norm_num
-  have hdvd : ringChar K ∣ 3 ^ 2 := by
-    rw [← hpow]
-    exact dvd_pow_self _ n.pos.ne'
-  have hdvd3 : ringChar K ∣ 3 := hprime.dvd_of_dvd_pow hdvd
-  have hp3 : ringChar K = 3 := (Nat.prime_dvd_prime_iff_eq hprime Nat.prime_three).1 hdvd3
-  omega
 
 private theorem map_glRep_conj {K L : Type*} [Field K] [Field L] [Algebra K L]
     (g h : GL (Fin 4) K) (W : Submodule L (Fin 4 → L)) :

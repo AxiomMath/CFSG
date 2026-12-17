@@ -82,8 +82,4 @@ theorem layerI_le_pumpJ (K : Subgroup G) (f : G) : layerI K f ≤ pumpJ K f := b
   intro u hu
   exact ⟨u, hu, by simp⟩
 
-theorem pPrimeCoreOf_le_self (J : Subgroup G) : pPrimeCoreOf 2 J ≤ J := by
-  rintro _ ⟨y, -, rfl⟩
-  exact y.2
-
 end CFSG.GH74.GLS.C3.Layer1.Thm1

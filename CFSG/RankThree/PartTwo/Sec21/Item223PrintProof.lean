@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.Item223PrintProofU4
 public import CFSG.RankThree.PartTwo.Sec21.Item22DStar
 public import CFSG.RankThree.PartTwo.Sec21.Item22Refl
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 
@@ -134,11 +135,6 @@ theorem restrict_reflection {A T : Subgroup G} (hTA : T ≤ A)
     omega
   exact ⟨⟨orderOf_eq_prime hρ2 hρ1, hcard⟩, hcomm, hfix⟩
 
-theorem nonempty_range_mulEquiv_of_ker_eq {H M₁ M₂ : Type*} [Group H] [Group M₁] [Group M₂]
-    (f₁ : H →* M₁) (f₂ : H →* M₂) (hker : f₁.ker = f₂.ker) : Nonempty (f₁.range ≃* f₂.range) :=
-  ⟨(QuotientGroup.quotientKerEquivRange f₁).symm.trans
-    ((QuotientGroup.quotientMulEquivOfEq hker).trans (QuotientGroup.quotientKerEquivRange f₂))⟩
-
 theorem nonempty_closure_pair_mulEquiv {A X : Subgroup G}
     (hdec : ∀ b ∈ A, ∃ y ∈ A ⊓ X, y⁻¹ * b ∈ Subgroup.centralizer (X : Set G))
     (j i : Subgroup.normalizer (A : Set G)) (hjX : (j : G) ∈ X) (hiX : (i : G) ∈ X)
@@ -214,7 +210,7 @@ theorem nonempty_closure_pair_mulEquiv {A X : Subgroup G}
       ext a
       rw [hf₁x, MulAut.one_apply]
       exact conj_eq_of_conj_eq_on_inf hdec (hHX x).1 h1 a a.2
-  obtain ⟨e⟩ := nonempty_range_mulEquiv_of_ker_eq f₁ f₂ hker
+  obtain ⟨e⟩ := OddStandard.Seitz77.rangeEquiv_of_ker_eq f₁ f₂ hker
   exact ⟨(MulEquiv.subgroupCongr hr₁).symm.trans (e.trans (MulEquiv.subgroupCongr hr₂))⟩
 
 theorem mul_comm_of_commutator_eq_bot [Finite G] (h222 : Item222) {A E U L : Subgroup G}

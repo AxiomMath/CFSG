@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22SP207Coxeter
 import CFSG.LocalAnalysis.UniquenessCase.UC22SP207Datum
 import CFSG.LocalAnalysis.UniquenessCase.UC22SP207Transfer
 import CFSG.Milestones.ASVolI.I2
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -21,7 +22,7 @@ theorem uc22sp207_hasCentralLongest_U3 {X : Type} [Group X] {n : ℕ} (h : IsU3 
   obtain ⟨⟨hp, hf, -, -⟩, F, hFf, hFfin, hF, ⟨e⟩⟩ :=
     CFSG.Blueprint.LieModel.statedClassicalModel h (by decide)
   have : Fact (Nat.Prime 2) := ⟨hp⟩
-  have : CharP F 2 := burnsideI2BN_charP_of_card hp (f := n * 2) (by omega) (by rw [hF, pow_mul])
+  have : CharP F 2 := ASVolI.burnsideTA11_charP_of_card hp (f := n * 2) (by omega) (by rw [hF, pow_mul])
   obtain ⟨ζ, hζ⟩ := exists_traceZero_ne_zero hF
   have hσ := unitaryInvolution_involutive hF
   have hsub : Subsingleton (Fin (rootDatum hF 3).rank) := inferInstanceAs (Subsingleton (Fin 1))

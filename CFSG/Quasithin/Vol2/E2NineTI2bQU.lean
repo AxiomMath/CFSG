@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartOne.K159H.O3Blong
 public import CFSG.Quasithin.Vol2.E2NineTI2bDefs
 public import CFSG.Quasithin.Vol2.E2SevenPairN
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -81,9 +83,9 @@ theorem QU_mul_self [CharP k 2] {ρ : G →* Matrix ι ι k} (hρ : Function.Inj
     rw [this, CharTwo.two_eq_zero, zero_smul]
   apply hρ
   rw [map_mul, map_one]
-  apply Matrix.toLin'.injective
+  apply Matrix.mulVecLin_injective
   refine LinearMap.ext fun x => ?_
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply, ← Matrix.mulVec_mulVec]
+  rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, ← Matrix.mulVec_mulVec]
   have hy : (ρ g - 1) *ᵥ x ∈ U := hg1 x
   have e1 : ρ g *ᵥ x = x + (ρ g - 1) *ᵥ x := by
     rw [Matrix.sub_mulVec, Matrix.one_mulVec]
@@ -119,7 +121,7 @@ theorem inf_QU_le_pCoreOf [CharP k 2] [Finite G] {ρ : G →* Matrix ι ι k}
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left ?_ ?_
   · intro y hy
-    refine mem_normalizer_of_forall_mem (fun x hx => ?_) (fun x hx => ?_)
+    refine r5e_mem_normalizer_of_conj (fun x hx => ?_) (fun x hx => ?_)
     · exact ⟨Y.mul_mem (Y.mul_mem hy hx.1) (Y.inv_mem hy),
         conj_mem_QU (hU y hy) (hU y⁻¹ (Y.inv_mem hy)) hx.2⟩
     · have := Y.inv_mem hy
@@ -153,7 +155,7 @@ theorem dich_of_sl2_range {k : Type} [Field k] [CharP k 2] (hk : 4 ≤ Nat.card 
     (hfY : f.range ≤ Y) (hR : R ≤ f.range) : Dich R Y := by
   right
   have hsimp : IsSimpleGroup SL(2, k) :=
-    CFSG.RankThree.PartOne.K159H.sl2_isSimpleGroup hk
+    H.Om4.sl2_isSimple hk
   have hperf : Group.IsPerfect SL(2, k) := CFSG.RankThree.PartOne.K159H.sl2_isPerfect hk
   set D := f.range with hD
   set N := (CFSG.solvableRadical ↥Y).map Y.subtype with hN
@@ -163,8 +165,8 @@ theorem dich_of_sl2_range {k : Type} [Field k] [CharP k 2] (hk : 4 ≤ Nat.card 
   have hn : ((N ⊓ D).subgroupOf D).Normal := by
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_right]
     intro d hd
-    exact mem_normalizer_inf_of_mem
-      (le_normalizer_map_subtype (CFSG.solvableRadical ↥Y) (hfY hd)) (Subgroup.le_normalizer hd)
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf
+      (LocalAnalysis.RankFourTheoremC.PEmpty.I292.le_normalizer_map_subtype (CFSG.solvableRadical ↥Y) (hfY hd)) (Subgroup.le_normalizer hd)
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal ((N ⊓ D).subgroupOf D) with h0 | h1
   · rw [Subgroup.subgroupOf_eq_bot] at h0
     rw [eq_bot_iff]

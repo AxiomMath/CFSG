@@ -6,18 +6,11 @@ public import Mathlib.Tactic.Linarith.Frontend
 public import Mathlib.Tactic.NormNum.Abs
 public import Mathlib.Tactic.NormNum.DivMod
 public import Mathlib.Tactic.NormNum.OfScientific
+import CFSG.Mathlib.Data.Int.Init
 
 public section
 
 namespace CFSG.Wreathed.FlatRelative
-
-theorem sign_mul_pos_eq {γ γ' x x' : ℤ} (hγ : γ = 1 ∨ γ = -1) (hγ' : γ' = 1 ∨ γ' = -1)
-    (hx : 0 < x) (hx' : 0 < x') (h : γ * x = γ' * x') : γ = γ' ∧ x = x' := by
-  rcases hγ with rfl | rfl <;> rcases hγ' with rfl | rfl <;> constructor <;> linarith
-
-theorem sign_mul_sign {x y : ℤ} (hx : x = 1 ∨ x = -1) (hy : y = 1 ∨ y = -1) :
-    x * y = 1 ∨ x * y = -1 := by
-  rcases hx with rfl | rfl <;> rcases hy with rfl | rfl <;> norm_num
 
 theorem flat_c_eq_of_weighted {q ε t a₀ b₀ c₀ : ℤ} (hq : 3 ≤ q) (hε : ε = 1 ∨ ε = -1)
     (ht : t ≠ 0) (ha : a₀ ≠ 0)
@@ -96,28 +89,28 @@ theorem flat_alternatives {q ε : ℤ} (hq : 3 ≤ q) (hε : ε = 1 ∨ ε = -1)
   rcases mul_eq_zero.mp hquad with hR | hC
   ·
     right
-    obtain ⟨e₀, d₀⟩ := sign_mul_pos_eq s₀ hnεδ (by positivity) hf₁
+    obtain ⟨e₀, d₀⟩ := sign_pos_eq s₀ hnεδ (by positivity) hf₁
       (show δ₀ * (q * f₀) = -(ε * δ₁) * f₁ by linear_combination hR)
     have hqb : q * (δ₂ * f₂) = -(ε * (δ₁ * f₁)) := by
       have h' : (q - ε) * (q * (δ₂ * f₂) + ε * (δ₁ * f₁)) = 0 := by
         linear_combination ε * q * hY - ε * hR - q ^ 2 * (δ₂ * f₂) * E
       have := (mul_eq_zero.mp h').resolve_left hqε'.ne'
       linarith
-    obtain ⟨e₂, d₂⟩ := sign_mul_pos_eq s₂ hnεδ (by positivity) hf₁
+    obtain ⟨e₂, d₂⟩ := sign_pos_eq s₂ hnεδ (by positivity) hf₁
       (show δ₂ * (q * f₂) = -(ε * δ₁) * f₁ by linear_combination hqb)
     have e3' : δ₃ * f₃ = δ₁ * f₁ := by
       linear_combination -h - ε * hqb + (δ₁ * f₁) * E
-    obtain ⟨e₃, d₃⟩ := sign_mul_pos_eq s₃ s₁ hf₃ hf₁ e3'
-    obtain ⟨e₄, d₄⟩ := sign_mul_pos_eq s₄ s₁ (by positivity) (by positivity)
+    obtain ⟨e₃, d₃⟩ := sign_pos_eq s₃ s₁ hf₃ hf₁ e3'
+    obtain ⟨e₄, d₄⟩ := sign_pos_eq s₄ s₁ (by positivity) (by positivity)
       (show δ₄ * (q * f₄) = δ₁ * ((q + ε) * f₁) by linear_combination q * h4 + q * e3' - hR)
-    obtain ⟨eα, dα⟩ := sign_mul_pos_eq sα hnδ (by positivity) (by positivity)
+    obtain ⟨eα, dα⟩ := sign_pos_eq sα hnδ (by positivity) (by positivity)
       (show α * (q * D) = -δ₁ * ((q - ε) * f₁) by linear_combination q * hlin1 - hR)
-    obtain ⟨eγ, dγ⟩ := sign_mul_pos_eq sγ hnδ (by positivity) (by positivity)
+    obtain ⟨eγ, dγ⟩ := sign_pos_eq sγ hnδ (by positivity) (by positivity)
       (show γ * (q * Δ) = -δ₁ * ((q + ε) * f₁) by linear_combination q * hgΔ + hqb - q * e3')
     exact ⟨⟨f₀, d₀.symm⟩, d₀, d₂, d₃, d₄, e₀, e₂, e₃, e₄, eα, eγ, dα, dγ⟩
   ·
     left
-    obtain ⟨e₀, d₀⟩ := sign_mul_pos_eq s₀ hnεδ hf₀ (by positivity)
+    obtain ⟨e₀, d₀⟩ := sign_pos_eq s₀ hnεδ hf₀ (by positivity)
       (show δ₀ * f₀ = -(ε * δ₁) * (q ^ 3 * f₁) by linear_combination hC)
     have hb₀ : δ₂ * f₂ = δ₁ * ((q ^ 2 + ε * q + 1) * f₁) := by
       have hne1 : 1 - ε * q ≠ 0 := by rcases hε with rfl | rfl <;> omega
@@ -125,17 +118,17 @@ theorem flat_alternatives {q ε : ℤ} (hq : 3 ≤ q) (hε : ε = 1 ∨ ε = -1)
         linear_combination -hY + hC + q ^ 2 * (δ₁ * f₁) * E
       have := (mul_eq_zero.mp h').resolve_left hne1
       linarith
-    obtain ⟨e₂, d₂⟩ := sign_mul_pos_eq s₂ s₁ hf₂ (by positivity) hb₀
+    obtain ⟨e₂, d₂⟩ := sign_pos_eq s₂ s₁ hf₂ (by positivity) hb₀
     have e3c : δ₃ * f₃ = -(ε * δ₁) * (q * (q ^ 2 + ε * q + 1) * f₁) := by
       linear_combination -h - ε * q * hb₀
-    obtain ⟨e₃, d₃⟩ := sign_mul_pos_eq s₃ hnεδ hf₃ (by positivity) e3c
-    obtain ⟨e₄, d₄⟩ := sign_mul_pos_eq s₄ hnδ hf₄ (by positivity)
+    obtain ⟨e₃, d₃⟩ := sign_pos_eq s₃ hnεδ hf₃ (by positivity) e3c
+    obtain ⟨e₄, d₄⟩ := sign_pos_eq s₄ hnδ hf₄ (by positivity)
       (show δ₄ * f₄ = -δ₁ * (q * (q + ε) * f₁) by
         linear_combination h4 + e3c - hC - q ^ 2 * (δ₁ * f₁) * E)
-    obtain ⟨eα, dα⟩ := sign_mul_pos_eq sα hεδ hD (by positivity)
+    obtain ⟨eα, dα⟩ := sign_pos_eq sα hεδ hD (by positivity)
       (show α * D = ε * δ₁ * ((q ^ 3 - ε) * f₁) by
         linear_combination hlin1 - hC + (δ₁ * f₁) * E)
-    obtain ⟨eγ, dγ⟩ := sign_mul_pos_eq sγ hεδ hΔ (by positivity)
+    obtain ⟨eγ, dγ⟩ := sign_pos_eq sγ hεδ hΔ (by positivity)
       (show γ * Δ = ε * δ₁ * ((q + ε) * (q ^ 2 + ε * q + 1) * f₁) by
         linear_combination hgΔ + hb₀ - e3c - (q ^ 2 + ε * q + 1) * (δ₁ * f₁) * E)
     exact ⟨d₀, d₂, d₃, d₄, e₀, e₂, e₃, e₄, eα, eγ, dα, dγ⟩

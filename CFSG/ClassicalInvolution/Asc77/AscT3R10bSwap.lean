@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscT3CIITransfer
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.ClassicalInvolution.Asc77.AscT3CLateCfg
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -26,9 +28,6 @@ theorem z2_pow_even (x : Multiplicative (ZMod 2)) (n : ℕ) (hn : Even n) : x ^ 
 theorem z2_pow_odd (x : Multiplicative (ZMod 2)) (n : ℕ) (hn : Odd n) : x ^ n = x := by
   obtain ⟨k, rfl⟩ := hn
   rw [pow_succ, z2_pow_even x (2 * k) (even_two_mul k), one_mul]
-
-theorem z2_eq_of_ne_one {x y : Multiplicative (ZMod 2)} (hx : x ≠ 1) (hy : y ≠ 1) : x = y := by
-  revert x y; decide
 
 @[expose] noncomputable def swapChar (K : Subgroup G) (g : G) : Multiplicative (ZMod 2) := by
   classical exact if conjSub g K = K then 1 else Multiplicative.ofAdd 1
@@ -99,12 +98,6 @@ theorem swapHom_eq_one_iff (hne : K' ≠ K)
     swapHom hne h1 h2 c = 1 ↔ conjSub (c : G) K = K :=
   swapChar_eq_one_iff
 
-theorem isPGroup_zpowers_of_pow_four {c : G} (h : c ^ 4 = 1) :
-    IsPGroup 2 ↥(Subgroup.zpowers c) := by
-  have hd : orderOf c ∣ 2 ^ 2 := by simpa using orderOf_dvd_of_pow_eq_one h
-  obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hd
-  exact IsPGroup.of_card (n := k) (by rw [Nat.card_zpowers, hk])
-
 end Hom
 
 section Std
@@ -128,7 +121,7 @@ theorem Std20.exists_conj_into_S (d : Std20 p f K K' J S R R' W V z t) {c : G}
     (hc : c ∈ Subgroup.centralizer ({z} : Set G)) (hc2 : IsPGroup 2 ↥(Subgroup.zpowers c)) :
     ∃ y ∈ Subgroup.centralizer ({z} : Set G), y * c * y⁻¹ ∈ (S : Subgroup G) := by
   obtain ⟨P', hP', hcP'⟩ := IsSylow2In.exists_ge hc2 (Subgroup.zpowers_le.mpr hc)
-  obtain ⟨y, hy, hyP⟩ := Sec6Gen.exists_conjSub_eq_of_isSylow2In hP' d.isSylow2In_S_centralizer
+  obtain ⟨y, hy, hyP⟩ := Thompson.exists_conj_of_isSylow2In hP' d.isSylow2In_S_centralizer
   refine ⟨y, hy, ?_⟩
   rw [← hyP]
   exact conj_mem_conjSub (hcP' (Subgroup.mem_zpowers c))
@@ -164,7 +157,7 @@ theorem Std20.swap_fusion [IsSimpleGroup G] (d : Std20 p f K K' J S R R' W V z t
   have hc₀4 : c₀ ^ 4 = 1 := by
     have h : c₀ = (MulAut.conj g⁻¹) (b ^ n) := by simp [hc₀]
     rw [h, ← map_pow, ← pow_mul, mul_comm, pow_mul, hb4', one_pow, map_one]
-  obtain ⟨y, hyC, hyS⟩ := d.exists_conj_into_S hg (isPGroup_zpowers_of_pow_four hc₀4)
+  obtain ⟨y, hyC, hyS⟩ := d.exists_conj_into_S hg (burnsideA315y_isPGroup_zpowers hc₀4)
   set c : G := y * c₀ * y⁻¹ with hc
   have hcC : c ∈ Subgroup.centralizer ({z} : Set G) := by
     refine Subgroup.mul_mem _ (Subgroup.mul_mem _ hyC hg) (Subgroup.inv_mem _ hyC)
@@ -204,7 +197,7 @@ theorem Std20.swap_fusion [IsSimpleGroup G] (d : Std20 p f K K' J S R R' W V z t
         by_contra h
         apply hneq
         have hb' : ϕ ⟨b, hbC⟩ ^ n = ϕ ⟨b, hbC⟩ := z2_pow_odd _ _ hn
-        exact (z2_eq_of_ne_one h hϕb).trans hb'.symm
+        exact (eq_of_ne_one_multiplicative h hϕb).trans hb'.symm
       exact (hϕ ⟨c, hcC⟩).mp (hϕc.trans h0)
     · rw [hc, hc₀, hcconj]
 

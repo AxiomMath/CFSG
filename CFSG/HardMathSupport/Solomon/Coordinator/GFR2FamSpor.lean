@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.GFR2FamAlt
 public import CFSG.HardMathSupport.Solomon.Coordinator.GFR2Cases
 public import CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.Identify
 public import CFSG.HardMathSupport.Solomon.Coordinator.GFR2FamDefs
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -64,10 +65,6 @@ open scoped commutatorElement
       ∀ J₁ : Subgroup Y, GLAPComponent 3 (Lemma510Ns.fixSub x) J₁ →
         (IsHatON (barOf 3 J₁) ∨ IsHatSix (barOf 3 J₁)) → False
 
-theorem odd_dvd_twelve {z : ℕ} (h : z ∣ 12) (ho : Odd z) : z = 1 ∨ z = 3 := by
-  have hz : z ≤ 12 := Nat.le_of_dvd (by norm_num) h
-  interval_cases z <;> simp_all [Nat.odd_iff]
-
 theorem spor_arith : ∀ name : TauCeti.SporadicName, ∀ z : ℕ, (z = 1 ∨ z = 3) →
     z ∣ sporadicMultiplierOrder name →
       (3 * orderON ∣ z * sporOrd name → (name = .ONan ∧ z = 3) ∨ (name = .M ∧ z = 1)) ∧
@@ -78,17 +75,6 @@ theorem spor_arith : ∀ name : TauCeti.SporadicName, ∀ z : ℕ, (z = 1 ∨ z 
   intro name z hz hdvd
   revert hdvd
   rcases hz with rfl | rfl <;> cases name <;> decide +kernel
-
-theorem card_center_dvd_mult (hSpM : SporadicMultipliers) {Y : Type} [Group Y] [Finite Y]
-    (hq : CFSG.Open.IsQuasisimple Y) (name : TauCeti.SporadicName)
-    (e : Y ⧸ Subgroup.center Y ≃* (TauCeti.CFSGIndex.sporadic name).Group) :
-    Nat.card (Subgroup.center Y) ∣ sporadicMultiplierOrder name := by
-  have hq' : CFSG.IsQuasisimple Y :=
-    ⟨⟨hq.1⟩, hq.2, CFSG.ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian
-      Y hq⟩
-  have hdvd := CFSG.GH74.Generic.card_center_dvd_hopfMultiplier hq' e
-  rw [hSpM.1 name] at hdvd
-  exact hdvd
 
 theorem gfr2_type_dvd (hOG : UniquenessMaximal.InputONGroup) {Y : Type} [Group Y] [Finite Y]
     {J : Subgroup Y} (hty : IsHatON (barOf 3 J) ∨ IsHatSix (barOf 3 J)) :

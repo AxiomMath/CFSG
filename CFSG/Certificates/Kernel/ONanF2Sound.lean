@@ -2,6 +2,8 @@ module
 
 public import Certificates.Data.Kernel.ONanF2.Defs
 public import CFSG.Certificates.Kernel.ONanF2KSound
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -95,12 +97,6 @@ theorem testBit_diffM (a b y : ℕ) : (diffM a b).testBit y = (a.testBit y && !b
   change (a ^^^ (a &&& b)).testBit y = _
   rw [Nat.testBit_xor, Nat.testBit_and]
   cases a.testBit y <;> cases b.testBit y <;> rfl
-
-theorem testBit_lor (a b y : ℕ) : (Nat.lor a b).testBit y = (a.testBit y || b.testBit y) :=
-  Nat.testBit_or a b y
-
-theorem testBit_land (a b y : ℕ) : (Nat.land a b).testBit y = (a.testBit y && b.testBit y) :=
-  Nat.testBit_and a b y
 
 theorem iffB_iff (a b : Bool) : iffB a b = true ↔ (a = true ↔ b = true) := by
   cases a <;> cases b <;> decide
@@ -264,7 +260,7 @@ theorem testBit_lorP (L : List (ℕ × ℕ)) (y : ℕ) :
   | nil => simp [lorP]
   | cons p L ih =>
     have e : lorP (p :: L) = Nat.lor p.2 (lorP L) := rfl
-    rw [e, testBit_lor, Bool.or_eq_true, ih]
+    rw [e, tb_lor, Bool.or_eq_true, ih]
     simp
 
 abbrev Rep (M : ℕ) (L : List AlpE) : Prop :=
@@ -295,7 +291,7 @@ theorem exists_common {M N : ℕ} {A B : List AlpE} (hA : Rep M A) (hB : Rep N B
   constructor
   · rintro ⟨u, hu, hu'⟩
     have hb : (Nat.land M N).testBit (enc u) = true := by
-      rw [testBit_land, (hA.1 u).1 hu, (hB.1 u).1 hu']
+      rw [tb_land, (hA.1 u).1 hu, (hB.1 u).1 hu']
       rfl
     refine Nat.pos_of_ne_zero fun h0 => ?_
     rw [h0, Nat.zero_testBit] at hb
@@ -308,7 +304,7 @@ theorem exists_common {M N : ℕ} {A B : List AlpE} (hA : Rep M A) (hB : Rep N B
         rw [Nat.zero_testBit]
         simpa using hne i
       omega
-    rw [testBit_land, Bool.and_eq_true] at hc
+    rw [tb_land, Bool.and_eq_true] at hc
     have hlt := hA.2 c hc.1
     refine ⟨dec c, (hA.1 _).2 ?_, (hB.1 _).2 ?_⟩ <;> rw [enc_dec hlt]
     exacts [hc.1, hc.2]
@@ -355,8 +351,8 @@ theorem length_filter_eq {M P : ℕ} {L : List AlpE} (h : Rep M L) (hL : L.Nodup
     [DecidablePred p] (hp : ∀ x, p x ↔ P.testBit (enc x) = true) :
     (L.filter fun x => decide (p x)).length = cntM (Nat.land M P) 512 := by
   refine Rep.length_eq ⟨fun x => ?_, fun c hc => ?_⟩ (hL.filter _)
-  · rw [List.mem_filter, decide_eq_true_eq, testBit_land, Bool.and_eq_true, h.1, hp]
-  · rw [testBit_land, Bool.and_eq_true] at hc
+  · rw [List.mem_filter, decide_eq_true_eq, tb_land, Bool.and_eq_true, h.1, hp]
+  · rw [tb_land, Bool.and_eq_true] at hc
     exact h.2 c hc.1
 
 theorem rep_single {r : ℕ} (hr : r < 512) : Rep (setB 0 r) [dec r] := by
@@ -374,14 +370,9 @@ theorem rep_one : Rep 1 [(1 : AlpE)] := by
 theorem rep_append {V N : ℕ} {vis new : List AlpE} (hV : Rep V vis) (hN : Rep N new) :
     Rep (Nat.lor V N) (vis ++ new) := by
   refine ⟨fun x => ?_, fun c hc => ?_⟩
-  · rw [List.mem_append, testBit_lor, Bool.or_eq_true, hV.1, hN.1]
-  · rw [testBit_lor, Bool.or_eq_true] at hc
+  · rw [List.mem_append, tb_lor, Bool.or_eq_true, hV.1, hN.1]
+  · rw [tb_lor, Bool.or_eq_true] at hc
     exact hc.elim (hV.2 c) (hN.2 c)
-
-theorem beq0 {N : ℕ} (h0 : N ≠ 0) : Nat.beq N 0 = false := by
-  cases hb : Nat.beq N 0
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true hb) h0
 
 theorem rep_new (nxt : AlpE → List AlpE) (nxtK : ℕ → List ℕ)
     (hn : ∀ c < 512, ∀ y, y ∈ nxtK c ↔ ∃ z ∈ nxt (dec c), enc z = y)
@@ -468,7 +459,7 @@ theorem rep_bfs (gens : List AlpE) (nxtK : ℕ → List ℕ)
     · subst h0
       rw [(hN.eq_zero_iff).1 rfl]
       exact hV
-    · have hb : Nat.beq N 0 = false := beq0 h0
+    · have hb : Nat.beq N 0 = false := beq_ne h0
       have hne : new ≠ [] := fun h => h0 ((hN.eq_zero_iff).2 h)
       have e2 : bfsStep (bfsM nxtK n) V N = bfsM nxtK n (Nat.lor V N) N := by
         simp only [bfsStep, hb]
@@ -497,7 +488,7 @@ theorem rep_bfsC (gens : List AlpE) (nxtK : ℕ → List ℕ)
     · subst h0
       rw [(hN.eq_zero_iff).1 rfl]
       exact hV
-    · have hb : Nat.beq N 0 = false := beq0 h0
+    · have hb : Nat.beq N 0 = false := beq_ne h0
       have hne : new ≠ [] := fun h => h0 ((hN.eq_zero_iff).2 h)
       have e2 : bfsStep (bfsM nxtK n) V N = bfsM nxtK n (Nat.lor V N) N := by
         simp only [bfsStep, hb]
@@ -519,6 +510,7 @@ theorem nodup_bfs (gens : List AlpE) :
     exact hv
   | n + 1, vis, fr, hv => by
     rw [bfs]
+    dsimp only
     split
     · exact hv
     · exact nodup_bfs gens n _ _ (nodup_step _ _ hv)
@@ -530,6 +522,7 @@ theorem nodup_bfsC (gens : List AlpE) :
     exact hv
   | n + 1, vis, fr, hv => by
     rw [bfsC]
+    dsimp only
     split
     · exact hv
     · exact nodup_bfsC gens n _ _ (nodup_step _ _ hv)
@@ -554,6 +547,7 @@ theorem conj_bfsC (gens : List AlpE) (r : AlpE) :
       rcases List.mem_pair.1 hy with rfl | rfl
       · exact ⟨g⁻¹, by rw [inv_inv]⟩
       · exact ⟨g, rfl⟩
+    dsimp only
     split
     · exact hv
     · refine conj_bfsC gens r n _ _ (fun x hx => ?_) hnew

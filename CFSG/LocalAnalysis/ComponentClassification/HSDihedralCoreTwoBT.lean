@@ -34,10 +34,10 @@ theorem mem_T₁ {g : X} (hg : g ∈ B.T₁) : g ∈ Δ.S ∨ g * B.e ∈ Δ.S :
   mem_or_mul_mem_of_mem_sup_zpowers B.e_sq B.e_norm hg
 
 omit [Finite X] in
-theorem e_T₁ : B.e ∈ B.T₁ := mem_sup_right (mem_zpowers _)
+theorem e_T₁ : B.e ∈ B.T₁ := Subgroup.mem_sup_right (mem_zpowers _)
 
 omit [Finite X] in
-theorem S_T₁ {s : X} (hs : s ∈ Δ.S) : s ∈ B.T₁ := mem_sup_left hs
+theorem S_T₁ {s : X} (hs : s ∈ Δ.S) : s ∈ B.T₁ := Subgroup.mem_sup_left hs
 
 omit [Finite X] in
 theorem T₁_le : B.T₁ ≤ φ.T := sup_le φ.le (zpowers_le.mpr B.e_mem)

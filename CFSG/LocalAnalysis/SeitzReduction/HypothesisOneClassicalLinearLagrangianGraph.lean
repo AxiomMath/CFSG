@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneClassicalLinearLagrangianSupply
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.Data.Matrix.Mul_2
 
 public noncomputable section
 
@@ -44,8 +47,8 @@ theorem formMat_mulVec_dualVec (k : Fin 2 ⊕ (Fin 2 ⊕ Fin 0)) :
       | .inr (.inl 0) => b (.inl 1)
       | .inr (.inl 1) => b (.inl 0)) := by
   rcases k with i | i | i
-  · fin_cases i <;> simp [formMat, add_mulVec, vecMulVec_mulVec', basis_dotProduct_dualVec]
-  · fin_cases i <;> simp [formMat, add_mulVec, vecMulVec_mulVec', basis_dotProduct_dualVec]
+  · fin_cases i <;> simp [formMat, add_mulVec, vecMulVec_mulVec_smul, basis_dotProduct_dualVec]
+  · fin_cases i <;> simp [formMat, add_mulVec, vecMulVec_mulVec_smul, basis_dotProduct_dualVec]
   · exact i.elim0
 
 theorem formMatInv_mulVec_basis (k : Fin 2 ⊕ (Fin 2 ⊕ Fin 0)) :
@@ -55,8 +58,8 @@ theorem formMatInv_mulVec_basis (k : Fin 2 ⊕ (Fin 2 ⊕ Fin 0)) :
       | .inr (.inl 0) => dualVec b (.inl 1)
       | .inr (.inl 1) => dualVec b (.inl 0)) := by
   rcases k with i | i | i
-  · fin_cases i <;> simp [formMatInv, add_mulVec, vecMulVec_mulVec', dualVec_dotProduct_basis]
-  · fin_cases i <;> simp [formMatInv, add_mulVec, vecMulVec_mulVec', dualVec_dotProduct_basis]
+  · fin_cases i <;> simp [formMatInv, add_mulVec, vecMulVec_mulVec_smul, dualVec_dotProduct_basis]
+  · fin_cases i <;> simp [formMatInv, add_mulVec, vecMulVec_mulVec_smul, dualVec_dotProduct_basis]
   · exact i.elim0
 
 theorem formMat_mul_formMatInv : formMat b * formMatInv b = 1 := by
@@ -236,7 +239,7 @@ theorem sq_eq_one_of_fix_dualAut_two [Finite K] [CharP K 2] (hn : 3 ≤ n) {A : 
       calc (A' : Matrix (Fin n) (Fin n) K) * (1 + Q)
           = (A' : Matrix (Fin n) (Fin n) K) * (1 + Q) *
             (((A'⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) * A') := by
-            rw [inv_mul_self_val, Matrix.mul_one]
+            rw [unit_inv_mul, Matrix.mul_one]
         _ = (A' : Matrix (Fin n) (Fin n) K) * (1 + Q) *
             ((A'⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) * A' := by
             simp only [Matrix.mul_assoc]
@@ -260,11 +263,11 @@ theorem sq_eq_one_of_fix_dualAut_two [Finite K] [CharP K 2] (hn : 3 ≤ n) {A : 
     conv_lhs => rw [eq_sum_of_dualVec_inl_eq_zero b (hYX (b (.inl 1)))]
     rw [Fin.sum_univ_two]
   have hQX1 : Q *ᵥ b (.inl 1) = b (.inl 0) := by
-    simp [hQ, leviQ, add_mulVec, vecMulVec_mulVec', dualVec_dotProduct_basis]
+    simp [hQ, leviQ, add_mulVec, vecMulVec_mulVec_smul, dualVec_dotProduct_basis]
   have hQW0 : Q *ᵥ b (.inr (.inl 0)) = 0 := by
-    simp [hQ, leviQ, add_mulVec, vecMulVec_mulVec', dualVec_dotProduct_basis]
+    simp [hQ, leviQ, add_mulVec, vecMulVec_mulVec_smul, dualVec_dotProduct_basis]
   have hQW1 : Q *ᵥ b (.inr (.inl 1)) = b (.inr (.inl 0)) := by
-    simp [hQ, leviQ, add_mulVec, vecMulVec_mulVec', dualVec_dotProduct_basis]
+    simp [hQ, leviQ, add_mulVec, vecMulVec_mulVec_smul, dualVec_dotProduct_basis]
   have hYX0 : Y *ᵥ b (.inl 0) = r • b (.inr (.inl 0)) := by
     have h := congrArg (· *ᵥ b (.inl 1)) hYQ
     simp only [← mulVec_mulVec] at h
@@ -301,7 +304,7 @@ theorem sq_eq_one_of_fix_dualAut_two [Finite K] [CharP K 2] (hn : 3 ≤ n) {A : 
       GeneralLinearGroup.scalar (Fin n) (u⁻¹ * u⁻¹) * A' * formGL b := by
     apply Units.ext
     set Ai := ((A'⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K)
-    have hAi : Ai * (A' : Matrix (Fin n) (Fin n) K) = 1 := inv_mul_self_val A'
+    have hAi : Ai * (A' : Matrix (Fin n) (Fin n) K) = 1 := unit_inv_mul A'
     rw [Units.val_mul, Units.val_mul, Units.val_mul, GeneralLinearGroup.coe_inverseTranspose,
       coe_formGL, GeneralLinearGroup.coe_scalar, scalar_apply, ← smul_one_eq_diagonal]
     change formMat b * Aiᵀ = _

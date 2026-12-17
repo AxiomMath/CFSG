@@ -51,7 +51,7 @@ theorem Ψ_conjAct (c : Ctx3 T L I H B t Ψ α ψ) {x : G}
     (h : ((conjAct B ⟨x, hxN⟩ b : ↥B) : G) ∈ fsuL0 T L) :
     Ψ ⟨_, h⟩ = Ψ ⟨x, hx0⟩ * Ψ ⟨b, c.le_fsuL0 b.2⟩ * (Ψ ⟨x, hx0⟩)⁻¹ := by
   have e : (⟨_, h⟩ : ↥(fsuL0 T L)) = ⟨x, hx0⟩ * ⟨b, c.le_fsuL0 b.2⟩ * ⟨x, hx0⟩⁻¹ :=
-    Subtype.ext (conjAct_apply_coe B ⟨x, hxN⟩ b)
+    Subtype.ext (M22F.conjAct_apply_m22f B ⟨x, hxN⟩ b)
   rw [e, map_mul, map_mul, map_inv]
 
 theorem fst_conjAct_eq_one (c : Ctx3 T L I H B t Ψ α ψ) {x : G} (hxT : x ∈ T)
@@ -74,7 +74,7 @@ theorem fst_conjAct_eq_one (c : Ctx3 T L I H B t Ψ α ψ) {x : G} (hxT : x ∈ 
     have hxn' : x⁻¹ ∉ Subgroup.normalizer (L : Set G) := fun h' =>
       hxn (by simpa using (Subgroup.normalizer _).inv_mem h')
     rw [← SecA.conjugate_eq_of_not_mem c.h37 c.h38 c.hyp c.ht c.htn (T.inv_mem hxT) hxn',
-      SecA.mem_conjugate_iff]
+      ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     simpa [mul_assoc] using hl
   have hxk : x * k * x⁻¹ ∈ pCoreOf 2 (fsuL0 T L) :=
     (Subgroup.mem_normalizer_iff.mp
@@ -83,7 +83,7 @@ theorem fst_conjAct_eq_one (c : Ctx3 T L I H B t Ψ α ψ) {x : G} (hxT : x ∈ 
   have h2 : x * k * x⁻¹ ∈ fsuL0 T L := CFSG.LieType.BorelTits.pCoreOf_le 2 _ hxk
   have e : (⟨_, h⟩ : ↥(fsuL0 T L)) = ⟨x * l * x⁻¹, h1⟩ * ⟨x * k * x⁻¹, h2⟩ := by
     apply Subtype.ext
-    rw [conjAct_apply_coe]
+    rw [M22F.conjAct_apply_m22f]
     show x * (b : G) * x⁻¹ = x * l * x⁻¹ * (x * (l⁻¹ * b) * x⁻¹)
     group
   rw [e, map_mul, (c.hC.ker ⟨x * k * x⁻¹, h2⟩).mpr hxk, mul_one, c.hC.onLt _ h1 hxLt]
@@ -122,9 +122,9 @@ theorem eight_le (c : Ctx3 T L I H B t Ψ α ψ) (hB1 : B ≠ ⊥)
   set σ₁ : MulAut ↥B := conjAct B ⟨x₁, hx₁N⟩ with hσ₁
   set σ₂ : MulAut ↥B := conjAct B ⟨x₂, hx₂N⟩ with hσ₂
   set σ₃ : MulAut ↥B := conjAct B ⟨x₃, hx₃N⟩ with hσ₃
-  have hm₁ : σ₁ ∈ autOn T B := SecB.mem_autOn_iff.mpr ⟨⟨x₁, hx₁N⟩, hT0T hx₁T0, rfl⟩
-  have hm₂ : σ₂ ∈ autOn T B := SecB.mem_autOn_iff.mpr ⟨⟨x₂, hx₂N⟩, hT0T hx₂T0, rfl⟩
-  have hm₃ : σ₃ ∈ autOn T B := SecB.mem_autOn_iff.mpr ⟨⟨x₃, hx₃N⟩, hx₃T, rfl⟩
+  have hm₁ : σ₁ ∈ autOn T B := SecA.mem_autOn_iff'.mpr ⟨⟨x₁, hx₁N⟩, hT0T hx₁T0, rfl⟩
+  have hm₂ : σ₂ ∈ autOn T B := SecA.mem_autOn_iff'.mpr ⟨⟨x₂, hx₂N⟩, hT0T hx₂T0, rfl⟩
+  have hm₃ : σ₃ ∈ autOn T B := SecA.mem_autOn_iff'.mpr ⟨⟨x₃, hx₃N⟩, hx₃T, rfl⟩
   let ι₁ : MulAut ↥B → L32.Γ := fun φ =>
     (Ψ ⟨((φ ⟨b₁, hb₁B⟩ : ↥B) : G), c.le_fsuL0 (φ ⟨b₁, hb₁B⟩).2⟩).1
   let ι₂ : MulAut ↥B → L32.Γ := fun φ =>

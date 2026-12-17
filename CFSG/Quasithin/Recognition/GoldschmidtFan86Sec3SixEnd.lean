@@ -42,10 +42,10 @@ theorem false_of_le_ballStab (L : LocalFacts F) (h32 : Fan32 F) {a b c : V} (hab
   have hfinKb : Finite ↥(nbrStab Γ G b) := by
     have := F.loc_finite b
     exact Finite.of_injective (Subgroup.inclusion hKb) (Subgroup.inclusion_injective _)
-  have hne0 : U.relIndex (nbrStab Γ G b) ≠ 0 := relIndex_ne_zero_of_finite _ _
+  have hne0 : U.relIndex (nbrStab Γ G b) ≠ 0 := MS93.S512L.relIndex_ne_zero_of_finite _ _
   have hdvd := Subgroup.relIndex_dvd_of_le_left (nbrStab Γ G b) hM
   have hMne : (nbrStab Γ G a ⊓ nbrStab Γ G b ⊓ nbrStab Γ G c).relIndex (nbrStab Γ G b) ≠ 0 :=
-    relIndex_ne_zero_of_finite _ _
+    MS93.S512L.relIndex_ne_zero_of_finite _ _
   have hle4 : U.relIndex (nbrStab Γ G b) ≤ 4 := by
     have h3 : (nbrStab Γ G a ⊓ nbrStab Γ G b ⊓ nbrStab Γ G c).relIndex (nbrStab Γ G b) ≤ 4 := by
       rw [← hMKb]

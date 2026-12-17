@@ -6,6 +6,8 @@ import CFSG.LocalAnalysis.SectionRank.AmbientRank
 import CFSG.RankThree.CentralLiftU.PerfectSplit
 import CFSG.RankThree.OddKernel.RankOneQuotients
 import CFSG.RankThree.PartOne.S11d.OutCentral
+import CFSG.Shared.LocalAnalysis.ComponentInitial.PGroupRankOneClassification
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 

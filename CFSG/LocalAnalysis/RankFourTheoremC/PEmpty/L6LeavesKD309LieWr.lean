@@ -23,16 +23,11 @@ open CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.KD309 Subgroup
     rw [h]
     rfl
 
-theorem wr_pow_c (w : Wr) (n : ℕ) : (w ^ n).c = n • w.c := by
-  induction n with
-  | zero => rfl
-  | succ n ih => rw [pow_succ, Wr.mul_c, ih, succ_nsmul]
-
 theorem wr_pow_a (w : Wr) (n : ℕ) (i : ZMod 5) :
     (w ^ n).a i = ∑ j ∈ Finset.range n, w.a (i - j • w.c) := by
   induction n with
   | zero => simp
-  | succ n ih => rw [pow_succ, Wr.mul_a, ih, wr_pow_c, Finset.sum_range_succ]
+  | succ n ih => rw [pow_succ, Wr.mul_a, ih, Wr.pow_c, Finset.sum_range_succ]
 
 theorem sum_range_five (a : ZMod 5 → ZMod 5) (c i : ZMod 5) (hc : c ≠ 0) :
     ∑ j ∈ Finset.range 5, a (i - j • c) = ∑ k, a k := by
@@ -54,7 +49,7 @@ theorem sum_range_five (a : ZMod 5 → ZMod 5) (c i : ZMod 5) (hc : c ≠ 0) :
 theorem wr_pow_five_of_ne {w : Wr} (hc : w.c ≠ 0) : w ^ 5 = ⟨fun _ => ∑ i, w.a i, 0⟩ := by
   ext i
   · rw [wr_pow_a, sum_range_five w.a w.c i hc]
-  · rw [wr_pow_c]
+  · rw [Wr.pow_c]
     show (5 : ℕ) • w.c = 0
     rw [nsmul_eq_mul, ZMod.natCast_self, zero_mul]
 
@@ -64,7 +59,7 @@ theorem wr_pow_five_of_eq {w : Wr} (hc : w.c = 0) : w ^ 5 = 1 := by
     simp only [smul_zero, sub_zero, Finset.sum_const, Finset.card_range]
     show (5 : ℕ) • w.a i = 0
     rw [nsmul_eq_mul, ZMod.natCast_self, zero_mul]
-  · rw [wr_pow_c, hc]
+  · rw [Wr.pow_c, hc]
     simp
 
 theorem wr_pow_five_eq_one_iff {w : Wr} (hc : w.c ≠ 0) : w ^ 5 = 1 ↔ ∑ i, w.a i = 0 := by

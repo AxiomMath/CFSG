@@ -2,6 +2,7 @@
 module
 
 public import CFSG.Monster.B.TwoA.Unitary.Bridge
+import CFSG.Mathlib.Data.Bool.Basic
 
 @[expose] public noncomputable section
 
@@ -16,10 +17,10 @@ open CFSG.Monster CFSG.Monster.Code CFSG.Monster.Lifts CFSG.Monster.Visible
 
 theorem decW_one_shiftLeft (t : Fin 22) : decW (1 <<< (t : ℕ)) = qbW t := by
   rw [decW, Finset.sum_eq_single t]
-  · rw [bvec_apply, testBit_one_shiftLeft, decide_eq_true rfl]
+  · rw [bvec_apply, pow_testBit, decide_eq_true rfl]
     simp
   · intro i _ hit
-    rw [bvec_apply, testBit_one_shiftLeft, decide_eq_false (fun h => hit (Fin.ext h))]
+    rw [bvec_apply, pow_testBit, decide_eq_false (fun h => hit (Fin.ext h))]
     simp
   · simp
 

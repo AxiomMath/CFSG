@@ -17,7 +17,7 @@ theorem minParabolicBlockSubnormal_of_c127
   have hXH : oTwoUpper H ⊔ R ≤ H := sup_le (oTwoUpper_le H) hRH
   have hTX := le_normalizer_sup hmin.isSylow.1 hTR
   have hXsub : IsSubnormal (oTwoUpper H ⊔ R) H := isSubnormal_sup_oTwoUpper hRH
-  have hXchar : CharTwo (oTwoUpper H ⊔ R) := L246C127.Setting.charTwo_of_isSubnormal hXsub hH
+  have hXchar : CharTwo (oTwoUpper H ⊔ R) := H13.U3.NLine.charTwo_of_isSubnormal_line hXsub hH
   have hXSQ : IsSQTKCat ↥(oTwoUpper H ⊔ R) := isSQTKCat_of_isSQTKTC hXH hSQ
   have hPU : P ∈ uFamHat (oTwoUpper H ⊔ R) R := mem_uFamHat hPX hRP hminP
   have hcgs : ¬ P ≤ cgsIn (oTwoUpper H ⊔ R) R := fun h =>
@@ -31,7 +31,7 @@ theorem minParabolicBlockSubnormal_of_c127
         hL' hKL hUV hm hn hm3 hn3 hLm hKn
   subst hKeq
   have hLH : L ≤ H := hKL.trans (hL'.2.1.trans hXH)
-  exact ⟨hchi.1.1, hLH, (isSubnormal_iff_subgroupOf hLH).1
-    (A4.subnormal_trans (IsBlock2.isSubnormal hL') hXsub)⟩
+  exact ⟨hchi.1.1, hLH, (IsSubnormal.iff_subgroupOf hLH).1
+    (IsSubnormal.trans (IsBlock2.isSubnormal hL') hXsub)⟩
 
 end CFSG.Quasithin.C58NS.MPB

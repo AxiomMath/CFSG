@@ -4,6 +4,7 @@ public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.GroupTheory.LocalCores.Components
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -15,10 +16,6 @@ open scoped commutatorElement
 section Normal
 
 variable {Q₁ Q₂ : Type*} [Group Q₁] [Group Q₂]
-
-theorem card_subgroup_prod (H : Subgroup Q₁) (L : Subgroup Q₂) :
-    Nat.card (H.prod L) = Nat.card H * Nat.card L := by
-  rw [Nat.card_congr (Subgroup.prodEquiv H L).toEquiv, Nat.card_prod]
 
 theorem normal_map_fst (K : Subgroup (Q₁ × Q₂)) [hK : K.Normal] :
     (K.map (MonoidHom.fst Q₁ Q₂)).Normal :=

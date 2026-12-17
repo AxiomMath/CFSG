@@ -96,7 +96,7 @@ theorem vzL34Hom_eq_one_iff (w : W9) : vzL34Hom w = 1 ↔ w ∈ W0 := by
   constructor
   · intro h
     have hlt : actM bcVz m < 2 ^ 5 := actM_lt bcVz_lt m
-    have := bvec_inj hlt (by positivity) h
+    have := KC.BvecLoop.bvec_inj hlt (by positivity) h
     rw [mem_maskSub]
     have hz := (vzL34_ker m hm').1 this
     exact ⟨m, hz, rfl⟩
@@ -295,7 +295,7 @@ theorem vzL34Alpha_surj : Function.Surjective vzL34Alpha := by
 
 theorem vzL34_act_of_mem_Rbar {g : MulAut W9} (hg : g ∈ Rbar) (w : W9) :
     vzL34Val (g w) = vzL34Val w := by
-  have h1 : g w * w⁻¹ ∈ commV Rbar := mem_commV hg w
+  have h1 : g w * w⁻¹ ∈ commV Rbar := AGLEmbeddingD2.GN.mem_commV_gen' hg w
   rw [commV_Rbar] at h1
   have h2 : vzL34Hom (g w * w⁻¹) = 1 := (vzL34Hom_eq_one_iff _).2 h1
   have h3 : vzL34Hom (g w) = vzL34Hom w := by

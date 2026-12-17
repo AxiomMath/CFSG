@@ -6,6 +6,8 @@ public import CFSG.CGT.Foote82.EF1Bridge
 import CFSG.Quasithin.Background.A4
 import CFSG.RankThree.PartTwo.Sec19.SimsTheoremCFooteBlocks
 import CFSG.RankThree.PartTwo.Sec19.SimsTheoremCTI
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -21,7 +23,7 @@ theorem isFooteBlock_conj {H J : Subgroup G} (hJ : IsFooteBlock H J) {g : G}
     (hg : g ∈ Subgroup.normalizer (H : Set G)) :
     IsFooteBlock H (J.map (MulAut.conj g).toMonoidHom) := by
   have h := isFooteBlock_map hJ (MulAut.conj g)
-  rwa [map_conj_eq_self_of_mem_normalizer hg] at h
+  rwa [CFSG.map_conj_eq_self hg] at h
 
 omit [Finite G] in
 theorem not_comm_of_isFooteBlock {H J : Subgroup G} (hJ : IsFooteBlock H J) :
@@ -83,20 +85,6 @@ theorem le_of_isSubnormal_of_isFooteBlock {X A B C : Subgroup G} (hA : IsSubnorm
       CFSG.RankThree.PartTwo.Sec19.SimsTheoremC.le_of_forall_odd_mem_of_twoResidual hB.residual
         fun _ hx hxo => CFSG.Quasithin.mem_oTwoUpper_of_odd hx hxo
     exact (hBO.trans hO).trans inf_le_left
-
-omit [Finite G] in
-theorem pCoreOf_le_pCoreOf_of_isSubnormal {A X : Subgroup G} (h : IsSubnormal A X) :
-    pCoreOf 2 A ≤ pCoreOf 2 X := by
-  induction h with
-  | refl => exact le_rfl
-  | @step H M K hle hN _ ih =>
-    refine le_trans ?_ ih
-    refine le_pCoreOf_of_normalizes ((CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 H).trans hle)
-      ?_ (CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 H)
-    intro m hm
-    have hmH : m ∈ Subgroup.normalizer (H : Set G) :=
-      (Subgroup.normal_subgroupOf_iff_le_normalizer hle).mp hN hm
-    exact CFSG.RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf H hmH
 
 omit [Finite G] in
 theorem pCoreOf_ne_bot_of_isFooteBlock {H J : Subgroup G} (hJ : IsFooteBlock H J) :

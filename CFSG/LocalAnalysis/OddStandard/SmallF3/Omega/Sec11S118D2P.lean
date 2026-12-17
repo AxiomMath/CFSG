@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11S118D2
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11S118D2PS6
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -13,14 +14,14 @@ variable {G : Type} [Group G]
 
 theorem sec11d2_mul_self_of_mem_sup {t z d : G} (ht2 : t * t = 1) (hz2 : z * z = 1)
     (htz : t * z = z * t) (hd : d ∈ zpowers t ⊔ zpowers z) : d * d = 1 := by
-  obtain ⟨x, hx, y, hy, rfl⟩ := exists_mul_of_mem_sup_of_commute (H := zpowers t)
-    (K := zpowers z)
+  obtain ⟨x, hx, y, hy, rfl⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp (B := zpowers t)
+    (C := zpowers z)
     (fun a ha b hb => by
       obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
       obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
       exact ((show Commute t z from htz).zpow_zpow m n).eq) hd
-  rcases sec11d2_zpowers_cases ht2 hx with h1 | h1 <;>
-    rcases sec11d2_zpowers_cases hz2 hy with h2 | h2
+  rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self ht2 hx with h1 | h1 <;>
+    rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self hz2 hy with h2 | h2
   · rw [h1, h2]
     simp
   · rw [h1, h2, one_mul]

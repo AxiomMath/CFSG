@@ -1,6 +1,7 @@
 module
 
 public import CFSG.OddTranspositions.SixNineUnconditional
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -89,7 +90,7 @@ theorem exists_prime_orderOf_eq_AalphaStar (hC : HypothesisC D)
       exact (Commute.refl _).mul_left hc
     have hyy : y = y⁻¹ := by
       rw [← hyinv, ← hyu.eq, mul_inv_cancel_right]
-    exact hy1 (OddTransp.eq_one_of_mul_self_of_odd (mul_eq_one_iff_eq_inv.mpr hyy) hyodd)
+    exact hy1 (eq_one_of_mul_self_of_odd_orderOf (mul_eq_one_iff_eq_inv.mpr hyy) hyodd)
   have hujα : hC.d * y ∈ hC.alpha := by
     rcases (Set.ext_iff.mp hC.eq_alpha_union _).mp hujD with (h | h) | h
     · exact h
@@ -147,8 +148,8 @@ theorem exists_prime_orderOf_eq_AalphaStar (hC : HypothesisC D)
     have hodd2 : Odd (orderOf (y * y)) := by
       have := OddTransp.odd_orderOf_zpow hyodd 2
       rwa [zpow_two] at this
-    exact OddTransp.eq_one_of_mul_self_of_odd (SK.sq _ hyy) hodd2
-  exact hy1 (OddTransp.eq_one_of_mul_self_of_odd hyy1 hyodd)
+    exact eq_one_of_mul_self_of_odd_orderOf (SK.sq _ hyy) hodd2
+  exact hy1 (eq_one_of_mul_self_of_odd_orderOf hyy1 hyodd)
 
 end CFSG.OddTranspositions
 

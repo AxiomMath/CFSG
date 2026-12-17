@@ -105,13 +105,13 @@ theorem p_mul_self (i : Fin 4) : p i * p i = 1 := Equiv.swap_mul_self _ _
 theorem p_comm (i j : Fin 4) : p i * p j = p j * p i := by
   revert i j; unfold p; decide
 
-theorem card_support_p (i : Fin 4) : (p i).support.card = 2 := by
+theorem card_support_p (i : Fin 4) : (p i).supportFinset.card = 2 := by
   revert i; unfold p; decide
 
 theorem σ₀_mul_self : σ₀ * σ₀ = 1 := by
   unfold σ₀ p; decide
 
-theorem card_support_σ₀ : σ₀.support.card = 6 := by
+theorem card_support_σ₀ : σ₀.supportFinset.card = 6 := by
   unfold σ₀ p; decide
 
 theorem σ₀_not_mem_alt : σ₀ ∉ alternatingGroup (Fin 9) := by
@@ -135,10 +135,10 @@ theorem hat_conj (α : Perm (Fin 4)) (i : Fin 4) : hat α * p i * (hat α)⁻¹ 
 theorem hat_mem_alt (α : Perm (Fin 4)) : hat α ∈ alternatingGroup (Fin 9) := by
   rw [Perm.mem_alternatingGroup]; revert α; unfold hat; decide
 
-theorem card_support_p013 : (p 0 * p 1 * p 3).support.card = 6 := by
+theorem card_support_p013 : (p 0 * p 1 * p 3).supportFinset.card = 6 := by
   unfold p; decide
 
-theorem card_support_p23 : (p 2 * p 3).support.card = 4 := by
+theorem card_support_p23 : (p 2 * p 3).supportFinset.card = 4 := by
   unfold p; decide
 
 private theorem σ₀_ne_self : ∀ a : Fin 9, a.val < 6 → σ₀ a ≠ a := by

@@ -22,7 +22,7 @@ theorem S2Data.index_mod_four (D : S2Data S) :
   refine D.two_le_finrank_commSpace ⟨_, rfl⟩ ?_ ?_
   · rw [← map_mul]
     have : (⟨y, hyM⟩ : S.M) * ⟨y, hyM⟩ = 1 :=
-      Subtype.ext (SmithQ.mul_self_eq_one_of_isConj S hy)
+      Subtype.ext (Setting.mul_self_of_isConj S hy)
     rw [this, map_one]
   · intro h1
     have hk : (⟨y, hyM⟩ : S.M) ∈ S.ρ.ker := h1

@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSixStepOneCompCentJ
 public import CFSG.LocalAnalysis.StandardType.GGSixStepOneSmallBasic
 public import CFSG.LieType.BorelTits.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -44,12 +49,6 @@ theorem ggLe_of_coprime_generation {p : ℕ} [Fact p.Prime] {D S X : Subgroup G}
   rwa [Subgroup.mem_subgroupOf] at this
 
 omit [Finite G] in
-theorem ggMem_normalizer_pCoreOf_two {H : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (H : Set G)) :
-    g ∈ Subgroup.normalizer (pCoreOf 2 H : Set G) :=
-  CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 H hg
-
-omit [Finite G] in
 theorem ggPR_le_normalizer (R : Subgroup G) :
     ggPR R ≤ Subgroup.normalizer (R : Set G) :=
   Subgroup.map_subtype_le _
@@ -57,10 +56,10 @@ theorem ggPR_le_normalizer (R : Subgroup G) :
 theorem ggPR_inf_le_ggQR (p : ℕ) (B : Subgroup G) (x : G) (L D J R : Subgroup G) :
     ggPR R ⊓ (ggG0 p B x L D J ⊓ Subgroup.normalizer (R : Set G)) ≤ ggQR p B x L D J R := by
   refine ggLe_pCoreOf_two inf_le_right (fun g hg => ?_)
-    ((ggPCoreOf_two_isPGroup _).to_le inf_le_left)
+    ((Quasithin.H13.I1277.pcore_isPGroup _).to_le inf_le_left)
   have h1 : g ∈ Subgroup.normalizer (ggPR R : Set G) :=
-    mem_normalizer_pCoreOf (Subgroup.mem_inf.mp hg).2
-  exact mem_normalizer_inf h1 (Subgroup.le_normalizer hg)
+    ggMem_normalizer_pCoreOf (Subgroup.mem_inf.mp hg).2
+  exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf h1 (Subgroup.le_normalizer hg)
 
 end General
 
@@ -103,16 +102,16 @@ theorem GGSixCtxV2.ggSR_le_of_perD (h : GGSixCtxV2 p B Bs x L D J Δ t n f ψ) {
   have hDS : D ≤ Subgroup.normalizer (ggSR p B x L D J R : Set G) := by
     intro d hd
     have hdR := hDR hd
-    have hdP : d ∈ Subgroup.normalizer (ggPR R : Set G) := mem_normalizer_pCoreOf hdR
+    have hdP : d ∈ Subgroup.normalizer (ggPR R : Set G) := ggMem_normalizer_pCoreOf hdR
     have hdN₀ : d ∈ Subgroup.normalizer
         ((ggG0 p B x L D J ⊓ Subgroup.normalizer (R : Set G) : Subgroup G) : Set G) :=
-      mem_normalizer_inf (h.d_le_ggM hd) (Subgroup.le_normalizer hdR)
+      LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (h.d_le_ggM hd) (Subgroup.le_normalizer hdR)
     have hdQ : d ∈ Subgroup.normalizer (ggQR p B x L D J R : Set G) :=
-      ggMem_normalizer_pCoreOf_two hdN₀
-    exact mem_normalizer_inf hdP (Subgroup.le_normalizer hdQ)
+      Quasithin.zb_normalizes_pCoreOf hdN₀
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hdP (Subgroup.le_normalizer hdQ)
   have hS2 : ¬ p ∣ Nat.card (ggSR p B x L D J R) := by
     have hSp : IsPGroup 2 (ggSR p B x L D J R) :=
-      (ggPCoreOf_two_isPGroup _).to_le inf_le_left
+      (Quasithin.H13.I1277.pcore_isPGroup _).to_le inf_le_left
     obtain ⟨k, hk⟩ := hSp.exists_card_eq
     rw [hk]
     intro hd
@@ -155,9 +154,9 @@ theorem GGSixCtxV2.centralizer_le_ggM_of_data (hctx : GGSixCtxV2 p B Bs x L D J 
   have hQG₀ : Q ≤ G₀ := hQN₀.trans inf_le_left
   have hQN : Q ≤ N := hQN₀.trans inf_le_right
   have hPN : P ≤ N := Subgroup.map_subtype_le _
-  have hP2 : IsPGroup 2 P := ggPCoreOf_two_isPGroup N
-  have hQ2 : IsPGroup 2 Q := ggPCoreOf_two_isPGroup N₀
-  have hNP : N ≤ Subgroup.normalizer (P : Set G) := fun g hg => mem_normalizer_pCoreOf hg
+  have hP2 : IsPGroup 2 P := Quasithin.H13.I1277.pcore_isPGroup N
+  have hQ2 : IsPGroup 2 Q := Quasithin.H13.I1277.pcore_isPGroup N₀
+  have hNP : N ≤ Subgroup.normalizer (P : Set G) := fun g hg => ggMem_normalizer_pCoreOf hg
   have hchar : N ⊓ Subgroup.centralizer (P : Set G) ≤ P := hctx.charTwo N ⟨R, hR1, hR2, rfl⟩
   have hCJN : Subgroup.centralizer (J : Set G) ≤ N :=
     (Subgroup.centralizer_le hRJ).trans (Subgroup.centralizer_le_normalizer _)
@@ -169,26 +168,26 @@ theorem GGSixCtxV2.centralizer_le_ggM_of_data (hctx : GGSixCtxV2 p B Bs x L D J 
     · intro s hs
       show s ∈ Subgroup.normalizer ((G₀ : Subgroup G) : Set G)
       rw [← hgen]
-      exact ggMem_normalizer_sup ((inf_le_left : S ⊓ _ ≤ S).trans inf_le_right hs) (hCJ₀ hs.2)
+      exact mem_normalizer_sup_of_mem ((inf_le_left : S ⊓ _ ≤ S).trans inf_le_right hs) (hCJ₀ hs.2)
   have hPN₀ : P ⊓ N₀ ≤ Q := ggPR_inf_le_ggQR p B x L D J R
   have hSN₀ : ⁅S, N₀⁆ ≤ Q := by
     refine Subgroup.commutator_le.mpr fun s hs m hm => ?_
     have hsP : s ∈ P := hs.1
     have hsM : s ∈ ggM p B x L D J := hSM hs
-    refine hPN₀ ⟨ggCommutatorElement_mem_left hsP (hNP hm.2), ?_, ?_⟩
+    refine hPN₀ ⟨comm_mem_of_normalizer hsP (hNP hm.2), ?_, ?_⟩
     · exact ggCommutatorElement_mem_right hm.1 hsM
     · exact N.mul_mem (N.mul_mem (N.mul_mem (hPN hsP) hm.2) (N.inv_mem (hPN hsP)))
         (N.inv_mem hm.2)
   have hSQ : S ≤ Q := by
     refine ggLe_of_le_sup_of_odd (hP2.to_le inf_le_left) hQ2 inf_le_right ?_ hodd (hSQC hSM hSN₀)
-    exact hQG₀.trans fun g hg => mem_normalizer_centralizer (Subgroup.le_normalizer hg)
-  have hPQ : P ≤ Q := ggLe_of_inf_normalizer_le hP2 hQ2 (hQN.trans hNP) hSQ
+    exact hQG₀.trans fun g hg => mem_normalizer_centralizer_of_mem (Subgroup.le_normalizer hg)
+  have hPQ : P ≤ Q := le_of_inf_normalizer_le hP2 hQ2 (hQN.trans hNP) hSQ
   have hCJP : Subgroup.centralizer (J : Set G) ≤ Subgroup.normalizer (P : Set G) := hCJN.trans hNP
   by_cases hPQe : P = Q
   · intro g hg
     show g ∈ Subgroup.normalizer ((G₀ : Subgroup G) : Set G)
     rw [← hgen]
-    exact ggMem_normalizer_sup (hPQe ▸ hCJP hg) (hCJ₀ hg)
+    exact mem_normalizer_sup_of_mem (hPQe ▸ hCJP hg) (hCJ₀ hg)
   · by_cases hQcent : Q ≤ Subgroup.centralizer (P : Set G)
     · exact absurd (le_antisymm hPQ (le_inf hQN hQcent |>.trans hchar)) hPQe
     · have hZ : ggCenterOf Q ≤ P := by
@@ -209,7 +208,7 @@ theorem GGSixCtxV2.centralizer_le_ggM_of_data (hctx : GGSixCtxV2 p B Bs x L D J 
       · intro g hg
         show g ∈ Subgroup.normalizer ((G₀ : Subgroup G) : Set G)
         rw [← hJP]
-        exact ggMem_normalizer_sup (Subgroup.centralizer_le_normalizer _ hg) (hCJP hg)
+        exact mem_normalizer_sup_of_mem (Subgroup.centralizer_le_normalizer _ hg) (hCJP hg)
 
 end Ctx
 

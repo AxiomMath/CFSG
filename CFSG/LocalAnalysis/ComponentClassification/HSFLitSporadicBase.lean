@@ -41,7 +41,7 @@ theorem excluded_of_ambient_card {r : M} (hr : r ∈ H) {K : Subgroup M}
 theorem excluded_of_ambient_quasisimple {r : M} (hr : r ∈ H) {K : Subgroup M}
     (hK : centralizerIn H r = K) (hq : Open.IsQuasisimple K) : Excluded (⟨r, hr⟩ : H) :=
   Or.inr (Or.inr (Or.inl
-    (ClassicalInvolution.isQuasisimple_of_mulEquiv (centralizerEquivIn H hr hK).symm hq)))
+    (RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv (centralizerEquivIn H hr hK).symm hq)))
 
 theorem excluded_of_ambient_normal_pGroup {r : M} (hr : r ∈ H) {K : Subgroup M}
     (hK : centralizerIn H r = K)

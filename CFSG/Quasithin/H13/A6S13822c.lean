@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.A6S13822b
 public import CFSG.LieType.Simplicity.Classical
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -29,22 +31,6 @@ theorem eq_of_mIdx_eq {X Y Z : Subgroup G} (hX : IsPGroup 2 X) (hYZ : Y ≤ Z) (
     have hpos : 0 < 2 ^ mIdx X Y := by positivity
     nlinarith
   exact le_antisymm hYZ (Subgroup.relIndex_eq_one.1 h2)
-
-omit [Finite G] in
-theorem pow_mul_inv_mem {K : Subgroup G} {t k : G} (ht : t ∈ Subgroup.normalizer (K : Set G))
-    (hk : k ∈ K) (n : ℕ) : (t * k) ^ n * (t ^ n)⁻¹ ∈ K := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    have htn : t ^ n ∈ Subgroup.normalizer (K : Set G) := Subgroup.pow_mem _ ht n
-    have h1 : t ^ (n + 1) * k * (t ^ (n + 1))⁻¹ ∈ K :=
-      (Subgroup.mem_normalizer_iff.mp (Subgroup.pow_mem _ ht (n + 1)) k).mp hk
-    have e : (t * k) ^ (n + 1) * (t ^ (n + 1))⁻¹ =
-        ((t * k) ^ n * (t ^ n)⁻¹) * (t ^ (n + 1) * k * (t ^ (n + 1))⁻¹) := by
-      rw [pow_succ, pow_succ]
-      group
-    rw [e]
-    exact K.mul_mem ih h1
 
 omit [Finite G] in
 theorem conj_eq_of_card_two {A : Subgroup G} (hA : Nat.card A = 2) {g a : G}
@@ -196,7 +182,7 @@ theorem mem_pCoreOf_of_trivial (hS : S.Hyp138) {H : Subgroup G} (hH : H ∈ S.Hz
     have hta : t ^ 2 ^ a = 1 := by
       have := congrArg Subtype.val ha
       simpa using this
-    have h1 := A6Gen.pow_mul_inv_mem (hTn ht) hk (2 ^ a)
+    have h1 := pow_mul_inv_mem_13820b (hTn ht) hk (2 ^ a)
     have htk' : t * k = (c : G) := htk
     rw [hta, inv_one, mul_one, htk'] at h1
     have h3 : (c : G) ^ 2 ^ a ∈ pCoreOf 2 H := hKC ⟨h1, C.pow_mem c.2 _⟩
@@ -262,7 +248,7 @@ theorem relIndex_CH_le (hS : S.Hyp138) {H : Subgroup G} (hH : H ∈ S.Hz)
     rw [← hF1.card_V₁]
     exact Subgroup.card_map_of_injective (MulAut.conj (g : G)).injective
   have hA₁N : A₁ ≤ Subgroup.normalizer (A₁ : Set G) := Subgroup.le_normalizer
-  have hU2 : IsPGroup 2 (F8.Uγ S.V3 H (g : G)) := isPGroup_of_isElemAbelian hF.isElemAbelian_Uγ
+  have hU2 : IsPGroup 2 (F8.Uγ S.V3 H (g : G)) := LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hF.isElemAbelian_Uγ
   have hidx : ((F8.Dγ S.V3 (fsuV1 T V) H (g : G)).subgroupOf (F8.Uγ S.V3 H (g : G))).index = 2 := by
     have := HypF98.relIndex_eq_two_pow_mIdx (Y := F8.Dγ S.V3 (fsuV1 T V) H (g : G)) hU2
     rw [hm1, pow_one] at this
@@ -499,7 +485,7 @@ theorem lem13822_holds (h21 : Lem13821) (h16 : Lem13816) :
       rw [Subgroup.inf_relIndex_left] at iW
       have hle2 : (F8.DH S.V3 (fsuV1 T V) H (g : G)).relIndex W ≤
           (F8.DH S.V3 (fsuV1 T V) H (g : G)).relIndex (conjClosure S.V3 H) :=
-        Subgroup.relIndex_le_of_le_right hWU.le (relIndex_ne_zero' _ _)
+        Subgroup.relIndex_le_of_le_right hWU.le (Stroth.s1_relIndex_ne_zero _ _)
       have h2 : mIdx W (W ⊓ F8.DH S.V3 (fsuV1 T V) H (g : G)) ≤
           mIdx (conjClosure S.V3 H) (F8.DH S.V3 (fsuV1 T V) H (g : G)) := by
         rw [iW, iU] at hle2
@@ -515,12 +501,12 @@ theorem lem13822_holds (h21 : Lem13821) (h16 : Lem13816) :
         have h4 : (F8.DH S.V3 (fsuV1 T V) H (g : G)).relIndex W ≤
             (F8.DH S.V3 (fsuV1 T V) H (g : G)).relIndex
               (W ⊔ F8.DH S.V3 (fsuV1 T V) H (g : G)) :=
-          Subgroup.relIndex_le_of_le_right le_sup_left (relIndex_ne_zero' _ _)
+          Subgroup.relIndex_le_of_le_right le_sup_left (Stroth.s1_relIndex_ne_zero _ _)
         have h5 : (F8.DH S.V3 (fsuV1 T V) H (g : G)).relIndex W =
             (F8.DH S.V3 (fsuV1 T V) H (g : G)).relIndex (conjClosure S.V3 H) := by
           rw [iW, iU, h3]
         have hpos : 0 < (F8.DH S.V3 (fsuV1 T V) H (g : G)).relIndex (conjClosure S.V3 H) :=
-          Nat.pos_of_ne_zero (relIndex_ne_zero' _ _)
+          Nat.pos_of_ne_zero (Stroth.s1_relIndex_ne_zero _ _)
         have h6 : (W ⊔ F8.DH S.V3 (fsuV1 T V) H (g : G)).relIndex (conjClosure S.V3 H) = 1 := by
           nlinarith
         exact Subgroup.relIndex_eq_one.1 h6
@@ -591,11 +577,11 @@ theorem lem13823_holds (h21 : Lem13821) (h16 : Lem13816)
   set CH := conjClosure S.V3 H ⊓ Subgroup.centralizer (F8.Uγ S.V3 H (g : G) : Set G) with hCH
   have hCUU : CU ≤ conjClosure S.V3 H := centralizerMod_le_left _ _ _
   have hCUhU : CUh ≤ conjClosure S.V3 H := centralizerMod_le_left _ _ _
-  obtain ⟨x, hxU, hxD⟩ := IsConcreteLE.exists_of_lt hDγ
+  obtain ⟨x, hxU, hxD⟩ := exists_mem_notMem_of_lt hDγ
   have hxQ : x ∉ pCoreOf 2 H := fun hq => hxD (by rw [hDQ]; exact ⟨hxU, hq⟩)
   have hpos : 0 < mIdx (F8.Uγ S.V3 H (g : G)) (F8.Dγ S.V3 (fsuV1 T V) H (g : G)) := by omega
   obtain ⟨hq, -⟩ := hF.F916_2_aux s hpos hle
-  have hU2 : IsPGroup 2 (F8.Uγ S.V3 H (g : G)) := isPGroup_of_isElemAbelian hF.isElemAbelian_Uγ
+  have hU2 : IsPGroup 2 (F8.Uγ S.V3 H (g : G)) := LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hF.isElemAbelian_Uγ
   have hiD : (F8.Dγ S.V3 (fsuV1 T V) H (g : G)).relIndex (F8.Uγ S.V3 H (g : G)) = 2 := by
     rw [HypF98.relIndex_eq_two_pow_mIdx hU2, hm1, pow_one]
   have hCU2 : mIdx (conjClosure S.V3 H) CU ≤ 2 := by
@@ -636,11 +622,11 @@ theorem lem13823_holds (h21 : Lem13821) (h16 : Lem13816)
     exact W.mul_mem hw h1
   have hadd : mIdx W CW + mIdx (conjClosure S.V3 H) CUh ≤ mIdx (conjClosure S.V3 H) CU := by
     have h1 : CU.relIndex W ≤ CU.relIndex (CU ⊔ W) :=
-      Subgroup.relIndex_le_of_le_right le_sup_right (relIndex_ne_zero' _ _)
+      Subgroup.relIndex_le_of_le_right le_sup_right (Stroth.s1_relIndex_ne_zero _ _)
     have h2 := Subgroup.relIndex_mul_relIndex CU (CU ⊔ W) (conjClosure S.V3 H) le_sup_left
       (sup_le hCUU hWU.le)
     have h3 : CUh.relIndex (conjClosure S.V3 H) ≤ (CU ⊔ W).relIndex (conjClosure S.V3 H) :=
-      Nat.le_of_dvd (Nat.pos_of_ne_zero (relIndex_ne_zero' _ _))
+      Nat.le_of_dvd (Nat.pos_of_ne_zero (Stroth.s1_relIndex_ne_zero _ _))
         (Subgroup.relIndex_dvd_of_le_left (L := conjClosure S.V3 H) hCUW)
     have h4 : CU.relIndex W = 2 ^ mIdx W CW := by
       rw [← Subgroup.inf_relIndex_right, hCWeq]
@@ -701,7 +687,7 @@ theorem lem13823_holds (h21 : Lem13821) (h16 : Lem13816)
     have h1 := A6Gen.mIdx_le_of_le hUH2 hCUW
     have h2 : mIdx (conjClosure S.V3 H) (CU ⊔ W) ≤ 1 := by
       have h3 : CU.relIndex W ≤ CU.relIndex (CU ⊔ W) :=
-        Subgroup.relIndex_le_of_le_right le_sup_right (relIndex_ne_zero' _ _)
+        Subgroup.relIndex_le_of_le_right le_sup_right (Stroth.s1_relIndex_ne_zero _ _)
       have h4 := Subgroup.relIndex_mul_relIndex CU (CU ⊔ W) (conjClosure S.V3 H) le_sup_left
         (sup_le hCUU hWU.le)
       have h5 : CU.relIndex W = 2 := by

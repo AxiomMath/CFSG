@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecV1SI
 public import CFSG.Quasithin.Vol2.Ch10SecV1SH
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public noncomputable section
 
@@ -37,7 +39,7 @@ theorem comm_mem_O2 (c : NatCoord φ I) (hLn : L.Normal) {g : H}
     (hcomm : ∀ x, c.cact g hg (mat φ l *ᵥ x) = mat φ l *ᵥ c.cact g hg x) :
     g * l * g⁻¹ * (l : H)⁻¹ ∈ O2 L := by
   have hmem : g * l * g⁻¹ * (l : H)⁻¹ ∈ L := L.mul_mem (hLn.conj_mem _ l.2 g) (L.inv_mem l.2)
-  refine (mat_eq_one_iff φ ⟨_, hmem⟩).mp (eq_one_of_mulVec fun x => ?_)
+  refine (mat_eq_one_iff φ ⟨_, hmem⟩).mp (matOf_eq_one_of_fix fun x => ?_)
   set G : Subgroup.normalizer (I : Set H) := ⟨g, hg⟩
   set Λ : Subgroup.normalizer (I : Set H) := ⟨l, c.le_normalizer l.2⟩
   have hΛ : ∀ y, c.cactHom Λ y = mat φ l *ᵥ y := c.cact_of_mem l
@@ -56,7 +58,7 @@ theorem exists_y [Finite H] (c : NatCoord φ I) (hLn : L.Normal) {h : H}
       ∀ d : Fin 3 → K, (∀ i, d i ^ 3 = 1) → ∀ x,
         c.cact y hy (Matrix.diagonal d *ᵥ x) = Matrix.diagonal d *ᵥ c.cact y hy x := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨σ, hσ⟩ := c.exists_semilinear hhI (mem_normalizer_of_normal hLn h)
+  obtain ⟨σ, hσ⟩ := c.exists_semilinear hhI (normalizer_of_normal hLn h)
   set Hh : Subgroup.normalizer (I : Set H) := ⟨h, hhI⟩ with hHh
   set l₃ : ↥L := ⟨h ^ 3, hh3⟩ with hl₃
   have hT3 : ∀ x, c.cact h hhI (c.cact h hhI (c.cact h hhI x)) = mat φ l₃ *ᵥ x := fun x => by

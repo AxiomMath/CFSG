@@ -17,6 +17,8 @@ public import CFSG.Sporadic.Schreier.M12
 import CFSG.Fischer.Classification.Recognition.PSU6
 import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -71,7 +73,7 @@ theorem normalizer_zpowers_le_normalizer_of_not_mem (h131 : Item131) (hspor : Sp
   have h3L' : 3 ∣ Nat.card (L.map (MulAut.conj x).toMonoidHom) := by
     rw [Subgroup.card_map_of_injective (MulAut.conj x).injective]
     exact h3L
-  exact map_conj_eq_iff_mem_normalizer.mp (huniq _ hL' h3L')
+  exact dcm_map_conj_eq_iff.mp (huniq _ hL' h3L')
 
 theorem pow_three_eq_one_of_m12
     {X : Type} [Group X] [Finite X]
@@ -176,7 +178,7 @@ theorem false_of_actsPGL {K T : Subgroup G} {c x₀ w : G} {π : Bool} {p f : �
     have hu3K : (x₀ * w * x₀⁻¹ * w⁻¹) ^ 3 ∈ Sec4.thetaQuotCentralizer K :=
       (huU.pow hπ 3).mem_thetaQuotCentralizer (Sec4.mk_eq_one_iff_mem_statedScalars.mpr hU3)
     have hu3 : (x₀ * w * x₀⁻¹ * w⁻¹) ^ 3 = 1 := hTK _ (pow_mem huT 3) hu3K
-    obtain ⟨n, hn⟩ := Ronan138S.exists_pow_eq_of_mem_zpowers (hTc _ huT hu3)
+    obtain ⟨n, hn⟩ := GH74.Uniqueness.SU.SU1.exists_pow_eq_of_mem_zpowers (hTc _ huT hu3)
     refine ⟨n, ?_⟩
     have hcn : Ronan138S.ActsPGL ψ (x₀ * w * x₀⁻¹ * w⁻¹) ((M ^ 3) ^ n) := by
       rw [← hn]

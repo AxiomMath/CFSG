@@ -32,10 +32,6 @@ theorem isComponentOf_conj {M : Type*} [Group M] {P B : Subgroup M} {g t : M} (h
         _ = g * t * g⁻¹ * (g * y * g⁻¹) := by group
   rwa [hmap] at h
 
-theorem le_of_isSubnormal {M : Type*} [Group M] {H K : Subgroup M}
-    (h : Assembly.IsSubnormal H K) : H ≤ K :=
-  h.le
-
 theorem mem_of_isSubnormal_of_odd {M : Type*} [Group M] [Finite M] {H K : Subgroup M}
     (h : Assembly.IsSubnormal H K) {x : M} (hodd : Odd (orderOf x)) (hx : x ∈ K) :
     ∀ k : ℕ, Nat.card K = 2 ^ k * Nat.card H → x ∈ H := by
@@ -43,7 +39,7 @@ theorem mem_of_isSubnormal_of_odd {M : Type*} [Group M] [Finite M] {H K : Subgro
   | refl => exact fun _ _ => hx
   | @step H L K hle hn hLK ih =>
     intro k hk
-    have hLK' := le_of_isSubnormal hLK
+    have hLK' := Assembly.IsSubnormal.le hLK
     have h1 : Nat.card L = Nat.card H * (H.subgroupOf L).index := by
       rw [← Subgroup.card_mul_index (H.subgroupOf L),
         Nat.card_congr (subgroupOfEquivOfLe hle).toEquiv]
@@ -73,24 +69,6 @@ theorem mem_of_isSubnormal_of_odd {M : Type*} [Group M] [Finite M] {H K : Subgro
         exact (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr this)
     have := (QuotientGroup.eq_one_iff _).1 (orderOf_eq_one_iff.1 hq)
     exact mem_subgroupOf.mp this
-
-theorem card_inf_centralizer {M : Type*} [Group M] (P : Subgroup M) (x : P) :
-    Nat.card (centralizer ({x} : Set P)) = Nat.card ↥(P ⊓ centralizer ({(x : M)} : Set M)) := by
-  have hmap : (centralizer ({x} : Set P)).map P.subtype = P ⊓ centralizer ({(x : M)} : Set M) := by
-    ext y
-    constructor
-    · rintro ⟨z, hz, rfl⟩
-      refine mem_inf.mpr ⟨z.2, ?_⟩
-      rw [SetLike.mem_coe, mem_centralizer_singleton_iff] at hz
-      rw [mem_centralizer_singleton_iff]
-      exact congrArg Subtype.val hz
-    · intro hy
-      obtain ⟨hyP, hy⟩ := mem_inf.mp hy
-      refine ⟨⟨y, hyP⟩, ?_, rfl⟩
-      rw [SetLike.mem_coe, mem_centralizer_singleton_iff]
-      rw [mem_centralizer_singleton_iff] at hy
-      exact Subtype.ext hy
-  rw [← hmap, card_map_of_injective P.subtype_injective]
 
 theorem coset_of_mulAut_outer {G : Type*} [Group G] {N : Subgroup G} [N.Normal]
     (hC : centralizer (N : Set G) = ⊥) {Y : Type*} [Group Y] (e : N ≃* Y) (β : MulAut Y)

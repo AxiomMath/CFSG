@@ -4,6 +4,7 @@ public import CFSG.Quasithin.H13.NQBlockCcommFittingCores
 public import CFSG.Quasithin.H13.NQBlockCcommCommonKernels
 public import CFSG.Quasithin.H13.NQBlockCcommKernelGeneration
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.RankTwoAction
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -237,7 +238,7 @@ theorem pCore_commutator_eq_of_fitting {r : ℕ}
           simp only [commutatorElement_def]
           group
         rw [h1]
-        refine mul_mem (mem_sup_right ?_) (mem_sup_left (commutator_mem_commutator ha (mem_top l)))
+        refine mul_mem (Subgroup.mem_sup_right ?_) (Subgroup.mem_sup_left (commutator_mem_commutator ha (mem_top l)))
         exact hOn.conj_mem _ (mul_mem ho (hOn.conj_mem _ (inv_mem ho) l)) a
   refine le_antisymm hCle fun a ha => ?_
   have h1 : a ∈ ((C ⊔ O : Subgroup L) : Set L) := hFC (CFSG.pCore_le_fitting L r ha)

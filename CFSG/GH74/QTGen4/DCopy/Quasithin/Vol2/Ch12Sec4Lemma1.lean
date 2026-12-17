@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec4Lemma1
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec4Statements
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.Stmt331F4
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -24,7 +26,7 @@ theorem amalgamHypV_of_hyp1223_F4 (h1222 : Stmt12_2_2_F4) (h3228 : Stmt3_2_2_eig
   obtain ⟨-, -, hall⟩ := h3 L hyp.maximal hyp.faithful hyp.quasisimple
   obtain ⟨⟨hVT, hTV, hred, hfsu⟩, -, -, -⟩ := hall V hyp.irrPlus
   obtain ⟨-, -, hO⟩ := h3228 G T L V hfsu
-  rw [hyp.conjClosure_eq, conjClosure_eq_of_le_normalizer hTV] at hO
+  rw [hyp.conjClosure_eq, conjClosure_eq_self_of_normalizes hTV] at hO
   have hVLT : V ≤ L ⊔ T := hVT.trans le_sup_right
   have hLTV : L ⊔ T ≤ Subgroup.normalizer (V : Set G) :=
     sup_le hyp.irrPlus.2.2.1 hTV
@@ -33,8 +35,8 @@ theorem amalgamHypV_of_hyp1223_F4 (h1222 : Stmt12_2_2_F4) (h3228 : Stmt3_2_2_eig
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hVLT hLTV hVp
   have hO1 : pCoreOf 2 (L ⊔ T) ≠ ⊥ := fun h => hyp.irrPlus.2.1 (le_bot_iff.1 (h ▸ hVO))
   refine ⟨⟨rfl, charTwo_of_inH hyp.qtke.2.1 (hyp.sylow.1.toSylow hyp.sylow.2)
-      ⟨le_sup_right, hO1⟩, isSylowTwoOf_of_quasithinIsSylowTwo hyp.sylow le_sup_right,
-      isSylowTwoOf_of_quasithinIsSylowTwo hyp.sylow hTH, ?_⟩,
+      ⟨le_sup_right, hO1⟩, isSylowTwoOf_of_isSylowTwo hyp.sylow le_sup_right,
+      isSylowTwoOf_of_isSylowTwo hyp.sylow hTH, ?_⟩,
     isTwoReducedIn_iff_isPrimeReduced_subgroupOf.2 ⟨hVLT, hred⟩, ?_⟩
   · by_contra hne
     obtain ⟨M', hM', hle⟩ := exists_inM_of_pCoreOf_ne_bot hne
@@ -43,7 +45,7 @@ theorem amalgamHypV_of_hyp1223_F4 (h1222 : Stmt12_2_2_F4) (h3228 : Stmt3_2_2_eig
   · rw [← hO]
     have hCN : L ⊔ T ≤ Subgroup.normalizer
         (((L ⊔ T) ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) : Set G) :=
-      B2F.le_normalizer_inf Subgroup.le_normalizer (B2F.le_normalizer_centralizer hLTV)
+      LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer (B6.le_normalizer_centralizer hLTV)
     refine le_antisymm ?_ (F7.pCoreOf_mono_of_le_normalizer inf_le_left hCN)
     refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 (le_inf
       (CFSG.LieType.BorelTits.pCoreOf_le 2 _) (hO ▸ inf_le_right)) ?_
@@ -156,7 +158,7 @@ theorem lemma12_4_1_of_F4
   have hKH : oTwoUpper H ≤ H := oTwoUpper_le H
   have hHK : H ≤ Subgroup.normalizer (oTwoUpper H : Set G) := le_normalizer_oTwoUpper H
   have hsylH : QuasithinUnique.IsSylowTwoOf T H :=
-    isSylowTwoOf_of_quasithinIsSylowTwo hyp.sylow hTH
+    isSylowTwoOf_of_isSylowTwo hyp.sylow hTH
   rw [← VZ_eq_VZ_oTwoUpper hsylH] at hsum
   obtain ⟨W, hW, hWle⟩ : ∃ W : Subgroup G, IsA5ModuleUnder (oTwoUpper H) W ∧
       W ≤ ⁅VZ T H, oTwoUpper H⁆ := by
@@ -164,7 +166,7 @@ theorem lemma12_4_1_of_F4
     · exact ⟨_, h, le_rfl⟩
     · exact ⟨W₁, hW₁, hsup ▸ le_sup_left⟩
   have hWV : W ≤ VZ T H :=
-    hWle.trans (commutator_le_of_le_normalizer (hKH.trans hredVH.2.1))
+    hWle.trans (commutator_le_left_of_le_normalizer (hKH.trans hredVH.2.1))
   have hO2K : pCoreOf 2 (oTwoUpper H) ≤ Subgroup.centralizer (VZ T H : Set G) := by
     have h1 : pCoreOf 2 (oTwoUpper H) ≤ pCoreOf 2 H := F7.pCoreOf_mono_of_le_normalizer hKH hHK
     rw [← hCT] at h1

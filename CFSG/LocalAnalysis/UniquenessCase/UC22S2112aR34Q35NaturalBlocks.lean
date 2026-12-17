@@ -272,13 +272,14 @@ variable {ι K : Type*} [Fintype ι] [DecidableEq ι] [Field K]
   toFun g := Matrix.toLin' ((g : Matrix ι ι K).map (algebraMap K L))
   map_one' := by
     rw [Units.val_one, Matrix.map_one (algebraMap K L) (map_zero _) (map_one _),
-      Matrix.toLin'_one, Module.End.one_eq_id]
+      Matrix.toLin'_apply', Matrix.mulVecLin_one, Module.End.one_eq_id]
   map_mul' g h := by
-    rw [Units.val_mul, Matrix.map_mul, Matrix.toLin'_mul, Module.End.mul_eq_comp]
+    rw [Units.val_mul, Matrix.map_mul, Matrix.toLin'_apply', Matrix.mulVecLin_mul, Module.End.mul_eq_comp,
+      Matrix.toLin'_apply', Matrix.toLin'_apply']
 
 theorem glRep_apply (L : Type*) [Field L] [Algebra K L] (g : GL ι K) (v : ι → L) :
     glRep L g v = ((g : Matrix ι ι K).map (algebraMap K L)) *ᵥ v := by
-  exact Matrix.toLin'_apply ((g : Matrix ι ι K).map (algebraMap K L)) v
+  exact Matrix.mulVecLin_apply ((g : Matrix ι ι K).map (algebraMap K L)) v
 
 theorem glRep_injective (L : Type*) [Field L] [Algebra K L] :
     Function.Injective (glRep (ι := ι) (K := K) L) := by

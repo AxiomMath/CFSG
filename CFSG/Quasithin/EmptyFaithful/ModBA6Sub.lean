@@ -134,8 +134,6 @@ private theorem inv_fix6 : ∀ g : A6, g * g = 1 → g ≠ 1 → ∃ p : Fin 6, 
 
 private theorem a6c012_five : (a6c012 : Perm (Fin 6)) 5 = 5 := by decide
 
-private theorem a6c234_five' : (a6c234 : Perm (Fin 6)) 5 = 5 := by decide
-
 theorem no_sub_30 (S : Subgroup A6) (hx : x5 ∈ S) (h : Nat.card S = 30) : False := by
   classical
   by_cases h5 : ∃ s ∈ S, (s : Perm (Fin 6)) 0 = 5
@@ -215,7 +213,7 @@ theorem no_sub_30 (S : Subgroup A6) (hx : x5 ∈ S) (h : Nat.card S = 30) : Fals
           _ = g := by group
       rwa [h3] at h2
     have hc₁ : a6c012 ∈ S := hcyc _ a6c012_pow a6c012_five
-    have hc₂ : a6c234 ∈ S := hcyc _ a6c234_pow a6c234_five'
+    have hc₂ : a6c234 ∈ S := hcyc _ a6c234_pow H13.VolI.a6c234_five
     have hall : ∀ σ ∈ B5, σ ∈ S := by
       intro σ hσ
       obtain ⟨a, ha, b, hb, c, hc, d, hd, e, he, f, hf, rfl⟩ := alt6_words σ hσ

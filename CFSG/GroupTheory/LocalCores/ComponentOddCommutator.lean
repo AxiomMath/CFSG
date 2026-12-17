@@ -3,6 +3,7 @@ module
 public import CFSG.GroupTheory.LocalCores.Components
 import CFSG.LocalAnalysis.RankThreeEvenClassification.QuasisimpleCore
 import CFSG.CGT.PushingUpLit.CGT6.Emb5CompBasic
+import CFSG.Shared.FeitThompson.OddOrderTheorem
 
 public section
 
@@ -30,7 +31,7 @@ theorem centralizes_of_commutator_le_odd {S N R : Subgroup X}
     · have hSNle : S ≤ N := fun s hs => hle (show (⟨s, hSY hs⟩ : Y) ∈ S.subgroupOf Y from hs)
       have hdvd : Nat.card S ∣ Nat.card N := Subgroup.card_dvd_of_le hSNle
       exact False.elim ((Nat.not_even_iff_odd.mpr hNodd)
-        ((CFSG.CGT.PushingUpLit.CGT6.even_card_of_isComponent hS).two_dvd.trans hdvd
+        ((ComponentClassification.Asc75T4.even_card_of_isComponent hS).two_dvd.trans hdvd
           |> even_iff_two_dvd.mpr))
     · have hm := congrArg (Subgroup.map Y.subtype) hc
       rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hSY,

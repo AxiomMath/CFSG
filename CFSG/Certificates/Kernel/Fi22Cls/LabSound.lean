@@ -4,6 +4,10 @@ module
 public import Certificates.Data.Kernel.Fi22Cls.Lab
 public import CFSG.Certificates.Kernel.Fi22S0.KillSound
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Fi22ThreeInputs
+import CFSG.Mathlib.Data.Array
+import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -39,13 +43,13 @@ theorem labs_of {pp pj W CI REP KW KC KR : ℕ → ℕ} {lt : ℕ → ℕ → �
   have hj : ∀ i < 19683, pp i < i → pj i < 3 := by
     intro i hi hp
     have h := (hT.par_lt i (by omega) hi).2
-    rw [hpar, CFSG.KS.LyS0K.ofFnG (fun i => (pp i, pj i)) hi] at h
+    rw [hpar, KS.SporSch.LyLoop.ofFn_getP (fun i => (pp i, pj i)) hi] at h
     exact h
   have hLt : ∀ j < 3, ∀ i < 19683, lt j i < 19683 := by
     intro j hj i hi
     have h := (hT.left j hj i hi).1
-    rw [hL, CFSG.KS.LyS0K.ofFnG (fun j => Array.ofFn (n := 19683) fun i => lt j i.val) hj,
-      CFSG.KS.LyS0K.ofFnG (fun i => lt j i) hi] at h
+    rw [hL, KS.SporSch.LyLoop.ofFn_getP (fun j => Array.ofFn (n := 19683) fun i => lt j i.val) hj,
+      KS.SporSch.LyLoop.ofFn_getP (fun i => lt j i) hi] at h
     exact h
   have htm : ∀ a < 19683, ∀ b < 19683, tabMul (par ()) (L ()) a b = tm pp pj lt a b :=
     fun a ha b hb => tm_eq hpar hL hj hLt ha hb
@@ -63,22 +67,22 @@ theorem labs_of {pp pj W CI REP KW KC KR : ℕ → ℕ} {lt : ℕ → ℕ → �
   rw [htm a ha' _ haa, htm a ha' a ha'] at hc'
   have hl := hlab a ha'
   unfold labC at hl
-  rw [sB_eq] at hl
+  rw [KS.PackFld.strictB_eqP] at hl
   by_cases hr : CI a < 126
-  · rw [bRec_eq, (blt_iff _ _).2 hr] at hl
-    simp only [↓reduceIte, sB_eq, bRec_and, Bool.and_eq_true] at hl
+  · rw [KS.Raw.Orb.bIf_eq, (cent_blt _ _).2 hr] at hl
+    simp only [↓reduceIte, KS.PackFld.strictB_eqP, KS.Raw.Orb.bAnd_eq, Bool.and_eq_true] at hl
     obtain ⟨hw, he⟩ := hl
-    have hw' : W a < 19683 := (blt_iff _ _).1 hw
+    have hw' : W a < 19683 := (cent_blt _ _).1 hw
     have hx := hrep _ hr
     have g1 : lo[a]! = CI a := by
       rw [hlo]
-      exact CFSG.KS.LyS0K.ofFnG (fun i => CI i) ha'
+      exact KS.SporSch.LyLoop.ofFn_getP (fun i => CI i) ha'
     have g2 : wo[a]! = W a := by
       rw [hwo]
-      exact CFSG.KS.LyS0K.ofFnG (fun i => W i) ha'
+      exact KS.SporSch.LyLoop.ofFn_getP (fun i => W i) ha'
     have g3 : lr[CI a]! = REP (CI a) := by
       rw [hlr]
-      exact CFSG.KS.LyS0K.ofFnG (fun l => REP l) hr
+      exact KS.SporSch.LyLoop.ofFn_getP (fun l => REP l) hr
     rw [g1, g2, g3, htm _ hw' _ ha', htm _ hx _ hw', Nat.eq_of_beq_eq_true he]
     have e1 : nR = 126 := rfl
     have e2 : nS = 19683 := rfl
@@ -87,9 +91,9 @@ theorem labs_of {pp pj W CI REP KW KC KR : ℕ → ℕ} {lt : ℕ → ℕ → �
     have hb : Nat.blt (CI a) 126 = false := by
       rw [Bool.eq_false_iff]
       intro e
-      exact hr ((blt_iff _ _).1 e)
-    rw [bRec_eq, hb] at hl
-    simp only [Bool.false_eq_true, ↓reduceIte, bRec_and, Bool.and_eq_true] at hl
+      exact hr ((cent_blt _ _).1 e)
+    rw [KS.Raw.Orb.bIf_eq, hb] at hl
+    simp only [Bool.false_eq_true, ↓reduceIte, KS.Raw.Orb.bAnd_eq, Bool.and_eq_true] at hl
     obtain ⟨hw0, hk0, hne⟩ := hl
     have ew := Nat.eq_of_beq_eq_true hw0
     have ek := Nat.eq_of_beq_eq_true hk0
@@ -99,8 +103,8 @@ theorem labs_of {pp pj W CI REP KW KC KR : ℕ → ℕ} {lt : ℕ → ℕ → �
       intro e
       exact h0 (Nat.eq_of_beq_eq_true e)
     unfold killC at hk
-    rw [bRec_eq, hb0, sB_eq, hc'] at hk
-    simp only [Bool.false_eq_true, ↓reduceIte, sB_eq, bRec_and] at hk
+    rw [KS.Raw.Orb.bIf_eq, hb0, KS.PackFld.strictB_eqP, hc'] at hk
+    simp only [Bool.false_eq_true, ↓reduceIte, KS.PackFld.strictB_eqP, KS.Raw.Orb.bAnd_eq] at hk
     have hk2 : (Nat.blt (KW a) 19683 && (Nat.blt (KC a) 126 &&
         Nat.beq (tm pp pj lt (KW a) a) (tm pp pj lt (KR (KC a)) (KW a)))) = true := hk
     simp only [Bool.and_eq_true] at hk2
@@ -112,7 +116,7 @@ theorem labs_of {pp pj W CI REP KW KC KR : ℕ → ℕ} {lt : ℕ → ℕ → �
     have hn : Nat.beq a (KR 0) = true := by
       rw [e]
       exact Nat.beq_refl _
-    rw [bRec_eq, hn] at hne
+    rw [KS.Raw.Orb.bIf_eq, hn] at hne
     simp at hne
 
 end CFSG.KD.Fi22Cls

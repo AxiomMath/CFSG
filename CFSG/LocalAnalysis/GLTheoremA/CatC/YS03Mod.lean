@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.B3SporRestRu
 public import CFSG.HardMathSupport.Solomon.Coordinator.B3SporRestON
 public import CFSG.HardMathSupport.Solomon.Coordinator.B3SporRestHe
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Parts
+import CFSG.Mathlib.GroupTheory.Exponent
 
 public section
 
@@ -37,7 +38,7 @@ theorem ys03_oPrime_of_lines (hp : p.Prime) {P Q : Subgroup G} (hQP : Q ≤ P)
       GLAPPrimeCoreOf p (Subgroup.centralizer ({y} : Set G) ⊓ P) = ⊥ := by
   have : Fact p.Prime := ⟨hp⟩
   intro y hyP hyo
-  obtain ⟨g, hgP, hgQ⟩ := Co3T.exists_conj_mem_of_full hQP hQ hyP hyo
+  obtain ⟨g, hgP, hgQ⟩ := RankThree.PartTwo.KFacts.K426.exists_conj_mem_of_card hQP hQ hyP hyo
   set t := g⁻¹ * y * g with htdef
   have hto : orderOf t = p := by
     have := (MulAut.conj g⁻¹ : G ≃* G).orderOf_eq y
@@ -52,16 +53,6 @@ theorem ys03_oPrime_of_lines (hp : p.Prime) {P Q : Subgroup G} (hQP : Q ≤ P)
   exact ys03_oPrime_inf_conj (R := P)
     (fun r hr q hq => P.mul_mem (P.mul_mem hr hq) (P.inv_mem hr)) hgP ht
 
-theorem ys03_oPrimeCoreTrivialAt_of_sub (P : Subgroup G)
-    (h : ∀ x ∈ P, orderOf x = p →
-      GLAPPrimeCoreOf p (Subgroup.centralizer ({x} : Set G) ⊓ P) = ⊥) :
-    OPrimeCoreTrivialAt p ↥P := by
-  intro x hx
-  have h1 := h x x.2 (by rw [Subgroup.orderOf_coe]; exact hx)
-  rw [← CFSG.HardMathSupport.Solomon.Coordinator.map_centralizer_subtype P x,
-    ← map_glaPPrimeCoreOf_of_injective p P.subtype P.subtype_injective] at h1
-  exact (Subgroup.map_eq_bot_iff_of_injective _ P.subtype_injective).1 h1
-
 end Kit
 
 section HSMcL
@@ -74,7 +65,7 @@ theorem ys03_oPrime_five_hs100P : OPrimeCoreTrivialAt 5 ↥hs100P := by
     R3E_HS_McL_full_five_centralizer_structures
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   have hM := hs_autModel
-  refine ys03_oPrimeCoreTrivialAt_of_sub hs100P
+  refine Solomon.Coordinator.oPrimeCoreTrivialAt_subgroup_of_inf hs100P
     (ys03_oPrime_of_lines Nat.prime_five hQP (card_eq_of_sylow_subgroupOf hQP hQsyl) hs100FiveLine
       (lines_of_eq hlines) fun j => ?_)
   obtain ⟨hjR, hjconj⟩ := htrans j
@@ -95,7 +86,7 @@ theorem ys03_oPrime_five_mcl275P : OPrimeCoreTrivialAt 5 ↥mcl275P := by
     R3E_HS_McL_full_five_centralizer_structures
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   have hM := mcl_autModel
-  refine ys03_oPrimeCoreTrivialAt_of_sub mcl275P
+  refine Solomon.Coordinator.oPrimeCoreTrivialAt_subgroup_of_inf mcl275P
     (ys03_oPrime_of_lines Nat.prime_five hQP (card_eq_of_sylow_subgroupOf hQP hQsyl) mcl275FiveLine
       (lines_of_eq hlines) fun j => ?_)
   obtain ⟨hjR, hjconj⟩ := htrans j
@@ -138,7 +129,7 @@ theorem ys03_oPrime_five_ruP : OPrimeCoreTrivialAt 5 ↥ruP := by
   obtain ⟨⟨hQP, hQsyl, -, -⟩, ⟨hlines, -⟩, htrans, hrecmem, -⟩ :=
     R3E_Ru_full_five_centralizer_structures
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
-  refine ys03_oPrimeCoreTrivialAt_of_sub ruP
+  refine Solomon.Coordinator.oPrimeCoreTrivialAt_subgroup_of_inf ruP
     (ys03_oPrime_of_lines Nat.prime_five hQP (card_eq_of_sylow_subgroupOf hQP hQsyl) ruFiveLine
       (lines_of_eq hlines) fun j => ?_)
   obtain ⟨hjP, hjconj⟩ := htrans j
@@ -170,7 +161,7 @@ theorem ys03_oPrime_seven_Pv : OPrimeCoreTrivialAt 7 ↥Pv := by
   have : Fact (Nat.Prime 7) := ⟨hp7⟩
   have hPn : ∀ r ∈ Pv, ∀ q ∈ Pv, r * q * r⁻¹ ∈ Pv := fun r hr q hq =>
     Pv.mul_mem (Pv.mul_mem hr hq) (Pv.inv_mem hr)
-  refine ys03_oPrimeCoreTrivialAt_of_sub Pv
+  refine Solomon.Coordinator.oPrimeCoreTrivialAt_subgroup_of_inf Pv
     (ys03_oPrime_of_lines hp7 hQP (card_eq_of_sylow_subgroupOf hQP hQsyl) onSevenLine
       (lines_of_eq hlines) fun j => ?_)
   obtain ⟨r, t, ht, htj⟩ := hcover j
@@ -205,7 +196,7 @@ theorem ys03_oPrime_seven_heP : OPrimeCoreTrivialAt 7 ↥heP := by
   have hp7 : Nat.Prime 7 := by norm_num
   have : Fact (Nat.Prime 7) := ⟨hp7⟩
   have hM := heAutModel
-  refine ys03_oPrimeCoreTrivialAt_of_sub heP
+  refine Solomon.Coordinator.oPrimeCoreTrivialAt_subgroup_of_inf heP
     (ys03_oPrime_of_lines hp7 hQP (card_eq_of_sylow_subgroupOf hQP hQsyl) heSevenLine
       (lines_of_eq hlines) fun j => ?_)
   obtain ⟨hjR, hjconj⟩ := htrans j

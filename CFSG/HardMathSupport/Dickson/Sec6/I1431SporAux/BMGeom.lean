@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Data.Rat.Floor
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -53,14 +54,6 @@ theorem ncard_modEq_fixed [Finite G] {p : ℕ} (hp : p.Prime) {a : G} (ha : orde
     rwa [← Nat.card_congr e]
   rwa [Nat.card_coe_set_eq, Nat.card_coe_set_eq] at h'
 
-theorem invol_conj_prod {f f' : G} (hf : f * f = 1) (hf' : f' * f' = 1) :
-    f * (f * f') * f = (f * f')⁻¹ := by
-  have hf1 : f⁻¹ = f := inv_eq_of_mul_eq_one_right hf
-  have hf1' : f'⁻¹ = f' := inv_eq_of_mul_eq_one_right hf'
-  rw [mul_inv_rev, hf1, hf1']
-  calc f * (f * f') * f = (f * f) * f' * f := by simp only [mul_assoc]
-    _ = f' * f := by rw [hf, one_mul]
-
 theorem false_of_commute_three {f f' h : G} (hf : f * f = 1) (hf' : f' * f' = 1)
     (hh : h * h = 1) (hj : orderOf (f * f') = 3) (hc : orderOf (h * f) = 3)
     (hcomm : h * (f * f') = (f * f') * h) : False := by
@@ -69,7 +62,7 @@ theorem false_of_commute_three {f f' h : G} (hf : f * f = 1) (hf' : f' * f' = 1)
   have hh1 : h⁻¹ = h := inv_eq_of_mul_eq_one_right hh
   set j := f * f' with hjdef
   set c := h * f with hcdef
-  have hfj : f * j * f = j⁻¹ := invol_conj_prod hf hf'
+  have hfj : f * j * f = j⁻¹ := pair_conj hf hf'
   have hhj : h * j⁻¹ * h = j⁻¹ := by
     have hc' : Commute h j⁻¹ := Commute.inv_right (show Commute h j from hcomm)
     calc h * j⁻¹ * h = j⁻¹ * h * h := by rw [hc'.eq]
@@ -148,7 +141,7 @@ theorem three_dvd_ncard_invComm [Finite G] {x f f' : G} (hf : f ∈ invComm x)
       have h1 : f * (f * f') * f = (f * f') := by
         calc f * (f * f') * f = f * f' * f * f := by rw [← hcomm]
           _ = f * f' := by simp only [mul_assoc, hf.1, mul_one]
-      rw [invol_conj_prod hf.1 hf'.1] at h1
+      rw [pair_conj hf.1 hf'.1] at h1
       have hjj : (f * f') * (f * f') = 1 := by
         rw [mul_eq_one_iff_eq_inv]
         exact h1.symm

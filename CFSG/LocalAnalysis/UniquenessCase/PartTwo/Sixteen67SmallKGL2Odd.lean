@@ -6,6 +6,11 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Sixteen67SmallKGL2Fix
 import CFSG.Quasithin.Vol2.Ch3E213MP3A
 import CFSG.LocalAnalysis.ComponentClassification.Sol78FooteFCB
 import CFSG.RankThree.PartTwo.Sec20.SimsAsc1412L2Cent
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -36,14 +41,10 @@ theorem s1667_kgl2_sq_or_cube_mem_centralizer {Q : Type} [Group Q] {E : Subgroup
     rw [map_pow]
     exact (map_eq_one_iff c c.injective).mp (by rw [map_pow]; exact h3)
 
-theorem s1667_kgl2_mul_self_eq_one {Q : Type} [Group Q] {E : Subgroup Q} (hE : IsElemAbelian 2 E)
-    (w : ↥E) : w * w = 1 :=
-  Subtype.ext (by simpa [sq] using hE.2 (w : Q) w.2)
-
 theorem s1667_kgl2_isKleinFour_subgroupOf {Q : Type} [Group Q] [Finite Q] {J E : Subgroup Q}
     (hEJ : E ≤ J) (hE : IsElemAbelian 2 E) (hE4 : Nat.card E = 4) :
     IsKleinFour ↥(E.subgroupOf J) := by
-  refine CFSG.Quasithin.Ch3E213M.P3.isKleinFour_of_card ?_ fun w => ?_
+  refine ABGTheoremB.isKleinFour_of_card_four' ?_ fun w => ?_
   · rw [← hE4]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEJ).toEquiv
   · exact Subtype.ext (Subtype.ext (by simpa [sq] using hE.2 ((w : ↥J) : Q) w.2))
@@ -65,11 +66,11 @@ theorem k67CaseIIIAt_psl2_odd {Q : Type}
   have hcycT : IsCyclic ↥(J ⊓ centralizer ({x} : Set Q)) := φ.isCyclic.mpr hcyc
   have hcardT : Nat.card ↥(J ⊓ centralizer ({x} : Set Q)) =
       Nat.card ↥(centralizer ({x'} : Set ↥J)) := Nat.card_congr φ.toEquiv
-  have hEK : IsKleinFour ↥E := CFSG.Quasithin.Ch3E213M.P3.isKleinFour_of_card hE4
+  have hEK : IsKleinFour ↥E := ABGTheoremB.isKleinFour_of_card_four' hE4
     (s1667_kgl2_mul_self_eq_one hE)
   have hEJK : IsKleinFour ↥(E.subgroupOf J) := s1667_kgl2_isKleinFour_subgroupOf hEJ hE hE4
   have hTn : ∀ t ∈ J ⊓ centralizer ({x} : Set Q), t ∈ normalizer (E : Set Q) := fun t ht =>
-    (hN t (s1667_kg_mem_normalizer_zpowers_of_mem_centralizer (Subgroup.mem_inf.mp ht).2)).1
+    (hN t (mem_normalizer_zpowers_of_mem_centralizer (Subgroup.mem_inf.mp ht).2)).1
   have key : ∀ t ∈ J ⊓ centralizer ({x} : Set Q), t ^ 2 = 1 ∨ t ^ 3 = 1 := by
     intro t ht
     have htJ : t ∈ J := (Subgroup.mem_inf.mp ht).1
@@ -89,7 +90,7 @@ theorem k67CaseIIIAt_psl2_odd {Q : Type}
     rcases s1667_kgl2_sq_or_cube_mem_centralizer (hTn t ht) with h2 | h3
     · exact Or.inl (hcen 2 h2)
     · exact Or.inr (hcen 3 h3)
-  obtain ⟨g, hgT, hgen⟩ := s1667_kg_exists_generator hcycT
+  obtain ⟨g, hgT, hgen⟩ := exists_gen_of_cyclic hcycT
   have hxT : x ∈ J ⊓ centralizer ({x} : Set Q) :=
     ⟨hxJ, Subgroup.mem_centralizer_singleton_iff.mpr rfl⟩
   have hzT : zpowers g = J ⊓ centralizer ({x} : Set Q) :=
@@ -120,7 +121,7 @@ theorem k67CaseIIIAt_psl2_odd {Q : Type}
       (MulAut.conjNormal : Q →* MulAut ↥J)
   have hΘ : Function.Injective Θ :=
     (CFSG.ComponentClassification.AutL2Facts.autEquiv e).injective.comp
-      (s1667_kg_conjNormal_injective J hC)
+      (conjNormal_injective_of_centralizer_eq_bot J hC)
   have hE'4 : Nat.card (E.map Θ) = 4 := by
     rw [Subgroup.card_map_of_injective hΘ]
     exact hE4
@@ -182,7 +183,7 @@ theorem k67BPrimeOneAt_psl2_odd {Q : Type} [Group Q] [Finite Q] (J : Subgroup Q)
   intro x hxJ hx3 A hA hAx hAn h4
   obtain ⟨hp, hf1, -, -, F, hF, hFin, hcard, ⟨e⟩⟩ :=
     CFSG.ComponentClassification.AutL2Facts.lieModel_psl2_data h
-  have hchar : ringChar F = p := s1667_kgl2_ringChar_eq hp hcard
+  have hchar : ringChar F = p := ringChar_eq_of_card hp hcard
   have hK2 : ringChar F ≠ 2 := hchar ▸ hp2
   have hK3 : ringChar F ≠ 3 := hchar ▸ hp3
   let x' : ↥J := ⟨x, hxJ⟩
@@ -192,7 +193,7 @@ theorem k67BPrimeOneAt_psl2_odd {Q : Type} [Group Q] [Finite Q] (J : Subgroup Q)
   have hcycT : IsCyclic ↥(J ⊓ centralizer ({x} : Set Q)) := φ.isCyclic.mpr hcyc
   have hcardT : Nat.card ↥(J ⊓ centralizer ({x} : Set Q)) =
       Nat.card ↥(centralizer ({x'} : Set ↥J)) := Nat.card_congr φ.toEquiv
-  obtain ⟨g, hgT, hgen⟩ := s1667_kg_exists_generator hcycT
+  obtain ⟨g, hgT, hgen⟩ := exists_gen_of_cyclic hcycT
   have hgJ : g ∈ J := (Subgroup.mem_inf.mp hgT).1
   have hgx : g ∈ centralizer ({x} : Set Q) := (Subgroup.mem_inf.mp hgT).2
   have hzT : zpowers g = J ⊓ centralizer ({x} : Set Q) :=
@@ -203,7 +204,7 @@ theorem k67BPrimeOneAt_psl2_odd {Q : Type} [Group Q] [Finite Q] (J : Subgroup Q)
   let Θ : Q →* MulAut (CFSG.GorensteinWalter.PSL2 F) :=
     (MulAut.congr e).toMonoidHom.comp (MulAut.conjNormal : Q →* MulAut ↥J)
   have hΘ : Function.Injective Θ :=
-    (MulAut.congr e).injective.comp (s1667_kg_conjNormal_injective J hC)
+    (MulAut.congr e).injective.comp (conjNormal_injective_of_centralizer_eq_bot J hC)
   let E : Subgroup (MulAut (CFSG.GorensteinWalter.PSL2 F)) := A.map Θ
   have hE2 : ∀ α ∈ E, α * α = 1 := by
     rintro _ ⟨a, ha, rfl⟩

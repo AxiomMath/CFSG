@@ -14,19 +14,6 @@ namespace FiveTransitive.Degree58LargePrimeElevenCentralizer
 
 open MulAction
 
-theorem centralizes
-    {G : Type*} [Group G] [Finite G]
-    (Q : Subgroup G) (hQ : IsPGroup 11 Q) (hQcard : Nat.card Q ≤ 121)
-    (g : Subgroup.normalizer (Q : Set G)) (hg : g ^ 7 = 1) :
-    g.val ∈ Subgroup.centralizer (Q : Set G) := by
-  have ha : Q.normalizerMonoidHom g = 1 :=
-    ElevenGroupSmallSevenAutomorphism.eq_one hQ hQcard _ (by rw [← map_pow,hg,map_one])
-  apply Subgroup.mem_centralizer_iff.mpr
-  intro q hq
-  have hh := congrArg (fun f : MulAut Q => (f ⟨q,hq⟩).val) ha
-  rw [Q.normalizerMonoidHom_apply_apply_coe] at hh
-  exact ((mul_inv_eq_iff_eq_mul).mp hh).symm
-
 private theorem fixes_outside
     {G X : Type*} [Group G] [Finite G] [MulAction G X] [Finite X]
     (hX : Nat.card X = 58) (Q : Subgroup G) (hQ : IsPGroup 11 Q)

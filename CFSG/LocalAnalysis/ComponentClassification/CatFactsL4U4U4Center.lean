@@ -193,7 +193,7 @@ theorem center_eq_bot_of_inner_U4 {Y : Type} [Group Y] [Finite Y] [Group.IsPerfe
   have hψx : ψ x = m := toSesq_injective h 4 hxe
   apply hZ
   exfalso
-  have h2K : (2 : K) ≠ 0 := two_ne_zero_of_odd h hp2
+  have h2K : (2 : K) ≠ 0 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   have hx1 : x ≠ 1 := by
     intro h1
     rw [h1, map_one] at hψx

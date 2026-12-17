@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GroupTheory.GLnTwoSplitting.Transvection
+import CFSG.Mathlib.NumberTheory.ModularForms.EisensteinSeries.QExpansion
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -80,7 +83,7 @@ theorem e₀_ne_zero : F.e₀ ≠ 0 := fun h => by
 
 theorem notMem_span_e₀_of_mem_E' {k : E} (hk : k ∈ F.E') (hk0 : k ≠ 0) :
     k ∉ (ZMod 2) ∙ F.e₀ := by
-  rw [mem_span_singleton_iff_two]
+  rw [mem_span_singleton_iff]
   rintro (h | h)
   · exact hk0 h
   · have h' : F.π₀ k = 0 := hk.2
@@ -121,7 +124,7 @@ theorem map_eq_of_mul_self {σ : E ≃ₗ[ZMod 2] E} (hσ : σ * σ = 1) {S : Su
     have h4 : ∀ w ∈ F.E', σ.symm w ∈ F.E' := fun w hw => by
       rw [← h3] at hw
       obtain ⟨w', hw', rfl⟩ := hw
-      rwa [LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply]
+      rwa [LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply]
     refine le_antisymm (Submodule.map_le_iff_le_comap.2 fun w hw => h4 w hw) fun w hw => ?_
     refine ⟨σ w, ?_, σ.symm_apply_apply w⟩
     rw [← h3]
@@ -256,12 +259,12 @@ theorem exists_decomp [FiniteDimensional (ZMod 2) E] {σ : E ≃ₗ[ZMod 2] E} (
   have hσ₁e₀' : σ₁.symm F.e₀ = F.e₀ := by
     rw [LinearEquiv.symm_apply_eq, hσ₁e₀]
   have hχ : χ F.e₀ = 0 := by
-    rw [hχdef, LinearMap.add_apply, LinearMap.comp_apply, LinearEquiv.coe_coe, hσ₁e₀', F.π₀_e₀]
+    rw [hχdef, LinearMap.add_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, hσ₁e₀', F.π₀_e₀]
     exact two_add_self _
   set σ₂ := LinearEquiv.transvection hχ * σ₁ with hσ₂
   have hσ₂π₀ : ∀ w, F.π₀ (σ₂ w) = F.π₀ w := fun w => by
     rw [hσ₂, mul_apply_eq_comp, transvection_apply, map_add, map_smul, F.π₀_e₀, smul_eq_mul,
-      mul_one, hχdef, LinearMap.add_apply, LinearMap.comp_apply, LinearEquiv.coe_coe,
+      mul_one, hχdef, LinearMap.add_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
       LinearEquiv.symm_apply_apply, ← add_assoc, two_add_self, zero_add]
   have hσ₂ψ : ∀ w, F.ψ (σ₂ w) = F.ψ w := fun w => by
     rw [hσ₂, mul_apply_eq_comp, transvection_apply, map_add, map_smul, F.ψ_e₀, smul_zero,
@@ -291,9 +294,9 @@ theorem exists_frame {e₀ : E} {ψ : Dual (ZMod 2) E} (he₀ : e₀ ≠ 0) (hψ
   obtain ⟨u, hu⟩ : ∃ u, ψ u ≠ 0 := by
     by_contra! h
     exact hψ (LinearMap.ext h)
-  have hu1 := zmod_two_eq_one_of_ne_zero hu
+  have hu1 := zmod_two_eq_one hu
   have he₀u : e₀ ∉ (ZMod 2) ∙ u := by
-    rw [mem_span_singleton_iff_two]
+    rw [mem_span_singleton_iff]
     rintro (h | h)
     · exact he₀ h
     · rw [h, hu1] at hψe₀

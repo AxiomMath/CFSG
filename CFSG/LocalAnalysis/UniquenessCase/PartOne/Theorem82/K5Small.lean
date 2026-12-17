@@ -8,6 +8,8 @@ public import CFSG.GH74.Generic.Context
 public import CFSG.GH74.KGroups.PSL2
 public import CFSG.LocalAnalysis.AGLEmbedding.LinTwoAutCard
 public import CFSG.Quasithin.Background.SimsF5Omega5
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -17,10 +19,6 @@ open CFSG.Open Subgroup
 open CFSG.Blueprint (LieModel)
 open CFSG.ComponentClassification.OuterAutomorphisms
 open CFSG.LocalAnalysis.UniquenessCase.UC22
-
-theorem card_PSp43 : Nat.card CFSG.GH74.Exceptional.PSp43 = 25920 := by
-  rw [Nat.card_congr CFSG.GH74.Exceptional.psp43EquivU2.toEquiv]
-  exact CFSG.GH74.Exceptional.card_U2_four
 
 theorem psp43_equiv_of_lieModel {S : Type} [Group S] (h : LieModel S .PSp 2 3 1) :
     Nonempty (S ≃* CFSG.GH74.Exceptional.PSp43) := by
@@ -40,23 +38,23 @@ theorem center_PSp43_eq_bot : Subgroup.center CFSG.GH74.Exceptional.PSp43 = ⊥ 
     CFSG.ClassicalGroups.Symplectic.isSimpleGroup_statedProj_statedSp (ZMod 3) 2 (by norm_num)
       (Or.inr (Or.inl ⟨by rw [Nat.card_eq_fintype_card, ZMod.card], le_rfl⟩))
   have : IsSimpleGroup CFSG.GH74.Exceptional.PSp43 := hsimple
-  refine CFSG.HardMathSupport.Timmesfeld.DefChar.center_eq_bot_of_simple hsimple ?_
+  refine sd_center_eq_bot_of_simple hsimple ?_
   by_contra hc
   push Not at hc
   have : IsMulCommutative CFSG.GH74.Exceptional.PSp43 := ⟨⟨fun a b => hc a b⟩⟩
   have hp := (Group.is_simple_iff_prime_card (α := CFSG.GH74.Exceptional.PSp43)).1 hsimple
-  rw [card_PSp43] at hp
+  rw [CFSG.LieType.Multipliers.U42.card_PSp43] at hp
   norm_num at hp
 
 theorem dvd_25920_mulAut_PSp43 :
     25920 ∣ Nat.card (MulAut CFSG.GH74.Exceptional.PSp43) := by
   have hconj : Function.Injective (MulAut.conj : CFSG.GH74.Exceptional.PSp43 →*
       MulAut CFSG.GH74.Exceptional.PSp43) :=
-    CFSG.HardMathSupport.Timmesfeld.DefChar.conj_injective_of_center_eq_bot center_PSp43_eq_bot
+    conj_injective_of_center_bot center_PSp43_eq_bot
   have hinner : Nat.card ↥(MulAut.conj : CFSG.GH74.Exceptional.PSp43 →*
       MulAut CFSG.GH74.Exceptional.PSp43).range = 25920 := by
     rw [← Nat.card_congr (MonoidHom.ofInjective hconj).toEquiv]
-    exact card_PSp43
+    exact CFSG.LieType.Multipliers.U42.card_PSp43
   rw [← hinner]
   exact Subgroup.card_subgroup_dvd_card _
 
@@ -200,9 +198,9 @@ theorem not_sq_dvd_mulAut_of_outer_le_two {S : Type} [Group S] [Finite S]
     rw [hcard] at hprime
     norm_num at hprime
   have hZ : Subgroup.center S = ⊥ :=
-    CFSG.HardMathSupport.Timmesfeld.DefChar.center_eq_bot_of_simple hS hnab
+    sd_center_eq_bot_of_simple hS hnab
   have hconj : Function.Injective (MulAut.conj : S →* MulAut S) :=
-    CFSG.HardMathSupport.Timmesfeld.DefChar.conj_injective_of_center_eq_bot hZ
+    conj_injective_of_center_bot hZ
   have hinner : Nat.card ↥(MulAut.conj : S →* MulAut S).range = Nat.card S :=
     (Nat.card_congr (MonoidHom.ofInjective hconj).toEquiv).symm
   have hMulAut : Nat.card (MulAut S) = Nat.card (Outer S) * Nat.card S := by

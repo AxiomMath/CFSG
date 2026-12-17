@@ -27,10 +27,10 @@ omit [Finite G] in
 theorem coordGL_invAut (hc : ∀ x y : E, x * y = y * x) :
     LinAlg.coordGL f (invAut hc) = -1 := by
   apply Units.ext
-  apply Matrix.toLin'.injective
+  apply Matrix.mulVecLin_injective
   apply LinearMap.ext
   intro v
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply, LinAlg.coordGL_mulVec, LinAlg.coordLin_apply]
+  rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, LinAlg.coordGL_mulVec, LinAlg.coordLin_apply]
   have : (((-1 : GL (Fin 3) (ZMod p)) : Matrix (Fin 3) (Fin 3) (ZMod p)) *ᵥ v) = -v := by
     rw [Units.val_neg, Units.val_one, Matrix.neg_mulVec, Matrix.one_mulVec]
   rw [this]

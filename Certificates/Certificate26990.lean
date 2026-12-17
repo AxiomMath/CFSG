@@ -9,6 +9,4 @@ namespace Certificates
 
 open CertificateChecks
 
-theorem certificate26990 : CFSG.EvenSporadicStandard.Induction.suzPinCheck = true := KernelSpor.S26990.check26990
-
 end Certificates

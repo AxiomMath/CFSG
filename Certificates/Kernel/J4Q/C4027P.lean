@@ -4,6 +4,8 @@ public import Certificates.Kernel.J4Q.X0OrbOk
 public import Certificates.Kernel.J4Q.ListAux
 public import Certificates.Kernel.J4Q.LocVec
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Certificates.Kernel.J4Q.VOrbBFS
 
 public section
 
@@ -12,8 +14,6 @@ set_option maxRecDepth 400000
 namespace CertificateChecks.KernelJ4Q
 
 open CFSG.KC.J4Q CFSG.KD.J4Q CFSG.Sporadic.J4.Native CFSG.Sporadic.J4.QT CFSG.Sporadic.J4.QT2
-
-theorem rootV_wf' : rootV.wf = true := by decide
 
 @[expose] noncomputable def xPV : List Nat := (List.range 6720).map fun k => getN 0 XPTS (ch64 XQL k)
 
@@ -27,7 +27,7 @@ theorem pts_map : x0Pts.map v2N = xPV := by
   obtain ⟨-, hmap, hwf⟩ := x0Orb_ok
   unfold x0Pts xPV
   rw [map_v2N_tab (tab := frTable) (E := fun M => vecJ rm (v2N rootV) (encR M)) _
-    fun M hM => v2N_frApply hK (hwf M hM) rootV_wf']
+    fun M hM => v2N_frApply hK (hwf M hM) rootV_wf]
   have h2 : x0Orb.mats.toList.map (fun M => vecJ rm (v2N rootV) (encR M)) =
       (x0Orb.mats.toList.map encR).map (fun m => vecJ rm (v2N rootV) m) := by
     rw [List.map_map]
@@ -47,14 +47,6 @@ theorem pts_wf : ∀ p ∈ x0Pts, p.wf = true := by
   obtain ⟨M, hM, rfl⟩ := List.mem_map.1 hp
   exact wf_frApply (hwf M hM) _
 
-theorem v2N_inj {a b : V2} (h : v2N a = v2N b) : a = b := by
-  have hb := beq_v2N a b
-  rw [h, Nat.beq_refl] at hb
-  cases a
-  cases b
-  simp only [V2.beq, Bool.and_eq_true, beq_iff_eq] at hb
-  rw [hb.1, hb.2]
-
 theorem pts_xpv : ∀ p ∈ x0Pts, v2N p ∈ xPV := fun p hp => by
   rw [← pts_map]
   exact List.mem_map_of_mem hp
@@ -68,7 +60,7 @@ theorem xpts_k3 : (xPV.filter fun v => Nat.beq v (v2N rootV)).length = 480 :=
 
 theorem pts_ok : chkX0Pts = true := by
   have h0 := x0Gen_enc (i := 0) (by decide)
-  have e1 := eraseDups_map_inj (f := v2N) _ x0Pts (le_refl _) (fun a _ b _ h => v2N_inj h)
+  have e1 := eraseDups_map_inj (f := v2N) _ x0Pts (le_refl _) (fun a _ b _ h => CFSG.KC.J4Q.v2N_inj h)
   rw [pts_map] at e1
   have l1 := congrArg List.length e1
   rw [List.length_map, xpts_k1] at l1
@@ -87,7 +79,7 @@ theorem pts_ok : chkX0Pts = true := by
     simp only [andB_eq, Bool.and_eq_true] at hd
     have hmem : v2N p ∈ XPTS := by
       rw [← hkk]
-      exact getN_mem 0 XPTS _ (lt_of_blt hd.1.1)
+      exact getN_mem 0 XPTS _ (CFSG.lt_of_blt hd.1.1)
     rw [beq_v2N, v2N_frApply hK h0.1 (pts_wf p hp), h0.2]
     exact List.all_eq_true.1 xpts_k2 _ hmem
   unfold chkX0Pts

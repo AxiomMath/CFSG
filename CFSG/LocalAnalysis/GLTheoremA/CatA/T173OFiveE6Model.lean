@@ -27,7 +27,6 @@ public import CFSG.LocalAnalysis.GLTheoremA.S6.Lemma62AuxComp
 public import CFSG.LocalAnalysis.GLTheoremA.Sec5Setup
 public import CFSG.LocalAnalysis.GLTheoremB.Lemma911Proof
 public import CFSG.LocalAnalysis.LargeEvenClassification.TopScalarLiftSquare
-public import CFSG.LocalAnalysis.SignalizerFunctor
 
 public section
 
@@ -266,7 +265,7 @@ private lemma exists_dmodel_E6_of_data {Ω : Type} [Group Ω] {S B : Subgroup Ω
   obtain ⟨T, hTx, hTy⟩ := InnerDiagE6.exists_largeEvenChevEquiv (τ := .E6) (K := K)
   obtain ⟨π, hπ_surj, hπ_ker, hπ⟩ := exists_pi θ T
   have hcommB : ∀ x y : ↥B, (x : Ω) * y = y * x :=
-    fun x y => isElemAbelian_commute hB x.2 y.2
+    fun x y => RankThreeUC.S15.tiPair_comm hB x.2 y.2
   choose φ hφI hφind using fun b : ↥B => hind b b.2
   obtain ⟨φh, hφh⟩ := exists_induced_hom θ hN hcommB φ hφind
   have hφIh : ∀ b, φh b ∈ LargeEvenChevIDImage (LargeEvenCartanE 6) K

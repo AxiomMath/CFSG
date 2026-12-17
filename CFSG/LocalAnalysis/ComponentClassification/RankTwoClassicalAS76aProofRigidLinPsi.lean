@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofRigidLinAut
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofRigidQuot
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofLeviProj
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -37,20 +39,6 @@ theorem odd_card_center_SL_stdMid [Finite K] (hk : 2 ≤ k) {m : ℕ} (hm : 1 �
   exact odd_card_center_SL hm hK
 
 end StdMidSL
-
-theorem eq_one_of_commutator_eq_self {G M : Type*} [Group G] [CommGroup M] {W : Subgroup G}
-    (hW : ⁅W, W⁆ = W) (φ : ↥W →* M) (g : ↥W) : φ g = 1 := by
-  have hle : ⁅W, W⁆ ≤ φ.ker.map W.subtype := by
-    rw [Subgroup.commutator_le]
-    intro a ha b hb
-    refine ⟨⁅(⟨a, ha⟩ : ↥W), ⟨b, hb⟩⁆, ?_, rfl⟩
-    rw [SetLike.mem_coe, MonoidHom.mem_ker, map_commutatorElement,
-      commutatorElement_eq_one_iff_commute]
-    exact Commute.all _ _
-  rw [hW] at hle
-  obtain ⟨g', hg', he⟩ := hle g.2
-  obtain rfl : g' = g := Subtype.ext he
-  exact hg'
 
 theorem eq_one_of_pow_four_eq_one_of_mem_center {H : Type*} [Group H] [Finite H]
     (hodd : Odd (Nat.card (center H))) {z : H} (hz : z ∈ center H) (h4 : z ^ 4 = 1) : z = 1 := by
@@ -137,7 +125,7 @@ theorem exists_linPsi (hk : 2 ≤ k) {θ : ↥A →* projectiveSL (2 + k) K}
   set ρ' : ↥X →* GL (StdMid hk) K := (stdRho K hk).comp lam'
   have hdet : ∀ x, ((ρ' x : GL (StdMid hk) K) : Matrix (StdMid hk) (StdMid hk) K).det = 1 := by
     intro x
-    have h := congrArg Units.val (eq_one_of_commutator_eq_self
+    have h := congrArg Units.val (sp4_eq_one_of_perfect
       (CFSG.Quasithin.perfectCore_perfect _) (Matrix.GeneralLinearGroup.det.comp ρ') x)
     rw [Units.val_one] at h
     exact h
@@ -270,7 +258,7 @@ theorem linPsi_map_eq_one (hk : 2 ≤ k) (h4 : 4 ≤ Nat.card K) (hq4 : ∃ s : 
     rw [← map_pow, ← map_pow]
     exact linPsi_eq_one_of_mem_center hk h4 hθ hker hodd hpA hp2 hθp hlamX hlam hψ h3
   have hmem : ψ (γ x) ∈ M := ⟨γ x, ⟨x, hx, rfl⟩, rfl⟩
-  rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy
     (isQuasisimple_SL_stdMid hk hq4) M with hc | htop
   · exact eq_one_of_pow_four_eq_one_of_mem_center (odd_card_center_SL_stdMid hk hm hK) (hc hmem)
       (hM4 _ hmem)

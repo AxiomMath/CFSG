@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGNbrGraphD4ProofKG
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -60,7 +61,7 @@ theorem exists_conj_theta_pow_fieldAutP_of_pow {α : MulAut (Om8 K)} {e : ℕ}
     have h1 : t * f = f * t :=
       (Commute.pow_left (theta_fieldAutP σ : Commute theta f) (k % 3)).eq
     have h2 : r * f = f * r := AutOm.plusRefl_mul_fieldAutP one_le_four σ
-    have h3 : r * t * r = t⁻¹ := conj_pow_inv hr plusRefl_theta_plusRefl (k % 3)
+    have h3 : r * t * r = t⁻¹ := dihedral_t_pow hr plusRefl_theta_plusRefl (k % 3)
     obtain ⟨γ', hγ'⟩ := exists_pow_three_pow_eq h1 h2 h3 γ e
     rw [← hαe, hα] at hγ'
     have hmem : t * (r * AutOm.fieldAutP 4 (σ ^ 3 ^ e)) ∈ inner (Om8 K) := by
@@ -102,7 +103,7 @@ theorem card_le_nine_of_theta_pow (hcls : GGD4TrialityClassInput) {γ : Om8 K} {
     intro e he
     have h2 : (MulAut.conj γ * (theta ^ k * φ)) ^ 2 =
         MulAut.conj (γ * (theta ^ k * φ : MulAut (Om8 K)) γ) * (theta ^ (k + k) * (φ * φ)) := by
-      rw [conj_mul_sq, sq (theta ^ k * φ), mul_assoc, ← mul_assoc φ,
+      rw [LocalAnalysis.SymplecticFourStandard.FieldInvolution.conj_mul_sq, sq (theta ^ k * φ), mul_assoc, ← mul_assoc φ,
         ← (Commute.pow_left (theta_fieldAutP σ : Commute theta φ) k).eq, mul_assoc,
         ← mul_assoc (theta ^ k), ← pow_add]
     have hα2 : ((MulAut.conj γ * (theta ^ k * φ) : MulAut (Om8 K)) ^ 2) e = e := by

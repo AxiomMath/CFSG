@@ -78,10 +78,10 @@ theorem card_M_inf_M_le {X Y Z : Subgroup G} (hX : X ∈ R) (hY : Y ∈ omegaSet
     · rw [hc]
       intro e
       apply hZ'Y.1.2.1
-      have h1 : Y = conjSub (conjSub Y x) x⁻¹ := (Plane.conjSub_conjSub_inv Y x).symm
+      have h1 : Y = conjSub (conjSub Y x) x⁻¹ := (RankThree.PartOne.SEITZ3.conjSub_conjSub_inv' Y x).symm
       have h2 : conjSub ⁅Y, Z⁆ x⁻¹ = ⁅Y, Z⁆ := by
         conv_lhs => rw [← hxZ']
-        exact Plane.conjSub_conjSub_inv _ x
+        exact RankThree.PartOne.SEITZ3.conjSub_conjSub_inv' _ x
       rw [e, h2] at h1
       exact h1.symm
   have hrange : Set.range f ⊆
@@ -129,7 +129,7 @@ theorem injective_mul_shortRoot (hT : MTransitive R) {X Y Z : Subgroup G} (hX : 
         group
       rw [this, huX]
       conv_lhs => rw [← hzX]
-      exact Plane.conjSub_conjSub_inv X z
+      exact RankThree.PartOne.SEITZ3.conjSub_conjSub_inv' X z
     have hz'1 : z' = 1 := by
       by_contra hz'1
       exact Sec3.conjSub_ne_of_special hR hiso hZ'R hX hsXZ'.symm hz' hz'1 hz'X

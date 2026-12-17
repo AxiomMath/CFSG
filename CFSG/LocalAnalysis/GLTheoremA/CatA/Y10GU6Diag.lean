@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GU6Ug
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GU6Field
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -98,14 +99,6 @@ theorem eq_of_not_mem {d : Fin 6 → F} {l0 : F} (hW : (Eset d l0).card = 5) {r 
   have h1 := Finset.card_le_card hsub
   rw [Finset.card_pair hrs] at h1
   omega
-
-omit [DecidableEq F] [CharP F 2] in
-theorem entry_rel {m : Matrix (Fin 6) (Fin 6) F} {φ : F ≃+* F} {t : Fin 6 → F}
-    (h : m * (Matrix.diagonal t).map φ = Matrix.diagonal t * m) (r s : Fin 6) :
-    m r s * φ (t s) = t r * m r s := by
-  rw [Matrix.diagonal_map (map_zero φ)] at h
-  have := congrFun (congrFun h r) s
-  simpa [Matrix.mul_diagonal, Matrix.diagonal_mul] using this
 
 omit [Field F] [DecidableEq F] [CharP F 2] in
 theorem swap_hd {d : Fin 6 → F} {i j : Fin 6} (hdij : d i = d j) (s : Fin 6) :

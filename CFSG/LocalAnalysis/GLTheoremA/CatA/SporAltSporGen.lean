@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.SporAltSporRows
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416SporCo1Five
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -49,7 +51,7 @@ theorem grow_of_model
     rintro rfl
     exact hβ1 (map_one MulAut.conj)
   have hxo : orderOf x = p := orderOf_eq_prime hxp hx1
-  rw [KDSpor.fixSubgroup_conj_eq] at hK
+  rw [u42_fix_conj] at hK
   have hk : orderOf (φ x) = p := by rw [MulEquiv.orderOf_eq, hxo]
   have := CFSG.HardMathSupport.Dickson.I271.TabCo1.CompGood.of_mulEquiv hGood hp φ.symm (h _ hk)
   rw [MulEquiv.symm_apply_apply] at this
@@ -94,6 +96,6 @@ theorem nineRow_of_grow {s : TauCeti.SporadicName}
 theorem not_equiv_alt_of_card {T : Type} [Group T] {m : ℕ} (hm : 2 ≤ m)
     (h : Nat.card T ≠ m.factorial / 2) : Nonempty (T ≃* alternatingGroup (Fin m)) → False :=
   fun ⟨e⟩ => h ((Nat.card_congr e.toEquiv).trans
-    (CFSG.HardMathSupport.Solomon.Coordinator.YS08.L3Char.card_alt m hm))
+    (Quasithin.Vol2.Ch10.SecA.card_alt m hm))
 
 end CFSG.LocalAnalysis.GLTheoremA.SporAltRows

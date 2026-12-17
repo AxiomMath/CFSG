@@ -33,7 +33,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.G3NoProper
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_2
 public import CFSG.LocalAnalysis.StandardType.GGLatDefs
 public import CFSG.Open.SplitBNPair
-public import CFSG.Quasithin.Background.B1
 public import CFSG.Quasithin.Background.C1GNC124
 public import CFSG.Quasithin.Background.C1PackS1531Top
 public import CFSG.Quasithin.Background.E2Statements

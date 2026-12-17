@@ -73,9 +73,6 @@ theorem m0_eq : m0 = 11 := Certificates.certificate24053.1
 theorem length_subsetOf : (subsetOf m0 S0).length = 10 :=
   Certificates.certificate24053.2.1
 
-theorem r0_odd : ((X0.getD r0Idx []).filter fun l => l.1.val == 8).length % 2 = 1 :=
-  Certificates.certificate24053.2.2.1
-
 theorem img10_rels : ∀ w ∈ X1, wprod (img10 : Fin (subsetOf m0 S0).length → _) w = 1 := by
   intro w hw
   rw [wprod_img10]

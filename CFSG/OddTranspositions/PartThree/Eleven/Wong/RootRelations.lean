@@ -2,6 +2,7 @@ module
 
 public import CFSG.OddTranspositions.PartThree.Eleven.Wong.RootFourth
 public import CFSG.OddTranspositions.PartThree.Eleven.Wong.RootTwist
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -15,9 +16,6 @@ variable {G : Type} [Group G] (D : RootData G)
 section Basic
 
 variable [Finite G]
-
-private theorem card_Q : Nat.card D.Q = 125 :=
-  (D.odd_complement_of_diagonal_centralizer).1
 
 private theorem Q_commute {x y : G} (hx : x ∈ D.Q) (hy : y ∈ D.Q) : Commute x y :=
   (D.elementary_abelian_three_space).2.1 x hx y hy
@@ -44,43 +42,6 @@ private theorem qcf_eq (x : G) (hx : x ∈ D.Q) {a : Fin 3 → ZMod 5}
   rw [qcf, dite_eq_left hx]
   exact ExistsUnique.unique (Q_coords_unique D x hx)
     (Classical.choose_spec (Q_coords_unique D x hx).exists) h
-
-private theorem P1_le_Q : D.P1 ≤ D.Q := by
-  intro x hx
-  have hQV := (D.first_root_centralizer_odd_core).2.2.2.2.2.2
-  have hP1V := (D.first_root_centralizer_odd_core).2.2.2.1
-  have hxV : x ∈ D.V := hP1V hx
-  have hxQV : x ∈ D.Q ⊓ D.V := by
-    rw [hQV]
-    exact Subgroup.mem_sup_left hx
-  exact hxQV.1
-
-private theorem P3_le_V : D.P3 ≤ D.V := by
-  intro x hx
-  have hV := (D.four_root_order_and_products).2.2.1
-  show x ∈ (D.V : Set G)
-  rw [hV]
-  have hm : (1 * x) * 1 ∈ (D.P1 : Set G) * (D.P3 : Set G) * (D.P4 : Set G) :=
-    Set.mul_mem_mul (Set.mul_mem_mul (one_mem _) hx) (one_mem _)
-  simpa using hm
-
-private theorem P4_le_V : D.P4 ≤ D.V := by
-  intro x hx
-  have hV := (D.four_root_order_and_products).2.2.1
-  show x ∈ (D.V : Set G)
-  rw [hV]
-  have hm : (1 * 1) * x ∈ (D.P1 : Set G) * (D.P3 : Set G) * (D.P4 : Set G) :=
-    Set.mul_mem_mul (Set.mul_mem_mul (one_mem _) (one_mem _)) hx
-  simpa using hm
-
-private theorem P3_le_Q : D.P3 ≤ D.Q := by
-  intro x hx
-  have hQV := (D.first_root_centralizer_odd_core).2.2.2.2.2.2
-  have hxV : x ∈ D.V := P3_le_V D hx
-  have hxQV : x ∈ D.Q ⊓ D.V := by
-    rw [hQV]
-    exact Subgroup.mem_sup_right hx
-  exact hxQV.1
 
 private theorem q1_mem_Q (a : ZMod 5) : D.q1 (.ofAdd a) ∈ D.Q :=
   P1_le_Q D (MonoidHom.mem_range.mpr ⟨_, rfl⟩)
@@ -230,14 +191,8 @@ section VMul
 
 variable [Finite G]
 
-private theorem P1_le_V : D.P1 ≤ D.V :=
-  (D.first_root_centralizer_odd_core).2.2.2.1
-
 private theorem P1_commute_V {z y : G} (hz : z ∈ D.P1) (hy : y ∈ D.V) : Commute z y :=
   (D.first_root_centralizer_odd_core).2.2.2.2.1 z hz y hy
-
-private theorem commutator_V_le_P1 : ⁅D.V, D.V⁆ ≤ D.P1 :=
-  (D.first_root_centralizer_odd_core).2.2.2.2.2.1
 
 private theorem V_q3q4_mul (b c b' c' : ZMod 5) :
     ∃ t : ZMod 5,
@@ -327,17 +282,10 @@ section Powers
 
 variable [Finite G]
 
-omit [Finite G] in
-private theorem mul_three_pow {a b c : G} (hab : Commute a b) (hac : Commute a c)
-    (hbc : Commute b c) (n : ℕ) : (a * b * c) ^ n = a ^ n * b ^ n * c ^ n := by
-  rw [show a * b * c = a * (b * c) from by group]
-  rw [Commute.mul_pow (hab.mul_right hac), Commute.mul_pow hbc]
-  group
-
 private theorem Q_pow (a b c : ZMod 5) (n : ℕ) :
     (D.q1 (.ofAdd a) * D.q2 (.ofAdd b) * D.q3 (.ofAdd c)) ^ n =
       D.q1 (.ofAdd (n • a)) * D.q2 (.ofAdd (n • b)) * D.q3 (.ofAdd (n • c)) := by
-  rw [mul_three_pow (Q_commute D (q1_mem_Q D a) (q2_mem_Q D b))
+  rw [mul3_pow (Q_commute D (q1_mem_Q D a) (q2_mem_Q D b))
     (Q_commute D (q1_mem_Q D a) (q3_mem_Q D c))
     (Q_commute D (q2_mem_Q D b) (q3_mem_Q D c)) n]
   have h1 : D.q1 (.ofAdd a) ^ n = D.q1 (.ofAdd (n • a)) := by
@@ -512,26 +460,6 @@ private theorem q4_conj_q3 :
     (D.q4 (.ofAdd 1))⁻¹ * D.q3 (.ofAdd 1) * D.q4 (.ofAdd 1) =
       D.q1 (.ofAdd (lcoef D)) * D.q3 (.ofAdd 1) :=
   Classical.choose_spec (q4_conj_q3_form D)
-
-private theorem P1_inf_P3 : D.P1 ⊓ D.P3 = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  obtain ⟨hx1, hx3⟩ := hx
-  obtain ⟨a, rfl⟩ := MonoidHom.mem_range.mp hx1
-  obtain ⟨b, hb⟩ := MonoidHom.mem_range.mp hx3
-  have hv1 := vFull_eq D (P1_le_V D (MonoidHom.mem_range.mpr ⟨a, rfl⟩))
-    (a := a.toAdd) (b := 0) (c := 0) (by simp)
-  have hv3 := vFull_eq D (P3_le_V D (MonoidHom.mem_range.mpr ⟨b, rfl⟩))
-    (a := 0) (b := b.toAdd) (c := 0) (by simp)
-  rw [← hb] at hv1
-  rw [hv1] at hv3
-  have ha0 : a.toAdd = 0 := by
-    have := congrArg (fun p : ZMod 5 × ZMod 5 × ZMod 5 => p.1) hv3
-    simpa using this
-  have ha1 : a = 1 := by
-    apply Multiplicative.toAdd.injective
-    simpa using ha0
-  rw [Subgroup.mem_bot, ha1, map_one]
 
 end Coeffs
 
@@ -715,23 +643,8 @@ section StepTwoMain
 variable [Finite G]
 
 omit [Finite G] in
-private theorem conj_pow (g y : G) (n : ℕ) : g⁻¹ * y ^ n * g = (g⁻¹ * y * g) ^ n := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-      rw [pow_succ, pow_succ]
-      rw [show g⁻¹ * (y ^ n * y) * g = (g⁻¹ * y ^ n * g) * (g⁻¹ * y * g) from by group]
-      rw [ih]
-
-omit [Finite G] in
 private theorem q1_pow_val (a : ZMod 5) :
     D.q1 (.ofAdd a) = (D.q1 (.ofAdd 1)) ^ a.val := by
-  rw [← map_pow, ← ofAdd_nsmul,
-    show a.val • (1 : ZMod 5) = a from by rw [nsmul_eq_mul, ZMod.natCast_zmod_val, mul_one]]
-
-omit [Finite G] in
-private theorem q3_pow_val (a : ZMod 5) :
-    D.q3 (.ofAdd a) = (D.q3 (.ofAdd 1)) ^ a.val := by
   rw [← map_pow, ← ofAdd_nsmul,
     show a.val • (1 : ZMod 5) = a from by rw [nsmul_eq_mul, ZMod.natCast_zmod_val, mul_one]]
 
@@ -761,13 +674,13 @@ private theorem conj_xelem_power_product_eq_q2_one :
   have hq1 : (Xelem D)⁻¹ * D.q1 (.ofAdd (mcoef D)) * Xelem D =
       (D.q1 (.ofAdd (-(mcoef D))) * D.q2 (.ofAdd (-1)) *
         D.q3 (.ofAdd (-(gcoef D)))) ^ (mcoef D).val := by
-    rw [q1_pow_val D (mcoef D), conj_pow]
+    rw [q1_pow_val D (mcoef D), StandardType.GGL48.inv_mul_pow_mul]
     congr 1
     exact X_conj_q1 D
   have hq3 : (Xelem D)⁻¹ * D.q3 (.ofAdd (gcoef D)) * Xelem D =
       (D.q1 (.ofAdd (-(lcoef D))) * D.q2 (.ofAdd 0) *
         D.q3 (.ofAdd (-1))) ^ (gcoef D).val := by
-    rw [q3_pow_val D (gcoef D), conj_pow]
+    rw [q3_ofAdd_pow D (gcoef D), StandardType.GGL48.inv_mul_pow_mul]
     congr 1
     rw [X_conj_q3]
     simp
@@ -1111,7 +1024,7 @@ private theorem q2_conj_q4_pow (c : ZMod 5) :
     rw [← map_pow, ← ofAdd_nsmul,
       show c.val • (1 : ZMod 5) = c from by
         rw [nsmul_eq_mul, ZMod.natCast_zmod_val, mul_one]]
-  rw [hq4val, conj_pow, q2_one_conj_q4]
+  rw [hq4val, StandardType.GGL48.inv_mul_pow_mul, q2_one_conj_q4]
 
 private theorem q2_conj_standard_eq (a b c : ZMod 5) :
     (D.q2 (.ofAdd 1))⁻¹ *
@@ -1422,7 +1335,7 @@ private theorem q4_conj_q2_one (hg : gcoef D = 1) (b : ZMod 5) :
       = (D.q4 (.ofAdd 1))⁻¹ * (D.q2 (.ofAdd 1)) ^ b.val * D.q4 (.ofAdd 1) := by
         rw [q2_pow_val]
     _ = ((D.q4 (.ofAdd 1))⁻¹ * D.q2 (.ofAdd 1) * D.q4 (.ofAdd 1)) ^ b.val :=
-        conj_pow (D.q4 (.ofAdd 1)) (D.q2 (.ofAdd 1)) b.val
+        StandardType.GGL48.inv_mul_pow_mul (D.q4 (.ofAdd 1)) (D.q2 (.ofAdd 1)) b.val
     _ = (D.q1 (.ofAdd (mcoef D)) * D.q2 (.ofAdd 1) * D.q3 (.ofAdd (gcoef D))) ^ b.val := by
         rw [q4_conj_q2]
     _ = D.q1 (.ofAdd (b.val • mcoef D)) * D.q2 (.ofAdd (b.val • (1 : ZMod 5))) *
@@ -1445,9 +1358,9 @@ private theorem q4_conj_q3_one (hg : gcoef D = 1) (b : ZMod 5) :
     ring
   calc (D.q4 (.ofAdd 1))⁻¹ * D.q3 (.ofAdd b) * D.q4 (.ofAdd 1)
       = (D.q4 (.ofAdd 1))⁻¹ * (D.q3 (.ofAdd 1)) ^ b.val * D.q4 (.ofAdd 1) := by
-        rw [q3_pow_val]
+        rw [q3_ofAdd_pow]
     _ = ((D.q4 (.ofAdd 1))⁻¹ * D.q3 (.ofAdd 1) * D.q4 (.ofAdd 1)) ^ b.val :=
-        conj_pow (D.q4 (.ofAdd 1)) (D.q3 (.ofAdd 1)) b.val
+        StandardType.GGL48.inv_mul_pow_mul (D.q4 (.ofAdd 1)) (D.q3 (.ofAdd 1)) b.val
     _ = (D.q1 (.ofAdd (lcoef D)) * D.q3 (.ofAdd 1)) ^ b.val := by rw [q4_conj_q3]
     _ = (D.q1 (.ofAdd (lcoef D)) * D.q2 (.ofAdd 0) * D.q3 (.ofAdd 1)) ^ b.val := by simp
     _ = D.q1 (.ofAdd (b.val • lcoef D)) * D.q2 (.ofAdd (b.val • 0)) *

@@ -36,10 +36,6 @@ theorem exists_conj_D0 (P : Subgroup (Perm (Fin 5))) (hP : Nat.card P = 8) :
   · intro hx
     exact hPeq.mpr ⟨g⁻¹ * x * g, hx, by group⟩
 
-private theorem sign_conj (g y : Perm (Fin 5)) : Perm.sign (g⁻¹ * y * g) = Perm.sign y := by
-  rw [map_mul, map_mul, map_inv]
-  exact (mul_comm _ _).trans (mul_inv_cancel_left _ _)
-
 private theorem D0_inf_all : ∀ z : Perm (Fin 5),
     (z ∈ D0fin ∧ Perm.sign z = 1) ↔ (Perm.sign z = 1 ∧ z * z = 1 ∧ z 4 = 4) := by
   decide +kernel
@@ -63,7 +59,7 @@ theorem mem_inf_alt_iff_of_card_eight {P : Subgroup (Perm (Fin 5))} (hP : Nat.ca
     rw [← hq]
     simp
   subst hp4
-  have hs := sign_conj g y
+  have hs := Stellmacher.S35.Fin.sign_conj_inv g y
   have hsq : g⁻¹ * y * g * (g⁻¹ * y * g) = 1 ↔ y * y = 1 := by
     constructor
     · intro e
@@ -170,7 +166,7 @@ theorem le_fixW_of_invariant_card_le_four {P : Subgroup (Perm (Fin 5))} (hP : Na
     rw [hvdef]
     exact (hg τ).mp hτ.1
   have hvs : Perm.sign v = 1 := by
-    rw [hvdef, sign_conj]
+    rw [hvdef, Stellmacher.S35.Fin.sign_conj_inv]
     exact Equiv.Perm.mem_alternatingGroup.mp hτ.2
   have hvw : nat.act v w = w := by
     by_contra hne

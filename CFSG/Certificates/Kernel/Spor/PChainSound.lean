@@ -7,6 +7,9 @@ public import Mathlib.SetTheory.Cardinal.Finite
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
 import CFSG.Certificates.Kernel.Spor.TabWords
 import CFSG.Certificates.Kernel.Spor.PointChainCard
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Mathlib.Data.Fintype.EquivFin
 
 public section
 
@@ -33,39 +36,6 @@ structure ChainHyp (n NL m : Nat) (letters : Array Table) (base Q qb : Array Nat
     ∀ k < CNT i, tbfsPtK n (CNT i) (lvK L B NL i).length L (lvAt L B NL i) (PTS i) (POS i)
       (PAR i) (LAB i) (TI i) k = true
 
-theorem getElem!_eq_getD (a : Array Nat) (i : Nat) : a[i]! = a.toList.getD i 0 := by
-  by_cases h : i < a.size
-  · rw [getElem!_pos a i h, List.getD_eq_getElem _ _ (by simpa using h)]
-    simp
-  · rw [getElem!_neg a i h, List.getD_eq_default _ _ (by simpa using h)]
-    rfl
-
-theorem parAll_of {n chunks : Nat} {p : Nat → Bool} (h : ∀ i < n, p i = true) :
-    parAll n chunks p = true := by
-  unfold parAll
-  rw [List.all_eq_true]
-  intro t ht
-  simp only [List.mem_map, List.mem_range] at ht
-  obtain ⟨j, -, rfl⟩ := ht
-  change allStep j (chunks + 1) n p = true
-  unfold allStep
-  rw [Nat.all_eq_finRange_all, List.all_eq_true]
-  intro ⟨k, hk⟩ _
-  apply h
-  have h1 : (k + 1) * (chunks + 1) ≤ n + (chunks + 1) - 1 - j :=
-    (Nat.le_div_iff_mul_le (by omega)).1 hk
-  rw [Nat.add_mul, Nat.one_mul, Nat.mul_comm] at h1
-  generalize (chunks + 1) * k = t at h1 ⊢
-  omega
-
-theorem mapK_eq (f : Nat → Nat) (q : List Nat) : mapK f q = q.map f := by
-  induction q with
-  | nil => rfl
-  | cons x q ih =>
-    change f x :: mapK f q = _
-    rw [ih]
-    rfl
-
 theorem listEqK_iff (a b : List Nat) : listEqK a b = true ↔ a = b := by
   induction a generalizing b with
   | nil => cases b <;> simp [listEqK]
@@ -75,16 +45,6 @@ theorem listEqK_iff (a b : List Nat) : listEqK a b = true ↔ a = b := by
     | cons y b =>
       change Bool.rec (motive := fun _ => Bool) false (listEqK a b) (Nat.beq x y) = true ↔ _
       rw [Raw.Orb.bAnd_eq, Bool.and_eq_true, ih, Nat.beq_eq, List.cons.injEq]
-
-theorem map_self {l : List Nat} {f : Nat → Nat} (h : l.map f = l) : ∀ x ∈ l, f x = x := by
-  induction l with
-  | nil => simp
-  | cons y l ih =>
-    rw [List.map_cons, List.cons.injEq] at h
-    intro x hx
-    rcases List.mem_cons.1 hx with rfl | hx
-    · exact h.1
-    · exact ih h.2 x hx
 
 theorem prod_range_map (m : Nat) (f : Nat → Nat) :
     ((List.range m).map f).prod = ∏ i ∈ Finset.range m, f i := by
@@ -122,18 +82,6 @@ theorem xor_one (l : Nat) : Nat.xor l 1 = invL l := by
   · rw [xor_one_even, ite_eq_left (by omega)]
   · rw [xor_one_odd, ite_eq_right (by omega)]
     omega
-
-theorem pair_inv {n : Nat} {f g : Nat → Nat} (hf : ∀ x < n, f x < n)
-    (hgf : ∀ x < n, g (f x) = x) : ∀ y < n, f (g y) = y := by
-  intro y hy
-  have hinj : Function.Injective (fun x : Fin n => (⟨f x, hf x x.2⟩ : Fin n)) := by
-    intro a b e
-    apply Fin.ext
-    have := congrArg (fun z : Fin n => g z.val) e
-    simpa [hgf a a.2, hgf b b.2] using this
-  obtain ⟨x, hx⟩ := (Finite.injective_iff_surjective.1 hinj) ⟨y, hy⟩
-  have hx' : f x = y := congrArg Fin.val hx
-  rw [← hx', hgf x x.2]
 
 section
 
@@ -254,7 +202,7 @@ theorem tree_eq (H : ChainHyp n NL m letters base Q qb L B QL QB CNT PTS POS PAR
       treeOK n (B i) (trK n CNT PTS POS PAR LAB i) letters (lvK L B NL i).toArray = true := by
   refine tbfsK_sound (r := (lvK L B NL i).length) (L := L) (LV := lvAt L B NL i)
     ⟨by simp, fun t ht => ⟨?_, ?_, fun x hx => ?_⟩⟩ (H.tree i hi).1 (H.tree i hi).2
-  · rw [getElem!_eq_getD, List.toList_toArray]
+  · rw [get!_nat, List.toList_toArray]
     rfl
   · rw [H.letters.1]
     exact (mem_lvK.1 (lvAt_mem ht)).1
@@ -535,7 +483,7 @@ theorem sift_eq (H : ChainHyp n NL m letters base Q qb L B QL QB CNT PTS POS PAR
       Bool.rec (motive := fun _ => Bool) false
         (siftF L POS PAR LAB CNT QB QL d (l + 1) (walkInvK L (PAR l) (LAB l) k img.toList))
         (Nat.blt k (CNT l))
-    rw [Raw.Orb.strictB_eq, Raw.Orb.bAnd_eq, (H.chk.2.2.2 l hlm).1, ← getElem!_eq_getD]
+    rw [Raw.Orb.strictB_eq, Raw.Orb.bAnd_eq, (H.chk.2.2.2 l hlm).1, ← get!_nat]
     have hy : img[QB l]! < n := by
       by_cases h : QB l < img.size
       · rw [getElem!_pos img _ h]
@@ -602,7 +550,7 @@ theorem chainOK_of (H : ChainHyp n NL m letters base Q qb L B QL QB CNT PTS POS 
   obtain ⟨hbs, hb⟩ := H.base
   obtain ⟨hQ, hQlt, hqbs, hqb⟩ := H.chk
   have hQs : Q.size = QL.length := by rw [← hQ, Array.length_toList]
-  have hQget : ∀ t, Q[t]! = QL.getD t 0 := fun t => by rw [getElem!_eq_getD, hQ]
+  have hQget : ∀ t, Q[t]! = QL.getD t 0 := fun t => by rw [get!_nat, hQ]
   unfold chainOK
   simp only [Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq, allIn_iff, hbs, hNL]
   refine ⟨⟨⟨⟨⟨⟨⟨⟨H.inv.1, fun j hj => ?_⟩, by simp⟩, hqbs⟩, fun t ht => ?_⟩, fun i hi => ?_⟩,
@@ -623,7 +571,7 @@ theorem chainOK_of (H : ChainHyp n NL m letters base Q qb L B QL QB CNT PTS POS 
   · rw [levelLetters_eq H i hi.le, Array.all_eq_true']
     intro l hl
     rw [List.mem_toArray] at hl
-    apply parAll_of
+    apply KC.VecK.parAll_of
     intro k hk
     rw [trees_get hi, pts_size] at hk
     exact hS i hi l hl k hk
@@ -654,7 +602,7 @@ theorem pchainK_sound (H : ChainHyp n NL m letters base Q qb L B QL QB CNT PTS P
     rw [List.all_eq_true] at hterm
     have := hterm l hl
     rw [listEqK_iff, mapK_eq] at this
-    exact map_self this
+    exact map_selfG this
 
 end
 
@@ -920,3 +868,40 @@ end Card
 end CFSG.KS.PC
 
 end
+
+namespace CertificateChecks.KernelFi22C
+open CFSG.KS
+open CFSG.KS.PC
+set_option maxRecDepth 400000
+
+public theorem actN_prod {n : Nat} (ps : List (Equiv.Perm (Fin n))) (x : Nat) :
+    actN ps.prod x = ps.foldr (fun p y => actN p y) x := by
+  induction ps with
+  | nil => rw [List.prod_nil, actN_one, List.foldr_nil]
+  | cons p ps ih => rw [List.prod_cons, actN_mul, ih, List.foldr_cons]
+
+end CertificateChecks.KernelFi22C
+
+namespace CertificateChecks.KernelSpor.J1K
+open CFSG.Sporadic.Th.Native
+set_option maxRecDepth 400000
+
+public theorem ap_ofFn {N : Nat} {f : Nat → Nat} {x : Nat} (hx : x < N) (hf : f x < 2 ^ 32) :
+    ap (Array.ofFn (n := N) fun i => UInt32.ofNat (f i.val)) x = f x := by
+  unfold ap
+  rw [getElem!_pos _ x (by simpa using hx), Array.getElem_ofFn, UInt32.toNat_ofNat']
+  exact Nat.mod_eq_of_lt hf
+
+end CertificateChecks.KernelSpor.J1K
+
+namespace CertificateChecks.KernelFi22C
+open CFSG.KS
+open CFSG.KS.PC
+set_option maxRecDepth 400000
+
+public theorem perm_ext {n : Nat} {g h : Equiv.Perm (Fin n)} (e : ∀ x < n, actN g x = actN h x) : g = h := by
+  ext x
+  have := e x x.isLt
+  rwa [actN_of_lt _ x.isLt, actN_of_lt _ x.isLt] at this
+
+end CertificateChecks.KernelFi22C

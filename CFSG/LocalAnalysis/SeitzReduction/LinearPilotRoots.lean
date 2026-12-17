@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagElation
 public import TauCeti.LinearAlgebra.Matrix.SpecialLinearGroup.Transvection
+import CFSG.Mathlib.Logic.Equiv.Defs
+import CFSG.Shared.Mathlib.Logic.Equiv.Basic
 
 public section
 
@@ -416,22 +418,10 @@ theorem exists_conj_blockSL (σ : Equiv.Perm (Fin n)) (I : Finset (Fin n)) :
   obtain ⟨g, -, hg⟩ := exists_conj_blockSpecialLinear (K := K) σ I
   exact ⟨LinearFlag.proj n K g, map_conj_blockSL_of_mul_eq g hg⟩
 
-theorem exists_perm_apply_eq_apply_eq {a b c d : Fin n} (hab : a ≠ b) (hcd : c ≠ d) :
-    ∃ σ : Equiv.Perm (Fin n), σ a = c ∧ σ b = d := by
-  set σ₁ := Equiv.swap a c
-  have h1 : σ₁ b ≠ c := by
-    intro h
-    apply hab
-    have : σ₁ b = σ₁ a := by rw [h, Equiv.swap_apply_left]
-    exact (σ₁.injective this).symm
-  refine ⟨σ₁.trans (Equiv.swap (σ₁ b) d), ?_, ?_⟩
-  · rw [Equiv.trans_apply, Equiv.swap_apply_left, Equiv.swap_apply_of_ne_of_ne h1.symm hcd]
-  · rw [Equiv.trans_apply, Equiv.swap_apply_left]
-
 theorem exists_conj_rootSL2 (a b c d : Fin n) (hab : a ≠ b) (hcd : c ≠ d) :
     ∃ g : LinearFlag.projectiveSL n K,
       (rootSL2 a b).map (MulAut.conj g).toMonoidHom = rootSL2 c d := by
-  obtain ⟨σ, hσa, hσb⟩ := exists_perm_apply_eq_apply_eq hab hcd
+  obtain ⟨σ, hσa, hσb⟩ := exists_perm_pair hab hcd
   obtain ⟨g, hg⟩ := exists_conj_blockSL (K := K) σ {a, b}
   refine ⟨g, ?_⟩
   rw [rootSL2, hg, rootSL2, Finset.map_insert, Finset.map_singleton, Equiv.coe_toEmbedding, hσa,

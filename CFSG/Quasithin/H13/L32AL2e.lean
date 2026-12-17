@@ -24,7 +24,7 @@ theorem exists_ctxL2_of_red (hA37 : A37ForSQTK) (hA38 : A38ForSQTK)
     hA37 hA38 R.S.hz.1.2 R.hK
   have hyN : ∀ y ∈ l1 T L V, y ^ 3 = 1 → y ∈ Subgroup.normalizer (K : Set G) :=
     fun y hy hy3 =>
-      mem_normalizer_of_cube hKH (h121.imp_right fun h => h.1) (Setting147.l1H' R.S hy) hy3
+      CFSG.Quasithin.H13.L32A.C.mem_normalizer_of_cube hKH (h121.imp_right fun h => h.1) (Setting147.l1H' R.S hy) hy3
   obtain ⟨t₀, ht₀T, ht₀N⟩ : ∃ t ∈ T, t ∉ Subgroup.normalizer (K : Set G) := by
     by_contra h
     push Not at h
@@ -49,7 +49,7 @@ theorem eq_one_of_centralizes (hA37 : A37ForSQTK) (hA38 : A38ForSQTK) (h76 : Lem
   have S := R.S
   have hKH := le_of_mem_cComp R.hK
   have hTH := Setting147.TH' S
-  have hSH := isSylowTwoOf_of_quasithinIsSylowTwo S.hyp.fsu.sylow hTH
+  have hSH := isSylowTwoOf_of_isSylowTwo S.hyp.fsu.sylow hTH
   have hmono : ∀ {A B : Subgroup G}, A ≤ B → modO2Image (A6.g1 T V) A ≤ modO2Image (A6.g1 T V) B :=
     fun h => Subgroup.map_mono fun _ hz => h hz
   have hK₀H : conjClosure K T ≤ A6.g1 T V := conjClosure_le fun s hs k hk =>
@@ -135,7 +135,7 @@ theorem not_isTransvection_red (hA37 : A37ForSQTK) (hA38 : A38ForSQTK)
   obtain ⟨t₀, C⟩ := exists_ctxL2_of_red hA37 hA38 R
   have hMod := stmtL32NModule_of_inputs h1332 h1334
   have : IsMulCommutative ↥V := (hMod G T L V C.S.hyp.hyp C.S.hyp.fsu).1.1
-  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 C.S.hyp (stmt13_3_2_two_of h1332) hMod h1222
+  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 C.S.hyp (CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332) hMod h1222
   have S14 := Hyp147.set14 C.S.hyp h1222 h1332 h1334 hV2
   obtain ⟨y, hyL, hy3, hfpfy⟩ := exists_l1_fpf C.S.hyp hMod h1222 h1332 h1334
   have hl1 : L₁Of L (fsuV1 T V) = l1 T L V := oTwoRes_eq_oTwoUpper _

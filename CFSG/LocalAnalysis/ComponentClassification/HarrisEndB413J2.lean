@@ -73,7 +73,7 @@ theorem false_of_injective [IsSimpleGroup X]
       zpowers (betaBar (w ^ (orderOf w / 2) * t ^ i * z ^ j))
   · exact hJ.false_of_pCore_eq hnab hFC hKC hI hKF hπi hQ hcent
   · obtain ⟨W, hW, hUW⟩ := hs.exists_W
-    have htW : t ∈ W := hUW (hs.beta.lt.le (mem_sup_left (mem_sup_left (mem_zpowers t))))
+    have htW : t ∈ W := hUW (hs.beta.lt.le (Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers t))))
     exact hJ.not_isSylowOf_W hnab hFC hKC hI hKF hcent hW htW
       (isSylowOf_top_of_normalizer_le hW (hJ.normalizer_W_le hKC hQ hW hUW))
 
@@ -100,7 +100,7 @@ theorem harris413_J2
       obtain ⟨a, b, hab⟩ := hEnab
       exact hab ((mem_center_iff.mp (h ▸ mem_top a) b).symm)
   refine JLayer.false_of_injective (hs := hs) (π := e.toMonoidHom) hnab hFC hKC hI hKF
-    ⟨h412, h47, isQuasisimple_of_isSimpleGroup hEnab, hout, e.surjective, ?_, ?_⟩ e.injective
+    ⟨h412, h47, LocalAnalysis.RankThreeTheoremC.zja_isQuasisimple_of_simple hEnab, hout, e.surjective, ?_, ?_⟩ e.injective
   · rw [hZ]
     exact (MonoidHom.ker_eq_bot_iff _).mpr e.injective
   · rw [hZ, card_bot]

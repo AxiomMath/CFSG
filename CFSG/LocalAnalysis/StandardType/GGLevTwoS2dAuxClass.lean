@@ -66,7 +66,9 @@ theorem levTwoS2d_d_eq_zero_of_eq_neg {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
 
 private theorem levTwoS2d_not_dvd_det {p : ℕ} [Fact p.Prime] (n : ℕ) (hn : 2 ≤ n) (hp2 : p ≠ 2) :
     ¬ (p : ℤ) ∣ (cartanD n).det := by
-  rw [show (cartanD n).det = 4 from by rw [cartanD_eq]; exact CartanMatrix.D_det hn]
+  rw [show (cartanD n).det = 4 from by
+    rw [cartanD_eq]
+    exact (Matrix.det_submatrix_equiv_self Fin.revPerm _).trans (CartanMatrix.D_det hn)]
   intro h
   have h4 : p ∣ 4 := by exact_mod_cast h
   have hp_ge : 2 ≤ p := (Fact.out : p.Prime).two_le

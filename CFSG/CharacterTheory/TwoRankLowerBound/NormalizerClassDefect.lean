@@ -1,6 +1,9 @@
 module
 
 public import CFSG.CharacterTheory.TwoRankLowerBound.PrincipalBlockDefect
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+public import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -41,27 +44,6 @@ theorem classDefect_iff_exists_at {group : Type*} [Group group]
   · rintro ⟨element, hclass, hdefect⟩
     rw [← hclass]
     exact classDefectAt_classDefect hdefect
-
-set_option backward.isDefEq.respectTransparency false in
-theorem conjugation_centralizer_singleton_eq {group : Type*} [Group group]
-    (element conjugator : group) :
-    (Subgroup.centralizer ({element} : Set group)).map (MulAut.conj conjugator).toMonoidHom =
-      Subgroup.centralizer ({conjugator * element * conjugator⁻¹} : Set group) := by
-  apply le_antisymm (conjugation_centralizer_singleton_le element conjugator)
-  intro other hother
-  have hbackward := conjugation_centralizer_singleton_le
-    (conjugator * element * conjugator⁻¹) conjugator⁻¹
-  have hconjugated := hbackward (Subgroup.mem_map_of_mem (MulAut.conj conjugator⁻¹).toMonoidHom hother)
-  have hmember : conjugator⁻¹ * other * conjugator ∈ Subgroup.centralizer ({element} : Set group) := by
-    change conjugator⁻¹ * other * conjugator⁻¹⁻¹ ∈
-      Subgroup.centralizer ({conjugator⁻¹ * (conjugator * element * conjugator⁻¹) * conjugator⁻¹⁻¹} : Set group)
-      at hconjugated
-    have hequal : conjugator⁻¹ * (conjugator * element * conjugator⁻¹) * conjugator⁻¹⁻¹ = element := by group
-    rw [hequal] at hconjugated
-    simpa only [inv_inv] using hconjugated
-  exact Subgroup.mem_map.mpr ⟨conjugator⁻¹ * other * conjugator, hmember, by
-    change conjugator * (conjugator⁻¹ * other * conjugator) * conjugator⁻¹ = other
-    group⟩
 
 @[expose] noncomputable def centralizerConjugationEquiv {group : Type*} [Group group]
     (element conjugator : group) :
@@ -272,7 +254,7 @@ theorem p_subgroup_sylow_image_conjugator {group : Type*} [Group group] [Finite 
       change (MulAut.conj conjugator) localMember ∈ MulAut.conj conjugator • (larger : Subgroup ambient)
       exact (Subgroup.mem_smul_pointwise_iff_exists _ _ _).mpr ⟨localMember, hlocalMember, rfl⟩
     exact Subgroup.mem_map.mpr ⟨(MulAut.conj conjugator) localMember, hconjugated, rfl⟩
-  · rwa [conjugation_subgroup_card]
+  · rwa [card_map_conj]
 
 theorem exact_defect_normalizer_fusion {group : Type*} [Group group] [Finite group]
     (prime : ℕ) [Fact prime.Prime] (primary : Subgroup group) (element other : group)
@@ -296,14 +278,14 @@ theorem exact_defect_normalizer_fusion {group : Type*} [Group group] [Finite gro
     exact Subgroup.mem_centralizer_singleton_iff.mpr (Subgroup.mem_centralizer_iff.mp hother member hmember)
   have hcard : Nat.card ((targetSylow : Subgroup _).map
       (Subgroup.centralizer ({other} : Set group)).subtype) ≤ Nat.card primary := by
-    rw [← htarget, conjugation_subgroup_card]
+    rw [← htarget, card_map_conj]
   obtain ⟨adjustment, hadjustment⟩ := p_subgroup_sylow_image_conjugator prime primary _
     (classDefectAt_isPGroup hdefect) hcontains targetSylow hcard
   have hnormalizes : adjustment.val⁻¹ * original ∈ Subgroup.normalizer (primary : Set group) := by
     apply Subgroup.mem_normalizer_iff_map_conj_eq.mpr
     change primary.map (MulAut.conj (adjustment.val⁻¹ * original)).toMonoidHom = primary
-    rw [← conjugation_subgroup_map_mul, htarget, ← hadjustment,
-      conjugation_subgroup_map_mul, inv_mul_cancel, conjugation_subgroup_map_one]
+    rw [← Subgroup.map_conj_map_conj, htarget, ← hadjustment,
+      Subgroup.map_conj_map_conj, inv_mul_cancel, map_conj_one']
   refine ⟨⟨adjustment.val⁻¹ * original, hnormalizes⟩, ?_⟩
   have hfix : adjustment.val⁻¹ * other * adjustment.val = other := by
     have hcommute : Commute adjustment.val other :=

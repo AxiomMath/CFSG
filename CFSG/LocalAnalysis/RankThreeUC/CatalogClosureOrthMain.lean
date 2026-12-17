@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeUC.CatalogClosureOrthCompl
 public import CFSG.ClassicalGroups.Orthogonal.Eichler
 public import CFSG.LocalAnalysis.RankThreeUC.CatalogClosureOrthFlag
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -186,7 +187,7 @@ theorem eichler_move [CharP K 2] {W₁ W₂ : Submodule K V} (h1 : ∀ w ∈ W�
   have hQw : Q w = 0 := h1 w hw
   have hwa : polar Q w a = 0 := mem_perpQ.1 ha w hw
   have haw : polar Q a w = 0 := by rw [polar_comm]; exact hwa
-  have haa : polar Q a a = 0 := by rw [polar_self_eq_two_mul, h2', zero_mul]
+  have haa : polar Q a a = 0 := by rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, h2', zero_mul]
   have hxa : Q a + polar Q x a = 0 := by
     have := QuadraticMap.map_add Q x a
     rw [hu, h2 x hx, zero_add] at this

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.PairedBinaryLinearThreeTensorOrbitsModels
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.BinaryThreeSpaceFixedCodimensions
 public import CFSG.Open.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -80,10 +81,6 @@ theorem sgn2_mul : ∀ a b d e a' b' d' e' : ZMod 2, a * e + b * d = 1 → a' * 
       sgn2 a b d e + sgn2 a' b' d' e' := by
   decide
 
-theorem sub_eq_add_zmod2 (x y : ZMod 2) : x - y = x + y := by
-  revert x y
-  decide
-
 theorem mul_apply_three (M M' : Mat3) (i j : Fin 3) :
     (M * M') i j = M i 0 * M' 0 j + M i 1 * M' 1 j + M i 2 * M' 2 j := by
   rw [Matrix.mul_apply, Fin.sum_univ_three]
@@ -99,7 +96,7 @@ theorem ppt_det {g : S} (hg : g ∈ Ppt) :
   have h' : (g : Mat3) 0 0 * (g : Mat3) 1 1 - (g : Mat3) 0 1 * (g : Mat3) 1 0 = 1 := by
     rw [← h]
     ring
-  rwa [sub_eq_add_zmod2] at h'
+  rwa [zmod2_sub_eq_add] at h'
 
 theorem sgnPt_mul_aux {g h : S} (hg : g ∈ Ppt) (hh : h ∈ Ppt) :
     sgn2 (((g * h : S) : Mat3) 0 0) (((g * h : S) : Mat3) 0 1) (((g * h : S) : Mat3) 1 0)

@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.SmithEKO
 public import CFSG.Certificates.Kernel.Spor.PK.MiscPerm
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -54,10 +55,6 @@ theorem fd_cons {w m X : Nat} (hm : m < 2 ^ w) (j : Nat) :
   unfold fd
   rw [Nat.mul_succ, Nat.pow_add, Nat.mul_comm (2 ^ (w * j)) (2 ^ w), ← Nat.div_div_eq_div_mul,
     Nat.add_mul_div_right _ _ (Nat.two_pow_pos w), Nat.div_eq_of_lt hm, Nat.zero_add]
-
-theorem fd_zero (w j : Nat) : fd w 0 j = 0 := by
-  unfold fd
-  rw [Nat.zero_div, Nat.zero_mod]
 
 theorem at'_packK : ∀ (P : List Nat), (∀ m ∈ P, m < 2 ^ 693) → ∀ j, at' 693 (packK P) j = P.getD j 0
   | [], _, j => by
@@ -174,21 +171,6 @@ theorem stabK_sound {TP : Nat → Nat} {M : Nat} {l : List Nat} : ∀ {W : List 
     rw [e, Bool.and_eq_true, wImgK_iff] at h
     rw [List.forall_mem_cons]
     exact ⟨h.1, stabK_sound h.2⟩
-
-theorem recAll_iff (p : Nat → Bool) : ∀ n : Nat,
-    Nat.rec (motive := fun _ => Bool) true (fun k acc => acc && p k) n = true ↔ ∀ k < n, p k = true
-  | 0 => ⟨fun _ k hk => absurd hk (Nat.not_lt_zero k), fun _ => rfl⟩
-  | n + 1 => by
-    have e : Nat.rec (motive := fun _ => Bool) true (fun k acc => acc && p k) (n + 1) =
-        (Nat.rec (motive := fun _ => Bool) true (fun k acc => acc && p k) n && p n) := rfl
-    rw [e, Bool.and_eq_true, recAll_iff p n]
-    constructor
-    · rintro ⟨h, hn⟩ k hk
-      rcases Nat.lt_succ_iff_lt_or_eq.1 hk with hk | rfl
-      · exact h k hk
-      · exact hn
-    · intro h
-      exact ⟨fun k hk => h k (by omega), h n (by omega)⟩
 
 theorem sgK_sound {TP : Nat → Nat} {l : List Nat} : ∀ {W : List Nat} {SG : List (List Nat)},
     sgK TP l W SG = true → ∀ g < W.length, (SG.getD g []).length = 21 ∧

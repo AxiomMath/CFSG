@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S151ZG
 public import CFSG.Quasithin.EmptyFaithful.S151ZR
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -26,7 +27,7 @@ theorem SMin.isMinParabolic' [Finite G] {L S P : Subgroup G} (h : SMin L S P) (h
   refine zb_isMinParabolic_of hSH ?_ fun K hSK hKH => h.S_maximal hSK hKH
   intro hH
   apply hnn
-  exact fun x hx => zb_mem_normalizer_inf (hH (Subgroup.mem_sup_left hx))
+  exact fun x hx => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hH (Subgroup.mem_sup_left hx))
     (Subgroup.le_normalizer (h.le hx))
 
 theorem s1516_normalizer_le_M [Finite G] {T Mc M Z₁ Z₂ V₁ V₂ L : Subgroup G}
@@ -40,7 +41,7 @@ theorem s1516_normalizer_le_M [Finite G] {T Mc M Z₁ Z₂ V₁ V₂ L : Subgrou
   have hb0 : baum S ≠ ⊥ := C1GN.baum_ne_bot hS2 hS0
   intro g hg
   have hmap : (baum S).map (MulAut.conj g).toMonoidHom = baum S := by
-    rw [baum_map_mulEquiv, map_conj_eq_of_mem_normalizer hg]
+    rw [baum_map_mulEquiv, map_conj_eq_of_mem_normalizer' hg]
   have hgb : g ∈ Subgroup.normalizer ((baum S : Subgroup G) : Set G) := by
     have key : ∀ x : G, x ∈ baum S ↔ g⁻¹ * x * g ∈ baum S := by
       intro x

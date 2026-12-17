@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.RouteD.SCRTwinGenSL4Mat
 public import CFSG.ClassicalInvolution.RouteD.TwinYR2SpinStmt
 import CFSG.ClassicalInvolution.RouteD.SCRSp4Base
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -25,7 +27,7 @@ theorem sq_eq_of_center0 (B₀ : SL(2, F))
   rw [b0_neg_one_inv, ← map_mul, ← map_mul] at h
   obtain ⟨r, hr, hrY⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp h
   have hY := congrArg (fun z : Matrix (Fin 4) (Fin 4) F => z) hrY
-  simp only [coe_blockSL, CFSG.ClassicalInvolution.ModelFacts.Orth15.OuterL4.blockMat_four_zero,
+  simp only [coe_blockSL, ModelFacts.L6C.blockMat_four_zero,
     Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_neg,
     Matrix.SpecialLinearGroup.coe_one] at hY
   have e00 := congrFun (congrFun hY 0) 0
@@ -62,18 +64,6 @@ theorem sq_eq_of_center2 (B₀ : SL(2, F))
   · linear_combination -e23
   · linear_combination -e32
   · linear_combination -e33
-
-theorem mem_center_of_conj {G : Type*} [Group G] {g w : G}
-    (h : g * w * g⁻¹ ∈ Subgroup.center G) : w ∈ Subgroup.center G := by
-  have := (inferInstance : (Subgroup.center G).Normal).conj_mem _ h g⁻¹
-  simpa [mul_assoc] using this
-
-theorem sup_centralizer_conj {G : Type*} [Group G] (g x₁ x₂ x₃ : G)
-    (h : Subgroup.centralizer ({x₁} : Set G) ⊔ Subgroup.centralizer ({x₂} : Set G) ⊔
-      Subgroup.centralizer ({x₃} : Set G) = ⊤) :
-    Subgroup.centralizer ({g * x₁ * g⁻¹} : Set G) ⊔ Subgroup.centralizer ({g * x₂ * g⁻¹} : Set G) ⊔
-      Subgroup.centralizer ({g * x₃ * g⁻¹} : Set G) = ⊤ :=
-  CFSG.ClassicalInvolution.RouteD.SCRSp4.sup_centralizer_conj g x₁ x₂ x₃ h
 
 theorem sl4_gen (h2 : (2 : F) ≠ 0) {R R' : Subgroup SL(4, F)}
     (hR : R ∈ longRootSet (K := F) (show 2 ≤ 4 by norm_num))

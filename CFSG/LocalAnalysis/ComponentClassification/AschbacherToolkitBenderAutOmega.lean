@@ -21,11 +21,6 @@ theorem mem_smul_iff {α : MulAut G} {S : Sylow 2 G} {g : G} :
   rw [Sylow.pointwise_smul_def, Subgroup.mem_pointwise_smul_iff_inv_smul_mem]
   rfl
 
-omit [Finite G] in
-theorem mem_conj_smul_iff {x : G} {S : Sylow 2 G} {g : G} :
-    g ∈ ((x • S : Sylow 2 G) : Subgroup G) ↔ x⁻¹ * g * x ∈ (S : Subgroup G) := by
-  rw [Sylow.smul_def, mem_smul_iff, MulAut.inv_apply, MulAut.conj_symm_apply]
-
 theorem smul_eq_of_mapsTo {α : MulAut G} {S : Sylow 2 G} (h : ∀ s ∈ (S : Subgroup G), α s ∈ S) :
     α • S = S := by
   have hle : ((α • S : Sylow 2 G) : Subgroup G) ≤ S := by
@@ -62,7 +57,7 @@ theorem eq_one_of_mem_of_mem {R S : Sylow 2 G}
   have hxM : x ∈ M := Subgroup.le_normalizer hxR
   have hxD : x ∈ D := by
     refine ⟨hxM, ?_⟩
-    rw [← hg, mem_conj_smul_iff] at hxS
+    rw [← hg, CGT.T75B.mem_smul_sylow] at hxS
     refine ⟨g⁻¹ * x * g, Subgroup.le_normalizer hxS, ?_⟩
     change g * (g⁻¹ * x * g) * g⁻¹ = x
     group

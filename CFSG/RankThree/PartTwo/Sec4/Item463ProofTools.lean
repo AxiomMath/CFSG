@@ -4,6 +4,11 @@ import CFSG.RankThree.PartTwo.Sec10.Item10Std
 import CFSG.RankThree.PartTwo.Sec11.Item116EiiCoprime
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.RankThree.PartTwo.Sec4.Notation
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -38,7 +43,7 @@ theorem exists_isPGroup_two_le_commutator {G : Type} [Group G] [Finite G] {A H :
     exact (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr h2)
   have hS3 : ¬ 3 ∣ Nat.card S := fun h => hH3 (h.trans (Subgroup.card_dvd_of_le hS.1))
   refine ⟨⁅S, A⁆, Subgroup.commutator_mono hS.1 le_rfl, ?_, hSA,
-    Sec6.le_normalizer_commutator_right S A, ?_⟩
+    Subgroup.normalizer_commutator_ge_right S A, ?_⟩
   · exact hS.2.1.to_le (Subgroup.le_normalizer_iff_commutator_le_left.mp hAS)
   · exact RankThreeEvenClassification.Helpers.coprime_commutator_idempotent 3 Nat.prime_three A S
       hA hS3 hAS
@@ -69,28 +74,6 @@ theorem sylow_normal_of_le_center {P : Type*} [Group P] [Finite P] {Z : Subgroup
   rw [h]
   exact (S : Subgroup P).mul_mem ((S : Subgroup P).mul_mem hs hn) ((S : Subgroup P).inv_mem hs)
 
-theorem ker_conj_eq_center {Q : Type*} [Group Q] :
-    (MulAut.conj : Q →* MulAut Q).ker = Subgroup.center Q := by
-  ext g
-  rw [MonoidHom.mem_ker, Subgroup.mem_center_iff]
-  constructor
-  · intro h x
-    have := congrArg (fun σ : MulAut Q => σ x) h
-    simp only [MulAut.conj_apply, MulAut.one_apply] at this
-    calc x * g = g * x * g⁻¹ * g := by rw [this]
-      _ = g * x := by group
-  · intro h
-    ext x
-    simp only [MulAut.conj_apply, MulAut.one_apply]
-    rw [← h x]
-    group
-
-theorem conj_apply_eq {Q : Type*} [Group Q] (σ : MulAut Q) (x : Q) :
-    MulAut.conj (σ x) = σ * MulAut.conj x * σ⁻¹ := by
-  ext y
-  simp only [MulAut.conj_apply, MulAut.mul_apply, map_mul, map_inv, MulEquiv.apply_symm_apply,
-    MulAut.inv_apply]
-
 theorem exists_twoSubgroup_of_le_range_conj {Q : Type*} [Group Q] [Finite Q]
     {R : Subgroup (MulAut Q)} (hR2 : IsPGroup 2 R)
     (hR1 : R ≠ ⊥) (hRi : R ≤ (MulAut.conj : Q →* MulAut Q).range) :
@@ -106,7 +89,7 @@ theorem exists_twoSubgroup_of_le_range_conj {Q : Type*} [Group Q] [Finite Q]
     exact ⟨⟨x, hρ⟩, rfl⟩
   have hker : f.ker = (Subgroup.center Q).subgroupOf P := by
     ext x
-    rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf, ← ker_conj_eq_center, MonoidHom.mem_ker]
+    rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf, ← LocalAnalysis.UniquenessCase.PartOne.Section8.ker_conj, MonoidHom.mem_ker]
     constructor
     · intro h
       exact congrArg Subtype.val h
@@ -210,7 +193,7 @@ theorem exists_invariant_twoSubgroup_of_le_sup {G : Type} [Group G] [Finite G]
     exact ⟨⟨u, hUN hu⟩, hφu, rfl⟩
   obtain ⟨T, hT2, hT1, hTinv⟩ := exists_twoSubgroup_of_le_range_conj hR2 hR1 hRi
   have hAV' : A ≤ Subgroup.normalizer ((Sec10.thetaPreimage L T : Subgroup G) : Set G) := by
-    refine Sec6.le_normalizer_of_forall_conj_mem fun y hy v hv => ?_
+    refine le_normalizer_of_forall_conj fun y hy v hv => ?_
     obtain ⟨hvL, hvT⟩ := Sec10.mem_thetaPreimage_iff.mp hv
     have hyN : y ∈ N := hAL hy
     have hyv : y * v * y⁻¹ ∈ L := (Subgroup.mem_normalizer_iff.mp hyN v).mp hvL

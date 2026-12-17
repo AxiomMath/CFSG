@@ -64,7 +64,7 @@ private theorem normalizer_pCoreOf {D : Data G} {Ch : Choice2011 G} (c : Ctx23L 
     exact uc22main1_conj_mem_pCoreOf (K := c.L) hnorm hn hx
   · rw [Subgroup.le_normalizer_iff]
     intro n hn x hx
-    exact uc22main1_conj_mem_pCoreOf_self hn hx
+    exact Quasithin.H13.kzPCoreOfConj_kz3 hn hx
 
 private theorem V_le_pCoreOf_L (D : Data G) (Ch : Choice2011 G) (h4 : S23_4 D Ch)
     (h1930 : H1930 D) (c : Ctx23L D Ch) {hV : IsElemAbelian 2 c.V}
@@ -80,7 +80,7 @@ private theorem V_le_pCoreOf_L (D : Data G) (Ch : Choice2011 G) (h4 : S23_4 D Ch
 private theorem pCoreOf_L_le_pCoreOf_sup {D : Data G} {Ch : Choice2011 G} (c : Ctx23L D Ch)
     (hHP : c.L ⊔ D.T ≤ Subgroup.normalizer (CFSG.Open.pCoreOf 2 c.L : Set G)) :
     CFSG.Open.pCoreOf 2 c.L ≤ CFSG.Open.pCoreOf 2 (c.L ⊔ D.T) :=
-  uc22main1_le_pCoreOf ((uc22main1_pCoreOf_le c.L).trans le_sup_left)
+  uc22main1_le_pCoreOf ((uc22p20b_pCoreOf_le c.L).trans le_sup_left)
     (uc22main1_isPGroup_pCoreOf c.L)
     (fun _n hn x hx => (Subgroup.mem_normalizer_iff.mp (hHP hn) x).mp hx)
 
@@ -138,7 +138,7 @@ private theorem exists_chiefSect (D : Data G) (Ch : Choice2011 G) (h4 : S23_4 D 
   obtain ⟨X, Y, hVY, hYX, hXP, hNX, hNY, hsq, hXQ, hnot⟩ :=
     exists_section_of_not_commutator_le (p := 2) (H := c.L ⊔ D.T) (L := c.L)
       (Q := CFSG.Open.pCoreOf 2 (c.L ⊔ D.T)) (P := CFSG.Open.pCoreOf 2 c.L) (V := c.V)
-      le_sup_left (uc22main1_pCoreOf_le _) hVP hO2LleQ (uc22main1_isPGroup_pCoreOf _)
+      le_sup_left (uc22p20b_pCoreOf_le _) hVP hO2LleQ (uc22main1_isPGroup_pCoreOf _)
       hHP hHQ (Ctx23L.sup_le_normalizer_V D Ch c) c.hL.1.2.1
       (not_commutator_pCoreOf_le_V D Ch h4 h23 h205 h640 h1930 c h3)
   exact ⟨chiefSect_of_section c hVY hYX hXP hO2LleQ hQleT hNX hNY hsq hXQ hK0Q hnot⟩
@@ -248,7 +248,7 @@ private theorem relIndex_centMod_le_two_of_mem_U {D : Data G} {Ch : Choice2011 G
     (S.hNY (Subgroup.mem_sup_right huT)) ?_
   intro x hx
   have hcomm : ⁅x, u⁆ ∈ D.Z := Subgroup.commutator_le.mp hT₀U x hx.2 u hu
-  have hZV : D.Z ≤ c.V := uc22p22v_le_conjClosure c.N D.Z
+  have hZV : D.Z ≤ c.V := InS3.Campbell340.le_conjClosure_self c.N D.Z
   have h1 : ⁅u, x⁆ ∈ c.V := by
     have h2 : ⁅u, x⁆ = ⁅x, u⁆⁻¹ := by
       simp only [commutatorElement_def]
@@ -474,7 +474,7 @@ private theorem exists_swap_data (D : Data G) (Ch : Choice2011 G) (c : Ctx23L D 
   obtain ⟨w, hw⟩ := κ.α_surj (sl2W : Matrix.SpecialLinearGroup (Fin 2) κ.K)
   have h2w : κ.α w * κ.α w = 1 := by
     rw [hw]
-    exact sl2W_mul_self
+    exact StandardType.SympMinus.smuElt_sl2W_mul_self
   have h1w : κ.α w ≠ 1 := by
     rw [hw]
     exact sl2W_ne_one

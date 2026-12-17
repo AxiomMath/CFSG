@@ -112,3 +112,22 @@ theorem pomegaPlus_hopfMultiplier [Finite K] {p f : ℕ} (hn : 3 ≤ n) (hK : Na
     (e1.trans ((MulEquiv.subgroupCongr hkerZ).trans e3))⟩
 
 end CFSG.LieType.Steinberg.CentralExt.SpinPlusClosed
+
+end
+
+namespace CFSG.AGLEmbedding
+open CFSG.Assembly.LowTwoRank
+open CFSG.Blueprint.Multiplier
+open CFSG.LieType.Steinberg.CentralExt
+
+public theorem card_of_row {X : Type} [Group X] {t : StatedLieTag} {n p f : ℕ}
+    (h : Nonempty (CFSG.Open.griessHopfMultiplier X ≃* generic t n p f × exceptional t n p f)) :
+    Nat.card (CFSG.Open.griessHopfMultiplier X) =
+      (genericOrders t n p f).1 * (genericOrders t n p f).2 *
+        ((exceptionalOrders t n p f).1 * (exceptionalOrders t n p f).2) := by
+  obtain ⟨e⟩ := h
+  rw [Nat.card_congr e.toEquiv, Nat.card_prod]
+  unfold generic exceptional
+  simp only [Nat.card_prod, Nat.card_congr (Multiplicative.toAdd : _ ≃ _), Nat.card_zmod]
+
+end CFSG.AGLEmbedding

@@ -68,7 +68,7 @@ theorem part5 (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2)
   have hfixcard : Nat.card ↥(fixV A) = 2 ^ (4 * n) := by
     rw [card_eq_two_pow (sq_eq_one_HMod (n := n) (K := K)) (fixV A), hfixrk]
   have hAcard : Nat.card ↥A = 2 ^ (4 * n) := by
-    rw [card_eq_two_pow_of_isPGroup (E3.isPGroup_of_isElemAbelian2 hAe), hrkA]
+    rw [card_eq_two_pow_of_isPGroup (IsElemAbelian2.isPGroup hAe), hrkA]
   have hK4 : Nat.card K ^ 2 = 2 ^ (4 * n) := by
     rw [hK, ← pow_mul, ← pow_mul]
     ring_nf

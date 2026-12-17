@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5S888D1
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5S888Stmts
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5B517Trans
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3L310Layer
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -23,7 +25,7 @@ theorem l515S_normal_subgroupOf {E H : Subgroup G}
   rw [Subgroup.mem_subgroupOf] at hn ⊢
   have hg : CFSG.conjugate E (g : G) = E := h (g : G) g.2
   have hn' : (n : G) ∈ CFSG.conjugate E (g : G) := by rw [hg]; exact hn
-  rw [sec5b_mem_conjugate_iff] at hn'
+  rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hn'
   simpa using hn'
 
 section Half
@@ -35,7 +37,7 @@ theorem l515S_layerCent_conj (h52a : Asc82Lemma52a) (c : Sec5HCtx G t L S z r B 
     CFSG.conjugate (layerCent L d) g = layerCent L d := by
   have hL : CFSG.conjugate L g = L := sec5_conj_L h52a c hgt
   have hC : CFSG.conjugate (centralizer ({d} : Set G)) g = centralizer ({d} : Set G) :=
-    sec5b513_conjugate_eq_iff.mpr (Subgroup.le_normalizer hgd)
+    sec63P_conjugate_eq_iff.mpr (Subgroup.le_normalizer hgd)
   unfold layerCent
   rw [← sec5b517_inSubgroup_layer_conjugate, sec5b517_conjugate_inf, hL, hC]
 
@@ -43,11 +45,11 @@ theorem l515S_isComponentIn_layerCent (h52a : Asc82Lemma52a)
     (c : Sec5HCtx G t L S z r B A K₁ K₂ h) {d : G} (hq : IsQuasisimple (layerCent L d)) :
     IsComponentIn (layerCent L d) (centralizer ({t, d} : Set G)) := by
   have hle : layerCent L d ≤ centralizer ({t, d} : Set G) := by
-    rw [centralizer_pair_eq_inf]
+    rw [l5_centralizer_pair]
     have h0 : layerCent L d ≤ L ⊓ centralizer ({d} : Set G) := inSubgroup_le _ _
     exact le_inf (h0.trans (inf_le_left.trans c.component.le)) (h0.trans inf_le_right)
   refine isComponentIn_of_normal hle hq (l515S_normal_subgroupOf fun g hg => ?_)
-  rw [centralizer_pair_eq_inf] at hg
+  rw [l5_centralizer_pair] at hg
   exact l515S_layerCent_conj h52a c hg.1 hg.2
 
 theorem l515S_half (h52a : Asc82Lemma52a) (hM1 : Asc82FactRhoStar)
@@ -63,9 +65,9 @@ theorem l515S_half (h52a : Asc82Lemma52a) (hM1 : Asc82FactRhoStar)
     rw [Subgroup.mem_centralizer_singleton_iff]
     exact hwt
   have hwL : w ∈ normalizer (L : Set G) :=
-    sec5b513_conjugate_eq_iff.mp (sec5_conj_L h52a c hwt')
+    sec63P_conjugate_eq_iff.mp (sec5_conj_L h52a c hwt')
   have hq4 : orderOf q = 4 := l515S_orderOf_eq_four hq2 c.z_mul_self c.z_ne_one
-  have hz2 : orderOf z = 2 := l515S_orderOf_eq_two c.z_mul_self c.z_ne_one
+  have hz2 : orderOf z = 2 := Solomon75.sca_orderOf_two c.z_mul_self c.z_ne_one
   have hwy : ∀ y ∈ L, (w * w) * y * (w * w)⁻¹ = z * y * z⁻¹ := by
     intro y _
     rw [hw2]

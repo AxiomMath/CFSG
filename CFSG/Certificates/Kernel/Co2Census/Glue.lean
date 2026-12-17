@@ -16,13 +16,6 @@ theorem conj_trans {g h a b c : M22} (hg : g * a = b * g) (hh : h * b = c * h) :
     h * g * a = c * (h * g) := by
   rw [mul_assoc, hg, ← mul_assoc, hh, mul_assoc]
 
-theorem xor_cancel {a b : ℕ} (h : a ^^^ b = 0) : a = b := by
-  apply Nat.eq_of_testBit_eq
-  intro i
-  have e := congrArg (fun n => n.testBit i) h
-  simp only [Nat.testBit_xor, Nat.zero_testBit] at e
-  cases ha : a.testBit i <;> cases hb : b.testBit i <;> simp_all
-
 section Glue
 
 variable {G GJ JE JS JW JL MK PE PM PS INV : Nat → Nat} {PT : Nat → Nat → Nat}
@@ -128,7 +121,7 @@ theorem coset_eq (hgen : jGenK GJ = true) (henum : jEnumK GJ JE JS = true)
   have e3 := (jm_bij hgen henum).2.1 hlt (by norm_num : (0 : ℕ) < 1024) e2
   change vmF 10 (PE (CL s)) w ^^^ w = SC s
   rw [Nat.xor_comm]
-  exact xor_cancel e3
+  exact Nat.eq_of_xor_eq_zero e3
 
 theorem conj_coset (hgen : jGenK GJ = true) (henum : jEnumK GJ JE JS = true)
     (hin : jInTK G GJ JW JL = true) (hs : scanAllK PE CL SC RR RN SW NR = true)

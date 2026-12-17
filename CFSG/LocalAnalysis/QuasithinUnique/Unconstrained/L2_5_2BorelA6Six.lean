@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_2BorelA6Enc
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -111,19 +113,6 @@ theorem sup_VA_VB : VA ⊔ VB = D0 := by
   rw [SetLike.mem_coe, this]
   exact Subgroup.mul_mem _ (Subgroup.mem_sup_left ha') (Subgroup.mem_sup_right hb')
 
-theorem mem_map_conj {G : Type*} [Group G] (Y : Subgroup G) (g x : G) :
-    x ∈ Y.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * x * g ∈ Y := by
-  have hc : ∀ y, (MulAut.conj g).toMonoidHom y = g * y * g⁻¹ := fun y => rfl
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    have e : g⁻¹ * (g * y * g⁻¹) * g = y := by group
-    rw [hc, e]
-    exact hy
-  · intro h
-    refine ⟨g⁻¹ * x * g, h, ?_⟩
-    rw [hc]
-    group
-
 theorem conj_stable_iff {G : Type*} [Group G] [Finite G] (Y : Subgroup G) (τ : G)
     (h : ∀ y ∈ Y, τ * y * τ⁻¹ ∈ Y) : ∀ p, p ∈ Y ↔ τ * p * τ⁻¹ ∈ Y := by
   intro p
@@ -137,19 +126,9 @@ theorem conj_stable_iff {G : Type*} [Group G] [Finite G] (Y : Subgroup G) (τ : 
   have hp' : τ * p * τ⁻¹ ∈ Y.map (MulAut.conj τ).toMonoidHom := by
     rw [heq]
     exact hp
-  have h1 := (mem_map_conj Y τ _).1 hp'
+  have h1 := (ffTorus_mem_map_conj_iff Y τ _).1 hp'
   have e : τ⁻¹ * (τ * p * τ⁻¹) * τ = p := by group
   rwa [e] at h1
-
-theorem conj_stable_of_gens {G : Type*} [Group G] (gens : List G) (τ : G)
-    (h : ∀ g ∈ gens, τ * g * τ⁻¹ ∈ Subgroup.closure {g | g ∈ gens}) :
-    ∀ y ∈ Subgroup.closure {g | g ∈ gens}, τ * y * τ⁻¹ ∈ Subgroup.closure {g | g ∈ gens} := by
-  have : Subgroup.closure {g | g ∈ gens} ≤
-      (Subgroup.closure {g | g ∈ gens}).comap (MulAut.conj τ).toMonoidHom := by
-    rw [Subgroup.closure_le]
-    intro g hg
-    exact h g hg
-  exact fun y hy => this hy
 
 theorem six_overgroups (Y : Subgroup P6) (hD : D0 ≤ Y) (hA : Y ≤ A6s) :
     Y = D0 ∨ Y = Sa ∨ Y = Sb ∨ Y = A6s := by
@@ -362,3 +341,27 @@ theorem center_A6 {x : P6} (hx : x ∈ A6s) (h : ∀ y ∈ A6s, x * y = y * x) :
   · rw [← R6.enc_mul, ← R6.enc_mul, e2]
 
 end CFSG.QuasithinUnique.Borel252.A6
+
+end
+
+namespace CFSG.Quasithin.GoldS146R
+open CFSG.QuasithinUnique
+open CFSG.QuasithinUnique.Borel252.A6
+
+public theorem card_Sa : Nat.card Sa = 24 := by
+  obtain ⟨-, hs, -, -, hsn, -, -, -, -, -⟩ := sizes_ok
+  rw [card_of_list R6.enc_inj Sa saL hsn mem_Sa (fun r hr => (sound_Sa r hr).imp fun x hx => hx.2)]
+  exact hs
+
+end CFSG.Quasithin.GoldS146R
+
+namespace CFSG.Quasithin.GoldS146R
+open CFSG.QuasithinUnique
+open CFSG.QuasithinUnique.Borel252.A6
+
+public theorem card_Sb : Nat.card Sb = 24 := by
+  obtain ⟨-, -, hs, -, -, hsn, -, -, -, -⟩ := sizes_ok
+  rw [card_of_list R6.enc_inj Sb sbL hsn mem_Sb (fun r hr => (sound_Sb r hr).imp fun x hx => hx.2)]
+  exact hs
+
+end CFSG.Quasithin.GoldS146R

@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.QTGen4.Recog.Ku.Hyp
 public import CFSG.GH74.QTGen4.Recog.Ku.HStructB
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -161,8 +163,8 @@ theorem mem_P_of_acts_trivially_aux (h : KuHyp G T M H P z) {g : G} (hg : g ∈ 
     show sgn (g * ((a * b : ↥P) : G) * g⁻¹ * ((a * b : ↥P) : G)⁻¹) =
       sgn (g * (a : G) * g⁻¹ * (a : G)⁻¹) + sgn (g * (b : G) * g⁻¹ * (b : G)⁻¹)
     rw [e, hcb]
-    exact sgn_mul_of hz hz2 (KuZCore.mem_zpowers_cases hz2 ha)
-      (KuZCore.mem_zpowers_cases hz2 hb)
+    exact sgn_mul_of hz hz2 (RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases hz2 ha)
+      (RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases hz2 hb)
   have hcen : ∀ c ∈ Subgroup.center ↥P, χ c = 0 := by
     intro c hc
     rw [h.center_P_eq] at hc
@@ -178,7 +180,7 @@ theorem mem_P_of_acts_trivially_aux (h : KuHyp G T M H P z) {g : G} (hg : g ∈ 
       rw [hcomm]
       group
     rw [e1]
-    exact sgn_one_gen
+    exact KuZCore.sgn_one
   obtain ⟨u, hu⟩ := hC.exists_pair_eq χ hmul hcen
   have hEq : ∀ v : ↥P, sgn ⁅(u : G), (v : G)⁆ = sgn (g * (v : G) * g⁻¹ * (v : G)⁻¹) := by
     intro v
@@ -198,7 +200,7 @@ theorem mem_P_of_acts_trivially_aux (h : KuHyp G T M H P z) {g : G} (hg : g ∈ 
         rw [hcoe] at e2
         simpa using e2
     have hdv : g * v * g⁻¹ * v⁻¹ = 1 ∨ g * v * g⁻¹ * v⁻¹ = z :=
-      KuZCore.mem_zpowers_cases hz2 (hgP v hv)
+      RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases hz2 (hgP v hv)
     exact sgn_inj_of hz hcu hdv (hEq ⟨v, hv⟩)
   have hvconj : ∀ v ∈ P, (u : G) * v * (u : G)⁻¹ = g * v * g⁻¹ := by
     intro v hv

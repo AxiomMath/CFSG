@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.B3Inst
+import Certificates.Kernel.B3.Assembly
 
 public section
 
@@ -34,7 +35,7 @@ theorem three_cases (hn : SQTKn n) (k : Mod) :
   · exact Or.inl ⟨hA, propB32A_of hn hA⟩
   · by_cases hexc : n = 8 ∧ k = Mod.ut0
     · obtain ⟨rfl, rfl⟩ := hexc
-      exact Or.inr (Or.inr ⟨rfl, rfl, propB32B6_eight⟩)
+      exact Or.inr (Or.inr ⟨rfl, rfl, KD.B3MA.propB32B6_eight⟩)
     · exact Or.inr (Or.inl ⟨hB, hexc, propB32B5_of hn hB hexc⟩)
 
 theorem B3_2_1
@@ -75,7 +76,7 @@ theorem B3_2_2 (hn : SQTKn n) (k : Mod) (hB : CaseB n k) :
 
 theorem B3_2_3 {A : Subgroup (Gp 8)} (hA : A ∈ Rset 8) :
     rkIdx (fixV (A.map (Mod.act 8 Mod.ut0))) = 3 := by
-  obtain ⟨-, -, -, hR, -⟩ := propB32B6_eight
+  obtain ⟨-, -, -, hR, -⟩ := KD.B3MA.propB32B6_eight
   exact hR A hA
 
 theorem Am_zero : Am n 0 = ⊥ := by
@@ -146,7 +147,7 @@ theorem B3_2_6 :
         (IsStrongFFStarOffender ((T : Subgroup (Gp 8)).map (Mod.act 8 Mod.ut0))
           (A.map (Mod.act 8 Mod.ut0)) ↔ A = Dsub 8)) ∧
     qOf ((⊤ : Subgroup (Gp 8)).map (Mod.act 8 Mod.ut0)) = ((3 / 4 : ℚ) : WithTop ℚ) := by
-  obtain ⟨hoff, -, -, -, ⟨T, hTm, hTA0, hJ, hs⟩, hq⟩ := propB32B6_eight
+  obtain ⟨hoff, -, -, -, ⟨T, hTm, hTA0, hJ, hs⟩, hq⟩ := KD.B3MA.propB32B6_eight
   refine ⟨fun A => (hoff A).trans (or_congr Iff.rfl (or_congr Iff.rfl (or_congr
       (exists_lt_iff (n := 8) (P := fun m => A ∈ conjClass (Am 8 m))) Iff.rfl))),
     ⟨T, forall_Am_le hTm, hTA0, hJ, hs⟩, ?_⟩

@@ -14,6 +14,8 @@ import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection1.proposition_1_5
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection7.Defs
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.FinalTheorem
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 namespace CFSG
 end CFSG
@@ -316,7 +318,7 @@ public theorem theorem4b_exists_invariant_sylow_containing
     rw [hAcard]
     exact hDodd.coprime_two_left
   obtain ⟨H, hHHall, hHinv, hPsub_le_H⟩ :=
-    proposition_1_5_b (G := D) (A := A) hsolvD hcop
+    exists_isHallSubgroup_isInvariant_of_isPiSubgroup (G := D) (A := A) hsolvD hcop
       ({p'} : Set Nat.Primes) (P.subgroupOf D) hPpi hPinv
   have hHp : IsPGroup p H := by
     simpa [p'] using isPGroup_of_isPiSubgroup_singleton hHHall.isPiSubgroup
@@ -457,7 +459,7 @@ public theorem theorem4b_exists_centralizer_sylow_le_of_invariant_sylow
     rw [hAcard]
     exact hDodd.coprime_two_left
   obtain ⟨g, hgfix, hQdEq⟩ :=
-    proposition_1_5_c (G := D) (A := A) hsolvD hcop
+    exists_mem_fixedPointSubgroup_eq_map_conj_of_isHallSubgroup_of_isInvariant (G := D) (A := A) hsolvD hcop
       ({p'} : Set Nat.Primes) (Rd : Subgroup D) (Qd : Subgroup D)
       hRHall hQHall hRinv hQinv
   have hfixEq :
@@ -946,7 +948,7 @@ public theorem IsStronglyEmbedded.theorem4b_invertedCard_le_primeShare_of_stabil
   have hzBase : z • (QuotientGroup.mk 1 : conjugateCosetSpace M) =
       QuotientGroup.mk 1 := by
     apply MulAction.mem_stabilizer_iff.mp
-    rw [baseCoset_stabilizer]
+    rw [MulAction.stabilizer_quotient]
     exact hzM
   have hzMoves : z • beta ≠ beta := by
     intro hzBeta
@@ -1007,7 +1009,7 @@ public theorem IsStronglyEmbedded.theorem4b_invertedCard_le_primeShare_of_stabil
       rw [heq] at hmem
       exact hmem
   have hPfix : P.conjBy z = P :=
-    section11_conjBy_eq_of_mem_normalizer hzNormP
+    conjBy_eq_of_mem_normalizer_local hzNormP
   have hP'fix : P'.conjBy t = P' := by
     calc
       P'.conjBy t = P.conjBy (g⁻¹ * z) := by
@@ -1076,7 +1078,7 @@ public theorem IsStronglyEmbedded.theorem4b_twoPoint_centralizer_index_eq
     change M.conjBy t⁻¹ = M.conjBy (g⁻¹)⁻¹
     rw [htEq, mul_inv_rev, inv_inv, Subgroup.conjBy_mul]
     have hconj : M.conjBy (t * g)⁻¹ = M :=
-      section11_conjBy_eq_of_mem_normalizer
+      conjBy_eq_of_mem_normalizer_local
         ((Subgroup.normalizer (M : Set X)).inv_mem
           (Subgroup.le_normalizer htgM))
     rw [hconj]
@@ -1356,7 +1358,7 @@ public theorem IsStronglyEmbedded.theorem4b_proposition38cAtBase
       Nat.le_antisymm hQle htargetLe
     have hQdcard : Nat.card (Q.subgroupOf D) =
         p ^ (Nat.card D).factorization p := by
-      rw [natCard_subgroupOf_eq Q D hQD, hQcard]
+      rw [rankThree_card_subgroupOf_eq Q D hQD, hQcard]
     refine ⟨Q, ?_, hzNormQ⟩
     refine ⟨Sylow.ofCard (Q.subgroupOf D) hQdcard, ?_⟩
     have hmap := Subgroup.subgroupOf_map_subtype Q D
@@ -1370,7 +1372,7 @@ public theorem theorem4b_baseCoset_mem_fixedPoints
       fixedPointsOfSubgroup X (conjugateCosetSpace M) W := by
   intro w hw
   apply MulAction.mem_stabilizer_iff.mp
-  rw [baseCoset_stabilizer M]
+  rw [MulAction.stabilizer_quotient M]
   exact hWM hw
 
 /-- The literal counterexample obtained by negating the base-point form of
@@ -1413,7 +1415,7 @@ public theorem Theorem4bCounterexample.exists_inverted
     {X : Type u} [Group X] [Finite X] {M : Subgroup X}
     (d : Theorem4bCounterexample M) :
     ∃ x : X, x ∈ d.W ∧ x ≠ 1 ∧ d.z * x * d.z⁻¹ = x⁻¹ := by
-  rcases IsConcreteLE.not_le_iff_exists.mp d.hnot with ⟨w, hwW, hwNot⟩
+  rcases not_le_iff_exists_mem_notMem.mp d.hnot with ⟨w, hwW, hwNot⟩
   have hzwW : d.z * w * d.z⁻¹ ∈ d.W :=
     (Subgroup.mem_normalizer_iff.mp d.hzNorm w).mp hwW
   let x : X := w⁻¹ * (d.z * w * d.z⁻¹)
@@ -2304,7 +2306,7 @@ public theorem theorem4bCorollary57_exists_normalized_sylow
     omega
   have hRbase : R ≤ MulAction.stabilizer X
       (QuotientGroup.mk 1 : conjugateCosetSpace M) := by
-    simpa [baseCoset_stabilizer] using hRgood.2.1
+    simpa [MulAction.stabilizer_quotient] using hRgood.2.1
   have hRmaxThree : ∀ Q : Subgroup X,
       IsPGroup p Q →
       Q ≤ MulAction.stabilizer X
@@ -2313,7 +2315,7 @@ public theorem theorem4bCorollary57_exists_normalized_sylow
       R ≤ Q → Q = R := by
     intro Q hQp hQbase hQthree hRQ
     have hQM : Q ≤ M := by
-      simpa [baseCoset_stabilizer] using hQbase
+      simpa [MulAction.stabilizer_quotient] using hQbase
     have hQgood : Good Q := ⟨hQp, hQM, by omega⟩
     exact (hRmax.eq_of_le hQgood hRQ).symm
   have hsource := (hT2 p hp).2 hnoTwo
@@ -2326,7 +2328,7 @@ public theorem theorem4bCorollary57_exists_normalized_sylow
   obtain ⟨s, _hsZ, hsInv, hsNormR, hsFix⟩ :=
     hsource.2 _ hRbaseFixed
   have hsM : s ∈ M := by
-    rw [← baseCoset_stabilizer M]
+    rw [← MulAction.stabilizer_quotient M]
     exact MulAction.mem_stabilizer_iff.mpr hsFix
   let rbase : theorem4bFixedPoints M R :=
     ⟨QuotientGroup.mk 1, hRbaseFixed⟩
@@ -2474,7 +2476,7 @@ public theorem exists_theorem4bSixA_card_eq_primeShare_of_not_twoTransitive
     have hgBase : g • (QuotientGroup.mk 1 : conjugateCosetSpace M) =
         QuotientGroup.mk 1 := by
       apply MulAction.mem_stabilizer_iff.mp
-      rw [baseCoset_stabilizer]
+      rw [MulAction.stabilizer_quotient]
       exact hgM
     have h' := congrArg (fun q : conjugateCosetSpace M => g • q) h
     apply hbetaNe
@@ -2762,7 +2764,7 @@ public theorem IsStronglyEmbedded.theorem4bProposition63_not_twoTransitive
     intro omega
     by_cases homega : omega = alpha
     · subst omega
-      simpa [alpha, baseCoset_stabilizer] using hYX_M
+      simpa [alpha, MulAction.stabilizer_quotient] using hYX_M
     · have halphaBeta : alpha ≠ beta := by
         exact hbetaNe.symm
       have htwo' : ∀ {a b c d : conjugateCosetSpace M},
@@ -2772,7 +2774,7 @@ public theorem IsStronglyEmbedded.theorem4bProposition63_not_twoTransitive
         htwo' (a := alpha) (b := beta) (c := alpha) (d := omega)
           halphaBeta (fun h => homega h.symm)
       have hmM : m ∈ M := by
-        rw [← baseCoset_stabilizer M]
+        rw [← MulAction.stabilizer_quotient M]
         exact MulAction.mem_stabilizer_iff.mpr hmAlpha
       intro y hyYX
       apply MulAction.mem_stabilizer_iff.mpr
@@ -3044,7 +3046,7 @@ public theorem theorem4bProposition63_exists_maximal_pSubgroup
     omega
   have hRbase : R ≤ MulAction.stabilizer X
       (QuotientGroup.mk 1 : conjugateCosetSpace M) := by
-    simpa [baseCoset_stabilizer] using hRgood.2.1
+    simpa [MulAction.stabilizer_quotient] using hRgood.2.1
   have hRmaxThree : ∀ Q : Subgroup X,
       IsPGroup q Q →
       Q ≤ MulAction.stabilizer X
@@ -3053,7 +3055,7 @@ public theorem theorem4bProposition63_exists_maximal_pSubgroup
       R ≤ Q → Q = R := by
     intro Q hQp hQbase hQthree hRQ
     have hQM : Q ≤ M := by
-      simpa [baseCoset_stabilizer] using hQbase
+      simpa [MulAction.stabilizer_quotient] using hQbase
     have hQgood : Good Q := ⟨hQp, hQM, by omega⟩
     exact (hRmax.eq_of_le hQgood hRQ).symm
   have hsource := (hT2 q hq).2 hnoTwo
@@ -3109,7 +3111,7 @@ public theorem IsStronglyEmbedded.theorem4bProposition63_exists_sylow_normalized
     theorem4bProposition63_exists_maximal_pSubgroup
       M D beta q hq hDM hDbeta hbetaNe hT2 hnot2
   have hsM : s ∈ M := by
-    rw [← baseCoset_stabilizer M]
+    rw [← MulAction.stabilizer_quotient M]
     exact MulAction.mem_stabilizer_iff.mpr hsFix
   obtain ⟨d, hdD, hsd⟩ :=
     hM.involutions_conjugate_by_inf_rightConjugate
@@ -3149,7 +3151,7 @@ public theorem IsStronglyEmbedded.theorem4bProposition63_exists_sylow_normalized
     have hdInvNormM : d⁻¹ ∈ Subgroup.normalizer (M : Set X) :=
       Subgroup.le_normalizer (M.inv_mem hdD.1)
     have hMconj : M.conjBy d⁻¹ = M :=
-      section11_conjBy_eq_of_mem_normalizer hdInvNormM
+      conjBy_eq_of_mem_normalizer_local hdInvNormM
     change R.conjBy d⁻¹ ≤ M
     rw [← hMconj]
     exact Subgroup.map_mono hRM
@@ -3236,7 +3238,7 @@ public theorem not_twoRankAtLeastTwo_sup_odd_involution
   have hinf : O ⊓ Z = ⊥ := (Disjoint.eq_bot (_root_.Subgroup.disjoint_of_coprime_natCard hcop))
   have hHcard : Nat.card H = Nat.card O * 2 := by
     simpa [H, hZcard] using
-      appendixC_sup_natCard_eq_mul_of_inf_eq_bot_of_le_normalizer
+      inv_card_sup
         hZNormO hinf
   intro hrank
   obtain ⟨E, hEcard, _hEsq⟩ :=
@@ -3420,5 +3422,224 @@ public theorem Theorem4bAtBase.fixedPoint_eq_base_of_not_centralizes
       hz hzM hWodd hWM hzNorm hnot
   have hbase := theorem4b_baseCoset_mem_fixedPoints hWM
   exact (hunique omega homega).trans (hunique _ hbase).symm
+
+end CFSG.BenderSuzuki
+
+end
+
+namespace CFSG.BenderSuzuki
+universe u
+
+/-- Equal-order ambient groups have the same Sylow size, so a Sylow subgroup
+of one that lies in the other is Sylow in the other. -/
+public theorem theorem4bIsSylowSubgroupOf_of_card_eq_section7
+    {X : Type u} [Group X] [Finite X] {p : ℕ}
+    {P D F : Subgroup X}
+    (hp : Nat.Prime p)
+    (hPsyl : theorem4bIsSylowSubgroupOf p P F)
+    (hPD : P ≤ D) (hcard : Nat.card D = Nat.card F) :
+    theorem4bIsSylowSubgroupOf p P D := by
+  let : Fact p.Prime := ⟨hp⟩
+  rcases hPsyl with ⟨PF, hP⟩
+  have hPcard : Nat.card P = p ^ (Nat.card F).factorization p := by
+    rw [hP, Subgroup.card_map_of_injective F.subtype_injective]
+    exact Sylow.card_eq_multiplicity PF
+  have hPDcard : Nat.card (P.subgroupOf D) =
+      p ^ (Nat.card D).factorization p := by
+    rw [rankThree_card_subgroupOf_eq P D hPD, hPcard, hcard]
+  let PD : Sylow p D := Sylow.ofCard (P.subgroupOf D) hPDcard
+  refine ⟨PD, ?_⟩
+  have hmap : (P.subgroupOf D).map D.subtype = P := by
+    rw [Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hPD]
+  simpa [PD] using hmap.symm
+
+end CFSG.BenderSuzuki
+
+namespace CFSG.BenderSuzuki
+universe u
+
+/-- A Sylow subgroup in `D` that lies in an intermediate subgroup `E` is
+still Sylow in `E`, in the ambient subgroup encoding used here. -/
+public theorem theorem4bIsSylowSubgroupOf_of_between
+    {X : Type u} [Group X] [Finite X] {p : ℕ}
+    {P E D : Subgroup X}
+    (hp : Nat.Prime p)
+    (hPsyl : theorem4bIsSylowSubgroupOf p P D)
+    (hPE : P ≤ E) (hED : E ≤ D) :
+    theorem4bIsSylowSubgroupOf p P E := by
+  classical
+  let : Fact p.Prime := ⟨hp⟩
+  rcases hPsyl with ⟨PD, hP⟩
+  let ED : Subgroup D := E.subgroupOf D
+  have hPDle : (PD : Subgroup D) ≤ ED := by
+    intro x hx
+    change (x : X) ∈ E
+    apply hPE
+    rw [hP]
+    exact Subgroup.mem_map_of_mem D.subtype hx
+  let PED : Sylow p ED := PD.subtype hPDle
+  let e : ED ≃* E := Subgroup.subgroupOfEquivOfLe hED
+  let PE : Sylow p E := PED.mapSurjective (f := e.toMonoidHom) e.surjective
+  refine ⟨PE, ?_⟩
+  apply le_antisymm
+  · intro x hxP
+    rw [hP] at hxP
+    rcases Subgroup.mem_map.mp hxP with ⟨xD, hxPD, rfl⟩
+    apply Subgroup.mem_map.mpr
+    let xED : ED := ⟨xD, hPDle hxPD⟩
+    refine ⟨e xED, ?_, rfl⟩
+    have hxPED : xED ∈ PED := hxPD
+    simpa [PE] using Subgroup.mem_map_of_mem e.toMonoidHom hxPED
+  · intro x hx
+    rcases Subgroup.mem_map.mp hx with ⟨xE, hxPE, rfl⟩
+    have hxPE' : xE ∈ (PED : Subgroup ED).map e.toMonoidHom := by
+      simpa [PE] using hxPE
+    rcases Subgroup.mem_map.mp hxPE' with ⟨xED, hxPED, hx⟩
+    change (xED : D) ∈ (PD : Subgroup D) at hxPED
+    rw [hP]
+    apply Subgroup.mem_map.mpr
+    refine ⟨xED, hxPED, ?_⟩
+    exact congrArg Subtype.val hx
+
+end CFSG.BenderSuzuki
+
+namespace CFSG.BenderSuzuki
+universe u
+
+public theorem theorem4bIsSylowSubgroupOf_le_section7
+    {X : Type u} [Group X] {p : ℕ} {P E : Subgroup X}
+    (h : theorem4bIsSylowSubgroupOf p P E) : P ≤ E := by
+  rcases h with ⟨Q, hQ⟩
+  rw [hQ]
+  intro x hx
+  rcases Subgroup.mem_map.mp hx with ⟨q, hq, rfl⟩
+  exact q.property
+
+end CFSG.BenderSuzuki
+
+namespace CFSG.BenderSuzuki
+universe u
+
+/-- Inside a fixed ambient subgroup, Sylow status is determined by subgroup
+cardinality. -/
+public theorem theorem4bIsSylowSubgroupOf_of_subgroup_card_eq_section7
+    {X : Type u} [Group X] [Finite X] {p : ℕ}
+    {P Q E : Subgroup X}
+    (hp : Nat.Prime p)
+    (hPsyl : theorem4bIsSylowSubgroupOf p P E)
+    (hQE : Q ≤ E) (hcard : Nat.card Q = Nat.card P) :
+    theorem4bIsSylowSubgroupOf p Q E := by
+  let : Fact p.Prime := ⟨hp⟩
+  rcases hPsyl with ⟨PE, hP⟩
+  have hPcard : Nat.card P = p ^ (Nat.card E).factorization p := by
+    rw [hP, Subgroup.card_map_of_injective E.subtype_injective]
+    exact Sylow.card_eq_multiplicity PE
+  have hQEcard : Nat.card (Q.subgroupOf E) =
+      p ^ (Nat.card E).factorization p := by
+    rw [rankThree_card_subgroupOf_eq Q E hQE, hcard, hPcard]
+  let QE : Sylow p E := Sylow.ofCard (Q.subgroupOf E) hQEcard
+  refine ⟨QE, ?_⟩
+  change Q = (Q.subgroupOf E).map E.subtype
+  rw [Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hQE]
+
+end CFSG.BenderSuzuki
+
+namespace CFSG.BenderSuzuki
+universe u
+
+public theorem lemma98_fixedPoints_card_le_of_le
+    {X : Type u} [Group X] [Finite X]
+    {M A B : Subgroup X} (hAB : A ≤ B) :
+    Nat.card (theorem4bFixedPoints M B) ≤
+      Nat.card (theorem4bFixedPoints M A) := by
+  let f : theorem4bFixedPoints M B → theorem4bFixedPoints M A :=
+    fun omega => ⟨omega.1, fun a ha => omega.2 a (hAB ha)⟩
+  have hf : Function.Injective f := by
+    intro x y hxy
+    apply Subtype.ext
+    exact congrArg
+      (fun z : theorem4bFixedPoints M A =>
+        (z : conjugateCosetSpace M)) hxy
+  exact Nat.card_le_card_of_injective f hf
+
+end CFSG.BenderSuzuki
+
+namespace CFSG.BenderSuzuki
+universe u
+open CFSG
+open scoped Pointwise
+
+/-- If `C` is normal in `M`, `H` is a Sylow `r`-subgroup of `M`, and
+`C ∩ H = 1`, then `C` has order prime to `r`.  The proof uses Sylow
+conjugacy inside `M` and transports a Sylow subgroup of `C` across the
+normality of `C`. -/
+public theorem lemma113_coprime_card_of_normal_disjoint_sylow
+    {X : Type u} [Group X] [Finite X]
+    {r : ℕ} {M C H : Subgroup X}
+    (hr : r.Prime)
+    (hCM : C ≤ M)
+    (hHM : H ≤ M)
+    (hHsyl : theorem4bIsSylowSubgroupOf r H M)
+    (hCnormal : (C.subgroupOf M).Normal)
+    (hinf : C ⊓ H = ⊥) :
+    Nat.Coprime r (Nat.card C) := by
+  let : Fact r.Prime := ⟨hr⟩
+  rcases hHsyl with ⟨P, hPH⟩
+  let HM : Subgroup M := H.subgroupOf M
+  have hHM_eq : HM = (P : Subgroup M) := by
+    apply Subgroup.map_injective M.subtype_injective
+    simpa [HM, Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hHM] using hPH
+  let CS : Subgroup M := C.subgroupOf M
+  let S : Sylow r CS := default
+  obtain ⟨Q, hQS⟩ := S.exists_comap_subtype_eq
+  obtain ⟨m, hm⟩ := MulAction.exists_smul_eq M Q P
+  have hSbot : (S : Subgroup CS) = ⊥ := by
+    apply le_antisymm
+    · intro x hxS
+      have hxQ : ((x : CS) : M) ∈ (Q : Subgroup M) := by
+        have hxComap : (x : CS) ∈ Q.comap CS.subtype := by
+          rw [hQS]
+          exact hxS
+        exact hxComap
+      let y : M := m * ((x : CS) : M) * m⁻¹
+      have hyP : y ∈ (P : Subgroup M) := by
+        have hyConj : y ∈
+            (MulAut.conj m) • (Q : Subgroup M) := by
+          exact Subgroup.smul_mem_pointwise_smul
+            ((x : CS) : M) (MulAut.conj m) (Q : Subgroup M) hxQ
+        have heq : (MulAut.conj m) • (Q : Subgroup M) =
+            (P : Subgroup M) := by
+          rw [← Sylow.coe_subgroup_smul, hm]
+        rw [heq] at hyConj
+        exact hyConj
+      have hxCS : ((x : CS) : M) ∈ CS := x.property
+      have hyCS : y ∈ CS := by
+        simpa [y] using
+          hCnormal.conj_mem ((x : CS) : M) hxCS m
+      have hyHM : y ∈ HM := by
+        rw [hHM_eq]
+        exact hyP
+      have hyC : ((y : M) : X) ∈ C := by
+        exact hyCS
+      have hyH : ((y : M) : X) ∈ H := by
+        exact hyHM
+      have hyInf : ((y : M) : X) ∈ C ⊓ H := ⟨hyC, hyH⟩
+      have hyOneX : ((y : M) : X) = 1 := by
+        simpa [hinf] using hyInf
+      have hyOneM : y = 1 := Subtype.ext hyOneX
+      have hxOneM : ((x : CS) : M) = 1 := by
+        calc
+          ((x : CS) : M) = m⁻¹ * y * m := by simp [y, mul_assoc]
+          _ = 1 := by rw [hyOneM]; simp
+      have hxOneCS : (x : CS) = 1 := Subtype.ext hxOneM
+      exact hxOneCS
+    · exact bot_le
+  apply hr.coprime_iff_not_dvd.mpr
+  intro hrdvdC
+  have hrdvdCS : r ∣ Nat.card CS := by
+    simpa [CS, rankThree_card_subgroupOf_eq C M hCM] using hrdvdC
+  have hSne : (S : Subgroup CS) ≠ ⊥ :=
+    S.ne_bot_of_dvd_card hrdvdCS
+  exact hSne hSbot
 
 end CFSG.BenderSuzuki

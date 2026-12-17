@@ -17,10 +17,6 @@ namespace E3S3O
 
 variable {G : Type} [Group G]
 
-theorem conjInvariant_conjClass (K : Subgroup G) : ConjInvariant (CoreAssembly.conjClass K) := by
-  rintro n _ ⟨g, rfl⟩
-  exact ⟨n * g, conjSub_mul n g K⟩
-
 noncomputable abbrev actW [Finite G] {Ω : Set (Subgroup G)} {K : Subgroup G} {x y : G}
     (hcl : ConjInvariant Ω) (hy : y ∈ Subgroup.centralizer ({x} : Set G))
     (hW : (secOrb Ω K x).map (secAct hcl hy).toMonoidHom = secOrb Ω K x) :

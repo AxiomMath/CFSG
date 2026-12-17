@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.KFacts.AutKindsSep
 public import CFSG.LieType.Chevalley.EvenTrialityAutomorphismNormalForm
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -83,13 +84,13 @@ theorem isInnerAut_conj_fieldActor_mul_inv (g : graphFixedRootGroup TwistTag.D4 
     (δ : K ≃+* K) :
     IsInnerAut (MulAut.conj g * fieldActor σ δ * (MulAut.conj g)⁻¹ * (fieldActor σ δ)⁻¹) := by
   refine ⟨g * fieldActor σ δ g⁻¹, ?_⟩
-  rw [map_mul, ← mul_mulAutConj_mul_inv, map_inv]
+  rw [map_mul, ← Fischer.mul_conj_mul_inv, map_inv]
   group
 
 theorem stdPinnedTriality_stable : (stdPinnedTriality σ).Stable := by
   refine ⟨⟨fun d hd α => ?_⟩, ?_, ?_, ?_⟩
   · obtain ⟨y, rfl⟩ := hd
-    exact ⟨α y, (mul_mulAutConj_mul_inv α y).symm⟩
+    exact ⟨α y, (Fischer.mul_conj_mul_inv α y).symm⟩
   · rintro α _ ⟨ε, rfl⟩ h1
     obtain ⟨g, hg⟩ := exists_conj_eq_conj_fieldActor hf hK hσ α
     exact ⟨fieldActor σ ε, ⟨ε, rfl⟩, h1, MulAut.conj g, ⟨g, rfl⟩, hg ε⟩
@@ -101,7 +102,7 @@ theorem stdPinnedTriality_stable : (stdPinnedTriality σ).Stable := by
 theorem stdPinnedTriality_separated : (stdPinnedTriality σ).Separated := by
   refine PinnedAut.Separated.of_graph_eq_empty _ rfl ?_ ?_
   · rintro φ - _ ⟨g, rfl⟩
-    exact ⟨φ g, (mul_mulAutConj_mul_inv φ g).symm⟩
+    exact ⟨φ g, (Fischer.mul_conj_mul_inv φ g).symm⟩
   · rintro _ ⟨δ, rfl⟩ hmem
     change fieldActor σ δ = 1
     rw [(isInnerAut_fieldActor_iff hf hK hσ).mp hmem, fieldActor_one]
@@ -146,7 +147,7 @@ theorem trialityHasKind_conj (α τ : MulAut (graphFixedRootGroup TwistTag.D4 K 
           (β * MulAut.conj g * β⁻¹) * (β * fieldActor σ δ * β⁻¹) *
             (β * MulAut.conj g * β⁻¹)⁻¹ := by group
         _ = MulAut.conj (β g * h) * fieldActor σ δ * (MulAut.conj (β g * h))⁻¹ := by
-          rw [mul_mulAutConj_mul_inv, hh, map_mul]
+          rw [Fischer.mul_conj_mul_inv, hh, map_mul]
           group
     | graphField =>
       obtain ⟨δ, h3, hc⟩ := hρ

@@ -5,6 +5,7 @@ public import CFSG.GH74.Generic.BProg.B2.GenLocL4OutE16
 public import CFSG.GH74.Generic.S1.UniAdapted
 import CFSG.GH74.Generic.BProg.B2.GenLocU4ExtMu
 import CFSG.GH74.Generic.BProg.B2.GenLocL5Sign
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -16,16 +17,6 @@ open CFSG CFSG.GH74 CFSG.GH74.L5U5 CFSG.Assembly.LowTwoRank CFSG.LocalAnalysis.C
 namespace GenLocU4OutFrame
 
 variable {p f : ℕ} {K : Type} [Field K]
-
-theorem ringChar_ne_two_of_odd {F : Type} [Field F] [Finite F] (hodd : Odd (Nat.card F)) : ringChar F ≠ 2 := by
-  intro h
-  have : CharP F 2 := by rw [← h]; exact ringChar.charP F
-  have := Fintype.ofFinite F
-  obtain ⟨n, hp, hn⟩ := FiniteField.card F 2
-  have h2 : Nat.card F = 2 ^ (n : ℕ) := by rw [Nat.card_eq_fintype_card, hn]
-  have hn1 : 1 ≤ (n : ℕ) := n.pos
-  have h3 : 2 ∣ Nat.card F := by rw [h2]; exact dvd_pow_self 2 (by omega)
-  exact (Nat.not_even_iff_odd.2 hodd) (even_iff_two_dvd.2 h3)
 
 theorem cT_diagonal (h : UnitaryFieldData p f K) (d : Fin 4 → K) :
     cT h (Matrix.diagonal d) = Matrix.diagonal (fun i => h.bar (d i)) := by
@@ -40,7 +31,7 @@ theorem exists_sym_nf [Finite K] (h : UnitaryFieldData p f K) (hp2 : p ≠ 2) {B
     ∃ (U : Matrix (Fin 4) (Fin 4) K) (ε : Fin 4 → K), cT h U * U = 1 ∧ (∀ i, ε i * h.bar (ε i) = 1) ∧
       B = U * Matrix.diagonal ε * Uᵀ := by
   classical
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd h hp2
+  have h2 : (2 : K) ≠ 0 := B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   have hfinK : Finite K := h.finite
   have : Fact p.Prime := ⟨h.prime⟩
   have : CharP K p := h.charP
@@ -78,7 +69,7 @@ theorem exists_sym_nf [Finite K] (h : UnitaryFieldData p f K) (hp2 : p ≠ 2) {B
     rw [h.card_fixedField]
     exact (h.prime.odd_of_ne_two hp2).pow
   have : Finite h.fixedField := inferInstance
-  obtain ⟨Q', hQ'⟩ := GenLocL5Sign.exists_orthogonal_congr (ringChar_ne_two_of_odd hodd) S' hS'sym
+  obtain ⟨Q', hQ'⟩ := GenLocL5Sign.exists_orthogonal_congr (ComponentClassification.Sol76.Sig.GSYard02.ringChar_ne_two_of_odd_card hodd) S' hS'sym
   set Q : Matrix (Fin 4) (Fin 4) K := (Q' : Matrix (Fin 4) (Fin 4) h.fixedField).map h.fixedField.subtype with hQdef
   have hQbar : Q.map h.bar = Q := map_fixedField_bar h _
   have hcTQ : cT h Q = Qᵀ := by rw [cT, hQbar]
@@ -278,7 +269,7 @@ theorem exists_skew_nf [Finite K] (h : UnitaryFieldData p f K) (hp2 : p ≠ 2) {
     ∃ (U : Matrix (Fin 4) (Fin 4) K) (a : K), cT h U * U = 1 ∧
       B = U * (a • (GenLocL4Out.m1 : Matrix (Fin 4) (Fin 4) K)) * Uᵀ := by
   classical
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd h hp2
+  have h2 : (2 : K) ≠ 0 := B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   have hcT : cT h B = -(B.map h.bar) := by
     rw [cT, ← Matrix.transpose_map, hBt]
     ext i j; simp

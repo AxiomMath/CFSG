@@ -189,7 +189,7 @@ theorem blockU_sq_of_prime {X : Subgroup G} (hX : IsShortGroup ↥X) {p : ℕ} (
     refine ⟨conj_mem_blockU (Subgroup.le_normalizer hx) hn, ?_⟩
     calc x * n * x⁻¹ * (x * n * x⁻¹) = x * (n * n) * x⁻¹ := by group
       _ = 1 := by rw [hn1]; group
-  have hUP : IsPGroup 2 ↥(blockU X) := (isPGroup_oTwoIn X).to_le (blockU_le_oTwoIn X)
+  have hUP : IsPGroup 2 ↥(blockU X) := (SixThree.isPGroup_oTwoIn X).to_le (blockU_le_oTwoIn X)
   have hnt : Nontrivial ↥(blockU X) :=
     (Subgroup.nontrivial_iff_ne_bot _).2 (blockU_ne_bot_of_short hX)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩

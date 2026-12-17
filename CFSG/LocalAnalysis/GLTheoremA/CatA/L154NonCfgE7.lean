@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.L154NonCfgTyped
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -248,8 +249,8 @@ theorem l154E7Models_holds :
       (componentRoots (rootCharHom a) i).ncard = 126 → L154ClassModel S i := by
   intro L _ _ _ p₀ S p a i hcls hinner h7 hn
   have hℓp : ringChar L ≠ p := ringChar_ne_of_pow_eq_one hcls.prime hcls.pow hcls.ne_one
-  exact l154_classModel_of_e7Class S hcls.prime (natCast_ne_zero_of_ringChar_ne hcls.prime hℓp)
-    hcls.torus (rootDiagUnit_pow_eq_one_of_forall hcls.pow) i h7 hn hinner
+  exact l154_classModel_of_e7Class S hcls.prime (famComp_natCast_ne_zero_of_ringChar_ne hcls.prime hℓp)
+    hcls.torus (HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hcls.pow) i h7 hn hinner
 
 end E8
 

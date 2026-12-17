@@ -1,7 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.G24AutClasses
-public import Certificates.Certificate27205
+import Certificates.Kernel.G24Cls.C27205
+public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.AutBoundWord
 
 public section
 
@@ -24,7 +25,7 @@ theorem g24_rigid :
         {z | (∃ d ∈ twoBD, z = d * b 0 * d⁻¹) ∧
           ∀ t ∈ tests i, orderOf (tupleWord b z t.1) = t.2}.ncard ≤
           if i = 1 then 1024 else if i = 2 then 60 else 2 := by
-  have h := Certificates.certificate27205
+  have h := CertificateChecks.KernelG24.Rigid27205.rigid_ok
   have hX : permOfArr 1365 xa = xBar := strong0_eq
   have hY : permOfArr 1365 ya = yBar := strong1_eq
   rw [hX, hY] at h

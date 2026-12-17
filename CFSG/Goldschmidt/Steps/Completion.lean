@@ -4,6 +4,7 @@ public import CFSG.Goldschmidt.StatementsH
 import CFSG.Assembly.BalancedOddCoreCompletion
 import CFSG.Goldschmidt.Steps.Fusion
 import CFSG.Goldschmidt.Steps.PropHSetup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -14,40 +15,6 @@ open CFSG.Open CFSG.Assembly.Dichotomy
 namespace Completion
 
 variable {G : Type*} [Group G]
-
-theorem le_normalizer_oddCoreOf (H : Subgroup G) :
-    H ≤ Subgroup.normalizer (oddCoreOf H : Set G) := by
-  have heq : (oddCoreOf H).subgroupOf H = goldschmidtOddCore H :=
-    Subgroup.comap_map_eq_self_of_injective H.subtype_injective _
-  have hn : ((oddCoreOf H).subgroupOf H).Normal := by
-    rw [heq]
-    infer_instance
-  exact (Subgroup.normal_subgroupOf_iff_le_normalizer (Subgroup.map_subtype_le _)).mp hn
-
-theorem le_oddCoreOf {H N : Subgroup G} (hNH : N ≤ H) (hN : H ≤ Subgroup.normalizer (N : Set G))
-    (hodd : Odd (Nat.card N)) : N ≤ oddCoreOf H := by
-  have hodd' : Odd (Nat.card (N.subgroupOf H)) := by
-    rwa [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hNH).toEquiv]
-  have hle : N.subgroupOf H ≤ goldschmidtOddCore H :=
-    le_sSup ⟨(Subgroup.normal_subgroupOf_iff_le_normalizer hNH).mpr hN, hodd'⟩
-  have hm := Subgroup.map_mono (f := H.subtype) hle
-  rwa [Subgroup.map_subgroupOf_eq_of_le hNH] at hm
-
-theorem eq_one_of_sq_eq_one {O : Subgroup G} (hO : Odd (Nat.card O)) {z : G} (hz : z ∈ O)
-    (hz2 : z ^ 2 = 1) : z = 1 := by
-  rcases (Nat.dvd_prime Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one hz2) with h | h
-  · exact orderOf_eq_one_iff.mp h
-  · have h2 : 2 ∣ Nat.card O := h ▸ O.orderOf_dvd_natCard hz
-    exact absurd (even_iff_two_dvd.mpr h2) (Nat.not_even_iff_odd.mpr hO)
-
-theorem not_isCyclic {B : Subgroup G} (hB : IsElemAbelian 2 B) (hcard : 4 ≤ Nat.card B) :
-    ¬ IsCyclic B := by
-  intro hcyc
-  let : IsCyclic B := hcyc
-  obtain ⟨b, hb⟩ := IsCyclic.exists_ofOrder_eq_natCard (α := B)
-  have hdvd : Nat.card B ∣ 2 := hb ▸ orderOf_dvd_of_pow_eq_one (Subtype.ext (hB.2 b.1 b.2))
-  have := Nat.le_of_dvd (by decide) hdvd
-  omega
 
 theorem le_centralizer_of_le_normalizer {O U : Subgroup G} (hO : Odd (Nat.card O))
     (hU : IsElemAbelian 2 U) (hOU : O ≤ Subgroup.normalizer (U : Set G))
@@ -60,7 +27,7 @@ theorem le_centralizer_of_le_normalizer {O U : Subgroup G} (hO : Odd (Nat.card O
   have hxO : o * x * o⁻¹ * x⁻¹ ∈ O := by
     rw [show o * x * o⁻¹ * x⁻¹ = o * (x * o⁻¹ * x⁻¹) by group]
     exact O.mul_mem ho ((Subgroup.mem_normalizer_iff.mp (hUO hx) o⁻¹).mp (O.inv_mem ho))
-  have h1 := eq_one_of_sq_eq_one hO hxO (hU.2 _ hxU)
+  have h1 := secTwo_eq_one_of_sq hO hxO (hU.2 _ hxU)
   calc x * o = (o * x * o⁻¹ * x⁻¹)⁻¹ * (o * x) := by group
     _ = o * x := by rw [h1, inv_one, one_mul]
 
@@ -96,7 +63,7 @@ variable [Finite G]
 theorem odd_card_oddCoreOf (H : Subgroup G) : Odd (Nat.card (oddCoreOf H)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   rw [oddCoreOf, Subgroup.card_map_of_injective H.subtype_injective,
-    goldschmidtOddCore_eq_pPrimeCore]
+    EvenSporadicStandard.HNRecog.Harada.goldschmidtOddCore_eq_pPrimeCore_local]
   exact Nat.coprime_two_left.mp CFSG.pPrimeCore_coprime_card
 
 theorem le_of_inf_centralizer_le {U Y W : Subgroup G} (hU : IsElemAbelian 2 U)
@@ -109,7 +76,7 @@ theorem le_of_inf_centralizer_le {U Y W : Subgroup G} (hU : IsElemAbelian 2 U)
     ⟨fun b => ⟨1, by simpa only [pow_one] using Subtype.ext (hU.2 b.1 b.2)⟩⟩
   let : MulDistribMulAction U Y := MulDistribMulAction.compHom Y (Subgroup.inclusion hUY)
   have hgen := CFSG.iSup_fixedPointSubgroup_zpowers_eq_top_of_noncyclic_abelian_pGroup_action
-    (G := Y) (A := U) 2 (by simpa only [Nat.coprime_two_left] using hY) (not_isCyclic hU hUcard)
+    (G := Y) (A := U) 2 (by simpa only [Nat.coprime_two_left] using hY) (CentralizerContainment.not_isCyclic_of_elemAbelian_two hU hUcard)
   have hle' : (⨆ (a : U) (_ : a ≠ 1), CFSG.fixedPointSubgroup (Subgroup.zpowers a) Y) ≤
       W.comap Y.subtype := by
     refine iSup_le fun a => iSup_le fun ha => ?_

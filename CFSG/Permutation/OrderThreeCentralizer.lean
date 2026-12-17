@@ -12,7 +12,7 @@ namespace CFSG.Permutation
 open Equiv Equiv.Perm
 
 theorem card_support_eq_three_or_six_or_nine {σ : Equiv.Perm (Fin 11)} (hσ : orderOf σ = 3) :
-    σ.support.card = 3 ∨ σ.support.card = 6 ∨ σ.support.card = 9 := by
+    σ.supportFinset.card = 3 ∨ σ.supportFinset.card = 6 ∨ σ.supportFinset.card = 9 := by
   have hσ3 : σ ^ 3 = 1 := by
     rw [← hσ]
     exact pow_orderOf_eq_one σ
@@ -25,7 +25,7 @@ theorem card_support_eq_three_or_six_or_nine {σ : Equiv.Perm (Fin 11)} (hσ : o
     rw [h1] at hσ
     simp at hσ
   have hpos : 0 < σ.cycleType.card := Multiset.card_pos.mpr hne
-  have hsum : σ.support.card = σ.cycleType.card * 3 := by
+  have hsum : σ.supportFinset.card = σ.cycleType.card * 3 := by
     rw [← Equiv.Perm.sum_cycleType, hct, Multiset.sum_replicate, Multiset.card_replicate]
     simp
   have hle : σ.cycleType.card ≤ 3 := by
@@ -36,7 +36,7 @@ theorem card_support_eq_three_or_six_or_nine {σ : Equiv.Perm (Fin 11)} (hσ : o
   omega
 
 theorem card_centralizer_of_card_support_eq_nine {σ : Equiv.Perm (Fin 11)}
-    (hσ : orderOf σ = 3) (hs : σ.support.card = 9) :
+    (hσ : orderOf σ = 3) (hs : σ.supportFinset.card = 9) :
     Nat.card ↥(Subgroup.centralizer ({σ} : Set (Equiv.Perm (Fin 11)))) = 324 := by
   have hσ3 : σ ^ 3 = 1 := by
     rw [← hσ]
@@ -55,7 +55,7 @@ theorem card_centralizer_of_card_support_eq_nine {σ : Equiv.Perm (Fin 11)}
 
 theorem isSolvable_centralizer_alternatingGroup_of_card_support_eq_nine
     {σ : alternatingGroup (Fin 11)} (hσ : orderOf σ = 3)
-    (hs : (σ : Equiv.Perm (Fin 11)).support.card = 9) :
+    (hs : (σ : Equiv.Perm (Fin 11)).supportFinset.card = 9) :
     Group.IsSolvable ↥(Subgroup.centralizer ({σ} : Set (alternatingGroup (Fin 11)))) := by
   have hσ' : orderOf (σ : Equiv.Perm (Fin 11)) = 3 := by
     rw [Subgroup.orderOf_coe]

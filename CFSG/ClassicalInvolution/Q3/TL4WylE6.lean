@@ -55,7 +55,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma26
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76XTheorem4
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherComponentInvolutionFitting
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherComponentInvolutionMoved
-public import CFSG.LocalAnalysis.ComponentClassification.AschbacherKnownGroupLemma37Statement
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaGlobalLSide
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitGlaubermanCore
 public import CFSG.LocalAnalysis.ComponentClassification.FittingNilpotence
@@ -73,15 +72,6 @@ open CFSG CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 open CFSG.ClassicalInvolution.Asc77 CFSG.ClassicalInvolution.Disconnected.AschTight
 open CFSG.ClassicalInvolution.Disconnected (DConnected)
 open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame CFSG.ClassicalInvolution.Uniform
-
-theorem Wyl.isUniqueInvolution_of_le {X : Type} [Group X] [Finite X] {Λ : Set (Subgroup X)}
-    (hΛ : HypOmegaGen Λ) {N J : Subgroup X} (hN : N ∈ Λ) (hJN : J ≤ N) {u : X}
-    (hu : IsUniqueInvolution J u) : IsUniqueInvolution N u := by
-  obtain ⟨w, hw⟩ := Sec6Gen.exists_uniqueInvolution hΛ hN
-  rcases hw.unique u (hJN hu.mem) hu.sq with h | h
-  · exact absurd h hu.ne_one
-  · rw [h]
-    exact hw
 
 section Cit3
 
@@ -149,9 +139,9 @@ theorem secIdLieFrame_proved : SecIdLieFrame := by
     rw [hNBe] at hadj
     have hcomm := ((Q3MT.omegaNbr_iff3 M hΦ hG2 hD4 hR₀ hRB).mp hadj).2
     have ht0 : IsUniqueInvolution (R₀.map M.ψ) t :=
-      Wyl.isUniqueInvolution_of_le hΦg hN₀Λ hK₀N hd.isUniqueInvolution_core
+      Q3T7.isUniqueInvolution_of_le_member3 hΦg hN₀Λ hK₀N hd.isUniqueInvolution_core
     have hvB : IsUniqueInvolution (RB.map M.ψ) v := by
-      have := Wyl.isUniqueInvolution_of_le hΦg hNB h.le_sat hv
+      have := Q3T7.isUniqueInvolution_of_le_member3 hΦg hNB h.le_sat hv
       rwa [hNBe] at this
     obtain ⟨ζ₀, hζ₀, hψ₀⟩ := T8ZZ.datum_exists_involution_lift M hF hR₀ ht0
     obtain ⟨ζB, hζB, hψB⟩ := T8ZZ.datum_exists_involution_lift M hF hRB hvB

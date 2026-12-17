@@ -102,3 +102,47 @@ theorem odd_card_ON [Finite G] : Odd (Nat.card σ.ON) :=
 end Setting
 
 end CFSG.ABGTheoremB
+
+end
+
+namespace CFSG.ABGTheoremB.TotallyInverted.DataConstruction
+open scoped Pointwise
+variable {G : Type} [Group G] {σ : Setting G}
+
+public theorem _root_.CFSG.ABGTheoremB.TotallyInverted.Omnibus.T_isPGroup [Finite G] (hσ : σ.IsValid) : IsPGroup 2 σ.T :=
+  σ.S.isPGroup.to_le (σ.T_le_S hσ)
+
+end CFSG.ABGTheoremB.TotallyInverted.DataConstruction
+
+namespace CFSG.ABGTheoremB.Setting
+open scoped Pointwise
+universe u
+variable {G : Type u} [Group G] [Finite G] (σ : Setting G)
+
+omit [Finite G] in
+public theorem mem_centralizer_T_iff {g : G} :
+    g ∈ Subgroup.centralizer (σ.T : Set G) ↔ σ.x * g = g * σ.x ∧ σ.x₂ * g = g * σ.x₂ := by
+  rw [T, Subgroup.centralizer_closure, Subgroup.mem_centralizer_iff]
+  simp
+
+end CFSG.ABGTheoremB.Setting
+
+namespace CFSG.ABGTheoremB.Setting
+open scoped Pointwise commutatorElement
+universe u
+variable {G : Type u} [Group G] [Finite G] (σ : Setting G)
+
+public theorem isPGroup_two_T (hσ : σ.IsValid) : IsPGroup 2 σ.T :=
+  σ.S.isPGroup.to_le (σ.T_le_S hσ)
+
+end CFSG.ABGTheoremB.Setting
+
+namespace CFSG.ABGTheoremB.Setting
+open scoped Pointwise commutatorElement
+universe u
+variable {G : Type u} [Group G] [Finite G] (σ : Setting G)
+
+public theorem L_le_N' (hσ : σ.IsValid) : σ.L ≤ σ.N :=
+  sup_le hσ.L₀_le_N (σ.S_le_N hσ)
+
+end CFSG.ABGTheoremB.Setting

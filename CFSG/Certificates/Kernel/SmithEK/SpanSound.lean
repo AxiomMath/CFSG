@@ -2,6 +2,8 @@ module
 
 public import Certificates.Data.Kernel.SmithEKS
 public import CFSG.Certificates.Kernel.SmithEK.FastSound
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Mathlib.Data.LawfulXor.Basic
 
 public section
 
@@ -126,18 +128,6 @@ theorem applyCols_toArray (l : List Nat) (c : Nat) : applyCols l.toArray c = app
     have e : applyL (x :: l) c = (if c.testBit 0 then x else 0) ^^^ applyL l (c / 2) := rfl
     rw [e]
     split_ifs <;> simp [Nat.xor_assoc]
-
-theorem applyL_zero (S : List Nat) : applyL S 0 = 0 := by
-  induction S with
-  | nil => rfl
-  | cons x S ih =>
-    have e : applyL (x :: S) 0 = (if (0 : Nat).testBit 0 then x else 0) ^^^ applyL S (0 / 2) := rfl
-    rw [e, Nat.zero_div, ih]
-    simp
-
-theorem ite_xor_bool (p q : Bool) (x : Nat) :
-    (if (p ^^ q) = true then x else 0) = (if p = true then x else 0) ^^^ (if q = true then x else 0) := by
-  cases p <;> cases q <;> simp
 
 theorem applyL_xor : ∀ (S : List Nat) (a b : Nat), applyL S (a ^^^ b) = applyL S a ^^^ applyL S b
   | [], a, b => by simp [applyL]

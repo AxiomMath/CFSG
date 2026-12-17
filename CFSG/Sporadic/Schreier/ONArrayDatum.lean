@@ -4,6 +4,8 @@ public import CFSG.Sporadic.Schreier.ONCompactSpec
 public import CFSG.Sporadic.Schreier.ONWordDatum
 public import CFSG.Certificates.SchreierPointSiftSoundness
 public import CFSG.Certificates.SchreierSift
+import CFSG.Mathlib.Data.Array
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Nat
 
 public noncomputable section
 
@@ -12,18 +14,6 @@ namespace CFSG.ONSchreier
 open CFSG.ONSchreier.Native CFSG.Certificates CFSG.Certificates.RawSchreierDatum
 
 variable {n : ℕ}
-
-theorem pwords_eq (n : ℕ) (S Sinv : Array (Array ℕ)) (ws : Array (List ℤ)) :
-    pwords n S Sinv ws = ws.map (pword n S Sinv) := by
-  simp only [pwords, Id.run]
-  rw [Array.forIn_pure_yield_eq_foldl, Array.mkEmpty_eq, Array.map_eq_foldl]
-  rfl
-
-theorem conjAll_eq (n : ℕ) (c ci : Array ℕ) (g : Array (Array ℕ)) :
-    conjAll n c ci g = g.map fun x => pcomp n c (pcomp n x ci) := by
-  simp only [conjAll, Id.run]
-  rw [Array.forIn_pure_yield_eq_foldl, Array.mkEmpty_eq, Array.map_eq_foldl]
-  rfl
 
 @[expose] def commArr (n : ℕ) (g : Array (Array ℕ)) (s : ℕ × ℕ × ℕ) : Array ℕ :=
   if s.2.2 == 0 then
@@ -282,7 +272,7 @@ theorem pointSift_of_memPoint (hA : CArrays Q m S base W)
   have hF := chainFacts hchain
   refine (hA.psift_sound hF (by simp) Q.baseCount 0 (by omega) (base.map fun b => g[b]!) G
     (by simp) (fun t ht => ?_) h).1
-  rw [getElem!_map' _ _ ht]
+  rw [getElem!_map_of_lt _ _ ht]
   exact hg ⟨base[t]!, hF.pts_lt t ht⟩
 
 theorem sift_of_memFull (hA : CArrays Q m S base W)
@@ -293,11 +283,11 @@ theorem sift_of_memFull (hA : CArrays Q m S base W)
   have hF := chainFacts hchain
   have hcover : true = true → ∀ x : Fin n, ∃ t < (pid n).size, (pid n)[t]! = x := by
     intro _ x
-    exact ⟨x, by simp [pid], by rw [pid_get x.2]⟩
+    exact ⟨x, by simp [pid], by rw [KS.PW.pid_get' x.2]⟩
   refine (hA.psift_sound hF hcover Q.baseCount 0 (by omega)
     (Array.ofFn (n := n) fun i => g[i.val]!) G (by simp [pid]) (fun t ht => ?_) h).2 rfl
   have ht' : t < n := by simpa [pid] using ht
-  have e : (⟨(pid n)[t]!, hF.pts_lt t ht⟩ : Fin n) = ⟨t, ht'⟩ := Fin.ext (pid_get ht')
+  have e : (⟨(pid n)[t]!, hF.pts_lt t ht⟩ : Fin n) = ⟨t, ht'⟩ := Fin.ext (KS.PW.pid_get' ht')
   rw [e, getElem!_ofFn_nat _ ht']
   exact hg ⟨t, ht'⟩
 

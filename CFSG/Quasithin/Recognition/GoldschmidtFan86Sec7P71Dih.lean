@@ -92,7 +92,7 @@ theorem stab_eq_inf_centralizer (F : FanTree Γ G) (L : ZLab Γ G) (h65 : Fan65 
       (hg 5 (by norm_num)) w hw
   have hle : P.stab G ≤ Subgroup.centralizer ({x} : Set G) ⊓ nbrStab Γ G (P.vert 4) :=
     le_inf hSC hSK
-  have hfinK : Finite (nbrStab Γ G (P.vert 4)) := finite_nbrStab F _
+  have hfinK : Finite (nbrStab Γ G (P.vert 4)) := FanTree.finite_nbrStab F _
   have hfin2 : Finite ↥(Subgroup.centralizer ({x} : Set G) ⊓ nbrStab Γ G (P.vert 4)) :=
     Finite.of_injective (Subgroup.inclusion (inf_le_right : _ ≤ nbrStab Γ G (P.vert 4)))
       (Subgroup.inclusion_injective _)

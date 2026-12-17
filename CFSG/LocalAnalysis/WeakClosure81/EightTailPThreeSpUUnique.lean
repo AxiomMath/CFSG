@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.EightFiveDefs
 import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotCatTypeDetOrders
 import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotCatTypeDet
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -10,7 +11,7 @@ namespace CFSG.LocalAnalysis.WeakClosure81
 
 open CFSG.Quasithin CFSG.Open CFSG.QuasithinUnique Subgroup
 
-private theorem wc85un_ordBC_two_pow (k n : ℕ) (hn : 1 ≤ n) :
+public theorem wc85un_ordBC_two_pow (k n : ℕ) (hn : 1 ≤ n) :
     ordBC k (2 ^ n) = 2 ^ (n * k ^ 2) * ∏ i ∈ Finset.Icc 1 k, (2 ^ (2 * i * n) - 1) := by
   have hgcd : Nat.gcd 2 (2 ^ n - 1) = 1 :=
     Nat.coprime_two_left.mpr (CFSG.Timmesfeld.Orders.odd_two_pow_sub_one hn)

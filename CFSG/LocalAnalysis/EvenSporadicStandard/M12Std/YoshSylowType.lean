@@ -2,27 +2,18 @@ module
 
 public import Mathlib.GroupTheory.Sylow
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
 namespace CFSG.EvenSporadicStandard.M12Std.Yosh
-
-private theorem card_eq_two_of_forall_eq {X : Type*} [Group X] (H : Subgroup X) (a : X)
-    (ha : a ≠ 1) (haH : a ∈ H) (h : ∀ x ∈ H, x = 1 ∨ x = a) : Nat.card H = 2 := by
-  rw [Nat.card_eq_two_iff]
-  refine ⟨1, ⟨a, haH⟩, fun h1 => ha (congrArg Subtype.val h1).symm, ?_⟩
-  ext x
-  simp only [Set.mem_insert_iff, Set.mem_singleton_iff, Set.mem_univ, iff_true]
-  rcases h x x.2 with h1 | h1
-  · exact Or.inl (Subtype.ext h1)
-  · exact Or.inr (Subtype.ext h1)
 
 private theorem factorization_two_card_alternatingGroup_fin_twelve :
     (Nat.card (alternatingGroup (Fin 12))).factorization 2 = 9 := by
   have hcard : Nat.card (alternatingGroup (Fin 12)) = 2 ^ 9 * 467775 := by
     rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
     decide
-  rw [hcard, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+  rw [hcard, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
 
@@ -64,7 +55,7 @@ private theorem sylowType_of_hom_subgroup {G : Type*} [Group G] [Finite G] (c : 
     have h := Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center ↥C)
     rw [hZcard] at h
     have hK0 : Nat.card (↥C ⧸ Subgroup.center ↥C) ≠ 0 := Nat.card_pos.ne'
-    rw [h, Nat.factorization_mul hK0 (by norm_num), Finsupp.add_apply,
+    rw [h, Nat.factorization_mul hK0 (by norm_num), add_apply,
       Nat.Prime.factorization_self Nat.prime_two] at hC10
     omega
   obtain ⟨φ, hφ⟩ : ∃ φ : ↥S →* (↥C ⧸ Subgroup.center ↥C),

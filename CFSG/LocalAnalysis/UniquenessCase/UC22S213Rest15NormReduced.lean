@@ -24,6 +24,9 @@ import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.K328.DetExc
 import CFSG.LocalAnalysis.UniquenessCase.UC22S213Rest15LinearLieSeitz
 public import CFSG.GroupTheory.PRankZeroOfPrimeNotDvd
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight69R876
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Adapters.StatedClassicalOrders
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.LocalCore_2
 
 public section
 
@@ -76,29 +79,10 @@ variable {G : Type} [Group G] [Finite G]
             (L ⊓ centralizer ((zpowers a : Subgroup G) : Set G))) (H ⊓ D.M)) →
       ¬ CentralizesBar a L
 
-theorem normal_subgroupOf_of_centerless_component_of_rank_le_three
-    {X A : Subgroup G} (hX : IsComponentOf X A) (hZ : center X = ⊥)
-    (hrX : 2 ≤ CFSG.Open.pRank 3 X) (hrA : CFSG.Open.pRank 3 A ≤ 3) :
-    (X.subgroupOf A).Normal := by
-  have hX' : CFSG.IsComponent (X.subgroupOf A) :=
-    CFSG.CGT.Foote82.BranchAAux.isComponent_subgroupOf hX
-  have e : (X.subgroupOf A) ≃* X := Subgroup.subgroupOfEquivOfLe hX.1
-  have hc : center (X.subgroupOf A) = ⊥ := by
-    have hmap := Subgroup.map_center_eq e
-    rw [hZ] at hmap
-    exact (Subgroup.map_eq_bot_iff_of_injective _ e.injective).1 hmap
-  apply CFSG.Quasithin.SteinbergBM.centerless_component_rank_forces_normality Nat.prime_three hX' hc
-  have hrA' : CFSG.pRank 3 A ≤ 3 := by
-    rwa [CFSG.SectionRank.pRank_coe_eq_openPRank]
-  have hrX' : 2 ≤ CFSG.pRank 3 (X.subgroupOf A) := by
-    rw [CFSG.pRank_congr_of_mulEquiv e 3]
-    simpa only [CFSG.SectionRank.pRank_coe_eq_openPRank] using hrX
-  omega
-
 theorem rankThreeGamma_subgroupOf_le_of_le
     {P K M : Subgroup G} (hPK : P ≤ K) (hGamma : rankThreeGamma 1 3 P ≤ M) :
     rankThreeGamma 1 3 (P.subgroupOf K) ≤ M.subgroupOf K := by
-  apply CFSG.HardMathSupport.Solomon.Proving.GLBCore_le_of_forall
+  apply UniqueFourCatalog.glbCore_le_of
   intro R hRP hRr n hnR
   let Rg := R.map K.subtype
   have hRgP : Rg ≤ P := by
@@ -116,7 +100,7 @@ theorem rankThreeGamma_subgroupOf_le_of_le
     rw [Subgroup.map_map, heq] at h
     simpa only [Rg, Subgroup.map_map] using h
   exact hGamma
-    (CFSG.HardMathSupport.Solomon.Proving.normalizer_le_glbCore hRgP hRgr hnRg)
+    (GLTheoremB.MovingAround.Lemma1210.normalizer_le_GLBCore' hRgP hRgr hnRg)
 
 
 theorem rest15_central_three_context
@@ -148,9 +132,9 @@ theorem rest15_central_three_context
     exact (congrArg Subtype.val ((Subgroup.mem_center_iff.1 hc) ⟨x, hx⟩)).symm
   have hzr : 1 ≤ CFSG.Open.pRank 3 Z := by
     rw [CFSG.SectionRank.pRank_eq_pRank_top_subgroup Z]
-    exact CFSG.one_le_pRank_of_dvd_card Nat.prime_three (by rw [hZcard])
+    exact PartTwo.s15_Three_one_le_pRank_of_dvd Nat.prime_three (by rw [hZcard])
   have hNZ : normalizer (Z : Set G) ≤ M :=
-    (CFSG.HardMathSupport.Solomon.Proving.normalizer_le_glbCore hZP hzr).trans hGamma
+    (GLTheoremB.MovingAround.Lemma1210.normalizer_le_GLBCore' hZP hzr).trans hGamma
   have hCZ : K ⊓ centralizer (Z : Set G) ≤ H ⊓ M :=
     le_inf (inf_le_left.trans hK.1) (inf_le_right.trans ((centralizer_le_normalizer _).trans hNZ))
   have hcomp : IsComponentOf X (K ⊓ centralizer (Z : Set G)) :=
@@ -208,7 +192,7 @@ theorem rest15_false_of_central_three_centralizer_context
     QuotientGroup.congr _ _ ef (Subgroup.map_center_eq ef)
   have hKFG : CFSG.Open.IsKGroup
       (genFittingFStar K ⧸ center (genFittingFStar K)) :=
-    CFSG.KCore.KGroupNonab.of_mulEquiv CFSG.Open.isCatalogGroup_isoInvariant hKG ec
+    CFSG.KCore.KGroupNonab.of_mulEquiv GLTheoremA.H248.isoInvariant_isCatalogGroup hKG ec
   have hKr : CFSG.Open.pRank 3 (⊤ : Subgroup K) ≤ 3 := by
     rw [← CFSG.SectionRank.pRank_eq_pRank_top_subgroup K]
     exact (CFSG.SectionRank.pRank_mono Nat.prime_three.one_lt hKcomp.1).trans hHr
@@ -223,7 +207,7 @@ theorem rest15_false_of_central_three_centralizer_context
     rw [hft]
     exact inf_eq_left.mpr le_top
   have hgen := PartOne.Section8.K328.k328_holds
-    CFSG.HardMathSupport.Foote.FamilyReduction.griessAllModelsStatement K
+    CFSG.Milestones.cl_lit_griess_schur_multipliers_all_models_statement K
     hqF hKFG hKr Z X' P' hZc hZX
     (by rw [hInf]; exact hXC)
     (by
@@ -260,7 +244,7 @@ theorem rest15_false_of_linear_quotient_order
     (hcard : Nat.card (K ⧸ center K) = 20160) : False := by
   have hXs : IsSimpleGroup X := hX.isSimpleGroup_of_mem_classicalTags (by decide)
   have : IsSimpleGroup X := hXs
-  have hZX : center X = ⊥ := uc22p21k_center_eq_bot hXcomp.2.2
+  have hZX : center X = ⊥ := GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hXcomp.2.2
   let π := QuotientGroup.mk' (center K)
   let ι := Subgroup.inclusion hXK
   have hinj : Function.Injective (π.comp ι) :=
@@ -274,7 +258,7 @@ theorem rest15_false_of_linear_quotient_order
   have hm : (X.subgroupOf K).map π = ⊤ := by
     simpa only [ι, MonoidHom.range_comp, Subgroup.inclusion_range] using hr
   have : Group.IsPerfect K := ⟨hKcomp.2.2.1⟩
-  have htop := CFSG.LieType.SeitzGeneration.eq_top_of_map_eq_top_of_perfect π
+  have htop := eq_top_of_map_eq_top_central π
     (by rw [QuotientGroup.ker_mk']) hm
   have hKX : K ≤ X := by
     intro k hk
@@ -382,12 +366,12 @@ theorem rest15_false_of_linear_overcomponent
   have hcenter : center X = ⊥ := by
     have : IsSimpleGroup X := CFSG.Blueprint.LieModel.isSimpleGroup_of_mem_classicalTags
       (by decide) hX
-    exact uc22p21k_center_eq_bot hXcomp.2.2
+    exact GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hXcomp.2.2
   have hXrank : 2 ≤ CFSG.Open.pRank 3 X := by
     rw [CFSG.SectionRank.pRank_eq_pRank_top_subgroup X]
     exact CFSG.Blueprint.LieModel.two_le_pRank_psl3_of_dvd hX Nat.prime_three (by norm_num)
   have hNormal : (X.subgroupOf (H ⊓ S.M)).Normal :=
-    normal_subgroupOf_of_centerless_component_of_rank_le_three hXcomp hcenter hXrank
+    PartOne.Section8.normal_of_isComponentOf_of_center_eq_bot hXcomp hcenter hXrank
       ((CFSG.SectionRank.pRank_mono (by norm_num) inf_le_left).trans hHr)
   have hGammaH : rankThreeGamma 1 3 (P.subgroupOf H) ≤
       (normalizer (X : Set G)).subgroupOf H := by
@@ -436,7 +420,7 @@ theorem rest15_false_of_linear_overcomponent
     | cyclic q hq =>
       exfalso
       obtain ⟨a, b, hab⟩ :=
-        CFSG.HardMathSupport.Timmesfeld.ComponentBalance.exists_noncomm_quotient_center_of_quasisimple hKcomp.2.2
+        S15.K7145Proof.quotient_center_nonabelian hKcomp.2.2
       exact hab (e.injective (by rw [map_mul, map_mul]; exact mul_comm _ _))
     | alternating n hn => exact (hAlt ⟨n, hn, ⟨e⟩⟩).elim
     | lie d => exact (hLie ⟨d, ⟨e⟩⟩).elim
@@ -544,7 +528,7 @@ theorem rest15NormReduced_dataOfSetup4_of_endgames
           hS hU S hMS hPart hX hMN hf hD4 hLX)
       hrank hQ hGammaQ).resolve_left hNS
   have hmodelL := rest15_models_of_isSL3PiType_bar2
-    CFSG.HardMathSupport.Foote.FamilyReduction.griessAllModelsStatement
+    CFSG.Milestones.cl_lit_griess_schur_multipliers_all_models_statement
     hL hSL hC2 hL2 hTL hU3 hCh hSmall hY
   have hodd := uc22p21d_odd_orderOf_of_mem_calB1 c.hB ha
   have hmodel := rest15_perfectCore_bar2_models_of_barInf_models hL hodd hpr haL hmodelL
@@ -565,7 +549,7 @@ theorem rest15NormReduced_dataOfSetup4_of_endgames
     hS hU S hPart hL (by omega) hodd hpr haL hGamma3
     hCH hHtop hHM hHr (hCore H hCH).1 (hCore H hCH).2 hInterH hmodel
   have hO2X : pCoreOf 2 X = ⊥ := by
-    have h := CFSG.CGT.Foote82.pCoreOf_le_pCoreOf_of_isSubnormal hXcomp.2.1
+    have h := PartOne.Section8.r873s52_pCoreOf_le_pCoreOf_of_isSubnormal hXcomp.2.1
     rw [hInterH] at h
     exact le_bot_iff.1 h
   have hmodelX := rest15_models_of_bar2_models_of_pCoreOf_eq_bot hO2X hmodel
@@ -578,13 +562,13 @@ theorem rest15NormReduced_dataOfSetup4_of_endgames
   have hPG : rankThreeGamma 1 3 P ≤ S.M := hGamma3 P
     (hP.le.trans (hPerfect.1.trans inf_le_left)) hP.isPGroup hPr
   rcases rest15_center_eq_bot_or_card_eq_three
-    CFSG.HardMathSupport.Foote.FamilyReduction.griessAllModelsStatement hO2X hmodelX with hZ | hZ
+    CFSG.Milestones.cl_lit_griess_schur_multipliers_all_models_statement hO2X hmodelX with hZ | hZ
   · rcases hmodelX with ⟨_, hLin⟩ | ⟨_, hUni⟩
     · exact hLinear hL hMN hthin
         (hPerfect.1.trans inf_le_left) hPerfect.2.2.1 hHtop hHr hNS
-        hXcomp hK hXK hKM (CFSG.Blueprint.LieModel.of_quotient_center hZ hLin) hP hPG
+        hXcomp hK hXK hKM (GH74.E2.lieModel_of_center_bot hZ hLin) hP hPG
     · exact hUnitary hHtop hHr hXcomp hK hXK hKM
-        (CFSG.Blueprint.LieModel.of_quotient_center hZ hUni) hP hPG
+        (GH74.E2.lieModel_of_center_bot hZ hUni) hP hPG
   · apply hCentral hHtop hHr hXcomp hK hXK hKM hZ _ hP hPG
     exact hmodelX.elim (fun h => Or.inl h.2) (fun h => Or.inr h.2)
 

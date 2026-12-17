@@ -146,6 +146,6 @@ theorem commuting_central_quotient_factors_force_prime_rank {H : Type*} [Group H
   have hdm : d ≤ m := by
     have h1 : r ^ d ≤ r ^ m := by rw [← hm, hEcard, hΩ]; exact hquot
     exact (Nat.pow_le_pow_iff_right hr.one_lt).1 h1
-  exact hdm.trans (SteinbergBS.le_pRank_of_card hr.one_lt hEe hm)
+  exact hdm.trans (RankThree.GroupTheory.SteinbergBY.le_pRank_of_elementaryAbelian_card hr.one_lt hEe hm)
 
 end CFSG.Quasithin.SteinbergBT

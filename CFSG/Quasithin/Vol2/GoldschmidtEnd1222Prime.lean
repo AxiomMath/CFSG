@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtEnd1222Basic
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -99,10 +100,6 @@ theorem card_fixAut_lt [Finite W] {g : MulAut W} (hg : g ≠ 1) :
     Nat.le_of_dvd Nat.card_pos (card_fixAut_dvd g)
   exact lt_of_le_of_ne hle fun h =>
     hg (eq_one_of_fixAut_eq_top (Subgroup.eq_top_of_card_eq _ h))
-
-theorem dvd_sixteen {k : ℕ} (h : k ∣ 16) : k = 1 ∨ k = 2 ∨ k = 4 ∨ k = 8 ∨ k = 16 := by
-  have hk : k ≤ 16 := Nat.le_of_dvd (by norm_num) h
-  interval_cases k <;> omega
 
 theorem exists_move_of_card_sixteen [Finite W] (hcard : Nat.card W = 16)
     {Γ : Subgroup (MulAut W)} (h7 : 7 ∣ Nat.card Γ) (h3 : 3 ∣ Nat.card Γ) {c : MulAut W}

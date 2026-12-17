@@ -13,16 +13,6 @@ open scoped commutatorElement IsMulCommutative
 
 variable {G : Type} [Group G]
 
-theorem mem_centralizer_of_conjAct_eq_one {V : Subgroup G} {g : Subgroup.normalizer (V : Set G)}
-    (h : conjAct V g = 1) : (g : G) ∈ Subgroup.centralizer (V : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro v hv
-  have h1 := congrArg (fun φ : MulAut ↥V => ((φ ⟨v, hv⟩ : ↥V) : G)) h
-  simp only [MulAut.one_apply] at h1
-  rw [InternalSec.coe_conjAct_apply] at h1
-  calc v * (g : G) = ((g : G) * v * (g : G)⁻¹) * g := by rw [h1]
-    _ = g * v := by group
-
 variable [Finite G]
 
 theorem case_b2 {R J V L : Subgroup G} [IsMulCommutative ↥V] {F : Subgroup (MulAut ↥V)}
@@ -72,7 +62,7 @@ theorem case_b2 {R J V L : Subgroup G} [IsMulCommutative ↥V] {F : Subgroup (Mu
   have hPN : P ≤ Subgroup.normalizer (K : Set (Equiv.Perm (Fin 7))) := by
     intro p hp
     have hp' : ((π p : ↥F) : MulAut ↥V) ∈ autOn (R ⊓ J) V := Subgroup.mem_subgroupOf.1 hp
-    obtain ⟨g, hg, hgp⟩ := Setup.mem_autOn_iff.1 hp'
+    obtain ⟨g, hg, hgp⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hp'
     exact mem_normalizer_comap (hRL hg.1) hgp.symm
   obtain ⟨a, b, hab, hfix⟩ := fix_pair_of_perfect (hleA L hLJ) hperfK hK60 hK7 hK9
     (hleA _ inf_le_right) hPc hPN
@@ -112,11 +102,11 @@ theorem case_b2 {R J V L : Subgroup G} [IsMulCommutative ↥V] {F : Subgroup (Mu
       rw [Subgroup.mem_bot] at h4
       have h5 : ((π c : ↥F) : MulAut ↥V) w * w⁻¹ = 1 := h4
       exact mul_inv_eq_one.1 h5
-    obtain ⟨l, hlL, hl⟩ := Setup.mem_autOn_iff.1 (Subgroup.mem_subgroupOf.1 hcK)
+    obtain ⟨l, hlL, hl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 (Subgroup.mem_subgroupOf.1 hcK)
     have hcomm : (l : G) * v = v * l := by
       have h6 : conjAct V l w = w := by rw [hl]; exact hfw
       have h7 := congrArg Subtype.val h6
-      rw [InternalSec.coe_conjAct_apply, hw] at h7
+      rw [H13.Ch4.G2Ru.conjAct_apply_coe, hw] at h7
       calc (l : G) * v = (l : G) * v * (l : G)⁻¹ * l := by group
         _ = v * l := by rw [h7]
     have hord : orderOf (conjAct V l) = 3 := by
@@ -154,10 +144,10 @@ theorem case_b2 {R J V L : Subgroup G} [IsMulCommutative ↥V] {F : Subgroup (Mu
     have hyL : conjAct V ⟨y, hyN⟩ ∈ autOn L V := by
       rw [← hγv]
       exact Subgroup.mem_subgroupOf.1 hγK
-    obtain ⟨l, hlL, hl⟩ := Setup.mem_autOn_iff.1 hyL
+    obtain ⟨l, hlL, hl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hyL
     have hc : ((l⁻¹ * ⟨y, hyN⟩ : Subgroup.normalizer (V : Set G)) : G) ∈
         Subgroup.centralizer (V : Set G) := by
-      apply mem_centralizer_of_conjAct_eq_one
+      apply c1283_mem_centralizer_of_conjAct_eq_one
       rw [map_mul, map_inv, hl, inv_mul_cancel]
     have hlJ : (l : G) ∈ J := hLJ hlL
     have e : y = (l : G) * ((l⁻¹ * ⟨y, hyN⟩ : Subgroup.normalizer (V : Set G)) : G) := by

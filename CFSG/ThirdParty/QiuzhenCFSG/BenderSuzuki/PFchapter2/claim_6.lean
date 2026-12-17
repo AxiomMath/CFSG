@@ -8,6 +8,7 @@ import Mathlib.Algebra.Field.MinimalAxioms
 import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
 import Mathlib.NumberTheory.Fermat
 import Mathlib.NumberTheory.Multiplicity
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 namespace CFSG
 end CFSG
@@ -27,210 +28,6 @@ open scoped Matrix
 # Peterfalvi, Part II, Chapter II, Claim (6)
 -/
 
-private theorem huppert_blackburn_IX_2_7_prime_power_successor_trichotomy
-    {p q a b : ℕ} (hp : Nat.Prime p) (hq : Nat.Prime q)
-    (ha : 0 < a) (hb : 0 < b) (heq : p ^ a = q ^ b + 1) :
-    (p = 2 ∧ b = 1 ∧ Nat.Prime a ∧ q = 2 ^ a - 1) ∨
-      (q = 2 ∧ a = 1 ∧ ∃ m : ℕ, b = 2 ^ m ∧ p = 2 ^ (2 ^ m) + 1) ∨
-        (p ^ a = 9 ∧ q ^ b = 8) := by
-  have odd_dvd_two_pow_eq_one : ∀ {d n : ℕ}, Odd d → d ∣ 2 ^ n → d = 1 := by
-    intro d n hd hdiv
-    obtain ⟨k, hk, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hdiv
-    cases k with
-    | zero => simp
-    | succ k =>
-        exact False.elim (hd.not_two_dvd_nat (dvd_pow_self 2 (Nat.succ_ne_zero k)))
-  have odd_geom_sum_of_odd :
-      ∀ {x n : ℕ}, Odd x → Odd n → Odd (∑ i ∈ Finset.range n, x ^ i) := by
-    intro x n hx hn
-    rw [Finset.odd_sum_iff_odd_card_odd]
-    simpa [hx.pow] using hn
-  by_cases ha1 : a = 1
-  · subst a
-    simp only [pow_one] at heq
-    right
-    left
-    have hq2 : q = 2 := by
-      rcases hq.eq_two_or_odd' with hq2 | hqodd
-      · exact hq2
-      · have hpEven : Even p := by
-          rw [heq]
-          exact hqodd.pow.add_one
-        rcases hp.eq_two_or_odd' with hp2 | hpodd
-        · subst p
-          have hqle : q ≤ q ^ b := Nat.le_pow hb
-          have hqge : 2 ≤ q := hq.two_le
-          omega
-        · rcases hpEven with ⟨u, hu⟩
-          rcases hpodd with ⟨v, hv⟩
-          omega
-    subst q
-    obtain ⟨n, hn⟩ :=
-      Nat.pow_of_pow_add_prime (a := 2) (n := b) (by norm_num) hb.ne'
-        (by simpa [heq] using hp)
-    exact ⟨rfl, rfl, n, hn, by simpa [hn] using heq⟩
-  by_cases hb1 : b = 1
-  · subst b
-    simp only [pow_one] at heq
-    have hq' : Nat.Prime (p ^ a - 1) := by
-      convert hq using 1
-      omega
-    obtain ⟨hp2, haPrime⟩ := Nat.prime_of_pow_sub_one_prime ha1 hq'
-    left
-    subst p
-    exact ⟨rfl, rfl, haPrime, by omega⟩
-  have ha2 : 2 ≤ a := by omega
-  have hb2 : 2 ≤ b := by omega
-  have hp2_or_hq2 : p = 2 ∨ q = 2 := by
-    rcases hp.eq_two_or_odd' with hp2 | hpodd
-    · exact Or.inl hp2
-    rcases hq.eq_two_or_odd' with hq2 | hqodd
-    · exact Or.inr hq2
-    exfalso
-    have hpowa : Odd (p ^ a) := hpodd.pow
-    have hqpowb : Odd (q ^ b) := hqodd.pow
-    rcases hpowa with ⟨u, hu⟩
-    rcases hqpowb with ⟨v, hv⟩
-    omega
-  right
-  right
-  rcases hp2_or_hq2 with hp2 | hq2
-  · subst p
-    have hqodd : Odd q := (hq.eq_two_or_odd').resolve_left (by
-      intro hq2
-      subst q
-      have hleft : Even (2 ^ a) := Nat.even_pow.mpr ⟨even_two, by omega⟩
-      have hright : Even (2 ^ b) := Nat.even_pow.mpr ⟨even_two, by omega⟩
-      rcases hleft with ⟨u, hu⟩
-      rcases hright with ⟨v, hv⟩
-      omega)
-    have hfour : 4 ∣ 2 ^ a := by
-      simpa using Nat.pow_dvd_pow 2 ha2
-    have hbOdd : Odd b := by
-      rcases Nat.even_or_odd b with hbEven | hbOdd
-      · exfalso
-        rcases hbEven with ⟨c, hc⟩
-        have hsq : q ^ b = (q ^ c) ^ 2 := by
-          simp [hc, pow_two, pow_add]
-        have hxodd : Odd (q ^ c) := hqodd.pow
-        have height : 8 ∣ (q ^ c) ^ 2 - 1 :=
-          Nat.eight_dvd_sq_sub_one_of_odd hxodd
-        rcases hfour with ⟨u, hu⟩
-        rcases height with ⟨v, hv⟩
-        omega
-      · exact hbOdd
-    have hqnot : ¬(2 : ℤ) ∣ (q : ℤ) := by
-      exact_mod_cast hqodd.not_two_dvd_nat
-    have hbnot : ¬(2 : ℤ) ∣ (b : ℤ) := by
-      exact_mod_cast hbOdd.not_two_dvd_nat
-    have hqplus : (2 : ℤ) ∣ (q : ℤ) - (-1) := by
-      rcases hqodd with ⟨c, hc⟩
-      use c + 1
-      omega
-    have hmult :=
-      emultiplicity_pow_sub_pow_of_prime Int.prime_two hqplus hqnot hbnot
-    have hcast : (q : ℤ) ^ b + 1 = (2 : ℤ) ^ a := by
-      exact_mod_cast heq.symm
-    rw [Odd.neg_one_pow hbOdd, sub_neg_eq_add, hcast,
-      emultiplicity_pow_self (by norm_num : (2 : ℤ) ≠ 0)
-        (by norm_num [Int.isUnit_iff] : ¬IsUnit (2 : ℤ))] at hmult
-    have hdivZ : (2 : ℤ) ^ a ∣ (q : ℤ) + 1 :=
-      (emultiplicity_eq_coe.mp hmult.symm).1
-    have hdiv : 2 ^ a ∣ q + 1 := by
-      exact_mod_cast hdivZ
-    have hle : q + 1 ≤ 2 ^ a := by
-      rw [heq]
-      exact Nat.add_le_add_right (Nat.le_pow hb) 1
-    have heqq : q + 1 = 2 ^ a :=
-      Nat.le_antisymm hle (Nat.le_of_dvd (by omega) hdiv)
-    have hpow : q ^ b = q := by omega
-    exact False.elim (hb1 ((Nat.pow_eq_self_iff hq.one_lt).mp hpow))
-  · subst q
-    have hpodd : Odd p := (hp.eq_two_or_odd').resolve_left (by
-      intro hp2
-      subst p
-      have hleft : Even (2 ^ a) := Nat.even_pow.mpr ⟨even_two, by omega⟩
-      have hright : Even (2 ^ b) := Nat.even_pow.mpr ⟨even_two, by omega⟩
-      rcases hleft with ⟨u, hu⟩
-      rcases hright with ⟨v, hv⟩
-      omega)
-    have hsub : p ^ a - 1 = 2 ^ b := by
-      exact (Nat.sub_eq_iff_eq_add (Nat.one_le_pow a p hp.pos)).2 (by simpa [add_comm] using heq)
-    have haEven : Even a := by
-      rcases Nat.even_or_odd a with haEven | haOdd
-      · exact haEven
-      · exfalso
-        let S := ∑ i ∈ Finset.range a, p ^ i
-        have hSodd : Odd S := odd_geom_sum_of_odd hpodd haOdd
-        have hfac : S * (p - 1) = p ^ a - 1 := by
-          simpa [S] using geom_sum_mul_of_one_le hp.one_le a
-        have hSdvd : S ∣ 2 ^ b := by
-          refine ⟨p - 1, ?_⟩
-          exact (hfac.trans hsub).symm
-        have hS1 : S = 1 := odd_dvd_two_pow_eq_one hSodd hSdvd
-        have hpow : p ^ a = p := by
-          rw [hS1, one_mul] at hfac
-          exact Nat.sub_one_cancel (Nat.pow_pos hp.pos) hp.pos hfac.symm
-        exact ha1 ((Nat.pow_eq_self_iff hp.one_lt).mp hpow)
-    rcases haEven with ⟨c, hc⟩
-    have hcpos : 0 < c := by omega
-    let x := p ^ c
-    have hxodd : Odd x := hpodd.pow
-    have hxpos : 0 < x := Nat.pow_pos hp.pos
-    have hfac : (x - 1) * (x + 1) = 2 ^ b := by
-      calc
-        (x - 1) * (x + 1) = x ^ 2 - 1 := by
-          obtain ⟨y, hy⟩ := Nat.exists_eq_add_of_le (by omega : 1 ≤ x)
-          rw [hy]
-          simp only [Nat.add_sub_cancel_left]
-          rw [mul_add]
-          trans y * (1 + y) + (y + 1) * 1 - 1
-          · simp
-          · ring_nf
-        _ = p ^ a - 1 := by simp [x, hc, pow_two, pow_add]
-        _ = 2 ^ b := hsub
-    have hleftDvd : x - 1 ∣ 2 ^ b := ⟨x + 1, hfac.symm⟩
-    have hrightDvd : x + 1 ∣ 2 ^ b := ⟨x - 1, by simpa [mul_comm] using hfac.symm⟩
-    obtain ⟨r, hrb, hr⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hleftDvd
-    obtain ⟨s, hsb, hs⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hrightDvd
-    have hr0 : r ≠ 0 := by
-      intro hrzero
-      rw [hrzero, pow_zero] at hr
-      rcases hxodd with ⟨u, hu⟩
-      omega
-    have hrs : r ≤ s := by
-      apply (Nat.pow_le_pow_iff_right (by norm_num : 1 < 2)).mp
-      rw [← hr, ← hs]
-      omega
-    have hpowDvd : 2 ^ r ∣ 2 ^ s := Nat.pow_dvd_pow 2 hrs
-    have htwoDvd : 2 ^ r ∣ 2 := by
-      have h1 : 2 ^ r ∣ x + 1 := by simpa [hs] using hpowDvd
-      have h2 : 2 ^ r ∣ x - 1 := by simp [hr]
-      convert Nat.dvd_sub h1 h2 using 1
-      omega
-    have hrpow : 2 ^ r = 2 := by
-      rcases (Nat.dvd_prime Nat.prime_two).mp htwoDvd with h | h
-      · have : r = 0 := by simpa using (Nat.pow_eq_one.mp h)
-        exact False.elim (hr0 this)
-      · exact h
-    have hx : x = 3 := by omega
-    have hpa : p ^ a = 9 := by
-      calc
-        p ^ a = (p ^ c) ^ 2 := by simp [hc, pow_two, pow_add]
-        _ = x ^ 2 := by rfl
-        _ = 9 := by simp [hx]
-    exact ⟨hpa, by omega⟩
-
-
-/-- Public checked wrapper for the prime-power successor classification used
-by the fixed-field calculations in later claims. -/
-public theorem prime_power_successor_trichotomy
-    {p q a b : ℕ} (hp : Nat.Prime p) (hq : Nat.Prime q)
-    (ha : 0 < a) (hb : 0 < b) (heq : p ^ a = q ^ b + 1) :
-    (p = 2 ∧ b = 1 ∧ Nat.Prime a ∧ q = 2 ^ a - 1) ∨
-      (q = 2 ∧ a = 1 ∧ ∃ m : ℕ, b = 2 ^ m ∧ p = 2 ^ (2 ^ m) + 1) ∨
-        (p ^ a = 9 ∧ q ^ b = 8) :=
-  huppert_blackburn_IX_2_7_prime_power_successor_trichotomy hp hq ha hb heq
 
 private theorem claim6_units_card_power_of_two
     {G F : Type*} [Group G] [Finite G]
@@ -259,7 +56,7 @@ private theorem claim6_units_card_power_of_two
   obtain ⟨b, hb⟩ := hstarP.exists_card_eq
   exact ⟨b, (Nat.card_congr unitEquiv.toEquiv).symm.trans hb⟩
 
-private theorem claim6_nearField_commutative_of_unitEquiv
+public theorem claim6_nearField_commutative_of_unitEquiv
     {G F : Type*} [Group G]
     [PFAppendixII.RightNearField F]
     (Q P : Subgroup G) (unitEquiv : nearFieldStar Q P ≃* Fˣ)
@@ -427,7 +224,7 @@ private theorem claim6_field_order_or_nine
     simp [hcard, haOne]
   · have hbpos : 0 < b := Nat.pos_of_ne_zero hb0
     rcases
-        huppert_blackburn_IX_2_7_prime_power_successor_trichotomy
+        prime_power_successor_trichotomy
           hellPrime Nat.prime_two ha hbpos hsucc with
       hMersenne | hFermat | hNine
     · rcases hMersenne with ⟨hellTwo, _hbOne, haPrime, htwo⟩
@@ -534,7 +331,7 @@ private theorem claim6_field_sigma_bot
     have hinv : d⁻¹ = e⁻¹ := hsigmaInjective hfun
     exact inv_injective hinv
   let toAlg : (F ≃+* F) → (F ≃ₐ[ZMod ell] F) := fun e =>
-    AlgEquiv.ofRingEquiv (R := ZMod ell) (A₁ := F) (A₂ := F) (f := e) (by
+    AlgEquiv.ofCommutes (R := ZMod ell) (A₁ := F) (A₂ := F) (e := e) (by
       intro x
       have h :
           (e.toRingHom.comp (algebraMap (ZMod ell) F) :

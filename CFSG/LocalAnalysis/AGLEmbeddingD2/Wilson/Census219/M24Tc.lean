@@ -1,6 +1,14 @@
 module
 
-public import Certificates.Certificate12616
+import Certificates.Kernel.Tc.M24Facts
+public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Census219.M24TcData
+public meta import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Census219.M24TcData
+public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.ThreeCore.M24
+public meta import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.ThreeCore.M24
+public import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
+public import CFSG.RankThree.Native.FiveKit
+public meta import CFSG.RankThree.Native.FiveKit
+public import CFSG.Sporadic.Schreier.M24
 
 public section
 
@@ -17,7 +25,7 @@ theorem m24Tc_parts :
     allLt m24TcD.gQ.size (fun l => (m24CC ()).pts.toList.any (eqA 24 m24TcD.gQ[l]!)) = true ∧
     enumOK 24 m24sA (List.range 24) (m24SC ()) = true ∧ (m24SC ()).pts.size = 27 ∧
     allLt (m24SC ()).pts.size (fun k => eqA 24 (powArr 24 (m24SC ()).pts[k]! 3) (idA 24)) = true := by
-  have h := Certificates.certificate12616
+  have h := CertificateChecks.KernelTc.M24.m24Tc_ok
   simp only [m24TcOK, Bool.and_eq_true, beq_iff_eq, and_assoc] at h
   exact h
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.E2.OuterL33
 public import CFSG.GH74.E2.RankFibre
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -114,7 +115,7 @@ theorem rank_quot_ge_three_of_inner {S : Type} [Group S] [Finite S]
     · rw [h]; exact htW
   have he2 : e * e ∈ W := by
     have h2 : e * e ∈ M₀ := Subgroup.mul_self_mem_of_index_two hidx e
-    obtain ⟨k₁, hk₁, q₁, hq₁, hkq⟩ := (mem_sup_iff_of_commute hcomm).1 h2
+    obtain ⟨k₁, hk₁, q₁, hq₁, hkq⟩ := (mem_sup_iff_of_comm hcomm).1 h2
     have hq₁c : ∀ q ∈ Q, q₁ * q = q * q₁ := by
       intro q hq
       have hee : e * e * q = q * (e * e) := by
@@ -137,7 +138,7 @@ theorem rank_quot_ge_three_of_inner {S : Type} [Group S] [Finite S]
   have hsq_all : ∀ x : S, x * x ∈ W := by
     intro x
     by_cases hx : x ∈ M₀
-    · obtain ⟨k, hk, q, hq, rfl⟩ := (mem_sup_iff_of_commute hcomm).1 hx
+    · obtain ⟨k, hk, q, hq, rfl⟩ := (mem_sup_iff_of_comm hcomm).1 hx
       have h1 : k * q * (k * q) = (k * k) * (q * q) := by
         calc k * q * (k * q) = k * (q * k) * q := by group
           _ = k * (k * q) * q := by rw [← hcomm k hk q hq]
@@ -149,7 +150,7 @@ theorem rank_quot_ge_three_of_inner {S : Type} [Group S] [Finite S]
         constructor
         · intro h; exact absurd h hx
         · intro h; exact absurd (M₀.inv_mem_iff.1 h) heM
-      obtain ⟨k, hk, q, hq, hkq⟩ := (mem_sup_iff_of_commute hcomm).1 hxe
+      obtain ⟨k, hk, q, hq, hkq⟩ := (mem_sup_iff_of_comm hcomm).1 hxe
       have hxeq : x = k * q * e := by
         rw [hkq]; group
       have hk' : e * k * e⁻¹ ∈ TK := hTKn.conj_mem k hk e
@@ -193,25 +194,6 @@ theorem rank_quot_ge_three_of_inner {S : Type} [Group S] [Finite S]
 
 
 
-
-theorem exists_conj_into_sylow {C : Type} [Group C] [Finite C] (S : Sylow 2 C) {x : C}
-    (hx2 : x * x = 1) : ∃ g : C, g * x * g⁻¹ ∈ (S : Subgroup C) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hord : orderOf x ∣ 2 ^ 1 := by
-    simpa [sq] using orderOf_dvd_of_pow_eq_one (show x ^ 2 = 1 by rw [sq]; exact hx2)
-  obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hord
-  have hZ : IsPGroup 2 ↥(Subgroup.zpowers x) :=
-    IsPGroup.of_card (n := i) (by rw [Nat.card_zpowers, hi])
-  obtain ⟨S', hS'⟩ := hZ.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq C S' S
-  refine ⟨g, ?_⟩
-  have hx' : x ∈ (S' : Subgroup C) := hS' (Subgroup.mem_zpowers x)
-  have h1 : (MulAut.conj g) • x ∈ (MulAut.conj g) • (S' : Subgroup C) :=
-    Subgroup.smul_mem_pointwise_smul x (MulAut.conj g) _ hx'
-  have h2 : ((g • S' : Sylow 2 C) : Subgroup C) = (MulAut.conj g) • (S' : Subgroup C) := rfl
-  rw [hg] at h2
-  rw [h2]
-  simpa using h1
 
 
 theorem not_inner_on_Q_of_outer
@@ -326,7 +308,7 @@ theorem not_inner_on_Q_of_outer
       have : u' = q₁ * e := by rw [he]; group
       rw [this]
       exact (SK ⊔ Q).mul_mem (Subgroup.mem_sup_right hq₁Q) hmem
-    obtain ⟨a, ha, b, hb, hab⟩ := (mem_sup_iff_of_commute hcommS).1 hu'mem
+    obtain ⟨a, ha, b, hb, hab⟩ := (mem_sup_iff_of_comm hcommS).1 hu'mem
     apply hu'out
     refine ⟨a, hSKK ha, fun x hx => ?_⟩
     have hbx : b * x = x * b := (hcomm x hx b (hSDD hb)).symm

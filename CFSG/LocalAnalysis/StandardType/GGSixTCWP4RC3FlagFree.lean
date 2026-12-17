@@ -11,6 +11,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixTCWP4RDefs
 public import CFSG.LieType.Chevalley.SignKernelSimpleWeyl
 public import CFSG.LieType.Steinberg.Adjoint.Pairs
 public import CFSG.LocalAnalysis.StandardType.GGSixTCWP4RFlag
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -72,13 +73,6 @@ private theorem tch_E_order_four {K : Type*} [Field K] (h2 : (2 : K) ≠ 0) {q :
     rw [← hq, pow_mod_orderOf]
   rw [hmod]
   exact hj (m % 4) (Nat.mod_lt m (by norm_num))
-
-private theorem tch_E_two_ne_zero {p : ℕ} (hp : 2 < p) : (2 : ZMod p) ≠ 0 := by
-  intro h
-  have h' : ((2 : ℕ) : ZMod p) = 0 := by exact_mod_cast h
-  rw [CharP.cast_eq_zero_iff (ZMod p) p] at h'
-  have := Nat.le_of_dvd (by norm_num) h'
-  omega
 
 private theorem tch_E_sub_iff {p : ℕ} [Fact p.Prime] (k : ℕ) :
     ((2 : ℕ) ^ k - 1) % p = 0 ↔ (2 : ZMod p) ^ k = 1 := by

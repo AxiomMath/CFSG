@@ -2,6 +2,7 @@ module
 
 public import CFSG.Milestones.ASVolI.F48.D43.Unip
 public import CFSG.Milestones.ASVolI.F48.D43.Stab3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -268,7 +269,7 @@ theorem burnsideF48d_P1_max : burnsideF48d_P1 ⊓ burnsideF48d_P2 ≤ burnsideF4
   · have hcard := burnsideF48d_card_inv_P1 (burnsideF48d_orbF_inv hR.le 0)
     rw [ite_eq_left (burnsideF48d_self_mem_orbF R 0)] at hcard
     have hRS : Nat.card ↥R = (burnsideF48d_orbF R 0).card * 773778096 := by
-      rw [burnsideF48d_card_R R 0, burnsideF48d_stab0, inf_eq_right.2 hR.le, burnsideF48d_card_P1]
+      rw [burnsideF48d_card_R R 0, burnsideF48d_stab0, inf_eq_right.2 hR.le, CertificateChecks.KernelD43.C7803.card_P1]
     have hdvd : (burnsideF48d_orbF R 0).card ∣ 26572 := by
       have h := Subgroup.card_subgroup_dvd_card R
       rw [hRS, burnsideF48d_card_X, show (20560831566912 : ℕ) = 26572 * 773778096 by norm_num] at h
@@ -279,7 +280,7 @@ theorem burnsideF48d_P1_max : burnsideF48d_P1 ⊓ burnsideF48d_P2 ≤ burnsideF4
     rcases hcases with h1 | h1
     · exfalso
       have hle : Nat.card ↥R ≤ Nat.card ↥burnsideF48d_P1 := by
-        rw [hRS, h1, burnsideF48d_card_P1]
+        rw [hRS, h1, CertificateChecks.KernelD43.C7803.card_P1]
       exact hR.ne (Subgroup.eq_of_le_of_card_ge hR.le hle)
     · apply Subgroup.eq_top_of_card_eq
       rw [hRS, h1, burnsideF48d_card_X]
@@ -316,12 +317,12 @@ theorem burnsideF48d_B_max {Q : Subgroup ↥burnsideF48d_X} (h1 : burnsideF48d_P
     ite_eq_right (hnot 479 (by rw [o479]; norm_num)), ite_eq_right (hnot 15916 (by rw [o15916]; norm_num)),
     ite_eq_right (hnot 26571 (by rw [o26571]; norm_num))] at hcard
   have hQ : Nat.card ↥Q = (burnsideF48d_orbF Q 6).card * 9211644 := by
-    rw [burnsideF48d_card_R Q 6, burnsideF48d_P1_6_eq Q h1 h2, burnsideF48d_card_P1_6]
+    rw [burnsideF48d_card_R Q 6, burnsideF48d_P1_6_eq Q h1 h2, CertificateChecks.KernelD43.C7803.card_P1_6]
   by_cases h186 : (186 : Fin 26572) ∈ burnsideF48d_orbF Q 6
   · rw [ite_eq_left h186] at hcard
     right
     refine Subgroup.eq_of_le_of_card_ge h2 ?_
-    rw [hQ, hcard, burnsideF48d_card_P1]
+    rw [hQ, hcard, CertificateChecks.KernelD43.C7803.card_P1]
   · rw [ite_eq_right h186] at hcard
     left
     refine (Subgroup.eq_of_le_of_card_ge h1 ?_).symm
@@ -373,7 +374,7 @@ theorem burnsideF48d_P2_max :
       set K'' := burnsideF48d_T.map (MulAut.conj r⁻¹).toMonoidHom with hK''
       have hK''B : K'' ≤ burnsideF48d_P1 ⊓ burnsideF48d_P2 := by
         intro z hz
-        rw [hK'', burnsideAut_mem_map_conj, inv_inv] at hz
+        rw [hK'', mem_conj_map, inv_inv] at hz
         have hzR : z ∈ R := by
           have e : z = r⁻¹ * (r * z * r⁻¹) * r := by group
           rw [e]
@@ -389,7 +390,7 @@ theorem burnsideF48d_P2_max :
         have : z ∈ R ⊓ burnsideF48d_P1 := ⟨hzR, (burnsideF48d_mem_P1 z).2 hz0⟩
         rwa [hRB] at this
       have hK''card : Nat.card ↥K'' = 52 := by
-        rw [hK'', Subgroup.card_map_of_injective (MulAut.conj r⁻¹).injective, burnsideF48d_card_T]
+        rw [hK'', Subgroup.card_map_of_injective (MulAut.conj r⁻¹).injective, CFSG.ASVolI.burnsideF48d_card_lvT]
       obtain ⟨t, htB, ht⟩ := burnsideF48d_hconj K'' hK''B hK''card
       set n := r * t⁻¹ with hn
       have hnR : n ∈ R := R.mul_mem hr (R.inv_mem (hR.le htB.2))
@@ -403,7 +404,7 @@ theorem burnsideF48d_P2_max :
         have h1 : t⁻¹ * k * t ∈ K'' := (ht _).2 (by
           have e : t * (t⁻¹ * k * t) * t⁻¹ = k := by group
           rw [e]; exact hk)
-        rw [hK'', burnsideAut_mem_map_conj, inv_inv] at h1
+        rw [hK'', mem_conj_map, inv_inv] at h1
         have e : n * k * n⁻¹ = r * (t⁻¹ * k * t) * r⁻¹ := by rw [hn]; group
         rw [e]
         exact h1

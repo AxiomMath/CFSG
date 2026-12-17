@@ -154,7 +154,7 @@ private theorem adWord_gE6_zero_eq_self {y : Fin Tag.E6.rank → ZMod 3}
 private theorem not_three_dvd_index_modelHomE6 :
     ¬ 3 ∣ (modelHomE6.range).index := by
   have hcard := Subgroup.card_mul_index modelHomE6.range
-  rw [card_range_modelHomE6, NoOffExc.card_weyl_E6] at hcard
+  rw [card_range_modelHomE6, HardMathSupport.Timmesfeld.Tables.T1b.card_weylGroup_E6] at hcard
   have h : (modelHomE6.range).index = 640 := by omega
   rw [h]
   decide

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.Timmesfeld75.Sec4OneQuotient
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
 
 public section
 
@@ -11,10 +12,6 @@ open CFSG.Open
 section Img
 
 variable {G : Type} [Group G] {K N T : Subgroup G} [hN : (N.subgroupOf K).Normal]
-
-theorem mk_eq_one_iff_mem (x : ↥K) :
-    (QuotientGroup.mk x : ↥K ⧸ N.subgroupOf K) = 1 ↔ (x : G) ∈ N :=
-  (QuotientGroup.eq_one_iff x).trans Subgroup.mem_subgroupOf
 
 theorem mk_mem_img {x : ↥K} (hx : (x : G) ∈ T) :
     (QuotientGroup.mk x : ↥K ⧸ N.subgroupOf K) ∈
@@ -32,7 +29,7 @@ theorem strongWC_img (hT : IsWC T) (hTK : T ≤ K)
   obtain ⟨g', rfl⟩ := QuotientGroup.mk_surjective gb
   have htT : (t' : G) ∈ T := Subgroup.mem_subgroupOf.1 ht'
   have haT : (a' : G) ∈ T := Subgroup.mem_subgroupOf.1 ha'
-  have htN : (t' : G) ∉ N := fun hmem => htb1 ((mk_eq_one_iff_mem t').2 hmem)
+  have htN : (t' : G) ∉ N := fun hmem => htb1 ((StandardType.FrameRoute.FS81.quot_eq_one_iff t').2 hmem)
   have hc : (g' : G)⁻¹ * (a' : G) * g' ∈ conjSubgroup (g' : G)⁻¹ T := by
     rw [mem_conjSubgroup]
     have e : ((g' : G)⁻¹)⁻¹ * ((g' : G)⁻¹ * (a' : G) * g') * (g' : G)⁻¹ = a' := by group
@@ -43,7 +40,7 @@ theorem strongWC_img (hT : IsWC T) (hTK : T ≤ K)
   · exact mk_mem_img (by rw [← hcT]; exact hc)
   · by_cases hcN : (g' : G)⁻¹ * (a' : G) * g' ∈ N
     · have : (QuotientGroup.mk (g'⁻¹ * a' * g') : ↥K ⧸ N.subgroupOf K) = 1 :=
-        (mk_eq_one_iff_mem _).2 hcN
+        (StandardType.FrameRoute.FS81.quot_eq_one_iff _).2 hcN
       rw [this]
       exact one_mem _
     · exfalso
@@ -67,7 +64,7 @@ theorem img_inf_center_eq_bot (hTK : T ≤ K)
   rw [Subgroup.mem_bot]
   by_contra hz1
   have htT : (t' : G) ∈ T := Subgroup.mem_subgroupOf.1 ht'
-  have htN : (t' : G) ∉ N := fun hmem => hz1 ((mk_eq_one_iff_mem t').2 hmem)
+  have htN : (t' : G) ∉ N := fun hmem => hz1 ((StandardType.FrameRoute.FS81.quot_eq_one_iff t').2 hmem)
   have hc₁K : c₁ ∈ K := conjSubgroup_le_of_le_of_mem hTK hg₁ hc₁
   have hcomm := Subgroup.mem_center_iff.1 hzZ (QuotientGroup.mk (⟨c₁, hc₁K⟩ : ↥K))
   have h1 := QuotientGroup.eq.1 (hcomm : (QuotientGroup.mk (⟨c₁, hc₁K⟩ : ↥K) :
@@ -92,7 +89,7 @@ theorem card_img_mul_card_inf (hTK : T ≤ K) :
   have hker : φ.ker = N.subgroupOf T := by
     ext t
     rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf]
-    exact mk_eq_one_iff_mem (Subgroup.inclusion hTK t)
+    exact StandardType.FrameRoute.FS81.quot_eq_one_iff (Subgroup.inclusion hTK t)
   have h := Subgroup.card_ker_mul_card_range φ
   rw [hker, hrange] at h
   have hc : Nat.card (N.subgroupOf T) = Nat.card (T ⊓ N : Subgroup G) := by

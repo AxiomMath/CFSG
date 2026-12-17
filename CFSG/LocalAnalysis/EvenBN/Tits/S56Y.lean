@@ -93,24 +93,6 @@ end NoCerts
 variable {G : Type} [Group G] [Finite G] {d : Data G}
 
 
-theorem Hyp.s56y_eps_L (hd : d.Hyp) (ε : ↥(centralizer ({d.t} : Set G)) →* ℤˣ) {l : G}
-    (hl : l ∈ d.L) : ε ⟨l, hd.L_le hl⟩ = 1 := by
-  have hs : IsSimpleGroup titsD := titsD_simple
-  let ψ : titsD →* ℤˣ := (ε.comp (Subgroup.inclusion hd.L_le)).comp d.θ.symm.toMonoidHom
-  have hψ : ψ.ker = ⊤ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal ψ.ker with h | h
-    · exfalso
-      have hle := Nat.card_le_card_of_injective ψ ((MonoidHom.ker_eq_bot_iff ψ).1 h)
-      rw [card_titsD, Nat.card_eq_fintype_card, Fintype.card_units_int] at hle
-      omega
-    · exact h
-  have h1 : ψ (d.θ ⟨l, hl⟩) = 1 := MonoidHom.mem_ker.1 (hψ ▸ mem_top _)
-  have h2 : ψ (d.θ ⟨l, hl⟩) = ε ⟨l, hd.L_le hl⟩ := by
-    show ε (Subgroup.inclusion hd.L_le (d.θ.symm (d.θ ⟨l, hl⟩))) = _
-    rw [MulEquiv.symm_apply_apply]
-    rfl
-  exact h2.symm.trans h1
-
 theorem Hyp.s56_L_le_A0 (hd : d.Hyp) {A₀ : Subgroup G} (_htA : d.t ∉ A₀)
     (hcov : ∀ x ∈ centralizer ({d.t} : Set G), x ∈ A₀ ∨ d.t * x ∈ A₀) : d.L ≤ A₀ := by
   obtain ⟨ε, hε⟩ := s56y_exists_eps hd.t_mul_self hcov
@@ -129,7 +111,7 @@ theorem Hyp.s56y_ρ_inj (hd : d.Hyp) {A₀ : Subgroup G} (htA : d.t ∉ A₀) {a
     rw [e, map_mul, map_inv, h', inv_mul_cancel]
   have hk : a⁻¹ * b ∈ centralizer (d.L : Set G) ⊓ centralizer ({d.t} : Set G) :=
     mem_inf.2 ⟨(hd.ρ_eq_one_iff _).1 h1, hab⟩
-  rw [Model.kernel_eq_zpowers_of_hyp hd, Model.mem_zpowers_of_orderOf_two hd.t_two] at hk
+  rw [Model.kernel_eq_zpowers_of_hyp hd, Subgroup.mem_zpowers_iff_of_orderOf_eq_two hd.t_two] at hk
   rcases hk with hk | hk
   · exact inv_mul_eq_one.1 hk
   · exfalso
@@ -158,7 +140,7 @@ theorem Hyp.s56_exists_y (hd : d.Hyp) (hR : d.ρ.range = ⊤) :
   obtain ⟨A₀, -, htA, hcov⟩ := hd.exists_compl_zpowers_t
   have hLA : d.L ≤ A₀ := hd.s56_L_le_A0 htA hcov
   have h5 : Model.parrottV 5 ∈ titsA :=
-    Model.twoF4H_le_titsA (Model.twoF4S_le_twoF4H Model.parrottV_five.1)
+    Model.twoF4H_le_titsA (CFSG.Quasithin.twoF4S_le_twoF4H Model.parrottV_five.1)
   have hmem : (⟨Model.parrottV 5, h5⟩ : titsA) ∈ d.ρ.range := hR ▸ mem_top _
   obtain ⟨y₀, hy₀⟩ := hmem
   have hy₀ρ : (d.ρ y₀ : Equiv.Perm (Fin 1755)) = Model.parrottV 5 := congrArg Subtype.val hy₀
@@ -192,7 +174,7 @@ theorem Hyp.s56y_C_structure (hd : d.Hyp) :
     have hCy := hC y hyC hyρ
     have hycent : y ∈ centralizer (d.A : Set G) := by
       rw [hCy]
-      exact mem_sup_right (mem_zpowers _)
+      exact Subgroup.mem_sup_right (mem_zpowers _)
     have hycomm : ∀ a ∈ d.A, y * a = a * y := fun a ha =>
       (mem_centralizer_iff.1 hycent a ha).symm
     refine ⟨y, hyC, hyρ, hyy, hCy, hycomm, ?_, ?_, ?_⟩
@@ -239,7 +221,7 @@ theorem Hyp.s56_C_inf_L (hd : d.Hyp) {c : G} (hc : c ∈ centralizer (d.A : Set 
       have e : (⟨y * a, hcC⟩ : centralizer ({d.t} : Set G)) = ⟨y, hyC⟩ * ⟨a, haC⟩ := rfl
       rw [e, map_mul, Subgroup.coe_mul, hyρ] at hρc
       have h5 : Model.parrottV 5 ∈ titsA :=
-        Model.twoF4H_le_titsA (Model.twoF4S_le_twoF4H Model.parrottV_five.1)
+        Model.twoF4H_le_titsA (CFSG.Quasithin.twoF4S_le_twoF4H Model.parrottV_five.1)
       exact Model.parrottV_five.2.1
         (((Model.mul_mem_titsD_iff h5 (d.ρ ⟨a, haC⟩).2).1 hρc).2 hρa)
 

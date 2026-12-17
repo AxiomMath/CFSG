@@ -8,6 +8,7 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.GroupTheory.LocalCores.Layer.CentralExtension
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotModel
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
 
 public section
 
@@ -19,20 +20,10 @@ section General
 
 variable {M : Type*} [Group M]
 
-theorem centralizer_subgroupOf {A C : Subgroup M} (hAC : A ≤ C) :
-    centralizer (A.subgroupOf C : Set C) = (centralizer (A : Set M)).subgroupOf C := by
-  ext x
-  rw [mem_subgroupOf, mem_centralizer_iff, mem_centralizer_iff]
-  constructor
-  · intro h a ha
-    exact congrArg Subtype.val (h ⟨a, hAC ha⟩ (mem_subgroupOf.2 ha))
-  · intro h a ha
-    exact Subtype.ext (h a (mem_subgroupOf.1 ha))
-
 theorem centralizer_subgroupOf_eq_sup {A Y D C : Subgroup M} (hAC : A ≤ C) (hYC : Y ≤ C)
     (hDC : D ≤ C) (h : centralizer (A : Set M) ⊓ C = Y ⊔ D) :
     centralizer (A.subgroupOf C : Set C) = Y.subgroupOf C ⊔ D.subgroupOf C := by
-  rw [centralizer_subgroupOf hAC, ← inf_subgroupOf_right, h, subgroupOf_sup hYC hDC]
+  rw [StandardSubgroupAPI.centralizer_subgroupOf hAC, ← inf_subgroupOf_right, h, subgroupOf_sup hYC hDC]
 
 theorem centralizer_map_conj_inf {C A : Subgroup M} {n : M} (hn : n ∈ C) :
     centralizer ((A.map (MulAut.conj n).toMonoidHom : Subgroup M) : Set M) ⊓ C =
@@ -60,12 +51,6 @@ theorem centralizer_map_conj_inf {C A : Subgroup M} {n : M} (hn : n ∈ C) :
         _ = n * y * n⁻¹ * (n * a * n⁻¹) := by group
     · change n * y * n⁻¹ ∈ C
       exact mul_mem (mul_mem hn hyC) (inv_mem hn)
-
-theorem map_conj_le {A C : Subgroup M} (hAC : A ≤ C) {n : M} (hn : n ∈ C) :
-    A.map (MulAut.conj n).toMonoidHom ≤ C := by
-  rintro _ ⟨a, ha, rfl⟩
-  change n * a * n⁻¹ ∈ C
-  exact mul_mem (mul_mem hn (hAC ha)) (inv_mem hn)
 
 theorem map_conj_le_centralizer_map_conj {Y D : Subgroup M} (h : Y ≤ centralizer (D : Set M))
     (n : M) : Y.map (MulAut.conj n).toMonoidHom ≤

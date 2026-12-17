@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.Finkelstein1977Commuting
 public import CFSG.LocalAnalysis.ZStar
 public import CFSG.LocalAnalysis.ComponentInitial.StandardBasics
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic
 
 public section
 
@@ -17,14 +21,14 @@ theorem conj_inv_mem_normalizer_of_mem {H : Subgroup G} {g v : G}
     g⁻¹ * v * g ∈ Subgroup.normalizer (H : Set G) := by
   rw [← Subgroup.map_normalizer_eq_of_bijective H (f := (MulAut.conj g).toMonoidHom)
     (MulAut.conj g).bijective] at hv
-  exact mem_conj_iff.mp hv
+  exact mem_map_conj_iff'.mp hv
 
 theorem isCyclic_and_card_le_of_le_conj [Finite G] {C : Subgroup G} (S : Sylow 2 C)
     (hS : IsCyclic S) {g : G} {P : Subgroup G} (hPC : P ≤ C.map (MulAut.conj g).toMonoidHom)
     (hP : IsPGroup 2 P) : IsCyclic P ∧ Nat.card P ≤ Nat.card S := by
   have hP'C : P.map (MulAut.conj g⁻¹).toMonoidHom ≤ C := by
     rintro _ ⟨x, hx, rfl⟩
-    have := mem_conj_iff.mp (hPC hx)
+    have := mem_map_conj_iff'.mp (hPC hx)
     simpa [MulAut.conj_apply] using this
   let e : P ≃* P.map (MulAut.conj g⁻¹).toMonoidHom :=
     P.equivMapOfInjective _ (MulAut.conj g⁻¹).injective
@@ -126,7 +130,7 @@ theorem inf_centralizer_le_centralizer [Finite G] {L : Subgroup G}
       refine ⟨z, hzR, by rw [← sq, ← hz, pow_orderOf_eq_one], fun w hw hww => ?_⟩
       by_cases hw1 : w = 1
       · exact Or.inl hw1
-      · exact Or.inr (eq_of_orderOf_eq_two_of_isCyclic hRcyc hw hzR
+      · exact Or.inr (UniquenessCase.UC22.eq_of_orderOf_two_of_isCyclic hRcyc hw hzR
           (orderOf_eq_prime (by rw [sq, hww]) hw1) hz)
     · refine ⟨1, Subgroup.one_mem _, mul_one 1, fun w hw hww => Or.inl ?_⟩
       by_contra hw1
@@ -246,7 +250,7 @@ theorem normal_of_forall_odd_inf {X : Type} [Group X] [Finite X] {L : Subgroup X
     intro h hcomm
     have hyN : h * z * h⁻¹ ∈ N := hCz (Subgroup.mem_centralizer_singleton_iff.mpr hcomm)
     have hyCh : h * z * h⁻¹ ∈ (Subgroup.centralizer (L : Set X)).map (MulAut.conj h).toMonoidHom :=
-      conj_mem_conj hzC
+      conj_mem_map hzC
     have hyord : orderOf (h * z * h⁻¹) = 2 := by
       rw [← MulAut.conj_apply, MulEquiv.orderOf_eq, hz]
     have hhN : h ∈ N := by

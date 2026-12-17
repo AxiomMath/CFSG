@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec5KFive
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec5KSix
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec4C0
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaInputsL44Main
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -92,28 +94,6 @@ theorem card_inf_centralizer (φ : SL(4, F4) ≃* K) {x : G} {β : MulAut SL(4, 
 
 end Types
 
-theorem card_centralizer_conj {G : Type} [Group G] (g x : G) :
-    Nat.card (centralizer ({g⁻¹ * x * g} : Set G)) = Nat.card (centralizer ({x} : Set G)) := by
-  have e : centralizer ({g⁻¹ * x * g} : Set G) =
-      (centralizer ({x} : Set G)).map (MulAut.conj g⁻¹).toMonoidHom := by
-    ext y
-    rw [mem_centralizer_singleton_iff]
-    constructor
-    · intro hy
-      refine ⟨g * y * g⁻¹, mem_centralizer_singleton_iff.2 ?_, ?_⟩
-      · calc g * y * g⁻¹ * x = g * (y * (g⁻¹ * x * g)) * g⁻¹ := by group
-          _ = g * ((g⁻¹ * x * g) * y) * g⁻¹ := by rw [hy]
-          _ = x * (g * y * g⁻¹) := by group
-      · simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
-        group
-    · rintro ⟨z, hz, rfl⟩
-      have hz' : z * x = x * z := mem_centralizer_singleton_iff.1 hz
-      simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
-      calc g⁻¹ * z * g * (g⁻¹ * x * g) = g⁻¹ * (z * x) * g := by group
-        _ = g⁻¹ * (x * z) * g := by rw [hz']
-        _ = g⁻¹ * x * g * (g⁻¹ * z * g) := by group
-  rw [e, card_map_of_injective (MulAut.conj g⁻¹).injective]
-
 namespace Data.Hyp
 
 variable {G : Type} [Group G] [Finite G] {d : Data G}
@@ -134,8 +114,6 @@ theorem exists_actsOn_field (φ : SL(4, F4) ≃* d.K) {x : G} (hxN : x ∈ norma
   obtain ⟨rfl, rfl⟩ := hA.type_eq hC hτ (hasTrType_stdSL C barEquiv zero_le_one) hε
     zero_le_one
   exact ⟨A, hA⟩
-
-theorem card_F4 : Nat.card F4 = 4 := by rw [Nat.card_eq_fintype_card, F4.card]
 
 omit [Finite G] in
 theorem ker_le_center (φ : SL(4, F4) ≃* d.K) : φ.toMonoidHom.ker ≤ center SL(4, F4) := by
@@ -161,7 +139,7 @@ theorem not_conj_t_eq_mul (h : d.Hyp) (hK : d.KLinear) {a : G} (haH : a ∈ d.H)
   have hN : d.t * a ∈ normalizer (d.K : Set G) :=
     mul_mem h.t_mem_normalizer_K (h.mem_normalizer_K_of_act_fld haH haf)
   obtain ⟨A, hA⟩ := exists_actsOn_field φ hN hta
-  rcases cases_of_lift (n := 4) (by norm_num) card_F4 φ.toMonoidHom (ker_le_center φ)
+  rcases cases_of_lift (n := 4) (by norm_num) GLTheoremA.CatB.I2016U6.F4_card_four φ.toMonoidHom (ker_le_center φ)
       (h.t_mul_mul_self haH ha1) zero_le_one hA with ⟨hσ, -⟩ | ⟨-, hσx, H, hH⟩
   · exact absurd hσ barEquiv_ne_one
   · obtain ⟨θ, hθ, hrange⟩ := exists_field_centralizer (n := 4) (by norm_num) φ.toMonoidHom
@@ -171,7 +149,7 @@ theorem not_conj_t_eq_mul (h : d.Hyp) (hK : d.KLinear) {a : G} (haH : a ∈ d.H)
     have h7 : 7 ∣ Nat.card (centralizer ({d.t * a} : Set G)) :=
       (show 7 ∣ 20160 by norm_num).trans (hcard ▸ card_dvd_of_le inf_le_right)
     intro hg
-    have hc := card_centralizer_conj g d.t
+    have hc := natCard_centralizer_conj' g d.t
     rw [hg] at hc
     exact h.not_seven_dvd_card_H (hc ▸ h7)
 
@@ -184,7 +162,7 @@ theorem card_K₃ (hK : d.KLinear) : Nat.card d.K₃ = 25920 := by
   rw [card_inf_centralizer φ hφ]
   have e : fixSub (CFSG.EvenSmallLie.UnitarySix.YamadaEnd.sigmaSL F4) =
       CFSG.EvenSmallLie.UnitarySix.YamadaEnd.msigma F4 := Subgroup.ext fun _ => Iff.rfl
-  rw [e, card_msigma card_F4]
+  rw [e, card_msigma GLTheoremA.CatB.I2016U6.F4_card_four]
 
 omit [Finite G]
   in
@@ -225,7 +203,7 @@ theorem exists_symplectic (h : d.Hyp) (hK : d.KLinear) (φ : SL(4, F4) ≃* d.K)
       ActsOn φ a (stdSL 4 F4 H 1 0 * stdSL 4 F4 C 1 1 * (stdSL 4 F4 H 1 0)⁻¹) := by
   have hN := h.mem_normalizer_K_of_act_fld haH haf
   obtain ⟨A, hA⟩ := exists_actsOn_graph φ hN hag
-  rcases cases_of_lift (n := 4) (by norm_num) card_F4 φ.toMonoidHom (ker_le_center φ) ha1 le_rfl
+  rcases cases_of_lift (n := 4) (by norm_num) GLTheoremA.CatB.I2016U6.F4_card_four φ.toMonoidHom (ker_le_center φ) ha1 le_rfl
       hA with ⟨-, ⟨g, -, hg⟩ | ⟨H, C, hC, hHC⟩⟩ | ⟨hσ, -⟩
   · exfalso
     have e := (hA : ActsOn φ a _).eq (hg : ActsOn φ a _)
@@ -265,7 +243,7 @@ theorem lieModel_CK (φ : SL(4, F4) ≃* d.K) {a : G} {H C : GL (Fin 4) F4}
         (d.K.subtype.comp φ.toMonoidHom)) :=
     Subgroup.equivMapOfInjective _ _ fun x y hxy => φ.injective (d.K.subtype_injective hxy)
   have e3 := (e1.trans e2).trans (MulEquiv.subgroupCongr (CK_eq φ hHC).symm)
-  exact CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e3 (lieModel_fixSub_symplectic hC)
+  exact Blueprint.LieModel.of_mulEquiv e3 (lieModel_fixSub_symplectic hC)
 
 omit [Finite G]
   in

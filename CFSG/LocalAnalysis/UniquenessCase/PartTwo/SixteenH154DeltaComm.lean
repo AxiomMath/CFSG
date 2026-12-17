@@ -120,7 +120,7 @@ theorem s16h_dc_core {W : Type} [CommGroup W] [Finite W] {A L : Subgroup (MulAut
         rcases hy_supp_sub hz with hza | hzb
         · exact absurd (hza ▸ hz) ha
         · exact hzb⟩⟩ hy_not_singleton
-    · obtain ⟨x, hx⟩ := Set.nonempty_iff_ne_empty.mpr hy_supp_ne
+    · obtain ⟨x, hx⟩ := Set.ne_empty_iff_nonempty.mp hy_supp_ne
       rcases hy_supp_sub hx with hxa | hxb
       · exact absurd (hxa ▸ hx) ha
       · exact absurd (hxb ▸ hx) hb
@@ -191,7 +191,7 @@ theorem s16h_dc_core {W : Type} [CommGroup W] [Finite W] {A L : Subgroup (MulAut
       omega
   have hcard_u : p ^ r ≤ Nat.card ↥(Subgroup.closure (Set.range u)) :=
     s16h_dc_triangular_card (L := L) (s := r) (i := Fin.castSucc) hp hE huL hu_mem hu_tri
-  have hLcard : Nat.card ↥L = p ^ r := s16h_dc_card_of_elem hE
+  have hLcard : Nat.card ↥L = p ^ r := He16.card_isElemAbelianOfRank hE
   have hclosure_le_L : Subgroup.closure (Set.range u) ≤ L :=
     (Subgroup.closure_le L).mpr (by rintro _ ⟨m, rfl⟩; exact huL m)
   have hclosure_le_comm : Subgroup.closure (Set.range u) ≤ ⁅A, A⁆ :=
@@ -205,10 +205,6 @@ theorem s16h_dc_core {W : Type} [CommGroup W] [Finite W] {A L : Subgroup (MulAut
   intro x hx
   exact hclosure_le_comm (hclosure_eq ▸ hx)
 
-theorem s16h_dc_le_stabSub_commSub {W : Type} [CommGroup W] (L : Subgroup (MulAut W)) :
-    L ≤ stabSub (commSub (⊤ : Subgroup W) L) := fun _ hg =>
-  StabLat.mem_stabSub_commSub (mem_stabSub.2 fun _ => by simp) (Subgroup.le_normalizer hg)
-
 theorem s16h_dc_le_commutator {W : Type} [CommGroup W] [Finite W] (hW : ∀ w : W, w ^ 2 = 1)
     {A L : Subgroup (MulAut W)} {t : MulAut W} (ht2 : t ^ 2 = 1)
     (htr : rk ↥(commSub (⊤ : Subgroup W) (Subgroup.zpowers t)) ≤ 3) {p r m : ℕ} (hp : p.Prime)
@@ -220,7 +216,7 @@ theorem s16h_dc_le_commutator {W : Type} [CommGroup W] [Finite W] (hW : ∀ w : 
     (hE : IsElemAbelianOfRank p r ↥L) (hLt : ⁅L, Subgroup.zpowers t⁆ ≠ ⊥)
     (hD : DeltaSym A t (commSub (⊤ : Subgroup W) L) r m) : L ≤ ⁅A, A⁆ := by
   obtain ⟨Δ, hinj, hrk, hind, hsup, σ, hσsurj, hσact, ht, hswap, hfix⟩ := hD
-  refine s16h_dc_core hp hp2 hr hpr hLA (s16h_dc_le_stabSub_commSub L) hLn hfaith hE hLt hsup
+  refine s16h_dc_core hp hp2 hr hpr hLA (s16t_elev_le_stabSub_commSub L) hLn hfaith hE hLt hsup
     hσsurj hσact ht hswap fun i hi x hx => ?_
   by_cases h2 : 2 < r
   · exact hfix h2 i hi x hx

@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.LieInput.Quotient
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.LieInput.Overgroups
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -9,36 +10,6 @@ namespace CFSG.HardMathSupport.Cooperstein.Coordinator.LieInput
 
 open CFSG.AGLEmbedding CFSG.LieType.BorelTits CFSG.Quasithin.SmithC27
   CFSG.AGLEmbedding.ParabHub CFSG.Assembly.LowTwoRank
-
-theorem center_sl2_eq_bot {F : Type} [Field F] [CharP F 2] :
-    Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F) = ⊥ := by
-  rw [eq_bot_iff]
-  intro z hz
-  obtain ⟨r, hr2, hr⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hz
-  have h2 : (2 : F) = 0 := by simpa using CharP.cast_eq_zero F 2
-  have hr1 : r = 1 := by
-    have h : (r - 1) ^ 2 = 0 := by
-      have : r ^ 2 = 1 := by simpa using hr2
-      calc (r - 1) ^ 2 = r ^ 2 + 1 - 2 * r := by ring
-        _ = 0 := by rw [this]; linear_combination (1 - r) * h2
-    have := pow_eq_zero_iff (two_ne_zero) |>.mp h
-    exact sub_eq_zero.mp this
-  rw [Subgroup.mem_bot]
-  apply Subtype.ext
-  rw [← hr, hr1]
-  simp
-
-theorem center_eq_bot_of_quasisimple_simple {Y : Type} [Group Y] [IsSimpleGroup Y]
-    (hq : CFSG.IsQuasisimple Y) : Subgroup.center Y = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center Y) with h1 | h1
-  · exact h1
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hq.2.2
-    obtain ⟨a', rfl⟩ := QuotientGroup.mk_surjective a
-    obtain ⟨b', rfl⟩ := QuotientGroup.mk_surjective b
-    apply hab
-    have ha' : a' ∈ Subgroup.center Y := by rw [h1]; trivial
-    rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, Subgroup.mem_center_iff.mp ha' b']
 
 theorem chev_of_sl2_image {K Y F : Type} [Group K] [Group Y]
     [Field F] [Finite F] [CharP F 2] (hF4 : 4 ≤ Nat.card F) (π : K →* Y)
@@ -58,7 +29,7 @@ theorem chev_of_sl2_image {K Y F : Type} [Group K] [Group Y]
       apply Subtype.ext
       simp only [map_mul, MulEquiv.apply_symm_apply, Subgroup.coe_mul]
       exact hxz (e g)
-    rw [center_sl2_eq_bot, Subgroup.mem_bot] at this
+    rw [center_SL2_eq_bot', Subgroup.mem_bot] at this
     rw [Subgroup.mem_bot]
     have := congrArg e this
     simpa using this
@@ -68,7 +39,7 @@ theorem chev_of_sl2_image {K Y F : Type} [Group K] [Group Y]
     (MonoidHom.ofInjective hinj).trans (MulEquiv.subgroupCongr hrange)
   obtain ⟨h1, h2⟩ := isChevComponent_sl (F := F) (k := 2) (Or.inr ⟨rfl, hF4⟩)
   have eB : Matrix.SpecialLinearGroup (Fin 2) F ≃* ↥(C.map π) := e.trans eA
-  exact ⟨isQuasisimple_of_mulEquiv eB h1, isClassicalTwoOrG2_of_mulEquiv (quotCenterCongr eB) h2⟩
+  exact ⟨LocalCores.isQuasisimple_of_mulEquiv eB h1, AGLEmbedding.isClassicalTwoOrG2_of_iso (quotCenterCongr eB) h2⟩
 
 open CFSG.LieType.Universal CFSG.AGLEmbeddingD2.ParabLevi in
 theorem simpleStmt_of_borelQuotient {K Y : Type} [Group K] [Group Y] [Finite K] [Finite Y]
@@ -91,7 +62,7 @@ theorem simpleStmt_of_borelQuotient {K Y : Type} [Group K] [Group Y] [Finite K] 
     intro x _
     exact ⟨trivial, Subgroup.mem_normalizer_iff.mpr fun y => by simp⟩
   obtain ⟨-, S, hS, hSN⟩ := hrad R le_top hRbot hR2 hR.symm
-  obtain ⟨T, hT⟩ := exists_sylow_of_isSylowTwoOf'' hS
+  obtain ⟨T, hT⟩ := Quasithin.QA24.exists_sylow_two_of_top hS
   have hpar : ∃ T : Sylow 2 Y, Subgroup.normalizer ((T : Subgroup Y) : Set Y) ≤
       (⊤ : Subgroup Y) ⊓ Subgroup.normalizer (R : Set Y) :=
     ⟨T, by rw [hT]; simpa using hSN⟩

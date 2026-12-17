@@ -40,15 +40,15 @@ private theorem mem_borel_of_conj_mem_mul_center {K : Type*} [Group K]
   obtain ⟨i, hi⟩ :=
     (coxeterMatrix D.isFiniteType).toCoxeterSystem.exists_rightDescent_of_ne_one hw1
   have hγ : weylAction D.isFiniteType w (Pi.single i 1) ∈ D.roots :=
-    weylAction_mem_roots _ w (single_mem_roots i)
-  have hact := actsAs_nrep hct w (Pi.single i 1) (single_mem_roots i)
+    weylAction_mem_roots _ w (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem i)
+  have hact := actsAs_nrep hct w (Pi.single i 1) (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem i)
   have hle : D.rootGroup (weylAction D.isFiniteType w (Pi.single i 1)) ≤ borel D H := by
     rw [← hact, map_conj_le_iff]
     intro x hx
     have hx' : b₂⁻¹ * x * b₂ ∈ posUnipotent D := by
       have h := (Subgroup.mem_normalizer_iff.mp
         (borel_le_normalizer_posUnipotent hct (inv_mem hb₂)) x).mp
-        (rootGroup_le_posUnipotent (single_mem_roots i) (ht_single_pos i) hx)
+        (rootGroup_le_posUnipotent (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem i) (ht_single_pos i) hx)
       rwa [inv_inv] at h
     have e : nrep hct w * x * (nrep hct w)⁻¹ = b₁⁻¹ * ((b₁ * nrep hct w * b₂) *
         (b₂⁻¹ * x * b₂) * (b₁ * nrep hct w * b₂)⁻¹) * b₁ := by group

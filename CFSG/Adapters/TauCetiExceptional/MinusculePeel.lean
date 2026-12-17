@@ -18,7 +18,7 @@ theorem wt_eq_of_rootOp_single_apply_ne_zero
     {x y : Fin D.d} (h : D.rootOp R γ (Finsupp.single x 1) y ≠ 0) :
     D.wt y = D.wt x + toWeight γ := by
   rcases hV.isSignedMap_rootOp (R := R) hγ x with h0 | ⟨b, hb, hs⟩
-  · rw [h0, Finsupp.zero_apply] at h
+  · rw [h0, zero_apply] at h
     exact absurd rfl h
   · have hby : b = y := by
       by_contra hne
@@ -29,9 +29,9 @@ theorem wt_eq_of_rootOp_single_apply_ne_zero
 theorem rootOp_apply_eq_sum (γ : Fin τ.rank → ℤ) (w : Fin D.d →₀ R) (y : Fin D.d) :
     D.rootOp R γ w y = ∑ x ∈ w.support, w x * D.rootOp R γ (Finsupp.single x 1) y := by
   conv_lhs => rw [← Finsupp.sum_single w]
-  rw [map_finsuppSum, Finsupp.sum, Finsupp.finsetSum_apply]
+  rw [map_finsuppSum, Finsupp.sum, sum_apply]
   refine Finset.sum_congr rfl fun x _ => ?_
-  rw [← smul_eq_mul, ← Finsupp.smul_apply, ← map_smul, Finsupp.smul_single, smul_eq_mul,
+  rw [← smul_eq_mul, ← smul_apply, ← map_smul, Finsupp.smul_single, smul_eq_mul,
     mul_one]
 
 include hV in
@@ -129,7 +129,7 @@ theorem apply_list_prod_rootUnit_single
       omega
     rw [listProd_cons]
     simp only [mul_apply_eq_comp, LinearMap.add_apply, one_apply_eq_self,
-      LinearMap.smul_apply, Finsupp.add_apply, Finsupp.smul_apply, smul_eq_mul]
+      LinearMap.smul_apply, add_apply, smul_apply, smul_eq_mul]
     refine ⟨by rw [ih1, hEa, mul_zero, add_zero], fun x hx => ?_⟩
     by_cases hwx : w x = 0
     · rw [hwx, zero_add] at hx
@@ -179,7 +179,7 @@ theorem list_prod_rootUnit_single_apply_head
       hV.wt_injective (add_right_cancel (hx.symm.trans hab))
   rw [listProd_cons]
   simp only [mul_apply_eq_comp, LinearMap.add_apply, one_apply_eq_self,
-    LinearMap.smul_apply, Finsupp.add_apply, Finsupp.smul_apply, smul_eq_mul]
+    LinearMap.smul_apply, add_apply, smul_apply, smul_eq_mul]
   change w b + c j₀ * D.rootOp R (γ j₀) w b = _
   rw [hwb, hE, h1, zero_add, one_mul]
 

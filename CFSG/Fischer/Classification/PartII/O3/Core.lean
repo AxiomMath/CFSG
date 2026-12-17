@@ -84,7 +84,7 @@ theorem Pair.conj_mem_core_of_commute (hP : Pair X E) {e c s : X} (hc : c * e = 
 
 theorem core_le_centralizer (E : Set X) (e : X) :
     core E e ≤ Subgroup.centralizer ({e} : Set X) := fun _ hs =>
-  Subgroup.mem_centralizer_singleton_iff.2 (commute_of_mem_localGroup_self
+  Subgroup.mem_centralizer_singleton_iff.2 (mul_eq_of_mem_localGroup
     (core_le_localGroup E e hs))
 
 theorem Pair.exists_core_move (hP : Pair X E) {d : X}

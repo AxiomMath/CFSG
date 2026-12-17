@@ -57,7 +57,7 @@ theorem orthMinusDiag_of_block (hL : CatLayer) (hC : CatChevComps) (hB : DiagOfB
       (CFSG.Assembly.LargeEvenOmega (CFSG.Assembly.LargeEvenQMinus (n - 1) b c)))
       .POmegaMinus n 2 m :=
     CFSG.StandardType.statedClassicalModel_omegaMinus n m hK b c hbc hadm
-  have hcatMA := CFSG.LocalAnalysis.GLTheoremA.I167.i167COrth_catalogIs_minus hSC
+  have hcatMA := I167.i167COrth_catalogIs_minus_aux1 hSC
   let e := T171Sh.orthModelEquivMinus n K b c
   have hcat : catalogIs (CFSG.RankThree.Classical2.ProjOrthDerived
       (CFSG.LieType.Universal.Spin.quadMinus n K b c))

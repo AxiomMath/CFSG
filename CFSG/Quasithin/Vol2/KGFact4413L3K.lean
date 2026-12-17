@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.KGFact4413Q
 public import CFSG.Quasithin.Vol2.KGFact4413L3X
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -135,9 +136,9 @@ theorem exists_conjNormal_map_ne {M' H K S : Subgroup Γ} (hKH : K ≤ H)
     rintro y ⟨hyL, hyN⟩
     refine ⟨⟨y, hyL⟩, hNP ?_, rfl⟩
     rw [hUeq]
-    exact (E2.BorelLift.mem_normalizer_subgroupOf_iff hsyl.1 ⟨y, hyL⟩).mpr hyN
+    exact (mem_normalizer_subgroupOf_iff' hsyl.1 ⟨y, hyL⟩).mpr hyN
   have hnot := hD _ (isMaxParabolic2_of_isCoatom hsyl hP hNP') hNP'
-  rw [IsConcreteLE.not_le_iff_exists] at hnot
+  rw [not_le_iff_exists_mem_notMem] at hnot
   obtain ⟨g, hgS, hgN⟩ := hnot
   refine ⟨MulAut.conjNormal g, ⟨g, hgS, rfl⟩, fun hPg => hgN ?_⟩
   refine A4.mem_normalizer_of_conj_mem fun y hy => ?_

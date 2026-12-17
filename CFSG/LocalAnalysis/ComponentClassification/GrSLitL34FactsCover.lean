@@ -6,8 +6,9 @@ import all CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsCoverBase
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsBorel
 public import CFSG.LieType.Multipliers.L34Upper
-public import Certificates.Certificate22201
 import all CFSG.LieType.Multipliers.L34
+import Certificates.Kernel.L34Cov.Facts22201
+import CFSG.Shared.Certificates.Kernel.LocalComp.L34Para.Final
 
 public section
 
@@ -18,9 +19,9 @@ open CFSG.LieType.Multipliers CFSG.LieType.Multipliers.L34 CFSG.CosetTable Subgr
 open scoped commutatorElement
 
 theorem coverParts : CoverParts := by
-  obtain ⟨h, hs⟩ := Certificates.certificate22201
+  obtain ⟨h, hs⟩ := CertificateChecks.KernelL34Cov.facts22201
   simp only [Bool.and_eq_true, Bool.not_eq_true', beq_iff_eq, List.all_eq_true,
-    allBelow_eq_true, and_assoc] at h
+    KS.BfsReplay.allBelow_iff, and_assoc] at h
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18,
     h20, h21, h22, h23, h24, h25, h26⟩ := h
   exact ⟨h1, h2, h3, h4, h5, h6, fun e => by simp [e] at h7, h8, h9, h10, ⟨h11, h12⟩, ⟨h13, h14⟩,
@@ -210,7 +211,7 @@ theorem tg_mem_T0 (k : ℕ) (hk : k < 64) : wordPerm (tg k) ∈ T0 :=
 theorem exists_tg {t : Equiv.Perm (Fin 42)} (ht : t ∈ T0) :
     ∃ k < 64, wordPerm (tg k) = t := by
   set ET := (enumBFS 42 (wordTabs wT₀) 64).tabs with hET
-  have hsize : ET.size = 64 := parabolicParts.sizeT
+  have hsize : ET.size = 64 := CertificateChecks.KernelLC.L34Para.facts22200.sizeT
   have hpos : ∀ k < 64, ∃ i < 64, TabRep ET[i]! (wordPerm (tg k)) := fun k hk => by
     obtain ⟨i, hi, hr⟩ := enumerates_T0.exists_pos (tg_mem_T0 k hk)
     exact ⟨i, hsize ▸ hi, hr⟩

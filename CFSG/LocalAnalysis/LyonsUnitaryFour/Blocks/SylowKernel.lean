@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.LyonsUnitaryFour.Fusion
 public import CFSG.LocalAnalysis.LyonsUnitaryFour.Blocks.NormalComplementPrincipal
 public import CFSG.LocalAnalysis.LyonsUnitaryFour.Blocks.PrincipalSectionKernel
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,20 +14,10 @@ open scoped BigOperators Classical
 
 variable {G : Type*} [Group G]
 
-theorem centralizer_singleton_eq_zpowers (u : G) :
-    Subgroup.centralizer {u} = Subgroup.centralizer (Subgroup.zpowers u : Set G) := by
-  ext g
-  rw [Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    exact mem_centralizer_zpowers_of_commute (show Commute u g from h.symm)
-  · intro h
-    exact (Subgroup.mem_centralizer_iff.mp h u (Subgroup.mem_zpowers u)).symm
-
 theorem centralizer_zpowers_inv (u : G) :
     Subgroup.centralizer (Subgroup.zpowers u⁻¹ : Set G) =
       Subgroup.centralizer (Subgroup.zpowers u : Set G) := by
-  rw [← centralizer_singleton_eq_zpowers, ← centralizer_singleton_eq_zpowers]
+  rw [← centralizer_singleton_eq_centralizer_zpowers, ← centralizer_singleton_eq_centralizer_zpowers]
   ext g
   rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
   constructor
@@ -111,7 +102,7 @@ theorem principal_character_section_inv_eq [Fintype G] (basis : FiniteIrreducibl
   rw [hproj r hr, show (u : G)⁻¹ = (((centralizerSelf u * 1 : _) :
       Subgroup.centralizer (Subgroup.zpowers u : Set G)) : G)⁻¹ by simp [centralizerSelf],
     hproj 1 hr1]
-  rw [characterSubsetProjection_apply', characterSubsetProjection_apply']
+  rw [Semidihedral.Principal.BrauerSecondMain.characterSubsetProjection_apply_sum, Semidihedral.Principal.BrauerSecondMain.characterSubsetProjection_apply_sum]
   apply Finset.sum_congr rfl
   intro θ hθ
   congr 1
@@ -146,7 +137,7 @@ theorem normal_complement_principal_sylow_kernel [Fintype G]
           IsPGroup p (Subgroup.centralizer (Subgroup.zpowers u : Set G) ⧸ K) := by
     intro u hu hu1
     have h := hcomplement u hu hu1
-    rw [centralizer_singleton_eq_zpowers] at h
+    rw [centralizer_singleton_eq_centralizer_zpowers] at h
     exact h
   have hpelt : ∀ u ∈ (P : Subgroup G), ∃ k : ℕ, orderOf u ∣ p ^ k := by
     intro u hu
@@ -232,7 +223,7 @@ theorem normal_complement_principal_sylow_kernel [Fintype G]
       have hQmult := Sylow.card_eq_multiplicity Q
       have hCcard : Nat.card (Subgroup.centralizer {x}) =
           Nat.card (Subgroup.centralizer (Subgroup.zpowers x : Set G)) := by
-        rw [centralizer_singleton_eq_zpowers]
+        rw [centralizer_singleton_eq_centralizer_zpowers]
       obtain ⟨Q₀⟩ := (inferInstance :
         Nonempty (Sylow p (Subgroup.centralizer (Subgroup.zpowers x : Set G))))
       have hdef := h3 Q₀

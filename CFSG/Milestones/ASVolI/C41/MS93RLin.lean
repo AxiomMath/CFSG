@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Milestones.ASVolI.C41.Conj
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -92,11 +93,11 @@ theorem burnsideMS93R_le_sup_of_line [Fintype F] {n : ℕ}
   have hθk : ∀ v, burnsideC41b_conjCoord e (k : G) v = burnsideC41b_conjCoord e r v := by
     intro v
     obtain ⟨u, rfl⟩ := burnsideC41b_exists_coord e v
-    rw [burnsideC41b_conjCoord_spec e u ⟨_, burnsideC41b_conj_mem (hKW k.2) u⟩ rfl,
-      hβeq k u ⟨_, burnsideC41b_conj_mem (hKW k.2) u⟩ rfl, hk]
+    rw [burnsideC41b_conjCoord_spec e u ⟨_, mem_normalizer_conj (hKW k.2) u⟩ rfl,
+      hβeq k u ⟨_, mem_normalizer_conj (hKW k.2) u⟩ rfl, hk]
     show (γ : Matrix (Fin 3) (Fin 3) F).mulVec _ = _
-    rw [Matrix.GeneralLinearGroup.val_mkOfDetNeZero, ← Matrix.toLin'_apply,
-      Matrix.toLin'_toMatrix']
+    rw [Matrix.GeneralLinearGroup.val_mkOfDetNeZero, ← Matrix.mulVecLin_apply,
+      LinearMap.mulVecLin_toMatrix']
     rfl
   have hkW : (k : G) ∈ Subgroup.normalizer (W : Set G) := hKW k.2
   have hkW' : (k : G)⁻¹ ∈ Subgroup.normalizer (W : Set G) := hKW (K.inv_mem k.2)

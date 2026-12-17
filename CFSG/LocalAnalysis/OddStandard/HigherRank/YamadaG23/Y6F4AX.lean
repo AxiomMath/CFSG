@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y6F4AQ
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.ProdAut
 public import Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -73,16 +74,6 @@ private lemma pres_inv {A : Type*} [Group A] {α : MulAut (A × A)} (hα : Pres 
     rw [hf a b] at h1
     have h2 : f₁ a = 1 := (Prod.ext_iff.1 h1).1
     exact f₁.injective (by rw [h2, map_one])
-
-private lemma pow_apply_pres {A : Type*} [Group A] {α : MulAut (A × A)} {f₁ f₂ : MulAut A}
-    (hf : ∀ a b : A, α (a, b) = (f₁ a, f₂ b)) :
-    ∀ n : ℕ, ∀ a b : A, (α ^ n) (a, b) = ((f₁ ^ n) a, (f₂ ^ n) b) := by
-  intro n
-  induction n with
-  | zero => intro a b; simp
-  | succ n ih =>
-      intro a b
-      simp only [pow_succ, MulAut.mul_apply, hf, ih]
 
 private lemma central_eq_one {A : Type*} [Group A] [IsSimpleGroup A]
     (hna : ¬ IsMulCommutative A) : ∀ a : A, (∀ c, a * c = c * a) → a = 1 := by

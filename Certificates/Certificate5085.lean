@@ -8,7 +8,11 @@ meta import Mathlib.Algebra.Group.End
 meta import Mathlib.GroupTheory.Perm.Sign
 meta import Mathlib.GroupTheory.Perm.Basic
 meta import Mathlib.GroupTheory.Perm.Fin
-meta import Mathlib.GroupTheory.Perm.Support
+meta import Mathlib.GroupTheory.Perm.Support.Basic
+meta import Mathlib.GroupTheory.Perm.Support.Disjoint
+meta import Mathlib.GroupTheory.Perm.Support.Finset.Basic
+meta import Mathlib.GroupTheory.Perm.Support.Finset.Card
+meta import Mathlib.GroupTheory.Perm.Support.NoncommProd
 meta import Mathlib.GroupTheory.Perm.Cycle.Basic
 meta import Mathlib.GroupTheory.Perm.Cycle.Type
 meta import Mathlib.Logic.Equiv.Fin.Basic
@@ -36,10 +40,10 @@ open CFSG.GH74.GLS.C3
 open CFSG.GH74.GLS.C3.Prop121
 open Equiv Perm
 
-private theorem okC6_true_0 : okC6 = true :=
+public theorem okC6_true_0 : okC6 = true :=
   CFSG.Certificates.Kernel.PkCV.okC6_eq.trans Certificates.Kernel.CentKFin.c6F_true
 
-private theorem finite_cent_five_check_1 : ((allPerms 5).all fun τ =>
+public theorem finite_cent_five_check_1 : ((allPerms 5).all fun τ =>
       !(decide (τ * τ * τ = 1 ∧ τ ≠ 1)) ||
         (allPerms 5).all fun b =>
           !(decide (sign b = 1 ∧ b * τ = τ * b)) ||

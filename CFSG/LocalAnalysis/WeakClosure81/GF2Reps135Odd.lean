@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps107Defs
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenSix.FourDefs
 import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135Ctx
 import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135Iso
+import CFSG.Shared.Adapters.StatedPSLTwoNine
+import CFSG.Shared.Adapters.StatedPSLTwoSeven
+import CFSG.Shared.LocalAnalysis.ComponentInitial.SmallLinearIsomorphisms_2
 
 public section
 
@@ -50,10 +53,10 @@ theorem w135_odd_case
         (w135_inChev2_quotient_of_psl_two_eight hq hL28)
     · obtain ⟨⟨S, hGS, hSU, hhat⟩, hrk⟩ := h107 W hW Y L t hctx' hU43 hZ43 htY ht2 hm
       exact W4Lem13_5Concl.of_hatU43
-        ⟨S, hGS, hSU, hhat, by rw [w135_card_eq_two_pow_rk hW, hrk]⟩
+        ⟨S, hGS, hSU, hhat, by rw [SmithD37.natCard_eq_two_pow_rk hW, hrk]⟩
   · rcases h6g with h5 | h7 | h9
-    · exact hAt W hW Y L t hctx' htY ht2 hm (w135_inChev2_of_psl_two_five h5)
-    · exact hAt W hW Y L t hctx' htY ht2 hm (w135_inChev2_of_psl_two_seven h7)
-    · exact hAt W hW Y L t hctx' htY ht2 hm (w135_inChev2_of_psl_two_nine h9)
+    · exact hAt W hW Y L t hctx' htY ht2 hm (ComponentClassification.GS82PumpInputs.SporChev2.inChev2_of_lieModel_psl_two_five h5)
+    · exact hAt W hW Y L t hctx' htY ht2 hm (ComponentClassification.GS82PumpInputs.SporChev2.inChev2_of_lieModel_psl_two_seven h7)
+    · exact hAt W hW Y L t hctx' htY ht2 hm (ComponentClassification.GS82PumpInputs.SporChev2.inChev2_of_lieModel_psl_two_nine h9)
 
 end CFSG.LocalAnalysis.WeakClosure81

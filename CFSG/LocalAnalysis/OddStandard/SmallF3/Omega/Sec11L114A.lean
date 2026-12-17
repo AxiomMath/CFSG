@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10Defs
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10K0Aux
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic_3
 
 public section
 
@@ -10,42 +12,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open Subgroup
 
 variable {G : Type} [Group G]
-
-private theorem mem_zpowers_invol {a x : G} (ha : a * a = 1) (hx : x ∈ zpowers a) :
-    x = 1 ∨ x = a := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  rcases Int.even_or_odd' k with ⟨n, rfl | rfl⟩
-  · left
-    rw [zpow_mul, zpow_two, ha, one_zpow]
-  · right
-    rw [zpow_add, zpow_mul, zpow_two, ha, one_zpow, one_mul, zpow_one]
-
-theorem sec11L114_pair_mem {a b : G} (ha : a * a = 1) (hb : b * b = 1) (hab : a * b = b * a)
-    {x : G} : x ∈ zpowers a ⊔ zpowers b ↔ x = 1 ∨ x = a ∨ x = b ∨ x = a * b := by
-  constructor
-  · intro hx
-    have hcomm : ∀ u ∈ zpowers a, ∀ v ∈ zpowers b, u * v = v * u := by
-      rintro _ ⟨m, rfl⟩ _ ⟨n, rfl⟩
-      exact (Commute.zpow_zpow (show Commute a b from hab) m n).eq
-    obtain ⟨u, hu, v, hv, rfl⟩ := exists_mul_of_mem_sup_of_commute hcomm hx
-    rcases mem_zpowers_invol ha hu with h1 | h1 <;> rcases mem_zpowers_invol hb hv with h2 | h2
-    · left
-      rw [h1, h2, mul_one]
-    · right; right; left
-      rw [h1, h2, one_mul]
-    · right; left
-      rw [h1, h2, mul_one]
-    · right; right; right
-      rw [h1, h2]
-  · rintro (h | h | h | h)
-    · rw [h]
-      exact one_mem _
-    · rw [h]
-      exact mem_sup_left (mem_zpowers _)
-    · rw [h]
-      exact mem_sup_right (mem_zpowers _)
-    · rw [h]
-      exact mul_mem (mem_sup_left (mem_zpowers _)) (mem_sup_right (mem_zpowers _))
 
 theorem sec11L114_pair_sq {a b : G} (ha : a * a = 1) (hb : b * b = 1) (hab : a * b = b * a)
     {x : G} (hx : x ∈ zpowers a ⊔ zpowers b) : x * x = 1 := by
@@ -103,7 +69,7 @@ theorem sec11L114_pair_isDih2 {a b : G} (ha : a * a = 1) (hb : b * b = 1) (hab :
   refine ⟨1, le_rfl, ?_⟩
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Nontrivial ↥(zpowers a ⊔ zpowers b) :=
-    ⟨⟨⟨a, mem_sup_left (mem_zpowers a)⟩, 1, fun h => ha1 (congrArg Subtype.val h)⟩⟩
+    ⟨⟨⟨a, Subgroup.mem_sup_left (mem_zpowers a)⟩, 1, fun h => ha1 (congrArg Subtype.val h)⟩⟩
   have hsq : ∀ g : ↥(zpowers a ⊔ zpowers b), g ^ 2 = 1 := fun g =>
     Subtype.ext (by rw [pow_two]; exact sec11L114_pair_sq ha hb hab g.2)
   have : IsKleinFour ↥(zpowers a ⊔ zpowers b) :=
@@ -126,7 +92,7 @@ theorem sec11L114_cent_dihedral [Finite G] {C : Subgroup G} {t z r : G} (ht : t 
     rw [Nat.card_congr e.toEquiv, DihedralGroup.nat_card]
   have hrC : r ∈ C := by
     rw [hCr]
-    exact mem_sup_right (mem_zpowers r)
+    exact Subgroup.mem_sup_right (mem_zpowers r)
   by_cases hcomm : t * r = r * t
   · exfalso
     have hle : Nat.card ↥C ≤ 4 := by

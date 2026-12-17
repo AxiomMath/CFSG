@@ -28,8 +28,8 @@ theorem Hyp.le_normalizer_m0Of (h : Hyp M V) :
     M ≤ Subgroup.normalizer (m0Of M V : Set G) := by
   intro m hm
   rw [mem_normalizer_iff_conjSubgroup_eq, ← m0Of_conjSubgroup m,
-    conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hm),
-    conjSubgroup_eq_self_iff.mpr (h.le_normalizer hm)]
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hm),
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (h.le_normalizer hm)]
 
 theorem Sec5Hyp.imgQ_m0Of_normal (hS : Sec5Hyp M V) :
     (imgQ M (m0Of M V)).Normal :=

@@ -73,3 +73,27 @@ theorem GGNbr.card_bstar_inf_centralizer {p : ℕ} {B Bs : Subgroup G} {x : G}
 end CFSG.StandardType
 
 end
+
+namespace CFSG.StandardType
+
+public theorem a8cl_not_y_comm_L {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {x : G}
+    {L D J : Subgroup G} (hcfg : GGConfig 7 B Bs x L D J) {y : G} {K : Subgroup G}
+    (hnb : GGNbr 7 B x D J y K) : ¬ ∀ l ∈ L, y * l = l * y := by
+  intro hcomm
+  have hyB : y ∈ Bs := hcfg.2.1.1 hnb.1.2.1
+  have hyzx : y ∈ Subgroup.zpowers x := by
+    rw [← hcfg.bstar_inf_centralizer_L]
+    exact ⟨hyB, Subgroup.mem_centralizer_iff.mpr (fun l hl => (hcomm l hl).symm)⟩
+  have hDle : D ≤ Subgroup.zpowers x := by
+    rw [hnb.2.1, Subgroup.closure_le]
+    rintro z (rfl | rfl)
+    · exact Subgroup.mem_zpowers _
+    · exact hyzx
+  have hcardD : Nat.card D = 7 ^ 2 := hcfg.2.2.1.2.2.1
+  have hcardx : Nat.card (Subgroup.zpowers x) = 7 := by
+    rw [Nat.card_zpowers, hcfg.orderOf_x]
+  have hle : Nat.card D ≤ Nat.card (Subgroup.zpowers x) := Subgroup.card_le_of_le hDle
+  rw [hcardD, hcardx] at hle
+  norm_num at hle
+
+end CFSG.StandardType

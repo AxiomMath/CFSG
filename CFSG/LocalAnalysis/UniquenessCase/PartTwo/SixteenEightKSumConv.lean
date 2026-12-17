@@ -17,7 +17,7 @@ theorem s16k_isLn_of_isSLn {X : Type} [Group X] {n : ℕ} (hn : 3 ≤ n) (h : Is
     IsLn X n 1 := by
   obtain ⟨K, hF, hfin, hcard, ⟨e⟩⟩ := h
   have hK2 : Nat.card K = 2 := by simpa using hcard
-  obtain ⟨f⟩ := s15k_jp_projEquiv hK2 (StatedSL n K)
+  obtain ⟨f⟩ := GLTheoremB.MovingAround.Claims1110m.nonempty_statedProj_equiv_of_card_two_d4cls hK2 (StatedSL n K)
   refine Or.inl ⟨by decide, ⟨Nat.prime_two, le_rfl, by omega, ?_, ?_⟩, K, hF, hfin, hcard, ?_⟩
   · intro hc
     exact absurd (congrArg Prod.fst hc) (by omega)
@@ -48,7 +48,7 @@ theorem s16k_isAlt_five_of_isOmegaMinus_four {X : Type} [Group X] (h : IsOmegaMi
   obtain ⟨hb, hc⟩ := hbc
   have hQ : ∀ v : Fin (2 - 1) ⊕ Fin (2 - 1) ⊕ Fin 2 → K,
       StatedQuadMinus 2 (ZMod 2) 1 1 (φ ∘ v) = φ (StatedQuadMinus 2 K b c v) :=
-    fun v => CFSG.LocalAnalysis.ComponentInitial.NonsplitOrthogonalCover.statedQuadMinus_comp
+    fun v => ClassicalInvolution.Upgrade.statedQuadMinus_comp
       φ hb hc v
   have e0 : X ≃* StatedProj (StatedOmega (StatedQuadMinus 2 K b c)) := e
   have e1 : StatedProj (StatedOmega (StatedQuadMinus 2 K b c)) ≃*

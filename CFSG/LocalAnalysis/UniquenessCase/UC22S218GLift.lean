@@ -5,6 +5,10 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22S20
 public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent.Radical
 import CFSG.RankThree.PartOne.S12.Sec15Frattini
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs_2
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -41,30 +45,14 @@ theorem rhoInf_mk (L : Subgroup G) (m : ↥(normalizer (L : Set G))) (x : ↥L) 
     rhoInf L m (piInf L x) = piInf L (Subgroup.normalizerMonoidHom L m x) := rfl
 
 omit [Finite G] in
-theorem rhoInf_mk_coe (L : Subgroup G) (m : ↥(normalizer (L : Set G))) (x : ↥L) :
-    ((Subgroup.normalizerMonoidHom L m x : ↥L) : G) = (m : G) * (x : G) * (m : G)⁻¹ := by
-  simp
-
-omit [Finite G] in
 theorem OInf_le (L : Subgroup G) : OInf L ≤ L := by
   rintro _ ⟨x, -, rfl⟩
   exact x.2
 
 omit [Finite G] in
-theorem OInf_subgroupOf (L : Subgroup G) : (OInf L).subgroupOf L = CFSG.solvableRadical ↥L :=
-  Subgroup.comap_map_eq_self_of_injective L.subtype_injective _
-
-omit [Finite G] in
 theorem mem_OInf_iff {L : Subgroup G} {x : ↥L} :
     (x : G) ∈ OInf L ↔ x ∈ CFSG.solvableRadical ↥L := by
   rw [← Subgroup.mem_subgroupOf, OInf_subgroupOf]
-
-omit [Finite G] in
-theorem le_normalizer_OInf (L : Subgroup G) : L ≤ normalizer (OInf L : Set G) := by
-  have h : ((OInf L).subgroupOf L).Normal := by
-    rw [OInf_subgroupOf]
-    infer_instance
-  exact (Subgroup.normal_subgroupOf_iff_le_normalizer (OInf_le L)).1 h
 
 omit [Finite G] in
 theorem normalizer_le_normalizer_OInf (L : Subgroup G) :
@@ -89,7 +77,7 @@ omit [Finite G] in
 theorem mem_sup_OInf_iff (L : Subgroup G) (Q : Subgroup ↥L) {x : ↥L} :
     (x : G) ∈ Q.map L.subtype ⊔ OInf L ↔ piInf L x ∈ Q.map (piInf L) := by
   have hQK : Q.map L.subtype ≤ normalizer (OInf L : Set G) :=
-    (Subgroup.map_subtype_le Q).trans (le_normalizer_OInf L)
+    (Subgroup.map_subtype_le Q).trans (uc22p20a_le_normalizer_oinf L)
   constructor
   · intro hx
     have hx' : (x : G) ∈ ((Q.map L.subtype : Subgroup G) : Set G) * (OInf L : Set G) := by
@@ -110,7 +98,7 @@ theorem mem_sup_OInf_iff (L : Subgroup G) (Q : Subgroup ↥L) {x : ↥L} :
     have h2 : ((x * q⁻¹ : ↥L) : G) ∈ OInf L := mem_OInf_iff.2 h1
     have h3 : (x : G) = ((x * q⁻¹ : ↥L) : G) * (q : G) := by simp
     rw [h3]
-    exact mul_mem (mem_sup_right h2) (mem_sup_left ⟨q, hq, rfl⟩)
+    exact mul_mem (Subgroup.mem_sup_right h2) (Subgroup.mem_sup_left ⟨q, hq, rfl⟩)
 
 theorem isSylowTwoOf_map_piInf (L : Subgroup G) (Q : Sylow 2 ↥L) :
     IsSylowTwoOf ((Q : Subgroup ↥L).map (piInf L)) ⊤ :=
@@ -124,8 +112,8 @@ theorem rhoInf_map_eq (L : Subgroup G) (Q : Subgroup ↥L) {t : G} (htL : t ∈ 
   show rhoInf L ⟨t, htL⟩ (piInf L q) ∈ _
   rw [rhoInf_mk]
   refine (mem_sup_OInf_iff L Q).1 ?_
-  rw [rhoInf_mk_coe]
-  exact (mem_normalizer_iff.1 htS (q : G)).1 (mem_sup_left (mem_map_of_mem L.subtype hq))
+  rw [actN_mk_coe]
+  exact (mem_normalizer_iff.1 htS (q : G)).1 (Subgroup.mem_sup_left (mem_map_of_mem L.subtype hq))
 
 omit [Finite G] in
 theorem rhoInf_pow_eq_one (L : Subgroup G) {t : G} (htL : t ∈ normalizer (L : Set G)) {a : ℕ}
@@ -146,7 +134,7 @@ theorem conj_mul_inv_mem_of_mem_centMod (L : Subgroup G) (Q : Subgroup ↥L) {t 
   have h2 := (mem_sup_OInf_iff L Q (x := Subgroup.normalizerMonoidHom L ⟨t, htL⟩ x * x⁻¹)).2 h1
   have e : (((Subgroup.normalizerMonoidHom L ⟨t, htL⟩ x * x⁻¹ : ↥L)) : G) =
       t * (x : G) * t⁻¹ * (x : G)⁻¹ := by
-    rw [Subgroup.coe_mul, rhoInf_mk_coe, Subgroup.coe_inv]
+    rw [Subgroup.coe_mul, actN_mk_coe, Subgroup.coe_inv]
   rwa [e] at h2
 
 
@@ -195,7 +183,7 @@ theorem exists_pow_conj_mem {Tor Out : ℕ → Prop} {L S : Subgroup G} {n : ℕ
   have h1 := hk _ (piInf_mem_normalizer L (Q : Subgroup ↥L) (h := ⟨h, hhL⟩) hhN)
   rw [rhoInf_mk, ← map_pow, ← map_inv, ← map_mul] at h1
   have h2 := (mem_sup_OInf_iff L (Q : Subgroup ↥L)).2 h1
-  rwa [Subgroup.coe_mul, rhoInf_mk_coe, Subgroup.coe_inv, Subgroup.coe_pow] at h2
+  rwa [Subgroup.coe_mul, actN_mk_coe, Subgroup.coe_inv, Subgroup.coe_pow] at h2
 
 theorem eq_one_of_pow_eq_one_of_facts {Tor Out : ℕ → Prop} {L S : Subgroup G} {n : ℕ}
     (hS : IsSylowOf 2 S L) (hF : TorusFacts218 (BarInf L) n Tor Out) {p : ℕ} (hp : p.Prime)
@@ -264,43 +252,13 @@ theorem pRank_eq_pRank_barInf {L : Subgroup G} {r : ℕ} (hr : r.Prime)
   rw [CFSG.SectionRank.pRank_eq_pRank_top_subgroup,
     ← CFSG.SectionRank.pRank_quotient_eq (CFSG.solvableRadical ↥L) hrK]
 
-omit [Finite G] in
-theorem mem_normalizer_sup_of_mem {S K : Subgroup G} {g : G} (hS : g ∈ normalizer (S : Set G))
-    (hK : g ∈ normalizer (K : Set G)) : g ∈ normalizer ((S ⊔ K : Subgroup G) : Set G) := by
-  have hle : zpowers g ≤ normalizer ((S ⊔ K : Subgroup G) : Set G) := by
-    have hW : S ⊔ K = Subgroup.closure ((S : Set G) ∪ K) := by
-      rw [Subgroup.closure_union, Subgroup.closure_eq, Subgroup.closure_eq]
-    rw [hW, Subgroup.le_normalizer_closure_iff]
-    intro x hx y hy
-    rw [← hW]
-    obtain ⟨m, rfl⟩ := mem_zpowers_iff.1 hx
-    have hxS : g ^ m ∈ normalizer (S : Set G) := zpow_mem hS m
-    have hxK : g ^ m ∈ normalizer (K : Set G) := zpow_mem hK m
-    rcases hy with hy | hy
-    · exact mem_sup_left ((mem_normalizer_iff.1 hxS y).1 hy)
-    · exact mem_sup_right ((mem_normalizer_iff.1 hxK y).1 hy)
-  exact hle (mem_zpowers g)
-
-theorem relIndex_sup_eq_relIndex {T K : Subgroup G} (hTK : T ≤ normalizer (K : Set G)) :
-    T.relIndex (T ⊔ K) = T.relIndex K := by
-  have hKA : K ≤ T ⊔ K := le_sup_right
-  have hN : (K.subgroupOf (T ⊔ K)).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hKA).mpr (sup_le hTK Subgroup.le_normalizer)
-  have h1 := CFSG.ABGLocalTools.relIndex_sup_eq_relIndex_of_normal (K.subgroupOf (T ⊔ K))
-    (T.subgroupOf (T ⊔ K))
-  have h2 : K.subgroupOf (T ⊔ K) ⊔ T.subgroupOf (T ⊔ K) = ⊤ := by
-    rw [← Subgroup.subgroupOf_sup hKA le_sup_left, sup_comm]
-    exact Subgroup.subgroupOf_self _
-  rw [h2, Subgroup.relIndex_top_right, Subgroup.relIndex_subgroupOf hKA] at h1
-  exact h1
-
 theorem isSylowOf_sup_of_inf {T K : Subgroup G} (hT : IsPGroup 2 T)
     (hTK : T ≤ normalizer (K : Set G)) (h : IsSylowOf 2 (T ⊓ K) K) : IsSylowOf 2 T (T ⊔ K) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   rw [CFSG.ABGLocalTools.isSylowOf_iff] at h ⊢
   obtain ⟨-, -, hdvd⟩ := h
   refine ⟨le_sup_left, hT, ?_⟩
-  rw [relIndex_sup_eq_relIndex hTK, ← Subgroup.inf_relIndex_right]
+  rw [WeakClosure81.w16q_relIndex_sup_eq_self_of_le_normalizer hTK, ← Subgroup.inf_relIndex_right]
   exact hdvd
 
 theorem exists_orderOf_eq_mem_normalizer {Tor Out : ℕ → Prop} {L T : Subgroup G} {n s r : ℕ}
@@ -325,7 +283,7 @@ theorem exists_orderOf_eq_mem_normalizer {Tor Out : ℕ → Prop} {L T : Subgrou
     have h1 := hcomm x hx h⁻¹ hhL hhS ⟨a, congrArg Subtype.val ha⟩
     have e : x * h * x⁻¹ = h * (h⁻¹ * x * h⁻¹⁻¹ * x⁻¹) := by group
     rw [e]
-    exact mul_mem (mem_sup_left hh)
+    exact mul_mem (Subgroup.mem_sup_left hh)
       ((sup_le_sup_right (inf_le_left : T ⊓ L ≤ T) (OInf L) : (T ⊓ L) ⊔ OInf L ≤ T ⊔ OInf L) h1)
   have hdN : (d : G) ∈ normalizer ((T ⊔ OInf L : Subgroup G) : Set G) := by
     have hW : T ⊔ OInf L = Subgroup.closure ((T : Set G) ∪ OInf L) := by
@@ -339,10 +297,10 @@ theorem exists_orderOf_eq_mem_normalizer {Tor Out : ℕ → Prop} {L T : Subgrou
       · have hxL : x ∈ L := by
           obtain ⟨m, rfl⟩ := mem_zpowers_iff.1 hx
           exact zpow_mem hdL m
-        exact mem_sup_right ((mem_normalizer_iff.1 (le_normalizer_OInf L hxL) y).1 hy)
+        exact Subgroup.mem_sup_right ((mem_normalizer_iff.1 (uc22p20a_le_normalizer_oinf L hxL) y).1 hy)
     exact hle (mem_zpowers _)
   have hK : IsSylowOf 2 ((T ⊓ L) ⊓ OInf L) (OInf L) :=
-    hS.inf_of_le_normalizer (OInf_le L) (le_normalizer_OInf L)
+    hS.inf_of_le_normalizer (OInf_le L) (uc22p20a_le_normalizer_oinf L)
   rw [inf_assoc, inf_eq_right.2 (OInf_le L)] at hK
   have hTsyl : IsSylowOf 2 T (T ⊔ OInf L) := isSylowOf_sup_of_inf hT hTK hK
   obtain ⟨a, ha, hn⟩ := CFSG.RankThree.PartOne.Sec15Frattini.exists_mem_normalizer_of_isSylowOf

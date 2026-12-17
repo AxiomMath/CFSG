@@ -4,6 +4,12 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeMaxWeak
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeW
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitInputsHe
 public import CFSG.LocalAnalysis.ComponentClassification.Sol78PSp4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Adapters.WholeGroupLayer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -13,25 +19,6 @@ open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
   CFSG.ComponentClassification.UnbalancedCorr CFSG.ComponentClassification.UnbalancedGS
 open CFSG.LocalAnalysis.ComponentInitial (SchreierFor)
 open scoped Matrix commutatorElement Pointwise
-
-theorem isQuasisimple_of_simple_nonab {D : Type} [Group D] [IsSimpleGroup D]
-    (hnab : ∃ a b : D, a * b ≠ b * a) : IsQuasisimple D := by
-  have hc : center D = ⊥ := center_eq_bot_of_simple hnab
-  let e : D ⧸ center D ≃* D :=
-    (QuotientGroup.quotientMulEquivOfEq hc).trans QuotientGroup.quotientBot
-  have hcomm : commutator D = ⊤ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator D) with h | h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hnab
-      apply hab
-      have hmem : ⁅a, b⁆ ∈ commutator D := commutator_mem_commutator (mem_top a) (mem_top b)
-      rw [h, mem_bot, commutatorElement_def, mul_inv_eq_one, mul_inv_eq_iff_eq_mul] at hmem
-      exact hmem
-    · exact h
-  refine ⟨Group.isPerfect_def.mpr hcomm, ?_, ?_⟩
-  · exact @MulEquiv.isSimpleGroup _ _ _ _ ‹IsSimpleGroup D› e
-  · obtain ⟨a, b, hab⟩ := hnab
-    exact ⟨e.symm a, e.symm b, fun h => hab (e.symm.injective (by simpa using h))⟩
 
 @[expose] def HeldOddCoreStep : Prop :=
   ∀ (X : Type) [Group X] [Finite X] (L : Subgroup X), HeldSetting X L →
@@ -47,7 +34,7 @@ theorem heldStandardStep_of_inputs
   obtain ⟨hsimp, hnab, hK, hU, -, ⟨a, ha2, hLa, hLc⟩, ⟨e⟩⟩ := id hset
   have hmax : GSWeakMaximalComponent L :=
     gsWeakMaximalComponent_of_held hS hHN hnab hK ha2 hLa hLc (nonempty_fusionZStar_equiv_held e)
-  have haN : a ∈ normalizer (L : Set X) := mem_normalizer_of_commute fun x hx =>
+  have haN : a ∈ normalizer (L : Set X) := normalizer_of_commute fun x hx =>
     (mem_centralizer_singleton_iff.mp (hLa hx)).symm
   obtain ⟨S, hSyl, -⟩ := exists_isSylowTwoIn_mem haN ha2
   obtain ⟨E, hET, -, hEe, hE64⟩ := exists_elem_sixtyFour e h64 inf_le_right
@@ -130,7 +117,7 @@ theorem heldStandardStep_of_inputs
   have hnorm : ∀ t : X, orderOf t = 2 → L ≤ centralizer ({t} : Set X) →
       centralizer ({t} : Set X) ≤ normalizer (L : Set X) := by
     intro t ht htL c hc
-    refine mem_normalizer_of_map_conj_le ?_
+    refine mem_normalizer_of_map_le ?_
     have h1 : conjugate L c⁻¹ ≤ L :=
       (le_iSup₂_of_le c⁻¹ (inv_mem hc) le_rfl).trans (le_of_eq (hclos t ht htL))
     simpa [conjugate] using h1
@@ -161,7 +148,7 @@ theorem heldStandardStep_of_inputs
           _ = g * (t * c) * g⁻¹ := by rw [hc]
           _ = g * t * g⁻¹ * (g * c * g⁻¹) := by group
       have hcN := hnorm _ ht' hLt' hc'
-      refine mem_normalizer_of_map_conj_le ?_
+      refine mem_normalizer_of_map_le ?_
       rintro _ ⟨y, ⟨l, hl, rfl⟩, rfl⟩
       refine ⟨(g * c * g⁻¹) * l * (g * c * g⁻¹)⁻¹, (mem_normalizer_iff.mp hcN l).mp hl, ?_⟩
       simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
@@ -191,7 +178,7 @@ theorem heldStandardStep_of_inputs
       · rw [hLg, conjugate, card_map_of_injective (MulAut.conj g⁻¹).injective]
   have hNLC : normalizer (L : Set X) ≤ normalizer (centralizer (L : Set X) : Set X) := by
     intro g hg
-    refine mem_normalizer_of_map_conj_le ?_
+    refine mem_normalizer_of_map_le ?_
     rintro _ ⟨x, hx, rfl⟩
     rw [mem_centralizer_iff]
     intro l hl
@@ -222,7 +209,7 @@ theorem heldStandardStep_of_inputs
     simpa using inv_mem h1
   have haC : a ∈ centralizer (L : Set X) := mem_centralizer_iff.mpr fun l hl =>
     (mem_centralizer_singleton_iff.mp (hLa hl))
-  refine ⟨⟨isQuasisimple_of_simple_nonab hLnab, ?_, ?_, ?_, hcomm⟩, hOL⟩
+  refine ⟨⟨EvenSporadicStandard.Co3Std.CentT.isQuasisimple_of_isSimpleGroup_nonab hLnab, ?_, ?_, ?_, hcomm⟩, hOL⟩
   · have h1 : orderOf (⟨a, haC⟩ : centralizer (L : Set X)) = 2 := by
       rw [Subgroup.orderOf_mk, ha2]
     exact even_iff_two_dvd.mpr (h1 ▸ orderOf_dvd_natCard _)

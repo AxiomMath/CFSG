@@ -6,6 +6,7 @@ import CFSG.FeitThompson.Local.FrobeniusWielandtKernelFixedFree
 import CFSG.FeitThompson.Local.WielandtFixedPointOrderSolvable
 import CFSG.FeitThompson.Local.CoprimeSolvableFixedCosetLifting
 import CFSG.FeitThompson.Local.CoprimeActionSelfCentralizingFixedPGroup
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -24,7 +25,7 @@ variable {M : Type*} [Group M]
 
 theorem isInvariantSubgroup_conjNormal (H H₀ : Subgroup M) [H.Normal] [H₀.Normal] :
     IsInvariantSubgroup (MulAut.conjNormal : M →* MulAut ↥H) (H₀.subgroupOf H) :=
-  isInvariantSubgroup_iff_forall_map_eq.mpr (map_conjNormal_subgroupOf H H₀)
+  isInvariantSubgroup_iff_forall_map_eq.mpr (CFSG.map_conjNormal_subgroupOf H H₀)
 
 theorem quotientAut_comp_eq (H H₀ D : Subgroup M) [H.Normal] [H₀.Normal] :
     ((isInvariantSubgroup_conjNormal H H₀).comp D.subtype).quotientAut

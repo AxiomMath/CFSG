@@ -18,7 +18,7 @@ theorem noDatum4_u4Ne3 : ∀ (F : Type) [Group F], SmallU4Ne3 F → NoDatum4 F :
   intro F _ hF
   obtain ⟨p, f, hp, hp2, hf, h8, h3, hm⟩ := hF
   intro G _ _ N _ ⟨eN⟩ hC _ R S t hD
-  obtain ⟨-, K, _, _, hK, ⟨e₀⟩⟩ := Q5L5U5.statedClassicalModel_of_lieModel_psu hm
+  obtain ⟨-, K, _, _, hK, ⟨e₀⟩⟩ := GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSU hm
   have h : UnitaryFieldData p f K := ⟨hp, hf, by rw [hK, ← pow_mul, mul_comm]⟩
   let e : ↥N ≃* StatedProj (StatedSU 4 (p ^ f) K) := eN.trans e₀
   obtain ⟨-, h5⟩ := Q5L5U5.five_le hp hp2 hf h3
@@ -53,7 +53,7 @@ theorem smallLeafR_u4Ne3 {r : ℕ} : SmallLeafR r SmallU4Ne3 :=
 
 theorem noDatum4_u43 : ∀ (F : Type) [Group F], LieModel F .PSU 4 3 1 → NoDatum4 F := by
   intro F _ hm G _ _ N _ ⟨eN⟩ hC _ R S t hD
-  obtain ⟨-, K, _, _, hK, ⟨e₀⟩⟩ := Q5L5U5.statedClassicalModel_of_lieModel_psu hm
+  obtain ⟨-, K, _, _, hK, ⟨e₀⟩⟩ := GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSU hm
   have h : UnitaryFieldData 3 1 K := ⟨Nat.prime_three, le_rfl, by rw [hK, ← pow_mul, mul_comm]⟩
   let e : ↥N ≃* StatedProj (StatedSU 4 (3 ^ 1) K) := eN.trans e₀
   have hp2 : (3 : ℕ) ≠ 2 := by norm_num

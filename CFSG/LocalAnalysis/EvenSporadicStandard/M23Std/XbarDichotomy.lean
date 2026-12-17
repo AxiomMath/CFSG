@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.M23Std.XbarWreath
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.OddKernelCentralizerSurjective
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M23Std.SolomonA7Input
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M23Std.XbarCentralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Open.FusionDefs_3
 
 public section
 
@@ -12,25 +15,6 @@ namespace CFSG.EvenSporadicStandard.M23Std
 open Subgroup CFSG.Open
 
 section OddCoreQuotient
-
-theorem natCard_comap_of_surjective {E H : Type*} [Group E] [Group H] (f : E →* H)
-    (hf : Function.Surjective f) (P : Subgroup H) [Finite E] :
-    Nat.card (P.comap f) = Nat.card f.ker * Nat.card P := by
-  let g : P.comap f →* P := (f.comp (P.comap f).subtype).codRestrict P (fun x => x.2)
-  have hg : Function.Surjective g := by
-    intro y
-    obtain ⟨x, hx⟩ := hf y
-    refine ⟨⟨x, ?_⟩, Subtype.ext hx⟩
-    change f x ∈ P
-    rw [hx]
-    exact y.2
-  have hker : g.ker = f.ker.subgroupOf (P.comap f) := by
-    ext x
-    change ((g x : P) = 1) ↔ f x = 1
-    exact Subtype.ext_iff
-  have h1 := Subgroup.card_ker_mul_card_of_surjective hg
-  rw [hker, Nat.card_congr (Subgroup.subgroupOfEquivOfLe (P.ker_le_comap f)).toEquiv] at h1
-  exact h1.symm
 
 theorem fusionOddCore_quotient_oddCore_eq_bot (X : Type*) [Group X] [Finite X] :
     fusionOddCore (X ⧸ fusionOddCore X) = ⊥ := by
@@ -42,10 +26,10 @@ theorem fusionOddCore_quotient_oddCore_eq_bot (X : Type*) [Group X] [Finite X] :
     (inferInstance : (fusionOddCore (X ⧸ fusionOddCore X)).Normal).comap π
   have hcard : Nat.card N =
       Nat.card (fusionOddCore X) * Nat.card (fusionOddCore (X ⧸ fusionOddCore X)) := by
-    rw [natCard_comap_of_surjective π hπ, hker]
+    rw [natCard_comap_eq_card_ker_mul π hπ, hker]
   have hodd : Odd (Nat.card N) := by
     rw [hcard]
-    exact (natCard_fusionOddCore_odd X).mul (natCard_fusionOddCore_odd _)
+    exact (CGT.Timmesfeld75.odd_card_fusionOddCore X).mul (CGT.Timmesfeld75.odd_card_fusionOddCore _)
   have hle : N ≤ fusionOddCore X := le_fusionOddCore_of_odd hodd
   rw [eq_bot_iff]
   intro x hx
@@ -67,7 +51,7 @@ theorem centralizer_quotient_oddCore_equiv (hz2 : z * z = 1) (hz1 : z ≠ 1)
       Set (X ⧸ fusionOddCore X)) ≃* Multiplicative (ZMod 2) × alternatingGroup (Fin 7)) := by
   classical
   set O := fusionOddCore X with hO
-  have hOodd : Odd (Nat.card O) := natCard_fusionOddCore_odd X
+  have hOodd : Odd (Nat.card O) := CGT.Timmesfeld75.odd_card_fusionOddCore X
   have hsimple : IsSimpleGroup (alternatingGroup (Fin 7)) :=
     alternatingGroup.isSimpleGroup (by simp)
   have hCbot : fusionOddCore (centralizer ({z} : Set X)) = ⊥ :=
@@ -113,9 +97,6 @@ theorem centralizer_quotient_oddCore_equiv (hz2 : z * z = 1) (hz1 : z ≠ 1)
 
 end Centralizer
 
-theorem eq_of_ne_one_zmod_two' :
-    ∀ a b : Multiplicative (ZMod 2), a ≠ 1 → b ≠ 1 → a = b := by decide
-
 theorem xbar_dichotomy_of_solomon (hSol : SolomonZ2A7) {X : Type} [Group X] [Finite X]
     (hKX : CFSG.SectionRank.IsKGroupCat X) {z : X} (hz2 : z * z = 1) (hz1 : z ≠ 1)
     (eX : centralizer ({z} : Set X) ≃* Multiplicative (ZMod 2) × alternatingGroup (Fin 7)) :
@@ -130,7 +111,7 @@ theorem xbar_dichotomy_of_solomon (hSol : SolomonZ2A7) {X : Type} [Group X] [Fin
   obtain ⟨e⟩ := centralizer_quotient_oddCore_equiv hz2 hz1 eX
   set O := fusionOddCore X with hO
   set zb : X ⧸ O := QuotientGroup.mk z with hzb
-  have hOodd : Odd (Nat.card O) := natCard_fusionOddCore_odd X
+  have hOodd : Odd (Nat.card O) := CGT.Timmesfeld75.odd_card_fusionOddCore X
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hz : orderOf z = 2 := orderOf_eq_prime (by rw [pow_two]; exact hz2) hz1
   have hzO : z ∉ O := by
@@ -192,7 +173,7 @@ theorem xbar_dichotomy_of_solomon (hSol : SolomonZ2A7) {X : Type} [Group X] [Fin
       · exfalso
         have hz1' : (e ⟨zb, hzbR⟩).1 ≠ 1 := fun h => hrz1 (Prod.ext h hz2')
         have h4 : e ⟨g, hgR⟩ = e ⟨zb, hzbR⟩ :=
-          Prod.ext (eq_of_ne_one_zmod_two' _ _ hg1 hz1') (hg2.trans hz2'.symm)
+          Prod.ext (eq_of_ne_one _ _ hg1 hz1') (hg2.trans hz2'.symm)
         have h5 : g = zb := congrArg Subtype.val (e.injective h4)
         rw [h5] at hgc
         exact hcen hgc

@@ -37,7 +37,7 @@ theorem close95_core2 (h34 : Stroth34Statement) (h91b : Stroth91bStatement)
   have hyN : y ∈ hc.CN t := (Subgroup.mem_inf.mp hy).2
   set x : G := z * y * z⁻¹ with hxdef
   have hxL : x ∈ LB M Q B := by
-    have : x ∈ conjSubgroup z (LB M Q B) := conj_mem95 z hyL
+    have : x ∈ conjSubgroup z (LB M Q B) := Tim78.mul_mul_inv_mem_conjSubgroup z hyL
     rwa [hzL] at this
   have hxR : x ∈ Rt M (LB M Q B) t := le_Rt (M := M) (LB M Q B) ht hxL
   have hxM : x ∈ M := hc.LB_le_M hxL
@@ -78,7 +78,7 @@ theorem close95_core2 (h34 : Stroth34Statement) (h91b : Stroth91bStatement)
       rw [← this]; abel
   set V := Vt M (LB M Q B) B Z t with hV
   have hVQ : V ≤ Q := hc.Vt_le_Q t
-  have hZV : Z ≤ V := sec39_Z_le_Vt
+  have hZV : Z ≤ V := aux_Z_le_Vt
   have hZQ : Z ≤ Q := hc.hyp.Z_normal.1
   obtain ⟨-, -, hVA₂, hA₂W, -⟩ := isOppDecomp95 h34 h91b hs hr
   have hVW : V ≤ Wt Q V := hVA₂.trans hA₂W
@@ -153,7 +153,7 @@ theorem close95_core2 (h34 : Stroth34Statement) (h91b : Stroth91bStatement)
     refine Nat.eq_of_mul_eq_mul_left (Nat.card_pos (α := Z)) ?_
     rw [← h2]
     ring
-  have hS5 : ⁅V, Subgroup.zpowers x⁆ ⊔ Z = V ⊓ Vz := h55 x (conj_mem95 z hy) hxN
+  have hS5 : ⁅V, Subgroup.zpowers x⁆ ⊔ Z = V ⊓ Vz := h55 x (Tim78.mul_mul_inv_mem_conjSubgroup z hy) hxN
   have hΦD : ∀ e ∈ Vsub.map Φ, e ∈ M₀.img (V ⊓ Vz) := by
     rintro _ ⟨v, hv, rfl⟩
     obtain ⟨a, haV, haQ, rfl⟩ := (hVsub_mem v).mp hv
@@ -354,7 +354,7 @@ theorem close95_core2 (h34 : Stroth34Statement) (h91b : Stroth91bStatement)
       rw [e, hb₀π]
   have hc'V' : P b ∈ V' := by
     rw [hV'mem, ← hb₀π, ← hPπ _ hb₀Q]
-    exact M₀.pi_mem_img (hCV _ (conj_mem95 c hb₀B)).2 hcb₀Q
+    exact M₀.pi_mem_img (hCV _ (Tim78.mul_mul_inv_mem_conjSubgroup c hb₀B)).2 hcb₀Q
   have hc'U : P b ∈ U := by
     rw [hUmem, ← hb₀π, ← hPπ _ hb₀Q]
     exact M₀.pi_mem_img ⟨hcb₀Q, hL2 b₀ hb₀B⟩ hcb₀Q
@@ -387,7 +387,7 @@ theorem close95_core2 (h34 : Stroth34Statement) (h91b : Stroth91bStatement)
         rw [h3, ← hPπ a₀ ha₀Q]
         refine M₀.pi_mem_img ⟨hcQ' a₀ ha₀Q, ?_⟩ (hcQ' a₀ ha₀Q)
         rw [QB_conj]
-        exact conj_mem95 c (Subgroup.mem_inf.mp ha₀S).2
+        exact Tim78.mul_mul_inv_mem_conjSubgroup c (Subgroup.mem_inf.mp ha₀S).2
       have h2' : a ∈ Q ⊓ QB (conjSubgroup c B) :=
         (M₀.mem_img_iff (le_inf hZQ hCtxc.Z_le_QB.1) haQ).mp h2
       exact M₀.pi_mem_img ⟨⟨haVz, h1'.2⟩, h2'.2⟩ haQ
@@ -414,7 +414,7 @@ theorem close95_core2 (h34 : Stroth34Statement) (h91b : Stroth91bStatement)
       refine ⟨?_, Subgroup.mem_centralizer_iff.mpr fun v hv => ?_⟩
       · have := (hc.conj_mem_Q_of_mem_M (M.inv_mem hzM)).1 a haQ
         simpa using this
-      · have hzv : z * v * z⁻¹ ∈ Vz := conj_mem95 z hv
+      · have hzv : z * v * z⁻¹ ∈ Vz := Tim78.mul_mul_inv_mem_conjSubgroup z hv
         have h1 := Subgroup.mem_centralizer_iff.mp haW.2 _ hzv
         have e1 : v * (z⁻¹ * a * z) = z⁻¹ * ((z * v * z⁻¹) * a) * z := by group
         have e2 : z⁻¹ * a * z * v = z⁻¹ * (a * (z * v * z⁻¹)) * z := by group
@@ -425,7 +425,7 @@ theorem close95_core2 (h34 : Stroth34Statement) (h91b : Stroth91bStatement)
         simp only [hxdef, commutatorElement_def]
         group
       rw [e]
-      exact conj_mem95 z hcomm
+      exact Tim78.mul_mul_inv_mem_conjSubgroup z hcomm
     have hxaQ : ⁅x, a⁆ ∈ Q := (hcommπ xa a haQ).1
     have : T (M₀.π a) - M₀.π a = M₀.π ⁅x, a⁆ := ((hcommπ xa a haQ).2).symm
     rw [this, hV'mem]
@@ -459,7 +459,7 @@ theorem exists_conj_R_of_point95 {hc : Ctx M Q Z B} {n : ℕ} {t : G} (_hs : Sec
   have hCctx' : Ctx M Q Z (conjSubgroup c B) := hc.conj_of_mem hcM
   have hZQ : Z ≤ Q := hc.hyp.Z_normal.1
   have huQ : u ∈ Q := hCctx.le huC
-  have ha'C : c * b₁ * c⁻¹ ∈ conjSubgroup c B := conj_mem95 c hb₁B
+  have ha'C : c * b₁ * c⁻¹ ∈ conjSubgroup c B := Tim78.mul_mul_inv_mem_conjSubgroup c hb₁B
   have ha'Q : c * b₁ * c⁻¹ ∈ Q := hCctx'.le ha'C
   have hpi : M₀.π u = M₀.π (c * b₁ * c⁻¹) := by
     have h1 : u * (c * b₁ * c⁻¹)⁻¹ ∈ Z := hu1
@@ -513,14 +513,14 @@ theorem rankLC95_of (h34 : Stroth34Statement) (h91b : Stroth91bStatement)
   obtain ⟨c, hcR, hcC⟩ := HS9.exists_conj_R_of_point95 hs h5 hρM hCV hCB
   have hcM : c ∈ M := hc.Rt_le_M t hcR
   have hZle : Z ≤ Vt M (LB M Q B) B Z t ⊓ conjSubgroup z (Vt M (LB M Q B) B Z t) :=
-    le_inf sec39_Z_le_Vt (HS9.Z_le_conj_Vt hc hz.mem)
+    le_inf aux_Z_le_Vt (HS9.Z_le_conj_Vt hc hz.mem)
   have hCV' : conjSubgroup c B ≤ Vt M (LB M Q B) B Z t ⊓
       conjSubgroup z (Vt M (LB M Q B) B Z t) :=
     le_sup_left.trans (hcC ▸ sup_le hCV hZle)
   have hcN : c ∉ Subgroup.normalizer ((B ⊔ Z : Subgroup G) : Set G) := by
     intro hcN
     have h1 : conjSubgroup c B ≤ B ⊔ Z :=
-      (conjSubgroup_eq_self_iff.mpr hcN : conjSubgroup c (B ⊔ Z) = B ⊔ Z) ▸
+      (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hcN : conjSubgroup c (B ⊔ Z) = B ⊔ Z) ▸
         (Subgroup.map_mono le_sup_left)
     apply hCB
     exact le_sup_left.trans (hcC ▸ sup_le h1 le_sup_right)

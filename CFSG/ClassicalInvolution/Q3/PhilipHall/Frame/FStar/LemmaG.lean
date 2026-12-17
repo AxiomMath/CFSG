@@ -6,9 +6,13 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FStar.Goldschmidt
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf9C206
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmEWPf26U3Pure
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf3C4
-public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf8Alpha
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf9C178
 public import CFSG.ClassicalInvolution.Q3.TL3EndGold
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Ring.Parity
+public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf1
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
+import CFSG.Shared.Open.Catalog
 
 public section
 
@@ -21,18 +25,6 @@ open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
 open CFSG.ClassicalInvolution.Q3.TL4.Bend (TwoTot twoTot_outer)
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem odd_of_pow_mod_eight {p f : ℕ} (hp : Odd p) (h : p ^ f % 8 = 3 ∨ p ^ f % 8 = 5) :
-    Odd f := by
-  rcases Nat.even_or_odd f with ⟨r, hr⟩ | hf
-  · exfalso
-    obtain ⟨s, hs⟩ : Odd (p ^ r) := hp.pow
-    have h1 : p ^ f = 4 * (s * (s + 1)) + 1 := by
-      rw [hr, pow_add, hs]; ring
-    obtain ⟨u, hu⟩ := Nat.even_mul_succ_self s
-    rw [h1, hu] at h
-    omega
-  · exact hf
 
 theorem card_eq_eight_of_odd_index {F : Type*} [Group F] {Q : Subgroup F} {n k : ℕ}
     (hn : Nat.card Q = 2 ^ n) (hk : Odd k) (hF : Nat.card F = 8 * k) (hQ : ¬ 2 ∣ Q.index) :
@@ -69,7 +61,7 @@ theorem false_of_fstar_stronglyClosed_four [IsSimpleGroup (genFittingFStar G)]
         y ∈ (S : Subgroup G) ∧ x * x = 1 ∧ y * y = 1 ∧ x * y ≠ y * x) : False := by
   classical
   set F : Subgroup G := genFittingFStar G with hFdef
-  have hFn : F.Normal := genFittingFStar_normal G
+  have hFn : F.Normal := Quasithin.G11.SzG11S.B5b.fstar_normal G
   have hAc : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a := fun a ha b hb => by
     calc a * b = (a * b)⁻¹ := eq_inv_of_mul_eq_one_left (hA2 _ (A.mul_mem ha hb))
       _ = b⁻¹ * a⁻¹ := mul_inv_rev a b
@@ -84,7 +76,7 @@ theorem false_of_fstar_stronglyClosed_four [IsSimpleGroup (genFittingFStar G)]
     genFittingFStar_le_of_normal hnab Subgroup.normalClosure_normal
       (Subgroup.le_normalClosure ha₀A) ha₀1
   have hinvA : ∀ {x : G}, x ∈ (S : Subgroup G) → x ∈ F → x * x = 1 → x ∈ A :=
-    fun hxS hxF hx2 => mem_of_stronglyClosed_abelian_fstar hnab hO S hAS hAab hcl hFA hxS hxF hx2
+    fun hxS hxF hx2 => CGT.PushingUpLit.SolKNA.R4.Gold.mem_of_stronglyClosed_abelian_fstar hnab hO S hAS hAab hcl hFA hxS hxF hx2
   obtain ⟨hAF, htype⟩ := goldschmidt_fstar hnab hO S hA1 hAS hAab hcl
   have hC : Subgroup.centralizer (F : Set G) = ⊥ := centralizer_genFittingFStar_eq_bot hnab
   have hTT : TwoTot (Outer ↥F) → False := fun hT => by
@@ -138,10 +130,10 @@ theorem false_of_fstar_stronglyClosed_four [IsSimpleGroup (genFittingFStar G)]
       (e.trans (MulEquiv.subgroupCongr (CFSG.Models.benderSzModel_eq_sz n).symm)))
   · exact hBend (CFSG.BenderSuzuki.IsBenderGroup.isPSU3 f hf e)
   · have := hp
-    have hT := twoTot_outer_psl2_odd hpodd (odd_of_pow_mod_eight hpodd hmod)
+    have hT := twoTot_outer_psl2_odd hpodd (CFSG.odd_of_pow_mod_eight hpodd hmod)
     exact hTT (TwoTot.of_mulEquiv
       (CFSG.ComponentClassification.OuterAutomorphisms.equivalence e).symm hT)
-  · obtain ⟨k, hk, hk8⟩ := CFSG.ClassicalInvolution.Hat2A7.ordRee_eq_eight_mul_odd m
+  · obtain ⟨k, hk, hk8⟩ := ComponentClassification.WalterSchur.ordRee_eq_eight_mul m
     exact h8 ⟨k, hk, hcard.trans hk8⟩
   · obtain ⟨e⟩ := e
     refine h8 ⟨21945, by decide, ?_⟩
@@ -182,7 +174,7 @@ theorem frameC206_fstar [IsSimpleGroup (genFittingFStar G)]
     · rw [h]; exact d.t_mem_S
     · rw [Set.mem_singleton_iff.mp h]; exact d.z_mem_S
   have hcases : ∀ a ∈ Z, a = 1 ∨ a = t ∨ a = z ∨ a = t * z := fun a ha =>
-    FrameAEmptyPf.mem_closure_pair_cases ht2 hz2 hzt.symm ha
+    mem_klein_cases ht2 hz2 hzt.symm ha
   have hZ2 : ∀ a ∈ Z, a * a = 1 := by
     intro a ha
     rcases hcases a ha with rfl | rfl | rfl | rfl

@@ -5,6 +5,9 @@ public import Mathlib.GroupTheory.Frattini
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Frattini.Core
 import CFSG.LinearAlgebra.OddSolvableUnitary.CommutatorForm
 import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
+import CFSG.Mathlib.GroupTheory.Abelianization.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Abelianization.Defs
 
 public noncomputable section
 
@@ -12,11 +15,6 @@ open Subgroup
 open scoped commutatorElement
 
 namespace CFSG.RankThree.PartTwo.Sec11.SimsR1.Blackburn
-
-private theorem exists_ofMul_of {D : Type*} [Group D] (v : Additive (Group.Abelianization D)) :
-    ∃ q : D, Additive.ofMul (Group.Abelianization.of q) = v := by
-  obtain ⟨x, hx⟩ := QuotientGroup.mk_surjective (Additive.toMul v)
-  exact ⟨x, congrArg Additive.ofMul hx⟩
 
 section Extraspecial
 
@@ -86,7 +84,7 @@ private theorem exists_inner_of_triv_quotient (hp : p.Prime) (hexp : ∀ x : ↥
     exact ⟨(B.toDual hBn).symm ℓ, fun v => by
       rw [← LinearMap.BilinForm.toDual_def hBn, LinearEquiv.apply_symm_apply]⟩
   obtain ⟨w, hw⟩ := hex
-  obtain ⟨u, hu⟩ := exists_ofMul_of w
+  obtain ⟨u, hu⟩ := Literature.FSmith.exists_ofMul_of w
   have hcomm : ∀ x : ↥E, ⁅u, x⁆ = x⁻¹ * α x := by
     intro x
     have h1 := hw (Additive.ofMul (Group.Abelianization.of x))
@@ -121,11 +119,11 @@ private def autEnd {D : Type*} [Group D] [Module (ZMod p) (Additive (Group.Abeli
   toFun ψ := (MonoidHom.toAdditive (Group.Abelianization.map (ψ : D →* D))).toZModLinearMap p
   map_one' := by
     refine LinearMap.ext fun v => ?_
-    obtain ⟨q, rfl⟩ := exists_ofMul_of v
+    obtain ⟨q, rfl⟩ := Literature.FSmith.exists_ofMul_of v
     rfl
   map_mul' ψ ψ' := by
     refine LinearMap.ext fun v => ?_
-    obtain ⟨q, rfl⟩ := exists_ofMul_of v
+    obtain ⟨q, rfl⟩ := Literature.FSmith.exists_ofMul_of v
     rfl
 
 variable {P : Type} [Group P]
@@ -239,32 +237,6 @@ private theorem exists_subgroup_index_le (hp : p.Prime) (hP : IsPGroup p P) (E :
 end Index
 
 section Order
-
-private theorem card_zpowers_sup_center {p : ℕ} (hp : p.Prime) {D : Type*} [Group D] [Finite D]
-    (hexp : ∀ x : D, x ^ p = 1) (hcZ : Nat.card (center D) = p) {w : D} (hw : w ∉ center D) :
-    Nat.card ↥(zpowers w ⊔ center D) = p ^ 2 := by
-  have : Fact p.Prime := ⟨hp⟩
-  have hw1 : w ≠ 1 := fun h => hw (h ▸ one_mem _)
-  have hord : orderOf w = p := orderOf_eq_prime (hexp w) hw1
-  have hzp : Nat.card (zpowers w) = p := by rw [Nat.card_zpowers, hord]
-  have hrel : (center D).relIndex (zpowers w) = p := by
-    have hdvd : (center D).relIndex (zpowers w) ∣ p := by
-      rw [← hzp]
-      exact Subgroup.index_dvd_card _
-    rcases (Nat.dvd_prime hp).1 hdvd with h | h
-    · exact absurd ((Subgroup.relIndex_eq_one.1 h) (mem_zpowers w)) hw
-    · exact h
-  have h2 : (center D).relIndex (zpowers w ⊔ center D) = p := by
-    rw [Subgroup.relIndex_sup_right, hrel]
-  have h3 : ((center D).subgroupOf (zpowers w ⊔ center D)).index *
-      Nat.card ((center D).subgroupOf (zpowers w ⊔ center D)) =
-        Nat.card ↥(zpowers w ⊔ center D) := Subgroup.index_mul_card _
-  have h4 : Nat.card ((center D).subgroupOf (zpowers w ⊔ center D)) = Nat.card (center D) :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe le_sup_right).toEquiv
-  rw [← h3, h4, hcZ]
-  change (center D).relIndex (zpowers w ⊔ center D) * p = p ^ 2
-  rw [h2]
-  ring
 
 end Order
 

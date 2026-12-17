@@ -5,6 +5,7 @@ public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalOrthConj
 public import CFSG.ClassicalInvolution.Phan.PhanD3Pairs
 public import TauCeti.LinearAlgebra.QuadraticForm.CartanDieudonne.SpecialOrthogonal
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
 
 public section
 
@@ -31,7 +32,7 @@ theorem eq_embGrp_transportEquiv (fr : Frame Q) (h2 : (2 : F) ≠ 0) {g : V ≃�
   have h2' : g (fr.incl (fr.coords x)) = fr.incl (fr.coords (g (fr.incl (fr.coords x)))) :=
     (Frame.mem_span_iff fr).1 hspan
   rw [h1, Frame.embGrp_apply, Frame.embLin_apply]
-  simp only [Frame.transportEquiv_apply, Frame.transport_apply, LinearEquiv.coe_coe]
+  simp only [Frame.transportEquiv_apply, Frame.transport_apply, LinearEquiv.coe_toLinearMap]
   rw [map_sub]
   conv_lhs => rw [h2']
   abel
@@ -69,7 +70,7 @@ theorem embO_reflectionOrthogonal (fr : Frame Q) (v : Matrix (Fin 2) (Fin 2) F)
     ring
   have hq : Q (fr.incl v) = v.det := Frame.Q_incl fr v
   rw [hp, hq]
-  simp only [LinearEquiv.coe_coe]
+  simp only [LinearEquiv.coe_toLinearMap]
   rw [reflection_detQ_apply]
   simp only [reflM, sub_sub_cancel_left]
   rw [sub_eq_add_neg]
@@ -135,15 +136,12 @@ theorem span0_le_perp2 {x : Fin 4 ⊕ Fin 4 → F} (hx : x ∈ (frame0 (F := F))
   intro Y
   exact polar_incl_frame0_frame2 X Y
 
-theorem finrank_V8 : Module.finrank F (Fin 4 ⊕ Fin 4 → F) = 8 := by
-  rw [Module.finrank_fintype_fun_eq_card, Fintype.card_sum, Fintype.card_fin]
-
 theorem perp2_eq_span0 : (frame2 (F := F)).perp = (frame0 (F := F)).span := by
   refine (Submodule.eq_of_le_of_finrank_le (fun x hx => ?_) ?_).symm
   · exact span0_le_perp2 hx
   · have := finrank_perp_add_four (frame2 (F := F))
     have h0 := (frame0 (F := F)).finrank_span
-    rw [finrank_V8] at this
+    rw [Q3.TL4.finrank_d4] at this
     omega
 
 theorem span2_le_perp0 {x : Fin 4 ⊕ Fin 4 → F} (hx : x ∈ (frame2 (F := F)).span) :
@@ -159,7 +157,7 @@ theorem perp0_eq_span2 : (frame0 (F := F)).perp = (frame2 (F := F)).span := by
   · exact span2_le_perp0 hx
   · have := finrank_perp_add_four (frame0 (F := F))
     have h0 := (frame2 (F := F)).finrank_span
-    rw [finrank_V8] at this
+    rw [Q3.TL4.finrank_d4] at this
     omega
 
 theorem comm_La2_of_fix (h2 : (2 : F) ≠ 0) {g : (Fin 4 ⊕ Fin 4 → F) ≃ₗ[F] (Fin 4 ⊕ Fin 4 → F)}

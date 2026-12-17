@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Wreathed.SquareRootSmallCharacterRigidityIntegralAverage
 public import CFSG.CharacterTheory.BlockBasics.Bridge
+import CFSG.Shared.CharacterTheory.Blocks.CharacterCriterion
 
 public noncomputable section
 namespace CFSG.Wreathed.SquareRootSmallCharacterRigidity
@@ -93,7 +94,7 @@ theorem oddPowerPrincipalColumn_principal_pairing
       BlocksInnerProduct (1 : G → ℂ) (basis.representation χ).character =
         if χ = principal then 1 else 0 := by
     rw [← hprincipal, blocksInnerProduct_eq_characterPairing _
-      (AddSubgroup.subset_closure (CFSG.BlockBasics.basis_character_mem_irr basis χ))]
+      (AddSubgroup.subset_closure (Semidihedral.Principal.GL2Columns.label_mem_blocksIrr basis χ))]
     simpa only [basis.distinct.eq_iff, eq_comm] using
       characterPairing_irreducible (basis.representation principal) (basis.representation χ)
         (basis.irreducible principal) (basis.irreducible χ)
@@ -139,7 +140,7 @@ theorem actual_section_minus_one_has_principal_constituent
         BlocksInnerProduct θ.character (basis.representation χ).character = (k : ℂ) ∧
         Module.finrank ℂ (basis.representation χ).vector ≤ Module.finrank ℂ θ.vector := by
   let χ : basis.index → BlocksIrr G := fun i =>
-    ⟨(basis.representation i).character, CFSG.BlockBasics.basis_character_mem_irr basis i⟩
+    ⟨(basis.representation i).character, Semidihedral.Principal.GL2Columns.label_mem_blocksIrr basis i⟩
   let c : basis.index → ℤ := fun i =>
     oddPowerCoefficient (basis.representation i) (actualRoot S e) root (2 ^ n)
   have hcolumn : oddPowerPrincipalColumn basis ideal principal (actualRoot S e) root (2 ^ n) =
@@ -171,7 +172,7 @@ theorem actual_section_minus_one_has_principal_constituent
     change (basis.representation i).representation.character 1 = _ at h
     rw [Representation.char_one] at h
     exact_mod_cast h
-  exact ⟨i, CFSG.BlockBasics.basis_character_mem_irr basis i, hblock, hnontrivial, hci,
+  exact ⟨i, Semidihedral.Principal.GL2Columns.label_mem_blocksIrr basis i, hblock, hnontrivial, hci,
     k, hk, hki, by rwa [hdeg']⟩
 
 end CFSG.Wreathed.SquareRootSmallCharacterRigidity

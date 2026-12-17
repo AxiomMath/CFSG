@@ -51,7 +51,7 @@ theorem twE6_centre_of_rat (h : E6TwoRatU38Centre) {K : Type} [Field K] [Finite 
   have hpL : ((3 : ℕ) : AlgebraicClosure K) ≠ 0 :=
     natCast_ne_zero_algebraicClosure_of_ne Nat.prime_two Nat.prime_three hK2 (by decide)
   have hTame :=
-    langSetup_hTame_of_prime S Nat.prime_three hpL (fun h' => absurd h' (by decide)) hT hap h1
+    HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_tame_of_prime S Nat.prime_three hpL (fun h' => absurd h' (by decide)) hT hap h1
   have : Finite (ModGL TwistTag.E6.tag K) := finite_modGL
   obtain ⟨i, hqi, hJR⟩ :=
     components_of_langSetup S Nat.prime_three ι hinj hrange (twistedE6InndiagConj K σ g)
@@ -83,7 +83,7 @@ theorem twE6U38Centre_of_rat (h : E6TwoRatU38Centre) : TwE6U38Centre := by
   have hα1' : MulAut.congr e α ≠ 1 := fun h' =>
     hα1 ((MulAut.congr e).injective (by rw [map_one]; exact h'))
   have hI' : IsComponentOf (I.map e.toMonoidHom) (fixSubgroup (MulAut.congr e α)) := by
-    rw [fixSubgroup_congr e α]
+    rw [GLTheoremB.MovingAround.Inputs256k.fixSubgroup_congr_k e α]
     exact CFSG.SignalizerFunctorTheorem.TransportA.isComponentOf_map e hI
   let eI : ↥I ≃* ↥(I.map e.toMonoidHom) := I.equivMapOfInjective e.toMonoidHom e.injective
   have hcard' : Nat.card (↥(I.map e.toMonoidHom) ⧸ Subgroup.center ↥(I.map e.toMonoidHom)) =

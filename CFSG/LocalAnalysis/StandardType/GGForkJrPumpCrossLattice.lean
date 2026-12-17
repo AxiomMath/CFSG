@@ -16,11 +16,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 section LatticeStep
 
-private theorem ggInduced_mono {G : Type} [Group G] {H H' Bs : Subgroup G} (hle : H ≤ H')
-    {φ : MulAut ↥Bs} (hφ : φ ∈ ggInduced H Bs) : φ ∈ ggInduced H' Bs := by
-  obtain ⟨g, hg, hN, hg'⟩ := hφ
-  exact ⟨g, hle hg, hN, hg'⟩
-
 private theorem ggInduced_fix_centralizer {G : Type} [Group G] {X Bs : Subgroup G}
     {r : MulAut ↥Bs} (hr : r ∈ ggInduced X Bs) :
     ∀ b : ↥Bs, (b : G) ∈ Subgroup.centralizer (X : Set G) → r b = b := by

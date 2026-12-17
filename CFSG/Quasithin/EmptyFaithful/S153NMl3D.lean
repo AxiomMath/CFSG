@@ -57,7 +57,7 @@ theorem false_of_two_natural_sl3 {W : Type} [CommGroup W] [Finite W] (hW : ∀ v
   obtain ⟨m, K, _, _, hK, I, π₀, hZI, hind, hsup, hreal₀⟩ := hdir
   obtain ⟨π, hreal⟩ : ∃ π : ↥(StatedSL 3 K) →* ↥J,
       ∀ i, (FFModel.nat (StatedSL 3 K)).RealizesVia J (I i) (fixV J) π := ⟨π₀, hreal₀⟩
-  have : CharP K 2 := SzN15.charP_two_of_card hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have hinj : Function.Injective π := natural_realizes_injective _ (hreal 0)
   have hN : ∀ i, SzN15.NatReal J (I i) (fixV J) (StatedSL 3 K) π :=
     fun i => SzN15.NatReal.of_realizesVia (hreal i)

@@ -42,7 +42,7 @@ theorem exists_thompsonInput (hHS : HermStabFacts) (hCE : S4.CentralExtInput.{0}
       cl_ne := hcl
       mem_Y := fun m => by rw [Subgroup.mem_inf, SwapW4.mem_stab]
       quasisimple := SwapW4.isQuasisimple_K W A hHS h60
-      subnormal := CFSG.ClassicalInvolution.isSubnormal_inf
+      subnormal := Open.IsSubnormal.inf
         (isSubnormal_sup_of_isComponentOf D.isComponentOf D.isComponentOf_W) _
       le_closure := SwapW4.le_closure_pow_five W A hHS h60
       finrank_le := SwapW4.finrank_le_two W A hHS

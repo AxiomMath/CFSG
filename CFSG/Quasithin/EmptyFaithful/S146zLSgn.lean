@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S146zLCent
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -78,17 +79,6 @@ theorem same_sign_cent {X Y A : K} (hX : X * A * X⁻¹ = A ∨ X * A * X⁻¹ =
     calc (X⁻¹ * Y) * A * (X⁻¹ * Y)⁻¹ = X⁻¹ * (Y * A * Y⁻¹) * X := by group
       _ = X⁻¹ * A⁻¹ * X := by rw [hy]
       _ = A := e
-
-theorem conj_inv_of_inv {R A : K} (h : R * A * R⁻¹ = A⁻¹) : R⁻¹ * A * R = A⁻¹ := by
-  have h1 : A = R⁻¹ * A⁻¹ * R := by
-    have := congrArg (fun z => R⁻¹ * z * R) h
-    simpa [mul_assoc] using this
-  calc R⁻¹ * A * R = (R⁻¹ * A⁻¹ * R)⁻¹ := by group
-    _ = A⁻¹ := by rw [← h1]
-
-theorem conj_inv_of_cent {R A : K} (h : R * A * R⁻¹ = A) : R⁻¹ * A * R = A := by
-  have := congrArg (fun z => R⁻¹ * z * R) h
-  simpa [mul_assoc] using this.symm
 
 end Sign
 

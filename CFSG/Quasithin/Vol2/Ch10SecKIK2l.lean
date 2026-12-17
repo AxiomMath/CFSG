@@ -51,7 +51,7 @@ theorem three_dvd_mul_sq_sub_one {p : ℕ} (hp : p.Prime) (hp3 : 3 < p) : 3 ∣ 
   omega
 
 theorem rows_Sz (hD : OddData B s) (h3 : ¬ 3 ∣ s) (h : A312Case B L) : ∃ f, Is2F4 f ↥L := by
-  have hE := two_pow_of_isE2
+  have hE := H13.KG12614.card_e2
   have hX : ∀ (V : Type) [Group V] [Finite V], ∀ m, IsExtraspecial2 m V →
       ∃ k, Nat.card V = 2 ^ k := fun V _ _ m hV => ⟨_, card_isExtraspecial2 hV⟩
   have hB3 := hD.not_three_dvd h3
@@ -69,20 +69,20 @@ theorem rows_Sz (hD : OddData B s) (h3 : ¬ 3 ∣ s) (h : A312Case B L) : ∃ f,
   · exact ⟨f, hL⟩
   · exact absurd (by rw [card_L32 hB]; norm_num) hQ3
   · exact absurd (by rw [card_L42 hB]; norm_num) hQ3
-  · exact absurd (by rw [card_alt5 hB]; norm_num) hB3
+  · exact absurd (by rw [H13.Ch4.L4314Row.card_alt5 hB]; norm_num) hB3
   · exact absurd (by rw [card_L32 hB]; norm_num) hB3
-  · exact absurd (by rw [card_alt6 hB]; norm_num) hB3
-  · exact absurd (by rw [card_hat6 hB]; norm_num) hB3
+  · exact absurd (by rw [H13.Ch4.L4314Row.card_alt6 hB]; norm_num) hB3
+  · exact absurd (by rw [H13.Ch4.L4314Row.card_hat6 hB]; norm_num) hB3
   · rcases h with ⟨p, hp, hp3, hB, -⟩ | ⟨hB, -⟩
     · refine absurd ?_ hB3
       have h2 := two_mul_card_of_isPSL_two hp (by omega) hB
       have h3' : 3 ∣ 2 * Nat.card ↥B := h2 ▸ three_dvd_mul_sq_sub_one hp hp3
       exact (by norm_num : Nat.Coprime 3 2).dvd_of_dvd_mul_left h3'
-    · exact absurd (by rw [card_alt5 hB]; norm_num) hB3
+    · exact absurd (by rw [H13.Ch4.L4314Row.card_alt5 hB]; norm_num) hB3
   · rcases h with ⟨-, p, hp, hp3, hB, -⟩ | ⟨hB, -⟩ | ⟨hB, -⟩
     · exact absurd (by rw [card_of_isSL2 hp hB]; exact three_dvd_mul_sq_sub_one hp hp3) hB3
-    · exact absurd (by rw [card_alt6 hB]; norm_num) hB3
-    · exact absurd (by rw [card_hat6 hB]; norm_num) hB3
+    · exact absurd (by rw [H13.Ch4.L4314Row.card_alt6 hB]; norm_num) hB3
+    · exact absurd (by rw [H13.Ch4.L4314Row.card_hat6 hB]; norm_num) hB3
   · exfalso
     obtain ⟨p, hp, hp3, ⟨V, hV, ⟨e⟩, -⟩, -⟩ := h
     have : NeZero p := ⟨hp.ne_zero⟩
@@ -97,57 +97,57 @@ theorem rows_Sz (hD : OddData B s) (h3 : ¬ 3 ∣ s) (h : A312Case B L) : ∃ f,
     rw [hbot, Subgroup.card_bot] at hcard
     have : 1 < p ^ 2 := Nat.one_lt_pow (by norm_num) hp.one_lt
     omega
-  · exact absurd (by rw [card_alt6 h.1]; norm_num) hB3
+  · exact absurd (by rw [H13.Ch4.L4314Row.card_alt6 h.1]; norm_num) hB3
   · exfalso
     rcases h with ⟨hB | hB, -⟩ | ⟨hB | hB, -⟩
-    · exact hD.not_three_dvd_ext h3 hB (hE 4) (by norm_num) (fun Y _ hY => card_alt5 hY)
-    · exact hD.not_three_dvd_ext h3 hB (hE 4) (by norm_num) (fun Y _ hY => card_alt6 hY)
-    · exact hD.not_three_dvd_ext h3 hB (hE 4) (by norm_num) (fun Y _ hY => card_alt5 hY)
-    · exact hD.not_three_dvd_ext h3 hB (hE 4) (by norm_num) (fun Y _ hY => card_hat6 hY)
+    · exact hD.not_three_dvd_ext h3 hB (hE 4) (by norm_num) (fun Y _ hY => H13.Ch4.L4314Row.card_alt5 hY)
+    · exact hD.not_three_dvd_ext h3 hB (hE 4) (by norm_num) (fun Y _ hY => H13.Ch4.L4314Row.card_alt6 hY)
+    · exact hD.not_three_dvd_ext h3 hB (hE 4) (by norm_num) (fun Y _ hY => H13.Ch4.L4314Row.card_alt5 hY)
+    · exact hD.not_three_dvd_ext h3 hB (hE 4) (by norm_num) (fun Y _ hY => H13.Ch4.L4314Row.card_hat6 hY)
   · exfalso
     rcases h with ⟨⟨⟨e⟩⟩ | hB | hB | hB | hB | hB | hB, -⟩
     · exact hB3 (by rw [Nat.card_congr e.toEquiv]; exact hM22)
     · exact hB3 (by rw [card_L34 hB]; norm_num)
     · exact hD.not_three_dvd_ext h3 hB (hE 4) (by norm_num)
-        (fun Y _ hY => Ch11.SecA.card_alt7 hY)
+        (fun Y _ hY => H13.Ch4.L4314Row.card_alt7 hY)
     · exact hD.not_three_dvd_ext h3 hB (hE 4) (by norm_num) (fun Y _ hY => card_L32 hY)
     · exact hD.not_three_dvd_ext h3 hB (hE 3) (by norm_num) (fun Y _ hY => card_L32 hY)
-    · exact hD.not_three_dvd_ext h3 hB (hE 4) (by norm_num) (fun Y _ hY => card_alt6 hY)
-    · exact hD.not_three_dvd_ext h3 hB (hE 4) (by norm_num) (fun Y _ hY => card_alt5 hY)
+    · exact hD.not_three_dvd_ext h3 hB (hE 4) (by norm_num) (fun Y _ hY => H13.Ch4.L4314Row.card_alt6 hY)
+    · exact hD.not_three_dvd_ext h3 hB (hE 4) (by norm_num) (fun Y _ hY => H13.Ch4.L4314Row.card_alt5 hY)
   · exfalso
     rcases h with ⟨hB | hB | hB | hB, -⟩
     · exact hD.not_three_dvd_ext h3 hB (hE 4) (by norm_num) (fun Y _ hY => card_L42 hY)
     · exact hD.not_three_dvd_ext h3 hB (hE 6) (by norm_num) (fun Y _ hY => card_L32 hY)
     · exact hD.not_three_dvd_ext h3 hB (fun V _ _ hV => hX V _ hV) (by norm_num)
         (fun Y _ hY => card_L32 hY)
-    · exact hD.not_three_dvd_ext h3 hB (hE 6) (by norm_num) (fun Y _ hY => card_hat6 hY)
-  · exact absurd (by rw [card_alt5 h.1]; norm_num) hB3
+    · exact hD.not_three_dvd_ext h3 hB (hE 6) (by norm_num) (fun Y _ hY => H13.Ch4.L4314Row.card_hat6 hY)
+  · exact absurd (by rw [H13.Ch4.L4314Row.card_alt5 h.1]; norm_num) hB3
   · exact absurd (hD.not_three_dvd_ext h3 h.1 (fun V _ _ hV => hX V _ hV) (by norm_num)
-      (fun Y _ hY => card_alt5 hY)) id
+      (fun Y _ hY => H13.Ch4.L4314Row.card_alt5 hY)) id
   · exfalso
     rcases h with ⟨-, hB | hB | hB | hB | hB | hB⟩
     · obtain ⟨V, _, hY, k, hk⟩ := card_of_isExt hB (fun V _ _ hV => hX V _ hV)
-      exact hB3 (by rw [hk, card_of_isHat hY]; exact dvd_mul_of_dvd_right (dvd_mul_left _ _) _)
+      exact hB3 (by rw [hk, Ch1Four.card_of_isHat' hY]; exact dvd_mul_of_dvd_right (dvd_mul_left _ _) _)
     · obtain ⟨V, _, ⟨e⟩, k, hk⟩ := card_of_isExt hB (hE 11)
       exact hB3 (by rw [hk, Nat.card_congr e.toEquiv]; exact dvd_mul_of_dvd_right hM24 _)
-    · exact hQ3 (by rw [card_alt5 hB]; norm_num)
-    · exact hQ3 (by rw [card_hat6 hB]; norm_num)
+    · exact hQ3 (by rw [H13.Ch4.L4314Row.card_alt5 hB]; norm_num)
+    · exact hQ3 (by rw [H13.Ch4.L4314Row.card_hat6 hB]; norm_num)
     · exact hQ3 (by rw [card_L42 hB]; norm_num)
     · exact hQ3 (by rw [card_L32 hB]; norm_num)
   · exfalso
     rcases h with ⟨hB | hB, -⟩
-    · exact hD.not_three_dvd_ext h3 hB (fun V _ _ hV => card_isZ4StarExtra2 hV) (by norm_num)
-        (fun Y _ hY => card_alt5 hY)
-    · exact hD.not_three_dvd_ext h3 hB (fun V _ _ hV => ⟨6, card_isZ4Cubed hV⟩) (by norm_num)
+    · exact hD.not_three_dvd_ext h3 hB (fun V _ _ hV => H13.Ch4.L4314Row.card_isZ4StarExtra2 hV) (by norm_num)
+        (fun Y _ hY => H13.Ch4.L4314Row.card_alt5 hY)
+    · exact hD.not_three_dvd_ext h3 hB (fun V _ _ hV => ⟨6, H13.Ch4.L4314Row.card_isZ4Cubed hV⟩) (by norm_num)
         (fun Y _ hY => card_L32 hY)
   · exfalso
     rcases h with ⟨hB | hB, -⟩
     · exact hD.not_three_dvd_ext h3 hB (fun V _ _ hV => hX V _ hV) (by norm_num)
         (fun Y _ hY => card_L32 hY)
-    · exact hD.not_three_dvd_ext h3 hB (hE 6) (by norm_num) (fun Y _ hY => card_hat6 hY)
+    · exact hD.not_three_dvd_ext h3 hB (hE 6) (by norm_num) (fun Y _ hY => H13.Ch4.L4314Row.card_hat6 hY)
   · exfalso
     rcases h with ⟨hB | hB, -, -⟩
-    · exact hQ3 (by rw [card_alt5 hB]; norm_num)
+    · exact hQ3 (by rw [H13.Ch4.L4314Row.card_alt5 hB]; norm_num)
     · exact hQ3 (by rw [card_L32 hB]; norm_num)
 
 end CFSG.Quasithin.Vol2.Ch10.SecC.C10KH

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig33Q
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig35B
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig33P
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -103,7 +104,7 @@ theorem exists_isSolomonPair_commute [Finite X] {t : X} {J : Subgroup X} {n : �
     rw [Nat.card_congr (subgroupOfEquivOfLe hSN).toEquiv]
     exact hScard
   have hx : IsPGroup 2 (zpowers (⟨y, hyN⟩ : ↥N)) :=
-    isPGroup_zpowers_of_mul_self (Subtype.ext hy2)
+    isPGroup_two_zpowers_of_mul_self (Subtype.ext hy2)
   obtain ⟨c, hc⟩ := exists_conj_mem_of_card_eq hH hx
   rw [mem_subgroupOf] at hc
   have hcS : (c : X) * y * (c : X)⁻¹ ∈ S := by simpa using hc
@@ -153,9 +154,9 @@ theorem balanceLemma_of_large (hbal : Sol78.BalanceTwoComponentInput)
       DaggerAt E a' b' := fun a' ha' ha'1 b' hb' hb'1 L hLC hLpc hLX =>
     S.dagger hbal (S.pumpOracle_of_large hbal hPump hN1 hn) ha' ha'1 hb' hb'1 hLC hLpc hLX
   have hEC : ∀ c ∈ E ⊔ zpowers y, E ≤ centralizer ({c} : Set X) := fun c hc x hx =>
-    mem_centralizer_singleton_iff.mpr (S.comm_of_mem (mem_sup_left hx) hc)
+    mem_centralizer_singleton_iff.mpr (S.comm_of_mem (Subgroup.mem_sup_left hx) hc)
   exact thetaFunctor_inf_le_of_dagger hbal hE (S.mul_self_of_mem ha) ha1
     (S.mul_self_of_mem hb) hb1 (S.comm_of_mem ha hb) (hEC a ha) (hEC b hb)
-    (hdag a ha ha1 b hb hb1) fun e he he1 => hdag a ha ha1 e (mem_sup_left he) he1
+    (hdag a ha ha1 b hb hb1) fun e he he1 => hdag a ha ha1 e (Subgroup.mem_sup_left he) he1
 
 end CFSG.ComponentClassification.SolMax

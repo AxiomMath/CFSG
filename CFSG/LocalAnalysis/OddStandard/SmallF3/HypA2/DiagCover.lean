@@ -11,21 +11,7 @@ open Subgroup CFSG.Blueprint CFSG.ComponentClassification
 section
 open scoped commutatorElement
 
-private lemma commutatorElement_mul_center_eq {G : Type*} [Group G] {p a q b : G}
-    (ha : a ∈ Subgroup.center G) (hb : b ∈ Subgroup.center G) :
-    ⁅p * a, q * b⁆ = ⁅p, q⁆ := by
-  rw [commutatorElement_mul_left_eq_conj_mul,
-    Commute.commutator_eq (Subgroup.mem_center_iff.mp ha (q * b)).symm,
-    commutatorElement_mul_right_eq_mul_conj,
-    Commute.commutator_eq (Subgroup.mem_center_iff.mp hb p)]
-  group
-
 end
-
-private theorem slTwoOver_of_mulEquiv {q : ℕ} {A B : Type} [Group A] [Group B]
-    (e : A ≃* B) (h : HarrisLit.IsSLTwoOver q A) : HarrisLit.IsSLTwoOver q B := by
-  obtain ⟨F, hF, hFt, hFq, ⟨eA⟩⟩ := h
-  exact ⟨F, hF, hFt, hFq, ⟨e.symm.trans eA⟩⟩
 
 theorem exists_sl2_cover (hGA : TBLit.GriessMultipliersOdd) {M G : Type} [Group M] [Group G]
     [Finite M] (φ : M →* G) (hker : φ.ker ≤ center M) (hZ : IsPGroup 2 ↥(center M))
@@ -61,7 +47,7 @@ theorem exists_sl2_cover (hGA : TBLit.GriessMultipliersOdd) {M G : Type} [Group 
       rw [MonoidHom.mem_ker, map_mul, map_inv, hqφ, inv_mul_cancel]
     have hxeq : x = p * (p⁻¹ * x) := by group
     have hyeq : y = q * (q⁻¹ * y) := by group
-    rw [hxeq, hyeq, commutatorElement_mul_center_eq (hker ha) (hker hb)]
+    rw [hxeq, hyeq, TauCeti.commutatorElement_mul_mul_of_mem_center (hker ha) (hker hb)]
     have hmem := Subgroup.commutator_mem_commutator hp hq'
     rwa [hPdef] at hmem
   have hPperf : Group.IsPerfect ↥P := Subgroup.isPerfect_iff.mpr hPcomm
@@ -95,7 +81,7 @@ theorem exists_sl2_cover (hGA : TBLit.GriessMultipliersOdd) {M G : Type} [Group 
     obtain ⟨p, hp, hpφ⟩ := Subgroup.mem_map.mp hn
     exact ⟨⟨p, hp⟩, Subtype.ext hpφ⟩
   have hSLquot : HarrisLit.IsSLTwoOver q₀ (↥P ⧸ ρ.ker) :=
-    slTwoOver_of_mulEquiv (QuotientGroup.quotientKerEquivOfSurjective ρ hρsurj).symm hSL
+    isSLTwoOver_of_iso (QuotientGroup.quotientKerEquivOfSurjective ρ hρsurj).symm hSL
   obtain ⟨hPsl, hρkerbot⟩ :=
     isSLTwoOver_of_perfect_central_extension (E := ↥P) (A := ρ.ker) hGA hq h5 hPperf
       hρker_center hρker2 hSLquot

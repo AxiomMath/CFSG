@@ -11,17 +11,12 @@ open CFSG.Open
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem pRank_le_of_le {p : ℕ} (hp : p.Prime) {H K : Subgroup G} (h : H ≤ K) :
-    CFSG.Open.pRank p H ≤ CFSG.Open.pRank p K := by
-  obtain ⟨E, hE, hEA, hcard⟩ := CFSG.SectionRank.exists_pRank hp.one_lt H
-  exact CFSG.SectionRank.le_pRank hp.one_lt (hE.trans h) hEA hcard
-
 theorem pRank_sylow {p : ℕ} (hp : p.Prime) {P M : Subgroup G}
     (hP : CFSG.ABGLocalTools.IsSylowOf p P M) : CFSG.Open.pRank p P = CFSG.Open.pRank p M := by
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨Q, hQ⟩ := hP
   refine le_antisymm ?_ ?_
-  · refine pRank_le_of_le hp ?_
+  · refine GLTheoremA.S9.pRank_mono hp ?_
     rw [← hQ]; exact Subgroup.map_subtype_le _
   · obtain ⟨E, hEM, hEA, hcard⟩ := CFSG.SectionRank.exists_pRank hp.one_lt M
     have hpE : IsPGroup p (E.subgroupOf M) := by

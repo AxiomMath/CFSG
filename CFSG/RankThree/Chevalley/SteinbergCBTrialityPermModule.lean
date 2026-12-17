@@ -36,7 +36,7 @@ theorem permModuleMap_mul {π' : Equiv.Perm (Fin τ.rank)}
     (hπ' : ∀ i j, τ.cartan (π' i) (π' j) = τ.cartan i j)
     (hππ' : ∀ i j, τ.cartan ((π * π') i) ((π * π') j) = τ.cartan i j) :
     permModuleMap hπ K * permModuleMap hπ' K = permModuleMap hππ' K := by
-  refine Units.ext (rootModule_end_ext (fun j => ?_) fun α _ => ?_)
+  refine Units.ext (Blueprint.Chevalley.end_ext (fun j => ?_) fun α _ => ?_)
   · rw [Units.val_mul, mul_apply_eq_comp, permModuleMap_hVec, permModuleMap_hVec,
       permModuleMap_hVec, Equiv.Perm.mul_apply]
   · rw [Units.val_mul, mul_apply_eq_comp, permModuleMap_apply_rootVec,
@@ -46,7 +46,7 @@ theorem permModuleMap_mul {π' : Equiv.Perm (Fin τ.rank)}
 theorem permModuleMap_one (h1 : ∀ i j, τ.cartan ((1 : Equiv.Perm (Fin τ.rank)) i)
     ((1 : Equiv.Perm (Fin τ.rank)) j) = τ.cartan i j) :
     permModuleMap h1 K = 1 := by
-  refine Units.ext (rootModule_end_ext (fun j => ?_) fun α _ => ?_)
+  refine Units.ext (Blueprint.Chevalley.end_ext (fun j => ?_) fun α _ => ?_)
   · rw [permModuleMap_hVec]
     rfl
   · rw [permModuleMap_apply_rootVec]
@@ -65,7 +65,7 @@ theorem diagramMap_eq_permModuleMap (t : TwistTag) :
 theorem permModuleMap_mul_xCoeff (i : Fin τ.rank) (k : ℕ) :
     (permModuleMap hπ K : Module.End K (RootModule τ K)) * xCoeff τ K i k =
       xCoeff τ K (π i) k * (permModuleMap hπ K : Module.End K (RootModule τ K)) := by
-  refine rootModule_end_ext (fun j => ?_) (fun α hα => ?_)
+  refine Blueprint.Chevalley.end_ext (fun j => ?_) (fun α hα => ?_)
   · simp only [mul_apply_eq_comp, permModuleMap_hVec, xCoeff_hVec, hπ]
     split_ifs <;> simp [permModuleMap_hVec, permModuleMap_apply_rootVec, permLattice_single]
   · simp only [mul_apply_eq_comp, permModuleMap_apply_rootVec]
@@ -81,10 +81,10 @@ theorem permModuleMap_mul_xCoeff (i : Fin τ.rank) (k : ℕ) :
     have hα' := hα.permLattice hπ
     have h₁' : permLattice π α ≠ Pi.single (π i) 1 := by
       rw [← permLattice_single]
-      exact (permLattice_injective _).ne h₁
+      exact (ToralSign.permLattice_injective _).ne h₁
     have h₂' : permLattice π α ≠ -Pi.single (π i) 1 := by
       rw [← permLattice_neg_single]
-      exact (permLattice_injective _).ne h₂
+      exact (ToralSign.permLattice_injective _).ne h₂
     rw [xCoeff_rootVec_of_ne i k hα h₁ h₂, xCoeff_rootVec_of_ne (π i) k hα' h₁' h₂',
       map_smul, permModuleMap_apply_rootVec, permLattice_add_smul_single,
       stringDown_permLattice hπ]
@@ -92,7 +92,7 @@ theorem permModuleMap_mul_xCoeff (i : Fin τ.rank) (k : ℕ) :
 theorem permModuleMap_mul_yCoeff (i : Fin τ.rank) (k : ℕ) :
     (permModuleMap hπ K : Module.End K (RootModule τ K)) * yCoeff τ K i k =
       yCoeff τ K (π i) k * (permModuleMap hπ K : Module.End K (RootModule τ K)) := by
-  refine rootModule_end_ext (fun j => ?_) (fun α hα => ?_)
+  refine Blueprint.Chevalley.end_ext (fun j => ?_) (fun α hα => ?_)
   · simp only [mul_apply_eq_comp, permModuleMap_hVec, yCoeff_hVec, hπ]
     split_ifs <;> simp [permModuleMap_hVec, permModuleMap_apply_rootVec, permLattice_neg_single]
   · simp only [mul_apply_eq_comp, permModuleMap_apply_rootVec]
@@ -108,10 +108,10 @@ theorem permModuleMap_mul_yCoeff (i : Fin τ.rank) (k : ℕ) :
     have hα' := hα.permLattice hπ
     have h₁' : permLattice π α ≠ Pi.single (π i) 1 := by
       rw [← permLattice_single]
-      exact (permLattice_injective _).ne h₁
+      exact (ToralSign.permLattice_injective _).ne h₁
     have h₂' : permLattice π α ≠ -Pi.single (π i) 1 := by
       rw [← permLattice_neg_single]
-      exact (permLattice_injective _).ne h₂
+      exact (ToralSign.permLattice_injective _).ne h₂
     rw [yCoeff_rootVec_of_ne i k hα h₁ h₂, yCoeff_rootVec_of_ne (π i) k hα' h₁' h₂',
       map_smul, permModuleMap_apply_rootVec, permLattice_sub_smul_single,
       stringUp_permLattice hπ]
@@ -206,7 +206,7 @@ theorem map_conj_permModuleMap_rootSubgroup {α : Fin τ.rank → ℤ} (hα : Is
     group
   rw [← map_conj_prod_weylElt_rootSubgroup K ω (isRoot_single τ j), Subgroup.map_map, hcomp,
     ← Subgroup.map_map, map_conj_permModuleMap_rootSubgroup_single, hn,
-    map_conj_prod_weylElt_rootSubgroup K _ (isRoot_single τ (π j)), wordProd_smul, wordProd_smul,
+    map_conj_prod_weylElt_rootSubgroup K _ (isRoot_single τ (π j)), HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul', HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul',
     ← permLattice_single, foldr_reflect_map_permLattice hπ]
 
 theorem map_conj_permModuleMap_rootSpan {S : Set (Fin τ.rank → ℤ)} (hS : ∀ α ∈ S, IsRoot τ α) :
@@ -221,11 +221,11 @@ theorem image_permLattice_eq {p : ℤ → Prop} :
   ext β
   constructor
   · rintro ⟨α, ⟨hα, hp⟩, rfl⟩
-    exact ⟨hα.permLattice hπ, by rwa [height_permLattice]⟩
+    exact ⟨hα.permLattice hπ, by rwa [ToralSign.height_permLattice]⟩
   · rintro ⟨hβ, hp⟩
     refine ⟨permLattice π.symm β, ⟨hβ.permLattice (cartan_perm_symm hπ), ?_⟩,
       permLattice_permLattice_symm π β⟩
-    rwa [height_permLattice]
+    rwa [ToralSign.height_permLattice]
 
 theorem map_conj_permModuleMap_posUnipotent :
     (posUnipotent τ K).map (MulAut.conj (permModuleMap hπ K)).toMonoidHom = posUnipotent τ K := by

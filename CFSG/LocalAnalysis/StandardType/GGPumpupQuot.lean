@@ -15,6 +15,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.BlockOvergroupDichotomy
 public import CFSG.LocalAnalysis.ComponentInitial.GeneralizedFittingProduct
 public import CFSG.LocalAnalysis.ComponentInitial.PerfectOuterInjection
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -25,52 +26,26 @@ open scoped Pointwise
 
 variable {H : Type*} [Group H]
 
-theorem map_conjugate {H' : Type*} [Group H'] (f : H →* H') (A : Subgroup H) (g : H) :
-    (conjugate A g).map f = conjugate (A.map f) (f g) := by
-  ext y
-  simp only [conjugate, mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  constructor
-  · rintro ⟨_, ⟨a, ha, rfl⟩, rfl⟩
-    exact ⟨f a, ⟨a, ha, rfl⟩, by simp only [map_mul, map_inv, inv_inv]⟩
-  · rintro ⟨_, ⟨a, ha, rfl⟩, rfl⟩
-    exact ⟨g⁻¹ * a * g⁻¹⁻¹, ⟨a, ha, rfl⟩, by simp only [map_mul, map_inv, inv_inv]⟩
-
 theorem conjugate_le_conjugate_iff {A B : Subgroup H} (g : H) :
     conjugate A g ≤ conjugate B g ↔ A ≤ B :=
   map_le_map_iff_of_injective (MulAut.conj g⁻¹).injective
-
-theorem conjugate_eq_of_mem_normalizer {K : Subgroup H} {g : H}
-    (hg : g ∈ normalizer (K : Set H)) : conjugate K g = K := by
-  ext y
-  rw [UnbalancedLayer.mem_conjugate_iff]
-  exact ((mem_normalizer_iff.mp hg) y).symm
-
-theorem mem_normalizer_of_conjugate_eq {K : Subgroup H} {g : H} (h : conjugate K g = K) :
-    g ∈ normalizer (K : Set H) := by
-  rw [mem_normalizer_iff]
-  intro y
-  rw [← UnbalancedLayer.mem_conjugate_iff, h]
 
 theorem conjugate_eq_of_le_of_le {K : Subgroup H} {g : H} (h1 : conjugate K g ≤ K)
     (h2 : conjugate K g⁻¹ ≤ K) : conjugate K g = K := by
   refine le_antisymm h1 ?_
   have h3 := (conjugate_le_conjugate_iff (A := conjugate K g⁻¹) (B := K) g).mpr h2
-  rwa [UnbalancedLayer.conjugate_conjugate, inv_mul_cancel, UnbalancedLayer.conjugate_one] at h3
-
-theorem conjugate_iSup {ι : Sort*} (S : ι → Subgroup H) (g : H) :
-    conjugate (⨆ i, S i) g = ⨆ i, conjugate (S i) g :=
-  Subgroup.map_iSup _ _
+  rwa [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, inv_mul_cancel, LiteratureLocal.conjugate_one'] at h3
 
 theorem conjugate_pow_eq {K : Subgroup H} {x : H} (h : conjugate K x = K) (n : ℕ) :
     conjugate K (x ^ n) = K := by
   induction n with
-  | zero => rw [pow_zero, UnbalancedLayer.conjugate_one]
+  | zero => rw [pow_zero, LiteratureLocal.conjugate_one']
   | succ n ih =>
-    rw [pow_succ, ← UnbalancedLayer.conjugate_conjugate, ih, h]
+    rw [pow_succ, ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, ih, h]
 
 theorem conjugate_eq_of_le_centralizer {T : Subgroup H} {x : H}
     (hT : T ≤ centralizer ({x} : Set H)) : conjugate T x = T := by
-  refine conjugate_eq_of_mem_normalizer (centralizer_le_normalizer _ ?_)
+  refine UnbalancedLayer.conjugate_eq_of_mem_normalizer (centralizer_le_normalizer _ ?_)
   rw [mem_centralizer_iff]
   intro t ht
   exact mem_centralizer_singleton_iff.mp (hT ht)
@@ -85,7 +60,7 @@ theorem conjugate_le_orbitJoinLT (A : Subgroup H) (x : H) {n i : ℕ} (hi : i < 
 theorem le_orbitJoinLT (A : Subgroup H) (x : H) {n : ℕ} (hn : 0 < n) :
     A ≤ orbitJoinLT A x n := by
   have h := conjugate_le_orbitJoinLT A x hn
-  rwa [pow_zero, UnbalancedLayer.conjugate_one] at h
+  rwa [pow_zero, LiteratureLocal.conjugate_one'] at h
 
 theorem orbitJoinLT_le {A K : Subgroup H} {x : H} {n : ℕ}
     (h : ∀ i, i < n → conjugate A (x ^ i) ≤ K) : orbitJoinLT A x n ≤ K :=
@@ -94,23 +69,23 @@ theorem orbitJoinLT_le {A K : Subgroup H} {x : H} {n : ℕ}
 theorem orbitJoinLT_eq_self {A : Subgroup H} {x : H} (hx : x ∈ normalizer (A : Set H))
     {n : ℕ} (hn : 0 < n) : orbitJoinLT A x n = A :=
   le_antisymm (orbitJoinLT_le fun i _ =>
-      (conjugate_eq_of_mem_normalizer (pow_mem hx i)).le)
+      (UnbalancedLayer.conjugate_eq_of_mem_normalizer (pow_mem hx i)).le)
     (le_orbitJoinLT A x hn)
 
 theorem map_orbitJoinLT {H' : Type*} [Group H'] (f : H →* H') (A : Subgroup H) (x : H)
     (n : ℕ) : (orbitJoinLT A x n).map f = orbitJoinLT (A.map f) (f x) n := by
-  simp only [orbitJoinLT, Subgroup.map_iSup, map_conjugate, map_pow]
+  simp only [orbitJoinLT, Subgroup.map_iSup, Quasithin.H13.NQRigid.map_conjugate_hom, map_pow]
 
 theorem mem_normalizer_orbitJoinLT {A : Subgroup H} {x g : H} {n : ℕ}
     (hg : ∀ i, i < n → g ∈ normalizer (conjugate A (x ^ i) : Set H)) :
     g ∈ normalizer (orbitJoinLT A x n : Set H) := by
-  refine mem_normalizer_of_conjugate_eq ?_
+  refine LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq ?_
   unfold conjugate
   rw [orbitJoinLT, Subgroup.map_iSup]
   refine iSup_congr fun i => ?_
   rw [Subgroup.map_iSup]
   refine iSup_congr fun hi => ?_
-  exact conjugate_eq_of_mem_normalizer (hg i hi)
+  exact UnbalancedLayer.conjugate_eq_of_mem_normalizer (hg i hi)
 
 @[expose] def closureIn (N T : Subgroup H) : Subgroup H :=
   ⨆ (g : H) (_ : g ∈ N), conjugate T g
@@ -121,7 +96,7 @@ theorem conjugate_le_closureIn (N T : Subgroup H) {g : H} (hg : g ∈ N) :
 
 theorem le_closureIn (N T : Subgroup H) : T ≤ closureIn N T := by
   have h := conjugate_le_closureIn N T (one_mem N)
-  rwa [UnbalancedLayer.conjugate_one] at h
+  rwa [LiteratureLocal.conjugate_one'] at h
 
 theorem closureIn_le {N T K : Subgroup H} (h : ∀ g ∈ N, conjugate T g ≤ K) :
     closureIn N T ≤ K :=
@@ -130,17 +105,17 @@ theorem closureIn_le {N T K : Subgroup H} (h : ∀ g ∈ N, conjugate T g ≤ K)
 theorem closureIn_le_self {N T : Subgroup H} (hTN : T ≤ N) : closureIn N T ≤ N :=
   closureIn_le fun g hg =>
     ((conjugate_le_conjugate_iff g).mpr hTN).trans
-      (conjugate_eq_of_mem_normalizer (le_normalizer hg)).le
+      (UnbalancedLayer.conjugate_eq_of_mem_normalizer (le_normalizer hg)).le
 
 theorem conjugate_closureIn_le {N T : Subgroup H} {g : H}
     (h : ∀ a ∈ N, ∃ b ∈ N, conjugate T (a * g) = conjugate T b) :
     conjugate (closureIn N T) g ≤ closureIn N T := by
-  rw [closureIn, conjugate_iSup]
+  rw [closureIn, QuasithinUnique.I32.conjugate_iSup]
   refine iSup_le fun a => ?_
-  rw [conjugate_iSup]
+  rw [QuasithinUnique.I32.conjugate_iSup]
   refine iSup_le fun ha => ?_
   obtain ⟨b, hb, hab⟩ := h a ha
-  rw [UnbalancedLayer.conjugate_conjugate, hab]
+  rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hab]
   exact conjugate_le_closureIn N T hb
 
 theorem conjugate_closureIn_eq_of_mem {N T : Subgroup H} {g : H} (hg : g ∈ N) :
@@ -154,7 +129,7 @@ theorem conjugate_closureIn_le_of_mem_normalizer {N T : Subgroup H} {g : H}
   refine conjugate_closureIn_le fun a ha => ⟨g⁻¹ * a * g, ?_, ?_⟩
   · have h := (mem_normalizer_iff.mp (inv_mem hgN) a).mp ha
     rwa [inv_inv] at h
-  · rw [show a * g = g * (g⁻¹ * a * g) by group, ← UnbalancedLayer.conjugate_conjugate, hgT]
+  · rw [show a * g = g * (g⁻¹ * a * g) by group, ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hgT]
 
 theorem conjugate_closureIn_eq_of_mem_normalizer {N T : Subgroup H} {g : H}
     (hgN : g ∈ normalizer (N : Set H)) (hgT : conjugate T g = T) :
@@ -162,26 +137,15 @@ theorem conjugate_closureIn_eq_of_mem_normalizer {N T : Subgroup H} {g : H}
   refine conjugate_eq_of_le_of_le (conjugate_closureIn_le_of_mem_normalizer hgN hgT)
     (conjugate_closureIn_le_of_mem_normalizer (inv_mem hgN) ?_)
   have h := congrArg (fun K => conjugate K g⁻¹) hgT
-  simp only [UnbalancedLayer.conjugate_conjugate, mul_inv_cancel,
-    UnbalancedLayer.conjugate_one] at h
+  simp only [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel,
+    LiteratureLocal.conjugate_one'] at h
   exact h.symm
 
 theorem closureIn_subgroupOf_normal {N T : Subgroup H} (hTN : T ≤ N) :
     ((closureIn N T).subgroupOf N).Normal := by
   rw [normal_subgroupOf_iff_le_normalizer (closureIn_le_self hTN)]
   intro g hg
-  exact mem_normalizer_of_conjugate_eq (conjugate_closureIn_eq_of_mem hg)
-
-theorem exists_mul_pow_eq {N : Subgroup H} {n m : H} (hn : n ∈ N)
-    (hm : m ∈ normalizer (N : Set H)) (j : ℕ) : ∃ n' ∈ N, (n * m) ^ j = n' * m ^ j := by
-  induction j with
-  | zero => exact ⟨1, one_mem N, by rw [pow_zero, pow_zero, one_mul]⟩
-  | succ j ih =>
-    obtain ⟨n', hn', h⟩ := ih
-    refine ⟨n' * (m ^ j * n * (m ^ j)⁻¹), mul_mem hn' ?_, ?_⟩
-    · exact (mem_normalizer_iff.mp (pow_mem hm j) n).mp hn
-    · rw [pow_succ, h, pow_succ]
-      group
+  exact LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq (conjugate_closureIn_eq_of_mem hg)
 
 theorem mem_of_mem_sup_of_coprime [Finite H] {p : ℕ} {N M : Subgroup H}
     (hM : p.Coprime (Nat.card M)) (hMN : M ≤ normalizer (N : Set H)) {t : H} (ht : t ∈ N ⊔ M)
@@ -190,7 +154,7 @@ theorem mem_of_mem_sup_of_coprime [Finite H] {p : ℕ} {N M : Subgroup H}
     rw [← coe_mul_of_right_le_normalizer_left N M hMN]
     exact ht
   obtain ⟨n, hn, m, hm, rfl⟩ := ht'
-  obtain ⟨n', hn', h⟩ := exists_mul_pow_eq hn (hMN hm) (p ^ k)
+  obtain ⟨n', hn', h⟩ := mul_pow_mem_of_normalizes hn (hMN hm) (p ^ k)
   rw [htk] at h
   have hmk : m ^ p ^ k ∈ N := by
     rw [eq_inv_of_mul_eq_one_right h.symm]
@@ -236,11 +200,6 @@ theorem map_pPrimeCore_le {A : Subgroup H} (hA : IsPComponent p A) :
   rw [CatalogueBHeldSmallCore.primeCore_subnormal_intersection p A hA.choose_spec.2.1,
     subgroupOf_map_subtype]
   exact inf_le_left
-
-theorem pPrimeCore_le_normalizer {A : Subgroup H} (hA : IsPComponent p A) :
-    pPrimeCore p H ≤ normalizer (A : Set H) :=
-  ((contains_or_normalizes_core p A (pPrimeCore p H) hA
-    (Normal.isSubnormal inferInstance)).resolve_left (not_le_pPrimeCore hA)).1
 
 theorem pLayer_le_normalizer {A : Subgroup H} (hA : IsPComponent p A) :
     pLayer H p ≤ normalizer (A : Set H) := by
@@ -291,13 +250,13 @@ theorem exists_pComponent_closureIn_eq {x : H} (hx : x ^ p = 1) {T : Subgroup H}
     primeResidual_eq_top_of_equiv p (subgroupOfEquivOfLe hTC)
       (primeResidual_eq_top_of_pComponent p _ hT)
   have hONKA : O ≤ normalizer (orbitJoinLT A x p : Set H) := fun o ho =>
-    mem_normalizer_orbitJoinLT fun i _ => pPrimeCore_le_normalizer (hAi i) ho
+    mem_normalizer_orbitJoinLT fun i _ => UnbalancedLayer.pPrimeCore_le_normalizer (hAi i) ho
   have hTKA : T ≤ orbitJoinLT A x p :=
     le_of_le_sup_of_coprime hTres pPrimeCore_coprime_card hONKA hTKAO
   have hEKA : E ≤ normalizer (orbitJoinLT A x p : Set H) := fun g hg =>
     mem_normalizer_orbitJoinLT fun i _ => pLayer_le_normalizer (hAi i) hg
   have hKKA : closureIn E T ≤ orbitJoinLT A x p := closureIn_le fun g hg =>
-    ((conjugate_le_conjugate_iff g).mpr hTKA).trans (conjugate_eq_of_mem_normalizer (hEKA hg)).le
+    ((conjugate_le_conjugate_iff g).mpr hTKA).trans (UnbalancedLayer.conjugate_eq_of_mem_normalizer (hEKA hg)).le
   have hEn : E.Normal := by
     have : E.Characteristic := pLayer_characteristic
     infer_instance

@@ -63,30 +63,6 @@ theorem realizesVia_transport {V V' : Type*} [CommGroup V] [CommGroup V'] {D : F
     rw [h2, hβ₁]
     exact key
 
-theorem realizesVia_injective_of_faithful {V : Type*} [CommGroup V] {D : FFModel}
-    (hD : D.Faithful) {H : Subgroup (MulAut V)} {U Z : Subgroup V} {π : D.Gam →* ↥H}
-    (h : D.RealizesVia H U Z π) : Function.Injective π := by
-  rw [injective_iff_map_eq_one]
-  intro γ hγ
-  obtain ⟨_, _, _, hUinv, _, hsec, _, β, hβs, _, hβe⟩ := h
-  apply hD
-  intro m hm
-  obtain ⟨u, hu⟩ := hβs (QuotientGroup.mk ⟨m, hm⟩)
-  have hact : D.act γ m ∈ D.sec := hsec γ m hm
-  have hu' : ((π γ : ↥H) : MulAut V) (u : V) ∈ U := hUinv (π γ) u u.2
-  have h1 := hβe γ u ⟨m, hm⟩ hu' hact hu
-  have h2 : (⟨((π γ : ↥H) : MulAut V) (u : V), hu'⟩ : ↥U) = u := by
-    apply Subtype.ext
-    have h3 : ((π γ : ↥H) : MulAut V) = 1 := by rw [hγ]; rfl
-    show ((π γ : ↥H) : MulAut V) (u : V) = (u : V)
-    rw [h3]
-    rfl
-  rw [h2, hu] at h1
-  have h3 := QuotientGroup.eq.mp h1
-  have h4 : m⁻¹ * D.act γ m ∈ D.ker := h3
-  rw [mul_comm]
-  exact h4
-
 theorem map_sup_inf_of_isSumMod {W Y : Type*} [Group W] [Group Y] (θ : W →* Y)
     {A B C Tot : Subgroup W} (hker : ∀ w, θ w = 1 ↔ w ∈ C) (h1 : Tot = A ⊔ B ⊔ C)
     (h2 : (A ⊔ C) ⊓ (B ⊔ C) ≤ C) :
@@ -265,7 +241,7 @@ theorem conjAct_hat_eq_tauHat (h : HypF918 T V L V₁ Vp H K) (hIU : I ≤ conjC
   have hxu := (hAV hxA (u : ↥(tildeOf V₁ (conjClosure I H)))).mpr u.2
   rw [tauHat_thetaV h hIU hAV _ u hxu]
   apply Subtype.ext
-  rw [conjAct_apply_coe', thetaV_coe, thetaV_coe]
+  rw [AutOn.coe_conjAct_apply, thetaV_coe, thetaV_coe]
   exact (thetaMap_actH h hIU (h.K₀_le_H hy) u).symm
 
 theorem modelOnU_of_realizes (h : HypF918 T V L V₁ Vp H K) (hIU : I ≤ conjClosure Vp H)
@@ -294,13 +270,13 @@ theorem modelOnU_of_realizes (h : HypF918 T V L V₁ Vp H K) (hIU : I ≤ conjCl
     have hxe : x = ⟨actH h.H_le_normalizer_V₁ (le_normalizer_conjClosure I H)
         ⟨y, h.K₀_le_H hyK⟩, hxA⟩ := Subtype.ext hyx.symm
     rw [hxe, ← conjAct_hat_eq_tauHat h hIU hKI hAV hyK hxA]
-    exact mem_autOn_iff.mpr ⟨_, kbarOf_mem_hat h hyK, rfl⟩
+    exact AutOn.mem_autOn_iff.mpr ⟨_, kbarOf_mem_hat h hyK, rfl⟩
   let τ : ↥(autIH V₁ I H (conjClosure K T)) →*
       ↥(autOn (hat' V₁ Vp H K T (conjClosure K T)) (hat' V₁ Vp H K T I)) :=
     (tauHat h hIU hAV).codRestrict _ hτmem
   have hτs : Function.Surjective τ := by
     rintro ⟨a, ha⟩
-    obtain ⟨n, hnY, rfl⟩ := mem_autOn_iff.mp ha
+    obtain ⟨n, hnY, rfl⟩ := AutOn.mem_autOn_iff.mp ha
     obtain ⟨k, hk, hnk⟩ := (mem_hat_conjClosure_iff h).mp hnY
     have hxA : actH h.H_le_normalizer_V₁ (le_normalizer_conjClosure I H) ⟨k, h.K₀_le_H hk⟩ ∈
         autIH V₁ I H (conjClosure K T) := by

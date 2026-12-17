@@ -53,12 +53,8 @@ theorem levHom_injective : Function.Injective levHom := by
     simp
   · simp [hij]
 
-theorem card_GL_two_F4 : Nat.card (GL (Fin 2) F4) = 180 := by
-  rw [Matrix.card_GL_field, F4.card]
-  decide
-
 theorem card_levHom_range : Nat.card levHom.range = 180 := by
-  rw [← card_GL_two_F4]
+  rw [← Quasithin.H13.card_GL_F4]
   exact Nat.card_congr (MonoidHom.ofInjective levHom_injective).toEquiv.symm
 
 theorem mat_levSU (A : Matrix (Fin 2) (Fin 2) F4) (hA : IsUnit A.det) (i j : Fin 5) :

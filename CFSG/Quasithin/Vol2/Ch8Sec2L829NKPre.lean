@@ -8,6 +8,7 @@ public import CFSG.Quasithin.Vol2.Ch8Sec2L829Coc
 public import CFSG.Quasithin.Vol2.Ch8Sec2L829LN0
 public import CFSG.Quasithin.Vol2.Ch8Sec2L829LNx
 public import CFSG.Quasithin.Vol2.Ch8Sec2L829S9Main2
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -16,52 +17,6 @@ namespace CFSG.Quasithin.H13.L829NK
 open CFSG.Open CFSG.Quasithin CFSG.Quasithin.E3 CFSG.Quasithin.H CFSG.Quasithin.ASInputs
   CFSG.Quasithin.H13 CFSG.QuasithinUnique CFSG.Quasithin.H13.L829N
 open scoped commutatorElement
-
-private theorem nk_le_normalizer_of_commutator_le_asf {G : Type} [Group G] {V Lu : Subgroup G}
-    (h : ⁅V, Lu⁆ ≤ V) : Lu ≤ Subgroup.normalizer (V : Set G) := by
-  have key : ∀ l ∈ Lu, ∀ x ∈ V, l * x * l⁻¹ ∈ V := by
-    intro l hl x hx
-    have h1 : ⁅x, l⁆ ∈ V := h (Subgroup.commutator_mem_commutator hx hl)
-    have h2 : l * x * l⁻¹ = (⁅x, l⁆)⁻¹ * x := by
-      simp only [commutatorElement_def]
-      group
-    rw [h2]
-    exact V.mul_mem (V.inv_mem h1) hx
-  intro l hl
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => key l hl x hx, fun hx => ?_⟩
-  have := key l⁻¹ (Lu.inv_mem hl) _ hx
-  rwa [show l⁻¹ * (l * x * l⁻¹) * l⁻¹⁻¹ = x by group] at this
-
-private theorem nk_le_normalizer_commutator_asf {G : Type} [Group G] {Λ A B : Subgroup G}
-    (hA : Λ ≤ Subgroup.normalizer (A : Set G)) (hB : Λ ≤ Subgroup.normalizer (B : Set G)) :
-    Λ ≤ Subgroup.normalizer (⁅A, B⁆ : Subgroup G) := by
-  have key : ∀ y ∈ Λ, ∀ g ∈ (⁅A, B⁆ : Subgroup G), y * g * y⁻¹ ∈ (⁅A, B⁆ : Subgroup G) := by
-    intro y hy
-    have hle : (⁅A, B⁆ : Subgroup G) ≤
-        (⁅A, B⁆ : Subgroup G).comap (MulAut.conj y).toMonoidHom := by
-      rw [Subgroup.commutator_le]
-      intro a ha b hb
-      rw [Subgroup.mem_comap]
-      show y * ⁅a, b⁆ * y⁻¹ ∈ (⁅A, B⁆ : Subgroup G)
-      have e : y * ⁅a, b⁆ * y⁻¹ = ⁅y * a * y⁻¹, y * b * y⁻¹⁆ := by
-        simp only [commutatorElement_def]
-        group
-      rw [e]
-      exact Subgroup.commutator_mem_commutator
-        ((Subgroup.mem_normalizer_iff.mp (hA hy) a).mp ha)
-        ((Subgroup.mem_normalizer_iff.mp (hB hy) b).mp hb)
-    exact fun g hg => hle hg
-  intro y hy
-  rw [Subgroup.mem_normalizer_iff]
-  intro g
-  constructor
-  · exact fun hg => key y hy g hg
-  · intro hg
-    have e : y⁻¹ * (y * g * y⁻¹) * y⁻¹⁻¹ = g := by group
-    have := key y⁻¹ (Λ.inv_mem hy) _ hg
-    rwa [e] at this
 
 private theorem nk_conjClosure_normalized_asf {G : Type} [Group G] {V H : Subgroup G} :
     H ≤ Subgroup.normalizer (conjClosure V H : Set G) := by
@@ -103,7 +58,7 @@ theorem nk_prelude (hmod : StmtFSUModule) (hD4 : StmtD4L3M22) (hS3 : Step828Thre
   have hC5 := h825 G T L I hyp h731 h821 hc hrow H h k hH hh hC
   have hC8 := h828 G T L I hyp h731 h821 hc hrow H h k hH hh hC
   have hT : QuasithinUnique.IsSylowTwoOf T H :=
-    isSylowTwoOf_of_quasithinIsSylowTwo hyp.fsu.sylow hH.1.1
+    isSylowTwoOf_of_isSylowTwo hyp.fsu.sylow hH.1.1
   have hTH : T ≤ H := hT.1
   have hT2 : IsPGroup 2 T := hyp.fsu.sylow.1
   have hHIT : H = ch82I (fsuV T I) h ⊔ T := H_eq_ch82I_sup_T_829 hmod hyp hH hC
@@ -133,7 +88,7 @@ theorem nk_prelude (hmod : StmtFSUModule) (hD4 : StmtD4L3M22) (hS3 : Step828Thre
     rw [hU] at hrkU
     have : rk ↥(⊥ : Subgroup G) = 0 := by simp [rk, Nat.padicValNat_def]
     omega
-  have hVp2 : IsPGroup 2 ↥(fsuV T I) := B2F.isPGroup_of_isElemAbelian hV
+  have hVp2 : IsPGroup 2 ↥(fsuV T I) := G92.isPGroup_two_of_elem hV
   have hUV : ch82U (fsuV T I) h ≤ fsuV T I := inf_le_left
   have hVI : fsuV T I ≤ ch82I (fsuV T I) h := le_sup_left
   have hUΛ : ch82U (fsuV T I) h ≤ ch82LU L (ch82U (fsuV T I) h) ⊔ H :=
@@ -143,7 +98,7 @@ theorem nk_prelude (hmod : StmtFSUModule) (hD4 : StmtD4L3M22) (hS3 : Step828Thre
   have hchar : QuasithinUnique.CharTwo (ch82LU L (ch82U (fsuV T I) h) ⊔ H) :=
     charTwo_of_inH' hyp.fsu.qtke hyp.fsu.sylow ⟨hTΛ, fun hb => hUne (le_bot_iff.mp (hb ▸ hUle))⟩
   have hTsylΛ : QuasithinUnique.IsSylowTwoOf T (ch82LU L (ch82U (fsuV T I) h) ⊔ H) :=
-    isSylowTwoOf_of_quasithinIsSylowTwo hyp.fsu.sylow hTΛ
+    isSylowTwoOf_of_isSylowTwo hyp.fsu.sylow hTΛ
   have hR₀T : pCoreOf 2 (ch82LU L (ch82U (fsuV T I) h) ⊔ H) ≤ T :=
     CFSG.Quasithin.RonanD33.pCoreOf_le_of_sylow hTΛ hT2 hTsylΛ.2.2
   have hIcc : ch82I (fsuV T I) h ≤ conjClosure (fsuV T I) H := by
@@ -158,7 +113,7 @@ theorem nk_prelude (hmod : StmtFSUModule) (hD4 : StmtD4L3M22) (hS3 : Step828Thre
       _ ≤ conjClosure (fsuV T I) H ⊔ T := sup_le_sup_right hIcc T
   have hBV : ch82B (fsuV T I) h ≤ fsuV T I := inf_le_left
   have hLuV : ch82LU L (ch82U (fsuV T I) h) ≤ Subgroup.normalizer (fsuV T I : Set G) :=
-    nk_le_normalizer_of_commutator_le_asf (hVLuB.trans hBV)
+    le_normalizer_of_commutator_le_self (hVLuB.trans hBV)
   have hLuB : ch82LU L (ch82U (fsuV T I) h) ≤ Subgroup.normalizer (ch82B (fsuV T I) h : Set G) :=
     (le_inf hLuV hLuPI).trans Subgroup.inf_normalizer_le_normalizer_inf
   have hBLu : ⁅ch82B (fsuV T I) h, ch82LU L (ch82U (fsuV T I) h)⁆ ≤ ch82B (fsuV T I) h := by
@@ -174,7 +129,7 @@ theorem nk_prelude (hmod : StmtFSUModule) (hD4 : StmtD4L3M22) (hS3 : Step828Thre
   have hLuB₁ : ch82LU L (ch82U (fsuV T I) h) ≤ Subgroup.normalizer
       ((⁅ch82B (fsuV T I) h, ch82LU L (ch82U (fsuV T I) h)⁆ ⊔ ch82U (fsuV T I) h : Subgroup G) :
         Set G) :=
-    (le_inf (nk_le_normalizer_commutator_asf hLuB Subgroup.le_normalizer) hLuU).trans
+    (le_inf (le_normalizer_commutator_of hLuB Subgroup.le_normalizer) hLuU).trans
       (Subgroup.inf_normalizer_le_normalizer_sup _ _)
   have hB₁B : ⁅ch82B (fsuV T I) h, ch82LU L (ch82U (fsuV T I) h)⁆ ⊔ ch82U (fsuV T I) h ≤
       ch82B (fsuV T I) h := sup_le hBLu hUB
@@ -210,7 +165,7 @@ theorem nk_prelude (hmod : StmtFSUModule) (hD4 : StmtD4L3M22) (hS3 : Step828Thre
     have : Group.IsNilpotent ↥K := hp.isNilpotent
     exact not_isSolvable_of_mem_cComp hKc inferInstance
   have hKO : K ≤ oTwoUpper H := by
-    have h1 := CFSG.Quasithin.S153E58.oTwoUpper_eq_of_perfect hKperf
+    have h1 := oTwoUpper_eq_of_perfect_F9 hKperf
     calc K = oTwoUpper K := h1.symm
       _ ≤ oTwoUpper H := Subgroup.closure_mono (fun _ hx => ⟨hKH hx.1, hx.2⟩)
   have hTN : T ≤ Subgroup.normalizer (conjClosure (fsuV T I) H : Set G) :=

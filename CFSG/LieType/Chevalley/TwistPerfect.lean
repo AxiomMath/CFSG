@@ -2,6 +2,8 @@ module
 
 public import CFSG.LieType.Chevalley.TwistHolds
 public import CFSG.LieType.Chevalley.OrbitGroups
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Shared.LieType.Chevalley.TwistUnipotent
 
 public section
 
@@ -66,7 +68,7 @@ theorem e6_commutator (s u : K) :
         (xElement (⟨3, by decide⟩ : Fin TwistTag.E6.tag.rank) u)⁻¹ =
       (rootOperatorFamily TwistTag.E6.tag).eltElement (rootAt TwistTag.E6.tag 9 (by decide))
         (-(s * u)) := by
-  have h := commutator_eltElement_of_repCheck (τ := TwistTag.E6.tag) (K := K) e6_allValid
+  have h := commutator_eltElement_of_repCheck (τ := TwistTag.E6.tag) (K := K) CertificateChecks.Batch52.e6_allValid
     (a := 1) (b := 3) (g := 9) (C := -1) (by decide +kernel) (by decide)
     (rootPos_simpleRoot (τ := TwistTag.E6.tag) ⟨1, by decide⟩)
     (rootPos_simpleRoot (τ := TwistTag.E6.tag) ⟨3, by decide⟩) s u
@@ -123,13 +125,13 @@ theorem weylTwist_wordProd_eq {ω : List (Fin t.tag.rank)}
     weylTwist t ((coxeterSystem t.tag).wordProd ω) = (coxeterSystem t.tag).wordProd ω := by
   rw [weylTwist_wordProd]
   refine ext_single fun k => ?_
-  rw [wordProd_smul, wordProd_smul, h k]
+  rw [HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul', HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul', h k]
 
 theorem d4_w_smul :
     (coxeterSystem TwistTag.D4.tag).wordProd (twistOrbitWord .D4 ⟨0, by decide⟩) •
         simpleRoot TwistTag.D4.tag ⟨2, by decide⟩ = rootAt TwistTag.D4.tag 19 (by decide) := by
   apply Subtype.ext
-  rw [coe_smul_root, wordProd_smul]
+  rw [coe_smul_root, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   change ([0, 1, 3] : List (Fin 4)).foldr (reflect .D4)
     (Pi.single (2 : Fin 4) 1) = d4Certificate.root 19
   decide +kernel
@@ -139,7 +141,7 @@ theorem d4_w'_smul :
         (twistOrbitWord .D4 ⟨2, by decide⟩ ++ twistOrbitWord .D4 ⟨0, by decide⟩) •
         simpleRoot TwistTag.D4.tag ⟨2, by decide⟩ = rootAt TwistTag.D4.tag 22 (by decide) := by
   apply Subtype.ext
-  rw [coe_smul_root, wordProd_smul]
+  rw [coe_smul_root, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   change ([2, 0, 1, 3] : List (Fin 4)).foldr (reflect .D4)
     (Pi.single (2 : Fin 4) 1) = d4Certificate.root 22
   decide +kernel
@@ -152,7 +154,7 @@ theorem d4_commutator (s u : K) :
           (rootAt TwistTag.D4.tag 19 (by decide)) u)⁻¹ =
       (rootOperatorFamily TwistTag.D4.tag).eltElement (rootAt TwistTag.D4.tag 22 (by decide))
         (s * u) := by
-  have h := commutator_eltElement_of_repCheck (τ := TwistTag.D4.tag) (K := K) d4_allValid
+  have h := commutator_eltElement_of_repCheck (τ := TwistTag.D4.tag) (K := K) CertificateChecks.Batch48.d4_allValid
     (a := 2) (b := 19) (g := 22) (C := 1) (by decide +kernel) (by decide)
     (rootPos_simpleRoot (τ := TwistTag.D4.tag) ⟨2, by decide⟩)
     (rootPos_rootAt (τ := TwistTag.D4.tag) (by decide : 19 < _)) s u
@@ -279,14 +281,6 @@ theorem torus3_conj_xElement (i j k l : Fin t.tag.rank) (u v w : Kˣ) (c : K) :
     fun a b x => by group
   rw [e, torusElement_conj_xElement, torus2_conj_xElement]
 
-theorem mul3_mul_mul3 {G : Type*} [Group G] {a b c a' b' c' : G} (h1 : Commute b a')
-    (h2 : Commute c a') (h3 : Commute c b') :
-    a * b * c * (a' * b' * c') = a * a' * (b * b') * (c * c') := by
-  calc a * b * c * (a' * b' * c') = a * b * (c * a') * b' * c' := by group
-    _ = a * (b * a') * c * b' * c' := by rw [h2.eq]; group
-    _ = a * a' * b * (c * b') * c' := by rw [h1.eq]; group
-    _ = a * a' * (b * b') * (c * c') := by rw [h3.eq]; group
-
 omit [Finite K] in
 theorem orbit3_mem_twistDerived {i j k : Fin t.tag.rank} (hij : i ≠ j) (hik : i ≠ k)
     (hjk : j ≠ k) (hρi : t.perm i = j) (hρj : t.perm j = k) (hρk : t.perm k = i)
@@ -333,7 +327,7 @@ theorem orbit3_mem_twistDerived {i j k : Fin t.tag.rank} (hij : i ≠ j) (hik : 
     intro a b
     rw [hy]
     simp only
-    rw [mul3_mul_mul3 ((cm hij.symm hcji _ _)) ((cm hik.symm hcki _ _)) ((cm hjk.symm hckj _ _)),
+    rw [prod_three_mul ((cm hij.symm hcji _ _)) ((cm hik.symm hcki _ _)) ((cm hjk.symm hckj _ _)),
       ← xElement_add, ← xElement_add, ← xElement_add]
     simp only [map_add]
   have hinv : ∀ b, (y b)⁻¹ = y (-b) := fun b => by

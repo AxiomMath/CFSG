@@ -248,7 +248,7 @@ theorem section_facts {e : ℕ} (hp2 : p ≠ 2) (h5 : 5 ≤ p ^ e) {Λ₀ : Set 
   have hΛ' : HypOmegaMod p e (quotFamily (restrictFamily Λ₀ Y) N) :=
     oddQuotHyp p e hp2 h5 ↥Y _ hΛ N hNodd
   refine ⟨hΛ', CFSG.ComponentClassification.OddCore.quotient_corefree ↥Y,
-    omegaGen_quotFamily_of_gen _ N (omegaGen_restrictFamily_omegaGen Λ₀),
+    omegaGen_quotFamily_eq_top _ N (omegaGen_restrictFamily_omegaGen Λ₀),
     dEdgeless_quotFamily hp2 h5 hΛ hΛ' hNodd (dEdgeless_restrictFamily hDE Y), ?_⟩
   obtain ⟨K, hK⟩ := hne
   exact ⟨_, ⟨K.subgroupOf Y, ⟨K, hK, le_omegaGen hK, rfl⟩, rfl⟩⟩

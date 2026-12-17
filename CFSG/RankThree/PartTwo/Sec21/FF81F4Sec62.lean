@@ -6,6 +6,7 @@ import CFSG.RankThree.PartTwo.Sec21.FF81F4Sec62Outer
 import CFSG.RankThree.PartTwo.Sec21.FF81HoltHyp4
 import CFSG.RankThree.PartTwo.Sec21.FF81Prop51
 import CFSG.Timmesfeld.Orders.ExceptionalUntwisted
+import CFSG.Shared.RankThree.PartTwo.Sec21.FF81J
 
 public section
 
@@ -65,7 +66,7 @@ theorem ff81_6_2_core {b : G} {L B : Subgroup G} {b₁ b₂ b₃ t₀ s₀ : G}
     rw [inf_of_le_right hCtY]
     exact hCt
   have hb3 := hB.hyp.ord
-  have hβ3 := orderOf_β' hB
+  have hβ3 := S59.orderOf_β hB
   have hcenB : ∀ n ∈ Nor B, Cen (n * b * n⁻¹) ≤ Y := by
     intro n hn
     have hxB : n * b * n⁻¹ ∈ B := (Subgroup.mem_normalizer_iff.mp hn b).mp hbB

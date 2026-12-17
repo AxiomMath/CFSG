@@ -64,17 +64,17 @@ theorem eq_one_or_eq_of_mem {e : SUid frob m} {U : Subgroup (PG m)} (S : Setup e
   have hS0 : ∀ a, herm frob a (invN e a) = 0 → herm frob a (k • a + a) = 0 := by
     intro a ha
     by_cases hNa : invN e a = 0
-    · rw [hker a hNa, vec_add_self, herm_zero_right]
+    · rw [hker a hNa, Fischer.Classification.O2Mod.vadd_self, herm_zero_right]
     · obtain ⟨z, c, hiso⟩ := exists_isotropic_shift he hNa
       have hw0 : invN e (c • invN e z) = 0 := by rw [invN_smul, invN_invN he, smul_zero]
       have hkw : k • (c • invN e z) = c • invN e z := by rw [smul_comm, smul_invN hke hkN]
       have h1 := herm_self_shift_eq_zero S hEU hu hke hkN hker hperp hiso
         (isoN_add_ker he ha hw0)
       have hw : herm frob (c • invN e z) (k • a + a) = 0 := by
-        rw [herm_smul_left, herm_invN_left he, invN_add, hkN, vec_add_self, herm_zero_right,
+        rw [herm_smul_left, herm_invN_left he, invN_add, hkN, Fischer.Classification.O2Mod.vadd_self, herm_zero_right,
           mul_zero]
       rw [smul_add, hkw, show k • a + c • invN e z + (a + c • invN e z) = k • a + a by
-        rw [add_add_add_comm, vec_add_self, add_zero], herm_add_left, hw, add_zero] at h1
+        rw [add_add_add_comm, Fischer.Classification.O2Mod.vadd_self, add_zero], herm_add_left, hw, add_zero] at h1
       exact h1
   have hZ := eq_smul_of_isotropic (isSesq_H e) hHc hBs hS0 F.hq F.hy F.hqy
   set μ := herm frob q (k • q + q) with hμ
@@ -86,7 +86,7 @@ theorem eq_one_or_eq_of_mem {e : SUid frob m} {U : Subgroup (PG m)} (S : Setup e
       rw [herm_conj frob frob_frob, sub_eq_add_neg, herm_add_right, herm_neg_right,
         herm_smul_right]
       rw [hZ x z, add_neg_cancel, map_zero]
-    rw [← h, add_comm (k • z), ← add_assoc, vec_add_self, zero_add]
+    rw [← h, add_comm (k • z), ← add_assoc, Fischer.Classification.O2Mod.vadd_self, zero_add]
   have hNqq : herm frob (invN e q) q = 1 := by rw [herm_invN_left he, F.hq]
   have hμ2 : μ + frob μ = 0 := by
     have h1 : herm frob (k • q) (k • q) = herm frob q q := herm_smul_smul frob k q q

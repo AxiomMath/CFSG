@@ -3,6 +3,13 @@ module
 public import Certificates.Data.Kernel.Fi22Reps.Check
 public import CFSG.Certificates.Kernel.Fi22Cls.Sound
 import all CFSG.Certificates.Kernel.Fi22S0.Sound
+import CFSG.Init.Core
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Init.Data.Bool
 
 public section
 
@@ -14,22 +21,6 @@ open CFSG.Sporadic.Fi22 (J a b conjPt idx_eq_iff a_inv conjPt_zero)
 open CFSG.Sporadic.Fi22.S0 (nS)
 open CFSG.HardMathSupport.Foote.E27.Fi22S0 (gJ)
 open CFSG.Sporadic.Th (idx idx_lt idx_mul idx_one idx_inv_idx idx_idx_inv)
-
-theorem bIf_cases {c t e : Bool} (h : Bool.rec (motive := fun _ => Bool) e t c = true) :
-    (c = true ∧ t = true) ∨ (c = false ∧ e = true) := by
-  cases c
-  · exact Or.inr ⟨rfl, h⟩
-  · exact Or.inl ⟨rfl, h⟩
-
-theorem bNot {c : Bool} (h : Bool.rec (motive := fun _ => Bool) true false c = true) : c = false := by
-  cases c
-  · rfl
-  · exact absurd h Bool.false_ne_true
-
-theorem nbeq_false {x y : ℕ} (h : x ≠ y) : Nat.beq x y = false := by
-  cases e : Nat.beq x y
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true e) h
 
 theorem xorB_ne {p q : Bool} (h : xorB p q = true) : p ≠ q := by
   revert h
@@ -67,13 +58,13 @@ theorem wAp_succ (LT : ℕ → ℕ) (m W x : ℕ) :
     wAp LT (m + 1) W x = ent (LT (Nat.land W 3)) (wAp LT m (Nat.shiftRight W 2) x) := by
   change strictN (wAp LT m (Nat.shiftRight W (nat_lit 2)) x)
     (fun y => ent (LT (Nat.land W (nat_lit 3))) y) = _
-  rw [strictN_eq]
+  rw [KS.QMdlK.strictN_q]
 
 theorem wInv_succ (LT : ℕ → ℕ) (m W x : ℕ) :
     wInv LT (m + 1) W x = wInv LT m (Nat.shiftRight W 2) (ent (LT (invL (Nat.land W 3))) x) := by
   change strictN (ent (LT (invL (Nat.land W (nat_lit 3)))) x)
     (fun y => wInv LT m (Nat.shiftRight W (nat_lit 2)) y) = _
-  rw [strictN_eq]
+  rw [KS.QMdlK.strictN_q]
 
 variable {LT : ℕ → ℕ}
 
@@ -107,7 +98,7 @@ theorem wInv_eq (hL : ∀ c, RepE (LT c) (letJ c)) :
 theorem dE_eq (hL : ∀ c, RepE (LT c) (letJ c)) (e : ℕ) {p : ℕ} (hp : p < 3510) :
     dE LT e p = idx 3510 (entE e * a * (entE e)⁻¹) p := by
   unfold dE
-  simp only [strictN_eq]
+  simp only [KS.QMdlK.strictN_q]
   have h0 : RepE (LT 0) a := hL 0
   rw [wInv_eq hL _ _ _ hp, h0 _ (idx_lt _ hp), wAp_eq hL _ _ _ (idx_lt _ (idx_lt _ hp)), idx_mul,
     idx_mul]
@@ -122,7 +113,7 @@ theorem dE_wd {wd : ℕ → ℕ} (hL : ∀ c, RepE (LT c) (letJ c))
     dE LT (wd v) p = idx 3510 (conjPt v) p := by
   have h := hw v hv
   unfold wordC at h
-  simp only [sB_eq, beq_iff] at h
+  simp only [KS.PackFld.strictB_eqP, nat_beq_iff] at h
   rw [wAp_eq hL _ _ 0 (by norm_num)] at h
   have e : conjPt v = entE (wd v) * a * (entE (wd v))⁻¹ := by
     rw [← conjPt_zero, ← conjPt_idx (v := 0) (by norm_num)]
@@ -139,7 +130,7 @@ theorem cmE_iff {wd : ℕ → ℕ} (hL : ∀ c, RepE (LT c) (letJ c))
     (hw : ∀ v < 3510, wordC LT wd v = true) {u w : ℕ} (hu : u < 3510) (hw' : w < 3510) :
     cmE LT (wd u) w = true ↔ Commute (conjPt u) (conjPt w) := by
   unfold cmE
-  rw [beq_iff, dE_wd hL hw hu hw', idx_conjPt_iff hw']
+  rw [nat_beq_iff, dE_wd hL hw hu hw', idx_conjPt_iff hw']
 
 theorem rep_path {RX gR pp pj nd : ℕ → ℕ} {s dep : ℕ} {par : Array (ℕ × ℕ)}
     (hg : ∀ j < 3, RepE (gR j) (gJ j))
@@ -152,7 +143,7 @@ theorem rep_path {RX gR pp pj nd : ℕ → ℕ} {s dep : ℕ} {par : Array (ℕ 
     intro t ht
     have h := hxt t ht
     unfold xtC at h
-    simp only [sB_eq, bRec_and, Bool.and_eq_true, blt_iff, beq_iff] at h
+    simp only [KS.PackFld.strictB_eqP, KS.Raw.Orb.bAnd_eq, Bool.and_eq_true, cent_blt, nat_beq_iff] at h
     have e1 : Nat.sub (t + 1) 1 = t := Nat.add_sub_cancel t 1
     have e2 : Nat.add s (Nat.sub (t + 1) 1) = s + t := by rw [e1]; rfl
     have e3 : Nat.add s (Nat.sub (t + 1) 2) = s + (t - 1) := by
@@ -162,11 +153,11 @@ theorem rep_path {RX gR pp pj nd : ℕ → ℕ} {s dep : ℕ} {par : Array (ℕ 
     obtain ⟨h1, h2, h3, h4⟩ := h
     refine ⟨h1, h2, h3, fun ht0 => ?_, fun ht0 => ?_⟩
     · rcases bIf_cases h4 with ⟨-, h5⟩ | ⟨hc, -⟩
-      · simp only [Bool.and_eq_true, beq_iff] at h5
+      · simp only [Bool.and_eq_true, nat_beq_iff] at h5
         exact h5
       · exact absurd (by rw [ht0]; rfl) (Bool.eq_false_iff.1 hc)
     · rcases bIf_cases h4 with ⟨hc, -⟩ | ⟨-, h5⟩
-      · exact absurd (by have := (beq_iff _ _).1 hc; omega) ht0
+      · exact absurd (by have := (nat_beq_iff _ _).1 hc; omega) ht0
       · rw [e3] at h5
         exact h5
   have hmono : ∀ d t, t + d ≤ dep → nd t ≤ nd (t + d) := by
@@ -197,7 +188,7 @@ theorem rep_path {RX gR pp pj nd : ℕ → ℕ} {s dep : ℕ} {par : Array (ℕ 
     obtain ⟨e1, e2⟩ := hpar _ (hlt (t + 2) (by omega))
     have hp : (par[nd (t + 1 + 1)]!).1 < nd (t + 1 + 1) := by rw [e1, h1]; exact h2
     intro x hx
-    have hc' := beq_iff _ _ |>.1 (allBelow_specF hc (by norm_num) x hx)
+    have hc' := nat_beq_iff _ _ |>.1 (allBelow_specF hc (by norm_num) x hx)
     rw [hc', tabElt_succ gJ par hp, e1, e2, h1, idx_mul, ih (by omega) x hx,
       hg _ h3 _ (idx_lt _ hx)]
 
@@ -274,26 +265,26 @@ theorem phi_cases {P nL : ℕ → ℕ} {L m : ℕ} (h : phiC LT wd X P nL L m = 
       (∃ u < m, ∃ w < m, ptE (P m) = dE LT (wd (ptE (P u))) (ptE (P w))) ∨
       (∃ u < m, ptE (P m) = ent X (ptE (P u)))) := by
   unfold phiC at h
-  simp only [sB_eq, bRec_and, Bool.and_eq_true, blt_iff] at h
+  simp only [KS.PackFld.strictB_eqP, KS.Raw.Orb.bAnd_eq, Bool.and_eq_true, cent_blt] at h
   obtain ⟨h1, h2⟩ := h
   refine ⟨h1, ?_⟩
   rcases bIf_cases h2 with ⟨-, h3⟩ | ⟨-, h3⟩
-  · exact Or.inl ((beq_iff _ _).1 h3)
+  · exact Or.inl ((nat_beq_iff _ _).1 h3)
   rcases bIf_cases h3 with ⟨-, h4⟩ | ⟨-, h4⟩
-  · simp only [Bool.and_eq_true, blt_iff, beq_iff] at h4
+  · simp only [Bool.and_eq_true, cent_blt, nat_beq_iff] at h4
     exact Or.inr (Or.inl ⟨_, h4.1, h4.2⟩)
   rcases bIf_cases h4 with ⟨-, h5⟩ | ⟨-, h5⟩
-  · simp only [Bool.and_eq_true, blt_iff, beq_iff] at h5
+  · simp only [Bool.and_eq_true, cent_blt, nat_beq_iff] at h5
     exact Or.inr (Or.inr (Or.inl ⟨_, h5.1, _, h5.2.1, h5.2.2⟩))
-  · simp only [Bool.and_eq_true, blt_iff, beq_iff] at h5
+  · simp only [Bool.and_eq_true, cent_blt, nat_beq_iff] at h5
     exact Or.inr (Or.inr (Or.inr ⟨_, h5.1, h5.2⟩))
 
 theorem phi_tag0 {P nL : ℕ → ℕ} {L m : ℕ} (h : phiC LT wd X P nL L m = true)
     (ht : Nat.land (Nat.shiftRight (P m) 12) 3 = 0) : ent X (ptE (P m)) = ptE (P m) := by
   unfold phiC at h
-  simp only [sB_eq, bRec_and, Bool.and_eq_true, blt_iff] at h
+  simp only [KS.PackFld.strictB_eqP, KS.Raw.Orb.bAnd_eq, Bool.and_eq_true, cent_blt] at h
   rcases bIf_cases h.2 with ⟨-, h3⟩ | ⟨hc, -⟩
-  · exact (beq_iff _ _).1 h3
+  · exact (nat_beq_iff _ _).1 h3
   · exact absurd ht (Nat.ne_of_beq_eq_false hc)
 
 theorem closure_fix {P nL : ℕ → ℕ} {L nP : ℕ} (hL : ∀ c, RepE (LT c) (letJ c))
@@ -334,20 +325,20 @@ theorem lev_cases {P cd cl cb : ℕ → ℕ} {n s f1 f2 w : ℕ}
       cmE LT (wd w) (ent X w) ≠ Nat.beq f1 1 ∨
       (f2 = 1 ∧ ∃ v < 3510, dE LT (wd w) (ent X v) = v) := by
   unfold levC at h
-  simp only [sB_eq, bRec_and] at h
+  simp only [KS.PackFld.strictB_eqP, KS.Raw.Orb.bAnd_eq] at h
   rcases bIf_cases h with ⟨-, h0⟩ | ⟨-, h0⟩
-  · simp only [Bool.and_eq_true, blt_iff, beq_iff] at h0
+  · simp only [Bool.and_eq_true, cent_blt, nat_beq_iff] at h0
     exact Or.inl ⟨_, h0.1, h0.2⟩
   rcases bIf_cases h0 with ⟨-, h1⟩ | ⟨-, h1⟩
-  · simp only [Bool.and_eq_true, blt_iff, beq_iff] at h1
+  · simp only [Bool.and_eq_true, cent_blt, nat_beq_iff] at h1
     obtain ⟨c1, c2, c3⟩ := h1
-    exact Or.inr (Or.inl ⟨_, c1, c2, Nat.ne_of_beq_eq_false (bNot c3)⟩)
+    exact Or.inr (Or.inl ⟨_, c1, c2, Nat.ne_of_beq_eq_false (KS.MaxD2.bnot_e c3)⟩)
   rcases bIf_cases h1 with ⟨-, h2⟩ | ⟨-, h2⟩
-  · simp only [Bool.and_eq_true, blt_iff] at h2
+  · simp only [Bool.and_eq_true, cent_blt] at h2
     exact Or.inr (Or.inr (Or.inl ⟨_, h2.1, xorB_ne h2.2⟩))
   rcases bIf_cases h2 with ⟨-, h3⟩ | ⟨-, h3⟩
   · exact Or.inr (Or.inr (Or.inr (Or.inl (xorB_ne h3))))
-  · simp only [Bool.and_eq_true, blt_iff, beq_iff] at h3
+  · simp only [Bool.and_eq_true, cent_blt, nat_beq_iff] at h3
     obtain ⟨-, c1, c2, c3⟩ := h3
     exact Or.inr (Or.inr (Or.inr (Or.inr ⟨c1, _, c2, c3⟩)))
 
@@ -378,15 +369,15 @@ theorem cell_mem {P cd cl cb : ℕ → ℕ} {n s f1 f2 : ℕ} (hL : ∀ c, RepE 
     intro m hm
     have h0 := hlevB m hm
     unfold levB at h0
-    simp only [sB_eq, bRec_and, Bool.and_eq_true] at h0
+    simp only [KS.PackFld.strictB_eqP, KS.Raw.Orb.bAnd_eq, Bool.and_eq_true] at h0
     obtain ⟨h01, h02⟩ := h0
     refine ⟨fun hm0 => ?_, fun hmn => ?_⟩
     · rcases bIf_cases h01 with ⟨-, h5⟩ | ⟨hc, -⟩
-      · exact xorB_false (bNot h5)
-      · exact absurd ((beq_iff _ _).2 hm0) (by rw [hc]; exact Bool.false_ne_true)
+      · exact xorB_false (KS.MaxD2.bnot_e h5)
+      · exact absurd ((nat_beq_iff _ _).2 hm0) (by rw [hc]; exact Bool.false_ne_true)
     · rcases bIf_cases h02 with ⟨-, h5⟩ | ⟨hc, -⟩
-      · exact xorB_false (bNot h5)
-      · exact absurd ((blt_iff _ _).2 hmn) (by rw [hc]; exact Bool.false_ne_true)
+      · exact xorB_false (KS.MaxD2.bnot_e h5)
+      · exact absurd ((cent_blt _ _).2 hmn) (by rw [hc]; exact Bool.false_ne_true)
   rcases lev_cases (hlev _ hwl) with ⟨v, hv, e⟩ | ⟨v, hv, e, hne⟩ | ⟨v, hv, hne⟩ | hne |
       ⟨hf2, v, hv, e⟩
   · exact Finset.mem_image.2 ⟨v, Finset.mem_range.2 hv, e⟩
@@ -418,7 +409,7 @@ theorem cell_mem {P cd cl cb : ℕ → ℕ} {n s f1 f2 : ℕ} (hL : ∀ c, RepE 
     have hs := hscan (idx 3510 h⁻¹ v) hp
     unfold scanC at hs
     rcases bIf_cases hs with ⟨-, h5⟩ | ⟨hc, -⟩
-    · have h6 := Nat.ne_of_beq_eq_false (bNot h5)
+    · have h6 := Nat.ne_of_beq_eq_false (KS.MaxD2.bnot_e h5)
       rw [hX _ hp, dE_wd hL hw hbl (idx_lt _ hp)] at h6
       rw [hX _ hv, dE_wd hL hw hwl (idx_lt _ hv), conjPt_idx hbl] at e
       have hx' : h * x * h⁻¹ = x := by rw [h1.eq, mul_inv_cancel_right]
@@ -432,7 +423,7 @@ theorem cell_mem {P cd cl cb : ℕ → ℕ} {n s f1 f2 : ℕ} (hL : ∀ c, RepE 
       have e2 := congrArg (idx 3510 h⁻¹) e1
       rw [idx_mul, idx_mul, idx_inv_idx, idx_mul] at e2
       exact h6 e2
-    · exact absurd ((beq_iff _ _).2 hf2) (by rw [hc]; exact Bool.false_ne_true)
+    · exact absurd ((nat_beq_iff _ _).2 hf2) (by rw [hc]; exact Bool.false_ne_true)
 
 theorem card_fixG_le {P nL s f1 f2 : ℕ → ℕ} {cd cl cb : ℕ → ℕ → ℕ} {L nP : ℕ} {bpos : ℕ → ℕ}
     (hL : ∀ c, RepE (LT c) (letJ c)) (hw : ∀ v < 3510, wordC LT wd v = true) (hX : RepE X x)
@@ -536,7 +527,7 @@ theorem fix_pos {P fp : ℕ → ℕ} {nF : ℕ} (hX : RepE X x)
   have h := hfix w hw
   unfold fixC at h
   rcases bIf_cases h with ⟨-, h5⟩ | ⟨hc, -⟩
-  · simp only [sB_eq, bRec_and, Bool.and_eq_true, blt_iff, beq_iff] at h5
+  · simp only [KS.PackFld.strictB_eqP, KS.Raw.Orb.bAnd_eq, Bool.and_eq_true, cent_blt, nat_beq_iff] at h5
     exact h5
   · rw [hX _ hw, hxw, Nat.beq_refl] at hc
     exact absurd hc (by decide)
@@ -564,18 +555,18 @@ theorem sep_of {P fp sw : ℕ → ℕ} {nF : ℕ} (hL : ∀ c, RepE (LT c) (letJ
     intro m1 h1 m2 h2 h12 hcm hne
     have hs := hsep m1 h1
     unfold sepC at hs
-    simp only [sB_eq] at hs
+    simp only [KS.PackFld.strictB_eqP] at hs
     have h := CFSG.KS.allN_spec hs m2 h2
     rcases bIf_cases h with ⟨-, h3⟩ | ⟨hb, -⟩
     swap
-    · exact absurd ((blt_iff _ _).2 h12) (by rw [hb]; exact Bool.false_ne_true)
+    · exact absurd ((cent_blt _ _).2 h12) (by rw [hb]; exact Bool.false_ne_true)
     rcases bIf_cases h3 with ⟨hb, -⟩ | ⟨-, h4⟩
     · exact absurd (Nat.eq_of_beq_eq_true hb) hne
     rcases bIf_cases h4 with ⟨-, h5⟩ | ⟨hb, -⟩
     swap
     · rw [(cmE_iff hL hw (hPl m1 h1) (hPl m2 h2)).2 hcm] at hb
       exact absurd hb (by decide)
-    simp only [bRec_and, Bool.and_eq_true, blt_iff] at h5
+    simp only [KS.Raw.Orb.bAnd_eq, Bool.and_eq_true, cent_blt] at h5
     obtain ⟨he1, he2, c1, c2, c3, c4⟩ := h5
     have q1 := (cmE_iff hL hw (hPl _ he1) (hPl m2 h2)).1 c1
     have q3 := (cmE_iff hL hw (hPl _ he2) (hPl m1 h1)).1 c3
@@ -603,18 +594,18 @@ theorem ord4_of {Lw w4 : ℕ → ℕ} {lJ : ℕ → J} {len k0 : ℕ} (hLw : ∀
   rw [← keyOf_one] at hk0
   subst hk0
   unfold ordC at h
-  simp only [sB_eq, bRec_and, Bool.and_eq_true] at h
+  simp only [KS.PackFld.strictB_eqP, KS.Raw.Orb.bAnd_eq, Bool.and_eq_true] at h
   obtain ⟨hl, h2, h4, hc⟩ := h
   have hw : ∀ t, 0 ≤ t → t < 0 + len → RepE (Lw (w4 t)) (lJ (w4 t)) := fun t _ ht =>
-    hLw _ ((blt_iff _ _).1 (CFSG.KS.allN_spec hl t (by omega)))
+    hLw _ ((cent_blt _ _).1 (CFSG.KS.allN_spec hl t (by omega)))
   have k1 : ∀ g : J, wordK Lw w4 len 0 (keyOf g) = keyOf (wordJ lJ w4 0 len * g) :=
     wordK_keyOf len 0 hw
   simp only [k1, mul_one, mapK_keyOf hX] at h2 h4 hc
   set t := wordJ lJ w4 0 len
-  have hxt := eq_of_keyOf ((beq_iff _ _).1 hc)
-  have h4' := eq_of_keyOf ((beq_iff _ _).1 h4)
+  have hxt := eq_of_keyOf ((nat_beq_iff _ _).1 hc)
+  have h4' := eq_of_keyOf ((nat_beq_iff _ _).1 h4)
   have h2' : t * t ≠ 1 := fun e => by
-    have := bNot h2
+    have := KS.MaxD2.bnot_e h2
     rw [e, Nat.beq_refl] at this
     exact absurd this (by decide)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩

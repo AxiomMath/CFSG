@@ -3,6 +3,8 @@ module
 public import CFSG.Certificates.Kernel.FrameE78.Decode
 public import CFSG.Certificates.Kernel.OrbRow.Sound
 import Mathlib.Tactic.IntervalCases
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
@@ -19,9 +21,6 @@ open CFSG.KC.Enum CFSG.KC.OrbRow CFSG.KC.FrameE78.Refl Matrix
 private theorem dot3_lt (n u v : ℕ) : dot3 n u v < 3 := by
   rw [dot3_eq]
   exact Nat.mod_lt _ (by decide)
-
-private theorem cast_eq_zero_iff {k : ℕ} (hk : k < 3) : (k : ZMod 3) = 0 ↔ k = 0 := by
-  interval_cases k <;> decide
 
 theorem dot3_zero_iff (n u v : ℕ) : dot3 n u v = 0 ↔ dec n u ⬝ᵥ dec n v = 0 := by
   rw [← dot3_cast, cast_eq_zero_iff (dot3_lt n u v)]
@@ -83,16 +82,13 @@ private theorem negL_negL {n y : ℕ} (hn : n ≤ 8) (hy : VOK n y) : negL (negL
   dec_inj (VOK_negL hn (VOK_negL hn hy)) hy (by
     rw [dec_negL hn (VOK_negL hn hy).2, dec_negL hn hy.2, neg_neg])
 
-private theorem ln_zero_nat (q : ℕ) : ln 0 q = 0 := by
-  rw [ln_eq, Nat.zero_div]
+public theorem VOK_zero_vec (n : ℕ) : VOK n 0 :=
+  ⟨Nat.pow_pos (by decide : 0 < 4), fun q _ => by rw [ln_zero_val]; decide⟩
 
-private theorem VOK_zero_vec (n : ℕ) : VOK n 0 :=
-  ⟨Nat.pow_pos (by decide : 0 < 4), fun q _ => by rw [ln_zero_nat]; decide⟩
-
-private theorem normV_lead {n x : ℕ} (hn : n ≤ 8) (hx : VOK n x) (hx0 : x ≠ 0) :
+public theorem normV_lead {n x : ℕ} (hn : n ≤ 8) (hx : VOK n x) (hx0 : x ≠ 0) :
     VOK n (normV n x) ∧ lead n (normV n x) = 1 := by
   rcases lead_spec n x with ⟨-, h0⟩ | ⟨q0, hq0, hl, hne, hbelow⟩
-  · exact absurd (VOK_ext hx (VOK_zero_vec n) fun q hq => by rw [h0 q hq, ln_zero_nat]) hx0
+  · exact absurd (VOK_ext hx (VOK_zero_vec n) fun q hq => by rw [h0 q hq, ln_zero_val]) hx0
   · have hle := hx.2 q0 hq0
     rw [normV_ite]
     by_cases h2 : lead n x = 2
@@ -168,19 +164,6 @@ theorem dich_reach {n C a m : ℕ} {R : ℕ → Fin n → ZMod 3} {A : ℕ → �
     rw [dec_sV ih.1.2, fixSet_smul hR]
     exact dich_image _ ih.2
 
-private theorem exists_bit {P : ℕ} (h : P ≠ 0) : ∃ i, P.testBit i = true := by
-  by_contra hc
-  push Not at hc
-  exact h (Nat.eq_of_testBit_eq fun i => by
-    rw [Nat.zero_testBit]
-    simpa using hc i)
-
-private theorem bit_lt {Tm m i : ℕ} (hT : Tm < 2 ^ m) (h : Tm.testBit i = true) : i < m := by
-  by_contra hc
-  rw [Nat.testBit_lt_two_pow (lt_of_lt_of_le hT (Nat.pow_le_pow_right (by decide) (by omega)))]
-    at h
-  exact Bool.false_ne_true h
-
 theorem dich_rep {n C m RP V b : ℕ} {Q : List ℕ} (hC : (Cm n C).IsSymm) (hn : n ≤ 8)
     (hR : RootData (Cm n C) m (Rv n RP)) (h1 : rootOK n C m RP = true)
     (hrep : repK n m RP V b Q = true) :
@@ -211,7 +194,7 @@ theorem dich_rep {n C m RP V b : ℕ} {Q : List ℕ} (hC : (Cm n C).IsSymm) (hn 
       rw [hbf a ha c hc']
   · obtain ⟨hsub, hP0, hPT, hPQ⟩ := splitK_sound hsp
     refine dich_split hC hR (fun a => (getS Q 2).testBit a = true) ?_ ?_ ?_
-    · obtain ⟨i, hi⟩ := exists_bit hP0
+    · obtain ⟨i, hi⟩ := Nat.exists_testBit_of_ne_zero hP0
       have hiT := hsub i hi
       have him := bit_lt hTm hiT
       exact ⟨i, him, (hT' i him).1 hiT, hi⟩
@@ -248,7 +231,7 @@ theorem frame_facts {n C N V k lv m RP CL PT : ℕ} {S D bs cs : List ℕ} {RR Q
   have hX0 : enc n x ≠ 0 := fun e => hx (by
     rw [← dec_enc n x, e]
     funext q
-    rw [dec_apply, ln_zero_nat, Nat.cast_zero]
+    rw [dec_apply, ln_zero_val, Nat.cast_zero]
     rfl)
   obtain ⟨t, htk, y, hy, hyr, hxy⟩ := cover_reach hn hp hg ht hc hX hX0
   have hb := (ht t htk).1

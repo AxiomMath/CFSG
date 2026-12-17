@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.NQCatLieOverRank2
 public import CFSG.Quasithin.Vol2.Ch5Sec2LocalL2Lie
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -33,10 +34,10 @@ theorem ParConcl.map {Y Y' : Type} [Group Y] [Group Y'] [Finite Y] [Finite Y'] {
   refine ⟨fun j => (P j).map e.toMonoidHom, fun h => hne (map_injective e.injective h),
     fun Q' hQ' => ?_, fun j => ⟨?_, ?_, ?_⟩, ?_⟩
   · have hQ : normalizer (U : Set Y) ≤ Q'.map e.symm.toMonoidHom := by
-      rw [← Vol2Native.A312L.map_map_symm e (normalizer (U : Set Y))]
+      rw [← map_symm_map_equiv e (normalizer (U : Set Y))]
       exact map_mono (hN ▸ hQ')
     have hQ'' : (Q'.map e.symm.toMonoidHom).map e.toMonoidHom = Q' := by
-      have h2 := Vol2Native.A312L.map_map_symm e.symm Q'
+      have h2 := map_symm_map_equiv e.symm Q'
       rwa [MulEquiv.symm_symm] at h2
     rw [← hQ'', ← htop, hcov, hmax _ hQ]
     constructor
@@ -64,7 +65,7 @@ theorem parConcl_of_sylow {Y₀ Y : Type} [Group Y₀] [Group Y] [Finite Y] {k :
     rw [show (U₀.subgroupOf ⊤).index = U₀.index from relIndex_top_right _] at h1
     rwa [show ((U₀.map e.toMonoidHom).subgroupOf ⊤).index = (U₀.map e.toMonoidHom).index from
       relIndex_top_right _, MulEquiv.toMonoidHom_eq_coe, index_map_equiv]
-  obtain ⟨g, rfl⟩ := exists_conj_map_eq hU₁ hU
+  obtain ⟨g, rfl⟩ := L32A.C.SkPf.exists_map_conj_eq hU₁ hU
   exact (h.map e).map (MulAut.conj g)
 
 open Matrix CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.LinearFlag
@@ -169,10 +170,10 @@ theorem factL2LieParabolic_holds : FactL2LieParabolic := by
   intro Y _ _ k hk h U hU
   rcases h with (hL | ⟨F, _, _, hcard, ⟨e⟩⟩) | hSp
   · obtain ⟨-, K, _, _, hcard, ⟨e⟩⟩ :=
-      CFSG.LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) hL
+      ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) hL
     have : CharP K 2 := finite_field_prime_power_characteristic Nat.prime_two (by omega) hcard
     obtain ⟨Q, hQ⟩ := exists_sylow_projUnitriangular (K := K) 2 (n := 3) (by norm_num)
-    have hU₀ : IsSylowTwoOf (projUnitriangular 3 K) ⊤ := hQ ▸ isSylowTwoOf_top_of_sylow Q
+    have hU₀ : IsSylowTwoOf (projUnitriangular 3 K) ⊤ := hQ ▸ L32A.C.SkPf.isSylowTwoOf_sylow Q
     exact parConcl_of_sylow (parConcl_projectiveSL hk hcard) hU₀
       (e.trans (statedSLEquivProjectiveSL 3 K)).symm hU
   · have : CharP F 2 := finite_field_prime_power_characteristic Nat.prime_two (by omega) hcard
@@ -180,13 +181,13 @@ theorem factL2LieParabolic_holds : FactL2LieParabolic := by
     have hU₀ : IsSylowTwoOf ((unitriangular 3 F).map
         (MonoidHom.id (SpecialLinearGroup (Fin 3) F))) ⊤ := by
       rw [Subgroup.map_id]
-      exact hQ ▸ isSylowTwoOf_top_of_sylow Q
+      exact hQ ▸ L32A.C.SkPf.isSylowTwoOf_sylow Q
     exact parConcl_of_sylow (parConcl_specialLinear hk hcard) hU₀ e.symm hU
   · obtain ⟨-, K, _, _, hcard, ⟨e⟩⟩ :=
-      CFSG.LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) hSp
+      ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) hSp
     have : CharP K 2 := finite_field_prime_power_characteristic Nat.prime_two (by omega) hcard
     obtain ⟨Q, hQ⟩ := exists_sylow_projUnipotent (K := K) 2 (r := 2) (by norm_num)
-    have hU₀ : IsSylowTwoOf (projUnipotent 2 K) ⊤ := hQ ▸ isSylowTwoOf_top_of_sylow Q
+    have hU₀ : IsSylowTwoOf (projUnipotent 2 K) ⊤ := hQ ▸ L32A.C.SkPf.isSylowTwoOf_sylow Q
     exact parConcl_of_sylow (parConcl_projSp hk hcard) hU₀ e.symm hU
 
 end CFSG.Quasithin.H13.NQCat

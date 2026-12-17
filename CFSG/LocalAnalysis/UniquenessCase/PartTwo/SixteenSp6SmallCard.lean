@@ -14,14 +14,6 @@ open CFSG.Quasithin Subgroup CFSG.Quasithin.SmithCurtis
 
 variable {W : Type} [CommGroup W] [Module (ZMod 2) (Additive W)]
 
-theorem s16sm_mQuot_add_rk {X : Type*} [Group X] [Finite X] {A B : Subgroup X} (hBA : B ≤ A) :
-    E3.mQuot A B + rk ↥B = rk ↥A := by
-  unfold E3.mQuot rk
-  have h := Subgroup.relIndex_mul_card B A
-  rw [inf_eq_left.2 hBA] at h
-  rw [Nat.padicValNat_def, Nat.padicValNat_def, Nat.padicValNat_def,
-    ← Nat.multiplicity_mul (p := 2) (E3.relIndex_ne_zero' A B) Nat.card_pos.ne', h]
-
 theorem s16sm_rk_eq_finrank [Finite W] (U : Subgroup W) :
     rk ↥U = Module.finrank (ZMod 2) ↥(s16smSubmod U) := by
   have : Module.Finite (ZMod 2) ↥(s16smSubmod U) := Module.Finite.of_finite
@@ -56,7 +48,7 @@ theorem s16sm_finrank_quot_invariants [Finite W] {Γ : Type} [Group Γ]
   have : Module.Finite (ZMod 2) ↥(s16smSubmod U) := Module.Finite.of_finite
   have h1 := Submodule.finrank_quotient_add_finrank (s16smRepU π hU).invariants
   rw [s16sm_finrank_invariants π hπ hU, ← s16sm_rk_eq_finrank U] at h1
-  have h2 := s16sm_mQuot_add_rk (A := U) (B := U ⊓ fixV H) inf_le_left
+  have h2 := H13.mQuot_add_rk (A := U) (B := U ⊓ fixV H) inf_le_left
   omega
 
 theorem s16sm_invariants_eq_bot_iff {Γ : Type} [Group Γ] {H : Subgroup (MulAut W)}

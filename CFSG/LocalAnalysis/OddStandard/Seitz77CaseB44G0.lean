@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.Seitz77CaseB44Loc
 public import CFSG.LocalAnalysis.OddStandard.Seitz77CaseB44Qmax
 public import CFSG.LocalAnalysis.OddStandard.Seitz77CaseB45Defs
 public import CFSG.LocalAnalysis.OddStandard.Seitz77CaseB44Sylow
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 

@@ -27,12 +27,6 @@ private theorem realization_unique {E : Type*} [Group E]
   rw [centralizer_S_inf_R, mem_bot, inv_mul_eq_one] at hc
   exact hc
 
-private theorem betaHat_congr (J : Subgroup G) {x y : G} (hx : x ∈ normalizer (J : Set G))
-    (hy : y ∈ normalizer (J : Set G)) (h : x = y) (e : Jhat J) :
-    betaHat J hx e = betaHat J hy e := by
-  subst h
-  rfl
-
 private theorem betaHat_inv_jq (K : Subgroup G) (n : ↥(normalizer (K : Set G))) (k : ↥K) :
     betaHat K (inv_mem n.2) (jq K k) =
       jq K ⟨(n : G) * k * (n : G)⁻¹, (mem_normalizer_iff.mp n.2 k).mp k.2⟩ := by
@@ -47,7 +41,7 @@ private theorem exists_real_inv {K : Subgroup G}
     ∃ r ∈ R, ∀ e, q (betaHat K (inv_mem n.2) e) = r * q e * r⁻¹ :=
   exists_realization q hqS hqsurj (betaHat K (inv_mem n.2)) fun e => by
     rw [hqker]
-    exact mulEquiv_mem_center_iff _ e
+    exact CFSG.ComponentClassification.GrSLit.L34Facts.mulEquiv_mem_center_iff _ e
 
 variable [Finite G]
 
@@ -75,7 +69,7 @@ theorem exists_phi {K : Subgroup G} (hK : ⁅K, K⁆ = K)
     refine huniq (n * n') (r n * r n') (R.mul_mem (hrR n) (hrR n')) fun e => ?_
     have e1 : betaHat K (inv_mem (n * n').2) e =
         betaHat K (inv_mem n.2) (betaHat K (inv_mem n'.2) e) :=
-      (betaHat_congr K _ _ (mul_inv_rev (n : G) (n' : G)) e).trans
+      (L34Facts.betaHat_congr K _ _ (mul_inv_rev (n : G) (n' : G)) e).trans
         (betaHat_mul K (inv_mem n'.2) (inv_mem n.2) e)
     rw [e1, hr n, hr n']
     group

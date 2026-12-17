@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173AUniDefs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.Permutation
 
 public section
 
@@ -153,20 +155,6 @@ def permGL {d : ℕ} {F : Type} [Field F] (σ : Equiv.Perm (Fin d)) : GL (Fin d)
 @[simp] private theorem coe_permGL {d : ℕ} {F : Type} [Field F] (σ : Equiv.Perm (Fin d)) :
     ((permGL σ : GL (Fin d) F) : Matrix (Fin d) (Fin d) F) = σ.permMatrix F := rfl
 
-theorem permMatrix_apply' {d : ℕ} {F : Type} [Field F] (σ : Equiv.Perm (Fin d))
-    (i j : Fin d) : σ.permMatrix F i j = if σ i = j then 1 else 0 := by
-  rw [Equiv.Perm.permMatrix, PEquiv.toMatrix_apply]
-  simp only [Equiv.toPEquiv_apply, Option.mem_def, Option.some.injEq]
-
-theorem permMatrix_map_pow {n d : ℕ} {F : Type} [Field F] (σ : Equiv.Perm (Fin d))
-    (hq0 : 2 ^ n ≠ 0) : (σ.permMatrix F).map (· ^ (2 ^ n)) = σ.permMatrix F := by
-  ext i j
-  rw [Matrix.map_apply, permMatrix_apply']
-  by_cases h : σ i = j
-  · simp [h]
-  · rw [ite_eq_right h]
-    exact zero_pow hq0
-
 theorem swap_permGL_mem_UniSU {n d : ℕ} {F : Type} [Field F] [CharP F 2]
     (hq0 : 2 ^ n ≠ 0) {b b' : Fin d} (hbb' : b ≠ b') :
     permGL (Equiv.swap b b') ∈ UniSU n d F := by
@@ -175,36 +163,8 @@ theorem swap_permGL_mem_UniSU {n d : ℕ} {F : Type} [Field F] [CharP F 2]
     have : ((-1 : ℤˣ) : F) = (-1 : F) := by simp
     rw [this]
     exact CharTwo.neg_eq 1
-  · rw [coe_permGL, permMatrix_map_pow (Equiv.swap b b') hq0,
+  · rw [coe_permGL, uniPermMatrix_map_pow (Equiv.swap b b') hq0,
       Matrix.transpose_permMatrix, ← Matrix.permMatrix_mul, mul_inv_cancel, Matrix.permMatrix_one]
-
-theorem block_mul {d : ℕ} {F : Type} [Field F] {I : Finset (Fin d)} {g h : GL (Fin d) F}
-    (hg : ∀ i j, (i ∉ I ∨ j ∉ I) →
-      (g : Matrix (Fin d) (Fin d) F) i j = if i = j then 1 else 0)
-    (hh : ∀ i j, (i ∉ I ∨ j ∉ I) →
-      (h : Matrix (Fin d) (Fin d) F) i j = if i = j then 1 else 0) :
-    ∀ i j, (i ∉ I ∨ j ∉ I) →
-      ((g * h : GL (Fin d) F) : Matrix (Fin d) (Fin d) F) i j = if i = j then 1 else 0 := by
-  intro i j hij
-  rw [Units.val_mul, Matrix.mul_apply]
-  by_cases hi : i ∈ I
-  · have hj : j ∉ I := by rcases hij with h | h; exact absurd hi h; exact h
-    rw [Finset.sum_eq_single j]
-    · rw [hh j j (Or.inr hj), ite_eq_left rfl, mul_one]
-      exact hg i j (Or.inr hj)
-    · intro b _ hbj
-      rw [hh b j (Or.inr hj)]
-      simp [hbj]
-    · intro hnot
-      exact absurd (Finset.mem_univ j) hnot
-  · rw [Finset.sum_eq_single i]
-    · rw [hg i i (Or.inl hi), ite_eq_left rfl, one_mul]
-      exact hh i j (Or.inl hi)
-    · intro b _ hbi
-      rw [hg i b (Or.inl hi)]
-      simp [show i ≠ b from fun h => hbi h.symm]
-    · intro hnot
-      exact absurd (Finset.mem_univ i) hnot
 
 theorem swap_permMatrix_block {d : ℕ} {F : Type} [Field F] {b b' : Fin d}
     {I : Finset (Fin d)} (hbI : b ∈ I) (hb'I : b' ∈ I) :
@@ -219,7 +179,7 @@ theorem swap_permMatrix_block {d : ℕ} {F : Type} [Field F] {b b' : Fin d}
       · subst hxb'; rwa [Equiv.swap_apply_right]
       · rwa [Equiv.swap_apply_of_ne_of_ne hxb hxb']
   intro i j hij
-  rw [coe_permGL, permMatrix_apply']
+  rw [coe_permGL, uniPermMatrix_apply']
   by_cases h : i = j
   · subst h
     have hi : i ∉ I := hij.elim id id
@@ -244,24 +204,6 @@ theorem swap_permMatrix_block {d : ℕ} {F : Type} [Field F] {b b' : Fin d}
           exact h hsw
     rw [ite_eq_right hsw_ne]
 
-theorem diagonal_comm_permMatrix_swap {d : ℕ} {F : Type} [Field F] {b b' : Fin d}
-    {h : Fin d → F} (hh : h b = h b') :
-    Matrix.diagonal h * (Equiv.swap b b').permMatrix F =
-      (Equiv.swap b b').permMatrix F * Matrix.diagonal h := by
-  have hswap : ∀ i, h (Equiv.swap b b' i) = h i := by
-    intro i
-    by_cases hib : i = b
-    · subst hib; rw [Equiv.swap_apply_left, hh]
-    · by_cases hib' : i = b'
-      · subst hib'; rw [Equiv.swap_apply_right, hh]
-      · rw [Equiv.swap_apply_of_ne_of_ne hib hib']
-  ext i j
-  rw [Matrix.diagonal_mul, Matrix.mul_diagonal, permMatrix_apply']
-  by_cases hij : Equiv.swap b b' i = j
-  · rw [ite_eq_left hij, mul_one, one_mul]
-    rw [← hij, hswap i]
-  · rw [ite_eq_right hij, mul_zero, zero_mul]
-
 theorem det_eq_one_of_mem_UniSU {n d : ℕ} {F : Type} [Field F] {g : GL (Fin d) F}
     (hg : g ∈ UniSU n d F) : (g : Matrix (Fin d) (Fin d) F).det = 1 := by
   have hle : UniSU n d F ≤ (Matrix.GeneralLinearGroup.det : GL (Fin d) F →* Fˣ).ker := by
@@ -271,20 +213,6 @@ theorem det_eq_one_of_mem_UniSU {n d : ℕ} {F : Type} [Field F] {g : GL (Fin d)
   have hmem := hle hg
   rw [MonoidHom.mem_ker, Units.ext_iff] at hmem
   simpa using hmem
-
-private theorem uniArith_charP_two {p n d : ℕ} {F : Type} [Field F] [Finite F]
-    (h : UniArith p n d F) : CharP F 2 := by
-  have hn : 1 ≤ n := h.2.2.2.2.1
-  have hcard : Nat.card F = (2 ^ n) ^ 2 := h.2.2.2.1
-  have hring : ringChar F = 2 := by
-    have h2dvd : 2 ∣ Nat.card F := by
-      rw [hcard, sq]
-      exact dvd_mul_of_dvd_left (dvd_pow_self 2 (by omega : n ≠ 0)) _
-    have := Fintype.ofFinite F
-    rw [FiniteField.even_card_iff_char_two, ← Nat.card_eq_fintype_card]
-    exact Nat.dvd_iff_mod_eq_zero.mp h2dvd
-  rw [← hring]
-  exact ringChar.charP F
 
 private theorem uniArith_p_ne_two {p n d : ℕ} {F : Type} [Field F]
     (h : UniArith p n d F) : p ≠ 2 := by
@@ -313,7 +241,7 @@ private theorem permGL_swap_ne_one {d : ℕ} {F : Type} [Field F] {b b' : Fin d}
   have hPb : ((permGL (Equiv.swap b b') : GL (Fin d) F) :
       Matrix (Fin d) (Fin d) F) b b' = 1 := by
     change ((Equiv.swap b b').permMatrix F) b b' = 1
-    rw [permMatrix_apply', Equiv.swap_apply_left, ite_eq_left rfl]
+    rw [uniPermMatrix_apply', Equiv.swap_apply_left, ite_eq_left rfl]
   have h1b : ((1 : GL (Fin d) F) : Matrix (Fin d) (Fin d) F) b b' = 0 := by
     rw [Units.val_one, Matrix.one_apply_ne hbb']
   rw [hPb, h1b] at hmat

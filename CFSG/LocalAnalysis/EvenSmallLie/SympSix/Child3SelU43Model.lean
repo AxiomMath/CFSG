@@ -1,6 +1,5 @@
 module
 
-public import CFSG.LocalAnalysis.EvenSmallLie.SympSix.Child3SelU43Check
 public import CFSG.LocalAnalysis.EvenSmallLie.SympSix.Child3SelU43Gen
 public import CFSG.LieType.Multipliers.U43
 public import CFSG.RankThree.PartTwo.Sec4.Item47Unitary
@@ -12,17 +11,17 @@ public import CFSG.LieType.Chevalley.LangRootArithmetic
 public import CFSG.LinearAlgebra.LinearGroups.CoordinateData
 public import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedField
 public import CFSG.LocalAnalysis.ComponentInitial.SuzukiModelSchreier
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeModel
 public import CFSG.LocalAnalysis.EvenSmallLie.SympSix.Child3Defs
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.SuzukiModelPointStructure
-public import CFSG.Permutation.BurnsideSchur
 public import CFSG.RankThree.PartTwo.Sec12.Notation
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiItem411
 public import CFSG.RankThree.PartTwo.Sec8.Statements
 public import CFSG.Sporadic.SmallOddCore.CheckSpec
 public import CFSG.StronglyEmbedded.ParityCriterion
+import Certificates.Kernel.LocalComp.U43K
+public import CFSG.LocalAnalysis.EvenSmallLie.SympSix.Child3SelU43Data
 
 public noncomputable section
 
@@ -31,7 +30,7 @@ namespace CFSG.EvenSmallLie.Child3.SelU43
 open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Certificates CFSG.Certificates.Native
 open CFSG.LieType.Multipliers.U43 CFSG.ComponentClassification.J2Cover
 open CFSG.EvenSmallLie.OmegaEight (pushWords wordsOf size_pushWords pushWords_getElem!
-  chain_strong_spec chain_word_mem getElem!_rawInvs')
+  chain_strong_spec chain_word_mem)
 
 theorem autGens_size : autGens.size = 4 := rfl
 
@@ -69,7 +68,7 @@ theorem autChain_ok :
     rawChainOK 820 (autS.extract 0 4) autS (autBase.map Fin.val).toArray
         (wordsOf 4 autWords) 4 = true ∧
       rawOrbitSizes 820 autS (autBase.map Fin.val).toArray = [540, 252, 2, 24, 4] := by
-  have h := autChain_check
+  have h := CertificateChecks.KernelLC.U43.autChain
   simp only [autChainCheck, Bool.and_eq_true, beq_iff_eq] at h
   exact h
 
@@ -78,7 +77,7 @@ theorem sylowChain_ok :
       rawChainOK 820 (sylowS.extract 0 4) sylowS (sylowBase.map Fin.val).toArray
         (wordsOf 4 sylowWords) 4 = true ∧
       rawOrbitSizes 820 sylowS (sylowBase.map Fin.val).toArray = [256, 4] := by
-  have h := sylowChain_check
+  have h := CertificateChecks.KernelLC.U43.sylowChain
   simp only [sylowChainCheck, Bool.and_eq_true, beq_iff_eq] at h
   exact ⟨h.1.1, h.1.2, h.2⟩
 
@@ -93,7 +92,7 @@ theorem card_sylowT : Nat.card sylowT = 1024 := by
 theorem tChain_ok :
     rawChainOK 820 (chainS.extract 0 2) chainS (chainBase.map Fin.val).toArray chainW 4 = true ∧
       rawOrbitSizes 820 chainS (chainBase.map Fin.val).toArray = [540, 252, 24] := by
-  have h := tChain_check
+  have h := CertificateChecks.KernelLC.U43.tChain
   simp only [tChainCheck, Bool.and_eq_true, beq_iff_eq] at h
   exact h
 
@@ -161,7 +160,7 @@ theorem norm_ok : ∀ g ∈ [deltaArr, sigmaArr],
     isInvA 820 g (invCand 820 g) = true ∧ ∀ x ∈ [tabA, tabB],
       siftA 820 (rawLevels 820 chainS (chainBase.map Fin.val).toArray)
         (chainBase.map Fin.val).toArray 0 (conjA 820 g x) = true := by
-  have h := norm_check
+  have h := CertificateChecks.KernelLC.U43.normC
   simp only [normCheck, List.all_eq_true, Bool.and_eq_true] at h
   exact h
 
@@ -204,7 +203,7 @@ theorem autT_le_normalizer :
 
 theorem eq_one_of_comm_tT
     {c : Equiv.Perm (Fin 820)} (hc : ∀ g ∈ tT, g * c = c * g) : c = 1 :=
-  eq_one_of_centOK chainS_spec cent_check hc
+  eq_one_of_centOK chainS_spec CertificateChecks.KernelLC.U43.centC hc
 
 theorem tT_eq_psi :
     tT = Subgroup.closure {psi xElt, psi yElt} := by
@@ -237,23 +236,11 @@ theorem closure_xy' :
   rw [card_X₀, ← card_tT, tT_eq_psi, ← hmap]
   exact Nat.card_le_card_of_surjective _ (psi.subgroupMap_surjective _)
 
-theorem psi_injective' : Function.Injective psi := by
-  have : Finite X₀ := Nat.finite_of_card_ne_zero (by rw [card_X₀]; norm_num)
-  have hle : Nat.card X₀ ≤ Nat.card psi.range := by
-    rw [card_X₀, ← card_tT, tT_eq_psi]
-    refine Subgroup.card_le_of_le ?_
-    rw [Subgroup.closure_le]
-    rintro _ (rfl | rfl)
-    · exact ⟨xElt, rfl⟩
-    · exact ⟨yElt, rfl⟩
-  have hb := psi.rangeRestrict_surjective.bijective_of_nat_card_le hle
-  exact fun g h hgh => hb.1 (Subtype.ext hgh)
-
 theorem psi_range : psi.range = tT := by
   rw [tT_eq_psi, MonoidHom.range_eq_map, ← closure_xy', MonoidHom.map_closure, Set.image_pair]
 
 @[expose] def tEquiv : X₀ ≃* tT :=
-  (MonoidHom.ofInjective psi_injective').trans (MulEquiv.subgroupCongr psi_range)
+  (MonoidHom.ofInjective CFSG.LieType.Multipliers.U43.psi_injective).trans (MulEquiv.subgroupCongr psi_range)
 
 @[expose] def projSUEquiv :
     CFSG.Assembly.RankThreeEven.projSU 4 3 1 ≃* tT :=

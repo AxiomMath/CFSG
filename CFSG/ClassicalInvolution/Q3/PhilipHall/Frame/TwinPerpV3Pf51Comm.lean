@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinConnTransportLift
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -24,12 +26,6 @@ theorem sl2_centralizes_pow_four : ∀ c : SL(2, ZMod 3),
 theorem sl2_involution_central : ∀ a b : SL(2, ZMod 3), a ^ 2 = 1 → b * a = a * b := by
   decide +kernel
 
-theorem quaternion_pow_four : ∀ q : QuaternionGroup 2, q ^ 4 = 1 := by
-  decide +kernel
-
-theorem quaternion_card : Nat.card (QuaternionGroup 2) = 8 := by
-  rw [Nat.card_eq_fintype_card, QuaternionGroup.card]
-
 theorem mem_iff_pow_four {Y : Type} [Group Y] [Finite Y] {J L : Subgroup Y} (hJL : J ≤ L)
     (hq8 : Nonempty (↥J ≃* QuaternionGroup 2)) (e : ↥L ≃* SL(2, ZMod 3)) :
     ∀ g ∈ L, g ∈ J ↔ g ^ 4 = 1 := by
@@ -45,7 +41,7 @@ theorem mem_iff_pow_four {Y : Type} [Group Y] [Finite Y] {J L : Subgroup Y} (hJL
     rw [← map_pow]
     exact e.map_eq_one_iff
   have hcard : Nat.card {g : L // g ^ 4 = 1} = Nat.card J := by
-    rw [Nat.card_congr q.toEquiv, quaternion_card,
+    rw [Nat.card_congr q.toEquiv, card_quaternion_two,
       Nat.card_congr (e.toEquiv.subtypeEquiv (p := fun g : L => g ^ 4 = 1)
         (q := fun g : SL(2, ZMod 3) => g ^ 4 = 1) (fun g => (key g).symm))]
     exact sl2_card_pow_four
@@ -113,7 +109,7 @@ theorem centralizes_lift_of_centralizes {Y : Type} [Group Y] [Finite Y] {Ω : Se
       have ht1 : e ⟨t, hL.mem⟩ ≠ 1 := fun h' => hL.ne_one (by
         have := e.injective (h'.trans e.map_one.symm)
         simpa using congrArg Subtype.val this)
-      have := Q3T.sl2_involution_unique _ _ h2 h1 ht2 ht1
+      have := sl2_involution_unique _ _ h2 h1 ht2 ht1
       simpa using congrArg Subtype.val (e.injective this)
   have hle : L ≤ Subgroup.centralizer ({x} : Set Y) := by
     refine Q3T.le_of_forall_oddPrimePow_mem hL fun l hl p k hp hp2 hlp => ?_

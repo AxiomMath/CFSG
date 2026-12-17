@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Step17
 public import CFSG.LocalAnalysis.ComponentClassification.AS81GoldschmidtQ
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4Cz2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.Shared.Mathlib.Algebra.CharP.CharAndCard
 
 public section
 
@@ -15,18 +19,6 @@ open CFSG.LocalAnalysis.ComponentInitial.FieldFourCover LinearFlag
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem map_subgroupOf_inf_center {A H : Subgroup G} (hHA : H ≤ A) :
-    (H.subgroupOf A ⊓ center ↥A).map A.subtype = H ⊓ centralizer (A : Set G) := by
-  ext x
-  constructor
-  · rintro ⟨y, ⟨hyH, hyZ⟩, rfl⟩
-    refine ⟨mem_subgroupOf.mp hyH, mem_centralizer_iff.mpr fun a ha => ?_⟩
-    exact congrArg Subtype.val (mem_center_iff.mp hyZ ⟨a, ha⟩)
-  · rintro ⟨hxH, hxC⟩
-    refine ⟨⟨x, hHA hxH⟩, ⟨mem_subgroupOf.mpr hxH, mem_center_iff.mpr fun a => ?_⟩, rfl⟩
-    exact Subtype.ext (mem_centralizer_iff.mp hxC a a.2)
-
 theorem exists_mem_inv_mul_mem_centralizer_of_cover {A H : Subgroup G}
     (hq : CFSG.Open.IsQuasisimple ↥A) (cv : L34Cover ↥A) (hHA : H ≤ A) (hH : IsElemAbelian 2 H)
     (hH16 : Nat.card H = 16 * Nat.card (H ⊓ centralizer (A : Set G) : Subgroup G)) {c : G}
@@ -36,7 +28,7 @@ theorem exists_mem_inv_mul_mem_centralizer_of_cover {A H : Subgroup G}
   have hO := oddCore_le_center hq.1 hq.2
   have : Finite cv.k := Nat.finite_of_card_ne_zero (by rw [cv.card_k]; omega)
   have : CharP cv.k 2 := charP_two_of_card cv.card_k
-  have hH₀ : IsPGroup 2 (H.subgroupOf A) := (isPGroup_two_of_isElemAbelian hH).comap_subtype
+  have hH₀ : IsPGroup 2 (H.subgroupOf A) := (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hH).comap_subtype
   obtain ⟨T, hT⟩ := hH₀.exists_le_sylow
   obtain ⟨φ, hφs, hφk, hφT⟩ := cv.exists_std hO T
   have hH₀2 : ∀ x ∈ (H.subgroupOf A).map φ, x ^ 2 = 1 := by
@@ -44,11 +36,11 @@ theorem exists_mem_inv_mul_mem_centralizer_of_cover {A H : Subgroup G}
     rw [← map_pow, show x ^ 2 = 1 from Subtype.ext (by simpa using hH.2 _ (mem_subgroupOf.mp hx)),
       map_one]
   have hH₀16 : Nat.card ((H.subgroupOf A).map φ) = 16 := by
-    have h1 := card_eq_card_inf_ker_mul_card_map φ (H.subgroupOf A)
+    have h1 := card_eq_mul_card_map φ (H.subgroupOf A)
     rw [hφk, Nat.card_congr (subgroupOfEquivOfLe hHA).toEquiv] at h1
     have h2 : Nat.card (H.subgroupOf A ⊓ center ↥A : Subgroup ↥A) =
         Nat.card (H ⊓ centralizer (A : Set G) : Subgroup G) := by
-      rw [← map_subgroupOf_inf_center hHA, card_map_of_injective A.subtype_injective]
+      rw [← map_inf_center_eq hHA, card_map_of_injective A.subtype_injective]
     rw [h2, hH16] at h1
     have hpos : 0 < Nat.card (H ⊓ centralizer (A : Set G) : Subgroup G) := Nat.card_pos
     have := Nat.eq_of_mul_eq_mul_left hpos (h1.symm.trans (mul_comm _ _))
@@ -117,7 +109,7 @@ theorem centralizer_eq_sup_of_le (hF : Frame G A A R g E F) (hL : TypeL34 (rankT
     centralizer (X : Set G) = X ⊔ AS76b.oddCoreIn (centralizer (A : Set G)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hstd := hF.base.hyp.standard
-  have hKte := AS76b.tightlyEmbedded_centralizer hstd
+  have hKte := standardComponentIsStandard.tightlyEmbedded_centralizer hstd
   have hNK := AS76b.normalizer_centralizer_eq hstd
   have hR := hF.sylowR
   obtain ⟨cv⟩ := exists_l34Cover hstd.1.1 hL hstd.1.2 (sq_eq_one_of_mem_center hR hF.elemR)
@@ -132,7 +124,7 @@ theorem centralizer_eq_sup_of_le (hF : Frame G A A R g E F) (hL : TypeL34 (rankT
     mem_centralizer_iff.mpr fun y hy => hcomm y hy x hx
   have hXK : X ⊓ centralizer (A : Set G) = R :=
     hR.eq_of_le (le_inf hRX hR.le) inf_le_right
-      ((isPGroup_two_of_isElemAbelian hXe).to_le inf_le_left)
+      ((LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hXe).to_le inf_le_left)
   have hH16 : Nat.card X = 16 * Nat.card (X ⊓ centralizer (A : Set G) : Subgroup G) := by
     rw [hXK, hF.cardR, hX64]
   have hR1 : R ≠ ⊥ := AS76b.isSylowOf_ne_bot_of_even hR hKte.1
@@ -148,9 +140,9 @@ theorem centralizer_eq_sup_of_le (hF : Frame G A A R g E F) (hL : TypeL34 (rankT
       (hCN c hc) fun h hh => mul_inv_eq_iff_eq_mul.mpr (mem_centralizer_iff.mp hc h hh).symm
     rw [hK] at hd
     rw [show c = h * (h⁻¹ * c) by group]
-    refine mul_mem (mem_sup_left hh) ?_
+    refine mul_mem (Subgroup.mem_sup_left hh) ?_
     exact (sup_le_sup_right hRX _ : R ⊔ _ ≤ X ⊔ _) hd
-  · have hoK := AS76b.oddCoreIn_le (centralizer (A : Set G)) ho
+  · have hoK := Asc76X.oddCoreIn_le (centralizer (A : Set G)) ho
     exact mem_centralizer_iff.mpr fun x hx => (mem_centralizer_iff.mp hoK x (hXA hx))
 
 end Frame

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSmallConfGen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -78,10 +79,10 @@ theorem Q_eq_of_check {QQ QL : RawSchreierDatum n} (hQL : ValidSchreier QL)
     QQ.originalSubgroup = QQ.originalSubgroup ⊓ QL.originalSubgroup ⊔ zpowers τ ⊔ zpowers s := by
   set Q₀ := QQ.originalSubgroup
   set S := Q₀ ⊓ QL.originalSubgroup ⊔ zpowers τ ⊔ zpowers s
-  have hτS : τ ∈ S := mem_sup_left (mem_sup_right (mem_zpowers τ))
-  have hsS : s ∈ S := mem_sup_right (mem_zpowers s)
+  have hτS : τ ∈ S := Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers τ))
+  have hsS : s ∈ S := Subgroup.mem_sup_right (mem_zpowers s)
   have hDS : ∀ d ∈ Q₀, d ∈ QL.originalSubgroup → d ∈ S := fun d hd hdL =>
-    mem_sup_left (mem_sup_left (⟨hd, hdL⟩ : d ∈ Q₀ ⊓ QL.originalSubgroup))
+    Subgroup.mem_sup_left (Subgroup.mem_sup_left (⟨hd, hdL⟩ : d ∈ Q₀ ⊓ QL.originalSubgroup))
   apply le_antisymm
   · have hgen : ∀ q ∈ qgens, q ∈ S := by
       intro q hq
@@ -177,7 +178,7 @@ theorem normal_E16_of_check {QR QP : RawSchreierDatum n} (hQR : ValidSchreier QR
     rw [List.any_eq_false]
     intro r hr
     have hr' := (mem_elemsT QR hQR r).1 hr
-    simp [mul_comm_of_sq hA'2 hwA (hA'n r hr' w hwA)]
+    simp [comm_of_sq hA'2 hwA (hA'n r hr' w hwA)]
   simp only [hA'2 w hwA, hs, hno' w hwA, hany, decide_true, Bool.not_true, Bool.false_or,
     decide_eq_true_eq] at h1
   have := card_le_length (E := A') (L := (elemsT QR).filter fun y => decide (y * y = 1) &&
@@ -187,7 +188,7 @@ theorem normal_E16_of_check {QR QP : RawSchreierDatum n} (hQR : ValidSchreier QR
       simp only [hA'2 y hy, hno' y hy, decide_true, Bool.not_false, Bool.and_true,
         Bool.true_and, List.all_eq_true, decide_eq_true_eq]
       intro r hr
-      exact mul_comm_of_sq hA'2 hy (hA'n r ((mem_elemsT QR hQR r).1 hr) w hwA)
+      exact comm_of_sq hA'2 hy (hA'n r ((mem_elemsT QR hQR r).1 hr) w hwA)
   omega
 
 

@@ -18,7 +18,7 @@ theorem isPGroup_sXT (X T : Subgroup G) : IsPGroup 2 ↥(sXT X T) :=
   CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _
 
 theorem sXT_le_T {X T : Subgroup G} (hT : quasithinIsSylowTwo T) : sXT X T ≤ T :=
-  pCoreOf_two_le_of_isSylowTwoOf (isSylowTwoOf_of_quasithinIsSylowTwo hT le_sup_right)
+  F53Push.pCoreOf_le_of_sylow (isSylowTwoOf_of_quasithinIsSylowTwo hT le_sup_right)
 
 omit [Finite G] in
 theorem le_normalizer_sXT (X T : Subgroup G) :
@@ -41,7 +41,7 @@ theorem pCoreOf_normalizer_le_sXT {X T U : Subgroup G} (hT : quasithinIsSylowTwo
     pCoreOf 2 (Subgroup.normalizer (U : Set G)) ≤ sXT X T := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hN := CFSG.LieType.BorelTits.le_normalizer_pCoreOf (r := 2) (Subgroup.normalizer (U : Set G))
-  exact le_sXT (pCoreOf_two_le_of_isSylowTwoOf (isSylowTwoOf_of_quasithinIsSylowTwo hT hTU))
+  exact le_sXT (F53Push.pCoreOf_le_of_sylow (isSylowTwoOf_of_quasithinIsSylowTwo hT hTU))
     (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _) (hXU.trans hN) (hTU.trans hN)
 
 section Star

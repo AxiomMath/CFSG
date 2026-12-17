@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S152He12B
 public import CFSG.Quasithin.EmptyFaithful.S152L27A
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -122,7 +124,7 @@ theorem exists_threeComplement_caseI {K : Subgroup Y} (hK : K.Normal)
     have hn1 : n = 1 := orderOf_eq_one_iff.mp h1n
     have hπu : π (u : Y) = 1 := by rw [← hnu, hn1]; rfl
     have huQ : (u : Y) ∈ Q := (QuotientGroup.eq_one_iff _).mp hπu
-    have := eq_one_of_odd_of_mem_pGroup hQ2 huQ (by rw [hu3]; decide)
+    have := eq_one_of_odd_of_mem hQ2 huQ (by rw [hu3]; decide)
     rw [this, orderOf_one] at hu3
     omega
   · intro y hy

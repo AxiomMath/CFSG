@@ -2,6 +2,7 @@ module
 
 public import Certificates.Certificate707010
 public import CFSG.Quasithin.Recognition.CertTriality
+import CFSG.Shared.Certificates.Kernel.D4.Card8078
 
 public section
 
@@ -11,19 +12,12 @@ open Subgroup CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Certificates.Nat
   CFSG.Monster.B.Fischer CFSG.RankThree.Native CFSG.Quasithin CFSG.AGLEmbedding.D4Two
   CFSG.AGLEmbedding.ChevOuter CFSG.StandardType.TriD4TwoRow
 
-theorem d4Phi_facts :
-    (∀ i : Fin 2457, lineCert.pts[(d4Phi i : ℕ)]! = frobCode lineCert.pts[(i : ℕ)]!) ∧
-      Rep 2457 (phiArr ()) d4Phi ∧ d4Phi ^ 3 = 1 ∧
-      ∀ k < 18,
-        d4Phi * d4Rho (letterX k) = d4Rho (letterX (sg k)) * d4Phi :=
-  Certificates.certificate707010
-
 theorem d4Phi_pow_three : d4Phi ^ 3 = 1 :=
-  d4Phi_facts.2.2.1
+  Certificates.certificate707010.2.2.1
 
 theorem d4Phi_mul_letter {k : ℕ}
     (hk : k < 18) : d4Phi * d4Rho (letterX k) = d4Rho (letterX (sg k)) * d4Phi :=
-  d4Phi_facts.2.2.2 k hk
+  Certificates.certificate707010.2.2.2 k hk
 
 theorem d4Phi_conj_d4Rho
     (g : lineGroup) : d4Phi * d4Rho g * d4Phi⁻¹ = d4Rho (phiT g) := by
@@ -57,7 +51,7 @@ theorem d4Phi_conj_mem
 
 theorem card_lineGroup : Nat.card lineGroup = 211341312 := by
   rw [lineGroup_eq]
-  exact card_trialityGroup8
+  exact CertificateChecks.KernelD4.card8078
 
 theorem d4Phi_not_inner :
     ¬ ∃ x ∈ d4P, ∀ y ∈ d4P, d4Phi * y * d4Phi⁻¹ = x * y * x⁻¹ := by

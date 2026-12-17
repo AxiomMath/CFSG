@@ -3,6 +3,12 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1F3L57
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1F3S7Config
 public import CFSG.LocalAnalysis.ComponentClassification.Sol78Residual
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Walter.W67.W1Prop24B
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public noncomputable section
 
@@ -69,7 +75,7 @@ theorem le_sup_pPrimeCore_of_aut {M : Subgroup G} [hMn : M.Normal]
     UnbalancingLocal.conjQuotAction M (pPrimeCore 2 ↥M) with hψ
   set z' : ↥M := ⟨z, hzX⟩ with hz'
   have hz'2 : orderOf z' = 2 := by rw [hz', Subgroup.orderOf_mk]; exact hz
-  have hOMo : Odd (Nat.card (pPrimeCore 2 ↥M)) := F3L57.odd_card_pPrimeCore ↥M
+  have hOMo : Odd (Nat.card (pPrimeCore 2 ↥M)) := EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore ↥M
   have hstep : ∀ h ∈ H, ∃ d ∈ D, d⁻¹ * h ∈ ψ.ker := by
     intro h hh
     obtain ⟨a, m, hm, hn⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos h).ne'
@@ -134,7 +140,7 @@ theorem le_sup_pPrimeCore_of_aut {M : Subgroup G} [hMn : M.Normal]
       have h1 : Subgroup.inclusion hTM t ∈ pPrimeCore 2 ↥M := (QuotientGroup.eq_one_iff _).mp ht
       obtain ⟨k, hk⟩ := h2T t t.2
       have h2 : (Subgroup.inclusion hTM t) ^ 2 ^ k = 1 := Subtype.ext (by simpa using hk)
-      have h3' := F3L57.eq_one_of_pow_two_pow_of_mem hOMo h1 h2
+      have h3' := eq_one_of_two_elem hOMo h1 h2
       rw [mem_bot]
       exact Subgroup.inclusion_injective hTM (h3'.trans (map_one _).symm)
     have hφZ : φ.range ≤ center (↥M ⧸ pPrimeCore 2 ↥M) := by
@@ -172,7 +178,7 @@ theorem le_sup_pPrimeCore_of_aut {M : Subgroup G} [hMn : M.Normal]
   have hw : d⁻¹ * h ∈ W := mem_inf.mpr ⟨hdk, mul_mem (inv_mem (mem_inf.mp hdD).2) hh⟩
   have h1 : h = d * (d⁻¹ * h) := by group
   rw [h1]
-  exact mul_mem (mem_sup_right hdD) (hWle hw)
+  exact mul_mem (Subgroup.mem_sup_right hdD) (hWle hw)
 
 theorem harris82Lemma57_of_aut {M : Subgroup G} [M.Normal]
     (hM2 : ∀ g : G, ∀ k : ℕ, g ^ 2 ^ k = 1 → g ∈ M)
@@ -193,7 +199,7 @@ theorem harris82Lemma57_of_aut {M : Subgroup G} [M.Normal]
   set J₁ := J ⊓ M with hJ₁def
   have hJ₁D : J₁ ≤ M ⊓ H := le_inf inf_le_right (inf_le_left.trans hJH)
   have hDn : M ⊓ H ≤ normalizer (OH : Set G) :=
-    inf_le_right.trans (F3L57.le_normalizer_map_subtype (pPrimeCore 2 ↥H))
+    inf_le_right.trans (LocalAnalysis.RankFourTheoremC.PEmpty.I292.le_normalizer_map_subtype (pPrimeCore 2 ↥H))
   have hJeq : J = OH ⊔ J₁ := by
     apply le_antisymm
     · intro x hx
@@ -222,14 +228,14 @@ theorem harris82Lemma57_of_aut {M : Subgroup G} [M.Normal]
       exact hJ₁J.comap _
     exact IsSubnormal.step _ _ (subgroupOf_mono H inf_le_left) hJs hJ₁J'
   have hJ₁s : (J₁.subgroupOf (M ⊓ H)).IsSubnormal :=
-    F3L57.isSubnormal_subgroupOf_of_le inf_le_right hJ₁sH
+    isSubnormal_subgroupOf_mono inf_le_right hJ₁sH
   have hDH : ((M ⊓ H).subgroupOf H).Normal := by
     rw [inf_subgroupOf_right]
     infer_instance
   have hOD : (pPrimeCore 2 ↥(M ⊓ H)).map (M ⊓ H).subtype ≤ OH :=
     F3L57.map_pPrimeCore_le_of_normal inf_le_right hDH
   have hOJ₁ : (pPrimeCore 2 ↥J₁).map J₁.subtype = (pPrimeCore 2 ↥(M ⊓ H)).map (M ⊓ H).subtype := by
-    rw [F3L57.map_pPrimeCore_eq_inf hJ₁D hJ₁s]
+    rw [UnbalancedCorr.map_pPrimeCore_eq_inf_of_subgroupOf hJ₁D hJ₁s]
     refine inf_eq_right.mpr (le_inf (hOD.trans hOHJ) ?_)
     exact (map_subtype_le _).trans inf_le_left
   obtain ⟨-, -, -, ⟨esat⟩⟩ := F3.saturate (hJ₁D.trans inf_le_right) hJ₁sH
@@ -254,16 +260,6 @@ theorem harris82Lemma57_of_aut {M : Subgroup G} [M.Normal]
     · rintro ⟨y, ⟨k, hk⟩, rfl⟩
       exact ⟨⟨y, y.2.1⟩, ⟨k, Subtype.ext (by simpa using congrArg Subtype.val hk)⟩, rfl⟩
   exact ⟨⟨hJ₁D, hJ₁s, hOJ₁, hJ₁iso⟩, hJeq, hO2⟩
-
-omit [Finite G] in
-theorem mem_of_pow_mem_of_coprime {K : Subgroup G} {l : G} {a b : ℕ} (hab : Nat.Coprime a b)
-    (ha : l ^ a ∈ K) (hb : l ^ b ∈ K) : l ∈ K := by
-  have h := Nat.gcd_eq_gcd_ab a b
-  rw [hab.gcd_eq_one, Nat.cast_one] at h
-  have hl : l = (l ^ (a : ℤ)) ^ Nat.gcdA a b * (l ^ (b : ℤ)) ^ Nat.gcdB a b := by
-    rw [← zpow_mul, ← zpow_mul, ← zpow_add, ← h, zpow_one]
-  rw [hl]
-  exact mul_mem (zpow_mem (by rwa [zpow_natCast]) _) (zpow_mem (by rwa [zpow_natCast]) _)
 
 theorem mem_of_mem_sup_of_pow {K L : Subgroup G} (hLN : L ≤ normalizer (K : Set G))
     (hO : GH74.GLS.oPrimeResidualOf 2 L ≤ K) {g : G} (hg : g ∈ K ⊔ L) {k : ℕ}
@@ -290,7 +286,7 @@ theorem mem_of_mem_sup_of_pow {K L : Subgroup G} (hLN : L ≤ normalizer (K : Se
     rw [Sol78.oPrimeResidualOf_eq_closure]
     refine subset_closure ⟨pow_mem hl m, a, ?_⟩
     rw [← pow_mul, mul_comm, ← hn, pow_orderOf_eq_one])
-  exact mul_mem (mem_of_pow_mem_of_coprime
+  exact mul_mem (mem_of_pow_mem_of_coprime_GB1
     (Nat.Coprime.pow_right k (Nat.coprime_two_right.mpr hm)).symm hl2k hlm) hk₀
 
 omit [Finite G] in
@@ -389,14 +385,14 @@ theorem lemma57_fourGroup {z₁ z₂ : G} (hz₂ : orderOf z₂ = 2) {L K : Subg
     rw [hAeq]
     exact isSubnormal_sup_of_normal hNCW hLCW hNn hLs
   have hOAW : OA ≤ OW := by
-    rw [hOA, F3L57.map_pPrimeCore_eq_inf hACW hAs]
+    rw [hOA, UnbalancedCorr.map_pPrimeCore_eq_inf_of_subgroupOf hACW hAs]
     exact inf_le_right
   have hLeq : L = OW ⊔ (L ⊓ K) := by
     apply le_antisymm
     · intro l hl
-      have hlA : l ∈ A := by rw [hAeq]; exact mem_sup_right hl
+      have hlA : l ∈ A := by rw [hAeq]; exact Subgroup.mem_sup_right hl
       have hKAn : K ⊓ A ≤ normalizer (OA : Set G) :=
-        inf_le_right.trans (F3L57.le_normalizer_map_subtype (pPrimeCore 2 ↥A))
+        inf_le_right.trans (LocalAnalysis.RankFourTheoremC.PEmpty.I292.le_normalizer_map_subtype (pPrimeCore 2 ↥A))
       have hl' : l ∈ ((K ⊓ A ⊔ OA : Subgroup G) : Set G) := by
         rw [sup_comm]
         exact hA hlA
@@ -440,11 +436,11 @@ theorem lemma57_fourGroup {z₁ z₂ : G} (hz₂ : orderOf z₂ = 2) {L K : Subg
       rw [heq]
       exact hJ₁L.comap _
     exact IsSubnormal.step _ _ (subgroupOf_mono CW inf_le_left) hLs hJ₁L'
-  have hJ₁sN : (J₁.subgroupOf N).IsSubnormal := F3L57.isSubnormal_subgroupOf_of_le hNCW hJ₁sCW
+  have hJ₁sN : (J₁.subgroupOf N).IsSubnormal := isSubnormal_subgroupOf_mono hNCW hJ₁sCW
   have hON : (pPrimeCore 2 ↥N).map N.subtype ≤ OW :=
     F3L57.map_pPrimeCore_le_of_normal hNCW hNn
   have hOJ₁ : (pPrimeCore 2 ↥J₁).map J₁.subtype = (pPrimeCore 2 ↥N).map N.subtype := by
-    rw [F3L57.map_pPrimeCore_eq_inf hJ₁N hJ₁sN]
+    rw [UnbalancedCorr.map_pPrimeCore_eq_inf_of_subgroupOf hJ₁N hJ₁sN]
     refine inf_eq_right.mpr (le_inf (hON.trans hOWL) ?_)
     exact (map_subtype_le _).trans inf_le_left
   obtain ⟨-, -, -, ⟨esat⟩⟩ := F3.saturate hJ₁CW hJ₁sCW
@@ -480,7 +476,7 @@ theorem lemma57_fourGroup_map {z₁ z₂ : G} (hz₂ : orderOf z₂ = 2) {L K : 
     IsSolvableTwoComponentIn (((L ⊓ K).subgroupOf K).map (QuotientGroup.mk' (pPrimeCore 2 ↥K)))
       (centralizer {(QuotientGroup.mk (⟨z₂, hz₂K⟩ : ↥K) : ↥K ⧸ pPrimeCore 2 ↥K)}) := by
   obtain ⟨h1, -, -⟩ := lemma57_fourGroup hz₂ hL hK₁ hO hN hz₂K ha hb
-  have h2 := F3S7.isSolvableTwoComponentIn_subgroupOf h1.1 inf_le_left h1
+  have h2 := F3L226.isSolvableTwoComponentIn_subgroupOf h1.1 inf_le_left h1
   have hC : (K ⊓ centralizer {z₂}).subgroupOf K = centralizer {(⟨z₂, hz₂K⟩ : ↥K)} := by
     rw [inf_comm, inf_subgroupOf_right]
     ext x

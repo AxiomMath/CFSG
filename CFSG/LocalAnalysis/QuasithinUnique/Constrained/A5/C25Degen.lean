@@ -13,10 +13,6 @@ section Degen
 
 variable {X : Type*} [Group X] [Finite X]
 
-omit [Finite X] in
-theorem isElemAbelian_map_subtype_gen {p : ℕ} {K : Subgroup X} {E : Subgroup K}
-    (h : IsElemAbelian p E) : IsElemAbelian p (E.map K.subtype) := CFSG.Open.IsElemAbelian.map h _
-
 theorem exists_independent_three_pair {E : Subgroup X} (hE : IsElemAbelian 3 E)
     (hc : Nat.card E = 9) :
     ∃ u ∈ E, ∃ v ∈ E, orderOf u = 3 ∧ orderOf v = 3 ∧ u * v = v * u ∧

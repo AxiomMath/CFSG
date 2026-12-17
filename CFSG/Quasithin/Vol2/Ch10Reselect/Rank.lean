@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10Reselect.Basic
 public import CFSG.Quasithin.Vol2.Ch10Reselect.Counting
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -12,16 +13,6 @@ open CFSG.Quasithin.Vol2.Ch10 CFSG.Quasithin.Vol2.Ch10.SecA
 open scoped IsMulCommutative
 
 variable {G : Type} [Group G] [Finite G] {T L I : Subgroup G}
-
-omit [Finite G] in
-theorem isPGroup_zpowers_of_orderOf_eq {r : ℕ} {z : G} (hz : orderOf z = r) :
-    IsPGroup r (Subgroup.zpowers z) := by
-  intro ⟨g, hg⟩
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
-  refine ⟨1, Subtype.ext ?_⟩
-  simp only [pow_one, Subgroup.coe_pow, Subgroup.coe_one]
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, ← hz, pow_orderOf_eq_one,
-    one_zpow]
 
 omit [Finite G] in
 theorem commute_of_mem_closure_pair {a z x : G} (hxa : x * a = a * x) (hxz : x * z = z * x)
@@ -74,19 +65,6 @@ theorem isPGroup_closure_pair {r : ℕ} {a z : G} (ha : orderOf a = r) (hz : ord
   intro ⟨g, hg⟩
   exact ⟨1, Subtype.ext (by simpa using (hmain g hg).1)⟩
 
-omit [Finite G] in
-theorem eq_one_of_mem_isPGroup_two {X : Subgroup G} (hX : IsPGroup 2 X) {x : G} (hx : x ∈ X)
-    {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) (hxr : x ^ r = 1) : x = 1 := by
-  obtain ⟨k, hk⟩ := hX ⟨x, hx⟩
-  have hk' : x ^ (2 ^ k) = 1 := by simpa using congrArg Subtype.val hk
-  have h1 : orderOf x ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk'
-  have h2 : orderOf x ∣ r := orderOf_dvd_of_pow_eq_one hxr
-  have hcop : Nat.Coprime (2 ^ k) r :=
-    Nat.Coprime.pow_left k ((Nat.coprime_primes Nat.prime_two hr).mpr (Ne.symm hr2))
-  have h3 : orderOf x ∣ Nat.gcd (2 ^ k) r := Nat.dvd_gcd h1 h2
-  rw [Nat.Coprime.gcd_eq_one hcop] at h3
-  exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp h3)
-
 theorem mem_fsuL0_of_orderOf_eq (h37 : Vol2Native.A37ForSQTKCat)
     (h38 : Vol2Native.A38ForSQTKCat) (hfsu : FSU G T L I) (hlt : L < fsuL0 T L)
     (hA : Concl326A T L I) {r : ℕ} [hr : Fact r.Prime] (hr2 : r ≠ 2) (hrL : r ∣ Nat.card L)
@@ -98,7 +76,7 @@ theorem mem_fsuL0_of_orderOf_eq (h37 : Vol2Native.A37ForSQTKCat)
   have hzL := mem_normalizer_of_odd_orderOf h37 h38 hfsu hlt hz hodd
   have hzLt := mem_normalizer_conjugate_of_mem_normalizer h37 h38 hfsu hlt ht htn hz hzL
   obtain ⟨a, haL, har, hac⟩ := exists_orderOf_eq_mem_centralizer (r := r)
-    (isPGroup_zpowers_of_orderOf_eq hzr) (Subgroup.zpowers_le.mpr hzL) hrL
+    (isPGroup_zpowers_of_orderOf hzr) (Subgroup.zpowers_le.mpr hzL) hrL
   have haz : a * z = z * a := (hac z (Subgroup.mem_zpowers z)).symm
   have hP' := isPGroup_closure_pair har hzr haz
   have hP'N : Subgroup.closure ({a, z} : Set G) ≤
@@ -107,7 +85,7 @@ theorem mem_fsuL0_of_orderOf_eq (h37 : Vol2Native.A37ForSQTKCat)
     rintro x (rfl | rfl)
     · exact le_normalizer_conjugate hloc (le_fsuM T L ht) haL
     · exact hzLt
-  have hrLt : r ∣ Nat.card (CFSG.conjugate L t) := by rwa [card_conjugate L t]
+  have hrLt : r ∣ Nat.card (CFSG.conjugate L t) := by rwa [GH74.GLS.Stage1.Thm3.Sec8.conjugate_card L t]
   obtain ⟨b, hbLt, hbr, hbc⟩ := exists_orderOf_eq_mem_centralizer hP' hP'N hrLt
   have hab : a * b = b * a := hbc a (Subgroup.subset_closure (Or.inl rfl))
   have hbz : b * z = z * b := (hbc z (Subgroup.subset_closure (Or.inr rfl))).symm
@@ -145,7 +123,7 @@ theorem mem_fsuL0_of_orderOf_eq (h37 : Vol2Native.A37ForSQTKCat)
     have har1 : a ^ r = 1 := by rw [← har]; exact pow_orderOf_eq_one a
     have hbr1 : b ^ r = 1 := by rw [← hbr]; exact pow_orderOf_eq_one b
     have hai1 : a ^ i = 1 := by
-      refine eq_one_of_mem_isPGroup_two (X := pCoreOf 2 (fsuL0 T L))
+      refine u4x_eq_one_of_isPGroup (S := pCoreOf 2 (fsuL0 T L))
         (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _) hO hr.out hr2 ?_
       rw [← pow_mul, mul_comm, pow_mul, har1, one_pow]
     have hi : r ∣ i := by
@@ -178,7 +156,7 @@ theorem false_of_mem_centralizer_of_orderOf_eq
   have hO := fsuL0_inf_centralizer_le_of_fsu h37 h38 hfsu (not_le_normalizer_of_lt hlt)
     ⟨hcL0, hcA⟩
   have hcr1 : c ^ r = 1 := by rw [← hcr]; exact pow_orderOf_eq_one c
-  have hc1 := eq_one_of_mem_isPGroup_two (X := pCoreOf 2 (fsuL0 T L))
+  have hc1 := u4x_eq_one_of_isPGroup (S := pCoreOf 2 (fsuL0 T L))
     (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _) hO hr.out hr2 hcr1
   rw [hc1, orderOf_one] at hcr
   exact hr.out.one_lt.ne hcr

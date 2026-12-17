@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecKRSu
 public import CFSG.Quasithin.Vol2.Ch10SecKRSv
 public import CFSG.Quasithin.Vol2.Ch10SecKRSw
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.QTKECore
 
 public section
 
@@ -152,7 +154,7 @@ theorem pCoreOf_theta_ne_bot : pCoreOf 2 (theta (pre ρ P (M 3))) ≠ ⊥ := by
 include hPJ hlift in
 theorem mem_normalizer_theta {d : ↥J} (hd : ρ d ∈ P0) :
     (d : G) ∈ Subgroup.normalizer (theta (pre ρ P (M 3)) : Set G) := by
-  refine mem_normalizer_of_conj_mem fun z hz => conj_mem_theta_of (fun x hx hx3 => ?_) hz
+  refine mem_normalizer_of_forall_conj_mem fun z hz => conj_mem_theta_of (fun x hx hx3 => ?_) hz
   obtain ⟨hxP, hxM⟩ := (mem_pre hPJ).mp hx
   have hx3' : (⟨x, hPJ hxP⟩ : ↥J) ^ 3 = 1 := Subtype.ext (by simpa using hx3)
   have hy3 : ((d * ⟨x, hPJ hxP⟩ * d⁻¹ : ↥J) : G) ^ 3 = 1 := by

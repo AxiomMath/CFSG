@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.D4RC.RxFrame
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -69,19 +70,6 @@ theorem rcfa_unitary_scalar {K' : Type} [Field K'] (q : ℕ) (hq : q ≠ 0) (u :
       1 := by
   rw [rcfa_map_pow_scalar q hq u, Matrix.transpose_smul, Matrix.transpose_one]
   simp only [Matrix.smul_mul, Matrix.one_mul, smul_smul, hu, one_smul]
-
-theorem rcfa_cube_root {K' : Type} [Field K'] [Finite K'] (h : 3 ∣ Nat.card K' - 1) :
-    ∃ x : K', x ^ 3 = 1 ∧ x ≠ 1 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hdvd : 3 ∣ Nat.card K'ˣ := by rw [Nat.card_units]; exact h
-  obtain ⟨g, hg⟩ := exists_prime_orderOf_dvd_card' 3 hdvd
-  have hg3 : g ^ 3 = 1 := by rw [← hg]; exact pow_orderOf_eq_one g
-  refine ⟨(g : K'), ?_, ?_⟩
-  · rw [← Units.val_pow_eq_pow_val, hg3, Units.val_one]
-  · intro h1
-    have hg1 : g = 1 := Units.ext h1
-    rw [hg1, orderOf_one] at hg
-    norm_num at hg
 
 section Aux1
 

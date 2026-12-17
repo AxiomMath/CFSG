@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Recognition.St84.Sec68B
 
 import CFSG.Quasithin.Recognition.St84.Gen.Sec6TorusCent
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -593,11 +594,6 @@ private theorem Q_zero_inf_Q_one_le_L_zero : X.Q 0 ⊓ X.Q 1 ≤ X.L 0 := by
   exact le_oTwoPrime_of_isPGroup ((X.isPGroup_edgeSylow 0).to_le hV1E)
     ((inf_le_left : X.Q 0 ⊓ X.Q 1 ≤ X.Q 0).trans (X.Q_le_Gi 0))
 
-private theorem Q_one_le_L_zero : X.Q 1 ≤ X.L 0 := by
-  refine le_oTwoPrime_of_isPGroup
-    ((X.isPGroup_edgeSylow 0).to_le (X.Q_le_edgeSylow 0)) ?_
-  simpa using (X.Q_le_Gi_adj 1).trans inf_le_left
-
 private theorem relCent_le_Q_zero (hc : CharTwoStab (V := V) (G := G)) (hn0 : 2 ≤ X.n 0)
     (hs : IsSingularity Γ G s) (hodd : Odd s) (h5 : 5 ≤ s)
     (hX : ¬ RightTransitive Γ G (X.line.arc 0 s).vert 0 s) (hGT : Even (Nat.card X.GT))
@@ -707,7 +703,7 @@ private theorem fixSet_neg_one_commutator_Q_zero_inf_Q_one {N : Subgroup G}
     exact (X.Q 1).mul_mem hv1 ((X.Q 1).inv_mem hnv.2)
   have hvn2 : ∃ a : ℕ, ⁅v, n⁆ ^ 2 ^ a = 1 := by
     have hzp : IsPGroup 2 (Subgroup.zpowers ⁅v, n⁆) :=
-      (pCoreOf_isPGroup' (X.Gi 1)).to_le (Subgroup.zpowers_le.mpr hvnQ1)
+      (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 1)).to_le (Subgroup.zpowers_le.mpr hvnQ1)
     obtain ⟨a, ha⟩ := hzp ⟨⁅v, n⁆, Subgroup.mem_zpowers _⟩
     exact ⟨a, by simpa using congrArg Subtype.val ha⟩
   have hfixm2 : ⁅v, n⁆ • X.vert (-2) = X.vert (-2) := by
@@ -777,7 +773,7 @@ private theorem fixSet_one_commutator_Q_zero_inf_Q_neg_one {N : Subgroup G}
     exact (X.Q (-1)).mul_mem hmm ((X.Q (-1)).inv_mem hnm.2)
   have hmn2 : ∃ a : ℕ, ⁅mm, n⁆ ^ 2 ^ a = 1 := by
     have hzp : IsPGroup 2 (Subgroup.zpowers ⁅mm, n⁆) :=
-      (pCoreOf_isPGroup' (X.Gi (-1))).to_le (Subgroup.zpowers_le.mpr hmnQm)
+      (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi (-1))).to_le (Subgroup.zpowers_le.mpr hmnQm)
     obtain ⟨a, ha⟩ := hzp ⟨⁅mm, n⁆, Subgroup.mem_zpowers _⟩
     exact ⟨a, by simpa using congrArg Subtype.val ha⟩
   have hfix0 : ⁅mm, n⁆ • X.vert 0 = X.vert 0 := by
@@ -877,7 +873,7 @@ private theorem Ki_zero_inf_fixSet_neg_one_le_fixSet_one :
   have hcard : Nat.card ↥(N.subgroupOf (X.Ki 0)) =
       Nat.card ↥((conjSub y⁻¹ N).subgroupOf (X.Ki 0)) := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hNle).toEquiv,
-      Nat.card_congr (Subgroup.subgroupOfEquivOfLe hconjle).toEquiv, card_conjSub]
+      Nat.card_congr (Subgroup.subgroupOfEquivOfLe hconjle).toEquiv, Loc442Q.card_conjSub_eq]
   have heq : N.subgroupOf (X.Ki 0) = (conjSub y⁻¹ N).subgroupOf (X.Ki 0) :=
     IsCyclic.subgroup_eq_iff_card_eq.mpr hcard
   intro n hn
@@ -899,7 +895,7 @@ private theorem Ki_zero_inf_fixSet_neg_one
     hrel.trans (X.relCent_le_Q_zero hc hn0 hs hodd h5 hX hGT hreg)
   have hKQ : X.K ⊓ X.Q 0 = ⊥ :=
     inf_eq_bot_of_odd_of_isPGroup (A := X.K) (B := X.Q 0) X.odd_card_K
-      (pCoreOf_isPGroup' (X.Gi 0))
+      (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 0))
   refine le_bot_iff.mp ?_
   calc X.Ki 0 ⊓ Fan86.fixSet G (Γ.neighborSet (X.vert (-1)))
       ≤ X.K ⊓ X.Q 0 := le_inf (inf_le_left.trans inf_le_left) hleQ
@@ -976,7 +972,7 @@ private theorem fixedPointFree_Q_zero_inf_Q_one_mod_A (hc : CharTwoStab (V := V)
   have hvm0 : v • X.vert 0 = X.vert 0 := MulAction.mem_stabilizer_iff.mp hvG0
   have hv2 : ∃ a : ℕ, v ^ 2 ^ a = 1 := by
     have hzp : IsPGroup 2 (Subgroup.zpowers v) :=
-      (pCoreOf_isPGroup' (X.Gi 0)).to_le (Subgroup.zpowers_le.mpr hv0)
+      (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 0)).to_le (Subgroup.zpowers_le.mpr hv0)
     obtain ⟨a, ha⟩ := hzp ⟨v, Subgroup.mem_zpowers v⟩
     exact ⟨a, by simpa using congrArg Subtype.val ha⟩
   have hvmQm : v ∈ X.Q (-1) := by

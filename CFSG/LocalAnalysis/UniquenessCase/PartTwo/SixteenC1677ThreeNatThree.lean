@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1T3Kbar
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1T3OutThree
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1T3OutTab
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1FbSyl
+import CFSG.Shared.LocalAnalysis.UniquenessCase.PartTwo.DefsModule
 
 public section
 
@@ -60,7 +61,7 @@ theorem s168e3_threeNat_of_s15_eq_one
   have hle : lBar V₀ V hV L ≤ Mbar D.M V₀ V hV := by
     simpa [lBar] using barSub_mono V₀ V hV c.setting.hyp151.le
   have helem : ∀ w : Vtil V₀ V hV, w * w = 1 := fun w => by
-    simpa [pow_two] using s15_Infra_vtil_sq_eq_one V₀ V hV w
+    simpa [pow_two] using s15_LP_vtil_sq_eq_one V₀ V hV w
   have hT : CFSG.ABGLocalTools.IsSylowOf 2 (barSub V₀ V hV D.T) (Mbar D.M V₀ V hV) := by
     have hTin : IsSylowIn 2 D.T D.M := CFSG.ABGLocalTools.isSylowOf_iff.1 D.sylowM
     have hbar : IsSylowIn 2 (barSub V₀ V hV D.T) (barSub V₀ V hV D.M) :=

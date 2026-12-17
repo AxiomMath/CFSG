@@ -58,6 +58,6 @@ theorem ks219_transport {X Y : Type*} [Group X] [Group Y] (φ : X ≃* Y) (x : X
   · let e1 : ↥Lx ≃* ↥(Lx.map φ.toMonoidHom) :=
       Subgroup.equivMapOfInjective Lx φ.toMonoidHom φ.injective
     let e2 : ↥(Lx.map φ.toMonoidHom) ≃* ↥K := MulEquiv.subgroupCongr hmap
-    exact isTripleCover_of_mulEquiv (e1.trans (e2.trans e)).symm hQ
+    exact RankThree.PartTwo.KFacts.KS14.isTripleCover_congr (e1.trans (e2.trans e)).symm hQ
 
 end CFSG.AGLEmbeddingD2.Wilson.Census219

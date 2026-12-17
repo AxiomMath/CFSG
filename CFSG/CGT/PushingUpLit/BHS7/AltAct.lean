@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CGT.PushingUpLit.BHS7.OmegaSL
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -38,11 +40,11 @@ theorem nonempty_altAct (hG : CharTwo G) (hT : IsSylowOf 2 T G) (hE : IsBTBlock 
   classical
   set W : Subgroup Γ := pCoreOf 2 E with hWdef
   have hWe : IsElemAbelian 2 W :=
-    isElemAbelian_of_forall' hE.elemAbelian.1 hE.elemAbelian.2
+    LocalAnalysis.EvenBN.LinearThree.isElemAbelian_of_forall hE.elemAbelian.1 hE.elemAbelian.2
   let _ : CommGroup ↥W := commGroupOfElemAbelian hWe
   obtain ⟨D, ψ, hψβ, hβbij, hψbij, hsup, hJeq, k, hk1, hk2, hYswap, hcard, -⟩ :=
     block_structure_symm hG hT hE hm hn (W := W) rfl hWe
-  have hEW : E ≤ Subgroup.normalizer (W : Set Γ) := le_normalizer_pCoreOf_self E
+  have hEW : E ≤ Subgroup.normalizer (W : Set Γ) := AGLEmbeddingD2.le_normalizer_twoCore E
   have hBW : baum T ≤ Subgroup.normalizer (W : Set Γ) :=
     (baum_le_normalizer_of_isBTBlock hE).trans
       (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 E)
@@ -153,21 +155,6 @@ theorem nonempty_altAct (hG : CharTwo G) (hT : IsSylowOf 2 T G) (hE : IsBTBlock 
     rw [heq]
     exact hYswap
 
-theorem relIndex_sup_eq_relIndex_inf' {N B : Subgroup Γ}
-    (hB : B ≤ Subgroup.normalizer (N : Set Γ)) : B.relIndex (N ⊔ B) = (N ⊓ B).relIndex N := by
-  have h1 : (B ⊓ N).relIndex B * B.relIndex (N ⊔ B) = (B ⊓ N).relIndex (N ⊔ B) :=
-    Subgroup.relIndex_mul_relIndex _ _ _ inf_le_left le_sup_right
-  have h2 : (B ⊓ N).relIndex N * N.relIndex (N ⊔ B) = (B ⊓ N).relIndex (N ⊔ B) :=
-    Subgroup.relIndex_mul_relIndex _ _ _ inf_le_right le_sup_left
-  have h3 : N.relIndex (N ⊔ B) = (B ⊓ N).relIndex B := by
-    rw [sup_comm, A4.relIndex_sup_eq_of_le_normalizer' hB]
-    exact (Subgroup.inf_relIndex_left B N).symm
-  have h4 : 0 < (B ⊓ N).relIndex B :=
-    Nat.pos_of_ne_zero (Subgroup.index_ne_zero_of_finite (H := ((B ⊓ N).subgroupOf B)))
-  have h5 : B.relIndex (N ⊔ B) = (B ⊓ N).relIndex N :=
-    Nat.eq_of_mul_eq_mul_left h4 (by rw [h1, ← h2, h3, mul_comm])
-  rw [h5, inf_comm]
-
 theorem isSylowTwoOf_inf_sup_baum (hT : IsPGroup 2 T)
     (hBE : baum T ≤ Subgroup.normalizer (E : Set Γ)) (hS : IsSylowTwoOf (T ⊓ E) E) :
     IsSylowTwoOf (T ⊓ (E ⊔ baum T)) (E ⊔ baum T) := by
@@ -188,7 +175,7 @@ theorem isSylowTwoOf_inf_sup_baum (hT : IsPGroup 2 T)
     · rintro ⟨hxT, hxE⟩
       exact ⟨hxE, hxT, (le_sup_left : E ≤ E ⊔ baum T) hxE⟩
   refine ⟨hQH, hT.to_le inf_le_left, ?_⟩
-  have h1 : Q.relIndex (E ⊔ Q) = (E ⊓ Q).relIndex E := relIndex_sup_eq_relIndex_inf' hQN
+  have h1 : Q.relIndex (E ⊔ Q) = (E ⊓ Q).relIndex E := burnsideF429_relIndex_sup hQN
   rw [hEQ, hEQ'] at h1
   intro hd
   have hd' : 2 ∣ Q.relIndex (E ⊔ baum T) := hd
@@ -202,7 +189,7 @@ theorem inf_centralizer_le_of_isSylowTwoOf (hG : CharTwo G) (hT : IsSylowOf 2 T 
   have hchar : CharTwo E := charTwo_of_isBTBlock hG hT hE
   have hBE : baum T ≤ Subgroup.normalizer (E : Set Γ) := baum_le_normalizer_of_isBTBlock hE
   have hB2 : IsPGroup 2 ↥(baum T) := hT2.2.1.to_le inf_le_left
-  have hEW : E ≤ Subgroup.normalizer (pCoreOf 2 E : Set Γ) := le_normalizer_pCoreOf_self E
+  have hEW : E ≤ Subgroup.normalizer (pCoreOf 2 E : Set Γ) := AGLEmbeddingD2.le_normalizer_twoCore E
   have hBW : baum T ≤ Subgroup.normalizer (pCoreOf 2 E : Set Γ) :=
     hBE.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 E)
   have hHW : E ⊔ baum T ≤ Subgroup.normalizer (pCoreOf 2 E : Set Γ) := sup_le hEW hBW

@@ -46,7 +46,7 @@ theorem gms5NotSylow_of_key :
     exact zero_ne_one hvb
   have hAab : IsMulCommutative (gmsA L T) := by
     obtain ⟨-, hVel, -, -, -⟩ := hS.facts.vFacts hS.sec3 hS.foundation
-    exact (isElemAbelian_of_le hVel le_sup_left).1
+    exact (OddStandard.SmallF3.HarrisU33.S4A.pt_elem_of_le hVel le_sup_left).1
   refine h34 S (gmsA L T) (hSc ▸ hAR) hAab hA1 fun b hb g hg => ?_
   by_contra hx
   have hxR : g⁻¹ * b * g ∈ R := hSc ▸ hg

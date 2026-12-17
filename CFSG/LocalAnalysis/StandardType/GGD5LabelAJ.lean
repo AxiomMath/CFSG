@@ -212,26 +212,6 @@ private theorem lup10aj_Real_unique {G : Type} [Group G] {Bs : Subgroup G} {x y 
   refine LinearEquiv.ext fun v => κ.injective ?_
   rw [h₁, h₂]
 
-private theorem lup10aj_tau_ne_zero : ∀ j : Fin 4, lup10ab_tau j.castSucc ≠ 0 := by
-  decide +kernel
-
-private theorem lup10aj_tau_inj :
-    ∀ i j : Fin 4, i ≠ j → lup10ab_tau i.castSucc ≠ lup10ab_tau j.castSucc := by
-  decide +kernel
-
-private theorem lup10aj_simple_gen {G : Type} [Group G] {Bs : Subgroup G} {x y : G}
-    {L H : Subgroup G} (M : GGQTwoAmbModel 3 Bs x y L H) (e : Fin 5 ≃ M.ι)
-    (he0 : M.a = e 0) {k : M.ι} (hk : k ≠ M.a) :
-    ∃ i : Fin 4, k = e (lup10ab_tau i.castSucc) := by
-  obtain ⟨j, rfl⟩ : ∃ j : Fin 5, e j = k := ⟨e.symm k, e.apply_symm_apply k⟩
-  have hj0 : j ≠ 0 := fun h => hk (by rw [h, he0])
-  fin_cases j
-  · exact absurd rfl hj0
-  · exact ⟨3, congrArg e (by decide)⟩
-  · exact ⟨1, congrArg e (by decide)⟩
-  · exact ⟨0, congrArg e (by decide)⟩
-  · exact ⟨2, congrArg e (by decide)⟩
-
 private theorem lup10aj_s_sq (i : Fin 4) : lup10aj_s i * lup10aj_s i = 1 := by
   fin_cases i <;> decide +kernel
 
@@ -310,7 +290,7 @@ private theorem lup10aj_realize_W {G : Type} [Group G] {Bs : Subgroup G} {x y : 
   refine Subgroup.closure_induction
     (p := fun ψ _ => ∃ m ∈ lup10aj_W, lup10aj_Real M κ ψ m) ?_ ?_ ?_ ?_ hψ
   · rintro x ⟨k, hk, rfl⟩
-    obtain ⟨i, rfl⟩ := lup10aj_simple_gen M e he0 hk
+    obtain ⟨i, rfl⟩ := lup10cg_gen_index M e he0 hk
     exact ⟨lup10aj_s i, Submonoid.subset_closure ⟨i, rfl⟩, hκs i.castSucc⟩
   · exact ⟨1, Submonoid.one_mem _, lup10aj_Real_one M κ⟩
   · rintro x y _ _ ⟨mx, hmx, hrealx⟩ ⟨my, hmy, hrealy⟩
@@ -337,18 +317,6 @@ private theorem lup10aj_yV_fixed {G : Type} [Group G] {Bs : Subgroup G} {x y : G
   rw [show M.yV = M.model (Additive.ofMul ⟨y, M.hy⟩) from rfl, ggLin_apply_ofMul,
     M.y_fixed_J _ hk1 hk2] at h
   exact h.symm
-
-private theorem lup10aj_model_pow {G : Type} [Group G] {Bs : Subgroup G} {x y : G}
-    {L H : Subgroup G} (M : GGQTwoAmbModel 3 Bs x y L H) (b : ↥Bs) (n : ℕ) :
-    M.model (Additive.ofMul (b ^ n)) = n • M.model (Additive.ofMul b) := by
-  rw [ofMul_pow, map_nsmul]
-
-private theorem lup10aj_smul_model {G : Type} [Group G] {Bs : Subgroup G} {x y : G}
-    {L H : Subgroup G} (M : GGQTwoAmbModel 3 Bs x y L H) (b : ↥Bs) (t : ZMod 3) :
-    t • M.model (Additive.ofMul b) = M.model (Additive.ofMul (b ^ t.val)) := by
-  rw [show t • M.model (Additive.ofMul b) =
-      (t.val : ZMod 3) • M.model (Additive.ofMul b) from by rw [ZMod.natCast_zmod_val],
-    Nat.cast_smul_eq_nsmul, lup10aj_model_pow]
 
 private theorem lup10aj_yV_not_mem_span {G : Type} [Group G] {Bs : Subgroup G} {x y : G}
     {L H : Subgroup G} (M : GGQTwoAmbModel 3 Bs x y L H)
@@ -381,7 +349,8 @@ private theorem lup10aj_yV_not_mem_span {G : Type} [Group G] {Bs : Subgroup G} {
 
 theorem lup10d_fix_mem_parabolic {G : Type} [Group G] {Bs : Subgroup G} {x y : G}
     {L H : Subgroup G} (M : GGQTwoAmbModel 3 Bs x y L H) (e : Fin 5 ≃ M.ι)
-    (hecart : ∀ i j, M.cartan (e i) (e j) = CartanMatrix.D 5 i j) (he0 : M.a = e 0)
+    (hecart : ∀ i j, M.cartan (e i) (e j) = (CartanMatrix.D 5).submatrix Fin.rev Fin.rev i j)
+    (he0 : M.a = e 0)
     (hb2 : M.b ≠ e 2) (hbas : M.toLin.Basis) (hx1 : x ≠ 1) (hyx : y ∉ Subgroup.zpowers x)
     {ψ : MulAut ↥Bs} (hψ : ψ ∈ Subgroup.closure (M.simple '' {k | k ≠ M.a}))
     (hψy : ψ ⟨y, M.hy⟩ = ⟨y, M.hy⟩) :
@@ -476,7 +445,8 @@ theorem lup10d_labelAJ_of_fix {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.
     {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} (hS : GGQTwoSetting p B Bs x L D J)
     (hp : p = 3) {y : G} {K : Subgroup G} (hnb : GGNbr p B x D J y K)
     (M : GGQTwoAmbModel p Bs x y L (L ⊔ K)) (e : Fin 5 ≃ M.ι)
-    (hecart : ∀ i j, M.cartan (e i) (e j) = CartanMatrix.D 5 i j) (he0 : M.a = e 0)
+    (hecart : ∀ i j, M.cartan (e i) (e j) = (CartanMatrix.D 5).submatrix Fin.rev Fin.rev i j)
+    (he0 : M.a = e 0)
     (hb2 : M.b ≠ e 2) (hbas : M.toLin.Basis)
     (hJaut : ∀ ψ ∈ ggAutomizer L Bs, (∀ d : ↥Bs, (d : G) ∈ D → ψ d = d) →
       ψ ∈ ggAutomizer J Bs) :

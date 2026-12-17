@@ -8,8 +8,7 @@ namespace CFSG.CGT.PushingUpLit.SolKR2
 
 open CFSG CFSG.RankThree.GF2n.Tim78
 open CFSG.CGT.Timmesfeld75 (conjSubgroup mem_conjSubgroup)
-open CFSG.RankThree.GF2n (conjSubgroup_mul conjSubgroup_one conjSubgroup_eq_self_iff
-  card_conjSubgroup inSubgroup_pCore_two mem_normalizer_map_subtype_of_characteristic)
+open CFSG.RankThree.GF2n (conjSubgroup_mul conjSubgroup_one inSubgroup_pCore_two)
 
 variable {G : Type} [Group G] [Finite G] {M B : Subgroup G}
 
@@ -69,8 +68,8 @@ theorem exists_noncomm_delta_base {g : G}
   have hnormR : ∀ x : G, (∀ D ∈ Sg, conjSubgroup x D ∈ Sg) →
       x ∈ Subgroup.normalizer (R : Set G) := by
     intro x hx
-    rw [← conjSubgroup_eq_self_iff]
-    refine Subgroup.eq_of_le_of_card_ge ?_ (by rw [card_conjSubgroup])
+    rw [← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff]
+    refine Subgroup.eq_of_le_of_card_ge ?_ (by rw [RankThree.GF2n.Stroth80.natCard_conjSubgroup])
     rw [conjSubgroup, Subgroup.map_le_iff_le_comap]
     refine iSup_le fun D => ?_
     rw [← Subgroup.map_le_iff_le_comap]
@@ -109,12 +108,12 @@ theorem exists_noncomm_delta_base {g : G}
     omega
   have hO1 : inSubgroup (pCore 2) R ≠ ⊥ := fun hbot => hV1 (by rw [eq_bot_iff, ← hbot]; exact hVO)
   have hMO : M ≤ Subgroup.normalizer ((inSubgroup (pCore 2) R : Subgroup G) : Set G) :=
-    fun m hm => mem_normalizer_map_subtype_of_characteristic (hMR hm) (pCore 2 R)
+    fun m hm => Monster.Existence.StdOdd.mem_normalizer_map_characteristic (hMR hm) (pCore 2 R)
   have hNO := H.normalizer_eq_of hO1 (inSubgroup_pCore_two R).1 hMO
   have hgM : g ∈ M := by
     rw [← hNO]
-    exact mem_normalizer_map_subtype_of_characteristic hgR (pCore 2 R)
-  exact hne (conjSubgroup_eq_self_iff.mpr (H.normal hgM))
+    exact Monster.Existence.StdOdd.mem_normalizer_map_characteristic hgR (pCore 2 R)
+  exact hne (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (H.normal hgM))
 
 theorem exists_noncomm_delta {f g' : G}
     (hg : conjSubgroup g' (omegaTwoSub B) ≤

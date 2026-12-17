@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixOrderPAutNonsplitSUDim
 public import CFSG.LocalAnalysis.StandardType.GGSixOrderPAutNonsplitSUMove
 public import CFSG.LocalAnalysis.StandardType.GGSixOrderPAutClassicalUInner
 public import CFSG.LocalAnalysis.StandardType.GGSixOrderPAutPSLNonsplitGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -49,7 +50,7 @@ theorem pow_ordNegQ_le_card (h : UnitaryFieldData 2 f K) (hA : MaxElemAb p A)
   refine Nat.pow_le_pow_right hp.pos ?_
   have he := ordNegQ_pos (f := f) hp hp2
   obtain ⟨y₀, hy₀⟩ : S.Nonempty := by
-    rw [Finset.nonempty_iff_ne_empty]
+    rw [← Finset.ne_empty_iff_nonempty]
     rintro rfl
     obtain ⟨c, hc, hc1⟩ := hne
     exact hc1 (hterm c hc fun v hv => by
@@ -83,22 +84,6 @@ end Order
 section Exists
 
 variable {f n : ℕ} {K : Type} [Field K] {p : ℕ}
-
-theorem closure_comm_pow {G : Type*} [Group G] {S : Set G}
-    (hc : ∀ x ∈ S, ∀ y ∈ S, x * y = y * x) (hp : ∀ x ∈ S, x ^ p = 1) :
-    (∀ a ∈ Subgroup.closure S, ∀ b ∈ Subgroup.closure S, a * b = b * a) ∧
-      ∀ a ∈ Subgroup.closure S, a ^ p = 1 := by
-  have hcomm : IsMulCommutative (Subgroup.closure S) :=
-    Subgroup.isMulCommutative_closure fun x hx y hy _ => hc x hx y hy
-  have hc' : ∀ a ∈ Subgroup.closure S, ∀ b ∈ Subgroup.closure S, a * b = b * a := fun a ha b hb =>
-    congrArg Subtype.val (hcomm.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
-  refine ⟨hc', fun x hx => ?_⟩
-  induction hx using Subgroup.closure_induction with
-  | mem x hx => exact hp x hx
-  | one => exact one_pow p
-  | mul x y hx hy ihx ihy =>
-    rw [(show Commute x y from hc' x hx y hy).mul_pow, ihx, ihy, one_mul]
-  | inv x hx ihx => rw [inv_pow, ihx, inv_one]
 
 theorem exists_maxElemAb_containing {ι : Type*} (h : UnitaryFieldData 2 f K) (hp : p.Prime)
     (hp2 : p ≠ 2) (hpq : ¬ p ∣ 2 ^ f + 1)

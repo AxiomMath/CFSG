@@ -6,6 +6,13 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.T156GFinal
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.YS1011I91
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.ChevQ
 public import CFSG.HardMathSupport.Lang.Proving.FixedOrderCongruence
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.ClassicalInvolution.AschTight.TzConj
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.LayerCentralFix_4
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -36,27 +43,6 @@ theorem t158g_mem_sup_zpowers {x₁ x₂ : Ω} (hc : x₁ * x₂ = x₂ * x₁) 
   obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hu
   obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hv
   exact ⟨i, j, rfl⟩
-
-theorem t158g_comm_of_mem_sup {x₁ x₂ : Ω} (hc : x₁ * x₂ = x₂ * x₁) {a a' : Ω}
-    (ha : a ∈ Subgroup.zpowers x₁ ⊔ Subgroup.zpowers x₂)
-    (ha' : a' ∈ Subgroup.zpowers x₁ ⊔ Subgroup.zpowers x₂) : a * a' = a' * a := by
-  obtain ⟨i, j, rfl⟩ := t158g_mem_sup_zpowers hc ha
-  obtain ⟨k, l, rfl⟩ := t158g_mem_sup_zpowers hc ha'
-  have h : Commute x₁ x₂ := hc
-  have h1 : Commute (x₁ ^ i * x₂ ^ j) (x₁ ^ k) :=
-    (Commute.zpow_zpow_self x₁ i k).mul_left (h.symm.zpow_zpow j k)
-  have h2 : Commute (x₁ ^ i * x₂ ^ j) (x₂ ^ l) :=
-    (h.zpow_zpow i l).mul_left (Commute.zpow_zpow_self x₂ j l)
-  exact (h1.mul_right h2).eq
-
-theorem t158g_zpow_pow {x : Ω} {p : ℕ} (hx : x ^ p = 1) (k : ℤ) : (x ^ k) ^ p = 1 := by
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hx, one_zpow]
-
-theorem t158g_pow_eq_one_of_mem_sup {p : ℕ} {x₁ x₂ : Ω} (hc : x₁ * x₂ = x₂ * x₁) (hx1 : x₁ ^ p = 1)
-    (hx2 : x₂ ^ p = 1) {a : Ω} (ha : a ∈ Subgroup.zpowers x₁ ⊔ Subgroup.zpowers x₂) : a ^ p = 1 := by
-  obtain ⟨i, j, rfl⟩ := t158g_mem_sup_zpowers hc ha
-  have hcij : Commute (x₁ ^ i) (x₂ ^ j) := Commute.zpow_zpow (show Commute x₁ x₂ from hc) i j
-  rw [hcij.mul_pow, t158g_zpow_pow hx1 i, t158g_zpow_pow hx2 j, mul_one]
 
 theorem t158g_indRel_eq {p : ℕ} {L : Subgroup Ω} {a a' : Ω}
     (h : ∀ l ∈ L, a⁻¹ * l * a = a'⁻¹ * l * a') : indRel p L a = indRel p L a' := by
@@ -101,10 +87,6 @@ theorem t158g_innDiagOn_of_mul_pow {p : ℕ} {L : Subgroup Ω} {x₁ x₂ : Ω} 
         group
     _ = (x₂ ^ k)⁻¹ * l * x₂ ^ k := by group
 
-theorem t158g_normalizer_of_fgOn {p : ℕ} {g : Ω} {L : Subgroup Ω} (h : FGOn p g L) :
-    g ∈ Subgroup.normalizer (L : Set Ω) :=
-  h.elim (fun h => h.1) (fun h => h.1.1)
-
 end Basic
 
 section Fin
@@ -114,37 +96,6 @@ variable {Ω : Type} [Group Ω] [Finite Ω]
 omit [Finite Ω] in
 theorem t158g_card_pSimple_dvd {p : ℕ} (J : Subgroup Ω) : Nat.card (PSimple p J) ∣ Nat.card J :=
   (Subgroup.card_quotient_dvd_card _).trans (Subgroup.card_quotient_dvd_card _)
-
-theorem t158g_prime_dvd_card_pSimple {p : ℕ} (hp : p.Prime) {X J : Subgroup Ω} (hJ : GLAPComponent p X J) :
-    p ∣ Nat.card (PSimple p J) := by
-  by_contra hnd
-  obtain ⟨-, hnab⟩ := chev_pSimple_simple_nonabelian hp hJ
-  obtain ⟨a, b, hab⟩ := hnab
-  have hbot := glaPPrimeCore_pSimple_eq_bot hp hJ
-  have htop : (⊤ : Subgroup (PSimple p J)) ≤ GLAPPrimeCore p (PSimple p J) := by
-    refine le_sSup ⟨inferInstance, ?_⟩
-    rw [Subgroup.card_top]
-    exact (hp.coprime_iff_not_dvd).2 hnd
-  rw [hbot, top_le_iff] at htop
-  apply hab
-  have ha : a = 1 := by rw [← Subgroup.mem_bot, htop]; trivial
-  have hb : b = 1 := by rw [← Subgroup.mem_bot, htop]; trivial
-  rw [ha, hb]
-
-theorem t158g_exists_fixed_of_pow {S : Type*} [Group S] [Finite S] {p : ℕ} (hp : p.Prime)
-    (x : MulAut S) (hx : x ^ p = 1) (hdvd : p ∣ Nat.card S) : ∃ y ∈ fixSubgroup x, orderOf y = p := by
-  classical
-  have : Fact p.Prime := ⟨hp⟩
-  have hmod := CFSG.HardMathSupport.Lang.Proving.card_modEq_card_fixedPoints_of_pow_prime x hx
-  have hcard : Nat.card {y : S // x y = y} = Nat.card (fixSubgroup x) :=
-    Nat.card_congr (Equiv.refl _)
-  have hdvd' : p ∣ Nat.card (fixSubgroup x) := by
-    rw [← hcard, Nat.dvd_iff_mod_eq_zero]
-    rw [← hmod]
-    exact Nat.dvd_iff_mod_eq_zero.1 hdvd
-  obtain ⟨y, hy⟩ := exists_prime_orderOf_dvd_card' (G := fixSubgroup x) p hdvd'
-  refine ⟨y.1, y.2, ?_⟩
-  rwa [Subgroup.orderOf_coe]
 
 omit [Finite Ω] in
 theorem t158g_chevAut_mem_stab {p : ℕ} {K J : Subgroup Ω} {b : Ω} (_hJK : J ≤ K)
@@ -194,26 +145,9 @@ theorem t158g_comm_of_indAut_eq_one {p : ℕ} (hp : p.Prime) {S : Subgroup Ω} (
   have hgC : g ∈ centModSubgroup p S := centMod_iff.1 ((chevAut_eq_one_iff hp hSc hg).1 hchev1)
   intro y hy
   have h3 := (mem_centModSubgroup.1 hgC).2 y hy
-  rw [glaPPrimeCoreOf_eq_bot_p hcore, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at h3
+  rw [S2019.glaPPrimeCoreOf_eq_bot hcore, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at h3
   exact h3.symm
 
-
-theorem t158g_conj_comm {R : Type*} [Group R] {φ : MulAut R} {r : R} (h : φ r = r) :
-    MulAut.conj r * φ = φ * MulAut.conj r := by
-  ext y
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, h]
-
-theorem t158g_eq_one_of_conj_eq_one {R : Type*} [Group R] (hZ : Subgroup.center R = ⊥) {r : R}
-    (h : MulAut.conj r = 1) : r = 1 := by
-  have hr : r ∈ Subgroup.center R := by
-    rw [Subgroup.mem_center_iff]
-    intro y
-    have h1 := congrArg (fun f : MulAut R => f y) h
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h1
-    calc y * r = r * y * r⁻¹ * r := by rw [h1]
-      _ = r * y := by group
-  rw [hZ] at hr
-  exact Subgroup.mem_bot.1 hr
 
 end Fin
 
@@ -239,19 +173,19 @@ theorem t158g_core {p : ℕ} (hp : p.Prime) {S : Subgroup Ω} {b c : Ω} {L : Su
   set β := indAut p S b hbN with hβ
   set x := MulAut.congr θ β with hx
   set φc := MulAut.congr θ (indAut p S c hcN) with hφc
-  have hap : IsPGroup p (Subgroup.zpowers b) := isPGroup_zpowers_of_pow_eq_one hbp
+  have hap : IsPGroup p (Subgroup.zpowers b) := ggIsPGroup_zpowers hbp
   have hLS : L ≤ S := hL.1.trans inf_le_left
   have hLX : L ≤ S ⊓ Subgroup.centralizer ({b} : Set Ω) := hL.1
   have hφx : φc * x = x * φc := by
     have h3 : indAut p S (c * b) (Subgroup.mul_mem _ hcN hbN) =
         indAut p S (b * c) (Subgroup.mul_mem _ hbN hcN) := T156.indAut_congr hbc.symm _ _
-    rw [T156.indAut_mul hcN hbN, T156.indAut_mul hbN hcN] at h3
+    rw [T158.t158i_indAut_mul hcN hbN, T158.t158i_indAut_mul hbN hcN] at h3
     rw [hφc, hx, ← map_mul, ← map_mul, h3]
-  have hφp : φc ^ p = 1 := by rw [hφc, ← map_pow, T156.indAut_pow_eq_one hcN hcp, map_one]
+  have hφp : φc ^ p = 1 := by rw [hφc, ← map_pow, FP.indAut_pow_eq_one hcN hcp, map_one]
   have hJc := glaPComponent_chevTransfer hp hbN hap hL
   have hpJ : p ∣ Nat.card ↥(chevTransfer p S L) := by
     obtain ⟨e⟩ := nonempty_pSimple_equiv_chevTransfer hp hbN hap hL
-    have h1 : p ∣ Nat.card (PSimple p L) := t158g_prime_dvd_card_pSimple hp hL
+    have h1 : p ∣ Nat.card (PSimple p L) := GLTheoremB.MovingAround.Inputs2711c.dvd_card_pSimple hp hL
     rw [Nat.card_congr e.toEquiv] at h1
     exact h1.trans (t158g_card_pSimple_dvd _)
   by_contra hnot
@@ -304,12 +238,12 @@ theorem t158g_core {p : ℕ} (hp : p.Prime) {S : Subgroup Ω} {b c : Ω} {L : Su
     intro a ha
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
     have hckN : c ^ k ∈ Subgroup.normalizer (S : Set Ω) := Subgroup.zpow_mem _ hcN k
-    have hck : indAut p S (c ^ k) hckN = indAut p S c hcN ^ k := T156.indAut_zpow hcN k
+    have hck : indAut p S (c ^ k) hckN = indAut p S c hcN ^ k := F151.sympTrans_indAut_zpow hcN k
     have hckI : MulAut.congr θ (indAut p S (c ^ k) hckN) ∈ I := by
       rw [hck, map_zpow]
       exact (OutCyc.rawSubgroup hRaw).zpow_mem hcI k
     have hckp : MulAut.congr θ (indAut p S (c ^ k) hckN) ^ p = 1 := by
-      rw [← map_pow, T156.indAut_pow_eq_one hckN (t158g_zpow_pow hcp k), map_one]
+      rw [← map_pow, FP.indAut_pow_eq_one hckN (invAutD_zpow_pow hcp k), map_one]
     have hckx : MulAut.congr θ (indAut p S (c ^ k) hckN) * x =
         x * MulAut.congr θ (indAut p S (c ^ k) hckN) := by
       rw [hck, map_zpow]
@@ -342,7 +276,7 @@ theorem t158g_core {p : ℕ} (hp : p.Prime) {S : Subgroup Ω} {b c : Ω} {L : Su
     exact Subtype.ext hkey
   ·
     have := hs
-    have hZ : Subgroup.center R = ⊥ := T156.center_eq_bot_of_simple_noncomm hna
+    have hZ : Subgroup.center R = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hna
     have hcS' : c⁻¹ ∈ Subgroup.normalizer (S : Set Ω) := Subgroup.inv_mem _ hcN
     have hcL' : c⁻¹ ∈ Subgroup.normalizer (L : Set Ω) := Subgroup.inv_mem _ hcL
     have hstab : indAut p S c hcN ∈ CFSG.GroupActions.subgroupStabAut (chevTransfer p S L) :=
@@ -352,9 +286,9 @@ theorem t158g_core {p : ℕ} (hp : p.Prime) {S : Subgroup Ω} {b c : Ω} {L : Su
       rw [hγ, ← map_pow]
       have h1 : (⟨indAut p S c hcN, hstab⟩ :
           ↥(CFSG.GroupActions.subgroupStabAut (chevTransfer p S L))) ^ p = 1 :=
-        Subtype.ext (by simpa using T156.indAut_pow_eq_one hcN hcp)
+        Subtype.ext (by simpa using FP.indAut_pow_eq_one hcN hcp)
       rw [h1, map_one]
-    obtain ⟨t', ht'fix, ht'ord⟩ := t158g_exists_fixed_of_pow hp γ hγp hpJ
+    obtain ⟨t', ht'fix, ht'ord⟩ := KD264Lie.exists_orderOf_eq_prime_mem_fixSubgroup hp γ hγp hpJ
     have htJ : (t' : PSimple p S) ∈ chevTransfer p S L := t'.2
     have htc : indAut p S c hcN (t' : PSimple p S) = t' := by
       have h1 : γ t' = t' := mem_fixSubgroup.1 ht'fix
@@ -374,11 +308,11 @@ theorem t158g_core {p : ℕ} (hp : p.Prime) {S : Subgroup Ω} {b c : Ω} {L : Su
     have hφt : φc (θ t) = θ t := by
       show θ (indAut p S c hcN (θ.symm (θ t))) = θ t
       rw [MulEquiv.symm_apply_apply, htc]
-    have hctx : ct * x = x * ct := t158g_conj_comm hxt
-    have hctφ : ct * φc = φc * ct := t158g_conj_comm hφt
+    have hctx : ct * x = x * ct := mulAut_conj_commute_of_fixed hxt
+    have hctφ : ct * φc = φc * ct := mulAut_conj_commute_of_fixed hφt
     have hct1 : ct ≠ 1 := by
       intro h1
-      have h2 : θ t = 1 := t158g_eq_one_of_conj_eq_one hZ h1
+      have h2 : θ t = 1 := eq_one_of_conj_eq_one hZ h1
       have h3 : t = 1 := by
         rw [← map_one θ] at h2
         exact θ.injective h2
@@ -393,8 +327,8 @@ theorem t158g_core {p : ℕ} (hp : p.Prime) {S : Subgroup Ω} {b c : Ω} {L : Su
     have hφct : φc * ct = ct * φc := hctφ.symm
     set E : Subgroup (MulAut R) := Subgroup.zpowers φc ⊔ Subgroup.zpowers ct with hEdef
     have hEab : IsElemAbelian p E := by
-      refine ⟨⟨⟨fun u v => Subtype.ext (t158g_comm_of_mem_sup hφct u.2 v.2)⟩⟩, fun φ hφ => ?_⟩
-      exact t158g_pow_eq_one_of_mem_sup hφct hφp hctp hφ
+      refine ⟨⟨⟨fun u v => Subtype.ext (ClassicalInvolution.Disconnected.AschTight.mul_comm_of_mem_sup_zpowers hφct u.2 v.2)⟩⟩, fun φ hφ => ?_⟩
+      exact StandardType.ggPow_eq_one_of_mem_sup_zpowers hφct hφp hctp hφ
     have hEI : ∀ φ ∈ E, φ ∈ I ∧ φ * x = x * φ := by
       intro φ hφ
       obtain ⟨i, j, rfl⟩ := t158g_mem_sup_zpowers hφct hφ
@@ -412,11 +346,11 @@ theorem t158g_core {p : ℕ} (hp : p.Prime) {S : Subgroup Ω} {b c : Ω} {L : Su
     obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.1 hφE
     have hc_inner : indAut p S c hcN = MulAut.conj (t ^ j) := by
       apply (MulAut.congr θ).injective
-      rw [← hφc, ← hj, hct, MI.congr_conj, map_zpow, map_zpow]
+      rw [← hφc, ← hj, hct, congr_conj', map_zpow, map_zpow]
     obtain ⟨l₀, hl₀L, hl₀⟩ := Subgroup.mem_map.1 (Subgroup.zpow_mem _ htJ j)
     have hl₀N : (l₀ : Ω) ∈ Subgroup.normalizer (S : Set Ω) := Subgroup.le_normalizer l₀.2
     have h1 : indAut p S (c * l₀) (Subgroup.mul_mem _ hcN hl₀N) = 1 := by
-      rw [T156.indAut_mul hcN hl₀N, t158g_indAut_of_mem l₀, hc_inner, ← hl₀, ← map_mul, inv_mul_cancel,
+      rw [T158.t158i_indAut_mul hcN hl₀N, t158g_indAut_of_mem l₀, hc_inner, ← hl₀, ← map_mul, inv_mul_cancel,
         map_one]
     have hcomm := t158g_comm_of_indAut_eq_one hp hcore hSc (Subgroup.mul_mem _ hcN hl₀N) h1
     have hin : InducesInnerMod p L c := by
@@ -454,7 +388,7 @@ theorem t158g_field_restrict {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {S : Subgr
       ∃ φ ∈ I, LargeEvenInduces θ (indRel p S c) φ :=
     Canonical.largeEvenMarking_mono (fun _ _ _ _ _ _ hh => hh c (Subgroup.mem_zpowers c)) hcInn.2
   have hM := MI.marking_transport (indRel p S c) h₁ hF.2
-  have hM' := FP.canon_marking_and_labelAll_simple'
+  have hM' := I2015.largeEvenMarking_and_all
     (P' := fun lab R _ I F => T156.GeomBody p lab R I F ∧ MI.RawInnBody p R I F) (t158g_hall hp hp2) hM
   obtain ⟨-, lab, hlab, R, _, I, F, θ, hs, hna, ⟨hPF, φ, hφ, hindc⟩, hGB, hRaw⟩ :=
     Canonical.largeEvenMarking_exists hM'
@@ -497,7 +431,7 @@ theorem t158g_td4_restrict {S : Subgroup Ω} {b c : Ω} {L : Subgroup Ω}
   have M₀ := Canonical.largeEvenMarking_markedModel
     (CFSG.StandardType.ChevTwo.ys08_holds (PQuot 3 S) hqP hchev)
   have hM := MI.marking_transport (indRel 3 S c) h₁ M₀
-  have hM' := FP.canon_marking_and_labelAll_simple'
+  have hM' := I2015.largeEvenMarking_and_all
     (P' := fun lab R _ I F => T156.GeomBody 3 lab R I F ∧ MI.RawInnBody 3 R I F) (t158g_hall hp hp2) hM
   obtain ⟨-, lab, hlab, R, _, I, F, θ, hs, hna, ⟨⟨-, hMM⟩, φ, hφ, hindc⟩, hGB, hRaw⟩ :=
     Canonical.largeEvenMarking_exists hM'
@@ -507,7 +441,7 @@ theorem t158g_td4_restrict {S : Subgroup Ω} {b c : Ω} {L : Subgroup Ω}
     rw [← (induces_indRel_iff hcN θ).1 hindc]
     exact hφ
   have hx3 : MulAut.congr θ (indAut 3 S b hbN) ^ 3 = 1 := by
-    rw [← map_pow, T156.indAut_pow_eq_one hbN hbp, map_one]
+    rw [← map_pow, FP.indAut_pow_eq_one hbN hbp, map_one]
   have hxni : MulAut.congr θ (indAut 3 S b hbN) ∉ (MulAut.conj : R →* MulAut R).range := by
     rintro ⟨r, hr⟩
     apply hnon.2
@@ -515,7 +449,7 @@ theorem t158g_td4_restrict {S : Subgroup Ω} {b c : Ω} {L : Subgroup Ω}
     apply (indAut_mem_inner_iff hp hSc hbN).1
     refine ⟨θ.symm r, ?_⟩
     apply (MulAut.congr θ).injective
-    rw [MI.congr_conj, MulEquiv.apply_symm_apply, hr]
+    rw [congr_conj', MulEquiv.apply_symm_apply, hr]
   have hx2 : S10.twoPart (FP.fixNum (MulAut.congr θ (indAut 3 S b hbN))) =
       Nat.sqrt (S10.twoPart (Nat.card R)) := by
     have h1 := hG2
@@ -581,28 +515,28 @@ theorem t158gOmega_of_cores (hU8 : T158GU38Core) (hTD4 : T158GTD4Core) (hD4 : T1
   have hchev : IsChevSimple 2 (PSimple p S) := Or.inl hTwo
   by_contra hnot
   have hnon : NonInnDiag p x₁ S := ⟨hN x₁, hnot⟩
-  have hx2L1 : x₂ ∈ Subgroup.normalizer (L₁ : Set Ω) := t158g_normalizer_of_fgOn hF21
+  have hx2L1 : x₂ ∈ Subgroup.normalizer (L₁ : Set Ω) := T158.t158m_fgOn_normalizer hF21
   have hL1C : L₁ ≤ Subgroup.centralizer ({x₁} : Set Ω) := hL1.1.trans inf_le_right
   have hx1A : x₁ ∈ Subgroup.zpowers x₁ ⊔ Subgroup.zpowers x₂ :=
     Subgroup.mem_sup_left (Subgroup.mem_zpowers x₁)
   have hx2A : x₂ ∈ Subgroup.zpowers x₁ ⊔ Subgroup.zpowers x₂ :=
     Subgroup.mem_sup_right (Subgroup.mem_zpowers x₂)
   have hexp : ∀ a ∈ Subgroup.zpowers x₁ ⊔ Subgroup.zpowers x₂, a ^ p = 1 := fun a ha =>
-    t158g_pow_eq_one_of_mem_sup hc hx1 hx2 ha
+    StandardType.ggPow_eq_one_of_mem_sup_zpowers hc hx1 hx2 ha
   by_cases hnt : ∀ c ∈ Subgroup.zpowers x₁ ⊔ Subgroup.zpowers x₂, NonInnDiag p c S →
       FieldOn p c S ∨ (p = 3 ∧ IsTD4 3 S)
   ·
     obtain ⟨A₀, hA₀A, hA₀inn, hcard, -⟩ :=
       T156.t156_split hp hp2 hqP hchev (fun a _ => hN a) hexp hnt
     have hx1A₀ : x₁ ∉ A₀ := fun h => hnot (T156.innDiagOn_mono (Subgroup.zpowers_le.2 h) hA₀inn)
-    obtain ⟨a₀, ha₀, k, hk⟩ := T156.exists_decomp hp hA₀A (fun a ha a' ha' => t158g_comm_of_mem_sup hc ha ha')
+    obtain ⟨a₀, ha₀, k, hk⟩ := T156.exists_decomp hp hA₀A (fun a ha a' ha' => ClassicalInvolution.Disconnected.AschTight.mul_comm_of_mem_sup_zpowers hc ha ha')
       hexp hcard hx1A hx1A₀ x₂ hx2A
     have ha₀eq : a₀ = x₂ * x₁ ^ (-k) := by rw [hk]; group
     have ha₀inn : InnDiagOn p (Subgroup.zpowers a₀) S :=
       T156.innDiagOn_mono (Subgroup.zpowers_le.2 ha₀) hA₀inn
     have ha₀A : a₀ ∈ Subgroup.zpowers x₁ ⊔ Subgroup.zpowers x₂ := hA₀A ha₀
     have ha₀p : a₀ ^ p = 1 := hexp a₀ ha₀A
-    have hx1a₀ : x₁ * a₀ = a₀ * x₁ := t158g_comm_of_mem_sup hc hx1A ha₀A
+    have hx1a₀ : x₁ * a₀ = a₀ * x₁ := ClassicalInvolution.Disconnected.AschTight.mul_comm_of_mem_sup_zpowers hc hx1A ha₀A
     have hx1L1 : x₁ ∈ Subgroup.normalizer (L₁ : Set Ω) := by
       apply Subgroup.centralizer_le_normalizer
       rw [Subgroup.mem_centralizer_iff]

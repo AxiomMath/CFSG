@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig36J
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -159,8 +163,8 @@ theorem PumpE.mem_of_mem_normalizer_pair {e₀ : X} {L₀ F N : Subgroup X} {r :
     exact mul_mem (mul_mem htH (hNH hz)) (inv_mem htH)
   have hjH : b * a ∈ H := mul_mem (hNtH hbNt) (hNH haN)
   have hNNtN : N ⊔ Nt ≤ normalizer (N : Set X) := sup_le le_normalizer hNtN
-  have hjN : b * a ∈ N ⊔ Nt := mul_mem (mem_sup_right hbNt) (mem_sup_left haN)
-  have hyNN : y ∈ normalizer ((N ⊔ Nt : Subgroup X) : Set X) := sup_mem_normalizer hyN hyNt
+  have hjN : b * a ∈ N ⊔ Nt := mul_mem (Subgroup.mem_sup_right hbNt) (Subgroup.mem_sup_left haN)
+  have hyNN : y ∈ normalizer ((N ⊔ Nt : Subgroup X) : Set X) := mem_normalizer_sup_of_mem hyN hyNt
   have hjyNN : b * a * y ∈ normalizer ((N ⊔ Nt : Subgroup X) : Set X) :=
     mul_mem (le_normalizer hjN) hyNN
   have hFNN : F ≤ N ⊔ Nt := P.FL₀.trans P.L₀N
@@ -241,13 +245,13 @@ theorem PumpE.mem_of_mem_normalizer_pair {e₀ : X} {L₀ F N : Subgroup X} {r :
       change b * a * y * f * (b * a * y)⁻¹ = _
       group
     rw [h1]
-    exact mul_mem (mem_sup_right (hw f hf)) (mem_sup_left hf)
+    exact mul_mem (Subgroup.mem_sup_right (hw f hf)) (Subgroup.mem_sup_left hf)
   obtain ⟨k, hk, hkF⟩ := exists_conj_of_le_sup_odd' hFO hF2 hOodd hAle
     (card_map_of_injective (MulAut.conj (b * a * y)).injective)
   have hkN : k * (b * a * y) ∈ normalizer (F : Set X) := by
     rw [mem_normalizer_iff_map_conj_eq]
     change F.map (MulAut.conj (k * (b * a * y))).toMonoidHom = F
-    rw [map_conj_mul]
+    rw [LieType.Chevalley.map_conj_mul]
     exact hkF
   have hkH : k ∈ H := (sup_le (P.FL₀.trans hL₀H) hOC) hk
   have h1 := mul_mem (inv_mem (mul_mem hkH hjH)) (hFH hkN)

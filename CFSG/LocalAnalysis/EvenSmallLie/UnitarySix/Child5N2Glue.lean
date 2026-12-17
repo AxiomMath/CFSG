@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.Child5Y14
 public import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -42,7 +47,7 @@ theorem g1 (h : Hyp d) (hB : HypB d) (hV : ∀ v ∈ d.V₁, v * v = 1) :
   obtain ⟨w, hw, hyt⟩ := exists_comm_of_theta_mem_D₂ h hB hV hxt
   have hyN : x * w⁻¹ ∈ normalizer (d.D₂ : Set G) :=
     mul_mem hxN (inv_mem (le_normalizer hw))
-  refine ⟨x * w⁻¹, mem_inf.mpr ⟨mem_normalizer_of_conj_mem fun a ha => ?_,
+  refine ⟨x * w⁻¹, mem_inf.mpr ⟨mem_normalizer_of_forall fun a ha => ?_,
     mem_centralizer_singleton_iff.mpr hyt.symm⟩, ?_⟩
   · have haD := (mem_normalizer_iff.mp hyN a).mp (h.A₂_le_D₂ ha)
     rw [← h.D₂_inf_H]
@@ -83,7 +88,7 @@ theorem g2 (h : Hyp d) (hSyl : IsSylowOf 2 d.S d.L) (hSA : d.S ≤ normalizer (d
   have hSylM' : IsSylowOf 2 S' M := isSylowOf_of_card hS'M (by rw [hcard, hSylM.card_eq])
   obtain ⟨k, hkM, hk⟩ := CFSG.ABGLocalTools.IsSylowOf.exists_mem_conj hSylM hSylM'
   have hn : k⁻¹ * x ∈ normalizer (d.S : Set G) := by
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     intro s hs
     have h1 : x * s * x⁻¹ ∈ S' := ⟨s, hs, rfl⟩
     have h2 := (hk _).mp h1
@@ -95,7 +100,7 @@ theorem g2 (h : Hyp d) (hSyl : IsSylowOf 2 d.S d.L) (hSA : d.S ≤ normalizer (d
     fun a ha => mem_inf.mpr ⟨le_normalizer (hA₂S ha), h.L_le_H (h.A₂_le_L ha)⟩
   rw [e]
   exact mul_mem ((sup_le le_sup_left (hA₂le.trans le_sup_right)) (hNL hkM))
-    (mem_sup_right (mem_inf.mpr ⟨hn, hnH⟩))
+    (Subgroup.mem_sup_right (mem_inf.mpr ⟨hn, hnH⟩))
 
 theorem nS (h : Hyp d) (hB : HypB d) (hZS : d.S ⊓ centralizer (d.S : Set G) = zpowers d.z)
     (hNA : normalizer (d.S : Set G) ≤ normalizer (d.A₂ : Set G))
@@ -107,25 +112,25 @@ theorem nS (h : Hyp d) (hB : HypB d) (hZS : d.S ⊓ centralizer (d.S : Set G) = 
   obtain ⟨hxS, hxH⟩ := mem_inf.mp hx
   have hxt' : x * d.t = d.t * x := mem_centralizer_singleton_iff.mp hxH
   have hxt : x ∈ normalizer (zpowers d.t : Set G) :=
-    YamadaPar.mem_normalizer_of_conj_eq fun y hy => by
+    mem_normalizer_of_forall_conj_eq fun y hy => by
       obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hy
       rw [(Commute.zpow_right (show Commute x d.t from hxt') k).eq, mul_inv_cancel_right]
   have hxz : x ∈ normalizer (zpowers d.z : Set G) := by
     rw [← hZS]
-    exact Hyp.mem_normalizer_inf hxS
-      (mem_normalizer_of_conj_mem fun _ hn => conj_mem_centralizer hxS hn)
-  have hxZR : x ∈ normalizer (d.ZR : Set G) := YamadaD.mem_normalizer_sup hxz hxt
+    exact mem_normalizer_inf_of_mem hxS
+      (mem_normalizer_of_forall fun _ hn => conj_mem_centralizer_of_mem_normalizer hxS hn)
+  have hxZR : x ∈ normalizer (d.ZR : Set G) := conj_sup_mem hxz hxt
   have hxA := hNA hxS
   have hxD₂ : x ∈ normalizer (d.D₂ : Set G) :=
-    Hyp.mem_normalizer_inf (h.C₂_normal (YamadaD.mem_normalizer_sup hxA hxt))
-      (mem_normalizer_of_conj_mem fun _ hn => conj_mem_centralizer (h.X_le_normalizer_V₁ hxZR) hn)
+    mem_normalizer_inf_of_mem (h.C₂_normal (conj_sup_mem hxA hxt))
+      (mem_normalizer_of_forall fun _ hn => conj_mem_centralizer_of_mem_normalizer (h.X_le_normalizer_V₁ hxZR) hn)
   have hxKA : x ∈ normalizer ((d.K₂ ⊔ d.A₂ : Subgroup G) : Set G) := by
     have heq : d.K₂ ⊔ d.A₂ = d.L ⊓ normalizer (d.A₂ : Set G) :=
       le_antisymm (sup_le (le_inf hB.K₂_le_L hB.K₂_le_normalizer) (le_inf h.A₂_le_L le_normalizer))
         hNL
     rw [heq]
-    exact Hyp.mem_normalizer_inf (h.H_le_normalizer_L hxH)
-      (mem_normalizer_of_conj_mem fun _ hn => mul_mem (mul_mem hxA hn) (inv_mem hxA))
+    exact mem_normalizer_inf_of_mem (h.H_le_normalizer_L hxH)
+      (mem_normalizer_of_forall fun _ hn => mul_mem (mul_mem hxA hn) (inv_mem hxA))
   exact mem_inf.mpr ⟨mem_inf.mpr ⟨hxD₂, hxKA⟩, Hyp.XV_le_normalizer_D₁ (h.X_le_XV hxZR)⟩
 
 theorem normalizer_S_le (h : Hyp d) (hB : HypB d) (hV : ∀ v ∈ d.V₁, v * v = 1)
@@ -141,8 +146,8 @@ theorem normalizer_S_le (h : Hyp d) (hB : HypB d) (hV : ∀ v ∈ d.V₁, v * v 
   obtain ⟨hxS, hxH⟩ := mem_inf.mp hx
   have hzS : d.z ∈ d.S ⊓ centralizer (d.S : Set G) := hZS ▸ mem_zpowers d.z
   have hxzS : x * d.z * x⁻¹ ∈ d.S ⊓ centralizer (d.S : Set G) :=
-    (mem_normalizer_iff.mp (Hyp.mem_normalizer_inf hxS
-      (mem_normalizer_of_conj_mem fun _ hn => conj_mem_centralizer hxS hn)) _).mp hzS
+    (mem_normalizer_iff.mp (mem_normalizer_inf_of_mem hxS
+      (mem_normalizer_of_forall fun _ hn => conj_mem_centralizer_of_mem_normalizer hxS hn)) _).mp hzS
   rw [hZS] at hxzS
   have hxz : x * d.z = d.z * x := by
     rcases h.mem_zpowers_z_iff.mp hxzS with h1 | h1
@@ -158,8 +163,8 @@ theorem normalizer_S_le (h : Hyp d) (hB : HypB d) (hV : ∀ v ∈ d.V₁, v * v 
       intro a ha
       exact mem_centralizer_singleton_iff.mpr (mem_centralizer_iff.mp h.z_cent_A₁ a ha)
     rw [heq]
-    refine Hyp.mem_normalizer_inf (h.H_le_normalizer_L hxH) ?_
-    exact mem_normalizer_of_conj_mem fun c hc => mem_centralizer_singleton_iff.mpr (by
+    refine mem_normalizer_inf_of_mem (h.H_le_normalizer_L hxH) ?_
+    exact mem_normalizer_of_forall fun c hc => mem_centralizer_singleton_iff.mpr (by
       have hcz := mem_centralizer_singleton_iff.mp hc
       calc x * c * x⁻¹ * d.z = x * c * (x⁻¹ * d.z * x) * x⁻¹ := by group
         _ = x * c * d.z * x⁻¹ := by
@@ -181,8 +186,8 @@ theorem normalizer_S_le (h : Hyp d) (hB : HypB d) (hV : ∀ v ∈ d.V₁, v * v 
         le_sup_left) le_sup_right)
   refine mem_inf.mpr ⟨?_, ?_⟩
   · rw [e₁]
-    exact YamadaD.mem_normalizer_sup (YamadaD.mem_normalizer_sup hxD₁ hxKA₁) hxD₂
+    exact conj_sup_mem (conj_sup_mem hxD₁ hxKA₁) hxD₂
   · rw [e₂]
-    exact YamadaD.mem_normalizer_sup (YamadaD.mem_normalizer_sup hxD₂ hxKA) hxD₁
+    exact conj_sup_mem (conj_sup_mem hxD₂ hxKA) hxD₁
 
 end CFSG.EvenSmallLie.UnitarySix.Child5

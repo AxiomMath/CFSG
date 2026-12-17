@@ -5,6 +5,10 @@ import CFSG.LocalAnalysis.QuasithinUnique.SQTK.UnitaryTauCeti
 import CFSG.RankThree.PartOne.N143.Inspect613Even
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B113OverSmall
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Shared.Adapters.LinearCatalogStated
+import CFSG.Shared.LocalAnalysis.ComponentInitial.SmallLinearIsomorphisms
 
 public section
 
@@ -37,10 +41,10 @@ theorem OvergroupOrder96.of_sylow {S : Type} [Group S] [Finite S] (T₀ : Subgro
     (hT₀ : IsSylowTwoOf T₀ ⊤)
     (h : ∀ Y : Subgroup S, T₀ ≤ Y → Y ≠ ⊤ → Nat.card Y ∣ 96) : OvergroupOrder96 S := by
   intro T Y hT hTY hY
-  obtain ⟨g, hg⟩ := L246C127.exists_conj_of_isSylowTwoOf' hT₀ hT
+  obtain ⟨g, hg⟩ := Quasithin.H13.L32A.C.SkPf.exists_map_conj_eq hT₀ hT
   set e : S ≃* S := MulAut.conj g with he
   have hT₀Y : T₀ ≤ Y.map e.symm.toMonoidHom := by
-    rw [← map_map_symm' e T₀, hg]
+    rw [← map_symm_map_equiv e T₀, hg]
     exact Subgroup.map_mono hTY
   have hY' : Y.map e.symm.toMonoidHom ≠ ⊤ := by
     intro htop
@@ -126,15 +130,15 @@ theorem ordBound_isSmallFourTwo
   · obtain ⟨dd, hv⟩ := d
     simp only at hd
     subst hd
-    obtain ⟨hp, hf⟩ := CFSG.AGLEmbedding.ParabHub.primePower_eq_of_card_eq Nat.prime_seven hq
-    have h := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+    obtain ⟨hp, hf⟩ := primePower_eq_of_card Nat.prime_seven hq
+    have h := Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
     rw [hp, hf] at h
-    obtain ⟨e₇⟩ := nonempty_equiv_sl_three_two_of_model_seven h
+    obtain ⟨e₇⟩ := StatedAPI.nonempty_mulEquiv_sl_three_two_of_psl_two_seven h
     exact OvergroupOrder96.of_mulEquiv e₇.symm ordBound_sl_three_two
   · obtain ⟨dd, hv⟩ := d
     simp only at hd
     subst hd
-    obtain ⟨hp, hf⟩ := CFSG.AGLEmbedding.ParabHub.primePower_eq_of_card_eq Nat.prime_three hq
+    obtain ⟨hp, hf⟩ := primePower_eq_of_card Nat.prime_three hq
     have h := CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA 2 q hv e
     rw [hp, hf] at h
     exact ordBound_psu_three_three h

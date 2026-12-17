@@ -125,21 +125,14 @@ theorem ggA8Tail_sum_cartan (m : Fin 8 → ZMod 3) :
   have h3 : (3 : ZMod 3) = 0 := by decide
   linear_combination (3 * m 7) * h3
 
-private lemma sum_zmod3 {M : Type*} [AddCommMonoid M] (f : ZMod 3 → M) :
-    ∑ c : ZMod 3, f c = f 0 + f 1 + f 2 := by
-  have h : (Finset.univ : Finset (ZMod 3)) = {0, 1, 2} := by decide
-  rw [h]
-  rw [Finset.sum_insert (by decide), Finset.sum_insert (by decide), Finset.sum_singleton]
-  rw [add_assoc]
-
 private lemma zmod3_sum_mul (f : ZMod 3 → ZMod 3) :
     ∑ c : ZMod 3, f c * c = f 1 + 2 * f 2 := by
-  rw [sum_zmod3 (fun c => f c * c)]
+  rw [sum_zmod_three (fun c => f c * c)]
   simp [mul_comm]
 
 private lemma zmod3_sum_sq (f : ZMod 3 → ZMod 3) :
     ∑ c : ZMod 3, f c * c ^ 2 = f 1 + f 2 := by
-  rw [sum_zmod3 (fun c => f c * c ^ 2)]
+  rw [sum_zmod_three (fun c => f c * c ^ 2)]
   have h2 : (2 : ZMod 3) ^ 2 = 1 := by decide
   simp [h2]
 
@@ -187,7 +180,7 @@ theorem ggA8_fiber_involution (g : Fin 9 → ZMod 3) (hsum : ∑ i, g i = 0)
       (f := fun _ : Fin 9 => (1 : ℕ))
     have h' : ∑ c : ZMod 3, n c = ∑ i : Fin 9, (1 : ℕ) := by
       simpa [n, Finset.sum_const, nsmul_eq_mul, mul_one] using h
-    rw [sum_zmod3] at h'
+    rw [sum_zmod_three] at h'
     simpa using h'
   have hlin : (n 1 : ZMod 3) + 2 * (n 2 : ZMod 3) = 0 := by
     have hid : ∑ c : ZMod 3, (n c : ZMod 3) * c = ∑ i : Fin 9, g i := by

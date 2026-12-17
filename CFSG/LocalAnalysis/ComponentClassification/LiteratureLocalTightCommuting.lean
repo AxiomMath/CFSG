@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
 import CFSG.LocalAnalysis.ComponentClassification.TightEmbeddingConjugate
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -18,27 +22,13 @@ theorem rightConjugate_mono {A B : Subgroup G} (g : G) (h : A ≤ B) :
   rw [mem_rightConjugate_iff] at hx ⊢
   exact h hx
 
-theorem rightConjugate_inf (A B : Subgroup G) (g : G) :
-    rightConjugate (A ⊓ B) g = rightConjugate A g ⊓ rightConjugate B g := by
-  ext x
-  simp only [mem_rightConjugate_iff, mem_inf]
-
-theorem rightConjugate_rightConjugate_inv (A : Subgroup G) (g : G) :
-    rightConjugate (rightConjugate A g) g⁻¹ = A := by
-  rw [rightConjugate_mul, mul_inv_cancel, rightConjugate_one]
-
-theorem conj_mem_rightConjugate {A : Subgroup G} {a : G} (ha : a ∈ A) (g : G) :
-    g⁻¹ * a * g ∈ rightConjugate A g := by
-  rw [mem_rightConjugate_iff]
-  simpa [mul_assoc] using ha
-
 theorem rightConjugate_ne_bot {A : Subgroup G} (hA : A ≠ ⊥) (g : G) :
     rightConjugate A g ≠ ⊥ := by
   intro h
   apply hA
   rw [eq_bot_iff]
   intro a ha
-  have hmem := conj_mem_rightConjugate ha g
+  have hmem := GoldschmidtFour.conj_mem_rightConjugate ha g
   rw [h, mem_bot] at hmem
   rw [mem_bot]
   calc a = g * (g⁻¹ * a * g) * g⁻¹ := by group
@@ -74,11 +64,6 @@ theorem Commutes.le_normalizer {A B : Subgroup G} (h : Commutes A B) :
 
 variable [Finite G]
 
-omit [Finite G] in
-theorem tightlyEmbedded_rightConjugate {K : Subgroup G} (hK : TightlyEmbedded K) (g : G) :
-    TightlyEmbedded (rightConjugate K g) :=
-  StandardSubgroupAPI.tightlyEmbedded_rightConjugate hK g
-
 structure Setup (K H Q S : Subgroup G) : Prop where
   tight : TightlyEmbedded K
   le_inf : Q ≤ H ⊓ K
@@ -101,19 +86,19 @@ omit [Finite G] in
 theorem Setup.conj (hs : Setup K H Q S) {g : G} (hg : g ∈ H) {S' : Subgroup G}
     (hS'H : S' ≤ H) (hS'2 : IsPGroup 2 S') (hQS' : rightConjugate Q g ≤ S') :
     Setup (rightConjugate K g) H (rightConjugate Q g) S' where
-  tight := tightlyEmbedded_rightConjugate hs.tight g
+  tight := StandardSubgroupAPI.tightlyEmbedded_rightConjugate hs.tight g
   le_inf := _root_.le_inf ((rightConjugate_mono g hs.le_H).trans (rightConjugate_eq_of_mem hg).le)
     (rightConjugate_mono g hs.le_K)
   sylow := by
     intro R hR hR2 hQR
     have hR' : rightConjugate R g⁻¹ ≤ H ⊓ K := by
       have h1 := rightConjugate_mono g⁻¹ hR
-      rw [rightConjugate_inf, rightConjugate_rightConjugate_inv,
+      rw [GoldschmidtFour.rightConjugate_inf, AschbacherTightEmbedding.rightConjugate_inv_cancel,
         rightConjugate_eq_of_mem (inv_mem hg)] at h1
       exact h1
     have hQR' : Q ≤ rightConjugate R g⁻¹ := by
       have h1 := rightConjugate_mono g⁻¹ hQR
-      rwa [rightConjugate_rightConjugate_inv] at h1
+      rwa [AschbacherTightEmbedding.rightConjugate_inv_cancel] at h1
     have heq := hs.sylow _ hR' (hR2.map _) hQR'
     have := congrArg (fun B => rightConjugate B g) heq
     rwa [rightConjugate_mul, inv_mul_cancel, rightConjugate_one] at this
@@ -134,7 +119,7 @@ theorem Setup.inf_conj_eq_bot (hs : Setup K H Q S) {g : G}
   by_contra hbot
   have hgN : g ∈ normalizer (K : Set G) := by
     by_contra hgN
-    exact hbot (two_subgroup_of_odd_eq_bot _ _ (hs.pGroup.to_le inf_le_left) (hs.tight.2 g hgN)
+    exact hbot (two_in_odd_eq_bot _ _ (hs.pGroup.to_le inf_le_left) (hs.tight.2 g hgN)
       (inf_le_inf hs.le_K (rightConjugate_mono g hs.le_K)))
   have hKg : rightConjugate K g = K := (rightConjugate_eq_self_iff K g).mpr hgN
   have hQgK : rightConjugate Q g ≤ K := hKg ▸ rightConjugate_mono g hs.le_K
@@ -153,71 +138,6 @@ theorem Setup.mem_normalizer (hs : Setup K H Q S) {X : Subgroup G} (hXQ : X ≤ 
   rw [mem_inf, mem_inf, ← mem_normalizer_iff.mp (le_normalizer hsS) y,
     ← mem_normalizer_iff.mp hsK y]
 
-theorem card_mul_le_card_sup {Q R N : Subgroup G} (hinf : Q ⊓ R = ⊥) (hQN : Q ≤ N)
-    (hRN : R ≤ N) : Nat.card Q * Nat.card R ≤ Nat.card N := by
-  rw [← Nat.card_prod]
-  refine Nat.card_le_card_of_injective
-    (fun p : Q × R => (⟨(p.1 : G) * p.2, mul_mem (hQN p.1.2) (hRN p.2.2)⟩ : N)) ?_
-  rintro ⟨a, b⟩ ⟨a', b'⟩ h
-  have h' : (a : G) * b = a' * b' := congrArg Subtype.val h
-  have hab : (a' : G)⁻¹ * a = b' * (b : G)⁻¹ := by
-    calc (a' : G)⁻¹ * a = (a' : G)⁻¹ * (a * b) * (b : G)⁻¹ := by group
-      _ = (a' : G)⁻¹ * (a' * b') * (b : G)⁻¹ := by rw [h']
-      _ = b' * (b : G)⁻¹ := by group
-  have hmem : (a' : G)⁻¹ * a ∈ Q ⊓ R :=
-    ⟨Q.mul_mem (Q.inv_mem a'.2) a.2, hab ▸ R.mul_mem b'.2 (R.inv_mem b.2)⟩
-  rw [hinf, mem_bot] at hmem
-  have ha : (a : G) = a' := by
-    calc (a : G) = a' * ((a' : G)⁻¹ * a) := by group
-      _ = a' := by rw [hmem, mul_one]
-  have hb : (b : G) = b' := by
-    rw [ha] at h'
-    exact mul_left_cancel h'
-  rw [Subtype.ext ha, Subtype.ext hb]
-
-theorem card_sup_le_of_le_normalizer {Q R : Subgroup G} (hRN : R ≤ normalizer (Q : Set G)) :
-    Nat.card (Q ⊔ R : Subgroup G) ≤ Nat.card Q * Nat.card R := by
-  rw [← Nat.card_prod]
-  refine Nat.card_le_card_of_surjective
-    (fun p : Q × R => (⟨(p.1 : G) * p.2, mul_mem_sup p.1.2 p.2.2⟩ : (Q ⊔ R : Subgroup G))) ?_
-  rintro ⟨x, hx⟩
-  have hx' : x ∈ ((Q : Set G) * (R : Set G)) := by
-    rw [← Subgroup.coe_mul_of_right_le_normalizer_left Q R hRN]
-    exact hx
-  obtain ⟨a, ha, b, hb, rfl⟩ := hx'
-  exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), rfl⟩
-
-theorem exists_mem_normalizer_not_mem {S N : Subgroup G} (hS : IsPGroup 2 S) (hNS : N < S) :
-    ∃ s ∈ S, s ∉ N ∧ s ∈ normalizer (N : Set G) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Group.IsNilpotent S := (hS.isNilpotent)
-  set N' := N.subgroupOf S
-  have hN' : N' < ⊤ := by
-    rw [lt_top_iff_ne_top]
-    intro h
-    apply hNS.ne
-    apply le_antisymm hNS.le
-    intro s hs
-    have : (⟨s, hs⟩ : S) ∈ N' := h ▸ mem_top _
-    exact this
-  obtain ⟨s, hs, hsN⟩ := IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent N' hN')
-  have hsS : (s : G) ∈ S := s.2
-  refine ⟨s, hsS, hsN, ?_⟩
-  rw [mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    have hyS : y ∈ S := hNS.le hy
-    have := (mem_normalizer_iff.mp hs ⟨y, hyS⟩).mp hy
-    exact this
-  · intro hy
-    have hyS : y ∈ S := by
-      have h1 : (s : G) * y * (s : G)⁻¹ ∈ S := hNS.le hy
-      have h2 : y = (s : G)⁻¹ * ((s : G) * y * (s : G)⁻¹) * s := by group
-      rw [h2]
-      exact mul_mem (mul_mem (inv_mem hsS) h1) hsS
-    exact (mem_normalizer_iff.mp hs ⟨y, hyS⟩).mpr hy
-
 theorem Setup.le_normalizer_of_card (hs : Setup K H Q S) (hcard : Nat.card S ≤ Nat.card Q ^ 2) :
     S ≤ normalizer (Q : Set G) := by
   set N := S ⊓ normalizer (Q : Set G) with hN
@@ -225,7 +145,7 @@ theorem Setup.le_normalizer_of_card (hs : Setup K H Q S) (hcard : Nat.card S ≤
   by_cases hw : ∃ s ∈ S, rightConjugate Q s ≤ N ∧ rightConjugate Q s ≠ Q
   · obtain ⟨s, hsS, hsN, hsne⟩ := hw
     have hinf := hs.inf_conj_eq_bot hsne (hsN.trans inf_le_left)
-    have hle := card_mul_le_card_sup hinf hQN hsN
+    have hle := RankThree.PartTwo.Sec15.Sylow155T51.card_mul_card_le_of_inf_eq_bot hinf hQN hsN
     rw [rightConjugate_card, ← pow_two] at hle
     have hNS : N = S := Subgroup.eq_of_le_of_card_ge inf_le_left (hcard.trans hle)
     rw [← hNS]
@@ -233,7 +153,7 @@ theorem Setup.le_normalizer_of_card (hs : Setup K H Q S) (hcard : Nat.card S ≤
   · push Not at hw
     by_contra hSN
     have hlt : N < S := lt_of_le_of_ne inf_le_left (fun h => hSN (h ▸ inf_le_right))
-    obtain ⟨s, hsS, hsN, hsNN⟩ := exists_mem_normalizer_not_mem hs.S_pGroup hlt
+    obtain ⟨s, hsS, hsN, hsNN⟩ := LargeExtraspecial.exists_mem_normalizer_not_mem_of_lt hs.S_pGroup hlt
     apply hsN
     refine ⟨hsS, ?_⟩
     have hQs : rightConjugate Q s ≤ N := by
@@ -257,7 +177,7 @@ theorem Setup.commutes_of_le_normalizer (hs : Setup K H Q S) {g : G} (hg : g ∈
   have hS'H : Q ⊔ R ≤ H := sup_le hs.le_H (hle.trans hs.S_le)
   have hsR := hs.conj hg hS'H hS'2 le_sup_right
   have hcard : Nat.card (Q ⊔ R : Subgroup G) ≤ Nat.card R ^ 2 := by
-    have h1 := card_sup_le_of_le_normalizer hN
+    have h1 := card_sup_le_mul hN
     have h2 : Nat.card Q = Nat.card R := (rightConjugate_card Q g).symm
     rw [h2, ← pow_two] at h1
     exact h1
@@ -267,7 +187,7 @@ theorem Setup.commutes_of_le_normalizer (hs : Setup K H Q S) {g : G} (hg : g ∈
     have := (mem_normalizer_iff.mp (hN hb) a⁻¹).mp (inv_mem ha)
     simpa [mul_assoc] using mul_mem ha this
   have h2 : a * b * a⁻¹ * b⁻¹ ∈ R := by
-    have := (mem_normalizer_iff.mp (hQN (mem_sup_left ha)) b).mp hb
+    have := (mem_normalizer_iff.mp (hQN (Subgroup.mem_sup_left ha)) b).mp hb
     exact mul_mem this (inv_mem hb)
   have h3 : a * b * a⁻¹ * b⁻¹ = 1 := by
     have hmem : a * b * a⁻¹ * b⁻¹ ∈ Q ⊓ R := ⟨h1, h2⟩
@@ -303,13 +223,13 @@ theorem frattini_eq_bot_of_sq_eq_one {E : Type*} [Group E] [Finite E]
   have hinf : zpowers e ⊓ C = ⊥ := hC.inf_eq_bot
   have hle1 : Nat.card E ≤ Nat.card (zpowers e) * Nat.card C := by
     rw [← Subgroup.card_top (G := E), ← hsup]
-    refine card_sup_le_of_le_normalizer ?_
+    refine card_sup_le_mul ?_
     intro c _
     rw [mem_normalizer_iff]
     intro y
     rw [hcomm c y, mul_inv_cancel_right]
   have hle2 : Nat.card (zpowers e) * Nat.card C ≤ Nat.card E := by
-    have := card_mul_le_card_sup hinf (le_top : zpowers e ≤ ⊤) (le_top : C ≤ ⊤)
+    have := RankThree.PartTwo.Sec15.Sylow155T51.card_mul_card_le_of_inf_eq_bot hinf (le_top : zpowers e ≤ ⊤) (le_top : C ≤ ⊤)
     rwa [Subgroup.card_top] at this
   have hidx : C.index = 2 := by
     have h2 := C.card_mul_index
@@ -470,25 +390,8 @@ theorem exists_center_commute {R : Subgroup G} (hR : IsPGroup 2 R) (hR1 : R ≠ 
   have hcen := Group.IsNilpotent.inf_center_ne_bot_of_normal hne
   obtain ⟨⟨⟨z, hzP⟩, hzZ, hzC⟩, hz1⟩ := (Subgroup.ne_bot_iff_exists_ne_one.mp hcen)
   refine ⟨z, hZR hzZ, fun h => hz1 (Subtype.ext (Subtype.ext h)), ((hmemZ z).mp hzZ).2, ?_⟩
-  have hyP : y ∈ P := mem_sup_left (mem_zpowers y)
+  have hyP : y ∈ P := Subgroup.mem_sup_left (mem_zpowers y)
   exact congrArg Subtype.val ((mem_center_iff.mp hzC ⟨y, hyP⟩).symm)
-
-omit [Finite G] in
-theorem mem_normalizer_zpowers_of_commute {c g : G} (h : c * g = g * c) :
-    c ∈ normalizer ((zpowers g : Subgroup G) : Set G) := by
-  have hc : c ∈ centralizer ({g} : Set G) := mem_centralizer_singleton_iff.mpr h
-  have hle : centralizer ({g} : Set G) ≤ normalizer ((zpowers g : Subgroup G) : Set G) := by
-    rw [zpowers_eq_closure, ← centralizer_closure]
-    exact centralizer_le_normalizer _
-  exact hle hc
-
-omit [Finite G] in
-theorem zpowers_ne_bot_of_ne_one {g : G} (hg : g ≠ 1) : zpowers g ≠ ⊥ := by
-  intro h
-  apply hg
-  have : g ∈ zpowers g := mem_zpowers g
-  rw [h, mem_bot] at this
-  exact this
 
 theorem Setup.commutes_of_permutes (hs : Setup K H Q S) {x : G} (hxQ : x ∈ Q)
     (hx4 : orderOf x = 4) {Γ : Set (Subgroup G)} (hΓ : Γ ⊆ conjugatesIn H Q S)
@@ -541,7 +444,7 @@ theorem Setup.commutes_of_permutes (hs : Setup K H Q S) {x : G} (hxQ : x ∈ Q)
       exact mem_centralizer_singleton_iff.mp (hle hw)
     have hzNT : z ∈ normalizer (T : Set G) :=
       hs.mem_normalizer_of_mem hT ((zpowers_le).mpr hyT) (zpowers_ne_bot_of_ne_one hy1)
-        (hRS hzR) (mem_normalizer_zpowers_of_commute hzy)
+        (hRS hzR) (normalizer_zpowers_of_commute hzy)
     by_cases hcase : ∀ t' ∈ T, z * t' * z⁻¹ * t'⁻¹ = 1
     · have hTN : T ≤ normalizer (R : Set G) := by
         intro t' ht'
@@ -550,7 +453,7 @@ theorem Setup.commutes_of_permutes (hs : Setup K H Q S) {x : G} (hxQ : x ∈ Q)
           calc t' * z = (z * t' * z⁻¹ * t'⁻¹)⁻¹ * (z * t') := by group
             _ = z * t' := by rw [h1, inv_one, one_mul]
         exact hs.mem_normalizer_of_mem hRΔ ((zpowers_le).mpr hzR) (zpowers_ne_bot_of_ne_one hz1)
-          (hTS ht') (mem_normalizer_zpowers_of_commute htz)
+          (hTS ht') (normalizer_zpowers_of_commute htz)
       exact hTRc (hs.commutes_of_mem hRΔ hT (Ne.symm hTR) hTN).symm
     · push Not at hcase
       obtain ⟨t', ht', hc1⟩ := hcase
@@ -581,7 +484,7 @@ theorem Setup.commutes_of_permutes (hs : Setup K H Q S) {x : G} (hxQ : x ∈ Q)
       have hRN : R ≤ normalizer (T : Set G) := by
         intro r hr
         exact hs.mem_normalizer_of_mem hT ((zpowers_le).mpr hcT) (zpowers_ne_bot_of_ne_one hc1)
-          (hRS hr) (mem_normalizer_zpowers_of_commute (hcW r (hRW R hRΓ hr)))
+          (hRS hr) (normalizer_zpowers_of_commute (hcW r (hRW R hRΓ hr)))
       exact hTRc (hs.commutes_of_mem hT hRΔ hTR hRN)
   have hTW1 : ∀ w ∈ T, w ∈ W → w = 1 := by
     intro w hwT hwW
@@ -593,7 +496,7 @@ theorem Setup.commutes_of_permutes (hs : Setup K H Q S) {x : G} (hxQ : x ∈ Q)
   set y := b⁻¹ * x * b with hy
   have hyT : y ∈ T := by
     rw [hTb]
-    exact conj_mem_rightConjugate hxQ b
+    exact GoldschmidtFour.conj_mem_rightConjugate hxQ b
   have hy4 : orderOf y = 4 := by
     have hsc : SemiconjBy b y x := by
       simp only [SemiconjBy, hy]
@@ -660,8 +563,8 @@ theorem Setup.commutes_of_permutes (hs : Setup K H Q S) {x : G} (hxQ : x ∈ Q)
     norm_num at huo
   set a1 := y⁻¹ * u * y with ha1
   set a2 := t⁻¹ * u * t with ha2
-  have ha1R : a1 ∈ R1 := conj_mem_rightConjugate huR y
-  have ha2R : a2 ∈ R2 := conj_mem_rightConjugate huR t
+  have ha1R : a1 ∈ R1 := GoldschmidtFour.conj_mem_rightConjugate huR y
+  have ha2R : a2 ∈ R2 := GoldschmidtFour.conj_mem_rightConjugate huR t
   have c01 : u * a1 = a1 * u := hcomm R hRΓ R1 hR1Γ hR01 u huR a1 ha1R
   have c02 : u * a2 = a2 * u := hcomm R hRΓ R2 hR2Γ hR02 u huR a2 ha2R
   have c12 : a1 * a2 = a2 * a1 := hcomm R1 hR1Γ R2 hR2Γ hR12 a1 ha1R a2 ha2R
@@ -676,7 +579,7 @@ theorem Setup.commutes_of_permutes (hs : Setup K H Q S) {x : G} (hxQ : x ∈ Q)
     intro c hcW hct
     have hcNT : c ∈ normalizer (T : Set G) :=
       hs.mem_normalizer_of_mem hT ((zpowers_le).mpr htT) (zpowers_ne_bot_of_ne_one ht1)
-        (hWS hcW) (mem_normalizer_zpowers_of_commute hct.symm)
+        (hWS hcW) (normalizer_zpowers_of_commute hct.symm)
     have hkT : y * c * y⁻¹ * c⁻¹ ∈ T := by
       have h1 := (mem_normalizer_iff.mp hcNT y⁻¹).mp (inv_mem hyT)
       have h2 := mul_mem hyT h1
@@ -832,7 +735,7 @@ theorem Setup.commutes_conjugatesIn (hs : Setup K H Q S) (hΦ : frattini Q ≠ �
   have hm5 : M = S := by
     by_contra hMS
     have hlt : M < S := lt_of_le_of_ne inf_le_left hMS
-    obtain ⟨s, hsS, hsM, hsN⟩ := exists_mem_normalizer_not_mem hs.S_pGroup hlt
+    obtain ⟨s, hsS, hsM, hsN⟩ := LargeExtraspecial.exists_mem_normalizer_not_mem_of_lt hs.S_pGroup hlt
     exact hsM (hm4 s hsS hsN)
   have hm6 : ∀ T ∈ Δ, T ∈ Γ := fun T hT => hm3 T hT (hm5 ▸ le_S_of_mem hT)
   intro R₁ h₁ R₂ h₂ h12
@@ -893,3 +796,17 @@ theorem tightly_embedded_conjugates_commute {K H : Subgroup G} (htight : Tightly
   rfl
 
 end CFSG.ComponentClassification.LiteratureLocal.TightCommuting
+
+end
+
+namespace CFSG.ComponentClassification.Asc76.Sec4
+open Subgroup
+open CFSG.ComponentClassification.AschbacherTightEmbedding
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem tightlyEmbedded_subgroupOf {K X : Subgroup G} (hK : TightlyEmbedded K) (hKX : K ≤ X) :
+    TightlyEmbedded (K.subgroupOf X) :=
+  StandardSubgroupAPI.tightlyEmbedded_subgroupOf hKX hK
+
+end CFSG.ComponentClassification.Asc76.Sec4

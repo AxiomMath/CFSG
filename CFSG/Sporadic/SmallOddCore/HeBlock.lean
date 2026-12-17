@@ -10,10 +10,6 @@ namespace CFSG.Sporadic.SmallOddCore
 
 open Subgroup CFSG.Blueprint CFSG.LocalAnalysis.ComponentInitial
 
-theorem card_nativeHe :
-    Nat.card NativeSporadic.He = 4030387200 := by
-  rw [Nat.card_congr CFSG.Sporadic.HeldB.heEquivP.toEquiv, CFSG.Sporadic.HeldB.card_heP]
-
 theorem commuting_block_he_overgroup_exclusion
     {G : Type*} [Group G] [Finite G]
     {J : Subgroup G} (hq : CFSG.Assembly.IsQuasisimple J) (heven : Even (Nat.card J))
@@ -44,7 +40,7 @@ theorem commuting_block_he_overgroup_exclusion
     (bot_le : (⊥ : Subgroup (L ⧸ center L)) ≤ center (L ⧸ center L))
     (by rw [h20160 K₁ hK₁ K₂ hK₂ hne, h20160 K₂ hK₂ K₁ hK₁ hne.symm])
   rw [h20160 K₁ hK₁ K₂ hK₂ hne, Nat.card_congr QuotientGroup.quotientBot.toEquiv,
-    Nat.card_congr e.toEquiv, card_nativeHe] at hsq
+    Nat.card_congr e.toEquiv, CFSG.Sporadic.He.card_He] at hsq
   norm_num at hsq
 
 end CFSG.Sporadic.SmallOddCore

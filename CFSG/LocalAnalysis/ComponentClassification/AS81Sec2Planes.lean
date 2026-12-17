@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2Torus
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2F0Plane
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -108,7 +110,7 @@ theorem mem_or_mem_of_mul_self_eq_one_of_odd_center (hF : Frame G A A R g E F)
   have hR := hF.sylowR
   have hRA : R ≤ centralizer (A : Set G) := hR.le
   obtain ⟨hRD, hTsyl, -⟩ := sylow_sup_structure hRA hR.isPGroup hF.sylow
-  obtain ⟨t, ht, r, hr, rfl⟩ := exists_eq_mul_of_le_sup hRA hRD hF.sylow.le hs
+  obtain ⟨t, ht, r, hr, rfl⟩ := exists_mul_of_mem_E hRA hRD hF.sylow.le hs
   have htr : t * r = r * t := mem_centralizer_iff.mp (hRA hr) t ht.2
   have hr2 : r * r = 1 := by rw [← sq]; exact hF.elemR.2 r hr
   have ht2 : t ^ 2 = 1 := by
@@ -122,9 +124,9 @@ theorem mem_or_mem_of_mul_self_eq_one_of_odd_center (hF : Frame G A A R g E F)
   have hFeq := eq_inf_sup_of_le_sup hRA hF.R_le_F hF.F_le
   have hne : E ⊓ A ≠ F ⊓ A := fun h => hF.ne (by rw [hEeq, hFeq, h])
   rcases Sec2.mem_or_mem_of_sq_eq_one hF.quasisimple hL hodd hTsyl
-    (inf_le_inf_right A le_sup_left) (AS76b.IsElemAbelian.mono hF.elemE inf_le_left)
+    (inf_le_inf_right A le_sup_left) (IsElemAbelian.mono hF.elemE inf_le_left)
     (card_inf_left hF hodd)
-    (inf_le_inf_right A le_sup_right) (AS76b.IsElemAbelian.mono hF.elemF inf_le_left)
+    (inf_le_inf_right A le_sup_right) (IsElemAbelian.mono hF.elemF inf_le_left)
     (card_inf_left hF.symm hodd) hne ht ht2 with h | h
   · exact Or.inl (E.mul_mem h.1 (hF.R_le_E hr))
   · exact Or.inr (F.mul_mem h.1 (hF.R_le_F hr))
@@ -161,7 +163,7 @@ include h11 hE16 hF hL hodd
 
 theorem sec2S_le_normalizer_of_sec2Z_le {V : Subgroup G} (hZV : sec2Z A E F ≤ V)
     (hVS : V ≤ sec2S A R E F) : sec2S A R E F ≤ normalizer (V : Set G) := fun s hs =>
-  Sec2.mem_normalizer_of_forall_conj_mem fun v hv => by
+  mem_normalizer_of_forall_conj_mem fun v hv => by
     have h := (sq_mem_and_commutator_mem_sec2Z h11 hE16 hF hL hodd hs (hVS hv)).2
     have : s * v * s⁻¹ = (s * v * s⁻¹ * v⁻¹) * v := by group
     rw [this]
@@ -289,10 +291,10 @@ theorem eq_or_eq_of_le_sec2S_of_mem_inf {D : Subgroup G} (hD : IsElemAbelian 2 D
   have hFeq := eq_inf_sup_of_le_sup hRA hF.R_le_F hF.F_le
   have hne : E ⊓ A ≠ F ⊓ A := fun h => hF.ne (by rw [hEeq, hFeq, h])
   rcases Sec2.eq_or_eq_of_card_sixteen hF.quasisimple hL hodd hTsyl hDT
-    (AS76b.IsElemAbelian.mono hD inf_le_left) hDA16
-    (inf_le_inf_right A le_sup_left) (AS76b.IsElemAbelian.mono hF.elemE inf_le_left)
+    (IsElemAbelian.mono hD inf_le_left) hDA16
+    (inf_le_inf_right A le_sup_left) (IsElemAbelian.mono hF.elemE inf_le_left)
     (card_inf_left hF hodd)
-    (inf_le_inf_right A le_sup_right) (AS76b.IsElemAbelian.mono hF.elemF inf_le_left)
+    (inf_le_inf_right A le_sup_right) (IsElemAbelian.mono hF.elemF inf_le_left)
     (card_inf_left hF.symm hodd) hne with h | h
   · exact Or.inl (by rw [hDeq, h, ← hEeq])
   · exact Or.inr (by rw [hDeq, h, ← hFeq])
@@ -334,7 +336,7 @@ theorem exists_mem_sec2P_eq_rightConjugate_F {V : Subgroup G} (hV : V ∈ planes
   · exfalso
     apply hVP
     rw [hVj, h, (rightConjugate_eq_self_iff E j).mpr (Sec2.sec2P_le E hj)]
-    exact Sec2.le_sec2P (isPGroup_two_of_isElemAbelian hF.elemE) le_normalizer le_rfl
+    exact Sec2.le_sec2P (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hF.elemE) le_normalizer le_rfl
   · exact ⟨j, hj, by rw [hVj, h]⟩
 
 theorem exists_mem_inf_not_mem_sec2Z {V : Subgroup G} (hV : V ∈ planes E F)
@@ -352,10 +354,10 @@ theorem exists_mem_inf_not_mem_sec2Z {V : Subgroup G} (hV : V ∈ planes E F)
     · exact hnE w hw.1 h
     · exact hnF w hw.1 h
   have hEF : Nat.card (E ⊔ F : Subgroup G) = 256 := by
-    have h := card_sup_mul_card_inf (H := E) (R := F) (hF.F_le_normalizer hL hodd)
+    have h := card_sup_mul_card_inf_ch62 (A := E) (C := F) (hF.F_le_normalizer hL hodd)
     rw [hF.card_inf, hF.cardE, hF.cardF] at h
     omega
-  have h1 := card_sup_mul_card_inf (H := V) (R := E ⊔ F)
+  have h1 := card_sup_mul_card_inf_ch62 (A := V) (C := E ⊔ F)
     ((sup_le hES hFS).trans (sec2S_le_normalizer_of_sec2Z_le h11 hE16 hF hL hodd hZV hVS))
   have h2 : Nat.card (V ⊔ (E ⊔ F) : Subgroup G) ≤ 16 * 64 := by
     rw [← card_sec2S h11 hE16 hF hL hodd]

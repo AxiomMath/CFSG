@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotLongRootPlane
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPositionRouteBAut
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotPositionBLevi
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotCores
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -190,7 +191,7 @@ theorem coe_symm_mem_spIntrinsic {β : (Q ⊔ M : Subgroup C) ≃* (Q ⊔ M : Su
     have hxQ : (x : C) ∈ Q := hyx ▸ y.2
     refine ⟨⟨β.symm x, (coe_symm_mem_iff_of_map_eq hβ x).2 hxQ⟩, mem_center_iff.2 fun w => ?_, rfl⟩
     apply Subtype.ext
-    set ww : (Q ⊔ M : Subgroup C) := ⟨w, mem_sup_left w.2⟩
+    set ww : (Q ⊔ M : Subgroup C) := ⟨w, Subgroup.mem_sup_left w.2⟩
     have hu : (β ww : C) ∈ Q := (EPilot.coe_mem_iff_of_map_eq hβ ww).2 w.2
     have hyu : (x : C) * (β ww : C) = (β ww : C) * (x : C) := by
       have h := mem_center_iff.1 hy ⟨β ww, hu⟩
@@ -215,7 +216,7 @@ theorem leviAutOfAut_mem_centralizer (hQM : Disjoint Q M) (hMN : M ≤ normalize
   have hβm : (β (inclusion le_sup_right m) : C) ∈ centralizer (Z : Set C) := by
     rw [mem_centralizer_iff]
     intro z hz
-    set zz : (Q ⊔ M : Subgroup C) := ⟨z, mem_sup_left (hZQ hz)⟩
+    set zz : (Q ⊔ M : Subgroup C) := ⟨z, Subgroup.mem_sup_left (hZQ hz)⟩
     have hw := hZβ zz hz
     have hmw : (m : C) * (β.symm zz : C) = (β.symm zz : C) * (m : C) :=
       (mem_centralizer_iff.1 hm _ hw).symm
@@ -250,7 +251,7 @@ theorem map_leviAutOfAut_perfectCore (hQM : Disjoint Q M) (hMN : M ≤ normalize
   have hTeq : T.map ι.toMonoidHom = T :=
     Subgroup.eq_of_le_of_card_ge hle
       (by rw [Subgroup.card_map_of_injective ι.injective])
-  rw [← LinearPilot.perfectCore_subgroupOf inf_le_left, ← hT, CFSG.Quasithin.map_perfectCore,
+  rw [← OmegaPilot.perfectCore_subgroupOf_of_le' inf_le_left, ← hT, CFSG.Quasithin.map_perfectCore,
     hTeq]
 
 end Intrinsic
@@ -422,7 +423,7 @@ theorem nonempty_centralizer_conj_longRootSp2 [CharP K 2] (hK : 4 ≤ Nat.card K
   have hcen : centralizer (((longRootSp2 K m k).map (MulAut.conj c).toMonoidHom :
       Subgroup (StatedSp m K)) : Set (StatedSp m K)) =
         (complSp K k).map (MulAut.conj c).toMonoidHom := by
-    rw [← F4Pilot.map_centralizer_mulEquiv (MulAut.conj c), centralizer_longRootSp2 hK k]
+    rw [← map_centralizer_tri (MulAut.conj c), centralizer_longRootSp2 hK k]
   exact ⟨(MulEquiv.subgroupCongr hcen).trans
     ((complSp K k).equivMapOfInjective _ (MulAut.conj c).injective).symm⟩
 
@@ -489,7 +490,7 @@ theorem exists_conj_eq_mul_spRep_coords (hset : SeitzSetting G L) [Finite K] [Ch
         ∀ l ∈ CFSG.conjugate L g, t * l * t⁻¹ = φ' (spRep n κ') * l * (φ' (spRep n κ'))⁻¹ := by
   obtain ⟨x, z, -, hxz, ⟨κ, c, hc⟩, ⟨κ', c', hc'⟩, hact⟩ :=
     exists_conj_eq_mul_spRep_twoSided hset hK e ht hKt
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have hct : (c : G) * t = t * (c : G) := mem_centralizer_iff.1 htC _ c.2
   rw [coe_conjugateMulEquiv] at hc'
   set g : G := x * (c : G)⁻¹ with hgdef
@@ -554,7 +555,7 @@ theorem exists_conj_eq_mul_spRep_le_centralizer_mulEquiv (hset : SeitzSetting G 
           centralizer ({t * (e.symm (spRep n κ) : G)} : Set G) ∧
         Nonempty (P ≃* ((complSp K (0 : Fin (n + 3))).map e.symm.toMonoidHom).map L.subtype) := by
   obtain ⟨g, κ, κ', hg, φ', hφ', hφ'r, hact⟩ := exists_conj_eq_mul_spRep_coords hset hK e ht hKt
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have hOut : Group.IsSolvable (Outer L) :=
     isSolvable_outer_of_isCyclic (isCyclic_outer_of_mulEquiv_statedSp (by omega) e)
   obtain ⟨P, hP, ⟨eP⟩⟩ := EPilot.exists_le_centralizer_mulEquiv_of_coords_aut

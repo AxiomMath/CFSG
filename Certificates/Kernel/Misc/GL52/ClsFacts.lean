@@ -7,6 +7,7 @@ public import Certificates.Kernel.Misc.GL52.ClsLemmas
 public import CFSG.Literature.GL52PassInputs
 import Mathlib.Tactic.IntervalCases
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Certificates.Kernel.LocalQTPermSound
 
 public section
 
@@ -14,11 +15,6 @@ namespace CertificateChecks.KernelMisc.GL52K
 
 open CFSG.KC.Misc.GLM CFSG.KC.Ord CFSG.Literature.GL52 CFSG.GH74.KGroups
 
-open CFSG.KC.Misc.KG (andB_iff)
-
-theorem card_G : Nat.card G = 9999360 := by
-  rw [card_GL52]
-  norm_num
 
 theorem centCard_top_eq (r : G) : centCard (⊤ : Subgroup G) r =
     Nat.card {g : G // ∀ p ∈ [((r : Mat), (r : Mat))], (g : Mat) * p.1 = p.2 * (g : Mat)} :=
@@ -89,19 +85,19 @@ theorem cent_rep (i : ℕ) (hi : i < 26) :
     (basR_of i hi) (cnt_rep i hi)
 
 theorem ord_rep (i : ℕ) (hi : i < 26) : orderOf (rep i) = D.repO.getD i 0 := by
-  have h := andB_iff.1 (repOK_of i hi)
-  have h2 := (andB_iff.1 h.2).1
+  have h := CFSG.KC.LQT.P.andB_iff.1 (repOK_of i hi)
+  have h2 := (CFSG.KC.LQT.P.andB_iff.1 h.2).1
   have hm : 0 < D.repO.getD i 0 := by simpa [Nat.blt_eq] using h.1
   rw [← code_rep i hi] at h2
   exact (ordK_iff _ hm).1 h2
 
 theorem fix_rep (i : ℕ) (hi : i < 26) :
     fixCount (rep i) = 2 ^ (5 - D.repR.getD i 0) - 1 := by
-  have h := Nat.eq_of_beq_eq_true (andB_iff.1 (andB_iff.1 (andB_iff.1 (repOK_of i hi)).2).2).1
+  have h := Nat.eq_of_beq_eq_true (CFSG.KC.LQT.P.andB_iff.1 (CFSG.KC.LQT.P.andB_iff.1 (CFSG.KC.LQT.P.andB_iff.1 (repOK_of i hi)).2).2).1
   rw [fixCount_eq, rank_add_one, code_rep i hi, h]
 
 theorem inv_rep (i : ℕ) (hi : i < 26) : invS ((rep i : G) : Mat) = D.repV.getD i 0 := by
-  have h := Nat.eq_of_beq_eq_true (andB_iff.1 (andB_iff.1 (andB_iff.1 (repOK_of i hi)).2).2).2
+  have h := Nat.eq_of_beq_eq_true (CFSG.KC.LQT.P.andB_iff.1 (CFSG.KC.LQT.P.andB_iff.1 (CFSG.KC.LQT.P.andB_iff.1 (repOK_of i hi)).2).2).2
   rw [← invK_mcode, code_rep i hi, h]
 
 theorem cls_rep (i : ℕ) (hi : i < 26) : clsSize (rep i) = 9999360 / D.repN.getD i 0 := by
@@ -203,7 +199,7 @@ theorem nOK_of (i j : ℕ) (hi : i < 9) (hj : j < 9) : nOK i j = true := by
 theorem cardN (i j : ℕ) (hi : i < 9) (hj : j < 9) :
     Nat.card {g : G // g * glTau2 = r0Elts.getD i 1 * g ∧ g * glTauB = r0Elts.getD j 1 * g} =
       D.nN.getD (9 * i + j) 0 := by
-  have h := andB_iff.1 (nOK_of i j hi hj)
+  have h := CFSG.KC.LQT.P.andB_iff.1 (nOK_of i j hi hj)
   have e := solCnt_eq [(((glTau2 : G) : Mat), ((r0Elts.getD i 1 : G) : Mat)),
       (((glTauB : G) : Mat), ((r0Elts.getD j 1 : G) : Mat))]
     (by simp only [List.map_cons, List.map_nil, codeTau2, codeTauB, code_r0 i hi, code_r0 j hj]

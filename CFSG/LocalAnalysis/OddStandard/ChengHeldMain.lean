@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.OddStandard.L34EvenSylowBal
 public import CFSG.LocalAnalysis.OddStandard.ChengHeldUnitMain
 public import CFSG.LocalAnalysis.OddStandard.ChengHeldSec1Final
 public import CFSG.LocalAnalysis.OddStandard.ChengHeldONCert
+import Certificates.Kernel.ChengHeld.PresF
+import Certificates.Kernel.ChengHeld.PropsF
 
 public section
 
@@ -38,15 +40,15 @@ theorem l34EvenSylowStepBal_of_exclusions
   rcases hcard with h2 | h4
   · exact (sec1_false hb h2).elim
   · obtain ⟨α, hα, c, g, hgA, hg, hgact⟩ := d.exists_chart4_g_cert hb.toHyp h4
-    have hP : chPresOK = true := Certificates.certificate6137
-    have hQ : chPropsOK = true := Certificates.certificate6138
+    have hP : chPresOK = true := CertificateChecks.KernelChengHeld.chPres_true
+    have hQ : chPropsOK = true := CertificateChecks.KernelChengHeld.P.chProps_true
     rcases c.shape hb.toHyp with hk | hk | hk | hk | hk
     · exact (hQS hα c hb h4 hgA hg hgact hk).elim
     · exact (hfield hα c hb h4 hgA hg hgact hk).elim
     · exact (hgraph hα c hb h4 hgA hg hgact hk).elim
     · obtain ⟨hα0, z, hz, hz2, hza, hX, hcardX⟩ :=
         c.unitary_structure_cert hα hb.toHyp h4 hg hgact hk
-      obtain ⟨S, hSX⟩ := exists_sylow_of_isSylowOf_top (c.X_sylow_G_of_facts hα hb.toHyp hP hQ)
+      obtain ⟨S, hSX⟩ := LocalAnalysis.RankThreeUC.Section5.NotIsPrimePowTwoPowSubOne.exists_sylow_coe (c.X_sylow_G_of_facts hα hb.toHyp hP hQ)
       subst hα0
       obtain ⟨T, ⟨e⟩⟩ := exists_mulEquiv_onSylow_cert c.frame hz2 hza hX hcardX
       exact ⟨S, T, ⟨(MulEquiv.subgroupCongr hSX).trans e⟩⟩

@@ -47,13 +47,13 @@ theorem kOf_le_conjSubgroup_of_mem (h : RootHyp M V) {y : G} (hy : y ∈ H) :
   have hk_N : k ∈ Subgroup.normalizer (conjSubgroup y V) :=
     Tim77.mem_normalizer_of_commute_of_isTI (isTI_conjSubgroup h.toHyp.ti y)
       hvV' hv1'' hcomm
-  rw [normalizer_conjSubgroup, h.toHyp.normalizer_eq] at hk_N
+  rw [Stroth80.normalizer_conj_aux, h.toHyp.normalizer_eq] at hk_N
   exact hk_N
 
 theorem kOf_le_normalizer_conjSubgroup_Pc_of_mem (h : RootHyp M V) {y : G} (hy : y ∈ H) :
     kOf V H ≤ Subgroup.normalizer (conjSubgroup y (Pc M V) : Set G) := by
   have hMN : conjSubgroup y M ≤ Subgroup.normalizer (conjSubgroup y (Pc M V) : Set G) := by
-    rw [normalizer_conjSubgroup]
+    rw [Stroth80.normalizer_conj_aux]
     exact Subgroup.map_mono (f := (MulAut.conj y).toMonoidHom) h.toHyp.le_normalizer_Pc
   exact (kOf_le_conjSubgroup_of_mem h hy).trans hMN
 

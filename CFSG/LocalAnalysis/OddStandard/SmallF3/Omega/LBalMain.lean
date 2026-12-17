@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3Statements
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.LBalTransport
 import CFSG.LocalAnalysis.ComponentClassification.HarrisLitL219D
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 

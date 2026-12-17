@@ -132,19 +132,10 @@ theorem noElemAbelianCubeAut_of_noncomm (hp : p.Prime) (hp2 : p ≠ 2)
     ∀ name : TauCeti.SporadicName, Nonempty (S ≃* (TauCeti.CFSGIndex.sporadic name).Group) →
       Nat.card (Outer S) ≤ 2
 
-theorem center_eq_bot_of_isSimpleGroup {G : Type*} [Group G] [IsSimpleGroup G]
-    (hnab : ∃ a b : G, a * b ≠ b * a) : Subgroup.center G = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center G) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    have hb : b ∈ Subgroup.center G := h ▸ Subgroup.mem_top b
-    exact hab (Subgroup.mem_center_iff.mp hb a)
-
 theorem localThreeBalanceSporadic_of_one (hout : SporadicOuterLeTwo) (h1 : SporadicLocalOneData) :
     LocalThreeBalanceSporadic := by
   intro S _ _ _ hnab name he p hp hp2
-  have hcen := center_eq_bot_of_isSimpleGroup hnab
+  have hcen := Solomon.Coordinator.b3Lie_center_eq_bot hnab
   have hO := hout S ‹_› hnab name he
   by_cases h3 : p ^ 3 ∣ Nat.card S
   · by_cases halt : ¬ p ^ 4 ∣ Nat.card S ∧ ∃ x y : S, x ^ p = 1 ∧ y ^ p = 1 ∧ x * y ≠ y * x ∧

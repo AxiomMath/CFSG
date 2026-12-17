@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.W16QExcL2
 public import CFSG.GroupTheory.PowMemSupOfPGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,47 +14,6 @@ open Subgroup
 open scoped MatrixGroups
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem w16q_relIndex_sup_eq_of_le_normalizer {H K : Subgroup G}
-    (hHK : H ≤ normalizer (K : Set G)) : K.relIndex (H ⊔ K) = K.relIndex H := by
-  set N : Subgroup G := normalizer (K : Set G) with hN
-  have hH : H ≤ N := hHK
-  have hK : K ≤ N := Subgroup.le_normalizer
-  have : (K.subgroupOf N).Normal := Subgroup.normal_in_normalizer
-  have h : (K.subgroupOf N).relIndex ((H.subgroupOf N) ⊔ (K.subgroupOf N)) =
-      (K.subgroupOf N).relIndex (H.subgroupOf N) :=
-    Subgroup.relIndex_sup_right (H.subgroupOf N) (K.subgroupOf N)
-  rw [← Subgroup.subgroupOf_sup hH hK,
-    Subgroup.relIndex_subgroupOf (H := K) (K := H ⊔ K) (L := N) (sup_le hH hK),
-    Subgroup.relIndex_subgroupOf (H := K) (K := H) (L := N) hH] at h
-  exact h
-
-private theorem w16q_relIndex_sup_eq_self_of_le_normalizer {H K : Subgroup G}
-    (hHK : H ≤ normalizer (K : Set G)) : H.relIndex (H ⊔ K) = H.relIndex K := by
-  have : K.IsFiniteRelIndex H := Subgroup.isFiniteRelIndex_of_finiteIndex
-  have h1 := Subgroup.relIndex_inf_mul_relIndex (H := H) (K := K) (L := H ⊔ K)
-  rw [inf_eq_left.2 le_sup_right] at h1
-  have h2 := Subgroup.relIndex_mul_relIndex (H := H ⊓ K) (K := H) (L := H ⊔ K)
-    inf_le_left le_sup_left
-  rw [Subgroup.inf_relIndex_left] at h2
-  have h3 : K.relIndex (H ⊔ K) = K.relIndex H :=
-    w16q_relIndex_sup_eq_of_le_normalizer hHK
-  rw [h3] at h1
-  have hne : K.relIndex H ≠ 0 := Subgroup.relIndex_ne_zero (H := K) (K := H)
-  have heq : K.relIndex H * H.relIndex K = K.relIndex H * H.relIndex (H ⊔ K) := by
-    have h := h1.trans h2.symm
-    rwa [mul_comm (H.relIndex K) (K.relIndex H)] at h
-  exact (Nat.eq_of_mul_eq_mul_left (Nat.pos_of_ne_zero hne) heq).symm
-
-omit [Finite G] in
-private theorem w16q_normalizer_centralizer_le (V : Subgroup G) :
-    normalizer (V : Set G) ≤ normalizer (centralizer (V : Set G) : Set G) :=
-  (Subgroup.normal_subgroupOf_iff_le_normalizer
-      (H := centralizer (V : Set G)) (K := normalizer (V : Set G))
-      (Subgroup.centralizer_le_normalizer (V : Set G))).mp
-    (inferInstance : ((centralizer (V : Set G)).subgroupOf
-      (normalizer (V : Set G))).Normal)
 
 namespace Exc1616
 
@@ -183,7 +143,7 @@ theorem inf_centralizer_le_iSub16 (e : Exc1616 M V₀ V U S H φ) :
     c.conjClosure_le_H.trans (le_normalizer_conjClosure (V ⊓ pCoreOf 2 H) H)
   have hKnormC : conjClosure V H ≤
       normalizer (centralizer (iSub16 V H : Set G) : Set G) :=
-    hKnormI.trans (w16q_normalizer_centralizer_le (iSub16 V H))
+    hKnormI.trans (normalizer_le_normalizer_CE (iSub16 V H))
   have hKnorm : conjClosure V H ≤
       normalizer ((conjClosure V H ⊓ centralizer (iSub16 V H : Set G) : Subgroup G) : Set G) :=
     (le_inf (le_normalizer (H := conjClosure V H)) hKnormC).trans
@@ -244,7 +204,7 @@ theorem tSub16_inf_centralizer_le (e : Exc1616 M V₀ V U S H φ) :
       inf_le_left.trans (le_of_eq (sup_comm (conjClosure V H) (tSub16 V₀ S)))
     let f : C →* X := (QuotientGroup.mk' Ksub).comp (Subgroup.inclusion hCL)
     have hI2 : IsPGroup 2 (iSub16 V H) :=
-      B2F.isPGroup_of_isElemAbelian (Cex16.isElemAbelian_iSub16 c.one c.std c.cex c.min.fam16)
+      G92.isPGroup_two_of_elem (Cex16.isElemAbelian_iSub16 c.one c.std c.cex c.min.fam16)
     have hIsub2 : IsPGroup 2 ((iSub16 V H).subgroupOf C) := hI2.comap_subtype
     have hker_le : f.ker ≤ (iSub16 V H).subgroupOf C := by
       intro d hd
@@ -267,7 +227,7 @@ theorem tSub16_inf_centralizer_le (e : Exc1616 M V₀ V U S H φ) :
     c.sup_le_H.trans (le_normalizer_conjClosure (V ⊓ pCoreOf 2 H) H)
   have hLnormC : conjClosure V H ⊔ tSub16 V₀ S ≤
       normalizer (centralizer (iSub16 V H : Set G) : Set G) :=
-    hLnormI.trans (w16q_normalizer_centralizer_le (iSub16 V H))
+    hLnormI.trans (normalizer_le_normalizer_CE (iSub16 V H))
   have hnormC : conjClosure V H ⊔ tSub16 V₀ S ≤ normalizer (C : Set G) :=
     (le_inf (le_normalizer (H := conjClosure V H ⊔ tSub16 V₀ S)) hLnormC).trans
       (inf_normalizer_le_normalizer_inf (H := conjClosure V H ⊔ tSub16 V₀ S)

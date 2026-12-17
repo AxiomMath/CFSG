@@ -11,6 +11,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven2EighteenCas
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenThirteenB
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846e
 public import CFSG.Quasithin.EmptyFaithful.T1515C6Grp
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -37,8 +38,8 @@ theorem r16_19_holds (D : Data G) (hSg : UC6S846.SigmaStd D) (h1219 : D.sig = D.
   obtain ⟨hrkA, hcase⟩ := h15 ⊥ V L hV hC A hA
   have hAM : A ≤ D.M := hAT.trans D.sylowM.le
   have hVg : IsElemAbelian 2 (conjSubgroup V g) := E3.isElemAbelian_conjSubgroup hV g
-  have hAel : IsElemAbelian 2 A := B2F.isElemAbelian_mono hAg hVg
-  have hk3 : 3 ∈ D.sig → D.k = 1 := s15_Thirteen_k_eq_one_of_three_mem D hSg h1219
+  have hAel : IsElemAbelian 2 A := Fan86.Sigma3.elem_mono hAg hVg
+  have hk3 : 3 ∈ D.sig → D.k = 1 := s16c13beta_main_k_eq_one D hSg h1219
   have hsig3 : D.sig = {3} → D.k = 1 := fun h => hk3 (by rw [h]; exact Set.mem_singleton 3)
   have hI : Insp18 D ⊥ V hV L g Δ := by
     rcases hcase with h2 | h4 | h10 | h9

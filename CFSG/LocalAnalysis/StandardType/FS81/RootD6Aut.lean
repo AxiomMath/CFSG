@@ -8,26 +8,13 @@ public import CFSG.LocalAnalysis.StandardType.GGR4AutInn
 public import CFSG.LocalAnalysis.StandardType.GGAutomizerMap
 public import CFSG.GroupTheory.MulAutCongr
 public import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Shared.LocalAnalysis.StandardType.GGOneFiveDefs
 
 public section
 
 namespace CFSG.StandardType.FrameRoute.FS81
 
 open CFSG.Open CFSG.Assembly CFSG.Blueprint.Chevalley
-
-private theorem center_top_eq_bot {L : Type} [Group L] (hZ : Subgroup.center L = ⊥) :
-    Subgroup.center ↥(⊤ : Subgroup L) = ⊥ := by
-  rw [eq_bot_iff]
-  intro g hg
-  rw [Subgroup.mem_bot]
-  apply Subtype.ext
-  have hgc : (g : L) ∈ Subgroup.center L := by
-    rw [Subgroup.mem_center_iff]
-    intro x
-    have h := Subgroup.mem_center_iff.mp hg ⟨x, Subgroup.mem_top x⟩
-    exact congrArg Subtype.val h
-  rw [hZ, Subgroup.mem_bot] at hgc
-  exact hgc
 
 private theorem transport_top_conj (L : Type) [Group L] [Finite L] (E : Subgroup L) :
     let ψ : ↥(⊤ : Subgroup L) ≃* L := Subgroup.topEquiv
@@ -41,7 +28,7 @@ private theorem transport_top_conj (L : Type) [Group L] [Finite L] (E : Subgroup
   have hcomp : F.comp cT = (MulAut.conj : L →* MulAut L).comp ψ.toMonoidHom := by
     ext g x
     show (MulAut.congr ψ (MulAut.conj g)) x = MulAut.conj (ψ g) x
-    rw [CFSG.mulAut_congr_conj]
+    rw [congr_conj_eq]
   have hmapψ : (E.subgroupOf ⊤).map ψ.toMonoidHom = E := by
     ext x
     rw [Subgroup.mem_map]
@@ -107,7 +94,7 @@ theorem card_ggAutomizer_top_of_elemAbelian_E7
         MulAut ↥(adjointGroup .E7 (ZMod 2))).range
       (E.map (MulAut.conj : ↥(adjointGroup .E7 (ZMod 2)) →*
         MulAut ↥(adjointGroup .E7 (ZMod 2))))) = 2903040 := by
-    rw [← Nat.card_congr e.toEquiv, card_coxeterE7_group]
+    rw [← Nat.card_congr e.toEquiv, OrthF3.ct_od2_card_coxeterE7]
   rw [card_ggAutomizer_top_eq_inner hE CFSG.LieType.Chevalley.center_adjointGroup_eq_bot, hcardA]
 
 private theorem d6_preimage_centralizing
@@ -153,7 +140,7 @@ private theorem d6_map_selfCentralizing
     subst hz
     exact hyb.symm
   have hF_ea : IsElemAbelian 3 F := by
-    refine hmax.2.1.sup_of_commute (isElemAbelian_zpowers hy3) ?_
+    refine hmax.2.1.sup_of_commute (LocalAnalysis.GLTheoremA.idiag_elemAbelian_zpowers hy3) ?_
     intro a ha b hb
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
     have hcomm : Commute a (y : G) := (hcy a ha).symm

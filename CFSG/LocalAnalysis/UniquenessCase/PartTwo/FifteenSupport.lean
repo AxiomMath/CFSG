@@ -23,12 +23,6 @@ variable {G : Type} [Group G] [Finite G]
   {D | D ∈ suppAct Δ t ∧ conjSubgroup D t = D}
 
 omit [Finite G] in
-private theorem mem_Y_comm {Y : Subgroup G} (hY : IsElemAbelian 2 Y) {a b : G}
-    (ha : a ∈ Y) (hb : b ∈ Y) : a * b = b * a := by
-  have := hY.1
-  exact congrArg Subtype.val (mul_comm' (⟨a, ha⟩ : Y) ⟨b, hb⟩)
-
-omit [Finite G] in
 private theorem conjSubgroup_sSup (Δ : Set (Subgroup G)) (t : G) :
     conjSubgroup (sSup Δ) t = sSup ((fun D => conjSubgroup D t) '' Δ) := by
   have h : conjSubgroup (sSup Δ) t =
@@ -70,99 +64,14 @@ private theorem mem_comm_conj {Y : Subgroup G} {Δ : Set (Subgroup G)}
   rw [show y * t * y⁻¹ * t⁻¹ = y * (t * y⁻¹ * t⁻¹) by group]
   exact Y.mul_mem hy hx
 
-omit [Finite G] in
-private theorem eq_of_mul_eq_mul {D₀ D₁ : Subgroup G} (hinf : D₀ ⊓ D₁ = ⊥)
-    {p q r s : G} (hp : p ∈ D₀) (hq : q ∈ D₁) (hr : r ∈ D₀) (hs : s ∈ D₁)
-    (h : p * q = r * s) : p = r ∧ q = s := by
-  have h1 : p⁻¹ * r = q * s⁻¹ := by
-    calc p⁻¹ * r = p⁻¹ * (r * s) * s⁻¹ := by group
-      _ = p⁻¹ * (p * q) * s⁻¹ := by rw [← h]
-      _ = q * s⁻¹ := by group
-  have h2 : p⁻¹ * r ∈ D₀ ⊓ D₁ :=
-    ⟨D₀.mul_mem (D₀.inv_mem hp) hr, h1 ▸ D₁.mul_mem hq (D₁.inv_mem hs)⟩
-  rw [hinf, Subgroup.mem_bot] at h2
-  have hpr : p = r := by rwa [inv_mul_eq_one] at h2
-  refine ⟨hpr, ?_⟩
-  rw [hpr] at h
-  exact mul_left_cancel h
-
-omit [Finite G] in
-private theorem rk_subgroupOf_eq {U V : Subgroup G} (h : U ≤ V) :
-    rk ↥(U.subgroupOf V) = rk ↥U := by
-  unfold rk
-  rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv]
-
 private theorem mQuot_inf_eq_rk_sub {Y : Subgroup G} (_hY : IsPGroup 2 Y) (C : Subgroup G) :
     E3.mQuot Y (Y ⊓ C) = rk ↥Y - rk ↥(Y ⊓ C) := by
   have hgoal : E3.mQuot Y (Y ⊓ C) = rkIdx ((Y ⊓ C).subgroupOf Y) :=
     E3.mQuot_eq_rkIdx Y (Y ⊓ C)
   rw [hgoal, rkIdx]
   have h := rk_add_rkIdx ((Y ⊓ C).subgroupOf Y)
-  rw [rkIdx, rk_subgroupOf_eq inf_le_left] at h
+  rw [rkIdx, WeakClosure81.rk_subgroupOf_eq inf_le_left] at h
   omega
-
-omit [Finite G] in
-private theorem mem_sup_of_comm {H K : Subgroup G}
-    (hcomm : ∀ x ∈ H, ∀ y ∈ K, x * y = y * x) (z : G) :
-    z ∈ H ⊔ K ↔ ∃ a ∈ H, ∃ b ∈ K, a * b = z := by
-  constructor
-  · intro h
-    rw [Subgroup.sup_eq_closure] at h
-    refine Subgroup.closure_induction ?_ ?_ ?_ ?_ h
-    · rintro w (hw | hw)
-      · exact ⟨w, hw, 1, K.one_mem, by simp⟩
-      · exact ⟨1, H.one_mem, w, hw, by simp⟩
-    · exact ⟨1, H.one_mem, 1, K.one_mem, by simp⟩
-    · rintro _ _ _ _ ⟨y₁, hy₁, z₁, hz₁, rfl⟩ ⟨y₂, hy₂, z₂, hz₂, rfl⟩
-      refine ⟨y₁ * y₂, H.mul_mem hy₁ hy₂, z₁ * z₂, K.mul_mem hz₁ hz₂, ?_⟩
-      calc y₁ * y₂ * (z₁ * z₂) = y₁ * (y₂ * z₁) * z₂ := by group
-        _ = y₁ * (z₁ * y₂) * z₂ := by rw [hcomm y₂ hy₂ z₁ hz₁]
-        _ = y₁ * z₁ * (y₂ * z₂) := by group
-    · rintro _ _ ⟨y, hy, z, hz, rfl⟩
-      refine ⟨y⁻¹, H.inv_mem hy, z⁻¹, K.inv_mem hz, ?_⟩
-      simpa [mul_inv_rev] using (congrArg Inv.inv (hcomm y hy z hz)).symm
-  · rintro ⟨y, hy, z, hz, rfl⟩
-    exact Subgroup.mul_mem_sup hy hz
-
-omit [Finite G] in
-private theorem card_sup_of_comm {H K : Subgroup G}
-    (hcomm : ∀ x ∈ H, ∀ y ∈ K, x * y = y * x) (hinf : H ⊓ K = ⊥) :
-    Nat.card ↥(H ⊔ K) = Nat.card ↥H * Nat.card ↥K := by
-  let f : ↥H × ↥K → ↥(H ⊔ K) :=
-    fun p => ⟨p.1.1 * p.2.1, Subgroup.mul_mem_sup p.1.2 p.2.2⟩
-  have hsurj : Function.Surjective f := by
-    intro z
-    obtain ⟨a, ha, b, hb, hab⟩ := (mem_sup_of_comm hcomm z.1).mp z.2
-    exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), Subtype.ext hab⟩
-  have hinj : Function.Injective f := by
-    rintro ⟨h₁, k₁⟩ ⟨h₂, k₂⟩ h
-    have h' : h₁.1 * k₁.1 = h₂.1 * k₂.1 := congrArg Subtype.val h
-    have hkey : h₁.1⁻¹ * h₂.1 = k₁.1 * k₂.1⁻¹ := by
-      calc h₁.1⁻¹ * h₂.1 = h₁.1⁻¹ * (h₂.1 * k₂.1) * k₂.1⁻¹ := by group
-        _ = h₁.1⁻¹ * (h₁.1 * k₁.1) * k₂.1⁻¹ := by rw [← h']
-        _ = k₁.1 * k₂.1⁻¹ := by group
-    have hmem : h₁.1⁻¹ * h₂.1 ∈ H ⊓ K :=
-      ⟨H.mul_mem (H.inv_mem h₁.2) h₂.2, hkey ▸ K.mul_mem k₁.2 (K.inv_mem k₂.2)⟩
-    rw [hinf, Subgroup.mem_bot] at hmem
-    have hh : h₁ = h₂ := by
-      apply Subtype.ext
-      rwa [inv_mul_eq_one] at hmem
-    have hk : k₁ = k₂ := by
-      apply Subtype.ext
-      rw [hh] at h'
-      exact mul_left_cancel h'
-    exact Prod.ext hh hk
-  have hcard := Nat.card_congr (Equiv.ofBijective f ⟨hinj, hsurj⟩)
-  rw [Nat.card_prod] at hcard
-  exact hcard.symm
-
-private theorem rk_sup_of_comm {H K : Subgroup G}
-    (hcomm : ∀ x ∈ H, ∀ y ∈ K, x * y = y * x) (hinf : H ⊓ K = ⊥) :
-    rk ↥(H ⊔ K) = rk ↥H + rk ↥K := by
-  unfold rk
-  rw [card_sup_of_comm hcomm hinf]
-  simp only [Nat.padicValNat_def]
-  rw [Nat.multiplicity_mul (p := 2) Nat.card_pos.ne' Nat.card_pos.ne']
 
 private theorem mQuot_inf_sup {Y Y₁ Y₂ : Subgroup G} (hY : IsElemAbelian 2 Y)
     (hY₁ : Y₁ ≤ Y) (hY₂ : Y₂ ≤ Y) (hsup : Y₁ ⊔ Y₂ = Y) (hinf : Y₁ ⊓ Y₂ = ⊥)
@@ -171,13 +80,13 @@ private theorem mQuot_inf_sup {Y Y₁ Y₂ : Subgroup G} (hY : IsElemAbelian 2 Y
       E3.mQuot Y₁ (Y₁ ⊓ centralizer ({t} : Set G)) +
         E3.mQuot Y₂ (Y₂ ⊓ centralizer ({t} : Set G)) := by
   have hcomm₁₂ : ∀ x ∈ Y₁, ∀ y ∈ Y₂, x * y = y * x :=
-    fun x hx y hy => mem_Y_comm hY (hY₁ hx) (hY₂ hy)
+    fun x hx y hy => ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hY (hY₁ hx) (hY₂ hy)
   have hCY : Y ⊓ centralizer ({t} : Set G) =
       (Y₁ ⊓ centralizer ({t} : Set G)) ⊔ (Y₂ ⊓ centralizer ({t} : Set G)) := by
     apply le_antisymm
     · rintro z ⟨hzY, hzC⟩
       have hzY' : z ∈ Y₁ ⊔ Y₂ := by rw [hsup]; exact hzY
-      obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_of_comm hcomm₁₂ z).mp hzY'
+      obtain ⟨a, ha, b, hb, rfl⟩ := (c23a_o2_mem_sup_of_comm hcomm₁₂ z).mp hzY'
       have hzc : (t * a * t⁻¹) * (t * b * t⁻¹) = a * b := by
         have h := Subgroup.mem_centralizer_singleton_iff.mp hzC
         have h2 : t * (a * b) * t⁻¹ = a * b := by
@@ -185,7 +94,7 @@ private theorem mQuot_inf_sup {Y Y₁ Y₂ : Subgroup G} (hY : IsElemAbelian 2 Y
             _ = a * b := by group
         rwa [show t * (a * b) * t⁻¹ = (t * a * t⁻¹) * (t * b * t⁻¹) by group] at h2
       obtain ⟨ha_eq, hb_eq⟩ :=
-        eq_of_mul_eq_mul hinf (hst₁ a ha) (hst₂ b hb) ha hb hzc
+        tcpr_unique hinf (hst₁ a ha) (hst₂ b hb) ha hb hzc
       refine Subgroup.mul_mem_sup ⟨ha, ?_⟩ ⟨hb, ?_⟩
       · change a ∈ Subgroup.centralizer ({t} : Set G)
         rw [Subgroup.mem_centralizer_singleton_iff]
@@ -215,7 +124,7 @@ private theorem mQuot_inf_sup {Y Y₁ Y₂ : Subgroup G} (hY : IsElemAbelian 2 Y
   have hrkC : rk ↥(Y ⊓ centralizer ({t} : Set G)) =
       rk ↥(Y₁ ⊓ centralizer ({t} : Set G)) + rk ↥(Y₂ ⊓ centralizer ({t} : Set G)) := by
     rw [hCY]
-    exact rk_sup_of_comm (fun x hx y hy => mem_Y_comm hY (hY₁ hx.1) (hY₂ hy.1)) hbot
+    exact rk_sup_of_comm (fun x hx y hy => ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hY (hY₁ hx.1) (hY₂ hy.1)) hbot
   have hle1 : rk ↥(Y₁ ⊓ centralizer ({t} : Set G)) ≤ rk ↥Y₁ := rk_mono inf_le_left
   have hle2 : rk ↥(Y₂ ⊓ centralizer ({t} : Set G)) ≤ rk ↥Y₂ := rk_mono inf_le_left
   rw [mQuot_inf_eq_rk_sub hY2 (centralizer ({t} : Set G)),
@@ -240,7 +149,7 @@ private theorem rk_inf_centralizer_sup_eq {Y D₀ D₁ : Subgroup G} (hY : IsEle
         = (t * a * t⁻¹) * (t * (t * a * t⁻¹) * t⁻¹) := by group
       _ = (t * a * t⁻¹) * a := by rw [hcancel]
       _ = a * (t * a * t⁻¹) :=
-        mem_Y_comm (Y := Y) hY (a := t * a * t⁻¹) (b := a) (hD₁ hta) (hD₀ ha)
+        ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian (E := Y) hY (a := t * a * t⁻¹) (b := a) (hD₁ hta) (hD₀ ha)
   let f : ↥D₀ → ↥((D₀ ⊔ D₁) ⊓ centralizer ({t} : Set G)) := fun a =>
     ⟨a.1 * (t * a.1 * t⁻¹), by
       refine Subgroup.mem_inf.mpr ⟨?_, ?_⟩
@@ -256,11 +165,11 @@ private theorem rk_inf_centralizer_sup_eq {Y D₀ D₁ : Subgroup G} (hY : IsEle
     have h' : a.1 * (t * a.1 * t⁻¹) = a'.1 * (t * a'.1 * t⁻¹) :=
       congrArg Subtype.val h
     exact Subtype.ext
-      (eq_of_mul_eq_mul hinf a.2 (hst₀ a.1 a.2) a'.2 (hst₀ a'.1 a'.2) h').1
+      (tcpr_unique hinf a.2 (hst₀ a.1 a.2) a'.2 (hst₀ a'.1 a'.2) h').1
   have hf_surj : Function.Surjective f := by
     intro z
     obtain ⟨p, hp, q, hq, hpq⟩ :=
-      (mem_sup_of_comm (fun x hx y hy => mem_Y_comm hY (hD₀ hx) (hD₁ hy)) z.1).mp z.2.1
+      (c23a_o2_mem_sup_of_comm (fun x hx y hy => ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hY (hD₀ hx) (hD₁ hy)) z.1).mp z.2.1
     have hzc : (t * p * t⁻¹) * (t * q * t⁻¹) = p * q := by
       have h := Subgroup.mem_centralizer_singleton_iff.mp z.2.2
       rw [← hpq] at h
@@ -269,10 +178,10 @@ private theorem rk_inf_centralizer_sup_eq {Y D₀ D₁ : Subgroup G} (hY : IsEle
           _ = p * q := by group
       rwa [show t * (p * q) * t⁻¹ = (t * p * t⁻¹) * (t * q * t⁻¹) by group] at h2
     have hswap : (t * q * t⁻¹) * (t * p * t⁻¹) = (t * p * t⁻¹) * (t * q * t⁻¹) :=
-      mem_Y_comm hY (hD₀ (hst₁ q hq)) (hD₁ (hst₀ p hp))
+      ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hY (hD₀ (hst₁ q hq)) (hD₁ (hst₀ p hp))
     have hzc' : (t * q * t⁻¹) * (t * p * t⁻¹) = p * q := by rw [hswap]; exact hzc
     have hpq' : t * p * t⁻¹ = q :=
-      (eq_of_mul_eq_mul hinf (hst₁ q hq) (hst₀ p hp) hp hq hzc').2
+      (tcpr_unique hinf (hst₁ q hq) (hst₀ p hp) hp hq hzc').2
     refine ⟨⟨p, hp⟩, ?_⟩
     apply Subtype.ext
     show p * (t * p * t⁻¹) = z.1
@@ -289,7 +198,7 @@ private theorem sSup_sdiff_pair_inf_sup_eq_bot {Δ : Set (Subgroup G)} (hind : s
     sSup (Δ \ {D₀, D₁}) ⊓ (D₀ ⊔ D₁) = ⊥ := by
   rw [eq_bot_iff]
   rintro z ⟨hz, hz'⟩
-  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_of_comm hcomm z).mp hz'
+  obtain ⟨a, ha, b, hb, rfl⟩ := (c23a_o2_mem_sup_of_comm hcomm z).mp hz'
   have hsub₀ : Δ \ {D₀, D₁} ⊆ Δ \ {D₀} := by
     intro E hE
     exact ⟨hE.1, fun h => hE.2 (Or.inl (by simpa using h))⟩
@@ -334,7 +243,7 @@ private theorem s15_Support_rank_formula_aux :
       refine ⟨?_, ?_⟩
       · simp [suppMoved]
       · simp [suppMoved, suppFix, suppAct, E3.mQuot_self]
-    · obtain ⟨D₀, hD₀⟩ := Set.nonempty_iff_ne_empty.mpr hne
+    · obtain ⟨D₀, hD₀⟩ := Set.ne_empty_iff_nonempty.mp hne
       let D₁ : Subgroup G := conjSubgroup D₀ t
       have hD₁ : D₁ ∈ Δ := hperm D₀ hD₀
       let o : Set (Subgroup G) := {D₀, D₁}
@@ -544,7 +453,7 @@ private theorem s15_Support_rank_formula_aux :
         have hinf : sSup Δ' ⊓ sSup o = ⊥ := by
           rw [ho]
           exact sSup_sdiff_pair_inf_sup_eq_bot hind hD₀ hD₁ hfix
-            (fun x hx y hy => mem_Y_comm hY (hD₀Y hx) (hD₁Y hy))
+            (fun x hx y hy => ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hY (hD₀Y hx) (hD₁Y hy))
         have hadd := mQuot_inf_sup hY hY'le hY₀le hsup hinf hst' hst0
         have hY₀m : E3.mQuot (sSup o) (sSup o ⊓ centralizer ({t} : Set G)) = γ := by
           rw [ho]
@@ -552,7 +461,7 @@ private theorem s15_Support_rank_formula_aux :
           have hY2 : IsPGroup 2 ↥(D₀ ⊔ D₁) := (hY.mono hsupY).isPGroup
           rw [mQuot_inf_eq_rk_sub hY2 (centralizer ({t} : Set G))]
           have hrk : rk ↥(D₀ ⊔ D₁) = rk ↥D₀ + rk ↥D₁ :=
-            rk_sup_of_comm (fun x hx y hy => mem_Y_comm hY (hD₀Y hx) (hD₁Y hy)) hinfD
+            rk_sup_of_comm (fun x hx y hy => ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hY (hD₀Y hx) (hD₁Y hy)) hinfD
           have hdiag := rk_inf_centralizer_sup_eq hY hD₀Y hD₁Y hinfD ht hst₀ hst₁
           rw [hrk, hγ D₀ hD₀, hγ D₁ hD₁, hdiag, hγ D₀ hD₀]
           omega
@@ -680,7 +589,7 @@ theorem s15_Support_comm_mem {Y : Subgroup G} (hY : IsElemAbelian 2 Y)
         refine ⟨Y.mul_mem hxY hzY, ?_⟩
         have hzt : z * t * z⁻¹ * t⁻¹ ∈ Y := mem_comm_conj hspan ht hperm hzY
         have hcomm : x * (z * t * z⁻¹ * t⁻¹) * x⁻¹ = z * t * z⁻¹ * t⁻¹ := by
-          rw [mem_Y_comm hY hxY hzt]
+          rw [ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hY hxY hzt]
           group
         have hmul : (x * z) * t * (x * z)⁻¹ * t⁻¹ =
             x * (z * t * z⁻¹ * t⁻¹) * x⁻¹ * (x * t * x⁻¹ * t⁻¹) := by group
@@ -695,7 +604,7 @@ theorem s15_Support_comm_mem {Y : Subgroup G} (hY : IsElemAbelian 2 Y)
           have h1 : (x * t * x⁻¹ * t⁻¹)⁻¹ = (t * x * t⁻¹) * x⁻¹ := by group
           have h2 : x⁻¹ * t * x * t⁻¹ = x⁻¹ * (t * x * t⁻¹) := by group
           rw [h1, h2]
-          exact mem_Y_comm hY (Y.inv_mem hxY) htx
+          exact ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hY (Y.inv_mem hxY) htx
         rw [inv_inv, heq]
         exact S.inv_mem hxS }
   have hYH : Y ≤ H := by

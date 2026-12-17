@@ -4,6 +4,9 @@ public import CFSG.ClassicalInvolution.Balance.BootstrapLayersPair
 public import CFSG.ClassicalInvolution.Balance.BootstrapBootTriple
 public import CFSG.ClassicalInvolution.ModelFacts.FundPerfectBridge
 import CFSG.ClassicalInvolution.ModelFacts.ClauseZero
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -16,25 +19,6 @@ open CFSG.Open CFSG.ComponentClassification CFSG.ClassicalInvolution
 variable {p f : ℕ} [Fact p.Prime] {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
 
 section Helpers
-
-theorem pos_of_five_le_pow {p f : ℕ} (hq : 5 ≤ p ^ f) : 0 < f :=
-  Nat.pos_of_ne_zero (by rintro rfl; simp at hq)
-
-theorem not_commutes_self_of_isQuasisimple {X : Type*} [Group X] {L : Subgroup X}
-    (hq : CFSG.Open.IsQuasisimple ↥L) : ¬ ∀ x ∈ L, ∀ y ∈ L, x * y = y * x := by
-  intro h
-  have : Nontrivial (↥L ⧸ Subgroup.center ↥L) := hq.2.toNontrivial
-  obtain ⟨u, hu⟩ := exists_ne (1 : ↥L ⧸ Subgroup.center ↥L)
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective u
-  apply hu
-  rw [QuotientGroup.eq_one_iff, Subgroup.mem_center_iff]
-  intro g
-  exact Subtype.ext (h g g.2 x x.2)
-
-theorem commutator_self_eq_of_le {X : Type*} [Group X] {R : Subgroup X} (h : R ≤ ⁅R, R⁆) :
-    ⁅R, R⁆ = R :=
-  le_antisymm (Subgroup.commutator_le.mpr fun _ hx _ hy =>
-    R.mul_mem (R.mul_mem (R.mul_mem hx hy) (R.inv_mem hx)) (R.inv_mem hy)) h
 
 omit [Finite G] in
 theorem modOdd_le_or_commutes {a : G} {Y : Subgroup (OddQuot a)}
@@ -151,11 +135,11 @@ theorem component_le_modOdd_of_gen {A : Subgroup G} (hA : IsElemAbelian 2 A)
       (Subgroup.mem_centralizer_singleton_iff.mp hqk).symm
     obtain ⟨y, hyC, hyY, hyk, hyq⟩ := exists_lift_centralizer (E := Subgroup.zpowers (k : G))
       (fun e he => by
-        rcases mem_zpowers_involution (hF'2 _ hkF') he with rfl | rfl
+        rcases OddStandard.SmallF3.Omega.mem_zpowers_two (hF'2 _ hkF') he with rfl | rfl
         exacts [one_mul 1, hF'2 _ hkF'])
       (Subgroup.zpowers_le.mpr (hAY hkA)) hqJ
       (fun e he heC => by
-        rcases mem_zpowers_involution (hF'2 _ hkF') he with rfl | rfl
+        rcases OddStandard.SmallF3.Omega.mem_zpowers_two (hF'2 _ hkF') he with rfl | rfl
         · change oddQuotMk a 1 * q = q * oddQuotMk a 1
           rw [map_one, one_mul, mul_one]
         · exact hkq)
@@ -283,7 +267,7 @@ theorem centralizerGenerationModOTwo_of_commutingFundamental (hp2 : p ≠ 2) (hq
       have hFbJ : modOdd a F' ≤ memberJoin Ω a := modOdd_le_memberJoin (hF'A.trans hAY)
       have hFbN : modOdd a F' ≤ Subgroup.normalizer ((D'.Q i : Subgroup (OddQuot a)) :
           Set (OddQuot a)) :=
-        hFbJ.trans (le_normalizer_of_normal_subgroupOf (D'.le_join i) (D'.normal_subgroupOf i))
+        hFbJ.trans (normalizer_of_normal_subgroupOf (D'.le_join i) (D'.normal_subgroupOf i))
       exact le_iSup_centralizer_of_centralizedGeneratedAt
         (centralizedGeneratedAt_of_commutingFundamental hΩ hM ha ha1 D j (hI.single D j)
           (fun R hR => commutator_self_eq_of_le (hI.perfect D j R hR)) (hI.toral D j) hj.symm
@@ -356,7 +340,7 @@ theorem componentLayersAt_of_commutingFundamental_exactTriple [IsSimpleGroup G]
     (hI : ∀ a ∈ T.group, a ≠ 1 → CommutingInputs p f Ω a) :
     ∀ a ∈ T.group, a ≠ 1 → ComponentLayersAt Ω T.group a := fun a ha ha1 =>
   componentLayersAt_of_commutingFundamental hp2 hq h0 hΩ hIH
-    (T.memberFamily hp2 (pos_of_five_le_pow hq) hind
+    (T.memberFamily hp2 (CFSG.ClassicalInvolution.Generic.CoreAssembly.pos_of_five_le hq) hind
       hΩ₁ hΩ₂ hΩ₃ hz₁ hz₂ hz₃) ha ha1 (not_subset_center_of_ne_one hnab ha1) (hI a ha ha1)
 
 theorem centralizerGenerationModOTwo_of_commutingFundamental_exactTriple [IsSimpleGroup G]
@@ -371,7 +355,7 @@ theorem centralizerGenerationModOTwo_of_commutingFundamental_exactTriple [IsSimp
   intro a ha hfa
   obtain ⟨K, -, hK⟩ := hfa
   exact centralizerGenerationModOTwo_of_commutingFundamental hp2 hq h0 hΩ hIH
-    (T.memberFamily hp2 (pos_of_five_le_pow hq) hind
+    (T.memberFamily hp2 (CFSG.ClassicalInvolution.Generic.CoreAssembly.pos_of_five_le hq) hind
       hΩ₁ hΩ₂ hΩ₃ hz₁ hz₂ hz₃) ha (not_subset_center_of_ne_one hnab hK.ne_one)
     (hI a ha hK.ne_one)
 

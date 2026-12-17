@@ -26,20 +26,6 @@ open CFSG CFSG.Assembly
   ∀ (p : ℕ) (lab : LargeEvenLabel), p.Prime → p ≠ 2 → LargeEvenInLambda2 lab →
     GGNbrLangTorTypeALabel p lab → LargeEvenLabelAll lab (KGLangAxisTorACont p lab)
 
-theorem ggMarkingAll_of_labelAll_guard {K : Type*} [Group K] {S : LargeEvenLabel → Prop}
-    {P' : LargeEvenLabel → LargeEvenRawCont}
-    (h : ∀ lab, LargeEvenInLambda2 lab → S lab → LargeEvenLabelAll lab (P' lab)) :
-    GGMarkingAll (K := K) fun lab R _ I F _ => S lab → P' lab R I F := by
-  intro Q hQ
-  obtain ⟨hX, lab, hlab, hraw⟩ := hQ
-  by_cases hs : S lab
-  · refine ⟨hX, lab, hlab, largeEvenRawDatum_mono ?_ (h lab hlab hs _ hraw)⟩
-    rintro R _ I F ⟨⟨hsi, hna, θ, hθ⟩, hc⟩
-    exact ⟨hsi, hna, θ, hθ, fun _ => hc⟩
-  · refine ⟨hX, lab, hlab, largeEvenRawDatum_mono ?_ hraw⟩
-    rintro R _ I F ⟨hsi, hna, θ, hθ⟩
-    exact ⟨hsi, hna, θ, hθ, fun h' => absurd h' hs⟩
-
 theorem ggMarkingAll_kgLangAxisTorA (h : KGLangAxisTorAInput) {p : ℕ} (hp : p.Prime)
     (hp2 : p ≠ 2) (K : Type*) [Group K] :
     GGMarkingAll (K := K) fun lab R _ I F _ =>

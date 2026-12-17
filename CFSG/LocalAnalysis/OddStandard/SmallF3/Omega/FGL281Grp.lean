@@ -9,22 +9,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 
 open scoped commutatorElement
 
-theorem fg_comm_mul_central {G : Type*} [Group G] {a b z₁ z₂ : G}
-    (h₁ : z₁ ∈ Subgroup.center G) (h₂ : z₂ ∈ Subgroup.center G) :
-    ⁅a * z₁, b * z₂⁆ = ⁅a, b⁆ := by
-  rw [Subgroup.mem_center_iff] at h₁ h₂
-  simp only [commutatorElement_def, mul_inv_rev]
-  calc a * z₁ * (b * z₂) * (z₁⁻¹ * a⁻¹) * (z₂⁻¹ * b⁻¹)
-      = a * (b * z₂) * z₁ * (z₁⁻¹ * a⁻¹) * (z₂⁻¹ * b⁻¹) := by
-        rw [mul_assoc a z₁, ← h₁ (b * z₂)]
-        simp only [mul_assoc]
-    _ = a * (b * z₂) * a⁻¹ * (z₂⁻¹ * b⁻¹) := by
-        rw [mul_assoc _ z₁ _, mul_inv_cancel_left]
-    _ = a * b * a⁻¹ * z₂ * (z₂⁻¹ * b⁻¹) := by
-        rw [← mul_assoc a b z₂, mul_assoc (a * b) z₂ a⁻¹, ← h₂ a⁻¹]
-        simp only [mul_assoc]
-    _ = a * b * a⁻¹ * b⁻¹ := by rw [mul_assoc _ z₂ _, mul_inv_cancel_left]
-
 theorem fg_eq_bot_of_pow_twelve {H : Type*} [Group H] [Finite H] {P : Subgroup H}
     (hP : ⁅P, P⁆ = P) (h : ∀ x ∈ P, x ^ 12 = 1) : P = ⊥ := by
   by_contra hne

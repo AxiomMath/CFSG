@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixAutSteinbergRoot
 public import CFSG.RankThree.Lattice.SteinbergBIListMatrix
 public import CFSG.RankThree.PartOne.CTP.SeitzField
 public import CFSG.RankThree.PartOne.CTP.StrongPClassification
+import CFSG.Mathlib.Algebra.Star.Rat
 
 open CFSG.LieType.SeitzGeneration
 open CFSG.RankThree.PartOne.CTP
@@ -105,15 +106,6 @@ private theorem twGens_pow_comm (hc : ∀ x : K, η (σ x) = σ (η x)) (k : ℕ
   | zero => rfl
   | succ k ih => rw [pow_succ', RingAut.mul_apply, RingAut.mul_apply, hc, ih]
 
-omit [Finite K] in
-private theorem twGens_hom_pow (τ : K ≃+* K) (k : ℕ) (x : K) :
-    (τ.toRingHom ^ k) x = (τ ^ k) x := by
-  induction k generalizing x with
-  | zero => rfl
-  | succ k ih =>
-    rw [pow_succ, pow_succ, RingAut.mul_apply]
-    exact ih (τ x)
-
 private theorem twGens_sigma_sq (hS : TwE6Setup K σ η p) : σ ^ 2 = 1 := by
   obtain ⟨_, _, -, -, hK, hσ⟩ := hS.frob
   ext c
@@ -132,13 +124,13 @@ private theorem twGens_xE6_neg_single (i : Fin Tag.E6.rank) (c : K) :
   endHom_injective (by rw [xPar_neg_simple, endHom_yElt]; rfl)
 
 omit [Finite K] in
-private theorem twGens_xE6_congr {i j : Fin 6} {x y : K} (hi : i.val = j.val) (hx : x = y) :
+public theorem twGens_xE6_congr {i j : Fin 6} {x y : K} (hi : i.val = j.val) (hx : x = y) :
     xE6 (Pi.single i 1) x = xE6 (Pi.single j 1) y := by
   obtain rfl : i = j := Fin.ext hi
   subst hx; rfl
 
 omit [Finite K] in
-private theorem twGens_xE6_congr_neg {i j : Fin 6} {x y : K} (hi : i.val = j.val) (hx : x = y) :
+public theorem twGens_xE6_congr_neg {i j : Fin 6} {x y : K} (hi : i.val = j.val) (hx : x = y) :
     xE6 (-Pi.single i 1) x = xE6 (-Pi.single j 1) y := by
   obtain rfl : i = j := Fin.ext hi
   subst hx; rfl
@@ -163,7 +155,7 @@ private theorem twGens_orbitX (τ : K ≃+* K) (a : Fin TwistTag.E6.foldedTag.ra
   congr 1
   apply List.map_congr_left
   intro k _
-  simp only [twGens_hom_pow]
+  simp only [twFJ_hom_pow]
   exact (twGens_xE6_single _ _).symm
 
 omit [Finite K] in
@@ -178,7 +170,7 @@ private theorem twGens_orbitY (τ : K ≃+* K) (a : Fin TwistTag.E6.foldedTag.ra
   congr 1
   apply List.map_congr_left
   intro k _
-  simp only [twGens_hom_pow]
+  simp only [twFJ_hom_pow]
   exact (twGens_xE6_neg_single _ _).symm
 
 private theorem twGens_orbitX_mem (hc : ∀ x : K, η (σ x) = σ (η x))
@@ -248,7 +240,7 @@ theorem twR_gens (hS : TwE6Setup K σ η p) : TwGens σ η (twRP σ η) := by
     rcases hij with rfl | rfl
     · have hc2 : c ∈ orbitField TwistTag.E6 K σ.toRingHom
           (⟨0, by decide⟩ : Fin TwistTag.E6.foldedTag.rank) :=
-        mem_orbitField.2 (by rw [hcard0, twGens_hom_pow, hσ2]; rfl)
+        mem_orbitField.2 (by rw [hcard0, twFJ_hom_pow, hσ2]; rfl)
       refine Subgroup.mem_map.2 ⟨fixedOrbitX TwistTag.E6 K σ.toRingHom ⟨0, by decide⟩ ⟨c, hc2⟩,
         twGens_orbitX_mem hc _ _ h2, ?_⟩
       rw [twGens_orbitX, hcard0, show List.range 2 = [0, 1] from rfl]
@@ -256,7 +248,7 @@ theorem twR_gens (hS : TwE6Setup K σ η p) : TwGens σ η (twRP σ η) := by
       exact congrArg₂ (· * ·) (twGens_xE6_congr (by decide) rfl) (twGens_xE6_congr (by decide) rfl)
     · have hc2 : c ∈ orbitField TwistTag.E6 K σ.toRingHom
           (⟨1, by decide⟩ : Fin TwistTag.E6.foldedTag.rank) :=
-        mem_orbitField.2 (by rw [hcard1, twGens_hom_pow, hσ2]; rfl)
+        mem_orbitField.2 (by rw [hcard1, twFJ_hom_pow, hσ2]; rfl)
       refine Subgroup.mem_map.2 ⟨fixedOrbitX TwistTag.E6 K σ.toRingHom ⟨1, by decide⟩ ⟨c, hc2⟩,
         twGens_orbitX_mem hc _ _ h2, ?_⟩
       rw [twGens_orbitX, hcard1, show List.range 2 = [0, 1] from rfl]
@@ -267,7 +259,7 @@ theorem twR_gens (hS : TwE6Setup K σ η p) : TwGens σ η (twRP σ η) := by
     rcases hij with rfl | rfl
     · have hc2 : c ∈ orbitField TwistTag.E6 K σ.toRingHom
           (⟨0, by decide⟩ : Fin TwistTag.E6.foldedTag.rank) :=
-        mem_orbitField.2 (by rw [hcard0, twGens_hom_pow, hσ2]; rfl)
+        mem_orbitField.2 (by rw [hcard0, twFJ_hom_pow, hσ2]; rfl)
       refine Subgroup.mem_map.2 ⟨fixedOrbitY TwistTag.E6 K σ.toRingHom ⟨0, by decide⟩ ⟨c, hc2⟩,
         twGens_orbitY_mem hc _ _ h2, ?_⟩
       rw [twGens_orbitY, hcard0, show List.range 2 = [0, 1] from rfl]
@@ -276,7 +268,7 @@ theorem twR_gens (hS : TwE6Setup K σ η p) : TwGens σ η (twRP σ η) := by
         (twGens_xE6_congr_neg (by decide) rfl)
     · have hc2 : c ∈ orbitField TwistTag.E6 K σ.toRingHom
           (⟨1, by decide⟩ : Fin TwistTag.E6.foldedTag.rank) :=
-        mem_orbitField.2 (by rw [hcard1, twGens_hom_pow, hσ2]; rfl)
+        mem_orbitField.2 (by rw [hcard1, twFJ_hom_pow, hσ2]; rfl)
       refine Subgroup.mem_map.2 ⟨fixedOrbitY TwistTag.E6 K σ.toRingHom ⟨1, by decide⟩ ⟨c, hc2⟩,
         twGens_orbitY_mem hc _ _ h2, ?_⟩
       rw [twGens_orbitY, hcard1, show List.range 2 = [0, 1] from rfl]
@@ -499,7 +491,7 @@ private theorem twE6_xPar_fixed_root_smul_single {γ : Fin Tag.E6.rank → ℤ} 
   · exact ⟨w, hw, 1, rfl, hmem 1 (Finset.mem_singleton_self (1 : Fin TwistTag.E6.tag.rank))⟩
 
 omit [Finite K] in
-private theorem twE6_xPar_fixed_eq_pinnedX {γ : Fin Tag.E6.rank → ℤ} (hγ : IsRoot Tag.E6 γ) (c : K) :
+public theorem twE6_xPar_fixed_eq_pinnedX {γ : Fin Tag.E6.rank → ℤ} (hγ : IsRoot Tag.E6 γ) (c : K) :
     ((xE6 γ c : ↥(adjointGroup Tag.E6 K)) : ModGL Tag.E6 K) =
       pinnedX Tag.E6 K γ (((rootOperatorFamily Tag.E6).pinnedFamilySign γ : K) * c) := by
   have hss := (rootOperatorFamily Tag.E6).pinnedFamilySign_mul_self K γ
@@ -538,7 +530,7 @@ private theorem twE6_xPar_fixed_pinnedX_mem {γ : Fin Tag.E6.rank → ℤ} {w : 
   exact mul_mem (mul_mem hn hx) (inv_mem hn)
 
 omit [Finite K] in
-private theorem twE6_xPar_fixed_range (σ : K ≃+* K) {γ : Fin Tag.E6.rank → ℤ} (hγ : IsRoot Tag.E6 γ)
+public theorem twE6_xPar_fixed_range (σ : K ≃+* K) {γ : Fin Tag.E6.rank → ℤ} (hγ : IsRoot Tag.E6 γ)
     (hρ : permLattice TwistTag.E6.perm γ = γ) {c : K} (hc : σ c = c) :
     ∃ x : ↥(twistedE6RootGroup K σ), twIncl σ x = xE6 γ c := by
   obtain ⟨w, hw, j, hj, hwj⟩ := twE6_xPar_fixed_root_smul_single hγ hρ
@@ -551,24 +543,12 @@ private theorem twE6_xPar_fixed_range (σ : K ≃+* K) {γ : Fin Tag.E6.rank →
   rw [coe_twIncl]
   exact (twE6_xPar_fixed_eq_pinnedX hγ c).symm
 
-private theorem twE6_xPar_fixed_twR (σ η : K ≃+* K) {γ : Fin Tag.E6.rank → ℤ} (hγ : IsRoot Tag.E6 γ)
+public theorem twE6_xPar_fixed_twR (σ η : K ≃+* K) {γ : Fin Tag.E6.rank → ℤ} (hγ : IsRoot Tag.E6 γ)
     (hρ : permLattice TwistTag.E6.perm γ = γ) {c : K} (hc : σ c = c) (hηc : η c = c) :
     ∃ x ∈ twR σ η, twIncl σ x = xE6 γ c := by
   obtain ⟨x, hx⟩ := twE6_xPar_fixed_range σ hγ hρ hc
   refine ⟨x, ?_, hx⟩
   rw [mem_twR_iff, hx, CFSG.StandardType.AutSt.entrywiseAdjointAut_xPar, hηc]
-
-omit [Finite K] in
-theorem xPar_fixed_mem_twIncl_range (σ : K ≃+* K) {γ : Fin Tag.E6.rank → ℤ} (hγ : IsRoot Tag.E6 γ)
-    (hρ : permLattice TwistTag.E6.perm γ = γ) {c : K} (hc : σ c = c) :
-    ∃ x : ↥(twistedE6RootGroup K σ),
-      twIncl σ x = xE6 γ c := by
-  exact twE6_xPar_fixed_range σ hγ hρ hc
-
-theorem xPar_fixed_mem_twR (σ η : K ≃+* K) {γ : Fin Tag.E6.rank → ℤ} (hγ : IsRoot Tag.E6 γ)
-    (hρ : permLattice TwistTag.E6.perm γ = γ) {c : K} (hc : σ c = c) (hηc : η c = c) :
-    ∃ x ∈ twR σ η, twIncl σ x = xE6 γ c := by
-  exact twE6_xPar_fixed_twR σ η hγ hρ hc hηc
 
 omit [Finite K] in
 theorem twIncl_fixedOrbitX (σ : K ≃+* K) (a : Fin TwistTag.E6.foldedTag.rank)
@@ -694,3 +674,470 @@ theorem TwE6Setup.of_data {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f) (hK : 
 end Basic
 
 end CFSG.LieType.SeitzGeneration.ExcOuterLeOne
+
+end
+
+namespace CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+
+public theorem alp_nr_m4_2 :
+    ¬ IsRoot Tag.E6 (-Pi.single 4 1 + Pi.single 2 1 : Fin Tag.E6.rank → ℤ) :=
+  fun h => (by decide +kernel :
+    (-Pi.single 4 1 + Pi.single 2 1 : Fin Tag.E6.rank → ℤ) ∉ rootFinset Tag.E6) (mem_rootFinset.2 h)
+
+end CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+
+namespace CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+
+public theorem alp_nr_4_m2 :
+    ¬ IsRoot Tag.E6 (Pi.single 4 1 + -Pi.single 2 1 : Fin Tag.E6.rank → ℤ) :=
+  fun h => (by decide +kernel :
+    (Pi.single 4 1 + -Pi.single 2 1 : Fin Tag.E6.rank → ℤ) ∉ rootFinset Tag.E6) (mem_rootFinset.2 h)
+
+end CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+
+namespace CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+open CFSG.LieType.SeitzGeneration
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Steinberg.Adjoint
+variable {K : Type} [Field K] [Finite K] {σ : K ≃+* K}
+
+omit [Finite K] in
+public theorem alp_torus_mem {σ : K ≃+* K} {P : Subgroup ↥(adjointGroup Tag.E6 K)}
+    (h3 : ∀ c : K, σ c = c → xE6 (Pi.single 3 1) c ∈ P ∧ xE6 (-Pi.single 3 1) c ∈ P)
+    (t : Kˣ) (ht : σ (t : K) = t) : torusElement Tag.E6 K 3 t ∈ P := by
+  have hw : ∀ u : Kˣ, σ (u : K) = u →
+      CFSG.LieType.Steinberg.weylElement (xPar (K := K) (rootOperatorFamily Tag.E6)) 3 u ∈ P := by
+    intro u hu
+    unfold CFSG.LieType.Steinberg.weylElement
+    refine P.mul_mem (P.mul_mem (h3 _ hu).1 (h3 _ ?_).2) (h3 _ hu).1
+    simp only [map_neg, Units.val_inv_eq_inv_val, map_inv₀, hu]
+  have e1 : torusElement Tag.E6 K 3 t =
+      CFSG.LieType.Steinberg.weylElement (xPar (K := K) (rootOperatorFamily Tag.E6)) 3 t *
+        (CFSG.LieType.Steinberg.weylElement (xPar (K := K) (rootOperatorFamily Tag.E6)) 3 1)⁻¹ := by
+    rw [weylElement_xPar, weylElement_xPar, torusElement_one_eq, one_mul, mul_inv_cancel_right]
+  rw [e1]
+  exact P.mul_mem (hw t ht) (P.inv_mem (hw 1 (by simp)))
+
+end CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+
+namespace CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+
+public theorem alp_root_m2 : IsRoot Tag.E6 (-Pi.single 2 1 : Fin Tag.E6.rank → ℤ) :=
+  mem_rootFinset.1 (by decide +kernel)
+
+end CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+
+namespace CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+
+public theorem alp_root_4_5 :
+    IsRoot Tag.E6 (Pi.single 4 1 + Pi.single 5 1 : Fin Tag.E6.rank → ℤ) :=
+  mem_rootFinset.1 (by decide +kernel)
+
+end CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+
+namespace CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+open CFSG.LieType.SeitzGeneration
+open CFSG.Blueprint.Chevalley
+variable {K : Type} [Field K] [Finite K]
+
+omit [Finite K] in
+public theorem alp_conj_back {N : ↥(adjointGroup Tag.E6 K)} {α β : Fin Tag.E6.rank → ℤ} {ε : K}
+    (hε : ε * ε = 1) (h : ∀ v : K, N * xE6 α v * N⁻¹ = xE6 β (ε * v)) (w : K) :
+    N⁻¹ * xE6 β w * N = xE6 α (ε * w) := by
+  have h2 := h (ε * w)
+  rw [show ε * (ε * w) = w by rw [← mul_assoc, hε, one_mul]] at h2
+  rw [← h2]
+  group
+
+end CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+
+namespace CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+
+public theorem alp_root_m4_m5 :
+    IsRoot Tag.E6 (-Pi.single 4 1 + -Pi.single 5 1 : Fin Tag.E6.rank → ℤ) :=
+  mem_rootFinset.1 (by decide +kernel)
+
+end CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+
+namespace CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+open CFSG.LieType.SeitzGeneration
+variable {K : Type} [Field K] [Finite K] {σ : K ≃+* K} {η : K ≃+* K} {p : ℕ}
+
+public theorem alp_sigma_invol (hS : TwE6Setup K σ η p) : ∀ x : K, σ (σ x) = x := by
+  intro x
+  have h := congrArg (fun f : K ≃+* K => f x) hS.sigma_sq
+  simpa [sq] using h
+
+end CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+
+namespace CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+
+public theorem alp_nr_m2_m4 :
+    ¬ IsRoot Tag.E6 (-Pi.single 2 1 + -Pi.single 4 1 : Fin Tag.E6.rank → ℤ) :=
+  fun h => (by decide +kernel :
+    (-Pi.single 2 1 + -Pi.single 4 1 : Fin Tag.E6.rank → ℤ) ∉ rootFinset Tag.E6)
+    (mem_rootFinset.2 h)
+
+end CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+
+namespace CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+open CFSG.LieType.SeitzGeneration
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Steinberg.Adjoint
+variable {K : Type} [Field K] [Finite K]
+
+omit [Finite K] in
+public theorem alp_xE6_zero (γ : Fin Tag.E6.rank → ℤ) : xE6 γ (0 : K) = 1 := by
+  simp only [xE6, xPar_zero]
+
+end CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+
+namespace CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+open CFSG.LieType.SeitzGeneration
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Steinberg.Adjoint
+variable {K : Type} [Field K] [Finite K]
+
+omit [Finite K] in
+public theorem alp_torus_xE6 (t : Kˣ) (γ : Fin Tag.E6.rank → ℤ) (u : K) :
+    torusElement Tag.E6 K 3 t * xE6 γ u * (torusElement Tag.E6 K 3 t)⁻¹ =
+      xE6 γ (((t ^ (∑ j, Tag.E6.cartan 3 j * γ j) : Kˣ) : K) * u) := by
+  by_cases h : IsRoot Tag.E6 γ
+  · simp only [xE6, xPar_of_isRoot h]
+    exact (rootOperatorFamily Tag.E6).torusElement_mul_eltElement_mul_inv 3 t ⟨γ, h⟩ u
+  · simp only [xE6, xPar_of_not_isRoot h, mul_one, mul_inv_cancel]
+
+end CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+
+namespace CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+open CFSG.LieType.SeitzGeneration
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Steinberg.Adjoint
+variable {K : Type} [Field K] [Finite K]
+
+omit [Finite K] in
+public theorem alp_W_conj (i : Fin Tag.E6.rank) {β : Fin Tag.E6.rank → ℤ} (hβ : IsRoot Tag.E6 β) :
+    ∃ ε : K, (ε = 1 ∨ ε = -1) ∧ ∀ v : K,
+      CFSG.LieType.Steinberg.weylElement (xPar (K := K) (rootOperatorFamily Tag.E6)) i 1 *
+          xE6 β v *
+        (CFSG.LieType.Steinberg.weylElement (xPar (K := K) (rootOperatorFamily Tag.E6)) i 1)⁻¹ =
+      xE6 (reflect Tag.E6 i β) (ε * v) := by
+  obtain ⟨ε, hε, hc⟩ := weylElement_xPar_conj (K := K) (F := rootOperatorFamily Tag.E6) i hβ
+  refine ⟨(ε : K), ?_, fun v => ?_⟩
+  · rcases hε with rfl | rfl
+    · left; simp
+    · right; simp
+  · have h := hc 1 v
+    have h1 : (((1 : Kˣ) ^ (-(∑ j, Tag.E6.cartan i j * β j)) : Kˣ) : K) = 1 := by simp
+    have h2 : CFSG.LieType.RootSystem.reflection Tag.E6.cartan i β = reflect Tag.E6 i β := by
+      rw [CFSG.LieType.RootSystem.reflection_apply]
+      rfl
+    rw [h1, mul_one, h2] at h
+    exact h
+
+end CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+
+namespace CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+open CFSG.LieType.SeitzGeneration
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Steinberg.Adjoint
+variable {K : Type} [Field K] [Finite K] {σ : K ≃+* K}
+
+omit [Finite K] in
+public theorem alp_pair_add {σ : K ≃+* K} {P : Subgroup ↥(adjointGroup Tag.E6 K)}
+    {γ δ : Fin Tag.E6.rank → ℤ} (hc : ∀ a b : K, Commute (xE6 γ a) (xE6 δ b)) {v w : K}
+    (hv : xE6 γ v * xE6 δ (σ v) ∈ P) (hw : xE6 γ w * xE6 δ (σ w) ∈ P) :
+    xE6 γ (v + w) * xE6 δ (σ (v + w)) ∈ P := by
+  have key : xE6 γ (v + w) * xE6 δ (σ (v + w)) =
+      (xE6 γ v * xE6 δ (σ v)) * (xE6 γ w * xE6 δ (σ w)) := by
+    simp only [xE6]
+    rw [map_add, xPar_add, xPar_add]
+    simp only [mul_assoc]
+    congr 1
+    rw [← mul_assoc, (hc w (σ v)).eq, mul_assoc]
+  rw [key]
+  exact P.mul_mem hv hw
+
+end CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+
+namespace CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+
+public theorem alp_nr_2_4 :
+    ¬ IsRoot Tag.E6 (Pi.single 2 1 + Pi.single 4 1 : Fin Tag.E6.rank → ℤ) :=
+  fun h => (by decide +kernel :
+    (Pi.single 2 1 + Pi.single 4 1 : Fin Tag.E6.rank → ℤ) ∉ rootFinset Tag.E6) (mem_rootFinset.2 h)
+
+end CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+
+namespace CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+
+public theorem alp_root_m4 : IsRoot Tag.E6 (-Pi.single 4 1 : Fin Tag.E6.rank → ℤ) :=
+  mem_rootFinset.1 (by decide +kernel)
+
+end CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+
+namespace CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+
+public theorem alp_nr_0_5 :
+    ¬ IsRoot Tag.E6 (Pi.single 0 1 + Pi.single 5 1 : Fin Tag.E6.rank → ℤ) :=
+  fun h => (by decide +kernel :
+    (Pi.single 0 1 + Pi.single 5 1 : Fin Tag.E6.rank → ℤ) ∉ rootFinset Tag.E6) (mem_rootFinset.2 h)
+
+end CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+
+namespace CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+
+public theorem alp_root_m0 : IsRoot Tag.E6 (-Pi.single 0 1 : Fin Tag.E6.rank → ℤ) :=
+  mem_rootFinset.1 (by decide +kernel)
+
+end CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+
+namespace CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+open CFSG.LieType.SeitzGeneration
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Steinberg.Adjoint
+variable {K : Type} [Field K] [Finite K]
+
+omit [Finite K] in
+public theorem alp_commute {γ δ : Fin Tag.E6.rank → ℤ} (hγ : IsRoot Tag.E6 γ)
+    (hδ : IsRoot Tag.E6 δ)
+    (hne : γ + δ ≠ 0) (hn : ¬IsRoot Tag.E6 (γ + δ)) (a b : K) :
+    Commute (xE6 γ a) (xE6 δ b) :=
+  commute_xPar e6AdjData_valid noG2_E6 hγ hδ hne hn a b
+
+end CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+
+namespace CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+
+public theorem alp_nr_m0_m5 :
+    ¬ IsRoot Tag.E6 (-Pi.single 0 1 + -Pi.single 5 1 : Fin Tag.E6.rank → ℤ) :=
+  fun h => (by decide +kernel :
+    (-Pi.single 0 1 + -Pi.single 5 1 : Fin Tag.E6.rank → ℤ) ∉ rootFinset Tag.E6)
+    (mem_rootFinset.2 h)
+
+end CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+
+namespace CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+
+public theorem alp_root_m5 : IsRoot Tag.E6 (-Pi.single 5 1 : Fin Tag.E6.rank → ℤ) :=
+  mem_rootFinset.1 (by decide +kernel)
+
+end CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+
+namespace CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+open CFSG.LieType.SeitzGeneration
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Steinberg.Adjoint
+variable {K : Type} [Field K] [Finite K]
+
+omit [Finite K] in
+public theorem twE6_mem_e1_iff (P : Subgroup ↥(adjointGroup Tag.E6 K))
+    (hw3 : CFSG.LieType.Steinberg.weylElement (xPar (rootOperatorFamily Tag.E6)) 3 (1 : Kˣ) ∈ P)
+    (h13 : Tag.E6.cartan 1 3 = -1) (u : K) :
+    xPar (rootOperatorFamily Tag.E6) (Pi.single 3 1 + Pi.single 1 1) u ∈ P ↔
+      xPar (rootOperatorFamily Tag.E6) (Pi.single 1 1) u ∈ P := by
+  have hr2 : reflect Tag.E6 3 (Pi.single 3 1 + Pi.single 1 1 : Fin Tag.E6.rank → ℤ) =
+      Pi.single 1 1 := by decide
+  have hroot : IsRoot Tag.E6 (Pi.single 3 1 + Pi.single 1 1 : Fin Tag.E6.rank → ℤ) :=
+    isRoot_single_add_single h13
+  have h := twE6_mem_reflect_node P hw3 hroot u
+  rwa [hr2] at h
+
+end CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+
+namespace CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+open CFSG.LieType.SeitzGeneration
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Steinberg.Adjoint
+variable {K : Type} [Field K] [Finite K]
+
+omit [Finite K] in
+public theorem twE6_mem_e13_iff (P : Subgroup ↥(adjointGroup Tag.E6 K))
+    (hw1 : CFSG.LieType.Steinberg.weylElement (xPar (rootOperatorFamily Tag.E6)) 1 (1 : Kˣ) ∈ P)
+    (u : K) :
+    xPar (rootOperatorFamily Tag.E6) (Pi.single 3 1) u ∈ P ↔
+      xPar (rootOperatorFamily Tag.E6) (Pi.single 3 1 + Pi.single 1 1) u ∈ P := by
+  have hr1 : reflect Tag.E6 1 (Pi.single 3 1 : Fin Tag.E6.rank → ℤ) =
+      Pi.single 3 1 + Pi.single 1 1 := by decide
+  have h := twE6_mem_reflect_node P hw1 (isRoot_single Tag.E6 3) u
+  rwa [hr1] at h
+
+end CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+
+namespace CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+open CFSG.LieType.SeitzGeneration
+open CFSG.Blueprint.Chevalley
+variable {K : Type} [Field K] [Finite K]
+
+omit [Finite K] in
+public theorem alp_conj_scale {N d : ↥(adjointGroup Tag.E6 K)} {α α' β β' : Fin Tag.E6.rank → ℤ}
+    {ε ε' t : K} (hε : ε * ε = 1) (hε' : ε' * ε' = 1)
+    (h0 : ∀ v : K, N * xE6 α v * N⁻¹ = xE6 β (ε * v))
+    (h5 : ∀ v : K, N * xE6 α' v * N⁻¹ = xE6 β' (ε' * v))
+    (hd : ∀ v : K, d * xE6 β v * d⁻¹ = xE6 β (t * v))
+    (hd' : ∀ v : K, d * xE6 β' v * d⁻¹ = xE6 β' (t * v)) (v w : K) :
+    (N⁻¹ * d * N) * (xE6 α v * xE6 α' w) * (N⁻¹ * d * N)⁻¹ =
+      xE6 α (t * v) * xE6 α' (t * w) := by
+  have e1 : (N⁻¹ * d * N) * (xE6 α v * xE6 α' w) * (N⁻¹ * d * N)⁻¹ =
+      N⁻¹ * (d * ((N * xE6 α v * N⁻¹) * (N * xE6 α' w * N⁻¹)) * d⁻¹) * N := by group
+  rw [e1, h0 v, h5 w]
+  have e2 : d * (xE6 β (ε * v) * xE6 β' (ε' * w)) * d⁻¹ =
+      (d * xE6 β (ε * v) * d⁻¹) * (d * xE6 β' (ε' * w) * d⁻¹) := by group
+  rw [e2, hd, hd']
+  have e3 : N⁻¹ * (xE6 β (t * (ε * v)) * xE6 β' (t * (ε' * w))) * N =
+      (N⁻¹ * xE6 β (t * (ε * v)) * N) * (N⁻¹ * xE6 β' (t * (ε' * w)) * N) := by group
+  rw [e3, alp_conj_back hε h0 (t * (ε * v)), alp_conj_back hε' h5 (t * (ε' * w))]
+  have k1 : ε * (t * (ε * v)) = t * v := by linear_combination (t * v) * hε
+  have k2 : ε' * (t * (ε' * w)) = t * w := by linear_combination (t * w) * hε'
+  rw [k1, k2]
+
+end CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+
+namespace CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+open CFSG.LieType.SeitzGeneration
+open CFSG.Blueprint.Chevalley
+variable {K : Type} [Field K] [Finite K] {σ : K ≃+* K}
+
+omit [Finite K] in
+public theorem alp_span {σ : K ≃+* K} {P : Subgroup ↥(adjointGroup Tag.E6 K)}
+    {γ δ : Fin Tag.E6.rank → ℤ} (hc : ∀ a b : K, Commute (xE6 γ a) (xE6 δ b))
+    (hσ2 : ∀ x : K, σ (σ x) = x) {u₀ : K} (hu₀ : σ u₀ ≠ u₀)
+    (hscale : ∀ τ : K, τ ≠ 0 → σ τ = τ → ∀ v : K,
+      xE6 γ v * xE6 δ (σ v) ∈ P → xE6 γ (τ⁻¹ * v) * xE6 δ (σ (τ⁻¹ * v)) ∈ P)
+    (h1 : xE6 γ 1 * xE6 δ (σ 1) ∈ P) (hu : xE6 γ u₀ * xE6 δ (σ u₀) ∈ P) (c : K) :
+    xE6 γ c * xE6 δ (σ c) ∈ P := by
+  have hfix : ∀ a : K, σ a = a → xE6 γ a * xE6 δ (σ a) ∈ P := by
+    intro a ha
+    rcases eq_or_ne a 0 with rfl | h0
+    · rw [map_zero, alp_xE6_zero, alp_xE6_zero, mul_one]
+      exact P.one_mem
+    · have h := hscale a⁻¹ (inv_ne_zero h0) (by rw [map_inv₀, ha]) 1 h1
+      rwa [inv_inv, mul_one] at h
+  have hfixu : ∀ b : K, σ b = b → xE6 γ (b * u₀) * xE6 δ (σ (b * u₀)) ∈ P := by
+    intro b hb
+    rcases eq_or_ne b 0 with rfl | h0
+    · rw [zero_mul, map_zero, alp_xE6_zero, alp_xE6_zero, mul_one]
+      exact P.one_mem
+    · have h := hscale b⁻¹ (inv_ne_zero h0) (by rw [map_inv₀, hb]) u₀ hu
+      rwa [inv_inv] at h
+  obtain ⟨a, b, ha, hb, hcab⟩ := alp_decomp hσ2 hu₀ c
+  rw [hcab]
+  exact alp_pair_add hc (hfix a ha) (hfixu b hb)
+
+end CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+
+namespace CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+open CFSG.LieType.SeitzGeneration
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Steinberg.Adjoint
+variable {K : Type} [Field K] [Finite K]
+
+omit [Finite K] in
+public theorem alp_N_conj {α α' β : Fin Tag.E6.rank → ℤ} (hα : IsRoot Tag.E6 α)
+    (h4 : reflect Tag.E6 4 α = α') (hα' : IsRoot Tag.E6 α') (h2 : reflect Tag.E6 2 α' = β) :
+    ∃ ε : K, (ε = 1 ∨ ε = -1) ∧ ∀ v : K,
+      (CFSG.LieType.Steinberg.weylElement (xPar (K := K) (rootOperatorFamily Tag.E6)) 2 1 *
+          CFSG.LieType.Steinberg.weylElement (xPar (K := K) (rootOperatorFamily Tag.E6)) 4 1) *
+        xE6 α v *
+        (CFSG.LieType.Steinberg.weylElement (xPar (K := K) (rootOperatorFamily Tag.E6)) 2 1 *
+          CFSG.LieType.Steinberg.weylElement (xPar (K := K) (rootOperatorFamily Tag.E6)) 4 1)⁻¹ =
+      xE6 β (ε * v) := by
+  obtain ⟨ε₄, h₄, c₄⟩ := alp_W_conj (K := K) 4 hα
+  obtain ⟨ε₂, h₂, c₂⟩ := alp_W_conj (K := K) 2 hα'
+  refine ⟨ε₂ * ε₄, ?_, fun v => ?_⟩
+  · rcases h₂ with rfl | rfl <;> rcases h₄ with rfl | rfl <;> norm_num
+  · have e : (CFSG.LieType.Steinberg.weylElement (xPar (K := K) (rootOperatorFamily Tag.E6)) 2 1 *
+          CFSG.LieType.Steinberg.weylElement (xPar (K := K) (rootOperatorFamily Tag.E6)) 4 1) *
+        xE6 α v *
+        (CFSG.LieType.Steinberg.weylElement (xPar (K := K) (rootOperatorFamily Tag.E6)) 2 1 *
+          CFSG.LieType.Steinberg.weylElement (xPar (K := K) (rootOperatorFamily Tag.E6)) 4 1)⁻¹ =
+        CFSG.LieType.Steinberg.weylElement (xPar (K := K) (rootOperatorFamily Tag.E6)) 2 1 *
+          (CFSG.LieType.Steinberg.weylElement (xPar (K := K) (rootOperatorFamily Tag.E6)) 4 1 *
+            xE6 α v *
+            (CFSG.LieType.Steinberg.weylElement
+              (xPar (K := K) (rootOperatorFamily Tag.E6)) 4 1)⁻¹) *
+          (CFSG.LieType.Steinberg.weylElement
+            (xPar (K := K) (rootOperatorFamily Tag.E6)) 2 1)⁻¹ := by
+      group
+    rw [e, c₄ v, h4, c₂ (ε₄ * v), h2, mul_assoc]
+
+end CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+
+namespace CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+open CFSG.LieType.SeitzGeneration
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+variable {K : Type} [Field K] [Finite K]
+
+omit [Finite K] in
+public theorem alp_torus_pos {γ : Fin Tag.E6.rank → ℤ} (s : K) (hs : s ≠ 0)
+    (he : ∑ j, Tag.E6.cartan 3 j * γ j = 1) (u : K) :
+    torusElement Tag.E6 K 3 (Units.mk0 s hs) * xE6 γ u *
+      (torusElement Tag.E6 K 3 (Units.mk0 s hs))⁻¹ = xE6 γ (s * u) := by
+  rw [alp_torus_xE6, he, zpow_one, Units.val_mk0]
+
+end CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+
+namespace CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+open CFSG.LieType.SeitzGeneration
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+variable {K : Type} [Field K] [Finite K]
+
+omit [Finite K] in
+public theorem alp_torus_neg {γ : Fin Tag.E6.rank → ℤ} (s : K) (hs : s ≠ 0)
+    (he : ∑ j, Tag.E6.cartan 3 j * γ j = -1) (u : K) :
+    torusElement Tag.E6 K 3 (Units.mk0 s hs) * xE6 γ u *
+      (torusElement Tag.E6 K 3 (Units.mk0 s hs))⁻¹ = xE6 γ (s⁻¹ * u) := by
+  rw [alp_torus_xE6, he, zpow_neg_one, Units.val_inv_eq_inv_val, Units.val_mk0]
+
+end CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+
+namespace CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+open CFSG.LieType.SeitzGeneration
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Steinberg.Adjoint
+variable {K : Type} [Field K] [Finite K]
+
+omit [Finite K] in
+public theorem twE6_neighbour_one_three (P : Subgroup ↥(adjointGroup Tag.E6 K))
+    (hw1 : CFSG.LieType.Steinberg.weylElement (xPar (rootOperatorFamily Tag.E6)) 1 (1 : Kˣ) ∈ P)
+    (hw3 : CFSG.LieType.Steinberg.weylElement (xPar (rootOperatorFamily Tag.E6)) 3 (1 : Kˣ) ∈ P)
+    (u : K) :
+    xPar (rootOperatorFamily Tag.E6) (Pi.single 3 1) u ∈ P ↔
+      xPar (rootOperatorFamily Tag.E6) (Pi.single 1 1) u ∈ P :=
+  (twE6_mem_e13_iff P hw1 u).trans (twE6_mem_e1_iff P hw3 (by decide) u)
+
+end CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+
+namespace CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+open CFSG.LieType.SeitzGeneration
+open CFSG.Blueprint.Chevalley
+variable {K : Type} [Field K] [Finite K] {σ : K ≃+* K}
+
+omit [Finite K] in
+public theorem alp_scale_pair {σ : K ≃+* K} {P : Subgroup ↥(adjointGroup Tag.E6 K)}
+    {N d : ↥(adjointGroup Tag.E6 K)} {α α' β β' : Fin Tag.E6.rank → ℤ} {ε ε' t : K}
+    (hε : ε * ε = 1) (hε' : ε' * ε' = 1) (hN : N ∈ P) (hd : d ∈ P)
+    (h0 : ∀ v : K, N * xE6 α v * N⁻¹ = xE6 β (ε * v))
+    (h5 : ∀ v : K, N * xE6 α' v * N⁻¹ = xE6 β' (ε' * v))
+    (hdβ : ∀ v : K, d * xE6 β v * d⁻¹ = xE6 β (t * v))
+    (hdβ' : ∀ v : K, d * xE6 β' v * d⁻¹ = xE6 β' (t * v)) (hσt : σ t = t) (v : K)
+    (hv : xE6 α v * xE6 α' (σ v) ∈ P) : xE6 α (t * v) * xE6 α' (σ (t * v)) ∈ P := by
+  have hg : N⁻¹ * d * N ∈ P := P.mul_mem (P.mul_mem (P.inv_mem hN) hd) hN
+  have key := P.mul_mem (P.mul_mem hg hv) (P.inv_mem hg)
+  rw [alp_conj_scale hε hε' h0 h5 hdβ hdβ' v (σ v)] at key
+  rw [map_mul, hσt]
+  exact key
+
+end CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup

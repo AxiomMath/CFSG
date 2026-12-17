@@ -25,7 +25,7 @@ theorem exists_pow_eq_of_ne_one (h : UnitaryFieldData ℓ f K) (hq : ℓ ^ f = 2
   have := h.finite
   have hoc : orderOf c = 3 := orderOf_eq_prime (unit_pow_three_eq_one h hq c) hc1
   have htop : Subgroup.zpowers c = ⊤ := Subgroup.eq_top_of_card_eq _ (by
-    rw [Nat.card_zpowers, hoc, card_units_eq_three h hq])
+    rw [Nat.card_zpowers, hoc, Malle.E27Lie.card_units_eq_three_of_pow_eq_two h hq])
   obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 (htop ▸ Subgroup.mem_top d)
   refine ⟨(k % 3).toNat, ?_⟩
   rw [← hk, ← zpow_natCast, Int.toNat_of_nonneg (Int.emod_nonneg _ (by norm_num))]

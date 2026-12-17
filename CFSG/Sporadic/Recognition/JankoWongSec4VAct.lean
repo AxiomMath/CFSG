@@ -2,6 +2,8 @@ module
 
 public import CFSG.Sporadic.Recognition.JankoWongSec4Cubes
 public import CFSG.Sporadic.Recognition.JankoWongSec4VOne
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.MeasureTheory.Constructions.Cylinders
 
 public section
 
@@ -13,10 +15,6 @@ open Equiv Equiv.Perm Subgroup CFSG.GH74 CFSG.GH74.GLS
 
 @[expose] def actV (i : ZMod 3) (s t w : Fin 4 → ZMod 3) : Fin 4 → ZMod 3 :=
   w 0 • ![i, i, 0, 0] + w 1 • ![i, -i, 0, 0] + w 2 • s + w 3 • t
-
-theorem vec4_eq (u : Fin 4 → ZMod 3) : u = ![u 0, u 1, u 2, u 3] := by
-  funext j
-  fin_cases j <;> rfl
 
 theorem a2_vec (w : Fin 4 → ZMod 3) :
     w 0 • (Pi.single 2 1 : Fin 4 → ZMod 3) + w 1 • (Pi.single 3 1 : Fin 4 → ZMod 3) +
@@ -366,8 +364,8 @@ theorem phi3_by_v1 {i : ℤ} (hi : i = 1 ∨ i = -1) (hX1 : cj φ₁ v₁ = φ�
   have d4 : (3 : ℤ) ∣ p₄ - (-i) := three_dvd_sub_of_cast_eq (by rw [q4, Int.cast_neg])
   have hm : cj (phi3 c a₁ φ₁) v₁ = (c.a : G) ^ k * φ₁⁻¹ * phi3 c a₁ φ₁ ^ (-i) *
       phi4 c a₁ v φ₁ ^ (-i) := by
-    rw [hnf, zpow_eq_of_cube hφ.cube d1, zpow_eq_of_cube (hφ.phi2_cube h) d2,
-      zpow_eq_of_cube hφ.phi3_cube d3, zpow_eq_of_cube (hφ.phi4_cube h) d4, zpow_neg_one,
+    rw [hnf, zpow_eq_zpow_of_dvd hφ.cube d1, zpow_eq_zpow_of_dvd (hφ.phi2_cube h) d2,
+      zpow_eq_zpow_of_dvd hφ.phi3_cube d3, zpow_eq_zpow_of_dvd (hφ.phi4_cube h) d4, zpow_neg_one,
       zpow_zero, mul_one]
   have hAx : (c.a : G) * φ₁ = φ₁ * (c.a : G) := Ctx.a_comm_MG hM1
   have hAy : (c.a : G) * phi3 c a₁ φ₁ ^ (-i) = phi3 c a₁ φ₁ ^ (-i) * (c.a : G) :=
@@ -388,7 +386,7 @@ theorem phi3_by_v1 {i : ℤ} (hi : i = 1 ∨ i = -1) (hX1 : cj φ₁ v₁ = φ�
     (by rw [cj_zpow_left, hφ.phi3_by_z h, inv_zpow])
     (by rw [cj_zpow_left, hφ.phi4_by_z h, inv_zpow])
     hm (by rw [cj_cj, h.v1_comm_z, cj_mul_right, hφ.phi3_by_z h, cj_inv_left])
-  have hak : (c.a : G) ^ k = (c.a : G) ^ (-i) := zpow_eq_of_cube c.aG_cube (by omega)
+  have hak : (c.a : G) ^ k = (c.a : G) ^ (-i) := zpow_eq_zpow_of_dvd c.aG_cube (by omega)
   rw [hm, hak]
 
 end Phi1

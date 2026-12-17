@@ -59,7 +59,7 @@ theorem l2Pair_exists_twoPoint_torus (h : IsL2Pair X S q) {x : X} (hne : conjSub
     rw [← hQ] at h1
     rw [mem_normalizer_iff_mulEquiv e, hconj]
     simpa using h1
-  · rw [Subgroup.card_map_of_injective e.symm.injective, card_conjSubgroup, card_torus, hq]
+  · rw [Subgroup.card_map_of_injective e.symm.injective, RankThree.GF2n.Stroth80.natCard_conjSubgroup, card_torus, hq]
 
 end Pair
 

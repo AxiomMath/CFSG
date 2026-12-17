@@ -30,11 +30,6 @@ theorem g2Act_uSL_q6 (x y z a b c d e f : F) :
   rw [g2Act_g2A_uSL]
   rfl
 
-theorem g2Act_mul_q6 (g h : ↥(cayleyGroup F)) (w : Ix3 → F) :
-    g2Act (g * h) w = g2Act g (g2Act h w) := by
-  rw [map_mul]
-  rfl
-
 theorem g2Act_uC (t₁ t₂ t₃ t₄ t₅ t₆ a b c d e f : F) :
     g2Act (uC t₁ t₂ t₃ t₄ t₅ t₆) (q6 a b c d e f) =
       q6 (a + (t₁ * t₃ + t₂) * b + (t₁ * t₃ * t₆ + t₁ * t₅ ^ 2 + t₂ * t₆ + t₄) * c +
@@ -42,7 +37,7 @@ theorem g2Act_uC (t₁ t₂ t₃ t₄ t₅ t₆ a b c d e f : F) :
         (b + t₆ * c + t₅ * d) (c + t₁ * d) d
         (t₁ ^ 2 * b + (t₁ ^ 2 * t₆ + t₃) * c + (t₁ ^ 2 * t₅ + t₂) * d + e)
         (t₃ * b + (t₃ * t₆ + t₅ ^ 2) * c + (t₃ * t₅ + t₄) * d + t₆ * e + f) := by
-  simp only [uC, g2Act_mul_q6, g2Act_uSL_q6, g2Act_y2q, g2Act_x0q, g2Act_y1q]
+  simp only [uC, Vol2.Ch11.G2Q8.g2Act_mul_apply', g2Act_uSL_q6, g2Act_y2q, g2Act_x0q, g2Act_y1q]
   apply q6_congr <;> ring
 
 theorem uC_injective {t₁ t₂ t₃ t₄ t₅ t₆ s₁ s₂ s₃ s₄ s₅ s₆ : F}

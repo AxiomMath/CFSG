@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGKD2Leaf6D3Contracts
 public import CFSG.LocalAnalysis.StandardType.GGTableBUnitarySixThreeFieldAlg
+import CFSG.Mathlib.Algebra.Polynomial.Basic
 
 public section
 
@@ -24,7 +25,7 @@ theorem cubicFieldBlock_holds : CubicFieldBlockContract := by
   have hc : ∀ c : K, c ^ 3 ≠ (κ : K) := (noncube_units_iff_field κ).mp hκ
   have hirr : Irreducible P := by
     rw [hP]
-    exact TableBU63.irreducible_X_pow_three_sub_C hc
+    exact CFSG.irreducible_X_pow_three_sub_C hc
   have : Fact (Irreducible P) := ⟨hirr⟩
   have hdeg : P.natDegree = 3 := by
     rw [hP]

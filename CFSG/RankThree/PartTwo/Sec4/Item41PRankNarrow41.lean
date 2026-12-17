@@ -61,7 +61,7 @@ theorem item4_1PRankLargePrime_of_griess (hGA : GriessMultipliersAllModels) :
     · rw [hk]
       exact dvd_pow_self p k.succ_ne_zero
   have heX : CFSG.Assembly.evenRank X ≤ 3 :=
-    (evenRank_subgroup_le X).trans ((evenRank_subgroup_le H).trans hG.evenRank_le)
+    (PartOne.Sec9A.evenRank_subgroup_le X).trans ((PartOne.Sec9A.evenRank_subgroup_le H).trans hG.evenRank_le)
   rcases (halt K hKc).1 with ⟨τ, hτ, ℓ, d, -, -, hM, -⟩ |
       (⟨s, -, ⟨e⟩, -⟩ | ⟨s, -, ⟨e⟩, -⟩ | ⟨⟨e⟩, -⟩) | hMs
   · exact PartOne.Mult.exceptionalCenterSmallPrimes_of_griess hGA K hKc.1

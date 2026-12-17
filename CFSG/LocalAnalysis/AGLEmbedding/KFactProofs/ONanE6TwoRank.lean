@@ -2,9 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanE6TwoSylow
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.D4TwoRank
-public import Certificates.Certificate9616
 import CFSG.Adapters.TauCetiExceptional.EvenB1
 import CFSG.LieType.Chevalley.ExceptionalG2F4ModelSchreier
+import Certificates.Kernel.ONanE6Two.Sylow9616
+public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanE6TwoSylowData
 
 public section
 
@@ -17,9 +18,9 @@ theorem rank_adjointGroup_E6 {K : Type} [Field K] [CharP K 2]
     (hv : (Nat.card (adjointGroup Tag.E6 K)).factorization 3 = 6) :
     ∀ E : Subgroup (adjointGroup Tag.E6 K), IsElemAbelian 3 E → Nat.card E ≤ 3 ^ 4 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨S, hS, hrank⟩ := sylow_facts (K := K) e6SylowData Certificates.certificate9616
+  obtain ⟨S, hS, hrank⟩ := sylow_facts (K := K) e6SylowData Certificates.Kernel.ONanE6Two.e6SylowCheck_k9616
   have hS729 : Nat.card S = 729 := hS
-  refine fun E hE => rank_le_of_sylow S (by rw [hv, hS729]; norm_num) ?_ E hE
+  refine fun E hE => ChevOuterD48.rank_le_of_sylow_card S (by rw [hv, hS729]; norm_num) ?_ E hE
   intro E' hE'S hE'
   have hlt := hrank E' hE'S hE'
   have hdvd : Nat.card E' ∣ 3 ^ 6 := by
@@ -58,7 +59,7 @@ theorem e6TwoRankFour :
     rw [hG]
     have h : ordE6 (2 ^ 1) = 3 ^ 6 * 294707236655700377600 := by norm_num [ordE6]
     rw [h, Nat.factorization_mul (by norm_num) (by norm_num)]
-    simp only [Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_three,
+    simp only [add_apply, Nat.Prime.factorization_pow Nat.prime_three,
       Finsupp.single_eq_same]
     rw [Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   have h := rank_adjointGroup_E6 hv3 (E.map φ.toMonoidHom)

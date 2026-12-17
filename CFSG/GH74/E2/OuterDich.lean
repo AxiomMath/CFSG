@@ -15,10 +15,6 @@ namespace CFSG.GH74.E2
 
 open Subgroup
 
-theorem card_mulAut_q8 :
-    Nat.card (MulAut (QuaternionGroup 2)) = 24 :=
-  Certificates.certificate5014
-
 theorem caseA_of_card_sixteen
     {S : Type*} [Group S] [Finite S] (hS2 : IsPGroup 2 S)
     {Q T : Subgroup S} (hQn : Q.Normal) (hQ8 : Nonempty (↥Q ≃* QuaternionGroup 2))
@@ -45,7 +41,7 @@ theorem caseA_of_card_sixteen
       group
   have hcardAut : Nat.card (MulAut Q) = 24 := by
     rw [Nat.card_congr (MulAut.congr e).toEquiv]
-    exact card_mulAut_q8
+    exact CertificateChecks.Batch5014.card_mulAut_q8_0
   have hr2 : IsPGroup 2 ρ.range := hS2.of_surjective ρ.rangeRestrict
     ρ.rangeRestrict_surjective
   obtain ⟨n, hn⟩ := (IsPGroup.iff_card).1 hr2

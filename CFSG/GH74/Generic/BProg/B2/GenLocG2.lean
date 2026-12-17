@@ -4,13 +4,14 @@ public import CFSG.GH74.Generic.BProg.B2.GenLocG2Outer
 public import CFSG.GH74.Generic.BProg.B2.GenLocG2Inner
 import CFSG.GH74.Generic.BProg.B2.PumpupOutOrdersAux
 import CFSG.GH74.GLS.IVK.Proofs2.Ivk73G4Exc
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
 namespace CFSG.GH74.Generic.BProg.B2
 
 open CFSG Subgroup CFSG.GH74.Generic.BProg CFSG.Blueprint CFSG.Assembly.LowTwoRank
-open CFSG.GH74.GLS.IVK.Proofs2.Ivk47ab (mem_zpowers_of_sq)
 
 open scoped MatrixGroups
 
@@ -71,9 +72,9 @@ theorem GenLocG2.outer_decomp (hf : 3 ≤ f) (hJ : LieModel J .G2 0 3 f) {D : Su
     ∃ B : Subgroup J, CFSG.IsElementaryAbelian 2 ↥B ∧ (∀ b ∈ B, σ b = b) ∧
       B.map (MulAut.conj : J →* MulAut J) ⊔ Subgroup.zpowers σ = D ∧
       Nat.card ↥D = 2 * Nat.card ↥B := by
-  obtain ⟨hDab, hDsq⟩ := WeakSigGen.forall_of_isElementaryAbelian hD
+  obtain ⟨hDab, hDsq⟩ := GLS.C3.Layer1.Back.forall_of_isElementaryAbelian hD
   have hZ := g2_center_trivial hf hJ
-  have hinj := GenLocBasic.conj_injective_of_center_trivial hZ
+  have hinj := conj_injective_of_center_trivial hZ
   have hσ2 : σ * σ = 1 := hDsq σ hσD
   have hmul : ∀ d ∈ D, d ∉ (MulAut.conj : J →* MulAut J).range → d * σ ∈
       (MulAut.conj : J →* MulAut J).range := fun d hd hdi =>
@@ -84,7 +85,7 @@ theorem GenLocG2.outer_decomp (hf : 3 ≤ f) (hJ : LieModel J .G2 0 3 f) {D : Su
   have hD'inn : D' ≤ (MulAut.conj : J →* MulAut J).range := hD' ▸ inf_le_right
   obtain ⟨hmap, -⟩ := map_comap_conj_of_le_inn hZ hD'inn
   refine ⟨D'.comap (MulAut.conj : J →* MulAut J), ?_, ?_, ?_, ?_⟩
-  · refine WeakSigGen.isElementaryAbelian_of_forall (fun b hb c hc => ?_) (fun b hb => ?_)
+  · refine GLS.Stage2.Signalizer.Odd87.isElementaryAbelian_two_of_forall (fun b hb c hc => ?_) (fun b hb => ?_)
     · apply hinj
       rw [map_mul, map_mul]
       exact hDab _ (hD'D hb) _ (hD'D hc)
@@ -94,14 +95,14 @@ theorem GenLocG2.outer_decomp (hf : 3 ≤ f) (hJ : LieModel J .G2 0 3 f) {D : Su
   · intro b hb
     have hbD : (MulAut.conj b : MulAut J) ∈ D := hD'D hb
     have hc : σ * MulAut.conj b = MulAut.conj b * σ := hDab σ hσD _ hbD
-    rw [GenLocG2Outer.aut_mul_conj] at hc
+    rw [mulAut_mul_conj_eq] at hc
     exact hinj (mul_right_cancel hc)
   · rw [hmap]
     apply le_antisymm
     · exact sup_le hD'D (zpowers_le.2 hσD)
     · intro d hd
       by_cases hdi : d ∈ (MulAut.conj : J →* MulAut J).range
-      · exact mem_sup_left (hD' ▸ ⟨hd, hdi⟩)
+      · exact Subgroup.mem_sup_left (hD' ▸ ⟨hd, hdi⟩)
       · have hd2 : σ * d ∈ D' := by
           rw [hD']
           refine ⟨mul_mem hσD hd, ?_⟩
@@ -109,7 +110,7 @@ theorem GenLocG2.outer_decomp (hf : 3 ≤ f) (hJ : LieModel J .G2 0 3 f) {D : Su
           rwa [hDab d hd σ hσD] at this
         have : d = σ * (σ * d) := by rw [← mul_assoc, hσ2, one_mul]
         rw [this]
-        exact mul_mem (mem_sup_right (mem_zpowers σ)) (mem_sup_left hd2)
+        exact mul_mem (Subgroup.mem_sup_right (mem_zpowers σ)) (Subgroup.mem_sup_left hd2)
   · have hcardB : Nat.card ↥D' = Nat.card ↥(D'.comap (MulAut.conj : J →* MulAut J)) := by
       have := Subgroup.card_map_of_injective (K := D'.comap (MulAut.conj : J →* MulAut J)) hinj
       rw [hmap] at this
@@ -146,9 +147,9 @@ theorem GenLocG2.fixedIn_zpowers_le_gammaSub {D : Subgroup (MulAut J)} (hD2 : pR
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hxo : orderOf x = 2 := orderOf_eq_prime (by rw [sq]; exact hx2) hx1
   have hEA : CFSG.IsElementaryAbelian 2 ↥(zpowers x) := by
-    refine WeakSigGen.isElementaryAbelian_of_forall (fun u hu v hv => ?_) (fun u hu => ?_)
-    · rcases mem_zpowers_of_sq hx2 hu with rfl | rfl <;> rcases mem_zpowers_of_sq hx2 hv with rfl | rfl <;> simp
-    · rcases mem_zpowers_of_sq hx2 hu with rfl | rfl
+    refine GLS.Stage2.Signalizer.Odd87.isElementaryAbelian_two_of_forall (fun u hu v hv => ?_) (fun u hu => ?_)
+    · rcases zpowers_cases hx2 hu with rfl | rfl <;> rcases zpowers_cases hx2 hv with rfl | rfl <;> simp
+    · rcases zpowers_cases hx2 hu with rfl | rfl
       · simp
       · exact hx2
   have hcard : Nat.card ↥(zpowers x) = 2 ^ 1 := by rw [Nat.card_zpowers, hxo]; norm_num
@@ -164,23 +165,23 @@ variable {J : Type} [Group J] [Finite J] {f : ℕ}
 
 theorem genSub_g2 (hf : 3 ≤ f) (hodd : Odd f) (hJ : LieModel J .G2 0 3 f) : GenSub J := by
   intro D hD hrk
-  obtain ⟨hDab, hDsq⟩ := WeakSigGen.forall_of_isElementaryAbelian hD
+  obtain ⟨hDab, hDsq⟩ := GLS.C3.Layer1.Back.forall_of_isElementaryAbelian hD
   have hZ := g2_center_trivial hf hJ
-  have hinj := GenLocBasic.conj_injective_of_center_trivial hZ
-  have hDcard : Nat.card ↥D = 2 ^ pRank 2 ↥D := WeakSigGen.card_eq_two_pow_pRank hD
+  have hinj := conj_injective_of_center_trivial hZ
+  have hDcard : Nat.card ↥D = 2 ^ pRank 2 ↥D := GLS.C3.Layer1.Back.card_eq_two_pow_pRank hD
   by_cases hDinn : D ≤ (MulAut.conj : J →* MulAut J).range
   ·
     obtain ⟨hmap, hrank⟩ := map_comap_conj_of_le_inn hZ hDinn
     set B := D.comap (MulAut.conj : J →* MulAut J) with hBdef
     have hB : CFSG.IsElementaryAbelian 2 ↥B := by
-      refine WeakSigGen.isElementaryAbelian_of_forall (fun b hb c hc => ?_) (fun b hb => ?_)
+      refine GLS.Stage2.Signalizer.Odd87.isElementaryAbelian_two_of_forall (fun b hb c hc => ?_) (fun b hb => ?_)
       · apply hinj
         rw [map_mul, map_mul]
         exact hDab _ hb _ hc
       · apply hinj
         rw [map_mul, map_one]
         exact hDsq _ hb
-    obtain ⟨hBab, hBsq⟩ := WeakSigGen.forall_of_isElementaryAbelian hB
+    obtain ⟨hBab, hBsq⟩ := GLS.C3.Layer1.Back.forall_of_isElementaryAbelian hB
     have hord : ∀ b ∈ B, b ≠ 1 → orderOf b = 2 := fun b hb hb1 => by
       have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
       exact orderOf_eq_prime (by rw [sq]; exact hBsq b hb) hb1
@@ -193,7 +194,7 @@ theorem genSub_g2 (hf : 3 ≤ f) (hodd : Odd f) (hJ : LieModel J .G2 0 3 f) : Ge
     · exact gammaSub_inner_two hB (by rw [hrank]; exact h2) hgen
     · refine gammaSub_inner_three hB (by rw [hrank]; exact h3) (fun t ht ht1 => ?_) hgen
       refine g2_centralizer_le_iSup_four hf hJ hB ?_ ht ht1
-      rw [WeakSigGen.card_eq_two_pow_pRank hB, hrank, h3]
+      rw [GLS.C3.Layer1.Back.card_eq_two_pow_pRank hB, hrank, h3]
       norm_num
   ·
     obtain ⟨σ, hσD, hσout⟩ : ∃ σ ∈ D, σ ∉ (MulAut.conj : J →* MulAut J).range := by
@@ -203,12 +204,12 @@ theorem genSub_g2 (hf : 3 ≤ f) (hodd : Odd f) (hJ : LieModel J .G2 0 3 f) : Ge
     have hσ2 : σ * σ = 1 := hDsq σ hσD
     have hσ1 : σ ≠ 1 := fun h => hσout ⟨1, by rw [h, map_one]⟩
     obtain ⟨B, hB, hBσ, hDB, hcard⟩ := GenLocG2.outer_decomp hf hJ hD hσD hσout
-    obtain ⟨hBab, hBsq⟩ := WeakSigGen.forall_of_isElementaryAbelian hB
+    obtain ⟨hBab, hBsq⟩ := GLS.C3.Layer1.Back.forall_of_isElementaryAbelian hB
     have hord : ∀ b ∈ B, b ≠ 1 → orderOf b = 2 := fun b hb hb1 => by
       have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
       exact orderOf_eq_prime (by rw [sq]; exact hBsq b hb) hb1
     have hconj_mem : ∀ b ∈ B, (MulAut.conj b : MulAut J) ∈ D := fun b hb =>
-      hDB ▸ mem_sup_left (mem_map_of_mem _ hb)
+      hDB ▸ Subgroup.mem_sup_left (mem_map_of_mem _ hb)
     rcases hrk with h2 | h3
     ·
       have hD4 : Nat.card ↥D = 4 := by rw [hDcard, h2]; norm_num
@@ -234,7 +235,7 @@ theorem genSub_g2 (hf : 3 ≤ f) (hodd : Odd f) (hJ : LieModel J .G2 0 3 f) : Ge
     ·
       have hD8 : Nat.card ↥D = 8 := by rw [hDcard, h3]; norm_num
       have hB4 : Nat.card ↥B = 4 := by omega
-      obtain ⟨t, ht, u, hu, ht1, hu1, htu⟩ := GenLocBasic.exists_two_ne_one (B := B) (by omega)
+      obtain ⟨t, ht, u, hu, ht1, hu1, htu⟩ := exists_ne_one_of_two_lt (B := B) (by omega)
       have G6t := g2_centralizer_le_gammaSub_outer hf hodd hJ hσ2 hσout hB hB4 hBσ ht ht1
       have G6u := g2_centralizer_le_gammaSub_outer hf hodd hJ hσ2 hσout hB hB4 hBσ hu hu1
       rw [hDB] at G6t G6u

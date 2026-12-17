@@ -82,7 +82,7 @@ private theorem strong_starImg {M H : Subgroup G} {p : ℕ} (hp : p.Prime)
   let N : Subgroup ↥H := primeComplementCore (G := ↥H) 3
   let Y : Subgroup ↥H := (H ⊓ M).subgroupOf H
   have hNM : N.map H.subtype ≤ M := by
-    rw [← CFSG.LocalAnalysis.RankThreeTheoremC.Hyp111.NineEightFour.relPPrimeCore_eq_map
+    rw [← AGL81C.relPPrimeCore_eq_map_self
       (p := 3) Nat.prime_three H]
     exact hKM
   have hNY : N ≤ Y := by
@@ -92,11 +92,11 @@ private theorem strong_starImg {M H : Subgroup G} {p : ℕ} (hp : p.Prime)
   have hpN : ¬ p ∣ Nat.card N := by
     intro hpdvd
     have hdvd : p ∣ Nat.card ↥(CFSG.Open.relPPrimeCore 3 H) := by
-      rw [CFSG.LocalAnalysis.RankThreeTheoremC.Hyp111.NineEightFour.relPPrimeCore_eq_map
+      rw [AGL81C.relPPrimeCore_eq_map_self
         (p := 3) Nat.prime_three H, Subgroup.card_map_of_injective H.subtype_injective]
       exact hpdvd
     have hNH : CFSG.Open.relPPrimeCore 3 H ≤ H := by
-      rw [CFSG.LocalAnalysis.RankThreeTheoremC.Hyp111.NineEightFour.relPPrimeCore_eq_map
+      rw [AGL81C.relPPrimeCore_eq_map_self
         (p := 3) Nat.prime_three H]
       exact Subgroup.map_subtype_le N
     exact hHM (CFSG.LocalAnalysis.RankThreeUC.S15.O1517b.le_of_normal_of_dvd_of_strong hp

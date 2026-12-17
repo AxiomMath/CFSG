@@ -9,6 +9,7 @@ meta import CFSG.Sporadic.ONOddCore.LiftCheckInputs
 import CFSG.Certificates.Kernel.Misc.KernelRfl
 import CFSG.Certificates.Kernel.Common.Harness
 public import CFSG.Sporadic.ONOddCore.LiftCheckInputs
+import CFSG.Certificates.Kernel.Spor.DecSLProved
 
 public section
 
@@ -48,10 +49,10 @@ theorem cert_dec : decodeCert (natsSL LocAutT.chars) = CLit := by
   kernelRfl
 
 theorem liftData_eq : liftData = LLit := by
-  rw [liftData, LiftsT.eq, natsOf_ofList ON2121.digits, lift_dec]
+  rw [liftData, LiftsT.eq, DecSL.natsOf_ofList_proved ON2121.digits, lift_dec]
 
 theorem localCert_eq : localCert = CLit := by
-  rw [localCert, LocAutT.eq, natsOf_ofList ON2123.digits, cert_dec]
+  rw [localCert, LocAutT.eq, DecSL.natsOf_ofList_proved ON2123.digits, cert_dec]
 
 @[expose] noncomputable def bw (o i : Nat) : Nat := pg 7 (mask 7) (BW o) i
 

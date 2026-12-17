@@ -73,8 +73,8 @@ theorem validEntries_mulE {N M : List Entry} (hN : ValidEntries τ N) (hM : Vali
 
 theorem genPos_lt (_hd : DataChecks τ) (j k : Fin τ.rank) (g : ℕ) :
     genPos τ j k g < τ.rootCertificate.roots.length := by
-  have hj := val_lt_rootCertificate_length (τ := τ) j
-  have hk := val_lt_rootCertificate_length (τ := τ) k
+  have hj := LieType.Steinberg.Adjoint.simple_lt (τ := τ) j
+  have hk := LieType.Steinberg.Adjoint.simple_lt (τ := τ) k
   unfold genPos
   split
   · exact hj

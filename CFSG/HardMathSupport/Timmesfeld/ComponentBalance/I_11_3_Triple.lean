@@ -5,6 +5,10 @@ import CFSG.LocalAnalysis.GLTheoremB.LayerTools
 import CFSG.Quasithin.Background.F918V5GComp
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.LocalAnalysis.GLTheoremB.GammaBasic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -18,38 +22,13 @@ section Joins
 
 variable {Q : Type*} [Group Q]
 
-theorem t113_mem_normalizer_of_commute {J : Subgroup Q} {e : Q}
-    (h : ∀ j ∈ J, e * j = j * e) : e ∈ Subgroup.normalizer (J : Set Q) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro j
-  constructor
-  · intro hj
-    have : e * j * e⁻¹ = j := by rw [h j hj]; group
-    rw [this]; exact hj
-  · intro hj
-    have h1 := h _ hj
-    have h2 : e * j * e⁻¹ = j := by
-      have : e * (e * j * e⁻¹) = e * j := by rw [h1]; group
-      exact mul_left_cancel this
-    rwa [h2] at hj
-
-theorem t113_mem_sup {P R : Subgroup Q} (h : ∀ p ∈ P, ∀ r ∈ R, p * r = r * p) {z : Q}
-    (hz : z ∈ P ⊔ R) : ∃ p ∈ P, ∃ r ∈ R, p * r = z := by
-  have hle : P ≤ Subgroup.normalizer (R : Set Q) := fun p hp =>
-    t113_mem_normalizer_of_commute (fun r hr => h p hp r hr)
-  have := Subgroup.coe_mul_of_left_le_normalizer_right P R hle
-  have hz' : z ∈ (↑(P ⊔ R) : Set Q) := hz
-  rw [this] at hz'
-  obtain ⟨p, hp, r, hr, rfl⟩ := hz'
-  exact ⟨p, hp, r, hr, rfl⟩
-
 theorem t113_sup_elemAbelian {n : ℕ} {P R : Subgroup Q} (hP : IsElemAbelian n P)
     (hR : IsElemAbelian n R) (h : ∀ p ∈ P, ∀ r ∈ R, p * r = r * p) (hi : P ⊓ R = ⊥) :
     IsElemAbelian n (P ⊔ R) ∧ Nat.card ↥(P ⊔ R) = Nat.card P * Nat.card R := by
   have hcomm : ∀ z ∈ P ⊔ R, ∀ w ∈ P ⊔ R, z * w = w * z := by
     intro z hz w hw
-    obtain ⟨p, hp, r, hr, rfl⟩ := t113_mem_sup h hz
-    obtain ⟨p', hp', r', hr', rfl⟩ := t113_mem_sup h hw
+    obtain ⟨p, hp, r, hr, rfl⟩ := mem_sup_of_comm h hz
+    obtain ⟨p', hp', r', hr', rfl⟩ := mem_sup_of_comm h hw
     have e1 : p * p' = p' * p := by
       have := hP.1.is_comm.comm (⟨p, hp⟩ : P) ⟨p', hp'⟩
       exact congrArg Subtype.val this
@@ -65,7 +44,7 @@ theorem t113_sup_elemAbelian {n : ℕ} {P R : Subgroup Q} (hP : IsElemAbelian n 
       _ = p' * r' * (p * r) := by group
   refine ⟨⟨⟨⟨fun a b => Subtype.ext (hcomm a.1 a.2 b.1 b.2)⟩⟩, ?_⟩, ?_⟩
   · intro z hz
-    obtain ⟨p, hp, r, hr, rfl⟩ := t113_mem_sup h hz
+    obtain ⟨p, hp, r, hr, rfl⟩ := mem_sup_of_comm h hz
     have hc : Commute p r := h p hp r hr
     rw [hc.mul_pow, hP.2 p hp, hR.2 r hr, one_mul]
   · let f : P × R → ↥(P ⊔ R) := fun pr =>
@@ -86,7 +65,7 @@ theorem t113_sup_elemAbelian {n : ℕ} {P R : Subgroup Q} (hP : IsElemAbelian n 
         subst this
         rfl
       · rintro ⟨z, hz⟩
-        obtain ⟨p, hp, r, hr, rfl⟩ := t113_mem_sup h hz
+        obtain ⟨p, hp, r, hr, rfl⟩ := mem_sup_of_comm h hz
         exact ⟨(⟨p, hp⟩, ⟨r, hr⟩), rfl⟩
     rw [← Nat.card_prod]
     exact (Nat.card_congr (Equiv.ofBijective f hf)).symm
@@ -98,17 +77,10 @@ theorem t113_zpowers_elem {y : Q} (hy : orderOf y = 3) :
   rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, ← hy, pow_orderOf_eq_one,
     one_zpow]
 
-theorem t113_orderOf_conj (g y : Q) : orderOf (g⁻¹ * y * g) = orderOf y := by
-  have := orderOf_injective (MulAut.conj g⁻¹).toMonoidHom (MulAut.conj g⁻¹).injective y
-  simpa [MulAut.conj_apply] using this
-
 theorem t113_bot_elem : IsElemAbelian 3 (⊥ : Subgroup Q) ∧ Nat.card (⊥ : Subgroup Q) = 1 := by
   refine ⟨⟨inferInstance, fun z hz => ?_⟩, Subgroup.card_bot⟩
   rw [Subgroup.mem_bot] at hz
   simp [hz]
-
-theorem t113_elemAbelian_of_le {n : ℕ} {B E : Subgroup Q} (hB : IsElemAbelian n B) (h : E ≤ B) :
-    IsElemAbelian n E := CFSG.Open.IsElemAbelian.mono hB h
 
 end Joins
 
@@ -250,7 +222,7 @@ theorem B0_comm_K {b : Q} (hb : b ∈ t113B0 B L) : ∀ k ∈ t113K B L, k * b =
 
 theorem B0_mem_A {b : Q} (hb : b ∈ t113B0 B L) : b ∈ t113A B L := by
   refine ⟨?_, hb.1⟩
-  refine t113_mem_normalizer_of_commute fun j hj => ?_
+  refine mem_normalizer_of_commutes fun j hj => ?_
   exact (T.B0_comm_K hb j (T.L_le_K hj)).symm
 
 theorem rho_apply (a : ↥(t113A B L)) (l : ↥L) :
@@ -322,7 +294,7 @@ theorem H_elem : IsElemAbelian 3 (t113H B L) := by
 theorem rho_inner_of_mem_K {k : Q} (hk : k ∈ t113K B L) (hA : k ∈ t113A B L) :
     t113Rho B L ⟨k, hA⟩ ∈ innerAut113 L := by
   obtain ⟨l, hl, c, hc, rfl⟩ :=
-    t113_mem_sup (fun p hp r hr => Subgroup.mem_centralizer_iff.1 hr p hp) (T.K_le hk)
+    mem_sup_of_comm (fun p hp r hr => Subgroup.mem_centralizer_iff.1 hr p hp) (T.K_le hk)
   refine ⟨⟨l, hl⟩, ?_⟩
   ext m
   rw [T.rho_apply]
@@ -388,8 +360,8 @@ theorem sup01_comm_L2 {P0 P1 : Subgroup Q} (h0 : P0 ≤ L) (h1 : P1 ≤ GLBConj 
 theorem mem_join {P0 P1 P2 : Subgroup Q} (h0 : P0 ≤ L) (h1 : P1 ≤ GLBConj x L)
     (h2 : P2 ≤ GLBConj (x ^ 2) L) {z : Q} (hz : z ∈ P0 ⊔ P1 ⊔ P2) :
     ∃ u ∈ P0, ∃ v ∈ P1, ∃ w ∈ P2, u * v * w = z := by
-  obtain ⟨q, hq, w, hw, rfl⟩ := t113_mem_sup (T.sup01_comm2 h0 h1 h2) hz
-  obtain ⟨u, hu, v, hv, rfl⟩ := t113_mem_sup
+  obtain ⟨q, hq, w, hw, rfl⟩ := mem_sup_of_comm (T.sup01_comm2 h0 h1 h2) hz
+  obtain ⟨u, hu, v, hv, rfl⟩ := mem_sup_of_comm
     (fun p hp r hr => T.comm01 p (h0 hp) r (h1 hr)) hq
   exact ⟨u, hu, v, hv, w, hw, rfl⟩
 
@@ -469,8 +441,8 @@ theorem Y_spec {y : Q} (hy : y ∈ L) (ho : orderOf y = 3) :
       (∀ z ∈ t113Y x y, z ∈ t113B0 B L → z = 1) := by
   have m1 := T.conj1_mem hy
   have m2 := T.conj2_mem hy
-  have o1 : orderOf (x⁻¹ * y * x) = 3 := by rw [t113_orderOf_conj, ho]
-  have o2 : orderOf ((x ^ 2)⁻¹ * y * x ^ 2) = 3 := by rw [t113_orderOf_conj, ho]
+  have o1 : orderOf (x⁻¹ * y * x) = 3 := by rw [orderOf_conj_inv, ho]
+  have o2 : orderOf ((x ^ 2)⁻¹ * y * x ^ 2) = 3 := by rw [orderOf_conj_inv, ho]
   have h0 : Subgroup.zpowers y ≤ L := Subgroup.zpowers_le.2 hy
   have h1 : Subgroup.zpowers (x⁻¹ * y * x) ≤ GLBConj x L := Subgroup.zpowers_le.2 m1
   have h2 : Subgroup.zpowers ((x ^ 2)⁻¹ * y * x ^ 2) ≤ GLBConj (x ^ 2) L :=
@@ -488,8 +460,8 @@ theorem Y12_spec {y : Q} (hy : y ∈ L) (ho : orderOf y = 3) :
       (∀ z ∈ t113Y12 x y, z ∈ t113B0 B L → z = 1) := by
   have m1 := T.conj1_mem hy
   have m2 := T.conj2_mem hy
-  have o1 : orderOf (x⁻¹ * y * x) = 3 := by rw [t113_orderOf_conj, ho]
-  have o2 : orderOf ((x ^ 2)⁻¹ * y * x ^ 2) = 3 := by rw [t113_orderOf_conj, ho]
+  have o1 : orderOf (x⁻¹ * y * x) = 3 := by rw [orderOf_conj_inv, ho]
+  have o2 : orderOf ((x ^ 2)⁻¹ * y * x ^ 2) = 3 := by rw [orderOf_conj_inv, ho]
   have h1 : Subgroup.zpowers (x⁻¹ * y * x) ≤ GLBConj x L := Subgroup.zpowers_le.2 m1
   have h2 : Subgroup.zpowers ((x ^ 2)⁻¹ * y * x ^ 2) ≤ GLBConj (x ^ 2) L :=
     Subgroup.zpowers_le.2 m2
@@ -537,7 +509,7 @@ theorem Y12_comm {y f : Q} (hf : f ∈ B) (hfy : f * y = y * f) :
   exact (Subgroup.mem_centralizer_singleton_iff.1 (hle hz)).symm
 
 theorem B0_elem : IsElemAbelian 3 (t113B0 B L) :=
-  t113_elemAbelian_of_le T.elem inf_le_left
+  IsElemAbelian.mono T.elem inf_le_left
 
 theorem rho_zpow (a : ↥(t113A B L)) (n : ℤ) :
     t113Rho B L (a ^ n) = t113Rho B L a ^ n := map_zpow _ _ _
@@ -598,7 +570,7 @@ theorem F_spec {a : Q} (ha : a ∈ t113A B L) (hout : t113Rho B L ⟨a, ha⟩ �
   refine ⟨hel, by rw [hcard, cz], ?_, ?_⟩
   · exact sup_le (Subgroup.zpowers_le.2 ha.2) inf_le_left
   · intro Y hYK hY z hz hzY
-    obtain ⟨p, ⟨n, rfl⟩, r, hr, rfl⟩ := t113_mem_sup hcomm hz
+    obtain ⟨p, ⟨n, rfl⟩, r, hr, rfl⟩ := mem_sup_of_comm hcomm hz
     beta_reduce at hz hzY
     have hzA : a ^ n * r ∈ t113A B L :=
       (t113A B L).mul_mem ((t113A B L).zpow_mem ha n) (T.B0_mem_A hr)

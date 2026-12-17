@@ -83,7 +83,7 @@ theorem map_fixedSubgroupOf_normalizerMonoidHom {L : Subgroup G} {b : G}
     refine ⟨⟨x, hxL⟩, ?_, rfl⟩
     show L.normalizerMonoidHom ⟨b, hb⟩ ⟨x, hxL⟩ = ⟨x, hxL⟩
     apply Subtype.ext
-    rw [Sec4.normalizerMonoidHom_apply_coe]
+    rw [StandardType.GGRootNorm.coe_normalizerMonoidHom]
     show b * x * b⁻¹ = x
     calc b * x * b⁻¹ = x * b * b⁻¹ := by rw [hxC]
       _ = x := by group
@@ -106,7 +106,7 @@ theorem even_card_fixedSubgroupOf_thetaQuot [Finite G] {A L : Subgroup G}
     rw [Sec4.thetaQuotMulAut_mk]
     congr 1
     apply Subtype.ext
-    rw [Sec4.normalizerMonoidHom_apply_coe]
+    rw [StandardType.GGRootNorm.coe_normalizerMonoidHom]
     show b * t * b⁻¹ = t
     calc b * t * b⁻¹ = t * b * b⁻¹ := by rw [htb]
       _ = t := by group
@@ -134,7 +134,7 @@ theorem even_card_fixedSubgroupOf_thetaQuot [Finite G] {A L : Subgroup G}
       have hwθ : w ∈ aschbacherSolvableCore 3 L :=
         (aschbacherSolvableCore 3 L).mul_mem hxk hσa
       have hwG : (w : G) = t ^ k * a * (t ^ k)⁻¹ * a⁻¹ := by
-        rw [hw, Subgroup.coe_mul, Sec4.normalizerMonoidHom_apply_coe, Subgroup.coe_inv, htk]
+        rw [hw, Subgroup.coe_mul, StandardType.GGRootNorm.coe_normalizerMonoidHom, Subgroup.coe_inv, htk]
         group
       have hwA : (w : G) ∈ A := by
         rw [hwG]
@@ -155,7 +155,7 @@ theorem even_card_fixedSubgroupOf_thetaQuot [Finite G] {A L : Subgroup G}
     have hpow : A.normalizerMonoidHom ⟨t, htN⟩ ^ k = 1 := by
       rw [← map_pow]
       ext a
-      rw [MulAut.one_apply, Sec4.normalizerMonoidHom_apply_coe, SubmonoidClass.coe_pow]
+      rw [MulAut.one_apply, StandardType.GGRootNorm.coe_normalizerMonoidHom, SubmonoidClass.coe_pow]
       exact hcomm a a.2
     have := orderOf_dvd_of_pow_eq_one hpow
     rw [ht2] at this

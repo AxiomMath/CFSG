@@ -5,6 +5,7 @@ public import CFSG.CGT.Stroth77.Section33
 public import CFSG.CGT.Stroth77.TorusNormalForm
 public import CFSG.LocalAnalysis.ComponentClassification.GHarrisGL3
 public import CFSG.GF2Type.Aschbacher1976Full.HSBurnside
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -619,12 +620,6 @@ section Kernel
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem mem_conjugate_iff_conj_mem {H : Subgroup G} {g z : G} :
-    z ∈ CFSG.conjugate H g ↔ g * z * g⁻¹ ∈ H := by
-  rw [CFSG.conjugate, Subgroup.mem_map_equiv]
-  simp
-
-omit [Finite G] in
 theorem mem_centralizer_of_odd {D : Subgroup G} (hD : ∀ x ∈ D, ∀ y ∈ D, x * y = y * x)
     (hD2 : IsPGroup 2 D) {y : G} (hyN : y ∈ Subgroup.normalizer (D : Set G))
     (hyV : y ∈ Subgroup.centralizer ((omegaIn 1 D : Subgroup G) : Set G))
@@ -724,10 +719,10 @@ theorem mem_centralizer_of_mem_centralizer_omegaIn (S : Sylow 2 G) {D : Subgroup
       constructor
       · intro hd
         have : g⁻¹ * d * g ∈ CFSG.conjugate D g :=
-          mem_conjugate_iff_conj_mem.mpr (by simpa [mul_assoc] using hd)
+          ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mpr (by simpa [mul_assoc] using hd)
         rwa [hgD] at this
       · intro hd
-        rw [← hgD, mem_conjugate_iff_conj_mem] at hd
+        rw [← hgD, ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hd
         simpa [mul_assoc] using hd
     have hyS : g⁻¹ * y * g ∈ (S : Subgroup G) :=
       hmem y (hS₁ (Subgroup.mem_sup_right (Subgroup.mem_zpowers y)))
@@ -984,7 +979,7 @@ theorem exists_gl32_of_stroth41 {D : Subgroup G} {uv t u : G} {τ : StrothTypeIn
     intro g hg
     refine eq_of_isMulCommutative_of_card_eq π hπ hπ8 htu' hz hA hB hg ?_ ?_
     · intro x hx y hy
-      rw [mem_conjugate_iff_conj_mem] at hx hy
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hx hy
       have h := hD _ hx _ hy
       have h' : g * (x * y) * g⁻¹ = g * (y * x) * g⁻¹ := by
         calc g * (x * y) * g⁻¹ = (g * x * g⁻¹) * (g * y * g⁻¹) := by group

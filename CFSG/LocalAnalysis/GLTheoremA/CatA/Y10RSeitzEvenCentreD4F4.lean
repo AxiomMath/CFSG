@@ -36,7 +36,7 @@ theorem noncentralWitness_of_le_twoLocalPrimeRank {K R : Type} [Group K] [Finite
   obtain ⟨E', hE'card, -, hE'E⟩ :=
     Sylow.exists_subgroup_card_pow_prime_le_le hq (H := ⊥) (L := E) (n := k) (by simp) hdvd bot_le
   exact noncentralWitness_of_center_quotient θ hq hqZ hPne hP2
-    (isElemAbelian_mono hE hE'E) hE'card (hE'E.trans hEH)
+    (MovingAround.l1110_isElemAbelian_of_le hE hE'E) hE'card (hE'E.trans hEH)
 
 
 theorem seitzEvenCentre_D4 {K : Type} [Group K] [Finite K]

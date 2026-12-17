@@ -23,12 +23,6 @@ namespace F9
 
 end F9
 
-theorem conjSub_zpowers (g x : G) :
-    conjSub g (Subgroup.zpowers x) = Subgroup.zpowers (g * x * g⁻¹) := by
-  unfold conjSub
-  rw [MonoidHom.map_zpowers]
-  rfl
-
 section Fin
 
 variable [Finite G]
@@ -54,7 +48,7 @@ theorem V_ne_bot (h : HypF98 T V L V₁ Vp H) : V ≠ ⊥ :=
 theorem V_le_pCoreOf (h : HypF98 T V L V₁ Vp H) : V ≤ pCoreOf 2 H := by
   refine h.le_pCoreOf_iff_le_centralizer.mpr fun v hv => ⟨h.V_le_H hv, ?_⟩
   refine Subgroup.mem_centralizer_iff.mpr fun u hu => ?_
-  exact isElemAbelian_comm h.F911_2
+  exact StandardType.a8nr_comm_of_mem h.F911_2
     (conjClosure_le (fun _ hk _ hz => mem_conjClosure hk (h.Vp_le_V hz)) hu)
     (le_conjClosure V H hv)
 
@@ -119,7 +113,7 @@ theorem three_le_b_and_odd (h : HypF98 T V L V₁ Vp H) :
       Subgroup.commutator_le.mpr fun v hv w hw => hcomm v (hVP hv) w hw
     obtain ⟨hne, hcl, -, -⟩ := commutator_V_Vv_of_even hyp hV hev (γ := γ) hγ.dist_eq hγ.not_le
     rw [← hg0, Vv_smul_γ₀ hyp.normalizes] at hne hcl
-    have hcard : Nat.card (conjSub (g : G) V₁) = 2 := (card_conjSub _ _).trans h.card_V₁
+    have hcard : Nat.card (conjSub (g : G) V₁) = 2 := (Loc442Q.card_conjSub_eq _ _).trans h.card_V₁
     have hclaim : conjSub (g : G) V₁ ≤ V := by
       have hWpV : conjSub (g : G) Vp ≤ conjSub (g : G) V := conjSub_mono _ h.Vp_le_V
       rcases eq_bot_or_eq_of_card_eq_two hcard hVW with hbot | heq
@@ -169,7 +163,7 @@ theorem three_le_b_and_odd (h : HypF98 T V L V₁ Vp H) :
               _ = x * z := by rw [hx]; group
           have hcomm2 : conjSub (g : G) ⁅V, Subgroup.zpowers x⁆ =
               ⁅conjSub (g : G) V, Subgroup.zpowers x'⁆ := by
-            rw [← conjSub_commutator, conjSub_zpowers, hxx']
+            rw [← conjSub_commutator, F112Crit.conjSub_zpowers, hxx']
           have hxne : ⁅V, Subgroup.zpowers x⁆ ≠ ⊥ := by
             intro hb
             apply hx'ne
@@ -350,7 +344,7 @@ theorem F913_5b (h : HypF98 T V L V₁ Vp H) (s : F8Setup T V L H γ γ' g) :
       simpa using h1
     have hV₁x : V₁ ≤ conjSub x₁ V := by
       have := conjSub_mono x₁ h.V₁_le_V
-      rwa [F7.conjSub_eq_of_mem_normalizer (h.H_normalizes_V₁ hx₁)] at this
+      rwa [SzVB.OddAux.conjSub_eq_of_mem_normalizer' (h.H_normalizes_V₁ hx₁)] at this
     have hA : F8.A₁ V₁ (g : G) ≤ conjSub (g' : G) V := by
       rw [hg'e, conjSub_mul]
       exact conjSub_mono _ hV₁x

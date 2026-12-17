@@ -6,7 +6,6 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22Defs
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KTab23d.Shapes
 public import CFSG.RankThree.Classical.SteinbergBJUnitaryTwoBlock
 public import CFSG.CGT.Timmesfeld75.Statements
-public import CFSG.Foundations
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.LBalanceComponentLifts
 public import CFSG.LocalAnalysis.ComponentClassification.LayerMultiplication
@@ -19,6 +18,7 @@ public import CFSG.LocalAnalysis.RankThreeUC.Asc1930
 public import CFSG.Quasithin.Background.A1bGroups
 public import CFSG.RankThree.PartOne.S10.ThetaContract
 public import CFSG.RankThree.PartOne.S12.InputsBase
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -167,16 +167,6 @@ theorem gramForm_conj (h : UnitaryFieldData 2 n K) {G : Matrix (Fin 3) (Fin 3) K
     gramForm h 1 (P *ᵥ x) (P *ᵥ y) = gramForm h G x y := by
   rw [gramForm_mulVec, Matrix.mul_one, hG]
 
-theorem mulVec_conj_inv (P : GL (Fin 3) K) (x : Fin 3 → K) :
-    (P : Matrix (Fin 3) (Fin 3) K) *ᵥ
-      (((P⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *ᵥ x) = x := by
-  rw [Matrix.mulVec_mulVec, ← Units.val_mul, mul_inv_cancel, Units.val_one, Matrix.one_mulVec]
-
-theorem mulVec_inv_conj (P : GL (Fin 3) K) (x : Fin 3 → K) :
-    ((P⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *ᵥ
-      ((P : Matrix (Fin 3) (Fin 3) K) *ᵥ x) = x := by
-  rw [Matrix.mulVec_mulVec, ← Units.val_mul, inv_mul_cancel, Units.val_one, Matrix.one_mulVec]
-
 theorem mulVec_conj_three (P : GL (Fin 3) K) (A : Matrix (Fin 3) (Fin 3) K) (x : Fin 3 → K) :
     (P : Matrix (Fin 3) (Fin 3) K) *ᵥ
       (((P⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *ᵥ
@@ -212,7 +202,7 @@ theorem conj_mem_gramSU_one (h : UnitaryFieldData 2 n K) {G : Matrix (Fin 3) (Fi
     have hy : (Pm * Dm * Pi) *ᵥ y = Pm *ᵥ (Dm *ᵥ (Pi *ᵥ y)) := by
       rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
     rw [hcoe, hx, hy, gramForm_conj h hG, hDiso]
-    rw [← gramForm_conj h hG (Pi *ᵥ x) (Pi *ᵥ y), mulVec_conj_inv P x, mulVec_conj_inv P y]
+    rw [← gramForm_conj h hG (Pi *ᵥ x) (Pi *ᵥ y), mul_inv_mulVec P x, mul_inv_mulVec P y]
   · rw [hcoe, Matrix.det_mul, Matrix.det_mul, hDdet, mul_one]
     have hdet : Pm.det * Pi.det = 1 := by
       have h := congrArg Matrix.det hPPi
@@ -278,7 +268,7 @@ theorem inv_mulVec_eq_of_mulVec_eq (P : GL (Fin 3) K) {x y : Fin 3 → K}
     (h : (P : Matrix (Fin 3) (Fin 3) K) *ᵥ x = y) :
     ((P⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *ᵥ y = x := by
   rw [← h]
-  exact mulVec_inv_conj P x
+  exact inv_mul_mulVec P x
 
 theorem basisGL_inv_mulVec (h : UnitaryFieldData 2 n K) {v e f : Fin 3 → K}
     (hv : stdHermForm h 3 v v ≠ 0) (he : stdHermForm h 3 e e = 0)

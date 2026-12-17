@@ -34,7 +34,7 @@ theorem sec126_fusion_N [Finite G] {t h c : G} {A B V E : Subgroup G} (ht2 : t *
     rw [← hD]
     exact inf_le_left
   have hDB : D = CFSG.conjugate B (h * c) := by
-    rw [hDeq, sec126_conjugate_conjugate]
+    rw [hDeq, GF2Type.CenterFour.cj_conj_conj]
   have hVN : V ≤ normalizer (CFSG.conjugate A (h * c) : Set G) := by
     have h0 := sec126_V_normalizes hV hs2 hsN
     rw [hD, hFA] at h0
@@ -52,7 +52,7 @@ theorem sec126_fusion_N [Finite G] {t h c : G} {A B V E : Subgroup G} (ht2 : t *
     exact hp v hv
   have hEc : CFSG.conjugate E h2 =
       CFSG.conjugate V h2 ⊔ zpowers (h2⁻¹ * t * h2) := by
-    rw [← hEV, sec126_conjugate_sup, sec126_conjugate_zpowers]
+    rw [← hEV, sec5b_conjugate_sup, ComponentClassification.GSThmB.conjugate_zpowers']
   have htE : t ∈ E := by
     rw [← hEV]
     exact Subgroup.mem_sup_right (Subgroup.mem_zpowers t)
@@ -80,11 +80,11 @@ theorem sec126_fusion_N [Finite G] {t h c : G} {A B V E : Subgroup G} (ht2 : t *
         _ = h2 * ((h2⁻¹ * t * h2) * x) * h2⁻¹ := h3
         _ = t * (h2 * x * h2⁻¹) := by group
     calc _ ≤ Nat.card ↥(CFSG.conjugate B h2) := Subgroup.card_le_of_le hle
-      _ = 16 := by rw [sec126_card_conjugate, hB]
+      _ = 16 := by rw [GH74.GLS.Stage1.Thm3.Sec8.conjugate_card, hB]
   have hVeq : V = CFSG.conjugate V h2 :=
     sec126_eq_of_le_sup hV (sec4_isElemAbelian_conjugate hV h2) hcV
-      (by rw [sec126_card_conjugate, hcV]) hs'N hs'2 (by rw [← hEc]; exact hVE2) hCle
-  have hh2N : h2 ∈ normalizer (V : Set G) := sec126_mem_normalizer_of_conjugate_eq hVeq.symm
+      (by rw [GH74.GLS.Stage1.Thm3.Sec8.conjugate_card, hcV]) hs'N hs'2 (by rw [← hEc]; exact hVE2) hCle
+  have hh2N : h2 ∈ normalizer (V : Set G) := CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' hVeq.symm
   have hpA : p ∈ normalizer (A : Set G) := (Subgroup.mem_inf.mp hpP).1
   have htp : p⁻¹ * t * p ∈ A := by
     have := (Subgroup.mem_normalizer_iff.mp (inv_mem hpA) t).mp htA
@@ -105,7 +105,7 @@ theorem sec126_fusion_N [Finite G] {t h c : G} {A B V E : Subgroup G} (ht2 : t *
       _ = ((h * c)⁻¹ * t * (h * c)) * ((h * c)⁻¹ * b * (h * c)) := by group
       _ = s * ((h * c)⁻¹ * b * (h * c)) := by rw [hconj]
   have hDc : Nat.card ↥(V ⊓ centralizer ({s} : Set G)) = 16 := by
-    rw [hD, hDB, sec126_card_conjugate, hB]
+    rw [hD, hDB, GH74.GLS.Stage1.Thm3.Sec8.conjugate_card, hB]
   have hdD' : (h * c)⁻¹ * b * (h * c) ∈ V ⊓ centralizer ({s} : Set G) := by
     rw [hD]
     exact hdD

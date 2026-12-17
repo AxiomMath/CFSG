@@ -19,7 +19,7 @@ theorem lt_iQ : ∀ j, lyData.iQ j < lyData.nreg := by decide +kernel
 theorem facts14986 : lyScalCheck = true := by
   have hk := kLy5
   unfold checkLy5 at hk
-  rw [forceB_eq, powN_eq _ _ _ _ (by norm_num), runK_eq] at hk
+  rw [CFSG.KC.J3Rec.forceB_eq, powN_eq _ _ _ _ (by norm_num), runK_eq] at hk
   have hPA : HL.P LyBS.A := vldL LyBS.vA
   have hPB : HL.P LyBS.B := vldL LyBS.vB
   obtain ⟨eB4, pB4⟩ := HL.pow_U 4 hPB

@@ -97,7 +97,7 @@ end Linear
 
 theorem three_le_pRank_of_psl_model_cover {n m : ℕ} (hn : 3 ≤ n) (hm : 3 ≤ m) {X : Type}
     [Group X] [Finite X] (h : LieModel (X ⧸ center X) .PSL n 2 m) : 3 ≤ CFSG.pRank 2 X := by
-  obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := statedClassicalModel_of_lieModel_ne_zero (by omega) h
+  obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := LieModel.statedClassicalModel_of_ne_zero (by omega) h
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Fintype K := Fintype.ofFinite K
   have : CharP K 2 := charP_of_card_eq_prime_pow (by rw [← Nat.card_eq_fintype_card, hK])

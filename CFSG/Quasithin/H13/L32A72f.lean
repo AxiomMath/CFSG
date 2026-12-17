@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.H13.L32A72e
 public import CFSG.Quasithin.H13.L32A72d
 public import CFSG.Quasithin.H13.L32ASecMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_4
 
 public section
 
@@ -40,7 +44,7 @@ theorem exists_st (hu0 : u0 T V = fsuV1 T V) (h65 : H6.VolI_H_6_5) (h71 : Lemma1
   obtain ⟨hcard, hsq, -⟩ := h1281.card_sq
   have : IsMulCommutative ↥V := (C.hMod G T L V C.hyp.hyp C.hyp.fsu).1.1
   obtain ⟨e⟩ : Nonempty (↥V ≃* Multiplicative (Fin 3 → ZMod 2)) :=
-    Vol2.Ch10.SecA.nonempty_mulEquiv_pi_of_sq_eq_one
+    nonempty_mulEquiv_vec
       (fun x => Subtype.ext (by simpa using hsq x x.2)) hcard
   have hρs := repV_surjective hLV e (autOn_eq_top_of_hyp1281One h1281)
   obtain ⟨z, hzV1, hz1, hgen⟩ := exists_gen_of_card_two hV1
@@ -99,13 +103,13 @@ theorem exists_st (hu0 : u0 T V = fsuV1 T V) (h65 : H6.VolI_H_6_5) (h71 : Lemma1
   have hUp : IsPGroup 2 ↥(fsuU T V) := fun u => ⟨1, Subtype.ext (by
     simpa using F7.isElemAbelian_pow_eq_one hUe u.2)⟩
   have hUV : fsuU T V ≤ Subgroup.normalizer (V : Set G) :=
-    le_normalizer_of_conj_mem' fun u hu v hv => by
-      rw [F7.isElemAbelian_comm hUe hu (v_le_fsuU hv), mul_inv_cancel_right]
+    le_normalizer_of_conj fun u hu v hv => by
+      rw [StandardType.a8nr_comm_of_mem hUe hu (L1447.V_le_U hv), mul_inv_cancel_right]
       exact hv
   have hne : V ≠ fsuU T V := by
     obtain ⟨u, hu, huV⟩ := C.exists_mem_fsuU hu0
     exact fun h => huV (h ▸ hu)
-  obtain ⟨m, hmU, hmV, hmB⟩ := exists_mem_fix_mod v_le_fsuU hne hBp hUp hBU hBV hUV
+  obtain ⟨m, hmU, hmV, hmB⟩ := exists_mem_fix_mod L1447.V_le_U hne hBp hUp hBU hBV hUV
   have hmT : ∀ l : ↥L, θ l ∈ H6.borel → (l : G) * m * (l : G)⁻¹ * m⁻¹ ∈ V := fun l hl =>
     hmB l (Subgroup.mem_map.mpr ⟨l, hl, rfl⟩)
   obtain ⟨x, hxL1, hx3, hx1, hxV⟩ := C.exists_x3
@@ -148,7 +152,7 @@ theorem exists_st (hu0 : u0 T V = fsuV1 T V) (h65 : H6.VolI_H_6_5) (h71 : Lemma1
       rw [Subgroup.closure_le]
       rintro _ (⟨l, hl, rfl⟩ | hyV)
       · exact (Subgroup.mem_normalizer_iff.mp (hLlU l hl) m).mp hmU
-      · exact v_le_fsuU hyV
+      · exact L1447.V_le_U hyV
     have hUW := C.fsuU_le_of_mem hu0 (D := Subgroup.closure
         ({y | ∃ l : ↥L, θ l ∈ H6.Ll ∧ (l : G) * m * (l : G)⁻¹ = y} ∪ (V : Set G)))
       (fun v hv => Subgroup.subset_closure (Or.inr hv)) hmU hmV
@@ -160,12 +164,12 @@ theorem exists_st (hu0 : u0 T V = fsuV1 T V) (h65 : H6.VolI_H_6_5) (h71 : Lemma1
     ⟨_, rfl⟩
   have hCxS : Cx ≤ sL T L V := hCx ▸ inf_le_right
   have hCxV : Cx ≤ Subgroup.normalizer (V : Set G) := hCxS.trans C.sL_le_normalizer
-  have hVS : V ≤ sL T L V := v_le_fsuU.trans (le_conjClosure _ _)
+  have hVS : V ≤ sL T L V := L1447.V_le_U.trans (le_conjClosure _ _)
   have hVc : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := fun a ha b hb =>
-    F7.isElemAbelian_comm hUe (v_le_fsuU ha) (v_le_fsuU hb)
+    StandardType.a8nr_comm_of_mem hUe (L1447.V_le_U ha) (L1447.V_le_U hb)
   have hV2 : ∀ a ∈ V, a * a = 1 := fun a ha => by
     rw [← pow_two]
-    exact F7.isElemAbelian_pow_eq_one hUe (v_le_fsuU ha)
+    exact F7.isElemAbelian_pow_eq_one hUe (L1447.V_le_U ha)
   have hC : ∀ s, s ∈ Cx ⊔ V ↔ s ∈ sL T L V ∧ x * s * x⁻¹ * s⁻¹ ∈ V := by
     intro s
     constructor
@@ -209,7 +213,7 @@ theorem exists_st (hu0 : u0 T V = fsuV1 T V) (h65 : H6.VolI_H_6_5) (h71 : Lemma1
   rw [← hCx] at h712
   have hcard1 := Subgroup.relIndex_mul_card Cx (sL T L V)
   rw [inf_eq_left.mpr hCxS, h712] at hcard1
-  have hcard2 := L32NSet14.card_sup_mul_card_inf hCxV
+  have hcard2 := TJ1.card_sup_mul_card_inf hCxV
   rw [hcV, hV8] at hcard2
   have hr1 := Subgroup.relIndex_mul_card V (sL T L V)
   rw [inf_eq_left.mpr hVS, hV8] at hr1

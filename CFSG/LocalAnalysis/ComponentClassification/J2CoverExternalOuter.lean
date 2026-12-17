@@ -26,18 +26,6 @@ theorem exists_conj_beta_of_outer {α : MulAut P} (h2 : orderOf α = 2) (hα : �
     rConj_apply, betaAut_apply, Models.bOut_eq_permU, hrc]
   group
 
-theorem fixSub_conj {G : Type*} [Group G] (α γ : MulAut G) :
-    fixSub (α * γ * α⁻¹) = (fixSub γ).map α.toMonoidHom := by
-  ext g
-  rw [Subgroup.mem_map_equiv, mem_fixSub, mem_fixSub]
-  simp only [MulAut.mul_apply, MulAut.inv_def]
-  constructor
-  · intro h
-    apply α.injective
-    rw [MulEquiv.apply_symm_apply, h]
-  · intro h
-    rw [h, MulEquiv.apply_symm_apply]
-
 theorem conj_beta_apply_conj (g q : P) (hq : betaAut q = q) :
     (MulAut.conj g * betaAut * (MulAut.conj g)⁻¹) (g * q * g⁻¹) = g * q * g⁻¹ := by
   simp only [MulAut.mul_apply, ← map_inv, MulAut.conj_apply]

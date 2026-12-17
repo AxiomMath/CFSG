@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofQ81P2L33C2FUInner
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 

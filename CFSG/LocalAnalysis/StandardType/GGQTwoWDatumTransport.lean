@@ -13,7 +13,7 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 @[expose] def GGQ2WDatum.corootSpan (D : GGQ2WDatum 3) : Submodule (ZMod 3) D.V :=
   Submodule.span (ZMod 3) (Set.range D.coroot)
 
-private theorem ggQ2wdt_sub_mem (D : GGQ2WDatum 3) (g : D.V ≃ₗ[ZMod 3] D.V) (hg : g ∈ D.weyl)
+public theorem ggQ2wdt_sub_mem (D : GGQ2WDatum 3) (g : D.V ≃ₗ[ZMod 3] D.V) (hg : g ∈ D.weyl)
     (v : D.V) : g v - v ∈ D.corootSpan := by
   refine Subgroup.closure_induction
     (p := fun g _ => ∀ v : D.V, g v - v ∈ D.corootSpan) ?_ ?_ ?_ ?_ hg v
@@ -38,7 +38,7 @@ private theorem ggQ2wdt_sub_mem (D : GGQ2WDatum 3) (g : D.V ≃ₗ[ZMod 3] D.V) 
     rw [heq]
     exact Submodule.neg_mem _ h
 
-private theorem ggQ2wdt_conj_coroot_mem (D : GGQ2WDatum 3) (S : D.V ≃ₗ[ZMod 3] D.V)
+public theorem ggQ2wdt_conj_coroot_mem (D : GGQ2WDatum 3) (S : D.V ≃ₗ[ZMod 3] D.V)
     (hS : ∀ j : D.Λ, S * D.simpleRefl j * S⁻¹ ∈ D.weyl) (j : D.Λ) :
     S (D.coroot j) ∈ D.corootSpan := by
   let v0 : D.V := (2 : ZMod 3) • D.coroot j
@@ -59,14 +59,14 @@ private theorem ggQ2wdt_conj_coroot_mem (D : GGQ2WDatum 3) (S : D.V ≃ₗ[ZMod 
   rw [heq]
   simpa only [neg_sub] using Submodule.neg_mem _ hmem
 
-private theorem ggQ2wdt_map_le (D : GGQ2WDatum 3) (S : D.V ≃ₗ[ZMod 3] D.V)
+public theorem ggQ2wdt_map_le (D : GGQ2WDatum 3) (S : D.V ≃ₗ[ZMod 3] D.V)
     (hS : ∀ j : D.Λ, S * D.simpleRefl j * S⁻¹ ∈ D.weyl) :
     D.corootSpan.map (S : D.V →ₗ[ZMod 3] D.V) ≤ D.corootSpan := by
   rw [Submodule.map_le_iff_le_comap, GGQ2WDatum.corootSpan, Submodule.span_le]
   rintro _ ⟨j, rfl⟩
   exact ggQ2wdt_conj_coroot_mem D S hS j
 
-private theorem ggQ2wdt_map_eq (D : GGQ2WDatum 3) (S : D.V ≃ₗ[ZMod 3] D.V)
+public theorem ggQ2wdt_map_eq (D : GGQ2WDatum 3) (S : D.V ≃ₗ[ZMod 3] D.V)
     (hS : S ∈ Subgroup.normalizer (D.weyl : Set (D.V ≃ₗ[ZMod 3] D.V))) :
     D.corootSpan.map (S : D.V →ₗ[ZMod 3] D.V) = D.corootSpan := by
   have hconj : ∀ j : D.Λ, S * D.simpleRefl j * S⁻¹ ∈ D.weyl := fun j =>

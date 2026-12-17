@@ -71,7 +71,7 @@ theorem sigmaOf_eq_of_hElt {β : StabU K} {σ : K ≃+* K}
   rw [map_mul, map_mul, map_inv, h μ, ha 1, ha ((μ : K) * 1), hElt_mul_zElt] at h1
   have h2 := zElt_injective h1
   simp only [mul_one, map_one, Units.coe_map, RingHom.toMonoidHom_eq_coe, _root_.MonoidHom.coe_ofClass,
-    RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, map_one] at h2
+    RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, map_one] at h2
   have hμ : (μ : K) = x := rfl
   rw [hμ] at h2
   have h3 : (a : K) * (sigmaOf β) x = (a : K) * σ x := by rw [← h2, mul_comm]

@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44EndX
 import CFSG.RankThree.PartTwo.Sec4.Census.Item44EndXExt
 import CFSG.LocalAnalysis.UniquenessCase.UC6K318Step
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -122,7 +123,7 @@ theorem alt_of_commData [Finite X] [Group.IsPerfect X] {K : Subgroup X} [K.Norma
     apply hne1
     intro x
     have : Group.IsSolvable (Equiv.Perm (T ⧸ center T)) := Equiv.Perm.isSolvable h4.le
-    have h1 := map_eq_one_of_isPerfect ((MulAut.toPerm _).comp (quotConj T)) x
+    have h1 := HardMathSupport.Curtis.UnitaryLevi.perfect_hom_eq_one ((MulAut.toPerm _).comp (quotConj T)) x
     ext u
     exact congrArg (fun π : Equiv.Perm _ => π u) h1
   ·

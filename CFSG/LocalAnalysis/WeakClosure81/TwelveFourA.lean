@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.TwelveCartanRel
 public import CFSG.LocalAnalysis.WeakClosure81.TwelveCartan
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -23,7 +24,7 @@ theorem pCoreOf_normalizer_le_sylow (S : Sylow 2 G) :
     intro x hx
     obtain ⟨y, _, rfl⟩ := Subgroup.mem_map.mp hx
     exact y.2
-  exact le_sylow_of_le_normalizer hP hN
+  exact b12_TwelveSubgroup_le_sylow_of_le_normalizer hP hN
 
 private theorem b12_TwelveFourA_card_ne_one (A : Subgroup G) {m : ℕ} (hA : Nat.card A = 2 ^ m) :
     Nat.card {x : ↥A // x ≠ 1} = 2 ^ m - 1 := by
@@ -86,25 +87,6 @@ theorem exists_cartan_conj_inf_eq_bot {n m : ℕ}
   generalize y * y = w at h3
   omega
 
-omit [Finite G] in
-private theorem b12_TwelveFourA_mul_injective {A C : Subgroup G} (hdisj : A ⊓ C = ⊥)
-    {a a' c c' : G} (ha : a ∈ A) (ha' : a' ∈ A) (hc : c ∈ C) (hc' : c' ∈ C)
-    (h : a * c = a' * c') : a = a' ∧ c = c' := by
-  have h2 : a'⁻¹ * a = c' * c⁻¹ := by
-    calc a'⁻¹ * a = a'⁻¹ * (a * c) * c⁻¹ := by group
-      _ = a'⁻¹ * (a' * c') * c⁻¹ := by rw [h]
-      _ = c' * c⁻¹ := by group
-  have h3 : a'⁻¹ * a ∈ A ⊓ C :=
-    ⟨A.mul_mem (A.inv_mem ha') ha, h2 ▸ C.mul_mem hc' (C.inv_mem hc)⟩
-  rw [hdisj] at h3
-  have h4 : a'⁻¹ * a = 1 := h3
-  have h5 : a = a' := by
-    calc a = a' * (a'⁻¹ * a) := by group
-      _ = a' := by rw [h4, mul_one]
-  refine ⟨h5, ?_⟩
-  rw [h5] at h
-  exact mul_left_cancel h
-
 private theorem b12_TwelveFourA_exists_mul {S A C : Subgroup G} (hAS : A ≤ S) (hCS : C ≤ S)
     (hdisj : A ⊓ C = ⊥) (hcard : Nat.card A * Nat.card C = Nat.card S) :
     ∀ s ∈ S, ∃ a ∈ A, ∃ c ∈ C, s = a * c := by
@@ -112,7 +94,7 @@ private theorem b12_TwelveFourA_exists_mul {S A C : Subgroup G} (hAS : A ≤ S) 
   have hinj : Function.Injective P := by
     rintro ⟨a, c⟩ ⟨a', c'⟩ h
     have h1 : (a : G) * c = a' * c' := congrArg Subtype.val h
-    obtain ⟨e1, e2⟩ := b12_TwelveFourA_mul_injective hdisj a.2 a'.2 c.2 c'.2 h1
+    obtain ⟨e1, e2⟩ := eq_of_mul_eq_of_inf_eq_bot hdisj a.2 a'.2 c.2 c'.2 h1
     rw [Subtype.ext e1, Subtype.ext e2]
   have hbij : Function.Bijective P :=
     hinj.bijective_of_nat_card_le (by rw [Nat.card_prod, hcard])
@@ -129,7 +111,7 @@ private theorem b12_TwelveFourA_card_eq_mul {A C U : Subgroup G} (hAU : A ≤ U)
   have hinj : Function.Injective P := by
     rintro ⟨a, d⟩ ⟨a', d'⟩ h
     have h1 : (a : G) * d = a' * d' := congrArg Subtype.val h
-    obtain ⟨e1, e2⟩ := b12_TwelveFourA_mul_injective hdisj a.2 a'.2 d.2.2 d'.2.2 h1
+    obtain ⟨e1, e2⟩ := eq_of_mul_eq_of_inf_eq_bot hdisj a.2 a'.2 d.2.2 d'.2.2 h1
     rw [Subtype.ext e1, Subtype.ext e2]
   have hsurj : Function.Surjective P := by
     rintro ⟨u, hu⟩

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotNeighbourParam
+import CFSG.Mathlib.Logic.Equiv.Defs
+import CFSG.Shared.Mathlib.Logic.Equiv.Basic
 
 public section
 
@@ -183,7 +185,7 @@ theorem nonempty_fieldNeighbourParam_rootTorus_of_nonempty [Finite G]
     Nonempty (FieldNeighbourParam e t ι σ (modelToG e (rootTorus (K := K) hab'))
       (({a', b'} : Finset (Fin n))ᶜ)) := by
   obtain ⟨P⟩ := hP
-  obtain ⟨ρ, rfl, rfl⟩ := exists_perm_apply_eq_apply_eq hab hab'
+  obtain ⟨ρ, rfl, rfl⟩ := exists_perm_pair hab hab'
   obtain ⟨g, hgd, hgP⟩ := exists_monomial (K := K) ρ
   have h := P.conj htC hσι hgd (hgP _)
   have hX : (modelToG e (rootTorus (K := K) hab)).map

@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListF4
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3Tits
 public import CFSG.LieType.BorelTits.Ree
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Residual
 
 public section
 
@@ -54,7 +57,7 @@ theorem no_block_of_lattice
     have hL : Group.IsSolvable ↥L :=
       Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hLP)
         (Subgroup.inclusion_injective _)
-    exact not_isSolvable_alt5 (Group.isSolvable_of_surjective hα)
+    exact not_isSolvable_alternatingGroup_five (Group.isSolvable_of_surjective hα)
   obtain ⟨j, -, hd⟩ := hres.2.2.2.2.1 Pm hUPm hPm hns
   have hLd : L ≤ dInf (P j) := hd ▸ le_dInf_of_perfect hperf hLP
   obtain ⟨M, _, _, g, -, hk, h60⟩ := hLevi j
@@ -74,12 +77,6 @@ theorem q_mod_five (a : ℕ) :
   rcases neg_one_pow_eq_or (ZMod 5) a with h | h <;> rw [h]
   · left; simp
   · right; decide
-
-theorem q_mod_three (a : ℕ) : ((2 ^ (2 * a + 1) : ℕ) : ZMod 3) = 2 := by
-  push_cast
-  rw [pow_succ, pow_mul]
-  have : (2 : ZMod 3) ^ 2 = 1 := by decide
-  rw [this, one_pow, one_mul]
 
 theorem not_sixty_dvd_sl2 (a : ℕ) :
     ¬ 60 ∣ 2 ^ (2 * a + 1) * ((2 ^ (2 * a + 1)) ^ 2 - 1) := by
@@ -224,7 +221,7 @@ theorem kc3ForS_f4
           φ.symm.toMonoidHom) =
         (perfectCore ((F4.reeParabolic k a {f4Index j}).subgroupOf (F4.reeGamma k a))).map
           φ.symm.toMonoidHom := by
-      rw [dInf_map_equiv, dInf_eq_perfectCore]
+      rw [dInf_map_equiv, Kc3G2.dInf_eq_perfectCore']
     let e : ↥(dInf (((F4.reeParabolic k a {f4Index j}).subgroupOf (F4.reeGamma k a)).map
         φ.symm.toMonoidHom)) ≃*
           ↥(perfectCore ((F4.reeParabolic k a {f4Index j}).subgroupOf (F4.reeGamma k a))) :=

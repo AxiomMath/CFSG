@@ -240,12 +240,12 @@ theorem ggN2_le_normalizer_of_orbit {X I E : Subgroup G} (hI : CFSG.Open.IsCompo
       intro _
       have hA0 : A 0 = ⊥ := by simp [A]
       rw [hA0, ← Subgroup.zpowers_one_eq_bot]
-      exact CFSG.Open.isElemAbelian_zpowers (one_pow 5)
+      exact Quasithin.isElemAbelian_zpowers_of_pow_eq_one (one_pow 5)
     | succ m ih =>
       intro hm
       rw [hAsucc]
       refine CFSG.Open.IsElemAbelian.sup_of_commute
-        (CFSG.Open.isElemAbelian_zpowers (hck5 m)) (ih (by omega)) ?_
+        (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (hck5 m)) (ih (by omega)) ?_
       intro a ha b' hb'
       have ha' : a ∈ Ik m := (Subgroup.zpowers_le.mpr (hckIk m)) ha
       exact Subgroup.mem_centralizer_iff.mp (hAcent m m le_rfl (by omega) hb') a ha'
@@ -496,7 +496,7 @@ theorem ggN2_false_of_sStar_psl216 {B D J M L : Subgroup G} {x : G}
   have hSN : L ⊓ Subgroup.centralizer (M : Set G) ≤
       Subgroup.normalizer (Subgroup.centralizer (L : Set G) : Set G) :=
     inf_le_left.trans (Subgroup.le_normalizer.trans
-      (CFSG.GorensteinWalter.normalizer_le_normalizer_centralizer_subgroup L))
+      (normalizer_le_centralizer_normalizer L))
   have hICL : I ≤ Subgroup.centralizer (L : Set G) :=
     CFSG.LocalAnalysis.UniquenessCase.UCK.perfect_le_of_le_sup_of_isSolvable hIperf hsolv hSN
       hIsup'
@@ -557,15 +557,6 @@ section LiteralM
 
 open CFSG.ClassicalInvolution.WeakCT
 
-private theorem ggN2_exists_mul_ne_mul_SL_two (F : Type) [Field F] :
-    ∃ a b : Matrix.SpecialLinearGroup (Fin 2) F, a * b ≠ b * a := by
-  refine ⟨⟨!![1, 1; 0, 1], by simp [Matrix.det_fin_two_of]⟩,
-    ⟨!![1, 0; 1, 1], by simp [Matrix.det_fin_two_of]⟩, fun h => ?_⟩
-  have h00 : ((!![1, 1; 0, 1] * !![1, 0; 1, 1] : Matrix (Fin 2) (Fin 2) F)) 0 0 =
-      ((!![1, 0; 1, 1] * !![1, 1; 0, 1] : Matrix (Fin 2) (Fin 2) F)) 0 0 :=
-    congrArg (fun g : Matrix.SpecialLinearGroup (Fin 2) F => (g : Matrix (Fin 2) (Fin 2) F) 0 0) h
-  simp [Matrix.mul_apply, Fin.sum_univ_two] at h00
-
 omit [Finite G] in
 theorem ggN2_literalM_chart (ψ : Matrix.SpecialLinearGroup (Fin 6) (GaloisField 2 2) →* G)
     (hψ : ψ.ker ≤ Subgroup.center _) {J : Subgroup G}
@@ -599,7 +590,7 @@ theorem ggN2_literalM_chart (ψ : Matrix.SpecialLinearGroup (Fin 6) (GaloisField
         (blockSL (GaloisField 2 2) 6 3 0 (by norm_num)).range.map ψ := fun A =>
     ⟨blockSL (GaloisField 2 2) 6 3 0 (by norm_num) (blockSL (GaloisField 2 2) 3 2 0
       (by norm_num) A), ⟨_, rfl⟩, by rw [hcomp2]⟩
-  obtain ⟨a, b, hab⟩ := ggN2_exists_mul_ne_mul_SL_two (GaloisField 2 2)
+  obtain ⟨a, b, hab⟩ := sl2_noncomm (GaloisField 2 2)
   refine ⟨hMJ, ⟨_, hmem2 a, _, hmem2 b, fun h => hab (hinj2 ?_)⟩, ?_⟩
   · simpa only [MonoidHom.comp_apply, map_mul] using h
   have hinj4 : Function.Injective (ψ.comp (blockSL (GaloisField 2 2) 6 4 0 (by norm_num))) :=

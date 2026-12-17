@@ -3,15 +3,13 @@ module
 
 public import CFSG.Sporadic.SmallOddCore.GroupFacts
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.CU43Model
+import Certificates.Kernel.CU43Aut.ModelFacts
 
 @[expose] public section
 
 namespace CFSG.EvenSporadicStandard.M24Std.CU43
 
 open Subgroup CFSG.Monster.B.Co2 CFSG.LieType.Multipliers.U43 CFSG.Sporadic.SmallOddCore
-
-theorem card_P : Nat.card P = 3265920 := by
-  rw [← Nat.card_congr psiEquiv.toEquiv, card_X₀]
 
 def InvCoset (k : ℕ) : Set (Equiv.Perm (Fin 820)) :=
   {β | ∃ g ∈ P, β = g * tP k ∧ β * β = 1}
@@ -40,7 +38,7 @@ theorem repCoset_lt {j : ℕ} (hj : j < 9) : repCoset[j]! < 8 := by
   interval_cases j <;> decide
 
 theorem rP_mem_InvCoset {j : ℕ} (hj : j < 9) : rP j ∈ InvCoset repCoset[j]! := by
-  have h := checks.2.2.2.2.2
+  have h := CertificateChecks.KernelCU43Aut.facts26010.2.2.2.2.2
   simp only [repCheck, List.all_eq_true, List.mem_range, Bool.and_eq_true] at h
   obtain ⟨h1, h2⟩ := h j hj
   have hk := repCoset_lt hj
@@ -116,11 +114,6 @@ theorem conjClass_one_subset : conjClass P (1 : Equiv.Perm (Fin 820)) ⊆ InvCos
   rintro _ ⟨c, hc, rfl⟩
   exact ⟨c * 1 * c⁻¹, by simp, by simp [tP_zero], by simp⟩
 
-theorem dP_pow_four : dP ^ 4 = 1 := by
-  have h := checks.2.2.1
-  simp only [relCheck, Bool.and_eq_true] at h
-  exact (eqA_iff (rep_powA rep_dP 4) rep_idA).1 h.1.1
-
 theorem tP_two_not_mem : tP 2 ∉ P := by
   have := tP_mul_inv_not_mem (k := 2) (k' := 0) (by norm_num) (by norm_num) (by norm_num)
   rwa [tP_zero, inv_one, mul_one] at this
@@ -148,7 +141,7 @@ theorem no_involution_odd {k : ℕ} (hk : k = 1 ∨ k = 3) {g : Equiv.Perm (Fin 
   · have h6 : tP 3 * tP 3 = tP 2 := by
       have : dP ^ 3 * dP ^ 3 = dP ^ 2 := by
         calc dP ^ 3 * dP ^ 3 = dP ^ 4 * dP ^ 2 := by group
-          _ = dP ^ 2 := by rw [dP_pow_four, one_mul]
+          _ = dP ^ 2 := by rw [CertificateChecks.KernelCU43Aut.d_pow4, one_mul]
       simpa [tP] using this
     rwa [h6] at hsq
 

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.S1421Defs
 public import CFSG.Quasithin.Vol2.Ch1Sec3E9Quot
 public import CFSG.Quasithin.EmptyFaithful.S151S4D
 public import CFSG.Quasithin.Background.F6Basic
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -46,7 +47,7 @@ variable [Finite G]
 
 theorem Setting.oTwoUpper_eq (c : Setting T M H K) : oTwoUpper H = K := by
   have h := S151S4.twoResidual_sup_eq_self c.norm c.sylow.2.1 (perfect_of_mem_cComp c.comp)
-  rw [← c.sup, F6.twoResidual_eq_oTwoUpper] at h
+  rw [← c.sup, H13.twoResidual_eq_oTwoUpper_bridge] at h
   exact h
 
 theorem Setting.sylow_inf (c : Setting T M H K) : IsSylowTwoOf (T ⊓ K) K :=
@@ -57,7 +58,7 @@ theorem Setting.pCore_le_normalizer (c : Setting T M H K) :
   P134.pCoreOf_le_normalizer_of_mem_cComp c.comp
 
 theorem Setting.pCore_le (c : Setting T M H K) : pCoreOf 2 H ≤ T :=
-  pCoreOf_two_le_of_isSylowTwoOf c.sylow
+  F53Push.pCoreOf_le_of_sylow c.sylow
 
 end Fin
 

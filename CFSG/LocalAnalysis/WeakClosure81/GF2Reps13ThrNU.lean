@@ -12,18 +12,6 @@ open CFSG.LocalAnalysis.UniquenessCase.PartTwo CFSG.Quasithin CFSG.Open Subgroup
 
 variable {W : Type} [CommGroup W]
 
-theorem s13_map_conj_eq_of_normalizes {O P : Subgroup (MulAut W)}
-    (h : ∀ y ∈ O, ∀ x ∈ P, y * x * y⁻¹ ∈ P) {n : MulAut W} (hn : n ∈ O) :
-    P.map (MulAut.conj n).toMonoidHom = P := by
-  apply le_antisymm
-  · rintro _ ⟨x, hx, rfl⟩
-    exact h n hn x hx
-  · intro x hx
-    refine ⟨n⁻¹ * x * n, ?_, ?_⟩
-    · simpa using h n⁻¹ (O.inv_mem hn) x hx
-    · change n * (n⁻¹ * x * n) * n⁻¹ = x
-      group
-
 theorem s13_commSub_invariant_of_normalizes {N L : Subgroup (MulAut W)}
     (h : ∀ n ∈ N, L.map (MulAut.conj n).toMonoidHom = L) :
     ∀ n ∈ N, ∀ w ∈ commSub ⊤ L, n w ∈ commSub ⊤ L := by

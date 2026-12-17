@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Milestones.ASVolI.C135.P1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -121,7 +123,7 @@ theorem burnsideC135_dualSplit_of_coords (hα : IsModO2Surj L α) {Q : Subgroup 
     rw [hβeq l q _ rfl j, moduleAct_true_eq]
   have hnorm : ∀ i, L ≤ Subgroup.normalizer (burnsideC135_Wc β i : Set G) := by
     intro i
-    refine burnsideC135_le_normalizer_of_conj fun l hl w hw => ?_
+    refine le_normalizer_of_conj fun l hl w hw => ?_
     obtain ⟨hwQ, hw0⟩ := burnsideC135_mem_Wc.mp hw
     refine burnsideC135_mem_Wc.mpr ⟨(Subgroup.mem_normalizer_iff.mp (hLQ hl) _).mp hwQ, ?_⟩
     have := congrFun (hconj ⟨l, hl⟩ ⟨w, hwQ⟩) i

@@ -60,12 +60,12 @@ theorem v1_inner_of_congEps {t : StatedLieTag} {p f : ℕ} {v w : G} {Iv Iw Ivw 
     exact ⟨q, hq, rfl⟩
   have hX : StatedClassicalModel (↥Ivw ⧸ center ↥Ivw) t 3 p f := by
     rcases C.tag with rfl | rfl
-    · exact stated_of_lieModel_PSL C.model_vw
-    · exact stated_of_lieModel_PSU C.model_vw
+    · exact BProg.B2.T4.T4OutCore.stated_PSL C.model_vw
+    · exact BProg.B2.T4.T4OutCore.stated_PSU C.model_vw
   have hXw : StatedClassicalModel (↥Iw ⧸ center ↥Iw) t 3 p f := by
     rcases C.tag with rfl | rfl
-    · exact stated_of_lieModel_PSL C.model_w
-    · exact stated_of_lieModel_PSU C.model_w
+    · exact BProg.B2.T4.T4OutCore.stated_PSL C.model_w
+    · exact BProg.B2.T4.T4OutCore.stated_PSU C.model_w
   obtain ⟨n, hWr, hs1, hs2⟩ := l3eps_wreathed C.tag hp2 h5 hcong hX hR2 hRmax
   have huniq := l3eps_unique_central_involution C.tag hp2 hX hR2 hRmax
   set Rb : Subgroup (↥Ivw ⧸ center ↥Ivw) := (Q : Subgroup ↥Ivw).map π with hRb

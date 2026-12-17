@@ -19,14 +19,11 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.G11Stmts
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.ComplementTransfer
@@ -34,6 +31,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.propos
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import Certificates.Certificate43
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 
@@ -74,9 +73,9 @@ theorem rank_toLin'_sub_id_eq_one {K : Type} [Field K] [Finite K] [CharP K 2]
     (fun v => by
       rw [polarBilin_apply_apply, polar_self, CharTwo.two_nsmul])
     (Matrix.toLin' (X : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K))
-    (fun v => by rw [Matrix.toLin'_apply]; exact hXiso v)
-    (fun v => by simp only [Matrix.toLin'_apply]; exact hXX v)
-    (fun v => by simp only [Matrix.toLin'_apply]; exact hns v)
+    (fun v => by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]; exact hXiso v)
+    (fun v => by simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply]; exact hXX v)
+    (fun v => by simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply]; exact hns v)
   obtain ⟨v, hv⟩ := hXne
   set g : (Fin 2 ⊕ Fin 2 → K) →ₗ[K] (Fin 2 ⊕ Fin 2 → K) :=
     Matrix.toLin' (X : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) with hg
@@ -86,7 +85,7 @@ theorem rank_toLin'_sub_id_eq_one {K : Type} [Field K] [Finite K] [CharP K 2]
     apply hv
     have hmem : (g - LinearMap.id : (Fin 2 ⊕ Fin 2 → K) →ₗ[K] (Fin 2 ⊕ Fin 2 → K)) v ∈
         LinearMap.range (g - LinearMap.id) := LinearMap.mem_range_self _ v
-    rw [h, Submodule.mem_bot, LinearMap.sub_apply, hg, Matrix.toLin'_apply, LinearMap.id_apply,
+    rw [h, Submodule.mem_bot, LinearMap.sub_apply, hg, Matrix.toLin'_apply', Matrix.mulVecLin_apply, LinearMap.id_apply,
       sub_eq_zero] at hmem
     exact hmem
   omega
@@ -114,11 +113,11 @@ theorem exists_conj_notMem_of_reflection {K : Type} [Field K] [Finite K] [CharP 
     exact Nat.not_even_one h
   have hXX1 : (X : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) *
       (X : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) = 1 := by
-    apply Matrix.toLin'.injective
+    apply Matrix.mulVecLin_injective
     apply LinearMap.ext
     intro w
-    rw [Matrix.toLin'_mul, Matrix.toLin'_one]
-    simp only [LinearMap.comp_apply, Matrix.toLin'_apply, LinearMap.id_apply]
+    rw [Matrix.mulVecLin_mul, Matrix.mulVecLin_one]
+    simp only [LinearMap.comp_apply, Matrix.mulVecLin_apply, LinearMap.id_apply]
     exact hXX w
   have hXinv : X⁻¹ = X := inv_eq_of_mul_eq_one_right (Units.ext hXX1)
   have hΨiso : Ψ K X ∈ DeterminantIsometries K := Ψ_mem_determinantIsometries hXiso

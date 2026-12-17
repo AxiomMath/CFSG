@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer1.Th2Struct
 public import CFSG.GH74.GLS.C3.Layer1.St1Thm7
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -10,11 +11,6 @@ namespace CFSG.GH74.GLS.Th2
 open Subgroup CFSG.ABGLocalTools CFSG.GH74.GLS
 
 variable {G : Type} [Group G]
-
-theorem isElementaryAbelian_zpowers_of_orderOf_two {z : G} (hz : orderOf z = 2) :
-    CFSG.IsElementaryAbelian 2 ↥(zpowers z) := by
-  have : z ^ 2 = 1 := by rw [pow_two]; exact mul_self_eq_one_of_orderOf_eq_two hz
-  exact CFSG.IsElementaryAbelian.zpowers_of_pow_eq_one this
 
 theorem pRank_zpowers_of_orderOf_two [Finite G] {z : G} (hz : orderOf z = 2) :
     pRank 2 ↥(zpowers z) = 1 := by

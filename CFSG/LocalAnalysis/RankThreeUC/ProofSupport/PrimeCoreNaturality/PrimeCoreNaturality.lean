@@ -2,6 +2,7 @@ module
 
 
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CoreConjugacy
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 

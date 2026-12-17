@@ -45,7 +45,7 @@ theorem hallPResidual_ne_top_of_quot {r : ℕ} [Fact r.Prime] {N X D : Subgroup 
     intro y hy
     obtain ⟨n, rfl⟩ := QuotientGroup.mk'_surjective (D.subgroupOf N) y
     have hnX : (n : G) ∈ Subgroup.normalizer (X : Set G) := by
-      apply JT.mem_normalizer_of_conj_mem
+      apply CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem
       intro x hx
       have h1 := (Subgroup.mem_normalizer_iff.mp hy _).mp ((hmem ⟨x, hXN hx⟩).mpr hx)
       rw [← hq, ← map_inv, ← map_mul, ← map_mul, hmem] at h1
@@ -179,14 +179,14 @@ theorem false_of_normalizer_eq_sup (hperf : commutator G = ⊤) {X U : Subgroup 
   have hDN : Subgroup.normalizer (X : Set G) ≤ Subgroup.normalizer (D : Set G) := by
     rw [hN]
     refine sup_le (fun g hg => ?_) (Subgroup.zpowers_le.mpr ?_)
-    · apply JT.mem_normalizer_of_conj_mem
+    · apply CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem
       intro h hh
       have hhX := hDX hh
       have h1 := (hmemD ⟨h, hhX⟩).mp hh
       have h2 := (hmemD (⟨g, hg⟩ * ⟨h, hhX⟩ * (⟨g, hg⟩ : X)⁻¹)).mpr (by
         rw [map_mul, map_mul, h1, mul_one, map_inv, mul_inv_cancel])
       exact h2
-    · apply JT.mem_normalizer_of_conj_mem
+    · apply CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem
       intro h hh
       have hhX := hDX hh
       exact (hmemD (c ⟨h, hhX⟩)).mpr ((hνc _).trans ((hmemD ⟨h, hhX⟩).mp hh))

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.SmithB42D4Coord
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -94,11 +95,6 @@ end Roots
 section Conj
 
 variable {G : Type*} [Group G]
-
-theorem conj_mul3 (g x y z : G) :
-    g * (x * y * z) * g⁻¹ = (g * x * g⁻¹) * (g * y * g⁻¹) * (g * z * g⁻¹) := by group
-
-theorem conj_mul2 (g x y : G) : g * (x * y) * g⁻¹ = (g * x * g⁻¹) * (g * y * g⁻¹) := by group
 
 end Conj
 

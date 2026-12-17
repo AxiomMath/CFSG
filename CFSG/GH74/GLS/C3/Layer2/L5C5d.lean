@@ -20,6 +20,7 @@ public import Certificates.Certificate5051
 public import Certificates.Certificate5065
 public import Certificates.Certificate5066
 public import Certificates.Certificate5067
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -55,13 +56,10 @@ theorem mem_invL {i : Nat} : i ∈ invL ↔ i < 128 ∧ mt0.getD (i * 128 + i) 0
 
 @[expose] def gH (k : Nat) : ↥Sh0 := dec0 (gI.getD k 0)
 
-theorem genChk_true : genChk = true :=
-  Certificates.certificate5067.1
-
 theorem gH_sq
     (k : Nat) : gH k * gH k = 1 := by
   by_cases hk : k < 3
-  · have h := genChk_true
+  · have h := CertificateChecks.Batch5067.genChk_true_0
     simp only [genChk, Bool.and_eq_true, List.all_eq_true, List.mem_range,
       decide_eq_true_eq] at h
     have h1 := h.1.1 k hk
@@ -73,17 +71,14 @@ theorem gH_sq
     rw [this, dec0_zero, mul_one]
 
 theorem zc_ne : zc ≠ 0 := by
-  have h := genChk_true
+  have h := CertificateChecks.Batch5067.genChk_true_0
   simp only [genChk, Bool.and_eq_true, decide_eq_true_eq] at h
   exact h.1.2
 
 theorem zc_lt : zc < 128 := by
-  have h := genChk_true
+  have h := CertificateChecks.Batch5067.genChk_true_0
   simp only [genChk, Bool.and_eq_true, decide_eq_true_eq] at h
   exact h.2
-
-theorem classifyChk_true : classifyChk = true :=
-  Certificates.certificate5067.2.1
 
 theorem dec0_eq_evH
     {j : Nat} (hj : j < 128) : dec0 j = evH gH (Wd.getD j []) := by
@@ -131,21 +126,10 @@ theorem exists_imgs
     have : ([x0, x1, x2] : List Nat).getD (k + 3) 0 = 0 := getD_of_ge (by simp)
     rw [this, dec0_zero, show gH (k + 3) = 1 from gH_ge (by omega), map_one]
 
-theorem lt_three {x0 x1 x2 : Nat} (h0 : x0 < 128) (h1 : x1 < 128) (h2 : x2 < 128) (k : Nat) :
-    ([x0, x1, x2] : List Nat).getD k 0 < 128 := by
-  match k with
-  | 0 => exact h0
-  | 1 => exact h1
-  | 2 => exact h2
-  | k + 3 => rw [getD_of_ge (by simp)]; norm_num
-
-theorem gamGenChk_true : gamGenChk = true :=
-  Certificates.certificate5067.2.2
-
 theorem gam_gen
     (m : Fin 4) {k : Nat} (hk : k < 3) :
     gam m (gH k) = dec0 ((xsData.getD m.val []).getD k 0) := by
-  have h := gamGenChk_true
+  have h := CertificateChecks.Batch5067.gamGenChk_true_2
   simp only [gamGenChk, List.all_eq_true, List.mem_range, decide_eq_true_eq] at h
   unfold gH
   rw [gam_dec0 m (gI_lt k), h m.val m.2 k hk]
@@ -240,7 +224,7 @@ theorem classify_sound
     ∃ (m : Fin 4) (h₀ : ↥Sh0), (∀ h, h₀ * γ h * h₀⁻¹ = gam m h) ∧
       h₀ * γ h₀ * u = dec0 (ssData.getD m.val 0) := by
   obtain ⟨x0, x1, x2, hx0, hx1, hx2, hxg⟩ := exists_imgs γ
-  have hxlt := lt_three hx0 hx1 hx2
+  have hxlt := getD3_lt hx0 hx1 hx2
   obtain ⟨hz, hrel, hmvB⟩ := x_facts γ hmv _ hxlt hxg
   have hinv : ∀ {y : Nat}, y < 128 → ∀ {k : Nat}, dec0 y = γ (gH k) → y ∈ invL := by
     intro y hy k hk
@@ -248,7 +232,7 @@ theorem classify_sound
     refine ⟨hy, dec0_inj (mt0_lt hy hy) (by norm_num) ?_⟩
     rw [dec0_mul hy hy, hk, ← map_mul, gH_sq, map_one, dec0_zero]
   obtain ⟨ui, hui, rfl⟩ := dec0_surj u
-  have hc := classifyChk_true
+  have hc := CertificateChecks.Batch5067.classifyChk_true_1
   simp only [classifyChk, List.all_eq_true] at hc
   have hc' := hc x0 (hinv hx0 (hxg 0)) x1 (hinv hx1 (hxg 1)) x2 (hinv hx2 (hxg 2))
   rw [Bool.or_eq_true, Bool.or_eq_true, Bool.or_eq_true] at hc'

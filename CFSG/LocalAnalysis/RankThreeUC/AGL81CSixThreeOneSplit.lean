@@ -567,9 +567,9 @@ private theorem isElemAbelian_and_card_sup_zpowers {G : Type*} [Group G] {a b : 
     obtain ⟨n, rfl⟩ := hy
     exact (Commute.zpow_zpow ((commute_iff_eq _ _).mpr hab) m n).eq
   have hEa : CFSG.Open.IsElemAbelian p (Subgroup.zpowers a) :=
-    CFSG.Open.isElemAbelian_zpowers hap
+    Quasithin.isElemAbelian_zpowers_of_pow_eq_one hap
   have hEb : CFSG.Open.IsElemAbelian p (Subgroup.zpowers b) :=
-    CFSG.Open.isElemAbelian_zpowers hbp
+    Quasithin.isElemAbelian_zpowers_of_pow_eq_one hbp
   have hnorm : Subgroup.zpowers b ≤ Subgroup.normalizer (Subgroup.zpowers a : Set G) := by
     refine le_trans ?_ (Subgroup.centralizer_le_normalizer (Subgroup.zpowers a : Set G))
     intro x hx

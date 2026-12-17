@@ -44,7 +44,7 @@ theorem exists_mem_comm_not_le_pCoreOf [Finite G] {T X H' V : Subgroup G}
     intro t ht n hn
     have hmem : n ∈ V ⊔ O := hn
     obtain ⟨v, hv, o, ho, rfl⟩ :=
-      (Ch1Sec3.mem_sup_iff_of_le_normalizer (Q := V) (P := O) (by
+      (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (Q := V) (P := O) (by
         intro x hx
         exact hTV (hOT hx))).1 hmem
     have hv' : t * v * t⁻¹ ∈ V := by
@@ -70,7 +70,7 @@ theorem exists_mem_comm_not_le_pCoreOf [Finite G] {T X H' V : Subgroup G}
   have hX₁N'' : ∀ x ∈ X₁, ∀ n ∈ N, x * n * x⁻¹ ∈ N := by
     intro x hx n hn
     obtain ⟨v, hv, o, ho, rfl⟩ :=
-      (Ch1Sec3.mem_sup_iff_of_le_normalizer (Q := V) (P := O) (by
+      (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (Q := V) (P := O) (by
         intro y hy
         exact hTV (hOT hy))).1 hn
     have hxo : x * o * x⁻¹ ∈ O := by
@@ -84,7 +84,7 @@ theorem exists_mem_comm_not_le_pCoreOf [Finite G] {T X H' V : Subgroup G}
     have hOT2 : T ≤ Subgroup.normalizer (oTwoUpper H' : Set G) :=
       hTH'le.trans (le_normalizer_oTwoUpper H')
     obtain ⟨q, hq, t, ht, rfl⟩ :=
-      (Ch1Sec3.mem_sup_iff_of_le_normalizer (Q := oTwoUpper H') (P := T) hOT2).1
+      (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (Q := oTwoUpper H') (P := T) hOT2).1
         (by rw [← hdecomp]; exact hh)
     have hqX₁ : q ∈ X₁ := le_sup_left (a := oTwoUpper H') (b := O) |> fun h' => h' hq
     have htn : t * n * t⁻¹ ∈ N := hTN t ht n hn
@@ -103,7 +103,7 @@ theorem exists_mem_comm_not_le_pCoreOf [Finite G] {T X H' V : Subgroup G}
       simpa [mul_assoc] using this
   have hNH' : N ≤ H' := sup_le (hVT.trans hTH'le) (hOT.trans hTH'le)
   have hNpc : N ≤ pCoreOf 2 H' :=
-    CFSG.Quasithin.RonanD33.le_pCoreOf_of_le_normalizer hNH' hH'N hN2
+    C1.le_pCoreOf_of_normalized hNH' hH'N hN2
   exact hVH' (hVN.trans hNpc)
 
 end CFSG.Quasithin.H13.L827X

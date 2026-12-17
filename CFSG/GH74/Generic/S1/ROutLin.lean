@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.Generic.S1.RAutLin
 public import CFSG.GH74.Generic.S1.ROutAbs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.InverseTranspose
 
 public section
 
@@ -82,13 +84,6 @@ theorem quadHom_eq_one_iff [Finite F] (u : Fˣ) : quadHom F u = 1 ↔ IsSquare (
   rw [← Units.val_eq_one, h1]
   exact @quadraticChar_one_iff_isSquare F _ (Fintype.ofFinite F) (Classical.decEq F) (u : F) u.ne_zero
 
-theorem det_inverseTranspose (A : GL (Fin 4) F) :
-    Matrix.GeneralLinearGroup.det (Matrix.GeneralLinearGroup.inverseTranspose A) =
-      (Matrix.GeneralLinearGroup.det A)⁻¹ := by
-  apply Units.ext
-  rw [Matrix.GeneralLinearGroup.val_det_apply, Matrix.GeneralLinearGroup.coe_inverseTranspose,
-    Matrix.det_transpose, ← Matrix.GeneralLinearGroup.val_det_apply, map_inv]
-
 theorem linChi_compat [Finite F] (ε : ℤˣ) :
     ((1 : GL (Fin 4) F →* ℤˣ).prod ((quadHom F).comp Matrix.GeneralLinearGroup.det)).comp
         (linAct F ε).toMonoidHom =
@@ -98,7 +93,7 @@ theorem linChi_compat [Finite F] (ε : ℤˣ) :
   · ext A : 1
     simp [linAct_one]
   · ext A : 1
-    simp [linAct_neg, det_inverseTranspose, Int.units_inv_eq_self]
+    simp [linAct_neg, ka_outc_det_inverseTranspose, Int.units_inv_eq_self]
 
 
 noncomputable def linChi (F : Type) [Field F] [Finite F] : LinG F →* ℤˣ × ℤˣ :=
@@ -159,7 +154,7 @@ theorem outBound_lin [Finite F] (hF : Nat.card F % 4 = 3) {C : Type} [Group C] [
     (hC : Gen4 C) (K : Subgroup C) [K.Normal] (e : ↥K ≃* SL(4, F))
     (hcent : centralizer (K : Set C) ≤ K) (T : Subgroup C) (hT : IsPGroup 2 T) :
     (K.subgroupOf T).index ≤ 2 := by
-  have hF2 : ringChar F ≠ 2 := ringChar_ne_two_of_mod_four hF
+  have hF2 : ringChar F ≠ 2 := ringChar_ne_two_of_card_mod hF
   obtain ⟨a, b, hab⟩ := (odd_field_two_dimensional_quaternion_matrices hF2).1
   let q : Q8 →* SL(2, F) := quatHom hab
   have hq : Function.Injective q := quatHom_injective hF2 hab

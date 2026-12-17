@@ -4,6 +4,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.CU43CoverBase
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.CU43Count
+import Certificates.Kernel.CU43Aut.SylGlue
 
 public section
 
@@ -12,29 +13,6 @@ namespace CFSG.EvenSporadicStandard.M24Std.CU43
 open Subgroup CFSG.Monster.B.Co2 CFSG.LieType.Multipliers.U43 CFSG.Sporadic.SmallOddCore
 
 section Cover
-
-theorem ncard_InvCoset {k N : ℕ} (hkN : (k, N) ∈ cosetCount) :
-    (InvCoset k).ncard = N := by
-  have h := card_sq_coset hkN
-  let e : {g : P // (g : Equiv.Perm (Fin 820)) * tP k * ((g : Equiv.Perm (Fin 820)) * tP k) = 1} ≃
-      ↥(InvCoset k) :=
-    { toFun := fun x => ⟨(x.1 : Equiv.Perm (Fin 820)) * tP k, x.1.1, x.1.2, rfl, x.2⟩
-      invFun := fun y => ⟨⟨y.1 * (tP k)⁻¹, by
-        obtain ⟨g, hg, hy, -⟩ := y.2
-        rw [hy]
-        simpa using hg⟩, by
-        obtain ⟨g, hg, hy, hy2⟩ := y.2
-        have : y.1 * (tP k)⁻¹ * tP k = y.1 := by group
-        rw [this]
-        exact hy2⟩
-      left_inv := fun x => by
-        apply Subtype.ext
-        apply Subtype.ext
-        simp
-      right_inv := fun y => by
-        apply Subtype.ext
-        simp }
-  rw [← h, Nat.card_congr e, Nat.card_coe_set_eq]
 
 theorem card_inf_centralizer_rP {j : ℕ} (hj : j < 9) :
     Nat.card ↥(P ⊓ centralizer ({rP j} : Set (Equiv.Perm (Fin 820)))) = repCent[j]! := by
@@ -69,7 +47,7 @@ theorem cover_coset_zero
   have hrep : repCoset[2]! = 0 := by decide
   have hsub : conjClass P (rP 2) ⊆ InvCoset 0 := by
     simpa [hrep] using conjClass_subset_InvCoset (j := 2) (by norm_num)
-  have hn : (InvCoset 0).ncard = 2836 := ncard_InvCoset (k := 0) (N := 2836) (by simp [cosetCount])
+  have hn : (InvCoset 0).ncard = 2836 := CertificateChecks.KernelCU43Aut.SylG.ncard_InvCoset' (k := 0) (N := 2836) (by simp [cosetCount])
   have h2 : (conjClass P (rP 2)).ncard = 2835 :=
     ncard_class (c := 1152) (by norm_num) (by decide) (by norm_num)
   exact subset_union_of_ncard (finite_InvCoset 0) conjClass_one_subset hsub
@@ -82,7 +60,7 @@ theorem cover_coset_single
     (hβ : β ∈ InvCoset k) : β ∈ conjClass P (rP j) := by
   have hsub : conjClass P (rP j) ⊆ InvCoset k := by
     simpa [hjk] using conjClass_subset_InvCoset hj
-  have hn := ncard_InvCoset hkN
+  have hn := CertificateChecks.KernelCU43Aut.SylG.ncard_InvCoset' hkN
   have h2 := ncard_class hj hc hNc
   exact subset_of_ncard (finite_InvCoset k) hsub (by rw [hn, h2]) hβ
 
@@ -96,7 +74,7 @@ theorem cover_coset_pair
     simpa [hjk₁] using conjClass_subset_InvCoset hj₁
   have hsub₂ : conjClass P (rP j₂) ⊆ InvCoset k := by
     simpa [hjk₂] using conjClass_subset_InvCoset hj₂
-  have hn := ncard_InvCoset hkN
+  have hn := CertificateChecks.KernelCU43Aut.SylG.ncard_InvCoset' hkN
   have h₁ := ncard_class hj₁ hc₁ hN₁
   have h₂ := ncard_class hj₂ hc₂ hN₂
   exact subset_union_of_ncard (finite_InvCoset k) hsub₁ hsub₂

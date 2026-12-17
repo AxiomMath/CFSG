@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S1414Group
 public import CFSG.Quasithin.Background.B2FactorizationResidual
 public import CFSG.Quasithin.EmptyFaithful.T1515B
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,40 +14,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Assembly.LowTwoRank CFSG.LieType.BorelT
 open scoped Pointwise commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem normalizer_le_normalizer_oPrimeResidualOf1516 (p : ℕ) (X : Subgroup G) :
-    Subgroup.normalizer (X : Set G) ≤ Subgroup.normalizer (oPrimeResidualOf p X : Set G) := by
-  have key : ∀ g ∈ Subgroup.normalizer (X : Set G), ∀ y ∈ oPrimeResidualOf p X,
-      g * y * g⁻¹ ∈ oPrimeResidualOf p X := by
-    intro g hg y hy
-    induction hy using Subgroup.closure_induction with
-    | mem x hx =>
-      obtain ⟨hxX, k, hk⟩ := hx
-      refine Subgroup.subset_closure ⟨(Subgroup.mem_normalizer_iff.mp hg x).mp hxX, k, ?_⟩
-      rw [← MulAut.conj_apply, MulEquiv.orderOf_eq]
-      exact hk
-    | one => simp
-    | mul x y _ _ ihx ihy => simpa [mul_assoc] using (oPrimeResidualOf p X).mul_mem ihx ihy
-    | inv x _ ih => simpa [mul_assoc] using (oPrimeResidualOf p X).inv_mem ih
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => key g hg x hx, fun hx => ?_⟩
-  have := key g⁻¹ (Subgroup.inv_mem _ hg) _ hx
-  simpa [mul_assoc] using this
-
-omit [Finite G] in
-private theorem le_oddCoreIn1516 {H K : Subgroup G} (hKH : K ≤ H)
-    (hnorm : H ≤ Subgroup.normalizer (K : Set G)) (hodd : Odd (Nat.card K)) :
-    K ≤ oddCoreIn H := by
-  have hnormal : (K.subgroupOf H).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hKH).mpr hnorm
-  have hodd' : Odd (Nat.card (K.subgroupOf H)) := by
-    rwa [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hKH).toEquiv]
-  have hle : K.subgroupOf H ≤ fusionOddCore H := le_sSup ⟨hnormal, hodd'⟩
-  intro k hk
-  exact ⟨⟨k, hKH hk⟩, hle hk, rfl⟩
 
 theorem central_three_elt_eq_one1516 {Z₁ L : Subgroup G} (hL : L = oPrimeResidualOf 3 (g1_1516 Z₁))
     (hO : oddCoreIn (g1_1516 Z₁) = ⊥) {x : G} (hxL : x ∈ L)
@@ -117,7 +85,7 @@ theorem central_three_elt_eq_one1516 {Z₁ L : Subgroup G} (hL : L = oPrimeResid
     obtain ⟨n, hn⟩ := hNp.exists_card_eq
     rw [hn]
     exact Odd.pow (by decide)
-  have hle : Subgroup.closure P ≤ oddCoreIn G1 := le_oddCoreIn1516 hNG hNnorm hNodd
+  have hle : Subgroup.closure P ≤ oddCoreIn G1 := Out21.le_oddCoreIn' hNG hNnorm hNodd
   rw [hO] at hle
   exact Subgroup.mem_bot.mp (hle (Subgroup.subset_closure hxP))
 
@@ -147,12 +115,12 @@ theorem not_oTwoUpper_normalizer_le_centralizer1516 {T Mc M Z₁ Z₂ V₁ V₂ 
   have hNmz : N ≤ mZ1516 Mc Z₁ := fun x hx =>
     ⟨Subgroup.centralizer_le hS.z1_le_V hx.2, h15.centralizer_le hx.2⟩
   have hMNN : M ≤ Subgroup.normalizer (N : Set G) :=
-    le_normalizer_inf151 Subgroup.le_normalizer
-      (hMN.trans (normalizer_le_normalizer_centralizer _))
+    le_normalizer_inf' Subgroup.le_normalizer
+      (hMN.trans (normalizer_le_centralizer_normalizer _))
   have hXN : X ≤ Subgroup.normalizer (N : Set G) := inf_le_left.trans hMNN
   have hJN : thompsonJ S ≤ N := by
     rw [h17.jS]
-    exact le_inf ((thompsonJ_le_self151 T).trans hTM)
+    exact le_inf ((S152Fin.thompsonJ_le_left T).trans hTM)
       (le_centralizer_of_commutator_eq_bot h19.one_commute)
   have hSyl : IsSylowTwoOf S X := by
     have := h17.sylow
@@ -216,7 +184,7 @@ theorem not_oTwoUpper_normalizer_le_centralizer1516 {T Mc M Z₁ Z₂ V₁ V₂ 
   have hy₁Y : y₁ ∈ oPrimeResidualOf 3 X := Subgroup.subset_closure ⟨hy₁X, a, hy₁ord⟩
   have hy₁L : y₁ ∈ L := by
     rw [hL1]
-    exact oPrimeResidualOf_mono1516 3 (inf_le_right : X ≤ G1) hy₁Y
+    exact S152U.oPrimeResidualOf_mono_aux 3 (inf_le_right : X ≤ G1) hy₁Y
   have hy₁O : y₁ ∈ oTwoUpper (G1 ⊓ Subgroup.normalizer (thompsonJ S : Set G)) :=
     mem_oTwoUpper_of_odd ⟨hy₁X.2, hy₁J⟩ (by rw [hy₁ord]; exact Odd.pow (by decide))
   have hy₁C : y₁ ∈ Subgroup.centralizer (L : Set G) := hle hy₁O

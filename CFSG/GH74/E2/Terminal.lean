@@ -4,6 +4,8 @@ public import CFSG.GH74.E2.TermPumpUp
 public import CFSG.GH74.E2.Leaves
 public import CFSG.GH74.Orders.LieType
 public import CFSG.LocalAnalysis.ComponentInitial.OddLinearTwoAliases
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LocalAnalysis.ComponentInitial.SmallLinearIsomorphisms_4
 
 public section
 
@@ -14,27 +16,6 @@ open Subgroup Blueprint CFSG.GH74.GLS
 section Conj
 
 variable {G : Type} [Group G]
-
-theorem conjugate_eq_of_mem_centralizer {K : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.centralizer (K : Set G)) : conjugate K g = K := by
-  ext x
-  rw [AS16.mem_conjugate_iff']
-  constructor
-  · intro h
-    have hc := Subgroup.mem_centralizer_iff.1 hg _ h
-    have h2 : g * x = g * (g * x * g⁻¹) := by
-      calc g * x = (g * x * g⁻¹) * g := by group
-        _ = g * (g * x * g⁻¹) := hc
-    have h3 : x = g * x * g⁻¹ := mul_left_cancel h2
-    rw [h3]
-    exact h
-  · intro hx
-    have hc := Subgroup.mem_centralizer_iff.1 hg x hx
-    have : g * x * g⁻¹ = x := by
-      calc g * x * g⁻¹ = x * g * g⁻¹ := by rw [← hc]
-        _ = x := by rw [mul_inv_cancel_right]
-    rw [this]
-    exact hx
 
 theorem conjugate_Cen_eq {t g y : G} (h : g⁻¹ * t * g = y) : conjugate (Cen t) g = Cen y := by
   rw [← h]
@@ -70,7 +51,7 @@ theorem isTerminalPair_of_card (hComp : ComponentList) (hP : PumpUpData) {G : Ty
         fun g hg => Subgroup.zpowers_le.2 hty hg
       rcases dihedral_cases ht2 hy2 with ⟨g, hg, hgty⟩ | ⟨z, hz, hz2, hz1, hzt, hzy⟩
       ·
-        have hconjK := conjugate_eq_of_mem_centralizer (hcK g hg)
+        have hconjK := RankThree.GF2n.Parrott.conjugate_eq_self_of_mem_centralizer_derivedJ (hcK g hg)
         have h := AS16.isCompIn_conj hK g
         rw [conjugate_Cen_eq hgty, hconjK] at h
         exact h
@@ -93,11 +74,6 @@ theorem card_of_shapeL27 {K : Type} [Group K] (h : ShapeL27 K) : Nat.card K = 16
     decide
   · rw [CFSG.GH74.card_of_lieModel_PSL (by norm_num) h]
     decide
-
-theorem lieModel_of_shapeL27 {K : Type} [Group K] (h : ShapeL27 K) : LieModel K .PSL 2 7 1 := by
-  rcases h with h | h
-  · exact h
-  · exact CFSG.LocalAnalysis.ComponentInitial.PSL3_two_PSL2_seven_paired_isomorphism K h
 
 theorem card_of_shapeL217 {K : Type} [Group K] (h : ShapeL217 K) : Nat.card K = 2448 := by
   rw [CFSG.GH74.card_of_lieModel_PSL (by norm_num) h]

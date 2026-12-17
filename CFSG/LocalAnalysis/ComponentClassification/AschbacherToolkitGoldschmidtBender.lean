@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitBenderExtensionData
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3Sylow
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Open.FusionDefs_4
 
 public section
 
@@ -18,7 +20,7 @@ theorem mem_sylowCenter_of_sq_eq_one {G : Type*} [Group G] [Finite G] {q k : ℕ
   · rw [ht1]
     exact (sylowCenter _).one_mem
   obtain ⟨hSE, hZ2, hZcard, -⟩ := benderBorel_sylowCenter hB Q
-  have hM := isStronglyEmbedded_of_fusion hSE
+  have hM := ShultStronglyClosedTI.native_strong_embedding_of_order_conditions hSE
   have hZnt : 1 < Nat.card (sylowCenter (Q : Subgroup G)) := by rw [hZcard]; omega
   obtain ⟨⟨z, hzZ⟩, hz1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).mp
     ((Subgroup.one_lt_card_iff_ne_bot _).mp hZnt)
@@ -31,15 +33,6 @@ theorem mem_sylowCenter_of_sq_eq_one {G : Type*} [Group G] [Finite G] {q k : ℕ
   have hgz' : g⁻¹ * z * g = t := hgz
   rw [hgz'] at hmem
   exact hmem
-
-theorem mem_center_of_conj_eq_one {G : Type*} [Group G] {g : G} (h : MulAut.conj g = 1) :
-    g ∈ Subgroup.center G := by
-  rw [Subgroup.mem_center_iff]
-  intro x
-  have hx := congrArg (fun φ : MulAut G => φ x) h
-  change g * x * g⁻¹ = x at hx
-  calc x * g = g * x * g⁻¹ * g := by rw [hx]
-    _ = g * x := by group
 
 theorem card_le_omegaOne_of_bender {G : Type} [Group G] [Finite G] (hG : fusionIsBenderGroup G)
     (Q : Sylow 2 G) (A : Subgroup (MulAut G)) (h1 : ∀ α ∈ A, α * α = 1)

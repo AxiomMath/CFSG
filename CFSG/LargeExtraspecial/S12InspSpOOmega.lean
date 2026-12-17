@@ -4,6 +4,7 @@ public import CFSG.LargeExtraspecial.S12T36Core
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.LargeExtraspecial.S12InspPSLLin
 public import CFSG.Monster.B.Fischer.Fi22Order
+import CFSG.Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
 
 public section
 
@@ -130,7 +131,7 @@ theorem spo_Xbar12_map_eq_omegaGroup {g : G} (hn : 4 ≤ S.width)
   have hZ := S12DW.ncard_eq_zero_eq S.q
   have hNle : {v | S.q v = 1}.ncard ≤ Nat.card S.Qt := Set.ncard_le_card _
   have hN := CFSG.Fischer.Classification.LocalSymp.two_mul_ncard_quadratic S.q
-    (S12DW.polar_eq_zero_imp S.q_nondegenerate) hV
+    (polar_eq_zero_imp S.q_nondegenerate) hV
   obtain ⟨k, hk⟩ : ∃ k, S.width = k + 1 := ⟨S.width - 1, by omega⟩
   rw [hk, Nat.add_sub_cancel] at hX
   rw [hk] at hO hV hN

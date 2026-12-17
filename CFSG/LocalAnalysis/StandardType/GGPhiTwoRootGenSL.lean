@@ -10,6 +10,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.H81Facts
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267BadExcFldModel
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267BadExcHR2
 public import CFSG.LocalAnalysis.GLTheoremA.S10.Lemma106107
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -64,20 +65,6 @@ private theorem exists_twisted_rootSL2_fixed_canonicalRep
   rw [← hm] at hP
   exact ⟨P, hP⟩
 
-private theorem units_map_entrywiseHom_baseChangeGL
-    {τ : Tag} {K : Type} [Field K]
-    [Finite K]
-    {Fr : AlgebraicClosure K →+* AlgebraicClosure K} (hFr : ∀ c, Fr c = c ^ Nat.card K)
-    (y : ModGL τ K) :
-    Units.map (entrywiseHom Fr) (baseChangeGL (algebraMap K (AlgebraicClosure K)) y) =
-      baseChangeGL (algebraMap K (AlgebraicClosure K)) y := by
-  have : Fintype K := Fintype.ofFinite K
-  have hcomp : Fr.comp (algebraMap K (AlgebraicClosure K)) = algebraMap K (AlgebraicClosure K) := by
-    refine RingHom.ext fun c => ?_
-    rw [RingHom.comp_apply, hFr, ← map_pow, Nat.card_eq_fintype_card, FiniteField.pow_card]
-  rw [CFSG.LieType.Chevalley.units_map_entrywiseHom_eq_baseChangeGL,
-    CFSG.LieType.Chevalley.baseChangeGL_baseChangeGL, hcomp]
-
 private theorem map_conj_mul_canonicalRep
     {τ : Tag} {K : Type} [Field K]
     {Fr : AlgebraicClosure K →+* AlgebraicClosure K} {w : WeylGroup τ}
@@ -97,7 +84,7 @@ private theorem range_rootSL2_eq_rootSpan_pair
     {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β) :
     (rootSL2 τ (AlgebraicClosure K) β).range =
       rootSpan τ (AlgebraicClosure K) {β, -β} := by
-  rw [CFSG.RankThree.Chevalley.range_rootSL2_of_isRoot hβ,
+  rw [ComponentClassification.ExcSelector.range_rootSL2_eq hβ,
     CFSG.LieType.HighestRoot.rootSpan_pair_eq]
 
 private noncomputable def phiTwoTheta
@@ -167,7 +154,7 @@ private theorem exists_conj_rootSL2_of_mem_phiTwoComp
     rw [hB]; group
   refine ⟨B, ?_, hxL.symm⟩
   apply (hP B).1
-  have hfix := units_map_entrywiseHom_baseChangeGL (K := K) hFr
+  have hfix := frobenius_baseChangeGL (K := K) hFr
     ((x : adjointGroup τ K) : ModGL τ K)
   have h3 := map_conj_mul_canonicalRep (K := K) (Fr := Fr) (w := w) hg0
     (rootSL2 τ (AlgebraicClosure K) β B)
@@ -351,11 +338,11 @@ private theorem map_conj_canonicalRep_rootReflection
   have h1 : canonicalRep (coxeterSystem τ) (AlgebraicClosure K) (w * rootReflection β * w⁻¹) =
       canonicalRep (coxeterSystem τ) (AlgebraicClosure K) (w * rootReflection β) *
         canonicalRep (coxeterSystem τ) (AlgebraicClosure K) w⁻¹ :=
-    CFSG.RankThree.Chevalley.EvenF4QPlus.canonicalRep_mul_of_charTwo _ _
+    KG87B.canonicalRep_mul_two _ _
   have h2 : canonicalRep (coxeterSystem τ) (AlgebraicClosure K) (w * rootReflection β) =
       canonicalRep (coxeterSystem τ) (AlgebraicClosure K) w *
         canonicalRep (coxeterSystem τ) (AlgebraicClosure K) (rootReflection β) :=
-    CFSG.RankThree.Chevalley.EvenF4QPlus.canonicalRep_mul_of_charTwo _ _
+    KG87B.canonicalRep_mul_two _ _
   have h3 : (canonicalRep (coxeterSystem τ) (AlgebraicClosure K) w)⁻¹ =
       canonicalRep (coxeterSystem τ) (AlgebraicClosure K) w⁻¹ :=
     CFSG.RankThree.Chevalley.EvenF4QPlus.canonicalRep_inv_of_charTwo w
@@ -402,7 +389,7 @@ theorem isQuasisimple_phiTwoComp
     IsQuasisimple (phiTwoComp g0 β) := by
   obtain ⟨e⟩ := nonempty_mulEquiv_phiTwoComp (K := K) (Fr := Fr) hFr hrat hg0C hg0 hβ hwβ
   have hSL2 : CFSG.IsQuasisimple (SL2 K) :=
-    CFSG.LieType.HighestRoot.isQuasisimple_SL2_of_four_le hK4
+    LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.weightThree_isQuasisimple_sl2 hK4
   exact CFSG.IsQuasisimple.of_mulEquiv e hSL2
 
 theorem dvd_card_phiTwoComp
@@ -419,7 +406,7 @@ theorem dvd_card_phiTwoComp
     {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β) (hwβ : w • β = -β) :
     p ∣ Nat.card (phiTwoComp g0 β) := by
   obtain ⟨e⟩ := nonempty_mulEquiv_phiTwoComp (K := K) (Fr := Fr) hFr hrat hg0C hg0 hβ hwβ
-  rw [Nat.card_congr e.toEquiv, CFSG.CGT.PushingUpLit.BHS6.card_SL2_eq]
+  rw [Nat.card_congr e.toEquiv, card_specialLinearGroup_two]
   have h1 : Nat.card K + 1 ∣ Nat.card K ^ 2 - 1 := by
     have hsq : Nat.card K ^ 2 - 1 = (Nat.card K + 1) * (Nat.card K - 1) := by
       simpa using (Nat.sq_sub_sq (Nat.card K) 1)
@@ -448,7 +435,7 @@ theorem exists_phiTwoWeyl
   have hF : Units.map (entrywiseHom Fr) g = g :=
     map_conj_canonicalRep_rootReflection (K := K) (β := β) hcent hg0
   have hnv2 : nv * nv = 1 := by
-    rw [hnv, ← CFSG.RankThree.Chevalley.EvenF4QPlus.canonicalRep_mul_of_charTwo,
+    rw [hnv, ← KG87B.canonicalRep_mul_two,
       rootReflection_mul_self hβ, canonicalRep_one]
   have hg2 : g ^ 2 = 1 := by
     rw [hg, pow_two]

@@ -7,6 +7,7 @@ public import CFSG.RankThree.PartOne.KC.OrthogonalNoninnerPlaneModel
 public import CFSG.RankThree.PartOne.KC.SymplecticSubfieldFixed
 public import CFSG.RankThree.PartOne.S11c.Sec66ClassCommon
 public import CFSG.RankThree.PartOne.S11d.OutLinear
+import CFSG.Shared.RankThree.PartOne.S11d.OutLinear
 
 public section
 
@@ -30,38 +31,6 @@ open CFSG.HardMathSupport.Dickson.Sec6.I923
 open Up34Chev2
 
 namespace Up34Chev2
-
-theorem psp_field_descent {r : ℕ} (hr : 2 ≤ r) {K : Type} [Field K] [Finite K] {p f : ℕ}
-    (hp : p.Prime) (hf : 1 ≤ f) (hK : Nat.card K = p ^ f)
-    {ψ : MulAut (StatedProj (StatedSp r K))} (hψ3 : ψ ^ 3 = 1) (hninn : ¬ IsInnerAut ψ) :
-    ∃ (γ : MulAut (StatedProj (StatedSp r K))) (σ : K ≃+* K), orderOf σ = 3 ∧
-      ψ = γ * fieldAut r K σ * γ⁻¹ := by
-  obtain ⟨-, -, -, -, -, -, -, hidx, hrel, hdesc⟩ :=
-    CFSG.RankThree.Classical.SteinbergBY.symplectic_prime_semilinear_field_descent hp hf hr hK
-  have hidx' : (spSemilinearAutGroup r K).index ≤ 2 := Nat.le_of_dvd (by norm_num) hidx
-  have hE : ψ ∈ spSemilinearAutGroup r K :=
-    OutStructure.mem_of_pow_mem_of_index_le_two _ hidx' (by decide : Odd 3)
-      (by rw [hψ3]; exact Subgroup.one_mem _)
-  have hD : ψ ∉ spLinearAutGroup r K := by
-    intro hD
-    have hrel2 : (inner (StatedProj (StatedSp r K))).relIndex (spLinearAutGroup r K) ∣ 2 :=
-      hrel.trans (Nat.gcd_dvd_left _ _)
-    have := inner_normal (StatedProj (StatedSp r K))
-    have hmem : ψ ∈ inner (StatedProj (StatedSp r K)) := by
-      rcases (Nat.dvd_prime Nat.prime_two).1 hrel2 with hk | hk
-      · exact KCOrthogonalNoninner.mem_of_pow_eq_one_of_relIndex_eq_two_pow
-          (H := inner (StatedProj (StatedSp r K))) (k := 0) (by rw [hk]; rfl) Nat.prime_three
-          (by norm_num) hD hψ3
-      · exact KCOrthogonalNoninner.mem_of_pow_eq_one_of_relIndex_eq_two_pow
-          (H := inner (StatedProj (StatedSp r K))) (k := 1) (by rw [hk]; rfl) Nat.prime_three
-          (by norm_num) hD hψ3
-    exact hninn hmem
-  have hψord : orderOf ψ = 3 := by
-    refine orderOf_eq_prime hψ3 ?_
-    intro h1
-    exact hninn (h1 ▸ ⟨1, by simp⟩)
-  obtain ⟨h3f, σ, hσ, -, h, hhD, hψh⟩ := hdesc 3 Nat.prime_three ψ hE hD hψord
-  exact ⟨h, σ, hσ, hψh⟩
 
 section Field
 
@@ -173,7 +142,7 @@ theorem up34C2Out_B : Up34Chev2Out FamB := by
     have hψ3 : MulAut.congr e0 α ^ 3 = 1 := by rw [← map_pow, ((up34Pumpup_iff α).1 hp).1, map_one]
     have hninn : ¬ IsInnerAut (MulAut.congr e0 α) := fun h =>
       hα ((congr_mem_inner_iff_of_equiv e0 α).mp h)
-    obtain ⟨γ, σ, hσ, hψγ⟩ := psp_field_descent hr2 Nat.prime_two hadm.2.1 hK hψ3 hninn
+    obtain ⟨γ, σ, hσ, hψγ⟩ := OutSpOrth.psp_field_descent hr2 Nat.prime_two hadm.2.1 hK hψ3 hninn
     have h1 : NoL34Layer (MulAut.congr e0 α) := by
       rw [hψγ]
       exact noL34Layer_conj γ (noL34Layer_fieldAut_psp hr2 hσ hadm.2.1 hK)

@@ -11,31 +11,6 @@ open CFSG.Open CFSG.Quasithin
 
 variable {V : Type} [CommGroup V]
 
-theorem mem_stabSub_commV {X : Subgroup (MulAut V)} {g : MulAut V}
-    (hg : g ∈ Subgroup.normalizer (X : Set (MulAut V))) : g ∈ stabSub (commV X) :=
-  CFSG.Quasithin.FixVLat.mem_stabSub_commV_of_mem_normalizer hg
-
-theorem mem_stabSub_of {U : Subgroup V} {g : MulAut V} (h1 : ∀ u ∈ U, g u ∈ U)
-    (h2 : ∀ u ∈ U, g⁻¹ u ∈ U) : g ∈ stabSub U :=
-  CFSG.Quasithin.mem_stabSub_of_invariant h1 h2
-
-theorem apply_mem_of_stabSub {U : Subgroup V} {g : MulAut V} (hg : g ∈ stabSub U) {u : V}
-    (hu : u ∈ U) : g u ∈ U := (hg u).2 hu
-
-theorem inv_apply_mem_of_stabSub {U : Subgroup V} {g : MulAut V} (hg : g ∈ stabSub U) {u : V}
-    (hu : u ∈ U) : g⁻¹ u ∈ U :=
-  apply_mem_of_stabSub (Subgroup.inv_mem _ hg) hu
-
-theorem sup_mem_stabSub {A B : Subgroup V} {g : MulAut V} (hA : g ∈ stabSub A)
-    (hB : g ∈ stabSub B) : g ∈ stabSub (A ⊔ B) := by
-  have key : ∀ k : MulAut V, k ∈ stabSub A → k ∈ stabSub B → ∀ u ∈ A ⊔ B, k u ∈ A ⊔ B := by
-    intro k hkA hkB u hu
-    obtain ⟨a, ha, b, hb, rfl⟩ := Subgroup.mem_sup.mp hu
-    rw [map_mul]
-    exact Subgroup.mul_mem_sup (apply_mem_of_stabSub hkA ha) (apply_mem_of_stabSub hkB hb)
-  exact mem_stabSub_of (key g hA hB)
-    (key g⁻¹ (Subgroup.inv_mem _ hA) (Subgroup.inv_mem _ hB))
-
 theorem commSub_mem_stabSub {W : Subgroup V} {Q : Subgroup (MulAut V)} {g : MulAut V}
     (hgQ : g ∈ Subgroup.normalizer (Q : Set (MulAut V))) (hgW : g ∈ stabSub W) :
     g ∈ stabSub (commSub W Q) :=
@@ -43,18 +18,7 @@ theorem commSub_mem_stabSub {W : Subgroup V} {Q : Subgroup (MulAut V)} {g : MulA
 
 theorem commSub_le_self {W : Subgroup V} {Q : Subgroup (MulAut V)} (hQW : Q ≤ stabSub W) :
     commSub W Q ≤ W :=
-  commSub_le_of_invariant fun _ hx _ hw => apply_mem_of_stabSub (hQW hx) hw
-
-theorem commSub_sup_le (A B : Subgroup V) (Q : Subgroup (MulAut V)) :
-    commSub (A ⊔ B) Q ≤ commSub A Q ⊔ commSub B Q := by
-  refine (Subgroup.closure_le _).2 ?_
-  rintro _ ⟨x, hx, u, hu, rfl⟩
-  obtain ⟨a, ha, b, hb, rfl⟩ := Subgroup.mem_sup.mp hu
-  have e : x (a * b) * (a * b)⁻¹ = (x a * a⁻¹) * (x b * b⁻¹) := by
-    rw [map_mul, mul_inv, mul_mul_mul_comm]
-  rw [e]
-  exact Subgroup.mul_mem_sup (Subgroup.subset_closure ⟨x, hx, a, ha, rfl⟩)
-    (Subgroup.subset_closure ⟨x, hx, b, hb, rfl⟩)
+  commSub_le_of_invariant fun _ hx _ hw => LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.stabSub_apply_mem (hQW hx) hw
 
 theorem commSub_ne_self [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {Q : Subgroup (MulAut V)}
     (hQ : IsPGroup 2 ↥Q) {U : Subgroup V} (hQU : Q ≤ stabSub U) (hU : U ≠ ⊥) :
@@ -125,16 +89,6 @@ theorem exists_commIter_eq_bot [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {Q : Subgr
     by_contra hne
     have h1 := this.mpr hne
     omega
-
-theorem eq_one_or_eq_of_mem_zpowers {z x : V} (hz : z ^ 2 = 1) (hx : x ∈ Subgroup.zpowers z) :
-    x = 1 ∨ x = z := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  have hz' : z ^ (2 : ℤ) = 1 := by exact_mod_cast hz
-  rcases Int.emod_two_eq_zero_or_one k with hk | hk
-  · left
-    rw [← Int.mul_ediv_add_emod k 2, hk, add_zero, zpow_mul, hz', one_zpow]
-  · right
-    rw [← Int.mul_ediv_add_emod k 2, hk, zpow_add, zpow_mul, hz', one_zpow, one_mul, zpow_one]
 
 theorem commSub_le_of_irr [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {P Q : Subgroup (MulAut V)}
     {W Z : Subgroup V} (hZW : Z ≤ W) (hZ : Nat.card Z = 2) (hW : 4 ≤ Nat.card W)
@@ -217,7 +171,7 @@ theorem commV_le_of_irr [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {P Q : Subgroup (
       have h0 : commV Q = commSub (commIter ⊤ Q k ⊔ W) Q := by rw [ih, ← commV_eq_commSub]
       have h1 : commV Q ≤ commIter ⊤ Q (k + 1) ⊔ W := by
         rw [h0]
-        exact (commSub_sup_le _ _ Q).trans (sup_le_sup_left (commSub_le_self hQW) _)
+        exact (LocalAnalysis.UniquenessCase.PartTwo.s15_Three_commSub_sup_le _ _ Q).trans (sup_le_sup_left (commSub_le_self hQW) _)
       refine hirr _ (lt_of_le_of_ne le_sup_right fun h => hQW' (h ▸ h1))
         fun p hp => sup_mem_stabSub (hstab (k + 1) hp) (hPW hp)
   obtain ⟨m, hm⟩ := exists_commIter_eq_bot hV hQ (U := ⊤) fun q _ u =>

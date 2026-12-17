@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsU33Orb
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsU33Abs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -119,7 +120,7 @@ include d in
 theorem isPGroup_N1 : IsPGroup 2 (N1 hF) := by
   have := finite_K hF
   have hN : ((N1 hF).subgroupOf (K1 hF)).Normal :=
-    normal_subgroupOf_of_conj fun g hg x hx => N1_conj hg hx
+    subgroupOf_normal_of_conj fun g hg x hx => N1_conj hg hx
   have h23 : Order23 ↥(K1 hF) := ⟨5, by rw [card_K1]; norm_num⟩
   have hgK : (⟨gEl hF d, gEl_mem_K1 d⟩ : ↥(K1 hF)) ∉ (N1 hF).subgroupOf (K1 hF) :=
     gEl_not_mem_N1 d
@@ -179,7 +180,7 @@ include d in
 theorem isPGroup_D0 : IsPGroup 2 (D0 hF) := by
   have := finite_K hF
   have hN : ((D0 hF).subgroupOf (stab0 hF)).Normal :=
-    normal_subgroupOf_of_conj fun g hg x hx => D0_conj hg hx
+    subgroupOf_normal_of_conj fun g hg x hx => D0_conj hg hx
   have h23 : Order23 ↥(stab0 hF) := ⟨5, by rw [card_stab0 d]; norm_num⟩
   have hgK : (⟨cEl hF, cEl_mem_stab0⟩ : ↥(stab0 hF)) ∉ (D0 hF).subgroupOf (stab0 hF) :=
     cEl_not_mem_D0

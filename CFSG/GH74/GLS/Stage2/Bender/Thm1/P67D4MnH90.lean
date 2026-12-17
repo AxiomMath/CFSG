@@ -59,20 +59,12 @@ end CFSG.GH74.GLS.Stage2.Bender.Thm1
 
 namespace CFSG.GH74.GLS.Stage2.Bender.Thm1
 
-theorem d4Minus_h90_conj {L : Type} [Field L] (a : Fin TwistTag.D4.tag.rank → Lˣ) :
-    (diagramMap TwistTag.D4 L)⁻¹ * rootDiagUnit TwistTag.D4.tag a * diagramMap TwistTag.D4 L =
-      rootDiagUnit TwistTag.D4.tag (fun i => a (TwistTag.D4.perm i)) := by
-  have h := diagramMap_mul_rootDiagUnit (K := L) (t := TwistTag.D4)
-    (fun i => a (TwistTag.D4.perm i))
-  simp only [Equiv.apply_symm_apply] at h
-  rw [mul_assoc, ← h, inv_mul_cancel_left]
-
 theorem d4Minus_s0_comm {L : Type} [Field L] (b : Lˣ) :
     (diagramMap TwistTag.D4 L)⁻¹ * rootDiagUnit TwistTag.D4.tag ![1, 1, b, 1] *
       diagramMap TwistTag.D4 L = rootDiagUnit TwistTag.D4.tag ![1, 1, b, 1] := by
   have h : (diagramMap TwistTag.D4 L)⁻¹ * rootDiagUnit TwistTag.D4.tag (d4Tuple 1 1 b 1) *
       diagramMap TwistTag.D4 L = rootDiagUnit TwistTag.D4.tag (d4Tuple 1 1 b 1) := by
-    rw [d4Minus_h90_conj]
+    rw [LocalAnalysis.UniquenessCase.PartOne.Section8.TrialityL7.diagramMap_conj_rootDiagUnit_l7t]
     congr 1
     funext i
     rcases fin_cases i with rfl | rfl | rfl | rfl
@@ -112,7 +104,7 @@ theorem d4Minus_torus_h1 {L : Type} [Field L] [IsAlgClosed L] {ℓ q : ℕ} [Cha
   obtain ⟨a, ha, rfl⟩ : ∃ a ∈ fixedCharTuples d4QM Fr, rootDiagUnit TwistTag.D4.tag a = t := by
     obtain ⟨a, ha, rfl⟩ := Subgroup.mem_map.1 ht
     exact ⟨a, ha, rfl⟩
-  rw [d4Minus_h90_conj, d4Minus_h90_conj, ← rootDiagUnit_mul, ← rootDiagUnit_mul] at hcoc
+  rw [LocalAnalysis.UniquenessCase.PartOne.Section8.TrialityL7.diagramMap_conj_rootDiagUnit_l7t, LocalAnalysis.UniquenessCase.PartOne.Section8.TrialityL7.diagramMap_conj_rootDiagUnit_l7t, ← rootDiagUnit_mul, ← rootDiagUnit_mul] at hcoc
   have hpt : ∀ i, a i * a (TwistTag.D4.perm i) * a (TwistTag.D4.perm (TwistTag.D4.perm i)) = 1 :=
     fun i => congrFun (rootDiagUnit_injective (hcoc.trans rootDiagUnit_one.symm)) i
   have h2 : a i2 ^ 3 = 1 := by
@@ -130,7 +122,7 @@ theorem d4Minus_torus_h1 {L : Type} [Field L] [IsAlgClosed L] {ℓ q : ℕ} [Cha
   have hc0 : a i0 = (c₁ ^ (q + 1))⁻¹ := by rw [hc₁, inv_inv]
   refine ⟨rootDiagUnit TwistTag.D4.tag (d4QTuple q 1 c₁),
     ⟨d4QTuple q 1 c₁, d4QTuple_mem hFr (one_pow _) hc₁N, rfl⟩, a i2, h2, d4Q_pow2 hFr ha, ?_⟩
-  rw [d4Minus_h90_conj, rootDiagUnit_inv, ← rootDiagUnit_mul, ← rootDiagUnit_mul]
+  rw [LocalAnalysis.UniquenessCase.PartOne.Section8.TrialityL7.diagramMap_conj_rootDiagUnit_l7t, rootDiagUnit_inv, ← rootDiagUnit_mul, ← rootDiagUnit_mul]
   change rootDiagUnit TwistTag.D4.tag _ = rootDiagUnit TwistTag.D4.tag (d4Tuple 1 1 (a i2) 1)
   congr 1
   funext i

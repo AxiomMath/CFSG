@@ -21,8 +21,8 @@ theorem rcore_of_four [NeZero n] (h : PairCtx X n z s A A' M M') (hn11 : n ≤ 1
   obtain ⟨hfc2, hfcr, hfcb, hfco2⟩ := hfc
   obtain ⟨hσ2, hσ8, hσA⟩ := sig0_spec n h.hn hn11
   have hsN : s ∈ normalizer (A : Set X) := h.hNz h.s_mem_C
-  have hσ8s : (M.permX s).support.card = 8 := by rw [hM]; exact hσ8
-  have hσ8z : (M'.permX z).support.card = 8 := by rw [hM']; exact hσ8
+  have hσ8s : (M.permX s).supportFinset.card = 8 := by rw [hM]; exact hσ8
+  have hσ8z : (M'.permX z).supportFinset.card = 8 := by rw [hM']; exact hσ8
   have hfc2' : FC2 n (M.permX s) := by rw [hM]; exact hfc2
   have hfcr' : FCR n (M.permX s) := by rw [hM]; exact hfcr
   have hfcb' : FCB n (M.permX s) := by rw [hM]; exact hfcb

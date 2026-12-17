@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Sporadic.Co1Patterson.GlueFiber
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -53,7 +55,7 @@ theorem exists_translation (hb : Nondeg bil) (d : H × H' → ZMod 2)
       have := S.vec_mul f₁.1⁻¹ f₂.1 (by simpa using (inv_mem h₁).1) h₂.1
       simp only [Prod.fst_mul, Prod.fst_inv]
       rw [this, S.vec_inv h₁.1, hv]
-      exact vec_add_self _
+      exact inv_add_self_fin _
     have := hd f₁ h₁ _ hm
     rw [mul_inv_cancel_left, hker _ hm h0, add_zero] at this
     exact this.symm

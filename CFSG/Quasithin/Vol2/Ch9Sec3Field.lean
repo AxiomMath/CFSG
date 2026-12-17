@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch9Sec3Red
 public import CFSG.Quasithin.Vol2.Ch9Sec2Swap
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -56,8 +57,8 @@ theorem exists_mul_mem_normalizer_hall {D : Subgroup G}
       (le_antisymm (Vol2.Ch10.SecB.C11AmS.le_sup_of_hall hP₀S hD') (sup_le hP₀N₀ hD'.1))
   obtain ⟨m, hm, hmD⟩ := Vol2.Ch10.SecB.C11AmS.exists_conj_of_complement hP₀2 hD.2.1
     (hD.1.trans inf_le_right) (hD'.1.trans inf_le_right)
-    (Vol2.Ch10.SecB.C11AmS.inf_eq_bot_of_odd hP₀2 hD.2.1)
-    (Vol2.Ch10.SecB.C11AmS.inf_eq_bot_of_odd hP₀2 hD'.2.1) hsup
+    (inf_eq_bot_of_two hP₀2 hD.2.1)
+    (inf_eq_bot_of_two hP₀2 hD'.2.1) hsup
   refine ⟨m, hm, ?_⟩
   have hDn : ∀ d ∈ D, (m * t₀) * d * (m * t₀)⁻¹ ∈ D := by
     intro d hd
@@ -153,7 +154,7 @@ theorem exists_swap_field (h37 : A37ForSQTK) (h38 : A38ForSQTK)
       t ∈ Subgroup.normalizer (D : Set G) ∧
       ∃ (A B : GL (Fin 2) K) (τ : K ≃+* K), τ ≠ 1 ∧
         bar e ⟨t, S.hMN (Setup.T_le_fsuM ht)⟩ = Om4.lr A B * Om4.frM τ * Om4.trM := by
-  obtain ⟨t₁, ht₁, ht₁V⟩ := IsConcreteLE.not_le_iff_exists.mp hT
+  obtain ⟨t₁, ht₁, ht₁V⟩ := not_le_iff_exists_mem_notMem.mp hT
   obtain ⟨A₁, B₁, τ₁, h₁⟩ := hc.exists_form (Setup.T_le_fsuM ht₁)
   have hτ₁ : τ₁ ≠ 1 := by
     rintro rfl

@@ -4,6 +4,9 @@ public import CFSG.Quasithin.MS93.S32Crit
 public import CFSG.Quasithin.MS93.S32Types
 public import CFSG.Quasithin.MS93.S32G2M
 public import CFSG.Quasithin.MS93.S32Main
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -43,13 +46,6 @@ theorem commChar_map_iff {f : Γ →* Γ'} (hf : Function.Injective f) (U C Z : 
     rw [hmem, ← Subgroup.map_commutator, hmem, hpure, map_ne_one_iff f hf]
     exact H v hv
 
-theorem commutatorElement_mul_of_commute {e u c : Γ} (hce : c * e = e * c) :
-    ⁅e, u * c⁆ = ⁅e, u⁆ := by
-  have hci : c * e⁻¹ = e⁻¹ * c := (Commute.inv_right hce).eq
-  simp only [commutatorElement_def, mul_inv_rev]
-  calc e * (u * c) * e⁻¹ * (c⁻¹ * u⁻¹) = e * u * (c * e⁻¹ * c⁻¹) * u⁻¹ := by group
-    _ = e * u * e⁻¹ * u⁻¹ := by rw [hci, mul_inv_cancel_right]
-
 theorem exists_mul_eq_of_sup_eq {A B U : Subgroup Γ} (hUB : U ≤ B)
     (hB : ∀ x ∈ B, ∀ y ∈ B, x * y = y * x)
     (hsup : U ⊔ (B ⊓ Subgroup.centralizer (A : Set Γ)) = B) {b : Γ} (hb : b ∈ B) :
@@ -84,7 +80,7 @@ theorem commutator_eq_of_sup_eq {A B U : Subgroup Γ} (hUB : U ≤ B)
   have hcomm : ∀ e ∈ A, ∀ b ∈ B, ∃ u ∈ U, ⁅e, b⁆ = ⁅e, u⁆ := by
     intro e he b hb
     obtain ⟨u, hu, c, hc, rfl⟩ := exists_mul_eq_of_sup_eq hUB hB hsup hb
-    exact ⟨u, hu, commutatorElement_mul_of_commute
+    exact ⟨u, hu, commutator_mul_right_of_commute
       (Subgroup.mem_centralizer_iff.mp hc.2 e he).symm⟩
   refine ⟨le_antisymm (Subgroup.commutator_mono le_rfl hUB) ?_, fun v => ⟨?_, ?_⟩⟩
   · rw [Subgroup.commutator_le]
@@ -102,23 +98,12 @@ end CommChar
 
 variable {G : Type} [Group G] [Finite G] {M T L : Subgroup G}
 
-theorem uq_subgroupOf_normal (h : PUHyp M T L) : ((Uq M T L).subgroupOf M).Normal :=
-  (Subgroup.normal_subgroupOf_iff_le_normalizer (Uq_le h.L_le)).2 (le_normalizer_Uq h.le_normalizer)
-
-theorem uqzq_subgroupOf_normal (h : PUHyp M T L) :
-    ((Uq M T L ⊓ Zq M L).subgroupOf M).Normal :=
-  (Subgroup.normal_subgroupOf_iff_le_normalizer (inf_le_left.trans (Uq_le h.L_le))).2
-    (le_normalizer_inf (le_normalizer_Uq h.le_normalizer) (le_normalizer_Zq h.le_normalizer))
-
-theorem l_subgroupOf_normal (h : PUHyp M T L) : (L.subgroupOf M).Normal :=
-  (Subgroup.normal_subgroupOf_iff_le_normalizer h.L_le).2 h.le_normalizer
-
 theorem puTrans_inf_centralizer (h : PUHyp M T L) (g : (puAmalgam h.le).Universal) :
     puTrans h.le (Uq M T L) (g • baseA _) ⊓
         Subgroup.centralizer (puTrans h.le L (g • baseA _) : Set (puAmalgam h.le).Universal) =
       (imM h.le (Uq M T L ⊓ Zq M L)).map (MulAut.conj g).toMonoidHom := by
-  rw [puTrans_smul_baseA (uq_subgroupOf_normal h), puTrans_smul_baseA (l_subgroupOf_normal h),
-    PU.centralizer_map_mulEquiv, ← Subgroup.map_inf _ _ _ (MulAut.conj g).injective,
+  rw [puTrans_smul_baseA (S36.Uq_normal h), puTrans_smul_baseA (S36.L_normal h),
+    centralizer_map_mulEquiv_toMonoidHom, ← Subgroup.map_inf _ _ _ (MulAut.conj g).injective,
     ← imM_inf_centralizer h.le _ h.L_le, ← h.Uq_inf_Zq]
 
 theorem vertex_clause_of_bot (h : PUHyp M T L) (hC : fixV (autI h.isElemAbelian_Uq L) = ⊥)
@@ -137,8 +122,8 @@ theorem vertex_clause_of_bot (h : PUHyp M T L) (hC : fixV (autI h.isElemAbelian_
 
 theorem commCharAt_smul (h : PUHyp M T L) (g : (puAmalgam h.le).Universal)
     (γ δ : Vtx (puAmalgam h.le)) : CommCharAt h (g • γ) (g • δ) ↔ CommCharAt h γ δ := by
-  rw [CommCharAt, CommCharAt, puTrans_smul h.le (uq_subgroupOf_normal h),
-    puTrans_smul h.le (uqzq_subgroupOf_normal h), zm_smul]
+  rw [CommCharAt, CommCharAt, puTrans_smul h.le (S36.Uq_normal h),
+    puTrans_smul h.le (S38G.uqzq_normal h), zm_smul]
   exact commChar_map_iff (MulAut.conj g).injective _ _ _
 
 theorem critIdx_of_pull (h : PUHyp M T L) {δ : Vtx (puAmalgam h.le)}
@@ -273,8 +258,8 @@ theorem commCharAt_base (h : PUHyp M T L) (hN : NoStrongOffU h)
   have hG := commChar_of_internal h hEN hint
   have hsub : ∀ K : Subgroup G, K ≤ M → (K.subgroupOf M).map M.subtype = K := fun K hK => by
     rw [Subgroup.subgroupOf_map_subtype, inf_eq_left.2 hK]
-  rw [CommCharAt, puTrans_baseA h.le (uq_subgroupOf_normal h),
-    puTrans_baseA h.le (uqzq_subgroupOf_normal h), ← hEim, imM, imM, imM,
+  rw [CommCharAt, puTrans_baseA h.le (S36.Uq_normal h),
+    puTrans_baseA h.le (S38G.uqzq_normal h), ← hEim, imM, imM, imM,
     commChar_map_iff (puAmalgam h.le).ofA_injective,
     ← commChar_map_iff M.subtype_injective, hsub _ (Uq_le h.L_le),
     hsub _ (inf_le_left.trans (Uq_le h.L_le)), hsub _ (hET.trans h.le)]
@@ -307,8 +292,8 @@ theorem vertex_clause_of_comm (h : PUHyp M T L) (hN : NoStrongOffU h)
     rwa [inv_smul_smul] at this
   have hgδ : g • δ' = baseA X := by rw [hδ', smul_inv_smul]
   have ch1 := hch _ hc
-  rw [CommCharAt, puTrans_baseA h.le (uq_subgroupOf_normal h),
-    puTrans_baseA h.le (uqzq_subgroupOf_normal h)] at ch1
+  rw [CommCharAt, puTrans_baseA h.le (S36.Uq_normal h),
+    puTrans_baseA h.le (S38G.uqzq_normal h)] at ch1
   have ch2 := (commCharAt_smul h g (baseA _) δ').2 (hch _ hc')
   rw [hgδ, CommCharAt] at ch2
   have sup1 := zm_eq_sup_of_crit h hN hc
@@ -316,8 +301,8 @@ theorem vertex_clause_of_comm (h : PUHyp M T L) (hN : NoStrongOffU h)
       Subgroup.centralizer (ZM X (baseA X) : Set X.Universal)) = ZM X (g • baseA X) := by
     have := congrArg (Subgroup.map (MulAut.conj g).toMonoidHom) (zm_eq_sup_of_crit h hN hc')
     rw [Subgroup.map_sup, Subgroup.map_inf _ _ _ (MulAut.conj g).injective,
-      ← PU.centralizer_map_mulEquiv, ← zm_smul, ← zm_smul, hgδ,
-      ← puTrans_smul_baseA (uq_subgroupOf_normal h)] at this
+      ← centralizer_map_mulEquiv_toMonoidHom, ← zm_smul, ← zm_smul, hgδ,
+      ← puTrans_smul_baseA (S36.Uq_normal h)] at this
     exact this
   have hab : ∀ δ : Vtx X, IsMVtx X δ → ∀ x ∈ ZM X δ, ∀ y ∈ ZM X δ, x * y = y * x :=
     fun δ hδ x hx y hy => congrArg Subtype.val
@@ -326,9 +311,9 @@ theorem vertex_clause_of_comm (h : PUHyp M T L) (hN : NoStrongOffU h)
     rw [puAmalgam.zm_baseA h.le]
     exact imM_mono h.le (Uq_le_Z0q h.L_le)
   have hUα' : puTrans h.le (Uq M T L) (g • baseA X) ≤ ZM X (g • baseA X) := by
-    rw [puTrans_smul_baseA (uq_subgroupOf_normal h), zm_smul]
+    rw [puTrans_smul_baseA (S36.Uq_normal h), zm_smul]
     exact Subgroup.map_mono hUα
-  obtain ⟨com1, pure1⟩ := commutator_eq_of_sup_eq hUα (hab _ (isMVtx_baseA _)) sup1
+  obtain ⟨com1, pure1⟩ := commutator_eq_of_sup_eq hUα (hab _ (PU.isMVtx_baseA _)) sup1
   obtain ⟨com2, pure2⟩ := commutator_eq_of_sup_eq hUα' (hab _ hα') sup2
   have hRU : ⁅ZM X (g • baseA X), imM h.le (Uq M T L)⁆ ≤ imM h.le (Uq M T L) := by
     rw [Subgroup.commutator_comm]
@@ -339,11 +324,11 @@ theorem vertex_clause_of_comm (h : PUHyp M T L) (hN : NoStrongOffU h)
       puTrans h.le (Uq M T L) (g • baseA X) := by
     rw [Subgroup.commutator_comm]
     exact commutator_le_left_of_le_normalizer ((zm_le_stab_of_critical h hc).trans
-      (stab_le_normalizer_puTrans h.le (uq_subgroupOf_normal h) _))
+      (stab_le_normalizer_puTrans h.le (S36.Uq_normal h) _))
   have hinv : ∀ v ∈ ZM X (baseA X), v⁻¹ = v := fun v hv =>
     inv_eq_of_mul_eq_one_right (by
       rw [← pow_two]
-      exact (isElemAbelian_zm _ h.hyp20 h.critDist_pos (isMVtx_baseA _)).2 v hv)
+      exact (isElemAbelian_zm _ h.hyp20 h.critDist_pos (PU.isMVtx_baseA _)).2 v hv)
   have hc'' := ms22_iii _ h.hyp20 h.critDist_pos h.centHyp hc
   have hRZ : ⁅ZM X (baseA X), ZM X (g • baseA X)⁆ ≤ ZM X (baseA X) :=
     commutator_le_left_of_le_normalizer ((zm_le_stab_of_critical h hc'').trans
@@ -384,7 +369,7 @@ theorem vertex_clause_of_comm (h : PUHyp M T L) (hN : NoStrongOffU h)
       exact ⟨fun _ => Subgroup.one_mem _, fun _ => Subgroup.one_mem _⟩
     · exact ⟨fun hv => ((key v).1 ⟨hv, hv1⟩).1, fun hv => ((key v).2 ⟨hv, hv1⟩).1⟩
   refine ⟨?_, fun v hv => ?_⟩
-  · rw [puTrans_inf_centralizer h g, ← puTrans_smul_baseA (uqzq_subgroupOf_normal h)]
+  · rw [puTrans_inf_centralizer h g, ← puTrans_smul_baseA (S38G.uqzq_normal h)]
     exact heq
   · by_cases hv1 : v = 1
     · rw [hv1]

@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.StandardType.GGHdRo7CLCoordModelF
 import CFSG.LocalAnalysis.StandardType.GGHdRo7CLCoordModelG
 import CFSG.LocalAnalysis.StandardType.GGHdRo7CLCoordModelH
 import CFSG.LocalAnalysis.StandardType.GGHdRo7CLCoordModelI
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -122,7 +123,7 @@ private theorem hdRo7CLCoordAux_coordModel_core_of_innerDiag
   · exact hdRo7CLCoordAux_coordModel_tau_of_dirs p B Bs x L k τT ⟨hτTinj, hτTsurj⟩ τC Φ hΦ hC
       hsgn hperm hnorm hLx (hdRo7CLCoordAux_x_pow_eq_one hH) (hdRo7CLCoordAux_x_ne_one hH) hp hx0
 
-private theorem hdRo7CLCoordAux_coordModel_core
+public theorem hdRo7CLCoordAux_coordModel_core
     (p : ℕ) (B Bs : Subgroup G) (x : G) (L D J : Subgroup G) (y : G) (K : Subgroup G)
     (hRig : GGLabelRigidInput) (hH : GGResHyp p B Bs x L D J y K)
     (hrow : GGResRowAt ggRowCorank2C p J L) :
@@ -143,15 +144,6 @@ theorem hdRo7CLCoordAux_coordModel_of_innerDiag
       C2CoordModel p Bs L n τ := by
   obtain ⟨_, _, _, _, _, _, _, _, hS, _, _⟩ := largeEvenMarking_exists_hasLabel hM
   exact hdRo7CLCoordAux_coordModel_core_of_innerDiag p B Bs x L D J y K hH hS.1 hM
-
-theorem hdRo7CLCoordAux_coordModel
-    (p : ℕ) (B Bs : Subgroup G) (x : G) (L D J : Subgroup G) (y : G) (K : Subgroup G)
-    (hRig : GGLabelRigidInput) (hH : GGResHyp p B Bs x L D J y K)
-    (hrow : GGResRowAt ggRowCorank2C p J L) :
-    ∃ (n : ℕ) (hx : x ∈ Bs) (τ : (Fin (n + 1) → Multiplicative (ZMod p)) ≃* ↥Bs),
-      p = 3 ∧ 5 ≤ n ∧ τ (Pi.mulSingle 0 (Multiplicative.ofAdd (1 : ZMod p))) = ⟨x, hx⟩ ∧
-      C2CoordModel p Bs L n τ :=
-  hdRo7CLCoordAux_coordModel_core p B Bs x L D J y K hRig hH hrow
 
 end CFSG.StandardType.HdRo7C
 

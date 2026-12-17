@@ -37,18 +37,18 @@ private theorem mem_normalizer_sup_of_mem_normalizer_bar [(Q.subgroupOf M).Norma
     m ∈ Subgroup.normalizer ((Y ⊔ Q : Subgroup G) : Set G) := by
   have hMnorm : M ≤ Subgroup.normalizer (Q : Set G) :=
     Subgroup.le_normalizer_of_normal_subgroupOf hQM
-  have hQconj : conjSubgroup m Q = Q := conjSubgroup_eq_self_iff.mpr (hMnorm hmM)
+  have hQconj : conjSubgroup m Q = Q := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hMnorm hmM)
   have hbar : bar M Q (conjSubgroup m Y) = bar M Q Y := by
     have h1 : conjSubgroup (HS6.piM M Q m) (bar M Q Y) = bar M Q Y :=
-      conjSubgroup_eq_self_iff.mpr hY
+      LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hY
     rwa [HS6.conj_bar hQM hmM] at h1
   have hconjM : conjSubgroup m Y ≤ M := by
     rintro _ ⟨y, hy, rfl⟩
     exact M.mul_mem (M.mul_mem hmM (hYM hy)) (M.inv_mem hmM)
   have hsup : conjSubgroup m Y ⊔ Q = Y ⊔ Q := sup_Q_eq_of_bar_eq hconjM hYM hbar
   have hconj : conjSubgroup m (Y ⊔ Q) = Y ⊔ Q := by
-    rw [conjSubgroup_sup', hQconj, hsup]
-  exact conjSubgroup_eq_self_iff.mp hconj
+    rw [Tim77.conjSubgroup_sup_t77, hQconj, hsup]
+  exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hconj
 
 omit [Finite G] in
 theorem NLY_le_bar_normalizer [(Q.subgroupOf M).Normal] {L : Subgroup G} (hQM : Q ≤ M)
@@ -120,7 +120,7 @@ private theorem Sec108Data.frameVec_smul (c : AM.K) (v : Fin 3 → AM.K) :
   rw [D.frameVec_eq, D.frameVec_eq]
   simp only [Matrix.mulVec_smul, Pi.smul_apply, smul_eq_mul, Finset.smul_sum, mul_smul]
 
-private theorem Sec108Data.frameVec_mem_Vsp (v : Fin 3 → AM.K) :
+public theorem Sec108Data.frameVec_mem_Vsp (v : Fin 3 → AM.K) :
     D.frameVec AM v ∈ AM.Vsp hc t := by
   rw [D.frameVec_eq]
   exact Submodule.sum_mem _ fun i _ => Submodule.smul_mem _ _ (D.bV AM i).2
@@ -165,12 +165,12 @@ private theorem Sec108Data.frameCoord_sum_bV (w : Fin 3 → AM.K) :
   refine (congrArg (fun x : ↥(AM.Vsp hc t) => (D.bV AM).repr x i) h1).trans ?_
   simp [map_sum, map_smul, Module.Basis.repr_self, Finsupp.single_apply]
 
-private theorem Sec108Data.frameCoord_frameVec (v : Fin 3 → AM.K) :
+public theorem Sec108Data.frameCoord_frameVec (v : Fin 3 → AM.K) :
     D.frameCoord AM (D.frameVec AM v) = v := by
   rw [D.frameVec_eq, D.frameCoord_sum_bV, Matrix.mulVec_mulVec,
     D.frameMat_inv_mul, Matrix.one_mulVec]
 
-private theorem Sec108Data.frameVec_frameCoord {e : AM.M₀.E} (he : e ∈ AM.Vsp hc t) :
+public theorem Sec108Data.frameVec_frameCoord {e : AM.M₀.E} (he : e ∈ AM.Vsp hc t) :
     D.frameVec AM (D.frameCoord AM e) = e := by
   rw [D.frameCoord_eq AM he, D.frameVec_eq, Matrix.mulVec_mulVec, D.frameMat_mul_inv,
     Matrix.one_mulVec]
@@ -181,7 +181,7 @@ private theorem Sec108Data.frameVec_e0_mem_Bsp :
     D.frameVec AM (Sec108.e₀ AM.K) ∈ D.Bsp AM := by
   simpa [Sec108Data.frameVec] using D.frameB_mem_Bsp AM
 
-private theorem Sec108Data.frameVec_e0_ne_zero :
+public theorem Sec108Data.frameVec_e0_ne_zero :
     D.frameVec AM (Sec108.e₀ AM.K) ≠ 0 := by
   intro h0
   have h1 := D.frameCoord_frameVec AM (Sec108.e₀ AM.K)
@@ -224,7 +224,7 @@ private theorem Sec108Data.chosenT_mem_Vsp
   have hV := D.conj_Vt_of_mem_normalizer_root (Subgroup.mem_inf.mp m.2).1
     (Subgroup.mem_inf.mp m.2).2
   have hmxV : (m : G) * x * (m : G)⁻¹ ∈ Vt M (LB M Q B) B Z t :=
-    (Subgroup.mem_normalizer_iff.mp (conjSubgroup_eq_self_iff.mp hV) x).mp hxV
+    (Subgroup.mem_normalizer_iff.mp (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hV) x).mp hxV
   exact mem_imgSub.mpr (AM.M₀.pi_mem_img hmxV (hc.Vt_le_Q t hmxV))
 
 theorem Sec108Data.semiFun_add (m : ↥(M ⊓ Subgroup.normalizer ((Y ⊔ Q : Subgroup G) : Set G)))
@@ -397,7 +397,7 @@ private theorem Sec108Data.chosenT_mem_Bsp (m : ↥(M ⊓ Subgroup.normalizer
   rw [← hbe, D.chosenT_apply_pi AM m hbQ]
   have hmb : (m : G) * b * (m : G)⁻¹ ∈ B ⊔ Z :=
     (Subgroup.mem_normalizer_iff.mp hmBZ b).mp (Subgroup.mem_sup_left hbB)
-  obtain ⟨b', hb'B, z, hzZ, hb'z⟩ := exists_mul_of_mem_sup_of_commute
+  obtain ⟨b', hb'B, z, hzZ, hb'z⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp
     (fun b hb z hz => (Smith81.Z_central hc.hyp hz (hc.le hb)).symm) hmb
   refine (D.mem_Bsp AM).mpr (AM.M₀.mem_img.mpr ⟨b', hb'B, hc.le hb'B, ?_⟩)
   have hzQ : z ∈ Q := hc.hyp.Z_normal.1 hzZ
@@ -470,7 +470,7 @@ theorem Sec108Data.semiT_line (g : ↥(Sec108.NLY (bar M Q (LB M Q B)) (bar M Q 
     mem_normalizer_sup_of_mem_normalizer_bar hc.hyp.Q_normal.1 hYM hmM (by rw [hpi]; exact g.2.2)
   have hmS : m ∈ M ⊓ Subgroup.normalizer ((Y ⊔ Q : Subgroup G) : Set G) := ⟨hmM, hmY⟩
   have hmBZ : m ∈ Subgroup.normalizer ((B ⊔ Z : Subgroup G) : Set G) :=
-    (stroth_11_1a hc D.hyp.width (by norm_num) hmM).mpr (conjSubgroup_eq_self_iff.mp hmL)
+    (stroth_11_1a hc D.hyp.width (by norm_num) hmM).mpr (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hmL)
   rw [D.semiT_eq_semiFun AM g hmS hpi (Sec108.e₀ AM.K), D.semiFun_eq_chosen AM ⟨m, hmS⟩]
   have hBsp : D.frameVec AM (Sec108.e₀ AM.K) ∈ D.Bsp AM := D.frameVec_e0_mem_Bsp AM
   have hne : D.frameVec AM (Sec108.e₀ AM.K) ≠ 0 := D.frameVec_e0_ne_zero AM

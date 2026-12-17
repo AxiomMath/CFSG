@@ -98,7 +98,7 @@ theorem d36_exp_VT (n : D36Norm M Mp T L V t) : ∀ y : ↥(orbSup T V), y ^ 2 =
 
 theorem d36_L_le_X (n : D36Norm M Mp T L V t) :
     autSub L (orbSup T V) ≤ autSub (Mp ⊔ T) (orbSup T V) :=
-  autSub_mono (le_trans (d36t_L_le_Mp n) le_sup_left) _
+  autSub_mono (le_trans (d36_L_le_Mp n) le_sup_left) _
 
 theorem d36_L_fix_Ut' (hL38 : D3L38) (n : D36Norm M Mp T L V t) :
     ∀ l ∈ autSub L (orbSup T V), ∀ u ∈
@@ -108,7 +108,7 @@ theorem d36_L_fix_Ut' (hL38 : D3L38) (n : D36Norm M Mp T L V t) :
   obtain ⟨u₀, hu₀, hu₀e⟩ := (Subgroup.mem_subgroupOf.mp hu : (u : W) ∈ _)
   apply Subtype.ext
   rw [resHom_apply, ← hu₀e]
-  exact d36t_L_fix_Ut hL38 n u₀ hu₀ g hgL
+  exact L_fix_UtQ3 hL38 n u₀ hu₀ g hgL
 
 theorem d36_offenderShape (hL38 : D3L38) (n : D36Norm M Mp T L V t) {A : Subgroup (MulAut W)}
     (hA : A ≤ T) (hQ : autSub A (orbSup T V) ∈ QhatStar (autSub T (orbSup T V)))

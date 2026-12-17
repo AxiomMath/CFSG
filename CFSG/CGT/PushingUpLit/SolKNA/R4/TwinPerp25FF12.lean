@@ -5,6 +5,8 @@ public import CFSG.CGT.PushingUpLit.SolKNA.R4.SubnormalE2
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinConnQuiet
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinPerp25F0
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinPerp25FF9
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.GroupTheory.PCore.Defs
 
 public section
 
@@ -82,7 +84,7 @@ theorem tightInO2_ff_of_below (hr : 5 ≤ r) (hNo : NoQ16E4) (hB : Thm1RTwinBelo
     obtain ⟨e⟩ := hq8H
     have hq8q := (TwinEdge.sylowEquiv hdH hHodd).symm.trans e
     have hOq : TightOddFree (↥H ⧸ classicalInvolutionOddCore ↥H) :=
-      CFSG.ABGLocalTools.oddCore_quotient_oddCore_eq_bot
+      SeitzReduction.F4Pilot.oddCore_quotient_eq_bot
     have hbarcore : tightCore (imgX b H (tightCore R)) = imgX b H (tightCore R) :=
       hT4.tightCore_eq hKbar
     have hΩ' : HypOmegaGen (CoreAssembly.conjClass (tightCore (imgX b H (tightCore R)))) :=
@@ -102,7 +104,7 @@ theorem tightInO2_ff_of_below (hr : 5 ≤ r) (hNo : NoQ16E4) (hB : Thm1RTwinBelo
         Nat.card_le_card_of_surjective _ (QuotientGroup.mk'_surjective _)
       have h2 : Nat.card ↥H ≤ Nat.card ↥(Subgroup.centralizer ({b} : Set Y)) :=
         Subgroup.card_le_card_group H
-      have h3 := TwinEdge.card_centralizer_lt_of_center F.hP.center_eq_bot F.b_ne_one
+      have h3 := card_centralizer_lt_of_center F.hP.center_eq_bot F.b_ne_one
       rw [← F.hP.core.card]
       omega
     have hT := thm1RTwinInO2_of_below (r := r - 1) (by omega) hNo hB

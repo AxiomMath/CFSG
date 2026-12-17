@@ -6,6 +6,9 @@ public import Certificates.Kernel.Fi22Twist.Cs2
 public import Certificates.Kernel.Fi22Twist.Cs3a
 public import Certificates.Kernel.Fi22Twist.Cs3b
 import Mathlib.Tactic.IntervalCases
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Shared.Mathlib.Data.Nat.Bitwise
 
 public section
 
@@ -66,20 +69,20 @@ theorem jOf_eq {j n : ℕ} (hj : j < 5) (h1 : offK j ≤ n) (h2 : n < offK (Nat.
   unfold jOf
   interval_cases j
   · rw [o1] at h2
-    rw [blt_tt h2]
+    rw [CFSG.blt_t h2]
   · rw [o1] at h1
     rw [o2] at h2
-    rw [blt_ff (a := n) (b := 81) h1, blt_tt h2]
+    rw [CFSG.blt_f (a := n) (b := 81) h1, CFSG.blt_t h2]
   · rw [o2] at h1
     rw [o3] at h2
-    rw [blt_ff (a := n) (b := 81) (by omega), blt_ff (a := n) (b := 405) h1, blt_tt h2]
+    rw [CFSG.blt_f (a := n) (b := 81) (by omega), CFSG.blt_f (a := n) (b := 405) h1, CFSG.blt_t h2]
   · rw [o3] at h1
     rw [o4] at h2
-    rw [blt_ff (a := n) (b := 81) (by omega), blt_ff (a := n) (b := 405) (by omega),
-      blt_ff (a := n) (b := 891) h1, blt_tt h2]
+    rw [CFSG.blt_f (a := n) (b := 81) (by omega), CFSG.blt_f (a := n) (b := 405) (by omega),
+      CFSG.blt_f (a := n) (b := 891) h1, CFSG.blt_t h2]
   · rw [o4] at h1
-    rw [blt_ff (a := n) (b := 81) (by omega), blt_ff (a := n) (b := 405) (by omega),
-      blt_ff (a := n) (b := 891) (by omega), blt_ff (a := n) (b := 2835) h1]
+    rw [CFSG.blt_f (a := n) (b := 81) (by omega), CFSG.blt_f (a := n) (b := 405) (by omega),
+      CFSG.blt_f (a := n) (b := 891) (by omega), CFSG.blt_f (a := n) (b := 2835) h1]
 
 theorem lf_all {j : ℕ} (hj : j < 5) (n : ℕ) (h1 : offK j ≤ n) (h2 : n < offK (Nat.succ j)) :
     leafK CFSG.KD.Fi22Twist.TF DF CFSG.KD.N3153.M BF WF XF EF CFSG.KD.Fi22Twist.KF CK j n
@@ -96,7 +99,7 @@ theorem lf_all {j : ℕ} (hj : j < 5) (n : ℕ) (h1 : offK j ≤ n) (h2 : n < of
         (t12 offC j) (t12 szC j)) (lo := 0) (hi := 2997) (w := 16) (nb := 188) (by norm_num)
     (mulB 16) (fun k hk => lf431009All k hk) (by norm_num) n (Nat.zero_le _) hn
   beta_reduce at h
-  rw [CFSG.KC.Fi22Twist.strictB_eq, jOf_eq hj h1 h2] at h
+  rw [CFSG.KC.Pack.strictB_eq, jOf_eq hj h1 h2] at h
   exact h
 
 theorem wf_all : ∀ u < 728, wfK WF OF BF Fi22ChT.F u = true :=
@@ -134,17 +137,17 @@ theorem leafFull_sum {BF WF : ℕ → ℕ} {a : ℕ → ℕ} {k p q : ℕ} (ha :
   rw [Nat.shiftLeft_eq a1 12, Nat.shiftLeft_eq a2 24, Nat.shiftLeft_eq a3 36,
     Nat.shiftLeft_eq a4 48, Nat.shiftLeft_eq a5 60]
   have e1 : a0 ||| a1 * 2 ^ 12 = a0 + a1 * 2 ^ 12 :=
-    or_add (by simp only [Nat.reducePow]; omega) (Dvd.intro_left _ rfl)
+    CFSG.or_add (by simp only [Nat.reducePow]; omega) (Dvd.intro_left _ rfl)
   have e2 : (a0 + a1 * 2 ^ 12) ||| a2 * 2 ^ 24 = a0 + a1 * 2 ^ 12 + a2 * 2 ^ 24 :=
-    or_add (s := 24) (by simp only [Nat.reducePow]; omega) (Dvd.intro_left _ rfl)
+    CFSG.or_add (k := 24) (by simp only [Nat.reducePow]; omega) (Dvd.intro_left _ rfl)
   have e3 : a3 * 2 ^ 36 ||| a4 * 2 ^ 48 = a3 * 2 ^ 36 + a4 * 2 ^ 48 :=
-    or_add (by simp only [Nat.reducePow]; omega) (Dvd.intro_left _ rfl)
+    CFSG.or_add (by simp only [Nat.reducePow]; omega) (Dvd.intro_left _ rfl)
   have e4 : (a0 + a1 * 2 ^ 12 + a2 * 2 ^ 24) ||| (a3 * 2 ^ 36 + a4 * 2 ^ 48) =
       a0 + a1 * 2 ^ 12 + a2 * 2 ^ 24 + (a3 * 2 ^ 36 + a4 * 2 ^ 48) :=
-    or_add (s := 36) (by simp only [Nat.reducePow]; omega) (by simp only [Nat.reducePow]; omega)
+    CFSG.or_add (k := 36) (by simp only [Nat.reducePow]; omega) (by simp only [Nat.reducePow]; omega)
   have e5 : (a0 + a1 * 2 ^ 12 + a2 * 2 ^ 24 + (a3 * 2 ^ 36 + a4 * 2 ^ 48)) ||| a5 * 2 ^ 60 =
       a0 + a1 * 2 ^ 12 + a2 * 2 ^ 24 + (a3 * 2 ^ 36 + a4 * 2 ^ 48) + a5 * 2 ^ 60 :=
-    or_add (s := 60) (by simp only [Nat.reducePow]; omega) (Dvd.intro_left _ rfl)
+    CFSG.or_add (k := 60) (by simp only [Nat.reducePow]; omega) (Dvd.intro_left _ rfl)
   rw [e1, e2, e3, e4, e5]
   simp only [Nat.add_assoc]
 
@@ -156,7 +159,7 @@ theorem leafFull_sum {BF WF : ℕ → ℕ} {a : ℕ → ℕ} {k p q : ℕ} (ha :
 theorem st_root {j : ℕ} (hj : j < 5) (g : Equiv.Perm (Fin 3510)) : St j g j 0 := by
   have h := allBlk_spec0 ch431009rt j hj
   unfold rootK at h
-  rw [strictB_eqL] at h
+  rw [Orb.strictB_eq] at h
   obtain ⟨h1, h2⟩ := (bAnd_iff _ _).1 h
   have e48 := Nat.eq_of_beq_eq_true h1
   refine ⟨by omega, e48, Nat.eq_of_beq_eq_true h2, 1, one_mem _, fun x _ => ?_,
@@ -172,14 +175,14 @@ theorem st_step {j : ℕ} (hj : j < 5) {g : Equiv.Perm (Fin 3510)} (hgP : g ∈ 
   obtain ⟨-, t, ht, hpre, hlf, -, hfi, α', hα', ha', hfix'⟩ :=
     node_step hj hn h56 hgP hc hα ha (by rw [h48]; exact hfix)
   rw [h48] at hpre hlf hfi ha' hfix'
-  have e2 : Nat.blt d 2 = true := blt_tt hd
+  have e2 : Nat.blt d 2 = true := CFSG.blt_t hd
   rw [e2] at hpre hfi ha'
   obtain ⟨h48', h56'⟩ := hlf hd
   generalize hn' : Nat.add (fld(LF n, 64, 65535)) t = n' at hpre hfi ha' h48' h56'
   have hlt : n' < 212 := by
     have h := CFSG.KS.allN_spec ch431009lc n hn
     beta_reduce at h
-    rw [strictB_eqL, h48, e2] at h
+    rw [Orb.strictB_eq, h48, e2] at h
     have := Nat.le_of_ble_eq_true h
     change fld(LF n, 64, 65535) + fld(LF n, 80, 255) ≤ 212 at this
     change fld(LF n, 64, 65535) + t = n' at hn'
@@ -218,7 +221,7 @@ theorem st_three {j : ℕ} (hj : j < 5) {g : Equiv.Perm (Fin 3510)} (hgP : g ∈
       omega
   have hk := CFSG.KS.allN_spec ch431009kf n3 hn3
   beta_reduce at hk
-  rw [strictB_eqL] at hk
+  rw [Orb.strictB_eq] at hk
   obtain ⟨k0, hk⟩ := (bAnd_iff _ _).1 hk
   obtain ⟨k1, k2⟩ := (bAnd_iff _ _).1 hk
   have e0 : fld(CFSG.KD.Fi22Twist.KF n3, 0, 65535) = fld(LF n, 0, 65535) := hpre 0 (by norm_num)

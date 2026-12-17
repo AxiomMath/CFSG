@@ -42,6 +42,11 @@ public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Conj
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic
 
 public section
 
@@ -54,45 +59,12 @@ section Elementary
 
 variable {C : Type*} [Group C]
 
-private theorem mem_zpowers_of_orderOf_eq_four {x y : C} (hx : orderOf x = 4)
-    (hy : y ∈ zpowers x) : y = 1 ∨ y = x ∨ y = x ^ 2 ∨ y = x ^ 3 := by
-  classical
-  have hfin : IsOfFinOrder x := orderOf_pos_iff.mp (by rw [hx]; norm_num)
-  rw [hfin.mem_zpowers_iff_mem_range_orderOf, hx] at hy
-  simp only [Finset.mem_image, Finset.mem_range] at hy
-  obtain ⟨k, hk, rfl⟩ := hy
-  interval_cases k <;> simp
-
-private theorem mem_zpowers_of_orderOf_eq_two {x y : C} (hx : orderOf x = 2)
-    (hy : y ∈ zpowers x) : y = 1 ∨ y = x := by
-  classical
-  have hfin : IsOfFinOrder x := orderOf_pos_iff.mp (by rw [hx]; norm_num)
-  rw [hfin.mem_zpowers_iff_mem_range_orderOf, hx] at hy
-  simp only [Finset.mem_image, Finset.mem_range] at hy
-  obtain ⟨k, hk, rfl⟩ := hy
-  interval_cases k <;> simp
-
 private theorem mul_mem_of_index_le_two [Finite C] {C₀ : Subgroup C} (hindex : C₀.index ≤ 2)
     {a b : C} (ha : a ∉ C₀) (hb : b ∉ C₀) : a * b ∈ C₀ := by
   have hne : C₀.index ≠ 0 := Subgroup.index_ne_zero_of_finite
   obtain h | h : C₀.index = 1 ∨ C₀.index = 2 := by omega
   · exact absurd ((index_eq_one.mp h) ▸ mem_top a) ha
   · exact (mul_mem_iff_of_index_two h).2 (iff_of_false ha hb)
-
-private theorem normal_index_le_two_of_mul_mem {C₀ : Subgroup C}
-    (h : ∀ a b, a ∉ C₀ → b ∉ C₀ → a * b ∈ C₀) : C₀.Normal ∧ C₀.index ≤ 2 := by
-  by_cases htop : C₀ = ⊤
-  · subst htop
-    exact ⟨inferInstance, by simp⟩
-  · obtain ⟨a, ha⟩ : ∃ a, a ∉ C₀ := by
-      by_contra hcon
-      push Not at hcon
-      exact htop (eq_top_iff.mpr fun x _ => hcon x)
-    have h2 : C₀.index = 2 := index_eq_two_iff.mpr ⟨a, fun b => by
-      by_cases hb : b ∈ C₀
-      · exact Or.inr ⟨hb, fun hba => ha (by simpa using C₀.mul_mem (C₀.inv_mem hb) hba)⟩
-      · exact Or.inl ⟨by simpa using h b⁻¹⁻¹ a (by simpa using hb) ha, hb⟩⟩
-    exact ⟨normal_of_index_eq_two h2, h2.le⟩
 
 end Elementary
 
@@ -124,7 +96,7 @@ theorem index_two_normal_cyclic_four_central_involution_obstruction [Finite C]
   have hx4 : x ^ 4 = 1 := by rw [← hxorder]; exact pow_orderOf_eq_one x
   have hxsq1 : x ^ 2 ≠ 1 := pow_ne_one_of_lt_orderOf (by norm_num) (by rw [hxorder]; norm_num)
   have hx2 : x ^ 2 = z := by
-    rcases mem_zpowers_of_orderOf_eq_four hxorder (hBx ▸ hzB) with h | h | h | h
+    rcases mem_zpowers_cases_four hxorder (hBx ▸ hzB) with h | h | h | h
     · exact absurd h hz1
     · exact absurd (by rw [← h]; exact hz2) hxsq1
     · exact h.symm
@@ -146,7 +118,7 @@ theorem index_two_normal_cyclic_four_central_involution_obstruction [Finite C]
   have hfour : ∀ (a b : C), orderOf a = 4 → a ^ 2 = z → b ∈ zpowers a → b ^ 2 ≠ 1 →
       b = a ∨ b = a * z := by
     intro a b ha ha2 hb hb2
-    rcases mem_zpowers_of_orderOf_eq_four ha hb with h | h | h | h
+    rcases mem_zpowers_cases_four ha hb with h | h | h | h
     · exact absurd (by rw [h, one_pow]) hb2
     · exact Or.inl h
     · exact absurd (by rw [h, ha2, hz2]) hb2
@@ -199,7 +171,7 @@ theorem index_two_normal_cyclic_four_central_involution_obstruction [Finite C]
   have hcommy : x * y * x⁻¹ * y⁻¹ ∈ zpowers y :=
     mul_mem (hin_y _ (hBC₀ hxB)) (inv_mem (mem_zpowers y))
   have hcomm : x * y * x⁻¹ * y⁻¹ = 1 ∨ x * y * x⁻¹ * y⁻¹ = z := by
-    rcases mem_zpowers_of_orderOf_eq_four hxorder hcommx with h | h | h | h
+    rcases mem_zpowers_cases_four hxorder hcommx with h | h | h | h
     · exact Or.inl h
     · exact absurd (h ▸ hcommy) hxy
     · exact Or.inr (h.trans hx2)
@@ -272,7 +244,7 @@ theorem index_two_normal_cyclic_four_central_involution_obstruction [Finite C]
         have hmem : f₁ a ∈ zpowers x := by
           rw [eq_inv_of_mul_eq_one_left hab]
           exact inv_mem (hf₂ b)
-        rcases mem_zpowers_of_orderOf_eq_two hworder (hf₁ a) with h | h
+        rcases ProperTwoGeneratedCore.involution_zpowers_elements hworder (hf₁ a) with h | h
         · exact h
         · exact absurd (h ▸ hmem) hwB
       have hb : f₂ b = 1 := by rwa [ha, one_mul] at hab
@@ -366,22 +338,6 @@ section CyclicKernel
 
 variable {G : Type*} [Group G]
 
-private theorem orderOf_conj_eq (g a : G) : orderOf (g * a * g⁻¹) = orderOf a := by
-  have h := MulEquiv.orderOf_eq (MulAut.conj g) a
-  rwa [MulAut.conj_apply] at h
-
-private theorem orderOf_inv_conj_eq (g a : G) : orderOf (g⁻¹ * a * g) = orderOf a := by
-  have h := orderOf_conj_eq g⁻¹ a
-  rwa [inv_inv] at h
-
-private theorem inv_conj_zpow (g a : G) (k : ℤ) : (g⁻¹ * a * g) ^ k = g⁻¹ * a ^ k * g := by
-  have h := conj_zpow (i := k) (a := g⁻¹) (b := a)
-  rwa [inv_inv] at h
-
-private theorem inv_conj_pow (g a : G) (k : ℕ) : (g⁻¹ * a * g) ^ k = g⁻¹ * a ^ k * g := by
-  have h := conj_pow (i := k) (a := g⁻¹) (b := a)
-  rwa [inv_inv] at h
-
 private theorem mem_zpowers_of_orderOf_eq [Finite G] {S : Subgroup G} (hS : IsCyclic S)
     {a b : G} (ha : a ∈ S) (hb : b ∈ S) (hab : orderOf a = orderOf b) : a ∈ zpowers b := by
   have h : zpowers (⟨a, ha⟩ : S) = zpowers ⟨b, hb⟩ :=
@@ -390,14 +346,6 @@ private theorem mem_zpowers_of_orderOf_eq [Finite G] {S : Subgroup G} (hS : IsCy
   have hmem : (⟨a, ha⟩ : S) ∈ zpowers ⟨b, hb⟩ := h ▸ mem_zpowers _
   obtain ⟨k, hk⟩ := mem_zpowers_iff.mp hmem
   exact mem_zpowers_iff.mpr ⟨k, by simpa using congrArg Subtype.val hk⟩
-
-private theorem eq_of_orderOf_eq_two [Finite G] {S : Subgroup G} (hS : IsCyclic S) {a b : G}
-    (ha : a ∈ S) (hb : b ∈ S) (ha2 : orderOf a = 2) (hb2 : orderOf b = 2) : a = b := by
-  rcases mem_zpowers_of_orderOf_eq_two hb2
-    (mem_zpowers_of_orderOf_eq hS ha hb (ha2.trans hb2.symm)) with h | h
-  · rw [h, orderOf_one] at ha2
-    omega
-  · exact h
 
 theorem cyclic_centralizer_kernel_small_normal_four_obstruction [Finite G] {S : Subgroup G}
     (hScyclic : IsCyclic S) (hS2 : IsPGroup 2 S) (hScard : 4 ≤ Nat.card S) {t : G}
@@ -428,7 +376,7 @@ theorem cyclic_centralizer_kernel_small_normal_four_obstruction [Finite G] {S : 
     have h' := hSH.conj_mem ⟨s, hSC hs⟩ (mem_subgroupOf.mpr hs) ⟨h, hh⟩
     simpa [mem_subgroupOf] using h'
   have hinvol : ∀ a ∈ S, orderOf a = 2 → a = t := fun a ha ha2 =>
-    eq_of_orderOf_eq_two hScyclic ha htS ha2 htorder
+    LocalAnalysis.UniquenessCase.UC22.eq_of_orderOf_two_of_isCyclic hScyclic ha htS ha2 htorder
   have hsq1 : ∀ s ∈ S, s ^ 2 = 1 → s = 1 ∨ s = t := by
     intro s hs hs2
     by_cases h1 : s = 1
@@ -458,7 +406,7 @@ theorem cyclic_centralizer_kernel_small_normal_four_obstruction [Finite G] {S : 
     set u := g⁻¹ * t * g with hudef
     have hgu : g * u * g⁻¹ = t := by rw [hudef]; group
     have huS' : u ∈ MulAut.conj g⁻¹ • S := by rw [hmem, hgu]; exact htS
-    have huorder : orderOf u = 2 := by rw [hudef, orderOf_inv_conj_eq, htorder]
+    have huorder : orderOf u = 2 := by rw [hudef, orderOf_conj_inv, htorder]
     have hu2 : u ^ 2 = 1 := by rw [← huorder]; exact pow_orderOf_eq_one u
     have hu1 : u ≠ 1 := by
       intro h
@@ -494,7 +442,7 @@ theorem cyclic_centralizer_kernel_small_normal_four_obstruction [Finite G] {S : 
         orderOf_pow_orderOf_div (orderOf_pos x).ne' h2
       have hyt : x ^ (orderOf x / 2) = t := hinvol _ (pow_mem hxS _) hyorder
       have hgy : g * x ^ (orderOf x / 2) * g⁻¹ = t :=
-        hinvol _ ((hmem _).mp (pow_mem hxS' _)) (by rw [orderOf_conj_eq, hyorder])
+        hinvol _ ((hmem _).mp (pow_mem hxS' _)) (by rw [Monster.GMS.orderOf_conj_aux, hyorder])
       rw [hyt] at hgy
       apply hut
       rw [hudef]
@@ -504,7 +452,7 @@ theorem cyclic_centralizer_kernel_small_normal_four_obstruction [Finite G] {S : 
     have hgw : g * w * g⁻¹ = s₀ := by rw [hwdef]; group
     have hwS' : w ∈ MulAut.conj g⁻¹ • S := by rw [hmem, hgw]; exact hs₀S
     have hwH : w ∈ Subgroup.centralizer {t} := hg hwS'
-    have hw2 : w ^ 2 = u := by rw [hwdef, inv_conj_pow, hs₀sq]
+    have hw2 : w ^ 2 = u := by rw [hwdef, Wreathed.BrauerWong.inv_conj_pow, hs₀sq]
     have huS : ∀ s ∈ S, u * s = s * u := by
       intro s hs
       have h := hsquare w hwH s hs
@@ -634,11 +582,11 @@ theorem cyclic_centralizer_kernel_small_normal_four_obstruction [Finite G] {S : 
           (g * (d : G) * g⁻¹) * s₀ * (g * (d : G) * g⁻¹)⁻¹ by rw [hwdef]; group]
         exact hSnorm _ hgd _ hs₀S
       have hord : orderOf (g * ((d : G) * w * (d : G)⁻¹) * g⁻¹) = orderOf s₀ := by
-        rw [orderOf_conj_eq, orderOf_conj_eq, hwdef, orderOf_inv_conj_eq]
+        rw [Monster.GMS.orderOf_conj_aux, Monster.GMS.orderOf_conj_aux, hwdef, orderOf_conj_inv]
       obtain ⟨k, hk⟩ := mem_zpowers_iff.mp (mem_zpowers_of_orderOf_eq hScyclic hmemS hs₀S hord)
       refine ⟨k, Subtype.ext ?_⟩
       simp only [coe_mul, coe_inv, SubgroupClass.coe_zpow, hwHdef]
-      have hwk : w ^ k = g⁻¹ * s₀ ^ k * g := by rw [hwdef, inv_conj_zpow]
+      have hwk : w ^ k = g⁻¹ * s₀ ^ k * g := by rw [hwdef, conj_inv_zpow]
       rw [hwk, hk]
       group
     have hBnormal : ((zpowers wK).subgroupOf C₀).Normal := by
@@ -661,7 +609,7 @@ theorem cyclic_centralizer_kernel_small_normal_four_obstruction [Finite G] {S : 
     rw [show g * (g⁻¹ * t * g) * g⁻¹ = t by group]
     exact htS)
   rw [hmain] at h1
-  have hu : g⁻¹ * t * g = t := hinvol _ h1 (by rw [orderOf_inv_conj_eq, htorder])
+  have hu : g⁻¹ * t * g = t := hinvol _ h1 (by rw [orderOf_conj_inv, htorder])
   rw [mem_centralizer_singleton_iff]
   calc g * t = g * (g⁻¹ * t * g) := by rw [hu]
     _ = t * g := by group

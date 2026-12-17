@@ -95,7 +95,7 @@ theorem core_S (hCat : CFSG.AGLEmbedding.CatalogOuterSolvable) (hF2 : KFactL32Od
       h3 (hn ▸ h.trans (Subgroup.index_dvd_card K))
     have hquot : (QuotientGroup.mk u : I ⧸ K) ∈ (J ⊔ K).map (QuotientGroup.mk' K) := by
       refine ih (Nat.card (I ⧸ K)) hQcard (I ⧸ K) rfl
-        (CFSG.LocalAnalysis.GLTheoremB.isKGroup_quotient' hK K) h3Q (actQuot ρ K hKinv)
+        (Open.IsKGroup.quotient hK K) h3Q (actQuot ρ K hKinv)
         ((J ⊔ K).map (QuotientGroup.mk' K)) ?_ ?_ (QuotientGroup.mk u) ?_
       · rintro y _ ⟨x, hx, rfl⟩
         exact ⟨ρ y x, (hJ.sup hKinv) y x hx, rfl⟩
@@ -116,7 +116,7 @@ theorem core_S (hCat : CFSG.AGLEmbedding.CatalogOuterSolvable) (hF2 : KFactL32Od
     obtain ⟨k, hk, j, hj, rfl⟩ := huset
     have hkJ : k ∈ J := by
       have hres := ih (Nat.card K) hKcard K rfl
-        (CFSG.LocalAnalysis.GLTheoremB.isKGroup_subgroup' hK K) h3K (actSub ρ K hKinv)
+        (Open.IsKGroup.subgroup hK K) h3K (actSub ρ K hKinv)
         (J.subgroupOf K)
         (fun y x hx => by
           rw [Subgroup.mem_subgroupOf] at hx ⊢

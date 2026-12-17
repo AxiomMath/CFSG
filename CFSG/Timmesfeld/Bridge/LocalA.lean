@@ -105,7 +105,7 @@ theorem special_config (hclass : ∃ d₀ : G, D = {g | IsConj d₀ g}) (hD : Is
     rcases hD.orderOf_mul hw ha' with h | h | h
     · exfalso
       apply haw
-      exact ((commute_iff_mul_sq_eq_one hw2 ha2).2 (by rw [← h, pow_orderOf_eq_one])).symm
+      exact ((commute_iff_sq_eq_one hw2 ha2).2 (by rw [← h, pow_orderOf_eq_one])).symm
     · exact h
     · exfalso
       have hwb : Odd (orderOf (w * b)) := by
@@ -156,7 +156,7 @@ theorem special_config (hclass : ∃ d₀ : G, D = {g | IsConj d₀ g}) (hD : Is
   refine ⟨h4, h4b, hsq, hpD, hap.symm, hbp.symm, hwp.symm, ?_⟩
   rcases hD.orderOf_mul hpD hc with h | h | h
   · exfalso
-    exact hpc ((commute_iff_mul_sq_eq_one (hD.mul_self_eq_one hpD) (hD.mul_self_eq_one hc)).2
+    exact hpc ((commute_iff_sq_eq_one (hD.mul_self_eq_one hpD) (hD.mul_self_eq_one hc)).2
       (by rw [← h, pow_orderOf_eq_one])).symm
   · exact h
   · exact absurd (by rwa [orderOf_mul_comm_eq] at h) hpc'

@@ -26,7 +26,7 @@ theorem noN1_Sz8 {Y : Type} [Group Y]
   let e' : Y ≃* CFSG.Open.Sz 1 := e.trans (MulEquiv.subgroupCongr (szModel_eq_open_sz 1))
   have hBT : BenderType Y 3 2 1 := .suzuki 1 le_rfl e
   have : IsSimpleGroup Y := hBT.isSimple
-  have hL := isBenderGroup_of_mulEquiv_sz le_rfl e'
+  have hL := CGT.Timmesfeld75.isBenderGroup_of_mulEquiv_sz le_rfl e'
   have hp : p.Prime := h.1
   have hbo : orderOf b = p := h.2.2.1
   by_cases hp3 : p = 3

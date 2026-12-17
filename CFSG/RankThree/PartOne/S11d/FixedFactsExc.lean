@@ -13,7 +13,6 @@ open CFSG CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.Li
 open CFSG.RankThree.PartOne CFSG.RankThree.PartOne.Sec66T CFSG.RankThree.Chevalley
 open CFSG.RankThree.LocalRank SteinbergBT
 open CFSG.Assembly.LowTwoRank (StatedLieTag StatedLieAdmissible)
-open CFSG.LieType.CurtisTits (lieModel_of_mulEquiv)
 open CFSG.SignalizerFunctorTheorem.CatalogBridge (NonLocalized)
 open CFSG.ComponentClassification.UnbalancedCatalog (even_G2_exact_automorphism_normal_form)
 
@@ -80,7 +79,7 @@ theorem tagFixedFacts_G2
     · exact absurd h (by decide)
   have hn0 : n = 0 := ((lieModel_untwisted_iff untwistedTag_G2).mp hM).1
   subst hn0
-  have hf₀2 : 2 ≤ f₀ := two_le_of_admissible_G2 hadm
+  have hf₀2 : 2 ≤ f₀ := Quasithin.LieOver.lo1_two_le_of_g2 hadm
   have hf2 : 2 ≤ p * f₀ := le_trans hf₀2 (Nat.le_mul_of_pos_left f₀ hp.pos)
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨K, hKf, hKfin, hKcard, ⟨e⟩⟩ := exists_adjoint_equiv untwistedTag_G2 hM

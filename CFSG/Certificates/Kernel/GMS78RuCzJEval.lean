@@ -14,7 +14,7 @@ open CFSG.EvenSporadicStandard.Fin76b.AutETable (mt ix tab ev)
 variable {M : Array (Array Nat)} {inv : Array Nat} {c : ArrCert} {RW : Nat → Nat}
   {PAR LAB INV : Nat}
 
-private theorem getD_lt {t : List Nat} (ht : ∀ x ∈ t, x < 2048) (i : Nat) : t.getD i 0 < 2048 := by
+public theorem getD_lt {t : List Nat} (ht : ∀ x ∈ t, x < 2048) (i : Nat) : t.getD i 0 < 2048 := by
   have := fget11_lt (czPack t) i
   rwa [czPack_fget ht] at this
 
@@ -110,7 +110,7 @@ theorem homVal_eq (I : TabI M inv c RW PAR LAB INV) {t : List Nat} (ht : ∀ x �
     {a : Nat} (ha : a < 2048) : homVal M c t 2048 a = czHomVal RW PAR LAB (czPack t) a :=
   homVal_kHV I ht 2048 a ha
 
-private theorem ix_tab {n a : Nat} {f : Nat → Nat} (ha : a < n) : ix (tab n f) a = f a := by
+public theorem ix_tab {n a : Nat} {f : Nat → Nat} (ha : a < n) : ix (tab n f) a = f a := by
   simp [ix, tab, Array.getD, ha]
 
 private theorem ix_tab_ge {n a : Nat} {f : Nat → Nat} (ha : ¬ a < n) : ix (tab n f) a = 0 := by
@@ -137,3 +137,17 @@ theorem czEvs_evW (I : TabI M inv c RW PAR LAB INV) {t : List Nat} (ht : ∀ x �
 end CFSG.KC.GMS.CzJ
 
 end
+
+namespace CFSG.KC.GMS.CzJ
+open CFSG.KC.GMS
+open CFSG.ComponentClassification.GMS78.RuCz
+open CFSG.Monster.B.Fischer
+variable {M : Array (Array Nat)} {inv : Array Nat} {c : ArrCert} {RW : Nat → Nat} {PAR : Nat} {LAB : Nat} {INV : Nat}
+
+public theorem evs_lt (I : TabI M inv c RW PAR LAB INV) (gi : List Nat) (W : List (List Nat)) :
+    ∀ x ∈ W.map (evW M inv gi), x < 2048 := by
+  intro x hx
+  obtain ⟨w, -, rfl⟩ := List.mem_map.1 hx
+  exact evW_lt I gi w
+
+end CFSG.KC.GMS.CzJ

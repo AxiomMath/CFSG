@@ -2,6 +2,13 @@ module
 
 public import CFSG.CharacterTheory.Semidihedral.Principal.ExactGL2CharacterColumns
 public import CFSG.CharacterTheory.Semidihedral.Principal.GL2ThreeProfile
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -11,62 +18,14 @@ namespace CFSG.Semidihedral.GL2Recognition
 
 open CFSG.Semidihedral.Principal CFSG.Semidihedral.Principal.GL2ThreeCharacters
 open CFSG.Semidihedral.FourPointMatrices (normalUnit normalUnit_surjective)
-open CFSG.TwoRankLowerBound.Helpers (orderOf_eq_of_isConj)
 
 section Classes
 
 variable {G : Type*} [Group G]
 
-theorem orderOf_conj (c g : G) : orderOf (c * g * c⁻¹) = orderOf g := by
-  have h := MulEquiv.orderOf_eq (MulAut.conj c) g
-  rwa [MulAut.conj_apply] at h
-
 theorem orderOf_pred_of_isConj (Q : ℕ → Prop) {g h : G} (hgh : IsConj g h)
     (hg : Q (orderOf g)) : Q (orderOf h) :=
-  (orderOf_eq_of_isConj hgh) ▸ hg
-
-theorem card_centralizer_conj (c g : G) :
-    Nat.card (Subgroup.centralizer ({c * g * c⁻¹} : Set G)) =
-      Nat.card (Subgroup.centralizer ({g} : Set G)) := by
-  have h := card_centralizer_mulEquiv (MulAut.conj c) g
-  rw [MulAut.conj_apply] at h
-  exact h.symm
-
-theorem nonempty_centralizer_mulEquiv_of_isConj {g h : G} (hgh : IsConj g h) :
-    Nonempty (Subgroup.centralizer ({g} : Set G) ≃* Subgroup.centralizer ({h} : Set G)) := by
-  obtain ⟨c, rfl⟩ := isConj_iff.mp hgh
-  refine ⟨
-    { toFun := fun x => ⟨c * x * c⁻¹, ?_⟩
-      invFun := fun y => ⟨c⁻¹ * y * c, ?_⟩
-      left_inv := fun x => Subtype.ext (by simp [mul_assoc])
-      right_inv := fun y => Subtype.ext (by simp [mul_assoc])
-      map_mul' := fun x y => Subtype.ext (by simp [mul_assoc]) }⟩
-  · have hx := Subgroup.mem_centralizer_singleton_iff.mp x.2
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    calc c * ↑x * c⁻¹ * (c * g * c⁻¹) = c * (↑x * g) * c⁻¹ := by group
-      _ = c * (g * ↑x) * c⁻¹ := by rw [hx]
-      _ = c * g * c⁻¹ * (c * ↑x * c⁻¹) := by group
-  · have hy := Subgroup.mem_centralizer_singleton_iff.mp y.2
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    calc c⁻¹ * ↑y * c * g = c⁻¹ * (↑y * (c * g * c⁻¹)) * c := by group
-      _ = c⁻¹ * ((c * g * c⁻¹) * ↑y) * c := by rw [hy]
-      _ = g * (c⁻¹ * ↑y * c) := by group
-
-theorem isConj_of_isConj_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) {a b : A}
-    (h : IsConj (e a) (e b)) : IsConj a b := by
-  obtain ⟨c, hc⟩ := isConj_iff.mp h
-  refine isConj_iff.mpr ⟨e.symm c, e.injective ?_⟩
-  rw [map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply, hc]
-
-theorem isConj_coe {H : Subgroup G} {x y : H} (h : IsConj x y) : IsConj (x : G) (y : G) :=
-  H.subtype.map_isConj h
-
-theorem card_eq_mul_of_card_fiber {α β : Type*} [Finite α] [Finite β] (F : α → β) (k : ℕ)
-    (h : ∀ b, Nat.card {a // F a = b} = k) : Nat.card α = k * Nat.card β := by
-  have := Fintype.ofFinite β
-  rw [← Nat.card_congr (Equiv.sigmaFiberEquiv F), Nat.card_sigma,
-    Finset.sum_congr rfl fun b _ => h b, Finset.sum_const, Finset.card_univ, smul_eq_mul,
-    mul_comm, Nat.card_eq_fintype_card]
+  (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hgh) ▸ hg
 
 theorem card_eq_mul_card_classes [Finite G] (P : G → Prop)
     (hP : ∀ g h : G, IsConj g h → P g → P h)
@@ -349,7 +308,7 @@ theorem mulEquiv_facts_of_pow_eq (ht : orderOf t = 2)
   · rw [← map_pow, ← mulEquiv_self_eq_neg_one ht φ]
     congr 1
     exact Subtype.ext (by simp [hk])
-  · rw [← card_centralizer_mulEquiv φ]
+  · rw [← card_centralizer_congr φ]
     exact card_centralizer_eq_of_le (Subgroup.centralizer ({t} : Set G))
       ⟨g, mem_centralizer_of_pow_eq hk⟩ (centralizer_le_of_pow_eq hk)
 
@@ -364,8 +323,8 @@ theorem card_centralizer_of_even_orderOf [Finite G]
   obtain ⟨c, hc⟩ := exists_conj_pow_half_eq hinv ht hg
   obtain ⟨hord, hpow, hcard⟩ := mulEquiv_facts_of_pow_eq ht φ hc
   generalize φ ⟨c * g * c⁻¹, mem_centralizer_of_pow_eq hc⟩ = h at hord hpow hcard
-  rw [card_centralizer_conj] at hcard
-  rw [orderOf_conj] at hord
+  rw [natCard_centralizer_conj] at hcard
+  rw [Monster.GMS.orderOf_conj_aux] at hord
   rw [hcard, ← hord]
   rw [← hord] at hpow hg
   obtain ⟨hmem, h2⟩ := GL2_even_order_of_pow_half_eq_neg_one hg hpow
@@ -386,10 +345,10 @@ theorem isConj_of_orderOf_eq_four_or_six [Finite G]
   have hconj : IsConj (φ ⟨c₁ * g₁ * c₁⁻¹, mem_centralizer_of_pow_eq hc₁⟩)
       (φ ⟨c₂ * g₂ * c₂⁻¹, mem_centralizer_of_pow_eq hc₂⟩) := by
     apply isConj_GL2_of_orderOf_eq
-    · rw [hord₁, hord₂, orderOf_conj, orderOf_conj, h12]
-    · rw [hord₁, orderOf_conj]
+    · rw [hord₁, hord₂, Monster.GMS.orderOf_conj_aux, Monster.GMS.orderOf_conj_aux, h12]
+    · rw [hord₁, Monster.GMS.orderOf_conj_aux]
       exact hk
-  have hG := isConj_coe (isConj_of_isConj_mulEquiv φ hconj)
+  have hG := isConj_coe (isConj_of_equiv φ hconj)
   exact (isConj_iff.mpr ⟨c₁, rfl⟩).trans (hG.trans (isConj_iff.mpr ⟨c₂, rfl⟩).symm)
 
 theorem mulEquiv_symm_neg_one (ht : orderOf t = 2)
@@ -440,9 +399,9 @@ theorem order_eight_classes [Finite G]
         IsConj ((φ.symm y : Subgroup.centralizer ({t} : Set G)) : G) g := by
       intro y hy
       rw [← MulEquiv.apply_symm_apply φ y] at hy
-      exact (isConj_coe (isConj_of_isConj_mulEquiv φ hy)).trans (isConj_iff.mpr ⟨c, rfl⟩).symm
+      exact (isConj_coe (isConj_of_equiv φ hy)).trans (isConj_iff.mpr ⟨c, rfl⟩).symm
     have h8 : orderOf (φ ⟨c * g * c⁻¹, mem_centralizer_of_pow_eq hc⟩) = 8 := by
-      rw [hord', orderOf_conj, hg]
+      rw [hord', Monster.GMS.orderOf_conj_aux, hg]
     rcases isConj_a0_of_orderOf_eq_eight h8 with h | h
     · exact Or.inl (hback _ h)
     · exact Or.inr (hback _ h)

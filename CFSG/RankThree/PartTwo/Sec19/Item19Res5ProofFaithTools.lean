@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.CTP.SeitzMaxSLRoot
 public import CFSG.RankThree.PartTwo.KFacts.AutPSL
 public import CFSG.RankThree.PartTwo.Sec19.Item19Res5ProofFaithRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -43,29 +44,6 @@ theorem card_closure_eq_nine [Finite G] {a b : G} (hab : a * b = b * a) (ha : a 
     have heq := Subgroup.eq_of_le_of_card_ge hzD (by rw [hz3, hm]; norm_num)
     exact hba (heq ▸ hbD)
   · simpa using hm
-
-theorem mem_of_pow_card_eq_one [Finite G] [IsCyclic G] (R : Subgroup G) {x : G}
-    (hx : x ^ Nat.card R = 1) : x ∈ R := by
-  classical
-  have := Fintype.ofFinite G
-  set n := Nat.card R with hn
-  have hn0 : 0 < n := Nat.card_pos
-  set T : Finset G := Finset.univ.filter (fun y : G => y ^ n = 1) with hT
-  have hTle : T.card ≤ n := IsCyclic.card_pow_eq_one_le hn0
-  set S : Finset G := Finset.univ.filter (fun y : G => y ∈ R) with hS
-  have hSn : S.card = n := by
-    rw [hn, ← Nat.card_eq_finsetCard]
-    exact Nat.card_congr (Equiv.subtypeEquivRight (fun y => by simp [hS]))
-  have hST : S ⊆ T := by
-    intro y hy
-    simp only [hS, Finset.mem_filter, Finset.mem_univ, true_and] at hy
-    simp only [hT, Finset.mem_filter, Finset.mem_univ, true_and]
-    have h1 : (⟨y, hy⟩ : R) ^ n = 1 := pow_card_eq_one'
-    exact congrArg Subtype.val h1
-  have heq : S = T := Finset.eq_of_subset_of_card_le hST (by rw [hSn]; exact hTle)
-  have hxT : x ∈ T := by simp [hT, hx]
-  rw [← heq] at hxT
-  simpa [hS] using hxT
 
 end Groups
 

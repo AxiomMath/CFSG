@@ -70,13 +70,6 @@ theorem sp6Dstar_not_lieModel_PSU {V₁ : Subgroup G}
   · exact absurd ht (by decide)
   · exact absurd ht (by decide)
 
-omit [Finite G] in
-theorem eq_zero_of_symThreeSquare_ones {ε : ZMod 2} (h : symThreeSquare ε (fun _ => 1) = 0) :
-    ε = 0 := by
-  have h1 := congrArg (fun B : ↥(binarySymMatrices 3) => (B : Matrix (Fin 3) (Fin 3) (ZMod 2)) 0 0)
-    h
-  simpa [coe_symThreeSquare, vecMulVec_apply] using h1
-
 theorem sp6_lagrangian_branch (hF : Sp6LagrangianFullOddCoreStmt) (hGs : IsSimpleGroup G)
     (hGnab : ∃ x y : G, x * y ≠ y * x) (hKP : CFSG.Assembly.KProper CFSG.Blueprint.Catalog G)
     (hL : CFSG.Assembly.ComponentType.IsStandardSubgroup L)
@@ -135,7 +128,7 @@ theorem sp6_lagrangian_branch (hF : Sp6LagrangianFullOddCoreStmt) (hGs : IsSimpl
     exact Nat.not_even_iff_odd.2 hGodd
       ((even_iff_two_dvd.1 heven).trans hdvd |> even_iff_two_dvd.2)
   have hmodelL : CFSG.Blueprint.LieModel L .PSp 3 2 1 :=
-    CFSG.LieType.CurtisTits.lieModel_of_mulEquiv
+    Blueprint.LieModel.of_mulEquiv
       ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot) hmodel
   have hH := hodd z hz
   obtain ⟨hTz, hzC, hsup, hinf, hrest⟩ :=
@@ -206,34 +199,6 @@ theorem sp6_lagrangian_branch (hF : Sp6LagrangianFullOddCoreStmt) (hGs : IsSimpl
     -, -, -, -, -, hlayer⟩ := hbranch rfl
   exact ⟨_, hlayer⟩
 
-omit [Finite G] in
-theorem sp6LayerSimple_of_isSimpleGroup {V₁ : Subgroup G}
-    (hconc : Sp6LagrangianLayerConclusion φ he z V₁) (hDs : IsSimpleGroup (sp6Dstar φ he z)) :
-    Sp6LayerSimple φ he z := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -,
-    -, -, -, -, -, hxor, -⟩ := hconc
-  rcases hxor with ⟨hs, -⟩ | ⟨htwo, -⟩
-  · exact hs
-  exfalso
-  obtain ⟨D₁, D₂, -, -, -, hD₁s, -, hD₂s, -, hsup, hinf, hcomm, -⟩ := htwo
-  have hD₁le : D₁ ≤ sp6Dstar φ he z := hsup ▸ le_sup_left
-  have hD₂le : D₂ ≤ sp6Dstar φ he z := hsup ▸ le_sup_right
-  have hD₂N : D₂ ≤ normalizer (D₁ : Set (Sp6Y φ he z)) := fun y hy =>
-    centralizer_le_normalizer _ (mem_centralizer_iff.2 fun x hx =>
-      (mem_centralizer_iff.1 (commutator_eq_bot_iff_le_centralizer.1 hcomm hx) y hy).symm)
-  have hn : (D₁.subgroupOf (sp6Dstar φ he z)).Normal := by
-    rw [normal_subgroupOf_iff_le_normalizer hD₁le, ← hsup]
-    exact sup_le le_normalizer hD₂N
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (D₁.subgroupOf (sp6Dstar φ he z)) with h | h
-  · have h1 : D₁ = ⊥ := by
-      rw [subgroupOf_eq_bot, disjoint_iff, inf_of_le_left hD₁le] at h
-      exact h
-    exact (nontrivial_iff_ne_bot D₁).1 hD₁s.toNontrivial h1
-  · have h1 : D₂ ≤ D₁ := (subgroupOf_eq_top.1 h).trans' hD₂le
-    have h2 : D₂ = ⊥ := by
-      rw [← hinf, inf_of_le_right h1]
-    exact (nontrivial_iff_ne_bot D₂).1 hD₂s.toNontrivial h2
-
 theorem standard_binary_symplectic_six_elementary_lagrangian_even_unitary_ambient_exclusion
     (hF : Sp6LagrangianFullOddCoreStmt) (hGs : IsSimpleGroup G)
     (hGnab : ∃ x y : G, x * y ≠ y * x) (hKP : CFSG.Assembly.KProper CFSG.Blueprint.Catalog G)
@@ -268,7 +233,7 @@ theorem standard_binary_symplectic_six_elementary_lagrangian_even_unitary_ambien
     fun E' ⟨h1, h2, h3⟩ => hE₂uniq E' h1 h2 h3⟩, hE₂el, hC₂N, hC₂card,
     fun hC₂el hDs _ n f _ _ => ?_⟩
   obtain ⟨V₁, hconc⟩ := hlayer hC₂el
-  exact sp6Dstar_not_lieModel_PSU φ he z hconc (sp6LayerSimple_of_isSimpleGroup φ he z hconc hDs)
+  exact sp6Dstar_not_lieModel_PSU φ he z hconc (SteinbergBM.sp6LayerSimple_of_simple φ he z hconc hDs)
     n f
 
 end CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSix.Degree64

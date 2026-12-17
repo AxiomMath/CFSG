@@ -1,17 +1,13 @@
 module
 
 public import CFSG.Monster.Existence.StdOdd.Cert.Sylow57
+import CFSG.Shared.LieType.Chevalley.C2E6NativeF4Building
 
 public section
 
 namespace CFSG.Monster.Existence.StdOdd.Cert
 
 open CFSG.LieType.Chevalley.C2E6Std
-
-private theorem card_rgrp :
-    Nat.card Rgrp = 2 ^ 36 * 3 ^ 9 * 5 ^ 2 * 7 ^ 2 * 11 * 13 * 17 * 19 := by
-  rw [card_stdGroup]
-  norm_num
 
 theorem centralizerFacts_of_reps
     (h5 : Nat.card (Subgroup.centralizer ({rep5} : Set Rgrp)) = 100800)

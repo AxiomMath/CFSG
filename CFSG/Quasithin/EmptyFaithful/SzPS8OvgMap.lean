@@ -15,15 +15,6 @@ namespace SzPS8
 
 section Sylow
 
-theorem isSylowTwoOf_map_of_injective {G G' : Type*} [Group G] [Group G'] {f : G →* G'}
-    (hf : Function.Injective f) {S H : Subgroup G} (h : IsSylowTwoOf S H) :
-    IsSylowTwoOf (S.map f) (H.map f) := by
-  obtain ⟨hle, hp, hidx⟩ := h
-  refine ⟨Subgroup.map_mono hle, hp.of_equiv (S.equivMapOfInjective f hf), ?_⟩
-  show ¬ 2 ∣ (S.map f).relIndex (H.map f)
-  rw [Subgroup.relIndex_map_map_of_injective S H hf]
-  exact hidx
-
 end Sylow
 
 section Transport

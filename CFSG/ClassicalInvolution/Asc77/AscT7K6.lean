@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT7DRS
 public import CFSG.ClassicalInvolution.Asc77.WP3Layer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -98,7 +99,7 @@ theorem exists_decomp (hs : Hyp23Setting p f Ω K K' z) (hd : Hyp23bData Ω K K'
   have huRR' : u ∈ R ⊔ R' := by
     rw [← heq]
     exact ⟨hWS hd.huW, hd.hu⟩
-  obtain ⟨a, ha, b, hb, hab⟩ := AscE186.exists_mul_of_mem_sup_of_commutes hc huRR'
+  obtain ⟨a, ha, b, hb, hab⟩ := ModelFacts.TG3.mem_sup_of_commutes hc huRR'
   have hu2' : (a * b) * (a * b) = 1 := by rw [hab]; exact hd.hu2
   have hsq := sq_eq_of_mul_involution hs hR hR' hc ha hb hu2' (by rw [hab]; exact hd.hu1)
     (by rw [hab]; exact hd.huz)
@@ -106,7 +107,7 @@ theorem exists_decomp (hs : Hyp23Setting p f Ω K K' z) (hd : Hyp23bData Ω K K'
   obtain ⟨hRW, -, hcyc, h4, -⟩ := Thompson.inf_W_of_mem_D hp hq hΩ hd.hW hRD hKΩ hR
   have haW : a ∈ W := by
     by_contra haW
-    obtain ⟨v, hv, hv2⟩ := Thompson.exists_sq_ne_one hcyc (by omega)
+    obtain ⟨v, hv, hv2⟩ := skel_exists_sq_ne hcyc (by omega)
     have hvKW : v ∈ K ⊓ W := by rw [← hRW]; exact hv
     have hinv : a * v * a⁻¹ = v⁻¹ :=
       Thompson.conj_eq_inv_of_mem_inf_W hp hq hΩ hd.hW hKΩ hRD hR ha haW hvKW

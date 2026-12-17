@@ -1093,10 +1093,10 @@ private theorem conjugacySum_mem_center
   apply Finset.sum_congr rfl
   intro x _
   simp only [F, MonoidAlgebra.coeff_single, Finsupp.single_apply]
-  change (if x * a * x⁻¹ = y * g * y⁻¹ then 1 else 0) =
-    if (y⁻¹ * x) * a * (y⁻¹ * x)⁻¹ = g then 1 else 0
-  have hiff : x * a * x⁻¹ = y * g * y⁻¹ ↔
-      (y⁻¹ * x) * a * (y⁻¹ * x)⁻¹ = g := by
+  change (if y * g * y⁻¹ = x * a * x⁻¹ then 1 else 0) =
+    if g = (y⁻¹ * x) * a * (y⁻¹ * x)⁻¹ then 1 else 0
+  have hiff : y * g * y⁻¹ = x * a * x⁻¹ ↔
+      g = (y⁻¹ * x) * a * (y⁻¹ * x)⁻¹ := by
     constructor
     · intro h
       have h' := congrArg (fun z : G => y⁻¹ * z * y) h

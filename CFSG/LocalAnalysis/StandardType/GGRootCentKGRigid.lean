@@ -2,6 +2,7 @@ module
 
 public import CFSG.Assembly.Defs
 import CFSG.LocalAnalysis.StandardType.GGRootNormInner
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -37,8 +38,8 @@ theorem exists_levi_conj_eq_of_mem_pCoreOf {U G : Type} [Group U] [Group G]
   set M : Subgroup G := Subgroup.normalizer (ψ.range : Set G) ⊓
     Subgroup.centralizer {ψ x₀} with hM
   set P : Subgroup G := pCoreOf 2 M with hP
-  have hPM : P ≤ M := GGRootNorm.pCoreOf_le M
-  have hP2 : IsPGroup 2 P := GGRootNorm.isPGroup_pCoreOf M
+  have hPM : P ≤ M := RCKC1.rckGL1_pCoreOf_le M
+  have hP2 : IsPGroup 2 P := ASVolI.burnsideI23x_pCoreOf_isPGroup M
   have hMN : M ≤ Subgroup.normalizer (P : Set G) := GGRootNorm.le_normalizer_pCoreOf M
   have hLle : L ≤ Subgroup.centralizer {x₀} := hCx ▸ le_sup_right
   have hCxN : Subgroup.centralizer {x₀} ≤ Subgroup.normalizer (Q : Set U) := by

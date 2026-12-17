@@ -3,6 +3,8 @@ module
 public import CFSG.Assembly.Defs
 import CFSG.GroupTheory.ElemAbelianClosure
 import CFSG.Open.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -70,24 +72,6 @@ theorem le_of_isSubnormal (h : GGControlsStrongFusion H E) {e : G} (he : e ∈ E
 
 end GGControlsStrongFusion
 
-theorem mem_zpowers_of_orderOf_prime {e y : G} (he : (orderOf e).Prime)
-    (hy : y ∈ Subgroup.zpowers e) (hy1 : y ≠ 1) : e ∈ Subgroup.zpowers y := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  have hpow : (e ^ k) ^ orderOf e = 1 := by
-    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, pow_orderOf_eq_one,
-      one_zpow]
-  have hord : orderOf (e ^ k) = orderOf e := by
-    rcases (Nat.dvd_prime he).mp (orderOf_dvd_of_pow_eq_one hpow) with h | h
-    · exact absurd (orderOf_eq_one_iff.mp h) hy1
-    · exact h
-  have hfin : Finite (Subgroup.zpowers e) :=
-    Nat.finite_of_card_ne_zero (by rw [Nat.card_zpowers]; exact he.ne_zero)
-  have heq : Subgroup.zpowers (e ^ k) = Subgroup.zpowers e :=
-    Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr hy)
-      (by rw [Nat.card_zpowers, Nat.card_zpowers, hord])
-  rw [heq]
-  exact Subgroup.mem_zpowers e
-
 theorem ggControlsStrongFusion_zpowers_iff {H : Subgroup G} {e : G} (he : (orderOf e).Prime) :
     GGControlsStrongFusion H (Subgroup.zpowers e) ↔
       e ∈ H ∧ ∀ g : G, g⁻¹ * e * g ∈ H → g ∈ H := by
@@ -98,7 +82,7 @@ theorem ggControlsStrongFusion_zpowers_iff {H : Subgroup G} {e : G} (he : (order
   rw [ggControlsStrongFusion_iff, Subgroup.zpowers_le]
   refine ⟨fun h => ⟨h.1, fun g hg => h.2 e (Subgroup.mem_zpowers e) he1 g hg⟩,
     fun h => ⟨h.1, fun y hy hy1 g hg => h.2 g ?_⟩⟩
-  obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp (mem_zpowers_of_orderOf_prime he hy hy1)
+  obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp (mem_zpowers_of_prime he hy hy1)
   have : g⁻¹ * e * g = (g⁻¹ * y * g) ^ m := by
     rw [← hm]
     have h := map_zpow (MulAut.conj g⁻¹) y m
@@ -141,47 +125,8 @@ theorem mem_of_sq_eq_one_of_odd_relIndex {G₀ M : Subgroup G} (hN : (G₀.subgr
   have hmem : (⟨t, htM⟩ : M) ∈ G₀.subgroupOf M := (QuotientGroup.eq_one_iff _).mp hq
   exact Subgroup.mem_subgroupOf.mp hmem
 
-theorem exists_sylow_two_map_eq_of_odd_relIndex [Finite G] {G₀ M : Subgroup G} (hle : G₀ ≤ M)
-    (hodd : Odd (G₀.relIndex M)) (T : Sylow 2 G₀) :
-    ∃ T' : Sylow 2 M, (T' : Subgroup M).map M.subtype = (T : Subgroup G₀).map G₀.subtype := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set P : Subgroup G := (T : Subgroup G₀).map G₀.subtype with hPdef
-  have hPG₀ : P ≤ G₀ := Subgroup.map_subtype_le _
-  have hPp : IsPGroup 2 P := T.isPGroup.map G₀.subtype
-  have hP'p : IsPGroup 2 (P.subgroupOf M) :=
-    hPp.comap_of_injective M.subtype Subtype.coe_injective
-  have hPT : P.subgroupOf G₀ = (T : Subgroup G₀) :=
-    Subgroup.comap_map_eq_self_of_injective Subtype.coe_injective _
-  have hidx : ¬ 2 ∣ (P.subgroupOf M).index := by
-    have h1 := Subgroup.relIndex_mul_relIndex P G₀ M hPG₀ hle
-    have h2 : P.relIndex G₀ = (T : Subgroup G₀).index := by
-      rw [Subgroup.relIndex, hPT]
-    change ¬ 2 ∣ P.relIndex M
-    rw [← h1, h2]
-    intro h
-    rcases (Nat.prime_two.dvd_mul).mp h with h | h
-    · exact T.not_dvd_index h
-    · exact Nat.two_dvd_ne_zero.mpr (Nat.odd_iff.mp hodd) h
-  refine ⟨hP'p.toSylow hidx, ?_⟩
-  change (P.subgroupOf M).map M.subtype = P
-  rw [Subgroup.subgroupOf_map_subtype, inf_eq_left]
-  exact hPG₀.trans hle
-
 theorem isElemAbelian_map_hom {p : ℕ} {E : Subgroup G} (hE : IsElemAbelian p E) (f : G →* G) :
     IsElemAbelian p (E.map f) := CFSG.Open.IsElemAbelian.map hE _
-
-theorem mem_normalizer_of_map_conj_eq {H : Subgroup G} {x : G}
-    (h : H.map (MulAut.conj x).toMonoidHom = H) : x ∈ Subgroup.normalizer (H : Set G) := by
-  refine Subgroup.mem_normalizer_iff.mpr fun a => ⟨fun ha => ?_, fun ha => ?_⟩
-  · rw [← h]
-    exact Subgroup.mem_map.mpr ⟨a, ha, rfl⟩
-  · rw [← h] at ha
-    obtain ⟨a', ha', heq⟩ := Subgroup.mem_map.mp ha
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at heq
-    have : a' = a := by
-      have := congrArg (fun y => x⁻¹ * y * x) heq
-      simpa [mul_assoc] using this
-    rwa [← this]
 
 theorem exists_mem_normalizer_conj_eq [Finite G] {p : ℕ} [Fact p.Prime] {Bs : Subgroup G}
     (hBs : IsElemAbelian p Bs) (P : Sylow p G)
@@ -247,9 +192,9 @@ theorem exists_mem_normalizer_conj_eq [Finite G] {p : ℕ} [Fact p.Prime] {Bs : 
     congr 1
     ext a
     simp [MulAut.conj_apply, mul_assoc]
-  have hhN : h ∈ Subgroup.normalizer (Bs : Set G) := mem_normalizer_of_map_conj_eq h1
+  have hhN : h ∈ Subgroup.normalizer (Bs : Set G) := mem_normalizer_of_map_conj_eq' h1
   have hkN : h * ((c : G) * g⁻¹) ∈ Subgroup.normalizer (Bs : Set G) :=
-    mem_normalizer_of_map_conj_eq (hcomp ▸ h2)
+    mem_normalizer_of_map_conj_eq' (hcomp ▸ h2)
   have hcgN : (c : G) * g⁻¹ ∈ Subgroup.normalizer (Bs : Set G) := by
     have := Subgroup.mul_mem _ (Subgroup.inv_mem _ hhN) hkN
     rwa [inv_mul_cancel_left] at this
@@ -301,29 +246,5 @@ theorem mem_of_mem_centralizer_of_maximal [Finite G] {p : ℕ} {Bs : Subgroup G}
     rw [h]
     exact le_sup_right (a := Bs) (Subgroup.mem_zpowers e)
   exact absurd (hmax E hEab) (not_le.mpr (Subgroup.card_lt_of_lt hlt))
-
-theorem exists_sylow_eq_map_of_normalizer_le [Finite G] {p : ℕ} [Fact p.Prime] {M : Subgroup G}
-    (P : Sylow p M)
-    (hN : Subgroup.normalizer (((P : Subgroup M).map M.subtype : Subgroup G) : Set G) ≤ M) :
-    ∃ Q : Sylow p G, (Q : Subgroup G) = (P : Subgroup M).map M.subtype := by
-  set P₀ : Subgroup G := (P : Subgroup M).map M.subtype with hP₀
-  have hP₀p : IsPGroup p P₀ := P.isPGroup.map M.subtype
-  obtain ⟨n, hn⟩ := hP₀p.exists_card_eq
-  have hmod := Sylow.card_quotient_normalizer_modEq_card_quotient hn
-  have hPM : P₀.subgroupOf M = (P : Subgroup M) :=
-    Subgroup.comap_map_eq_self_of_injective Subtype.coe_injective _
-  have hrel : ¬ p ∣ P₀.relIndex (Subgroup.normalizer (P₀ : Set G)) := by
-    intro h
-    have h1 := Subgroup.relIndex_mul_relIndex P₀ (Subgroup.normalizer (P₀ : Set G)) M
-      Subgroup.le_normalizer hN
-    have h2 : p ∣ P₀.relIndex M := h1 ▸ Dvd.dvd.mul_right h _
-    rw [Subgroup.relIndex, hPM] at h2
-    exact P.not_dvd_index h2
-  have hidx : ¬ p ∣ P₀.index := by
-    intro h
-    apply hrel
-    have h' : p ∣ Nat.card (G ⧸ P₀) := by rwa [← Subgroup.index_eq_card]
-    exact (hmod.dvd_iff (dvd_refl p)).mpr h'
-  exact ⟨hP₀p.toSylow hidx, rfl⟩
 
 end CFSG.StandardType

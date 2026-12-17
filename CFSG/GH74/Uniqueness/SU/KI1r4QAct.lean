@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.Uniqueness.SU.KI1r4QAbs
 public import CFSG.GH74.Uniqueness.SU.SU5L34
 public import CFSG.Assembly.OrderReductions.FrattiniAutomorphisms
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -199,7 +200,7 @@ theorem card_map_actV [Finite H] {R : Subgroup H} (hR2 : IsPGroup 2 R)
   have hrange : ((actV R).comp (P.subgroupOf (normalizer (R : Set H))).subtype).range =
       (P.subgroupOf (normalizer (R : Set H))).map (actV R) := by
     rw [MonoidHom.range_comp, Subgroup.range_subtype]
-  rw [← hrange, card_range_of_injective hinj]
+  rw [← hrange, card_range_eq_of_injective hinj]
   exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hPN).toEquiv
 
 theorem actV_preserves_of_odd {R U₁ U₂ : Subgroup H} (hF : L34Facts R U₁ U₂)

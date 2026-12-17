@@ -36,7 +36,7 @@ theorem quotient_B_of_ne_bot {G : Type} [Group G] [Finite G]
     (hC : ∀ {X Y : Type} [Group X] [Group Y], X ≃* Y → C Y → C X)
     (hK : KProper C G) (ih : InductionHypothesis C G)
     (N : Subgroup G) [N.Normal] (hne : N ≠ ⊥) : CentralTwoBInclusion.Property (G ⧸ N) :=
-  smaller_quotient_B hC hK ih N (MinimalBCenter.quotient_card_lt N hne)
+  smaller_quotient_B hC hK ih N (card_quotient_lt_of_ne_bot N hne)
 
 theorem odd_center_of_failure {G : Type} [Group G] [Finite G]
     (hC : ∀ {X Y : Type} [Group X] [Group Y], X ≃* Y → C Y → C X)

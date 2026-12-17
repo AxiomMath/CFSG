@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecKIK2e
 public import CFSG.Quasithin.Background.A3Structure313SL2
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.FeitThompson.OddOrderTheorem_10
 
 public section
 
@@ -29,7 +31,7 @@ theorem false_of_sl2_quot {Y X : Type} [Group Y] [Finite Y] [Group X] (π : Y �
       QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
   have hcardY := Subgroup.card_eq_card_quotient_mul_card_subgroup (CFSG.oddCore ↥T)
   rw [Nat.card_congr e.toEquiv, A313.card_sl2 hp] at hcardY
-  have hodd := A312.odd_card_oddCore ↥T
+  have hodd := ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore ↥T
   have h16Y : ¬ 16 ∣ Nat.card ↥T := by
     rw [hcardY]
     intro h

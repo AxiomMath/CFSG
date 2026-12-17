@@ -48,7 +48,7 @@ theorem l34ExpFourPumpInput_of_fixedLeaf (h : L34ExpFourFixedLeaf) : L34ExpFourP
       _ = y := by rw [hx2]; group
   have hfixC : fixedSubgroup c = (M ⊓ centralizer ({x} : Set H)).subgroupOf M := by
     ext y
-    rw [LocalAnalysis.ComponentInitial.mem_fixedSubgroup_iff, mem_subgroupOf, mem_inf,
+    rw [CatFC.nfdc_mem_fixedSubgroup, mem_subgroupOf, mem_inf,
       mem_centralizer_singleton_iff]
     constructor
     · intro hy
@@ -104,7 +104,7 @@ theorem l34ExpFourPumpInput_of_fixedLeaf (h : L34ExpFourFixedLeaf) : L34ExpFourP
       ((QuotientGroup.mk' (center (↥M ⧸ pPrimeCore 2 ↥M))).comp
         (QuotientGroup.mk' (pPrimeCore 2 ↥M)))
       ((QuotientGroup.mk'_surjective _).comp (QuotientGroup.mk'_surjective _))
-  obtain ⟨⟨eON⟩, hcyc, hcard⟩ := h _ hMq (GrSLit.HeK.isPGroup_center_quotient M) hcat σ hσ P
+  obtain ⟨⟨eON⟩, hcyc, hcard⟩ := h _ hMq (FooteLit.isPGroup_center_quotient_pPrimeCore M) hcat σ hσ P
     hPF hP hPne hPY hPE
   obtain ⟨eMS⟩ := GrSLit.nonempty_quotient_center_equiv_fusionZStar ↥M
   exact Or.inr ⟨⟨eMS.symm.trans eON⟩, (MulEquiv.isCyclic (Subgroup.centerCongr eTP)).mpr hcyc,

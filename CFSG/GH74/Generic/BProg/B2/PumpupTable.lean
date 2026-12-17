@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.Generic.BProg.B2.Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -80,13 +81,6 @@ structure PumpupLeaves : Prop where
 
 namespace PumpupTableAux
 
-theorem ne_two_of_pow_mod_four {p f : ℕ} (hf : 1 ≤ f) (h : p ^ f % 4 = 3 ∨ p ^ f % 4 = 1) :
-    p ≠ 2 := by
-  rintro rfl
-  obtain ⟨g, rfl⟩ : ∃ g, f = g + 1 := ⟨f - 1, by omega⟩
-  rw [pow_succ] at h
-  omega
-
 theorem eq_three_of_pow_le_three {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f)
     (h : p ^ f ≤ 3) : p = 3 ∧ f = 1 := by
   have h2 := hp.two_le
@@ -143,9 +137,9 @@ theorem pumpupTableU_of_leaves (hl : PumpupLeaves) : PumpupTableU := by
       · exact Or.inr (Or.inl ⟨p, f, hp, hp2, hf, h3, Or.inr ⟨hmod, hm⟩⟩)
       · obtain ⟨rfl, rfl⟩ := PumpupTableAux.eq_three_of_pow_le_three hp hp2 hf (by omega)
         exact (hl.u4three N H t L hs hm).elim
-    · exact Or.inl ⟨p, f, hp, PumpupTableAux.ne_two_of_pow_mod_four hf (Or.inl hmod), hf,
+    · exact Or.inl ⟨p, f, hp, CFSG.ne_two_of_pow_mod_four hf (Or.inl hmod), hf,
         Or.inl ⟨hmod, hm⟩⟩
-    · exact Or.inl ⟨p, f, hp, PumpupTableAux.ne_two_of_pow_mod_four hf (Or.inr hmod), hf,
+    · exact Or.inl ⟨p, f, hp, CFSG.ne_two_of_pow_mod_four hf (Or.inr hmod), hf,
         Or.inr ⟨hmod, hm⟩⟩
     · exact (hl.ree f N H t L hs hm).elim
     · exact (hl.l28 N H t L hs hm).elim

@@ -17,37 +17,6 @@ variable {p f : ℕ} {K : Type} [Field K] {r ε : ℕ}
 
 private abbrev Mat : Type := Matrix (HypIndex r ε) (HypIndex r ε) K
 
-private theorem uniRad_det_one_sub_of_isNilpotent
-    {N : Matrix (HypIndex r ε) (HypIndex r ε) K} (hN : IsNilpotent N) :
-    (1 - N).det = 1 := by
-  have h1 : N.charpoly = Polynomial.X ^ Fintype.card (HypIndex r ε) :=
-    sub_eq_zero.mp (Matrix.isNilpotent_charpoly_sub_pow_of_isNilpotent hN).eq_zero
-  have h2 := Matrix.eval_charpoly N (1 : K)
-  rw [h1, Polynomial.eval_pow, Polynomial.eval_X, one_pow, map_one] at h2
-  exact h2.symm
-
-private theorem uniRad_det_eq_one_of_sub_one_pow_three
-    {M : Matrix (HypIndex r ε) (HypIndex r ε) K} (hM : (M - 1) ^ 3 = 0) : M.det = 1 := by
-  have hN : IsNilpotent (1 - M) :=
-    ⟨3, by rw [show (1 : Matrix (HypIndex r ε) (HypIndex r ε) K) - M = -(M - 1) by abel,
-      neg_pow, hM, mul_zero]⟩
-  rw [← uniRad_det_one_sub_of_isNilpotent hN, sub_sub_cancel]
-
-private theorem uniRad_eq_zero_of_forall_mulVec_eq_zero
-    {N : Matrix (HypIndex r ε) (HypIndex r ε) K} (hN : ∀ v, N *ᵥ v = 0) : N = 0 := by
-  ext i j
-  have h1 := congrFun (hN (Pi.single j 1)) i
-  rwa [mulVec_single_one, col_apply] at h1
-
-private theorem uniRad_sub_one_pow_three_eq_zero
-    {M : Matrix (HypIndex r ε) (HypIndex r ε) K}
-    (hM : ∀ v, M *ᵥ (M *ᵥ (M *ᵥ v - v) - (M *ᵥ v - v)) -
-      (M *ᵥ (M *ᵥ v - v) - (M *ᵥ v - v)) = 0) : (M - 1) ^ 3 = 0 := by
-  refine uniRad_eq_zero_of_forall_mulVec_eq_zero fun v => ?_
-  rw [pow_three, ← mulVec_mulVec, ← mulVec_mulVec]
-  simp only [sub_mulVec, one_mulVec]
-  exact hM v
-
 private noncomputable def uniRad_unipotentGL (M : Matrix (HypIndex r ε) (HypIndex r ε) K)
     (hM : (M - 1) ^ 3 = 0) : GL (HypIndex r ε) K where
   val := M
@@ -116,7 +85,7 @@ private theorem uniRad_eichlerMatrix_sub_one_pow_three (h : UnitaryFieldData p f
     (hww : hypForm h r ε w w = 0) (hwy : hypForm h r ε w y = 0) (c : K) :
     (uniRad_eichlerMatrix h w y c - 1) ^ 3 = 0 := by
   have hyw : hypForm h r ε y w = 0 := by rw [← hH.eq w y, hwy, map_zero]
-  refine uniRad_sub_one_pow_three_eq_zero fun v => ?_
+  refine LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.sub_one_pow_three_eq_zero_hyp fun v => ?_
   simp only [uniRad_eichlerMatrix_mulVec, map_add, map_sub, map_smul, smul_eq_mul, hww, hwy, hyw]
   simp only [mul_zero, zero_smul, sub_zero, add_zero, zero_mul, sub_self]
 
@@ -126,7 +95,7 @@ private theorem uniRad_eichlerGL_mem (h : UnitaryFieldData p f K) (hH : (hypForm
     uniRad_unipotentGL (uniRad_eichlerMatrix h w y c)
       (uniRad_eichlerMatrix_sub_one_pow_three h hH hww hwy c) ∈ hypSU h r ε :=
   mem_gramSU_iff_isometry.mpr ⟨fun v v' => uniRad_eichlerMatrix_isometry h hH hww hwy hc v v',
-    uniRad_det_eq_one_of_sub_one_pow_three
+    LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.det_eq_one_of_sub_one_pow_three_hyp
       (uniRad_eichlerMatrix_sub_one_pow_three h hH hww hwy c)⟩
 
 private theorem uniRad_eichlerHyp_mem (h : UnitaryFieldData p f K) (hH : (hypForm h r ε).IsSymm)
@@ -381,7 +350,7 @@ theorem isPGroup_uniRadical (h : UnitaryFieldData p f K) (W : Submodule K (HypIn
     intro w hw
     rw [map_sub, ← hiso w v, hfix w hw, sub_self]
   have hN3 : (G - 1) ^ 3 = 0 := by
-    refine uniRad_sub_one_pow_three_eq_zero fun v => ?_
+    refine LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.sub_one_pow_three_eq_zero_hyp fun v => ?_
     rw [hfix _ (hperp _ (hout v)), sub_self]
   have hp2 : G ^ (p ^ 2) = 1 := by
     obtain ⟨r', hr'⟩ := Commute.exists_add_pow_prime_pow_eq h.prime (Commute.one_left (G - 1)) 2
@@ -599,10 +568,10 @@ theorem exists_scalar_mul_mem_uniRadical (h : UnitaryFieldData p f K)
     rw [h3]
     exact W.smul_mem _ hw₀
   have hA'3 : ((A' : Matrix (HypIndex r ε) (HypIndex r ε) K) - 1) ^ 3 = 0 := by
-    refine uniRad_sub_one_pow_three_eq_zero fun v => ?_
+    refine LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.sub_one_pow_three_eq_zero_hyp fun v => ?_
     rw [hA'W _ (hA'LW ((A' : Matrix (HypIndex r ε) (HypIndex r ε) K) *ᵥ v - v) (hA'L v)), sub_self]
   have hA'SU : A' ∈ hypSU h r ε :=
-    mem_gramSU_iff_isometry.mpr ⟨hA'iso, uniRad_det_eq_one_of_sub_one_pow_three hA'3⟩
+    mem_gramSU_iff_isometry.mpr ⟨hA'iso, LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.det_eq_one_of_sub_one_pow_three_hyp hA'3⟩
   have hA'mat : (A' : Matrix (HypIndex r ε) (HypIndex r ε) K) = μ⁻¹ • S := by
     rw [hA'def, Units.val_mul, GeneralLinearGroup.coe_scalar, hS, Matrix.scalar_apply,
       ← Matrix.smul_eq_diagonal_mul, hu, Units.val_inv_eq_inv_val, Units.val_mk0]
@@ -610,7 +579,7 @@ theorem exists_scalar_mul_mem_uniRadical (h : UnitaryFieldData p f K)
     have := (mem_gramSU_iff_isometry.mp s.2).2
     simpa only [hS] using this
   have hdetA' : (A' : Matrix (HypIndex r ε) (HypIndex r ε) K).det = 1 :=
-    uniRad_det_eq_one_of_sub_one_pow_three hA'3
+    LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.det_eq_one_of_sub_one_pow_three_hyp hA'3
   have hmu : μ ^ Fintype.card (HypIndex r ε) = 1 := by
     have h : (μ ^ Fintype.card (HypIndex r ε))⁻¹ = 1 := by
       rw [hA'mat, Matrix.det_smul, hdetS, mul_one] at hdetA'

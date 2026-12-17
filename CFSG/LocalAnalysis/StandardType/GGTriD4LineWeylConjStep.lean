@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.StandardType.GGTriD4LineWeylData
 import CFSG.LocalAnalysis.StandardType.GGTriD4LineWeylStruct
 import CFSG.LocalAnalysis.StandardType.GGTriD4LineWeylOuter
 import CFSG.LocalAnalysis.StandardType.GGTriD4LineLocal
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -11,19 +13,9 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly
 
-private lemma mulAut_conj_mul_assoc {G : Type*} [Group G] (γ : MulAut G) (x : G) :
-    γ * MulAut.conj x * γ⁻¹ = MulAut.conj (γ x) := by
-  ext y
-  simp [MulAut.conj_apply]
-
-private lemma mulAut_conj_mul {G : Type*} [Group G] (γ : MulAut G) (x : G) :
-    γ * MulAut.conj x = MulAut.conj (γ x) * γ := by
-  rw [← mulAut_conj_mul_assoc γ x]
-  group
-
 private lemma conj_mul_pow_three {G : Type*} [Group G] (γ : MulAut G) (x : G) :
     (MulAut.conj x * γ) ^ 3 = MulAut.conj (x * γ x * ((γ ^ 2) x)) * γ ^ 3 := by
-  have h1 := mulAut_conj_mul γ x
+  have h1 := aut_mul_conj γ x
   have h2 : (MulAut.conj x * γ) ^ 2 = MulAut.conj (x * γ x) * γ ^ 2 := by
     rw [pow_two]
     calc (MulAut.conj x * γ) * (MulAut.conj x * γ)
@@ -40,7 +32,7 @@ private lemma conj_mul_pow_three {G : Type*} [Group G] (γ : MulAut G) (x : G) :
   rw [h3]
   rw [show MulAut.conj (x * γ x) * (γ ^ 2 * MulAut.conj x) * γ =
       MulAut.conj (x * γ x) * (MulAut.conj ((γ ^ 2) x) * γ ^ 2) * γ by
-    rw [mulAut_conj_mul (γ ^ 2) x]]
+    rw [aut_mul_conj (γ ^ 2) x]]
   rw [show MulAut.conj (x * γ x) * (MulAut.conj ((γ ^ 2) x) * γ ^ 2) * γ =
       MulAut.conj (x * γ x * ((γ ^ 2) x)) * γ ^ 3 by
     rw [show MulAut.conj (x * γ x) * (MulAut.conj ((γ ^ 2) x) * γ ^ 2) * γ =
@@ -54,24 +46,6 @@ private lemma triD4LineSigma_inv (k K : Type) [Field k] [Field K] [Algebra k K]
   apply (triD4LineSigma k K σ).injective
   rw [← triD4LineSigma_mul_apply k K σ σ⁻¹, mul_inv_cancel, triD4LineSigma_one_apply]
   exact (MulEquiv.apply_symm_apply (triD4LineSigma k K σ) z).symm
-
-private lemma isElemAbelian_of_mulEquiv {G H : Type*} [Group G] [Group H] {p : ℕ}
-    {E : Subgroup G} {F : Subgroup H} (e : E ≃* F) (h : IsElemAbelian p E) :
-    IsElemAbelian p F := by
-  constructor
-  · rw [isMulCommutative_iff]
-    intro a b
-    apply e.symm.injective
-    rw [map_mul, map_mul]
-    exact isMulCommutative_iff.mp h.1 (e.symm a) (e.symm b)
-  · intro a ha
-    have h2 : (e.symm ⟨a, ha⟩) ^ p = 1 := by
-      apply Subtype.ext
-      simpa using h.2 (e.symm ⟨a, ha⟩).1 (e.symm ⟨a, ha⟩).2
-    have h1 : (e (e.symm ⟨a, ha⟩)) ^ p = 1 := by
-      simpa using congrArg e h2
-    rw [e.apply_symm_apply] at h1
-    simpa using congrArg Subtype.val h1
 
 private lemma triD4Line_conj_step_aux {n : ℕ} (hn : 2 ≤ n) (hev : Even n)
     (K : Type) [Field K] (hK : Nat.card K = (2 ^ n) ^ 3)
@@ -109,7 +83,7 @@ private lemma triD4Line_conj_step_aux {n : ℕ} (hn : 2 ≤ n) (hev : Even n)
   have h3 : 3 ∣ Nat.card k - 1 := by
     rw [hk]
     have hmod : 2 ^ n % 3 = 1 := by
-      rw [CFSG.Timmesfeld.ExceptionalOrders.two_pow_mod_three]
+      rw [ltrsm6_two_pow_mod_three]
       simp [hev]
     simpa [hmod] using Nat.dvd_sub_mod (n := 3) (2 ^ n)
   have hAc : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a :=
@@ -153,10 +127,10 @@ private lemma triD4Line_conj_step_aux {n : ℕ} (hn : 2 ≤ n) (hev : Even n)
     change Nat.card (EA0.map D.Θ.toMonoidHom) = 9
     rw [Subgroup.card_map_of_injective D.Θ.injective, hcardEA0, hEAcard]
   have hEA0 : IsElemAbelian 3 EA0 :=
-    isElemAbelian_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hEAle).symm hEA
+    ComponentClassification.Asc76.L26.isElemAbelian_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hEAle).symm hEA
   have hE : IsElemAbelian 3 E := by
     change IsElemAbelian 3 (EA0.map D.Θ.toMonoidHom)
-    exact isElemAbelian_of_mulEquiv
+    exact ComponentClassification.Asc76.L26.isElemAbelian_of_mulEquiv
       (Subgroup.equivMapOfInjective EA0 D.Θ.toMonoidHom D.Θ.injective) hEA0
   have hzE : zX ∈ E := by
     change D.Θ z0X0 ∈ EA0.map D.Θ.toMonoidHom
@@ -179,7 +153,7 @@ private lemma triD4Line_conj_step_aux {n : ℕ} (hn : 2 ≤ n) (hev : Even n)
     have hcomm : f * MulAut.conj e'.1 = MulAut.conj e'.1 * f :=
       hAc f hfA (MulAut.conj e'.1) (mem_triD4LineE.mp he'A)
     have hleft : f * MulAut.conj e'.1 = MulAut.conj (x * γ e'.1) * γ := by
-      rw [hfx, mul_assoc, mulAut_conj_mul γ e'.1, ← mul_assoc, ← map_mul]
+      rw [hfx, mul_assoc, aut_mul_conj γ e'.1, ← mul_assoc, ← map_mul]
     have hright : MulAut.conj e'.1 * f = MulAut.conj (e'.1 * x) * γ := by
       rw [hfx, ← mul_assoc, ← map_mul]
     have hcancel : MulAut.conj (x * γ e'.1) * γ = MulAut.conj (e'.1 * x) * γ := by

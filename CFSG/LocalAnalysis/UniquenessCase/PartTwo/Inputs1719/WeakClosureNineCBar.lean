@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNineCDefs
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNineNCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -44,13 +47,6 @@ structure TCBar (Lb Tb : Subgroup X) (π : ↥(tcN1 Lb Tb) →* B) (Es : Subgrou
         N ≤ normalizer (E3.wClos V 0 T : Set G)
 
 omit [Finite X] in
-theorem le_normalizer_iSup {ι : Sort*} {K : Subgroup X} {H : ι → Subgroup X}
-    (h : ∀ i, K ≤ normalizer (H i : Set X)) : K ≤ normalizer ((⨆ i, H i : Subgroup X) : Set X) := by
-  intro g hg
-  rw [mem_normalizer_iff_map_conj_eq, Subgroup.map_iSup]
-  exact iSup_congr fun i => mem_normalizer_iff_map_conj_eq.mp (h i hg)
-
-omit [Finite X] in
 theorem mem_normalizer_conjSubgroup {A : Subgroup X} {g t : X}
     (h : t * g * t⁻¹ ∈ normalizer (A : Set X)) : g ∈ normalizer (conjSubgroup A t : Set X) := by
   rw [← conjSubgroup_normalizer, mem_conjSubgroup_iff]
@@ -69,7 +65,7 @@ theorem isSylowIn_inf_normalizer {Tb Bs P : Subgroup X} (hT : IsSylowIn 2 Tb ⊤
     have htN : t ∈ NP := by
       have := NP.mul_mem (inv_mem (hBP hb)) hx
       simpa using this
-    exact mul_mem (mem_sup_right hb) (mem_sup_left ⟨ht, htN⟩)
+    exact mul_mem (Subgroup.mem_sup_right hb) (Subgroup.mem_sup_left ⟨ht, htN⟩)
   have hBS : Bs ⊓ S = Bs ⊓ Tb := by
     ext x
     simp only [mem_inf, S]
@@ -137,7 +133,7 @@ theorem conj_mem_iSup_conj {A Tb : Subgroup X} {s : X} (hs : s ∈ Tb) {x : X}
 omit [Finite X] in
 theorem le_normalizer_iSup_conj (A Tb : Subgroup X) :
     Tb ≤ normalizer ((⨆ (t : X) (_ : t ∈ Tb), conjSubgroup A t : Subgroup X) : Set X) :=
-  NFW.le_normalizer_of_conj_mem fun _ hs _ hx => conj_mem_iSup_conj hs hx
+  le_normalizer_of_forall_conj fun _ hs _ hx => conj_mem_iSup_conj hs hx
 
 omit [Finite X] in
 theorem conj_le_tcBase {Lb Tb : Subgroup X} {t : X} (ht : t ∈ Tb) :
@@ -219,8 +215,8 @@ theorem eq_one_of_centralizes {x : X} (hxT : x ∈ Tb)
     rw [← normalizer_eq_top_iff, eq_top_iff, ← c.gen]
     refine sup_le ((le_centralizer_iff.mp inf_le_right).trans (centralizer_le_normalizer C)) ?_
     intro t ht
-    exact mem_normalizer_inf (le_normalizer ht)
-      (mem_normalizer_centralizer (le_normalizer_iSup_conj Lb Tb ht))
+    exact seven_twelve_root_mem_normalizer_inf (le_normalizer ht)
+      (CFSG.mem_normalizer_centralizer_of_mem (le_normalizer_iSup_conj Lb Tb ht))
   have hC2 : IsPGroup 2 C := c.sylow.isPGroup.to_le inf_le_left
   have hxC : x ∈ C := by
     refine mem_inf.mpr ⟨hxT, ?_⟩
@@ -252,8 +248,8 @@ theorem pCore_inf_Lb : pCoreOf 2 (tcN1 Lb Tb) ⊓ Lb = ⊥ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   refine c.eq_bot_of_le_Lb inf_le_right ?_
     ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _).to_le inf_le_left)
-  exact fun l hl => mem_normalizer_inf
-    (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _ (mem_sup_left hl)) (le_normalizer hl)
+  exact fun l hl => seven_twelve_root_mem_normalizer_inf
+    (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _ (Subgroup.mem_sup_left hl)) (le_normalizer hl)
 
 omit [Finite B] in
 theorem pCore_le_centralizer : pCoreOf 2 (tcN1 Lb Tb) ≤ centralizer (Lb : Set X) := by
@@ -265,7 +261,7 @@ theorem pCore_le_centralizer : pCoreOf 2 (tcN1 Lb Tb) ≤ centralizer (Lb : Set 
   have hcomm : l * q * l⁻¹ * q⁻¹ ∈ pCoreOf 2 (tcN1 Lb Tb) ⊓ Lb := by
     refine mem_inf.mpr ⟨?_, ?_⟩
     · exact mul_mem ((mem_normalizer_iff.mp
-        (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _ (mem_sup_left hl)) q).mp hq)
+        (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _ (Subgroup.mem_sup_left hl)) q).mp hq)
         (inv_mem hq)
     · have h1 : q * l⁻¹ * q⁻¹ ∈ Lb := (mem_normalizer_iff.mp hqL l⁻¹).mp (inv_mem hl)
       have := mul_mem hl h1

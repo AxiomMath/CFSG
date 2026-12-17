@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4S47Odd
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -96,7 +98,7 @@ theorem Sec4FSetup.B_le_of_index_two (h : Sec4FSetup t L S z A B φ) {K : Subgro
   have hma : m * a * m⁻¹ = sec4MPt t φ (some 1) := by
     rw [ha_def, hmσ (some 0), Equiv.optionCongr_apply, Option.map_some, hσ01]
   set v : Fin 7 → ZMod 2 := sec4MW 0 + sec4MW 1 with hv_def
-  have hv : IsEvenVec v := isEvenVec_add (sec4MW_even 0) (sec4MW_even 1)
+  have hv : IsEvenVec v := sec1011_isEvenVec_add (sec4MW_even 0) (sec4MW_even 1)
   have hw : vecWeight v = 2 := by
     rw [hv_def]
     decide
@@ -124,7 +126,7 @@ theorem Sec4FSetup.inf_cent_le_of_index_two (h : Sec4FSetup t L S z A B φ) {K :
   rw [← h.sup_oddCore] at hkC
   have hcomm : ∀ a ∈ A, ∀ o ∈ oddCoreIn (centralizer (A : Set G)), a * o = o * a :=
     fun a ha o ho => Subgroup.mem_centralizer_iff.mp ((oddCoreIn_normal _).1 ho) a ha
-  obtain ⟨a, haA, o, ho, rfl⟩ := sec4F_mem_sup_comm hcomm hkC
+  obtain ⟨a, haA, o, ho, rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm hkC
   obtain ⟨b, hb, hab⟩ := h.mem_A_cases haA
   rcases hab with rfl | rfl
   · exact Subgroup.mul_mem _ (Subgroup.mem_sup_left hb) (Subgroup.mem_sup_right ho)

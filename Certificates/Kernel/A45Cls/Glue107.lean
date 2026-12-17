@@ -15,6 +15,8 @@ public import CFSG.Certificates.Kernel.SporSch.ThirdChainHPrelude
 public import CFSG.Certificates.Kernel.SporSch.ThirdDfsBase
 public import CFSG.Certificates.Kernel.SporSch.ThirdDfsPrelude
 public import CFSG.Sporadic.Co2Schreier.Centralizers
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 set_option maxRecDepth 400000
 
@@ -40,8 +42,6 @@ abbrev T0 : Subgroup P45 := QT0.originalSubgroup
 @[expose] def wvA (l : List ℕ) : P45 := (l.map gA').prod
 
 @[expose] def bg (j k : ℕ) : P45 := wvA ((bW j).getD k [])
-
-theorem prep_pid : PRep 45 6 (pidn 45 6) 1 := prep_pidn (by norm_num) (by norm_num)
 
 theorem prep_wvA {l : List ℕ} (hl : lettersK 3 l = true) : PRep 45 6 (wordK 45 6 KA.G l) (wvA l) ∧
     wvA l ∈ A := by
@@ -76,14 +76,6 @@ theorem inPts_of {N P i : ℕ} {T : ℕ → ℕ} {v : P45} (hi : i < N) (hT : PR
     (hv : PRep 45 6 P v) : inPts 45 6 N T P = true :=
   exN_of hi (eqP_of hT hv)
 
-theorem getD_mem_or {α : Type*} (l : List α) (i : ℕ) (d : α) : l.getD i d ∈ l ∨ l.getD i d = d := by
-  by_cases h : i < l.length
-  · left
-    rw [List.getD_eq_getElem _ _ h]
-    exact List.getElem_mem h
-  · right
-    exact List.getD_eq_default _ _ (not_lt.1 h)
-
 theorem enum_A {N ng : ℕ} {G T E D S : ℕ → ℕ} {g : ℕ → P45}
     (hg : ∀ k < ng, PRep 45 6 (G k) (g k))
     (hcl : ∀ i < N, closPtL 45 6 ng N G T E i = true)
@@ -95,7 +87,7 @@ theorem enum_A {N ng : ℕ} {G T E D S : ℕ → ℕ} {g : ℕ → P45}
   have hid : PRep 45 6 (T 0) 1 := by
     rw [h0]
     exact prep_pid
-  obtain ⟨c, hc0, hc, hmem, hcl', hinj⟩ := leftOrb_reps (g := g) hn45 hg hcl htr hN hid ps_lt hK
+  obtain ⟨c, hc0, hc, hmem, hcl', hinj⟩ := leftOrb_reps (g := g) CFSG.KC.Pk442010.hn45' hg hcl htr hN hid ps_lt hK
   obtain ⟨hcard, hall⟩ := group_of_reps (MonoidHom.id _) (fun _ _ h => h) g c ⟨0, hN, hc0⟩ hmem
     hcl' hinj
   exact ⟨c, fun i hi => ⟨hc i hi, hmem i hi⟩, fun y hy => hall y hy, hcard⟩
@@ -181,7 +173,7 @@ theorem q0_le : Q0 ≤ T0 := by
 
 theorem t0I_lt (p : ℕ) : t0If p < 64 := by
   unfold t0If
-  rcases getD_mem_or t0I p 0 with h | h
+  rcases CFSG.getD_mem_or t0I p 0 with h | h
   · exact witBounds.1 _ h
   · rw [h]
     norm_num
@@ -189,7 +181,7 @@ theorem t0I_lt (p : ℕ) : t0If p < 64 := by
 theorem prep_t0I {c : ℕ → P45} (hc : ∀ i < 64, PRep 45 6 (TZ.T i) (c i)) {p : ℕ} (hp : p < 64) :
     c (t0If p) = (c p)⁻¹ := by
   have h := PK.allN_iff.1 zFacts.2.2.2.2.2.1 p hp
-  rw [isIdK_iff (prep_pcomp hn45 (hc p hp) (hc _ (t0I_lt p)))] at h
+  rw [isIdK_iff (prep_pcomp CFSG.KC.Pk442010.hn45' (hc p hp) (hc _ (t0I_lt p)))] at h
   exact eq_inv_of_mul_eq_one_right h
 
 @[expose] noncomputable def dT (c : ℕ → P45) (u : P45) (p : ℕ) : P45 :=
@@ -223,16 +215,16 @@ theorem prep_tP {c : ℕ → P45} (hc : ∀ i < 64, PRep 45 6 (TZ.T i) (c i)) {U
       rw [hb]
     have hq : p - 64 < 64 := by omega
     rw [e1, e2, dT, ite_eq_right h]
-    refine ⟨prep_pcomp hn45 (hc _ hq) hu, ?_⟩
+    refine ⟨prep_pcomp CFSG.KC.Pk442010.hn45' (hc _ hq) hu, ?_⟩
     rw [mul_inv_rev, ← prep_t0I hc hq]
-    exact prep_pcomp hn45 hui (hc _ (t0I_lt _))
+    exact prep_pcomp CFSG.KC.Pk442010.hn45' hui (hc _ (t0I_lt _))
 
 theorem prep_cjP {c : ℕ → P45} (hc : ∀ i < 64, PRep 45 6 (TZ.T i) (c i)) {U Ui X : ℕ} {u x : P45}
     (hu : PRep 45 6 U u) (hui : PRep 45 6 Ui u⁻¹) (hx : PRep 45 6 X x) {p : ℕ} (hp : p < 128) :
     PRep 45 6 (cjP 45 6 64 TZ.T t0If U Ui p X) (dT c u p * x * (dT c u p)⁻¹) := by
   obtain ⟨h1, h2⟩ := prep_tP hc hu hui hp
   rw [mul_assoc]
-  exact prep_pcomp hn45 h1 (prep_pcomp hn45 hx h2)
+  exact prep_pcomp CFSG.KC.Pk442010.hn45' h1 (prep_pcomp CFSG.KC.Pk442010.hn45' hx h2)
 
 theorem prep_cjProd {c : ℕ → P45} (hc : ∀ i < 64, PRep 45 6 (TZ.T i) (c i)) {U Ui X : ℕ}
     {u x : P45} (hu : PRep 45 6 U u) (hui : PRep 45 6 Ui u⁻¹) (hx : PRep 45 6 X x) :
@@ -242,7 +234,7 @@ theorem prep_cjProd {c : ℕ → P45} (hc : ∀ i < 64, PRep 45 6 (TZ.T i) (c i)
   | p :: l, hl => by
     obtain ⟨v, hv, hY⟩ := prep_cjProd hc hu hui hx l fun q hq => hl q (List.mem_cons_of_mem _ hq)
     have hp := hl p List.mem_cons_self
-    refine ⟨_, prep_pcomp hn45 (prep_cjP hc hu hui hx hp) hv, fun Y hY' => ?_⟩
+    refine ⟨_, prep_pcomp CFSG.KC.Pk442010.hn45' (prep_cjP hc hu hui hx hp) hv, fun Y hY' => ?_⟩
     exact Y.mul_mem (hY' p hp) (hY Y hY')
 
 theorem dT_mem {c : ℕ → P45} (hc : ∀ i < 64, PRep 45 6 (TZ.T i) (c i) ∧ c i ∈ T0)
@@ -291,12 +283,12 @@ theorem model_at
   have hui : PRep 45 6 (uiP j) u⁻¹ := by
     have h := PK.allN_iff.1 zFacts.2.2.1 j hj
     have hw : PRep 45 6 (uiP j) (wvA (uiW.getD j [])) := (prep_wvA hlet.2).1
-    rw [isIdK_iff (prep_pcomp hn45 hu hw)] at h
+    rw [isIdK_iff (prep_pcomp CFSG.KC.Pk442010.hn45' hu hw)] at h
     rw [← eq_inv_of_mul_eq_one_right h]
     exact hw
   have hyb : y2p j < 64 := witBounds.2.2.1 j hj
   set y2 := c0 (y2p j) * u with hy2_def
-  have hy2 : PRep 45 6 (y2P j) y2 := prep_pcomp hn45 (hc0 _ hyb).1 hu
+  have hy2 : PRep 45 6 (y2P j) y2 := prep_pcomp CFSG.KC.Pk442010.hn45' (hc0 _ hyb).1 hu
   simp only [Bool.and_eq_true, Bool.not_eq_true'] at hy
   obtain ⟨⟨hyinv, hyfix⟩, hyout⟩ := hy
   have hy2T0 : y2 ∉ T0 := by
@@ -305,7 +297,7 @@ theorem model_at
     rw [inPts_of hi (e ▸ (hc0 i hi).1) hy2] at hyout
     exact absurd hyout (by decide)
   have hy2T : y2 ∈ T := T.mul_mem (hT0 (hc0 _ hyb).2) huT
-  have hord : orderOf y2 = 2 := (isInvK_iff hn45 hy2).1 hyinv
+  have hord : orderOf y2 = 2 := (isInvK_iff CFSG.KC.Pk442010.hn45' hy2).1 hyinv
   have hy2sq : y2 * y2 = 1 := by
     rw [← sq, ← hord]
     exact pow_orderOf_eq_one y2
@@ -341,7 +333,7 @@ theorem model_at
           exact absurd h (by decide)
         · obtain ⟨m, hm, e⟩ := inPts_spec (fun i hi => (hcb i hi).1) ha (hcq k hk).1
           obtain ⟨m', hm', e'⟩ := inPts_spec (fun i hi => (hcb i hi).1) hb'
-            (prep_pcomp hn45 (hcq k hk).1 hy2)
+            (prep_pcomp CFSG.KC.Pk442010.hn45' (hcq k hk).1 hy2)
           exact ⟨e ▸ (hcb m hm).2, e' ▸ (hcb m' hm').2⟩
       rcases hb with ⟨hq, hc⟩ | ⟨c, hc, hcy, rfl⟩
       · exact (key b hq hc).1
@@ -359,7 +351,7 @@ theorem model_at
     obtain ⟨m, hm, rfl⟩ := hcball a ha
     have h := PK.allN_iff.1 h3 m hm
     rw [Bool.and_eq_true] at h
-    exact (isIdK_iff (prep_pcomp hn45 (hcb m hm).1 (hcb m hm).1)).1 h.1
+    exact (isIdK_iff (prep_pcomp CFSG.KC.Pk442010.hn45' (hcb m hm).1 (hcb m hm).1)).1 h.1
   have hle : B2 ≤ T := by
     intro b hb
     rcases (hmemB b).1 hb with ⟨hq, -⟩ | ⟨c, hc, -, rfl⟩
@@ -387,7 +379,7 @@ theorem model_at
     rw [e', mul_inv_cancel_right]
     exact (hcb m' hm').2
   have hnorm : ∀ g ∈ T, ∀ b ∈ B2, g * b * g⁻¹ ∈ B2 := by
-    refine fun g hg => conj_closed_A (O := (B2 : Set P45)) ?_ g (hTle hg)
+    refine fun g hg => CFSG.conj_closed (S := (B2 : Set P45)) ?_ g (hTle hg)
     rintro s (⟨k, hk, rfl⟩ | rfl)
     · exact hconjB (prep_t0g k hk) fun m hm => by
         have h := PK.allN_iff.1 h4 m hm
@@ -407,22 +399,22 @@ theorem model_at
     obtain ⟨a, ha, rfl⟩ :=
       CFSG.OddStandard.SmallF3.Omega.Mo107.exists_mul_over hT0 hTA hT2 huT huT0 hx hx0
     obtain ⟨i, hi, rfl⟩ := hc0all a ha
-    have hX := prep_pcomp hn45 (hc0 i hi).1 hu
+    have hX := prep_pcomp CFSG.KC.Pk442010.hn45' (hc0 i hi).1 hu
     refine ⟨_, hX, (aWit j).getD i [], (bWit j).getD i [], ?_, ?_, ?_⟩
     · intro ws hws p hp
-      rcases getD_mem_or (aWit j) i [] with h | h
+      rcases CFSG.getD_mem_or (aWit j) i [] with h | h
       · exact witBounds.2.2.2.1 j hj _ h ws hws p hp
       · rw [h] at hws
         exact absurd hws (by simp)
-    · rcases getD_mem_or (bWit j) i [] with h | h
+    · rcases CFSG.getD_mem_or (bWit j) i [] with h | h
       · exact (witBounds.2.2.2.2 j hj _ h).2
       · rw [h]
         norm_num
     · have h := PK.allN_iff.1 hout i hi
-      rw [strictB_eq', Bool.or_eq_true, Bool.not_eq_true'] at h
+      rw [CFSG.KS.PF.strictB_eqP, Bool.or_eq_true, Bool.not_eq_true'] at h
       rcases h with h | h
       · have hinv : isInvK 45 6 (pcomp 45 6 (mask 6) (TZ.T i) (uP j)) = true := by
-          rw [isInvK_iff hn45 hX]
+          rw [isInvK_iff CFSG.KC.Pk442010.hn45' hX]
           refine orderOf_eq_prime (by rw [sq]; exact hxx) fun h1 => hx0 ?_
           rw [h1]
           exact T0.one_mem
@@ -435,7 +427,7 @@ theorem model_at
         ∃ aw bw, (∀ ws ∈ aw, ∀ p ∈ ws, p < 128) ∧ bw.getD 1 0 < 16 ∧
           outX 45 6 64 TZ.T t0If BT BG (uP j) (uiP j) P aw bw = true := by
     intro X hXT _ hXs hX0
-    obtain ⟨x, hxX, hx0⟩ := IsConcreteLE.not_le_iff_exists.1 hX0
+    obtain ⟨x, hxX, hx0⟩ := not_le_iff_exists_mem_notMem.1 hX0
     exact ⟨x, hxX, hx0, houter x (hXT hxX) hx0 (hXs x hxX)⟩
   refine ⟨B2, y2, ⟨hle, hcomm, hsq, hcard, hnorm, ?_, hy2T0, ?_, hmemB, ?_, ?_⟩⟩
   · exact (hmemB y2).2 (Or.inr ⟨1, Q0.one_mem, by simp, by simp⟩)
@@ -453,7 +445,7 @@ theorem model_at
         have hk' := PK.allN_iff.1 hgen k hk
         have hl : ∀ p ∈ aw.getD k [], p < 128 := by
           intro p hp
-          rcases getD_mem_or aw k [] with h | h
+          rcases CFSG.getD_mem_or aw k [] with h | h
           · exact haw _ h p hp
           · rw [h] at hp
             exact absurd hp (by simp)
@@ -466,7 +458,7 @@ theorem model_at
         have := Nat.blt_eq.mp hp
         omega
       have hcj := prep_cjP hc0' hu hui hP hp'
-      rw [strictB_eq', Bool.not_eq_true'] at hnc
+      rw [CFSG.KS.PF.strictB_eqP, Bool.not_eq_true'] at hnc
       have hin := hXn _ (hdT _ hp') x hxX
       rw [eq22_of_eq hcj hP hP hcj (hXc _ hin x hxX)] at hnc
       exact absurd hnc (by decide)
@@ -495,7 +487,7 @@ theorem model_at
         obtain ⟨p, hp, rfl⟩ := hcover g (hXT hg)
         refine Finset.mem_coe.2 (Finset.mem_image.2 ⟨p, Finset.mem_filter.2
           ⟨Finset.mem_range.2 hp, ?_⟩, rfl⟩)
-        rw [strictB_eq']
+        rw [CFSG.KS.PF.strictB_eqP]
         exact eq22_of_eq (prep_tP hc0' hu hui hp).1 hP hP (prep_tP hc0' hu hui hp).1
           (hXc _ hg x hxX)
       have hfin : (F.image (dT c0 u) : Set P45).ncard ≤ 16 := by
@@ -511,7 +503,7 @@ theorem model_at
       have hyF : cb m ∈ (F.image (dT c0 u) : Set P45) := by
         refine Finset.mem_coe.2 (Finset.mem_image.2 ⟨p, Finset.mem_filter.2
           ⟨Finset.mem_range.2 hp, ?_⟩, e⟩)
-        rw [strictB_eq']
+        rw [CFSG.KS.PF.strictB_eqP]
         exact eq22_of_eq (prep_tP hc0' hu hui hp).1 hP hP (prep_tP hc0' hu hui hp).1
           (e ▸ hyc)
       rw [← heq] at hyF
@@ -532,7 +524,7 @@ theorem facts442006 : Facts := by
   have hczi : PRep 45 6 cziP (wvA cziW) := (prep_wvA hlci).1
   have hci : wvA cziW = c⁻¹ := by
     have h := zFacts.2.1
-    rw [isIdK_iff (prep_pcomp hn45 hcz hczi)] at h
+    rw [isIdK_iff (prep_pcomp CFSG.KC.Pk442010.hn45' hcz hczi)] at h
     exact eq_inv_of_mul_eq_one_right h
   rw [hci] at hczi
   have htA : PRep 45 6 (KA.T KA.r0) (Certificates.P43Twin.tA ()) := by
@@ -543,7 +535,7 @@ theorem facts442006 : Facts := by
   have hz : PRep 45 6 zP z := prep_cOf _
   have hzc : z = c * Certificates.P43Twin.tA () * c⁻¹ := by
     rw [mul_assoc]
-    exact eqP_sound zFacts.1 hz (prep_pcomp hn45 hcz (prep_pcomp hn45 htA hczi))
+    exact eqP_sound zFacts.1 hz (prep_pcomp CFSG.KC.Pk442010.hn45' hcz (prep_pcomp CFSG.KC.Pk442010.hn45' htA hczi))
   have hz1 : z ≠ 1 := by
     intro h
     have h2 := fixC_conj (Certificates.P43Twin.tA ()) c
@@ -599,7 +591,7 @@ theorem facts442006 : Facts := by
       _ = c⁻¹ * z * c * (c⁻¹ * w * c) := by group
   obtain ⟨i, hi, hpi⟩ := centA_eq.2.2 _ hmem
   have hX : PRep 45 6 (pcomp 45 6 (mask 6) czP (pcomp 45 6 (mask 6) (CA.T i) cziP)) w := by
-    have h := prep_pcomp hn45 hcz (prep_pcomp hn45 hpi hczi)
+    have h := prep_pcomp CFSG.KC.Pk442010.hn45' hcz (prep_pcomp CFSG.KC.Pk442010.hn45' hpi hczi)
     rwa [show c * (c⁻¹ * w * c * c⁻¹) = w by group] at h
   have hww : w * w ∈ T0 := by
     by_contra h
@@ -621,7 +613,7 @@ theorem facts442006 : Facts := by
   · obtain ⟨m, hm, e⟩ := inPts_spec (fun i hi => (hc0 i hi).1) h hX
     exact absurd (e ▸ (hc0 m hm).2) hw0
   · obtain ⟨m, hm, e⟩ := hc0all _ hww
-    rw [inPts_of hm (e ▸ (hc0 m hm).1) (prep_pcomp hn45 hX hX)] at h
+    rw [inPts_of hm (e ▸ (hc0 m hm).1) (prep_pcomp CFSG.KC.Pk442010.hn45' hX hX)] at h
     exact absurd h (by decide)
   · obtain ⟨m, hm, hm'⟩ := exN_spec h
     obtain ⟨k, hk, e⟩ := exN_spec hm'

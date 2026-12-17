@@ -52,7 +52,7 @@ theorem stroth_6_3a (h34 : Stroth34Statement) (hLB : Stroth6LBStatement) :
 theorem Ctx.CN_eq_LB_of_Rt_eq (hc : Ctx M Q Z B) {t : G} (ht : t ∈ LB M Q B)
     (hR : Rt M (LB M Q B) t = LB M Q B) : hc.CN t = LB M Q B := by
   have hV : Vt M (LB M Q B) B Z t ≤ CQtGrp hc (LB M Q B) := by
-    refine sec39_Vt_le (fun z hz => ⟨hc.Z_le_Q hz, fun t' ht' => ?_⟩)
+    refine aux_Vt_le (fun z hz => ⟨hc.Z_le_Q hz, fun t' ht' => ?_⟩)
       (fun m hm htm u hu => ?_)
     · have h1 : t' * z * t'⁻¹ ∈ Z :=
         (Subgroup.mem_normalizer_iff.mp (hc.hyp.Z_normal.2 (hc.LB_le_M ht')) z).mp hz
@@ -63,7 +63,7 @@ theorem Ctx.CN_eq_LB_of_Rt_eq (hc : Ctx M Q Z B) {t : G} (ht : t ∈ LB M Q B)
         (le_iSup₂_of_le m hm (le_iSup_of_le htm le_rfl) : conjSubgroup m (LB M Q B) ≤
           Rt M (LB M Q B) t).trans hR.le
       have heq : conjSubgroup m (LB M Q B) = LB M Q B :=
-        Subgroup.eq_of_le_of_card_ge hle (by rw [card_conjSubgroup])
+        Subgroup.eq_of_le_of_card_ge hle (by rw [natCard_conjSubgroup])
       refine ⟨hcm.le hu, fun t' ht' => hcm.comm_B_mem_Z ?_ hu⟩
       rw [hc.LB_conj hm, heq]
       exact ht'

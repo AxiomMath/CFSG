@@ -21,6 +21,9 @@ import CFSG.RankThree.PartTwo.Sec19.Step1919NarrowRank
 import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ThetaRankThree
 public import CFSG.RankThree.PartTwo.Sec13.Item13Models
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.RankThree.PartTwo.Sec6.Item612Plus
 
 public section
 
@@ -57,7 +60,7 @@ theorem eq_one_of_commute_hessian (hK : PiField π p f K) (hq : ModThree π (p ^
     have := congrArg (fun g : GL (Fin 3) K => (g : Matrix (Fin 3) (Fin 3) K)) h2
     simpa only [Units.val_mul] using this
   have hM := eq_smul_one_of_commute hτ hτ1 h1m h2m
-  refine KFacts.mk_eq_one_iff_mem_statedScalars'.mpr (mem_statedScalars_of_eq_smul hM ?_)
+  refine Sec4.mk_eq_one_iff_mem_statedScalars.mpr (mem_statedScalars_of_eq_smul hM ?_)
   intro h0
   have hdet : (s : Matrix (Fin 3) (Fin 3) K).det = 1 := ((mem_slPi_iff hπ).mp hsS).2
   rw [hM, h0, zero_smul, det_zero] at hdet
@@ -91,7 +94,7 @@ theorem exists_mem_pCoreOf_hessian (hK : PiField π p f K) (hq : ModThree π (p 
   have hta1 : ta ≠ 1 := Sec17.Proof17Res7.tM_ne_one hK hp2 Sec17.Proof17Res7.isTInv_tOne
   refine ⟨⟨ta, hta, hta1⟩, F * ta * F⁻¹, ?_, ?_⟩
   · have h1 := Sec17.Proof17Res7.map_pCoreOf_centralizer_le (MulAut.conj F) dM ⟨ta, hta, rfl⟩
-    rw [MulAut.conj_apply, hFd, Sec15.KL3FactsProof.centralizer_inv_singleton] at h1
+    rw [MulAut.conj_apply, hFd, centralizer_inv_singleton] at h1
     exact h1
   · intro h1
     apply hta1
@@ -233,7 +236,7 @@ theorem ks1611OddNotTrans_of_aut
   have hEe : CFSG.Assembly.IsElemAbelian 3 Eb := by
     rw [hEb, hEq]
     exact CFSG.RankThreeEvenClassification.Helpers.isElemAbelian_map 3 πθ (A.subgroupOf L)
-      (CFSG.RankThreeEvenClassification.Helpers.isElemAbelian_subgroupOf 3 A L hD.isElemAbelian)
+      (SignalizerFunctor.Helpers.elementary_abelian_subgroupOf 3 A L hD.isElemAbelian)
   have hpt : ∀ z ∈ Eb, z ≠ 1 → ∃ y ∈ A ⊓ L, y ≠ 1 ∧ ∃ hyL : y ∈ L, πθ ⟨y, hyL⟩ = z := by
     rintro z ⟨y', hy', rfl⟩ hz1
     refine ⟨y', Subgroup.mem_subgroupOf.mp hy', fun hy1 => hz1 ?_, y'.2, rfl⟩
@@ -397,7 +400,7 @@ theorem ks1611OddNotTrans_of_aut
         Subgroup.zpowers (alpha142 A (lB A) c e' he') = img142 A (lB A) c A := by
       refine Subgroup.eq_of_le_of_card_ge (sup_le (Subgroup.zpowers_le.mpr (hαA e he))
         (Subgroup.zpowers_le.mpr (hαA e' he'))) ?_
-      rw [Sec19.Step1919NarrowRank.card_sup_zpowers_of_orderOf _ he'o hne (fun z hz =>
+      rw [Sec20.Res7.card_sup_zpowers _ he'o hne (fun z hz =>
         hAcomm z (Subgroup.zpowers_le.mpr (hαA e he) hz) _ (hαA e' he')), Nat.card_zpowers, heo]
       exact hA9
     have hle : Subgroup.zpowers (alpha142 A (lB A) c e he) ⊔

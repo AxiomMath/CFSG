@@ -16,3 +16,13 @@ set_option maxRecDepth 400000
 #ks_rawchain_sl2_join CertificateChecks.KernelSporSch.RuJS
 
 end
+
+namespace CertificateChecks.KernelSporSch.RuEnd
+open CFSG.KC.Enum
+open CertificateChecks.KernelSporSch
+set_option maxRecDepth 400000
+
+public theorem _root_.CertificateChecks.KernelSporSch.RuJ.sOKJ : allN 18 (fun j => Nat.beq (RuJS.S j) (RuT4060.L (Nat.add 15 j))) = true := by
+  quickRfl
+
+end CertificateChecks.KernelSporSch.RuEnd

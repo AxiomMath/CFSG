@@ -13,28 +13,6 @@ namespace LemmaOneSixSetting
 variable {p : ℕ} [Fact p.Prime] {U : Type} [AddCommGroup U] [Module (ZMod p) U]
   {F H : Subgroup (U ≃ₗ[ZMod p] U)} {a : U ≃ₗ[ZMod p] U} {l : ℕ}
 
-private theorem reflGen_closure_insert {H : Subgroup (U ≃ₗ[ZMod p] U)}
-    {g : U ≃ₗ[ZMod p] U} (hH : ReflGen p H) (hg : IsRefl p g) :
-    ReflGen p (Subgroup.closure (insert g (H : Set (U ≃ₗ[ZMod p] U)))) := by
-  let X : Subgroup (U ≃ₗ[ZMod p] U) := Subgroup.closure (insert g (H : Set (U ≃ₗ[ZMod p] U)))
-  change ReflGen p X
-  have hHgen : H = Subgroup.closure {t : U ≃ₗ[ZMod p] U | t ∈ H ∧ IsRefl p t} := hH
-  have hgX : g ∈ X := Subgroup.subset_closure (Set.mem_insert g _)
-  have hHX : H ≤ X := fun h hh => Subgroup.subset_closure (Set.mem_insert_of_mem g hh)
-  have hSH : H ≤ Subgroup.closure {t : U ≃ₗ[ZMod p] U | t ∈ X ∧ IsRefl p t} := by
-    rw [hHgen]
-    refine (Subgroup.closure_le _).mpr ?_
-    rintro t ⟨htH, htr⟩
-    exact Subgroup.subset_closure ⟨hHX htH, htr⟩
-  change X = Subgroup.closure {t : U ≃ₗ[ZMod p] U | t ∈ X ∧ IsRefl p t}
-  refine le_antisymm ?_ ((Subgroup.closure_le _).mpr fun _ hx => hx.1)
-  change Subgroup.closure (insert g (H : Set (U ≃ₗ[ZMod p] U))) ≤ _
-  refine (Subgroup.closure_le _).mpr ?_
-  intro x hx
-  rcases Set.mem_insert_iff.mp hx with rfl | hxH
-  · exact Subgroup.subset_closure ⟨hgX, hg⟩
-  · exact hSH hxH
-
 theorem kerSection_inf_eq_bot (hS : LemmaOneSixSetting F H a l) : kerSection F ⊓ H = ⊥ := by
   have hHF : H ≤ F := by
     rw [hS.eq_closure]
@@ -196,7 +174,7 @@ private theorem exists_not_mem_of_not_mem_X (hS : LemmaOneSixSetting F H a l)
     apply hgH
     rw [heq]
     exact hgX)
-  have hXgen : ReflGen p X := reflGen_closure_insert hS.reflGen hg
+  have hXgen : ReflGen p X := ImpExtStd.zsnc_reflGen_closure_insert hS.reflGen hg
   exact ⟨hHX, hXF, hXgen⟩
 
 private theorem exists_not_mem_of_not_mem_inv [Module.Finite (ZMod p) U]

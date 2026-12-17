@@ -54,7 +54,7 @@ theorem psl_false_of_label_bounds {n f r : ℕ} (hn : 5 ≤ n) (hr : r.Prime) (h
       have hd1 : orbitSize (ε i₀) ≤ d := by simpa [hi₀] using hdT
       have hlt1 : d < n ^ 2 := by simpa [h1] using hlt
       have hSpos : 0 < (ε i₀).card :=
-        Finset.card_pos.mpr (Finset.nonempty_iff_ne_empty.mpr hi₀ne)
+        Finset.card_pos.mpr (Finset.ne_empty_iff_nonempty.mp hi₀ne)
       rcases Nat.lt_or_ge (ε i₀).card 2 with hc1 | hc2
       ·
         have hcard1 : (ε i₀).card = 1 := by omega

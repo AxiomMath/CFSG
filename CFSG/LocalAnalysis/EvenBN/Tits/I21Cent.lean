@@ -2,6 +2,8 @@ module
 
 public import Mathlib.GroupTheory.OrderOfElement
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -23,15 +25,6 @@ structure CRel (t u x : G) : Prop where
   t_ne_one : t ≠ 1
   z_ne_one : u ^ 2 ≠ 1
   z_ne_t : u ^ 2 ≠ t
-
-theorem pow_mod_of_pow_eq_one {g : G} {n : ℕ} (hg : g ^ n = 1) (k : ℕ) :
-    g ^ k = g ^ (k % n) := by
-  conv_lhs => rw [← Nat.div_add_mod k n, pow_add, pow_mul, hg, one_pow, one_mul]
-
-theorem two_pow_mod_five (j : ℕ) : 2 ^ j % 5 = 2 ^ (j % 4) % 5 := by
-  conv_lhs => rw [← Nat.div_add_mod j 4, pow_add, pow_mul]
-  rw [Nat.mul_mod, Nat.pow_mod]
-  norm_num
 
 namespace CRel
 
@@ -188,7 +181,7 @@ theorem nf_eq_one_iff {a i j : ℕ} :
     rw [hx, hk, hm, mul_one, pow_mul, pow_mul, h.t_sq, h.u_four, one_pow, one_pow, one_mul]
 
 theorem x_pow_two_pow (i j : ℕ) : x ^ (i * 2 ^ j) = x ^ (i * 2 ^ (j % 4)) := by
-  rw [pow_mod_of_pow_eq_one h.x_five (i * 2 ^ j), pow_mod_of_pow_eq_one h.x_five
+  rw [pow_mod_of h.x_five (i * 2 ^ j), pow_mod_of h.x_five
     (i * 2 ^ (j % 4)), Nat.mul_mod, two_pow_mod_five, ← Nat.mul_mod]
 
 theorem eq_of_sq_eq_one {s : G} (hs : s ∈ closure ({t, u, x} : Set G)) (hs2 : s ^ 2 = 1)
@@ -199,14 +192,14 @@ theorem eq_of_sq_eq_one {s : G} (hs : s ∈ closure ({t, u, x} : Set G)) (hs2 : 
   obtain ⟨-, hx, hj⟩ := hsq
   have hj2 : j % 4 = 0 ∨ j % 4 = 2 := by omega
   have hta : t ^ a = 1 ∨ t ^ a = t := by
-    rw [pow_mod_of_pow_eq_one h.t_sq a]
+    rw [pow_mod_of h.t_sq a]
     rcases Nat.mod_two_eq_zero_or_one a with h0 | h1
     · left; rw [h0, pow_zero]
     · right; rw [h1, pow_one]
   rcases hj2 with h0 | h2
   ·
     have hu : u ^ j = 1 := by
-      rw [pow_mod_of_pow_eq_one h.u_four j, h0, pow_zero]
+      rw [pow_mod_of h.u_four j, h0, pow_zero]
     have hx2 : x ^ i = 1 := by
       rw [pow_add, h.x_pow_two_pow i j, h0, pow_zero, mul_one, ← pow_two] at hx
       have h5 : (x ^ i) ^ 5 = 1 := by
@@ -218,7 +211,7 @@ theorem eq_of_sq_eq_one {s : G} (hs : s ∈ closure ({t, u, x} : Set G)) (hs2 : 
     · exact absurd (by simp [h1]) hs1
     · left; simp [h1]
   · have hu : u ^ j = u ^ 2 := by
-      rw [pow_mod_of_pow_eq_one h.u_four j, h2]
+      rw [pow_mod_of h.u_four j, h2]
     rw [hu]
     rcases hta with h1 | h1
     · right; left; exact ⟨i, by rw [h1, one_mul]⟩
@@ -229,3 +222,21 @@ end CRel
 end Rel
 
 end CFSG.LocalAnalysis.EvenBN.Tits.I21
+
+end
+
+namespace CFSG.LocalAnalysis.EvenBN.Tits.I21L
+open CFSG.LocalAnalysis.EvenBN.Tits
+variable {G : Type*} [Group G] {t : G} {u : G} {x : G}
+
+public theorem dich_crel_pow_nf (h : I21.CRel t u x) (n a i j : ℕ) :
+    ∃ m : ℕ, (t ^ a * x ^ i * u ^ j) ^ n = t ^ (n * a) * x ^ m * u ^ (n * j) := by
+  induction n with
+  | zero => exact ⟨0, by simp⟩
+  | succ n ih =>
+    obtain ⟨m, hm⟩ := ih
+    refine ⟨m + i * 2 ^ (n * j), ?_⟩
+    rw [pow_succ, hm, h.nf_mul, show (n + 1) * a = n * a + a by ring,
+      show (n + 1) * j = n * j + j by ring]
+
+end CFSG.LocalAnalysis.EvenBN.Tits.I21L

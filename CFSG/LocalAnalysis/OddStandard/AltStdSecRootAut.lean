@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecPerm
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.AutAlternatingFour
+import CFSG.Mathlib.Data.Finset.Defs
 
 public section
 
@@ -12,20 +13,6 @@ open Equiv Subgroup
 section Hom
 
 variable {α : Type*} [Fintype α] [DecidableEq α] {m : ℕ} {F : Finset α}
-
-omit [Fintype α] in
-theorem rootAut_mem_iff_of_fix {g : Perm α} (hg : ∀ i, i ∉ F → g i = i) (x : α) :
-    g x ∈ F ↔ x ∈ F := by
-  constructor
-  · intro hx
-    by_contra hxF
-    rw [hg x hxF] at hx
-    exact hxF hx
-  · intro hx
-    by_contra hgx
-    have h2 : g x = x := g.injective (hg (g x) hgx)
-    rw [h2] at hgx
-    exact hgx hx
 
 noncomputable def rootAutHom (u : Fin m ≃ {x // x ∈ F}) :
     alternatingGroup (Fin m) →* altSub F :=
@@ -47,7 +34,7 @@ theorem rootAutHom_injective (u : Fin m ≃ {x // x ∈ F}) : Function.Injective
 theorem rootAutHom_surjective (u : Fin m ≃ {x // x ∈ F}) : Function.Surjective (rootAutHom u) := by
   rintro ⟨g, hg⟩
   obtain ⟨hs, hfix⟩ := mem_altSub.1 hg
-  have hpres : ∀ x, g x ∈ F ↔ x ∈ F := rootAut_mem_iff_of_fix hfix
+  have hpres : ∀ x, g x ∈ F ↔ x ∈ F := mem_iff_mem_of_fix hfix
   set σ₀ : Perm (Fin m) := (Equiv.permCongr u.symm) (g.subtypePerm hpres) with hσ₀
   have hext : σ₀.extendDomain u = g := by
     ext x

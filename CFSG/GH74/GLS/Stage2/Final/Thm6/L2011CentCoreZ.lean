@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Walter.W67.Section6.Util
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -10,34 +12,6 @@ open Subgroup CFSG.Walter.W67.Sec6
 open scoped commutatorElement
 
 variable {G : Type*} [Group G]
-
-omit [Group G] in
-theorem card_sup_mul_card_inf_of_normal {G : Type*} [Group G] (A L : Subgroup G) [L.Normal] :
-    Nat.card (A ⊔ L : Subgroup G) * Nat.card (A ⊓ L : Subgroup G) = Nat.card A * Nat.card L := by
-  have h1 := Subgroup.relIndex_mul_card (H := L) (K := A ⊔ L)
-  have h2 := Subgroup.relIndex_mul_card (H := L) (K := A)
-  rw [Subgroup.relIndex_sup_right, inf_of_le_left (le_sup_right : L ≤ A ⊔ L)] at h1
-  rw [inf_comm] at h2
-  rw [← h1, ← h2]
-  ring
-
-theorem card_sup_mul_card_inf_of_le_normalizer {A B : Subgroup G}
-    (hB : B ≤ Subgroup.normalizer (A : Set G)) :
-    Nat.card (A ⊔ B : Subgroup G) * Nat.card (A ⊓ B : Subgroup G) = Nat.card A * Nat.card B := by
-  set N := Subgroup.normalizer (A : Set G)
-  have hAN : A ≤ N := Subgroup.le_normalizer
-  have : (A.subgroupOf N).Normal := Subgroup.normal_in_normalizer
-  have h := card_sup_mul_card_inf_of_normal (B.subgroupOf N) (A.subgroupOf N)
-  have hc : ∀ X : Subgroup G, X ≤ N → Nat.card (X.subgroupOf N) = Nat.card X := fun X hX =>
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hX).toEquiv
-  have hsup : B.subgroupOf N ⊔ A.subgroupOf N = (A ⊔ B).subgroupOf N := by
-    rw [sup_comm]
-    exact (Subgroup.subgroupOf_sup hAN hB).symm
-  have hinf : B.subgroupOf N ⊓ A.subgroupOf N = (A ⊓ B).subgroupOf N := by
-    rw [inf_comm]
-    exact Subgroup.ext fun _ => Iff.rfl
-  rw [hsup, hinf, hc _ (sup_le hAN hB), hc _ (inf_le_left.trans hAN), hc A hAN, hc B hB] at h
-  rw [h, mul_comm]
 
 theorem exists_conj_mem_normalizes [Finite G] {X F : Subgroup G}
     (hF : F ≤ normalizer (X : Set G)) (hcop : Nat.Coprime (Nat.card F) (Nat.card X)) {j : G}
@@ -49,7 +23,7 @@ theorem exists_conj_mem_normalizes [Finite G] {X F : Subgroup G}
   have hMN : M ≤ normalizer (X : Set G) := sup_le Subgroup.le_normalizer hF
   have hXF : X ⊓ F = ⊥ := (Subgroup.disjoint_of_coprime_natCard hcop').eq_bot
   have hcardM : Nat.card M = Nat.card X * Nat.card F := by
-    have h := card_sup_mul_card_inf_of_le_normalizer hF
+    have h := Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hF
     rw [hXF, Subgroup.card_bot, mul_one] at h
     exact h
   have hrel : X.relIndex M = Nat.card F := by

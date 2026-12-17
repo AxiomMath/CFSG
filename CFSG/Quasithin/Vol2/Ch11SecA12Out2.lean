@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecA12B
 public import CFSG.Quasithin.Vol2.Ch11SecA13Line
 public import CFSG.Quasithin.Vol2.Ch11SecA15S5
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts12b
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -105,7 +106,7 @@ theorem isPGroup_of_outer (hFb : Facts12b) (hN : NatFacts) (h1102 : Stmt11_0_2)
   have hZ : conjV V t htV ∈ stabW ((Subgroup.centralizer (L : Set G)).subgroupOf V) := by
     rw [mem_stabW]
     intro u
-    have hc := Subgroup.mem_normalizer_iff.mp (mem_normalizer_centralizer
+    have hc := Subgroup.mem_normalizer_iff.mp (mem_normalizer_centralizer_of_mem_normalizer
       (h.normal ht)) (u : G)
     simpa [Subgroup.mem_subgroupOf, conjV_apply_coe] using hc
   have hU : conjV V t htV ∈ stabW (V₁.subgroupOf V) :=

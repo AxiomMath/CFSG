@@ -21,7 +21,7 @@ theorem coe_SL3_mul (g h : SL3) : ((g * h : SL3) : M3) = (g : M3) * (h : M3) := 
 theorem coe_SL3_one : ((1 : SL3) : M3) = 1 := rfl
 
 theorem f3mat_ext {A B : M3} (h : ∀ i j, (A i j).code = (B i j).code) : A = B :=
-  Matrix.ext fun i j => f4_ext (h i j)
+  Matrix.ext fun i j => Quasithin.F112R.St84.Heis.F4.ext_code (h i j)
 
 @[expose] def kr (A B : M3) : Matrix (Fin 9) (Fin 9) F4 :=
   Matrix.reindex finProdFinEquiv finProdFinEquiv (Matrix.kroneckerMap (· * ·) A B)

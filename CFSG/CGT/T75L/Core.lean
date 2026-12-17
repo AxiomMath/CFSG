@@ -29,7 +29,7 @@ theorem _root_.CFSG.CGT.Timmesfeld75.Sec4Hyp.false_of_outer5_core (h : Sec4Hyp T
   have hab : a₁ * b₁ = b₁ * a₁ := elemAbelian_mul_comm hNab ha₁N hb₁N
   have hww : w * w = 1 := by
     have h1 : (a₁ * b₁) * (a₁ * b₁) = 1 :=
-      elemAbelian_mul_self hNab ((sec4N T T₁ T₂).mul_mem ha₁N hb₁N)
+      Sporadic.Co2Heavy.mul_self_of_isElemAbelian hNab ((sec4N T T₁ T₂).mul_mem ha₁N hb₁N)
     rw [hwg]
     calc g * (a₁ * b₁) * g⁻¹ * (g * (a₁ * b₁) * g⁻¹) = g * ((a₁ * b₁) * (a₁ * b₁)) * g⁻¹ := by
           group
@@ -51,7 +51,7 @@ theorem _root_.CFSG.CGT.Timmesfeld75.Sec4Hyp.false_of_outer5_core (h : Sec4Hyp T
   ·
     exfalso
     have hL₁ab : IsElemAbelian 2 (normIn T₁ T) :=
-      isElemAbelian_of_le h.isWC₁.1 (normIn_le _ _)
+      Quasithin.S153D.isElemAbelian_mono_152 h.isWC₁.1 (normIn_le _ _)
     have hwA : ∀ y ∈ normIn T₁ T, w * y * w⁻¹ ∈ normIn T₁ T := by
       intro y hy
       obtain ⟨hyT₁, hyK⟩ := mem_normIn.1 hy
@@ -76,9 +76,9 @@ theorem _root_.CFSG.CGT.Timmesfeld75.Sec4Hyp.false_of_outer5_core (h : Sec4Hyp T
     have hx' := hnc x hxN hxD hxT
     have ha' := hnc a₁ hNa hDa hTa
     have hb' := hnc b₁ hNb hDb hTb
-    have hxx : x * x = 1 := elemAbelian_mul_self h.isWC₁.1 (normIn_le _ _ hxL₁)
-    have ha₁a₁ : a₁ * a₁ = 1 := elemAbelian_mul_self hNab ha₁N
-    have hb₁b₁ : b₁ * b₁ = 1 := elemAbelian_mul_self hNab hb₁N
+    have hxx : x * x = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian h.isWC₁.1 (normIn_le _ _ hxL₁)
+    have ha₁a₁ : a₁ * a₁ = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hNab ha₁N
+    have hb₁b₁ : b₁ * b₁ = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hNab hb₁N
     have hαα : (g * a₁ * g⁻¹) * (g * a₁ * g⁻¹) = 1 := by
       calc (g * a₁ * g⁻¹) * (g * a₁ * g⁻¹) = g * (a₁ * a₁) * g⁻¹ := by group
         _ = 1 := by rw [ha₁a₁]; group

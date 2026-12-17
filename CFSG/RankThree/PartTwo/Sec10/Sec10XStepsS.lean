@@ -2,6 +2,11 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec10.Sec10XStepsTwo
 public import CFSG.GroupTheory.ThompsonAxB
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -96,11 +101,11 @@ theorem isMulCommutative_of_inf_centralizer_eq_bot (h97 : Sec9.Item97) (h : Sec1
   rw [hZcU] at hZU
   set T := Z ⊓ U with hT
   have hTU : T ≤ U := inf_le_right
-  have hdN : d ∈ Subgroup.normalizer (T : Set G) := SteinbergBY.mem_normalizer_inf
-    (hZN d (hSA hdA)) (SteinbergBY.le_normalizer_inSubgroup_pCore 2 _ hdY)
+  have hdN : d ∈ Subgroup.normalizer (T : Set G) := mem_normalizer_inf_of_mem
+    (hZN d (hSA hdA)) (LocalAnalysis.GorensteinLyons.le_normalizer_inSubgroup_pCore 2 _ hdY)
   have hP : IsPGroup 3 (Subgroup.zpowers d) := IsPGroup.of_card (n := 1) (by
     rw [Nat.card_zpowers, hd3, pow_one])
-  have hmod := Sec6.card_inf_centralizer_modEq hP (Subgroup.zpowers_le.mpr hdN)
+  have hmod := LocalAnalysis.UniquenessCase.PartTwo.Sixteen24.card_inf_centralizer_modEq hP (Subgroup.zpowers_le.mpr hdN)
   rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure] at hmod
   have hCT : T ⊓ Subgroup.centralizer ({d} : Set G) = ⊥ := by
     rw [eq_bot_iff, ← hUd]
@@ -135,7 +140,7 @@ theorem not_inf_centralizer_le_centralizer_a (h : Sec10Std G A c L a R) {S : Sub
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   intro hle
   obtain ⟨-, hU4, -, -⟩ := sec10U_facts h
-  have hU2 : IsPGroup 2 (sec10U L a) := SteinbergBY.isPGroup_inSubgroup_pCore 2 _
+  have hU2 : IsPGroup 2 (sec10U L a) := LocalAnalysis.GorensteinLyons.isPGroup_inSubgroup_pCore 2 _
   set U := sec10U L a with hUdef
   set P₀ := inSubgroup (CFSG.pCore 2) (Subgroup.centralizer (U : Set G)) with hP₀
   have hU1 : U ≠ ⊥ := by
@@ -148,7 +153,7 @@ theorem not_inf_centralizer_le_centralizer_a (h : Sec10Std G A c L a R) {S : Sub
     Subgroup.mem_centralizer_iff.mpr fun u hu =>
       congrArg Subtype.val (hSab.1.comm ⟨u, hUS hu⟩ ⟨s, hs⟩)
   have hCN : Subgroup.centralizer (U : Set G) ≤ Subgroup.normalizer (P₀ : Set G) :=
-    SteinbergBY.le_normalizer_inSubgroup_pCore 2 _
+    LocalAnalysis.GorensteinLyons.le_normalizer_inSubgroup_pCore 2 _
   have hzN : Subgroup.zpowers a ≤ Subgroup.normalizer (P₀ : Set G) :=
     Subgroup.zpowers_le.mpr (hCN haU)
   have hSN : S ≤ Subgroup.normalizer (P₀ : Set G) := hSU.trans hCN
@@ -189,7 +194,7 @@ theorem not_inf_centralizer_le_centralizer_a (h : Sec10Std G A c L a R) {S : Sub
     rw [Nat.card_zpowers, orderOf_eq_prime (h.pow_three h.a_mem) h.a_ne_one]
     norm_num
   have hα1 := GroupTheory.thompson_A_times_B (p := 2)
-    (SteinbergBY.isPGroup_inSubgroup_pCore 2 _) hA2 hS2 α β hcomm hfix
+    (LocalAnalysis.GorensteinLyons.isPGroup_inSubgroup_pCore 2 _) hA2 hS2 α β hcomm hfix
   have haP : a ∈ Subgroup.centralizer (P₀ : Set G) :=
     Subgroup.mem_centralizer_iff.mpr fun r hr => by
       have h1 := congrArg Subtype.val
@@ -226,16 +231,16 @@ theorem inf_centralizer_mul_pow_le (h : Sec10Std G A c L a R) {d : G}
   set U := sec10U L a with hUdef
   set V := inSubgroup (CFSG.pCore 2) (Subgroup.centralizer (U : Set G)) ⊓
     Subgroup.centralizer (S : Set G) with hV
-  have hV2 : IsPGroup 2 V := (SteinbergBY.isPGroup_inSubgroup_pCore 2 _).to_le inf_le_left
+  have hV2 : IsPGroup 2 V := (LocalAnalysis.GorensteinLyons.isPGroup_inSubgroup_pCore 2 _).to_le inf_le_left
   have hAV : A ≤ Subgroup.normalizer (V : Set G) := fun x hx =>
-    SteinbergBY.mem_normalizer_inf
+    mem_normalizer_inf_of_mem
       (SteinbergBY.normalizer_le_normalizer_inSubgroup_pCore 2 _
         (Sec10XSteps.normalizer_le_normalizer_centralizer_of (hUA hx)))
       (Sec10XSteps.normalizer_le_normalizer_centralizer_of (hSA hx))
   set X := V ⊓ Subgroup.centralizer ({c * d ^ k} : Set G) with hX
   have hcdk : c * d ^ k ∈ A := A.mul_mem h.mem_A (A.pow_mem hdA k)
   have hAX : A ≤ Subgroup.normalizer (X : Set G) := fun x hx =>
-    SteinbergBY.mem_normalizer_inf (hAV hx) (Subgroup.le_normalizer
+    mem_normalizer_inf_of_mem (hAV hx) (Subgroup.le_normalizer
       (Subgroup.mem_centralizer_singleton_iff.mpr (h.comm hx hcdk)))
   set Y := X.map (MulAut.conj (w ^ k)⁻¹).toMonoidHom with hY
   have hYmem : ∀ x ∈ X, (w ^ k)⁻¹ * x * w ^ k ∈ Y := fun x hx => by
@@ -316,9 +321,9 @@ theorem not_inf_centralizer_d_le_centralizer_a (h97 : Sec9.Item97) (h : Sec10Std
   obtain ⟨⟨-, -, hUA⟩, -⟩ := mem_maxInvariantPiSubgroups_iff.mp hUmax
   set V := inSubgroup (CFSG.pCore 2) (Subgroup.centralizer (sec10U L a : Set G)) ⊓
     Subgroup.centralizer (S : Set G) with hV
-  have hV2 : IsPGroup 2 V := (SteinbergBY.isPGroup_inSubgroup_pCore 2 _).to_le inf_le_left
+  have hV2 : IsPGroup 2 V := (LocalAnalysis.GorensteinLyons.isPGroup_inSubgroup_pCore 2 _).to_le inf_le_left
   have hAV : A ≤ Subgroup.normalizer (V : Set G) := fun x hx =>
-    SteinbergBY.mem_normalizer_inf
+    mem_normalizer_inf_of_mem
       (SteinbergBY.normalizer_le_normalizer_inSubgroup_pCore 2 _
         (Sec10XSteps.normalizer_le_normalizer_centralizer_of (hUA hx)))
       (Sec10XSteps.normalizer_le_normalizer_centralizer_of (hSA hx))
@@ -361,14 +366,14 @@ theorem exists_mem_closure_not_le (h97 : Sec9.Item97) (h : Sec10Std G A c L a R)
     Subgroup.centralizer (S : Set G) with hV
   set X := V ⊓ Subgroup.centralizer ({d} : Set G) with hX
   have hX2 : IsPGroup 2 X :=
-    ((SteinbergBY.isPGroup_inSubgroup_pCore 2 _).to_le inf_le_left).to_le inf_le_left
+    ((LocalAnalysis.GorensteinLyons.isPGroup_inSubgroup_pCore 2 _).to_le inf_le_left).to_le inf_le_left
   have hAV : A ≤ Subgroup.normalizer (V : Set G) := fun x hx =>
-    SteinbergBY.mem_normalizer_inf
+    mem_normalizer_inf_of_mem
       (SteinbergBY.normalizer_le_normalizer_inSubgroup_pCore 2 _
         (Sec10XSteps.normalizer_le_normalizer_centralizer_of (hUA hx)))
       (Sec10XSteps.normalizer_le_normalizer_centralizer_of (hSA hx))
   have hAX : A ≤ Subgroup.normalizer (X : Set G) := fun x hx =>
-    SteinbergBY.mem_normalizer_inf (hAV hx) (Subgroup.le_normalizer
+    mem_normalizer_inf_of_mem (hAV hx) (Subgroup.le_normalizer
       (Subgroup.mem_centralizer_singleton_iff.mpr (h.comm hx hdA)))
   have hcop : Nat.Coprime 3 (Nat.card X) := by
     obtain ⟨k, hk⟩ := hX2.exists_card_eq
@@ -447,7 +452,7 @@ theorem card_closure_e_d (h97 : Sec9.Item97) (h : Sec10Std G A c L a R) {d : G}
     rw [h.card_eq, Sec10XProof.card_closure_a_c h] at this
     norm_num at this
   rw [hcl, GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer _ _ hN
-    (disjoint_zpowers_of_pow_three (h.pow_three hdA) hde), Nat.card_zpowers,
+    (CFSG.disjoint_zpowers_of_not_mem (h.pow_three hdA) hde), Nat.card_zpowers,
     Nat.card_zpowers, orderOf_eq_prime he3 he1, hd3]
 
 end Sec10XSteps
@@ -513,14 +518,14 @@ theorem step1012S_of (hclaim : Step1012SClaim) (h463 : Item463Inv) : Step1012S :
     have hX2 : IsPGroup 2 (inSubgroup (CFSG.pCore 2) (Subgroup.centralizer (sec10U L a : Set G)) ⊓
         Subgroup.centralizer (S : Set G) ⊓ Subgroup.centralizer ({e} : Set G) ⊓
         Subgroup.centralizer ({d} : Set G) : Subgroup G) :=
-      (SteinbergBY.isPGroup_inSubgroup_pCore 2 _).to_le (inf_le_left.trans
+      (LocalAnalysis.GorensteinLyons.isPGroup_inSubgroup_pCore 2 _).to_le (inf_le_left.trans
         (inf_le_left.trans inf_le_left))
     have hAX : A ≤ Subgroup.normalizer ((inSubgroup (CFSG.pCore 2)
         (Subgroup.centralizer (sec10U L a : Set G)) ⊓ Subgroup.centralizer (S : Set G) ⊓
         Subgroup.centralizer ({e} : Set G) ⊓ Subgroup.centralizer ({d} : Set G) :
           Subgroup G) : Set G) := fun x hx =>
-      SteinbergBY.mem_normalizer_inf (SteinbergBY.mem_normalizer_inf
-        (SteinbergBY.mem_normalizer_inf
+      mem_normalizer_inf_of_mem (mem_normalizer_inf_of_mem
+        (mem_normalizer_inf_of_mem
           (SteinbergBY.normalizer_le_normalizer_inSubgroup_pCore 2 _
             (Sec10XSteps.normalizer_le_normalizer_centralizer_of (hUA hx)))
           (Sec10XSteps.normalizer_le_normalizer_centralizer_of (hSA hx)))

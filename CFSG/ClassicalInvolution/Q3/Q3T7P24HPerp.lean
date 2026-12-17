@@ -28,7 +28,7 @@ theorem omegaNbr_subset_kPerp_of_twin3 (hΩ : HypOmegaGen Ω) {A B : Subgroup G}
     obtain ⟨J', -, hRJ'⟩ := exists_isSylow2In_of_mem_RSet hR
     exact Sec6Gen.le_normalizer_of_le_centralizer hΩ hB hJ (Ne.symm hJB) hwB hRJ hRJ'.2.1
       (by have := Sec6Gen.eight_le_of_mem_RSet hΩ hR; omega)
-      (le_centralizer_of_le_normalizer hwA hRN)
+      (T3.le_centralizer_of_le_normalizer' hwA hRN)
 
 theorem perp_of_twin3 {K K' : Subgroup G} {z : G} (h : Hyp23Setting Ω K K' z) {L : Subgroup G}
     (hL : L ∈ twinSet Ω K) : KPerp Ω L = {K, K'} := by

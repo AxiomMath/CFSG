@@ -1,6 +1,11 @@
 module
 
 public import CFSG.Certificates.Kernel.AS35QTS.LineSound
+import CFSG.Init.Data.Bool
+import CFSG.Init.Data.List.Basic
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Data.Finset.Card
 
 public section
 
@@ -92,15 +97,6 @@ theorem lane_pairB_c {L M : List Nat} (hM : 0 < M.length) {c : Nat}
     (Nat.div_lt_of_lt_mul (by rw [Nat.mul_comm]; exact hc)) (Nat.mod_lt _ hM) X
   rwa [Nat.div_add_mod'] at h
 
-theorem getD_mem {L : List Nat} {i : Nat} (hi : i < L.length) : L.getD i 0 ∈ L := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi, Option.getD_some]
-  exact List.getElem_mem hi
-
-theorem range_filter_card (n : Nat) (q : Nat → Bool) :
-    ((List.range n).filter q).length = ((Finset.range n).filter fun c => q c = true).card := by
-  rw [← List.toFinset_card_of_nodup (List.nodup_range.filter _), List.toFinset_filter,
-    List.toFinset_range]
-
 section Lanes
 
 variable {G : List Nat} (hg : gOK G = true) (hG : G.length = 648)
@@ -114,7 +110,7 @@ theorem pair_card {L M : List Nat} (hL : ∀ a ∈ L, a < 82944) (hM : ∀ a ∈
         decide (P (dcG G (L.getD (c / M.length) 0), dcG G (M.getD (c % M.length) 0)))).length := by
   set m := M.length with hm
   set f : Nat → Cd × Cd := fun c => (dcG G (L.getD (c / m) 0), dcG G (M.getD (c % m) 0)) with hf
-  rw [range_filter_card]
+  rw [len_filter_range]
   have hdiv : ∀ c, c < L.length * m → c / m < L.length := fun c hc =>
     Nat.div_lt_of_lt_mul (by rw [Nat.mul_comm]; exact hc)
   have e : ((L.map (dcG G)).toFinset ×ˢ (M.map (dcG G)).toFinset).filter P =
@@ -195,7 +191,7 @@ theorem wl_eq {IL S INV W : List Nat} (hil : ilOK G IL = true) (hs : slOK G S = 
   rw [e]
   refine codes_filter hg hG _ hW fun c hc => ?_
   have hb := congrArg (fun p => Nat.testBit p c) hWm
-  rw [ind_testBit, tb_land, ind_testBit, tb_xor, Dmask_tb, allT_testBit hc, Bool.xor_true] at hb
+  rw [ind_testBit, tb_land, ind_testBit, testBit_nxor, Dmask_tb, allT_testBit hc, Bool.xor_true] at hb
   have hinv : isInv (dcG G c) = true ↔ c ∈ IL := by
     rw [← mem_map_dc hg hG (incIL hil) hc, ← il_eq hg hG hil]
     change _ ↔ dcG G c ∈ codes.filter isInv
@@ -214,7 +210,7 @@ theorem nzOK_spec {IL S INV W : List Nat} (hil : ilOK G IL = true) (hs : slOK G 
     (((List.toFinset dlC) ×ˢ wl.toFinset).filter fun p => tau0 ∈ zpowL (mulC p.1 p.2)).card =
       1188 := by
   unfold nzOK at h
-  simp only [frc_eqL, lanesK_eq, bindP_eq, mulK_frc, lenR_eq, Nat.mul_eq,
+  simp only [F4M3B.frc_eq, lanesK_eq, bindP_eq, mulK_frc, lenR_eq, Nat.mul_eq,
     Bool.and_eq_true, Nat.beq_eq] at h
   obtain ⟨⟨hW, hWm⟩, h72, hcnt⟩ := h
   have hD := incD hs
@@ -295,7 +291,7 @@ theorem nwOK_spec {IL S INV W V0 LN CM : List Nat} (hil : ilOK G IL = true)
       fun p => mulC tau0 t0c ∈ zpowL (mulC p.1 p.2)).card = 3 := by
   have hSb := incS hs
   unfold nzOK at hz
-  simp only [frc_eqL, lanesK_eq, bindP_eq, mulK_frc, lenR_eq, Nat.mul_eq,
+  simp only [F4M3B.frc_eq, lanesK_eq, bindP_eq, mulK_frc, lenR_eq, Nat.mul_eq,
     Bool.and_eq_true, Nat.beq_eq] at hz
   obtain ⟨⟨hW, hWm⟩, -, -⟩ := hz
   have hWb := incB_lt hW
@@ -309,7 +305,7 @@ theorem nwOK_spec {IL S INV W V0 LN CM : List Nat} (hil : ilOK G IL = true)
   simp only [Nat.mul_zero, List.drop_zero, List.getElem_cons_zero] at hp hℓ h5 hℓn
   rw [← h0] at hp
   unfold nwOK at h
-  simp only [frc_eqL, lanesK_eq, bindP_eq, mulK_frc, lenR_eq, Nat.mul_eq,
+  simp only [F4M3B.frc_eq, lanesK_eq, bindP_eq, mulK_frc, lenR_eq, Nat.mul_eq,
     Bool.and_eq_true, Nat.beq_eq, take5_eq] at h
   change incB 82944 V0 = true ∧ _ ∧ _ at h
   obtain ⟨hV0, hVm, hcnt⟩ := h
@@ -391,7 +387,7 @@ theorem swapOK_spec {IL S LN CM : List Nat} (hil : ilOK G IL = true) (hs : slOK 
   have hiln : il.Nodup := List.Nodup.filter _ (codes_nodup hg hG)
   have hile := il_eq hg hG hil
   unfold swapOK at h
-  simp only [frc_eqL, lanesK_eq, bindP_eq, lenR_eq] at h
+  simp only [F4M3B.frc_eq, lanesK_eq, bindP_eq, lenR_eq] at h
   set X := ofIx (lanePl G) with hX
   set ti := ones IL.length with hti
   rw [sl_eq hg hG hs]

@@ -4,6 +4,10 @@ public import CFSG.GH74.GLS.Basic
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedLayerOddCoreQuotient
 public import CFSG.GH74.Uniqueness.SU.SU1Basic
 public import CFSG.Foundations.SteinbergCAGeneratedCoreNodes
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -18,16 +22,6 @@ theorem pPrimeCoreOf_eq_inf {X : Type} [Group X] [Finite X] {N : Subgroup X}
   have h := CFSG.LocalCores.prime_set_core_subnormal_intersection {q : Nat.Primes | q.val ≠ 2} hN
   rw [← pPrimeCore_eq_piCore, ← pPrimeCore_eq_piCore] at h
   exact h
-
-theorem normal_centralizer_of_normal {X : Type*} [Group X] (O : Subgroup X) [O.Normal] :
-    (centralizer (O : Set X)).Normal := ⟨fun v hv g o ho => by
-  have ho' : g⁻¹ * o * g ∈ O := by
-    have := (inferInstance : O.Normal).conj_mem o ho g⁻¹
-    simpa using this
-  have h1 := (mem_centralizer_iff.mp hv) _ ho'
-  calc o * (g * v * g⁻¹) = g * ((g⁻¹ * o * g) * v) * g⁻¹ := by group
-    _ = g * (v * (g⁻¹ * o * g)) * g⁻¹ := by rw [h1]
-    _ = g * v * g⁻¹ * o := by group⟩
 
 theorem perfect_le_centralizer_of_decomp {X : Type} [Group X] [Finite X] {O : Subgroup X}
     [O.Normal] (hO : Odd (Nat.card O)) {L : Subgroup X} (hLp : ⁅L, L⁆ = L)
@@ -138,13 +132,13 @@ theorem two_le_pRank_of_two_involutions {G : Type} [Group G] [Finite G] {K : Sub
   have hu2 : u ^ 2 = 1 := by
     have := pow_orderOf_eq_one u
     rwa [hu] at this
-  have hZ := CFSG.GH74.Uniqueness.SU.SU1.isElemAbelian_zpowers hz2
-  have hU := CFSG.GH74.Uniqueness.SU.SU1.isElemAbelian_zpowers hu2
+  have hZ := Quasithin.isElemAbelian_zpowers_of_pow_eq_one hz2
+  have hU := Quasithin.isElemAbelian_zpowers_of_pow_eq_one hu2
   have hcomm : ∀ a ∈ zpowers z, ∀ b ∈ zpowers u, a * b = b * a := by
     rintro a ⟨m, rfl⟩ b ⟨n, rfl⟩
     exact ((Commute.zpow_zpow (show Commute z u from hc) m n)).eq
-  have hA := CFSG.GH74.Uniqueness.SU.SU1.IsElemAbelian.sup hZ hU hcomm
-  obtain ⟨j, hj⟩ := CFSG.GH74.Uniqueness.SU.SU1.IsElemAbelian.exists_card Nat.prime_two hA
+  have hA := Open.IsElemAbelian.sup_of_commute hZ hU hcomm
+  obtain ⟨j, hj⟩ := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow Nat.prime_two hA
   have hAK : zpowers z ⊔ zpowers u ≤ K := sup_le (zpowers_le.2 hzK) (zpowers_le.2 huK)
   have huz : u ∉ zpowers z := by
     intro hmem
@@ -163,7 +157,7 @@ theorem two_le_pRank_of_two_involutions {G : Type} [Group G] [Finite G] {K : Sub
   have hlt : zpowers z < zpowers z ⊔ zpowers u :=
     lt_of_le_of_ne le_sup_left
       (fun heq => huz (heq ▸ (le_sup_right : zpowers u ≤ _) (mem_zpowers u)))
-  have h1 := CFSG.GH74.Uniqueness.SU.SU1.card_lt_of_lt hlt
+  have h1 := SignalizerFunctor.Helpers.subgroup_card_strict_mono hlt
   rw [Nat.card_zpowers, hz, hj] at h1
   have hj2 : 2 ≤ j := by
     by_contra hlt2

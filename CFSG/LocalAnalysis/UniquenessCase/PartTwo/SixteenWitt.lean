@@ -168,7 +168,7 @@ theorem sixteen_twentyEight_r (D : Data G) (h26 : R16_26 D) :
   have hV₀V : V₀ ≤ V := hH.pairFacts.le
   have hrk : rk ↥(⊤ : Subgroup (Vtil V₀ V hV)) + mSub V₀ = mSub V :=
     rk_top_vtil_add_mSub V₀ V hV hV₀V
-  have hV₁V : v1Sub D.M V₀ V hV L ≤ V := s15_Infra_v1Sub_le hH hV
+  have hV₁V : v1Sub D.M V₀ V hV L ≤ V := s15_LP_v1Sub_le hH hV
   have hrk1 : rk ↥(⊤ : Subgroup (vStar D.M V₀ V hV L)) + mSub (v1Sub D.M V₀ V hV L) = mSub V :=
     rk_top_vtil_add_mSub (v1Sub D.M V₀ V hV L) V hV hV₁V
   have hmono : mSub V₀ ≤ mSub (v1Sub D.M V₀ V hV L) :=
@@ -183,7 +183,7 @@ theorem sixteen_twentyEight_r (D : Data G) (h26 : R16_26 D) :
     by_contra hne
     exact hUC ((Subgroup.centralizer_le (Set.singleton_subset_iff.2 hxU)).trans (hns x hne))
   have hsq : ∀ w : Vtil V₀ V hV, w * w = 1 := fun w => by
-    simpa [sq] using s15_Infra_vtil_sq_eq_one V₀ V hV w
+    simpa [sq] using s15_LP_vtil_sq_eq_one V₀ V hV w
   have hW := two_mul_rk_le_of_totallySingular hsq hQ.1 (imgTil V₀ V hV U) hts
   omega
 

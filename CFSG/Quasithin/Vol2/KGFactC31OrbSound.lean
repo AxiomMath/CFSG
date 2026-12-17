@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.KGFactC31Act
 public import CFSG.Quasithin.Vol2.KGFactC31Orb
 public import CFSG.Quasithin.Vol2.KGFactC31OrbCheck
 public import CFSG.Quasithin.Vol2.KGFactC31EBasis
+import CFSG.Batteries.Data.List.Basic
 
 public section
 
@@ -15,19 +16,9 @@ open CFSG.Sporadic.Th CFSG.Sporadic.Th.Native CFSG.Sporadic.Schreier
 
 variable {n : ℕ}
 
-theorem tblEq_iff_eq {S T : Table} {g h : Equiv.Perm (Fin n)} (hS : Rep n S g) (hT : Rep n T h) :
-    tblEq n S T = true ↔ g = h := by
-  constructor
-  · intro he
-    exact rep_unique (rep_of_tblEq hT he) hS |>.symm
-  · rintro rfl
-    rw [tblEq_iff]
-    intro i hi
-    rw [hS i hi, hT i hi]
-
 theorem compEq_iff {T b u : Table} {g x w : Equiv.Perm (Fin n)} (hT : Rep n T g) (hb : Rep n b x)
     (hu : Rep n u w) : compEq n T b u = true ↔ g * x = w * g := by
-  rw [← tblEq_iff_eq (Rep.compT hT hb) (Rep.compT hu hT), compEq, allIn_eq_true, tblEq_iff]
+  rw [← KS.Tbl.tblEq_iff_eq (Rep.compT hT hb) (Rep.compT hu hT), compEq, KS.PK.mth_allIn_iff, tblEq_iff]
   have h1 : ∀ i < n, ap T (ap b i) = ap (compT n T b) i := fun i hi => by
     rw [Rep.compT hT hb i hi, hb i hi, hT _ (idx_lt x hi), idx_mul]
   have h2 : ∀ i < n, ap u (ap T i) = ap (compT n u T) i := fun i hi => by
@@ -106,27 +97,6 @@ theorem mem_spanTabs_iff (hn : n < 2 ^ 32) {k : ℕ} {v : Fin k → Equiv.Perm (
     rw [List.mem_range, hlen]
     exact hmask
 
-theorem exists_tab_of_mem {bs : List Table} {gs : List (Equiv.Perm (Fin n))}
-    (h : List.Forall₂ (Rep n) bs gs) {g : Equiv.Perm (Fin n)} (hg : g ∈ gs) :
-    ∃ b ∈ bs, Rep n b g := by
-  induction h with
-  | nil => exact absurd hg List.not_mem_nil
-  | cons hr _ ih =>
-    rcases List.mem_cons.mp hg with rfl | hg
-    · exact ⟨_, List.mem_cons_self, hr⟩
-    · obtain ⟨b, hb, hbg⟩ := ih hg
-      exact ⟨b, List.mem_cons_of_mem _ hb, hbg⟩
-
-theorem exists_rep_of_mem {bs : List Table} {gs : List (Equiv.Perm (Fin n))}
-    (h : List.Forall₂ (Rep n) bs gs) {b : Table} (hb : b ∈ bs) : ∃ g ∈ gs, Rep n b g := by
-  induction h with
-  | nil => exact absurd hb List.not_mem_nil
-  | cons hr _ ih =>
-    rcases List.mem_cons.mp hb with rfl | hb
-    · exact ⟨_, List.mem_cons_self, hr⟩
-    · obtain ⟨g, hg, hbg⟩ := ih hb
-      exact ⟨g, List.mem_cons_of_mem _ hg, hbg⟩
-
 theorem ebasis_of_ebasisOK (hn : n < 2 ^ 32) {k : ℕ} {v : Fin k → Equiv.Perm (Fin n)}
     {bs : List Table} (hbs : List.Forall₂ (Rep n) bs (List.ofFn v))
     (h : ebasisOK n bs = true) : EBasis v := by
@@ -137,10 +107,10 @@ theorem ebasis_of_ebasisOK (hn : n < 2 ^ 32) {k : ℕ} {v : Fin k → Equiv.Perm
     exists_tab_of_mem hbs (List.mem_ofFn.mpr ⟨i, rfl⟩)
   refine ⟨fun i => ?_, fun i j => ?_, fun c hc => ?_⟩
   · obtain ⟨b, hb, hbi⟩ := hrep i
-    exact (tblEq_iff_eq (Rep.compT hbi hbi) (Rep.idT hn)).mp (hsq b hb)
+    exact (KS.Tbl.tblEq_iff_eq (Rep.compT hbi hbi) (Rep.idT hn)).mp (hsq b hb)
   · obtain ⟨b, hb, hbi⟩ := hrep i
     obtain ⟨b', hb', hbj⟩ := hrep j
-    exact (tblEq_iff_eq (Rep.compT hbi hbj) (Rep.compT hbj hbi)).mp (hcomm b hb b' hb')
+    exact (KS.Tbl.tblEq_iff_eq (Rep.compT hbi hbj) (Rep.compT hbj hbi)).mp (hcomm b hb b' hb')
   · obtain ⟨mask, hmask, rfl⟩ := exists_maskVec c
     have h1 := hne mask (by rw [List.mem_range, hlen]; exact hmask)
     rw [Bool.or_eq_true, beq_iff_eq] at h1
@@ -150,7 +120,7 @@ theorem ebasis_of_ebasisOK (hn : n < 2 ^ 32) {k : ℕ} {v : Fin k → Equiv.Perm
       simp [maskVec]
     · exfalso
       rw [Bool.not_eq_true'] at h1
-      have h2 := (tblEq_iff_eq (rep_maskProd hn v bs hbs mask) (Rep.idT hn)).mpr hc
+      have h2 := (KS.Tbl.tblEq_iff_eq (rep_maskProd hn v bs hbs mask) (Rep.idT hn)).mpr hc
       rw [h1] at h2
       exact absurd h2 (by decide)
 
@@ -199,7 +169,7 @@ theorem conj_of_masksOK (hn : n < 2 ^ 32) {k : ℕ} {v : Fin k → Equiv.Perm (F
   have hbi : Rep n bs[i.val] (v i) := by
     have := (List.forall₂_iff_get.mp hbs).2 i.val hik (by rw [List.length_ofFn]; exact i.2)
     simpa using this
-  have h2 := (tblEq_iff_eq (Rep.compT hT hbi)
+  have h2 := (KS.Tbl.tblEq_iff_eq (Rep.compT hT hbi)
     (Rep.compT (rep_maskProd hn v bs hbs masks[i.val]) hT)).mp h1
   rw [List.getD_eq_getElem _ _ him, h2, mul_inv_cancel_right]
 
@@ -268,7 +238,7 @@ theorem orbSub_eq_of_orbCheck (hn : n < 2 ^ 32) {m : ℕ} {invs els : List Table
         (y ^ (j % m) * t * y⁻¹ ^ (j % m)) :=
       Rep.compT (Rep.compT (Rep.powT hn hy _) ht) (Rep.powT hn hyi _)
     obtain ⟨c, hc⟩ := (mem_spanTabs_iff hn hrel (P := fun x => y ^ (j % m) * t * y⁻¹ ^ (j % m) = x)
-      fun U u hU => tblEq_iff_eq hrepo hU).mp h3
+      fun U u hU => KS.Tbl.tblEq_iff_eq hrepo hU).mp h3
     have : y ^ j * t * (y ^ j)⁻¹ = eElt cgv c := by rw [hyj, ← inv_pow, hc]
     show y ^ j * t * (y ^ j)⁻¹ ∈ _
     rw [SetLike.mem_coe, this]
@@ -280,7 +250,7 @@ theorem orbSub_eq_of_orbCheck (hn : n < 2 ^ 32) {m : ℕ} {invs els : List Table
     obtain ⟨b, hb, hbi⟩ : ∃ b ∈ cand, Rep n b (cgv i) :=
       exists_tab_of_mem hrel (List.mem_ofFn.mpr ⟨i, rfl⟩)
     obtain ⟨c, hc⟩ := (mem_spanTabs_iff hn horb (P := fun x => cgv i = x)
-      fun U u hU => tblEq_iff_eq hbi hU).mp (hsup b hb)
+      fun U u hU => KS.Tbl.tblEq_iff_eq hbi hU).mp (hsup b hb)
     rw [SetLike.mem_coe, hc]
     refine hclo orbv c _ fun j => ?_
     have : orbv j = y ^ j.val * t * (y ^ j.val)⁻¹ := by simp [orbv, inv_pow]

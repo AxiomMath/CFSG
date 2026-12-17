@@ -13,28 +13,6 @@ universe u v
 
 variable {X : Type u} [Group X] {G : Type v} [Group G] {f : X →* G}
 
-theorem pCoreOf_map_of_injective (hf : Function.Injective f) (p : ℕ) (L : Subgroup X) :
-    pCoreOf p (L.map f) = (pCoreOf p L).map f := by
-  set e : ↥L ≃* ↥(L.map f) := L.equivMapOfInjective f hf
-  have h := CFSG.LieType.BorelTits.map_pCore_mulEquiv p e
-  have hc : (L.map f).subtype.comp e.toMonoidHom = f.comp L.subtype := by
-    ext x; rfl
-  unfold pCoreOf
-  rw [← h, Subgroup.map_map, hc, ← Subgroup.map_map]
-
-theorem map_inf_centralizer_of_injective (hf : Function.Injective f) (A B : Subgroup X) :
-    (A ⊓ centralizer (B : Set X)).map f = A.map f ⊓ centralizer (B.map f : Set G) := by
-  ext y
-  constructor
-  · rintro ⟨a, ⟨haA, haC⟩, rfl⟩
-    refine ⟨⟨a, haA, rfl⟩, mem_centralizer_iff.mpr ?_⟩
-    rintro _ ⟨b, hb, rfl⟩
-    rw [← map_mul, ← map_mul, (mem_centralizer_iff.mp haC) b hb]
-  · rintro ⟨⟨a, haA, rfl⟩, hC⟩
-    refine ⟨a, ⟨haA, mem_centralizer_iff.mpr fun b hb => hf ?_⟩, rfl⟩
-    rw [map_mul, map_mul]
-    exact (mem_centralizer_iff.mp hC) (f b) ⟨b, hb, rfl⟩
-
 theorem blockQ_map_of_injective (hf : Function.Injective f) (L : Subgroup X) :
     blockQ (L.map f) = (blockQ L).map f :=
   pCoreOf_map_of_injective hf 2 L
@@ -47,7 +25,7 @@ theorem blockU_map_of_injective (hf : Function.Injective f) (L : Subgroup X) :
 theorem blockZ_map_of_injective (hf : Function.Injective f) (L : Subgroup X) :
     blockZ (L.map f) = (blockZ L).map f := by
   unfold blockZ
-  rw [blockU_map_of_injective hf, map_inf_centralizer_of_injective hf]
+  rw [blockU_map_of_injective hf, SignalizerFunctorTheorem.Quadratic.lift_map_inf_centralizer hf]
 
 theorem card_quotient_pCore_map (hf : Function.Injective f) (L : Subgroup X) :
     Nat.card (↥(L.map f) ⧸ CFSG.pCore 2 ↥(L.map f)) = Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) := by
@@ -70,10 +48,10 @@ theorem isShort2_map_of_injective (hf : Function.Injective f) {L : Subgroup X}
     rw [← hNe, htop, Subgroup.map_top_of_surjective _ e.surjective]
   ·
     show L.map f ⊓ centralizer (pCoreOf 2 (L.map f) : Set G) ≤ pCoreOf 2 (L.map f)
-    rw [pCoreOf_map_of_injective hf, ← map_inf_centralizer_of_injective hf]
+    rw [pCoreOf_map_of_injective hf, ← SignalizerFunctorTheorem.Quadratic.lift_map_inf_centralizer hf]
     exact Subgroup.map_mono h2
   · rw [blockU_map_of_injective hf, blockQ_map_of_injective hf,
-      ← map_inf_centralizer_of_injective hf]
+      ← SignalizerFunctorTheorem.Quadratic.lift_map_inf_centralizer hf]
     exact Subgroup.map_mono h3a
   · rw [blockU_map_of_injective hf]
     rintro _ ⟨x, hx, rfl⟩

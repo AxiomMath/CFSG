@@ -15,21 +15,6 @@ namespace B69
 
 variable {V : Type} [CommGroup V]
 
-theorem autSec_sup_conj {L A : Subgroup (MulAut V)} {W U : Subgroup V}
-    (hAnL : A ≤ Subgroup.normalizer (L : Set (MulAut V))) (hMW : L ⊔ A ≤ stabSub W)
-    (hMU : L ⊔ A ≤ stabSub U) {ψ φ : MulAut (Sec W U)} (hψ : ψ ∈ autSec (L ⊔ A) W U)
-    (hφ : φ ∈ autSec L W U) : ψ * φ * ψ⁻¹ ∈ autSec L W U := by
-  have hmapL := B5.map_secHom_eq_autSec (L ⊔ A) hMW hMU (le_sup_left : L ≤ L ⊔ A)
-  rw [← B5.range_secHom (L ⊔ A) hMW hMU] at hψ
-  obtain ⟨m, rfl⟩ := hψ
-  rw [← hmapL] at hφ ⊢
-  obtain ⟨l₀, hl₀, rfl⟩ := Subgroup.mem_map.1 hφ
-  refine Subgroup.mem_map.2 ⟨m * l₀ * m⁻¹, ?_, by simp only [map_mul, map_inv]⟩
-  rw [Subgroup.mem_subgroupOf] at hl₀ ⊢
-  have hmN : (m : MulAut V) ∈ Subgroup.normalizer (L : Set (MulAut V)) :=
-    (sup_le Subgroup.le_normalizer hAnL) m.2
-  exact (Subgroup.mem_normalizer_iff.1 hmN _).1 hl₀
-
 theorem normal_autSec_subgroupOf {L A : Subgroup (MulAut V)} {W U : Subgroup V}
     (hAnL : A ≤ Subgroup.normalizer (L : Set (MulAut V))) (hMW : L ⊔ A ≤ stabSub W)
     (hMU : L ⊔ A ≤ stabSub U) {H : Subgroup (MulAut (Sec W U))} (hH : H ≤ autSec (L ⊔ A) W U) :
@@ -51,13 +36,13 @@ theorem false_of_twist_lt (hV : ∀ v : V, v ^ 2 = 1) {X A L : Subgroup (MulAut 
     B19Aux.conj_mem_of_le_normalizer hAnL ha hl
   have hA₁ := a_stab_irr hV hA hL hLA hW₁
   have hA₂ := a_stab_irr hV hA hL hLA hW₂
-  have hAW₁ : A ≤ stabSub W₁ := B1.le_stabSub_of_invariant hA₁
-  have hAW₂ : A ≤ stabSub W₂ := B1.le_stabSub_of_invariant hA₂
+  have hAW₁ : A ≤ stabSub W₁ := le_stabSub_of_forall hA₁
+  have hAW₂ : A ≤ stabSub W₂ := le_stabSub_of_forall hA₂
   have hAU : A ≤ stabSub (fixV L) :=
-    B1.le_stabSub_of_invariant (B1Red.fixV_inv_of_normalizes hAn)
-  have hLW₁ : L ≤ stabSub W₁ := B1.le_stabSub_of_invariant (mem_irrPlus_top_iff.1 hW₁).1
-  have hLW₂ : L ≤ stabSub W₂ := B1.le_stabSub_of_invariant (mem_irrPlus_top_iff.1 hW₂).1
-  have hLU : L ≤ stabSub (fixV L) := B1.le_stabSub_of_invariant (isInv_fixV L)
+    le_stabSub_of_forall (B1Red.fixV_inv_of_normalizes hAn)
+  have hLW₁ : L ≤ stabSub W₁ := le_stabSub_of_forall (mem_irrPlus_top_iff.1 hW₁).1
+  have hLW₂ : L ≤ stabSub W₂ := le_stabSub_of_forall (mem_irrPlus_top_iff.1 hW₂).1
+  have hLU : L ≤ stabSub (fixV L) := le_stabSub_of_forall (isInv_fixV L)
   have hB := not_le_centSec_of_irr hL hAn hLA hW₁ hA₁
   have hGT := card_lt_of_tau hn hK hA.1.2.2.1 hAn hAW₁ hAW₂ hAU hLW₁ hLW₂ hLU S.r S.hnorm S.e₁ e₂
     (S.he₁ hLW₁ hLU) (he₂ hLW₂ hLU) hB

@@ -2,6 +2,8 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec3.IntrThm32Step3
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec3.IntrThm34Core
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.GroupTheory.Fitting.MulEquiv
 
 public section
 
@@ -30,7 +32,7 @@ theorem fittingPre_eq_inf_qpre {R D D₂ : Subgroup Γ} (hD : D ≤ AChief.nrm R
   have hF : ∀ z, z ∈ CFSG.fittingSubgroup (↥D ⧸ (D ⊓ R).subgroupOf D) ↔
       e z ∈ CFSG.fittingSubgroup ↥(AChief.qimg R D) := by
     intro z
-    rw [← fittingSubgroup_map_equiv e]
+    rw [← WholeGroup.fittingSubgroup_map_mulEquiv e]
     constructor
     · intro hz
       exact ⟨z, hz, rfl⟩
@@ -88,7 +90,7 @@ theorem isChiefFactorOf_inf_qpre {R D : Subgroup Γ} {M' : Subgroup (AChief.QG R
     exact inf_eq_right.mpr hM'.1
   have hDRM : D ⊓ R ≤ D ⊓ SolQuot.qpre R M' :=
     le_inf inf_le_left (inf_le_right.trans (SolQuot.le_qpre M'))
-  refine ⟨⟨inf_le_left, Thm32.le_normalizer_inf Subgroup.le_normalizer hD⟩,
+  refine ⟨⟨inf_le_left, le_normalizer_inf_of_le Subgroup.le_normalizer hD⟩,
     ⟨hMD, (SolQuot.qimg_le_normalizer_iff hMD hDRM hD le_rfl).mp (by rw [hqM]; exact hM'.2)⟩,
     lt_of_le_of_ne hDRM fun heq => ?_, ?_⟩
   · have h1 : AChief.qimg R (D ⊓ SolQuot.qpre R M') = ⊥ := by

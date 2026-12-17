@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.Steinberg.CentralExt.UnitaryThreeLift
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -48,9 +49,6 @@ theorem coe_swapNegGL :
 end Defs
 
 section Arith
-
-theorem ordProj_two_of_odd {n : ℕ} (hn : Odd n) : ordProj[2] n = 1 := by
-  rw [Nat.factorization_eq_zero_of_not_dvd hn.not_two_dvd_nat, pow_zero]
 
 theorem ordProj_two_two_mul {m : ℕ} (hm : Odd m) : ordProj[2] (2 * m) = 2 := by
   rw [Nat.ordProj_mul 2 two_ne_zero (by rintro rfl; exact (Nat.not_odd_zero hm)),
@@ -318,16 +316,6 @@ private theorem col_eq_mulVec_single (P : GL (Fin 3) K) (c : Fin 3) :
   rw [mulVec_single_one]
   rfl
 
-private theorem mulVec_inv_mulVec (P : GL (Fin 3) K) (x : Fin 3 → K) :
-    ((P⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *ᵥ ((P : Matrix (Fin 3) (Fin 3) K) *ᵥ x) =
-      x := by
-  rw [mulVec_mulVec, ← Units.val_mul, inv_mul_cancel, Units.val_one, one_mulVec]
-
-private theorem mulVec_mulVec_inv (P : GL (Fin 3) K) (x : Fin 3 → K) :
-    (P : Matrix (Fin 3) (Fin 3) K) *ᵥ (((P⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *ᵥ x) =
-      x := by
-  rw [mulVec_mulVec, ← Units.val_mul, mul_inv_cancel, Units.val_one, one_mulVec]
-
 theorem mem_coordPairSubgroup_iff {τ : K →+* K} {G₀ : Matrix (Fin 3) (Fin 3) K}
     {P : GL (Fin 3) K} {c : Fin 3} {g : SUgram τ G₀} :
     g ∈ coordPairSubgroup τ G₀ P c ↔
@@ -337,16 +325,16 @@ theorem mem_coordPairSubgroup_iff {τ : K →+* K} {G₀ : Matrix (Fin 3) (Fin 3
   rw [col_eq_mulVec_single, Units.val_mul, Units.val_mul, ← mulVec_mulVec, ← mulVec_mulVec]
   constructor
   · intro h
-    rw [h, mulVec_inv_mulVec]
+    rw [h, inv_mul_mulVec]
   · intro h
     have := congrArg ((P : Matrix (Fin 3) (Fin 3) K) *ᵥ ·) h
     simp only at this
-    rwa [mulVec_mulVec_inv] at this
+    rwa [mul_inv_mulVec] at this
 
 private theorem col_ne_zero (P : GL (Fin 3) K) (c : Fin 3) :
     (fun k => (P : Matrix (Fin 3) (Fin 3) K) k c) ≠ 0 := by
   intro h
-  have h' := mulVec_inv_mulVec P (Pi.single c 1)
+  have h' := inv_mul_mulVec P (Pi.single c 1)
   rw [← col_eq_mulVec_single, h, mulVec_zero] at h'
   have := congrFun h' c
   simp at this
@@ -379,11 +367,6 @@ theorem injective_mk'_comp_coordPairSubgroup_subtype {τ : K →+* K}
       ((g : SUgram τ G₀) : GL (Fin 3) K) := ha
   refine Subtype.ext (Subtype.ext ?_)
   rw [Subgroup.coe_one, Subgroup.coe_one, ← ha'', ha1, map_one]
-
-theorem embPair_mulVec_single (c : Fin 3) (A : Matrix (Fin 2) (Fin 2) K) :
-    embPair c A *ᵥ Pi.single c 1 = Pi.single c 1 := by
-  fin_cases c <;> ext k <;> fin_cases k <;>
-    simp [embPair, Matrix.mulVec, dotProduct, Fin.sum_univ_three]
 
 theorem exists_embSUid_eq_of_mulVec {σ : K ≃+* K} {B : SUid σ 3} {c : Fin 3}
     (hB : ((B : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *ᵥ Pi.single c 1 = Pi.single c 1) :

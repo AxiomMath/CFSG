@@ -8,6 +8,7 @@ public import Mathlib.Tactic.NormNum.Abs
 public import Mathlib.Tactic.NormNum.DivMod
 public import Mathlib.Tactic.NormNum.OfScientific
 public import Mathlib.Tactic.NormNum.Pow
+import CFSG.Shared.Mathlib.GroupTheory.Coset.Card_2
 
 public section
 

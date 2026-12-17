@@ -57,7 +57,7 @@ theorem factorization_ordF4 {p Q : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hQ : 2 �
   rw [Nat.factorization_mul (mul_ne_zero (mul_ne_zero (mul_ne_zero hQ24 e12) e8) e6) e2,
     Nat.factorization_mul (mul_ne_zero (mul_ne_zero hQ24 e12) e8) e6,
     Nat.factorization_mul (mul_ne_zero hQ24 e12) e8, Nat.factorization_mul hQ24 e12]
-  simp only [Finsupp.add_apply]
+  simp only [add_apply]
   rw [h12, h8, h6, h2, Nat.factorization_eq_zero_of_not_dvd (fun h => hpQ (hp.dvd_of_dvd_pow h))]
   ring
 
@@ -77,6 +77,6 @@ theorem exists_conj_into_torus_F4 [Finite K] {p : ℕ} (hp : p.Prime) (hp5 : 5 �
   have hQ : 2 ≤ Nat.card K := Finite.one_lt_card
   refine exists_conj_le_of_sylow (p := p) torusGroup_le_adjointGroup' hAC hpow ?_
   rw [card_adjointGroup_F4, card_torusGroup_F4, factorization_ordF4 hp hp5 hQ hpq,
-    Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul]
+    Nat.factorization_pow, smul_apply, smul_eq_mul]
 
 end CFSG.RankThree.PartOne.K133H

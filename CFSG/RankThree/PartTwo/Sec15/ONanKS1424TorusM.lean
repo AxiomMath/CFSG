@@ -13,10 +13,6 @@ open CFSG.Assembly.RankThreeEven (projSL projSU)
 
 variable {T : Type} [Group T]
 
-theorem isElemAbelian_map_hom {G H : Type*} [Group G] [Group H] {p : ℕ} (f : G →* H)
-    {E : Subgroup G} (hE : CFSG.Assembly.IsElemAbelian p E) :
-    CFSG.Assembly.IsElemAbelian p (E.map f) := CFSG.Open.IsElemAbelian.map hE _
-
 theorem pRank_three_le [Finite T] {n : ℕ} (hn : 1 ≤ n) (h : Sec4.IsoLThreePi T 2 n) :
     CFSG.Open.pRank 3 (⊤ : Subgroup T) ≤ 2 := by
   rcases h with ⟨-, ⟨φ⟩⟩ | ⟨-, ⟨φ⟩⟩
@@ -52,7 +48,7 @@ theorem proj_data [Finite T] {n : ℕ} (hn : 1 ≤ n) (h : Sec4.IsoLThreePi T 2 
       Ā = (⊤ : Subgroup (Multiplicative (ZMod 3))).prod
         (Ā.map (MonoidHom.snd (Multiplicative (ZMod 3)) T)) := by
   set E : Subgroup T := Ā.map (MonoidHom.snd (Multiplicative (ZMod 3)) T) with hE
-  have hEe : CFSG.Assembly.IsElemAbelian 3 E := isElemAbelian_map_hom _ hĀe
+  have hEe : CFSG.Assembly.IsElemAbelian 3 E := StandardType.ExcFrames.isElemAbelian_map_frame _ hĀe
   have hAle : Ā ≤ (⊤ : Subgroup (Multiplicative (ZMod 3))).prod E := fun a ha =>
     Subgroup.mem_prod.mpr ⟨Subgroup.mem_top _, ⟨a, ha, rfl⟩⟩
   have hE9 : Nat.card E = 9 := by
@@ -110,7 +106,7 @@ theorem torus_M {n : ℕ} (hn : 4 ≤ n) (h : Sec4.IsoLThreePi T 2 n)
     intro a ha
     exact Subgroup.mem_normalizer_fintype fun x hx => hconj a ha x hx
   refine ⟨r, hr, hr3, Ē.map (MonoidHom.inr (Multiplicative (ZMod 3)) T),
-    isElemAbelian_map_hom _ hĒe, ?_, hnorm, ?_, ?_⟩
+    StandardType.ExcFrames.isElemAbelian_map_frame _ hĒe, ?_, hnorm, ?_, ?_⟩
   · rw [Subgroup.card_map_of_injective hinj, hĒc]
   · apply le_antisymm (Subgroup.le_normalizer_iff_commutator_le_left.mp hnorm)
     have hle : E.map (MonoidHom.inr (Multiplicative (ZMod 3)) T) ≤ Ā := by

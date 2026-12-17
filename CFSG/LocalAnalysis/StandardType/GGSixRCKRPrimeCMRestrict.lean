@@ -6,6 +6,7 @@ public import Mathlib.RingTheory.Adjoin.Basic
 public import Mathlib.Algebra.Algebra.Subalgebra.Lattice
 public import CFSG.Open.StatedDefs
 public import CFSG.Open.StatedAPI
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -14,17 +15,6 @@ namespace CFSG.StandardType.RCKRP
 open CFSG.StandardType.ClassicalPosition
 
 open scoped Matrix
-
-private lemma rck_commute_adjoin {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    {S : Set (GL ι F)} {g : Matrix ι ι F}
-    (hg : ∀ s ∈ S, (s : Matrix ι ι F) * g = g * (s : Matrix ι ι F))
-    {ε : Matrix ι ι F} (hε : ε ∈ Algebra.adjoin F (Units.val '' S)) :
-    g * ε = ε * g := by
-  have hgen : ∀ x ∈ (Units.val '' S : Set (Matrix ι ι F)), Commute g x := by
-    rintro _ ⟨s, hs, rfl⟩
-    change g * (s : Matrix ι ι F) = (s : Matrix ι ι F) * g
-    exact (hg s hs).symm
-  exact (Algebra.commute_of_mem_adjoin_of_forall_mem_commute hε hgen).eq
 
 private lemma rck_one_sub {ι F : Type} [Fintype ι] [DecidableEq ι] [Ring F]
     {ε : Matrix ι ι F} (h : IsIdempotentElem ε) :
@@ -54,27 +44,6 @@ private lemma rck_block_mul {ι F : Type} [Fintype ι] [DecidableEq ι] [Ring F]
   rw [Matrix.add_mul, Matrix.mul_add, Matrix.mul_add, hpq, hp1, h1q, h3]
   abel
 
-private lemma rck_inv_comm {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    (m : GL ι F) {ε : Matrix ι ι F}
-    (hm : (m : Matrix ι ι F) * ε = ε * (m : Matrix ι ι F)) :
-    ((m⁻¹ : GL ι F) : Matrix ι ι F) * ε =
-      ε * ((m⁻¹ : GL ι F) : Matrix ι ι F) := by
-  have hmm' : (m : Matrix ι ι F) * ((m⁻¹ : GL ι F) : Matrix ι ι F) = 1 := by
-    rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
-  have hm'm : ((m⁻¹ : GL ι F) : Matrix ι ι F) * (m : Matrix ι ι F) = 1 := by
-    rw [← Units.val_mul, inv_mul_cancel, Units.val_one]
-  calc ((m⁻¹ : GL ι F) : Matrix ι ι F) * ε
-      = ((m⁻¹ : GL ι F) : Matrix ι ι F) * ε *
-          ((m : Matrix ι ι F) * ((m⁻¹ : GL ι F) : Matrix ι ι F)) := by
-        rw [hmm', Matrix.mul_one]
-    _ = ((m⁻¹ : GL ι F) : Matrix ι ι F) * (ε * (m : Matrix ι ι F)) *
-          ((m⁻¹ : GL ι F) : Matrix ι ι F) := by simp only [Matrix.mul_assoc]
-    _ = ((m⁻¹ : GL ι F) : Matrix ι ι F) * ((m : Matrix ι ι F) * ε) *
-          ((m⁻¹ : GL ι F) : Matrix ι ι F) := by rw [← hm]
-    _ = ε * ((m⁻¹ : GL ι F) : Matrix ι ι F) := by
-        rw [← Matrix.mul_assoc ((m⁻¹ : GL ι F) : Matrix ι ι F)
-          (m : Matrix ι ι F) ε, hm'm, Matrix.one_mul]
-
 private lemma rck_block_unit {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
     {ε : Matrix ι ι F} (hεi : IsIdempotentElem ε) (s' : GL ι F)
     (hcomm : (s' : Matrix ι ι F) * ε = ε * (s' : Matrix ι ι F)) :
@@ -103,7 +72,7 @@ private lemma rck_block_mem {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F
     s₁ ∈ Subgroup.centralizer S ⊓ glFixing (1 - ε) := by
   have hSε : ∀ s ∈ S, (s : Matrix ι ι F) * ε = ε * (s : Matrix ι ι F) := by
     intro s hs
-    exact rck_commute_adjoin (g := (s : Matrix ι ι F))
+    exact ClassicalBlocks.ggJS1_mem_adjoin_comm (g := (s : Matrix ι ι F))
       (fun t ht => (congrArg Units.val (hS s hs t ht).eq).symm) hε
   obtain ⟨h1, h2, h3⟩ := rck_one_sub hεi
   refine Subgroup.mem_inf.mpr ⟨?_, ?_⟩
@@ -166,7 +135,7 @@ private lemma rck_block_r_comm {ι F : Type} [Fintype ι] [DecidableEq ι] [Fiel
     (hgfix : (g : Matrix ι ι F) * (1 - ε) = 1 - ε) :
     Commute (s₁⁻¹ * s') g := by
   have hgε : (g : Matrix ι ι F) * ε = ε * (g : Matrix ι ι F) :=
-    rck_commute_adjoin (g := (g : Matrix ι ι F))
+    ClassicalBlocks.ggJS1_mem_adjoin_comm (g := (g : Matrix ι ι F))
       (fun t ht => congrArg Units.val (Subgroup.mem_centralizer_iff.mp hgcent t ht)) hε
   have hg1g : (1 - ε) * (g : Matrix ι ι F) = 1 - ε := by
     calc (1 - ε) * (g : Matrix ι ι F)
@@ -222,7 +191,7 @@ theorem rckGLBlock_restrict {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F
         s₁ ∈ Subgroup.centralizer S ⊓ glFixing (1 - ε) ∧ orderOf s₁ ∣ orderOf s' ∧
         ∀ g ∈ Subgroup.centralizer S ⊓ glFixing (1 - ε), s' * g * s'⁻¹ = s₁ * g * s₁⁻¹ := by
   have hs'ε : (s' : Matrix ι ι F) * ε = ε * (s' : Matrix ι ι F) :=
-    rck_commute_adjoin (g := (s' : Matrix ι ι F))
+    ClassicalBlocks.ggJS1_mem_adjoin_comm (g := (s' : Matrix ι ι F))
       (fun s hs => (congrArg Units.val (hs' s hs).eq).symm) hε
   obtain ⟨s₁, h₁, hinv⟩ := rck_block_unit hεi s' hs'ε
   have hmem : s₁ ∈ Subgroup.centralizer S ⊓ glFixing (1 - ε) :=
@@ -287,7 +256,7 @@ private lemma rck_adj_transpose {n : ℕ} {F : Type} [Field F]
         Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) * ε :=
   rck_adj_transpose_of rck_J_isUnit_det hadj
 
-private lemma rck_block_symplectic {n : ℕ} {F : Type} [Field F]
+public lemma rck_block_symplectic {n : ℕ} {F : Type} [Field F]
     {ε : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F}
     (hadj : formAdj (RingHom.id F)
       (Matrix.fromBlocks 0 1 (-1) 0 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) ε = ε)
@@ -346,19 +315,6 @@ private lemma rck_block_symplectic {n : ℕ} {F : Type} [Field F]
         (1 - E)ᵀ * J * (S * E) + (1 - E)ᵀ * J * (1 - E) := by noncomm_ring
     _ = J * E + 0 + 0 + J * (1 - E) := by rw [ht1, ht2, ht3, ht4]
     _ = J := by rw [add_zero, add_zero, ← Matrix.mul_add, add_sub_cancel, Matrix.mul_one]
-
-theorem rckGLBlock_restrict_mem_statedSp {n : ℕ} {F : Type} [Field F]
-    {ε : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F}
-    (hadj : formAdj (RingHom.id F)
-      (Matrix.fromBlocks 0 1 (-1) 0 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) ε = ε)
-    (hεi : IsIdempotentElem ε) {s' s₁ : GL (Fin n ⊕ Fin n) F}
-    (hs' : s' ∈ CFSG.Open.StatedSp n F)
-    (hcomm : (s' : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) * ε =
-      ε * (s' : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F))
-    (h₁ : (s₁ : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) =
-      (s' : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) * ε + (1 - ε)) :
-    s₁ ∈ CFSG.Open.StatedSp n F :=
-  rck_block_symplectic hadj hεi hs' hcomm h₁
 
 
 theorem rckGLBlock_restrict_isometry {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]

@@ -104,7 +104,7 @@ theorem exists_conj_eq_mul_twoSided_of_two_dvd_index_of_mul_mem {L : Subgroup G}
   have hz'L : t * (x⁻¹⁻¹ * t * x⁻¹) ∈ L := hA U x⁻¹ hxtC hxtU
   rw [inv_inv] at hz'L
   have hzLx : t * t' ∈ CFSG.conjugate L x := by
-    rw [SeitzQ2.mem_conjugate_iff_conj_mem]
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     have e : x * (t * t') * x⁻¹ = (t * (x * t * x⁻¹))⁻¹ := by
       rw [ht'def, mul_inv_rev, mul_inv_rev, mul_inv_rev, inv_inv, htinv]
       group
@@ -112,7 +112,7 @@ theorem exists_conj_eq_mul_twoSided_of_two_dvd_index_of_mul_mem {L : Subgroup G}
     exact inv_mem hz'L
   have ht'C : ∀ l ∈ CFSG.conjugate L x, l * t' = t' * l := by
     intro l hl
-    have hl' := SeitzQ2.mem_conjugate_iff_conj_mem.1 hl
+    have hl' := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hl
     have h' : x * l * x⁻¹ * t = t * (x * l * x⁻¹) := mem_centralizer_singleton_iff.1 (hLt hl')
     calc l * t' = x⁻¹ * (x * l * x⁻¹ * t) * x := by rw [ht'def]; group
       _ = x⁻¹ * (t * (x * l * x⁻¹)) * x := by rw [h']

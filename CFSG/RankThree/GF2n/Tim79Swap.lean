@@ -61,7 +61,7 @@ private theorem swap_mem_U_iff [Finite G] (hVn : Nat.card V = 2 ^ n) (hn : n ≠
     exact congrArg (fun x : ↥(V ⊔ conjSubgroup g V) => (x : G)) (hext ⟨a, hUW a.2⟩ ⟨b, hUW b.2⟩
       (N.swap_coord_zero_of_mem_U hUc _ a.2) (N.swap_coord_zero_of_mem_U hUc _ b.2) hab)
   have hcard : Nat.card (conjSubgroup g V) = Nat.card (GaloisField 2 n) := by
-    rw [card_conjSubgroup, hVn, GaloisField.card 2 n hn]
+    rw [Stroth80.natCard_conjSubgroup, hVn, GaloisField.card 2 n hn]
   have hf_bij : Function.Bijective f := hf_inj.bijective_of_nat_card_le hcard.ge
   obtain ⟨u, hu⟩ := hf_bij.2 (Multiplicative.toAdd (N.ψ w) 1)
   have h1 : (⟨u, hUW u.2⟩ : ↥(V ⊔ conjSubgroup g V)) = w :=
@@ -120,13 +120,13 @@ private theorem Hyp79.exists_swap_V (H : Hyp79 M V Q) {g : G} (hgV : conjSubgrou
     · rw [mem_conjSubgroup] at hx
       have := h1 _ hx
       rwa [show (z : G) * ((z : G)⁻¹ * x * (z : G)) * (z : G)⁻¹ = x by group] at this
-    · rw [card_conjSubgroup, card_conjSubgroup]
+    · rw [Stroth80.natCard_conjSubgroup, Stroth80.natCard_conjSubgroup]
   · refine Subgroup.eq_of_le_of_card_ge (fun x hx => ?_) ?_
     · rw [mem_conjSubgroup] at hx
       have := h2 _ hx
       rwa [show (z : G) * ((z : G)⁻¹ * x * (z : G)) * (z : G)⁻¹ = x by group] at this
-    · rw [card_conjSubgroup]
-      exact (card_conjSubgroup g V).ge
+    · rw [Stroth80.natCard_conjSubgroup]
+      exact (Stroth80.natCard_conjSubgroup g V).ge
 
 theorem Hyp79.exists_swap (H : Hyp79 M V Q) {g : G} (hgV : conjSubgroup g V ≠ V)
     (hgQ : conjSubgroup g V ≤ Q) :
@@ -166,7 +166,7 @@ theorem Hyp79.inf_conj_eq (H : Hyp79 M V Q) {g : G} (hgV : conjSubgroup g V ≠ 
       exact ha
   have hkV : conjSubgroup (u * n₀) V = conjSubgroup g V := by
     rw [conjSubgroup_mul, h1]
-    exact conjSubgroup_eq_self_iff.mpr hun
+    exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hun
   have hkU : conjSubgroup ((u * n₀) * g) V = conjSubgroup (x * g) V := by
     rw [mul_assoc, conjSubgroup_mul, conjSubgroup_mul n₀ g, h2]
     exact hu'
@@ -179,7 +179,7 @@ theorem Hyp79.inf_conj_eq (H : Hyp79 M V Q) {g : G} (hgV : conjSubgroup g V ≠ 
   have hkH : u * n₀ ∈ Q ⊔ conjSubgroup g Q :=
     mul_mem (Subgroup.mem_sup_right hu) hn₀H
   have hkL : conjSubgroup (u * n₀) (Q ⊓ conjSubgroup g Q) = Q ⊓ conjSubgroup g Q :=
-    conjSubgroup_eq_self_iff.mpr (Subgroup.mem_normalizer_fintype fun l hl =>
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.mem_normalizer_fintype fun l hl =>
       H.L_normal hgV hgQ _ hkH l hl)
   calc conjSubgroup g Q ⊓ conjSubgroup (x * g) Q
       = conjSubgroup (u * n₀) Q ⊓ conjSubgroup (u * n₀) (conjSubgroup g Q) := by

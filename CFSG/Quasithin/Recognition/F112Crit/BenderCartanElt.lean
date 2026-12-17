@@ -15,7 +15,6 @@ import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesBorel
 import CFSG.Quasithin.Background.A3Structure318Red
 import CFSG.Quasithin.Background.A3Structure36A
 import CFSG.Quasithin.Background.A3Structure36BAction
-import CFSG.Quasithin.Background.A3Structure36BBase
 import CFSG.Quasithin.Background.A3Structure36BCase3Base
 import CFSG.Quasithin.Background.A3Structure36BCasesBase
 import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -28,7 +27,6 @@ import CFSG.Quasithin.Background.A3Structure36Base
 import CFSG.Quasithin.Background.A3Structure37Base
 import CFSG.Quasithin.Background.A3Structure37Comm
 import CFSG.Quasithin.Background.A3Structure37Frattini
-import CFSG.Quasithin.Background.A3Structure37KeyBase
 import CFSG.Quasithin.Background.A3Structure37Schur
 import CFSG.Quasithin.Background.A3Structure38Part3
 import CFSG.Quasithin.Background.B1MoreElevenE
@@ -38,7 +36,6 @@ import CFSG.Quasithin.Background.B4ModelsIso
 import CFSG.Quasithin.Background.C2Basic
 import CFSG.Quasithin.Background.C2Inputs
 import CFSG.Quasithin.Background.D14Normal
-import CFSG.Quasithin.Background.E1
 import CFSG.Quasithin.Background.E1Sec4
 import CFSG.Quasithin.Background.E1Sec5
 import CFSG.Quasithin.Background.E1Sec8
@@ -56,8 +53,6 @@ import CFSG.Quasithin.Recognition.ModelBridges
 import CFSG.Quasithin.Vol2.Ch1Faithful
 import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 import Certificates.Kernel.J4Count.FixCE
-import Certificates.Kernel.J4Count.FixCPairBase1
-import Certificates.Kernel.J4Count.KFactsBase
 
 public section
 
@@ -176,7 +171,7 @@ theorem lift_fix_two_elt {G : Type} [Group G] [Finite G]
     hA.eq_one_of_mem_stabilizer_inf_of_smul_eq hi hαβ hdinf hγα hγβ hdγ
   have hd1' : QuotientGroup.mk' (pCore 2 ↥X) ⟨d, hd⟩ = 1 := hd1
   rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hd1'
-  exact absurd ((F1.mem_pCore_iff_coe ⟨d, hd⟩).mp hd1') hdO
+  exact absurd ((A38c8.mem_pCore_iff_coe' ⟨d, hd⟩).mp hd1') hdO
 
 end CFSG.Quasithin.F112Crit.BenderLocalOf
 

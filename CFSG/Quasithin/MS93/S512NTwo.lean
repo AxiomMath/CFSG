@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.MS93.S512NTop
 public import CFSG.Quasithin.MS93.S512NChg
 public import CFSG.Quasithin.MS93.S512NInn
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -68,14 +69,14 @@ theorem eq_top_of_one (h51 : S51) (hpu : PUMin M T L) (hd : S5.IsSp4Data M T L k
     obtain ⟨l, hl, t, ht, rfl⟩ := Subgroup.mem_sup_of_normal_left.mp hmem
     rw [map_mul]
     refine (kerMod ρ hS₀).mul_mem (hL _ ?_) fun s => ?_
-    · rw [S5B.puTrans_L_baseA h]
+    · rw [S5.puTrans_L_baseA h]
       exact ⟨l, hl, rfl⟩
     · have hs' : s ∈ (Z.subgroupOf V).map p ⊔ S₀ := by
         rw [hZ]
         exact Subgroup.mem_top s
       obtain ⟨y, hy, s₀, hs₀, rfl⟩ := Subgroup.mem_sup.1 hs'
       obtain ⟨z, hz, rfl⟩ := hy
-      rw [map_mul_mul_inv, hn.rho_eq_of_mem_T hs hk t (Subgroup.mem_subgroupOf.1 ht) z
+      rw [comm_mul, hn.rho_eq_of_mem_T hs hk t (Subgroup.mem_subgroupOf.1 ht) z
         (Subgroup.mem_subgroupOf.1 hz), mul_inv_cancel, one_mul]
       exact S₀.mul_mem (hS₀ _ _ hs₀) (S₀.inv_mem hs₀)
   have hfix : ∀ s : S, (∀ g, ρ g s = s) → s = 1 := fun s hs' =>
@@ -166,7 +167,7 @@ theorem eq_top_of_one (h51 : S51) (hpu : PUMin M T L) (hd : S5.IsSp4Data M T L k
     exact (ofA_mem_imM_iff h.le m₀).1 this
   have hcent : (Subgroup.centralizer (E₀ : Set G)).relIndex (Uq M T L) ≤ 2 := by
     have h1 := hn.eu
-    rw [hEE₀, S5.uSub_baseA h, S5.relIndex_centralizer_imM h.le (Uq_le h.L_le) hE₀M] at h1
+    rw [hEE₀, S5.uSub_baseA h, relIndex_centralizer_imM_eq h.le (Uq_le h.L_le) hE₀M] at h1
     simpa using h1
   obtain ⟨nv⟩ := hd.nonempty_natVec
   have h3 : 3 ≤ Module.finrank F (MSP.fixSp (S5.imSp a E₀)) := by
@@ -192,7 +193,7 @@ theorem eq_top_of_one (h51 : S51) (hpu : PUMin M T L) (hd : S5.IsSp4Data M T L k
         rw [e]
         exact (S5.kerG a).mul_mem hmK hlm
     apply heQ
-    rw [coe_eM, S5B.qv_baseA_eq h]
+    rw [coe_eM, S5.qv_baseA_eq h]
     exact (ofA_mem_imM_iff h.le m₀).2 hO
   obtain ⟨v, -, hve⟩ := exists_eq_transv hF h3
     (⟨m₀, Subgroup.mem_subgroupOf.2 hm₀E₀, rfl⟩ : a m₀ ∈ S5.imSp a E₀) hx1

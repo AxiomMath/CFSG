@@ -1,25 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.FiveCatEvenBasic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
 namespace CFSG.ComponentClassification.SolMax.FiveCat.Even
 
 open CFSG Subgroup
-
-theorem center_eq_bot_of_equiv_alt_five {G : Type*} [Group G]
-    (e : G ≃* alternatingGroup (Fin 5)) : center G = ⊥ := by
-  have hAc : center (alternatingGroup (Fin 5)) = ⊥ :=
-    alternatingGroup.center_eq_bot (by rw [Nat.card_fin]; norm_num)
-  refine eq_bot_iff.mpr fun x hx => ?_
-  have h1 : e x ∈ center (alternatingGroup (Fin 5)) := by
-    rw [mem_center_iff]
-    intro g
-    obtain ⟨a, rfl⟩ := e.surjective g
-    rw [← map_mul, ← map_mul, mem_center_iff.mp hx a]
-  rw [hAc, mem_bot] at h1
-  exact (mem_bot.mpr (e.injective (h1.trans (map_one e).symm)))
 
 theorem dvd_card_of_two_layers {X : Type} [Group X] [Finite X] {Y A B : Subgroup X}
     (hA : A ≤ Y) (hAp : IsPComponent 2 (A.subgroupOf Y)) (hB : B ≤ Y)
@@ -64,7 +52,7 @@ theorem dvd_card_of_two_layers {X : Type} [Group X] [Finite X] {Y A B : Subgroup
       rw [mem_center_iff]
       intro a
       exact Subtype.ext (mem_centralizer_iff.mp (hcomm a.2) x hxB).symm
-    rw [center_eq_bot_of_equiv_alt_five eAb, mem_bot] at hz
+    rw [center_eq_bot_five eAb, mem_bot] at hz
     exact (mem_bot.mpr (congrArg Subtype.val hz))
   let ϕ := MonoidHom.noncommCoprod Ab.subtype Bb.subtype hc'
   have hinj : Function.Injective ϕ := by
@@ -76,7 +64,7 @@ theorem dvd_card_of_two_layers {X : Type} [Group X] [Finite X] {Y A B : Subgroup
     rw [MonoidHom.noncommCoprod_range, range_subtype, range_subtype]
   have hcard : Nat.card ↥(Ab ⊔ Bb) = 3600 := by
     rw [← hrange, ← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv, Nat.card_prod,
-      card_alt_five eAb, card_alt_five eBb]
+      Semidihedral.Principal.FiveKernel.card_eq_sixty eAb, Semidihedral.Principal.FiveKernel.card_eq_sixty eBb]
   have h1 : Nat.card ↥(Ab ⊔ Bb) ∣ Nat.card (↥Y ⧸ pPrimeCore 2 ↥Y) :=
     Subgroup.card_subgroup_dvd_card _
   have h2 : Nat.card (↥Y ⧸ pPrimeCore 2 ↥Y) ∣ Nat.card ↥Y := Subgroup.card_quotient_dvd_card _

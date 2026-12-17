@@ -64,7 +64,7 @@ theorem isSylowTwoOf_conjAut {l : MulAut W} (h : IsSylowTwoOf K Y) :
   · have h2 := h.2.2
     show ¬ 2 ∣ ((B1.conjAut l K).relIndex (B1.conjAut l Y))
     have : (B1.conjAut l K).relIndex (B1.conjAut l Y) = K.relIndex Y := by
-      rw [conjAut_eq_map, conjAut_eq_map]
+      rw [B3.conjAut_eq_map_conj, B3.conjAut_eq_map_conj]
       exact Subgroup.relIndex_map_map_of_injective K Y (MulAut.conj l).injective
     rw [this]
     exact h2
@@ -101,7 +101,7 @@ theorem Package.conj (P : Package Pk Ls U Z K Y) {l : MulAut W} (hl : l ∈ Ls)
     exact B1.mem_conjAut.2 (P.cent _ hx' h2' hn' hfix')
   · obtain ⟨F, i1, i2, hF, ⟨e⟩⟩ := P.sl2
     refine ⟨F, i1, i2, hF, ⟨?_⟩⟩
-    have hmap : B1.conjAut l Y = Y.map (MulAut.conj l).toMonoidHom := conjAut_eq_map l Y
+    have hmap : B1.conjAut l Y = Y.map (MulAut.conj l).toMonoidHom := B3.conjAut_eq_map_conj l Y
     exact ((MulEquiv.subgroupCongr hmap).trans
       (Y.equivMapOfInjective _ (MulAut.conj l).injective).symm).trans e
   · obtain ⟨u, hu, y, hy, hyu⟩ := P.moves
@@ -121,7 +121,7 @@ theorem Package.conj (P : Package Pk Ls U Z K Y) {l : MulAut W} (hl : l ∈ Ls)
       B1.mem_conjAut.2 hx'
     have hsup : B1.conjAut l (Y ⊔ (Ls ⊓ Subgroup.normalizer (K : Set (MulAut W)))) =
         B1.conjAut l Y ⊔ B1.conjAut l (Ls ⊓ Subgroup.normalizer (K : Set (MulAut W))) := by
-      simp only [conjAut_eq_map]
+      simp only [B3.conjAut_eq_map_conj]
       exact Subgroup.map_sup _ _ _
     rw [hsup] at hmem
     have hle : B1.conjAut l Y ⊔ B1.conjAut l (Ls ⊓ Subgroup.normalizer (K : Set (MulAut W))) ≤
@@ -159,7 +159,7 @@ theorem classify_of_sylow (hP0 : IsSylowTwoOf P0 Ls) (hK0 : ∀ B ≤ P0, WOff U
     {B : Subgroup (MulAut W)} (hBL : B ≤ Ls) (hB : WOff U Z B) :
     ∃ l ∈ Ls, B = B1.conjAut l K0 := by
   obtain ⟨h, hh, hle⟩ := exists_conj_le_of_isSylowTwoOf hP0 hBL (isPGroup_of_isElemAbelian2 hB.2.1)
-  have hle' : B1.conjAut h B ≤ P0 := by rwa [conjAut_eq_map]
+  have hle' : B1.conjAut h B ≤ P0 := by rwa [B3.conjAut_eq_map_conj]
   have hW := hB.conj h (hU h hh) (hZ h hh)
   have heq := hK0 _ hle' hW
   refine ⟨h⁻¹, Ls.inv_mem hh, ?_⟩
@@ -171,10 +171,10 @@ theorem unique_of_sylow (hP0 : IsSylowTwoOf P0 Ls) (hK0 : ∀ B ≤ P0, WOff U Z
     (hB' : WOff U Z B') (h2 : IsPGroup 2 ↥(B ⊔ B')) : B = B' := by
   obtain ⟨h, hh, hle⟩ := exists_conj_le_of_isSylowTwoOf hP0 (sup_le hBL hB'L) h2
   have h1 : B1.conjAut h B ≤ P0 := by
-    rw [conjAut_eq_map]
+    rw [B3.conjAut_eq_map_conj]
     exact (Subgroup.map_mono le_sup_left).trans hle
   have h1' : B1.conjAut h B' ≤ P0 := by
-    rw [conjAut_eq_map]
+    rw [B3.conjAut_eq_map_conj]
     exact (Subgroup.map_mono le_sup_right).trans hle
   have e1 := hK0 _ h1 (hB.conj h (hU h hh) (hZ h hh))
   have e2 := hK0 _ h1' (hB'.conj h (hU h hh) (hZ h hh))

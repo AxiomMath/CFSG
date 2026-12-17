@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3314J
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -13,26 +15,6 @@ open CFSG.QuasithinUnique.Vol2Native (A37ForSQTKCat A38ForSQTKCat A39ForSQTKCat)
 open scoped IsMulCommutative commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {T M L : Subgroup G} {t : G}
-
-omit [Finite G] in
-theorem mem_normalizer_commutator {A B : Subgroup G} {x : G}
-    (hA : x ∈ Subgroup.normalizer (A : Set G)) (hB : x ∈ Subgroup.normalizer (B : Set G)) :
-    x ∈ Subgroup.normalizer (⁅A, B⁆ : Subgroup G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hA hB ⊢
-  have h1 : Subgroup.map (↑(MulAut.conj x)) A = A := hA
-  have h2 : Subgroup.map (↑(MulAut.conj x)) B = B := hB
-  rw [Subgroup.map_commutator, h1, h2]
-
-omit [Finite G] in
-theorem commutator_le_of_le_normalizer {V X : Subgroup G}
-    (hX : X ≤ Subgroup.normalizer (V : Set G)) : ⁅V, X⁆ ≤ V := by
-  rw [Subgroup.commutator_le]
-  intro g₁ hg₁ g₂ hg₂
-  rw [commutatorElement_def]
-  have h1 : g₂ * g₁⁻¹ * g₂⁻¹ ∈ V := (Subgroup.mem_normalizer_iff.mp (hX hg₂) g₁⁻¹).mp
-    (V.inv_mem hg₁)
-  have h2 := V.mul_mem hg₁ h1
-  simpa [mul_assoc] using h2
 
 namespace Sett
 
@@ -62,7 +44,7 @@ theorem swap_conj {s : G} (hs : s ∈ T) (hsn : s ∉ Subgroup.normalizer (L : S
   have h1 : L.map (MulAut.conj s).toMonoidHom = CFSG.conjugate L t := by
     rcases map_conj_of_setup e.s e.h37 e.h38 e.hT e.ht e.htn
       (Subgroup.mem_sup_right hs) with h | h
-    · exact absurd (A38.map_conj_eq_iff.mp h) hsn
+    · exact absurd (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h) hsn
     · exact h
   refine ⟨h1, ?_⟩
   have e1 : (CFSG.conjugate L t).map (MulAut.conj s).toMonoidHom =
@@ -86,7 +68,7 @@ theorem swap_conj {s : G} (hs : s ∈ T) (hsn : s ∉ Subgroup.normalizer (L : S
 
 theorem TL_le_normalizer_L2 {s : G} (hs : s ∈ T) (hsL : s ∈ Subgroup.normalizer (L : Set G)) :
     s ∈ Subgroup.normalizer (CFSG.conjugate L t : Set G) := by
-  rw [← A38.map_conj_eq_iff]
+  rw [← LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff]
   have e1 : (CFSG.conjugate L t).map (MulAut.conj s).toMonoidHom =
       L.map (MulAut.conj (s * t⁻¹)).toMonoidHom := by
     unfold CFSG.conjugate
@@ -100,7 +82,7 @@ theorem TL_le_normalizer_L2 {s : G} (hs : s ∈ T) (hsL : s ∈ Subgroup.normali
     apply e.L_ne_L2
     have h3 : (CFSG.conjugate L t).map (MulAut.conj s).toMonoidHom =
         L.map (MulAut.conj s).toMonoidHom := by
-      rw [e1, h, A38.map_conj_eq_iff.mpr hsL]
+      rw [e1, h, LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr hsL]
     exact (Subgroup.map_injective (f := (MulAut.conj s).toMonoidHom)
       (MulAut.conj s).injective h3).symm
   · rw [e1]
@@ -128,7 +110,7 @@ theorem card_le_two_mul_TL :
     · have hbn' : (b : G) ∈ T := hb
       obtain ⟨-, h2⟩ := e.swap_conj hbn' hbn
       have hmem : (b : G) * t⁻¹ ∈ Subgroup.normalizer (L : Set G) := by
-        rw [← A38.map_conj_eq_iff]
+        rw [← LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff]
         have : L.map (MulAut.conj ((b : G) * t⁻¹)).toMonoidHom =
             (CFSG.conjugate L t).map (MulAut.conj (b : G)).toMonoidHom := by
           unfold CFSG.conjugate
@@ -147,27 +129,27 @@ theorem card_le_two_mul_TL :
 
 theorem L_le_N_V1 {x : G} (hx : x ∈ L) :
     x ∈ Subgroup.normalizer (⁅vPlus L T, L⁆ : Subgroup G) :=
-  mem_normalizer_commutator (e.hX (Subgroup.mem_sup_left hx)) (Subgroup.le_normalizer hx)
+  mem_normalizer_commutator_of_mem (e.hX (Subgroup.mem_sup_left hx)) (Subgroup.le_normalizer hx)
 
 theorem L2_le_N_V1 {x : G} (hx : x ∈ CFSG.conjugate L t) :
     x ∈ Subgroup.normalizer (⁅vPlus L T, L⁆ : Subgroup G) :=
-  mem_normalizer_commutator (e.hX (e.L2_le hx)) (e.L2_le_normalizer_L hx)
+  mem_normalizer_commutator_of_mem (e.hX (e.L2_le hx)) (e.L2_le_normalizer_L hx)
 
 theorem TL_le_N_V1 {x : G} (hx : x ∈ T ⊓ Subgroup.normalizer (L : Set G)) :
     x ∈ Subgroup.normalizer (⁅vPlus L T, L⁆ : Subgroup G) :=
-  mem_normalizer_commutator (e.T_le_normalizer_V hx.1) hx.2
+  mem_normalizer_commutator_of_mem (e.T_le_normalizer_V hx.1) hx.2
 
 theorem L_le_N_V2 {x : G} (hx : x ∈ L) :
     x ∈ Subgroup.normalizer (⁅vPlus L T, CFSG.conjugate L t⁆ : Subgroup G) :=
-  mem_normalizer_commutator (e.hX (Subgroup.mem_sup_left hx)) (e.L_le_normalizer_L2 hx)
+  mem_normalizer_commutator_of_mem (e.hX (Subgroup.mem_sup_left hx)) (e.L_le_normalizer_L2 hx)
 
 theorem L2_le_N_V2 {x : G} (hx : x ∈ CFSG.conjugate L t) :
     x ∈ Subgroup.normalizer (⁅vPlus L T, CFSG.conjugate L t⁆ : Subgroup G) :=
-  mem_normalizer_commutator (e.hX (e.L2_le hx)) (Subgroup.le_normalizer hx)
+  mem_normalizer_commutator_of_mem (e.hX (e.L2_le hx)) (Subgroup.le_normalizer hx)
 
 theorem TL_le_N_V2 {x : G} (hx : x ∈ T ⊓ Subgroup.normalizer (L : Set G)) :
     x ∈ Subgroup.normalizer (⁅vPlus L T, CFSG.conjugate L t⁆ : Subgroup G) :=
-  mem_normalizer_commutator (e.T_le_normalizer_V hx.1) (e.TL_le_normalizer_L2 hx.1 hx.2)
+  mem_normalizer_commutator_of_mem (e.T_le_normalizer_V hx.1) (e.TL_le_normalizer_L2 hx.1 hx.2)
 
 theorem swap_V {s : G} (hs : s ∈ T) (hsn : s ∉ Subgroup.normalizer (L : Set G)) :
     (⁅vPlus L T, L⁆ : Subgroup G).map (MulAut.conj s).toMonoidHom =
@@ -187,7 +169,7 @@ theorem V1_inf_V2
   rw [eq_bot_iff]
   intro x hx
   have hxV : x ∈ vPlus L T :=
-    commutator_le_of_le_normalizer (le_sup_left.trans e.hX) hx.1
+    commutator_le_left_of_le_normalizer (le_sup_left.trans e.hX) hx.1
   have h1 : (⟨x, hxV⟩ : ↥(vPlus L T)) ∈ tildeComm L T L := Subgroup.mem_sup_left hx.1
   have h2 : (⟨x, hxV⟩ : ↥(vPlus L T)) ∈ tildeComm L T (CFSG.conjugate L t) :=
     Subgroup.mem_sup_left hx.2
@@ -198,8 +180,8 @@ theorem V1_inf_V2
 
 theorem V_eq_sup (hV : vPlus L T = ⁅vPlus L T, mPlus L T⁆) :
     vPlus L T = ⁅vPlus L T, L⁆ ⊔ ⁅vPlus L T, CFSG.conjugate L t⁆ := by
-  refine le_antisymm ?_ (sup_le (commutator_le_of_le_normalizer (le_sup_left.trans e.hX))
-    (commutator_le_of_le_normalizer (fun x hx => e.hX (e.L2_le hx))))
+  refine le_antisymm ?_ (sup_le (commutator_le_left_of_le_normalizer (le_sup_left.trans e.hX))
+    (commutator_le_left_of_le_normalizer (fun x hx => e.hX (e.L2_le hx))))
   conv_lhs => rw [hV]
   rw [Subgroup.commutator_le]
   intro v hv x hx
@@ -218,7 +200,7 @@ theorem V_eq_sup (hV : vPlus L T = ⁅vPlus L T, mPlus L T⁆) :
 
 theorem L2_centralizes_V1 (hI : ⁅vPlus L T, L⁆ ⊓ ⁅vPlus L T, CFSG.conjugate L t⁆ = ⊥)
     {m v : G} (hm : m ∈ CFSG.conjugate L t) (hv : v ∈ ⁅vPlus L T, L⁆) : m * v = v * m := by
-  have hvV : v ∈ vPlus L T := commutator_le_of_le_normalizer (le_sup_left.trans e.hX) hv
+  have hvV : v ∈ vPlus L T := commutator_le_left_of_le_normalizer (le_sup_left.trans e.hX) hv
   have h1 : ⁅v, m⁆ ∈ ⁅vPlus L T, CFSG.conjugate L t⁆ := Subgroup.commutator_mem_commutator hvV hm
   have h2 : ⁅v, m⁆ ∈ ⁅vPlus L T, L⁆ := by
     rw [commutatorElement_def]
@@ -235,7 +217,7 @@ theorem L2_centralizes_V1 (hI : ⁅vPlus L T, L⁆ ⊓ ⁅vPlus L T, CFSG.conjug
 theorem L_centralizes_V2 (hI : ⁅vPlus L T, L⁆ ⊓ ⁅vPlus L T, CFSG.conjugate L t⁆ = ⊥)
     {m v : G} (hm : m ∈ L) (hv : v ∈ ⁅vPlus L T, CFSG.conjugate L t⁆) : m * v = v * m := by
   have hvV : v ∈ vPlus L T :=
-    commutator_le_of_le_normalizer (fun x hx => e.hX (e.L2_le hx)) hv
+    commutator_le_left_of_le_normalizer (fun x hx => e.hX (e.L2_le hx)) hv
   have h1 : ⁅v, m⁆ ∈ ⁅vPlus L T, L⁆ := Subgroup.commutator_mem_commutator hvV hm
   have h2 : ⁅v, m⁆ ∈ ⁅vPlus L T, CFSG.conjugate L t⁆ := by
     rw [commutatorElement_def]
@@ -262,13 +244,13 @@ theorem exists_e [IsMulCommutative ↥(vPlus L T)] (hV2 : ∀ x ∈ vPlus L T, x
     congrArg Subtype.val ((inferInstance : IsMulCommutative ↥(vPlus L T)).is_comm.comm
       (⟨a, ha⟩ : ↥(vPlus L T)) ⟨b, hb⟩)
   have hV1V : ⁅vPlus L T, L⁆ ≤ vPlus L T :=
-    commutator_le_of_le_normalizer (le_sup_left.trans e.hX)
+    commutator_le_left_of_le_normalizer (le_sup_left.trans e.hX)
   have hV2V : ⁅vPlus L T, CFSG.conjugate L t⁆ ≤ vPlus L T :=
-    commutator_le_of_le_normalizer (fun x hx => e.hX (e.L2_le hx))
+    commutator_le_left_of_le_normalizer (fun x hx => e.hX (e.L2_le hx))
   have hzV : z ∈ vPlus L T := le_conjClosure _ _ hz
   have hzT : ∀ s ∈ T, s * z = z * s := fun s hs =>
     ((Subgroup.mem_centralizer_iff.mp
-      (CFSG.QuasithinUnique.L246C127.le_centralizer_omegaOneCenter T hs) z hz)).symm
+      (A5.T_le_centralizer_omegaOneCenter T hs) z hz)).symm
   have hN : ⁅vPlus L T, L⁆ ≤
       Subgroup.normalizer ((⁅vPlus L T, CFSG.conjugate L t⁆ : Subgroup G) : Set G) := by
     intro x hx

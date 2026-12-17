@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UC6K332T2
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S25
 public import CFSG.RankThree.PartOne.CTP.StrongPClassification
+import CFSG.Quasithin.Background.BlueprintB2Frattini
 
 public section
 
@@ -54,7 +55,7 @@ theorem concl_of_core (hM3 : UCK.KMult3Ab) (hD : DichThree) (hIA : KFactInnerAct
         exact Subgroup.commutator_eq_bot_iff_le_centralizer.mp hcomm
       have hZgJ' : CFSG.conjugate Z g⁻¹ ≤ J.map (MulAut.conj g).toMonoidHom := by
         intro x hx
-        rw [N588A.mem_conjugate_iff, inv_inv] at hx
+        rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate, inv_inv] at hx
         refine ⟨g⁻¹ * x * g, hZleJ hx, ?_⟩
         change g * (g⁻¹ * x * g) * g⁻¹ = x
         group
@@ -71,7 +72,7 @@ theorem concl_of_core (hM3 : UCK.KMult3Ab) (hD : DichThree) (hIA : KFactInnerAct
   refine h.concl_of_le ?_
   have hX : normalClosure (Z : Set G) ≤ J := Subgroup.normalClosure_le_normal hZleJ
   have hJr : CFSG.Open.pRank 3 J ≤ 1 := by
-    have h1 := N588A.pRank_map_subtype (p := 3) (by norm_num) J (⊤ : Subgroup J)
+    have h1 := RankThreeTheoremC.SmallRankE3.l62sit_pRank_map_subtype (p := 3) (by norm_num) J (⊤ : Subgroup J)
     rw [← MonoidHom.range_eq_map, Subgroup.range_subtype] at h1
     rw [h1]
     exact (N588A.pRank_le_of_isSylowOf Nat.prime_three (h.isSylowOf_subgroupOf hJ.2) _).trans
@@ -117,11 +118,11 @@ theorem six25_of_K332Three (hK : UCK.K332Three) (h69 : R6_9 (dataOfSetup4 m.hS m
     rw [h2] at h1
     rw [← h1]
     exact pRank_le_three_of_not_mem_sigma m.hU m.S.maxLocal m.hr m.d.odd m.hrσ
-  obtain ⟨S', hS'syl, hZS'⟩ := exists_isSylowOf_ge (p := m.r) (K := (⊤ : Subgroup ↥m.M))
+  obtain ⟨S', hS'syl, hZS'⟩ := RankThreeTheoremC.zje_exists_isSylowOf_ge (p := m.r) (K := (⊤ : Subgroup ↥m.M))
     (Q := Z') (fun x _ => trivial) hZ'p
   have hS''p : IsPGroup m.r (S'.map m.M.subtype) := hS'syl.isPGroup.map _
   have hS''M : S'.map m.M.subtype ≤ m.M := Subgroup.map_subtype_le _
-  obtain ⟨k, hkM, hk⟩ := exists_conj_le_of_isSylowOf m.d.sylow hS''M hS''p
+  obtain ⟨k, hkM, hk⟩ := RankThree.PartTwo.Sec11.Item1120V0Bar.exists_conj_mem_of_isPGroup m.d.sylow hS''M hS''p
   have hsix := m.hZ.sixteen h69
   have hS'comm : ∀ x ∈ S', x ^ m.r = 1 → ∀ y ∈ S', x * y = y * x := by
     intro x hx hxr y hy
@@ -148,19 +149,19 @@ theorem six25_of_K332Three (hK : UCK.K332Three) (h69 : R6_9 (dataOfSetup4 m.hS m
     intro g hg
     have hZk : CFSG.conjugate m.Z k ≤ m.R := by
       intro y hy
-      have hz : k * y * k⁻¹ ∈ m.Z := mem_conjugate_iff_uc6.1 hy
+      have hz : k * y * k⁻¹ ∈ m.Z := GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 hy
       have hzS : (⟨k * y * k⁻¹, m.Z_le_M hz⟩ : ↥m.M) ∈ S' := hZS' hz
       have := hk _ ⟨_, hzS, rfl⟩
       simpa [mul_assoc] using this
     have hZgk : CFSG.conjugate m.Z ((g : G) * k) ≤ m.R := by
       intro y hy
-      have hz : (g : G) * k * y * ((g : G) * k)⁻¹ ∈ m.Z := mem_conjugate_iff_uc6.1 hy
+      have hz : (g : G) * k * y * ((g : G) * k)⁻¹ ∈ m.Z := GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 hy
       have hwM : k * y * k⁻¹ ∈ m.M := by
         have e : k * y * k⁻¹ = (g : G)⁻¹ * ((g : G) * k * y * ((g : G) * k)⁻¹) * g := by group
         rw [e]
         exact m.M.mul_mem (m.M.mul_mem (m.M.inv_mem g.2) (m.Z_le_M hz)) g.2
       have hw' : (⟨k * y * k⁻¹, hwM⟩ : ↥m.M) ∈ CFSG.conjugate Z' g := by
-        rw [mem_conjugate_iff_uc6]
+        rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
         show (g : G) * (k * y * k⁻¹) * (g : G)⁻¹ ∈ m.Z
         have e : (g : G) * (k * y * k⁻¹) * (g : G)⁻¹ = (g : G) * k * y * ((g : G) * k)⁻¹ := by
           group
@@ -171,11 +172,11 @@ theorem six25_of_K332Three (hK : UCK.K332Three) (h69 : R6_9 (dataOfSetup4 m.hS m
     have hk1 := h623 k hZk
     have hk2 := h623 ((g : G) * k) hZgk
     have e1 : ∀ y : G, k * y * k⁻¹ ∈ m.Z ↔ y ∈ m.Z := fun y => by
-      rw [← mem_conjugate_iff_uc6, hk1]
+      rw [← GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, hk1]
     have e2 : ∀ y : G, (g : G) * k * y * ((g : G) * k)⁻¹ ∈ m.Z ↔ y ∈ m.Z := fun y => by
-      rw [← mem_conjugate_iff_uc6, hk2]
+      rw [← GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, hk2]
     ext x
-    rw [mem_conjugate_iff_uc6]
+    rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
     show (g : G) * (x : G) * (g : G)⁻¹ ∈ m.Z ↔ (x : G) ∈ m.Z
     have h1 := e2 (k⁻¹ * (x : G) * k)
     have h2 := e1 (k⁻¹ * (x : G) * k)

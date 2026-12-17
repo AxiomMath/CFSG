@@ -25,7 +25,7 @@ theorem adj_of_not_conjR (h4 : Thm4RBelow r n) (h : TypeRFam r Φ)
     (hM : M ∈ Φ) (hN : N ∈ Φ) (hnc : ¬ ∃ g ∈ omegaGen Φ, conjSub g M = N) :
     N ∈ Φ ∧ dAdj Φ M N := by
   have hne : N ≠ M := fun e => hnc ⟨1, (omegaGen Φ).one_mem, by rw [conjSub_one, e]⟩
-  exact ⟨hN, Or.inl (mem_omegaNbr_of_commutes hN hne
+  exact ⟨hN, Or.inl (C25J.mem_omegaNbr_of_commutes' hN hne
     (Vtx.commutes_of_not_conj h4 h hO hn hM hN hnc))⟩
 
 theorem dConnected_of_not_conjR (h4 : Thm4RBelow r n) (h : TypeRFam r Φ)
@@ -149,7 +149,7 @@ theorem dstarConnected_of_inO2_four_le (hr : 4 ≤ r) (h : TypeRFam r Φ)
     obtain ⟨Q, hQn, hQ2, huQ⟩ := hin L hL u hu
     exact LinkE2.isPGroup_of_inO2_typeR h hO hL hu hQn hQ2 huQ
   have h8 : ∀ L ∈ Φ, Nat.card L = 2 ^ r := fun L hL => by
-    obtain ⟨e⟩ := h.quat L hL L (AlphaFr.E2A.isSylow2In_self (h2 L hL))
+    obtain ⟨e⟩ := h.quat L hL L (Sec13.e15b_isSylow2In_self (h2 L hL))
     rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card, QuaternionGroup.card]
     obtain ⟨k, rfl⟩ : ∃ k, r = k + 2 := ⟨r - 2, by omega⟩
     rw [Nat.add_sub_cancel, pow_add]

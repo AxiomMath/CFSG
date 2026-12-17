@@ -4,11 +4,13 @@ public import CFSG.RankThree.PartTwo.Sec11.Item1117Res4ProofS
 import CFSG.RankThree.PartTwo.Sec11.Item1118StepsProofChooseG
 import CFSG.RankThree.PartTwo.Sec11.Item1125Proof
 import CFSG.RankThree.PartTwo.Sec11.Inverter1118ProofInv
-public import CFSG.RankThree.PartTwo.Sec11.Inverter1118Proof
 import CFSG.RankThree.PartTwo.Sec11.Item1119Proof
 import CFSG.RankThree.PartTwo.Sec11.Item1115NotFieldProof
 public import CFSG.RankThree.PartTwo.Sec11.Item1116NoFifteen
 public import CFSG.RankThree.PartTwo.Sec11.Item1121Proof
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -32,7 +34,7 @@ theorem conj_inv_mul_mem_of_mem_R (h45 : Sec4.Item4_5) (h : Sec11Data G A c L a 
   have hRV : R ≤ Subgroup.normalizer (V : Set G) := h.R_le_normalizer_V h45
   have hsV : s ∈ V := Subgroup.subset_closure (by simp)
   have hxV : x ∈ V := Subgroup.subset_closure (by simp)
-  have haR : a ∈ R := Item1115Proof.A_le_R h.toHyp91 h.a_mem
+  have haR : a ∈ R := le_R_of_hyp91 h.toHyp91 h.a_mem
   let S : Subgroup G :=
     { carrier := {y | y ∈ R ∧ y⁻¹ * (j * y * j⁻¹) ∈ V}
       one_mem' := ⟨R.one_mem, by simp⟩
@@ -100,7 +102,7 @@ theorem mem_normalizer_V_of_commute (h45 : Sec4.Item4_5) (h : Sec11Data G A c L 
     have hy3 : ∃ k : ℕ, y ^ 3 ^ k = 1 := Item1116Proof.exists_pow_eq_one_of_mem h hyR
     exact Subgroup.zpowers_le.mpr h1
       (Item1116Proof.mem_zpowers_zpow_of_not_dvd hy3 (by norm_num))
-  refine Item1118StepsProof.mem_normalizer_closure_of_forall ?_
+  refine mem_normalizer_closure ?_
   rintro v (rfl | rfl)
   · exact key v hsR hjs
   · exact key v hxR hjx
@@ -120,10 +122,10 @@ theorem false_of_normalized (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) (h113 : It
   have hW := item1121N_of h45 h48 h113 h117 h1115 h1120 hK G A c L a R Y d x s r g hbig hcdN hNd
   obtain ⟨j, hj2, hjP, hjx, hjs⟩ := Inverter1118Proof.exists_inverter h45 h113 h117 h1115 hbig
     hcdN hNd hrs hW (step1118S_holds h45 h113 h117 G A c L a R Y d x s r g hbig hcdN hNd hrs hW)
-  have hjc := Inverter1118Proof.inverts_of_mem_zpowers hjs h.c_mem_zpowers_s
-  have hjd := Inverter1118Proof.inverts_of_mem_zpowers hjx (Item1115Proof.d_mem_zpowers_x h)
+  have hjc := conj_eq_inv_of_mem_zpowers hjs h.c_mem_zpowers_s
+  have hjd := conj_eq_inv_of_mem_zpowers hjx (Item1115Proof.d_mem_zpowers_x h)
   have hjH : j ∈ Subgroup.normalizer (Subgroup.zpowers c : Set G) := by
-    apply Sec10.mem_normalizer_zpowers_of_conj_mem
+    apply mem_normalizer_zpowers
     rw [hjc]
     exact Subgroup.inv_mem _ (Subgroup.mem_zpowers c)
   have hjL := h.toSec11Std.normalizer_le_normalizer_L h45 hjH
@@ -137,9 +139,9 @@ theorem false_of_normalized (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) (h113 : It
   have hyc : y * c * y⁻¹ = c := by
     set u := g * c * g⁻¹ * c⁻¹ with hu
     have huD : u ∈ Subgroup.zpowers d := Item1119Proof.conj_c_mul_inv_mem h113 h117 h hgP
-    have hju : j * u * j⁻¹ = u⁻¹ := Inverter1118Proof.inverts_of_mem_zpowers hjd huD
+    have hju : j * u * j⁻¹ = u⁻¹ := conj_eq_inv_of_mem_zpowers hjd huD
     have hcP : c ∈ sec11P R g :=
-      Item1119Proof.R_le_P R g (Item1115Proof.A_le_R h.toHyp91 h.mem_A)
+      Item1119Proof.R_le_P R g (le_R_of_hyp91 h.toHyp91 h.mem_A)
     have huc : u * c = c * u := (Item1119Proof.commute_of_mem_zpowers_d h113 h117 h huD hcP).symm
     have hgc : g * c * g⁻¹ = u * c := by rw [hu]; group
     have hjc' : j⁻¹ * c * j = c⁻¹ := by
@@ -159,7 +161,7 @@ theorem false_of_normalized (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) (h113 : It
   have hyR : y ∈ R := by
     rw [← h.inf_normalizer_L h45 h113]
     refine ⟨hyP, h.toSec11Std.normalizer_le_normalizer_L h45 ?_⟩
-    apply Sec10.mem_normalizer_zpowers_of_conj_mem
+    apply mem_normalizer_zpowers
     rw [hyc]
     exact Subgroup.mem_zpowers c
   obtain ⟨z, hzR, hz⟩ :=

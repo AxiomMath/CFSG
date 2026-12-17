@@ -4,6 +4,10 @@ public import CFSG.Quasithin.Vol2.GoldschmidtF431TwoF4Facts
 public import CFSG.Quasithin.Vol2.GoldschmidtF431TwoF4Pfl
 public import CFSG.Quasithin.Recognition.CertTwoF4AmalgamLocal
 public import Certificates.Certificate7050Base
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -67,7 +71,7 @@ theorem cent_z_model : Subgroup.centralizer ({zM} : Set ↥twoF4M) = twoF4M1 := 
       rw [hc.eq, mul_inv_cancel_right]
       exact hn
     have hQp : IsPGroup 2 (Subgroup.zpowers zM) :=
-      BenderStart.isPGroup_zpowers_of_pow_eq_one (k := 1) (by
+      GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := 1) (by
         rw [pow_one]
         exact orderOf_zM ▸ pow_orderOf_eq_one zM)
     have hzm : zM ∈ Subgroup.zpowers zM := Subgroup.mem_zpowers zM
@@ -83,7 +87,7 @@ theorem classes_model : ∀ x : ↥twoF4M, orderOf x = 2 → IsConj zM x ∨ IsC
   have hconj : IsConj (m⁻¹ * x * m) x := isConj_iff.2 ⟨m, by group⟩
   have ho : orderOf (m⁻¹ * x * m) = 2 := by
     rw [← hx]
-    exact CFSG.ShultStronglyClosedTI.InvolutionCounting.orderOf_eq_of_isConj hconj
+    exact EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hconj
   rcases inv_chain_model _ hm ho with h | h
   · exact Or.inl ((reflTransGen_isConj h).trans hconj)
   · exact Or.inr ((reflTransGen_isConj h).trans hconj)
@@ -118,17 +122,9 @@ theorem three_dvd_card_cent_t : 3 ∣ Nat.card (Subgroup.centralizer ({tM} : Set
   rw [← ho]
   exact orderOf_dvd_natCard _
 
-theorem card_twoF4H : Nat.card twoF4H = 20480 := by
-  have h := Subgroup.card_mul_index (titsH.subgroupOf twoF4H)
-  have h2 : (titsH.subgroupOf twoF4H).index = 2 :=
-    relIndex_extSub (fun hq => tπ_not_mem_D (titsH_le_titsD hq))
-  have hle : titsH ≤ twoF4H := le_extSub
-  rw [h2, card_subgroupOf_eq hle, (titsQH_facts).2.2.2] at h
-  omega
-
 theorem card_twoF4M1 : Nat.card twoF4M1 = 20480 := by
-  have e : Nat.card twoF4M1 = Nat.card twoF4H := card_subgroupOf_eq twoF4H_le_twoF4M
-  rw [e, card_twoF4H]
+  have e : Nat.card twoF4M1 = Nat.card twoF4H := natCard_subgroupOf twoF4H_le_twoF4M
+  rw [e, LocalAnalysis.EvenBN.Tits.Model.card_twoF4H]
 
 theorem twoF4_F431LieI : F431LieI twoF4TT twoF4M1 twoF4M2 zM tM where
   sylow := sylow_model

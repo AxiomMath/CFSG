@@ -2,6 +2,10 @@ module
 
 public import CFSG.GroupTheory.ABGLocalTools.Basic
 public import CFSG.CGT.PushingUpLit.A78.BenderTIBender
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -14,20 +18,12 @@ section Core
 
 variable {X : Type} [Group X] [Finite X]
 
-theorem inf_eq_bot_of_two_group_of_odd {A B : Subgroup X} (hA : IsPGroup 2 A)
-    (hB : Odd (Nat.card B)) : A ⊓ B = ⊥ := by
-  obtain ⟨n, hn⟩ := hA.exists_card_eq
-  have h1 : Nat.card ↥(A ⊓ B) ∣ 2 ^ n := hn ▸ Subgroup.card_dvd_of_le inf_le_left
-  have h2 : Nat.card ↥(A ⊓ B) ∣ Nat.card B := Subgroup.card_dvd_of_le inf_le_right
-  have hcop : Nat.Coprime (2 ^ n) (Nat.card B) := Nat.Coprime.pow_left n (Nat.coprime_two_left.2 hB)
-  exact Subgroup.card_eq_one.mp ((hcop.coprime_dvd_left h1).eq_one_of_dvd h2)
-
 omit [Finite X] in
 theorem mem_normalizer_of_commute_of_ti {Z : Subgroup X} (hTI : fusionIsTI Z) {a m : X}
     (ha : a ∈ Z) (ha1 : a ≠ 1) (hm : m * a = a * m) : m ∈ normalizer (Z : Set X) := by
   by_contra hmn
   have hconj : Z.map (MulAut.conj m).toMonoidHom ≠ Z := fun h =>
-    hmn (mem_normalizer_of_map_conj_eq h)
+    hmn (mem_normalizer_of_map_conj_eq' h)
   have hbot := hTI m hconj
   have : a ∈ Z ⊓ Z.map (MulAut.conj m).toMonoidHom :=
     ⟨ha, ⟨a, ha, by
@@ -77,7 +73,7 @@ theorem centralizes_of_ti {Z M : Subgroup X} [M.Normal] (hZ : IsElemAbelian 2 Z)
     have : (⟨m, hm⟩ : M) ∈ (normalizer (Z : Set X)).comap M.subtype :=
       hle (htop ▸ Subgroup.mem_top _)
     exact this
-  have hZM : Z ⊓ M = ⊥ := inf_eq_bot_of_two_group_of_odd hZp hM
+  have hZM : Z ⊓ M = ⊥ := inf_eq_bot_of_two hZp hM
   intro m hm z hz
   have h1 : m * z * m⁻¹ ∈ Z := (Subgroup.mem_normalizer_iff.mp (hMN hm) z).mp hz
   have hc1 : m * z * m⁻¹ * z⁻¹ ∈ Z := Z.mul_mem h1 (Z.inv_mem hz)
@@ -152,20 +148,6 @@ theorem le_of_simple_of_normal {I Z D : Subgroup X} [IsSimpleGroup I] [D.Normal]
     exact eq_bot_iff.mpr fun z hz => h1.le_bot ⟨hZD hz, hZI hz⟩
   · exact Subgroup.subgroupOf_eq_top.mp h
 
-theorem SL2_not_comm (K : Type*) [Field K] :
-    ∃ a b : Matrix.SpecialLinearGroup (Fin 2) K, a * b ≠ b * a := by
-  refine ⟨CFSG.Timmesfeld.RankOne.upperElt K 1, CFSG.Timmesfeld.RankOne.lowerElt K 1, fun h => ?_⟩
-  have := congrArg (fun g : Matrix.SpecialLinearGroup (Fin 2) K =>
-    (g : Matrix (Fin 2) (Fin 2) K) 0 0) h
-  simp only [Matrix.SpecialLinearGroup.coe_mul] at this
-  simp [CFSG.Timmesfeld.RankOne.upperElt, CFSG.Timmesfeld.RankOne.lowerElt, Matrix.mul_apply,
-    Fin.sum_univ_two] at this
-
-theorem isSimpleGroup_SL2_charTwo (K : Type*) [Field K] [CharP K 2] (h4 : 4 ≤ Nat.card K) :
-    IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 2) K) := by
-  have := Matrix.ProjectiveSpecialLinearGroup.rank_two_simple h4
-  exact (CFSG.Timmesfeld.RankOne.psl2EquivSL2 K).symm.isSimpleGroup
-
 theorem oTwoPrime_eq_of_tiSylow_core (S : Sylow 2 X) {I : Subgroup X}
     {e : ℕ} (he : 2 ≤ e) (hZ : IsElemAbelian 2 (S : Subgroup X))
     (hZcard : Nat.card (S : Subgroup X) = 2 ^ e) (hTI : fusionIsTI (S : Subgroup X))
@@ -217,7 +199,7 @@ theorem oTwoPrime_eq_of_tiSylow_core (S : Sylow 2 X) {I : Subgroup X}
     · exact (Subgroup.subgroupOf_eq_bot.mp h).symm.eq_bot
     · exfalso
       have hIM' : I ≤ M := Subgroup.subgroupOf_eq_top.mp h
-      have : Z ⊓ M = ⊥ := inf_eq_bot_of_two_group_of_odd hZp hModd
+      have : Z ⊓ M = ⊥ := inf_eq_bot_of_two hZp hModd
       exact hZ1 (by rw [← this]; exact (inf_eq_left.mpr (hZI.trans hIM')).symm)
   have hNIM : ∀ n ∈ N, ∃ i ∈ I, ∃ m ∈ M, n = i * m := by
     set M' : Subgroup N := M.subgroupOf N with hM'
@@ -286,28 +268,6 @@ end Core
 section Wrapper
 
 variable {G : Type} [Group G]
-
-omit [Group G] in
-theorem map_conj_subgroupOf_eq [Group G] {H Z : Subgroup G} (g : H) :
-    (Z.subgroupOf H).map (MulAut.conj g).toMonoidHom =
-      (Z.map (MulAut.conj (g : G)).toMonoidHom).subgroupOf H := by
-  ext x
-  simp only [Subgroup.mem_map, Subgroup.mem_subgroupOf, MulEquiv.coe_toMonoidHom,
-    MulAut.conj_apply]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact ⟨y, hy, by simp⟩
-  · rintro ⟨z, hz, hzx⟩
-    have hz' : (g : G)⁻¹ * (x : G) * g = z := by rw [← hzx]; group
-    refine ⟨(g⁻¹ * x * g : H), ?_, ?_⟩
-    · have : (((g⁻¹ * x * g : H)) : G) = z := by
-        rw [← hz']
-        simp
-      rw [this]
-      exact hz
-    · apply Subtype.ext
-      simp only [Subgroup.coe_mul, Subgroup.coe_inv]
-      group
 
 theorem oTwoPrime_eq_of_tiSylow [Finite G] {H Z I : Subgroup G}
     {e : ℕ} (he : 2 ≤ e) (hZ : IsElemAbelian 2 Z) (hZcard : Nat.card Z = 2 ^ e)

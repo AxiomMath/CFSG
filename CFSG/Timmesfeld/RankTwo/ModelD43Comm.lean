@@ -37,6 +37,7 @@ public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
 public import CFSG.LieType.Steinberg.G2.Extras
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -86,10 +87,6 @@ theorem commutatorElement_eq_conj_mul_inv (g h : G) : ⁅g, h⁆ = MulAut.conj g
 
 theorem conj_eq_commutatorElement_mul (g h : G) : MulAut.conj g h = ⁅g, h⁆ * h := by
   rw [commutatorElement_def, MulAut.conj_apply]
-  group
-
-theorem mul_eq_commutatorElement_mul (g h : G) : g * h = ⁅g, h⁆ * h * g := by
-  rw [commutatorElement_def]
   group
 
 theorem commutatorElement_mul_right_conj (a b c : G) :
@@ -198,7 +195,7 @@ theorem d4_commute {a b : ℕ} (h : d4CommOk a b = true) (s t : K) :
   have hra := isRoot_rootCertificate_root ha
   have hrb := isRoot_rootCertificate_root hb
   refine commute_xPar hra hrb (fun he => hab ?_) (fun he => ?_) (fun hr => ?_) s t
-  · exact rootCertificate_root_injOn ha hb he
+  · exact LieType.Steinberg.Minuscule.MinData.root_injOn ha hb he
   · have e : CFSG.LieType.Steinberg.ht (d4Root a) = -CFSG.LieType.Steinberg.ht (d4Root b) := by
       simp only [d4Root, he, CFSG.LieType.Steinberg.ht, Pi.neg_apply, Finset.sum_neg_distrib]
     linarith
@@ -294,9 +291,6 @@ local notation "𝕩" => xPar (rootOperatorFamily d4)
 
 local notation "𝕏" => rootGroup (rootOperatorFamily d4) K
 
-theorem isRoot_d4Root {k : ℕ} (hk : k < 24) : IsRoot d4 (d4Root k) :=
-  isRoot_rootCertificate_root hk
-
 omit [CharP K 2] in
 theorem commute4_of_mem {k a b c d : ℕ} (hk : k < 24) (ha : d4CommOk k a = true)
     (hb : d4CommOk k b = true) (hc : d4CommOk k c = true) (hd : d4CommOk k d = true)
@@ -304,7 +298,7 @@ theorem commute4_of_mem {k a b c d : ℕ} (hk : k < 24) (ha : d4CommOk k a = tru
     ∀ z ∈ 𝕏 (d4Root k), Commute z (𝕩 (d4Root a) sa) ∧ Commute z (𝕩 (d4Root b) sb) ∧
       Commute z (𝕩 (d4Root c) sc) ∧ Commute z (𝕩 (d4Root d) sd) := by
   intro z hz
-  obtain ⟨e, rfl⟩ := (mem_rootGroup_iff (isRoot_d4Root hk) z).1 hz
+  obtain ⟨e, rfl⟩ := (mem_rootGroup_iff (RankThree.PartOne.SEITZ8.isRoot_d4 hk) z).1 hz
   exact ⟨d4_commute ha _ _, d4_commute hb _ _, d4_commute hc _ _, d4_commute hd _ _⟩
 
 include hσ in
@@ -329,7 +323,7 @@ theorem d43_comm02 (s t : K) :
   · simp only [List.mem_cons, List.not_mem_nil, or_false]
     rintro x (rfl | rfl | rfl) y (rfl | rfl | rfl) <;>
       simp only [c1, c2, c3, c4, c5, c6, c7, c8, c9] <;>
-      first | exact one_mem _ | exact xPar_mem (isRoot_d4Root (by decide)) _
+      first | exact one_mem _ | exact xPar_mem (RankThree.PartOne.SEITZ8.isRoot_d4 (by decide)) _
 
 include hσ in
 theorem d43_comm24 (s t : K) :
@@ -353,7 +347,7 @@ theorem d43_comm24 (s t : K) :
   · simp only [List.mem_cons, List.not_mem_nil, or_false]
     rintro x (rfl | rfl | rfl) y (rfl | rfl | rfl) <;>
       simp only [c1, c2, c3, c4, c5, c6, c7, c8, c9] <;>
-      first | exact one_mem _ | exact xPar_mem (isRoot_d4Root (by decide)) _
+      first | exact one_mem _ | exact xPar_mem (RankThree.PartOne.SEITZ8.isRoot_d4 (by decide)) _
 
 omit [CharP K 2] in
 theorem coe_fixedField_mul (s t : fixedField σ) : ((s * t : fixedField σ) : K) = s * t := rfl

@@ -15,26 +15,10 @@ open scoped commutatorElement Pointwise
 variable {G : Type} [Group G] [Finite G] {T M L Mm I H K : Subgroup G} {m k : ℕ}
 
 omit [Finite G] in
-private theorem mem_pCoreOf_iff_nsb324a {L : Subgroup G} (a : ↥L) :
-    (a : G) ∈ pCoreOf 2 L ↔ a ∈ CFSG.pCore 2 ↥L := by
-  constructor
-  · rintro ⟨y, hy, hyx⟩
-    have : y = a := Subtype.ext hyx
-    subst this
-    exact hy
-  · intro ha
-    exact ⟨a, ha, rfl⟩
-
-omit [Finite G] in
 private theorem mk_eq_iff_nsb324a {L : Subgroup G} (a b : ↥L) :
     (QuotientGroup.mk a : ModO2 L) = QuotientGroup.mk b ↔
       ((a⁻¹ * b : ↥L) : G) ∈ pCoreOf 2 L := by
-  rw [QuotientGroup.eq, mem_pCoreOf_iff_nsb324a]
-
-omit [Finite G] in
-private theorem conj_mem_pCoreOf_nsb324a {L : Subgroup G} {l : G} (hl : l ∈ L) {c : G}
-    (hc : c ∈ pCoreOf 2 L) : l * c * l⁻¹ ∈ pCoreOf 2 L :=
-  (Subgroup.mem_normalizer_iff.mp (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 L hl) c).mp hc
+  rw [QuotientGroup.eq, RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523]
 
 omit [Finite G] in
 private theorem pCore_map_eq_nsb324a {L : Subgroup G} (e : ↥L ≃* ↥L) :
@@ -183,7 +167,7 @@ theorem M_le_L_sup_C_aux (hd : NoSumBigData G T M L Mm I H K m k)
   have hTM : T ≤ M := hc.hyp421.T_le
   have hMN : M ≤ Subgroup.normalizer (L : Set G) := hc.normal
   have hodd : ¬ 2 ∣ (T.subgroupOf M).index :=
-    (CFSG.Quasithin.H13.Ch4.isSylowTwoOf_of_le hc.hyp421.sylow hTM).2.2
+    (isSylowTwoOf_of_isSylowTwo hc.hyp421.sylow hTM).2.2
   have hOut := card_outer_modO2_dvd_two_nsb324a hd
   have hTK : T.subgroupOf M ≤ (thetaNsb324a hMN).ker := by
     intro x hx

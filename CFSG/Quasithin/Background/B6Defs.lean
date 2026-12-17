@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Defs
 public import CFSG.LieType.BorelTits.Basic
 public import CFSG.Quasithin.Background.Ordering
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -87,18 +89,6 @@ theorem mem_normalizer_of_conjSub_le {g : G} {S : Subgroup G} (h1 : conjSub g S 
   · intro hx
     exact h2 (mem_conjSub.mpr (by simpa [mul_assoc] using hx))
 
-theorem mem_normalizer_of_forall_mem {g : G} {S : Subgroup G} (h1 : ∀ x ∈ S, g * x * g⁻¹ ∈ S)
-    (h2 : ∀ x ∈ S, g⁻¹ * x * g ∈ S) : g ∈ Subgroup.normalizer (S : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  exact ⟨h1 x, fun hx => by simpa [mul_assoc] using h2 _ hx⟩
-
-theorem relIndex_sup_eq_of_le_normalizer {D T : Subgroup G}
-    (hT : T ≤ Subgroup.normalizer (D : Set G)) : D.relIndex (T ⊔ D) = D.relIndex T := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer hT
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer hT
-  exact Nat.card_congr (QuotientGroup.quotientInfEquivProdNormalizerQuotient T D hT).toEquiv.symm
-
 theorem exists_relIndex_eq_two_pow_of_isPGroup [Finite G] {T : Subgroup G} (hT : IsPGroup 2 T)
     (D : Subgroup G) : ∃ n : ℕ, D.relIndex T = 2 ^ n := by
   have : (D.subgroupOf T).FiniteIndex := Subgroup.finiteIndex_of_finite
@@ -108,7 +98,7 @@ theorem le_of_isPGroup_of_odd_relIndex [Finite G] {H N T : Subgroup G} (hTH : T 
     (hT : IsPGroup 2 T) (hNH : N ≤ H) (hHN : H ≤ Subgroup.normalizer (N : Set G))
     (hodd : ¬ 2 ∣ N.relIndex H) : T ≤ N := by
   have hnorm : T ≤ Subgroup.normalizer (N : Set G) := hTH.trans hHN
-  have h1 : N.relIndex (T ⊔ N) = N.relIndex T := relIndex_sup_eq_of_le_normalizer hnorm
+  have h1 : N.relIndex (T ⊔ N) = N.relIndex T := relIndex_sup_of_le_normalizer_ctl hnorm
   obtain ⟨n, hn⟩ := exists_relIndex_eq_two_pow_of_isPGroup hT N
   have h2 : N.relIndex (T ⊔ N) ∣ N.relIndex H := by
     rw [← Subgroup.relIndex_mul_relIndex N (T ⊔ N) H le_sup_right (sup_le hTH hNH)]
@@ -122,7 +112,7 @@ theorem le_of_isPGroup_of_odd_relIndex [Finite G] {H N T : Subgroup G} (hTH : T 
 
 theorem relIndex_inf_eq_relIndex_sup [Finite G] {T N : Subgroup G}
     (hT : T ≤ Subgroup.normalizer (N : Set G)) : (T ⊓ N).relIndex N = T.relIndex (T ⊔ N) := by
-  have h1 := relIndex_sup_eq_of_le_normalizer hT
+  have h1 := relIndex_sup_of_le_normalizer_ctl hT
   have e1 : N.relIndex (T ⊔ N) * Nat.card ↥(N ⊓ (T ⊔ N)) = Nat.card ↥(T ⊔ N) :=
     Subgroup.relIndex_mul_card N (T ⊔ N)
   have e2 : T.relIndex (T ⊔ N) * Nat.card ↥(T ⊓ (T ⊔ N)) = Nat.card ↥(T ⊔ N) :=
@@ -154,21 +144,6 @@ theorem relIndex_inf_eq_relIndex_sup [Finite G] {T N : Subgroup G}
       _ = T.relIndex (T ⊔ N) * (N.relIndex T * Nat.card ↥(T ⊓ N)) := by rw [e3]
       _ = (N.relIndex T * Nat.card ↥(T ⊓ N)) * T.relIndex (T ⊔ N) := by ring
   exact Nat.eq_of_mul_eq_mul_left (Nat.mul_pos ha ht) key
-
-theorem exists_relIndex_eq_two_pow [Finite G] {K D : Subgroup G}
-    (hDK : D ≤ Subgroup.normalizer (K : Set G)) (hD : ∀ d ∈ D, ∃ k : ℕ, d ^ (2 ^ k) ∈ K) :
-    ∃ n : ℕ, K.relIndex D = 2 ^ n := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer hDK
-  have hp : IsPGroup 2 (D ⧸ K.subgroupOf D) := by
-    intro q
-    induction q using QuotientGroup.induction_on with
-    | H d =>
-      obtain ⟨k, hk⟩ := hD d d.2
-      refine ⟨k, ?_⟩
-      rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf]
-      simpa using hk
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hp
-  exact ⟨n, hn⟩
 
 theorem exists_uniform_two_pow [Finite G] (N : Subgroup G) (S : Set G)
     (hS : ∀ s ∈ S, ∃ k : ℕ, s ^ 2 ^ k ∈ N) : ∃ k : ℕ, ∀ s ∈ S, s ^ 2 ^ k ∈ N := by
@@ -202,7 +177,7 @@ theorem isTwoQuotient_of_sup_eq [Finite G] {C D T : Subgroup G} (hT : IsPGroup 2
     (hDC : D ≤ Subgroup.normalizer (C : Set G)) (hsup : T ⊔ C = D) :
     ∀ d ∈ D, ∃ k : ℕ, d ^ 2 ^ k ∈ C := by
   have hTD : T ≤ Subgroup.normalizer (C : Set G) := (le_sup_left.trans hsup.le).trans hDC
-  have h1 : C.relIndex (T ⊔ C) = C.relIndex T := relIndex_sup_eq_of_le_normalizer hTD
+  have h1 : C.relIndex (T ⊔ C) = C.relIndex T := relIndex_sup_of_le_normalizer_ctl hTD
   obtain ⟨n, hn⟩ := exists_relIndex_eq_two_pow_of_isPGroup hT C
   rw [hsup] at h1
   exact fun d hd => ⟨n, pow_mem_of_relIndex_eq_two_pow hDC (h1.trans hn) d hd⟩
@@ -210,7 +185,7 @@ theorem isTwoQuotient_of_sup_eq [Finite G] {C D T : Subgroup G} (hT : IsPGroup 2
 theorem sup_eq_of_isTwoQuotient [Finite G] {C D S : Subgroup G} (hCD : C ≤ D)
     (hDC : D ≤ Subgroup.normalizer (C : Set G)) (h2 : ∀ d ∈ D, ∃ k : ℕ, d ^ 2 ^ k ∈ C)
     (hS : IsSylowTwoOf S D) : C ⊔ S = D := by
-  obtain ⟨n, hn⟩ := exists_relIndex_eq_two_pow hDC h2
+  obtain ⟨n, hn⟩ := exists_relIndex_eq_two_pow' hDC h2
   have h1 : (C ⊔ S).relIndex D ∣ C.relIndex D := Subgroup.relIndex_dvd_of_le_left D le_sup_left
   have h2' : (C ⊔ S).relIndex D ∣ S.relIndex D := Subgroup.relIndex_dvd_of_le_left D le_sup_right
   have hodd : ¬ 2 ∣ (C ⊔ S).relIndex D := fun hd => hS.2.2 (hd.trans h2')
@@ -304,15 +279,6 @@ theorem frattini_two [Finite G] {H N S : Subgroup G} (hNH : N ≤ H)
   have hh' : h = n * (n⁻¹ * h) := by group
   rw [hh']
   exact Subgroup.mul_mem_sup hn ⟨H.mul_mem (H.inv_mem (hNH hn)) hh, hmem⟩
-
-theorem pCoreOf_two_le_of_isSylowTwoOf [Finite G] {H T : Subgroup G} (hT : IsSylowTwoOf T H) :
-    pCoreOf 2 H ≤ T := by
-  have : (CFSG.Open.pCore 2 ↥H).Normal := CFSG.LieType.BorelTits.pCore_normal 2
-  have hle : CFSG.Open.pCore 2 ↥H ≤ ((toSylow2 hT : Sylow 2 ↥H) : Subgroup ↥H) :=
-    (CFSG.LieType.BorelTits.pCore_isPGroup 2).le_sylow_of_normal (toSylow2 hT)
-  rw [toSylow2_coe] at hle
-  rintro _ ⟨y, hy, rfl⟩
-  exact Subgroup.mem_subgroupOf.mp (hle hy)
 
 theorem exists_isSylowTwoOf_ge [Finite G] {J X : Subgroup G} (hX : IsPGroup 2 X) (hXJ : X ≤ J) :
     ∃ S, IsSylowTwoOf S J ∧ X ≤ S := by
@@ -594,7 +560,7 @@ theorem twoResidual_le_of_isTwoQuotient {H N : Subgroup G} (hNH : N ≤ H)
 theorem le_normalizer_twoResidual (H : Subgroup G) :
     H ≤ Subgroup.normalizer (twoResidual H : Set G) := by
   intro g hg
-  refine mem_normalizer_of_forall_mem (fun x hx => ?_) (fun x hx => ?_)
+  refine r5e_mem_normalizer_of_conj (fun x hx => ?_) (fun x hx => ?_)
   · rw [mem_twoResidual_iff] at hx ⊢
     intro N h1 h2 h3
     exact (Subgroup.mem_normalizer_iff.mp (h2 hg) x).mp (hx N h1 h2 h3)
@@ -629,7 +595,7 @@ theorem twoResidual_isTwoQuotient [Finite G] (H : Subgroup G) :
 theorem sup_twoResidual_eq [Finite G] {H T : Subgroup G} (hT : IsSylowTwoOf T H) :
     T ⊔ twoResidual H = H := by
   have hKH : twoResidual H ≤ H := twoResidual_le H
-  obtain ⟨n, hn⟩ := exists_relIndex_eq_two_pow (le_normalizer_twoResidual H)
+  obtain ⟨n, hn⟩ := exists_relIndex_eq_two_pow' (le_normalizer_twoResidual H)
     (twoResidual_isTwoQuotient H)
   have h1 : (T ⊔ twoResidual H).relIndex H ∣ (twoResidual H).relIndex H :=
     Subgroup.relIndex_dvd_of_le_left H le_sup_right
@@ -711,3 +677,371 @@ theorem minParabolic_iff [Finite G] {H T M : Subgroup G} :
       simpa [mul_assoc] using h2
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.E217R4
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem twoResidual_eq_bot {X : Subgroup G} (hX : IsPGroup 2 X) : twoResidual X = ⊥ := by
+  rw [eq_bot_iff]
+  refine iInf₂_le ⊥ ⟨bot_le, ?_, fun x hx => ?_⟩
+  · rw [Subgroup.normalizer_eq_top_iff.2 (inferInstance : (⊥ : Subgroup G).Normal)]
+    exact le_top
+  · obtain ⟨k, hk⟩ := hX ⟨x, hx⟩
+    exact ⟨k, by simpa using congrArg Subtype.val hk⟩
+
+end CFSG.Quasithin.E217R4
+
+namespace CFSG.Quasithin.E2
+open CFSG.QuasithinUnique
+open B6
+open scoped commutatorElement
+
+public theorem le_of_normal_sylow' {Y : Type*} [Group Y] [Finite Y] {S N Q : Subgroup Y}
+    (hS : IsSylowTwoOf S N) (hn : N ≤ Subgroup.normalizer (S : Set Y)) (hQN : Q ≤ N)
+    (hQ : IsPGroup 2 Q) : Q ≤ S := by
+  obtain ⟨S', hS', hQS'⟩ := B6.exists_isSylowTwoOf_ge hQ hQN
+  obtain ⟨c, hc, hcS⟩ := B6.isSylowTwoOf_exists_conj hS hS'
+  rw [hcS, B6.conjSub_eq_self (hn hc)] at hQS'
+  exact hQS'
+
+end CFSG.Quasithin.E2
+
+namespace CFSG.Quasithin.H13.N1246
+open CFSG.Quasithin
+open scoped IsMulCommutative Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem _root_.CFSG.Quasithin.s151t_mem_normalizer_of_conjSub {h : G} {X : Subgroup G} (hX : B6.conjSub h X = X) :
+    h ∈ Subgroup.normalizer (X : Set G) := by
+  rw [Subgroup.mem_normalizer_iff]
+  intro x
+  constructor
+  · intro hx
+    have : h * x * h⁻¹ ∈ B6.conjSub h X := by rw [B6.mem_conjSub]; simpa [mul_assoc] using hx
+    rwa [hX] at this
+  · intro hx
+    rw [← hX, B6.mem_conjSub] at hx
+    simpa [mul_assoc] using hx
+
+end CFSG.Quasithin.H13.N1246
+
+namespace CFSG.QuasithinUnique.Setup.Lift
+open CFSG.Quasithin.B6
+variable {H : Type*} [Group H]
+
+public theorem _root_.CFSG.fam_normalizer_iSup {ι : Sort*} (Y : ι → Subgroup H) {g : H}
+    (h : ∀ j, g ∈ Subgroup.normalizer (Y j : Set H)) :
+    g ∈ Subgroup.normalizer ((⨆ j, Y j : Subgroup H) : Set H) := by
+  refine mem_normalizer_of_conjSub_le ?_ ?_
+  · rw [show conjSub g (⨆ j, Y j) = ⨆ j, conjSub g (Y j) from OrderIso.map_iSup _ _]
+    exact iSup_mono fun j => le_of_eq (conjSub_eq_self (h j))
+  · rw [show conjSub g⁻¹ (⨆ j, Y j) = ⨆ j, conjSub g⁻¹ (Y j) from OrderIso.map_iSup _ _]
+    exact iSup_mono fun j => le_of_eq (conjSub_eq_self (Subgroup.inv_mem _ (h j)))
+
+end CFSG.QuasithinUnique.Setup.Lift
+
+namespace CFSG.Quasithin.S1421QA18
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem _root_.CFSG.Quasithin.E6.E68Proof.twoPrimeResidual_le_self (H : Subgroup G) : twoPrimeResidual H ≤ H := by
+  refine iInf_le_of_le H ?_
+  exact iInf_le_of_le ⟨le_rfl, Subgroup.le_normalizer, by simp⟩ le_rfl
+
+end CFSG.Quasithin.S1421QA18
+
+namespace CFSG.Quasithin.RonanE211
+open CFSG.QuasithinUnique
+open CFSG.Quasithin
+open B6
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {T : Subgroup G}
+
+public theorem twoPrimeResidual_eq_of_normal_sylow {Y T : Subgroup G} (hT : IsSylowTwoOf T Y)
+    (hn : Y ≤ Subgroup.normalizer (T : Set G)) : T = twoPrimeResidual Y := by
+  obtain ⟨hTY, hT2, hTodd⟩ := hT
+  apply le_antisymm
+  · exact le_iInf fun N => le_iInf fun hN =>
+      B6.le_of_isPGroup_of_odd_relIndex hTY hT2 hN.1 hN.2.1 hN.2.2
+  · exact iInf₂_le T ⟨hTY, hn, hTodd⟩
+
+end CFSG.Quasithin.RonanE211
+
+namespace CFSG.Quasithin
+open scoped commutatorElement
+variable {G : Type} [Group G]
+
+public theorem B6conjSub_commutator (g : G) (X Y : Subgroup G) :
+    B6.conjSub g ⁅X, Y⁆ = ⁅B6.conjSub g X, B6.conjSub g Y⁆ :=
+  Subgroup.map_commutator (f := (MulAut.conj g).toMonoidHom) (H₁ := X) (H₂ := Y)
+
+end CFSG.Quasithin
+
+namespace CFSG.Quasithin.H13.F431
+open CFSG.Quasithin
+variable {G : Type} [Group G]
+
+public theorem le_twoPrimeResidual_of_isPGroup [Finite G] {M S : Subgroup G} (hSM : S ≤ M)
+    (hS : IsPGroup 2 S) : S ≤ twoPrimeResidual M := by
+  intro x hx
+  refine Subgroup.mem_iInf.mpr fun N => Subgroup.mem_iInf.mpr fun hN => ?_
+  exact B6.le_of_isPGroup_of_odd_relIndex hSM hS hN.1 hN.2.1 hN.2.2 hx
+
+end CFSG.Quasithin.H13.F431
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.TwelveEighteen
+open CFSG.Quasithin
+open Subgroup
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem twoResidual_le_of_le_sup_two {J S P : Subgroup G}
+    (hSJ : S ≤ normalizer (J : Set G)) (hS2 : IsPGroup 2 S) (hP : P ≤ J ⊔ S) :
+    twoResidual P ≤ J := by
+  have hpow : ∀ c ∈ J ⊔ S, ∃ n : ℕ, c ^ 2 ^ n ∈ J := by
+    intro c hc
+    have h : c ∈ (↑(J ⊔ S) : Set G) := hc
+    rw [Subgroup.coe_mul_of_right_le_normalizer_left J S hSJ] at h
+    obtain ⟨k, hk, s, hs, rfl⟩ := h
+    obtain ⟨n, hn⟩ := hS2 ⟨s, hs⟩
+    have hsn : s ^ 2 ^ n = 1 := by simpa using congrArg Subtype.val hn
+    have key : ∀ m : ℕ, ∃ k' ∈ J, (k * s) ^ m = k' * s ^ m := by
+      intro m
+      induction m with
+      | zero => exact ⟨1, J.one_mem, by simp⟩
+      | succ m ih =>
+        obtain ⟨k', hk', h'⟩ := ih
+        refine ⟨k' * (s ^ m * k * (s ^ m)⁻¹), ?_, ?_⟩
+        · refine J.mul_mem hk' ?_
+          have : s ^ m ∈ normalizer (J : Set G) := Subgroup.pow_mem _ (hSJ hs) m
+          exact (mem_normalizer_iff.mp this k).mp hk
+        · rw [pow_succ, h', pow_succ]
+          group
+    obtain ⟨k', hk', h'⟩ := key (2 ^ n)
+    exact ⟨n, by rw [h', hsn, mul_one]; exact hk'⟩
+  have hJS : J ⊔ S ≤ normalizer (J : Set G) := sup_le Subgroup.le_normalizer hSJ
+  have h1 : twoResidual P ≤ P ⊓ J := by
+    refine twoResidual_le_of_isTwoQuotient inf_le_left ?_ ?_
+    · exact fun x hx => Subgroup.inf_normalizer_le_normalizer_inf
+        ⟨Subgroup.le_normalizer hx, hJS (hP hx)⟩
+    · intro y hy
+      obtain ⟨k, hk⟩ := hpow y (hP hy)
+      exact ⟨k, P.pow_mem hy _, hk⟩
+  exact h1.trans inf_le_right
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo.TwelveEighteen
+
+namespace CFSG.GroupTheory
+open CFSG.Open
+open CFSG.QuasithinUnique
+open CFSG.Quasithin
+open scoped IsMulCommutative
+variable {Ω : Type} [Group Ω] [Finite Ω] {G : Subgroup Ω}
+
+public theorem pCoreOf_le_of_isSylowTwoOf_eoff {G T : Subgroup Ω} (hT : IsSylowTwoOf T G) :
+    pCoreOf 2 G ≤ T :=
+  Quasithin.pCoreOf_le_of_isSylowTwoOf hT
+
+end CFSG.GroupTheory
+
+namespace CFSG.Quasithin.H13.U3.NLine
+open Subgroup
+open CFSG.Open
+open CFSG.QuasithinUnique
+open scoped IsMulCommutative
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem _root_.CFSG.Quasithin.H13.U3.isSylowTwoOf_top_of_quasithin {T : Subgroup G} (hT : quasithinIsSylowTwo T) : IsSylowTwoOf T ⊤ :=
+  ⟨le_top, hT.1, by
+    change ¬ 2 ∣ T.relIndex ⊤
+    rw [Subgroup.relIndex_top_right]
+    exact hT.2⟩
+
+end CFSG.Quasithin.H13.U3.NLine
+
+namespace CFSG.Quasithin.Vol2.Ch11.SecB
+variable {G : Type} [Group G] [Finite G]
+
+public theorem mem_twoPrimeResidual_of_pow {H : Subgroup G} {x : G} (hx : x ∈ H) {k : ℕ}
+    (hk : x ^ 2 ^ k = 1) : x ∈ twoPrimeResidual H := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have hP : IsPGroup 2 ↥(Subgroup.zpowers x) := by
+    obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one hk)
+    exact IsPGroup.of_card (n := j) (by rw [Nat.card_zpowers, hj])
+  have hle : Subgroup.zpowers x ≤ H := Subgroup.zpowers_le.mpr hx
+  refine Subgroup.mem_iInf.mpr fun N => Subgroup.mem_iInf.mpr fun hN => ?_
+  exact B6.le_of_isPGroup_of_odd_relIndex hle hP hN.1 hN.2.1 hN.2.2 (Subgroup.mem_zpowers x)
+
+end CFSG.Quasithin.Vol2.Ch11.SecB
+
+namespace CFSG.Quasithin.S151S4
+open CFSG.QuasithinUnique
+open scoped commutatorElement
+variable {G : Type} [Group G]
+
+public theorem sylow_sup_of_normalizes [Finite G] {L S : Subgroup G} (hSN : S ≤ Subgroup.normalizer (L : Set G))
+    (hS2 : IsPGroup 2 ↥S) (hsyl : IsSylowTwoOf (S ⊓ L) L) : IsSylowTwoOf S (L ⊔ S) := by
+  have e1 := zb_relIndex_sup hSN
+  have e2 := Subgroup.relIndex_mul_relIndex (S ⊓ L) L (L ⊔ S) inf_le_right le_sup_left
+  have e3 := Subgroup.relIndex_mul_relIndex (S ⊓ L) S (L ⊔ S) inf_le_left le_sup_right
+  have e4 : (S ⊓ L).relIndex S = L.relIndex S := by
+    rw [inf_comm]
+    exact Subgroup.inf_relIndex_right L S
+  have hr : L.relIndex S ≠ 0 := by
+    intro h0
+    have h1 := Subgroup.relIndex_mul_card L S
+    rw [h0, zero_mul] at h1
+    exact (Nat.card_pos (α := ↥S)).ne' h1.symm
+  have e5 : S.relIndex (L ⊔ S) = (S ⊓ L).relIndex L := by
+    rw [e1] at e2
+    rw [e4] at e3
+    have : (S ⊓ L).relIndex L * L.relIndex S = L.relIndex S * S.relIndex (L ⊔ S) := by
+      rw [e2, e3]
+    rw [mul_comm (L.relIndex S)] at this
+    exact (Nat.eq_of_mul_eq_mul_right (Nat.pos_of_ne_zero hr) this).symm
+  refine ⟨le_sup_right, hS2, ?_⟩
+  have h3 : (S.subgroupOf (L ⊔ S)).index = (S ⊓ L).relIndex L := e5
+  rw [h3]
+  exact hsyl.2.2
+
+end CFSG.Quasithin.S151S4
+
+namespace CFSG.Quasithin.Vol2.Ch11.SecB
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+public theorem _root_.CFSG.Quasithin.Vol2.Ch10.SecF.C10E4.le_of_isUniqueMaxOver' {H T X Y : Subgroup G} (hU : IsUniqueMaxOver H T X)
+    (hTY : T ≤ Y) (hYH : Y < H) : Y ≤ X := by
+  obtain ⟨N, hN, hYN⟩ := exists_isMaxSubgroupIn hYH
+  rw [← (isUniqueMaxOver_iff.mp hU).2.2 N hN (hTY.trans hYN)]
+  exact hYN
+
+end CFSG.Quasithin.Vol2.Ch11.SecB
+
+namespace CFSG.QuasithinUnique.Setup.Layer.Actor
+open CFSG.Quasithin
+open scoped Multiplicative commutatorElement
+
+public theorem kerIn_top_eq_normalCore {X : Type*} [Group X] (S : Subgroup X) :
+    kerIn S ⊤ = S.normalCore :=
+  Subgroup.ext fun _ => ⟨fun h b => h b trivial, fun h b _ => h b⟩
+
+end CFSG.QuasithinUnique.Setup.Layer.Actor
+
+namespace CFSG.AGLEmbeddingD2.GN
+open CFSG.Quasithin
+variable {G : Type} [Group G] [Finite G]
+
+public theorem _root_.CFSG.ASVolI.burnsideJ2b_twoResidual_mono {A B : Subgroup G} (h : A ≤ B) : twoResidual A ≤ twoResidual B := by
+  have hBn : A ≤ Subgroup.normalizer (twoResidual B : Set G) :=
+    h.trans (le_normalizer_twoResidual B)
+  have hn : A ≤ Subgroup.normalizer ((A ⊓ twoResidual B : Subgroup G) : Set G) := fun g hg =>
+    Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer hg, hBn hg⟩
+  have h2 : ∀ y ∈ A, ∃ k : ℕ, y ^ 2 ^ k ∈ A ⊓ twoResidual B := fun y hy => by
+    obtain ⟨k, hk⟩ := twoResidual_isTwoQuotient B y (h hy)
+    exact ⟨k, A.pow_mem hy _, hk⟩
+  exact (twoResidual_le_of_isTwoQuotient inf_le_left hn h2).trans inf_le_right
+
+end CFSG.AGLEmbeddingD2.GN
+
+namespace CFSG.Quasithin.C126
+open CFSG.Quasithin
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem conjSub_eq_map (t : G) (K : Subgroup G) :
+    B6.conjSub t K = K.map (MulAut.conj t).toMonoidHom := rfl
+
+end CFSG.Quasithin.C126
+
+namespace CFSG.Quasithin.E1
+open scoped commutatorElement
+variable {G : Type*} [Group G] [Finite G]
+
+public theorem twoResidual_mono {U V : Subgroup G} (h : U ≤ V) : twoResidual U ≤ twoResidual V := by
+  have h1 : twoResidual U ≤ U ⊓ twoResidual V := by
+    refine twoResidual_le_of_isTwoQuotient inf_le_left ?_ ?_
+    · exact le_normalizer_inf_self (h.trans (le_normalizer_twoResidual V))
+    · intro y hy
+      obtain ⟨k, hk⟩ := twoResidual_isTwoQuotient V y (h hy)
+      exact ⟨k, U.pow_mem hy _, hk⟩
+  exact h1.trans inf_le_right
+
+end CFSG.Quasithin.E1
+
+namespace CFSG.Quasithin.Z391
+open CFSG.QuasithinUnique
+
+end CFSG.Quasithin.Z391
+
+namespace CFSG.Quasithin.E2
+open B6
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem _root_.CFSG.Quasithin.C1GN.conjSub_le_of_mem {K X : Subgroup G} {g : G} (hg : g ∈ K) (hX : X ≤ K) :
+    conjSub g X ≤ K := by
+  intro x hx
+  rw [mem_conjSub] at hx
+  have := K.mul_mem (K.mul_mem hg (hX hx)) (K.inv_mem hg)
+  simpa [mul_assoc] using this
+
+end CFSG.Quasithin.E2
+
+namespace CFSG.Quasithin.S153D
+open CFSG.QuasithinUnique
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+public theorem le_of_normal_sylow {X Q D : Subgroup G} (hQ : IsSylowTwoOf Q X)
+    (hQn : X ≤ Subgroup.normalizer (Q : Set G)) (hD : IsPGroup 2 D) (hDX : D ≤ X) : D ≤ Q := by
+  obtain ⟨Q', hQ', hDQ'⟩ := B6.exists_isSylowTwoOf_ge hD hDX
+  obtain ⟨g, hg, hgQ⟩ := B6.isSylowTwoOf_exists_conj hQ hQ'
+  rw [hgQ, B6.conjSub_eq_self (hQn hg)] at hDQ'
+  exact hDQ'
+
+end CFSG.Quasithin.S153D
+
+namespace CFSG.Quasithin.H13.F431.U42Aut
+
+public theorem conjSub_conjSub_inv {G : Type} [Group G] (g : G) (X : Subgroup G) :
+    B6.conjSub g (B6.conjSub g⁻¹ X) = X := by
+  rw [← B6.conjSub_mul, mul_inv_cancel, B6.conjSub_one]
+
+end CFSG.Quasithin.H13.F431.U42Aut
+
+namespace CFSG.Quasithin.H13.F431.U42Aut
+
+public theorem conjSub_inv_conjSub {G : Type} [Group G] (g : G) (X : Subgroup G) :
+    B6.conjSub g⁻¹ (B6.conjSub g X) = X := by
+  rw [← B6.conjSub_mul, inv_mul_cancel, B6.conjSub_one]
+
+end CFSG.Quasithin.H13.F431.U42Aut
+
+namespace CFSG.Quasithin.H13.F431.U42Aut
+open CFSG.Quasithin
+variable {G : Type} [Group G]
+
+public theorem conjSub_card (g : G) (X : Subgroup G) : Nat.card ↥(B6.conjSub g X) = Nat.card ↥X :=
+  Subgroup.card_map_of_injective (f := (MulAut.conj g).toMonoidHom) (MulAut.conj g).injective
+
+end CFSG.Quasithin.H13.F431.U42Aut
+
+namespace CFSG.GroupTheory
+open CFSG.Quasithin
+open CFSG.Quasithin.B6
+open scoped commutatorElement Pointwise
+variable {Ω : Type*} [Group Ω]
+
+public lemma conjSub_commutator (g : Ω) (H K : Subgroup Ω) :
+    conjSub g ⁅H, K⁆ = ⁅conjSub g H, conjSub g K⁆ := by
+  simpa [conjSub, MulEquiv.coe_mapSubgroup] using
+    Subgroup.map_commutator H K (MulAut.conj g).toMonoidHom
+
+end CFSG.GroupTheory

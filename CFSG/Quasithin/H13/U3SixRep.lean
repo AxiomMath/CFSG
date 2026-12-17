@@ -380,3 +380,14 @@ theorem card_fix_pi63_y : Nat.card {k : Fin 63 // pi63 (u33GenPG 4) k = k} = 9 :
   decide +kernel
 
 end CFSG.Quasithin.H13.U3
+
+end
+
+namespace CFSG.Quasithin.H13.U3
+
+public theorem glLin_vecOf {g : GL (Fin 6) (ZMod 2)} {c : List ℕ}
+    (hg : (g : Matrix (Fin 6) (Fin 6) (ZMod 2)) = colMat c) (v : ℕ) :
+    glLin g (vecOf v) = vecOf (vapp c v) := by
+  rw [glLin_apply, hg, colMat_mulVec_vecOf]
+
+end CFSG.Quasithin.H13.U3

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindCTAgree
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindCTParamEven
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -19,7 +21,7 @@ theorem spGlobalCoverType_linearEven_of_five_le {G : Type} [Group G] [Finite G]
     (hroot : ∀ k : Fin n, RootKindSp e t f k .linearEven) : SpGlobalCoverType e f .linearEven := by
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
   have hq : 4 ≤ Nat.card K := hKc ▸ four_le_two_pow hf
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have hP : ∀ k : Fin (m + 1), Nonempty (CtLinParam 0 e k) := fun k =>
     nonempty_ctLinParam_linearEven hset hKc hf (by omega) e htC ht k (hroot k)
   obtain ⟨Q, hQ⟩ := exists_ctLinParamAgree hq hn fun k => (hP k).some

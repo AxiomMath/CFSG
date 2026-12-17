@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7L4EForms
 public import CFSG.LocalAnalysis.ComponentClassification.OddSelectorSplitCase
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public noncomputable section
 
@@ -12,25 +13,6 @@ namespace Catalog7L4E
 open Subgroup Matrix CFSG.LocalAnalysis.ComponentInitial LinearFlag
 
 variable {k : Type} [Field k] [Finite k]
-
-theorem exists_sq_ne_one (h5 : 5 ≤ Nat.card k) : ∃ a : k, a ≠ 0 ∧ a ^ 2 ≠ 1 := by
-  classical
-  have := Fintype.ofFinite k
-  by_contra h
-  push Not at h
-  have hsub : (Finset.univ : Finset k) ⊆ {0, 1, -1} := by
-    intro a _
-    by_cases ha : a = 0
-    · simp [ha]
-    · have h1 := h a ha
-      have : (a - 1) * (a + 1) = 0 := by linear_combination h1
-      rcases mul_eq_zero.mp this with h2 | h2
-      · simp [sub_eq_zero.mp h2]
-      · simp [eq_neg_of_add_eq_zero_left h2]
-  have h1 := Finset.card_le_card hsub
-  rw [Finset.card_univ, ← Nat.card_eq_fintype_card] at h1
-  have h2 : ({0, 1, -1} : Finset k).card ≤ 3 := Finset.card_le_three
-  omega
 
 omit [Finite k] in
 theorem exists_singular_plane (ψ : (Fin 4 → k) ≃ₗ[k] Matrix (Fin 2) (Fin 2) k) :

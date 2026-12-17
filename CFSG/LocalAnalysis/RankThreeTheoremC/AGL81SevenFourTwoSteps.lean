@@ -8,6 +8,9 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.PGroupRankTwoCharSubgroupOf
 import CFSG.LocalAnalysis.RankThreeTheoremC.ConstrainedStructure3Aux
 import CFSG.RankThree.GroupTheory.SteinbergCEPlaneNormalizerCentralizes
 import CFSG.GroupTheory.PGroupNormalCommutator
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_4
 
 public section
 
@@ -19,16 +22,9 @@ open CFSG.LocalAnalysis.RankThreeUC.AGL81C (SevenOneThree IsPClosedMod)
 
 variable {X : Type} [Group X] [Finite X] {p : ℕ}
 
-omit [Finite X] in
-private theorem exists_mul_ne_mul {D : Subgroup X} (hD : IsExtraspecialExpP p D) :
-    ∃ a b : D, a * b ≠ b * a := by
-  by_contra h
-  push Not at h
-  exact hD.1 ⟨⟨h⟩⟩
-
 private theorem card_center_of_isExtraspecialExpP [Fact p.Prime] {D : Subgroup X}
     (hD : IsExtraspecialExpP p D) : Nat.card (Subgroup.center D) = p :=
-  (center_structure_of_card_eq_pow_three hD.2.1 (exists_mul_ne_mul hD)).1
+  (center_structure_of_card_eq_pow_three hD.2.1 (IsExtraspecialExpP.exists_ne hD)).1
 
 private theorem pRank_le_one_of_card_dvd {G : Type*} [Group G] [Finite G] (hp : p.Prime)
     {H : Subgroup G} (hH : Nat.card H ∣ p) : Open.pRank p H ≤ 1 := by
@@ -37,15 +33,6 @@ private theorem pRank_le_one_of_card_dvd {G : Type*} [Group G] [Finite G] (hp : 
     rw [pow_one, ← hEc]
     exact (Subgroup.card_dvd_of_le hEH).trans hH
   exact (Nat.pow_dvd_pow_iff_le_right hp.one_lt).mp h
-
-omit [Finite X] in
-theorem le_normalizer_map_subtype {N : Subgroup X} {K : Subgroup N} (hK : K.Normal) :
-    N ≤ Subgroup.normalizer ((K.map N.subtype : Subgroup X) : Set X) := by
-  intro n hn
-  apply Subgroup.le_normalizer_map N.subtype (H := K)
-  refine ⟨⟨n, hn⟩, ?_, rfl⟩
-  rw [Subgroup.normalizer_eq_top]
-  exact Subgroup.mem_top _
 
 theorem exists_extraspecial_of_not_normalizer_le (hp : p.Prime) (hp2 : p ≠ 2) (P : Sylow p X)
     {Y Q : Subgroup X} (hPY : (P : Subgroup X) ≤ Y) (hW : GLBWeakCore p (P : Subgroup X) ≤ Y)
@@ -119,7 +106,7 @@ theorem isCyclic_inf_centralizer_of_not_le (hp : p.Prime) (hp2 : p ≠ 2) (P : S
   obtain ⟨A, hAD, hA, hAc⟩ := exists_isElemAbelian_card_sq_of_card_cube hD.2.1 hD.2.2
   have h2 : 2 ≤ Open.pRank p D := le_csSup (pRank_bddAbove p hp D) ⟨A, hAD, hA, hAc⟩
   obtain ⟨F, hFC, hF, hFc⟩ := exists_isElemAbelian_card_sq_of_two_le_pRank hp
-    (two_le_pRank_of_isPGroup_not_isCyclic hp hp2 (P.isPGroup.to_le inf_le_left) hnc)
+    (RankFourTheoremC.PEmpty.Fact2314.two_le_pRank_of_not_isCyclic hp hp2 (P.isPGroup.to_le inf_le_left) hnc)
   obtain ⟨t, htF, htD⟩ : ∃ t ∈ F, t ∉ D := by
     by_contra h
     push Not at h
@@ -140,7 +127,7 @@ theorem isCyclic_inf_centralizer_of_not_le (hp : p.Prime) (hp2 : p ≠ 2) (P : S
 
 theorem exists_coords [Fact p.Prime] {D : Subgroup X} (hD : IsExtraspecialExpP p D) :
     Nonempty (D ⧸ Subgroup.center D ≃* Multiplicative (Fin 2 → ZMod p)) :=
-  (center_structure_of_card_eq_pow_three hD.2.1 (exists_mul_ne_mul hD)).2.2
+  (center_structure_of_card_eq_pow_three hD.2.1 (IsExtraspecialExpP.exists_ne hD)).2.2
 
 theorem pRank_le_three_of_not_le [Fact p.Prime] (P : Sylow p X) {Y D : Subgroup X}
     (e : D ⧸ Subgroup.center D ≃* Multiplicative (Fin 2 → ZMod p))
@@ -154,7 +141,7 @@ theorem pRank_le_three_of_not_le [Fact p.Prime] (P : Sylow p X) {Y D : Subgroup 
   have hK2 : Open.pRank p ((P : Subgroup X) ⊓ ψ.ker.map N.subtype) ≤ 2 := by
     by_contra h
     refine hDY (le_of_frattini P hPD (Subgroup.map_subtype_le _)
-      (le_normalizer_map_subtype ψ.normal_ker) hker ?_)
+      (le_normalizer_map_subtype_of_normal ψ.normal_ker) hker ?_)
     exact (normalizer_le_weakCore p inf_le_left (by omega)
       ((by omega : 3 ≤ _).trans (pRank_mono p hp le_sup_left))).trans hW
   set P' : Subgroup N := (P : Subgroup X).subgroupOf N with hP'

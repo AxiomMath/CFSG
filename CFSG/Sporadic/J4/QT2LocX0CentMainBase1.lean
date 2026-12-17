@@ -23,7 +23,7 @@ private theorem k_facts :
       eqRows (mulRows kInvRows[i]! kGenRows[i]!) idRows = true ∧
       (frApply (frTable kGenRows[i]!) x0Q1).beq x0Q1 = true) ∧
     x0Q1 ∈ x0Pts ∧ differs x0Q1 rootV = true := by
-  have h := chkKGens_true
+  have h := CertificateChecks.KernelJ4Q.kgens_ok
   unfold chkKGens at h
   simp only [Bool.and_eq_true, beq_iff_eq, List.all_eq_true, List.mem_range,
     List.contains_iff_mem] at h
@@ -142,7 +142,7 @@ theorem card_Estab_rep
     (hM : MatFacts) {ℓ : ℕ} (hℓ : ℓ < 7) :
     Nat.card ↥(Estab (rep ℓ)) = [2048, 2, 1, 1, 16, 512, 128].getD ℓ 0 := by
   rw [rep_toVec hM hℓ, card_Estab_toRow hM]
-  have h := chkEStab_true
+  have h := CertificateChecks.KernelJ4Q.estab_ok
   unfold chkEStab at h
   simp only [Bool.and_eq_true, beq_iff_eq, List.all_eq_true, List.mem_range] at h
   exact h.2 ℓ hℓ
@@ -150,7 +150,7 @@ theorem card_Estab_rep
 theorem card_Estab_q1
     (hM : MatFacts) : Nat.card ↥(Estab q1Row) = 2 := by
   rw [q1Row, card_Estab_toRow hM]
-  have h := chkEStab_true
+  have h := CertificateChecks.KernelJ4Q.estab_ok
   unfold chkEStab at h
   simp only [Bool.and_eq_true, beq_iff_eq, List.all_eq_true, List.mem_range] at h
   exact h.1
@@ -172,7 +172,7 @@ private theorem kOrb_facts :
 
 private theorem kComm_len : (kOrb.mats.toList.filter fun M =>
     eqRows (mulRows M (x0GenRows[0]!)) (mulRows (x0GenRows[0]!) M)).length = 40 := by
-  have h := chkKComm_true
+  have h := CertificateChecks.KernelJ4Q.kcomm_ok
   rw [chkKComm_def] at h
   simpa using h
 

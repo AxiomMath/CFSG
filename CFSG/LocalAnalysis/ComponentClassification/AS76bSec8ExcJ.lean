@@ -2,6 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8ExcAction
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalDichotomy
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -29,8 +36,8 @@ theorem commute_of_sq_eq_one'
   have hsq : c ^ 2 = 1 := by
     have h2 : (c * b) ^ 2 = 1 := by rw [← h1, conj_pow, hb2, mul_one, mul_inv_cancel]
     rwa [hcb.mul_pow, hb2, mul_one] at h2
-  have h3 := RankTwoL3Even.eq_one_of_odd_of_pow_two
-    (RankTwoL3Even.odd_orderOf_of_mem hZ (mem_inf.2 ⟨hcA, hc⟩)) (k := 1)
+  have h3 := eq_one_of_odd_orderOf
+    (ABGTheoremB.odd_orderOf_of_mem hZ (mem_inf.2 ⟨hcA, hc⟩)) (n := 1)
     (by rw [pow_one]; exact hsq)
   calc d * b = c * (b * d) := by rw [hcdef]; group
     _ = b * d := by rw [h3, one_mul]
@@ -149,7 +156,7 @@ theorem mem_normalizer_lift2 {n : G} (hn : n ∈ normalizer (A : Set G))
     · rw [conj_pow, ha2, mul_one, mul_inv_cancel]
     · have e : (⟨m * a * m⁻¹, le_normalizer hmaA⟩ : normalizer (A : Set G)) =
           ⟨m, hm⟩ * ⟨a, le_normalizer haA⟩ * ⟨m, hm⟩⁻¹ := rfl
-      rw [e, map_mul, map_mul, map_inv, hay, RankTwoHypIIY.conj_apply_eq_mul_conj_mul_inv]
+      rw [e, map_mul, map_mul, map_inv, hay, conj_apply_eq]
   refine mem_normalizer_iff.2 fun a => ⟨key n hn (fun y hy => (h y).1 hy) a, fun ha => ?_⟩
   have hn' : n⁻¹ ∈ normalizer (A : Set G) := inv_mem hn
   have hU' : ∀ y : C, y ∈ U → ψ ⟨n⁻¹, hn'⟩ y ∈ U := by
@@ -168,24 +175,6 @@ section ConjData
 
 variable {C : Type*} [Group C]
 
-theorem mem_map_conj_iff {Z : Subgroup C} {c w : C} :
-    w ∈ Z.map (MulAut.conj c).toMonoidHom ↔ c⁻¹ * w * c ∈ Z := by
-  rw [mem_map_equiv, MulAut.conj_symm_apply]
-
-theorem mem_normalizer_map_conj_iff {Z : Subgroup C} {c a : C} :
-    a ∈ normalizer (Z.map (MulAut.conj c).toMonoidHom : Set C) ↔
-      c⁻¹ * a * c ∈ normalizer (Z : Set C) := by
-  rw [mem_normalizer_iff, mem_normalizer_iff]
-  constructor
-  · intro h w
-    have h1 := h (c * w * c⁻¹)
-    rw [mem_map_conj_iff, mem_map_conj_iff] at h1
-    simpa [mul_assoc] using h1
-  · intro h w
-    have h1 := h (c⁻¹ * w * c)
-    rw [mem_map_conj_iff, mem_map_conj_iff]
-    simpa [mul_assoc] using h1
-
 theorem mem_centralizer_map_conj_iff {Z : Subgroup C} {c a : C} :
     a ∈ centralizer (Z.map (MulAut.conj c).toMonoidHom : Set C) ↔
       c⁻¹ * a * c ∈ centralizer (Z : Set C) := by
@@ -193,14 +182,14 @@ theorem mem_centralizer_map_conj_iff {Z : Subgroup C} {c a : C} :
   constructor
   · intro h w hw
     have hw' : c * w * c⁻¹ ∈ Z.map (MulAut.conj c).toMonoidHom := by
-      rw [mem_map_conj_iff]
+      rw [mem_map_conj_iff']
       simpa [mul_assoc] using hw
     have h1 := h _ hw'
     calc w * (c⁻¹ * a * c) = c⁻¹ * (c * w * c⁻¹ * a) * c := by group
       _ = c⁻¹ * (a * (c * w * c⁻¹)) * c := by rw [h1]
       _ = c⁻¹ * a * c * w := by group
   · intro h w hw
-    have hw' : c⁻¹ * w * c ∈ Z := mem_map_conj_iff.1 hw
+    have hw' : c⁻¹ * w * c ∈ Z := mem_map_conj_iff'.1 hw
     have h1 := h _ hw'
     calc w * a = c * ((c⁻¹ * w * c) * (c⁻¹ * a * c)) * c⁻¹ := by group
       _ = c * ((c⁻¹ * a * c) * (c⁻¹ * w * c)) * c⁻¹ := by rw [h1]
@@ -226,31 +215,31 @@ theorem CentreData.conj {x : C} {Z : Subgroup C} (h : CentreData x Z) (c : C) :
 theorem Regular.conj {Z : Subgroup C} {u : C} (h : Regular Z u) (c : C) :
     Regular (Z.map (MulAut.conj c).toMonoidHom) (c * u * c⁻¹) := by
   refine ⟨?_, ?_, fun j hj hj1 j' hj' hj'1 => ?_, fun a ha j hj hj1 haj => ?_, fun a ha => ?_⟩
-  · rw [mem_normalizer_map_conj_iff, show c⁻¹ * (c * u * c⁻¹) * c = u by group]
+  · rw [mem_normalizer_map_conj_iff'', show c⁻¹ * (c * u * c⁻¹) * c = u by group]
     exact h.y_mem
   · rw [show c * u * c⁻¹ = MulAut.conj c u from rfl, MulEquiv.orderOf_eq]
     exact h.odd
-  · rw [mem_map_conj_iff] at hj hj'
+  · rw [mem_map_conj_iff'] at hj hj'
     obtain ⟨a, ha, hak⟩ := h.trans _ hj (fun h0 => hj1 (by
       calc j = c * (c⁻¹ * j * c) * c⁻¹ := by group
         _ = 1 := by rw [h0]; group)) _ hj' (fun h0 => hj'1 (by
       calc j' = c * (c⁻¹ * j' * c) * c⁻¹ := by group
         _ = 1 := by rw [h0]; group))
     refine ⟨c * a * c⁻¹, ?_, ?_⟩
-    · rw [mem_normalizer_map_conj_iff, show c⁻¹ * (c * a * c⁻¹) * c = a by group]
+    · rw [mem_normalizer_map_conj_iff'', show c⁻¹ * (c * a * c⁻¹) * c = a by group]
       exact ha
     · calc c * a * c⁻¹ * j * (c * a * c⁻¹)⁻¹ = c * (a * (c⁻¹ * j * c) * a⁻¹) * c⁻¹ := by group
         _ = c * (c⁻¹ * j' * c) * c⁻¹ := by rw [hak]
         _ = j' := by group
-  · rw [mem_normalizer_map_conj_iff] at ha
-    rw [mem_map_conj_iff] at hj
+  · rw [mem_normalizer_map_conj_iff''] at ha
+    rw [mem_map_conj_iff'] at hj
     rw [mem_centralizer_map_conj_iff]
     refine h.free _ ha _ hj (fun h0 => hj1 (by
       calc j = c * (c⁻¹ * j * c) * c⁻¹ := by group
         _ = 1 := by rw [h0]; group)) ?_
     calc c⁻¹ * a * c * (c⁻¹ * j * c) * (c⁻¹ * a * c)⁻¹ = c⁻¹ * (a * j * a⁻¹) * c := by group
       _ = c⁻¹ * j * c := by rw [haj]
-  · rw [mem_normalizer_map_conj_iff] at ha
+  · rw [mem_normalizer_map_conj_iff''] at ha
     obtain ⟨k, hk⟩ := h.cyclic _ ha
     refine ⟨k, ?_⟩
     rw [mem_centralizer_map_conj_iff]
@@ -263,7 +252,7 @@ theorem Regular.conj {Z : Subgroup C} {u : C} (h : Regular Z u) (c : C) :
 theorem SylowData.conj {x : C} {Z : Subgroup C} (h : SylowData x Z) (c : C) :
     SylowData (c * x * c⁻¹) (Z.map (MulAut.conj c).toMonoidHom) := by
   intro w hw hwc hw2
-  rw [mem_map_conj_iff]
+  rw [mem_map_conj_iff']
   refine h _ ?_ (fun b hb => ?_) ?_
   · rw [cent_conj, mem_map_equiv, MulAut.conj_symm_apply] at hw
     exact hw
@@ -307,9 +296,9 @@ theorem jData_of_class (h4 : Asc75Theorem4) (h32 : Lemma32) (h34 : Asc08Lemma34)
     (hx₀ : ψ ⟨t₀, ht₀N⟩ = MulAut.conj x₀) :
     ∃ p û : G, JData A R T p (lift2 ψ Z) û := by
   classical
-  have hinj := RankTwoHypIIY.conj_injective_of_center_eq_bot hZC
+  have hinj := conj_injective_of_center_bot hZC
   have hZ : Odd (Nat.card (A ⊓ centralizer (A : Set G) : Subgroup G)) := by
-    rwa [RankTwoL3Even.card_inf_centralizer_eq]
+    rwa [card_inf_centralizer_eq_card_center]
   have hUc : ∀ u ∈ Z, ∀ v ∈ Z, u * v = v * u := fun u hu v hv =>
     congrArg Subtype.val (hcd.elem.1.is_comm.comm ⟨u, hu⟩ ⟨v, hv⟩)
   have hU2 : ∀ u ∈ Z, u ^ 2 = 1 := fun u hu => hcd.elem.2 u hu
@@ -478,7 +467,7 @@ theorem jData_of_class (h4 : Asc75Theorem4) (h32 : Lemma32) (h34 : Asc08Lemma34)
       refine mem_inf.2 ⟨pow_mem hûA n, (hψ.eq_one_iff ⟨_, pow_mem hûN n⟩).1 ?_⟩
       have e : (⟨û ^ n, pow_mem hûN n⟩ : normalizer (A : Set G)) = ⟨û, hûN⟩ ^ n := rfl
       rw [e, map_pow, hûψ, ← map_pow, pow_orderOf_eq_one, map_one]
-    have hz := RankTwoL3Even.odd_orderOf_of_mem hZA' hûn
+    have hz := ABGTheoremB.odd_orderOf_of_mem hZA' hûn
     have h1 : û ^ (n * orderOf (û ^ n)) = 1 := by rw [pow_mul, pow_orderOf_eq_one]
     exact (hu.mul hz).of_dvd_nat (orderOf_dvd_of_pow_eq_one h1)
   · intro a ha
@@ -538,8 +527,8 @@ theorem jData_of_class (h4 : Asc75Theorem4) (h32 : Lemma32) (h34 : Asc08Lemma34)
         have e : (⟨x ^ 2, pow_mem (le_normalizer hxA) 2⟩ : normalizer (A : Set G)) =
             ⟨x, le_normalizer hxA⟩ ^ 2 := rfl
         rw [e, map_pow, ← hc', ← map_pow, hU2 c hcZ, map_one]
-      refine RankTwoL3Even.eq_one_of_odd_of_pow_two (RankTwoL3Even.odd_orderOf_of_mem hZ hsq)
-        (k := k) ?_
+      refine eq_one_of_odd_orderOf (ABGTheoremB.odd_orderOf_of_mem hZ hsq)
+        (n := k) ?_
       rw [← pow_mul, mul_comm, pow_mul, hk, one_pow]
     exact mem_lift2_of hxA hx2' hcZ hc'.symm
 

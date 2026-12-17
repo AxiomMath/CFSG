@@ -23,12 +23,6 @@ theorem pRank_centralizer_of_mulEquiv (e : G ≃* G') (y : G) :
   apply e.injective
   simpa using hg.eq
 
-omit [Finite G] [Finite G'] in
-theorem isMulCommutative_of_map_injective (f : G →* G') (hf : Function.Injective f)
-    {P : Subgroup G} (h : IsMulCommutative (P.map f)) : IsMulCommutative P :=
-  .of_setLike_mul_comm fun a ha b hb => hf (by
-    simpa using setLike_mul_comm (Subgroup.mem_map_of_mem f ha) (Subgroup.mem_map_of_mem f hb))
-
 end Equiv
 
 section Kernel

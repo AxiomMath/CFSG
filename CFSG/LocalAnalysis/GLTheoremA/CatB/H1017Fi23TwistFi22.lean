@@ -13,20 +13,6 @@ section General
 
 variable {G : Type} [Group G]
 
-private theorem map_conj_inv_le {h u : G} {D : Subgroup G}
-    (hD : D ≤ Subgroup.centralizer ({h * u * h⁻¹} : Set G)) :
-    D.map (MulAut.conj h⁻¹).toMonoidHom ≤ Subgroup.centralizer ({u} : Set G) := by
-  have := map_conj_le_centralizer_singleton h⁻¹ hD
-  rwa [show h⁻¹ * (h * u * h⁻¹) * h⁻¹⁻¹ = u by group] at this
-
-private theorem card_map_conj (g : G) (D : Subgroup G) :
-    Nat.card (D.map (MulAut.conj g).toMonoidHom) = Nat.card D :=
-  Subgroup.card_map_of_injective (f := (MulAut.conj g).toMonoidHom) (MulAut.conj g).injective
-
-private theorem mem_centralizer_of_conj {x u : G} (h : x * u * x⁻¹ = u) :
-    x ∈ Subgroup.centralizer ({u} : Set G) :=
-  (Subgroup.mem_centralizer_singleton_iff (G := G)).2 (mul_inv_eq_iff_eq_mul.1 h)
-
 end General
 
 theorem le_centralizer_d_d1
@@ -47,7 +33,7 @@ theorem le_centralizer_d_d1
       refine not_swap hc3 d1_mem_localClass.2.1.symm h1 ?_
       rw [key, h1, ← mul_assoc, d1_commute, mul_assoc, ← pow_two, d1_sq, mul_one]
   have hcd1 : c * d1 * c⁻¹ = d1 := by rw [key, hcd, ← mul_assoc, d_sq, one_mul]
-  exact Subgroup.mem_inf.2 ⟨mem_centralizer_of_conj hcd, mem_centralizer_of_conj hcd1⟩
+  exact Subgroup.mem_inf.2 ⟨mem_centralizer_singleton_of_conj_eq hcd, mem_centralizer_singleton_of_conj_eq hcd1⟩
 
 
 theorem twoA_transfer_d (h22 : I1017FiTwoTwoTwist) {E T : Subgroup J} (hE : IsElemAbelian 3 E)
@@ -82,7 +68,7 @@ theorem twoA_transfer_d (h22 : I1017FiTwoTwoTwist) {E T : Subgroup J} (hE : IsEl
   have hT' : IsPGroup 2 (T.subgroupOf Cd) := by
     rw [← Subgroup.comap_subtype]
     exact hT.comap_subtype
-  have key := h22 _ hcat _ (isElemAbelian_map' fi23Kappa (isElemAbelian_subgroupOf hE Cd))
+  have key := h22 _ hcat _ (HardMathSupport.Solomon.Coordinator.i196_isElemAbelian_map fi23Kappa (IsElemAbelian.subgroupOf hE Cd))
     (by rw [hcardE]; exact hcard) _ (hT'.map fi23Kappa)
     ((Subgroup.map_mono (f := fi23Kappa) hET').trans (Subgroup.le_normalizer_map fi23Kappa))
   intro e he t ht
@@ -124,10 +110,10 @@ theorem twoA_transfer (h22 : I1017FiTwoTwoTwist) {E T : Subgroup J} (hE : IsElem
     (hEz : E ≤ Subgroup.centralizer ({z} : Set J))
     (hTz : T ≤ Subgroup.centralizer ({z} : Set J)) : ∀ e ∈ E, ∀ t ∈ T, e * t = t * e := by
   obtain ⟨h, rfl⟩ := isConj_iff.1 (show IsConj d z from hz)
-  have key := twoA_transfer_d h22 (isElemAbelian_map' (MulAut.conj h⁻¹).toMonoidHom hE)
-    (by rw [card_map_conj]; exact hcard) (hT.map (MulAut.conj h⁻¹).toMonoidHom)
-    ((Subgroup.map_mono hET).trans (Subgroup.le_normalizer_map _)) (map_conj_inv_le hEz)
-    (map_conj_inv_le hTz)
+  have key := twoA_transfer_d h22 (HardMathSupport.Solomon.Coordinator.i196_isElemAbelian_map (MulAut.conj h⁻¹).toMonoidHom hE)
+    (by rw [Quasithin.F53.card_map_conj]; exact hcard) (hT.map (MulAut.conj h⁻¹).toMonoidHom)
+    ((Subgroup.map_mono hET).trans (Subgroup.le_normalizer_map _)) (r891_centralizer_map_conj hEz)
+    (r891_centralizer_map_conj hTz)
   intro e he t ht
   have := key _ ⟨e, he, rfl⟩ _ ⟨t, ht, rfl⟩
   rw [← map_mul, ← map_mul] at this
@@ -220,10 +206,10 @@ theorem twoB_transfer
     (hEz : E ≤ Subgroup.centralizer ({z} : Set J))
     (hTz : T ≤ Subgroup.centralizer ({z} : Set J)) : ∀ e ∈ E, ∀ t ∈ T, e * t = t * e := by
   obtain ⟨h, rfl⟩ := isConj_iff.1 hz
-  have key := twoB_transfer_d h22 (isElemAbelian_map' (MulAut.conj h⁻¹).toMonoidHom hE)
-    (by rw [card_map_conj]; exact hcard) (hT.map (MulAut.conj h⁻¹).toMonoidHom)
-    ((Subgroup.map_mono hET).trans (Subgroup.le_normalizer_map _)) (map_conj_inv_le hEz)
-    (map_conj_inv_le hTz)
+  have key := twoB_transfer_d h22 (HardMathSupport.Solomon.Coordinator.i196_isElemAbelian_map (MulAut.conj h⁻¹).toMonoidHom hE)
+    (by rw [Quasithin.F53.card_map_conj]; exact hcard) (hT.map (MulAut.conj h⁻¹).toMonoidHom)
+    ((Subgroup.map_mono hET).trans (Subgroup.le_normalizer_map _)) (r891_centralizer_map_conj hEz)
+    (r891_centralizer_map_conj hTz)
   intro e he t ht
   have := key _ ⟨e, he, rfl⟩ _ ⟨t, ht, rfl⟩
   rw [← map_mul, ← map_mul] at this

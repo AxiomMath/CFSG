@@ -7,6 +7,7 @@ public import CFSG.HardMathSupport.Seitz.TrialityEven.MinusDichotomyAll
 public import CFSG.HardMathSupport.Seitz.TrialityEven.FrameRowsEven
 public import CFSG.HardMathSupport.Seitz.TrialityEven.TwistedEven
 public import CFSG.HardMathSupport.Seitz.TrialityOdd.Proving.InnerPlanePullback
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 set_option linter.unusedSectionVars false
 
@@ -29,7 +30,7 @@ theorem innerModelGenEvenThree_of_tori (h1 : PhiFramePlaneGenEvenThree 1)
     even_triality_exact_automorphism_normal_form (by omega) K hK σ hσ
   have hinj : Function.Injective (MulAut.conj : graphFixedRootGroup TwistTag.D4 K σ.toRingHom →*
       MulAut (graphFixedRootGroup TwistTag.D4 K σ.toRingHom)) :=
-    mulAut_conj_injective_of_center_bot hZ
+    conj_injective_of_center_bot hZ
   refine CFSG.HardMathSupport.Seitz.TrialityOdd.Proving.planeGen_of_closure_centralizers hinj E hin
     ?_
   set F := E.comap (MulAut.conj : graphFixedRootGroup TwistTag.D4 K σ.toRingHom →*

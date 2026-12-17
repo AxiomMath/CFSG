@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CGT.PushingUpLit.BHS.SymNatMaxSwap
+import CFSG.Mathlib.GroupTheory.Perm.Support
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Support
 
 public section
 
@@ -171,17 +173,6 @@ theorem mem_of_fix_of_swaps_mem {M : Subgroup (Perm (Fin n))}
   rw [Subgroup.mem_comap, hg'] at htop
   exact htop
 
-theorem eq_swap_apply_of_isSwap {α : Type*} [DecidableEq α] {t : Perm α} (ht : t.IsSwap) {x : α}
-    (hx : t x ≠ x) : t = swap x (t x) := by
-  obtain ⟨u, v, huv, rfl⟩ := ht
-  by_cases hxu : x = u
-  · subst hxu
-    rw [swap_apply_left]
-  · by_cases hxv : x = v
-    · subst hxv
-      rw [swap_apply_right, swap_comm]
-    · exact absurd (swap_apply_of_ne_of_ne hxu hxv) hx
-
 theorem exists_isPairing_of_isMaxSwapGroup {m : ℕ} {Y : Subgroup (Perm (Fin (2 * m + 1)))}
     (hY : CFSG.CGT.PushingUpLit.BHS.IsMaxSwapGroup Y) :
     ∃ (σ : Perm (Fin (2 * m + 1))) (p₀ : Fin (2 * m + 1)), IsPairing σ p₀ ∧
@@ -192,11 +183,11 @@ theorem exists_isPairing_of_isMaxSwapGroup {m : ℕ} {Y : Subgroup (Perm (Fin (2
   rw [hm] at hcard
   obtain ⟨σ, hσ, hσt⟩ := CFSG.CGT.PushingUpLit.BHS.exists_prod_swaps hsw hcomm
   rw [hcard] at hσt
-  have hsupp : σ.support.card = 2 * m := by
+  have hsupp : σ.supportFinset.card = 2 * m := by
     rw [← Equiv.Perm.sum_cycleType, hσt, Multiset.sum_replicate]
     simp [mul_comm]
   have hfix : (Finset.univ.filter fun x => σ x = x).card = 1 := by
-    have h1 : (Finset.univ.filter fun x => σ x = x) = σ.supportᶜ := by
+    have h1 : (Finset.univ.filter fun x => σ x = x) = σ.supportFinsetᶜ := by
       ext x
       simp
     rw [h1, Finset.card_compl, hsupp]
@@ -225,15 +216,15 @@ theorem exists_isPairing_of_isMaxSwapGroup {m : ℕ} {Y : Subgroup (Perm (Fin (2
     obtain ⟨-, hta⟩ := Equiv.Perm.mem_cycleFactorsFinset_iff.mp hcf
     obtain ⟨u, v, huv, rfl⟩ := hsw t ht
     have h1 : σ u = v := by
-      have := hta u (by simp [Equiv.Perm.support_swap huv])
+      have := hta u (by simp [Equiv.Perm.supportFinset_swap huv])
       rw [swap_apply_left] at this
       exact this.symm
     refine ⟨u, fun e => huv ?_, ?_⟩
     · rw [← h1, e, hp₀fix]
     · rw [h1]
   · rintro ⟨x, hx, rfl⟩
-    have hxs : x ∈ σ.support := by
-      rw [Equiv.Perm.mem_support]
+    have hxs : x ∈ σ.supportFinset := by
+      rw [Equiv.Perm.mem_supportFinset_iff]
       exact fun e => hx (hunique x e)
     have hcf : σ.cycleOf x ∈ σ.cycleFactorsFinset :=
       Equiv.Perm.cycleOf_mem_cycleFactorsFinset_iff.mpr hxs
@@ -242,7 +233,7 @@ theorem exists_isPairing_of_isMaxSwapGroup {m : ℕ} {Y : Subgroup (Perm (Fin (2
     have hne : σ.cycleOf x x ≠ x := by
       rw [Equiv.Perm.cycleOf_apply_self]
       exact fun e => hx (hunique x e)
-    have := eq_swap_apply_of_isSwap hsw' hne
+    have := HardMathSupport.RichardWeiss.ExceptionalClosure.AutSym.eq_swap_of_isSwap hsw' hne
     rw [Equiv.Perm.cycleOf_apply_self] at this
     rw [← this]
     exact hmem
@@ -259,8 +250,8 @@ theorem exists_mul_self_ne_one_of_isSylowTwoOf (hn : 4 ≤ n) {𝒮 : Subgroup (
   have hlen : 2 ≤ l.length := by simp [l]
   let ρ : Perm (Fin n) := l.formPerm
   have hcyc : ρ.IsCycle := List.isCycle_formPerm hnd hlen
-  have hsupp : ρ.support.card = 4 := by
-    rw [List.support_formPerm_of_nodup l hnd (fun x => by simp [l])]
+  have hsupp : ρ.supportFinset.card = 4 := by
+    rw [List.supportFinset_formPerm_of_nodup l hnd (fun x => by simp [l])]
     rw [List.toFinset_card_of_nodup hnd]
     simp [l]
   have hord : orderOf ρ = 4 := by rw [hcyc.orderOf, hsupp]
@@ -341,9 +332,9 @@ theorem nonempty_mulEquiv_fixAlt {m : ℕ} (p₀ : Fin (m + 1)) :
     constructor
     · intro hk
       by_contra hne
-      exact (by simp [s] : p₀ ∉ s) (hk (Perm.mem_support.mpr hne))
+      exact (by simp [s] : p₀ ∉ s) (hk (Perm.mem_supportFinset_iff.mpr hne))
     · intro hk x hx
-      have hxne : x ≠ p₀ := fun e => (Perm.mem_support.mp hx) (by rw [e]; exact hk)
+      have hxne : x ≠ p₀ := fun e => (Perm.mem_supportFinset_iff.mp hx) (by rw [e]; exact hk)
       simp [s, hxne]
   exact ⟨(MulEquiv.subgroupCongr hr.symm).trans
     ((MonoidHom.ofInjective alternatingGroup.ofSubtype_injective).symm.trans

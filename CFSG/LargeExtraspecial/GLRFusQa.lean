@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.GLRFusNorm
 public import CFSG.LargeExtraspecial.GLRFusFix
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -52,7 +53,7 @@ theorem exists_transvection_move (h : Pair S X A B) {α u a' : S.Qt} (hα : α �
   have huU : u ∉ Submodule.span (ZMod 2) ({α, d} : Set S.Qt) := by
     intro hm
     obtain ⟨x, y, hxy⟩ := Submodule.mem_span_pair.mp hm
-    rcases zmod2_eq_zero_or_one y with rfl | rfl
+    rcases zmod2_cases y with rfl | rfl
     · rw [zero_smul, add_zero] at hxy
       exact huα (hxy ▸ Nα.smul_mem _ (Submodule.mem_span_singleton_self α))
     · rw [one_smul, hd_def] at hxy
@@ -264,7 +265,7 @@ theorem not_graph (hD : Data S X A B g)
   have ha''U : a'' ∉ Submodule.span (ZMod 2) ({α, u} : Set S.Qt) := by
     intro hm
     obtain ⟨x, y, hxy⟩ := Submodule.mem_span_pair.mp hm
-    rcases zmod2_eq_zero_or_one y with rfl | rfl
+    rcases zmod2_cases y with rfl | rfl
     · rw [zero_smul, add_zero] at hxy
       exact ha''α (hxy ▸ Nα.smul_mem _ (Submodule.mem_span_singleton_self α))
     · rw [one_smul] at hxy

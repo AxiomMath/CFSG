@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84B3Abar
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84B2Ind
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -105,14 +106,14 @@ theorem rhoG_of_cent_A (h8A : Asc82Lemma8A) (hE : Sec8E G t L S z g B E) {c : G}
     exact hc
   have hAO : ∀ x ∈ Asub8 t B, ∀ y ∈ oddCoreIn (Nsub8 t B), x * y = y * x :=
     fun x hx y hy => (O_comm_A h8A hctx hy hx).symm
-  obtain ⟨a, ha, o, ho, rfl⟩ := A3.exists_mul_of_comm hAO hcAO
+  obtain ⟨a, ha, o, ho, rfl⟩ := exists_mul_of_mem_sup_of_comm hAO hcAO
   have hzB : ∀ x ∈ zpowers t, ∀ y ∈ B, x * y = y * x := by
     intro x hx y hy
     have h1 : zpowers t ≤ centralizer ({y} : Set G) := by
       rw [Subgroup.zpowers_le]
       exact Subgroup.mem_centralizer_singleton_iff.mpr (sec8t84a1_t_comm hctx hy)
     exact Subgroup.mem_centralizer_singleton_iff.mp (h1 hx)
-  obtain ⟨s, hs, b, hb, rfl⟩ := A3.exists_mul_of_comm hzB (show a ∈ zpowers t ⊔ B from ha)
+  obtain ⟨s, hs, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_comm hzB (show a ∈ zpowers t ⊔ B from ha)
   have hsN : s ∈ Nsub8 t B := sec8t84a1_A_le_N (Subgroup.mem_sup_left hs)
   have hbN : b ∈ Nsub8 t B := sec8t84a1_A_le_N (sec8t84a1_B_le_A hb)
   have hoN : o ∈ Nsub8 t B := (oddCoreIn_normal (Nsub8 t B)).1 ho

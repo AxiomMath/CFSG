@@ -5,6 +5,8 @@ public import CFSG.Quasithin.H13.A6S13824r
 public import CFSG.Quasithin.H13.A6S13824s
 public import CFSG.Quasithin.H13.A6S13824o
 public import CFSG.Quasithin.H13.A6S13825f
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Quasithin.EmptyFaithful.Setting
 
 public section
 
@@ -289,7 +291,7 @@ theorem irrSec_of_S7
     refine hsU.irrK7 hmax hαs hαk ?_
     rw [SecHyp.card_sec]
     calc W.relIndex U ≤ (fsuV1 T V).relIndex U :=
-          Subgroup.relIndex_le_of_le_left hV1W (relIndex_ne_zero' _ _)
+          Subgroup.relIndex_le_of_le_left hV1W (Stroth.s1_relIndex_ne_zero _ _)
       _ = Nat.card (Sec (⊤ : Subgroup ↥U) ((fsuV1 T V).subgroupOf U)) := SecHyp.card_sec.symm
       _ ≤ 2 ^ 6 := hcard
 

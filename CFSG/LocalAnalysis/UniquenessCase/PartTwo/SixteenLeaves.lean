@@ -63,8 +63,6 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1677R1621
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Sixteen67NeL
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC56Close
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC165Main
-public import Certificates.Certificate7224
-public import Certificates.Certificate7226
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven3GapM
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven3GapInspBC
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven3GapInspA
@@ -133,7 +131,6 @@ public import CFSG.ClassicalInvolution.Asc77.AscT7QFinal
 public import CFSG.ClassicalInvolution.AschTight.T6ASD
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Thm7RCore
 public import CFSG.ClassicalInvolution.Q3.Q3MTAbel
-public import CFSG.ClassicalInvolution.Q3.TA3SOLCore
 public import CFSG.ClassicalInvolution.Q3.TA3SOLCoreRank
 public import CFSG.ClassicalInvolution.Q3.TL4E3C269BDefs
 public import CFSG.ClassicalInvolution.Q3.TL4E3MuPass
@@ -179,7 +176,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmB58Section
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB58SubBasic
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4Transfer
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitFrontier46
-public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitKGFieldClass
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLit39b
 public import CFSG.LocalAnalysis.GLTheoremB.I2810.Defs
 public import CFSG.LocalAnalysis.GLTheoremB.Lemma99Core
@@ -207,10 +203,8 @@ public import CFSG.Quasithin.Background.B3Facts
 public import CFSG.Quasithin.Background.B3FourConj
 public import CFSG.Quasithin.Background.C4Statement
 public import CFSG.Quasithin.Background.E2TwoLieQuotLift
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.E4Solv
-public import CFSG.Quasithin.Background.F3
 public import CFSG.Quasithin.Background.F420Orders
 public import CFSG.Quasithin.Background.FFC7G
 public import CFSG.Quasithin.Background.G10Local
@@ -359,7 +353,6 @@ import CFSG.Quasithin.Vol2.Ch10SecQ9G8
 import CFSG.Quasithin.Vol2.Ch11SecAFacts12b
 import CFSG.RankThree.PartOne.Q1327T.Defs
 import CFSG.RankThree.PartOne.Q1327T.ThetaLift
-import CFSG.RankThree.PartTwo.KFacts.KS116Proof
 import CFSG.RankThree.PartTwo.Sec11.Item1115
 import CFSG.RankThree.PartTwo.Sec11.Item116H3Main
 import CFSG.RankThree.PartTwo.Sec11.Item116R1CD
@@ -373,6 +366,7 @@ import CFSG.RankThree.PartTwo.Sec4.Statements423
 import CFSG.RankThree.PartTwo.Sec4.T444.Basic
 import CFSG.RankThree.PartTwo.Sec6.Item612
 import CFSG.RankThree.PartTwo.Sec6.Item65Tools
+public import CFSG.Quasithin.Background.Asc81cPfCheckT
 
 public section
 

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GNegLab
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GNegMat
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GNeg
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Wreathed.OriginalAllPrimeNFactsBasic
 public import CFSG.GroupTheory.ABGLocalTools.ZJFactorization
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -67,17 +68,6 @@ theorem map_Op_p'p_eq_of_le (p : ℕ) [Fact p.Prime] (A : Subgroup H) [A.Normal]
   calc Op_p'p p H = ((Op_p'p p H).subgroupOf A).map A.subtype := by
         rw [Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hKA]
     _ ≤ (Op_p'p p A).map A.subtype := Subgroup.map_mono (Op_p'p_subgroupOf_le p A)
-
-theorem isSylowOf_of_le_of_not_dvd {p : ℕ} [Fact p.Prime] {P L K : Subgroup H}
-    (hP : IsSylowOf p P L) (hLK : L ≤ K) (hdvd : ¬ p ∣ L.relIndex K) : IsSylowOf p P K := by
-  rw [isSylowOf_iff] at hP ⊢
-  obtain ⟨hPL, hPp, hPdvd⟩ := hP
-  refine ⟨hPL.trans hLK, hPp, ?_⟩
-  rw [← Subgroup.relIndex_mul_relIndex P L K hPL hLK]
-  intro h
-  rcases (Nat.Prime.dvd_mul Fact.out).mp h with h | h
-  · exact hPdvd h
-  · exact hdvd h
 
 omit [Finite H] in
 theorem le_of_isPGroup_two_of_le_sup {B O Q : Subgroup H} [B.Normal] (hQ : IsPGroup 2 Q)
@@ -196,7 +186,7 @@ theorem wreathed_constrained_iff_centralizer_le
       rw [inf_comm K O, ← inf_assoc, inf_eq_left.mpr hR'.le]
     rw [heq] at h1
     have hP₀ : IsSylowOf r (R' ⊓ K) K := by
-      refine isSylowOf_of_le_of_not_dvd h1 inf_le_left ?_
+      refine GH72.G5a.isSylowOf_of_not_dvd_relIndex h1 inf_le_left ?_
       rw [Subgroup.inf_relIndex_left, ← QuotientGroup.ker_mk' O, Subgroup.relIndex_ker]
       have hmap : K.map (QuotientGroup.mk' O) ≤ Z.map (QuotientGroup.mk' O) := by
         have h := Subgroup.map_mono (f := QuotientGroup.mk' O) hKA
@@ -312,7 +302,7 @@ theorem wreathed_isSylowOf_center_inf_iff (n : ℕ) (hn : 2 ≤ n) (S : Sylow 2 
   have hKC : N ⊓ Subgroup.normalizer (R : Set G) ≤ Subgroup.normalizer (C : Set G) :=
     fun g hg => Subgroup.inf_normalizer_le_normalizer_inf
       ⟨Subgroup.le_normalizer hg.1,
-        BaseFourCentralizerStructure.normalizer_le_centralizer_normalizer R hg.2⟩
+        normalizer_le_centralizer_normalizer R hg.2⟩
   have hSC : (S : Subgroup G) ⊓ C = (S : Subgroup G) ⊓ Subgroup.centralizer (R : Set G) := by
     rw [← inf_assoc, inf_eq_left.mpr hSN]
   have hSyl : IsSylowOf 2 ((S : Subgroup G) ⊓ Subgroup.centralizer (R : Set G)) C := by

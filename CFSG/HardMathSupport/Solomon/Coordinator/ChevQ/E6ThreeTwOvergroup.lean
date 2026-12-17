@@ -49,11 +49,11 @@ theorem mem_twR_of_entries_of_twGens (hS : TwE6Setup K σ η p) {θ : Fin Tag.E6
     rw [hZ, mem_vanishSub]
     intro x hx
     obtain ⟨r, hr, rfl⟩ := Subgroup.mem_map.1 hx
-    have hv : rootVec Tag.E6 K θ = Finsupp.single (rootLabel hθ.1) 1 := rootVec_of_isRoot' hθ.1
+    have hv : rootVec Tag.E6 K θ = Finsupp.single (rootLabel hθ.1) 1 := Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot hθ.1
     have h1 := hent r hr r' hr'
     unfold entry at h1
     rw [hv]
-    simp only [map_mul, mul_apply_eq_comp, LinearMap.sub_apply, map_sub, Finsupp.sub_apply]
+    simp only [map_mul, mul_apply_eq_comp, LinearMap.sub_apply, map_sub, sub_apply]
       at h1 ⊢
     rw [sub_eq_zero]
     exact h1
@@ -90,22 +90,6 @@ theorem exists_bad_entry_of_twGens (hS : TwE6Setup K σ η p) {θ : Fin Tag.E6.r
   by_contra h
   push Not at h
   exact hg (mem_twR_of_entries_of_twGens hS hθ hJ₀ hgen g h)
-
-omit [Finite K] in
-private theorem twE6X2_map_u2 (c : ↥(fixSubfield σ)) :
-    Matrix.SpecialLinearGroup.map (fixSubfield σ).subtype (u2 c) = u2 (c : K) := by
-  refine Subtype.ext ?_
-  rw [Matrix.SpecialLinearGroup.map_apply_coe, u2_coe, u2_coe]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp
-
-omit [Finite K] in
-private theorem twE6X2_map_l2 (c : ↥(fixSubfield σ)) :
-    Matrix.SpecialLinearGroup.map (fixSubfield σ).subtype (l2 c) = l2 (c : K) := by
-  refine Subtype.ext ?_
-  rw [Matrix.SpecialLinearGroup.map_apply_coe, l2_coe, l2_coe]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp
 
 private theorem twE6X2_aux (hS : TwE6Setup K σ η p) {θ : Fin Tag.E6.rank → ℤ}
     (hθ : IsMaxHeightRoot Tag.E6 θ)
@@ -148,11 +132,11 @@ private theorem twE6X2_aux (hS : TwE6Setup K σ η p) {θ : Fin Tag.E6.rank → 
       (Matrix.SpecialLinearGroup.map (fixSubfield σ).subtype), ?_, ?_⟩
     · intro c
       simp only [MonoidHom.comp_apply]
-      rw [twE6X2_map_u2, diagConj_u2]
+      rw [CFSG.LieType.SeitzGeneration.ExcOuterLeOne.twE6X2_map_u2, diagConj_u2]
       exact (hbig (c : K)).1
     · intro c
       simp only [MonoidHom.comp_apply]
-      rw [twE6X2_map_l2]
+      rw [CFSG.LieType.SeitzGeneration.ExcOuterLeOne.twE6X2_map_l2]
       show ψ (diagConj μ₁ hμ₁ (l2 (μ₁ * μ₂ * (c : K)))) = _
       rw [diagConj_l2]
       have e : μ₁⁻¹ * (μ₁ * μ₂ * (c : K)) = μ₂ * (c : K) := by
@@ -166,7 +150,7 @@ private theorem twE6X2_aux (hS : TwE6Setup K σ η p) {θ : Fin Tag.E6.rank → 
       ((H.map (twIncl σ)).inv_mem hgP)
   have hD' : ringChar ↥(fixSubfield σ) ≠ 2 ∨
       4 ∣ Nat.card (fixSubfield (fixSubfieldRestrict η σ)) := by
-    rw [ringChar_fixSubfield]
+    rw [twE6X2_ringChar_fixSubfield]
     exact hD
   have hσ' : orderOf (fixSubfieldRestrict η σ) = p := hS.orderOf_restrict
   have hu : ∀ c ∈ fixSubfield (fixSubfieldRestrict η σ),
@@ -204,7 +188,7 @@ theorem le_twR_or_eq_top_of_twGens (hS : TwE6Setup K σ η p)
   by_cases hle : H ≤ twR σ η
   · exact Or.inl hle
   right
-  obtain ⟨g, hgH, hg⟩ := IsConcreteLE.not_le_iff_exists.1 hle
+  obtain ⟨g, hgH, hg⟩ := not_le_iff_exists_mem_notMem.1 hle
   obtain ⟨θ, hθ⟩ := exists_maxHeightRoot Tag.E6
   have hgenH : TwGens σ η (H.map (twIncl σ)) := hgen.mono (Subgroup.map_mono hH)
   have hxR : ∀ c : K, σ c = c → η c = c → xE6 θ c ∈ H.map (twIncl σ) := by

@@ -6,6 +6,8 @@ public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma53
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma54
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CentralPerfectLifts
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -15,98 +17,10 @@ open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers Subgroup
 
 variable {H : Type} [Group H] [Finite H]
 
-private theorem l62_card_mul_le_card_sup {K X : Subgroup H} (h : K ⊓ X = ⊥) :
-    Nat.card K * Nat.card X ≤ Nat.card ↥(K ⊔ X) := by
-  rw [← Nat.card_prod]
-  refine Nat.card_le_card_of_injective
-    (fun a : K × X => (⟨(a.1 : H) * (a.2 : H), Subgroup.mul_mem_sup a.1.2 a.2.2⟩ : ↥(K ⊔ X)))
-    ?_
-  rintro ⟨a, b⟩ ⟨a', b'⟩ hab
-  have h1 : (a : H) * b = a' * b' := congrArg Subtype.val hab
-  have h2 : (a' : H)⁻¹ * a = (b' : H) * (b : H)⁻¹ := by
-    calc (a' : H)⁻¹ * a = (a' : H)⁻¹ * (a * b) * (b : H)⁻¹ := by group
-      _ = (a' : H)⁻¹ * (a' * b') * (b : H)⁻¹ := by rw [h1]
-      _ = (b' : H) * (b : H)⁻¹ := by group
-  have h3 : (a' : H)⁻¹ * a ∈ K ⊓ X :=
-    ⟨K.mul_mem (K.inv_mem a'.2) a.2, h2 ▸ X.mul_mem b'.2 (X.inv_mem b.2)⟩
-  rw [h, Subgroup.mem_bot, inv_mul_eq_one] at h3
-  have h4 : (b : H) = b' := by
-    rw [← h3] at h1
-    exact mul_left_cancel h1
-  exact Prod.ext (Subtype.ext h3.symm) (Subtype.ext h4)
-
-omit [Finite H] in
-private theorem l62_isElemAbelian_mono {p : ℕ} {E F : Subgroup H} (hFE : F ≤ E)
-    (hE : IsElemAbelian p E) : IsElemAbelian p F := by
-  refine ⟨⟨⟨fun u v => ?_⟩⟩, fun g hg => hE.2 g (hFE hg)⟩
-  have h : (u : H) * (v : H) = (v : H) * (u : H) :=
-    congrArg Subtype.val (hE.1.is_comm.comm ⟨(u : H), hFE u.2⟩ ⟨(v : H), hFE v.2⟩)
-  exact Subtype.ext h
-
-omit [Finite H] in
-private theorem l62_comm_zpowers {x : H} : ∀ a ∈ zpowers x, ∀ b ∈ zpowers x, a * b = b * a := by
-  intro a ha b hb
-  obtain ⟨m, rfl⟩ := mem_zpowers_iff.mp ha
-  obtain ⟨n, rfl⟩ := mem_zpowers_iff.mp hb
-  exact (Commute.zpow_zpow_self x m n).eq
-
-omit [Finite H] in
-private theorem l62_isElemAbelian_zpowers {p : ℕ} {x : H} (hx : x ^ p = 1) :
-    IsElemAbelian p (zpowers x) := by
-  refine ⟨⟨⟨fun u v => Subtype.ext (l62_comm_zpowers (u : H) u.2 (v : H) v.2)⟩⟩, ?_⟩
-  intro g hg
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hg
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hx, one_zpow]
-
 private theorem l62_zpowers_eq {p : ℕ} [Fact p.Prime] {y c : H} (hy : y ^ p = 1) (hc : c ^ p = 1)
     (hy1 : y ≠ 1) (hc1 : c ≠ 1) (h : y ∈ zpowers c) : zpowers y = zpowers c :=
   eq_of_le_of_card_ge (zpowers_le.2 h) (by
     rw [Nat.card_zpowers, Nat.card_zpowers, orderOf_eq_prime hy hy1, orderOf_eq_prime hc hc1])
-
-omit [Finite H] in
-private theorem l62_isElemAbelian_sup {p : ℕ} {A B : Subgroup H} (hA : IsElemAbelian p A)
-    (hB : IsElemAbelian p B) (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    IsElemAbelian p (A ⊔ B) := by
-  have hAc : ∀ a ∈ A, ∀ a' ∈ A, a * a' = a' * a := fun a ha a' ha' =>
-    congrArg Subtype.val (hA.1.is_comm.comm ⟨a, ha⟩ ⟨a', ha'⟩)
-  have hBc : ∀ b ∈ B, ∀ b' ∈ B, b * b' = b' * b := fun b hb b' hb' =>
-    congrArg Subtype.val (hB.1.is_comm.comm ⟨b, hb⟩ ⟨b', hb'⟩)
-  have hcA : A ⊔ B ≤ Subgroup.centralizer (A : Set H) := by
-    refine sup_le ?_ ?_
-    · intro a ha
-      exact Subgroup.mem_centralizer_iff.mpr fun h hh => hAc h hh a ha
-    · intro b hb
-      exact Subgroup.mem_centralizer_iff.mpr fun h hh => hAB h hh b hb
-  have hcB : A ⊔ B ≤ Subgroup.centralizer (B : Set H) := by
-    refine sup_le ?_ ?_
-    · intro a ha
-      exact Subgroup.mem_centralizer_iff.mpr fun h hh => (hAB a ha h hh).symm
-    · intro b hb
-      exact Subgroup.mem_centralizer_iff.mpr fun h hh => hBc h hh b hb
-  have hcS : A ⊔ B ≤ Subgroup.centralizer ((A ⊔ B : Subgroup H) : Set H) := by
-    refine sup_le ?_ ?_
-    · intro a ha
-      refine Subgroup.mem_centralizer_iff.mpr fun h hh => ?_
-      exact (Subgroup.mem_centralizer_iff.mp (hcA (SetLike.mem_coe.mp hh)) a ha).symm
-    · intro b hb
-      refine Subgroup.mem_centralizer_iff.mpr fun h hh => ?_
-      exact (Subgroup.mem_centralizer_iff.mp (hcB (SetLike.mem_coe.mp hh)) b hb).symm
-  have hcomm : ∀ u ∈ A ⊔ B, ∀ v ∈ A ⊔ B, u * v = v * u := fun u hu v hv =>
-    (Subgroup.mem_centralizer_iff.mp (hcS hu) v (SetLike.mem_coe.mpr hv)).symm
-  have e : A ⊔ B = ⨆ i : Bool, cond i A B := sup_eq_iSup A B
-  refine ⟨⟨⟨fun u v => Subtype.ext (hcomm u u.2 v v.2)⟩⟩, ?_⟩
-  intro g hg
-  have hg' := hg
-  rw [e] at hg'
-  refine Subgroup.iSup_induction' (fun i : Bool => cond i A B)
-    (C := fun g _ => g ^ p = 1) ?_ (one_pow p) ?_ hg'
-  · intro i g hg
-    cases i
-    · exact hB.2 g hg
-    · exact hA.2 g hg
-  · intro a b ha hb iha ihb
-    have hc : Commute a b := hcomm a (e ▸ ha) b (e ▸ hb)
-    rw [hc.mul_pow, iha, ihb, mul_one]
 
 private theorem l62_card_cent_le {p : ℕ} [Fact p.Prime] {S : Subgroup H} {x : H}
     (hx3 : x ^ p = 1) (hxS : x ∈ S)
@@ -130,8 +44,8 @@ private theorem l62_card_cent_le {p : ℕ} [Fact p.Prime] {S : Subgroup H} {x : 
     apply hxE
     have : x ∈ zpowers g := by rw [hzp]; exact mem_zpowers x
     exact zpowers_le.mpr hgE this
-  have hKe : IsElemAbelian p K := l62_isElemAbelian_mono inf_le_left hE
-  have hXe : IsElemAbelian p (zpowers x) := l62_isElemAbelian_zpowers hx3
+  have hKe : IsElemAbelian p K := RankFourTheoremC.PPointFrobenius.ms_isElemAbelian_mono inf_le_left hE
+  have hXe : IsElemAbelian p (zpowers x) := GLTheoremA.idiag_elemAbelian_zpowers hx3
   have hKXc : ∀ a ∈ K, ∀ b ∈ zpowers x, a * b = b * a := by
     intro a ha b hb
     have hxa : x * a = a * x := (mem_centralizer_singleton_iff.mp ha.2).symm
@@ -144,7 +58,7 @@ private theorem l62_card_cent_le {p : ℕ} [Fact p.Prime] {S : Subgroup H} {x : 
     congrArg Subtype.val (hFe.1.is_comm.comm ⟨e, he⟩
       ⟨x, Subgroup.mem_sup_right (mem_zpowers x)⟩)
   have hF2 := hrank _ hFP hFe hFx
-  have hcard := l62_card_mul_le_card_sup hKX
+  have hcard := sa_card_mul_le_sup hKX
   rw [hXc] at hcard
   have h1 : Nat.card K * p ≤ p * p := by
     calc Nat.card K * p ≤ Nat.card ↥(K ⊔ zpowers x) := hcard

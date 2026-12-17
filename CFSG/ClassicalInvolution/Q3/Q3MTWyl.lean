@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3T6OpenMuTab
 public import CFSG.ClassicalInvolution.Asc77.AscMuTabNonab
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -11,7 +13,7 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
   CFSG.ClassicalInvolution.Asc77 CFSG.ClassicalInvolution.Asc77.Thompson
   CFSG.ClassicalInvolution.Disconnected.AschTight CFSG.ClassicalInvolution.Q3.Q3T6.Mu
 open CFSG.ClassicalInvolution.Asc77.MuTab (muTabElt muTabElt_mem mem_omegaNbr_of_commutes
-  le_centralizer_of_commute commute_conjSub exists_sylow2In)
+  commute_conjSub)
 
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {W : Subgroup G}
 
@@ -55,7 +57,7 @@ theorem not_mem_closure {x : ↥(muGroup Ω W)} (hx : x ∈ muDelta Ω W)
   have hgN : g ∈ Subgroup.normalizer (W : Set G) := ((Subgroup.closure_le _).mpr hLN) hg
   obtain ⟨hRW, -, hcyc, h4, -⟩ :=
     Q3CL.Thompson.inf_W_of_mem_D hP.hyp hW (rep x).hR (rep x).hK (rep x).hRK
-  obtain ⟨v, hvU, hv2⟩ := exists_sq_ne_one hcyc (by omega)
+  obtain ⟨v, hvU, hv2⟩ := skel_exists_sq_ne hcyc (by omega)
   have hvKW : v ∈ (rep x).K ⊓ W := by rw [← hRW]; exact hvU
   have hgv : g * v * g⁻¹ = v := by
     have hcl : Subgroup.closure L ≤ Subgroup.centralizer ({v} : Set G) := by
@@ -155,9 +157,9 @@ theorem muIsoWylD4_of_shape (hle : ∀ K ∈ Ω, (omegaNbr Ω K).ncard ≤ 3) (K
     (hcomp : ∃ M ∈ Ω, dComp Ω M ≠ dstarComp Ω M) : MuIsoWylD4 Ω W := by
   obtain ⟨M, hM, hne⟩ := hcomp
   have hnc := not_dbarConnected_of_shape hP hW hM hne
-  choose R hR using fun i => exists_sylow2In (K i)
+  choose R hR using fun i => Sec7.exists_isSylow2In (K i)
   have hRle : ∀ i j, i ≠ j → R i ≤ Subgroup.centralizer (R j : Set G) := fun i j hij =>
-    le_centralizer_of_commute fun a ha b hb => hcomm i j hij a ((hR i).1 ha) b ((hR j).1 hb)
+    le_centralizer_of_comm fun a ha b hb => hcomm i j hij a ((hR i).1 ha) b ((hR j).1 hb)
   have hN : ∀ {A B : Subgroup G}, A ≤ Subgroup.centralizer (B : Set G) →
       A ≤ Subgroup.normalizer (B : Set G) := fun h => h.trans (Subgroup.centralizer_le_normalizer _)
   have h01 : IsPGroup 2 ↥(R 0 ⊔ R 1) :=

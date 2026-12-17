@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenThreeSemiBotSpan
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps128Orbit
 public import CFSG.Quasithin.Background.E3MParamAttained
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven10PerfL3
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs_4
 
 public section
 
@@ -25,7 +26,7 @@ theorem w4Thm14_1_unique (hKL : KL32PairRank) (hKI : KInvolGen) (hKS : KSimpleGe
     ∀ I ∈ irrSet H, ∀ X ∈ conjSet L Y, ∀ X' ∈ conjSet L Y,
       ¬ commSub I X ≤ fixV H → ¬ commSub I X' ≤ fixV H → X = X' := by
   classical
-  have hHc : H = ⨆ X ∈ conjSet L Y, X := by rw [hH, iSup_conjSet_eq_biSup_conj]
+  have hHc : H = ⨆ X ∈ conjSet L Y, X := by rw [hH, Thm14_5.iSup_conjSet_eq]
   obtain ⟨hbi, hLH, hHY, hn, hnormH, hHne⟩ := h_facts hcomp hHc
   have hQ : QuadTrivial H := by
     rw [hbi]
@@ -275,14 +276,14 @@ theorem w4Thm14_1_unique (hKL : KL32PairRank) (hKI : KInvolGen) (hKS : KSimpleGe
       ·
         have hXtmem : Xc.map (MulAut.conj t).toMonoidHom ∈ conjSet L Y := by
           obtain ⟨g, hg, rfl⟩ := hXc
-          exact ⟨t * g, Y.mul_mem htY hg, CFSG.Quasithin.B19.map_conj_map_conj L t g⟩
+          exact ⟨t * g, Y.mul_mem htY hg, Asc81c.Pf.map_conj_map_conj L t g⟩
         have hXtcomp : IsComponentOf (Xc.map (MulAut.conj t).toMonoidHom) Y :=
           (conjSet_facts hcomp hHc hXtmem).1
         have hcommXt : ∀ z ∈ Xc, ∀ z' ∈ Xc.map (MulAut.conj t).toMonoidHom,
             z * z' = z' * z :=
           B69.components_mul_comm_of_ne hXtcomp hXccomp hXt
         obtain ⟨y₁, hy₁, y₂, hy₂, hgen, hnc⟩ := hKS (MulAut W) Xc (Or.inl hXcL3)
-        have hle := sup_map_conj_le_closure (isSimpleGroup_of_isL3 hXcL3) hy₁ hy₂ hgen hnc hcommXt
+        have hle := sup_map_conj_le_closure (s168e3_isSimpleGroup_of_isL3 hXcL3) hy₁ hy₂ hgen hnc hcommXt
         refine finish ?_
         have h := rk_commSub_le_of_le_closure (le_trans le_sup_left hle)
         rw [hrkt] at h
@@ -297,7 +298,7 @@ theorem w4Thm14_1_two (hKL : KL32PairRank) (hKI : KInvolGen) (hKS : KSimpleGen2)
     ∀ g : MulAut W, g ∈ Y → g ∉ normIn Y L →
       commSub (commSub (⊤ : Subgroup W) L) (L.map (MulAut.conj g).toMonoidHom) = ⊥ := by
   intro g hgY hgn
-  have hHc : H = ⨆ X ∈ conjSet L Y, X := by rw [hH, iSup_conjSet_eq_biSup_conj]
+  have hHc : H = ⨆ X ∈ conjSet L Y, X := by rw [hH, Thm14_5.iSup_conjSet_eq]
   have huniq := w4Thm14_1_unique hKL hKI hKS hW hO2 hB hcomp hL3 hH hfix hm
   have hgN : g ∉ Subgroup.normalizer (L : Set (MulAut W)) := by
     intro h
@@ -306,6 +307,6 @@ theorem w4Thm14_1_two (hKL : KL32PairRank) (hKI : KInvolGen) (hKS : KSimpleGen2)
     intro h
     exact hgN (Subgroup.mem_normalizer_iff_map_conj_eq.mpr h)
   exact commSub_commSub_eq_bot_of_unique hW hO2 hB hcomp hHc hfix huniq
-    (self_mem_conjSet L Y) ⟨g, hgY, rfl⟩ (Ne.symm hne)
+    (s15_T7_mem_conjSet_self L Y) ⟨g, hgY, rfl⟩ (Ne.symm hne)
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719

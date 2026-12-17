@@ -42,7 +42,7 @@ theorem placementCoreInputOn_orth_of_frame (hF : ExistsOrthFrame)
     PlacementCoreInputOn (fun lab => lab.tag = .D ∨ lab.tag = .twD)
       (catalogueOf classicalCatalogue ex) :=
   placementCoreInputOn_orth_of_pieces ggLabelRigidInput_holds ggG0_innerDiag_n_eq_one
-    orthInnerDiagData_holds hF orthEleH_holds orthSmallRankVacuous_holds orth_hOcc orth_hCent
+    OrthPlacement.oid_orthInnerDiagData_holds_aux hF orthEleH_holds orthSmallRankVacuous_holds orth_hOcc orth_hCent
     orth_hIn orth_hMk ex
 
 theorem placementInputOn_orth_of_frame (hF : ExistsOrthFrame) (hComp : OrthComponentTorusAut)
@@ -50,7 +50,7 @@ theorem placementInputOn_orth_of_frame (hF : ExistsOrthFrame) (hComp : OrthCompo
     PlacementInputOn (fun lab => lab.tag = .D ∨ lab.tag = .twD)
       (catalogueOf classicalCatalogue ex) :=
   placementInputOn_orth_of_pieces ggLabelRigidInput_holds ggG0_innerDiag_n_eq_one
-    orthInnerDiagData_holds hF orthEleH_holds orthSmallRankVacuous_holds orth_hOcc orth_hCent
+    OrthPlacement.oid_orthInnerDiagData_holds_aux hF orthEleH_holds orthSmallRankVacuous_holds orth_hOcc orth_hCent
     orth_hIn orth_hMk CoverComponents.automizerCoverEq_holds orthAmbientTorusAut_holds hComp
     orthIsQuasisimpleYcode_holds ex
 

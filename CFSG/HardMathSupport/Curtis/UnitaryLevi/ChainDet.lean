@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Curtis.UnitaryLevi.ChainEmbedding
 public import CFSG.HardMathSupport.Curtis.UnitaryLevi.DualPieceScalar
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -70,11 +72,6 @@ theorem det_eq_of_isoStab [FiniteDimensional K V] (hσ : Function.Surjective σ)
   have h5 : (Submodule.mapQ (P.comap Q.subtype) (P.comap Q.subtype) (e.restrict he1) he2) =
       perpEnd g := rfl
   rw [h1, h2, h3, h4, h5]
-
-theorem units_pow_three_of_card_four (hK : Nat.card K = 4) (x : Kˣ) : x ^ 3 = 1 := by
-  have hKu : Nat.card Kˣ = 3 := by rw [Nat.card_units, hK]
-  rw [← hKu]
-  exact pow_card_eq_one'
 
 theorem units_eq_one_of_det {μ : Kˣ} (h3 : μ ^ 3 = 1) (hσ : ∀ c : K, σ c = c ^ 2)
     (h : (μ : K) ^ 2 * 1 * ((σ μ)⁻¹) ^ 2 = 1) : μ = 1 := by

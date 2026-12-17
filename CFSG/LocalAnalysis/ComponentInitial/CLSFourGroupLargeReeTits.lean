@@ -103,33 +103,6 @@ theorem map_titsGamma_le_reeGamma (ι : ZMod 2 →+* K) (m : ℕ) :
 
 end Ree
 
-theorem map_subtype_commutator {G : Type*} [Group G] (H : Subgroup G) :
-    (commutator H).map H.subtype = ⁅H, H⁆ := by
-  rw [commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-
-theorem center_commutator_reeFixed_eq_bot {k : Type} [Field k] [Finite k]
-    [CharP k ReeTag.F4.prime] (hk : Nat.card k = 2) :
-    Subgroup.center (commutator (reeFixed ReeTag.F4 k 0)) = ⊥ := by
-  set T := titsData k hk
-  set D := commutator (reeFixed ReeTag.F4 k 0)
-  set M := (Subgroup.center D).map D.subtype
-  have hMD : M ≤ D := Subgroup.map_subtype_le _
-  have hMn : ∀ d ∈ D, ∀ m ∈ M, d * m * d⁻¹ ∈ M := by
-    rintro d hd _ ⟨z, hz, rfl⟩
-    have hc := Subgroup.mem_center_iff.1 hz ⟨d, hd⟩
-    have hc' : d * (z : reeFixed ReeTag.F4 k 0) = (z : reeFixed ReeTag.F4 k 0) * d :=
-      congrArg Subtype.val hc
-    refine ⟨z, hz, ?_⟩
-    change (z : reeFixed ReeTag.F4 k 0) = d * z * d⁻¹
-    rw [hc', mul_inv_cancel_right]
-  rcases T.eq_bot_or_eq_of_le hk M hMD hMn with h | h
-  · exact (Subgroup.map_eq_bot_iff_of_injective _ D.subtype_injective).1 h
-  · exfalso
-    obtain ⟨x, hx, y, hy, hxy⟩ := T.nonabelian
-    have hxM : x ∈ M := h ▸ hx
-    obtain ⟨z, hz, rfl⟩ := hxM
-    exact hxy (congrArg Subtype.val (Subgroup.mem_center_iff.1 hz ⟨y, hy⟩)).symm
-
 theorem large_Ree_prime_field_Tits_fixed_four_group (m : ℕ) (K : Type) [Field K] [Finite K]
     [CharP K ReeTag.F4.prime] (ι : ZMod 2 →+* K) :
     Function.Injective (baseChangeGL (τ := ReeTag.F4.tag) ι) ∧
@@ -151,7 +124,7 @@ theorem large_Ree_prime_field_Tits_fixed_four_group (m : ℕ) (K : Type) [Field 
   have hD : ⁅ReeTag.titsGamma, ReeTag.titsGamma⁆ =
       (D.map (reeFixed ReeTag.F4 (ZMod 2) 0).subtype).map
         (adjointGroup ReeTag.F4.tag (ZMod 2)).subtype := by
-    rw [hΓ, ← Subgroup.map_commutator, map_subtype_commutator]
+    rw [hΓ, ← Subgroup.map_commutator, Subgroup.map_subtype_commutator]
   have : Finite (Module.End (ZMod 2) (RootModule ReeTag.F4.tag (ZMod 2))) :=
     Module.finite_of_finite (ZMod 2)
   have hZ : Odd (Nat.card (Subgroup.center D)) := by

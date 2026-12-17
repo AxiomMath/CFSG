@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.Generation
 public import CFSG.ClassicalInvolution.Q3.Q3WAStar
 public import CFSG.ClassicalInvolution.Q3.Q3WAM11Comp
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -175,7 +176,7 @@ theorem multiStar3_of_modelFacts (hconn : ModelConnFactNe3) (hstar : ModelStarFa
     have key : ∀ c : CompData, c = CompData.model t n → ∀ R ∈ c.fund, ∀ R' ∈ c.fund,
         ∃ g : c.G, R' = conjSub g R := by
       rintro c rfl
-      exact ModelFacts.fundamentalSingleClass t n 3 1 Nat.prime_three (modelFacts_isFundTag hft)
+      exact ModelFacts.fundamentalSingleClass t n 3 1 Nat.prime_three (Asc77.isFundTag_modelFacts hft)
         hadm hG2 hD4
     exact key _ hk₀
   have hpc₀ : PowCop3 (D.kind i₀) := hk₀ ▸ powCop3_model hft hadm hG2 hD4
@@ -202,17 +203,17 @@ theorem multiStar3_of_modelFacts (hconn : ModelConnFactNe3) (hstar : ModelStarFa
   have hync : ¬ ({y} : Set G) ⊆ Subgroup.center G := by
     intro hsub
     have hyc' : y ∈ Subgroup.center G := hsub rfl
-    rw [CoreAssembly.center_eq_bot hnab, Subgroup.mem_bot] at hyc'
+    rw [center_eq_bot_of_nonabelian hnab, Subgroup.mem_bot] at hyc'
     have h2 := hyc.orderOf_eq_two
     rw [hyc', orderOf_one] at h2
     omega
   obtain ⟨ιy, hιy, ⟨Dy⟩⟩ := h.ih {y} hync
   have hKa₁ : Commutes K a₁ := (hKc a₁ ha₁V).1
-  have ha₁a₂ : Commutes a₁ a₂ := Gaps.commutes_symm (hKc a₁ ha₁V).2
+  have ha₁a₂ : Commutes a₁ a₂ := Commutes.symm (hKc a₁ ha₁V).2
   have hKy : K ∈ centralizingMembers (conjClass3 K) {y} :=
     mem_centralizingMembers_of_commutes hK hyc.mem (hKc c' hcV).1
   have ha₁y : a₁ ∈ centralizingMembers (conjClass3 K) {y} :=
-    mem_centralizingMembers_of_commutes ha₁V.1.1 hyc.mem (Gaps.commutes_symm hca₁)
+    mem_centralizingMembers_of_commutes ha₁V.1.1 hyc.mem (Commutes.symm hca₁)
   have ha₂y : a₂ ∈ centralizingMembers (conjClass3 K) {y} :=
     mem_centralizingMembers_of_commutes ha₂.1.1 hyc.mem (hKc c' hcV).2
   have hqy : q ∈ centralizingMembers (conjClass3 K) {y} :=
@@ -246,7 +247,7 @@ theorem multiStar3_of_modelFacts (hconn : ModelConnFactNe3) (hstar : ModelStarFa
         ∃ g : c.G, R' = conjSub g R := by
       rintro c rfl
       exact ModelFacts.fundamentalSingleClass t' n' 3 1 Nat.prime_three
-        (modelFacts_isFundTag hft') hadm' hG2' hD4'
+        (Asc77.isFundTag_modelFacts hft') hadm' hG2' hD4'
     exact key _ hk'
   have hpc : PowCop3 (Dy.kind iq) := hk' ▸ powCop3_model hft' hadm' hG2' hD4'
   obtain ⟨R_K, hRK⟩ := exists_corr_left3 hΩ hex hP1y hO3y Dy hK_iq

@@ -3,6 +3,7 @@ module
 public import CFSG.SignalizerFunctorTheorem.McBride.Functor.Basic
 public import CFSG.SignalizerFunctorTheorem.Nonsolvable.ASimple
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec6.L64.Central.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -39,7 +40,7 @@ variable {Γ : Type u} [Group Γ] {p : ℕ} {A W Z : Subgroup Γ} {T : Γ → Su
 namespace Setup
 
 theorem comm (h : Setup p A W Z T) {a b : Γ} (ha : a ∈ A) (hb : b ∈ A) : a * b = b * a :=
-  comm_of_mem_of_isMulCommutative h.isElemAbelian.1 ha hb
+  szb_comm_of_isMulComm h.isElemAbelian.1 ha hb
 
 theorem conj_mem_W (h : Setup p A W Z T) {a x : Γ} (ha : a ∈ A) (hx : x ∈ W) : a * x * a⁻¹ ∈ W :=
   (Subgroup.mem_normalizer_iff.mp (h.normalizes ha) x).mp hx
@@ -100,7 +101,7 @@ theorem exists_not_commute_map (h : Setup p A W Z T) :
 theorem isASimple [Finite Γ] (h : Setup p A W Z T) :
     IsASimple (A.map (QuotientGroup.mk' Z)) (W.map (QuotientGroup.mk' Z)) := by
   refine ⟨?_, h.exists_not_commute_map, ?_⟩
-  · refine le_normalizer_of_conj_mem ?_
+  · refine le_normalizer_of_forall_conj ?_
     rintro _ ⟨a, ha, rfl⟩ _ ⟨x, hx, rfl⟩
     exact ⟨a * x * a⁻¹, h.conj_mem_W ha hx, by simp⟩
   · intro N hNle hNn hNA
@@ -119,7 +120,7 @@ theorem isASimple [Finite Γ] (h : Setup p A W Z T) :
       simpa using this
     have hMA : A ≤ Subgroup.normalizer ((W ⊓ N.comap (QuotientGroup.mk' Z) : Subgroup Γ) :
         Set Γ) := by
-      refine le_normalizer_of_conj_mem fun a ha m hm => Subgroup.mem_inf.mpr
+      refine le_normalizer_of_forall_conj fun a ha m hm => Subgroup.mem_inf.mpr
         ⟨h.conj_mem_W ha hm.1, ?_⟩
       have := (Subgroup.mem_normalizer_iff.mp (hNA (Subgroup.mem_map_of_mem _ ha))
         (QuotientGroup.mk' Z m)).mp hm.2

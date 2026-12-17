@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3T6DH51D4A
 public import CFSG.ClassicalInvolution.Q3.Q3CHHyp51
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -32,13 +33,6 @@ theorem oddCoreIn_inf_inf_eq_bot {G : Type} [Group G] [Finite G] (C I : Subgroup
     simpa [mul_assoc] using this
   rwa [h1] at hle
 
-theorem mul_comm_of_mem_of_forall_mul_self_eq_one {G : Type} [Group G] {A : Subgroup G}
-    (hA2 : ∀ x ∈ A, x * x = 1) {x y : G} (hx : x ∈ A) (hy : y ∈ A) : x * y = y * x := by
-  have h1 := inv_eq_of_mul_eq_one_right (hA2 (x * y) (A.mul_mem hx hy))
-  rw [mul_inv_rev, inv_eq_of_mul_eq_one_right (hA2 x hx),
-    inv_eq_of_mul_eq_one_right (hA2 y hy)] at h1
-  exact h1.symm
-
 theorem commutator_oddCoreIn_eq_bot_of_inf {G : Type} [Group G] [Finite G] {I : Subgroup G}
     [I.Normal] {A : Subgroup G} (hAI : A ≤ I) (hA2 : ∀ x ∈ A, x * x = 1) {a : G} (haA : a ∈ A)
     (h : oddCoreIn (Subgroup.centralizer ({a} : Set G) ⊓ I) = ⊥) :
@@ -47,7 +41,7 @@ theorem commutator_oddCoreIn_eq_bot_of_inf {G : Type} [Group G] [Finite G] {I : 
   refine le_bot_iff.mp (Subgroup.commutator_le.mpr fun n hn x hx => ?_)
   have hxC : x ∈ Subgroup.centralizer ({a} : Set G) := by
     rw [Subgroup.mem_centralizer_singleton_iff]
-    exact mul_comm_of_mem_of_forall_mul_self_eq_one hA2 hx haA
+    exact four_comm hA2 hx haA
   have hnC : n ∈ Subgroup.centralizer ({a} : Set G) := oddCoreIn_le _ hn
   have hxI : x ∈ I := hAI hx
   have hcomm : ⁅n, x⁆ ∈ oddCoreIn (Subgroup.centralizer ({a} : Set G)) ⊓

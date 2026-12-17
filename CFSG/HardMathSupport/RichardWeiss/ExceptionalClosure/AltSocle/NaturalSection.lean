@@ -5,6 +5,8 @@ public import CFSG.HardMathSupport.Cooperstein.Coordinator.NaturalBridgeLS
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.TripleA7
 public import CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.KerThetaTwoCore
 public import CFSG.HardMathSupport.Cooperstein.Proving.BlockVNormal
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -21,7 +23,7 @@ noncomputable def quotCenterOfEquiv {X : Type} [Group X] {N : ℕ} (hN : 4 ≤ N
     (e : X ≃* alternatingGroup (Fin N)) : X ⧸ Subgroup.center X ≃* alternatingGroup (Fin N) := by
   have hZ : Subgroup.center X = ⊥ := by
     have h1 : Nat.card (Subgroup.center X) = 1 := by
-      rw [← Proving.card_center_eq_of_mulEquiv e]
+      rw [← LocalAnalysis.GLTheoremA.Y10F.card_center_congr e]
       have hc : Subgroup.center (alternatingGroup (Fin N)) = ⊥ :=
         alternatingGroup.center_eq_bot (by simpa using hN)
       rw [hc]; simp
@@ -54,7 +56,7 @@ theorem altNaturalSection_blockV [Finite G]
     Coordinator.sup_le_normalizer_blockV S L (Subgroup.mem_sup_left hl)
   have hLU : ∀ (l : ↥L) (v : G), v ∈ ⁅blockV S L, L⁆ →
       (l : G) * v * (l : G)⁻¹ ∈ ⁅blockV S L, L⁆ := fun l v hv =>
-    Proving.conj_mem_commutator_of_normalizes (hLV l l.2) (Subgroup.le_normalizer l.2) v hv
+    conj_mem_commutator_of_normalizes (hLV l l.2) (Subgroup.le_normalizer l.2) v hv
   have hperf : ⁅L, L⁆ = L := hL.perfect
   let θL : ↥L →* Equiv.Perm (Fin N) := θ.comp (Subgroup.inclusion (le_sup_left : L ≤ L ⊔ S))
   have hθalt : ∀ l : ↥L, θL l ∈ alternatingGroup (Fin N) :=
@@ -97,7 +99,7 @@ theorem altNaturalSection_blockV [Finite G]
     rfl
   · intro hev
     have hVe : Open.IsElemAbelian 2 (blockV S L) :=
-      CFSG.AGLEmbedding.isElemAbelian_omegaOneCenterOf _
+      Sec15.SimsBaumann.sbred_isElemAbelian _
     have hVc : ∀ a ∈ blockV S L, ∀ b ∈ blockV S L, a * b = b * a := fun a ha b hb =>
       congrArg Subtype.val (hVe.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
     have hLV' : L ≤ Subgroup.normalizer ((blockV S L : Subgroup G) : Set G) := fun l hl => hLV l hl

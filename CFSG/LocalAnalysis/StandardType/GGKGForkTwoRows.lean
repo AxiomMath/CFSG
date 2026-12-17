@@ -34,8 +34,8 @@ theorem ggForkLatticeKGInput_of_open
   cases i
   · exact ggKGTwoOn_typeA.mono fun _ _ h => Or.inl h
   · exact ggKGTwoOn_typeADvd
-  · exact ggKGTwoOn_linearNonsplit.mono fun _ lab h => ⟨Or.inl h.1, h.2.1⟩
-  · exact ggKGTwoOn_linearNonsplit.mono fun _ lab h => ⟨Or.inl h.1, h.2.1⟩
+  · exact CFSG.StandardType.ggKGLn_kgTwoOn_linearNonsplit.mono fun _ lab h => ⟨Or.inl h.1, h.2.1⟩
+  · exact CFSG.StandardType.ggKGLn_kgTwoOn_linearNonsplit.mono fun _ lab h => ⟨Or.inl h.1, h.2.1⟩
   · intro p lab hp hlab hl hs
     by_cases h2 : 2 ∣ lab.rank + 1
     · exact ggKGTwoOn_unitarySplitEven p lab hp hlab hl (Or.inl ⟨hs.1, hs.2.1, h2⟩)
@@ -64,7 +64,7 @@ theorem ggForkLatticeKGInput_of_open
       rw [htag] at h
       exact h
     rcases Nat.lt_or_ge lab.rank 4 with h4 | h4
-    · exact ggKGTwoOn_linearNonsplit p lab hp hlab hl ⟨Or.inr ⟨htag, by omega⟩, hpn⟩
+    · exact CFSG.StandardType.ggKGLn_kgTwoOn_linearNonsplit p lab hp hlab hl ⟨Or.inr ⟨htag, by omega⟩, hpn⟩
     · exact ggKGTwoOn_orth p lab hp hlab hl ⟨Or.inl htag, h4⟩
   · intro p lab hp hlab hl hs
     obtain ⟨htag, hpn⟩ := hs

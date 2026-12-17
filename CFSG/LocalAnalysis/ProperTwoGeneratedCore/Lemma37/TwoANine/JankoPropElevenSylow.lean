@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoPropElevenDerived
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -15,7 +19,7 @@ theorem F_le_normalizer_M : fr.F ≤ normalizer (fr.M : Set G) :=
 
 theorem card_centralizer_P₁ (p10 : JankoProp10 fr) :
     Nat.card (centralizer (fr.P₁ : Set G)) = 3 ^ 5 * 720 := by
-  have h := card_sup_mul_card_inf (F_le_normalizer_M (fr := fr))
+  have h := nfCard_sup_mul_card_inf (F_le_normalizer_M (fr := fr))
   rw [sup_comm, inf_comm, p10.M_inf_F, Subgroup.card_bot, mul_one, ← p10.centralizer_P₁,
     fr.card_F, p10.card_M] at h
   rw [h, mul_comm]
@@ -23,8 +27,8 @@ theorem card_centralizer_P₁ (p10 : JankoProp10 fr) :
 theorem card_normalizer_P₁ [Finite G] (p7 : JankoProp7 fr) :
     Nat.card (normalizer (fr.P₁ : Set G)) = 2 * Nat.card (centralizer (fr.P₁ : Set G)) := by
   have hle : zpowers fr.t ≤ normalizer (centralizer (fr.P₁ : Set G) : Set G) :=
-    zpowers_le.mpr (mem_normalizer_centralizer (t_mem_normalizer_P₁ p7))
-  have h := card_sup_mul_card_inf hle
+    zpowers_le.mpr (mem_normalizer_centralizer_of_mem_normalizer (t_mem_normalizer_P₁ p7))
+  have h := nfCard_sup_mul_card_inf hle
   have h2 : Nat.card (zpowers fr.t) = 2 := by rw [Nat.card_zpowers, fr.orderOf_t]
   have hbot : zpowers fr.t ⊓ centralizer (fr.P₁ : Set G) = ⊥ := by
     have hdvd := Subgroup.card_dvd_of_le
@@ -65,27 +69,27 @@ theorem normalizer_N_inf [Finite G] (p7 : JankoProp7 fr) (p10 : JankoProp10 fr) 
     (le_inf (L_le_normalizer_N p7) (L_le_normalizer_P₁ p7)))
   obtain ⟨hgN, hgP⟩ := hg
   rw [p7.normalizer_P₁] at hgP
-  obtain ⟨c, hc, t', ht', rfl⟩ := exists_mul_of_mem_sup_right
-    (zpowers_le.mpr (mem_normalizer_centralizer (t_mem_normalizer_P₁ p7))) hgP
+  obtain ⟨c, hc, t', ht', rfl⟩ := sixK_mem_sup_factor
+    (zpowers_le.mpr (mem_normalizer_centralizer_of_mem_normalizer (t_mem_normalizer_P₁ p7))) hgP
   have ht'L : t' ∈ fr.L := zpowers_le.mpr t_mem_L ht'
   have hcN : c ∈ normalizer (fr.N : Set G) := by
     rw [show c = c * t' * t'⁻¹ by group]
     exact mul_mem hgN (inv_mem (L_le_normalizer_N p7 ht'L))
   rw [p10.centralizer_P₁] at hc
-  obtain ⟨m, hm, f, hf, rfl⟩ := exists_mul_of_mem_sup_right F_le_normalizer_M hc
+  obtain ⟨m, hm, f, hf, rfl⟩ := sixK_mem_sup_factor F_le_normalizer_M hc
   have hfN : f ∈ normalizer (fr.N : Set G) := by
     rw [show f = m⁻¹ * (m * f) by group]
     exact mul_mem (inv_mem (Subgroup.le_normalizer (M_le_N hm))) hcN
   have hfz : f * z = z * f := mem_centralizer_singleton_iff.mp (fr.F_le hf)
   have hfE : f ∈ normalizer (fr.E : Set G) := by
     rw [← N_inf_centralizer_z p10]
-    exact inf_mem_normalizer hfN (mem_normalizer_centralizer_singleton hfz)
+    exact mem_normalizer_inf_of_mem hfN (LocalAnalysis.GLTheoremA.S11.cfC_mem_normalizer_centralizer hfz)
   have hfEF : f ∈ normalizer (fr.EF : Set G) := by
     rw [fr.EF_eq]
-    exact inf_mem_normalizer hfE (Subgroup.le_normalizer hf)
+    exact mem_normalizer_inf_of_mem hfE (Subgroup.le_normalizer hf)
   have hf' : f ∈ fr.EF ⊔ fr.L₁ := by rw [← fr.normalizer_EF]; exact ⟨hfEF, hf⟩
   have hEFL : fr.EF ⊔ fr.L₁ ≤ fr.N ⊔ fr.L :=
     sup_le_sup (fr.EF_eq ▸ inf_le_left.trans E_le_N) (fr.L₁_eq ▸ zpowers_le.mpr ℓ_mem_L)
-  exact mul_mem (mul_mem (mem_sup_left (M_le_N hm)) (hEFL hf')) (mem_sup_right ht'L)
+  exact mul_mem (mul_mem (Subgroup.mem_sup_left (M_le_N hm)) (hEFL hf')) (Subgroup.mem_sup_right ht'L)
 
 end CFSG.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoEleven

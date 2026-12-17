@@ -13,6 +13,7 @@ import CFSG.LocalAnalysis.StandardType.GGK1ScLin
 import CFSG.LocalAnalysis.StandardType.GGNbrLangQ2Res
 import CFSG.LocalAnalysis.StandardType.GGSlNsRootGenModel
 import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowY1ClsLinBound
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 

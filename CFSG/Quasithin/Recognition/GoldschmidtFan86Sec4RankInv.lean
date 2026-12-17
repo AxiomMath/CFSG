@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec4Three
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -27,7 +29,7 @@ theorem exists_involution_not_mem {n : ℕ} (hn : n = 3 ∨ n = 4) (hC : IsPGrou
     {K : Subgroup X} (hK : IsPGroup 2 K) : ∃ t : X, t * t = 1 ∧ t ∉ K := by
   have hc : (e p).2 = 1 := by
     have h := congrArg (fun x => (e x).2) hp3
-    exact eq_one_of_pow_three_eq_one hC (by simpa [map_pow] using h)
+    exact eq_one_of_pow_three_of_isPGroup hC (by simpa [map_pow] using h)
   have hσ3 : (e p).1 ^ 3 = 1 := by
     have h := congrArg (fun x => (e x).1) hp3
     simpa [map_pow] using h
@@ -159,7 +161,7 @@ theorem exists_t_y (F : FanTree Γ G) {a b c : V} (hab : Γ.Adj a b) (hac : a �
   rcases F.fixes_or_trans b (inf_le_right : L ⊓ MulAction.stabilizer G b ≤ _) with
     ⟨w₀, hw₀, hfix⟩ | htr
   swap
-  · exact absurd htr (fan41_nt F hab hL')
+  · exact absurd htr (FanTree.lamSet_not_trans F hab hL')
   have hP2 : IsPGroup 2 ↥(L ⊓ MulAction.stabilizer G b) :=
     (F.edge_two b w₀ hw₀).to_le fun g hg => ⟨hg.2, MulAction.mem_stabilizer_iff.2 (hfix g hg)⟩
   obtain ⟨k, hk⟩ := hP2 ⟨g₀, hg₀⟩

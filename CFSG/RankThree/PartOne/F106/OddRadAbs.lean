@@ -7,6 +7,8 @@ public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Foundations.Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.PerfectResiduals
 
 public section
 
@@ -42,7 +44,7 @@ theorem map_perfectResidual_eq_of_commutator_le {G : Type*} [Group G] [Finite G]
         (Subgroup.derivedSeries ↥C (k + 1)).map C.subtype :=
       Subgroup.map_mono (iInf_le _ (k + 1))
     exact h1.trans (key k)
-  · exact le_perfectResidual_map_of_isPerfect (isPerfect_perfectResidual_map N)
+  · exact Classical2.le_map_perfectResidual (isPerfect_perfectResidual_map N)
       ((Subgroup.map_subtype_le _).trans hNC)
 
 theorem card_rad_perfectResidual_eq_of_commutator_le {G : Type*} [Group G] [Finite G]
@@ -102,51 +104,10 @@ theorem card_rad_perfectResidual_dvd_of_surjective {G H : Type*} [Group G] [Grou
     exact Group.isSolvable_of_ker_le_range gS.ker.subtype gS (by
       intro w hw
       exact ⟨⟨w, hw⟩, rfl⟩)
-  have hSle : S ≤ solvableRadical ↥(perfectResidual G) := le_solvableRadical hSn hSs
+  have hSle : S ≤ solvableRadical ↥(perfectResidual G) := Timmesfeld.Bridge.le_solvableRadical' hSn hSs
   exact (Subgroup.card_dvd_of_surjective hgS).trans (Subgroup.card_dvd_of_le hSle)
 
-theorem commutatorElement_mul_central_left {G : Type*} [Group G] (s y z : G)
-    (hz : z ∈ Subgroup.center G) : ⁅s * z, y⁆ = ⁅s, y⁆ := by
-  have h : z * y * z⁻¹ = y := by
-    rw [← Subgroup.mem_center_iff.mp hz y]; group
-  calc ⁅s * z, y⁆ = s * (z * y * z⁻¹) * s⁻¹ * y⁻¹ := by
-        simp only [commutatorElement_def]; group
-    _ = ⁅s, y⁆ := by rw [h]; simp only [commutatorElement_def]
-
-theorem commutatorElement_mul_central_right {G : Type*} [Group G] (s t w : G)
-    (hw : w ∈ Subgroup.center G) : ⁅s, t * w⁆ = ⁅s, t⁆ := by
-  calc ⁅s, t * w⁆ = s * t * (w * s⁻¹ * w⁻¹) * t⁻¹ := by
-        simp only [commutatorElement_def]; group
-    _ = ⁅s, t⁆ := by
-      have h' : w * s⁻¹ * w⁻¹ = s⁻¹ := by
-        rw [← Subgroup.mem_center_iff.mp hw s⁻¹]; group
-      rw [h']; simp only [commutatorElement_def]
-
-theorem isPerfect_of_isSimpleGroup_nonabelian {G : Type*} [Group G] [IsSimpleGroup G]
-    (h : ∃ a b : G, a * b ≠ b * a) : Group.IsPerfect G := by
-  refine ⟨?_⟩
-  rcases (inferInstance : (commutator G).Normal).eq_bot_or_eq_top with hb | ht
-  · exfalso
-    obtain ⟨a, b, hab⟩ := h
-    apply hab
-    have hmem : ⁅a, b⁆ ∈ commutator G :=
-      Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-    rw [hb, Subgroup.mem_bot, commutatorElement_def] at hmem
-    calc a * b = (a * b * a⁻¹ * b⁻¹) * (b * a) := by group
-      _ = b * a := by rw [hmem, one_mul]
-  · exact ht
-
 end Abstract
-
-theorem eq_one_of_sq_eq_one_of_odd_card {Y : Type*} [Group Y] (hY : Odd (Nat.card Y)) {y : Y}
-    (hy : y ^ 2 = 1) : y = 1 := by
-  have h1 : orderOf y ∣ 2 := orderOf_dvd_of_pow_eq_one hy
-  have h2 : orderOf y ∣ Nat.card Y := orderOf_dvd_natCard y
-  rcases (Nat.dvd_prime Nat.prime_two).mp h1 with h | h
-  · exact orderOf_eq_one_iff.mp h
-  · exfalso
-    rw [h] at h2
-    exact (Nat.not_even_iff_odd.mpr hY) (even_iff_two_dvd.mpr h2)
 
 theorem odd_card_rad_perfectResidual_pi {ι : Type*} [Finite ι] {G : ι → Type*}
     [∀ i, Group (G i)] [∀ i, Finite (G i)]
@@ -184,7 +145,7 @@ theorem odd_card_rad_perfectResidual_pi {ι : Type*} [Finite ι] {G : ι → Typ
     have hs : Group.IsSolvable ↥(R.map (g i)) := Group.isSolvable_of_surjective
       ((g i).subgroupMap_surjective R)
     have hle : R.map (g i) ≤ solvableRadical ↥(perfectResidual (G i)) :=
-      le_solvableRadical hn hs
+      Timmesfeld.Bridge.le_solvableRadical' hn hs
     have hmem : g i (r : ↥P) ∈ solvableRadical ↥(perfectResidual (G i)) :=
       hle ⟨r, r.2, rfl⟩
     have hy2 : (⟨g i (r : ↥P), hmem⟩ :

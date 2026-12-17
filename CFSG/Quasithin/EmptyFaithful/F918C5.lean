@@ -29,10 +29,6 @@ theorem pCore_le_ker_toAutI (h : HypF918 T V L V₁ Vp H K) (hIU : I ≤ conjClo
   have hx1 : (x : G) ∈ pCoreOf 2 K := ⟨x, hx', rfl⟩
   exact A4.pCoreOf_le_of_subnormal 2 (subnormal_of_mem_cComp h.K_cComp) hx1
 
-omit [Finite G] in
-theorem coe_mem_pCoreOf_iff_mem_pCore (z : ↥K) : (z : G) ∈ pCoreOf 2 K ↔ z ∈ CFSG.pCore 2 ↥K :=
-  CFSG.mem_openPCoreOf_iff z
-
 theorem toAutI_ker_eq (h : HypF918 T V L V₁ Vp H K) (hIU : I ≤ conjClosure Vp H)
     (hS : IsSimpleGroup (↥K ⧸ CFSG.pCore 2 ↥K)) (hne : autIH V₁ I H K ≠ ⊥) :
     (toAutI h I).ker = CFSG.pCore 2 ↥K := by
@@ -69,7 +65,7 @@ theorem mem_pCoreOf_of_actH_eq_one_K (h : HypF918 T V L V₁ Vp H K) (hIU : I �
     rw [MonoidHom.mem_ker, toAutI_eq_one_iff]
     exact h1
   rw [toAutI_ker_eq h hIU hS hne] at this
-  exact (coe_mem_pCoreOf_iff_mem_pCore (⟨z, hz⟩ : ↥K)).2 this
+  exact (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 (⟨z, hz⟩ : ↥K)).2 this
 
 omit [Finite G] in
 theorem actH_mem_normalizer_autIH (h : HypF918 T V L V₁ Vp H K) {s : G} (hsH : s ∈ H)

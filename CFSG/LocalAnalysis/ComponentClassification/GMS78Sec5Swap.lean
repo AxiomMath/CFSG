@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5CoordR
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5Push
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5Setup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -13,19 +15,6 @@ open CFSG.ComponentClassification.RankTwoStandard
 open CFSG.BenderSuzuki.PFAppendixIII
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem exists_two_ne_one_of_four_le {H : Subgroup G} (h : 4 ≤ Nat.card H) :
-    ∃ s₁ ∈ H, ∃ s₂ ∈ H, s₁ ≠ 1 ∧ s₂ ≠ 1 ∧ s₁ ≠ s₂ := by
-  classical
-  have : Fintype G := Fintype.ofFinite G
-  set S := ((H : Set G).toFinset).erase 1 with hS
-  have hc : 1 < S.card := by
-    rw [show Nat.card H = Nat.card (H : Set G) from rfl, Nat.card_eq_card_toFinset] at h
-    rw [hS, Finset.card_erase_of_mem (by simp)]
-    omega
-  obtain ⟨x, hx, y, hy, hxy⟩ := Finset.one_lt_card.mp hc
-  simp only [hS, Finset.mem_erase, Set.mem_toFinset, SetLike.mem_coe] at hx hy
-  exact ⟨x, hx.2, y, hy.2, hx.1, hy.1, hxy⟩
 
 @[expose] def GMS5NotSylow : Prop :=
   ∀ (G : Type) [Group G] [Finite G] (L T R R₂ : Subgroup G) (a : ℕ) (y d : G),
@@ -53,9 +42,9 @@ theorem mem_T_of_commute_T₀
   obtain ⟨-, -, -, hVC, -⟩ := hS.facts.vFacts hS.sec3 hS.foundation
   have hx' : x ∈ R₂ ⊔ T := by rw [sup_comm, hR₂.sup_eq]; exact hx
   obtain ⟨r, hr, t, ht, rfl⟩ :=
-    CFSG.Goldschmidt.G37.mem_sup_of_le_normalizer (hR₂.le_R.trans hS.le_normalizer_T) hx'
+    gmh_exists_mul_of_mem_sup (hR₂.le_R.trans hS.le_normalizer_T) hx'
   have hts : t * s = s * t :=
-    mem_centralizer_iff.mp (hVC (mem_sup_right hs)) t (by rw [hS.eq_gmsW] at ht; exact ht)
+    mem_centralizer_iff.mp (hVC (Subgroup.mem_sup_right hs)) t (by rw [hS.eq_gmsW] at ht; exact ht)
   have hrs : r * s = s * r := by
     have h1 : r * s * t = s * r * t := by
       calc r * s * t = r * (t * s) := by rw [mul_assoc, hts]
@@ -129,7 +118,7 @@ theorem swap_of_ne
     rintro s - h rfl
     exact h (by rw [show g⁻¹ * 1 * g = 1 by group, hφ1])
   have htwo : ∃ z ∈ E, ∃ z' ∈ E, z ≠ 0 ∧ z' ≠ 0 ∧ z ≠ z' := by
-    obtain ⟨s₁, hs₁, s₂, hs₂, h1, h2, h12⟩ := exists_two_ne_one_of_four_le h4
+    obtain ⟨s₁, hs₁, s₂, hs₂, h1, h2, h12⟩ := exists_ne_one_ne_of_four_le h4
     refine ⟨_, (hE _).mpr ⟨s₁, hs₁, rfl⟩, _, (hE _).mpr ⟨s₂, hs₂, rfl⟩,
       fun h => h1 (hφs0 _ hs₁ h), fun h => h2 (hφs0 _ hs₂ h), fun h => h12 ?_⟩
     have h3 : φ (g⁻¹ * (s₁ * s₂) * g) = 0 := by
@@ -151,10 +140,10 @@ theorem swap_of_ne
     have hV : g⁻¹ * s * g ∈ gmsV L T := by
       have e : g⁻¹ * s * g = g⁻¹ * s * g * s'⁻¹ * s' := by group
       rw [e]
-      exact mul_mem (mem_sup_left hmem) (mem_sup_right hs')
+      exact mul_mem (Subgroup.mem_sup_left hmem) (Subgroup.mem_sup_right hs')
     have hVg : g⁻¹ * s * g ∈ rightConjugate (gmsV L T) g := by
       rw [mem_rightConjugate_iff]
-      simpa [mul_assoc] using (mem_sup_right hs : s ∈ gmsV L T)
+      simpa [mul_assoc] using (Subgroup.mem_sup_right hs : s ∈ gmsV L T)
     have hA : g⁻¹ * s * g ∈ gmsA L T := by rw [← hVgV]; exact mem_inf.mpr ⟨hVg, hV⟩
     exact (hC.ker _ hsR).mpr hA
   have hsq : ∀ z ∈ E, VLike.sqMap a c e z = 0 := by
@@ -199,7 +188,7 @@ theorem swap_of_ne
         _ = s * (g * w * g⁻¹) := by group
     have hT := hS.mem_T_of_commute_T₀ hR₂ hs (hs1 s hs hz0) (hgR' _ hw) hc1
     have hc2 : g * w * g⁻¹ * s' = s' * (g * w * g⁻¹) :=
-      mem_centralizer_iff.mp (hVC (mem_sup_right hs')) _ (by rw [hS.eq_gmsW] at hT; exact hT)
+      mem_centralizer_iff.mp (hVC (Subgroup.mem_sup_right hs')) _ (by rw [hS.eq_gmsW] at hT; exact hT)
     have e1 : g⁻¹ * s' * g * w * (g⁻¹ * s' * g)⁻¹ * w⁻¹ = 1 := by
       calc g⁻¹ * s' * g * w * (g⁻¹ * s' * g)⁻¹ * w⁻¹ =
           g⁻¹ * (s' * (g * w * g⁻¹) * s'⁻¹ * (g * w * g⁻¹)⁻¹) * g := by group
@@ -239,7 +228,7 @@ theorem swap_of_ne
     have hle : rightConjugate (gmsV L T) g ≤ R₂ := by
       intro x hx
       rw [mem_rightConjugate_iff] at hx
-      obtain ⟨b, hb, s, hs, hbs⟩ := CFSG.Goldschmidt.G37.mem_sup_of_le_normalizer hA₁N hx
+      obtain ⟨b, hb, s, hs, hbs⟩ := gmh_exists_mul_of_mem_sup hA₁N hx
       have hsR := hgR _ (hT₀R s hs)
       obtain ⟨hs1', hs3⟩ := hEz _ ((hE _).mpr ⟨s, hs, rfl⟩)
       obtain ⟨r, hr, hrφ⟩ := hC.R₂_surj (φ (g⁻¹ * s * g)).2.1

@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3WFDefs
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3Pf93WCore
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3Pf71Alt2
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -60,7 +61,7 @@ theorem zstar_odd_structure (P : Subgroup G) [hPn : P.Normal] (hP : IsPGroup 2 P
       sup_le (fun p hp => by rw [Subgroup.mem_comap, (hπ1 p).mpr hp]; exact one_mem _)
         (Subgroup.zpowers_le.mpr (Subgroup.mem_zpowers (π w)))
     intro a ha
-    exact eq_one_or_of_mem_zpowers_of_mul_self hsq (hle (hWw ha))
+    exact eq_one_or_eq_of_mem_zpowers_of_mul_self hsq (hle (hWw ha))
   have hconjw : ∀ s ∈ (S : Subgroup G), π s * π w = π w * π s := by
     intro s hs
     rcases himg _ (hWn s hs w hwW) with h | h
@@ -145,7 +146,7 @@ theorem zstar_odd_structure (P : Subgroup G) [hPn : P.Normal] (hP : IsPGroup 2 P
   set L : Subgroup G := Subgroup.normalClosure (U : Set G) with hL
   have hLN : L ≤ N2 := Subgroup.normalClosure_le_normal (fun u hu => hPW (hWw (hUW hu)))
   have hLsplit : ∀ x ∈ L, ρ x = 1 ∨ ρ x = ρ w := fun x hx =>
-    eq_one_or_of_mem_zpowers_of_mul_self hρsq (hLN hx)
+    eq_one_or_eq_of_mem_zpowers_of_mul_self hρsq (hLN hx)
   refine ⟨ρ.ker, ρ.normal_ker, fun p hp => (MonoidHom.mem_ker).mpr (hρP p hp), ?_, ?_⟩
   · set f : ↥(ρ.ker) →* (G ⧸ P) := π.comp (ρ.ker).subtype with hf
     have hker : f.ker = P.subgroupOf ρ.ker := by
@@ -155,7 +156,7 @@ theorem zstar_odd_structure (P : Subgroup G) [hPn : P.Normal] (hP : IsPGroup 2 P
     have hrange : f.range ≤ CFSG.oddCore (G ⧸ P) := by
       rintro _ ⟨x, rfl⟩
       exact (hρker _).mp x.2
-    exact Odd.of_dvd_nat (odd_card_oddCore _) (Subgroup.card_dvd_of_le hrange)
+    exact Odd.of_dvd_nat (OddStandard.SmallF3.Omega.ff_odd_card_oddCore _) (Subgroup.card_dvd_of_le hrange)
   · intro x hxL hxo
     rw [MonoidHom.mem_ker]
     rcases hLsplit x hxL with h | h

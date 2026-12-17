@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSixStepOneNine
 public import CFSG.LocalAnalysis.StandardType.GGSixStepTwoDefs
 public import CFSG.LieType.CurtisTits.Recognition
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -17,9 +19,6 @@ section Layer
 
 variable {G : Type} [Group G]
 
-theorem le_largeEvenLayer {K H : Subgroup G} (hK : IsComponentOf K H) : K ≤ LargeEvenLayer H :=
-  le_sSup hK
-
 theorem largeEvenLayer_le_normalizer [Finite G] {K H : Subgroup G} (hK : IsComponentOf K H) :
     LargeEvenLayer H ≤ Subgroup.normalizer (K : Set G) := by
   refine sSup_le fun K' hK' => ?_
@@ -28,13 +27,6 @@ theorem largeEvenLayer_le_normalizer [Finite G] {K H : Subgroup G} (hK : IsCompo
     exact Subgroup.le_normalizer
   · exact (Subgroup.commutator_eq_bot_iff_le_centralizer.mp h).trans
       (Subgroup.centralizer_le_normalizer _)
-
-theorem ggCommutatorElement_mem_left {K : Subgroup G} {k g : G} (hk : k ∈ K)
-    (hg : g ∈ Subgroup.normalizer (K : Set G)) : ⁅k, g⁆ ∈ K := by
-  rw [commutatorElement_def]
-  have h1 : g * k⁻¹ * g⁻¹ ∈ K := (Subgroup.mem_normalizer_iff.mp hg _).mp (K.inv_mem hk)
-  have := K.mul_mem hk h1
-  simpa [mul_assoc] using this
 
 theorem ggCommutatorElement_mem_right {N : Subgroup G} {k n : G} (hn : n ∈ N)
     (hk : k ∈ Subgroup.normalizer (N : Set G)) : ⁅k, n⁆ ∈ N := by
@@ -47,7 +39,7 @@ theorem ggCommutator_eq_bot_of_abelian {K N : Subgroup G} (hK : CFSG.Assembly.Is
     (hKN : K ≤ Subgroup.normalizer (N : Set G)) (hNK : N ≤ Subgroup.normalizer (K : Set G)) :
     ⁅K, N⁆ = ⊥ := by
   have hle : ⁅K, N⁆ ≤ K ⊓ N := Subgroup.commutator_le.mpr fun k hk n hn =>
-    Subgroup.mem_inf.mpr ⟨ggCommutatorElement_mem_left hk (hNK hn),
+    Subgroup.mem_inf.mpr ⟨comm_mem_of_normalizer hk (hNK hn),
       ggCommutatorElement_mem_right hn (hKN hk)⟩
   set A : Subgroup ↥K := (K ⊓ N).subgroupOf K with hA
   have hAn : A.Normal := by
@@ -59,7 +51,7 @@ theorem ggCommutator_eq_bot_of_abelian {K N : Subgroup G} (hK : CFSG.Assembly.Is
     · exact (Subgroup.mem_normalizer_iff.mp (hKN k.2) _).mp haN
   have hnat := (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mp hK
   have hcen : A ≤ Subgroup.center ↥K := by
-    rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hnat A with h | h
+    rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hnat A with h | h
     · exact h
     · exfalso
       have hKab : ∀ a b : ↥K, a * b = b * a := by
@@ -89,20 +81,14 @@ theorem ggCommutator_eq_bot_of_abelian {K N : Subgroup G} (hK : CFSG.Assembly.Is
     exact (congrArg Subtype.val this)
   have hKN2 : ⁅⁅N, K⁆, K⁆ = ⊥ := by rw [Subgroup.commutator_comm N K]; exact hKN1
   have h3 : ⁅⁅K, K⁆, N⁆ = ⊥ := Subgroup.commutator_commutator_eq_bot_of_rotate hKN1 hKN2
-  rwa [commutator_self_eq_of_commutator_eq_top hK.1] at h3
-
-theorem ggMem_normalizer_sup {H K : Subgroup G} {g : G} (hH : g ∈ Subgroup.normalizer (H : Set G))
-    (hK : g ∈ Subgroup.normalizer (K : Set G)) : g ∈ Subgroup.normalizer ((H ⊔ K : Subgroup G) :
-      Set G) := by
-  apply mem_normalizer_of_map_conj_eq
-  rw [Subgroup.map_sup, map_conj_eq_of_mem_normalizer hH, map_conj_eq_of_mem_normalizer hK]
+  rwa [commutator_self_eq_of_perfect hK.1] at h3
 
 theorem ggLe_center_or_eq_of_normalized {K X : Subgroup G} (hK : CFSG.Assembly.IsQuasisimple ↥K)
     (hXK : X ≤ K) (hKX : K ≤ Subgroup.normalizer (X : Set G)) :
     X ≤ Subgroup.centralizer (K : Set G) ∨ X = K := by
   have hnat := (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mp hK
   have hn : (X.subgroupOf K).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hXK).mpr hKX
-  rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hnat (X.subgroupOf K) with
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hnat (X.subgroupOf K) with
     h | h
   · left
     intro a ha
@@ -154,7 +140,7 @@ theorem ggCenterOf_le_centralizer_layer [Finite G] {H X : Subgroup G}
   rw [Subgroup.le_centralizer_iff]
   refine sSup_le fun K hK => ?_
   have hc := ggCommutator_eq_bot_of_abelian hK.2.2 (ggCenterOf_comm X)
-    ((le_largeEvenLayer hK).trans (hEX.trans (normalizer_le_normalizer_ggCenterOf X)))
+    ((ggLe_layer hK).trans (hEX.trans (normalizer_le_normalizer_ggCenterOf X)))
     (((Subgroup.map_subtype_le _).trans hXE).trans (largeEvenLayer_le_normalizer hK))
   exact Subgroup.commutator_eq_bot_iff_le_centralizer.mp hc
 
@@ -193,14 +179,14 @@ theorem GGSixCtxV2.j_isComponentOf_centralizer (h : GGSixCtxV2 p B Bs x L D J Δ
     Subgroup.centralizer_le (Set.singleton_subset_iff.mpr h.x_mem_d)
   have h1 : IsSubnormal (L ⊓ Subgroup.centralizer (D : Set G))
       (Subgroup.centralizer (D : Set G)) := by
-    have := ggIsSubnormal_inf hL.2.1 (Subgroup.centralizer (D : Set G))
+    have := IsSubnormal.inf hL.2.1 (Subgroup.centralizer (D : Set G))
     rwa [inf_eq_right.mpr hDx] at this
-  exact ⟨h.j_comp.1.trans inf_le_right, ggIsSubnormal_trans h.j_comp.2.1 h1, h.j_comp.2.2⟩
+  exact ⟨h.j_comp.1.trans inf_le_right, IsSubnormal.trans h.j_comp.2.1 h1, h.j_comp.2.2⟩
 
 theorem GGSixCtxV2.j_isComponentOf_inf (h : GGSixCtxV2 p B Bs x L D J Δ t n f ψ) :
     IsComponentOf J (ggG0 p B x L D J ⊓ Subgroup.centralizer (D : Set G)) := by
   have hJ := h.j_isComponentOf_centralizer
-  exact CFSG.LocalAnalysis.ComponentInitial.isComponentOf_of_le hJ (le_inf h.le_ggG0 hJ.1)
+  exact IsComponentOf.of_le_of_le hJ (le_inf h.le_ggG0 hJ.1)
     inf_le_right
 
 end Ctx
@@ -241,3 +227,17 @@ theorem layer_le_normalizer_ggKd :
 end Kd
 
 end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType.LieKnownR2.Short
+
+public theorem mem_ggCenterOf_iff {G : Type} [Group G] (Y : Subgroup G) (x : G) :
+    x ∈ ggCenterOf Y ↔ x ∈ Y ∧ ∀ y ∈ Y, y * x = x * y := by
+  constructor
+  · rintro ⟨z, hz, rfl⟩
+    exact ⟨z.2, fun y hy => congrArg Subtype.val ((Subgroup.mem_center_iff.mp hz) ⟨y, hy⟩)⟩
+  · rintro ⟨hx, h⟩
+    exact ⟨⟨x, hx⟩, Subgroup.mem_center_iff.mpr fun y => Subtype.ext (h y y.2), rfl⟩
+
+end CFSG.StandardType.LieKnownR2.Short

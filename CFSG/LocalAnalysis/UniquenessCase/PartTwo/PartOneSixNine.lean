@@ -107,7 +107,7 @@ theorem r6_9_of_r6_7 (D : Data G) (h63 : UC6.R6_3 D) (h67 : UC6.R6_7 D) : UC6.R6
       omega
     have hXp : IsPGroup 2 X := IsPGroup.of_card (n := 1) (by rw [pow_one]; exact hXcard)
     have hloc : IsTwoLocal (normalizer (X : Set G)) := ⟨X, hXbot, hXp, rfl⟩
-    obtain ⟨N', hN'max, hN'⟩ := UC6.exists_rankThreeIsMaxTwoLocal_ge_uc6 hloc
+    obtain ⟨N', hN'max, hN'⟩ := RankThreeUC.Section12.NonTI.exists_max_above hloc
     have h63' : calMOf E = {D.M} := h63 r hr hr2 E hEM hEel hEcard hΓ
     have hN'E : N' ∈ calMOf E := ⟨hN'max, hEX.trans hN'⟩
     rw [h63'] at hN'E

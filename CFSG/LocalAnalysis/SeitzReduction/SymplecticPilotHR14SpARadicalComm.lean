@@ -36,10 +36,10 @@ theorem diagonal_mul_mul_transpose_apply (d : Fin n → K) (C : Matrix (Fin n) (
 
 theorem leviEmbedGL_diagGL_mem_centralizer {d : Fin n → Kˣ}
     (hd : ∀ k l : Fin n, spARepMat n j k l ≠ (0 : K) → (d k : K) * d l = 1) :
-    leviEmbedGL K n (TauCeti.diagGL d) ∈ centralizer ({spARep n j} : Set (StatedSp n K)) := by
+    leviEmbedGL K n (Matrix.GeneralLinearGroup.diagonal d) ∈ centralizer ({spARep n j} : Set (StatedSp n K)) := by
   refine leviEmbedGL_mem_centralizer_spARep ?_
   ext k l
-  rw [TauCeti.diagGL_coe, diagonal_mul_mul_transpose_apply]
+  rw [Matrix.GeneralLinearGroup.coe_diagonal_apply, diagonal_mul_mul_transpose_apply]
   by_cases h : spARepMat n j k l = (0 : K)
   · rw [h, mul_zero, zero_mul]
   · rw [show (d k : K) * spARepMat n j k l * d l = spARepMat n j k l * ((d k : K) * d l) by ring,
@@ -53,7 +53,7 @@ variable (j) in
 @[expose] def spAMidTorus (κ : Kˣ) : Fin n → Kˣ := fun k => if k.val < 2 * j then 1 else κ
 
 theorem spAMidTorus_mem_centralizer (κ : Kˣ) :
-    leviEmbedGL K n (TauCeti.diagGL (spAMidTorus (n := n) j κ)) ∈
+    leviEmbedGL K n (Matrix.GeneralLinearGroup.diagonal (spAMidTorus (n := n) j κ)) ∈
       centralizer ({spARep n j} : Set (StatedSp n K)) := by
   refine leviEmbedGL_diagGL_mem_centralizer fun k l h => ?_
   rw [spARepMat, of_apply] at h
@@ -64,10 +64,10 @@ theorem spAMidTorus_mem_centralizer (κ : Kˣ) :
 
 theorem commutatorElement_spAMidTorus_spAOffUnit (κ : Kˣ) {B : Matrix (Fin n) (Fin n) K}
     (hB : SpAOff j B) (hB' : SpAOff j ((((κ⁻¹ : Kˣ) : K) - 1) • B)) :
-    ⁅TauCeti.diagGL (spAMidTorus (n := n) j κ), spAOffUnit hB⁆ = spAOffUnit hB' := by
+    ⁅Matrix.GeneralLinearGroup.diagonal (spAMidTorus (n := n) j κ), spAOffUnit hB⁆ = spAOffUnit hB' := by
   apply Units.ext
   rw [commutatorElement_def, Units.val_mul, Units.val_mul, Units.val_mul, coe_spAOffUnit,
-    coe_spAOffUnit, ← map_inv, TauCeti.diagGL_coe, TauCeti.diagGL_coe, coe_spAOffUnit_inv]
+    coe_spAOffUnit, ← map_inv, Matrix.GeneralLinearGroup.coe_diagonal_apply, Matrix.GeneralLinearGroup.coe_diagonal_apply, coe_spAOffUnit_inv]
   have hD : diagonal (fun k => ((spAMidTorus j κ k : Kˣ) : K)) * (1 + B) *
       diagonal (fun k => (((spAMidTorus j κ)⁻¹ k : Kˣ) : K)) = 1 + ((κ⁻¹ : Kˣ) : K) • B := by
     rw [Matrix.mul_add, Matrix.add_mul, Matrix.mul_one, diagonal_mul_diagonal]
@@ -92,12 +92,12 @@ theorem commutatorElement_spAMidTorus_spAOffUnit (κ : Kˣ) {B : Matrix (Fin n) 
 
 theorem commutatorElement_spAMidTorus_upperUnipotentSp (κ : Kˣ) {X : Matrix (Fin n) (Fin n) K}
     (hX : Xᵀ = X) (hXs : ∀ k l, X k l ≠ 0 → (k.val < 2 * j ↔ 2 * j ≤ l.val)) :
-    ⁅leviEmbedGL K n (TauCeti.diagGL (spAMidTorus (n := n) j κ)), upperUnipotentSp n K hX⁆ =
+    ⁅leviEmbedGL K n (Matrix.GeneralLinearGroup.diagonal (spAMidTorus (n := n) j κ)), upperUnipotentSp n K hX⁆ =
       upperUnipotentSp n K (C := ((κ : K) - 1) • X) (by rw [transpose_smul, hX]) := by
   rw [commutatorElement_leviEmbedGL_upperUnipotentSp]
   refine upperUnipotentSp_congr _ _ ?_
   ext k l
-  rw [Matrix.sub_apply, TauCeti.diagGL_coe, diagonal_mul_mul_transpose_apply, Matrix.smul_apply,
+  rw [Matrix.sub_apply, Matrix.GeneralLinearGroup.coe_diagonal_apply, diagonal_mul_mul_transpose_apply, Matrix.smul_apply,
     smul_eq_mul]
   by_cases h : X k l = 0
   · simp [h]
@@ -203,7 +203,7 @@ theorem spAPar_ne {k : Fin n} (hk : k.val < 2 * j) : spAPar k ≠ k := by
   split_ifs at this <;> omega
 
 theorem spAPairTorus_mem_centralizer {k : Fin n} (hk : k.val < 2 * j) (κ : Kˣ) :
-    leviEmbedGL K n (TauCeti.diagGL (spAPairTorus k κ)) ∈
+    leviEmbedGL K n (Matrix.GeneralLinearGroup.diagonal (spAPairTorus k κ)) ∈
       centralizer ({spARep n j} : Set (StatedSp n K)) := by
   refine leviEmbedGL_diagGL_mem_centralizer fun m l h => ?_
   rw [spARepMat_apply hjn] at h
@@ -233,12 +233,12 @@ theorem siegDiag_mem_commutator [CharP K 2] {κ : Kˣ} (hκ : (κ : K) ≠ 1) {k
     have e : (κ : K) ^ 2 - 1 = ((κ : K) - 1) ^ 2 := by linear_combination ((κ : K) - 1) * h2
     rw [e]
     exact pow_ne_zero 2 (sub_ne_zero.2 hκ)
-  have e : ⁅leviEmbedGL K n (TauCeti.diagGL (spAPairTorus k κ)),
+  have e : ⁅leviEmbedGL K n (Matrix.GeneralLinearGroup.diagonal (spAPairTorus k κ)),
       siegDiag K k (c / ((κ : K) ^ 2 - 1))⁆ = siegDiag K k c := by
     rw [siegDiag, commutatorElement_leviEmbedGL_upperUnipotentSp, siegDiag]
     refine upperUnipotentSp_congr _ _ ?_
     ext a b
-    rw [Matrix.sub_apply, TauCeti.diagGL_coe, diagonal_mul_mul_transpose_apply]
+    rw [Matrix.sub_apply, Matrix.GeneralLinearGroup.coe_diagonal_apply, diagonal_mul_mul_transpose_apply]
     by_cases ha : a = k <;> by_cases hb : b = k
     · subst ha hb
       simp only [spAPairTorus, Matrix.single_apply, and_self, ↓reduceIte]
@@ -255,12 +255,12 @@ theorem siegPair_mem_commutator {κ : Kˣ} (hκ : (κ : K) ≠ 1) {k l : Fin n}
     siegPair K k l c ∈ ⁅centralizer ({spARep n j} : Set (StatedSp n K)),
       centralizer ({spARep n j} : Set (StatedSp n K))⁆ := by
   have hκ1 : (κ : K) - 1 ≠ 0 := sub_ne_zero.2 hκ
-  have e : ⁅leviEmbedGL K n (TauCeti.diagGL (spAPairTorus k κ)),
+  have e : ⁅leviEmbedGL K n (Matrix.GeneralLinearGroup.diagonal (spAPairTorus k κ)),
       siegPair K k l (c / ((κ : K) - 1))⁆ = siegPair K k l c := by
     rw [siegPair, commutatorElement_leviEmbedGL_upperUnipotentSp, siegPair]
     refine upperUnipotentSp_congr _ _ ?_
     ext a b
-    rw [Matrix.sub_apply, TauCeti.diagGL_coe, diagonal_mul_mul_transpose_apply]
+    rw [Matrix.sub_apply, Matrix.GeneralLinearGroup.coe_diagonal_apply, diagonal_mul_mul_transpose_apply]
     have hdl : ((spAPairTorus k κ l : Kˣ) : K) = 1 := by simp [spAPairTorus, hlk, hlp]
     have hdk : ((spAPairTorus k κ k : Kˣ) : K) = κ := by simp [spAPairTorus]
     by_cases hab : (a = k ∧ b = l) ∨ (a = l ∧ b = k)

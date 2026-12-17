@@ -30,7 +30,7 @@ theorem rankOne_plusRootGroup_eq_sup {n : ℕ} (hn : 3 ≤ n) (k : Fin n) :
     rankOne (plusRootGroup n F hn) k = (rootD F hn k).range ⊔ (negRootD F hn k).range := by
   rw [rankOne, plusRootGroup_single, plusRootGroup_neg_single]
 
-private theorem coe_symm_rootD (j : Fin 5) (a : F) :
+public theorem coe_symm_rootD (j : Fin 5) (a : F) :
     (((qTwoLambda E hω).symm (rootD F (by norm_num : 3 ≤ 5) j (.ofAdd a)) : normOmega E 4) :
       ((F × F) × (Fin 4 → K)) ≃ₗ[F] ((F × F) × (Fin 4 → K))) =
       eichler (normHypForm E 4) (qTwoVec F ω (rootIdxD' 5 j) (rootSignD 5 j))
@@ -41,7 +41,7 @@ private theorem coe_symm_rootD (j : Fin 5) (a : F) :
   rw [h]
   exact coe_qTwoLambda_symm_longRoot E hω (rootIdxD_ne 5 (by norm_num) j) true (rootSignD 5 j) a
 
-private theorem coe_symm_negRootD (j : Fin 5) (a : F) :
+public theorem coe_symm_negRootD (j : Fin 5) (a : F) :
     (((qTwoLambda E hω).symm (negRootD F (by norm_num : 3 ≤ 5) j (.ofAdd a)) : normOmega E 4) :
       ((F × F) × (Fin 4 → K)) ≃ₗ[F] ((F × F) × (Fin 4 → K))) =
       eichler (normHypForm E 4) (qTwoVec F ω (rootIdxD 5 j) false)

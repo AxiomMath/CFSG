@@ -6,6 +6,9 @@ public import CFSG.RankThree.PartTwo.Sec4.RonanK432Transport
 public import CFSG.RankThree.PartTwo.Sec4.Item424Res5ProofL4
 public import CFSG.RankThree.PartTwo.Sec4.Item424Res3ProofE9
 public import CFSG.Models.PGL
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -91,7 +94,7 @@ theorem sl4a_mul_sl4b_comm (K : Type) [Field K] : sl4a K * sl4b K = sl4b K * sl4
 theorem sl4b_not_mem_zpowers (K : Type) [Field K] : sl4b K ∉ Subgroup.zpowers (sl4a K) := by
   intro hmem
   obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hmem
-  obtain ⟨m, -, hkm⟩ := Item424Res3.exists_pow_eq_zpow_of_pow_three (sl4a_pow_three K) k
+  obtain ⟨m, -, hkm⟩ := exists_pow_eq_zpow (sl4a_pow_three K) k
   have hbm : sl4b K = sl4a K ^ m := hk.symm.trans hkm
   have hBA : Item424Res3.blkThree K 4 2 (by norm_num) =
       Item424Res3.blkThree K 4 0 (by norm_num) ^ m := by
@@ -102,40 +105,12 @@ theorem sl4b_not_mem_zpowers (K : Type) [Field K] : sl4b K ∉ Subgroup.zpowers 
   rw [hBA, sl4_blk0_pow_entry23] at h1
   exact zero_ne_one h1
 
-theorem sl4_cover_pair_facts {X Y : Type} [Group X] [Group Y] (π : Y →* X)
-    (hker : ∀ z ∈ π.ker, z ^ 4 = 1) {a b : Y} (ha3 : a ^ 3 = 1) (ha1 : a ≠ 1) (hb3 : b ^ 3 = 1)
-    (hab : a * b = b * a) (hbn : b ∉ Subgroup.zpowers a) :
-    orderOf (π a) = 3 ∧ π b ^ 3 = 1 ∧ π a * π b = π b * π a ∧ π b ∉ Subgroup.zpowers (π a) := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have key : ∀ w : Y, π w = 1 → w ^ 3 = 1 → w = 1 := by
-    intro w hw hw3
-    have h4 : w ^ 4 = 1 := hker w (MonoidHom.mem_ker.mpr hw)
-    have h1 : w ^ Nat.gcd 3 4 = 1 := pow_gcd_eq_one.mpr ⟨hw3, h4⟩
-    rw [show Nat.gcd 3 4 = 1 by norm_num, pow_one] at h1
-    exact h1
-  have hx3 : π a ^ 3 = 1 := by rw [← map_pow, ha3, map_one]
-  have hx1 : π a ≠ 1 := fun h => ha1 (key a h ha3)
-  have hy3 : π b ^ 3 = 1 := by rw [← map_pow, hb3, map_one]
-  have hc : π a * π b = π b * π a := by rw [← map_mul, ← map_mul, hab]
-  have hn : π b ∉ Subgroup.zpowers (π a) := by
-    intro hmem
-    obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hmem
-    have hw : π ((a ^ k)⁻¹ * b) = 1 := by
-      rw [map_mul, map_inv, map_zpow, hk, inv_mul_cancel]
-    have hak : (a ^ k) ^ 3 = 1 := by
-      rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, ha3, one_zpow]
-    have hcomm : Commute (a ^ k)⁻¹ b := ((show Commute a b from hab).zpow_left k).inv_left
-    have hw3 : ((a ^ k)⁻¹ * b) ^ 3 = 1 := by
-      rw [hcomm.mul_pow, inv_pow, hak, inv_one, one_mul, hb3]
-    exact hbn (Subgroup.mem_zpowers_iff.mpr ⟨k, inv_mul_eq_one.mp (key _ hw hw3)⟩)
-  exact ⟨orderOf_eq_prime hx3 hx1, hy3, hc, hn⟩
-
 theorem sl4_projSL_E9 (K : Type) [Field K] :
     orderOf (projCover4 K (sl4a K)) = 3 ∧ projCover4 K (sl4b K) ^ 3 = 1 ∧
       projCover4 K (sl4a K) * projCover4 K (sl4b K) =
         projCover4 K (sl4b K) * projCover4 K (sl4a K) ∧
       projCover4 K (sl4b K) ∉ Subgroup.zpowers (projCover4 K (sl4a K)) :=
-  sl4_cover_pair_facts (projCover4 K) (projCover4_ker K) (sl4a_pow_three K) (sl4a_ne_one K)
+  cover_pair_facts (projCover4 K) (projCover4_ker K) (sl4a_pow_three K) (sl4a_ne_one K)
     (sl4b_pow_three K) (sl4a_mul_sl4b_comm K) (sl4b_not_mem_zpowers K)
 
 instance finite_projSL_four_sl4w (K : Type) [Field K] [Finite K] : Finite (projSL 4 K) := by
@@ -151,19 +126,11 @@ theorem listRow_projSL_four_of_noroot {K : Type} [Field K] [Finite K] (h3 : (3 :
   exact listRow_of_cover_weyl (projCover4 K) (projCover4_surjective K) (projCover4_ker K)
     (fun E hE hexp hcard => Item424Res5.exists_weyl_sl4 h3 hK E hE hexp hcard) hx0 hy3 hc hn
 
-theorem three_ne_zero_galoisField_sl4w (p : ℕ) [Fact p.Prime] (hp : 3 < p) :
-    (3 : GaloisField p 1) ≠ 0 := by
-  intro h
-  have h' : ((3 : ℕ) : GaloisField p 1) = 0 := by exact_mod_cast h
-  have hdvd : p ∣ 3 := (CharP.cast_eq_zero_iff (GaloisField p 1) p 3).mp h'
-  have := Nat.le_of_dvd (by norm_num) hdvd
-  omega
-
 theorem noroot_galoisField_sl4w {p : ℕ} [Fact p.Prime] (hp3 : 3 < p) (h2 : p % 3 = 2) :
     ∀ c : GaloisField p 1, c ^ 2 + c + 1 ≠ 0 := by
   intro c hc
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have h3 := three_ne_zero_galoisField_sl4w p hp3
+  have h3 := three_ne_zero_galoisField_of_three_lt p hp3
   have hc0 : c ≠ 0 := by
     rintro rfl
     simp at hc
@@ -204,7 +171,7 @@ theorem rowOf_four_SL_of_mod_two : ∀ (p : ℕ) [Fact p.Prime], 3 < p → p % 3
     RowOf (projSL 4 (GaloisField p 1)) := by
   intro p _ hp hmod S _ _ _ _ ⟨e⟩
   exact GoodRow.of_mulEquiv e.symm
-    ⟨listRow_projSL_four_of_noroot (three_ne_zero_galoisField_sl4w p hp)
+    ⟨listRow_projSL_four_of_noroot (three_ne_zero_galoisField_of_three_lt p hp)
         (noroot_galoisField_sl4w hp hmod),
       outerRow_projSL_four_sl4w p⟩
 

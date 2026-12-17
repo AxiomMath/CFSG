@@ -21,10 +21,6 @@ theorem isSolvable_ker_inf (f : G →* G') (hf : Group.IsSolvable f.ker) (X : Su
   exact Group.isSolvable_of_isSolvable_injective
     (f := Subgroup.inclusion (inf_le_left : f.ker ⊓ X ≤ f.ker)) (Subgroup.inclusion_injective _)
 
-theorem map_mem_cComp_of_ker (f : G →* G') (hf : Group.IsSolvable f.ker) {X L : Subgroup G}
-    (hL : L ∈ cComp X) : L.map f ∈ cComp (X.map f) :=
-  A312.map_mem_cComp f (isSolvable_ker_inf f hf X) hL
-
 omit [Finite G] [Finite G'] in
 theorem comap_map_inf_eq (f : G →* G') {X L : Subgroup G} (hLX : L ≤ X) :
     (L.map f).comap f ⊓ X = L ⊔ (f.ker ⊓ X) := by
@@ -83,7 +79,7 @@ theorem map_surjOn_cComp (f : G →* G') (hf : Group.IsSolvable f.ker) (X : Subg
     refine ⟨hLne, hLperf, hLsub, fun M hML hMne hMperf hMsub => ?_⟩
     exact hML.ne (hLmin.eq_of_le ⟨hML.le.trans hLle, hMne, hMperf, hMsub⟩ hML.le)
   refine ⟨L, hL, ?_⟩
-  have hLf : L.map f ∈ cComp (X.map f) := map_mem_cComp_of_ker f hf hL
+  have hLf : L.map f ∈ cComp (X.map f) := NQTerm.map_mem_cComp_of_isSolvable_ker f hf hL
   have hle : L.map f ≤ K' := by
     rw [← hcore_map]
     exact Subgroup.map_mono hLle
@@ -93,7 +89,7 @@ theorem map_surjOn_cComp (f : G →* G') (hf : Group.IsSolvable f.ker) (X : Subg
 
 theorem cComp_map_bijOn_of_ker (f : G →* G') (hf : Group.IsSolvable f.ker) (X : Subgroup G) :
     Set.BijOn (Subgroup.map f) (cComp X) (cComp (X.map f)) :=
-  ⟨fun _ hL => map_mem_cComp_of_ker f hf hL, map_injOn_cComp f hf X, map_surjOn_cComp f hf X⟩
+  ⟨fun _ hL => NQTerm.map_mem_cComp_of_isSolvable_ker f hf hL, map_injOn_cComp f hf X, map_surjOn_cComp f hf X⟩
 
 omit [Finite G'] in
 theorem isSolvable_ker_of_injective (f : G →* G') (hf : Function.Injective f) :

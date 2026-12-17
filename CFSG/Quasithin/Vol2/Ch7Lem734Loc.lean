@@ -7,6 +7,7 @@ public import CFSG.Quasithin.Vol2.Ch3Sec1Thm318
 public import CFSG.Quasithin.Background.S1549DL3M
 public import CFSG.Quasithin.Background.BlueprintB2Bridge
 public import CFSG.Quasithin.Vol2.Ch7E61
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -28,7 +29,7 @@ theorem hyp318_of_normal (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQTK
   exact { inM := ⟨hU.1.1, le_sup_right.trans hU.1.2⟩
           nonempty := ⟨H, hH⟩
           perfect := by
-            rw [fsuL0_eq_of_le_normalizer hTL]
+            rw [Vol2.Ch11.SecS.fsuL0_eq_self_of_le_normalizer hTL]
             exact eq_oTwoUpper_of_perfect hperf
           le_M := Subgroup.le_normalizer
           normal := le_rfl
@@ -65,7 +66,7 @@ theorem pCoreOf_L_le_centralizer (h3228 : Stmt3_2_2_eight) (hyp : Hyp7_0_2 G T L
   have hQ : pCoreOf 2 (fsuL0 T L ⊔ T) = T ⊓ Subgroup.centralizer (fsuV T I : Set G) :=
     (h3228 G T L I hyp.fsu).2.2
   have h1 : pCoreOf 2 L ≤ pCoreOf 2 (fsuL0 T L ⊔ T) := by
-    rw [fsuL0_eq_of_le_normalizer hTL]
+    rw [Vol2.Ch11.SecS.fsuL0_eq_self_of_le_normalizer hTL]
     exact S1549D.pCoreOf_le_pCoreOf_of_normalizes le_sup_left
       (sup_le Subgroup.le_normalizer hTL)
   exact (h1.trans hQ.le).trans inf_le_right
@@ -77,7 +78,7 @@ theorem not_le_centralizer_fsuV (hyp : Hyp7_0_2 G T L I)
   apply hyp.fsu.irrPlus.2.1
   rw [← hyp.fsu.irrPlus.2.2.2.1]
   change ⁅I, fsuL0 T L⁆ = ⊥
-  rw [fsuL0_eq_of_le_normalizer hTL, Subgroup.commutator_eq_bot_iff_le_centralizer]
+  rw [Vol2.Ch11.SecS.fsuL0_eq_self_of_le_normalizer hTL, Subgroup.commutator_eq_bot_iff_le_centralizer]
   intro i hi
   rw [Subgroup.mem_centralizer_iff]
   intro l hl
@@ -93,7 +94,7 @@ theorem inf_centralizer_le_of_faithful (h3228 : Stmt3_2_2_eight) (hyp : Hyp7_0_2
         (∀ m ∈ conjClosure L T, b * m * b⁻¹ * m⁻¹ ∈ pCoreOf 2 (conjClosure L T)) → b = 1) :
     H ⊓ fsuM T L ⊓ Subgroup.centralizer (fsuV T I : Set G) ≤ pCoreOf 2 (H ⊓ fsuM T L) := by
   obtain ⟨hV, hN⟩ := stmtFSUModule_of_eight h3228 G T L I hyp.fsu
-  have hL0 : fsuL0 T L = L := fsuL0_eq_of_le_normalizer hTL
+  have hL0 : fsuL0 T L = L := Vol2.Ch11.SecS.fsuL0_eq_self_of_le_normalizer hTL
   have hXV : H ⊓ fsuM T L ≤ Subgroup.normalizer (fsuV T I : Set G) := by
     rw [hloc1]
     exact inf_le_right
@@ -124,7 +125,7 @@ theorem inf_centralizer_le_of_faithful (h3228 : Stmt3_2_2_eight) (hyp : Hyp7_0_2
     (N := H ⊓ fsuM T L ⊓ oTwoUpper H) (L0 := L) inf_le_left hXV hLN hN2
     (fun x hx ho => ⟨hx, mem_oTwoUpper_of_odd hx.1 ho⟩)
     (Vol2.Ch10.SecD.exists_relIndex_oTwoUpper_eq_two_pow inf_le_left) hB
-  exact QuasithinUnique.le_pCoreOf_of_normalizes inf_le_left
-    (Vol2.Ch10.SecD.le_normalizer_inf_centralizer hXV) hp
+  exact GroupTheory.le_pCoreOf_of_le_normalizer' inf_le_left
+    (normalizer_inf_centralizer hXV) hp
 
 end CFSG.Quasithin.H13

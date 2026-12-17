@@ -2,6 +2,12 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecC8Main4c
 public import CFSG.Quasithin.Vol2.Ch10SecC8Z
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -28,11 +34,11 @@ omit [Finite G] in
 theorem T1_le_normalizer_Vi (hF : CompFacts T L I K D) :
     T1 T L ≤ Subgroup.normalizer (Vi T L I K : Set G) := by
   obtain ⟨hKL0, hKN, hTK, hD, hact, -⟩ := hF
-  refine le_normalizer_of_conj_mem fun s hs w hw => ?_
+  refine CFSG.le_normalizer_of_conj fun s hs w hw => ?_
   obtain ⟨d, hd, hds⟩ := hact s hs
   rw [hds w hw]
   exact (Subgroup.mem_normalizer_iff.mp
-    (SecA.le_normalizer_commutator hKN Subgroup.le_normalizer hd.2) w).mp hw
+    (A5.le_normalizer_commutator hKN Subgroup.le_normalizer hd.2) w).mp hw
 
 omit [Finite G] in
 theorem autOn_T1_le (hF : CompFacts T L I K D) {s : G} (hs : s ∈ T1 T L)
@@ -41,15 +47,15 @@ theorem autOn_T1_le (hF : CompFacts T L I K D) {s : G} (hs : s ∈ T1 T L)
   obtain ⟨hKL0, hKN, hTK, hD, hact, -⟩ := hF
   obtain ⟨d, hd, hds⟩ := hact s hs
   have hdN : d ∈ Subgroup.normalizer (Vi T L I K : Set G) :=
-    SecA.le_normalizer_commutator hKN Subgroup.le_normalizer hd.2
+    A5.le_normalizer_commutator hKN Subgroup.le_normalizer hd.2
   have he : conjAct (Vi T L I K) ⟨s, hsN⟩ = conjAct (Vi T L I K) ⟨d, hdN⟩ := by
     ext w
     exact hds w w.2
   obtain ⟨γ, hγ⟩ := D.π_surj ⟨conjAct (Vi T L I K) ⟨d, hdN⟩,
-    SecB.mem_autOn_iff.mpr ⟨⟨d, hdN⟩, hd.2, rfl⟩⟩
+    SecA.mem_autOn_iff'.mpr ⟨⟨d, hdN⟩, hd.2, rfl⟩⟩
   refine ⟨γ, ?_, by rw [he, hγ]⟩
   rw [← mem_U3, ← hD, hγ]
-  exact SecB.mem_autOn_iff.mpr ⟨⟨d, hdN⟩, hd, rfl⟩
+  exact SecA.mem_autOn_iff'.mpr ⟨⟨d, hdN⟩, hd, rfl⟩
 
 theorem le_card_autOn_mul (hyp : Hyp10 G T L I) (h1012 : Stmt10_1_2)
     (hF : CompFacts T L I K D) {A : Subgroup G} (hA : IsMaxElemAbelian T A) :
@@ -85,14 +91,14 @@ theorem autOn_maxElemAbelian (hyp : Hyp10 G T L I) (h1012 : Stmt10_1_2)
   have hAT1 : A ≤ T1 T L := (B6.le_thompsonJ hA).trans (h1012 G T L I hyp).2.1
   have hBU : ∀ b ∈ autOn A (Vi T L I K), ∃ γ, IsU γ ∧ (D.π γ : MulAut ↥(Vi T L I K)) = b := by
     intro b hb
-    obtain ⟨⟨a, haN⟩, haA, rfl⟩ := SecB.mem_autOn_iff.mp hb
+    obtain ⟨⟨a, haN⟩, haA, rfl⟩ := SecA.mem_autOn_iff'.mp hb
     exact autOn_T1_le hF (hAT1 haA) haN
   obtain ⟨hKL0, hKN, hTK, hD, hact, hsq, hfix, hZc, hFF, hE4⟩ := hF
   have hBG : autOn A (Vi T L I K) ≤ autOn K (Vi T L I K) := fun b hb => by
     obtain ⟨γ, -, hγ⟩ := hBU b hb
     rw [← hγ]
     exact (D.π γ).2
-  have hBel := isElemAbelian2_autOn (W := Vi T L I K) hA.2.1
+  have hBel := H13.isElemAbelian2_autOn' (W := Vi T L I K) hA.2.1
   by_cases hB : autOn A (Vi T L I K) = ⊥
   · left
     intro b hb
@@ -125,7 +131,7 @@ theorem card_secSub_e0 (hF : CompFacts T L I K D) : Nat.card ↥(secSub D e0) = 
     · refine sup_le (fun z hz => Or.inl ((coordOf_eq_zero_iff D z).mpr hz)) ?_
       exact Subgroup.zpowers_le.mpr (Or.inr hw)
   rw [heq, card_sup_zpowers hwZ (hsq w)
-    (le_normalizer_of_comm (X := ⊤) (fun a _ b _ => mul_comm a b) le_top le_top), hZc]
+    (le_normalizer_of_le_of_abelian (X := ⊤) (fun a _ b _ => mul_comm a b) le_top le_top), hZc]
 
 end Component
 
@@ -159,10 +165,10 @@ theorem card_fsuVM_eq (hyp : Hyp10 G T L I) (hF : CompFacts T L I K D)
     refine ⟨⟨⟨x, hx⟩, Or.inl ?_, rfl⟩, ⟨⟨x, hx'⟩, Or.inl ?_, rfl⟩⟩
     · exact (coordOf_eq_zero_iff D _).mpr (Subgroup.mem_subgroupOf.mpr hxC.2)
     · exact (coordOf_eq_zero_iff D' _).mpr (Subgroup.mem_subgroupOf.mpr hxC.2)
-  have e1 := card_sup_mul_card_inf (H := (secSub D e0).map (Vi T L I K).subtype)
-    (K := (secSub D' e0).map (Vi T L I K').subtype)
+  have e1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := (secSub D e0).map (Vi T L I K).subtype)
+    (B := (secSub D' e0).map (Vi T L I K').subtype)
     (le_normalizer_of_le_fsuVM hyp (hU'W'.trans hW'V) (hUW.trans hWV))
-  have e2 := card_sup_mul_card_inf (H := Vi T L I K) (K := Vi T L I K')
+  have e2 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := Vi T L I K) (B := Vi T L I K')
     (le_normalizer_of_le_fsuVM hyp hW'V hWV)
   rw [hinf, hU4, hU'4] at e1
   rw [← hV, card_Vi hF, card_Vi hF'] at e2
@@ -226,12 +232,12 @@ theorem fsuVM_inf_centralizer_le_sup (hyp : Hyp10 G T L I) (hF : CompFacts T L I
     rw [hww', Subgroup.mem_centralizer_iff.mp hvc a ha, mul_inv_cancel_right]
   have hwU : (⟨w, hw⟩ : ↥(Vi T L I K)) ∈ secSub D e0 := by
     refine fix_Ea _ fun γ hγ => ?_
-    obtain ⟨⟨a, haN⟩, haA, haγ⟩ := SecB.mem_autOn_iff.mp (hB γ hγ)
+    obtain ⟨⟨a, haN⟩, haA, haγ⟩ := SecA.mem_autOn_iff'.mp (hB γ hγ)
     rw [← coordOf_π, ← haγ]
     exact coord_conj_eq_of_fix hyp hF hF' hcap (hAT1 haA) hw hw' (hfix a haA)
   have hw'U : (⟨w', hw'⟩ : ↥(Vi T L I K')) ∈ secSub D' e0 := by
     refine fix_Ea _ fun γ hγ => ?_
-    obtain ⟨⟨a, haN⟩, haA, haγ⟩ := SecB.mem_autOn_iff.mp (hB' γ hγ)
+    obtain ⟨⟨a, haN⟩, haA, haγ⟩ := SecA.mem_autOn_iff'.mp (hB' γ hγ)
     rw [← coordOf_π, ← haγ]
     have hcap' : Vi T L I K' ⊓ Vi T L I K ≤ fsuCVM T L I := by rw [inf_comm]; exact hcap
     have hfix' : a * (w' * w) * a⁻¹ = w' * w := by
@@ -278,18 +284,18 @@ theorem exists_realize_ea (hyp : Hyp10 G T L I) (h1012 : Stmt10_1_2) (hF : CompF
     · exfalso
       apply hAW
       intro a ha
-      have h1 := h _ (SecB.mem_autOn_iff.mpr ⟨⟨a, hAN ha⟩, ha, rfl⟩)
+      have h1 := h _ (SecA.mem_autOn_iff'.mpr ⟨⟨a, hAN ha⟩, ha, rfl⟩)
       exact A4.conjAct_eq_one_iff.mp h1
     · exact h
   suffices hmem : (D.π γ : MulAut ↥(Vi T L I K)) ∈
       autOn (A ⊓ Subgroup.centralizer (Vi T L I K' : Set G)) (Vi T L I K) by
-    obtain ⟨⟨a, haN⟩, ha, hae⟩ := SecB.mem_autOn_iff.mp hmem
+    obtain ⟨⟨a, haN⟩, ha, hae⟩ := SecA.mem_autOn_iff'.mp hmem
     exact ⟨a, ha, haN, hae⟩
   rcases autOn_maxElemAbelian hyp h1012 hF' hA with h' | ⟨hB1', hB2'⟩
   ·
     have hA2 : A ⊓ Subgroup.centralizer (Vi T L I K' : Set G) = A := by
       refine inf_eq_left.mpr fun a ha => ?_
-      exact A4.conjAct_eq_one_iff.mp (h' _ (SecB.mem_autOn_iff.mpr ⟨⟨a, hAN' ha⟩, ha, rfl⟩))
+      exact A4.conjAct_eq_one_iff.mp (h' _ (SecA.mem_autOn_iff'.mpr ⟨⟨a, hAN' ha⟩, ha, rfl⟩))
     rw [hA2]
     exact hB2 γ hγ
   ·
@@ -353,7 +359,7 @@ theorem exists_realize_ea (hyp : Hyp10 G T L I) (h1012 : Stmt10_1_2) (hF : CompF
       rw [card_autOn_eq hA2N, ← Subgroup.inf_relIndex_right, hCV]
       omega
     have hsub : autOn (A ⊓ Subgroup.centralizer (Vi T L I K' : Set G)) (Vi T L I K) ≤
-        autOn A (Vi T L I K) := autOn_mono inf_le_left
+        autOn A (Vi T L I K) := SBc17.autOn_mono_left inf_le_left
     have heq := Subgroup.eq_of_le_of_card_ge hsub (by rw [hcard]; exact hc2)
     rw [heq]
     exact hB2 γ hγ
@@ -508,12 +514,12 @@ theorem maxElemAbelian_le_R_sup {K K' : Subgroup G} [IsMulCommutative ↥(Vi T L
     obtain ⟨γ, hγE, hγa⟩ : ∃ γ, IsEa γ ∧
         (D₁.π γ : MulAut ↥(Vi T L I K₁)) = conjAct (Vi T L I K₁) ⟨a, haN⟩ := by
       have hmem : conjAct (Vi T L I K₁) ⟨a, haN⟩ ∈ autOn A (Vi T L I K₁) :=
-        SecB.mem_autOn_iff.mpr ⟨⟨a, haN⟩, haA, rfl⟩
+        SecA.mem_autOn_iff'.mpr ⟨⟨a, haN⟩, haA, rfl⟩
       rcases autOn_maxElemAbelian hyp h1012 hF₁ hA with h | ⟨h1, -⟩
       · exact ⟨1, isEa_one, by rw [map_one, Subgroup.coe_one, h _ hmem]⟩
       · exact h1 _ hmem
     obtain ⟨hKL0, hKN, hTK, hD, hact, -⟩ := id hF₁
-    obtain ⟨⟨d, hdN⟩, hdTK, hdγ⟩ := SecB.mem_autOn_iff.mp ((hD γ).mpr (ea_le γ hγE).2)
+    obtain ⟨⟨d, hdN⟩, hdTK, hdγ⟩ := SecA.mem_autOn_iff'.mp ((hD γ).mpr (ea_le γ hγE).2)
     refine ⟨d, (mem_R_iff D₁ hKN hKL0 hD hTK hact hV₁ hW₂ hU₁ hR₁ hdTK.1).mpr
       ⟨d, hdTK.2, fun v _ => rfl, γ, hγE, hdN, hdγ⟩, hdTK, fun w hw => ?_⟩
     have h1 := congrArg (fun f : MulAut ↥(Vi T L I K₁) => ((f ⟨w, hw⟩ : ↥(Vi T L I K₁)) : G))
@@ -533,7 +539,7 @@ theorem maxElemAbelian_le_R_sup {K K' : Subgroup G} [IsMulCommutative ↥(Vi T L
         _ = (d₁ * d₂) * x * (d₁ * d₂)⁻¹ := by group
     · rw [hd₂a y hy]
       have hy' : d₂ * y * d₂⁻¹ ∈ Vi T L I K' :=
-        (Subgroup.mem_normalizer_iff.mp (SecA.le_normalizer_commutator hF'.2.1
+        (Subgroup.mem_normalizer_iff.mp (A5.le_normalizer_commutator hF'.2.1
           Subgroup.le_normalizer hd₂.2) y).mp hy
       have hc : d₁ * (d₂ * y * d₂⁻¹) * d₁⁻¹ = d₂ * y * d₂⁻¹ := by
         rw [Subgroup.mem_centralizer_iff.mp (hW'K hy') d₁ hd₁.2, mul_inv_cancel_right]

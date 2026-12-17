@@ -39,10 +39,10 @@ theorem card_modEq_inf_ker {F : Type*} [Field F] [Finite F] {V : Type*} [AddComm
     intro v
     rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
     rfl
-  have hmem_supp : ∀ w : ↥W, w ∈ σ.supportᶜ ↔ σ w = w := by
+  have hmem_supp : ∀ w : ↥W, w ∈ σ.supportFinsetᶜ ↔ σ w = w := by
     intro w
-    rw [Finset.mem_compl, Equiv.Perm.mem_support, not_not]
-  have hfixed : Nat.card ↥(σ.supportᶜ)
+    rw [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not]
+  have hfixed : Nat.card ↥(σ.supportFinsetᶜ)
       = Nat.card ↥(W ⊓ LinearMap.ker ((g : V →ₗ[F] V) - 1)) := by
     apply Nat.card_congr
     refine
@@ -57,8 +57,8 @@ theorem card_modEq_inf_ker {F : Type*} [Field F] [Finite F] {V : Type*} [AddComm
         apply Subtype.ext
         show g v.1 = v.1
         exact (hmem_ker v.1).mp v.2.2)
-  have hsupp_nat : σ.supportᶜ.card = Nat.card ↥(σ.supportᶜ) := (Nat.card_eq_finsetCard _).symm
-  have hkey := Equiv.Perm.card_compl_support_modEq (σ := σ) (p := ℓ) (n := 1)
+  have hsupp_nat : σ.supportFinsetᶜ.card = Nat.card ↥(σ.supportFinsetᶜ) := (Nat.card_eq_finsetCard _).symm
+  have hkey := Equiv.Perm.card_compl_supportFinset_modEq (σ := σ) (p := ℓ) (n := 1)
     (by rw [pow_one]; exact hσpow)
   rw [Fintype.card_eq_nat_card] at hkey
   rw [hsupp_nat, hfixed] at hkey

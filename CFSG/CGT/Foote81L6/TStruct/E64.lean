@@ -1,6 +1,11 @@
 module
 
 public import CFSG.CGT.Foote81L6.TStruct.TAction
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Data.Fintype.Card
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Open.LocalVocabulary_2
 
 public section
 
@@ -9,27 +14,12 @@ namespace CFSG.CGT.Foote81L6
 open Subgroup TStruct DihedralGroup
 open scoped commutatorElement
 
-theorem TStruct.mem_normalizer_of_forall_conj_mem {G : Type*} [Group G] {V : Subgroup G}
-    [Finite V] {x : G} (h : ∀ v ∈ V, x * v * x⁻¹ ∈ V) : x ∈ normalizer (V : Set G) := by
-  have hle : V.map (MulAut.conj x).toMonoidHom ≤ V := by
-    rintro _ ⟨v, hv, rfl⟩
-    exact h v hv
-  have heq : V.map (MulAut.conj x).toMonoidHom = V :=
-    eq_of_le_of_card_ge hle (by rw [card_map_of_injective (MulAut.conj x).injective])
-  refine mem_normalizer_iff.2 fun n => ⟨h n, fun hn => ?_⟩
-  rw [← heq] at hn
-  obtain ⟨v, hv, hvn⟩ := hn
-  have : v = n := by
-    have := congrArg (fun y => x⁻¹ * y * x) hvn
-    simpa [mul_assoc] using this
-  rwa [← this]
-
 @[expose] def IsE64 {G : Type*} [Group G] (T E : Subgroup G) : Prop :=
   E ≤ T ∧ CFSG.Open.IsElemAbelian 2 E ∧ Nat.card E = 2 ^ 6
 
 theorem IsE64.mul_self {G : Type*} [Group G] {T E : Subgroup G} (hE : IsE64 T E) :
     ∀ x ∈ E, x * x = 1 :=
-  isElemAbelian_two_iff.1 hE.2.1
+  KC.G2Three.Sec1T3.isElemAbelian_iff_sq.1 hE.2.1
 
 theorem IsE64.finite {G : Type*} [Group G] {T E : Subgroup G} (hE : IsE64 T E) : Finite E :=
   Nat.finite_of_card_ne_zero (by rw [hE.2.2]; positivity)
@@ -80,9 +70,9 @@ theorem mem_E64_iff {E : Subgroup G} (hE : IsE64 T E) {x : G} :
   constructor
   · intro hx
     rw [hdec] at hx
-    obtain ⟨u, hu, w, hw, rfl⟩ := (mem_sup_iff_of_le_normalizer (le_normalizer_of_comm
+    obtain ⟨u, hu, w, hw, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (le_normalizer_of_elementwise_commute
       fun x hx y hy => D.A_comm_B₀B₁ x (mem_inf.1 hx).2 y (hle hy))).1 hx
-    obtain ⟨w₀, hw₀, w₁, hw₁, rfl⟩ := (mem_sup_iff_of_le_normalizer (le_normalizer_of_comm
+    obtain ⟨w₀, hw₀, w₁, hw₁, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (le_normalizer_of_elementwise_commute
       fun x hx y hy => D.B₀_comm_B₁ x (mem_inf.1 hx).2 y (mem_inf.1 hy).2)).1 hw
     exact ⟨u, hu, w₀, hw₀, w₁, hw₁, rfl⟩
   · rintro ⟨u, hu, w₀, hw₀, w₁, hw₁, rfl⟩
@@ -102,7 +92,7 @@ theorem b₁_mem_E64 {E : Subgroup G} (hE : IsE64 T E) : D.b₁ ∈ E := by
   rw [symm_zc_eq e hn D.b₁_mem D.b₁_ne_one fun y hy => D.b₁_comm y hy] at h
   exact (mem_inf.1 h).1
 
-theorem a_comm_A {y : G} (hy : y ∈ D.A) : y * D.a = D.a * y := D.a_comm y (mem_sup_left hy)
+theorem a_comm_A {y : G} (hy : y ∈ D.A) : y * D.a = D.a * y := D.a_comm y (Subgroup.mem_sup_left hy)
 
 theorem A_le_E64 (hm : m = 2) {E : Subgroup G} (hE : IsE64 T E) : D.A ≤ E := by
   have := D.finite_A
@@ -183,7 +173,7 @@ theorem centralizer_E64 {E : Subgroup G} (hE : IsE64 T E) :
       obtain ⟨hvE, hvA⟩ := mem_inf.1 hv
       have h := hc v hvE
       have hw' : w₀ * w₁ * v = v * (w₀ * w₁) :=
-        (D.A_comm_B₀B₁ v hvA _ (mul_mem (mem_sup_left hw₀) (mem_sup_right hw₁))).symm
+        (D.A_comm_B₀B₁ v hvA _ (mul_mem (Subgroup.mem_sup_left hw₀) (Subgroup.mem_sup_right hw₁))).symm
       have : α * v * (w₀ * w₁) = v * α * (w₀ * w₁) := by
         calc α * v * (w₀ * w₁) = α * (v * (w₀ * w₁)) := mul_assoc _ _ _
           _ = α * (w₀ * w₁ * v) := by rw [hw']
@@ -227,7 +217,7 @@ theorem centralizer_E64 {E : Subgroup G} (hE : IsE64 T E) :
     exact mul_mem (mem_inf.1 hαc).1 (mul_mem (mem_inf.1 hw₀c).1 (mem_inf.1 hw₁c).1)
   · intro x hx
     refine mem_inf.2 ⟨hE.1 hx, mem_centralizer_iff.2 fun v hv => ?_⟩
-    exact comm_of_mul_self hE.mul_self hv hx
+    exact comm_of_sq hE.mul_self hv hx
 
 theorem card_R₀ {E : Subgroup G} (hE : IsE64 T E) :
     Nat.card ↥(D.B₀ ⊓ normalizer ((E ⊓ D.B₀ : Subgroup G) : Set G)) = 8 := by
@@ -249,7 +239,7 @@ theorem mem_normalizer_of_mem_R₀ {E : Subgroup G} (hE : IsE64 T E) {d : G}
     d ∈ normalizer (E : Set G) := by
   have := hE.finite
   obtain ⟨hdB, hdN⟩ := mem_inf.1 hd
-  refine mem_normalizer_of_forall_conj_mem fun v hv => ?_
+  refine StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem fun v hv => ?_
   obtain ⟨u, hu, w₀, hw₀, w₁, hw₁, rfl⟩ := (D.mem_E64_iff hE).1 hv
   have h1 : d * u = u * d := (D.A_comm_B u (mem_inf.1 hu).2 d (D.B₀_le_B hdB)).symm
   have h2 : d * w₁ = w₁ * d := D.B₀_comm_B₁ d hdB w₁ (mem_inf.1 hw₁).2
@@ -268,7 +258,7 @@ theorem mem_normalizer_of_mem_R₁ {E : Subgroup G} (hE : IsE64 T E) {d : G}
     d ∈ normalizer (E : Set G) := by
   have := hE.finite
   obtain ⟨hdB, hdN⟩ := mem_inf.1 hd
-  refine mem_normalizer_of_forall_conj_mem fun v hv => ?_
+  refine StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem fun v hv => ?_
   obtain ⟨u, hu, w₀, hw₀, w₁, hw₁, rfl⟩ := (D.mem_E64_iff hE).1 hv
   have h1 : d * u = u * d := (D.A_comm_B u (mem_inf.1 hu).2 d (D.B₁_le_B hdB)).symm
   have h2 : d * w₀ = w₀ * d := (D.B₀_comm_B₁ w₀ (mem_inf.1 hw₀).2 d hdB).symm
@@ -286,10 +276,10 @@ theorem mem_normalizer_of_mem_R {E : Subgroup G} (hE : IsE64 T E) {d : G}
     d ∈ normalizer (E : Set G) := by
   have := hE.finite
   obtain ⟨hdA, hdN⟩ := mem_inf.1 hd
-  refine mem_normalizer_of_forall_conj_mem fun v hv => ?_
+  refine StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem fun v hv => ?_
   obtain ⟨u, hu, w₀, hw₀, w₁, hw₁, rfl⟩ := (D.mem_E64_iff hE).1 hv
   have hwB : w₀ * w₁ ∈ D.B₀ ⊔ D.B₁ :=
-    mul_mem (mem_sup_left (mem_inf.1 hw₀).2) (mem_sup_right (mem_inf.1 hw₁).2)
+    mul_mem (Subgroup.mem_sup_left (mem_inf.1 hw₀).2) (Subgroup.mem_sup_right (mem_inf.1 hw₁).2)
   have h1 : d * (w₀ * w₁) = (w₀ * w₁) * d := D.A_comm_B₀B₁ d hdA _ hwB
   have hu' : d * u * d⁻¹ ∈ E ⊓ D.A := (mem_normalizer_iff.1 hdN u).1 hu
   have e : d * (u * (w₀ * w₁)) * d⁻¹ = (d * u * d⁻¹) * (w₀ * w₁) := by
@@ -350,7 +340,7 @@ theorem commutator_eq_B₁ {u w₀ w₁ y : G} (hu : u ∈ D.A) (hw₀ : w₀ �
 
 theorem commutator_eq_A {u w₀ w₁ y : G} (hu : u ∈ D.A) (hw₀ : w₀ ∈ D.B₀) (hw₁ : w₁ ∈ D.B₁)
     (hy : y ∈ D.A) : ⁅u * (w₀ * w₁), y⁆ = u * (y * u⁻¹ * y⁻¹) := by
-  have hwB : w₀ * w₁ ∈ D.B₀ ⊔ D.B₁ := mul_mem (mem_sup_left hw₀) (mem_sup_right hw₁)
+  have hwB : w₀ * w₁ ∈ D.B₀ ⊔ D.B₁ := mul_mem (Subgroup.mem_sup_left hw₀) (Subgroup.mem_sup_right hw₁)
   have h1 : y * (w₀ * w₁) = (w₀ * w₁) * y := D.A_comm_B₀B₁ y hy _ hwB
   have hc : (w₀ * w₁) * (y * u⁻¹ * y⁻¹) = (y * u⁻¹ * y⁻¹) * (w₀ * w₁) :=
     (D.A_comm_B₀B₁ _ (mul_mem (mul_mem hy (inv_mem hu)) (inv_mem hy)) _ hwB).symm

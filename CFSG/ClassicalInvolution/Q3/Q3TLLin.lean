@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalOrthEigen
 public import CFSG.ClassicalInvolution.SmallOrth.Orth3Block
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.RingTheory.Ideal.Lattice
 
 public section
 
@@ -13,32 +15,6 @@ open CFSG.ClassicalInvolution.ModelFacts
 section Field
 
 variable {K : Type} [Field K] [Finite K]
-
-theorem eq_one_or_eq_neg_one_of_card_three (hK : Nat.card K = 3) {x : K} (hx : x ≠ 0) :
-    x = 1 ∨ x = -1 := by
-  have : Fintype K := Fintype.ofFinite K
-  have h := FiniteField.pow_card_sub_one_eq_one x hx
-  rw [← Nat.card_eq_fintype_card, hK] at h
-  have h2 : (x - 1) * (x + 1) = 0 := by linear_combination h
-  rcases mul_eq_zero.mp h2 with h | h
-  · left
-    linear_combination h
-  · right
-    linear_combination h
-
-theorem mul_self_ne_neg_one_of_card_three (hK : Nat.card K = 3) (c : K) : c * c ≠ -1 := by
-  obtain ⟨-, h2⟩ := three_eq_zero_two_ne_zero_of_card_eq_three hK
-  intro h
-  by_cases hc : c = 0
-  · rw [hc, zero_mul] at h
-    exact one_ne_zero (by linear_combination h : (1 : K) = 0)
-  · rcases eq_one_or_eq_neg_one_of_card_three hK hc with rfl | rfl
-    · exact h2 (by linear_combination h)
-    · exact h2 (by linear_combination h)
-
-theorem not_isSquare_neg_one_of_card_three (hK : Nat.card K = 3) : ¬ IsSquare (-1 : K) := by
-  rintro ⟨c, hc⟩
-  exact mul_self_ne_neg_one_of_card_three hK c hc.symm
 
 theorem add_eq_zero_or_of_card_three (hK : Nat.card K = 3) {a b c : K} (ha : a ≠ 0)
     (hb : b ≠ 0) (hc : c ≠ 0) : a + b = 0 ∨ a + c = 0 ∨ a + b + c = 0 := by
@@ -80,7 +56,7 @@ theorem exists_singular_of_three_le_finrank [Finite K] [FiniteDimensional K V]
   have h12 : i₁ ≠ i₂ := fun h => by simp [i₁, i₂, Fin.ext_iff] at h
   have hne : ∀ v : W, b.repr v i₀ = 1 → (v : V) ≠ 0 := fun v h1 h0 => by
     have h' : v = 0 := Subtype.ext h0
-    rw [h', map_zero, Finsupp.zero_apply] at h1
+    rw [h', map_zero, zero_apply] at h1
     exact zero_ne_one h1
   have hr0 : b.repr (b i₀) i₀ = 1 := by rw [b.repr_self, Finsupp.single_eq_same]
   have hr : ∀ i, i₀ ≠ i → b.repr (b i) i₀ = 0 := fun i hi => by
@@ -95,13 +71,13 @@ theorem exists_singular_of_three_le_finrank [Finite K] [FiniteDimensional K V]
   · exact hsing i₂ hq₂
   rcases add_eq_zero_or_of_card_three hK hq₀ hq₁ hq₂ with h | h | h
   · refine ⟨((b i₀ + b i₁ : W) : V), (b i₀ + b i₁).2, hne _ ?_, ?_⟩
-    · rw [map_add, Finsupp.add_apply, hr0, hr _ h01, add_zero]
+    · rw [map_add, add_apply, hr0, hr _ h01, add_zero]
     · rw [Submodule.coe_add, QuadraticMap.map_add Q, ho _ _ h01, add_zero, h]
   · refine ⟨((b i₀ + b i₂ : W) : V), (b i₀ + b i₂).2, hne _ ?_, ?_⟩
-    · rw [map_add, Finsupp.add_apply, hr0, hr _ h02, add_zero]
+    · rw [map_add, add_apply, hr0, hr _ h02, add_zero]
     · rw [Submodule.coe_add, QuadraticMap.map_add Q, ho _ _ h02, add_zero, h]
   · refine ⟨((b i₀ + b i₁ + b i₂ : W) : V), (b i₀ + b i₁ + b i₂).2, hne _ ?_, ?_⟩
-    · rw [map_add, map_add, Finsupp.add_apply, Finsupp.add_apply, hr0, hr _ h01, hr _ h02,
+    · rw [map_add, map_add, add_apply, add_apply, hr0, hr _ h01, hr _ h02,
         add_zero, add_zero]
     · rw [Submodule.coe_add, Submodule.coe_add, QuadraticMap.map_add Q, QuadraticMap.map_add Q,
         polar_add_left, ho _ _ h01, ho _ _ h02, ho _ _ h12, add_zero, add_zero, add_zero, h]
@@ -110,16 +86,12 @@ theorem polar_eq_zero_of_forall_eq_zero {U : Submodule K V} (hU : ∀ x ∈ U, Q
     (hx : x ∈ U) (hy : y ∈ U) : polar Q x y = 0 := by
   rw [QuadraticMap.polar, hU _ (U.add_mem hx hy), hU x hx, hU y hy, sub_zero, sub_zero]
 
-theorem exists_add_of_isCompl' {W W' : Submodule K V} (hc : IsCompl W W') (x : V) :
-    ∃ u ∈ W, ∃ w ∈ W', u + w = x :=
-  Submodule.mem_sup.mp (hc.sup_eq_top ▸ Submodule.mem_top)
-
 theorem polarNondegOn_of_isCompl (hQ : (polarBilin Q).Nondegenerate) {W W' : Submodule K V}
     (hc : IsCompl W W') (horth : ∀ u ∈ W, ∀ w ∈ W', polar Q u w = 0) : PolarNondegOn Q W := by
   intro x hx hxW
   apply eq_zero_of_polar_eq_zero hQ
   intro y
-  obtain ⟨u, hu, w, hw, rfl⟩ := exists_add_of_isCompl' hc y
+  obtain ⟨u, hu, w, hw, rfl⟩ := exists_decomp_of_isCompl hc y
   rw [polar_add_right, hxW u hu, horth x hx w hw, add_zero]
 
 theorem two_mul_finrank_le_of_isCompl [FiniteDimensional K V] (hQ : (polarBilin Q).Nondegenerate)

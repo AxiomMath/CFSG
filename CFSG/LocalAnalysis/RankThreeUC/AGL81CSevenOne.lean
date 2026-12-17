@@ -83,7 +83,7 @@ theorem not_dvd_card_center_of_pRank_eq_one (h72 : KFactOmegaNotCentral) {X : Ty
   obtain ⟨e, heL, heord, hnc⟩ := h72 X hX L hL p hp hp2 hpL
   have hzpow : z ^ p = 1 := by rw [← hzord]; exact pow_orderOf_eq_one z
   have hAab : CFSG.Open.IsElemAbelian p (Subgroup.zpowers z) :=
-    CFSG.Open.isElemAbelian_zpowers hzpow
+    Quasithin.isElemAbelian_zpowers_of_pow_eq_one hzpow
   have hAcard : Nat.card (Subgroup.zpowers z) = p ^ 1 := by
     rw [Nat.card_zpowers, hzord, pow_one]
   have hAC : Subgroup.zpowers z ≤ Subgroup.centralizer (L : Set X) :=

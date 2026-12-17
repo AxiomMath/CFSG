@@ -8,6 +8,9 @@ public import CFSG.Quasithin.Vol2.Ch4Sec2T425C27E
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKFactParabolicLeviSubUR
 public import CFSG.GroupTheory.PRankQuotientLift
 public import CFSG.Blueprint.SourceClassicalTransport
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs_3
 
 public section
 
@@ -150,11 +153,6 @@ theorem two_le_pRank_three_of_lieModel_PSL_three_three_one
   CFSG.Quasithin.R3c3.two_le_pRank_three_isPSL_three_three
     (CFSG.Blueprint.LieModel.statedClassicalModel h (by decide))
 
-theorem two_le_pRank_three_of_isSp4 {n : ℕ} (h : IsSp4 X n) :
-    2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup X) :=
-  CFSG.Quasithin.R3c3.two_le_pRank_three_isPSp_two
-    (CFSG.Blueprint.LieModel.statedClassicalModel h (by decide))
-
 theorem two_le_pRank_three_of_lieModel_PSU_three_three_one
     (h : LieModel X .PSU 3 3 1) :
     2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup X) :=
@@ -178,19 +176,6 @@ theorem two_le_pRank_three_of_isG2Der
   · exact two_le_pRank_three_of_isG2Der_one ⟨rfl, h⟩
   · exact two_le_pRank_three_of_isG2 (n := n) h
 
-theorem three_dvd_sq_two_pow_sub_one (m : ℕ) : 3 ∣ (2 ^ m) ^ 2 - 1 := by
-  have hsq : (2 ^ m) ^ 2 = 2 ^ (2 * m) := by
-    calc
-      (2 ^ m) ^ 2 = 2 ^ (m * 2) := by rw [pow_mul]
-      _ = 2 ^ (2 * m) := by rw [mul_comm]
-  have hmod : (2 ^ m) ^ 2 % 3 = 1 := by
-    rw [hsq]
-    exact CFSG.Quasithin.R3c.two_pow_mod_three_of_even ⟨m, by ring⟩
-  have hdiv : (2 ^ m) ^ 2 = 3 * ((2 ^ m) ^ 2 / 3) + 1 := by
-    have h := Nat.mod_add_div ((2 ^ m) ^ 2) 3
-    omega
-  exact ⟨(2 ^ m) ^ 2 / 3, by omega⟩
-
 theorem two_le_pRank_three_of_isSU5 {m : ℕ} (h : IsSU5 X m) :
     2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup X) := by
   have hC : CFSG.Open.StatedClassicalModel (X ⧸ Subgroup.center X) .PSU 5 2 m :=
@@ -199,7 +184,7 @@ theorem two_le_pRank_three_of_isSU5 {m : ℕ} (h : IsSU5 X m) :
     (by norm_num)
     (CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.KPLeviSub.two_le_pRank_psu_of_dvd
       (n := 5) (f := m) (by norm_num) hC Nat.prime_three (by norm_num)
-      (three_dvd_sq_two_pow_sub_one m))
+      (CFSG.three_dvd_sq_sub_one m))
 
 theorem two_le_pRank_three_of_isSU5Four (h : IsSU5Four X) :
     2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup X) :=
@@ -226,7 +211,7 @@ theorem two_le_pRank_three_of_list880RankTwoProved
   · exact two_le_pRank_three_of_lieModel_PSL_five_two_one h
   · exact two_le_pRank_three_of_lieModel_PSL_three_three_one h
   · obtain ⟨n, hn⟩ := h
-    exact two_le_pRank_three_of_isSp4 hn
+    exact UC22.uc22p2214_two_le_pRank_sp4 hn
   · obtain ⟨n, hn⟩ := h
     exact two_le_pRank_three_of_isG2Der hn
   · obtain ⟨m, hm, hSU5⟩ := h

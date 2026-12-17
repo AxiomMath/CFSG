@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabHub
 public import CFSG.Open.PGLModelDefs
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabThreeSL
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -26,7 +27,7 @@ theorem pow_mem_posUnipotent189
   have hb' : b ∈ posUnipotent D ⊔ ⨆ i, H i := by
     rwa [CFSG.LieType.Steinberg.borel, sup_comm] at hb
   obtain ⟨u, hu, t, ht, rfl⟩ :=
-    (CFSG.ClassicalInvolution.ModelFacts.OddCover.mem_sup_iff_of_normalizes
+    (mem_sup_iff_of_normalizes
       (Q := posUnipotent D) (A := ⨆ i, H i)
       fun a ha q hq => (Subgroup.mem_normalizer_iff.1 (hT ha) q).1 hq).1 hb'
   have hpow : ∀ j : ℕ, ∃ u' ∈ posUnipotent D, (u * t) ^ j = u' * t ^ j := by

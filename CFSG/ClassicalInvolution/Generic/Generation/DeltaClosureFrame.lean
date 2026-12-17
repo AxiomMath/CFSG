@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Generic.Generation.DeltaClosureLink
 public import CFSG.ClassicalInvolution.Reduction
 import CFSG.ClassicalInvolution.Generic.InductionLocal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -65,7 +66,7 @@ theorem FrameGenerationModO.cover (hΩ : InClass p f Ω) (hS : S ⊆ Ω) {a : G}
     rw [hz.perfect.commutator_eq_top]
     exact Subgroup.mem_top _
   have hzO : z ∈ oddCoreIn Y := hcomm hzc
-  have hz1 := eq_one_of_mem_of_odd_of_sq (odd_card_oddCoreIn Y) hzO (sq_eq_one hz)
+  have hz1 := QuasithinUnique.Setup.X5.eq_one_of_involution_mem_odd (odd_card_oddCoreIn Y) hzO (RouteD.mul_self_of_isClassicalMember hz)
   have := hz.orderOf_eq_two
   rw [hz1, orderOf_one] at this
   exact absurd this (by norm_num)
@@ -96,12 +97,6 @@ private theorem comm_of_sq_eq_one {x y : G} (hE : ∀ z ∈ E, z * z = 1) (hx : 
   calc x * y = (x * y)⁻¹ := hxyi.symm
     _ = y⁻¹ * x⁻¹ := mul_inv_rev x y
     _ = y * x := by rw [hxi, hyi]
-
-omit [Finite G] in
-theorem isElemAbelian_two_of_sq_eq_one (hE : ∀ x ∈ E, x * x = 1) : IsElemAbelian 2 E :=
-  ⟨⟨⟨fun x y => Subtype.ext (comm_of_sq_eq_one hE x.2 y.2)⟩⟩, fun x hx => by
-    rw [pow_two]
-    exact hE x hx⟩
 
 theorem exists_subgroup_card_eight_le {X : Subgroup G} (hE : IsElemAbelian 2 E) (hXE : X ≤ E)
     (h8 : 8 ≤ Nat.card X) : ∃ E₀ ∈ signalizerFunctorEk 2 3 E, E₀ ≤ X := by
@@ -137,7 +132,7 @@ theorem exists_rank3_of_toralFrame {S : Set (Subgroup G)} (Fr : ToralFrame F Ω 
     (h16 : 16 ≤ Nat.card E) {K : Subgroup G} (hK : K ∈ S) :
     ∃ E₀ ∈ signalizerFunctorEk 2 3 E, K ≤ Subgroup.centralizer (E₀ : Set G) := by
   obtain ⟨φ, rfl, hD⟩ := Fr.inSigma hK
-  exact exists_rank3_of_relIndex_two (isElemAbelian_two_of_sq_eq_one Fr.elem) h16 hD.index_two
+  exact exists_rank3_of_relIndex_two (ComponentClassification.FooteLit.F5.isElemAbelian_of_mul_self Fr.elem) h16 hD.index_two
 
 omit [Finite G] in
 theorem exists_involution_mem_of_toralFrame {S : Set (Subgroup G)} (Fr : ToralFrame F Ω E S)
@@ -150,14 +145,14 @@ theorem exists_involution_mem_of_toralFrame {S : Set (Subgroup G)} (Fr : ToralFr
     have := hz₀.orderOf_eq_two
     rw [h1, orderOf_one] at this
     exact absurd this (by norm_num)
-  have hzz : z₀ = z := (hz.unique z₀ hz₀.mem (sq_eq_one hz₀)).resolve_left hne
+  have hzz : z₀ = z := (hz.unique z₀ hz₀.mem (RouteD.mul_self_of_isClassicalMember hz₀)).resolve_left hne
   exact ⟨z₀, hzz ▸ Fr.mem_of_isUniqueInvolution hK hz, hz₀⟩
 
 theorem FrameSide.of_toralFrame {S : Set (Subgroup G)} (Fr : ToralFrame F Ω E S)
     (hL : LocalHypotheses p f Ω E) (h16 : 16 ≤ Nat.card E)
     (hgen : ∀ a ∈ E, IsFrameInvolution p f S a → FrameGenerationModO Ω S a) :
     FrameSide p f Ω E S :=
-  FrameSide.of_frameGeneration hL (isElemAbelian_two_of_sq_eq_one Fr.elem) h16 Fr.subset
+  FrameSide.of_frameGeneration hL (ComponentClassification.FooteLit.F5.isElemAbelian_of_mul_self Fr.elem) h16 Fr.subset
     (let ⟨K, hK, _⟩ := Fr.exists_ne; ⟨K, hK⟩)
     (fun _ hK => exists_involution_mem_of_toralFrame Fr hL.inClass hK)
     (fun _ hK => exists_rank3_of_toralFrame Fr h16 hK) hgen
@@ -173,7 +168,7 @@ theorem fusionGenerated_of_toralFrame_of_cover {S : Set (Subgroup G)} (Fr : Tora
     (hgen : ∀ a ∈ E, IsFrameInvolution p f S a → CentralizerGenerationModO Ω E a)
     (hcover : ∀ a ∈ E, IsFrameInvolution p f S a → FrameCoversModO Ω S a)
     (hconn : OmegaConnected Ω) : CFSG.ClassicalInvolution.Balance.FusionGenerated E :=
-  fusionGenerated_of_lie hL (isElemAbelian_two_of_sq_eq_one Fr.elem) h16 Fr.subset
+  fusionGenerated_of_lie hL (ComponentClassification.FooteLit.F5.isElemAbelian_of_mul_self Fr.elem) h16 Fr.subset
     (let ⟨K, hK, _⟩ := Fr.exists_ne; ⟨K, hK⟩)
     (fun _ hK => exists_involution_mem_of_toralFrame Fr hL.inClass hK) hgen hcover hconn
 

@@ -2,6 +2,8 @@ module
 
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.S3AmalgamBound.F5Baum
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -56,7 +58,7 @@ theorem card_le_three_of_isPGroup_le_sup {P₀ O Y : Subgroup G} (hP₀ : Nat.ca
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hbot : O ⊓ P₀ = ⊥ := (Subgroup.disjoint_of_coprime_natCard
     (by rw [hP₀]; exact hOcop.symm)).eq_bot
-  have hcard := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hPO
+  have hcard := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hPO
   rw [hbot, Subgroup.card_bot, mul_one, hP₀] at hcard
   obtain ⟨k, hk⟩ := (IsPGroup.iff_card).mp hYp
   have hdvd : 3 ^ k ∣ Nat.card (O ⊔ P₀ : Subgroup G) := hk ▸ Subgroup.card_dvd_of_le hY
@@ -66,8 +68,6 @@ theorem card_le_three_of_isPGroup_le_sup {P₀ O Y : Subgroup G} (hP₀ : Nat.ca
   rw [hk]
   exact Nat.le_of_dvd (by norm_num) h3
 
-
-theorem zmod_three_mul_self_add_one_ne_zero : ∀ x : ZMod 3, x * x + 1 ≠ 0 := by decide
 
 theorem exists_center3_of_normal_order_three {M O W D P₀ : Subgroup G} (hWM : W ≤ M)
     (hWp : IsPGroup 3 W) (hOcop : Nat.Coprime 3 (Nat.card O))
@@ -184,7 +184,7 @@ theorem exists_center3_of_normal_order_three {M O W D P₀ : Subgroup G} (hWM : 
         Subgroup.closure ((P₀ : Set G) ∪ (Subgroup.zpowers z : Set G)) := by
       rw [Subgroup.closure_union, Subgroup.closure_eq, Subgroup.closure_eq]
     rw [hE_eq]
-    refine CFSG.AGLEmbeddingD2.Tits.S3AmalgamBound.isElemAbelian_closure (p := 3) ?_ ?_
+    refine IsElemAbelian.closure_of_commute (p := 3) ?_ ?_
     · intro a ha b hb
       have haE : a ∈ P₀ ⊔ Subgroup.zpowers z := by
         rcases ha with ha | ha
@@ -199,7 +199,7 @@ theorem exists_center3_of_normal_order_three {M O W D P₀ : Subgroup G} (hWM : 
       · exact hP₀3 a ha
       · obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
         rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hz3, one_zpow]
-  · have hcard := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hzN
+  · have hcard := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hzN
     have hinf : P₀ ⊓ Subgroup.zpowers z = ⊥ :=
       le_bot_iff.mp (hP₀D ▸ inf_le_inf_left P₀ (Subgroup.zpowers_le.mpr hzD))
     rw [hinf, Subgroup.card_bot, mul_one, hP₀, Nat.card_zpowers, hzo] at hcard

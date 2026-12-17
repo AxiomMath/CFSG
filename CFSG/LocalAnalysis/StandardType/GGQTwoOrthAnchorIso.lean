@@ -33,18 +33,17 @@ public import CFSG.Sporadic.Bridge.LyData
 public import CFSG.Sporadic.Bridge.TableSurj
 public import CFSG.Sporadic.HN.LevelChainSpec
 public import CFSG.Sporadic.Ly.ActionBase
-public import CFSG.Sporadic.Ly.CertificateBase
 public import CFSG.Sporadic.Ly.FaithSpec
 public import CFSG.Sporadic.Ly.OrbitSpec
 public import CFSG.Sporadic.Ly.Simple
-public import CFSG.Sporadic.LyBase
-public import CFSG.Sporadic.McL
 public import CFSG.Sporadic.Presentation.Common
-public import CFSG.Sporadic.Presentation.Ly
 public import CFSG.Sporadic.Schreier.LyChain11
-public import Certificates.Certificate3085Base
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
+public import CFSG.Sporadic.Presentation.LyInputs
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -55,39 +54,10 @@ open CFSG.ClassicalInvolution.PhanDn CFSG.Timmesfeld.ClassicalOrders
 open CFSG.LieType.BorelTits Multiplicative
 open CFSG.RankThree.Classical2 (orthDerived)
 
-private theorem oaB_eq_zero_or_one {F : Type} [Field F] [Finite F] (hF : Nat.card F = 2) :
-    ∀ a : F, a = 0 ∨ a = 1 := by
-  classical
-  intro a
-  have : Fintype F := Fintype.ofFinite F
-  have hcard : Fintype.card F = 2 := by rwa [Nat.card_eq_fintype_card] at hF
-  have huniv : (Finset.univ : Finset F) = {0, 1} := Finset.univ_of_card_le_two (by omega)
-  have ha : a ∈ ({0, 1} : Finset F) := by rw [← huniv]; exact Finset.mem_univ a
-  simpa using ha
-
-private theorem oaB_zeta_cube {K : Type} [Field K] {ζ : K} (hζ : ζ ^ 2 + ζ + 1 = 0) :
-    ζ ^ 3 = 1 := by
-  have h : (ζ - 1) * (ζ ^ 2 + ζ + 1) = 0 := by rw [hζ, mul_zero]
-  have h' : ζ ^ 3 - 1 = 0 := by linear_combination h
-  exact sub_eq_zero.mp h'
-
-private theorem oaB_cube_root_mem {K : Type} [Field K] {ζ c : K}
-    (hζ : ζ ^ 2 + ζ + 1 = 0) (hc : c ^ 3 = 1) : c = 1 ∨ c = ζ ∨ c = ζ ^ 2 := by
-  have h1 : (c - 1) * (c ^ 2 + c + 1) = 0 := by
-    have h : c ^ 3 - 1 = 0 := by linear_combination hc
-    linear_combination h
-  rcases mul_eq_zero.1 h1 with h | h
-  · exact Or.inl (sub_eq_zero.1 h)
-  · have h2 : (c - ζ) * (c - ζ ^ 2) = 0 := by
-      linear_combination h + (ζ - 1 - c) * hζ
-    rcases mul_eq_zero.1 h2 with h' | h'
-    · exact Or.inr (Or.inl (sub_eq_zero.1 h'))
-    · exact Or.inr (Or.inr (sub_eq_zero.1 h'))
-
 private theorem oaB_exists_zeta_pow {K : Type} [Field K] {ζ c : K}
     (hζ : ζ ^ 2 + ζ + 1 = 0) (hc : c ^ 3 = 1) : ∃ n : ℕ, n < 3 ∧ c = ζ ^ n := by
-  have hζ3 := oaB_zeta_cube hζ
-  rcases oaB_cube_root_mem hζ hc with h | h | h
+  have hζ3 := omega_cube hζ
+  rcases CFSG.cube_roots_eq hζ hc with h | h | h
   · exact ⟨0, by norm_num, by rw [h, pow_zero]⟩
   · exact ⟨1, by norm_num, by rw [h, pow_one]⟩
   · exact ⟨2, by norm_num, h⟩
@@ -120,14 +90,14 @@ theorem exists_normHyp_isometry_of_normFrame {F : Type} [Field F] [Finite F]
     have : Module.Finite F K := Module.Finite.of_finite
     rw [Module.natCard_eq_pow_finrank (K := F) (V := K), hF, E.finrank_eq]
     norm_num
-  have hone : ∀ a : F, a = 0 ∨ a = 1 := oaB_eq_zero_or_one hF
+  have hone : ∀ a : F, a = 0 ∨ a = 1 := eq_zero_or_one_of_card_two hF
   have hcardKM : Fintype.card K = Fintype.card M := by
     rw [← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card, hK4, hM]
   let ι : K ≃+* M := FiniteField.ringEquivOfCardEq hcardKM
   have hcompat : ∀ c : F, ι (algebraMap F K c) = algebraMap F M c := by
     intro c
     rcases hone c with rfl | rfl <;> simp
-  let ιl : K ≃ₗ[F] M := (AlgEquiv.ofRingEquiv (f := ι) hcompat).toLinearEquiv
+  let ιl : K ≃ₗ[F] M := (AlgEquiv.ofCommutes (e := ι) hcompat).toLinearEquiv
   have hΦadd : ∀ w₁ w₂ : U, Φ (0, w₁ + w₂) = Φ (0, w₁) + Φ (0, w₂) := by
     intro w₁ w₂
     simpa using Φ.map_add (0, w₁) (0, w₂)
@@ -259,7 +229,7 @@ theorem exists_normHyp_isometry_of_normFrame {F : Type} [Field F] [Finite F]
     let a : Fin k → M := fun i => ι (ζ ^ (toAdd (t i)).val)
     have ha3 : ∀ i, a i ^ 3 = 1 := by
       intro i
-      have hζ3 : ζ ^ 3 = 1 := oaB_zeta_cube hζ
+      have hζ3 : ζ ^ 3 = 1 := omega_cube hζ
       have hpow : (ζ ^ (toAdd (t i)).val) ^ 3 = 1 := by
         rw [← pow_mul, mul_comm, pow_mul, hζ3, one_pow]
       rw [show a i = ι (ζ ^ (toAdd (t i)).val) from rfl, ← map_pow, hpow, map_one]

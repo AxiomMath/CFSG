@@ -31,10 +31,6 @@ theorem conj_uN_of_single (g : Gp K) (φ : NU K →ₗ[K] NU K)
   · intro β _
     exact h β (m β)
 
-theorem pr_add (a : Fin e7Data.d) (γ δ : Rt) : pr a (γ + δ) = pr a γ + pr a δ := by
-  unfold pr
-  exact dotProduct_add _ _ _
-
 theorem add_ne_zero_of_pr {γ β : Rt} (hγ : pr a7 γ = 0 ∨ pr a7 γ = 1) (hβ : β ∈ Phi a7) :
     γ + β ≠ 0 := by
   intro h

@@ -13,18 +13,6 @@ namespace CertificateChecks.KernelJ2Vert.Split
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KC.BfsPin CFSG.KC.J2VertK
 open CFSG.Monster.B.Co2.Native CFSG.Quasithin.Background.Harris.R1.J2Vert
 
-theorem all_range_eq {k : Nat} {P Q : Nat → Bool} (h : ∀ j < k, P j = Q j) :
-    (List.range k).all P = allN k Q := by
-  rw [Bool.eq_iff_iff, List.all_eq_true, CFSG.KS.Raw.Orb.allN_iff]
-  constructor
-  · intro hp j hj
-    rw [← h j hj]
-    exact hp j (List.mem_range.2 hj)
-  · intro hq j hj
-    have hj' := List.mem_range.1 hj
-    rw [h j hj']
-    exact hq j hj'
-
 theorem hid : idA 64 = unpack 64 7 one := by
   have h := kId
   rw [bAnd_iff] at h

@@ -23,16 +23,6 @@ theorem classListE8WordElt_mem_adjointGroup (ω : List ℕ) :
   | cons i ω ih => exact mul_mem ih (weylElt_mem_adjointGroup _ 1)
 
 
-theorem classListE8_weylElt_conj_pinnedX [CharP K 2] (i : Fin τ.rank)
-    {α : Fin τ.rank → ℤ} (hα : IsRoot τ α) (c : K) :
-    weylElt τ K i 1 * pinnedX τ K α c * (weylElt τ K i 1)⁻¹ = pinnedX τ K (reflect τ i α) c := by
-  obtain ⟨ε, hε, h⟩ := weylElt_mul_pinnedX_mul_inv K i hα
-  have hε1 : ε = 1 := by
-    have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-    have : (ε - 1) * (ε - 1) = 0 := by linear_combination hε + (1 - ε) * h2
-    exact sub_eq_zero.1 (mul_self_eq_zero.1 this)
-  rw [h, hε1, one_mul]
-
 theorem classListE8_wordElt_conj_pinnedX [CharP K 2] (ω : List ℕ) {k : ℕ}
     (hk : k < τ.rootCertificate.roots.length) (c : K) :
     classListE8WordElt τ K ω * pinnedX τ K (τ.rootCertificate.root k) c *

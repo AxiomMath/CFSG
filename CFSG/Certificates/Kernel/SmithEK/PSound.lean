@@ -2,6 +2,8 @@ module
 
 public import CFSG.Certificates.Kernel.SmithEK.LaneSound
 public import CFSG.Certificates.Kernel.SmithEK.SpanSound
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -19,8 +21,6 @@ theorem coord_xor (x y i : Nat) : coord (x ^^^ y) i = coord x i ^^^ coord y i :=
   intro j
   simp only [Nat.testBit_mod_two_pow, Nat.testBit_div_two_pow, Nat.testBit_xor]
   cases decide (j < 2) <;> simp
-
-theorem coord_lt (x i : Nat) : coord x i < 4 := Nat.mod_lt _ (by norm_num)
 
 theorem f4_sq_xor : ∀ a < 4, ∀ b < 4, ∀ c < 4,
     f4mul c (f4mul (a ^^^ b) (a ^^^ b)) = f4mul c (f4mul a a) ^^^ f4mul c (f4mul b b) := by
@@ -44,7 +44,7 @@ theorem hermC_xor (p x y : Nat) : hermC p (x ^^^ y) = hermC p x ^^^ hermC p y :=
       f4mul (coord p i) (f4mul (coord x i) (coord x i)) ^^^
         f4mul (coord p i) (f4mul (coord y i) (coord y i)) := fun i => by
     rw [coord_xor]
-    exact f4_sq_xor _ (coord_lt _ _) _ (coord_lt _ _) _ (coord_lt _ _)
+    exact f4_sq_xor _ (KC.U6.Snd.coord_lt _ _) _ (KC.U6.Snd.coord_lt _ _) _ (KC.U6.Snd.coord_lt _ _)
   simp only [e]
   rw [← foldl_xor_split, Nat.zero_xor]
 
@@ -63,13 +63,6 @@ theorem hermC_lt (p d : Nat) : hermC p d < 4 := by
       intro a ha
       exact ih _ (Nat.xor_lt_two_pow (n := 2) ha (f4mul_lt _ _))
   exact this _ 0 (by norm_num)
-
-theorem foldr_xor_init (t : Nat → Nat) : ∀ (bs : List Nat) (a : Nat),
-    bs.foldr (fun b acc => t b ^^^ acc) a = bs.foldr (fun b acc => t b ^^^ acc) 0 ^^^ a
-  | [], a => by simp
-  | b :: bs, a => by
-    simp only [List.foldr_cons]
-    rw [foldr_xor_init t bs a, Nat.xor_assoc]
 
 theorem hermC_foldr (p : Nat) (y : Nat → Nat) : ∀ (bs : List Nat),
     hermC p (bs.foldr (fun b acc => y b ^^^ acc) 0) =
@@ -447,19 +440,19 @@ theorem chkP_of {P : List Nat} {C : List (List Nat)} (hP : uPts () = P.toArray)
   have hkl' : ¬ l ≤ k := by omega
   simp only [hkl', decide_false, Bool.false_or]
   obtain ⟨hc, hb⟩ := hs k (by omega) l (by omega)
-  rw [tvArr_get hk', tvArr_get hl', hT k hk', hT l hl', hP, getElem!_toArray, getElem!_toArray]
+  rw [tvArr_get hk', tvArr_get hl', hT k hk', hT l hl', hP, arr_get, arr_get]
   split_ifs with h0
   · rw [beq_iff_eq] at h0
     unfold commuteB
     rw [List.all_eq_true]
     intro m hm
-    rw [getElem!_toArray, getElem!_toArray, applyCols_toArray, applyCols_toArray,
+    rw [arr_get, arr_get, applyCols_toArray, applyCols_toArray,
       hc h0 m (List.mem_range.1 hm), beq_self_eq_true]
   · rw [beq_iff_eq] at h0
     unfold braidB
     rw [List.all_eq_true]
     intro m hm
-    rw [getElem!_toArray, getElem!_toArray, applyCols_toArray, applyCols_toArray,
+    rw [arr_get, arr_get, applyCols_toArray, applyCols_toArray,
       applyCols_toArray, applyCols_toArray, hb h0 m (List.mem_range.1 hm), beq_self_eq_true]
 
 end CFSG.SmithE.K

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.InvCent.Defs
 import CFSG.Dihedral.GorensteinWalter
 import CFSG.Goldschmidt.Steps.G3bL2
 import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.InvCent.Cat.CentFour.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -18,7 +19,7 @@ theorem catCentFour_holds :
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨P, rfl⟩ := CentFour.exists_sylow_eq hV hC
   have hK : IsKleinFour (P : Subgroup S) :=
-    CentFour.isKleinFour_of_not_isCyclic hV (CentFour.not_isCyclic_sylow_of_card_four hna P hV)
+    isKleinFour_of_not_isCyclic hV (CentFour.not_isCyclic_sylow_of_card_four hna P hV)
   obtain ⟨e⟩ : Nonempty ((P : Subgroup S) ≃* DihedralGroup 2) := IsKleinFour.nonempty_mulEquiv
   rcases CFSG.GorensteinWalter.gorenstein_walter S hna P ⟨2, ⟨e⟩⟩ with
     ⟨⟨e7⟩⟩ | ⟨p, k, hp, hodd, h5, ⟨eL⟩⟩

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.G11BridgeSQTK
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Native
+import CFSG.Shared.Milestones.CL_LIT_SQTK_simple_listBase
 
 public section
 
@@ -9,24 +10,6 @@ namespace CFSG.Quasithin.Background.Harris.CaseClassificationAndDescent
 
 open CFSG.Open CFSG.Quasithin CFSG.Quasithin.G11 CFSG.Milestones CFSG.SectionRank
 open scoped commutatorElement
-
-theorem exists_noncomm_quotient_center {L : Type*} [Group L] (hL : CFSG.Open.IsQuasisimple L) :
-    ∃ a b : L ⧸ Subgroup.center L, a * b ≠ b * a := by
-  by_contra hcon
-  push Not at hcon
-  obtain ⟨hperf, hsimple⟩ := hL
-  have hle : commutator L ≤ Subgroup.center L := by
-    rw [commutator_def]
-    refine Subgroup.commutator_le.2 fun g₁ _ g₂ _ => ?_
-    rw [← QuotientGroup.eq_one_iff]
-    rw [show (QuotientGroup.mk ⁅g₁, g₂⁆ : L ⧸ Subgroup.center L) =
-        ⁅(QuotientGroup.mk g₁ : L ⧸ Subgroup.center L), QuotientGroup.mk g₂⁆ from rfl]
-    exact (commutatorElement_eq_one_iff_mul_comm).2 (hcon _ _)
-  rw [hperf, top_le_iff] at hle
-  have hone : Subsingleton (L ⧸ Subgroup.center L) := by
-    rw [hle]; exact QuotientGroup.subsingleton_quotient_top
-  exact (hsimple.toNontrivial.exists_pair_ne.elim fun x hx => hx.elim fun y hy =>
-    hy (Subsingleton.elim x y))
 
 theorem sqtkSimpleList_of_quotient
     {Y : Type} [Group Y] [Finite Y] [IsSimpleGroup Y]
@@ -45,7 +28,7 @@ theorem sqtkSimpleList_of_quotient
     obtain ⟨a, b, hab⟩ := hnonab
     exact ⟨e.symm a, e.symm b, fun h => hab (by simpa using congrArg e h)⟩
   have hlist := cl_lit_sqtk_simple_list_section S hS (⊤ : Subgroup S) N hnonab'
-  exact CFSG.QuasithinUnique.Ch1.sqtkSimpleList_of_mulEquiv e.symm hlist
+  exact F6.sqtkSimpleList_of_mulEquiv e.symm hlist
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
 
@@ -58,6 +41,6 @@ theorem sqtkSimpleList_of_component
   have hYq : IsQuotientOfSQTKTauCeti (↥L ⧸ Subgroup.center ↥L) :=
     hqL.of_surjective (QuotientGroup.mk' (Subgroup.center ↥L)) (QuotientGroup.mk'_surjective _)
   have : IsSimpleGroup (↥L ⧸ Subgroup.center ↥L) := hL.2.2.2
-  exact sqtkSimpleList_of_quotient (hnonab := exists_noncomm_quotient_center hL.2.2) hYq
+  exact sqtkSimpleList_of_quotient (hnonab := LocalAnalysis.RankThreeUC.S15.K7145Proof.quotient_center_nonabelian hL.2.2) hYq
 
 end CFSG.Quasithin.Background.Harris.CaseClassificationAndDescent

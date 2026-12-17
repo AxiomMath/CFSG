@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4Single
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4Tools46
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4InputsEnd
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5InputsCov
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -34,7 +35,7 @@ theorem mem_coreActionKernel_of_mem_center (hCF2 : L34SylowCentralizerFact) {J S
     have h2 : p⁻¹ * (u⁻¹ * s)⁻¹ * p * (u⁻¹ * s) ∈ S :=
       mul_mem (mul_mem (mul_mem (inv_mem hpS) (inv_mem hvS)) hpS) hvS
     have h3 := eq_bot_of_le_two_group_of_le_odd (isPGroup_of_isSylowTwoIn hS)
-      (odd_card_map_pPrimeCore J) (zpowers_le.mpr h2) (zpowers_le.mpr h1)
+      (UnbalancedGS.odd_card_map_pPrimeCore_two J) (zpowers_le.mpr h2) (zpowers_le.mpr h1)
     have h4 : p⁻¹ * (u⁻¹ * s)⁻¹ * p * (u⁻¹ * s) = 1 := by
       have h5 := mem_zpowers (p⁻¹ * (u⁻¹ * s)⁻¹ * p * (u⁻¹ * s))
       rwa [h3, mem_bot] at h5
@@ -120,7 +121,7 @@ theorem l34EndSylowStep_of_inputs
   have hJc := hU3.2.2.2.2.1
   have hgs : GSMaximalSetting G a J := ⟨hsimple, hnab, hK, hUo, ha2, hJa, hJc,
     hmax, GrS5.three_le_pRank_of_l34 hL34, Sol78.not_psp4_of_l34 hL34, Or.inl ⟨hL34, hset.1⟩⟩
-  have hJper : ⁅J, J⁆ = J := commutator_eq_of_isPComponent hJa hJc
+  have hJper : ⁅J, J⁆ = J := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hJa hJc
   set P : Subgroup G := S ⊓ J with hPdef
   have hP : IsSylowTwoIn P J := isSylowTwoIn_inf hS
   have hZJ : zStarIn J ≤ J := map_subtype_le _
@@ -132,7 +133,7 @@ theorem l34EndSylowStep_of_inputs
     norm_num at hZ4
   have haZ : a ∈ S ⊓ zStarIn J := hZ hZne
   have hxU : IsL34Unitary J x := hU G a x J hU3 hL34
-  have hxP : x ∈ normalizer (P : Set G) := inf_mem_normalizer (le_normalizer hxS) (hS.1 hxS)
+  have hxP : x ∈ normalizer (P : Set G) := LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hxS) (hS.1 hxS)
   obtain ⟨hxinv, -⟩ := hC G J P x hJper hL34 hxU hP hxP
   set Q : Subgroup G := S ⊓ coreActionKernel J with hQdef
   have hzK : zStarIn J = J ⊓ coreActionKernel J := GSThmB.map_fusionZStar_eq J

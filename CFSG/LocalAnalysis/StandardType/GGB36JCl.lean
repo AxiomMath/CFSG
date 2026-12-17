@@ -75,13 +75,13 @@ private theorem ggKacGenericCl_three_of_ggLabelIso_twD2 {a b : LargeEvenLabel}
   rcases h with ⟨h1, -⟩ | ⟨-, h2⟩
   · dsimp only at h1
     obtain ⟨rfl, rfl, -⟩ := LargeEvenLabel.mk.injEq .. |>.mp h1
-    refine ⟨Nat.prime_three, by norm_num, ggThree_dvd_two_pow_sub_or_add n, by simp, ?_, ?_⟩
+    refine ⟨Nat.prime_three, by norm_num, ltqS1_three_dvd n, by simp, ?_, ?_⟩
     · rintro ⟨ha, -⟩; simp at ha
     · rintro ⟨ha, -⟩; simp at ha
   · dsimp only at h2
     obtain ⟨rfl, rfl, hn⟩ := LargeEvenLabel.mk.injEq .. |>.mp h2
     subst hn
-    refine ⟨Nat.prime_three, by norm_num, ggThree_dvd_two_pow_sub_or_add (2 * n'), by simp,
+    refine ⟨Nat.prime_three, by norm_num, ltqS1_three_dvd (2 * n'), by simp,
       ?_, ?_⟩
     · rintro ⟨-, hdvd, -⟩; norm_num at hdvd
     · rintro ⟨ha, -⟩; simp at ha
@@ -96,25 +96,25 @@ private theorem ggKacGenericCl_three_of_ggLabelIso {a b : LargeEvenLabel}
   · obtain ⟨h1, -⟩ := hDA
     dsimp only at h1
     obtain ⟨rfl, rfl, -⟩ := LargeEvenLabel.mk.injEq .. |>.mp h1
-    refine ⟨Nat.prime_three, by norm_num, ggThree_dvd_two_pow_sub_or_add n, by simp, ?_, ?_⟩
+    refine ⟨Nat.prime_three, by norm_num, ltqS1_three_dvd n, by simp, ?_, ?_⟩
     · rintro ⟨ha, -⟩; simp at ha
     · rintro ⟨ha, -⟩; simp at ha
   · obtain ⟨h1, -⟩ := hAD
     dsimp only at h1
     obtain ⟨rfl, rfl, -⟩ := LargeEvenLabel.mk.injEq .. |>.mp h1
-    refine ⟨Nat.prime_three, by norm_num, ggThree_dvd_two_pow_sub_or_add n, by simp, ?_, ?_⟩
+    refine ⟨Nat.prime_three, by norm_num, ltqS1_three_dvd n, by simp, ?_, ?_⟩
     · rintro ⟨-, hdvd, -⟩; norm_num at hdvd
     · rintro ⟨ha, -⟩; simp at ha
   · obtain ⟨h1, -⟩ := hD3A3
     dsimp only at h1
     obtain ⟨rfl, rfl, -⟩ := LargeEvenLabel.mk.injEq .. |>.mp h1
-    refine ⟨Nat.prime_three, by norm_num, ggThree_dvd_two_pow_sub_or_add n, by simp, ?_, ?_⟩
+    refine ⟨Nat.prime_three, by norm_num, ltqS1_three_dvd n, by simp, ?_, ?_⟩
     · rintro ⟨ha, -⟩; simp at ha
     · rintro ⟨ha, -⟩; simp at ha
   · obtain ⟨h1, -⟩ := hA3D3
     dsimp only at h1
     obtain ⟨rfl, rfl, -⟩ := LargeEvenLabel.mk.injEq .. |>.mp h1
-    refine ⟨Nat.prime_three, by norm_num, ggThree_dvd_two_pow_sub_or_add n, by simp, ?_, ?_⟩
+    refine ⟨Nat.prime_three, by norm_num, ltqS1_three_dvd n, by simp, ?_, ?_⟩
     · rintro ⟨ha, -⟩; simp at ha
     · rintro ⟨-, hdvd, -⟩; norm_num at hdvd
   · exact ggKacGenericCl_three_of_ggLabelIso_twD2 (Or.inl hD2A1)
@@ -145,23 +145,9 @@ private theorem three_not_dvd_pow_three_mul_add_one {n : ℕ} (h : 3 ∣ 2 ^ n -
   have hform : (3 * k + 1) ^ 3 + 1 = 3 * (9 * k ^ 3 + 9 * k ^ 2 + 3 * k) + 2 := by ring
   omega
 
-private theorem three_dvd_pow_three_mul_add_one_of_add_one {n : ℕ} (h : 3 ∣ 2 ^ n + 1) :
-    3 ∣ 2 ^ (3 * n) + 1 := by
-  obtain ⟨k, hk⟩ := h
-  have hk1 : 1 ≤ k := by
-    have : 0 < 2 ^ n + 1 := by positivity
-    omega
-  have hk' : 2 ^ n = 3 * (k - 1) + 2 := by omega
-  have hcube : 2 ^ (3 * n) = (3 * (k - 1) + 2) ^ 3 := by
-    rw [show 3 * n = n * 3 by omega, pow_mul, hk']
-  have hform : (3 * (k - 1) + 2) ^ 3 + 1 =
-      3 * (9 * (k - 1) ^ 3 + 18 * (k - 1) ^ 2 + 12 * (k - 1) + 3) := by ring
-  rw [hcube, hform]
-  exact dvd_mul_right 3 _
-
 private theorem three_not_dvd_pow_three_mul_sub_one {n : ℕ} (h : 3 ∣ 2 ^ n + 1) :
     ¬ 3 ∣ 2 ^ (3 * n) - 1 := by
-  have hpos := three_dvd_pow_three_mul_add_one_of_add_one h
+  have hpos := line_three_dvd_cube h
   have h1 : 1 ≤ 2 ^ (3 * n) := Nat.one_le_two_pow
   intro hd
   have h2 : 3 ∣ (2 ^ (3 * n) + 1) - (2 ^ (3 * n) - 1) := Nat.dvd_sub hpos hd
@@ -272,7 +258,7 @@ theorem ggB36JClassicalRK_holds
   · exact ggTPNRow_b36JCl_ra hloc honly hm hΛJ hΛX hJ hRA
       (rank_le_five_of_ggKacRA_of_ggTPNNum hflat.1 hrank hnum hperf hΛX hRA hhX) hhJ hhX
   · exact ggTPNRow_b36JCl_generic hK0 hS hloc hself hk honly hm hΛJ hΛX hJ
-      ⟨Nat.prime_three, by norm_num, ggThree_dvd_two_pow_sub_or_add labX.n, htag,
+      ⟨Nat.prime_three, by norm_num, ltqS1_three_dvd labX.n, htag,
         fun h => hRA (Or.inl h), fun h => hRA (Or.inr h)⟩ hhJ hhX
 
 end CFSG.StandardType

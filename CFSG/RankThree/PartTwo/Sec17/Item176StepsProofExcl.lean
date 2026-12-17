@@ -8,6 +8,9 @@ import CFSG.RankThree.PartTwo.KFacts.KS14HJTwentySeven
 import CFSG.RankThree.PartTwo.Sec4.Sporadic.Item415
 import CFSG.RankThree.PartTwo.Sec15.HypS
 import CFSG.RankThree.PartTwo.Sec13.Item134SylowBarT
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -70,10 +73,10 @@ theorem exists_lift_of_hasComm {K : Subgroup G} {c : G} (hc : orderOf c = 3) (hc
     exact (Subgroup.zpowers_le.mpr hxyR) hmem
   set W := R.comap π with hW
   have hc'W : Subgroup.zpowers c' ≤ W := Subgroup.zpowers_le.mpr hcR
-  have hc'o : orderOf c' = 3 := (Proof176.orderOf_mk_eq hcK).trans hc
+  have hc'o : orderOf c' = 3 := (orderOf_mk_eq hcK).trans hc
   have hc'3 : IsPGroup 3 (Subgroup.zpowers c') :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hc'o, pow_one])
-  obtain ⟨S, hS, hcS⟩ := Item134SylowBarProof.exists_isSylowOf_le hc'W hc'3
+  obtain ⟨S, hS, hcS⟩ := Ronan148D.exists_isSylowOf_ge hc'W hc'3
   have hc'S : c' ∈ S := hcS (Subgroup.mem_zpowers c')
   have hSR : ∀ r ∈ R, ∃ s ∈ S, π s = r := by
     obtain ⟨Q, hQ⟩ := hS
@@ -176,7 +179,7 @@ theorem false_of_dec {L T : Subgroup G} {c : G} (hc : orderOf c = 3) (hcL : c �
     rintro z (rfl | rfl)
     · exact Subgroup.mem_centralizer_singleton_iff.mpr hxc
     · exact Subgroup.mem_centralizer_singleton_iff.mpr hyc
-  obtain ⟨Q, hQ, hRQ⟩ := Item134SylowBarProof.exists_isSylowOf_le hRC hp
+  obtain ⟨Q, hQ, hRQ⟩ := Ronan148D.exists_isSylowOf_ge hRC hp
   obtain ⟨m, hmC, hQm⟩ := Item134SylowBarProof.exists_conj_of_isSylowOf hT hQ
   have hconjT : ∀ z ∈ R, m⁻¹ * z * m ∈ T := by
     intro z hz
@@ -242,18 +245,18 @@ theorem exists_sylow_dec {A : Subgroup G} {c : G} {L Y₀ : Subgroup G}
     have hc := h.toSec13Data.orderOf_eq
     have hCH : Subgroup.centralizer ({c} : Set G) ≤
         Subgroup.normalizer (Subgroup.zpowers c : Set G) :=
-      centralizer_singleton_le_normalizer_zpowers c
+      ggCentralizer_le_normalizer_zpowers c
     have hCle : Subgroup.centralizer ({c} : Set G) ≤
         Subgroup.normalizer (Subgroup.zpowers c : Set G) ⊓ Subgroup.normalizer (Y₀ : Set G) :=
       le_inf hCH (hCH.trans h.normalizer_c_le)
-    obtain ⟨P, hP, hAP⟩ := Item134SylowBarProof.exists_isSylowOf_le
+    obtain ⟨P, hP, hAP⟩ := Ronan148D.exists_isSylowOf_ge
       (h.toSec13Data.A_le_centralizer.trans hCle) h.isE27.isPGroup
     have hAP' : A = omegaOneThree P :=
       (h1511 p e he hiso Y₀ h.mem_y0Star.prop hMeets P hAP hP).2.2.2.2
     have hPC : P ≤ Subgroup.centralizer ({c} : Set G) := by
       intro x hx
       obtain ⟨n, hn⟩ := hP.isPGroup ⟨x, hx⟩
-      exact Proof175.mem_centralizer_of_mem_normalizer hc (Subgroup.mem_inf.mp (hP.le hx)).1
+      exact mem_centralizer_of_mem_normalizer hc (Subgroup.mem_inf.mp (hP.le hx)).1
         (by simpa using congrArg Subtype.val hn)
     refine ⟨P, hP.of_le hPC hCle, fun x hx hx3 => ?_⟩
     have hxA : x ∈ A := by
@@ -286,7 +289,7 @@ theorem step176Excl_of (h1514 : Item1514S17) (hMeets : Claim1715Meets) (h1511 : 
   have hZ3 : Nat.card Zt = 3 := Proof176.card_map_zpowers hc hcK
   have hwc := Proof176.weaklyClosed_quot hc (h175 hΩ) hcK
   have hZH : Zt ≤ H := Subgroup.subset_normalClosure
-  have hZ3' : Nat.card (Zt.subgroupOf H) = 3 := by rw [card_subgroupOf_eq hZH, hZ3]
+  have hZ3' : Nat.card (Zt.subgroupOf H) = 3 := by rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hZH, hZ3]
   have hwc' := weaklyClosed_subgroupOf hZH hwc
   have key : HasCommOfZ (Zt.subgroupOf H) → False := fun hh => by
     obtain ⟨x, y, hx3, hy3, hxc, hyc, hxy, hxy1, hp⟩ :=

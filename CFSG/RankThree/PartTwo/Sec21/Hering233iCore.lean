@@ -6,6 +6,8 @@ public import CFSG.RankThree.PartTwo.Sec21.Item21Early2ProofCenter
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44End
 import CFSG.RankThree.PartTwo.Sec4.Census.Item44PartOne
 import CFSG.RankThree.PartTwo.Sec4.T444.Step452
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Open.MatrixModelCore
 
 public section
 
@@ -15,16 +17,10 @@ open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 open CFSG.Assembly.RankThreeEven (projSL)
 open scoped MatrixGroups
 
-theorem isSimpleGroup_SL3_three : IsSimpleGroup SL(3, ZMod 3) := by
-  have h : IsSimpleGroup (SL(3, ZMod 3) ⧸ Subgroup.center SL(3, ZMod 3)) :=
-    Sec4.Census.isQuasisimple_SL3_three.2.1
-  exact ((QuotientGroup.quotientBot.symm.trans
-    (QuotientGroup.quotientMulEquivOfEq Sec4.Census.center_SL3_three.symm))).isSimpleGroup
-
 theorem exists_not_commute_SL3_three : ∃ a b : SL(3, ZMod 3), a * b ≠ b * a := by
   obtain ⟨a, b, hab⟩ := Sec4.Census.isQuasisimple_SL3_three.2.2
   let eq : SL(3, ZMod 3) ⧸ Subgroup.center SL(3, ZMod 3) ≃* SL(3, ZMod 3) :=
-    (QuotientGroup.quotientMulEquivOfEq Sec4.Census.center_SL3_three).trans
+    (QuotientGroup.quotientMulEquivOfEq center_SL3_three).trans
       QuotientGroup.quotientBot
   exact ⟨eq a, eq b, fun h => hab (eq.injective (by rw [map_mul, map_mul]; exact h))⟩
 
@@ -32,7 +28,7 @@ theorem isQuasisimple_of_quotient_SL3 {X : Type*} [Group X] [Group.IsPerfect X]
     {N : Subgroup X} [N.Normal] (hN : N ≤ Subgroup.center X)
     (e : X ⧸ N ≃* SL(3, ZMod 3)) : IsQuasisimple X := by
   have : IsSimpleGroup (X ⧸ N) := by
-    have := isSimpleGroup_SL3_three
+    have := Quasithin.H13.Sec1214Orders.isSimpleGroup_SL3_three
     exact e.isSimpleGroup
   obtain ⟨a, b, hab⟩ := exists_not_commute_SL3_three
   exact Item21EarlyProof.isQuasisimple_of_le_center

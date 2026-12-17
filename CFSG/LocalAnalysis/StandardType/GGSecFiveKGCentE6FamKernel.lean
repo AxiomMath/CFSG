@@ -100,13 +100,13 @@ theorem exists_famKernel_eq_singleton
         refine ⟨D.mul_mem hc hd, a * b, ?_, fun β hβ => ?_⟩
         · rw [map_mul]
           exact ha.mul (hDN hd) hb
-        · rw [CFSG.RankThree.PartOne.KE.CTTorus.rootChar_mul, hχa β hβ, hχb β hβ, one_mul]
+        · rw [ClassicalInvolution.ModelFacts.Levi.rootChar_mul, hχa β hβ, hχb β hβ, one_mul]
       inv_mem' := by
         rintro c ⟨hc, a, ha, hχa⟩
         refine ⟨D.inv_mem hc, a⁻¹, ?_, fun β hβ => ?_⟩
         · rw [map_inv]
           exact ha.inv
-        · rw [rootChar_inv_apply, hχa β hβ, inv_one] }
+        · rw [HardMathSupport.C14Torus.rootChar_inv_left, hχa β hβ, inv_one] }
   have heH : e ∈ H := ⟨heD, 1, by rw [map_one]; exact he1,
     fun β _ => CFSG.RankThree.PartOne.KE.CTTorus.rootChar_one β⟩
   have hd₁H : d₁ ∈ H := ⟨hd₁D, z, hz, fun β hβ => hβ.2 z (Set.mem_singleton z)⟩

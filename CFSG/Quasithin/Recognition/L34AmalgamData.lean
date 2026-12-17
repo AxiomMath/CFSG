@@ -8,7 +8,7 @@ public import CFSG.Certificates.CosetTablePresented
 public meta import CFSG.LocalAnalysis.ComponentClassification.WittDesignM22Count
 public meta import CFSG.Quasithin.Recognition.M22UniqueData
 public import CFSG.Quasithin.Recognition.L34AmalgamDataInputs
-public import Certificates.Certificate7036
+import Certificates.Kernel.L34Pk.A7036
 
 public section
 
@@ -20,21 +20,21 @@ theorem gen_B_facts :
     ∀ j : Fin 5, j.val < 3 → (gen j : Equiv.Perm (Fin 22)) 0 = 0 ∧
     (gen j : Equiv.Perm (Fin 22)) 1 = 1 ∧
     ∀ p ∈ m22HexadL, (gen j : Equiv.Perm (Fin 22)) p ∈ m22HexadL :=
-  Certificates.certificate7036.1
+  CertificateChecks.KernelL34.facts7036.1
 
 theorem gen_t_facts :
     (bT1 : Equiv.Perm (Fin 22)) 0 = 0 ∧ (bT1 : Equiv.Perm (Fin 22)) 1 = 1 ∧
     ¬ (∀ p ∈ m22HexadL, (bT1 : Equiv.Perm (Fin 22)) p ∈ m22HexadL) ∧ bT1 * bT1 = 1 ∧
     (bT2 : Equiv.Perm (Fin 22)) 0 = 0 ∧ (bT2 : Equiv.Perm (Fin 22)) 1 ≠ 1 ∧
     (∀ p ∈ m22HexadL, (bT2 : Equiv.Perm (Fin 22)) p ∈ m22HexadL) ∧ bT2 * bT2 = 1 :=
-  Certificates.certificate7036.2.1
+  CertificateChecks.KernelL34.facts7036.2.1
 
 theorem evalW_amalRels : ∀ w ∈ amalRels, evalW gen w = 1 :=
-  Certificates.certificate7036.2.2.1
+  CertificateChecks.KernelL34.facts7036.2.2.1
 
 theorem evalW_extra_good :
     ∀ i : Fin 12, IsGood i → evalW gen (extra i 3) = 1 :=
-  Certificates.certificate7036.2.2.2
+  CertificateChecks.KernelL34.facts7036.2.2.2
 
 theorem bT1_mem_two : bT1 ∈ m22TwoStab := by
   have h0 : (bT1 : Equiv.Perm (Fin 22)) 0 = 0 := gen_t_facts.1

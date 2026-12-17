@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.W15Defs
 public import CFSG.LocalAnalysis.WeakClosure81.SixFiveK
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -17,14 +18,6 @@ variable {G : Type} [Group G] [Finite G]
 namespace FourteenFive
 
 variable {n : ℕ} {M V₀ V : Subgroup G} {g : G}
-
-omit [Finite G] in
-private theorem isMulCommutative_of_le {H K : Subgroup G} (hHK : H ≤ K)
-    [IsMulCommutative K] : IsMulCommutative H :=
-  IsMulCommutative.of_comm fun a b =>
-    Subtype.ext (by
-      simpa only [Subgroup.coe_mul] using
-        setLike_mul_comm (s := K) (hHK a.2) (hHK b.2))
 
 omit [Finite G] in
 private theorem relIndex_eq_card_of_sup_inf {U V₀ N : Subgroup G} [IsMulCommutative U]
@@ -58,19 +51,6 @@ private theorem relIndex_eq_card_of_sup_inf {U V₀ N : Subgroup G} [IsMulCommut
     _ = (⊥ : Subgroup U).relIndex (V₀.subgroupOf U) := by rw [hinf']
     _ = Nat.card (V₀.subgroupOf U) := Subgroup.relIndex_bot_left (V₀.subgroupOf U)
     _ = Nat.card V₀ := Nat.card_congr (Subgroup.subgroupOfEquivOfLe hV₀U).toEquiv
-
-omit [Finite G] in
-private theorem exists_mul_of_mem_sup_of_isMulCommutative {H K L : Subgroup G}
-    [IsMulCommutative L] (hH : H ≤ L) (hK : K ≤ L) {x : G} (hx : x ∈ H ⊔ K) :
-    ∃ y ∈ H, ∃ z ∈ K, y * z = x := by
-  have hxL : x ∈ L := (sup_le hH hK) hx
-  have hx' : (⟨x, hxL⟩ : ↥L) ∈ H.subgroupOf L ⊔ K.subgroupOf L := by
-    rw [← Subgroup.subgroupOf_sup hH hK]
-    exact Subgroup.mem_subgroupOf.2 hx
-  rw [Subgroup.mem_sup_of_normal_right] at hx'
-  obtain ⟨y, hy, z, hz, hyz⟩ := hx'
-  exact ⟨(y : G), Subgroup.mem_subgroupOf.1 hy, (z : G), Subgroup.mem_subgroupOf.1 hz,
-    by simpa using congrArg Subtype.val hyz⟩
 
 private def commSet (M V₀ V : Subgroup G) : Set G :=
   {w : G | ∃ x ∈ M ⊓ centralizer (V₀ : Set G), ∃ v ∈ V, w = x * v * x⁻¹ * v⁻¹}
@@ -121,7 +101,7 @@ theorem exists_mem_centralizer_conj_ne (h15 : Hyp15 M V₀ V) (h : Hyp65 n M V�
   have hV₀_not_le_U : ¬ V₀ ≤ UOf M V g := by
     intro hle
     exact hV₀K (hle.trans (show UOf M V g ≤ KOf M V g from le_sup_left))
-  rw [IsConcreteLE.not_le_iff_exists] at hV₀_not_le_U
+  rw [not_le_iff_exists_mem_notMem] at hV₀_not_le_U
   obtain ⟨v₀, hv₀V₀, hv₀U⟩ := hV₀_not_le_U
   have hv₀V : v₀ ∈ V := h.le hv₀V₀
   have hV_le_sup : V ≤ UOf M V g ⊔ V₀ := by
@@ -172,7 +152,7 @@ theorem exists_mem_centralizer_conj_ne (h15 : Hyp15 M V₀ V) (h : Hyp65 n M V�
     intro hle
     apply h15.hyp14b
     intro x hx
-    rw [FourteenTwo.mem_cTilde_iff_comm]
+    rw [UniquenessCase.PartTwo.c23ne_mem_cTilde_iff]
     refine ⟨hx.1, Subgroup.centralizer_le_normalizer (V₀ : Set G) hx.2, ?_⟩
     intro v hv
     have hgen : x * v * x⁻¹ * v⁻¹ ∈ commGen M V₀ V :=
@@ -241,9 +221,9 @@ theorem card_Y_eq_card_Z0 (h : Hyp65 n M V₀ V g) (hV₀K : ¬ V₀ ≤ KOf M V
   have hVcomm : IsMulCommutative V := h.elemAbelian.1
   have hVgcomm : IsMulCommutative (conjSubgroup V g) := h.swap.elemAbelian.1
   have hUcomm : IsMulCommutative (UOf M V g) :=
-    isMulCommutative_of_le (show UOf M V g ≤ V from inf_le_left)
+    Vol2.Ch10.SecA.isMulCommutative_of_le (show UOf M V g ≤ V from inf_le_left)
   have hBcomm : IsMulCommutative (BOf M V g) :=
-    isMulCommutative_of_le (show BOf M V g ≤ conjSubgroup V g from inf_le_left)
+    Vol2.Ch10.SecA.isMulCommutative_of_le (show BOf M V g ≤ conjSubgroup V g from inf_le_left)
   have hU_eq : UOf M V g = Z0Of M V₀ g ⊔ NOf M V g := h.U_eq_Z0_sup_N hV₀K
   have hZinf : Z0Of M V₀ g ⊓ NOf M V g = ⊥ := by
     rw [Subgroup.eq_bot_iff_forall]
@@ -262,7 +242,7 @@ theorem card_Y_eq_card_Z0 (h : Hyp65 n M V₀ V g) (hV₀K : ¬ V₀ ≤ KOf M V
       rw [h.conjV_eq_conjV₀_sup_N hV₀K] at hbVg
       obtain ⟨y, hy, e, he, hye⟩ :=
         exists_mul_of_mem_sup_of_isMulCommutative
-          (show conjSubgroup V₀ g ≤ conjSubgroup V g from conjSubgroup_mono h.le g)
+          (show conjSubgroup V₀ g ≤ conjSubgroup V g from nineThree_conj_mono h.le g)
           ((show NOf M V g ≤ BOf M V g from inf_le_right).trans
             (show BOf M V g ≤ conjSubgroup V g from inf_le_left)) hbVg
       have heM : e ∈ M :=
@@ -296,7 +276,7 @@ theorem exists_transvection_Y (h : Hyp65 n M V₀ V g) (hV₀K : ¬ V₀ ≤ KOf
   have hV₀_not_le_U : ¬ V₀ ≤ UOf M V g := by
     intro hle
     exact hV₀K (hle.trans (show UOf M V g ≤ KOf M V g from le_sup_left))
-  rw [IsConcreteLE.not_le_iff_exists] at hV₀_not_le_U
+  rw [not_le_iff_exists_mem_notMem] at hV₀_not_le_U
   obtain ⟨v₁, hv₁V₀, hv₁U⟩ := hV₀_not_le_U
   have hv₁V : v₁ ∈ V := h.le hv₁V₀
   have hcomm_mem : ∀ c ∈ YOf M V₀ g, c * v₁ * c⁻¹ * v₁⁻¹ ∈ Z0Of M V₀ g := by

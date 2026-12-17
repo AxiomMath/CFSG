@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.Torality.FamilyBruhat
 public import CFSG.LieType.Chevalley.KernelComponentRoots
 public import CFSG.LocalAnalysis.StandardType.GGKGForkExcRootsA
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -22,19 +23,12 @@ private lemma ggKGEd_zetaUnit_zpow_eq_one_iff {k : Type} [Field k] {p : ℕ} {ζ
   change (ζ ^ n : k) = 1 ↔ (p : ℤ) ∣ n
   exact hζ.zpow_eq_one_iff_dvd n
 
-private lemma ggKGEd_prod_zpow_sum {G : Type*} [CommGroup G] {ι : Type*} (s : Finset ι)
-    (x : G) (g : ι → ℤ) : (∏ i ∈ s, x ^ g i) = x ^ (∑ i ∈ s, g i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert a s ha ih => rw [Finset.sum_insert ha, Finset.prod_insert ha, ih, zpow_add]
-
 private lemma ggKGEd_rootChar_zetaUnit {τ : Tag} {k : Type} [Field k]
     (ζu : kˣ) (e v : Fin τ.rank → ℤ) :
     rootChar (fun i => ζu ^ e i) v = ζu ^ (∑ i, e i * v i) := by
   rw [rootChar]
   simp_rw [← zpow_mul]
-  exact ggKGEd_prod_zpow_sum Finset.univ ζu (fun i => e i * v i)
+  exact prod_zpow_eq_zpow_finsetSum Finset.univ ζu (fun i => e i * v i)
 
 private lemma ggKGEd_zetaVec_rootChar_eq_one_iff {τ : Tag} {k : Type} [Field k] {p : ℕ}
     {ζ : k} (hζ : IsPrimitiveRoot ζ p) (hp : p.Prime) (e v : Fin τ.rank → ℤ) :
@@ -48,20 +42,11 @@ private lemma ggKGEd_zetaVec_pow_eq_one {τ : Tag} {k : Type} [Field k] {p : ℕ
   rw [← zpow_natCast, ← zpow_mul, ggKGEd_zetaUnit_zpow_eq_one_iff]
   exact ⟨e i, by ring⟩
 
-private lemma ggKGEd_sum_single_mul {τ : Tag} (j : Fin τ.rank) (v : Fin τ.rank → ℤ) :
-    (∑ k, (Pi.single j 1 : Fin τ.rank → ℤ) k * v k) = v j := by
-  rw [Finset.sum_eq_single j]
-  · simp
-  · intro k _ hk
-    simp [hk]
-  · intro hj
-    exact absurd (Finset.mem_univ j) hj
-
 private lemma ggKGEd_sum_add_single_mul {τ : Tag} (i i' : Fin τ.rank) (v : Fin τ.rank → ℤ) :
     (∑ k, (((Pi.single i 1 : Fin τ.rank → ℤ) + (Pi.single i' 1 : Fin τ.rank → ℤ))) k * v k) =
       v i + v i' := by
   simp only [Pi.add_apply, add_mul]
-  rw [Finset.sum_add_distrib, ggKGEd_sum_single_mul, ggKGEd_sum_single_mul]
+  rw [Finset.sum_add_distrib, ggKGEb_sum_single_mul, ggKGEb_sum_single_mul]
 
 private lemma ggKGEd_dvd_of_kernel {k : Type} [Field k] {p : ℕ} (hp : p.Prime)
     {ζ : k} (hζ : IsPrimitiveRoot ζ p) {ι : Type}
@@ -126,22 +111,18 @@ private lemma ggKGEd_dvd_of_stab {k : Type} [Field k] {p : ℕ} (hp : p.Prime)
   rw [heqsum]
   exact hdvd
 
-private lemma ggKGEd_e6_check : e6Certificate.check = true := by decide
-
-private lemma ggKGEd_e6_checkSigns : e6Certificate.checkSigns = true := by decide
-
 private lemma ggKGEd_e6_root_nonneg_or_nonpos {β : Fin (Tag.rank .E6) → ℤ}
     (hβ : IsRoot .E6 β) : (∀ j, 0 ≤ β j) ∨ ∀ j, β j ≤ 0 := by
-  obtain ⟨k, hk, rfl⟩ := RootCertificate.exists_root_eq ggKGEd_e6_check hβ
-  have h := ggKGEd_e6_checkSigns
+  obtain ⟨k, hk, rfl⟩ := RootCertificate.exists_root_eq CertificateChecks.Batch113.e6Certificate_check hβ
+  have h := CertificateChecks.Batch113.e6Certificate_checkSigns
   simp only [RootCertificate.checkSigns, List.all_eq_true, List.mem_range, Bool.and_eq_true,
     Bool.or_eq_true, List.mem_finRange, true_implies, decide_eq_true_eq] at h
   exact (h k hk).1
 
 private lemma ggKGEd_e6_root_ne_zero {β : Fin (Tag.rank .E6) → ℤ} (hβ : IsRoot .E6 β) :
     β ≠ 0 := by
-  obtain ⟨k, hk, rfl⟩ := RootCertificate.exists_root_eq ggKGEd_e6_check hβ
-  have h := ggKGEd_e6_checkSigns
+  obtain ⟨k, hk, rfl⟩ := RootCertificate.exists_root_eq CertificateChecks.Batch113.e6Certificate_check hβ
+  have h := CertificateChecks.Batch113.e6Certificate_checkSigns
   simp only [RootCertificate.checkSigns, List.all_eq_true, List.mem_range, Bool.and_eq_true,
     List.any_eq_true, List.mem_finRange, true_and, decide_eq_true_eq] at h
   obtain ⟨j, hj⟩ := (h k hk).2
@@ -188,7 +169,7 @@ private lemma ggKGEd_e6_pi_abs_le_root {β : Fin (Tag.rank .E6) → ℤ} (hβ : 
     |ggKGEd_pi β ⟨1, by decide⟩| ≤ 4 ∧
     |ggKGEd_pi β ⟨2, by decide⟩| ≤ 4 ∧
     |ggKGEd_pi β ⟨3, by decide⟩| ≤ 4 := by
-  obtain ⟨k, hk, rfl⟩ := RootCertificate.exists_root_eq ggKGEd_e6_check hβ
+  obtain ⟨k, hk, rfl⟩ := RootCertificate.exists_root_eq CertificateChecks.Batch113.e6Certificate_check hβ
   exact ggKGEd_e6_pi_abs_le k hk
 
 private lemma ggKGEd_e6_pi_sub_abs_le (k : ℕ) (hk : k < e6Certificate.roots.length)
@@ -218,7 +199,7 @@ private lemma ggKGEd_e6_pi_sub_abs_le (k : ℕ) (hk : k < e6Certificate.roots.le
 private lemma ggKGEd_e6_pi_sub_abs_le_root {β : Fin (Tag.rank .E6) → ℤ} (hβ : IsRoot .E6 β)
     (i : Fin (Tag.rank .E6)) (t : Fin 4) :
     |ggKGEd_pi (β - Pi.single i 1) t| ≤ 5 := by
-  obtain ⟨k, hk, rfl⟩ := RootCertificate.exists_root_eq ggKGEd_e6_check hβ
+  obtain ⟨k, hk, rfl⟩ := RootCertificate.exists_root_eq CertificateChecks.Batch113.e6Certificate_check hβ
   exact ggKGEd_e6_pi_sub_abs_le k hk i t
 
 private lemma ggKGEd_e6_mod5_pos (k : ℕ) (hk : k < e6Certificate.roots.length)
@@ -269,7 +250,7 @@ private lemma ggKGEd_e6_mod5_pos_root {β : Fin (Tag.rank .E6) → ℤ} (hβ : I
     (i : Fin (Tag.rank .E6))
     (hd : ∀ t : Fin 4, (5 : ℤ) ∣ ggKGEd_pi (β - Pi.single i 1) t) :
     ∀ j, 0 ≤ β j := by
-  obtain ⟨k, hk, rfl⟩ := RootCertificate.exists_root_eq ggKGEd_e6_check hβ
+  obtain ⟨k, hk, rfl⟩ := RootCertificate.exists_root_eq CertificateChecks.Batch113.e6Certificate_check hβ
   exact ggKGEd_e6_mod5_pos k hk i hd
 
 private lemma ggKGEd_eq_zero_of_dvd_of_abs_lt {p : ℕ} {x : ℤ}
@@ -335,7 +316,7 @@ theorem ggKGExc_familyKernel_phi {k : Type} [Field k] {p : ℕ} (hp : p.Prime) (
   have hd1 : (p : ℤ) ∣ β ⟨1, by decide⟩ := by
     have := ggKGEd_dvd_of_kernel hp hζ a hall hβker
       (Pi.single (⟨1, by decide⟩ : Fin (Tag.rank .E6)) 1) (by decide) (by decide)
-    rwa [ggKGEd_sum_single_mul] at this
+    rwa [ggKGEb_sum_single_mul] at this
   have hd2 : (p : ℤ) ∣ β ⟨2, by decide⟩ + β ⟨4, by decide⟩ := by
     have := ggKGEd_dvd_of_kernel hp hζ a hall hβker
       ((Pi.single (⟨2, by decide⟩ : Fin (Tag.rank .E6)) 1 : Fin (Tag.rank .E6) → ℤ) +
@@ -345,7 +326,7 @@ theorem ggKGExc_familyKernel_phi {k : Type} [Field k] {p : ℕ} (hp : p.Prime) (
   have hd3 : (p : ℤ) ∣ β ⟨3, by decide⟩ := by
     have := ggKGEd_dvd_of_kernel hp hζ a hall hβker
       (Pi.single (⟨3, by decide⟩ : Fin (Tag.rank .E6)) 1) (by decide) (by decide)
-    rwa [ggKGEd_sum_single_mul] at this
+    rwa [ggKGEb_sum_single_mul] at this
   obtain ⟨hb0, hb1, hb2, hb3⟩ := ggKGEd_e6_pi_abs_le_root hβroot
   rw [ggKGEd_pi_apply_zero] at hb0
   rw [ggKGEd_pi_apply_one] at hb1
@@ -424,7 +405,7 @@ theorem ggKGExc_familyStabilizer_phi {k : Type} [Field k] {p : ℕ} (hp : p.Prim
         rw [ggKGEd_pi_apply_zero]
         simpa [β, Pi.sub_apply] using h0
       have H1 : (p : ℤ) ∣ ggKGEd_pi (β - Pi.single i 1) ⟨1, by decide⟩ := by
-        rw [ggKGEd_sum_single_mul] at h1
+        rw [ggKGEb_sum_single_mul] at h1
         rw [ggKGEd_pi_apply_one]
         simpa [β, Pi.sub_apply] using h1
       have H2 : (p : ℤ) ∣ ggKGEd_pi (β - Pi.single i 1) ⟨2, by decide⟩ := by
@@ -432,7 +413,7 @@ theorem ggKGExc_familyStabilizer_phi {k : Type} [Field k] {p : ℕ} (hp : p.Prim
         rw [ggKGEd_pi_apply_two]
         simpa [β, Pi.sub_apply] using h2
       have H3 : (p : ℤ) ∣ ggKGEd_pi (β - Pi.single i 1) ⟨3, by decide⟩ := by
-        rw [ggKGEd_sum_single_mul] at h3
+        rw [ggKGEb_sum_single_mul] at h3
         rw [ggKGEd_pi_apply_three]
         simpa [β, Pi.sub_apply] using h3
       intro t

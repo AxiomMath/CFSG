@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3BDeltaUQ8
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -109,7 +111,7 @@ theorem localDeltaIn_eq_bot_of_q8_of_mem (h : UnitaryFieldData 2 3 K) {σ : K �
     intro z hz
     obtain ⟨g, rfl⟩ := hz
     refine Subgroup.mem_map.2 ⟨c * MulAut.conj g * c⁻¹, hH ⟨c g, ?_⟩, ?_⟩
-    · exact (mul_conj_mul_inv_apply c g).symm
+    · exact (Fischer.mul_conj_mul_inv c g).symm
     · rw [MulEquiv.toMonoidHom_eq_coe, MonoidHom.coe_ofClass, hφ]
       group
   rw [eq_bot_iff]

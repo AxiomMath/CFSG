@@ -53,23 +53,6 @@ theorem card_le_pow_statedProj_statedSU_of_dvd_sub_one {n r p : ℕ} {F : Type} 
     _ = Nat.card S' := hS'card.symm
     _ ≤ p ^ r := hbound
 
-private theorem conj_injective_of_center_eq_bot {G : Type*} [Group G]
-    (h : Subgroup.center G = ⊥) : Function.Injective (MulAut.conj : G →* MulAut G) := by
-  intro x y hxy
-  have hz : x * y⁻¹ ∈ Subgroup.center G := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have h1 : MulAut.conj (x * y⁻¹) = 1 := by
-      rw [map_mul, map_inv, hxy, mul_inv_cancel]
-    have h2 : MulAut.conj (x * y⁻¹) g = g := by rw [h1]; rfl
-    rw [MulAut.conj_apply] at h2
-    have h3 : (x * y⁻¹) * g = g * (x * y⁻¹) := by
-      calc (x * y⁻¹) * g = (x * y⁻¹) * g * (x * y⁻¹)⁻¹ * (x * y⁻¹) := by group
-        _ = g * (x * y⁻¹) := by rw [h2]
-    exact h3.symm
-  rw [h, Subgroup.mem_bot] at hz
-  exact mul_inv_eq_one.mp hz
-
 theorem card_le_sq_of_subset_matConj_GU_four {K : Type} [Field K] [Finite K] {n p : ℕ}
     (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2) (hp : p.Prime) (hp2 : p ≠ 2)
     (hpq : p ∣ 2 ^ n - 1)
@@ -91,7 +74,7 @@ theorem card_le_sq_of_subset_matConj_GU_four {K : Type} [Field K] [Finite K] {n 
   have hinj : Function.Injective (MulAut.conj :
       LargeEvenProj (LargeEvenSUGroup (Fin 4) K (2 ^ n)) →*
         MulAut (LargeEvenProj (LargeEvenSUGroup (Fin 4) K (2 ^ n)))) :=
-    conj_injective_of_center_eq_bot hcenter
+    LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot hcenter
   let Esub : Subgroup (LargeEvenProj (LargeEvenSUGroup (Fin 4) K (2 ^ n))) :=
     E.comap (MulAut.conj :
       LargeEvenProj (LargeEvenSUGroup (Fin 4) K (2 ^ n)) →*

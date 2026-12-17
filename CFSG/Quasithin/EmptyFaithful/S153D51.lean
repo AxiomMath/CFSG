@@ -117,27 +117,6 @@ section Finite
 
 variable [Finite G]
 
-theorem isSylowTwoOf_inf_of_isSubnormal {T H L : Subgroup G} (h : IsSubnormal L H) :
-    IsSylowTwoOf T H → IsSylowTwoOf (T ⊓ L) L := by
-  induction h with
-  | refl K =>
-    intro hT
-    rwa [inf_eq_left.mpr hT.1]
-  | @step L M K hLM hN _ ih =>
-    intro hT
-    have h1 := ih hT
-    have hnorm : M ≤ Subgroup.normalizer (L : Set G) :=
-      (Subgroup.normal_subgroupOf_iff_le_normalizer hLM).mp hN
-    have h2 := B6.isSylowTwoOf_inf_normal h1 hLM hnorm
-    rwa [inf_assoc, inf_eq_right.mpr hLM] at h2
-
-theorem le_of_normal_sylow {X Q D : Subgroup G} (hQ : IsSylowTwoOf Q X)
-    (hQn : X ≤ Subgroup.normalizer (Q : Set G)) (hD : IsPGroup 2 D) (hDX : D ≤ X) : D ≤ Q := by
-  obtain ⟨Q', hQ', hDQ'⟩ := B6.exists_isSylowTwoOf_ge hD hDX
-  obtain ⟨g, hg, hgQ⟩ := B6.isSylowTwoOf_exists_conj hQ hQ'
-  rw [hgQ, B6.conjSub_eq_self (hQn hg)] at hDQ'
-  exact hDQ'
-
 end Finite
 
 end Generic
@@ -159,17 +138,17 @@ theorem input15320M_of_kernel (h37 : A37ForSQTK) (h38 : A38ForSQTK)
     have hLI : L ∈ cComp I := mem_cComp_of_mem_cComp_thompsonJ hLc
     have hLle : L ≤ I := le_of_mem_cComp hLI
     have hSL : IsSylowTwoOf (Sgp153 T V₁ ⊓ L) L :=
-      isSylowTwoOf_inf_of_isSubnormal (subnormal_of_mem_cComp hLI) hF.sylow
+      L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp hLI) hF.sylow
     have c15316 : Ctx15316 T Mc M V₁ V₂ Yp I L t := c.toCtx15316
     obtain ⟨-, hAP⟩ := kA G T Mc M V₁ V₂ Yp I L t c15316 hlie
     have hBsolv := kB G T Mc M V₁ V₂ Yp I L t c15316 hlie
     obtain ⟨P₁, P₂, hP₁, hP₂, hne, hB₁, hB₂, huniq⟩ := kC G T Mc M V₁ V₂ Yp I L t c15316 hlie
     have hYL : Yp ≤ Subgroup.normalizer (L : Set G) := Yp_le_normalizer h37 h38 hh hI hLI
-    have hSLsolv : Group.IsSolvable ↥(Sgp153 T V₁ ⊓ L) := F1.isSolvable_of_isPGroup_two hSL.2.1
+    have hSLsolv : Group.IsSolvable ↥(Sgp153 T V₁ ⊓ L) := H13.S126T2.isSolvable_of_isPGroup hSL.2.1
     have hSLn : Sgp153 T V₁ ⊓ L ≤ Subgroup.normalizer (Yp : Set G) :=
       inf_le_left.trans (Sgp153_le_normalizer_Yp hh)
     have hXsolv : Group.IsSolvable ↥(Yp ⊔ (Sgp153 T V₁ ⊓ L)) :=
-      F1.isSolvable_sup_of_le_normalizer (isSolvable_Yp hF) hSLsolv hSLn
+      AGLEmbeddingD2.Tits.GN516.Indep.isSolvable_sup_of_le_normalizer (isSolvable_Yp hF) hSLsolv hSLn
     have hXle : Yp ⊔ (Sgp153 T V₁ ⊓ L) ≤ L ⊔ Yp :=
       sup_le le_sup_right (inf_le_right.trans le_sup_left)
     have hQ : IsSylowTwoOf (pCoreOf 2 (Yp ⊔ (Sgp153 T V₁ ⊓ L))) (Yp ⊔ (Sgp153 T V₁ ⊓ L)) :=
@@ -192,7 +171,7 @@ theorem input15320M_of_kernel (h37 : A37ForSQTK) (h38 : A38ForSQTK)
         have h2 : y * x * y⁻¹ ∈ L := (Subgroup.mem_normalizer_iff.mp (hYL hy) x).mp hx.2
         exact hQL ⟨h1, h2⟩
       intro y hy
-      refine B6.mem_normalizer_of_forall_mem (key1 y hy) (fun x hx => ?_)
+      refine r5e_mem_normalizer_of_conj (key1 y hy) (fun x hx => ?_)
       have := key1 y⁻¹ (inv_mem hy) x hx
       rwa [inv_inv] at this
     have hyB : ∀ y ∈ Yp, B6.conjSub y

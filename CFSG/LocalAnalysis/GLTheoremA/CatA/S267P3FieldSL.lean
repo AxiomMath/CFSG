@@ -7,6 +7,7 @@ public import CFSG.RankThree.PartTwo.Census.Classical.EvenBlocks
 import CFSG.RankThree.PartTwo.KFacts.AutKindsUnique
 import CFSG.LocalAnalysis.GLTheoremA.PartI.KD26h.Glue
 import CFSG.RankThree.SteinbergR3ECALinearSplitBlocks
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -262,21 +263,6 @@ theorem congr_ψD_eq_fieldAut (eι : Kap μ ≃ Fin n) :
 
 end Iso
 
-theorem conj_proj_eq_conjAut {K : Type} [Field K] {n : ℕ} (g : SpecialLinearGroup (Fin n) K) :
-    MulAut.conj (proj n K g) = conjAut n K (Matrix.SpecialLinearGroup.toGL g) := by
-  ext p
-  obtain ⟨h, rfl⟩ := proj_surjective n K p
-  rw [MulAut.conj_apply, conjAut_proj, ← map_mul, ← map_inv, ← map_mul]
-  congr 1
-  apply Subtype.ext
-  rw [coe_slConjugation, ← map_inv]
-  rfl
-
-theorem congr_conj {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) (y : X) :
-    MulAut.congr e (MulAut.conj y) = MulAut.conj (e y) := by
-  ext z
-  simp [MulAut.congr_apply, MulAut.conj_apply]
-
 theorem modelB_projectiveSL {n : ℕ} (hn : n = 4 ∨ n = 5) {K : Type} [Field K] [Finite K]
     (hK2 : ringChar K ≠ 2) (hK3 : ringChar K ≠ 3) {σ : K ≃+* K} (hσ : orderOf σ = 3) :
     ModelB (projectiveSL n K) (fieldAut n K σ) := by
@@ -304,15 +290,15 @@ theorem modelB_projectiveSL {n : ℕ} (hn : n = 4 ∨ n = 5) {K : Type} [Field K
       Nat.card_le_card_of_injective _ Subtype.val_injective
     omega
   have hl : CFSG.Open.IsQuasisimple ↥D.Gl :=
-    CFSG.ComponentClassification.Components.quasisimple_of_equiv Subgroup.topEquiv
+    Open.IsQuasisimple.of_mulEquiv Subgroup.topEquiv
       (isQuasisimple_SL (by simp [Lam]) hK4)
   have hZ3 : ∀ z ∈ D.Zt, z ^ 3 = 1 → z = 1 := D.hZ3_of_card (by rw [hcard]; omega)
   have hout : D.ψD ∉ (MulAut.conj : D.XD →* MulAut D.XD).range := by
     rintro ⟨y, hy⟩
     obtain ⟨g, hg⟩ := proj_surjective n K (slXEquiv σ hσ3 x hx eι y)
     have h1 : fieldAut n K σ = conjAut n K (Matrix.SpecialLinearGroup.toGL g) := by
-      rw [← congr_ψD_eq_fieldAut (hσ3 := hσ3) (x := x) (hx := hx) eι, ← hy, congr_conj, ← hg,
-        conj_proj_eq_conjAut]
+      rw [← congr_ψD_eq_fieldAut (hσ3 := hσ3) (x := x) (hx := hx) eι, ← hy, congr_conj_eq, ← hg,
+        GH74.GLS.Stage2.Signalizer.Ivk8.OrdPL.conj_proj_eq_conjAut]
     have h2 : fieldAut n K σ ∈ linearAutGroup n K := h1 ▸ conjAut_mem_linearAutGroup _
     exact hσ1 ((CFSG.RankThree.PartTwo.KFacts.fieldAut_mem_linearAutGroup_iff (by omega)).1 h2)
   have hM := D.modelB h3 h2 hl hZ3 (D.layer_of_Gl_eq_top rfl hK5) hout

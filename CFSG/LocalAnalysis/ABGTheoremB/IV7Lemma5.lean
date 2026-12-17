@@ -6,6 +6,11 @@ import CFSG.LocalAnalysis.ABGTheoremB.IV1
 import CFSG.LocalAnalysis.SectionRank.Ccomm.OddCritical
 import CFSG.LocalAnalysis.SignalizerFunctor.HallContainment
 import CFSG.FeitThompson.OddOrderTheorem
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -19,14 +24,6 @@ universe u
 section General
 
 variable {G : Type*} [Group G]
-
-private theorem mem_normalizer_of_conj_mem [Finite G] {L : Subgroup G} {g : G}
-    (h : ∀ x ∈ L, g * x * g⁻¹ ∈ L) : g ∈ normalizer (L : Set G) := by
-  rw [mem_normalizer_iff_map_conj_eq]
-  apply Subgroup.eq_of_le_of_card_ge
-  · rintro _ ⟨x, hx, rfl⟩
-    exact h x hx
-  · rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
 
 private theorem conj_eq_of_mem_of_coprime [Finite G] {p : ℕ} [Fact p.Prime] {H₀ : Subgroup G}
     (hH₀ : IsPGroup p H₀) {k h : G} (hk : (orderOf k).Coprime p)
@@ -136,7 +133,7 @@ private theorem le_normalizer_centSub [Finite G] {X A B H₀ : Subgroup G}
     (hXB : X ≤ normalizer (B : Set G)) (hXH₀ : X ≤ normalizer (H₀ : Set G)) :
     X ≤ normalizer (centSub A B H₀ hA : Set G) := by
   intro y hy
-  apply mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall
   rintro a ⟨haA, ha⟩
   refine ⟨(mem_normalizer_iff.mp (hXA hy) a).mp haA, fun b hb => ?_⟩
   have hb' : y⁻¹ * b * y ∈ B := by
@@ -184,13 +181,6 @@ private theorem quotConj_iterate_mk (H H₀ : Subgroup G) [(H₀.subgroupOf H).N
 end Sections
 
 section Abstract
-
-private theorem eq_one_of_mul_self_eq_one {V : Type*} [Group V] [Finite V]
-    (hodd : Odd (Nat.card V)) {v : V} (hv : v * v = 1) : v = 1 := by
-  have h2 : orderOf v ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two, hv])
-  have hcop : (orderOf v).Coprime 2 :=
-    Nat.coprime_two_right.mpr (hodd.of_dvd_nat (orderOf_dvd_natCard v))
-  exact orderOf_eq_one_iff.mp (Nat.Coprime.eq_one_of_dvd hcop h2)
 
 private theorem exists_fixed_ne_one_of_iterate {V : Type*} [Group V] [Finite V] {p : ℕ}
     [hp : Fact p.Prime] (hV : IsPGroup p V) (U : V →* V) {k : ℕ} (hU : ∀ v, U^[p ^ k] v = v)
@@ -248,7 +238,7 @@ private theorem exists_fixed_not_fixed {V : Type*} [CommGroup V] [Finite V] {p :
   have hcard : ∀ S S' : Subgroup V,
       Nat.card (S ⊔ S' : Subgroup V) * Nat.card (S ⊓ S' : Subgroup V) =
         Nat.card S * Nat.card S' := fun S S' =>
-    card_sup_mul_card_inf_of_le_normalizer (by rw [hnorm]; exact le_top)
+    GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (by rw [hnorm]; exact le_top)
   let Ct : Subgroup V := MonoidHom.eqLocus T (MonoidHom.id V)
   let It : Subgroup V := MonoidHom.eqLocus T invMonoidHom
   let Cu : Subgroup V := MonoidHom.eqLocus U (MonoidHom.id V)
@@ -280,7 +270,7 @@ private theorem exists_fixed_not_fixed {V : Type*} [CommGroup V] [Finite V] {p :
     rw [hCt] at hv1
     rw [hIt, hv1] at hv2
     rw [mem_bot]
-    apply eq_one_of_mul_self_eq_one hodd
+    apply eq_one_of_mul_self_of_odd_card_group hodd
     nth_rewrite 1 [hv2]
     exact inv_mul_cancel v
   have hItN : It ⊓ It.map N = ⊥ := by
@@ -474,7 +464,7 @@ private theorem exists_fixed_not_fixed_mod [Finite G] {p : ℕ} [Fact p.Prime]
     exact hfb x x.2 hv
   have hVp : IsPGroup p V := hHp.to_quotient _
   have hVodd : Odd (Nat.card V) := hHodd.of_dvd_nat (Subgroup.index_dvd_card _)
-  obtain ⟨x₀, hx₀H, hx₀⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨x₀, hx₀H, hx₀⟩ := exists_mem_notMem_of_lt hlt
   have : Nontrivial V := by
     refine nontrivial_of_ne ((⟨x₀, hx₀H⟩ : ↥H) : V) 1 fun h => hx₀ ?_
     rw [QuotientGroup.eq_one_iff, mem_subgroupOf] at h
@@ -858,7 +848,7 @@ private theorem X_le [Finite G] (c : FrobConfig p r t u X Y K) : X ≤ K ⊔ zpo
   obtain ⟨j, hj⟩ := c.exists_zpow_mem hx
   have : x = (t * u) ^ j * (((t * u) ^ j)⁻¹ * x) := by group
   rw [this, sup_comm]
-  exact mul_mem (mem_sup_left (zpow_mem (mem_zpowers _) j)) (mem_sup_right hj)
+  exact mul_mem (Subgroup.mem_sup_left (zpow_mem (mem_zpowers _) j)) (Subgroup.mem_sup_right hj)
 
 end FrobConfig
 
@@ -869,13 +859,6 @@ section Config2
 open CFSG.ABGLocalTools
 
 variable {G : Type*} [Group G]
-
-private theorem mem_normalizer_inf {A B : Subgroup G} {g : G}
-    (hA : g ∈ normalizer (A : Set G)) (hB : g ∈ normalizer (B : Set G)) :
-    g ∈ normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff] at hA hB ⊢
-  intro h
-  rw [mem_inf, mem_inf, hA, hB]
 
 private theorem isSylowOf_of_isSylowOf_le [Finite G] {p : ℕ} [Fact p.Prime] {S Y₀ Y R : Subgroup G}
     (hS : IsSylowOf p S Y) (hSY₀ : S ≤ Y₀) (hY₀Y : Y₀ ≤ Y) (hR : IsSylowOf p R Y₀) :
@@ -957,13 +940,13 @@ private theorem restrict [Finite G] (c : FrobConfig p r t u X Y K) {X₀ : Subgr
     have hxK : x ∈ K := by
       have := K.mul_mem hk (K.inv_mem (c.hYK hy))
       simpa using this
-    exact mul_mem (mem_sup_left ⟨hxK, hx⟩) (mem_sup_right hy)
+    exact mul_mem (Subgroup.mem_sup_left ⟨hxK, hx⟩) (Subgroup.mem_sup_right hy)
   have hgz : zpowers (t * u) ≤ X₀ := zpowers_le.mpr hg
   refine
     { hYK := inf_le_inf_right _ c.hYK
       hKX := inf_le_right
-      hYn := fun x hx => mem_normalizer_inf (c.hYn (hX₀ hx)) (le_normalizer hx)
-      hKn := fun x hx => mem_normalizer_inf (c.hKn (hX₀ hx)) (le_normalizer hx)
+      hYn := fun x hx => mem_normalizer_inf_of_mem (c.hYn (hX₀ hx)) (le_normalizer hx)
+      hKn := fun x hx => mem_normalizer_inf_of_mem (c.hKn (hX₀ hx)) (le_normalizer hx)
       hYodd := c.hYodd.of_dvd_nat (Subgroup.card_dvd_of_le inf_le_left)
       hp := c.hp
       hr := c.hr
@@ -980,11 +963,11 @@ private theorem restrict [Finite G] (c : FrobConfig p r t u X Y K) {X₀ : Subgr
       hcomp := fun k => ?_
       hfrob := fun g hg' hgY k hk hgk => ?_
       hcent := fun R hR => ?_ }
-  · rw [inf_relIndex_right, ← relIndex_sup_right_of_le_normalizer hX₀Y, hcov, c.hXY]
+  · rw [inf_relIndex_right, ← QuasithinUnique.C5.relIndex_sup_eq_of_le_normalizer hX₀Y, hcov, c.hXY]
   · have h1 : Y ⊓ X₀ = Y ⊓ (K ⊓ X₀) := by
       rw [← inf_assoc, inf_eq_left.mpr c.hYK]
     rw [h1, inf_relIndex_right,
-      ← relIndex_sup_right_of_le_normalizer (inf_le_right.trans hX₀Y), hKdec, c.hKY]
+      ← QuasithinUnique.C5.relIndex_sup_eq_of_le_normalizer (inf_le_right.trans hX₀Y), hKdec, c.hKY]
   · rw [mem_inf, and_iff_left (pow_mem hg k), c.hcomp]
   · have hgY' : g ∉ Y := fun h => hgY ⟨h, hgz hg'⟩
     exact ⟨c.hfrob g hg' hgY' k hk.1 hgk.1, hk.2⟩
@@ -1048,7 +1031,7 @@ private theorem exists_sylow_normalized [Finite G] (c : FrobConfig p r t u X Y K
   have : Fact p.Prime := ⟨c.hp⟩
   obtain ⟨B, hgB, hBX, hBcard, hBidx⟩ := exists_hall_ge (zpowers_le.mpr c.hgX) c.solvable {2, p}
     (fun q hq hdvd => by rcases c.prime_dvd_card_zpowers hq hdvd with h | h <;> simp [h])
-  refine ⟨B ⊓ Y, ?_, mem_normalizer_inf (le_normalizer (zpowers_le.mp hgB)) (c.hYn c.hgX)⟩
+  refine ⟨B ⊓ Y, ?_, mem_normalizer_inf_of_mem (le_normalizer (zpowers_le.mp hgB)) (c.hYn c.hgX)⟩
   rw [isSylowOf_iff]
   refine ⟨inf_le_right, ?_, ?_⟩
   · have hall : ∀ {q}, q.Prime → q ∣ Nat.card (B ⊓ Y : Subgroup G) → q = p := by
@@ -1098,7 +1081,7 @@ private theorem le_normalizer_sylow [Finite G] (c : FrobConfig p r t u X Y K)
       rw [this]
     have : x = k * (k⁻¹ * x) := by group
     rw [this, sup_comm]
-    exact mul_mem (mem_sup_left hkY) (mem_sup_right hkx)
+    exact mul_mem (Subgroup.mem_sup_left hkY) (Subgroup.mem_sup_right hkx)
   have h := hmin _ inf_le_left ⟨c.hgX, hgR⟩ hcov
     ⟨R, hR, le_inf (hR.le.trans hYX) le_normalizer⟩
   rw [← h]
@@ -1174,7 +1157,7 @@ private theorem gpow_two_p_mem [Finite G] (c : FrobConfig p r t u X Y K) {R : Su
     exact IsPGroup.of_card (by rw [Nat.card_zpowers, hk])
   have hP := IsPGroup.to_sup_of_normal_left' hR.isPGroup hzp (zpowers_le.mpr (pow_mem hgR _))
   have heq := hR.eq_of_le le_sup_left (sup_le hR.le (zpowers_le.mpr hzY)) hP
-  exact heq ▸ mem_sup_right (mem_zpowers _)
+  exact heq ▸ Subgroup.mem_sup_right (mem_zpowers _)
 
 private theorem zpow_mem_of_mem_K [Finite G] (c : FrobConfig p r t u X Y K) {R : Subgroup G}
     (hR : IsSylowOf p R Y) (hgR : t * u ∈ normalizer (R : Set G)) {j : ℤ}
@@ -1191,10 +1174,10 @@ private theorem eq_K_of_invariant [Finite G] (c : FrobConfig p r t u X Y K)
     (hmin : MinConfig p t u X Y) {R : Subgroup G} (hR : IsSylowOf p R Y)
     (hgR : t * u ∈ normalizer (R : Set G)) {L : Subgroup G} (hRL : R ≤ L) (hLK : L ≤ K)
     (hgL : ∀ x ∈ L, t * u * x * (t * u)⁻¹ ∈ L) (hLY : ¬ L ≤ Y) : L = K := by
-  have hgN : t * u ∈ normalizer (L : Set G) := mem_normalizer_of_conj_mem hgL
+  have hgN : t * u ∈ normalizer (L : Set G) := mem_normalizer_of_forall hgL
   have hzL : zpowers (t * u) ≤ normalizer (L : Set G) := zpowers_le.mpr hgN
   have hX₂X : zpowers (t * u) ⊔ L ≤ X := sup_le (zpowers_le.mpr c.hgX) (hLK.trans c.hKX)
-  have hgX₂ : t * u ∈ zpowers (t * u) ⊔ L := mem_sup_left (mem_zpowers _)
+  have hgX₂ : t * u ∈ zpowers (t * u) ⊔ L := Subgroup.mem_sup_left (mem_zpowers _)
   have hX₂ : zpowers (t * u) ⊔ L = X := hmin _ hX₂X hgX₂
     (c.sup_eq_X hX₂X hgX₂ ((c.sup_eq_K hLK hLY).symm.le.trans (sup_le_sup_right le_sup_right Y)))
     ⟨R, hR, hRL.trans le_sup_right⟩
@@ -1218,14 +1201,6 @@ open CFSG.ABGLocalTools
 
 variable {G : Type*} [Group G]
 
-private theorem mem_of_pow_mem_of_coprime {H : Subgroup G} {x : G} {a b : ℕ}
-    (hab : a.Coprime b) (ha : x ^ a ∈ H) (hb : x ^ b ∈ H) : x ∈ H := by
-  have h : x = (x ^ a) ^ (Nat.gcdA a b) * (x ^ b) ^ (Nat.gcdB a b) := by
-    rw [← zpow_natCast, ← zpow_natCast, ← zpow_mul, ← zpow_mul, ← zpow_add,
-      ← Nat.gcd_eq_gcd_ab, hab.gcd_eq_one, Nat.cast_one, zpow_one]
-  rw [h]
-  exact mul_mem (zpow_mem ha _) (zpow_mem hb _)
-
 namespace FrobConfig
 
 variable {p r : ℕ} {t u : G} {X Y K : Subgroup G}
@@ -1237,11 +1212,11 @@ private theorem exists_r_elt [Finite G] (c : FrobConfig p r t u X Y K) :
     have := relIndex_eq_one.mpr h
     rw [c.hKY] at this
     exact c.hr.one_lt.ne' this
-  obtain ⟨y, hyK, hyY⟩ := IsConcreteLE.not_le_iff_exists.mp hYK
+  obtain ⟨y, hyK, hyY⟩ := not_le_iff_exists_mem_notMem.mp hYK
   obtain ⟨a, m, hm, hym⟩ := Nat.exists_eq_pow_mul_and_not_dvd (orderOf_pos y).ne' r c.hr.ne_one
   have hm0 : m ≠ 0 := by rintro rfl; exact hm (dvd_zero r)
   refine ⟨y ^ m, pow_mem hyK m, fun h => hyY ?_, a, ?_⟩
-  · exact mem_of_pow_mem_of_coprime (Nat.coprime_comm.mp ((c.hr.coprime_iff_not_dvd).mpr hm)) h
+  · exact CFSG.mem_of_pow_mem_of_pow_mem (Nat.coprime_comm.mp ((c.hr.coprime_iff_not_dvd).mpr hm)) h
       (c.pow_r_mem hyK)
   · rw [orderOf_pow_of_dvd hm0 ⟨r ^ a, by rw [hym, mul_comm]⟩, hym,
       Nat.mul_div_cancel _ (Nat.pos_of_ne_zero hm0)]
@@ -1408,7 +1383,7 @@ private theorem exists_exponent_p_subgroup [Finite G] (c : FrobConfig p r t u X 
   obtain ⟨D, hDchar, -, -, hDp, hfix⟩ :=
     CFSG.SectionRank.Ccomm.odd_critical_exponent_subgroup c.hp2 hR.isPGroup
   refine ⟨D.map R.subtype, map_subtype_le D, fun x hx => ?_, ?_, fun hcomm => ?_⟩
-  · apply mem_normalizer_of_conj_mem
+  · apply mem_normalizer_of_forall
     rintro _ ⟨d, hd, rfl⟩
     refine ⟨R.normalizerMonoidHom ⟨x, hRX hx⟩ d,
       CFSG.SectionRank.Ccomm.char_apply_mem hDchar _ hd, ?_⟩

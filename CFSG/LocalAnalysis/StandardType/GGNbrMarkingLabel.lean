@@ -112,3 +112,36 @@ theorem ggInnerDiagOn_relabel (hRig : GGLabelRigidInput) {G : Type} [Group G]
 end CFSG.StandardType
 
 end
+
+namespace CFSG.StandardType
+open CFSG
+open CFSG.Assembly
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem exists_datum_of_label (hRig : GGLabelRigidInput) {Bs K : Subgroup G}
+    (hInnK : GGInnerDiagOn Bs K) {lab : LargeEvenLabel} (hlab : LargeEvenInLambda2 lab)
+    (hhas : GGHasLabel lab (K ⧸ Subgroup.center K)) {P : LargeEvenRawCont}
+    (hP : LargeEvenLabelAll lab P) (hN : Bs ≤ Subgroup.normalizer (K : Set G)) :
+    ∃ (R : Type) (_ : Group R) (θ : K ⧸ Subgroup.center K ≃* R) (I F : Set (MulAut R)),
+      (∀ (b : G) (hb : b ∈ Bs), ggLAut K θ ⟨b, hN hb⟩ ∈ I) ∧ P R I F := by
+  have hmark := ggInnerDiagOn_relabel hRig hInnK hlab hhas
+  have hmark' := largeEvenMarking_and_labelAll (S := fun lab' => lab' = lab) (P' := P)
+    (fun lab' _ h' => by rw [h']; exact hP)
+    (fun lab' R _ I F θ hPmark => hPmark.1) hmark
+  obtain ⟨-, lab', hlab', hraw'⟩ := hmark'
+  obtain ⟨R, _, I, F, -, -, θ, hPθ⟩ := largeEvenRawDatum_exists hraw'
+  obtain ⟨⟨-, hN', hind⟩, hPR⟩ := hPθ
+  refine ⟨R, ‹Group R›, θ, I, F, ?_, hPR⟩
+  intro b hb
+  obtain ⟨φ, hφI, hindφ⟩ := hind b⁻¹ (Bs.inv_mem hb)
+  have hφeq : φ = ggLAut K θ ⟨b⁻¹⁻¹,
+      (Subgroup.normalizer (K : Set G)).inv_mem (hN' (Bs.inv_mem hb))⟩ :=
+    eq_ggLAut_of_induces K θ (hN' (Bs.inv_mem hb)) hindφ
+  have hb_eq : (⟨b⁻¹⁻¹, (Subgroup.normalizer (K : Set G)).inv_mem
+      (hN' (Bs.inv_mem hb))⟩ : Subgroup.normalizer (K : Set G)) = ⟨b, hN hb⟩ :=
+    Subtype.ext (inv_inv b)
+  rw [hφeq, hb_eq] at hφI
+  exact hφI
+
+end CFSG.StandardType

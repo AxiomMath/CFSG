@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtNoE9Z4P0Tr
 public import CFSG.Quasithin.EmptyFaithful.S14612EC
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtNoE9Z4P0Rk
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -11,24 +13,6 @@ namespace CFSG.Quasithin
 section Generic
 
 variable {V : Type} [CommGroup V] [Finite V] {G : Subgroup (MulAut V)} {U W : Subgroup V}
-
-omit [Finite V] in
-theorem autSub_zpowers {x : MulAut V} (hx : x ∈ stabSub U) :
-    autSub (Subgroup.zpowers x) U = Subgroup.zpowers (resHom U ⟨x, hx⟩) := by
-  ext φ
-  rw [mem_autSub, Subgroup.mem_zpowers_iff]
-  constructor
-  · rintro ⟨g, hg, rfl⟩
-    obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp hg
-    refine ⟨n, ?_⟩
-    have hgn : g = (⟨x, hx⟩ : stabSub U) ^ n :=
-      Subtype.ext (by rw [Subgroup.coe_zpow]; exact hn.symm)
-    rw [hgn, map_zpow]
-  · rintro ⟨n, rfl⟩
-    refine ⟨(⟨x, hx⟩ : stabSub U) ^ n, ?_, ?_⟩
-    · rw [Subgroup.coe_zpow]
-      exact Subgroup.zpow_mem _ (Subgroup.mem_zpowers x) n
-    · rw [map_zpow]
 
 omit [Finite V] in
 theorem rk_commV_eq_of_suppData (hS : SuppData G U W) {A : Subgroup (MulAut V)} (hA : A ≤ G) :
@@ -77,7 +61,7 @@ theorem exists_of_map_mem_Qset (hsplit : ∀ w : W, ∃ a ∈ kOf ρ, ∃ c ∈ 
   obtain ⟨x, hxB, rfl⟩ := Subgroup.mem_map.mp hyB
   refine ⟨x, hxB, hy2, hBy, fun b hb => ?_⟩
   have : ρ b ∈ Subgroup.zpowers (ρ x) := hBy ▸ Subgroup.mem_map_of_mem ρ hb
-  exact E9Z4Str.eq_one_or_eq_of_mem_zpowers hy2 this
+  exact ProperTwoGeneratedCore.involution_zpowers_elements hy2 this
 
 theorem two_le_rk_commV_rho (hsplit : ∀ w : W, ∃ a ∈ kOf ρ, ∃ c ∈ fixV ρ.range, w = a * c)
     (hinf : kOf ρ ⊓ fixV ρ.range = ⊥) (h : E9Z4Str (resBeta ρ).range Tb P) {x : Hh}

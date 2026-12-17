@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.Foote5L53H
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L53F
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L53G
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -103,20 +107,20 @@ theorem exists_conj_centralizer_R (hD : Foote5AutData 𝕊 Lin) {y : G} (hyS : y
     intro r hr
     have hrL := (mem_inf.mp hr).2
     refine (mem_actCentralizer ε).mpr ⟨le_normalizer hrL, ?_⟩
-    have h1 := mulAut_mul_conj_mul_inv (actG L ε u₀) (psi L ε ⟨r, hrL⟩)
+    have h1 := Fischer.mul_conj_mul_inv (actG L ε u₀) (psi L ε ⟨r, hrL⟩)
     rw [hfix _ (h.psi_mem_Rbar ε hr)] at h1
     rw [actG_of_mem_self ε hrL]
     exact (mul_inv_eq_iff_eq_mul.mp h1).symm
   have hu₀Y : u₀ ∈ actCentralizer L ε (actG L ε u₀) := (mem_actCentralizer ε).mpr ⟨hu₀N, rfl⟩
-  obtain ⟨P, hP, hRP⟩ := exists_isSylowOf_ge_of_le hRY h.R_sylow.isPGroup
+  obtain ⟨P, hP, hRP⟩ := GH74.Generic.BProg.B2.twoSided_exists_isSylowOf_ge hRY h.R_sylow.isPGroup
   have hy1 : y ≠ 1 := fun h1 => hylin (by rw [h1, actG_one]; exact one_mem _)
   have hu₀2 : orderOf u₀ = 2 := by
-    rw [← hu₀, orderOf_conj']
+    rw [← hu₀, ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]
     exact orderOf_eq_prime (by rw [sq]; exact hy2) hy1
   have hzp : IsPGroup 2 (zpowers u₀) := by
     refine IsPGroup.of_card (n := 1) ?_
     rw [Nat.card_zpowers, pow_one, hu₀2]
-  obtain ⟨k, hkY, hk⟩ := exists_conj_le_of_isSylowOf hP (zpowers_le.mpr hu₀Y) hzp
+  obtain ⟨k, hkY, hk⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 hP (zpowers_le.mpr hu₀Y) hzp
   have hPN : P ≤ normalizer (L : Set G) := fun p hp => ((mem_actCentralizer ε).mp (hP.le hp)).1
   have hkN := ((mem_actCentralizer ε).mp hkY).1
   have hkc := ((mem_actCentralizer ε).mp hkY).2

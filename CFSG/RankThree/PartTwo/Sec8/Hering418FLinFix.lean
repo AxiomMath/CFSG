@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec8.Hering418FLinOT
 public import CFSG.RankThree.PartTwo.KFacts.K72L3Linear
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67L3Gen
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -17,19 +19,6 @@ section Fix
 
 variable {F : Type} [Field F]
 
-theorem commutatorElement_mul_central {G : Type*} [Group G] {s t : G}
-    (hs : s ∈ Subgroup.center G) (ht : t ∈ Subgroup.center G) (a b : G) :
-    ⁅a * s, b * t⁆ = ⁅a, b⁆ := by
-  have hs' : ∀ g : G, s * g = g * s := fun g => ((Subgroup.mem_center_iff.mp hs) g).symm
-  have ht' : ∀ g : G, t * g = g * t := fun g => ((Subgroup.mem_center_iff.mp ht) g).symm
-  rw [commutatorElement_def, commutatorElement_def, _root_.mul_inv_rev, _root_.mul_inv_rev]
-  calc a * s * (b * t) * (s⁻¹ * a⁻¹) * (t⁻¹ * b⁻¹)
-      = a * (s * (b * t)) * (s⁻¹ * a⁻¹) * (t⁻¹ * b⁻¹) := by simp only [mul_assoc]
-    _ = a * ((b * t) * s) * (s⁻¹ * a⁻¹) * (t⁻¹ * b⁻¹) := by rw [hs' (b * t)]
-    _ = a * b * (t * a⁻¹) * (t⁻¹ * b⁻¹) := by group
-    _ = a * b * (a⁻¹ * t) * (t⁻¹ * b⁻¹) := by rw [ht' a⁻¹]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
-
 @[expose] noncomputable def fixedCore (σ : F ≃+* F) : Subgroup (projectiveSL 3 F) :=
   ((proj 3 F).comp (SpecialLinearGroup.map (fixedField σ).subtype)).range
 
@@ -40,7 +29,7 @@ theorem fixedCore_fixed {σ : F ≃+* F} {y : projectiveSL 3 F} (hy : y ∈ fixe
     proj 3 F (SpecialLinearGroup.map (fixedField σ).subtype A)
   rw [fieldAut_proj]
   congr 1
-  refine sl_ext ?_
+  refine ComponentClassification.GSThmB.Catalog7L4.sl_ext ?_
   ext i j
   change σ ((fixedField σ).subtype ((A : Matrix (Fin 3) (Fin 3) (fixedField σ)) i j)) =
     (fixedField σ).subtype ((A : Matrix (Fin 3) (Fin 3) (fixedField σ)) i j)
@@ -61,7 +50,7 @@ theorem commutator_mem_fixedCore {σ : F ≃+* F} {y z : projectiveSL 3 F}
   obtain ⟨t, ht, hBt⟩ := exists_scalar_of_fieldAut_fixed hz
   have hcomm : SpecialLinearGroup.map σ.toRingHom ⁅A, B⁆ = ⁅A, B⁆ := by
     rw [map_commutatorElement, hAs, hBt]
-    exact commutatorElement_mul_central ((scalars_eq_center 3 F) ▸ hs)
+    exact commutator_mul_central_gc ((scalars_eq_center 3 F) ▸ hs)
       ((scalars_eq_center 3 F) ▸ ht) A B
   obtain ⟨C, hC⟩ := CFSG.RankThree.PartTwo.KFacts.exists_sl_map_subtype_eq hcomm
   refine ⟨C, ?_⟩

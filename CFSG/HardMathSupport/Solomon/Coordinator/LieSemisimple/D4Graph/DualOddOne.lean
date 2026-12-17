@@ -6,6 +6,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.D4Graph.Cri
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.D4Graph.TitsQuot
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.D4Graph.TitsPolar
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.D4Graph.Layer
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -214,7 +215,7 @@ theorem ellQ1_conj_toral (h : RotLang) {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2
       · exact hdb.symm
       · exact (map_one _).symm
     exact congrArg Subtype.val (triEmb_injective hι1)
-  have hconj := conj_twist_eq δ y₀ n
+  have hconj := conj_twist δ y₀ n
   exact ⟨y₀, s, d, hconj, hdσ, hd3, hd1, hsd⟩
 
 end EllQ1

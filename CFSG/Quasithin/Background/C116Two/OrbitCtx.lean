@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.C116Two.Ctx
 public import CFSG.Quasithin.Background.C116Two.OrbitConj
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L238FourConj
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -20,7 +21,7 @@ theorem Ctx.conj {H T V L : Subgroup G} (h : Ctx H T V L) {a : G} (ha : a ∈ T)
   refine ⟨h.charTwo, h.red, h.sylow, ⟨IsBlock2.conjByElt_of_mem h.chi.1 haH, ?_⟩, ?_⟩
   · rcases h.chi.2 with ⟨n, hn, hlin⟩ | ⟨m, hm, hm3, halt⟩
     · exact Or.inl ⟨n, hn, Lin2.IsLin2Type.map_equiv hlin (MulAut.conj a)⟩
-    · exact Or.inr ⟨m, hm, hm3, L238.IsAltType.map_equiv halt (MulAut.conj a)⟩
+    · exact Or.inr ⟨m, hm, hm3, AppCS2.isAltType_map_equiv halt (MulAut.conj a)⟩
   · intro hle
     apply h.notCent
     intro l hl
@@ -38,7 +39,7 @@ theorem orbitW_le_V {H T V L A : Subgroup G} (h : Ctx H T V L) (hAT : A ≤ T) :
 
 theorem orbitW_elemAbelian_le {H T V L A : Subgroup G} (h : Ctx H T V L) (hAT : A ≤ T) :
     IsElemAbelian 2 (orbitW A L) ∧ orbitW A L ≤ T :=
-  ⟨B2F.isElemAbelian_mono (orbitW_le_V h hAT) h.red.2.2.1, (orbitW_le_V h hAT).trans h.V_le_T⟩
+  ⟨Fan86.Sigma3.elem_mono (orbitW_le_V h hAT) h.red.2.2.1, (orbitW_le_V h hAT).trans h.V_le_T⟩
 
 @[expose] def fixModZ {L : Subgroup G} (hL : IsShort2 L) (B : Subgroup G) : Subgroup G where
   carrier := {u | u ∈ blockU L ∧ ∀ b ∈ B, ⁅u, b⁆ ∈ blockZ L}

@@ -11,22 +11,22 @@ open Equiv TripleFamilySumCore
 open scoped BigOperators
 
 private theorem rCount_eq_edges {X : Type*} [Fintype X] [DecidableEq X] (g v : Perm X) :
-    rCount g v = (g.support.offDiag.filter fun p => v p.1 = p.2).card := by
+    rCount g v = (g.supportFinset.offDiag.filter fun p => v p.1 = p.2).card := by
   unfold rCount
   apply Finset.card_bij (fun x _ => (x, v x))
   · intro x hx
     obtain ⟨hx, hvx⟩ := Finset.mem_filter.mp hx
     obtain ⟨hxA, hxv⟩ := Finset.mem_inter.mp hx
     obtain ⟨hvxA, _⟩ := Finset.mem_inter.mp hvx
-    exact Finset.mem_filter.mpr ⟨Finset.mem_offDiag.mpr ⟨hxA, hvxA, (Perm.mem_support.mp hxv).symm⟩, rfl⟩
+    exact Finset.mem_filter.mpr ⟨Finset.mem_offDiag.mpr ⟨hxA, hvxA, (Perm.mem_supportFinset_iff.mp hxv).symm⟩, rfl⟩
   · intro x _ y _ h
     exact congrArg Prod.fst h
   · intro p hp
     obtain ⟨hp, hv⟩ := Finset.mem_filter.mp hp
     obtain ⟨hxA, hyA, hxy⟩ := Finset.mem_offDiag.mp hp
-    have hxv : p.1 ∈ v.support := Perm.mem_support.mpr (fun h => hxy (h.symm.trans hv))
+    have hxv : p.1 ∈ v.supportFinset := Perm.mem_supportFinset_iff.mpr (fun h => hxy (h.symm.trans hv))
     refine ⟨p.1, Finset.mem_filter.mpr ⟨Finset.mem_inter.mpr ⟨hxA, hxv⟩,
-      Finset.mem_inter.mpr ⟨hv ▸ hyA, Perm.apply_mem_support.mpr hxv⟩⟩, ?_⟩
+      Finset.mem_inter.mpr ⟨hv ▸ hyA, Perm.apply_mem_supportFinset.mpr hxv⟩⟩, ?_⟩
     exact Prod.ext rfl hv
 
 private theorem card_cross_pairs {X : Type*} [DecidableEq X]
@@ -63,21 +63,21 @@ private theorem card_cross_pairs {X : Type*} [DecidableEq X]
 
 theorem sum_rCount
     {T X : Type*} [Fintype T] [Fintype X] [DecidableEq X]
-    (g : Perm X) (S : Finset X) (c : X) (hS : S ⊆ g.support) (hScard : S.card = 3) (hc : c ∈ S)
+    (g : Perm X) (S : Finset X) (c : X) (hS : S ⊆ g.supportFinset) (hScard : S.card = 3) (hc : c ∈ S)
     (v : T → Perm X) (hfix : ∀ t x, x ∈ S → x ≠ c → v t x = x)
     (hfrom : ∀ x, x ∉ S → Nat.card {t : T // v t c = x} * (Fintype.card X - 3) = Nat.card T)
     (hto : ∀ x, x ∉ S → Nat.card {t : T // v t x = c} * (Fintype.card X - 3) = Nat.card T)
     (hpair : ∀ x y, x ∉ S → y ∉ S → x ≠ y →
       Nat.card {t : T // v t x = y} * (Fintype.card X - 3) * (Fintype.card X - 4) =
-        Nat.card T * (g.support.card - 2)) :
+        Nat.card T * (g.supportFinset.card - 2)) :
     (∑ t : T, rCount g (v t)) * ((Fintype.card X - 3) * (Fintype.card X - 4)) =
-      2 * Nat.card T * (g.support.card - 3) * (Fintype.card X - 4) +
-      Nat.card T * (g.support.card - 2) * (g.support.card - 3) * (g.support.card - 4) := by
+      2 * Nat.card T * (g.supportFinset.card - 3) * (Fintype.card X - 4) +
+      Nat.card T * (g.supportFinset.card - 2) * (g.supportFinset.card - 3) * (g.supportFinset.card - 4) := by
   classical
   let a := Nat.card T * (Fintype.card X - 4)
-  let b := Nat.card T * (g.support.card - 2)
+  let b := Nat.card T * (g.supportFinset.card - 2)
   let D := (Fintype.card X - 3) * (Fintype.card X - 4)
-  have hf (p : X × X) (hp : p ∈ g.support.offDiag) :
+  have hf (p : X × X) (hp : p ∈ g.supportFinset.offDiag) :
       Nat.card {t : T // v t p.1 = p.2} * D =
         (if (p.1 = c ∧ p.2 ∉ S) ∨ (p.1 ∉ S ∧ p.2 = c) then a else 0) +
         (if p.1 ∉ S ∧ p.2 ∉ S then b else 0) := by
@@ -114,21 +114,21 @@ theorem sum_rCount
         simpa only [D, b, mul_assoc] using hpair p.1 p.2 hxS hyS hxy
   simp only [rCount_eq_edges]
   rw [FamilyCommutatorAverage.sum_card_filter, Finset.sum_mul]
-  change (∑ p ∈ g.support.offDiag, Nat.card {t : T // v t p.1 = p.2} * D) = _
+  change (∑ p ∈ g.supportFinset.offDiag, Nat.card {t : T // v t p.1 = p.2} * D) = _
   rw [Finset.sum_congr rfl hf, Finset.sum_add_distrib, ← Finset.sum_filter, ← Finset.sum_filter]
   simp only [Finset.sum_const, smul_eq_mul]
-  have hout : (g.support.offDiag.filter fun p => p.1 ∉ S ∧ p.2 ∉ S) = (g.support \ S).offDiag := by
+  have hout : (g.supportFinset.offDiag.filter fun p => p.1 ∉ S ∧ p.2 ∉ S) = (g.supportFinset \ S).offDiag := by
     ext p
     simp only [Finset.mem_filter, Finset.mem_offDiag, Finset.mem_sdiff]
     tauto
-  rw [card_cross_pairs g.support S c (hS hc) hc, hout, Finset.offDiag_card,
+  rw [card_cross_pairs g.supportFinset S c (hS hc) hc, hout, Finset.offDiag_card,
     Finset.card_sdiff_of_subset hS, hScard]
-  have hsub : g.support.card - 3 - 1 = g.support.card - 4 := by omega
-  have hpoly : (g.support.card - 3) * (g.support.card - 3) - (g.support.card - 3) =
-      (g.support.card - 3) * (g.support.card - 4) := by
+  have hsub : g.supportFinset.card - 3 - 1 = g.supportFinset.card - 4 := by omega
+  have hpoly : (g.supportFinset.card - 3) * (g.supportFinset.card - 3) - (g.supportFinset.card - 3) =
+      (g.supportFinset.card - 3) * (g.supportFinset.card - 4) := by
     rw [← hsub]
     simpa only [mul_one] using
-      (Nat.mul_sub_left_distrib (g.support.card - 3) (g.support.card - 3) 1).symm
+      (Nat.mul_sub_left_distrib (g.supportFinset.card - 3) (g.supportFinset.card - 3) 1).symm
   rw [hpoly]
   dsimp only [a, b]
   ac_rfl

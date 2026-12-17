@@ -17,35 +17,6 @@ section Star
 
 variable {D : Data G} {V₀ V L K₀ : Subgroup G}
 
-private theorem s15GapFour_commute_star (D : Data G) (h1217 : R1217 D) (h : Hyp151 D V₀ V L)
-    (hV : IsElemAbelian 2 V) {a b : G} (ha : a ∈ D.M) (hb : b ∈ D.M)
-    (ha0 : a ∈ stabTil V₀ V) (hb0 : b ∈ stabTil V₀ V)
-    (ha1 : a ∈ stabTil (v1Sub D.M V₀ V hV L) V) (hb1 : b ∈ stabTil (v1Sub D.M V₀ V hV L) V)
-    (hab : actTil V₀ V hV ⟨a, ha0⟩ * actTil V₀ V hV ⟨b, hb0⟩ =
-      actTil V₀ V hV ⟨b, hb0⟩ * actTil V₀ V hV ⟨a, ha0⟩) :
-    actTil (v1Sub D.M V₀ V hV L) V hV ⟨a, ha1⟩ * actTil (v1Sub D.M V₀ V hV L) V hV ⟨b, hb1⟩ =
-      actTil (v1Sub D.M V₀ V hV L) V hV ⟨b, hb1⟩ *
-        actTil (v1Sub D.M V₀ V hV L) V hV ⟨a, ha1⟩ := by
-  have hM := h.hyp125.pairFacts.le_normalizer
-  have hc := fifteen_two_cent D h1217 h hV
-  have hs0 : a * b * a⁻¹ * b⁻¹ ∈ stabTil V₀ V :=
-    (stabTil V₀ V).mul_mem ((stabTil V₀ V).mul_mem ((stabTil V₀ V).mul_mem ha0 hb0)
-      ((stabTil V₀ V).inv_mem ha0)) ((stabTil V₀ V).inv_mem hb0)
-  have hmem : a * b * a⁻¹ * b⁻¹ ∈ F11.CTilde D.M V₀ V := by
-    rw [mem_cTilde_iff hV hM]
-    refine ⟨D.M.mul_mem (D.M.mul_mem (D.M.mul_mem ha hb) (D.M.inv_mem ha)) (D.M.inv_mem hb),
-      hs0, ?_⟩
-    have : (⟨a * b * a⁻¹ * b⁻¹, hs0⟩ : stabTil V₀ V) =
-        ⁅(⟨a, ha0⟩ : stabTil V₀ V), ⟨b, hb0⟩⁆ := rfl
-    rw [this, map_commutatorElement]
-    exact commutatorElement_eq_one_iff_mul_comm.2 hab
-  rw [← hc, mem_cTilde_iff hV hM] at hmem
-  obtain ⟨-, hs1, h1⟩ := hmem
-  have : (⟨a * b * a⁻¹ * b⁻¹, hs1⟩ : stabTil (v1Sub D.M V₀ V hV L) V) =
-      ⁅(⟨a, ha1⟩ : stabTil (v1Sub D.M V₀ V hV L) V), ⟨b, hb1⟩⁆ := rfl
-  rw [this, map_commutatorElement] at h1
-  exact commutatorElement_eq_one_iff_mul_comm.1 h1
-
 theorem s15GapFour_eq_one_of_centralizes (hAbs : RAbsIrr153) (D : Data G) (h1217 : R1217 D)
     {V₀ V L K₀ : Subgroup G} (h : Hyp151 D V₀ V L) (hV : IsElemAbelian 2 V)
     (hshape : s15Shape D V₀ V hV L K₀)
@@ -57,7 +28,7 @@ theorem s15GapFour_eq_one_of_centralizes (hAbs : RAbsIrr153) (D : Data G) (h1217
     y = 1 := by
   have hM := h.hyp125.pairFacts.le_normalizer
   have hM₀ := h.hyp125.pairFacts.le_normalizer₀
-  have hM₁ := s15_Infra_le_normalizer_v1Sub (L := L) h.hyp125 hV
+  have hM₁ := s15_LP_le_normalizer_v1Sub (L := L) h.hyp125 hV
   have hc := fifteen_two_cent D h1217 h hV
   obtain ⟨g, hgM, rfl⟩ := (mem_barSub V₀ V hV D.M y).1 hy
   have hg1 : (g : G) ∈ stabTil (v1Sub D.M V₀ V hV L) V := le_stabTil hM hM₁ hgM
@@ -94,7 +65,7 @@ theorem s15GapFour_eq_one_of_centralizes (hAbs : RAbsIrr153) (D : Data G) (h1217
             ⟨m, hm0⟩ * ⟨(g : G), le_stabTil hM hM₀ hgM⟩ * ⟨m, hm0⟩⁻¹ := Subtype.ext rfl
         rw [hsub, map_mul, map_mul, map_inv]
       rw [hxg] at hce
-      exact s15GapFour_commute_star D h1217 h hV hag (hK₀M _ hlK) hag0 hl0 hag1 l.2 hce.symm
+      exact s15_Three_commute_star D h1217 h hV hag (hK₀M _ hlK) hag0 hl0 hag1 l.2 hce.symm
     have hmapeq : (barSub (v1Sub D.M V₀ V hV L) V hV K₀).map (MulAut.conj B).toMonoidHom =
         barSub (v1Sub D.M V₀ V hV L) V hV K₀ := by
       ext x
@@ -114,10 +85,10 @@ theorem s15GapFour_eq_one_of_centralizes (hAbs : RAbsIrr153) (D : Data G) (h1217
         rw [hcomm1 x hx]
         group
     have hstab : B ∈ stabSub (commSub ⊤ (barSub (v1Sub D.M V₀ V hV L) V hV K₀)) := by
-      apply StabLat.mem_stabSub_of_map_eq
+      apply s16n9b_mem_stabSub_of_map_eq
       rw [← s15_Infra_commSub_top_map_conj, hmapeq]
     have hBz : B z = z :=
-      hAbs (vStar D.M V₀ V hV L) (s15_Infra_vtil_sq_eq_one _ V hV) ↥(barSub V₀ V hV K₀)
+      hAbs (vStar D.M V₀ V hV L) (s15_LP_vtil_sq_eq_one _ V hV) ↥(barSub V₀ V hV K₀)
         (barSub (v1Sub D.M V₀ V hV L) V hV K₀)
         (commSub ⊤ (barSub (v1Sub D.M V₀ V hV L) V hV K₀)) hperf B hstab hcomm1 z hz
     change actTil (v1Sub D.M V₀ V hV L) V hV ⟨g, hg1⟩

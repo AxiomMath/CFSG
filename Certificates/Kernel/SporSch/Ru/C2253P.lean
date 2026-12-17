@@ -17,9 +17,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KS.SporSch CFSG.Sporadic
   CFSG.Monster.B.Co2.Native CFSG.Certificates.Native CertificateChecks.KernelSporSch
   CertificateChecks.KernelSporSch.RuLines CertificateChecks.KernelSporSch.RuG CFSG.KC.Misc.RuInv
 
-theorem sb_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
 theorem eqA_unpack_self (n w P : Nat) : eqA n (unpack n w P) (unpack n w P) = true :=
   eqK_sound (Nat.beq_refl P)
 
@@ -150,7 +147,7 @@ theorem ic_h {i g : Nat} (hi : i < 6) (hg : g < 2) :
   have hj : 2 * i + g < 12 := by omega
   have h := IC.all (2 * i + g) hj
   unfold imgCj at h
-  rw [sb_eq, sb_eq] at h
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h
   have e1 : Nat.div (2 * i + g) 2 = i := by
     change (2 * i + g) / 2 = i
     omega
@@ -166,7 +163,7 @@ theorem in_h {i g : Nat} (hi : i < 7) (hg : g < 2) :
   have hj : 2 * i + g < 14 := by omega
   have h := IN.all (2 * i + g) hj
   unfold imgNj at h
-  rw [sb_eq, sb_eq] at h
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h
   have e1 : Nat.div (2 * i + g) 2 = i := by
     change (2 * i + g) / 2 = i
     omega
@@ -181,7 +178,7 @@ theorem ij_h {i k : Nat} (hi : i < 6) (hk : k < 6) :
   have hj : 6 * i + k < 36 := by omega
   have h := IJ.all (6 * i + k) hj
   unfold imgJj at h
-  rw [sb_eq, sb_eq] at h
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h
   have e1 : Nat.div (6 * i + k) 6 = i := by
     change (6 * i + k) / 6 = i
     omega
@@ -196,7 +193,7 @@ theorem ik_h {i k : Nat} (hi : i < 7) (hk : k < 8) :
   have hj : 8 * i + k < 56 := by omega
   have h := IK.all (8 * i + k) hj
   unfold imgKj at h
-  rw [sb_eq, sb_eq] at h
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h
   have e1 : Nat.div (8 * i + k) 8 = i := by
     change (8 * i + k) / 8 = i
     omega

@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinThmEOrb3
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmEWPf23Orb4Data
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -72,7 +74,7 @@ theorem goodFourD_of_noncommute_of' (hΩ : HypOmegaGen Ω)
       R₀ ≤ M → R₀ ≤ (S : Subgroup G) → conjSub s M ∈ Ω ∧ conjSub s R₀ ∈ RSet Ω ∧
         conjSub s R₀ ≤ conjSub s M ∧ conjSub s R₀ ≤ (S : Subgroup G) :=
     fun s hs M R₀ hM hR₀ hR₀M hR₀S => ⟨hΩ.conjInvariant s M hM, RSet.conj hΩ.conjInvariant hR₀ s,
-      conjSub_mono hR₀M, conjSub_le_of_mem hs hR₀S⟩
+      conjSub_mono hR₀M, CFSG.ClassicalInvolution.Asc77.conjSub_le_of_mem hs hR₀S⟩
 
   obtain ⟨zt, hzt⟩ : ∃ zt, zt = t * z * t⁻¹ := ⟨_, rfl⟩
   have hzt1 : IsUniqueInvolution (conjSub t K) zt := hzt ▸ hz.conj t
@@ -230,21 +232,21 @@ theorem goodFourD_of_noncommute_of' (hΩ : HypOmegaGen Ω)
       (∀ y' ∈ conjSub s₄ R, y' * x = x * y') → Subgroup.centralizer ({x} : Set G) ≤ H := by
     intro x hx1 hx2 hc3 hc4
     have hA2 : IsPGroup 2 (Subgroup.zpowers x) :=
-      IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, orderOf_eq_two_of_sq hx1 hx2]; norm_num)
+      IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, orderOf_eq_two_of_involution hx1 hx2]; norm_num)
     have hsup : conjSub s₃ R ⊔ conjSub s₄ R ≤
         Subgroup.centralizer ((Subgroup.zpowers x : Subgroup G) : Set G) := by
-      rw [centralizer_zpowers_eq_singleton]
+      rw [centralizer_zpowers']
       refine sup_le (fun y' hy' => ?_) (fun y' hy' => ?_)
       · rw [Subgroup.mem_centralizer_singleton_iff]
         exact hc3 y' hy'
       · rw [Subgroup.mem_centralizer_singleton_iff]
         exact hc4 y' hy'
     have hXne : Subgroup.centralizer ((Subgroup.zpowers x : Subgroup G) : Set G) ≠ ⊤ := by
-      rw [centralizer_zpowers_eq_singleton]
+      rw [centralizer_zpowers']
       exact hnt hx1
     have := hZ0 hK₃tw hK₄tw (Ne.symm hne34) hR₃mem hR₃K hR₃S hR₄mem hR₄K hR₄S hK₄tw' x hx1 hx2 hA2
       hsup hXne
-    rwa [centralizer_zpowers_eq_singleton] at this
+    rwa [centralizer_zpowers'] at this
   have hne3 : ∀ M : Subgroup G, M = conjSub s₃ K → M ≠ conjSub t K ∧ M ≠ conjSub t K' := by
     rintro M rfl
     exact ⟨ne_of_involution_ne hK₃z hzt1 hzzt, ne_of_involution_ne hK₃z hz't1 hzzt⟩

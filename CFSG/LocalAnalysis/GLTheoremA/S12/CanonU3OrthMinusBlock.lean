@@ -35,7 +35,6 @@ import CFSG.LocalAnalysis.GLTheoremA.S4S.KData
 import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L122AProved
 import CFSG.Milestones.CL_LIT_Gorenstein_Walter_L_balance
 import CFSG.Open.SplitBNPair
-import CFSG.Quasithin.Background.B1
 import CFSG.Quasithin.Background.B3Q
 import CFSG.Quasithin.Background.B3ThreeModel
 import CFSG.Quasithin.Background.B3ThreeStruct
@@ -80,6 +79,8 @@ import CFSG.RankThree.PartOne.S15K.FixedWitt
 import CFSG.RankThree.PartOne.S15K.LayerModel
 import CFSG.RankThree.PartTwo.Sec8.Item86ResProofTwo
 import CFSG.SignalizerFunctorTheorem.NearModels.Unitary.Fixed
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.RingTheory.Ideal.Lattice
 
 public section
 
@@ -273,7 +274,7 @@ theorem false_of_fixedLayer {K : Type} [Field K] [Finite K] [CharP K 2] {V : Typ
   obtain ⟨F, hF, hJF⟩ := hJlay
   have h3q : 3 ∣ Nat.card K + 1 := by
     rw [hK]
-    exact CFSG.RankThree.PartTwo.Sec8.Item82OneProof.three_dvd_two_pow_add_one_of_odd hm
+    exact three_dvd_two_pow_add_one hm
   set W : Submodule K V := fixedSpace y with hW
   set R : Submodule K V := othersSpace y.toLinearMap (X - 1) with hR
   have hcompl : IsCompl W R := hy.fixed_others.1
@@ -584,7 +585,7 @@ theorem selfDual_of_block {K : Type} [Field K] [Finite K] [CharP K 2] {V : Type}
     have hperf : Group.IsPerfect ↥(StatedSU k (Nat.card K) (AdjoinRoot h)) :=
       Group.isPerfect_def.mpr hqAsm.1
     have hk2 : 2 ≤ k :=
-      CFSG.LieType.SemisimpleCentralizers.OrderThree.two_le_of_isQuasisimple_statedSU hqAsm
+      StandardType.l02qu4_two_le_of_isQuasisimple_statedSU hqAsm
     have hyord : orderOf y = 3 := orderOf_eq_prime hy.pow_eq_one hy1
     have hk4 : 2 * k ≤ 8 := by
       have h := CFSG.RankThree.PartOne.S15K.two_mul_multiplicity_le_finrank hQ
@@ -603,7 +604,7 @@ theorem selfDual_of_block {K : Type} [Field K] [Finite K] [CharP K 2] {V : Type}
           hcardQ, Subgroup.card_bot]
         exact odd_one
       · rw [CFSG.LieType.SemisimpleCentralizers.HeldLang.center_statedSU_eq hdata hk3]
-        exact CFSG.LieType.SemisimpleCentralizers.HeldLang.odd_card_subgroupOf_scalars hcardQ
+        exact RankThree.GF2n.Smith81.odd_card_subgroupOf_scalars_aux hcardQ
           (Even.pow_of_ne_zero (by norm_num : Even 2) (by omega)) (by positivity) _
     have hZodd : Odd (Nat.card ↥(Subgroup.center
         (StatedSU k (Nat.card K) (AdjoinRoot h)))) := by
@@ -634,7 +635,7 @@ theorem selfDual_of_block {K : Type} [Field K] [Finite K] [CharP K 2] {V : Type}
       rw [hXcard, Nat.multiplicity_mul hpos1.ne' hpos2.ne', hZ0, add_zero] at hvX2
       exact hvX2
     obtain ⟨eZ⟩ :=
-      CFSG.LieType.SemisimpleCentralizers.OrderThree.nonempty_quotientCenter_mulEquiv_of_surjective
+      Goldschmidt.G37.nonempty_centerQuotientEquiv
         hperf φ hφs hφk
     have hvJ : multiplicity 2 (Nat.card (J ⧸ Subgroup.center J)) = m * (k * (k - 1) / 2) := by
       have hJcard : Nat.card (J ⧸ Subgroup.center J) = Nat.card
@@ -672,7 +673,7 @@ theorem selfDual_of_block {K : Type} [Field K] [Finite K] [CharP K 2] {V : Type}
       rw [← hωord]
       exact orderOf_dvd_natCard _
     rw [Nat.card_units, hEcard] at h3dvd
-    exact (CFSG.LocalAnalysis.GLTheoremA.three_not_dvd_two_pow_sub_one_of_odd hm h3dvd).elim
+    exact (not_three_dvd_two_pow_sub_one hm h3dvd).elim
 
 theorem three_dvd_card_center_of_block {K : Type} [Field K] [Finite K] [CharP K 2] {V : Type}
     [AddCommGroup V] [Module K V] [FiniteDimensional K V] {Q : QuadraticForm K V}

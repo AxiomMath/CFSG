@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S16ONat
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S16OTs
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S16UFix
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 

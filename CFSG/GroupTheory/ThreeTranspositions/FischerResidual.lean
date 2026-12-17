@@ -7,6 +7,7 @@ import CFSG.RankThree.PartOne.FIS.WidthOne
 import CFSG.RankThree.PartOne.FIS.CenterQuotient
 import CFSG.CGT.Timmesfeld75.OddCenter
 import CFSG.LargeExtraspecial.AS35JThreeT
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 

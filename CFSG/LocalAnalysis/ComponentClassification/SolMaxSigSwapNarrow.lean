@@ -38,7 +38,7 @@ theorem card_le_two_of_centralizer_inf [Finite X] {K : Subgroup X} {t : X} (htK 
     rw [h0, mem_bot] at h1
     rw [h1, orderOf_one] at ht
     omega
-  obtain ⟨z, hzF, hz2, hzc⟩ := Sol78H.exists_central_involution hF1 hF2
+  obtain ⟨z, hzF, hz2, hzc⟩ := Sol76.RankOneClass.exists_central_involution hF1 hF2
   have hzt : z ∈ zpowers t := by
     rw [hCFt]
     exact mem_inf.mpr ⟨hzF, mem_centralizer_singleton_iff.mpr (hzc t htF).symm⟩

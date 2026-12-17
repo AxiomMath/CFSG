@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4InputsEndS4
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4GL32
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4EndS3
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -173,7 +175,7 @@ theorem l34EndGL32Step_of_local (hE : L34CyclicCentralEightFact)
       convert h1 using 1
       group
   have hSN : S ≤ normalizer (B : Set G) := fun s hs =>
-    GrS4.mem_normalizer_of_map_le_self (by
+    mem_normalizer_of_map_le (by
       rintro _ ⟨y, hy, rfl⟩
       exact hconj s hs y hy)
   have hinv' : ∀ y ∈ S ⊓ withKernel J, y * y = 1 → y ∈ S ⊓ J := by
@@ -215,7 +217,7 @@ theorem l34EndGL32Step_of_local (hE : L34CyclicCentralEightFact)
     rw [hHtop]
     exact mem_top σ
   obtain ⟨n, hn⟩ : ∃ n : G, ∀ y : ↥B, n⁻¹ * (y : G) * n = (σ y : G) := hσH
-  have hn' : n⁻¹ ∈ normalizer (B : Set G) := GrS4.mem_normalizer_of_map_le_self (by
+  have hn' : n⁻¹ ∈ normalizer (B : Set G) := mem_normalizer_of_map_le (by
     rintro _ ⟨y, hy, rfl⟩
     show n⁻¹ * y * n⁻¹⁻¹ ∈ B
     rw [inv_inv, hn ⟨y, hy⟩]
@@ -229,7 +231,7 @@ theorem l34EndGL32Step_of_inputs (hE : L34CyclicCentralEightFact)
   obtain ⟨-, hU3, hL34, -, hS, -, -⟩ := id hset
   have hJa : J ≤ centralizer ({a} : Set G) := hU3.2.2.2.1
   have hJc := hU3.2.2.2.2.1
-  have hJper : ⁅J, J⁆ = J := commutator_eq_of_isPComponent hJa hJc
+  have hJper : ⁅J, J⁆ = J := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hJa hJc
   have hP : IsSylowTwoIn (S ⊓ J) J := GrS4.isSylowTwoIn_inf hS
   have hZJ : zStarIn J ≤ J := map_subtype_le _
   have hZP : S ⊓ J ⊓ zStarIn J = S ⊓ zStarIn J := by

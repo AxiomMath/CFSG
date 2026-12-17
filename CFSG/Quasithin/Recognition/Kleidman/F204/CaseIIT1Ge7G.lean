@@ -17,15 +17,6 @@ set_option linter.unusedSectionVars false
 
 variable {G : Type} [Group G] [Finite G] {L1 L2 S D X : Subgroup G}
 
-omit [Finite G] in
-private theorem isElemAbelian_of_le' {E F : Subgroup G} (hEF : E ≤ F) (hF : IsElemAbelian 2 F) :
-    IsElemAbelian 2 E := CFSG.Open.IsElemAbelian.mono hF hEF
-
-private theorem vtype_of_mem_nbrs'' {H M : Subgroup G} {u v : Geo H M} (h : v ∈ nbrs u) :
-    vtype v = !vtype u := by
-  have := vtype_ne_of_adj (show (graph _ _ _).Adj u v from h)
-  cases h1 : vtype u <;> cases h2 : vtype v <;> simp_all
-
 section CaseII
 
 variable (F : Frame L1 L2 S D X) (hT1 : ConfigT1 L1 L2 S)
@@ -53,8 +44,8 @@ theorem exists_small_comm {μ : Geo (P1 L1 L2 S) (P2 L1 L2 S)} (hμ : μ ∈ nbr
   have hγn : γ ∈ nbrs α' := hγ
   have hεn : ε ∈ nbrs γ := hε
   have hε3n : ε3 ∈ nbrs ε := hε3
-  have hγt : vtype γ = true := by rw [vtype_of_mem_nbrs'' hγn, hα']; rfl
-  have hεf : vtype ε = false := by rw [vtype_of_mem_nbrs'' hεn, hγt]; rfl
+  have hγt : vtype γ = true := by rw [vtype_of_mem_nbrs hγn, hα']; rfl
+  have hεf : vtype ε = false := by rw [vtype_of_mem_nbrs hεn, hγt]; rfl
   have hU2 := hA.isElemAbelian_Vball (n := 3) (by omega) β
   have hUε3 : Vball 3 β ≤ Qv ε3 := hA.Vball_le_Qv (by omega)
   have hUε : Vball 3 β ≤ stab ε := hUε3.trans (hA.Qv_le_stab_of_mem_nbrs (mem_nbrs_symm hε3n))
@@ -64,7 +55,7 @@ theorem exists_small_comm {μ : Geo (P1 L1 L2 S) (P2 L1 L2 S)} (hμ : μ ∈ nbr
   have hYα' : Y ≤ stab α' := hYγ.trans (hA.Qv_le_stab_of_mem_nbrs (mem_nbrs_symm hγn))
   have hVU : Vn β ≤ Vball 3 β := (Vn_le_Vball_one β).trans (Vball_mono (by norm_num) β)
   have hVY : Vn β ≤ Y := le_inf hVU ((Vn_le_Vball_one β).trans (hA.Vball_le_Qv (by omega)))
-  have hY2 : IsElemAbelian 2 Y := isElemAbelian_of_le' inf_le_left hU2
+  have hY2 : IsElemAbelian 2 Y := LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isElemAbelian_of_le inf_le_left hU2
   have hYQ := relIndex_inf_Qv_le_two F hα' hYα' hY2
   obtain ⟨z0, hz0, hz0Q⟩ := t1II_exists_z F hT1 hc hII
   have hz0V : z0 ∈ Vn β := hA.Zv_le_Vn (mem_nbrs_symm (show β ∈ nbrs α from hc.adj)) hz0

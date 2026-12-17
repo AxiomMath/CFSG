@@ -5,6 +5,8 @@ import CFSG.LocalAnalysis.StandardType.GGSixOrderPAutPSLNonsplitRank
 import CFSG.LocalAnalysis.StandardType.GGLinearTorusCompBasic
 import CFSG.LocalAnalysis.StandardType.GGSixLinearModelOmega
 public import CFSG.Sporadic.Schreier.J4SProfileNode
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -13,12 +15,6 @@ namespace CFSG.StandardType
 namespace LFrameSplit
 
 open Matrix
-
-private theorem lfs_cast_p_ne_zero {F : Type} [Field F] [CharP F 2]
-    {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : (p : F) ≠ 0 := by
-  intro h
-  have h2p : 2 ∣ p := (CharP.cast_eq_zero_iff F 2 p).mp h
-  exact hp2 ((hp.dvd_iff_eq (by norm_num)).mp h2p)
 
 private theorem lfs_coprime_card_units {F : Type} [Field F]
     {p : ℕ} (hp : p.Prime) (h : ¬ p ∣ Nat.card F - 1) :
@@ -32,13 +28,6 @@ private theorem lfs_pow_surjective {F : Type} [Field F]
   intro c
   obtain ⟨μ, hμ⟩ := (powCoprime (lfs_coprime_card_units hp h)).surjective c
   exact ⟨μ, by rwa [powCoprime_apply] at hμ⟩
-
-private theorem lfs_pow_eq_one {F : Type} [Field F]
-    {p : ℕ} (hp : p.Prime) (h : ¬ p ∣ Nat.card F - 1) {ν : Fˣ} (hν : ν ^ p = 1) :
-    ν = 1 := by
-  have hcop := lfs_coprime_card_units hp h
-  apply (powCoprime hcop).injective
-  rw [powCoprime_apply, powCoprime_apply, hν, one_pow]
 
 private theorem lfs_scalar_pow {m : ℕ} {F : Type} [Field F] (u : Fˣ) (k : ℕ) :
     GeneralLinearGroup.scalar (Fin (m + 1)) u ^ k =
@@ -94,7 +83,7 @@ private theorem lfs_unique {m : ℕ} {F : Type} [Field F] [CharP F 2]
       rw [h3] at hp₂
       exact hp₂
     exact TypeA.PGLTor.scalar_injective (by rw [h2, map_one])
-  have hν1 : ν = 1 := lfs_pow_eq_one hp h hνp
+  have hν1 : ν = 1 := units_eq_one_of_pow_eq_one hp h hνp
   rw [hν, hν1, map_one, one_mul]
 
 private theorem lfs_commute {m : ℕ} {F : Type} [Field F] [CharP F 2]
@@ -140,7 +129,7 @@ private theorem lfs_commute {m : ℕ} {F : Type} [Field F] [CharP F 2]
       rw [← h2, ← hconj]
       exact hconjpow
     exact TypeA.PGLTor.scalar_injective (by rw [hscalar, map_one])
-  have hν1 : ν = 1 := lfs_pow_eq_one hp h hνp
+  have hν1 : ν = 1 := units_eq_one_of_pow_eq_one hp h hνp
   rw [hν1, map_one, one_mul] at hν
   exact hν.symm
 
@@ -153,7 +142,7 @@ theorem dvd_card_sub_one_of_ggInducedPairs {m : ℕ} {F : Type} [Field F] [Finit
     (hc : p ^ m * Nat.card ↥(Bs ⊓ Subgroup.centralizer (ψ.range : Set G)) ≤ Nat.card Bs) :
     p ∣ Nat.card F - 1 := by
   by_contra h
-  have hK : (p : F) ≠ 0 := lfs_cast_p_ne_zero hp hp2
+  have hK : (p : F) ≠ 0 := natCast_ne_zero_of_odd hp hp2
   have hnorm : ∀ b : ↥Bs, ∃ A : GL (Fin (m + 1)) F,
       ((b : G), A) ∈ LinFusion.ggInducedPairs ψ ∧ A ^ p = 1 := by
     intro b

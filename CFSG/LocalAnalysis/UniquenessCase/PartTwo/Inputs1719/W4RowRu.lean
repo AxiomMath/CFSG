@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4RowRuPack
 public import CFSG.Quasithin.Background.SmithB45ExcRuClass
 public import CFSG.Quasithin.Background.E3AParamCard
 public import CFSG.Quasithin.Vol2.Ch9KGFFQRAut
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -52,7 +53,7 @@ private theorem two_pow_le_index_sq_2B
           = g⁻¹ * (g * (ruA0 * (g₀ * ruA0 * g₀⁻¹)) * g⁻¹) * g := by group
         _ = 1 := by rw [hconj]; simp
   have h := two_pow_le_index_sq_of_dihedral hW e htL (p := 29) (by norm_num) c hc
-  rw [orderOf_two_zmod_29] at h
+  rw [orderOf_two_zmod_twentyNine] at h
   exact (Nat.pow_le_pow_right (by norm_num) (by norm_num : 24 ≤ 28)).trans h
 
 private theorem two_pow_le_index_sq_2A

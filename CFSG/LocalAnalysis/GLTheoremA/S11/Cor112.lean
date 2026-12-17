@@ -5,6 +5,10 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.I10_20
 public import CFSG.HardMathSupport.Timmesfeld.Proving.TwoLocalAttain
 public import CFSG.LocalAnalysis.GLTheoremA.S11.Inputs16
 public import CFSG.LocalAnalysis.GLTheoremA.S6.Setup
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -49,29 +53,6 @@ private theorem cor112_mem_zpowers_sup {K : Subgroup G} {x : G} (hK : ∀ c ∈ 
   obtain ⟨k, c, hcK, hbk⟩ := hle hb
   exact ⟨k, c, hcK, hbk⟩
 
-omit [Finite G] in
-private theorem cor112_zpow_pow_eq_one {x : G} {p : ℕ} (hxp : x ^ p = 1) (k : ℤ) :
-    (x ^ k) ^ p = 1 := by
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hxp, one_zpow]
-
-omit [Finite G] in
-private theorem cor112_mem_normalizer_of_comm {S : Subgroup G} {x : G}
-    (hS : ∀ s ∈ S, x * s = s * x) : x ∈ Subgroup.normalizer (S : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    have e : x * h * x⁻¹ = h := by rw [hS h hh, mul_inv_cancel_right]
-    rw [e]
-    exact hh
-  · intro hh
-    have e1 : x * (x * h * x⁻¹) = x * h := by
-      rw [hS _ hh]
-      simp [mul_assoc]
-    have e2 : x * h * x⁻¹ = h := mul_left_cancel e1
-    rw [e2] at hh
-    exact hh
-
 private theorem cor112_inf_zpowers_eq_bot {p : ℕ} (hp : p.Prime) {x : G} {E L : Subgroup G}
     (hxp : x ^ p = 1) (hx1 : x ≠ 1) (hxn : x ∉ L) (hEL : E ≤ L) :
     E ⊓ Subgroup.zpowers x = ⊥ := by
@@ -81,7 +62,7 @@ private theorem cor112_inf_zpowers_eq_bot {p : ℕ} (hp : p.Prime) {x : G} {E L 
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hyz
   rw [Subgroup.mem_bot]
   by_contra hne
-  have hdvd : orderOf (x ^ k) ∣ p := orderOf_dvd_of_pow_eq_one (cor112_zpow_pow_eq_one hxp k)
+  have hdvd : orderOf (x ^ k) ∣ p := orderOf_dvd_of_pow_eq_one (invAutD_zpow_pow hxp k)
   have hord : orderOf (x ^ k) = p := by
     rcases (Nat.dvd_prime hp).1 hdvd with h1 | h1
     · exact absurd (orderOf_eq_one_iff.1 h1) hne
@@ -122,7 +103,7 @@ private theorem cor112_transport {p : ℕ} {L : Subgroup G} (T₀ E₀ : Subgrou
       obtain ⟨b₀, hb₀, hb⟩ := Subgroup.mem_map.1 b.2
       apply Subtype.ext
       show (a : G) * (b : G) = (b : G) * (a : G)
-      rw [← ha, ← hb, ← map_mul, ← map_mul, isElemAbelian_commute hE₀a ha₀ hb₀]
+      rw [← ha, ← hb, ← map_mul, ← map_mul, RankThreeUC.S15.tiPair_comm hE₀a ha₀ hb₀]
     · obtain ⟨a₀, ha₀, ha⟩ := Subgroup.mem_map.1 ha
       rw [← ha, ← map_pow, hE₀a.2 a₀ ha₀, map_one]
 
@@ -137,7 +118,7 @@ private theorem cor112_isElemAbelian_sup {p : ℕ} {K : Subgroup G} {x : G} (hK 
     have hcxl : Commute c (x ^ l) := ((show Commute x c from hxK c hc).symm).zpow_right l
     have h1 : Commute (x ^ k * c) (x ^ l) := Commute.mul_left hxl hcxl
     have hxkd : Commute (x ^ k) d := (((show Commute x d from hxK d hd).symm).zpow_right k).symm
-    have hcd : Commute c d := isElemAbelian_commute hK hc hd
+    have hcd : Commute c d := RankThreeUC.S15.tiPair_comm hK hc hd
     have h2 : Commute (x ^ k * c) d := Commute.mul_left hxkd hcd
     have h3 : Commute (x ^ k * c) (x ^ l * d) := Commute.mul_right h1 h2
     apply Subtype.ext
@@ -145,33 +126,8 @@ private theorem cor112_isElemAbelian_sup {p : ℕ} {K : Subgroup G} {x : G} (hK 
     rw [hak, hbl]
     exact h3.eq
   · obtain ⟨k, c, hc, rfl⟩ := cor112_mem_zpowers_sup hxK ha
-    rw [((show Commute x c from hxK c hc).zpow_left k).mul_pow p, cor112_zpow_pow_eq_one hxp k,
+    rw [((show Commute x c from hxK c hc).zpow_left k).mul_pow p, invAutD_zpow_pow hxp k,
       hK.2 c hc, one_mul]
-
-omit [Finite G] in
-private theorem cor112_glaPLayer_gLBConj (p : ℕ) (g : G) (X : Subgroup G) :
-    GLAPLayer p (GLBConj g X) = GLBConj g (GLAPLayer p X) := by
-  refine CFSG.LocalAnalysis.GLTheoremB.gLBConj_eq_of_forall_ge (F := GLAPLayer p)
-    (fun g X => ?_) g X
-  unfold GLBConj
-  rw [Subgroup.map_le_iff_le_comap]
-  refine sSup_le fun L hL => ?_
-  rw [← Subgroup.map_le_iff_le_comap]
-  exact le_sSup (CFSG.LocalAnalysis.GLTheoremB.glaPComponent_gLBConj hL g)
-
-private theorem cor112_two_dvd_card_of_quasisimple {K : Type} [Group K] [Finite K]
-    (hK : CFSG.Open.IsQuasisimple K) : 2 ∣ Nat.card K := by
-  by_contra h
-  have hodd : Odd (Nat.card K) := Nat.odd_iff.2 (Nat.two_dvd_ne_zero.1 h)
-  have : Group.IsSolvable K := CFSG.Milestones.odd_order_solvable hodd
-  have : Nontrivial K := isQuasisimple_nontrivial hK
-  have : Group.IsPerfect K := ⟨hK.1⟩
-  exact Group.IsPerfect.not_isSolvable K ‹_›
-
-omit [Finite G] in
-theorem mem_normalizer_glaPLayer {p : ℕ} {X : Subgroup G} {g : G} (hg : g ∈ Subgroup.normalizer (X : Set G)) :
-    g ∈ Subgroup.normalizer (GLAPLayer p X : Set G) := by
-  rw [mem_normalizer_iff_gLBConj_eq, ← cor112_glaPLayer_gLBConj, gLBConj_eq_of_mem_normalizer hg]
 
 theorem le_twoLocalRank_sub {q r : ℕ} (hq : q.Prime) {L S E : Subgroup G} (hSL : S ≤ L) (hS : IsPGroup 2 S)
     (hSne : S ≠ ⊥) (hEL : E ≤ L) (hES : E ≤ Subgroup.normalizer (S : Set G)) (hE : IsElemAbelian q E)
@@ -193,7 +149,7 @@ theorem le_twoLocalRank_sub {q r : ℕ} (hq : q.Prime) {L S E : Subgroup G} (hSL
     exact hn
   have hE' : IsElemAbelian q (E.subgroupOf L) := by
     refine ⟨⟨⟨fun a b => Subtype.ext (Subtype.ext
-      (isElemAbelian_commute hE (Subgroup.mem_subgroupOf.1 a.2) (Subgroup.mem_subgroupOf.1 b.2)))⟩⟩,
+      (RankThreeUC.S15.tiPair_comm hE (Subgroup.mem_subgroupOf.1 a.2) (Subgroup.mem_subgroupOf.1 b.2)))⟩⟩,
       fun a ha => Subtype.ext ?_⟩
     simpa using hE.2 (a : G) (Subgroup.mem_subgroupOf.1 ha)
   have hcard : Nat.card (E.subgroupOf L) = q ^ r :=
@@ -206,7 +162,7 @@ theorem rank_add_one_le {p : ℕ} (hp : p.Prime) {L : Subgroup G} {x : G} {X : S
   have : Fact p.Prime := ⟨hp⟩
   have h2 : 2 ∣ Nat.card ↥L := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (GLAPPrimeCore p ↥L)]
-    exact Dvd.dvd.mul_right (cor112_two_dvd_card_of_quasisimple
+    exact Dvd.dvd.mul_right (kds_two_dvd_card
       (isQuasisimple_pQuot_of_glaPComponent hp hL)) _
   obtain ⟨g, hg⟩ := exists_prime_orderOf_dvd_card' (G := ↥L) 2 h2
   have hg1 : g ≠ 1 := by
@@ -224,12 +180,12 @@ theorem rank_add_one_le {p : ℕ} (hp : p.Prime) {L : Subgroup G} {x : G} {X : S
   have hxE : ∀ e ∈ E₀.map L.subtype, x * e = e * x := fun e he => hxcomm e (hEL he)
   have hxT : ∀ t ∈ T₀.map L.subtype, x * t = t * x := fun t ht => hxcomm t (hTL ht)
   have hxNE : x ∈ Subgroup.normalizer ((E₀.map L.subtype : Subgroup G) : Set G) :=
-    cor112_mem_normalizer_of_comm hxE
+    normalizer_of_commute hxE
   have hxNT : x ∈ Subgroup.normalizer ((T₀.map L.subtype : Subgroup G) : Set G) :=
-    cor112_mem_normalizer_of_comm hxT
+    normalizer_of_commute hxT
   have hcard : Nat.card ((E₀.map L.subtype ⊔ Subgroup.zpowers x : Subgroup G)) =
       p ^ (GLATwoLocalRank p ↥L + 1) := by
-    have h := CFSG.LocalAnalysis.GLTheoremA.card_sup_mul_card_inf_of_le_normalizer
+    have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
       (Subgroup.zpowers_le.2 hxNE)
     rw [hinf, Subgroup.card_bot, Nat.card_zpowers, orderOf_eq_prime hxp hx1, hEc', hE₀c,
       mul_one] at h
@@ -251,7 +207,7 @@ theorem comm_ne_bot {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {B L : Subgroup G} 
     (hLnorm : ∀ g ∈ Subgroup.centralizer ({x} : Set G), g ∈ Subgroup.normalizer (L : Set G)) :
     (⁅B ⊓ L, nGen (B ⊓ L) L⁆ : Subgroup G) ≠ ⊥ := by
   obtain ⟨T, hTC, hT2, hBT, hTcomm, hTne⟩ :=
-    exists_two_group_comm_eq hp hp2 (isPGroup_of_isElemAbelian hB) hess
+    exists_two_group_comm_eq hp hp2 (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hB) hess
   have hxL : ∀ l ∈ L, x * l = l * x := fun l hl =>
     (Subgroup.mem_centralizer_singleton_iff.1 (hLn hl)).symm
   have hBdec : ∀ b ∈ B, ∃ k : ℤ, ∃ c ∈ B ⊓ L, b = x ^ k * c := fun b hb => by
@@ -320,7 +276,7 @@ theorem cor112_indep {m p : ℕ} (hctx : ThmACtx G m) (hsf : StageFacts G m) (h1
   have hLnorm : ∀ g ∈ Subgroup.centralizer ({x} : Set G), g ∈ Subgroup.normalizer (L : Set G) := by
     intro g hg
     rw [← hlayer]
-    exact mem_normalizer_glaPLayer (Subgroup.le_normalizer hg)
+    exact HardMathSupport.Solomon.UniquenessMaximal.Sec7.mem_normalizer_glaPLayer (Subgroup.le_normalizer hg)
   have hcomm : (⁅B ⊓ L, nGen (B ⊓ L) L⁆ : Subgroup G) ≠ ⊥ :=
     comm_ne_bot hp hp2 hR.2.1.1.1.1.2.1 hH.elem hd hxL hLnorm
   refine ⟨hd, ?_, hnoZ, hcomm⟩
@@ -344,7 +300,7 @@ theorem cor112_indep {m p : ℕ} (hctx : ThmACtx G m) (hsf : StageFacts G m) (h1
   obtain ⟨T, hTL, hT2, hTn, hTne⟩ := hex
   have hcard : Nat.card ↥(B ⊓ L) = p ^ (m - 1) := card_inf_eq hH hd
   have hge : m - 1 ≤ GLATwoLocalRank p ↥L :=
-    le_twoLocalRank_sub hp hTL hT2 hTne inf_le_right hTn (isElemAbelian_mono hH.elem inf_le_left) hcard
+    le_twoLocalRank_sub hp hTL hT2 hTne inf_le_right hTn (MovingAround.l1110_isElemAbelian_of_le hH.elem inf_le_left) hcard
   exact le_antisymm hle hge
 
 end S11

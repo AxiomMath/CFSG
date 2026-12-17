@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.Chevalley.SteinbergBUF4CyclotomicFourSetup
 public import CFSG.RankThree.Chevalley.SteinbergBUF4CyclotomicFourTools
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public noncomputable section
 
@@ -20,50 +21,6 @@ theorem adjointGroup_inf_centralizer_rootDiagUnit_eq_parabolic {M : Type} [Field
     (EvenF4QPlus.F4_rootCharStabilizer_le_kernelReflectionGroup hp hp3 hcp hc1)
   rw [toralCentralizer, toralRootGroup, hker, ← subsystemGroup_eq_rootSpan] at h1
   exact h1
-
-theorem exists_rootDiagUnit_of_conj_parabolic {L Ω : Type} [Field L] [Field Ω] (ι : L →+* Ω)
-    {p : ℕ} (hp : p.Prime) {x₀ : ModGL Tag.F4 L} (hx₀ : x₀ ∈ torusGroup Tag.F4 L)
-    (hxp : orderOf (baseChangeGL ι x₀) = p) (u : WeylGroup Tag.F4) {J : Set (Fin Tag.F4.rank)}
-    (hu : (fun α => u • α) '' {α | IsRoot Tag.F4 α ∧ torusRootChar (baseChangeGL ι x₀) α = 1} =
-      parabolicRoots Tag.F4 J) :
-    ∃ c : Fin Tag.F4.rank → Lˣ,
-      canonicalRep (coxeterSystem Tag.F4) L u * x₀ * (canonicalRep (coxeterSystem Tag.F4) L u)⁻¹ =
-        rootDiagUnit Tag.F4 c ∧ c ^ p = 1 ∧ c ≠ 1 ∧ rootCharKernel c = parabolicRoots Tag.F4 J := by
-  set y₀ := canonicalRep (coxeterSystem Tag.F4) L u * x₀ *
-    (canonicalRep (coxeterSystem Tag.F4) L u)⁻¹ with hy₀
-  have hy₀H : y₀ ∈ torusGroup Tag.F4 L :=
-    (Subgroup.mem_normalizer_iff.1 (canonicalRep_mem_normalizer u) x₀).1 hx₀
-  have hinj := baseChangeGL_injective (τ := Tag.F4) ι
-  have hord : orderOf y₀ = p := by
-    rw [hy₀, ← MulAut.conj_apply, ← MulEquiv.coe_toMonoidHom,
-      orderOf_injective _ (MulAut.conj _).injective x₀,
-      ← orderOf_injective _ hinj x₀, hxp]
-  obtain ⟨c, hc⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hy₀H
-  have hcp : c ^ p = 1 := rootDiagUnit_injective (by
-    rw [← rootDiagUnit_pow, ← hc, ← hord, pow_orderOf_eq_one, rootDiagUnit_one])
-  have hc1 : c ≠ 1 := fun h1 => by
-    rw [h1, rootDiagUnit_one] at hc
-    rw [hc, orderOf_one] at hord
-    exact hp.one_lt.ne hord
-  have hker₀ : {β | IsRoot Tag.F4 β ∧ torusRootChar y₀ β = 1} = parabolicRoots Tag.F4 J := by
-    rw [← hu]
-    have e := EvenF4QPlus.survivingRoots_canonicalRep_conj (L := L) hx₀ u
-    rw [← hy₀] at e
-    rw [e]
-    congr 1
-    ext α
-    simp only [Set.mem_ofPred_eq, torusRootChar_baseChangeGL, map_eq_one_iff _ ι.injective]
-  refine ⟨c, hc, hcp, hc1, ?_⟩
-  rw [← hker₀]
-  ext β
-  constructor
-  · rintro ⟨hβ, h1⟩
-    refine ⟨hβ, ?_⟩
-    rw [hc, EvenF4QPlus.torusRootChar_rootDiagUnit c hβ, h1, Units.val_one]
-  · rintro ⟨hβ, h1⟩
-    refine ⟨hβ, ?_⟩
-    rw [hc, EvenF4QPlus.torusRootChar_rootDiagUnit c hβ] at h1
-    exact Units.val_eq_one.1 h1
 
 theorem smul_eq_neg_smul_of_weylAct_eq_neg {J : Set (Fin Tag.F4.rank)} {v w' : WeylGroup Tag.F4}
     (h : ∀ z ∈ Submodule.span ℝ (ofLattice '' parabolicRoots Tag.F4 J),
@@ -88,8 +45,8 @@ theorem canonicalRep_conj_eq_of_smul_single {M : Type} [Field M] [CharP M 2]
       (canonicalRep (coxeterSystem Tag.F4) M v')⁻¹ * canonicalRep (coxeterSystem Tag.F4) M v *
         pinnedX Tag.F4 M α c := by
     intro α hα hvα c
-    have e1 := canonicalRep_mul_pinnedX_mul_inv_of_two h2 v hα c
-    have e2 := canonicalRep_mul_pinnedX_mul_inv_of_two h2 v' hα c
+    have e1 := StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 v hα c
+    have e2 := StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 v' hα c
     rw [hvα, ← e2] at e1
     calc pinnedX Tag.F4 M α c * ((canonicalRep (coxeterSystem Tag.F4) M v')⁻¹ *
           canonicalRep (coxeterSystem Tag.F4) M v) =
@@ -124,7 +81,7 @@ theorem canonicalRep_simple_pair_zpow {M : Type} [Field M] [CharP M 2] (i j : Fi
       (weylElt Tag.F4 M i 1 * weylElt Tag.F4 M j 1) ^ ε := by
   have h1 : canonicalRep (coxeterSystem Tag.F4) M (simple Tag.F4 i * simple Tag.F4 j) =
       weylElt Tag.F4 M i 1 * weylElt Tag.F4 M j 1 := by
-    rw [EvenF4QPlus.canonicalRep_mul_of_charTwo, canonicalRep_simple, canonicalRep_simple]
+    rw [StandardType.KG87B.canonicalRep_mul_two, canonicalRep_simple, canonicalRep_simple]
   rcases hε with rfl | rfl
   · rw [zpow_one, zpow_one, h1]
   · rw [_root_.zpow_neg_one, _root_.zpow_neg_one, ← EvenF4QPlus.canonicalRep_inv_of_charTwo, h1]
@@ -152,29 +109,6 @@ theorem mem_pairCharKernelTorus {M : Type} [Field M] {i j : Fin Tag.F4.rank}
       torusRootChar h (Pi.single i 1) = 1 ∧ torusRootChar h (Pi.single j 1) = 1 :=
   Iff.rfl
 
-theorem commutator_sup_le_of_abelian {G : Type*} [Group G] {H Q : Subgroup G}
-    (hH : ∀ a ∈ H, ∀ b ∈ H, a * b = b * a) (hN : H ≤ Subgroup.normalizer (Q : Set G)) :
-    ⁅H ⊔ Q, H ⊔ Q⁆ ≤ Q := by
-  have hcoe := Subgroup.coe_mul_of_left_le_normalizer_right H Q hN
-  have hconj : ∀ h ∈ H, ∀ q ∈ Q, h * q * h⁻¹ ∈ Q := fun h hh q hq =>
-    (Subgroup.mem_normalizer_iff.1 (hN hh) q).1 hq
-  refine Subgroup.commutator_le.2 fun a ha b hb => ?_
-  have ha' : a ∈ (H : Set G) * (Q : Set G) := by rw [← hcoe]; exact ha
-  have hb' : b ∈ (H : Set G) * (Q : Set G) := by rw [← hcoe]; exact hb
-  obtain ⟨h₁, hh₁, q₁, hq₁, rfl⟩ := ha'
-  obtain ⟨h₂, hh₂, q₂, hq₂, rfl⟩ := hb'
-  have e : ⁅h₁ * q₁, h₂ * q₂⁆ = (h₁ * q₁ * h₁⁻¹) * ((h₁ * h₂) * (q₂ * q₁⁻¹) * (h₁ * h₂)⁻¹) *
-      ((h₁ * h₂ * h₁⁻¹) * q₂⁻¹ * (h₁ * h₂ * h₁⁻¹)⁻¹) * (h₁ * h₂ * h₁⁻¹ * h₂⁻¹) := by
-    rw [commutatorElement_def]
-    group
-  have h4 : h₁ * h₂ * h₁⁻¹ * h₂⁻¹ = 1 := by
-    rw [hH h₁ hh₁ h₂ hh₂]
-    group
-  rw [e, h4, mul_one]
-  exact mul_mem (mul_mem (hconj _ hh₁ _ hq₁)
-    (hconj _ (mul_mem hh₁ hh₂) _ (mul_mem hq₂ (inv_mem hq₁))))
-    (hconj _ (mul_mem (mul_mem hh₁ hh₂) (inv_mem hh₁)) _ (inv_mem hq₂))
-
 theorem levi_fixed_commutator_eq {M : Type} [Field M] (J : Set (Fin Tag.F4.rank))
     (θ : ModGL Tag.F4 M →* ModGL Tag.F4 M)
     (hperf : Group.IsPerfect ↥(subsystemGroup Tag.F4 M J ⊓ θ.eqLocus (MonoidHom.id _))) :
@@ -186,11 +120,11 @@ theorem levi_fixed_commutator_eq {M : Type} [Field M] (J : Set (Fin Tag.F4.rank)
       Subgroup.normalizer (subsystemGroup Tag.F4 M J : Set (ModGL Tag.F4 M)) := by
     rw [subsystemGroup_eq_rootSpan]
     exact torusGroup_le_normalizer_rootSpan fun α hα => hα.1
-  have hLQ := commutator_sup_le_of_abelian hHab hnorm
+  have hLQ := shift_commutator_sup_le hHab hnorm
   apply le_antisymm
   · intro z hz
     refine Subgroup.mem_inf.2 ⟨hLQ (Subgroup.commutator_mono inf_le_left inf_le_left hz), ?_⟩
-    exact (commutator_le_of_self _ hz).2
+    exact (Subgroup.commutator_le_self _ hz).2
   · calc subsystemGroup Tag.F4 M J ⊓ θ.eqLocus (MonoidHom.id _) =
         ⁅subsystemGroup Tag.F4 M J ⊓ θ.eqLocus (MonoidHom.id _),
           subsystemGroup Tag.F4 M J ⊓ θ.eqLocus (MonoidHom.id _)⁆ :=

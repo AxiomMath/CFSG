@@ -5,6 +5,12 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 import CFSG.LocalAnalysis.RankThreeEvenClassification.SolvableMinimalNormal
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.PerfectResiduals
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -12,10 +18,6 @@ namespace CFSG.RankThree.PartTwo.Sec14.Item148HJ
 
 open Equiv
 open scoped commutatorElement
-
-theorem conj_mem_of_mem_normalizer {G : Type*} [Group G] {V : Subgroup G} {c v : G}
-    (hc : c ∈ Subgroup.normalizer (V : Set G)) (hv : v ∈ V) : c * v * c⁻¹ ∈ V :=
-  (Subgroup.mem_normalizer_iff.mp hc v).mp hv
 
 theorem not_isSolvable_of_le_commutator {G : Type*} [Group G] {H K : Subgroup G} (hHK : H ≤ K)
     (hH : H ≤ ⁅H, H⁆) (hne : H ≠ ⊥) : ¬ Group.IsSolvable K := by
@@ -122,8 +124,8 @@ theorem mem_list_of_mem (h : RepData c l r) {V : Subgroup (Perm (Fin 6))}
   rw [not_or] at hcon
   obtain ⟨hv1, hvl⟩ := hcon
   have hsign : Perm.sign v = 1 := Perm.mem_alternatingGroup.mp (hVA hv)
-  have m₁ : c * v * c⁻¹ ∈ V := conj_mem_of_mem_normalizer hcV hv
-  have m₂ : c * (c * v * c⁻¹) * c⁻¹ ∈ V := conj_mem_of_mem_normalizer hcV m₁
+  have m₁ : c * v * c⁻¹ ∈ V := uq_conj_mem hcV hv
+  have m₂ : c * (c * v * c⁻¹) * c⁻¹ ∈ V := uq_conj_mem hcV m₁
   have key : ∀ w ∈ V, w ≠ 1 → w ^ 3 = 1 → False := fun w hw hw1 hw3 =>
     hV3 ((orderOf_eq_prime hw3 hw1) ▸ Subgroup.orderOf_dvd_natCard V hw)
   rcases h.w3 v hsign hv1 hvl with ⟨e₁, e₃⟩ | ⟨e₁, e₃⟩ | ⟨e₁, e₃⟩
@@ -151,21 +153,6 @@ theorem mem_of_inS {K : Subgroup (Perm (Fin 6))} {u v : Perm (Fin 6)} (hu : u �
   · exact hcu
   · exact mul_mem hu hcu
 
-theorem le_normalizer_map_subtype {G : Type*} [Group G] {T : Subgroup G} {N : Subgroup T}
-    (hN : N.Normal) : T ≤ Subgroup.normalizer ((N.map T.subtype : Subgroup G) : Set G) := by
-  have hle : N.map T.subtype ≤ T := Subgroup.map_subtype_le N
-  have h : ((N.map T.subtype).subgroupOf T).Normal := by
-    rwa [Subgroup.subgroupOf, Subgroup.comap_map_eq_self_of_injective T.subtype_injective]
-  exact (Subgroup.normal_subgroupOf_iff_le_normalizer hle).mp h
-
-theorem card_alternatingGroup_six : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [nat_card_alternatingGroup, Nat.card_fin]
-  rfl
-
-theorem card_alternatingGroup_five : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [nat_card_alternatingGroup, Nat.card_fin]
-  rfl
-
 theorem le_normalizer_of_rep (h : RepData c l r) (h7 : NotSolvableReps c r)
     {T U : Subgroup (Perm (Fin 6))} (hTA : T ≤ alternatingGroup (Fin 6))
     (hcT : c ∈ Subgroup.normalizer (T : Set (Perm (Fin 6)))) (hTs : Group.IsSolvable T)
@@ -183,8 +170,8 @@ theorem le_normalizer_of_rep (h : RepData c l r) (h7 : NotSolvableReps c r)
   have hUA : U ≤ alternatingGroup (Fin 6) := hUT.trans hTA
   have hu₀l : u₀ ∈ l := (mem_list_of_mem h hUA hcU hU3 hu₀U).resolve_left hu₀1'
   obtain ⟨hu₀2, -, hcu₀l, hu₀c, -⟩ := h.inv u₀ hu₀l
-  have hcu₀U : c * u₀ * c⁻¹ ∈ U := conj_mem_of_mem_normalizer hcU hu₀U
-  have hT360 : Nat.card T ∣ 360 := card_alternatingGroup_six ▸ Subgroup.card_dvd_of_le hTA
+  have hcu₀U : c * u₀ * c⁻¹ ∈ U := uq_conj_mem hcU hu₀U
+  have hT360 : Nat.card T ∣ 360 := ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six ▸ Subgroup.card_dvd_of_le hTA
   have : Nontrivial T := ⟨⟨⟨u₀, hUT hu₀U⟩, 1, fun h1 => hu₀1' (congrArg Subtype.val h1)⟩⟩
   obtain ⟨M, hM⟩ :=
     CFSG.RankThreeEvenClassification.Helpers.exists_minimal_nontrivial_normal (G := T)
@@ -210,7 +197,7 @@ theorem le_normalizer_of_rep (h : RepData c l r) (h7 : NotSolvableReps c r)
   have hchar : ∀ N : Subgroup T, N.Characteristic →
       c ∈ Subgroup.normalizer ((N.map T.subtype : Subgroup (Perm (Fin 6))) : Set (Perm (Fin 6))) :=
     fun N hN =>
-      CFSG.RankThreeCoreUniqueness.Helpers.normalizer_le_normalizer_characteristic_map T N hN hcT
+      normalizer_le_normalizer_characteristic_map T N hN hcT
   obtain ⟨⟨m, hmM⟩, hm1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hMne
   set y : Perm (Fin 6) := ((m : T) : Perm (Fin 6)) with hydef
   have hy1 : y ≠ 1 := fun h1 => hm1 (Subtype.ext (Subtype.ext h1))
@@ -230,13 +217,13 @@ theorem le_normalizer_of_rep (h : RepData c l r) (h7 : NotSolvableReps c r)
     have hyN : y ∈ N := ⟨m, hMN hmM, rfl⟩
     have hNA : N ≤ alternatingGroup (Fin 6) := hNT.trans hTA
     have hyl : y ∈ l := (mem_list_of_mem h hNA hcN hN3 hyN).resolve_left hy1
-    have hcyN : c * y * c⁻¹ ∈ N := conj_mem_of_mem_normalizer hcN hyN
+    have hcyN : c * y * c⁻¹ ∈ N := uq_conj_mem hcN hyN
     rcases h.reps u₀ hu₀l y hyl with hS | ⟨k, k', hkk, h₁, h₂, h₃, h₄⟩
     · have hyU : y ∈ U := mem_of_inS hu₀U hcu₀U hS
-      have hcyU : c * y * c⁻¹ ∈ U := conj_mem_of_mem_normalizer hcU hyU
+      have hcyU : c * y * c⁻¹ ∈ U := uq_conj_mem hcU hyU
       have hS' : InS c y u₀ := h.symm u₀ hu₀l y hyl hS
       have hu₀N : u₀ ∈ N := mem_of_inS hyN hcyN hS'
-      have hcu₀N : c * u₀ * c⁻¹ ∈ N := conj_mem_of_mem_normalizer hcN hu₀N
+      have hcu₀N : c * u₀ * c⁻¹ ∈ N := uq_conj_mem hcN hu₀N
       have hNU : N ≤ U := by
         intro x hx
         rcases inS_of_mem h hNA hcN hN3 hyN hy1 hx with rfl | hx'
@@ -248,7 +235,7 @@ theorem le_normalizer_of_rep (h : RepData c l r) (h7 : NotSolvableReps c r)
         · exact one_mem N
         · exact mem_of_inS hu₀N hcu₀N hx'
       rw [le_antisymm hUN hNU]
-      exact le_normalizer_map_subtype CFSG.pCore_normal
+      exact section15_le_normalizer_map_subtype_of_normal CFSG.pCore_normal
     · exact absurd hTs (h7 k k' hkk T (mem_of_inS (hUT hu₀U) (hUT hcu₀U) h₁)
         (mem_of_inS (hUT hu₀U) (hUT hcu₀U) h₂) (mem_of_inS (hNT hyN) (hNT hcyN) h₃)
         (mem_of_inS (hNT hyN) (hNT hcyN) h₄))
@@ -256,7 +243,7 @@ theorem le_normalizer_of_rep (h : RepData c l r) (h7 : NotSolvableReps c r)
     exfalso
     set M' := M.map T.subtype with hM'def
     have hM'T : T ≤ Subgroup.normalizer (M' : Set (Perm (Fin 6))) :=
-      le_normalizer_map_subtype hMn
+      section15_le_normalizer_map_subtype_of_normal hMn
     have hM'comm : ∀ a ∈ M', ∀ b ∈ M', a * b = b * a := by
       rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
       have := hMcomm.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩
@@ -271,7 +258,7 @@ theorem le_normalizer_of_rep (h : RepData c l r) (h7 : NotSolvableReps c r)
       intro v hvU hvl
       have hv2 : v * v = 1 := (h.inv v hvl).1
       have hvi : v⁻¹ = v := inv_eq_of_mul_eq_one_right hv2
-      have hvy : v * y * v⁻¹ ∈ M' := conj_mem_of_mem_normalizer (hM'T (hUT hvU)) hyM
+      have hvy : v * y * v⁻¹ ∈ M' := uq_conj_mem (hM'T (hUT hvU)) hyM
       have hc := hM'comm y hyM _ hvy
       have hz : y * (v * y * v⁻¹) ∈ M' := mul_mem hyM hvy
       have key : v * (y * (v * y * v⁻¹)) * v⁻¹ = y * (v * y * v⁻¹) := by
@@ -335,7 +322,7 @@ theorem le_normalizer_of_rep (h : RepData c l r) (h7 : NotSolvableReps c r)
     have hNy : N = Subgroup.zpowers y :=
       (Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr hyN)
         (by rw [Nat.card_zpowers, hy5, hNcard])).symm
-    have hcy : c * y * c⁻¹ ∈ Subgroup.zpowers y := hNy ▸ conj_mem_of_mem_normalizer hcN hyN
+    have hcy : c * y * c⁻¹ ∈ Subgroup.zpowers y := hNy ▸ uq_conj_mem hcN hyN
     rw [mem_zpowers_iff_mem_range_orderOf, hy5] at hcy
     obtain ⟨i, hi, hiy⟩ := Finset.mem_image.mp hcy
     obtain ⟨f₁, f₂, f₃, f₄⟩ := h.five y hy1 (by rw [← hy5]; exact pow_orderOf_eq_one y)
@@ -353,15 +340,15 @@ end Rep
 
 theorem cycleType_cA : cA.cycleType = Multiset.replicate 1 3 := by
   rw [Multiset.replicate_one]
-  exact card_support_eq_three_iff.mp (by decide)
+  exact card_supportFinset_eq_three_iff.mp (by decide)
 
 theorem cycleType_cB : cB.cycleType = Multiset.replicate 2 3 := by
   have hd : (swap 0 1 * swap 1 2 : Perm (Fin 6)).Disjoint (swap 3 4 * swap 4 5) := fun i => by
     fin_cases i <;> decide
   have h₁ : (swap 0 1 * swap 1 2 : Perm (Fin 6)).cycleType = {3} :=
-    card_support_eq_three_iff.mp (by decide)
+    card_supportFinset_eq_three_iff.mp (by decide)
   have h₂ : (swap 3 4 * swap 4 5 : Perm (Fin 6)).cycleType = {3} :=
-    card_support_eq_three_iff.mp (by decide)
+    card_supportFinset_eq_three_iff.mp (by decide)
   rw [cB, hd.cycleType_mul, h₁, h₂]
   rfl
 

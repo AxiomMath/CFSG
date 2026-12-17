@@ -11,13 +11,6 @@ open CFSG.LieType.Steinberg.Adjoint
 
 set_option linter.unusedSectionVars false
 
-theorem conjSub_eq_of_mem_normalizer {G : Type*} [Group G] {A : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (A : Set G)) : conjSub g A = A := by
-  ext x
-  rw [mem_conjSub_iff]
-  have h := (Subgroup.mem_normalizer_iff.1 (inv_mem hg) x).symm
-  simpa using h
-
 theorem conjSub_le_of_mem {G : Type*} [Group G] {A : Subgroup G} {n : G} (hn : n ∈ A) :
     conjSub n A ≤ A := by
   intro x hx
@@ -25,14 +18,6 @@ theorem conjSub_le_of_mem {G : Type*} [Group G] {A : Subgroup G} {n : G} (hn : n
   have : x = n * (n⁻¹ * x * n) * n⁻¹ := by group
   rw [this]
   exact mul_mem (mul_mem hn hx) (inv_mem hn)
-
-theorem conjSub_le_of_mem_of_le {G : Type*} [Group G] {A H : Subgroup G} {n : G} (hn : n ∈ H)
-    (hA : A ≤ H) : conjSub n A ≤ H :=
-  (conjSub_mono n hA).trans (conjSub_le_of_mem hn)
-
-theorem conjSub_inv_conjSub {G : Type*} [Group G] (g : G) (A : Subgroup G) :
-    conjSub g⁻¹ (conjSub g A) = A := by
-  rw [← conjSub_mul, inv_mul_cancel, conjSub_one]
 
 
 variable (τ : Tag) (K : Type) [Field K]

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank62xLift
 import CFSG.LocalAnalysis.RankThreeUC.TheoremDClauseCCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -12,22 +13,6 @@ open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers Subgroup
 section Comm
 
 variable {G : Type} [Group G]
-
-private theorem final62x_isMulCommutative_of {H : Subgroup G}
-    (h : ∀ a ∈ H, ∀ b ∈ H, a * b = b * a) : IsMulCommutative H :=
-  ⟨⟨fun a b => Subtype.ext (h a a.2 b b.2)⟩⟩
-
-private theorem final62x_comm {H : Subgroup G} (hH : IsMulCommutative H) {a b : G} (ha : a ∈ H)
-    (hb : b ∈ H) : a * b = b * a :=
-  congrArg Subtype.val (hH.is_comm.comm (⟨a, ha⟩ : H) ⟨b, hb⟩)
-
-private theorem final62x_le_of_isSubnormal {H K : Subgroup G} (h : IsSubnormal H K) : H ≤ K :=
-  h.le
-
-private theorem final62x_isKGroup_of_section {A B : Type} [Group A] [Group B]
-    (hA : CFSG.IsKGroup A) (H : Subgroup A) (π : H →* B) (hπ : Function.Surjective π) :
-    CFSG.IsKGroup B :=
-  (hA.subgroup H).of_surjective π hπ
 
 
 private noncomputable def final62xPsi (J O : Subgroup G) [(O.subgroupOf (J ⊔ O)).Normal] :
@@ -73,26 +58,6 @@ section Aux
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem final62x_le_pRank {f k : ℕ} (hf : 1 < f) {H E : Subgroup G} (hEH : E ≤ H)
-    (hE : IsElemAbelian f E) (hcard : Nat.card E = f ^ k) : k ≤ CFSG.Open.pRank f H :=
-  CFSG.SectionRank.le_pRank hf hEH hE hcard
-
-private theorem final62x_card_eq_pow_pRank {f : ℕ} (hf : f.Prime) {E : Subgroup G}
-    (hE : IsElemAbelian f E) : Nat.card E = f ^ CFSG.Open.pRank f E := by
-  have : Fact f.Prime := ⟨hf⟩
-  have hp : IsPGroup f E := fun g => ⟨1, Subtype.ext (by simpa using hE.2 (g : G) g.2)⟩
-  obtain ⟨k, hk⟩ := hp.exists_card_eq
-  have h1 : k ≤ CFSG.Open.pRank f E := final62x_le_pRank hf.one_lt le_rfl hE hk
-  have h2 : CFSG.Open.pRank f E ≤ k := by
-    unfold CFSG.Open.pRank
-    refine csSup_le' ?_
-    rintro r ⟨E', hE'E, -, hcard⟩
-    have : f ^ r ≤ f ^ k := by
-      rw [← hcard, ← hk]
-      exact Subgroup.card_le_of_le hE'E
-    exact (Nat.pow_le_pow_iff_right hf.one_lt).mp this
-  rw [hk, le_antisymm h1 h2]
-
 private theorem final62x_comm_of_isPGroup {f : ℕ} (hf : f.Prime) {E Q : Subgroup G}
     (hE : IsPGroup f E) (hEi : ¬ f ∣ E.index) (hEc : IsMulCommutative E) (hQ : IsPGroup f Q) :
     IsMulCommutative Q := by
@@ -100,13 +65,13 @@ private theorem final62x_comm_of_isPGroup {f : ℕ} (hf : f.Prime) {E Q : Subgro
   let S : Sylow f G := hE.toSylow hEi
   obtain ⟨S', hQS'⟩ := hQ.exists_le_sylow
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G S S'
-  refine final62x_isMulCommutative_of fun a ha b hb => ?_
+  refine otg2_isMulCommutative fun a ha b hb => ?_
   have ha' : a ∈ ((g • S : Sylow f G) : Subgroup G) := hg ▸ hQS' ha
   have hb' : b ∈ ((g • S : Sylow f G) : Subgroup G) := hg ▸ hQS' hb
   rw [Sylow.coe_subgroup_smul, Subgroup.mem_smul_pointwise_iff_exists] at ha' hb'
   obtain ⟨s, hs, rfl⟩ := ha'
   obtain ⟨t, ht, rfl⟩ := hb'
-  have h := final62x_comm hEc (by simpa [S] using hs) (by simpa [S] using ht)
+  have h := v_comm hEc (by simpa [S] using hs) (by simpa [S] using ht)
   simp only [MulAut.smul_def, MulAut.conj_apply]
   calc g * s * g⁻¹ * (g * t * g⁻¹) = g * (s * t) * g⁻¹ := by group
     _ = g * (t * s) * g⁻¹ := by rw [h]
@@ -122,7 +87,7 @@ theorem false_of_closing_paragraph (hK : KFactAbelianSylowRankThree) {f : ℕ} (
     (hJ3 : CFSG.Open.pRank f J = 3) (hFJ : CFSG.Open.pRank f (F ⊓ J) = 3) : False := by
   have hfact : Fact f.Prime := ⟨hf⟩
   obtain ⟨hJsub, ⟨-, hKsub, hnormO, hq⟩, -⟩ := hJ
-  have hJX : J ≤ centralizer ({a} : Set G) := final62x_le_of_isSubnormal hJsub
+  have hJX : J ≤ centralizer ({a} : Set G) := UniquenessCase.UC22.uc22p22a_le_of_isSubnormal hJsub
   obtain ⟨hOX, -, hOcop⟩ := CFSG.LocalAnalysis.RankThreeUC.rankThreePrimeCore_spec f
     (centralizer ({a} : Set G))
   have hOX' : lBalancePrimeCore f (centralizer ({a} : Set G)) ≤ centralizer ({a} : Set G) := hOX
@@ -141,15 +106,15 @@ theorem false_of_closing_paragraph (hK : KFactAbelianSylowRankThree) {f : ℕ} (
   have hkerO : ∀ j : ↥J, ψ j = 1 → (j : G) ∈ O := fun j hj =>
     (final62xPsi_eq_one_iff J O j).1 hj
   have hZ : CFSG.IsKGroup Z :=
-    final62x_isKGroup_of_section hKa ((J ⊔ O).subgroupOf (centralizer ({a} : Set G)))
+    RankThree.PartOne.N143.isKGroup_of_section hKa ((J ⊔ O).subgroupOf (centralizer ({a} : Set G)))
       ((QuotientGroup.mk' (O.subgroupOf (J ⊔ O))).comp
         (Subgroup.subgroupOfEquivOfLe hKX).toMonoidHom)
       ((QuotientGroup.mk'_surjective _).comp (Subgroup.subgroupOfEquivOfLe hKX).surjective)
   have hF₁e : IsElemAbelian f (F ⊓ J) :=
-    ⟨final62x_isMulCommutative_of fun u hu v hv => final62x_comm hFe.1 hu.1 hv.1,
+    ⟨otg2_isMulCommutative fun u hu v hv => v_comm hFe.1 hu.1 hv.1,
       fun x hx => hFe.2 x hx.1⟩
   have hF₁card : Nat.card (F ⊓ J : Subgroup G) = f ^ 3 := by
-    rw [final62x_card_eq_pow_pRank hf hF₁e, hFJ]
+    rw [GLTheoremB.MovingAround.Claims1116.card_eq_pow_pRank' hf hF₁e, hFJ]
   let F₁' : Subgroup ↥J := (F ⊓ J).subgroupOf J
   have hF₁'p : IsPGroup f F₁' := fun y =>
     ⟨1, Subtype.ext (Subtype.ext (by
@@ -159,10 +124,10 @@ theorem false_of_closing_paragraph (hK : KFactAbelianSylowRankThree) {f : ℕ} (
   have hPi : ¬ f ∣ (Q : Subgroup ↥J).index := Q.not_dvd_index
   have hPc : IsMulCommutative (Q : Subgroup ↥J) := by
     have hc := final62x_comm_of_isPGroup hf hE hEi hEc (hP.map J.subtype)
-    refine final62x_isMulCommutative_of fun u hu v hv => ?_
-    exact Subtype.ext (final62x_comm hc (a := (u : G)) (b := (v : G)) ⟨u, hu, rfl⟩ ⟨v, hv, rfl⟩)
+    refine otg2_isMulCommutative fun u hu v hv => ?_
+    exact Subtype.ext (v_comm hc (a := (u : G)) (b := (v : G)) ⟨u, hu, rfl⟩ ⟨v, hv, rfl⟩)
   have hcomm : ∀ u v : ↥J, u ∈ (Q : Subgroup ↥J) → v ∈ (Q : Subgroup ↥J) → Commute u v :=
-    fun u v hu hv => final62x_comm hPc hu hv
+    fun u v hu hv => v_comm hPc hu hv
   let AY : Subgroup ↥J :=
     { carrier := {y | y ∈ (Q : Subgroup ↥J) ∧ y ^ f = 1}
       one_mem' := ⟨one_mem _, one_pow f⟩
@@ -175,9 +140,9 @@ theorem false_of_closing_paragraph (hK : KFactAbelianSylowRankThree) {f : ℕ} (
   have hAYcard : Nat.card AY ≤ f ^ 3 := by
     obtain ⟨k, hk⟩ := hAYp.exists_card_eq
     have hAYe : IsElemAbelian f (AY.map J.subtype) := by
-      refine ⟨final62x_isMulCommutative_of ?_, ?_⟩
+      refine ⟨otg2_isMulCommutative ?_, ?_⟩
       · rintro _ ⟨u, hu, rfl⟩ _ ⟨v, hv, rfl⟩
-        exact congrArg Subtype.val (final62x_comm hPc hu.1 hv.1)
+        exact congrArg Subtype.val (v_comm hPc hu.1 hv.1)
       · rintro _ ⟨u, hu, rfl⟩
         simpa using congrArg Subtype.val hu.2
     have hcard : Nat.card (AY.map J.subtype) = f ^ k := by
@@ -208,10 +173,10 @@ theorem false_of_closing_paragraph (hK : KFactAbelianSylowRankThree) {f : ℕ} (
       rw [this, map_one]
     obtain ⟨hQp, hQi⟩ := lift62x_sylow_map ψ hψ hP hPi
     have hQc : IsMulCommutative ((Q : Subgroup ↥J).map ψ) := by
-      refine final62x_isMulCommutative_of ?_
+      refine otg2_isMulCommutative ?_
       rintro _ ⟨u, hu, rfl⟩ _ ⟨v, hv, rfl⟩
       rw [← map_mul, ← map_mul]
-      exact congrArg ψ (final62x_comm hPc hu hv)
+      exact congrArg ψ (v_comm hPc hu hv)
     have h1 := lift62x_center_eq_one hq.1 hf hQp hQi hQc hcent hzf
     have haO : a ∈ O := hkerO ⟨a, haJ⟩ h1
     have hord : orderOf a = f := orderOf_eq_prime haf ha1

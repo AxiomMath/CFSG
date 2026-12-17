@@ -123,7 +123,7 @@ private theorem uc22s217u3b8_factorization_seven {m : ℕ} (hm : ¬ 7 ∣ m) :
   have hm0 : m ≠ 0 := by
     rintro rfl
     exact hm (dvd_zero 7)
-  rw [Nat.factorization_mul (by norm_num) hm0, Finsupp.add_apply,
+  rw [Nat.factorization_mul (by norm_num) hm0, add_apply,
     Nat.Prime.factorization_self (by norm_num), Nat.factorization_eq_zero_of_not_dvd hm]
 
 theorem uc22s217u3b8_exists_fix
@@ -138,7 +138,7 @@ theorem uc22s217u3b8_exists_fix
       (CFSG.Blueprint.LieModel.statedClassicalModel hU3 (by decide))
   obtain ⟨-, K, hKf, hKfin, hK, ⟨e₁⟩⟩ :=
     CFSG.Blueprint.LieModel.statedClassicalModel hU3 (by decide)
-  have : CharP K 2 := uc22pwlie_charP_two (n := 6) (hK.trans (by norm_num))
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 6) (hK.trans (by norm_num))
   obtain ⟨β, hβ, hβc, -⟩ := uc22pwsu3_exists_cover (by norm_num) hK hq e₁
   have hSp : Group.IsPerfect (SU (unitaryInvolution K 2 3) 3) :=
     Group.isPerfect_def.2 (uc22pwsu3_commutator_eq_top (by norm_num) hK)
@@ -152,7 +152,7 @@ theorem uc22s217u3b8_exists_fix
   have hu9 : (β g ^ 7) ^ 9 = 1 := by rw [← pow_mul, ← map_pow, hg63, map_one]
   have huZ : ∀ k : ℕ, (β g ^ 7) ^ k ∈ center X → 3 ∣ k := fun k hk =>
     hg7 k (hcen _ (by rw [map_pow, pow_mul]; exact hk))
-  have hZ3 : ∀ z ∈ center X, z ^ 3 = 1 := fun z hz => UCK.pow_three_eq_one_of_mem_center hZ hz
+  have hZ3 : ∀ z ∈ center X, z ^ 3 = 1 := fun z hz => ggL45E67_center_pow_three hZ hz
   obtain ⟨b, hb, hb7⟩ := UCK.exists_inner_gen_pow_eq_one hZ3 (by norm_num) (by norm_num) hα7 hα
   by_cases hb1 : b = 1
   · refine ⟨β g ^ 7, ?_, hu9, huZ⟩

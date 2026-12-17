@@ -27,11 +27,11 @@ theorem natCard_eigen_of_squarefree (A : Matrix ι ι K) (μ : K) {f : K[X]} (hf
     Module.End.isFinitelySemisimple_iff_isSemisimple.mpr hss
   have h1 := hfin.maxGenEigenspace_eq_eigenspace μ
   have h2 := LinearMap.finrank_maxGenEigenspace_eq (Matrix.toLin' A) μ
-  rw [Matrix.charpoly_toLin'] at h2
+  rw [show (Matrix.toLin' A).charpoly = A.charpoly from Matrix.charpoly_mulVecLin A] at h2
   have h4 : Nat.card {z : ι → K // A *ᵥ z = μ • z} =
       Nat.card (Module.End.eigenspace (Matrix.toLin' A) μ) :=
     Nat.card_congr (Equiv.subtypeEquivRight fun z => by
-      rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply])
+      rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply', Matrix.mulVecLin_apply])
   rw [h4, Module.natCard_eq_pow_finrank (K := K), ← h1, h2]
 
 end Eigen

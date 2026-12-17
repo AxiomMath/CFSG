@@ -6,6 +6,7 @@ import CFSG.RankThree.PartTwo.Census.OddClassical.LinearWitness
 import CFSG.RankThree.PartTwo.Census.Classical.EvenBlocks
 import CFSG.RankThree.PartTwo.Census.Classical.EvenPrimes
 import CFSG.Adapters.LinearCatalog
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 

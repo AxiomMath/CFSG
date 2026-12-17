@@ -7,6 +7,7 @@ import CFSG.FeitThompson.Representations.QuotientLayerDegreeSquareSum
 import CFSG.FeitThompson.Representations.VirtualCharacterIntegerCoefficients
 import CFSG.FeitThompson.Representations.TypeIIIVLocalCharacterConstants
 import CFSG.FeitThompson.Representations.CyclicTIIsometryExistence
+import CFSG.Shared.FeitThompson.Representations.ClassFunctionInnerProductNorms_2
 
 public section
 
@@ -208,13 +209,13 @@ theorem FPF_type_iii_iv_weighted_normal_family
       rw [SetLike.mem_coe, virtualChars_eq_span_Irr]
       exact virtualCharSpan_le_span_Irr G (hsub.R_subset f (hmemF f hf) r hr)
     · intro r hr s hs
-      rw [← charInner_eq_cfInner]
+      rw [← CoherentAntirealBlock.charInner_eq_cfInner]
       by_cases hrs : r = s
       · subst hrs; simpa using hsub.charInner_R_self f (hmemF f hf) r hr
       · simpa [hrs] using hsub.charInner_R_of_ne f (hmemF f hf) r hr s hs hrs
     · rw [dadeTau_eq, hsub.tau_sub_star f (hmemF f hf), finsum_mem_coe_finset]
     · intro f hf g hg hgf hgsf r hr s hs
-      rw [← charInner_eq_cfInner]
+      rw [← CoherentAntirealBlock.charInner_eq_cfInner]
       exact hsub.charInner_R_R f (hmemF f hf) g (hmemF g hg) hgf hgsf r hr s hs
   ·
     exact hS ▸ h₂ G hG M U W₁ W₂ hM htype' hc

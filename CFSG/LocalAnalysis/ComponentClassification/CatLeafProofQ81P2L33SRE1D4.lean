@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofBurgE1D4Con
 public import CFSG.ClassicalInvolution.ModelFacts.G2D4TD4OddCore
 public import CFSG.LieType.HighestRoot.CentTrialityThree
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofBurgE1D4Galois
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 
 public section
 
@@ -105,8 +106,8 @@ theorem triality_slB_component {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 
     calc 4 ≤ 3 ^ 3 := by norm_num
       _ ≤ (p ^ f) ^ 3 := Nat.pow_le_pow_left h3 3
   have hBq : GorensteinWalter.IsQuasisimple B :=
-    gw_isQuasisimple_of_mulEquiv (MonoidHom.ofInjective (slB_injective hσ3))
-      (gw_isQuasisimple_of_isQuasisimple (CFSG.LieType.HighestRoot.isQuasisimple_SL2_of_four_le h4))
+    Quasithin.Vol2.Ch11.SecS.KF.gwQuasisimple_of_mulEquiv (MonoidHom.ofInjective (slB_injective hσ3))
+      (Quasithin.SBc3.gwQuasisimple (LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.weightThree_isQuasisimple_sl2 h4))
   obtain ⟨hcomp, -⟩ := isComponentOf_oddFixed_of_map (MulAut.conj x) φ hφi hmap hBle
     hBn.isSubnormal hBq
   set ψ : SL(2, K) →* graphFixedRootGroup TwistTag.D4 K σ.toRingHom :=

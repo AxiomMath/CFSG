@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch12Sec8Basic
 public import CFSG.Quasithin.Background.F8Basic
 public import CFSG.Quasithin.Vol2.Ch1Unique
 public import CFSG.LocalAnalysis.QuasithinUnique.CharTwoInheritance
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -113,7 +115,7 @@ theorem lemma_12_8_4_four (h : Hyp1281Two G T M L) {H : Subgroup G} (hH : IsHz T
   apply le_antisymm
   ·
     have hC2 : IsPGroup 2 C := by
-      refine isPGroup_two_of_odd_orderOf_eq_one fun x hx hodd => ?_
+      refine isPGroup_two_of_forall_odd fun x hx hodd => ?_
       by_contra hx1
       set Y := oTwoUpper C with hYdef
       have hCV : C ≤ Subgroup.normalizer (V : Set G) := by
@@ -130,7 +132,7 @@ theorem lemma_12_8_4_four (h : Hyp1281Two G T M L) {H : Subgroup G} (hH : IsHz T
       have hHY : H ≤ Subgroup.normalizer (Y : Set G) :=
         hHC.trans (normalizer_le_normalizer_oTwoUpper C)
       have hT2 : IsPGroup 2 T := h.sylow.1
-      have hOT : pCoreOf 2 (L ⊔ T) ≤ T := pCoreOf_two_le_of_isSylowTwoOf hA.sylow_LT
+      have hOT : pCoreOf 2 (L ⊔ T) ≤ T := F53Push.pCoreOf_le_of_sylow hA.sylow_LT
       have hconjgen : ∀ l ∈ L, ∀ g ∈ C, Odd (orderOf g) → l * g * l⁻¹ ∈ Y := by
         intro l hl g hg ho
         have hgM := hgenM g hg ho
@@ -192,12 +194,12 @@ theorem lemma_12_8_4_four (h : Hyp1281Two G T M L) {H : Subgroup G} (hH : IsHz T
         have : x ∈ Y := mem_oTwoUpper_of_odd hx hodd
         rw [hY, Subgroup.mem_bot] at this
         exact this
-      have hOY : pCoreOf 2 Y ≠ ⊥ := pCoreOf_ne_bot_of_charTwo hYchar hYne
+      have hOY : pCoreOf 2 Y ≠ ⊥ := H13.pCoreOf_ne_bot_of_charTwo hYchar hYne
       have hloc : IsTwoLocal (Subgroup.normalizer (pCoreOf 2 Y : Set G)) :=
         ⟨pCoreOf 2 Y, hOY, pCoreOf_isPGroup 2 Y, rfl⟩
       have hNY : Subgroup.normalizer (Y : Set G) ≤ Subgroup.normalizer (pCoreOf 2 Y : Set G) :=
         normalizer_le_normalizer_pCoreOf 2 Y
-      obtain ⟨N, hNmax, hNle⟩ := exists_maxTwoLocal_ge hloc
+      obtain ⟨N, hNmax, hNle⟩ := H13.NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
       have hLTN : L ⊔ T ≤ N :=
         (sup_le (hLY.trans hNY) (hTH.trans (hHY.trans hNY))).trans hNle
       have hNM : N = M := h.unique.2 N ⟨hNmax, hLTN⟩

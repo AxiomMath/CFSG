@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L513A
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public noncomputable section
 
@@ -28,7 +29,7 @@ theorem inner_conj_s_L513 (hD : Foote5AutData 𝕊 Lin)
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hsN := mem_normalizer_of_card_eq_two_mul h.ST hT2 hsT
-  have hss : s * s ∈ S := mul_mem_of_card_eq_two_mul h.ST hT2 hsT hsT hsS hsS
+  have hss : s * s ∈ S := mul_mem_of_index_two h.ST hT2 hsT hsT hsS hsS
   have hszs : s * z * s⁻¹ = t := by rw [hz]; group
   have hs'zs : s⁻¹ * z * s = t := by
     rw [hz]
@@ -39,7 +40,7 @@ theorem inner_conj_s_L513 (hD : Foote5AutData 𝕊 Lin)
   obtain ⟨g, hg⟩ := isConj_iff.mp hzu
   have hRg : conjugate (S ⊓ L) g ≤ centralizer ({z} : Set G) := by
     intro x hx
-    rw [mem_conjugate_iff] at hx
+    rw [SolAltLit.mem_conjugate_iff_conj] at hx
     have h1 := huR _ hx
     refine mem_centralizer_singleton_iff.mpr ?_
     calc x * z = g⁻¹ * ((g * x * g⁻¹) * (g * z * g⁻¹)) * g := by group
@@ -48,14 +49,14 @@ theorem inner_conj_s_L513 (hD : Foote5AutData 𝕊 Lin)
   have hSz : IsSylowOf 2 S (centralizer ({z} : Set G)) :=
     h.sylS.of_le (fun x hx => mem_centralizer_singleton_iff.mpr (h.zS x hx))
       h.centralizer_le_normalizer
-  obtain ⟨c, hcC, hc⟩ := exists_conj_le_of_isSylowOf hSz hRg (h.R_sylow.isPGroup.map _)
+  obtain ⟨c, hcC, hc⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 hSz hRg (h.R_sylow.isPGroup.map _)
   have hcz : c * z = z * c := mem_centralizer_singleton_iff.mp hcC
   obtain ⟨g', hg'⟩ : ∃ w, w = g * c := ⟨_, rfl⟩
   have hR₂S : conjugate (S ⊓ L) g' ≤ S := by
     intro x hx
-    rw [mem_conjugate_iff, hg'] at hx
+    rw [SolAltLit.mem_conjugate_iff_conj, hg'] at hx
     have h1 : c * x * c⁻¹ ∈ conjugate (S ⊓ L) g := by
-      rw [mem_conjugate_iff, show g * (c * x * c⁻¹) * g⁻¹ = g * c * x * (g * c)⁻¹ by group]
+      rw [SolAltLit.mem_conjugate_iff_conj, show g * (c * x * c⁻¹) * g⁻¹ = g * c * x * (g * c)⁻¹ by group]
       exact hx
     have h2 := hc _ h1
     rwa [show c⁻¹ * (c * x * c⁻¹) * c = x by group] at h2
@@ -64,9 +65,9 @@ theorem inner_conj_s_L513 (hD : Foote5AutData 𝕊 Lin)
       show g * (z * c) * c⁻¹ * g⁻¹ = g * z * g⁻¹ by group, hg]
   have hR₃S : conjugate (S ⊓ L) (g' * s) ≤ S := by
     intro x hx
-    rw [mem_conjugate_iff] at hx
+    rw [SolAltLit.mem_conjugate_iff_conj] at hx
     have h1 : s * x * s⁻¹ ∈ conjugate (S ⊓ L) g' := by
-      rw [mem_conjugate_iff, show g' * (s * x * s⁻¹) * g'⁻¹ = g' * s * x * (g' * s)⁻¹ by group]
+      rw [SolAltLit.mem_conjugate_iff_conj, show g' * (s * x * s⁻¹) * g'⁻¹ = g' * s * x * (g' * s)⁻¹ by group]
       exact hx
     have h2 := (mem_normalizer_iff.mp (inv_mem hsN) _).mp (hR₂S h1)
     rwa [show s⁻¹ * (s * x * s⁻¹) * s⁻¹⁻¹ = x by group] at h2
@@ -83,10 +84,10 @@ theorem inner_conj_s_L513 (hD : Foote5AutData 𝕊 Lin)
   have h2' : t₂ ∈ conjugate Q s⁻¹ ∨ t₂ * z ∈ conjugate Q s⁻¹ := by
     rcases h2 with h3 | h3
     · left
-      rw [mem_conjugate_iff, inv_inv]
+      rw [SolAltLit.mem_conjugate_iff_conj, inv_inv]
       exact h3
     · right
-      rw [mem_conjugate_iff, inv_inv, show s⁻¹ * (t₂ * z) * s = s⁻¹ * t₂ * s * (s⁻¹ * z * s) by
+      rw [SolAltLit.mem_conjugate_iff_conj, inv_inv, show s⁻¹ * (t₂ * z) * s = s⁻¹ * t₂ * s * (s⁻¹ * z * s) by
         group, hs'zs]
       exact h3
   have ht₂1 : t₂ ≠ 1 := fun h3 => h.t_ne_one (by

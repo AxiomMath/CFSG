@@ -1,12 +1,11 @@
 
 module
 
-public import CFSG.Sporadic.Schreier.RuCheckLocalBase
 
 public import CFSG.Sporadic.Schreier.RuArrays
 public import CFSG.Certificates.NativeSetOrbit
 public meta import CFSG.Sporadic.Schreier.RuArrays
-public import Certificates.Certificate2253
+import Certificates.Kernel.SporSch.Ru.C2253P
 
 public section
 
@@ -27,14 +26,14 @@ theorem ruGens_check :
     (∀ i < 5, eqA 1920 (ruField1920 4)[i]! (resA ruF ruFPos ruRGensA[i]!) = true) ∧
     eqA 80 ruField80[0]! (resA ruY ruYPos ruC0A) = true ∧
     eqA 80 ruField80[1]! (resA ruY ruYPos ruC1A) = true :=
-  Certificates.certificate2253.1
+  CertificateChecks.KernelSporSch.RuCe.facts.1
 
 theorem ruZ_check :
     eqA 4060 ruZA (idA 4060) = false ∧ eqA 4060 (compA 4060 ruZA ruZA) (idA 4060) = true ∧
     eqA 4060 (compA 4060 ruZA ruC0A) (compA 4060 ruC0A ruZA) = true ∧
     eqA 4060 (compA 4060 ruZA ruC1A) (compA 4060 ruC1A ruZA) = true ∧
     (∀ i < 80, ruZA[ruY[i]!]! = ruY[i]!) :=
-  Certificates.certificate2253.2.1
+  CertificateChecks.KernelSporSch.RuCe.facts.2.1
 
 theorem ruBlocks_check :
     (∀ i < 6, ∀ g < 2, imgSorted #[ruC0A, ruC1A][g]! (ruCBlockList i) =
@@ -51,6 +50,6 @@ theorem ruBlocks_check :
     ruCBlockStrong[0]! = ruCBlockPerms.getD 0 #[] ∧ ruCBlockStrong[1]! = ruCBlockPerms.getD 1 #[] ∧
     ruNBlockStrong[0]! = ruNBlockPerms.getD 0 #[] ∧
     ruNBlockStrong[1]! = ruNBlockPerms.getD 1 #[] :=
-  Certificates.certificate2253.2.2
+  CertificateChecks.KernelSporSch.RuCe.facts.2.2
 
 end CFSG.Sporadic.RuSchreier

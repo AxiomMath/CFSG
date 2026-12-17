@@ -4,6 +4,8 @@ public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Blueprint.MatrixSeedIdentification
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.I13HAut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -32,7 +34,7 @@ include k
 
 theorem cases {g : G} (hg : g ∈ closure ({b₁, b₂} : Set G)) :
     g = 1 ∨ g = b₁ ∨ g = b₂ ∨ g = b₁ * b₂ :=
-  E613.closure_pair_subset k.sq₁ k.sq₂ k.comm hg
+  closure_pair_subset k.sq₁ k.sq₂ k.comm hg
 
 omit k in
 theorem b₁_mem_grp : b₁ ∈ closure ({b₁, b₂} : Set G) := subset_closure (by simp)

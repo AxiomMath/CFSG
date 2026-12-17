@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5Y1367b
 public import CFSG.Quasithin.H13.A5W1620L32a
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -78,7 +79,7 @@ theorem false_of_commute_of_fix_red_F4 (h1222 : Stmt12_2_2_F4)
     have e1 : k * S.v12 * k⁻¹ = (k * S.z * k⁻¹) * (k * (y' * S.z * y'⁻¹) * k⁻¹) *
         (k * (y'⁻¹ * S.z * y') * k⁻¹) := by rw [hv]; group
     rw [e1, hkz, h1, h2, hv]
-    have key := L32.mul_three_of_sq (⟨w, hwW⟩ : ↥W) ⟨S.z, hzW⟩ ⟨_, hzyW⟩ ⟨_, hzyiW⟩
+    have key := mul_three_of_sq (⟨w, hwW⟩ : ↥W) ⟨S.z, hzW⟩ ⟨_, hzyW⟩ ⟨_, hzyiW⟩
       (Subtype.ext (hW2 w hwW))
     exact congrArg Subtype.val key
   have hvc : k * S.v12 * k⁻¹ = S.v12 := by

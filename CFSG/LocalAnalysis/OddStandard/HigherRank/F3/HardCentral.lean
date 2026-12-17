@@ -57,12 +57,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate11
 public import Certificates.Certificate12
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate42
@@ -101,26 +98,6 @@ theorem mem_center_of_map_mem_center {A B : Type*} [Group A] [Group B] (hA : IsQ
   show (g : B) * f x = f x * (g : B)
   rw [← ha]
   exact Subgroup.mem_center_iff.mp hx (f a)
-
-theorem isQuasisimple_of_central_ker {A B : Type*} [Group A] [Group B] (hA : IsQuasisimple A)
-    (f : A →* B) (hf : Function.Surjective f) (hker : f.ker ≤ center A) : IsQuasisimple B :=
-  LocalCores.isQuasisimple_of_surjective hA f hf hker
-
-theorem nonempty_quotCenter_equiv_of_central_ker {A B : Type*} [Group A] [Group B]
-    (hA : IsQuasisimple A) (f : A →* B) (hf : Function.Surjective f) (hker : f.ker ≤ center A) :
-    Nonempty (A ⧸ center A ≃* B ⧸ center B) := by
-  have hc : center A = ((QuotientGroup.mk' (center B)).comp f).ker := by
-    rw [← MonoidHom.comap_ker, QuotientGroup.ker_mk',
-      LocalCores.comap_center_eq_of_perfect hA.1 f hf hker]
-  exact ⟨(QuotientGroup.quotientMulEquivOfEq hc).trans
-    (QuotientGroup.quotientKerEquivOfSurjective _ ((QuotientGroup.mk'_surjective _).comp hf))⟩
-
-theorem lieModel_quotCenter_of_mulEquiv {A B : Type} [Group A] [Group B] (e : A ≃* B)
-    {τ : Assembly.LowTwoRank.StatedLieTag} {n p f : ℕ}
-    (h : Blueprint.LieModel (A ⧸ center A) τ n p f) :
-    Blueprint.LieModel (B ⧸ center B) τ n p f :=
-  GSThmB.OddQuot.lieModel_of_equiv
-    (QuotientGroup.congr _ _ e (OuterAutomorphisms.center_map_equiv e)) h
 
 theorem isTwoQuasisimple_of_involution {Q : Type*} [Group Q] [Finite Q] (hQ : IsQuasisimple Q)
     {y : Q} (hy : orderOf y = 2) : IsTwoQuasisimple Q := by

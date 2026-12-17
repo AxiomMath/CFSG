@@ -99,7 +99,7 @@ theorem uProj_conj {α : Vtx (puAmalgam h.le)} (hα : IsMVtx _ α) {y : (puAmalg
       y * uProj (Uloc h.le L α) (Zloc h.le L α) x * y⁻¹ := by
   obtain ⟨hux, hzx⟩ := uProj_xm h hU hα hx
   have hyu := (Subgroup.mem_normalizer_iff.mp
-    (stab_le_normalizer_puTrans h.le (S4A.Uq_normal h) α hy) _).mp hux
+    (stab_le_normalizer_puTrans h.le (S36.Uq_normal h) α hy) _).mp hux
   refine uProj_eq (uloc_inf_zloc_of_isSL3U h hU α) hyu ?_
   have : (y * uProj (Uloc h.le L α) (Zloc h.le L α) x * y⁻¹)⁻¹ * (y * x * y⁻¹) =
       y * ((uProj (Uloc h.le L α) (Zloc h.le L α) x)⁻¹ * x) * y⁻¹ := by
@@ -254,7 +254,7 @@ theorem mem_uloc_sup_dloc_of_coboundary {α : Vtx (puAmalgam h.le)} (hα : IsMVt
     intro l hl
     have hls : l ∈ S34F.flat h α := S43F.ltil_le_flat h α hl
     have hlu : l * (u₀ : (puAmalgam h.le).Universal) * l⁻¹ ∈ Uloc h.le L α :=
-      (Subgroup.mem_normalizer_iff.mp (stab_le_normalizer_puTrans h.le (S4A.Uq_normal h) α
+      (Subgroup.mem_normalizer_iff.mp (stab_le_normalizer_puTrans h.le (S36.Uq_normal h) α
         (ltil_le_stab h α hl)) _).mp u₀.2
     have hU1 : ⁅l, (u₀ : (puAmalgam h.le).Universal)⁆ ∈ Uloc h.le L α := by
       rw [commutatorElement_def]

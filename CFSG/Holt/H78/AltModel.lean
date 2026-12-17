@@ -31,27 +31,27 @@ private theorem sq_eq_one_of_mem_longInv_perm {σ : Perm Δ} (hσ : σ ∈ longI
   rw [← hσ.1]
   exact pow_orderOf_eq_one σ
 
-private theorem apply_apply_of_mem_longInv_perm {σ : Perm Δ} (hσ : σ ∈ longInv (Perm Δ) Δ)
+public theorem apply_apply_of_mem_longInv_perm {σ : Perm Δ} (hσ : σ ∈ longInv (Perm Δ) Δ)
     (x : Δ) : σ (σ x) = x := by
   rw [← Perm.mul_apply, ← sq, sq_eq_one_of_mem_longInv_perm hσ, Perm.one_apply]
 
 variable [Fintype Δ] [DecidableEq Δ]
 
 theorem support_eq_erase_of_mem_longInvAt_perm {σ : Perm Δ} {α : Δ}
-    (hσ : σ ∈ longInvAt (Perm Δ) Δ α) : σ.support = Finset.univ.erase α := by
+    (hσ : σ ∈ longInvAt (Perm Δ) Δ α) : σ.supportFinset = Finset.univ.erase α := by
   ext x
-  rw [Perm.mem_support, Finset.mem_erase, and_iff_left (Finset.mem_univ x), Ne,
+  rw [Perm.mem_supportFinset_iff, Finset.mem_erase, and_iff_left (Finset.mem_univ x), Ne,
     apply_eq_self_iff_of_mem_longInvAt_perm hσ]
 
 theorem card_support_of_mem_longInv_perm {σ : Perm Δ} (hσ : σ ∈ longInv (Perm Δ) Δ) :
-    σ.support.card = Fintype.card Δ - 1 := by
+    σ.supportFinset.card = Fintype.card Δ - 1 := by
   obtain ⟨α, hα, -⟩ := hσ.2
   rw [support_eq_erase_of_mem_longInvAt_perm ⟨hσ, hα⟩,
     Finset.card_erase_of_mem (Finset.mem_univ α), Finset.card_univ]
 
 theorem odd_card_of_mem_longInv_perm {σ : Perm Δ} (hσ : σ ∈ longInv (Perm Δ) Δ) :
     Odd (Fintype.card Δ) := by
-  have h2 := two_dvd_card_support (sq_eq_one_of_mem_longInv_perm hσ)
+  have h2 := two_dvd_card_supportFinset (sq_eq_one_of_mem_longInv_perm hσ)
   rw [card_support_of_mem_longInv_perm hσ] at h2
   obtain ⟨α, -⟩ := hσ.2
   have : 0 < Fintype.card Δ := Fintype.card_pos_iff.mpr ⟨α⟩
@@ -65,7 +65,7 @@ theorem three_le_card_of_mem_longInv_perm {σ : Perm Δ} (hσ : σ ∈ longInv (
     have h := hσ.1
     rw [orderOf_one] at h
     omega
-  have h2 := two_le_card_support_of_ne_one hne
+  have h2 := two_le_card_supportFinset_of_ne_one hne
   rw [card_support_of_mem_longInv_perm hσ] at h2
   omega
 
@@ -138,14 +138,14 @@ theorem exists_mem_longInv_perm (hodd : Odd (Fintype.card Δ)) (h3 : 3 ≤ Finty
     have h := congrArg Multiset.card hσ
     rw [cycleType_one, Multiset.card_zero, Multiset.card_replicate] at h
     omega
-  have hsupp : σ.support.card = Fintype.card Δ - 1 := by
+  have hsupp : σ.supportFinset.card = Fintype.card Δ - 1 := by
     rw [← sum_cycleType, hσ, Multiset.sum_replicate, smul_eq_mul]
     omega
-  obtain ⟨α, hα⟩ := Finset.card_eq_one.1 (show σ.supportᶜ.card = 1 by
+  obtain ⟨α, hα⟩ := Finset.card_eq_one.1 (show σ.supportFinsetᶜ.card = 1 by
     rw [Finset.card_compl, hsupp]
     omega)
   have hfix : ∀ y, σ y = y ↔ y = α := fun y => by
-    rw [← notMem_support, ← Finset.mem_compl, hα, Finset.mem_singleton]
+    rw [← notMem_supportFinset_iff, ← Finset.mem_compl, hα, Finset.mem_singleton]
   exact ⟨σ, orderOf_eq_prime h2 hne, α, (hfix α).2 rfl, fun y hy => (hfix y).1 hy⟩
 
 theorem exists_mem_longInvAt_perm (hodd : Odd (Fintype.card Δ)) (h3 : 3 ≤ Fintype.card Δ)

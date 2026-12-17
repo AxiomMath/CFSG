@@ -6,6 +6,9 @@ public import CFSG.CharacterTheory.Wreathed.OriginalAllPrimeModelSignalizersBasi
 public import CFSG.CharacterTheory.Wreathed.ReducedNoncentralInvolution
 public import CFSG.GroupTheory.QuasiDihedralFusion.Structure
 public import CFSG.GroupTheory.QuasiDihedralFusion.Transport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -16,14 +19,6 @@ open CFSG.Wreathed.CentralSL2Abelianization
 
 variable {F : Type} [Field F] {b : Fˣ} {m : ℕ} {hm : 0 < m} {heven : Even m}
   {Sigma : Subgroup (F ≃+* F)} {hSigma : ∀ σ ∈ Sigma, σ (b : F) = b}
-
-theorem eq_one_of_pow_two_pow_of_odd {X : Type*} [Group X] [Finite X] (hX : Odd (Nat.card X))
-    {x : X} {k : ℕ} (hx : x ^ 2 ^ k = 1) : x = 1 := by
-  have h1 : orderOf x ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hx
-  have h2 : orderOf x ∣ Nat.card X := orderOf_dvd_natCard x
-  have h3 : Nat.Coprime (2 ^ k) (Nat.card X) :=
-    Nat.Coprime.pow_left _ (Nat.coprime_two_left.mpr hX)
-  exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes h3 h1 h2)
 
 theorem eq_one_of_noIndexTwo {K : Type*} [Group K] [Finite K] (hK : ∀ X : Subgroup K, X.index ≠ 2)
     {n m : ℕ} (hmn : m = 2 ^ n) (θ : K →* Multiplicative (ZMod m)) (x : K) : θ x = 1 := by
@@ -152,7 +147,7 @@ theorem torus_hyps_of_isQGroup {n : ℕ} (hmn : m = 2 ^ n)
         have h3 := congrArg Subtype.val he
         simpa using h3
       rw [h2, map_one]
-    have h4 := eq_one_of_pow_two_pow_of_odd hd h1
+    have h4 := GH74.GLS.Stage1.Thm4.eq_one_of_pow_two_pow_of_odd hd h1
     rw [hN, Subgroup.mem_subgroupOf]
     exact (hκ ⟨y, hyK⟩).mp h4
   let f : A.comap j →* N :=
@@ -179,7 +174,7 @@ theorem torus_hyps_of_isQGroup {n : ℕ} (hmn : m = 2 ^ n)
   · rw [hcardN]
     exact hYdvd.trans (Subgroup.card_dvd_of_le hYN)
   · intro C hC hC2
-    have hCN : (C.map e.toMonoidHom).Characteristic := characteristic_map_mulEquiv e hC
+    have hCN : (C.map e.toMonoidHom).Characteristic := characteristic_map_equiv e hC
     set CA : Subgroup A := (C.map e.toMonoidHom).map N.subtype with hCA
     have hCAnormal : CA.Normal := by
       rw [hCA]

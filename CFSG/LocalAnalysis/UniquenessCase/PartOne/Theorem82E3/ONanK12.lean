@@ -9,6 +9,9 @@ public import CFSG.HardMathSupport.RichardWeiss.Proving.PairRelations
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCoreLinear
 public import CFSG.LocalAnalysis.SectionRank.OddCover.DegreeThreeSU
 public import CFSG.RankThree.PartTwo.Sec4.Item4ResProof417
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -247,7 +250,7 @@ private lemma eq_conj_or_conj_inv_of_mem_zpowers [Finite (adjointGroup .G2 K)]
     have h1 : (w : adjointGroup .G2 K) = g * z ^ k * g⁻¹ := by
       rw [hkH]; group
     rw [h1, hh, conj_zpow]
-  have hhord : orderOf h = 3 := by rw [hh, orderOf_conj_eq, hzord]
+  have hhord : orderOf h = 3 := by rw [hh, ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, hzord]
   have hwh : (w : adjointGroup .G2 K) = h ∨ (w : adjointGroup .G2 K) = h⁻¹ := by
     have hwne : (w : adjointGroup .G2 K) ≠ 1 := by
       intro h1
@@ -278,24 +281,13 @@ private lemma eq_conj_or_conj_inv_of_mem_zpowers [Finite (adjointGroup .G2 K)]
       exact hk3.symm.trans hsq
   exact hwh
 
-private lemma centralizer_singleton_eq_of_zpowers_eq {G : Type} [Group G] {x y : G}
-    (h : Subgroup.zpowers x = Subgroup.zpowers y) :
-    Subgroup.centralizer ({x} : Set G) = Subgroup.centralizer ({y} : Set G) := by
-  have hx : Subgroup.centralizer ({x} : Set G) =
-      Subgroup.centralizer (Subgroup.zpowers x : Set G) := by
-    rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-  have hy : Subgroup.centralizer ({y} : Set G) =
-      Subgroup.centralizer (Subgroup.zpowers y : Set G) := by
-    rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-  rw [hx, h, ← hy]
-
 private lemma isSLThreePiAt_centralizer_conj {G : Type} [Group G] [Finite G] (g z : G)
     {q : ℕ}
     (hSL : IsSLThreePiAt ↥(Subgroup.centralizer ({z} : Set G)) q) :
     IsSLThreePiAt ↥(Subgroup.centralizer ({g * z * g⁻¹} : Set G)) q := by
   have hiso : ↥(Subgroup.centralizer ({g * z * g⁻¹} : Set G)) ≃*
       ↥(Subgroup.centralizer ({z} : Set G)) :=
-    (MulEquiv.subgroupCongr (centralizer_conj_eq_map g z)).trans
+    (MulEquiv.subgroupCongr (centralizer_conj_eq g z)).trans
       ((Subgroup.centralizer ({z} : Set G)).equivMapOfInjective
         (MulAut.conj g).toMonoidHom (MulAut.conj g).injective).symm
   exact CFSG.RankThree.PartTwo.Sec4.Res417.isSLThreePiAt_congr hiso hSL
@@ -321,7 +313,7 @@ theorem isSLThreePiAt_centralizer_center_sylow
       (w : adjointGroup .G2 K) = (g * z * g⁻¹)⁻¹ := by
     obtain ⟨hmem, hback⟩ := exists_conj_inv_mem_zpowers_center hzQ0 hZ0 hw hg
     exact eq_conj_or_conj_inv_of_mem_zpowers hzQ0 hzord hw3 hmem hback
-  have hhord : orderOf (g * z * g⁻¹) = 3 := by rw [orderOf_conj_eq, hzord]
+  have hhord : orderOf (g * z * g⁻¹) = 3 := by rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, hzord]
   have hzp : Subgroup.zpowers (w : adjointGroup .G2 K) =
       Subgroup.zpowers (g * z * g⁻¹) :=
     ((CFSG.HardMathSupport.RichardWeiss.Proving.zpowers_eq_zpowers_iff_of_orderOf_three
@@ -361,14 +353,6 @@ private lemma ringChar_eq_of_card_eq_prime_pow
       (Nat.prime_three.dvd_of_dvd_pow h)).symm
   have hq4K : 4 ≤ Nat.card K := by rw [hKcard]; exact hq4
   exact ⟨hrc, hK3, hnd3K, hq4K⟩
-
-private lemma two_le_of_four_le_two_pow {f : ℕ} (h : 4 ≤ 2 ^ f) : 2 ≤ f := by
-  by_contra hf
-  have hf1 : f ≤ 1 := by omega
-  have : 2 ^ f ≤ 2 := by
-    calc 2 ^ f ≤ 2 ^ 1 := Nat.pow_le_pow_right (by norm_num) hf1
-      _ = 2 := by norm_num
-  omega
 
 private lemma exists_image_mem_center_of_mem_center
     {Y : Type} [Group Y] [Finite Y] {K : Type} [Field K] [Finite K]
@@ -414,7 +398,7 @@ private lemma isSLThreePiAt_centralizer_of_mulEquiv {X Y : Type} [Group X] [Grou
     [Finite X] [Finite Y] (e : X ≃* Y) (w : X) {q : ℕ}
     (h : IsSLThreePiAt ↥(Subgroup.centralizer ({(e w)} : Set Y)) q) :
     IsSLThreePiAt ↥(Subgroup.centralizer ({w} : Set X)) q := by
-  have hmap := centralizer_map_equiv_eq e w
+  have hmap := centralizer_map e w
   have hiso : ↥(Subgroup.centralizer ({w} : Set X)) ≃*
       ↥(Subgroup.centralizer ({(e w)} : Set Y)) :=
     ((Subgroup.centralizer ({w} : Set X)).equivMapOfInjective e.toMonoidHom
@@ -436,7 +420,7 @@ theorem k12SL_holds :
   have hf2 : r = 2 → 2 ≤ f := by
     intro hr2
     subst hr2
-    exact two_le_of_four_le_two_pow hq4
+    exact two_le_of_four_le_pow hq4
   have hLM : CFSG.Blueprint.LieModel Y .G2 0 r f :=
     (CFSG.Blueprint.LieModel.chevalleyExceptional_iff (t := .G2) (n := 0) (p := r) (f := f)
       (by decide)).mpr ⟨rfl, hmodel⟩

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecECase2
 public import CFSG.Quasithin.Vol2.Ch10SecES5
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -12,16 +13,6 @@ open CFSG.QuasithinUnique.A5.Delta5 (pact isEven)
 open scoped commutatorElement IsMulCommutative
 
 variable {G : Type} [Group G] {T L I : Subgroup G}
-
-theorem mem_alternatingGroup_of_pow_three {σ : Equiv.Perm (Fin 5)} (h3 : σ ^ 3 = 1) :
-    σ ∈ alternatingGroup (Fin 5) := by
-  rw [Equiv.Perm.mem_alternatingGroup]
-  have h := congrArg Equiv.Perm.sign h3
-  rw [map_pow, map_one] at h
-  rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with h1 | h1
-  · exact h1
-  · rw [h1] at h
-    exact absurd h (by decide)
 
 theorem vThree_eq : vThree = (Pi.single 3 1 + Pi.single 4 1 : Fin 5 → ZMod 2) := by
   decide
@@ -52,7 +43,7 @@ theorem case2_elements (h2 : Ch10.Case10_1_1Two T L I) :
         G) = g * u * g⁻¹ := by
     intro γ
     obtain ⟨g, hgL, hg⟩ := SecA.mem_autOn_iff'.mp (π γ).2
-    exact ⟨g, hgL, fun u => by rw [← hg, SecA.coe_conjAct_apply']⟩
+    exact ⟨g, hgL, fun u => by rw [← hg, Ch4.G2Ru.conjAct_apply_coe]⟩
   obtain ⟨x, hxL, hx⟩ := hconj ⟨cThree, cThree_mem_alt⟩
   obtain ⟨y, hyL, hy⟩ := hconj ⟨cThree', cThree'_mem_alt⟩
   obtain ⟨w, hw⟩ := hβs ⟨Multiplicative.ofAdd vThree, isEven_vThree⟩

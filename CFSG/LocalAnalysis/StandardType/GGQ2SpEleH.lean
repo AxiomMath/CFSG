@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGQ2SpStatements
 public import CFSG.CGT.PushingUpLit.CGT6X.End4Cover
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -11,26 +12,6 @@ open CFSG CFSG.Assembly CFSG.StandardType CFSG.StandardType.SpJoin Matrix
 open CFSG.Open (StatedSp IsElemAbelian)
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-private theorem spEleH_centralizer_three_eq_one {G : Type} [Group G] [Finite G] {H : Subgroup G}
-    (hC3 : ¬ 3 ∣ Nat.card ↥(Subgroup.centralizer (H : Set G))) {g : G}
-    (hg : g ∈ Subgroup.centralizer (H : Set G)) (hg3 : g ^ 3 = 1) : g = 1 := by
-  by_contra hg1
-  have hord : orderOf g = 3 := orderOf_eq_prime hg3 hg1
-  exact hC3 (hord ▸ Subgroup.orderOf_dvd_natCard (Subgroup.centralizer (H : Set G)) hg)
-
-private theorem spEleH_ker_three_eq_one {G R : Type} [Group G] [Finite G] {H : Subgroup G}
-    [Group R] {π : ↥H →* R}
-    (hC3 : ¬ 3 ∣ Nat.card ↥(Subgroup.centralizer (H : Set G)))
-    (hker : π.ker ≤ Subgroup.center ↥H) {z : ↥H} (hz : z ∈ π.ker) (hz3 : z ^ 3 = 1) :
-    z = 1 := by
-  apply Subtype.ext
-  refine spEleH_centralizer_three_eq_one hC3 ?_ ?_
-  · rw [Subgroup.mem_centralizer_iff]
-    intro g hg
-    exact congrArg Subtype.val
-      (Subgroup.mem_center_iff.mp (hker hz) ⟨g, hg⟩)
-  · simpa using congrArg Subtype.val hz3
 
 theorem spEleH_holds : SpEleH := by
   intro G _ _ H E m K _ _ _ hEN ζ fr hHp hEab hC3 b hb
@@ -65,7 +46,7 @@ theorem spEleH_holds : SpEleH := by
     have hcube : ((x ^ 3) ^ (n / 3)) ^ 3 = 1 := by
       rw [← pow_mul, Nat.div_mul_cancel hdvd]
       simp [n]
-    exact hne (spEleH_ker_three_eq_one hC3 fr.ker_le hmem hcube)
+    exact hne (OrthPlacement.oeh_ker_three_eq_one hC3 fr.ker_le hmem hcube)
   let k : ℕ := n % 3
   have hk : k = n % 3 := rfl
   have hmodnk : n * k % 3 = 1 := by
@@ -126,7 +107,7 @@ theorem spEleH_holds : SpEleH := by
   have hz3 : z ^ 3 = 1 := by
     rw [← hy3z]
     exact hy3
-  have hz1 : z = 1 := spEleH_ker_three_eq_one hC3 fr.ker_le hzker hz3
+  have hz1 : z = 1 := OrthPlacement.oeh_ker_three_eq_one hC3 fr.ker_le hzker hz3
   have hyh : y = h := by
     rw [hzy, hz1, mul_one]
   have hcoe_y : (y : G) = b * (h : G) * b⁻¹ :=
@@ -189,7 +170,7 @@ theorem spEleH_holds : SpEleH := by
   have hc3 : c ^ 3 = 1 := by
     show ((h : G)⁻¹ * b) ^ 3 = 1
     rw [Commute.mul_pow hcomm_c, inv_pow, hh3G, inv_one, hb3, one_mul]
-  have hc1 : c = 1 := spEleH_centralizer_three_eq_one hC3 hc hc3
+  have hc1 : c = 1 := oeh_centralizer_three_eq_one hC3 hc hc3
   have hb_eq : b = (h : G) := by
     have h1 : (h : G) * c = b := by
       show (h : G) * ((h : G)⁻¹ * b) = b

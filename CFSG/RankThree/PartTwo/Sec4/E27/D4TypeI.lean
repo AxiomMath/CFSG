@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartTwo.Sec19.SeitzTrialityPairAB
 public import CFSG.RankThree.PartTwo.Sec4.E27.D4Shape
 public import CFSG.RankThree.PartTwo.Sec4.E27.FixG2
 public import CFSG.RankThree.PartTwo.Sec4.E27.D4TwoLines
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -64,9 +67,9 @@ theorem stepA_G (P : D4Par n X σ) (hn : 2 ≤ n) {E : Subgroup (MulAut (C0 σ))
   have hIG : innerPart σ E ≤ Gsub σ := by
     intro x hx
     have hcomm : MulAut.conj x * tauAut σ = tauAut σ * MulAut.conj x :=
-      comm_of_isElemAbelian hE hx hτ
+      StandardType.a8nr_comm_of_mem hE hx hτ
     show tauAut σ x = x
-    have h1 := aut_conj_conj (tauAut σ) x
+    have h1 := Fischer.mul_conj_mul_inv (tauAut σ) x
     have h2 : tauAut σ * MulAut.conj x * (tauAut σ)⁻¹ = MulAut.conj x := by
       rw [← hcomm]; group
     exact hinj (h1.symm.trans h2)
@@ -95,14 +98,14 @@ theorem typeI_seitzHyperGamma (hgold : CFSG.Goldschmidt.TopStatement) (P : D4Par
   set φ : MulAut (C0 σ) := MulAut.conj h with hφ
   have hcφτ : (MulAut.congr φ) (tauAut σ) = f₂ := by
     refine MulEquiv.ext fun z => ?_
-    rw [congr_apply_eq]
+    rw [mulAut_congr_eq]
     simp only [hf₂def, hφ, MulAut.mul_apply, MulAut.conj_apply, MulAut.conj_inv_apply, map_mul,
       map_inv, hlang]
   set E₂ : Subgroup (MulAut (C0 σ)) := E.comap (MulAut.congr φ).toMonoidHom with hE₂
   have hE₂map : E₂.map (MulAut.congr φ).toMonoidHom = E :=
     Subgroup.map_comap_eq_self_of_surjective (MulAut.congr φ).surjective E
   have hE₂ab : IsElemAbelian 3 E₂ :=
-    isElemAbelian_comap_of_injective (MulAut.congr φ).toMonoidHom (MulAut.congr φ).injective hE
+    StandardType.ExcFrames.isElemAbelian_comap_frame (MulAut.congr φ).toMonoidHom (MulAut.congr φ).injective hE
   have hE₂card : Nat.card E₂ = 27 := by
     calc Nat.card E₂ = Nat.card (E₂.map (MulAut.congr φ).toMonoidHom) :=
           (Subgroup.card_map_of_injective (MulAut.congr φ).injective).symm

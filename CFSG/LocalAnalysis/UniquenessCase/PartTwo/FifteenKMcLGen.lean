@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenKMcLDefs
 public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalMcLBasic
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenThreeInputs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
 
 public section
 
@@ -38,7 +40,7 @@ theorem s15k_mcl_card_commSub {W : Type} [CommGroup W] {J : Subgroup (MulAut W)}
       one_mem' := by
         intro v
         change (1 : D.V →ₗ[ZMod 2] D.V) v + v ∈ C
-        rw [one_apply_eq_self, zmod2_add_self]
+        rw [one_apply_eq_self, f2_add_self]
         exact C.zero_mem
       mul_mem' := by
         intro a b ha hb v
@@ -54,7 +56,7 @@ theorem s15k_mcl_card_commSub {W : Type} [CommGroup W] {J : Subgroup (MulAut W)}
             + ((b : D.V →ₗ[ZMod 2] D.V) v + v)
             = (a : D.V →ₗ[ZMod 2] D.V) ((b : D.V →ₗ[ZMod 2] D.V) v) + v := by
           rw [add_assoc, ← add_assoc ((b : D.V →ₗ[ZMod 2] D.V) v)
-            ((b : D.V →ₗ[ZMod 2] D.V) v) v, zmod2_add_self, zero_add]
+            ((b : D.V →ₗ[ZMod 2] D.V) v) v, f2_add_self, zero_add]
         rw [heq] at hsum
         exact hsum
       inv_mem' := by
@@ -124,7 +126,7 @@ theorem s15k_mcl_card_commSub {W : Type} [CommGroup W] {J : Subgroup (MulAut W)}
       rw [hthis, toAdd_ofAdd]
     have hval : F (⟨(j : MulAut W) (w₀ : W) * (w₀ : W)⁻¹, hR⟩ : ↥R) = F ⟨w, hwR⟩ := by
       rw [hsplit, F_mul, F_inv, hh]
-      rw [show F (⟨(w₀ : W), w₀.2⟩ : ↥R) = F w₀ from rfl, zmod2_neg, hw₀, add_comm]
+      rw [show F (⟨(w₀ : W), w₀.2⟩ : ↥R) = F w₀ from rfl, neg_eq_self', hw₀, add_comm]
       simpa using hv
     have heq : (⟨(j : MulAut W) (w₀ : W) * (w₀ : W)⁻¹, hR⟩ : ↥R) = ⟨w, hwR⟩ :=
       F_inj hval
@@ -153,7 +155,7 @@ theorem s15k_mcl_card_commSub {W : Type} [CommGroup W] {J : Subgroup (MulAut W)}
       rw [hρk] at hthis
       simp only [F]
       rw [hthis, toAdd_ofAdd]
-    rw [hF, zmod2_neg]
+    rw [hF, neg_eq_self']
     exact Subgroup.zpow_mem H hgH k (F ⟨w, hw⟩)
   have hP : P = commSub R (Subgroup.zpowers (j : MulAut W)) := le_antisymm hP_le hcomm_le
   have hmemP : ∀ p : ↥P, ∃ hw : (p : W) ∈ R, F ⟨(p : W), hw⟩ ∈ C := fun p => p.2
@@ -196,7 +198,7 @@ theorem s15k_mcl_isF2Transvection {W : Type} [CommGroup W] {J : Subgroup (MulAut
       rw [Submodule.mem_bot, ← hu]
       change ((LinearMap.id : D.V →ₗ[ZMod 2] D.V) +
         (1 : D.V →ₗ[ZMod 2] D.V)) u = 0
-      rw [LinearMap.add_apply, LinearMap.id_apply, one_apply_eq_self, zmod2_add_self]
+      rw [LinearMap.add_apply, LinearMap.id_apply, one_apply_eq_self, f2_add_self]
     rw [hbot, Nat.card_unique] at h2
     rw [Nat.padicValNat_def, multiplicity_one_right] at h2
     exact absurd h2 (by norm_num)

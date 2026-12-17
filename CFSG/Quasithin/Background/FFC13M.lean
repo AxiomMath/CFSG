@@ -7,6 +7,7 @@ public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.ENatToNat
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -49,15 +50,6 @@ theorem card_kleinStd : Nat.card kleinStd = 4 := by
 theorem kleinStd_apply_four {σ : Equiv.Perm (Fin 5)} (h : σ ∈ kleinStd) : σ 4 = 4 := by
   rcases mem_kleinStd.1 h with rfl | rfl | rfl | rfl <;> decide
 
-private theorem act_inv_act {Γ X : Type*} [Group Γ] [CommGroup X] (a : Γ →* MulAut X) (g : Γ)
-    (x : X) : a g⁻¹ (a g x) = x := by
-  rw [← MulAut.mul_apply, ← map_mul, inv_mul_cancel, map_one]
-  rfl
-
-private theorem act_act_inv {Γ X : Type*} [Group Γ] [CommGroup X] (a : Γ →* MulAut X) (g : Γ)
-    (x : X) : a g (a g⁻¹ x) = x := by
-  simp
-
 theorem avg_section {Γ : Type*} [Group Γ] [Finite Γ] {W S : Type*} [CommGroup W] [CommGroup S]
     (actW : Γ →* MulAut W) (actS : Γ →* MulAut S) (Φ : W →* S)
     (hΦ : ∀ (g : Γ) (w : W), Φ (actW g w) = actS g (Φ w))
@@ -75,17 +67,17 @@ theorem avg_section {Γ : Type*} [Group Γ] [Finite Γ] {W S : Type*} [CommGroup
   have hfQ : ∀ g, ∀ q ∈ Q, ∀ s, f (g * q) s = f g s := by
     intro g q hq s
     rw [hf, hf, mul_inv_rev, map_mul, map_mul, MulAut.mul_apply, MulAut.mul_apply, ← hσQ q hq,
-      act_act_inv actS q]
+      CGT.PushingUpLit.CGT6X.act_act_inv actS q]
   have hfg : ∀ g h s, actW g (f h s) = f (g * h) (actS g s) := by
     intro g h s
     rw [hf, hf, mul_inv_rev, map_mul actW, map_mul actS, MulAut.mul_apply, MulAut.mul_apply,
-      act_inv_act actS g]
+      CGT.PushingUpLit.CGT6X.act_inv_act actS g]
   refine ⟨∏ c : Γ ⧸ Q, f c.out, ?_, ?_⟩
   · intro s
     rw [MonoidHom.finsetProd_apply, map_prod]
     have h1 : ∀ c : Γ ⧸ Q, Φ (f c.out s) = s := by
       intro c
-      rw [hf, hΦ, hσ, act_act_inv actS]
+      rw [hf, hΦ, hσ, CGT.PushingUpLit.CGT6X.act_act_inv actS]
     rw [Finset.prod_congr rfl (fun c _ => h1 c), Finset.prod_const, Finset.card_univ]
     have hcard : Fintype.card (Γ ⧸ Q) = Q.index := by
       rw [Subgroup.index_eq_card, Nat.card_eq_fintype_card]

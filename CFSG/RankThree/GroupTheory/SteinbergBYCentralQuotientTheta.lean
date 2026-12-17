@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GroupTheory.ThetaComponents
 public import CFSG.RankThree.GroupTheory.SteinbergCECentralQuotientCore
 public import CFSG.GroupTheory.LocalCores.Layer.CentralExtension
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -10,22 +11,6 @@ namespace CFSG.RankThree.GroupTheory.SteinbergBY
 
 open CFSG CFSG.RankThree CFSG.RankThree.GroupTheory CFSG.RankThree.LocalRank
 open scoped commutatorElement Pointwise
-
-theorem commutatorElement_mul_of_mem_center_left {X : Type*} [Group X] (a b : X) {k : X}
-    (hk : k ∈ Subgroup.center X) : ⁅a * k, b⁆ = ⁅a, b⁆ := by
-  have hkb : k * b = b * k := (Subgroup.mem_center_iff.mp hk b).symm
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * k * b * (a * k)⁻¹ * b⁻¹ = a * (k * b) * k⁻¹ * a⁻¹ * b⁻¹ := by group
-    _ = a * (b * k) * k⁻¹ * a⁻¹ * b⁻¹ := by rw [hkb]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
-
-theorem commutatorElement_mul_of_mem_center_right {X : Type*} [Group X] (a b : X) {k : X}
-    (hk : k ∈ Subgroup.center X) : ⁅a, b * k⁆ = ⁅a, b⁆ := by
-  have hka : k * a⁻¹ = a⁻¹ * k := (Subgroup.mem_center_iff.mp hk a⁻¹).symm
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * (b * k) * a⁻¹ * (b * k)⁻¹ = a * b * (k * a⁻¹) * k⁻¹ * b⁻¹ := by group
-    _ = a * b * (a⁻¹ * k) * k⁻¹ * b⁻¹ := by rw [hka]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
 
 theorem commutator_sup_eq_of_le_center {X : Type*} [Group X] (L K : Subgroup X)
     (hK : K ≤ Subgroup.center X) : ⁅L ⊔ K, L ⊔ K⁆ = ⁅L, L⁆ := by

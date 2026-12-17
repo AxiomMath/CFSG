@@ -4,6 +4,11 @@ public import CFSG.RankThree.PartTwo.Sec15.F153L3C2Quot
 public import CFSG.RankThree.PartTwo.Sec15.F153L3C2PCore
 public import CFSG.RankThree.PartTwo.Sec15.F153L3C2Act
 public import CFSG.RankThree.PartTwo.Sec15.F153L3C2Defs
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
 
 public section
 
@@ -13,18 +18,6 @@ open CFSG CFSG.GH74.GLS CFSG.RankThree.PartTwo.Sec14
 open scoped commutatorElement
 
 variable {G : Type} [Group G]
-
-theorem al1_conj_eq_one_iff_mem_center {Q : Type*} [Group Q] (x : Q) :
-    MulAut.conj x = 1 ↔ x ∈ Subgroup.center Q := by
-  rw [Subgroup.mem_center_iff]
-  constructor
-  · intro h g
-    have hg := congrArg (fun φ : MulAut Q => φ g) h
-    simp only [MulAut.conj_apply, MulAut.one_apply] at hg
-    exact (mul_inv_eq_iff_eq_mul.mp hg).symm
-  · intro h
-    ext g
-    rw [MulAut.conj_apply, MulAut.one_apply, ← h g, mul_inv_cancel_right]
 
 theorem al1_eq_one_of_mem_center_of_pow {Q : Type*} [Group Q] [Finite Q] {n : ℕ}
     (hcop : Nat.Coprime n (Nat.card (Subgroup.center Q))) {w : Q} (hw : w ∈ Subgroup.center Q)
@@ -56,17 +49,12 @@ theorem al1_eq_of_conj_eq {Q : Type*} [Group Q] [Finite Q] {n : ℕ}
     (hcop : Nat.Coprime n (Nat.card (Subgroup.center Q))) {x y : Q}
     (hconj : MulAut.conj x = MulAut.conj y) (hx : x ^ n = 1) (hy : y ^ n = 1) : x = y := by
   have hw : x * y⁻¹ ∈ Subgroup.center Q := by
-    rw [← al1_conj_eq_one_iff_mem_center, map_mul, map_inv, hconj, mul_inv_cancel]
+    rw [← HardMathSupport.Dickson.ElementCaseBp.conj_eq_one_iff_mem_center, map_mul, map_inv, hconj, mul_inv_cancel]
   have hc : Commute (x * y⁻¹) y := (Subgroup.mem_center_iff.mp hw y).symm
   have h1 : x ^ n = (x * y⁻¹) ^ n * y ^ n := by
     rw [← hc.mul_pow, inv_mul_cancel_right]
   rw [hy, mul_one] at h1
   exact mul_inv_eq_one.mp (al1_eq_one_of_mem_center_of_pow hcop hw (h1.symm.trans hx))
-
-theorem al1_conj_mul_eq {Q : Type*} [Group Q] (d : MulAut Q) (x : Q) :
-    MulAut.conj (d x) * d = d * MulAut.conj x := by
-  ext g
-  simp [MulAut.conj_apply, MulAut.mul_apply, map_mul, map_inv]
 
 theorem exists_two_element_fixed {Q : Type*} [Group Q] [Finite Q]
     (hZ : Odd (Nat.card (Subgroup.center Q))) {q₀ : Q} {k : ℕ}
@@ -76,10 +64,10 @@ theorem exists_two_element_fixed {Q : Type*} [Group Q] [Finite Q]
   have hcop : Nat.Coprime (2 ^ k) (Nat.card (Subgroup.center Q)) :=
     Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr hZ)
   have hu : q₀ ^ (2 ^ k) ∈ Subgroup.center Q :=
-    (al1_conj_eq_one_iff_mem_center _).mp (by rw [map_pow]; exact hk)
+    (HardMathSupport.Dickson.ElementCaseBp.conj_eq_one_iff_mem_center _).mp (by rw [map_pow]; exact hk)
   obtain ⟨z, hz, hz2⟩ := al1_exists_central_root hcop (inv_mem hu)
   have hcomm : Commute q₀ z := Subgroup.mem_center_iff.mp hz q₀
-  have hconjz : MulAut.conj z = 1 := (al1_conj_eq_one_iff_mem_center z).mpr hz
+  have hconjz : MulAut.conj z = 1 := (HardMathSupport.Dickson.ElementCaseBp.conj_eq_one_iff_mem_center z).mpr hz
   have hq2 : (q₀ * z) ^ (2 ^ k) = 1 := by
     rw [hcomm.mul_pow, hz2, mul_inv_cancel]
   have hconjq : MulAut.conj (q₀ * z) = MulAut.conj q₀ := by
@@ -88,7 +76,7 @@ theorem exists_two_element_fixed {Q : Type*} [Group Q] [Finite Q]
   intro d hd
   have hconjdq : MulAut.conj (d (q₀ * z)) = MulAut.conj (q₀ * z) := by
     refine mul_right_cancel (b := d) ?_
-    rw [al1_conj_mul_eq, hconjq]
+    rw [conj_apply_mul, hconjq]
     exact hD d hd
   have hdq2 : (d (q₀ * z)) ^ (2 ^ k) = 1 := by
     rw [← map_pow d (q₀ * z) (2 ^ k), hq2, map_one]
@@ -99,10 +87,10 @@ theorem mem_pPrimeCoreOf_of_commutators {Q : Type*} [Group Q] [Finite Q] (C : Su
     (h : ∀ c ∈ C, ⁅y, c⁆ ∈ pPrimeCoreOf 3 C) : y ∈ pPrimeCoreOf 3 C := by
   obtain ⟨j, hj⟩ := hy2
   set N : Subgroup Q := pPrimeCoreOf 3 C with hN_def
-  have hNC : N ≤ C := pPrimeCoreOf_le_self 3 C
+  have hNC : N ≤ C := Sec14.pPrimeCoreOf_le 3 C
   have hzC : Subgroup.zpowers y ≤ C := Subgroup.zpowers_le.mpr hyC
   have hzN : Subgroup.zpowers y ≤ Subgroup.normalizer (N : Set Q) :=
-    hzC.trans (le_normalizer_pPrimeCoreOf_gen 3 C)
+    hzC.trans (Sec14.le_normalizer_pPrimeCoreOf 3 C)
   set H : Subgroup Q := Subgroup.zpowers y ⊔ N with hH_def
   have hyH : y ∈ H := Subgroup.mem_sup_left (Subgroup.mem_zpowers y)
   have hNH : N ≤ H := le_sup_right
@@ -118,7 +106,7 @@ theorem mem_pPrimeCoreOf_of_commutators {Q : Type*} [Group Q] [Finite Q] (C : Su
     intro c hc w hw
     obtain ⟨k, n, hn, rfl⟩ := hdec w hw
     have hcN : c * n * c⁻¹ ∈ N :=
-      (Subgroup.mem_normalizer_iff.mp (le_normalizer_pPrimeCoreOf_gen 3 C hc) n).mp hn
+      (Subgroup.mem_normalizer_iff.mp (Sec14.le_normalizer_pPrimeCoreOf 3 C hc) n).mp hn
     have hcy : c * y * c⁻¹ ∈ H := by
       have hcomm : c * y * c⁻¹ = (⁅y, c⁆)⁻¹ * y := by
         rw [commutatorElement_def]; group
@@ -133,7 +121,7 @@ theorem mem_pPrimeCoreOf_of_commutators {Q : Type*} [Group Q] [Finite Q] (C : Su
       refine ⟨fun n hn x => ?_⟩
       rw [Subgroup.mem_subgroupOf] at hn ⊢
       have hxN := (Subgroup.mem_normalizer_iff.mp
-        (le_normalizer_pPrimeCoreOf_gen 3 C (hHC x.2)) (n : Q)).mp hn
+        (Sec14.le_normalizer_pPrimeCoreOf 3 C (hHC x.2)) (n : Q)).mp hn
       simpa using hxN
     have := hKn
     have hKc : Nat.card (N.subgroupOf H) = Nat.card N :=
@@ -167,19 +155,6 @@ theorem mem_pPrimeCoreOf_of_commutators {Q : Type*} [Group Q] [Finite Q] (C : Su
   exact hle hyH
 
 
-theorem aux_mem_of_normalizer {S : Subgroup G} {g : G} (hg : g ∈ Subgroup.normalizer (S : Set G))
-    {y : G} (hy : y ∈ S) : g * y * g⁻¹ ∈ S :=
-  (Subgroup.mem_normalizer_iff.mp hg y).mp hy
-
-theorem aux_le_normalizer {B S : Subgroup G} (h : ∀ g ∈ B, ∀ y ∈ S, g * y * g⁻¹ ∈ S) :
-    B ≤ Subgroup.normalizer (S : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨fun hy => h g hg y hy, fun hy => ?_⟩
-  have := h g⁻¹ (B.inv_mem hg) _ hy
-  simpa [mul_assoc] using this
-
 @[expose] def aux_smul {A N : Subgroup G} {y : G}
     (hAN : A ≤ Subgroup.normalizer (N : Set G)) (hy : ∀ a ∈ A, y⁻¹ * (a * y * a⁻¹) ∈ N)
     (a : A) (n : N) : N :=
@@ -187,7 +162,7 @@ theorem aux_le_normalizer {B S : Subgroup G} (h : ∀ g ∈ B, ∀ y ∈ S, g * 
     have e : y⁻¹ * ((a : G) * (y * n) * (a : G)⁻¹) =
         (y⁻¹ * (a * y * (a : G)⁻¹)) * (a * n * (a : G)⁻¹) := by group
     rw [e]
-    exact N.mul_mem (hy a a.2) (aux_mem_of_normalizer (hAN a.2) n.2)⟩
+    exact N.mul_mem (hy a a.2) (conj_mem_of_normalizer (hAN a.2) n.2)⟩
 
 theorem aux_smul_coe {A N : Subgroup G} {y : G}
     (hAN : A ≤ Subgroup.normalizer (N : Set G)) (hy : ∀ a ∈ A, y⁻¹ * (a * y * a⁻¹) ∈ N)
@@ -245,7 +220,7 @@ theorem aux_conj_pCore {Y : Subgroup G} {d : G} (hd : d ∈ Subgroup.normalizer 
 
 theorem aux_le_normalizer_pCore {Y D : Subgroup G} (hDY : D ≤ Subgroup.normalizer (Y : Set G)) :
     D ≤ Subgroup.normalizer (((CFSG.pCore 2 ↥Y).map Y.subtype : Subgroup G) : Set G) := by
-  apply aux_le_normalizer
+  apply le_normalizer_of_conj
   intro g hg _ hy
   exact aux_conj_pCore (hDY hg) hy
 
@@ -309,10 +284,10 @@ theorem mk_mem_pPrimeCoreOf_fixQ [Finite G] {Y D : Subgroup G}
   rw [← hO] at hr
   have hOC : O ≤ Subgroup.centralizer (D : Set G) := by
     rw [hO]
-    exact pPrimeCoreOf_le_self 3 _
+    exact Sec14.pPrimeCoreOf_le 3 _
   have hOnorm : Subgroup.centralizer (D : Set G) ≤ Subgroup.normalizer (O : Set G) := by
     rw [hO]
-    exact le_normalizer_pPrimeCoreOf_gen 3 _
+    exact Sec14.le_normalizer_pPrimeCoreOf 3 _
   have hOcop : Nat.Coprime 3 (Nat.card O) := by
     rw [hO]
     exact coprime_card_pPrimeCoreOf 3 _
@@ -372,7 +347,7 @@ theorem rho_eq_one_of_inner_local [Finite G] (hKF : KFactL3CentOdd) {f : ℕ} (h
     have : (⟨x, hxY⟩ : ↥(Subgroup.normalizer (Y : Set G))) ^ (2 ^ k) = 1 :=
       Subtype.ext (by simpa using hk)
     rw [this, map_one]
-  have hxC : x ∈ Subgroup.centralizer (D : Set G) := pPrimeCoreOf_le_self 3 _ hxD
+  have hxC : x ∈ Subgroup.centralizer (D : Set G) := Sec14.pPrimeCoreOf_le 3 _ hxD
   have hD3 : IsPGroup 3 D := fun g => ⟨1, by
     apply Subtype.ext
     simpa using hD.2 g g.2⟩
@@ -396,7 +371,7 @@ theorem rho_eq_one_of_inner_local [Finite G] (hKF : KFactL3CentOdd) {f : ℕ} (h
     have hrO : x * (c : G) * x⁻¹ * (c : G)⁻¹ ∈ pPrimeCoreOf 3 (Subgroup.centralizer (D : Set G)) := by
       have h1 : (c : G) * x⁻¹ * (c : G)⁻¹ ∈ pPrimeCoreOf 3 (Subgroup.centralizer (D : Set G)) :=
         (Subgroup.mem_normalizer_iff.mp
-          (le_normalizer_pPrimeCoreOf_gen 3 (Subgroup.centralizer (D : Set G)) hcD) x⁻¹).mp
+          (Sec14.le_normalizer_pPrimeCoreOf 3 (Subgroup.centralizer (D : Set G)) hcD) x⁻¹).mp
           (Subgroup.inv_mem _ hxD)
       have h2 := Subgroup.mul_mem _ hxD h1
       simpa [mul_assoc] using h2

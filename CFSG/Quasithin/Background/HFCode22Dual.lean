@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.SmithB45MatM22
+import CFSG.Shared.Quasithin.Background.FFC4Real
 
 public section
 
@@ -32,19 +33,6 @@ theorem toAdd_rho10 (Γ : Subgroup (Equiv.Perm (Fin 24))) (hΓ : Γ ≤ mog22plu
     (u : W10) : Multiplicative.toAdd (rho10 Γ hΓ σ u) =
       cc10 (permWord σ (lift10 (Multiplicative.toAdd u))) := rfl
 
-theorem lift22_κC22 {x : Fin 24 → ZMod 2} (hx : x ∈ C) (hx01 : x 0 + x 1 = 0) :
-    lift22 (κC22 x) = x ∨ lift22 (κC22 x) = x + Ω := by
-  have hd : lift22 (κC22 x) - x ∈ C := C.sub_mem (lift22_mem _) hx
-  have hd01 : (lift22 (κC22 x) - x) 0 + (lift22 (κC22 x) - x) 1 = 0 := by
-    simp only [Pi.sub_apply]
-    linear_combination lift22_pair (κC22 x) - hx01
-  have hk : κC22 (lift22 (κC22 x) - x) = 0 := by
-    rw [map_sub, κC22_lift22]
-    exact sub_self _
-  rcases (κC22_eq_zero_iff hd hd01).1 hk with h | h
-  · exact Or.inl (sub_eq_zero.1 h)
-  · exact Or.inr (sub_eq_iff_eq_add'.1 h)
-
 theorem lift10_cc10 {y : Fin 24 → ZMod 2} (hy : ∑ k, y k = 0) :
     lift10 (cc10 y) - y ∈ C ∨
       lift10 (cc10 y) - y + Multiplicative.toAdd (pairVec 0 1) ∈ C := by
@@ -60,10 +48,6 @@ theorem dotProduct_pairVec (c : Fin 24 → ZMod 2) :
   simp only [pairVec, toAdd_mul, toAdd_unitVec, dotProduct_add, dotProduct_single, mul_one]
 
 theorem Ω_dotProduct (y : Fin 24 → ZMod 2) : Ω ⬝ᵥ y = ∑ k, y k := one_dotProduct y
-
-theorem permWord_dotProduct (σ : Equiv.Perm (Fin 24)) (x y : Fin 24 → ZMod 2) :
-    permWord σ x ⬝ᵥ permWord σ y = x ⬝ᵥ y :=
-  Equiv.sum_comp σ⁻¹ fun i => x i * y i
 
 theorem pair22_rho (Γ : Subgroup (Equiv.Perm (Fin 24))) (hΓ : Γ ≤ mog22plus) (σ : ↥Γ)
     (w u : W10) : pair22 (rhoC10 Γ hΓ σ w) (rho10 Γ hΓ σ u) = pair22 w u := by
@@ -92,7 +76,7 @@ theorem pair22_rho (Γ : Subgroup (Equiv.Perm (Fin 24))) (hΓ : Γ ≤ mog22plus
     rcases lift22_κC22 hσc.1 hσc.2 with h | h
     · rw [ha, h]
     · rw [ha, h, add_dotProduct, Ω_dotProduct, hσe, add_zero]
-  rw [h1, h2, permWord_dotProduct]
+  rw [h1, h2, Monster.Visible.dotProduct_permWord]
 
 theorem pair22_check : (List.range 1024).all (fun m => m == 0 ||
     (List.range 10).any fun i => popc 24 (lift22Cols.getD i 0 &&& actM lift10Cols m) % 2 == 1) =
@@ -148,11 +132,9 @@ theorem dual22Hom_injective : Function.Injective dual22Hom := by
   rw [dual22Hom_apply] at h1
   exact h1
 
-theorem sq_eq_one_W10 (v : W10) : v ^ 2 = 1 := (MaskCoords.std 10).sq_eq_one v
-
 @[expose] noncomputable def dual22Equiv : W10 ≃* DualGrp W10 :=
   MulEquiv.ofBijective dual22Hom (dual22Hom_injective.bijective_of_nat_card_le
-    (card_dualGrp sq_eq_one_W10).le)
+    (card_dualGrp H13.A5.M12.W10_sq).le)
 
 theorem dual22Equiv_rho (Γ : Subgroup (Equiv.Perm (Fin 24))) (hΓ : Γ ≤ mog22plus) (σ : ↥Γ)
     (u : W10) : dual22Equiv (rho10 Γ hΓ σ u) = dualAct W10 (rhoC10 Γ hΓ σ) (dual22Equiv u) := by
@@ -204,7 +186,7 @@ theorem cocode22_dual {V : Type*} [CommGroup V]
       obtain ⟨x, hx, hxσ⟩ := h1
       exact ⟨dualAct V x, ⟨x, hx, rfl⟩, key σ x hxσ⟩
   obtain ⟨a, b, hab, hR⟩ := B45Mat.M22.cocode22_rho10
-  exact ⟨a, b, hab, B45Mat.M22.realizes_of_map_congrHom ψ hrange hR⟩
+  exact ⟨a, b, hab, B45Mat.M12.realizes_of_map_congrHom ψ hrange hR⟩
 
 end CFSG.Quasithin.H.Mathieu
 

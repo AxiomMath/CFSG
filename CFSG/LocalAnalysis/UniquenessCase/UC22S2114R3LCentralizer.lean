@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.GenericLayerReductionDefs
 import CFSG.LocalAnalysis.UniquenessCase.UC6R869MConj
 import CFSG.LocalAnalysis.UniquenessCase.UC22S2114R3LRank
 import CFSG.LocalAnalysis.UniquenessCase.UC6S846c
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs
 
 public section
 
@@ -30,7 +31,7 @@ theorem uc22s2114r3l_false_of_small_sigma_rank
     UC6S846.exists_elemAbelian_card_of_le_pRank (M := L) hr (k := 2) hrank
   obtain ⟨B, hBM, hBel, hBc⟩ := UC6S846.exists_elemAbelian_card_of_le_pRank
     hpp hpM
-  have hLtop : L ≠ ⊤ := ne_top_of_le_ne_top (uc22p20a_M_ne_top D) hL.1.le
+  have hLtop : L ≠ ⊤ := ne_top_of_le_ne_top (uc22br4_M_ne_top D) hL.1.le
   have hK : CFSG.Open.IsKGroup ↥L := D.standing.kProper.isKGroup L hLtop
   have hAut := UC6.R869S.pRank_mulAut_bar2_le_two hOut hK hL.2.2 hpp hp2 hpL
   have hF := UC6.R869S.two_le_pRank_centralizer_of_pRank_mulAut hL.1.le hpp hp2 hAut

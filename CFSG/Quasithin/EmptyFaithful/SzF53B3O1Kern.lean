@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyBinary
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
 public import CFSG.Quasithin.EmptyFaithful.SzF53MNatL2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -70,7 +72,7 @@ abbrev ModV : Type := Additive (IntMod V hV)
     exact Z.one_mem
   smul_mem' := fun c x hx => by
     simp only [Set.mem_ofPred_eq] at hx ⊢
-    rcases SL2Modules.zmod2_cases c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · simp only [zero_smul, toMul_zero, IntMod.val_one]
       exact Z.one_mem
     · simpa only [one_smul] using hx
@@ -149,7 +151,7 @@ variable (hV) in
     intro g h
     refine LinearEquiv.ext fun e => ?_
     obtain ⟨x, rfl⟩ := Submodule.Quotient.mk_surjective _ e
-    simp only [Submodule.Quotient.equiv_apply, Submodule.mapQ_apply, LinearEquiv.coe_coe,
+    simp only [Submodule.Quotient.equiv_apply, Submodule.mapQ_apply, LinearEquiv.coe_toLinearMap,
       mul_apply_eq_comp]
     congr 1
     show linAct hV ⟨(g * h).1, _⟩ x = _
@@ -214,9 +216,6 @@ section Bridge
 
 variable {G : Type} [Group G]
 
-theorem conj_mem_of_normalizer {V : Subgroup G} {g : G} (hg : g ∈ Subgroup.normalizer (V : Set G))
-    (v : ↥V) : g * v * g⁻¹ ∈ V := (Subgroup.mem_normalizer_iff.mp hg v).mp v.2
-
 theorem eq_of_orth_kernel [Finite G] {F V Z C : Subgroup G} (hV : IsElemAbelian 2 V)
     (hFV : F ≤ Subgroup.normalizer (V : Set G)) (hFZ : F ≤ Subgroup.normalizer (Z : Set G))
     (hZC : Z ≤ C) (hCV : C ≤ V) (horth : IsOrthSec F C V)
@@ -244,7 +243,7 @@ theorem eq_of_orth_kernel [Finite G] {F V Z C : Subgroup G} (hV : IsElemAbelian 
   let ρ : ↥Fp →* (QMod hV Z ≃ₗ[ZMod 2] QMod hV Z) :=
     (repQ hV Z).comp (Subgroup.inclusion hFpN)
   have hρ : ∀ (g : ↥Fp) (v : ↥V), ρ g (mkE Z v) =
-      mkE Z ⟨(g : G) * v * (g : G)⁻¹, conj_mem_of_normalizer (hFV (hFpF g.2)) v⟩ :=
+      mkE Z ⟨(g : G) * v * (g : G)⁻¹, mem_normalizer_conj (hFV (hFpF g.2)) v⟩ :=
     fun g v => repQ_mkE Z (Subgroup.inclusion hFpN g) v
   let ι : ↥V →* orth.W :=
     ((MulEquiv.ofBijective β ⟨hsd.inj, hsd.surj⟩).symm).toMonoidHom.comp
@@ -263,7 +262,7 @@ theorem eq_of_orth_kernel [Finite G] {F V Z C : Subgroup G} (hV : IsElemAbelian 
       rw [hβι, map_one]
       exact (QuotientGroup.eq_one_iff _).mpr (Subgroup.mem_subgroupOf.mpr h)
   have hιact : ∀ (g : ↥F) (v : ↥V), ι ⟨(g : G) * v * (g : G)⁻¹,
-      conj_mem_of_normalizer (hFV g.2) v⟩ = orth.act (θ g) (ι v) := by
+      mem_normalizer_conj (hFV g.2) v⟩ = orth.act (θ g) (ι v) := by
     intro g v
     apply hsd.inj
     obtain ⟨hkx, h2⟩ := hsd.equiv g (ι v) v (hβι v)
@@ -280,7 +279,7 @@ theorem eq_of_orth_kernel [Finite G] {F V Z C : Subgroup G} (hV : IsElemAbelian 
     { toFun := π0
       map_add' := π0.map_add
       map_smul' := fun c e => by
-        rcases SL2Modules.zmod2_cases c with rfl | rfl
+        rcases zmod2_cases c with rfl | rfl
         · simp only [zero_smul, map_zero]
         · simp only [one_smul, RingHom.id_apply] }
   have hle : subZ hV Z ≤ LinearMap.ker π1 := by

@@ -28,13 +28,13 @@ theorem uc22s217l2_not_isL2Odd_r920odd (D : Data G) (Ch : Choice2011 G) (h212 : 
   have hLM : L ≤ D.M := hL.1.le
   have hnN' : ¬ D.M ≤ normalizer (L : Set G) := fun h =>
     hnN ((Subgroup.normal_subgroupOf_iff_le_normalizer hLM).2 h)
-  obtain ⟨m, hmM, hmN⟩ := IsConcreteLE.not_le_iff_exists.1 hnN'
+  obtain ⟨m, hmM, hmN⟩ := not_le_iff_exists_mem_notMem.1 hnN'
   let f : MulAut G := MulAut.conj m
   have hMf : D.M.map f.toMonoidHom = D.M :=
-    UC6S846.mem_normalizer_iff_map_conj.1 (Subgroup.le_normalizer hmM)
+    sz32b_mem_normalizer_iff_map.1 (Subgroup.le_normalizer hmM)
   have hK : L.map f.toMonoidHom ∈ calC D.M := UC6S846.calC_map D.M f hMf hL
   have hLK : L ≠ L.map f.toMonoidHom := fun he =>
-    hmN (UC6S846.mem_normalizer_iff_map_conj.2 he.symm)
+    hmN (sz32b_mem_normalizer_iff_map.2 he.symm)
   have hKq : IsL2Odd (Bar2 (L.map f.toMonoidHom)) q :=
     CFSG.Blueprint.LieModel.of_mulEquiv
       (UC6S846.bar2Equiv (Subgroup.equivMapOfInjective L f.toMonoidHom f.injective)) hLq

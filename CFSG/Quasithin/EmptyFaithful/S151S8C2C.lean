@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S151S8C2B
 public import CFSG.Quasithin.EmptyFaithful.S151S7A
 public import CFSG.Quasithin.EmptyFaithful.S151S8C2A
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -122,7 +123,7 @@ theorem locN_of_simple_normal (hS : Input15122ThreeDLocS) {L S : Subgroup G} (hL
     simpa using this
   have hSL : (S ⊓ L).map π = S.map π ⊓ L.map π := le_antisymm (Subgroup.map_inf_le _ _ _) hmapinf
   have hρker : (restrictTo π L).ker = CFSG.pCore 2 ↥L := by
-    rw [← pCoreOf_subgroupOf L]
+    rw [← subgroupOf_pCoreOf_eq L]
     ext x
     rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf]
     constructor

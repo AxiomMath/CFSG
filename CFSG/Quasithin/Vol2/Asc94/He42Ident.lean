@@ -7,7 +7,6 @@ public import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Fischer.F4
 public import Certificates.Certificate2036
-public import Certificates.Certificate2037
 public import Certificates.Certificate2038
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.GeneralizedFitting

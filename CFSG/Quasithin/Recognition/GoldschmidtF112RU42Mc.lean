@@ -79,11 +79,6 @@ theorem c5_mem : c5 ∈ alternatingGroup (Fin 5) := by
 
 theorem exists_sub_pact_c5 : ∀ w : W5, ∃ u : W5, u * pact c5 u⁻¹ = w := by decide
 
-theorem comm_inl_inr (u : W5) (σ : Equiv.Perm (Fin 5)) :
-    ⁅(SemidirectProduct.inl u : Mc), (SemidirectProduct.inr σ : Mc)⁆ =
-      SemidirectProduct.inl (u * pact σ u⁻¹) := by
-  ext <;> simp [commutatorElement_def]
-
 theorem perfect_Mof : ⁅Mof (alternatingGroup (Fin 5)), Mof (alternatingGroup (Fin 5))⁆ =
     Mof (alternatingGroup (Fin 5)) := by
   set M := Mof (alternatingGroup (Fin 5))
@@ -97,7 +92,7 @@ theorem perfect_Mof : ⁅Mof (alternatingGroup (Fin 5)), Mof (alternatingGroup (
   have hinl : ∀ w : W5, (SemidirectProduct.inl w : Mc) ∈ ⁅M, M⁆ := by
     intro w
     obtain ⟨u, hu⟩ := exists_sub_pact_c5 w
-    rw [← hu, ← comm_inl_inr]
+    rw [← hu, ← GH74.QTGen4.U42.comm_inl_inr]
     exact Subgroup.commutator_mem_commutator (mem_Mof.2 (by simp)) (hA ⟨c5, c5_mem, rfl⟩)
   intro x hx
   rw [← SemidirectProduct.inl_left_mul_inr_right x]

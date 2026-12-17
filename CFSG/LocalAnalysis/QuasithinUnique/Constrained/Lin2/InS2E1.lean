@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InS2D3
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesExtraConfining
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -39,13 +41,13 @@ theorem R₁_eq_centralizer {D₁ D₂ : Subgroup G} (hT₁ : BlockTorus L (thom
     thompsonJ S ⊓ L = thompsonJ S ⊓ Subgroup.centralizer (D₂ : Set G) := by
   have hD₁L : D₁ ≤ L := hT₁.le_borel.trans inf_le_left
   have hD₂L : D₂ ≤ conjR L t := hT₂.le_borel.trans inf_le_left
-  have h4 : 4 ≤ 2 ^ n := two_pow_ge_four B.hn
+  have h4 : 4 ≤ 2 ^ n := four_le_two_pow B.hn
   apply le_antisymm
   · rintro r ⟨hrR, hrL⟩
     refine ⟨hrR, Subgroup.mem_centralizer_iff.2 fun d hd => ?_⟩
     exact (B.comm_elem r hrL d (hD₂L hd)).symm
   · rintro r ⟨hrR, hrC⟩
-    obtain ⟨d₂, hd₂, hd₂1⟩ := exists_ne_one_of_one_lt_card (X := D₂) (by rw [hT₂.card]; omega)
+    obtain ⟨d₂, hd₂, hd₂1⟩ := LocalAnalysis.WeakClosure81.wc85s0_exists_ne_one_of_one_lt_card (S := D₂) (by rw [hT₂.card]; omega)
     have hdD : d₂ ∈ D := hD ▸ Subgroup.mem_sup_right hd₂
     have hdD₁ : d₂ ∉ D₁ := by
       intro h
@@ -62,13 +64,13 @@ theorem R₂_eq_centralizer {D₁ D₂ : Subgroup G} (hT₁ : BlockTorus L (thom
     thompsonJ S ⊓ conjR L t = thompsonJ S ⊓ Subgroup.centralizer (D₁ : Set G) := by
   have hD₁L : D₁ ≤ L := hT₁.le_borel.trans inf_le_left
   have hD₂L : D₂ ≤ conjR L t := hT₂.le_borel.trans inf_le_left
-  have h4 : 4 ≤ 2 ^ n := two_pow_ge_four B.hn
+  have h4 : 4 ≤ 2 ^ n := four_le_two_pow B.hn
   apply le_antisymm
   · rintro r ⟨hrR, hrL⟩
     refine ⟨hrR, Subgroup.mem_centralizer_iff.2 fun d hd => ?_⟩
     exact B.comm_elem d (hD₁L hd) r hrL
   · rintro r ⟨hrR, hrC⟩
-    obtain ⟨d₁, hd₁, hd₁1⟩ := exists_ne_one_of_one_lt_card (X := D₁) (by rw [hT₁.card]; omega)
+    obtain ⟨d₁, hd₁, hd₁1⟩ := LocalAnalysis.WeakClosure81.wc85s0_exists_ne_one_of_one_lt_card (S := D₁) (by rw [hT₁.card]; omega)
     have hdD : d₁ ∈ D := hD ▸ Subgroup.mem_sup_left hd₁
     have hdD₂ : d₁ ∉ D₂ := by
       intro h
@@ -94,7 +96,7 @@ theorem conjR_R₂ {D₁ D₂ : Subgroup G} (hT₁ : BlockTorus L (thompsonJ S �
     B.conjR_D₁_eq_self hT₁ hT₂ hD hC hDx]
 
 theorem M₀_le_normalizer_R : M₀ ≤ Subgroup.normalizer (thompsonJ S : Set G) := fun _ hg =>
-  GammaExtra.normalizer_le_normalizer_thompsonJ S (normalizer_of_relIndex_two B.hSM B.h2 hg)
+  GammaExtra.normalizer_le_normalizer_thompsonJ S (le_normalizer_of_relIndex_two B.hSM B.h2 hg)
 
 theorem isConfining_R1 : IsConfining M (AppE.R1 S L) :=
   IsGamma0.isConfining_of_relIndex_two B.cs.setting B.cs.gamma0 B.cs.sylow_inf
@@ -173,7 +175,7 @@ theorem card_S₁ {D₁ D₂ : Subgroup G} (hT₁ : BlockTorus L (thompsonJ S �
     Nat.card (s2S₁ M₀ S L) = Nat.card S := by
   have h1 := Subgroup.relIndex_mul_card (H := AppE.R1 S L) (K := s2S₁ M₀ S L)
   rw [inf_eq_left.2 B.R1_le_S₁, B.relIndex_R1_S₁ hT₁ hT₂ hD hC hDx] at h1
-  have h2 := GammaExtra.card_eq_two_mul_of_relIndex_eq_two AppE.R1_le_S B.dbl.relIndex_R1
+  have h2 := card_of_relIndex_two AppE.R1_le_S B.dbl.relIndex_R1
   rw [h2, ← h1]
 
 end S2Base

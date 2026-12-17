@@ -2,6 +2,7 @@ module
 
 public import CFSG.LinearAlgebra.RootGroupSL.NormalizerYWAux
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -22,7 +23,7 @@ theorem exists_mul_algEquiv_of_normalizes_mulLeft (b : E ≃ₗ[k] E)
   have hkey : ∀ t x : E, b (t * x) = s t * b x := by
     intro t x
     have h := congrArg (fun f : E →ₗ[k] E => f (b x)) (hs t)
-    simp only [LinearMap.comp_apply, LinearMap.mulLeft_apply, LinearEquiv.coe_coe,
+    simp only [LinearMap.comp_apply, LinearMap.mulLeft_apply, LinearEquiv.coe_toLinearMap,
       LinearEquiv.symm_apply_apply] at h
     exact h
   have hbc : ∀ t : E, b t = s t * b 1 := by
@@ -250,7 +251,7 @@ theorem pCoreOf_normalizer_trivial_on_quotient (hX : 0 < Module.finrank k X)
         rw [← mulLeft_pow u (2 ^ n), ← hyk, hpow]
       have := congrArg (fun f : E →ₗ[k] E => f 1) hmu
       simpa using this
-    have hu1 : (s : E) * (τ (s : E))⁻¹ = 1 := eq_one_of_pow_two_pow_eq_one hu
+    have hu1 : (s : E) * (τ (s : E))⁻¹ = 1 := eq_one_of_pow_two_pow hu
     have hs_eq : τ (s : E) = (s : E) := by
       have h1 : (s : E) = τ (s : E) := by
         have := congrArg (fun y : E => y * τ (s : E)) hu1
@@ -281,7 +282,7 @@ theorem pCoreOf_normalizer_trivial_on_quotient (hX : 0 < Module.finrank k X)
     have := congrArg (fun f : E →ₗ[k] E => f 1) hmc
     rw [mulLeft_pow] at this
     simpa using this
-  have hc1 : (c : E) = 1 := eq_one_of_pow_two_pow_eq_one hcpow
+  have hc1 : (c : E) = 1 := eq_one_of_pow_two_pow hcpow
   have hyid : yMap g.toLinearEquiv = LinearMap.id := by
     rw [hβc, hc1, mulLeft_one']
   rw [mem_flagK_iff]
@@ -350,7 +351,7 @@ theorem pCoreOf_normalizer_trivial_on_flagW (hX : 0 < Module.finrank k X)
     have := congrArg (fun f : E →ₗ[k] E => f 1) hmu
     rw [mulLeft_pow] at this
     simpa using this
-  have hu1 : u = 1 := eq_one_of_pow_two_pow_eq_one hupow
+  have hu1 : u = 1 := eq_one_of_pow_two_pow hupow
   have hwid : wMap g.toLinearEquiv = LinearMap.id := by
     rw [hw, hu1, mulLeft_one']
   change g.toLinearEquiv v = v

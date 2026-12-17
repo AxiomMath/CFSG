@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Vol2.Ch6Sec1Lem5FO
 public import CFSG.Quasithin.H13.NQCatBNExc
 public import CFSG.Quasithin.Background.SmithB42G2Id
 public import CFSG.Timmesfeld.Transvection.PresSp
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -27,21 +30,6 @@ theorem borelFacts_of_lie_ch615 {Γ : Type} [Group Γ] [Finite Γ] {F : Subgroup
 
 end Borel
 
-theorem isSimpleGroup_of_isQuasisimple_ch615 {X : Type*} [Group X] (hq : CFSG.IsQuasisimple X)
-    (hZ : Subgroup.center X = ⊥) : IsSimpleGroup X := by
-  have := hq.2.1
-  exact ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm.isSimpleGroup
-
-theorem center_eq_bot_of_mulEquiv_ch615 {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    (hY : Subgroup.center Y = ⊥) : Subgroup.center X = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  have hex : e x ∈ Subgroup.center Y := Subgroup.mem_center_iff.mpr fun y => by
-    obtain ⟨y', rfl⟩ := e.surjective y
-    rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hx y']
-  rw [hY, Subgroup.mem_bot] at hex
-  exact Subgroup.mem_bot.mpr (e.injective (hex.trans (map_one e).symm))
-
 section Lie
 
 
@@ -54,14 +42,14 @@ theorem false_of_case1_sp4_ch615 (c : Cx615C G T M L V H n) (hU : IsElemAbelian 
     (hm : 2 ≤ m) (hK : Nat.card K = 2 ^ m)
     (e : ↥(quasithinGenFitting (ffJ (autI hU (borelL T L ⊔ H)))) ≃*
       ↥(CFSG.Assembly.LowTwoRank.StatedSp 2 K)) : False := by
-  have : CharP K 2 := charTwo_facts_ch615 hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have h4 : 4 ≤ Nat.card K := by
     rw [hK]
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) hm
   have hcenSp := CFSG.Timmesfeld.Transvection.center_statedSp_eq_bot (n := 2) (K := K) (by norm_num)
   have hs : IsSimpleGroup ↥(quasithinGenFitting (ffJ (autI hU (borelL T L ⊔ H)))) :=
-    isSimpleGroup_of_isQuasisimple_ch615 h1.1 (center_eq_bot_of_mulEquiv_ch615 e hcenSp)
+    S153G93D.isSimpleGroup_of_quasisimple_center h1.1 (GorensteinWalter.center_eq_bot_of_mulEquiv e hcenSp)
   have hproj : ↥(CFSG.Assembly.LowTwoRank.StatedSp 2 K) ≃*
       CFSG.Assembly.LowTwoRank.StatedProj (CFSG.Assembly.LowTwoRank.StatedSp 2 K) :=
     ((QuotientGroup.quotientMulEquivOfEq hcenSp).trans QuotientGroup.quotientBot).symm.trans
@@ -73,7 +61,7 @@ theorem false_of_case1_sp4_ch615 (c : Cx615C G T M L V H n) (hU : IsElemAbelian 
       have : 2 ^ 2 ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) hm
       omega⟩, K, inferInstance, inferInstance, hK, ⟨e.trans hproj⟩⟩)))⟩
   have hB := borelFacts_of_lie_ch615 hs
-    (CFSG.Quasithin.InternalSec.exists_noncomm_of_isQuasisimple h1.1) hlie
+    (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm h1.1) hlie
   have hcard : 40320 < Nat.card (quasithinGenFitting (ffJ (autI hU (borelL T L ⊔ H)))) := by
     rw [Nat.card_congr e.toEquiv, CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_statedSp,
       show Finset.Icc 1 2 = {1, 2} from by decide, Finset.prod_pair (by norm_num)]
@@ -104,7 +92,7 @@ theorem false_of_case1_g2_ch615 (c : Cx615C G T M L V H n) (hU : IsElemAbelian 2
     (hm : 2 ≤ m) (hK : Nat.card K = 2 ^ m)
     (e : ↥(quasithinGenFitting (ffJ (autI hU (borelL T L ⊔ H)))) ≃* ↥(quasithinG2 K)) : False := by
   classical
-  have : CharP K 2 := charTwo_facts_ch615 hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have h4 : 4 ≤ Nat.card K := by
     rw [hK]
     calc 4 = 2 ^ 2 := by norm_num
@@ -113,7 +101,7 @@ theorem false_of_case1_g2_ch615 (c : Cx615C G T M L V H n) (hU : IsElemAbelian 2
     CFSG.QuasithinUnique.Bridge.Alt57Model.quasithinG2_eq_cayleyGroup
   set e' := e.trans (MulEquiv.subgroupCongr hG2)
   obtain ⟨c0, hc0, hc1⟩ : ∃ c0 : K, c0 ≠ 0 ∧ c0 ≠ 1 := by
-    obtain ⟨s, hs⟩ := exists_finset_four_ch615 h4
+    obtain ⟨s, hs⟩ := exists_finset_four h4
     by_contra hno
     push Not at hno
     have hsub : s ⊆ {0, 1} := fun x _ => by
@@ -127,14 +115,14 @@ theorem false_of_case1_g2_ch615 (c : Cx615C G T M L V H n) (hU : IsElemAbelian 2
   have hcen : Subgroup.center ↥(CFSG.Quasithin.Explicit.cayleyGroup K) = ⊥ :=
     CFSG.Quasithin.A318Excl.center_cayleyGroup_eq_bot hc0 hc1
   have hs : IsSimpleGroup ↥(quasithinGenFitting (ffJ (autI hU (borelL T L ⊔ H)))) :=
-    isSimpleGroup_of_isQuasisimple_ch615 h1.1 (center_eq_bot_of_mulEquiv_ch615 e' hcen)
+    S153G93D.isSimpleGroup_of_quasisimple_center h1.1 (GorensteinWalter.center_eq_bot_of_mulEquiv e' hcen)
   obtain ⟨ψ⟩ := CFSG.Quasithin.B42G2Id.nonempty_cayleyGroup_mulEquiv_adjointQuotient hK hm
   have hlie : IsLieChar2Big ↥(quasithinGenFitting (ffJ (autI hU (borelL T L ⊔ H)))) :=
     ⟨m, hm, Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨⟨Nat.prime_two, by omega, rfl, by
       rw [← hK]
       omega⟩, K, inferInstance, inferInstance, hK, ⟨e'.trans ψ⟩⟩))))⟩
   have hB := borelFacts_of_lie_ch615 hs
-    (CFSG.Quasithin.InternalSec.exists_noncomm_of_isQuasisimple h1.1) hlie
+    (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm h1.1) hlie
   have hcard : 40320 < Nat.card (quasithinGenFitting (ffJ (autI hU (borelL T L ⊔ H)))) := by
     rw [Nat.card_congr e.toEquiv, card_quasithinG2_1527d hK]
     set q := Nat.card K

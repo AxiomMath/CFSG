@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LieType.Steinberg.CentralExt.FieldThreeMultiplier
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -12,31 +15,6 @@ open scoped commutatorElement
 namespace CFSG.LieType.Steinberg.CentralExt.WeylLift
 
 variable {τ : Tag}
-
-theorem eq_zero_or_one_or_neg_one {k : Type} [Field k] [Finite k] (hk : Nat.card k = 3) (c : k) :
-    c = 0 ∨ c = 1 ∨ c = -1 := by
-  classical
-  have : Fintype k := Fintype.ofFinite k
-  have h2 : (2 : k) ≠ 0 := FieldThree.two_ne_zero_of_card_three hk
-  have h10 : (1 : k) ≠ 0 := one_ne_zero
-  have hm0 : (-1 : k) ≠ 0 := neg_ne_zero.2 one_ne_zero
-  have h1m : (1 : k) ≠ -1 := fun h => h2 (by linear_combination h)
-  by_contra hc
-  push Not at hc
-  obtain ⟨hc0, hc1, hcm⟩ := hc
-  have hcard : ({c, 0, 1, -1} : Finset k).card = 4 := by
-    rw [Finset.card_insert_of_notMem (by simp [hc0, hc1, hcm]),
-      Finset.card_insert_of_notMem (by simp [h10.symm, hm0.symm]),
-      Finset.card_pair h1m]
-  have hle := Finset.card_le_univ ({c, 0, 1, -1} : Finset k)
-  rw [hcard, Fintype.card_eq_nat_card, hk] at hle
-  omega
-
-theorem three_eq_zero {k : Type} [Field k] [Finite k] (hk : Nat.card k = 3) : (3 : k) = 0 := by
-  have : Fintype k := Fintype.ofFinite k
-  have h := FiniteField.cast_card_eq_zero k
-  rw [Fintype.card_eq_nat_card, hk] at h
-  exact_mod_cast h
 
 section Weyl
 
@@ -229,7 +207,7 @@ theorem commute_of_swap (hk : Nat.card k = 3) {Y Y' : k → E}
     calc c 1 1 = (c a a)⁻¹ := h
       _ = (c 1 1)⁻¹ := by rw [haa]
   have hcube : c 1 1 * c 1 1 * c 1 1 = 1 := by
-    rw [← hadd1, ← hadd1, show (1 : k) + 1 + 1 = 3 by norm_num, WeylLift.three_eq_zero hk, hc0]
+    rw [← hadd1, ← hadd1, show (1 : k) + 1 + 1 = 3 by norm_num, three_eq_zero_of_card hk, hc0]
   have hone : c 1 1 = 1 := by
     have h2 : c 1 1 * c 1 1 = 1 := by
       calc c 1 1 * c 1 1 = c 1 1 * (c 1 1)⁻¹ := by rw [← hsw]
@@ -290,8 +268,8 @@ theorem commute_of_swap_mod (hk : Nat.card k = 3) {Y Y' : k → E}
       have e : ñ * c 1 1 * ñ⁻¹ = ⁅ñ * Y 1 * ñ⁻¹, ñ * Y' 1 * ñ⁻¹⁆ := by
         simp only [hcdef, commutatorElement_def]
         group
-      rw [e, e1, e2, TorusLift.commutatorElement_mul_central_left (h1 1),
-        TorusLift.commutatorElement_mul_central_right (h2 1), mul_one]
+      rw [e, e1, e2, commutatorElement_mul_center_left (h1 1),
+        commutator_mul_central_right (h2 1), mul_one]
       show ⁅Y' a, Y a⁆ = ⁅Y a, Y' a⁆⁻¹
       rw [commutatorElement_inv]
     rw [hc' 1 1 ñ, mul_inv_cancel_right] at h
@@ -307,7 +285,7 @@ theorem commute_of_swap_mod (hk : Nat.card k = 3) {Y Y' : k → E}
     calc c 1 1 = (c a a)⁻¹ := h
       _ = (c 1 1)⁻¹ := by rw [haa]
   have hcube : c 1 1 * c 1 1 * c 1 1 = 1 := by
-    rw [← hadd1, ← hadd1, show (1 : k) + 1 + 1 = 3 by norm_num, WeylLift.three_eq_zero hk, hc0]
+    rw [← hadd1, ← hadd1, show (1 : k) + 1 + 1 = 3 by norm_num, three_eq_zero_of_card hk, hc0]
   have hone : c 1 1 = 1 := by
     have h2 : c 1 1 * c 1 1 = 1 := by
       calc c 1 1 * c 1 1 = c 1 1 * (c 1 1)⁻¹ := by rw [← hsw]
@@ -362,8 +340,8 @@ theorem commute_of_conj_lift {G : Type*} [Group G] {π : E →* G}
     rw [e, (commutatorElement_eq_one_iff_mul_comm).2 h, mul_one, mul_inv_cancel]
   have e1 : ñ * Y (a⁻¹ * s) * ñ⁻¹ = Y₂ s * ((Y₂ s)⁻¹ * (ñ * Y (a⁻¹ * s) * ñ⁻¹)) := by group
   have e2 : ñ * Y₁ (b⁻¹ * t) * ñ⁻¹ = Y₃ t * ((Y₃ t)⁻¹ * (ñ * Y₁ (b⁻¹ * t) * ñ⁻¹)) := by group
-  rw [e1, e2, TorusLift.commutatorElement_mul_central_left hz1,
-    TorusLift.commutatorElement_mul_central_right hz2, commutatorElement_eq_one_iff_mul_comm] at hc
+  rw [e1, e2, commutatorElement_mul_center_left hz1,
+    commutator_mul_central_right hz2, commutatorElement_eq_one_iff_mul_comm] at hc
   exact hc
 
 end Swap

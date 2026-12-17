@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.OuterSwap
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.OuterSwapCaseLocal
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.OuterPumpHS
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.OuterPumpSeitzKill
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -15,20 +16,6 @@ open Subgroup Relation CFSG.Blueprint CFSG.Blueprint.NativeSporadic CFSG.EvenSpo
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {t : G} {S : Subgroup G}
   {z n v s : G}
-
-omit [Finite G] in
-theorem mem_normalizer_of_involution {M : Subgroup G} {t : G} (ht : t * t = 1)
-    (hinv : ∀ x ∈ M, t * x * t⁻¹ ∈ M) : t ∈ normalizer (M : Set G) := by
-  rw [mem_normalizer_iff]
-  intro x
-  refine ⟨hinv x, fun hx => ?_⟩
-  have h := hinv _ hx
-  have e : t * (t * x * t⁻¹) * t⁻¹ = x := by
-    have ht' : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht
-    rw [ht']
-    calc t * (t * x * t) * t = (t * t) * x * (t * t) := by group
-      _ = x := by rw [ht]; group
-  rwa [e] at h
 
 theorem false_of_swapSingle_hs
     (hKG : KGHSA8) (hCTB : CentralTwoBound) (hSol : TwoHS.SolomonTwoHSCentralizer)
@@ -59,7 +46,7 @@ theorem false_of_swapSingle_hs
   have : (M.subgroupOf (centralizer ({v} : Set G))).Normal := hM.normal
   have hg_norm : g' ∈ normalizer (M : Set G) :=
     le_normalizer_of_normal_subgroupOf hMC hgv
-  have ht_norm : t ∈ normalizer (M : Set G) := mem_normalizer_of_involution ht2 hM.inv
+  have ht_norm : t ∈ normalizer (M : Set G) := normalizer_of_stable ht2 hM.inv
   have ht_cent : t ∈ centralizer ((derivedCentralizerIn L v : Subgroup G) : Set G) := by
     rw [mem_centralizer_iff]
     intro l hl

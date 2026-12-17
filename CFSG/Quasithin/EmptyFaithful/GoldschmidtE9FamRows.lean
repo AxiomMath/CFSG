@@ -9,6 +9,10 @@ public import CFSG.Quasithin.EmptyFaithful.T1521SA5Two
 public import CFSG.Quasithin.EmptyFaithful.T1521SA5Blk
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtE9FamL3Four
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtE9FamSp4Four
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.Data.Finite.Perm
 
 public section
 
@@ -43,28 +47,13 @@ theorem exc5_of_rowOK_block (horb : A3Orbits G) {X S L : Subgroup G} (hStd : Std
   exact comm_eq_bot_of_block hL hq hd hd' hY5 hYN
     (le_cMod_of_rowOK hStd.sylow.2.1 hStd.sylowL hY5 hYN hSY hrow)
 
-theorem card_dvd_factorial_index_of_simple {Γ : Type*} [Group Γ] [Finite Γ] [IsSimpleGroup Γ]
-    {U : Subgroup Γ} (hU : U ≠ ⊤) : Nat.card Γ ∣ U.index.factorial := by
-  have h1 := Subgroup.index_normalCore_dvd_factorial_index U
-  have h2 : U.normalCore = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal U.normalCore with h | h
-    · exact h
-    · exact absurd (top_le_iff.mp (h ▸ Subgroup.normalCore_le U)) hU
-  rwa [h2, Subgroup.index_bot] at h1
-
-theorem card_eq_relIndex_mul_card {Γ : Type*} [Group Γ] {A B : Subgroup Γ} (h : A ≤ B) :
-    Nat.card B = A.relIndex B * Nat.card A := by
-  have := Subgroup.relIndex_mul_card (H := A) (K := B)
-  rw [inf_of_le_left h] at this
-  exact this.symm
-
 theorem noFiveIndex_alternating_five : NoFiveIndex ↥(alternatingGroup (Fin 5)) := by
   intro S₀ U hS hle b hb
   by_contra hb0
   have hcard : Nat.card ↥(alternatingGroup (Fin 5)) = 60 := by
     rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
     decide
-  rw [isSylowTwoOf_top_iff] at hS
+  rw [X1512.sylow_top_iff] at hS
   obtain ⟨hS2, hodd⟩ := hS
   obtain ⟨k, hk⟩ := hS2.exists_card_eq
   have hmul := Subgroup.card_mul_index S₀
@@ -92,7 +81,7 @@ theorem noFiveIndex_alternating_five : NoFiveIndex ↥(alternatingGroup (Fin 5))
     omega
   have hUtop : U ≠ ⊤ := fun h => by rw [h, Subgroup.index_top] at hidx; omega
   have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
-  have := card_dvd_factorial_index_of_simple hUtop
+  have := EvenSporadicStandard.Induction.Balance.card_dvd_factorial_index hUtop
   rw [hcard, hidx] at this
   norm_num at this
 
@@ -144,7 +133,7 @@ theorem rowOK_of_equiv_sl2_four {Q : Type} [Group Q] {F : Type} [Field F] [Finit
     CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic
       Nat.prime_two (by omega : 1 ≤ 2) (by simpa using hF)
   have hSL : Nat.card (Matrix.SpecialLinearGroup (Fin 2) F) = 60 := by
-    rw [CFSG.Quasithin.SL2Model.card_SL2, hF]
+    rw [card_specialLinear_two, hF]
     norm_num
   obtain ⟨e5⟩ := CFSG.Quasithin.A5Model.sl2_four_equiv_alt5 F hF hSL
   exact RowOK.of_mulEquiv (e.trans e5).symm rowOK_alternating_five
@@ -170,7 +159,7 @@ theorem exc5_of_isLin2Type_two (horb : A3Orbits G) {X S L : Subgroup G} (hStd : 
   have hcard : Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = 60 := by
     have hF4' : Nat.card F = 4 := hF4
     have : Finite F := Nat.finite_of_card_ne_zero (by omega)
-    rw [Nat.card_congr e.toEquiv, CFSG.Quasithin.SL2Model.card_SL2, hF4']
+    rw [Nat.card_congr e.toEquiv, card_specialLinear_two, hF4']
     norm_num
   have hq : CFSG.IsQuasisimple (↥L ⧸ CFSG.pCore 2 ↥L) :=
     hL.2.2.2.1.resolve_right (by rw [hcard]; norm_num)

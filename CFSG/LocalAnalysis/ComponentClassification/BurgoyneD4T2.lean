@@ -284,7 +284,4 @@ end CFSG.ComponentClassification.Burgoyne.D4
 
 namespace CFSG.ComponentClassification.Burgoyne
 
-theorem burgoyneD4TrialityOddCoreInput_holds : BurgoyneD4TrialityOddCoreInput :=
-  D4.burgoyneD4TrialityOddCoreInput_holds
-
 end CFSG.ComponentClassification.Burgoyne

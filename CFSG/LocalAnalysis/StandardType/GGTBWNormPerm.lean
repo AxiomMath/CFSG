@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyUElt
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveNormalClosureRefl
 public import CFSG.LocalAnalysis.StandardType.GGRootCentralizerExcModel
 public import CFSG.Mathlib.GroupTheory.PermCenter
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -74,7 +75,7 @@ theorem ggTorusWNormSC_of_permEltSC {p d : ℕ} {R : Type} [Group R]
     (lt_of_lt_of_le (by simpa using (Nat.one_lt_pow (by norm_num : 3 ≠ 0) hp.one_lt)) h3)
   have : Nontrivial V := ι.injective.nontrivial
   have : (MulAut.conj : L' →* MulAut L').range.Normal :=
-    RootCentExc.normal_range_mulAutConj
+    mulAut_conj_range_normal
   exact ggWNormConcl_of_centerless ι φ h α hgen hZW hNI hscalar
     (mem_normalizer_ggAutomizer_of_mem_ggInduced_of_normal hs)
 

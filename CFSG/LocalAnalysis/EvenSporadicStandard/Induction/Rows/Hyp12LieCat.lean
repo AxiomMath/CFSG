@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.FixedComponent
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.RuFi23
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.SolStdSubgroup
+import CFSG.Mathlib.Data.Nat.Factorial.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -20,22 +22,6 @@ noncomputable def quotCenterEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* 
     A ⧸ center A ≃* B ⧸ center B :=
   QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)
 
-theorem card_psu_six_two (hO : LieOrderFormulasInput) {X : Type} [Group X]
-    (h : LieModel X .PSU 6 2 1) : Nat.card X = 9196830720 := by
-  obtain ⟨-, h1, -⟩ := hO X .PSU 6 2 1 h.admissible h
-  have hd : lieOrderDivisor .PSU 6 (2 ^ 1) = 3 := by decide +kernel
-  have hn : lieOrderNumerator .PSU 6 (2 ^ 1) = 27590492160 := by decide +kernel
-  rw [hd, hn] at h1
-  omega
-
-theorem card_twistedE6_two (hO : LieOrderFormulasInput) {X : Type} [Group X]
-    (h : LieModel X .twistedE6 0 2 1) : Nat.card X = 76532479683774853939200 := by
-  obtain ⟨-, h1, -⟩ := hO X .twistedE6 0 2 1 h.admissible h
-  have hd : lieOrderDivisor .twistedE6 0 (2 ^ 1) = 3 := by decide +kernel
-  have hn : lieOrderNumerator .twistedE6 0 (2 ^ 1) = 229597439051324561817600 := by decide +kernel
-  rw [hd, hn] at h1
-  omega
-
 theorem factorial_div_two_ne_u62 (k : ℕ) : k.factorial / 2 ≠ 9196830720 := by
   intro h
   by_cases hk : k < 13
@@ -46,18 +32,6 @@ theorem factorial_div_two_ne_u62 (k : ℕ) : k.factorial / 2 ≠ 9196830720 := b
     rw [h] at h3
     rw [h3] at h13
     revert h13
-    decide +kernel
-
-theorem factorial_div_two_ne_e62 (k : ℕ) : k.factorial / 2 ≠ 76532479683774853939200 := by
-  intro h
-  by_cases hk : k < 23
-  · interval_cases k <;> simp [Nat.factorial] at h
-  · have h23 : 23 ∣ k.factorial := Nat.dvd_factorial (by norm_num) (by omega)
-    have h2 : 2 ∣ k.factorial := Nat.dvd_factorial (by norm_num) (by omega)
-    have h3 : k.factorial = 2 * (k.factorial / 2) := (Nat.mul_div_cancel' h2).symm
-    rw [h] at h3
-    rw [h3] at h23
-    revert h23
     decide +kernel
 
 theorem dvd_sporOrder_u62 (s : TauCeti.SporadicName) (h : 9196830720 ∣ sporOrder s) :
@@ -126,7 +100,7 @@ theorem exists_inner_fixedComponent {Y : Type} [Group Y] [Finite Y] {N' : Subgro
       L' ≤ N' ∧ orderOf z = 2 ∧ z ∈ centralizer (L' : Set Y) ∧ orderOf σ = 2 ∧
         σ ∈ (MulAut.conj : ↥N' →* MulAut ↥N').range ∧ IsComponent D ∧ Nonempty (↥D ≃* ↥L') := by
   have hNn : N'.Normal := hN.normal
-  have hLN : L' ≤ N' := Hyp.le_of_perfect_of_index_le_two hidx hq.1
+  have hLN : L' ≤ N' := le_of_perfect_of_index_le_two hidx hq.1
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨r, hr⟩ := exists_prime_orderOf_dvd_card' (G := ↥(center ↥L')) 2
     (even_iff_two_dvd.1 hev)
@@ -166,7 +140,7 @@ theorem catalogU62_of_inputs
   have hna := hN.nonabelian
   obtain ⟨z, hzN, σ, D, hLN, hz2, hzC, hσ, hDin, hD, ⟨e⟩⟩ :=
     exists_inner_fixedComponent hN hidx hsol hq hev
-  have hKcard : Nat.card (↥L' ⧸ center ↥L') = 9196830720 := card_psu_six_two hO hU
+  have hKcard : Nat.card (↥L' ⧸ center ↥L') = 9196830720 := Thm54Reach.card_psu_six_two hO hU
   have hDcard : Nat.card (↥D ⧸ center ↥D) = 9196830720 := by
     rw [Nat.card_congr (quotCenterEquiv e).toEquiv, hKcard]
   have hdvd : 9196830720 ∣ Nat.card ↥N' := by
@@ -242,7 +216,7 @@ theorem catalogE62_of_inputs
   obtain ⟨z, hzN, σ, D, hLN, hz2, hzC, hσ, hDin, hD, ⟨e⟩⟩ :=
     exists_inner_fixedComponent hN hidx hsol hq hev
   have hKcard : Nat.card (↥L' ⧸ center ↥L') = 76532479683774853939200 :=
-    card_twistedE6_two hO hE
+    Thm54Reach.card_twistedE6_two hO hE
   have hDcard : Nat.card (↥D ⧸ center ↥D) = 76532479683774853939200 := by
     rw [Nat.card_congr (quotCenterEquiv e).toEquiv, hKcard]
   have hdvd : 76532479683774853939200 ∣ Nat.card ↥N' := by

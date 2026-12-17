@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC6K38Fam
 import CFSG.LocalAnalysis.UniquenessCase.UC6K35cRed
 import CFSG.Holt.H78.Prelim
 import CFSG.Goldschmidt.Steps.G310Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -30,7 +31,7 @@ theorem false_of_borelConfig (hq2 : q ≠ 2) (hq3 : q ≠ 3) {Hb K : Subgroup X}
   set a' : K := ⟨a, haK⟩ with ha'
   have ha'1 : a' ≠ 1 := fun h => ha1' (congrArg Subtype.val h)
   have ha'N : a' ∈ normalizer ((T : Subgroup K) : Set K) :=
-    (mem_normalizer_map_iff _ a').1 (hB.le_normalizer (hAH haA))
+    (kg7One_mem_normalizer_map_iff _ a').1 (hB.le_normalizer (hAH haA))
   have ha'p : IsPGroup q (zpowers a') := by
     refine IsPGroup.of_card (n := 1) ?_
     rw [Nat.card_zpowers, pow_one]
@@ -73,7 +74,7 @@ theorem false_of_borelConfig (hq2 : q ≠ 2) (hq3 : q ≠ 3) {Hb K : Subgroup X}
     rw [hφ, MulAut.conjNormal_apply] at h
     rw [mul_inv_eq_iff_eq_mul] at h
     exact h
-  exact hkN ((mem_normalizer_map_iff _ k).1 (hB.le_normalizer (hCW hkC)))
+  exact hkN ((kg7One_mem_normalizer_map_iff _ k).1 (hB.le_normalizer (hCW hkC)))
 
 end Bar
 
@@ -86,11 +87,6 @@ theorem twoLocalPrimeRank_le_pRank (q : ℕ) [hq : Fact q.Prime] :
   apply csSup_le'
   rintro _ ⟨L, -, rfl⟩
   exact CFSG.SectionRank.pRank_mono hq.out.one_lt le_top
-
-theorem exists_isMaxTwoLocal_ge {L : Subgroup G} (hL : IsTwoLocal L) :
-    ∃ N : Subgroup G, IsMaxTwoLocalSubgroup N ∧ L ≤ N := by
-  obtain ⟨N, hLN, hN⟩ := Finite.exists_le_maximal (p := IsTwoLocal) hL
-  exact ⟨N, ⟨hN.1, fun K hK hNK => le_antisymm (hN.2 hK hNK) hNK⟩, hLN⟩
 
 theorem not_normalizer_le (hq2 : q ≠ 2) (hq3 : q ≠ 3) {H : Subgroup G}
     (hodd : Odd (Nat.card (CFSG.pPrimeCore q G)))
@@ -164,7 +160,7 @@ theorem exists_maxTwoLocal_not_le (hq2 : q ≠ 2) (hq3 : q ≠ 3) {H : Subgroup 
     rwa [(MulAut.conj g).injective hyx] at hy
   by_cases hodd : Odd (Nat.card O)
   ·
-    obtain ⟨N, hN, hLN⟩ := exists_isMaxTwoLocal_ge hL₀
+    obtain ⟨N, hN, hLN⟩ := WeakClosure81.exists_isMaxTwoLocalSubgroup_le hL₀
     refine ⟨N, hN, hL₀r.trans_le (CFSG.SectionRank.pRank_mono hp1 hLN), fun g hg => ?_⟩
     obtain ⟨V, -, hV, hNV⟩ := hN.1
     set W : Subgroup G := V.map (MulAut.conj g⁻¹).toMonoidHom with hW
@@ -214,7 +210,7 @@ theorem exists_maxTwoLocal_not_le (hq2 : q ≠ 2) (hq3 : q ≠ 3) {H : Subgroup 
       rw [hS1, Subgroup.card_bot] at hc
       rw [← hc] at hTd
       exact absurd (Nat.le_of_dvd one_pos hTd) (by norm_num)
-    obtain ⟨N, hN, hSN⟩ := exists_isMaxTwoLocal_ge (L := normalizer (S : Set G))
+    obtain ⟨N, hN, hSN⟩ := WeakClosure81.exists_isMaxTwoLocalSubgroup_le (L := normalizer (S : Set G))
       ⟨S, hS1, hS.2.1, rfl⟩
     have : (P : Subgroup G).FiniteIndex := Subgroup.finiteIndex_of_finite
     have hrkP : CFSG.Open.pRank q (⊤ : Subgroup G) ≤ CFSG.Open.pRank q (P : Subgroup G) :=

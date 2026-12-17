@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.KFacts.K71Sp48Graph
 import CFSG.RankThree.PartTwo.KFacts.K71Lift
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -13,19 +15,6 @@ open CFSG.Assembly.RankThreeEven (projSL projSp)
 open scoped MatrixGroups
 
 variable {G : Type} [Group G] [Finite G] {X : Subgroup G}
-
-private theorem center_eq_bot_of_mulEquiv {A B : Type*} [Group A] [Group B] (ψ : A ≃* B)
-    (h : Subgroup.center A = ⊥) : Subgroup.center B = ⊥ := by
-  rw [eq_bot_iff]
-  intro z hz
-  have hz' : ψ.symm z ∈ Subgroup.center A := by
-    rw [Subgroup.mem_center_iff] at hz ⊢
-    intro a
-    apply ψ.injective
-    rw [map_mul, map_mul, ψ.apply_symm_apply]
-    exact hz (ψ a)
-  rw [h, Subgroup.mem_bot] at hz'
-  rw [Subgroup.mem_bot, ← ψ.apply_symm_apply z, hz', map_one]
 
 theorem pow_three_eq_one_of_inducedAutHom_eq_conj {M : Type*} [Group M]
     (hM : Subgroup.center M = ⊥) (e : X ⧸ aschbacherSolvableCore 3 X ≃* M) {d : G}
@@ -90,7 +79,7 @@ theorem imageModTheta_mulEquiv_projSL_of_projSp {n : ℕ} (hn : 2 ≤ n)
     exact (Nat.pow_le_pow_right (by norm_num) hn : 2 ^ 2 ≤ 2 ^ n)
   set ψ := statedSpEquivProjSpOfCharTwo (GaloisField 2 n)
   have hM : Subgroup.center (projSp 2 (GaloisField 2 n)) = ⊥ :=
-    center_eq_bot_of_mulEquiv ψ center_statedSp_eq_bot
+    center_eq_bot_congr ψ LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLevi.sp6_center_sp2
   have hy3 := pow_three_eq_one_of_inducedAutHom_eq_conj hM e hd hd3 hdy
   obtain ⟨ι⟩ := nonempty_imageModTheta_perfectResidual_mulEquiv hd ⟨1, by rwa [pow_one]⟩ e
     (Subgroup.centralizer {y}) fun z => by

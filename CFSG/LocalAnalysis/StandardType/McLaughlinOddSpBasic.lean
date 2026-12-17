@@ -6,6 +6,7 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -17,14 +18,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 variable {p : ℕ} [Fact p.Prime] {V : Type*} [AddCommGroup V] [Module (ZMod p) V]
   {H : Subgroup (V ≃ₗ[ZMod p] V)}
-
-theorem two_ne_zero_of_ne_two (hp : p ≠ 2) : (2 : ZMod p) ≠ 0 := by
-  intro h0
-  have h3 : ((2 : ℕ) : ZMod p) = 0 := by exact_mod_cast h0
-  rw [ZMod.natCast_eq_zero_iff] at h3
-  have h4 := Nat.le_of_dvd (by norm_num) h3
-  have h5 := (Fact.out : p.Prime).two_le
-  omega
 
 structure IsSpBlock (H : Subgroup (V ≃ₗ[ZMod p] V)) (W L : Submodule (ZMod p) V)
     (β : LinearMap.BilinForm (ZMod p) V) : Prop where

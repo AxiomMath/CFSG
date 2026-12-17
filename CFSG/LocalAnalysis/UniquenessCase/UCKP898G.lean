@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.UCKP898B
 public import CFSG.LocalAnalysis.UniquenessCase.UCKP898C
 public import CFSG.LocalAnalysis.UniquenessCase.UCKP898E
 public import CFSG.LocalAnalysis.UniquenessCase.UCKPCenter
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -65,7 +67,7 @@ theorem exists_lift_orderOf_prime [Finite G] (hZ : Nat.card (center G) ∣ 3) {q
   have hzq : (QuotientGroup.mk x : G ⧸ center G) ^ q = 1 := hzb ▸ pow_orderOf_eq_one _
   have hxq : x ^ q ∈ center G :=
     (QuotientGroup.eq_one_iff _).1 (by rw [QuotientGroup.mk_pow]; exact hzq)
-  have hxq3 : (x ^ q) ^ 3 = 1 := pow_three_eq_one_of_mem_center hZ hxq
+  have hxq3 : (x ^ q) ^ 3 = 1 := ggL45E67_center_pow_three hZ hxq
   have hcop : Nat.Coprime 3 q := (Nat.coprime_primes Nat.prime_three hq).2 (Ne.symm hq3)
   obtain ⟨u, hu3, huq⟩ := Nat.chineseRemainder hcop 0 1
   obtain ⟨z, hzx, hzq1⟩ : ∃ z : G,
@@ -117,7 +119,7 @@ theorem closure_pair_isElemAbelian_card_of_prime [Finite G] {q : ℕ} (hq : q.Pr
       exact (Commute.zpow_zpow (show Commute a b from hab) i j).eq
     have hcl : closure ({a, b} : Set G) = zpowers a ⊔ zpowers b := by
       rw [Set.insert_eq, Subgroup.closure_union, ← zpowers_eq_closure, ← zpowers_eq_closure]
-    rw [hcl, card_sup_eq_mul_of_commute_of_inf_eq_bot hcomm hdisj, Nat.card_zpowers,
+    rw [hcl, card_sup_of_comm hcomm hdisj, Nat.card_zpowers,
       Nat.card_zpowers, ha, hb]
     ring
 

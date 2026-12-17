@@ -4,6 +4,8 @@ import CFSG.GH74.QTGen4.U42.CoordsB
 import CFSG.Quasithin.Recognition.St84.G24Tools
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Delta5
 public import CFSG.Quasithin.Recognition.St84.G24Data
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Quasithin.Background.A1cTransfer
 
 public section
 
@@ -75,7 +77,7 @@ private theorem centralizer_complement_data [Finite G]
   have hCinf' : Q2 ⊓ C = Z2 := by rw [inf_comm]; exact hCinf
   have hCNQ : C ≤ Subgroup.normalizer (Q2 : Set G) := fun c hc => hP2N hc.1
   have hCcard : Nat.card C = 2880 := by
-    have h := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer
+    have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
       (A := Q2) (B := C) hCNQ
     rw [hsupQC, hCinf', hP2card, hQ2card, hZ2card] at h
     norm_num at h ⊢
@@ -101,7 +103,7 @@ private theorem exists_gaschutz_complement [Finite G]
   have hYN : Y ≤ Subgroup.normalizer (Z2 : Set G) := hYC.trans hCN
   have hZ2card : Nat.card Z2 = 2 ^ 4 := hD.card_center_right
   have hTcard : Nat.card T = 64 := by
-    have h := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer
+    have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
       (A := Z2) (B := Y) hYN
     have hinf : Z2 ⊓ Y = ⊥ := by rw [inf_comm]; exact hYinf
     rw [hinf, hZ2card, hYcard, Subgroup.card_bot] at h
@@ -135,7 +137,7 @@ private theorem exists_gaschutz_complement [Finite G]
     hTCindex hYT (by rw [inf_comm]; exact hYinf) hdecT
   have hAZ2N : A ≤ Subgroup.normalizer (Z2 : Set G) := hAC.trans hCN
   have hAcard : Nat.card A = 180 := by
-    have h := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer
+    have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
       (A := Z2) (B := A) hAZ2N
     rw [hZ2A, inf_comm, hAZ2bot, hZ2card, hCcard] at h
     simp only [Subgroup.card_bot, mul_one] at h
@@ -277,7 +279,7 @@ theorem G24Vertex2.card_inf_L2_of_complement [Finite G]
     intro x hx
     obtain ⟨q, hq, c, hc, rfl⟩ := hdecomp x hx
     exact Subgroup.mul_mem _ (Subgroup.mem_sup_left (hQ2L2 hq)) (Subgroup.mem_sup_right hc)
-  have h := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer
+  have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
     (A := L2) (B := A) hAN
   rw [hsup, inf_comm, hAcard, hP2card] at h
   have hL : Nat.card L2 = 60 * Nat.card (dsQ L2 L1 S) := G24LocalData.card_L_right hF h2 hD

@@ -39,7 +39,7 @@ theorem exists_elemAbelian_of_odd_kernel {T X : Type*} [Group T] [Finite T] [Gro
     have hodd : ¬ 2 ∣ Nat.card f.ker := fun h =>
       (Nat.not_even_iff_odd.mpr hker) (even_iff_two_dvd.mpr h)
     rw [Sylow.card_eq_multiplicity Q, hPcard, Nat.factorization_mul hker0 hE0,
-      Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hodd, zero_add, hk,
+      add_apply, Nat.factorization_eq_zero_of_not_dvd hodd, zero_add, hk,
       Nat.Prime.factorization_pow Nat.prime_two]
     simp
   have hE'p : IsPGroup 2 (Q.map P.subtype) := Q.isPGroup.map P.subtype

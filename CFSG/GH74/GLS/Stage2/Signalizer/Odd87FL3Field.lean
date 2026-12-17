@@ -14,15 +14,6 @@ open Matrix Subgroup CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.Comp
 
 section Field
 
-theorem isSimpleGroup_projectiveSL3_fl3 (F : Type) [Field F] : IsSimpleGroup (projectiveSL 3 F) := by
-  have := (CFSG.LinearGroups.linear_projective_simple (K := F) (n := 3) (by omega) (Or.inl le_rfl)).2.1
-  exact (LinearCover.projectiveSpecialLinearEquivProjectiveSL 3 F).symm.isSimpleGroup
-
-theorem isPerfect_projectiveSL3_fl3 (F : Type) [Field F] : Group.IsPerfect (projectiveSL 3 F) := by
-  have : Group.IsPerfect (SpecialLinearGroup (Fin 3) F) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect le_rfl
-  exact Group.IsPerfect.ofSurjective (QuotientGroup.mk'_surjective (scalars 3 F))
-
 theorem exists_subfield_embedding (F : Type) [Field F] (σ : F ≃+* F) :
     ∃ (F0 : Subfield F) (ρ : projectiveSL 3 ↥F0 →* projectiveSL 3 F), Function.Injective ρ ∧
       ∀ x, fieldAut 3 F σ (ρ x) = ρ x := by
@@ -113,7 +104,7 @@ theorem fl3_field_section {F : Type} [Field F] [Finite F] {p0 f : ℕ} (hp0 : p0
     calc 3 ≤ p0 := by have := hp0.two_le; omega
       _ ≤ p0 ^ (n : ℕ) := Nat.le_self_pow (by omega) p0
   · let γ : projectiveSL 3 F ≃* projectiveSL 3 F := conjAut 3 F H
-    have := isPerfect_projectiveSL3_fl3 ↥F0
+    have := isPerfect_projectiveSL3 ↥F0
     have hperf0 : Group.IsPerfect ρ.range := Group.IsPerfect.range ρ
     refine ⟨ρ.range.map γ.toMonoidHom, Group.IsPerfect.map γ.toMonoidHom, ?_, ?_⟩
     · rintro _ ⟨q, ⟨x, rfl⟩, rfl⟩

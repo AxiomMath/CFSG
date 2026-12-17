@@ -36,13 +36,6 @@ theorem conj_mem_derivedOf {H : Subgroup G} {c t : G} (hc : c ∈ H) (ht : t ∈
   have hn : (_root_.commutator ↥H).Normal := inferInstance
   exact hn.conj_mem _ htc ⟨c, hc⟩
 
-theorem commutator_eq_top_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : _root_.commutator A = ⊤) : _root_.commutator B = ⊤ := by
-  have h1 : (_root_.commutator A).map e.toMonoidHom = _root_.commutator B := by
-    rw [_root_.commutator_def, _root_.commutator_def, Subgroup.map_commutator,
-      Subgroup.map_top_of_surjective _ e.surjective]
-  rw [← h1, h, Subgroup.map_top_of_surjective _ e.surjective]
-
 theorem le_derivedOf_of_commutator_eq_top {H K : Subgroup G} (hK : K ≤ H)
     (hP : _root_.commutator ↥K = ⊤) : K ≤ derivedOf H := by
   intro x hx
@@ -51,3 +44,49 @@ theorem le_derivedOf_of_commutator_eq_top {H K : Subgroup G} (hK : K ≤ H)
   refine h2 (mem_derivedOf_iff.mpr ⟨hx, hx'⟩)
 
 end CFSG.EvenSporadicStandard.HNRecog.Section3
+
+end
+
+namespace CFSG.EvenSporadicStandard.HNRecog.Section4.XModel
+open Subgroup
+open CFSG.EvenSporadicStandard.HNRecog.Section3
+open scoped commutatorElement
+
+public theorem mem_derivedOf_comm {Γ : Type} [Group Γ] {K : Subgroup Γ} {p q : Γ} (hp : p ∈ K)
+    (hq : q ∈ K) : p * q * p⁻¹ * q⁻¹ ∈ derivedOf K := by
+  refine mem_derivedOf_iff.mpr ⟨K.mul_mem (K.mul_mem (K.mul_mem hp hq) (K.inv_mem hp))
+    (K.inv_mem hq), ?_⟩
+  have h : ⁅(⟨p, hp⟩ : ↥K), ⟨q, hq⟩⁆ ∈ _root_.commutator ↥K := by
+    rw [_root_.commutator_def]
+    exact Subgroup.commutator_mem_commutator (mem_top _) (mem_top _)
+  exact h
+
+end CFSG.EvenSporadicStandard.HNRecog.Section4.XModel
+
+namespace CFSG.EvenSporadicStandard.HNRecog.Section4
+open Section3
+
+public theorem Gx_inf_mul_self {H : Type} [Group H] {x t : H} (hx2 : x * x = 1) :
+    Gx x ⊓ Gx (x * t) = Gx x ⊓ Gx t := by
+  have ht_eq : x * (x * t) = t := by rw [← mul_assoc, hx2, one_mul]
+  ext g
+  simp only [Subgroup.mem_inf, mem_Gx]
+  constructor
+  · rintro ⟨hgx, hgxt⟩
+    refine ⟨hgx, ?_⟩
+    calc t * g = x * (x * t) * g := by rw [ht_eq]
+      _ = x * ((x * t) * g) := by rw [mul_assoc]
+      _ = x * (g * (x * t)) := by rw [hgxt]
+      _ = (x * g) * (x * t) := by rw [← mul_assoc]
+      _ = (g * x) * (x * t) := by rw [hgx]
+      _ = g * (x * (x * t)) := by rw [mul_assoc]
+      _ = g * t := by rw [ht_eq]
+  · rintro ⟨hgx, hgt⟩
+    refine ⟨hgx, ?_⟩
+    calc (x * t) * g = x * (t * g) := by rw [mul_assoc]
+      _ = x * (g * t) := by rw [hgt]
+      _ = (x * g) * t := by rw [← mul_assoc]
+      _ = (g * x) * t := by rw [hgx]
+      _ = g * (x * t) := by rw [mul_assoc]
+
+end CFSG.EvenSporadicStandard.HNRecog.Section4

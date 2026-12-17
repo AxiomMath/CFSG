@@ -3,6 +3,12 @@ module
 public import CFSG.Sporadic.Recognition.LyonsAS4Aut
 public import CFSG.Sporadic.Recognition.McLASThreeLocalCert
 public import CFSG.Sporadic.Recognition.McLASCert
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -16,21 +22,6 @@ universe u
 section Generic
 
 variable {K : Type u} [Group K]
-
-theorem card_centralizer_mulEquiv {K' : Type*} [Group K'] (e : K ≃* K') (y : K) :
-    Nat.card ↥(centralizer ({e y} : Set K')) = Nat.card ↥(centralizer ({y} : Set K)) := by
-  have h : centralizer ({e y} : Set K') = (centralizer ({y} : Set K)).map e.toMonoidHom := by
-    ext g
-    simp only [mem_centralizer_singleton_iff, mem_map, MulEquiv.coe_toMonoidHom]
-    constructor
-    · intro hg
-      refine ⟨e.symm g, ?_, by simp⟩
-      apply e.injective
-      rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-      exact hg
-    · rintro ⟨c, hc, rfl⟩
-      exact hc.map e
-  rw [h, Subgroup.card_map_of_injective e.injective]
 
 theorem exists_commutator_eq_of_commutator_eq_zpowers {R : Subgroup K} {x : K}
     (hx : orderOf x = 3) (h : ⁅R, R⁆ = zpowers x) : ∃ a ∈ R, ∃ b ∈ R, ⁅a, b⁆ = x := by
@@ -120,21 +111,12 @@ theorem map {K' : Type*} [Group K'] (φ : K ≃* K') (h : ThreeCore y R) :
   · rw [← Subgroup.map_commutator, h.comm, MonoidHom.map_zpowers]
     rfl
 
-theorem le_normalizer_of_conj_mem {C S : Subgroup K} (h : ∀ c ∈ C, ∀ k ∈ S, c * k * c⁻¹ ∈ S) :
-    C ≤ normalizer (S : Set K) := by
-  intro c hc
-  rw [mem_normalizer_iff]
-  intro k
-  refine ⟨h c hc k, fun hk => ?_⟩
-  have := h c⁻¹ (C.inv_mem hc) _ hk
-  simpa [mul_assoc] using this
-
 theorem of_threeLocal {G : Type u} [Group G] {x : G} {R T A : Subgroup G}
     (h : ThreeLocal G x R T A) : ThreeCore x R := by
   have hx3 : x ^ 3 = 1 := by rw [← h.order_x]; exact pow_orderOf_eq_one x
   set N : Subgroup G := normalizer (zpowers x : Set G) with hN
   have hR : R = (CFSG.pCore 3 ↥N).map N.subtype := h.pCore_eq.symm
-  have hcentN : centralizer ({x} : Set G) ≤ N := centralizer_le_normalizer_zpowers x
+  have hcentN : centralizer ({x} : Set G) ≤ N := ggSix_centralizer_le_normalizer_zpowers x
   have hRcent : R ≤ centralizer ({x} : Set G) := by
     intro r hr
     have hx : x ∈ R ⊓ centralizer (R : Set G) := by rw [h.center_R]; exact mem_zpowers x
@@ -156,9 +138,9 @@ theorem of_threeLocal {G : Type u} [Group G] {x : G} {R T A : Subgroup G}
     have h2 := h.card_centralizer
     rw [← hN, heq] at h1
     omega
-  obtain ⟨n, hnN, hnC⟩ := IsConcreteLE.not_le_iff_exists.1 hcardlt
+  obtain ⟨n, hnN, hnC⟩ := not_le_iff_exists_mem_notMem.1 hcardlt
   have hinv : n * x * n⁻¹ = x⁻¹ := by
-    rcases McLAS.normalizer_zpowers_cases h.order_x hnN with h1 | h1
+    rcases conj_eq_or_eq_inv h.order_x hnN with h1 | h1
     · exact absurd (mem_centralizer_singleton_iff.2 (mul_inv_eq_iff_eq_mul.1 h1)) hnC
     · exact h1
   have hinv' : n⁻¹ * x * n = x⁻¹ := by
@@ -200,7 +182,7 @@ theorem of_threeLocal {G : Type u} [Group G] {x : G} {R T A : Subgroup G}
     rw [this]
     exact h1
   have hJnorm : J ≤ normalizer (Jn : Set G) :=
-    (le_normalizer_of_conj_mem (C := J) (S := Jn) fun c hc k hk => hCnormJn c (hJC hc) k hk)
+    (le_normalizer_of_forall_conj (U := J) (A := Jn) fun c hc k hk => hCnormJn c (hJC hc) k hk)
   have hJnP : IsPGroup 3 Jn := hJ3.map (MulAut.conj n).toMonoidHom
   have hJ'P : IsPGroup 3 (J ⊔ Jn : Subgroup G) := hJ3.to_sup_of_normal_right' hJnP hJnorm
   have hJ'N : J ⊔ Jn ≤ N := sup_le (hJC.trans hcentN) (hJnC.trans hcentN)
@@ -269,8 +251,8 @@ theorem exists_two_classes_of_mulEquiv_aux {K' : Type*} [Group K'] (e : K ≃* K
   refine ⟨e.symm x₁, e.symm x₂, ?_, ?_, ?_, ?_, ?_⟩
   · rw [MulEquiv.orderOf_eq]; exact o₁
   · rw [MulEquiv.orderOf_eq]; exact o₂
-  · rw [← card_centralizer_mulEquiv e, MulEquiv.apply_symm_apply]; exact c₁
-  · rw [← card_centralizer_mulEquiv e, MulEquiv.apply_symm_apply]; exact c₂
+  · rw [← card_centralizer_map_equiv e, MulEquiv.apply_symm_apply]; exact c₁
+  · rw [← card_centralizer_map_equiv e, MulEquiv.apply_symm_apply]; exact c₂
   · intro y hy
     have hy' : orderOf (e y) = 3 := by rw [MulEquiv.orderOf_eq]; exact hy
     rcases hall (e y) hy' with h | h
@@ -297,8 +279,8 @@ theorem card_centralizer_eq_or
       Nat.card ↥(centralizer ({y} : Set K)) = 972 := by
   obtain ⟨r₁, r₂, -, -, c₁, c₂, hall⟩ := exists_two_classes_of_mulEquiv e
   rcases hall y hy with h | h
-  · left; rw [card_centralizer_eq_of_isConj h]; exact c₁
-  · right; rw [card_centralizer_eq_of_isConj h]; exact c₂
+  · left; rw [natCard_centralizer_eq_of_isConj h]; exact c₁
+  · right; rw [natCard_centralizer_eq_of_isConj h]; exact c₂
 
 theorem card_centralizer_eq_of_five_dvd
     (e : K ≃* NativeSporadic.McL) {y : K} (hy : orderOf y = 3)
@@ -318,13 +300,13 @@ theorem isConj_of_card_eq_aux {K' : Type*} [Group K'] {r₁ r₂ : K'}
     rcases hall a ha with h | h
     · exact h
     · exfalso
-      rw [card_centralizer_eq_of_isConj h, c₂] at ha'
+      rw [natCard_centralizer_eq_of_isConj h, c₂] at ha'
       omega
   have h2 : IsConj b r₁ := by
     rcases hall b hb with h | h
     · exact h
     · exfalso
-      rw [card_centralizer_eq_of_isConj h, c₂] at hb'
+      rw [natCard_centralizer_eq_of_isConj h, c₂] at hb'
       omega
   exact h1.trans h2.symm
 
@@ -336,7 +318,7 @@ theorem exists_threeCore_aux {K' : Type*} [Group K'] (e : K ≃* K') {x : K'} {R
     ∃ R : Subgroup K, ThreeCore y R := by
   have hey : orderOf (e y) = 3 := by rw [MulEquiv.orderOf_eq]; exact hy
   have hcey : Nat.card ↥(centralizer ({e y} : Set K')) = 29160 := by
-    rw [card_centralizer_mulEquiv e]; exact hc
+    rw [card_centralizer_map_equiv e]; exact hc
   have hxy : IsConj x (e y) :=
     isConj_of_card_eq_aux c₂ hall hL.order_x hey hL.card_centralizer hcey
   obtain ⟨g, hg⟩ := isConj_iff.1 hxy

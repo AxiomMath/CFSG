@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch11SecE3LieL2Up
 public import CFSG.Quasithin.Vol2.Ch11SecBRootLiftSL2
 public import CFSG.Quasithin.Background.E3ClosedTwo
 public import CFSG.Quasithin.Vol2.Ch11SecU1Mem2
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -23,7 +25,7 @@ theorem isE_sup_tauOf_of_sl2 {n : ℕ} {F : Type} [Field F] [Finite F] [CharP F 
   have : IsSimpleGroup SL(2, F) := E1.RootLift.isSimpleGroup_SL2 hF4
   have hs : IsSimpleGroup ↥L₀ := eL.isSimpleGroup
   have hnab : ∃ x y : ↥L₀, x * y ≠ y * x := by
-    obtain ⟨x, y, hxy⟩ := SecE3.sl2_nonabelian (K := F)
+    obtain ⟨x, y, hxy⟩ := exists_noncommuting_sl2 (F := F)
     exact ⟨eL.symm x, eL.symm y, fun h => hxy (eL.symm.injective (by
       rw [map_mul, map_mul, h]))⟩
   set τ := E1.tauOf ⊤ T A with hτdef
@@ -35,7 +37,7 @@ theorem isE_sup_tauOf_of_sl2 {n : ℕ} {F : Type} [Field F] [Finite F] [CharP F 
   have hτK : τ ≤ K := le_sup_right
   have hAK : A ≤ K := hAτ.trans hτK
   have hKN : K ≤ Subgroup.normalizer (L₀ : Set G) := sup_le Subgroup.le_normalizer hτN
-  have hSyl : IsSylowIn 2 (T ⊓ K) K := SecU1.Comp.isSylowIn_sup hT2 hτT hτN hL
+  have hSyl : IsSylowIn 2 (T ⊓ K) K := E2.E22N.E111R.isSylowIn_inf_sup hT2 hτT hτN hL
   refine ⟨le_top, le_inf hτT hτK, hSyl, Or.inr ?_⟩
   set L := L₀.subgroupOf K with hLdef
   set C := (Subgroup.centralizer (L₀ : Set G)).subgroupOf K with hCdef
@@ -57,7 +59,7 @@ theorem isE_sup_tauOf_of_sl2 {n : ℕ} {F : Type} [Field F] [Finite F] [CharP F 
     obtain ⟨a, b, hab⟩ := hnab
     let e := (Subgroup.subgroupOfEquivOfLe hLK).symm
     exact ⟨e a, e b, fun h => hab (e.injective (by rw [map_mul, map_mul, h]))⟩
-  have hZ := SecE3.center_eq_bot_of_simple hnab
+  have hZ := HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnab
   have hLC : L ⊓ C = ⊥ := by
     refine le_bot_iff.mp fun x hx => ?_
     obtain ⟨hxL, hxC⟩ := Subgroup.mem_inf.mp hx
@@ -89,7 +91,7 @@ theorem isE_sup_tauOf_of_sl2 {n : ℕ} {F : Type} [Field F] [Finite F] [CharP F 
   have hφ : Function.Surjective φ := QuotientGroup.mk'_surjective C
   have hker : φ.ker = C := QuotientGroup.ker_mk' C
   have hO2 : CFSG.Open.pCore 2 (↥K ⧸ C) = ⊥ :=
-    le_bot_iff.mp (E3.pCore_two_le_solvableRadical.trans hAS.solvableRadical_eq_bot.le)
+    le_bot_iff.mp (Timmesfeld.Bridge.pCore_le_solvableRadical.trans hAS.solvableRadical_eq_bot.le)
   have hZC : E1.IsTwoClosed ((CFSG.Open.pCore 2 (↥K ⧸ C)).comap φ) := by
     rw [hO2, MonoidHom.comap_bot, hker]
     exact ⟨C, ⟨le_rfl, hC2, by rw [Subgroup.relIndex_self]; norm_num⟩,
@@ -105,8 +107,8 @@ theorem isE_sup_tauOf_of_sl2 {n : ℕ} {F : Type} [Field F] [Finite F] [CharP F 
     rw [Subgroup.map_eq_bot_iff, hker] at h
     exact hAC fun a ha => h (show (⟨a, hAK ha⟩ : ↥K) ∈ A.subgroupOf K from ha)
   have hCS : C ≤ (T ⊓ K).subgroupOf K := by
-    have h2 := B6.pCoreOf_two_le_of_isSylowTwoOf hSylQ
-    rw [E1.pCoreOf_top_eq] at h2
+    have h2 := pCoreOf_le_of_isSylowTwoOf hSylQ
+    rw [B6.pCoreOf_top] at h2
     exact (CFSG.LieType.BorelTits.le_pCore 2 hCn hC2).trans h2
   have hres : twoResidual (⊤ : Subgroup ↥K) = perfectCore (⊤ : Subgroup ↥K) :=
     E1.twoResidual_eq_perfectCore_of_surjective φ hφ hSylQ
@@ -131,8 +133,8 @@ theorem isE_sup_tauOf_of_sl2 {n : ℕ} {F : Type} [Field F] [Finite F] [CharP F 
     ((MulEquiv.subgroupCongr hrange).symm.trans (MonoidHom.ofInjective hinj).symm).trans
       ((Subgroup.subgroupOfEquivOfLe hLK).trans eL)
   have hAφ : IsElemAbelian 2 ((A.subgroupOf K).map φ) := by
-    refine E1.isElemAbelian_map' φ ⟨⟨⟨fun x y => Subtype.ext (Subtype.ext ?_)⟩⟩, fun x hx => ?_⟩
-    · have := E1.commute_of_isElemAbelian hA (Subgroup.mem_subgroupOf.mp x.2)
+    refine SignalizerFunctorTheorem.Quadratic.lift_elem_map φ ⟨⟨⟨fun x y => Subtype.ext (Subtype.ext ?_)⟩⟩, fun x hx => ?_⟩
+    · have := StandardType.a8nr_comm_of_mem hA (Subgroup.mem_subgroupOf.mp x.2)
         (Subgroup.mem_subgroupOf.mp y.2)
       simpa using this
     · have := hA.2 _ (Subgroup.mem_subgroupOf.mp hx)

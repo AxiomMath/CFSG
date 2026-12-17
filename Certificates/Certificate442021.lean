@@ -29,8 +29,4 @@ namespace Certificates
 
 open CertificateChecks
 
-open CFSG.EvenSporadicStandard.HNRecog.CSide in
-theorem certificate442021 : cSideModelOK = true :=
-  CertificateChecks.Batch442021.cSideModel_0
-
 end Certificates

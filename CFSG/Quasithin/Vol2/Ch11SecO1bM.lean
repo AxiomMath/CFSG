@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecO1bL
 public import CFSG.Quasithin.Vol2.Ch11SecO1bK
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Module.Torsion.Field
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -52,7 +56,7 @@ theorem mul_mem_centralizer [Finite K] [CharP K 2] {f : ↥V → M} (hinj : Func
   have h2 := hform _ _ h1
   rw [conjV_conjV_of_sq habV hab2, hv₀] at h2
   have hl : σa αb * αa = 1 := by
-    refine eq_one_of_mul_self (coeff_eq_of_smul_eq hu₀ ?_).symm
+    refine RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one (coeff_eq_of_smul_eq hu₀ ?_).symm
     rw [one_smul]
     exact h2
   refine mem_centralizer_of_fixes hinj hV₁V habV fun v hv => ?_

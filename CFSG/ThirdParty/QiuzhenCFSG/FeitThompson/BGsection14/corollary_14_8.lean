@@ -20,32 +20,7 @@ public theorem CFSG.section14_subgroupPrimeSet_conjBy
     subgroupPrimeSet (M.conjBy a) = subgroupPrimeSet M := by
   ext p
   rw [subgroupPrimeSet, subgroupPrimeSet]
-  simp [section14_card_conjBy (G := G) M a]
-
-omit [IsMinCE G] in
-public theorem CFSG.section14_primeRank_conjBy_eq
-    (M : Subgroup G) (q : ℕ) (a : G) :
-    primeRank q (M.conjBy a) = primeRank q M := by
-  let e : M ≃* M.conjBy a := (MulAut.conj a).subgroupMap M
-  exact le_antisymm
-    (section14_primeRank_le_of_equiv (q := q) e)
-    (section14_primeRank_le_of_equiv (q := q) e.symm)
-
-omit [Finite G] [IsMinCE G] in
-private theorem CFSG.section14_derived_card_conjBy
-    (M : Subgroup G) (a : G) :
-    Nat.card (derivedSubgroup (M.conjBy a)) = Nat.card (derivedSubgroup M) := by
-  let e : M ≃* M.conjBy a := (MulAut.conj a).subgroupMap M
-  have hmap :
-      (derivedSubgroup M).map e.toMonoidHom = derivedSubgroup (M.conjBy a) := by
-    change (Subgroup.derivedSeries M 1).map e.toMonoidHom = Subgroup.derivedSeries (M.conjBy a) 1
-    exact Subgroup.map_derivedSeries_eq (f := e.toMonoidHom) e.surjective 1
-  calc
-    Nat.card (derivedSubgroup (M.conjBy a)) =
-        Nat.card ((derivedSubgroup M).map e.toMonoidHom) := by
-          rw [← hmap]
-    _ = Nat.card (derivedSubgroup M) :=
-      Subgroup.card_map_of_injective e.injective
+  simp [CFSG.section10_conjBy_card (G := G) M a]
 
 omit [IsMinCE G] in
 private theorem CFSG.section14_tau1Primes_conjBy
@@ -56,26 +31,26 @@ private theorem CFSG.section14_tau1Primes_conjBy
   · rw [section12Tau1Primes] at hp ⊢
     refine ⟨?_, ?_, ?_⟩
     · intro hpσ
-      exact hp.1 (section14_sigma_mem_conjBy (L := M) hpσ a)
+      exact hp.1 (CFSG.section10_sigma_conjBy (M := M) hpσ a)
     · intro hpder
       have hpder' : p ∈ subgroupPrimeSet (derivedSubgroup (M.conjBy a)) := by
         rw [subgroupPrimeSet]
-        rw [section14_derived_card_conjBy (G := G) M a]
+        rw [CFSG.section12_derived_card_conjBy_local (G := G) M a]
         simpa [subgroupPrimeSet] using hpder
       exact hp.2.1 hpder'
-    · simpa [section14_primeRank_conjBy_eq (G := G) M p.val a] using hp.2.2
+    · simpa [CFSG.section12_primeRank_conjBy_eq_pre (G := G) M p.val a] using hp.2.2
   · rw [section12Tau1Primes] at hp ⊢
     refine ⟨?_, ?_, ?_⟩
     · intro hpσ
-      have hpBack := section14_sigma_mem_conjBy (L := M.conjBy a) hpσ a⁻¹
+      have hpBack := CFSG.section10_sigma_conjBy (M := M.conjBy a) hpσ a⁻¹
       exact hp.1 (by simpa [section11_conjBy_inv] using hpBack)
     · intro hpder
       have hpder' : p ∈ subgroupPrimeSet (derivedSubgroup M) := by
         rw [subgroupPrimeSet] at hpder ⊢
-        rw [section14_derived_card_conjBy (G := G) M a] at hpder
+        rw [CFSG.section12_derived_card_conjBy_local (G := G) M a] at hpder
         exact hpder
       exact hp.2.1 hpder'
-    · simpa [section14_primeRank_conjBy_eq (G := G) M p.val a] using hp.2.2
+    · simpa [CFSG.section12_primeRank_conjBy_eq_pre (G := G) M p.val a] using hp.2.2
 
 omit [IsMinCE G] in
 private theorem CFSG.section14_tau3Primes_conjBy
@@ -86,20 +61,20 @@ private theorem CFSG.section14_tau3Primes_conjBy
   · rw [section12Tau3Primes] at hp ⊢
     refine ⟨?_, ?_, ?_⟩
     · intro hpσ
-      exact hp.1 (section14_sigma_mem_conjBy (L := M) hpσ a)
+      exact hp.1 (CFSG.section10_sigma_conjBy (M := M) hpσ a)
     · rw [subgroupPrimeSet]
-      rw [← section14_derived_card_conjBy (G := G) M a]
+      rw [← CFSG.section12_derived_card_conjBy_local (G := G) M a]
       simpa [subgroupPrimeSet] using hp.2.1
-    · simpa [section14_primeRank_conjBy_eq (G := G) M p.val a] using hp.2.2
+    · simpa [CFSG.section12_primeRank_conjBy_eq_pre (G := G) M p.val a] using hp.2.2
   · rw [section12Tau3Primes] at hp ⊢
     refine ⟨?_, ?_, ?_⟩
     · intro hpσ
-      have hpBack := section14_sigma_mem_conjBy (L := M.conjBy a) hpσ a⁻¹
+      have hpBack := CFSG.section10_sigma_conjBy (M := M.conjBy a) hpσ a⁻¹
       exact hp.1 (by simpa [section11_conjBy_inv] using hpBack)
     · rw [subgroupPrimeSet]
-      rw [section14_derived_card_conjBy (G := G) M a]
+      rw [CFSG.section12_derived_card_conjBy_local (G := G) M a]
       simpa [subgroupPrimeSet] using hp.2.1
-    · simpa [section14_primeRank_conjBy_eq (G := G) M p.val a] using hp.2.2
+    · simpa [CFSG.section12_primeRank_conjBy_eq_pre (G := G) M p.val a] using hp.2.2
 
 omit [IsMinCE G] in
 public theorem CFSG.section14_tau2Primes_conjBy
@@ -110,14 +85,14 @@ public theorem CFSG.section14_tau2Primes_conjBy
   · rw [section12Tau2Primes] at hp ⊢
     refine ⟨?_, ?_⟩
     · intro hpσ
-      exact hp.1 (section14_sigma_mem_conjBy (L := M) hpσ a)
-    · simpa [section14_primeRank_conjBy_eq (G := G) M p.val a] using hp.2
+      exact hp.1 (CFSG.section10_sigma_conjBy (M := M) hpσ a)
+    · simpa [CFSG.section12_primeRank_conjBy_eq_pre (G := G) M p.val a] using hp.2
   · rw [section12Tau2Primes] at hp ⊢
     refine ⟨?_, ?_⟩
     · intro hpσ
-      have hpBack := section14_sigma_mem_conjBy (L := M.conjBy a) hpσ a⁻¹
+      have hpBack := CFSG.section10_sigma_conjBy (M := M.conjBy a) hpσ a⁻¹
       exact hp.1 (by simpa [section11_conjBy_inv] using hpBack)
-    · simpa [section14_primeRank_conjBy_eq (G := G) M p.val a] using hp.2
+    · simpa [CFSG.section12_primeRank_conjBy_eq_pre (G := G) M p.val a] using hp.2
 
 omit [Finite G] [IsMinCE G] in
 public theorem CFSG.section14_primeOrderSubgroupsIn_conjBy
@@ -125,7 +100,7 @@ public theorem CFSG.section14_primeOrderSubgroupsIn_conjBy
     (a : G) (hX : X ∈ section10PrimeOrderSubgroupsIn p M) :
     X.conjBy a ∈ section10PrimeOrderSubgroupsIn p (M.conjBy a) := by
   refine ⟨Subgroup.map_mono hX.1, ?_⟩
-  simpa [section14_card_conjBy (G := G) X a] using hX.2
+  simpa [CFSG.section10_conjBy_card (G := G) X a] using hX.2
 
 omit [IsMinCE G] in
 private theorem CFSG.section14_mem_kappaPrimes_conjBy
@@ -164,7 +139,7 @@ public theorem CFSG.section14_mem_P_conjBy
     M.conjBy a ∈ section14MFamilyP G := by
   rcases hM with ⟨hMmax, hp⟩
   rcases hp with ⟨p, hp⟩
-  exact ⟨section14_maximal_conjBy (G := G) hMmax a,
+  exact ⟨CFSG.section10_maximal_conjBy (G := G) hMmax a,
     ⟨p, section14_mem_kappaPrimes_conjBy (G := G) (M := M) (p := p) a hp⟩⟩
 
 

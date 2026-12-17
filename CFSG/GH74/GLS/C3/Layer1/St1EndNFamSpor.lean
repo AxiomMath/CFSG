@@ -6,6 +6,8 @@ public import CFSG.GH74.GLS.IVK.Proofs2.Ivk73G4M23
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk73G4J3
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk73G4McL
 public import CFSG.RankThree.PartOne.SPOR.OuterLy
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
+import CFSG.Shared.LocalAnalysis.ComponentClassification.OuterAutomorphisms_3
 
 public section
 
@@ -24,7 +26,7 @@ theorem lem711_m22 :
     obtain ⟨e⟩ := hL
     have e' : L ≃* NativeSporadic.M22 := e
     rw [Nat.card_congr (CFSG.ComponentClassification.OuterAutomorphisms.equivalence e').toEquiv]
-    exact IVK.GHInv.card_outer_le_of_card_mulAut_le (Sporadic.Schreier.m22_center_eq_bot')
+    exact Quasithin.S143.InspW2.card_outer_le_of_card_aut (Quasithin.H13.J4.center_M22)
       (by simpa using Sporadic.Schreier.m22_mulAut_card)
   · intro L _ _ hL y hy2 hy1
     obtain ⟨e⟩ := hL
@@ -107,7 +109,7 @@ theorem lem711_ly :
   have hperf : Group.IsPerfect ↥LyProof.KJ := Group.isPerfect_def.2 hq.1
   refine lem711_empty_of_comp_top (P := fun X _ => NativeSporadic.IsSporadic X .Ly) ?_ ?_
   · intro L _ _ hL
-    exact Nat.le_of_dvd two_pos (RankThree.PartOne.SPOR.outer_order_divides_two' hL).1
+    exact Nat.le_of_dvd two_pos (Sporadic.LySchreier.outer_order_divides_two hL).1
   · intro L _ _ hL y hy2 hy1
     obtain ⟨e⟩ := hL
     let e' : L ≃* ↥(J lySeed) := e.trans (lyEquivJ lySeed)
@@ -211,7 +213,7 @@ theorem lem711_m12 :
   · intro L _ _ hL
     obtain ⟨e⟩ := hL
     have e' : L ≃* NativeSporadic.M12 := e
-    exact isMulCommutative_of_mulEquiv'
+    exact isMulCommutative_of_mulEquiv
       (CFSG.ComponentClassification.OuterAutomorphisms.equivalence e') Sporadic.Schreier.at_m12_schreier.2.1
   · intro L _ _ hL y hy2 hy1
     obtain ⟨e⟩ := hL

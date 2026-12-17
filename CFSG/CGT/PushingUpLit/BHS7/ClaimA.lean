@@ -42,8 +42,8 @@ theorem isSubnormal_of_mem_concl {L S : Subgroup Γ} {𝒢 : Set (Subgroup Γ)}
     exact le_iSup₂_of_le (f := fun (E'' : Subgroup Γ) (_ : E'' ∈ 𝒢) => E'') (A1b.conjSub g E')
       (hinv E' hE' g hg) le_rfl
   have hLn : L ≤ Subgroup.normalizer (M : Set Γ) := fun g hg =>
-    mem_normalizer_of_conjSub_le (hkey g hg) (hkey g⁻¹ (L.inv_mem hg))
-  exact CFSG.Quasithin.A3.subnormal_trans (isSubnormal_of_le_of_le_normalizer hEM hMn)
+    FourTwoTools.mem_normalizer_of_conjSub_le (hkey g hg) (hkey g⁻¹ (L.inv_mem hg))
+  exact LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' (isSubnormal_of_le_of_le_normalizer hEM hMn)
     (isSubnormal_of_le_of_le_normalizer hML hLn)
 
 theorem exists_subnormal_block_ge {L S F : Subgroup Γ} (h : LocalCStarConcl L S)

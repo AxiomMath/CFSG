@@ -2,6 +2,8 @@ module
 
 public import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
 public import CFSG.LocalAnalysis.SectionRank.SQT
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
 
 public section
 
@@ -14,31 +16,14 @@ section A5
 
 variable {X : Type*} [Group X] {K : Subgroup X}
 
-theorem a5_card (e : ↥K ≃* alternatingGroup (Fin 5)) : Nat.card ↥K = 60 := by
-  rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card, card_alternatingGroup]
-  decide
-
-theorem a5_simple (e : ↥K ≃* alternatingGroup (Fin 5)) : IsSimpleGroup ↥K :=
-  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
-  MulEquiv.isSimpleGroup e
-
 theorem a5_nonab (e : ↥K ≃* alternatingGroup (Fin 5)) : ∃ a b : ↥K, a * b ≠ b * a := by
   by_contra h
   push Not at h
   have hs := a5_simple e
   let _ : CommGroup ↥K := { (inferInstance : Group ↥K) with mul_comm := h }
   have hp := IsSimpleGroup.prime_card (α := ↥K)
-  rw [a5_card e] at hp
+  rw [card_of_alt5 e] at hp
   norm_num at hp
-
-theorem a5_center (e : ↥K ≃* alternatingGroup (Fin 5)) : Subgroup.center ↥K = ⊥ := by
-  have := a5_simple e
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center ↥K) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := a5_nonab e
-    have : a ∈ Subgroup.center ↥K := h ▸ Subgroup.mem_top a
-    exact hab ((Subgroup.mem_center_iff.mp this b).symm)
 
 theorem a5_eq_one_of_forall_comm (e : ↥K ≃* alternatingGroup (Fin 5)) {k : X} (hk : k ∈ K)
     (h : ∀ k' ∈ K, k' * k = k * k') : k = 1 := by
@@ -46,30 +31,14 @@ theorem a5_eq_one_of_forall_comm (e : ↥K ≃* alternatingGroup (Fin 5)) {k : X
     rw [Subgroup.mem_center_iff]
     intro g
     exact Subtype.ext (h g g.2)
-  rw [a5_center e, Subgroup.mem_bot] at this
+  rw [center_eq_bot_of_mulEquiv_alternatingGroup e, Subgroup.mem_bot] at this
   exact congrArg Subtype.val this
 
 theorem a5_exists_five (e : ↥K ≃* alternatingGroup (Fin 5)) : ∃ z ∈ K, orderOf z = 5 := by
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
-  have : Finite ↥K := Nat.finite_of_card_ne_zero (by rw [a5_card e]; norm_num)
-  obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card' 5 (by rw [a5_card e]; norm_num : 5 ∣ Nat.card ↥K)
+  have : Finite ↥K := Nat.finite_of_card_ne_zero (by rw [card_of_alt5 e]; norm_num)
+  obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card' 5 (by rw [card_of_alt5 e]; norm_num : 5 ∣ Nat.card ↥K)
   exact ⟨z, z.2, by rw [Subgroup.orderOf_coe]; exact hz⟩
-
-theorem a5_perfect (e : ↥K ≃* alternatingGroup (Fin 5)) : ⁅K, K⁆ = K := by
-  have := a5_simple e
-  have hnormal : (commutator ↥K).Normal := inferInstance
-  have h1 : commutator ↥K = ⊤ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator ↥K) with h | h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := a5_nonab e
-      apply hab
-      have : ⁅a, b⁆ ∈ commutator ↥K := commutator_mem_commutator (mem_top a) (mem_top b)
-      rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at this
-      exact this
-    · exact h
-  have h2 : (commutator ↥K).map K.subtype = ⁅K, K⁆ := by
-    rw [commutator_def, Subgroup.map_commutator, Subgroup.map_top, Subgroup.range_subtype]
-  rw [← h2, h1, Subgroup.map_top, Subgroup.range_subtype]
 
 end A5
 
@@ -215,7 +184,7 @@ theorem sylow_elemAb [Finite X] {N E : Subgroup X} (hE : E ≤ N) (hEa : IsEleme
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hm0 : m ≠ 0 := hm.pos.ne'
   have hfac : (Nat.card ↥N).factorization 2 = a := by
-    rw [hN, Nat.factorization_mul (by positivity) hm0, Finsupp.add_apply,
+    rw [hN, Nat.factorization_mul (by positivity) hm0, add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by have := Nat.odd_iff.mp hm; omega)]
     simp
@@ -242,10 +211,6 @@ theorem sylow_elemAb [Finite X] {N E : Subgroup X} (hE : E ≤ N) (hEa : IsEleme
   calc x ^ 2 = x * x := pow_two x
     _ = k * ((k⁻¹ * x * k) * (k⁻¹ * x * k)) * k⁻¹ := by group
     _ = 1 := by rw [h2']; group
-
-theorem mem_map_conj_iff (S : Subgroup X) (g x : X) :
-    x ∈ S.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * x * g ∈ S := by
-  rw [Subgroup.mem_map_equiv, MulAut.conj_symm_apply]
 
 theorem exists_two_involutions [Finite X] {E : Subgroup X} (hE : IsElementaryAbelian 2 ↥E)
     (h4 : 4 ≤ Nat.card ↥E) :

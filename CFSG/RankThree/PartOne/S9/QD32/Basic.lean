@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GroupTheory.SteinbergBYQD32Extraspecial
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -86,21 +87,8 @@ theorem commutator_QD32 : commutator QD32 = zpowers qd32Z :=
 theorem mem_center_QD32_iff (x : QD32) : x ∈ center QD32 ↔ x = 1 ∨ x = qd32Z := by
   rw [center_QD32, mem_zpowers_qd32Z]
 
-theorem qd32Z_mul_self : qd32Z * qd32Z = 1 := by
-  have := pow_orderOf_eq_one qd32Z
-  rw [orderOf_qd32Z] at this
-  rw [← pow_two]
-  exact this
-
-theorem aut_mem_center {S : Type*} [Group S] (α : MulAut S) {w : S} (hw : w ∈ center S) :
-    α w ∈ center S := by
-  rw [mem_center_iff] at hw ⊢
-  intro y
-  have h := congrArg α (hw (α.symm y))
-  rwa [map_mul, map_mul, MulEquiv.apply_symm_apply] at h
-
 theorem aut_qd32Z (α : MulAut QD32) : α qd32Z = qd32Z := by
-  have hc : α qd32Z ∈ center QD32 := aut_mem_center α (center_QD32 ▸ mem_zpowers qd32Z)
+  have hc : α qd32Z ∈ center QD32 := mulAut_mem_center α (center_QD32 ▸ mem_zpowers qd32Z)
   rw [mem_center_QD32_iff] at hc
   rcases hc with h | h
   · exfalso
@@ -125,7 +113,7 @@ theorem aut_qd32Z (α : MulAut QD32) : α qd32Z = qd32Z := by
       rw [map_mul]
       group
     rw [h2]
-    exact mul_mem (hα s) (aut_mem_center α hw)
+    exact mul_mem (hα s) (mulAut_mem_center α hw)
   inv_mem' := by
     intro α hα s
     have h := hα (α⁻¹ s)
@@ -136,24 +124,9 @@ theorem aut_qd32Z (α : MulAut QD32) : α qd32Z = qd32Z := by
 theorem mem_trivialOnCenterQuotient {S : Type*} [Group S] {α : MulAut S} :
     α ∈ trivialOnCenterQuotient S ↔ ∀ s, s⁻¹ * α s ∈ center S := Iff.rfl
 
-theorem ker_conj_eq_center (S : Type*) [Group S] :
-    (MulAut.conj : S →* MulAut S).ker = center S := by
-  ext s
-  rw [MonoidHom.mem_ker, mem_center_iff]
-  constructor
-  · intro h g
-    have := congrArg (fun f : MulAut S => f g) h
-    simp only [MulAut.conj_apply, MulAut.one_apply] at this
-    calc g * s = (s * g * s⁻¹) * s := by rw [this]
-      _ = s * g := by group
-  · intro h
-    ext g
-    simp only [MulAut.conj_apply, MulAut.one_apply]
-    rw [← h g, mul_inv_cancel_right]
-
 theorem card_range_conj_QD32 : Nat.card (MulAut.conj : QD32 →* MulAut QD32).range = 16 := by
   have h := Subgroup.card_ker_mul_card_range (MulAut.conj : QD32 →* MulAut QD32)
-  rw [ker_conj_eq_center, center_QD32, Nat.card_zpowers, orderOf_qd32Z, card_QD32] at h
+  rw [conj_ker_eq_center, center_QD32, Nat.card_zpowers, orderOf_qd32Z, card_QD32] at h
   omega
 
 theorem card_dvd_trivialOnCenterQuotient_QD32 :

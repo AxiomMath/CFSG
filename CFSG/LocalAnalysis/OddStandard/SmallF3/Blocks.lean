@@ -34,3 +34,20 @@ structure SmallF3Cyclic (G : Type) [Group G] [Finite G] (L : Subgroup G) : Prop
     SmallF3OmegaQuotient (L ⧸ center L) → OddLieType G
 
 end CFSG.OddStandard.SmallF3
+
+end
+
+namespace CFSG.OddStandard.SmallF3.Omega
+open CFSG.Blueprint
+
+public theorem smallF3OmegaQuotient_of_mulEquiv {Q Q' : Type} [Group Q] [Group Q'] (e : Q ≃* Q')
+    (h : SmallF3OmegaQuotient Q) : SmallF3OmegaQuotient Q' := by
+  rcases h with h | h | h | h | h | h
+  · exact Or.inl (LieModel.of_mulEquiv e h)
+  · exact Or.inr (Or.inl (LieModel.of_mulEquiv e h))
+  · exact Or.inr (Or.inr (Or.inl (LieModel.of_mulEquiv e h)))
+  · exact Or.inr (Or.inr (Or.inr (Or.inl (LieModel.of_mulEquiv e h))))
+  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (LieModel.of_mulEquiv e h)))))
+  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (LieModel.of_mulEquiv e h)))))
+
+end CFSG.OddStandard.SmallF3.Omega

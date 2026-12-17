@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch3E213MOLB9
 public import CFSG.Quasithin.Vol2.Ch3E213MOLB2
 public import CFSG.Quasithin.Vol2.Ch3E213MOL3
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -15,14 +16,14 @@ open scoped MatrixGroups
 theorem rootInv_mul_self :
     Models.rootInv (GaloisField 3 1) (n := 3) (by norm_num) *
       Models.rootInv (GaloisField 3 1) (n := 3) (by norm_num) = 1 := by
-  have hcl := Models.isClassicalSL2_rootSL2 (K := GaloisField 3 1) OLB.two_ne_zero_gf3
+  have hcl := Models.isClassicalSL2_rootSL2 (K := GaloisField 3 1) two_ne_zero_gf3
     (by norm_num : 2 ≤ 3)
   have h1 := pow_orderOf_eq_one (Models.rootInv (GaloisField 3 1) (n := 3) (by norm_num))
   rw [hcl.orderOf_eq_two, pow_two] at h1
   exact h1
 
 theorem rootInv_ne_one : Models.rootInv (GaloisField 3 1) (n := 3) (by norm_num) ≠ 1 := by
-  have hcl := Models.isClassicalSL2_rootSL2 (K := GaloisField 3 1) OLB.two_ne_zero_gf3
+  have hcl := Models.isClassicalSL2_rootSL2 (K := GaloisField 3 1) two_ne_zero_gf3
     (by norm_num : 2 ≤ 3)
   intro h
   have h1 : orderOf (Models.rootInv (GaloisField 3 1) (n := 3) (by norm_num)) = 2 :=
@@ -57,7 +58,7 @@ theorem false_of_inv_of_commute {X : Type} [Group X] {K : Subgroup X} [K.Normal]
     {t : X} (htP : t ∈ P) (htK : t ∉ K) (ht2 : t * t = 1) (htc : ∀ y ∈ P, t * y = y * t) :
     False := by
   set z₀ := Models.rootInv (GaloisField 3 1) (n := 3) (by norm_num) with hz₀
-  have hcl := Models.isClassicalSL2_rootSL2 (K := GaloisField 3 1) OLB.two_ne_zero_gf3
+  have hcl := Models.isClassicalSL2_rootSL2 (K := GaloisField 3 1) two_ne_zero_gf3
     (by norm_num : 2 ≤ 3)
   have hιmul : ∀ x y : SL(3, GaloisField 3 1), ((ι (x * y) : K) : X) = (ι x : X) * (ι y : X) :=
     fun x y => by rw [map_mul, Subgroup.coe_mul]
@@ -133,13 +134,13 @@ theorem false_of_inv_of_commute {X : Type} [Group X] {K : Subgroup X} [K.Normal]
     simp only [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_one, cA₁]
     ext i j
     fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
-    linear_combination OLB.three_eq_zero_gf3
+    linear_combination three_eq_zero_three
   have hA₂3 : A₂ * A₂ * A₂ = 1 := by
     apply Subtype.ext
     simp only [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_one, cA₂]
     ext i j
     fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
-    linear_combination OLB.three_eq_zero_gf3
+    linear_combination three_eq_zero_three
   exact OLB.false_of_fix ι hC htK ht2 htz cA₁ cA₂ (hyA _ hA₁3) (hyA _ hA₂3)
 
 end Inv
@@ -242,7 +243,7 @@ theorem le_pCoreOf_and_pCoreOf_le (hmp : MinParabolic (⊤ : Subgroup X) T M)
       hTz.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _)
     have hsup2 : IsPGroup 2 ↥(pCoreOf 2 (Subgroup.centralizer ({z} : Set X)) ⊔ T) :=
       IsPGroup.to_sup_of_normal_left' hP2 hmp.isSylow.2.1 hTn
-    have heq := E2P.eq_of_isSylowTwoOf_le hmp.isSylow hsup2 le_sup_right le_top
+    have heq := H13.eq_of_sylow_le_kz2 hmp.isSylow hsup2 le_sup_right le_top
     exact le_sup_left.trans heq.le
 
 
@@ -255,11 +256,11 @@ theorem four_le_card (hmp : MinParabolic (⊤ : Subgroup X) T M) (hL : IsPSL 3 3
   obtain ⟨hVP, hPT⟩ := le_pCoreOf_and_pCoreOf_le hmp hC ι hz hVT hVM
   by_contra h4
   push Not at h4
-  obtain ⟨t, htV, htK⟩ := IsConcreteLE.not_le_iff_exists.mp hVK
+  obtain ⟨t, htV, htK⟩ := not_le_iff_exists_mem_notMem.mp hVK
   have ht1 : t ≠ 1 := fun h => htK (h ▸ K.one_mem)
   have ht2 : t * t = 1 := by rw [← pow_two]; exact hVe.2 t htV
   have hord : orderOf t = 2 := orderOf_eq_prime (by rw [pow_two]; exact ht2) ht1
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp (B6.isPGroup_of_isElemAbelian hVe)
+  obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp (G92.isPGroup_two_of_elem hVe)
   have hn1 : n ≤ 1 := by
     by_contra hn1
     push Not at hn1

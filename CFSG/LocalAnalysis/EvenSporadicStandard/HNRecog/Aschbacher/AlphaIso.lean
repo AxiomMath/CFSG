@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Aschbacher.AlphaQ
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Aschbacher.LeCommutator
+import CFSG.Shared.Mathlib.GroupTheory.Abelianization.Defs
 
 public section
 

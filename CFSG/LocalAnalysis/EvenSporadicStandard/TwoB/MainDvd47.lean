@@ -22,7 +22,7 @@ theorem gmsLeechCentralizer_of_timmesfeld_dvd47 {G : Type} [Group G] [Finite G] 
     Subgroup.equivMapOfInjective _ (centZ z).subtype (centZ z).subtype_injective
   let e : ↥(Rsub z t) ≃* ↥(CFSG.pCore 2 ↥(centZ z)) := (MulEquiv.subgroupCongr hP).trans eP.symm
   have hext : CFSG.IsExtraspecialPGroup 2 ↥(CFSG.pCore 2 ↥(centZ z)) :=
-    RankThree.PartOne.Torsion37.isExtraspecialPGroup_of_mulEquiv e h55.extraspecial
+    RankThree.PartOne.FixedRank36.isExtraspecialPGroup_of_equiv e h55.extraspecial
   have hcard : Nat.card (CFSG.pCore 2 ↥(centZ z)) = 2 ^ 25 :=
     (Nat.card_congr e.toEquiv).symm.trans h55.card
   have hcen : centralizer ((CFSG.pCore 2 ↥(centZ z) : Subgroup ↥(centZ z)) :

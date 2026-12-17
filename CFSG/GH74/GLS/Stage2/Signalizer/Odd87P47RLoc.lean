@@ -97,7 +97,7 @@ theorem false_of_q8_centralized {z : G} {k : Kind} (hcl : IsClassicalKind k) {p 
     rw [this, orderOf_one] at ha4
     omega
   ·
-    have hXO : ∀ x ∈ X, x ∈ O2Of C := fun x hx => mem_O2Of_of_odd (hXC x hx) (hXodd x hx)
+    have hXO : ∀ x ∈ X, x ∈ O2Of C := fun x hx => Final.L26.mem_O2Of_of_odd (hXC x hx) (hXodd x hx)
     have hVO : ∀ w ∈ V, w ∈ O2Of C := by
       have hle : V ≤ O2Of C := by
         rw [← hVX, Subgroup.commutator_le]

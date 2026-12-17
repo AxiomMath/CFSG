@@ -19,38 +19,6 @@ private theorem l62sit_isElemAbelian_subgroupOf {X : Type} [Group X] {p : ℕ} (
     exact h'
   · exact Subtype.ext (hpow _ (Subgroup.mem_subgroupOf.mp hx))
 
-private theorem l62sit_pRank_map_subtype {X : Type} [Group X] [Finite X] {p : ℕ} (hp : 1 < p)
-    (K : Subgroup X) (S : Subgroup ↥K) :
-    CFSG.Open.pRank p (S.map K.subtype) = CFSG.Open.pRank p S := by
-  refine le_antisymm ?_ (CFSG.SectionRank.pRank_le_map hp K.subtype K.subtype_injective S)
-  obtain ⟨E, hEmap, hE, hcard⟩ := CFSG.SectionRank.exists_pRank hp (S.map K.subtype)
-  have hEK : E ≤ K := hEmap.trans (Subgroup.map_subtype_le S)
-  have hmap : (E.subgroupOf K).map K.subtype = E := Subgroup.map_subgroupOf_eq_of_le hEK
-  refine CFSG.SectionRank.le_pRank hp (E := E.subgroupOf K) ?_
-    (l62sit_isElemAbelian_subgroupOf K E hE) ?_
-  · intro y hy
-    obtain ⟨z, hz, hzy⟩ := Subgroup.mem_map.mp (hEmap (Subgroup.mem_subgroupOf.mp hy))
-    have hzy' : K.subtype z = K.subtype y := hzy
-    have hzy'' : z = y := K.subtype_injective hzy'
-    rw [← hzy'']
-    exact hz
-  · rw [← Subgroup.card_map_of_injective K.subtype_injective, hmap]
-    exact hcard
-
-private theorem l62sit_pRank_centralizer_le {G : Type} [Group G] [Finite G] {M : Subgroup G}
-    {x : G} (hxM : x ∈ M) {k : ℕ} (h : CFSG.Open.pRank 3 (centralizer ({x} : Set G)) ≤ k) :
-    CFSG.Open.pRank 3 (centralizer ({(⟨x, hxM⟩ : ↥M)} : Set ↥M)) ≤ k := by
-  refine le_trans (CFSG.SectionRank.pRank_le_map (by norm_num) M.subtype M.subtype_injective _)
-    (le_trans (CFSG.SectionRank.pRank_mono (by norm_num) ?_) h)
-  rintro _ ⟨c, hc, rfl⟩
-  exact mem_centralizer_singleton_iff.mpr
-    (congrArg Subtype.val (mem_centralizer_singleton_iff.mp hc))
-
-private theorem l62sit_pRank_top_le {G : Type} [Group G] [Finite G] {q : ℕ} (hq : 1 < q)
-    (M : Subgroup G) : CFSG.Open.pRank q (⊤ : Subgroup ↥M) ≤ CFSG.Open.pRank q M := by
-  have h := CFSG.SectionRank.pRank_le_map hq M.subtype M.subtype_injective ⊤
-  rwa [Subgroup.map_top, Subgroup.range_subtype] at h
-
 theorem l62Data_of_situation {G : Type} [Group G] [Finite G]
     (hS : CFSG.LocalAnalysis.RankThreeTheoremC.Setting G)
     (hU0 : CFSG.LocalAnalysis.RankThreeTheoremC.FullCoreLocal G) {P : Sylow 3 G} {M : Subgroup G}
@@ -85,7 +53,7 @@ theorem l62Data_of_situation {G : Type} [Group G] [Finite G]
   have hx_ne : (⟨x, hxM⟩ : ↥M) ≠ 1 := fun h => hx.ne_one (congrArg Subtype.val h)
   have hx_pow : (⟨x, hxM⟩ : ↥M) ^ 3 = 1 := Subtype.ext hx.pow_eq_one
   have hcent : CFSG.Open.pRank 3 (centralizer ({(⟨x, hxM⟩ : ↥M)} : Set ↥M)) ≤ 2 :=
-    l62sit_pRank_centralizer_le hxM hCx
+    stepC_pRank_centralizer_le hxM hCx
   have hz_mem : (⟨z, hzM⟩ : ↥M) ∈ (S : Subgroup ↥M) := (hmemS (⟨z, hzM⟩ : ↥M)).mpr hz.mem
   have hz_central : ∀ g ∈ (S : Subgroup ↥M), g * (⟨z, hzM⟩ : ↥M) = (⟨z, hzM⟩ : ↥M) * g := by
     intro g hg
@@ -114,7 +82,7 @@ theorem l62Data_of_situation {G : Type} [Group G] [Finite G]
   have hno3 : ∀ N : Subgroup ↥M, N.Normal → N.index ≠ 3 :=
     no_normal_index_three_of_situation hS hU0 hs
   have hqrank : ∀ q : ℕ, q.Prime → 5 ≤ q → CFSG.Open.pRank q (⊤ : Subgroup ↥M) ≤ 2 :=
-    fun q hq h5 => (l62sit_pRank_top_le hq.one_lt M).trans (pRank_le_two_of_situation hS hs hq h5)
+    fun q hq h5 => (stepC_pRank_top_le hq.one_lt M).trans (pRank_le_two_of_situation hS hs hq h5)
   refine ⟨S, ⟨x, hxM⟩, ⟨z, hzM⟩, ?_, hSmap, rfl, rfl⟩
   exact
     { catalog := hcat

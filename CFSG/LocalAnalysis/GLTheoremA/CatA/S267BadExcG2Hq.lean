@@ -6,6 +6,10 @@ import CFSG.LocalAnalysis.GLTheoremA.CatA.S267ModelGenA
 import CFSG.LocalAnalysis.GLTheoremA.CatA.S267P3G2
 import CFSG.LieType.SeitzGeneration.ExcPlaneG2
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267BadExcRed
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -21,7 +25,7 @@ theorem dvd_card_of_elemAbelian_mulAut {X : Type} [Group X] [Finite X]
     p ∣ Nat.card C := by
   by_contra hpC
   have hinj : Function.Injective (MulAut.conj : X →* MulAut X) :=
-    CFSG.LocalAnalysis.RankFourTheoremC.conj_injective_of_center_eq_bot hZ
+    conj_injective_of_center_bot hZ
   have hEker : E ≤ (MulAut.conj : X →* MulAut X).range := by
     rw [← hΘ]
     intro x hx
@@ -197,10 +201,10 @@ theorem false_of_badExcLie_G2_hq {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hS : 
   obtain ⟨t, -, ht1, ht2, -, htc⟩ := CFSG.LocalAnalysis.GLTheoremA.S267.P3.exists_g2_involution hK2
   obtain ⟨eJ⟩ := CFSG.RankThree.PartTwo.Sec11.KS11Lie4Proof.nonempty_mulEquiv_g2LongSL2 (K := K)
   refine false_of_hq_of_section Q.prime_p hBr hHq eX.symm
-    (CFSG.LocalAnalysis.GLTheoremA.S267.ModelGen.isPGroup_two_zpowers_of_sq ht2)
-    (CFSG.LocalAnalysis.GLTheoremA.S267.ModelGen.zpowers_ne_bot_of_ne_one ht1) (fun m hm => ?_)
+    (GroupTheory.isPGroup_zpowers_of_sq_eq_one ht2)
+    (zpowers_ne_bot_of_ne_one ht1) (fun m hm => ?_)
     (five_le_pRank_of_mulEquiv_sl2 Q.prime_p hQ2 hf5 hK eJ)
-  refine CFSG.LocalAnalysis.GLTheoremA.S267.ModelGen.mem_normalizer_of_forall_comm fun k hk => ?_
+  refine modelB_mem_normalizer_of_comm fun k hk => ?_
   obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hk
   exact (Commute.zpow_right (htc m hm) n).eq
 

@@ -10,15 +10,6 @@ namespace CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.RankP
 open CFSG CFSG.LocalCores Subgroup CFSG.LocalAnalysis.RankFourTheoremC.Lemma213
 open CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L613
 
-theorem center_eq_bot_of_simple {V : Type*} [Group V] {C : Subgroup V} (hC : IsComponent C)
-    (hs : IsSimpleGroup C) : center C = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center C) with h | h
-  · exact h
-  · exfalso
-    have : IsSimpleGroup (C ⧸ center C) := hC.1.2.1
-    have hsub : Subsingleton (C ⧸ center C) := QuotientGroup.subsingleton_iff.mpr h
-    exact not_subsingleton _ hsub
-
 theorem normal_le_layer_eq_bot_or_layer_le {V : Type} [Group V] [Finite V]
     (hC : ∀ C : ComponentIndex V, IsSimpleGroup C.1)
     (htrans : ∀ C D : ComponentIndex V, ∃ g : V, C.1.map (MulAut.conj g).toMonoidHom = D.1)

@@ -31,12 +31,12 @@ private theorem pow_eq_one
     obtain ⟨q,hq⟩ := mem_orbit_iff.mp ho
     refine ⟨⟨q.val.val,q.property⟩,?_⟩
     exact (congrArg Subtype.val hq).symm
-  have hsub : (g.val.val ^ 5).support ⊆ (fixedPoints Q X).toFinite.toFinset := by
+  have hsub : (g.val.val ^ 5).supportFinset ⊆ (fixedPoints Q X).toFinite.toFinset := by
     intro x hx
     apply ((fixedPoints Q X).toFinite.mem_toFinset).mpr
     by_contra hn
-    exact Equiv.Perm.mem_support.mp hx (hfixed x hn)
-  have hsmall : (g.val.val ^ 5).support.card ≤ 9 := by
+    exact Equiv.Perm.mem_supportFinset_iff.mp hx (hfixed x hn)
+  have hsmall : (g.val.val ^ 5).supportFinset.card ≤ 9 := by
     have hh := Finset.card_le_card hsub
     rwa [← Set.ncard_eq_toFinset_card, ← Nat.card_coe_set_eq, hF] at hh
   have he : g.val.val ^ 5 = 1 := by

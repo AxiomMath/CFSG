@@ -183,7 +183,7 @@ theorem span_of_commutator_eq (D : NatData3 n L K V V₁) {A : Subgroup G} (hAL 
     have e : (⟨⁅v, a⁆, hvV⟩ : ↥V) =
         ⟨v, hv⟩ * (conjAct V ⟨a, D.hnorm haL⟩ ⟨v, hv⟩)⁻¹ := by
       apply Subtype.ext
-      rw [Subgroup.coe_mul, Subgroup.coe_inv, conjAct_coe_apply]
+      rw [Subgroup.coe_mul, Subgroup.coe_inv, AutOn.coe_conjAct_apply]
       show ⁅v, a⁆ = v * (a * v * a⁻¹)⁻¹
       rw [commutatorElement_def]
       group
@@ -208,7 +208,7 @@ theorem fix_eq_zero_of_inf_centralizer (D : NatData3 n L K V V₁) {X : Subgroup
       rw [D.equiv ⟨a, hXL ha⟩ c, natAct3_apply, hcdef, MulEquiv.apply_symm_apply, toAdd_ofAdd,
         hv ⟨a, ha⟩]
     have h3 := congrArg Subtype.val (D.ψ.injective h2)
-    rw [conjAct_coe_apply] at h3
+    rw [AutOn.coe_conjAct_apply] at h3
     calc a * (c : G) = a * c * a⁻¹ * a := by group
       _ = c * a := by rw [h3]
   rw [hfix] at hc

@@ -16,6 +16,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Mult
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Stage3Glob
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.Chain
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.GlobSetting
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -54,8 +56,8 @@ theorem cqOrd_eq_of_klike {IsK : GroupClass} (hcq : CqEq IsK) {X X' : Subgroup H
   obtain ⟨Y', _, π', hπ', hker', hY'⟩ := hX'
   have : Group.IsPerfect ↥X := hXq.1
   have : Group.IsPerfect ↥X' := hX'q.1
-  obtain ⟨e₁⟩ := cqEquiv_of_central_cover π hπ hker
-  obtain ⟨e₂⟩ := cqEquiv_of_central_cover π' hπ' hker'
+  obtain ⟨e₁⟩ := cqEquiv_of_cover π hπ hker
+  obtain ⟨e₂⟩ := cqEquiv_of_cover π' hπ' hker'
   obtain ⟨e₃⟩ := hcq Y Y' hY hY'
   exact Nat.card_congr (e₁.trans (e₃.trans e₂.symm)).toEquiv
 

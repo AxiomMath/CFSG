@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.Tits.I21LPgl
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -92,10 +93,10 @@ theorem caseA_p3 (J : Subgroup Y) [J.Normal] (e : J ≃* alternatingGroup (Fin 6
   have hsP : g * t * g⁻¹ ∈ J ⊔ zpowers t := by
     have h1 : g * t * g⁻¹ = (g * t * g⁻¹ * t⁻¹) * t := by group
     rw [h1]
-    exact (J ⊔ zpowers t).mul_mem (mem_sup_left (hcomm g t)) (mem_sup_right (mem_zpowers t))
+    exact (J ⊔ zpowers t).mul_mem (Subgroup.mem_sup_left (hcomm g t)) (Subgroup.mem_sup_right (mem_zpowers t))
   obtain ⟨d, hd, hdt⟩ := hD ((S : Subgroup Y) ⊓ (J ⊔ zpowers t)) inf_le_right
     (S.isPGroup.to_inf_left) (caseA_card_sylow_inf _ hP hidx S)
-    ⟨hS, mem_sup_right (mem_zpowers t)⟩ (g * t * g⁻¹) ⟨hg, hsP⟩ hsJ hs2
+    ⟨hS, Subgroup.mem_sup_right (mem_zpowers t)⟩ (g * t * g⁻¹) ⟨hg, hsP⟩ hsJ hs2
   exact ⟨d, hd.1, hdt⟩
 
 theorem caseA_elemAb_le_eight (J : Subgroup Y) [J.Normal] (e : J ≃* alternatingGroup (Fin 6))
@@ -130,7 +131,7 @@ theorem caseA_group (J : Subgroup Y) [J.Normal] (e : J ≃* alternatingGroup (Fi
   have h4' : J.index ≤ 4 := h4
   have hJ : Nat.card J = 360 := by
     rw [Nat.card_congr e.toEquiv]
-    exact a6aut_card
+    exact CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
   obtain ⟨hP, -, -⟩ := pgl9_sylow J e hC ht2 htJ hpgl
   have hidx : (J ⊔ zpowers t).index ≤ 2 := caseA_index_le_two hJ hP h4'
   refine ⟨h4', caseA_p3 J e hC ht2 htJ hpgl hcomm hidx, ?_,

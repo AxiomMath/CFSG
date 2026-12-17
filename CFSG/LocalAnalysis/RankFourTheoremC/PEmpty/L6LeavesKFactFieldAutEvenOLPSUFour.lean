@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKFactFieldAutEvenSplit
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKFactFieldAutEvenOLFlagEmbed
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -16,25 +18,19 @@ open CFSG.LieType.BorelTits (unitaryForm statedSU_preserves)
 
 namespace OLPSUFour
 
-theorem natCard_gl_fin {F : Type*} [Field F] [Finite F] (a : ℕ) :
-    Nat.card (GL (Fin a) F) = ∏ i : Fin a, (Nat.card F ^ a - Nat.card F ^ (i : ℕ)) := by
-  classical
-  have : Fintype F := Fintype.ofFinite F
-  rw [Matrix.card_GL_field, Nat.card_eq_fintype_card (α := F)]
-
 theorem padicValNat_three_two_pow_sub_one {m : ℕ} (h : m % 6 = 2 ∨ m % 6 = 4) :
     padicValNat 3 (2 ^ m - 1) = 1 :=
   OLThreeAdic.padicValNat_three_sub_one_one Nat.one_le_two_pow (OLThreeAdic.two_pow_mod_nine_even h)
 
 theorem padicValNat_three_card_gl_zero {F : Type*} [Field F] [Finite F] :
     padicValNat 3 (Nat.card (GL (Fin 0) F)) = 0 := by
-  rw [natCard_gl_fin, Nat.padicValNat_def]
+  rw [natCard_GL, Nat.padicValNat_def]
   simp
 
 theorem padicValNat_three_card_gl_one {F : Type*} [Field F] [Finite F] {m : ℕ}
     (hm : m % 6 = 2 ∨ m % 6 = 4) (hX : Nat.card F = 2 ^ m) :
     padicValNat 3 (Nat.card (GL (Fin 1) F)) = 1 := by
-  rw [natCard_gl_fin, hX]
+  rw [natCard_GL, hX]
   simpa using padicValNat_three_two_pow_sub_one hm
 
 theorem padicValNat_three_card_gl_two {F : Type*} [Field F] [Finite F] {m : ℕ}
@@ -45,7 +41,7 @@ theorem padicValNat_three_card_gl_two {F : Type*} [Field F] [Finite F] {m : ℕ}
     2 = 2 ^ 1 := (pow_one 2).symm
     _ ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) (by omega)
   have hfac : Nat.card (GL (Fin 2) F) = ((2 ^ m) ^ 2 - 1) * (2 ^ m * (2 ^ m - 1)) := by
-    rw [natCard_gl_fin, Fin.prod_univ_two, hX, Nat.mul_sub_one]
+    rw [natCard_GL, Fin.prod_univ_two, hX, Nat.mul_sub_one]
     simp [sq]
   have h1 : multiplicity 3 ((2 ^ m) ^ 2 - 1) = 1 := by
     rw [← Nat.padicValNat_def]
@@ -61,7 +57,7 @@ theorem padicValNat_three_card_gl_two {F : Type*} [Field F] [Finite F] {m : ℕ}
   have hne3 : 2 ^ m * (2 ^ m - 1) ≠ 0 := mul_ne_zero (pow_ne_zero _ two_ne_zero) hne2
   rw [hfac, Nat.padicValNat_def, Nat.multiplicity_mul hne1 hne3,
     Nat.multiplicity_mul (pow_ne_zero _ two_ne_zero) hne2, h1, h2,
-    multiplicity_eq_zero_of_not_dvd (OLThreeAdic.not_three_dvd_two_pow m)]
+    multiplicity_eq_zero_of_not_dvd (not_three_dvd_two_pow m)]
 
 theorem four_le_padicValNat_numerator_PSU_four :
     4 ≤ padicValNat 3 (lieOrderNumerator .PSU 4 (2 ^ 1)) := by

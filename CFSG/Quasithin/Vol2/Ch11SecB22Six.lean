@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecBFacts22G
 public import CFSG.Quasithin.Vol2.Ch11SecB22Two
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -19,7 +21,7 @@ theorem autI_mem_aSet_of_le (hV : IsElemAbelian 2 V) {g : G} {A : Subgroup G}
     (hj : E3.mQuot (conjSubgroup V g) A < E3.sParam hV) :
     autI hV A ∈ E3.aSet (E3.sParam hV - E3.mQuot (conjSubgroup V g) A) (autI hV ⊤) := by
   have hVg : IsElemAbelian 2 (conjSubgroup V g) := E3.isElemAbelian_conjSubgroup hV g
-  have hAel : IsElemAbelian 2 A := B2F.isElemAbelian_mono hAg hVg
+  have hAel : IsElemAbelian 2 A := Fan86.Sigma3.elem_mono hAg hVg
   refine ⟨autI_mono hV le_top, (autI_eq_bot_iff hV hAN).not.2 hAC,
     isElemAbelian2_autI hV hAel hAN, fun B hB hm => ?_⟩
   rw [E3.mQuot_autI_preI hV hAN hB] at hm
@@ -78,7 +80,7 @@ theorem centralizer_cClos_le (hNF : NatFacts) (hFM : FactMParam) (hFH : FactHype
   subst hV1eq
   have hL1T : QuasithinUnique.IsSylowTwoOf T (LOf L V₁ ⊔ T) :=
     isSylowTwoOf_of_quasithinIsSylowTwo hyp.fsu.sylow le_sup_right
-  have hRT : ROf T L V₁ ≤ T := B6.pCoreOf_two_le_of_isSylowTwoOf hL1T
+  have hRT : ROf T L V₁ ≤ T := pCoreOf_le_of_isSylowTwoOf hL1T
   have hVR : fsuV T I ≤ ROf T L V₁ := by
     refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
       ((fsuV_le_T hyp).trans le_sup_right) (sup_le ?_ hTV) (isPGroup_fsuV hyp)

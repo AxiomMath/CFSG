@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.M12CoverKernelBasic
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.LocalAnalysis.EvenSmallLie.TwoE6.CoverUniqueFinal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -68,21 +72,13 @@ theorem exists_conj_eq_sq {L : Subgroup G}
   rw [h]
   rfl
 
-theorem inv_mul_mem_centralizer {L : Subgroup G} {x l : G}
-    (h : ∀ y ∈ L, x * y * x⁻¹ = l * y * l⁻¹) : l⁻¹ * x ∈ centralizer (L : Set G) := by
-  rw [mem_centralizer_iff]
-  intro y hy
-  calc y * (l⁻¹ * x) = l⁻¹ * (l * y * l⁻¹) * x := by group
-    _ = l⁻¹ * (x * y * x⁻¹) * x := by rw [h y hy]
-    _ = l⁻¹ * x * y := by group
-
 theorem mul_self_mem_sup_centralizer {L : Subgroup G}
     (hsq : ∀ σ : MulAut L, σ * σ ∈ (MulAut.conj : L →* MulAut L).range) {x : G}
     (hx : x ∈ normalizer (L : Set G)) : x * x ∈ L ⊔ centralizer (L : Set G) := by
   obtain ⟨l, hlL, hl⟩ := exists_conj_eq_sq hsq hx
   have e : x * x = l * (l⁻¹ * (x * x)) := by group
   rw [e]
-  exact mul_mem_sup hlL (inv_mul_mem_centralizer hl)
+  exact mul_mem_sup hlL (StandardType.FF81.o2c_mem_centralizer_of_conj hl)
 
 theorem mem_of_odd_orderOf {L : Subgroup G}
     (hsq : ∀ σ : MulAut L, σ * σ ∈ (MulAut.conj : L →* MulAut L).range)
@@ -91,7 +87,7 @@ theorem mem_of_odd_orderOf {L : Subgroup G}
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨l, hlL, hl⟩ := exists_conj_eq_of_odd hsq hx hodd
   set k := l⁻¹ * x with hkdef
-  have hkC : k ∈ centralizer (L : Set G) := inv_mul_mem_centralizer hl
+  have hkC : k ∈ centralizer (L : Set G) := StandardType.FF81.o2c_mem_centralizer_of_conj hl
   have hxk : x = l * k := by rw [hkdef]; group
   have hlk : Commute l k := ((mem_centralizer_iff.1 hkC) l hlL)
   have hkm : k ^ orderOf x ∈ L := by
@@ -140,7 +136,7 @@ theorem commute_of_odd_of_mem_cyclic [Finite G] {C : Subgroup G} (hC : IsCyclic 
     h * w = w * h := by
   have hx4 : orderOf (h * w * h⁻¹) = 4 := by
     rw [← MulAut.conj_apply, MulEquiv.orderOf_eq, hw4]
-  rcases CFSG.ComponentClassification.M12Cover.CyclicKernel.eq_or_eq_inv_of_orderOf_eq_four hC hw hh
+  rcases eq_or_inv_of_cyc hC hw hh
       hw4 hx4 with e | e
   · calc h * w = h * w * h⁻¹ * h := by group
       _ = w * h := by rw [e]

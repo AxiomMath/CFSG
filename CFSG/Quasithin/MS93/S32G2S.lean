@@ -80,7 +80,7 @@ theorem s32PartG2Struct_of
   have hJM : ffJ (autI hX M) ≤ autI hX M := B6.ffJ_le _
   obtain ⟨F, iF, fF, hF, π, hπ⟩ := id hG2X
   have hF2 : Nat.card F = 2 := hF.trans (pow_one 2)
-  have : CharP F 2 := FFC.charP_two_of_card_pow hF
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
   have hU33 : B42TypeU33 ↥(autI hX L) := hT.u33 _ F hF2
     (FFC.equivOfRealizes (FFC.zornQ_faithful _ (Subgroup.commutator_le_self _)) hπ).symm
   have hKc : Nat.card ↥(autI hX L) = 6048 := B42U33.card_of_b42TypeU33 hU33

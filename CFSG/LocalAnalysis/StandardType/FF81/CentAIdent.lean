@@ -6,7 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.FF81.Defs
 import CFSG.LocalAnalysis.StandardType.FF81.RootFusionLin
 import CFSG.Adapters.SpecialLinearPerfect
 import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotFieldNormalize
-import TauCeti.GroupTheory.Commutator
+import TauCeti.GroupTheory.Commutator.Basic
 import CFSG.Assembly.OrderReductions.InvertedSubgroup
 import CFSG.Assembly.OrderReductions.OddInversion
 import CFSG.CharacterTheory.Semidihedral.OddFieldLift
@@ -25,22 +25,22 @@ import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 import CFSG.LocalAnalysis.SectionRank.TitsCover
 import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotLeviFactFour
 import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotSetup
 import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
-import CFSG.Quasithin.Background.A3Components
 import CFSG.Quasithin.Background.A3ComponentsAmbient
 import CFSG.Quasithin.Background.G11Stmts
 import CFSG.RankThree.PartOne.KC.OrthogonalAutSemilinearBridge
 import CFSG.Sporadic.J4.Simple
-import CFSG.Sporadic.J4Base
 import CFSG.Sporadic.Mathieu.M24
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 import CFSG.Walter.JRFacts
+import Certificates.Data.CFSGNative.SectionRank.J4Local
+meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -169,17 +169,6 @@ private theorem caIdent_commute_levi_betaStd (m : ℕ) (R : GL (Fin m) (ZMod 2))
     · exact hx'.2 rfl
   exact CFSG.SeitzReduction.OmegaPilot.commute_of_mem_suppGL_of_disjoint hdisj.symm
     (caIdent_levi_mem_suppGL m R) (caIdent_betaStd_mem_suppGL m)
-
-private theorem caIdent_commutator_mul_mul {Γ : Type*} [Group Γ] {a₁ a₂ z₁ z₂ : Γ}
-    (_h₁ : Commute a₁ z₁) (h₂ : Commute a₂ z₁) (h₃ : Commute a₁ z₂) (_h₄ : Commute a₂ z₂)
-    (h₅ : Commute z₁ z₂) :
-    ⁅a₁ * z₁, a₂ * z₂⁆ = ⁅a₁, a₂⁆ := by
-  have hz : ⁅z₁, z₂⁆ = 1 := h₅.commutator_eq
-  have h := TauCeti.commutatorElement_mul_mul_eq_mul_of_commute (a := a₁) (b := z₁)
-    (c := a₂) (d := z₂) h₂.symm h₃
-    (by rw [hz]; exact Commute.one_right _)
-  rw [hz, mul_one] at h
-  exact h
 
 private theorem caIdent_card_leviB (m : ℕ) :
     Nat.card ↥(leviB m) = Nat.card (GL (Fin m) (ZMod 2)) := by

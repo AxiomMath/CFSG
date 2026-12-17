@@ -90,7 +90,7 @@ theorem psu3_orderOf_uniU₀ (hq : Odd q) (hF : Nat.card F = q ^ 2) : orderOf (u
   refine orderOf_statedProjMk_of_orderOf_two h ?_
   have htmat : ((t : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) = dgn F 2 :=
     dgn_oddDiag₃ F
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_data h hp2
+  have h2 : (2 : F) ≠ 0 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   have hdgn : dgn F 2 * dgn F 2 = 1 := by
     rw [dgn, Matrix.diagonal_mul_diagonal, ← Matrix.diagonal_one]
     congr 1
@@ -249,7 +249,7 @@ theorem psu3_four (hq : Odd q) (hF : Nat.card F = q ^ 2) :
       funext i
       fin_cases i <;> simp
     rw [hdgn, OneMemClass.coe_one, Units.val_one]
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_data h hp2
+  have h2 : (2 : F) ≠ 0 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   have hneg : (-1 : F) ≠ 1 := by
     intro h1
     have htwo : (2 : F) = 0 := by

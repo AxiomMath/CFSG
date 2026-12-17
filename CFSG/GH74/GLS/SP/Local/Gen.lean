@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.SP.Local.Defs
 public import CFSG.GH74.GLS.LU.Local.SL2Sylow
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -35,7 +37,7 @@ theorem SPSyl.comm_z (h : SPSyl G z S K₁ K₂ t) {s : G} (hs : s ∈ (S : Subg
 
 theorem mem_zpowers_of_central (hc : LUComps G q z K₁ K₂) {s : G} (hs : s ∈ K₁ ⊔ K₂)
     (hsK : ∀ k ∈ K₁ ⊔ K₂, s * k = k * s) : s ∈ zpowers z := by
-  obtain ⟨k₁, hk₁, k₂, hk₂, rfl⟩ := mem_sup_of_commute hc.comm hs
+  obtain ⟨k₁, hk₁, k₂, hk₂, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc.comm hs
   have h1 : ∀ x ∈ K₁, k₁ * x = x * k₁ := by
     intro x hx
     have e := hsK x (Subgroup.mem_sup_left hx)

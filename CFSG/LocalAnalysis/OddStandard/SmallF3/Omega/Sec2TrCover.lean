@@ -111,3 +111,15 @@ theorem oddCore_eq_ker [Finite A] [Finite P] (h : OddCentralCover ρ) (hP : oddC
 end OddCentralCover
 
 end CFSG.OddStandard.SmallF3.Omega
+
+end
+
+namespace CFSG.OddStandard.SmallF3.Omega
+open Subgroup
+
+public theorem oddCentralCover_of_ker_le {A B : Type} [Group A] [Group B] (φ : A →* B)
+    (hsurj : Function.Surjective φ) {N : Subgroup A} (hker : φ.ker ≤ N) (hNc : N ≤ center A)
+    (hNodd : Odd (Nat.card N)) : OddCentralCover φ :=
+  ⟨hsurj, hker.trans hNc, hNodd.of_dvd_nat (Subgroup.card_dvd_of_le hker)⟩
+
+end CFSG.OddStandard.SmallF3.Omega

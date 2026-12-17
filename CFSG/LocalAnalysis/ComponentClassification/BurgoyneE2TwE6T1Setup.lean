@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneE2TwE6T1Core
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneE2TwE6T1Inner
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneE2TwE6T1Cent
+import CFSG.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public noncomputable section
 
@@ -51,8 +52,8 @@ theorem baseChangeGL_rootDiagUnit_mem_t1R (σ : K ≃+* K) (hσ : ∀ c, σ c = 
       fixedPointsIn (adjointGroup TwistTag.E6.tag L)
         (frobTwistGL TwistTag.E6.tag L p f (diagramMap TwistTag.E6 L)) := by
   have : IsAlgClosed L := IsAlgClosure.isAlgClosed K
-  rw [baseChangeGL_rootDiagUnit]
-  refine mem_fixedPointsIn.2 ⟨torusGroup_le_adjointGroup (rootDiagUnit_mem_torusGroup _), ?_⟩
+  rw [SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
+  refine mem_fixedPointsIn.2 ⟨LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (rootDiagUnit_mem_torusGroup _), ?_⟩
   rw [frobTwistGL_apply, entrywiseFrobGL_rootDiagUnit_eq_map, diagramMap_mul_rootDiagUnit,
     mul_inv_cancel_right]
   congr 1
@@ -122,7 +123,7 @@ theorem exists_t1_layer (hp2 : p ≠ 2) (hf : 1 ≤ f) (hK : Nat.card K = (p ^ f
   have : IsAlgClosed L := IsAlgClosure.isAlgClosed K
   have : CharP K p := finite_field_prime_power_characteristic hp (show 1 ≤ f * 2 by omega)
     (by rw [hK, ← pow_mul])
-  have hk := isAlgebraic_zmod_of_isAlgClosure p K L
+  have hk := RankThree.PartOne.KD4L.isAlgebraic_zmod_of_isAlgClosure' p K L
   have hL2 : ringChar L ≠ 2 := by rw [ringChar.eq L p]; exact hp2
   set R := fixedPointsIn (adjointGroup TwistTag.E6.tag L)
         (frobTwistGL TwistTag.E6.tag L p f (diagramMap TwistTag.E6 L)) with hR
@@ -221,7 +222,7 @@ theorem exists_t1_layer (hp2 : p ≠ 2) (hf : 1 ≤ f) (hK : Nat.card K = (p ^ f
       _ = v * z₁ := by rw [← h]
   have hz₁G : z₁ ∈ adjointGroup TwistTag.E6.tag L := (mem_fixedPointsIn.1 hz₁R).1
   have huG : u ∈ adjointGroup TwistTag.E6.tag L :=
-    sup_le torusGroup_le_adjointGroup (rootSpan_le_adjointGroup L _) hu
+    sup_le LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (rootSpan_le_adjointGroup L _) hu
   have hcomm : ∀ w ∈ D.orbitGroup, (u⁻¹ * z₁ * u) * w = w * (u⁻¹ * z₁ * u) := by
     intro w hw
     have h := hz₁C (u * w * u⁻¹) ⟨w, hw, rfl⟩

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Recognition.GoldschmidtBasic
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -59,10 +60,6 @@ theorem Sig3.exists_a (h : Sig3 H S) : ∃ a ∈ S, a ∉ CFSG.Open.pCore 2 H :=
   have h2 := h.card_S
   have hpos : 0 < Nat.card (CFSG.Open.pCore 2 H) := Nat.card_pos
   omega
-
-theorem perm3_inv : ∀ σ τ : Equiv.Perm (Fin 3), σ * σ = 1 → σ ≠ 1 → τ ^ 3 = 1 → τ ≠ 1 →
-    σ * τ * σ⁻¹ = τ⁻¹ := by
-  decide
 
 theorem Sig3.sq_mem (h : Sig3 H S) {a : H} (ha : a ∈ S) : a * a ∈ CFSG.Open.pCore 2 H := by
   obtain ⟨ψ, -, hker⟩ := h.exists_hom

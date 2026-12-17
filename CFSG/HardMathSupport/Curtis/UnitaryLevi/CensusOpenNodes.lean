@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Curtis.UnitaryLevi.CensusSL3
 public import CFSG.ClassicalGroups.UnitaryFlag.ModelTransport
 public import CFSG.ClassicalGroups.Unitary.Finite
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanBlockCycSU
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -18,9 +19,6 @@ variable {f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K)
 section Tail
 
 variable {ε : ℕ}
-
-theorem card_unitary (h : UnitaryFieldData 2 f K) : Nat.card K = (2 ^ f) ^ 2 := by
-  rw [h.card, ← pow_mul, mul_comm]
 
 theorem isPerfect_hypSU_two (hε : ε ≤ 1) : Group.IsPerfect (hypSU h 2 ε) := by
   have := h.finite
@@ -86,7 +84,7 @@ theorem exists_tail_witness (hε : ε ≤ 1) {I : Set ℕ} (hI : I ⊆ Set.Icc 1
   have := isPerfect_hypSU_two h hε
   obtain ⟨E, hE, hEc⟩ := exists_E9_hypSU h hε
   have hinj := tailHom_injective (ε := ε) h s
-  refine ⟨(tailHom h s).range, ?_, commutator_range_self _, E.map (tailHom h s),
+  refine ⟨(tailHom h s).range, ?_, range_perfect _, E.map (tailHom h s),
     Subgroup.map_le_range _ _, ?_, ?_, ?_⟩
   · rintro _ ⟨g, rfl⟩
     rw [mem_flagStabilizer]

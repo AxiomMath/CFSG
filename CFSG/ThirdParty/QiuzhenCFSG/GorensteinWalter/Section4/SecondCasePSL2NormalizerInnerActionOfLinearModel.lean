@@ -9,6 +9,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PerfectImageNormalOdd
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.OddKernelCentralizerSurjective
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.NormalCenterlessDihedral
 import Mathlib.Tactic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 namespace CFSG
 end CFSG
@@ -151,7 +152,7 @@ public theorem secondCase_psl2_normalizer_innerAction_of_linear_model
     · apply Subtype.ext
       simpa using c.t_involution.2
   have htbar : IsInvolution tbar :=
-    quotient_involution_of_involution O hOodd htN
+    quotient_involution_of_odd_kernel O hOodd htN
   have htbarL : tbar ∈ Lbar := by
     exact Subgroup.mem_map.mpr
       ⟨tN, Subgroup.mem_subgroupOf.mpr (hforward d.t_mem_E), rfl⟩
@@ -193,7 +194,7 @@ public theorem secondCase_psl2_normalizer_innerAction_of_linear_model
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_right).toEquiv]
     exact hPGodd
   have hPNnil : Group.IsNilpotent PN := by
-    let : Group.IsNilpotent c.FU := fittingSubgroupOf_isNilpotent c.U
+    let : Group.IsNilpotent c.FU := fittingSubgroupOf_isNilpotent_local c.U
     have hPGnil : Group.IsNilpotent PG := by
       have : Group.IsNilpotent (PG.subgroupOf c.FU) := inferInstance
       exact Group.nilpotent_of_mulEquiv

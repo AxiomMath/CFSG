@@ -39,6 +39,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -47,10 +48,6 @@ namespace CFSG.LargeExtraspecial.DW
 open Module
 
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
-
-theorem zmod2_dichotomy (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  revert a
-  decide
 
 structure IsHypFamily (U : Submodule (ZMod 2) V) (H : V → Submodule (ZMod 2) V) : Prop where
   mem : ∀ c ∈ U, c ≠ 0 → c ∈ H c
@@ -95,7 +92,7 @@ theorem hypFun_apply_apply (f : V →ₗ[ZMod 2] V) (hf0 : ∀ v ∈ U, v ≠ 0 
     (hv : v ∈ U) : hypFun H (f u) (f v) = hypFun H u v := by
   by_cases hv0 : v = 0
   · rw [hv0, map_zero, hypFun_zero_right, hypFun_zero_right]
-  rcases zmod2_dichotomy (hypFun H u v) with e | e
+  rcases zmod2_cases (hypFun H u v) with e | e
   · rw [e, hypFun_eq_zero_iff (hf0 v hv hv0), ← hf u hu v hv hv0]
     exact (hypFun_eq_zero_iff hv0).mp e
   · rw [e, hypFun_eq_one_iff]
@@ -131,7 +128,7 @@ theorem hypFun_symm {u v : V} (hu : u ∈ U) (hv : v ∈ U) : hypFun H u v = hyp
   by_cases hv0 : v = 0
   · subst hv0
     rw [hypFun_zero_left, hypFun_zero_right]
-  rcases zmod2_dichotomy (hypFun H u v) with e | e <;> rw [e]
+  rcases zmod2_cases (hypFun H u v) with e | e <;> rw [e]
   · rw [hypFun_eq_zero_iff hv0] at e
     exact ((hypFun_eq_zero_iff hu0).mpr ((h.symm v hv u hu hv0 hu0).mp e)).symm
   · obtain ⟨-, e⟩ := hypFun_eq_one_iff.mp e
@@ -141,7 +138,7 @@ theorem hypFun_symm {u v : V} (hu : u ∈ U) (hv : v ∈ U) : hypFun H u v = hyp
   LinearMap.mk₂ (ZMod 2) (fun u v => hypFun H (u : V) (v : V))
     (fun u u' v => h.hypFun_add_left u.2 u'.2 v.2)
     (fun c u v => by
-      rcases zmod2_dichotomy c with rfl | rfl
+      rcases zmod2_cases c with rfl | rfl
       · simp [hypFun_zero_left]
       · simp)
     (fun u v v' => by
@@ -149,7 +146,7 @@ theorem hypFun_symm {u v : V} (hu : u ∈ U) (hv : v ∈ U) : hypFun H u v = hyp
       rw [h.hypFun_symm u.2 (add_mem v.2 v'.2), h.hypFun_add_left v.2 v'.2 u.2,
         h.hypFun_symm v.2 u.2, h.hypFun_symm v'.2 u.2])
     (fun c u v => by
-      rcases zmod2_dichotomy c with rfl | rfl
+      rcases zmod2_cases c with rfl | rfl
       · simp [hypFun_zero_right]
       · simp)
 
@@ -193,7 +190,7 @@ theorem add_mem_of_finrank_add_one [FiniteDimensional (ZMod 2) V] {S : Submodule
       rw [eq_bot_iff]
       rintro v ⟨hvS, hv⟩
       obtain ⟨μ, rfl⟩ := Submodule.mem_span_singleton.mp hv
-      rcases zmod2_dichotomy μ with rfl | rfl
+      rcases zmod2_cases μ with rfl | rfl
       · rw [zero_smul]
         exact zero_mem _
       · rw [one_smul] at hvS
@@ -203,7 +200,7 @@ theorem add_mem_of_finrank_add_one [FiniteDimensional (ZMod 2) V] {S : Submodule
   have hu'' : u' ∈ S ⊔ ZMod 2 ∙ u := by rw [h1]; exact hu'
   obtain ⟨s, hs, w, hw, rfl⟩ := Submodule.mem_sup.mp hu''
   obtain ⟨μ, rfl⟩ := Submodule.mem_span_singleton.mp hw
-  rcases zmod2_dichotomy μ with rfl | rfl
+  rcases zmod2_cases μ with rfl | rfl
   · rw [zero_smul, add_zero] at hu'S
     exact absurd hs hu'S
   · rw [one_smul, add_comm s u, ← add_assoc, ZModModule.add_self, zero_add]

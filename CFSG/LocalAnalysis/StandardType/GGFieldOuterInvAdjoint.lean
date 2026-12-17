@@ -9,6 +9,7 @@ public import CFSG.HardMathSupport.Timmesfeld.LangTorus.OuterFieldCore
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.Subnormal
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.RigidCriterion
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.RigidNorm
+import CFSG.Mathlib.FieldTheory.Perfect
 
 public section
 
@@ -22,13 +23,6 @@ open CFSG.Assembly CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalle
   CFSG.StandardType.ExcMaxToral
 open CFSG.Open (IsElemAbelian)
 
-private theorem ggPA5_frobeniusEquiv_pow_apply {K : Type} [Field K] [Finite K] [CharP K 2]
-    (n : ℕ) (c : K) : (frobeniusEquiv K 2 ^ n) c = c ^ 2 ^ n := by
-  induction n with
-  | zero => rw [pow_zero, pow_zero, pow_one]; rfl
-  | succ n ih =>
-    rw [pow_succ', RingAut.mul_apply, ih, frobeniusEquiv_def, ← pow_mul, ← pow_succ]
-
 private theorem ggPA5_normalForm
     {τ : Tag} (hτ : τ = .E7 ∨ τ = .E8 ∨ τ = .F4) {f : ℕ} (hf : 1 ≤ f) (K : Type) [Field K]
     [Finite K] [CharP K 2] (hK : Nat.card K = 2 ^ f) (hF4 : τ = .F4 → Even f)
@@ -41,56 +35,11 @@ private theorem ggPA5_normalForm
   · exact ggFieldOuterNormalForm_E78 hf hK (Or.inr rfl) α hα2 hout
   · obtain ⟨e, g, hfe, hαeq⟩ := ggFieldOuterNormalForm_F4 hf (hF4 rfl) hK α hα2 hout
     refine ⟨e, frobeniusEquiv K 2 ^ e, g, hfe,
-      fun c => ggPA5_frobeniusEquiv_pow_apply e c, ?_⟩
+      fun c => frobeniusEquiv_pow_apply e c, ?_⟩
     rw [hαeq]
     congr 1
     exact (CFSG.LieType.Chevalley.entrywiseAdjointAut_eq_finiteFrobeniusAut_pow
-      (fun c => ggPA5_frobeniusEquiv_pow_apply e c)).symm
-
-private theorem ggPA5_baseChange_normalForm
-    {τ : Tag} {K L : Type} [Field K] [Field L] [Algebra K L] [ExpChar L 2]
-    {e : ℕ} {σ : K ≃+* K} (hσ : ∀ c, σ c = c ^ 2 ^ e)
-    {g : adjointGroup τ K} {α : MulAut (adjointGroup τ K)}
-    (hαeq : α = MulAut.conj g * entrywiseAdjointAut τ σ) :
-    ∀ c : adjointGroup τ K,
-      baseChangeGL (algebraMap K L) ((α c : adjointGroup τ K) : ModGL τ K) =
-        baseChangeGL (algebraMap K L) (g : ModGL τ K) *
-        Units.map (entrywiseHom (iterateFrobenius L 2 e))
-          (baseChangeGL (algebraMap K L) (c : ModGL τ K)) *
-        (baseChangeGL (algebraMap K L) (g : ModGL τ K))⁻¹ := by
-  intro c
-  have hcomp : (algebraMap K L).comp σ.toRingHom =
-      (iterateFrobenius L 2 e).comp (algebraMap K L) := by
-    refine RingHom.ext fun x => ?_
-    rw [RingHom.comp_apply, RingHom.comp_apply]
-    change (algebraMap K L) (σ x) = (iterateFrobenius L 2 e) ((algebraMap K L) x)
-    rw [hσ, map_pow, iterateFrobenius_def]
-  have key : baseChangeGL (algebraMap K L)
-        (Units.map (entrywiseHom σ.toRingHom) (c : ModGL τ K)) =
-      Units.map (entrywiseHom (iterateFrobenius L 2 e))
-        (baseChangeGL (algebraMap K L) (c : ModGL τ K)) := by
-    rw [CFSG.RankThree.Chevalley.units_map_entrywiseHom_eq_baseChangeGL_self,
-      CFSG.RankThree.Chevalley.units_map_entrywiseHom_eq_baseChangeGL_self,
-      CFSG.LieType.Chevalley.baseChangeGL_baseChangeGL,
-      CFSG.LieType.Chevalley.baseChangeGL_baseChangeGL, hcomp]
-  have h1 : ((α c : adjointGroup τ K) : ModGL τ K) =
-      (g : ModGL τ K) * Units.map (entrywiseHom σ.toRingHom) (c : ModGL τ K) *
-        (g : ModGL τ K)⁻¹ := by
-    rw [hαeq]
-    simp only [MulAut.mul_apply, MulAut.conj_apply, coe_entrywiseAdjointAut, Subgroup.coe_mul,
-      Subgroup.coe_inv]
-  rw [h1, map_mul, map_mul, map_inv, key]
-
-private theorem ggPA5_false_of_isComponentOf_of_solvable {G : Type} [Group G] {X L : Subgroup G}
-    (hX : Group.IsSolvable ↥X) (hL : CFSG.Assembly.IsComponentOf L X) : False := by
-  have : Group.IsSolvable ↥X := hX
-  have hLsol : Group.IsSolvable ↥L :=
-    Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hL.1)
-      (Subgroup.inclusion_injective hL.1)
-  have : Group.IsPerfect ↥L := ⟨hL.2.2.1⟩
-  have := hL.2.2.2
-  have : Nontrivial ↥L := (QuotientGroup.mk'_surjective (Subgroup.center ↥L)).nontrivial
-  exact Group.IsPerfect.not_isSolvable ↥L hLsol
+      (fun c => frobeniusEquiv_pow_apply e c)).symm
 
 theorem ggFieldOuterInvModel_adjointGroup
     {τ : Tag} (hτ : τ = .E7 ∨ τ = .E8 ∨ τ = .F4) {f : ℕ} (hf : 1 ≤ f) (K : Type) [Field K]
@@ -120,7 +69,7 @@ theorem ggFieldOuterInvModel_adjointGroup
       isSolvable_centralizer_of_familyKernel_empty hp a ha hKerEmpty
     have hΓadj : S.Γ ≤ adjointGroup τ (AlgebraicClosure K) := by
       change ⁅S.D.model, S.D.model⁆ ≤ adjointGroup τ (AlgebraicClosure K)
-      exact (commutator_le_self_of_subgroup S.D.model).trans inf_le_left
+      exact (Subgroup.commutator_le_self S.D.model).trans inf_le_left
     have hι_mem : ∀ c : ↥(Subgroup.centralizer {b}),
         ι (c : adjointGroup τ K) ∈
           adjointGroup τ (AlgebraicClosure K) ⊓ Subgroup.centralizer {rootDiagUnit τ a} := by
@@ -163,8 +112,8 @@ theorem ggFieldOuterInvModel_adjointGroup
         ↥(adjointGroup τ (AlgebraicClosure K) ⊓ Subgroup.centralizer {rootDiagUnit τ a}) := hsol
     have hCXsol : Group.IsSolvable ↥(Subgroup.centralizer {b}) :=
       Group.isSolvable_of_isSolvable_injective hf'inj
-    exact ggPA5_false_of_isComponentOf_of_solvable hCXsol hL₁
-  · obtain ⟨a0, ha0mem⟩ := Set.nonempty_iff_ne_empty.mpr hKerEmpty
+    exact ggFieldOuterInvPSp_false_of_component hCXsol hL₁
+  · obtain ⟨a0, ha0mem⟩ := Set.ne_empty_iff_nonempty.mp hKerEmpty
     have hker : a0 ∈ kernelRoots (rootCharHom a) := by
       refine ⟨ha0mem.1, ?_⟩
       show rootChar a a0 = 1

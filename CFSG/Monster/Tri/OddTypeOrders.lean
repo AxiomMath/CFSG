@@ -4,6 +4,7 @@ public import CFSG.Monster.Existence.TwoPoint.OddAssembly
 public import CFSG.Monster.Existence.TwoPoint.ShapeSixCover
 public import CFSG.Monster.GMS.Uniqueness
 public import CFSG.Monster.GMS.Facts.Section4Coh
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -41,18 +42,6 @@ end Conj
 section Centralizer
 
 variable {G : Type*} [Group G]
-
-theorem map_subtype_centralizer (T : Subgroup G) (s : T) :
-    (Subgroup.centralizer ({s} : Set T)).map T.subtype = T ⊓ Subgroup.centralizer {(s : G)} := by
-  ext u
-  constructor
-  · rintro ⟨v, hv, rfl⟩
-    refine Subgroup.mem_inf.2 ⟨v.2, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
-    exact congrArg Subtype.val (Subgroup.mem_centralizer_singleton_iff.1 hv)
-  · intro hu
-    obtain ⟨huT, huC⟩ := Subgroup.mem_inf.1 hu
-    refine ⟨⟨u, huT⟩, Subgroup.mem_centralizer_singleton_iff.2 (Subtype.ext ?_), rfl⟩
-    exact Subgroup.mem_centralizer_singleton_iff.1 huC
 
 theorem centralizer_eq_map_symm {T K : Type*} [Group T] [Group K] (ψ : T ≃* K) (s : T) :
     Subgroup.centralizer ({s} : Set T) =

@@ -5,6 +5,14 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.XI.examp
 public import CFSG.GroupTheory.PerfectResidualNodes
 public import CFSG.CharacterTheory.Semidihedral.Principal.CyclicInversionAlternatingFive
 public import CFSG.CharacterTheory.Semidihedral.OddFieldSL2
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Perm.Sign
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Projective
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.Order.Basic
 
 public section
 
@@ -17,41 +25,12 @@ open scoped commutatorElement
 
 universe u v
 
-theorem neg_one_ne_one_of_odd_card {F : Type u} [Field F] [Finite F] (hF : Odd (Nat.card F)) :
-    (-1 : F) ≠ 1 := by
-  intro h
-  have : Fintype F := Fintype.ofFinite F
-  have hq := FiniteField.cast_card_eq_zero F
-  rw [← Nat.card_eq_fintype_card] at hq
-  obtain ⟨k, hk⟩ := hF
-  rw [hk] at hq
-  push_cast at hq
-  have h2 : (2 : F) = 0 := by
-    rw [← one_add_one_eq_two]
-    nth_rewrite 1 [← h]
-    exact neg_add_cancel 1
-  rw [h2, zero_mul, zero_add] at hq
-  exact one_ne_zero hq
-
-private theorem mul_sq_sub_one_lt {x y : ℕ} (hx : 1 ≤ x) (hxy : x < y) :
-    x * (x ^ 2 - 1) < y * (y ^ 2 - 1) := by
-  have hy : 2 ^ 2 ≤ y ^ 2 := Nat.pow_le_pow_left (by omega) 2
-  have h1 : x * (x ^ 2 - 1) ≤ x * (y ^ 2 - 1) :=
-    Nat.mul_le_mul_left x (Nat.sub_le_sub_right (Nat.pow_le_pow_left hxy.le 2) 1)
-  have h2 : x * (y ^ 2 - 1) < y * (y ^ 2 - 1) := Nat.mul_lt_mul_of_pos_right hxy (by omega)
-  exact h1.trans_lt h2
-
 private theorem eq_of_mul_sq_sub_one_eq {x y : ℕ} (hx : 1 ≤ x) (hy : 1 ≤ y)
     (h : x * (x ^ 2 - 1) = y * (y ^ 2 - 1)) : x = y := by
   rcases lt_trichotomy x y with hlt | heq | hgt
   · exact absurd h (mul_sq_sub_one_lt hx hlt).ne
   · exact heq
   · exact absurd h (mul_sq_sub_one_lt hy hgt).ne'
-
-private theorem odd_sq_mod_four {x : ℕ} (hx : Odd x) : x ^ 2 % 4 = 1 := by
-  obtain ⟨k, rfl⟩ := hx
-  ring_nf
-  omega
 
 private theorem torus_aux {q w z : ℕ}
     (hw : (q % 4 = 1 ∧ 2 * w = q + 1) ∨ (q % 4 = 3 ∧ 2 * w = q - 1)) (hw3 : 3 ≤ w)
@@ -107,7 +86,7 @@ private theorem subfield_aux {p f m w : ℕ} (hp : p.Prime) (hpodd : Odd p) (hm 
   have hdvd' : w ∣ (p ^ m) ^ 2 - 1 := hcop.dvd_of_dvd_mul_left hdvd
   have hsq : 9 ≤ (p ^ m) ^ 2 := by nlinarith
   have hoddpm : Odd (p ^ m) := hpodd.pow
-  have hsqmod := odd_sq_mod_four hoddpm
+  have hsqmod := sq_mod_four_of_odd hoddpm
   have hwodd : w % 2 = 1 := by rcases hw with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> omega
   have hhalf : w ∣ ((p ^ m) ^ 2 - 1) / 2 := by
     have h2 : (p ^ m) ^ 2 - 1 = 2 * (((p ^ m) ^ 2 - 1) / 2) := by omega
@@ -129,13 +108,13 @@ private theorem subfield_aux {p f m w : ℕ} (hp : p.Prime) (hpodd : Odd p) (hm 
 theorem card_psl2_mul_two {F : Type u} [Field F] [Finite F] (hF : Odd (Nat.card F)) :
     Nat.card (PSL2MatrixGroup F) * 2 = Nat.card F * (Nat.card F ^ 2 - 1) := by
   have h := huppert614_card_psl_mul_center (K := F)
-  rwa [huppert614_card_center_of_neg_one_ne_one (neg_one_ne_one_of_odd_card hF)] at h
+  rwa [huppert614_card_center_of_neg_one_ne_one (neg_one_ne_one_of_odd hF)] at h
 
 theorem not_isPerfect_pgl2
     {F : Type u} [Field F] [Finite F] (hF : Odd (Nat.card F)) :
     ¬ Group.IsPerfect (Matrix.ProjGenLinGroup (Fin 2) F) := by
   intro hperf
-  have hidx := h826_pslToPGL_range_index_eq_two (K := F) (neg_one_ne_one_of_odd_card hF)
+  have hidx := h826_pslToPGL_range_index_eq_two (K := F) (neg_one_ne_one_of_odd hF)
   set R := (h826_pslToPGL (K := F)).range with hR
   have : R.Normal := Subgroup.normal_of_index_eq_two hidx
   have hcard : Nat.card (Matrix.ProjGenLinGroup (Fin 2) F ⧸ R) = 2 := hidx
@@ -148,15 +127,6 @@ theorem not_isPerfect_pgl2
   rw [@Group.IsPerfect.commutator_eq_top _ _ hperf, top_le_iff] at hle
   rw [hle, Subgroup.index_top] at hidx
   omega
-
-private theorem not_isPerfect_of_surjective_comm {X A : Type*} [Group X] [CommGroup A]
-    [Nontrivial A] (φ : X →* A) (hφ : Function.Surjective φ) : ¬ Group.IsPerfect X := by
-  intro hperf
-  have hle := Group.Abelianization.commutator_le_ker φ
-  rw [@Group.IsPerfect.commutator_eq_top _ _ hperf, top_le_iff] at hle
-  obtain ⟨a, ha⟩ := exists_ne (1 : A)
-  obtain ⟨x, rfl⟩ := hφ a
-  exact ha ((MonoidHom.mem_ker).mp (hle ▸ Subgroup.mem_top x))
 
 private theorem card_eq_one_of_isPerfect_comm {X : Type*} [Group X] (hperf : Group.IsPerfect X)
     (hcomm : ∀ a b : X, a * b = b * a) : Nat.card X = 1 := by
@@ -182,7 +152,7 @@ private def dihedralParity (n : ℕ) : DihedralGroup n →* Multiplicative (ZMod
     · change Multiplicative.ofAdd (0 : ZMod 2) = Multiplicative.ofAdd (1 + 1)
       decide
 
-private theorem dihedral_not_isPerfect (n : ℕ) : ¬ Group.IsPerfect (DihedralGroup n) := by
+public theorem dihedral_not_isPerfect (n : ℕ) : ¬ Group.IsPerfect (DihedralGroup n) := by
   have : Nontrivial (Multiplicative (ZMod 2)) := by
     refine ⟨⟨1, Multiplicative.ofAdd 1, ?_⟩⟩
     decide
@@ -194,18 +164,6 @@ private theorem dihedral_not_isPerfect (n : ℕ) : ¬ Group.IsPerfect (DihedralG
   rcases ha with rfl | rfl
   · exact ⟨1, rfl⟩
   · exact ⟨DihedralGroup.sr 0, rfl⟩
-
-private theorem card_alternating_four : Nat.card (alternatingGroup (Fin 4)) = 12 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  rfl
-
-private theorem card_alternating_five : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  rfl
-
-private theorem card_perm_four : Nat.card (Equiv.Perm (Fin 4)) = 24 := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
-  rfl
 
 private theorem alternating_five_pow_fifteen : ∀ g : alternatingGroup (Fin 5),
     g ^ 15 = 1 → g ^ 5 = 1 ∨ g ^ 3 = 1 := by
@@ -249,11 +207,11 @@ theorem psl2_perfect_subgroup_onto_psl2
     exact absurd (card_eq_one_of_isPerfect_comm hX (fun a b => mul_comm a b)) hX1
   · exact absurd (Group.IsPerfect.ofSurjective (f := e.toMonoidHom) e.surjective)
       (dihedral_not_isPerfect z)
-  · rw [Nat.card_congr e.toEquiv, card_alternating_four] at hXbig
+  · rw [Nat.card_congr e.toEquiv, card_alternatingGroup_four] at hXbig
     omega
   · rw [Nat.card_congr e.toEquiv, card_perm_four] at hXbig
     omega
-  · rw [Nat.card_congr e.toEquiv, card_alternating_five] at hXbig
+  · rw [Nat.card_congr e.toEquiv, card_alternatingGroup_fin_five] at hXbig
     omega
   ·
     exfalso
@@ -376,7 +334,7 @@ theorem psl2_subgroup_eq_top_or_small
     rw [hzX] at hwX h4
     exact torus_aux hw hw3 (hcw2.dvd_of_dvd_mul_left hwX)
       (by obtain ⟨k, hk⟩ := h4; exact ⟨k, by omega⟩) hz
-  · rw [Nat.card_congr e.toEquiv, card_alternating_four] at hwX
+  · rw [Nat.card_congr e.toEquiv, card_alternatingGroup_four] at hwX
     have hle := Nat.le_of_dvd (by norm_num) hwX
     have hw' : w = 3 := by interval_cases w <;> simp_all
     exact Or.inr (Or.inl ⟨hw', Or.inl ⟨e⟩⟩)
@@ -384,7 +342,7 @@ theorem psl2_subgroup_eq_top_or_small
     have hle := Nat.le_of_dvd (by norm_num) hwX
     have hw' : w = 3 := by interval_cases w <;> simp_all
     exact Or.inr (Or.inl ⟨hw', Or.inr ⟨e⟩⟩)
-  · rw [Nat.card_congr e.toEquiv, card_alternating_five] at hwX
+  · rw [Nat.card_congr e.toEquiv, card_alternatingGroup_fin_five] at hwX
     have hle := Nat.le_of_dvd (by norm_num) hwX
     have hw' : w = 3 ∨ w = 5 ∨ w = 15 := by interval_cases w <;> simp_all
     rcases hw' with rfl | rfl | rfl
@@ -453,15 +411,6 @@ theorem psl2_subgroup_eq_top_or_small
       · exact h
     exact subfield_aux hp hpodd hm (by nlinarith) hw hwX
 
-private theorem sq_eq_one_of_mem_center_sl2 {F : Type u} [Field F]
-    {x : Matrix.SpecialLinearGroup (Fin 2) F}
-    (hx : x ∈ Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F)) : x ^ 2 = 1 := by
-  obtain ⟨c, hc, hcx⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hx
-  rw [Fintype.card_fin] at hc
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_pow, Matrix.SpecialLinearGroup.coe_one, ← hcx, ← map_pow, hc,
-    map_one]
-
 private theorem mem_center_of_sq_eq_one_sl2 {F : Type u} [Field F] [Finite F]
     (hF : Odd (Nat.card F)) {x : Matrix.SpecialLinearGroup (Fin 2) F} (hx : x ^ 2 = 1) :
     x ∈ Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F) := by
@@ -479,15 +428,11 @@ theorem mem_center_sl2_iff {F : Type u} [Field F] [Finite F] (hF : Odd (Nat.card
   · intro hx
     have h2 : (2 : F) ≠ 0 := OddFieldSL2.two_ne_zero_of_odd_card F hF
     have hinv : x⁻¹ = x := by
-      rw [inv_eq_iff_mul_eq_one, ← pow_two, sq_eq_one_of_mem_center_sl2 hx]
+      rw [inv_eq_iff_mul_eq_one, ← pow_two, sq_eq_one_of_mem_center_SL hx]
     exact OddFieldSL2.eq_one_or_minusIdentity_of_inv_eq_self F h2 x hinv
   · rintro (rfl | rfl)
     · exact Subgroup.one_mem _
     · exact OddFieldSL2.minusIdentity_mem_center F
-
-theorem card_ker_mul_card_range {Y Z : Type*} [Group Y] [Group Z] [Finite Y]
-    (φ : Y →* Z) : Nat.card φ.ker * Nat.card φ.range = Nat.card Y := by
-  rw [← Subgroup.index_ker, Subgroup.card_mul_index]
 
 theorem sl2_section_char_power
     {F : Type u} [Field F] [Finite F] {F' : Type v} [Field F']
@@ -516,7 +461,7 @@ theorem sl2_section_char_power
         (QuotientGroup.eq_one_iff _).mp hy
       have hy2 : y ^ 2 ∈ ψ.ker := hkk (by
         rw [MonoidHom.mem_ker, map_pow]
-        exact sq_eq_one_of_mem_center_sl2 hc)
+        exact sq_eq_one_of_mem_center_SL hc)
       rw [MonoidHom.mem_ker, map_pow] at hy2
       exact (QuotientGroup.eq_one_iff _).mpr (mem_center_of_sq_eq_one_sl2 hF'odd hy2)
     let θ : α.range →* PSL2MatrixGroup F' :=
@@ -603,10 +548,6 @@ private theorem perm_five_eq_one_of_conj :
 private theorem perm_four_eq_one_of_conj :
     ∀ (π : Equiv.Perm (Fin 4)) (c : alternatingGroup (Fin 4)), π * π = 1 → c ^ 3 = 1 →
       c ≠ 1 → π * (c : Equiv.Perm (Fin 4)) = c * π → π = 1 := by
-  decide +kernel
-
-private theorem perm_four_sign_of_pow_three : ∀ g : Equiv.Perm (Fin 4),
-    g ^ 3 = 1 → Equiv.Perm.sign g = 1 := by
   decide +kernel
 
 theorem mulAut_eq_one_of_alternatingFive {X : Type*} [Group X]

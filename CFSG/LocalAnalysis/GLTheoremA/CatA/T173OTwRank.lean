@@ -7,6 +7,7 @@ public import CFSG.GroupTheory.WeirSylow.CrossRankLinear
 public import CFSG.HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.Rank
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Rk2Tab.LowerLiftLocal
 public import CFSG.LargeExtraspecial.DWFldLinear
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -33,7 +34,7 @@ theorem pRank_su6Levi_eq_five {f : ℕ} (hf : 1 ≤ f) {k K : Type} [Field k] [F
   let : Field K' := hFieldK'
   let : Finite K' := hFinK'
   have hfn : Nat.card K' = 2 ^ (2 * f) := by rw [hcardK', ← pow_mul, Nat.mul_comm]
-  have hchar : CharP K' 2 := CFSG.LargeExtraspecial.DW.charP_two_of_card_eq hfn
+  have hchar : CharP K' 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hfn
   have hpK' : (p : K') ≠ 0 := by
     intro h
     have h2 : 2 ∣ p := (CharP.cast_eq_zero_iff K' 2 p).1 h
@@ -73,7 +74,7 @@ theorem exists_elemAbelian_five_le_su6Levi {f : ℕ} (hf : 1 ≤ f) {k K : Type}
   have hpr : CFSG.Open.pRank p (⊤ : Subgroup ↥(su6Levi σ)) = 5 :=
     pRank_su6Levi_eq_five hf hk hK hσ hp hp5 hpq
   obtain ⟨E, -, hEel, hEcard⟩ :=
-    exists_isElemAbelian_card_pRank hp (⊤ : Subgroup ↥(su6Levi σ))
+    GH74.E2.assembly_pRank_attained hp (⊤ : Subgroup ↥(su6Levi σ))
   refine ⟨E.map (su6Levi σ).subtype, Subgroup.map_subtype_le E, hEel.map _, ?_⟩
   rw [Subgroup.card_map_of_injective (su6Levi σ).subtype_injective, hEcard, hpr]
 

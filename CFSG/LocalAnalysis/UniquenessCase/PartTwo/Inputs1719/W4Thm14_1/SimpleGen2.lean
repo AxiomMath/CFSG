@@ -120,7 +120,7 @@ theorem kSimpleGen2_holds : KSimpleGen2 := by
   intro G _ X hX
   rcases hX with hL3 | hA5
   · obtain ⟨e⟩ :=
-      CFSG.Quasithin.RonanE114.P7.exists_mulEquiv_sl3_of_isPSL (s16c167_isPSL_of_isL3 hL3)
+      CFSG.Quasithin.RonanE114.P7.exists_mulEquiv_sl3_of_isPSL (s16n9b_isPSL_of_isL3 hL3)
     exact exists_closure_pair_of_mulEquiv X e sl3Two_closure_pair_eq_top
       sl3Two_rootElt_cyc_ne
   · obtain ⟨e⟩ := hA5

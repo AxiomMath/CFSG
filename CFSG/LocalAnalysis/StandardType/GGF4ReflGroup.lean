@@ -14,18 +14,6 @@ public section
 
 namespace CFSG.StandardType.F4Model
 
-private theorem M4_mul_assoc (x y z : M4) : (x.mul y).mul z = x.mul (y.mul z) := by
-  apply M4.toMat_injective
-  rw [M4.toMat_mul, M4.toMat_mul, M4.toMat_mul, M4.toMat_mul, mul_assoc]
-
-private theorem M4_mul_one (x : M4) : x.mul M4.one = x := by
-  apply M4.toMat_injective
-  rw [M4.toMat_mul, M4.toMat_one, mul_one]
-
-private theorem M4_one_mul (x : M4) : M4.one.mul x = x := by
-  apply M4.toMat_injective
-  rw [M4.toMat_mul, M4.toMat_one, one_mul]
-
 private theorem evalW_append (l l' : List (Fin 4)) :
     evalW (l ++ l') = (evalW l).mul (evalW l') := by
   induction l with

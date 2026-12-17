@@ -44,8 +44,6 @@ import CFSG.LocalAnalysis.ComponentClassification.RankTwoBenderAutE4Unitary
 import CFSG.LocalAnalysis.WeakClosure81.SevenElevenInputs
 import CFSG.LocalAnalysis.WeakClosure81.SevenFour
 import CFSG.LocalAnalysis.WeakClosure81.SevenNineDefs
-import CFSG.OddTranspositions.AlmostSimple
-import CFSG.OddTranspositions.Disconnected
 import CFSG.OddTranspositions.PartFour.Statements
 import CFSG.OddTranspositions.TheoremTwo.ImageConnected
 import CFSG.OddTranspositions.WreathQuotient
@@ -53,6 +51,7 @@ import CFSG.RankThree.GF2n.Tim79aSec2
 import CFSG.RankThree.GF2n.Tim79aSec23Inputs
 import CFSG.RankThree.GF2n.Tim79aSec23NoSqE1
 import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Defs
+import CFSG.Shared.GroupTheory.PCore.Defs
 
 public section
 
@@ -165,7 +164,7 @@ theorem map_solvableRadical_eq_center_imageClass (h : MainHyp hC)
       Subgroup.center
         (Halpha (imageClass hC) hY.alpha ⧸ CFSG.pCore 2 (Halpha (imageClass hC) hY.alpha)) :=
   hIH (Halpha D hC.alpha ⧸ CFSG.solvableRadical (Halpha D hC.alpha)) (imageClass hC) hY
-    (natCard_quotient_Halpha_lt hC h.rad) (solvable_normal_eq_bot_imageClass hC)
+    (card_quotient_Halpha_lt hC h.rad) (solvable_normal_eq_bot_imageClass hC)
     (not_threeTransp_imageClass h)
 
 private theorem solvableRadical_map_oddCore_le_center (h : MainHyp hC) :
@@ -191,7 +190,7 @@ theorem mem_twoOddCore_of_mem_solvableRadical (h : MainHyp hC) {x : Halpha D hC.
   have hoddπ : Odd (orderOf (π x)) := hodd.of_dvd_nat (orderOf_map_dvd π x)
   have hx1 : π x = 1 := by
     have hmem := CFSG.OddTranspositions.PartThree.Nine.mem_oddCore_of_mem_center hxcen hoddπ
-    rwa [CFSG.ABGLocalTools.oddCore_quotient_oddCore_eq_bot, Subgroup.mem_bot] at hmem
+    rwa [SeitzReduction.F4Pilot.oddCore_quotient_eq_bot, Subgroup.mem_bot] at hmem
   have hxO : x ∈ O := (QuotientGroup.eq_one_iff x).mp hx1
   exact oddCore_le_twoOddCore H hxO
 
@@ -228,7 +227,7 @@ private theorem exists_not_commute_mk_twoOddCore (h : MainHyp hC)
   by_contra hno
   push Not at hno
   have hcentral : π x ∈ Subgroup.center (H ⧸ K) :=
-    CFSG.Timmesfeld.Bridge.OddLocal.mem_center_of_commute_gen
+    mem_center_of_commute_gen
       (CFSG.OddTranspositions.image_closure_eq_top_quotient K (DstarH_closure_eq_top hC))
       (by rintro _ ⟨d, hd, rfl⟩; exact hno d hd)
   have hd_eq : ∀ d ∈ DstarH hC, π d = π x := by

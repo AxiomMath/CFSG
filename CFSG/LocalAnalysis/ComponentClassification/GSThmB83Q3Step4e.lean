@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB83Q3Step4d
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB83Q3Step4b
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB83Q3Step4c
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -25,7 +26,7 @@ variable (d : Q3Data H)
 include d
 
 theorem b_mem_R0 : d.b ∈ d.R0 :=
-  ⟨mem_sup_right (d.B_eq ▸ mem_zpowers d.b), mem_centralizer_singleton_iff.mpr d.b_comm_z⟩
+  ⟨Subgroup.mem_sup_right (d.B_eq ▸ mem_zpowers d.b), mem_centralizer_singleton_iff.mpr d.b_comm_z⟩
 
 theorem R0_le_centralizer_b : d.R0 ≤ centralizer ({d.b} : Set X) := fun _ hr =>
   d.R_le_centralizer_b hr.1
@@ -82,7 +83,7 @@ theorem mem_center_R0 (hCF1 : CFSec8Simple) (hCF2 : CFSec8InnerCentralizer) {y :
   refine ⟨m, d.mem_center_R0M hCF1 hCF2 hm fun r hr => ?_, hym⟩
   have hr0 : r ∈ d.R0 := by
     rw [d.R0_eq]
-    exact mem_sup_left hr
+    exact Subgroup.mem_sup_left hr
   have h1 := hc r hr0
   have hrb := d.b_comm_of_mem_M3 (d.RM_le hr.1)
   rcases hym with rfl | rfl
@@ -199,7 +200,7 @@ theorem mem_R0_of_conj_b (hCF1 : CFSec8Simple) (hCF2 : CFSec8InnerCentralizer)
     rw [d.card_R0 hCF1 hCF2]
     exact h1)).symm
   rw [← h2]
-  exact mem_sup_right (mem_zpowers n)
+  exact Subgroup.mem_sup_right (mem_zpowers n)
 
 variable {T : Subgroup X}
 
@@ -305,7 +306,7 @@ theorem E32_le_R0 (hq : h.IsQ3) (hF : Cat8.Q3Facts) (hT : IsPGroup 2 T) (hR0T : 
   have hA₀Z : ∀ m ∈ A₀, (∀ r ∈ d.R0M, m * r = r * m) → m = 1 ∨ m = d.tau * d.z := by
     intro m hm hmc
     have hmu : u * m * u⁻¹ = m := by
-      rw [Eight.comm_of_mul_self hA2 huA (hA₀A hm), mul_inv_cancel_right]
+      rw [comm_of_sq hA2 huA (hA₀A hm), mul_inv_cancel_right]
     rcases d.mem_center_R0M hCF1 hCF2 (hA₀R hm) hmc with h1 | h1 | h1 | h1
     · exact Or.inl h1
     · exfalso
@@ -325,11 +326,11 @@ theorem E32_le_R0 (hq : h.IsQ3) (hF : Cat8.Q3Facts) (hT : IsPGroup 2 T) (hR0T : 
         _ = r₀ * y := by rw [h1, mul_one]
     · exact h1
   have hyu : u * y * u⁻¹ = y := by
-    rw [Eight.comm_of_mul_self hA2 huA (hA₀A hy), mul_inv_cancel_right]
+    rw [comm_of_sq hA2 huA (hA₀A hy), mul_inv_cancel_right]
   have hr' : u * r₀ * u⁻¹ ∈ d.R0 := by
     have hr0 : r₀ ∈ d.R0 := by
       rw [d.R0_eq]
-      exact mem_sup_left hr₀
+      exact Subgroup.mem_sup_left hr₀
     exact (mem_normalizer_iff.mp (hAN huA).2 r₀).mp hr0
   have h2 : y⁻¹ * (u * r₀ * u⁻¹)⁻¹ * y * (u * r₀ * u⁻¹) = d.tau := by
     rw [← huz, ← hyr]

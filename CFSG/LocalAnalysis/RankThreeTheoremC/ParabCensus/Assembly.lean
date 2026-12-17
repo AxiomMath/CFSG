@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.SporadicRefineSpAut
 public import CFSG.Quasithin.Vol2.Ch10SecDFrattini
 public import CFSG.Open.StatedZModTwo
 public import CFSG.GroupTheory.PCore.OpenTransport
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -22,9 +24,9 @@ theorem allInner_of_mulEquiv_statedSp {r : ℕ} (hr : 3 ≤ r) {F : Type} [Field
   let eP : CFSG.Open.StatedProj (CFSG.Open.StatedSp r F) ≃* CFSG.Open.StatedSp r F :=
     (QuotientGroup.quotientMulEquivOfEq hsub).trans QuotientGroup.quotientBot
   have hInner : ∀ α : MulAut (CFSG.Open.StatedSp r F), ∃ g, α = MulAut.conj g :=
-    CFSG.SeitzReduction.SporadicRefine.allInner_of_mulEquiv eP.symm
+    allInner_of_mulEquiv eP.symm
       (CFSG.SeitzReduction.SporadicRefine.allInner_statedProjSp_of_card_two hr hF)
-  exact CFSG.SeitzReduction.SporadicRefine.allInner_of_mulEquiv e hInner
+  exact allInner_of_mulEquiv e hInner
 
 theorem eq_one_of_odd_of_pCore_quotient_eq_one {A : Type} [Group A] {P : Subgroup A} {y : A}
     (hyP : y ∈ P) (hodd : Odd (orderOf y))
@@ -33,7 +35,7 @@ theorem eq_one_of_odd_of_pCore_quotient_eq_one {A : Type} [Group A] {P : Subgrou
   have hodd' : Odd (orderOf (⟨y, hyP⟩ : ↥P)) := by
     rwa [← Subgroup.orderOf_coe (⟨y, hyP⟩ : ↥P)]
   have h1' : (⟨y, hyP⟩ : ↥P) = 1 :=
-    CFSG.Quasithin.eq_one_of_odd_orderOf_of_mem (CFSG.pCore_isPGroup (p := 2) (G := ↥P))
+    eq_one_of_odd_of_mem (CFSG.pCore_isPGroup (p := 2) (G := ↥P))
       hmem hodd'
   exact congrArg Subtype.val h1'
 
@@ -198,7 +200,7 @@ theorem kFactParabolicW_of_griess (hGA : GriessAllModelsStatement) : KFactParabo
         have h := hc (p : A) hpP (by simpa [q, QuotientGroup.mk'_apply] using hw)
         rwa [hconj (p : A) (hPY hpP)] at h
       have hzP : (⟨y, hyP⟩ * p * ⟨y, hyP⟩⁻¹ * p⁻¹ : ↥P) ∈ CFSG.pCore 2 ↥P := by
-        rw [← CFSG.mem_openPCoreOf_iff (⟨y, hyP⟩ * p * ⟨y, hyP⟩⁻¹ * p⁻¹ : ↥P)]
+        rw [← RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (⟨y, hyP⟩ * p * ⟨y, hyP⟩⁻¹ * p⁻¹ : ↥P)]
         simpa [Subgroup.coe_mul, Subgroup.coe_inv] using hz
       have h1 : ŷ * q p * ŷ⁻¹ * (q p)⁻¹ = 1 := by
         have h := (QuotientGroup.eq_one_iff

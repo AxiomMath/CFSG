@@ -20,7 +20,6 @@ public import CFSG.CharacterTheory.Semidihedral.Principal.LargePrimeTorusSylowCe
 public import CFSG.CharacterTheory.Semidihedral.Principal.PrimeTorusBlockAlignment
 public import CFSG.CharacterTheory.Wreathed.FourPointInvolutionHexagon
 public import CFSG.CharacterTheory.Wreathed.OrderThirtyTwoWreathFusion
-public import CFSG.ClassicalGroups
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.ShortRoot
 public import CFSG.Combinatorics.AperiodicCentralInvolution
 public import CFSG.Combinatorics.AperiodicFiveOfSix
@@ -64,7 +63,6 @@ public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2ExcPeriodic
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2ExcTag
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135Defs
 public import CFSG.Mathlib.LinearAlgebra.BilinForm.Determinant
-public import CFSG.Permutation.UnitaryThreeRecognition.Model
 public import CFSG.Quasithin.Background.FFC4Pair
 public import CFSG.Quasithin.Background.FFC4Tr2
 public import CFSG.Quasithin.Background.SmithB42L2L32
@@ -99,6 +97,8 @@ import CFSG.LieType.SeitzGeneration.RegimesExcFamilies
 import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVL34FFDefs
 import CFSG.LocalAnalysis.AGLEmbedding.ResidualTools
 import CFSG.Quasithin.Background.B15P4LayerDict
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
 
 public section
 
@@ -150,7 +150,7 @@ private theorem tw2e6_four_le_inner {f : ℕ} {K : Type} [Field K] [Finite K] [C
   have h4' : 4 ≤ Module.finrank k (LinearMap.range (ρ (g * z * g⁻¹) - 1)) := by
     calc 4 = (tw2e6InnerPairs i b).length := hlen.symm
       _ ≤ Module.finrank k (LinearMap.range (ρ (g * z * g⁻¹) - 1)) := h4
-  rwa [CFSG.HardMathSupport.Meierfrankenfeld.PSUScalar.finrank_range_rep_conj_sub_one ρ g z]
+  rwa [finrank_range_rep_conj_sub_one ρ g z]
     at h4'
 
 private theorem tw2e6_seven_le_outer {f : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
@@ -185,7 +185,7 @@ private theorem tw2e6_seven_le_outer {f : ℕ} {K : Type} [Field K] [Finite K] [
     have h7' : 7 ≤ Module.finrank k (LinearMap.range (ρ (g * z * g⁻¹) - 1)) := by
       calc 7 = (tw2e6OuterPairs b).length := hlen.symm
         _ ≤ Module.finrank k (LinearMap.range (ρ (g * z * g⁻¹) - 1)) := h7
-    rw [CFSG.HardMathSupport.Meierfrankenfeld.PSUScalar.finrank_range_rep_conj_sub_one ρ g z]
+    rw [finrank_range_rep_conj_sub_one ρ g z]
       at h7'
     exact le_trans h7' (Nat.le_mul_of_pos_left _ (by omega))
   · push Not at hcase
@@ -218,7 +218,7 @@ private theorem tw2e6_seven_le_outer {f : ℕ} {K : Type} [Field K] [Finite K] [
     have h4' : 4 ≤ Module.finrank k (LinearMap.range (ρ (g * z * g⁻¹) - 1)) := by
       calc 4 = (tw2e6OuterPairs twN3).length := hlen3.symm
         _ ≤ Module.finrank k (LinearMap.range (ρ (g * z * g⁻¹) - 1)) := h4
-    rw [CFSG.HardMathSupport.Meierfrankenfeld.PSUScalar.finrank_range_rep_conj_sub_one ρ g z]
+    rw [finrank_range_rep_conj_sub_one ρ g z]
       at h4'
     by_cases hδ1 : δ = 1
     · subst δ

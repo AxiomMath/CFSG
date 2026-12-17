@@ -48,7 +48,7 @@ theorem odd_three_le (h : CoreSetup X K L T Y n) : Odd n ∧ 3 ≤ n :=
 theorem T_le_normalizer (h : CoreSetup X K L T Y n) : T ≤ normalizer (L : Set X) := by
   obtain ⟨P, hP⟩ := h.sylow
   exact (hP ▸ Subgroup.map_subtype_le (P : Subgroup ↥(F08.CentOverO2 Y L))).trans
-    (centOverO2_le_normalizer Y L)
+    (FourteenEight.centOverO2_le_normalizer Y L)
 
 theorem odd_card_center (h : CoreSetup X K L T Y n) : Odd (Nat.card (center ↥K)) :=
   odd_card_center_of_normal h.pCore_eq_bot h.normal

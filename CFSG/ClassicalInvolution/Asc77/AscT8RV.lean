@@ -21,10 +21,6 @@ section Pure
 
 variable {Γ : Type} [Group Γ]
 
-theorem braid_conj {a b : Γ} (ha : a * a = 1) (hb : b * b = 1) (h3 : (a * b) ^ 3 = 1) :
-    a * b * a * b⁻¹ * a⁻¹ = b :=
-  braid_conj_gen ha hb h3
-
 end Pure
 
 

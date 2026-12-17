@@ -13,21 +13,6 @@ open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ lam rho tau om : G}
 
-private theorem q13b_aux_zconj (h : Q13Om t L S x₁ x₂ lam rho tau om) {x n : G}
-    (hx : x ∈ zpowers ((x₁ * x₂) ^ 2)) (hn : n ∈ ctxU t tau x₁ x₂ lam) :
-    n * x * n⁻¹ = x := by
-  have hz : (x₁ * x₂) ^ 2 ∈ centralizer ({n} : Set G) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro y hy
-    rw [Set.mem_singleton_iff] at hy
-    rw [hy]
-    exact q13b_z_central h (q13b_isPGroup_U h) le_rfl n hn
-  have hle : zpowers ((x₁ * x₂) ^ 2) ≤ centralizer ({n} : Set G) :=
-    Subgroup.zpowers_le.mpr hz
-  have hcomm : n * x = x * n := Subgroup.mem_centralizer_iff.mp (hle hx) n (by simp)
-  calc n * x * n⁻¹ = x * n * n⁻¹ := by rw [hcomm]
-    _ = x := by group
-
 theorem q13b_F_le_N (h : Q13Om t L S x₁ x₂ lam rho tau om) {F : Subgroup G}
     (hF : NormalIn F (ctxU t tau x₁ x₂ lam)) (hFe : CFSG.Open.IsElemAbelian 2 F)
     (hFc : Nat.card F = 4) : F ≤ ctxN tau x₁ x₂ := by
@@ -59,10 +44,10 @@ theorem q13b_F_le_N (h : Q13Om t L S x₁ x₂ lam rho tau om) {F : Subgroup G}
     have hres := q13b_comm_mem_of_index_two (F := F)
       (F₀ := zpowers ((x₁ * x₂) ^ 2)) hle hcard
       (fun x hx => hF.2 t htU x hx)
-      (fun x hx => by rw [q13b_aux_zconj h hx htU]; exact hx)
+      (fun x hx => by rw [q13b_F_cent_V_aux_zconj h hx htU]; exact hx)
       (fun x hx => by
         have hx' : t⁻¹ * x * t = x := by
-          have := q13b_aux_zconj h hx (Subgroup.inv_mem (ctxU t tau x₁ x₂ lam) htU)
+          have := q13b_F_cent_V_aux_zconj h hx (Subgroup.inv_mem (ctxU t tau x₁ x₂ lam) htU)
           simpa using this
         rw [hx']; exact hx) f hf
     exact hV hres
@@ -70,10 +55,10 @@ theorem q13b_F_le_N (h : Q13Om t L S x₁ x₂ lam rho tau om) {F : Subgroup G}
     have hres := q13b_comm_mem_of_index_two (F := F)
       (F₀ := zpowers ((x₁ * x₂) ^ 2)) hle hcard
       (fun x hx => hF.2 om homU x hx)
-      (fun x hx => by rw [q13b_aux_zconj h hx homU]; exact hx)
+      (fun x hx => by rw [q13b_F_cent_V_aux_zconj h hx homU]; exact hx)
       (fun x hx => by
         have hx' : om⁻¹ * x * om = x := by
-          have := q13b_aux_zconj h hx (Subgroup.inv_mem (ctxU t tau x₁ x₂ lam) homU)
+          have := q13b_F_cent_V_aux_zconj h hx (Subgroup.inv_mem (ctxU t tau x₁ x₂ lam) homU)
           simpa using this
         rw [hx']; exact hx) f hf
     exact hV hres

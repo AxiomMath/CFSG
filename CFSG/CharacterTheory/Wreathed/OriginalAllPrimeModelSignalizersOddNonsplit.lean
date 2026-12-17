@@ -2,6 +2,8 @@ module
 
 public import CFSG.CharacterTheory.Wreathed.OriginalAllPrimeModelSignalizersBasic
 public import CFSG.CharacterTheory.Wreathed.OriginalAllPrimeModelSignalizersTools
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_2
 
 public section
 
@@ -286,7 +288,7 @@ theorem le_modelC_of_permutable [Fintype F] (h2 : (2 : F) ≠ 0) (hb : ¬ IsSqua
       zify [h1, h1']
       ring
     have h1 := Subgroup.card_mul_index (Subgroup.centralizer {modelY b m hm heven Sigma hSigma})
-    rw [hC, card_semilinearExtension, card_SL_two F, hsq1] at h1
+    rw [hC, card_semilinearExtension, LocalAnalysis.WeakClosure81.CfgLemmaQ.card_specialLinearGroup_two F, hsq1] at h1
     have hpos : 0 < m * (Nat.card F + 1) * Nat.card Sigma :=
       Nat.mul_pos (Nat.mul_pos hm (Nat.succ_pos _)) hd.pos
     refine Nat.eq_of_mul_eq_mul_left hpos ?_

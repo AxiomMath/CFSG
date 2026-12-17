@@ -15,7 +15,7 @@ open CFSG.RankThree.PartTwo (altHeart)
 open CFSG.HardMathSupport.Cooperstein.Coordinator (altAct altAct_inv_apply)
 open CFSG.HardMathSupport.Cooperstein.Coordinator.EightFive
   (coreHeart coreHeart_surjective toAdd_coreHeart_permAct)
-open CFSG.RankThree.PartTwo.Sec19.SolEven (normalizerIsSym_six altAct_eq_iff)
+open CFSG.RankThree.PartTwo.Sec19.SolEven (altAct_eq_iff)
 
 @[expose] def s16c11_v1_coreA : Subgroup (MulAut ↥(G6.coreMod 6)) :=
   ((G6.coreAct 6).comp (alternatingGroup (Fin 6)).subtype).range
@@ -32,27 +32,6 @@ private theorem s16c11_v1_coreA_mem_iff {x : MulAut ↥(G6.coreMod 6)} :
     exact show x ∈ ((G6.coreAct 6).comp (alternatingGroup (Fin 6)).subtype).range from
       MonoidHom.mem_range.mpr ⟨a, ha⟩
 
-private theorem s16c11_v1_permAct_allOnes_BA (n : ℕ) (σ : Equiv.Perm (Fin n)) :
-    G6.permAct n σ (G6.allOnes n) = G6.allOnes n := by
-  apply Multiplicative.toAdd.injective
-  funext i
-  rw [G6.permAct_apply]
-  rfl
-
-private theorem s16c11_v1_coreAct_of_mem_natKer_BA {n : ℕ} {k : ↥(G6.coreMod n)}
-    (hk : k ∈ G6.natKer n) (σ : Equiv.Perm (Fin n)) : G6.coreAct n σ k = k := by
-  apply Subtype.ext
-  rw [G6.coreAct_coe]
-  obtain ⟨z, hz⟩ := Subgroup.mem_zpowers_iff.mp (Subgroup.mem_comap.mp hk)
-  have hkz : (k : G6.PermMod n) = G6.allOnes n ^ z := hz.symm
-  rw [hkz, map_zpow, s16c11_v1_permAct_allOnes_BA]
-
-private theorem s16c11_v1_toAdd_coreHeart_coreAct (n : ℕ) (γ : Equiv.Perm (Fin n))
-    (m : ↥(G6.coreMod n)) :
-    Multiplicative.toAdd (coreHeart n (G6.coreAct n γ m)) =
-      altAct γ (Multiplicative.toAdd (coreHeart n m)) :=
-  toAdd_coreHeart_permAct (n := n) γ m
-
 private theorem s16c11_v1_natKer_map_of_mem_normalizer {u : MulAut ↥(G6.coreMod 6)}
     (hu : u ∈ Subgroup.normalizer (s16c11_v1_coreA : Set (MulAut ↥(G6.coreMod 6)))) :
     (G6.natKer 6).map u.toMonoidHom = G6.natKer 6 := by
@@ -65,7 +44,7 @@ private theorem s16c11_v1_natKer_map_of_mem_normalizer {u : MulAut ↥(G6.coreMo
     obtain ⟨a', ha'⟩ := s16c11_v1_coreA_mem_iff.mp
       ((Subgroup.mem_normalizer_iff''.mp hu (G6.coreAct 6 a)).mp hain)
     have h1 : (u⁻¹ * G6.coreAct 6 a * u) k = k := by
-      rw [← ha', s16c11_v1_coreAct_of_mem_natKer_BA hk (a' : Equiv.Perm (Fin 6))]
+      rw [← ha', s16c11_v1_coreAct_of_mem_natKer hk (a' : Equiv.Perm (Fin 6))]
     calc G6.coreAct 6 a (u k)
         = u ((u⁻¹ * G6.coreAct 6 a * u) k) := by
           simp only [MulAut.mul_apply, MulAut.inv_apply, MulEquiv.apply_symm_apply]
@@ -79,7 +58,7 @@ private theorem s16c11_v1_natKer_map_of_mem_normalizer {u : MulAut ↥(G6.coreMo
     obtain ⟨a', ha'⟩ := s16c11_v1_coreA_mem_iff.mp
       ((Subgroup.mem_normalizer_iff.mp hu (G6.coreAct 6 a)).mp hain)
     have h1 : (u * G6.coreAct 6 a * u⁻¹) k = k := by
-      rw [← ha', s16c11_v1_coreAct_of_mem_natKer_BA hk (a' : Equiv.Perm (Fin 6))]
+      rw [← ha', s16c11_v1_coreAct_of_mem_natKer hk (a' : Equiv.Perm (Fin 6))]
     calc G6.coreAct 6 a (u⁻¹ k)
         = u⁻¹ ((u * G6.coreAct 6 a * u⁻¹) k) := by
           simp only [MulAut.mul_apply, MulAut.inv_apply, MulEquiv.symm_apply_apply]
@@ -135,7 +114,7 @@ theorem s16c11_v1_coreAct_range_normalizer :
       rw [hv, ← s16c11_v1_toAdd_coreHeart_coreAct (n := 6) σ m, ← hγ (G6.coreAct 6 σ m),
         ← hγ m, ← hgm]
       exact s16c11_v1_toAdd_coreHeart_coreAct (n := 6) (σ' : Equiv.Perm (Fin 6)) (g m)
-    obtain ⟨π, hπ⟩ := normalizerIsSym_six γ hγnorm
+    obtain ⟨π, hπ⟩ := CFSG.RankThree.PartTwo.Sec19.SolEven.Six.normalizerIsSym γ hγnorm
     let g₁ : MulAut ↥(G6.coreMod 6) := (G6.coreAct 6 π)⁻¹ * g
     have hg₁mem : g₁ ∈ Subgroup.normalizer
         (s16c11_v1_coreA : Set (MulAut ↥(G6.coreMod 6))) :=

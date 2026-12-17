@@ -24,7 +24,7 @@ theorem normalizer_D_inter_le_Y {I D P Y : Subgroup H} {p d : ℕ}
     rw [CFSG.HardMathSupport.Malle.OvergroupTransport.pRank_subgroupOf d
       (le_sup_right : D ≤ I ⊔ D)]
     rw [CFSG.SectionRank.pRank_eq_pRank_top_subgroup]
-    exact CFSG.one_le_pRank_of_dvd_card hd hdvd
+    exact UniquenessCase.PartTwo.s15_Three_one_le_pRank_of_dvd hd hdvd
   intro x hx
   have hxT : x ∈ I ⊔ D := hx.2
   let y : ↥(I ⊔ D) := ⟨x, hxT⟩

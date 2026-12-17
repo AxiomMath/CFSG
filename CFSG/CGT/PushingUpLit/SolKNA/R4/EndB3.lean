@@ -3,6 +3,8 @@ module
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.Spine
 public import CFSG.ClassicalInvolution.Q3.Q3TLT3Fusion
 public import CFSG.ClassicalInvolution.Q3.TL3DichThmA
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -16,16 +18,11 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G] {r : ℕ} {R : Subgroup G} {S : Sylow 2 R} {t : G}
   {T : Sylow 2 G}
 
-omit [Finite G] in
-private theorem isSylow2In_mono' {P M H : Subgroup G} (h : IsSylow2In P H) (hPM : P ≤ M)
-    (hMH : M ≤ H) : IsSylow2In P M :=
-  ⟨hPM, h.2.1, fun V' hV'M hV'2 hle => h.2.2 V' (hV'M.trans hMH) hV'2 hle⟩
-
 theorem StdR.mem_genFittingFStar (h : StdR r R S t T)
     (hO : classicalInvolutionOddCore G = ⊥) : t ∈ genFittingFStar G := by
   have hd := h.datum
   set F : Subgroup G := genFittingFStar G with hF
-  have hFn : F.Normal := genFittingFStar_normal G
+  have hFn : F.Normal := Quasithin.G11.SzG11S.B5b.fstar_normal G
   set S₀ : Subgroup G := (S : Subgroup R).map R.subtype with hS₀
   by_contra htF
   have hSF : S₀ ⊓ F = ⊥ := by
@@ -140,7 +137,7 @@ theorem StdR.exists_conj_mem_sylow (h : StdR r R S t T) {B : Subgroup G}
       have := hsc _ hb x h1
       rwa [show x⁻¹ * (x * b * x⁻¹) * x = b by group] at this
   have hTsyl : IsSylow2In (T : Subgroup G) (Subgroup.normalizer (B : Set G)) :=
-    isSylow2In_mono' ⟨le_top, T.isPGroup, fun _ _ hV2 hle => le_antisymm (T.maximal_isPGroup.2 hV2 hle) hle⟩ hTN le_top
+    T8.isSylow2In_of_le_of_le ⟨le_top, T.isPGroup, fun _ _ hV2 hle => le_antisymm (T.maximal_isPGroup.2 hV2 hle) hle⟩ hTN le_top
   have hCN : C ≤ Subgroup.normalizer (B : Set G) := Subgroup.centralizer_le_normalizer _
   have hNC : Subgroup.normalizer (B : Set G) ≤ Subgroup.normalizer (C : Set G) := by
     intro n hn
@@ -164,13 +161,13 @@ theorem StdR.exists_conj_mem_sylow (h : StdR r R S t T) {B : Subgroup G}
         _ = n⁻¹ * ((n * c * n⁻¹) * (n * b * n⁻¹)) * n := by rw [this]
         _ = c * b := by group
   have hTC : IsSylow2In ((T : Subgroup G) ⊓ C) C :=
-    Sec6Gen.isSylow2In_inf_of_le_normalizer' hTsyl hCN hNC
+    Sec7.isSylow2In_inf_of_normal hTsyl hCN hNC
   have hTCt : IsSylow2In ((T : Subgroup G) ⊓ C) (C ⊓ Ct) :=
-    isSylow2In_mono' hTC (le_inf inf_le_right (inf_le_left.trans h.hTt)) inf_le_left
+    T8.isSylow2In_of_le_of_le hTC (le_inf inf_le_right (inf_le_left.trans h.hTt)) inf_le_left
   set t' : G := g * t * g⁻¹ with ht'
   have ht'2 : IsPGroup 2 ↥(Subgroup.zpowers t') := by
     refine IsPGroup.of_card (n := 1) ?_
-    rw [Nat.card_zpowers, ht', Q3.orderOf_conj_eq, h.datum.order, pow_one]
+    rw [Nat.card_zpowers, ht', Monster.GMS.orderOf_conj_aux, h.datum.order, pow_one]
   have ht'C : t' ∈ C := by
     rw [Subgroup.mem_centralizer_iff]
     intro b hb
@@ -193,7 +190,7 @@ theorem StdR.exists_conj_mem_sylow (h : StdR r R S t T) {B : Subgroup G}
     exact hgc
   obtain ⟨V, hV, hV'⟩ := IsSylow2In.exists_ge ht'2
     (Subgroup.zpowers_le.mpr (Subgroup.mem_inf.mpr ⟨ht'C, ht'Ct⟩))
-  obtain ⟨d, hd, hdV⟩ := Sec6Gen.exists_conjSub_eq_of_isSylow2In hV hTCt
+  obtain ⟨d, hd, hdV⟩ := Thompson.exists_conj_of_isSylow2In hV hTCt
   refine ⟨d * g, (C.mul_mem (Subgroup.mem_inf.mp hd).1 hgB), ?_, ?_⟩
   · have h1 : d * t' * d⁻¹ ∈ conjSub d V := conj_mem_conjSub (hV' (Subgroup.mem_zpowers t'))
     rw [hdV] at h1

@@ -9,13 +9,6 @@ namespace CFSG.AGLEmbedding
 
 open CFSG.Open
 
-theorem mem_normalizer_commutator_of_mem_normalizer {Y : Type*} [Group Y] {H : Subgroup Y}
-    {t : Y} (ht : t ∈ Subgroup.normalizer (H : Set Y)) :
-    t ∈ Subgroup.normalizer ((⁅H, H⁆ : Subgroup Y) : Set Y) := by
-  have h := Subgroup.mem_normalizer_iff_map_conj_eq.mp ht
-  refine Subgroup.mem_normalizer_iff_map_conj_eq.mpr ?_
-  rw [Subgroup.map_commutator, h]
-
 theorem eq_or_eq_of_map_subtype_layer {Y : Type*} [Group Y] (K : Subgroup Y) {A W : Subgroup K}
     {t : K}
     (hlay : ∀ Y₀ : Subgroup K, A ≤ Y₀ → Y₀ ≤ W → t ∈ Subgroup.normalizer (Y₀ : Set K) →

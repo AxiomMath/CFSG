@@ -12,6 +12,7 @@ public import CFSG.RankThree.PartTwo.Sec4.Item47Bridges
 public import CFSG.LieType.Simplicity.Classical
 import CFSG.GroupTheory.PCore.OpenTransport
 import CFSG.Models.PGLSimple
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
 
 public section
 
@@ -124,25 +125,18 @@ theorem exists_mulEquiv_SL_of_isList194_wide
   · rw [center_eq_bot_of_isSmall194 hX hperf, Subgroup.mem_bot] at hz
     exact (hz1 hz).elim
 
-theorem exists_scalar_of_mem_center {F : Type} [Field F]
-    {s : Matrix.SpecialLinearGroup (Fin 3) F}
-    (hs : s ∈ Subgroup.center (Matrix.SpecialLinearGroup (Fin 3) F)) :
-    ∃ r : F, r ^ 3 = 1 ∧ (s : Matrix (Fin 3) (Fin 3) F) = scalar (Fin 3) r := by
-  obtain ⟨r, hr3, hr⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hs
-  exact ⟨r, by simpa using hr3, hr.symm⟩
-
 theorem pow_three_eq_one_of_mem_center {F : Type} [Field F]
     {s : Matrix.SpecialLinearGroup (Fin 3) F}
     (hs : s ∈ Subgroup.center (Matrix.SpecialLinearGroup (Fin 3) F)) :
     s ^ 3 = 1 := by
-  obtain ⟨r, hr3, hr⟩ := exists_scalar_of_mem_center hs
+  obtain ⟨r, hr3, hr⟩ := LocalAnalysis.GLTheoremA.S267Z.Lin3.exists_scalar_of_mem_center hs
   apply Subtype.ext
   rw [Matrix.SpecialLinearGroup.coe_pow, hr, ← map_pow, hr3, map_one,
     Matrix.SpecialLinearGroup.coe_one]
 
 theorem eq_one_of_mem_center_two {s : Matrix.SpecialLinearGroup (Fin 3) (GaloisField 2 1)}
     (hs : s ∈ Subgroup.center (Matrix.SpecialLinearGroup (Fin 3) (GaloisField 2 1))) : s = 1 := by
-  obtain ⟨r, hr3, hr⟩ := exists_scalar_of_mem_center hs
+  obtain ⟨r, hr3, hr⟩ := LocalAnalysis.GLTheoremA.S267Z.Lin3.exists_scalar_of_mem_center hs
   have hr0 : r ≠ 0 := by
     rintro rfl
     norm_num at hr3
@@ -167,12 +161,9 @@ theorem phiL_apply (hLK : L ≤ K) (l : L) :
     phiL hLK l = ((⟨(l : G), hLK l.2⟩ : K) : K ⧸ CFSG.pCore 2 K) :=
   rfl
 
-theorem mem_pCore_iff (k : K) :
-    k ∈ CFSG.pCore 2 K ↔ (k : G) ∈ CFSG.Open.pCoreOf 2 K := (CFSG.mem_openPCoreOf_iff k).symm
-
 theorem phiL_eq_one_iff (hLK : L ≤ K) (l : L) :
     phiL hLK l = 1 ↔ (l : G) ∈ CFSG.Open.pCoreOf 2 K := by
-  rw [phiL_apply, QuotientGroup.eq_one_iff, mem_pCore_iff]
+  rw [phiL_apply, QuotientGroup.eq_one_iff, Quasithin.szN4_mem_pCore_iff]
 
 theorem phiL_surjective (hLK : L ≤ K) (hKL : K = L ⊔ CFSG.Open.pCoreOf 2 K) :
     Function.Surjective (phiL hLK) := by
@@ -186,7 +177,7 @@ theorem phiL_surjective (hLK : L ≤ K) (hKL : K = L ⊔ CFSG.Open.pCoreOf 2 K) 
   rw [Subgroup.coe_mul_of_left_le_normalizer_right _ _ hLN] at hk
   obtain ⟨l, hl, o, ho, hlo⟩ := hk
   refine ⟨⟨l, hl⟩, ?_⟩
-  rw [phiL_apply, QuotientGroup.eq, mem_pCore_iff]
+  rw [phiL_apply, QuotientGroup.eq, Quasithin.szN4_mem_pCore_iff]
   have : (((⟨l, hLK hl⟩ : K)⁻¹ * k : K) : G) = o := by
     rw [Subgroup.coe_mul, Subgroup.coe_inv, ← hlo]
     group
@@ -254,11 +245,11 @@ theorem phiL_conj_mem_starIm (hLK : L ≤ K) {H : Subgroup G} {g : G} (hgH : g �
     {l : L} (hl : phiL hLK l ∈ starIm K H) :
     phiL hLK ⟨g * l * g⁻¹, (Subgroup.mem_normalizer_iff.mp hgL l).mp l.2⟩ ∈ starIm K H := by
   obtain ⟨k, hkH, hk⟩ := hl
-  rw [QuotientGroup.mk'_apply, phiL_apply, QuotientGroup.eq, mem_pCore_iff] at hk
+  rw [QuotientGroup.mk'_apply, phiL_apply, QuotientGroup.eq, Quasithin.szN4_mem_pCore_iff] at hk
   have hgk : g * (k : G) * g⁻¹ ∈ K := (Subgroup.mem_normalizer_iff.mp hgK k).mp k.2
   refine ⟨⟨g * (k : G) * g⁻¹, hgk⟩, Subgroup.mem_subgroupOf.mpr
     (H.mul_mem (H.mul_mem hgH (Subgroup.mem_subgroupOf.mp hkH)) (H.inv_mem hgH)), ?_⟩
-  rw [QuotientGroup.mk'_apply, phiL_apply, QuotientGroup.eq, mem_pCore_iff]
+  rw [QuotientGroup.mk'_apply, phiL_apply, QuotientGroup.eq, Quasithin.szN4_mem_pCore_iff]
   have hgO : g ∈ Subgroup.normalizer (CFSG.Open.pCoreOf 2 K : Set G) :=
     CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 K hgK
   have h1 := (Subgroup.mem_normalizer_iff.mp hgO _).mp hk
@@ -352,7 +343,7 @@ theorem false_of_inner_pair {Q : Type} [Group Q] [Finite Q] {F : Type} [Field F]
     calc q * ζ⁻¹ = ζ⁻¹ * (ζ * q) * ζ⁻¹ := by group
       _ = ζ⁻¹ * (q * ζ) * ζ⁻¹ := by rw [this]
       _ = ζ⁻¹ * q := by group
-  obtain ⟨r, hr3, hr⟩ := exists_scalar_of_mem_center hζc
+  obtain ⟨r, hr3, hr⟩ := LocalAnalysis.GLTheoremA.S267Z.Lin3.exists_scalar_of_mem_center hζc
   have hr1 : r ≠ 1 := by
     rintro rfl
     apply hζ1
@@ -570,7 +561,7 @@ theorem card_slPi_eq {π : Bool} {p f : ℕ} {K : Type} [Field K] (hK : Sec4.PiF
   cases π
   · exfalso
     rw [Nat.card_congr (Sec4.slPiFalseEquiv p f K).toEquiv,
-      KFacts.card_unitarySU_three hK.unitary] at hcard
+      GH74.GLS.Stage2.Signalizer.Odd87.card_unitarySU_three hK.unitary] at hcard
     have hp3 : p ≠ 3 := by
       rintro rfl
       have h3 : 3 ∣ 3 ^ f := dvd_pow_self 3 (by omega)
@@ -713,7 +704,7 @@ theorem false_of_isSLThreePiTwo {K H : Subgroup G} (hD : Sec13Data G A c L)
     rw [MulEquiv.trans_apply, ← map_mul, ← map_mul, ← map_mul, ← map_mul]
     congr 2
     exact Subtype.ext (hzC t t.2)
-  obtain ⟨s₀, hs₀3, hs₀⟩ := exists_scalar_of_mem_center hzc
+  obtain ⟨s₀, hs₀3, hs₀⟩ := LocalAnalysis.GLTheoremA.S267Z.Lin3.exists_scalar_of_mem_center hzc
   have hζ : (((D.e ⟨z, hzL⟩ : Sec4.slPi true 3 (p ^ f) F) : GL (Fin 3) F) :
       Matrix (Fin 3) (Fin 3) F) = scalar (Fin 3) s₀ := by
     rw [← Sec4.toGL_slPiTrueEquiv (D.e ⟨z, hzL⟩)]

@@ -2,7 +2,11 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35S6A
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Stmt2
-public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35C56a2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Index
+public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S42GtGrp
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -43,7 +47,7 @@ theorem CVQ_relIndex_le_two (hS : Sit H M S) {β : Geo H M} (hβ : vtype β = fa
         _ = (q0 * v) * (q0⁻¹ * q) := by rw [← mul_assoc]
         _ = v * q0 * (q0⁻¹ * q) := by rw [hc]
         _ = v * (q0 * (q0⁻¹ * q)) := by rw [mul_assoc]
-  refine relIndex_le_two fun u hu v hv huC hvC => ?_
+  refine relIndex_le_two_of fun u hu v hv huC hvC => ?_
   have hu1 : ⁅u, q0⁆ ≠ 1 := fun h =>
     huC (hmem u hu (commutatorElement_eq_one_iff_mul_comm.mp h))
   have hv1 : ⁅v, q0⁆ ≠ 1 := fun h =>
@@ -91,14 +95,14 @@ theorem claimS6 (hS : Sit H M S) : S35.II.ClaimS6 H M := by
       omega
     obtain ⟨q0, hq0, hq0K⟩ := Set.not_subset.mp hnle
     exact false_of_CVQ_index hS hβ (CVQ_relIndex_le_two hS hβ hq0 fun q hq hqK =>
-      EmptyFaithful.Stellmacher.OrdinaryProofs.quot_mem_of_relIndex_two h2 hq0 hq hq0K hqK)
+      inv_mul_mem_of_relIndex_two h2 hq0 hq hq0K hqK)
 
 theorem claim6a (hS : Sit H M S) : Claim6a H M := by
   intro β l hβ hl h
   have hK := inter_le_Kb hS hl h
   have h4 := claimS6 hS β hβ
   have h2 := Std.relIndex_Qv hS hβ hl
-  have := Subgroup.relIndex_le_of_le_left (L := Qv β) hK (relIndex_ne_zero' _ _)
+  have := Subgroup.relIndex_le_of_le_left (L := Qv β) hK (Stroth.s1_relIndex_ne_zero _ _)
   omega
 
 end S35.S6

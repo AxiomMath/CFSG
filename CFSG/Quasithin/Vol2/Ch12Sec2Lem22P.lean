@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem22O
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Frattini
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -64,10 +67,6 @@ omit [Finite G] in
   map_mul' a b := Subtype.ext (by
     simp only [Subgroup.coe_mul]
     group)
-
-theorem not_dvd_card_GL {r : ℕ} (hr : r ≤ 5) : ¬ 27 ∣ Nat.card (GL (Fin r) (ZMod 2)) := by
-  rw [Matrix.card_GL_field r, ZMod.card]
-  interval_cases r <;> decide
 
 namespace Extra3
 
@@ -204,7 +203,7 @@ theorem card_W (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (e : Extra3 T L V H P U I
   have hΦRm : Φ ≤ Subgroup.normalizer (Rm : Set G) := by
     intro f hf
     have hfH : f ∈ H := hPH (hΦP hf)
-    refine Sec121Swap.mem_normalizer_of_conj_mem ?_
+    refine mem_normalizer_of_forall_conj_mem ?_
     rintro _ ⟨_, ⟨w, rfl⟩, rfl⟩
     have hfw : f * w * f⁻¹ ∈ W := hconjW f hfH w w.2
     refine ⟨commHom hWc hmW ⟨_, hfw⟩, ⟨⟨_, hfw⟩, rfl⟩, ?_⟩
@@ -458,7 +457,7 @@ theorem card_W (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (e : Extra3 T L V H P U I
   have hcommW : ∀ a b : ↥W, a * b = b * a := fun a b =>
     Subtype.ext (hWc a a.2 b b.2)
   have hpowW : ∀ a : ↥W, a ^ 2 = 1 := fun a => Subtype.ext (by simpa using hW2 a a.2)
-  obtain ⟨e₀⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2) hcommW hpowW hr
+  obtain ⟨e₀⟩ := nonempty_mulEquiv_of_elementary (p := 2) hcommW hpowW hr
   have hGL : Nat.card (MulAut ↥W) = Nat.card (GL (Fin r) (ZMod 2)) :=
     Nat.card_congr (CFSG.SectionRank.Ccomm.elemAutEquivGL e₀).toEquiv
   rw [hGL] at h27
@@ -471,7 +470,7 @@ theorem card_W (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (e : Extra3 T L V H P U I
   have hr6' : 6 ≤ r := by
     by_contra h5
     push Not at h5
-    exact not_dvd_card_GL (by omega) h27
+    exact G112A2.not_dvd_card_GL (by omega) h27
   rw [hr, show r = 6 by omega]
   norm_num
 

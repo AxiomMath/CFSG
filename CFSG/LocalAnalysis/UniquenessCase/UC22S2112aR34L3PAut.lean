@@ -94,10 +94,6 @@ private theorem exists_conj_commute {X : Type} [Group X] [Finite X] {P : Subgrou
     _ = g * ((g⁻¹ * z * g) * x) * g⁻¹ := by rw [mem_centralizer_iff.1 hx _ hz']
     _ = z * (g * x * g⁻¹) := by group
 
-private theorem isPGroup_zpowers {X : Type} [Group X] {u : X} {k : ℕ} (hu : u ^ 2 ^ k = 1) :
-    IsPGroup 2 (zpowers u) :=
-  IsPGroup.of_card_dvd_pow (n := k) (by rw [Nat.card_zpowers]; exact orderOf_dvd_of_pow_eq_one hu)
-
 private theorem exists_diag {X : Type} [Group X] [Finite X] {K : Type} [Field K]
     (h2 : (2 : K) ≠ 0) {H : Subgroup (GL (Fin 3) K)} (hR : rotGL K ∈ H) (hF : flipGL K ∈ H)
     (e : X ≃* StatedProj H) (S : Sylow 2 X) {x : X} (hx : x ∈ centralizer (S : Set X)) :
@@ -118,16 +114,16 @@ private theorem exists_diag {X : Type} [Group X] [Finite X] {K : Type} [Field K]
       rw [_root_.MonoidHom.coe_ofClass, MulAut.conj_apply, hvinv]
       exact eq_inv_of_mul_eq_one_left hvu, zpowers_inv]
   obtain ⟨g, hg⟩ := exists_conj_commute
-    (IsPGroup.to_sup_of_normal_right' (isPGroup_zpowers hv) (isPGroup_zpowers hu) hN) S hx
+    (IsPGroup.to_sup_of_normal_right' (ComponentClassification.HSFLit.Sec8.isPGroup_zpowers_of_pow hv) (ComponentClassification.HSFLit.Sec8.isPGroup_zpowers_of_pow hu) hN) S hx
   obtain ⟨y, hy⟩ := QuotientGroup.mk_surjective (e (g * x * g⁻¹))
   have hcomm : ∀ w : H, π w ∈ zpowers (π f) ⊔ zpowers (π r) →
       Commute (y : StatedProj H) (w : StatedProj H) := fun w hw => by
     have := (hg _ hw).map e
     rwa [← hy, show e (π w) = (w : StatedProj H) from e.apply_symm_apply _] at this
   have hyr := mul_comm_of_mk (by simp [r, coe_rotGL, trace_fin_three])
-    (hcomm r (mem_sup_right (mem_zpowers _)))
+    (hcomm r (Subgroup.mem_sup_right (mem_zpowers _)))
   have hyf := mul_comm_of_mk (by simp [f, coe_flipGL, trace_fin_three])
-    (hcomm f (mem_sup_left (mem_zpowers _)))
+    (hcomm f (Subgroup.mem_sup_left (mem_zpowers _)))
   exact ⟨g, y, _, _, hy.symm, eq_diagonal_of_commute h2 hyr hyf⟩
 
 private theorem sl2_map_injective {R S : Type} [CommRing R] [CommRing S] {φ : R →+* S}

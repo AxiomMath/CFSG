@@ -6,6 +6,7 @@ public import CFSG.Certificates.Kernel.Spor.MulHSound
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.WCheck
 public import Std.Data.HashMap.Lemmas
 import Init.Data.Nat.Fold
+import CFSG.Init.Data.Array.Basic
 
 public section
 
@@ -144,11 +145,6 @@ theorem skey_tabN {m : Nat} (hm : m ≤ n) (hw : w ≤ 32) (x : Nat) :
   rw [getElem!_pos _ i hs, Array.getElem_extract, ← getElem!_pos (tabN n w x) (0 + i)
     (by rw [size_tabN]; omega), Nat.zero_add, toNat_getElem!_tabN hw (by omega)]
 
-theorem getElem!_mapTabN {GS : List Nat} {j : Nat} (hj : j < GS.length) :
-    ((GS.map (tabN n w)).toArray)[j]! = tabN n w (GS.getD j 0) := by
-  rw [getElem!_pos _ j (by simpa using hj)]
-  simp [List.getElem?_eq_getElem hj]
-
 theorem hreplay_of (hn : n < 2 ^ 32) (hn24 : n < 16777216) (hnw : n + 1 < 2 ^ w) (hw : w ≤ 32)
     {m cnt cap : Nat} (hm : m ≤ n) {GS : List Nat} {E par lab : Nat → Nat}
     {pos : Nat → Nat → Nat}
@@ -230,10 +226,6 @@ theorem closedOKS_of {n m : Nat} {gens L : Array Table}
   simp only [Bool.and_eq_true, decide_eq_true_eq]
   exact ⟨hp, tblEqH_self n _⟩
 
-theorem ofFn_get {β : Type} [Inhabited β] {cnt i : Nat} (f : Nat → β) (hi : i < cnt) :
-    (Array.ofFn (n := cnt) fun j => f j.val)[i]! = f i := by
-  rw [getElem!_pos _ i (by simpa using hi), Array.getElem_ofFn]
-
 theorem enumOK_of (hn : n < 2 ^ 32) (hn24 : n < 16777216) (hnw : n + 1 < 2 ^ w) (hw : w ≤ 32)
     {m cnt cap size : Nat} (hm : m ≤ n) {GS : List Nat} {E par lab : Nat → Nat}
     {pos : Nat → Nat → Nat}
@@ -258,13 +250,13 @@ theorem enumOK_of (hn : n < 2 ^ 32) (hn24 : n < 16777216) (hnw : n + 1 < 2 ^ w) 
     · intro a ha b hb e
       have ha' : a < cnt := by simpa using ha
       have hb' : b < cnt := by simpa using hb
-      rw [ofFn_get (fun i => tabN n w (E i)) ha', ofFn_get (fun i => tabN n w (E i)) hb'] at e
+      rw [ofFnH_get (fun i => tabN n w (E i)) ha', ofFnH_get (fun i => tabN n w (E i)) hb'] at e
       exact H.kinj a ha' b hb' e
     · intro a ha j hj
       have ha' : a < cnt := by simpa using ha
       obtain ⟨h1, h2, -⟩ := H.close a ha' j hj
       refine ⟨pos a j, by simpa using h1, ?_⟩
-      rw [ofFn_get (fun i => tabN n w (E i)) ha', ofFn_get (fun i => tabN n w (E i)) h1]
+      rw [ofFnH_get (fun i => tabN n w (E i)) ha', ofFnH_get (fun i => tabN n w (E i)) h1]
       exact h2
 
 structure RecOK (n w m cap : Nat) (gens : Array Table) (GS RL : List Nat) (cnt EP PL POS : Nat)

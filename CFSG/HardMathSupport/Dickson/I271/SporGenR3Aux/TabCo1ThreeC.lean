@@ -5,9 +5,13 @@ public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabCo1Tree
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabCo1Multi
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabCo1Dag
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabCo1ThreeBound
-public import Certificates.Certificate17329
 public import CFSG.Sporadic.Co1Block.XFixBase
 public import CFSG.Sporadic.Schreier.Co1OuterImage
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import Certificates.Kernel.Co1B.C17329
+import Certificates.Kernel.SporSch.Co1.Full2135Base
+public import Certificates.Data.TabCo1ThreeC
+public meta import Certificates.Data.TabCo1ThreeC
 
 public section
 
@@ -68,7 +72,7 @@ section Fix
     exact mulVec_one' w
   inv_mem' := by
     intro a ha w hw
-    have := inv_mulVec_mulVec a w
+    have := CertificateChecks.KernelSporSch.Co1Full2135.inv_left a w
     rw [ha w hw] at this
     exact this
 
@@ -112,7 +116,7 @@ theorem conj_mem_fixSub {x c y : GL24}
   rw [mem_fixSub]
   intro w hw
   have h1 := mulVec_mem_xFix (GA.inv_mem h.2) hcx' hw
-  have h2 := inv_mulVec_mulVec c⁻¹ w
+  have h2 := CertificateChecks.KernelSporSch.Co1Full2135.inv_left c⁻¹ w
   rw [inv_inv] at h2
   rw [mulVec_mul', mulVec_mul', (mem_fixSub.1 hy) _ h1]
   exact h2
@@ -187,7 +191,7 @@ theorem pConstrained_of_index_two {G : Type} [Group G] [Finite G] (A : Subgroup 
   have heq : Subgroup.zpowers x = Subgroup.centralizer (Q : Set G) ⊓ A :=
     Subgroup.eq_of_le_of_card_ge hle hcard
   refine pConstrainedShape_of_normal_pgroup (fun y hy => hKC (hQK hy))
-    (normalSubgroupOf_of_conj_aux hQn) (IsPGroup.of_card (n := 5) (by rw [hQ]; norm_num)) ?_
+    (subgroupOf_normal_of_conj hQn) (IsPGroup.of_card (n := 5) (by rw [hQ]; norm_num)) ?_
   intro g hg
   obtain ⟨hg1, hg2⟩ := hg
   have hgZ : g ∈ Subgroup.centralizer (Q : Set G) ⊓ A := ⟨hg1, (Subgroup.mem_inf.1 hg2).2⟩
@@ -208,7 +212,7 @@ theorem mem_fixSub_of_fixesAll {Rg R : Native.Rows} {g y : GL24} (hg : MRep Rg g
 
 theorem threeC_shape {x : GL24} (hx : MRep (rootRows3C ()) x) :
     PConstrainedShape 3 (Subgroup.centralizer ({x} : Set GL24) ⊓ GA) := by
-  have h := (Certificates.certificate17329 : threeCCheck () = true)
+  have h := (CertificateChecks.KernelCo1B.Bound17329.c17329 : threeCCheck () = true)
   simp only [threeCCheck, Bool.and_eq_true, beq_iff_eq, bne_iff_ne, ne_eq, decide_eq_true_eq,
     and_assoc, List.all_eq_true, List.mem_range] at h
   obtain ⟨hD, hwx, hw1, hx1, hx3, hxq, hc1, hc2, hc3, hc4, hQok, hQsz, hf1, hf2, hf3, hf4, hFb,
@@ -296,7 +300,7 @@ section Final
 
 theorem tabCo1_threeC (x : ↥GA) (hx : MRep (rootRows3C ()) (x : GL24)) :
     PConstrainedShape 3 (Subgroup.centralizer ({x} : Set ↥GA)) := by
-  have : Finite ↥GA := finite_GA
+  have : Finite ↥GA := Foote.E27.Co1S0.finite_GA
   refine pConstrainedShape_of_map_injective GA.subtype GA.subtype_injective ?_
   rw [map_centralizer_subtype' GA x]
   exact threeC_shape hx

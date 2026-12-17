@@ -6,6 +6,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.LieOrderBridgeHolds
 import CFSG.HardMathSupport.Timmesfeld.DefChar.LieOuterTwisted
 import CFSG.RankThree.PartTwo.Sec4.Item47Bridges
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.SRTTits
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -98,7 +99,7 @@ theorem excRee_isLieQuot_five {G : ∀ (S : Type) [Group S], MulAut S → Prop} 
     rw [ctx.scp.2.1.2 a₀ haB]
     exact one_mem _
   have haK : a₀ ∉ Subgroup.centralizer (K : Set X) :=
-    not_mem_centralizer_of_inf_eq_bot ctx.disj ha₀ ha₀1
+    not_mem_centralizer_of_faithful ctx.disj ha₀ ha₀1
   obtain ⟨-, hty, -⟩ := compShape_lift (excReeType_isoInvariant K') ctx.prime ctx.comp.2.2 e
     (fun β hβ hβ1 => excRee_compShape hK' hβ hβ1) (ctx.norm haB) hap haK hJ
   obtain ⟨d', ⟨hd', -⟩, e'⟩ := excRee_isLieQuot_of_type hK' hty
@@ -117,7 +118,7 @@ theorem bal207PlusNoSmallFive (G : ∀ (S : Type) [Group S], MulAut S → Prop) 
     rw [ctx.scp.2.1.2 a haB]
     exact one_mem _
   have haK : a ∉ Subgroup.centralizer (K : Set X) :=
-    not_mem_centralizer_of_inf_eq_bot ctx.disj haA ha1
+    not_mem_centralizer_of_faithful ctx.disj haA ha1
   obtain ⟨dd, hv⟩ := d
   cases dd with
   | tits =>

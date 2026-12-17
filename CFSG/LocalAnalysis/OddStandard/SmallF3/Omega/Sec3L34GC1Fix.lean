@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3L34GC1Iso
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -44,10 +47,10 @@ theorem L34GOrb.c0_swap [Finite G] (hO : L34GOrb u x K 𝒪)
   have hJne : CFSG.conjugate J x ≠ J := fun h => hne (by rw [l34gImg_conjugate hxN, h])
   have hcomm := hO.commute hJx hJ hJne
   obtain ⟨j, hjN, hjJ, rfl⟩ := mem_l34gImg.1 hd
-  have hx2 : x * x = 1 := sec63P_mul_self hO.invol
+  have hx2 : x * x = 1 := mul_self_eq_one_of_orderOf_eq_two hO.invol
   have hxinv : x⁻¹ = x := inv_eq_of_mul_eq_one_right hx2
   have ha : x * j * x⁻¹ ∈ CFSG.conjugate J x := by
-    rw [sec63P_mem_conjugate_iff]
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     have h : x * (x * j * x⁻¹) * x⁻¹ = j := by
       rw [hxinv]
       calc x * (x * j * x) * x = (x * x) * j * (x * x) := by group

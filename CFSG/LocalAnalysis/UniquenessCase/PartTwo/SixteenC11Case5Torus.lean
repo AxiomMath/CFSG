@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec7Mod3A
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11Case5TorusSyl
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11Case5TorusNorm
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.CharP.CharAndCard
 
 public section
 
@@ -19,7 +22,7 @@ private theorem s16c11_case5_conj_congr_comp (m : MulAut (VM K)) :
   apply MonoidHom.ext
   intro x
   change (MulAut.conj m⁻¹) ((MulAut.congr m) x) = x
-  rw [CFSG.Quasithin.H13.S127.Mod.congr_eq, MulAut.conj_apply, inv_inv]
+  rw [congr_eq_conj, MulAut.conj_apply, inv_inv]
   group
 
 omit [Finite K] in
@@ -40,7 +43,7 @@ theorem s16c11_case5_torus {K : Type} [Field K] [Finite K] (hK : Nat.card K = 4)
       ∀ A ∈ E3.aSet 2 S, D ≤ Subgroup.normalizer (A : Set (MulAut (VM K))) := by
   classical
   have : Finite (MulAut (VM K)) := inferInstance
-  have : CharP K 2 := s16c11_case5_charP hK
+  have : CharP K 2 := ComponentInitial.FieldFourCover.charP_two_of_card hK
   have hSN' : S ≤ s16c11_case5_N1 (K := K) := by
     unfold s16c11_case5_N1 s16c11_case5_Omega
     exact hSN
@@ -90,7 +93,7 @@ theorem s16c11_case5_torus {K : Type} [Field K] [Finite K] (hK : Nat.card K = 4)
     have hA'S0 : A.map (MulAut.congr m).toMonoidHom ≤ s16c11_case5_S0 (K := K) := by
       rintro y ⟨a, ha, rfl⟩
       change (MulAut.congr m) a ∈ s16c11_case5_S0 (K := K)
-      rw [CFSG.Quasithin.H13.S127.Mod.congr_eq]
+      rw [congr_eq_conj]
       exact hmS a (hA.1 ha)
     have hAmem : A.map (MulAut.congr m).toMonoidHom ∈
         E3.aSet 2 (s16c11_case5_S0 (K := K)) :=

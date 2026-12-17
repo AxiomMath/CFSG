@@ -40,7 +40,7 @@ theorem lift_data {G : Type} [Group G] [Finite G] {n : ℕ} {b : G} {L : Subgrou
       rw [hBB] at hx ⊢
       exact mem_Bt_of_isPGroup_cen h x hx hpx
   · rw [hBB]
-    obtain ⟨m, hm, hmnor⟩ := IsConcreteLE.not_le_iff_exists.mp h.facts.not_nor
+    obtain ⟨m, hm, hmnor⟩ := not_le_iff_exists_mem_notMem.mp h.facts.not_nor
     refine ⟨m, hm, fun hconj => hmnor ?_⟩
     rw [Subgroup.mem_normalizer_iff_map_conj_eq]
     have hle : (Subgroup.zpowers b).map (MulAut.conj m) ≤ Subgroup.zpowers b := by

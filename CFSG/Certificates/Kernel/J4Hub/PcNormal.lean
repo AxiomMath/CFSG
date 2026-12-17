@@ -75,7 +75,7 @@ theorem pcSub_normal (hc : constsOK p w S d T L H CM RM ONE LV HV = true) (hnb :
     Nat.card (pcSub p d w S RB PR 0 n) = q ^ n ∧
       ∀ g ∈ pcSub p d w S RB PR 0 n, ∃ e : Nat → Nat, (∀ k, e k < q) ∧
         ((g : GL (Fin d) (ZMod p)) : Matrix (Fin d) (Fin d) (ZMod p)) = nfProd p d w S RB PR e 0 n := by
-  have hp : 2 ≤ p := Nat.le_of_ble_eq_true (andT' hc).1
+  have hp : 2 ≤ p := Nat.le_of_ble_eq_true (Mat3.andB_true3 hc).1
   have := finite_GL (d := d) hp
   have hn := blocks_n_lt hbl.1
   have hdone := runPc_spec hn hpc

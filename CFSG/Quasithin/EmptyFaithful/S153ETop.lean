@@ -30,7 +30,7 @@ theorem false_of_nonabelian (h113 : StageLemma14113) (h09 : Input15309Two) (hG64
     [Finite G] {T Mc M V₁ V₂ : Subgroup G} {t : G} (cx : Ctx15350 T Mc M V₁ V₂ t)
     (hn : NonabelianVH153 T M Mc) : False := by
   have h51 := lemma_15_3_51 cx hn
-  have h52 := lemma_15_3_52 h113 h09 (input15352_of_lemmaG64 hG64) cx h51
+  have h52 := lemma_15_3_52 h113 h09 (CFSG.Quasithin.S153EB6.input15352_main hG64) cx h51
   obtain ⟨N₁, N₂, h53one⟩ := lemma_15_3_53_one h113 cx h51 h52
   have h53two := lemma_15_3_53_two cx h51 h52
   have c53 : Chain15353 cx N₁ N₂ := ⟨hn, h51, h52, h53one, h53two⟩
@@ -46,9 +46,9 @@ theorem false_of_nonabelian (h113 : StageLemma14113) (h09 : Input15309Two) (hG64
   have c57 : Chain15357 cx N₁ N₂ g s y t₁ :=
     { c56 with h57 := lemma_15_3_57 cx c56 }
   have c58 : Chain15358 cx N₁ N₂ g s y t₁ :=
-    { c57 with h58 := lemma_15_3_58 h09 (input15358Two_of_lemmaG64 hG64) i58G93 cx c57 }
+    { c57 with h58 := lemma_15_3_58 h09 (CFSG.Quasithin.S153EB6.input15358Two_main hG64) i58G93 cx c57 }
   have hD : S153E61.Data61 cx :=
-    S153E61.data61_of_core58 h09 (input15358Two_of_lemmaG64 hG64) i58G93 cx c57
+    S153E61.data61_of_core58 h09 (CFSG.Quasithin.S153EB6.input15358Two_main hG64) i58G93 cx c57
   have c59 : Chain15359 cx N₁ N₂ g s y t₁ :=
     { c58 with h59 := { one := S153E59.eq_pCoreOf_Mc cx h113 c58,
                         two := S153E59.isSylowTwoOf_TK cx h113 c58,

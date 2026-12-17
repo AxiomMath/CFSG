@@ -12,18 +12,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
-private theorem s16e_normal_subgroupOf_of_conj {W : Type} [CommGroup W]
-    {A L : Subgroup (MulAut W)} (h : ∀ g ∈ A, L.map (MulAut.conj g).toMonoidHom = L) :
-    (L.subgroupOf A).Normal := by
-  constructor
-  intro n hn g
-  rw [Subgroup.mem_subgroupOf] at hn ⊢
-  have hg := h g g.2
-  have hmem : (MulAut.conj (g : MulAut W)).toMonoidHom (n : MulAut W) ∈
-      L.map (MulAut.conj (g : MulAut W)).toMonoidHom := Subgroup.mem_map_of_mem _ hn
-  rw [hg] at hmem
-  simpa [MulAut.conj_apply] using hmem
-
 variable {G : Type} [Group G] [Finite G]
 
 theorem s16e_s1_case4_of_elem (D : Data G) (hx : DataExt D) (h4 : 3 < CFSG.Open.evenRank G)
@@ -47,8 +35,8 @@ theorem s16e_s1_case4_of_elem (D : Data G) (hx : DataExt D) (h4 : 3 < CFSG.Open.
   have hsym : SymSumOfConj (Mbar D.M V₀ V hV) ⊤ r (dParam p) := by
     refine s16e_symSum_of_conc4136W hp hr hE hwT hrkV hW ?_
     rintro rfl rfl hinv
-    have hT := s15_Infra_vtil_sq_eq_one V₀ V hV
-    rw [s16c1610_dParam_three] at hrkV
+    have hT := s15_LP_vtil_sq_eq_one V₀ V hV
+    rw [s16n9b_dParam_three] at hrkV
     have hcard : Nat.card (Vtil V₀ V hV) = 2 ^ 6 := by
       rw [s16e_card_eq_two_pow_rk_top hT, hrkV]
     have hsig := s16e_sig_eq_three_of_rk_le_eight D hx h4 h61 h127 hset.hyp16 hV
@@ -65,7 +53,7 @@ theorem s16e_s1_case4_of_elem (D : Data G) (hx : DataExt D) (h4 : 3 < CFSG.Open.
       omega
     have htr : IrrSpanTrans (Mbar D.M V₀ V hV) (lBar V₀ V hV L) :=
       twelve_seventeen D hx h61 h127 h1214 hset.hyp16.hyp125 (lBar V₀ V hV L) hX1 hLA
-        (s16e_normal_subgroupOf_of_conj hLn) (Or.inl (by rw [hLcard]; exact ⟨4, by norm_num⟩))
+        (s16e_core_normal_subgroupOf hLn) (Or.inl (by rw [hLcard]; exact ⟨4, by norm_num⟩))
     have hO3 : ∀ N : Subgroup ↥(Mbar D.M V₀ V hV), N.Normal → N.index ≠ 3 := by
       intro N hN
       have := hN

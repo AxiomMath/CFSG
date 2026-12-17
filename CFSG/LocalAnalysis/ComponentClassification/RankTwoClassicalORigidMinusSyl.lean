@@ -198,9 +198,9 @@ theorem exists_isPGroup_statedOmega_quadMinus_two :
       (statedQuadMinus_single_inl 0) z.toAdd (polar_mx₄_maniso hirr z.toAdd)
     have hAe : A = eichHom₄ hirr z := by
       apply Units.ext
-      apply Matrix.toLin'.injective
+      apply Matrix.mulVecLin_injective
       refine LinearMap.ext fun v => ?_
-      rw [Matrix.toLin'_apply, Matrix.toLin'_apply, hAv]
+      rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, hAv]
       exact (eichMat₄_mulVec hirr z.toAdd v).symm
     rw [← hAe]
     exact hA

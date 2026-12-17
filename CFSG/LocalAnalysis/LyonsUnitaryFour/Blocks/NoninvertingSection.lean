@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.TwoRankLowerBound.BlockSectionOrthogonality
 public import CFSG.LocalAnalysis.LyonsUnitaryFour.Blocks.ProductCharacterFormula
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -9,10 +10,6 @@ namespace CFSG.LyonsUnitaryFour
 
 open CFSG.TwoRankLowerBound.Helpers
 open scoped BigOperators Classical
-
-theorem inverts_zpow {G : Type*} [Group G] {t y : G} (h : t * y * t⁻¹ = y⁻¹) (m : ℤ) :
-    t * y ^ m * t⁻¹ = (y ^ m)⁻¹ := by
-  rw [← conj_zpow, h, inv_zpow]
 
 theorem primary_part_product_not_conj {G : Type*} [Group G] {a b u : G} (ha : a * a = 1)
     (hb : b * b = 1) (hnoinv : ∀ t : G, IsConj a t → t * u * t⁻¹ ≠ u⁻¹) {a' b' : G}

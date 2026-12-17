@@ -51,12 +51,12 @@ theorem exists_twist {p : ℕ} (hp : p.Prime) (hodd : Odd p) {K : Type*} [Field 
     ring
   have hmat : LinearMap.toMatrix b b D = Matrix.diagonal d := by
     ext i j
-    rw [LinearMap.toMatrix_apply, hD, map_smul, Basis.repr_self, Finsupp.smul_apply,
+    rw [LinearMap.toMatrix_apply, hD, map_smul, Basis.repr_self, _root_.smul_apply,
       Finsupp.single_apply, Matrix.diagonal_apply]
     by_cases h : j = i
     · subst h
       simp
-    · simp [h, Ne.symm h]
+    · simp [Ne.symm h]
   have hdet : LinearMap.det D = 1 := by
     rw [← LinearMap.det_toMatrix b, hmat, Matrix.det_diagonal, Fintype.prod_prod_type]
     simp only [hd, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
@@ -82,7 +82,7 @@ theorem exists_twist {p : ℕ} (hp : p.Prime) (hodd : Odd p) {K : Type*} [Field 
   · have h1 := congrArg (LinearMap.toMatrixAlgEquiv' (R := K) (n := Fin p)) hDT
     rw [map_mul, map_smul, map_mul] at h1
     have h2 : LinearMap.toMatrixAlgEquiv' (R := K) (n := Fin p) (Matrix.toLin' M) = M :=
-      LinearMap.toMatrix'_toLin' M
+      Matrix.toMatrix'_mulVecLin M
     rw [h2] at h1
     exact h1
 

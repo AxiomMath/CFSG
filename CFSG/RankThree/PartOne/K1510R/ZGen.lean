@@ -54,7 +54,7 @@ theorem kf159ZFiveGen_of_inputs (h155 : Node155) (hrank : CenterRankFive)
   have hXC : X ≤ Subgroup.centralizer ({x} : Set G) := (mem_thetaComponentsAt_iff.1 hXx).1
   have hXtop : X ≠ ⊤ := by
     intro htop
-    exact EmbeddingFixedResidual.centralizer_ne_top_of_simple hnonab hx1
+    exact HardMathSupport.Solomon.LocalBalance.centralizer_ne_top_of_simple hnonab hx1
       (eq_top_iff.2 (htop ▸ hXC))
   have hKX : CFSG.IsKGroup ↥X := hKP X hXtop
   have hQq : CFSG.IsQuasisimple (↥X ⧸ aschbacherSolvableCore p ↥X) :=

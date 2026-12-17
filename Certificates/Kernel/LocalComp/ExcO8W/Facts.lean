@@ -12,8 +12,9 @@ public import CFSG.Certificates.Kernel.Child3Reps
 public import CFSG.Certificates.Kernel.SporSch.Child3Base
 import CFSG.Sporadic.Schreier.PairChain
 import CFSG.Certificates.Kernel.Common.Harness
-public import CFSG.Certificates.Kernel.BfsPinSound
 public import CFSG.LocalAnalysis.ComponentClassification.J2CoverAutCheckBase
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -61,7 +62,7 @@ theorem kZI : invEqK 240 8 (mask 8) (240 * 8) E8.NEG E8.NEG = true := by quickRf
 
 theorem imgZ : imageList zC = (unpack 240 8 E8.NEG).toList :=
   CertificateChecks.KernelLQT.He4148.imageList_of_rep
-    (CertificateChecks.KernelLQT.He4148.unpack_size' _ _ _)
+    (SporSch.RuOrbKS.unpack_sizeR _ _ _)
     (CertificateChecks.KernelLQT.He4148.unpack_facts CertificateChecks.KernelLC.E8.neg_eq kZI
       kZI).2.1
 
@@ -437,66 +438,66 @@ theorem repsT : repsOK 240 (listTables tGens) (listTables (tGens.map (·⁻¹)))
     repSizes 240 (listTables tGens) (listTables (tGens.map (·⁻¹))) (tReps.map toTable) 600 =
       RT.CS :=
   repsOK_of_img tGens_len (fun j hj => imgT j (lt_of_lt_of_eq hj tGens_len.symm))
-    (fun j hj => allN_spec kPT j hj) (fun j hj => and_of_bAnd (allN_spec kCT j hj))
+    (fun j hj => allN_spec kPT j hj) (fun j hj => SporSch.CodesImg.bAnd_true (allN_spec kCT j hj))
     (tReps_len.trans (by decide)) (fun i hi => imgRT i (lt_of_lt_of_eq hi (by decide))) kOffT
     kPosT cntT (repK_of_repKB sz
-      (fun l hl => ⟨imgT l (lt_of_lt_of_eq hl tGens_len.symm), getD_mem_closure tGens l⟩)
+      (fun l hl => ⟨imgT l (lt_of_lt_of_eq hl tGens_len.symm), CFSG.getD_mem_closure tGens l⟩)
       (fun j hj => allN_spec kPT j hj)
       (fun i hi => ⟨imgRT i (lt_of_lt_of_eq hi (by decide)),
         tReps_eq ▸ getD_map_evalCodes_mem tGens tRepWords i⟩)
-      (fun j hj => allN_spec kRT j hj) (fun j hj => and_of_bAnd (allN_spec kCT j hj)) kOffT
+      (fun j hj => allN_spec kRT j hj) (fun j hj => SporSch.CodesImg.bAnd_true (allN_spec kCT j hj)) kOffT
       faithT)
 
 theorem reps24 : repsOK 240 (listTables s24Gens) (listTables (s24Gens.map (·⁻¹)))
       (cosetOrderTables s24Q 1 2) (r24Reps.map toTable) 600 = true :=
   (repsOK_of_img s24Gens_len (fun j hj => img24 j (lt_of_lt_of_eq hj s24Gens_len.symm))
-    (fun j hj => allN_spec kP24 j hj) (fun j hj => and_of_bAnd (allN_spec kC24 j hj))
+    (fun j hj => allN_spec kP24 j hj) (fun j hj => SporSch.CodesImg.bAnd_true (allN_spec kC24 j hj))
     (r24Reps_len.trans (by decide)) (fun i hi => imgR24 i (lt_of_lt_of_eq hi (by decide))) kOff24
     kPos24 cnt24 (repK_of_repKB sz
-      (fun l hl => ⟨img24 l (lt_of_lt_of_eq hl s24Gens_len.symm), getD_mem_closure s24Gens l⟩)
+      (fun l hl => ⟨img24 l (lt_of_lt_of_eq hl s24Gens_len.symm), CFSG.getD_mem_closure s24Gens l⟩)
       (fun j hj => allN_spec kP24 j hj)
       (fun i hi => ⟨imgR24 i (lt_of_lt_of_eq hi (by decide)),
         getD_map_evalCodes_mem s24Gens r24Words i⟩)
-      (fun j hj => allN_spec kR24 j hj) (fun j hj => and_of_bAnd (allN_spec kC24 j hj)) kOff24
+      (fun j hj => allN_spec kR24 j hj) (fun j hj => SporSch.CodesImg.bAnd_true (allN_spec kC24 j hj)) kOff24
       faith24)).1
 
 theorem reps60 : repsOK 240 (listTables s60Gens) (listTables (s60Gens.map (·⁻¹)))
       (cosetOrderTables s60Q 1 2) (r60Reps.map toTable) 600 = true :=
   (repsOK_of_img s60Gens_len (fun j hj => img60 j (lt_of_lt_of_eq hj s60Gens_len.symm))
-    (fun j hj => allN_spec kP60 j hj) (fun j hj => and_of_bAnd (allN_spec kC60 j hj))
+    (fun j hj => allN_spec kP60 j hj) (fun j hj => SporSch.CodesImg.bAnd_true (allN_spec kC60 j hj))
     (r60Reps_len.trans (by decide)) (fun i hi => imgR60 i (lt_of_lt_of_eq hi (by decide))) kOff60
     kPos60 cnt60 (repK_of_repKB sz
-      (fun l hl => ⟨img60 l (lt_of_lt_of_eq hl s60Gens_len.symm), getD_mem_closure s60Gens l⟩)
+      (fun l hl => ⟨img60 l (lt_of_lt_of_eq hl s60Gens_len.symm), CFSG.getD_mem_closure s60Gens l⟩)
       (fun j hj => allN_spec kP60 j hj)
       (fun i hi => ⟨imgR60 i (lt_of_lt_of_eq hi (by decide)),
         getD_map_evalCodes_mem s60Gens r60Words i⟩)
-      (fun j hj => allN_spec kR60 j hj) (fun j hj => and_of_bAnd (allN_spec kC60 j hj)) kOff60
+      (fun j hj => allN_spec kR60 j hj) (fun j hj => SporSch.CodesImg.bAnd_true (allN_spec kC60 j hj)) kOff60
       faith60)).1
 
 theorem reps4 : repsOK 240 (listTables s4Gens) (listTables (s4Gens.map (·⁻¹)))
       (cosetOrderTables s4Q 1 2) (r4Reps.map toTable) 600 = true :=
   (repsOK_of_img s4Gens_len (fun j hj => img4 j (lt_of_lt_of_eq hj s4Gens_len.symm))
-    (fun j hj => allN_spec kP4 j hj) (fun j hj => and_of_bAnd (allN_spec kC4 j hj))
+    (fun j hj => allN_spec kP4 j hj) (fun j hj => SporSch.CodesImg.bAnd_true (allN_spec kC4 j hj))
     (r4Reps_len.trans (by decide)) (fun i hi => imgR4 i (lt_of_lt_of_eq hi (by decide))) kOff4
     kPos4 cnt4 (repK_of_repKB sz
-      (fun l hl => ⟨img4 l (lt_of_lt_of_eq hl s4Gens_len.symm), getD_mem_closure s4Gens l⟩)
+      (fun l hl => ⟨img4 l (lt_of_lt_of_eq hl s4Gens_len.symm), CFSG.getD_mem_closure s4Gens l⟩)
       (fun j hj => allN_spec kP4 j hj)
       (fun i hi => ⟨imgR4 i (lt_of_lt_of_eq hi (by decide)),
         getD_map_evalCodes_mem s4Gens r4Words i⟩)
-      (fun j hj => allN_spec kR4 j hj) (fun j hj => and_of_bAnd (allN_spec kC4 j hj)) kOff4
+      (fun j hj => allN_spec kR4 j hj) (fun j hj => SporSch.CodesImg.bAnd_true (allN_spec kC4 j hj)) kOff4
       faith4)).1
 
 theorem reps8 : repsOK 240 (listTables s8Gens) (listTables (s8Gens.map (·⁻¹)))
       (cosetOrderTables s8Q 1 2) (r8Reps.map toTable) 600 = true :=
   (repsOK_of_img s8Gens_len (fun j hj => img8 j (lt_of_lt_of_eq hj s8Gens_len.symm))
-    (fun j hj => allN_spec kP8 j hj) (fun j hj => and_of_bAnd (allN_spec kC8 j hj))
+    (fun j hj => allN_spec kP8 j hj) (fun j hj => SporSch.CodesImg.bAnd_true (allN_spec kC8 j hj))
     (r8Reps_len.trans (by decide)) (fun i hi => imgR8 i (lt_of_lt_of_eq hi (by decide))) kOff8
     kPos8 cnt8 (repK_of_repKB sz
-      (fun l hl => ⟨img8 l (lt_of_lt_of_eq hl s8Gens_len.symm), getD_mem_closure s8Gens l⟩)
+      (fun l hl => ⟨img8 l (lt_of_lt_of_eq hl s8Gens_len.symm), CFSG.getD_mem_closure s8Gens l⟩)
       (fun j hj => allN_spec kP8 j hj)
       (fun i hi => ⟨imgR8 i (lt_of_lt_of_eq hi (by decide)),
         getD_map_evalCodes_mem s8Gens r8Words i⟩)
-      (fun j hj => allN_spec kR8 j hj) (fun j hj => and_of_bAnd (allN_spec kC8 j hj)) kOff8
+      (fun j hj => allN_spec kR8 j hj) (fun j hj => SporSch.CodesImg.bAnd_true (allN_spec kC8 j hj)) kOff8
       faith8)).1
 
 theorem cover_check : censusCoverCheck = true := by
@@ -569,9 +570,9 @@ theorem fusion_check : censusFusionCheck = true := by
       Nat.eq_of_beq_eq_true kF4, Nat.eq_of_beq_eq_true kF8]
     rfl
   have hxs : xs.all (fun x => ordTest 240 2 (toTable x) && !schreierPermEq x zC) = true := by
-    simp only [xs, List.all_cons, List.all_nil, ordTest_of_ordIs sz imgX24 c24 (by norm_num) o24,
-      ordTest_of_ordIs sz imgX60 c60 (by norm_num) o60,
-      ordTest_of_ordIs sz imgX4 c4 (by norm_num) o4, ordTest_of_ordIs sz imgX8 c8 (by norm_num) o8,
+    simp only [xs, List.all_cons, List.all_nil, SporSch.MOC.ordTest_of_ordIs' sz imgX24 c24 (by norm_num) o24,
+      SporSch.MOC.ordTest_of_ordIs' sz imgX60 c60 (by norm_num) o60,
+      SporSch.MOC.ordTest_of_ordIs' sz imgX4 c4 (by norm_num) o4, SporSch.MOC.ordTest_of_ordIs' sz imgX8 c8 (by norm_num) o8,
       schreierPermEq_of_neCK imgX24 imgZ kNe24, schreierPermEq_of_neCK imgX60 imgZ kNe60,
       schreierPermEq_of_neCK imgX4 imgZ kNe4, schreierPermEq_of_neCK imgX8 imgZ kNe8]
     rfl
@@ -581,7 +582,7 @@ theorem fusion_check : censusFusionCheck = true := by
         let g := tab (evalCodes refls p.2.2)
         okW p.2.2 && decide (p.2.1 ≤ xs.length) &&
           schreierPermEq (g * p.1 * g⁻¹) (xs.getD (p.2.1 - 1) 1)) = true := by
-    refine all_zip_of fun i hl hm => ?_
+    refine CFSG.all_zip_of fun i hl hm => ?_
     have hi : i < tRepWords.length := lt_of_lt_of_eq hl tReps_len
     have hr := imgRT i hi
     rw [List.getD_eq_getElem _ _ hl] at hr
@@ -600,14 +601,14 @@ theorem fusion_check : censusFusionCheck = true := by
         · rfl
         · exact absurd (Nat.eq_of_beq_eq_true e) hk
       rw [hb] at hf
-      obtain ⟨h0, hf⟩ := and_of_bAnd hf
-      obtain ⟨hk4, hf⟩ := and_of_bAnd hf
-      obtain ⟨h1, hf⟩ := and_of_bAnd hf
-      obtain ⟨h2, h3⟩ := and_of_bAnd hf
+      obtain ⟨h0, hf⟩ := SporSch.CodesImg.bAnd_true hf
+      obtain ⟨hk4, hf⟩ := SporSch.CodesImg.bAnd_true hf
+      obtain ⟨h1, hf⟩ := SporSch.CodesImg.bAnd_true hf
+      obtain ⟨h2, h3⟩ := SporSch.CodesImg.bAnd_true hf
       rw [ite_eq_right hk, tab_eq]
       have h1' : lettersK refls.length wd = true := by rw [refls_len]; exact h1
       have hw := evalCodes_img sz imgR pR one240 h1'
-      have himg := mulK_rep sz (mulK_rep sz hw hr) (invK_rep hw h2)
+      have himg := SporSch.MOC.mulK_rep' sz (SporSch.MOC.mulK_rep' sz hw hr) (SporSch.MOC.invK_rep' hw h2)
       rw [Nat.eq_of_beq_eq_true h3] at himg
       have hk' : k ≤ 4 := Nat.le_of_ble_eq_true hk4
       have hxl : k - 1 < xs.length := by
@@ -620,12 +621,12 @@ theorem fusion_check : censusFusionCheck = true := by
       (tReps.map toTable) 600)).all (fun p =>
       (xsFix.zip xsMin).all fun q => fixNum p.1 != q.1 || decide (q.2 ≤ p.2)) = true := by
     rw [repsT.2]
-    refine all_zip_of fun i hl hm => ?_
+    refine CFSG.all_zip_of fun i hl hm => ?_
     have hi : i < tRepWords.length := lt_of_lt_of_eq hl tReps_len
     have hr := imgRT i hi
     rw [List.getD_eq_getElem _ _ hl] at hr
     have hs := allN_spec kSize i hi
-    rw [lget_eq RT.CS i, List.getD_eq_getElem _ _ hm] at hs
+    rw [KC.E3.lget_eq3 RT.CS i, List.getD_eq_getElem _ _ hm] at hs
     dsimp only
     rw [fix_eq hr]
     exact minK_spec hs

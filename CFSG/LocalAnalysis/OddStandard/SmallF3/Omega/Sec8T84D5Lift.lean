@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec79BA
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84D5LiftA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -23,7 +24,7 @@ theorem sec8t84d5_lift {N E P : Subgroup G} {t : G} (hEN : E ≤ N) (hE2 : IsPGr
   set M : Subgroup G := E ⊔ Q with hMdef
   have hQN : Q ≤ N := (oddCoreIn_normal N).1
   have hQnormN : (Q.subgroupOf N).Normal := (oddCoreIn_normal N).2
-  have hQodd : Odd (Nat.card Q) := odd_card_oddCoreIn N
+  have hQodd : Odd (Nat.card Q) := s888GT3_odd_card_oddCoreIn N
   have hEleM : E ≤ M := le_sup_left
   have hQleM : Q ≤ M := le_sup_right
   have hMleN : M ≤ N := sup_le hEN hQN
@@ -126,7 +127,7 @@ theorem sec8t84d5_lift {N E P : Subgroup G} {t : G} (hEN : E ≤ N) (hE2 : IsPGr
     exact Subgroup.mem_inf.mpr
       ⟨Subgroup.mem_inf.mpr
         ⟨(Subgroup.mem_normalizer_iff.mp hsV x).mp hx.1.1,
-         sec8t84d5_conj_mem_normalizer hsE hx.1.2⟩,
+         normalizer_normalizer_fwd hsE hx.1.2⟩,
        (Subgroup.mem_normalizer_iff.mp hsPQ x).mp hx.2⟩
   have htK : t ∈ Subgroup.normalizer (K : Set G) := by
     apply Subgroup.mem_normalizer_iff_map_conj_eq.mpr

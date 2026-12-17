@@ -1,7 +1,8 @@
 module
 
 public import CFSG.Monster.B.Co2.Data
-public import CFSG.Monster.B.Co2.ChainCert
+public import CFSG.Certificates.NativeSchreierCard
+public import Certificates.Kernel.MonsterB.Chain3025Glue
 
 public noncomputable section
 
@@ -35,7 +36,7 @@ structure ChainFacts : Prop where
     schreierOK 2300 chainLevels chainBase i (chainSteps i) chainLevels[i]! 8 = true
 
 theorem chainFacts : ChainFacts := by
-  have h := co2ChainCertOK_eq_true
+  have h := CertificateChecks.Chain3025.co2ChainCertOK_true
   simp only [co2ChainCertOK, chainCheck, Bool.and_eq_true, beq_iff_eq, deg] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, -⟩, h7⟩, h8⟩, h9⟩, h10⟩, h11⟩, h12⟩, h13⟩,
     h14⟩, -⟩ := h
@@ -84,6 +85,7 @@ theorem chainQ_base_val (i : Fin chainQ.baseCount) :
   revert i
   decide +kernel
 
+set_option maxRecDepth 100000 in
 theorem fixes_iff (j : ℕ) (hj : j < 20) {i : ℕ} (hi : i ≤ 10) :
     ((chainQ.base.toList.take i).all fun b => decide (strongPerm j b = b)) =
       fixesFirst chainBase chainStrong[j]! i := by
@@ -319,19 +321,6 @@ theorem transversal_eq_none {i : ℕ} (hi : i < 10) {z : Fin 2300}
   rw [he, levPts_val hi hk, (levelFacts hi).pos_pts k hk]
   exact hk
 
-theorem schreierSiftSucceeds_cons_some {n : ℕ} (b : Fin n) (q : SchreierOrbitState n)
-    (levels : List (Fin n × SchreierOrbitState n)) (h t : Equiv.Perm (Fin n))
-    (ht : q.transversal? (h b) = some t) :
-    schreierSiftSucceeds ((b, q) :: levels) h = schreierSiftSucceeds levels (t⁻¹ * h) := by
-  unfold schreierSiftSucceeds
-  rw [schreierSiftResidual_available b q levels h t ht]
-
-theorem schreierSiftSucceeds_cons_none {n : ℕ} (b : Fin n) (q : SchreierOrbitState n)
-    (levels : List (Fin n × SchreierOrbitState n)) (h : Equiv.Perm (Fin n))
-    (ht : q.transversal? (h b) = none) : schreierSiftSucceeds ((b, q) :: levels) h = false := by
-  unfold schreierSiftSucceeds
-  rw [schreierSiftResidual_unavailable b q levels h ht]
-
 theorem chainLevels_getElem {l : ℕ} (hl : l < chainLevels.size) : chainLevels[l] = lev l := by
   rw [lev, getElem!_pos chainLevels l hl]
 
@@ -370,10 +359,10 @@ theorem siftA_eq :
         rw [levPts_val hl10 hk, (levelFacts hl10).pts_pos _ (G b).2 hk]
       have ht := transversal_of_lt hl10 hk
       rw [hpts] at ht
-      rw [schreierSiftSucceeds_cons_some _ _ _ _ _ ht]
+      rw [CFSG.Certificates.ChainArrays.schreierSiftSucceeds_cons_some _ _ _ _ _ ht]
       simp only [hk, decide_true, Bool.true_and]
       exact ih (l + 1) (by omega) _ _ (rep_compA (rep_levTInv hl10 hk) hG)
-    · rw [schreierSiftSucceeds_cons_none _ _ _ _ (transversal_eq_none hl10 hk)]
+    · rw [CFSG.Certificates.ChainArrays.schreierSiftSucceeds_cons_none _ _ _ _ (transversal_eq_none hl10 hk)]
       simp [hk]
 
 theorem chainQ_original_get_zero : chainQ.original.get ⟨0, by decide⟩ = pa := rfl

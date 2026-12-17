@@ -128,3 +128,118 @@ abbrev ModO2 {G : Type} [Group G] (B : Subgroup G) : Type := ↥B ⧸ CFSG.pCore
       (B = L ∨ A312Case B L ∨ A312Nonquasi B L)
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.H13.Ch4.C489
+open CFSG.Quasithin
+variable {X : Type} [Group X]
+
+public theorem _root_.CFSG.Quasithin.H13.card_isZ4Cubed_kz3 (h : IsZ4Cubed X) : Nat.card X = 64 := by
+  obtain ⟨e⟩ := h
+  rw [Nat.card_congr e.toEquiv]
+  simp [Nat.card_eq_fintype_card]
+
+end CFSG.Quasithin.H13.Ch4.C489
+
+namespace CFSG.Quasithin.Ch1Four
+open CFSG.Quasithin
+variable {Y : Type} [Group Y]
+
+public theorem isPGroup_of_isZ4StarExtra2 (h : IsZ4StarExtra2 Y) : IsPGroup 2 Y := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  obtain ⟨Z, E, hZ, -, hE, hZc, hZE, -⟩ := h
+  have hZn : Z.Normal := ⟨fun z hz g => by
+    rw [Subgroup.mem_center_iff.mp (hZc hz) g, mul_inv_cancel_right]; exact hz⟩
+  have hZp : IsPGroup 2 Z := IsPGroup.of_card (n := 2) (by rw [hZ]; norm_num)
+  have hEp : IsPGroup 2 E := IsPGroup.of_card hE.2
+  have h1 : IsPGroup 2 ↥(Z ⊔ E) := hZp.to_sup_of_normal_left hEp
+  rw [hZE] at h1
+  exact h1.of_equiv Subgroup.topEquiv
+
+end CFSG.Quasithin.Ch1Four
+
+namespace CFSG.Quasithin.H13.Ch4.L4314Row
+variable {X : Type} [Group X]
+
+public theorem card_isZ4Cubed (h : IsZ4Cubed X) : Nat.card X = 2 ^ 6 := by
+  obtain ⟨e⟩ := h
+  rw [Nat.card_congr e.toEquiv]
+  change Nat.card (Fin 3 → ZMod 4) = 2 ^ 6
+  rw [Nat.card_fun, Nat.card_zmod, Nat.card_fin]
+  norm_num
+
+end CFSG.Quasithin.H13.Ch4.L4314Row
+
+namespace CFSG.Quasithin.H13.Ch4.L4314Row
+variable {X : Type} [Group X]
+
+public theorem card_isZ4StarExtra2 [Finite X] (h : IsZ4StarExtra2 X) : ∃ k, Nat.card X = 2 ^ k := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  obtain ⟨Z, E, hZ, -, hE, hZc, hZE, -⟩ := h
+  have hZn : Z.Normal := ⟨fun z hz g => by
+    rw [Subgroup.mem_center_iff.mp (hZc hz) g, mul_inv_cancel_right]
+    exact hz⟩
+  have hp : IsPGroup 2 ↥(Z ⊔ E) :=
+    IsPGroup.to_sup_of_normal_left (IsPGroup.of_card (n := 2) (by rw [hZ]; norm_num))
+      (IsPGroup.of_card hE.2)
+  rw [hZE] at hp
+  exact IsPGroup.iff_card.mp (hp.of_equiv Subgroup.topEquiv)
+
+end CFSG.Quasithin.H13.Ch4.L4314Row
+
+namespace CFSG.Quasithin.SBd10
+variable {X : Type} [Group X]
+
+public theorem four_le_card_isZ4StarExtra2 [Finite X] (h : IsZ4StarExtra2 X) : 4 ≤ Nat.card X := by
+  obtain ⟨Z, -, hZ, -⟩ := h
+  rw [← hZ]
+  exact Subgroup.card_le_card_group Z
+
+end CFSG.Quasithin.SBd10
+
+namespace CFSG.Quasithin.C48Spor
+open CFSG.Open hiding StatedSL StatedSp
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem isPGroup_of_isZ4Cubed {A : Type} [Group A] (h : IsZ4Cubed A) : IsPGroup 2 A := by
+  obtain ⟨e⟩ := h
+  intro x
+  refine ⟨2, e.injective ?_⟩
+  rw [map_pow, map_one]
+  apply Multiplicative.toAdd.injective
+  funext i
+  simp only [toAdd_pow, toAdd_one, Pi.smul_apply, Pi.zero_apply, nsmul_eq_mul]
+  exact (show ((2 ^ 2 : ℕ) : ZMod 4) = 0 from rfl) ▸ zero_mul _
+
+end CFSG.Quasithin.C48Spor
+
+namespace CFSG.Quasithin.H13.Ch4.CentK
+open CFSG.Quasithin
+open CFSG.Open hiding StatedSL
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
+
+omit [Finite G] in
+public theorem card_modO2_eq_relIndex_centKU4 (L : Subgroup G) :
+    Nat.card (ModO2 L) = (pCoreOf 2 L).relIndex L := by
+  rw [Subgroup.relIndex, subgroupOf_pCoreOf_eq, Subgroup.index_eq_card]
+
+end CFSG.Quasithin.H13.Ch4.CentK
+
+namespace CFSG.Quasithin.H13.A5
+open CFSG.Quasithin
+open Equiv
+open scoped commutatorElement
+variable {X : Type} [Group X] [Finite X]
+
+omit [Finite X] in
+public theorem _root_.CFSG.Quasithin.H13.card_hat_six (hX : IsHat X ↥(alternatingGroup (Fin 6))) : Nat.card X = 1080 := by
+  obtain ⟨-, hZ3, ⟨θ⟩⟩ := hX
+  have h1 := (Subgroup.center X).card_mul_index
+  rw [hZ3, Subgroup.index, Nat.card_congr θ.toEquiv, nat_card_alternatingGroup,
+    Nat.card_fin] at h1
+  exact h1.symm.trans (by decide)
+
+end CFSG.Quasithin.H13.A5

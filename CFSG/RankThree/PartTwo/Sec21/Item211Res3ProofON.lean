@@ -16,6 +16,8 @@ import CFSG.RankThree.PartTwo.Sec13.Item136PGL
 import CFSG.RankThree.PartTwo.Sec13.Item13SetupAt
 import CFSG.RankThree.PartTwo.Sec13.Item137Tools
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -73,7 +75,7 @@ theorem twoGroup_spec (h45 : Sec4.Item4_5) {A E U L : Subgroup G} {c : G}
       rw [hx]
       exact hEcomm c hcE b hb.1
   have hBX0 : B ≤ Subgroup.normalizer (X0 : Set G) :=
-    hBC'.trans (CFSG.RankThree.GroupTheory.SteinbergBY.le_normalizer_inSubgroup_pCore 2 C')
+    hBC'.trans (LocalAnalysis.GorensteinLyons.le_normalizer_inSubgroup_pCore 2 C')
   have hX02 : IsPGroup 2 X0 := (CFSG.pCore_isPGroup).map C'.subtype
   have hB3 : IsPGroup 3 B := fun g =>
     ⟨1, Subtype.ext (by simpa using hEe.2 _ (Subgroup.mem_inf.mp g.2).1)⟩
@@ -108,8 +110,8 @@ theorem twoGroup_spec (h45 : Sec4.Item4_5) {A E U L : Subgroup G} {c : G}
   have hEVc : ∀ e ∈ E, ∀ v ∈ V, e * v * e⁻¹ ∈ V := by
     intro e he v hv
     have hmap := map_lThreeV (MulAut.conj e) E U c
-    rw [map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer he),
-      map_conj_eq_of_mem_normalizer (hEU he)] at hmap
+    rw [map_conj_eq_self (Subgroup.le_normalizer he),
+      map_conj_eq_self (hEU he)] at hmap
     have hce : (MulAut.conj e) c = c := by
       rw [MulAut.conj_apply, hEcomm e he c hcE, mul_inv_cancel_right]
     rw [hce, ← hV] at hmap
@@ -209,27 +211,12 @@ theorem exists_lift_of_fixed {A L : Subgroup G} (hAe : IsElemAbelian 3 A)
       have h1 : π (y ^ 3) = 1 := by
         rw [map_pow, hπy, ← pow_mul, mul_comm, pow_mul, hx3, one_pow]
       rwa [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
-    exact Sec13.eq_one_of_pow_three_pow_of_not_dvd hN3 hmemN (k := e)
+    exact eq_one_of_mem_of_pow_three_pow hN3 hmemN (k := e)
       (by rw [← pow_mul, mul_comm, pow_mul, hy3e, one_pow])
   refine ⟨y, by rw [← Subgroup.coe_pow, hy3, Subgroup.coe_one], hyA, ?_⟩
   have e1 : ((y : L) : lBar L) = x ^ m := hπy
   rw [e1]
   exact Sec13.ON134.zpowers_pow_of_cube hx3 (fun h => hm3 (Nat.dvd_of_mod_eq_zero h))
-
-theorem mem_of_commute_of_maximal {A : Subgroup G} (hAe : IsElemAbelian 3 A)
-    (hmax : ∀ B : Subgroup G, IsElemAbelian 3 B → A ≤ B → B = A) {y : G} (hy3 : y ^ 3 = 1)
-    (hyA : ∀ a ∈ A, a * y = y * a) : y ∈ A := by
-  have hE := Sec13.isElemAbelian_sup hAe (Sec13.isElemAbelian_zpowers hy3)
-    (fun a ha z hz => by
-      obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
-      exact (Commute.zpow_right (hyA a ha) n).eq)
-  rw [← hmax _ hE le_sup_left]
-  exact Subgroup.mem_sup_right (Subgroup.mem_zpowers _)
-
-theorem barAct_of_mem {L : Subgroup G} {g : G} (hgL : g ∈ L)
-    (hgN : g ∈ Subgroup.normalizer (L : Set G)) :
-    barAct L ⟨g, hgN⟩ = MulAut.conj ((⟨g, hgL⟩ : L) : lBar L) :=
-  Sec13.ON134.thetaQuotMulAut_of_mem ⟨g, hgL⟩
 
 theorem mem_of_tripleCover (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6) {A E U L : Subgroup G}
     {c : G} (hpair : Sec21Pair G A E U c L)
@@ -266,7 +253,7 @@ theorem mem_of_tripleCover (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6) {A E U L : 
       Subtype.ext (by simpa using hAe.2 a ha)
     rw [this, map_one]
   obtain ⟨y, hy3, hyA, hyz⟩ := exists_lift_of_fixed hAe hAL hz3 hfix
-  have hyA' : (y : G) ∈ A := mem_of_commute_of_maximal hAe hmax hy3 hyA
+  have hyA' : (y : G) ∈ A := Item233Res3Proof.mem_of_commute_of_max hAe hmax hy3 hyA
   have hyZ : ((y : L) : lBar L) ∈ Subgroup.center (lBar L) := by
     rw [← hzZ, ← hyz]
     exact Subgroup.mem_zpowers _
@@ -274,7 +261,7 @@ theorem mem_of_tripleCover (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6) {A E U L : 
     refine ⟨⟨y, Subgroup.le_normalizer y.2⟩, ?_, rfl⟩
     rw [SetLike.mem_coe, MonoidHom.mem_ker]
     change barAct L ⟨y, Subgroup.le_normalizer y.2⟩ = 1
-    rw [barAct_of_mem y.2]
+    rw [Hering214Even.barAct_eq_conj_of_mem y.2]
     ext q
     rw [MulAut.conj_apply, MulAut.one_apply, (Subgroup.mem_center_iff.mp hyZ q).symm,
       mul_inv_cancel_right]
@@ -330,20 +317,6 @@ theorem pow_three_of_inner
   refine Sec13.ON134.pow_three_eq_one ψ (k := 2) ?_
   rw [show (3 : ℕ) ^ 2 = 3 * 3 by norm_num, pow_mul]
   exact hZ3 _ hkZ
-
-theorem card_sup_zpowers_eq_nine {a b : G} (ha3 : a ^ 3 = 1) (hb3 : b ^ 3 = 1) (hb1 : b ≠ 1)
-    (hab : a * b = b * a) (haB : a ∉ Subgroup.zpowers b) :
-    Nat.card (Subgroup.zpowers a ⊔ Subgroup.zpowers b : Subgroup G) = 9 := by
-  have ha1 : a ≠ 1 := fun h => haB (h ▸ Subgroup.one_mem _)
-  have hcomm : ∀ u ∈ Subgroup.zpowers a, ∀ v ∈ Subgroup.zpowers b, u * v = v * u := by
-    intro u hu v hv
-    obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hu
-    obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hv
-    exact (Commute.zpow_zpow hab i j).eq
-  obtain ⟨hcard, -⟩ := CFSG.GroupTheory.card_sup_mul_card_inf_of_commute _ _ hcomm
-  rw [Sec13.zpowers_inf_eq_bot ha3 haB, Subgroup.card_bot, mul_one,
-    Sec13.card_zpowers_of_pow_three ha3 ha1, Sec13.card_zpowers_of_pow_three hb3 hb1] at hcard
-  exact hcard
 
 theorem le_of_tripleCover
     (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6)
@@ -450,7 +423,7 @@ theorem le_of_tripleCover
       · refine hgen a₁ ha₁A ?_
         rw [hk₁, ← hxk₁, mul_inv_cancel_right]
       · refine hgen c hcA ?_
-        rw [barAct_of_mem hcL, MulAut.conj_apply]
+        rw [Hering214Even.barAct_eq_conj_of_mem hcL, MulAut.conj_apply]
         have hcZ : ((⟨c, hcL⟩ : L) : lBar L) ∈ Subgroup.center (lBar L) :=
           hZ ▸ Subgroup.mem_zpowers _
         rw [(Subgroup.mem_center_iff.mp hcZ x).symm, mul_inv_cancel_right]
@@ -461,7 +434,7 @@ theorem le_of_tripleCover
       rw [← e]
       exact (MulAction.mem_stabilizer_iff).mp hn
     obtain ⟨y, hy3, hyA, hyx⟩ := exists_lift_of_fixed hAe hAL hx3 hfix
-    have hyA' : (y : G) ∈ A := mem_of_commute_of_maximal hAe hmax hy3 hyA
+    have hyA' : (y : G) ∈ A := Item233Res3Proof.mem_of_commute_of_max hAe hmax hy3 hyA
     have hyc : (y : G) ∈ Subgroup.zpowers c := hBc ▸ ⟨hyA', y.2⟩
     obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp hyc
     have hyZ : ((y : L) : lBar L) ∈ Subgroup.center (lBar L) := by
@@ -480,12 +453,6 @@ theorem le_of_tripleCover
     exact hAL' ((Subgroup.eq_of_le_of_card_ge inf_le_left (by rw [hA27, hkeq])).symm ▸
       inf_le_right)
 
-theorem card_map_of_injOn {X Y : Type*} [Group X] [Group Y] (f : X →* Y) (K : Subgroup X)
-    (hf : Set.InjOn f K) : Nat.card (K.map f) = Nat.card K := by
-  have h := Nat.card_image_of_injOn hf
-  rw [← Subgroup.coe_map] at h
-  exact h
-
 omit [Finite G] in
 theorem isElemAbelian_subgroupOf {A : Subgroup G} (L : Subgroup G) (hA : IsElemAbelian 3 A) :
     IsElemAbelian 3 (A.subgroupOf L) := CFSG.Open.IsElemAbelian.subgroupOf hA L
@@ -499,8 +466,8 @@ theorem isE27_image {A L : Subgroup G} (hA : IsElemAbelian 3 A) (hA27 : Nat.card
   have hcard : Nat.card (A.subgroupOf L) = 27 := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAL).toEquiv, hA27]
     norm_num
-  refine ⟨Sec4.Item462Proof.isElemAbelian_map' _ (isElemAbelian_subgroupOf L hA), ?_⟩
-  rw [card_map_of_injOn _ _ (CFSG.RankThree.injOn_mk_of_isPGroup Nat.prime_three hP3), hcard]
+  refine ⟨StandardType.ExcFrames.isElemAbelian_map_frame _ (isElemAbelian_subgroupOf L hA), ?_⟩
+  rw [card_subgroup_map_eq_of_injOn _ _ (CFSG.RankThree.injOn_mk_of_isPGroup Nat.prime_three hP3), hcard]
 
 end Item211Res3Proof
 
@@ -579,7 +546,7 @@ theorem item211ResidualON_of
       Subgroup.normalizer (U₂ : Set (lBar L)) := by
     intro a ha
     set ā : lBar L := ((⟨a, hAL' ha⟩ : L) : lBar L) with hā
-    have hσ : barAct L ⟨a, hAL ha⟩ = κ ā := barAct_of_mem (hAL' ha) (hAL ha)
+    have hσ : barAct L ⟨a, hAL ha⟩ = κ ā := Hering214Even.barAct_eq_conj_of_mem (hAL' ha) (hAL ha)
     have haE : a ∈ E := by rw [hEA]; exact ha
     have hle : That.map (MulAut.conj ā).toMonoidHom ≤ That := by
       rintro _ ⟨t, ht, rfl⟩

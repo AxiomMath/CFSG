@@ -15,46 +15,6 @@ open scoped Pointwise
 
 variable {A : Type} [Group A] [Finite A] {X K R P : Subgroup A}
 
-omit [Finite A] in
-theorem pCoreOf_le_self (X : Subgroup A) : pCoreOf 2 X ≤ X :=
-  Subgroup.map_subtype_le _
-
-omit [Finite A] in
-theorem isPGroup_pCoreOf (X : Subgroup A) : IsPGroup 2 (pCoreOf 2 X) :=
-  (CFSG.pCore_isPGroup (p := 2) (G := ↥X)).map X.subtype
-
-omit [Finite A] in
-theorem pcore_subgroupOf_pCoreOf (X : Subgroup A) :
-    (pCoreOf 2 X).subgroupOf X = CFSG.pCore 2 ↥X :=
-  Subgroup.comap_map_eq_self_of_injective Subtype.val_injective _
-
-omit [Finite A] in
-theorem normalizer_pCoreOf (X : Subgroup A) : X ≤ normalizer (pCoreOf 2 X : Set A) := by
-  rw [← Subgroup.normal_subgroupOf_iff_le_normalizer (pCoreOf_le_self X),
-    pcore_subgroupOf_pCoreOf]
-  exact CFSG.pCore_normal
-
-omit [Finite A] in
-theorem le_pCoreOf_of_normalizes {X N : Subgroup A} (hN2 : IsPGroup 2 N) (hNX : N ≤ X)
-    (hnorm : X ≤ normalizer (N : Set A)) : N ≤ pCoreOf 2 X := by
-  have hnormal : (N.subgroupOf X).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hNX).2 hnorm
-  have hp : IsPGroup 2 (N.subgroupOf X) :=
-    hN2.of_equiv (Subgroup.subgroupOfEquivOfLe hNX).symm
-  have hle : N.subgroupOf X ≤ CFSG.pCore 2 ↥X := le_sSup ⟨hnormal, hp⟩
-  have h2 := Subgroup.map_mono (f := X.subtype) hle
-  rwa [Subgroup.map_subgroupOf_eq_of_le hNX] at h2
-
-omit [Finite A] in
-theorem pCoreOf_le_of_odd_index {X S : Subgroup A} (hS : IsPGroup 2 S) (hSX : S ≤ X)
-    (hidx : ¬ 2 ∣ (S.subgroupOf X).index) : pCoreOf 2 X ≤ S := by
-  have hSp : IsPGroup 2 (S.subgroupOf X) :=
-    hS.of_equiv (Subgroup.subgroupOfEquivOfLe hSX).symm
-  let Q : Sylow 2 ↥X := hSp.toSylow hidx
-  have h1 : CFSG.pCore 2 ↥X ≤ S.subgroupOf X :=
-    CFSG.pCore_isPGroup.le_sylow_of_normal Q
-  have h2 := Subgroup.map_mono (f := X.subtype) h1
-  rwa [Subgroup.map_subgroupOf_eq_of_le hSX] at h2
 end
 
 section

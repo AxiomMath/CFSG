@@ -3,6 +3,7 @@ module
 public import Mathlib.GroupTheory.Perm.Centralizer
 public import Mathlib.NumberTheory.Padics.PadicVal.Basic
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Data.Nat.PadicValNat
 
 public section
 
@@ -64,17 +65,6 @@ theorem padicValNat_choose_le_log (n j : ℕ) : padicValNat 2 (n.choose j) ≤ N
   rw [Nat.factorization_def _ Nat.prime_two] at h
   rwa [Nat.padicValNat_def]
 
-private theorem padicValNat_two_pow_factorial (L : ℕ) :
-    padicValNat 2 (2 ^ L).factorial = 2 ^ L - 1 := by
-  rw [Nat.padicValNat_def]
-  induction L with
-  | zero => simp
-  | succ L ih =>
-    have h := multiplicity_factorial_mul (p := 2) (2 ^ L)
-    have h1 : 1 ≤ 2 ^ L := Nat.one_le_two_pow
-    rw [pow_succ', h, ih]
-    omega
-
 private theorem padicValNat_factorial_mono {a b : ℕ} (hab : a ≤ b) :
     padicValNat 2 a.factorial ≤ padicValNat 2 b.factorial := by
   rw [Nat.padicValNat_def, Nat.padicValNat_def]
@@ -102,7 +92,7 @@ theorem two_mul_log_add_three_le_padicValNat_factorial {n : ℕ} (hn : 12 ≤ n)
     rw [padicValNat_two_factorial_twelve] at h12
     omega
   · have h1 := padicValNat_factorial_mono hpow
-    rw [padicValNat_two_pow_factorial] at h1
+    rw [padicValNat_factorial_two_pow] at h1
     have h2 := two_mul_add_four_le_two_pow hge
     omega
 

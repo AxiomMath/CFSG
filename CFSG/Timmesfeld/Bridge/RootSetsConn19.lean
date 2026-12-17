@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Timmesfeld.Bridge.RootSetsConn17
+import CFSG.Shared.Open.Catalog
 
 public section
 

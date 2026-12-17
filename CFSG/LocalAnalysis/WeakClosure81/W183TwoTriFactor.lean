@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.W18KernBridge
 public import CFSG.LocalAnalysis.WeakClosure81.W183TwoNoSectOrth
 public import CFSG.LocalAnalysis.WeakClosure81.W18ASNineOrthMinus
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -12,14 +13,6 @@ open CFSG.Quasithin CFSG.Open CFSG.QuasithinUnique Subgroup
 open CFSG.LocalAnalysis.WeakClosure81.SevenK
 open CFSG.Blueprint (LieModel)
 open CFSG.ComponentClassification.CatLeaf (LieOrderFormulasInput)
-
-private theorem isSolvable_perm_fin_three : Group.IsSolvable (Equiv.Perm (Fin 3)) := by
-  have : IsZGroup (Equiv.Perm (Fin 3)) := IsZGroup.of_squarefree (by
-    rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin,
-      show Nat.factorial 3 = 2 * 3 from rfl]
-    exact (Nat.squarefree_mul (by norm_num)).2
-      ⟨Nat.prime_two.squarefree, Nat.prime_three.squarefree⟩)
-  infer_instance
 
 private theorem noFactor_of_isTrialityOddTransp {P : (T : Type) → [Group T] → Prop}
     (hNonab : ∀ (T : Type) [Group T], P T → ∃ a b : T, a * b ≠ b * a)
@@ -47,7 +40,7 @@ private theorem noFactor_of_isTrialityOddTransp {P : (T : Type) → [Group T] �
       (CFSG.Quasithin.H13.L829N.isCompositionFactor_congr
         (QuotientGroup.quotientKerEquivOfSurjective ε hε.surjective)).1 hQ
     exact hab (CFSG.LocalAnalysis.UniquenessCase.UC22.uc22p20a_abelian_of_compositionFactor
-      isSolvable_perm_fin_three hcf3 a b)
+      isSolvable_perm_three hcf3 a b)
 
 theorem not_compFactor_of_isTrialityOddTransp (hO : LieOrderFormulasInput)
     {X : Type} [Group X] [Finite X] {s : X}

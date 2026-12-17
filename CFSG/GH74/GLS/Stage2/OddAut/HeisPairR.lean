@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.OddAut.HeisPair
 public import CFSG.GH74.GLS.Stage2.OddAut.LinNAut
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 

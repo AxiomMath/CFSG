@@ -7,6 +7,8 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711Pf5Aut
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711Pf5Fix
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711Pf5Misc
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711Pf3Sp0Aut
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -26,9 +28,6 @@ theorem hout_Y : ∀ α : MulAut ↥ySub, ∃ g : ↥ySub, α = MulAut.conj g :=
   exact autInner_cover CovK.qYc CovK.qYc_surjective CovK.qYc_ker_central CovK.Y_perfect
     CFSG.Sporadic.Schreier.Co3.co3X36_center (Sp0Aut.autInner_of_lieModel_PSp hLie)
 
-theorem q8_sq_eq_one : ∀ q : QuaternionGroup 2, q * q = 1 → q = 1 ∨ q = QuaternionGroup.a 2 := by
-  decide
-
 theorem qY_a2 : Sp6Cover.qY (QuaternionGroup.a 2) = Sp6Cover.tY := by
   rw [qY_a]
   show iY ^ 2 = tY
@@ -41,7 +40,7 @@ theorem tY_unique : IsUniqueInvolution RY Sp6Cover.tY := by
   have h1 : q * q = 1 := by
     apply qY_injective
     rw [map_mul, hy2, map_one]
-  rcases q8_sq_eq_one q h1 with rfl | rfl
+  rcases quat_mul_self q h1 with rfl | rfl
   · left; exact map_one _
   · right; exact qY_a2
 

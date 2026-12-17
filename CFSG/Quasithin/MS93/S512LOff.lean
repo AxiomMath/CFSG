@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.MS93.S512LMod
 public import CFSG.Quasithin.MS93.S512RPair
 public import CFSG.Quasithin.MS93.S512RLem
+import CFSG.Shared.Quasithin.MS93.SkHyp
 
 public section
 
@@ -24,7 +25,7 @@ theorem zm_not_le_bSub (h : PUHyp M T L) (hb : 2 < critDist (puAmalgam h.le))
   intro hle
   have hyp := h.hyp20
   have hb0 := h.critDist_pos
-  have hα := isMVtx_baseA (puAmalgam h.le)
+  have hα := PU.isMVtx_baseA (puAmalgam h.le)
   have hiv := ms22_iv _ hyp hb0 h.centHyp hc
   rw [hmid] at hiv
   apply hiv
@@ -40,9 +41,9 @@ theorem zm_not_le_bSub (h : PUHyp M T L) (hb : 2 < critDist (puAmalgam h.le))
     zm_le_xm _ hyp hb0 hα
   have hLn : puTrans h.le L (baseA _) ≤ Subgroup.normalizer
       ((ZM _ ρ ⊔ XM _ (baseA (puAmalgam h.le)) : Subgroup _) : Set (puAmalgam h.le).Universal) := by
-    refine le_normalizer_of_map_conj_le fun l hl => ?_
+    refine AGLEmbedding.le_normalizer_of_forall_map_conj_le fun l hl => ?_
     rw [Subgroup.map_sup]
-    refine sup_le ?_ ((map_conj_eq_of_mem_normalizer
+    refine sup_le ?_ ((LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28
       (hXn (puTrans_le_stab h.le L _ hl))).le.trans le_sup_right)
     rintro _ ⟨z, hz, rfl⟩
     have hc1 : ⁅z, l⁆ ∈ ZM _ (baseA (puAmalgam h.le)) :=
@@ -54,7 +55,7 @@ theorem zm_not_le_bSub (h : PUHyp M T L) (hb : 2 < critDist (puAmalgam h.le))
     exact mul_mem (Subgroup.mem_sup_right (inv_mem (hZX hc1))) (Subgroup.mem_sup_left hz)
   have hTn : Qv _ (geo _ ρ ρ' 1) ≤ Subgroup.normalizer
       ((ZM _ ρ ⊔ XM _ (baseA (puAmalgam h.le)) : Subgroup _) : Set (puAmalgam h.le).Universal) :=
-    le_normalizer_sup ((qv_le_stab_of_adj _ hρβ.symm).trans (stab_le_normalizer_zm _ _))
+    A1a.le_normalizer_sup ((qv_le_stab_of_adj _ hρβ.symm).trans (stab_le_normalizer_zm _ _))
       ((qv_le_stab_of_adj _ hβα).trans hXn)
   intro g hg
   obtain ⟨l, hl, t, ht, rfl⟩ := S310.exists_mul_of_mem_stab h hβα.symm hg
@@ -101,9 +102,9 @@ theorem offender_data (h32 : S32) (h53 : S53) (h : PUHyp M T L) (hmin : PUMin M 
       ⁅S5.nclStab _ (baseA (puAmalgam h.le)) (ZM _ δ) ⊓ Qv _ δ,
           S5.nclStab _ δ (ZM _ (baseA (puAmalgam h.le)))⁆ ≤ ZM _ (baseA (puAmalgam h.le)) := by
   have hyp := h.hyp20
-  have hα := isMVtx_baseA (puAmalgam h.le)
+  have hα := PU.isMVtx_baseA (puAmalgam h.le)
   have hβα := (adj_baseA_baseB (puAmalgam h.le)).symm
-  have hδM : IsMVtx _ δ := (isMVtx_iff_of_adj _ hβδ.symm).2 (not_isMVtx_baseB _)
+  have hδM : IsMVtx _ δ := (isMVtx_iff_of_adj _ hβδ.symm).2 (PU.not_isMVtx_baseB _)
   have hdαδ : (puAmalgam h.le).treeGraph.dist (baseA (puAmalgam h.le)) δ = 2 := by
     have hd : (puAmalgam h.le).treeGraph.dist δ ν = critDist (puAmalgam h.le) := hc.2.1
     rw [← hmid, tdist_comm, dist_geo _ (by omega)]
@@ -142,7 +143,7 @@ theorem exists_offender (h32 : S32) (h53 : S53) (h : PUHyp M T L) (hmin : PUMin 
   have hyp := h.hyp20
   have hb0 := h.critDist_pos
   have hb : 2 < critDist (puAmalgam h.le) := by omega
-  have := S310.finite_stab_of_isMVtx h (isMVtx_baseA (puAmalgam h.le))
+  have := S310.finite_stab_of_isMVtx h (PU.isMVtx_baseA (puAmalgam h.le))
   set γ := geo _ (baseA (puAmalgam h.le)) α' 2 with hγdef
   have hγM : IsMVtx _ γ := isMVtx_geo_two _ hyp hb0 hc
   have hdαγ : (puAmalgam h.le).treeGraph.dist (baseA _) γ = 2 :=
@@ -153,7 +154,7 @@ theorem exists_offender (h32 : S32) (h53 : S53) (h : PUHyp M T L) (hmin : PUMin 
   have hβα := (adj_baseA_baseB (puAmalgam h.le)).symm
   obtain ⟨hμM, -, -, hd4, -, -, -, -, -, -, -, -⟩ := S512T.pair_facts h hb4 hcμ
   have hdαμ : (puAmalgam h.le).treeGraph.dist (baseA _) μ = 2 := by
-    have := dist_smul _ y (baseA (puAmalgam h.le)) γ
+    have := PU.dist_smul _ y (baseA (puAmalgam h.le)) γ
     rw [(mem_stab _).1 hy, ← hμy] at this
     rw [this, hdαγ]
   have hmid : geo _ μ γ 2 = baseA (puAmalgam h.le) := by

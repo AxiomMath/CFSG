@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.AS35QCoNat
 public import CFSG.LargeExtraspecial.AS35QCoFrF0
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
 
 public section
 
@@ -24,9 +25,6 @@ theorem map_conj_of {a b c : A} (h : a * b * a = c * c) : f a * f b * f a = f c 
 
 theorem map_pow_of {a : A} {n : ℕ} (h : a ^ n = 1) : f a ^ n = 1 := by
   rw [← map_pow, h, map_one]
-
-theorem map_sq_of {a : A} (h : a * a = 1) : f a * f a = 1 := by
-  rw [← map_mul, h, map_one]
 
 end Hom
 

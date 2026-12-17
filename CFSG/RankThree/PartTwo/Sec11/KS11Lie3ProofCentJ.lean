@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec11.KS11Lie2ProofExc
 import CFSG.RankThree.PartTwo.Sec11.Item1119StepsProofCenter
 import CFSG.RankThree.PartTwo.Sec11.SetUp1118ProofCarrier
 import CFSG.Adapters.TauCetiExceptional.EvenAll
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -34,15 +36,6 @@ open CFSG.RankThree.PartTwo.Sec4
 
 namespace KS11Lie3Proof
 
-theorem mem_center_of_conj_eq_one {Z : Type} [Group Z] {x : Z} (h : MulAut.conj x = 1) :
-    x ∈ Subgroup.center Z := by
-  rw [Subgroup.mem_center_iff]
-  intro g
-  have h1 := congrArg (fun φ : MulAut Z => φ g) h
-  simp only [MulAut.conj_apply, MulAut.one_apply] at h1
-  calc g * x = x * g * x⁻¹ * x := by rw [h1]
-    _ = x * g := by group
-
 theorem centJ119For_of_inn_out {F : ∀ (X : Type) [Group X], Prop}
     (hZ1 : ∀ (Z : Type) [Group Z],
       (∃ (X : Type) (_ : Group X), F X ∧ Nonempty (Z ≃* _root_.commutator X)) →
@@ -53,12 +46,12 @@ theorem centJ119For_of_inn_out {F : ∀ (X : Type) [Group X], Prop}
   have hc := hZ1 Z hZ
   obtain ⟨k, hk⟩ := hβ
   have hbk : b ^ 3 ^ k = 1 := by
-    have h1 := mem_center_of_conj_eq_one (x := b ^ 3 ^ k) (by rw [map_pow, hk])
+    have h1 := ii4_mem_center_of_conj_eq_one (c := b ^ 3 ^ k) (by rw [map_pow, hk])
     rwa [hc, Subgroup.mem_bot] at h1
   have hbz : b * z = z * b := by
     have h1 : MulAut.conj (z * b * (b * z)⁻¹) = 1 := by
       rw [map_mul, map_inv, map_mul, map_mul, hzβ, mul_inv_cancel]
-    have h2 := mem_center_of_conj_eq_one h1
+    have h2 := ii4_mem_center_of_conj_eq_one h1
     rw [hc, Subgroup.mem_bot, mul_inv_eq_one] at h2
     exact h2.symm
   have hbJ : ∀ j ∈ J, b * j = j * b := by
@@ -79,7 +72,7 @@ theorem center_eq_bot_g2 (Z : Type) [Group Z]
     have := SetUp1118Proof.isPerfect_lie_G2 q hq
     exact Group.IsPerfect.ofSurjective (f := f.symm.toMonoidHom) f.symm.surjective
   have hX := Item1119StepsProof.center_eq_bot_of_isoGTwo hXp (q := q) ⟨hq, ⟨f⟩⟩
-  exact KFacts.center_eq_bot_of_mulEquiv_of_center_eq_bot
+  exact GorensteinWalter.center_eq_bot_of_mulEquiv
     (e.trans ((MulEquiv.subgroupCongr hXp.commutator_eq_top).trans Subgroup.topEquiv)) hX
 
 theorem center_eq_bot_d4 (Z : Type) [Group Z]
@@ -103,9 +96,9 @@ theorem center_eq_bot_d4 (Z : Type) [Group Z]
     (fun x => by rw [TauCeti.PrimePower.card_def]; rfl)
   have e' := f.trans b.symm
   have hP := Group.IsPerfect.ofSurjective (f := e'.toMonoidHom) e'.surjective
-  have hX := KFacts.center_eq_bot_of_mulEquiv_of_center_eq_bot e'
-    (Item1119StepsProof.center_quotient_center_eq_bot_of_isPerfect hP)
-  exact KFacts.center_eq_bot_of_mulEquiv_of_center_eq_bot
+  have hX := GorensteinWalter.center_eq_bot_of_mulEquiv e'
+    (center_quotient_center_eq_bot_of_isPerfect hP)
+  exact GorensteinWalter.center_eq_bot_of_mulEquiv
     (e.trans ((MulEquiv.subgroupCongr hXp.commutator_eq_top).trans Subgroup.topEquiv)) hX
 
 end KS11Lie3Proof

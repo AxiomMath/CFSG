@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Background.C1PackS15212A
 public import CFSG.Quasithin.EmptyFaithful.Der6AGen
 public import CFSG.Quasithin.EmptyFaithful.S146P2
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -15,29 +18,12 @@ section Aux
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem oTwoUpper_conjSub_P (g : G) (X : Subgroup G) :
-    oTwoUpper (conjSub g X) = conjSub g (oTwoUpper X) :=
-  oTwoUpper_map (MulAut.conj g).toMonoidHom X
-
 theorem normalizer_le_normalizer_oTwoUpper_P {X : Subgroup G} :
     Subgroup.normalizer (X : Set G) ≤ Subgroup.normalizer (oTwoUpper X : Set G) := by
   intro x hx
   have h1 : conjSub x (oTwoUpper X) = oTwoUpper X := by
-    rw [← oTwoUpper_conjSub_P, conjSub_eq_of_mem_normalizer hx]
-  exact CosetGeom.mem_normalizer_of_conjSub_eq h1
-
-omit [Finite G] in
-theorem mem_normalizer_sup_P {X Y : Subgroup G} {x : G} (hX : x ∈ Subgroup.normalizer (X : Set G))
-    (hY : x ∈ Subgroup.normalizer (Y : Set G)) : x ∈ Subgroup.normalizer ((X ⊔ Y : Subgroup G) : Set G) := by
-  have h1 : conjSub x (X ⊔ Y) = X ⊔ Y := by
-    rw [show conjSub x (X ⊔ Y) = conjSub x X ⊔ conjSub x Y from Subgroup.map_sup _ _ _,
-      conjSub_eq_of_mem_normalizer hX, conjSub_eq_of_mem_normalizer hY]
-  exact CosetGeom.mem_normalizer_of_conjSub_eq h1
-
-omit [Finite G] in
-theorem oTwoUpper_idem_P (X : Subgroup G) : oTwoUpper (oTwoUpper X) = oTwoUpper X :=
-  le_antisymm (oTwoUpper_le _) ((Subgroup.closure_le _).mpr fun _ hx =>
-    mem_oTwoUpper_of_odd (Subgroup.subset_closure hx) hx.2)
+    rw [← oTwoUpper_conjSub_P, SzVB.OddAux.conjSub_eq_of_mem_normalizer' hx]
+  exact SBc13.mem_normalizer_of_conjSub_eq_self h1
 
 end Aux
 
@@ -52,7 +38,7 @@ theorem IsDecP.exists_odd_notin (hp : p.Prime) (hp2 : p ≠ 2) (h : IsDecP T M H
   have hord : orderOf (e.symm (DihedralGroup.r 1)) = p := by
     rw [MulEquiv.orderOf_eq, DihedralGroup.orderOf_r_one]
   obtain ⟨y, hy⟩ := QuotientGroup.mk_surjective (e.symm (DihedralGroup.r 1))
-  obtain ⟨k, hk⟩ := exists_odd_orderOf_pow (y : G)
+  obtain ⟨k, hk⟩ := exists_odd_pow (y : G)
   have hzH₁ : (y : G) ^ 2 ^ k ∈ H₁ := H₁.pow_mem y.2 _
   have hmk : (QuotientGroup.mk (⟨(y : G) ^ 2 ^ k, hzH₁⟩ : ↥H₁) :
       ↥H₁ ⧸ (pCoreOf 2 H).subgroupOf H₁) = (e.symm (DihedralGroup.r 1)) ^ 2 ^ k := by
@@ -81,9 +67,9 @@ theorem IsDecP.oTwoUpper_eq (S : Setting146 G T M) {PQ : Subgroup G} (hred : IsR
   have hH₀A : H₀ ≤ Subgroup.normalizer ((oTwoUpper H₁ ⊔ oTwoUpper H₂ : Subgroup G) : Set G) := by
     rw [h.sup]
     refine sup_le (fun x hx => ?_) (fun x hx => ?_)
-    · exact mem_normalizer_sup_P (normalizer_le_normalizer_oTwoUpper_P (Subgroup.le_normalizer hx))
+    · exact mem_normalizer_sup_of_mem (normalizer_le_normalizer_oTwoUpper_P (Subgroup.le_normalizer hx))
         (normalizer_le_normalizer_oTwoUpper_P (h.H₁_le_normalizer_H₂ hx))
-    · exact mem_normalizer_sup_P (normalizer_le_normalizer_oTwoUpper_P (h.H₂_le_normalizer_H₁ hx))
+    · exact mem_normalizer_sup_of_mem (normalizer_le_normalizer_oTwoUpper_P (h.H₂_le_normalizer_H₁ hx))
         (normalizer_le_normalizer_oTwoUpper_P (Subgroup.le_normalizer hx))
   have hTA : T ≤ Subgroup.normalizer ((oTwoUpper H₁ ⊔ oTwoUpper H₂ : Subgroup G) : Set G) := by
     intro s hsT
@@ -93,7 +79,7 @@ theorem IsDecP.oTwoUpper_eq (S : Setting146 G T M) {PQ : Subgroup G} (hred : IsR
           rw [h.inf_normalizer_swap_eq]
           exact ⟨hsT, hs⟩
         exact this.2
-      exact mem_normalizer_sup_P (normalizer_le_normalizer_oTwoUpper_P hs)
+      exact mem_normalizer_sup_of_mem (normalizer_le_normalizer_oTwoUpper_P hs)
         (normalizer_le_normalizer_oTwoUpper_P hs2)
     · have hs2 : s ∉ Subgroup.normalizer (H₂ : Set G) := by
         intro hs2
@@ -108,7 +94,7 @@ theorem IsDecP.oTwoUpper_eq (S : Setting146 G T M) {PQ : Subgroup G} (hred : IsR
         rw [show conjSub s (oTwoUpper H₁ ⊔ oTwoUpper H₂) =
             conjSub s (oTwoUpper H₁) ⊔ conjSub s (oTwoUpper H₂) from Subgroup.map_sup _ _ _,
           ← oTwoUpper_conjSub_P, ← oTwoUpper_conjSub_P, e1, e2, sup_comm]
-      exact CosetGeom.mem_normalizer_of_conjSub_eq h1
+      exact SBc13.mem_normalizer_of_conjSub_eq_self h1
   have hHA : H ≤ Subgroup.normalizer ((oTwoUpper H₁ ⊔ oTwoUpper H₂ : Subgroup G) : Set G) := by
     rw [h.eq]
     exact sup_le hH₀A hTA
@@ -139,7 +125,7 @@ theorem IsDecP.setup14615_of_C1 (S : Setting146 G T M) {PQ : Subgroup G}
   s_mem := h.t_mem
   s_not := by
     intro hN
-    have h1 : conjSub t (oTwoUpper H₁) = oTwoUpper H₁ := conjSub_eq_of_mem_normalizer hN
+    have h1 : conjSub t (oTwoUpper H₁) = oTwoUpper H₁ := SzVB.OddAux.conjSub_eq_of_mem_normalizer' hN
     have h2 : oTwoUpper H₂ = oTwoUpper H₁ := by
       rw [← h1, ← oTwoUpper_conjSub_P, ← h.conj]
     obtain ⟨z, hz1, hzQ, hzodd⟩ := h.exists_odd_notin hred.prime hred.odd
@@ -150,7 +136,7 @@ theorem IsDecP.setup14615_of_C1 (S : Setting146 G T M) {PQ : Subgroup G}
   oTwo₁ := le_rfl
   oTwo₂ := le_rfl
   cent := (Subgroup.commutator_mono le_rfl (oTwoUpper_le H₂)).trans h.cent₁
-  perf₂ := oTwoUpper_idem_P H₂
+  perf₂ := S15221.oTwoUpper_idem_eq H₂
   shape := Or.inr ⟨rfl, rfl⟩
 
 end Main

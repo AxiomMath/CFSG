@@ -5,6 +5,10 @@ public import CFSG.Quasithin.Vol2.Ch3Sec3CZL32
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3325
 public import CFSG.Quasithin.Background.B4L3Three
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -63,11 +67,7 @@ theorem isElemAbelian_qL
   rw [hTC] at hFQ
   have hF : frattini ↥(qL L T) = ⊥ :=
     (Subgroup.map_eq_bot_iff_of_injective _ (qL L T).subtype_injective).mp (le_bot_iff.mp hFQ)
-  exact isElemAbelian_of_frattini_eq_bot (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _) hF
-
-omit [Finite G] in
-theorem comm_of_isElemAbelian {Q : Subgroup G} (hQe : IsElemAbelian 2 Q) {a b : G} (ha : a ∈ Q)
-    (hb : b ∈ Q) : a * b = b * a := CFSG.Open.IsElemAbelian.comm hQe ha hb
+  exact ComponentClassification.Asc76X.isElemAbelian_of_frattini_eq_bot (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _) hF
 
 omit [Finite G] in
 theorem card_blockU (hLn : IsLnBlock L 3) (hZ : blockZ L = ⊥) : Nat.card (blockU L) = 8 := by
@@ -77,18 +77,13 @@ theorem card_blockU (hLn : IsLnBlock L 3) (hZ : blockZ L = ⊥) : Nat.card (bloc
   rw [Nat.card_congr (Equiv.ofBijective β ⟨hinj, hβs⟩)]
   exact L3Data.card_vec
 
-omit [Finite G] in
-theorem mem_fixV_zpowers {V : Type*} [CommGroup V] {a : MulAut V} {v : V} :
-    v ∈ fixV (Subgroup.zpowers a) ↔ a v = v :=
-  CFSG.Quasithin.mem_fixV_zpowers_iff_apply
-
 theorem mem_qL_of_centralizer (h : Hyp331 G T M L D) (hTL : T ≤ Subgroup.normalizer (L : Set G))
     (hshort : IsShort2 L) {g : G} (hg : g ∈ L ⊔ T)
     (hgc : g ∈ Subgroup.centralizer (qL L T : Set G)) : g ∈ qL L T := by
   have hT2 : IsPGroup 2 T := h.toSetup331.isSylowTwoOf.2.1
   have hLTN : L ⊔ T ≤ Subgroup.normalizer (L : Set G) := sup_le Subgroup.le_normalizer hTL
   have heq := C1.inf_centralizer_blockU_eq hshort le_sup_left hLTN
-    (fun g hg => C1.exists_pow_mem_of_mem_sup hT2 hTL hg)
+    (fun g hg => exists_pow_mem hT2 hTL hg)
   have hUQ : blockU L ≤ qL L T := (blockU_le_pCoreOf hshort).trans (pCoreOf_le_qL hTL)
   have h1 : g ∈ (L ⊔ T) ⊓ Subgroup.centralizer (blockU L : Set G) :=
     ⟨hg, Subgroup.centralizer_le (SetLike.coe_subset_coe.mpr hUQ) hgc⟩
@@ -133,7 +128,7 @@ theorem card_qL_le
   let φ : ↥(qL L T) →* ↥(blockU L) := MonoidHom.mk' (fun c => ⟨⁅(c : G), (s : G)⁆, hcU c c.2⟩)
     (fun a b => Subtype.ext (by
       show ⁅((a * b : ↥(qL L T)) : G), (s : G)⁆ = ⁅(a : G), (s : G)⁆ * ⁅(b : G), (s : G)⁆
-      have hc := comm_of_isElemAbelian hQe ((qL L T).mul_mem b.2 (hsQ b b.2)) (hsQ a a.2)
+      have hc := ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hQe ((qL L T).mul_mem b.2 (hsQ b b.2)) (hsQ a a.2)
       have e1 : ((a : G) * b) * s * ((a : G) * b)⁻¹ * (s : G)⁻¹ =
           a * ((b * (s * (b : G)⁻¹ * (s : G)⁻¹)) * (s * (a : G)⁻¹ * (s : G)⁻¹)) := by group
       have e2 : (a : G) * s * (a : G)⁻¹ * (s : G)⁻¹ * (b * s * (b : G)⁻¹ * (s : G)⁻¹) =
@@ -147,7 +142,7 @@ theorem card_qL_le
     obtain ⟨u, hu, hcent⟩ := exists_mem_blockU_of_cocycle hLn
       (fun q hq ℓ hℓ => hQU (Subgroup.commutator_mem_commutator hq hℓ))
       (fun a ha b hb => by
-        rw [commutatorElement_eq_one_iff_mul_comm.mpr (comm_of_isElemAbelian hQe ha hb)]
+        rw [commutatorElement_eq_one_iff_mul_comm.mpr (ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hQe ha hb)]
         exact Subgroup.one_mem _)
       hOQ c.2 s.2 (by rw [pow_two]; exact hs2) hs1 (by rw [h1]; exact Subgroup.one_mem _)
     have h2 : u⁻¹ * c = 1 := eq_one_of_mem_centralizer h hTC
@@ -158,7 +153,7 @@ theorem card_qL_le
       Multiplicative.toAdd (β (φ c)) := by
     intro c
     have hs2c : (s : G) * s * (c : G)⁻¹ = (c : G)⁻¹ * (s * s) :=
-      comm_of_isElemAbelian hQe (hOQ hs2) ((qL L T).inv_mem c.2)
+      ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hQe (hOQ hs2) ((qL L T).inv_mem c.2)
     have hw2 : ⁅(c : G), (s : G)⁆ * ⁅(c : G), (s : G)⁆ = 1 := by
       have := hshort.2.2.1.2 _ (hcU c c.2)
       rwa [pow_two] at this
@@ -344,7 +339,7 @@ theorem exists_mem_conj
     have hr : y * (x * q * x⁻¹) * y⁻¹ ∈ qL L T := by
       have h1 : x * q * x⁻¹ ∈ qL L T := (Subgroup.mem_normalizer_iff.mp (hLTQ hxLT) q).mp hq
       exact (Subgroup.mem_normalizer_iff.mp (hLTQ (Subgroup.mem_sup_left hy)) _).mp h1
-    have hwr := comm_of_isElemAbelian hQe hwQ hr
+    have hwr := ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hQe hwQ hr
     have hcU : q⁻¹ * y * q * y⁻¹ ∈ blockU L := by
       have := hQU (Subgroup.commutator_mem_commutator ((qL L T).inv_mem hq) hy)
       rwa [commutatorElement_def, inv_inv] at this
@@ -386,7 +381,7 @@ theorem l3Coord
     rw [InternalSec.mem_ker_autOnHom]
     rw [hαk] at hℓ
     have h1 : (ℓ : G) ∈ qL L T := hOQ ((mem_pCore_iff ℓ).mp hℓ)
-    exact Subgroup.mem_centralizer_iff.mpr fun q hq => comm_of_isElemAbelian hQe hq h1
+    exact Subgroup.mem_centralizer_iff.mpr fun q hq => ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hQe hq h1
   let ψ : ↥L ⧸ α.ker →* ↥(autOn L (qL L T)) := QuotientGroup.lift α.ker φ hker
   let e₁ : ↥L ⧸ α.ker ≃* ↥(CFSG.Assembly.LowTwoRank.StatedSL 3 (ZMod 2)) :=
     QuotientGroup.quotientKerEquivOfSurjective α hαs
@@ -435,9 +430,9 @@ theorem l3Coord
   have hinvU : ∀ g ∈ autOn L (qL L T), ∀ u ∈ (blockU L).subgroupOf (qL L T),
       g u ∈ (blockU L).subgroupOf (qL L T) := by
     intro g hg u hu
-    obtain ⟨n, hnL, rfl⟩ := Setup.mem_autOn_iff.mp hg
+    obtain ⟨n, hnL, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.mp hg
     rw [Subgroup.mem_subgroupOf] at hu ⊢
-    rw [Setup.coe_conjAct_apply]
+    rw [F95gens_conjAct_apply]
     exact Mod32.conj_mem_blockU (Subgroup.le_normalizer hnL) ⟨_, hu⟩
   have hinvZ : ∀ g ∈ autOn L (qL L T), ∀ z ∈ (⊥ : Subgroup ↥(qL L T)),
       g z ∈ (⊥ : Subgroup ↥(qL L T)) := by
@@ -488,8 +483,8 @@ theorem isIndecomp (h : Hyp331 G T M L D) (hTL : T ≤ Subgroup.normalizer (L : 
       intro ℓ hℓ x hx
       obtain ⟨y, hy, rfl⟩ := hx
       have hg : conjAct (qL L T) ⟨ℓ, hLQ hℓ⟩ ∈ autOn L (qL L T) :=
-        Setup.mem_autOn_iff.mpr ⟨_, hℓ, rfl⟩
-      exact ⟨_, hX _ hg y hy, Setup.coe_conjAct_apply _ y⟩
+        CGT.PushingUpLit.BHS.mem_autOn_iff.mpr ⟨_, hℓ, rfl⟩
+      exact ⟨_, hX _ hg y hy, F95gens_conjAct_apply _ y⟩
     have hLX : L ≤ Subgroup.normalizer (XG : Set G) := fun ℓ hℓ =>
       Subgroup.mem_normalizer_iff.mpr fun x => ⟨hXL ℓ hℓ x, fun hx => by
         have := hXL ℓ⁻¹ (L.inv_mem hℓ) _ hx
@@ -503,7 +498,7 @@ theorem isIndecomp (h : Hyp331 G T M L D) (hTL : T ≤ Subgroup.normalizer (L : 
       have := XG.mul_mem hx (hXL ℓ hℓ _ (XG.inv_mem hx))
       simpa [commutatorElement_def, mul_assoc] using this
     have hLW : L ≤ Subgroup.normalizer (W : Set G) := fun ℓ hℓ =>
-      mem_normalizer_commutator (hLX hℓ) (Subgroup.le_normalizer hℓ)
+      mem_normalizer_commutator_of_mem (hLX hℓ) (Subgroup.le_normalizer hℓ)
     rcases hshort.2.2.2.2.2 W (by rw [hZ]; exact bot_le) hWU hLW with hW0 | hW1
     · left
       rw [hZ] at hW0
@@ -548,7 +543,7 @@ theorem card_eq_card_autOn (h : Hyp331 G T M L D) (hTL : T ≤ Subgroup.normaliz
     · intro hb
       exact ⟨b.2, mem_qL_of_centralizer h hTL hshort (hB b.2) hb⟩
     · intro hb
-      exact Subgroup.mem_centralizer_iff.mpr fun q hq => comm_of_isElemAbelian hQe hq hb.2
+      exact Subgroup.mem_centralizer_iff.mpr fun q hq => ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hQe hq hb.2
   rw [h1, hk, Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_left).toEquiv]
 
 omit [Finite G] in
@@ -560,17 +555,17 @@ theorem map_fixV_autOn [IsMulCommutative ↥(qL L T)] {B : Subgroup G}
   constructor
   · rintro ⟨v, hv, rfl⟩
     refine ⟨v.2, Subgroup.mem_centralizer_iff.mpr fun b hb => ?_⟩
-    have h1 := hv (conjAct (qL L T) ⟨b, hBN hb⟩) (Setup.mem_autOn_iff.mpr ⟨_, hb, rfl⟩)
+    have h1 := hv (conjAct (qL L T) ⟨b, hBN hb⟩) (CGT.PushingUpLit.BHS.mem_autOn_iff.mpr ⟨_, hb, rfl⟩)
     have h2 : b * (v : G) * b⁻¹ = v := by
       have := congrArg Subtype.val h1
-      rwa [Setup.coe_conjAct_apply] at this
+      rwa [F95gens_conjAct_apply] at this
     calc b * (v : G) = (b * v * b⁻¹) * b := by group
       _ = v * b := by rw [h2]
   · rintro ⟨hxQ, hxC⟩
     refine ⟨⟨x, hxQ⟩, fun g hg => ?_, rfl⟩
-    obtain ⟨n, hnB, rfl⟩ := Setup.mem_autOn_iff.mp hg
+    obtain ⟨n, hnB, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.mp hg
     apply Subtype.ext
-    rw [Setup.coe_conjAct_apply]
+    rw [F95gens_conjAct_apply]
     have := Subgroup.mem_centralizer_iff.mp hxC n hnB
     show (n : G) * x * (n : G)⁻¹ = x
     rw [this]
@@ -584,18 +579,18 @@ theorem map_fixV_zpowers [IsMulCommutative ↥(qL L T)] {b : G}
   ext x
   constructor
   · rintro ⟨v, hv, rfl⟩
-    rw [SetLike.mem_coe, mem_fixV_zpowers] at hv
+    rw [SetLike.mem_coe, mem_fixV_zpowers_iff_apply] at hv
     have h2 : b * (v : G) * b⁻¹ = v := by
       have := congrArg Subtype.val hv
-      rwa [Setup.coe_conjAct_apply] at this
+      rwa [F95gens_conjAct_apply] at this
     refine ⟨v.2, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
     calc (v : G) * b = (b * v * b⁻¹) * b := by rw [h2]
       _ = b * v := by group
   · rintro ⟨hxQ, hxC⟩
     refine ⟨⟨x, hxQ⟩, ?_, rfl⟩
-    rw [SetLike.mem_coe, mem_fixV_zpowers]
+    rw [SetLike.mem_coe, mem_fixV_zpowers_iff_apply]
     apply Subtype.ext
-    rw [Setup.coe_conjAct_apply]
+    rw [F95gens_conjAct_apply]
     have := Subgroup.mem_centralizer_singleton_iff.mp hxC
     show b * x * b⁻¹ = x
     rw [← this]
@@ -609,8 +604,8 @@ theorem isElemAbelian2_autOn [IsMulCommutative ↥(qL L T)] {B : Subgroup G}
 omit [Finite G] in
 theorem autOn_mono {B B' : Subgroup G} (hBB' : B ≤ B') : autOn B (qL L T) ≤ autOn B' (qL L T) :=
   fun g hg => by
-    obtain ⟨n, hn, rfl⟩ := Setup.mem_autOn_iff.mp hg
-    exact Setup.mem_autOn_iff.mpr ⟨n, hBB' hn, rfl⟩
+    obtain ⟨n, hn, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.mp hg
+    exact CGT.PushingUpLit.BHS.mem_autOn_iff.mpr ⟨n, hBB' hn, rfl⟩
 
 theorem autOn_le_autOn
     (h38 : A38ForSQTKCat) (h39 : A39ForSQTKCat) (h : Hyp331 G T M L D)
@@ -619,10 +614,10 @@ theorem autOn_le_autOn
   have hLQ : L ≤ Subgroup.normalizer (qL L T : Set G) :=
     le_sup_left.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _)
   intro g hg
-  obtain ⟨n, hnT, rfl⟩ := Setup.mem_autOn_iff.mp hg
+  obtain ⟨n, hnT, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.mp hg
   obtain ⟨ℓ, hℓ, hconj⟩ := exists_mem_conj h38 h39 h hTL hLn hTC (Subgroup.mem_sup_right hnT)
-  refine Setup.mem_autOn_iff.mpr ⟨⟨ℓ, hLQ hℓ⟩, hℓ, MulEquiv.ext fun q => Subtype.ext ?_⟩
-  rw [Setup.coe_conjAct_apply, Setup.coe_conjAct_apply]
+  refine CGT.PushingUpLit.BHS.mem_autOn_iff.mpr ⟨⟨ℓ, hLQ hℓ⟩, hℓ, MulEquiv.ext fun q => Subtype.ext ?_⟩
+  rw [F95gens_conjAct_apply, F95gens_conjAct_apply]
   exact (hconj q q.2).symm
 
 theorem insp3_3_25Three_l32
@@ -659,7 +654,7 @@ theorem insp3_3_25Three_l32
     rw [card_eq_card_autOn h hTL hshort hQe (hBT.trans le_sup_right)]
     apply Nat.mul_le_mul_left
     have hle : B ⊓ qL L T ≤ qL L T ⊓ Subgroup.centralizer (B : Set G) := fun x hx =>
-      ⟨hx.2, Subgroup.mem_centralizer_iff.mpr fun b hb => comm_of_isElemAbelian hBe hb hx.1⟩
+      ⟨hx.2, Subgroup.mem_centralizer_iff.mpr fun b hb => ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hBe hb hx.1⟩
     rw [← map_fixV_autOn hBN] at hle
     calc Nat.card ↥(B ⊓ qL L T) ≤
           Nat.card ((fixV (autOn B (qL L T))).map (qL L T).subtype) :=
@@ -679,7 +674,7 @@ theorem insp3_3_25Three_l32
     obtain ⟨b, hbB, hbQ'⟩ := Set.not_subset.mp hBQ
     have hbN : b ∈ Subgroup.normalizer (qL L T : Set G) := hTQ (hB.1 hbB)
     have haB : conjAct (qL L T) ⟨b, hbN⟩ ∈ autOn B (qL L T) :=
-      Setup.mem_autOn_iff.mpr ⟨_, hbB, rfl⟩
+      CGT.PushingUpLit.BHS.mem_autOn_iff.mpr ⟨_, hbB, rfl⟩
     have ha1 : conjAct (qL L T) ⟨b, hbN⟩ ≠ 1 := fun h1 => hbQ' (hbQ b (hB.1 hbB) hbN h1)
     have hE4 := H.E4 _ hBL hBel
     have hfix := H.card_fixV_le hBL hBel haB ha1
@@ -701,7 +696,7 @@ theorem insp3_3_25Three_l32
     by_cases hB1 : autOn B (qL L T) = ⊥
     · have hBQ : B ≤ qL L T := fun b hb => hbQ b (hBT hb) (hTQ (hBT hb)) (by
         have : conjAct (qL L T) ⟨b, hTQ (hBT hb)⟩ ∈ autOn B (qL L T) :=
-          Setup.mem_autOn_iff.mpr ⟨_, hb, rfl⟩
+          CGT.PushingUpLit.BHS.mem_autOn_iff.mpr ⟨_, hb, rfl⟩
         rw [hB1] at this
         exact this)
       exact Subgroup.card_le_of_le hBQ
@@ -719,7 +714,7 @@ theorem insp3_3_25Three_l32
     obtain ⟨b, hbB, hbQ'⟩ := Set.not_subset.mp hBQ
     have hbN : b ∈ Subgroup.normalizer (qL L T : Set G) := hTQ (hB.1 hbB)
     have haB : conjAct (qL L T) ⟨b, hbN⟩ ∈ autOn B (qL L T) :=
-      Setup.mem_autOn_iff.mpr ⟨_, hbB, rfl⟩
+      CGT.PushingUpLit.BHS.mem_autOn_iff.mpr ⟨_, hbB, rfl⟩
     have ha1 : conjAct (qL L T) ⟨b, hbN⟩ ≠ 1 := fun h1 => hbQ' (hbQ b (hB.1 hbB) hbN h1)
     refine ⟨b, hbB, ?_⟩
     rw [← map_fixV_autOn (hB.1.trans hTQ), hfx _ haB ha1, map_fixV_zpowers hbN]
@@ -784,8 +779,8 @@ theorem insp3_3_25Three_l32
       refine ⟨fun b hb => ?_, le_sup_right⟩
       have hbN : b ∈ Subgroup.normalizer (qL L T : Set G) := hTQ (h1 hb)
       have hmem : conjAct (qL L T) ⟨b, hbN⟩ ∈ autOn B₂ (qL L T) :=
-        he ▸ Setup.mem_autOn_iff.mpr ⟨_, hb, rfl⟩
-      obtain ⟨n, hn, hnb⟩ := Setup.mem_autOn_iff.mp hmem
+        he ▸ CGT.PushingUpLit.BHS.mem_autOn_iff.mpr ⟨_, hb, rfl⟩
+      obtain ⟨n, hn, hnb⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.mp hmem
       have hnT : (n : G) ∈ T := h2 hn
       have hq : (n : G)⁻¹ * b ∈ qL L T := by
         refine hbQ _ (T.mul_mem (T.inv_mem hnT) (h1 hb)) (Subgroup.mul_mem _

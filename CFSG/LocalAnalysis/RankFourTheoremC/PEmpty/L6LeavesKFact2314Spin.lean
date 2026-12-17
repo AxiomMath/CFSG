@@ -52,7 +52,7 @@ theorem exists_pGroup2_of_model_pomegaOdd {G : Type} [Group G] [Finite G] {n p f
   have := Fintype.ofFinite F
   have : CharP F p :=
     charP_of_card_eq_prime_pow (f := f) (by rw [← Nat.card_eq_fintype_card]; exact hcard)
-  have h2 : (2 : F) ≠ 0 := CFSG.AGLEmbedding.CharPGen.two_ne_zero_of_charP hp2
+  have h2 : (2 : F) ≠ 0 := RankThree.Chevalley.two_ne_zero_of_charP hp2
   have : Finite (spinGroup (quadOdd n F)) :=
     finite_spinGroup_of_ker _ (coe_ker_spinMatrix_quadOdd h2)
   exact exists_pGroup2_of_spin hp2 (Sum.inr (Sum.inr ())) (range_spinMatrix_quadOdd h2 hn)

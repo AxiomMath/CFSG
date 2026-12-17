@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GF2Type.Aschbacher1976Full.WidthCbit
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -136,10 +137,6 @@ theorem isEA_quot (hF : CData z F) : CFSG.IsElementaryAbelian 2 (↥F ⧸ Subgro
 section Bil
 
 variable [CFSG.IsElementaryAbelian 2 (↥F ⧸ Subgroup.center ↥F)]
-
-theorem zmod2_cases (c : ZMod 2) : c = 0 ∨ c = 1 := by
-  fin_cases c
-  exacts [Or.inl rfl, Or.inr rfl]
 
 omit [Finite G] in
 theorem bV_smul_left (hF : CData z F) (c : ZMod 2) (m n : Additive (↥F ⧸ Subgroup.center ↥F)) :

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Notation
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Sit
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -20,33 +22,12 @@ namespace S35.C56.Six
 variable {G : Type} [Group G] [Finite G] {H M S : Subgroup G}
 
 omit [Finite G] in
-theorem stab_le_normalizer_Qv (δ : Geo H M) : stab δ ≤ Subgroup.normalizer (Qv δ : Set G) :=
-  le_normalizer_pCoreOf 2 (stab δ)
-
-omit [Finite G] in
-theorem mem_normalizer_of_conj {Y : Subgroup G} {x : G} (h : ∀ y ∈ Y, x * y * x⁻¹ ∈ Y)
-    (h' : ∀ y ∈ Y, x⁻¹ * y * x ∈ Y) : x ∈ Subgroup.normalizer (Y : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨h y, fun hy => ?_⟩
-  simpa [mul_assoc] using h' _ hy
-
-omit [Finite G] in
-theorem mem_normalizer_inf {A B : Subgroup G} {x : G} (hA : x ∈ Subgroup.normalizer (A : Set G))
-    (hB : x ∈ Subgroup.normalizer (B : Set G)) :
-    x ∈ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hA hB ⊢
-  intro n
-  simp only [Subgroup.mem_inf] at hA hB ⊢
-  exact and_congr (hA n) (hB n)
-
-omit [Finite G] in
 theorem Lr_le_normalizer_inter {β l : Geo H M} (h : ⁅Qv β, Lr β⁆ ≤ Qv l) :
     Lr β ≤ Subgroup.normalizer ((Qv β ⊓ Qv l : Subgroup G) : Set G) := by
   have key : ∀ x ∈ Lr β, ∀ y ∈ Qv β ⊓ Qv l, x * y * x⁻¹ ∈ Qv β ⊓ Qv l := by
     intro x hx y hy
     have hxs : x ∈ stab β := oTwoRes_le _ hx
-    refine ⟨((Subgroup.mem_normalizer_iff.mp (stab_le_normalizer_Qv β hxs) y).mp hy.1),
+    refine ⟨((Subgroup.mem_normalizer_iff.mp (S34.stab_le_normQv β hxs) y).mp hy.1),
       ?_⟩
     have hc : ⁅x, y⁆ ∈ ⁅Qv β, Lr β⁆ := by
       rw [Subgroup.commutator_comm]
@@ -55,7 +36,7 @@ theorem Lr_le_normalizer_inter {β l : Geo H M} (h : ⁅Qv β, Lr β⁆ ≤ Qv l
     rw [e]
     exact (Qv l).mul_mem (h hc) hy.2
   intro x hx
-  exact mem_normalizer_of_conj (key x hx) (by simpa using key x⁻¹ ((Lr β).inv_mem hx))
+  exact mem_normalizer_of_conj' (key x hx) (by simpa using key x⁻¹ ((Lr β).inv_mem hx))
 
 theorem stab_le_normalizer_inter (hS : Sit H M S) {β l : Geo H M} (hl : l ∈ nbrs β)
     (h : ⁅Qv β, Lr β⁆ ≤ Qv l) :
@@ -63,7 +44,7 @@ theorem stab_le_normalizer_inter (hS : Sit H M S) {β l : Geo H M} (hl : l ∈ n
   refine (le_oTwoRes_sup_of_isSylowTwoOf (sylow_stab_inf_left hS.glob.amalg hl)).trans
     (sup_le (Lr_le_normalizer_inter h) ?_)
   intro x hx
-  exact mem_normalizer_inf (stab_le_normalizer_Qv β hx.1) (stab_le_normalizer_Qv l hx.2)
+  exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (S34.stab_le_normQv β hx.1) (S34.stab_le_normQv l hx.2)
 
 theorem inter_le_Qv_nbr (hS : Sit H M S) {β l μ : Geo H M} (hl : l ∈ nbrs β) (hμ : μ ∈ nbrs β)
     (h : ⁅Qv β, Lr β⁆ ≤ Qv l) : Qv β ⊓ Qv l ≤ Qv μ := by

@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.Q3.Q3TY13
 public import CFSG.ClassicalInvolution.Q3.Q3EPQuot
 public import CFSG.ClassicalInvolution.ModelFacts.TG3D4Tri
 public import CFSG.ClassicalInvolution.RouteD.TWS7Ord
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -87,7 +89,7 @@ theorem exists_central_involution3 {R : Subgroup (spinGroup (quadPlus 4 𝔽₃)
   refine ⟨x, hx, ?_, ?_, i, hi, hxi⟩
   · intro h
     rw [h, map_one] at hxi
-    exact hi.ne_one odd_gf3 hxi.symm
+    exact hi.ne_one Quasithin.Ch3E213M.OLB.odd_card_gf3 hxi.symm
   · intro r hr
     have hcomm : i * spinAction (quadPlus 4 𝔽₃) r = spinAction (quadPlus 4 𝔽₃) r * i :=
       Subgroup.mem_centralizer_singleton_iff.mp (hi.le_centralizer ⟨r, hr, rfl⟩) |>.symm
@@ -114,7 +116,7 @@ theorem preservesFund_symm3 {σ : spinGroup (quadPlus 4 𝔽₃) ≃* spinGroup 
   have hSR' : S.map σ.toMonoidHom = R := hSR
   have : R.map σ.symm.toMonoidHom = S := by
     rw [← hSR']
-    exact RouteD.TWS6.map_map_symm_equiv σ S
+    exact SignalizerFunctorTheorem.Glauberman.map_map_symm σ S
   rw [this]
   exact hS
 
@@ -159,7 +161,7 @@ theorem exists_ordinary_pair3 {A B : Subgroup (spinGroup (quadPlus 4 𝔽₃))}
   have hk : Commutes (A.map (spinAction (quadPlus 4 𝔽₃))) (B.map (spinAction (quadPlus 4 𝔽₃))) :=
     commutes_map_of_commutes _ hc
   have hsame : x * x'⁻¹ ∈ Subgroup.center (spinGroup (quadPlus 4 𝔽₃)) := by
-    obtain ⟨μ, hμ⟩ := Asc77.T8ZZ.fund_prod_scalar odd_gf3 hV hi hj hk
+    obtain ⟨μ, hμ⟩ := Asc77.T8ZZ.fund_prod_scalar Quasithin.Ch3E213M.OLB.odd_card_gf3 hV hi hj hk
     have hjinv : j⁻¹ = j := inv_eq_of_mul_eq_one_right hj.mul_self
     refine mem_center_of_commutators_central fun s => ker_spinAction_le_center _ ?_
     rw [MonoidHom.mem_ker, map_commutatorElement]
@@ -179,7 +181,7 @@ theorem exists_ordinary_pair3 {A B : Subgroup (spinGroup (quadPlus 4 𝔽₃))}
       (plusDatum 4 𝔽₃ (by norm_num)) := hσ A hA
   have hBσ : B.map σ.toMonoidHom ∈ fundamentalSubgroups .POmegaPlus
       (plusDatum 4 𝔽₃ (by norm_num)) := hσ B hB
-  obtain ⟨F₁, h1, h2, -, -⟩ := swap_of_twin_pair_ord3 odd_gf3 cq.cop (cq.pow3 _ hAσ)
+  obtain ⟨F₁, h1, h2, -, -⟩ := swap_of_twin_pair_ord3 Quasithin.Ch3E213M.OLB.odd_card_gf3 cq.cop (cq.pow3 _ hAσ)
     (cq.pow3 _ hBσ) (cq.map_mem _ hAσ) (cq.map_mem _ hBσ) (cq.inj _ hAσ) (cq.inj _ hBσ) hd₁.ne
     hd₁.hx (sq_eq_one_of_central_fund (cq.map_mem _ hAσ) (cq.inj _ hAσ) hd₁.hx hd₁.cx) hd₁.nx
     hd₁.hx' (sq_eq_one_of_central_fund (cq.map_mem _ hBσ) (cq.inj _ hBσ) hd₁.hx' hd₁.cx')

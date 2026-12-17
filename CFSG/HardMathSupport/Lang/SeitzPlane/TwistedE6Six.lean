@@ -114,7 +114,7 @@ theorem exists_plane_twistedE6RootGroup_six {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf
   have hcomm : IsMulCommutative (twistedTorusOf (canonicalRep (coxeterSystem TwistTag.E6.tag) L v)
       (twistHom TwistTag.E6 L Fr)) := by
     rw [hT0]
-    exact isMulCommutative_map _ inferInstance
+    exact isMulCommutative_map_of_hom _ inferInstance
   set B : Matrix (Fin TwistTag.E6.tag.rank) (Fin TwistTag.E6.tag.rank) ℤ :=
     M - ((ℓ ^ f : ℕ) : ℤ) • (1 : Matrix _ _ ℤ) with hB
   have hdetB : B.det.natAbs = (M.charpoly.eval ((ℓ ^ f : ℕ) : ℤ)).natAbs :=
@@ -250,7 +250,7 @@ theorem excPlaneTwistedE6Six : ExcPlaneTwistedE6Six := by
   obtain ⟨K, _, σ, hK, hσ, ⟨e⟩⟩ := exists_catEquiv_twistedE6 q hv
   have : Fact q.p.Prime := ⟨q.prime_p⟩
   have hcard : q.card = q.p ^ q.exponent := TauCeti.PrimePower.card_def q
-  have hinj := conj_injective_cat_twistedE6 q hv
+  have hinj := CFSG.LieType.SeitzGeneration.conj_injective_cat_twistedE6 q hv
   obtain ⟨E, R, hE, hEc, hRne, hRp, hEN⟩ := exists_plane_twistedE6RootGroup_six q.prime_p
     q.exponent_pos K hK σ hσ hp hp3' (by rw [← hcard]; exact hpq) (by rw [← hcard]; exact he)
     (by rw [← hcard]; exact hn1)

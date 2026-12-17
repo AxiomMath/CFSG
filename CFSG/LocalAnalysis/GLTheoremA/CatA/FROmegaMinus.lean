@@ -66,7 +66,7 @@ theorem omegaMinus_fixed_equiv {G : Type} [Group G] [Finite G] {n f : ℕ}
   set β := MulAut.congr θ α with hβdef
   have hβp : β ^ p = 1 := by rw [hβdef, ← map_pow, hαp, map_one]
   have hβout : β ∉ OuterAutomorphisms.inner (matrixProjectiveDerived Q) :=
-    fun hin => hαin ((congr_mem_inner_iff θ α).mp hin)
+    fun hin => hαin ((HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv θ α).mp hin)
   have hβ1 : β ≠ 1 := fun h1 => hβout (h1 ▸ (OuterAutomorphisms.inner _).one_mem)
   have hβord : orderOf β = p := orderOf_eq_prime hβp hβ1
   have hE : β ∈ matrixProjectiveImage Q := by
@@ -94,7 +94,7 @@ theorem omegaMinus_fixed_equiv {G : Type} [Group G] [Finite G] {n f : ℕ}
     (σ := U.val.right) (fun x => Iff.rfl) hp hp2 hord' hn4 hdeg b' c' hirr'
   have hΘ' : ∀ x, Θ (β x) = matrixProjectiveConjugationHom _ g' (Θ x) := fun x => by
     rw [← hUκ]; exact hΘ x
-  have : CharP F 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hF
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
   have e2 := fixSubEquiv Θ β _ hΘ'
   have e3 := fixSub_conjHom_eq hsetup g' hg'l hg'r
   have e4 : ↥(subfieldDerivedImage (semilinearFixedSubfield U.val.right) hsetup.hext) ≃*
@@ -120,7 +120,7 @@ theorem subBody_omegaMinus {l n : ℕ} (hl : 4 ≤ l) (hn : 1 ≤ n) {K : Type} 
       ∃ D : Subgroup (LargeEvenProj (LargeEvenOmega (LargeEvenQMinus (l - 1) b c))),
         SubfieldGrp f D ∧ LargeEvenRecipeOmegaMinus (l - 1) (2 ^ (n / p))
           (fun R' _ _ _ => Nonempty (↥D ≃* R')) := by
-  have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   intro f hf hord
   have hcl := CFSG.StandardType.statedClassicalModel_omegaMinus l n hK b c hirr ⟨Nat.prime_two, hn, hl⟩
   have : Finite (LargeEvenProj (LargeEvenOmega (LargeEvenQMinus (l - 1) b c))) :=

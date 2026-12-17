@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5SwapContraComp
 public import CFSG.GH74.GLS.Stage1.Thm2.Recip.Gen
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5FracDich
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5FracPc
+import CFSG.Mathlib.GroupTheory.Perm.Support
+import CFSG.Shared.GH74.GLS.Basic
 
 public section
 
@@ -55,7 +57,7 @@ theorem piece_map_conj_ne {C D M P : Subgroup X} {t : X} (hM : IsPCompIn 2 C M)
     rw [Subgroup.subgroupOf_inj, inf_of_le_left hM'C, inf_of_le_left hMC] at h1
     exact h1
   have hcomm : ∀ a ∈ K₁, ∀ b ∈ K₂, Commute a b := fun a ha b hb =>
-    commute_of_ne hK₁c hK₂c hK₁₂ ha hb
+    RankThree.PartTwo.Sec16.Comp167.commute_of_isComponent hK₁c hK₂c hK₁₂ ha hb
   have hcommP : ∀ x y : ↥P, (⁅(x : X), (y : X)⁆ : X) ∈ oddCoreOf P := by
     intro x y
     have hxC : (x : X) ∈ C := hPC x.2
@@ -114,9 +116,9 @@ theorem exists_piece_of_model_center {Lu : Subgroup X} (M : AhatModel X n Lu) (h
       exact M.perm_one hn
     rw [hσdef, ← M.perm_mul hn hs hs]
     exact key _ _ hs2
-  obtain ⟨k, hk⟩ := exists_support_card_of_mul_self hσ2
+  obtain ⟨k, hk⟩ := involution_support_even hσ2
   have hm : 5 ≤ n - 2 * k := by
-    have := fixCount_add_support σ
+    have := KC.Sol5Q.fix_add_supp σ
     omega
   have hind : M.C.Induces (M.autOf s hs) σ := M.induces_perm hn s hs
   let θ : ↥Lc →* M.K :=
@@ -182,7 +184,7 @@ theorem exists_piece_of_model_center {Lu : Subgroup X} (M : AhatModel X n Lu) (h
     exact hPG
   · exact (isTwoGenQuasi_congr_iff
       (Subgroup.equivMapOfInjective Pc Lc.subtype Lc.subtype_injective)).1 hPq
-  · obtain ⟨f⟩ := nonempty_quotPPrimeCore_equiv
+  · obtain ⟨f⟩ := Stage2.Local.Prop28.quot_pPrimeCore_congr
       (Subgroup.equivMapOfInjective Pc Lc.subtype Lc.subtype_injective)
     exact (Nat.card_congr (centerCongr f).toEquiv).symm.trans hPdc.2.1
 
@@ -193,7 +195,7 @@ theorem card_center_quot_map_conj {P : Subgroup X} (t : X)
       pPrimeCore 2 ↥(P.map (MulAut.conj t).toMonoidHom))) = 2 := by
   let ψ : ↥P ≃* ↥(P.map (MulAut.conj t).toMonoidHom) :=
     Subgroup.equivMapOfInjective P _ (MulAut.conj t).injective
-  obtain ⟨f⟩ := nonempty_quotPPrimeCore_equiv ψ
+  obtain ⟨f⟩ := Stage2.Local.Prop28.quot_pPrimeCore_congr ψ
   exact (Nat.card_congr (centerCongr f).toEquiv).symm.trans hc
 
 theorem isPGroup_center_image_of_card {C P : Subgroup X} (hP : IsPCompIn 2 C P)
@@ -201,7 +203,7 @@ theorem isPGroup_center_image_of_card {C P : Subgroup X} (hP : IsPCompIn 2 C P)
     IsPGroup 2 ↥(center ↥((P.subgroupOf C).map (QuotientGroup.mk' (pPrimeCore 2 ↥C)))) := by
   have h0 : IsPGroup 2 ↥(center (↥P ⧸ pPrimeCore 2 ↥P)) :=
     IsPGroup.of_card (n := 1) (by rw [hc, pow_one])
-  obtain ⟨f⟩ := nonempty_quotPPrimeCore_equiv (Subgroup.subgroupOfEquivOfLe hP.1)
+  obtain ⟨f⟩ := Stage2.Local.Prop28.quot_pPrimeCore_congr (Subgroup.subgroupOfEquivOfLe hP.1)
   have h1 : IsPGroup 2 ↥(center (↥(P.subgroupOf C) ⧸ pPrimeCore 2 ↥(P.subgroupOf C))) :=
     h0.of_equiv (centerCongr f).symm
   obtain ⟨e⟩ := exists_mulEquiv_quot_image hP.2
@@ -262,7 +264,7 @@ theorem sw2_contra_ge9 (h : Sec5Data X n z Z S) (hs : IsSec5Inv X Z s) (hzs : z 
   have hZ' := isPGroup_center_image_of_card hP'comp (card_center_quot_map_conj s hPc)
   have hCn : centralizer ({y} : Set X) ≤
       normalizer (pPrimeCoreOf 2 (LPlusIn (centralizer ({y} : Set X))) : Set X) :=
-    (le_normalizer_LPlusIn _).trans (normalizer_le_normalizer_pPrimeCoreOf _)
+    (le_normalizer_LPlusIn _).trans (RankThree.PartTwo.Sec15.Sylow155R1.normalizer_le_normalizer_pPrimeCoreOf_two _)
   have hΛL : P ⊔ P.map (MulAut.conj s).toMonoidHom ≤ LPlusIn (centralizer ({y} : Set X)) :=
     sup_le hPL' hP'L
   exact swap_contra_comp (C := centralizer ({z} : Set X) ⊓ centralizer ({y} : Set X)) hs.sq

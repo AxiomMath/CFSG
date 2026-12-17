@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecU1L3IG
 public import CFSG.Quasithin.EmptyFaithful.E22PTypeII
 public import CFSG.Quasithin.Vol2.Ch11SecU1Aux
 public import CFSG.Quasithin.Vol2.Ch11SecU1L3ID
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -25,7 +26,7 @@ theorem exists_member_L3 (hTor : TorusMember) (hComp : ComponentMember) {L : Sub
   have hsq : ∀ x ∈ A, x * x = 1 := fun x hx => by rw [← sq]; exact hA.2 x hx
   have hord : ∀ x ∈ A, x ≠ 1 → orderOf x = 2 := fun x hx hx1 => orderOf_eq_prime (hA.2 x hx) hx1
   have hcomm : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x := fun x hx y hy =>
-    (Subgroup.mem_centralizer_singleton_iff.mp (le_centralizer_of_isElemAbelian hA hy hx))
+    (Subgroup.mem_centralizer_singleton_iff.mp (ClassicalInvolution.Asc77.Lemma52Proof.le_centralizer_of_mem hA hy hx))
   have hz1 : z ≠ 1 := by
     rintro rfl
     simp at hz2
@@ -38,7 +39,7 @@ theorem exists_member_L3 (hTor : TorusMember) (hComp : ComponentMember) {L : Sub
     obtain ⟨l, -, hl⟩ := h.inner_conj x hxL z hzL (hord x hxA hx1) hz2
     obtain ⟨g, hgT, hgx⟩ := exists_conj_le_eq hT hzT hA hxA hl
     have hzA : z ∈ A1b.conjSub g A := hgx ▸ hmemc g x hxA
-    have hy2 : orderOf (g * y * g⁻¹) = 2 := by rw [orderOf_conj']; exact hord y hyA hy1
+    have hy2 : orderOf (g * y * g⁻¹) = 2 := by rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]; exact hord y hyA hy1
     have hzy : z ≠ g * y * g⁻¹ := fun he => hxy (by
       rw [← hgx] at he
       simpa using he)

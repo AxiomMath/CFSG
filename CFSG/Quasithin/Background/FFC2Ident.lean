@@ -8,6 +8,7 @@ public import CFSG.Quasithin.Background.B5B42
 public import CFSG.Quasithin.Background.B5FinSp
 public import CFSG.Quasithin.Background.B4ModelsIso
 public import CFSG.Quasithin.Background.B6Offenders
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -35,18 +36,13 @@ theorem ffJ_data (G : Subgroup (MulAut V)) :
     ffJ G ≤ G ∧ ∀ g ∈ G, ∀ h ∈ ffJ G, g * h * g⁻¹ ∈ ffJ G :=
   ⟨B6.ffJ_le G, fun _ hg _ hh => (Subgroup.mem_normalizer_iff.1 (B6.le_normalizer_ffJ G hg) _).1 hh⟩
 
-theorem charTwo_of_card_two {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2) : CharP K 2 := by
-  have : Fintype K := Fintype.ofFinite K
-  have hF : Fintype.card K = 2 := by rw [← Nat.card_eq_fintype_card, hK]
-  exact charP_of_card_eq_prime_pow (f := 1) (by rw [hF, pow_one])
-
 theorem ffJ_ne_of_case5 {G L A : Subgroup (MulAut V)} (hq : CFSG.IsQuasisimple ↥L)
     (h5 : B42Case5 G A) : ffJ G ≠ L := by
   intro hJL
   obtain ⟨⟨n, hn, π, hπ, -⟩, -⟩ := h5
   have hn5 : 5 ≤ n := by rcases hn with rfl | rfl <;> norm_num
   have : Group.IsPerfect ↥L := hq.1
-  have : Nontrivial ↥L := nontrivial_of_isQuasisimple hq
+  have : Nontrivial ↥L := LocalCores.isQuasisimple_nontrivial hq
   let e : ↥(ffJ G) ≃* ↥L := MulEquiv.subgroupCongr hJL
   exact not_surjective_perm_of_perfect hn5 ⟨e.toMonoidHom.comp π, e.surjective.comp hπ.1⟩
 
@@ -128,7 +124,7 @@ theorem asB42Ident_of_b42
     subst hn1
     obtain ⟨K, hKf, hKfin, hKc, π, hπ⟩ := hn
     have hK : Nat.card K = 2 := by simpa using hKc
-    have := charTwo_of_card_two hK
+    have := charP_two_of_card_two hK
     have hinj := injective_of_zornQ_realizes hπ
     let e : ↥(quasithinG2 K) ≃* ↥(ffJ G) := MulEquiv.ofBijective π ⟨hinj, hπ.1⟩
     obtain ⟨hL, hGH⟩ := ident_g2 hHyp hJL hK e.symm

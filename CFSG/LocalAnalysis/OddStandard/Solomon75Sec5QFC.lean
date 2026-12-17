@@ -110,10 +110,10 @@ theorem sig0_eq_stdInv (n : ℕ) [NeZero n] (hn : 8 ≤ n) (hn' : n ≤ 11) :
       omega
 
 theorem sig0_spec (n : ℕ) [NeZero n] (hn : 8 ≤ n) (hn' : n ≤ 11) :
-    sig0 n * sig0 n = 1 ∧ (sig0 n).support.card = 8 ∧ sign (sig0 n) = 1 := by
+    sig0 n * sig0 n = 1 ∧ (sig0 n).supportFinset.card = 8 ∧ sign (sig0 n) = 1 := by
   rw [sig0_eq_stdInv n hn hn']
   have h1 : stdInv n 4 (by omega) * stdInv n 4 (by omega) = (1 : Perm (Fin n)) := stdInv_mul_self
-  have h2 : (stdInv n 4 (by omega)).support.card = 8 := card_support_stdInv
+  have h2 : (stdInv n 4 (by omega)).supportFinset.card = 8 := card_support_stdInv
   exact ⟨h1, h2, IsoI.sign_eq_one ⟨h1, h2⟩⟩
 
 end Sig0

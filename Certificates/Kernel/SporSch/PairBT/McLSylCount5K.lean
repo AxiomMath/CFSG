@@ -27,7 +27,7 @@ theorem facts2242 : countOrd bs 5 blocks = 37122624 := by
   have hN : ¬5 ^ (3 + 1) ∣ ordK PMcL.LR 5 := by
     rw [ord]
     decide
-  have h := count_two_proved sz McLSylFacts.chainS base_nodup (by decide)
+  have h := count_two_proved sz CertificateChecks.KernelSporSch.McLCent.mclChainS CertificateChecks.KernelSporSch.McLCent.mcl_base_nodup (by decide)
     (allN_spec PMcLCheck.perm 0 (by decide)) (allN_spec PMcLCheck.perm 1 (by decide))
     (p := 5) (k := 3) (e := 1) rfl (by decide) hN (XL := McLS5.XL) rfl McLS5.inc McLS5.he
     McLSyl5Chk.c1 McLSyl5Chk.c2 McLSyl5Chk.s1 McLSyl5Chk.s2 McLSyl5Chk.o1 McLSyl5Chk.o2

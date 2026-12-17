@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.Timmesfeld75.ListWCLinPair
+import CFSG.Shared.Mathlib.Data.Matrix.Mul_2
 
 public section
 
@@ -94,8 +95,7 @@ theorem isTransvection_of_coe {x : SL(m, K)} {c a : Fin m → K} (hc : c ≠ 0) 
     have := congrArg (fun M => M - 1) hx
     simpa using this.symm
   · refine LinearEquiv.ext fun v => ?_
-    rw [Matrix.SpecialLinearGroup.toLin'_apply, Matrix.toLin'_apply, hx,
-      one_add_vecMulVec_mulVec]
+    rw [Matrix.SpecialLinearGroup.toLin'_apply, hx, transv_mulVec]
     rfl
 
 variable [Finite K] [CharP K 2]

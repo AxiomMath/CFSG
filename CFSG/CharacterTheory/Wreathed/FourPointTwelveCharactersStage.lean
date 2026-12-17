@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CharacterTheory.Wreathed.FourPointTwelveCharactersSecond
+import CFSG.Mathlib.Data.Int.Init
 
 public section
 
@@ -256,7 +257,7 @@ theorem Valid.exists_Stage1 (h : D.Valid) :
   obtain ⟨-, hcxy⟩ := h.c₂_pattern hE hG
   have hx := h.P_unit hE.x_mem hE.Px
   have hy := h.P_unit hE.y_mem hE.Py
-  have sx := sign_mul (hG.c₂_E _ hE.x_mem hE.Px) hx
+  have sx := sign_mul_sign (hG.c₂_E _ hE.x_mem hE.Px) hx
   rcases sx with e | e
   · have ey : D.c₂ y * D.P y = -1 := by linarith
     exact ⟨x, y, γ, _, _, _, _, _, _, h.stage1_of hE hG (eq_of_mul_eq_one hx e)

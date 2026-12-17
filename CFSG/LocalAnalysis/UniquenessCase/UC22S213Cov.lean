@@ -19,6 +19,8 @@ import CFSG.GroupTheory.ComponentCovering
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Setup
 import CFSG.LocalAnalysis.UniquenessCase.UC6S846b
 import CFSG.LocalAnalysis.UniquenessCase.UC6S846c
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs
+import CFSG.Shared.Open.Defs_8
 
 public section
 
@@ -125,7 +127,7 @@ theorem uc22s213_strong_of_cover (hS : Standing4 G) (hU : uniqueFourUnique G) (S
     PartOne.Section8.mem_normalizer_of_ncard_conjSetOf_le_two_of_odd_order hcard (hBM hb)
       (hodd hpp hp2 hBel.isPGroup b hb)
   have hLtop : L ≠ ⊤ :=
-    ne_top_of_le_ne_top (uc22p20a_M_ne_top (UC6.dataOfSetup4 hS hU S)) hLM
+    ne_top_of_le_ne_top (uc22br4_M_ne_top (UC6.dataOfSetup4 hS hU S)) hLM
   have hF := UC6.R869S.two_le_pRank_centralizer_of_pRank_mulAut hLM hpp hp2
     (UC6.R869S.pRank_mulAut_bar2_le_two hOut (hS.kProper.isKGroup L hLtop) hL.2.2 hpp hp2 hp)
     hBM hBN hBel hBc Nat.prime_three (by norm_num) inf_le_right hQ.isPGroup
@@ -137,8 +139,8 @@ theorem uc22s213_strong_of_cover (hS : Standing4 G) (hU : uniqueFourUnique G) (S
     rw [bot_inf_eq, card_bot] at hQ27
     omega
   exact hnot (CFSG.RankThree.PartOne.isStronglyPEmbedded_of_normalizer_sylow_le
-    (uc22p20a_M_ne_top (UC6.dataOfSetup4 hS hU S)) hP hP1
-    (hNQ.trans ((CFSG.HardMathSupport.Solomon.Proving.normalizer_le_glbCore le_rfl
+    (uc22br4_M_ne_top (UC6.dataOfSetup4 hS hU S)) hP hP1
+    (hNQ.trans ((GLTheoremB.MovingAround.Lemma1210.normalizer_le_GLBCore' le_rfl
       (le_trans (by norm_num) hQr)).trans hΓ))
     fun y hy hyo => CFSG.RankThree.PartOne.centralizer_le_of_rankThreeGamma_le hΓ
       (hall y hy (hyo ▸ pow_orderOf_eq_one y)) hyo)

@@ -38,11 +38,6 @@ theorem i253_card_statedSU {q : ℕ} {K : Type} [Field K] [Finite K] (hcard : Na
   rw [← hq] at h1
   exact h1
 
-theorem i253_card_statedSL {K : Type} [Field K] [Finite K] :
-    Nat.card ↥(CFSG.Open.StatedSL 3 K) =
-      Nat.card K ^ 3 * (Nat.card K ^ 2 - 1) * (Nat.card K ^ 3 - 1) :=
-  (CFSG.Open.StatedAPI.card_statedSL_three K).trans (mul_assoc _ _ _).symm
-
 theorem i253_unitary_ne {q : ℕ} (h : q ^ 3 * (q ^ 2 - 1) * (q ^ 3 + 1) = 16547328) : q = 8 := by
   by_cases hq : q ≤ 10
   · interval_cases q <;> simp_all
@@ -96,7 +91,7 @@ theorem i253_not_isSU38 {Y : Type} [Group Y] (hT : IsExtremalType Y ∨ IsSLThre
     exact i253_unitary_proj_ne (by rw [mul_assoc, ← hc])
   ·
     have := Nat.card_congr e.toEquiv
-    rw [i253_card_statedSL, hcS] at this
+    rw [SectionRank.OddCover.card_statedSL_three, hcS] at this
     exact i253_linear_ne 1 (Or.inl rfl) (by simpa using this.symm)
   ·
     have := Nat.card_congr e.toEquiv

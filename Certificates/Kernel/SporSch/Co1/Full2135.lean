@@ -8,6 +8,7 @@ public import Certificates.Kernel.SporSch.Co1.OrbX2
 public import CFSG.Certificates.Kernel.SporSch.Co1FullSound
 import Mathlib.Tactic.IntervalCases
 public import CFSG.Sporadic.Schreier.Co1StabFixBase1
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -83,8 +84,8 @@ theorem root3 :
   have hq : q (toVecD 24 4096) = 1 := by rw [q_val, Nat.eq_of_beq_eq_true kq4096]; rfl
   rcases mem_four (toVecD 24 4096) with h | h | h | h
   · exact absurd h (notin_O0 (by decide) (by decide))
-  · exact absurd (hq.symm.trans (q_X h)) q_one_ne
-  · exact absurd (hq.symm.trans (q_Gu h)) q_one_ne
+  · exact absurd (hq.symm.trans (q_X h)) CFSG.q_one_ne
+  · exact absurd (hq.symm.trans (q_Gu h)) CFSG.q_one_ne
   · exact kOrbit_eq_of_mem h
 
 theorem orbit_root3 :

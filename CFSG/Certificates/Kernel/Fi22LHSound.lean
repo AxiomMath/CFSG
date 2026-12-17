@@ -7,6 +7,7 @@ import CFSG.Certificates.Kernel.Fi22LH.RowPhi
 import CFSG.Certificates.Kernel.Fi22LH.Far
 import CFSG.Certificates.Kernel.Fi22LH.MuEd
 import CFSG.Certificates.Kernel.Fi22LH.RootSets
+import CFSG.Certificates.Kernel.Fi22LH.MuTree
 
 public section
 
@@ -69,7 +70,7 @@ theorem lhCompute_eq (D : LHData) (hO : OrbOK) (h : LHChecks D) :
   simp only [hOrb, hT, hC, commTree_eq0 hO h, commTree_eq1 hO h]
   simp only [hB, pair_get0, pair_get1, map_pair, uIdx_eq hO h,
     rowR_eq hO h, rowInv_eq hO h, phi_eq hO h, v0_eq hO h, farTree_eq hO h,
-    muW_eq hO h, muTree_eq hO h, edW_eq hO h, ed_eq hO h]
+    muW_eq hO h, muTree_eq_of hO h, edW_eq hO h, ed_eq hO h]
 
 theorem lhChecks_lhDec (D : LHData) (hO : OrbOK) (h : LHChecks D) :
     lhChecks orbL (tauAll orbL) (lhDec D) = true := by
@@ -83,7 +84,7 @@ theorem lhChecks_lhDec (D : LHData) (hO : OrbOK) (h : LHChecks D) :
     c_mem0 h, c_mem1 h, c_closed0 hO h, c_closed1 hO h, c_rootTree0 hO h, c_rootTree1 hO h,
     c_commTree0 hO h, c_commTree1 hO h, c_dom0 hO h, c_dom1 hO h, c_orbit0 hO h, c_orbit1 hO h,
     c_count63 hO h, c_fail hO h, c_keyFind h, c_swap hO h, c_phi hO h, c_row hO h, c_far hO h,
-    c_mu hO h, c_ed hO h]
+    c_mu_of hO h, c_ed hO h]
   simp [c_star0 hO h, c_star1 hO h]
 
 end CFSG.KS.Fi22LH

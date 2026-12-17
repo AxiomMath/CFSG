@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec8NonabG112Def
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.Nilpotent
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Frattini
 
 public section
 
@@ -49,37 +52,6 @@ theorem elemBound_of_stronglyQuasithin {S : Type} [Group S] [Finite S]
     ElemBound p S :=
   (elemBound_iff_pRank hp).2 (hS p hp hp2)
 
-theorem exists_frattini_cover {T Γ : Type*} [Group T] [Finite T] [Group Γ] (ψ : T →* Γ)
-    (X : Subgroup Γ) (hX : X ≤ ψ.range) :
-    ∃ H : Subgroup T, X ≤ H.map ψ ∧ (ψ.comp H.subtype).ker ≤ frattini H := by
-  have hne : {H : Subgroup T | X ≤ H.map ψ}.Nonempty :=
-    ⟨⊤, show X ≤ (⊤ : Subgroup T).map ψ by rwa [← MonoidHom.range_eq_map]⟩
-  obtain ⟨H, hH, hmin⟩ := (wellFounded_lt (α := Subgroup T)).has_min _ hne
-  refine ⟨H, hH, ?_⟩
-  simp only [frattini, Order.radical, le_iInf_iff, Set.mem_ofPred_eq]
-  intro M hM
-  by_contra hnot
-  set K := (ψ.comp H.subtype).ker
-  have hlt : M < M ⊔ K := lt_of_le_of_ne le_sup_left fun h =>
-    hnot (le_sup_right.trans h.symm.le)
-  have hsup : M ⊔ K = ⊤ := hM.2 _ hlt
-  have hKmap : K.map (ψ.comp H.subtype) = ⊥ := (Subgroup.map_eq_bot_iff _).2 le_rfl
-  have hMmap : M.map (ψ.comp H.subtype) = H.map ψ := by
-    have h1 := congrArg (Subgroup.map (ψ.comp H.subtype)) hsup
-    rw [Subgroup.map_sup, hKmap, sup_bot_eq, ← MonoidHom.range_eq_map,
-      MonoidHom.range_comp, Subgroup.range_subtype] at h1
-    exact h1
-  have hgood : X ≤ (M.map H.subtype).map ψ := by
-    rw [Subgroup.map_map, hMmap]
-    exact hH
-  refine hmin _ hgood ⟨Subgroup.map_subtype_le M, fun hle => ?_⟩
-  have hM1 : M = ⊤ := by
-    rw [eq_top_iff]
-    intro x _
-    have hx : H.subtype x ∈ M.map H.subtype := hle x.2
-    rwa [← Subgroup.comap_map_eq_self_of_injective H.subtype_injective M]
-  exact hM.1 hM1
-
 theorem exists_pPrime_normal_quotient {H : Type*} [Group H] [Finite H] {p : ℕ} [Fact p.Prime]
     (K : Subgroup H) [K.Normal] (hK : Group.IsNilpotent K) :
     ∃ (N : Subgroup H) (_ : N.Normal), N ≤ K ∧ ¬ p ∣ Nat.card N ∧
@@ -91,7 +63,7 @@ theorem exists_pPrime_normal_quotient {H : Type*} [Group H] [Finite H] {p : ℕ}
     exact (Nat.Prime.coprime_iff_not_dvd Fact.out).1 CFSG.pPrimeCore_coprime_card
   · intro k hk
     have hk' : (⟨k, hk⟩ : K) ∈ CFSG.pCore p K ⊔ CFSG.pPrimeCore p K :=
-      CFSG.nilpotent_top_le_pCore_sup_pPrimeCore hK (Subgroup.mem_top _)
+      GorensteinWalter.top_le_pCore_sup_pPrimeCore hK (Subgroup.mem_top _)
     obtain ⟨a, ha, b, hb, hab⟩ := Subgroup.mem_sup_of_normal_right.1 hk'
     obtain ⟨j, hj⟩ := CFSG.pCore_isPGroup (p := p) (G := K) ⟨a, ha⟩
     refine ⟨j, ?_⟩
@@ -134,20 +106,6 @@ theorem exists_quotient_cover {S Γ : Type} [Group S] [Finite S] [Group Γ] (φ 
     obtain ⟨s, hs, hsx⟩ := Subgroup.mem_map.1 (hXH hx)
     exact ⟨((⟨s, hs⟩ : H) : H ⧸ N), by rw [QuotientGroup.lift_mk]; exact hsx⟩
 
-theorem eq_one_of_pow_two_pow_of_pow_p_pow {G : Type*} [Group G] {p : ℕ} (hp : p.Prime)
-    (hp2 : p ≠ 2) {x : G} (h2 : ∃ k : ℕ, x ^ (2 ^ k) = 1) (hp' : ∃ k : ℕ, x ^ (p ^ k) = 1) :
-    x = 1 := by
-  obtain ⟨k, hk⟩ := h2
-  obtain ⟨j, hj⟩ := hp'
-  have hcop : Nat.Coprime (2 ^ k) (p ^ j) :=
-    Nat.Coprime.pow _ _ ((Nat.coprime_primes Nat.prime_two hp).2 (Ne.symm hp2))
-  exact orderOf_eq_one_iff.1 (Nat.eq_one_of_dvd_coprimes hcop (orderOf_dvd_of_pow_eq_one hk)
-    (orderOf_dvd_of_pow_eq_one hj))
-
-theorem isPGroup_two_of_mul_self_eq_one {G : Type*} [Group G] (H : Subgroup G)
-    (h : ∀ x ∈ H, x * x = 1) : IsPGroup 2 H :=
-  fun x => ⟨1, Subtype.ext (by simpa [pow_two] using h x.1 x.2)⟩
-
 theorem exists_equivariant_of_ker_pGroup {T Γ : Type} [Group T] [Finite T] [Group Γ]
     (ψ : T →* Γ) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hker : ∀ t : T, ψ t = 1 → ∃ k : ℕ, t ^ (p ^ k) = 1) (hrank : ElemBound p T)
@@ -170,7 +128,7 @@ theorem exists_equivariant_of_ker_pGroup {T Γ : Type} [Group T] [Finite T] [Gro
     obtain ⟨t, ht⟩ := hBr b.2
     exact ⟨⟨t, show ψ t ∈ B by rw [ht]; exact b.2⟩, Subtype.ext ht⟩
   have hB2 : IsPGroup 2 (⊤ : Subgroup B) :=
-    isPGroup_two_of_mul_self_eq_one _ fun x _ => Subtype.ext (hB x.1 x.2).1
+    isPGroup_two_of_forall_sq _ fun x _ => Subtype.ext (hB x.1 x.2).1
   obtain ⟨Q⟩ : Nonempty (Sylow 2 M) := inferInstance
   have hQtop : (Q : Subgroup M).map ρ = ⊤ := by
     have h1 := (Q.mapSurjective hρ).maximal_isPGroup.eq_of_le hB2 le_top
@@ -189,7 +147,7 @@ theorem exists_equivariant_of_ker_pGroup {T Γ : Type} [Group T] [Finite T] [Gro
     obtain ⟨k, hk⟩ := (Q.isPGroup.map M.subtype) ⟨x, hx⟩
     exact ⟨k, congrArg Subtype.val hk⟩
   have hBt3 : ∀ x ∈ Bt, ψ x = 1 → x = 1 := fun x hx hx1 =>
-    eq_one_of_pow_two_pow_of_pow_p_pow hp hp2 (hBt2 x hx) (hker x hx1)
+    eq_one_of_two_elt_p_elt hp hp2 (hBt2 x hx) (hker x hx1)
   have hPp : IsPGroup p Pt := by
     intro x
     obtain ⟨a, ha⟩ := hP ⟨ψ x.1, x.2⟩

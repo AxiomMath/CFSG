@@ -3,16 +3,14 @@ module
 public import CFSG.Monster.Code.Loop
 import Mathlib.Tactic.LinearCombination
 public import CFSG.Monster.Code.Weights
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
 namespace CFSG.Monster.Code
 
 open scoped Finset
-
-private theorem zmod2_cases : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
-
-private theorem two_eq_zero' : (2 : ZMod 2) = 0 := rfl
 
 theorem supp_inter (d e : Fin 24 → ZMod 2) : supp d ∩ supp e = supp (d * e) := by
   ext i
@@ -57,9 +55,6 @@ theorem A_sum_right {ι : Type*} [Fintype ι] (c : ι → ZMod 2) (b : ι → Fi
   rw [A_comm₂₃, A_sum_mid]
   exact Finset.sum_congr rfl fun i _ => by rw [A_comm₂₃]
 
-private theorem val_add_add : ∀ a b : ZMod 2, (a + b).val + 2 * (a * b).val = a.val + b.val := by
-  decide
-
 theorem hammingNorm_add_add (x y : Fin 24 → ZMod 2) :
     hammingNorm (x + y) + 2 * hammingNorm (x * y) = hammingNorm x + hammingNorm y := by
   simp only [hammingNorm_eq_sum_val, Finset.mul_sum, ← Finset.sum_add_distrib, Pi.add_apply,
@@ -86,11 +81,6 @@ theorem P_add {d e : Fin 24 → ZMod 2} (hd : d ∈ C) (he : e ∈ C) :
   apply key_cast
   exact_mod_cast congrArg (Nat.cast : ℕ → ZMod 2) hn
 
-private theorem mul_self' (f : Fin 24 → ZMod 2) : f * f = f := by
-  funext i
-  simp only [Pi.mul_apply]
-  rcases zmod2_cases (f i) with h | h <;> rw [h] <;> rfl
-
 theorem K_add_left {d e f : Fin 24 → ZMod 2} (hd : d ∈ C) (he : e ∈ C) (hf : f ∈ C) :
     K (d + e) f = K d f + K e f + A d e f := by
   have h := hammingNorm_add_add (d * f) (e * f)
@@ -111,14 +101,14 @@ theorem K_add_left {d e f : Fin 24 → ZMod 2} (hd : d ∈ C) (he : e ∈ C) (hf
   exact_mod_cast congrArg (Nat.cast : ℕ → ZMod 2) hn
 
 theorem K_self {d : Fin 24 → ZMod 2} (hd : d ∈ C) : K d d = 0 := by
-  rw [K_eq, mul_self']
+  rw [K_eq, word_mul_self]
   obtain ⟨m, hm⟩ := four_dvd_wt hd
-  rw [hm, show 4 * m / 2 = 2 * m by omega, Nat.cast_mul, Nat.cast_ofNat, two_eq_zero', zero_mul]
+  rw [hm, show 4 * m / 2 = 2 * m by omega, Nat.cast_mul, Nat.cast_ofNat, zmod_two_two, zero_mul]
 
 theorem A_self_left {d e : Fin 24 → ZMod 2} (hd : d ∈ C) (he : e ∈ C) : A d d e = 0 := by
   calc A d d e = ∑ i, d i * e i := by
         rw [A_eq_sum]
-        exact Finset.sum_congr rfl fun i _ => by rw [← Pi.mul_apply d d i, mul_self']
+        exact Finset.sum_congr rfl fun i _ => by rw [← Pi.mul_apply d d i, word_mul_self]
     _ = d ⬝ᵥ e := rfl
     _ = 0 := dotProduct_eq_zero hd he
 
@@ -217,23 +207,23 @@ theorem Atri_repr (d e f : C) :
   ring
 
 theorem θ_add_right (d e f : C) : θ d (e + f) = θ d e + θ d f := by
-  rw [θ, θ, θ, map_add, Finsupp.coe_add, θc_add_right]
+  rw [θ, θ, θ, map_add, FunLike.coe_add, θc_add_right]
 
 theorem θ_smul_right (d e : C) (c : ZMod 2) : θ d (c • e) = c * θ d e := by
-  rw [θ, θ, map_smul, Finsupp.coe_smul, θc_smul_right]
+  rw [θ, θ, map_smul, FunLike.coe_smul, θc_smul_right]
 
 theorem θ_add_left (d e f : C) : θ (d + e) f = θ d f + θ e f + A d e f := by
-  rw [θ, θ, θ, map_add, Finsupp.coe_add, θc_add_left, Atri_repr]
+  rw [θ, θ, θ, map_add, FunLike.coe_add, θc_add_left, Atri_repr]
 
 @[simp] theorem θ_zero_left (e : C) : θ 0 e = 0 := by
-  rw [θ, map_zero, Finsupp.coe_zero, θc_zero_left]
+  rw [θ, map_zero, FunLike.coe_zero, θc_zero_left]
 
 @[simp] theorem θ_zero_right (d : C) : θ d 0 = 0 := by
-  rw [θ, map_zero, Finsupp.coe_zero, θc_zero_right]
+  rw [θ, map_zero, FunLike.coe_zero, θc_zero_right]
 
 theorem θ_basis (i j : Fin 12) : θ (basisC i) (basisC j) = β i j := by
-  rw [θ, basisC.repr_self, basisC.repr_self, Finsupp.single_eq_pi_single,
-    Finsupp.single_eq_pi_single, θc_single]
+  rw [θ, basisC.repr_self, basisC.repr_self, Finsupp.coe_single,
+    Finsupp.coe_single, θc_single]
 
 theorem eq_zero_of_additive (f : C → ZMod 2) (hadd : ∀ x y, f (x + y) = f x + f y)
     (hB : ∀ i, f (basisC i) = 0) (x : C) : f x = 0 := by
@@ -241,7 +231,7 @@ theorem eq_zero_of_additive (f : C → ZMod 2) (hadd : ∀ x y, f (x + y) = f x 
   show F x = 0
   rw [← basisC.sum_repr x, map_sum]
   refine Finset.sum_eq_zero fun i _ => ?_
-  rcases zmod2_cases (basisC.repr x i) with h | h <;> rw [h]
+  rcases CFSG.zmod2_cases (basisC.repr x i) with h | h <;> rw [h]
   · rw [zero_smul, map_zero]
   · rw [one_smul]; exact hB i
 
@@ -251,7 +241,7 @@ theorem θ_add_θ_swap (d e : C) : θ d e + θ e d = K d e := by
     intro d d' e
     simp only [S, θ_add_left, θ_add_right, Submodule.coe_add,
       K_add_left d.2 d'.2 e.2]
-    linear_combination (A d d' e) * two_eq_zero'
+    linear_combination (A d d' e) * zmod_two_two
   have hsymm : ∀ d e, S d e = S e d := by
     intro d e
     simp only [S, K_comm (d : Fin 24 → ZMod 2)]
@@ -263,14 +253,14 @@ theorem θ_add_θ_swap (d e : C) : θ d e + θ e d = K d e := by
     · have h1 : β i j = 0 := by simp [β, h]
       have h2 : β j i = K (B j) (B i) := by simp [β, not_lt_of_gt h, (ne_of_lt h).symm]
       rw [h1, h2, K_comm (B j), zero_add]
-      linear_combination (K (B i) (B j)) * two_eq_zero'
+      linear_combination (K (B i) (B j)) * zmod_two_two
     · have h1 : β i i = P (B i) := by simp [β]
       rw [h1, K_self (B_mem_C i)]
-      linear_combination (P (B i)) * two_eq_zero'
+      linear_combination (P (B i)) * zmod_two_two
     · have h1 : β j i = 0 := by simp [β, h]
       have h2 : β i j = K (B i) (B j) := by simp [β, not_lt_of_gt h, (ne_of_lt h).symm]
       rw [h1, h2, K_comm (B i), add_zero]
-      linear_combination (K (B j) (B i)) * two_eq_zero'
+      linear_combination (K (B j) (B i)) * zmod_two_two
   have h1 : ∀ i e, S (basisC i) e = 0 := by
     intro i e
     rw [hsymm]
@@ -278,7 +268,7 @@ theorem θ_add_θ_swap (d e : C) : θ d e + θ e d = K d e := by
       (fun j => hbasis j i) e
   have h2 : S d e = 0 :=
     eq_zero_of_additive (fun d => S d e) (fun x y => hS x y _) (fun i => h1 i e) d
-  linear_combination h2 - (K d e) * two_eq_zero'
+  linear_combination h2 - (K d e) * zmod_two_two
 
 theorem θ_self (d : C) : θ d d = P d := by
   let D : C → ZMod 2 := fun d => θ d d + P d
@@ -287,13 +277,52 @@ theorem θ_self (d : C) : θ d d = P d := by
     simp only [D, θ_add_left, θ_add_right, Submodule.coe_add, P_add x.2 y.2,
       A_self_mid x.2 y.2, A_self_right x.2 y.2]
     have := θ_add_θ_swap x y
-    linear_combination this + (K x y) * two_eq_zero'
+    linear_combination this + (K x y) * zmod_two_two
   have hB : ∀ i, D (basisC i) = 0 := by
     intro i
     have h1 : β i i = P (B i) := by simp [β]
     simp only [D, θ_basis, basisC_apply, h1]
-    linear_combination (P (B i)) * two_eq_zero'
+    linear_combination (P (B i)) * zmod_two_two
   have h := eq_zero_of_additive D hD hB d
-  linear_combination h - (P d) * two_eq_zero'
+  linear_combination h - (P d) * zmod_two_two
 
 end CFSG.Monster.Code
+
+end
+
+namespace CFSG.KC.FixBoundK
+open CFSG.Monster
+open CFSG.Monster.Code
+
+public theorem _root_.CFSG.KC.FixBoundK.natCard_sub' (V : Submodule (ZMod 2) C) : Nat.card V = 2 ^ Module.finrank (ZMod 2) V := by
+  rw [Module.natCard_eq_pow_finrank (K := ZMod 2) (V := V), Nat.card_zmod]
+
+end CFSG.KC.FixBoundK
+
+namespace CFSG.StandardType.FrameRoute.UnitaryModel
+variable {F : Type} [Field F] [Finite F] {m : ℕ}
+
+omit [Finite F] in
+public lemma prod_pow_val_zeta {ζ : Fˣ} (hζ : orderOf ζ = 3) (m : ℕ) (v : Fin m → ZMod 3) :
+    ∏ i, ζ ^ (v i).val = ζ ^ (∑ i, v i).val := by
+  induction m with
+  | zero => simp [ZMod.val_zero]
+  | succ n ih =>
+    rw [Fin.prod_univ_succ, Fin.sum_univ_succ, ih (fun i => v i.succ)]
+    rw [ggQTUca_pow_add hζ]
+
+end CFSG.StandardType.FrameRoute.UnitaryModel
+
+namespace CFSG.Monster.Visible.SignCompat
+open CFSG.Monster
+open CFSG.Monster.Code
+
+public theorem K_Ω_right' {x : Fin 24 → ZMod 2} (hx : x ∈ C) : K x Ω = 0 := by
+  have h : x * Ω = x := by
+    funext i
+    simp [Ω]
+  rw [K_eq, h]
+  obtain ⟨m, hm⟩ := four_dvd_wt hx
+  rw [hm, show 4 * m / 2 = 2 * m by omega, Nat.cast_mul, Nat.cast_ofNat, zmod_two_two, zero_mul]
+
+end CFSG.Monster.Visible.SignCompat

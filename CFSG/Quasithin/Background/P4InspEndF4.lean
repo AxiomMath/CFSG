@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.G12Stmts
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -8,14 +10,11 @@ namespace CFSG.Quasithin.G11.P4InspEnd
 
 variable {U : Type} [AddCommGroup U] [Module (ZMod 2) U]
 
-private theorem two_self (x : U) : x + x = 0 := by
-  rw [← two_smul (ZMod 2) x, show (2 : ZMod 2) = 0 from rfl, zero_smul]
-
 private theorem omega_indep (ω : GLV U) (hω : ∀ x, ω (ω x) + ω x + x = 0) {v : U} (hv : v ≠ 0) :
     ω v ≠ 0 ∧ ω v ≠ v := by
   refine ⟨fun h => hv (by rw [← ω.symm_apply_apply v, h, map_zero]), fun h => hv ?_⟩
   have := hω v
-  simp only [h, two_self v, zero_add] at this
+  simp only [h, add_self_V v, zero_add] at this
   exact this
 
 theorem p4inspend_f4_core (f : LinearMap.BilinForm (ZMod 2) U) (hf : IsSymplectic f) (v : U)
@@ -59,7 +58,7 @@ theorem p4inspend_f4_core (f : LinearMap.BilinForm (ZMod 2) U) (hf : IsSymplecti
     have h1 : t x + (x + c • v) = 0 := by
       rw [← add_assoc]
       exact hwv
-    calc t x = t x + (x + c • v + (x + c • v)) := by rw [two_self, add_zero]
+    calc t x = t x + (x + c • v + (x + c • v)) := by rw [add_self_V, add_zero]
       _ = (t x + (x + c • v)) + (x + c • v) := (add_assoc _ _ _).symm
       _ = x + c • v := by rw [h1, zero_add]
   have hc1 : c = 1 := by
@@ -76,10 +75,10 @@ theorem p4inspend_f4_core (f : LinearMap.BilinForm (ZMod 2) U) (hf : IsSymplecti
       have h1 := htfix (y + x) hyx
       rw [map_add, htx, hc1, one_smul] at h1
       rw [h, one_smul]
-      calc t y = t y + (x + v + (x + v)) := by rw [two_self, add_zero]
+      calc t y = t y + (x + v + (x + v)) := by rw [add_self_V, add_zero]
         _ = (t y + (x + v)) + (x + v) := (add_assoc _ _ _).symm
         _ = y + x + (x + v) := by rw [h1]
-        _ = y + v := by rw [add_assoc y x (x + v), ← add_assoc x x v, two_self x, zero_add]
+        _ = y + v := by rw [add_assoc y x (x + v), ← add_assoc x x v, add_self_V x, zero_add]
   have hC' := hC (ω x)
   have hcomm' : t (ω x) = ω (t x) := congrArg (fun F : GLV U => F x) htω
   rw [hcomm', htx, hc1, one_smul, map_add] at hC'

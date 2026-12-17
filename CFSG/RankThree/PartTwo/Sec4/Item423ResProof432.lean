@@ -59,7 +59,7 @@ theorem item4_32Comp_of_three (hI : K432InnerThree) (hList : K432List) : Item4_3
       rw [Subgroup.zpowers_le, Subgroup.mem_centralizer_iff]
       intro l hl
       have h2 := congrArg (fun τ : MulAut L => ((τ ⟨l, hl⟩ : L) : G)) h1
-      simp only [hσ, normalizerMonoidHom_apply_coe, MulAut.one_apply] at h2
+      simp only [hσ, CFSG.StandardType.GGRootNorm.coe_normalizerMonoidHom, MulAut.one_apply] at h2
       calc l * z = z * l * z⁻¹ * z := by rw [h2]
         _ = z * l := by group
     obtain ⟨b, t, hb, ht⟩ := hI L hL.1 (hcomp L hL) (three_dvd_card_of_isComponent hO hL) σ hσ3

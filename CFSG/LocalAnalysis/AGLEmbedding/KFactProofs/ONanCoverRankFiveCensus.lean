@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverList
 import CFSG.RankThree.PartOne.K133B.NC5Cover
 import CFSG.RankThree.PartOne.Mult.Alternating
 import CFSG.RankThree.PartTwo.Sec4.Census.Item43Narrow
+import CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.Models
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -13,10 +15,6 @@ open CFSG.Open CFSG.Assembly.LowTwoRank TauCeti
 open CFSG.ComponentClassification.TBLit (GriessMultipliersAllModels)
 open CFSG.RankThree.PartTwo.Sec4.Census (SporadicMultipliers sporadicMultiplierOrder)
 open CFSG.RankThree.PartOne.N143 (PrimeCoverLieIndex primeCoverLie_of_griess)
-
-theorem isQuasisimple_of_open {K : Type} [Group K] (hq : Open.IsQuasisimple K) :
-    CFSG.IsQuasisimple K :=
-  ⟨⟨hq.1⟩, hq.2, CFSG.ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian K hq⟩
 
 theorem dvd_card_center_of_isPGroup {K : Type} [Group K] [Finite K] {p : ℕ} (hp : p.Prime)
     (hZ : Subgroup.center K ≠ ⊥) (hZp : IsPGroup p (Subgroup.center K)) :
@@ -68,7 +66,7 @@ theorem cover_five_classical (hGA : GriessMultipliersAllModels) (hSpor : Sporadi
       ∃ n ℓ f : ℕ, StatedClassicalModel (K ⧸ Subgroup.center K) .PSU n ℓ f ∧ p ∣ n ∧
         p ∣ ℓ ^ f + 1 := by
   obtain ⟨i, ⟨e⟩⟩ := hcat
-  have hq' : CFSG.IsQuasisimple K := isQuasisimple_of_open hq
+  have hq' : CFSG.IsQuasisimple K := Quasithin.E2.isQuasisimple_of_open hq
   have hpZ : p ∣ Nat.card (Subgroup.center K) := dvd_card_center_of_isPGroup hp hZ hZp
   cases i with
   | cyclic r hr =>
@@ -99,7 +97,7 @@ theorem cover_five_classical (hGA : GriessMultipliersAllModels) (hSpor : Sporadi
       obtain ⟨hpn, hpq⟩ := hidx
       refine Or.inl ⟨r + 1, q.p, q.exponent, ?_, hpn, ?_⟩
       · obtain ⟨hadm, hcl | ⟨h0, -⟩⟩ :=
-          CFSG.RankThree.PartTwo.Sec4.Census.lieModel_typeA r q hv
+          HardMathSupport.Timmesfeld.Tables.Multiplier.lieModel_typeA r q hv
         · obtain ⟨hadm', rest⟩ := hcl
           obtain ⟨k, hkf, hkfin, hk, ⟨e'⟩⟩ := rest
           exact ⟨hadm', k, hkf, hkfin, hk, ⟨e.trans e'⟩⟩

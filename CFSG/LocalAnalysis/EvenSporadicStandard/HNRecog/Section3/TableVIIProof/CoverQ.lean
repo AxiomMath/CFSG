@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.L210Gaschutz
 public import Mathlib.Tactic.Basify
 public import Std.Tactic.BVDecide.Normalize.Prop
+import Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 public section
 

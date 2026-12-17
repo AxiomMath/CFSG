@@ -79,7 +79,7 @@ theorem ggSixTC_eq_of_centralizes
   have hKG0 : ggKd p B x L D J d ≤ ggG0 p B x L D J ⊓ Subgroup.centralizer {d} :=
     le_inf (hctx.ggKd_le_ggG0 hd) (hctx.ggKd_le_centralizer hd)
   have hKc : IsComponentOf (ggKd p B x L D J d) (ggG0 p B x L D J ⊓ Subgroup.centralizer {d}) :=
-    CFSG.LocalAnalysis.ComponentInitial.isComponentOf_of_le hKd hKG0 inf_le_right
+    IsComponentOf.of_le_of_le hKd hKG0 inf_le_right
   have hKD : ggKd p B x L D J d ≤ ggG0 p B x L D J ⊓ Subgroup.centralizer (D : Set G) :=
     le_inf (hctx.ggKd_le_ggG0 hd) (Subgroup.le_centralizer_iff.mp hDK)
   have hDd : ggG0 p B x L D J ⊓ Subgroup.centralizer (D : Set G) ≤
@@ -87,8 +87,8 @@ theorem ggSixTC_eq_of_centralizes
     inf_le_inf_left _ (Subgroup.centralizer_le (by simpa using hd))
   have hKc' : IsComponentOf (ggKd p B x L D J d)
       (ggG0 p B x L D J ⊓ Subgroup.centralizer (D : Set G)) :=
-    CFSG.LocalAnalysis.ComponentInitial.isComponentOf_of_le hKc hKD hDd
-  exact CFSG.LocalAnalysis.ComponentInitial.eq_of_isComponentOf_of_le hJq hKc'
+    IsComponentOf.of_le_of_le hKc hKD hDd
+  exact LieKnownR2.ExcPos.strictNbr_component_eq hJq hKc'
     hctx.j_isComponentOf_inf (le_ggKd p B x L D J d) le_rfl
 
 theorem ggSixTC_nbr
@@ -135,7 +135,7 @@ theorem GGSixTCConfig.toPos
   have hBBs : B ≤ Bs := hctx.bstar.1
   have hL : IsComponentOf L (Subgroup.centralizer ({x} : Set G)) := hctx.sstar.2.2.2.1
   have hLc : IsComponentOf L (ggG0 p B x L D J ⊓ Subgroup.centralizer {x}) :=
-    CFSG.LocalAnalysis.ComponentInitial.isComponentOf_of_le hL
+    IsComponentOf.of_le_of_le hL
       (le_inf le_sup_left hL.1) inf_le_right
   have hmkL : LargeEvenMarking ↥L (fun lab _ _ _ _ _ => LargeEvenSplit p lab) :=
     largeEvenMarking_mono (fun _ _ _ _ _ _ h => h.1) hctx.stdType.1

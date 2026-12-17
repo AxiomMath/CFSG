@@ -2,6 +2,8 @@ module
 
 public import CFSG.GroupTheory.CyclicSylowNormalOddComplement
 public import CFSG.Permutation.FinPackDec
+import CFSG.Mathlib.GroupTheory.Perm.DomMulAct
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -200,22 +202,6 @@ theorem closure_eq_top_of_invariant {V : Type*} [Group V] [Finite V] (hV : Nat.c
     interval_cases k <;> omega
   exact Subgroup.eq_top_of_card_eq _ (by rw [h16, hV])
 
-theorem eq_one_of_isPGroup_of_pow_odd {X : Type*} [Group X] (hX : IsPGroup 2 X) {x : X} {m : ℕ}
-    (hm : Odd m) (hxm : x ^ m = 1) : x = 1 := by
-  obtain ⟨j, hj⟩ := hX x
-  have hd1 : orderOf x ∣ m := orderOf_dvd_of_pow_eq_one hxm
-  have hd2 : orderOf x ∣ 2 ^ j := orderOf_dvd_of_pow_eq_one hj
-  have hcop : Nat.Coprime m (2 ^ j) :=
-    Nat.Coprime.pow_right _ ((Nat.coprime_comm.mp ((Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mpr
-      (by rcases hm with ⟨t, ht⟩; omega))))
-  exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hcop hd1 hd2)
-
-theorem ncard_orbit_dvd {G X : Type*} [Group G] [MulAction G X] (x : X) :
-    (MulAction.orbit G x).ncard ∣ Nat.card G := by
-  have := Subgroup.card_mul_index (MulAction.stabilizer G x)
-  rw [MulAction.index_stabilizer] at this
-  exact ⟨Nat.card (MulAction.stabilizer G x), by rw [← this]; ring⟩
-
 theorem endgame_tits {V : Type*} [Group V] [Finite V] (hV : Nat.card V = 16)
     {A B : Subgroup (MulAut V)} (hBA : B ≤ A)
     (hodd : ¬ 2 ∣ B.relIndex A) (hB20 : Nat.card B ∣ 20)
@@ -309,7 +295,7 @@ theorem endgame_tits {V : Type*} [Group V] [Finite V] (hV : Nat.card V = 16)
   have hc'5 : c' ^ 5 = 1 := Subtype.ext (by simpa using hc5)
   have hcN : c' ∈ N := by
     have h1 : (QuotientGroup.mk' N c') ^ 5 = 1 := by rw [← map_pow, hc'5, map_one]
-    have := eq_one_of_isPGroup_of_pow_odd hQ2 (x := QuotientGroup.mk' N c') (m := 5) (by decide) h1
+    have := eq_one_of_isPGroup_of_pow_odd hQ2 (x := QuotientGroup.mk' N c') (n := 5) (by decide) h1
     exact (QuotientGroup.eq_one_iff c').mp this
   set O : Subgroup (MulAut V) := N.map A.subtype with hO
   have hOA : O ≤ A := Subgroup.map_subtype_le _

@@ -24,18 +24,6 @@ open CFSG.LocalAnalysis.RankThreeUC.WeakClosure
 variable {W : Type} [CommGroup W] [Finite W]
 
 omit [Finite W] in
-private theorem w16g_stableUnder_zpowers {t : MulAut W} {U : Subgroup W} (htt : t * t = 1)
-    (hUt : ∀ u ∈ U, t u ∈ U) : StableUnder (Subgroup.zpowers t) U := by
-  have ht_stab : t ∈ stabSub U := by
-    rw [mem_stabSub]
-    intro u
-    refine ⟨fun htu => ?_, hUt u⟩
-    have h := hUt (t u) htu
-    rwa [show t (t u) = u by rw [← MulAut.mul_apply, htt, MulAut.one_apply]] at h
-  intro s hs u hu
-  exact (mem_stabSub.1 (Subgroup.zpowers_le.2 ht_stab hs) u).2 hu
-
-omit [Finite W] in
 private theorem w16g_mem_sup_zpowers_or {X : Subgroup (MulAut W)} {t : MulAut W}
     (_hXcomm : ∀ x ∈ X, ∀ y ∈ X, x * y = y * x) (htt : t * t = 1)
     (hinv : ∀ x ∈ X, t * x * t⁻¹ = x⁻¹) {g : MulAut W}
@@ -158,7 +146,7 @@ theorem rk_commSub_eq_two_mul_of_inverted_on (hW : ∀ w : W, w ^ 2 = 1) {t : Mu
   have htt : t * t = 1 := by
     rw [← pow_two]; exact pow_eq_one_iff_modEq.mpr (by simp [ht])
   have hXcomm : ∀ x ∈ X, ∀ y ∈ X, x * y = y * x := fun x hx y hy =>
-    congrArg Subtype.val ((w16g_isElemAbelianOfRank_comm_pow hX).1 ⟨x, hx⟩ ⟨y, hy⟩)
+    congrArg Subtype.val ((A36B.IsElemAbelianOfRank.comm_pow hX).1 ⟨x, hx⟩ ⟨y, hy⟩)
   let G : Subgroup (MulAut W) := X ⊔ Subgroup.zpowers t
   have hXG : X ≤ G := le_sup_left
   have htG : t ∈ G := Subgroup.mem_sup_right (Subgroup.mem_zpowers t)
@@ -188,7 +176,7 @@ theorem rk_commSub_eq_two_mul_of_inverted_on (hW : ∀ w : W, w ^ 2 = 1) {t : Mu
     ExtraspecialDimensionDivisibility.restrictRep
       (CFSG.RankThree.FFModules.autRep W) G M hMG
   have hXpow : ∀ x ∈ X, x ^ p = 1 := fun x hx =>
-    congrArg Subtype.val ((w16g_isElemAbelianOfRank_comm_pow hX).2 ⟨x, hx⟩)
+    congrArg Subtype.val ((A36B.IsElemAbelianOfRank.comm_pow hX).2 ⟨x, hx⟩)
   have hX'rank : IsElemAbelianOfRank p n (X.subgroupOf G) := by
     obtain ⟨e⟩ := hX
     exact ⟨(Subgroup.subgroupOfEquivOfLe hXG).trans e⟩
@@ -197,7 +185,7 @@ theorem rk_commSub_eq_two_mul_of_inverted_on (hW : ∀ w : W, w ^ 2 = 1) {t : Mu
     Subtype.ext (hXcomm x.1 hx y.1 hy)
   have : Fintype (X.subgroupOf G) := Fintype.ofFinite _
   have hodd : Odd (Fintype.card (X.subgroupOf G)) := by
-    rw [Fintype.card_eq_nat_card, w16g_card_of_isElemAbelianOfRank hX'rank]
+    rw [Fintype.card_eq_nat_card, UniquenessCase.PartTwo.s16h_e3_CycTwoMasterG_rank_card hX'rank]
     exact (hp.odd_of_ne_two hp2).pow
   have hX2 : ∀ x ∈ X.subgroupOf G, x ^ 2 = 1 → x = 1 := fun x hx hx2 =>
     CFSG.LocalAnalysis.RankThreeUC.BinaryRepresentations.HyperplaneOrbitBounds.sq_eq_one
@@ -258,7 +246,7 @@ theorem n_mul_dihedralDeg_le_two_mul_rk_on (hW : ∀ w : W, w ^ 2 = 1) {t : MulA
   have htt : t * t = 1 := by
     rw [← pow_two]; exact pow_eq_one_iff_modEq.mpr (by simp [ht])
   have hXcomm : ∀ x ∈ X, ∀ y ∈ X, x * y = y * x := fun x hx y hy =>
-    congrArg Subtype.val ((w16g_isElemAbelianOfRank_comm_pow hX).1 ⟨x, hx⟩ ⟨y, hy⟩)
+    congrArg Subtype.val ((A36B.IsElemAbelianOfRank.comm_pow hX).1 ⟨x, hx⟩ ⟨y, hy⟩)
   let G : Subgroup (MulAut W) := X ⊔ Subgroup.zpowers t
   have hXG : X ≤ G := le_sup_left
   have htG : t ∈ G := Subgroup.mem_sup_right (Subgroup.mem_zpowers t)
@@ -288,14 +276,14 @@ theorem n_mul_dihedralDeg_le_two_mul_rk_on (hW : ∀ w : W, w ^ 2 = 1) {t : MulA
     ExtraspecialDimensionDivisibility.restrictRep
       (CFSG.RankThree.FFModules.autRep W) G M hMG
   have hXpow : ∀ x ∈ X, x ^ p = 1 := fun x hx =>
-    congrArg Subtype.val ((w16g_isElemAbelianOfRank_comm_pow hX).2 ⟨x, hx⟩)
+    congrArg Subtype.val ((A36B.IsElemAbelianOfRank.comm_pow hX).2 ⟨x, hx⟩)
   have hX'rank : IsElemAbelianOfRank p n (X.subgroupOf G) := by
     obtain ⟨e⟩ := hX
     exact ⟨(Subgroup.subgroupOfEquivOfLe hXG).trans e⟩
   have hXab' : CFSG.Assembly.IsElemAbelian p (X.subgroupOf G) :=
     w16g_isElemAbelian_of_isElemAbelianOfRank hX'rank
   have hXcard' : Nat.card (X.subgroupOf G) = p ^ n :=
-    w16g_card_of_isElemAbelianOfRank hX'rank
+    UniquenessCase.PartTwo.s16h_e3_CycTwoMasterG_rank_card hX'rank
   have hinvX' : ∀ x ∈ X.subgroupOf G, (⟨t, htG⟩ : ↥G) * x * (⟨t, htG⟩ : ↥G)⁻¹ = x⁻¹ :=
     fun x hx => Subtype.ext (hinv x.1 hx)
   have ht' : orderOf (⟨t, htG⟩ : ↥G) = 2 := by rw [orderOf_mk, ht]
@@ -350,9 +338,9 @@ theorem n_mul_dihedralDeg_le_two_mul_rk_on (hW : ∀ w : W, w ^ 2 = 1) {t : MulA
           hp2 hp x (hXpow x hx) (hfaith (x ^ 2) (X.pow_mem hx 2) hx2U)
       have hXbot : X = ⊥ := (Subgroup.eq_bot_iff_forall X).2 hx1
       exfalso
-      have hXcard : Nat.card X = p ^ n := w16g_card_of_isElemAbelianOfRank hX
+      have hXcard : Nat.card X = p ^ n := UniquenessCase.PartTwo.s16h_e3_CycTwoMasterG_rank_card hX
       rw [hXbot, Subgroup.card_bot] at hXcard
-      have hgt : 1 < p ^ n := one_lt_pow' hp.one_lt (Nat.pos_iff_ne_zero.mp hn)
+      have hgt : 1 < p ^ n := one_lt_pow hp.one_lt (Nat.pos_iff_ne_zero.mp hn)
       omega
   have h :=
     finrank_commutator_eq_two_mul_and_involution_rank_bound
@@ -429,7 +417,7 @@ theorem rk_commSub_eq_two_mul_of_inverted (hW : ∀ w : W, w ^ 2 = 1) {t : MulAu
   have : Finite (MulAut W) := inferInstance
   have hXab : CFSG.Assembly.IsElemAbelian p X :=
     w16g_isElemAbelian_of_isElemAbelianOfRank hX
-  have hXcard : Nat.card X = p ^ n := w16g_card_of_isElemAbelianOfRank hX
+  have hXcard : Nat.card X = p ^ n := UniquenessCase.PartTwo.s16h_e3_CycTwoMasterG_rank_card hX
   have hfaith : Function.Injective (CFSG.RankThree.FFModules.autRep W) :=
     CFSG.RankThree.FFModules.autRep_injective
   have h1 :=
@@ -465,7 +453,7 @@ theorem n_mul_dihedralDeg_le_two_mul_rk (hW : ∀ w : W, w ^ 2 = 1) {t : MulAut 
   have : Finite (MulAut W) := inferInstance
   have hXab : CFSG.Assembly.IsElemAbelian p X :=
     w16g_isElemAbelian_of_isElemAbelianOfRank hX
-  have hXcard : Nat.card X = p ^ n := w16g_card_of_isElemAbelianOfRank hX
+  have hXcard : Nat.card X = p ^ n := UniquenessCase.PartTwo.s16h_e3_CycTwoMasterG_rank_card hX
   have hfaith : Function.Injective (CFSG.RankThree.FFModules.autRep W) :=
     CFSG.RankThree.FFModules.autRep_injective
   have h :=

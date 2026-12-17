@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbP0a
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4ARem
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbP0e
+import CFSG.Shared.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4ADefs
 
 public section
 
@@ -186,7 +187,7 @@ private theorem p0g_R_not_le_cent_t (hc : Ctx8d t L S x₁ x₂ lam rho tau) :
   rw [hc.card_R, p0_card_CMt (hc4of hc)] at hdvd
   norm_num at hdvd
 
-private theorem p0g_orbit_R (hc : Ctx8d t L S x₁ x₂ lam rho tau) {u : G}
+public theorem p0g_orbit_R (hc : Ctx8d t L S x₁ x₂ lam rho tau) {u : G}
     (hu : u ∈ ctxX t tau x₁ x₂) (hρ : rho * u = u * rho)
     (hnc : ∃ r ∈ ctxR t tau x₁ x₂, r * u * r⁻¹ ≠ u) :
     conjIn (ctxR t tau x₁ x₂) u = u • (fourGrp x₁ x₂ : Set G) := by
@@ -270,7 +271,7 @@ private theorem p0g_orbit_R (hc : Ctx8d t L S x₁ x₂ lam rho tau) {u : G}
         rw [heq]
         exact hconj_rhoinv (u * (u⁻¹ * (r₀ * u * r₀⁻¹))) hbase
 
-private theorem p0g_tR_class (hc : Ctx8d t L S x₁ x₂ lam rho tau) :
+public theorem p0g_tR_class (hc : Ctx8d t L S x₁ x₂ lam rho tau) :
     conjIn (ctxR t tau x₁ x₂) t = t • (fourGrp x₁ x₂ : Set G) :=
   p0g_orbit_R hc (Subgroup.subset_closure (by simp)) (p0g_rho_t hc) (p0g_R_not_le_cent_t hc)
 
@@ -455,11 +456,6 @@ theorem p0_CR_rho (hc : Ctx8d t L S x₁ x₂ lam rho tau) :
       · exact Subgroup.mem_centralizer_singleton_iff.mpr hρtau.symm
     exact ⟨hgR, hgC⟩
 
-theorem p0_orbit_R (hc : Ctx8d t L S x₁ x₂ lam rho tau) {u : G} (hu : u ∈ ctxX t tau x₁ x₂)
-    (hρ : rho * u = u * rho) (hnc : ∃ r ∈ ctxR t tau x₁ x₂, r * u * r⁻¹ ≠ u) :
-    conjIn (ctxR t tau x₁ x₂) u = u • (fourGrp x₁ x₂ : Set G) :=
-  p0g_orbit_R hc hu hρ hnc
-
 theorem p0_ttau_mem_tM (hc : Ctx8d t L S x₁ x₂ lam rho tau) :
     t * tau ∈ conjIn (ctxM t tau x₁ x₂) t := by
   rw [hc.tM]
@@ -485,7 +481,7 @@ theorem p0_R_not_le_cent_ttau (hc : Ctx8d t L S x₁ x₂ lam rho tau) :
         k * (m⁻¹ * (t * tau) * m) * k⁻¹ by group, h1]
   have hncard : (conjIn (ctxM t tau x₁ x₂) (t * tau)).ncard = 8 := by
     rw [hsets]; exact p0_ncard_tM hc.toCtx8c.toCtx8b.toCtx8a.toCtx8
-  have hstab := card_eq_ncard_conjIn_mul (ctxM t tau x₁ x₂) (t * tau)
+  have hstab := L34Z.card_eq_ncard_conjIn_mul (ctxM t tau x₁ x₂) (t * tau)
   have hcardC : Nat.card ↥(ctxM t tau x₁ x₂ ⊓ centralizer ({t * tau} : Set G)) = 384 := by
     rw [hc.card_M, hncard] at hstab
     have h8 : 8 * Nat.card ↥(ctxM t tau x₁ x₂ ⊓ centralizer ({t * tau} : Set G)) =
@@ -502,13 +498,9 @@ theorem p0_R_not_le_cent_ttau (hc : Ctx8d t L S x₁ x₂ lam rho tau) :
   rw [hc.card_R, hcardC] at hdvd
   norm_num at hdvd
 
-theorem p0_tR (hc : Ctx8d t L S x₁ x₂ lam rho tau) :
-    conjIn (ctxR t tau x₁ x₂) t = t • (fourGrp x₁ x₂ : Set G) :=
-  p0g_tR_class hc
-
 theorem p0_ttauR (hc : Ctx8d t L S x₁ x₂ lam rho tau) :
     conjIn (ctxR t tau x₁ x₂) (t * tau) = (t * tau) • (fourGrp x₁ x₂ : Set G) := by
-  refine p0_orbit_R hc
+  refine p0g_orbit_R hc
     (mul_mem (Subgroup.subset_closure (by simp)) (Subgroup.subset_closure (by simp))) ?_
     (p0_R_not_le_cent_ttau hc)
   calc rho * (t * tau) = (rho * t) * tau := by group
@@ -519,7 +511,7 @@ theorem p0_ttauR (hc : Ctx8d t L S x₁ x₂ lam rho tau) :
 
 theorem p0_tauR (hc : Ctx8d t L S x₁ x₂ lam rho tau) :
     conjIn (ctxR t tau x₁ x₂) tau = tau • (fourGrp x₁ x₂ : Set G) := by
-  refine p0_orbit_R hc (Subgroup.subset_closure (by simp)) (p0g_rho_tau hc) ?_
+  refine p0g_orbit_R hc (Subgroup.subset_closure (by simp)) (p0g_rho_tau hc) ?_
   refine ⟨x₁, (p0_x₁_x₂_mem_R hc.toCtx8c).1, ?_⟩
   intro hx
   have hconj : x₁ * tau * x₁⁻¹ = x₁ ^ 2 * tau := p0g_x₁_conj_tau hc
@@ -541,7 +533,7 @@ theorem p0_tM_O (hc : Ctx8d t L S x₁ x₂ lam rho tau) :
     exact ⟨k, p0_O_le_M t tau x₁ x₂ hkO, rfl⟩
   · rw [hc.tM]
     have hsubV : t • (fourGrp x₁ x₂ : Set G) ⊆ conjIn (ctxO t tau x₁ x₂) t := by
-      rw [← p0_tR hc]
+      rw [← p0g_tR_class hc]
       rintro y ⟨k, hkR, rfl⟩
       exact ⟨k, hc.R_le_O hkR, rfl⟩
     have hsubW : (t * tau) • (fourGrp x₁ x₂ : Set G) ⊆ conjIn (ctxO t tau x₁ x₂) t := by

@@ -86,7 +86,7 @@ theorem s2019FixCentralizes_fieldAutT (S : SubfieldSetup k Q₀ Q σ p) (h2 : (2
     have hk2 : Nat.card k = 2 := by omega
     apply h2k
     have := Fintype.ofFinite k
-    have := FiniteField.cast_card_eq_zero k
+    have := Nat.cast_card_eq_zero k
     rwa [← Nat.card_eq_fintype_card, hk2, Nat.cast_ofNat] at this
   have hNL := CFSG.SignalizerFunctorTheorem.NonLocal.Orth.nonLocalized_orthogonalSubfield k
     S.hext S.hnd₀ S.hnd S.hT₀ (by omega) (le_pow_sub_four hk3 hd6)
@@ -112,23 +112,13 @@ private theorem s2019FixCentralizes_of_fieldDescent {Q' : QuadraticForm K (Fin d
 
 end Field
 
-private theorem two_ne_zero_of_card_eq_pow {K : Type} [Field K] [Finite K] {q f : ℕ} (hq : q.Prime)
-    (hq2 : q ≠ 2) (hK : Nat.card K = q ^ f) : (2 : K) ≠ 0 := by
-  have : Fact q.Prime := ⟨hq⟩
-  have : Fintype K := Fintype.ofFinite K
-  have : CharP K q := charP_of_card_eq_prime_pow (by rw [← Nat.card_eq_fintype_card, hK])
-  intro h
-  have h' : ((2 : ℕ) : K) = 0 := by exact_mod_cast h
-  rw [CharP.cast_eq_zero_iff K q] at h'
-  exact hq2 ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_two).1 h')
-
 private theorem not_mem_D_of_not_inner {G : Type} [Group G] {K : Type} [Field K] [Finite K]
     {d f p : ℕ} {Q : QuadraticForm K (Fin d → K)} (hg : OrthogonalGates Q f) (hp : p.Prime)
     (hp2 : p ≠ 2) (e' : G ≃* matrixProjectiveDerived Q) (β : MulAut G) (hβ : β ^ p = 1)
     (hnot : ∀ a : G, β ≠ MulAut.conj a) :
     MulAut.congr e' β ∉ (linearConjugationHom Q).range := by
   intro hD
-  obtain ⟨t, ht⟩ := mem_inner_of_mem_D_omega hg hp hp2 hD (by rw [← map_pow, hβ, map_one])
+  obtain ⟨t, ht⟩ := CFSG.HardMathSupport.Dickson.DefCharOuter.Export.Sporth.exists_conj_of_mem_D_of_pow_eq_one hg hp hp2 hD (by rw [← map_pow, hβ, map_one])
   apply hnot (e'.symm t)
   have hcongr : MulAut.congr e' (MulAut.conj (e'.symm t)) = MulAut.congr e' β := by
     rw [OuterAutomorphisms.congr_conj, MulEquiv.apply_symm_apply, ht]
@@ -145,7 +135,7 @@ theorem s2019FixCentralizes_omega_odd_of_not_inner {G : Type} [Group G] {n q f :
   have htop : projectivePointFamilyAut (coordinateQuadOdd n K) = ⊤ :=
     ((orthogonal_geometry_tail_model_point_family_invariant G .POmegaOdd
       (.inl rfl) n q f hG) K hK).2
-  have h2 := two_ne_zero_of_card_eq_pow hq hq2 hK
+  have h2 := two_ne_zero_of_card_eq hq hq2 hK
   set e' := coordinateOddWitnessEquiv K e
   have : Finite G := Finite.of_equiv _ e.toEquiv.symm
   have : Finite (matrixProjectiveDerived (coordinateQuadOdd n K)) := Finite.of_equiv _ e'.toEquiv
@@ -186,7 +176,7 @@ theorem s2019FixCentralizes_omega_plus_of_not_inner {G : Type} [Group G] {n q f 
       omega
     · right
       exact (orthogonal_geometry_plus_point_family_orbit hG hK e).2.2.2.2.1 h5
-  have h2 := two_ne_zero_of_card_eq_pow hq hq2 hK
+  have h2 := two_ne_zero_of_card_eq hq hq2 hK
   set e' := coordinatePlusWitnessEquiv K e
   have : Finite G := Finite.of_equiv _ e.toEquiv.symm
   have : Finite (matrixProjectiveDerived (coordinateQuadPlus n K)) := Finite.of_equiv _ e'.toEquiv
@@ -223,7 +213,7 @@ theorem s2019FixCentralizes_omega_minus_of_not_inner {G : Type} [Group G] {n q f
   have htop : projectivePointFamilyAut (coordinateQuadMinus n K hn1 b c) = ⊤ :=
     ((orthogonal_geometry_tail_model_point_family_invariant G .POmegaMinus (.inr rfl) n q f hG)
       hn1 K hK b c hirr).2
-  have h2 := two_ne_zero_of_card_eq_pow hq hq2 hK
+  have h2 := two_ne_zero_of_card_eq hq hq2 hK
   set e' := coordinateMinusWitnessEquiv K hn1 b c e
   have : Finite G := Finite.of_equiv _ e.toEquiv.symm
   have : Finite (matrixProjectiveDerived (coordinateQuadMinus n K hn1 b c)) :=

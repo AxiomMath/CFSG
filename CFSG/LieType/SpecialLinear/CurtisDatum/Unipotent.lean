@@ -6,6 +6,7 @@ public import CFSG.LieType.Steinberg.CentralExt.Unipotent
 public import CFSG.LieType.Steinberg.PartBHalfSpace
 public import CFSG.LieType.Steinberg.Classical.SpecialLinear
 public import CFSG.LocalAnalysis.StandardType.GGTypeABstarFarProofCoxeter
+import CFSG.Mathlib.Basic.Finite.Defs
 
 public section
 
@@ -145,7 +146,7 @@ theorem card_le_posUnipotent (F : Type) [Field F] [Finite F] :
   let S : Set (Fin m → ℤ) := {γ | γ ∈ roots (isFiniteType_A m) ∅ ∧ 0 < ht γ}
   have hSfin : S.Finite :=
     ((RootSystem.ofCartan (isFiniteType_A m) ∅).finite_roots).subset (fun x h => h.1)
-  obtain ⟨L, hL, hmem, hsort⟩ := exists_sorted_list hSfin (fun γ => ht γ)
+  obtain ⟨L, hL, hmem, hsort⟩ := exists_nodup_sorted hSfin (fun γ => ht γ)
   have hroot : ∀ γ ∈ L, γ ∈ roots (isFiniteType_A m) ∅ := fun γ h => ((hmem γ).1 h).1
   have hpos : ∀ γ ∈ L, 0 < ht γ := fun γ h => ((hmem γ).1 h).2
   have hlev : ∀ γ ∈ L, (1 : ℤ) ≤ ((idx m γ).2 : ℤ) - ((idx m γ).1 : ℤ) := by
@@ -326,7 +327,7 @@ theorem card_le_negUnipotent (F : Type) [Field F] [Finite F] :
   let S : Set (Fin m → ℤ) := {γ | γ ∈ roots (isFiniteType_A m) ∅ ∧ ht γ < 0}
   have hSfin : S.Finite :=
     ((RootSystem.ofCartan (isFiniteType_A m) ∅).finite_roots).subset (fun x h => h.1)
-  obtain ⟨L, hL, hmem, hsort⟩ := exists_sorted_list hSfin (fun γ => -ht γ)
+  obtain ⟨L, hL, hmem, hsort⟩ := exists_nodup_sorted hSfin (fun γ => -ht γ)
   have hroot : ∀ γ ∈ L, γ ∈ roots (isFiniteType_A m) ∅ := fun γ h => ((hmem γ).1 h).1
   have hneg : ∀ γ ∈ L, ht γ < 0 := fun γ h => ((hmem γ).1 h).2
   let s : Fin (m + 1) → ℤ := fun a => -((a : ℤ))

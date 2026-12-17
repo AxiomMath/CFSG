@@ -34,7 +34,7 @@ theorem even_rank_two_residual_linear {X : Type} [Group X] [Finite X] {f : ℕ}
   have hB := isSolvable_upperTriangular (n := 3) (K := K) hK
   obtain ⟨P, hP⟩ := exists_sylow_projUnitriangular (K := K) 2 (n := 3) (by norm_num)
   have hU₀ : CFSG.QuasithinUnique.IsSylowTwoOf (projUnitriangular 3 K) ⊤ :=
-    hP ▸ CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P
+    hP ▸ Quasithin.H13.L32A.C.SkPf.isSylowTwoOf_sylow P
   obtain ⟨φ, hφ, hP'⟩ := (linear_three_residualOvergroupsAt hK).exists_iso_of_isSylow
     (e.trans (statedSLEquivProjectiveSL 3 K)) hU₀ hU
   exact ⟨K, hF, hFin, inferInstance, φ, hcard, hφ, hP', fun j =>
@@ -58,7 +58,7 @@ theorem even_rank_two_residual_symplectic {X : Type} [Group X] [Finite X] {f : �
   obtain ⟨P, hP⟩ := SymplecticFlag.exists_sylow_projUnipotent
     (K := K) 2 (r := 2) (by norm_num)
   have hU₀ : CFSG.QuasithinUnique.IsSylowTwoOf (SymplecticFlag.projUnipotent 2 K) ⊤ :=
-    hP ▸ CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P
+    hP ▸ Quasithin.H13.L32A.C.SkPf.isSylowTwoOf_sylow P
   obtain ⟨φ, hφ, hP'⟩ := (symplectic_two_residualOvergroupsAt hK).exists_iso_of_isSylow e hU₀ hU
   exact ⟨K, hF, hFin, inferInstance, φ, hcard, hφ, hP', fun j =>
     ⟨H2_normal_in_Q2 j, commutator_Q2_le j,
@@ -77,3 +77,34 @@ theorem even_rank_two_classical_proper_Sylow_overgroup_residual
     exact ⟨_, hP⟩
 
 end CFSG.QuasithinUnique.Setup.X7a
+
+end
+
+namespace CFSG.Quasithin.C41Pf.SL3N
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+open scoped commutatorElement
+variable {K : Type} [Field K] [Finite K] [CharP K 2]
+
+end CFSG.Quasithin.C41Pf.SL3N
+
+namespace CFSG.ASVolI
+open CFSG.Open
+open CFSG.LocalAnalysis.ComponentInitial
+variable {K : Type} [Field K] [Finite K]
+
+public theorem burnsideAut_c5Sp4_isSylow [CharP K 2] :
+    CFSG.QuasithinUnique.IsSylowTwoOf (SymplecticFlag.projUnipotent 2 K) ⊤ := by
+  obtain ⟨P, hP⟩ := SymplecticFlag.exists_sylow_projUnipotent (r := 2) (K := K) 2 (by norm_num)
+  rw [← hP]
+  exact Quasithin.H13.L32A.C.SkPf.isSylowTwoOf_sylow P
+
+end CFSG.ASVolI
+
+namespace CFSG.Quasithin.Vol2.Ch11.SecS.C11P9A
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+variable {K : Type} [Field K] [Finite K]
+
+end CFSG.Quasithin.Vol2.Ch11.SecS.C11P9A

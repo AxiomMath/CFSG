@@ -97,19 +97,6 @@ theorem c23ne_preTil_comap {Y V₀ V : Subgroup G} (hV : IsElemAbelian 2 V) (hYV
     exact (mem_preTil_iff_of_mem Y V hV _ hgV).2 ((c23ne_mem_comap_iff hV hYV₀ S hgV).2 hg)
 
 omit [Finite G] in
-private theorem c23ne_modmap_mem_cTilde_iff {M V₀ V : Subgroup G} {g : G} :
-    g ∈ F11.CTilde M V₀ V ↔ g ∈ M ∧ g ∈ Subgroup.normalizer (V₀ : Set G) ∧
-      ∀ v ∈ V, g * v * g⁻¹ * v⁻¹ ∈ V₀ := by
-  unfold F11.CTilde
-  simp only [Subgroup.mem_iInf]
-  constructor
-  · intro h
-    have h1 := h 1 V.one_mem
-    exact ⟨h1.1, h1.2.1, fun v hv => (h v hv).2.2⟩
-  · rintro ⟨h1, h2, h3⟩ v hv
-    exact ⟨h1, h2, h3 v hv⟩
-
-omit [Finite G] in
 theorem c23ne_imgTil_le_fixV {Y V₀ V : Subgroup G} (hV : IsElemAbelian 2 V) {K : Subgroup G}
     (hK₀ : K ≤ centralizer (V₀ : Set G)) : imgTil Y V hV V₀ ≤ fixV (barSub Y V hV K) := by
   intro q hq
@@ -216,7 +203,7 @@ theorem c23ne_equiv_bar {D : Data G} {V₀ V L : Subgroup G} {hV : IsElemAbelian
       have hQ : (k : G) ∈ c23neQ2 K₁ K₂ := by
         rw [← hctx.ker]
         refine ⟨?_, hK k.2⟩
-        exact c23ne_modmap_mem_cTilde_iff.2 ⟨hKM k.2, (hKV k.2).2, hcomm⟩
+        exact c23ne_mem_cTilde_iff.2 ⟨hKM k.2, (hKV k.2).2, hcomm⟩
       show (k : G) * v * (k : G)⁻¹ * v⁻¹ ∈ ⁅V, c23neQ2 K₁ K₂⁆
       rw [← Subgroup.commutator_comm]
       exact Subgroup.commutator_mem_commutator hQ hv

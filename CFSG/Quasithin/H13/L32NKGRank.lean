@@ -1,7 +1,8 @@
 module
 
 public import CFSG.Quasithin.H13.L32NKGG22
-public import Certificates.Certificate7115
+import Certificates.Kernel.Misc.G22C.RankFinal
+public import CFSG.Quasithin.H13.L32NKGRankInputs
 
 public section
 
@@ -49,7 +50,7 @@ theorem kgG22RankModel :
   have hc'a : cx ≠ ax := fun h => hca (by rw [h])
   have hc'b : cx ≠ bx := fun h => hcb (by rw [h])
   have hc'ab : cx ≠ mulC ax bx := fun h => hcab (by rw [h, hmul (validC_of_mem hbx)])
-  have hcheck := Certificates.certificate7115
+  have hcheck := KD.G22C.cert7115_ok
   simp only [g22RankCheck, List.all_eq_true] at hcheck
   have h1 := hcheck ax haI bx (List.mem_filter.mpr ⟨hbI, hcomm hax hbx hab⟩)
   simp only [Bool.or_eq_true, beq_iff_eq, List.all_eq_true] at h1

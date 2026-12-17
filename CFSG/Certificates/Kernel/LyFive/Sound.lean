@@ -3,6 +3,7 @@ module
 
 public import Certificates.Data.Kernel.LyFive
 public import CFSG.Certificates.Kernel.LyOmega.Sound
+import CFSG.Certificates.Kernel.LyOmega.SoundMulCore
 
 public section
 
@@ -11,30 +12,11 @@ namespace CFSG.KS.LyFive
 open CFSG.KC.LyFive CFSG.KC.LyOm CFSG.KC.Loop CFSG.KC.LL CFSG.KC.Ord CFSG.KS.LyOm
   CFSG.RankThree.Native
 
-theorem strictN_eq (v : ℕ) (k : ℕ → ℕ) : strictN v k = k v := by cases v <;> rfl
-
 theorem strictL_eq (v : ℕ) (k : ℕ → List ℕ) : strictL v k = k v := by cases v <;> rfl
-
-theorem letB_eq (v : ℕ) (k : ℕ → Bool) : letB v k = k v := by cases v <;> rfl
 
 theorem bAnd_true {a b : Bool} (h : Bool.rec (motive := fun _ => Bool) false b a = true) :
     a = true ∧ b = true := by
   cases a <;> simp_all
-
-theorem bIf_eq (c t e : Bool) : Bool.rec (motive := fun _ => Bool) e t c = if c = true then t else e := by
-  cases c <;> rfl
-
-theorem nIf_eq (c : Bool) (t e : ℕ) :
-    Bool.rec (motive := fun _ => ℕ) e t c = if c = true then t else e := by
-  cases c <;> rfl
-
-theorem beq_eq {a b : ℕ} (h : Nat.beq a b = true) : a = b := Nat.eq_of_beq_eq_true h
-
-theorem fldW_lt (r o w : ℕ) : fldW r o w < 2 ^ w := by
-  unfold fldW
-  change (r >>> o) &&& ((1 <<< w) - 1) < 2 ^ w
-  rw [Nat.shiftLeft_eq, Nat.one_mul, Nat.and_two_pow_sub_one_eq_mod]
-  exact Nat.mod_lt _ (Nat.two_pow_pos w)
 
 @[expose] def InsLt : FiveIns → Prop
   | .mu i j k => i < 65 ∧ j < 65 ∧ k < 65
@@ -71,9 +53,9 @@ theorem wordR_sound {G : ℕ → ℕ} {M : ℕ → Matrix (Fin 111) (Fin 111) (Z
   | [], X, hX, _ => ⟨hX, by simp [wordR]⟩
   | l :: w, X, hX, hG => by
     have e : wordR (fMul C) G X (l :: w) = wordR (fMul C) G (fMul C X (G l)) w :=
-      strictN_eq (fMul C X (G l)) (fun v => wordR (fMul C) G v w)
+      Ord.strictN_eqO (fMul C X (G l)) (fun v => wordR (fMul C) G v w)
     obtain ⟨cl, el⟩ := hG l List.mem_cons_self
-    have m := fMul_sound hC hX cl
+    have m := MC.fMul_sound hC hX cl
     obtain ⟨c, e2⟩ := wordR_sound w (fMul C X (G l)) m.1 (fun l' hl' => hG l' (List.mem_cons_of_mem _ hl'))
     rw [e]
     refine ⟨c, ?_⟩
@@ -101,19 +83,19 @@ theorem powF_sound {X : ℕ} (hX : LCanon 12 111 111 X) :
   | e + 1 => by
     obtain ⟨c, h⟩ := powF_sound hX e
     have ee : powF C X (e + 1) = fMul C (powF C X e) X :=
-      strictN_eq (powF C X e) (fun a => fMul C a X)
-    have m := fMul_sound hC c hX
+      Ord.strictN_eqO (powF C X e) (fun a => fMul C a X)
+    have m := MC.fMul_sound hC c hX
     rw [ee]
     exact ⟨m.1, by rw [m.2, h, pow_succ]⟩
 
 theorem pow5F_sound {X : ℕ} (hX : LCanon 12 111 111 X) :
     LCanon 12 111 111 (pow5F C X) ∧ bigM (pow5F C X) = bigM X ^ 5 := by
-  have m2 := fMul_sound hC hX hX
-  have m4 := fMul_sound hC m2.1 m2.1
-  have m5 := fMul_sound hC m4.1 hX
+  have m2 := MC.fMul_sound hC hX hX
+  have m4 := MC.fMul_sound hC m2.1 m2.1
+  have m5 := MC.fMul_sound hC m4.1 hX
   have e : pow5F C X = fMul C (fMul C (fMul C X X) (fMul C X X)) X := by
     unfold pow5F
-    rw [strictN_eq, strictN_eq]
+    rw [Ord.strictN_eqO, Ord.strictN_eqO]
   rw [e]
   refine ⟨m5.1, ?_⟩
   rw [m5.2, m4.2, m2.2]
@@ -127,7 +109,7 @@ theorem slpStepF_sound {R : List ℕ} {Rm : ℕ → Matrix (Fin 111) (Fin 111) (
   cases ins with
   | mu i j k =>
     obtain ⟨hi, hj, hk⟩ := hins
-    have m := fMul_sound hC (hget i hi).1 (hget j hj).1
+    have m := MC.fMul_sound hC (hget i hi).1 (hget j hj).1
     change RegRep (strictL _ _) _
     rw [strictL_eq]
     refine ⟨by rw [List.length_set, hlen], fun t ht => ?_⟩
@@ -166,14 +148,14 @@ theorem edgeF_sound {C : BConsts} {G : ℕ → ℕ} {cj : List ℕ} {l Mp Mo : �
     (l < 8 → fMul C (G (cj.getD l 0)) Mp = fMul C Mo (G (cj.getD l 0))) ∧
       (¬ l < 8 → powF C Mp (l - 6) = Mo) := by
   unfold edgeF at h
-  rw [bIf_eq] at h
+  rw [ON.bIfE] at h
   by_cases hl : l < 8
   · have hb : Nat.blt l 8 = true := Nat.blt_eq.mpr hl
-    rw [ite_eq_left hb, letB_eq] at h
-    exact ⟨fun _ => beq_eq h, fun h' => absurd hl h'⟩
+    rw [ite_eq_left hb, SporSch.HNXP.letB_eq'] at h
+    exact ⟨fun _ => Nat.eq_of_beq_eq_true h, fun h' => absurd hl h'⟩
   · have hb : ¬ Nat.blt l 8 = true := fun e => hl (Nat.blt_eq.mp e)
     rw [ite_eq_right hb] at h
-    exact ⟨fun h' => absurd h' hl, fun _ => beq_eq h⟩
+    exact ⟨fun h' => absurd h' hl, fun _ => Nat.eq_of_beq_eq_true h⟩
 
 @[expose] def TreeRec (C : BConsts) (G : ℕ → ℕ) (TB cj rt : List ℕ) (i : ℕ) : Prop :=
   recF TB i 0 14 < 15625 ∧ ((100 ≤ recF TB i 27 7 ∧ recF TB i 27 7 < 117 ∧
@@ -204,7 +186,7 @@ theorem treeGo_sound {C : BConsts} {G : ℕ → ℕ} {TB cj rt : List ℕ} {NT :
             (Nat.beq o (rt.getD (Nat.sub l 100) 0))) (Nat.blt l 117))
         (Nat.ble 100 l)) (Nat.blt o 15625)) (Nat.blt i NT) = true at h
     have hi : Nat.blt i NT = true := Nat.blt_eq.mpr (by omega)
-    rw [hi, letB_eq, letB_eq] at h
+    rw [hi, SporSch.HNXP.letB_eq', SporSch.HNXP.letB_eq'] at h
     obtain ⟨ho, h⟩ := bAnd_true h
     have ho' : recF TB i 0 14 < 15625 := Nat.blt_eq.mp ho
     by_cases hr : 100 ≤ recF TB i 27 7
@@ -215,19 +197,19 @@ theorem treeGo_sound {C : BConsts} {G : ℕ → ℕ} {TB cj rt : List ℕ} {NT :
       rcases Nat.lt_or_ge i' (i + 1) with hlt | hge
       · have e : i' = i := by omega
         subst e
-        exact ⟨ho', Or.inl ⟨hr, Nat.blt_eq.mp h117, beq_eq hrt⟩⟩
+        exact ⟨ho', Or.inl ⟨hr, Nat.blt_eq.mp h117, Nat.eq_of_beq_eq_true hrt⟩⟩
       · exact treeGo_sound f (i + 1) pp Mp hinv h i' hge (by omega) h3
     · have hb : Nat.ble 100 (recF TB i 27 7) = false :=
         Bool.eq_false_iff.mpr fun e => hr (Nat.ble_eq.mp e)
-      rw [hb, letB_eq] at h
+      rw [hb, SporSch.HNXP.letB_eq'] at h
       obtain ⟨hpi, h⟩ := bAnd_true h
       obtain ⟨hl11, h⟩ := bAnd_true h
       have hl100 : recF TB i 27 7 < 100 := by omega
-      have hp8 : recF TB i 14 13 < 8192 := fldW_lt _ _ _
+      have hp8 : recF TB i 14 13 < 8192 := SB6.fldW_lt _ _ _
       by_cases hpp : Nat.beq (recF TB i 14 13) pp = true
       · rw [hpp] at h
         obtain ⟨he, h⟩ := bAnd_true h
-        have epp : recF TB i 14 13 = pp := beq_eq hpp
+        have epp : recF TB i 14 13 = pp := Nat.eq_of_beq_eq_true hpp
         rcases Nat.lt_or_ge i' (i + 1) with hlt | hge
         · have e : i' = i := by omega
           subst e
@@ -239,7 +221,7 @@ theorem treeGo_sound {C : BConsts} {G : ℕ → ℕ} {TB cj rt : List ℕ} {NT :
           first | exact he
         · exact treeGo_sound f (i + 1) pp Mp hinv h i' hge (by omega) h3
       · have hpp' : Nat.beq (recF TB i 14 13) pp = false := Bool.eq_false_iff.mpr hpp
-        rw [hpp', letB_eq] at h
+        rw [hpp', SporSch.HNXP.letB_eq'] at h
         obtain ⟨he, h⟩ := bAnd_true h
         rcases Nat.lt_or_ge i' (i + 1) with hlt | hge
         · have e : i' = i := by omega
@@ -284,21 +266,21 @@ theorem posOK_sound {TB PB : List ℕ} {NT : ℕ} (h : posOK TB PB NT = true) :
       (posF PB n ≠ 16383 → posF PB n < NT ∧ recF TB (posF PB n) 0 14 = n) := by
   intro n hn
   have h1 := allBelow_spec h n hn (Nat.lt_of_lt_of_le hn (by norm_num))
-  rw [letB_eq, bIf_eq] at h1
+  rw [SporSch.HNXP.letB_eq', ON.bIfE] at h1
   by_cases hq : posF PB n = 16383
   · have hb : Nat.beq (posF PB n) 16383 = true := by rw [hq]; rfl
-    rw [ite_eq_left hb, bIf_eq] at h1
+    rw [ite_eq_left hb, ON.bIfE] at h1
     refine ⟨fun _ => ?_, fun h' => absurd hq h'⟩
     by_cases h0 : n = 0
     · exact Or.inl h0
-    · have hb0 : ¬ Nat.beq n 0 = true := fun e => h0 (beq_eq e)
+    · have hb0 : ¬ Nat.beq n 0 = true := fun e => h0 (Nat.eq_of_beq_eq_true e)
       rw [ite_eq_right hb0] at h1
       obtain ⟨a1, a2⟩ := bAnd_true h1
-      exact Or.inr ⟨Nat.le_of_ble_eq_true a1, beq_eq a2⟩
-  · have hb : ¬ Nat.beq (posF PB n) 16383 = true := fun e => hq (beq_eq e)
+      exact Or.inr ⟨Nat.le_of_ble_eq_true a1, Nat.eq_of_beq_eq_true a2⟩
+  · have hb : ¬ Nat.beq (posF PB n) 16383 = true := fun e => hq (Nat.eq_of_beq_eq_true e)
     rw [ite_eq_right hb] at h1
     obtain ⟨a1, a2⟩ := bAnd_true h1
-    exact ⟨fun h' => absurd h' hq, fun _ => ⟨Nat.blt_eq.mp a1, beq_eq a2⟩⟩
+    exact ⟨fun h' => absurd h' hq, fun _ => ⟨Nat.blt_eq.mp a1, Nat.eq_of_beq_eq_true a2⟩⟩
 
 theorem baseBlk_sound {C : BConsts} {G : ℕ → ℕ} {PB : List ℕ} {c : ℕ} (h : baseBlk C G PB c = true) :
     ∀ t < 25, posF PB (3125 * (1 + c / 25) + 5 * (25 * (c % 25) + t)) = 16383 →
@@ -309,7 +291,7 @@ theorem baseBlk_sound {C : BConsts} {G : ℕ → ℕ} {PB : List ℕ} {c : ℕ} 
     25 h t ht
   change baseF C G PB (3125 * (1 + c / 25) + 5 * (25 * (c % 25) + t)) = true at h1
   unfold baseF at h1
-  rw [bIf_eq, ite_eq_left (by rw [hpos]; rfl)] at h1
+  rw [ON.bIfE, ite_eq_left (by rw [hpos]; rfl)] at h1
   intro e
   rw [e, Nat.beq_refl] at h1
   exact absurd h1 (by decide)

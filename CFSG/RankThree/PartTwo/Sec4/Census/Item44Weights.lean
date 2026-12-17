@@ -3,6 +3,7 @@ module
 public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 public import Mathlib.LinearAlgebra.Eigenspace.Pi
 public import Mathlib.LinearAlgebra.Eigenspace.Semisimple
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -195,21 +196,6 @@ theorem mul_comm_of_mem_closure_pair {G : Type*} [Group G] {a b : G} (hab : a * 
       rw [inv_mul_eq_iff_eq_mul, ← mul_assoc, hv, mul_assoc, mul_inv_cancel, mul_one]
   exact mem_centralizer_iff.mp (hcen hy) x hx
 
-theorem mem_normalizer_of_forall_conj_mem {G : Type*} [Group G] {H : Subgroup G} [Finite H]
-    {g : G} (h : ∀ x ∈ H, g * x * g⁻¹ ∈ H) : g ∈ normalizer H := by
-  rw [mem_normalizer_iff]
-  intro x
-  refine ⟨h x, fun hx => ?_⟩
-  let c : H → H := fun y => ⟨g * y * g⁻¹, h y y.2⟩
-  have hc : Function.Injective c := fun y₁ y₂ e => by
-    have h1 := congrArg Subtype.val e
-    simp only [c, mul_left_inj, mul_right_inj] at h1
-    exact Subtype.ext h1
-  obtain ⟨y, hy⟩ := (Finite.injective_iff_surjective.mp hc) ⟨g * x * g⁻¹, hx⟩
-  have h1 := congrArg Subtype.val hy
-  simp only [c, mul_left_inj, mul_right_inj] at h1
-  exact h1 ▸ y.2
-
 theorem commute_of_isPGroup {r : ℕ} [hr : Fact r.Prime] (hr5 : 5 ≤ r) (hrF : (r : F) ≠ 0)
     {Q : Subgroup (GL (Fin 4) F)} [Finite Q] (hQ : IsPGroup r Q) :
     ∀ a ∈ Q, ∀ b ∈ Q, a * b = b * a := by
@@ -292,7 +278,7 @@ theorem commute_of_isPGroup {r : ℕ} [hr : Fact r.Prime] (hr5 : 5 ≤ r) (hrF :
       rw [this]
       exact inv_mem hv
   obtain ⟨k, hk1, hk4, hk⟩ := exists_pow_commute_of_mem_normalizer hAcomm hcardA
-    (mem_normalizer_of_forall_conj_mem hconj)
+    (StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem hconj)
   have hYk : ∀ j : ℕ, Y ^ j * X = Z ^ j * X * Y ^ j := by
     intro j
     induction j with

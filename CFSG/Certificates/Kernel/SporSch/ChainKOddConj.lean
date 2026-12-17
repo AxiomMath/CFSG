@@ -20,7 +20,7 @@ theorem pbK_cons (n w m p : Nat) (b : Bool) (eb : List Bool) :
       (pbK n w m p eb)) else pcomp n w m (pbK n w m p eb) (pbK n w m p eb) := by
   have e : pbK n w m p (b :: eb) = strictN (pcomp n w m (pbK n w m p eb) (pbK n w m p eb))
       (fun s => nIf(b, pcomp n w m p s, s)) := rfl
-  rw [e, Orb.strictN_eq, Orb.nIf_eq]
+  rw [e, QMdlK.strictN_q, KC.SlpM.chk_nIf]
 
 theorem prep_pbK {P : Nat} {g : Equiv.Perm (Fin n)} (hn : n < 2 ^ 32) (hw : 0 < w)
     (hP : PRep n w P g) (sP : P >>> (n * w) = 0) :
@@ -150,7 +150,7 @@ theorem chainK_oddConj (hk : 2 ≤ k) {eb : List Bool} {ws : List (Nat × Nat)}
           (pcomp n w (mask w) (pcomp n w (mask w) (pidn n w) (TR (roff n (n * w) (LR 0) + k₀)))
             (TR (roff n (n * w) (LR 1) + k₁))) 0 := by
       unfold cntOddBad2K start2
-      rw [Orb.strictN_eq, Orb.strictN_eq]
+      rw [QMdlK.strictN_q, QMdlK.strictN_q]
       rfl
     rw [e1, enumFrom_spec hQ (q := q) (fun P x hP sP => oddBadK_eq hsz hP sP hws') (k - 2) 2
       (by omega) _ _ 0 (prep_pcomp hn32 (prep_pcomp hn32 (prep_pidn hf.1 hf.2) t0) t1)

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseNoBL5
 public import CFSG.LocalAnalysis.StandardType.GGTableBNoncyclic
+import CFSG.GroupTheory.ElemAbelianClosure
 
 public section
 
@@ -146,7 +147,7 @@ theorem exists_inf_eq_zpowers_of_ggL43 {p : ℕ} {B Bs : Subgroup G} {x : G}
     have := Subgroup.card_le_of_le (show D ≤ Subgroup.zpowers x from h)
     rw [hDcard, hZcard] at this
     omega
-  have hxB : ∀ b ∈ B₁, x * b = b * x := fun b hb => mul_comm_of_isElemAbelian hBs hxBs hb.1
+  have hxB : ∀ b ∈ B₁, x * b = b * x := fun b hb => Open.IsElemAbelian.comm hBs hxBs hb.1
   have heS : e ∈ B₁ ⊔ Subgroup.zpowers x := by
     rw [← h43.2]
     exact hDBs heD

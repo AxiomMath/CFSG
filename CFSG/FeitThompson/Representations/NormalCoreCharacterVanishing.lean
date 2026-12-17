@@ -183,3 +183,20 @@ theorem eq_zero_of_forall_mem_centralizer [Finite K] {H : Subgroup K} [H.Normal]
     (inf_centralizer_eq_bot_iff.2 hg)
 
 end CFSG.FeitThompson
+
+end
+
+namespace CFSG.FeitThompson
+open scoped ComplexOrder
+set_option autoImplicit true
+set_option maxSynthPendingDepth 3
+variable {G : Type*} [Fintype G]
+
+public theorem IsOrthonormalFamily.cfInner_eq_ite {ι : Type*} [DecidableEq ι] {η : ι → G → ℂ}
+    (hη : IsOrthonormalFamily η) (i j : ι) :
+    cfInner (η i) (η j) = if i = j then 1 else 0 := by
+  by_cases h : i = j
+  · subst h; simp [hη.cfInner_self i]
+  · simp [h, isOrthogonal_iff.1 (hη.isOrthogonal h)]
+
+end CFSG.FeitThompson

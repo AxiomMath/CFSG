@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGExcKGSFCoreAux
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -27,11 +28,11 @@ theorem sf_core_abstract [Finite A] {p : ℕ} (hp : p.Prime)
       E.map (MulAut.conj κ).toMonoidHom = B ⊓ Inn) := by
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨s, hs⟩ := exists_card_eq_pow hE
-  have hE0s : IsElemAbelian p (B ⊓ Inn) := isElemAbelian_of_le hB inf_le_left
+  have hE0s : IsElemAbelian p (B ⊓ Inn) := LocalAnalysis.RankFourTheoremC.crossRank_isElemAbelian_of_le hB inf_le_left
   obtain ⟨r, hr⟩ := exists_card_eq_pow hE0s
   obtain ⟨m, hm⟩ := exists_card_eq_pow hB
   obtain ⟨g, hgInn, hg⟩ := exists_conj_le_sylow_of_normal hN P
-    (inf_le_right : B ⊓ Inn ≤ Inn) (isElemAbelian_isPGroup hE0s)
+    (inf_le_right : B ⊓ Inn ≤ Inn) (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE0s)
   let E0 : Subgroup A := (B ⊓ Inn).map (MulAut.conj g).toMonoidHom
   have hE0 : IsElemAbelian p E0 := isElemAbelian_map_conj hE0s g
   have hE0card : Nat.card E0 = p ^ r := (card_map_conj (B ⊓ Inn) g).trans hr
@@ -45,10 +46,10 @@ theorem sf_core_abstract [Finite A] {p : ℕ} (hp : p.Prime)
     obtain ⟨X, Y, hXE0, hYE0, hXcard, hYcard, hXY⟩ :=
       exists_two_subgroups hE0 hE0card hspos hlt
     have hXP : X ≤ (P : Subgroup N).map N.subtype := hXE0.trans hE0P
-    have hXA : IsElemAbelian p X := isElemAbelian_of_le hE0 hXE0
+    have hXA : IsElemAbelian p X := LocalAnalysis.RankFourTheoremC.crossRank_isElemAbelian_of_le hE0 hXE0
     have hXeq : X = E := huniq X hXP hXA (by rw [hXcard, hs])
     have hYP : Y ≤ (P : Subgroup N).map N.subtype := hYE0.trans hE0P
-    have hYA : IsElemAbelian p Y := isElemAbelian_of_le hE0 hYE0
+    have hYA : IsElemAbelian p Y := LocalAnalysis.RankFourTheoremC.crossRank_isElemAbelian_of_le hE0 hYE0
     have hYeq : Y = E := huniq Y hYP hYA (by rw [hYcard, hs])
     exact absurd (hXeq.trans hYeq.symm) hXY
   ·

@@ -8,24 +8,12 @@ namespace CFSG.StandardType.GGHalf
 
 open CFSG.LieType.Universal.SpecialLinear Matrix
 
-theorem transvection_mem_slOn {N : ℕ} {S : Set (Fin N)} {a b : Fin N} (hab : a ≠ b) (c : F2)
-    (ha : a ∈ S) (hb : b ∈ S) : SpecialLinearGroup.transvection hab c ∈ slOn N S :=
-  Subgroup.subset_closure ⟨a, b, hab, c, ha, hb, rfl⟩
-
 theorem weylRep_eq_slPerm (n : ℕ) (k : Fin n) :
     weylRep n F2 k = slPerm gf2_two (Equiv.swap k.castSucc k.succ) :=
   (slPerm_swap_castSucc_succ gf2_two k).symm
 
 theorem slOn_mono {N : ℕ} {S S' : Set (Fin N)} (h : S ⊆ S') : slOn N S ≤ slOn N S' :=
   Subgroup.closure_mono fun _ ⟨a, b, hab, c, ha, hb, ht⟩ => ⟨a, b, hab, c, h ha, h hb, ht⟩
-
-theorem slOn_univ (N : ℕ) : slOn N Set.univ = ⊤ := by
-  rw [eq_top_iff, ← Matrix.SpecialLinearGroup.closure_range_toSpecialLinearGroup_eq_top_of_field
-    (ι := Fin N) (K := F2)]
-  rw [Subgroup.closure_le]
-  rintro _ ⟨t, rfl⟩
-  rw [Matrix.TransvectionStruct.toSpecialLinearGroup_def]
-  exact transvection_mem_slOn t.hij t.c (Set.mem_univ _) (Set.mem_univ _)
 
 private theorem mem_of_transvection_mul {G : Type*} [Group G] {H : Subgroup G} {A B C : G}
     (key : A * B = B * A * C) (hA : A ∈ H) (hB : B ∈ H) : C ∈ H := by

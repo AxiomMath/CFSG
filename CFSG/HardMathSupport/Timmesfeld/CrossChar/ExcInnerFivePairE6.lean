@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerFivePairFrame
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -42,14 +44,6 @@ theorem e6PhiTwoWeyl_pair_data {i : Fin Tag.E6.rank} (hi : i = 0 ∨ i = 5) :
     rcases hi with rfl | rfl <;> revert hmem <;> decide +kernel
   · have hmem := isRoot_iff_mem_artifactRoots.1 h
     rcases hi with rfl | rfl <;> revert hmem <;> decide +kernel
-
-theorem add_one_dvd_sq_sub_one (q : ℕ) : q + 1 ∣ q ^ 2 - 1 := by
-  rcases Nat.eq_zero_or_pos q with rfl | hq
-  · simp
-  · refine ⟨q - 1, ?_⟩
-    have h1 : 1 ≤ q ^ 2 := Nat.one_le_pow _ _ hq
-    zify [h1, hq]
-    ring
 
 end Roots
 
@@ -229,13 +223,13 @@ theorem exists_rigid_frame_E6_two {K : Type} [Field K] [Finite K]
       obtain ⟨Y, hYΓ, hYp, hYspan, hYord, hYcomm⟩ := exists_frame_pair_untw (τ := Tag.E6) rfl
         hFr hK4 hg0C hg0 (isRoot_single _ i) hww h0 hpr hmr
       exact ⟨Y, hYΓ, hYp, hYspan, fun p hp hp2 hpq => hYord p hp hp2
-        (hpq.trans (add_one_dvd_sq_sub_one _)), hYcomm, fun h => absurd h hi⟩
+        (hpq.trans (RankThree.PartTwo.Sec13.K135GL12.gl12kE_add_one_dvd _)), hYcomm, fun h => absurd h hi⟩
   choose Z hZΓ hZp hZspan hZord hZcomm hZtor using hpieces
   refine ⟨Z, hZΓ, hZp, hZspan, fun p hp hp2 hpq i => hZord i p hp hp2 hpq, fun δ hδ => ?_⟩
   have hd : LangDescent D 7
       ((baseChangeGL (algebraMap K L)).comp (adjointGroup Tag.E6 K).subtype) :=
     langDescent_untw 3 (Or.inl ⟨rfl, rfl⟩) hFr D rfl Nat.prime_seven (by norm_num)
-      (commutator_adjointGroup_E6_eq_top K)
+      (Dickson.Sec6.I923.commutator_adjointGroup_e6 K)
   have hΓ : D.Γ = langModel Tag.E6 K L g0 := by
     rw [hd.Γ_eq, MonoidHom.range_comp, Subgroup.range_subtype]
     rfl

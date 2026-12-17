@@ -12,30 +12,6 @@ open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.Blueprint CFSG.Assembly.LowTwoRa
   CFSG.GH74.GLS.Stage1.Thm3.Sec4 CFSG.GH74.GLS.Stage1.Thm3.Sec5
 open scoped commutatorElement
 
-theorem isDoubleCoverOfAlt_congr {K L : Type} [Group K] [Group L] (e : K ≃* L) {n : ℕ}
-    (h : IsDoubleCoverOfAlt K n) : IsDoubleCoverOfAlt L n := by
-  obtain ⟨hq, hc, ⟨φ⟩⟩ := h
-  refine ⟨(CFSG.LocalAnalysis.ComponentInitial.isQuasisimple_congr e).1 hq, ?_, ?_⟩
-  · rw [← Nat.card_congr (Subgroup.centerCongr e).toEquiv]; exact hc
-  · have hmap : (center K).map e.toMonoidHom = center L := by
-      ext y
-      simp only [Subgroup.mem_map, MulEquiv.coe_toMonoidHom]
-      constructor
-      · rintro ⟨x, hx, rfl⟩
-        rw [Subgroup.mem_center_iff] at hx ⊢
-        intro g
-        have := hx (e.symm g)
-        have h2 := congrArg e this
-        simpa using h2
-      · intro hy
-        refine ⟨e.symm y, ?_, by simp⟩
-        rw [Subgroup.mem_center_iff] at hy ⊢
-        intro g
-        have := hy (e g)
-        have h2 := congrArg e.symm this
-        simpa using h2
-    exact ⟨(QuotientGroup.congr (center K) (center L) e hmap).symm.trans φ⟩
-
 section Sup
 
 variable {G : Type} [Group G] [Finite G] {z : G} {K : Subgroup G}
@@ -83,7 +59,7 @@ theorem barOf_normal : (barOf z K).Normal := by
 
 theorem cover_bar {n : ℕ} (hcov : IsDoubleCoverOfAlt Lh n) : IsDoubleCoverOfAlt ↥(barOf z K) n := by
   obtain ⟨e⟩ := h.std.K_rigid.2
-  exact isDoubleCoverOfAlt_congr (e.symm.trans h.hatEquivBar) hcov
+  exact IVK.Lifted32.Hyp.isDoubleCoverOfAlt_of_equiv (e.symm.trans h.hatEquivBar) hcov
 
 theorem hyp5B (hF : Step9_8_Fstar) {n : ℕ} (hn8 : 8 ≤ n) (hn11 : n ≤ 11)
     (hcov : IsDoubleCoverOfAlt Lh n) : Hyp5B (CentralizerBar z) (barOf z K) n where

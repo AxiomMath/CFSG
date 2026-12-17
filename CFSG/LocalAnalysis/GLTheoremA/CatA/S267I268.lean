@@ -108,10 +108,10 @@ theorem i268At_of_facts (hZ1 : S267FactZ1) (hZ3 : S267FactZ3) (G : Type) [Group 
       rw [← h1]
       exact (Subgroup.map_eq_bot_iff _).2 (by rw [hπ, QuotientGroup.ker_mk'])
     exact (Subgroup.map_eq_bot_iff_of_injective _ S.subtype_injective).1 h2
-  have hAel' : IsElemAbelian p (A.subgroupOf H) := isElemAbelian_subgroupOf hAel H
+  have hAel' : IsElemAbelian p (A.subgroupOf H) := IsElemAbelian.subgroupOf hAel H
   have hAbel : IsElemAbelian p Ab := CFSG.SectionRank.isElemAbelian_map hAel' π
   have hAbc : Nat.card Ab = p ^ 4 := by
-    rw [hAb, card_map_of_isPGroup hp π hker (isPGroup_of_isElemAbelian hAel'),
+    rw [hAb, card_map_of_isPGroup hp π hker (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hAel'),
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAH).toEquiv, hAc]
   have hcycS : CycModSylow p S := cycModSylow_quot hp hLH hHN N₀ hN₀def hcyc
   have hfin : ∀ hConc : S267Conc268 p S, S267Conc268X p L X := by

@@ -19,6 +19,7 @@ import CFSG.Quasithin.Vol2.Ch12Sec6KGComp
 import CFSG.Quasithin.Vol2.Ch12Sec6KGCompOdd
 import CFSG.Quasithin.Vol2.Ch1Local
 import CFSG.RankThree.PartTwo.KFacts.AutPSL2OrderThree
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -30,15 +31,6 @@ open CFSG.Blueprint (LieModel)
 
 variable {G : Type} [Group G] [Finite G] {L A : Subgroup G} {p e : ℕ}
 
-private theorem mem_normalizer_zpowers_of_conj {G : Type*} [Group G] {u m : G}
-    (h : m * u * m⁻¹ = u ∨ m * u * m⁻¹ = u⁻¹) :
-    m ∈ Subgroup.normalizer (Subgroup.zpowers u : Set G) := by
-  rw [mem_normalizer_iff_map_conj_eq, MonoidHom.map_zpowers]
-  change Subgroup.zpowers (m * u * m⁻¹) = Subgroup.zpowers u
-  rcases h with h | h
-  · rw [h]
-  · rw [h, Subgroup.zpowers_inv]
-
 private theorem overgroup_eq_top_or_le_normalizer
     {F : Type} [Field F] [Finite F] {p f : ℕ} [hp : Fact p.Prime]
     (hF : Nat.card F = p ^ f) (hp2 : p ≠ 2) (hq11 : 11 ≤ p ^ f)
@@ -48,7 +40,7 @@ private theorem overgroup_eq_top_or_le_normalizer
       m ∈ Subgroup.normalizer (Subgroup.zpowers u : Set (PSL2MatrixGroup F)) := by
   classical
   let : Fintype F := Fintype.ofFinite F
-  have hf0 : f ≠ 0 := BenderSuzuki.External.huppert_II_8_27_field_exponent_ne_zero hF
+  have hf0 : f ≠ 0 := Glauberman.Dickson.huppert_II_8_27_field_exponent_ne_zero hF
   have hodd : Odd (p ^ f) := (hp.out.odd_of_ne_two hp2).pow
   have hn6 : 6 ≤ (p ^ f + 1) / 2 := by
     obtain ⟨j, hj⟩ := hodd
@@ -313,14 +305,6 @@ private theorem closure_coe_image_eq_of_map {H G : Type*} [Group H] [Group G] {L
     · intro hx; exact ⟨⟨x, hx⟩, trivial, rfl⟩
   exact h2
 
-private theorem mem_normalizer_zpowers_of_conj_mem {G : Type*} [Group G] [Finite G] {x z : G}
-    (hx : z * x * z⁻¹ ∈ Subgroup.zpowers x) :
-    z ∈ Subgroup.normalizer (Subgroup.zpowers x : Set G) := by
-  rw [mem_normalizer_iff_map_conj_eq, MonoidHom.map_zpowers]
-  refine Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.2 hx) ?_
-  rw [Nat.card_zpowers, Nat.card_zpowers]
-  exact le_of_eq (MulEquiv.orderOf_eq (MulAut.conj z) x).symm
-
 private theorem map_mem_normalizer_zpowers {H K : Type*} [Group H] [Finite H] [Group K]
     [Finite K] (ι : H →* K) (_hι : Function.Injective ι) {x z : H}
     (hz : z ∈ Subgroup.normalizer (Subgroup.zpowers x : Set H)) :
@@ -332,7 +316,7 @@ private theorem map_mem_normalizer_zpowers {H K : Type*} [Group H] [Finite H] [G
       (Subgroup.mem_zpowers x)
     rw [h1] at h
     simpa using h
-  refine mem_normalizer_zpowers_of_conj_mem ?_
+  refine mem_normalizer_zpowers_of_mem ?_
   have h2 : ι (z * x * z⁻¹) ∈ Subgroup.zpowers (ι x) := by
     have h3 : ι (z * x * z⁻¹) ∈ (Subgroup.zpowers x).map ι := ⟨_, hzx, rfl⟩
     rwa [MonoidHom.map_zpowers] at h3
@@ -618,7 +602,7 @@ private theorem pgl2_exists_conj_not_mem_normalizer {F : Type} [Field F] [Finite
       have hxN' : Matrix.ProjectiveSpecialLinearGroup.toPGL (n := Fin 2) (R := F) x ∈
           Subgroup.normalizer (Subgroup.zpowers u : Set (CFSG.GorensteinWalter.PGL2 F)) :=
         hNle hxN
-      refine mem_normalizer_zpowers_of_conj_mem ?_
+      refine mem_normalizer_zpowers_of_mem ?_
       have hconj : Matrix.ProjectiveSpecialLinearGroup.toPGL (n := Fin 2) (R := F) x * u *
           (Matrix.ProjectiveSpecialLinearGroup.toPGL (n := Fin 2) (R := F) x)⁻¹ ∈
             Subgroup.zpowers u :=

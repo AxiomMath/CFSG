@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixOrderPAutDefs
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarRestSpFrame
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 
@@ -59,7 +60,7 @@ theorem exists_frameDiag_of_pow (hf : 1 ≤ f) {p : ℕ} (hpp : p.Prime) (hp2 : 
   obtain ⟨ζ, hζ⟩ := TableBSymp.exists_orderOf_eq_of_dvd (K := GaloisField 2 f) (p := p)
     (by rw [GaloisField.card 2 f (by omega)]; exact hp)
   obtain ⟨P, hPSp, w, hw⟩ := TableBSymp.exists_symplectic_weight_basis_GL
-    (TableBSymp.natCast_ne_zero_of_charTwo hpp hp2) hζ hESp hEel
+    (natCast_ne_zero_of_odd hpp hp2) hζ hESp hEel
   have hPSp' : P ∈ StatedSp n (GaloisField 2 f) := hPSp
   have huE : (u : GL (Fin n ⊕ Fin n) (GaloisField 2 f)) ∈ E := Subgroup.mem_zpowers _
   refine ⟨⟨P, hPSp'⟩, fun i => w i ⟨_, huE⟩, ?_⟩
@@ -68,9 +69,9 @@ theorem exists_frameDiag_of_pow (hf : 1 ≤ f) {p : ℕ} (hpp : p.Prime) (hp2 : 
   simp only [RestSp.frameDiag, Subgroup.coe_mul, Subgroup.coe_inv, RestSp.coe_equiv_diagonal]
   calc ((u : StatedSp n (GaloisField 2 f)) : GL (Fin n ⊕ Fin n) (GaloisField 2 f)) =
       (u : GL (Fin n ⊕ Fin n) (GaloisField 2 f)) * P * P⁻¹ := by group
-    _ = P * TauCeti.diagGL (TableBSymp.pairedUnits fun i => w i ⟨_, huE⟩) * P⁻¹ := by
+    _ = P * Matrix.GeneralLinearGroup.diagonal (TableBSymp.pairedUnits fun i => w i ⟨_, huE⟩) * P⁻¹ := by
         rw [show ((u : StatedSp n (GaloisField 2 f)) : GL (Fin n ⊕ Fin n) (GaloisField 2 f)) *
-          P = P * TauCeti.diagGL (TableBSymp.pairedUnits fun i => w i ⟨_, huE⟩) from h1]
+          P = P * Matrix.GeneralLinearGroup.diagonal (TableBSymp.pairedUnits fun i => w i ⟨_, huE⟩) from h1]
 
 theorem exists_conj_mem_centralizer_split {G : Type} [Group G] [Finite G] {p : ℕ}
     {Bs G₀ : Subgroup G} {ψ : StatedSp n (GaloisField 2 f) →* G}

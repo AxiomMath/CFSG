@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartTwo.Sec4.RonanEpsSU2
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowHU4
 import CFSG.RankThree.PartTwo.Sec4.RonanK432DiagThree
 import CFSG.RankThree.PartTwo.Sec4.RonanK432RowSU4Two
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -150,7 +152,7 @@ theorem u4Eps_good_SU4 {p : ℕ} [Fact p.Prime] (hp : 3 < p) (hp2 : p % 3 = 2)
       Set (GL (Fin 4) (GaloisField p (2 * 1)))) ⊓
         SUid (unitaryInvolution (GaloisField p (2 * 1)) p 1) 4) := by
   have hpp : p.Prime := Fact.out
-  have hK := u4_card_galoisField p
+  have hK := card_galoisField_two_mul_one p
   have h := Sec4.unitaryFieldData_galoisField p 1 le_rfl
   have hσ : ∀ c, unitaryInvolution (GaloisField p (2 * 1)) p 1 c = h.bar c := fun c => by
     rw [unitaryInvolution_apply, h.bar_apply]
@@ -187,7 +189,7 @@ theorem u4Eps_good_SU4 {p : ℕ} [Fact p.Prime] (hp : 3 < p) (hp2 : p % 3 = 2)
 theorem u4Eps_good_projSU {p : ℕ} [Fact p.Prime] (hp : 3 < p) (hp2 : p % 3 = 2)
     (x : projSU 4 p 1) (hx : orderOf x = 3) :
     GoodEps (Subgroup.centralizer ({x} : Set (projSU 4 p 1))) := by
-  have hK := u4_card_galoisField p
+  have hK := card_galoisField_two_mul_one p
   have hproj : projSU 4 p 1 =
       projImage (SUid (unitaryInvolution (GaloisField p (2 * 1)) p 1) 4) := by
     rw [SUid_eq_statedSU hK 4, CFSG.PGLModel.projImage_statedSU]
@@ -208,7 +210,7 @@ theorem rowSEpsOf_four_SU_mod_two : ∀ (p : ℕ) [Fact p.Prime], 3 < p → p % 
     RowSEpsOf (projSU 4 p 1) := by
   intro p _ hp hp2 S _ _ hs hna ⟨e⟩
   have := hs
-  exact noCfgSEps_of_goodEps_model e (center_eq_bot_of_simple_nonab hna)
+  exact noCfgSEps_of_goodEps_model e (center_eq_bot_of_nonabelian hna)
     (not_three_dvd_outer_of_mulEquiv e RonanK432.not_three_dvd_card_outer_projSU_four_prime)
     (fun x hx => u4Eps_good_projSU hp hp2 x hx)
 

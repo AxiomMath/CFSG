@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec17.Item17HeadProofDefs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -63,8 +64,8 @@ theorem map_conj_x1720 {A : Subgroup G} {c : G} {L Y₀ : Subgroup G} (h : Sec17
     (x1720 A Y₀ S L).map (MulAut.conj n).toMonoidHom = x1720 A Y₀ S L := by
   have hnM : n ∈ Subgroup.normalizer (Y₀ : Set G) := h.normalizer_le hnA
   rw [x1720, Subgroup.map_sup, map_conj_delta hnA,
-    Late.map_conj_eq_of_mem_normalizer (normalizer_le_normalizer_cQuot Y₀ hnM),
-    Late.map_conj_eq_of_mem_normalizer hnSL]
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (normalizer_le_normalizer_cQuot Y₀ hnM),
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hnSL]
 
 end HeadProof
 
@@ -92,7 +93,7 @@ theorem rank3II_17_20_le_of (h : Sec17Y1 G A c L Y₀ Y₁ S p P) (hC : Claim172
   have hmS : x⁻¹ * n ∈ Subgroup.normalizer (S : Set G) := by
     rw [Subgroup.mem_normalizer_iff_map_conj_eq]
     show S.map (MulAut.conj (x⁻¹ * n)).toMonoidHom = S
-    rw [← map_conj_map_conj, hxS, map_conj_map_conj, inv_mul_cancel, map_conj_one]
+    rw [← map_conj_map_conj, hxS, map_conj_map_conj, inv_mul_cancel, LieType.Steinberg.map_conj_one]
   have hker : A.normalizerMonoidHom ⟨x⁻¹, hxN⟩ = 1 := by
     rw [← MonoidHom.mem_ker, Subgroup.normalizerMonoidHom_ker, Subgroup.mem_subgroupOf]
     exact inv_mem hxC

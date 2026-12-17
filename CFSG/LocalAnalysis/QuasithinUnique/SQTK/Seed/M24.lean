@@ -11,8 +11,6 @@ namespace CFSG.QuasithinUnique.SQTK
 
 open TauCeti
 
-private theorem presentation_eq : SporadicName.M24.presentation = Sporadic.m24Presentation := rfl
-
 /-- The group presented by the ATLAS presentation of `M24` is simple: it is isomorphic to the
 native Mathieu group `Blueprint.NativeSporadic.M24`, whose simplicity is
 `CFSG.Sporadic.Mathieu.fam_m24_simplicity`. This is a global instance (rather than a local
@@ -28,8 +26,8 @@ theorem nonempty_mulEquiv_carrier_M24 :
     nontrivial_of_two_le_natCard (k := 244823040) (by norm_num)
       (le_of_eq CFSG.Sporadic.Mathieu.card_M24.symm)
   exact nonempty_mulEquiv_of_relators_two SporadicName.M24.presentation
-    (by rw [presentation_eq]; exact CFSG.Sporadic.Bridge.M24.generatorCount_eq)
-    (by rw [presentation_eq]; exact CFSG.Sporadic.Bridge.M24.relators_eval)
+    (by rw [SporadicName.presentation_M24]; exact TauCeti.Sporadic.m24Presentation_generatorCount)
+    (by rw [SporadicName.presentation_M24]; exact CFSG.Sporadic.Bridge.M24.relators_eval)
     CFSG.Sporadic.Bridge.M24.closure_gen
 
 end CFSG.QuasithinUnique.SQTK

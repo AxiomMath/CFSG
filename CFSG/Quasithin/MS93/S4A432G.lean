@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.MS93.S4A432F
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
+import CFSG.Shared.Quasithin.MS93.SkHyp
 
 public section
 
@@ -69,7 +71,7 @@ theorem eq_bot_of_le_usup_all {F : Type} [Field F] [Fintype F] {φ : ↥M →* �
   have hIl₀ : I ≤ Usup (puAmalgam h.le) ω l₀ := iInf₂_le l₀ hl₀
   have hUn : stab (puAmalgam h.le) ω ≤
       Subgroup.normalizer (Uloc h.le L ω : Set (puAmalgam h.le).Universal) :=
-    stab_le_normalizer_puTrans h.le (S4A.Uq_normal h) ω
+    stab_le_normalizer_puTrans h.le (S36.Uq_normal h) ω
   have hUsU : ∀ l : Vtx (puAmalgam h.le), (puAmalgam h.le).treeGraph.Adj ω l →
       Usup (puAmalgam h.le) ω l ≤ Uloc h.le L ω := by
     intro l hl
@@ -79,7 +81,7 @@ theorem eq_bot_of_le_usup_all {F : Type} [Field F] [Fintype F] {φ : ↥M →* �
   have hIU : I ≤ Uloc h.le L ω := hIl₀.trans (hUsU l₀ hl₀)
   have hIn : stab (puAmalgam h.le) ω ≤
       Subgroup.normalizer (I : Set (puAmalgam h.le).Universal) := by
-    refine le_normalizer_of_map_conj_le fun g hg => le_iInf₂ fun l hl => ?_
+    refine AGLEmbedding.le_normalizer_of_forall_map_conj_le fun g hg => le_iInf₂ fun l hl => ?_
     have hgω : g • ω = ω := (mem_stab _).mp hg
     have hl' : (puAmalgam h.le).treeGraph.Adj ω (g⁻¹ • l) := by
       have := (adj_smul _ g⁻¹ ω l).mpr hl
@@ -90,7 +92,7 @@ theorem eq_bot_of_le_usup_all {F : Type} [Field F] [Fintype F] {φ : ↥M →* �
   have hIZ : I ≤ Zloc h.le L ω := by
     by_contra hIZ
     have hUI := uloc_le_of_normal h hfull hφ hω (hIU.trans (uloc_le_zm h hfull hω)) hIn hIZ
-    have := finite_stab h hω
+    have := S310.finite_stab_of_isMVtx h hω
     have hfinU : Finite ↥(Uloc h.le L ω) := Finite.of_injective _
       (Subgroup.inclusion_injective ((uloc_le_zm h hfull hω).trans
         ((zm_le_qv_self _ hω hb0).trans (qv_le_stab _ ω))))
@@ -245,7 +247,7 @@ theorem vv_le_qv_of_dual (hb6 : 6 < critDist (puAmalgam h.le)) {α α' : Vtx (pu
     rw [usup_eq_commutator_uloc h hfull hμ₂M hμ₂ν₃]
     exact Subgroup.le_normalizer_iff_commutator_le_left.mp
       ((qv_le_stab_of_adj _ hμ₂ν₃.symm).trans
-        (stab_le_normalizer_puTrans h.le (S4A.Uq_normal h) μ₂))
+        (stab_le_normalizer_puTrans h.le (S36.Uq_normal h) μ₂))
   have hR4Zω : R4 ≤ ZM (puAmalgam h.le) ω := by
     rw [hR4def, critR, Subgroup.commutator_comm]
     exact Subgroup.le_normalizer_iff_commutator_le_left.mp (hZκs.trans (stab_le_normalizer_zm _ ω))
@@ -296,7 +298,7 @@ theorem vv_le_qv_of_dual (hb6 : 6 < critDist (puAmalgam h.le)) {α α' : Vtx (pu
     intro ρ hρ
     rw [usup_eq_commutator_uloc h hfull hα hρ]
     exact Subgroup.le_normalizer_iff_commutator_le_left.mp
-      ((qv_le_stab_of_adj _ hρ.symm).trans (stab_le_normalizer_puTrans h.le (S4A.Uq_normal h) α))
+      ((qv_le_stab_of_adj _ hρ.symm).trans (stab_le_normalizer_puTrans h.le (S36.Uq_normal h) α))
   have hneW : commN (natImage ψ (Qv (puAmalgam h.le) ν₁)) ≠
       commN (natImage ψ (Qv (puAmalgam h.le) β)) := by
     intro heq
@@ -308,7 +310,7 @@ theorem vv_le_qv_of_dual (hb6 : 6 < critDist (puAmalgam h.le)) {α α' : Vtx (pu
     rw [← heq] at h1
     rw [usup_eq_commutator_uloc h hfull hα hαν₁]
     exact (mem_commutator_iff_natVec hψ hTν₁s ⟨u, huU⟩).mpr h1
-  have hinf1 := finrank_inf_planes_eq_one (hfinrk ν₁ hαν₁) (hfinrk β hαβ) hneW
+  have hinf1 := finrank_inf_of_ne (hfinrk ν₁ hαν₁) (hfinrk β hαβ) hneW
   set P₀ := Usup (puAmalgam h.le) α ν₁ ⊓
     Subgroup.centralizer (ZM (puAmalgam h.le) α' : Set (puAmalgam h.le).Universal) with hP₀def
   have hZ'αs : ZM (puAmalgam h.le) α' ≤ stab (puAmalgam h.le) α := hZ's
@@ -416,7 +418,7 @@ theorem vv_le_qv_of_dual (hb6 : 6 < critDist (puAmalgam h.le)) {α α' : Vtx (pu
     rw [tdist_comm _ μ ω, hμ.1, tdist_comm _ ω α', hdα'ω] at this
     exact this
   have hP₀U : P₀ ≤ Uloc h.le L α := inf_le_left.trans (hUU ν₁ hαν₁)
-  have hfinα := finite_stab h hα
+  have hfinα := S310.finite_stab_of_isMVtx h hα
   have hP₀fin : Finite ↥P₀ := Finite.of_injective _ (Subgroup.inclusion_injective
     (hP₀U.trans ((uloc_le_zm h hfull hα).trans ((zm_le_qv_self _ hα hb0).trans (qv_le_stab _ α)))))
   have hR4eq : R4 = P₀ := Subgroup.eq_of_le_of_card_ge hR4P₀ (hP₀card.trans hR4card)
@@ -497,7 +499,7 @@ theorem vv_le_qv_of_dual (hb6 : 6 < critDist (puAmalgam h.le)) {α α' : Vtx (pu
         rw [← commutator_zm_eq_uloc h hfull hσM (hZμT.trans hTν₃s)]
         exact Subgroup.commutator_mem_commutator hc hv
       have hcvU : ⁅c, v⁆ ∈ Uloc h.le L κ := Subgroup.le_normalizer_iff_commutator_le_left.mp
-        ((hZμT.trans hTν₃s).trans (stab_le_normalizer_puTrans h.le (S4A.Uq_normal h) κ)) hcv
+        ((hZμT.trans hTν₃s).trans (stab_le_normalizer_puTrans h.le (S36.Uq_normal h) κ)) hcv
       have h1 := (mem_commutator_iff_natVec hψκ (hZμT.trans hTν₃s) ⟨_, hcvU⟩).mp hcv
       have h2 : natVec hψκ ⟨_, hcvU⟩ ∈ commN (natImage ψκ (ZM (puAmalgam h.le) ω)) :=
         heq ▸ hμY h1
@@ -511,7 +513,7 @@ theorem vv_le_qv_of_dual (hb6 : 6 < critDist (puAmalgam h.le)) {α α' : Vtx (pu
       intro u hu
       rw [usup_eq_commutator_uloc h hfull hσM hν₃κ.symm] at hu
       have huU : u ∈ Uloc h.le L κ := Subgroup.le_normalizer_iff_commutator_le_left.mp
-        (hTν₃s.trans (stab_le_normalizer_puTrans h.le (S4A.Uq_normal h) κ)) hu
+        (hTν₃s.trans (stab_le_normalizer_puTrans h.le (S36.Uq_normal h) κ)) hu
       have h1 := (mem_commutator_iff_natVec hψκ hTν₃s ⟨u, huU⟩).mp hu
       rw [← hcommY] at h1
       exact (mem_commutator_iff_natVec hψκ hYs ⟨u, huU⟩).mpr h1

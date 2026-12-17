@@ -4,6 +4,9 @@ public import CFSG.CGT.PushingUpLit.BHS.Replacement
 public import CFSG.Quasithin.Background.Basic
 import CFSG.GroupTheory.ElementaryAbelianTransport
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -24,16 +27,6 @@ variable {G : Type*} [Group G]
     (∀ a ∈ A, a ^ 2 ∈ Subgroup.centralizer (V : Set G)) ∧
     ∀ B : Subgroup G, B ≤ A → wtG V B ≤ wtG V A
 
-theorem isElemAbelian_of_forall' {E : Subgroup G} (hc : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x)
-    (h2 : ∀ x ∈ E, x ^ 2 = 1) : IsElemAbelian 2 E :=
-  ⟨⟨⟨fun a b => Subtype.ext (hc a a.2 b b.2)⟩⟩, h2⟩
-
-theorem isElemAbelian_comm' {E : Subgroup G} (hE : IsElemAbelian 2 E) {a b : G} (ha : a ∈ E)
-    (hb : b ∈ E) : a * b = b * a := CFSG.Open.IsElemAbelian.comm hE ha hb
-
-theorem isElemAbelian_mono' {E F : Subgroup G} (hE : IsElemAbelian 2 E) (hFE : F ≤ E) :
-    IsElemAbelian 2 F := CFSG.Open.IsElemAbelian.mono hE hFE
-
 theorem isElemAbelian_sup' {X Y : Subgroup G} (hX : IsElemAbelian 2 X) (hY : IsElemAbelian 2 Y)
     (hXY : ∀ x ∈ X, ∀ y ∈ Y, x * y = y * x) : IsElemAbelian 2 (X ⊔ Y) :=
   CFSG.Open.IsElemAbelian.sup_of_commute hX hY hXY
@@ -47,7 +40,7 @@ theorem isOffG_of_isMaxElemAbelian {V S A : Subgroup G} (hV : IsElemAbelian 2 V)
     (hne : ¬ A ≤ Subgroup.centralizer (V : Set G)) : IsOffG V A := by
   have hAe : IsElemAbelian 2 A := hA.2.1
   have hAS : A ≤ S := hA.1
-  have hcomm : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a := fun a ha b hb => isElemAbelian_comm' hAe ha hb
+  have hcomm : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a := fun a ha b hb => LocalAnalysis.RankThreeTheoremC.parity_comm hAe ha hb
   set C : Subgroup G := Subgroup.centralizer (V : Set G) with hC
   set D : Subgroup G := A ⊓ C with hD
   refine ⟨hAS.trans hSN, hne, fun a ha b hb => ?_, fun a ha => ?_, fun B hBA => ?_⟩
@@ -56,11 +49,11 @@ theorem isOffG_of_isMaxElemAbelian {V S A : Subgroup G} (hV : IsElemAbelian 2 V)
   · rw [hAe.2 a ha]
     exact C.one_mem
   · have hBS : B ≤ S := hBA.trans hAS
-    have hBe : IsElemAbelian 2 B := isElemAbelian_mono' hAe hBA
+    have hBe : IsElemAbelian 2 B := LocalAnalysis.EvenBN.Tits.N.P2b.elemAb_mono hAe hBA
     have hDA : D ≤ A := inf_le_left
     have hBDA : B ⊔ D ≤ A := sup_le hBA hDA
     have hBD : ∀ x ∈ B, ∀ y ∈ D, x * y = y * x := fun x hx y hy => hcomm x (hBA hx) y hy.1
-    have hcard := card_sup_mul_card_inf' hBD
+    have hcard := card_sup_mul_card_inf_of_forall_commute hBD
     have hBC : B ⊓ C = B ⊓ D := by
       ext x
       simp only [Subgroup.mem_inf, hD]
@@ -83,7 +76,7 @@ theorem isOffG_of_isMaxElemAbelian {V S A : Subgroup G} (hV : IsElemAbelian 2 V)
         exact ⟨hxV, fun b hb => hx b ((le_sup_left : B ≤ B ⊔ D) hb)⟩
       · rintro ⟨hxV, hx⟩
         refine ⟨hxV, fun g hg => ?_⟩
-        obtain ⟨b, hb, d, hd, rfl⟩ := exists_mul_of_mem_sup' hBD hg
+        obtain ⟨b, hb, d, hd, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hBD hg
         have hdx : d * x = x * d := (hd.2 x hxV).symm
         have hbx : b * x = x * b := hx b hb
         calc b * d * x = b * (d * x) := by group
@@ -93,14 +86,14 @@ theorem isOffG_of_isMaxElemAbelian {V S A : Subgroup G} (hV : IsElemAbelian 2 V)
           _ = x * (b * d) := by group
     set X : Subgroup G := B ⊔ D with hX
     set Y : Subgroup G := V ⊓ Subgroup.centralizer (X : Set G) with hY
-    have hXe : IsElemAbelian 2 X := isElemAbelian_mono' hAe hBDA
-    have hYe : IsElemAbelian 2 Y := isElemAbelian_mono' hV inf_le_left
+    have hXe : IsElemAbelian 2 X := LocalAnalysis.EvenBN.Tits.N.P2b.elemAb_mono hAe hBDA
+    have hYe : IsElemAbelian 2 Y := LocalAnalysis.EvenBN.Tits.N.P2b.elemAb_mono hV inf_le_left
     have hXY : ∀ x ∈ X, ∀ y ∈ Y, x * y = y * x := fun x hx y hy =>
       Subgroup.mem_centralizer_iff.mp hy.2 x hx
     have hEe : IsElemAbelian 2 (X ⊔ Y) := isElemAbelian_sup' hXe hYe hXY
     have hES : X ⊔ Y ≤ S := sup_le (hBDA.trans hAS) (inf_le_left.trans hVS)
     have hEA : Nat.card ↥(X ⊔ Y) ≤ Nat.card A := hA.2.2 _ hES hEe
-    have hcard2 := card_sup_mul_card_inf' hXY
+    have hcard2 := card_sup_mul_card_inf_of_forall_commute hXY
     have hXYle : X ⊓ Y ≤ V ⊓ Subgroup.centralizer (A : Set G) := fun x hx =>
       ⟨hx.2.1, Subgroup.mem_centralizer_iff.mpr fun a ha => (hcomm x (hBDA hx.1) a ha).symm⟩
     have hI : Nat.card ↥X * Nat.card ↥Y ≤
@@ -123,3 +116,37 @@ theorem isOffG_of_isMaxElemAbelian {V S A : Subgroup G} (hV : IsElemAbelian 2 V)
 end Lemma28e
 
 end CFSG.CGT.PushingUpLit.BHS
+
+end
+
+namespace CFSG.CGT.PushingUpLit.T2K
+open CFSG
+open CFSG.Open
+open CFSG.Quasithin
+open CFSG.CGT.PushingUpLit.BHS
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {T : Subgroup G}
+
+public theorem mem_of_isMaxElemAbelian {X : Subgroup G} (hX : IsMaxElemAbelian T X) {t : G} (ht : t ∈ T)
+    (ht2 : t ^ 2 = 1) (hc : ∀ x ∈ X, x * t = t * x) : t ∈ X := by
+  have hZ : IsElemAbelian 2 (Subgroup.zpowers t) := by
+    refine LocalAnalysis.EvenBN.LinearThree.isElemAbelian_of_forall (fun a ha b hb => ?_) (fun a ha => ?_)
+    · obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
+      obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
+      exact (Commute.zpow_zpow_self t i j).eq
+    · obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
+      rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, ht2, one_zpow]
+  have hcomm : ∀ a ∈ X, ∀ y ∈ Subgroup.zpowers t, a * y = y * a := by
+    intro a ha y hy
+    obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
+    exact ((Commute.zpow_right (show Commute a t from hc a ha) i)).eq
+  have hAx := isElemAbelian_sup' hX.2.1 hZ hcomm
+  have hle : X ⊔ Subgroup.zpowers t ≤ T := sup_le hX.1 ((Subgroup.zpowers_le).2 ht)
+  have hcard := hX.2.2 _ hle hAx
+  have heq : X ⊔ Subgroup.zpowers t = X := by
+    symm
+    exact Subgroup.eq_of_le_of_card_ge le_sup_left hcard
+  have : t ∈ X ⊔ Subgroup.zpowers t := Subgroup.mem_sup_right (Subgroup.mem_zpowers t)
+  rwa [heq] at this
+
+end CFSG.CGT.PushingUpLit.T2K

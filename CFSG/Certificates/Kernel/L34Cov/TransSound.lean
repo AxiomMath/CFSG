@@ -65,7 +65,7 @@ theorem cceOK_of_cceK {G : ℕ → ℕ} (hG : GensG G) (h1 : cOK1 T = true) (h2 
   refine ⟨⟨⟨commBit_of_cbK h1 h2 a, commBit_of_cbK h1 h2 b⟩, c⟩, ?_⟩
   obtain ⟨hc, e1⟩ := tgK_eq hG d.2.1
   obtain ⟨-, e2⟩ := tgK_eq hG d.2.2
-  rw [e1, e2, CFSG.KC.L34KSnd.comp_unpack' hc hc, beq_iff_eq.1 e]
+  rw [e1, e2, KD.LQT.HO.comp_unp hc hc, beq_iff_eq.1 e]
   exact beq_self_eq_true _
 
 end CFSG.KC.L34Cov

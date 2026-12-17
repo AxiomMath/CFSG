@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC6Dict
+import CFSG.Shared.LocalAnalysis.PreuniquenessRankFour.Helpers
 
 public section
 
@@ -16,7 +17,7 @@ theorem le_of_mem_uniqueFourBeta (hU : CFSG.Open.uniqueFourUnique G) {M : Subgro
     {Q : Subgroup G} (hQM : Q ≤ M) (hQ : IsPGroup q Q) (hQ2 : 2 ≤ CFSG.Open.pRank q Q)
     {H : Subgroup G} (hH : CFSG.Open.IsTwoLocal H) (hQH : Q ≤ H) : H ≤ M := by
   have : Fact q.Prime := ⟨hq.1⟩
-  obtain ⟨N, hN, hqN⟩ := exists_maxLocal_mem_sigma hq
+  obtain ⟨N, hN, hqN⟩ := UniqueFourCatalog.exists_maxLocal_mem_sigma hq
   obtain ⟨S, hSN, -⟩ := exists_sylow_le_of_sigma hU hN hqN
   obtain ⟨g, hg⟩ := exists_le_uniqueFourConj_sylow hQ S
   have hN' : CFSG.Open.uniqueFourIsMaxTwoLocal (uniqueFourConj g N) := isMaxTwoLocal_conj hN g

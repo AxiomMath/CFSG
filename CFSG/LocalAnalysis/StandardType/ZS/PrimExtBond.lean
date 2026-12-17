@@ -267,7 +267,7 @@ theorem apply_eq_zero_of_commute_diagSignMat (hp : p ≠ 2) {m : ℕ}
           Finsupp.single_apply]
         by_cases hji : j = i
         · subst hji; simp
-        · simp [hji]
+        · simp [hji, Ne.symm hji]
       rw [hρ, hκ]
     exact LinearEquiv.ext (fun v => congrFun (congrArg (fun f : U →ₗ[ZMod p] U => (f : U → U))
       hlin) v)
@@ -313,7 +313,7 @@ theorem two_mul_apply_mul_eq_one_of_diagSignMat (hp : p ≠ 2) {m : ℕ}
           Finsupp.single_apply]
         by_cases hji : j = i
         · subst hji; simp
-        · simp [hji]
+        · simp [hji, Ne.symm hji]
       rw [hρ, hκ]
     exact LinearEquiv.ext (fun v => congrFun (congrArg (fun f : U →ₗ[ZMod p] U => (f : U → U))
       hlin) v)

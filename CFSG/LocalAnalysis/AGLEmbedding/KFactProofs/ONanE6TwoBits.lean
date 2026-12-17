@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Monster.B.E6.StdF4LeviRank
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -59,33 +60,6 @@ theorem testBit_slotsE : ∀ n k : ℕ,
       simp only [Bool.and_eq_true, decide_eq_true_eq]
       omega
 
-theorem mod_eq_of_spreadE {S : ℕ} (hS : ∀ k, S.testBit k = true → k % 78 = 0) :
-    S % 2 ^ 78 = if S.testBit 0 then 1 else 0 := by
-  apply Nat.eq_of_testBit_eq
-  intro i
-  rw [Nat.testBit_mod_two_pow]
-  rcases Nat.eq_zero_or_pos i with rfl | hi
-  · cases h : S.testBit 0 <;> simp
-  · have h1 : (if S.testBit 0 then 1 else 0 : ℕ).testBit i = false := by
-      split_ifs
-      · exact Nat.testBit_lt_two_pow (by
-          calc (1 : ℕ) < 2 ^ 1 := by norm_num
-            _ ≤ 2 ^ i := Nat.pow_le_pow_right (by norm_num) hi)
-      · simp
-    rw [h1]
-    by_cases h2 : i < 78
-    · have h3 : S.testBit i = false := by
-        by_contra h
-        have := hS i (by simpa using h)
-        omega
-      simp [h3]
-    · simp [h2]
-
-theorem mul_eq_of_spreadE (a S : ℕ) :
-    a * S = 2 ^ 78 * (a * (S / 2 ^ 78)) + a * (S % 2 ^ 78) := by
-  conv_lhs => rw [← Nat.div_add_mod S (2 ^ 78)]
-  ring
-
 theorem testBit_mul_of_spreadE {a : ℕ} (ha : a < 2 ^ 78) {p : ℕ} (hp : p < 78) :
     ∀ (c : ℕ) {S : ℕ}, (∀ k, S.testBit k = true → k % 78 = 0) →
       (a * S).testBit (78 * c + p) = (S.testBit (78 * c) && a.testBit p) := by
@@ -94,23 +68,23 @@ theorem testBit_mul_of_spreadE {a : ℕ} (ha : a < 2 ^ 78) {p : ℕ} (hp : p < 7
   | zero =>
     intro S hS
     have hlt : a * (S % 2 ^ 78) < 2 ^ 78 := by
-      rw [mod_eq_of_spreadE hS]
+      rw [mod_eq_of_spread hS]
       split_ifs <;> omega
-    rw [mul_eq_of_spreadE, Nat.testBit_two_pow_mul_add _ hlt, ite_eq_left (by omega),
-      mod_eq_of_spreadE hS]
+    rw [mul_eq_of_spread, Nat.testBit_two_pow_mul_add _ hlt, ite_eq_left (by omega),
+      mod_eq_of_spread hS]
     simp only [Nat.mul_zero, Nat.zero_add]
     split_ifs with h <;> simp [h]
   | succ c ih =>
     intro S hS
     have hlt : a * (S % 2 ^ 78) < 2 ^ 78 := by
-      rw [mod_eq_of_spreadE hS]
+      rw [mod_eq_of_spread hS]
       split_ifs <;> omega
     have hS' : ∀ k, (S / 2 ^ 78).testBit k = true → k % 78 = 0 := by
       intro k hk
       rw [Nat.testBit_div_two_pow] at hk
       have := hS _ hk
       omega
-    rw [mul_eq_of_spreadE, Nat.testBit_two_pow_mul_add _ hlt, ite_eq_right (by omega),
+    rw [mul_eq_of_spread, Nat.testBit_two_pow_mul_add _ hlt, ite_eq_right (by omega),
       show 78 * (c + 1) + p - 78 = 78 * c + p by omega, ih hS', Nat.testBit_div_two_pow,
       show 78 * c + 78 = 78 * (c + 1) by ring]
 
@@ -341,12 +315,8 @@ theorem getD_rootCols (a : ℕ) (k : Fin 78) :
 
 @[expose] def e6node (n : ℕ) (h : n < 6) : Fin Tag.E6.rank := ⟨n, by simpa [Tag.rank] using h⟩
 
-theorem certRoot_neg_simple :
-    ∀ i : Fin Tag.E6.rank, e6Certificate.root (6 + 2 * i) = -Pi.single i 1 := by
-  decide
-
 theorem twelve_add_lt (i : Fin Tag.E6.rank) : 12 + 2 * (i : ℕ) < 78 := by
-  have := CFSG.Monster.B.E6.StdF4.val_lt_six i
+  have := Monster.B.Classical.E6Adjoint.lt_six i
   omega
 
 theorem rootVec_neg_single {K : Type} [Field K]

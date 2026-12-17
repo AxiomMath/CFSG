@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.GoldschmidtL1328NatCount
 public import CFSG.Quasithin.H13.NQS134Hat8
 public import CFSG.Quasithin.H13.KGFactHatA6
+import CFSG.Shared.Quasithin.EmptyFaithful.Setting
 
 public section
 
@@ -28,7 +29,7 @@ theorem rhoAlt_apply (l : ↥L) :
     rw [MonoidHom.mem_ker]
     apply Subtype.ext
     rw [rhoAlt_apply, Subgroup.coe_one]
-    exact (S.rho_eq_one_iff _).2 (S.pCoreOf_L_le_centralizer ((mem_pCore_iff x).1 hx))
+    exact (S.rho_eq_one_iff _).2 (S.pCoreOf_L_le_centralizer ((szN4_mem_pCore_iff x).1 hx))
 
 theorem rhoAltQ_mk (l : ↥L) :
     rhoAltQ S (l : ↥L ⧸ CFSG.pCore 2 ↥L) = rhoAlt S l := rfl
@@ -90,7 +91,7 @@ theorem rho_sign_of_mem_R (hhat : IsHatA6 L)
       rw [hα, conjQuot_mk, hatEquiv_mk, hatEquiv_mk]
       have e : (⟨((conjAct L ⟨r, hrL⟩ l : ↥L) : G), S.frame.L_le (conjAct L ⟨r, hrL⟩ l).2⟩ :
           ↥(normalizer (V : Set G))) = r * ⟨l, S.frame.L_le l.2⟩ * r⁻¹ :=
-        Subtype.ext (A5.conjAct_val L ⟨r, hrL⟩ l)
+        Subtype.ext (M22F.conjAct_apply_m22f L ⟨r, hrL⟩ l)
       rw [e, map_mul, map_mul, map_inv]
   have hinv := KGHatA6.hatA6OddInverts_holds X hhat.1 hhat.2.1 (hatEquiv S) α (S.frame.ρ r) hs'
     hcompat
@@ -103,7 +104,7 @@ theorem rho_sign_of_mem_R (hhat : IsHatA6 L)
   have hc'Z' : (c' : X) ∈ center X := hc'Z
   have h1 : α (c' : X) = (c' : X)⁻¹ := hinv _ hc'Z'
   have hcR : (c' : G) ∈ normalizer (pCoreOf 2 (S.L1 ⊔ T) : Set G) :=
-    LieType.BorelTits.le_normalizer_pCoreOf 2 _ (mem_sup_left hcL1)
+    LieType.BorelTits.le_normalizer_pCoreOf 2 _ (Subgroup.mem_sup_left hcL1)
   have hcomm : (r : G) * c' * (r : G)⁻¹ * (c' : G)⁻¹ ∈ pCoreOf 2 (S.L1 ⊔ T) := by
     have h2 : (c' : G) * (r : G)⁻¹ * (c' : G)⁻¹ ∈ pCoreOf 2 (S.L1 ⊔ T) :=
       (mem_normalizer_iff.mp hcR _).mp (inv_mem hr)
@@ -118,7 +119,7 @@ theorem rho_sign_of_mem_R (hhat : IsHatA6 L)
     exact h2
   set d : ↥L := conjAct L ⟨r, hrL⟩ c' * c'⁻¹ with hd
   have hdG : (d : G) = (r : G) * c' * (r : G)⁻¹ * (c' : G)⁻¹ := by
-    rw [hd, Subgroup.coe_mul, A5.conjAct_val, Subgroup.coe_inv]
+    rw [hd, Subgroup.coe_mul, M22F.conjAct_apply_m22f, Subgroup.coe_inv]
   have hd2 : d ^ 2 ^ k = 1 := Subtype.ext (by rw [Subgroup.coe_pow, hdG, hk', Subgroup.coe_one])
   have hdX : (d : X) = (c' : X)⁻¹ * (c' : X)⁻¹ := by
     rw [hd, QuotientGroup.mk_mul, QuotientGroup.mk_inv, ← conjQuot_mk, ← hα, h1]
@@ -137,7 +138,7 @@ theorem rho_sign_of_mem_R (hhat : IsHatA6 L)
     have h3 : orderOf (c' : X) ∣ 3 := orderOf_dvd_of_pow_eq_one hc3'
     have h4 : Nat.Coprime (2 ^ k) 3 := Nat.Coprime.pow_left k (by norm_num)
     exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes h4 h2 h3)
-  exact hcO ((mem_pCore_iff c').1 ((QuotientGroup.eq_one_iff _).1 hc1))
+  exact hcO ((szN4_mem_pCore_iff c').1 ((QuotientGroup.eq_one_iff _).1 hc1))
 
 
 theorem pCoreOf_rho_mem_E8 {Lp : Subgroup G}

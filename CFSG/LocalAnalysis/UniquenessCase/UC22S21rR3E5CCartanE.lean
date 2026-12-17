@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S21rR3E5CCartanD
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S21rR3E5CCartanB
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -47,7 +48,7 @@ theorem uc22r3e5c_barImage_beta_eq_prod {D : Data G}
     _ = Subgroup.normalizer ((UL.prod UK : Subgroup (Bar2 L × Bar2 K)) :
           Set (Bar2 L × Bar2 K)) := by rw [hMap]
     _ = (Subgroup.normalizer (UL : Set (Bar2 L))).prod
-          (Subgroup.normalizer (UK : Set (Bar2 K))) := uc22r3e5c_normalizer_prod UL UK
+          (Subgroup.normalizer (UK : Set (Bar2 K))) := normalizer_prod_eq UL UK
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22
 

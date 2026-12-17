@@ -21,7 +21,7 @@ theorem exists_component_levi (e : ι ≃ (Fin 2 ⊕ Fin 2) ⊕ ι') {Q : (ι �
     (hδa : ∀ i, δ (e.symm (.inl (.inl i))) = ζ) (hδb : ∀ i, δ (e.symm (.inl (.inr i))) = ζ⁻¹)
     (hδr : ∀ x, δ (e.symm (.inr x)) = 1) {G : Type} [Group G]
     {φ₀ : ↥(LargeEvenOmega Q) →* G} (hφ : Function.Injective φ₀) {d : ↥(LargeEvenOmega Q)}
-    (hd : (d : GL ι K) = TauCeti.diagGL δ) :
+    (hd : (d : GL ι K) = Matrix.GeneralLinearGroup.diagonal δ) :
     ∃ L₁ : Subgroup G, IsComponentOf L₁ (φ₀.range ⊓ Subgroup.centralizer {φ₀ d}) ∧
       Nonempty (↥L₁ ≃* Matrix.SpecialLinearGroup (Fin 2) K) := by
   set U : Subgroup ↥(LargeEvenOmega Q) := (leviSL (K := K) e).range.subgroupOf (LargeEvenOmega Q)
@@ -30,7 +30,7 @@ theorem exists_component_levi (e : ι ≃ (Fin 2 ⊕ Fin 2) ⊕ ι') {Q : (ι �
   have eU : ↥U ≃* Matrix.SpecialLinearGroup (Fin 2) K :=
     (Subgroup.subgroupOfEquivOfLe hle).trans (MonoidHom.ofInjective (leviSL_injective e)).symm
   have hUq : CFSG.IsQuasisimple ↥U := CFSG.LocalCores.isQuasisimple_of_mulEquiv eU.symm
-    (CFSG.LieType.HighestRoot.isQuasisimple_SL2_of_four_le h4)
+    (LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.weightThree_isQuasisimple_sl2 h4)
   have hker : φ₀.ker ≤ Subgroup.center ↥(LargeEvenOmega Q) := by
     rw [(MonoidHom.ker_eq_bot_iff φ₀).mpr hφ]
     exact bot_le
@@ -42,12 +42,12 @@ theorem exists_component_levi (e : ι ≃ (Fin 2 ⊕ Fin 2) ⊕ ι') {Q : (ι �
     apply Subtype.ext
     rw [Subgroup.coe_mul, Subgroup.coe_mul, hd, ← hX]
     apply Units.ext
-    rw [Units.val_mul, Units.val_mul, TauCeti.diagGL_coe]
+    rw [Units.val_mul, Units.val_mul, Matrix.GeneralLinearGroup.coe_diagonal_apply]
     exact leviMat_commute e hδa hδb hδr _ _
   have hUn : ∀ c : ↥(LargeEvenOmega Q), c * d = d * c → ∀ z ∈ U, c * z * c⁻¹ ∈ U := by
     intro c hc z hz
     rw [hmemU]
-    have hc' : (c : GL ι K) * TauCeti.diagGL δ = TauCeti.diagGL δ * c := by
+    have hc' : (c : GL ι K) * Matrix.GeneralLinearGroup.diagonal δ = Matrix.GeneralLinearGroup.diagonal δ * c := by
       rw [← hd]
       exact congrArg Subtype.val hc
     exact conj_mem_range_leviSL e hQ h4 hζ1 hζ2 hδa hδb hδr (TableBOrth.omega_le_orth _ c.2) hc'

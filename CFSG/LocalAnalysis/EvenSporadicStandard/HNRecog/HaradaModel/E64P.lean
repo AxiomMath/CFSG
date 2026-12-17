@@ -3,6 +3,8 @@ module
 public import Certificates.Certificate441664
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.Elems
 public import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import Certificates.Kernel.HN1408.SylSGlue
 
 public section
 
@@ -13,16 +15,11 @@ open Subgroup
 section Cert
 
 
-theorem conj_E64_of_le_S {B : Subgroup ↥P1408} (hBS : B ≤ wordSubgroupP sWords)
-    (he : CFSG.Open.IsElemAbelian 2 B) (h64 : Nat.card B = 64) :
-    ∃ y : ↥P1408, B = (wordSubgroupP uWords).map (MulAut.conj y).toMonoidHom :=
-  Certificates.certificate441664 B hBS he h64
-
 theorem conj_E64_P (hP : Nat.card ↥P1408 = 177408000) {B : Subgroup ↥P1408}
     (h64 : Nat.card B = 64) (he : CFSG.Open.IsElemAbelian 2 B) :
     ∃ y : ↥P1408, B = (wordSubgroupP uWords).map (MulAut.conj y).toMonoidHom := by
   have hSsub : Nat.card (wordSubgroupP sWords) = 2 ^ (Nat.card ↥P1408).factorization 2 := by
-    rw [hP, two_factorization_card_P1408, Certificates.certificate441664.card_S]
+    rw [hP, two_factorization_card_P1408, KD.HN1408.SylSG.card_S]
   have : Finite (Sylow 2 ↥P1408) :=
     Finite.of_injective (fun P : Sylow 2 ↥P1408 => (P : Subgroup ↥P1408))
       (fun _ _ h => Sylow.ext h)
@@ -42,7 +39,7 @@ theorem conj_E64_P (hP : Nat.card ↥P1408 = 177408000) {B : Subgroup ↥P1408}
     rw [Subgroup.card_map_of_injective (MulAut.conj g).injective, h64]
   have habel : CFSG.Open.IsElemAbelian 2 (B.map (MulAut.conj g).toMonoidHom) :=
     he.map (MulAut.conj g).toMonoidHom
-  obtain ⟨y, hy⟩ := conj_E64_of_le_S hBmap_le habel hcard
+  obtain ⟨y, hy⟩ := KD.HN1408.SylSG.conj_of_le_S hBmap_le habel hcard
   have hcomp_id : (MulAut.conj g⁻¹).toMonoidHom.comp (MulAut.conj g).toMonoidHom
       = MonoidHom.id ↥P1408 := by
     refine MonoidHom.ext fun x => ?_

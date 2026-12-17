@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.Generic.Front.DataAbs
 public import CFSG.GH74.Generic.Front.DataLA
 public import CFSG.LinearAlgebra.LinearGroups.Generation
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -108,8 +109,8 @@ end OddGen
 theorem frontData0_statedSL4 {F : Type} [Field F] [Finite F] (hF : Nat.card F % 4 = 3) :
     Nonempty (FrontData0 ↥(StatedSL 4 F)) := by
   have hodd : Odd (Nat.card F) := Nat.odd_iff.2 (by omega)
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card hodd
-  have hF2 : ringChar F ≠ 2 := ringChar_ne_two_of_two_ne_zero h2
+  have h2 : (2 : F) ≠ 0 := Models.two_ne_zero_of_odd_natCard hodd
+  have hF2 : ringChar F ≠ 2 := LocalAnalysis.UniquenessCase.PartOne.Theorem82.SignedFacts.ringChar_ne_two h2
   obtain ⟨a, b, h⟩ := (odd_field_two_dimensional_quaternion_matrices hF2).1
   let ρ : Q8 →* GL (Fin 2) F :=
     (SpecialLinearGroup.toGL : SpecialLinearGroup (Fin 2) F →* GL (Fin 2) F).comp (quatHom h)

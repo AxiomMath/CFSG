@@ -39,12 +39,4 @@ theorem ordA_one_ne_held {m : ℕ} (hm : Odd m) : Open.ordA 1 m ≠ 4030387200 :
     norm_num at h1
     omega
 
-omit [Finite X] in
-theorem fusionZStar_ne_top {K : Type*} [Group K]
-    (h : Nat.card (K ⧸ Open.fusionZStar K) ≠ 1) : Open.fusionZStar K ≠ ⊤ := by
-  intro htop
-  apply h
-  rw [htop]
-  exact Nat.card_eq_one_iff_unique.mpr ⟨QuotientGroup.subsingleton_quotient_top, inferInstance⟩
-
 end CFSG.ComponentClassification.GSThmB.CorC

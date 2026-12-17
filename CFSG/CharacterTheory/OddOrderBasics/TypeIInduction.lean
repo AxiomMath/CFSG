@@ -12,14 +12,6 @@ namespace CFSG.OddOrderBasics
 
 open Wreathed TwoRankLowerBound.Helpers BlockSectionOrthogonality.Helpers
 
-theorem blocksInnerProduct_eq_conj_swap {K : Type} [Group K] [Fintype K] (f g : K → ℂ) :
-    BlocksInnerProduct f g = starRingEnd ℂ (BlocksInnerProduct g f) := by
-  unfold BlocksInnerProduct
-  rw [map_mul, map_sum, map_inv₀, Complex.conj_natCast]
-  congr 1
-  refine Finset.sum_congr rfl fun x _ => ?_
-  rw [map_mul, Complex.conj_conj, mul_comm]
-
 theorem abelian_inertia_multiplicity_free_induction {L : Type} [Group L] [Fintype L]
     (H E : Subgroup L) [H.Normal] (hHE : H.IsComplement' E)
     (hcop : (Nat.card H).Coprime (Nat.card E)) (θ : H → ℂ) (hθ : θ ∈ BlocksIrr H)
@@ -134,7 +126,7 @@ theorem abelian_inertia_multiplicity_free_induction {L : Type} [Group L] [Fintyp
     have hc' : BlocksInnerProduct (fun n : H => ξ n) θ = c := by
       rw [← hτ]
       exact hc
-    rw [blocksInnerProduct_inducedFunction_left H θ ξ hξclass, blocksInnerProduct_eq_conj_swap,
+    rw [blocksInnerProduct_inducedFunction_left H θ ξ hξclass, Wreathed.bip_comm,
       hc', Complex.conj_natCast]
     split_ifs with hσ
     · obtain ⟨σ, rfl⟩ := hσ

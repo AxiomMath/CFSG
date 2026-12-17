@@ -4,6 +4,10 @@ public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.FixPrimeBar
 public import CFSG.HardMathSupport.Curtis.UnitaryLevi.BlockIbDefs
 public import CFSG.HardMathSupport.Curtis.UnitaryLevi.LiftAct
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -95,7 +99,7 @@ theorem blockBarData_of_central_quotient (hψ : Function.Surjective ψ)
       intro h hh
       rw [Set.mem_singleton_iff] at hh
       subst hh
-      have h1 := commutator_commutator_eq_one_of_central (hcentral a ha) (hcentral b hb)
+      have h1 := comm_comm_eq_one_of_mem_center (hcentral a ha) (hcentral b hb)
       rw [commutatorElement_eq_one_iff_commute] at h1
       exact h1.symm
     have := hfree W hW hWC
@@ -135,7 +139,7 @@ theorem BlockBarData.map_mulEquiv [Finite X] [Finite X'] (e : X ≃* X') {J : Su
       rw [← Subgroup.map_commutator, hV]
     have hQ' : Q.map e.symm.toMonoidHom ≤ V.map e.symm.toMonoidHom := Subgroup.map_mono hQV
     have := h.cyc _ hV' hVp _ hQ' (hQp.map _)
-    have hQeq := map_map_symm e Q
+    have hQeq := map_symm_map' e Q
     rw [← hQeq]
     exact isCyclic_of_surjective (e.toMonoidHom.subgroupMap _)
       (e.toMonoidHom.subgroupMap_surjective _)
@@ -158,29 +162,13 @@ theorem BlockBarData.map_mulEquiv [Finite X] [Finite X'] (e : X ≃* X') {J : Su
     have hVp : ⁅V.map e.symm.toMonoidHom, V.map e.symm.toMonoidHom⁆ = V.map e.symm.toMonoidHom := by
       rw [← Subgroup.map_commutator, hV]
     have := h.free _ hVc hVp
-    rw [← map_map_symm e V, this, Subgroup.map_bot]
+    rw [← map_symm_map' e V, this, Subgroup.map_bot]
 
 end Equiv
 
 section Data
 
 variable {Y : Type} [Group Y] [Finite Y] {Lb Pb D : Subgroup Y} {x : Y}
-
-omit [Finite Y] in
-private theorem le_normalizer_cent (Lb : Subgroup Y) :
-    Lb ≤ Subgroup.normalizer (Subgroup.centralizer (Lb : Set Y) : Set Y) := by
-  have key : ∀ g ∈ Lb, ∀ c, c ∈ Subgroup.centralizer (Lb : Set Y) → g * c * g⁻¹ ∈
-      Subgroup.centralizer (Lb : Set Y) := by
-    intro g hg c hc
-    have : g * c * g⁻¹ = c := by
-      rw [Subgroup.mem_centralizer_iff.mp hc g hg]; group
-    rwa [this]
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  refine ⟨fun hh => key g hg h hh, fun hh => ?_⟩
-  have := key g⁻¹ (Lb.inv_mem hg) _ hh
-  simpa [mul_assoc] using this
 
 theorem exists_mem_perfectJoin_mul (hP : BlockIbParab Lb Pb) (hD : BlockIbData Lb Pb D x) :
     ∃ p ∈ perfectJoin Pb, ∃ c ∈ Subgroup.centralizer (Lb : Set Y), x = p * c := by
@@ -210,7 +198,7 @@ theorem exists_mem_perfectJoin_mul (hP : BlockIbParab Lb Pb) (hD : BlockIbData L
   have hsurj : Function.Surjective π := by
     rintro q
     obtain ⟨n, rfl⟩ := QuotientGroup.mk'_surjective (C.subgroupOf Q) q
-    obtain ⟨a, ha, c, hc, hac⟩ := exists_mul_of_mem_sup_of_commute hcomm n.2
+    obtain ⟨a, ha, c, hc, hac⟩ := Solomon.Coordinator.i224_mem_sup_of_comm hcomm n.2
     refine ⟨⟨a, ha⟩, ?_⟩
     show QuotientGroup.mk (Subgroup.inclusion hPQ ⟨a, ha⟩) = QuotientGroup.mk n
     rw [QuotientGroup.eq]

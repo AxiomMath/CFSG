@@ -72,9 +72,9 @@ theorem ggLieF4A1_fixedGroup_alg
     · refine ⟨rootReflection γ, Subgroup.subset_closure ⟨γ, hγmem, rfl⟩, ?_⟩
       intro δ hδ
       rcases hδ' hδ with rfl | rfl
-      · simp [hργ_neg, CFSG.HardMathSupport.Timmesfeld.LangTorus.rootReflection_smul_self hγr]
+      · simp [hργ_neg, CFSG.LieType.Chevalley.rootReflection_smul_self hγr]
       · simp [h.frob.neg_eq, hργ_neg, smul_neg,
-          CFSG.HardMathSupport.Timmesfeld.LangTorus.rootReflection_smul_self hγr]
+          CFSG.LieType.Chevalley.rootReflection_smul_self hγr]
   have hcomp : (rootSL2 Tag.F4 Ω γ).range = rootSpan Tag.F4 Ω Ψ := by
     rw [hΨp, CFSG.LieType.HighestRoot.rootSpan_pair_eq γ]
     exact CFSG.StandardType.F4ExplicitPos.RationalA1.rootSL2_range_eq_sup hγr

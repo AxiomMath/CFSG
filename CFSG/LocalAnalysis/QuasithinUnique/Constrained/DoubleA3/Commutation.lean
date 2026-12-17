@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.BlockRank1
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppCCases
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -25,7 +26,7 @@ theorem not_conj_inv_le_centralizer {U : Subgroup G} {x : G}
   intro hle
   apply h
   have h1 := (le_centralizer_iff_conj x).mp hle
-  rw [C5.conjSubgroup_inv_conjSubgroup] at h1
+  rw [E3.conjSubgroup_inv_conj] at h1
   intro a ha
   rw [Subgroup.mem_centralizer_iff]
   intro u hu
@@ -130,17 +131,17 @@ theorem mem_pCoreOf_of_centralizes (hcfg : A3A3 T M H S L s)
         rw [hh]; exact hdLs l hl
     exact (Subgroup.mem_centralizer_iff.mp (hle hy) d (Set.mem_singleton d)).symm
   have hu12 : u₁ * u₂ ∈ blockU0 S L := by
-    rw [hU0eq]; exact mul_mem (mem_sup_left hu₁U) (mem_sup_right hu₂U)
+    rw [hU0eq]; exact mul_mem (Subgroup.mem_sup_left hu₁U) (Subgroup.mem_sup_right hu₂U)
   have hg' : g = (u₁ * u₂) * d := by rw [hd]; group
   rw [hQ, hg']
-  exact mul_mem (mem_sup_right hu12) (mem_sup_left ⟨hdS, hdC⟩)
+  exact mul_mem (Subgroup.mem_sup_right hu12) (Subgroup.mem_sup_left ⟨hdS, hdC⟩)
 
 omit [Finite G] in
 theorem conjR_eq_of_mem_diff {M₀ X : Subgroup G} (hSM : S ≤ M₀) (hidx : S.relIndex M₀ = 2)
     (hX : S ≤ normalizer (X : Set G)) {x y : G} (hx : x ∈ M₀) (hxS : x ∉ S) (hy : y ∈ M₀)
     (hyS : y ∉ S) : conjR X y = conjR X x := by
   have h1 : x⁻¹ * y ∈ S := inv_mul_mem_of_relIndex_two hidx hx hxS hy hyS
-  have hxN : x ∈ normalizer (S : Set G) := normalizer_of_relIndex_two hSM hidx hx
+  have hxN : x ∈ normalizer (S : Set G) := le_normalizer_of_relIndex_two hSM hidx hx
   have h2 : y * x⁻¹ ∈ S := by
     have := (Subgroup.mem_normalizer_iff.mp hxN (x⁻¹ * y)).mp h1
     have e : x * (x⁻¹ * y) * x⁻¹ = y * x⁻¹ := by group
@@ -165,7 +166,7 @@ theorem exists_good_of_mem_diff (hcfg : A3A3 T M H S L s)
   have hxQ := C56.not_conj_le_of_mem_diff hcs hSM hMT hidx hxM hxS
   apply hxQ
   have hxN : x ∈ normalizer (baum S : Set G) :=
-    normalizer_le_normalizer_baum S (normalizer_of_relIndex_two hSM hidx hxM)
+    normalizer_le_normalizer_baum S (le_normalizer_of_relIndex_two hSM hidx hxM)
   have hUB : blockU L ≤ baum S := blockU_le_baum hcs hcfg.a3
   have hUxB : conjSubgroup (blockU L) x ≤ baum S :=
     (C5.conjSubgroup_mono hUB x).trans (le_of_eq (C5.conjSubgroup_eq_self hxN))
@@ -191,7 +192,7 @@ theorem good_commutation (hD : AppC.C56DoubleA3)
   obtain ⟨hU0, -, hbD, hQ, -, -, hx⟩ := hD G T M H S L hcs hcfg.a3 hcfg.conjJoin_ne M₀ hSM hMT hidx
   obtain ⟨-, hbaum, -⟩ := hx x hxM hxS
   have hsB : s ∈ normalizer (baum S : Set G) := mem_normalizer_baum hs
-  have hxNS : x ∈ normalizer (S : Set G) := normalizer_of_relIndex_two hSM hidx hxM
+  have hxNS : x ∈ normalizer (S : Set G) := le_normalizer_of_relIndex_two hSM hidx hxM
   have hxN : x ∈ normalizer (baum S : Set G) := normalizer_le_normalizer_baum S hxNS
   have hUB : blockU L ≤ baum S := blockU_le_baum hcs h3
   have hUxB : conjSubgroup (blockU L) x ≤ baum S :=
@@ -204,7 +205,7 @@ theorem good_commutation (hD : AppC.C56DoubleA3)
     apply hnt₁
     have h1 := (le_centralizer_iff_conj s⁻¹).mp h
     have e1 : conjSubgroup (blockU2 L s) s⁻¹ = blockU L :=
-      C5.conjSubgroup_conjSubgroup_inv (blockU L) s
+      E3.conjSubgroup_conj_inv (blockU L) s
     rw [e1, C5.conjSubgroup_eq_self (inv_mem hsB)] at h1
     exact h1
   have hx1 : ¬ conjSubgroup (blockU L) x ≤ baum S ⊓ centralizer (blockU L : Set G) :=
@@ -213,7 +214,7 @@ theorem good_commutation (hD : AppC.C56DoubleA3)
     R1.sup_Q_conj (inv_mem hxN) (by rw [inv_inv]; exact hx1)
   have hR : blockU L ⊔ conjSubgroup (baum S ⊓ centralizer (blockU L : Set G)) x = baum S := by
     have := congrArg (fun A => conjSubgroup A x) hsup
-    simp only [C5.conjSubgroup_sup, C5.conjSubgroup_inv_conjSubgroup,
+    simp only [C5.conjSubgroup_sup, E3.conjSubgroup_inv_conj,
       C5.conjSubgroup_eq_self hxN] at this
     exact this
   have hbot : blockU L ⊓ blockU2 L s = ⊥ :=
@@ -323,7 +324,7 @@ theorem good_commutation (hD : AppC.C56DoubleA3)
     rw [Subgroup.mem_centralizer_iff]
     intro u hu
     have hu' : u ∈ conjJoin S L := by
-      rw [hcfg.join]; exact mem_sup_right (hAs.le hu)
+      rw [hcfg.join]; exact Subgroup.mem_sup_right (hAs.le hu)
     exact Subgroup.mem_centralizer_iff.mp hd.2 u hu'
   · rw [hU0eq]
     refine sup_le (fun u hu => ?_) (fun u hu => ?_)
@@ -386,7 +387,7 @@ theorem lemma2_4_31_exists (hD : AppC.C56DoubleA3) :
   obtain ⟨M₀, hSM, hMT, hidx⟩ := C56.exists_index_two hcs
   obtain ⟨x, hxM, hxS, hc1, -, hc2, hci1, hci2⟩ := exists_good_elt hD hcfg hSM hMT hidx
   have hxN : x ∈ normalizer (baum S : Set G) :=
-    normalizer_le_normalizer_baum S (normalizer_of_relIndex_two hSM hidx hxM)
+    normalizer_le_normalizer_baum S (le_normalizer_of_relIndex_two hSM hidx hxM)
   have hUB : blockU L ≤ baum S := blockU_le_baum hcs h3
   have hUxB : ∀ g ∈ normalizer (baum S : Set G), conjSubgroup (blockU L) g ≤ baum S :=
     fun g hg => (C5.conjSubgroup_mono hUB g).trans (le_of_eq (C5.conjSubgroup_eq_self hg))
@@ -417,7 +418,7 @@ theorem lemma2_4_31_exists (hD : AppC.C56DoubleA3) :
       have : x * (x⁻¹ * z₁ * x) * x⁻¹ = z₁ := by group
       rw [this]; exact Subgroup.mem_zpowers z₁
     rw [hW1] at hmem
-    rcases (mem_zpowers_iff_of_sq_eq_one hz₁2).mp hmem with h | h
+    rcases (Subgroup.mem_zpowers_iff_of_sq_eq_one hz₁2).mp hmem with h | h
     · exfalso
       apply hz₁1
       calc z₁ = x * (x⁻¹ * z₁ * x) * x⁻¹ := by group
@@ -449,7 +450,7 @@ theorem lemma2_4_31_exists (hD : AppC.C56DoubleA3) :
   have hz₂eq : s⁻¹ * z₁ * s = z₂' := by
     have hmem : s⁻¹ * z₁ * s ∈ blockU2 L s ⊓ centralizer (baum S : Set G) := ⟨hz₂U, hz₂C⟩
     rw [hz₂'C] at hmem
-    rcases (mem_zpowers_iff_of_sq_eq_one hz₂'2).mp hmem with h | h
+    rcases (Subgroup.mem_zpowers_iff_of_sq_eq_one hz₂'2).mp hmem with h | h
     · exact absurd h hz₂1
     · exact h
   have hx1' : ¬ conjSubgroup (blockU2 L s) x ≤ baum S ⊓ centralizer (blockU2 L s : Set G) :=
@@ -463,7 +464,7 @@ theorem lemma2_4_31_exists (hD : AppC.C56DoubleA3) :
       have : x * (x⁻¹ * z₂' * x) * x⁻¹ = z₂' := by group
       rw [this]; exact Subgroup.mem_zpowers z₂'
     rw [hW2] at hmem
-    rcases (mem_zpowers_iff_of_sq_eq_one hz₂'2).mp hmem with h | h
+    rcases (Subgroup.mem_zpowers_iff_of_sq_eq_one hz₂'2).mp hmem with h | h
     · exfalso
       apply hz₂'1
       calc z₂' = x * (x⁻¹ * z₂' * x) * x⁻¹ := by group

@@ -91,8 +91,8 @@ theorem ggTorusGenR_linTwo {d : ℕ} {K : Type} [Field K] [Finite K] (hK : Nat.c
     rwa [φ.apply_symm_apply, map_one] at h2
   have hJ' : IsComponentOf (J.map φ.symm.toMonoidHom)
       (Subgroup.centralizer ({φ.symm x} : Set (SpecialLinearGroup (Fin d) K))) := by
-    have h := isComponentOf_map_mulEquiv' φ.symm hJ
-    rwa [CFSG.Fischer.Classification.Recognition.map_centralizer_singleton φ.symm x] at h
+    have h := SporadicShape.gk1_isComponentOf_map_mulEquiv φ.symm hJ
+    rwa [Walter.map_centralizer_singleton_mulEquiv φ.symm x] at h
   obtain ⟨y, hyJ, hyE, hy1⟩ :=
     LinTwoGen.component_meets_of_maxRank hK hd hE' hcard' hx' hx1' hJ'
   have hyJ' : φ y ∈ J := by

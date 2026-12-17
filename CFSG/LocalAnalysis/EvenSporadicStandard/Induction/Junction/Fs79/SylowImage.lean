@@ -60,7 +60,7 @@ theorem sylow_image_cyclic_or_dihedral {G K Y : Type} [Group G] [Group K] [Group
     have h3 : ι (a : K) = 1 := congrArg Subtype.val h2
     have h4 : (a : K) ∈ q.ker := hker h3
     exact Subtype.ext h4
-  rcases subgroups_dihedral_twoGroup_cyclic_or_dihedral hm H with hc | ⟨k, hk, ⟨eH⟩⟩
+  rcases GorensteinWalter.isCyclic_or_dihedral_of_subgroup_dihedral_two_group hm H with hc | ⟨k, hk, ⟨eH⟩⟩
   · left
     exact isCyclic_of_ker_le gq hgq hι hhι hkerι
   · refine isCyclic_or_dihedral_of_dihedral_hom SY.isPGroup gq hgq (eH.toMonoidHom.comp hι)

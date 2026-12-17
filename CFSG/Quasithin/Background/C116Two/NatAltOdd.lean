@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Background.C116Two.ModAdapters
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -34,12 +37,6 @@ private theorem permAct_fixed_iff {m : ℕ} (σ : Equiv.Perm (Fin m)) (x : Multi
     rw [permAct_apply]
     exact h i
 
-private theorem zmod2_add_self : ∀ c : ZMod 2, c + c = 0 := by decide
-
-private theorem zmod2_cases : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
-
-private theorem zmod2_ite_one_mul : ∀ c v : ZMod 2, (if c = 1 then v else 0) = c * v := by decide
-
 private def pairW (m : ℕ) (i j : Fin m) : Fin m → ZMod 2 :=
   fun k => (if k = i then 1 else 0) + (if k = j then 1 else 0)
 
@@ -56,14 +53,7 @@ private theorem pairW_mem (m : ℕ) (i j : Fin m) : pairW m i j ∈ evenWeight m
 private theorem pairW_self {m : ℕ} (p : Fin m) : pairW m p p = 0 := by
   funext k
   rw [pairW_apply, Pi.zero_apply]
-  exact zmod2_add_self _
-
-private theorem exists_not_mem_four {m : ℕ} (h5 : 5 ≤ m) (a b c d : Fin m) :
-    ∃ r : Fin m, r ≠ a ∧ r ≠ b ∧ r ≠ c ∧ r ≠ d := by
-  obtain ⟨r, -, hr⟩ := Finset.exists_mem_notMem_of_card_lt_card
-    (s := ({a, b, c, d} : Finset (Fin m))) (t := Finset.univ)
-    (by rw [Finset.card_univ, Fintype.card_fin]; exact lt_of_le_of_lt Finset.card_le_four (by omega))
-  refine ⟨r, ?_, ?_, ?_, ?_⟩ <;> intro h <;> apply hr <;> simp [h]
+  exact two_add_self _
 
 private theorem permAct_pairW_fixed {m : ℕ} (σ : Equiv.Perm (Fin m)) {i j : Fin m}
     (h : (σ i = i ∧ σ j = j) ∨ (σ i = j ∧ σ j = i)) (x : Multiplicative (evenWeight m))
@@ -101,7 +91,7 @@ private theorem altOdd_fix_pair {m : ℕ} (hm : Odd m) (h5 : 5 ≤ m)
   have hpj : pairW m i j j = 1 := by rw [pairW_apply]; simp [Ne.symm hij]
   have hF1 : ∀ p q : Fin m, p ≠ i → p ≠ j → q ≠ i → q ≠ j → p ≠ q → f p = f q := by
     intro p q hpi₁ hpj₁ hqi hqj hpq
-    obtain ⟨r, hri, hrj, hrp, hrq⟩ := exists_not_mem_four h5 i j p q
+    obtain ⟨r, hri, hrj, hrp, hrq⟩ := exists_ne_four h5 i j p q
     have hσalt : (Equiv.swap p q * Equiv.swap q r) ∈ alternatingGroup (Fin m) := by
       rw [Equiv.Perm.mem_alternatingGroup, Equiv.Perm.sign_mul, Equiv.Perm.sign_swap hpq,
         Equiv.Perm.sign_swap (Ne.symm hrq)]
@@ -122,8 +112,8 @@ private theorem altOdd_fix_pair {m : ℕ} (hm : Odd m) (h5 : 5 ≤ m)
     rw [hinv] at h
     exact h
   have hF2 : f i = f j := by
-    obtain ⟨k, hki, hkj, -, -⟩ := exists_not_mem_four h5 i j i j
-    obtain ⟨l, hli, hlj, hlk, -⟩ := exists_not_mem_four h5 i j k k
+    obtain ⟨k, hki, hkj, -, -⟩ := exists_ne_four h5 i j i j
+    obtain ⟨l, hli, hlj, hlk, -⟩ := exists_ne_four h5 i j k k
     have hσalt : (Equiv.swap i j * Equiv.swap k l) ∈ alternatingGroup (Fin m) := by
       rw [Equiv.Perm.mem_alternatingGroup, Equiv.Perm.sign_mul, Equiv.Perm.sign_swap hij,
         Equiv.Perm.sign_swap (Ne.symm hlk)]
@@ -140,7 +130,7 @@ private theorem altOdd_fix_pair {m : ℕ} (hm : Odd m) (h5 : 5 ≤ m)
       Equiv.Perm.inv_eq_iff_eq.mpr hσj.symm
     rw [hinv] at h
     exact h.symm
-  obtain ⟨r₀, hr₀i, hr₀j, -, -⟩ := exists_not_mem_four h5 i j i j
+  obtain ⟨r₀, hr₀i, hr₀j, -, -⟩ := exists_ne_four h5 i j i j
   have hconst : ∀ k, k ≠ i → k ≠ j → f k = f r₀ := by
     intro k hki hkj
     by_cases hk : k = r₀
@@ -150,10 +140,10 @@ private theorem altOdd_fix_pair {m : ℕ} (hm : Odd m) (h5 : 5 ≤ m)
     have hsplit : ∑ k, (f k + f r₀) = (f i + f r₀) + (f j + f r₀) := by
       apply Fintype.sum_eq_add i j hij
       intro x hx
-      rw [hconst x hx.1 hx.2, zmod2_add_self]
+      rw [hconst x hx.1 hx.2, two_add_self]
     have hsum2 : ∑ k, (f k + f r₀) = 0 := by
       rw [hsplit, ← hF2]
-      exact zmod2_add_self _
+      exact two_add_self _
     rw [Finset.sum_add_distrib, hsum, zero_add, Finset.sum_const, Finset.card_univ,
       Fintype.card_fin, nsmul_eq_mul, ZMod.natCast_eq_one_iff_odd.mpr hm, one_mul] at hsum2
     exact hsum2
@@ -224,7 +214,7 @@ theorem altOdd_centralizer_trivial {m : ℕ} (hm : Odd m) (h5 : 5 ≤ m)
     have h1 : ∀ k, (if x k = 1 then pairW m p₀ k l else 0) =
         x k * (if l = p₀ then 1 else 0) + (if l = k then x k else 0) := by
       intro k
-      rw [zmod2_ite_one_mul, pairW_apply]
+      rw [ite_mul_eq, pairW_apply]
       rw [mul_add]
       by_cases hl : l = k <;> simp [hl]
     simp only [h1]
@@ -334,13 +324,10 @@ theorem altOdd_normalizer_perm {m : ℕ} (hm : Odd m) (h5 : 5 ≤ m)
 private abbrev pmoR {X : Type} (B : Subgroup (Equiv.Perm X)) (i j : X) : Prop :=
   ∃ σ ∈ B, σ i = j
 
-private theorem pmo_inv_apply_self {X : Type} (σ : Equiv.Perm X) (i : X) : σ⁻¹ (σ i) = i :=
-  Equiv.symm_apply_apply σ i
-
 private theorem pmoR_equivalence {X : Type} (B : Subgroup (Equiv.Perm X)) :
     Equivalence (pmoR B) where
   refl i := ⟨1, B.one_mem, rfl⟩
-  symm := fun {i j} ⟨σ, hσ, h⟩ => ⟨σ⁻¹, B.inv_mem hσ, by rw [← h, pmo_inv_apply_self]⟩
+  symm := fun {i j} ⟨σ, hσ, h⟩ => ⟨σ⁻¹, B.inv_mem hσ, by rw [← h, sylInvApply]⟩
   trans := fun {i j k} ⟨σ, hσ, h⟩ ⟨τ, hτ, h'⟩ =>
     ⟨τ * σ, B.mul_mem hτ hσ, by rw [Equiv.Perm.mul_apply, h, h']⟩
 
@@ -366,7 +353,7 @@ private theorem pmo_fixed_const {X : Type} {B : Subgroup (Equiv.Perm X)} (x : X 
     (hx : ∀ σ ∈ B, ∀ i, x (σ⁻¹ i) = x i) {i j : X} (h : pmoR B i j) : x i = x j := by
   obtain ⟨σ, hσ, rfl⟩ := h
   have h1 := hx σ hσ (σ i)
-  rw [pmo_inv_apply_self σ i] at h1
+  rw [sylInvApply σ i] at h1
   exact h1
 
 private theorem pmo_comm {X : Type} {B : Subgroup (Equiv.Perm X)} (hB : IsElemAbelian 2 B)

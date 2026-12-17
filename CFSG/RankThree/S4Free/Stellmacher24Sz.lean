@@ -10,6 +10,7 @@ import CFSG.LieType.Ree.SuzukiSimple
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
 public import CFSG.Sporadic.Schreier.J4SSylowBase
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection7.Defs
+import CFSG.Shared.RankThree.S4Free.Basic
 
 public section
 
@@ -162,7 +163,7 @@ theorem suzukiSubgroupInput_of_mulEquiv
     rw [← comap_map_eq_self_of_injective (f := e.toMonoidHom) e.injective J, h, comap_top])
   have hF' : ∃ E : Subgroup (suzukiGroup a K), E ≤ J.map e.toMonoidHom ∧
       CFSG.Open.IsElemAbelian 2 E ∧ Nat.card E = 4 :=
-    ⟨F.map e.toMonoidHom, map_mono hFJ, Stell.isElemAbelian_map hF _,
+    ⟨F.map e.toMonoidHom, map_mono hFJ, isElemAbelian_map hF _,
       by rw [card_map_of_injective e.injective, hF4]⟩
   rcases hSub (2 * a + 1) (suzukiGroup a K) hmodel (J.map e.toMonoidHom) hJ' hF' with
     ⟨Q, hQ⟩ | ⟨k, -, -, hk⟩
@@ -344,11 +345,11 @@ theorem exists_isL24_or_isL24Sz_of_inner
     group
   have hAEcomm : ∀ g ∈ AE, ∀ g' ∈ AE, g * g' = g' * g := by
     rintro g ⟨hg, b, hb, hgb⟩ g' ⟨hg', b', hb', hgb'⟩
-    have hbb' : b * b' = b' * b := isElemAbelian_comm h.elemAb hb hb'
+    have hbb' : b * b' = b' * b := StandardType.a8nr_comm_of_mem h.elemAb hb hb'
     refine huniq _ (E.mul_mem hg hg') _ (E.mul_mem hg' hg) fun x hx => ?_
     rw [← hprod g hg b hgb g' hg' b' hgb' x hx, hbb', hprod g' hg' b' hgb' g hg b hgb x hx]
   have hAEel : CFSG.Open.IsElemAbelian 2 AE :=
-    isElemAbelian_of_forall hAEcomm fun g hg => by rw [pow_two]; exact hAEsq g hg
+    LocalAnalysis.EvenBN.LinearThree.isElemAbelian_of_forall hAEcomm fun g hg => by rw [pow_two]; exact hAEsq g hg
   have hinvT : ∀ w (hw : w ∈ E), w * w = 1 →
       (⟨w, hw⟩ : E) ∈ normalizer ((TE : Subgroup E) : Set E) → w ∈ S := by
     intro w hw hw2 hwN
@@ -523,7 +524,7 @@ theorem exists_isL24_or_isL24Sz_of_inner
     rw [hFdef, card_map_of_injective AE.subtype_injective, hF₀]
     norm_num
   have hFel : CFSG.Open.IsElemAbelian 2 F :=
-    isElemAbelian_of_forall (fun x hx y hy => hAEcomm x (hFAE hx) y (hFAE hy))
+    LocalAnalysis.EvenBN.LinearThree.isElemAbelian_of_forall (fun x hx y hy => hAEcomm x (hFAE hx) y (hFAE hy))
       fun x hx => by rw [pow_two]; exact hAEsq x (hFAE hx)
   obtain ⟨J₀, ⟨hAJ₀, hJ₀E, hJ₀M⟩, hmin⟩ := exists_minimal_subgroup
     (fun J => AE ≤ J ∧ J ≤ E ∧ ¬ J ≤ M) ⟨E, innerPart_le A E, le_rfl, hEM⟩
@@ -574,7 +575,7 @@ theorem exists_isL24_or_isL24Sz_of_inner
       _ = g * c := by rw [h1]
   have hAAEcomm : ∀ x ∈ A ⊔ AE, ∀ y ∈ A ⊔ AE, x * y = y * x := by
     have h1 : A ⊔ AE ≤ centralizer (A : Set H) := sup_le
-      (fun b hb => mem_centralizer_iff.mpr fun c hc => isElemAbelian_comm h.elemAb hc hb)
+      (fun b hb => mem_centralizer_iff.mpr fun c hc => StandardType.a8nr_comm_of_mem h.elemAb hc hb)
       (fun g hg => mem_centralizer_iff.mpr fun c hc => hAAE c hc g hg)
     have h2 : A ⊔ AE ≤ centralizer (AE : Set H) := sup_le
       (fun b hb => mem_centralizer_iff.mpr fun g hg => (hAAE b hb g hg).symm)
@@ -598,8 +599,8 @@ theorem exists_isL24_or_isL24Sz_of_inner
   have hZS : Z ≤ S := inf_le_left.trans (sup_le h.le_S hAES)
   have hdecomp : ∀ b ∈ A, ∀ g ∈ E, (∀ x ∈ E, b * x * b⁻¹ = g * x * g⁻¹) → b * g⁻¹ ∈ Z := by
     intro b hb g hg hgb
-    refine mem_inf.mpr ⟨mul_mem (mem_sup_left hb)
-      (inv_mem (mem_sup_right (show g ∈ AE from ⟨hg, b, hb, hgb⟩))), ?_⟩
+    refine mem_inf.mpr ⟨mul_mem (Subgroup.mem_sup_left hb)
+      (inv_mem (Subgroup.mem_sup_right (show g ∈ AE from ⟨hg, b, hb, hgb⟩))), ?_⟩
     rw [mem_centralizer_iff]
     intro x hx
     have h1 := hgb (g⁻¹ * x * g) (E.mul_mem (E.mul_mem (E.inv_mem hg) hx) hg)
@@ -619,7 +620,7 @@ theorem exists_isL24_or_isL24Sz_of_inner
   have hcZJ : ∀ z ∈ Z, ∀ j ∈ J₀, z * j = j * z := fun z hz j hj =>
     ((mem_centralizer_iff.mp hz.2) j (hJ₀E hj)).symm
   have hcZA : ∀ z ∈ Z, ∀ b ∈ A, z * b = b * z := fun z hz b hb =>
-    hAAEcomm z hz.1 b (mem_sup_left hb)
+    hAAEcomm z hz.1 b (Subgroup.mem_sup_left hb)
   have hLcomm : ∀ z ∈ Z, ∀ l ∈ L, z * l = l * z := by
     intro z hz l hl
     have hle : L ≤ centralizer (Z : Set H) := sup_le
@@ -631,7 +632,7 @@ theorem exists_isL24_or_isL24Sz_of_inner
     obtain ⟨g, hg, hgb⟩ := hinner b hb
     have hbg : b = (b * g⁻¹) * g := by group
     rw [hbg, sup_comm]
-    exact mul_mem (mem_sup_left (hdecomp b hb g hg hgb)) (mem_sup_right (hAJ₀ ⟨hg, b, hb, hgb⟩))
+    exact mul_mem (Subgroup.mem_sup_left (hdecomp b hb g hg hgb)) (Subgroup.mem_sup_right (hAJ₀ ⟨hg, b, hb, hgb⟩))
   have hJ₀N : J₀ ≤ normalizer (Z : Set H) := fun j hj =>
     centralizer_le_normalizer _ (mem_centralizer_iff.mpr fun z hz => hcZJ z hz j hj)
   have hLprod : ∀ l ∈ L, ∃ j ∈ J₀, ∃ z ∈ Z, j * z = l := by
@@ -681,14 +682,14 @@ theorem exists_isL24_or_isL24Sz_of_inner
     have hjE := hJ₀E hj
     have hJ : AE ⊔ AE.map (MulAut.conj j).toMonoidHom = J₀ := by
       refine hmin _ ⟨le_sup_left, sup_le (innerPart_le A E)
-        (map_conj_le (innerPart_le A E) hjE), ?_⟩ (sup_le hAJ₀ (map_conj_le hAJ₀ hj))
+        (Quasithin.MS93.S59.map_conj_le_of_mem (innerPart_le A E) hjE), ?_⟩ (sup_le hAJ₀ (Quasithin.MS93.S59.map_conj_le_of_mem hAJ₀ hj))
       intro hle
       apply hjM
       refine (hMEg j hjE).mpr (mem_normalizer_of_map_conj_le hK eE TE hAE' hAET ?_)
       rintro _ ⟨y, hy, rfl⟩
       have hyj : (j : H) * y * j⁻¹ ∈ AE.map (MulAut.conj j).toMonoidHom := ⟨y, hy, rfl⟩
       have hyjE : (j : H) * y * j⁻¹ ∈ E := E.mul_mem (E.mul_mem hjE y.2) (E.inv_mem hjE)
-      have hyjM := hle (mem_sup_right hyj)
+      have hyjM := hle (Subgroup.mem_sup_right hyj)
       have hyy : (y : H) * y = 1 := hAEsq y hy
       have h1 := hinvT _ hyjE (by
         rw [show (j : H) * y * j⁻¹ * (j * y * j⁻¹) = j * (y * y) * j⁻¹ by group, hyy, mul_one,
@@ -696,14 +697,14 @@ theorem exists_isL24_or_isL24Sz_of_inner
       rw [hTE]
       exact h1
     set X := A ⊔ A.map (MulAut.conj (j * z)).toMonoidHom with hXdef
-    have hXL : X ≤ L := sup_le le_sup_right (map_conj_le le_sup_right hxL)
+    have hXL : X ≤ L := sup_le le_sup_right (Quasithin.MS93.S59.map_conj_le_of_mem le_sup_right hxL)
     have hJXZ : J₀ ≤ X ⊔ Z := by
       rw [← hJ]
       refine sup_le ?_ ?_
       · rintro g ⟨hg, b, hb, hgb⟩
         have hbZ := hdecomp b hb g hg hgb
         rw [show g = (b * g⁻¹)⁻¹ * b by group]
-        exact mul_mem (mem_sup_right (inv_mem hbZ)) (mem_sup_left (mem_sup_left hb))
+        exact mul_mem (Subgroup.mem_sup_right (inv_mem hbZ)) (Subgroup.mem_sup_left (Subgroup.mem_sup_left hb))
       · rintro _ ⟨g, ⟨hg, b, hb, hgb⟩, rfl⟩
         have hbZ := hdecomp b hb g hg hgb
         have hcj : (b * g⁻¹) * j = j * (b * g⁻¹) :=
@@ -719,7 +720,7 @@ theorem exists_isL24_or_isL24Sz_of_inner
                 group
             _ = (b * g⁻¹)⁻¹ * ((j * z) * b * (j * z)⁻¹) := by group
         rw [e1]
-        exact mul_mem (mem_sup_right (inv_mem hbZ)) (mem_sup_left (mem_sup_right ⟨b, hb, rfl⟩))
+        exact mul_mem (Subgroup.mem_sup_right (inv_mem hbZ)) (Subgroup.mem_sup_left (Subgroup.mem_sup_right ⟨b, hb, rfl⟩))
     have hJ₀X : J₀ ≤ X := by
       rw [← hJ₀perf, commutator_le]
       intro j₁ hj₁ j₂ hj₂

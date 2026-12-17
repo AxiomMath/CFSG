@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.S13K.Sp6Supp
+import CFSG.Mathlib.Logic.Equiv.Defs
 
 public section
 

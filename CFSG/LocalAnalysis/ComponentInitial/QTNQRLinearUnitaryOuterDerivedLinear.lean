@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherLinearOuterOrder
 public import CFSG.LocalAnalysis.ComponentInitial.LinearTwoOuterOrder
 public import CFSG.Walter.W67.JR.OutPSL
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public noncomputable section
 

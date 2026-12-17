@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.Filter.ClassicalOdd.Basic
 public import CFSG.GH74.Generic.Certificates
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_2
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -13,68 +16,6 @@ open scoped MatrixGroups
 
 variable {F : Type} [Field F]
 
-theorem sl2_center_scalar {A : SL(2, F)} (hA : A ∈ center SL(2, F)) :
-    ∃ r : F, r ^ 2 = 1 ∧ (A : Matrix (Fin 2) (Fin 2) F) = Matrix.scalar (Fin 2) r := by
-  obtain ⟨r, hr, hA'⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 hA
-  exact ⟨r, by simpa using hr, hA'.symm⟩
-
-theorem sl2_scalar_eq {A : SL(2, F)} {r : F} (hr : r ^ 2 = 1)
-    (hA : (A : Matrix (Fin 2) (Fin 2) F) = Matrix.scalar (Fin 2) r) : A = 1 ∨ A = -1 := by
-  have h : r * r = 1 := by rw [← sq]; exact hr
-  rcases mul_self_eq_one_iff.1 h with rfl | rfl
-  · left
-    apply Subtype.ext
-    rw [hA]
-    ext i j
-    simp [Matrix.scalar_apply, Matrix.one_apply, Matrix.diagonal_apply]
-  · right
-    apply Subtype.ext
-    rw [hA]
-    ext i j
-    by_cases hij : i = j <;> simp [Matrix.scalar_apply, hij]
-
-theorem sl2_center_eq {A : SL(2, F)} (hA : A ∈ center SL(2, F)) : A = 1 ∨ A = -1 := by
-  obtain ⟨r, hr, hA'⟩ := sl2_center_scalar hA
-  exact sl2_scalar_eq hr hA'
-
-theorem sl2_sq_eq_one (hF : ringChar F ≠ 2) {A : SL(2, F)} (hA : A * A = 1) : A = 1 ∨ A = -1 := by
-  have h := congrArg (fun B : SL(2, F) => (B : Matrix (Fin 2) (Fin 2) F)) hA
-  have hdet := A.2
-  rw [Matrix.det_fin_two] at hdet
-  simp only [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_one] at h
-  have h00 := congrFun (congrFun h 0) 0
-  have h01 := congrFun (congrFun h 0) 1
-  have h10 := congrFun (congrFun h 1) 0
-  have h11 := congrFun (congrFun h 1) 1
-  simp [Matrix.mul_apply, Fin.sum_univ_two] at h00 h01 h10 h11
-  have h2 : (2 : F) ≠ 0 := Ring.two_ne_zero hF
-  by_cases hs : (A : Matrix (Fin 2) (Fin 2) F) 0 0 + (A : Matrix (Fin 2) (Fin 2) F) 1 1 = 0
-  · exfalso
-    have hd : (A : Matrix (Fin 2) (Fin 2) F) 1 1 = -(A : Matrix (Fin 2) (Fin 2) F) 0 0 := by
-      linear_combination hs
-    apply h2
-    rw [hd] at hdet h11
-    linear_combination -(hdet + h00)
-  · have hb : (A : Matrix (Fin 2) (Fin 2) F) 0 1 = 0 := by
-      have : (A : Matrix (Fin 2) (Fin 2) F) 0 1 * ((A : Matrix (Fin 2) (Fin 2) F) 0 0 + (A : Matrix (Fin 2) (Fin 2) F) 1 1) = 0 := by
-        linear_combination h01
-      exact (mul_eq_zero.1 this).resolve_right hs
-    have hc : (A : Matrix (Fin 2) (Fin 2) F) 1 0 = 0 := by
-      have : (A : Matrix (Fin 2) (Fin 2) F) 1 0 * ((A : Matrix (Fin 2) (Fin 2) F) 0 0 + (A : Matrix (Fin 2) (Fin 2) F) 1 1) = 0 := by
-        linear_combination h10
-      exact (mul_eq_zero.1 this).resolve_right hs
-    rw [hb, hc] at h00 h11 hdet
-    have ha2 : (A : Matrix (Fin 2) (Fin 2) F) 0 0 * (A : Matrix (Fin 2) (Fin 2) F) 0 0 = 1 := by linear_combination h00
-    have hd2 : (A : Matrix (Fin 2) (Fin 2) F) 0 0 * (A : Matrix (Fin 2) (Fin 2) F) 1 1 = 1 := by linear_combination hdet
-    have hd : (A : Matrix (Fin 2) (Fin 2) F) 1 1 = (A : Matrix (Fin 2) (Fin 2) F) 0 0 := by
-      have h0 : (A : Matrix (Fin 2) (Fin 2) F) 0 0 ≠ 0 := by
-        intro h0; rw [h0] at ha2; simp at ha2
-      apply mul_left_cancel₀ h0
-      rw [hd2, ha2]
-    apply sl2_scalar_eq (r := (A : Matrix (Fin 2) (Fin 2) F) 0 0) (by linear_combination ha2)
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp [Matrix.scalar_apply, hb, hc, hd]
-
 variable {G : Type} [Group G]
 
 theorem sl2_img_eq_z (hF : ringChar F ≠ 2) {Y : Subgroup G}
@@ -82,7 +23,7 @@ theorem sl2_img_eq_z (hF : ringChar F ≠ 2) {Y : Subgroup G}
     (∀ a ∈ Y, (∀ b ∈ Y, a * b = b * a) → a = 1 ∨ a = z) ∧
       (∀ a ∈ Y, a * a = 1 → a = 1 ∨ a = z) := by
   have hcent : ∀ A : SL(2, F), (∀ C : SL(2, F), A * C = C * A) → A = 1 ∨ A = -1 :=
-    fun A hA => sl2_center_eq (Subgroup.mem_center_iff.2 fun C => (hA C).symm)
+    fun A hA => GLS.IVK.Proofs2.Ivk47ab.eq_one_or_neg_one_of_mem_center (Subgroup.mem_center_iff.2 fun C => (hA C).symm)
   have hZe : e (e.symm ⟨z, hzY⟩) = ⟨z, hzY⟩ := e.apply_symm_apply _
   have hZc : ∀ C : SL(2, F), e.symm ⟨z, hzY⟩ * C = C * e.symm ⟨z, hzY⟩ := by
     intro C
@@ -157,7 +98,7 @@ theorem q8Frattini_of_pairHom (Q : QuatRep F) {Y Y' : Subgroup G} (e : SL(2, F) 
     apply Subtype.ext
     simp only [Subgroup.coe_mul]
     exact (hcomm _ (e C).2 _ hg)
-  obtain ⟨r, -, hr⟩ := sl2_center_scalar hc
+  obtain ⟨r, -, hr⟩ := exists_eq_scalar_of_mem_center hc
   exact (Q.scalar_eq g r (by rw [← coe_quatSL]; exact hr)).1
 
 @[expose] def rk5Hom (φ0 φ2 : Q8 →* G) (w : G) (hw : w ^ 4 = 1)

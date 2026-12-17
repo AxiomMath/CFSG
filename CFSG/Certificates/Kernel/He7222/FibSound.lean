@@ -5,6 +5,7 @@ public import Batteries.Data.List.Basic
 import CFSG.Certificates.Kernel.He7222.ChainSound
 import CFSG.Certificates.Kernel.OrbRow.LevelSound
 public import Mathlib.Data.Nat.Notation
+import CFSG.Init.Core
 
 public section
 
@@ -140,7 +141,7 @@ theorem srW_sound {w m : ℕ} {Ts TIs KTs : List (List ℕ)} {ss : List ℕ} {h 
     intro q hL hq hw
     have hT : SR.length ≤ q := List.drop_eq_nil_iff.mp hL.symm
     have h' : Nat.beq q (lenS Sv) = true := hw
-    rw [CFSG.KC.OrbRow.lenS_eq] at h'
+    rw [OrbRow.cent_lenS] at h'
     have := Nat.eq_of_beq_eq_true h'
     exact ⟨by omega, fun j hj hj' => absurd hj' (by omega)⟩
   | cons rec L ih =>

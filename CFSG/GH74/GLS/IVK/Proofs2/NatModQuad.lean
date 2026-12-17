@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.IVK.Proofs2.NatModFix
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -23,7 +24,7 @@ theorem upperSL_pow (t : F) (k : ℕ) : upperSL t ^ k = upperSL ((k : F) * t) :=
 
 theorem upperSL_pow_prime [Finite F] {p n : ℕ} (hp : p.Prime) (hF : Nat.card F = p ^ n) (t : F) :
     upperSL t ^ p = 1 := by
-  have : CharP F p := charP_of_natCard_eq hp hF
+  have : CharP F p := LocalAnalysis.UniquenessCase.PartOne.Theorem82.ModelUnpack.charP_of_card_eq_pow hp hF
   rw [upperSL_pow, CharP.cast_eq_zero, zero_mul, upperSL_zero]
 
 end Pow

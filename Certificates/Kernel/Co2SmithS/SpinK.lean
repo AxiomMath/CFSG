@@ -2,16 +2,13 @@ module
 
 public import Certificates.Data.Kernel.Co2SmithS.Spin
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Init.Data.List.Basic
 
 public section
 
 namespace CertificateChecks.KernelCo2SmithS
 
 open CFSG.KC.Co2SmithS CFSG.Sporadic.Co2Smith.Native
-
-theorem all_take_drop {α : Type} {f : α → Bool} {l : List α} (n : Nat)
-    (h1 : (l.take n).all f = true) (h2 : (l.drop n).all f = true) : l.all f = true := by
-  rw [← List.take_append_drop n l, List.all_append, h1, h2] <;> rfl
 
 theorem spA : (List.range 8).all (fun i => wordC [2 * i, 2 * i + 1] == idC) = true := by
   quickRfl
@@ -41,13 +38,13 @@ theorem spB7 : ((((((((sp6CoverR ()).drop 30).drop 30).drop 30).drop 30).drop 30
   quickRfl
 
 theorem spB : (sp6CoverR ()).all (fun r => wordC (r.map sCode) == idC) = true :=
-  all_take_drop 30 spB0 <|
-  all_take_drop 30 spB1 <|
-  all_take_drop 30 spB2 <|
-  all_take_drop 30 spB3 <|
-  all_take_drop 30 spB4 <|
-  all_take_drop 30 spB5 <|
-  all_take_drop 30 spB6 <|
+  CFSG.all_take_drop 30 spB0 <|
+  CFSG.all_take_drop 30 spB1 <|
+  CFSG.all_take_drop 30 spB2 <|
+  CFSG.all_take_drop 30 spB3 <|
+  CFSG.all_take_drop 30 spB4 <|
+  CFSG.all_take_drop 30 spB5 <|
+  CFSG.all_take_drop 30 spB6 <|
   spB7
 
 theorem spC : (wordC [0, 0] == negC) = true := by

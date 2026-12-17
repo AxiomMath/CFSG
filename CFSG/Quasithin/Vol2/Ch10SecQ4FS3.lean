@@ -5,6 +5,7 @@ public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Quasithin.Vol2.Ch10SecB3A5
 public import CFSG.Quasithin.Vol2.Ch10SecB3CBor
 public import CFSG.Quasithin.Vol2.Ch10SecQ4H5
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -23,7 +24,7 @@ theorem three_dvd_card_LBar
     have h := Nat.sub_dvd_pow_sub_pow 4 1 n
     rw [one_pow] at h
     exact Dvd.dvd.mul_left h _
-  · rw [Nat.card_congr e.toEquiv, SecB.card_alt5]
+  · rw [Nat.card_congr e.toEquiv, card_alternatingGroup_fin_five]
     norm_num
 
 theorem mem_B0_of_three (h1012 : Ch10.Stmt10_1_2) (h1013 : Ch10.Stmt10_1_3) (h331 : Stmt3_3_1)

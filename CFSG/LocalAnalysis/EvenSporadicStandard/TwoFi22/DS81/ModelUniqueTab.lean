@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.ModelUniqueTabCheck
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.ModelUniqueLin
 public import CFSG.Sporadic.Fi22.Classes
+import CFSG.Mathlib.Data.Array
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Nat
 
 public section
 
@@ -43,27 +45,23 @@ theorem uq_compT_size (n : ℕ) (P Q : Table) : (compT n P Q).size = n := by
   unfold compT
   simp
 
-theorem getElem!_map' {α β : Type*} [Inhabited α] [Inhabited β] (f : α → β) (a : Array α) {j : ℕ}
-    (hj : j < a.size) : (a.map f)[j]! = f a[j]! := by
-  rw [getElem!_pos _ j (by simpa using hj), Array.getElem_map, getElem!_pos a j hj]
-
 theorem uqCols_getElem! (W : Array ℕ) (sg : Array (Array ℕ)) {k i : ℕ} (hk : k < sg.size)
     (hi : i < sg[k]!.size) : ((uqCols W sg)[k]!)[i]! = W[(sg[k]!)[i]!]! := by
   unfold uqCols
-  rw [getElem!_map' _ sg hk, getElem!_map' _ _ hi]
+  rw [getElem!_map_of_lt _ sg hk, getElem!_map_of_lt _ _ hi]
 
 theorem uqActOK_parts {t D B : Array Table} {sg : Array (Array ℕ)} (hD : D.size = 22)
     (h : uqActOK t D B sg = true) :
     ∀ k < t.size, sg[k]!.size = 10 ∧ ∀ i < 10, (sg[k]!)[i]! < 22 ∧
       compT 3510 t[k]! B[i]! = compT 3510 D[(sg[k]!)[i]!]! t[k]! := by
   unfold uqActOK at h
-  simp only [Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq, allIn_eq_true] at h
+  simp only [Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq, KS.PK.mth_allIn_iff] at h
   intro k hk
   obtain ⟨h1, h2⟩ := h k (Nat.zero_le _) hk
   refine ⟨h1, fun i hi => ?_⟩
   obtain ⟨h3, h4⟩ := h2 i (Nat.zero_le _) hi
   refine ⟨h3, ?_⟩
-  rw [h4, getElem!_map' _ D (by omega)]
+  rw [h4, getElem!_map_of_lt _ D (by omega)]
 
 section
 
@@ -116,7 +114,7 @@ theorem uqTabCheckT_sound {t0 t1 : Array Table} {g0 g1 : ℕ → J}
     (h : uqTabCheckT orb.alpha t0 t1 dp bas W sg0 sg1 = true) :
     TabFacts g0 g1 t0.size t1.size dp bas W (uqCols W sg0) (uqCols W sg1) := by
   unfold uqTabCheckT at h
-  simp only [Bool.and_eq_true, beq_iff_eq, Array.all_eq_true', decide_eq_true_eq, allIn_eq_true,
+  simp only [Bool.and_eq_true, beq_iff_eq, Array.all_eq_true', decide_eq_true_eq, KS.PK.mth_allIn_iff,
     Bool.or_eq_true, bne_iff_ne, ne_eq] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨hdp, hbas⟩, hW⟩, hbaslt⟩, hWlt⟩, hpairs⟩, hdist⟩, hcomm⟩, hrel⟩, hs0⟩,
     hs1⟩, hact0⟩, hact1⟩ := h
@@ -134,7 +132,7 @@ theorem uqTabCheckT_sound {t0 t1 : Array Table} {g0 g1 : ℕ → J}
     exact hpairs _ (Array.getElem_mem _)
   have hDj : ∀ j < 22, (uqD t0 t1 dp)[j]! = compT 3510 t0[dp[j]!.1]! t1[dp[j]!.2]! := fun j hj => by
     unfold uqD
-    rw [getElem!_map' _ dp (by omega)]
+    rw [getElem!_map_of_lt _ dp (by omega)]
   have hDrep : ∀ j < 22, Rep 3510 (uqD t0 t1 dp)[j]! (uqDelta g0 g1 dp j) := fun j hj => by
     rw [hDj j hj]
     exact Rep.compT (h0 _ (hpair j hj).1.1) (h1 _ (hpair j hj).1.2)
@@ -142,7 +140,7 @@ theorem uqTabCheckT_sound {t0 t1 : Array Table} {g0 g1 : ℕ → J}
     exact (congrArg Array.size (hDj j hj)).trans (uq_compT_size _ _ _)
   have hBj : ∀ i < 10, (uqBt (uqD t0 t1 dp) bas)[i]! = (uqD t0 t1 dp)[bas[i]!]! := fun i hi => by
     unfold uqBt
-    rw [getElem!_map' _ bas (by omega)]
+    rw [getElem!_map_of_lt _ bas (by omega)]
   have hBrep : ∀ i < 10, Rep 3510 (uqBt (uqD t0 t1 dp) bas)[i]! (uqB g0 g1 dp bas i) :=
     fun i hi => by
       rw [hBj i hi]

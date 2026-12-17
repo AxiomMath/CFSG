@@ -15,23 +15,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem dvd_card_pQuot {p : ℕ} (hp : p.Prime) {X H : Subgroup G}
-    (hH : GLAPComponent p X H) : p ∣ Nat.card (PQuot p H) := by
-  by_contra hdvd
-  have : Fact p.Prime := ⟨hp⟩
-  have : Nontrivial (PQuot p H) := isQuasisimple_nontrivial
-    (isQuasisimple_pQuot_of_glaPComponent hp hH)
-  have hKc : Nat.Coprime p (Nat.card (GLAPPrimeCore p ↥H)) := CFSG.pPrimeCore_coprime_card
-  have hcard : Nat.card ↥H = Nat.card (PQuot p H) * Nat.card (GLAPPrimeCore p ↥H) :=
-    Subgroup.card_eq_card_quotient_mul_card_subgroup _
-  have hcop : Nat.Coprime p (Nat.card (⊤ : Subgroup ↥H)) := by
-    rw [Nat.card_congr Subgroup.topEquiv.toEquiv, hcard]
-    exact Nat.Coprime.mul_right ((Nat.Prime.coprime_iff_not_dvd hp).2 hdvd) hKc
-  have htop : (⊤ : Subgroup ↥H) ≤ GLAPPrimeCore p ↥H := le_sSup ⟨inferInstance, hcop⟩
-  obtain ⟨x, hx⟩ := exists_ne (1 : PQuot p H)
-  obtain ⟨h, rfl⟩ := QuotientGroup.mk_surjective x
-  exact hx ((QuotientGroup.eq_one_iff h).2 (htop (Subgroup.mem_top h)))
-
 private theorem not_le_centModSubgroup_of_maximal {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     {X H B : Subgroup G} (hH : GLAPComponent p X H) (hB : IsElemAbelian p B)
     (hBH : B ≤ Subgroup.normalizer (H : Set G))
@@ -61,7 +44,7 @@ private theorem not_le_centModSubgroup_of_maximal {p : ℕ} (hp : p.Prime) (hp2 
     exact h1
   obtain ⟨n, hnO, hnC⟩ :=
     CFSG.HardMathSupport.Solomon.Coordinator.Generation228.exists_fixed_mem_coset hp
-      (isPGroup_of_isElemAbelian hB) hBO (not_dvd_card_glaPPrimeCoreOf hp H) hcoset
+      (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hB) hBO (not_dvd_card_glaPPrimeCoreOf hp H) hcoset
   obtain ⟨n', hn'K, rfl⟩ := hnO
   set u : ↥H := y * n' with hu
   have huC : (u : G) ∈ Subgroup.centralizer (B : Set G) := hnC

@@ -68,7 +68,7 @@ theorem exists_conj_le (h : HypF91 T V L V₁ Vp H) {S : Subgroup G} (hS : IsSyl
 theorem mk_eq_of_rho_eq (h : HypF91 T V L V₁ Vp H) {x y : ↥H}
     (hxy : FixR.rho h x = FixR.rho h y) :
     QuotientGroup.mk' (CFSG.pCore 2 ↥H) x = QuotientGroup.mk' (CFSG.pCore 2 ↥H) y := by
-  rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq, ← pCoreOf_subgroupOf',
+  rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq, ← subgroupOf_pCoreOf_eq,
     Subgroup.mem_subgroupOf]
   have h1 : FixR.rho h (x⁻¹ * y) = 1 := by rw [map_mul, map_inv, hxy, inv_mul_cancel]
   simpa using (FixR.rho_eq_one_iff h _).mp h1
@@ -76,7 +76,7 @@ theorem mk_eq_of_rho_eq (h : HypF91 T V L V₁ Vp H) {x y : ↥H}
 theorem rho_eq_of_mk_eq (h : HypF91 T V L V₁ Vp H) {x y : ↥H}
     (hxy : QuotientGroup.mk' (CFSG.pCore 2 ↥H) x = QuotientGroup.mk' (CFSG.pCore 2 ↥H) y) :
     FixR.rho h x = FixR.rho h y := by
-  rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq, ← pCoreOf_subgroupOf',
+  rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq, ← subgroupOf_pCoreOf_eq,
     Subgroup.mem_subgroupOf] at hxy
   have h1 := (FixR.rho_eq_one_iff h (x⁻¹ * y)).mpr (by simpa using hxy)
   rw [map_mul, map_inv] at h1
@@ -163,10 +163,6 @@ theorem comm_of_minimal (h : HypF91 T V L V₁ Vp H) {Y : Subgroup G} (hYH : Y �
   have haZ : a ∈ Z := (congrArg (fun S => a ∈ S) hZE).mpr ha
   exact (haZ.2 b hb).symm
 
-theorem le_pRank' {p : ℕ} (hp : p.Prime) {H E : Subgroup G} (hEH : E ≤ H)
-    (hE : IsElemAbelian p E) {k : ℕ} (hk : Nat.card E = p ^ k) : k ≤ CFSG.Open.pRank p H :=
-  CFSG.SectionRank.le_pRank hp.one_lt hEH hE hk
-
 theorem exists_card_img_eq (h : HypF91 T V L V₁ Vp H) {Y : Subgroup G} (hYH : Y ≤ H)
     (hHY : H ≤ Subgroup.normalizer (Y : Set G)) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hc : ∀ a ∈ autOn (tildeOf V₁ Y) (tildeOf V₁ (conjClosure Vp H)),
@@ -213,10 +209,10 @@ theorem exists_card_img_eq (h : HypF91 T V L V₁ Vp H) {Y : Subgroup G} (hYH : 
   obtain ⟨a, ha⟩ := (pCoreOf_isPGroup 2 Y).exists_card_eq
   have hScard : Nat.card S = p ^ k := by
     rw [Sylow.card_eq_multiplicity, hYcard, ha, hk, Nat.factorization_mul
-      (pow_ne_zero _ two_ne_zero) (pow_ne_zero _ hp.ne_zero), Finsupp.add_apply,
+      (pow_ne_zero _ two_ne_zero) (pow_ne_zero _ hp.ne_zero), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Nat.Prime.factorization_pow hp,
       Finsupp.single_apply, Finsupp.single_apply]
-    simp [hp2.symm]
+    simp [hp2]
   have hPE : ∀ x ∈ P, ∀ hxH : x ∈ H, FixR.rho h ⟨x, hxH⟩ ∈ E := fun x hxP hxH =>
     (FixR.mem_autOn_tilde_iff h hYH).mpr ⟨⟨x, hxH⟩, hPY hxP, rfl⟩
   have hρinj : ∀ x ∈ P, ∀ y ∈ P, ∀ (hxH : x ∈ H) (hyH : y ∈ H),
@@ -243,6 +239,6 @@ theorem exists_card_img_eq (h : HypF91 T V L V₁ Vp H) {Y : Subgroup G} (hYH : 
         simpa using this.2)
       exact hρinj _ (P.pow_mem hxP p) _ P.one_mem (H.pow_mem hxH p) H.one_mem
         (h1.trans (map_one _).symm)
-  exact ⟨k, le_pRank' hp (hPY.trans hYH) hPE' (by rw [hPcard, hScard]), hk⟩
+  exact ⟨k, LocalAnalysis.GLTheoremA.S11.y10xE_le_pRank hp (hPY.trans hYH) hPE' (by rw [hPcard, hScard]), hk⟩
 
 end CFSG.Quasithin.H13.L32A.M76

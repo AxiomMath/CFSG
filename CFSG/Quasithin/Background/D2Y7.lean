@@ -108,7 +108,7 @@ theorem D2_28 (hV : ∀ v : V, v ^ 2 = 1) (c : CycCtx X) (hX1 : ∀ Y ∈ Xk X 1
     rw [hP] at hw
     exact hothers w hw hw1 hne
   · rw [hP]
-    refine (eq_of_le_of_rk_le hV (commV_mono ((Subgroup.zpowers_le.mpr hzE))) ?_).symm
+    refine (eq_of_le_of_rk_le hV (H13.Mat.commV_mono_mat ((Subgroup.zpowers_le.mpr hzE))) ?_).symm
     rw [h6, hz6]
 
 end Main

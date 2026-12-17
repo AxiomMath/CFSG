@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416SporOrder181440
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416SporHN
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.HNThreeShape
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -26,7 +29,7 @@ theorem not_isChevSimple_two_of_card_181440
       simp only [ambiguousChev] at hi
       have hcn : Nat.card T = n.factorial / 2 :=
         (Nat.card_congr e.toEquiv).trans
-          (CFSG.HardMathSupport.Solomon.Coordinator.YS08.L3Char.card_alt n (by omega))
+          (Quasithin.Vol2.Ch10.SecA.card_alt n (by omega))
       rw [hc] at hcn
       rcases hi with ⟨rfl, -⟩ | ⟨rfl, -⟩ | ⟨rfl, -⟩ <;> norm_num [Nat.factorial] at hcn
     | _ => exact hi.elim
@@ -58,7 +61,7 @@ theorem compOK_s1 (hb : CFSG.HardMathSupport.Solomon.Coordinator.LieOrderBridge)
   have hnp : ¬ (Nat.card ↥L1J).Prime := by
     rw [hcard]
     norm_num
-  have hnab : ∃ a b : ↥L1J, a * b ≠ b * a := exists_noncomm_of_simple_card (G := ↥L1J) hnp
+  have hnab : ∃ a b : ↥L1J, a * b ≠ b * a := exists_noncomm_of_simple_not_prime (S := ↥L1J) hnp
   have h3 : 3 ∣ Nat.card ↥L1J := by
     rw [hcard]
     norm_num
@@ -87,7 +90,7 @@ theorem compOK_three_JH (hb : CFSG.HardMathSupport.Solomon.Coordinator.LieOrderB
     have : Nat.card JH ≠ 0 := by rw [card_JH]; norm_num
     exact Nat.finite_of_card_ne_zero this
   have hs3 : CompOK 3 (sJ 2) :=
-    compOK_of_pConstrained Nat.prime_three (pConstrainedShape_of_hn3bRChecks hn3bR_checks)
+    compOK_of_pConstrained Nat.prime_three (pConstrainedShape_of_hn3bRChecks CertificateChecks.KernelSporSch.HN17380.facts17380)
   rcases (order_three_classes k).1 hk3 with h | h
   · obtain ⟨g, hg⟩ := isConj_iff.1 h
     have := CompOK.of_mulEquiv Nat.prime_three (MulAut.conj g) (compOK_s1 hb)
@@ -112,7 +115,7 @@ theorem row_HN_three
     @MulEquiv.isSimpleGroup _ _ _ _ CFSG.Sporadic.HNSchreier.fam_hn_certified_simplicity.2 e.symm
   have hpr : ¬ (Nat.card ↥JH).Prime := by rw [card_JH]; norm_num
   have hnc : ∃ a c : ↥JH, a * c ≠ c * a :=
-    @CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple ↥JH _ hfin hs hpr
+    @RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card ↥JH _ hfin hs hpr
   have b : ↥JH ≃* (TauCeti.CFSGIndex.sporadic .HN).Group := e.symm.trans (hbr .HN).some
   exact @row_of_model .HN 3 ↥JH _ hfin hs hOut b hnc (compOK_three_JH hb)
 

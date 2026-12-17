@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.GF2n.Parrott.A1Section2Lemma13Q
 public import CFSG.Adapters.LieModelSimple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -178,7 +180,7 @@ theorem card_fixIn_t1_sq_le (hs1 : s1 = ((s1HP D : ↥(H z)) : G)) {t₁ : G} (h
         exact Subgroup.mem_subgroupOf.mpr httJ
       exact hk
     rw [qHP_tHP] at hq
-    exact t_ne_one (congrArg Subtype.val hq)
+    exact CertificateChecks.Parrott946.Alg.t_ne_one (congrArg Subtype.val hq)
   have hle : Nat.card F ≤ 4 := by
     have hdvd' : Nat.card F ∣ 2 ^ 4 := by norm_num; exact hdvd
     obtain ⟨k, hk, hkeq⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hdvd'
@@ -213,7 +215,7 @@ end Faithful
 theorem exists_mul_of_mem_CJs {c : G} (hc : c ∈ CJ z (s1 * s2⁻¹)) :
     ∃ a ∈ CJ z s1, ∃ q ∈ hy.Q, c = a * q := by
   have hn : hy.Q ≤ Subgroup.normalizer (CJ z s1 : Set G) :=
-    le_normalizer_of_commute fun q hq a ha => (hy.commute_J0_Q a ha q hq).symm
+    q_normalizes_of_comm fun q hq a ha => (hy.commute_J0_Q a ha q hq).symm
   rw [hy.CJs_eq_sup, ← SetLike.mem_coe, Subgroup.coe_mul_of_right_le_normalizer_left _ _ hn] at hc
   obtain ⟨a, ha, q, hq, rfl⟩ := hc
   exact ⟨a, ha, q, hq, rfl⟩

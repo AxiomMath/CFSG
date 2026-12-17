@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.EmptyFaithful.SzN5Scalar
 public import CFSG.Quasithin.EmptyFaithful.SzN3Lin2
 public import CFSG.Quasithin.EmptyFaithful.SzN3R
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.PushingUp.Blocks_3
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -125,7 +129,7 @@ theorem szN5_VZ_le_blockU {T M L : Subgroup G} {hV : IsElemAbelian 2 (VZ T M)} {
   obtain ⟨a, ha, b, hb, hab⟩ := hdec u.val u.val_mem
   have hbc : b * y = y * b := (Subgroup.mem_centralizer_iff.mp hb y hyL).symm
   have hUy : y * a⁻¹ * y⁻¹ ∈ blockU L :=
-    (Subgroup.mem_normalizer_iff.mp (szN4_mem_normalizer_blockU (Subgroup.le_normalizer hyL)) _).mp
+    (Subgroup.mem_normalizer_iff.mp (S153F.mem_normalizer_blockU (Subgroup.le_normalizer hyL)) _).mp
       ((blockU L).inv_mem ha)
   have hcomm : ⁅u.val, y⁆ = a * (y * a⁻¹ * y⁻¹) := by
     rw [hab, commutatorElement_def]
@@ -175,7 +179,7 @@ theorem szN5Act_of_mem {α : ↥L →* Matrix.SpecialLinearGroup (Fin 2) F}
   intro u
   have hgN : g ∈ Subgroup.normalizer (L : Set G) := Subgroup.le_normalizer hg
   have hu' : g * (u : G) * g⁻¹ ∈ blockU L :=
-    (Subgroup.mem_normalizer_iff.mp (szN4_mem_normalizer_blockU hgN) u).mp u.2
+    (Subgroup.mem_normalizer_iff.mp (S153F.mem_normalizer_blockU hgN) u).mp u.2
   exact ⟨hu', hβc ⟨g, hg⟩ u ⟨g * (u : G) * g⁻¹, hu'⟩ rfl⟩
 
 theorem szN5Act_of_smul {β : ↥(blockU L) →* Multiplicative (Fin 2 → F)} {g : G} {a : F}
@@ -185,7 +189,7 @@ theorem szN5Act_of_smul {β : ↥(blockU L) →* Multiplicative (Fin 2 → F)} {
     SzN5Act β g ((a • (1 : Matrix (Fin 2) (Fin 2) F))) := by
   intro u
   have hu' : g * (u : G) * g⁻¹ ∈ blockU L :=
-    (Subgroup.mem_normalizer_iff.mp (szN4_mem_normalizer_blockU hgN) u).mp u.2
+    (Subgroup.mem_normalizer_iff.mp (S153F.mem_normalizer_blockU hgN) u).mp u.2
   refine ⟨hu', ?_⟩
   rw [h u hu']
   simp [Matrix.smul_mulVec]
@@ -450,7 +454,7 @@ theorem szN5_fpf_false (h113 : StageLemma14113) (kS : Lin2Setup) (kR : Lin2RLSyl
     exact h1.trans ((Multiset.toFinset_card_le _).trans (Polynomial.card_nthRoots 3 1))
   have hcardY : Nat.card ↥(autI hV Y) = 9 := by
     have e1 := card_autI_mul_card_inf hV hYN
-    have h9 := S153F.card_eq_nine_of_isElemAbelianOfRank hE9
+    have h9 := SBc.card_nine_of_isElemAbelianOfRank hE9
     have e2 := Subgroup.card_eq_card_quotient_mul_card_subgroup (CFSG.Open.pCore 2 ↥Y)
     have e3 : Nat.card ↥(pCoreOf 2 Y) = Nat.card ↥(CFSG.Open.pCore 2 ↥Y) :=
       Subgroup.card_map_of_injective Y.subtype_injective
@@ -501,7 +505,7 @@ theorem lin2YLLabel_of_RL (h113 : StageLemma14113) (kS : Lin2Setup) (kR : Lin2RL
     have hzY : convI hV ⟨y, hyN⟩ ∈ autI hV Yp := convI_mem_autI hV (hYLY hy) hyN
     rw [hYe] at hzY
     have hz3 : (convI hV ⟨y, hyN⟩) ^ 3 = 1 := hS.pow_three_of_mem_oTwoUpper hzY
-    obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_of_mem_sup_of_commute hS.comm
+    obtain ⟨a, ha, b, hb, hab⟩ := mem_sup_of_comm hS.comm
       (hS.oTwoUpper_le_sup hzY)
     have hcomm : Commute a b := hS.comm a ha b hb
     have h3 : a ^ 3 * b ^ 3 = 1 := by rw [← hcomm.mul_pow, hab]; exact hz3
@@ -526,7 +530,7 @@ theorem lin2YLLabel_of_RL (h113 : StageLemma14113) (kS : Lin2Setup) (kR : Lin2RL
       rw [← hab]
       exact szN3_fpf_mul hS ha hb ha1 hb1 ha3 hb3
     exact szN5_fpf_false h113 kS kR c hn hYY hS hy hyN hfpf
-  refine szN3_le_or_le_of_forall fun y hy => ?_
+  refine le_or_le_of_forall fun y hy => ?_
   have hyN : y ∈ Subgroup.normalizer (VZ T M : Set G) := hYN (hYLY hy)
   rcases hall y hy with h | h
   · right

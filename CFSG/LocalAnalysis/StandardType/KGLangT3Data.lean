@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.KGLangT3Recog
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -8,49 +11,19 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly
 
-private lemma l02qj5b2_mem_centralizer_singleton_iff {G : Type*} [Group G] {a x : G} :
-    x ∈ Subgroup.centralizer ({a} : Set G) ↔ a * x = x * a := by
-  constructor
-  · intro h
-    have := (Subgroup.mem_centralizer_iff.mp h) a (Set.mem_singleton a)
-    first | exact this
-  · intro h
-    rw [Subgroup.mem_centralizer_iff]
-    intro y hy
-    rw [Set.mem_singleton_iff] at hy
-    subst hy
-    first | exact h
-
 private lemma l02qj5b2_mulAut_mul_inv_apply {G : Type*} [Group G] (β a : MulAut G) (x : G) :
     (β * a * β⁻¹) x = β (a (β⁻¹ x)) := by
   rw [MulAut.mul_apply, MulAut.mul_apply]
 
-private lemma l02qj5b2_mulAut_conjAut {G : Type*} [Group G] (β : MulAut G) (m : G) :
-    β * MulAut.conj m * β⁻¹ = MulAut.conj (β m) := by
-  ext x
-  rw [l02qj5b2_mulAut_mul_inv_apply, MulAut.conj_apply, MulAut.conj_apply]
-  simp only [map_mul, map_inv]
-  rw [MulAut.inv_apply, MulEquiv.apply_symm_apply]
-
-private lemma l02qj5b2_orderOf_conj {G : Type*} [Group G] (β a : G) :
-    orderOf (β * a * β⁻¹) = orderOf a := by
-  refine SemiconjBy.orderOf_eq β⁻¹ ?_
-  unfold SemiconjBy
-  group
-
 private lemma l02qj5b2_orderOf_mulAut_conj {G : Type*} [Group G] (a x : G) :
     orderOf ((MulAut.conj a) x) = orderOf x := by
   rw [MulAut.conj_apply]
-  exact l02qj5b2_orderOf_conj a x
-
-private lemma l02qj5b2_conj_pow {G : Type*} [Group G] (β a : G) (n : ℕ) :
-    (β * a * β⁻¹) ^ n = β * a ^ n * β⁻¹ := by
-  rw [← MulAut.conj_apply β a, ← MulAut.conj_apply β (a ^ n), map_pow]
+  exact Monster.GMS.orderOf_conj_aux a x
 
 private lemma l02qj5b2_mulAut_mem_centralizer {G : Type*} [Group G] (φ : MulAut G) {z : G}
     (hz : φ z = z) {x : G} (hx : x ∈ Subgroup.centralizer ({z} : Set G)) :
     φ x ∈ Subgroup.centralizer ({z} : Set G) := by
-  rw [l02qj5b2_mem_centralizer_singleton_iff] at hx ⊢
+  rw [zjr_mem_centralizer_singleton] at hx ⊢
   calc z * φ x = φ z * φ x := by rw [hz]
     _ = φ (z * x) := by rw [map_mul]
     _ = φ (x * z) := by rw [hx]
@@ -61,18 +34,18 @@ private def l02qj5b2_conjCentralizerEquiv {G : Type*} [Group G] (g a b : G)
     (hg : g * a * g⁻¹ = b) :
     Subgroup.centralizer ({a} : Set G) ≃* Subgroup.centralizer ({b} : Set G) where
   toFun x := ⟨g * (x : G) * g⁻¹, by
-    rw [l02qj5b2_mem_centralizer_singleton_iff]
+    rw [zjr_mem_centralizer_singleton]
     have hx : a * (x : G) = (x : G) * a :=
-      l02qj5b2_mem_centralizer_singleton_iff.mp x.2
+      zjr_mem_centralizer_singleton.mp x.2
     rw [← hg]
     calc (g * a * g⁻¹) * (g * (x : G) * g⁻¹)
         = g * (a * (x : G)) * g⁻¹ := by group
       _ = g * ((x : G) * a) * g⁻¹ := by rw [hx]
       _ = (g * (x : G) * g⁻¹) * (g * a * g⁻¹) := by group⟩
   invFun y := ⟨g⁻¹ * (y : G) * g, by
-    rw [l02qj5b2_mem_centralizer_singleton_iff]
+    rw [zjr_mem_centralizer_singleton]
     have hy : b * (y : G) = (y : G) * b :=
-      l02qj5b2_mem_centralizer_singleton_iff.mp y.2
+      zjr_mem_centralizer_singleton.mp y.2
     have hb : (g * a * g⁻¹) * (y : G) = (y : G) * (g * a * g⁻¹) := by
       rw [hg]
       exact hy
@@ -156,7 +129,7 @@ theorem kgLangT3_exists_data {n : ℕ} (hn : 2 ≤ n) (hev : Even n) (K : Type) 
     obtain ⟨x, hx⟩ := hmem
     refine ⟨β⁻¹ x, ?_⟩
     calc MulAut.conj (β⁻¹ x) = β⁻¹ * MulAut.conj x * β :=
-          (l02qj5b2_mulAut_conjAut β⁻¹ x).symm
+          (Fischer.mul_conj_mul_inv β⁻¹ x).symm
       _ = β⁻¹ * (β * D₀.α * β⁻¹) * β := by rw [hx]
       _ = D₀.α := by group
   ·
@@ -164,11 +137,11 @@ theorem kgLangT3_exists_data {n : ℕ} (hn : 2 ≤ n) (hev : Even n) (K : Type) 
       rw [← D₀.orderOf_α]
       exact pow_orderOf_eq_one D₀.α
     have hpow : (β * D₀.α * β⁻¹) ^ 3 = 1 := by
-      rw [l02qj5b2_conj_pow, hD0pow]
+      rw [conj_pow_gl, hD0pow]
       group
     have hdvd : orderOf (β * D₀.α * β⁻¹) ∣ 3 := orderOf_dvd_of_pow_eq_one hpow
     have hne1 : orderOf (β * D₀.α * β⁻¹) ≠ 1 := by
-      rw [l02qj5b2_orderOf_conj β D₀.α, D₀.orderOf_α]
+      rw [Monster.GMS.orderOf_conj_aux β D₀.α, D₀.orderOf_α]
       norm_num
     rcases Nat.prime_three.eq_one_or_self_of_dvd (orderOf (β * D₀.α * β⁻¹)) hdvd with h' | h'
     · exact absurd h' hne1

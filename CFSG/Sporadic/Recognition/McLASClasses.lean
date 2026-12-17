@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.Native.HSMcLFiveCentralizers
 public import CFSG.Sporadic.Recognition.McLCentralizer
 public import CFSG.Sporadic.Recognition.McLASThreeFacts
+import Certificates.Kernel.HSMcLFive.McLFacts
+import Certificates.Kernel.SporSch.PairBT.McLSylCount5K
 
 public section
 
@@ -35,9 +37,9 @@ theorem class_union_eq {M : Type*} [Group M] [Finite M] {P : Subgroup M} {p : �
     (hN : ({y : M | y ∈ P ∧ orderOf y = p}).ncard = N)
     (hsum : (conjClass P t₁).ncard + (conjClass P t₂).ncard = N) :
     conjClass P t₁ ∪ conjClass P t₂ = {y : M | y ∈ P ∧ orderOf y = p} := by
-  have hsub : conjClass P t₁ ∪ conjClass P t₂ ⊆ {y : M | y ∈ P ∧ orderOf y = p} := by
+  have hsub : CFSG.Sporadic.SmallOddCore.conjClass P t₁ ∪ CFSG.Sporadic.SmallOddCore.conjClass P t₂ ⊆ {y : M | y ∈ P ∧ orderOf y = p} := by
     have hc : ∀ {t : M}, t ∈ P → orderOf t = p →
-        conjClass P t ⊆ {y : M | y ∈ P ∧ orderOf y = p} := by
+        CFSG.Sporadic.SmallOddCore.conjClass P t ⊆ {y : M | y ∈ P ∧ orderOf y = p} := by
       intro t ht hot y hy
       obtain ⟨g, hg, rfl⟩ := hy
       refine ⟨P.mul_mem (P.mul_mem hg ht) (P.inv_mem hg), ?_⟩
@@ -168,7 +170,7 @@ theorem mclP_order_five_classes
     exact Nat.eq_of_mul_eq_mul_right (by norm_num : 0 < 898128000)
       (h1.trans (by norm_num : 1796256000 = 2 * 898128000))
   have hline_mem : ∀ j : Fin 31, mcl275FiveLine j ∈ mcl275P := fun j =>
-    mcl275FiveQ_le_P (linesOK_mem mcl275FiveKeys_lt mcl275Five_lines_ok j)
+    mcl275FiveQ_le_P (linesOK_mem CertificateChecks.KernelHSMcLFive.mhpk mcl275Five_lines_ok j)
   have hline_ord : ∀ j : Fin 31, orderOf (mcl275FiveLine j) = 5 := fun j =>
     linesOK_orderOf mcl275Five_lines_ok j
   have hcentR : ∀ (j : Fin 31) (C : Subgroup (Equiv.Perm (Fin 275))),
@@ -197,25 +199,25 @@ theorem mclP_order_five_classes
     show Nat.card ↥(mcl275P ⊓ centralizer {mcl275FiveLine 0}) = 25
     exact Nat.eq_of_mul_eq_mul_right (by norm_num : 0 < 2)
       (this.trans (by norm_num : 50 = 25 * 2))
-  have k₁ : (conjClass mclP five₁).ncard = 1197504 := by
-    have := ncard_conjClass_mul_card mclP five₁
+  have k₁ : (CFSG.Sporadic.SmallOddCore.conjClass mclP five₁).ncard = 1197504 := by
+    have := CFSG.Sporadic.SmallOddCore.ncard_conjClass_mul_card mclP five₁
     rw [p₁, card_mclP] at this
     exact Nat.eq_of_mul_eq_mul_right (by norm_num : 0 < 750)
       (this.trans (by norm_num : 898128000 = 1197504 * 750))
-  have k₂ : (conjClass mclP five₂).ncard = 35925120 := by
-    have := ncard_conjClass_mul_card mclP five₂
+  have k₂ : (CFSG.Sporadic.SmallOddCore.conjClass mclP five₂).ncard = 35925120 := by
+    have := CFSG.Sporadic.SmallOddCore.ncard_conjClass_mul_card mclP five₂
     rw [p₂, card_mclP] at this
     exact Nat.eq_of_mul_eq_mul_right (by norm_num : 0 < 25)
       (this.trans (by norm_num : 898128000 = 35925120 * 25))
   obtain ⟨hnc, hdisj⟩ := disjoint_conjClass_of_card_ne (P := mclP) (t₁ := five₁) (t₂ := five₂)
     (by rw [p₁, p₂]; norm_num)
   have hN := ncard_orderOf_mclP (m := 5) (by norm_num)
-  rw [PairMcL.count_five] at hN
+  rw [CertificateChecks.KernelSporSch.McLSylK.facts2242] at hN
   have hU := class_union_eq (P := mclP) (t₁ := five₁) (t₂ := five₂) (hline_mem 1) (hline_mem 0)
     (hline_ord 1) (hline_ord 0) hdisj hN (by rw [k₁, k₂])
   refine ⟨hline_mem 1, hline_mem 0, hline_ord 1, hline_ord 0, p₁, p₂, k₁, k₂, hnc,
     fun y hy hy5 => ?_⟩
-  have : y ∈ conjClass mclP five₁ ∪ conjClass mclP five₂ := by
+  have : y ∈ CFSG.Sporadic.SmallOddCore.conjClass mclP five₁ ∪ CFSG.Sporadic.SmallOddCore.conjClass mclP five₂ := by
     rw [hU]; exact ⟨hy, hy5⟩
   rcases this with h1 | h2
   · exact Or.inl h1

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.BlockProductFusion
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -135,7 +136,7 @@ theorem centralizer_le_image_normalizer {G : Type*} [Group G] [Finite G]
   have hcentralizerImage := Subgroup.map_mono (f := (MulAut.conj actor).toMonoidHom)
     (UniversalOrbitBlock.involution_centralizer_le component heven huniversal hquasisimple other hother
       original horderOriginal hcentralizes)
-  rw [UniversalComponentBlock.singleton_centralizer_map] at hcentralizerImage
+  rw [map_centralizer_singleton_eq] at hcentralizerImage
   have heq' : (MulAut.conj actor) original = involution.val := heq
   rw [heq'] at hcentralizerImage
   intro central hcentral

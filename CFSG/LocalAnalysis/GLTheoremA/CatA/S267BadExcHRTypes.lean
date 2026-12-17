@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267BadExcHRModel
 public import CFSG.LieType.Chevalley.SignKernelSimpleWeyl
 import CFSG.HardMathSupport.Timmesfeld.LangTorus.CentralizerTrivialQ3Comp
 import CFSG.HardMathSupport.Timmesfeld.LangTorus.InnerSmallF4
+import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.LayerBridge
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -52,7 +54,7 @@ theorem componentRoots_eq_kernelRoots {i₀ : Fin τ.rank}
   · intro hβ
     refine ⟨hβ, ?_⟩
     have hpos := iform_self_pos_of_isRoot hβ.1
-    rw [F4Pilot.iform_eq_sum_mul_iform_single] at hpos
+    rw [HardMathSupport.Foote.Coordinator.SplitFrame.DetectF4.iform_expand_right] at hpos
     obtain ⟨i, -, hi⟩ := Finset.exists_ne_zero_of_sum_ne_zero hpos.ne'
     have hei := hsupp β hβ i (left_ne_zero_of_mul hi)
     exact (mk_eq_of_iform_ne_zero (α := ⟨β, hβ⟩) (β := ⟨_, hei⟩) (right_ne_zero_of_mul hi)).trans
@@ -80,10 +82,6 @@ section Quasisimple
 
 variable
   {M : Type*} [CommGroup M]
-
-theorem open_isQuasisimple_hr {Q : Type*} [Group Q] (h : CFSG.IsQuasisimple Q) :
-    CFSG.Open.IsQuasisimple Q :=
-  ⟨h.1.commutator_eq_top, h.2.1⟩
 
 @[expose] def leviRootsOff (τ : Tag) (T : Finset (Fin τ.rank)) : Set (Fin τ.rank → ℤ) :=
   {β | IsRoot τ β ∧ ∀ i ∈ T, β i = 0}
@@ -170,7 +168,7 @@ theorem isQuasisimple_rootSpan_leviRootsOff_of_odd (hK2 : ringChar K ≠ 2)
       have := congrFun h i₁
       rw [Pi.single_eq_same, Pi.neg_apply, Pi.single_eq_of_ne h01, neg_zero] at this
       exact one_ne_zero this
-  exact open_isQuasisimple_hr
+  exact T263.DX.open_of_native
     (CFSG.HardMathSupport.Timmesfeld.LangTorus.isQuasisimple_componentRootSpan_of_perfect _
       (CFSG.HardMathSupport.Timmesfeld.LangTorus.isPerfect_componentRootSpan_of_odd h2 hsym _
         hncard))
@@ -189,7 +187,7 @@ theorem isQuasisimple_rootSpan_leviRootsOff_F4 (hK2 : ringChar K ≠ 2)
       componentRoots (offChar Tag.F4 T) ⟦⟨_, h₀⟩⟧ := fun i hi => by
     rw [hcomp, kernelRoots_offChar]
     exact ⟨IsRoot.basis i, fun j hj => Pi.single_eq_of_ne (ne_of_mem_of_not_mem hj hi) 1⟩
-  refine open_isQuasisimple_hr
+  refine T263.DX.open_of_native
     (CFSG.HardMathSupport.Timmesfeld.LangTorus.isQuasisimple_componentRootSpan_of_perfect _
       (CFSG.HardMathSupport.Timmesfeld.LangTorus.isPerfect_componentRootSpan_F4_of_two_ne_zero h2 _
         ⟨_, hmem i₀ hi₀, _, hmem i₁ hi₁, ?_, ?_⟩))
@@ -227,7 +225,7 @@ theorem coeff_eq_zero_of_mem_rootCharKernel_pair {j k : Fin τ.rank}
     {γ : Fin τ.rank → ℤ} (hγ : γ ∈ rootCharKernel (Pi.mulSingle j ζ * Pi.mulSingle k ζ)) :
     γ j = 0 ∧ γ k = 0 := by
   obtain ⟨hr, hc⟩ := hγ
-  rw [rootChar_mul, rootChar_mulSingle, rootChar_mulSingle, ← zpow_add] at hc
+  rw [ClassicalInvolution.ModelFacts.Levi.rootChar_mul, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.rootChar_mulSingle_inv, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.rootChar_mulSingle_inv, ← zpow_add] at hc
   obtain ⟨h4, h0⟩ := pairCoeffCheck_sound h hr
   apply h0
   have hdvd : (p : ℤ) ∣ γ j + γ k := by
@@ -256,7 +254,7 @@ theorem rootCharKernel_pair_eq {j k : Fin τ.rank}
       exact h1
   · rintro ⟨hγ, h0⟩
     refine ⟨hγ, ?_⟩
-    rw [rootChar_mul, rootChar_mulSingle, rootChar_mulSingle, h0 j (by simp), h0 k (by simp),
+    rw [ClassicalInvolution.ModelFacts.Levi.rootChar_mul, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.rootChar_mulSingle_inv, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.rootChar_mulSingle_inv, h0 j (by simp), h0 k (by simp),
       zpow_zero, mul_one]
 
 structure HRRootData (τ : Tag) : Prop where

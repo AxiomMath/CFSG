@@ -50,7 +50,7 @@ theorem mem_zpowers_of_forall_fixedFieldImage (σ : K ≃+* K)
     rw [pow_zero, Equiv.Perm.one_apply]
     exact h
   obtain ⟨a, φ, hβeq⟩ := exists_normalAut_mul_graph hε
-  rw [d4Graph_zero, mul_one] at hβeq
+  rw [LocalTwoBalance.Cross.d4Graph_zero_f, mul_one] at hβeq
   subst hβeq
   obtain rfl := eq_one_of_exactNormalAut_zero_fix (hβ _ hu)
   rw [exactNormalAut_one_zero_eq] at hβ ⊢
@@ -211,7 +211,7 @@ theorem exactNormalAut_zero_eq_one_of_forall_graphFixedRootGroup (σ : K ≃+* K
   show φ c = c
   have hc : c ∈ orbitField TwistTag.D4 K σ.toRingHom ⟨0, by decide⟩ := by
     rw [mem_orbitField, show (TwistTag.D4.orbit ⟨0, by decide⟩).card = 3 by decide]
-    simp only [pow_succ, pow_zero, one_mul, RingHom.mul_def, RingEquiv.toRingHom_eq_coe, RingHom.coe_comp, Function.comp_apply, RingEquiv.coe_toRingHom]
+    simp only [pow_succ, pow_zero, one_mul, RingHom.mul_def, RingEquiv.toRingHom_eq_coe, RingHom.coe_comp, Function.comp_apply]
     exact hσ c
   set x : adjointGroup Tag.D4 K := orbitX TwistTag.D4 K σ.toRingHom ⟨0, by decide⟩ ⟨c, hc⟩ with hx
   have h1 : entrywiseAdjointAut Tag.D4 φ x = x :=
@@ -284,7 +284,7 @@ theorem mem_zpowers_of_forall_graphFixedRootGroup (σ : K ≃+* K) (hσ : ∀ c,
     rw [hδperm] at h
     simpa using h
   obtain ⟨a, φ, hδeq⟩ := exists_normalAut_mul_graph hε
-  rw [d4Graph_zero, mul_one] at hδeq
+  rw [LocalTwoBalance.Cross.d4Graph_zero_f, mul_one] at hδeq
   have hδfix : ∀ j : adjointGroup Tag.D4 K,
       (j : ModGL Tag.D4 K) ∈ graphFixedRootGroup TwistTag.D4 K σ.toRingHom →
         exactNormalAut Tag.D4 K a φ 0 j = j := by

@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -35,32 +36,17 @@ theorem inf_eq_bot_of_isPGroup_of_not_dvd {p : ℕ} [hp : Fact p.Prime] {N A : S
   refine (dvd_pow_self p hj0).trans ?_ |>.trans h2
   rw [hjx]
 
-omit [Finite M] in
-theorem card_sup_of_inf_eq_bot {N A : Subgroup M} [N.Normal] (h : A ⊓ N = ⊥) :
-    Nat.card ↥(A ⊔ N) = Nat.card A * Nat.card N := by
-  have hdisj : Disjoint N A := by
-    rw [disjoint_iff, inf_comm]
-    exact h
-  have h1 : N.relIndex (N ⊔ A) = N.relIndex A := relIndex_sup_left A N
-  have h2 : N.relIndex A = Nat.card A := by
-    rw [relIndex, Subgroup.subgroupOf_eq_bot.mpr hdisj, Subgroup.index_bot]
-  have h3 : Nat.card N * N.relIndex (N ⊔ A) = Nat.card ↥(N ⊔ A) := by
-    have := card_mul_index (N.subgroupOf (N ⊔ A))
-    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe le_sup_left).toEquiv] at this
-    exact this
-  rw [sup_comm, ← h3, h1, h2, mul_comm]
-
 theorem exists_conj_into_of_sylow {N A : Subgroup M} [N.Normal] (hN : ¬ 3 ∣ Nat.card N)
     (hA : IsPGroup 3 A) (y : M) (hy : ∀ a ∈ A, y * a * y⁻¹ ∈ A ⊔ N) :
     ∃ w ∈ A ⊔ N, ∀ a ∈ A, w * (y * a * y⁻¹) * w⁻¹ ∈ A := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   set X := A ⊔ N with hX
   have hAN : A ⊓ N = ⊥ := inf_eq_bot_of_isPGroup_of_not_dvd hN hA
-  have hcardX : Nat.card ↥X = Nat.card A * Nat.card N := card_sup_of_inf_eq_bot hAN
+  have hcardX : Nat.card ↥X = Nat.card A * Nat.card N := card_sup_of_inf_bot' hAN
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hA
   have hfac : (Nat.card ↥X).factorization 3 = k := by
     rw [hcardX, hk, Nat.factorization_mul (pow_ne_zero _ (by norm_num)) Nat.card_pos.ne',
-      Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_three,
+      add_apply, Nat.Prime.factorization_pow Nat.prime_three,
       Nat.factorization_eq_zero_of_not_dvd hN]
     simp
   set A₂ : Subgroup M := A.map (MulAut.conj y).toMonoidHom with hA₂

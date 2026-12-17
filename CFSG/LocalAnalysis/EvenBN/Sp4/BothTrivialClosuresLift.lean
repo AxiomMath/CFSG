@@ -7,6 +7,10 @@ import CFSG.LocalAnalysis.EvenBN.Common.SL2TorusFour
 import CFSG.LocalAnalysis.EvenBN.GMSK.SL2Facts
 import CFSG.LocalAnalysis.EvenBN.GMS.NormalForms
 import CFSG.Assembly.ComponentFreeOddCores
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Shared.Open.StandardComponentRecognitionMilestoneDefs_2
 
 public section
 
@@ -29,7 +33,7 @@ theorem isPerfect_sl2 {k : Type} [Field k] [Fintype k] {n : ℕ} (hn : 2 ≤ n)
   have : IsSimpleGroup SL(2, k) := GMSK.sl2_isSimpleGroup (GMSK.two_eq_zero_of_card (by omega) hk)
     (by rw [hk]; calc 4 = 2 ^ 2 := rfl
                     _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn)
-  exact ⟨CFSG.Assembly.Dichotomy.commutator_eq_top_of_isSimpleGroup GMSK.sl2_exists_mul_ne⟩
+  exact ⟨commutator_eq_top_of_nonabelian exists_mul_ne_SL_two⟩
 
 theorem exists_section_prod
     {X : Type*} [Group X] [Finite X] {k : Type} [Field k]
@@ -147,12 +151,6 @@ theorem injective_of_section {N D E : Type*} [Group N] [Group D] [Group E] [Grou
   rw [hk] at h
   exact (MonoidHom.ker_eq_bot_iff f).mp h
 
-theorem ker_comp_mulEquiv {N D E : Type*} [Group N] [Group D] [Group E] (f : N →* D)
-    (ψ : D ≃* E) : (ψ.toMonoidHom.comp f).ker = f.ker := by
-  ext x
-  rw [MonoidHom.mem_ker, MonoidHom.mem_ker, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom,
-    MulEquiv.map_eq_one_iff]
-
 theorem extension_split_prod
     {N D : Type*} [Group N] [Finite N] [Group D] {k : Type}
     [Field k] [Fintype k] {n : ℕ} (hn : 2 ≤ n) (hk : Fintype.card k = 2 ^ n)
@@ -160,7 +158,7 @@ theorem extension_split_prod
     (hker : f.ker ≤ center N) (hodd : Odd (Nat.card f.ker)) :
     ∃ s : SL(2, k) × SL(2, k) →* N, ∀ g, ψ (f (s g)) = g :=
   exists_section_prod hn hk (π := ψ.toMonoidHom.comp f) (ψ.surjective.comp hf)
-    (by rw [ker_comp_mulEquiv]; exact hker) (by rw [ker_comp_mulEquiv]; exact hodd)
+    (by rw [EvenSmallLie.OmegaEight.Cover.ker_comp_mulEquiv]; exact hker) (by rw [EvenSmallLie.OmegaEight.Cover.ker_comp_mulEquiv]; exact hodd)
 
 theorem extension_split_sl2
     {N D : Type*} [Group N] [Finite N] [Group D] {k₂ : Type}
@@ -175,7 +173,7 @@ theorem extension_split_sl2
       Nat.prime_two (by omega) hk₂'
   obtain ⟨s, hs, -⟩ := CFSG.SectionRank.EvenCover.even_linear_central_odd_extension_splitting
     (le_refl 2) (π := ψ.toMonoidHom.comp f) (ψ.surjective.comp hf)
-    (by rw [ker_comp_mulEquiv]; exact hker) (by rw [ker_comp_mulEquiv]; exact hodd)
+    (by rw [EvenSmallLie.OmegaEight.Cover.ker_comp_mulEquiv]; exact hker) (by rw [EvenSmallLie.OmegaEight.Cover.ker_comp_mulEquiv]; exact hodd)
   exact ⟨s, hs⟩
 
 theorem exactClosure_of_selection

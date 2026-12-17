@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.BHS6.NestedSym
 public import CFSG.CGT.PushingUpLit.BHS6.SixEightSetup
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -27,9 +28,9 @@ theorem exists_altSetup (hG : CharTwo G) (hT : IsSylowOf 2 T G) (hE : IsBTBlock 
       (∀ e : ↥E, M.Ψ e ∈ alternatingGroup (Fin (2 * m + 1))) := by
   classical
   set W : Subgroup Γ := pCoreOf 2 E with hWdef
-  have hWe : IsElemAbelian 2 W := isElemAbelian_of_forall' hE.elemAbelian.1 hE.elemAbelian.2
+  have hWe : IsElemAbelian 2 W := LocalAnalysis.EvenBN.LinearThree.isElemAbelian_of_forall hE.elemAbelian.1 hE.elemAbelian.2
   let _ : CommGroup ↥W := commGroupOfElemAbelian hWe
-  have hEW : E ≤ Subgroup.normalizer (W : Set Γ) := le_normalizer_pCoreOf_self E
+  have hEW : E ≤ Subgroup.normalizer (W : Set Γ) := AGLEmbeddingD2.le_normalizer_twoCore E
   have hBN : baum T ≤ Subgroup.normalizer (E : Set Γ) := baum_le_normalizer_of_isBTBlock hE
   have hBW : baum T ≤ Subgroup.normalizer (W : Set Γ) :=
     hBN.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 E)
@@ -45,7 +46,7 @@ theorem exists_altSetup (hG : CharTwo G) (hT : IsSylowOf 2 T G) (hE : IsBTBlock 
     fun e => actOn_mem_normalizer (le_refl E) hEW e
   have hNB : ∀ y : ↥(baum T),
       actOn W (baum T) hBW y ∈ Subgroup.normalizer (autOn E W : Set (MulAut ↥W)) := fun y =>
-    autOn_le_normalizer_autOn hBW hBN (by
+    H13.Ch9.autOn_le_normalizer hBW hBN (by
       rw [← range_actOn W (baum T) hBW]
       exact ⟨y, rfl⟩)
   let M : AltSetup E (2 * m + 1) :=

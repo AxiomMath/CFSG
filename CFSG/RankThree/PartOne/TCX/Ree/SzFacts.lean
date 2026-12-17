@@ -64,13 +64,13 @@ theorem sz_noncomm_involutions [CharP K 2] (hK : Nat.card K = 2 ^ (2 * a + 1)) :
 theorem sz_isQuasisimple [CharP K 2] (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1)) :
     CFSG.IsQuasisimple (suzukiGroup a K) := by
   obtain ⟨t₁, t₂, -, -, h⟩ := sz_noncomm_involutions hK
-  exact CFSG.RankThree.PartOne.KD4L.isQuasisimple_of_isSimpleGroup (suzuki_simple ha hK).2.2
+  exact Quasithin.H13.S126T2.isQuasisimple_of_simple_nc (suzuki_simple ha hK).2.2
     ⟨t₁, t₂, h⟩
 
 theorem sz_lieModel [CharP K 2] {G : Type} [Group G] (ha : 1 ≤ a)
     (hK : Nat.card K = 2 ^ (2 * a + 1)) (e : suzukiGroup a K ≃* G) {f : ℕ} (hf : f = 2 * a + 1) :
     LieModel (G ⧸ Subgroup.center G) .twistedB2 0 2 f := by
-  have hS : Subgroup.center (suzukiGroup a K) = ⊥ := CFSG.RankThree.PartOne.KE.suzuki_center_eq_bot ha hK
+  have hS : Subgroup.center (suzukiGroup a K) = ⊥ := Quasithin.Vol2.Ch10.SecD.C10P06.center_suzuki_eq_bot ha hK
   have hZ : Subgroup.center G = ⊥ := by
     rw [← Subgroup.map_center_eq e, hS, Subgroup.map_bot]
   let e' : (G ⧸ Subgroup.center G) ≃* suzukiGroup a K :=

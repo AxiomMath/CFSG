@@ -110,7 +110,7 @@ theorem exists_sl_transvection (φ : Module.Dual F (Fin n → F)) (r : Fin n →
   refine ⟨⟨LinearMap.toMatrix' (LinearMap.transvection φ r), ?_⟩, fun x => ?_⟩
   · rw [LinearMap.det_toMatrix', LinearMap.transvection.det, h, add_zero]
   · show LinearMap.toMatrix' (LinearMap.transvection φ r) *ᵥ x = _
-    rw [← Matrix.toLin'_apply, Matrix.toLin'_toMatrix']
+    rw [← Matrix.mulVecLin_apply, LinearMap.mulVecLin_toMatrix']
     exact LinearMap.transvection.apply φ r x
 
 theorem four_le_of_commutes (h2 : (2 : F) ≠ 0) {hn : 2 ≤ n} (hn3 : 3 ≤ n)
@@ -204,7 +204,7 @@ theorem exists_separating (h2 : (2 : F) ≠ 0) {hn : 2 ≤ n} (hn5 : 5 ≤ n) {L
       (fixSpace i₁).map (Matrix.toLin' (t : Matrix (Fin n) (Fin n) F)) :=
     fixSpace_conj t i₁
   have htv : ∀ x, Matrix.toLin' (t : Matrix (Fin n) (Fin n) F) x = x + φ x • r := fun x => by
-    rw [Matrix.toLin'_apply]; exact ht x
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]; exact ht x
   have hSle₀ : minusSpace (t * i₁ * t⁻¹) ≤ fixSpace i₀ := by
     rw [hVS]
     rintro _ ⟨v, hv, rfl⟩

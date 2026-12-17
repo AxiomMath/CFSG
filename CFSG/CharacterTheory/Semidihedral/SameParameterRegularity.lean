@@ -3,6 +3,8 @@ module
 public import CFSG.CharacterTheory.Semidihedral.ActualSimpleLayerLocalPackage
 public import CFSG.CharacterTheory.Semidihedral.Local.PerfectSectionOddCore
 public import CFSG.Adapters.SpecialLinearPerfect
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public section
 
@@ -66,21 +68,6 @@ theorem odd_normal_subgroup_eq_bot_of_sl_equiv {A : Type*} [Group A]
   apply Subgroup.map_injective (f := e.toMonoidHom) e.injective
   simpa only [Subgroup.map_bot] using hmap
 
-theorem card_specialLinear_two (F : Type*) [Field F] [Finite F] :
-    Nat.card (Matrix.SpecialLinearGroup (Fin 2) F) =
-      Nat.card F * (Nat.card F ^ 2 - 1) := by
-  let : Fintype F := Fintype.ofFinite F
-  let q := Nat.card F
-  have hq : 2 ≤ q := Finite.one_lt_card
-  have hsq : q ^ 2 - q = q * (q - 1) := by
-    rw [pow_two, Nat.mul_sub_left_distrib, mul_one]
-  rw [Matrix.card_SL_field 2, Fin.prod_univ_two]
-  rw [← Nat.card_eq_fintype_card]
-  change ((q ^ 2 - q ^ 0) * (q ^ 2 - q ^ 1)) / (q - 1) = q * (q ^ 2 - 1)
-  rw [pow_zero, pow_one, hsq, ← mul_assoc, Nat.mul_div_cancel]
-  · exact Nat.mul_comm _ _
-  · omega
-
 theorem actual_matrix_layer_properties {G : Type} [Group G]
     (t : G) (n p f : ℕ) (hp : p.Prime) (hpodd : Odd p) (hf : 1 ≤ f)
     (hq : 5 ≤ p ^ f) (F : Type) [Field F] [Finite F]
@@ -126,7 +113,7 @@ theorem actual_matrix_layer_properties {G : Type} [Group G]
     exact hZ.to_le hle
   refine ⟨hperfect, inferInstance,
     odd_normal_subgroup_eq_bot_of_sl_equiv F eta hFodd (by omega), hCQ, ?_, eta, ?_⟩
-  · rw [Nat.card_congr eta.toEquiv, card_specialLinear_two F, data.field_card]
+  · rw [Nat.card_congr eta.toEquiv, card_SL_two_D4 F, data.field_card]
   · intro h
     simpa using hetaz
 
@@ -171,7 +158,7 @@ theorem odd_index_of_equal_two_parts {G : Type*} [Group G] [Finite G]
   have hindex : U.index ≠ 0 := Subgroup.index_ne_zero_of_finite
   have hcard : Nat.card U ≠ 0 := Nat.card_pos.ne'
   have hmul := congrArg (fun k : ℕ => k.factorization 2) U.card_mul_index
-  rw [Nat.factorization_mul hcard hindex, Finsupp.add_apply, heq] at hmul
+  rw [Nat.factorization_mul hcard hindex, add_apply, heq] at hmul
   have hzero : U.index.factorization 2 = 0 := by omega
   apply Nat.not_even_iff_odd.mp
   intro heven

@@ -21,7 +21,7 @@ theorem normalizer_point_index_eq_fixed_set_card
       ∃ n : G, n ∈ Subgroup.normalizer (U : Set G) ∧ pointRightCosetMul H a n = b) :
     (H.subgroupOf (Subgroup.normalizer (U : Set G))).index =
       Nat.card (pointFixedSet H U) := by
-  rw [← pointRightCosetSpace_card_eq_index]
+  rw [← LocalCriterionCosetNormalizerIndex.original_coset_degree_eq_index]
   exact Nat.card_congr (normalizerRightCosetFixedEquiv H U hUH htrans)
 
 theorem residue_two_subgroup_sylow_promotes [Finite G]

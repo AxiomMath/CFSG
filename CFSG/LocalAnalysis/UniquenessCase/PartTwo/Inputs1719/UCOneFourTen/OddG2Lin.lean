@@ -2,7 +2,6 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item223RankResProofCross
 import CFSG.RankThree.PartTwo.Sec6.Item611Res3ProofG2
-import CFSG.Foundations
 import CFSG.GroupTheory.BaerSuzuki
 import CFSG.RankThree.Asc83Table.Automizer
 import CFSG.RankThree.PartTwo.NotationBlocks

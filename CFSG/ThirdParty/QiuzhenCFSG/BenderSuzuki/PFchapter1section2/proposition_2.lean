@@ -6,6 +6,8 @@ import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.lemma_b
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection3.Remaining
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.GroupAction.Cardinalities
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConj
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 namespace CFSG
 end CFSG
@@ -34,36 +36,6 @@ private theorem proposition_2_invariantSubgroupMulAut_coe
     (hA : A.map tau.toMonoidHom = A) (x : A) :
     ((proposition_2_invariantSubgroupMulAut tau A hA x : A) : X) = tau x := rfl
 
-/-- A fixed-point-free involutive automorphism is inversion.  This is the
-automorphism form of the odd-order factorization used in Chapter I, Section 1. -/
-private theorem proposition_2_involutiveMulAut_eq_inv_of_fixed_eq_one
-    {X : Type*} [Group X] [Finite X]
-    (tau : MulAut X) (htau : ∀ x : X, tau (tau x) = x)
-    (hfix : ∀ x : X, tau x = x → x = 1) :
-    ∀ x : X, tau x = x⁻¹ := by
-  let f : X → X := fun y => (tau y)⁻¹ * y
-  have hf_injective : Function.Injective f := by
-    intro a b hab
-    change (tau a)⁻¹ * a = (tau b)⁻¹ * b at hab
-    have hfixed : tau (b * a⁻¹) = b * a⁻¹ := by
-      rw [map_mul, map_inv]
-      calc
-        tau b * (tau a)⁻¹ =
-            tau b * ((tau a)⁻¹ * a) * a⁻¹ := by group
-        _ = tau b * ((tau b)⁻¹ * b) * a⁻¹ := by rw [hab]
-        _ = b * a⁻¹ := by group
-    have hba : b * a⁻¹ = 1 := hfix _ hfixed
-    have hba' := congrArg (fun z : X => z * a) hba
-    have : b = a := by simpa [mul_assoc] using hba'
-    exact this.symm
-  have hf_surjective : Function.Surjective f :=
-    Finite.injective_iff_surjective.mp hf_injective
-  intro x
-  obtain ⟨y, rfl⟩ := hf_surjective x
-  change tau ((tau y)⁻¹ * y) = ((tau y)⁻¹ * y)⁻¹
-  rw [map_mul, map_inv, htau]
-  simp
-
 /-- The Fitting argument in the first paragraph of Proposition 2. -/
 private theorem proposition_2_fitting_eq_antiFixed_of_involutiveMulAut
     {X : Type*} [Group X] [Finite X]
@@ -88,7 +60,7 @@ private theorem proposition_2_fitting_eq_antiFixed_of_involutiveMulAut
     apply hfixF x
     exact congrArg Subtype.val hx
   have hantiF : ∀ x : F, tauF x = x⁻¹ :=
-    proposition_2_involutiveMulAut_eq_inv_of_fixed_eq_one tauF htauF hfixF'
+    lemma75_involutiveMulAut_eq_inv_of_fixed_eq_one tauF htauF hfixF'
   let pi : X →* X ⧸ F := QuotientGroup.mk' F
   let tauQ : MulAut (X ⧸ F) :=
     QuotientGroup.congr (G' := F) (H' := F) tau hFmap
@@ -135,7 +107,7 @@ private theorem proposition_2_fitting_eq_antiFixed_of_involutiveMulAut
     simp only [proposition_2_invariantSubgroupMulAut_coe, tauB]
     exact htau x
   have hquotient_odd : Odd (Nat.card (X ⧸ F)) :=
-    odd_of_card_dvd hXodd (Subgroup.card_quotient_dvd_card (s := F))
+    Odd.of_dvd_nat hXodd (Subgroup.card_quotient_dvd_card (s := F))
   have hfixB : ∀ x : B, tauB x = x → x = 1 := by
     intro x hx
     have hxtau : tau (x : X) = x := by
@@ -168,7 +140,7 @@ private theorem proposition_2_fitting_eq_antiFixed_of_involutiveMulAut
       congrArg (fun y : fittingSubgroup X => (y : X)) hxone
     exact Subtype.ext hxXone
   have hantiB : ∀ x : B, tauB x = x⁻¹ :=
-    proposition_2_involutiveMulAut_eq_inv_of_fixed_eq_one tauB htauB hfixB
+    lemma75_involutiveMulAut_eq_inv_of_fixed_eq_one tauB htauB hfixB
   have hBcomm : IsMulCommutative B := by
     refine IsMulCommutative.mk <| Std.Commutative.mk ?_
     intro a b
@@ -211,43 +183,6 @@ private theorem proposition_2_fitting_eq_antiFixed_of_involutiveMulAut
     have hxanti := hantiF xF
     exact congrArg Subtype.val hxanti
 
-private theorem proposition_2_rightConjugateElem_mem_D_of_mem_D
-    {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [Finite Ω]
-    (H D Q : Subgroup G) (t : G)
-    (hA1 : HypothesisA1 G Ω H D Q t) {d : G} (hd : d ∈ D) :
-    rightConjugateElem d t ∈ D := by
-  classical
-  have htinv : t⁻¹ = t := hA1.involution_t.inv_eq_self
-  have htt : t * t = 1 := by
-    simpa [pow_two] using hA1.involution_t.sq_eq_one
-  have hd' : d ∈ H ⊓ rightConjugate H t := by
-    simpa [hA1.D_eq] using hd
-  rw [hA1.D_eq]
-  refine ⟨?_, ?_⟩
-  · rcases hd'.2 with ⟨h, hhH, hhd⟩
-    have tht : t * h * t = d := by
-      simpa [MulAut.conj, htinv, mul_assoc] using hhd
-    have hconj_eq : rightConjugateElem d t = h := by
-      calc
-        rightConjugateElem d t = t * d * t := by simp [rightConjugateElem, htinv]
-        _ = t * (t * h * t) * t := by rw [← tht]
-        _ = (t * t) * h * (t * t) := by simp [mul_assoc]
-        _ = h := by simp [htt]
-    rw [hconj_eq]
-    exact hhH
-  · refine ⟨d, hd'.1, ?_⟩
-    simp [rightConjugateElem]
-
-private theorem proposition_2_eq_one_of_sq_eq_one_of_odd_card
-    {X : Type*} [Group X] [Finite X] (hXodd : Odd (Nat.card X))
-    (x : X) (hx : x ^ 2 = 1) : x = 1 := by
-  have hord_dvd_two : orderOf x ∣ 2 := orderOf_dvd_of_pow_eq_one hx
-  have hcop : Nat.Coprime 2 (Nat.card X) := hXodd.coprime_two_left
-  have hord_dvd_one : orderOf x ∣ 1 := by
-    rw [← hcop.gcd_eq_one]
-    exact Nat.dvd_gcd hord_dvd_two (orderOf_dvd_natCard x)
-  exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp hord_dvd_one)
-
 /-- Conjugation by the distinguished involution, restricted to `D`. -/
 private def proposition_2_D_conjugationMulAut
     {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [Finite Ω]
@@ -255,10 +190,10 @@ private def proposition_2_D_conjugationMulAut
     MulAut D where
   toFun d :=
     ⟨rightConjugateElem (d : G) t,
-      proposition_2_rightConjugateElem_mem_D_of_mem_D H D Q t hA1 d.property⟩
+      PFchapter1section1.proposition_4_a_rightConjugateElem_mem_D H D Q t hA1 d.property⟩
   invFun d :=
     ⟨rightConjugateElem (d : G) t,
-      proposition_2_rightConjugateElem_mem_D_of_mem_D H D Q t hA1 d.property⟩
+      PFchapter1section1.proposition_4_a_rightConjugateElem_mem_D H D Q t hA1 d.property⟩
   left_inv d := by
     apply Subtype.ext
     exact rightConjugateElem_involutive_of_isInvolution hA1.involution_t d
@@ -297,40 +232,6 @@ private theorem proposition_2_D_conjugationMulAut_eq_inv_of_mem_KSet
         (⟨(k : G), k.property.1⟩ : D)⁻¹ := by
   apply Subtype.ext
   exact k.property.2
-
-private theorem proposition_2_D_normalized_by_t_of_hA1
-    {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [Finite Ω]
-    (H D Q : Subgroup G) (t : G) (hA1 : HypothesisA1 G Ω H D Q t) :
-    t ∈ Subgroup.normalizer (D : Set G) := by
-  have htinv : t⁻¹ = t := hA1.involution_t.inv_eq_self
-  have htt : t * t = 1 := by
-    simpa [pow_two] using hA1.involution_t.sq_eq_one
-  rw [Subgroup.mem_normalizer_iff'']
-  intro d
-  constructor
-  · intro hd
-    simpa [rightConjugateElem, htinv] using
-      (proposition_2_rightConjugateElem_mem_D_of_mem_D H D Q t hA1 (d := d) hd)
-  · intro hd
-    have hmem :=
-      proposition_2_rightConjugateElem_mem_D_of_mem_D H D Q t hA1
-        (d := t⁻¹ * d * t) hd
-    have htd : t * (t * d) = d := by
-      calc
-        t * (t * d) = (t * t) * d := by simp [mul_assoc]
-        _ = 1 * d := by rw [htt]
-        _ = d := by simp
-    have hmem' : t * (t * d) ∈ D := by
-      simpa [rightConjugateElem, htinv, htt, mul_assoc] using hmem
-    simpa [htd] using hmem'
-
-/-- In Hypothesis (A1), the distinguished involution normalizes `D`. -/
-public theorem hypothesisA1_t_mem_normalizer_D
-    {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [Finite Ω]
-    (H D Q : Subgroup G) (t : G)
-    (hA1 : HypothesisA1 G Ω H D Q t) :
-    t ∈ Subgroup.normalizer (D : Set G) := by
-  exact proposition_2_D_normalized_by_t_of_hA1 H D Q t hA1
 
 set_option maxHeartbeats 800000 in
 private theorem proposition_2_canonical_quotient_fitting
@@ -385,7 +286,7 @@ private theorem proposition_2_canonical_quotient_fitting
       H D Q W Q0 t hA1 hQ0_def hWD rhoD
         (fun d q => congrArg Subtype.val (hrhoD_formula d q))
   have hDbar_odd : Odd (Nat.card (D ⧸ W.subgroupOf D)) :=
-    odd_of_card_dvd hA1.D_odd
+    Odd.of_dvd_nat hA1.D_odd
       (Subgroup.card_quotient_dvd_card (s := W.subgroupOf D))
   obtain ⟨hFcyclic, hFfree, hFquotient_comm⟩ :=
     peterfalvi_appendixI_proposition_1
@@ -479,7 +380,7 @@ private theorem proposition_2_canonical_quotient_fitting
       have h := congrArg (fun z : D => d⁻¹ * z) hrelation
       simpa [pow_two, mul_assoc] using h
     have hwone : w = 1 :=
-      proposition_2_eq_one_of_sq_eq_one_of_odd_card hA1.D_odd w hwsq
+      endpoint_eq_one_of_sq_eq_one_of_odd_card hA1.D_odd w hwsq
     have htaud : tauD d = d := by simp [htau_eq, hwone]
     refine ⟨d.property, ?_⟩
     change (d : G) ∈ Subgroup.centralizer ({t} : Set G)
@@ -550,7 +451,7 @@ public theorem proposition_2_exists_K
   let F : Subgroup Dbar := fittingSubgroup Dbar
   let tauD : MulAut D := proposition_2_D_conjugationMulAut H D Q t hA.A1
   have hDbar_odd : Odd (Nat.card Dbar) :=
-    odd_of_card_dvd hA.A1.D_odd
+    Odd.of_dvd_nat hA.A1.D_odd
       (Subgroup.card_quotient_dvd_card (s := W.subgroupOf D))
   have hWleV : W ≤ V := inf_le_left
   have hquotient_anti (k : peterfalviKSet D t) :
@@ -567,7 +468,7 @@ public theorem proposition_2_exists_K
     ⟨pi (⟨(k : G), k.property.1⟩ : D),
       (hanti _).mp (hquotient_anti k)⟩
   have hDnorm : t ∈ Subgroup.normalizer (D : Set G) :=
-    proposition_2_D_normalized_by_t_of_hA1 H D Q t hA.A1
+    PFchapter1section1.proposition_5_involution_t_mem_normalizer_D H D Q t hA.A1
   obtain ⟨hleft, _hright, _hcard⟩ :=
     PFchapter1section1.lemma_a t D hA.A1.involution_t hA.A1.D_odd hDnorm
   have hkToF_surjective : Function.Surjective kToF := by
@@ -608,7 +509,7 @@ public theorem proposition_2_exists_K
       nth_rw 1 [hvselfinv]
       simp
     have hvone : pi vD = 1 :=
-      proposition_2_eq_one_of_sq_eq_one_of_odd_card hDbar_odd (pi vD) hvsq
+      endpoint_eq_one_of_sq_eq_one_of_odd_card hDbar_odd (pi vD) hvsq
     refine ⟨k, ?_⟩
     apply Subtype.val_injective
     change pi kD = (f : Dbar)
@@ -662,7 +563,7 @@ public theorem proposition_2_exists_K
       nth_rw 1 [hwselfinv]
       simp
     have hwone : w = 1 :=
-      proposition_2_eq_one_of_sq_eq_one_of_odd_card hA.A1.D_odd w hwsq
+      endpoint_eq_one_of_sq_eq_one_of_odd_card hA.A1.D_odd w hwsq
     apply Subtype.ext
     have h := congrArg (fun z : D => z * bD) hwone
     have habD : aD = bD := by simpa [w, mul_assoc] using h
@@ -901,7 +802,7 @@ private theorem proposition_2_K_isZGroup
         hQH_ne hKH_ne hQH_norm hcomp).2 hcent
   have hodd_KHsub : Odd (Nat.card (KH.subgroupOf L)) := by
     have hK_odd : Odd (Nat.card K) :=
-      odd_of_card_dvd hsec.hA.A1.D_odd (Subgroup.card_dvd_of_le hsec.K_le_D)
+      Odd.of_dvd_nat hsec.hA.A1.D_odd (Subgroup.card_dvd_of_le hsec.K_le_D)
     let eKH : K ≃* KH :=
       (Subgroup.subgroupOfEquivOfLe (H := K) (K := H) hK_le_H).symm
     let eL : KH ≃* KH.subgroupOf L :=
@@ -983,10 +884,10 @@ private theorem proposition_2_D_normalized_by_t
   constructor
   · intro hd
     simpa [rightConjugateElem, htinv] using
-      (proposition_2_rightConjugateElem_mem_D_of_mem_D H D Q t hA1 (d := d) hd)
+      (PFchapter1section1.proposition_4_a_rightConjugateElem_mem_D H D Q t hA1 (d := d) hd)
   · intro hd
     have hmem :=
-      proposition_2_rightConjugateElem_mem_D_of_mem_D H D Q t hA1
+      PFchapter1section1.proposition_4_a_rightConjugateElem_mem_D H D Q t hA1
         (d := t⁻¹ * d * t) hd
     have htd : t * (t * d) = d := by
       calc
@@ -1071,3 +972,16 @@ public theorem proposition_2
 
 end PFchapter1section2
 end CFSG.BenderSuzuki
+
+namespace CFSG.LocalAnalysis.SymplecticFourStandard.SixG
+open Subgroup
+open scoped Matrix Pointwise
+variable {G : Type} [Group G]
+
+public theorem mem_normalizer_of_map_eq [Finite G] {S : Subgroup G} {g : G}
+    (hg : S.map (MulAut.conj g).toMonoidHom = S) : g ∈ normalizer (S : Set G) :=
+  mem_normalizer_of_forall fun s hs => by
+    rw [← hg]
+    exact ⟨s, hs, rfl⟩
+
+end CFSG.LocalAnalysis.SymplecticFourStandard.SixG

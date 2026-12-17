@@ -6,6 +6,10 @@ public import CFSG.LocalAnalysis.SeitzReduction.SeitzFamilies
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveWAOrbit
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotCores
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveWModel
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -35,7 +39,7 @@ theorem mul_eq_mul_of_proj_mul_eq (hK : Nat.card K = 2) {A B : SpecialLinearGrou
     (h : proj n K A * proj n K B = proj n K B * proj n K A) :
     (A : Matrix (Fin n) (Fin n) K) * B = B * A := by
   rw [← map_mul, ← map_mul] at h
-  exact congrArg Subtype.val (proj_injective_of_natCard_eq_two hK h)
+  exact congrArg Subtype.val (proj_injective_of_card_two hK h)
 
 theorem vecMulVec_eq_of_commute_one_add {B : Matrix (Fin n) (Fin n) K} {u w u' w' : Fin n → K}
     (h : B * (1 + vecMulVec u w) = (1 + vecMulVec u' w') * B) :
@@ -43,15 +47,6 @@ theorem vecMulVec_eq_of_commute_one_add {B : Matrix (Fin n) (Fin n) K} {u w u' w
   rw [mul_add, add_mul, Matrix.mul_one, Matrix.one_mul] at h
   rw [← mul_vecMulVec, ← vecMulVec_mul]
   exact add_left_cancel h
-
-theorem exists_two_ne_of_three_le (hn : 3 ≤ n) (c : Fin n) :
-    ∃ j₁ j₂ : Fin n, j₁ ≠ c ∧ j₂ ≠ c ∧ j₁ ≠ j₂ := by
-  have hcard : 1 < (({c}ᶜ : Finset (Fin n))).card := by
-    rw [Finset.card_compl, Finset.card_singleton, Fintype.card_fin]
-    omega
-  obtain ⟨j₁, hj₁, j₂, hj₂, h12⟩ := Finset.one_lt_card.1 hcard
-  simp only [Finset.mem_compl, Finset.mem_singleton] at hj₁ hj₂
-  exact ⟨j₁, j₂, hj₁, hj₂, h12⟩
 
 theorem mem_pointRadical_of_forall_commute (hK : Nat.card K = 2) (hn : 2 ≤ n) {c : Fin n}
     {p : projectiveSL n K} (hp : ∀ v ∈ pointRadical (K := K) c, p * v = v * p) :
@@ -81,7 +76,7 @@ theorem mem_pointRadical_of_forall_commute (hK : Nat.card K = 2) (hn : 2 ≤ n) 
     rw [Pi.single_eq_same, one_mul] at this
     exact this.symm
   have hcc : (B : Matrix (Fin n) (Fin n) K) c c = 1 := by
-    rcases eq_zero_or_eq_one_of_natCard_eq_two hK ((B : Matrix (Fin n) (Fin n) K) c c) with h0 | h1
+    rcases CFSG.eq_zero_or_eq_one_of_card_eq_two hK ((B : Matrix (Fin n) (Fin n) K) c c) with h0 | h1
     · exfalso
       have hdet : (B : Matrix (Fin n) (Fin n) K).det = 0 :=
         det_eq_zero_of_row_eq_zero j₀ fun k => by rw [hrow j₀ hj₀ k, h0, zero_mul]
@@ -139,23 +134,23 @@ theorem not_forall_conj_dualAut_eq [CharP K 2] (hK : Nat.card K = 2) (hn : 3 ≤
     rw [← map_mul, ← map_mul] at h1'
     have h2 : (B : Matrix (Fin n) (Fin n) K) * (g : Matrix (Fin n) (Fin n) K)ᵀ =
         (g : Matrix (Fin n) (Fin n) K) * B :=
-      congrArg Subtype.val (proj_injective_of_natCard_eq_two hK h1')
+      congrArg Subtype.val (proj_injective_of_card_two hK h1')
     rw [hg, coe_pointRadElem, pointRadMat_single hjc, transpose_add, transpose_one,
       transpose_vecMulVec] at h2
     have h3 := congrFun₂ (vecMulVec_eq_of_commute_one_add h2) i c
     simpa only [vecMulVec_apply, mulVec_single_one, single_one_vecMul, col_apply, row_apply,
       Pi.single_eq_same, mul_one] using h3
-  obtain ⟨j₁, j₂, hj₁, hj₂, h12⟩ := exists_two_ne_of_three_le hn c
+  obtain ⟨j₁, j₂, hj₁, hj₂, h12⟩ := exists_three_distinct hn c
   have hzero : ∀ j : Fin n, j ≠ c → ∀ i : Fin n, i ≠ c → (B : Matrix (Fin n) (Fin n) K) i j = 0 :=
     fun j hj i hi => by rw [hcol j hj i, Pi.single_apply, ite_eq_right hi, zero_mul]
   have hdet : (B : Matrix (Fin n) (Fin n) K).det = 0 := by
-    rcases eq_zero_or_eq_one_of_natCard_eq_two hK ((B : Matrix (Fin n) (Fin n) K) c j₁) with
+    rcases CFSG.eq_zero_or_eq_one_of_card_eq_two hK ((B : Matrix (Fin n) (Fin n) K) c j₁) with
       h0 | h1
     · refine det_eq_zero_of_column_eq_zero j₁ fun i => ?_
       by_cases hi : i = c
       · rw [hi, h0]
       · exact hzero j₁ hj₁ i hi
-    rcases eq_zero_or_eq_one_of_natCard_eq_two hK ((B : Matrix (Fin n) (Fin n) K) c j₂) with
+    rcases CFSG.eq_zero_or_eq_one_of_card_eq_two hK ((B : Matrix (Fin n) (Fin n) K) c j₂) with
       h0' | h1'
     · refine det_eq_zero_of_column_eq_zero j₂ fun i => ?_
       by_cases hi : i = c
@@ -219,7 +214,7 @@ theorem centralizer_pointRadical_inf_le (hset : SeitzSetting G L) {n : ℕ} (hn 
     apply e.symm.injective
     apply Subtype.ext
     rw [hαapp]
-    exact conj_eq_of_mem_centralizer hgV (symm_mem_modelToG e hv)
+    exact pg1_cen_le hgV (symm_mem_modelToG e hv)
   obtain ⟨A, σ, ε, hε, hαeq⟩ := (automorphism_generation (K := K) hn).2 α
   rw [SeitzQ2.fieldAut_eq_one_of_card_eq_two hK σ, mul_one] at hαeq
   obtain ⟨p, hp⟩ := SeitzQ2.conjAut_mem_inner_of_card_eq_two hK A
@@ -257,8 +252,8 @@ theorem centralizer_pointRadical_inf_le (hset : SeitzSetting G L) {n : ℕ} (hn 
       rw [map_mul, map_mul, coe_mul, coe_mul, ← hl]
       exact h1.symm
     rw [hgeq]
-    exact mul_mem (mem_sup_left ((mem_modelToG e).2 ⟨p, hpV, rfl⟩))
-      (mem_sup_right (zpow_mem (mem_zpowers t) k))
+    exact mul_mem (Subgroup.mem_sup_left ((mem_modelToG e).2 ⟨p, hpV, rfl⟩))
+      (Subgroup.mem_sup_right (zpow_mem (mem_zpowers t) k))
   · rw [pow_one, ← hp] at hαeq
     refine absurd (fun v hv => ?_) (not_forall_conj_dualAut_eq hK hn c p)
     have h1 := hαV v hv

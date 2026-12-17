@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem24
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem6
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem20Stmt
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -100,7 +104,7 @@ theorem sup_eq_of_relIndex_le_card {V E F : Subgroup G} (hVE : V ≤ E) (hFE : F
     Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun f hf =>
       hEab f (hFE hf) v (hVE hv))
   have h1 : F.relIndex (V ⊔ F) = Nat.card V := by
-    rw [relIndex_sup_eq_relIndex_of_le_normalizer hVN]
+    rw [relIndex_sup_right_of_le_normalizer hVN]
     have h2 := Subgroup.relIndex_mul_card F V
     rw [inf_comm, hVF, Subgroup.card_bot, mul_one] at h2
     exact h2
@@ -146,7 +150,7 @@ theorem lemma_6_1_26_core {V Z E R A L₀ L : Subgroup G}
     have hEY : E ≤ R ⊓ Subgroup.centralizer (P : Set G) := fun x hx =>
       ⟨hAR (hEA hx), Subgroup.mem_centralizer_iff.mpr fun p hp => hEab p (hP hp).1 x hx⟩
     refine ⟨hEY, sup_le (fun y hy => ?_) (fun y hy => ?_)⟩
-    · refine mem_normalizer_of_forall_conj_mem_of_le fun z hz => Subgroup.mem_inf.mpr ⟨?_, ?_⟩
+    · refine od_mem_normalizer_of_conj_subset fun z hz => Subgroup.mem_inf.mpr ⟨?_, ?_⟩
       · exact (Subgroup.mem_normalizer_iff.mp (hL₀R hy) z).mp hz.1
       · rw [Subgroup.mem_centralizer_iff]
         intro p hp
@@ -158,7 +162,7 @@ theorem lemma_6_1_26_core {V Z E R A L₀ L : Subgroup G}
           _ = y * (z * p) * y⁻¹ := by rw [hpz]
           _ = y * z * y⁻¹ * (y * p * y⁻¹) := by group
           _ = y * z * y⁻¹ * p := by rw [e1]
-    · refine mem_normalizer_of_forall_conj_mem_of_le fun z hz => ?_
+    · refine od_mem_normalizer_of_conj_subset fun z hz => ?_
       have e : y * z * y⁻¹ = (y * z * y⁻¹ * z⁻¹) * z := by group
       rw [e]
       exact Subgroup.mul_mem _ (hEY (hRE y hy z hz.1)) hz
@@ -189,7 +193,7 @@ theorem lemma_6_1_26_core {V Z E R A L₀ L : Subgroup G}
       exact hER f hfE r r.2
     have hPN : L ≤ Subgroup.normalizer (ψ.range : Set G) := by
       refine hLle.trans (sup_le (fun y hy => ?_) (fun y hy => ?_))
-      · refine mem_normalizer_of_forall_conj_mem_of_le fun p hp => ?_
+      · refine od_mem_normalizer_of_conj_subset fun p hp => ?_
         obtain ⟨r, rfl⟩ := MonoidHom.mem_range.mp hp
         have hyr : y * (r : G) * y⁻¹ ∈ R :=
           (Subgroup.mem_normalizer_iff.mp (hL₀R hy) r).mp r.2
@@ -206,7 +210,7 @@ theorem lemma_6_1_26_core {V Z E R A L₀ L : Subgroup G}
           _ = y * (f⁻¹ * (r : G) * f * (r : G)⁻¹) * y⁻¹ := by
             rw [e1, e2]
             group
-      · refine mem_normalizer_of_forall_conj_mem_of_le fun p hp => ?_
+      · refine od_mem_normalizer_of_conj_subset fun p hp => ?_
         have hc : p * y = y * p := Subgroup.mem_centralizer_iff.mp (hRV hy) p (hPV hp)
         rw [← hc, mul_inv_cancel_right]
         exact hp
@@ -312,7 +316,7 @@ theorem lemma_6_1_26_core {V Z E R A L₀ L : Subgroup G}
       calc V.relIndex E = V.relIndex (E ⊓ Subgroup.centralizer (L₀ : Set G) ⊔ V) := by
             rw [sup_comm, hdec]
         _ = V.relIndex (E ⊓ Subgroup.centralizer (L₀ : Set G)) :=
-            relIndex_sup_eq_relIndex_of_le_normalizer hFNV
+            relIndex_sup_right_of_le_normalizer hFNV
         _ ≤ Nat.card ↥(E ⊓ Subgroup.centralizer (L₀ : Set G)) :=
             Nat.le_of_dvd Nat.card_pos
               (Subgroup.index_dvd_card (V.subgroupOf (E ⊓ Subgroup.centralizer (L₀ : Set G))))
@@ -352,7 +356,7 @@ theorem lemma_6_1_26 (h432 : Stmt4_3_2) (h6110 : Stmt6_1_10) (h6111 : Stmt6_1_11
   obtain ⟨x, hxI, hne⟩ := h.exists_commutator_ne h432 h6111 h6119
   obtain ⟨hUW, -⟩ := h.le_sup_inf_centralizer h432 h6110 hxI hne
   have hWU : conjSub x V ≤ conjClosure V (Subgroup.centralizer (ch6ZS T L V : Set G)) :=
-    Hyp6116.conjSub_le_conjClosure hxI
+    Vol2.Ch11.SecG.conjSub_le_conjClosure hxI
   have hxU := le_normalizer_conjClosure V (Subgroup.centralizer (ch6ZS T L V : Set G)) hxI
   have hVE := h.V_le_inf_conjSubgroup hl
   have hUS := h.conjClosure_le_S h432
@@ -389,11 +393,11 @@ theorem lemma_6_1_26 (h432 : Stmt4_3_2) (h6110 : Stmt6_1_10) (h6111 : Stmt6_1_11
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _
   have hLL1 : L ≤ U ⊔ conjSubgroup U l := hL1 ▸ le_sup_left
   have hEcomm : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a := fun a ha b hb =>
-    B2F.isElemAbelian_comm hEab ha hb
+    LocalAnalysis.RankThreeTheoremC.parity_comm hEab ha hb
   have hAl : conjSub l⁻¹ A = B := by
     show conjSub l⁻¹ (U ⊓ Subgroup.centralizer (V : Set G)) =
       conjSub l⁻¹ U ⊓ Subgroup.centralizer (V : Set G)
-    rw [conjSub_inf, conjSub_centralizer', conjSub_eq_of_mem_normalizer' (Subgroup.inv_mem _ hLV)]
+    rw [conjSub_inf, conjSub_centralizer', zl_conjSub_eq (Subgroup.inv_mem _ hLV)]
   have hL1le : U ⊔ conjSubgroup U l ≤ (conjSub x V ⊔ conjSub l⁻¹ (conjSub x V)) ⊔ R := by
     refine sup_le (hUW.trans (sup_le_sup le_sup_left hAR)) ?_
     have h1 : conjSub l⁻¹ U ≤ conjSub l⁻¹ (conjSub x V) ⊔ conjSub l⁻¹ A := by
@@ -406,8 +410,8 @@ theorem lemma_6_1_26 (h432 : Stmt4_3_2) (h6110 : Stmt6_1_10) (h6111 : Stmt6_1_11
     sup_le (hWU.trans le_sup_left) ((conjSub_mono l⁻¹ hWU).trans le_sup_right)
   have hL₀R : conjSub x V ⊔ conjSub l⁻¹ (conjSub x V) ≤ Subgroup.normalizer (R : Set G) :=
     hL₀L1.trans hL1R
-  have hEl : conjSub l⁻¹ E = E := conjSub_eq_of_mem_normalizer' (Subgroup.inv_mem _ (hEN hlMV))
-  have hxU' : conjSub x U = U := conjSub_eq_of_mem_normalizer' hxU
+  have hEl : conjSub l⁻¹ E = E := zl_conjSub_eq (Subgroup.inv_mem _ (hEN hlMV))
+  have hxU' : conjSub x U = U := zl_conjSub_eq hxU
   have hCW : (Subgroup.centralizer (conjSub x V : Set G)).relIndex E ≤ 2 ^ n := by
     have e1 : conjSub x A = U ⊓ Subgroup.centralizer (conjSub x V : Set G) := by
       show conjSub x (U ⊓ Subgroup.centralizer (V : Set G)) = _

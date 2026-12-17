@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Fi24OutClosing
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Fi24OutVPairs
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.FiCoverMore
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 

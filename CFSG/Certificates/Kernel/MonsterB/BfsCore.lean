@@ -2,6 +2,9 @@ module
 
 public import Mathlib.Data.Finset.Card
 public import Std.Data.HashMap.Lemmas
+import CFSG.Init.GetElem
+import CFSG.Shared.Init.Data.Array.Lemmas_2
+import CFSG.Shared.Mathlib.Data.Finset.Card
 
 public section
 
@@ -41,17 +44,6 @@ variable {α : Type} [Inhabited α]
 inductive Reach (act : ℕ → α → α) (ngen : ℕ) (root : α) : α → Prop
   | root : Reach act ngen root root
   | step {x : α} (k : ℕ) : k < ngen → Reach act ngen root x → Reach act ngen root (act k x)
-
-theorem push_get_lt (a : Array α) (x : α) {j : ℕ} (h : j < a.size) : (a.push x)[j]! = a[j]! := by
-  rw [getElem!_pos (a.push x) j (by rw [Array.size_push]; omega), getElem!_pos a j h,
-    Array.getElem_push_lt h]
-
-theorem push_get_size (a : Array α) (x : α) : (a.push x)[a.size]! = x := by
-  rw [getElem!_pos (a.push x) a.size (by rw [Array.size_push]; omega), Array.getElem_push_eq]
-
-theorem push_get_of_eq (a : Array α) (x : α) {n : ℕ} (h : a.size = n) : (a.push x)[n]! = x := by
-  subst h
-  exact push_get_size a x
 
 structure Core (act : ℕ → α → α) (ngen : ℕ) (key : α → ℕ) (T : Finset α) (root : α)
     (pts : Array α) (par lab : Array ℕ) (idx : Std.HashMap ℕ ℕ) : Prop where
@@ -113,7 +105,7 @@ theorem gF_spec (hT : ∀ x ∈ T, ∀ k < ngen, act k x ∈ T)
     refine ⟨hc, ⟨le_rfl, fun _ _ => rfl⟩, ?_, fun k' hk' => ?_⟩
     · rw [Array.size_push, hr.1]
     · obtain hk' | hk' := Nat.lt_succ_iff_lt_or_eq.1 hk'
-      · rw [push_get_lt _ _ (by rw [hr.1]; exact hk')]
+      · rw [get!_push_lt _ _ (by rw [hr.1]; exact hk')]
         exact hr.2 k' hk'
       · subst hk'
         rw [push_get_of_eq _ _ hr.1]
@@ -126,8 +118,8 @@ theorem gF_spec (hT : ∀ x ∈ T, ∀ k < ngen, act k x ∈ T)
       rw [e, hc.idx_get j hj] at heq
       nomatch heq
     have hget : ∀ j < pts.size, (pts.push (act k pts[i]!))[j]! = pts[j]! :=
-      fun j hj => push_get_lt _ _ hj
-    have hlast : (pts.push (act k pts[i]!))[pts.size]! = act k pts[i]! := push_get_size _ _
+      fun j hj => get!_push_lt _ _ hj
+    have hlast : (pts.push (act k pts[i]!))[pts.size]! = act k pts[i]! := get!_push_eq _ _
     have hsz : (pts.push (act k pts[i]!)).size = pts.size + 1 := Array.size_push _
     refine ⟨⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩, ⟨by omega, hget⟩, ?_, fun k' hk' => ?_⟩
     · omega
@@ -162,15 +154,15 @@ theorem gF_spec (hT : ∀ x ∈ T, ∀ k < ngen, act k x ∈ T)
       rw [hsz] at hj
       rcases Nat.lt_succ_iff_lt_or_eq.1 hj with hj | rfl
       · obtain ⟨hp, hl, e⟩ := hc.tree j h0 hj
-        rw [hget j hj, push_get_lt _ _ (by rw [hc.par_size]; exact hj),
-          push_get_lt _ _ (by rw [hc.lab_size]; exact hj), hget _ (by omega)]
+        rw [hget j hj, get!_push_lt _ _ (by rw [hc.par_size]; exact hj),
+          get!_push_lt _ _ (by rw [hc.lab_size]; exact hj), hget _ (by omega)]
         exact ⟨hp, hl, e⟩
-      · rw [← hc.par_size, push_get_size, hc.par_size, ← hc.lab_size, push_get_size,
+      · rw [← hc.par_size, get!_push_eq, hc.par_size, ← hc.lab_size, get!_push_eq,
           hc.lab_size, hlast, hget i hi]
         exact ⟨hi, hk, rfl⟩
     · rw [Array.size_push, hr.1]
     · obtain hk' | hk' := Nat.lt_succ_iff_lt_or_eq.1 hk'
-      · rw [push_get_lt _ _ (by rw [hr.1]; exact hk')]
+      · rw [get!_push_lt _ _ (by rw [hr.1]; exact hk')]
         obtain ⟨h1, h2⟩ := hr.2 k' hk'
         exact ⟨by omega, by rw [hget _ h1, hget i hi, h2]⟩
       · subst hk'
@@ -288,9 +280,9 @@ theorem gLoop_spec (hT : ∀ x ∈ T, ∀ k < ngen, act k x ∈ T)
       refine ih _ _ _ _ _ _ hc' (by have := hx.1; dsimp only at this ⊢; omega)
         (by rw [Array.size_push, he]) (fun j hj => ?_) (by omega)
       rcases Nat.lt_succ_iff_lt_or_eq.1 hj with hj | rfl
-      · rw [push_get_lt _ _ (by rw [he]; exact hj)]
+      · rw [get!_push_lt _ _ (by rw [he]; exact hj)]
         exact (hr j hj).ext hx (by omega)
-      · rw [← he, push_get_size, he]
+      · rw [← he, get!_push_eq, he]
         exact hrow
     · next hge =>
       have : i = pts.size := by omega
@@ -398,16 +390,6 @@ theorem gBfs_listing [DecidableEq α] (S : Finset α) (hS : ∀ x, Reach act nge
   rw [← e, List.toFinset_card_of_nodup hnd', Array.length_toList]
 
 end Spec
-
-theorem pairwise_lt_mergeSort {l : List ℕ} (h : l.Nodup) :
-    (l.mergeSort (fun a b => decide (a ≤ b))).Pairwise (· < ·) := by
-  have hs := List.pairwise_mergeSort (le := fun a b : ℕ => decide (a ≤ b))
-    (fun a b c hab hbc => decide_eq_true (le_trans (of_decide_eq_true hab)
-      (of_decide_eq_true hbc)))
-    (fun a b => by rcases le_total a b with h | h <;> simp [h]) l
-  have hn : (l.mergeSort (fun a b => decide (a ≤ b))).Nodup :=
-    (List.mergeSort_perm l _).nodup_iff.2 h
-  exact (hs.and hn).imp fun ⟨h1, h2⟩ => lt_of_le_of_ne (of_decide_eq_true h1) h2
 
 omit [Inhabited α] in
 theorem reach_iff_of_closed {act : ℕ → α → α} {ngen : ℕ} {root : α} {S : Finset α}

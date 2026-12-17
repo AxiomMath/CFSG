@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.A7BlkMod
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -150,7 +151,7 @@ theorem yj_mul_yj6_mem (j : Fin 7) :
           rw [commutatorElement_def]; group
       _ = (yj D hshort 6 : G) * yj D hshort j := by rw [h1, hsq]
       _ = (yj D hshort j : G) * yj D hshort 6 :=
-          comm_blockU hshort (yj D hshort 6).2 (yj D hshort j).2
+          AppC.blockU_comm_blockU hshort (yj D hshort 6).2 (yj D hshort j).2
   rw [← h2]
   exact Subgroup.commutator_mem_commutator (yj D hshort 6).2 (kj D j).2
 
@@ -312,7 +313,7 @@ theorem β_conjU_yj (g : ↥(Subgroup.normalizer (K : Set G))) (j : Fin 7) :
     obtain ⟨h, hh⟩ := D.surj ⟨τ, Perm.mem_alternatingGroup.mpr hτ⟩
     set h' : ↥K := conjAct K g⁻¹ h with hh'
     have hh'c : (h' : G) = (g : G)⁻¹ * h * g := by
-      rw [hh', Setup.coe_conjAct_apply]
+      rw [hh', F95gens_conjAct_apply]
       simp
     have hα' : (D.α h' : Perm (Fin 7)) j = j := by
       have hs := permAct_spec D.α D.surj D.ker (by norm_num) (by norm_num) g⁻¹ h

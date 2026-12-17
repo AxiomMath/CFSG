@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec9STCent
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec9SGD1
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec9SCI2
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -60,20 +61,13 @@ private theorem sec9ci_piCoeff {n : ℕ} {T : Finset (Fin n)} {j : Fin n} (hj : 
       rwa [hj, Finset.mem_singleton] at hmem
     rw [ite_eq_right hm, ite_eq_left hmj]
 
-private theorem sec9ci_isSquare_units_zmod3 {u : (ZMod 3)ˣ} (h : IsSquare u) : u = 1 := by
-  obtain ⟨w, hw⟩ := h
-  have hw1 : w * w = 1 := by
-    rcases aux_units_zmod3 w with h | h <;> rw [h] <;> decide
-  rw [hw1] at hw
-  exact hw
-
 private theorem sec9ci_unit_eq_of_sqclass {u v : (ZMod 3)ˣ}
     (h : TauCeti.squareClassHom u * TauCeti.squareClassHom v = 1) : u = v := by
   have huv : u * v = 1 := by
-    apply sec9ci_isSquare_units_zmod3
+    apply fk_fr_eq_one_of_isSquare_units
     rw [← map_mul, TauCeti.squareClassHom_eq_one_iff] at h
     exact h
-  rcases aux_units_zmod3 u with rfl | rfl <;> rcases aux_units_zmod3 v with rfl | rfl
+  rcases units_three u with rfl | rfl <;> rcases units_three v with rfl | rfl
   · rfl
   · exact absurd huv (by decide)
   · exact absurd huv (by decide)

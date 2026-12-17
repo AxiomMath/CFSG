@@ -45,22 +45,6 @@ end Cells
 
 section Arith
 
-private theorem e8tag_dvd_of_dvd_sq_sub_one {p m : ℕ} (hp : p.Prime) (hm : 1 ≤ m)
-    (h : p ∣ m ^ 2 - 1) : p ∣ m - 1 ∨ p ∣ m + 1 := by
-  obtain ⟨k, rfl⟩ : ∃ k, m = k + 1 := ⟨m - 1, by omega⟩
-  have hfac : (k + 1) ^ 2 - 1 = k * (k + 2) :=
-    Nat.sub_eq_of_eq_add (by ring)
-  rw [hfac] at h
-  rcases (Nat.Prime.dvd_mul hp).mp h with h1 | h2
-  · left
-    simpa using h1
-  · right
-    simpa [add_assoc] using h2
-
-private theorem e8tag_four_pow_eq (n : ℕ) : (4 : ℕ) ^ n = (2 ^ n) ^ 2 := by
-  rw [← pow_mul, mul_comm, pow_mul]
-  norm_num
-
 private theorem e8tag_rank_zero {r n : ℕ} (h : LargeEvenInLambda2 (⟨.E8, r, n⟩ : LargeEvenLabel)) :
     r = 0 := h.2
 
@@ -93,8 +77,8 @@ theorem ggTBJLeftOnLab_e8
       have h := hPs.1
       rwa [heq] at h
     have h4 : p ∣ 4 ^ n - 1 := ggLabPhiOneTwo_of_largeEvenSplit hs
-    rw [e8tag_four_pow_eq] at h4
-    exact e8tag_dvd_of_dvd_sq_sub_one hpp Nat.one_le_two_pow h4
+    rw [four_pow_eq_sq] at h4
+    exact dvd_sub_one_or_dvd_add_one hpp Nat.one_le_two_pow h4
   by_cases hA8 : (labJ.tag = .A ∨ labJ.tag = .twA) ∧ labJ.rank = 8
   · obtain ⟨htag, hrank⟩ := hA8
     have hW := ggE8LangWitness_L_of_resHyp hRig hH hΛ hhas hreg
@@ -124,7 +108,7 @@ theorem ggTBJNbrOnLab_e8
     have hd := largeEvenHalfSplit_dvd hlabh hHSlab
     rw [heq] at hd
     rcases hd with h4 | ⟨-, hex⟩
-    · exact e8tag_dvd_of_dvd_sq_sub_one hpp Nat.one_le_two_pow h4
+    · exact dvd_sub_one_or_dvd_add_one hpp Nat.one_le_two_pow h4
     · exfalso
       rcases hex with h | h <;> simp at h
   by_cases hA8 : (labJ.tag = .A ∨ labJ.tag = .twA) ∧ labJ.rank = 8

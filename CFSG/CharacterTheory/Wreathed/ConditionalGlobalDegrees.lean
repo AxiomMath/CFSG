@@ -4,6 +4,7 @@ public import CFSG.CharacterTheory.Wreathed.ConditionalCompleteBase
 public import CFSG.CharacterTheory.Wreathed.ConditionalGlobalDegreesVanishing
 public import CFSG.CharacterTheory.Wreathed.ConditionalGlobalDegreesOrbits
 public import CFSG.CharacterTheory.Wreathed.ConditionalGlobalDegreesFinal
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -37,12 +38,6 @@ theorem not_four_dvd_odd_sub_neg (i : ℕ) :
 theorem four_dvd_two_pow {n : ℕ} (hn : 2 ≤ n) : (4 : ℤ) ∣ ((2 ^ n : ℕ) : ℤ) := by
   obtain ⟨k, rfl⟩ : ∃ k, n = k + 2 := ⟨n - 2, by omega⟩
   exact ⟨2 ^ k, by push_cast; ring⟩
-
-theorem three_le_prime_pow {p f : ℕ} (hp : p.Prime) (hpodd : p ≠ 2) (hf : 1 ≤ f) :
-    3 ≤ p ^ f :=
-  calc 3 ≤ p := lt_of_le_of_ne hp.two_le (Ne.symm hpodd)
-    _ = p ^ 1 := (pow_one p).symm
-    _ ≤ p ^ f := Nat.pow_le_pow_right hp.pos hf
 
 theorem conditional_global_principal_degrees_and_involution_values_of_localHyp
     {G : Type} [Group G] [Fintype G]
@@ -367,7 +362,7 @@ theorem conditional_global_principal_degrees_and_involution_values_of_localHyp
         exact (hψ I hI).2.2.2.2.2.2.2.2.1
       exact eq_of_basisCombination_eq h hφ
     · have h : cb I'.1 I'.2 φ = cb I.1 I.2 φ :=
-        base_column_orbit_invariant (fun i j => cb i j φ) (fun i j => hsymb i j φ) hI'
+        FlatComplete.c_orbit_eq (fun i j => cb i j φ) (fun i j => hsymb i j φ) hI'
       rw [hCz' _ _ φ hφ, hCz' _ _ φ hφ] at h
       exact_mod_cast h
   have xPQ : ∀ t ∈ Finset.Ico 1 M, ∀ φ ∈ B₀, cc (m - 2 * t) φ =

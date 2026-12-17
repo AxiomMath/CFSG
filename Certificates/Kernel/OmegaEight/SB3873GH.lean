@@ -5,6 +5,9 @@ public import Certificates.Kernel.OmegaEight.SB3873GU
 public import Certificates.Kernel.OmegaEight.FHom
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.SpBranchNfHom
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.SpBranchSAut
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Init.Prelude
 
 public section
 
@@ -69,50 +72,27 @@ open CFSG.KC.Enum CFSG.KC.SB CFSG.EvenSmallLie.OmegaEight.SpBranch CertificateCh
       Nat.rec (motive := fun _ => Bool) true
         (fun j ih => bAnd(genP (rowFN mulK sNfRow W L) z j, ih)) 9)))))
 
-theorem band_parts {a b : Bool} (h : Bool.rec (motive := fun _ => Bool) false b a = true) :
-    a = true ∧ b = true := by
-  cases a
-  · exact absurd h Bool.false_ne_true
-  · exact ⟨rfl, h⟩
-
-theorem recAll {P : ℕ → Bool} : ∀ {n : ℕ},
-    Nat.rec (motive := fun _ => Bool) true (fun e ih => Bool.rec (motive := fun _ => Bool) false ih (P e)) n =
-      true → ∀ e < n, P e = true
-  | 0, _, e, he => absurd he (Nat.not_lt_zero _)
-  | n + 1, h, e, he => by
-    obtain ⟨h1, h2⟩ := band_parts h
-    rcases Nat.lt_succ_iff_lt_or_eq.1 he with he | rfl
-    · exact recAll h2 e he
-    · exact h1
-
-theorem beq_fld_one (e l : ℕ) : Nat.beq fld(e, l, 1) 1 = e.testBit l := by
-  have h : Nat.land (Nat.shiftRight e l) 1 = e / 2 ^ l % 2 := by
-    rw [shr_eq]
-    exact Nat.and_one_is_mod _
-  rw [h, Nat.testBit_eq_decide_div_mod_eq]
-  rcases Nat.mod_two_eq_zero_or_one (e / 2 ^ l) with h2 | h2 <;> rw [h2] <;> rfl
-
 theorem wpK_eq (mul : ℕ → ℕ → ℕ) (ys : ℕ → ℕ) (e : ℕ) : ∀ m, wpK mul m ys e = wprodN mul m ys e
   | 0 => by simp [wpK, wprodN]
   | m + 1 => by
     rw [wprodN_succ, ← wpK_eq mul ys e m]
     change Bool.rec (motive := fun _ => Nat) (wpK mul m ys e) (mul (wpK mul m ys e) (ys m))
       (Nat.beq fld(e, m, 1) 1) = _
-    rw [cen_nIf, beq_fld_one]
+    rw [CFSG.nIf_eq, CFSG.beq_bit]
 
 theorem fld_W (k m e : ℕ) : fld(wLit.getD (16 * k + m - 16) 0, Nat.mul 16 e, 65535) = WK k m e := by
   unfold WK
-  rw [show (65535 : ℕ) = 2 ^ 16 - 1 from rfl, fld_eq]
+  rw [show (65535 : ℕ) = 2 ^ 16 - 1 from rfl, CFSG.fld_eq_mod]
   rfl
 
 theorem fld_L (k a : ℕ) : fld(lLit.getD k 0, Nat.mul 16 a, 65535) = LK k a := by
   unfold LK
-  rw [show (65535 : ℕ) = 2 ^ 16 - 1 from rfl, fld_eq]
+  rw [show (65535 : ℕ) = 2 ^ 16 - 1 from rfl, CFSG.fld_eq_mod]
   rfl
 
 theorem rhoK_eq (k i : ℕ) : rhoK (lLit.getD k 0) i = LK k (2 ^ i) := by
   unfold rhoK
-  rw [fld_L, cen_shl, Nat.one_mul]
+  rw [fld_L, CFSG.k7_shl, Nat.one_mul]
 
 theorem gnK_eq : ∀ j < 9, gnK j = sGens.getD j 0 := by decide +kernel
 
@@ -123,7 +103,7 @@ theorem gnK_pc {l : ℕ} (hl : l < 7) : gnK l = sPc.getD l 0 := by
 
 theorem cbK_eq {l : ℕ} (hl : l < 7) (i : ℕ) : cbK l i = sAutData.cb l i := by
   change _ = a9CoTab[sConj (sPc.getD l 0) (a9LinTab[2 ^ i]!)]!
-  rw [a9CoTab_get, a9LinTab_get, sConj, sMul_eqK, sInv_eqK, cbK, gnK_pc hl, cen_shl,
+  rw [a9CoTab_get, a9LinTab_get, sConj, sMul_eqK, sInv_eqK, cbK, gnK_pc hl, CFSG.k7_shl,
     Nat.one_mul]
 
 theorem nfE_eq (x : ℕ) : sAutData.nfE x = nfEK x := by
@@ -243,12 +223,12 @@ theorem F_mul_gen {F W L : ℕ → ℕ} (hF : ∀ x, F x = mulK (W (nfEK x)) (L 
 theorem homK_mul {k m z : ℕ} (h : homK k m z = true) :
     ∀ a < 65536, ∀ c < 65536, FK k m (mulK a c) = mulK (FK k m a) (FK k m c) := by
   unfold homK at h
-  simp only [cen_strictB] at h
-  obtain ⟨hW0, h⟩ := band_parts h
-  obtain ⟨hF0, h⟩ := band_parts h
-  obtain ⟨hlinB, h⟩ := band_parts h
-  obtain ⟨hcbB, h⟩ := band_parts h
-  obtain ⟨hstB, hgB⟩ := band_parts h
+  simp only [CFSG.KC.C690.gcSB] at h
+  obtain ⟨hW0, h⟩ := CFSG.KC.Benes.andB_true h
+  obtain ⟨hF0, h⟩ := CFSG.KC.Benes.andB_true h
+  obtain ⟨hlinB, h⟩ := CFSG.KC.Benes.andB_true h
+  obtain ⟨hcbB, h⟩ := CFSG.KC.Benes.andB_true h
+  obtain ⟨hstB, hgB⟩ := CFSG.KC.Benes.andB_true h
   have hFN : rowFN mulK sNfRow (wLit.getD (16 * k + m - 16) 0) (lLit.getD k 0) = FK k m :=
     funext fun x => FK_eqN k m x
   rw [hFN] at hF0 hcbB hstB hgB
@@ -256,10 +236,10 @@ theorem homK_mul {k m z : ℕ} (h : homK k m z = true) :
     rw [← fld_W k m 0]
     exact Nat.eq_of_beq_eq_true hW0
   unfold linB at hlinB
-  obtain ⟨hlin1, hlin2⟩ := band_parts hlinB
+  obtain ⟨hlin1, hlin2⟩ := CFSG.KC.Benes.andB_true hlinB
   have hlin : ∀ a < 512, LK k a = wprodN mulK 9 (fun i => LK k (2 ^ i)) a := by
     intro a ha
-    have := recAll hlin1 a ha
+    have := CFSG.allRec hlin1 a ha
     unfold linP at this
     have := Nat.eq_of_beq_eq_true this
     rw [fld_L, wpK_eq] at this
@@ -268,24 +248,24 @@ theorem homK_mul {k m z : ℕ} (h : homK k m z = true) :
   have hρ : ∀ i < 9, mulK (LK k (2 ^ i)) (LK k (2 ^ i)) = 0 ∧ ∀ j < 9,
       mulK (LK k (2 ^ i)) (LK k (2 ^ j)) = mulK (LK k (2 ^ j)) (LK k (2 ^ i)) := by
     intro i hi
-    have := recAll hlin2 i hi
+    have := CFSG.allRec hlin2 i hi
     unfold invP at this
-    simp only [cen_strictB] at this
-    obtain ⟨h1, h2⟩ := band_parts this
+    simp only [CFSG.KC.C690.gcSB] at this
+    obtain ⟨h1, h2⟩ := CFSG.KC.Benes.andB_true this
     rw [rhoK_eq] at h1 h2
     refine ⟨Nat.eq_of_beq_eq_true h1, fun j hj => ?_⟩
-    have := recAll h2 j hj
+    have := CFSG.allRec h2 j hj
     unfold comP at this
-    simp only [cen_strictB] at this
+    simp only [CFSG.KC.C690.gcSB] at this
     rw [rhoK_eq] at this
     exact Nat.eq_of_beq_eq_true this
   have hcb : ∀ l < 7, ∀ i < 9, mulK (FK k m (sPc.getD l 0)) (LK k (2 ^ i)) =
       mulK (wprodN mulK 9 (fun i => LK k (2 ^ i)) (sAutData.cb l i)) (FK k m (sPc.getD l 0)) := by
     intro l hl i hi
-    have := recAll hcbB l hl
+    have := CFSG.allRec hcbB l hl
     unfold cbP at this
-    simp only [cen_strictB] at this
-    have := recAll this i hi
+    simp only [CFSG.KC.C690.gcSB] at this
+    have := CFSG.allRec this i hi
     unfold cbQ at this
     have := Nat.eq_of_beq_eq_true this
     rw [gnK_pc hl, rhoK_eq, wpK_eq, cbK_eq hl] at this
@@ -296,12 +276,12 @@ theorem homK_mul {k m z : ℕ} (h : homK k m z = true) :
       FK k m (mulK (wprodN mulK 7 (fun l' => sPc.getD l' 0) e) (sPc.getD l 0)) =
         mulK (WK k m e) (FK k m (sPc.getD l 0)) := by
     intro e he l hl
-    have := recAll hstB e he
+    have := CFSG.allRec hstB e he
     unfold stP at this
-    simp only [cen_strictB] at this
-    have := recAll this l hl
+    simp only [CFSG.KC.C690.gcSB] at this
+    have := CFSG.allRec this l hl
     unfold stQ at this
-    simp only [cen_strictB] at this
+    simp only [CFSG.KC.C690.gcSB] at this
     have := Nat.eq_of_beq_eq_true this
     have hg : ∀ l < 7, gnK l = sPc.getD l 0 := fun l hl => gnK_pc hl
     rw [hg l hl, fld_W, wpK_eq, wprodN_congr _ hg] at this
@@ -317,12 +297,12 @@ theorem conj_of_homK {k m z : ℕ} (h : homK k m z = true) (hz : z < 65536) {y :
     (hy : y < 65536) : mulK z y = mulK (FK k m (FK k m y)) z := by
   have hFmul := homK_mul h
   unfold homK at h
-  simp only [cen_strictB] at h
-  obtain ⟨_, h⟩ := band_parts h
-  obtain ⟨hF0, h⟩ := band_parts h
-  obtain ⟨_, h⟩ := band_parts h
-  obtain ⟨_, h⟩ := band_parts h
-  obtain ⟨_, hgB⟩ := band_parts h
+  simp only [CFSG.KC.C690.gcSB] at h
+  obtain ⟨_, h⟩ := CFSG.KC.Benes.andB_true h
+  obtain ⟨hF0, h⟩ := CFSG.KC.Benes.andB_true h
+  obtain ⟨_, h⟩ := CFSG.KC.Benes.andB_true h
+  obtain ⟨_, h⟩ := CFSG.KC.Benes.andB_true h
+  obtain ⟨_, hgB⟩ := CFSG.KC.Benes.andB_true h
   have hFN : rowFN mulK sNfRow (wLit.getD (16 * k + m - 16) 0) (lLit.getD k 0) = FK k m :=
     funext fun x => FK_eqN k m x
   rw [hFN] at hF0 hgB
@@ -332,9 +312,9 @@ theorem conj_of_homK {k m z : ℕ} (h : homK k m z = true) (hz : z < 65536) {y :
     intro g hg
     obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.1 hg
     have hj9 : j < 9 := hj
-    have := recAll hgB j hj9
+    have := CFSG.allRec hgB j hj9
     unfold genP at this
-    simp only [cen_strictB] at this
+    simp only [CFSG.KC.C690.gcSB] at this
     have := Nat.eq_of_beq_eq_true this
     rwa [gnK_eq j hj9, List.getD_eq_getElem _ _ hj] at this
   exact conj_of_gens ΦK mulK_zero sGens_lt genK hlt hF0' hFmul hz hgen hy

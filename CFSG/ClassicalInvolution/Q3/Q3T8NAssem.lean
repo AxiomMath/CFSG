@@ -41,7 +41,7 @@ theorem fuzzyFrame3_of_triFrame {M : Fin 3 → Subgroup G} {x : Fin 3 → G} {R 
     subst hwt
     exact hw.toQ3 (by norm_num)
   refine ⟨M, x, fun i => ⟨hF.mem i, hcl i⟩, ?_,
-    T8T.isElemAbelian_closure_three (hF.sq 0) (hF.sq 1) (hF.sq 2) hc01 hc02 hc12,
+    ConnectedA2.isElemAbelian_closure_triple (hF.sq 0) (hF.sq 1) (hF.sq 2) hc01 hc02 hc12,
     T8T.natCard_closure_three (hF.sq 0) (hF.sq 1) (hF.sq 2) hc01 hc02 hc12 (hF.ne_one 0)
       (hF.ne_one 1) (hF.x_ne hnt (i := 0) (j := 1) (by decide)) (hF.ne_one 2) hind,
     fun i => hF.le_trivialOnQuot hΩ hnt i⟩

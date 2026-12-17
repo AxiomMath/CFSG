@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.GH71.CUFacts
 public import CFSG.LocalAnalysis.OddStandard.GH71.UFrame2
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -11,17 +13,6 @@ open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.GH74.GLS.Stage12 CFSG.GH74.GLS.S
   CFSG.GH74.GLS.Stage2.Signalizer CFSG.GH74.GLS.Stage2.Bender.Thm2 CFSG.OddStandard.Solomon75
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem eq_one_of_isPGroup_two_of_odd {X : Type*} [Group X] {A B : Subgroup X}
-    (hA : IsPGroup 2 ↥A) (hB : Odd (Nat.card B)) {w : X} (hwA : w ∈ A) (hwB : w ∈ B) : w = 1 := by
-  obtain ⟨k, hk⟩ := hA ⟨w, hwA⟩
-  have h1 : orderOf w ∣ 2 ^ k :=
-    orderOf_dvd_of_pow_eq_one (by simpa using congrArg Subtype.val hk)
-  have h2 : orderOf w ∣ Nat.card B := by
-    have := orderOf_dvd_natCard (⟨w, hwB⟩ : B)
-    rwa [Subgroup.orderOf_mk] at this
-  have hc : Nat.Coprime (2 ^ k) (Nat.card B) := (Nat.coprime_two_left.mpr hB).pow_left k
-  exact orderOf_eq_one_iff.mp ((Nat.Coprime.coprime_dvd_left h1 hc).eq_one_of_dvd h2)
 
 variable {z : G} {S U : Subgroup G} {u : G}
 
@@ -43,9 +34,9 @@ theorem le_pPrimeCoreOf_centralizer_U (h : Ctx71 G z S U u) (hB1 : SpecB1) (hB2 
   have hYodd : Odd (Nat.card Y) := by
     have h1 : Nat.card ((X.comap π).map (Cen z).subtype) =
         3 * Nat.card (pPrimeCore 2 ↥(Cen z)) := by
-      rw [card_map_of_injective (Cen z).subtype_injective, L121.card_comap_mk', hX3]
+      rw [card_map_of_injective (Cen z).subtype_injective, card_comap_quot, hX3]
     have h2 : Odd (3 * Nat.card (pPrimeCore 2 ↥(Cen z))) :=
-      (by norm_num : Odd 3).mul (L121.odd_card_pPrimeCore' ↥(Cen z))
+      (by norm_num : Odd 3).mul (ThmC.O2.A8.oc_odd_card ↥(Cen z))
     exact odd_card_of_le inf_le_left (h1 ▸ h2)
   have hYn : centralizer (U : Set G) ≤ normalizer (Y : Set G) := by
     intro c hc
@@ -106,7 +97,7 @@ theorem U_le_commutator (h : Ctx71 G z S U u) (hB0 : SpecB0) : U ≤ ⁅S, S⁆ 
     rw [← QuotientGroup.eq_one_iff]
     show π (y⁻¹ * ⟨x, hxC⟩) = 1
     rw [map_mul, map_inv, hyx, inv_mul_cancel]
-  have h1 := eq_one_of_isPGroup_two_of_odd hS'2 (L121.odd_card_pPrimeCore' ↥(Cen z))
+  have h1 := eq_one_of_mem_of_isPGroup_of_odd hS'2 (ThmC.O2.A8.oc_odd_card ↥(Cen z))
     (S'.mul_mem (S'.inv_mem (hle hy)) hxS') hmem
   have hyx' : y = ⟨x, hxC⟩ := inv_mul_eq_one.mp h1
   rw [← e]
@@ -118,11 +109,11 @@ theorem exists_conj_of_covers_N (h : Ctx71 G z S U u) {K : Subgroup G}
   obtain ⟨g, ⟨hgU, -⟩, hgz⟩ := h.exists_conj_u
   have hON : K ⊓ normalizer (U : Set G) ≤
       normalizer (pPrimeCoreOf 2 (normalizer (U : Set G)) : Set G) :=
-    fun y hy => le_normalizer_pPrimeCoreOf' _ hy.2
+    fun y hy => Generic.BProg.B2.SD.TwoA7Geo.le_normalizer_pPrimeCoreOf' _ hy.2
   obtain ⟨a, ha, c, hc, rfl⟩ := (covers_iff hON).mp hcov g hgU
   have hcC : c ∈ centralizer (U : Set G) := by
     rw [h.pPrimeCoreOf_normalizer_U] at hc
-    exact pPrimeCoreOf_le' _ hc
+    exact L128.pPrimeCoreOf_le _ hc
   have hcz : c * z * c⁻¹ = z := by
     rw [mem_centralizer_iff.mp hcC z h.z_mem |>.symm]; group
   refine ⟨a, ha.1, ?_⟩

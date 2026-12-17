@@ -97,7 +97,7 @@ theorem asch1413_sp4_end (h64o : Asch6_4Odd) {Q : Type} [Group Q] [Finite Q] {V 
   have hcenterY : Subgroup.center ↥Y = ⊥ :=
     CFSG.ComponentClassification.Helpers.center_eq_bot ↥Y hnabY
   let Q' := ↥YQ
-  have hquasiQ' := CFSG.ComponentClassification.Components.quasisimple_of_equiv
+  have hquasiQ' := Open.IsQuasisimple.of_mulEquiv
     ((Subgroup.topEquiv (G := Q')).trans eY.symm) hquasiY
   have hcenterQ' : Subgroup.center Q' = ⊥ := by
     have h := Subgroup.map_center_eq (eY : ↥Y ≃* Q')

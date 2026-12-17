@@ -32,17 +32,8 @@ theorem map_conj_wordWeylMatrix_mul
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, MonoidHom.comp_apply, mul_inv_rev]
     group
   rw [e1, ← Subgroup.map_map, hD]
-  exact map_conj_eq_of_mem_normalizer
+  exact LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28
     (Subgroup.le_normalizer (wordWeylMatrix_mem_adjointGroup l))
-
-theorem symmetrizedCartan_perm_E6 (i j : Fin TwistTag.E6.tag.rank) :
-    TwistTag.E6.tag.symmetrizedCartan (TwistTag.E6.perm i) (TwistTag.E6.perm j) =
-      TwistTag.E6.tag.symmetrizedCartan i j := by
-  have h1 : TwistTag.E6.tag.symmetrizedCartan = TwistTag.E6.tag.cartan := by
-    change Tag.E6.symmetrizer * Tag.E6.cartan = Tag.E6.cartan
-    rw [show Tag.E6.symmetrizer = 1 from rfl, one_mul]
-  rw [h1]
-  exact TwistTag.cartan_perm _ i j
 
 theorem symmetrizedCartan_perm_D4 (i j : Fin TwistTag.D4.tag.rank) :
     TwistTag.D4.tag.symmetrizedCartan (TwistTag.D4.perm i) (TwistTag.D4.perm j) =
@@ -133,7 +124,7 @@ theorem e7_twisted_e6_triality_rational_inner_involution_fixed_p_components
       (fun l _ hγ => wordWeylMatrix_mul_one_conj_pinnedX l hγ) (one_mem _)
       (map_conj_one_adjointGroup _ k) n7 (r7 x hx hx2) ℓ hℓ L hL hLc
   · exact isQuasisimple_of_isFiniteToralTwistReduction p hp hk he (Or.inr (Or.inl rfl))
-      TwistTag.E6.cartan_perm symmetrizedCartan_perm_E6 h6.theta
+      TwistTag.E6.cartan_perm StandardType.TwE6SplitFold.tf_symmetrizedCartan_perm h6.theta
       (fun l _ hγ => wordWeylMatrix_mul_diagramMap_conj_pinnedX TwistTag.E6 l hγ)
       (diagramMap_mem_normalizer TwistTag.E6) (map_conj_diagramMap TwistTag.E6 k (Or.inl rfl))
       n6 (r6 x hx hx2) ℓ hℓ L hL hLc

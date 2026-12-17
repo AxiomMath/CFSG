@@ -4,20 +4,14 @@ public import CFSG.Quasithin.H13.L32ASk1
 public import CFSG.Quasithin.H13.L32ASk7
 public import CFSG.Quasithin.H13.L32A706f
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.OddNormalizerOrderThreeCentralizes
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.FeitThompson.OddOrderTheorem_10
 
 public section
 
 namespace CFSG.Quasithin.H13.L32A
 
 open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.LieType.BorelTits
-
-theorem normal_map_of_characteristic {X : Type*} [Group X] {N : Subgroup X} [N.Normal]
-    (K : Subgroup ↥N) [hK : K.Characteristic] : (K.map N.subtype).Normal := by
-  constructor
-  rintro _ ⟨k, hk, rfl⟩ g
-  have hfix := hK.fixed (MulAut.conjNormal g)
-  have hk' : k ∈ K.comap (MulAut.conjNormal g).toMonoidHom := by rw [hfix]; exact hk
-  exact ⟨_, hk', MulAut.conjNormal_apply g k⟩
 
 theorem oddCore_eq_pCore_three {X : Type} [Group X] [Finite X]
     (hF : IsPGroup 3 ↥(CFSG.fittingSubgroup X)) (hP : Nat.card ↥(CFSG.pCore 3 X) ∣ 3) :
@@ -32,7 +26,7 @@ theorem oddCore_eq_pCore_three {X : Type} [Group X] [Finite X]
     rw [hk]
     exact Odd.pow (by decide)
   have hOn : O.Normal := CFSG.oddCore_normal X
-  have hOodd : Odd (Nat.card ↥O) := CFSG.Quasithin.A312.odd_card_oddCore X
+  have hOodd : Odd (Nat.card ↥O) := ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore X
   have hOs : Group.IsSolvable ↥O := CFSG.Quasithin.A312.oddCore_isSolvable X
   set FO := CFSG.fittingSubgroup ↥O with hFO
   have hFOn : (FO.map O.subtype).Normal := normal_map_of_characteristic FO

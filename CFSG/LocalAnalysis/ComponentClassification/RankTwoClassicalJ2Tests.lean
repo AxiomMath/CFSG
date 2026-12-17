@@ -91,3 +91,22 @@ open CFSG.RankThree.PartTwo.KFacts.KS14 (cE25)
 @[expose] def j2StdCheck : Bool := j2StdElts && j2StdHChk && j2StdP5 && j2StdOrb
 
 end CFSG.ComponentClassification.RankTwoClassical.J2Std
+
+end
+
+namespace CFSG.ComponentClassification.RankTwoClassical.J2Std
+open Subgroup
+open CFSG.ComponentClassification.J2Cover
+open CFSG.Certificates
+open CFSG.Certificates.Native
+open CFSG.Monster.B.Co2
+open CFSG.Monster.B.Co2.Native
+open CFSG.RankThree.Native
+open CFSG.RankThree.PartTwo.Sec4.Sporadic.J2
+open CFSG.Certificates.ChainArrays
+open CFSG.RankThree.PartTwo.Sec4.Sporadic.J2 (keyPts okA inCert)
+
+public theorem conjW_size (w : ℕ) (x : Array ℕ) : (conjW w x).size = 315 := by
+  simp [conjW, conjA, compA]
+
+end CFSG.ComponentClassification.RankTwoClassical.J2Std

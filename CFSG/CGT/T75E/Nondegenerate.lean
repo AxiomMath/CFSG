@@ -3,8 +3,8 @@ module
 public import CFSG.CGT.T75E.J2
 public import CFSG.CGT.T75E.LinTwoTrans
 public import CFSG.CGT.T75E.UtiInd
-public import CFSG.CGT.T75E.UtiLin
 public import CFSG.CGT.T75E.Reduce
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -55,11 +55,11 @@ theorem lemma26SimpleConcl_of_nondeg [Finite K] [IsSimpleGroup K]
     Lemma26SimpleConcl K T := by
   rcases arsHyp_or_exc_of_hyp (hyp_of_lemma26Hyp hyp hnd) with hars | hA | hJ
   · obtain ⟨A, hA⟩ := rootGroupsIn_nonempty hyp
-    obtain ⟨n, f, hn, hf, hL⟩ := lieModel_psl_of_isTI hars (isTI_rootGroupsIn hyp hars) hA
+    obtain ⟨n, f, hn, hf, hL⟩ := Timmesfeld.ARS.lieModel_PSL_of_isTI hars (isTI_rootGroupsIn hyp hars) hA
     have hM := statedClassicalModel_of_lieModel_psl hL
     refine ⟨Or.inl ⟨n, f, by omega, hf, hM⟩, fun _ => ?_⟩
     obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ := hM
-    have : CharP F 2 := charP_two_of_card hF
+    have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
     exact two_trans_psl hn e hyp.1 (hyp_ne_bot hyp)
   · exact ⟨Or.inr (Or.inr (Or.inr hA)), fun h => absurd hA h⟩
   · exact (j2_excl K T hyp hnd hJ).elim

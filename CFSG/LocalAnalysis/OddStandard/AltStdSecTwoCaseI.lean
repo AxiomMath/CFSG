@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecTwoRootOut
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -11,18 +12,6 @@ open Subgroup Equiv Equiv.Perm CFSG.OddStandard.AltStdBal
 section PermCases
 
 variable {n : ℕ}
-
-theorem swap_mul_swap_comm {a b c d : Fin n} (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠ c)
-    (hbd : b ≠ d) : swap a b * swap c d = swap c d * swap a b := by
-  apply Perm.Disjoint.commute
-  intro i
-  by_cases hi : i = a ∨ i = b
-  · right
-    rcases hi with rfl | rfl
-    · exact swap_apply_of_ne_of_ne hac had
-    · exact swap_apply_of_ne_of_ne hbc hbd
-  · push Not at hi
-    exact Or.inl (swap_apply_of_ne_of_ne hi.1 hi.2)
 
 theorem apply_mem_of_comm_swap {s : Perm (Fin n)} {i j : Fin n} (hij : i ≠ j)
     (hs : swap i j * s = s * swap i j) : s i = i ∨ s i = j := by
@@ -66,7 +55,7 @@ theorem perm_cases_of_forall_comm {e' s : Perm (Fin n)} (he2 : e' * e' = 1)
           have h2 : e' * swap (e' i₀) (e' j) = swap i₀ j * e' := by
             rw [mul_swap_eq_swap_mul, hee, hee]
           have hcomm : swap i₀ j * swap (e' i₀) (e' j) = swap (e' i₀) (e' j) * swap i₀ j :=
-            swap_mul_swap_comm hi₀.symm hej.symm hje hj.symm
+            CFSG.LieType.Universal.Unitary.swap_mul_swap_comm hi₀.symm hej.symm hje hj.symm
           calc swap i₀ j * swap (e' i₀) (e' j) * e' =
               swap (e' i₀) (e' j) * swap i₀ j * e' := by rw [hcomm]
             _ = swap (e' i₀) (e' j) * (e' * swap (e' i₀) (e' j)) := by rw [mul_assoc, ← h2]
@@ -242,8 +231,8 @@ theorem centralizer_le_of_caseI (htri : ExactShapeTrichotomy) (h : Setting G L n
     refine hnear (z * x) hzxC hc ?_ ?_ ?_
     · intro h'
       exact hx1 (mul_eq_left.1 h')
-    · rw [hp, card_fixFin_of_isSwap hτ]; omega
-    · rw [hp, card_fixFin_of_isSwap hτ]; omega
+    · rw [hp, AltStdCycTwo.Two.card_fixFin_of_isSwap' hτ]; omega
+    · rw [hp, AltStdCycTwo.Two.card_fixFin_of_isSwap' hτ]; omega
   rcases twoSec_cases htri h d T e (by omega) hx hτ hfus hzx with h1 | ⟨b, hb, hzb, hbz, hcard⟩ | h1
   · exact h1
   · exfalso
@@ -272,7 +261,7 @@ theorem exists_swap_comm_ne {σ : Perm (Fin n)} (hn : 4 ≤ n) (hσ2 : σ * σ =
     simp only [Finset.mem_erase, Finset.mem_univ, and_true] at hk hl
     refine ⟨swap k l, ⟨k, l, hkl, rfl⟩, ?_, ?_⟩
     · rw [← hne]
-      exact swap_mul_swap_comm hk.2 hk.1 hl.2 hl.1
+      exact CFSG.LieType.Universal.Unitary.swap_mul_swap_comm hk.2 hk.1 hl.2 hl.1
     · intro h'
       rw [← hne] at h'
       have := congrArg (fun f : Perm (Fin n) => f k) h'
@@ -443,7 +432,7 @@ theorem false_of_caseI_of_claim (h : Setting G L n) (d : Cyc L Q z)
   ·
     have hsw : s.IsSwap := ⟨p, q, hpq, hs3⟩
     exact hnear a haC (isConj_iff.2 ⟨c, ha.symm⟩) haz
-      (by rw [← hs, card_fixFin_of_isSwap hsw]; omega)
+      (by rw [← hs, AltStdCycTwo.Two.card_fixFin_of_isSwap' hsw]; omega)
   ·
     have hep : e' * swap p q = swap p q * e' := by
       rw [mul_swap_eq_swap_mul, (hfix p).2 (Or.inl rfl), (hfix q).2 (Or.inr rfl)]
@@ -474,7 +463,7 @@ theorem false_of_caseI_of_claim (h : Setting G L n) (d : Cyc L Q z)
         rw [hs4] at h1
         calc e' = e' * swap p q * swap p q := by rw [mul_assoc, swap_mul_self, mul_one]
           _ = swap p q := by rw [h1, one_mul]
-      rw [this, card_fixFin_of_isSwap hpqs] at hfixcard
+      rw [this, AltStdCycTwo.Two.card_fixFin_of_isSwap' hpqs] at hfixcard
       omega
     ·
       have : e' = 1 := by
@@ -492,7 +481,7 @@ theorem false_of_caseI_of_claim (h : Setting G L n) (d : Cyc L Q z)
           rw [mem_fixFin, hfix']
           simp
         rw [this, Finset.card_pair hpq']
-      rw [card_fixFin_of_isSwap hpqs] at h2
+      rw [AltStdCycTwo.Two.card_fixFin_of_isSwap' hpqs] at h2
       omega
 
 theorem false_of_caseI (htri : ExactShapeTrichotomy) (h : Setting G L n) (d : Cyc L Q z)

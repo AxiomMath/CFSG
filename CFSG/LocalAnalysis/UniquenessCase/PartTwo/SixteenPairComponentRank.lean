@@ -8,6 +8,9 @@ public import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.I_6_8
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC165ExclDirect
 public import CFSG.Quasithin.Background.F918V5GComp
 public import CFSG.Quasithin.EmptyFaithful.R3cBase
+import CFSG.Shared.Assembly.Subnormal
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs_4
 
 public section
 
@@ -113,12 +116,12 @@ theorem s15_eq_one_of_two_conj_simple_components_of_three_dvd_card
         ((lBar V₀ V hV L).map (MulAut.conj x).toMonoidHom : Set _) :=
     Subgroup.commutator_eq_bot_iff_le_centralizer.mp hcrossBot
   have hH2comp : IsComponentOf (K.map (MulAut.conj g).toMonoidHom)
-      (Mbar D.M V₀ V hV) := CFSG.Quasithin.F918V5G.isComponentOf_map_conj hK hg
+      (Mbar D.M V₀ V hV) := CGT.Foote82.BranchAAux.isComponentOf_conj hK hg
   have hH3comp : IsComponentOf (K.map (MulAut.conj x).toMonoidHom)
-      (Mbar D.M V₀ V hV) := CFSG.Quasithin.F918V5G.isComponentOf_map_conj hK hxM
+      (Mbar D.M V₀ V hV) := CGT.Foote82.BranchAAux.isComponentOf_conj hK hxM
   have hH4comp : IsComponentOf ((K.map (MulAut.conj g).toMonoidHom).map
       (MulAut.conj x).toMonoidHom) (Mbar D.M V₀ V hV) :=
-    CFSG.Quasithin.F918V5G.isComponentOf_map_conj hH2comp hxM
+    CGT.Foote82.BranchAAux.isComponentOf_conj hH2comp hxM
   have hsimple2 : IsSimpleGroup ↥(K.map (MulAut.conj g).toMonoidHom) :=
     (K.equivMapOfInjective (MulAut.conj g).toMonoidHom
       (MulAut.conj g).injective).isSimpleGroup_congr.mp hsimple
@@ -280,7 +283,7 @@ theorem s15_eq_one_of_two_conj_l3_two
     (hK3 : IsL3 ↥K 1) :
     s15 D.M V₀ V hV L = 1 :=
   s15_eq_one_of_two_conj_simple_components_of_three_dvd_card c hK hg hne hL
-    (isSimpleGroup_of_isL3 hK3)
+    (s168e3_isSimpleGroup_of_isL3 hK3)
     (by
       rw [card_eq_of_isL3 hK3]
       norm_num)

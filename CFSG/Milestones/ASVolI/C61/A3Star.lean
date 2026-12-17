@@ -2,6 +2,13 @@ module
 
 public import CFSG.Milestones.ASVolI.C61.A3S4
 public import CFSG.Milestones.ASVolI.C61.PBasic245Lin2Final
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -47,8 +54,8 @@ theorem burnsideC56_a3_rank1 (hcs : burnsideC56_CS G T M H S L) (hj : conjJoin S
   exact
     { U_le_Q := by rw [← o5]; exact blockU_le_pCoreOf hcs hj
       Q_le_B := inf_le_left
-      B_le_normQ := fun _ hb => C5.mem_normalizer_inf (Subgroup.le_normalizer hb)
-        (C5.mem_normalizer_centralizer (hBU hb))
+      B_le_normQ := fun _ hb => mem_normalizer_inf_of_mem (Subgroup.le_normalizer hb)
+        (mem_normalizer_centralizer_of_mem (hBU hb))
       B_le_normU := hBU
       Q_eq := rfl
       W_le_U := hWU
@@ -86,7 +93,7 @@ theorem burnsideC56_a3_star (hcs : burnsideC56_CS G T M H S L) (hj : conjJoin S 
     (hSM : S ≤ M₀) (hMT : M₀ ≤ T) (h2 : S.relIndex M₀ = 2) {A : Subgroup G} (hAM : A ≤ M₀)
     (hA : IsElemAbelian 2 A) (hQA : Nat.card (pCoreOf 2 H) ≤ Nat.card A) : A ≤ S := by
   by_contra hAS
-  obtain ⟨x, hxA, hxS⟩ := IsConcreteLE.not_le_iff_exists.mp hAS
+  obtain ⟨x, hxA, hxS⟩ := not_le_iff_exists_mem_notMem.mp hAS
   have hxM : x ∈ M₀ := hAM hxA
   have hA' := C5.isElemAbelian_two_iff.mp hA
   have hsq : ∀ e ∈ A, e * e = 1 := fun e he => by
@@ -97,7 +104,7 @@ theorem burnsideC56_a3_star (hcs : burnsideC56_CS G T M H S L) (hj : conjJoin S 
   obtain ⟨o1, -, -, o4, o5, o6, -, -, o9, -, -, o12⟩ := hmain x hxM hxS
   have hBS := burnsideC56_a3_baum_eq hcs hj h3
   have hxB : x ∈ normalizer (baum S : Set G) :=
-    normalizer_le_normalizer_baum S (normalizer_of_relIndex_two hSM h2 hxM)
+    normalizer_le_normalizer_baum S (le_normalizer_of_relIndex_two hSM h2 hxM)
   have hx1 : ¬ conjSubgroup (blockU L) x ≤ baum S ⊓ centralizer (blockU L : Set G) := by
     rw [← o5]
     exact not_conj_le_of_mem_diff hcs hSM hMT h2 hxM hxS
@@ -140,7 +147,7 @@ theorem burnsideC56_a3_star (hcs : burnsideC56_CS G T M H S L) (hj : conjJoin S 
     exact this.1
   have hxD : x ∈ normalizer (((baum S ⊓ centralizer (blockU L : Set G)) ⊓
       centralizer (L : Set G) : Subgroup G) : Set G) :=
-    A3Dich.mem_normalizer_of_forall_comm fun d hd' => hA'.1 x hxA d (hDA hd')
+    normalizer_of_commute fun d hd' => hA'.1 x hxA d (hDA hd')
   rw [C5.conjSubgroup_eq_self hxD, inf_idem] at o4
   exact hD (o12.trans o4)
 
@@ -189,7 +196,7 @@ theorem burnsideC56_a3_index_two (hcs : burnsideC56_CS G T M H S L) (hj : conjJo
   have hMeq : M₀ = T := by
     by_contra hne'
     have hlt : M₀ < T := lt_of_le_of_ne hMT hne'
-    obtain ⟨y, hyT, hyN, hyM⟩ := exists_mem_normalizer_not_mem_of_lt hcs.T_two hlt
+    obtain ⟨y, hyT, hyN, hyM⟩ := exists_mem_normalizer_not_mem_of_lt' hcs.T_two hlt
     exact hyM (hNle ⟨hyT, hyN⟩)
   subst hMeq
   exact ⟨h2, hJ.symm⟩

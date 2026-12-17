@@ -27,9 +27,4 @@ theorem wcOn_of_untwisted_model {K : Type} [Group K] [Finite K] {ℓ f p : ℕ} 
     exact hpℓ ((Nat.prime_dvd_prime_iff_eq hp hℓ).1 (hp.dvd_of_dvd_pow hd))
   exact WCOn.of_mulEquiv (e.trans (adjointQuotientEquiv τ F)) (H F hcard hpq)
 
-theorem eq_three_or_five_le' {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : p = 3 ∨ 5 ≤ p := by
-  have h2 := hp.two_le
-  have h4 : p ≠ 4 := fun h => by subst h; exact absurd hp (by norm_num)
-  omega
-
 end CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosure.ExcCross.Untw

@@ -58,16 +58,4 @@ theorem s16c7_card_mul_card_preBarSub {V₀ V E : Subgroup G} (hV : IsElemAbelia
     _ = Nat.card (preBarSub E V₀ V hV Q) * Nat.card (barSub V₀ V hV E) := by
           rw [hpre, hrange, Subgroup.card_map_of_injective E.subtype_injective]
 
-omit [Finite G] in
-theorem s16c7_not_isCyclic_of_elemAbelian {p : ℕ} (hp : p.Prime) {C : Subgroup G}
-    (hC : IsElemAbelian p C) (hcard : p ^ 2 ≤ Nat.card C) : ¬ IsCyclic ↥C := by
-  intro hcyc
-  obtain ⟨g, hg⟩ := hcyc.exists_generator
-  have hord : orderOf g = Nat.card C := orderOf_eq_card_of_forall_mem_zpowers hg
-  have hgp : g ^ p = 1 := Subtype.ext (by simpa using hC.2 g g.2)
-  have hle : orderOf g ≤ p := Nat.le_of_dvd hp.pos (orderOf_dvd_of_pow_eq_one hgp)
-  have h2 := hp.two_le
-  rw [hord] at hle
-  nlinarith
-
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

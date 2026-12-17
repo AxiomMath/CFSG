@@ -65,7 +65,7 @@ theorem exists_orbit_trv (hK : Nat.card K = 4) {e a : Fin 2 ⊕ Fin 2 → K}
 theorem qOf_act (hK : Nat.card K = 4) (γ : ↥(StatedSp 2 K)) (e x : Fin 2 ⊕ Fin 2 → K) :
     qOf (mat 2 K γ *ᵥ e + bm hK γ) (mat 2 K γ *ᵥ x) = qOf e x := by
   rw [← qOf_comp hK γ e]
-  simp only [QuadraticMap.comp_apply, LinearEquiv.coe_coe, linEquiv_apply]
+  simp only [QuadraticMap.comp_apply, LinearEquiv.coe_toLinearMap, linEquiv_apply]
   rw [KGNat.mat_inv_mulVec]
 
 @[expose] noncomputable def qOfIso (hK : Nat.card K = 4) (γ : ↥(StatedSp 2 K))

@@ -2,16 +2,13 @@ module
 
 public import CFSG.Monster.Code.Cocycle
 import Mathlib.Tactic.LinearCombination
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
 namespace CFSG.Monster.Code
 
 open scoped Finset
-
-private theorem zmod2_cases : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
-
-private theorem two_eq_zero' : (2 : ZMod 2) = 0 := rfl
 
 structure IsMoufangLoop (M : Type*) [Mul M] [One M] : Prop where
   one_mul : ∀ x : M, 1 * x = x
@@ -24,11 +21,11 @@ theorem add_self_C (d : C) : d + d = 0 := by
   apply Subtype.ext
   funext i
   simp only [Submodule.coe_add, Pi.add_apply, Submodule.coe_zero, Pi.zero_apply]
-  rcases zmod2_cases ((d : Fin 24 → ZMod 2) i) with h | h <;> rw [h] <;> rfl
+  rcases CFSG.zmod2_cases ((d : Fin 24 → ZMod 2) i) with h | h <;> rw [h] <;> rfl
 
 theorem θ_swap (d e : C) : θ e d = θ d e + K d e := by
   have := θ_add_θ_swap d e
-  linear_combination this - (θ d e) * two_eq_zero'
+  linear_combination this - (θ d e) * zmod_two_two
 
 namespace Parker
 
@@ -85,14 +82,14 @@ theorem negOne_central (x y : Parker) :
 theorem mul_inv (x : Parker) :
     x * ⟨x.code, x.sign + P x.code⟩ = 1 ∧ ⟨x.code, x.sign + P x.code⟩ * x = 1 := by
   constructor <;> ext <;> simp only [mul_code, mul_sign, one_code, one_sign, add_self_C, θ_self]
-  · linear_combination (x.sign + P x.code) * two_eq_zero'
-  · linear_combination (x.sign + P x.code) * two_eq_zero'
+  · linear_combination (x.sign + P x.code) * zmod_two_two
+  · linear_combination (x.sign + P x.code) * zmod_two_two
 
 theorem mul_self (x : Parker) : x * x = ⟨0, P x.code⟩ := by
   ext
   · simp [add_self_C]
   · simp only [mul_sign, θ_self]
-    linear_combination x.sign * two_eq_zero'
+    linear_combination x.sign * zmod_two_two
 
 theorem mul_comm' (x y : Parker) : y * x = x * y * ⟨0, K x.code y.code⟩ := by
   ext
@@ -105,7 +102,7 @@ theorem mul_assoc' (x y z : Parker) :
   ext
   · simp only [mul_code, add_zero]; exact (add_assoc _ _ _).symm
   · simp only [mul_sign, mul_code, θ_zero_right, add_zero, θ_add_left, θ_add_right]
-    linear_combination -(A x.code y.code z.code) * two_eq_zero'
+    linear_combination -(A x.code y.code z.code) * zmod_two_two
 
 end Parker
 

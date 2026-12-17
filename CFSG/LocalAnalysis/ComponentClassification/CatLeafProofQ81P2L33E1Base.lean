@@ -66,40 +66,15 @@ section SL2
 
 variable {L : Type*} [Field L]
 
-theorem uSL_mul (a b : L) : uSL a * uSL b = uSL (a + b) := by
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_mul]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [uSL, Matrix.mul_apply, Fin.sum_univ_two, add_comm]
-
 theorem vSL_mul (a b : L) : vSL a * vSL b = vSL (a + b) := by
   apply Subtype.ext
   rw [Matrix.SpecialLinearGroup.coe_mul]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [vSL, Matrix.mul_apply, Fin.sum_univ_two, add_comm]
 
-theorem uSL_zero : uSL (0 : L) = 1 := by
-  apply Subtype.ext
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [uSL]
-
-theorem vSL_zero : vSL (0 : L) = 1 := by
-  apply Subtype.ext
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [vSL]
-
-theorem uSL_pow (s : L) (n : ℕ) : uSL s ^ n = uSL ((n : L) * s) := by
-  induction n with
-  | zero => rw [pow_zero, Nat.cast_zero, zero_mul, uSL_zero]
-  | succ n ih =>
-    rw [pow_succ, ih, uSL_mul]
-    congr 1
-    push_cast
-    ring
-
 theorem vSL_pow (s : L) (n : ℕ) : vSL s ^ n = vSL ((n : L) * s) := by
   induction n with
-  | zero => rw [pow_zero, Nat.cast_zero, zero_mul, vSL_zero]
+  | zero => rw [pow_zero, Nat.cast_zero, zero_mul, LieType.Chevalley.vSL_zero_eq_one]
   | succ n ih =>
     rw [pow_succ, ih, vSL_mul]
     congr 1
@@ -107,16 +82,13 @@ theorem vSL_pow (s : L) (n : ℕ) : vSL s ^ n = vSL ((n : L) * s) := by
     ring
 
 theorem uSL_one_pow_ringChar : uSL (1 : L) ^ ringChar L = 1 := by
-  rw [uSL_pow, ringChar.Nat.cast_ringChar, zero_mul, uSL_zero]
+  rw [LocalAnalysis.GLTheoremA.T263.DX.uSL_pow_nat, ringChar.Nat.cast_ringChar, zero_mul, LieType.Chevalley.uSL_zero_eq_one]
 
 theorem vSL_one_pow_ringChar : vSL (1 : L) ^ ringChar L = 1 := by
-  rw [vSL_pow, ringChar.Nat.cast_ringChar, zero_mul, vSL_zero]
-
-theorem vSL_inv (s : L) : (vSL s)⁻¹ = vSL (-s) := by
-  rw [inv_eq_iff_mul_eq_one, vSL_mul, add_neg_cancel, vSL_zero]
+  rw [vSL_pow, ringChar.Nat.cast_ringChar, zero_mul, LieType.Chevalley.vSL_zero_eq_one]
 
 theorem uvu_sq : (uSL (1 : L) * (vSL 1)⁻¹ * uSL 1) ^ 2 = -1 := by
-  rw [pow_two, vSL_inv]
+  rw [pow_two, LieType.Chevalley.vSL_inv]
   apply Subtype.ext
   simp only [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_neg]
   ext i j

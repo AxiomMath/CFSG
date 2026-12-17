@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.InnerCoverBase
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.InnerCoverAltBlock
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Type
 
 public section
 
@@ -15,37 +17,27 @@ open CFSG.LocalAnalysis.ComponentInitial Equiv Equiv.Perm
 
 @[expose] def permY2 : Perm (Fin 8) := permY1 * (permSigma * permY1 * permSigma⁻¹)
 
-theorem cycleType_eq_replicate_of_sq_eq_one {α : Type*} [Fintype α] [DecidableEq α] {σ : Perm α}
-    (hσ : σ ^ 2 = 1) : σ.cycleType = Multiset.replicate (σ.support.card / 2) 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h := cycleType_of_pow_prime_eq_one (p := 2) hσ
-  have hsum := σ.sum_cycleType
-  rw [h, Multiset.sum_replicate, smul_eq_mul] at hsum
-  rw [h]
-  congr 1
-  omega
-
 theorem involution_classes_perm : ∀ y : Perm (Fin 8), y * y = 1 → y ≠ 1 → Perm.sign y = 1 →
     ∃ g : Perm (Fin 8), (g * y * g⁻¹ = permY1 ∨ g * y * g⁻¹ = permY2) ∧ Perm.sign g = 1 := by
   intro y hy2 hy1 hsign
   have hy : y ^ 2 = 1 := by rw [pow_two]; exact hy2
   have hct := cycleType_eq_replicate_of_sq_eq_one hy
-  have hs8 : y.support.card ≤ 8 := by
-    have := Finset.card_le_univ y.support
+  have hs8 : y.supportFinset.card ≤ 8 := by
+    have := Finset.card_le_univ y.supportFinset
     simpa using this
-  have hs0 : y.support.card ≠ 0 := by
-    rw [Ne, Finset.card_eq_zero, Equiv.Perm.support_eq_empty_iff]
+  have hs0 : y.supportFinset.card ≠ 0 := by
+    rw [Ne, Finset.card_eq_zero, Equiv.Perm.supportFinset_eq_empty_iff]
     exact hy1
-  have h2 : 2 ∣ y.support.card := Equiv.Perm.two_dvd_card_support hy
-  have hsgn : sign y = (-1) ^ (3 * (y.support.card / 2)) := by
+  have h2 : 2 ∣ y.supportFinset.card := Equiv.Perm.two_dvd_card_supportFinset hy
+  have hsgn : sign y = (-1) ^ (3 * (y.supportFinset.card / 2)) := by
     rw [sign_of_cycleType, hct, Multiset.sum_replicate, Multiset.card_replicate, smul_eq_mul]
     congr 1
     ring
-  have hn : y.support.card = 4 ∨ y.support.card = 8 := by
+  have hn : y.supportFinset.card = 4 ∨ y.supportFinset.card = 8 := by
     obtain ⟨m, hm⟩ := h2
     have hm1 : 1 ≤ m := by omega
     have hm4 : m ≤ 4 := by omega
-    have hmm : y.support.card / 2 = m := by omega
+    have hmm : y.supportFinset.card / 2 = m := by omega
     rw [hmm] at hsgn
     interval_cases m
     · exfalso
@@ -62,8 +54,8 @@ theorem involution_classes_perm : ∀ y : Perm (Fin 8), y * y = 1 → y ≠ 1 �
       omega
   have hY1 : permY1 ^ 2 = 1 := by decide
   have hY2 : permY2 ^ 2 = 1 := by decide
-  have hc1 : permY1.support.card = 4 := by decide
-  have hc2 : permY2.support.card = 8 := by decide
+  have hc1 : permY1.supportFinset.card = 4 := by decide
+  have hc2 : permY2.supportFinset.card = 8 := by decide
   have hconj : ∃ c : Perm (Fin 8), c * y * c⁻¹ = permY1 ∨ c * y * c⁻¹ = permY2 := by
     rcases hn with hn | hn
     · have hc : IsConj y permY1 := by
@@ -272,7 +264,7 @@ theorem sylowCentralizerCentral_of_alt_eight {X : Type} [Group X] [Finite X]
   have := hperf
   by_contra hxn
   let η : L →* Alt8 := (e.trans e₈).toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center L))
-  have hker : η.ker = Subgroup.center L := RankOneRecog.ker_comp_centerQuotient (e.trans e₈)
+  have hker : η.ker = Subgroup.center L := ker_comp_mk'_center (e.trans e₈)
   have hsurj : Function.Surjective η :=
     (e.trans e₈).surjective.comp (QuotientGroup.mk'_surjective _)
   have hK : η.ker ≤ Subgroup.center L := hker.le

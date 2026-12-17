@@ -100,7 +100,7 @@ theorem notSp6Components_psp_suzuki {m : ℕ} (hm : 1 ≤ m)
   have : IsSimpleGroup (fixedSubgroup (spInner 2 K s * exceptionalAut K ^ (2 * m + 1))) :=
     Φ.isSimpleGroup
   exact notSp6Components_of_isSimpleGroup (Or.inr rfl) hadm
-    (LieType.CurtisTits.lieModel_of_mulEquiv Φ.symm hLie) fun h => absurd h.1 (by decide)
+    (LieModel.of_mulEquiv Φ.symm hLie) fun h => absurd h.1 (by decide)
 
 theorem psp_outer_fixed {J : Type} [Group J] {n e : ℕ}
     (hadm : StatedLieAdmissible .PSp n 2 e) (hm : LieModel J .PSp n 2 e) (α : MulAut J)
@@ -118,7 +118,7 @@ theorem psp_outer_fixed {J : Type} [Group J] {n e : ℕ}
   have hβ2 : MulAut.congr eJ α * MulAut.congr eJ α = 1 := by
     rw [← sq, ← hβ, pow_orderOf_eq_one]
   have hβo : MulAut.congr eJ α ∉ inner (StatedProj (StatedSp n K)) := by
-    rw [FixedFourGroup.congr_mem_inner_iff]
+    rw [HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hαo
   refine spFixedOrNotSp6_of_mulEquiv (fixedSubgroupCongrEquiv eJ α) ?_
   have hE : MulAut.congr eJ α ∈ spSemilinearAutGroup n K →

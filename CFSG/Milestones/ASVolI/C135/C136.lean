@@ -2,6 +2,8 @@ module
 
 public import CFSG.Milestones.ASVolI.C135.Eta
 public import CFSG.Milestones.ASVolI.C135.N1
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Quandle
 
 public section
 
@@ -25,18 +27,6 @@ theorem burnsideC135_exists_modO2 {L : Subgroup G} {F : Type} [Field F]
     simp only [MonoidHom.mem_ker, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom,
       MulEquiv.map_eq_one_iff, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
 
-theorem burnsideC135_sl3_card_lt {q q' : ℕ} (hq : 2 ≤ q) (hlt : q < q') :
-    q ^ 3 * ((q ^ 2 - 1) * (q ^ 3 - 1)) < q' ^ 3 * ((q' ^ 2 - 1) * (q' ^ 3 - 1)) := by
-  have h1 : q ^ 3 < q' ^ 3 := Nat.pow_lt_pow_left hlt (by norm_num)
-  have h2 : q ^ 2 < q' ^ 2 := Nat.pow_lt_pow_left hlt (by norm_num)
-  have h3 : 2 ^ 2 ≤ q ^ 2 := Nat.pow_le_pow_left hq 2
-  have h4 : 2 ^ 3 ≤ q ^ 3 := Nat.pow_le_pow_left hq 3
-  have h5 : q ^ 2 - 1 < q' ^ 2 - 1 := by omega
-  have h6 : q ^ 3 - 1 < q' ^ 3 - 1 := by omega
-  have h7 : (q ^ 2 - 1) * (q ^ 3 - 1) < (q' ^ 2 - 1) * (q' ^ 3 - 1) :=
-    mul_lt_mul'' h5 h6 (Nat.zero_le _) (Nat.zero_le _)
-  exact mul_lt_mul'' h1 h7 (Nat.zero_le _) (Nat.zero_le _)
-
 theorem burnsideC135_n_eq {L : Subgroup G} {F F' : Type} [Field F] [Fintype F] [Field F']
     [Fintype F'] {n n' : ℕ} (hF : Fintype.card F = 2 ^ n) (hF' : Fintype.card F' = 2 ^ n')
     (e : ↥L ⧸ CFSG.pCore 2 ↥L ≃* Matrix.SpecialLinearGroup (Fin 3) F)
@@ -53,20 +43,11 @@ theorem burnsideC135_n_eq {L : Subgroup G} {F F' : Type} [Field F] [Fintype F] [
   have h2F' : 2 ≤ Nat.card F' := Finite.one_lt_card
   have hcard : Nat.card F = Nat.card F' := by
     rcases lt_trichotomy (Nat.card F) (Nat.card F') with h | h | h
-    · exact absurd h2 (burnsideC135_sl3_card_lt h2F h).ne
+    · exact absurd h2 (S_lt h2F h).ne
     · exact h
-    · exact absurd h2 (burnsideC135_sl3_card_lt h2F' h).ne'
+    · exact absurd h2 (S_lt h2F' h).ne'
   rw [hq, hq'] at hcard
   exact Nat.pow_right_injective le_rfl hcard
-
-theorem burnsideC135_one_le_n {F : Type} [Field F] [Fintype F] {n : ℕ}
-    (hF : Fintype.card F = 2 ^ n) : 1 ≤ n := by
-  rcases Nat.eq_zero_or_pos n with h | h
-  · subst h
-    have : 1 < Fintype.card F := Fintype.one_lt_card
-    rw [hF] at this
-    norm_num at this
-  · exact h
 
 end Bridge
 
@@ -122,7 +103,7 @@ theorem burnsideC135_C_1_36_ofW (h134 : burnsideC135_C134W) : C_1_36 := by
     · exact CFSG.Quasithin.H13.Ch4.lemmaC136_holds G X R L S n F' α' hMSp hL hG hXL hn hF' hα'
         hS hCL hN
     · have hn1 : n = 1 := by
-        have := burnsideC135_one_le_n hF
+        have := one_le_of_card_eq_two_pow hF
         omega
       subst hn1
       exact burnsideC135_lemmaC136_one (by rw [hF']; rfl) hMSp hL hXL hα' hS hCL hN

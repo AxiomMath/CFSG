@@ -5,6 +5,7 @@ import CFSG.Certificates.Kernel.L5.Sh0TSound
 import CFSG.Certificates.Kernel.L5.Sh0ImgSound
 import Certificates.Kernel.L5.Sh0Checks
 import Certificates.Kernel.L5.Sh0ICls
+import CFSG.Init.Data.List.Basic
 
 public section
 
@@ -14,7 +15,7 @@ namespace CertificateChecks.Batch5067
 
 open CFSG.GH74.GLS.C3.Layer2.L5 CFSG.Certificates.Kernel.L5S
 
-private theorem genChk_true_0 : genChk = true := by
+public theorem genChk_true_0 : genChk = true := by
   rw [genChk_eq sh0Chk_true sh0C_codes]
   decide +kernel
 
@@ -50,18 +51,18 @@ private theorem classifyK_eq_I (c : Nat) : classifyK c = c5067clsI c := by
     rw [← tF_eq_tP]
     exact fun y hy => of_decide_eq_true (List.all_eq_true.1 invLK_lt y hy)
   rw [classifyK, c5067clsI, relsK, wdK_eq_wL, tF_eq_tP, iT_eq_iP]
-  exact sh0I_all_congr fun x0 hx => by
+  exact CFSG.all_eq_of fun x0 hx => by
     rw [classifyRowT_eq_I hb c5067wL_len iP gsK relK RIdxC (invLT tP) 32 xsK ssK (hl x0 hx) hl
       RIdxC_lt]
 
-private theorem classifyChk_true_1 : classifyChk = true :=
+public theorem classifyChk_true_1 : classifyChk = true :=
   classifyChk_of sh0Chk_true sh0C_codes relK_mem invLK_lt fun c hc => by
     rw [classifyK_eq_I]
     interval_cases c
     exacts [c5067clsI0, c5067clsI1, c5067clsI2, c5067clsI3, c5067clsI4, c5067clsI5, c5067clsI6,
       c5067clsI7, c5067clsI8, c5067clsI9, c5067clsI10, c5067clsI11]
 
-private theorem gamGenChk_true_2 : gamGenChk = true :=
+public theorem gamGenChk_true_2 : gamGenChk = true :=
   gamGenChk_of sh0Chk_true sh0C_codes gamGenK_true
 
 end CertificateChecks.Batch5067

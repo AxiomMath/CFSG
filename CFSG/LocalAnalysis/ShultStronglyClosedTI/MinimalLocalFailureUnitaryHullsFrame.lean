@@ -16,12 +16,6 @@ open scoped LinearAlgebra.Projectivization
 
 variable {G : Type} [Group G]
 
-theorem mem_rightConjugate_iff_conj (A : Subgroup G) (g x : G) :
-    x ∈ rightConjugate A g ↔ g * x * g⁻¹ ∈ A := by
-  change x ∈ A.map (MulAut.conj g⁻¹).toMonoidHom ↔ _
-  rw [Subgroup.mem_map_equiv]
-  simp only [MulAut.conj_symm_apply, inv_inv]
-
 structure UnitaryHullFrame (H : Subgroup G) (t : G) (L : Subgroup G) (q : ℕ) : Type 1 where
   k : Type
   [instField : Field k]
@@ -91,7 +85,7 @@ theorem mem_rightConjugate_iff (htL : t ∈ L) (ht2 : t * t = 1) (x : F.J.specia
       unitaryCoordinatePoint 2 := by
     rw [F.flipElt_inv htL ht2]
     exact F.flipElt_smul htL
-  rw [mem_rightConjugate_iff_conj,
+  rw [ProperTwoGeneratedCore.Assembly.mem_rightConjugate_iff_conj_mem,
     show t * (F.θ x : G) * t⁻¹ = (F.θ (τ * x * τ⁻¹) : G) by
       rw [map_mul, map_mul, map_inv, Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv,
         F.θ_flipElt htL],

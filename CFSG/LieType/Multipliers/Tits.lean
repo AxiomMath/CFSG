@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Multipliers.TitsCheck
 public import CFSG.Sporadic.Schreier.TitsOuter
+import Certificates.Kernel.Misc.Coset.C10009
 
 public noncomputable section
 
@@ -25,7 +26,7 @@ private theorem mk_inv_titsCommWord (i : Fin 3) :
 
 theorem card_presentedGroup_le :
     Finite (PresentedGroup titsRelSet) ∧ Nat.card (PresentedGroup titsRelSet) ≤ 17971200 :=
-  tits_check_rels
+  CertificateChecks.KernelMiscCoset.C10009.card_rels
 
 theorem card_presentedCover_le :
     Finite (PresentedCover titsRelSet titsW) ∧
@@ -33,7 +34,7 @@ theorem card_presentedCover_le :
   change Finite (PresentedGroup (coverRelators titsRelSet titsW)) ∧
     Nat.card (PresentedGroup (coverRelators titsRelSet titsW)) ≤ 17971200
   rw [show titsW = fun i => FreeGroup.mk (titsCommWord i) from rfl, coverRelators_wordSet]
-  exact tits_check_cover
+  exact CertificateChecks.KernelMiscCoset.C10009.card_cover
 
 @[expose] def abcPerm (i : ℕ) : Equiv.Perm (Fin 1755) :=
   wordIn 2 titsDGen (abcWords.getD i [])
@@ -41,16 +42,9 @@ theorem card_presentedCover_le :
 theorem abcPerm_mem (i : ℕ) : abcPerm i ∈ titsD :=
   wordIn_mem (fun _ hj => titsDGen_mem_titsD hj) _
 
-private theorem wordIn_congr {G : Type*} [Group G] {k : ℕ} {gs gs' : ℕ → G}
-    (h : ∀ i < k, gs i = gs' i) (w : List ℤ) : wordIn k gs w = wordIn k gs' w := by
-  unfold wordIn
-  congr 1
-  funext i
-  exact h i i.2
-
 private theorem abcPerm_eq (i : ℕ) :
     abcPerm i = wordIn 2 (fun j => permOfArr 1755 titsDerivedArrs[j]!) (abcWords.getD i []) :=
-  wordIn_congr (fun _ hj => (titsDerived_perm hj).symm) _
+  Sporadic.Schreier.Tits.wordIn_congr (fun _ hj => (titsDerived_perm hj).symm) _
 
 theorem lift_titsOneWords
     {w : List (Fin 3 × Bool)} (hw : w ∈ titsOneWords) :
@@ -58,13 +52,13 @@ theorem lift_titsOneWords
   rw [show (fun i : Fin 3 => abcPerm i) = fun i : Fin 3 => wordIn 2
     (fun j => permOfArr 1755 titsDerivedArrs[j]!) (abcWords.getD i.val []) from
       funext fun i => abcPerm_eq i]
-  exact tits_check_perms.1 w hw
+  exact CertificateChecks.KernelMiscCoset.C10009.perms.1 w hw
 
 private theorem titsDGen_eq_wordIn
     {j : ℕ} (hj : j < 2) :
     titsDGen j = wordIn 3 abcPerm (titsDWords.getD j []) := by
-  rw [← titsDerived_perm hj, tits_check_perms.2 j hj]
-  exact wordIn_congr (fun i _ => (abcPerm_eq i).symm) _
+  rw [← titsDerived_perm hj, CertificateChecks.KernelMiscCoset.C10009.perms.2 j hj]
+  exact Sporadic.Schreier.Tits.wordIn_congr (fun i _ => (abcPerm_eq i).symm) _
 
 theorem closure_abcPerm
     : closure (Set.range fun i : Fin 3 => abcPerm i) = titsD := by
@@ -146,15 +140,11 @@ theorem multiplier_of_mulEquiv_titsD
   have : Unique (griessHopfMultiplier X) := ⟨⟨1⟩, fun _ => Subsingleton.elim _ _⟩
   exact ⟨MulEquiv.ofUnique⟩
 
-private theorem reeTitsModel_of_lieModel {T : Type} [Group T]
-    (h : CFSG.Blueprint.LieModel T .Tits 0 2 1) : CFSG.Blueprint.ReeTitsModel T .Tits 2 1 :=
-  (CFSG.Blueprint.LieModel.reeTitsModel h (by decide)).2
-
 theorem multiplier_Tits
     (X : Type) [Group X]
     (h : CFSG.Blueprint.LieModel X .Tits 0 2 1) :
     commutator X = ⊤ ∧ Nonempty (griessHopfMultiplier X ≃* Unit) := by
-  obtain ⟨e⟩ := titsModelEquiv X 2 1 (reeTitsModel_of_lieModel h)
+  obtain ⟨e⟩ := titsModelEquiv X 2 1 (Literature.ParrottTits.reeTitsModel_of_lieModel h)
   exact multiplier_of_mulEquiv_titsD e
 
 end CFSG.LieType.Multipliers.Tits

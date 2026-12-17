@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GF2n.Smith81.Sec1Fusion
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -28,10 +29,6 @@ theorem exists_dotProduct_one {r : Fin n → K} (hr : r ≠ 0) : ∃ x : Fin n �
     exact hr (funext h)
   exact ⟨(r i)⁻¹ • Pi.single i 1, by simp [dotProduct_smul, hi]⟩
 
-theorem vecMulVec_mulVec_smul (p r x : Fin n → K) : vecMulVec p r *ᵥ x = (r ⬝ᵥ x) • p := by
-  ext i
-  simp [mulVec, dotProduct, vecMulVec, Finset.mul_sum, mul_comm, mul_left_comm]
-
 end RankOneTransvection
 
 end LinearAlgebra
@@ -42,22 +39,6 @@ open Subgroup
 open scoped Pointwise
 
 variable {G : Type} [Group G]
-
-theorem eq_one_of_odd_mem_isPGroup_two {Q : Subgroup G} (hQ : IsPGroup 2 Q) {g : G} (hg : g ∈ Q)
-    (ho : Odd (orderOf g)) : g = 1 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.mp hQ) ⟨g, hg⟩
-  rw [Subgroup.orderOf_mk] at hk
-  have hk0 : k = 0 := by
-    rcases Nat.eq_zero_or_pos k with h | h
-    · exact h
-    · exfalso
-      have : Even (orderOf g) := by
-        rw [hk]
-        exact (Nat.even_pow.mpr ⟨even_two, h.ne'⟩)
-      exact (Nat.not_even_iff_odd.mpr ho) this
-  rw [hk0, pow_zero] at hk
-  exact orderOf_eq_one_iff.mp hk
 
 theorem not_mem_of_inv_odd_normalizer {Q : Subgroup G} (hQ : IsPGroup 2 Q) {v e : G}
     (hvN : v ∈ Subgroup.normalizer (Q : Set G)) (hv : Odd (orderOf v)) (hv1 : orderOf v ≠ 1)
@@ -78,7 +59,7 @@ theorem not_mem_of_inv_odd_normalizer {Q : Subgroup G} (hQ : IsPGroup 2 Q) {v e 
       exact orderOf_pow_dvd 2
     rw [orderOf_inv] at hd
     exact Odd.of_dvd_nat hv hd
-  have h1 : v⁻¹ * v⁻¹ = 1 := eq_one_of_odd_mem_isPGroup_two hQ hw hodd
+  have h1 : v⁻¹ * v⁻¹ = 1 := Quasithin.F53Push.eq_one_of_odd_of_mem hQ hw hodd
   have hv2 : v ^ 2 = 1 := by
     have : (v⁻¹) ^ 2 = 1 := by rw [pow_two]; exact h1
     rwa [inv_pow, inv_eq_one] at this
@@ -111,19 +92,6 @@ theorem exists_sit_of_isConj {G : Type} [Group G] {M Q Z : Subgroup G}
     apply hxQ
     rw [h1]
     exact Subgroup.one_mem Q
-
-theorem charP_two_of_natCard_pow_two {K : Type} [Field K] [Finite K] {k : ℕ}
-    (hk : Nat.card K = 2 ^ k) : CharP K 2 := by
-  let : Fintype K := Fintype.ofFinite K
-  obtain ⟨m, hp, hm⟩ := FiniteField.card K (ringChar K)
-  rw [← Nat.card_eq_fintype_card, hk] at hm
-  have h1 : ringChar K ∣ 2 ^ k := by
-    rw [hm]
-    exact dvd_pow_self _ (PNat.ne_zero m)
-  have h2 : ringChar K ∣ 2 := hp.dvd_of_dvd_pow h1
-  have h3 : ringChar K = 2 := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h2
-  rw [← h3]
-  exact ringChar.charP K
 
 end Assembly
 

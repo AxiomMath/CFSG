@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPoi
 public import CFSG.LocalAnalysis.ComponentClassification.EvenOrthSelector
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotInnerAction
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotRouteBBasic
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -38,8 +40,8 @@ theorem lemmaA_data_of_simple {C : Type*} [Group C] (e : L ≃* C) {DC : Subgrou
   have hZ : center DC = ⊥ := center_eq_bot_of_isSimpleGroup_of_isPerfect
   have hQ : IsSimpleGroup (DC ⧸ center DC) :=
     ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).isSimpleGroup
-  refine ⟨F4Pilot.isQuasisimple_open_of_mulEquiv eD ⟨Group.IsPerfect.commutator_eq_top, hQ⟩,
-    F4Pilot.center_eq_bot_congr eD hZ,
+  refine ⟨RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv eD ⟨Group.IsPerfect.commutator_eq_top, hQ⟩,
+    center_eq_bot_congr eD hZ,
     (CFSG.LocalAnalysis.ComponentInitial.outer_isomorphism eD).2.1 hOut⟩
 
 theorem su6Levi_subgroupOf_facts (hf : 1 ≤ f) (hk : Nat.card k = 2 ^ f)
@@ -64,11 +66,11 @@ theorem omegaMinusLevi_subgroupOf_facts (hf : 1 ≤ f) (hK : Nat.card K = (2 ^ f
   have := isPerfect_omegaMinusLevi hf hK hσ
   have hLie : LieModel ((omegaMinusLevi σ).subgroupOf (graphFixedRootGroup TwistTag.E6 K σ))
       .POmegaMinus 4 2 f :=
-    CFSG.LieType.CurtisTits.lieModel_of_mulEquiv eD (lieModel_omegaMinusLevi hf hK hσ)
+    LieModel.of_mulEquiv eD (lieModel_omegaMinusLevi hf hK hσ)
   exact ⟨eD.symm.isSimpleGroup, Group.IsPerfect.ofSurjective (f := eD.toMonoidHom) eD.surjective,
     (CatalogueBOrthogonalPointSchreier.orthogonal_geometry_classical_model_Schreier
       .POmegaMinus (Or.inr (Or.inr rfl))
-      (CFSG.ComponentClassification.EvenOrthSelector.statedModel_of_lieModel (by decide)
+      (HarrisLit.T1.F3FG.lieModel_classical (by decide)
         hLie)).2.2⟩
 
 end LemmaAData
@@ -97,7 +99,7 @@ theorem not_normal_neighbour_2E6_X_of_fusion (hset : StandardSetting G L) [CharP
   have hf : 1 ≤ f := by omega
   have := finite_of_card hK
   have : Finite (ModGL TwistTag.E6.tag K) := finite_modGL
-  have htC := EPilot.mem_centralizer_of_inf_centralizer_eq_zpowers hKt
+  have htC := mem_centralizer_of_inf_eq_zpowers hKt
   obtain ⟨hOut, -⟩ := outer_solvable_and_center_eq_bot_twistedE6 hK σ e
   obtain ⟨κ, h, hh⟩ := hfus
   have hinner := exists_inner_repXC_twistedE6 hset hf2 hk hK hσ e ht hKt hh
@@ -195,7 +197,7 @@ theorem not_normal_neighbour_2E6_Y_of_fusion (hset : StandardSetting G L) [CharP
   have hf : 1 ≤ f := by omega
   have := finite_of_card hK
   have : Finite (ModGL TwistTag.E6.tag K) := finite_modGL
-  have htC := EPilot.mem_centralizer_of_inf_centralizer_eq_zpowers hKt
+  have htC := mem_centralizer_of_inf_eq_zpowers hKt
   obtain ⟨hOut, -⟩ := outer_solvable_and_center_eq_bot_twistedE6 hK σ e
   obtain ⟨hXc, hWodd⟩ := card_map_symm_w1C hf hk hσ e (L := L)
   have hXodd : Odd (Nat.card X) := by rw [hX, hXc]; exact hWodd

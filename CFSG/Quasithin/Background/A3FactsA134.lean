@@ -75,19 +75,6 @@ theorem exceptionalOddRankTwo_of_triality_two
       · exact oddRankTwo_trialityD4 h2 hm,
     fun _ _ _ _ _ _ hm => oddRankTwo_twistedF4 hm⟩
 
-theorem statedPSL_two_seven_of_three_two {X : Type} [Group X]
-    (h : StatedClassicalModel X .PSL 3 2 1) : StatedClassicalModel X .PSL 2 7 1 :=
-  CFSG.Open.StatedAPI.statedClassicalModel_psl_two_seven_of_psl_three_two h
-
-theorem statedPSL_two_five_of_alt_five {X : Type} [Group X]
-    (e : X ≃* alternatingGroup (Fin 5)) : StatedClassicalModel X .PSL 2 5 1 := by
-  have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
-  have hK : Nat.card (ZMod 5) = 5 := by simp
-  obtain ⟨e5⟩ := CFSG.ClassicalModels.nonempty_statedLinearModel_equiv_alternating_five (ZMod 5)
-    (Or.inr hK)
-  refine ⟨⟨by norm_num, by norm_num, by norm_num, by decide, by decide⟩, ZMod 5, inferInstance,
-    inferInstance, by simp, ⟨e.trans e5.symm⟩⟩
-
 theorem two_le_pRank_psl_psu_three {S : Type} [Group S] [Finite S] {p : ℕ} (hp2 : p ≠ 2)
     (h : StatedClassicalModel S .PSL 3 p 1 ∨ StatedClassicalModel S .PSU 3 p 1) :
     2 ≤ CFSG.Open.pRank p (⊤ : Subgroup S) := by
@@ -147,7 +134,7 @@ theorem a134Types_or_oddRankTwo
     · exact Or.inl (Or.inl ⟨f, hmodel⟩)
     · rcases (by omega : f = 1 ∨ f = 2 ∨ 3 ≤ f) with rfl | rfl | hf3
       · exact Or.inl (Or.inr (Or.inr (Or.inr ⟨7, 1, by norm_num, by norm_num, le_rfl,
-          by norm_num, statedPSL_two_seven_of_three_two hmodel⟩)))
+          by norm_num, StatedAPI.statedClassicalModel_psl_two_seven_of_psl_three_two hmodel⟩)))
       · obtain ⟨-, K, _, _, hK, ⟨eK⟩⟩ := hmodel
         exact Or.inr (OddRankTwo.of_mulEquiv eK
           ⟨3, Nat.prime_three, by norm_num, psl_three_four_two_le_pRank hK⟩)

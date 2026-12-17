@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.YS04D3Sub
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public noncomputable section
 
@@ -33,9 +35,9 @@ theorem d3_false_of_involution {K : Type} [Field K] [Finite K] {n : ℕ} (hK : N
     (hzE : ∀ e ∈ E, e * z = z * e)
     (hbound : ∀ b ∈ E, b ∉ D4Img K → ∀ A : Subgroup (D4Model K), IsElemAbelian 3 A →
       (∀ a ∈ A, b a = a) → (∀ a ∈ A, z a = a) → Nat.card A ≤ 3 ^ (2 * n)) : False := by
-  have hf : 1 ≤ n := one_le_of_card_field hK
+  have hf : 1 ≤ n := one_le_of_card_eq_pow hK
   obtain ⟨-, -, hcen⟩ := d4Facts2 Nat.prime_three (by norm_num) hf hK
-  have hinj := CFSG.HardMathSupport.Timmesfeld.ComponentBalance.conj_injective_of_center_eq_bot hcen
+  have hinj := conj_injective_of_center_bot hcen
   obtain ⟨b, hbE, hbQ⟩ := Set.not_subset.mp hEQ
   have hcommE : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x := fun x hx y hy =>
     congrArg Subtype.val (hE.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
@@ -50,9 +52,9 @@ theorem d3_false_of_involution {K : Type} [Field K] [Finite K] {n : ℕ} (hK : N
       rw [map_pow, map_one]
       exact hE.2 _ ha
   have hAfix : ∀ a ∈ A, b a = a := fun a ha =>
-    fixed_of_commute_conj hcen (hcommE _ hbE _ ha)
+    apply_eq_of_commute_conj hcen (hcommE _ hbE _ ha)
   have hAz : ∀ a ∈ A, z a = a := fun a ha =>
-    fixed_of_commute_conj hcen (hzE _ ha).symm
+    apply_eq_of_commute_conj hcen (hzE _ ha).symm
   have hAcard : Nat.card A = Nat.card (E ⊓ Inn (D4Model K) : Subgroup (MulAut (D4Model K))) := by
     have hmap : A.map (MulAut.conj : D4Model K →* MulAut (D4Model K)) = E ⊓ Inn (D4Model K) := by
       rw [hA, Subgroup.map_comap_eq, inf_comm]

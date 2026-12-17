@@ -7,6 +7,8 @@ import CFSG.RankThree.PartOne.S12.Sec125Moved
 import CFSG.RankThree.PartOne.S12.Sec13Zero
 import CFSG.RankThree.PartOne.S10.EmbeddingFixedResidual
 import CFSG.RankThree.PartOne.S9.OddCore.TorsionCommon
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.RankThree.PartOne.S12.Hyp
 
 public section
 
@@ -19,28 +21,6 @@ open scoped commutatorElement
 variable {G : Type} [Group G]
 
 namespace Sec12Fus
-
-theorem mem_sup_of_commute' {S T : Subgroup G} (hc : ∀ s ∈ S, ∀ t ∈ T, s * t = t * s) {x : G}
-    (hx : x ∈ S ⊔ T) : ∃ s ∈ S, ∃ t ∈ T, s * t = x := by
-  rw [Subgroup.sup_eq_closure] at hx
-  refine Subgroup.closure_induction (p := fun x _ => ∃ s ∈ S, ∃ t ∈ T, s * t = x) ?_ ?_ ?_ ?_ hx
-  · rintro x (hx | hx)
-    · exact ⟨x, hx, 1, T.one_mem, mul_one x⟩
-    · exact ⟨1, S.one_mem, x, hx, one_mul x⟩
-  · exact ⟨1, S.one_mem, 1, T.one_mem, one_mul 1⟩
-  · rintro x y - - ⟨s, hs, t, ht, rfl⟩ ⟨s', hs', t', ht', rfl⟩
-    refine ⟨s * s', S.mul_mem hs hs', t * t', T.mul_mem ht ht', ?_⟩
-    calc s * s' * (t * t') = s * (s' * t) * t' := by group
-      _ = s * (t * s') * t' := by rw [hc s' hs' t ht]
-      _ = s * t * (s' * t') := by group
-  · rintro x - ⟨s, hs, t, ht, rfl⟩
-    refine ⟨s⁻¹, S.inv_mem hs, t⁻¹, T.inv_mem ht, ?_⟩
-    have h1 : s⁻¹ * t⁻¹ = t⁻¹ * s⁻¹ := by
-      calc s⁻¹ * t⁻¹ = (t * s)⁻¹ := by group
-        _ = (s * t)⁻¹ := by rw [hc s hs t ht]
-        _ = t⁻¹ * s⁻¹ := by group
-    rw [h1]
-    group
 
 theorem eq_of_sectionTenRel_of_mem_thetaComponentsAt [Finite G] {p : ℕ} (hp : p.Prime) {b : G}
     {I J : Subgroup G} (hI : I ∈ thetaComponentsAt p b) (hJ : J ∈ thetaComponentsAt p b)
@@ -85,10 +65,10 @@ theorem node1213Max_of_inputs : Node1213Max := by
   have hAP : A ≤ P := h.A_le_E.trans (hC.X_sylow.2.trans hC.P_sylow.2)
   have hAI : A ≤ Subgroup.normalizer (I : Set G) := fun a ha => hC.P_norm (hAP ha)
   have hIb : I ≤ Subgroup.centralizer ({b} : Set G) := (mem_thetaComponentsAt_iff.1 hL.I_mem).1
-  have hKne : K ≠ ⊥ := Sec125.ne_bot_of_isQuasisimple hL.K_qs
+  have hKne : K ≠ ⊥ := Quasithin.S152V.ne_bot_of_quasisimple hL.K_qs
   have hKnorm : ∀ a ∈ A, a ∈ Subgroup.normalizer (K : Set G) := by
     intro a ha
-    have hac : a ∈ cNormalizer c := Sec12Fus.mem_cNormalizer_of_commute (hAcomm a ha c hcA)
+    have hac : a ∈ cNormalizer c := KFU.mem_cNormalizer_of_commute (hAcomm a ha c hcA)
     have haW : a ∈ torusNormalizer E := Subgroup.le_normalizer (h.A_le_E ha)
     have haL : a ∈ Subgroup.normalizer (L : Set G) := ctx.facts.twoB ⟨hac, haW⟩
     have hab : a * b * a⁻¹ = b := by
@@ -142,8 +122,8 @@ theorem node1213Max_of_inputs : Node1213Max := by
     have haBC : a ∈ Subgroup.zpowers b ⊔ Subgroup.zpowers c := by
       rw [← hL.C_A]
       exact ⟨haA, haK⟩
-    obtain ⟨s, hs, t, ht, hst⟩ := Sec12Fus.mem_sup_of_commute'
-      (S := Subgroup.zpowers b) (T := Subgroup.zpowers c)
+    obtain ⟨s, hs, t, ht, hst⟩ := exists_mul_of_mem_sup'
+      (H := Subgroup.zpowers b) (K := Subgroup.zpowers c)
       (fun s hs t ht => by
         obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hs
         obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 ht

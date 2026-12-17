@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Monster.GMS.Leech.Count
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 

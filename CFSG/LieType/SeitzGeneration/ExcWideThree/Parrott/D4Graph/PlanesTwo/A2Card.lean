@@ -18,10 +18,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.RankThree.PartOne.CTP
 
 variable {K : Type} [Field K] [Finite K]
 
-omit [Finite K] in
-theorem d4Graph_one_pow_three : d4Graph K 1 ^ 3 = 1 := by
-  rw [pow_succ, pow_two, ← d4Graph_add, ← d4Graph_add, d4Graph_three]
-
 theorem gammaP_uv_pow_three (hK : Nat.card K = 2) : gammaP K (uSL 1 * vSL 1) ^ 3 = 1 := by
   have hK2 : ringChar K = 2 := by
     have : Fintype K := Fintype.ofFinite K
@@ -31,8 +27,8 @@ theorem gammaP_uv_pow_three (hK : Nat.card K = 2) : gammaP K (uSL 1 * vSL 1) ^ 3
   have hc : Commute (MulAut.conj (sl2At K ⟨2, by decide⟩ (uSL 1 * vSL 1))) (d4Graph K 1) := by
     have := commute_conj_of_fixed (d4Graph_one_sl2Two (K := K) (uSL 1 * vSL 1))
     exact this.symm
-  rw [gammaP, hc.mul_pow, ← map_pow, ← map_pow, uSL_mul_vSL_pow_three, map_one, map_one,
-    one_mul, d4Graph_one_pow_three]
+  rw [gammaP, hc.mul_pow, ← map_pow, ← map_pow, HardMathSupport.Foote.Coordinator.TwistedFrame.E8Two.uSL_mul_vSL_pow_three, map_one, map_one,
+    one_mul, LocalAnalysis.GLTheoremA.KD264Lie.d4Graph_one_pow_three]
 
 theorem ordG2_two : CFSG.Open.ordG2 (2 ^ 1) = 12096 := by
   decide

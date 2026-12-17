@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveSylData
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -24,18 +26,11 @@ theorem sup_inf_eq_of_le_of_sup_eq {W Y X D : Subgroup G} (hWY : W ≤ Y) (hYX :
     have h1 : d = w⁻¹ * (w * d) := by group
     rw [h1]
     exact mul_mem (inv_mem (hWY hw)) hy
-  exact mul_mem (mem_sup_left hw) (mem_sup_right (mem_inf.2 ⟨hdY, hd⟩))
+  exact mul_mem (Subgroup.mem_sup_left hw) (Subgroup.mem_sup_right (mem_inf.2 ⟨hdY, hd⟩))
 
 theorem inv_eq_self_of_forall_mul_self {W : Subgroup G} (hW2 : ∀ w ∈ W, w * w = 1) {a : G}
     (ha : a ∈ W) : a⁻¹ = a :=
   inv_eq_of_mul_eq_one_right (hW2 a ha)
-
-theorem mul_comm_of_mem_of_exponent_two {W : Subgroup G} (hW2 : ∀ w ∈ W, w * w = 1) {a b : G}
-    (ha : a ∈ W) (hb : b ∈ W) : a * b = b * a :=
-  calc a * b = (a * b)⁻¹ := (inv_eq_self_of_forall_mul_self hW2 (mul_mem ha hb)).symm
-    _ = b⁻¹ * a⁻¹ := mul_inv_rev a b
-    _ = b * a := by
-      rw [inv_eq_self_of_forall_mul_self hW2 hb, inv_eq_self_of_forall_mul_self hW2 ha]
 
 @[expose] def wTraceHom {W : Subgroup G} (hW2 : ∀ w ∈ W, w * w = 1) {t : G}
     (htN : t ∈ normalizer (W : Set G)) : W →* W where
@@ -43,7 +38,7 @@ theorem mul_comm_of_mem_of_exponent_two {W : Subgroup G} (hW2 : ∀ w ∈ W, w *
   map_one' := Subtype.ext (by simp)
   map_mul' u v := Subtype.ext (by
     have hcomm : t * (v : G) * t⁻¹ * u = u * (t * v * t⁻¹) :=
-      mul_comm_of_mem_of_exponent_two hW2 ((mem_normalizer_iff.1 htN v).1 v.2) u.2
+      four_comm hW2 ((mem_normalizer_iff.1 htN v).1 v.2) u.2
     change t * ((u : G) * v) * t⁻¹ * (u * v) = t * u * t⁻¹ * u * (t * v * t⁻¹ * v)
     calc t * ((u : G) * v) * t⁻¹ * (u * v) = t * u * t⁻¹ * (t * v * t⁻¹ * u) * v := by group
       _ = t * u * t⁻¹ * (u * (t * v * t⁻¹)) * v := by rw [hcomm]
@@ -85,7 +80,7 @@ theorem exists_conj_mul_eq_of_card_eq_sq [Finite G] {W : Subgroup G}
     rw [mem_subgroupOf, mem_inf, mem_centralizer_singleton_iff]
     refine ⟨(f u).2, ?_⟩
     rw [hf, coe_wTraceHom]
-    have hcomm := mul_comm_of_mem_of_exponent_two hW2 ((mem_normalizer_iff.1 htN u).1 u.2) u.2
+    have hcomm := four_comm hW2 ((mem_normalizer_iff.1 htN u).1 u.2) u.2
     calc t * (u : G) * t⁻¹ * u * t = (u * (t * u * t⁻¹)) * t := by rw [hcomm]
       _ = u * t * u := by group
       _ = t * t * u * t⁻¹ * u := by rw [ht2, htinv]; group
@@ -122,7 +117,7 @@ theorem exists_complement_of_complement_sup_zpowers [Finite G] {W S D : Subgroup
   have hDN : D ≤ normalizer (W : Set G) := hDX.trans hXN
   have htX : t ∈ ((W ⊔ D : Subgroup G) : Set G) := by
     rw [hsup]
-    exact mem_sup_right (mem_zpowers t)
+    exact Subgroup.mem_sup_right (mem_zpowers t)
   rw [coe_mul_of_right_le_normalizer_left W D hDN] at htX
   obtain ⟨w₀, hw₀, d, hd, hwd⟩ := htX
   have hd' : d = w₀⁻¹ * t := by
@@ -147,7 +142,7 @@ theorem exists_complement_of_complement_sup_zpowers [Finite G] {W S D : Subgroup
         group
   obtain ⟨u, huW, hu⟩ := exists_conj_mul_eq_of_card_eq_sq hW2 ht2 htW hcard
     (mem_inf.2 ⟨hw₀, mem_centralizer_singleton_iff.2 hw₀t⟩)
-  have hcomm := mul_comm_of_mem_of_exponent_two hW2 ((mem_normalizer_iff.1 htW u).1 huW) huW
+  have hcomm := four_comm hW2 ((mem_normalizer_iff.1 htW u).1 huW) huW
   have huinv : u⁻¹ = u := inv_eq_self_of_forall_mul_self hW2 huW
   have hdu : d = u * t * u⁻¹ := by
     calc d = w₀⁻¹ * t := hd'
@@ -161,7 +156,7 @@ theorem exists_complement_of_complement_sup_zpowers [Finite G] {W S D : Subgroup
     rw [hD', mem_map]
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
   have htD' : t ∈ D' := (hmemD' t).2 ⟨d, hd, by rw [hdu]; group⟩
-  have huX : u ∈ S ⊔ zpowers t := mem_sup_left (hWS huW)
+  have huX : u ∈ S ⊔ zpowers t := Subgroup.mem_sup_left (hWS huW)
   have hWD' : W ⊓ D' = ⊥ := by
     rw [eq_bot_iff]
     intro y hy
@@ -194,8 +189,8 @@ theorem exists_complement_of_complement_sup_zpowers [Finite G] {W S D : Subgroup
           _ = u⁻¹ * (w * x) * u := by rw [hwx']
           _ = (u⁻¹ * w * u) * (u⁻¹ * x * u) := by group
       rw [h1]
-      exact mul_mem (mem_sup_left (mul_mem (mul_mem (inv_mem huW) hw) huW))
-        (mem_sup_right ((hmemD' _).2 ⟨x, hx, rfl⟩))
+      exact mul_mem (Subgroup.mem_sup_left (mul_mem (mul_mem (inv_mem huW) hw) huW))
+        (Subgroup.mem_sup_right ((hmemD' _).2 ⟨x, hx, rfl⟩))
   have hD'N : D' ≤ normalizer (W : Set G) := by
     refine le_trans ?_ hXN
     rw [← hsup']
@@ -206,7 +201,7 @@ theorem exists_complement_of_complement_sup_zpowers [Finite G] {W S D : Subgroup
     have h := mem_inf.2 ⟨(mem_inf.1 hy).2, (mem_inf.1 (mem_inf.1 hy).1).2⟩
     rw [hWD'] at h
     exact h
-  · exact mem_normalizer_inf_of_mem_normalizer htS (le_normalizer htD')
+  · exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf htS (le_normalizer htD')
 
 end TypeFree
 

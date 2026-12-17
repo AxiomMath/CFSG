@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.C9Orbit
 public import CFSG.LocalAnalysis.EvenSmallLie.ThreeTransposition.Section24Sufficient
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.FischerNative
+import Certificates.Kernel.Misc.PolarMath
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -30,7 +32,7 @@ theorem orderOf_of_mem_tClass {t x : G} (ht : orderOf t = 2) (hx : x ∈ tClass 
 
 theorem mul_self_of_mem_tClass {t x : G} (ht : orderOf t = 2) (hx : x ∈ tClass t) :
     x * x = 1 :=
-  ThreeTransposition.mul_self_of_orderOf (orderOf_of_mem_tClass ht hx)
+  mul_self_eq_one_of_orderOf_eq_two (orderOf_of_mem_tClass ht hx)
 
 open CFSG.EvenSmallLie.UnitarySix.ToddOrbit in
 structure FischerHyp
@@ -148,7 +150,7 @@ theorem pt_tau
   rw [← h.p_eq_tvP_iff ⟨_, hfg⟩]
   have e : (⟨(f : G) * g * f, h.mem_L hfg⟩ : L) =
       ⟨f, h.mem_L f.2⟩ * ⟨g, h.mem_L g.2⟩ * ⟨f, h.mem_L f.2⟩ := rfl
-  rw [e, map_mul, map_mul, h.p_pt f, h.p_pt g, tvP_conj]
+  rw [e, map_mul, map_mul, h.p_pt f, h.p_pt g, KD.Misc.Polar.tvP_conj']
 
 @[expose] noncomputable def localPoints
     (h : FischerHyp t L E p) :
@@ -296,18 +298,12 @@ theorem orderOf_mul_mem_of_localPoints
 
 end LocalGroup
 
-theorem localGroup_le_centralizer {D : Set G} (d : G) :
-    LocalGroup D d ≤ centralizer {d} := by
-  rw [LocalGroup, closure_le]
-  intro f hf
-  exact mem_centralizer_singleton_iff.2 hf.2.2
-
 theorem pair_localGroup_of_localPoints
     [Finite G] {D : Set G}
     (hDinv : ∀ g : G, ∀ x ∈ D, g * x * g⁻¹ ∈ D) (hD2 : ∀ x ∈ D, orderOf x = 2) {d : G}
     (Lp : LocalPoints polarModel D d) :
     Pair (LocalGroup D d) {x | (x : G) ∈ LocalClass D d} ∧ 1 < (LocalClass D d).ncard := by
-  have hD2' : ∀ x ∈ D, x * x = 1 := fun x hx => ThreeTransposition.mul_self_of_orderOf (hD2 x hx)
+  have hD2' : ∀ x ∈ D, x * x = 1 := fun x hx => mul_self_eq_one_of_orderOf_eq_two (hD2 x hx)
   have hcard : (LocalClass D d).ncard = 693 := by
     rw [← Nat.card_coe_set_eq, Nat.card_congr Lp.χ, Nat.card_eq_fintype_card, Fintype.card_fin]
   refine ⟨⟨inferInstance, ?_, fun x hx => ?_, fun x hx y hy => ?_, closure_closure_coe_preimage⟩,
@@ -319,7 +315,7 @@ theorem pair_localGroup_of_localPoints
     · obtain ⟨c, hc⟩ := isConj_iff.1 hx
       have hcx : (c : G) * e₀ * (c : G)⁻¹ = x := congrArg Subtype.val hc
       have hcd : (c : G) * d * (c : G)⁻¹ = d := by
-        rw [mem_centralizer_singleton_iff.1 (localGroup_le_centralizer d c.2), mul_inv_cancel_right]
+        rw [mem_centralizer_singleton_iff.1 (Classification.Recognition.R3.localGroup_le_centralizer d c.2), mul_inv_cancel_right]
       have := ThreeTransposition.conj_mem_localClass hDinv c e₀.2
       rw [hcd, hcx] at this
       exact this

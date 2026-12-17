@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureThetaHallAlgebra
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureNormalIntersection
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureLocalTheta
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 
@@ -36,7 +37,7 @@ theorem original_pair_and_flip_normalize_theta
     have htheta : C = (CFSG.pPrimeCore p J).map J.subtype :=
       generatedPairGrowth_ambient_canonical_core_eq B hp
     rw [htheta]
-    exact generatedPairGrowth_normalizer_le_characteristic_image J
+    exact normalizer_le_normalizer_characteristic_map J
       (CFSG.pPrimeCore p J) inferInstance htJ
   apply (Subgroup.closure_le _).mpr
   exact Set.union_subset hBC (Set.singleton_subset_iff.mpr htC)

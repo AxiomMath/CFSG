@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Uniform.U8Twin
 public import CFSG.ClassicalInvolution.Uniform.U3Thm7
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -16,13 +17,6 @@ open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 open CFSG.ClassicalInvolution.ModelFacts (Gen3 gen3_of_equiv_sl2)
 open scoped MatrixGroups commutatorElement
 
-
-open CFSG.LocalAnalysis.ComponentInitial in
-theorem sl2_exists_not_comm (F : Type) [Field F] : ¬ ∀ a b : SL(2, F), a * b = b * a := by
-  intro h
-  have h00 := congrArg (fun g : SL(2, F) => (g : Matrix (Fin 2) (Fin 2) F) 0 0)
-    (h (sl2Upper F 1) (sl2Lower F 1))
-  simp [Matrix.mul_apply, Fin.sum_univ_two] at h00
 
 section Layer
 
@@ -54,7 +48,7 @@ theorem noTwinClass3_of_layer3 {t : StatedLieTag} {n a : ℕ} (hfund : IsFundTag
     intro R hR hab
     obtain ⟨φ⟩ := CFSG.ClassicalInvolution.ModelFacts.nonempty_equiv_sl2_of_mem_fundamentalSubgroups
       hp2 hfund hadm hG2 hD4 hR
-    apply sl2_exists_not_comm (GaloisField 3 1)
+    apply sl2_not_comm (GaloisField 3 1)
     intro A B
     apply φ.symm.injective
     rw [map_mul, map_mul]

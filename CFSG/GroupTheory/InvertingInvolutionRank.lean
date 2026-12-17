@@ -3,6 +3,8 @@ module
 public import CFSG.GroupTheory.FixedPointFreeFiveTwist
 public import CFSG.Quasithin.Background.SimsE2DihMod
 public import CFSG.CGT.PushingUpLit.CGT6.EmbCommV
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -54,7 +56,7 @@ theorem rk_eq_two_mul_rk_fix_of_inverting [Finite W] (hW : ∀ w : W, w ^ 2 = 1)
       simp
     have hya : y a = a := by
       calc y a = ((y * y) ^ (k + 1)) a := by rw [hyeq]
-        _ = a := SimsE2.Dih.pow_apply_eq h2 (k + 1)
+        _ = a := F112Crit.autPow_apply_eq h2 (k + 1)
     have ha1 : a = 1 := hfix a haA.1 hya
     rw [Subgroup.mem_bot]
     show y a = 1
@@ -100,8 +102,8 @@ theorem rk_commV_conj_comm_le [Finite W] {φ x y : MulAut W} (hy : y = x⁻¹ * 
     exact Subgroup.mul_mem_sup (Subgroup.mem_zpowers u) (Subgroup.mem_zpowers φ⁻¹)
   have hcommle : commV (Subgroup.zpowers y) ≤
       commV (Subgroup.zpowers u) ⊔ commV (Subgroup.zpowers φ⁻¹) :=
-    (CFSG.CGT.PushingUpLit.CGT6.commV_mono hle).trans
-      (CFSG.CGT.PushingUpLit.CGT6.commV_sup_le _ _)
+    (commV_mono_g7m hle).trans
+      (Quasithin.commV_sup_le151c _ _)
   have hru : rk (commV (Subgroup.zpowers u)) = rk (commV (Subgroup.zpowers φ)) := by
     rw [show u = x⁻¹ * φ * x⁻¹⁻¹ from rfl, CFSG.Quasithin.commV_zpowers_conj_eq φ x⁻¹]
     unfold rk

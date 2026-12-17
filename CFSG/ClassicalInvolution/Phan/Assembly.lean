@@ -28,7 +28,7 @@ theorem weakPhan_of_phanUniversal (hU : PhanUniversal) (K : Type) [Field K] [Fin
         intro h
         have : n + 1 = 3 := (Prod.mk.inj h).1
         omega)).1
-    exact isQuasisimple_of_mulEquiv (MulEquiv.subgroupCongr (SUid_eq_statedSU hK (n + 1))).symm h
+    exact LocalCores.isQuasisimple_of_mulEquiv (MulEquiv.subgroupCongr (SUid_eq_statedSU hK (n + 1))).symm h
   have hnontriv : ∃ k, ψ k ≠ 1 := by
     obtain ⟨i⟩ : Nonempty (Fin n) := ⟨⟨0, by omega⟩⟩
     by_contra hall
@@ -49,3 +49,43 @@ theorem weakPhan_of_phanUniversal (hU : PhanUniversal) (K : Type) [Field K] [Fin
   exact ⟨ψ, hsurj, ker_le_center_of_isQuasisimple hquasi hnontriv⟩
 
 end CFSG.ClassicalInvolution.Phan
+
+end
+
+namespace CFSG.ClassicalInvolution.Asc77
+open CFSG.LieType.Steinberg
+open CFSG.LieType.BorelTits
+open scoped MatrixGroups
+variable {K : Type} [Field K] [Finite K] {p : ℕ} {f : ℕ} [Fact p.Prime] [CharP K p] {X : Type} [Group X]
+
+public theorem UnitaryBlockStandardPair.exists_torus_elt (hK : Nat.card K = (p ^ f) ^ 2)
+    {W U V : Subgroup X} (h : Phan.UnitaryBlockStandardPair K p f W U V)
+    (u : normOne (unitaryInvolution K p f)) :
+    ∃ v ∈ V, v ∈ Subgroup.normalizer (U : Set X) ∧ orderOf v = orderOf u := by
+  obtain ⟨θ, -, hker, hU, hV⟩ := Phan.pair_normalize h
+  set c : Phan.Su K p f 3 := embSUid (unitaryInvolution K p f) 0
+    (torusTwo (unitaryInvolution K p f) u) with hc
+  have hcD : c ∈ Phan.D23 K p f := Phan.mem_D23_iff.mpr ⟨u, rfl⟩
+  have key : ∀ d ∈ Phan.D23 K p f, ∀ w ∈ U, θ d * w * (θ d)⁻¹ ∈ U := by
+    intro d hd w hw
+    rw [← hU] at hw
+    obtain ⟨m, hm, rfl⟩ := hw
+    rw [← hU]
+    refine ⟨d * m * d⁻¹, Phan.D23_conj_mem_B12 hK hd hm, ?_⟩
+    simp [map_mul, map_inv]
+  refine ⟨θ c, ?_, ?_, ?_⟩
+  · rw [← hV]
+    exact ⟨c, Phan.D23_le_B23 hcD, rfl⟩
+  · rw [Subgroup.mem_normalizer_iff]
+    intro w
+    refine ⟨fun hw => key c hcD w hw, fun hw => ?_⟩
+    have := key c⁻¹ (inv_mem hcD) _ hw
+    simpa [map_inv, mul_assoc] using this
+  · have hinj : Function.Injective (θ.comp (embSUid (unitaryInvolution K p f) 0)) :=
+      Phan.comp_embSUid_injective hK hker 0
+    calc orderOf (θ c) = orderOf ((θ.comp (embSUid (unitaryInvolution K p f) 0))
+          (torusTwo (unitaryInvolution K p f) u)) := rfl
+      _ = orderOf (torusTwo (unitaryInvolution K p f) u) := orderOf_injective _ hinj _
+      _ = orderOf u := orderOf_injective _ (torusTwo_injective (unitaryInvolution K p f)) u
+
+end CFSG.ClassicalInvolution.Asc77

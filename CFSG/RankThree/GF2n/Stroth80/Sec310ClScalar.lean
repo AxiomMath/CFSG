@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GF2n.Stroth80.Sec310ClPoint
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -35,7 +36,7 @@ theorem no_elations_of_isom [Finite K] [FiniteDimensional K V] (hnd : F.Nondegen
     intro y
     have := hE y y'
     rw [hy'b] at this
-    linear_combination this - (F u y' * F y b) * (two_eq_zero_K (K := K))
+    linear_combination this - (F u y' * F y b) * (Smith81.seg_two (K := K))
   have h0 : u - (F u y') • b = 0 := by
     apply hnd.1
     intro y

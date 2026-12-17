@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Background.SmithB42U33SixProof
 public import CFSG.Quasithin.Background.SmithB42U33Off
 public import CFSG.Quasithin.Background.SmithB42HatA6
 public import CFSG.GH74.SmallRanks.PSU3
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -43,7 +45,7 @@ theorem exists_equiv_of_g2NaturalDerived {L : Subgroup (MulAut V)}
       (g2Derived (ZMod 2)).map (g2QAct (ZMod 2)) := by
   obtain ⟨K, _, _, hK, hR⟩ := h
   have hK2 : Nat.card K = 2 := by rw [hK, pow_one]
-  have := charP_two_of_natCard_two hK2
+  have := charP_two_of_card_two hK2
   obtain ⟨π, β, hβ⟩ := (CFSG.Quasithin.H.Mathieu.realizes_iff _ L ⊤ ⊥).1 hR
   let e : V ≃* (FFModel.zornQ (quasithinG2 K)).Mod :=
     realizeEquiv (D := FFModel.zornQ ⁅quasithinG2 K, quasithinG2 K⁆) hβ
@@ -124,7 +126,7 @@ theorem asB42U33_of_six
       ((Subgroup.topEquiv : (⊤ : Subgroup V) ≃* V).trans e) r (fun h u => ?_)
       (FFModel.zornQ_isActionModel (quasithinG2 (ZMod 2)) le_rfl).realizesMod_range
     change MulAut.congr e (h : MulAut V) (e u) = e ((h : MulAut V) u)
-    exact congr_apply_eq e _ _
+    exact spinAt_congr_apply e _ _
   refine Or.inr (Or.inr (Or.inr (Or.inl ⟨⟨1, hnat, ?_, fun h => absurd h (lt_irrefl 1)⟩, ?_⟩)))
   ·
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -132,7 +134,7 @@ theorem asB42U33_of_six
   ·
     refine qOf_eq_of_offenders hV le_rfl (fun B hB => ?_) ⟨A, hA, B1_4_1 hV hA⟩
     obtain ⟨hB8, hB8'⟩ := hoff B hB
-    refine HatA6.one_le_rAV_of_le_index hV hB.isA2 ?_
+    refine RAV.one_le_rAV_of_le_index hV hB.isA2 ?_
     have := (fixV B).card_mul_index
     rw [hB8', hcard] at this
     omega

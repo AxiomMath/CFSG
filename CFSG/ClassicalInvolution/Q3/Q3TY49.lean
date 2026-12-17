@@ -56,7 +56,7 @@ theorem minus_fixed_of_nodes_six3 (c : Q3TC.TCtx3 .POmegaMinus 6 Ω K z)
   have hirr := minusCoeffs_irr 3 1
   have hΩ := c.hΩ
   have h2 : (2 : GaloisField 3 1) ≠ 0 := two_ne_zero_gf3
-  have hodd : Odd (Nat.card (GaloisField 3 1)) := odd_gf3
+  have hodd : Odd (Nat.card (GaloisField 3 1)) := Quasithin.Ch3E213M.OLB.odd_card_gf3
   have h2t : t * t = 1 := by
     have := pow_orderOf_eq_one t
     rwa [ht.orderOf_eq_two, pow_two] at this
@@ -73,7 +73,7 @@ theorem minus_fixed_of_nodes_six3 (c : Q3TC.TCtx3 .POmegaMinus 6 Ω K z)
     exact nd.commutes_of_not_adj (Gaps.fin_ne_of_val_ne (by simp; omega)) (by fr_idx)
   have hmemz : ∀ a (h : a < 6 - 1), 2 ≤ a → nd.J ⟨a, h⟩ ∈ centralizingMembers Ω {z} :=
     fun a h ha => mem_centralizingMembers_of_commutes (nd.mem _) c.hz.mem
-      (commutes_symm (hKJ a h ha))
+      (Commutes.symm (hKJ a h ha))
   have hnb : ∀ a (h : a < 6 - 1), 2 ≤ a →
       ∃ b, ∃ hb : b < 6 - 1, 2 ≤ b ∧ DNodes3.Adj (⟨a, h⟩ : Fin (6 - 1)) ⟨b, hb⟩ := by
     intro a h ha
@@ -139,7 +139,7 @@ theorem minus_fixed_of_nodes_six3 (c : Q3TC.TCtx3 .POmegaMinus 6 Ω K z)
   have hMβ : Commutes M β := by
     rw [← h1]
     exact nd.commK _
-  have hMβ' : Commutes β M := commutes_symm hMβ
+  have hMβ' : Commutes β M := Commutes.symm hMβ
   have hstab2 : (locImg Ω z (nd.J ⟨2, by omega⟩)).map
       (locAut hΩ.conjInvariant htz).toMonoidHom = locImg Ω z (nd.J ⟨2, by omega⟩) := by
     rw [locAut_locImg hΩ.conjInvariant htz]
@@ -197,14 +197,14 @@ theorem minus_fixed_of_nodes_six3 (c : Q3TC.TCtx3 .POmegaMinus 6 Ω K z)
       ((Rz 4).map (spinAction (QM3 6))) := fun h => hadj24.2.1 ((cq.commutes_iff hR2).mp h)
   have hc34 : Commutes ((Rz 3).map (spinAction (QM3 6)))
       ((Rz 4).map (spinAction (QM3 6))) :=
-    commutes_map_of_commutes _ (hcommz 3 (by omega) 4 (by omega) (by omega) (by omega)
+    RouteD.commutes_map_hom _ (hcommz 3 (by omega) 4 (by omega) (by omega) (by omega)
       (nd.commutes_of_not_adj (Gaps.fin_ne_of_val_ne (by simp)) (by fr_idx)))
   have hM2 : Commutes (RzM.map (spinAction (QM3 6))) ((Rz 2).map (spinAction (QM3 6))) :=
-    commutes_map_of_commutes _ (hMcomm 2 (by omega) (by omega))
+    RouteD.commutes_map_hom _ (hMcomm 2 (by omega) (by omega))
   have hM3 : Commutes (RzM.map (spinAction (QM3 6))) ((Rz 3).map (spinAction (QM3 6))) :=
-    commutes_map_of_commutes _ (hMcomm 3 (by omega) (by omega))
+    RouteD.commutes_map_hom _ (hMcomm 3 (by omega) (by omega))
   have hM4 : Commutes (RzM.map (spinAction (QM3 6))) ((Rz 4).map (spinAction (QM3 6))) :=
-    commutes_map_of_commutes _ (hMcomm 4 (by omega) (by omega))
+    RouteD.commutes_map_hom _ (hMcomm 4 (by omega) (by omega))
   have hMne3 : RzM.map (spinAction (QM3 6)) ≠ (Rz 3).map (spinAction (QM3 6)) := by
     intro e
     rw [e] at hM3
@@ -344,7 +344,7 @@ theorem minus_fixed_of_nodes_six3 (c : Q3TC.TCtx3 .POmegaMinus 6 Ω K z)
       have hperf' : ⁅rankOne (minusDatum (6) hirr).rootGroup k,
           rankOne (minusDatum (6) hirr).rootGroup k⁆ =
           rankOne (minusDatum (6) hirr).rootGroup k :=
-        le_antisymm (commutator_self_le _) hperf
+        le_antisymm (Subgroup.commutator_le_self _) hperf
       intro l hl
       have h2' : ⁅(rankOne (minusDatum (6) hirr).rootGroup k).map
           (MulAut.conj x').toMonoidHom, (rankOne (minusDatum (6) hirr).rootGroup k).map

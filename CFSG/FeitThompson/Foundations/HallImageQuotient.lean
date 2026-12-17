@@ -3,6 +3,7 @@ module
 public import CFSG.FeitThompson.Foundations.HallContainsNormalPrimeSupport
 public import CFSG.FeitThompson.Foundations.SubgroupProductQuotient
 import CFSG.FeitThompson.Foundations.QuotientOrderByNormal
+import CFSG.Mathlib.GroupTheory.Index
 
 namespace CFSG.FeitThompson
 
@@ -60,17 +61,12 @@ theorem index_map_mk' (H N : Subgroup G) [N.Normal] :
   rw [Subgroup.index_map, QuotientGroup.ker_mk', MonoidHom.range_eq_top_of_surjective _
     (QuotientGroup.mk'_surjective N), Subgroup.index_top, mul_one]
 
-theorem index_map_mk'_dvd_index (H N : Subgroup G) [N.Normal] :
-    (H.map (QuotientGroup.mk' N)).index ∣ H.index := by
-  rw [index_map_mk']
-  exact Subgroup.index_dvd_of_le le_sup_left
-
 theorem IsHallSubgroup.map_sup_mk' [Finite G] {π : Set ℕ} {H : Subgroup G} (N : Subgroup G)
     [N.Normal] (h : IsHallSubgroup π H) :
     IsHallSubgroup π ((H ⊔ N).map (QuotientGroup.mk' N)) := by
   rw [map_sup_mk'_eq_map_mk']
   exact ⟨h.natCard.of_dvd (natCard_map_mk'_dvd H N) Nat.card_pos.ne',
-    h.index.of_dvd (index_map_mk'_dvd_index H N) Subgroup.index_ne_zero_of_finite⟩
+    h.index.of_dvd (index_map_mk_dvd H N) Subgroup.index_ne_zero_of_finite⟩
 
 end
 end CFSG.FeitThompson

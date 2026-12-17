@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.H13.L32A72b
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -53,30 +56,6 @@ theorem exists_mem_fix_mod {B X Y : Subgroup G} (hYX : Y ≤ X) (hne : Y ≠ X)
   simpa using (hπ1 _).mp h1
 
 omit [Finite G] in
-theorem conj_mem_centralizer_of_mem_normalizer {V : Subgroup G} {g x : G}
-    (hg : g ∈ Subgroup.normalizer (V : Set G)) (hx : x ∈ Subgroup.centralizer (V : Set G)) :
-    g * x * g⁻¹ ∈ Subgroup.centralizer (V : Set G) := by
-  rw [Subgroup.mem_centralizer_iff] at hx ⊢
-  intro v hv
-  have hv' : g⁻¹ * v * g ∈ V := by
-    have := (Subgroup.mem_normalizer_iff.mp (inv_mem hg) v).mp hv
-    simpa using this
-  have h1 := hx _ hv'
-  calc v * (g * x * g⁻¹) = g * ((g⁻¹ * v * g) * x) * g⁻¹ := by group
-    _ = g * (x * (g⁻¹ * v * g)) * g⁻¹ := by rw [h1]
-    _ = g * x * g⁻¹ * v := by group
-
-omit [Finite G] in
-theorem le_normalizer_of_conj_mem' {H X : Subgroup G}
-    (h : ∀ g ∈ H, ∀ x ∈ X, g * x * g⁻¹ ∈ X) : H ≤ Subgroup.normalizer (X : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h g hg x, fun hx => ?_⟩
-  have := h g⁻¹ (inv_mem hg) _ hx
-  simpa [mul_assoc] using this
-
-omit [Finite G] in
 theorem sup_u0_eq_of {T V : Subgroup G} (hu0 : u0 T V = fsuV1 T V) : V ⊔ u0 T V = V := by
   rw [hu0]
   exact sup_eq_left.mpr inf_le_left
@@ -108,7 +87,7 @@ theorem sL_le_normalizer : sL T L V ≤ Subgroup.normalizer (V : Set G) := by
 theorem l1_le_normalizer : L₁Of L (fsuV1 T V) ≤ Subgroup.normalizer (fsuU T V : Set G) := by
   intro x hx
   exact le_normalizer_conjClosure V _ (by
-    rw [normalizer_eq_centralizer_of_card_two (C.hMod G T L V C.hyp.hyp C.hyp.fsu).2.2.2.1]
+    rw [CFSG.normalizer_eq_centralizer_of_card_two (C.hMod G T L V C.hyp.hyp C.hyp.fsu).2.2.2.1]
     exact oTwoUpper_le _ (l1_le_kz C.hyp C.hMod hx))
 
 theorem commutator_le_v (hu0 : u0 T V = fsuV1 T V) : ⁅sL T L V, sL T L V⁆ ≤ V := by
@@ -160,9 +139,9 @@ theorem centralizer_le_pCoreOf : L ⊓ Subgroup.centralizer (V : Set G) ≤
   have hXp : IsPGroup 2 ↥((L ⊔ T) ⊓ Subgroup.centralizer (V : Set G)) := S14.isPGroup_cent_sup
   have hXn : L ⊔ T ≤ Subgroup.normalizer
       (((L ⊔ T) ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) : Set G) :=
-    le_normalizer_of_conj_mem' fun g hg x hx => Subgroup.mem_inf.mpr
+    le_normalizer_of_conj fun g hg x hx => Subgroup.mem_inf.mpr
       ⟨mul_mem (mul_mem hg (Subgroup.mem_inf.mp hx).1) (inv_mem hg),
-        conj_mem_centralizer_of_mem_normalizer (hLTV hg) (Subgroup.mem_inf.mp hx).2⟩
+        EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hLTV hg) (Subgroup.mem_inf.mp hx).2⟩
   have hXQ : (L ⊔ T) ⊓ Subgroup.centralizer (V : Set G) ≤ pCoreOf 2 (L ⊔ T) :=
     le_pCoreOf_of_le_normalizer 2 inf_le_left hXn hXp
   have hXT := hXQ.trans (pCoreOf_sup_le C.hyp)
@@ -186,7 +165,7 @@ theorem comm_mem_of_mem_centralizer (hu0 : u0 T V = fsuV1 T V) {l : G} (hl : l �
     have hkV : k ∈ Subgroup.normalizer (V : Set G) := hLTV (Subgroup.mem_sup_left hk)
     have hl' : k⁻¹ * l * k ∈ L ⊓ Subgroup.centralizer (V : Set G) := by
       refine Subgroup.mem_inf.mpr ⟨mul_mem (mul_mem (inv_mem hk) hl) hk, ?_⟩
-      have := conj_mem_centralizer_of_mem_normalizer (inv_mem hkV) hlV
+      have := EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (inv_mem hkV) hlV
       simpa using this
     have h1 := hR1 (Subgroup.commutator_mem_commutator hu (hcent hl'))
     rw [commutatorElement_def] at h1
@@ -230,7 +209,7 @@ theorem fsuU_le_of_mem (hu0 : u0 T V = fsuV1 T V) {D : Subgroup G} (hVD : V ≤ 
   obtain ⟨-, -, hLTV, -, -⟩ := C.hMod G T L V C.hyp.hyp C.hyp.fsu
   have hUe := isElemAbelian_fsuU_of C.hyp C.hMod
   have h4 := C.relIndex_v hu0
-  have hle : V ≤ D ⊓ fsuU T V := le_inf hVD v_le_fsuU
+  have hle : V ≤ D ⊓ fsuU T V := le_inf hVD L1447.V_le_U
   have hmul := Subgroup.relIndex_mul_relIndex V (D ⊓ fsuU T V) (fsuU T V) hle inf_le_right
   rw [h4] at hmul
   have hdvd : V.relIndex (D ⊓ fsuU T V) ∣ 4 := Dvd.intro _ hmul

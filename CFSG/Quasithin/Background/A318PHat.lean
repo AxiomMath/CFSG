@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.A318PHatCore
 public import CFSG.Quasithin.Background.A318PSkel
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -26,30 +27,6 @@ open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner)
 theorem hatDescend_mk {S : Type*} [Group S] (σ : MulAut S) (x : S) :
     hatDescend S σ (x : S ⧸ Subgroup.center S) = ((σ x : S) : S ⧸ Subgroup.center S) :=
   rfl
-
-theorem mulAut_eq_one_of_inv_mul_mem_center {S : Type*} [Group S] [Group.IsPerfect S]
-    {α : MulAut S} (h : ∀ s, s⁻¹ * α s ∈ Subgroup.center S) : α = 1 := by
-  let z : S →* Subgroup.center S :=
-    { toFun := fun s => ⟨s⁻¹ * α s, h s⟩
-      map_one' := by
-        apply Subtype.ext
-        simp
-      map_mul' := fun s t => by
-        apply Subtype.ext
-        have hc := Subgroup.mem_center_iff.mp (h s) (t⁻¹)
-        simp only [map_mul, _root_.mul_inv_rev, Subgroup.coe_mul]
-        calc (t⁻¹ * s⁻¹) * (α s * α t) = t⁻¹ * (s⁻¹ * α s) * α t := by group
-          _ = (s⁻¹ * α s) * t⁻¹ * α t := by rw [hc]
-          _ = (s⁻¹ * α s) * (t⁻¹ * α t) := by group }
-  have hker : z.ker = ⊤ := by
-    rw [eq_top_iff, ← Group.IsPerfect.commutator_eq_top (G := S)]
-    exact Group.Abelianization.commutator_le_ker z
-  ext s
-  have h1 : z s = 1 := (MonoidHom.mem_ker).mp (hker ▸ Subgroup.mem_top s)
-  have h2 := congrArg Subtype.val h1
-  simp only [z, MonoidHom.coe_mk, OneHom.coe_mk, Subgroup.coe_one] at h2
-  rw [MulAut.one_apply]
-  exact (inv_mul_eq_one.mp h2).symm
 
 theorem mem_inner_of_cube_of_not_dvd_outer {L : Type} [Group L] [Finite L]
     (hout : ¬ 3 ∣ Nat.card (Outer L)) {α : MulAut L} (hα : α ^ 3 = 1) :

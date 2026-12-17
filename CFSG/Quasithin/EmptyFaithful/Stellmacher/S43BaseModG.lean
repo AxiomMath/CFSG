@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43BaseModD
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43BaseModA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -109,9 +111,6 @@ theorem eq_of_card_le_two [Finite A] {I : Subgroup A} (hI : Nat.card I ≤ 2) {i
   have h5 : Nat.card (I : Set A) ≤ 2 := hI
   omega
 
-private theorem mul_comm_aux (f x b : A) : f * x * (f * b)⁻¹ = x * b⁻¹ := by
-  rw [mul_inv_rev, mul_comm f x, mul_assoc, mul_left_comm f, mul_inv_cancel, mul_one]
-
 theorem fixed_on_of_hom [Finite X] [Finite A] {ρ : X →* MulAut A} {F B : Subgroup A}
     {L P R : Subgroup X} (hLF : ∀ l ∈ L, ∀ a : A, ρ l a * a⁻¹ ∈ F) (hPL : P ≤ L)
     (hPn : ∀ l ∈ L, ∀ t ∈ P, l * t * l⁻¹ ∈ P) (hPF : ∀ t ∈ P, ∀ f ∈ F, ρ t f = f)
@@ -157,7 +156,7 @@ theorem fixed_on_of_hom [Finite X] [Finite A] {ρ : X →* MulAut A} {F B : Subg
       have e2 : ρ l b = (ρ l b * b⁻¹) * b := by group
       rw [map_mul, map_inv, e1]
       conv_lhs => rw [e2]
-      rw [map_mul, hPF _ ht' _ (hLF l hl b), mul_comm_aux]
+      rw [map_mul, hPF _ ht' _ (hLF l hl b), div_const_normalize]
     have hmem : ρ (l * t * l⁻¹) b * b⁻¹ ∈ g.range := ⟨⟨_, ht'⟩, rfl⟩
     rw [hconj]
     have hx1 : ρ (l * t * l⁻¹) b * b⁻¹ ≠ 1 := by
@@ -194,7 +193,7 @@ theorem fixed_on_of_comm {ρ : X →* MulAut A} {F B : Subgroup A} {L Q : Subgro
     obtain ⟨f₀, hf₀⟩ : ∃ f₀, f₀ = ρ l a * a⁻¹ := ⟨_, rfl⟩
     have hρl : ρ l a = f₀ * a := by rw [hf₀]; group
     have hf : f₀ ∈ F := hf₀ ▸ hLF l hl a
-    rw [map_mul, map_inv, ← hcomm q hq l hl a, hρl, map_mul, hQF q hq f₀ hf, mul_comm_aux]
+    rw [map_mul, map_inv, ← hcomm q hq l hl a, hρl, map_mul, hQF q hq f₀ hf, div_const_normalize]
   exact mul_inv_eq_one.mp (hC _ hga)
 
 @[expose] def cenF (s : Perm (Fin 5)) : Finset (Perm (Fin 5)) :=
@@ -281,11 +280,6 @@ theorem nat_fix_alt : ∀ w : nat.W, (∀ σ ∈ alternatingGroup (Fin 5), nat.a
   nat_fix3 w (h _ (Perm.mem_alternatingGroup.mpr sign_three.1))
     (h _ (Perm.mem_alternatingGroup.mpr sign_three.2.1))
     (h _ (Perm.mem_alternatingGroup.mpr sign_three.2.2))
-
-theorem card_fixW_orth_S5That : Nat.card (fixW orth S5That) = 4 := by
-  have h := profile_orth.2.2.1
-  simp only [profile, Prod.mk.injEq] at h
-  exact h.2.1
 
 namespace Dict5
 

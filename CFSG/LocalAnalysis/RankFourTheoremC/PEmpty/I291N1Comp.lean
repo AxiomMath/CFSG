@@ -12,16 +12,6 @@ open CFSG.LocalAnalysis.RankFourTheoremC.Lemma213 (cjComp mem_cjComp_of_mem)
 
 variable {p : ℕ} {Y : Type} [Group Y] [Finite Y] {P : Subgroup Y} {x z : Y} {L : Subgroup Y}
 
-omit [Finite Y] in
-theorem normal_of_unique (hL : IsComponentOf L ⊤)
-    (hLu : ∀ K : Subgroup Y, IsComponentOf K ⊤ → K = L) : L.Normal := by
-  refine ⟨fun c hc g => ?_⟩
-  set C : CFSG.LocalCores.ComponentIndex Y := ⟨L, (CFSG.isComponent_iff_open L).2 hL⟩ with hC
-  have h1 : (cjComp g C).1 = L :=
-    hLu _ ((CFSG.isComponent_iff_open _).1 (cjComp g C).2)
-  have h2 := mem_cjComp_of_mem g C hc
-  rwa [h1] at h2
-
 theorem isPGroup_center [Fact p.Prime] (hcore : primeComplementCore (G := Y) p = ⊥)
     (hL : IsComponentOf L ⊤) : IsPGroup p (center ↥L) := by
   intro c
@@ -55,7 +45,7 @@ theorem pCore_eq_bot (hcfg : Cfg p P x z) (hL : IsComponentOf L ⊤) (hLn : L.No
       rw [normalizer_eq_top_iff.mpr hLn]
       exact mem_top g)
   have hsub : IsSubnormal (CFSG.pCore p Y) ⊤ :=
-    ComponentClassification.Components.chain_of_mathlib_subnormal
+    IsSubnormal.of_mathlib
       (inferInstance : (CFSG.pCore p Y).Normal).isSubnormal
   have : Group.IsNilpotent ↥(CFSG.pCore p Y) :=
     (CFSG.pCore_isPGroup (G := Y) (p := p)).isNilpotent

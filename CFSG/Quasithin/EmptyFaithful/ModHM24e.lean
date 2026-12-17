@@ -4,6 +4,8 @@ public import CFSG.Quasithin.EmptyFaithful.ModHM24d1
 public import CFSG.Quasithin.EmptyFaithful.ModHM24d2
 public import CFSG.Quasithin.EmptyFaithful.ModHM24d3
 public import CFSG.Quasithin.EmptyFaithful.ModHSolv
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Sporadic.Mathieu.M24
 
 public section
 

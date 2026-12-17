@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.Timmesfeld75.Sec4CaseIFusion
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -88,31 +89,14 @@ section Two
 
 variable [Finite G]
 
-theorem commutator_lt_of_pGroup {p : ℕ} [Fact p.Prime] {T P : Subgroup G} (hP : IsPGroup p P)
-    (hTP : T ≤ P) (hPN : P ≤ Subgroup.normalizer (T : Set G)) (hT : T ≠ ⊥) : ⁅T, P⁆ < T := by
-  have hle : ⁅T, P⁆ ≤ T := (Subgroup.le_normalizer_iff_commutator_le_left).mp hPN
-  refine lt_of_le_of_ne hle fun heq => hT ?_
-  have hnil : Group.IsNilpotent ↥P := hP.isNilpotent
-  obtain ⟨n, hn⟩ := (Subgroup.isNilpotent_iff_lowerCentralSeries P).mp hnil
-  have key : ∀ k, T ≤ P.lowerCentralSeries k := by
-    intro k
-    induction k with
-    | zero => exact hTP
-    | succ k ih =>
-      rw [Subgroup.lowerCentralSeries_succ]
-      calc T = ⁅T, P⁆ := heq.symm
-        _ ≤ ⁅P.lowerCentralSeries k, P⁆ := Subgroup.commutator_mono ih le_rfl
-  rw [eq_bot_iff, ← hn]
-  exact key n
-
 theorem le_secA_of_invariant {a : G} {T₂ : Subgroup G} (h : Sec4Hyp T T₁ a T₂) {U : Subgroup G}
     (hUT : U ≤ T)
     (hUinv : ∀ n ∈ Subgroup.normalizer (T : Set G), ∀ u ∈ U, n * u * n⁻¹ ∈ U) (hUne : U ≠ T) :
     U ≤ secA T T₁ := by
   by_contra hcon
-  obtain ⟨u, huU, huA⟩ := IsConcreteLE.not_le_iff_exists.1 hcon
+  obtain ⟨u, huU, huA⟩ := not_le_iff_exists_mem_notMem.1 hcon
   have hlt : secA T T₁ < T := lt_of_le_of_lt secA_le_normIn (h.sec3.cfg.normIn_lt h.pair.conj)
-  obtain ⟨s, hsT, hsA⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨s, hsT, hsA⟩ := exists_mem_notMem_of_lt hlt
   have hall : ∀ t ∈ T, t ∉ secA T T₁ → t ∈ U := by
     intro t ht htA
     obtain ⟨z, hz, hzu⟩ := secA_transitive h.pair h.glob (hUT huU) huA ht htA
@@ -140,7 +124,7 @@ theorem normal_pGroup_le_kerK {a : G} {T₂ : Subgroup G} (h : Sec4Hyp T T₁ a 
   have hbar : (QuotientGroup.mk y : NQuot T) = barElt T hyN := rfl
   rw [hbar] at hx ⊢
   set P : Subgroup G := preBar T 𝔓 with hPdef
-  have hTp : IsPGroup 2 T := isPGroup_two_of_isElemAbelian h.pair.wc.1
+  have hTp : IsPGroup 2 T := Quasithin.G92.isPGroup_two_of_elem h.pair.wc.1
   have hPp : IsPGroup 2 P := isPGroup_preBar hTp h2
   have hPN : P ≤ Subgroup.normalizer (T : Set G) := preBar_le_normalizer 𝔓
   have hTP : T ≤ P := fun t ht => mem_preBar.2 ⟨Subgroup.le_normalizer ht, by

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureFieldPrimeAlgebraCyclic
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureFieldPrimeFrobenius
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.PairInvolutionFixedFieldAlgebra
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -46,17 +48,6 @@ theorem regular_restrict_subgroup {Q X A : Subgroup G}
   have hyx : (y : G) = x := congrArg Subtype.val (huniq ⟨y, y.2.1⟩ hy)
   exact Subtype.ext hyx
 
-theorem centralizer_zpowers_eq (w : G) :
-    Subgroup.centralizer (Subgroup.zpowers w : Set G) = Subgroup.centralizer ({w} : Set G) := by
-  ext v
-  rw [Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    exact (h w (Subgroup.mem_zpowers w)).symm
-  · intro h g hg
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
-    exact (((Commute.symm h).zpow_left k)).eq
-
 theorem modEq_of_forall_two_pow_eq [Finite G] {X : Subgroup G} [IsCyclic X] {e : ℕ}
     (hXcard : Nat.card X = 2 ^ e - 1) {a b : ℕ}
     (hab : ∀ x ∈ X, x ^ (2 ^ a) = x ^ (2 ^ b)) : a ≡ b [MOD e] := by
@@ -69,7 +60,7 @@ theorem modEq_of_forall_two_pow_eq [Finite G] {X : Subgroup G} [IsCyclic X] {e :
   have hξord : orderOf (ξ : G) = 2 ^ e - 1 := by
     rw [Subgroup.orderOf_coe, orderOf_eq_card_of_forall_mem_zpowers hξ, hXcard]
   have hcop : ∀ c : ℕ, Nat.Coprime (2 ^ e - 1) (2 ^ c) := fun c =>
-    Nat.Coprime.pow_right c (Nat.coprime_two_right.mpr (odd_two_pow_sub_one he))
+    Nat.Coprime.pow_right c (Nat.coprime_two_right.mpr (odd_two_pow_sub_one' he))
   have key : ∀ c d : ℕ, c ≤ d → 2 ^ c ≡ 2 ^ d [MOD 2 ^ e - 1] → c ≡ d [MOD e] := by
     intro c d hcd hmod
     have h1 := (Nat.modEq_iff_dvd' (Nat.pow_le_pow_right (by norm_num) hcd)).mp hmod
@@ -226,7 +217,7 @@ theorem frobenius_action_structure {Q X P : Subgroup G} {e : ℕ}
       hφ, orderOf_ofAdd_eq_addOrderOf, ZMod.addOrderOf_coe _ he0]
   have hfix := card_fixed_of_two_pow hQcard hXQ hXcard hXregular hs (hPs w hwP)
     (hPX w hwP) (hj wP)
-  rw [hWeq, centralizer_zpowers_eq, hfix, ← hWeq, hcardW,
+  rw [hWeq, centralizer_zpowers_om, hfix, ← hWeq, hcardW,
     Nat.div_div_self (Nat.gcd_dvd_left e (j wP)) he0]
 
 end CFSG.ShultStronglyClosedTI.CoprimePrime

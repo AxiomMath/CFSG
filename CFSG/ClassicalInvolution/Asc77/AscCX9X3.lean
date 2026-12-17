@@ -39,7 +39,7 @@ theorem kappa_longBlock0 {m n : F} (hm : m ≠ 0) (hn : n ≠ 0) (b : SL(2, F)) 
       blockSL F 4 2 0 (by norm_num) (slConjugation 2 F (twGL hm) b) := by
   apply Subtype.ext
   rw [coe_kappa, mat_longBlock, WeakCT.coe_blockSL, slConjugation_matrix, coe_twGL_inv,
-    blockMat_four_zero]
+    ModelFacts.L6C.blockMat_four_zero]
   show kMat m n _ = _
   rw [coe_twGL]
   ext i j

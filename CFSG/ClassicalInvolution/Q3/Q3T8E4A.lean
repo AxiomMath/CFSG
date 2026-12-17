@@ -9,6 +9,7 @@ import CFSG.ClassicalInvolution.Asc77.AscT8W1Eng
 import CFSG.ClassicalInvolution.Q3.Q3T8RepHooks
 import CFSG.ClassicalInvolution.Asc77.AscT8W3Eng
 import CFSG.ClassicalInvolution.Asc77.AscT8W6Eng
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -128,7 +129,7 @@ theorem s26_dComp_eq_of_e4 {K J : Subgroup G} {S : Sylow 2 G} {R T : Subgroup G}
   have hP : PartIHyp Ω := ⟨hs.stand.hyp, hs.stand.cls, hs.stand.aEmpty⟩
   have hW : W ∈ WSet Ω := hs.hW.1
   have hnc : ¬ DbarConnected Ω W := thompsonGraphAll G Ω hP hs.stand.mem hne hW
-  exact s26_not_comm_of_muIso (l7_10_proved G Ω hP W hW hnc) (s26_comm_of_muIsoE4 hE4)
+  exact s26_not_comm_of_muIso (l7_10_proved G Ω hP W hW hnc) (T7D.muGroup_comm_of_E4 hE4)
 end Main
 end Asc77
 
@@ -577,7 +578,7 @@ theorem commutator_mem_oddCoreOf_lambda [IsSimpleGroup G] (hs : Std8 Ω K J S R 
   have hKΛ : K ≤ Λ := le_sup_left
   have hXΛ : X ≤ Λ := le_sup_right
   have hΛN : Λ ≤ sigmaNorm Ω K :=
-    sup_le (s26_le_sigmaNorm_of_mem_dComp hΩ.conjInvariant hK Relation.ReflTransGen.refl)
+    sup_le (T7A.le_sigmaNorm_of_mem_dComp hΩ.conjInvariant hK Relation.ReflTransGen.refl)
       (s26_omegaNbrGen_le_sigmaNorm hΩ.conjInvariant hK)
   have hΛp : Λ ≠ ⊤ := fun htop => by
     rw [htop, top_le_iff] at hΛN
@@ -898,7 +899,7 @@ theorem exists_good_involution_E4 [IsSimpleGroup G] (hs : Std8 Ω K J S R T W z 
     simpa [mul_assoc] using this
   
   have hgN : g ∈ sigmaNorm Ω K := s26_omegaNbrGen_le_sigmaNorm hΩ.conjInvariant hK hgX
-  have hJmem : J ∈ dComp Ω K := T8.mem_dComp_of_mem_omegaNbr hs.hJ
+  have hJmem : J ∈ dComp Ω K := T7A.mem_dComp_of_mem_omegaNbr hs.hJ
   
   have hJ1mem : conjSub g⁻¹ J ∈ dComp Ω K := ((sigmaNorm Ω K).inv_mem hgN J).mp hJmem
   have hb : IsUniqueInvolution (conjSub g⁻¹ J) (g⁻¹ * t * g) := by
@@ -914,7 +915,7 @@ theorem exists_good_involution_E4 [IsSimpleGroup G] (hs : Std8 Ω K J S R T W z 
   obtain ⟨y, hyX, hy⟩ := exists_conj_mul_E4 hs hdisc hE hgX hgne htt1
   have hyN : y ∈ sigmaNorm Ω K := s26_omegaNbrGen_le_sigmaNorm hΩ.conjInvariant hK hyX
   have hC2 : Subgroup.centralizer ({t * (g⁻¹ * t * g)} : Set G) ≤ sigmaNorm Ω K := by
-    refine T8.centralizer_le_of_conj hyN ?_
+    refine centralizer_le_of_conj hyN ?_
     have : y⁻¹ * (t * (g⁻¹ * t * g)) * y = t := by rw [← hy]; group
     rw [this]
     exact hCt
@@ -935,3 +936,117 @@ end Asc77
 end
 
 end CFSG.ClassicalInvolution.Q3.Q3T8
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.T8V
+open CFSG.ClassicalInvolution.Asc77
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Asc77.Thompson
+open CFSG.ClassicalInvolution.Asc77.T8V
+set_option linter.unusedSectionVars false
+set_option autoImplicit false
+variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {W : Subgroup G}
+
+public theorem centralizes_of_comm_r (c : Q3CL.Thompson.Ctx Ω W) (ρ : Rep Ω W) {y : G} (hyW : y ∈ W)
+    (hry : ρ.r * y = y * ρ.r) : ∀ x ∈ ρ.R, x * y = y * x := by
+  exact CFSG.ClassicalInvolution.Asc77.T8V.centralizes_of_comm_rE c.toRepHooks ρ hyW hry
+
+end CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.T8V
+
+namespace CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.T8V
+open CFSG.ClassicalInvolution.Asc77
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+open CFSG.ClassicalInvolution.Asc77.Thompson
+open CFSG.ClassicalInvolution.Asc77.T8V
+set_option linter.unusedSectionVars false
+set_option autoImplicit false
+variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {W : Subgroup G}
+
+public theorem centralizes_vg (c : Q3CL.Thompson.Ctx Ω W) (ρ σ : Rep Ω W) (hne : ρ.K ≠ σ.K)
+    (hnot : σ.K ∉ omegaNbr Ω ρ.K) {z v g : G} (hz : IsUniqueInvolution ρ.K z)
+    (hv : IsUniqueInvolution σ.K v) (hg : g ∈ ρ.K ⊓ W) (hgg : g * g = z) :
+    v * g⁻¹ ∈ W ∧ (∀ x ∈ ρ.R, x * (v * g⁻¹) = (v * g⁻¹) * x) ∧
+      (v * g⁻¹) * (v * g⁻¹) = z := by
+  exact CFSG.ClassicalInvolution.Asc77.T8V.centralizes_vgE c.toRepHooks ρ σ hne hnot hz hv hg hgg
+
+end CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.T8V
+
+namespace CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.T8V
+open CFSG.ClassicalInvolution.Asc77
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+open CFSG.ClassicalInvolution.Asc77.Thompson
+set_option linter.unusedSectionVars false
+set_option autoImplicit false
+variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {W : Subgroup G}
+
+public theorem centralizes_inv_of_nbr (c : Q3CL.Thompson.Ctx Ω W) (ρ σ : Rep Ω W) (hnbr : σ.K ∈ omegaNbr Ω
+    ρ.K)
+    {v : G} (hv : IsUniqueInvolution σ.K v) : ∀ x ∈ ρ.R, x * v = v * x := by
+  intro x hx
+  exact Subgroup.mem_centralizer_singleton_iff.mp
+    (T8.rep_le_centralizer c ρ σ (Or.inr hnbr) hv hx)
+
+end CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.T8V
+
+namespace CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.T8V
+open CFSG.ClassicalInvolution.Asc77
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+open CFSG.ClassicalInvolution.Asc77.Thompson
+open CFSG.ClassicalInvolution.Asc77.T8V
+set_option linter.unusedSectionVars false
+set_option autoImplicit false
+variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {W : Subgroup G}
+
+public theorem exists_y_both (c : Q3CL.Thompson.Ctx Ω W) (ρ₁ ρ₂ σ : Rep Ω W) {z₁ z₂ v g h : G}
+    (hn12 : ρ₂.K ∈ omegaNbr Ω ρ₁.K) (hn21 : ρ₁.K ∈ omegaNbr Ω ρ₂.K) (hne1 : ρ₁.K ≠ σ.K)
+    (hne2 : ρ₂.K ≠ σ.K) (hnot1 : σ.K ∉ omegaNbr Ω ρ₁.K) (hnot2 : σ.K ∉ omegaNbr Ω ρ₂.K)
+    (hz₁ : IsUniqueInvolution ρ₁.K z₁) (hz₂ : IsUniqueInvolution ρ₂.K z₂)
+    (hv : IsUniqueInvolution σ.K v) (hg : g ∈ ρ₁.K ⊓ W) (hgg : g * g = z₁)
+    (hh : h ∈ ρ₂.K ⊓ W) (hhh : h * h = z₂) :
+    ∃ y ∈ W, y = v * g⁻¹ * h⁻¹ ∧ y * y = z₁ * z₂ ∧ (∀ x ∈ ρ₁.R, x * y = y * x) ∧
+      (∀ x ∈ ρ₂.R, x * y = y * x) := by
+  exact CFSG.ClassicalInvolution.Asc77.T8V.exists_y_bothE c.toRepHooks ρ₁ ρ₂ σ hn12 hn21 hne1 hne2 hnot1 hnot2 hz₁ hz₂ hv
+    hg hgg hh hhh
+
+end CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.T8V
+
+namespace CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.T8V
+open CFSG.ClassicalInvolution.Asc77
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Asc77.Thompson
+set_option linter.unusedSectionVars false
+set_option autoImplicit false
+variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {W : Subgroup G}
+
+public theorem centralizes_mem_inf_W (c : Q3CL.Thompson.Ctx Ω W) (ρ σ : Rep Ω W) (hnbr : σ.K ∈ omegaNbr Ω
+    ρ.K)
+    {g : G} (hg : g ∈ σ.K ⊓ W) : ∀ x ∈ ρ.R, x * g = g * x :=
+  centralizes_of_comm_r c ρ hg.2 (c.centralizes ρ σ hnbr hg)
+
+end CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.T8V
+
+namespace CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.T8V
+open CFSG.ClassicalInvolution.Asc77
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+open CFSG.ClassicalInvolution.Asc77.Thompson
+set_option linter.unusedSectionVars false
+set_option autoImplicit false
+variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {W : Subgroup G}
+
+public theorem exists_y_left (c : Q3CL.Thompson.Ctx Ω W) (ρ₁ ρ₂ σ : Rep Ω W) {z₁ v g : G}
+    (hn21 : ρ₁.K ∈ omegaNbr Ω ρ₂.K) (hne : ρ₁.K ≠ σ.K) (hnot : σ.K ∉ omegaNbr Ω ρ₁.K)
+    (hσ₂ : σ.K ∈ omegaNbr Ω ρ₂.K) (hz : IsUniqueInvolution ρ₁.K z₁)
+    (hv : IsUniqueInvolution σ.K v) (hg : g ∈ ρ₁.K ⊓ W) (hgg : g * g = z₁) :
+    ∃ y ∈ W, y * y = z₁ ∧ (∀ x ∈ ρ₁.R, x * y = y * x) ∧ (∀ x ∈ ρ₂.R, x * y = y * x) := by
+  obtain ⟨hyW, hy1, hyy⟩ := centralizes_vg c ρ₁ σ hne hnot hz hv hg hgg
+  refine ⟨v * g⁻¹, hyW, hyy, hy1, fun x hx => ?_⟩
+  have h1 : Commute x v := centralizes_inv_of_nbr c ρ₂ σ hσ₂ hv x hx
+  have h2 : Commute x g := centralizes_mem_inf_W c ρ₂ ρ₁ hn21 hg x hx
+  exact (h1.mul_right h2.inv_right)
+
+end CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.T8V

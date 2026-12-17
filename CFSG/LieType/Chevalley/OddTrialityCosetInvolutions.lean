@@ -66,7 +66,7 @@ theorem exists_conj_eq_of_sq_eq_twisted_frobenius_odd
   have hmap : ((graphFixedRootGroup t K σ).map (baseChangeGL (algebraMap K L))).map
       (MulAut.conj (h : ModGL t.tag L)).toMonoidHom =
         (graphFixedRootGroup t K σ).map (baseChangeGL (algebraMap K L)) :=
-    map_conj_eq_of_mem_normalizer (hnorml ⟨h.2, hhF⟩)
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hnorml ⟨h.2, hhF⟩)
   let eH : graphFixedRootGroup t K σ ≃*
       (graphFixedRootGroup t K σ).map (baseChangeGL (algebraMap K L)) :=
     Subgroup.equivMapOfInjective (graphFixedRootGroup t K σ) (baseChangeGL (algebraMap K L))
@@ -169,7 +169,7 @@ theorem odd_triality_field_coset_involution_fixed_p_components
   have hιH : ∀ u, (ιH u : ModGL TwistTag.D4.tag L) = baseChangeGL ι u := fun _ => rfl
   have hFeGL : ∀ u : ModGL TwistTag.D4.tag K, Units.map (entrywiseHom Fe) (baseChangeGL ι u) =
       baseChangeGL ι (Units.map (entrywiseHom η) u) := fun u => by
-    rw [units_map_entrywiseHom_eq_baseChangeGL, units_map_entrywiseHom_eq_baseChangeGL,
+    rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
       baseChangeGL_baseChangeGL, baseChangeGL_baseChangeGL, hFeι]
   have hβ : ∀ u, S (ιH u) = ιH (fieldActor σ δ u) := fun u => by
     apply Subtype.ext

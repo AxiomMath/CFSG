@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.AS91Sec8HPi
 public import CFSG.GroupTheory.ExtendMulEquivIndexTwo
 public import CFSG.Quasithin.Background.TwoM22TwoQuotient
+import CFSG.Shared.LocalAnalysis.ComponentClassification.OuterAutomorphisms_3
 
 public section
 
@@ -36,8 +37,8 @@ theorem exists_mulEquiv_NX
   obtain ⟨t', htN', htC', htt', -, hsup'⟩ := c'.exists_t
   have houtM22 : Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.Outer
       ↥CFSG.Blueprint.NativeSporadic.M22) ≤ 2 :=
-    CFSG.GH74.GLS.IVK.GHInv.card_outer_le_of_card_mulAut_le
-      CFSG.Sporadic.Schreier.m22_center_eq_bot' CFSG.Sporadic.Schreier.m22_mulAut_card
+    S143.InspW2.card_outer_le_of_card_aut
+      J4.center_M22 CFSG.Sporadic.Schreier.m22_mulAut_card
   let e : ↥c'.CX ⧸ Subgroup.center ↥c'.CX ≃* ↥CFSG.Blueprint.NativeSporadic.M22 :=
     (QuotientGroup.quotientMulEquivOfEq c'.qC_ker).symm.trans
       (QuotientGroup.quotientKerEquivOfSurjective c'.qC c'.qC_surjective)

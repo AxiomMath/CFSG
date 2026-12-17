@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.RankOneBender
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Quaternion_2
 
 public section
 
@@ -11,11 +13,6 @@ open CFSG.Open CFSG.ProperTwoGeneratedCore.Assembly
 theorem quaternionTwo_cases : ∀ g : QuaternionGroup 2, ∃ ε : QuaternionGroup 2,
     (ε = 1 ∨ ε = .a 2) ∧ (g = ε ∨ g = ε * .a 1 ∨ g = ε * .xa 0 ∨ g = ε * (.a 1 * .xa 0)) := by
   decide
-
-theorem quaternionTwo_sq : ∀ g : QuaternionGroup 2, g * g = 1 ∨ g * g = .a 2 := by decide
-
-theorem quaternionTwo_comm : ∀ g g' : QuaternionGroup 2,
-    g * g' * g⁻¹ * g'⁻¹ = 1 ∨ g * g' * g⁻¹ * g'⁻¹ = .a 2 := by decide
 
 variable {G : Type} [Group G] [Finite G] {S : Sylow 2 G} {H : Subgroup G} {z : G}
   {J : Subgroup (EscapingQuotient z)}
@@ -90,7 +87,7 @@ theorem quaternionMap_mem (g : QuaternionGroup 2) :
 theorem quaternionMap_sq (g : QuaternionGroup 2) :
     quaternionMap P eP g * quaternionMap P eP g = 1 := by
   rw [← map_mul]
-  rcases quaternionTwo_sq g with h1 | h1 <;> rw [h1]
+  rcases RankThree.PartTwo.Sec18.Item187Proof.q8_sq g with h1 | h1 <;> rw [h1]
   · exact map_one _
   · exact (h.quaternionMap_eq_one_iff P eP _).mpr (Or.inr rfl)
 
@@ -98,7 +95,7 @@ theorem quaternionMap_commute (g g' : QuaternionGroup 2) :
     quaternionMap P eP g * quaternionMap P eP g' =
       quaternionMap P eP g' * quaternionMap P eP g := by
   have h1 : quaternionMap P eP (g * g' * g⁻¹ * g'⁻¹) = 1 :=
-    (h.quaternionMap_eq_one_iff P eP _).mpr (quaternionTwo_comm g g')
+    (h.quaternionMap_eq_one_iff P eP _).mpr (q8_comm g g')
   rw [map_mul, map_mul, map_mul, map_inv, map_inv] at h1
   calc quaternionMap P eP g * quaternionMap P eP g' =
       (quaternionMap P eP g * quaternionMap P eP g' * (quaternionMap P eP g)⁻¹ *

@@ -135,7 +135,7 @@ theorem false_of_kType148_of_J2 {A Y : Subgroup G} [(ker148 A Y).Normal] {e : G}
   rcases hkt.2 with ⟨-, -, h1 | ⟨-, h1⟩ | h1⟩ | ⟨hON, -⟩
   · obtain ⟨φ⟩ := h1
     exact Item148PtRes2.not_isoLThreePi_J2 2 n
-      (Sec15.Proof1511.isoLThreePi_of_mulEquiv (φ.trans ψ) hKpi)
+      (Sec15.isoLThreePi_of_mulEquiv' (φ.trans ψ) hKpi)
   · obtain ⟨φ⟩ := h1
     exact Sec15.Proof1511.not_isoLThreePi_of_A7 φ hKpi
   · obtain ⟨p, f, e', hp, -, -, hL3, -⟩ := h1
@@ -144,7 +144,7 @@ theorem false_of_kType148_of_J2 {A Y : Subgroup G} [(ker148 A Y).Normal] {e : G}
     · exact Or.inl ⟨hq, ⟨ψ.symm.trans χ⟩⟩
     · exact Or.inr ⟨hq, ⟨ψ.symm.trans χ⟩⟩
   · have h1 := card_eq_three_mul_of_isTripleCover hON
-    rw [Nat.card_congr ψ.toEquiv, KFacts.KS14.card_nativeJ2, CFSG.Sporadic.ON.card_ON] at h1
+    rw [Nat.card_congr ψ.toEquiv, KFacts.KS14.card_nativeJ2, CFSG.Sporadic.ON.card_ON_eq] at h1
     omega
 
 theorem false_of_lA_J2_of_kType148 {A L : Subgroup G} {c : G} (hS : Sec14Std G A c L)
@@ -156,7 +156,7 @@ theorem false_of_lA_J2_of_kType148 {A L : Subgroup G} {c : G} (hS : Sec14Std G A
     (hJ2 : Nonempty (↥Lb ⧸ aschbacherSolvableCore 3 ↥Lb ≃* CFSG.Blueprint.NativeSporadic.J2)) :
     False := by
   have hLbe : Lb ∈ lA A e := by
-    rw [← lA_eq_of_zpowers_eq hzb]
+    rw [← Sec13.lA_congr hzb]
     exact hLb
   have heΩ : Subgroup.zpowers e ∈ omegaA A := by
     rw [← hzb]
@@ -480,7 +480,7 @@ theorem step148RankImgGeFieldTopNotK_of_twistR (h422 : Sec4.Item4_22) (h45 : Sec
   have hRαN : img148 A Y A ≤ Subgroup.normalizer (img148 A Y R : Set (↥(Y ⊔ A) ⧸ ker148 A Y)) :=
     img148_le_normalizer hR.1.1.2.2
   have hRαc : img148 A Y R = ⁅img148 A Y R, img148 A Y A⁆ := by
-    rw [← HJRes2.img148_commutator_eq hRM le_sup_right, ← hR.2]
+    rw [← Item148PtRes.img148_commutator hRM le_sup_right, ← hR.2]
   rw [hAeq'] at hRαN hRαc
   obtain ⟨V, hVJ, hV3, hAV, hVK⟩ := hKF _ (img148 A Y J) (img148 A Y K) (img148 A Y (A ⊓ J))
     (alpha148 A Y e he) n hn hJpi hind he3 (img148_mono hKJ) hKe hKs hKpi

@@ -147,13 +147,11 @@ theorem candsO_any :
     List.Forall₂ (fun x y => ∀ f : Nat × Nat → Bool, x.any f = y.any f) candsO candsZ :=
   any_map_perm _ kPO
 
-theorem strictB_eqZ (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
-
 theorem forceL_eq : ∀ (L : List Nat) (k : List Nat → Bool), forceL L k = k L
   | [], _ => rfl
   | a :: L, k => by
     change strictB a (fun a' => forceL L (fun t => k (a' :: t))) = _
-    rw [strictB_eqZ, forceL_eq L]
+    rw [CFSG.KS.PF.strictB_eqP, forceL_eq L]
 
 theorem any_rot2 (L : List Nat) (f : Nat → Bool) : (rot2 L).any f = L.any f := by
   conv_rhs => rw [← List.take_append_drop 2 L]
@@ -174,7 +172,7 @@ theorem prepZ_eq (n w : Nat) (sp0 : List Nat) (R Y : Nat) (cs : List (Nat × Nat
     prepZ n w sp0 R (pinv n w R) (pc n w R R) Y (pc n w Y Y) cs =
       (!canonQ w R Y (pinv n w Y) || prepY n w sp0 R cs Y) := by
   unfold prepZ prepY pq8Pair
-  rw [strictB_eqZ, forceL_eq]
+  rw [CFSG.KS.PF.strictB_eqP, forceL_eq]
   simp only [ppairWitZ_eq]
   cases canonQ w R Y (pinv n w Y) <;> cases Nat.beq (pc n w R R) (pc n w Y Y) <;>
     cases Nat.beq (pc n w R Y) (pc n w Y (pinv n w R)) <;> rfl
@@ -303,7 +301,7 @@ theorem prepE_eq {n w : Nat} (hn : n < 2 ^ 32) (h0 : 0 < n) (sp0 CA CB : List Na
       prepZ n w sp0 R Ri RR Y Y2 (js.map fun j => (lget CA j, lget CB j)) := by
   subst hYi
   unfold prepE prepZ
-  simp only [strictB_eqZ, forceL_eq]
+  simp only [CFSG.KS.PF.strictB_eqP, forceL_eq]
   cases Nat.beq RR Y2
   · rfl
   · cases canonQ w R Y (pinv n w Y)
@@ -377,7 +375,7 @@ theorem allE_none (n w : Nat) (sp0 CA CB : List Nat) (Y Y2 Yi : Nat) :
 theorem pairsZ_spec {Y : Nat} (h : pairsZ Y = true)
     (hYi : pc 120 7 (pc 120 7 Y Y) Y = pinv 120 7 Y) : pairsO8C Y = true := by
   have hc : perRepO.map (List.map fun j => (lget CA j, lget CB j)) = candsO := rfl
-  simp only [pairsZ, strictB_eqZ] at h
+  simp only [pairsZ, CFSG.KS.PF.strictB_eqP] at h
   replace h : allE 120 7 SP CA CB Y (pc 120 7 Y Y) (pc 120 7 (pc 120 7 Y Y) Y) RA RB RC perRepO
       RE = true := by
     cases hc : RC.any (fun RR => Nat.beq RR (pc 120 7 Y Y))

@@ -4,17 +4,11 @@ public import CFSG.Sporadic.HNOddCore.SylowTwo
 public import CFSG.Sporadic.HNOddCore.ThreeInvol
 public import CFSG.Sporadic.HN.Local.ClassCount
 public import CFSG.Sporadic.HN.Local.AltInvolutions
-public import Certificates.Certificate2083
-public import Certificates.Certificate2084
-public import Certificates.Certificate2087
-public import Certificates.Certificate2091
-public import Certificates.Certificate2094
 public import Certificates.Certificate2096
-public import Certificates.Certificate2099
 public import Certificates.Certificate2100
-public import Certificates.Certificate2102
 public import Certificates.Certificate2104
 public import Certificates.Certificate2107
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Type
 
 public noncomputable section
 
@@ -44,10 +38,10 @@ theorem involution_odd_type {σ : Perm (Fin 12)} (h : σ ^ 2 = 1) (hs : sign σ 
   have hs' : (-1 : ℤˣ) ^ Multiset.card σ.cycleType = -1 := by
     rw [← sign_involution h]; exact hs
   have hle : 2 * Multiset.card σ.cycleType ≤ 12 := by
-    have h1 := involution_cycleType h
-    have h2 : σ.cycleType.sum = σ.support.card := Equiv.Perm.sum_cycleType σ
-    have h3 : σ.support.card ≤ 12 := by
-      simpa using Finset.card_le_univ σ.support
+    have h1 := cycleType_eq_replicate_two_of_sq_eq_one h
+    have h2 : σ.cycleType.sum = σ.supportFinset.card := Equiv.Perm.sum_cycleType σ
+    have h3 : σ.supportFinset.card ≤ 12 := by
+      simpa using Finset.card_le_univ σ.supportFinset
     rw [h1] at h2
     simp only [Multiset.sum_replicate, smul_eq_mul] at h2
     omega
@@ -59,7 +53,7 @@ theorem involution_odd_type {σ : Perm (Fin 12)} (h : σ ^ 2 = 1) (hs : sign σ 
   obtain ⟨m, hm⟩ := hodd
   have hk : Multiset.card σ.cycleType = 1 ∨ Multiset.card σ.cycleType = 3 ∨
       Multiset.card σ.cycleType = 5 := by omega
-  rw [involution_cycleType h]
+  rw [cycleType_eq_replicate_two_of_sq_eq_one h]
   rcases hk with hk | hk | hk
   · left; rw [hk]
   · right; left; rw [hk]

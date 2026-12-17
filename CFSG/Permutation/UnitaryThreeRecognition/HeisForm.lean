@@ -2,6 +2,7 @@ module
 
 public import CFSG.Permutation.UnitaryThreeRecognition.HeisNumber
 public import Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 

@@ -19,14 +19,10 @@ public import CFSG.Certificates.CentralKernel
 public import CFSG.Certificates.CosetTableWalkC
 public import CFSG.Certificates.FusionF2
 public import CFSG.Certificates.WordSubgroupHom
-public import CFSG.ClassicalInvolution.ModelFacts.OddCover
 public import CFSG.ClassicalInvolution.ModelFacts.PairFrameExcE8Rank1
 public import CFSG.ClassicalInvolution.ModelFacts.StandardPairDichotomyExcA2Generic
 public import CFSG.ClassicalInvolution.Models.LinearFrames
-public import CFSG.ClassicalInvolution.Models.OrthogonalPairs
-public import CFSG.ClassicalInvolution.Models.Transfer
 public import CFSG.ClassicalInvolution.Models.UnitaryFrames
-public import CFSG.ClassicalInvolution.Models.UnitaryPairs
 public import CFSG.HardMathSupport.Dickson.Bal207.LocalBalClassical
 public import CFSG.HardMathSupport.Dickson.Bal207.LocalBalRows
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.D4Dichotomy
@@ -73,8 +69,6 @@ public import CFSG.Quasithin.Background.A3Structure314Defs
 public import CFSG.Quasithin.Background.C1PackS15212C
 public import CFSG.Quasithin.Background.C1PackS1531Top
 public import CFSG.Quasithin.Background.C2PushThree
-public import CFSG.Quasithin.Background.D2
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F918H5
@@ -127,18 +121,16 @@ public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoOtherDefs
 public import CFSG.RankThree.PartTwo.Sec8.Item87Proof84
 public import CFSG.SignalizerFunctorTheorem.CatalogBridge.NormalFormStabilizer
 public import CFSG.SignalizerFunctorTheorem.CatalogBridge.StabilizerLift
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
-public import CFSG.Walter.J1Props
-public import CFSG.Walter.J1Recog
-public import CFSG.Walter.PSL2Facts
 public import Certificates.Certificate9530
 import CFSG.HardMathSupport.Timmesfeld.CrossChar.UnitaryDiag
 import CFSG.HardMathSupport.Timmesfeld.CrossChar.UnitaryFamily
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Anisotropic
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Standard
 
 public section
 
@@ -166,7 +158,7 @@ theorem exists_orthonormal_eigenbasis (hpq : 3 ∣ ℓ ^ f + 1) {X : primeFormUn
   classical
   have := h.finite
   have : NeZero (3 : ℕ) := ⟨by norm_num⟩
-  obtain ⟨ζ, hζ⟩ := KCUnitaryPlane.exists_primitiveRoot_of_dvd h Nat.prime_three hpq
+  obtain ⟨ζ, hζ⟩ := KFU.exists_isPrimitiveRoot h Nat.prime_three hpq
   set T : Module.End K (Fin n → K) := ((toLinU h n X :
       LinearMap.GeneralLinearGroup K (Fin n → K)) : Module.End K (Fin n → K)) with hT
   have hpow : T ^ 3 = 1 := by
@@ -209,7 +201,7 @@ theorem projMat_comm_of_eigen {X : primeFormUnitary h (idGram K n)} {b : Fin n �
       _ = μ * idForm h n b v := by rw [h1]
   apply Matrix.toLin'.injective
   refine LinearMap.ext fun v => ?_
-  simp only [Matrix.toLin'_apply, ← Matrix.mulVec_mulVec, projMat_mulVec, Matrix.mulVec_smul, hXb,
+  simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, ← Matrix.mulVec_mulVec, projMat_mulVec, Matrix.mulVec_smul, hXb,
     h2, mul_smul, smul_comm μ]
 
 theorem torusMat_comm_of_eigen {X : primeFormUnitary h (idGram K n)} {b₁ b₂ : Fin n → K}
@@ -375,8 +367,8 @@ theorem core_centralizer_primeFormP_eq_bot
       obtain rfl : w = z := hinj hwz
       exact Subgroup.mem_centralizer_singleton_iff.1 hw
   rw [hc]
-  exact W2.core_eq_bot_of_noNormalPPrime Nat.prime_three
-    ((W2.noNormalPPrime_map_iff _ hinj _).2 hN)
+  exact AQ2.core_eq_bot_of_noNormalPPrime Nat.prime_three
+    ((AQ2.noNormalPPrime_map_iff _ hinj _).2 hN)
 
 theorem fieldCoreAt_three_of_outer (hn : 4 ≤ n) (hpq : 3 ∣ ℓ ^ f + 1)
     (hpg : ¬ 3 ∣ Nat.gcd n (ℓ ^ f + 1)) {x : MulAut (primeFormP h (idGram K n))}
@@ -396,7 +388,7 @@ theorem fieldCoreAt_three_of_outer (hn : 4 ≤ n) (hpq : 3 ∣ ℓ ^ f + 1)
   have hσp : (primeFormFieldFactor h hC hn3 hne x) ^ 3 = 1 := by rw [← map_pow, hx3, map_one]
   have hσord : orderOf (primeFormFieldFactor h hC hn3 hne x) = 3 := orderOf_eq_prime hσp hσ1
   obtain ⟨-, -, -, -, -, M, hM⟩ :=
-    CFSG.HardMathSupport.Lang.Coordinator.unitary_prime_semilinear_field_descent' h hn3 hne
+    RankThree.UnitaryDescent.unitary_prime_semilinear_field_descent_core h hn3 hne
       Nat.prime_three (by norm_num) x hxord _ rfl hσord
   set u := primeFormConjHom h (idGram K n) M with hu
   set σ := primeFormFieldFactor h hC hn3 hne x with hσ

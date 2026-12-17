@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBTwoThreeRank
+import CFSG.Shared.Mathlib.LinearAlgebra.FiniteDimensional.Defs_2
 
 public section
 
@@ -22,7 +23,7 @@ theorem exists_minimal_node (hK : Nat.card K = 2) (X : Subgroup (Module.End K V)
       ∀ g' ∈ X, g' ≠ 1 → finrank K (LinearMap.range ((g : Module.End K V) - 1)) ≤
         finrank K (LinearMap.range ((g' : Module.End K V) - 1)) := by
   classical
-  have := finite_units_end (K := K) (V := V)
+  have := finite_endUnits (k := K) (S := V)
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hval3 : ∀ x ∈ X, (x : Module.End K V) ^ 3 = 1 := fun x hx => by
     rw [← Units.val_pow_eq_pow_val, hexp x hx, Units.val_one]

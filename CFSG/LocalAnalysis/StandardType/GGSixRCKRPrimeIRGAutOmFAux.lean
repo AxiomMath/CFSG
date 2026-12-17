@@ -10,6 +10,7 @@ public import CFSG.LocalAnalysis.StandardType.GGRootInvolutionExceptional
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotFiveMain
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotPlusFourF6
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotPlusFourGlobal
+import CFSG.Shared.LieType.Universal.SpinOmega.Center
 
 public section
 
@@ -35,7 +36,7 @@ theorem irgOF_center_eq_bot
     (g : ℕ) :
     Subgroup.center (ggU .POmegaPlus 4 g).K = ⊥ := by
   dsimp [ggU, LieType.Universal.lieUniversal]
-  exact CFSG.SeitzReduction.OmegaPilot.center_spinGroup_quadPlus_eq_bot'
+  exact SeitzReduction.SymplecticPilot.q2Omega_center_spinGroup_quadPlus_eq_bot
     CFSG.SeitzReduction.OmegaPilot.d4_three_le
 
 noncomputable def irgOF_quotBotEquiv

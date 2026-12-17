@@ -5,6 +5,7 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A6Inputs13_3
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A6Statements
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.Statements
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
+import CFSG.Shared.Quasithin.H13.StatementsL2
 
 public section
 
@@ -62,7 +63,7 @@ theorem stmt13_5_2_of_inputs_F4 (h1332 : Stmt13_3_2_F4) (h13316 : Stmt13_3_16_F4
       by_cases hA5 : quasithinO2QuotientIso K (alternatingGroup (Fin 5))
       · have hKN : K ≤ Subgroup.normalizer (VK : Set G) := hVK.2.2.1
         obtain ⟨e⟩ := nonempty_mulEquiv_of_realizes (altCoreModel_faithful (by norm_num)) hcore
-        obtain ⟨φ, hφ⟩ := exists_surjective_autOn hKN
+        obtain ⟨φ, hφ⟩ := Vol2.Ch11.SecB.exists_autOn_surjective hKN
         exact false_of_surjective_alt6_of_alt5 hA5 (e.toMonoidHom.comp φ) (e.surjective.comp hφ)
       · exact hSp (h1341 G T K VK (h4 (Or.inl hA5)) hVK hne)
     · exact ⟨hslc, hc, Or.inr (Or.inr hsl)⟩

@@ -132,7 +132,7 @@ theorem frob4P_centralizer_layer_le_normalizer (hS : Standing4 G) (hU : uniqueFo
   rw [inf_comm]
   have hpg : IsPGroup 2 ↥(pCoreOf 2 (UC6.dataOfSetup4 hS hU S).M ⊓
       centralizer (rankThreeLayer (centralizer (P₀ : Set G)) : Set G)) :=
-    (uc22p22qh_isPGroup_pCoreOf _).to_inf_left
+    (Quasithin.H13.I1277.pcore_isPGroup _).to_inf_left
   obtain ⟨k, hk⟩ := hpg.exists_card_eq
   have hdvd := Subgroup.card_dvd_of_le (inf_le_right (a := pCoreOf 2 (UC6.dataOfSetup4 hS hU S).M)
     (b := centralizer (rankThreeLayer (centralizer (P₀ : Set G)) : Set G)))

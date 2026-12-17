@@ -1,6 +1,9 @@
 module
 
 public import CFSG.CGT.PushingUpLit.SolKNA.QuatLieLTExc
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -12,17 +15,11 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.HighestRoot
 open CFSG.Assembly.LowTwoRank (StatedLieTag StatedLieAdmissible)
 open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 
-theorem exists_factor_of_surjective {K A X : Type*} [Group K] [Group A] [Group X] (θ : K →* A)
-    (hθ : Function.Surjective θ) (ψ : K →* X) (h : θ.ker ≤ ψ.ker) :
-    ∃ κ : A →* X, ∀ k, κ (θ k) = ψ k :=
-  ⟨θ.liftOfSurjective hθ ⟨ψ, h⟩, fun k => θ.liftOfRightInverse_comp_apply _
-    (Function.rightInverse_surjInv hθ) ⟨ψ, h⟩ k⟩
-
 theorem exists_iso_of_cover {K A X : Type*} [Group K] [Group A] [Group X] (θ : K →* A)
     (hθ : Function.Surjective θ) (hker : θ.ker ≤ Subgroup.center K) (hA : Subgroup.center A = ⊥)
     (ψ : K →* X) (hψ : Function.Surjective ψ) (hψk : ψ.ker = Subgroup.center K) :
     ∃ κ : A →* X, Function.Surjective κ ∧ Function.Injective κ ∧ ∀ k, κ (θ k) = ψ k := by
-  obtain ⟨κ, hκ⟩ := exists_factor_of_surjective θ hθ ψ (hψk ▸ hker)
+  obtain ⟨κ, hκ⟩ := exists_factor θ hθ ψ (hψk ▸ hker)
   refine ⟨κ, fun x => ?_, ?_, hκ⟩
   · obtain ⟨k, rfl⟩ := hψ x
     exact ⟨θ k, hκ k⟩
@@ -35,14 +32,6 @@ theorem exists_iso_of_cover {K A X : Type*} [Group K] [Group A] [Group X] (θ : 
     have hc : θ k ∈ Subgroup.center A :=
       Subgroup.map_center_le_center hθ ⟨k, hψk ▸ hk, rfl⟩
     rwa [hA] at hc
-
-theorem map_conj_map_hom {K A : Type*} [Group K] [Group A] (θ : K →* A) (H : Subgroup K)
-    (g : K) :
-    (H.map (MulAut.conj g).toMonoidHom).map θ = (H.map θ).map (MulAut.conj (θ g)).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext x
-  simp [map_mul, map_inv]
 
 section Cover
 
@@ -95,7 +84,7 @@ theorem kill_E6_aux {X : Type} [Group X] [Finite X]
   refine kill_of_cover .E6 (idx0 .E6) witE6 isolatedCheck_E6 (symmetrizer_le_one .E6 rfl _)
     (by decide) (e6Isogeny (GaloisField 3 1)) (e6Isogeny_surjective _) hker' ψ hψ hker
     (R := R) (g := g) ?_ ht ht2
-  rw [hRimg, hg, map_conj_map_hom]
+  rw [hRimg, hg, Timmesfeld.RankOne.map_map_conj]
 
 theorem kill3At_E6 : Kill3At .E6 0 := by
   intro X _ _ ψ hψ hker R hR t ht ht2 _
@@ -140,7 +129,7 @@ theorem kill_E7_aux {X : Type} [Group X] [Finite X]
   refine kill_of_cover .E7 (idx0 .E7) witE7 isolatedCheck_E7 (symmetrizer_le_one .E7 rfl _)
     (by decide) (e7Isogeny (GaloisField 3 1)) (e7Isogeny_surjective _) hker' ψ hψ hker
     (R := R) (g := g) ?_ ht ht2
-  rw [hRimg, hg, map_conj_map_hom]
+  rw [hRimg, hg, Timmesfeld.RankOne.map_map_conj]
 
 theorem kill3At_E7 : Kill3At .E7 0 := by
   intro X _ _ ψ hψ hker R hR t ht ht2 _

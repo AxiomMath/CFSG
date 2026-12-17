@@ -3,6 +3,7 @@ module
 
 public import CFSG.Sporadic.Co1.Module.InvSpec
 public import Certificates.Data.CFSGNative.Co1.TwoB
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Star_7
 
 public section
 
@@ -25,7 +26,7 @@ theorem validRows_mulRows {X Y : Array ℕ} (hX : validRows X = true) (hY : vali
   simp only [validRows, Bool.and_eq_true, beq_iff_eq, Array.all_eq_true, decide_eq_true_eq]
   refine ⟨by simp [mulRows, hXs], fun i hi => ?_⟩
   simp only [mulRows, Array.getElem_map]
-  exact vecMulN_lt Y (validRows_getD hY) _
+  exact KC.Co1Orb.vecMulN_lt24 Y (validRows_getD hY) _
 
 theorem gtOK_sound {G : Array (Array ℕ)} {T : GTree} (h : gtOK G T = true)
     (gg : ℕ → NativeSporadic.Co1) (hg : ∀ l < G.size, matHom (gg l) = rowsMatrix 24 G[l]!) :
@@ -38,7 +39,7 @@ theorem gtOK_sound {G : Array (Array ℕ)} {T : GTree} (h : gtOK G T = true)
   unfold gtOK at h
   simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at h
   obtain ⟨⟨⟨⟨⟨hpos, hpar⟩, hlab⟩, hall⟩, hdist⟩, hclosed⟩ := h
-  have hpt := CFSG.Sporadic.Th.allIn_eq_true.1 hall
+  have hpt := KS.PK.mth_allIn_iff.1 hall
   have hvalid : ∀ i < T.pts.size, validRows T.pts[i]! = true := by
     intro i hi
     have hp := hpt i (Nat.zero_le _) hi
@@ -85,8 +86,8 @@ theorem gtOK_sound {G : Array (Array ℕ)} {T : GTree} (h : gtOK G T = true)
       ∃ j < T.pts.size, T.pts[j]! = mulRows 24 T.pts[i]! G[l]! := by
     intro i hi l hl
     unfold gtClosed at hclosed
-    have h1 := CFSG.Sporadic.Th.allIn_eq_true.1 hclosed i (Nat.zero_le _) hi
-    have h2 := CFSG.Sporadic.Th.allIn_eq_true.1 h1 l (Nat.zero_le _) hl
+    have h1 := KS.PK.mth_allIn_iff.1 hclosed i (Nat.zero_le _) hi
+    have h2 := KS.PK.mth_allIn_iff.1 h1 l (Nat.zero_le _) hl
     rw [Std.HashSet.contains_ofList] at h2
     have h3 := List.contains_iff_mem.1 h2
     obtain ⟨j, hj, hje⟩ := List.getElem_of_mem h3
@@ -162,7 +163,7 @@ theorem gtInter_card_le {G : Array (Array ℕ)} {T : GTree}
     simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at h
     obtain ⟨⟨⟨⟨⟨-, -⟩, -⟩, hall⟩, -⟩, -⟩ := h
     intro i hi
-    have hp := CFSG.Sporadic.Th.allIn_eq_true.1 hall i (Nat.zero_le _) hi
+    have hp := KS.PK.mth_allIn_iff.1 hall i (Nat.zero_le _) hi
     simp only [gtPointOK, Bool.and_eq_true] at hp
     exact hp.1
   let F : Finset ℕ := (Finset.range T.pts.size).filter fun i =>

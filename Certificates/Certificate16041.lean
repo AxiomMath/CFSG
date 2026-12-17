@@ -1,7 +1,7 @@
 module
 
 public import CFSG.Sporadic.HNSchreier.Involution
-public import CFSG.Sporadic.HNSchreier.FALocalCheck
+public import Certificates.Certificate2097
 
 public section
 

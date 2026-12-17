@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TA3SmallTools
 public import CFSG.ClassicalInvolution.Q3.TL3DichMain
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -94,7 +95,7 @@ theorem fstar_quot_twisted {L : Subgroup Y} (hLc : CFSG.IsComponent L) (hLn : L.
       rw [_root_.commutator_def, ← Subgroup.map_top_of_surjective _ hs, ← Subgroup.map_commutator,
         ← _root_.commutator_def, hperf, Subgroup.map_top_of_surjective _ hs]
     have := hsimple
-    obtain ⟨a, b, hab⟩ := TA3.exists_ne_comm_of_commutator_eq_top hperf'
+    obtain ⟨a, b, hab⟩ := exists_mul_ne_of_perfect hperf'
     exact ⟨e.symm a, e.symm b, fun h => hab (by simpa using congrArg e h)⟩
   have hFS : genFittingFStar Y = L ⊔ genFittingFitting Y := by
     simp only [CFSG.Open.genFittingFStar.eq_sup]

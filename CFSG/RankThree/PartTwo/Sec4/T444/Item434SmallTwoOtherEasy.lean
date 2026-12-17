@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.SectionRank.EvenCover.Symplectic
 import CFSG.RankThree.PartTwo.Sec4.Item47Unitary
 import CFSG.Models.PGLOrders
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoOtherDefs
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -18,17 +19,6 @@ open CFSG.Assembly.LowTwoRank (StatedSp StatedProj)
 namespace Item434SmallTwoOther
 
 variable {G : Type} [Group G] [Finite G] {A M Q : Subgroup G}
-
-theorem not_isPerfect_perm_six : ¬ Group.IsPerfect (Equiv.Perm (Fin 6)) := by
-  intro hp
-  have hle : commutator (Equiv.Perm (Fin 6)) ≤ (Equiv.Perm.sign : Equiv.Perm (Fin 6) →* ℤˣ).ker :=
-    Group.Abelianization.commutator_le_ker _
-  have hmem : Equiv.swap (0 : Fin 6) 1 ∈ commutator (Equiv.Perm (Fin 6)) := by
-    rw [hp.1]
-    exact Subgroup.mem_top _
-  have h1 := MonoidHom.mem_ker.mp (hle hmem)
-  rw [Equiv.Perm.sign_swap (by decide)] at h1
-  exact absurd h1 (by decide)
 
 theorem false_of_sp42 (h : Ctx434Core G A M Q)
     (e₀ : layer G ⧸ Subgroup.center (layer G) ≃* projSp 2 (GaloisField 2 1)) : False := by
@@ -47,9 +37,6 @@ theorem false_of_sp42 (h : Ctx434Core G A M Q)
   let θ := ((e₀.trans (projSpEquivStatedProj 2 (GaloisField 2 1))).trans ψ).trans ω
   exact not_isPerfect_perm_six (Group.IsPerfect.ofSurjective (f := θ.toMonoidHom) θ.surjective)
 
-theorem card_projSU_three_two_two : Nat.card (projSU 3 2 2) = 62400 :=
-  CFSG.PGLModel.card_projSU_three_four
-
 theorem not_three_dvd_card_outer_projSU_three_two_two :
     ¬ 3 ∣ Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.Outer (projSU 3 2 2)) :=
   fun h3 => by
@@ -59,9 +46,9 @@ theorem not_three_dvd_card_outer_projSU_three_two_two :
 theorem false_of_u34 (h : Ctx434Core G A M Q)
     (e₀ : layer G ⧸ Subgroup.center (layer G) ≃* projSU 3 2 2) : False := by
   have : Finite (projSU 3 2 2) :=
-    Nat.finite_of_card_ne_zero (by rw [card_projSU_three_two_two]; norm_num)
+    Nat.finite_of_card_ne_zero (by rw [PGLModel.card_projSU_three_four]; norm_num)
   exact false_of_not_nine_dvd h e₀ not_three_dvd_card_outer_projSU_three_two_two
-    (by rw [card_projSU_three_two_two]; norm_num)
+    (by rw [PGLModel.card_projSU_three_four]; norm_num)
 
 end Item434SmallTwoOther
 

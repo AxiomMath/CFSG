@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBGeneralLinear
 public import CFSG.Quasithin.Vol2.Ch10SecAShape
 public import CFSG.Quasithin.Background.F1Models
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -13,22 +14,6 @@ namespace CFSG.Quasithin.Vol2.Ch10.SecB.SL2Inv
 open CFSG.Quasithin
 
 variable {Kt : Type} [Group Kt]
-
-theorem subsingleton_of_perfect_of_solvable {R : Type*} [Group R] [hs : Group.IsSolvable R]
-    (hR : ⁅(⊤ : Subgroup R), (⊤ : Subgroup R)⁆ = ⊤) : Subsingleton R := by
-  obtain ⟨n, hn⟩ := hs.solvable
-  have h : ∀ k, Subgroup.derivedSeries R k = ⊤ := by
-    intro k
-    induction k with
-    | zero => exact Subgroup.derivedSeries_zero R
-    | succ k ih => rw [Subgroup.derivedSeries_succ, ih, hR]
-  rw [h n] at hn
-  constructor
-  intro a b
-  have ha : a ∈ (⊥ : Subgroup R) := hn ▸ Subgroup.mem_top a
-  have hb : b ∈ (⊥ : Subgroup R) := hn ▸ Subgroup.mem_top b
-  rw [Subgroup.mem_bot] at ha hb
-  rw [ha, hb]
 
 theorem two_le_of_perfect (hKp : ⁅(⊤ : Subgroup Kt), (⊤ : Subgroup Kt)⁆ = ⊤) {F : Type} [Field F]
     [Finite F] {m : ℕ} (hF : Nat.card F = 2 ^ m)
@@ -55,7 +40,7 @@ theorem two_le_of_perfect (hKp : ⁅(⊤ : Subgroup Kt), (⊤ : Subgroup Kt)⁆ 
     have h := Subgroup.map_commutator (⊤ : Subgroup Kt) ⊤ (QuotientGroup.mk' (CFSG.pCore 2 Kt))
     rw [hKp, Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective _)] at h
     exact h.symm
-  have hsub := subsingleton_of_perfect_of_solvable hperf
+  have hsub := subsingleton_of_perfect hperf
   let u : Matrix.SpecialLinearGroup (Fin 2) F := ⟨!![1, 1; 0, 1], by simp [Matrix.det_fin_two]⟩
   have hu : u ≠ 1 := by
     intro h

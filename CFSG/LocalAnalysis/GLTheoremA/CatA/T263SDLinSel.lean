@@ -54,20 +54,6 @@ theorem lift_commutes (h2 : (2 : K) = 0) (hn0 : 0 < n) {A : GL (Fin n) K} {w : p
   have h3 := eq_of_proj_eq_of_two_pow h2 hn0 h2' hgk h1
   exact mem_fixSubgroup_slConjugation_iff.1 (mem_fixSubgroup.2 h3)
 
-omit [Finite K] in
-theorem gl_apply_inv_apply {V : Type*} [AddCommGroup V] [Module K V]
-    (g : LinearMap.GeneralLinearGroup K V) (v : V) :
-    (g : Module.End K V) (((g⁻¹ : LinearMap.GeneralLinearGroup K V) : Module.End K V) v) = v := by
-  rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel]
-  rfl
-
-omit [Finite K] in
-theorem gl_inv_apply_apply {V : Type*} [AddCommGroup V] [Module K V]
-    (g : LinearMap.GeneralLinearGroup K V) (v : V) :
-    ((g⁻¹ : LinearMap.GeneralLinearGroup K V) : Module.End K V) ((g : Module.End K V) v) = v := by
-  rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel]
-  rfl
-
 theorem bad_block_trivial (h2 : (2 : K) = 0) (hn : 3 ≤ n) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hK : p = 3 → 4 ≤ Nat.card K) {A B : GL (Fin n) K}
     (hsq : Squarefree (minpoly K (glA A : Module.End K 𝒱)))
@@ -115,14 +101,14 @@ theorem bad_block_trivial (h2 : (2 : K) = 0) (hn : 3 ≤ n) {p : ℕ} (hp : p.Pr
   have hinvfix : ∀ t ∈ primaryComponent (glA A : Module.End K 𝒱) h,
       (((glA B)⁻¹ : LinearMap.GeneralLinearGroup K 𝒱) : Module.End K 𝒱) t = t := by
     intro t ht
-    have := gl_inv_apply_apply (glA B) t
+    have := OddSolvableUnitary.inv_apply_apply (glA B) t
     rwa [hfix t ht] at this
   have hw : (((slGL n K g)⁻¹ : LinearMap.GeneralLinearGroup K 𝒱) : Module.End K 𝒱) v ∈
       primaryComponent (glA A : Module.End K 𝒱) h :=
     apply_mem_primaryComponent (mem_gl_centralizer.mp (inv_mem hgc)) hv
   rw [hzt, map_mul, map_inv, slGL_slConjugation]
   simp only [Units.val_mul, mul_apply_eq_comp]
-  rw [hinvfix _ hw, gl_apply_inv_apply, hfix v hv]
+  rw [hinvfix _ hw, OddSolvableUnitary.apply_inv_apply, hfix v hv]
 
 variable {A : GL (Fin n) K}
 
@@ -157,7 +143,7 @@ theorem not_scalar_on_block (h2 : (2 : K) = 0) {B : GL (Fin n) K}
     have h1 : ((glA B : LinearMap.GeneralLinearGroup K 𝒱) : Module.End K 𝒱) (w₂ : 𝒱) =
         ((c • w₂ : 𝒲[h]) : 𝒱) := hc w₂
     have h2' : ((glA B : LinearMap.GeneralLinearGroup K 𝒱) : Module.End K 𝒱) (w₂ : 𝒱) = (w : 𝒱) :=
-      gl_apply_inv_apply (glA B) (w : 𝒱)
+      OddSolvableUnitary.apply_inv_apply (glA B) (w : 𝒱)
     have hw₃ : ((slGL n K g : LinearMap.GeneralLinearGroup K 𝒱) : Module.End K 𝒱) (w₂ : 𝒱) ∈ 𝒲[h] :=
       apply_mem_primaryComponent (mem_gl_centralizer.mp hgc) w₂.2
     let w₃ : 𝒲[h] := ⟨((slGL n K g : LinearMap.GeneralLinearGroup K 𝒱) : Module.End K 𝒱) (w₂ : 𝒱), hw₃⟩
@@ -174,7 +160,7 @@ theorem not_scalar_on_block (h2 : (2 : K) = 0) {B : GL (Fin n) K}
       _ = ((slGL n K g : LinearMap.GeneralLinearGroup K 𝒱) : Module.End K 𝒱)
           (((glA B : LinearMap.GeneralLinearGroup K 𝒱) : Module.End K 𝒱) (w₂ : 𝒱)) := by rw [h1]
       _ = ((slGL n K g : LinearMap.GeneralLinearGroup K 𝒱) : Module.End K 𝒱) (w : 𝒱) := by rw [h2']
-      _ = t := gl_apply_inv_apply (slGL n K g) t
+      _ = t := OddSolvableUnitary.apply_inv_apply (slGL n K g) t
   have hy : (slGL n K zt) ^ (2 ^ k) = 1 := by rw [← map_pow, hzt2, map_one]
   have hztl : ∀ w : 𝒲[h], ((slGL n K zt : LinearMap.GeneralLinearGroup K 𝒱) : Module.End K 𝒱) (w : 𝒱) =
       ((algebraMap K (AdjoinRoot h) l • w : 𝒲[h]) : 𝒱) := by

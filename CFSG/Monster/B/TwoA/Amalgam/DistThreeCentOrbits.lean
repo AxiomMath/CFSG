@@ -3,6 +3,10 @@ module
 public import CFSG.Monster.B.TwoA.Amalgam.DistThreeCentLocal
 public import CFSG.Monster.B.TwoA.Amalgam.DistThreeCentConn
 public import CFSG.Monster.B.TwoA.Amalgam.DistThreeCentFull
+import CFSG.Mathlib.Algebra.Group.Hom.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -73,14 +77,6 @@ theorem cvMul_eq_of_mem_rootOrbit (h : IsCompatLocal u ρ iu) (hρc : ρ c = bet
   exact (commute_betaStarElt_of_mem_jStar hmem).symm
 
 end Root
-
-private theorem ncard_neighborSet
-    (u : CVert) : (cgraph.neighborSet u).ncard = 3968055 := by
-  rw [← Nat.card_coe_set_eq, natCard_neighborSet_eq, natCard_neighborSet_cv0_eq]
-
-theorem eq_one_or_eq_of_mem_zpowers_two {G : Type*} [Group G] {a x : G} (ha : orderOf a = 2)
-    (hx : x ∈ Subgroup.zpowers a) : x = 1 ∨ x = a :=
-  (Short.mem_zpowers_iff_of_orderOf_eq_two ha).1 hx
 
 theorem native_distance_three_pair_two_local_root_orbits
     (hL : DistThreeLabelsInput)
@@ -200,8 +196,8 @@ theorem native_distance_three_pair_two_local_root_orbits
     have hmem := (fix_neighborSet_iff u (clabelS v)).1 ⟨hcu, hall⟩
     rw [← coe_clabelS] at hmem
     have hmem' : clabelS v ∈ Subgroup.zpowers (clabelS u) :=
-      (mem_zpowers_subtype_iff (clabelS u) (clabelS v)).2 hmem
-    rcases eq_one_or_eq_of_mem_zpowers_two (orderOf_clabelS u) hmem' with e | e
+      (mem_zpowers_sub (clabelS u) (clabelS v)).2 hmem
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements (orderOf_clabelS u) hmem' with e | e
     · have h2 := orderOf_clabelS v
       rw [e, orderOf_one] at h2
       exact absurd h2 (by decide)

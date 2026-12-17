@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneBSlices
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneSpBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public noncomputable section
 
@@ -17,14 +18,6 @@ open CFSG.ComponentClassification.Burgoyne.Proj CFSG.ComponentClassification.Bur
 open scoped commutatorElement MatrixGroups
 
 variable {K : Type} [Field K]
-
-theorem lam_zero_commute_lam_one (X Y : SL(2, K)) :
-    lam (k := K) (0 : Fin 2) X * lam 1 Y = lam 1 Y * lam 0 X := by
-  apply statedSp_ext
-  simp only [Subgroup.coe_mul, Units.val_mul, coe_lam]
-  refine (IsSupp.commute (isSupp_pairMat _) (isSupp_pairMat _) ?_).eq
-  rw [Set.disjoint_left]
-  rintro x (rfl | rfl) (h | h) <;> simp_all
 
 theorem lrInv_zero_mul_lrInv_one :
     (((lrInv K (0 : Fin 2) * lrInv K 1 : StatedSp 2 K) : GL (Fin 2 ⊕ Fin 2) K) :
@@ -42,7 +35,7 @@ theorem lrInv_mul_self [Field K] (i : Fin 2) : lrInv K i * lrInv K i = 1 :=
 theorem lrInv_one_inv_mul :
     (lrInv K (1 : Fin 2))⁻¹ * lrInv K (0 : Fin 2) = lrInv K 0 * lrInv K 1 := by
   rw [inv_eq_of_mul_eq_one_right (lrInv_mul_self 1)]
-  exact (lam_zero_commute_lam_one (sl2Diag (-1)) (sl2Diag (-1))).symm
+  exact (GH74.GLS.Stage2.Signalizer.Odd87.spLam_zero_commute_one (sl2Diag (-1)) (sl2Diag (-1))).symm
 
 theorem projH_lrInv_one :
     projH (StatedSp 2 K) (lrInv K 1) = projH (StatedSp 2 K) (lrInv K (0 : Fin 2)) := by
@@ -65,7 +58,7 @@ theorem slice_commute {a b : MulAut (StatedProj (StatedSp 2 K))}
     a * b = b * a := by
   obtain ⟨_, ⟨X, rfl⟩, rfl⟩ := ha
   obtain ⟨_, ⟨Y, rfl⟩, rfl⟩ := hb
-  rw [← map_mul, ← map_mul, lam_zero_commute_lam_one]
+  rw [← map_mul, ← map_mul, GH74.GLS.Stage2.Signalizer.Odd87.spLam_zero_commute_one]
 
 theorem conjProjH_lrInv (i : Fin 2) : conjProjH (StatedSp 2 K) (lrInv K i) = sp4u K := by
   fin_cases i
@@ -102,7 +95,7 @@ theorem slice_inter
     rintro ⟨a, ha⟩
     exact Subtype.ext (slice_commute ha hx₁)
   rw [hZ] at hxZ
-  exact eq_one_or_eq_of_mem_zpowers (by rw [pow_two]; exact hu2) hxZ
+  exact mem_zpowers_of_sq (by rw [pow_two]; exact hu2) hxZ
 
 omit [Finite K] in
 theorem slice_le_centralizer_sp4u (i : Fin 2) :

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Sol78Functor
 public import CFSG.LocalAnalysis.SignalizerFunctor.AmbientCommutators
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -24,37 +26,12 @@ theorem map_pPrimeCore_map_subtype_of_eq (φ : MulAut X) {H K : Subgroup X}
   subst hK
   exact map_pPrimeCore_map_subtype φ H
 
-theorem map_centralizer_singleton_aut (φ : MulAut X) (b : X) :
-    (centralizer ({b} : Set X)).map φ.toMonoidHom = centralizer ({φ b} : Set X) := by
-  ext h
-  simp only [mem_map, mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
-  constructor
-  · rintro ⟨g, hg, rfl⟩
-    exact hg.map φ.toMonoidHom
-  · intro hh
-    refine ⟨φ.symm h, ?_, by simp⟩
-    simpa using hh.map φ.symm.toMonoidHom
-
-theorem map_centralizer_aut (φ : MulAut X) (E : Subgroup X) :
-    (centralizer (E : Set X)).map φ.toMonoidHom =
-      centralizer ((E.map φ.toMonoidHom : Subgroup X) : Set X) := by
-  ext h
-  simp only [mem_map, mem_centralizer_iff, MulEquiv.coe_toMonoidHom, SetLike.mem_coe]
-  constructor
-  · rintro ⟨g, hg, rfl⟩ _ ⟨e, he, rfl⟩
-    rw [← map_mul, ← map_mul, hg e he]
-  · intro hh
-    refine ⟨φ.symm h, fun e he => ?_, by simp⟩
-    apply φ.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact hh _ ⟨e, he, rfl⟩
-
 theorem thetaFunctor_map_aut (φ : MulAut X) (E : Subgroup X) (b : X) :
     (SolAltLit.thetaFunctor E b).map φ.toMonoidHom =
       SolAltLit.thetaFunctor (E.map φ.toMonoidHom) (φ b) := by
   unfold SolAltLit.thetaFunctor
   rw [Subgroup.map_sup, Subgroup.map_commutator, Subgroup.map_inf _ _ _ φ.injective,
-    map_pPrimeCore_map_subtype_of_eq φ (map_centralizer_singleton_aut φ b),
+    map_pPrimeCore_map_subtype_of_eq φ (map_centralizer_singleton_mulAut φ b),
     map_pPrimeCore_map_subtype_of_eq φ (map_centralizer_aut φ E)]
 
 theorem signalizerCompletion_map_aut (φ : MulAut X) (E B : Subgroup X) :
@@ -91,7 +68,7 @@ theorem oddCore_le_normalizer_of_theta [Finite X] {E W : Subgroup X} {b : X}
   set O := (pPrimeCore 2 (centralizer ({b} : Set X))).map (centralizer ({b} : Set X)).subtype
     with hOdef
   have hEO : E ≤ normalizer (O : Set X) :=
-    hEb.trans (Sol78.le_normalizer_map_subtype (pPrimeCore 2 (centralizer ({b} : Set X))))
+    hEb.trans (LocalAnalysis.RankFourTheoremC.PEmpty.I292.le_normalizer_map_subtype (pPrimeCore 2 (centralizer ({b} : Set X))))
   have hcop : Nat.Coprime 2 (Nat.card O) := by
     rw [hOdef, Subgroup.card_map_of_injective (centralizer ({b} : Set X)).subtype_injective]
     exact pPrimeCore_coprime_card

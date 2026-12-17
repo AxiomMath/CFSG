@@ -73,9 +73,9 @@ theorem layerCount3_odd {n : ℕ} (hadm : StatedLieAdmissible .POmegaOdd n 3 1)
         Nat.card (TauCeti.QuadraticMap.orthogonalGroup (detQ (K := GaloisField 3 1))) =
       N * Nat.card (TauCeti.QuadraticMap.orthogonalGroup (detQ (K := GaloisField 3 1))) := by
   have hn3 : 3 ≤ n := hadm.2.2.1
-  have h2 : (2 : GaloisField 3 1) ≠ 0 := Q3W.two_ne_zero_gf3
+  have h2 : (2 : GaloisField 3 1) ≠ 0 := two_ne_zero_gf3
   obtain ⟨j, rfl⟩ : ∃ j, n = j + 3 := ⟨n - 3, by omega⟩
-  have key := orth_layer_count3 (Q := quadOdd (j + 3) (GaloisField 3 1)) Q3W.odd_gf3
+  have key := orth_layer_count3 (Q := quadOdd (j + 3) (GaloisField 3 1)) Quasithin.Ch3E213M.OLB.odd_card_gf3
     (Q3TWY.centralQuot3_odd hn3) hR₀ ((oddIsometry (GaloisField 3 1) (j + 2)).trans
       (hypSumCongr (oddIsometry (GaloisField 3 1) (j + 1)))) hN
   refine ⟨j, rfl, ?_⟩
@@ -95,12 +95,12 @@ theorem layerCount3_minus {n : ℕ} (hadm : StatedLieAdmissible .POmegaMinus n 3
         Nat.card (TauCeti.QuadraticMap.orthogonalGroup (detQ (K := GaloisField 3 1))) =
       N * Nat.card (TauCeti.QuadraticMap.orthogonalGroup (detQ (K := GaloisField 3 1))) := by
   have hn4 : 4 ≤ n := hadm.2.2
-  have h2 : (2 : GaloisField 3 1) ≠ 0 := Q3W.two_ne_zero_gf3
+  have h2 : (2 : GaloisField 3 1) ≠ 0 := two_ne_zero_gf3
   have hirr := minusCoeffs_irr 3 1
   obtain ⟨j, rfl⟩ : ∃ j, n = j + 4 := ⟨n - 4, by omega⟩
   have key := orth_layer_count3
     (Q := quadMinus (j + 4) (GaloisField 3 1) (minusCoeffs 3 1).1 (minusCoeffs 3 1).2)
-    Q3W.odd_gf3 (Q3TY.centralQuot3_minus hadm) hR₀
+    Quasithin.Ch3E213M.OLB.odd_card_gf3 (Q3TY.centralQuot3_minus hadm) hR₀
     ((minusIsometry (GaloisField 3 1) (j + 2) (minusCoeffs 3 1).1 (minusCoeffs 3 1).2).trans
       (hypSumCongr (minusIsometry (GaloisField 3 1) (j + 1) (minusCoeffs 3 1).1
         (minusCoeffs 3 1).2))) hN
@@ -132,7 +132,7 @@ theorem layerCount3_plus {n : ℕ} (hadm : StatedLieAdmissible .POmegaPlus n 3 1
     intro M hM R₀ hR₀ hN
     subst hM
     obtain ⟨j, rfl⟩ : ∃ j, n = j + 4 := ⟨n - 4, by omega⟩
-    have hk := orth_layer_count3 (Q := quadPlus (j + 4) (GaloisField 3 1)) Q3W.odd_gf3
+    have hk := orth_layer_count3 (Q := quadPlus (j + 4) (GaloisField 3 1)) Quasithin.Ch3E213M.OLB.odd_card_gf3
       (Q3TY.centralQuot3_plus hn4) hR₀
       ((plusIsometry (GaloisField 3 1) (j + 3)).trans
         (hypSumCongr (plusIsometry (GaloisField 3 1) (j + 2)))) hN

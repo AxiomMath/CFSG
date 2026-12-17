@@ -11,6 +11,8 @@ public import CFSG.Timmesfeld.ARS.Sec12Center
 public import CFSG.Timmesfeld.ARS.Sec13Closed
 public import CFSG.Timmesfeld.ARS.Sec13Maximal
 public import CFSG.Timmesfeld.Special.TwoCore
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -65,7 +67,7 @@ theorem twinYP1On_of_visible_row (hPL : ∀ t n, P t n → ListedTwin t n)
     (hP4 : Ih8G2D4 p f) (hH : TwinFrameHyp51 p f) (hGenT : TwinYGenTOn p f P)
     (hVis : TwinYVisibleOn p f P) : TwinYP1On p f P := by
   intro G _ _ _ hnab K z S tY nY hrow hP hshape T hT clsT e
-  have hcen : Subgroup.center G = ⊥ := CoreAssembly.center_eq_bot hnab
+  have hcen : Subgroup.center G = ⊥ := center_eq_bot_of_nonabelian hnab
   have hΩ : HypOmegaMod p f (𝒞 K) := hΩall G hnab S.odd S.five K z S.cls S.below
   have hA : ∀ M ∈ 𝒞 K, AEmpty (𝒞 K) M :=
     aEmpty_of_twinExact hAE hcls hnab S hrow (hPL tY nY hP) hshape
@@ -202,7 +204,7 @@ theorem exists_twinData {tY : LTag} {nY : ℕ} (hcls : TwinInvolution p f) (hrow
     ∃ T : Subgroup G, IsTwinAt (𝒞 K) K T z ∧ IsClassicalMember p f T z ∧
       Nonempty (TwinElt K T z) := by
   obtain ⟨hG2, hD4, hnA1⟩ := hrow.tag_facts
-  have hcen : Subgroup.center G = ⊥ := CoreAssembly.center_eq_bot hnab
+  have hcen : Subgroup.center G = ⊥ := center_eq_bot_of_nonabelian hnab
   have hKiso : ∀ N ∈ centralizingMembers (𝒞 K) {z}, N ≠ K → Commutes K N := fun N hN hNK =>
     (S.cp_at_member hcen (CoreAssembly.mem_conjClass_self K) S.cls hN).resolve_right hNK
   obtain ⟨T, hT, hTK, hTiso⟩ : ∃ T ∈ centralizingMembers (𝒞 K) {z}, T ≠ K ∧
@@ -215,7 +217,7 @@ theorem exists_twinData {tY : LTag} {nY : ℕ} (hcls : TwinInvolution p f) (hrow
   have hTwin : IsTwinAt (𝒞 K) K T z := ⟨hT, hTK, hTiso, hKiso⟩
   have clsT : IsClassicalMember p f T z := hcls G hnab K z S tY nY hrow hshape T hTwin
   obtain ⟨e⟩ := exists_twinElt S.cls clsT (S.exact K (CoreAssembly.mem_conjClass_self K))
-    (S.exact T hT.1) (odd_natCard_galoisField S.odd S.five)
+    (S.exact T hT.1) (odd_card_galoisField S.odd S.five)
   exact ⟨T, hTwin, clsT, ⟨e⟩⟩
 
 theorem twinYNoCentralOn_psp2 :

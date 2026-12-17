@@ -21,7 +21,7 @@ theorem alternatingGroup_prod_bot_le_wSup {k l : ℕ} (hk : 5 ≤ k) :
   have hAq : CFSG.IsQuasisimple ↥(alternatingGroup (Fin k)) :=
     (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mp
       ((CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_open _).mpr
-        (CFSG.CGT.PushingUpLit.BHS.isQuasisimple_alternatingGroup hk))
+        (UniquenessCase.PartTwo.TwelveThirteen.isQuasisimple_alternatingGroup hk))
   exact CFSG.IsQuasisimple.of_mulEquiv
     ((Subgroup.prodEquiv (alternatingGroup (Fin k)) (⊥ : Subgroup (Perm (Fin l)))).trans
       MulEquiv.prodUnique) hAq
@@ -34,7 +34,7 @@ theorem bot_prod_alternatingGroup_le_wSup {k l : ℕ} (hl : 5 ≤ l) :
   have hAq : CFSG.IsQuasisimple ↥(alternatingGroup (Fin l)) :=
     (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mp
       ((CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_open _).mpr
-        (CFSG.CGT.PushingUpLit.BHS.isQuasisimple_alternatingGroup hl))
+        (UniquenessCase.PartTwo.TwelveThirteen.isQuasisimple_alternatingGroup hl))
   exact CFSG.IsQuasisimple.of_mulEquiv
     ((Subgroup.prodEquiv (⊥ : Subgroup (Perm (Fin k))) (alternatingGroup (Fin l))).trans
       MulEquiv.uniqueProd) hAq
@@ -42,14 +42,14 @@ theorem bot_prod_alternatingGroup_le_wSup {k l : ℕ} (hl : 5 ≤ l) :
 theorem perm_three_prod_bot_le_wSup {l : ℕ} :
     (⊤ : Subgroup (Perm (Fin 3))).prod (⊥ : Subgroup (Perm (Fin l))) ≤
       wSup (Perm (Fin 3) × Perm (Fin l)) :=
-  le_wSup_of_normal_of_mulEquiv (Subgroup.prod_normal _ _)
+  le_wSup_of_normal_symThree (Subgroup.prod_normal _ _)
     ((Subgroup.prodEquiv (⊤ : Subgroup (Perm (Fin 3))) (⊥ : Subgroup (Perm (Fin l)))).trans
       (MulEquiv.prodUnique.trans Subgroup.topEquiv))
 
 theorem bot_prod_perm_three_le_wSup {k : ℕ} :
     ((⊥ : Subgroup (Perm (Fin k))).prod (⊤ : Subgroup (Perm (Fin 3)))) ≤
       wSup (Perm (Fin k) × Perm (Fin 3)) :=
-  le_wSup_of_normal_of_mulEquiv (Subgroup.prod_normal _ _)
+  le_wSup_of_normal_symThree (Subgroup.prod_normal _ _)
     ((Subgroup.prodEquiv (⊥ : Subgroup (Perm (Fin k))) (⊤ : Subgroup (Perm (Fin 3)))).trans
       (MulEquiv.uniqueProd.trans Subgroup.topEquiv))
 

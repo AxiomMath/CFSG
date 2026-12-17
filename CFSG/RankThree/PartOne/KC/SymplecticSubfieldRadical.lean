@@ -16,7 +16,7 @@ open Matrix CFSG CFSG.Assembly.LowTwoRank CFSG.LocalAnalysis.ComponentInitial
   CFSG.ComponentClassification.PresentationLocal CFSG.ComponentClassification.StandardRecognition
   CFSG.Monster.Existence.Compat
 open CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag (proj)
-open CFSG.LieType.SteinbergBR (solvableRadical_map_equiv not_isSolvable_of_isPerfect)
+open CFSG.LieType.SteinbergBR (solvableRadical_map_equiv)
 open scoped commutatorElement
 
 theorem solvableRadical_eq_bot_of_simple {G : Type*} [Group G] [Finite G] [IsSimpleGroup G]
@@ -29,7 +29,7 @@ theorem solvableRadical_eq_bot_of_simple {G : Type*} [Group G] [Finite G] [IsSim
     rw [h] at hsol
     have : Group.IsSolvable G := Group.isSolvable_of_surjective
       (f := (Subgroup.topEquiv : (⊤ : Subgroup G) ≃* G).toMonoidHom) (MulEquiv.surjective _)
-    exact not_isSolvable_of_isPerfect this
+    exact AGLEmbeddingD2.Wilson.Proving.not_isSolvable_of_isPerfect this
 
 theorem solvableRadical_sympFour : solvableRadical sympFour = ⊥ := by
   set R := solvableRadical sympFour with hR
@@ -48,7 +48,7 @@ theorem solvableRadical_sympFour : solvableRadical sympFour = ⊥ := by
       have : Group.IsSolvable ↥(commutator sympFour) :=
         Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hle)
           (Subgroup.inclusion_injective hle)
-      exact not_isSolvable_of_isPerfect this
+      exact AGLEmbeddingD2.Wilson.Proving.not_isSolvable_of_isPerfect this
   have hcomm : ∀ x ∈ R, ∀ h ∈ commutator sympFour, h * x = x * h := by
     intro x hx h hh
     have h1 : x * h⁻¹ * x⁻¹ ∈ commutator sympFour := hG'.conj_mem _ (inv_mem hh) x
@@ -106,7 +106,7 @@ theorem simple_perfect_statedProj {k : Type} [Field k] [Finite k] (hr : 2 ≤ r)
 
 @[expose] noncomputable def statedProjEquivSympFour {k : Type} [Field k] [Finite k]
     (hk : Nat.card k = 2) : StatedProj (StatedSp 2 k) ≃* sympFour :=
-  (statedProjEquivOfBot (StatedSp 2 k) (statedScalars_eq_bot hk)).trans
+  (statedProjEquivOfBot (StatedSp 2 k) (LocalAnalysis.RankThreeTheoremC.KFactProofs.statedScalars_eq_bot_of_card_two hk)).trans
     ((statedSpEquiv 2 k).trans ((sympMapEquiv (ringEquivZMod2 hk)).trans
       (MulEquiv.ofBijective symplecticToSympFour symplecticToSympFour_bijective)))
 

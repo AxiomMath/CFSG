@@ -3,6 +3,9 @@ module
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.DirectProduct
 public import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryComplements
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Defs
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -86,16 +89,10 @@ theorem admits_wSub {A B X : Subgroup Γ} (hA : IsMulCommutative A) (hAX : Admit
   refine ⟨key a ha x, fun hx => ?_⟩
   simpa [mul_assoc] using key a⁻¹ (inv_mem ha) _ hx
 
-theorem isMulCommutative_of_le {A F : Subgroup Γ} (hA : IsMulCommutative A) (hFA : F ≤ A) :
-    IsMulCommutative F :=
-  ⟨⟨fun x y => Subtype.ext (by
-    have := mul_comm' (⟨x, hFA x.2⟩ : A) ⟨y, hFA y.2⟩
-    simpa using congrArg Subtype.val this)⟩⟩
-
 theorem exists_isCompl_of_le {p : ℕ} (hp : p.Prime) {A : Subgroup Γ} (hA : IsElemAbelian p A)
     {D F : Subgroup Γ} (hDF : D ≤ F) (hFA : F ≤ A) :
     ∃ E : Subgroup Γ, E ≤ F ∧ D ⊓ E = ⊥ ∧ D ⊔ E = F := by
-  have : IsMulCommutative F := isMulCommutative_of_le hA.1 hFA
+  have : IsMulCommutative F := section15_isMulCommutative_of_le hA.1 hFA
   let _ : CommGroup F := { (inferInstance : Group F) with mul_comm := mul_comm' }
   obtain ⟨E', hE'⟩ := CFSG.SignalizerFunctor.Helpers.elementary_abelian_isCompl_exists p hp F
     (fun x => Subtype.ext (by simpa using hA.2 x (hFA x.2))) (D.subgroupOf F)
@@ -112,32 +109,13 @@ theorem exists_zpow_mul_eq {p : ℕ} (hp : p.Prime) {i : ℤ} (hi : ¬ (p : ℤ)
   obtain ⟨u, v, huv⟩ := hcop
   exact ⟨v, -u, by linarith⟩
 
-theorem mem_zpowers_zpow {p : ℕ} (hp : p.Prime) {g : Γ} (hg : g ^ p = 1) {i : ℤ}
-    (hi : ¬ (p : ℤ) ∣ i) : g ∈ Subgroup.zpowers (g ^ i) := by
-  obtain ⟨j, k, hjk⟩ := exists_zpow_mul_eq hp hi
-  refine ⟨j, ?_⟩
-  show (g ^ i) ^ j = g
-  rw [← zpow_mul, hjk, zpow_add, zpow_one, zpow_mul, zpow_natCast, hg, one_zpow, mul_one]
-
-theorem zpow_eq_one_of_dvd {p : ℕ} {g : Γ} (hg : g ^ p = 1) {i : ℤ} (hi : (p : ℤ) ∣ i) :
-    g ^ i = 1 := by
-  obtain ⟨k, rfl⟩ := hi
-  rw [zpow_mul, zpow_natCast, hg, one_zpow]
-
-theorem pow_eq_one_of_isElemAbelian {p : ℕ} {A : Subgroup Γ} (hA : IsElemAbelian p A) {a : Γ}
-    (ha : a ∈ A) : a ^ p = 1 := hA.2 a ha
-
-theorem commute_of_mem {A : Subgroup Γ} (hA : IsMulCommutative A) {a b : Γ} (ha : a ∈ A)
-    (hb : b ∈ A) : Commute a b :=
-  congrArg Subtype.val (mul_comm' (⟨a, ha⟩ : A) ⟨b, hb⟩)
-
 theorem mem_sup_zpowers_iff {A C : Subgroup Γ} (hA : IsMulCommutative A) (hCA : C ≤ A) {a : Γ}
     (ha : a ∈ A) {z : Γ} :
     z ∈ C ⊔ Subgroup.zpowers a ↔ ∃ c ∈ C, ∃ i : ℤ, c * a ^ i = z := by
   have hcomm : ∀ x ∈ C, ∀ y ∈ Subgroup.zpowers a, Commute x y := by
     intro x hx y hy
-    exact commute_of_mem hA (hCA hx) ((Subgroup.zpowers_le.mpr ha) hy)
-  rw [mem_sup_iff_of_commute hcomm]
+    exact commute_of_mem_comm hA (hCA hx) ((Subgroup.zpowers_le.mpr ha) hy)
+  rw [OddTranspositions.PartThree.DerivedShared.mem_sup_of_commute hcomm]
   constructor
   · rintro ⟨c, hc, l, hl, rfl⟩
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hl
@@ -151,10 +129,10 @@ theorem mem_sup_zpowers_of_not_mem {p : ℕ} (hp : p.Prime) {A C : Subgroup Γ}
   obtain ⟨c, hc, i, rfl⟩ := (mem_sup_zpowers_iff hA.1 hCA ha).mp hb
   have hi : ¬ (p : ℤ) ∣ i := by
     intro hdvd
-    rw [zpow_eq_one_of_dvd (pow_eq_one_of_isElemAbelian hA ha) hdvd, mul_one] at hbC
+    rw [zpow_eq_one_of_dvd (Quasithin.F7.isElemAbelian_pow_eq_one hA ha) hdvd, mul_one] at hbC
     exact hbC hc
   have h1 : a ∈ Subgroup.zpowers (a ^ i) :=
-    mem_zpowers_zpow hp (pow_eq_one_of_isElemAbelian hA ha) hi
+    mem_zpowers_zpow hp (Quasithin.F7.isElemAbelian_pow_eq_one hA ha) hi
   have h2 : a ^ i ∈ C ⊔ Subgroup.zpowers (c * a ^ i) := by
     have h := Subgroup.mul_mem_sup (inv_mem hc : c⁻¹ ∈ C)
       (Subgroup.mem_zpowers (c * a ^ i))
@@ -217,8 +195,8 @@ theorem dvd_of_zpow_mul_zpow_mem {p : ℕ} (hp : p.Prime) {A C : Subgroup Γ}
     (hA : IsElemAbelian p A) {x y : Γ} (hx : x ∈ A) (hy : y ∈ A) (hxC : x ∉ C)
     (hyx : y ∉ C ⊔ Subgroup.zpowers x) {s t : ℤ} (h : x ^ s * y ^ t ∈ C) :
     (p : ℤ) ∣ s ∧ (p : ℤ) ∣ t := by
-  have hxp := pow_eq_one_of_isElemAbelian hA hx
-  have hyp := pow_eq_one_of_isElemAbelian hA hy
+  have hxp := Quasithin.F7.isElemAbelian_pow_eq_one hA hx
+  have hyp := Quasithin.F7.isElemAbelian_pow_eq_one hA hy
   have ht : (p : ℤ) ∣ t := by
     by_contra ht
     refine hyx ?_
@@ -306,7 +284,7 @@ theorem exists_three_semiregular {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {A C N
   · by_cases hxyN : x * y ∈ N
     · have h2 : x * y ^ 2 ∉ N := fun h => hyN (by
         have := mul_mem h (inv_mem hxyN)
-        have hxy : x * y = y * x := (commute_of_mem hA.1 hx hy).eq
+        have hxy : x * y = y * x := (commute_of_mem_comm hA.1 hx hy).eq
         have e : x * y ^ 2 * (x * y)⁻¹ = y := by
           calc x * y ^ 2 * (x * y)⁻¹ = x * y * x⁻¹ := by group
             _ = y * x * x⁻¹ := by rw [hxy]

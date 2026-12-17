@@ -9,11 +9,6 @@ namespace CFSG.Quasithin.Vol2.Ch11.SecB
 
 open CFSG.Open CFSG.Blueprint CFSG.Quasithin.H13 CFSG.Quasithin.Vol2.Ch11.SecA
 
-theorem conjSubgroup_eq_bot_iff {G : Type} [Group G] {X : Subgroup G} {g : G} :
-    conjSubgroup X g = ⊥ ↔ X = ⊥ :=
-  ⟨fun h => by rw [← E3.conjSubgroup_conj_inv X g, h, E3.conjSubgroup_bot],
-    fun h => by rw [h, E3.conjSubgroup_bot]⟩
-
 variable {G : Type} [Group G] [Finite G] {T L I : Subgroup G} {n : ℕ} {V₁ V₂ : Subgroup G}
 
 theorem autI_mem_aSet_n (hI : In24) (h : Hyp24 T L I n V₁ V₂) {g : G}

@@ -41,6 +41,7 @@ public import CFSG.RankThree.PartOne.S12.InputsBase
 public import CFSG.RankThree.PartOne.S8.Statements
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -74,21 +75,6 @@ theorem sz32_exists_outside_fixed {R Ω : Type} [Group R] [Finite R] [MulAction 
   rw [h1, ← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card (α := R), hΩ, hR] at hb
   omega
 
-theorem sz32_conjNormal_injective {X : Type} [Group X] (K : Subgroup X) [K.Normal]
-    (hKc : centralizer (K : Set X) = ⊥) :
-    Function.Injective (MulAut.conjNormal : X →* MulAut K) := by
-  rw [injective_iff_map_eq_one]
-  intro x hx
-  have : x ∈ centralizer (K : Set X) := by
-    rw [mem_centralizer_iff]
-    intro k hk
-    have := congrArg (fun a : MulAut K => ((a ⟨k, hk⟩ : K) : X)) hx
-    simp only [MulAut.conjNormal_apply, MulAut.one_apply] at this
-    calc k * x = (x * k * x⁻¹) * x := by rw [this]
-      _ = x * k := by group
-  rw [hKc] at this
-  exact Subgroup.mem_bot.mp this
-
 theorem sz32_map_conjNormal_eq_inner {X : Type} [Group X] (K : Subgroup X) [K.Normal] :
     K.map (MulAut.conjNormal : X →* MulAut K) = inner K := by
   ext a
@@ -101,7 +87,7 @@ theorem sz32_map_conjNormal_eq_inner {X : Type} [Group X] (K : Subgroup X) [K.No
 theorem sz32_index_dvd_card_outer {X : Type} [Group X] (K : Subgroup X) [K.Normal]
     (hKc : centralizer (K : Set X) = ⊥) : K.index ∣ Nat.card (Outer K) := by
   have h := Subgroup.index_map_of_injective (H := K) (f := (MulAut.conjNormal : X →* MulAut K))
-    (sz32_conjNormal_injective K hKc)
+    (conjNormal_injective_of_centralizer_eq_bot K hKc)
   rw [sz32_map_conjNormal_eq_inner] at h
   exact ⟨_, h⟩
 
@@ -119,7 +105,7 @@ theorem sz32_factorization_five : (162688000 : ℕ).factorization 5 = 3 := by
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   have h : (162688000 : ℕ) = 5 ^ 3 * (2 ^ 10 * 31 * 41) := by norm_num
   rw [h, Nat.factorization_mul (by norm_num) (by norm_num)]
-  simp only [Finsupp.add_apply]
+  simp only [add_apply]
   rw [Nat.Prime.factorization_pow (by norm_num)]
   have : ¬ 5 ∣ 2 ^ 10 * 31 * 41 := by norm_num
   rw [Nat.factorization_eq_zero_of_not_dvd this]
@@ -292,7 +278,7 @@ theorem sz32_outer_acts_nontrivially
     simpa using h2
   obtain ⟨t, htP, hft⟩ := (sz32_data K hK P).aut hSz hsimple hOut hf
   have : u = (t : X) := by
-    apply sz32_conjNormal_injective K hKc
+    apply conjNormal_injective_of_centralizer_eq_bot K hKc
     rw [hft]
     exact MulAut.conjNormal_val.symm
   exact huK (this ▸ t.2)
@@ -325,7 +311,7 @@ theorem sz32_lemma45 :
   obtain ⟨hKn, hKc, hKT⟩ := hK
   have : K.Normal := hKn
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
-  obtain ⟨u, huU, huK⟩ := IsConcreteLE.not_le_iff_exists.1 hshape
+  obtain ⟨u, huU, huK⟩ := not_le_iff_exists_mem_notMem.1 hshape
   have hu1 : u ≠ 1 := fun h => huK (h ▸ K.one_mem)
   have hU : U₀ = zpowers u := eq_zpowers_of_card_prime Nat.prime_five hUc huU hu1
   have hord : orderOf u = 5 := by rw [← Nat.card_zpowers, ← hU, hUc]

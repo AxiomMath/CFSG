@@ -4,6 +4,7 @@ public import Mathlib.GroupTheory.OrderOfElement
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.A6FactsCore
 public import Mathlib.Data.Sym.Sym2.Init
 public import Mathlib.Tactic.NormNum.GCD
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -55,13 +56,6 @@ theorem codeN_injective : Function.Injective (codeN n) := by
 theorem codeN_length (σ : Equiv.Perm (Fin n)) : (codeN n σ).length = n := by
   unfold codeN; exact List.length_ofFn
 
-theorem getD_mem_or_default' {α : Type*} (l : List α) (m : ℕ) (d : α) :
-    l.getD m d ∈ l ∨ l.getD m d = d := by
-  rw [List.getD_eq_getElem?_getD]
-  cases h : l[m]? with
-  | none => right; simp
-  | some a => left; simpa using List.mem_of_getElem? h
-
 theorem buildCodes_foldl_specN {gens : List (Equiv.Perm (Fin n))} {gc : List (List ℕ)}
     (hgc : gens.map (codeN n) = gc) :
     ∀ (t : List (ℕ × ℕ)) (acc : List (List ℕ)),
@@ -81,11 +75,11 @@ theorem buildCodes_foldl_specN {gens : List (Equiv.Perm (Fin n))} {gc : List (Li
     · rw [List.mem_singleton] at hc
       rw [hc]
       have h1 : ∃ y ∈ Submonoid.closure {g | g ∈ gens}, codeN n y = acc.getD pk.1 (List.range n) := by
-        rcases getD_mem_or_default' acc pk.1 (List.range n) with h | h
+        rcases getD_mem_or acc pk.1 (List.range n) with h | h
         · exact hacc _ h
         · exact ⟨1, Submonoid.one_mem _, by rw [codeN_one, h]⟩
       have h2 : ∃ y ∈ Submonoid.closure {g | g ∈ gens}, codeN n y = gc.getD pk.2 (List.range n) := by
-        rcases getD_mem_or_default' gc pk.2 (List.range n) with h | h
+        rcases getD_mem_or gc pk.2 (List.range n) with h | h
         · have h' : gc.getD pk.2 (List.range n) ∈ gens.map (codeN n) := by rw [hgc]; exact h
           obtain ⟨g, hg, hgc'⟩ := List.mem_map.mp h'
           exact ⟨g, Submonoid.subset_closure hg, hgc'⟩

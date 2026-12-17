@@ -30,8 +30,7 @@ theorem card_UG_ge {N : M5} (hN0 : N ≠ 0) (hNN : N * N = 0) : 16 ≤ Nat.card 
     intro h0
     apply hN0
     have hf0 : f = 0 := LinearMap.range_eq_bot.mp h0
-    have : Matrix.toLin' N = 0 := hf0
-    simpa using this
+    exact Matrix.mulVecLin_injective (hf0.trans Matrix.mulVecLin_zero.symm)
   have hrn := LinearMap.finrank_range_add_finrank_ker f
   rw [Module.finrank_fin_fun (ZMod 2)] at hrn
   have hr1 : 1 ≤ finrank (ZMod 2) (LinearMap.range f) := by

@@ -35,7 +35,7 @@ theorem adRefl_eq_self_iff (i : Fin Tag.E6.rank) (v : Fin Tag.E6.rank → ZMod 3
     have hi := congrFun h i
     simp only [adRefl, Pi.sub_apply, Pi.smul_apply, smul_eq_mul] at hi
     rw [show ((Tag.E6.cartan i i : ℤ) : ZMod 3) = 2 by
-      rw [cartan_diag]; norm_num] at hi
+      rw [RCKRP.rckIo_cartan_diag_E6]; norm_num] at hi
     have h2' : v i * 2 = 0 := sub_eq_self.mp hi
     have h2 : (2 : ZMod 3) * v i = 0 := by rwa [mul_comm] at h2'
     exact (mul_eq_zero.mp h2).resolve_left (by decide)
@@ -641,7 +641,7 @@ theorem ggTorusAutCardDvdSCr_of_e6ThreeModel
         obtain ⟨u, hu⟩ := hS_range x hx
         exact ⟨u, Subtype.ext hu⟩
     have hcard := Nat.card_congr (Equiv.ofBijective _ hbij)
-    rw [NoOffExc.card_weyl_E6] at hcard
+    rw [HardMathSupport.Timmesfeld.Tables.T1b.card_weylGroup_E6] at hcard
     exact hcard.symm
   have hdvd := Subgroup.card_dvd_of_le hSA
   rwa [hcardS] at hdvd

@@ -7,6 +7,7 @@ public import Mathlib.GroupTheory.SpecificGroups.Alternating
 import all CFSG.LocalAnalysis.StandardType.ClassicalPosition.BlockModelSelfDualPOmegaMinus
 import CFSG.LocalAnalysis.StandardType.GGSixRCKC1IIpAltEightOmega
 import CFSG.LocalAnalysis.StandardType.GGSixRCKC1IIpSLOrder
+import CFSG.Shared.LocalAnalysis.StandardType.GGRootCentralizerOmegaSpin
 
 public section
 
@@ -85,7 +86,7 @@ theorem minus_component_eq_of_finrank_six
       bmsdm_iota₁ k f S h1 h2 hS he.1 (Spin.quadMinus 3 (GaloisField 2 f) β γ) hnd
         (bmsdm_glue k f S h1 θ) θ hE hθ (bmsdm_r3m_range f β γ hirr)
     exact bmsdm_component_eq k f S h1 h2 (Spin.quadMinus 3 (GaloisField 2 f) β γ)
-      (bmsdm_r3m_quasisimple f β γ hirr) ι₁ ⟨hι₁inj, hι₁range⟩ hJe
+      (ClassicalPosition.bmsdm_r3m_quasisimple f β γ hirr) ι₁ ⟨hι₁inj, hι₁range⟩ hJe
 
 theorem rckIIp_POmegaMinus_selfDual_fixed
     {X : Type} [Group X] {n f : ℕ} (hn : 4 ≤ n) (hf : 1 ≤ f)

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.F918Z3Ca
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -40,8 +42,8 @@ theorem semiSumHom_semiSumHom {F : Type} [Field F] [CharP F 2] {d : ℕ} {ϑ : F
     (hinv : ∀ M : Matrix (Fin d) (Fin d) F, B₁ * (B₁ * M.map ϑ * B₂).map ϑ * B₂ = M)
     (M : Matrix (Fin d) (Fin d) F) : semiSumHom ϑ B₁ B₂ (semiSumHom ϑ B₁ B₂ M) = 0 := by
   have hM : semiHom ϑ B₁ B₂ (semiHom ϑ B₁ B₂ M) = M := hinv M
-  have e1 : M + M = 0 := add_self_eq_zero F M
-  have e2 : semiHom ϑ B₁ B₂ M + semiHom ϑ B₁ B₂ M = 0 := add_self_eq_zero F _
+  have e1 : M + M = 0 := add_self_eq_zero_of_charTwo F M
+  have e2 : semiHom ϑ B₁ B₂ M + semiHom ϑ B₁ B₂ M = 0 := add_self_eq_zero_of_charTwo F _
   have : semiSumHom ϑ B₁ B₂ (semiSumHom ϑ B₁ B₂ M) =
       (M + M) + (semiHom ϑ B₁ B₂ M + semiHom ϑ B₁ B₂ M) := by
     simp only [semiSumHom, AddMonoidHom.add_apply, AddMonoidHom.id_apply, map_add, hM]

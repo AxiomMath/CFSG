@@ -11,6 +11,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSixtyOne
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Sixteen24
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Sixteen24R
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Sixteen24Beta
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -90,7 +91,7 @@ theorem Case167_7F.sixteen_fiftyNine (D : Data G) (hx : DataExt D) (hSg : UC6S84
   obtain ⟨hr, hδ⟩ := h7.sixteen_fiftyEight D hx h61 hH
   have hP := hH.hyp125.pairFacts
   have h3le : ∀ p ∈ D.sig, 3 ≤ CFSG.pRank p ↥D.M := fun p hp => by
-    rw [UC6.groupPRank_eq_pRank]
+    rw [UniqueFourCatalog.groupPRank_eq_pRank]
     exact hSg.three_le p hp
   have hW : E3.wClos V 0 D.T ≤ centralizer (V : Set G) := by
     refine E3.wClos_le_of_forall fun A hA => ?_

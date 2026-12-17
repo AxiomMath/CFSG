@@ -2,7 +2,6 @@ module
 
 public import CFSG.GH74.Generic.BProg.B2.GenLocU3E8Elem
 public import Certificates.Kernel.ThCent.Leaves
-public import CFSG.Certificates.Kernel.Th.Spec.GjBase
 public import CFSG.Certificates.Kernel.Th.Spec.Ts2324
 public import CFSG.GH74.GLS.C3.Layer1.Back112Iv2
 public import CFSG.GH74.GLS.C3.Layer1.Th2Cent5
@@ -19,8 +18,6 @@ public import CFSG.GH74.GLS.IVK.L2.Lemma13fc
 public import CFSG.GH74.GLS.IVK.L2.Lemma14f
 public import CFSG.GH74.GLS.IVK.L2.Lemma19b
 public import CFSG.GH74.GLS.IVK.Prod.Lemma31
-public import CFSG.GH74.GLS.IVK.Proofs
-public import CFSG.GH74.GLS.IVK.Statements
 public import CFSG.GH74.GLS.LU.Ident
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Statements
@@ -70,6 +67,8 @@ public import CFSG.Sporadic.ThSchreier.GlobalData
 public import CFSG.Sporadic.ThSchreier.LocalOrbitBase1
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ConjugatedInvertedSubgroup
 public import CFSG.Walter.W67.Section5.Lemma57
+public import CFSG.GH74.GLS.IVK.Statements.Sec11
+public import CFSG.GH74.GLS.IVK.Statements.Sec9
 
 public section
 
@@ -89,10 +88,10 @@ theorem sl2_eq_top_of_dvd {K₀ : Type} [Field K₀] [Finite K₀] (hK : Nat.car
   classical
   have : Fintype K₀ := Fintype.ofFinite K₀
   have hG : Nat.card SL(2, K₀) = 336 := by
-    rw [CFSG.RankThree.SubgroupLists.card_sl2_field, hK]
+    rw [BenderSuzuki.External.huppert614_card_specialLinearGroup, hK]
     norm_num
   have h7 : (7 : K₀) = 0 := by
-    have := FiniteField.cast_card_eq_zero K₀
+    have := Nat.cast_card_eq_zero K₀
     rwa [← Nat.card_eq_fintype_card, hK] at this
   have h2 : (2 : K₀) ≠ 0 := by
     intro h2

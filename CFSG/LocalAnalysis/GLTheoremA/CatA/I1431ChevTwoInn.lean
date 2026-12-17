@@ -10,6 +10,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieCompIdxLinear
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieCompIdxUnitary
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieOrderBridgeHolds
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.AssemblyAll
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -23,31 +25,9 @@ open CFSG.ComponentClassification.OuterAutomorphisms (innAutDerived)
 open CFSG.HardMathSupport.Solomon.LocalBalance
 open CFSG.Timmesfeld CFSG.Timmesfeld.Orders
 
-theorem ordTwistedA_three_two : ordTwistedA 3 (2 ^ 1) = 25920 := by
-  decide +kernel
-
-theorem ordTwistedA_two_four : ordTwistedA 2 (2 ^ 2) = 62400 := by
-  decide +kernel
-
 theorem not_mem_evenOrders_u42 : (25920 : ℕ) ∉ evenOrdersExceptUnitarySp4 := by
   intro hm
-  exact (evenOrdersExceptUnitarySp4_ne hm).1 3 1 (by norm_num) le_rfl ordTwistedA_three_two.symm
-
-theorem ordTwistedA_eq_orderTwistedA_of_pos (n Q : ℕ) (hQ : 1 ≤ Q) :
-    ordTwistedA n Q = orderTwistedA n Q := by
-  unfold ordTwistedA orderTwistedA
-  congr 2
-  refine Finset.prod_congr rfl fun i _ => ?_
-  have h1 : 1 ≤ Q ^ i := Nat.one_le_pow _ _ hQ
-  have hc : ((Q ^ i : ℕ) : ℤ) = (Q : ℤ) ^ i := Nat.cast_pow Q i
-  rcases Nat.even_or_odd i with hi | hi
-  · rw [ite_eq_left hi, hi.neg_one_pow]
-    omega
-  · rw [ite_eq_right (Nat.not_even_iff_odd.2 hi), hi.neg_one_pow]
-    omega
-
-theorem card_eq_two_pow {q : TauCeti.PrimePower} (hp : q.p = 2) : q.card = 2 ^ q.exponent := by
-  rw [TauCeti.PrimePower.card_def, hp]
+  exact (evenOrdersExceptUnitarySp4_ne hm).1 3 1 (by norm_num) le_rfl CFSG.SeitzReduction.UnitaryPilot.ordTwistedA_three_two_eq.symm
 
 theorem exists_fieldSize_two_pow {e : TauCeti.LieTypeIndex} (hc : e.characteristic = 2) :
     ∃ k : ℕ, 1 ≤ k ∧ fieldSize e = 2 ^ k := by
@@ -65,13 +45,13 @@ theorem exists_fieldSize_two_pow {e : TauCeti.LieTypeIndex} (hc : e.characterist
 
 theorem fieldSize_eq_two_of_twistedA {n : ℕ} {q : TauCeti.PrimePower} (hn : 2 ≤ n)
     (hp : q.p = 2) (h : orderTwistedA n q.card = 25920) : q.card = 2 := by
-  have hq : q.card = 2 ^ q.exponent := card_eq_two_pow hp
+  have hq : q.card = 2 ^ q.exponent := card_two_pow hp
   have h2 : ordTwistedA n (2 ^ q.exponent) = 25920 := by
-    rw [← hq, ordTwistedA_eq_orderTwistedA_of_pos n _ (by rw [hq]; exact Nat.one_le_two_pow)]
+    rw [← hq, S265.ordTwistedA_eq n _ (by rw [hq]; exact Nat.one_le_two_pow)]
     exact h
   obtain ⟨r, hr, hm⟩ := (profile_ordTwistedA hn q.exponent_pos).two
   have hN : q.exponent * (n * (n + 1) / 2) = 6 :=
-    eq_of_two_pow_mul_odd hr (by decide : Odd 405)
+    eq_of_pow_mul_odd hr (by decide : Odd 405)
       ((hm.symm.trans h2).trans (by norm_num : (25920 : ℕ) = 2 ^ 6 * 405))
   have hn3 : n ≤ 3 := by
     by_contra hn4
@@ -84,7 +64,7 @@ theorem fieldSize_eq_two_of_twistedA {n : ℕ} {q : TauCeti.PrimePower} (hn : 2 
     rcases (show n = 2 ∨ n = 3 by omega) with rfl | rfl
     · have h2' : q.exponent = 2 := by norm_num at hN; omega
       rw [h2'] at h2
-      have := ordTwistedA_two_four
+      have := RankThree.PartOne.FLM.ordTwistedA_two_four
       omega
     · norm_num at hN
       omega
@@ -93,10 +73,10 @@ theorem fieldSize_eq_two_of_twistedA {n : ℕ} {q : TauCeti.PrimePower} (hn : 2 
 
 theorem false_of_orderBC_two {q : TauCeti.PrimePower} (hp : q.p = 2)
     (h : orderBC 2 q.card = 25920) : False := by
-  have h2 : ordBC 2 (2 ^ q.exponent) = 25920 := by rw [← card_eq_two_pow hp]; exact h
+  have h2 : ordBC 2 (2 ^ q.exponent) = 25920 := by rw [← card_two_pow hp]; exact h
   obtain ⟨r, hr, hm⟩ := (profile_ordBC (n := 2) q.exponent_pos).two
   have hN : q.exponent * (2 * 2) = 6 :=
-    eq_of_two_pow_mul_odd hr (by decide : Odd 405)
+    eq_of_pow_mul_odd hr (by decide : Odd 405)
       ((hm.symm.trans h2).trans (by norm_num : (25920 : ℕ) = 2 ^ 6 * 405))
   omega
 
@@ -111,9 +91,9 @@ theorem fieldSize_eq_two_of_lieOrderFormula {e : TauCeti.LieTypeIndex} (he : e.V
     refine not_mem_evenOrders_u42 (Or.inl ⟨q.exponent, q.exponent_pos, Or.inl ⟨n, hs.1, ?_, ?_⟩⟩)
     · intro hnf
       have h4 : 4 ≤ q.card := hs.2 (Prod.mk.inj hnf).1
-      rw [card_eq_two_pow hp, (Prod.mk.inj hnf).2] at h4
+      rw [card_two_pow hp, (Prod.mk.inj hnf).2] at h4
       omega
-    · rw [← card_eq_two_pow hp]
+    · rw [← card_two_pow hp]
       exact h.symm
   | twistedA n q =>
     have hp : q.p = 2 := by simpa using hc
@@ -128,7 +108,7 @@ theorem fieldSize_eq_two_of_lieOrderFormula {e : TauCeti.LieTypeIndex} (he : e.V
     · refine not_mem_evenOrders_u42 (Or.inl ⟨q.exponent, q.exponent_pos, ?_⟩)
       right
       left
-      exact ⟨n, h3, by rw [← card_eq_two_pow hp]; exact h.symm⟩
+      exact ⟨n, h3, by rw [← card_two_pow hp]; exact h.symm⟩
   | C n q =>
     have hp : q.p = 2 := by simpa using hc
     exact absurd hp hs.2
@@ -138,21 +118,21 @@ theorem fieldSize_eq_two_of_lieOrderFormula {e : TauCeti.LieTypeIndex} (he : e.V
     refine not_mem_evenOrders_u42 (Or.inl ⟨q.exponent, q.exponent_pos, ?_⟩)
     iterate 2 right
     left
-    exact ⟨n, hs, Or.inl (by rw [← card_eq_two_pow hp]; exact h.symm)⟩
+    exact ⟨n, hs, Or.inl (by rw [← card_two_pow hp]; exact h.symm)⟩
   | twistedD n q =>
     have hp : q.p = 2 := by simpa using hc
     exfalso
     refine not_mem_evenOrders_u42 (Or.inl ⟨q.exponent, q.exponent_pos, ?_⟩)
     iterate 2 right
     left
-    exact ⟨n, hs, Or.inr (by rw [← card_eq_two_pow hp]; exact h.symm)⟩
+    exact ⟨n, hs, Or.inr (by rw [← card_two_pow hp]; exact h.symm)⟩
   | E6 q =>
     have hp : q.p = 2 := by simpa using hc
     exfalso
     refine not_mem_evenOrders_u42 (Or.inl ⟨q.exponent, q.exponent_pos, ?_⟩)
     iterate 6 right
     left
-    rw [← card_eq_two_pow hp]
+    rw [← card_two_pow hp]
     exact h.symm
   | E7 q =>
     have hp : q.p = 2 := by simpa using hc
@@ -160,7 +140,7 @@ theorem fieldSize_eq_two_of_lieOrderFormula {e : TauCeti.LieTypeIndex} (he : e.V
     refine not_mem_evenOrders_u42 (Or.inl ⟨q.exponent, q.exponent_pos, ?_⟩)
     iterate 8 right
     left
-    rw [← card_eq_two_pow hp]
+    rw [← card_two_pow hp]
     exact h.symm
   | E8 q =>
     have hp : q.p = 2 := by simpa using hc
@@ -168,7 +148,7 @@ theorem fieldSize_eq_two_of_lieOrderFormula {e : TauCeti.LieTypeIndex} (he : e.V
     refine not_mem_evenOrders_u42 (Or.inl ⟨q.exponent, q.exponent_pos, ?_⟩)
     iterate 9 right
     left
-    rw [← card_eq_two_pow hp]
+    rw [← card_two_pow hp]
     exact h.symm
   | F4 q =>
     have hp : q.p = 2 := by simpa using hc
@@ -176,7 +156,7 @@ theorem fieldSize_eq_two_of_lieOrderFormula {e : TauCeti.LieTypeIndex} (he : e.V
     refine not_mem_evenOrders_u42 (Or.inl ⟨q.exponent, q.exponent_pos, ?_⟩)
     iterate 5 right
     left
-    rw [← card_eq_two_pow hp]
+    rw [← card_two_pow hp]
     exact h.symm
   | G2 q =>
     have hp : q.p = 2 := by simpa using hc
@@ -184,10 +164,10 @@ theorem fieldSize_eq_two_of_lieOrderFormula {e : TauCeti.LieTypeIndex} (he : e.V
     refine not_mem_evenOrders_u42 (Or.inl ⟨q.exponent, q.exponent_pos, ?_⟩)
     iterate 3 right
     left
-    refine ⟨?_, by rw [← card_eq_two_pow hp]; exact h.symm⟩
+    refine ⟨?_, by rw [← card_two_pow hp]; exact h.symm⟩
     by_contra hlt
     have h3 : 3 ≤ q.card := hs
-    rw [card_eq_two_pow hp, (by have := q.exponent_pos; omega : q.exponent = 1)] at h3
+    rw [card_two_pow hp, (by have := q.exponent_pos; omega : q.exponent = 1)] at h3
     omega
   | twistedE6 q =>
     have hp : q.p = 2 := by simpa using hc
@@ -195,7 +175,7 @@ theorem fieldSize_eq_two_of_lieOrderFormula {e : TauCeti.LieTypeIndex} (he : e.V
     refine not_mem_evenOrders_u42 (Or.inl ⟨q.exponent, q.exponent_pos, ?_⟩)
     iterate 7 right
     left
-    rw [← card_eq_two_pow hp]
+    rw [← card_two_pow hp]
     exact h.symm
   | trialityD4 q =>
     have hp : q.p = 2 := by simpa using hc
@@ -203,7 +183,7 @@ theorem fieldSize_eq_two_of_lieOrderFormula {e : TauCeti.LieTypeIndex} (he : e.V
     refine not_mem_evenOrders_u42 (Or.inl ⟨q.exponent, q.exponent_pos, ?_⟩)
     iterate 4 right
     left
-    rw [← card_eq_two_pow hp]
+    rw [← card_two_pow hp]
     exact h.symm
   | suzuki k =>
     exfalso
@@ -301,7 +281,7 @@ theorem fieldSize_eq_two_of_compRelC (hB : LieOrderBridge) {T : Type} [Group T] 
   | alternating n hn => exact (i1431_u42_not_alt hn hT φ).elim
   | lie e =>
     have hord : lieOrderFormula e.1 = 25920 :=
-      (hB e T ⟨φ⟩).symm.trans (I1431Z.card_eq_of_u4two hT)
+      (hB e T ⟨φ⟩).symm.trans (CatB.U48.card_of_isU4two hT)
     rcases hrel with ⟨hc, ⟨j, hj, hf⟩, -⟩ | ⟨hf2, -⟩ | ⟨hf3, -⟩
     · have he2 : fieldSize e.1 = 2 :=
         fieldSize_eq_two_of_lieOrderFormula e.2 (hc.trans hd) hord

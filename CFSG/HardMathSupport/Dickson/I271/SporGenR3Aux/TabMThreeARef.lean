@@ -4,6 +4,9 @@ public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterTwoBGmat
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabMThreeABaby
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabMThreeALeech
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabMThreeAType
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Sporadic.Th.Certificate
 
 public section
 
@@ -20,29 +23,6 @@ namespace Ref
 section Elementary
 
 variable {G : Type*} [Group G]
-
-theorem closure_comm {S : Set G} (h : ∀ x ∈ S, ∀ y ∈ S, x * y = y * x) :
-    ∀ x ∈ Subgroup.closure S, ∀ y ∈ Subgroup.closure S, x * y = y * x := by
-  have : IsMulCommutative ↥(Subgroup.closure S) :=
-    Subgroup.isMulCommutative_closure fun x hx y hy _ => h x hx y hy
-  let : CommGroup ↥(Subgroup.closure S) := IsMulCommutative.instCommGroup
-  intro x hx y hy
-  exact congrArg Subtype.val (mul_comm (⟨x, hx⟩ : ↥(Subgroup.closure S)) ⟨y, hy⟩)
-
-theorem closure_mul_self {S : Set G} (h : ∀ x ∈ S, ∀ y ∈ S, x * y = y * x)
-    (hS : ∀ x ∈ S, x * x = 1) : ∀ x ∈ Subgroup.closure S, x * x = 1 := by
-  intro x hx
-  induction hx using Subgroup.closure_induction with
-  | mem x hx => exact hS x hx
-  | one => simp
-  | mul x y hx hy hx' hy' =>
-    have hc := closure_comm h x hx y hy
-    calc x * y * (x * y) = x * (y * x) * y := by simp only [mul_assoc]
-      _ = x * (x * y) * y := by rw [hc]
-      _ = x * x * (y * y) := by simp only [mul_assoc]
-      _ = 1 := by rw [hx', hy', mul_one]
-  | inv x hx hx' =>
-    rw [← mul_inv_rev, hx', inv_one]
 
 theorem four_comm {a b c d : G} (hab : a * b = b * a) (hac : a * c = c * a)
     (had : a * d = d * a) (hbc : b * c = c * b) (hbd : b * d = d * b) (hcd : c * d = d * c) :
@@ -167,8 +147,8 @@ theorem elementary_abelian_eight {G : Type*} [Group G] [Finite G] {a b c d : G}
     rw [Subgroup.closure_le]
     rintro x (rfl | rfl | rfl)
     exacts [mul_mem haD hbD, mul_mem haD hcD, mul_mem haD hdD]
-  exact ⟨fun x hx y hy => closure_comm hS x (hAD hx) y (hAD hy),
-    fun x hx => by rw [sq]; exact closure_mul_self hS hS2 x (hAD hx),
+  exact ⟨fun x hx y hy => GroupTheory.TwoWeights.closure_comm hS x (hAD hx) y (hAD hy),
+    fun x hx => by rw [sq]; exact closure_sq hS hS2 x (hAD hx),
     eight_le_card_closure ha hb hc hd hab hac had hbc hbd hcd h1 h2 h3 h4 h5 h6 h7⟩
 
 end Ref
@@ -194,20 +174,14 @@ theorem refT_comm
 theorem tGriess_mul_refT
     (hG : Gmat = AutO) {i : ℕ} (hi : i < 12) (hi4 : i ≠ 4) :
     tGriess * refT hG i = refT hG i * tGriess := by
-  rw [← symm_fM_C hG, refT, ← MulEquiv.map_mul, ← MulEquiv.map_mul, fM_c_comm_tl hi hi4]
-
-theorem fM_isConj_c_y' :
-    IsConj (fM y443C) (fM y443Y) := by
-  refine isConj_iff.2 ⟨fM y443S, ?_⟩
-  rw [← map_inv, y443S_inv]
-  exact fM_S_conj fM_cx_cube
+  rw [← symm_fM_C hG, refT, ← MulEquiv.map_mul, ← MulEquiv.map_mul, fM_C_comm_Tl hi hi4]
 
 theorem isConj_tGriess_refT_three
     (hG : Gmat = AutO) :
     IsConj tGriess (refT hG 3) ∧ IsConj tGriess (tGriess * refT hG 3) := by
   constructor
   · rw [← symm_fM_C hG, refT, ← y443Y_eq_Tl]
-    exact MonoidHom.map_isConj (griessEquivGmat hG).symm.toMonoidHom fM_isConj_c_y'
+    exact MonoidHom.map_isConj (griessEquivGmat hG).symm.toMonoidHom Cooperstein.Coordinator.FFSporadic.fM_isConj_c_y
   · rw [← symm_fM_C hG, refT, ← y443Y_eq_Tl, ← map_mul]
     exact MonoidHom.map_isConj (griessEquivGmat hG).symm.toMonoidHom fM_cy_conj
 
@@ -313,7 +287,7 @@ theorem card_inf_le_twoB {ζ t : MGriess} (hζ3 : orderOf ζ = 3)
   have hOT : OddTypeOrdersCF tGriess xGriess :=
     oddTypeOrdersCF_MGriess I hex monster_clauses_MGriess.1
       (natCard_cent_tGriess_of monster_clauses_MGriess.2.2)
-      CFSG.Sporadic.Presentation.Th.finite_card_le CFSG.Monster.Existence.Compat.card_nativeTh
+      Certificates.certificate9131 Existence.natCard_Th_eq_monsterThOrder
       exists_hn_two_point'
   have h1 : ¬ 23 ∣ oddTypeStab 1 := by norm_num [oddTypeStab]
   have h2 : ¬ 23 ∣ oddTypeStab 2 := by norm_num [oddTypeStab]

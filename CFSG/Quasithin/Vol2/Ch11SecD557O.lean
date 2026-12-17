@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecD557N
 public import CFSG.Quasithin.Background.G2SL3Setting
 public import CFSG.Quasithin.Vol2.Ch11SecD557F
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -45,7 +46,7 @@ theorem inf_centralizer_U_le :
     rw [← St.natAct3_Phi ⟨u, hu⟩] at h1
     have h2 : conjAct V ⟨u, St.LU_le_normV hu⟩ ⟨v, hvV⟩ = ⟨v, hvV⟩ := by
       apply Subtype.ext
-      rw [conjAct_coe_apply]
+      rw [AutOn.coe_conjAct_apply]
       show (u : G) * v * (u : G)⁻¹ = v
       rw [Subgroup.mem_centralizer_iff.mp hvC u u.2, mul_inv_cancel_right]
     rw [h2, natAct3_apply] at h1
@@ -97,11 +98,11 @@ theorem center_le
       CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
         ((le_conjClosure _ _).trans le_sup_right) St.LU_le_normV St.isPGroup_V ha) b hb.1
   rintro z ⟨hzU, hzC⟩
-  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup hcomm₁ (hUL hzU)
+  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm₁ (hUL hzU)
   have hbC : b ∈ Subgroup.centralizer (U : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
     intro u hu
-    obtain ⟨a', ha', b', hb', rfl⟩ := exists_mul_of_mem_sup hcomm₁ (hUL hu)
+    obtain ⟨a', ha', b', hb', rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm₁ (hUL hu)
     have h1 : a' * b = b * a' := Subgroup.mem_centralizer_iff.mp hb.2 a' ha'.2
     have h2 : b' * b = b * b' := hSc b' (hCS hb') b (hCS hb)
     rw [mul_assoc, h2, ← mul_assoc, h1, mul_assoc]
@@ -128,11 +129,11 @@ theorem center_le
       (inf_le_pCoreOf_of_normalizer (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _)
         (le_sup_left.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (L ⊔ T)))
         ⟨ha.2, haK⟩)
-  obtain ⟨v, hv, c, hc, rfl⟩ := exists_mul_of_mem_sup hcomm₂ (hSV haS)
+  obtain ⟨v, hv, c, hc, rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm₂ (hSV haS)
   have hcC : c ∈ Subgroup.centralizer (U : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
     intro u hu
-    obtain ⟨a', ha', b', hb', rfl⟩ := exists_mul_of_mem_sup hcomm₁ (hUL hu)
+    obtain ⟨a', ha', b', hb', rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm₁ (hUL hu)
     have h1 : a' * c = c * a' := Subgroup.mem_centralizer_iff.mp hc.2 a' ha'.2
     have h2 : b' * c = c * b' := hSc b' (hCS hb') c hc.1
     rw [mul_assoc, h2, ← mul_assoc, h1, mul_assoc]

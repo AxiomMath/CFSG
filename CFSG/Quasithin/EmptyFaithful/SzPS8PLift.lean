@@ -4,6 +4,10 @@ public import CFSG.Quasithin.EmptyFaithful.SzPS8PBasic
 public import CFSG.Quasithin.EmptyFaithful.SzPS8Sylow
 public import CFSG.Quasithin.EmptyFaithful.SzPS8E11
 public import CFSG.Quasithin.EmptyFaithful.SzPS8Ovg
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Quasithin.Background.A3ComponentsQuotient
+import CFSG.Shared.Quasithin.Vol2.Ch12Sec8Basic
 
 public section
 
@@ -167,8 +171,8 @@ theorem normalizes_of_cZU_lift (hyp : Hyp1421 G T M) (h : Hyp1281Two G T M (yOfL
   set L₂ : Subgroup G := L.map (MulAut.conj t).toMonoidHom with hL₂def
   have hL₂ : L₂ ∈ cComp X := by
     have h1 := cComp_map_mulEquiv (MulAut.conj t) hL
-    rwa [A38.map_conj_eq_iff.mpr htX] at h1
-  have hne : L ≠ L₂ := fun hLL => htn (A38.map_conj_eq_iff.mp hLL.symm)
+    rwa [LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr htX] at h1
+  have hne : L ≠ L₂ := fun hLL => htn (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp hLL.symm)
   have hc2 := lemma_1_2_1_two hyp.qtke hyp.simple hyp.nonabelian h37 hHX hL hL₂ hne
   have hcomm : ⁅L, L₂⁆ ≤ pCoreOf 2 X := hc2.1.trans hc2.2
   set ρ := rhoΓ h D with hρ
@@ -228,8 +232,8 @@ theorem borel_le_M_sl2_two (hyp : Hyp1421 G T M) (hnot : ¬ SixModels G) (h35 : 
   have hsylLT : IsSylowTwoOf T (L ⊔ T) :=
     isSylowTwoOf_of_quasithinIsSylowTwo hyp.sylow le_sup_right
   have hsylL : IsSylowTwoOf (T ⊓ L) L :=
-    A312.isSylowTwoOf_inf_of_subnormal (subnormal_of_mem_cComp hLc) hsylLT
-  have hpc : pCoreOf 2 L ≤ T ⊓ L := pCoreOf_two_le_of_isSylowTwoOf hsylL
+    L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp hLc) hsylLT
+  have hpc : pCoreOf 2 L ≤ T ⊓ L := F53Push.pCoreOf_le_of_sylow hsylL
   set S : Subgroup G := T ⊓ L with hS
   set B : Subgroup G := L ⊓ Subgroup.normalizer (S : Set G) with hB
   have hSL : S ≤ L := inf_le_right
@@ -278,7 +282,7 @@ theorem borel_le_M_sl2_two (hyp : Hyp1421 G T M) (hnot : ¬ SixModels G) (h35 : 
     · exact le_inf inf_le_left (inf_le_right.trans hBL)
     · exact le_inf hST (fun x hx => ⟨hSL hx, Subgroup.le_normalizer hx⟩)
   have hrel : T.relIndex (T ⊔ B) = 3 := by
-    rw [relIndex_sup_of_le_normalizer hTB, ← Subgroup.inf_relIndex_right, hTB', h3]
+    rw [relIndex_sup_eq_relIndex hTB, ← Subgroup.inf_relIndex_right, hTB', h3]
     norm_num
   have hLTH : T ⊔ B ≤ mcOf T := sup_le hTH (hBL.trans hLH)
   have hH : pCoreOf 2 (mcOf T) ≠ ⊥ := pCoreOf_ne_bot_of_isTwoLocal hyp.mc_max.1
@@ -286,7 +290,7 @@ theorem borel_le_M_sl2_two (hyp : Hyp1421 G T M) (hnot : ¬ SixModels G) (h35 : 
     refine ⟨le_sup_left, ?_⟩
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have h1 : pCoreOf 2 (mcOf T) ≤ pCoreOf 2 (T ⊔ B) :=
-      le_pCoreOf_of_le_normalizer 2 ((pCoreOf_two_le_of_isSylowTwoOf hsylH).trans le_sup_left)
+      le_pCoreOf_of_le_normalizer 2 ((F53Push.pCoreOf_le_of_sylow hsylH).trans le_sup_left)
         (hLTH.trans (le_normalizer_pCoreOf 2 _)) (pCoreOf_isPGroup 2 _)
     intro h0
     exact hH (le_bot_iff.mp (h0 ▸ h1))

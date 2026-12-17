@@ -76,12 +76,6 @@ theorem commV_invariant (G : Subgroup (MulAut V)) : ∀ g ∈ G, ∀ x ∈ commV
   exact (centQuot_le_stabSub _ (hG hg) x).2 hx
 
 omit [Finite V] in
-theorem fixV_invariant (G : Subgroup (MulAut V)) : ∀ g ∈ G, ∀ x ∈ fixV G, g x ∈ fixV G := by
-  intro g hg x hx
-  rw [hx g hg]
-  exact hx
-
-omit [Finite V] in
 theorem commV_ne_bot_of_mem {G : Subgroup (MulAut V)} {a : MulAut V} (ha : a ∈ G) (ha1 : a ≠ 1) :
     commV G ≠ ⊥ := by
   intro h
@@ -142,7 +136,7 @@ theorem card_fixV_involution_two (hV : ∀ v : V, v ^ 2 = 1) (hcard : Nat.card V
       have hpos : 0 < Nat.card ↥(commV G ⊓ fixV G) := Nat.card_pos
       omega
     exact Subgroup.card_eq_one.mp h2
-  rcases hind (commV G) (fixV G) (commV_invariant G) (fixV_invariant G) hinf hsup with h | h
+  rcases hind (commV G) (fixV G) (commV_invariant G) (isInv_fixV G) hinf hsup with h | h
   · exact commV_ne_bot_of_mem ha ha1 h
   · rw [h, Subgroup.card_bot] at hF2
     omega
@@ -190,7 +184,7 @@ theorem card_fixV_involution_three (hV : ∀ v : V, v ^ 2 = 1) (hcard : Nat.card
     apply Subgroup.eq_top_of_card_eq
     omega
   have hUinv : ∀ g ∈ G, ∀ x ∈ U, g x ∈ U := fun g hg x hx => D.inv_U g hg x hx
-  rcases hind U (fixV G) hUinv (fixV_invariant G) hinf hsup with h | h
+  rcases hind U (fixV G) hUinv (isInv_fixV G) hinf hsup with h | h
   · rw [h, Subgroup.card_bot] at hU8
     omega
   · rw [h, Subgroup.card_bot] at hF

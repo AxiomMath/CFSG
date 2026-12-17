@@ -4,6 +4,8 @@ public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.ClassicalInvolution.Q3.Q3PBranch
 public import CFSG.ClassicalInvolution.Q3.Q3WALoc
 public import CFSG.ClassicalInvolution.RouteD.SmallTwinChainX
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -86,9 +88,9 @@ theorem not_subset_center_of_commuting_involutions3 (hnab : ∃ a b : G, a * b �
     (ha : orderOf a = 2) (hb : orderOf b = 2) (hab : a * b = b * a) (hne : a ≠ b) :
     ¬ ({a * b} : Set G) ⊆ Subgroup.center G := by
   intro hsub
-  have hx2 : orderOf (a * b) = 2 := orderOf_mul_of_commute_involutions ha hb hab hne
+  have hx2 : orderOf (a * b) = 2 := orderOf_mul_of_commute ha hb hab hne
   have h' : a * b ∈ Subgroup.center G := hsub (Set.mem_singleton _)
-  rw [CoreAssembly.center_eq_bot hnab, Subgroup.mem_bot] at h'
+  rw [center_eq_bot_of_nonabelian hnab, Subgroup.mem_bot] at h'
   rw [h', orderOf_one] at hx2
   omega
 

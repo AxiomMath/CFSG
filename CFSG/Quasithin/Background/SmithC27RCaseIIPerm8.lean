@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.SmithC27RCaseIIKlein
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_26ClaimPerm
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.OfQuotient
 
 public section
 
@@ -144,16 +146,12 @@ theorem eq_one_of_mem_center_of_apply_eq {P : Subgroup (Perm α)}
 
 end Generic
 
-theorem card_perm_fin_eight : Nat.card (Perm (Fin 8)) = 40320 := by
-  rw [Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_fin]
-  rfl
-
 theorem exists_sylow_le_normalizer_of_sixtyFour_le {P : Subgroup (Perm (Fin 8))}
     (hP : IsPGroup 2 P) (h : 64 ≤ Nat.card P) :
     ∃ T : Subgroup (Perm (Fin 8)), IsSylowTwoOf T ⊤ ∧
       T ≤ Subgroup.normalizer (P : Set (Perm (Fin 8))) :=
-  exists_sylow_le_normalizer_of_card hP (k := 7) (by rw [card_perm_fin_eight]; norm_num)
-    (by rw [card_perm_fin_eight]; norm_num) (by omega)
+  exists_sylow_le_normalizer_of_card hP (k := 7) (by rw [CFSG.card_perm8]; norm_num)
+    (by rw [CFSG.card_perm8]; norm_num) (by omega)
 
 theorem V8_eq_kleinOf_sup :
     Claim2526.V8 = kleinOf {x : Fin 8 | (x : ℕ) < 4} ⊔ kleinOf {x : Fin 8 | (x : ℕ) < 4}ᶜ := by
@@ -350,9 +348,9 @@ theorem pairs_eight {P : Subgroup (Perm (Fin 8))} (hrad : IsRadSig P)
   rw [hPeq, normalizer_swapGroupOf]
   apply exists_sylow_le_of_not_two_dvd_index
   have key : Nat.card (Subgroup.centralizer {z}) * (Subgroup.centralizer {z}).index = 40320 := by
-    rw [Subgroup.card_mul_index, card_perm_fin_eight]
-  have hs : z.support.card = 8 := by
-    rw [Finset.eq_univ_of_forall fun x => Perm.mem_support.2 (hfz x), Finset.card_univ,
+    rw [Subgroup.card_mul_index, CFSG.card_perm8]
+  have hs : z.supportFinset.card = 8 := by
+    rw [Finset.eq_univ_of_forall fun x => Perm.mem_supportFinset_iff.2 (hfz x), Finset.card_univ,
       Fintype.card_fin]
   rw [card_centralizer_of_mul_self hz, Fintype.card_fin, hs] at key
   generalize (Subgroup.centralizer {z}).index = i at key ⊢

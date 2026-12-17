@@ -1,6 +1,12 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC6C621b
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -33,25 +39,12 @@ theorem InvNormalizer.of_mulEquiv {p : ℕ} {X Y : Type} [Group X] [Group Y] [Fi
     exact hE₀
   · rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
     simp only [MulEquiv.coe_toMonoidHom, ← map_mul, hab a ha b hb]
-  · refine mem_normalizer_of_forward_uc6 ?_
+  · refine mem_normalizer_of_forall ?_
     rintro _ ⟨a, ha, rfl⟩
     exact ⟨x₀ * a * x₀⁻¹, (mem_normalizer_iff.1 hx₀ a).1 ha, by simp⟩
   · rintro _ ⟨a, ha, rfl⟩
     have := hinv a ha
     simp only [MulEquiv.coe_toMonoidHom, ← map_mul, ← map_inv, this]
-
-theorem commute_of_mem_zpowers {G : Type*} [Group G] {u v : G} (h : u * v = v * u) :
-    ∀ s ∈ zpowers u, ∀ t ∈ zpowers v, s * t = t * s := by
-  intro s hs t ht
-  obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hs
-  obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 ht
-  exact (Commute.zpow_zpow (show Commute u v from h) i j).eq
-
-theorem orderOf_eq_three_of_pow_three {G : Type*} [Group G] {u : G} (hu : u ^ 3 = 1) (hu1 : u ≠ 1) :
-    orderOf u = 3 := by
-  rcases (Nat.dvd_prime Nat.prime_three).1 (orderOf_dvd_of_pow_eq_one hu) with h | h
-  · exact absurd (orderOf_eq_one_iff.1 h) hu1
-  · exact h
 
 theorem invNormalizer_of_data {X : Type} [Group X] [Finite X] {u v x : X} {n : ℕ}
     (hcard : Nat.card X = 9 * n) (hn : ¬ 3 ∣ n) (hu : u ^ 3 = 1) (hv : v ^ 3 = 1)
@@ -60,10 +53,10 @@ theorem invNormalizer_of_data {X : Type} [Group X] [Finite X] {u v x : X} {n : �
     (hyu : x * x * u * (x * x)⁻¹ = u⁻¹) (hyv : x * x * v * (x * x)⁻¹ = v⁻¹) :
     InvNormalizer 3 X := by
   have hzu : Nat.card (zpowers u) = 3 := by
-    rw [Nat.card_zpowers, orderOf_eq_three_of_pow_three hu hu1]
+    rw [Nat.card_zpowers, orderOf_eq_three hu hu1]
   have hzv : Nat.card (zpowers v) = 3 := by
-    rw [Nat.card_zpowers, orderOf_eq_three_of_pow_three hv hv1]
-  have hcomm := commute_of_mem_zpowers huv
+    rw [Nat.card_zpowers, orderOf_eq_three hv hv1]
+  have hcomm := zpowers_cross_comm huv
   have hinv2 : u⁻¹ = u ^ 2 :=
     (eq_inv_of_mul_eq_one_left (by rw [← pow_succ]; exact hu) : u ^ 2 = u⁻¹).symm
   have hdisj : zpowers u ⊓ zpowers v = ⊥ := by
@@ -84,11 +77,11 @@ theorem invNormalizer_of_data {X : Type} [Group X] [Finite X] {u v x : X} {n : �
       · exact absurd (by rw [← h2, hinv2]) hvu2
       · exact absurd (inv_injective h2).symm hvu
   have hcardE : Nat.card ↥(zpowers u ⊔ zpowers v) = 9 := by
-    rw [card_sup_of_commute_of_disjoint hcomm hdisj, hzu, hzv]
+    rw [card_sup_of_comm hcomm hdisj, hzu, hzv]
   have habE : ∀ a ∈ zpowers u ⊔ zpowers v, ∀ b ∈ zpowers u ⊔ zpowers v, a * b = b * a := by
     intro a ha b hb
-    obtain ⟨s, hs, t, ht, rfl⟩ := exists_mul_of_mem_sup_of_commute hcomm ha
-    obtain ⟨s', hs', t', ht', rfl⟩ := exists_mul_of_mem_sup_of_commute hcomm hb
+    obtain ⟨s, hs, t, ht, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm ha
+    obtain ⟨s', hs', t', ht', rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hb
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hs
     obtain ⟨i', rfl⟩ := Subgroup.mem_zpowers_iff.1 hs'
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 ht
@@ -104,7 +97,7 @@ theorem invNormalizer_of_data {X : Type} [Group X] [Finite X] {u v x : X} {n : �
       _ = u ^ i' * v ^ j' * (u ^ i * v ^ j) := by group
   have hnorm : ∀ e ∈ zpowers u ⊔ zpowers v, x * e * x⁻¹ ∈ zpowers u ⊔ zpowers v := by
     intro e he
-    obtain ⟨s, hs, t, ht, rfl⟩ := exists_mul_of_mem_sup_of_commute hcomm he
+    obtain ⟨s, hs, t, ht, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm he
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hs
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 ht
     have h1 : x * (u ^ i * v ^ j) * x⁻¹ = (x * u * x⁻¹) ^ i * (x * v * x⁻¹) ^ j := by
@@ -114,7 +107,7 @@ theorem invNormalizer_of_data {X : Type} [Group X] [Finite X] {u v x : X} {n : �
     exact (zpowers u ⊔ zpowers v).mul_mem (zpow_mem hxu i) (zpow_mem hxv j)
   have hinv : ∀ e ∈ zpowers u ⊔ zpowers v, x * x * e * (x * x)⁻¹ = e⁻¹ := by
     intro e he
-    obtain ⟨s, hs, t, ht, rfl⟩ := exists_mul_of_mem_sup_of_commute hcomm he
+    obtain ⟨s, hs, t, ht, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm he
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hs
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 ht
     have h1 : x * x * (u ^ i * v ^ j) * (x * x)⁻¹ =
@@ -124,7 +117,7 @@ theorem invNormalizer_of_data {X : Type} [Group X] [Finite X] {u v x : X} {n : �
     rw [h1, hyu, hyv, mul_inv_rev, ← inv_zpow, ← inv_zpow]
     exact ((Commute.inv_inv (show Commute u v from huv)).zpow_zpow i j).eq
   exact ⟨n, by rw [hcard]; norm_num, hn, zpowers u ⊔ zpowers v, by rw [hcardE]; norm_num, habE, x,
-    mem_normalizer_of_forward_uc6 hnorm, hinv⟩
+    mem_normalizer_of_forall hnorm, hinv⟩
 
 theorem invNormalizer_of_cycle {X : Type} [Group X] [Finite X] {u v x : X} {n : ℕ}
     (hcard : Nat.card X = 9 * n) (hn : ¬ 3 ∣ n) (hu : u ^ 3 = 1) (hu1 : u ≠ 1)
@@ -147,10 +140,10 @@ theorem invNormalizer_of_cycle {X : Type} [Group X] [Finite X] {u v x : X} {n : 
       _ = v⁻¹ := by rw [hxu]
   have hm1 : x * u * x⁻¹ ∈ zpowers u ⊔ zpowers v := by
     rw [hxu]
-    exact mem_sup_right (Subgroup.mem_zpowers v)
+    exact Subgroup.mem_sup_right (Subgroup.mem_zpowers v)
   have hm2 : x * v * x⁻¹ ∈ zpowers u ⊔ zpowers v := by
     rw [hxv]
-    exact mem_sup_left (inv_mem (Subgroup.mem_zpowers u))
+    exact Subgroup.mem_sup_left (inv_mem (Subgroup.mem_zpowers u))
   exact invNormalizer_of_data hcard hn hu hv3 huv hu1 hv1 hvu hvu2 hm1 hm2 hy hyv
 
 end CFSG.LocalAnalysis.UniquenessCase.UC6

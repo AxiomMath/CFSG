@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15223P4CVoc
 public import CFSG.Quasithin.EmptyFaithful.T1515dA
 public import CFSG.Quasithin.EmptyFaithful.T1515dC
 public import CFSG.Quasithin.EmptyFaithful.T1515dE
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_4
 
 public section
 
@@ -20,13 +21,13 @@ variable {G : Type} [Group G] [Finite G]
 
 theorem inf_normalizer_thompsonJ_le_cgsIn {I S : Subgroup G} (hT2 : IsPGroup 2 S) (hT1 : S ≠ ⊥) :
     I ⊓ Subgroup.normalizer (thompsonJ S : Set G) ≤ cgsIn I (baum S) := by
-  have hJb : thompsonJ S ≤ baum S := S1414.thompsonJ_le_baum S
+  have hJb : thompsonJ S ≤ baum S := C1GN.thompsonJ_le_baum S
   have hchar : ((thompsonJ S).subgroupOf (baum S)).Characteristic := by
-    have heq : thompsonJ (baum S) = thompsonJ S := B6.thompsonJ_eq_of_le hJb inf_le_left
+    have heq : thompsonJ (baum S) = thompsonJ S := GammaExtra.thompsonJ_eq_of_le hJb inf_le_left
     have := S1414.characteristic_thompsonJ (baum S)
     rwa [heq] at this
   exact le_iSup_of_le (thompsonJ S) (le_iSup_of_le hJb
-    (le_iSup_of_le (S1414.thompsonJ_ne_bot hT2 hT1) (le_iSup_of_le hchar le_rfl)))
+    (le_iSup_of_le (H13.thompsonJ_ne_bot' hT2 hT1) (le_iSup_of_le hchar le_rfl)))
 
 namespace CData
 
@@ -35,7 +36,7 @@ variable (d : CData T Mc M H B₀ I X)
 include d
 
 theorem zS_le_S : zSOf T Mc M B₀ ≤ sOf152 T Mc M B₀ :=
-  d.c.inputs.h14.zS_eq.le.trans (omegaOneCenterOf_le_self _)
+  d.c.inputs.h14.zS_eq.le.trans (LocalAnalysis.RankThreeUC.S15.omegaOneCenterOf_le_subgroup _)
 
 theorem S_ne_bot : sOf152 T Mc M B₀ ≠ ⊥ := by
   intro h
@@ -59,9 +60,9 @@ theorem isPSL_quot :
     IsPSL 4 2 1 (↥X ⧸ CFSG.pCore 2 ↥X) ∨ IsPSL 5 2 1 (↥X ⧸ CFSG.pCore 2 ↥X) := by
   rcases d.ln with h | h
   · obtain ⟨e⟩ := h
-    exact Or.inl (LRed4.isPSL_two_of_statedSL' (by norm_num) e)
+    exact Or.inl (R3c2.isPSL_two_of_statedSL (by norm_num) e)
   · obtain ⟨e⟩ := h
-    exact Or.inr (LRed4.isPSL_two_of_statedSL' (by norm_num) e)
+    exact Or.inr (R3c2.isPSL_two_of_statedSL (by norm_num) e)
 
 theorem isSimple_quot : IsSimpleGroup (↥X ⧸ CFSG.pCore 2 ↥X) := by
   rcases d.isPSL_quot with h | h

@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.Native.ONTripleAutSp
 public import CFSG.RankThree.Native.ONTripleSig
+import Certificates.Kernel.ON8138.A6
 
 public noncomputable section
 
@@ -281,7 +282,7 @@ theorem mem_zpowers_of_centralizes_P0 {c : GM} (hc : ∀ g ∈ P0G, c * g = g * 
     rw [← actK_yG hj, ← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext (hky j hj)
-  obtain ⟨p, hp, q, hq, he⟩ := cent_sY _ (hact 0 (by norm_num)) (hact 1 (by norm_num))
+  obtain ⟨p, hp, q, hq, he⟩ := CertificateChecks.KernelON8138.cent _ (hact 0 (by norm_num)) (hact 1 (by norm_num))
   have hyk : actK ⟨k, hk⟩ = actK (⟨yG 0, yG_mem_K0 (by norm_num)⟩ ^ p *
       ⟨yG 1, yG_mem_K0 (by norm_num)⟩ ^ q) := by
     rw [map_mul, map_pow, map_pow, actK_yG (by norm_num), actK_yG (by norm_num), he]

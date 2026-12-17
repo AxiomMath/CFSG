@@ -15,14 +15,6 @@ open CFSG.Assembly CFSG.Open CFSG.StandardType CFSG.StandardType.GGFinModel
   CFSG.HardMathSupport.Timmesfeld.LangTorus CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
   CFSG.LieType.Steinberg.TwistedE6 CFSG.StandardType.GGFinModel.G5
 
-private theorem postd_pow_f_aux {f : ℕ} (hf : 1 ≤ f) (c : GaloisField 2 f) : c ^ 2 ^ f = c := by
-  let : Fintype (GaloisField 2 f) := Fintype.ofFinite (GaloisField 2 f)
-  have hcard : Nat.card (GaloisField 2 f) = 2 ^ f :=
-    GaloisField.card 2 f (Nat.pos_iff_ne_zero.mp hf)
-  calc c ^ 2 ^ f = c ^ Fintype.card (GaloisField 2 f) := by
-        rw [← hcard, Nat.card_eq_fintype_card]
-    _ = c := FiniteField.pow_card c
-
 private theorem postd_ggRootSub_one {U : Type} [Group U] {G : Type} [Group G]
     (D : UniversalRootDatum U) (ψ : U →* G) (γ : Fin D.rank → ℤ) :
     ggRootSub D ψ γ 1 = (D.rootGroup γ).map ψ := by
@@ -68,14 +60,6 @@ private theorem postd_ggRootSub_map_eta
       (Subgroup.mem_map.mpr ⟨k, hkS, rfl⟩), ?_⟩
     rw [← hk]
     exact DFunLike.congr_fun hηψ' k
-
-private theorem postd_step_conj_apply
-    {τ : Tag} {L : Type} [Field L] (D : LangDatum τ L) (x : ModGL τ L) :
-    D.step (D.g0⁻¹ * x * D.g0) = D.g0⁻¹ * D.Φ x * D.g0 := by
-  unfold LangDatum.step
-  change D.n * D.Φ (D.g0⁻¹ * x * D.g0) * D.n⁻¹ = D.g0⁻¹ * D.Φ x * D.g0
-  simp only [map_mul, map_inv, D.lang]
-  group
 
 private theorem postd_map_step_conj
     {f : ℕ} {a : Fin (langTag .twistedE6).rank → ℤ}
@@ -127,7 +111,7 @@ private theorem postd_card_fix_long
         pinnedX (langTag .twistedE6) GGL a (ggRatEmb f c)
       have hp := ggPhi_pinnedX_twistedE6 (f := f) (γ := a) ha (ggRatEmb f c)
       rw [hp.trans (congrArg (fun z => pinnedX (langTag .twistedE6) GGL z
-        ((ggRatEmb f c) ^ 2 ^ f)) hfix'), ← map_pow, postd_pow_f_aux hf c]⟩
+        ((ggRatEmb f c) ^ 2 ^ f)) hfix'), ← map_pow, GGFinModel.ggRatEmb_pow_f_aux hf c]⟩
   have hg : Function.Bijective g := by
     constructor
     · intro c d hcd

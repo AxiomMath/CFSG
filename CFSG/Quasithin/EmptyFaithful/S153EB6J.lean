@@ -119,10 +119,10 @@ theorem Nk_eq_bot_of_model (hC : Ctx H K a) {W₁ W₂ : Subgroup W} (hsup : W�
     exact this
   have hF : commV (Subgroup.zpowers a) ≤ fixV (Subgroup.zpowers (n : MulAut W)) := by
     refine (commV_le_sup hsup hC.a2 hS₁.aU hS₂.aU).trans (sup_le (fun r hr => ?_) (fun r hr => ?_))
-    · exact G64.fixV_zpowers_iff.2 (hfix₁ r hr)
-    · exact G64.fixV_zpowers_iff.2 (hfix₂ r hr)
+    · exact mem_fixV_zpowers_iff_apply.2 (hfix₁ r hr)
+    · exact mem_fixV_zpowers_iff_apply.2 (hfix₂ r hr)
   obtain ⟨r, hr, hnr⟩ := h3 _ hn'H hn'3
-  exact hnr (by rw [G64.fixV_zpowers_iff.1 (hF hr)]; exact hr)
+  exact hnr (by rw [mem_fixV_zpowers_iff_apply.1 (hF hr)]; exact hr)
 
 end UseA
 

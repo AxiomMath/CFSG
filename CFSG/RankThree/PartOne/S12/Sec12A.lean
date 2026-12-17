@@ -95,3 +95,19 @@ theorem Sec12Hyp.reinstantiate (h : Sec12Hyp G p A c L E) {B : Subgroup G}
   exact congrArg Subtype.val (h.E_elem.is_comm.comm ⟨b, hBE hb⟩ ⟨x, hx⟩)
 
 end CFSG.RankThree.PartOne
+
+end
+
+namespace CFSG.RankThree.PartOne.Sec12Two
+open CFSG
+open CFSG.RankThree
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {p : ℕ} {A : Subgroup G} {c : G} {L : Subgroup G} {E : Subgroup G}
+
+public theorem _root_.CFSG.RankThree.PartOne.Sec12Three.orderOf_c (h : Sec12Hyp G p A c L E) : orderOf c = p := by
+  have : Fact p.Prime := ⟨h.prime⟩
+  have : IsElementaryAbelian p A := h.A_elem
+  exact orderOf_eq_prime (elemPow_eq_one_of_isElementaryAbelian (p := p) (A := A) c h.c_mem)
+    h.c_ne_one
+
+end CFSG.RankThree.PartOne.Sec12Two

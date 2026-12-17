@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ParabolicTransfer
 import CFSG.Quasithin.Background.B1MoreTwelveA
 import CFSG.Quasithin.H13.NQCatUniqueModels
 import CFSG.RankThree.GroupTheory.SteinbergCEMutualSupplementResidual
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -53,7 +54,7 @@ theorem uc22r3n_dvd_card_normalizer {X : Type} [Group X] [Finite X] {n : ℕ} (h
 theorem uc22r3n_ne_two {X : Type} [Group X] {n : ℕ} (hX : IsSU3 X n) {r : ℕ}
     (hrn : r ∣ 2 ^ n + 1) : r ≠ 2 :=
   Odd.ne_two_of_dvd_nat ((Nat.even_pow' (by
-    have := CFSG.LocalAnalysis.EvenBN.GMSK.two_le_of_lieModel_PSU3 hX.2; omega)).2
+    have := InS3.two_le_of_lieModel_psu3 hX.2; omega)).2
     even_two).add_one hrn
 
 theorem uc22r3n_normalizer_sylow {H K : Type} [Group H] [Finite H] [Group K] {π : H →* K}
@@ -124,7 +125,7 @@ theorem uc22r3n_exists_solvable {M T L : Subgroup G} (hT : CFSG.ABGLocalTools.Is
   rw [← hY₀Q] at hdvd hcyc
   have : Group.IsNilpotent ↥T := hT.isPGroup.isNilpotent
   refine ⟨Y₀ ⊔ T, le_sup_right, sup_le (hYL.trans hLM) hT.le,
-    CFSG.RankThree.GroupTheory.isSolvable_sup_of_le_normalizer hTY hsolY inferInstance,
+    RankThree.PartTwo.Sec6.isSolvable_sup_of_le_normalizer hTY hsolY inferInstance,
     ?_, fun hZ P hPY hP => ?_⟩
   · rw [Nat.card_congr (subgroupOfEquivOfLe hYL).toEquiv] at hdvd
     exact hdvd.trans (card_dvd_of_le le_sup_left)

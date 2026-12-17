@@ -77,7 +77,7 @@ theorem uc22s213_not_centralizesBar_of_torus (hS : Standing4 G) (hU : uniqueFour
   rcases hT with hX | ⟨r, p, f, hr, hr5, hrd, hrf, hX | ⟨rfl, hX⟩ | ⟨rfl, hX⟩⟩
   ·
     have hcard : Nat.card (BarInf L) = 17971200 :=
-      CFSG.ComponentClassification.GrSLit.L34Facts.EvenCover.card_tits hX
+      GLTheoremA.I1431C2.card_eq_of_lieModel_tits hX
     have h53 : ¬ 5 ^ 3 ∣ Nat.card (BarInf L) := by
       rw [hcard]
       norm_num
@@ -97,7 +97,7 @@ theorem uc22s213_not_centralizesBar_of_torus (hS : Standing4 G) (hU : uniqueFour
     have hrq : r ≤ p ^ f - 1 := Nat.le_of_dvd (by omega) hrd
     have hq6 : 6 ≤ p ^ f := by omega
     obtain ⟨h2, hab⟩ := uc22s213_g2_rank_sylow hX hr (by omega) hrd
-    have hc := CFSG.ComponentClassification.GrSLit.L34Facts.EvenCover.card_of_lieModel hX
+    have hc := OddStandard.Seitz77.lie_card_mul hX
     simp only [CFSG.ComponentClassification.CatLeaf.lieOrderNumerator,
       CFSG.ComponentClassification.CatLeaf.lieOrderDivisor, mul_one] at hc
     refine key hr hr5 ?_ h2 hab
@@ -127,7 +127,7 @@ theorem uc22s213_not_centralizesBar_of_torus (hS : Standing4 G) (hU : uniqueFour
     have hf : 1 ≤ f := hX.admissible.2.1
     have hq1 : 1 < 2 ^ f := Nat.one_lt_two_pow (by omega)
     have hq2 : 2 ≤ 2 ^ f := hq1
-    have hc := CFSG.ComponentClassification.GrSLit.L34Facts.EvenCover.card_of_lieModel hX
+    have hc := OddStandard.Seitz77.lie_card_mul hX
     simp only [CFSG.ComponentClassification.CatLeaf.lieOrderNumerator,
       CFSG.ComponentClassification.CatLeaf.lieOrderDivisor, mul_one] at hc
     refine key hr hr5 (center_bar2_eq_bot_of_is3D4 hL hX) h2 hab
@@ -146,7 +146,7 @@ theorem uc22s213_not_centralizesBar_of_torus (hS : Standing4 G) (hU : uniqueFour
     have hf : 1 ≤ f := hX.admissible.2.1
     have hq1 : 1 < 2 ^ f := Nat.one_lt_two_pow (by omega)
     have hq2 : 2 ≤ 2 ^ f := hq1
-    have hc := CFSG.ComponentClassification.GrSLit.L34Facts.EvenCover.card_of_lieModel hX
+    have hc := OddStandard.Seitz77.lie_card_mul hX
     simp only [CFSG.ComponentClassification.CatLeaf.lieOrderNumerator,
       CFSG.ComponentClassification.CatLeaf.lieOrderDivisor, mul_one] at hc
     refine key hr hr5 (center_bar2_eq_bot_of_is2F4 hL hX) h2 hab

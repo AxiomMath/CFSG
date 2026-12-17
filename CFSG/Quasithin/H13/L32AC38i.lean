@@ -7,6 +7,9 @@ public import CFSG.Quasithin.Background.F918P4
 public import CFSG.Quasithin.EmptyFaithful.T1515C4Mod
 public import CFSG.Quasithin.H13.L32AC38e
 public import CFSG.Quasithin.H13.L32NSet14Gen
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_2
 
 public section
 
@@ -60,7 +63,7 @@ theorem exists_T_comm_not_mem {V₂ : Subgroup G} [IsMulCommutative ↥V]
 omit [Finite G] in
 theorem le_normalizer_H1sup (b : G) :
     H ≤ Subgroup.normalizer ((Ctx38.H1 H b ⊔ pCoreOf 2 H : Subgroup G) : Set G) := fun _ hh =>
-  mem_normalizer_sup'' (le_normalizer_conjClosure _ H hh) (le_normalizer_pCoreOf 2 H hh)
+  mem_normalizer_sup_of_mem (le_normalizer_conjClosure _ H hh) (le_normalizer_pCoreOf 2 H hh)
 
 namespace Ctx38
 
@@ -79,7 +82,7 @@ theorem mem_pCoreOf_l1_of_ψ (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (h1334 : 
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hMod := stmtL32NModule_of_inputs h1332 h1334
   have : IsMulCommutative ↥V := (hMod G T L V C.S.hyp.hyp C.S.hyp.fsu).1.1
-  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 C.S.hyp (stmt13_3_2_two_of h1332) hMod h1222
+  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 C.S.hyp (CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332) hMod h1222
   have S14 := Hyp147.set14 C.S.hyp h1222 h1332 h1334 hV2
   obtain ⟨x, hxL, hx3, hfpf⟩ := exists_l1_fpf C.S.hyp hMod h1222 h1332 h1334
   have hxH := C.l1_le_H hxL
@@ -130,7 +133,7 @@ theorem exists_mem_T_N (hrange : C.ψ.range ≤ ((H1 H b).subgroupOf H).map C.ψ
     ∃ t' ∈ T, ∃ ht'H : t' ∈ H, t' ∈ H1 H b ⊔ pCoreOf 2 H ∧
       C.ψ ⟨t', ht'H⟩ = C.ψ ⟨t, C.T_le_H htT⟩ := by
   have hTsyl : IsSylowTwoOf T H :=
-    isSylowTwoOf_of_quasithinIsSylowTwo C.S.hyp.fsu.sylow C.T_le_H
+    isSylowTwoOf_of_isSylowTwo C.S.hyp.fsu.sylow C.T_le_H
   have hNH : H1 H b ⊔ pCoreOf 2 H ≤ H := sup_le C.H1_le (pCoreOf_le 2 H)
   have hTN : IsSylowTwoOf (T ⊓ (H1 H b ⊔ pCoreOf 2 H)) (H1 H b ⊔ pCoreOf 2 H) :=
     A4.isSylowTwoOf_inf_normal hTsyl hNH (le_normalizer_H1sup b)
@@ -169,7 +172,7 @@ theorem Wt_eq_of_range_le (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (h1334 : A6.
     C.Wt = tildeOf (fsuV1 T V) (conjClosure V H) := by
   have hMod := stmtL32NModule_of_inputs h1332 h1334
   have : IsMulCommutative ↥V := (hMod G T L V C.S.hyp.hyp C.S.hyp.fsu).1.1
-  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 C.S.hyp (stmt13_3_2_two_of h1332) hMod h1222
+  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 C.S.hyp (CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332) hMod h1222
   have S14 := Hyp147.set14 C.S.hyp h1222 h1332 h1334 hV2
   obtain ⟨x, hxL, hx3, hfpf⟩ := exists_l1_fpf C.S.hyp hMod h1222 h1332 h1334
   obtain ⟨t, htT, htO⟩ := exists_T_comm_not_mem S14 hxL hx3 hfpf

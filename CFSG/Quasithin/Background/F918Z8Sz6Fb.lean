@@ -158,18 +158,6 @@ theorem natAct_pow_line {s : suzukiGroup a K} (u v : K) (l : Kˣ)
     rw [natAct_SD_line u v l hy, ih]
     ring
 
-theorem eq_one_of_zpow_neg [Finite K] (hK : Nat.card K = 2 ^ (2 * a + 1)) {l : Kˣ}
-    (h : l ^ (-1 - (2 ^ a : ℤ)) = 1) : l = 1 := by
-  have hbij := (suzuki_frobenius_exponents a K hK).2.2.2.2.2.2.2.2.2.2.2.2
-  have h1 : l ^ (1 + 2 ^ a : ℤ) = 1 := by
-    have e : l ^ (-1 - (2 ^ a : ℤ)) = (l ^ (1 + 2 ^ a : ℤ))⁻¹ := by
-      rw [← zpow_neg]
-      congr 1
-      ring
-    rw [e, inv_eq_one] at h
-    exact h
-  exact hbij.1 (by simpa using h1)
-
 theorem natFix_pow_fix [Finite K] (hK : Nat.card K = 2 ^ (2 * a + 1)) {s : suzukiGroup a K}
     (hs : s ∈ Subgroup.normalizer (suzukiU a K : Set (suzukiGroup a K)))
     (hord : orderOf s = 2 ^ (2 * a + 1) - 1) {k : ℕ} (hk : ¬ (2 ^ (2 * a + 1) - 1 ∣ k))

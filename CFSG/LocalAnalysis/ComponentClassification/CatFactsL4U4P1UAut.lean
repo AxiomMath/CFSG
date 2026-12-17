@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Generic.S45.LUniLift
 public import Certificates.Data.CatFactsL4U4P1U43Defs
+public import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearUnitaryField
 
 public section
 
@@ -16,9 +17,6 @@ open CFSG.LieType.Multipliers.U43 Matrix CFSG.Assembly.LowTwoRank
   ((A : Matrix (Fin 4) (Fin 4) F9).map barF)ᵀ * (A : Matrix (Fin 4) (Fin 4) F9) = 1
 
 @[expose] def iF : F9 := ⟨0, 1⟩
-
-theorem unitaryFieldData : UnitaryFieldData 3 1 F9 :=
-  ⟨Nat.prime_three, le_rfl, by rw [Nat.card_eq_fintype_card, F9.card_eq]; norm_num⟩
 
 theorem bar_eq_barF (c : F9) : unitaryFieldData.bar c = barF c := by
   rw [UnitaryFieldData.bar_apply, barF_eq_pow, pow_one]
@@ -160,7 +158,7 @@ theorem matDm1_sq : matN9 codeDm1 * matN9 codeDm1 = 1 := by decide +kernel
 
 theorem factorization_two : (2 * 3265920).factorization 2 = 8 := by
   have h : 2 * 3265920 = 2 ^ 8 * 25515 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 

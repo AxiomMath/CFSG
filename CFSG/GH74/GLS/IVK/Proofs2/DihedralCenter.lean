@@ -3,6 +3,7 @@ module
 public import Mathlib.GroupTheory.SpecificGroups.Dihedral
 public import Mathlib.Tactic.LinearCombination
 public import Mathlib.Tactic.Linarith.Frontend
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -29,33 +30,6 @@ theorem dihedral_central_rot {k : ℕ} (hk : 3 ≤ k) {c : DihedralGroup k} (hc 
     have := Nat.le_of_dvd (by norm_num) h4
     omega
 
-theorem zmod_two_mul_eq_zero_unique {k : ℕ} [NeZero k] {a b : ZMod k} (ha : a ≠ 0) (hb : b ≠ 0)
-    (ha2 : 2 * a = 0) (hb2 : 2 * b = 0) : a = b := by
-  have key : ∀ c : ZMod k, c ≠ 0 → 2 * c = 0 → 2 * c.val = k := by
-    intro c hc0 hc2
-    have h1 : ((2 * c.val : ℕ) : ZMod k) = 0 := by
-      push_cast
-      rw [ZMod.natCast_zmod_val]
-      exact hc2
-    have h2 := (ZMod.natCast_eq_zero_iff (2 * c.val) k).mp h1
-    have hpos : 0 < c.val := by
-      rcases Nat.eq_zero_or_pos c.val with h | h
-      · exact absurd ((ZMod.val_eq_zero c).mp h) hc0
-      · exact h
-    have hlt : c.val < k := ZMod.val_lt c
-    obtain ⟨m, hm⟩ := h2
-    have hm1 : m = 1 := by
-      rcases m with _ | _ | m
-      · omega
-      · rfl
-      · nlinarith
-    rw [hm1, mul_one] at hm
-    exact hm
-  apply ZMod.val_injective
-  have := key a ha ha2
-  have := key b hb hb2
-  omega
-
 theorem dihedral_central_unique {P : Type*} [Group P] {k : ℕ} (hk : 3 ≤ k) (θ : P ≃* DihedralGroup k)
     {z z' : P} (hz1 : z ≠ 1) (hzc : ∀ h : P, h * z = z * h) (hz1' : z' ≠ 1)
     (hzc' : ∀ h : P, h * z' = z' * h) : z = z' := by
@@ -78,7 +52,7 @@ theorem dihedral_central_unique {P : Type*} [Group P] {k : ℕ} (hk : 3 ≤ k) (
     apply θ.injective
     rw [hb, map_one]
     rfl
-  have hab : a = b := zmod_two_mul_eq_zero_unique ha0 hb0 ha2 hb2
+  have hab : a = b := eq_of_two_mul_eq_zero ha0 hb0 ha2 hb2
   apply θ.injective
   rw [ha, hb, hab]
 

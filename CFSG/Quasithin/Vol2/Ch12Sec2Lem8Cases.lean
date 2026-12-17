@@ -7,6 +7,13 @@ public import CFSG.Quasithin.H13.FiveMenu
 public import CFSG.Quasithin.H13.FiveAltCover
 public import CFSG.Quasithin.SteinbergBMCoreQuotientCenterOdd
 public import CFSG.LocalAnalysis.ComponentClassification.SymmetricLocalLinearFourTwo
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -14,45 +21,11 @@ namespace CFSG.Quasithin.H13.Lem8
 
 open CFSG.Blueprint CFSG.Assembly.LowTwoRank CFSG.Quasithin.H13.L34
 
-theorem center_eq_bot_of_nonabelian {X : Type*} [Group X] [IsSimpleGroup X]
-    (hX : ∃ a b : X, a * b ≠ b * a) : Subgroup.center X = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center X) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hX
-    have hb : b ∈ Subgroup.center X := by
-      rw [h]
-      exact Subgroup.mem_top b
-    exact hab (Subgroup.mem_center_iff.mp hb a)
-
-theorem center_eq_bot_of_isQuasisimple {X : Type*} [Group X] [IsSimpleGroup X]
-    (hX : CFSG.IsQuasisimple X) : Subgroup.center X = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center X) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hX.2.2
-    have : Subsingleton (X ⧸ Subgroup.center X) := QuotientGroup.subsingleton_iff.mpr h
-    exact hab (Subsingleton.elim _ _)
-
-theorem card_center_eq_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) :
-    Nat.card (Subgroup.center X) = Nat.card (Subgroup.center Y) :=
-  Nat.card_congr (Subgroup.centerCongr e).toEquiv
-
-theorem center_eq_bot_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    (h : Subgroup.center Y = ⊥) : Subgroup.center X = ⊥ := by
-  apply Subgroup.eq_bot_of_card_eq
-  rw [card_center_eq_of_mulEquiv e, h, Subgroup.card_bot]
-
 theorem center_alternatingGroup_eq_bot {n : ℕ} (hn : 5 ≤ n) :
     Subgroup.center (alternatingGroup (Fin n)) = ⊥ := by
   have : IsSimpleGroup (alternatingGroup (Fin n)) :=
     alternatingGroup.isSimpleGroup (by rw [Nat.card_fin]; exact hn)
-  exact center_eq_bot_of_nonabelian (alternatingGroup_nonabelian (by omega))
-
-theorem card_alternatingGroup_fin {n : ℕ} (hn : 2 ≤ n) :
-    Nat.card (alternatingGroup (Fin n)) = n.factorial / 2 := by
-  have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.mpr hn
-  rw [nat_card_alternatingGroup, Nat.card_fin]
+  exact GorensteinWalter.Helpers.center_eq_bot_of_noncommutative (alternatingGroup_nonabelian (by omega))
 
 structure RankTwoFacts (Q : Type) [Group Q] [Finite Q] : Prop where
   rank : 2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup Q)
@@ -66,9 +39,9 @@ structure RankTwoFacts (Q : Type) [Group Q] [Finite Q] : Prop where
 theorem rankTwoFacts_alt {Q : Type} [Group Q] [Finite Q] {n : ℕ} (hn : n = 6 ∨ n = 7 ∨ n = 8)
     (e : Q ≃* alternatingGroup (Fin n)) : RankTwoFacts Q := by
   have hcard : Nat.card Q = n.factorial / 2 := by
-    rw [Nat.card_congr e.toEquiv, card_alternatingGroup_fin (by omega)]
+    rw [Nat.card_congr e.toEquiv, card_altGroup (by omega)]
   have hZ : Subgroup.center Q = ⊥ :=
-    center_eq_bot_of_mulEquiv e (center_alternatingGroup_eq_bot (by omega))
+    GorensteinWalter.center_eq_bot_of_mulEquiv e (center_alternatingGroup_eq_bot (by omega))
   refine ⟨?_, ?_, ?_, Or.inl hZ, fun h => absurd hZ h⟩
   · rw [CFSG.SectionRank.pRank_top_eq_of_mulEquiv (by norm_num) e]
     rcases hn with rfl | rfl | rfl
@@ -91,7 +64,7 @@ theorem rankTwoFacts_hat {Q : Type} [Group Q] [Finite Q] {n : ℕ} (hn : n = 6 �
     (e : Q ⧸ Subgroup.center Q ≃* alternatingGroup (Fin n)) : RankTwoFacts Q := by
   have hcard : Nat.card Q = 3 * (n.factorial / 2) := by
     rw [(Subgroup.center Q).card_eq_card_quotient_mul_card_subgroup, hZ,
-      Nat.card_congr e.toEquiv, card_alternatingGroup_fin (by omega), mul_comm]
+      Nat.card_congr e.toEquiv, card_altGroup (by omega), mul_comm]
   have hhat : Nat.card Q = 1080 ∨ Nat.card Q = 7560 := by
     rw [hcard]
     rcases hn with rfl | rfl <;> decide
@@ -108,27 +81,11 @@ theorem rankTwoFacts_sl_four {Q : Type} [Group Q] [Finite Q]
     (lieModel_psl_of_mulEquiv_sl_zmod_two (by norm_num) e)
   exact rankTwoFacts_alt (Or.inr (Or.inr rfl)) eA
 
-theorem card_sl_five_zmod_two :
-    Nat.card (Matrix.SpecialLinearGroup (Fin 5) (ZMod 2)) = 9999360 := by
-  rw [CFSG.LocalAnalysis.ComponentInitial.LinearFlag.card_SL_eq (by norm_num), Nat.card_zmod]
-  decide
-
-theorem center_sl_five_zmod_two :
-    Subgroup.center (Matrix.SpecialLinearGroup (Fin 5) (ZMod 2)) = ⊥ := by
-  rw [eq_bot_iff]
-  intro A hA
-  obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hA
-  rw [Fintype.card_fin] at hr
-  have key : ∀ s : ZMod 2, s ^ 5 = 1 → s = 1 := by decide
-  rw [Subgroup.mem_bot]
-  apply Subtype.ext
-  rw [← hrA, key r hr, map_one, Matrix.SpecialLinearGroup.coe_one]
-
 theorem rankTwoFacts_sl_five {Q : Type} [Group Q] [Finite Q]
     (e : Q ≃* Matrix.SpecialLinearGroup (Fin 5) (ZMod 2)) : RankTwoFacts Q := by
   have hcard : Nat.card Q = 9999360 := by
     rw [Nat.card_congr e.toEquiv, card_sl_five_zmod_two]
-  have hZ : Subgroup.center Q = ⊥ := center_eq_bot_of_mulEquiv e center_sl_five_zmod_two
+  have hZ : Subgroup.center Q = ⊥ := GorensteinWalter.center_eq_bot_of_mulEquiv e GroupTheory.GL52.center_SL_five_two_eq_bot
   refine ⟨?_, ?_, ?_, Or.inl hZ, fun h => absurd hZ h⟩
   · rw [CFSG.SectionRank.pRank_top_eq_of_mulEquiv (by norm_num) e]
     exact Rank8.two_le_pRank_sl_five
@@ -141,14 +98,14 @@ theorem rankTwoFacts_sl_five {Q : Type} [Group Q] [Finite Q]
 theorem rankTwoFacts_psu {Q : Type} [Group Q] [Finite Q] (hq : CFSG.IsQuasisimple Q)
     (h : LieModel Q .PSU 3 3 1) : RankTwoFacts Q := by
   obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ :=
-    CFSG.LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) h
+    ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h
   have hF9 : Nat.card F = 9 := by rw [hF]; norm_num
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hsimple : IsSimpleGroup (StatedProj (StatedSU 3 (3 ^ 1) F)) :=
     CFSG.ClassicalGroups.Unitary.isSimpleGroup_statedProj_statedSU F 3 1 hF 3 le_rfl
       (by decide)
   have : IsSimpleGroup Q := e.isSimpleGroup
-  have hZ : Subgroup.center Q = ⊥ := center_eq_bot_of_isQuasisimple hq
+  have hZ : Subgroup.center Q = ⊥ := SmithD37.center_eq_bot_b hq
   have hbot :=
     CFSG.LinearGroups.UnitaryThreeOverNine.statedScalars_subgroupOf_statedSU_eq_bot hF9
   let e2 : StatedProj (StatedSU 3 3 F) ≃* ↥(StatedSU 3 3 F) :=

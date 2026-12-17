@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyWeights
 public import Mathlib.LinearAlgebra.Eigenspace.Semisimple
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -145,7 +146,7 @@ theorem eq_zero_of_mem_range_sub1 {p : ℕ} (hp : Odd p) {y : E ≃ₗ[ZMod 2] E
   obtain ⟨q, rfl⟩ := hp
   have h1 : (y ^ (2 * q + 1)) u = u := by rw [hy]; rfl
   rw [pow_succ', mul_apply_eq_comp, hpow q] at h1
-  rw [h1, e_add_self]
+  rw [h1, f2_add_self]
 
 omit [Module.Finite (ZMod 2) E] in
 theorem apply_mem_range_sub1 (y : E ≃ₗ[ZMod 2] E) {v : E}
@@ -462,8 +463,8 @@ theorem orderOf_dvd_finrank_range_sub1 {p : ℕ} [hp : Fact p.Prime] (hp2 : p �
       have e3 : ((yT : T →ₗ[ZMod 2] T).baseChange K) = (f : K ⊗[ZMod 2] T →ₗ[K] _) := by
         rw [hf, LinearEquiv.coe_baseChange]
       have := LinearMap.congr_fun e1 w
-      rw [LinearEquiv.coe_coe] at this
-      rw [this, e2, e3, LinearMap.sub_apply, LinearEquiv.coe_coe, hw, one_apply_eq_self,
+      rw [LinearEquiv.coe_toLinearMap] at this
+      rw [this, e2, e3, LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, hw, one_apply_eq_self,
         sub_self]
     exact (LinearEquiv.map_eq_zero_iff _).1 hDw
   have hmain := orderOf_dvd_finrank_of_algClosed hp2 hfp hfix hk hfh

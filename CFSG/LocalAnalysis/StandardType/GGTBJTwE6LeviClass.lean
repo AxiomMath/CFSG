@@ -95,7 +95,7 @@ theorem ggTBJ_twE6_classComp
         _ = a * x := inv_mul_cancel_right _ _
     · intro h
       rw [← h, mul_inv_cancel_right]
-  have hTame := CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_hTame_of_prime S
+  have hTame := LieSemisimple.langSetup_tame_of_prime S
     hp hpL (fun h => absurd h (by decide)) hdT hap hd1
   obtain ⟨i, -, hmap⟩ := CFSG.HardMathSupport.Solomon.Coordinator.LieComp.components_of_langSetup
     S hp ψ' hinj hrange (MulAut.conj a) hβ hdT hap hd1 hTame (hfix ▸ hY)

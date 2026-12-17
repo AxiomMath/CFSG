@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.RankThreeUC.AGL81CNineTenCF
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81CNineTenG1
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81CNineTenLayer
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81CNineTenListNormal
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -91,7 +92,7 @@ theorem isPClosedMod_component (h713 : SevenOneThree) (h5 : NineTenFivePClosed)
     have hres := h713 ↥N hKN 3 h.prime h.ne_two (C.subgroupOf N) hcomp hnorm hrank
     have heq : (C.subgroupOf N) ⊔ centralizer (C.subgroupOf N : Set ↥N) =
         (C ⊔ centralizer (C : Set (StarGroup 3 H))).subgroupOf N := by
-      rw [CFSG.centralizer_subgroupOf_eq C N Subgroup.le_normalizer]
+      rw [l937z_df_centralizer_subgroupOf C N Subgroup.le_normalizer]
       rw [Subgroup.subgroupOf_sup Subgroup.le_normalizer
         (Subgroup.centralizer_le_normalizer (C : Set (StarGroup 3 H)))]
     rw [heq] at hres
@@ -120,7 +121,7 @@ theorem isPClosedMod_component (h713 : SevenOneThree) (h5 : NineTenFivePClosed)
       have hres := h713 ↥N hKN p h.prime h.ne_two (C.subgroupOf N) hcomp hnorm hrank
       have heq : (C.subgroupOf N) ⊔ centralizer (C.subgroupOf N : Set ↥N) =
           (C ⊔ centralizer (C : Set (StarGroup p H))).subgroupOf N := by
-        rw [CFSG.centralizer_subgroupOf_eq C N Subgroup.le_normalizer]
+        rw [l937z_df_centralizer_subgroupOf C N Subgroup.le_normalizer]
         rw [Subgroup.subgroupOf_sup Subgroup.le_normalizer
           (Subgroup.centralizer_le_normalizer (C : Set (StarGroup p H)))]
       rw [heq] at hres
@@ -139,28 +140,6 @@ theorem isSylowOf_starImg_top (h : NineSetting G M p Q H E k)
     (hQ : CFSG.ABGLocalTools.IsSylowOf p Q H) :
     CFSG.ABGLocalTools.IsSylowOf p (starImg p H Q) ⊤ := by
   simpa only [starImg_self] using isSylowOf_starImg h.prime le_rfl hQ
-
-private theorem relPPrimeCore_eq_map' (hp : p.Prime) (C : Subgroup G) :
-    relPPrimeCore p C = (primeComplementCore (G := ↥C) p).map C.subtype := by
-  have : Fact p.Prime := ⟨hp⟩
-  apply le_antisymm
-  · refine sSup_le fun N hN => ?_
-    obtain ⟨hNC, hNn, hNc⟩ := hN
-    have h1 : N.subgroupOf C ≤ primeComplementCore (G := ↥C) p := by
-      refine le_sSup ⟨hNn, ?_⟩
-      rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hNC).toEquiv]
-      exact hNc
-    calc N = (N.subgroupOf C).map C.subtype := (Subgroup.map_subgroupOf_eq_of_le hNC).symm
-      _ ≤ _ := Subgroup.map_mono h1
-  · refine le_sSup ⟨?_, ?_, ?_⟩
-    · rintro _ ⟨y, -, rfl⟩
-      exact y.2
-    · show (Subgroup.comap C.subtype
-          ((primeComplementCore (G := ↥C) p).map C.subtype)).Normal
-      rw [Subgroup.comap_map_eq_self_of_injective C.subtype_injective]
-      infer_instance
-    · rw [Subgroup.card_map_of_injective C.subtype_injective]
-      exact CFSG.pPrimeCore_coprime_card
 
 theorem normalizer_starImg_le (h : NineSetting G M p Q H E k) {S : Subgroup G} (hSH : S ≤ H)
     (hS : IsPGroup p S) (hN : normalizer (S : Set G) ≤ M) :
@@ -270,7 +249,7 @@ theorem normalizer_starImg_le (h : NineSetting G M p Q H E k) {S : Subgroup G} (
     intro z hz
     rw [Subgroup.mem_subgroupOf]
     have hzR : (z : G) ∈ relPPrimeCore p H := by
-      rw [relPPrimeCore_eq_map' h.prime H]
+      rw [relPPrimeCore_eq_map_self h.prime H]
       exact ⟨z, hz, rfl⟩
     exact h.relPPrimeCore_le hzR
   have hzM : o⁻¹ * x ∈ M.subgroupOf H := by

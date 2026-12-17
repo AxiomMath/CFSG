@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.S10Basic
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -298,12 +299,12 @@ theorem fix_cl_of_mem_normalizer :
     have := congrArg ((S.ρ k : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) h1
     simpa using this
   rw [H.fixSub_eq] at hmem
-  rcases mem_span_cl_iff.mp hmem with h0 | h1
+  rcases mem_span_singleton_iff.mp hmem with h0 | h1
   · exfalso
     have : S.cl (g * S.z * g⁻¹) = 0 := by
       have := congrArg (((S.ρ k)⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) h0
       simpa [inv_apply_apply_O] using this
-    exact cl_conj_z_ne_zero S H.conj_mem H.conj_ne this
+    exact Setting.cl_conj_z_ne_zero S H.conj_mem H.conj_ne this
   · exact h1
 
 omit H in
@@ -385,7 +386,7 @@ theorem omegaCase_conj {t τ : S.O} (X : Hyp10 S g t) {k : S.M}
     have h1 := hbk (κ.symm u) (κ.symm v)
     rw [LinearEquiv.apply_symm_apply κ u, LinearEquiv.apply_symm_apply κ v] at h1
     rw [h1, ← hpol, polarBilin_apply_apply, polarBilin_apply_apply]
-    simp only [QuadraticMap.polar, QuadraticMap.comp_apply, LinearEquiv.coe_coe, map_add]
+    simp only [QuadraticMap.polar, QuadraticMap.comp_apply, LinearEquiv.coe_toLinearMap, map_add]
   have hQτnd : (Q.comp κ.symm.toLinearMap).polarBilin.Nondegenerate :=
     hpolτ ▸ beta_nondegenerate X.H X.C hτL hτ1 hVQτ
   obtain ⟨h1, h2, h3⟩ := transport_omega_data hQ hRQ hLQ hsing hQτnd
@@ -435,7 +436,7 @@ theorem Hyp10.conj' {t τ : S.O} (X : Hyp10 S g t) {k : S.M}
       ?_⟩
     rintro _ ⟨w, hw, rfl⟩ hw0
     rw [mem_orbitOf_conj X.H hk hτ X.ht]
-    simp only [LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply]
+    simp only [LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply]
     exact hWs w hw fun h => hw0 (by rw [h]; exact map_zero _)
 
 end CFSG.LargeExtraspecial.S10

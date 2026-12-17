@@ -38,113 +38,13 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.LinearAlgebra.FiniteSpan
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.UC22.KTabA
 
 open scoped Matrix Pointwise
-
-private lemma fs_coe_mulAut_conj {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
-    {Γ : Subgroup (GL ι K)} (g t : ↥Γ) :
-    (((MulAut.conj g) t : ↥Γ) : GL ι K) = MulAut.conj (g : GL ι K) (t : GL ι K) :=
-  rfl
-
-private lemma fs_conj_mulVec_fixed {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
-    {γ τ : GL ι K} {v : ι → K}
-    (hv : ((τ : GL ι K) : Matrix ι ι K) *ᵥ v = v) :
-    ((((MulAut.conj γ τ : GL ι K)) : Matrix ι ι K)) *ᵥ
-        (((γ : GL ι K) : Matrix ι ι K) *ᵥ v) =
-      ((γ : GL ι K) : Matrix ι ι K) *ᵥ v := by
-  have hCγ : (((γ⁻¹ : GL ι K)) : Matrix ι ι K) * ((γ : GL ι K) : Matrix ι ι K) = 1 := by
-    rw [← Units.val_mul, inv_mul_cancel]
-    rfl
-  calc ((((MulAut.conj γ τ : GL ι K)) : Matrix ι ι K)) *ᵥ
-          (((γ : GL ι K) : Matrix ι ι K) *ᵥ v)
-      = ((((MulAut.conj γ τ : GL ι K)) : Matrix ι ι K) *
-            ((γ : GL ι K) : Matrix ι ι K)) *ᵥ v := Matrix.mulVec_mulVec v _ _
-    _ = ((((γ : GL ι K) : Matrix ι ι K) * ((τ : GL ι K) : Matrix ι ι K)) *
-            (((γ⁻¹ : GL ι K)) : Matrix ι ι K) *
-              ((γ : GL ι K) : Matrix ι ι K)) *ᵥ v := by
-          rw [MulAut.conj_apply, Units.val_mul, Units.val_mul]
-    _ = (((γ : GL ι K) : Matrix ι ι K) * ((τ : GL ι K) : Matrix ι ι K)) *ᵥ v := by
-          rw [mul_assoc, hCγ, mul_one]
-    _ = ((γ : GL ι K) : Matrix ι ι K) *ᵥ
-          (((τ : GL ι K) : Matrix ι ι K) *ᵥ v) :=
-          (Matrix.mulVec_mulVec v _ _).symm
-    _ = ((γ : GL ι K) : Matrix ι ι K) *ᵥ v := by rw [hv]
-
-private lemma fs_mulVec_inv_mulVec {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
-    (g : GL ι K) (v : ι → K) :
-    (((g : GL ι K) : Matrix ι ι K) * (((g⁻¹ : GL ι K) : Matrix ι ι K))) *ᵥ v = v := by
-  have h : ((g : GL ι K) : Matrix ι ι K) * (((g⁻¹ : GL ι K) : Matrix ι ι K)) = 1 := by
-    rw [← Units.val_mul, mul_inv_cancel]
-    rfl
-  rw [h, Matrix.one_mulVec]
-
-private lemma fs_smul_mem_fixed_conj {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
-    {Γ : Subgroup (GL ι K)} (g : ↥Γ) (T : Subgroup ↥Γ) {v : ι → K}
-    (hv : ∀ t ∈ T, ((t : GL ι K) : Matrix ι ι K) *ᵥ v = v) :
-    ∀ s ∈ (MulAut.conj g • T : Subgroup ↥Γ),
-      ((s : GL ι K) : Matrix ι ι K) *ᵥ ((((g : ↥Γ) : GL ι K)) : Matrix ι ι K) *ᵥ v =
-        ((((g : ↥Γ) : GL ι K)) : Matrix ι ι K) *ᵥ v := by
-  intro s hs
-  obtain ⟨t, ht, rfl⟩ := (Subgroup.mem_smul_pointwise_iff_exists s (MulAut.conj g) T).mp hs
-  change (((MulAut.conj g t : ↥Γ) : GL ι K) : Matrix ι ι K) *ᵥ
-        ((((g : ↥Γ) : GL ι K)) : Matrix ι ι K) *ᵥ v =
-      ((((g : ↥Γ) : GL ι K)) : Matrix ι ι K) *ᵥ v
-  rw [fs_coe_mulAut_conj]
-  exact fs_conj_mulVec_fixed (γ := (g : GL ι K)) (τ := (t : GL ι K)) (hv t ht)
-
-private lemma fs_mem_span_conj_of_fixed {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
-    {Γ : Subgroup (GL ι K)} (U P S : Subgroup ↥Γ) (hUP : U ≤ P) (e : ι → K)
-    (hfix : ∀ v : ι → K,
-      (∀ u ∈ U, ((u : GL ι K) : Matrix ι ι K) *ᵥ v = v) → v ∈ Submodule.span K {e})
-    (g : ↥Γ) (hgS : S = MulAut.conj g • P) {v : ι → K}
-    (hv : ∀ s ∈ S, ((s : GL ι K) : Matrix ι ι K) *ᵥ v = v) :
-    v ∈ Submodule.span K {(((g : ↥Γ) : GL ι K) : Matrix ι ι K) *ᵥ e} := by
-  have hconjP : MulAut.conj (g⁻¹) • S = P := by
-    rw [hgS, map_inv (MulAut.conj) g, inv_smul_smul]
-  have hPfix := fs_smul_mem_fixed_conj (g⁻¹) S hv
-  rw [hconjP] at hPfix
-  have hspan : ((((g⁻¹ : ↥Γ) : GL ι K)) : Matrix ι ι K) *ᵥ v ∈ Submodule.span K {e} :=
-    hfix _ (fun u hu => hPfix u (hUP hu))
-  obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp hspan
-  refine Submodule.mem_span_singleton.mpr ⟨c, ?_⟩
-  calc c • ((((g : ↥Γ) : GL ι K) : Matrix ι ι K) *ᵥ e)
-      = (((g : ↥Γ) : GL ι K) : Matrix ι ι K) *ᵥ (c • e) :=
-        (Matrix.mulVec_smul _ c e).symm
-    _ = ((((g : ↥Γ) : GL ι K) : Matrix ι ι K) *
-          ((((g⁻¹ : ↥Γ) : GL ι K)) : Matrix ι ι K)) *ᵥ v := by
-        rw [hc, Matrix.mulVec_mulVec]
-    _ = v := by
-        rw [show ((g⁻¹ : ↥Γ) : GL ι K) = (g : GL ι K)⁻¹ by rfl]
-        exact fs_mulVec_inv_mulVec (g : GL ι K) v
-
-private lemma fs_eq_span_singleton_of_ne_zero_mem {K V : Type*} [Field K] [AddCommGroup V]
-    [Module K V] {F : Submodule K V} {x b : V} (hb : b ∈ F) (hb0 : b ≠ 0)
-    (hle : F ≤ Submodule.span K {x}) : F = Submodule.span K {x} ∧ Nat.card ↥F = Nat.card K := by
-  have hx : x ∈ F := by
-    obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp (hle hb)
-    have hc0 : c ≠ 0 := by
-      rintro rfl
-      rw [zero_smul] at hc
-      exact hb0 hc.symm
-    have hxb : x ∈ Submodule.span K ({b} : Set V) := by
-      rw [Submodule.mem_span_singleton]
-      exact ⟨c⁻¹, by rw [← hc, inv_smul_smul₀ hc0]⟩
-    exact (Submodule.span_le.mpr (by simpa using hb)) hxb
-  have hx0 : x ≠ 0 := by
-    intro h0
-    have : b ∈ Submodule.span K ({x} : Set V) := hle hb
-    rw [h0] at this
-    exact hb0 (by simpa using this)
-  have hF : F = Submodule.span K {x} :=
-    le_antisymm hle (Submodule.span_le.mpr (by simpa using hx))
-  refine ⟨hF, ?_⟩
-  rw [hF]
-  have : Module.Finite K ↥(Submodule.span K {x}) := FiniteDimensional.span_singleton K x
-  rw [Module.natCard_eq_pow_finrank (K := K), finrank_span_singleton hx0, pow_one]
 
 private def fs_fixed {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
     (p : ℕ) {Γ : Subgroup (GL ι K)} (S : Sylow p ↥Γ) : Submodule K (ι → K) :=
@@ -180,7 +80,7 @@ theorem exists_fixed_sylow_eq_span {ι K : Type} [Fintype ι] [DecidableEq ι] [
   have hgS : (S : Subgroup ↥Γ) = MulAut.conj g • (P : Subgroup ↥Γ) := by
     rw [← hg, Sylow.coe_subgroup_smul]
   have hF_le : F ≤ Submodule.span K {(((g : ↥Γ) : GL ι K) : Matrix ι ι K) *ᵥ e} :=
-    fun v hv => fs_mem_span_conj_of_fixed U P (S : Subgroup ↥Γ) hUP e hfix g hgS hv
+    fun v hv => mem_span_conj_of_fixed U P (S : Subgroup ↥Γ) hUP e hfix g hgS hv
   have hK2 : 1 < Nat.card K := Finite.one_lt_card
   have hF2 : 1 < Nat.card ↥F := hcardF.symm ▸ hK2
   have hnotsub : ¬ Subsingleton ↥F := by
@@ -193,7 +93,7 @@ theorem exists_fixed_sylow_eq_span {ι K : Type} [Fintype ι] [DecidableEq ι] [
     sub_ne_zero.mpr (fun h => hab (Subtype.ext h))
   have hbm : ((a : ι → K) - (b : ι → K)) ∈ F := F.sub_mem a.2 b.2
   have hF_eq : F = Submodule.span K {(((g : ↥Γ) : GL ι K) : Matrix ι ι K) *ᵥ e} :=
-    (fs_eq_span_singleton_of_ne_zero_mem hbm hb0 hF_le).1
+    (eq_span_singleton_of_ne_zero_mem hbm hb0 hF_le).1
   refine ⟨g, fun v => ?_⟩
   rw [← hF_eq]
   exact Iff.rfl

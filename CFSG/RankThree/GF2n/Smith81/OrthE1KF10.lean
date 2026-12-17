@@ -1,6 +1,12 @@
 module
 
 public import CFSG.RankThree.GF2n.Smith81.OrthE1Steps
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -22,20 +28,6 @@ variable {K : Type} [Field K]
 
 @[expose] def kf10Cyc (f : SL(2, K) → Matrix (Fin 2) (Fin 2) K) : Prop :=
   ∀ g h : SL(2, K), f (g * h) = f g + kf10Ad g (f h)
-
-lemma kf10_two_eq [CharP K 2] : (2 : K) = 0 := by
-  exact_mod_cast CharP.cast_eq_zero K 2
-
-lemma kf10_two [CharP K 2] (Y : Matrix (Fin 2) (Fin 2) K) : Y + Y = 0 :=
-  Matrix.ext fun i j => CharTwo.add_self_eq_zero (Y i j)
-
-lemma kf10_mul_inv_coe (g : SL(2, K)) :
-    (g : Matrix (Fin 2) (Fin 2) K) * ((g⁻¹ : SL(2, K)) : Matrix (Fin 2) (Fin 2) K) = 1 := by
-  rw [← Matrix.SpecialLinearGroup.coe_mul, mul_inv_cancel, Matrix.SpecialLinearGroup.coe_one]
-
-lemma kf10_inv_mul_coe (g : SL(2, K)) :
-    ((g⁻¹ : SL(2, K)) : Matrix (Fin 2) (Fin 2) K) * (g : Matrix (Fin 2) (Fin 2) K) = 1 := by
-  rw [← Matrix.SpecialLinearGroup.coe_mul, inv_mul_cancel, Matrix.SpecialLinearGroup.coe_one]
 
 lemma kf10Ad_mul (g h : SL(2, K)) (X : Matrix (Fin 2) (Fin 2) K) :
     kf10Ad (g * h) X = kf10Ad g (kf10Ad h X) := by
@@ -74,7 +66,7 @@ lemma kf10D_cyc (c : SL(2, K) → Matrix (Fin 2) (Fin 2) K)
       (((h⁻¹ : SL(2, K)) : Matrix (Fin 2) (Fin 2) K) *
         ((g⁻¹ : SL(2, K)) : Matrix (Fin 2) (Fin 2) K)) =
       ((g⁻¹ : SL(2, K)) : Matrix (Fin 2) (Fin 2) K) := by
-    rw [← mul_assoc, kf10_mul_inv_coe h, one_mul]
+    rw [← mul_assoc, coe_mul_inv_SL h, one_mul]
   simp only [kf10D, kf10Ad, hc, mul_inv_rev, Matrix.SpecialLinearGroup.coe_mul,
     Matrix.add_mul, mul_assoc, hh']
   exact add_comm _ _
@@ -83,7 +75,7 @@ lemma kf10_cyc_cob [CharP K 2] (X : Matrix (Fin 2) (Fin 2) K) :
     kf10Cyc (fun g => kf10Ad g X + X) := by
   intro g h
   simp only [kf10Ad_mul, kf10Ad_add]
-  have hQ := kf10_two (kf10Ad g X)
+  have hQ := matrix_add_self (kf10Ad g X)
   calc kf10Ad g (kf10Ad h X) + X
       = kf10Ad g (kf10Ad h X) + X + (kf10Ad g X + kf10Ad g X) := by rw [hQ, add_zero]
     _ = _ := by abel
@@ -311,22 +303,6 @@ lemma kf10_gen {f : SL(2, K) → Matrix (Fin 2) (Fin 2) K} (hf : kf10Cyc f)
     exact Subgroup.mem_top g
   exact hle hmem
 
-lemma kf10_exists_ne [Finite K] (hq : 4 ≤ Nat.card K) : ∃ c0 : K, c0 ≠ 0 ∧ c0 ≠ 1 := by
-  by_contra h
-  have h' : ∀ c0 : K, c0 ≠ 0 → c0 = 1 := fun c0 h0 => by
-    by_contra h1
-    exact h ⟨c0, h0, h1⟩
-  let : Fintype K := Fintype.ofFinite K
-  have hsurj : Function.Surjective (fun i : Fin 2 => if i = 0 then (0 : K) else 1) := by
-    intro x
-    by_cases hx : x = 0
-    · exact ⟨0, by simp [hx]⟩
-    · exact ⟨1, by simp [h' x hx]⟩
-  have hle := Fintype.card_le_of_surjective _ hsurj
-  rw [Nat.card_eq_fintype_card] at hq
-  simp only [Fintype.card_fin] at hle
-  omega
-
 lemma kf10_sqrt [Finite K] [CharP K 2] (μ : K) (hμ : μ ≠ 0) :
     ∃ l : Kˣ, (l : K) ^ 2 = μ := by
   have hinj : Function.Injective (fun x : K => x ^ 2) := by
@@ -348,7 +324,7 @@ lemma kf10_card [Fintype K] [DecidableEq K] [CharP K 2] (hq : 4 ≤ Fintype.card
   obtain ⟨m, hm⟩ : ∃ m, Fintype.card K = 2 * m := ⟨Fintype.card K / 2, by omega⟩
   rw [Fintype.card_units, show Fintype.card K - 1 = 2 * (m - 1) + 1 by omega]
   push_cast
-  rw [kf10_two_eq]
+  rw [seg_two]
   ring
 
 lemma kf10_torus [Fintype K] [DecidableEq K] [CharP K 2] (hq : 4 ≤ Fintype.card K)
@@ -367,7 +343,7 @@ lemma kf10_torus [Fintype K] [DecidableEq K] [CharP K 2] (hq : 4 ≤ Fintype.car
   simp only [kf10T_mul] at h2
   rw [h1, Finset.sum_add_distrib, h3, Finset.sum_const, Finset.card_univ,
     ← Nat.cast_smul_eq_nsmul K, hcard, one_smul] at h2
-  have hA := kf10_two (kf10Ad (kf10T μ) (∑ l : Kˣ, kf10D c (kf10T l)))
+  have hA := matrix_add_self (kf10Ad (kf10T μ) (∑ l : Kˣ, kf10D c (kf10T l)))
   calc kf10D c (kf10T μ)
       = (kf10D c (kf10T μ) + kf10Ad (kf10T μ) (∑ l : Kˣ, kf10D c (kf10T l))) +
           kf10Ad (kf10T μ) (∑ l : Kˣ, kf10D c (kf10T l)) := by
@@ -377,7 +353,7 @@ lemma kf10_torus [Fintype K] [DecidableEq K] [CharP K 2] (hq : 4 ≤ Fintype.car
 lemma kf10_alg [CharP K 2] {c x s z w : K} (hc1 : c ≠ 1)
     (E1 : x = x + (x + s)) (E2 : w = w + (w - s)) (E3 : x = x + (x + c * z))
     (E5 : s * c = z) : x = 0 ∧ z = 0 ∧ w = 0 := by
-  have h2 := kf10_two_eq (K := K)
+  have h2 := seg_two (K := K)
   have hne1 : (1 : K) + c ≠ 0 := by
     intro h
     apply hc1
@@ -429,7 +405,7 @@ lemma kf10_unip [Finite K] [CharP K 2] (hc0 : ∃ c0 : K, c0 ≠ 0 ∧ c0 ≠ 1)
   have hne1 : (1 : K) + c0 ≠ 0 := by
     intro h
     apply hc01
-    linear_combination h - kf10_two_eq (K := K)
+    linear_combination h - seg_two (K := K)
   have E1 : D₁ (kf10U 1) 0 0 = D₁ (kf10U 1) 0 0 + (D₁ (kf10U 1) 0 0 + D₁ (kf10U c0) 1 0) := by
     have e := congrFun (congrFun (hC1 1 c0) 0) 0
     rw [Matrix.add_apply, kf10Ad_U_00, (hμ (1 + c0) hne1).1, (hμ c0 hc00).1, one_mul] at e
@@ -461,12 +437,12 @@ lemma kf10_weyl [CharP K 2] {D₂ : SL(2, K) → Matrix (Fin 2) (Fin 2) K} (hD�
     (hc0 : ∃ c0 : K, c0 ≠ 0 ∧ c0 ≠ 1) (hT : ∀ l : Kˣ, D₂ (kf10T l) = 0)
     (hU : ∀ a : K, D₂ (kf10U a) = 0) : ∀ g : SL(2, K), D₂ g = 0 := by
   obtain ⟨c0, hc00, hc01⟩ := hc0
-  have h2 := kf10_two_eq (K := K)
+  have h2 := seg_two (K := K)
   obtain ⟨N, hN⟩ : ∃ N, D₂ kf10W = N := ⟨_, rfl⟩
   have hWN : kf10Ad kf10W N = N := by
     have h := hD₂ kf10W kf10W
     rw [kf10W_mul_self, kf10_cyc_one hD₂, hN] at h
-    have hA := kf10_two (kf10Ad kf10W N)
+    have hA := matrix_add_self (kf10Ad kf10W N)
     calc kf10Ad kf10W N = 0 + kf10Ad kf10W N := (zero_add _).symm
       _ = (N + kf10Ad kf10W N) + kf10Ad kf10W N := by rw [← h]
       _ = N + (kf10Ad kf10W N + kf10Ad kf10W N) := by abel
@@ -478,7 +454,7 @@ lemma kf10_weyl [CharP K 2] {D₂ : SL(2, K) → Matrix (Fin 2) (Fin 2) K} (hD�
     have h2' := hD₂ (kf10W * kf10T l) kf10W
     rw [kf10W_mul_T_mul_W, hT (l⁻¹), h1, hN] at h2'
     have hA : kf10Ad (kf10W * kf10T l) N = N := by
-      have hA2 := kf10_two (kf10Ad (kf10W * kf10T l) N)
+      have hA2 := matrix_add_self (kf10Ad (kf10W * kf10T l) N)
       calc kf10Ad (kf10W * kf10T l) N = 0 + kf10Ad (kf10W * kf10T l) N := (zero_add _).symm
         _ = (N + kf10Ad (kf10W * kf10T l) N) + kf10Ad (kf10W * kf10T l) N := by rw [← h2']
         _ = N + (kf10Ad (kf10W * kf10T l) N + kf10Ad (kf10W * kf10T l) N) := by abel
@@ -523,7 +499,7 @@ lemma kf10_weyl [CharP K 2] {D₂ : SL(2, K) → Matrix (Fin 2) (Fin 2) K} (hD�
   have hV : ∀ a : K, D₂ (kf10V a) = 0 := by
     intro a
     rw [← kf10W_mul_U_mul_W a, hD₂ (kf10W * kf10U a) kf10W, hD₂ kf10W (kf10U a), hU a,
-      kf10Ad_zero, add_zero, hN, kf10Ad_mul, hVN a, hWN, kf10_two]
+      kf10Ad_zero, add_zero, hN, kf10Ad_mul, hVN a, hWN, matrix_add_self]
   exact fun g => kf10_gen hD₂ hU hV g
 
 theorem kf10_sl2 [Finite K] [CharP K 2] (hq : 4 ≤ Nat.card K)
@@ -535,8 +511,8 @@ theorem kf10_sl2 [Finite K] [CharP K 2] (hq : 4 ≤ Nat.card K)
   classical
   let : Fintype K := Fintype.ofFinite K
   have hq' : 4 ≤ Fintype.card K := by rw [← Nat.card_eq_fintype_card]; exact hq
-  have hc0 := kf10_exists_ne hq
-  have h2 := kf10_two_eq (K := K)
+  have hc0 := LocalAnalysis.RankThreeUC.S15.sp4e0_exists_ne_zero_one hq
+  have h2 := seg_two (K := K)
   have hD : kf10Cyc (kf10D c) := kf10D_cyc c hc
   obtain ⟨S, hS⟩ : ∃ S : Matrix (Fin 2) (Fin 2) K, S = ∑ l : Kˣ, kf10D c (kf10T l) :=
     ⟨_, rfl⟩
@@ -549,8 +525,8 @@ theorem kf10_sl2 [Finite K] [CharP K 2] (hq : 4 ≤ Nat.card K)
   have hT₁ : ∀ l : Kˣ, kf10D c (kf10T l) + (kf10Ad (kf10T l) S + S) = 0 := by
     intro l
     rw [htor l]
-    have hA := kf10_two (kf10Ad (kf10T l) S)
-    have hB := kf10_two S
+    have hA := matrix_add_self (kf10Ad (kf10T l) S)
+    have hB := matrix_add_self S
     calc S + kf10Ad (kf10T l) S + (kf10Ad (kf10T l) S + S)
         = (S + S) + (kf10Ad (kf10T l) S + kf10Ad (kf10T l) S) := by abel
       _ = 0 := by rw [hB, hA, add_zero]
@@ -572,9 +548,9 @@ theorem kf10_sl2 [Finite K] [CharP K 2] (hq : 4 ≤ Nat.card K)
   have hTE : ∀ l : Kˣ, kf10D c (kf10T l) + (kf10Ad (kf10T l) m + m) = 0 := by
     intro l
     rw [htor l, hm, kf10Ad_add, hm1T l]
-    have hA := kf10_two (kf10Ad (kf10T l) S)
-    have hB := kf10_two S
-    have hC := kf10_two m₁
+    have hA := matrix_add_self (kf10Ad (kf10T l) S)
+    have hB := matrix_add_self S
+    have hC := matrix_add_self m₁
     calc S + kf10Ad (kf10T l) S + (kf10Ad (kf10T l) S + m₁ + (S + m₁))
         = (S + S) + (kf10Ad (kf10T l) S + kf10Ad (kf10T l) S) + (m₁ + m₁) := by abel
       _ = 0 := by rw [hB, hA, hC, add_zero, add_zero]
@@ -589,15 +565,15 @@ theorem kf10_sl2 [Finite K] [CharP K 2] (hq : 4 ≤ Nat.card K)
   refine ⟨m, fun g => ?_⟩
   have hg : kf10D c g + (kf10Ad g m + m) = 0 := kf10_weyl hE hc0 hTE hUE g
   have hDg : kf10D c g = kf10Ad g m + m := by
-    have hA := kf10_two (kf10Ad g m + m)
+    have hA := matrix_add_self (kf10Ad g m + m)
     calc kf10D c g = (kf10D c g + (kf10Ad g m + m)) + (kf10Ad g m + m) := by
           rw [add_assoc, hA, add_zero]
       _ = kf10Ad g m + m := by rw [hg, zero_add]
   have hcg : c g = kf10D c g * (g : Matrix (Fin 2) (Fin 2) K) := by
-    rw [kf10D, mul_assoc, kf10_inv_mul_coe, mul_one]
+    rw [kf10D, mul_assoc, coe_inv_mul_SL, mul_one]
   have hcalc : (kf10Ad g m + m) * (g : Matrix (Fin 2) (Fin 2) K) =
       (g : Matrix (Fin 2) (Fin 2) K) * m + m * (g : Matrix (Fin 2) (Fin 2) K) := by
-    simp only [kf10Ad, Matrix.add_mul, Matrix.mul_assoc, kf10_inv_mul_coe, mul_one]
+    simp only [kf10Ad, Matrix.add_mul, Matrix.mul_assoc, coe_inv_mul_SL, mul_one]
   rw [hcg, hDg, hcalc, sub_eq_add_neg, CharTwo.neg_eq]
 
 end KF10

@@ -50,8 +50,8 @@ theorem mem_normIn_of_mul_mul_self (hc : Sec6Ctx T T₁ n m) {x l : G} (hx : x �
     (hx1 : x ≠ 1) (hl : l ∈ T) (hyy : (x * l) * (x * l) = 1) : l ∈ normIn T T₁ := by
   have hS3 := hc.sec3
   have hxT₁ : x ∈ T₁ := normIn_le _ _ hx
-  have hxx : x * x = 1 := elemAbelian_mul_self hS3.cfg.wc₁.1 hxT₁
-  have hll : l * l = 1 := elemAbelian_mul_self hc.hy.pair.wc.1 hl
+  have hxx : x * x = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hS3.cfg.wc₁.1 hxT₁
+  have hll : l * l = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hc.hy.pair.wc.1 hl
   have hli : l⁻¹ = l := inv_eq_of_mul_eq_one_right hll
   have h2 : x * l * x = l := by
     have h3 : (x * l * x) * l = 1 := by simpa [mul_assoc] using hyy
@@ -150,7 +150,7 @@ theorem Sec62Data.L₁_le_normalizer (hc : Sec6Ctx T T₁ n m) (d : Sec62Data T 
 theorem Sec62Data.x_mem_cfgM₂ (hc : Sec6Ctx T T₁ n m) (d : Sec62Data T T₁ x l T₂) :
     x ∈ cfgM T T₂ := by
   have hl : l ∈ normIn T T₂ := by rw [d.normIn_T₂ hc]; exact d.l_mem hc
-  have hll : l * l = 1 := elemAbelian_mul_self hc.hy.pair.wc.1 d.hl
+  have hll : l * l = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hc.hy.pair.wc.1 d.hl
   have e : x = (x * l) * l := by rw [mul_assoc, hll, mul_one]
   rw [e]
   exact (cfgM T T₂).mul_mem (Cfg.normIn_le_cfgM_right T T₂ d.mem_normIn₂)
@@ -213,10 +213,10 @@ theorem Sec62Data.L₂_le_sup (h1 : Sec4NoA) (hc : Sec6Ctx T T₁ n m)
   have hT₂ne := d.T₂_ne hc
   have hcomm := d.comm_L₁_L₂ hc hne
   have hL₁2 : IsPGroup 2 ↥(normIn T₁ T) :=
-    (isPGroup_two_of_isElemAbelian hc.sec3.cfg.wc₁.1).to_le (normIn_le _ _)
+    (Quasithin.G92.isPGroup_two_of_elem hc.sec3.cfg.wc₁.1).to_le (normIn_le _ _)
   have hL₂2 : IsPGroup 2 ↥(normIn T₂ T) := by
     obtain ⟨k, rfl⟩ := d.hT₂
-    exact (isPGroup_two_of_isElemAbelian (isElemAbelian_conjSubgroup hc.hy.pair.wc.1 k)).to_le
+    exact (Quasithin.G92.isPGroup_two_of_elem (isElemAbelian_conjSubgroup hc.hy.pair.wc.1 k)).to_le
       (normIn_le _ _)
   have hS₂ := isPGroup_barSub_sup_of_comm (T := T) hL₁2 hL₂2 hcomm
   obtain ⟨k, hk⟩ := d.hT₂
@@ -230,7 +230,7 @@ theorem Sec62Data.L₂_le_cfgM (h1 : Sec4NoA) (hc : Sec6Ctx T T₁ n m)
   have hzT₂ : z ∈ T₂ := normIn_le _ _ hz
   have hzz : z * z = 1 := by
     obtain ⟨k, rfl⟩ := d.hT₂
-    exact elemAbelian_mul_self (isElemAbelian_conjSubgroup hc.hy.pair.wc.1 k) hzT₂
+    exact Sporadic.Co2Heavy.mul_self_of_isElemAbelian (isElemAbelian_conjSubgroup hc.hy.pair.wc.1 k) hzT₂
   have hz' : z ∈ normIn T₁ T ⊔ T := by
     rw [sup_comm]
     exact d.L₂_le_sup h1 hc hne hz

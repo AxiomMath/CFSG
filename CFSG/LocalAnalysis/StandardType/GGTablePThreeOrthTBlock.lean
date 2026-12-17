@@ -40,7 +40,6 @@ import CFSG.LocalAnalysis.GLTheoremA.CatA.S172BCentTwo
 import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.TypeAOne
 import CFSG.Goldschmidt.Steps.G310Comp
 import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Basic
-import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Certs
 import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcInnerLang
 import CFSG.HardMathSupport.Timmesfeld.LangTorus.CentralizerTrivialPoly
 import CFSG.HardMathSupport.Timmesfeld.LangTorus.OuterField
@@ -52,6 +51,9 @@ import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowX1OmCBasic
 import CFSG.LocalAnalysis.GLTheoremA.S9.Lemma94
 import CFSG.LocalAnalysis.GLTheoremA.S9.Lemma95A
 import CFSG.RankThree.PartOne.FOC.CompCommutator
+import CFSG.Mathlib.Algebra.Polynomial.Basic
+import CFSG.Mathlib.Algebra.Polynomial.Degree.Defs
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_15
 
 public section
 
@@ -75,132 +77,6 @@ section OrthTBlockAux
 open Module CFSG.LocalAnalysis.ComponentInitial
   CFSG.HardMathSupport.Solomon.Coordinator.LieComp
 
-private theorem orthTBlock_dvd_phi {K V : Type*} [Field K] [AddCommGroup V]
-    [Module K V] [FiniteDimensional K V] {Q : QuadraticForm K V} {x : V ≃ₗ[K] V}
-    (hx : OddOrderIsometry Q 3 x) {k : K[X]} (hk : k ∈ primaryFactors x.toLinearMap)
-    (hk1 : k ≠ X - 1) : k ∣ (X ^ 2 + X + 1 : K[X]) := by
-  have hfac : (X ^ 3 - 1 : K[X]) = (X - 1) * (X ^ 2 + X + 1) := by ring
-  have hdvd : k ∣ (X - 1 : K[X]) * (X ^ 2 + X + 1) := by
-    rw [← hfac]
-    exact hx.dvd_X_pow_sub_one hk
-  rcases (irreducible_of_mem_primaryFactors hk).prime.dvd_or_dvd hdvd with h | h
-  · exfalso
-    exact hk1 (eq_of_monic_of_associated (monic_of_mem_primaryFactors hk) monic_X_sub_one
-      ((irreducible_of_mem_primaryFactors hk).associated_of_dvd irreducible_X_sub_one h))
-  · exact h
-
-private theorem orthTBlock_primaryFactors_three_eq {K V : Type*} [Field K] [AddCommGroup V]
-    [Module K V] [FiniteDimensional K V] {Q : QuadraticForm K V} {x : V ≃ₗ[K] V}
-    (hx : OddOrderIsometry Q 3 x) {h : K[X]}
-    (hh : h ∈ primaryFactors x.toLinearMap) (hne1 : h ≠ X - 1) :
-    ∀ k ∈ primaryFactors x.toLinearMap, k = X - 1 ∨ k = h ∨ k = reciprocalPolynomial h := by
-  classical
-  have hmonic : h.Monic := monic_of_mem_primaryFactors hh
-  have hirr_h : Irreducible h := irreducible_of_mem_primaryFactors hh
-  have hcoeff0 : h.coeff 0 ≠ 0 := hx.coeff_zero_ne hh
-  have hh_dvd : h ∣ (X ^ 2 + X + 1 : K[X]) :=
-    orthTBlock_dvd_phi hx hh hne1
-  have hF_natDegree : (X ^ 2 + X + 1 : K[X]).natDegree = 2 := by compute_degree!
-  have hF_monic : (X ^ 2 + X + 1 : K[X]).Monic := by
-    rw [show (X ^ 2 + X + 1 : K[X]) = X ^ 2 + (X + 1) by ring]
-    refine Polynomial.monic_X_pow_add (p := (X + 1 : K[X])) ?_
-    compute_degree!
-  have hF_ne_zero : (X ^ 2 + X + 1 : K[X]) ≠ 0 := hF_monic.ne_zero
-  have hF_coeff0 : (X ^ 2 + X + 1 : K[X]).coeff 0 = 1 := by
-    rw [coeff_add, coeff_add, coeff_X_pow, coeff_X, coeff_one]
-    norm_num
-  have hpos : 0 < h.natDegree := by
-    rw [Nat.pos_iff_ne_zero]
-    intro h0
-    exact hirr_h.not_isUnit (isUnit_of_natDegree_eq_zero_of_ne_zero hirr_h.ne_zero h0)
-  intro k hk
-  by_cases hk1 : k = X - 1
-  · exact Or.inl hk1
-  · refine Or.inr ?_
-    have hkmonic : k.Monic := monic_of_mem_primaryFactors hk
-    have hirr_k : Irreducible k := irreducible_of_mem_primaryFactors hk
-    have hkpos : 0 < k.natDegree := by
-      rw [Nat.pos_iff_ne_zero]
-      intro h0
-      exact hirr_k.not_isUnit (isUnit_of_natDegree_eq_zero_of_ne_zero hirr_k.ne_zero h0)
-    have hk_dvd : k ∣ (X ^ 2 + X + 1 : K[X]) :=
-      orthTBlock_dvd_phi hx hk hk1
-    by_cases hkh : k = h
-    · exact Or.inl hkh
-    · refine Or.inr ?_
-      have hcop : IsCoprime k h :=
-        isCoprime_of_irreducible_monic_ne hirr_k hirr_h hkmonic hmonic hkh
-      have hkh_dvd : k * h ∣ (X ^ 2 + X + 1 : K[X]) := hcop.mul_dvd hk_dvd hh_dvd
-      have hsum : k.natDegree + h.natDegree ≤ 2 := by
-        have hle := Polynomial.natDegree_le_of_dvd hkh_dvd hF_ne_zero
-        rwa [hF_natDegree, natDegree_mul hirr_k.ne_zero hmonic.ne_zero] at hle
-      have hdeg_h1 : h.natDegree = 1 := by omega
-      have hdeg_k1 : k.natDegree = 1 := by omega
-      have hF_eq : (X ^ 2 + X + 1 : K[X]) = k * h :=
-        eq_of_monic_of_dvd_of_natDegree_le (hkmonic.mul hmonic) hF_monic hkh_dvd (by
-          have h2 : (k * h).natDegree = k.natDegree + h.natDegree :=
-            natDegree_mul hirr_k.ne_zero hmonic.ne_zero
-          omega)
-      have hconst : k.coeff 0 * h.coeff 0 = 1 := by
-        have h := congrArg (fun p : K[X] => p.coeff 0) hF_eq
-        rw [mul_coeff_zero, hF_coeff0] at h
-        exact h.symm
-      have hk0 : k.coeff 0 = (reciprocalPolynomial h).coeff 0 := by
-        rw [coeff_zero_reciprocalPolynomial hmonic]
-        exact eq_inv_of_mul_eq_one_left hconst
-      have hstar_deg1 : (reciprocalPolynomial h).natDegree = 1 := by
-        rw [natDegree_reciprocalPolynomial hcoeff0, hdeg_h1]
-      have hk_eq : k = X + C (k.coeff 0) := hkmonic.eq_X_add_C hdeg_k1
-      have hstar_eq : reciprocalPolynomial h = X + C ((reciprocalPolynomial h).coeff 0) :=
-        (monic_reciprocalPolynomial hcoeff0).eq_X_add_C hstar_deg1
-      calc k = X + C (k.coeff 0) := hk_eq
-        _ = X + C ((reciprocalPolynomial h).coeff 0) := by rw [hk0]
-        _ = reciprocalPolynomial h := hstar_eq.symm
-
-private theorem orthTBlock_self_mem_supportedBlock {K V : Type*} [Field K] [AddCommGroup V]
-    [Module K V] [FiniteDimensional K V] {Q : QuadraticForm K V} {x : V ≃ₗ[K] V}
-    (hx : OddOrderIsometry Q 3 x) {h : K[X]}
-    (hh : h ∈ primaryFactors x.toLinearMap) (hne1 : h ≠ X - 1) :
-    x ∈ supportedBlock Q x h := by
-  classical
-  refine hx.mem_supportedBlock_of_block hh (Subgroup.mem_centralizer_singleton_iff.mpr rfl) ?_ ?_
-  · refine fixes_othersSpace_iff.mpr fun k hk hkh hkh' v hv => ?_
-    rcases orthTBlock_primaryFactors_three_eq hx hh hne1 k hk with hk1 | hk2 | hk2
-    · subst hk1
-      have hv0 : x.toLinearMap v - v = 0 := by
-        have h := mem_primaryComponent.mp hv
-        simpa using h
-      exact sub_eq_zero.mp hv0
-    · exact absurd hk2 hkh
-    · exact absurd hk2 hkh'
-  · intro u _
-    exact TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mp hx.mem u
-
-private theorem orthTBlock_self_mem_specialBlock {K V : Type*} [Field K] [AddCommGroup V]
-    [Module K V] [FiniteDimensional K V] {Q : QuadraticForm K V} {x : V ≃ₗ[K] V}
-    (hx : OddOrderIsometry Q 3 x) {h : K[X]}
-    (hh : h ∈ primaryFactors x.toLinearMap) (hne1 : h ≠ X - 1)
-    (hm : 3 ∣ primaryMultiplicity x.toLinearMap h) :
-    x ∈ specialBlock Q x h := by
-  classical
-  have : Fact (Irreducible h) := ⟨irreducible_of_mem_primaryFactors hh⟩
-  have hx_supp : x ∈ supportedBlock Q x h := orthTBlock_self_mem_supportedBlock hx hh hne1
-  refine mem_specialBlock.mpr ⟨hx_supp, ?_⟩
-  obtain ⟨hroot, hord⟩ := hx.orderOf_root Nat.prime_three hh hne1
-  let c : (AdjoinRoot h)ˣ := Units.mk0 (AdjoinRoot.root h) hroot
-  have hblock : blockGL Q x h ⟨x, hx_supp⟩ = scalarGL x h c := by
-    refine Units.ext (LinearMap.ext fun v => Subtype.ext ?_)
-    rw [coe_blockGL, coe_scalarGL]
-    exact (coe_root_smul_primaryComponent x.toLinearMap h v).symm
-  rw [blockDet_apply, hblock, det_scalarGL]
-  have hc3 : c ^ 3 = 1 := by
-    rw [← hord]
-    exact pow_orderOf_eq_one c
-  obtain ⟨q, hq⟩ := hm
-  have hcu : c ^ primaryMultiplicity x.toLinearMap h = 1 := by
-    rw [hq, pow_mul, hc3, one_pow]
-  rw [← Units.val_pow_eq_pow_val, hcu, Units.val_one]
-
 private theorem orthTBlock_two_le {K : Type} [Field K] [Finite K] {V : Type} [AddCommGroup V]
     [Module K V] [FiniteDimensional K V] {Q : QuadraticForm K V} {x : V ≃ₗ[K] V}
     (hx : OddOrderIsometry Q 3 x) {h : K[X]} (hh : h ∈ primaryFactors x.toLinearMap)
@@ -211,19 +87,7 @@ private theorem orthTBlock_two_le {K : Type} [Field K] [Finite K] {V : Type} [Ad
   by_contra hlt
   have hpos := hx.primaryMultiplicity_pos hh
   have h1 : primaryMultiplicity x.toLinearMap h = 1 := by omega
-  exact ne_bot_of_isQuasisimple hq (hx.specialBlock_eq_bot_of_finrank_eq_one hh h1)
-
-private theorem orthTBlock_reciprocal_X2 {K : Type} [Field K] :
-    reciprocalPolynomial (X ^ 2 + X + 1 : K[X]) = X ^ 2 + X + 1 := by
-  have hd : (X ^ 2 + X + 1 : K[X]).natDegree = 2 := by compute_degree!
-  have hX : reflect 2 (X : K[X]) = X := by
-    rw [← pow_one (X : K[X]), reflect_monomial]
-    rfl
-  have h0 : (X ^ 2 + X + 1 : K[X]).coeff 0 = 1 := by simp
-  have hrev : (X ^ 2 + X + 1 : K[X]).reverse = X ^ 2 + X + 1 := by
-    rw [Polynomial.reverse, hd]
-    simp [reflect_add, reflect_monomial, hX]; ring
-  rw [reciprocalPolynomial, h0, hrev, inv_one, map_one, one_mul]
+  exact LocalAnalysis.RankThreeTheoremC.Generic41Spor.a10t1_sub_quasi_ne_bot hq (hx.specialBlock_eq_bot_of_finrank_eq_one hh h1)
 
 private theorem orthTBlock_quot {K : Type} [Field K] [Finite K] {V : Type} [AddCommGroup V]
     [Module K V] [FiniteDimensional K V] {Q : QuadraticForm K V} {x : V ≃ₗ[K] V} {h : K[X]}
@@ -276,7 +140,7 @@ private theorem orthTBlock_selfDual_phi {K : Type} [Field K] [Finite K] {V : Typ
   have : Fact (Irreducible h) := ⟨irreducible_of_mem_primaryFactors hh⟩
   obtain ⟨d, _, hdeg, hroot, _, _, _, _, _, _⟩ :=
     hx.exists_selfDual_hermitian (p := 3) (by decide) hh hne1 hself
-  have hdvd : h ∣ (X ^ 2 + X + 1 : K[X]) := orthTBlock_dvd_phi hx hh hne1
+  have hdvd : h ∣ (X ^ 2 + X + 1 : K[X]) := LocalAnalysis.GLTheoremA.K1419.dvd_X_sq_add_X_add_one_of_primaryFactor hx hh hne1
   have hFmonic : (X ^ 2 + X + 1 : K[X]).Monic := by
     rw [show (X ^ 2 + X + 1 : K[X]) = X ^ 2 + (X + 1) by ring]
     refine Polynomial.monic_X_pow_add (p := (X + 1 : K[X])) ?_
@@ -342,7 +206,7 @@ private theorem orthTBlock_paired {K : Type} [Field K] [Finite K] {V : Type} [Ad
   classical
   have : Fact (Irreducible h) := ⟨irreducible_of_mem_primaryFactors hh⟩
   have : CharP K 2 := hchar ▸ ringChar.charP K
-  have hdvd : h ∣ (X ^ 2 + X + 1 : K[X]) := orthTBlock_dvd_phi hx hh hne1
+  have hdvd : h ∣ (X ^ 2 + X + 1 : K[X]) := LocalAnalysis.GLTheoremA.K1419.dvd_X_sq_add_X_add_one_of_primaryFactor hx hh hne1
   have hFmonic : (X ^ 2 + X + 1 : K[X]).Monic := by
     rw [show (X ^ 2 + X + 1 : K[X]) = X ^ 2 + (X + 1) by ring]
     refine Polynomial.monic_X_pow_add (p := (X + 1 : K[X])) ?_
@@ -359,7 +223,7 @@ private theorem orthTBlock_paired {K : Type} [Field K] [Finite K] {V : Type} [Ad
     have h2 : h.natDegree = 2 := by omega
     have heq : h = X ^ 2 + X + 1 :=
       (eq_of_monic_of_dvd_of_natDegree_le hmonic hFmonic hdvd (by omega)).symm
-    exact hne (by rw [heq, orthTBlock_reciprocal_X2])
+    exact hne (by rw [heq, HardMathSupport.Dickson.Sec6.I1431.OrthL2.reciprocalPolynomial_cyclotomic_three])
   have hroot3 : (AdjoinRoot.root h) ^ 3 = 1 := root_pow_eq_one (hx.dvd_X_pow_sub_one hh)
   have hroot0 : AdjoinRoot.root h ≠ 0 := by
     intro h0
@@ -509,7 +373,7 @@ private theorem orthTBlock_selfDual {K : Type} [Field K] [Finite K] {V : Type} [
       rw [Fintype.card_eq_nat_card, hU.card_fixedField]
     have h4 : 4 ≤ Fintype.card ↥hU.fixedField := by
       by_contra hlt
-      refine (CFSG.LocalAnalysis.GLTheoremA.S172B.Cent.not_isSolvable_of_isQuasisimple_aux hq) ?_
+      refine (RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hq) ?_
       have := isSolvable_specialLinear_two_of_card_le_three (K := ↥hU.fixedField)
         (by rw [Nat.card_eq_fintype_card]; omega)
       exact Group.isSolvable_of_isSolvable_injective (f := (e₁.trans φ).toMonoidHom)
@@ -530,7 +394,7 @@ private theorem orthTBlock_selfDual {K : Type} [Field K] [Finite K] {V : Type} [
       intro he
       have h3 : primaryMultiplicity x.toLinearMap h = 3 := (Prod.mk.inj he).1
       have h2 : ℓ ^ (ff * d) = 2 := (Prod.mk.inj he).2
-      refine (CFSG.LocalAnalysis.GLTheoremA.S172B.Cent.not_isSolvable_of_isQuasisimple_aux hq) ?_
+      refine (RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hq) ?_
       have : Group.IsSolvable ↥(sesqSpecialUnitaryGroup B) := by
         refine isSolvable_of_card_primeFactors_le_two ?_
         have hcard := (CFSG.LinearGroups.unitary_full_group_order hU hBsymm hBl
@@ -639,7 +503,7 @@ theorem orthT_blockLabel {K : Type} [Field K] [Finite K] [CharP K 2] {n : ℕ} (
   refine ⟨hm, ?_, hmain⟩
   intro hm3
   refine Subgroup.mem_map.mpr ⟨x, ?_, rfl⟩
-  exact Subgroup.mem_subgroupOf.mpr (orthTBlock_self_mem_specialBlock hx hh hne1 hm3)
+  exact Subgroup.mem_subgroupOf.mpr (LocalAnalysis.GLTheoremA.K1419.self_mem_specialBlock hx hh hne1 hm3)
 
 end CFSG.StandardType.TablePThreeKG
 

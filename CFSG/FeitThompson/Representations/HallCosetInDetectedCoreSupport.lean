@@ -8,6 +8,7 @@ import CFSG.FeitThompson.Local.CoprimeSolvableFixedCosetLifting
 import CFSG.FeitThompson.Local.CoprimeActionSelfCentralizingFixedPGroup
 import CFSG.FeitThompson.Foundations.NormalHallContainsPiSubgroups
 import CFSG.FeitThompson.Foundations.SolvableHallConjugacy
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.Defs
 
 public section
 
@@ -21,13 +22,6 @@ open Pointwise
 section Aux
 
 variable {A P : Type*} [Group A] [Group P]
-
-private theorem apply_zpow_eq_self (φ : A →* MulAut P) {a : A} {x : P} (h : φ a x = x) (k : ℤ) :
-    φ (a ^ k) x = x := by
-  have hmem : φ a ∈ MulAction.stabilizer (MulAut P) x := h
-  have h2 := (MulAction.stabilizer (MulAut P) x).zpow_mem hmem k
-  rw [map_zpow]
-  exact h2
 
 private theorem isInvariantSubgroup_of_forall_apply_mem {ρ : A →* MulAut P} {N : Subgroup P}
     (h : ∀ b : A, ∀ v ∈ N, ρ b v ∈ N) : IsInvariantSubgroup ρ N := by

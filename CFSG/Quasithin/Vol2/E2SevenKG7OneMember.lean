@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.E2SevenKG7OneS6
 public import CFSG.Quasithin.Vol2.E2SevenKG7OneModel
 public import CFSG.Quasithin.Vol2.E2SevenKG7Large
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -15,25 +16,6 @@ namespace E2
 open Ch3E213M.P6E
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem kg7One_map_subgroupOf {X Y : Subgroup G} (hYX : Y ≤ X) :
-    (Y.subgroupOf X).map X.subtype = Y :=
-  Subgroup.map_subgroupOf_eq_of_le hYX
-
-omit [Finite G] in
-theorem kg7One_mem_normalizer_iff {X U : Subgroup G} (hUX : U ≤ X) (y : ↥X) :
-    y ∈ Subgroup.normalizer ((U.subgroupOf X : Subgroup ↥X) : Set ↥X) ↔
-      (y : G) ∈ Subgroup.normalizer (U : Set G) := by
-  rw [← Subgroup.subgroupOf_normalizer_eq hUX, Subgroup.mem_subgroupOf]
-
-omit [Finite G] in
-theorem kg7One_mem_normalizer_map_iff {X : Subgroup G} (P : Subgroup ↥X) (y : ↥X) :
-    (y : G) ∈ Subgroup.normalizer ((P.map X.subtype : Subgroup G) : Set G) ↔
-      y ∈ Subgroup.normalizer (P : Set ↥X) := by
-  have hP : (P.map X.subtype).subgroupOf X = P :=
-    Subgroup.comap_map_eq_self_of_injective X.subtype_injective P
-  rw [← kg7One_mem_normalizer_iff (Subgroup.map_subtype_le P) y, hP]
 
 omit [Finite G] in
 theorem kg7One_sylow_map {X : Subgroup G} {S J : Subgroup ↥X} (h : IsSylowTwoOf S J) :
@@ -66,7 +48,7 @@ theorem exists_isInIHTVC_sp4_one {X T M K V : Subgroup G} (h : Hyp28 X T M V)
   have hKn : (K.subgroupOf X).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hKX).mpr hXN
   have hTsyl : IsSylowTwoOf (T.subgroupOf X) ⊤ :=
-    CFSG.Quasithin.Ch3E213M.P5.isSylowTwoOf_subgroupOf_top hmp.isSylow
+    isSylowTwoOf_top_subgroupOf hmp.isSylow
   have hCx : ∀ a : ↥X, (∀ x ∈ K.subgroupOf X, a * x = x * a) → a = 1 := by
     intro a ha
     have h1 : (a : G) ∈ X ⊓ Subgroup.centralizer (K : Set G) := by
@@ -146,9 +128,9 @@ theorem exists_isInIHTVC_sp4_one {X T M K V : Subgroup G} (h : Hyp28 X T M V)
   have hkI : ∀ k : ↥(K.subgroupOf X ⊔ V.subgroupOf X), ((k : ↥X) : G) ∈ I :=
     fun k => Subgroup.mem_map_of_mem X.subtype k.2
   have hmapM : (M.subgroupOf X ⊓ (K.subgroupOf X ⊔ V.subgroupOf X)).map X.subtype = M ⊓ I := by
-    rw [Subgroup.map_inf _ _ _ X.subtype_injective, kg7One_map_subgroupOf hMX]
+    rw [Subgroup.map_inf _ _ _ X.subtype_injective, map_subgroupOf_subtype hMX]
   have hmapT : (T.subgroupOf X ⊓ (K.subgroupOf X ⊔ V.subgroupOf X)).map X.subtype = T ⊓ I := by
-    rw [Subgroup.map_inf _ _ _ X.subtype_injective, kg7One_map_subgroupOf hTX]
+    rw [Subgroup.map_inf _ _ _ X.subtype_injective, map_subgroupOf_subtype hTX]
   have hMI : M ⊓ I = T ⊓ I := by
     rw [← hmapM, ← hmapT, hBJ]
   have hSylI : IsSylowTwoOf (T ⊓ I) I := by
@@ -163,7 +145,7 @@ theorem exists_isInIHTVC_sp4_one {X T M K V : Subgroup G} (h : Hyp28 X T M V)
     have hNX : kerIn (M ⊓ I) I ≤ X := hNI.trans hIX
     have hNP : IsPGroup 2 (kerIn (M ⊓ I) I) := hSylI.2.1.to_le hNT
     have hN' := hNJ ((kerIn (M ⊓ I) I).subgroupOf X) ?_ hNP.comap_subtype ?_
-    · rw [← kg7One_map_subgroupOf hNX, hN', Subgroup.map_bot]
+    · rw [← map_subgroupOf_subtype hNX, hN', Subgroup.map_bot]
     · intro y hy
       obtain ⟨j, hj, hjy⟩ := Subgroup.mem_map.mp (hNI (Subgroup.mem_subgroupOf.mp hy))
       have hjy' : j = y := Subtype.ext hjy
@@ -184,10 +166,10 @@ theorem exists_isInIHTVC_sp4_one {X T M K V : Subgroup G} (h : Hyp28 X T M V)
   have hIgen : I = V ⊔ B6.conjSub ((x : ↥X) : G)⁻¹ V := by
     have h : I = (V.subgroupOf X ⊔ CFSG.conjugate (V.subgroupOf X) x).map X.subtype := by
       rw [← hJgen]
-    rw [h, Subgroup.map_sup, kg7One_map_subgroupOf hVX]
+    rw [h, Subgroup.map_sup, map_subgroupOf_subtype hVX]
     congr 1
     unfold CFSG.conjugate
-    rw [kg7One_map_conj, kg7One_map_subgroupOf hVX]
+    rw [kg7One_map_conj, map_subgroupOf_subtype hVX]
     rfl
   let eIJ : ↥(K.subgroupOf X ⊔ V.subgroupOf X) ≃* ↥I :=
     (K.subgroupOf X ⊔ V.subgroupOf X).equivMapOfInjective X.subtype X.subtype_injective

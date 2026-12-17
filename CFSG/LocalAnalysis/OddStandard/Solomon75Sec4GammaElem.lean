@@ -13,15 +13,15 @@ variable {n : ℕ} {K : Type} [Group K]
 
 theorem CoverSetup.isElemAbelian_comap_iso (C : CoverSetup n K) (hn : 8 ≤ n)
     {E : Subgroup (Perm (Fin n))}
-    (hE : ∀ σ ∈ E, σ = 1 ∨ (σ * σ = 1 ∧ 8 ∣ σ.support.card)) :
+    (hE : ∀ σ ∈ E, σ = 1 ∨ (σ * σ = 1 ∧ 8 ∣ σ.supportFinset.card)) :
     IsElemAbelian 2 (E.comap C.ρ) := by
-  refine isElemAbelian_of_sq fun e he => ?_
+  refine LocalAnalysis.EvenBN.Tits.N.node10_isElemAbelian_of_sq fun e he => ?_
   rcases hE _ he with h1 | ⟨h2, h8⟩
   · exact C.sq_of_mem_center ((C.ρ_eq_one_iff).1 h1)
   · exact (C.sq_eq_one_iff_dvd hn h2).2 h8
 
 theorem CoverSetup.isElemAbelian_comap_pairSub (C : CoverSetup n K) (hn : 8 ≤ n)
-    {a : Perm (Fin n)} (ha : a * a = 1) (h8 : 8 ∣ a.support.card) :
+    {a : Perm (Fin n)} (ha : a * a = 1) (h8 : 8 ∣ a.supportFinset.card) :
     IsElemAbelian 2 ((pairSub a ha).comap C.ρ) :=
   C.isElemAbelian_comap_iso hn fun σ hσ => by
     rcases hσ with rfl | rfl
@@ -37,7 +37,7 @@ theorem CoverSetup.card_comap_pairSub (C : CoverSetup n K) {a : Perm (Fin n)} (h
   rw [C.card_comap hle, card_pairSub ha ha1]
 
 theorem CoverSetup.two_le_pRank_comap_pairSub [Finite K] (C : CoverSetup n K) (hn : 8 ≤ n)
-    {a : Perm (Fin n)} (ha : a * a = 1) (ha1 : a ≠ 1) (hs : sign a = 1) (h8 : 8 ∣ a.support.card) :
+    {a : Perm (Fin n)} (ha : a * a = 1) (ha1 : a ≠ 1) (hs : sign a = 1) (h8 : 8 ∣ a.supportFinset.card) :
     2 ≤ Open.pRank 2 ((pairSub a ha).comap C.ρ) :=
   CFSG.SectionRank.le_pRank (k := 2) (by norm_num) le_rfl (C.isElemAbelian_comap_pairSub hn ha h8)
     (by rw [C.card_comap_pairSub ha ha1 hs]; norm_num)
@@ -74,7 +74,7 @@ theorem CoverSetup.mem_normalizer_comap_pairSub (C : CoverSetup n K) {a : Perm (
 
 theorem CoverSetup.exists_involution_of_two_le_pRank [Finite K] (C : CoverSetup n K)
     (hn : 8 ≤ n) {T : Subgroup K} (hT : 2 ≤ Open.pRank 2 T) :
-    ∃ x ∈ T, C.ρ x ≠ 1 ∧ C.ρ x * C.ρ x = 1 ∧ 8 ∣ (C.ρ x).support.card := by
+    ∃ x ∈ T, C.ρ x ≠ 1 ∧ C.ρ x * C.ρ x = 1 ∧ 8 ∣ (C.ρ x).supportFinset.card := by
   obtain ⟨E, hET, hE, hcard⟩ := CFSG.SectionRank.exists_isElemAbelian_card_of_le_pRank hT
   have h4 : 4 ≤ Nat.card E := by rw [hcard]; norm_num
   obtain ⟨x, hxE, hx1⟩ : ∃ x ∈ E, C.ρ x ≠ 1 := by

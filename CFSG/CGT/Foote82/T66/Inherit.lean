@@ -5,6 +5,8 @@ public import CFSG.CGT.Foote82.Lemma63
 import CFSG.Quasithin.Background.G11Basic
 public import CFSG.GroupTheory.LocalCores.Layer
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
+import CFSG.Mathlib.Algebra.Ring.Nat
+import CFSG.Shared.Quasithin.Background.G11Basic
 
 public section
 
@@ -14,152 +16,16 @@ open CFSG.Open CFSG.Quasithin.G11
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
 
-private instance instFiniteGLVInherit : Finite (GLV V) :=
-  Finite.of_injective (fun f : GLV V => (f : V → V)) fun _ _ h => LinearEquiv.ext (congrFun h)
-
-private theorem nontrivial_of_isQuasisimple_inh {Q : Type*} [Group Q]
-    (hQ : CFSG.Open.IsQuasisimple Q) : Nontrivial Q := by
-  have hsimple : IsSimpleGroup (Q ⧸ Subgroup.center Q) := hQ.2
-  obtain ⟨x, y, hxy⟩ := hsimple.exists_pair_ne
-  obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective x
-  obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective y
-  exact ⟨a, b, fun hab => hxy (by rw [hab])⟩
-
-omit [Finite V] in
-private theorem perfect_ne_bot_inh {L : Subgroup (GLV V)} (hq : CFSG.Open.IsQuasisimple ↥L) :
-    ⁅L, L⁆ = L ∧ L ≠ ⊥ := by
-  have : Nontrivial ↥L := nontrivial_of_isQuasisimple_inh hq
-  have : Group.IsPerfect ↥L := Group.isPerfect_def.2 hq.1
-  exact ⟨Subgroup.isPerfect_iff.1 inferInstance, (Subgroup.nontrivial_iff_ne_bot L).1 inferInstance⟩
-
 section Sections
 
 variable {H : Subgroup (GLV V)} {W₀ W₁ : Submodule (ZMod 2) V}
 
-omit [Finite V] in
-private theorem mk_eq_mk_iff_inh {v v' : V} (hv : v ∈ W₁) (hv' : v' ∈ W₁) :
-    (Submodule.Quotient.mk ⟨v, hv⟩ : Sect W₀ W₁) = Submodule.Quotient.mk ⟨v', hv'⟩ ↔
-      v - v' ∈ W₀ := by
-  rw [Submodule.Quotient.eq]
-  rfl
-
-omit [Finite V] in
-private theorem sectHom_eq_one_iff_inh (h₀ : Invariant H W₀) (h₁ : Invariant H W₁) (y : ↥H) :
-    sectHom H h₀ h₁ y = 1 ↔ ∀ w ∈ W₁, (y : GLV V) w - w ∈ W₀ := by
-  constructor
-  · intro h w hw
-    have h' := congrArg (fun f : GLV (Sect W₀ W₁) => f (Submodule.Quotient.mk ⟨w, hw⟩)) h
-    simp only [sectHom_mk] at h'
-    exact (mk_eq_mk_iff_inh (h₁ y y.2 w hw) hw).1 h'
-  · intro h
-    ext q
-    obtain ⟨w, rfl⟩ := Submodule.Quotient.mk_surjective _ q
-    simp only [sectHom_mk]
-    exact (mk_eq_mk_iff_inh (h₁ y y.2 w w.2) w.2).2 (h w w.2)
-
 end Sections
-
-omit [Finite V] in
-private theorem invariant_commSpace_top_inh (L : Subgroup (GLV V)) :
-    Invariant L (commSpace L ⊤) :=
-  invariant_commSpace (fun _k' hk' _k hk => L.mul_mem (L.mul_mem hk' hk) (L.inv_mem hk'))
-    (invariant_top L)
 
 omit [Finite V] in
 private theorem apply_mem_commSpace_inh {L : Subgroup (GLV V)} (ℓ : ↥L)
     (w : ↥(commSpace L ⊤)) : (ℓ : GLV V) (w : V) ∈ commSpace L ⊤ :=
-  invariant_commSpace_top_inh L ℓ ℓ.2 w w.2
-
-omit [Finite V] in
-private theorem commSpace_commSpace_of_perfect_inh {L : Subgroup (GLV V)} (hperf : ⁅L, L⁆ = L)
-    {X : Submodule (ZMod 2) V} (hX : Invariant L X) :
-    commSpace L (commSpace L X) = commSpace L X := by
-  have hconj : ∀ k' ∈ L, ∀ k ∈ L, k' * k * k'⁻¹ ∈ L := fun k' hk' k hk =>
-    L.mul_mem (L.mul_mem hk' hk) (L.inv_mem hk')
-  refine le_antisymm (commSpace_le_of_invariant (invariant_commSpace hconj hX)) ?_
-  set M : Submodule (ZMod 2) V := commSpace L (commSpace L X) with hM
-  let K : Subgroup (GLV V) :=
-    { carrier := {k | k ∈ L ∧ ∀ v ∈ X, k v - v ∈ M}
-      mul_mem' := fun {a b} ha hb => by
-        refine ⟨L.mul_mem ha.1 hb.1, fun v hv => ?_⟩
-        have h := M.add_mem (ha.2 (b v) (hX b hb.1 v hv)) (hb.2 v hv)
-        rwa [sub_add_sub_cancel] at h
-      one_mem' := ⟨L.one_mem, fun v _ => by simp⟩
-      inv_mem' := fun {a} ha => by
-        refine ⟨L.inv_mem ha.1, fun v hv => ?_⟩
-        have h := M.neg_mem (ha.2 (a⁻¹ v) (hX a⁻¹ (L.inv_mem ha.1) v hv))
-        simpa using h }
-  have hcomm : ⁅L, L⁆ ≤ K := by
-    rw [Subgroup.commutator_le]
-    intro g hg h hh
-    refine ⟨L.mul_mem (L.mul_mem (L.mul_mem hg hh) (L.inv_mem hg)) (L.inv_mem hh),
-      fun v hv => ?_⟩
-    have key : ∀ u ∈ X, (g * h * g⁻¹ * h⁻¹) (h (g u)) - h (g u) ∈ M := by
-      intro u hu
-      have e1 : (g * h * g⁻¹ * h⁻¹) (h (g u)) = g (h u) := by simp
-      have e2 : g (h u) - h (g u) = (g (h u - u) - (h u - u)) - (h (g u - u) - (g u - u)) := by
-        simp only [map_sub]
-        abel
-      rw [e1, e2]
-      exact M.sub_mem (sub_mem_commSpace hg (sub_mem_commSpace hh hu))
-        (sub_mem_commSpace hh (sub_mem_commSpace hg hu))
-    have hu : g⁻¹ (h⁻¹ v) ∈ X := hX g⁻¹ (L.inv_mem hg) _ (hX h⁻¹ (L.inv_mem hh) v hv)
-    have e : h (g (g⁻¹ (h⁻¹ v))) = v := by simp
-    have := key _ hu
-    rw [e] at this
-    exact this
-  rw [hperf] at hcomm
-  exact commSpace_le_iff.2 fun l hl v hv => (hcomm hl).2 v hv
-
-omit [Finite V] in
-private theorem trivial_of_commSpace_le_fixedSpace_inh {L : Subgroup (GLV V)}
-    (hperf : ⁅L, L⁆ = L) {X : Submodule (ZMod 2) V} (hX : Invariant L X)
-    (h : commSpace L X ≤ fixedSpace L) : ∀ l ∈ L, ∀ x ∈ X, l x = x := by
-  have h0 : commSpace L (commSpace L X) = ⊥ :=
-    commSpace_eq_bot_iff.2 fun l hl w hw => h hw l hl
-  rw [commSpace_commSpace_of_perfect_inh hperf hX] at h0
-  exact commSpace_eq_bot_iff.1 h0
-
-omit [Finite V] in
-private theorem trivial_or_commSpace_le_inh {L : Subgroup (GLV V)} (hperf : ⁅L, L⁆ = L)
-    (hirr : HasIrrTildeV L) {U : Submodule (ZMod 2) V} (hU : Invariant L U) :
-    (∀ l ∈ L, ∀ u ∈ U, l u = u) ∨ commSpace L ⊤ ≤ U := by
-  obtain ⟨-, hmin⟩ : IrrSec L (fixedSpace L ⊓ commSpace L ⊤) (commSpace L ⊤) := hirr
-  have hAinv : Invariant L (commSpace L ⊤) := invariant_commSpace_top_inh L
-  have hCinv : Invariant L (fixedSpace L ⊓ commSpace L ⊤) := fun l hl u hu => by
-    rw [hu.1 l hl]
-    exact hu
-  have hJinv : Invariant L (U ⊓ commSpace L ⊤ ⊔ fixedSpace L ⊓ commSpace L ⊤) :=
-    (hU.inf hAinv).sup hCinv
-  rcases hmin _ hJinv le_sup_right (sup_le inf_le_right inf_le_right) with hJ | hJ
-  · left
-    refine trivial_of_commSpace_le_fixedSpace_inh hperf hU fun w hw => ?_
-    have hwJ : w ∈ U ⊓ commSpace L ⊤ ⊔ fixedSpace L ⊓ commSpace L ⊤ :=
-      Submodule.mem_sup_left ⟨commSpace_le_of_invariant hU hw, commSpace_mono le_rfl le_top hw⟩
-    rw [hJ] at hwJ
-    exact hwJ.1
-  · right
-    rw [← commSpace_commSpace_top_of_perfect hperf]
-    refine commSpace_le_iff.2 fun l hl a ha => ?_
-    have haJ : a ∈ U ⊓ commSpace L ⊤ ⊔ fixedSpace L ⊓ commSpace L ⊤ := by
-      rw [hJ]
-      exact ha
-    obtain ⟨u, hu, c, hc, rfl⟩ := Submodule.mem_sup.1 haJ
-    have e : l (u + c) - (u + c) = l u - u := by
-      rw [map_add, hc.1 l hl]
-      abel
-    rw [e]
-    exact U.sub_mem (hU l hl u hu.1) hu.1
-
-private theorem sub_one_pow_two_pow_inh {R : Type*} [Ring R] (h2 : (2 : R) = 0) (x : R) (k : ℕ) :
-    (x - 1) ^ 2 ^ k = x ^ 2 ^ k - 1 := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    have hsq : ∀ y : R, (y - 1) ^ 2 = y ^ 2 - 1 := fun y => by
-      have : (y - 1) ^ 2 = y ^ 2 - 1 - 2 * (y - 1) := by noncomm_ring
-      rw [this, h2, zero_mul, sub_zero]
-    rw [pow_succ, pow_mul, pow_mul, ih, hsq]
+  L13Aux.invariant_commSpace_top L ℓ ℓ.2 w w.2
 
 private theorem exists_pow_sub_one_eq_zero_inh {H : Subgroup (GLV V)}
     (htriv : ∀ W₀ W₁ : Submodule (ZMod 2) V, Invariant H W₀ → Invariant H W₁ → IrrSec H W₀ W₁ →
@@ -226,7 +92,7 @@ theorem exists_irrSec_nontrivial_of_not_isPGroup {H : Subgroup (GLV V)}
     have hk' : (((y : GLV V) : Module.End (ZMod 2) V) - 1) ^ k = 0 :=
       LinearMap.ext fun v => hk y y.2 v Submodule.mem_top
     exact pow_eq_zero_of_le (Nat.lt_two_pow_self).le hk'
-  rw [sub_one_pow_two_pow_inh h2, sub_eq_zero] at h0
+  rw [sub_one_pow_two_pow h2, sub_eq_zero] at h0
   have hpow := map_pow
     (LinearEquiv.automorphismGroup.toLinearMapMonoidHom (R := ZMod 2) (M := V)) (y : GLV V) (2 ^ k)
   have hy : (y : GLV V) ^ 2 ^ k = 1 :=
@@ -380,7 +246,7 @@ private theorem sect_tildeVIso {H L : Subgroup (GLV V)} {W₀ W₁ : Submodule (
     Nonempty (TildeVIso L ((L.subgroupOf H).map (sectHom H h₀ h₁))) := by
   set φ := sectHom H h₀ h₁ with hφ
   set Lb := (L.subgroupOf H).map φ with hLb
-  have hAinv : Invariant L (commSpace L ⊤) := invariant_commSpace_top_inh L
+  have hAinv : Invariant L (commSpace L ⊤) := L13Aux.invariant_commSpace_top L
   let f : ↥L →* ↥Lb := (φ.comp (Subgroup.inclusion hLH)).codRestrict Lb fun l =>
     ⟨Subgroup.inclusion hLH l, l.2, rfl⟩
   have hf_inj : Function.Injective f := by
@@ -446,7 +312,7 @@ private theorem sect_tildeVIso {H L : Subgroup (GLV V)} {W₀ W₁ : Submodule (
         intro l hl
         have h1 := hw (φ ⟨l, hLH hl⟩) ⟨⟨l, hLH hl⟩, hl, rfl⟩
         rw [hg, hφ, sectHom_mk] at h1
-        exact (mk_eq_mk_iff_inh _ _).1 h1
+        exact (Lemma63.mk_eq_mk_iff _ _).1 h1
       obtain ⟨-, hmin⟩ : IrrSec L (fixedSpace L ⊓ commSpace L ⊤) (commSpace L ⊤) := hirr
       have hYinv : Invariant L (relFixed L W₀ ⊓ commSpace L ⊤) := by
         intro l hl y hy
@@ -510,14 +376,14 @@ theorem Conf66.conf66_sect {G S L R H₀ H : Subgroup (GLV V)} (hc : Conf66 G S 
   have hHG : H ≤ G := hHH₀.trans hH₀
   obtain ⟨hs, -, -⟩ := lemma63 hR hH₀ hLR hH h₀ h₁ hirr hnt
   set φ := sectHom H h₀ h₁ with hφ
-  obtain ⟨hperf, -⟩ := perfect_ne_bot_inh hR.component.2.2
+  obtain ⟨hperf, -⟩ := Lemma63.perfect_ne_bot_of_isQuasisimple hR.component.2.2
   have hirrL : HasIrrTildeV L := hR.irrTilde
   have hntL : ¬ ∀ l ∈ L, ∀ w ∈ W₁, (l : GLV V) w - w ∈ W₀ := by
     intro hcon
     have h0 : commSpace ((L.subgroupOf H).map φ) ⊤ = ⊥ := by
       refine commSpace_eq_bot_iff.2 fun k hk u _ => ?_
       obtain ⟨y, hy, rfl⟩ := hk
-      rw [(sectHom_eq_one_iff_inh h₀ h₁ y).2 fun w hw =>
+      rw [(Lemma63.sectHom_eq_one_iff h₀ h₁ y).2 fun w hw =>
         hcon _ (Subgroup.mem_subgroupOf.1 hy) w hw]
       rfl
     have hlt := hs.irrTilde.1
@@ -537,7 +403,7 @@ theorem Conf66.conf66_sect {G S L R H₀ H : Subgroup (GLV V)} (hc : Conf66 G S 
     · exact absurd h1 hA₀
   have hinj : ∀ x : ↥H, (x : GLV V) ∈ L → φ x = 1 → x = 1 := by
     intro x hxL hx
-    have hx' := (sectHom_eq_one_iff_inh h₀ h₁ x).1 hx
+    have hx' := (Lemma63.sectHom_eq_one_iff h₀ h₁ x).1 hx
     exact Subtype.ext (hf _ hxL fun w hw => hW₀fix (hx' w (hA₁ hw)))
   obtain ⟨D⟩ := sect_tildeVIso h₀ h₁ hLH hperf hirrL hA₁ hA₀ hinj
   refine ⟨⟨?_, hs, D.isFPrimeModule hc.fmod⟩, D.faithful hf, hinj⟩
@@ -560,7 +426,7 @@ theorem isComponentOf_normalClosure {G R L H₀ H : Subgroup (GLV V)} (h : Setup
   have hAH : A ≤ H := by
     rw [hH]
     exact le_sup_left
-  have hAE : A ≤ layerIn H₀ := normalClosure_le h0.le_layerIn
+  have hAE : A ≤ layerIn H₀ := BridgeG.normalClosure_le h0.le_layerIn
   have hEH₀ : layerIn H₀ ≤ H₀ := Subgroup.map_subtype_le _
   have h1 : (layerIn H).subgroupOf H = CFSG.layer ↥H :=
     Subgroup.comap_map_eq_self_of_injective H.subtype_injective _
@@ -645,3 +511,31 @@ theorem isComponentOf_normalClosure {G R L H₀ H : Subgroup (GLV V)} (h : Setup
     hqA'.1.commutator_eq_top, hqA'.2.1⟩
 
 end CFSG.CGT.Foote82
+
+end
+
+namespace CFSG.CGT.Foote82.CaseIClimbAux
+open CFSG.Quasithin.G11
+open scoped commutatorElement
+variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
+
+omit [Finite V] in
+public theorem faithfulTildeV_of_sect {L₀ H : Subgroup (GLV V)} {W₀ W₁ : Submodule (ZMod 2) V}
+    (hL₀H : L₀ ≤ H) (h₀ : Invariant H W₀) (h₁ : Invariant H W₁)
+    (hUW₀ : ∀ u ∈ commSpace L₀ ⊤, u ∈ W₀ ↔ u ∈ fixedSpace L₀)
+    (hsurj : ∀ w ∈ W₁, ∃ u ∈ commSpace L₀ ⊤, w - u ∈ W₀)
+    (hker : ∀ x : ↥L₀, sectHom H h₀ h₁ (Subgroup.inclusion hL₀H x) = 1 → x = 1) :
+    FaithfulTildeV L₀ := by
+  intro ℓ hℓ hfix
+  have h1 := hker ⟨ℓ, hℓ⟩ ((Lemma63.sectHom_eq_one_iff h₀ h₁ _).2 fun w hw => ?_)
+  · exact congrArg Subtype.val h1
+  · obtain ⟨u, hu, hwu⟩ := hsurj w hw
+    have h2 : ℓ u - u ∈ W₀ :=
+      (hUW₀ _ (sub_mem_commSpace hℓ Submodule.mem_top)).2 (hfix u hu)
+    have h3 : ℓ (w - u) - (w - u) ∈ W₀ := W₀.sub_mem (h₀ ℓ (hL₀H hℓ) _ hwu) hwu
+    have e : ℓ w - w = (ℓ u - u) + (ℓ (w - u) - (w - u)) := by rw [map_sub]; abel
+    show ℓ w - w ∈ W₀
+    rw [e]
+    exact W₀.add_mem h2 h3
+
+end CFSG.CGT.Foote82.CaseIClimbAux

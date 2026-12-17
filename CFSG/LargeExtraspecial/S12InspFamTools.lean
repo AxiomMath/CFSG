@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LargeExtraspecial.S12InspXOrd
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -11,12 +13,6 @@ namespace CFSG.LargeExtraspecial
 
 open Subgroup Module QuadraticMap CFSG.RankThree.OrthogonalInvolutions
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner equivalence)
-
-theorem s12_card_mul_relIndex_of_le {X : Type*} [Group X] {H K : Subgroup X} (h : H ≤ K) :
-    Nat.card H * H.relIndex K = Nat.card K := by
-  have h1 := (H.subgroupOf K).card_mul_index
-  rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv] at h1
-  exact h1
 
 theorem card_le_of_twoRank_le {X : Type*} [Group X] [Finite X] {r : ℕ}
     (hr : CFSG.Open.twoRank X ≤ r) (E : Subgroup X) (hE : CFSG.Open.IsElemAbelian 2 E) :
@@ -57,7 +53,7 @@ theorem card_Lbar_le_mul_card_outer {g : G} {t : S.O} (hS : S.S12Standing g t) :
     Nat.card (S.Lbar g) ≤
       Nat.card (S.Xbar12 g ⊓ S.Lbar g : Subgroup S.O) * Nat.card (Outer (S.Xbar12 g)) := by
   have hdvd := card_Mbar_dvd_card_Xbar12_mul_card_outer hS
-  have h1 := s12_card_mul_relIndex_of_le (Xbar12_le_Mbar (S := S) (g := g))
+  have h1 := ComponentClassification.AutL2Facts.card_mul_relIndex (Xbar12_le_Mbar (S := S) (g := g))
   have hX0 : 0 < Nat.card (S.Xbar12 g) := Nat.card_pos
   have hrel : (S.Xbar12 g).relIndex S.Mbar ∣ Nat.card (Outer (S.Xbar12 g)) := by
     rw [← h1] at hdvd
@@ -66,7 +62,7 @@ theorem card_Lbar_le_mul_card_outer {g : G} {t : S.O} (hS : S.S12Standing g t) :
   have hM0 : (S.Xbar12 g).relIndex S.Mbar ≠ 0 := fun h0 => by
     rw [h0, mul_zero] at h1
     exact absurd h1.symm Nat.card_pos.ne'
-  have h2 := s12_card_mul_relIndex_of_le (inf_le_right : S.Xbar12 g ⊓ S.Lbar g ≤ S.Lbar g)
+  have h2 := ComponentClassification.AutL2Facts.card_mul_relIndex (inf_le_right : S.Xbar12 g ⊓ S.Lbar g ≤ S.Lbar g)
   rw [Subgroup.inf_relIndex_right] at h2
   have h3 : (S.Xbar12 g).relIndex (S.Lbar g) ≤ (S.Xbar12 g).relIndex S.Mbar :=
     Subgroup.relIndex_le_of_le_right (S.Lbar_le_Mbar g) hM0

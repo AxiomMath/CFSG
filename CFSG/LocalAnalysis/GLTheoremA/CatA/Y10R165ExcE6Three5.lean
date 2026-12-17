@@ -20,34 +20,27 @@ open scoped Matrix Pointwise
 variable {Ω : Type} [Field Ω] [IsAlgClosed Ω] {Fr : Ω →+* Ω}
 
 noncomputable def torusDiag : ↥(torusGroup Tag.E6 Ω) →* (Fin Tag.E6.rank → Ωˣ) where
-  toFun t := Classical.choose (exists_rootDiagUnit_of_mem_torusGroup t.2)
+  toFun t := Classical.choose (StandardType.ggKGEc_exists_rootDiagUnit_of_mem_torusGroup t.2)
   map_one' := by
     apply rootDiagUnit_injective
-    rw [Classical.choose_spec (exists_rootDiagUnit_of_mem_torusGroup
+    rw [Classical.choose_spec (StandardType.ggKGEc_exists_rootDiagUnit_of_mem_torusGroup
       (one_mem (torusGroup Tag.E6 Ω))), rootDiagUnit_one]
   map_mul' x y := by
     apply rootDiagUnit_injective
-    have hx := Classical.choose_spec (exists_rootDiagUnit_of_mem_torusGroup x.2)
-    have hy := Classical.choose_spec (exists_rootDiagUnit_of_mem_torusGroup y.2)
-    have hxy := Classical.choose_spec (exists_rootDiagUnit_of_mem_torusGroup (mul_mem x.2 y.2))
+    have hx := Classical.choose_spec (StandardType.ggKGEc_exists_rootDiagUnit_of_mem_torusGroup x.2)
+    have hy := Classical.choose_spec (StandardType.ggKGEc_exists_rootDiagUnit_of_mem_torusGroup y.2)
+    have hxy := Classical.choose_spec (StandardType.ggKGEc_exists_rootDiagUnit_of_mem_torusGroup (mul_mem x.2 y.2))
     rw [rootDiagUnit_mul, hxy, hx, hy]
 
 theorem torusDiag_rootDiagUnit (b : Fin Tag.E6.rank → Ωˣ) :
     torusDiag (⟨rootDiagUnit Tag.E6 b, rootDiagUnit_mem_torusGroup b⟩) = b := by
   apply rootDiagUnit_injective
-  exact Classical.choose_spec (exists_rootDiagUnit_of_mem_torusGroup
+  exact Classical.choose_spec (StandardType.ggKGEc_exists_rootDiagUnit_of_mem_torusGroup
     (rootDiagUnit_mem_torusGroup b))
 
 noncomputable def torusRootChar (α : Fin Tag.E6.rank → ℤ) :
     ↥(torusGroup Tag.E6 Ω) →* Ωˣ :=
   (rootCharHom (L := Ω) α).comp torusDiag
-
-theorem e6T3W_smul_ne_root {α : Fin Tag.E6.rank → ℤ} (hα : IsRoot Tag.E6 α) :
-    e6T3W • α ≠ α ∧ e6T3W • α ≠ -α := by
-  rw [← weylMatrix_mulVec, weylMatrix_e6T3W_eq]
-  exact e6T3Matrix_mulVec_ne α (mem_rootFinset.2 hα)
-
-theorem e6T3W_cube : e6T3W ^ 3 = 1 := CFSG.RankThree.Lattice.e6T3_cube
 
 theorem eq_pm_orbit_of_e6T3W_stable {S : Set (Fin Tag.E6.rank → ℤ)}
     (hSroots : ∀ β ∈ S, IsRoot Tag.E6 β)
@@ -57,13 +50,13 @@ theorem eq_pm_orbit_of_e6T3W_stable {S : Set (Fin Tag.E6.rank → ℤ)}
     S = {β | β = α ∨ β = -α ∨ β = e6T3W • α ∨ β = -(e6T3W • α) ∨
       β = e6T3W • (e6T3W • α) ∨ β = -(e6T3W • (e6T3W • α))} := by
   classical
-  have hu3 : e6T3W ^ 3 = 1 := e6T3W_cube
+  have hu3 : e6T3W ^ 3 = 1 := CFSG.RankThree.Lattice.e6T3_cube
   have hαroot : IsRoot Tag.E6 α := hSroots α hα
   have huαroot : IsRoot Tag.E6 (e6T3W • α) := IsRoot.smul hαroot e6T3W
-  have h1 : e6T3W • α ≠ α := (e6T3W_smul_ne_root hαroot).1
-  have h2 : e6T3W • α ≠ -α := (e6T3W_smul_ne_root hαroot).2
-  have h3 : e6T3W • (e6T3W • α) ≠ e6T3W • α := (e6T3W_smul_ne_root huαroot).1
-  have h4 : e6T3W • (e6T3W • α) ≠ -(e6T3W • α) := (e6T3W_smul_ne_root huαroot).2
+  have h1 : e6T3W • α ≠ α := (HardMathSupport.Lang.TwE6Step3.e6T3W_smul_ne hαroot).1
+  have h2 : e6T3W • α ≠ -α := (HardMathSupport.Lang.TwE6Step3.e6T3W_smul_ne hαroot).2
+  have h3 : e6T3W • (e6T3W • α) ≠ e6T3W • α := (HardMathSupport.Lang.TwE6Step3.e6T3W_smul_ne huαroot).1
+  have h4 : e6T3W • (e6T3W • α) ≠ -(e6T3W • α) := (HardMathSupport.Lang.TwE6Step3.e6T3W_smul_ne huαroot).2
   have hzero : ∀ v : Fin Tag.E6.rank → ℤ, v = -v → v = 0 := by
     intro v hv
     have h2v : (2 : ℤ) • v = 0 := by
@@ -183,7 +176,7 @@ theorem stable_subset_rootCharKernel_iff {q : ℕ} (hFr : ∀ c, Fr c = c ^ q)
         rootChar b (e6T3W • μ) = (rootChar b μ) ^ q :=
       fun μ => rootChar_e6T3W_eq_pow hFr hbT rfl μ
     have hneg : ∀ μ : Fin Tag.E6.rank → ℤ,
-        rootChar b (-μ) = (rootChar b μ)⁻¹ := fun μ => rootChar_neg' b μ
+        rootChar b (-μ) = (rootChar b μ)⁻¹ := fun μ => ClassicalInvolution.G2D4Models.rootChar_neg_inv b μ
     intro β hβ
     rw [horbit] at hβ
     rcases hβ with h | h | h | h | h | h
@@ -208,7 +201,7 @@ theorem torusRootKernel_eq_rootCharKernel {z : ModGL Tag.E6 Ω}
     (hzT : z ∈ twistedTorus (phi3N Ω) Fr) :
     torusRootKernel z = rootCharKernel (torusDiag ⟨z, (mem_twistedTorus.1 hzT).1⟩) := by
   have hz' : rootDiagUnit Tag.E6 (torusDiag ⟨z, (mem_twistedTorus.1 hzT).1⟩) = z :=
-    Classical.choose_spec (exists_rootDiagUnit_of_mem_torusGroup
+    Classical.choose_spec (StandardType.ggKGEc_exists_rootDiagUnit_of_mem_torusGroup
       (mem_twistedTorus.1 hzT).1)
   have h1 : torusRootKernel z =
       torusRootKernel (rootDiagUnit Tag.E6 (torusDiag ⟨z, (mem_twistedTorus.1 hzT).1⟩)) := by
@@ -227,7 +220,7 @@ theorem stable_subset_torusRootKernel_iff {q : ℕ} (hFr : ∀ c, Fr c = c ^ q)
   rw [torusRootKernel_eq_rootCharKernel hzT]
   refine stable_subset_rootCharKernel_iff hFr ?_ hSroots hSneg hSu hScard α hα
   have hz' : rootDiagUnit Tag.E6 (torusDiag ⟨z, (mem_twistedTorus.1 hzT).1⟩) = z :=
-    Classical.choose_spec (exists_rootDiagUnit_of_mem_torusGroup
+    Classical.choose_spec (StandardType.ggKGEc_exists_rootDiagUnit_of_mem_torusGroup
       (mem_twistedTorus.1 hzT).1)
   rw [hz']
   exact hzT

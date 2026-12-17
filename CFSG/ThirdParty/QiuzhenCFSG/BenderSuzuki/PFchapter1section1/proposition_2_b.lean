@@ -16,24 +16,6 @@ open PFAppendixIII
 # Peterfalvi, Part II, Chapter I, Section 1, Proposition 2(b)
 -/
 
-private theorem exists_involution_mem_H
-    {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [Finite Ω]
-    (H D Q : Subgroup G) (t : G)
-    (hA1 : HypothesisA1 G Ω H D Q t) :
-    ∃ s : G, s ∈ H ∧ IsInvolution s := by
-  classical
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have htwo_dvd_Q : 2 ∣ Nat.card Q := hA1.Q_even.two_dvd
-  obtain ⟨sQ, hsQ_order⟩ :=
-    exists_prime_orderOf_dvd_card' (G := Q) 2 htwo_dvd_Q
-  let s : G := sQ
-  have hs_order : orderOf s = 2 := by
-    change orderOf (sQ : G) = 2
-    rw [Subgroup.orderOf_coe, hsQ_order]
-  have hs_pow_ne :=
-    (orderOf_eq_prime_iff (x := s) (p := 2)).mp hs_order
-  exact ⟨s, hA1.Q_le_H sQ.property, ⟨hs_pow_ne.2, hs_pow_ne.1⟩⟩
-
 private theorem exists_rightConjugateElem_base_eq_involution
     {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [Finite Ω]
     (H D Q : Subgroup G) (t s₀ : G)

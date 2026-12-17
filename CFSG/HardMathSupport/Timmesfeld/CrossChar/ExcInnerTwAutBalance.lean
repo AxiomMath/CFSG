@@ -6,6 +6,8 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerF4Toral
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -26,7 +28,7 @@ theorem le_fixSub_of_aut_component (hp : p.Prime)
     L ≤ fixSub g := by
   set C : Subgroup (MulAut K) := H ⊓ Subgroup.centralizer ({e} : Set (MulAut K)) with hC
   have hcomm : ∀ x ∈ fixSub e, MulAut.conj x * e = e * MulAut.conj x := fun x hx => by
-    have h1 : e * MulAut.conj x * e⁻¹ = MulAut.conj (e x) := mul_conj_mul_inv e x
+    have h1 : e * MulAut.conj x * e⁻¹ = MulAut.conj (e x) := Fischer.mul_conj_mul_inv e x
     rw [mem_fixSub.1 hx] at h1
     calc MulAut.conj x * e = e * MulAut.conj x * e⁻¹ * e := by rw [h1]
       _ = e * MulAut.conj x := by group
@@ -45,7 +47,7 @@ theorem le_fixSub_of_aut_component (hp : p.Prime)
       rw [MulAut.mul_apply, MulAut.mul_apply, mem_fixSub.1 hx] at h1
       exact mem_fixSub.2 h1
     · change MulAut.conj ((y : MulAut K) x) = (y : MulAut K) * (n : MulAut K) * (y : MulAut K)⁻¹
-      rw [← mul_conj_mul_inv, ← hxn]
+      rw [← Fischer.mul_conj_mul_inv, ← hxn]
   have hTC : L.map (MulAut.conj : K →* MulAut K) ≤ C := (Subgroup.map_mono hLC).trans hXC
   have hcompL : CFSG.IsComponent ((L.map (MulAut.conj : K →* MulAut K)).subgroupOf C) := by
     refine ⟨?_, isSubnormal_map_subgroupOf _ hLC hLsn hXC hXn⟩

@@ -150,7 +150,7 @@ theorem y7a_central_AV (hA : A = closure {a₁, b₁, a₂, b₂}) (hrel : Y6ARe
   have hAnotV : ¬ A ≤ V :=
     not_le_of_inf_eq_zpowers hz hrel.z_sq hVA (by rw [hA32]; decide)
   have hne : ∃ x ∈ D, x ∉ V := by
-    obtain ⟨a, ha, haV⟩ := IsConcreteLE.not_le_iff_exists.mp hAnotV
+    obtain ⟨a, ha, haV⟩ := not_le_iff_exists_mem_notMem.mp hAnotV
     have hMV : ∀ m ∈ A ⊔ V, ∀ v ∈ V, m * v * m⁻¹ ∈ V := by
       intro m hm v hv; rw [hcommV m hm v hv]; exact hv
     obtain ⟨x, hxM, hxV, hxc⟩ :=
@@ -195,7 +195,7 @@ theorem y7a_central_AV (hA : A = closure {a₁, b₁, a₂, b₂}) (hrel : Y6ARe
           _ = c * ((c⁻¹ * y * c) * x) * c⁻¹ := by rw [hxy]
           _ = y * (c * x * c⁻¹) := by group
       have hneWV : ∃ m ∈ (closure {a₂, b₂} : Subgroup G) ⊔ V, m ∉ V := by
-        obtain ⟨m, hm, hmV⟩ := IsConcreteLE.not_le_iff_exists.mp hWnotV
+        obtain ⟨m, hm, hmV⟩ := not_le_iff_exists_mem_notMem.mp hWnotV
         exact ⟨m, mem_of_le_of_mem le_sup_left hm, hmV⟩
       obtain ⟨x, hxWV, hxV, hxcomm⟩ :=
         y7a_pgroup_fixed hC (hC.to_le hWVC) le_sup_right hMV hCV hCnWV hneWV
@@ -235,7 +235,7 @@ theorem y7a_central_AV (hA : A = closure {a₁, b₁, a₂, b₂}) (hrel : Y6ARe
           _ = c * ((c⁻¹ * y * c) * x) * c⁻¹ := by rw [hxy]
           _ = y * (c * x * c⁻¹) := by group
       have hneUV : ∃ m ∈ (closure {a₁, b₁} : Subgroup G) ⊔ V, m ∉ V := by
-        obtain ⟨m, hm, hmV⟩ := IsConcreteLE.not_le_iff_exists.mp hUnotV
+        obtain ⟨m, hm, hmV⟩ := not_le_iff_exists_mem_notMem.mp hUnotV
         exact ⟨m, mem_of_le_of_mem le_sup_left hm, hmV⟩
       obtain ⟨x, hxUV, hxV, hxcomm⟩ :=
         y7a_pgroup_fixed hC (hC.to_le hUVC) le_sup_right hMV hCV hCnUV hneUV

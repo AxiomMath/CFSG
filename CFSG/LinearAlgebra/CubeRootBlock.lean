@@ -5,6 +5,7 @@ public import Mathlib.LinearAlgebra.Matrix.Trace
 import Mathlib.FieldTheory.Finite.Basic
 import Mathlib.LinearAlgebra.Matrix.CharP
 import Mathlib.Tactic.NoncommRing
+import CFSG.Mathlib.Algebra.Field.TransferInstance
 
 public section
 
@@ -40,35 +41,6 @@ structure IsCubeRootBlock (s : SL(2, K)) : Prop where
   map_mul' x y := by
     rw [toAdd_mul, ZMod.val_add, ← pow_add]
     exact (pow_eq_pow_mod _ hg).symm
-
-theorem exists_sq_sub_mul_add_sq_eq_neg_one [Finite K] (h3 : (3 : K) ≠ 0) :
-    ∃ a b : K, a ^ 2 - a * b + b ^ 2 = -1 := by
-  have := Fintype.ofFinite K
-  by_cases h2 : (2 : K) = 0
-  · exact ⟨1, 0, by linear_combination h2⟩
-  · have hchar : ringChar K ≠ 2 := by
-      intro h
-      apply h2
-      have := (ringChar.spec K 2).mpr (by rw [h])
-      exact_mod_cast this
-    have hR := FiniteField.odd_card_of_char_ne_two hchar
-    have h4 : (4 : K) ≠ 0 := by
-      have : (4 : K) = 2 * 2 := by norm_num
-      rw [this]
-      exact mul_ne_zero h2 h2
-    have h34 : (3 / 4 : K) ≠ 0 := div_ne_zero h3 h4
-    have hf : (Polynomial.X ^ 2 : Polynomial K).degree = 2 := Polynomial.degree_X_pow 2
-    have hg : (Polynomial.C (3 / 4 : K) * Polynomial.X ^ 2 + Polynomial.C 1 : Polynomial K).degree
-        = 2 := by
-      rw [Polynomial.degree_add_C, Polynomial.degree_C_mul_X_pow 2 h34]
-      · norm_num
-      · rw [Polynomial.degree_C_mul_X_pow 2 h34]
-        norm_num
-    obtain ⟨a', b', hab⟩ := FiniteField.exists_root_sum_quadratic hf hg hR
-    simp at hab
-    refine ⟨a' + b' / 2, b', ?_⟩
-    field_simp at hab ⊢
-    linear_combination hab
 
 theorem isCubeRootBlock_cubeRootBlock [Finite K] (h3 : (3 : K) ≠ 0) :
     IsCubeRootBlock (cubeRootBlock K) := by

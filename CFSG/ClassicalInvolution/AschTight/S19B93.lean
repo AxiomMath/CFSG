@@ -12,16 +12,6 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem conjSub_mem_USet {Ω : Set (Subgroup G)} (hΩ : ConjInvariant Ω) {U : Subgroup G}
-    (hU : U ∈ USet Ω) (g : G) : conjSub g U ∈ USet Ω := by
-  obtain ⟨R, hR, hUR, hcyc, hidx⟩ := hU
-  obtain ⟨J, hJ, hRJ⟩ := exists_isSylow2In_of_mem_RSet hR
-  refine ⟨conjSub g R, mem_RSet_of_isSylow2In (hΩ g J hJ) (hRJ.conj g), conjSub_mono hUR,
-    isCyclic_conjSub hcyc g, ?_⟩
-  rw [conjSub, conjSub, Subgroup.relIndex_map_map_of_injective _ _ (MulAut.conj g).injective]
-  exact hidx
-
-omit [Finite G] in
 theorem exists_zpow_conj_eq_of_odd {t s : G} (ht : t * t = 1) (hs : s * s = 1)
     (hodd : Odd (orderOf (t * s))) : ∃ d ∈ Subgroup.zpowers (t * s), d * t * d⁻¹ = s := by
   have ht' : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht

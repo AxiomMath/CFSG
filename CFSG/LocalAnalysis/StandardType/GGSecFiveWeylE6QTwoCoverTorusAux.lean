@@ -26,7 +26,7 @@ private theorem genT_param (hK : Nat.card K = 4) {ω : K} (hω : ω ^ 2 + ω + 1
   have hmat := congrArg (fun G : GL (Fin 6) K =>
     ((G : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K) j j)
     (USixTwo.diagGL_torParamHom (K := K) (genT hK hω i))
-  rw [TauCeti.diagGL_coe, Matrix.diagonal_apply_eq] at hmat
+  rw [Matrix.GeneralLinearGroup.coe_diagonal_apply, Matrix.diagonal_apply_eq] at hmat
   have hval : ((USixTwo.torParamHom (K := K) (genT hK hω i) j : Kˣ) : K) =
       (if j = Fin.succ i then (USixTwo.unitOmega hω) ^ 2 else 1 : Kˣ) := by
     rw [hmat]
@@ -170,9 +170,9 @@ private theorem diagTwoUnit_swap {ω : K} (hω : ω ^ 2 + ω + 1 = 0) {i j : Fin
       simp [diagTwoUnit, hki, hkj, hki'', hkj'']
 
 private theorem diagTwoGL_eq_diagGL {ω : K} (hω : ω ^ 2 + ω + 1 = 0) {i j : Fin 6} (hij : i ≠ j) :
-    USixTwo.diagTwoGL hω hij = TauCeti.diagGL (diagTwoUnit hω i j) := by
+    USixTwo.diagTwoGL hω hij = Matrix.GeneralLinearGroup.diagonal (diagTwoUnit hω i j) := by
   apply Units.ext
-  rw [TauCeti.diagGL_coe]
+  rw [Matrix.GeneralLinearGroup.coe_diagonal_apply]
   change diagonal (USixTwo.diagVec ω i j) = diagonal (fun k => (diagTwoUnit hω i j k : K))
   congr 1
   funext k
@@ -210,7 +210,7 @@ theorem permSU_conj_image_diagTwoSU (hK : Nat.card K = 4) {ω : K}
   rw [he (USixTwo.diagTwoSU hω hij), USixTwo.coe_diagTwoSU hω hij]
   have hp : (permSU (fieldDataFour hK) (Equiv.swap i j) : GL (Fin 6) K) =
       USixTwo.permGLSU hK (Equiv.swap i j) := by
-    rw [coe_permSU_eq_permutationGL, USixTwo.coe_permGLSU, Equiv.swap_inv]
+    rw [FrameRoute.GlueSwap.permSU_coe, USixTwo.coe_permGLSU, Equiv.swap_inv]
   rw [hp]
   exact permGLSU_conj_diagTwoGL hK hω hij
 

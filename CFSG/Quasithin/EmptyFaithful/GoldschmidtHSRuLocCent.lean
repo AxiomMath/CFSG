@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtHSRuLocComm
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtHSRuLocQuot
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 

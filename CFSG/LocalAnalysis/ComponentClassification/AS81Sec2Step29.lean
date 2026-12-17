@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2Step23
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2Step29Pts
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -25,7 +28,7 @@ theorem mem_of_mem_normalizer_inf_centralizer (hF : Frame G A A R g E F)
     {m : ℕ} (hq : q ^ 2 ^ m = 1) : q ∈ E := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hstd := hF.base.hyp.standard
-  have hKte := AS76b.tightlyEmbedded_centralizer hstd
+  have hKte := standardComponentIsStandard.tightlyEmbedded_centralizer hstd
   have hNK := AS76b.normalizer_centralizer_eq hstd
   have hR := hF.sylowR
   have hRA : R ≤ centralizer (A : Set G) := hR.le
@@ -41,7 +44,7 @@ theorem mem_of_mem_normalizer_inf_centralizer (hF : Frame G A A R g E F)
     exact (Nat.not_even_iff_odd.mpr hodd')
       (even_iff_two_dvd.mpr ((by norm_num : 2 ∣ 4).trans hdvd))
   have hqA : q ∈ normalizer (A : Set G) := hNK ▸ hqK
-  have hHe : IsElemAbelian 2 (E ⊓ A) := AS76b.IsElemAbelian.mono hF.elemE inf_le_left
+  have hHe : IsElemAbelian 2 (E ⊓ A) := IsElemAbelian.mono hF.elemE inf_le_left
   obtain ⟨h, hh, hd⟩ := exists_mem_inv_mul_mem_centralizer hstd.1 hL hodd inf_le_right hHe
     (card_inf_left hF hodd) hqA fun h hh =>
       mul_inv_eq_iff_eq_mul.mpr (mem_centralizer_iff.mp hqC h hh).symm
@@ -59,7 +62,7 @@ theorem mem_of_mem_normalizer_inf_centralizer (hF : Frame G A A R g E F)
     mul_mem (centralizer_le_normalizer _ (mem_centralizer_iff.mpr fun r hr =>
       (mem_centralizer_iff.mp (hRA hr) h⁻¹ (A.inv_mem hh.2)).symm)) hqR
   have hQ : IsPGroup 2 ↥(R ⊔ zpowers (h⁻¹ * q)) :=
-    hR.isPGroup.to_sup_of_normal_left' (AS76b.isPGroup_zpowers_of_pow_eq_one hd2)
+    hR.isPGroup.to_sup_of_normal_left' (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hd2)
       (zpowers_le.mpr hdR)
   have heq := hR.eq_of_le le_sup_left (sup_le hRA (zpowers_le.mpr hd)) hQ
   have hdR' : h⁻¹ * q ∈ R := by
@@ -87,10 +90,10 @@ theorem mem_sec2P_of_pow_two {q : G} (hqE : q ∈ normalizer (E : Set G))
       mul_inv_cancel, rightConjugate_one]
   have hqP : q ∈ normalizer (sec2P E : Set G) := Sec2.normalizer_le_normalizer_sec2P E hqE
   have hQ2 : IsPGroup 2 ↥(sec2P E ⊔ zpowers q) :=
-    (Sec2.isPGroup_sec2P E).to_sup_of_normal_left' (AS76b.isPGroup_zpowers_of_pow_eq_one hq)
+    (Sec2.isPGroup_sec2P E).to_sup_of_normal_left' (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hq)
       (zpowers_le.mpr hqP)
-  obtain ⟨k, hk⟩ := hQ2 ⟨q * p⁻¹, mul_mem (mem_sup_right (mem_zpowers q))
-    (mem_sup_left (inv_mem hp))⟩
+  obtain ⟨k, hk⟩ := hQ2 ⟨q * p⁻¹, mul_mem (Subgroup.mem_sup_right (mem_zpowers q))
+    (Subgroup.mem_sup_left (inv_mem hp))⟩
   have hk' : (q * p⁻¹) ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
   have hPC := sec2P_le_centralizer_inf h11 hE16 hF hL hodd
   have hqpC : q * p⁻¹ ∈ centralizer ((E ⊓ A : Subgroup G) : Set G) :=
@@ -136,7 +139,7 @@ theorem sec2P_le_rightConjugate_of_points {W : Subgroup G}
     rw [conj_pow, this, mul_one, mul_inv_cancel]
   refine hmem ?_ ?_ hm'
   · have hqN := hPN hq
-    rw [← AschbacherTheorem3.rightConjugate_normalizer, mem_rightConjugate_iff] at hqN
+    rw [← rightConjugate_normalizer, mem_rightConjugate_iff] at hqN
     exact hqN
   · rw [mem_centralizer_iff]
     intro a ha
@@ -183,7 +186,7 @@ theorem rightConjugate_eq_of_mem_normalizer_inf_centralizer {n : G}
     (rightConjugate_eq_self_iff _ n₁).mpr (centralizer_le_normalizer _
       (mem_centralizer_iff.mpr fun z hz => mem_centralizer_iff.mp hn₁C z (hZm hz)))
   have hLine : rightConjugate (E ⊓ F) (m * n₁) = rightConjugate (E ⊓ F) m := by
-    rw [← rightConjugate_mul, ← hF.sup_sec2Z, rightConjugate_sup', rightConjugate_sup', hZn,
+    rw [← rightConjugate_mul, ← hF.sup_sec2Z, rightConjugate_sup, rightConjugate_sup, hZn,
       (rightConjugate_eq_self_iff R m).mpr hmR, (rightConjugate_eq_self_iff R n₁).mpr hn₁R]
   have hCC : rightConjugate (centralizerMod (sec2P E) (R ⊔ sec2Z A E F) (sec2Z A E F))
       (m * n₁) =
@@ -208,7 +211,7 @@ theorem rightConjugate_eq_of_mem_normalizer_inf_centralizer {n : G}
     eq_of_le_of_card_ge h (by rw [rightConjugate_card, rightConjugate_card])
   rw [hn, ← rightConjugate_mul, rightConjugate_mul (sec2F0 A E x) m n₁, heq]
   apply (rightConjugate_eq_self_iff _ p).mpr
-  rw [← AschbacherTheorem3.rightConjugate_normalizer, mem_rightConjugate_iff]
+  rw [← rightConjugate_normalizer, mem_rightConjugate_iff]
   have hmP := Sec2.normalizer_le_normalizer_sec2P E hmE
   exact sec2P_le_normalizer_sec2F0 h11 hE16 hF hL hodd hx hxS
     ((mem_normalizer_iff.mp hmP p).mp hp)
@@ -248,10 +251,10 @@ theorem isSylowOf_sec2P_centralizer :
   have hS₀2 : IsPGroup 2 S₀ := hS₀.isPGroup
   have : Group.IsNilpotent ↥S₀ := hS₀2.isNilpotent
   obtain ⟨⟨g, hgS⟩, hgN, hgP⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent (G := ↥S₀) _ hlt)
+    exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent (G := ↥S₀) _ hlt)
   have hgP' : g ∉ sec2P E := fun h => hgP (mem_subgroupOf.mpr h)
   have hgNP : g ∈ normalizer (sec2P E : Set G) := by
-    refine Sec2.mem_normalizer_of_forall_conj_mem fun y hy => ?_
+    refine mem_normalizer_of_forall_conj_mem fun y hy => ?_
     have h1 := (mem_normalizer_iff.mp hgN ⟨y, hPS₀ hy⟩).mp (mem_subgroupOf.mpr hy)
     rw [mem_subgroupOf] at h1
     simpa using h1
@@ -384,10 +387,10 @@ theorem isSylowOf_sec2P_centralizer :
       rw [rightConjugate_mul, ← mul_assoc, ← mul_assoc, mul_inv_cancel, one_mul,
         ← rightConjugate_mul] at h1
       have h2 := congrArg (fun U => rightConjugate U h⁻¹) h1
-      simpa only [rightConjugate_inv_rightConjugate] using h2
+      simpa only [Asc76.L26.rightConjugate_inv] using h2
     · intro H V hV
       have h1 := H _ (hhstab' V hV)
-      rw [← rightConjugate_mul, ← rightConjugate_mul, h1, rightConjugate_rightConjugate_inv]
+      rw [← rightConjugate_mul, ← rightConjugate_mul, h1, Asc76.L28.rightConjugate_inv_cancel']
   rw [hz'eq, ho₃, ho₂] at hord
   norm_num at hord
 
@@ -430,8 +433,8 @@ theorem exists_mem_normalizer_rightConjugate_eq {V₁ V₂ : Subgroup G} (hV₁ 
       have hNF0 : ∀ n ∈ normalizer (rightConjugate F j : Set G),
           n ∈ normalizer (sec2P E : Set G) := by
         intro n hn
-        rw [← AschbacherTheorem3.rightConjugate_normalizer, mem_rightConjugate_iff] at hn
-        rw [heq, ← AschbacherTheorem3.rightConjugate_normalizer, mem_rightConjugate_iff]
+        rw [← rightConjugate_normalizer, mem_rightConjugate_iff] at hn
+        rw [heq, ← rightConjugate_normalizer, mem_rightConjugate_iff]
         exact Sec2.normalizer_le_normalizer_sec2P F hn
       obtain ⟨x', hx', hx'C⟩ := exists_mem_sec2P_not_mem_centralizerMod h11 hE16 hF hL hodd
       have hx'S : x' ∉ sec2S A R F E := by
@@ -447,10 +450,10 @@ theorem exists_mem_normalizer_rightConjugate_eq {V₁ V₂ : Subgroup G} (hV₁ 
           exact rightConjugate_mem_planes hV j⁻¹
         have hV'P : rightConjugate V j⁻¹ ≤ sec2P F := by
           have := AschbacherTheorem3.rightConjugate_le_rightConjugate hVP j⁻¹
-          rwa [heq, rightConjugate_inv_rightConjugate] at this
+          rwa [heq, Asc76.L26.rightConjugate_inv] at this
         rcases eq_or_exists_of_mem_planes h11 hE16 hF.symm hL hodd hx' hx'S hV' hV'P with
           h | ⟨m, hm, hm'⟩
-        · exact absurd (by rw [← h, rightConjugate_rightConjugate_inv]) hVF
+        · exact absurd (by rw [← h, Asc76.L28.rightConjugate_inv_cancel']) hVF
         · exact ⟨m, (mem_normalizer_of_mem_inf_normalizer hF.symm hm).1, hm'⟩
       have h5 := ncard_planes_ne h11 hE16 hF hL hodd hx hxS h4
       obtain ⟨V, ⟨hV, hVP, hVE⟩, hVF0⟩ :=
@@ -459,12 +462,12 @@ theorem exists_mem_normalizer_rightConjugate_eq {V₁ V₂ : Subgroup G} (hV₁ 
         (le_sec2P_of_frame hF) (fun h => hF0E (hj.trans h.symm))
       obtain ⟨m', hm', hm'V⟩ := hform V hV hVP (fun h => hVF0 (h.trans hj.symm))
       refine ⟨j⁻¹ * (m⁻¹ * m') * j, hNF0 _ ?_, ?_⟩
-      · rw [← AschbacherTheorem3.rightConjugate_normalizer, mem_rightConjugate_iff]
+      · rw [← rightConjugate_normalizer, mem_rightConjugate_iff]
         simpa [mul_assoc] using mul_mem (inv_mem hm) hm'
       · have h1 : rightConjugate E (j⁻¹ * (m⁻¹ * m') * j) = V := by
           rw [show j⁻¹ * (m⁻¹ * m') * j = j⁻¹ * ((m⁻¹ * m') * j) by group, ← rightConjugate_mul,
             ← rightConjugate_mul, hmE, rightConjugate_mul (sec2F0 A F x') m (m⁻¹ * m'),
-            mul_inv_cancel_left, ← hm'V, rightConjugate_rightConjugate_inv]
+            mul_inv_cancel_left, ← hm'V, Asc76.L28.rightConjugate_inv_cancel']
         rw [h1]
         exact hVE
   have hall : ∀ V ∈ planes E F, V ≤ sec2P E →

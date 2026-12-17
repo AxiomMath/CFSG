@@ -33,6 +33,7 @@ public import CFSG.LocalAnalysis.GLTheoremB.Prop95Input18
 public import CFSG.LocalAnalysis.GLTheoremB.Prop95Parts
 public import CFSG.Quasithin.Background.B15P4LayerDict
 public import CFSG.Yardstones.M67c2c3e09a6b.Definitions
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -89,7 +90,7 @@ theorem ggA6_transport_Omega
   have h1 : K₀.map (e : ↥G₀ →* ↥S) =
       Subgroup.centralizer (P₀'.map (e : ↥G₀ →* ↥S)) := by
     rw [hK₀, ← CFSG.RankThree.PartOne.centralizer_subgroupOf_eq (S := P₀) (I := G₀) hP₀le]
-    exact CFSG.LocalAnalysis.GLTheoremA.centralizer_map_mulEquiv (e : ↥G₀ ≃* ↥S) P₀'
+    exact map_centralizer_subgroup (e : ↥G₀ ≃* ↥S) P₀'
   have hP_eq : (P₀'.map (e : ↥G₀ →* ↥S)).map S.subtype = P := by
     change _ = P₀'.map (S.subtype.comp (e : ↥G₀ →* ↥S))
     rw [Subgroup.map_map]

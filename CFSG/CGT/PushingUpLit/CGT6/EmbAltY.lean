@@ -3,6 +3,9 @@ module
 public import CFSG.CGT.PushingUpLit.CGT6.EmbModule.YuBasic
 public import CFSG.CGT.PushingUpLit.CGT6.EmbNatFam
 public import CFSG.CGT.PushingUpLit.BHS.SymNatDefs
+import CFSG.Mathlib.Data.Nat.Factorial.Cast
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -12,17 +15,6 @@ open CFSG CFSG.RankThree.PartOne CFSG.Quasithin CFSG.CGT.PushingUpLit.BHS6
 open scoped commutatorElement Nat
 
 variable {V : Type} [CommGroup V] [Finite V]
-
-private theorem altY_two_pow_lt_factorial {m : ℕ} (hm : 15 ≤ m) : 2 ^ (3 * m - 5) < m ! := by
-  induction m, hm using Nat.le_induction with
-  | base => decide
-  | succ m hm ih =>
-    have h1 : 3 * (m + 1) - 5 = (3 * m - 5) + 3 := by omega
-    rw [h1, pow_add, Nat.factorial_succ]
-    have h2 : 2 ^ 3 ≤ m + 1 := by omega
-    calc 2 ^ (3 * m - 5) * 2 ^ 3 < m ! * 2 ^ 3 := Nat.mul_lt_mul_of_pos_right ih (by norm_num)
-      _ ≤ m ! * (m + 1) := Nat.mul_le_mul_left _ h2
-      _ = (m + 1) * m ! := Nat.mul_comm _ _
 
 private theorem altY_order_ne {m k : ℕ} (hm : 7 ≤ m) (hk : 2 ≤ k)
     (h : m ! = 2 * (2 ^ k * ((2 ^ k) ^ 2 - 1))) : False := by
@@ -53,7 +45,7 @@ private theorem altY_order_ne {m k : ℕ} (hm : 7 ≤ m) (hk : 2 ≤ k)
           Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ h1)
       _ = 2 ^ (3 * k + 1) := by ring
   by_cases h15 : 15 ≤ m
-  · have h2 := altY_two_pow_lt_factorial h15
+  · have h2 := two_pow_lt_factorial h15
     have h3 : 2 ^ (3 * k + 1) ≤ 2 ^ (3 * m - 5) :=
       Nat.pow_le_pow_right (by norm_num) (by omega)
     omega
@@ -72,13 +64,6 @@ theorem card_alt_ne_card_sl2 {m k : ℕ} (hm : 7 ≤ m) (hk : 2 ≤ k) :
   have h2 : 2 ∣ m ! := Nat.dvd_factorial (by norm_num) (by omega)
   omega
 
-private theorem altY_center_eq_bot {Γ : Type*} [Group Γ] {m : ℕ} (hm : 4 ≤ m)
-    (e : Γ ≃* alternatingGroup (Fin m)) : Subgroup.center Γ = ⊥ := by
-  have h1 : (Subgroup.center Γ).map e.toMonoidHom = Subgroup.center (alternatingGroup (Fin m)) :=
-    Subgroup.map_center_eq e
-  rw [alternatingGroup.center_eq_bot (by simpa using hm)] at h1
-  exact (Subgroup.map_eq_bot_iff_of_injective _ e.injective).mp h1
-
 private theorem altY_not_sl (hV : ∀ v : V, v ^ 2 = 1) {Y : Subgroup (MulAut V)}
     [Group.IsPerfect ↥Y] (hshort : IsShortGroup ↥(yuHol Y)) {n : ℕ} (hn1 : 1 ≤ n)
     (hsl : IsNaturalSLTwoModule ↥(yuHol Y) n) {m : ℕ} (hm : 7 ≤ m)
@@ -88,7 +73,7 @@ private theorem altY_not_sl (hV : ∀ v : V, v ^ 2 = 1) {Y : Subgroup (MulAut V)
     obtain rfl : n = 1 := by omega
     exact CFSG.CGT.PushingUp.not_isNaturalSLTwoModule_one hshort hsl
   obtain ⟨φY, -⟩ := hsl
-  have hZ := altY_center_eq_bot (by omega) e
+  have hZ := center_eq_bot_of_mulEquiv_alt (by omega) e
   have hθs := yuTheta_surjective Y φY hV
   have hRc := yuTheta_ker_le_center Y φY hV hshort
   have hker : (yuTheta Y φY).ker = ⊥ := eq_bot_iff.mpr (hRc.trans hZ.le)
@@ -250,7 +235,7 @@ private theorem altY_stab_fix (hV : ∀ v : V, v ^ 2 = 1) {Y : Subgroup (MulAut 
     intro a ha
     simp only [s, Finset.mem_compl, Finset.mem_singleton]
     rintro rfl
-    exact (Equiv.Perm.mem_support.mp ha) hx
+    exact (Equiv.Perm.mem_supportFinset_iff.mp ha) hx
   obtain ⟨g, hg⟩ := hmem
   have hκx : κ g = x := by
     apply θ.injective
@@ -447,7 +432,7 @@ theorem natSection_of_classX_alt (hV : ∀ v : V, v ^ 2 = 1) {Y : Subgroup (MulA
   have : Group.IsPerfect ↥Y := Subgroup.isPerfect_iff.mpr hperf
   obtain ⟨e⟩ := hY
   obtain ⟨hshort, ⟨n, hn1, halt⟩ | ⟨n, hn1, hsl⟩⟩ := hX
-  · obtain ⟨θ, β, hβs, hβk, hβe⟩ := altY_setup hV (altY_center_eq_bot (by omega) e) hshort halt
+  · obtain ⟨θ, β, hβs, hβk, hβe⟩ := altY_setup hV (center_eq_bot_of_mulEquiv_alt (by omega) e) hshort halt
     have : Nontrivial (Fin m) := Fin.nontrivial_iff_two_le.mpr (by omega)
     have : Nontrivial (Fin (2 * n + 1)) := Fin.nontrivial_iff_two_le.mpr (by omega)
     have hcard := Nat.card_congr (e.symm.trans θ).toEquiv

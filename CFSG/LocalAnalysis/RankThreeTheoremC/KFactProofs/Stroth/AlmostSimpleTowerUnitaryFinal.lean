@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimpleTowerDispatch
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimpleTowerOuter
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimpleTowerUnitaryBlocks
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -75,7 +76,7 @@ theorem unitaryOuterResidual_holds : UnitaryOuterResidual := by
     CFSG.HardMathSupport.Curtis.Coordinator.SeitzTower.exists_primeFormP_mulEquiv_of_statedModel
       hmodel
   have : Finite K := hU.finite
-  have hC1 : IsPrimeFormGram (1 : GL (Fin (m + 1)) K) := isPrimeFormGram_one'
+  have hC1 : IsPrimeFormGram (1 : GL (Fin (m + 1)) K) := RankThree.PartOne.KCUnitaryModel.isPrimeFormGram_idGram
   set Cmat : Matrix (Fin (m + 1)) (Fin (m + 1)) K :=
     ((1 : GL (Fin (m + 1)) K) : Matrix (Fin (m + 1)) (Fin (m + 1)) K) with hCmat
   let eL : ↥L ≃* primeFormP hU Cmat := e.trans eP
@@ -151,7 +152,7 @@ theorem unitaryOuterResidual_holds : UnitaryOuterResidual := by
   let ψ : X →* MulAut (primeFormP hU Cmat) := (MulAut.congr eL).toMonoidHom.comp MulAut.conjNormal
   have hψ : Function.Injective ψ := by
     have h1 : Function.Injective (MulAut.conjNormal : X →* MulAut ↥L) :=
-      CFSG.LieType.SeitzGeneration.conjNormal_injective hC
+      EvenSporadicStandard.HSStd.InvCent.Harris.conjNormal_injective hC
     exact (MulAut.congr eL).injective.comp h1
   have hL : ∀ y : primeFormP hU Cmat, ∃ l ∈ L, ψ l = MulAut.conj y := by
     intro y

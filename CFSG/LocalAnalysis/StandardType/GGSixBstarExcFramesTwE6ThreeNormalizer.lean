@@ -36,9 +36,6 @@ public import CFSG.RankThree.PartOne.S11d.OutExceptional
 public import CFSG.RankThree.PartOne.S11d.OutLinear
 public import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 
 public section
 
@@ -399,7 +396,7 @@ theorem twE6ThreeFrameHom_conj
   obtain ⟨b, hb⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup htT
   have hcomm : t * d = d * t := by
     rw [show t = rootDiagUnit TwistTag.E6.tag b from hb]
-    exact rootDiagUnit_mul_comm _ _
+    exact LieType.SeitzGeneration.ExcHighThree.rootDiagUnit_comm' _ _
   have hmul : (canonicalRep (coxeterSystem TwistTag.E6.tag)
         (GaloisField 2 (2 * f)) w * t) * d *
         (canonicalRep (coxeterSystem TwistTag.E6.tag)

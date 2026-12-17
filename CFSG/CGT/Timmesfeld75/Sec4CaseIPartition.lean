@@ -47,7 +47,7 @@ theorem Sec4Hyp.conjSubgroup_eq_of_actsTriv (h : Sec4Hyp T T₁ a T₂)
     conjSubgroup w (conjSubgroup y T) = conjSubgroup y T := by
   have hle := conjSubgroup_le_sec4Y (T₁ := T₁) (T₂ := T₂) hy
   have hV : IsPGroup 2 ↥(conjSubgroup y T ⊔ sec4N T T₁ T₂) :=
-    (isPGroup_two_of_isElemAbelian
+    (Quasithin.G92.isPGroup_two_of_elem
       (isElemAbelian_conjSubgroup h.pair.wc.1 y)).to_sup_of_normal_right'
       h.isPGroup_sec4N (hle.trans h.sec4Y_le_normalizer)
   refine eq_of_conj_le_pGroup (h.pair.wc.conj y) hV le_sup_left ?_

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig36P
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig32E
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSigSwapA
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -48,7 +49,7 @@ theorem fixedLayer_eq_of_sup (h33 : Sol78.BalanceLemmaInput) (h35 : SignalizerLe
     ((CatalogueBPrimeJoin.pComponent_subgroupOf_iff 2 M H hMH).mp hMpc).2.2
   have hMsub : (M.subgroupOf H).IsSubnormal := hMpc.choose_spec.2.1
   have hE : zpowers t ≤ UnbalancedLayer.coreActionKernel M := zpowers_le.mpr htK
-  have hE2 : IsPGroup 2 (zpowers t) := isPGroup_zpowers_of_mul_self ht2
+  have hE2 : IsPGroup 2 (zpowers t) := isPGroup_two_zpowers_of_mul_self ht2
   have hEH : zpowers t ≤ H := zpowers_le.mpr htH
   have hcen : H ⊓ centralizer ((zpowers t : Subgroup X) : Set X) = centralizer ({t} : Set X) := by
     rw [UnbalancedLayer.centralizer_zpowers_eq]

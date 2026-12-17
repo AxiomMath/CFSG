@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.EscapingNotAlternating
 public import CFSG.LocalAnalysis.ComponentInitial.OddProjectivePairExclusion
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -10,13 +11,6 @@ namespace CFSG.LocalAnalysis.ComponentInitial
 open Subgroup Matrix CFSG.ComponentClassification
 
 universe u
-
-theorem isComponentOf_of_normal_inf {G : Type*} [Group G] {T H B : Subgroup G} (hT : T.Normal)
-    (hB : CFSG.Assembly.IsComponentOf B (T ⊓ H)) : CFSG.Assembly.IsComponentOf B H := by
-  refine ⟨hB.1.trans inf_le_right, assembly_isSubnormal_trans hB.2.1
-    (CFSG.Assembly.IsSubnormal.step inf_le_right ?_ (CFSG.Assembly.IsSubnormal.refl H)), hB.2.2⟩
-  rw [inf_subgroupOf_right]
-  exact hT.subgroupOf H
 
 theorem range_toPGL_normal (n : Type*) [Fintype n] [DecidableEq n] (R : Type*) [CommRing R] :
     (ProjectiveSpecialLinearGroup.toPGL (n := n) (R := R)).range.Normal := by

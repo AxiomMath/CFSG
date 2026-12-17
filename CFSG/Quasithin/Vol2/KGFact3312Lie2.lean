@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.KGFact3312Base
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6ResidualAll
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6TitsLattice
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListL3
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Residual
 
 public section
 
@@ -44,7 +45,7 @@ theorem perfectCore_map_of_rank2
       let e' : X ≃* Matrix.SpecialLinearGroup (Fin 3) K :=
         φ.trans (specialLinearGroupEquivStatedSL 3 K).symm
       obtain ⟨P₀, hP₀⟩ := exists_sylow_unitriangular (K := K) 2 (n := 3) (by norm_num)
-      have hU₀ : IsSylowTwoOf (unitriangular 3 K) ⊤ := hP₀ ▸ isSylowTwoOf_top_of_sylow P₀
+      have hU₀ : IsSylowTwoOf (unitriangular 3 K) ⊤ := hP₀ ▸ L32A.C.SkPf.isSylowTwoOf_sylow P₀
       have h₀ := Vol2Native.A312L.linear_three_residual_of_cover ⟨f, hcard⟩
         (MonoidHom.id (Matrix.SpecialLinearGroup (Fin 3) K)) Function.surjective_id
         (by rw [MonoidHom.ker_id]; exact bot_le)
@@ -69,7 +70,7 @@ theorem perfectCore_map_of_rank2
       · exact absurd h hM'
   rcases key with ⟨P, hP⟩ | hsolv
   · have h := hP.2.2.2.2.2 α hα hαU M hUM hM hMs
-    rwa [Vol2Native.A312L.dInf_eq_perfectCore] at h
+    rwa [A5.Kc3G2.dInf_eq_perfectCore'] at h
   · exact absurd (hsolv M hUM hM) hMs
 
 theorem factLie2Norm3312_holds :

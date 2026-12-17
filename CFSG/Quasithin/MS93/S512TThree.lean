@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.MS93.S512TChain
 public import CFSG.Quasithin.MS93.S510Loc
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -89,9 +90,9 @@ theorem jOff_eq_qv_of_point (h : PUHyp M T L) {q : ℕ}
 theorem xm_eq_uSub_sup_of_xq (h : PUHyp M T L) (hXU : Xq M = Uq M T L ⊔ Zq M L) :
     XM _ (baseA (puAmalgam h.le)) = S5.uSub h.le L (baseA _) ⊔ XM _ (baseA (puAmalgam h.le)) ⊓
       Subgroup.centralizer (puTrans h.le L (baseA _) : Set (puAmalgam h.le).Universal) := by
-  rw [S5B.uSub_baseA h, S5B.puTrans_L_baseA h, S5B.xm_baseA_eq h,
+  rw [S5B.uSub_baseA h, S5.puTrans_L_baseA h, S5.xm_baseA_eq h,
     ← imM_inf_centralizer h.le _ h.L_le,
-    ← S5B.imM_sup_of_le h.le (Uq_le h.L_le) (inf_le_left.trans (Xq_le M))]
+    ← S33.imM_sup h.le (Uq_le h.L_le) (inf_le_left.trans (Xq_le M))]
   conv_lhs => rw [hXU]
 
 theorem three_of_le_normalizer (h32 : S32) (h58 : S5B.S58) (h : PUHyp M T L)
@@ -110,7 +111,7 @@ theorem three_of_le_normalizer (h32 : S32) (h58 : S5B.S58) (h : PUHyp M T L)
     inf_le_left.trans (S5B.uSub_le_zm h.le μ₁)
   have hYB : S5.uSub h.le L μ₁ ⊓ Qv _ (geo _ (baseA (puAmalgam h.le)) α' 2) ≤
       S5.bSub h.le L (baseA _) :=
-    S5B.le_bSub_of_xm h (by omega) (h32 G M T L h).2.1 (isMVtx_baseA _) hdμ
+    S5B.le_bSub_of_xm h (by omega) (h32 G M T L h).2.1 (PU.isMVtx_baseA _) hdμ
       (hYZ.trans (zm_le_xm _ hyp hb0 hμM)) (hYZ.trans (S5B.zm_le_vv_of_dist hμM hdμ.le)) hn
   rw [relIndex_bSub_zm_eq h hb4 hcμ hmid]
   apply le_antisymm
@@ -323,8 +324,8 @@ theorem le_normalizer_of_concl56_x_of (h54 : S54)
   have hadj2 : (puAmalgam h.le).treeGraph.Adj (x⁻¹ • g⁻¹ • baseB (puAmalgam h.le)) μ₁ := by
     rw [hμ]
     exact (adj_smul _ x⁻¹ _ _).2 ((adj_smul _ g⁻¹ _ _).2 hβγ)
-  have hL' := (S5.rconj_le_rconj_iff (g := x)).2 hL
-  rw [S5.rconj_eq_self_of_mem hx, S5.rconj_sup, S5.rconj_sup, S5.rconj_rconj_inv] at hL'
+  have hL' := (S5B.rconj_le_rconj_iff (g := x)).2 hL
+  rw [S5B.rconj_eq_self_of_mem hx, S5B.rconj_sup, S5B.rconj_sup, S5B.rconj_rconj_inv] at hL'
   have hJg : S5.rconj x (S5.rconj g (S5.jOff h.le L (2 ^ k) (baseA _) (baseB _))) =
       S5.jOff h.le L (2 ^ k) μ₁ (x⁻¹ • g⁻¹ • baseB (puAmalgam h.le)) := by
     rw [hμ, S5B.jOff_smul h.le hLn, S5B.jOff_smul h.le hLn, hl.1, S5.rconj, S5.rconj]

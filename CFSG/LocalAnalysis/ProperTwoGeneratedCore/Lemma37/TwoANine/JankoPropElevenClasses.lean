@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoPropElevenCentralizer
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -13,8 +18,8 @@ variable {G : Type} [Group G] {z : G} {fr : JankoFrame G z}
 theorem eq_or_eq_inv_of_mem_P₁ {p q : G} (hp : p ∈ fr.P₁) (hp1 : p ≠ 1) (hq : q ∈ fr.P₁)
     (hq1 : q ≠ 1) : q = p ∨ q = p⁻¹ := by
   rw [fr.P₁_eq] at hp hq
-  rcases eq_one_or_eq_or_eq_inv fr.orderOf_s₁ hp with rfl | rfl | rfl <;>
-    rcases eq_one_or_eq_or_eq_inv fr.orderOf_s₁ hq with rfl | rfl | rfl
+  rcases mem_zpowers_three fr.orderOf_s₁ hp with rfl | rfl | rfl <;>
+    rcases mem_zpowers_three fr.orderOf_s₁ hq with rfl | rfl | rfl
   all_goals first
     | exact absurd rfl hp1
     | exact absurd rfl hq1
@@ -24,9 +29,6 @@ theorem eq_or_eq_inv_of_mem_P₁ {p q : G} (hp : p ∈ fr.P₁) (hp1 : p ≠ 1) 
 
 theorem F_conj_P₁ {f p : G} (hf : f ∈ fr.F) (hp : p ∈ fr.P₁) : f * p * f⁻¹ = p := by
   rw [← Subgroup.mem_centralizer_iff.mp (fr.F_le_centralizer hf) p hp, mul_inv_cancel_right]
-
-theorem conj_ne_one {g x : G} (hx : x ≠ 1) : g * x * g⁻¹ ≠ 1 :=
-  fun h => hx (mul_eq_left.mp (mul_inv_eq_one.mp h))
 
 theorem odd_card_F_inf_centralizer [Finite G] (p10 : JankoProp10 fr) (hz : orderOf z = 2)
     {x : G} (hx : x ∈ fr.Mbar) (hx1 : x ≠ 1) :
@@ -43,7 +45,7 @@ theorem exists_F_conj_Mbar [Finite G] (p7 : JankoProp7 fr) (p10 : JankoProp10 fr
     (hz : orderOf z = 2) {x y : G} (hx : x ∈ fr.Mbar) (hx1 : x ≠ 1) (hy : y ∈ fr.Mbar)
     (hy1 : y ≠ 1) : ∃ f ∈ fr.F, f * x * f⁻¹ = y := by
   refine exists_conj_of_card_le (fun f hf w hw => ?_) hx hx1 ?_ hy hy1
-  · exact conj_mem_of_mem_normalizer (normalizer_P₁_le_normalizer_Mbar p7 p10 hz
+  · exact conj_mem_of_mem_normalizer' (normalizer_P₁_le_normalizer_Mbar p7 p10 hz
       (centralizer_P₁_le_normalizer_P₁ (fr.F_le_centralizer hf))) hw
   · rw [card_Mbar p10, fr.card_F]
     have h9 := fr.card_le_of_odd _ inf_le_left (odd_card_F_inf_centralizer p10 hz hx hx1)
@@ -78,10 +80,10 @@ theorem exists_conj_M [Finite G] (p7 : JankoProp7 fr) (p10 : JankoProp10 fr)
     centralizer_P₁_le_normalizer_P₁ (fr.F_le_centralizer hf)
   rcases eq_or_eq_inv_of_mem_P₁ hp hp1 hq hq1 with rfl | rfl
   · obtain ⟨f, hf, hfab⟩ := exists_F_conj_Mbar p7 p10 hz ha ha1 hb hb1
-    exact ⟨f, hFN f hf, by rw [conj_mul_conj, F_conj_P₁ hf hp, hfab]⟩
+    exact ⟨f, hFN f hf, by rw [conj_mul_eq_mul_conj, F_conj_P₁ hf hp, hfab]⟩
   · have ha' : fr.t * a * fr.t⁻¹ ∈ fr.Mbar :=
-      conj_mem_of_mem_normalizer (t_mem_normalizer_Mbar p7 p10 hz) ha
-    obtain ⟨f, hf, hfab⟩ := exists_F_conj_Mbar p7 p10 hz ha' (conj_ne_one ha1) hb hb1
+      conj_mem_of_mem_normalizer' (t_mem_normalizer_Mbar p7 p10 hz) ha
+    obtain ⟨f, hf, hfab⟩ := exists_F_conj_Mbar p7 p10 hz ha' (ksm_sig_ne_one ha1) hb hb1
     refine ⟨f * fr.t, mul_mem (hFN f hf) (t_mem_normalizer_P₁ p7), ?_⟩
     have htp : fr.t * p * fr.t⁻¹ = p⁻¹ := conj_eq_inv_of_mem_P₁ fr.t_mul_s₁ hp
     calc f * fr.t * (p * a) * (f * fr.t)⁻¹ =
@@ -118,7 +120,7 @@ theorem exists_L₁_conj_S [Finite G] (p7 : JankoProp7 fr) (p10 : JankoProp10 fr
     (hs'1 : s' ≠ 1) : ∃ l ∈ fr.L₁, l * s * l⁻¹ = s' := by
   have hL₁S : fr.L₁ ≤ normalizer (fr.S : Set G) := by
     rw [fr.L₁_eq]; exact zpowers_le.mpr (ℓ_mem_normalizer_S p7 p10 hz)
-  refine exists_conj_of_card_le (fun l hl w hw => conj_mem_of_mem_normalizer (hL₁S hl) hw)
+  refine exists_conj_of_card_le (fun l hl w hw => conj_mem_of_mem_normalizer' (hL₁S hl) hw)
     hs hs1 ?_ hs' hs'1
   rw [L₁_inf_centralizer_eq_bot p7 p10 hz hs hs1, Subgroup.card_bot, card_S_eq p7 p10 hz,
     card_L₁]
@@ -126,7 +128,7 @@ theorem exists_L₁_conj_S [Finite G] (p7 : JankoProp7 fr) (p10 : JankoProp10 fr
 theorem t_mem_normalizer_S [Finite G] (p7 : JankoProp7 fr) (p10 : JankoProp10 fr)
     (hz : orderOf z = 2) : fr.t ∈ normalizer (fr.S : Set G) := by
   rw [S_eq p7 p10 hz]
-  exact inf_mem_normalizer (t_mem_normalizer_ZN p7) (t_mem_normalizer_Mbar p7 p10 hz)
+  exact mem_normalizer_inf_of_mem (t_mem_normalizer_ZN p7) (t_mem_normalizer_Mbar p7 p10 hz)
 
 theorem exists_conj_ZN [Finite G] (p7 : JankoProp7 fr) (p10 : JankoProp10 fr)
     (hz : orderOf z = 2) :
@@ -134,10 +136,10 @@ theorem exists_conj_ZN [Finite G] (p7 : JankoProp7 fr) (p10 : JankoProp10 fr)
       ∃ l ∈ fr.L, l * x * l⁻¹ = y := by
   intro x hx y hy hxP hxS hyP hyS
   have hle : fr.P₁ ≤ normalizer (fr.S : Set G) :=
-    le_normalizer_of_comm p10.M_comm p10.P₁_le_M (S_le_M p10)
+    le_normalizer_of_le_comm p10.M_comm p10.P₁_le_M (S_le_M p10)
   rw [ZN_eq p7 p10 hz] at hx hy
-  obtain ⟨p, hp, s, hs, rfl⟩ := exists_mul_of_mem_sup hle hx
-  obtain ⟨q, hq, s', hs', rfl⟩ := exists_mul_of_mem_sup hle hy
+  obtain ⟨p, hp, s, hs, rfl⟩ := mem_sup_prod hle hx
+  obtain ⟨q, hq, s', hs', rfl⟩ := mem_sup_prod hle hy
   have hp1 : p ≠ 1 := fun h => hxS (by rw [h, one_mul]; exact hs)
   have hs1 : s ≠ 1 := fun h => hxP (by rw [h, mul_one]; exact hp)
   have hq1 : q ≠ 1 := fun h => hyS (by rw [h, one_mul]; exact hs')
@@ -146,9 +148,9 @@ theorem exists_conj_ZN [Finite G] (p7 : JankoProp7 fr) (p10 : JankoProp10 fr)
     F_conj_P₁ (L₁_le_F hl) hp
   rcases eq_or_eq_inv_of_mem_P₁ hp hp1 hq hq1 with rfl | rfl
   · obtain ⟨l, hl, hls⟩ := exists_L₁_conj_S p7 p10 hz hs hs1 hs' hs'1
-    exact ⟨l, L₁_le_L hl, by rw [conj_mul_conj, hL₁P l hl _ hp, hls]⟩
-  · have hts := conj_mem_of_mem_normalizer (t_mem_normalizer_S p7 p10 hz) hs
-    obtain ⟨l, hl, hls⟩ := exists_L₁_conj_S p7 p10 hz hts (conj_ne_one hs1) hs' hs'1
+    exact ⟨l, L₁_le_L hl, by rw [conj_mul_eq_mul_conj, hL₁P l hl _ hp, hls]⟩
+  · have hts := conj_mem_of_mem_normalizer' (t_mem_normalizer_S p7 p10 hz) hs
+    obtain ⟨l, hl, hls⟩ := exists_L₁_conj_S p7 p10 hz hts (ksm_sig_ne_one hs1) hs' hs'1
     refine ⟨l * fr.t, mul_mem (L₁_le_L hl) t_mem_L, ?_⟩
     have htp : fr.t * p * fr.t⁻¹ = p⁻¹ := conj_eq_inv_of_mem_P₁ fr.t_mul_s₁ hp
     calc l * fr.t * (p * s) * (l * fr.t)⁻¹ =

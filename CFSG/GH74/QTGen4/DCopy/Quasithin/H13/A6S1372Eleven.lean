@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.H13.A6S1372Eleven
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A6S13710c
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -52,7 +55,7 @@ theorem isElemAbelian_W_of_eq_F4
     exact hgx
   have hWA : ∀ {x : G}, x ∈ C.W → (C.g : G) * x * (C.g : G)⁻¹ ∈ conjClosure V H :=
     fun {x} hx => (C.mem_VHg).1 (show x ∈ C.A by rw [hAW]; exact hx).1
-  rw [F7.isElemAbelian_iff]
+  rw [EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff]
   refine ⟨fun x hx y hy => ?_, fun x hx => ?_⟩
   · have h1 := S.comm_VH_mem_V1_F4 hNS h13315 h1356two hH hab hx.1 hy.1
     have h2 := S.comm_VH_mem_V1_F4 hNS h13315 h1356two hH hab (hWA hx) (hWA hy)
@@ -77,7 +80,7 @@ theorem not_comm_VH_F4 (hna : ¬ IsElemAbelian 2 (conjClosure V H))
   by_contra hc
   push Not at hc
   apply hna
-  rw [F7.isElemAbelian_iff]
+  rw [EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff]
   refine ⟨hc, fun x hx => ?_⟩
   rcases C.VH_split_F4 hNS h13315 h1356two hH hab hx with h | h
   · have h1 : ((C.v : G) * x) ^ 2 = 1 := F7.isElemAbelian_pow_eq_one hW h
@@ -96,10 +99,10 @@ omit hab in
 theorem T_le_normalizer_W_F4 :
     T ≤ Subgroup.normalizer (C.W : Set G) := by
   have hF := S.hypF91_F4 hNS h13315 h1356two hH
-  refine A5.le_normalizer_of_forall_conj_mem fun t ht x hx => ⟨?_, ?_⟩
+  refine CFSG.le_normalizer_of_conj fun t ht x hx => ⟨?_, ?_⟩
   · exact (Subgroup.mem_normalizer_iff.mp (le_normalizer_conjClosure V H (hF.T_le_H ht)) x).mp
       hx.1
-  · exact A5.conj_mem_centralizer_of_mem_normalizer (S.frame.T_le ht) hx.2
+  · exact EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (S.frame.T_le ht) hx.2
 
 section Hat
 
@@ -164,7 +167,7 @@ theorem A_eq_W_of_le_F4 (hna : ¬ IsElemAbelian 2 (conjClosure V H))
       exact ⟨ha, hAQ ha⟩
     exact ⟨C.ZI_le_VH h1, ha.2⟩
   have hcard : Nat.card C.A = Nat.card C.W := by
-    rw [C.A_eq_conj_F4 hNS h13315 h1356two hH hab hhat, A5.card_conjSub']
+    rw [C.A_eq_conj_F4 hNS h13315 h1356two hH hab hhat, GH74.QTGen4.DSGen4.dsa6_card_conjSub]
   exact Subgroup.eq_of_le_of_card_ge hAW hcard.ge
 
 theorem not_UHg_le_QH_F4 (hna : ¬ IsElemAbelian 2 (conjClosure V H))
@@ -191,7 +194,7 @@ theorem not_UHg_le_QH_F4 (hna : ¬ IsElemAbelian 2 (conjClosure V H))
     exact A6Eleven.eq_of_relIndex_two C.W_le h1K h2K hW2 h12 h22 hW hE1 hE2 hK hne hne1
 
   apply hna
-  refine F7.isElemAbelian_mono hW (conjClosure_le fun h hh x hx => ?_)
+  refine RankThree.PartTwo.Sec5.isElemAbelian_of_le hW (conjClosure_le fun h hh x hx => ?_)
   have hxW : x ∈ C.W := by
     rw [← hAW]
     exact C.ZI_le_A_F4 hNS h13315 h1356two hH hab (C.V_le_ZI hx)

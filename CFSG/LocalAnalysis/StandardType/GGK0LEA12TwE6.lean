@@ -23,18 +23,6 @@ open CFSG.LieType.AlgebraicGroups
 open CFSG.LocalAnalysis.ComponentInitial
 open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 
-private lemma lea12e_twE6_kacRow_type_of_tag {lab : LargeEvenLabel} {p : ℕ}
-    (row : KacRow lab p) (htag : lab.tag = .twE6) : row.T = .E6 ∧ row.tw = true := by
-  have h := row.type_eq
-  unfold ggKacTypeOfLabel at h
-  rw [htag] at h
-  simp only [Option.some.injEq, Prod.mk.injEq] at h
-  exact ⟨h.1.symm, h.2.symm⟩
-
-private lemma lea12e_twE6_marks_length (T : GGKacType) :
-    (k0DiagOf T).marks.length = (absTag T).rank + 1 := by
-  cases T <;> rfl
-
 private lemma lea12e_twE6_a_eq {Omega : Type} [Field Omega] [IsAlgClosed Omega] [CharP Omega 2]
     {lab : LargeEvenLabel} {p : ℕ} (row : KacRow lab p) (tau_eq : absTag row.T = Tag.E6)
     (a : Fin Tag.E6.rank → Omegaˣ) (zeta : Omegaˣ)
@@ -47,7 +35,7 @@ private lemma lea12e_twE6_a_eq {Omega : Type} [Field Omega] [IsAlgClosed Omega] 
     a i = zeta ^ (row.s.getD (i.val + 1) 0) := by
   have hmark : row.diagram.marks.length = Tag.E6.rank + 1 := by
     show (k0DiagOf row.T).marks.length = 6 + 1
-    rw [lea12e_twE6_marks_length row.T, tau_eq]
+    rw [k0Kac_marks_length row.T, tau_eq]
     rfl
   have hlt : i.val + 1 < row.diagram.marks.length := by
     rw [hmark]
@@ -114,8 +102,8 @@ theorem k0_exists_modelAction_eq_twE6
     a_torus, a_model, a_ne, action_eq, zeta, zeta_order, nodeMap, nodeMap_surj, nodeMap_ker,
     node_isRoot, node_eval, kernel_span_eq, epsilon, epsilon_eq, frobLinear, frob_roots,
     frob_nodes, node_std⟩
-  have hT : row.T = .E6 := (lea12e_twE6_kacRow_type_of_tag row htag).1
-  have htw : row.tw = true := (lea12e_twE6_kacRow_type_of_tag row htag).2
+  have hT : row.T = .E6 := (S2MathAs1E6Companion1625.ltrb1r1_kacRow_type_of_tag_tw row htag).1
+  have htw : row.tw = true := (S2MathAs1E6Companion1625.ltrb1r1_kacRow_type_of_tag_tw row htag).2
   have htau : tau = Tag.E6 := by
     rw [← tau_eq, hT]
     rfl

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec7L74Props
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec7Helpers
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -17,12 +19,9 @@ variable {G : Type} [Group G]
 theorem inv_conj_inv_cancel (g x : G) : (g⁻¹)⁻¹ * (g⁻¹ * x * g) * g⁻¹ = x := by
   group
 
-theorem orderOf_conj_inv (g x : G) : orderOf (g⁻¹ * x * g) = orderOf x := by
-  rw [show g⁻¹ * x * g = (MulAut.conj g⁻¹) x by simp, MulEquiv.orderOf_eq]
-
 theorem Sec74Ass.orderOf_s [Finite G] {t : G} {L S : Subgroup G} {z g : G}
     (h : Sec74Ass G t L S z g) : orderOf (g⁻¹ * t * g) = 2 := by
-  rw [orderOf_conj_inv]
+  rw [orderOf_kconj]
   exact h.ctx.involution
 
 theorem Sec74Ass.s_mem_normalizer [Finite G] (h36 : Asc82Lemma36) {t : G} {L S : Subgroup G}

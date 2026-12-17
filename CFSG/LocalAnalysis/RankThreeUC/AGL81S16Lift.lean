@@ -17,11 +17,6 @@ private theorem liftAux_eq_one_of_two_pow {Y : Type*} [Group Y] {x : Y} {p m n :
   rw [Nat.Coprime.gcd_eq_one hcop] at ho
   exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp ho)
 
-private theorem liftAux_isElemAbelian_map {G H : Type*} [Group G] [Group H] {p : ℕ}
-    {A : Subgroup G} (hA : IsElemAbelian p A) (j : G →* H) :
-    IsElemAbelian p (A.map j) := by
-  exact CFSG.Open.IsElemAbelian.map hA j
-
 theorem exists_elemAbelian_lift_of_ker {X Q : Type*} [Group X] [Finite X] [Group Q] [Finite Q]
     (f : X →* Q) (hker : IsPGroup 2 ↥f.ker) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     {E : Subgroup Q} (hE : IsElemAbelian p E) (hEf : E ≤ f.range) :
@@ -68,7 +63,7 @@ theorem exists_elemAbelian_lift_of_ker {X Q : Type*} [Group X] [Finite X] [Group
       exact Subtype.ext (mul_inv_eq_one.mp hs)
     · have hfx : f' x ^ p = 1 := Subtype.ext (by simpa using hE.2 _ (f' x).2)
       exact hinj (x ^ p) ((S₀ : Subgroup ↥P).pow_mem hx p) (by rw [map_pow, hfx])
-  refine ⟨(S₀ : Subgroup ↥P).map P.subtype, liftAux_isElemAbelian_map hS₀ P.subtype, ?_, ?_⟩
+  refine ⟨(S₀ : Subgroup ↥P).map P.subtype, RankThree.PartTwo.Sec17.C174.a1_isElemAbelian_map hS₀ P.subtype, ?_, ?_⟩
   · rw [Subgroup.card_map_of_injective P.subtype_injective]
     set g : ↥(S₀ : Subgroup ↥P) →* ↥E := f'.comp (S₀ : Subgroup ↥P).subtype with hg
     have hginj : Function.Injective g := by

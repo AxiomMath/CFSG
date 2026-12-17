@@ -12,24 +12,13 @@ variable {G : Type} [Group G] [Finite G]
 
 section Products
 
-omit [Finite G] in
-theorem exists_mul_of_mem_sup {E X Y : Subgroup G} (hE : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x)
-    (hXE : X ≤ E) (hYE : Y ≤ E) {z : G} (hz : z ∈ X ⊔ Y) : ∃ x ∈ X, ∃ y ∈ Y, z = x * y := by
-  have hN : X ≤ normalizer (Y : Set G) := fun x hx =>
-    Subgroup.centralizer_le_normalizer _ (mem_centralizer_iff.mpr fun y hy =>
-      hE y (hYE hy) x (hXE hx))
-  have hz' : z ∈ ((X ⊔ Y : Subgroup G) : Set G) := hz
-  rw [coe_mul_of_left_le_normalizer_right X Y hN, Set.mem_mul] at hz'
-  obtain ⟨x, hx, y, hy, rfl⟩ := hz'
-  exact ⟨x, hx, y, hy, rfl⟩
-
 theorem card_sup_of_inf_eq_bot {E X Y : Subgroup G} (hE : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x)
     (hXE : X ≤ E) (hYE : Y ≤ E) (hXY : X ⊓ Y = ⊥) :
     Nat.card ↥(X ⊔ Y) = Nat.card X * Nat.card Y := by
   have hN : Y ≤ normalizer (X : Set G) := fun y hy =>
     Subgroup.centralizer_le_normalizer _ (mem_centralizer_iff.mpr fun x hx =>
       hE x (hXE hx) y (hYE hy))
-  have h := card_sup_mul_card_inf hN
+  have h := card_sup_mul_card_inf_ch62 hN
   rwa [hXY, Subgroup.card_bot, mul_one] at h
 
 theorem sup_eq_of_inf_eq_bot {E X Y : Subgroup G} (hE : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x)
@@ -62,7 +51,7 @@ theorem mem_centralizer_of_normalizes (hE : ∀ x ∈ E, ∀ y ∈ E, x * y = y 
   have hPQ₁16 : Nat.card ↥(P ⊔ Q₁) = 16 := by
     have h : P ⊓ Q₁ = ⊥ := by
       rw [eq_bot_iff, ← h₂]
-      exact fun x hx => ⟨hx.2, mem_sup_right hx.1⟩
+      exact fun x hx => ⟨hx.2, Subgroup.mem_sup_right hx.1⟩
     rw [card_sup_of_inf_eq_bot hE hPE hQ₁E h, hP4, hQ₁4]
   have hE₁ : (R ⊔ P) ⊔ Q₁ = E := by
     refine sup_eq_of_inf_eq_bot hE hRPE hQ₁E (by rw [inf_comm, h₂]) ?_
@@ -70,8 +59,8 @@ theorem mem_centralizer_of_normalizes (hE : ∀ x ∈ E, ∀ y ∈ E, x * y = y 
   have hdec : ∀ e ∈ E, ∃ r ∈ R, ∃ p ∈ P, ∃ t ∈ Q₁, e = r * p * t := by
     intro e he
     rw [← hE₁] at he
-    obtain ⟨x, hx, t, ht, rfl⟩ := exists_mul_of_mem_sup hE hRPE hQ₁E he
-    obtain ⟨r, hr, p, hp, rfl⟩ := exists_mul_of_mem_sup hE hRE hPE hx
+    obtain ⟨x, hx, t, ht, rfl⟩ := OddStandard.SmallF3.HarrisU33.S4B.k18g_exists_mul_of_abelian_sup hE hRPE hQ₁E he
+    obtain ⟨r, hr, p, hp, rfl⟩ := OddStandard.SmallF3.HarrisU33.S4B.k18g_exists_mul_of_abelian_sup hE hRE hPE hx
     exact ⟨r, hr, p, hp, t, ht, rfl⟩
   have huniq : ∀ r ∈ R, ∀ p ∈ P, ∀ t ∈ Q₁, ∀ r' ∈ R, ∀ p' ∈ P, ∀ t' ∈ Q₁,
       r * p * t = r' * p' * t' → r = r' ∧ p = p' ∧ t = t' := by
@@ -83,8 +72,8 @@ theorem mem_centralizer_of_normalizes (hE : ∀ x ∈ E, ∀ y ∈ E, x * y = y 
           _ = (r * p)⁻¹ * (r' * p' * t') * t'⁻¹ := by rw [h]
           _ = (r * p)⁻¹ * (r' * p') := by group
       rw [e]
-      exact mul_mem (inv_mem (mul_mem (mem_sup_left hr) (mem_sup_right hp)))
-        (mul_mem (mem_sup_left hr') (mem_sup_right hp'))
+      exact mul_mem (inv_mem (mul_mem (Subgroup.mem_sup_left hr) (Subgroup.mem_sup_right hp)))
+        (mul_mem (Subgroup.mem_sup_left hr') (Subgroup.mem_sup_right hp'))
     rw [h₂, mem_bot, mul_inv_eq_one] at ht''
     subst ht''
     have h' : r * p = r' * p' := mul_right_cancel h
@@ -120,8 +109,8 @@ theorem mem_centralizer_of_normalizes (hE : ∀ x ∈ E, ∀ y ∈ E, x * y = y 
           _ = p⁻¹ * (p' * t⁻¹) * t' := by rw [h3]
           _ = (p⁻¹ * p') * (t⁻¹ * t') := by group
       rw [e]
-      exact mul_mem (mem_sup_left (mul_mem (inv_mem hp) hp'))
-        (mem_sup_right (mul_mem (inv_mem ht) ht'))
+      exact mul_mem (Subgroup.mem_sup_left (mul_mem (inv_mem hp) hp'))
+        (Subgroup.mem_sup_right (mul_mem (inv_mem ht) ht'))
     rw [hQ, mem_bot, inv_mul_eq_one] at hmem
     have := huniq r hr p hp t ht r hr p' hp' t' ht' hmem
     exact ⟨this.2.1, this.2.2⟩
@@ -131,8 +120,8 @@ theorem mem_centralizer_of_normalizes (hE : ∀ x ∈ E, ∀ y ∈ E, x * y = y 
     have hsup : Q ⊔ (P ⊔ Q₁) = E :=
       sup_eq_of_inf_eq_bot hE hQE hPQ₁E hQ (by rw [hE64, hQ4, hPQ₁16])
     have hr₀E : r₀ ∈ Q ⊔ (P ⊔ Q₁) := hsup ▸ hRE hr₀
-    obtain ⟨q, hq, w, hw, hqw⟩ := exists_mul_of_mem_sup hE hQE hPQ₁E hr₀E
-    obtain ⟨p, hp, t, ht, rfl⟩ := exists_mul_of_mem_sup hE hPE hQ₁E hw
+    obtain ⟨q, hq, w, hw, hqw⟩ := OddStandard.SmallF3.HarrisU33.S4B.k18g_exists_mul_of_abelian_sup hE hQE hPQ₁E hr₀E
+    obtain ⟨p, hp, t, ht, rfl⟩ := OddStandard.SmallF3.HarrisU33.S4B.k18g_exists_mul_of_abelian_sup hE hPE hQ₁E hw
     refine ⟨p⁻¹, inv_mem hp, t⁻¹, inv_mem ht, ?_⟩
     have e : r₀ * p⁻¹ * t⁻¹ = q := by
       rw [hqw]
@@ -158,7 +147,7 @@ theorem mem_centralizer_of_normalizes (hE : ∀ x ∈ E, ∀ y ∈ E, x * y = y 
     intro Q hQ p hp t ht hq ht1
     subst ht1
     have hmem : r₀ * p * 1 ∈ Q ⊓ (R ⊔ P) :=
-      ⟨hq, by rw [mul_one]; exact mul_mem (mem_sup_left hr₀) (mem_sup_right hp)⟩
+      ⟨hq, by rw [mul_one]; exact mul_mem (Subgroup.mem_sup_left hr₀) (Subgroup.mem_sup_right hp)⟩
     rw [hQ, mem_bot] at hmem
     exact hr₀1 (huniq r₀ hr₀ p hp 1 (one_mem _) 1 (one_mem _) 1 (one_mem _) 1 (one_mem _)
       (by rw [hmem]; group)).1
@@ -175,7 +164,7 @@ theorem mem_centralizer_of_normalizes (hE : ∀ x ∈ E, ∀ y ∈ E, x * y = y 
           _ = (p₂ * p₃⁻¹) * r₀ * p₃ * t₂ := by rw [h1]
           _ = (p₂ * p₃⁻¹) * (r₀ * p₃ * t₂) := by group
       rw [e]
-      exact mul_mem (mem_sup_left (mul_mem hp₂ (inv_mem hp₃))) (mem_sup_right hq₃)
+      exact mul_mem (Subgroup.mem_sup_left (mul_mem hp₂ (inv_mem hp₃))) (Subgroup.mem_sup_right hq₃)
     rw [h₇, mem_bot] at hmem
     exact hr₀1 (huniq r₀ hr₀ p₂ hp₂ t₂ ht₂ 1 (one_mem _) 1 (one_mem _) 1 (one_mem _)
       (by rw [hmem]; group)).1
@@ -200,15 +189,15 @@ theorem mem_centralizer_of_normalizes (hE : ∀ x ∈ E, ∀ y ∈ E, x * y = y 
       have e : (r * p * t)⁻¹ * ((k * r * k⁻¹) * (k * p * k⁻¹) * t) =
           (r * p)⁻¹ * ((k * r * k⁻¹) * (k * p * k⁻¹)) := by
         have h1 := hE t (hQ₁E ht) ((r * p)⁻¹ * ((k * r * k⁻¹) * (k * p * k⁻¹)))
-          (mul_mem (inv_mem (hRPE (mul_mem (mem_sup_left hr) (mem_sup_right hp))))
-            (hRPE (mul_mem (mem_sup_left (hkRm r hr)) (mem_sup_right (hkPm p hp)))))
+          (mul_mem (inv_mem (hRPE (mul_mem (Subgroup.mem_sup_left hr) (Subgroup.mem_sup_right hp))))
+            (hRPE (mul_mem (Subgroup.mem_sup_left (hkRm r hr)) (Subgroup.mem_sup_right (hkPm p hp)))))
         calc (r * p * t)⁻¹ * ((k * r * k⁻¹) * (k * p * k⁻¹) * t)
             = t⁻¹ * ((r * p)⁻¹ * ((k * r * k⁻¹) * (k * p * k⁻¹)) * t) := by group
           _ = t⁻¹ * (t * ((r * p)⁻¹ * ((k * r * k⁻¹) * (k * p * k⁻¹)))) := by rw [h1]
           _ = (r * p)⁻¹ * ((k * r * k⁻¹) * (k * p * k⁻¹)) := by group
       rw [e]
-      exact mul_mem (inv_mem (mul_mem (mem_sup_left hr) (mem_sup_right hp)))
-        (mul_mem (mem_sup_left (hkRm r hr)) (mem_sup_right (hkPm p hp)))
+      exact mul_mem (inv_mem (mul_mem (Subgroup.mem_sup_left hr) (Subgroup.mem_sup_right hp)))
+        (mul_mem (Subgroup.mem_sup_left (hkRm r hr)) (Subgroup.mem_sup_right (hkPm p hp)))
     rw [h₄, mem_bot, inv_mul_eq_one] at hmem
     rw [hconj, hkQ₁' t ht]
     exact hmem.symm
@@ -217,8 +206,8 @@ theorem mem_centralizer_of_normalizes (hE : ∀ x ∈ E, ∀ y ∈ E, x * y = y 
     have hsup : Q₂ ⊔ (P ⊔ Q₁) = E :=
       sup_eq_of_inf_eq_bot hE hQ₂E hPQ₁E h₃ (by rw [hE64, hQ₂4, hPQ₁16])
     have hrE : r ∈ Q₂ ⊔ (P ⊔ Q₁) := hsup ▸ hRE hr
-    obtain ⟨q, hq, w, hw, hqw⟩ := exists_mul_of_mem_sup hE hQ₂E hPQ₁E hrE
-    obtain ⟨p, hp, t, ht, rfl⟩ := exists_mul_of_mem_sup hE hPE hQ₁E hw
+    obtain ⟨q, hq, w, hw, hqw⟩ := OddStandard.SmallF3.HarrisU33.S4B.k18g_exists_mul_of_abelian_sup hE hQ₂E hPQ₁E hrE
+    obtain ⟨p, hp, t, ht, rfl⟩ := OddStandard.SmallF3.HarrisU33.S4B.k18g_exists_mul_of_abelian_sup hE hPE hQ₁E hw
     have hq' : q = r * p⁻¹ * t⁻¹ := by
       rw [hqw]
       have h1 := hE p (hPE hp) t (hQ₁E ht)
@@ -230,7 +219,7 @@ theorem mem_centralizer_of_normalizes (hE : ∀ x ∈ E, ∀ y ∈ E, x * y = y 
       (inv_mem hp) _ (inv_mem ht) hkq).1
   have hRQ₁ : R ⊓ Q₁ = ⊥ := by
     rw [eq_bot_iff, ← h₂]
-    exact fun x hx => ⟨hx.2, mem_sup_left hx.1⟩
+    exact fun x hx => ⟨hx.2, Subgroup.mem_sup_left hx.1⟩
   have hRQ₁E : R ⊔ Q₁ ≤ E := sup_le hRE hQ₁E
   have hE₂ : (R ⊔ Q₁) ⊔ Q₂ = E := by
     refine sup_eq_of_inf_eq_bot hE hRQ₁E hQ₂E (by rw [inf_comm, h₈]) ?_

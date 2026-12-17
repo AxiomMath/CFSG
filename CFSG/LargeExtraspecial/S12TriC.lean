@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LargeExtraspecial.S12TriB
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.Data.Finset.Card
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -10,54 +14,25 @@ open Subgroup Equiv CFSG.Blueprint.Fischer CFSG.Fischer CFSG.Fischer.Classificat
 
 variable {m : ℕ}
 
-theorem exists_notMem_of_card_lt (s : Finset (Fin m)) (h : s.card < m) : ∃ k, k ∉ s := by
-  by_contra hk
-  push Not at hk
-  have hsub : (Finset.univ : Finset (Fin m)) ⊆ s := fun x _ => hk x
-  have := Finset.card_le_card hsub
-  simp only [Finset.card_univ, Fintype.card_fin] at this
-  omega
-
-theorem exists_ne_six (hm : 7 ≤ m) (a b c e g h : Fin m) :
-    ∃ k, k ≠ a ∧ k ≠ b ∧ k ≠ c ∧ k ≠ e ∧ k ≠ g ∧ k ≠ h := by
-  have hcard : ({a, b, c, e, g, h} : Finset (Fin m)).card < m := by
-    refine lt_of_le_of_lt (Finset.card_le_six) (by omega)
-  obtain ⟨k, hk⟩ := exists_notMem_of_card_lt _ hcard
-  simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hk
-  exact ⟨k, hk.1, hk.2.1, hk.2.2.1, hk.2.2.2.1, hk.2.2.2.2.1, hk.2.2.2.2.2⟩
-
-theorem swap_mul_swap_ne {p q s : Fin m} (hpq : p ≠ q) (hps : p ≠ s) (hqs : q ≠ s) :
-    swap p q * swap p s ≠ swap p s * swap p q := by
-  intro h
-  have := congrArg (fun σ : Perm (Fin m) => σ p) h
-  simp only [Perm.mul_apply, swap_apply_left] at this
-  rw [swap_apply_of_ne_of_ne hps.symm hqs.symm, swap_apply_of_ne_of_ne hpq.symm hqs] at this
-  exact hqs this.symm
-
 theorem swap_disjoint_of_commute {p q r s : Fin m} (hpq : p ≠ q) (hrs : r ≠ s)
     (hc : swap p q * swap r s = swap r s * swap p q) (hne : swap p q ≠ swap r s) :
     p ≠ r ∧ p ≠ s ∧ q ≠ r ∧ q ≠ s := by
   refine ⟨fun h => ?_, fun h => ?_, fun h => ?_, fun h => ?_⟩
   · subst h
     have hqs : q ≠ s := fun h' => hne (by rw [h'])
-    exact swap_mul_swap_ne hpq hrs hqs hc
+    exact swap_not_comm hpq hrs hqs hc
   · subst h
     have hqr : q ≠ r := fun h' => hne (by rw [h', swap_comm])
     rw [swap_comm r p] at hc
-    exact swap_mul_swap_ne hpq hrs.symm hqr hc
+    exact swap_not_comm hpq hrs.symm hqr hc
   · subst h
     have hps : p ≠ s := fun h' => hne (by rw [h', swap_comm])
     rw [swap_comm p q] at hc
-    exact swap_mul_swap_ne hpq.symm hrs hps hc
+    exact swap_not_comm hpq.symm hrs hps hc
   · subst h
     have hpr : p ≠ r := fun h' => hne (by rw [h'])
     rw [swap_comm p q, swap_comm r q] at hc
-    exact swap_mul_swap_ne hpq.symm hrs.symm hpr hc
-
-theorem swap_mul_swap_comm {p q r s : Fin m} (hpq : p ≠ q) (hrs : r ≠ s) (hpr : p ≠ r)
-    (hps : p ≠ s) (hqr : q ≠ r) (hqs : q ≠ s) :
-    swap p q * swap r s = swap r s * swap p q :=
-  (Perm.Disjoint.commute (Perm.disjoint_swap_swap (by simp [hpq, hrs, hpr, hps, hqr, hqs]))).eq
+    exact swap_not_comm hpq.symm hrs.symm hpr hc
 
 theorem apply_eq_of_commute_swap {y : Perm (Fin m)} {c e k : Fin m} (hce : c ≠ e) (hck : c ≠ k)
     (hek : e ≠ k) (h1 : y * swap c e = swap c e * y) (h2 : y * swap c k = swap c k * y) :
@@ -81,7 +56,7 @@ theorem triGood_perm (hm : 7 ≤ m) {D : Set (Perm (Fin m))} (hH : Hyp (Perm (Fi
       swap c e ∈ LocalClass D (swap a b) := by
     intro c e hce hca hcb hea heb
     refine ⟨(hD _).2 (Perm.swap_isSwap_iff.2 hce), fun h => ?_,
-      swap_mul_swap_comm hce hab hca hcb hea heb⟩
+      swap_mul_swap_comm_of_pairwise_ne hce hab hca hcb hea heb⟩
     have := congrArg (fun σ : Perm (Fin m) => σ c) h
     simp only [swap_apply_left] at this
     rw [swap_apply_of_ne_of_ne hca hcb] at this
@@ -148,7 +123,7 @@ theorem triGood_perm (hm : 7 ≤ m) {D : Set (Perm (Fin m))} (hH : Hyp (Perm (Fi
       simp only [swap_apply_left] at this
       rw [swap_apply_of_ne_of_ne (Ne.symm hg.2.2.1) (Ne.symm hh.2.2.1)] at this
       exact he.2.2 this
-    · exact swap_mul_swap_comm (Ne.symm he.2.2) (Ne.symm hh.2.2.2.2) (Ne.symm hg.2.2.1)
+    · exact swap_mul_swap_comm_of_pairwise_ne (Ne.symm he.2.2) (Ne.symm hh.2.2.2.2) (Ne.symm hg.2.2.1)
         (Ne.symm hh.2.2.1) (Ne.symm hg.2.2.2) (Ne.symm hh.2.2.2.1)
   ·
     intro x hx y hy hxy hc
@@ -157,8 +132,8 @@ theorem triGood_perm (hm : 7 ≤ m) {D : Set (Perm (Fin m))} (hH : Hyp (Perm (Fi
     obtain ⟨h1, h2, h3, h4⟩ := swap_disjoint_of_commute hce hgh hc hxy
     obtain ⟨k, hka, hkb, hkc, hke, hkg, hkh⟩ := exists_ne_six hm a b c e g h
     refine ⟨swap c k, hstar (Ne.symm hkc) hca hcb hka hkb,
-      swap_mul_swap_comm (Ne.symm hkc) hgh h1 h2 hkg hkh, ?_⟩
-    exact fun h' => swap_mul_swap_ne hce (Ne.symm hkc) (Ne.symm hke) h'.symm
+      swap_mul_swap_comm_of_pairwise_ne (Ne.symm hkc) hgh h1 h2 hkg hkh, ?_⟩
+    exact fun h' => swap_not_comm hce (Ne.symm hkc) (Ne.symm hke) h'.symm
 
 theorem triResult_sym {G : Type} [Group G] {D : Set G} (hH : Hyp G D)
     (hna : ∃ a b : commutator G, a * b ≠ b * a) {t : G} (ht : t ∈ D) (htG : t ∉ commutator G)
@@ -189,6 +164,6 @@ theorem triResult_sym {G : Type} [Group G] {D : Set G} (hH : Hyp G D)
   · left
     refine TriGood.of_mulEquiv φ (triGood_perm hm7 (hyp_map hH φ) (nonabelian_map φ hna) hD
       ⟨t, ht, rfl⟩ ?_)
-    rwa [apply_mem_commutator_iff]
+    rwa [mem_commutator_congr]
 
 end CFSG.LargeExtraspecial.S12Tri

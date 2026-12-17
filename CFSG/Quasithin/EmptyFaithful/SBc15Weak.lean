@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.SBc14Pair
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesConfining
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -45,13 +46,13 @@ theorem normalizer_le_of_parabolicWeak (S : Setting146 G T M) {PQ : Subgroup G}
   have hXK : X ≤ K := le_conjClosure _ _
   have hUX : T ⊓ K ≤ Subgroup.normalizer (X : Set G) := inf_le_left.trans (hTH.trans hXn)
   have hTU : T ≤ Subgroup.normalizer ((T ⊓ K : Subgroup G) : Set G) := fun y hy =>
-    SBc14.mem_normalizer_inf (Subgroup.le_normalizer hy) (hKn (hHG (hTH hy)))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hy) (hKn (hHG (hTH hy)))
   have hTJ : T ≤ Subgroup.normalizer ((X ⊔ T ⊓ K : Subgroup G) : Set G) := by
     intro y hy
-    apply CosetGeom.mem_normalizer_of_conjSub_eq
+    apply SBc13.mem_normalizer_of_conjSub_eq_self
     rw [show conjSub y (X ⊔ T ⊓ K) = conjSub y X ⊔ conjSub y (T ⊓ K) from
-      Subgroup.map_sup _ _ _, conjSub_eq_of_mem_normalizer (hXn (hTH hy)),
-      conjSub_eq_of_mem_normalizer (hTU hy)]
+      Subgroup.map_sup _ _ _, SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hXn (hTH hy)),
+      SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hTU hy)]
   have hJH : X ⊔ T ⊓ K ≤ H := sup_le hXH (inf_le_left.trans hTH)
   have hJK : X ⊔ T ⊓ K ≤ K := sup_le hXK inf_le_right
   have hWn : H ≤ Subgroup.normalizer (pCoreOf 2 (X ⊔ T ⊓ K) : Set G) := by

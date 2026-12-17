@@ -15,9 +15,6 @@ open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic CFSG.Assembly.Low
 open CFSG.ClassicalInvolution.WeakCT (LinearBlockStandardPair diagConj2)
 open scoped commutatorElement MatrixGroups
 
-theorem admissible_psl4_three : StatedLieAdmissible .PSL 4 3 1 :=
-  ⟨Nat.prime_three, le_rfl, by norm_num, by decide, by decide⟩
-
 section Layer
 
 
@@ -25,7 +22,7 @@ variable {G : Type} [Group G]
 
 theorem finite_U3 :
     Finite (modelUniv .PSL 4 3 1 Fact.out).K :=
-  ModelFacts.finite_modelUniv (by norm_num) Fact.out (by trivial) admissible_psl4_three
+  ModelFacts.finite_modelUniv (by norm_num) Fact.out (by trivial) CFSG.ClassicalInvolution.Q3.Q3TC.statedLieAdmissible_sl4_three
 
 theorem injOn_fund_psl3 {Φ : Set (Subgroup G)} (P : T7Z.PSLLayer 3 1 Φ) {L : Subgroup G}
     {R : Subgroup (modelUniv .PSL 4 3 1 Fact.out).K}
@@ -33,7 +30,7 @@ theorem injOn_fund_psl3 {Φ : Set (Subgroup G)} (P : T7Z.PSLLayer 3 1 Φ) {L : S
     (hLR : L = R.map P.ψ) (eL : Nonempty (↥L ≃* SL(2, GaloisField 3 1))) :
     ∀ x ∈ R, P.ψ x = 1 → x = 1 := by
   obtain ⟨e₁⟩ := ModelFacts.nonempty_equiv_sl2_of_mem_fundamentalSubgroups (by norm_num) (t := .PSL)
-    (n := 4) (by trivial) admissible_psl4_three (by decide) (by decide) hR
+    (n := 4) (by trivial) CFSG.ClassicalInvolution.Q3.Q3TC.statedLieAdmissible_sl4_three (by decide) (by decide) hR
   obtain ⟨e₂⟩ := eL
   have := finite_U3
   intro x hx hψ

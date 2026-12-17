@@ -72,7 +72,7 @@ theorem position_lt_kPos_iff
         (Finset.univ.filter fun b : Label τ => 0 < b.weight).erase a := by
       intro b hb
       simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hb
-      refine Finset.mem_erase.2 ⟨fun e => Label.Precedes.irrefl a (e ▸ hb), ?_⟩
+      refine Finset.mem_erase.2 ⟨fun e => Label.not_precedes_self a (e ▸ hb), ?_⟩
       simp only [Finset.mem_filter, Finset.mem_univ, true_and]
       have := weight_le_of_precedes hb
       omega
@@ -106,7 +106,7 @@ theorem leadMinor_kPos_eq_zero
   rw [Matrix.toBlock_apply, natMat_apply, Equiv.symm_apply_apply]
   have hv : Finsupp.single b (1 : K) = rootVec τ K (Pi.single i 1) := by
     rw [rootVec, dite_eq_left (isRoot_single τ i)]
-  rw [hv, hc, rootVec, dite_eq_left (IsRoot.smul (isRoot_single τ i) w), Finsupp.smul_apply,
+  rw [hv, hc, rootVec, dite_eq_left (IsRoot.smul (isRoot_single τ i) w), smul_apply,
     Finsupp.single_eq_of_ne, smul_zero]
   intro e
   have hpos : ((posEquiv τ).symm (r : Fin (nLab τ))).position < kPos τ := by

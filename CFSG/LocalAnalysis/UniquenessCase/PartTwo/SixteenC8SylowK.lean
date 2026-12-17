@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC8Defs
 import CFSG.CharacterTheory.Semidihedral.PrimeOrderCyclicConfinementLift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.NumberTheory.Padics.PadicVal.Defs
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -19,23 +22,6 @@ theorem c8_sp6InL_normalizer (D : Data G) {L T₀ K C : Subgroup G} {v₀ : G}
   exact ⟨hK.1.trans hKN, hK.2.1.trans hKN, fun h => hK.2.2.1 (hKN.trans h),
     D.standing.charTwo _ ⟨C, hC1, hC2, rfl⟩⟩
 
-private theorem mem_normalizer_of_subgroupOf_of_le {X : Type*} [Group X] {A C : Subgroup X}
-    (hAC : A ≤ C) {y : C}
-    (hy : y ∈ Subgroup.normalizer ((A.subgroupOf C : Subgroup C) : Set C)) :
-    (y : X) ∈ Subgroup.normalizer (A : Set X) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    exact (Subgroup.mem_normalizer_iff.mp hy ⟨x, hAC hx⟩).mp
-      (show (⟨x, hAC hx⟩ : C) ∈ A.subgroupOf C from hx)
-  · intro hx
-    have hxC : x ∈ C := by
-      have e : x = (y : X)⁻¹ * ((y : X) * x * (y : X)⁻¹) * y := by group
-      rw [e]
-      exact C.mul_mem (C.mul_mem (C.inv_mem y.2) (hAC hx)) y.2
-    exact (Subgroup.mem_normalizer_iff.mp hy ⟨x, hxC⟩).mpr hx
-
 private theorem lt_inf_normalizer_of_isPGroup {X : Type*} [Group X] [Finite X]
     {p : ℕ} [Fact p.Prime] {R Q : Subgroup X} (hQ : IsPGroup p Q) (hRQ : R ≤ Q)
     (hne : R ≠ Q) : R < Q ⊓ Subgroup.normalizer (R : Set X) := by
@@ -46,10 +32,10 @@ private theorem lt_inf_normalizer_of_isPGroup {X : Type*} [Group X] [Finite X]
     have : (⟨x, hx⟩ : Q) ∈ R.subgroupOf Q := h ▸ Subgroup.mem_top _
     exact this
   obtain ⟨x, hxN, hxR⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent (R.subgroupOf Q) hlt)
+    exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent (R.subgroupOf Q) hlt)
   refine lt_of_le_of_ne (le_inf hRQ Subgroup.le_normalizer) fun h => hxR ?_
   have hx' : (x : X) ∈ Q ⊓ Subgroup.normalizer (R : Set X) :=
-    ⟨x.2, mem_normalizer_of_subgroupOf_of_le hRQ hxN⟩
+    ⟨x.2, AGLEmbedding.ParabHub.mem_normalizer_of_subgroupOf hRQ hxN⟩
   rw [← h] at hx'
   exact hx'
 
@@ -58,11 +44,6 @@ private theorem card_eq_prime_pow_padicValNat {X : Type*} [Group X] [Finite X]
     Nat.card P = p ^ padicValNat p (Nat.card P) := by
   obtain ⟨n, hn⟩ := IsPGroup.exists_card_eq hP
   rw [hn, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
-
-private theorem padicValNat_le_of_dvd {p a b : ℕ} [Fact p.Prime] (hb : b ≠ 0) (h : a ∣ b) :
-    padicValNat p a ≤ padicValNat p b := by
-  simp only [Nat.padicValNat_def]
-  exact (multiplicity_dvd_iff_le hb).mp ((pow_multiplicity_dvd p a).trans h)
 
 private theorem padicValNat_card_lt_of_lt_of_isPGroup {X : Type*} [Group X] [Finite X]
     {p : ℕ} [Fact p.Prime] {P Q : Subgroup X} (hP : IsPGroup p P) (hQ : IsPGroup p Q)

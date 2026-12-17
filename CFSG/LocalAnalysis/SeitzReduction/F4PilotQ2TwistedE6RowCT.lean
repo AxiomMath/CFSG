@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotCTGraphTwisted
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 

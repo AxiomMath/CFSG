@@ -29,3 +29,17 @@ structure Sec6CtrlAt (X : Type) [Group X] (n : ℕ) (t : X) : Prop where
     (∀ x ∈ Sec6Q X n (cen t), orderOf x = 2 → Sec6Covers X n t x) → Sec6CtrlAt X n t
 
 end CFSG.OddStandard.Solomon75
+
+end
+
+namespace CFSG.OddStandard.Solomon75
+open Subgroup
+open CFSG
+open scoped commutatorElement
+variable {X : Type} [Group X] [Finite X]
+
+omit [Finite X] in
+public theorem sca_piece_le {L : Subgroup X} {y : X} : sec6Piece L y ≤ L :=
+  (oTwoPrimeOf_le _).trans inf_le_left
+
+end CFSG.OddStandard.Solomon75

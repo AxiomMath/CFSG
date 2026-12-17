@@ -1,6 +1,8 @@
 module
 
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -11,16 +13,6 @@ universe u
 section Aux
 
 variable {T : Type u} [Group T]
-
-theorem eq_one_or_eq_of_mem_zpowers {n w : T} (hn : n * n = 1) (hw : w ∈ Subgroup.zpowers n) :
-    w = 1 ∨ w = n := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw
-  have h2 : n ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hn
-  have : n ^ k = n ^ (k % 2) := by
-    conv_lhs => rw [← Int.emod_add_mul_ediv k 2, zpow_add, zpow_mul, h2, one_zpow, mul_one]
-  rcases Int.emod_two_eq_zero_or_one k with h0 | h1
-  · left; rw [this, h0]; simp
-  · right; rw [this, h1]; simp
 
 theorem mem_of_pow_three_mem {c : T} {S : Subgroup T} (hT : IsPGroup 2 T) (h : c ^ 3 ∈ S) :
     c ∈ S := by
@@ -172,7 +164,7 @@ theorem inv_mul_map_mem_aux (m : ℕ) : ∀ (T : Type u) [Group T] [Finite T], N
   set N : Subgroup T := Subgroup.zpowers n with hNdef
   have hNle : N ≤ Subgroup.center T := Subgroup.zpowers_le.mpr hnc
   have hNn : N.Normal := Subgroup.normal_of_le_center hNle
-  have hNeq : ∀ w ∈ N, w = 1 ∨ w = n := fun w hw => eq_one_or_eq_of_mem_zpowers hn2 hw
+  have hNeq : ∀ w ∈ N, w = 1 ∨ w = n := fun w hw => mem_zpowers_involution hn2 hw
   have hgN : ∀ w ∈ N, g w = w := by
     intro w hw
     rcases hNeq w hw with rfl | rfl

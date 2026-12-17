@@ -3,6 +3,9 @@ module
 public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.DicksonSylowNormalizer
 import Mathlib.GroupTheory.GroupAction.ConjAct
 import Mathlib.GroupTheory.Transfer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.GroupTheory.Index
 
 namespace CFSG
 end CFSG
@@ -22,51 +25,6 @@ open BenderSuzuki.MatrixGroups
 open scoped Pointwise
 
 universe u v
-
-private theorem huppert_II_8_22_punctured_subgroup_card
-    {H : Type*} [Group H] [Finite H] (A : Subgroup H) :
-    Nat.card {x : A // (x : H) ≠ 1} = Nat.card A - 1 := by
-  classical
-  let : Fintype A := Fintype.ofFinite A
-  let : Fintype {x : A // (x : H) ≠ 1} := Fintype.ofFinite _
-  rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
-  simp
-
-private theorem huppert_II_8_22_conjugacy_orbit_card
-    {H : Type*} [Group H] [Finite H] (A : Subgroup H) :
-    Nat.card {W : Subgroup H // ∃ g : H,
-      W = A.map (MulAut.conj g).toMonoidHom} =
-      (Subgroup.normalizer (A : Set H)).index := by
-  classical
-  let : MulAction H (Subgroup H) := MulAction.compHom _ MulAut.conj
-  have horbit :
-      MulAction.orbit H A =
-        {W : Subgroup H | ∃ g : H,
-          W = A.map (MulAut.conj g).toMonoidHom} := by
-    ext W
-    constructor
-    · intro hW
-      rcases hW with ⟨g, rfl⟩
-      exact ⟨g, rfl⟩
-    · rintro ⟨g, rfl⟩
-      exact ⟨g, rfl⟩
-  have hstab : MulAction.stabilizer H A =
-      Subgroup.normalizer (A : Set H) := by
-    ext g
-    change g • A = A ↔ g ∈ Subgroup.normalizer (A : Set H)
-    rw [eq_comm, SetLike.ext_iff,
-      ← inv_mem_iff (G := H) (H := Subgroup.normalizer A),
-      Subgroup.mem_normalizer_iff, inv_inv]
-    exact
-      forall_congr' fun h =>
-        iff_congr Iff.rfl
-          ⟨fun ⟨a, b, c⟩ => c ▸ by simpa [mul_assoc] using b,
-            fun hh => ⟨(MulAut.conj g)⁻¹ h, hh,
-              MulAut.apply_inv_self H (MulAut.conj g) h⟩⟩
-  change Nat.card ↥{W : Subgroup H | ∃ g : H,
-    W = A.map (MulAut.conj g).toMonoidHom} = _
-  rw [← horbit, Nat.card_coe_set_eq,
-    ← MulAction.index_stabilizer H A, hstab]
 
 public theorem huppert_II_8_22_partition_count_of_unique_family
     {H : Type*} [Group H] [Finite H] {p m r : ℕ} [Fact p.Prime]
@@ -147,7 +105,7 @@ public theorem huppert_II_8_22_partition_count_of_unique_family
       Nat.card {W : Subgroup H // ∃ g : H,
         W = (Z i).map (MulAut.conj g).toMonoidHom} =
         (Subgroup.normalizer (Z i : Set H)).index :=
-    huppert_II_8_22_conjugacy_orbit_card (Z i)
+    conjugate_family_card (Z i)
   have hConj_subgroup_card (i : Fin r)
       (W : {W : Subgroup H // ∃ g : H,
         W = (Z i).map (MulAut.conj g).toMonoidHom}) :
@@ -263,7 +221,7 @@ public theorem huppert_II_8_22_unique_family
   let : MulAction H (Subgroup H) := MulAction.compHom _ MulAut.conj
   let P0 : Sylow p (PSL2MatrixGroup F) := default
   obtain ⟨U, S, hUcyclic, hUcard, hScyclic, hScard, hpartition⟩ :=
-    huppert_II_8_5_a_psl2_partition hFcard P0
+    huppert_II_8_5_a_psl2_cover hFcard P0
   have hmap_cyclic (A : Subgroup (PSL2MatrixGroup F))
       (hA : IsCyclic A) (g : PSL2MatrixGroup F) :
       IsCyclic (A.map (MulAut.conj g).toMonoidHom) := by

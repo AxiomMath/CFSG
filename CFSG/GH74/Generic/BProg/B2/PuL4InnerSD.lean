@@ -25,9 +25,7 @@ public import CFSG.GH74.GLS.IVK.L2.Lemma13fc
 public import CFSG.GH74.GLS.IVK.L2.Lemma14f
 public import CFSG.GH74.GLS.IVK.L2.Lemma19b
 public import CFSG.GH74.GLS.IVK.Prod.Lemma31
-public import CFSG.GH74.GLS.IVK.Proofs
 public import CFSG.GH74.GLS.IVK.Proofs2.GHInvExcShape
-public import CFSG.GH74.GLS.IVK.Statements
 public import CFSG.GH74.GLS.Stage4.RestP93
 public import CFSG.GH74.GLS.Stage4.RestSetup
 public import CFSG.GH74.Generic.BProg.B1.Assembly2
@@ -65,6 +63,11 @@ public import CFSG.Sporadic.Th.Simple
 public import CFSG.Sporadic.ThSchreier.AutCore
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ConjugatedInvertedSubgroup
 public import CFSG.Walter.W67.Section5.Lemma57
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+public import CFSG.GH74.GLS.IVK.Statements.Sec11
+public import CFSG.GH74.GLS.IVK.Statements.Sec9
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -85,44 +88,6 @@ theorem dihedral_q8_relation {k : ℕ} (x y : DihedralGroup k) (hxy : x * y = (x
   · exact DihedralGroup.sr_mul_self a
   · exact DihedralGroup.sr_mul_self a
 
-theorem exists_mul_of_mem_sup {G : Type*} [Group G] {D₁ D₂ : Subgroup G}
-    (hcomm : ∀ a ∈ D₁, ∀ b ∈ D₂, a * b = b * a) {g : G} (hg : g ∈ D₁ ⊔ D₂) :
-    ∃ a ∈ D₁, ∃ b ∈ D₂, g = a * b := by
-  let S : Subgroup G :=
-    { carrier := {g | ∃ a ∈ D₁, ∃ b ∈ D₂, g = a * b}
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        refine ⟨a * a', D₁.mul_mem ha ha', b * b', D₂.mul_mem hb hb', ?_⟩
-        calc a * b * (a' * b') = a * (b * a') * b' := by group
-          _ = a * (a' * b) * b' := by rw [← hcomm a' ha' b hb]
-          _ = a * a' * (b * b') := by group
-      one_mem' := ⟨1, D₁.one_mem, 1, D₂.one_mem, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, D₁.inv_mem ha, b⁻¹, D₂.inv_mem hb, ?_⟩
-        calc (a * b)⁻¹ = b⁻¹ * a⁻¹ := by group
-          _ = a⁻¹ * b⁻¹ := by
-            have := hcomm a⁻¹ (D₁.inv_mem ha) b⁻¹ (D₂.inv_mem hb)
-            exact this.symm }
-  have : D₁ ⊔ D₂ ≤ S := sup_le
-    (fun a ha => ⟨a, ha, 1, D₂.one_mem, by simp⟩) (fun b hb => ⟨1, D₁.one_mem, b, hb, by simp⟩)
-  exact this hg
-
-theorem eq_of_mul_eq_mul {G : Type*} [Group G] {D₁ D₂ : Subgroup G} (hbot : D₁ ⊓ D₂ = ⊥)
-    {a a' b b' : G} (ha : a ∈ D₁) (ha' : a' ∈ D₁) (hb : b ∈ D₂) (hb' : b' ∈ D₂)
-    (h : a * b = a' * b') : a = a' ∧ b = b' := by
-  have h1 : a'⁻¹ * a = b' * b⁻¹ := by
-    calc a'⁻¹ * a = a'⁻¹ * (a * b) * b⁻¹ := by group
-      _ = a'⁻¹ * (a' * b') * b⁻¹ := by rw [h]
-      _ = b' * b⁻¹ := by group
-  have hm : a'⁻¹ * a ∈ D₁ ⊓ D₂ :=
-    ⟨D₁.mul_mem (D₁.inv_mem ha') ha, h1 ▸ D₂.mul_mem hb' (D₂.inv_mem hb)⟩
-  rw [hbot, Subgroup.mem_bot] at hm
-  refine ⟨?_, ?_⟩
-  · exact (inv_mul_eq_one.mp hm).symm
-  · rw [hm] at h1
-    exact (mul_inv_eq_one.mp h1.symm).symm
-
 
 theorem no_q8_of_dihedral_pair {G : Type*} [Group G] {D₁ D₂ : Subgroup G}
     (hcomm : ∀ a ∈ D₁, ∀ b ∈ D₂, a * b = b * a) (hbot : D₁ ⊓ D₂ = ⊥) {k₁ k₂ : ℕ}
@@ -133,8 +98,8 @@ theorem no_q8_of_dihedral_pair {G : Type*} [Group G] {D₁ D₂ : Subgroup G}
   have hij : (QuaternionGroup.a 1 : QuaternionGroup 2) * QuaternionGroup.xa 0 =
       QuaternionGroup.a 2 * (QuaternionGroup.xa 0 * QuaternionGroup.a 1) := by decide
   have hz : (QuaternionGroup.a 2 : QuaternionGroup 2) ≠ 1 := by decide
-  obtain ⟨a₁, ha₁, a₂, ha₂, hI⟩ := exists_mul_of_mem_sup hcomm (hle (QuaternionGroup.a 1))
-  obtain ⟨b₁, hb₁, b₂, hb₂, hJ⟩ := exists_mul_of_mem_sup hcomm (hle (QuaternionGroup.xa 0))
+  obtain ⟨a₁, ha₁, a₂, ha₂, hI⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm (hle (QuaternionGroup.a 1))
+  obtain ⟨b₁, hb₁, b₂, hb₂, hJ⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm (hle (QuaternionGroup.xa 0))
   have hsq : ∀ (x y : G), x ∈ D₁ → y ∈ D₂ → (x * y) * (x * y) = (x * x) * (y * y) := by
     intro x y hx hy
     calc x * y * (x * y) = x * (y * x) * y := by group
@@ -228,7 +193,7 @@ theorem false_of_inner_shape3_SD {N : Type} [Group N] [Finite N] {H : Subgroup N
     (h3 : T4.ShapeS3 L) : False := by
   obtain ⟨p, f, hp, hp2, hf, hq3, ⟨h4, hL⟩ | ⟨h4, hU⟩⟩ := hSD
   · obtain ⟨hf1, F, iF, fF, hF, ⟨e⟩⟩ := lieModel_psl_unpack hL
-    have h2 : (2 : F) ≠ 0 := CFSG.ClassicalInvolution.two_ne_zero_of_card_eq_prime_pow hp hp2 hF
+    have h2 : (2 : F) ≠ 0 := two_ne_zero_of_card_eq hp hp2 hF
     have e' : ↥H ≃* PG (ModelData.lin F) := e
     have h5 : 5 ≤ Nat.card F := by rw [hF]; omega
     have h4' : Nat.card F % 4 = 3 := by rw [hF]; exact h4
@@ -243,7 +208,7 @@ theorem false_of_inner_shape3_SD {N : Type} [Group N] [Finite N] {H : Subgroup N
         HasSqLift.conj (ModelData.xK_mem_center _) (hasSqLift_wy _) hc
       have hnc := not_isCentralInvolution_of_sqLift hG hZ hSq
       have hnc' : ¬ CFSG.GH74.IsCentralInvolution (⟨t, htH⟩ : ↥H) := fun hcen =>
-        hnc (ModelBlock.isCentralInvolution_map e' hcen)
+        hnc (IVK.Proofs2.isCentralInvolution_map e' hcen)
       exact false_of_noncentral_shape3 hs htH (q := p ^ f) (Nat.odd_iff.mpr (by omega))
         (by omega) (Or.inl ⟨h4, Or.inl ⟨rfl, F, iF, fF, hF, ⟨e⟩⟩⟩) hnc' h3
   · obtain ⟨hf1, F, iF, fF, hF, ⟨e⟩⟩ := lieModel_psu_unpack hU
@@ -252,7 +217,7 @@ theorem false_of_inner_shape3_SD {N : Type} [Group N] [Finite N] {H : Subgroup N
     have : CharP F p := by
       have := Fintype.ofFinite F
       exact charP_of_card_eq_prime_pow (f := 2 * f) (by rw [← Nat.card_eq_fintype_card]; exact hF')
-    have h2 : (2 : F) ≠ 0 := CFSG.ClassicalInvolution.two_ne_zero_of_card_eq_prime_pow hp hp2 hF'
+    have h2 : (2 : F) ≠ 0 := two_ne_zero_of_card_eq hp hp2 hF'
     have e' : ↥H ≃* PG (ModelData.uni hF) := e
     have h5 : 5 ≤ p ^ f := by omega
     have hG : GoodModel (ModelData.uni hF) := goodModel_uni hF hp2 h5
@@ -266,7 +231,7 @@ theorem false_of_inner_shape3_SD {N : Type} [Group N] [Finite N] {H : Subgroup N
         HasSqLift.conj (ModelData.xK_mem_center _) (hasSqLift_wy _) hc
       have hnc := not_isCentralInvolution_of_sqLift hG hZ hSq
       have hnc' : ¬ CFSG.GH74.IsCentralInvolution (⟨t, htH⟩ : ↥H) := fun hcen =>
-        hnc (ModelBlock.isCentralInvolution_map e' hcen)
+        hnc (IVK.Proofs2.isCentralInvolution_map e' hcen)
       exact false_of_noncentral_shape3 hs htH (q := p ^ f) (Nat.odd_iff.mpr (by omega))
         (by omega) (Or.inr ⟨h4, Or.inr ⟨rfl, F, iF, fF, hF, ⟨e⟩⟩⟩) hnc' h3
 

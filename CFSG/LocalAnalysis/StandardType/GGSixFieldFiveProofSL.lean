@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixFieldFiveProof
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerCXNonsplitKGSLTag
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -12,12 +14,6 @@ namespace FieldFiveSL
 open CFSG.Assembly CFSG.RankThree.PartOne.KCLinComm Matrix LayerFacts LinNonsplit
 
 section Two
-
-theorem eq_one_of_ne_zero_of_card_two {K : Type*} [Field K] [Finite K] (hK : Nat.card K = 2)
-    {c : K} (hc : c ≠ 0) : c = 1 := by
-  have h1 : Nat.card Kˣ = 1 := by rw [Nat.card_units, hK]
-  have : Subsingleton Kˣ := (Nat.card_eq_one_iff_unique.mp h1).1
-  exact congrArg Units.val (Subsingleton.elim (Units.mk0 c hc) 1)
 
 theorem scalar_eq_one_of_card_two {K : Type*} [Field K] [Finite K] (hK : Nat.card K = 2)
     {n : Type*} [Fintype n] [DecidableEq n] (u : Kˣ) : GeneralLinearGroup.scalar n u = 1 := by
@@ -33,7 +29,7 @@ theorem center_SL_eq_bot_of_card_two {K : Type*} [Field K] [Finite K] (hK : Nat.
   have hr0 : r ≠ 0 := by
     rintro rfl
     simp at hr
-  have hr1 : r = 1 := eq_one_of_ne_zero_of_card_two hK hr0
+  have hr1 : r = 1 := eq_one_of_ne_zero_of_card_eq_two hK hr0
   rw [Subgroup.mem_bot]
   ext i j
   rw [← hrA, hr1]
@@ -152,7 +148,7 @@ theorem exists_goodBlock_ge_of_fix [∀ i, Finite (D' i)] [∀ i, CharP (D' i) 2
     · show ((v j₂ : GL (Fin (d' j₂)) (D' j₂)) : Matrix (Fin (d' j₂)) (Fin (d' j₂)) (D' j₂)) = 1
       rw [h₂, Units.val_one]
   obtain ⟨s₀, hs₀⟩ : ∃ s : T, s ≠ 1 := by
-    obtain ⟨a, a', haa⟩ := LayerFacts.exists_mul_ne_of_isQuasisimple hTq
+    obtain ⟨a, a', haa⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hTq
     refine ⟨a, fun h => haa ?_⟩
     rw [h, one_mul, mul_one]
   obtain ⟨γ₀, hγ₀, hγ₀1⟩ := key s₀ s₀.2
@@ -178,7 +174,7 @@ theorem exists_goodBlock_ge_of_fix [∀ i, Finite (D' i)] [∀ i, CharP (D' i) 2
       simp
     · rw [MonoidHom.mulSingle_apply, Pi.mulSingle_eq_of_ne hi]
       exact (hγ1 i fun h => hi (huniq i j₀ h hvj₀)).symm
-  have hperf : ⁅T, T⁆ = T := ggCommutator_eq_of_isQuasisimple hTq
+  have hperf : ⁅T, T⁆ = T := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hTq
   have hle : T.map ι ≤ R.map θ' := Subgroup.map_le_iff_le_comap.mpr fun s hs => hsupp s hs
   have hder : ∀ k, T.map ι ≤ (ggDer R k).map θ' := by
     intro k
@@ -286,7 +282,7 @@ theorem exists_fixedBlock_component {G : Type} [Group G] [Finite G] [Finite F] [
   obtain ⟨r, D, d, _, _, _, Φ, θ, hd, hΦinj, hΦrange, hθinj, hθrange, hθΦ⟩ :=
     exists_piMat_commutant (LinTorus.inducedMatrices ψ (Subgroup.zpowers z))
       (natCast_card_inducedMatrices_ne_zero hker hp (by norm_num)
-        (ggIsPGroup_zpowers_of_pow_eq_one hz))
+        (isPGroup_zpowers_four hz))
   have : ∀ i, CharP (D i) 2 := fun i =>
     charP_of_injective_algebraMap (algebraMap F (D i)).injective 2
   have hCmem : C ∈ LinTorus.inducedMatrices ψ (Subgroup.zpowers z) :=
@@ -378,7 +374,7 @@ theorem exists_fixedBlock_component {G : Type} [Group G] [Finite G] [Finite F] [
       rintro rfl
       exact (a' j).ne_zero (hc.symm.trans (map_zero _))
     have ha'j : a' j = 1 := Units.ext (by
-      rw [← hc, eq_one_of_ne_zero_of_card_two hDj2 hc0, map_one, Units.val_one])
+      rw [← hc, eq_one_of_ne_zero_of_card_eq_two hDj2 hc0, map_one, Units.val_one])
     obtain ⟨_, ⟨g, rfl⟩, hg⟩ := hTle hs
     rw [← hg, ← ha', hθΦ, hθΦ, ← map_one Φ, ← map_sub, ← map_mul,
       blockEmbed_mul_sub_one ha'j g]
@@ -414,7 +410,7 @@ theorem fieldFive_sl {G : Type} [Group G] [Finite G] [Finite F] [CharP F 2]
     rw [hu, scalar_eq_one_of_card_two hF]
   have hDp : IsPGroup 5 D := fun g => ⟨1, Subtype.ext (by simpa using hDel.2 g g.2)⟩
   have hJG : IsComponentOf J (ψ.range ⊓ Subgroup.centralizer (D : Set G)) := by
-    have h1 := CFSG.LocalAnalysis.ComponentInitial.assembly_isSubnormal_inf hL.2.1
+    have h1 := IsSubnormal.inf hL.2.1
       (Subgroup.centralizer (D : Set G))
     have h2 : ψ.range ⊓ Subgroup.centralizer {x} ⊓ Subgroup.centralizer (D : Set G) =
         ψ.range ⊓ Subgroup.centralizer (D : Set G) := by
@@ -572,7 +568,7 @@ theorem fieldFive_sl {G : Type} [Group G] [Finite G] [Finite F] [CharP F 2]
       have hg' : g = 1 := SpecialLinearGroup.toGL_injective (by rw [hg1, map_one])
       apply hιinj
       rw [← hg, hg', map_one, map_one, map_one]
-    obtain ⟨a₁, a₂, haa⟩ := LayerFacts.exists_mul_ne_of_isQuasisimple hTq
+    obtain ⟨a₁, a₂, haa⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hTq
     have h1 : a₁ = 1 := Subtype.ext (hT1 _ a₁.2)
     exact haa (by rw [h1, one_mul, mul_one])
   have h5J : 5 ∣ Nat.card ((S i).map ψ) := by
@@ -589,7 +585,7 @@ theorem fieldFive_sl {G : Type} [Group G] [Finite G] [Finite F] [CharP F 2]
       exact orderOf_dvd_natCard _
     have h5S : 5 ∣ Nat.card (SpecialLinearGroup (Fin (e i.1)) (E i.1)) :=
       (h5E.trans (Nat.sub_one_dvd_pow_sub_one _ 2)).trans (LayerPDiv.sq_sub_one_dvd_card_SL i.2.1)
-    exact LayerPDiv.dvd_card_map_of_perfect ψ hker (ggCommutator_eq_of_isQuasisimple hTq) hp
+    exact LayerPDiv.dvd_card_map_of_perfect ψ hker (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hTq) hp
       (hcardT ▸ h5S)
   exact ⟨_, hyD, hy1, K, hK, hTK, h5J.trans (Subgroup.card_dvd_of_le hTK), hxK, hnm⟩
 

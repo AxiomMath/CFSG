@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.RonanE114P7
 public import CFSG.Quasithin.Background.RonanE114Pair
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -23,13 +25,6 @@ section Helpers
 
 theorem isSylowIn_of_isSylowTwoOf {G : Type} [Group G] {T D : Subgroup G} (h : IsSylowTwoOf T D) :
     IsSylowIn 2 T D := ⟨h.1, h.2.1, h.2.2⟩
-
-theorem mem_normalizer_inf' {G : Type} [Group G] {A B : Subgroup G} {s : G}
-    (hA : s ∈ Subgroup.normalizer (A : Set G)) (hB : s ∈ Subgroup.normalizer (B : Set G)) :
-    s ∈ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  refine Subgroup.mem_normalizer_iff.mpr fun x => ?_
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, Subgroup.mem_normalizer_iff.mp hA x,
-    Subgroup.mem_normalizer_iff.mp hB x]
 
 variable {H : Type} [Group H] {K : Subgroup H} {Γ : Type} [Group Γ]
 
@@ -58,7 +53,7 @@ theorem nParam_le_one_of_goodPair
   obtain ⟨e', he'⟩ := exists_equiv_sylow e₀ hSK hU
   have hα : ∀ t ∈ T, U.map (autK e' t).toMonoidHom = U := fun t ht => by
     rw [← he']
-    exact map_autK_of_mem_normalizer' e' inf_le_right (le_normalizer_inf hK ht)
+    exact map_autK_of_mem_normalizer' e' inf_le_right (LocalAnalysis.WeakClosure81.Chev2Orbit.le_normalizer_inf_of_normal hK ht)
   set 𝒜 : Set (MulAut Γ) := (fun t => autK e' t) '' (T : Set H) with h𝒜
   obtain ⟨P₀, P₁, hUP₀, hUP₁, hs₀, hgen, hinv, hcase⟩ :=
     hgood 𝒜 (by rintro _ ⟨t, ht, rfl⟩; exact hα t ht)
@@ -76,7 +71,7 @@ theorem nParam_le_one_of_goodPair
     hn (fun α hα => (hinv α hα).2) t ht
   have hTQ : IsSylowTwoOf T (Q₁ ⊔ T) := B6.isSylowTwoOf_mono hT le_sup_right le_top
   have h0 : E1.nParam (Q₀ ⊔ T) ≤ 1 :=
-    E1.solvable_nParam_le_one (isSolvable_sup_of_normalizes hT.2.1 hn₀ (isSolvable_pull e' hs₀))
+    E1.solvable_nParam_le_one (isSolvable_sup_pGroup hT.2.1 hn₀ (isSolvable_pull e' hs₀))
   have h1 : E1.nParam (Q₁ ⊔ T) ≤ 1 := by
     rcases hcase with ⟨A, B, hAP, hBP, hsA, hsB, hAB, hinvAB⟩ | ⟨hlat, f, hfs, hfk⟩
     ·
@@ -86,8 +81,8 @@ theorem nParam_le_one_of_goodPair
       have hnB : T ≤ Subgroup.normalizer
           (((B.map e'.symm.toMonoidHom).map K.subtype : Subgroup H) : Set H) := fun t ht =>
         hn (fun α hα => (hinvAB α hα).2) t ht
-      have hDA := isSolvable_sup_of_normalizes hT.2.1 hnA (isSolvable_pull e' hsA)
-      have hDB := isSolvable_sup_of_normalizes hT.2.1 hnB (isSolvable_pull e' hsB)
+      have hDA := isSolvable_sup_pGroup hT.2.1 hnA (isSolvable_pull e' hsA)
+      have hDB := isSolvable_sup_pGroup hT.2.1 hnB (isSolvable_pull e' hsB)
       refine E1.nParam_le_of_generated
         (Δ := {(A.map e'.symm.toMonoidHom).map K.subtype ⊔ T,
           (B.map e'.symm.toMonoidHom).map K.subtype ⊔ T})
@@ -124,7 +119,7 @@ theorem nParam_le_one_of_goodPair
       intro M hTM hMD
       have hYK : M ⊓ Q₁ ≤ K := inf_le_right.trans (pull_le e' P₁)
       have hnY : ∀ t ∈ T, t ∈ Subgroup.normalizer ((M ⊓ Q₁ : Subgroup H) : Set H) := fun t ht =>
-        mem_normalizer_inf' (Subgroup.le_normalizer (hTM ht)) (hn₁ ht)
+        LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer (hTM ht)) (hn₁ ht)
       have hSY : T ⊓ K ≤ M ⊓ Q₁ := le_inf (inf_le_left.trans hTM) (hS hUP₁)
       have hUX : U ≤ ((M ⊓ Q₁).subgroupOf K).map e'.toMonoidHom := by
         rw [← he']
@@ -143,7 +138,7 @@ theorem nParam_le_one_of_goodPair
           rw [hXU, ← he', pull_map e' inf_le_right] at hpm
           exact hpm.symm
         refine le_antisymm (fun m hm => ?_) hTM
-        obtain ⟨p, hp, t, ht, rfl⟩ := exists_mul_of_mem_sup_of_le_normalizer' hn₁ (hMD hm)
+        obtain ⟨p, hp, t, ht, rfl⟩ := sixK_mem_sup_factor hn₁ (hMD hm)
         have hpM : p ∈ M := by
           have := M.mul_mem hm (M.inv_mem (hTM ht))
           simpa using this

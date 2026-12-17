@@ -102,7 +102,7 @@ theorem not_dvd_index_map_comap_sylow_two [Finite Y] [Finite T] (hφ : Function.
     (Subgroup.card_mul_index (U.comap φ)).symm
   have hfac : (Nat.card Y).factorization 2 = (Nat.card (U.comap φ)).factorization 2 := by
     rw [hYcard, Nat.factorization_mul (Nat.card_pos.ne') (Subgroup.index_ne_zero_of_finite),
-      Finsupp.add_apply, hidx, Nat.factorization_eq_zero_of_not_dvd hU, add_zero]
+      add_apply, hidx, Nat.factorization_eq_zero_of_not_dvd hU, add_zero]
   have hcard : Nat.card ((P : Subgroup (U.comap φ)).map (U.comap φ).subtype) =
       2 ^ (Nat.card Y).factorization 2 := by rw [hRcard, hPcard, hfac]
   have hQidx :=

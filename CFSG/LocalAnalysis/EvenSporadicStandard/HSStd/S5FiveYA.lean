@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.S5FiveYQ
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.S5FiveYM12Spec
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.S5FiveSideT
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.S5FiveHarada
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -21,8 +23,8 @@ theorem commutator_mem_of_sup_zpowers {L : Subgroup G} {t : G}
     intro h hh k hk
     obtain ⟨m, rfl⟩ := mem_zpowers_iff.1 hk
     exact (Commute.zpow_right (show Commute h t from ht h hh) m).eq
-  obtain ⟨l₁, hl₁, a, ha, rfl⟩ := mem_sup_of_commute hc hx
-  obtain ⟨l₂, hl₂, b, hb, rfl⟩ := mem_sup_of_commute hc hy
+  obtain ⟨l₁, hl₁, a, ha, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc hx
+  obtain ⟨l₂, hl₂, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc hy
   have ha2 : Commute a l₂ := (show Commute l₂ a from hc l₂ hl₂ a ha).symm
   have hb1 : Commute b l₁⁻¹ := (Commute.inv_left (show Commute l₁ b from hc l₁ hl₁ b hb)).symm
   have hab : Commute a b := by
@@ -132,10 +134,10 @@ theorem u₁_mem_commutator
   refine mem_commutator_of_index_two (QL := L.subgroupOf Q) hcard f hf htc (Subtype.ext h.t_sq)
     (fun h1 => h.t_ne_one (congrArg Subtype.val h1)) hrc
     ((Subgroup.orderOf_mk r hrQ).trans tr.r_ord) hidx ?_ ?_ ?_ ?_ ?_ ?_ ?_
-  · exact mem_subgroupOf.2 (mem_sup_right (mem_zpowers t))
-  · exact mem_subgroupOf.2 (mem_sup_left tr.r_mem)
+  · exact mem_subgroupOf.2 (Subgroup.mem_sup_right (mem_zpowers t))
+  · exact mem_subgroupOf.2 (Subgroup.mem_sup_left tr.r_mem)
   · intro x hx
-    exact mem_subgroupOf.2 (mem_sup_left (mem_subgroupOf.1 hx))
+    exact mem_subgroupOf.2 (Subgroup.mem_sup_left (mem_subgroupOf.1 hx))
   · exact fun hh => htL (mem_subgroupOf.1 hh)
   · intro x hx y hy
     exact mem_subgroupOf.2 (commutator_mem_of_sup_zpowers htcomm (mem_subgroupOf.1 hx)
@@ -199,7 +201,7 @@ theorem exists_conj_t_tu
   have hbC : φ' ub ∈ ⁅centralizer ({φ' tb} : Set ↥NativeSporadic.M12),
       centralizer ({φ' tb} : Set ↥NativeSporadic.M12)⁆ := by
     have := Subgroup.mem_map_of_mem φ'.toMonoidHom hubC
-    rwa [Subgroup.map_commutator, map_centralizer_equiv] at this
+    rwa [Subgroup.map_commutator, Wreathed.TwoCommutingComponentCover.centralizer_map_equiv] at this
   have hconj := m12_fusion (a := φ' tb) (b := φ' ub) (by rw [← map_mul, htb2, map_one])
     (fun h1 => htbne (φ'.injective (h1.trans (map_one φ').symm))) hC hbC
     (by rw [← map_mul, hub2, map_one])

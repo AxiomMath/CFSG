@@ -20,6 +20,7 @@ import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection8.SourceTypePBridge
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection9.PFsection9_1
 import Mathlib.GroupTheory.Schreier
 import Mathlib.RingTheory.ZMod.UnitsCyclic
+import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection2.PFsection2_7_11
 
 namespace CFSG
 end CFSG
@@ -92,7 +93,7 @@ public theorem dadeSupport_eq_tildeA1_of_notation_8_14
     subst z
     simp [Section2.conjBy, mul_assoc]
 
-private theorem supportedOn_dadeTransform_of_CFon_subset
+public theorem supportedOn_dadeTransform_of_CFon_subset
     {G : Type u} [Group G]
     {A A1 : Set G} {L : Subgroup G} {R : G → Subgroup G}
     (_hA1A : A1 ⊆ A)
@@ -123,7 +124,7 @@ private theorem supportedOn_dadeTransform_of_CFon_subset
   · unfold Section2.dadeTransform
     rw [dite_eq_right hgA]
 
-private theorem CFOn_a1Set_sub_conjugate_of_puncturedInducedFamily
+public theorem CFOn_a1Set_sub_conjugate_of_puncturedInducedFamily
     {G : Type u} [Group G] [Finite G]
     {L H : Subgroup G}
     {S : Finset (Section1.ClassFunction L)}
@@ -139,7 +140,7 @@ private theorem CFOn_a1Set_sub_conjugate_of_puncturedInducedFamily
   have hchichar : Section1.IsCharacter chi := by
     rcases (hS chi).mp hchi with ⟨theta, hthetairr, _hthetane, rfl⟩
     exact Section1.isCharacter_inducedCF_of_isCharacter (H.subgroupOf L) theta
-      (isCharacter_of_isIrreducibleCharacterOnGroup hthetairr)
+      (Section1.isCharacter_of_isIrreducibleCharacterOnGroup hthetairr)
   have hchiclass : Section1.IsClassFunction chi :=
     Section1.isCharacter_isClassFunction chi hchichar
   constructor
@@ -194,7 +195,7 @@ public theorem supportedOn_tau_sub_conjugate_tildeA1
       (chi - Section1.conjugateCharacter chi) :=
     CFOn_a1Set_sub_conjugate_of_puncturedInducedFamily hMF hS hchi
   have hCFtype : Section2.CFOn L (typeIASet L H)
-      (chi - Section1.conjugateCharacter chi) := CFOn_mono hA1A hCFa1
+      (chi - Section1.conjugateCharacter chi) := Section2.CFOn_mono hA1A hCFa1
   rw [htau _ hCFtype]
   have hsupp := supportedOn_dadeTransform_of_CFon_subset (R := R) hA1A hAL hCFa1
   simpa [dadeSupport_eq_tildeA1_of_notation_8_14 L
@@ -326,7 +327,7 @@ public theorem not_conj_of_hypothesis_12_8_12_9_typeI
     apply hp_dvd_P0.trans
     have hP0H : P0 ≤ H := by simpa [hLs] using hP0Ls
     have hdiv := Subgroup.card_subgroup_dvd_card (P0.subgroupOf H)
-    rw [natCard_subgroupOf_eq P0 H hP0H] at hdiv
+    rw [rankThree_card_subgroupOf_eq P0 H hP0H] at hdiv
     exact hdiv
   have hp_not_dvd_K : ¬ p ∣ Nat.card K := by
     have hnot := theorem_12_9_prime_not_mem_subgroupPrimeSet_of_quotient_noncyclic
@@ -611,7 +612,7 @@ private theorem theorem_12_14_projection_eq_character
         (H.subgroupOf L).IsComplement' (E.subgroupOf L) :=
       section12ComplementIn_left_normal_isComplement' hcomp hHnormal
     rw [Subgroup.relIndex, hlocal.symm.index_eq_card,
-      natCard_subgroupOf_eq E L hcomp.2.1, he]
+      rankThree_card_subgroupOf_eq E L hcomp.2.1, he]
   rcases Section7.theorem_7_8_a
       (typeIASet L H) L H R T S tau tau1 chi
       h76 hAgreeH h78 with ⟨a, r, hdecomp⟩
@@ -664,13 +665,13 @@ private theorem theorem_12_14_projection_eq_character
     exact hswap.symm.trans hstarzero
   have hcomponentR : Section1.scalarProduct G component r = 0 := by
     dsimp [component, principal, gamma, W]
-    rw [Section1.scalarProduct_add_left, Section5.scalarProduct_sub_left,
+    rw [Section1.scalarProduct_add_left, Section5.scalarProduct_sub_left_pf53,
       Section1.scalarProduct_smul_left]
     rw [hPrincipalR, hGammaR, hWr]
     simp
   have hrComponent : Section1.scalarProduct G r component = 0 := by
     dsimp [component, principal, gamma, W]
-    rw [Section5.scalarProduct_add_right, Section5.scalarProduct_sub_right,
+    rw [Section3.sp_add_right, Section5.scalarProduct_sub_right_pf53,
       Section1.scalarProduct_smul_right]
     rw [hrp, hrGamma, hrW]
     simp
@@ -759,7 +760,7 @@ private theorem theorem_12_14_projection_eq_character
     exact z.2
   have hpSqLeH : p ^ 2 ≤ Nat.card H := by
     have hcardLe := Subgroup.card_le_card_group (P1.subgroupOf H)
-    rw [natCard_subgroupOf_eq P1 H hP1H, hP1card] at hcardLe
+    rw [rankThree_card_subgroupOf_eq P1 H hP1H, hP1card] at hcardLe
     exact hcardLe
   have hpDvdG : p ∣ Nat.card G := by
     apply (dvd_pow_self p (by decide : 2 ≠ 0)).trans
@@ -773,7 +774,7 @@ private theorem theorem_12_14_projection_eq_character
     omega
   have heOdd : Odd e := by
     rw [he]
-    exact odd_of_card_dvd IsMinCE.odd_order
+    exact Odd.of_dvd_nat IsMinCE.odd_order
       (Subgroup.card_subgroup_dvd_card E)
   have hEdiv :=
     (theorem_12_12 M K K' P0 L H Ls E x p e

@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Background.F918D1
 public import CFSG.Quasithin.Background.F918D7
 public import CFSG.Quasithin.EmptyFaithful.A38c11FF
 public import CFSG.Quasithin.EmptyFaithful.A38c11Group
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -40,15 +42,6 @@ theorem kInv_conjSub [Finite G] {K Z U H W : Subgroup G} (hKH : K ≤ H)
   have hz := hZc _ hcw k₁ (hKH hk₁)
   rw [hz]
   exact hZW hcw
-
-theorem le_normalizer_of_forall_conj {K W : Subgroup G} (h : ∀ k ∈ K, ∀ w ∈ W, k * w * k⁻¹ ∈ W) :
-    K ≤ Subgroup.normalizer (W : Set G) := by
-  intro k hk
-  rw [Subgroup.mem_normalizer_iff]
-  intro w
-  refine ⟨fun hw => h k hk w hw, fun hw => ?_⟩
-  have := h k⁻¹ (K.inv_mem hk) _ hw
-  simpa [mul_assoc] using this
 
 theorem isNatSec_conjSub [Finite G] {K Z U H J : Subgroup G} (hKH : K ≤ H)
     (hZc : ∀ z ∈ Z, ∀ h ∈ H, h * z * h⁻¹ = z)
@@ -103,7 +96,7 @@ theorem isNatSec_conjSub [Finite G] {K Z U H J : Subgroup G} (hKH : K ≤ H)
     · refine lt_of_le_of_ne hZle (fun h => hZJ'.ne ?_)
       have h2 : J = conjSub x⁻¹ (conjSub x J) := (conjSub_conjSub_inv x J).symm
       rw [h2, ← h, hZxi]
-    · exact le_normalizer_of_forall_conj (kInv_conjSub hKH hZc hQ hZJ hJU hWKJ hxK)
+    · exact CFSG.le_normalizer_of_conj (kInv_conjSub hKH hZc hQ hZJ hJU hWKJ hxK)
     · exact hKZ
     · intro W' hZW' hW'J hKW'
       have hW'U : W' ≤ U := hW'J.trans hJxU
@@ -123,7 +116,7 @@ theorem isNatSec_conjSub [Finite G] {K Z U H J : Subgroup G} (hKH : K ≤ H)
         calc conjSub x⁻¹ W' ≤ conjSub x⁻¹ (conjSub x J) := conjSub_mono _ hW'J
           _ = J := conjSub_conjSub_inv x J
       have hKW : K ≤ Subgroup.normalizer (conjSub x⁻¹ W' : Set G) :=
-        le_normalizer_of_forall_conj
+        CFSG.le_normalizer_of_conj
           (kInv_conjSub hKH hZc hQ hZW' hW'U hW'inv hxK'')
       rcases hmin _ hZW hWJ hKW with h | h
       · left
@@ -298,7 +291,7 @@ theorem commutator_le_sum_natural
     calc h * z * h⁻¹ = z * h * h⁻¹ := by rw [hcomm]
       _ = z := by group
   have hUab : ∀ a ∈ conjClosure (VZ T M) (mcOf T), ∀ b ∈ conjClosure (VZ T M) (mcOf T),
-      a * b = b * a := fun a ha b hb => isElemAbelian_comm (S.lemma_14_5_15_two hHTM) ha hb
+      a * b = b * a := fun a ha b hb => StandardType.a8nr_comm_of_mem (S.lemma_14_5_15_two hHTM) ha hb
   have hF98 := (S.lemma_14_5_14 (S.isHz_iff.mpr hHTM)).2
   have hQ : ∀ c ∈ pCoreOf 2 (mcOf T), ∀ u ∈ conjClosure (VZ T M) (mcOf T),
       c * u * c⁻¹ * u⁻¹ ∈ quasithinOmegaOneCenter T := by

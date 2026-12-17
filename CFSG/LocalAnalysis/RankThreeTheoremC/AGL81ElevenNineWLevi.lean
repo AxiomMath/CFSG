@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.SUThreeTwoShape
 import CFSG.LocalAnalysis.RankThreeTheoremC.ParabCensus.OddW
 import CFSG.Adapters.GeneralizedFittingTop
 import CFSG.LocalAnalysis.RankThreeTheoremC.ParabCensus.Cover
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -51,14 +52,6 @@ theorem IsWBlock.eq_one_of_comm {X : Type} {A : Type*} [Group X] [Group A] [Fini
     have h := closure_two_le_of_odd_index hodd
     rw [IsSymThreeOrSUThreeTwo.closure_two kFactSUThreeTwoShape_holds hs] at h
     exact h (mem_top x)
-
-theorem map_eq_one_of_pow_two_pow {X A : Type*} [Group X] [Group A] [Finite A]
-    (hA : Odd (Nat.card A)) (f : X →* A) {x : X} {k : ℕ} (hx : x ^ (2 ^ k) = 1) : f x = 1 := by
-  have hi : ¬ 2 ∣ (⊥ : Subgroup A).index := by
-    rw [Subgroup.index_bot]
-    exact fun h => (Nat.not_even_iff_odd.mpr hA) (even_iff_two_dvd.mpr h)
-  exact (Subgroup.mem_bot).mp
-    (mem_of_pow_two_pow_eq_one hi (by rw [← map_pow, hx, map_one]))
 
 theorem wSup_le_map_of_odd_index {Q R : Type} [Group Q] [Group R] {τ : Q →* R}
     (hτ : Function.Surjective τ) {N : Subgroup Q} [hN : N.Normal] (hi : ¬ 2 ∣ N.index)
@@ -283,7 +276,7 @@ theorem map_comap_pi_le_wSup (σ : Q →* R) (hσ : Function.Surjective σ)
         exact bot_le
       have : Nontrivial ↥((blockPre β S j).map τ) := (Subgroup.nontrivial_iff_ne_bot _).mpr hbotg
       exact le_wSup_of_subnormal_of_isQuasisimple hsub
-        (Lemma512Ns.isQuasisimple_of_surjective_of_nontrivial hq f hf)
+        (UniquenessCase.UC22.uc22br4_isQuasisimple_of_surjective hq f hf)
     · have hsym : IsSymThreeOrSUThreeTwo ↥(S j) := by
         rcases hWj with ⟨hq', -⟩ | hs
         · exact absurd hq' hq
@@ -493,7 +486,7 @@ theorem actsInnerlyW_of_levi_dataP {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
   set N : Subgroup ↥(coverSub ρ P) := (Subgroup.pi Set.univ S).comap β with hNdef
   set τ := (QuotientGroup.mk' (CFSG.pCore 2 ↥P)).comp σ with hτdef
   have hτ : Function.Surjective τ := (QuotientGroup.mk'_surjective _).comp hσ
-  have hn := le_normalizer_of_commutator_le hS hc
+  have hn := le_normalizer_of_commutator_self hS hc
   have hNn : N.Normal := normal_comap_pi β S hn
   have hWB : N.map τ ≤ wSup (↥P ⧸ CFSG.pCore 2 ↥P) :=
     map_comap_pi_le_wSup σ hσ hσc hσo β S h2 hS hn hodd hW hZW'

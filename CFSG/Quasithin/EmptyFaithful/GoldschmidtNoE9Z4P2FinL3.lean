@@ -3,18 +3,13 @@ module
 public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
 namespace CFSG.Quasithin.E9P2.FinL3
 
 open Matrix
-
-theorem card_sl3 : Nat.card (SpecialLinearGroup (Fin 3) (ZMod 2)) = 168 := by
-  have h := Matrix.card_SL_field (𝔽 := ZMod 2) 3
-  rw [ZMod.card] at h
-  rw [h]
-  norm_num [Fin.prod_univ_succ]
 
 theorem not_nine_dvd_card_sl3 : ¬ 9 ∣ Nat.card (SpecialLinearGroup (Fin 3) (ZMod 2)) := by
   rw [card_sl3]

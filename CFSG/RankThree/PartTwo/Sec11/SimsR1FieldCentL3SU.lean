@@ -15,13 +15,9 @@ open CFSG.RankThree.PartTwo.KFacts (center_unitarySU_three
   nonempty_unitaryPSU_mulEquiv_projSU)
 open Matrix
 
-theorem unitaryFieldData_galoisField {m : ℕ} (hm : 1 ≤ m) :
-    UnitaryFieldData 2 m (GaloisField 2 (2 * m)) :=
-  ⟨Nat.prime_two, hm, GaloisField.card 2 _ (by omega)⟩
-
 theorem nonempty_unitarySU_mulEquiv_projSU {m : ℕ} (hm : 1 ≤ m) (hq : 2 ^ m % 3 = 1) :
     Nonempty (unitarySU 2 m (GaloisField 2 (2 * m)) 3 ≃* projSU 3 2 m) := by
-  have h := unitaryFieldData_galoisField hm
+  have h := GH74.Uniqueness.Bender.unitaryFieldData_gf hm
   obtain ⟨φ⟩ := nonempty_unitaryPSU_mulEquiv_projSU h
   have hbij : Function.Bijective (unitaryProj h 3) :=
     ⟨unitaryProj_three_injective h hq, unitaryProj_surjective h 3⟩
@@ -30,7 +26,7 @@ theorem nonempty_unitarySU_mulEquiv_projSU {m : ℕ} (hm : 1 ≤ m) (hq : 2 ^ m 
 theorem isSimpleGroup_unitarySU {m : ℕ} (hm : 2 ≤ m) (hq : 2 ^ m % 3 = 1) :
     IsSimpleGroup (unitarySU 2 m (GaloisField 2 (2 * m)) 3) ∧
       ∃ a b : unitarySU 2 m (GaloisField 2 (2 * m)) 3, a * b ≠ b * a := by
-  have h := unitaryFieldData_galoisField (m := m) (by omega)
+  have h := GH74.Uniqueness.Bender.unitaryFieldData_gf (f := m) (by omega)
   have hq2 : 2 < 2 ^ m :=
     lt_of_lt_of_le (by norm_num) (Nat.pow_le_pow_right (by norm_num) hm : 2 ^ 2 ≤ 2 ^ m)
   have hcard : Nat.card (GaloisField 2 (2 * m)) = (2 ^ m) ^ 2 := by
@@ -39,7 +35,7 @@ theorem isSimpleGroup_unitarySU {m : ℕ} (hm : 2 ≤ m) (hq : 2 ^ m % 3 = 1) :
     intro h3
     simp only [Prod.mk.injEq, true_and] at h3
     omega
-  refine isSimpleGroup_of_quasisimple_center_eq_bot
+  refine LocalAnalysis.RankFourTheoremC.PEmpty.K62BSplit.simple_of_centre
     (CFSG.LieType.Universal.Unitary.isQuasisimple_statedSU_of_card hcard le_rfl hnq).1 ?_
   rw [center_unitarySU_three (h := h) hq2, unitaryScalars_three_eq_bot_of_mod_three h hq]
 
@@ -72,7 +68,7 @@ theorem exists_injective_rankTwo_su {m : ℕ} (hm : 1 ≤ m) {r : ℕ} [Fact r.P
     (hr : r ∣ 2 ^ m + 1) :
     ∃ ψ : Multiplicative (Fin 2 → ZMod r) →* unitarySU 2 m (GaloisField 2 (2 * m)) 3,
       Function.Injective ψ := by
-  have h := unitaryFieldData_galoisField hm
+  have h := GH74.Uniqueness.Bender.unitaryFieldData_gf hm
   have hdvd : r ∣ Nat.card (GaloisField 2 (2 * m))ˣ := by
     rw [Nat.card_units, h.card, pow_mul']
     refine hr.trans ?_

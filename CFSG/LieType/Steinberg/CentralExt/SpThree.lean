@@ -5,6 +5,11 @@ public import CFSG.LieType.Steinberg.CentralExt.LiftRelations
 public import CFSG.LieType.Steinberg.CentralExt.PosLiftGen
 public import CFSG.ClassicalGroups.Symplectic.Perfect
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticModelOuterTwoPart
+import CFSG.Mathlib.Algebra.Ring.Int.Units
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.Data.Int.Init
 
 public section
 
@@ -88,18 +93,6 @@ theorem notMem_roots_of_three {v : Fin n → ℤ} {a b c : Fin n} (hab : a ≠ b
   obtain ⟨r, hr⟩ := exists_stdVec_of_mem_roots hv
   rw [← hr] at ha hb hc
   rcases stdVec_three r hab hac hbc with h | h | h <;> contradiction
-
-theorem single_add_single_apply_left {i j : Fin n} (hij : i ≠ j) (a b : ℤ) :
-    (Pi.single i a + Pi.single j b : Fin n → ℤ) i = a := by
-  simp [hij]
-
-theorem single_add_single_apply_right {i j : Fin n} (hij : i ≠ j) (a b : ℤ) :
-    (Pi.single i a + Pi.single j b : Fin n → ℤ) j = b := by
-  simp [hij.symm]
-
-theorem single_add_single_apply_of_ne {i j k : Fin n} (hki : k ≠ i) (hkj : k ≠ j) (a b : ℤ) :
-    (Pi.single i a + Pi.single j b : Fin n → ℤ) k = 0 := by
-  simp [hki, hkj]
 
 theorem abs_sign {s : ℤ} (hs : s = 1 ∨ s = -1) : |s| = 1 := by
   rcases hs with rfl | rfl <;> norm_num
@@ -253,21 +246,15 @@ theorem commC_ne_zero {α β : Fin n → ℤ} (hα : α ∈ roots (isFiniteType_
 theorem chi_negAt (v : Fin n → ℤ) (p : Fin n) : chi v (negAt (F := F) p) = (-1 : Fˣ) ^ v p :=
   chi_update v p (-1)
 
-theorem neg_one_units_ne_one [Finite F] (hF : Nat.card F = 3) : (-1 : Fˣ) ≠ 1 := fun h => by
-  have h2 := FieldThree.two_ne_zero_of_card_three hF
-  have h' : ((-1 : Fˣ) : F) = 1 := by rw [h, Units.val_one]
-  rw [Units.val_neg, Units.val_one] at h'
-  exact h2 (by linear_combination -h')
-
 theorem chi_negAt_of_odd [Finite F] (hF : Nat.card F = 3) {v : Fin n → ℤ} {p : Fin n}
     (hp : v p = 1 ∨ v p = -1) : chi v (negAt (F := F) p) ≠ 1 := by
   rw [chi_negAt]
   rcases hp with h | h <;> rw [h]
   · rw [zpow_one]
-    exact neg_one_units_ne_one hF
+    exact FieldThree.neg_one_ne_one_of_card_three hF
   · rw [zpow_neg, zpow_one, inv_eq_of_mul_eq_one_right (by rw [neg_one_mul, neg_neg] :
       (-1 : Fˣ) * -1 = 1)]
-    exact neg_one_units_ne_one hF
+    exact FieldThree.neg_one_ne_one_of_card_three hF
 
 theorem chi_negAt_of_even {v : Fin n → ℤ} {p : Fin n} (hp : v p = 0 ∨ v p = 2 ∨ v p = -2) :
     chi v (negAt (F := F) p) = 1 := by
@@ -321,12 +308,6 @@ theorem sR_add_sR {i j : Fin n} (hij : i ≠ j) {s : ℤ} (hs : s = 1 ∨ s = -1
     simp only [Pi.add_apply, Pi.single_apply]
     split_ifs <;> ring)
 
-theorem sign_cases {s : ℤ} (hs : s = 1 ∨ s = -1) : s * s = 1 := by
-  rcases hs with rfl | rfl <;> norm_num
-
-theorem neg_sign {s : ℤ} (hs : s = 1 ∨ s = -1) : -s = 1 ∨ -s = -1 := by
-  rcases hs with rfl | rfl <;> norm_num
-
 @[expose] noncomputable def j₀ (i : Fin n) : Fin n := by
   classical
   exact if h : ∃ j : Fin n, j ≠ i then h.choose else i
@@ -357,8 +338,8 @@ theorem commute_lifts {ρ σ : Fin n → ℤ} {Xρ Xσ : F → E} (hρ : SpClose
     (hxx : ∀ c d, Sp.x n F ρ c * Sp.x n F σ d = Sp.x n F σ d * Sp.x n F ρ c) {p : Fin n}
     (h1 : chi (toStd n ρ) (negAt (F := F) p) ≠ 1) (h2 : chi (toStd n σ) (negAt (F := F) p) = 1)
     (a b : F) : Xρ a * Xσ b = Xσ b * Xρ a :=
-  PosLift.commute_of_rev_sep hcen hρ.1 hρ.2.1 hσ.2.1 hxx
-    (e := TorusLift.lift hπ (tor F (negAt p))) (fun h => h1 (Units.val_eq_one.1 h))
+  RootLift.commute_lifts hcen hρ.1 hρ.2.1 hσ.2.1 hxx
+    (h := TorusLift.lift hπ (tor F (negAt p))) (fun h => h1 (Units.val_eq_one.1 h))
     (fun s => hρ.2.2 _ _ (TorusLift.map_lift hπ _) s)
     (fun t => by rw [hσ.2.2 _ _ (TorusLift.map_lift hπ _) t, h2, Units.val_one, one_mul]) a b
 
@@ -402,7 +383,7 @@ variable [Finite F] (hF : Nat.card F = 3)
 omit [Finite F] in
 include hF in
 theorem units_sq_eq_one [Finite F] (u : Fˣ) : u ^ 2 = 1 := by
-  rcases WeylLift.eq_zero_or_one_or_neg_one hF (u : F) with h | h | h
+  rcases eq_zero_or_one_or_neg_one hF (u : F) with h | h | h
   · exact absurd h u.ne_zero
   · rw [show u = 1 from Units.ext (by rw [h, Units.val_one]), one_pow]
   · rw [show u = -1 from Units.ext (by rw [h, Units.val_neg, Units.val_one])]
@@ -465,13 +446,13 @@ include hcen hπ hF in
 theorem isRootLift_sR_one :
     SpClosed.IsRootLift π (sR i j s 1) (SpClosed.X π (sR i j s 1)) :=
   isRootLift_short hcen hπ hF (sR_mem hij hs (Or.inl rfl)) (p := j)
-    (Or.inl (by rw [toStd_sR hij hs (Or.inl rfl), single_add_single_apply_right hij]))
+    (Or.inl (by rw [toStd_sR hij hs (Or.inl rfl), ggDPair_apply_right hij]))
 
 include hcen hπ hF in
 theorem isRootLift_sR_neg :
     SpClosed.IsRootLift π (sR i j s (-1)) (SpClosed.X π (sR i j s (-1))) :=
   isRootLift_short hcen hπ hF (sR_mem hij hs (Or.inr rfl)) (p := j)
-    (Or.inr (by rw [toStd_sR hij hs (Or.inr rfl), single_add_single_apply_right hij]))
+    (Or.inr (by rw [toStd_sR hij hs (Or.inr rfl), ggDPair_apply_right hij]))
 
 include hcen hπ hF in
 theorem map_Yf (a b : F) : π (Yf π i j s a b) = Sp.x n F (lR i s) (cY i j s * a * b) := by
@@ -547,7 +528,7 @@ theorem commute_short_lift {ρ : Fin n → ℤ} (hρ : ρ ∈ roots (isFiniteTyp
   obtain ⟨r, hr⟩ : ∃ r : Fin n, toStd n ρ r = 1 ∨ toStd n ρ r = -1 := by
     rcases hi with ⟨hpi, -⟩ | ⟨rfl, -⟩ | ⟨rfl, -⟩
     · exact ⟨p, by rw [hρe, single_add_single_apply_left hpq]; exact ha⟩
-    · exact ⟨q, by rw [hρe, single_add_single_apply_right hpq]; exact hb⟩
+    · exact ⟨q, by rw [hρe, ggDPair_apply_right hpq]; exact hb⟩
     · exact ⟨p, by rw [hρe, single_add_single_apply_left hpq]; exact ha⟩
   exact commute_lift_elem hcen hπ hl (isRootLift_short hcen hπ hF hρ hr) hxx (p := r)
     (chi_negAt_of_odd hF hr) (chi_lR hF i hs _) hz c
@@ -603,7 +584,7 @@ theorem Yf_neg_right (a b : F) : Yf π i j s a (-b) = (Yf π i j s a b)⁻¹ := 
 
 include hcen hπ hF in
 theorem Yf_mul (a b : F) : Yf π i j s a b = Yf π i j s (a * b) 1 := by
-  rcases WeylLift.eq_zero_or_one_or_neg_one hF b with rfl | rfl | rfl
+  rcases eq_zero_or_one_or_neg_one hF b with rfl | rfl | rfl
   · rw [Yf_zero_right hcen hπ hF hij hs, mul_zero, Yf_zero_left hcen hπ hF hij hs]
   · rw [mul_one]
   · rw [Yf_neg_right hcen hπ hF hij hs, mul_neg_one, Yf_neg_left hcen hπ hF hij hs]
@@ -628,13 +609,13 @@ theorem XL_add (c c' : F) : XL π i s (c + c') = XL π i s c * XL π i s c' := b
 include hcen hπ hF in
 theorem Yf_j₀_eq_XL (a b : F) :
     Yf π i (j₀ i) s a b = XL π i s (cY i (j₀ i) s * a * b) := by
-  have hc := cY_ne_zero (F := F) (j₀_ne hn i).symm hs (FieldThree.two_ne_zero_of_card_three hF)
+  have hc := cY_ne_zero (F := F) (j₀_ne hn i).symm hs (two_ne_zero_of_card_three hF)
   rw [XL, Yf_mul hcen hπ hF (j₀_ne hn i).symm hs, ← mul_assoc, ← mul_assoc, inv_mul_cancel₀ hc,
     one_mul]
 
 include hcen hπ hF in
 theorem map_XL (c : F) : π (XL π i s c) = Sp.x n F (lR i s) c := by
-  have hc := cY_ne_zero (F := F) (j₀_ne hn i).symm hs (FieldThree.two_ne_zero_of_card_three hF)
+  have hc := cY_ne_zero (F := F) (j₀_ne hn i).symm hs (two_ne_zero_of_card_three hF)
   rw [XL, map_Yf hcen hπ hF (j₀_ne hn i).symm hs, mul_one, ← mul_assoc, mul_inv_cancel₀ hc,
     one_mul]
 
@@ -837,7 +818,7 @@ theorem Yf_eq_XL {j : Fin n} (hij : i ≠ j) (a b : F) :
     (Xγ := SpClosed.X π β₀) (by rw [hsum3]; exact Lβ₀) Xββ₀ (p := i)
     (chi_negAt_of_even (Or.inl (by rw [cc₁]; simp [hij, hji, hi₀, hj'i, hjj, hj'j])))
     (chi_negAt_of_odd hF (by rw [cβ]; simpa [hij, hji, hi₀, hj'i, hjj, hj'j] using hs))
-  have h2F : (2 : F) ≠ 0 := FieldThree.two_ne_zero_of_card_three hF
+  have h2F : (2 : F) ≠ 0 := two_ne_zero_of_card_three hF
   set C₁ : F := (Sp.commC α₀ c₁ (1, 1) : F) with hC₁
   set C₃ : F := (Sp.commC c₁ β (1, 1) : F) with hC₃
   have hC₁0 : C₁ ≠ 0 := commC_ne_zero hα₀ hc₁ hne1 (by rw [hsum1]; exact hα) h2F
@@ -854,7 +835,7 @@ theorem Yf_eq_XL {j : Fin n} (hij : i ≠ j) (a b : F) :
     (B := SpClosed.X π c₁ 1) (D := SpClosed.X π β 1) (W := SpClosed.X π β₀) (c := C₃ * 1 * 1)
     (Xα₀β u 1) (fun w => Xc₁β₀ 1 w) (L3 1 1)
     (by rw [← TorusLift.x_neg Lc₁.1, L3, show C₃ * -1 * 1 = -(C₃ * 1 * 1) by ring])
-    (by rw [← Lβ₀.1, neg_add_cancel, TorusLift.x_zero Lβ₀.1])
+    (by rw [← Lβ₀.1, neg_add_cancel, family_zero Lβ₀.1])
     (commute_sR_lift hcen hπ hF hi₀ hs (Or.inl rfl) hz u)
     (commute_short_lift hcen hπ hF hc₁ hjj (Or.inl rfl) (Or.inr rfl) ec₁ i hs
       (Or.inl ⟨hji, hj'i⟩) hz 1)
@@ -864,7 +845,7 @@ theorem Yf_eq_XL {j : Fin n} (hij : i ≠ j) (a b : F) :
     exact key
   have hex : ∃ e, Yf π i j s a b = XL π i s e := by
     rw [Yf_mul hcen hπ hF hij hs a b]
-    rcases WeylLift.eq_zero_or_one_or_neg_one hF (a * b) with h | h | h <;> rw [h]
+    rcases eq_zero_or_one_or_neg_one hF (a * b) with h | h | h <;> rw [h]
     · exact ⟨0, by rw [Yf_zero_left hcen hπ hF hij hs, XL_zero hcen hπ hF hn i hs]⟩
     · exact ⟨_, h11⟩
     · exact ⟨_, by rw [Yf_neg_left hcen hπ hF hij hs, h11, ← XL_neg hcen hπ hF hn i hs]⟩
@@ -932,8 +913,8 @@ theorem commute_XL_lift (hn3 : 3 ≤ n) {i k : Fin n} (hik : i ≠ k) {s u : ℤ
     (hs : s = 1 ∨ s = -1) (hu : u = 1 ∨ u = -1) {z : E} {d : F}
     (hz : π z = Sp.x n F (lR k u) d) (a : F) : XL π i s a * z = z * XL π i s a := by
   have hn : 2 ≤ n := by omega
-  obtain ⟨m, hmi, hmk⟩ := Spin.exists_ne_and_ne hn3 i k
-  have hc := cY_ne_zero (F := F) hmi.symm hs (FieldThree.two_ne_zero_of_card_three hF)
+  obtain ⟨m, hmi, hmk⟩ := exists_ne_ne hn3 i k
+  have hc := cY_ne_zero (F := F) hmi.symm hs (two_ne_zero_of_card_three hF)
   have hXL : XL π i s a = Yf π i m s ((cY i m s)⁻¹ * a) 1 := by
     rw [Yf_eq_XL hcen hπ hF hn i hs hmi.symm, mul_one, ← mul_assoc, mul_inv_cancel₀ hc, one_mul]
   have hA := commute_short_lift hcen hπ hF (sR_mem hmi.symm hs (Or.inl rfl)) hmi.symm hs
@@ -968,7 +949,7 @@ theorem eq_one_of_add_of_neg [Finite F] {G' : Type*} [Group G'] {d : F → G'}
     calc d a * d a = d (-a) * d a := by rw [hneg]
       _ = 1 := by rw [← hadd, neg_add_cancel, h0]
   have h3 : d a * d a * d a = 1 := by
-    rw [← hadd, ← hadd, show a + a + a = 3 * a by ring, WeylLift.three_eq_zero hF, zero_mul, h0]
+    rw [← hadd, ← hadd, show a + a + a = 3 * a by ring, three_eq_zero_of_card hF, zero_mul, h0]
   calc d a = d a * d a * d a * (d a * d a)⁻¹ := by group
     _ = 1 := by rw [h3, h2, inv_one, one_mul]
 
@@ -1085,13 +1066,13 @@ theorem conj_short_long (hn3 : 3 ≤ n) {k l : Fin n} (hkl : k ≠ l) {u t : ℤ
           (XL π l t c₃ * XL π l t c₃') := by rw [← cρμ c₂' c₃]; group
   have hH3zero : H3 0 0 0 = 1 := by
     simp only [H3]
-    rw [TorusLift.x_zero Lδ.1, TorusLift.x_zero Lρ.1, TorusLift.x_zero Lμ.1, mul_one, mul_one]
+    rw [family_zero Lδ.1, family_zero Lρ.1, family_zero Lμ.1, mul_one, mul_one]
   have hH3inv : ∀ c₁ c₂ c₃, (H3 c₁ c₂ c₃)⁻¹ = H3 (-c₁) (-c₂) (-c₃) := fun c₁ c₂ c₃ =>
     inv_eq_of_mul_eq_one_left (by rw [hH3mul, neg_add_cancel, neg_add_cancel, neg_add_cancel,
       hH3zero])
   have hH3μ : ∀ c, H3 0 0 c = XL π l t c := fun c => by
     simp only [H3]
-    rw [TorusLift.x_zero Lδ.1, TorusLift.x_zero Lρ.1, one_mul, one_mul]
+    rw [family_zero Lδ.1, family_zero Lρ.1, one_mul, one_mul]
   have xδρ : ∀ c d, Sp.x n F ρ c * Sp.x n F δ d = Sp.x n F δ d * Sp.x n F ρ c := fun c d => by
     have h := congrArg π (cρδ c d)
     rwa [map_mul, map_mul, Lρ.2.1, Lδ.2.1] at h
@@ -1133,7 +1114,7 @@ theorem conj_short_long (hn3 : 3 ≤ n) {k l : Fin n} (hkl : k ≠ l) {u t : ℤ
               rw [e3, e4]
         _ = W a * H3 0 (C₁ * a' * b) (e + C₂ * a' ^ 2 * b) := by
               simp only [H3]
-              rw [TorusLift.x_zero Lδ.1, one_mul, Lμ.1, ← cρμ]
+              rw [family_zero Lδ.1, one_mul, Lμ.1, ← cρμ]
               group
     have e5 : W (a + a') = d a' * d a *
         H3 b (C₁ * (a + a') * b) (C₂ * a ^ 2 * b + (e + C₂ * a' ^ 2 * b)) := by
@@ -1158,9 +1139,9 @@ theorem conj_short_long (hn3 : 3 ≤ n) {k l : Fin n} (hkl : k ≠ l) {u t : ℤ
       have h1 : π (d (a + a')) = π (d a' * d a * XL π l t f) := congrArg π e6
       rw [hdk (a + a'), map_mul, map_mul, hdk a', hdk a, one_mul, one_mul, Lμ.2.1] at h1
       have hf : f = 0 := (Sp.isParametrization μ hμ).2.2
-        (h1.symm.trans (TorusLift.x_zero (SpClosed.x_add (F := F) hμ)).symm)
+        (h1.symm.trans (family_zero (SpClosed.x_add (F := F) hμ)).symm)
       rw [hf]
-      exact TorusLift.x_zero Lμ.1
+      exact family_zero Lμ.1
     rw [e6, e7, mul_one, hdz a (d a')]
   have hneg : ∀ a, d (-a) = d a := fun a => by
     set e := TorusLift.lift hπ (tor F (negAt (F := F) l))
@@ -1338,7 +1319,7 @@ theorem sep_or_conj (hn3 : 3 ≤ n) {γ δ : Fin n → ℤ} (hγ : γ ∈ roots 
       · refine Or.inl (sep k (Or.inl ?_) (by rw [eδ, single_add_single_apply_left hkl]; exact hu))
         rw [eγ, single_add_single_apply_of_ne hk.1 hk.2]
       by_cases hl : l ≠ i ∧ l ≠ j
-      · refine Or.inl (sep l (Or.inl ?_) (by rw [eδ, single_add_single_apply_right hkl]; exact hv))
+      · refine Or.inl (sep l (Or.inl ?_) (by rw [eδ, ggDPair_apply_right hkl]; exact hv))
         rw [eγ, single_add_single_apply_of_ne hl.1 hl.2]
       right
       obtain ⟨u', v', hu', hv', eδ'⟩ : ∃ u' v' : ℤ, (u' = 1 ∨ u' = -1) ∧ (v' = 1 ∨ v' = -1) ∧

@@ -35,7 +35,6 @@ public import CFSG.RankThree.PartTwo.Sec6.Statements
 public import CFSG.RankThree.S4Free.SuzukiEight
 public import CFSG.Sporadic.HeldB.Common
 public import Certificates.Certificate14953
-public import Certificates.Certificate7233Base
 public import Certificates.Certificate8166
 
 public section
@@ -109,14 +108,14 @@ theorem t158CompLU_of (hL : T158CompLin) (hU : T158CompUni) : T158CompLU := by
   | lie i =>
     obtain ⟨q, hq | hq, hsh⟩ := hc
     · obtain ⟨hcomp, h2p, hJ⟩ := hL G p L J A d b N q.exponent hpre ⟨.lie i, ⟨q, hq, rfl, hsh⟩, e⟩
-      refine ⟨hcomp, h2p, S9.catalogIs_mono (fun c hc => ?_) hJ⟩
+      refine ⟨hcomp, h2p, S10.catalogIs_imp (fun c hc => ?_) hJ⟩
       cases c with
       | lie j =>
         obtain ⟨q', hj, hq2, -⟩ := hc
         exact ⟨q', hq2, Or.inl hj⟩
       | _ => exact hc.elim
     · obtain ⟨hcomp, h2p, hJ⟩ := hU G p L J A d b N q.exponent hpre ⟨.lie i, ⟨q, hq, rfl, hsh⟩, e⟩
-      refine ⟨hcomp, h2p, S9.catalogIs_mono (fun c hc => ?_) hJ⟩
+      refine ⟨hcomp, h2p, S10.catalogIs_imp (fun c hc => ?_) hJ⟩
       cases c with
       | lie j =>
         obtain ⟨q', hq2, -, ⟨hN2, hj⟩ | ⟨-, hj⟩⟩ := hc

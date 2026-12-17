@@ -12,24 +12,13 @@ namespace ResU3Three
 
 open CFSG.Assembly Matrix
 
-theorem not_isSolvable_of_isQuasisimple {G : Type*} [Group G]
-    (h : CFSG.Assembly.IsQuasisimple G) : ¬ Group.IsSolvable G := by
-  intro hs
-  obtain ⟨h1, h2⟩ := h
-  have : Nontrivial G := by
-    obtain ⟨a, b, hab⟩ := (IsSimpleGroup.toNontrivial (G := G ⧸ Subgroup.center G)).exists_pair_ne
-    obtain ⟨a', rfl⟩ := QuotientGroup.mk_surjective a
-    obtain ⟨b', rfl⟩ := QuotientGroup.mk_surjective b
-    exact ⟨⟨a', b', fun h => hab (by rw [h])⟩⟩
-  exact (Group.IsSolvable.commutator_lt_top_of_nontrivial G).ne h1
-
 theorem not_isComponentOf_of_isSolvable {G : Type*} [Group G] {S J : Subgroup G}
     (hS : Group.IsSolvable S) : ¬ CFSG.Assembly.IsComponentOf J S := by
   rintro ⟨hJS, -, hJq⟩
   have hJsolv : Group.IsSolvable J :=
     Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hJS)
       (Subgroup.inclusion_injective hJS)
-  exact not_isSolvable_of_isQuasisimple hJq hJsolv
+  exact Line63.H5.isQuasisimple_not_isSolvable hJq hJsolv
 
 section Solv
 

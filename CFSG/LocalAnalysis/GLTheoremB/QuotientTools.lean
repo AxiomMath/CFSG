@@ -150,7 +150,7 @@ theorem isSCp_map_quotient {Z : Type*} [Group Z] [Finite Z] {p : ℕ} [hp : Fact
   obtain ⟨S, hS⟩ := hBpg.exists_le_sylow
   have hScard : Nat.card S = p ^ k := by
     rw [Sylow.card_eq_multiplicity, hPcard, Nat.factorization_mul (Nat.card_pos.ne')
-      (pow_ne_zero _ hp.out.ne_zero), Finsupp.add_apply,
+      (pow_ne_zero _ hp.out.ne_zero), add_apply,
       Nat.factorization_eq_zero_of_not_dvd hN, Nat.Prime.factorization_pow hp.out,
       Finsupp.single_eq_same, zero_add]
   set ι : S →* Z := P.subtype.comp (S : Subgroup P).subtype
@@ -206,26 +206,6 @@ theorem isSCp_map_quotient {Z : Type*} [Group Z] [Finite Z] {p : ℕ} [hp : Fact
   have hsB : ι s ∈ B := hAB ▸ ⟨s, rfl⟩
   exact ⟨ι s, hsB, congrArg Subtype.val hs⟩
 
-
-theorem commutator_eq_bot_of_normalizes {Q : Type*} [Group Q] [Finite Q] {K S : Subgroup Q}
-    (hK : IsComponentOf K ⊤) (hS : IsPGroup 2 S) (hKS : K ≤ Subgroup.normalizer (S : Set Q)) :
-    ⁅K, S⁆ = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hSH : S ≤ S ⊔ K := le_sup_left
-  have hKH : K ≤ S ⊔ K := le_sup_right
-  have hnorm : (S.subgroupOf (S ⊔ K)).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hSH).2 (sup_le Subgroup.le_normalizer hKS)
-  have hp2 : IsPGroup 2 ↥(S.subgroupOf (S ⊔ K)) :=
-    hS.of_equiv (Subgroup.subgroupOfEquivOfLe hSH).symm
-  have : Group.IsNilpotent ↥(S.subgroupOf (S ⊔ K)) := hp2.isNilpotent
-  have hsub : IsSubnormal (S.subgroupOf (S ⊔ K)) ⊤ :=
-    CFSG.ComponentClassification.Components.chain_of_mathlib_subnormal hnorm.isSubnormal
-  have h := CFSG.ComponentClassification.LocalComponents.commutes_with_solvable_subnormal
-    (K.subgroupOf (S ⊔ K)) (S.subgroupOf (S ⊔ K))
-    (CFSG.ComponentClassification.LocalComponents.of_overgroup hK hKH) hsub
-  have hmap := congrArg (Subgroup.map (S ⊔ K).subtype) h
-  simpa only [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hKH,
-    Subgroup.map_subgroupOf_eq_of_le hSH, Subgroup.map_bot] using hmap
 
 theorem centralizes_pCore_of_isSCp (i20 : Input20_1) {Q : Type} [Group Q] [Finite Q] {p : ℕ}
     (hp : p.Prime) (hp2 : p ≠ 2) {B X : Subgroup Q} (hB : IsSCp p ⊤ B) (hX : IsPGroup 2 X)

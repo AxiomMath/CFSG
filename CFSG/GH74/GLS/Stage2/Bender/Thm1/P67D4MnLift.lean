@@ -17,11 +17,6 @@ theorem d4Minus_mapsRootLines_pow {τ : Tag} {R : Type} [CommRing R]
   | zero => simpa using mapsRootLines_one
   | succ k ih => simpa only [pow_succ] using ih.mul hg
 
-theorem d4Minus_oppositionWeyl_comm (u : WeylGroup TwistTag.D4.tag) :
-    trialityOppositionWeyl * u = u * trialityOppositionWeyl := by
-  refine ext_single fun i => ?_
-  rw [mul_smul, mul_smul, trialityOppositionWeyl_smul, trialityOppositionWeyl_smul, smul_neg]
-
 theorem d4Minus_comm_mem_torus {L : Type} [Field L] {x : ModGL TwistTag.D4.tag L}
     {w : WeylGroup TwistTag.D4.tag} (hx : x ∈ monomialSubgroup TwistTag.D4.tag L)
     (hxw : MapsRootLines x w) :
@@ -35,7 +30,7 @@ theorem d4Minus_comm_mem_torus {L : Type} [Field L] {x : ModGL TwistTag.D4.tag L
     calc w⁻¹ * trialityOppositionWeyl * w * trialityOppositionWeyl⁻¹
         = w⁻¹ * (trialityOppositionWeyl * w) * trialityOppositionWeyl⁻¹ := by group
       _ = w⁻¹ * (w * trialityOppositionWeyl) * trialityOppositionWeyl⁻¹ := by
-          rw [d4Minus_oppositionWeyl_comm]
+          rw [unz_oppositionWeyl_comm]
       _ = 1 := by group
   rwa [hc] at h
 

@@ -61,11 +61,6 @@ theorem commute_pinnedX_of_orth
   · intro h
     exact hne (neg_injective h)
 
-theorem pinnedX_mem_posUnipotent
-    {K : Type} [Field K] {α : Fin TwistTag.E6.tag.rank → ℤ} (hα : IsRoot TwistTag.E6.tag α)
-    (hp : 0 < height α) (c : K) : pinnedX TwistTag.E6.tag K α c ∈ posUnipotent TwistTag.E6.tag K :=
-  Subgroup.mem_iSup_of_mem α (Subgroup.mem_iSup_of_mem ⟨hα, hp⟩ (mem_rootSubgroup.2 ⟨c, rfl⟩))
-
 theorem pinnedX_mem_negUnipotent
     {K : Type} [Field K] {α : Fin TwistTag.E6.tag.rank → ℤ} (hα : IsRoot TwistTag.E6.tag α)
     (hn : height α < 0) (c : K) : pinnedX TwistTag.E6.tag K α c ∈ negUnipotent TwistTag.E6.tag K :=

@@ -41,20 +41,6 @@ section Unitary
 variable {K : Type} [Field K] [Finite K] {ℓ f : ℕ} [Fact ℓ.Prime]
   {L : Type} [Field L] [Algebra K L] [IsAlgClosure K L] [CharP L ℓ]
 
-theorem exists_elemAbelian_pRank_three_of_a5Layer_unitary
-    (hℓ2 : ℓ = 2) (hK : Nat.card K = ℓ ^ f)
-    {Φ' : SL(6, L) ≃* SL(6, L)} {H : SL(6, L)}
-    (hfix : ∀ X : SL(6, L), X ∈ fixSubgroup Φ' ↔
-      ∃ Y ∈ unitarySet (ℓ ^ f) 6, Matrix.SpecialLinearGroup.toGL X =
-        Matrix.SpecialLinearGroup.toGL H * Y * (Matrix.SpecialLinearGroup.toGL H)⁻¹)
-    {J : Type*} [Group J] [Finite J] (ρ : ↥(fixSubgroup Φ') →* J)
-    (hρ : Function.Surjective ρ)
-    (hc : ∀ z ∈ ρ.ker, ∀ u : ↥(fixSubgroup Φ'), z * u = u * z)
-    (hk : Nat.card ρ.ker ∣ 6) {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2)
-    (hdiv : q ∣ Nat.card K - 1) :
-    ∃ F : Subgroup J, IsElemAbelian q F ∧ 3 ≤ CFSG.Open.pRank q F :=
-  exists_elemAbelian_pRank_three_of_fixSubgroup_unitary hℓ2 hK hfix ρ hρ hc hk hq hq2 hdiv
-
 end Unitary
 
 end CFSG.LocalAnalysis.GLTheoremA.Y10F.ExcE7Three

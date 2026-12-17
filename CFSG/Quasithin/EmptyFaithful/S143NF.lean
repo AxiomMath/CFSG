@@ -10,11 +10,9 @@ public import CFSG.Quasithin.EmptyFaithful.S143IG
 public import CFSG.Quasithin.EmptyFaithful.S143HD
 public import CFSG.Quasithin.EmptyFaithful.S143FF
 public import CFSG.Quasithin.EmptyFaithful.S143Final
-public import Certificates.Kernel.J4Count.FixCPairBase1
 public import CFSG.Sporadic.Schreier.J4SProfileNode
 public import CFSG.Quasithin.EmptyFaithful.S1417Glue
 public import CFSG.Quasithin.Background.B216Quotient
-public import CFSG.Quasithin.Background.B1
 public import CFSG.Quasithin.Background.G2Relaxed
 public import CFSG.Quasithin.Background.B3ThreeModel
 public import CFSG.Quasithin.Background.B3Q

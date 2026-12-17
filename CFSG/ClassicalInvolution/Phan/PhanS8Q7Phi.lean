@@ -126,10 +126,10 @@ theorem exists_phi_ne {x n p o : Vec K} (hxx : her M x x ≠ 0) (hx0 : bf M x x 
         bf M o (w + (-l) • x) = 0 := by
     intro w l h1 h2 h3 hl
     refine ⟨?_, ?_, ?_, ?_⟩
-    · rw [bf_add_right, bf_smul_right, h1, hx0]; ring
-    · rw [bf_add_right, bf_smul_right, h2, bf_comm M n x, hxn]; ring
-    · rw [bf_add_right, bf_smul_right, h3, bf_comm M p x, hxp]; ring
-    · rw [bf_add_right, bf_smul_right, bf_comm M o w, bf_comm M o x, hl]
+    · rw [D.bf_add_right, bf_smul_right, h1, hx0]; ring
+    · rw [D.bf_add_right, bf_smul_right, h2, bf_comm M n x, hxn]; ring
+    · rw [D.bf_add_right, bf_smul_right, h3, bf_comm M p x, hxp]; ring
+    · rw [D.bf_add_right, bf_smul_right, bf_comm M o w, bf_comm M o x, hl]
       field_simp
       ring
   refine ⟨w + (-lam) • x, w' + (-lam') • x, key w lam hw1 hw2 hw3 rfl,

@@ -133,7 +133,7 @@ theorem kf_sp6GL6Cen_of
       rw [Matrix.mulVec_mulVec, ← Units.val_mul, mul_inv_cancel, Units.val_one, Matrix.one_mulVec]
     have hW''inv : ∀ s ∈ Sp0, ∀ w ∈ W'', (s : Matrix (Fin 6) (Fin 6) (ZMod 2)) *ᵥ w ∈ W'' := by
       intro s hs w hw
-      simp only [hW'', Submodule.mem_comap, Matrix.toLin'_apply] at hw ⊢
+      simp only [hW'', Submodule.mem_comap, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at hw ⊢
       have := hW _ (hmemX s hs) _ hw
       have heq : ((g⁻¹ * s * g : G6) : Matrix (Fin 6) (Fin 6) (ZMod 2)) *ᵥ
           (((g⁻¹ : G6) : Matrix _ _ _) *ᵥ w) =
@@ -145,13 +145,13 @@ theorem kf_sp6GL6Cen_of
       rw [eq_bot_iff]
       intro w hw
       have : (g : Matrix (Fin 6) (Fin 6) (ZMod 2)) *ᵥ w ∈ W'' := by
-        simp only [hW'', Submodule.mem_comap, Matrix.toLin'_apply, hinv]; exact hw
+        simp only [hW'', Submodule.mem_comap, Matrix.toLin'_apply', Matrix.mulVecLin_apply, hinv]; exact hw
       rw [h, Submodule.mem_bot] at this
       rw [Submodule.mem_bot, ← hinv w, this, Matrix.mulVec_zero]
     · right
       rw [eq_top_iff]
       intro w _
       have : (g : Matrix (Fin 6) (Fin 6) (ZMod 2)) *ᵥ w ∈ W'' := by rw [h]; trivial
-      simpa only [hW'', Submodule.mem_comap, Matrix.toLin'_apply, hinv] using this
+      simpa only [hW'', Submodule.mem_comap, Matrix.toLin'_apply', Matrix.mulVecLin_apply, hinv] using this
 
 end CFSG.RankThree.PartTwo.Sec21.FF81.GL6

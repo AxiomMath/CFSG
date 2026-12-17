@@ -19,7 +19,7 @@ theorem isInnDiagPSL_three_iff_isConjByGL {Y : Type} [Group Y]
     (e : Y ≃* CFSG.Open.StatedProj (CFSG.Open.StatedSL 3 F)) (α : MulAut Y) :
     IsInnDiagPSL 3 e α ↔
       LocalBalance.Lemma54Ns.IsConjByGL (CFSG.Open.StatedSL 3 F) (MulAut.congr e α) :=
-  ⟨fun ⟨g, hg⟩ => ⟨g, mem_normalizer_statedSL g, hg⟩, fun ⟨g, _, hg⟩ => ⟨g, hg⟩⟩
+  ⟨fun ⟨g, hg⟩ => ⟨g, LocalAnalysis.GLTheoremA.S267.ModelGen.normalizer_statedSL g, hg⟩, fun ⟨g, _, hg⟩ => ⟨g, hg⟩⟩
 
 theorem isInnDiagPSL_three_iff {Y : Type} [Group Y]
     (e : Y ≃* CFSG.Open.StatedProj (CFSG.Open.StatedSL 3 F)) (α : MulAut Y) :

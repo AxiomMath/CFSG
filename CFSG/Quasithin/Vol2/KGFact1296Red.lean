@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Background.A3Structure312Defs
 public import CFSG.Quasithin.Background.B6Sections
 public import CFSG.Quasithin.Background.F8Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -39,9 +41,6 @@ theorem actBar_mk {K : Subgroup G} (x : ↥(Subgroup.normalizer (K : Set G))) (k
       ((⟨x * k * (x : G)⁻¹, (x.2 k).1 k.2⟩ : ↥K) : ↥K ⧸ CFSG.pCore 2 ↥K) :=
   rfl
 
-theorem mem_pCoreOf_iff {K : Subgroup G} (k : ↥K) :
-    (k : G) ∈ pCoreOf 2 K ↔ k ∈ CFSG.pCore 2 ↥K := CFSG.mem_openPCoreOf_iff k
-
 theorem actBar_of_mem {K : Subgroup G} (x : ↥(Subgroup.normalizer (K : Set G))) (hx : (x : G) ∈ K) :
     actBar K x = MulAut.conj ((⟨x, hx⟩ : ↥K) : ↥K ⧸ CFSG.pCore 2 ↥K) := by
   ext y
@@ -56,7 +55,7 @@ theorem actBar_eq_one_iff {K : Subgroup G} (x : ↥(Subgroup.normalizer (K : Set
   · intro h k hk
     have := congrArg (fun α : MulAut (↥K ⧸ CFSG.pCore 2 ↥K) => α (⟨k, hk⟩ : ↥K)) h
     simp only [actBar_mk, MulAut.one_apply] at this
-    rw [QuotientGroup.eq, ← mem_pCoreOf_iff] at this
+    rw [QuotientGroup.eq, ← RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523] at this
     have h2 := Subgroup.inv_mem _ this
     simp only [Subgroup.coe_mul, Subgroup.coe_inv, mul_inv_rev, inv_inv] at h2
     have h3 := (Subgroup.mem_normalizer_iff.1
@@ -68,7 +67,7 @@ theorem actBar_eq_one_iff {K : Subgroup G} (x : ↥(Subgroup.normalizer (K : Set
     ext y
     induction y using QuotientGroup.induction_on with
     | H k =>
-      rw [actBar_mk, MulAut.one_apply, QuotientGroup.eq, ← mem_pCoreOf_iff]
+      rw [actBar_mk, MulAut.one_apply, QuotientGroup.eq, ← RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523]
       have h1 := h k k.2
       have h2 := Subgroup.inv_mem _ h1
       have h3 := (Subgroup.mem_normalizer_iff.1
@@ -89,15 +88,6 @@ theorem mem_centralizerMod_iff {X K : Subgroup G} (hXN : X ≤ Subgroup.normaliz
     exact h
   · intro h
     exact ⟨hx, CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 K (hXN hx), h⟩
-
-theorem le_normalizer_of_forall {M : Type*} [Group M] {A H : Subgroup M}
-    (h : ∀ a ∈ A, ∀ y ∈ H, a * y * a⁻¹ ∈ H) : A ≤ Subgroup.normalizer (H : Set M) := by
-  intro a ha
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨fun hy => h a ha y hy, fun hy => ?_⟩
-  have := h a⁻¹ (A.inv_mem ha) _ hy
-  rwa [show a⁻¹ * (a * y * a⁻¹) * a⁻¹⁻¹ = y by group] at this
 
 @[expose] noncomputable def barOf (K B : Subgroup G) : Subgroup (↥K ⧸ CFSG.pCore 2 ↥K) :=
   (B.subgroupOf K).map (QuotientGroup.mk' (CFSG.pCore 2 ↥K))
@@ -157,7 +147,7 @@ theorem reduction [Finite G] {X K S B Q : Subgroup G} {m : ℕ} (h : Hyp1296 X K
     rw [hZ, Subgroup.mem_bot] at hzc
     exact hzc
   have hXD : X ≤ Subgroup.normalizer (D : Set G) := by
-    refine le_normalizer_of_forall fun x hx d hd => ?_
+    refine le_normalizer_of_forall_conj fun x hx d hd => ?_
     have hdX := hDX hd
     have hxd : x * d * x⁻¹ ∈ X := X.mul_mem (X.mul_mem hx hdX) (X.inv_mem hx)
     rw [hmemD _ hxd]
@@ -191,7 +181,7 @@ theorem reduction [Finite G] {X K S B Q : Subgroup G} {m : ℕ} (h : Hyp1296 X K
       have hWB : W ≤ Bb := Subgroup.map_mono (Subgroup.subgroupOf_mono K
         (CFSG.LieType.BorelTits.pCoreOf_le 2 B))
       have hWn : Bb ≤ Subgroup.normalizer (W : Set (↥K ⧸ CFSG.pCore 2 ↥K)) := by
-        refine le_normalizer_of_forall ?_
+        refine le_normalizer_of_forall_conj ?_
         rintro _ ⟨⟨y, hyK⟩, hyB, rfl⟩ _ ⟨⟨w, hwK⟩, hwB, rfl⟩
         refine ⟨⟨y * w * y⁻¹, K.mul_mem (K.mul_mem hyK hwK) (K.inv_mem hyK)⟩, ?_, ?_⟩
         · exact (Subgroup.mem_normalizer_iff.1 (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 B
@@ -297,7 +287,7 @@ theorem reduction [Finite G] {X K S B Q : Subgroup G} {m : ℕ} (h : Hyp1296 X K
         rw [hRb]
         exact Subgroup.map_mono (Subgroup.subgroupOf_mono K inf_le_right)
       have hRbn : Bb ≤ Subgroup.normalizer (Rb : Set (↥K ⧸ CFSG.pCore 2 ↥K)) := by
-        refine le_normalizer_of_forall ?_
+        refine le_normalizer_of_forall_conj ?_
         rw [hRb]
         rintro _ ⟨⟨y, hyK⟩, hyB, rfl⟩ _ ⟨⟨w, hwK⟩, hw, rfl⟩
         refine ⟨⟨y * w * y⁻¹, K.mul_mem (K.mul_mem hyK hwK) (K.inv_mem hyK)⟩, ⟨?_, ?_⟩, ?_⟩
@@ -333,7 +323,7 @@ theorem reduction [Finite G] {X K S B Q : Subgroup G} {m : ℕ} (h : Hyp1296 X K
         hW2.to_sup_of_normal_right' hD2 ((hWB.trans hBX).trans hXD)
       have hWn : B ⊔ S ≤ Subgroup.normalizer ((W ⊔ D : Subgroup G) : Set G) := by
         rw [hBD]
-        refine le_normalizer_of_forall fun x hx y hy => ?_
+        refine le_normalizer_of_forall_conj fun x hx y hy => ?_
         have hxX : x ∈ X := (sup_le hBX hDX) hx
         have hconjWD : W ⊔ D ≤ (W ⊔ D).comap (MulAut.conj x).toMonoidHom := by
           refine sup_le (fun w hw => ?_) (fun d hd => ?_)
@@ -424,7 +414,7 @@ theorem reduction [Finite G] {X K S B Q : Subgroup G} {m : ℕ} (h : Hyp1296 X K
     have hQD : D = Q := Subgroup.eq_of_le_of_card_ge h.hD h1.le
     exact h.hXQ (hQD ▸ hXD)
   have hQbN : Bb ≤ Subgroup.normalizer (Qb : Set (↥K ⧸ CFSG.pCore 2 ↥K)) := by
-    refine le_normalizer_of_forall ?_
+    refine le_normalizer_of_forall_conj ?_
     rw [hQb]
     rintro _ ⟨⟨y, hyK⟩, hyB, rfl⟩ _ ⟨⟨w, hwK⟩, hw, rfl⟩
     refine ⟨⟨y * w * y⁻¹, K.mul_mem (K.mul_mem hyK hwK) (K.inv_mem hyK)⟩, ⟨?_, ?_⟩, ?_⟩
@@ -452,7 +442,7 @@ theorem reduction [Finite G] {X K S B Q : Subgroup G} {m : ℕ} (h : Hyp1296 X K
     have e : (⟨s, hsX⟩ : ↥X) = ⟨b, h.hKX (h.hBK hb)⟩ * ⟨d, hDX hd⟩ := Subtype.ext hsd
     rw [e, map_mul, (hmemD d (hDX hd)).1 hd, mul_one]
   · exact Subgroup.map_subtype_le _
-  · refine le_normalizer_of_forall ?_
+  · refine le_normalizer_of_forall_conj ?_
     rintro _ ⟨x, ⟨p, hp, hpx⟩, rfl⟩ q hq
     have hqX : q ∈ X := (hQR.trans (hRBS.trans (sup_le hBX (h.hKS ▸ le_sup_right)))) hq
     have hxq : (x : G) * q * (x : G)⁻¹ ∈ X := X.mul_mem (X.mul_mem x.2 hqX) (X.inv_mem x.2)
@@ -464,7 +454,7 @@ theorem reduction [Finite G] {X K S B Q : Subgroup G} {m : ℕ} (h : Hyp1296 X K
     rw [e, map_mul φ, map_mul φ, map_inv φ, ← hpx, ← hφq, map_mul, map_mul, map_inv]
   · intro hPBN
     apply hPB
-    refine le_normalizer_of_forall fun p hp y hy => ?_
+    refine le_normalizer_of_forall_conj fun p hp y hy => ?_
     obtain ⟨k, rfl⟩ := QuotientGroup.mk'_surjective (CFSG.pCore 2 ↥K) p
     obtain ⟨⟨b, hbK⟩, hbB, rfl⟩ := hy
     have hkX : (k : G) ∈ X := h.hKX k.2
@@ -479,18 +469,14 @@ theorem reduction [Finite G] {X K S B Q : Subgroup G} {m : ℕ} (h : Hyp1296 X K
         k * ⟨b, hbK⟩ * k⁻¹ := rfl
     rw [e, map_mul, map_mul, map_inv]
 
-theorem le_pCore_of_normal {H : Type*} [Group H] {N : Subgroup H} (hN : N.Normal)
-    (hp : IsPGroup 2 N) : N ≤ CFSG.pCore 2 H :=
-  show N ≤ sSup {K : Subgroup H | K.Normal ∧ IsPGroup 2 K} from le_sSup ⟨hN, hp⟩
-
 theorem nonempty_modO2_equiv {H : Type} [Group H] {B : Subgroup G} {B' : Subgroup H}
     (f : ↥B →* ↥B') (hf : Function.Surjective f) (hker : IsPGroup 2 f.ker) :
     Nonempty (ModO2 B ≃* ModO2 B') := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have h1 : (CFSG.pCore 2 ↥B).map f ≤ CFSG.pCore 2 ↥B' :=
-    le_pCore_of_normal (Subgroup.Normal.map CFSG.pCore_normal f hf) (CFSG.pCore_isPGroup.map f)
+    ASVolI.burnsideC4h_le_pCore_two (Subgroup.Normal.map CFSG.pCore_normal f hf) (CFSG.pCore_isPGroup.map f)
   have h2 : (CFSG.pCore 2 ↥B').comap f ≤ CFSG.pCore 2 ↥B :=
-    le_pCore_of_normal (Subgroup.Normal.comap CFSG.pCore_normal f)
+    ASVolI.burnsideC4h_le_pCore_two (Subgroup.Normal.comap CFSG.pCore_normal f)
       (CFSG.pCore_isPGroup.comap_of_ker_isPGroup f hker)
   have hle : CFSG.pCore 2 ↥B ≤ (CFSG.pCore 2 ↥B').comap f := Subgroup.map_le_iff_le_comap.1 h1
   set g := QuotientGroup.map (CFSG.pCore 2 ↥B) (CFSG.pCore 2 ↥B') f hle with hg
@@ -550,7 +536,7 @@ theorem exists_sylow_normalizing [Finite G] {X K S B : Subgroup G} (hKX : K ≤ 
   have hψ : Function.Surjective ψ := (QuotientGroup.mk'_surjective _).comp e.surjective
   refine ⟨P.mapSurjective hψ, ?_⟩
   rw [Sylow.coe_mapSurjective]
-  refine le_normalizer_of_forall ?_
+  refine le_normalizer_of_forall_conj ?_
   rintro _ ⟨x, hx, rfl⟩ _ ⟨⟨y, hyK⟩, hyB, rfl⟩
   have hx' : x ∈ ((S₀ : Subgroup ↥X) ⊓ K.subgroupOf X).subgroupOf (K.subgroupOf X) := by
     rw [← hP]
@@ -569,14 +555,6 @@ theorem exists_sylow_normalizing [Finite G] {X K S B : Subgroup G} (hKX : K ≤ 
 section Transport
 
 variable {M M' : Type*} [Group M] [Group M']
-
-theorem map_le_normalizer_map (ι : M ≃* M') {A H : Subgroup M}
-    (h : A ≤ Subgroup.normalizer (H : Set M)) :
-    A.map ι.toMonoidHom ≤ Subgroup.normalizer ((H.map ι.toMonoidHom : Subgroup M') : Set M') := by
-  refine le_normalizer_of_forall ?_
-  rintro _ ⟨a, ha, rfl⟩ _ ⟨y, hy, rfl⟩
-  refine ⟨a * y * a⁻¹, (Subgroup.mem_normalizer_iff.1 (h ha) y).1 hy, ?_⟩
-  simp
 
 theorem innClosed_map (ι : M ≃* M') {B : Subgroup M} (hB : InnClosed B) :
     InnClosed (B.map ι.toMonoidHom) := by
@@ -637,31 +615,18 @@ theorem parConclusion_map (ι : M ≃* M') {B : Subgroup M} {m : ℕ} (hB : ParC
     (fun h => hQ2 (by rw [← hQ', h, hO2']))
     (fun h => hQ3 (by rw [← hQ', h, Subgroup.map_bot]))
     (by
-      have := map_le_normalizer_map ι.symm hQ4
+      have := map_le_normalizer_map_of_le ι.symm hQ4
       rwa [hmapB] at this)
     (by
       rw [Subgroup.card_map_of_injective ι.symm.injective]
       rw [← hO2', Subgroup.card_map_of_injective ι.injective] at hQ5
       exact hQ5)
   refine ⟨P.map ι.toMonoidHom, Subgroup.map_mono hBP, ?_, fun h => hPB ?_⟩
-  · have := map_le_normalizer_map ι hPN
+  · have := map_le_normalizer_map_of_le ι hPN
     rwa [hQ'] at this
-  · have := map_le_normalizer_map ι.symm h
+  · have := map_le_normalizer_map_of_le ι.symm h
     rwa [hmapB, Subgroup.map_map, show ι.symm.toMonoidHom.comp ι.toMonoidHom = MonoidHom.id M by
       ext x; simp, Subgroup.map_id] at this
-
-theorem center_eq_bot_of_mulEquiv (ι : M ≃* M') (h : Subgroup.center M' = ⊥) :
-    Subgroup.center M = ⊥ := by
-  rw [eq_bot_iff]
-  intro z hz
-  rw [Subgroup.mem_bot]
-  have hz' : ι z ∈ Subgroup.center M' := by
-    rw [Subgroup.mem_center_iff] at hz ⊢
-    intro w
-    obtain ⟨w', rfl⟩ := ι.surjective w
-    rw [← map_mul, ← map_mul, hz]
-  rw [h, Subgroup.mem_bot] at hz'
-  exact ι.injective (hz'.trans (map_one ι).symm)
 
 end Transport
 

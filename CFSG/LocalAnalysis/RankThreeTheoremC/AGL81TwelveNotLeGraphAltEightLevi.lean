@@ -55,7 +55,7 @@ theorem sum_linBlockLen_le (n : ℕ) (I : Set ℕ) : ∑ a : Fin n, linBlockLen 
 
 theorem pCore_gl_eq_bot_of_card_two {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2)
     (m : ℕ) : CFSG.pCore 2 (GL (Fin m) K) = ⊥ :=
-  ParabCensus.pCore_two_eq_bot_of_mulEquiv (CFSG.GH74.Exceptional.glEquivZModTwoOfCardTwo hK m)
+  CGT.PushingUpLit.CGT6.pCore_eq_bot_of_equiv (CFSG.GH74.Exceptional.glEquivZModTwoOfCardTwo hK m)
     (ParabCensus.pCore_two_gl_zmod_two_eq_bot m)
 
 theorem pCore_flagStabilizer_eq_ker_linLeviHom {K : Type} [Field K] [Finite K] [CharP K 2]

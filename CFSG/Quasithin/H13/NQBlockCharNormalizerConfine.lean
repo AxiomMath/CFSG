@@ -6,6 +6,9 @@ public import CFSG.Quasithin.H13.NQCatTitsLocal
 public import CFSG.Quasithin.H13.NQCatJ4Frattini
 public import CFSG.Quasithin.H13.NQTermUnipotentPlane
 public import CFSG.RankThree.GroupTheory.SteinbergBMFrattiniNormalizerTwoCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.LocalAnalysis.SectionRank.GroupRankTransport
 
 public section
 
@@ -175,11 +178,11 @@ theorem normal_of_linear_three_escape (hPLU : PrimeLinearThreeAmbientPlane)
     hTb.1.toSylow hTb.2
   obtain ⟨hXbn, -, hXb2, ⟨e, -⟩, -⟩ := hwit p hp hp5 _ hXpA hXpn hTXp hXp2 hXpp hXpr
   have hXbp := IsPGroup.of_equiv hXpp e
-  have hXbr := (CFSG.QuasithinUnique.Setup.Campbell.pRank_eq_of_mulEquiv e p).symm.trans hXpr
+  have hXbr := (pRank_congr_of_mulEquiv e p).symm.trans hXpr
   obtain ⟨⟨hℓ, -⟩, F, _, _, hF, ⟨eM⟩⟩ := hPSL
   have : Fact ℓ.Prime := ⟨hℓ⟩
   have hF' : Nat.card F = ℓ := by rw [hF, pow_one]
-  have hO2 := pCore_two_eq_bot_of_simple hnab
+  have hO2 := J4Fam.pCore_eq_bot_of_simple hnab
   let α : ((↥KC ⧸ CFSG.pCore 2 ↥KC) ⧸ center (↥KC ⧸ CFSG.pCore 2 ↥KC)) ⧸
       CFSG.pCore 2 ((↥KC ⧸ CFSG.pCore 2 ↥KC) ⧸ center (↥KC ⧸ CFSG.pCore 2 ↥KC)) ≃*
         CFSG.Wreathed.OddLinearThreeCentralizerCore.SL3 F ⧸
@@ -262,7 +265,7 @@ theorem normal_of_linear_three_escape (hPLU : PrimeLinearThreeAmbientPlane)
           ψ₀ ⟨(x' : G), hXN hx'G⟩ := h1.symm
     rw [h2]
     exact Subgroup.le_normalizer_map ψ₀ (Subgroup.mem_map_of_mem _
-      (mem_normalizer_subgroupOf_of_mem (hXTR (Subgroup.mem_sup_left hx'G))))
+      (uc22pwex_mem_normalizer_subgroupOf (hXTR (Subgroup.mem_sup_left hx'G))))
   have hQ'1 := hQ2 _ hQ'2 hQ'N
   have hRtriv : ∀ r ∈ pCoreOf 2 (X ⊔ T), ∀ k ∈ KC, (r * k * r⁻¹)⁻¹ * k ∈ pCoreOf 2 KC := by
     intro r hr k hk
@@ -273,7 +276,7 @@ theorem normal_of_linear_three_escape (hPLU : PrimeLinearThreeAmbientPlane)
       exact h2
     have h3 : (CFSG.SectionRank.Ccomm.autQuotient (CFSG.pCore 2 ↥KC))
         (KC.normalizerMonoidHom ⟨r, hRN hr⟩) = 1 := by
-      apply CFSG.LocalAnalysis.ComponentInitial.perfect_central_quotient_automorphism_faithful
+      apply ComponentClassification.PerfectAutomorphisms.centerQuotientHom_injective
         (↥KC ⧸ CFSG.pCore 2 ↥KC)
       rw [map_one]
       apply mulAutConjHom_injective β
@@ -477,7 +480,7 @@ theorem false_of_J4_frattini_action
     rintro _ ⟨_, ⟨y, hy, rfl⟩, rfl⟩
     obtain ⟨S₀, hS₀⟩ := hPX
     obtain ⟨x, hx, hxy⟩ :=
-      CFSG.RankThree.GroupTheory.SteinbergBM.exists_mul_mem_normalizer_sylow S₀ y.2
+      exists_mul_mem_normalizer_of_sylow S₀ y.2
     rw [hS₀] at hxy
     have hxyX : x * y ∈ normalizer (X : Set S) := mul_mem (Subgroup.le_normalizer hx) y.2
     have h1 : normalizerFrattiniConj X ⟨x * y, hxyX⟩ = normalizerFrattiniConj X y := by
@@ -587,7 +590,7 @@ theorem escaping_characteristic_normalizers_confined_of
   have hloc : LocalSQTK G := (qtkeCore_of_cat hnab hK).1
   have hKNC : KC ≤ normalizer (C : Set G) := le_of_mem_cComp hKC
   have hSQTK : CFSG.SectionRank.IsSQTKCat KC :=
-    CFSG.QuasithinUnique.Setup.Family.isSQTKCat_of_le hKNC (hloc _ hO2)
+    SectionRank.IsSQTKCat.of_le hKNC (hloc _ hO2)
   have hTK := CFSG.QuasithinUnique.L246C127.isSylowTwoOf_inf_of_isSubnormal'
     (subnormal_of_mem_cComp hKC) hTs
   have hTKs : quasithinIsSylowTwo (T.subgroupOf KC) := by
@@ -607,7 +610,7 @@ theorem escaping_characteristic_normalizers_confined_of
   have hXpA : X.subgroupOf KC ≤ AG.subgroupOf KC := fun x hx => hXleY.trans hYA hx
   have hnorm : ∀ U : Subgroup KC, (∀ u ∈ U, (u : G) ∈ H) →
       U ≤ normalizer ((X.subgroupOf KC : Subgroup KC) : Set KC) :=
-    fun _ hU u hu => mem_normalizer_subgroupOf_of_mem (hHX (hU u hu))
+    fun _ hU u hu => uc22pwex_mem_normalizer_subgroupOf (hHX (hU u hu))
   have hXpn : ((X.subgroupOf KC).subgroupOf (AG.subgroupOf KC)).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hXpA).mpr
       (hnorm _ fun u hu => hLH (hAL hu))
@@ -653,7 +656,7 @@ theorem escaping_characteristic_normalizers_confined_of
     have hYbp : Group.IsPerfect ((Y.subgroupOf KC).map η) := Group.IsPerfect.map _
     have hYX : Y ≤ normalizer (X : Set G) := (hYA.trans hAL).trans (hLH.trans hHX)
     have hYKX : Y.subgroupOf KC ≤ normalizer ((X.subgroupOf KC : Subgroup KC) : Set KC) :=
-      fun y hy => mem_normalizer_subgroupOf_of_mem (hYX hy)
+      fun y hy => uc22pwex_mem_normalizer_subgroupOf (hYX hy)
     have hYbX : (Y.subgroupOf KC).map η ≤
         normalizer (((X.subgroupOf KC).map η : Subgroup _) : Set _) :=
       (Subgroup.map_mono hYKX).trans (Subgroup.le_normalizer_map η)

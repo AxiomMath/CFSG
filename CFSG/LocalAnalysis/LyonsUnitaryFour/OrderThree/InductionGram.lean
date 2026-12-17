@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.LyonsUnitaryFour.OrderThree.OrbitCharacters
 public import CFSG.LocalAnalysis.LyonsUnitaryFour.Blocks.SylowKernel
 public import CFSG.LocalAnalysis.LyonsUnitaryFour.OrderThreeComplement
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.CharacterTheory.Blocks.CharacterCriterion
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -14,34 +18,6 @@ open scoped BigOperators Classical
 variable {G : Type} [Group G]
 
 section Centralizers
-
-theorem natCard_centralizer_mulEquiv {A : Type*} [Group A] (φ : A ≃* A) (a : A) :
-    Nat.card (Subgroup.centralizer {φ a}) = Nat.card (Subgroup.centralizer {a}) := by
-  symm
-  refine Nat.card_congr (Equiv.subtypeEquiv φ.toEquiv fun y => ?_)
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
-  change y * a = a * y ↔ φ y * φ a = φ a * φ y
-  rw [← map_mul, ← map_mul, φ.injective.eq_iff]
-
-theorem natCard_centralizer_subgroup (S : Subgroup G) (x : S) :
-    Nat.card (Subgroup.centralizer {x}) =
-      Nat.card ((S ⊓ Subgroup.centralizer {(x : G)} : Subgroup G)) := by
-  have hto : ∀ y : Subgroup.centralizer {x},
-      (y : S).val ∈ (S ⊓ Subgroup.centralizer {(x : G)} : Subgroup G) := by
-    intro y
-    refine Subgroup.mem_inf.mpr ⟨(y : S).property, ?_⟩
-    have := Subgroup.mem_centralizer_singleton_iff.mp y.property
-    exact Subgroup.mem_centralizer_singleton_iff.mpr (congrArg Subtype.val this)
-  have hinv : ∀ y : (S ⊓ Subgroup.centralizer {(x : G)} : Subgroup G),
-      (⟨y.val, (Subgroup.mem_inf.mp y.property).1⟩ : S) ∈ Subgroup.centralizer {x} := by
-    intro y
-    have := Subgroup.mem_centralizer_singleton_iff.mp (Subgroup.mem_inf.mp y.property).2
-    exact Subgroup.mem_centralizer_singleton_iff.mpr (Subtype.ext this)
-  exact Nat.card_congr
-    { toFun := fun y => ⟨(y : S).val, hto y⟩
-      invFun := fun y => ⟨⟨y.val, (Subgroup.mem_inf.mp y.property).1⟩, hinv y⟩
-      left_inv := fun _ => rfl
-      right_inv := fun _ => rfl }
 
 end Centralizers
 
@@ -119,7 +95,7 @@ theorem three_class_sum [Fintype G] {S : Subgroup G} {n : G}
   have hcent : Nat.card (Subgroup.centralizer {w j}) = c := by
     rw [hw]
     simp only
-    rw [natCard_centralizer_mulEquiv, natCard_centralizer_subgroup]
+    rw [HardMathSupport.RichardWeiss.ExceptionalClosure.AutSym.card_centralizer_map, natCard_centralizer_subgroup]
   rw [hcent] at hcard
   unfold conjClassFinset at hcard
   rw [hcls, ← hcard]
@@ -357,12 +333,6 @@ theorem scalarProduct_restrict_integer [Fintype G] (S : Subgroup G) {θ : S → 
   congr 1
   exact finite_character_conjugate_inverse data (x : G)
 
-theorem basis_character_mem_blocksIrr {A : Type} [Group A] [Fintype A]
-    (basis : FiniteIrreducibleCharacterBasis A) (label : basis.index) :
-    (basis.representation label).character ∈ CFSG.BlocksIrr A := by
-  rw [CFSG.blocksIrr_eq_irreducible_characters]
-  exact ⟨basis.representation label, basis.irreducible label, rfl⟩
-
 theorem blockInduction_mem_blocksVChar [Fintype G] (basis : FiniteIrreducibleCharacterBasis G)
     (B : Finset basis.index) (S : Subgroup G) {θ : S → ℂ} (hθ : θ ∈ CFSG.BlocksVChar S) :
     blockInduction basis B S θ ∈ CFSG.BlocksVChar G := by
@@ -377,7 +347,7 @@ theorem blockInduction_mem_blocksVChar [Fintype G] (basis : FiniteIrreducibleCha
   apply AddSubgroup.sum_mem
   intro ξ _
   apply AddSubgroup.zsmul_mem
-  exact AddSubgroup.subset_closure (basis_character_mem_blocksIrr basis ξ)
+  exact AddSubgroup.subset_closure (Semidihedral.Principal.GL2Columns.label_mem_blocksIrr basis ξ)
 
 end Integrality
 
@@ -396,7 +366,7 @@ theorem unitaryFourSylowShape_of_mulEquiv {T : Type} [Group T]
   set ψ := e₀.trans φ
   refine ⟨hcard, hcz, hsq, hsqmem, hZ, fun x hx => ?_⟩
   have hψx : ψ x ∉ Subgroup.center (CFSG.RankTwoShapes.unitaryFourW (GaloisField 2 4) hK) := by
-    rwa [mem_center_iff_of_mulEquiv ψ x]
+    rwa [mem_center_iff_equiv ψ x]
   have hfst : CFSG.RankTwoShapes.UnitaryFourW.fst (ψ x) ≠ 0 := by
     intro h0
     apply hψx
@@ -475,12 +445,12 @@ theorem lyons_order_three_local_kernel_hypotheses [Finite G] [IsSimpleGroup G]
         rw [hHcard, h2] at h1
         have h3 : H.index = Nat.card (CFSG.oddCore C) := by omega
         rw [h3]
-        exact Nat.two_dvd_ne_zero.mpr (Nat.odd_iff.mp (odd_card_oddCore C))
+        exact Nat.two_dvd_ne_zero.mpr (Nat.odd_iff.mp (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore C))
       exact ⟨hHp.toSylow hidx, IsPGroup.toSylow_coe hHp hidx⟩
     · obtain ⟨-, hP, -⟩ := unitary_four_order_four_centralizer_odd_complement hT S U hSU hu h4
       exact hP
   · intro u hu hu1
-    refine ⟨CFSG.oddCore _, inferInstance, Nat.coprime_two_left.mpr (odd_card_oddCore _), ?_⟩
+    refine ⟨CFSG.oddCore _, inferInstance, Nat.coprime_two_left.mpr (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore _), ?_⟩
     rcases hcases u hu hu1 with hZu | h4
     · obtain ⟨hquot, -⟩ := hcentral u hZu hu1
       exact IsPGroup.of_card (n := 6) (by rw [hquot]; norm_num)
@@ -546,12 +516,6 @@ theorem sum_irreducible_expansion {A : Type} [Group A] [Fintype A] {ι : Type*} 
   | some (some i, a) => conjugateCharacter S (n ^ (a : ℕ)) (lam i)
   | some (none, a) => conjugateCharacter S (n ^ (a : ℕ)) ψ
 
-theorem one_mem_blocksIrr (A : Type) [Group A] : (1 : A → ℂ) ∈ CFSG.BlocksIrr A := by
-  rw [CFSG.blocksIrr_eq_irreducible_characters]
-  refine ⟨principalFiniteComplexRepresentation A,
-    principalFiniteComplexRepresentation_isIrreducible A, ?_⟩
-  rw [principalFiniteComplexRepresentation_character]
-
 theorem conjugateCharacter_ne_one {S : Subgroup G} {m : G}
     (hm : m ∈ Subgroup.normalizer (S : Set G)) {θ : S → ℂ} (hθ : θ ≠ 1) :
     conjugateCharacter S m θ ≠ 1 := by
@@ -598,7 +562,7 @@ include hlam hψ in
 theorem orbitEnum_mem (t : Option (Option (Fin 5) × Fin 3)) :
     orbitEnum S n lam ψ t ∈ CFSG.BlocksIrr S := by
   rcases t with _ | ⟨_ | i, a⟩
-  · exact one_mem_blocksIrr S
+  · exact DirectProduct.one_mem_blocksIrr S
   · exact conjugateCharacter_mem_blocksIrr (Subgroup.pow_mem _ hn _) hψ
   · exact conjugateCharacter_mem_blocksIrr (Subgroup.pow_mem _ hn _) (hlam i).1
 
@@ -967,8 +931,8 @@ theorem lyons_order_three_principal_induction_gram [Fintype G] [IsSimpleGroup G]
     rw [conjugateCharacter_apply_one (hpow _), conjugateCharacter_apply_one (hpow _),
       (hlam i).2.1, hψ4] at this
     norm_num at this
-  · rw [hgram _ (sub_mem (hirr_vchar _ (hlam 0).1) (hirr_vchar _ (one_mem_blocksIrr Sg)))
-      _ (sub_mem (hirr_vchar _ (hlam 0).1) (hirr_vchar _ (one_mem_blocksIrr Sg)))
+  · rw [hgram _ (sub_mem (hirr_vchar _ (hlam 0).1) (hirr_vchar _ (DirectProduct.one_mem_blocksIrr Sg)))
+      _ (sub_mem (hirr_vchar _ (hlam 0).1) (hirr_vchar _ (DirectProduct.one_mem_blocksIrr Sg)))
       (by simp [(hlam 0).2.1])]
     exact hn1
   · intro i hi

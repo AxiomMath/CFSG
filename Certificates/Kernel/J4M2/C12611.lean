@@ -28,15 +28,15 @@ theorem c12611_elt {r p : Nat} (hr : r < 170) (h : eltK l0R r p = true) : l0Elt 
   have wI := (CFSG.KS.SporSch.J4B.id_enc CertificateChecks.KernelSporSch.J4Real.hK).1
   unfold eltK at h
   rw [CFSG.KC.J4Slp.strictB_eq] at h
-  obtain ⟨h1, h234⟩ := andB_parts h
-  obtain ⟨h2, h34⟩ := andB_parts h234
-  obtain ⟨h3, h4⟩ := andB_parts h34
+  obtain ⟨h1, h234⟩ := KernelCo1M.cm72_andB h
+  obtain ⟨h2, h34⟩ := KernelCo1M.cm72_andB h234
+  obtain ⟨h3, h4⟩ := KernelCo1M.cm72_andB h34
   rw [← hP.1.2] at h1 h2 h3 h4
   unfold l0Elt
   simp only [Bool.and_eq_true]
   refine ⟨⟨⟨eq_sound CertificateChecks.KernelSporSch.J4Real.hK hw wZ wZ hw h1,
     eq_sound CertificateChecks.KernelSporSch.J4Real.hK hw wfN_cE wfN_cE hw h2⟩,
-    pow_one_sound CertificateChecks.KernelSporSch.J4Real.hK hw h3⟩, ?_⟩
+    PowPf.pow_one_sound' CertificateChecks.KernelSporSch.J4Real.hK hw h3⟩, ?_⟩
   change neOK (l0P r).1 (CFSG.Sporadic.SmallF2.Native.idRows 112) = true
   rw [slpB_neOK hw wI, (CFSG.KS.SporSch.J4B.id_enc CertificateChecks.KernelSporSch.J4Real.hK).2]
   exact h4
@@ -51,11 +51,11 @@ theorem l0OK_ok : l0OK = true := by
   have hc := c12611run
   rw [slpB_forceB_eq] at hc
   unfold l0K at hc
-  obtain ⟨e0, hc⟩ := andB_parts hc
-  obtain ⟨e1, hc⟩ := andB_parts hc
-  obtain ⟨e2, hc⟩ := andB_parts hc
-  obtain ⟨e3, hc⟩ := andB_parts hc
-  obtain ⟨q7, q11⟩ := andB_parts hc
+  obtain ⟨e0, hc⟩ := KernelCo1M.cm72_andB hc
+  obtain ⟨e1, hc⟩ := KernelCo1M.cm72_andB hc
+  obtain ⟨e2, hc⟩ := KernelCo1M.cm72_andB hc
+  obtain ⟨e3, hc⟩ := KernelCo1M.cm72_andB hc
+  obtain ⟨q7, q11⟩ := KernelCo1M.cm72_andB hc
   have wZ := wfN_of rows.1
   unfold l0OK
   simp only [Bool.and_eq_true]
@@ -64,9 +64,6 @@ theorem l0OK_ok : l0OK = true := by
     c12611_elt (by norm_num) e0⟩, c12611_elt (by norm_num) e1⟩, c12611_elt (by norm_num) e2⟩,
     c12611_elt (by norm_num) e3⟩, c12611_prod (by norm_num) (by norm_num) q7⟩,
     c12611_prod (by norm_num) (by norm_num) q11⟩
-
-open CFSG.AGLEmbeddingD2.Wilson.NormalizerAction in
-theorem c12611 : l0OK = true := l0OK_ok
 
 end CertificateChecks.KernelJ4Gam
 

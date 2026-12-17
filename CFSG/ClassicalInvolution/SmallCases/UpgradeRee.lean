@@ -85,7 +85,7 @@ theorem false_of_isClassicalMember_of_reeTitsModel {p f : ℕ} [Fact p.Prime] {G
   obtain ⟨-, -, hcen, -⟩ := LiteratureLocal.ward_kleidman_small_Ree_involution_centralizer_maximal
     a ha G hree
   obtain ⟨L, hLC, hinf, hsup, -, -⟩ := hcen z hK.orderOf_eq_two
-  have hKC : K ≤ Subgroup.centralizer ({z} : Set G) := isSubnormal_le hK.subnormal
+  have hKC : K ≤ Subgroup.centralizer ({z} : Set G) := IsSubnormal.le hK.subnormal
   have hKL : K ≤ L := le_of_perfect_of_sup_eq_centralizer hLC hsup hKC hK.perfect
   have hz : z ∈ Subgroup.zpowers z ⊓ L := ⟨Subgroup.mem_zpowers z, hKL hK.mem⟩
   rw [hinf, Subgroup.mem_bot] at hz

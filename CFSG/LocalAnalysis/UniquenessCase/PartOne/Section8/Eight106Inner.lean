@@ -7,6 +7,8 @@ import CFSG.LocalAnalysis.ComponentClassification.LiteratureLocalPComponentCore
 import CFSG.RankThree.PartOne.TAIL.QStruct
 public import CFSG.LocalAnalysis.UniquenessCase.UC22Defs
 import CFSG.RankThree.PartOne.CTP.StrongPGlue
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -125,24 +127,6 @@ private lemma not_mem_pCore_two_of_orderOf_eq_odd_prime {K : Subgroup G} {p : �
   rw [hw1, orderOf_one] at hword
   exact (Fact.out : p.Prime).ne_one hword.symm
 
-omit [Finite G] in
-private lemma normal_subgroupOf_inf_of_le_normalizer {Y K : Subgroup G}
-    (hKY : K ≤ normalizer (Y : Set G)) : ((Y ⊓ K).subgroupOf K).Normal := by
-  refine Subgroup.normal_subgroupOf_of_le_normalizer (N := Y ⊓ K) (H := K) ?_
-  intro k hk
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  have hx := Subgroup.mem_normalizer_iff.mp (hKY hk) x
-  constructor
-  · rintro ⟨hxY, hxK⟩
-    exact ⟨hx.mp hxY, K.mul_mem (K.mul_mem hk hxK) (K.inv_mem hk)⟩
-  · rintro ⟨hxY, hxK⟩
-    have hKx : x ∈ K := by
-      have h : k⁻¹ * (k * x * k⁻¹) * k = x := by group
-      rw [← h]
-      exact K.mul_mem (K.mul_mem (K.inv_mem hk) hxK) hk
-    exact ⟨hx.mpr hxY, hKx⟩
-
 private lemma eq_top_of_normal_of_not_le_pCore {K : Subgroup G} (hK : ⁅K, K⁆ = K)
     (hKs : IsSimpleGroup (Bar2 K)) {Q : Subgroup ↥K} (hQ : Q.Normal)
     (hQn : ¬ Q ≤ CFSG.pCore 2 ↥K) : Q = ⊤ := by
@@ -177,7 +161,7 @@ private lemma eq_top_of_normal_of_not_le_pCore {K : Subgroup G} (hK : ⁅K, K⁆
     rw [hPmapTop] at h
     exact h.of_equiv Subgroup.topEquiv
   have : Group.IsPerfect ↥K := Subgroup.isPerfect_iff.mpr hK
-  exact CFSG.ComponentClassification.LiteratureLocal.eq_top_of_isPGroup_quotient_of_perfect Q hquot2
+  exact eq_top_of_perfect_pgroup_quotient Q hquot2
 
 private lemma mem_of_orderOf_eq_prime (hSch : CFSG.LocalAnalysis.RankThreeUC.S15.KSch)
     {X K Y M : Subgroup G} (hXk : CFSG.Open.IsKGroup ↥X) (hY : CFSG.Open.IsComponentOf Y X)

@@ -15,8 +15,6 @@ namespace CFSG.KC.YoshQ
 open CFSG.KC.Enum CFSG.KS
 open scoped commutatorElement
 
-theorem strictB_eqU (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
-
 theorem eqN_trans {x y z : Nat} (h1 : eqN 16 5 x y = true) (h2 : eqN 16 5 y z = true) :
     eqN 16 5 x z = true := by
   unfold eqN at *
@@ -39,7 +37,7 @@ theorem memT_eq {P M : Nat} {T : Nat → Nat} {lE : List Nat} (hT : ueT P M T lE
   rw [Bool.and_eq_true, Nat.beq_eq, List.all_eq_true] at hT
   obtain ⟨hM, hE⟩ := hT
   unfold memT memN
-  rw [strictB_eqU, Co2Shape.hasBit_eq, hM, hmask, testBit_hmaskF]
+  rw [CFSG.KS.PF.strictB_eqP, PK.hasBit_eq, hM, hmask, testBit_hmaskF]
   simp only [Nat.zero_testBit, Bool.false_or]
   apply Bool.eq_iff_iff.2
   simp only [Bool.and_eq_true, List.any_eq_true, beq_iff_eq]
@@ -57,7 +55,7 @@ theorem memT_eq {P M : Nat} {T : Nat → Nat} {lE : List Nat} (hT : ueT P M T lE
 theorem cInI_eq (c a b : Nat) :
     cInI (pidn 16 5) c a (invN 16 5 a) b (invN 16 5 b) = commInN 16 5 c a b := by
   unfold cInI commInN comN
-  rw [strictB_eqU]
+  rw [CFSG.KS.PF.strictB_eqP]
 
 theorem allPtU_iff (k : Nat) (f : Nat → Bool) : allPtU k f = true ↔ ∀ p < k, f p = true := by
   induction k with
@@ -116,7 +114,7 @@ theorem cInPt_eq (one c a ai b bi : Nat) : cInPt one c a ai b bi = cInI one c a 
     rw [Nat.beq_eq, ← apN_pmN ai bi, ← apN_pmN a b,
       apN_pmN (pmN 16 5 a b) (pmN 16 5 ai bi) i, fPU_lt hi, fNU_eq]
   unfold cInPt cInI
-  simp only [strictB_eqU, key]
+  simp only [CFSG.KS.PF.strictB_eqP, key]
   cases eqN 16 5 (pmN 16 5 (pmN 16 5 a b) (pmN 16 5 ai bi)) one <;> rfl
 
 theorem ueV_of_P {c : Nat} {lE LI YL YI MK : List Nat} (h : ueVP c lE LI YL YI MK = true) :
@@ -208,7 +206,7 @@ theorem cInI_iff {c x xi y yi : Nat} (hc : invOkU (pidn 16 5) c c = true)
     rfl
   have gt := goodU_pmN (goodU_pmN gx y) (pmN 16 5 xi yi)
   unfold cInI
-  rw [strictB_eqU, Bool.or_eq_true, eqN_iff_toFU gt goodU_pidn, eqN_iff_toFU gt gc, ht,
+  rw [CFSG.KS.PF.strictB_eqP, Bool.or_eq_true, eqN_iff_toFU gt goodU_pidn, eqN_iff_toFU gt gc, ht,
     toFU_pidn, ← (coe_mkPU hc).1, ← Equiv.Perm.coe_one, DFunLike.coe_fn_eq, DFunLike.coe_fn_eq]
 
 theorem comm_prod_memU {H : Type*} [Group H] {c b : H} (hc : c * c = 1) (S : List H)
@@ -251,10 +249,10 @@ theorem toFU_evalWU {G : List Nat}
 theorem ue5_of_G {c : Nat} {lE LI G : List Nat} {W : List (List Nat)}
     (h : ue5G c lE LI G W = true) : ue5 c lE LI = true := by
   unfold ue5G at h
-  simp only [strictB_eqU, Bool.and_eq_true, List.all_eq_true, Nat.ble_eq] at h
+  simp only [CFSG.KS.PF.strictB_eqP, Bool.and_eq_true, List.all_eq_true, Nat.ble_eq] at h
   obtain ⟨⟨⟨⟨hc, hE⟩, hG⟩, hl⟩, hW⟩ := h
   unfold ue5
-  simp only [strictB_eqU, List.all_eq_true]
+  simp only [CFSG.KS.PF.strictB_eqP, List.all_eq_true]
   intro p hp q hq
   have hGi : ∀ g ∈ G, invOkU (pidn 16 5) g (invN 16 5 g) = true := fun g hg => (hG g hg).1.1
   have hp1 : p.1 ∈ lE := (List.of_mem_zip hp).1
@@ -356,24 +354,24 @@ theorem ueN_of_F {GE GS lE lS LI YL YI MK : List Nat} {c P M : Nat} {T : Nat →
   obtain ⟨hLI, hYI⟩ := hI
   subst hLI hYI
   unfold ueY at hY
-  simp only [strictB_eqU, hm, beq_iff_eq] at hY
+  simp only [CFSG.KS.PF.strictB_eqP, hm, beq_iff_eq] at hY
   unfold ueV at hV
-  simp only [strictB_eqU, Bool.and_eq_true, beq_iff_eq, zip_map_selfU, List.map_map,
+  simp only [CFSG.KS.PF.strictB_eqP, Bool.and_eq_true, beq_iff_eq, zip_map_selfU, List.map_map,
     Function.comp_def, cInI_eq] at hV
   obtain ⟨hMK, hpop⟩ := hV
   subst hMK
   unfold ueR at hR
-  simp only [strictB_eqU, Bool.and_eq_true] at hR
+  simp only [CFSG.KS.PF.strictB_eqP, Bool.and_eq_true] at hR
   obtain ⟨⟨⟨r1, r3⟩, r4⟩, r6⟩ := hR
   unfold ueN
   rw [hY]
   simp only [Bool.and_eq_true]
   refine ⟨⟨⟨⟨⟨⟨⟨r1, ?_⟩, r3⟩, r4⟩, ?_⟩, r6⟩, ?_⟩, ?_⟩
   · unfold ue2 at h2
-    simp only [strictB_eqU, hm] at h2
+    simp only [CFSG.KS.PF.strictB_eqP, hm] at h2
     exact h2
   · unfold ue5 at h5
-    simp only [strictB_eqU, zip_map_selfU, List.all_map, Function.comp_def, cInI_eq] at h5
+    simp only [CFSG.KS.PF.strictB_eqP, zip_map_selfU, List.all_map, Function.comp_def, cInI_eq] at h5
     exact h5
   · rw [List.all_eq_true]
     intro y hy

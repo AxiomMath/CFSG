@@ -174,7 +174,7 @@ theorem exists_a10Pic {A : Subgroup G} {c : G} {L Y₀ : Subgroup G} (h : Sec17S
     refine ⟨Subgroup.mem_centralizer_singleton_iff.mpr (hLcent l hl), ?_⟩
     exact (alternatingGroup.normal (α := Fin 10)).conj_mem _
       (projTen_mem_alternatingGroup Y₀ φ l) g'
-  have hHp : ⁅H, H⁆ = H := commutator_map_conj_self hperf g'
+  have hHp : ⁅H, H⁆ = H := CFSG.RankThree.PartTwo.Sec17.Proof171Gen.commutator_map_conj_self hperf g'
   have hH7 : 2520 ≤ Nat.card H := by
     rwa [hH, Subgroup.card_map_of_injective (MulAut.conj g').injective]
   have hmemH : ∀ l : ↥Y₀, (l : G) ∈ L → g' * π l * g'⁻¹ ∈ H := fun l hl =>

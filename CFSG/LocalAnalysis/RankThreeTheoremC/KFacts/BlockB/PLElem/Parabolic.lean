@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.BlockB.PLElem.SURank
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockParabThreeLeviMain
 import CFSG.RankThree.PartOne.N143.Inspect613Even
+import CFSG.Mathlib.Algebra.Star.Basic
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Shared.Adapters.LinearCatalogStated
 
 public section
 
@@ -22,26 +25,6 @@ open CFSG.Open CFSG.AGLEmbedding CFSG.AGLEmbedding.ParabHub CFSG.QuasithinUnique
 
 section Free
 
-theorem isElemAbelian_of_map_three {W W₁ : Type*} [Group W] [Group W₁] {ρ : W →* W₁}
-    (hcop : Nat.Coprime 3 (Nat.card ρ.ker)) {J : Subgroup W}
-    (hE : ∀ U₁ : Subgroup W₁, U₁ ≤ J.map ρ → IsPGroup 3 U₁ → IsElemAbelian 3 U₁) :
-    ∀ U : Subgroup W, U ≤ J → IsPGroup 3 U → IsElemAbelian 3 U := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  intro U hUJ hU
-  have hU1 := hE (U.map ρ) (Subgroup.map_mono hUJ) (hU.map ρ)
-  have hinj : ∀ x ∈ U, ρ x = 1 → x = 1 := fun x hx h1 => by
-    obtain ⟨e, he⟩ := hU ⟨x, hx⟩
-    exact eq_one_of_mem_of_coprime_three hcop h1 (by simpa using congrArg Subtype.val he)
-  refine ⟨⟨⟨fun x y => Subtype.ext ?_⟩⟩, fun x hx => ?_⟩
-  · have hc := hU1.1.is_comm.comm ⟨ρ x, x, x.2, rfl⟩ ⟨ρ y, y, y.2, rfl⟩
-    have hc' : ρ ((x : W) * (y : W) * ((y : W) * (x : W))⁻¹) = 1 := by
-      have := congrArg Subtype.val hc
-      simp only [Subgroup.coe_mul] at this
-      rw [map_mul, map_inv, map_mul, map_mul, this, mul_inv_cancel]
-    have := hinj _ (mul_mem (mul_mem x.2 y.2) (inv_mem (mul_mem y.2 x.2))) hc'
-    simpa using mul_inv_eq_one.1 this
-  · exact hinj _ (pow_mem hx 3) (by rw [map_pow]; exact hU1.2 _ ⟨x, hx, rfl⟩)
-
 theorem isElemAbelian_of_model_two_of_pRank (hGA : CFSG.Open.GriessAllModelsStatement)
     {Y₁ X : Type} [Group Y₁] [Finite Y₁] [Group X] (hY₁ : Group.IsPerfect Y₁) (ρ₁ : Y₁ →* X)
     (hρ₁ : Function.Surjective ρ₁) (hk : ρ₁.ker ≤ Subgroup.center Y₁) (h3 : IsPGroup 3 ρ₁.ker)
@@ -54,7 +37,7 @@ theorem isElemAbelian_of_model_two_of_pRank (hGA : CFSG.Open.GriessAllModelsStat
     ∀ U : Subgroup Y₁, U ≤ J₁ → IsPGroup 3 U → IsElemAbelian 3 U := by
   have : Finite X := Finite.of_surjective ρ₁ hρ₁
   obtain ⟨hTb, hNb, hJb, hperfb⟩ := map_overgroup_of_central hρ₁ hk T₁ hNJ hJ hperf
-  obtain ⟨Tb, hTb'⟩ := exists_sylow_of_isSylowTwoOf_top hTb
+  obtain ⟨Tb, hTb'⟩ := Quasithin.wj_sylow_of_top hTb
   rw [← hTb'] at hNb hJb
   by_cases htu : t = .PSU
   · subst htu
@@ -166,7 +149,7 @@ theorem isElemAbelian_of_small (hGA : CFSG.Open.GriessAllModelsStatement) {Y₁ 
           have hperm :
               ((e (ρ₁ l) : alternatingGroup (Fin 6)) : Equiv.Perm (Fin 6)) ^ 3 ^ k = 1 := by
             rw [← Subgroup.coe_pow, ← map_pow, ← map_pow, hlk, map_one, map_one, Subgroup.coe_one]
-          have h3' := perm_fin_six_pow_three_eq_one hperm
+          have h3' := pow_three_of_three_pow hperm
           have : ρ₁ (l ^ 3) = 1 := by
             apply e.injective
             rw [map_pow, map_pow, map_one]
@@ -203,8 +186,8 @@ theorem isElemAbelian_of_small (hGA : CFSG.Open.GriessAllModelsStatement) {Y₁ 
       obtain ⟨dd, hv⟩ := d
       simp only at hd'
       subst hd'
-      obtain ⟨hp, hf⟩ := primePower_eq_of_card_eq Nat.prime_seven hq
-      have hc := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+      obtain ⟨hp, hf⟩ := primePower_eq_of_card Nat.prime_seven hq
+      have hc := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
       rw [hp, hf] at hc
       have hM : Nat.Coprime 3 (Nat.card (hopfMultiplier X)) := by
         rw [card_hopfMultiplier_of_statedClassicalModel hGA hc]
@@ -215,7 +198,7 @@ theorem isElemAbelian_of_small (hGA : CFSG.Open.GriessAllModelsStatement) {Y₁ 
       obtain ⟨dd, hv⟩ := d
       simp only at hd'
       subst hd'
-      obtain ⟨hp, hf⟩ := primePower_eq_of_card_eq Nat.prime_three hq
+      obtain ⟨hp, hf⟩ := primePower_eq_of_card Nat.prime_three hq
       have hc := CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA 2 q hv e
       rw [hp, hf] at hc
       have hM : Nat.Coprime 3 (Nat.card (hopfMultiplier X)) := by
@@ -233,7 +216,7 @@ theorem parabolicThreeElemOfRank_of (hGA : CFSG.Open.GriessAllModelsStatement) :
     ParabolicThreeElemOfRank := by
   intro Y _ _ hY hcl hr T J hT hNJ hJ hperf
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨S, rfl⟩ := exists_sylow_of_isSylowTwoOf_top hT
+  obtain ⟨S, rfl⟩ := Quasithin.wj_sylow_of_top hT
   have : Group.IsPerfect Y := ⟨hY.1⟩
   set O : Subgroup Y := primeComplementCore (G := Y) 3 with hOdef
   have hO3 : ¬ 3 ∣ Nat.card O :=
@@ -245,10 +228,10 @@ theorem parabolicThreeElemOfRank_of (hGA : CFSG.Open.GriessAllModelsStatement) :
       (by rw [hker₀]; exact primeComplementCore_coprime 3) ?_
     obtain ⟨hT₁, hN₁, hJ₁, hperf₁⟩ :=
       map_overgroup_of_central hρ₀ (hker₀.le.trans hO) S hNJ hJ hperf
-    obtain ⟨S₁, hS₁⟩ := exists_sylow_of_isSylowTwoOf_top hT₁
+    obtain ⟨S₁, hS₁⟩ := Quasithin.wj_sylow_of_top hT₁
     rw [← hS₁] at hN₁ hJ₁
     have hY₁ : Group.IsPerfect (Y ⧸ O) := Group.IsPerfect.ofSurjective hρ₀
-    have hX := center_centerQuotient_eq_bot hY
+    have hX := GLTheoremA.Y10F.center_centerQuot_eq_bot hY
     have hr₁ : CFSG.Open.pRank 3 (⊤ : Subgroup (Y ⧸ O)) ≤ 3 := by
       rw [CFSG.SectionRank.pRank_quotient_eq O hO3]
       exact hr

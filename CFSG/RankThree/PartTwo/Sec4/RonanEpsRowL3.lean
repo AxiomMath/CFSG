@@ -9,6 +9,16 @@ public import CFSG.RankThree.PartTwo.KFacts.KS21Mult
 public import CFSG.RankThree.PartTwo.Sec19.Item19Res2ProofSplitSp4
 public import CFSG.RankThree.PartTwo.Sec4.RonanEpsLieTools
 public import CFSG.RankThree.PartTwo.Sec4.RonanKChevTwoSpFour
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_2
 
 public section
 
@@ -21,16 +31,6 @@ open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.Lin
 open CFSG.Assembly.RankThreeEven (projSL)
 open CFSG.GH74.GLS.IVK (fixedField)
 open scoped commutatorElement
-
-theorem two_pow_mod_three_of_even {n : ℕ} (hn : Even n) : 2 ^ n % 3 = 1 := by
-  obtain ⟨k, rfl⟩ := hn
-  rw [← two_mul, pow_mul]
-  norm_num [Nat.pow_mod]
-
-theorem two_pow_mod_three_of_odd {n : ℕ} (hn : Odd n) : 2 ^ n % 3 = 2 := by
-  obtain ⟨k, rfl⟩ := hn
-  rw [pow_succ, pow_mul]
-  norm_num [Nat.mul_mod, Nat.pow_mod]
 
 theorem three_ne_zero_of_charTwo (F : Type) [Field F] [CharP F 2] : (3 : F) ≠ 0 := by
   intro h
@@ -53,30 +53,6 @@ theorem two_dvd_card_of_isTypeEpsCube {X : Type} [Group X] (h : IsTypeEpsCube X)
   · rcases key with h2 | h2
     · exact dvd_mul_of_dvd_left (dvd_pow h2 (by norm_num)) _
     · exact dvd_mul_of_dvd_right (dvd_mul_of_dvd_left h2 _) _
-
-theorem exists_omega_of_card {F : Type} [Field F] [Finite F] {n : ℕ} (hF : Nat.card F = 2 ^ n)
-    (hn : Even n) : ∃ ω : F, ω ^ 2 + ω + 1 = 0 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have h3 : 3 ∣ Nat.card Fˣ := by
-    rw [Nat.card_units, hF]
-    have := two_pow_mod_three_of_even hn
-    omega
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' 3 h3
-  have hx3 : (x : F) ^ 3 = 1 := by
-    have h := pow_orderOf_eq_one x
-    rw [hx] at h
-    have := congrArg (fun y : Fˣ => (y : F)) h
-    simpa using this
-  have hx1 : (x : F) ≠ 1 := by
-    intro h
-    have hx' : x = 1 := Units.ext h
-    rw [hx', orderOf_one] at hx
-    norm_num at hx
-  refine ⟨x, ?_⟩
-  have h : ((x : F) - 1) * ((x : F) ^ 2 + x + 1) = 0 := by linear_combination hx3
-  rcases mul_eq_zero.mp h with h | h
-  · exact absurd (sub_eq_zero.mp h) hx1
-  · exact h
 
 theorem false_of_fieldCase {F : Type} [Field F] [Finite F] [CharP F 2] {n : ℕ}
     (hF : Nat.card F = 2 ^ n) (hn : Even n) (hn2 : 2 ≤ n)
@@ -122,8 +98,8 @@ theorem false_of_fieldCase {F : Type} [Field F] [Finite F] [CharP F 2] {n : ℕ}
   have hcube : Nat.card F = (2 ^ m) ^ 3 := by rw [hF, ← pow_mul, mul_comm]
   have hK₀ : Nat.card (fixedField φ) = 2 ^ m := card_fixedField_of_orderOf_eq_three hφ hcube
   have hmod : 2 ^ m % 3 = 1 := by
-    have h1 := two_pow_mod_three_of_even hn
-    rw [show 2 ^ (3 * m) = (2 ^ m) ^ 3 by rw [← pow_mul, mul_comm], cube_mod_three] at h1
+    have h1 := two_pow_mod_three_even hn
+    rw [show 2 ^ (3 * m) = (2 ^ m) ^ 3 by rw [← pow_mul, mul_comm], pow_three_mod_three] at h1
     exact h1
   have ψ : fixedField φ ≃+* GaloisField 2 m :=
     CFSG.ClassicalModels.finiteFieldEquivGaloisField (fixedField φ) 2 m (by omega) hK₀
@@ -165,11 +141,6 @@ theorem slPi_true_eq_range (F : Type) [Field F] (q : ℕ) :
     slPi true 3 q F = Matrix.SpecialLinearGroup.toGL.range :=
   CFSG.Open.StatedAPI.statedSL_eq_range_toGL 3 F
 
-theorem scalar_mem_center {F : Type} [Field F] (v : Fˣ) :
-    Matrix.GeneralLinearGroup.scalar (Fin 3) v ∈ Subgroup.center (GL (Fin 3) F) := by
-  rw [Matrix.GeneralLinearGroup.center_eq_range_scalar]
-  exact ⟨v, rfl⟩
-
 theorem mem_C0 {F : Type} [Field F] {g : GL (Fin 3) F} {x : Matrix.SpecialLinearGroup (Fin 3) F} :
     x ∈ C0 g ↔ Matrix.SpecialLinearGroup.toGL x * g = g * Matrix.SpecialLinearGroup.toGL x :=
   Subgroup.mem_comap.trans Subgroup.mem_centralizer_singleton_iff
@@ -203,21 +174,6 @@ theorem conjAut_proj_eq_self_of_comm {F : Type} [Field F] (g : GL (Fin 3) F)
     (hx : Matrix.SpecialLinearGroup.toGL x * g = g * Matrix.SpecialLinearGroup.toGL x) :
     conjAut 3 F g (LinearFlag.proj 3 F x) = LinearFlag.proj 3 F x := by
   rw [conjAut_proj, slConj_eq_of_comm hx]
-
-theorem commutatorElement_mul_central_eq {G : Type*} [Group G] {a b z w : G}
-    (hz : z ∈ Subgroup.center G) (hw : w ∈ Subgroup.center G) : ⁅a * z, b * w⁆ = ⁅a, b⁆ := by
-  have hz' := Subgroup.mem_center_iff.mp hz
-  have hw' := Subgroup.mem_center_iff.mp hw
-  have hzx : ∀ x : G, z * x * z⁻¹ = x := fun x => by
-    rw [(hz' x).symm, mul_assoc, mul_inv_cancel, mul_one]
-  have hwx : ∀ x : G, w * x * w⁻¹ = x := fun x => by
-    rw [(hw' x).symm, mul_assoc, mul_inv_cancel, mul_one]
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * z * (b * w) * (a * z)⁻¹ * (b * w)⁻¹
-      = a * (z * (b * w) * z⁻¹) * a⁻¹ * (b * w)⁻¹ := by group
-    _ = a * (b * w) * a⁻¹ * (b * w)⁻¹ := by rw [hzx]
-    _ = a * b * (w * a⁻¹ * w⁻¹) * b⁻¹ := by group
-    _ = a * b * a⁻¹ * b⁻¹ := by rw [hwx]
 
 theorem map_proj_commutator_comap {F : Type} [Field F] [Finite F]
     (K : Subgroup (projectiveSL 3 F)) [Group.IsPerfect ↥K] :
@@ -258,7 +214,7 @@ theorem isPerfect_commutator_comap {F : Type} [Field F] [Finite F]
     intro a ha b hb
     obtain ⟨a', ha', z, hz, rfl⟩ := hdec a ha
     obtain ⟨b', hb', w, hw, rfl⟩ := hdec b hb
-    rw [commutatorElement_mul_central_eq hz hw]
+    rw [commutatorElement_mul_center hz hw]
     exact Subgroup.commutator_mem_commutator ha' hb'
   have hperf : (⁅(⊤ : Subgroup ↥K₁), ⊤⁆ : Subgroup ↥K₁) = ⊤ := by
     have hT : (⊤ : Subgroup ↥K₁).map K₁.subtype = K₁ := by
@@ -293,7 +249,7 @@ theorem commutator_comap_le_C0 {F : Type} [Field F] [Finite F] (K : Subgroup (pr
   obtain ⟨za, hza, hθa⟩ := hdec a ha
   obtain ⟨zb, hzb, hθb⟩ := hdec b hb
   have hθ : slConj g ⁅a, b⁆ = ⁅a, b⁆ := by
-    rw [map_commutatorElement, hθa, hθb, commutatorElement_mul_central_eq hza hzb]
+    rw [map_commutatorElement, hθa, hθb, commutatorElement_mul_center hza hzb]
   exact mem_C0.mpr (comm_of_slConj_eq hθ)
 
 theorem not_odd_card_C0 {F : Type} [Field F] [Finite F] [CharP F 2] (g : GL (Fin 3) F)
@@ -454,7 +410,7 @@ theorem false_of_sl2_residual {F : Type} [Field F] [Finite F] [CharP F 2] {n : �
   have eR' : ↥R' ≃* ↥R := MulEquiv.ofBijective Ein hEin
   have e : ↥R' ≃* Matrix.SpecialLinearGroup (Fin 2) F := eR'.trans ψR
   have hZR' : Subgroup.center ↥R' = ⊥ :=
-    RonanK429.center_eq_bot_of_mulEquiv e Sec19.Item19Res2Proof.center_sl2_eq_bot
+    GorensteinWalter.center_eq_bot_of_mulEquiv e center_SL2_eq_bot'
   set f : ↥R' →* LinearFlag.projectiveSL 3 F := (LinearFlag.proj 3 F).comp R'.subtype with hf
   have hinj : Function.Injective f := by
     rw [injective_iff_map_eq_one]
@@ -473,9 +429,9 @@ theorem false_of_sl2_residual {F : Type} [Field F] [Finite F] [CharP F 2] {n : �
   have ιN : ↥N ≃* Matrix.SpecialLinearGroup (Fin 2) F :=
     (MonoidHom.ofInjective hinj).symm.trans e
   have hZN : Subgroup.center ↥N = ⊥ :=
-    RonanK429.center_eq_bot_of_mulEquiv ιN Sec19.Item19Res2Proof.center_sl2_eq_bot
+    GorensteinWalter.center_eq_bot_of_mulEquiv ιN center_SL2_eq_bot'
   have hNq : IsQuasisimple ↥N :=
-    CFSG.LocalCores.isQuasisimple_of_mulEquiv ιN.symm (RonanKChevTwo.SpFour.isQuasisimple_sl2 h4)
+    CFSG.LocalCores.isQuasisimple_of_mulEquiv ιN.symm (LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.weightThree_isQuasisimple_sl2 h4)
   have hKN : K ≤ N := by
     intro y hy
     rw [← h1] at hy
@@ -488,7 +444,7 @@ theorem false_of_sl2_residual {F : Type} [Field F] [Finite F] [CharP F 2] {n : �
     exact conjAut_proj_eq_self_of_comm g z.1 (hR'comm z.1 z.2)
   have hcube : IsTypeEpsCube ↥N := hc.isTypeEpsCube_of_le hKN hNC hNq hZN
   have hcard : Nat.card ↥N = 2 ^ n * ((2 ^ n) ^ 2 - 1) := by
-    rw [Nat.card_congr ιN.toEquiv, card_SL_two F, hF]
+    rw [Nat.card_congr ιN.toEquiv, LocalAnalysis.WeakClosure81.CfgLemmaQ.card_specialLinearGroup_two F, hF]
   exact not_isTypeEpsCube_of_card_sl2_even hn1 hcard hcube
 
 theorem false_of_linearCase {F : Type} [Field F] [Finite F] [CharP F 2] {n : ℕ}
@@ -521,7 +477,7 @@ theorem false_of_linearCase {F : Type} [Field F] [Finite F] [CharP F 2] {n : ℕ
   set u : Fˣ := Units.mk0 μ hμ0 with hu
   have hu3 : u ^ 3 = c := Units.ext (by rw [Units.val_pow_eq_pow_val]; exact hμc)
   have hscal : Commute (Matrix.GeneralLinearGroup.scalar (Fin 3) u⁻¹ : GL (Fin 3) F) g :=
-    (Subgroup.mem_center_iff.mp (scalar_mem_center (F := F) u⁻¹) g).symm
+    (Subgroup.mem_center_iff.mp (Quasithin.R3c.scalar_mem_center (K := F) u⁻¹) g).symm
   set gp : GL (Fin 3) F := Matrix.GeneralLinearGroup.scalar (Fin 3) u⁻¹ * g with hgp
   have hg_eq : g = Matrix.GeneralLinearGroup.scalar (Fin 3) u * gp := by
     rw [hgp, ← mul_assoc, ← map_mul, mul_inv_cancel, map_one, one_mul]
@@ -538,7 +494,7 @@ theorem false_of_linearCase {F : Type} [Field F] [Finite F] [CharP F 2] {n : ℕ
   obtain ⟨E0, s1, t2, hD⟩ := exists_scalar_diagUnits_eq hω0 a h gp hdiag
   have hcen_u : h * Matrix.GeneralLinearGroup.scalar (Fin 3) u =
       Matrix.GeneralLinearGroup.scalar (Fin 3) u * h :=
-    Subgroup.mem_center_iff.mp (scalar_mem_center (F := F) u) h
+    Subgroup.mem_center_iff.mp (Quasithin.R3c.scalar_mem_center (K := F) u) h
   have hy : (h⁻¹)⁻¹ * g * h⁻¹ =
       Matrix.GeneralLinearGroup.scalar (Fin 3) (u * E0) * diagUnits 1 s1 t2 := by
     rw [inv_inv, hg_eq]
@@ -599,6 +555,6 @@ theorem rowSEpsOf_seven_SL3 : ∀ n : ℕ, 1 ≤ n → RowSEpsOf (projSL 3 (Galo
     exact (noCfgSEps_projectiveSL_three_even hF he hn2).of_mulEquiv (eS.trans φ₀)
   · exact (noCfgSEps_of_autNoE27
       (autNoE27_projectiveSL_three_of_mod_two Nat.prime_two hn hF
-        (two_pow_mod_three_of_odd ho))).of_mulEquiv (eS.trans φ₀)
+        (two_pow_mod_three_odd ho))).of_mulEquiv (eS.trans φ₀)
 
 end CFSG.RankThree.PartTwo.Sec4.RonanEps

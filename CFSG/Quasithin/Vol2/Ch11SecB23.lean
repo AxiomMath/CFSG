@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecB23Point
 public import CFSG.Quasithin.Vol2.Ch11SecBBasic
 public import CFSG.Quasithin.Vol2.Ch11SecB23Core
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -40,15 +41,6 @@ theorem conjV_eq_conjV_iff {V₁ : Subgroup G} {x y : G}
   rw [← conjV_eq_one_iff (Subgroup.mul_mem _ (Subgroup.inv_mem _ hx) hy),
     conjV_mul V₁ (Subgroup.inv_mem _ hx) hy, conjV_inv V₁ hx, inv_mul_eq_one]
 
-theorem le_normalizer_of_forall {M : Type*} [Group M] {A B : Subgroup M}
-    (h : ∀ a ∈ A, ∀ b ∈ B, a * b * a⁻¹ ∈ B) : A ≤ Subgroup.normalizer (B : Set M) := by
-  intro a ha
-  rw [Subgroup.mem_normalizer_iff]
-  intro b
-  refine ⟨h a ha b, fun hb => ?_⟩
-  have := h a⁻¹ (A.inv_mem ha) _ hb
-  simpa [mul_assoc] using this
-
 theorem mem_sup_of_conjV_mem {V₁ A : Subgroup G} {z : G}
     (hz : z ∈ Subgroup.normalizer (V₁ : Set G)) (h : conjV V₁ z hz ∈ autOn A V₁) :
     z ∈ A ⊔ (Subgroup.normalizer (V₁ : Set G) ⊓ Subgroup.centralizer (V₁ : Set G)) := by
@@ -78,8 +70,8 @@ theorem autOn_inf_normalizer_le (h331 : Stmt3_3_1) (hyp : Hyp11 G T L I n) {V₁
     refine ⟨fun hzQ => ?_, mem_sup_of_conjV_mem hz⟩
     have hDT : T ≤ Subgroup.normalizer
         ((N₁ ⊓ Subgroup.centralizer (V₁ : Set G) : Subgroup G) : Set G) :=
-      B2F.le_normalizer_inf (hTV₁.trans Subgroup.le_normalizer)
-        (B2F.le_normalizer_centralizer hTV₁)
+      LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (hTV₁.trans Subgroup.le_normalizer)
+        (B6.le_normalizer_centralizer hTV₁)
     rw [← SetLike.mem_coe, hQ, sup_comm,
       Subgroup.coe_mul_of_right_le_normalizer_left _ T hDT] at hzQ
     obtain ⟨d, hd, t, ht, rfl⟩ := hzQ
@@ -136,7 +128,7 @@ theorem autOn_normalizer_le (hF : PointFacts) (h112 : ASInputs.AS_A_1_12) (h331 
   have hXcyc := isCyclic_autOn_of_actsCyclicallyOn hle hA1 inf_le_right hXc
   obtain ⟨hXreg, hXfix⟩ := regular_autOn_of_actsRegularlyOn hle hA1 inf_le_right hXr
   have hTcyc := isCyclic_autOn_of_actsCyclicallyOn hle (T_le_normalizer_fsuV T I) hTV₁ hTc
-  have : IsMulCommutative ↥V₁ := isMulCommutative_of_le hle (isElemAbelian_fsuV hyp).1
+  have : IsMulCommutative ↥V₁ := ComponentClassification.AschbacherTheorem3.isMulCommutative_of_le hle (isElemAbelian_fsuV hyp).1
   have hW : ∀ w : ↥V₁, w ^ 2 = 1 := fun w =>
     Subtype.ext (by simpa using (isElemAbelian_fsuV hyp).2 w (hle w.2))
   obtain ⟨v, hv⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp (IsVi.ne_bot hyp hV₁ le_rfl)
@@ -146,7 +138,7 @@ theorem autOn_normalizer_le (hF : PointFacts) (h112 : ASInputs.AS_A_1_12) (h331 
     isSylowTwoOf_autOn le_rfl (isSylowTwoOf_of_quasithinIsSylowTwo hyp.fsu.sylow hTV₁)
   have hTX : autOn T V₁ ≤ Subgroup.normalizer
       (autOn (L ⊓ Subgroup.normalizer (V₁ : Set G)) V₁ : Set (MulAut ↥V₁)) := by
-    refine le_normalizer_of_forall fun s hs x hx => ?_
+    refine le_normalizer_of_forall_conj fun s hs x hx => ?_
     obtain ⟨t, ht, htV, rfl⟩ := mem_autOn_iff.mp hs
     obtain ⟨l, hl, hlV, rfl⟩ := mem_autOn_iff.mp hx
     rw [conjV_conj]

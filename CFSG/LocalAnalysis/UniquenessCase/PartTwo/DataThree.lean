@@ -90,3 +90,23 @@ theorem sigmaOf_eq (M : Subgroup G) :
 theorem mem_sigmaOf (S : Setup G) : S.p ∈ sigmaOf S.M := ⟨S.hp, S.P, S.witness⟩
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Three
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.TwelveFourteenSetup
+open CFSG.Open
+open Subgroup
+open CFSG.LocalAnalysis.UniquenessCase.UC22
+open CFSG.LocalAnalysis.RankThreeUC
+open CFSG.CGT.Timmesfeld75 (IsTI)
+variable {G : Type} [Group G] [Finite G]
+
+public theorem exists_not_isTI (hS : Standing G) (S : Setup G) :
+    ∃ V : Subgroup G, InCalV (Three.dataOfSetup hS S).M V ∧ ¬ IsTI V := by
+  refine ⟨S.V, ⟨?_, S.le, S.le_normalizer, S.elemAbelian⟩, S.not_isTI⟩
+  intro h
+  apply S.not_isTI
+  rw [h]
+  exact fun g => Or.inl (bot_inf_eq _)
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo.TwelveFourteenSetup

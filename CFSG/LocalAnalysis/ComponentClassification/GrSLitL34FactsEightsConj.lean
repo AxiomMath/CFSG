@@ -5,8 +5,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsEightsCon
 import all CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsEightsConjBase
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsSylow
-public import Certificates.Certificate22205
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsQuatBase
+import Certificates.Kernel.LocalComp.L34T1.Glue
 
 public section
 
@@ -15,7 +15,7 @@ namespace CFSG.ComponentClassification.GrSLit.L34Facts
 open CFSG.PSL3Four CFSG.PSL3Four.Native CFSG.ComponentClassification.PSL3Four
 
 theorem conjParts : ConjParts := by
-  have h := Certificates.certificate22205
+  have h := CertificateChecks.KernelLC.L34T1.conj_true
   simp only [conjOK, Bool.and_eq_true, List.all_eq_true, beq_iff_eq] at h
   exact ⟨fun d hd => ⟨(h.1 d hd).1.1, (h.1 d hd).1.2, (h.1 d hd).2⟩,
     fun d hd => ⟨(h.2 d hd).1.1, (h.2 d hd).1.2, (h.2 d hd).2⟩⟩

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -12,31 +15,17 @@ section Klein
 
 variable {a b : G}
 
-theorem klein_e4 (ha : a * a = 1) : a * (a * b) = b := by rw [← mul_assoc, ha, one_mul]
-
-theorem klein_e5 (hb : b * b = 1) (hab : a * b = b * a) : b * (a * b) = a := by
-  rw [hab, ← mul_assoc, hb, one_mul]
-
-theorem klein_e6 (ha : a * a = 1) (hab : a * b = b * a) : a * b * a = b := by
-  rw [hab, mul_assoc, ha, mul_one]
-
-theorem klein_e7 (hb : b * b = 1) : a * b * b = a := by rw [mul_assoc, hb, mul_one]
-
-theorem klein_e8 (ha : a * a = 1) (hb : b * b = 1) (hab : a * b = b * a) :
-    a * b * (a * b) = 1 := by
-  rw [mul_assoc, klein_e5 hb hab, ha]
-
 @[expose] def klein (a b : G) (ha : a * a = 1) (hb : b * b = 1) (hab : a * b = b * a) :
     Subgroup G where
   carrier := {x | x = 1 ∨ x = a ∨ x = b ∨ x = a * b}
   one_mem' := Or.inl rfl
   mul_mem' := by
     have e3 : b * a = a * b := hab.symm
-    have e4 := klein_e4 (b := b) ha
-    have e5 := klein_e5 hb hab
-    have e6 := klein_e6 ha hab
+    have e4 := mul_mul_cancel_of_mul_self (b := b) ha
+    have e5 := klein_h2 hb hab
+    have e6 := mul_mul_eq_of_comm ha hab
     have e7 := klein_e7 (a := a) hb
-    have e8 := klein_e8 ha hb hab
+    have e8 := mul_mul_self_eq_one ha hb hab
     intro x y hx hy
     simp only [Set.mem_ofPred_eq] at hx hy ⊢
     rcases hx with hx | hx | hx | hx <;> rcases hy with hy | hy | hy | hy <;> rw [hx, hy] <;>
@@ -89,11 +78,11 @@ theorem klein_card {ha : a * a = 1} {hb : b * b = 1} {hab : a * b = b * a} (ha1 
 theorem klein_isElemAbelian {ha : a * a = 1} {hb : b * b = 1} {hab : a * b = b * a} :
     CFSG.Open.IsElemAbelian 2 (klein a b ha hb hab) := by
   have e3 : b * a = a * b := hab.symm
-  have e4 := klein_e4 (b := b) ha
-  have e5 := klein_e5 hb hab
-  have e6 := klein_e6 ha hab
+  have e4 := mul_mul_cancel_of_mul_self (b := b) ha
+  have e5 := klein_h2 hb hab
+  have e6 := mul_mul_eq_of_comm ha hab
   have e7 := klein_e7 (a := a) hb
-  have e8 := klein_e8 ha hb hab
+  have e8 := mul_mul_self_eq_one ha hb hab
   refine ⟨⟨⟨fun x y => Subtype.ext ?_⟩⟩, fun x hx => ?_⟩
   · obtain ⟨x, hx⟩ := x
     obtain ⟨y, hy⟩ := y
@@ -128,60 +117,6 @@ theorem exists_fourGroup_of_card {A : Subgroup G} (hcomm : ∀ x ∈ A, ∀ y �
   have hab := hcomm a haA b hbA
   exact ⟨klein a b ha2 hb2 hab, klein_le haA hbA, left_mem_klein, klein_isElemAbelian,
     klein_card ha1 hb1 (Ne.symm hba)⟩
-
-theorem card_le_sq_centralizer {V : Subgroup G} (hcomm : ∀ x ∈ V, ∀ y ∈ V, x * y = y * x)
-    (hsq : ∀ x ∈ V, x * x = 1) {w : G} (hw : w * w = 1) (hwV : ∀ x ∈ V, w * x * w⁻¹ ∈ V) :
-    Nat.card V ≤ Nat.card ↥(V ⊓ Subgroup.centralizer ({w} : Set G)) ^ 2 := by
-  have hwi : w⁻¹ = w := inv_eq_of_mul_eq_one_right hw
-  let δ : ↥V →* ↥V := MonoidHom.mk' (fun x => ⟨x * (w * x * w⁻¹), V.mul_mem x.2 (hwV x x.2)⟩)
-    (by
-      intro x y
-      apply Subtype.ext
-      show (x : G) * y * (w * ((x : G) * y) * w⁻¹) =
-        ((x : G) * (w * x * w⁻¹)) * ((y : G) * (w * y * w⁻¹))
-      have hc := hcomm y y.2 _ (hwV x x.2)
-      calc (x : G) * y * (w * ((x : G) * y) * w⁻¹)
-          = x * y * ((w * x * w⁻¹) * (w * y * w⁻¹)) := by group
-        _ = x * (y * (w * x * w⁻¹)) * (w * y * w⁻¹) := by group
-        _ = x * ((w * x * w⁻¹) * y) * (w * y * w⁻¹) := by rw [hc]
-        _ = ((x : G) * (w * x * w⁻¹)) * ((y : G) * (w * y * w⁻¹)) := by group)
-  set C : Subgroup ↥V := (V ⊓ Subgroup.centralizer ({w} : Set G)).subgroupOf V with hC
-  have hker : δ.ker ≤ C := by
-    intro x hx
-    rw [MonoidHom.mem_ker] at hx
-    have hx' : (x : G) * (w * x * w⁻¹) = 1 := congrArg Subtype.val hx
-    have hconj : w * (x : G) * w⁻¹ = x := by
-      have h1 : w * (x : G) * w⁻¹ = (x : G)⁻¹ := eq_inv_of_mul_eq_one_right hx'
-      have h2 : (x : G)⁻¹ = x := inv_eq_of_mul_eq_one_right (hsq x x.2)
-      rw [h1, h2]
-    rw [hC, Subgroup.mem_subgroupOf]
-    refine ⟨x.2, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
-    calc (x : G) * w = (w * x * w⁻¹) * w := by rw [hconj]
-      _ = w * x := by group
-  have hrange : δ.range ≤ C := by
-    rintro _ ⟨x, rfl⟩
-    rw [hC, Subgroup.mem_subgroupOf]
-    refine ⟨(δ x).2, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
-    show ((x : G) * (w * x * w⁻¹)) * w = w * ((x : G) * (w * x * w⁻¹))
-    have hc := hcomm x x.2 _ (hwV x x.2)
-    calc ((x : G) * (w * x * w⁻¹)) * w = w * x * w⁻¹ * x * w := by rw [← hc]
-      _ = w * x * w⁻¹ * (w * (w * x * w⁻¹) * w⁻¹) * w := by
-          have : w * (w * (x : G) * w⁻¹) * w⁻¹ = x := by
-            rw [hwi]
-            have : w * (w * (x : G) * w) * w = (w * w) * x * (w * w) := by group
-            rw [this, hw]
-            group
-          rw [this]
-      _ = w * ((x : G) * (w * x * w⁻¹)) := by group
-  have hcard := Subgroup.card_eq_card_quotient_mul_card_subgroup δ.ker
-  have hq : Nat.card (↥V ⧸ δ.ker) = Nat.card δ.range :=
-    Nat.card_congr (QuotientGroup.quotientKerEquivRange δ).toEquiv
-  have hC1 : Nat.card δ.ker ≤ Nat.card C := Subgroup.card_le_of_le hker
-  have hC2 : Nat.card δ.range ≤ Nat.card C := Subgroup.card_le_of_le hrange
-  have hC3 : Nat.card C = Nat.card ↥(V ⊓ Subgroup.centralizer ({w} : Set G)) :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_left).toEquiv
-  rw [hcard, hq, pow_two, ← hC3]
-  exact Nat.mul_le_mul hC2 hC1
 
 theorem four_le_card_centralizer {V : Subgroup G} (hV2 : IsPGroup 2 V) (h8 : 8 ≤ Nat.card V)
     (hcomm : ∀ x ∈ V, ∀ y ∈ V, x * y = y * x) (hsq : ∀ x ∈ V, x * x = 1) {w : G}

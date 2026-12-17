@@ -80,7 +80,7 @@ theorem isSimpleGroup_levi_singleton_E6 [CharP K 2] (hq : 4 ≤ Nat.card K)
     eS.symm)).isSimpleGroup
 
 theorem isSimpleGroup_adjointGroup_E6 [Finite K] : IsSimpleGroup (adjointGroup .E6 K) :=
-  isSimpleGroup_of_isQuasisimple_of_center_eq_bot
+  Quasithin.S153G93D.isSimpleGroup_of_quasisimple_center
     (CFSG.LieType.Simplicity.isQuasisimple_adjointGroup_e6 K)
     (center_adjointGroup_eq_bot_field .E6 K)
 
@@ -199,19 +199,6 @@ theorem swapConj_mem_centralizer {T : Subgroup G} {t x : G}
     _ = t * x * (τ * t⁻¹) := by group
     _ = t * x * t⁻¹ * τ := by rw [h2]; group
 
-theorem dichotomy_map_conj {F : Subgroup G} (t : G)
-    (hF : ∀ M : Subgroup G, M ≤ F → F ≤ normalizer (M : Set G) →
-      M ≤ centralizer (F : Set G) ∨ F ≤ M) :
-    ∀ M : Subgroup G, M ≤ F.map (MulAut.conj t).toMonoidHom →
-      F.map (MulAut.conj t).toMonoidHom ≤ normalizer (M : Set G) →
-      M ≤ centralizer (F.map (MulAut.conj t).toMonoidHom : Set G) ∨
-        F.map (MulAut.conj t).toMonoidHom ≤ M := by
-  have hF' : ∀ M : Subgroup G, M ≤ F → F ≤ normalizer (M : Set G) →
-      M ≤ centralizer (F : Set G) ∨ M = F :=
-    fun M hMF hFM => (hF M hMF hFM).imp id fun h => le_antisymm hMF h
-  intro M hMF hFM
-  exact (F4Pilot.dichotomy_map_mulAut (MulAut.conj t) hF' M hMF hFM).imp id fun h => h.ge
-
 end Conj
 
 section Piece
@@ -302,7 +289,7 @@ theorem SwapFactorCover.epsC_mem_levi [Finite G] [Finite K] {N : E6Neighbour}
   set P : Subgroup (adjointGroup .E6 K) := ((h.piece J).subgroupOf h.Kc).map h.epsC with hP
   have hPp : ⁅P, P⁆ = P := by
     rw [hP, ← map_commutator,
-      CFSG.SeitzReduction.commutator_subgroupOf_eq_self (h.piece_le J) (h.commutator_piece J)]
+      commutator_subgroupOf_self (h.piece_le J) (h.commutator_piece J)]
   have hPT : P ≤ centralizer (((leviTorus K J).subgroupOf (adjointGroup .E6 K) :
       Subgroup (adjointGroup .E6 K)) : Set (adjointGroup .E6 K)) := by
     rintro _ ⟨x, hx, rfl⟩
@@ -416,7 +403,7 @@ theorem SwapFactorCover.piece_le_iSup_piece [Finite G] [Finite K] [CharP K 2] {N
   have hx' : x = (a : G) * ((a⁻¹ * k : h.Kc) : G) := by
     rw [Subgroup.coe_mul, Subgroup.coe_inv, mul_inv_cancel_left]
   rw [hx']
-  exact mul_mem (mem_sup_left (mem_subgroupOf.1 ha)) (mem_sup_right ⟨(a⁻¹ * k).2, hz⟩)
+  exact mul_mem (Subgroup.mem_sup_left (mem_subgroupOf.1 ha)) (Subgroup.mem_sup_right ⟨(a⁻¹ * k).2, hz⟩)
 
 theorem SwapFactorCover.piece_singleton_dichotomy [Finite G] [Finite K] [CharP K 2]
     {N : E6Neighbour} (h : SwapFactorCover e t N) {f : ℕ} (hf : 1 ≤ f) (hK : Nat.card K = 2 ^ f)

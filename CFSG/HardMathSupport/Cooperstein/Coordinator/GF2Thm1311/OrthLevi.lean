@@ -197,11 +197,11 @@ theorem Frame.T_levi (hTQ : ∀ v, Q (T v) = σ (Q v)) (F : Frame Q T r)
   refine Prod.ext ?_ ?_ <;> funext i
   · simp only [Pi.sub_apply, map_sub]
     have h := RingHom.map_mulVec (σ : K →+* K) M a i
-    simp only [RingEquiv.coe_toRingHom, Function.comp_def] at h
+    simp only [RingHom.coe_coe, Function.comp_def] at h
     rw [h]
   · simp only [Pi.sub_apply, map_sub]
     have h := RingHom.map_mulVec (σ : K →+* K) M'ᵀ b i
-    simp only [RingEquiv.coe_toRingHom, Function.comp_def, Matrix.transpose_map] at h
+    simp only [RingHom.coe_coe, Function.comp_def, Matrix.transpose_map] at h
     rw [h]
 
 end CFSG.HardMathSupport.Cooperstein.Coordinator.GF2Thm1311

@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB516LeafAltS
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB516LeafSp4C
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB516LeafLin
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LieType.Simplicity.Classical
 
 public section
 
@@ -56,10 +60,10 @@ theorem cf516AltRow : CF516AltRow := by
   have hct := orderOf_conj_eq_two hZ ht2
   have htt : t * t = 1 := by rw [← pow_two, ← ht2, pow_orderOf_eq_one]
   have hJα : J ≤ fixedSubgroup (MulAut.conj t) := by
-    rw [fixedSubgroup_conj]
+    rw [AschbacherComponentInvolution.fixed_conjugation_eq_centralizer]
     exact hJC
   have hJα' : IsPComponent 2 (J.subgroupOf (fixedSubgroup (MulAut.conj t))) := by
-    rw [fixedSubgroup_conj]
+    rw [AschbacherComponentInvolution.fixed_conjugation_eq_centralizer]
     exact hJ
   have hJtop : J ≠ ⊤ := by
     intro hJt
@@ -79,7 +83,7 @@ theorem cf516AltRow : CF516AltRow := by
   obtain ⟨hJ', -⟩ := hJPF.map θ
   set u : Perm (Fin n) := ((θ t : alternatingGroup (Fin n)) : Perm (Fin n)) with hudef
   have hcu : MulAut.congr θ (MulAut.conj t) = MulAut.conjNormal u := by
-    rw [congr_conj]
+    rw [congr_conj']
     exact MulEquiv.ext fun x => Subtype.ext rfl
   have huu : u * u = 1 := by
     rw [hudef, ← Subgroup.coe_mul, ← map_mul, htt, map_one]
@@ -96,7 +100,7 @@ theorem cf516AltRow : CF516AltRow := by
   have hJs' : IsSimpleGroup J :=
     (J.equivMapOfInjective θ.toMonoidHom θ.injective).isSimpleGroup
   have hJnt : Nontrivial (J ⧸ pPrimeCore 2 J) :=
-    (Pump516.isSimpleGroup_of_lieModel_psl (by norm_num) hJm).toNontrivial
+    (CatLeafProof.X10Sp.isSimpleGroup_of_lieModel_psl (by norm_num) hJm).toNontrivial
   have hO : oddCoreIn J = ⊥ := by
     unfold oddCoreIn
     rw [pPrimeCore_eq_bot_of_simple hJnt, Subgroup.map_bot]

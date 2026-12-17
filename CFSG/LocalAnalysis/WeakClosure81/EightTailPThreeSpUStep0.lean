@@ -8,6 +8,9 @@ import CFSG.LocalAnalysis.WeakClosure81.SymSixSpFour
 import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.CSideOdd
 public import CFSG.CharacterTheory.Semidihedral.CyclicPairFrattini
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSpOuter
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
+import CFSG.Shared.LocalAnalysis.WeakClosure81.SevenKSymplectic
+import CFSG.Shared.Open.FusionDefs_3
 
 public section
 
@@ -23,16 +26,6 @@ private def wc85s0_root (X : Type) [Group X] (m n : ℕ) (W : Subgroup X) : Prop
   (IsSpGp (X ⧸ Subgroup.center X) m n ∧ IsSymplecticRootGroup X m n W) ∨
     (IsPSUGp (X ⧸ Subgroup.center X) m n ∧ IsUnitaryRootGroup X m n W)
 
-private theorem wc85s0_exists_ne_one_of_one_lt_card {S : Subgroup X}
-    (h : 1 < Nat.card S) : ∃ s ∈ S, s ≠ 1 := by
-  by_contra hc
-  push Not at hc
-  have hbot : S = ⊥ := by
-    rw [Subgroup.eq_bot_iff_forall]
-    exact hc
-  rw [hbot, Subgroup.card_bot] at h
-  exact lt_irrefl 1 h
-
 private theorem wc85s0_eq_of_ne_one {S : Subgroup X} (hS : Nat.card S = 2)
     {s : X} (hs : s ∈ S) (hs1 : s ≠ 1) {w : X} (hw : w ∈ S) (hw1 : w ≠ 1) :
     w = s := by
@@ -42,14 +35,6 @@ private theorem wc85s0_eq_of_ne_one {S : Subgroup X} (hS : Nat.card S = 2)
   have h2 : (⟨s, hs⟩ : S) = y := huniq _ fun h => hs1 (congrArg Subtype.val h)
   exact congrArg Subtype.val (h1.trans h2.symm)
 
-private theorem wc85s0_subsingleton_statedSp_zero {F : Type} [Field F] :
-    Subsingleton (StatedSp 0 F) := by
-  have : IsEmpty (Fin 0 ⊕ Fin 0) := inferInstance
-  have : Subsingleton (Matrix (Fin 0 ⊕ Fin 0) (Fin 0 ⊕ Fin 0) F) := inferInstance
-  have : Subsingleton (GL (Fin 0 ⊕ Fin 0) F) :=
-    Subsingleton.units_of_isUnit (fun a _ => Subsingleton.elim a 1)
-  infer_instance
-
 private theorem wc85s0_not_transvection_zero {F : Type} [Field F]
     (g : ↥(StatedSp 0 F)) : ¬ IsSymplecticTransvectionIn 0 g := by
   intro h
@@ -58,14 +43,6 @@ private theorem wc85s0_not_transvection_zero {F : Type} [Field F]
       Matrix (Fin 0 ⊕ Fin 0) (Fin 0 ⊕ Fin 0) F) - 1) = 0 := Subsingleton.elim _ _
   rw [h0] at h
   simp at h
-
-private theorem wc85s0_subsingleton_of_isSpGp_zero {Y : Type} [Group Y] {n : ℕ}
-    (h : IsSpGp Y 0 n) : Subsingleton Y := by
-  obtain ⟨k, hk, F, hFld, hFin, hFcard, ⟨e⟩⟩ := h
-  have hk0 : k = 0 := by omega
-  subst hk0
-  have : Subsingleton (StatedSp 0 F) := wc85s0_subsingleton_statedSp_zero
-  exact e.toEquiv.subsingleton
 
 omit [Finite G] in
 private theorem wc85s0_sympRoot_of_card_two_transvection {m : ℕ}
@@ -104,20 +81,6 @@ private theorem wc85s0_false_of_sympRoot_zero {n n' : ℕ}
   obtain ⟨w, hw, hw1⟩ := wc85s0_exists_ne_one_of_one_lt_card hlt
   exact wc85s0_not_transvection_zero (e (QuotientGroup.mk w)) (htr w hw hw1)
 
-private theorem wc85s0_ordBC_two_pow (k n : ℕ) (hn : 1 ≤ n) :
-    ordBC k (2 ^ n) = 2 ^ (n * k ^ 2) * ∏ i ∈ Finset.Icc 1 k, (2 ^ (2 * i * n) - 1) := by
-  have hgcd : Nat.gcd 2 (2 ^ n - 1) = 1 :=
-    Nat.coprime_two_left.mpr (CFSG.Timmesfeld.Orders.odd_two_pow_sub_one hn)
-  rw [ordBC, hgcd, Nat.div_one]
-  have h1 : (2 ^ n) ^ (k * k) = 2 ^ (n * k ^ 2) := by
-    rw [← pow_mul]; ring_nf
-  have h2 : (∏ i ∈ Finset.Icc 1 k, ((2 ^ n) ^ (2 * i) - 1)) =
-      ∏ i ∈ Finset.Icc 1 k, (2 ^ (2 * i * n) - 1) := by
-    apply Finset.prod_congr rfl
-    intro i _
-    rw [← pow_mul, show n * (2 * i) = 2 * i * n by ring]
-  rw [h1, h2]
-
 private theorem wc85s0_card_of_isSpGp {Y : Type} [Group Y] {k n : ℕ} (_hk : 2 ≤ k)
     (h : IsSpGp Y (2 * k) n) : Nat.card Y = ordBC k (2 ^ n) := by
   obtain ⟨k', hk', F, hFld, hFin, hFcard, ⟨e⟩⟩ := h
@@ -132,7 +95,7 @@ private theorem wc85s0_card_of_isSpGp {Y : Type} [Group Y] {k n : ℕ} (_hk : 2 
   rw [hk'k] at e
   rw [Nat.card_congr e.toEquiv,
     @CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_statedSp F hFld hFin k, hFcard,
-    wc85s0_ordBC_two_pow k n hn1]
+    wc85un_ordBC_two_pow k n hn1]
   have h1 : (2 ^ n) ^ (k ^ 2) = 2 ^ (n * k ^ 2) := by rw [← pow_mul]
   have h2 : (∏ j ∈ Finset.Icc 1 k, ((2 ^ n) ^ (2 * j) - 1)) =
       ∏ i ∈ Finset.Icc 1 k, (2 ^ (2 * i * n) - 1) := by
@@ -304,37 +267,6 @@ section SwapTransvection
 
 open CFSG.Quasithin.RonanE68 CFSG.ComponentClassification.UnbalancedCatalog.SpChain Matrix
 
-private theorem wc85s0_rank_sub_one_conj {ι : Type} [Fintype ι] [DecidableEq ι] {F : Type}
-    [Field F] {H : Subgroup (GL ι F)} (g h : ↥H) :
-    Matrix.rank (((↑(h * g * h⁻¹) : GL ι F) : Matrix ι ι F) - 1) =
-      Matrix.rank (((g : GL ι F) : Matrix ι ι F) - 1) := by
-  set A : Matrix ι ι F := ((h : GL ι F) : Matrix ι ι F) with hA
-  set B : Matrix ι ι F := ((g : GL ι F) : Matrix ι ι F) with hB
-  have hcoe : ((↑(h * g * h⁻¹) : GL ι F) : Matrix ι ι F) = A * B * A⁻¹ := by
-    rw [hA, hB, Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv,
-      Matrix.GeneralLinearGroup.coe_mul, Matrix.GeneralLinearGroup.coe_mul,
-      Matrix.GeneralLinearGroup.coe_inv]
-  have hAC : A * A⁻¹ = 1 := by
-    rw [hA, ← Matrix.GeneralLinearGroup.coe_inv, ← Matrix.GeneralLinearGroup.coe_mul,
-      mul_inv_cancel, Matrix.GeneralLinearGroup.coe_one]
-  have hdetA : IsUnit A.det := by
-    rw [hA, ← Matrix.GeneralLinearGroup.val_det_apply]
-    exact (Matrix.GeneralLinearGroup.det (h : GL ι F)).isUnit
-  have hdetC : IsUnit A⁻¹.det := by
-    rw [hA, ← Matrix.GeneralLinearGroup.coe_inv, ← Matrix.GeneralLinearGroup.val_det_apply]
-    exact (Matrix.GeneralLinearGroup.det ((h⁻¹ : ↥H) : GL ι F)).isUnit
-  have hsub : A * B * A⁻¹ - 1 = A * (B - 1) * A⁻¹ := by
-    rw [Matrix.mul_sub, Matrix.mul_one, Matrix.sub_mul, hAC]
-  rw [hcoe, hsub, Matrix.rank_mul_eq_left_of_isUnit_det A⁻¹ (A * (B - 1)) hdetC,
-    Matrix.rank_mul_eq_right_of_isUnit_det A (B - 1) hdetA]
-
-private theorem wc85s0_isSymplecticTransvectionIn_conj {k : ℕ} {F : Type} [Field F]
-    {g : ↥(StatedSp k F)} (hg : IsSymplecticTransvectionIn k g) (h : ↥(StatedSp k F)) :
-    IsSymplecticTransvectionIn k (h * g * h⁻¹) := by
-  unfold IsSymplecticTransvectionIn at hg ⊢
-  rw [wc85s0_rank_sub_one_conj (H := StatedSp k F) g h]
-  exact hg
-
 private theorem wc85s0_rank_longRoot (c : ZMod 2) (hc : c ≠ 0) :
     Matrix.rank ((1 + Matrix.of (fun a b : Fin 2 ⊕ Fin 2 =>
       if a = Sum.inl 0 ∧ b = Sum.inr 0 then c else 0) :
@@ -350,7 +282,7 @@ private theorem wc85s0_rank_longRoot (c : ZMod 2) (hc : c ≠ 0) :
   refine le_antisymm (Matrix.rank_vecMulVec_le _ _) ?_
   rw [Nat.one_le_iff_ne_zero]
   intro h0
-  rw [Matrix.rank, Submodule.finrank_eq_zero, LinearMap.range_eq_bot] at h0
+  rw [← Matrix.finrank_range_mulVecLin, Submodule.finrank_eq_zero, LinearMap.range_eq_bot] at h0
   have := congrFun (congrArg (fun f => f (Pi.single (Sum.inr 0) 1)) h0) (Sum.inl 0)
   simp [vecMulVec_apply] at this
   exact hc this
@@ -398,7 +330,7 @@ theorem wc85s0_swap_transvection :
         (CFSG.Quasithin.RonanE68.Psi.symm σ)⁻¹ := by
     rw [← hσ, map_mul, map_mul, map_inv]
   rw [hconj]
-  exact wc85s0_isSymplecticTransvectionIn_conj hbase (CFSG.Quasithin.RonanE68.Psi.symm σ)
+  exact isSymplecticTransvectionIn_conj hbase (CFSG.Quasithin.RonanE68.Psi.symm σ)
 
 theorem wc85s0_symGp_case {m n n' : ℕ} (d : ShapeData V H T φ)
     (hcardV : Nat.card (barSub (kGenIn V H) φ V) = 2 ^ n) (hm : 3 < m)
@@ -427,19 +359,19 @@ theorem wc85s0_symGp_case {m n n' : ℕ} (d : ShapeData V H T φ)
   have hOZ : fusionOddCore X = Subgroup.center X := by
     have hperm6 : fusionOddCore (Equiv.Perm (Fin 6)) = ⊥ :=
       CFSG.EvenSporadicStandard.M24Std.perm6_normal_odd _ inferInstance
-        (CFSG.EvenSporadicStandard.Fin76b.odd_natCard_fusionOddCore (Equiv.Perm (Fin 6)))
+        (CGT.Timmesfeld75.odd_card_fusionOddCore (Equiv.Perm (Fin 6)))
     have hXZ : fusionOddCore (X ⧸ Subgroup.center X) = ⊥ :=
       CFSG.EvenSporadicStandard.Fin76b.fusionOddCore_eq_bot_of_mulEquiv e₁ hperm6
-    refine le_antisymm ?_ (CFSG.EvenSporadicStandard.Fin76b.le_fusionOddCore d.odd_card_center)
+    refine le_antisymm ?_ (EvenSporadicStandard.M23Std.le_fusionOddCore_of_odd d.odd_card_center)
     intro x hx
     have : ((fusionOddCore X).map (QuotientGroup.mk' (Subgroup.center X))).Normal :=
       Subgroup.Normal.map inferInstance (QuotientGroup.mk' _) (QuotientGroup.mk'_surjective _)
     have hodd : Odd
         (Nat.card ((fusionOddCore X).map (QuotientGroup.mk' (Subgroup.center X)))) :=
-      Odd.of_dvd_nat (CFSG.EvenSporadicStandard.Fin76b.odd_natCard_fusionOddCore X)
+      Odd.of_dvd_nat (CGT.Timmesfeld75.odd_card_fusionOddCore X)
         (Subgroup.card_map_dvd (H := fusionOddCore X)
           (QuotientGroup.mk' (Subgroup.center X)))
-    have hle := CFSG.EvenSporadicStandard.Fin76b.le_fusionOddCore hodd
+    have hle := EvenSporadicStandard.M23Std.le_fusionOddCore_of_odd hodd
     rw [hXZ] at hle
     have hx' : (QuotientGroup.mk' (Subgroup.center X)) x ∈
         (fusionOddCore X).map (QuotientGroup.mk' (Subgroup.center X)) :=
@@ -541,7 +473,7 @@ theorem step0_root (g4 : W3Lem85TwoGap4)
         rcases hm'01 with hm'0 | hm'1
         · subst hm'0
           have h0 : IsSpGp (X ⧸ Subgroup.center X) 0 n' := by simpa using hSp2
-          have hsub := wc85s0_subsingleton_of_isSpGp_zero h0
+          have hsub := subsingleton_of_isSpGp_zero h0
           have hbot := eq_bot_of_subsingleton_quot d.situation hsub
           rw [hbot, Subgroup.card_bot] at hS2
           norm_num at hS2

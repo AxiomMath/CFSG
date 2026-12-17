@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Background.S1549DL3G
 public import CFSG.Quasithin.Background.S1549DL3N
 public import CFSG.Quasithin.Background.InternalSecB5
 public import CFSG.Quasithin.Background.C1PackS15348
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -15,39 +17,9 @@ open CFSG.QuasithinUnique CFSG.Open CFSG.LieType.BorelTits
 
 variable {V : Type} [CommGroup V]
 
-omit [CommGroup V] in
-theorem pCoreOf_le_pCoreOf_of_normalizes {Ω : Type} [Group Ω] [Finite Ω] {N X : Subgroup Ω}
-    (hNX : N ≤ X) (hn : X ≤ Subgroup.normalizer (N : Set Ω)) : pCoreOf 2 N ≤ pCoreOf 2 X := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hRX : pCoreOf 2 N ≤ X := (pCoreOf_le 2 N).trans hNX
-  refine le_pCoreOf_of_le_normalizer 2 hRX ?_ (pCoreOf_isPGroup 2 N)
-  intro x hx
-  have h1 : conjSub x N = N := B6.conjSub_eq_self (hn hx)
-  have h2 : conjSub x (pCoreOf 2 N) = pCoreOf 2 N := by
-    rw [← pCoreOf_conjSub, h1]
-  rw [Subgroup.mem_normalizer_iff]
-  intro r
-  constructor
-  · intro hr
-    rw [← h2]
-    exact mul_mem_conjSub hr
-  · intro hr
-    rw [← h2] at hr
-    have := mem_conjSub.mp hr
-    simpa [mul_assoc] using this
-
 section Inv
 
 variable {L X : Subgroup (MulAut V)}
-
-theorem le_normalizer_of_conj {L X : Subgroup (MulAut V)} (hLn : ∀ x ∈ X, ∀ l ∈ L, x * l * x⁻¹ ∈ L) :
-    X ≤ Subgroup.normalizer (L : Set (MulAut V)) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro l
-  refine ⟨fun hl => hLn x hx l hl, fun h => ?_⟩
-  have := hLn x⁻¹ (X.inv_mem hx) _ h
-  simpa [mul_assoc] using this
 
 theorem commV_invariant (hLn : ∀ x ∈ X, ∀ l ∈ L, x * l * x⁻¹ ∈ L) {x : MulAut V} (hx : x ∈ X)
     {u : V} (hu : u ∈ commV L) : x u ∈ commV L := by
@@ -89,10 +61,10 @@ theorem l3_endgame
   classical
   have hXn : X ≤ Subgroup.normalizer (L : Set (MulAut V)) := le_normalizer_of_conj hLn
   have hX2 : ∀ x ∈ X, ∃ e : ℕ, x ^ 2 ^ e ∈ L := fun x hx =>
-    C1Pack153.exists_pow_mem_of_mem_sup_two hS.2.1 (fun s hs => hXn (hS.1 hs)) (hXLS hx)
+    exists_two_pow_mem_of_mem_sup hS.2.1 (fun s hs => hXn (hS.1 hs)) (hXLS hx)
   set G₁ := ffJ X with hG₁
   have hG₁X : G₁ ≤ X := B6.ffJ_le X
-  have hLo := B1Red.isQuasisimple_to_open hLq
+  have hLo := LocalAnalysis.GLTheoremA.T263.DX.open_of_native hLq
   have hG₁n : ∀ y ∈ G₁, ∀ l ∈ L, y * l * y⁻¹ ∈ L := fun y hy l hl => hLn y (hG₁X hy) l hl
   have hG₁2 : ∀ y ∈ G₁, ∃ e : ℕ, y ^ 2 ^ e ∈ L := fun y hy => hX2 y (hG₁X hy)
   have hO2G₁ : pCoreOf 2 G₁ = ⊥ := by
@@ -102,12 +74,12 @@ theorem l3_endgame
   have hFstar : quasithinGenFitting G₁ = L :=
     InternalSec.quasithinGenFitting_eq_of_two_pow hLJ hG₁n hLo hG₁2 hO2G₁
   have hB : B51Hyp G₁ L := by
-    refine ⟨?_, hLq, hLs, hLJ, hO2G₁, (InternalSec.ffJ_ffJ X).symm⟩
-    have hZL : centerOf G₁ ≤ L := (FFC.centerOf_le_genFitting G₁).trans hFstar.le
+    refine ⟨?_, hLq, hLs, hLJ, hO2G₁, (EmptyFaithfulMultiple.FFL.ffJ_ffJ X).symm⟩
+    have hZL : centerOf G₁ ≤ L := (C124.centerOf_le_genFitting' G₁).trans hFstar.le
     rw [hFstar, sup_eq_left.mpr hZL]
   have hq := l3_natural_or_q_one hB51 hV hB hLc
   have hAoff := hA.1
-  have hAG₁ : A ≤ G₁ := B6.le_ffJ hAoff
+  have hAG₁ : A ≤ G₁ := B19.le_ffJ hAoff
   rcases hq with hq | hnat
   · exfalso
     have hA' : IsFFStarOffender G₁ A := ⟨hAG₁, hAoff.2⟩

@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBUnitaryDvdCodimTwoDiag
 public import CFSG.LocalAnalysis.StandardType.GGTableBUnitaryEndNodeRestOuter
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -80,7 +83,7 @@ theorem exists_eq_of_inn (hK : Nat.card K = (2 ^ n) ^ 2) (hd : 3 ≤ d)
     intro x hx
     apply ker_projMk_le_center
     rw [MonoidHom.mem_ker] at hx ⊢
-    exact conj_injective_of_center hZ (by rw [map_one]; exact hx)
+    exact CFSG.conj_injective_of_center_bot hZ (by rw [map_one]; exact hx)
   set V := U ⊓ (MulAut.conj : LargeEvenProj (unitarySU 2 n K d) →* MulAut _).range with hV
   have hV2 : IsPGroup 2 V := hU2.to_le inf_le_left
   have hVφ : V ≤ φ.range := by
@@ -94,10 +97,10 @@ theorem exists_eq_of_inn (hK : Nat.card K = (2 ^ n) ^ 2) (hd : 3 ≤ d)
     have hUa := (Subgroup.mem_normalizer_iff.mp (hAU ha)) v
     constructor
     · rintro ⟨hvU, ⟨r, rfl⟩⟩
-      exact ⟨hUa.mp hvU, ⟨a r, (mul_conj_mul_inv_eq a r).symm⟩⟩
+      exact ⟨hUa.mp hvU, ⟨a r, (Fischer.mul_conj_mul_inv a r).symm⟩⟩
     · rintro ⟨hvU, ⟨r, hr⟩⟩
       refine ⟨hUa.mpr hvU, ⟨a⁻¹ r, ?_⟩⟩
-      have e := mul_conj_mul_inv_eq a⁻¹ r
+      have e := Fischer.mul_conj_mul_inv a⁻¹ r
       rw [hr, inv_inv] at e
       rw [← e]
       group
@@ -108,7 +111,7 @@ theorem exists_eq_of_inn (hK : Nat.card K = (2 ^ n) ^ 2) (hd : 3 ≤ d)
     rw [← Units.val_pow_eq_pow_val, hk, pow_mul, h1, one_pow, Units.val_one]
   · obtain ⟨hN, hνa⟩ := hνN a
     change (a : MulAut _) * MulAut.conj (π x) * (a : MulAut _)⁻¹ = MulAut.conj (π x')
-    rw [mul_conj_mul_inv_eq, hνa, projConj_mk_coe]
+    rw [Fischer.mul_conj_mul_inv, hνa, projConj_mk_coe]
     congr 2
     exact Subtype.ext hxx'.symm
 
@@ -179,7 +182,7 @@ theorem exists_sigma_of_outer (hK : Nat.card K = (2 ^ n) ^ 2) (hd : 3 ≤ d)
     obtain ⟨y', hy'⟩ := hord
     have hc : c = MulAut.conj (e.symm y') := by
       apply E.injective
-      rw [hE, congr_conj, MulEquiv.apply_symm_apply]
+      rw [hE, congr_mulAutConj, MulEquiv.apply_symm_apply]
       exact hy'.symm
     have hmem : c ∈ U ⊓ (MulAut.conj : LargeEvenProj (unitarySU 2 n K d) →* MulAut _).range :=
       ⟨hcU, ⟨e.symm y', hc.symm⟩⟩
@@ -295,7 +298,7 @@ theorem exists_sigma_of_outer (hK : Nat.card K = (2 ^ n) ^ 2) (hd : 3 ≤ d)
         _ = _ := by rw [hcM]
     have h3 := congrArg (fun M : GL (Fin d) K => (M : Matrix (Fin d) (Fin d) K)) h1
     simp only [Units.val_mul, Matrix.GeneralLinearGroup.coe_scalar] at h3
-    rw [h3, scalar_mul_eq_smul, Matrix.smul_mul]
+    rw [h3, scalar_mul_eq_smul_mat, Matrix.smul_mul]
   refine ⟨c⁻¹, fun i => ?_⟩
   have he := congrFun (congrFun hmat i) (σ i)
   rw [coe_glAut, coe_diagHom, Matrix.diagonal_map (map_zero φ), Matrix.mul_diagonal,

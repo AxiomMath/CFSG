@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.D2Seventeen
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Fitting.Centralizer
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -111,7 +112,7 @@ theorem rk_le_two_of_qhatStar (hV : ∀ v : V, v ^ 2 = 1) (hsolv : Group.IsSolva
   have hcard : Nat.card ↥(A.subgroupOf K) = 2 ^ rk A := by
     rw [← card_eq_two_pow_of_isPGroup hA2.isElemAbelian2.isPGroup]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAK).toEquiv
-  have := le_pRank Nat.prime_two (X := ⊤) le_top hE hcard
+  have := HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.le_pRank Nat.prime_two (H := ⊤) le_top hE hcard
   omega
 
 end Rank

@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.OuterFusion
 public import CFSG.LocalAnalysis.EvenSporadicStandard.McLStd.TransferFix
 public import CFSG.GroupTheory.ABGLocalTools.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -131,7 +134,7 @@ theorem refute_of_outTwo (hStd : StdHyp G L)
   have := h.simpleL
   have ht2 := h.t_order
   have htt := mul_self_eq_one_of_orderOf_eq_two ht2
-  have hZ : center L = ⊥ := center_eq_bot_of_simple_nonabelian h.nonabelianL
+  have hZ : center L = ⊥ := center_eq_bot_of_nonabelian h.nonabelianL
   have htL : t ∉ L := not_mem_of_center_eq_bot h.t_mem ht2 hZ
   have hCt := centralizer_eq_zpowers_of_hyp38 hStd hS h
   have hMN := hStd.centralizer_le_normalizer h.t_mem ht2

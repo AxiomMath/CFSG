@@ -9,6 +9,8 @@ public import CFSG.Quasithin.Vol2.Ch4Sec4L443E2Comp
 public import CFSG.Quasithin.Vol2.Ch4Sec4L443E3Conj
 public import CFSG.Quasithin.Vol2.Ch4Sec4L443E4Inner
 public import CFSG.Quasithin.Vol2.Ch4Sec4L443E5Normal
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -18,27 +20,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.LieType.BorelTits CFSG.Quasithin CFSG.Q
 open scoped Pointwise commutatorElement
 
 variable {H : Type} [Group H] [Finite H]
-
-omit [Finite H] in
-theorem not_isSolvable_of_isQuasisimple {K : Subgroup H} (hK : CFSG.IsQuasisimple ↥K) :
-    ¬ Group.IsSolvable ↥K := by
-  intro hs
-  obtain ⟨hperf, -, a, b, hab⟩ := hK
-  have htop : ∀ n : ℕ, Subgroup.derivedSeries ↥K n = ⊤ := by
-    intro n
-    induction n with
-    | zero => rfl
-    | succ n ih =>
-      rw [Subgroup.derivedSeries_succ, ih, ← commutator_def, hperf.commutator_eq_top]
-  obtain ⟨n, hn⟩ := hs.solvable
-  have h1 : ∀ x : ↥K, x = 1 := fun x => by
-    have : x ∈ Subgroup.derivedSeries ↥K n := (htop n) ▸ Subgroup.mem_top x
-    rw [hn] at this
-    exact this
-  apply hab
-  obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b
-  rw [h1 a, h1 b]
 
 omit [Finite H] in
 theorem le_of_perfect_of_solvable {K L : Subgroup H} [hKn : K.Normal] (hL : ⁅L, L⁆ = L)
@@ -109,8 +90,8 @@ theorem centralizer_eq_oddCore {V L S M : Subgroup H} (hc : LocConf H V L S M) {
   rcases CFSG.LocalCores.component_normal_subgroup hK (CFSG.oddCore_normal (G := H)) with h | h
   · exfalso
     have hKodd : Odd (Nat.card K) :=
-      Odd.of_dvd_nat (CFSG.ABGLocalTools.odd_card_oddCore (H := H)) (Subgroup.card_dvd_of_le h)
-    exact not_isSolvable_of_isQuasisimple hK.1 (CFSG.FeitThompson.isSolvable_of_odd_natCard _ hKodd)
+      Odd.of_dvd_nat (GH74.GLS.SP.Local.zstar_odd_card_oddCore (H := H)) (Subgroup.card_dvd_of_le h)
+    exact GH74.GLS.Th2.P72c.not_isSolvable_of_isQuasisimple hK.1 (CFSG.FeitThompson.isSolvable_of_odd_natCard _ hKodd)
   · rw [Subgroup.commutator_eq_bot_iff_le_centralizer] at h
     exact Subgroup.le_centralizer_iff.mp h
 
@@ -136,7 +117,7 @@ theorem exists_normal_component (hF : A38Facts) (hS : Vol2Native.SchreierFactCat
   have hC := centralizer_eq_oddCore hc hK hKM hVK
   have hCs : Group.IsSolvable ↥(Subgroup.centralizer (K : Set H)) := by
     rw [hC]
-    exact CFSG.FeitThompson.isSolvable_of_odd_natCard _ (CFSG.ABGLocalTools.odd_card_oddCore (H := H))
+    exact CFSG.FeitThompson.isSolvable_of_odd_natCard _ (GH74.GLS.SP.Local.zstar_odd_card_oddCore (H := H))
   exact ⟨K, hK, hKn, hKM, hVK, le_of_perfect_of_solvable hc.l_perfect hLY hCs, hC⟩
 
 end CFSG.Quasithin.H13.Ch4.E443

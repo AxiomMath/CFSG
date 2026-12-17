@@ -4,6 +4,9 @@ public import CFSG.Quasithin.MS93.Q2GSp
 public import CFSG.Quasithin.MS93.S5A55X
 public import CFSG.Quasithin.MS93.S38EndStmt
 public import CFSG.Quasithin.MS93.MSPLevi
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -17,41 +20,6 @@ open scoped Matrix
 section Group
 
 variable {Γ : Type*} [Group Γ]
-
-theorem card_sup_mul_card_inf {A B : Subgroup Γ} (hB : B ≤ Subgroup.normalizer (A : Set Γ)) :
-    Nat.card (A ⊔ B : Subgroup Γ) * Nat.card (A ⊓ B : Subgroup Γ) = Nat.card A * Nat.card B := by
-  set N := Subgroup.normalizer (A : Set Γ)
-  have hAN : A ≤ N := Subgroup.le_normalizer
-  have : (A.subgroupOf N).Normal := Subgroup.normal_in_normalizer
-  have hc : ∀ X : Subgroup Γ, X ≤ N → Nat.card (X.subgroupOf N) = Nat.card X := fun X hX =>
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hX).toEquiv
-  have h1 := Subgroup.relIndex_mul_card (H := A.subgroupOf N) (K := B.subgroupOf N ⊔ A.subgroupOf N)
-  have h2 := Subgroup.relIndex_mul_card (H := A.subgroupOf N) (K := B.subgroupOf N)
-  rw [Subgroup.relIndex_sup_right, inf_of_le_left (le_sup_right : A.subgroupOf N ≤ _)] at h1
-  have hsup : B.subgroupOf N ⊔ A.subgroupOf N = (A ⊔ B).subgroupOf N := by
-    rw [sup_comm]
-    exact (Subgroup.subgroupOf_sup hAN hB).symm
-  have hinf : A.subgroupOf N ⊓ B.subgroupOf N = (A ⊓ B).subgroupOf N :=
-    Subgroup.ext fun _ => Iff.rfl
-  rw [hsup, hc _ (sup_le hAN hB), hc A hAN] at h1
-  rw [hinf, hc _ (inf_le_left.trans hAN), hc B hB] at h2
-  rw [← h1, ← h2]
-  ring
-
-theorem card_eq_relIndex_mul {H K : Subgroup Γ} (hHK : H ≤ K) :
-    Nat.card K = H.relIndex K * Nat.card H := by
-  rw [← Subgroup.relIndex_mul_card H K, inf_of_le_left hHK]
-
-theorem two_mul_card_le [Finite Γ] {H K : Subgroup Γ} (hHK : H ≤ K) (hne : H ≠ K) :
-    2 * Nat.card H ≤ Nat.card K := by
-  have h1 := card_eq_relIndex_mul hHK
-  have hr : H.relIndex K ≠ 1 := fun h1' => hne (le_antisymm hHK (Subgroup.relIndex_eq_one.1 h1'))
-  have hr0 : H.relIndex K ≠ 0 := by
-    unfold Subgroup.relIndex
-    exact Subgroup.index_ne_zero_of_finite
-  rw [h1]
-  have : 2 ≤ H.relIndex K := by omega
-  exact Nat.mul_le_mul_right _ this
 
 end Group
 
@@ -108,10 +76,10 @@ theorem jOffM_le : S5.jOffM M T L 2 ≤ T := iSup₂_le fun _ hE => S5.offSetM_l
 
 include h in
 theorem pCore_le_jOffM : pCoreOf 2 M ≤ S5.jOffM M T L 2 := by
-  have h1 := S5B.qv_le_jOff (L := L) h (q := 2) (by norm_num) (isMVtx_baseA (puAmalgam h.le))
+  have h1 := S5B.qv_le_jOff (L := L) h (q := 2) (by norm_num) (PU.isMVtx_baseA (puAmalgam h.le))
     (adj_baseA_baseB _)
   rw [S5.qv_baseA_eq h, S5.jOff_baseA h] at h1
-  exact (imM_le_imM_iff h.le (pCoreOf_le' M)).1 h1
+  exact (imM_le_imM_iff h.le (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M)).1 h1
 
 omit [Finite G] in
 include D in
@@ -126,7 +94,7 @@ theorem relIndex_jOffM : (pCoreOf 2 M).relIndex (S5.jOffM M T L 2) = 4 := by
 
 include h D in
 theorem card_jOffM : Nat.card (S5.jOffM M T L 2) = 4 * Nat.card (pCoreOf 2 M) := by
-  rw [card_eq_relIndex_mul (pCore_le_jOffM h), relIndex_jOffM h D]
+  rw [card_eq_relIndex_mul_card (pCore_le_jOffM h), relIndex_jOffM h D]
 
 include D in
 theorem card_le_of_cand {E : Subgroup G} (hE : S5.IsOffCandM M T L 2 E) :
@@ -229,7 +197,7 @@ theorem imSp_T_inf_qLine :
   rw [D.jEq] at hJT
   have hle : El ≤ S5.imSp a T ⊓ MSP.qLine l := le_inf hJT inf_le_left
   by_contra hne
-  have hlt := two_mul_card_le hle (Ne.symm hne)
+  have hlt := two_mul_card_le_of_le_of_ne hle (Ne.symm hne)
   have hA : S5.imSp a T ⊓ MSP.qLine l = MSP.qLine l := by
     refine Subgroup.eq_of_le_of_card_ge inf_le_right ?_
     have h8 : 8 ≤ Nat.card ↥(S5.imSp a T ⊓ MSP.qLine l) := by
@@ -253,7 +221,7 @@ theorem imSp_T_inf_qLine :
   rw [hEim, MSP.fixSp_qLine D.line, Module.natCard_eq_pow_finrank (K := F), D.line.1, hK] at hU
   have hcand : S5.IsOffCandM M T L 2 E := ⟨hET, by omega, by omega⟩
   have h1 := D.card_le_of_cand hcand
-  rw [card_jOffM h D, card_eq_relIndex_mul hQE, hrel] at h1
+  rw [card_jOffM h D, card_eq_relIndex_mul_card hQE, hrel] at h1
   have hpos : 0 < Nat.card ↥(pCoreOf 2 M) := Nat.card_pos
   omega
 
@@ -269,7 +237,7 @@ theorem card_imSp_T_le : Nat.card (S5.imSp a T) ≤ 8 := by
     rw [inf_comm, imSp_T_inf_qLine h D, MSP.card_qLine_inf_commutator hK D.line]
   have hq : Nat.card ↥(MSP.qLine l) = 8 := by rw [MSP.card_qLine D.line, hK]; norm_num
   have hc : Nat.card ↥(MSP.qLine l ⊔ S5.imSp a T) * 4 = 8 * Nat.card ↥(S5.imSp a T) := by
-    have := card_sup_mul_card_inf hN
+    have := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hN
     rw [hi, hq] at this
     exact this
   have hP : IsPGroup 2 ↥(MSP.qLine l ⊔ S5.imSp a T) := by
@@ -315,15 +283,10 @@ theorem imSp_T_inf_commutator :
   have h4 : Nat.card ↥(S5.imSp a T ⊓ commutator (MSP.Sp4 F)) ≤ 4 := by omega
   exact h4
 
-omit [Finite G] [Fintype F] in
-private theorem imSp_sup' {E₁ E₂ : Subgroup G} (h₁ : E₁ ≤ M) (h₂ : E₂ ≤ M) :
-    S5.imSp a (E₁ ⊔ E₂) = S5.imSp a E₁ ⊔ S5.imSp a E₂ := by
-  rw [S5.imSp, S5.imSp, S5.imSp, Subgroup.subgroupOf_sup h₁ h₂, Subgroup.map_sup]
-
 include h D in
 theorem imSp_sup_pCore {E : Subgroup G} (hEM : E ≤ M) :
     S5.imSp a (E ⊔ pCoreOf 2 M) = S5.imSp a E := by
-  rw [imSp_sup' hEM (pCoreOf_le' M)]
+  rw [S51.imSp_sup hEM (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M)]
   have hb : S5.imSp a (pCoreOf 2 M) = ⊥ := by
     refine eq_bot_iff.2 ?_
     rintro _ ⟨m, hm, rfl⟩
@@ -415,7 +378,7 @@ theorem imSp_eq_of_isXOff {E : Subgroup G} (hE : IsXOff M T E) :
       hxo
     rw [hZ] at hX
     have hZ2 : 2 * Nat.card ↥(Zq M L ⊓ Subgroup.centralizer (M : Set G)) ≤ Nat.card ↥(Zq M L) :=
-      two_mul_card_le inf_le_left fun heq => D.notCent (heq ▸ inf_le_right)
+      two_mul_card_le_of_le_of_ne inf_le_left fun heq => D.notCent (heq ▸ inf_le_right)
     have hpos : 0 < Nat.card ↥(Zq M L ⊓ Subgroup.centralizer (M : Set G)) := Nat.card_pos
     have h32 : 32 ≤ (Subgroup.centralizer (E : Set G)).relIndex (Xq M) *
         Nat.card (MSP.fixSp (S5.imSp a E)) := by
@@ -437,7 +400,7 @@ theorem imSp_eq_of_isXOff {E : Subgroup G} (hE : IsXOff M T E) :
     rw [hE'im] at hU
     have hQE' : pCoreOf 2 M ≤ E ⊔ pCoreOf 2 M := le_sup_right
     have hcE' : Nat.card ↥(E ⊔ pCoreOf 2 M) = Nat.card (S5.imSp a E) * Nat.card ↥(pCoreOf 2 M) := by
-      rw [card_eq_relIndex_mul hQE', hrel']
+      rw [card_eq_relIndex_mul_card hQE', hrel']
     have hJ := card_jOffM h D
     have hQpos : 0 < Nat.card ↥(pCoreOf 2 M) := Nat.card_pos
     have hJE : S5.imSp a (S5.jOffM M T L 2) ≤ commutator (MSP.Sp4 F) := by

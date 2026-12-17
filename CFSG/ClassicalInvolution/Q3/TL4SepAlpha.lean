@@ -2,6 +2,7 @@ module
 
 import CFSG.ClassicalInvolution.Asc77.AscAlphaBotEng
 public import CFSG.ClassicalInvolution.Q3.TL4SepFam
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -11,20 +12,6 @@ open CFSG CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 open CFSG.ClassicalInvolution.Asc77 CFSG.ClassicalInvolution.Disconnected.AschTight
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem commute_of_alphaOf_eq_bot_sep {A : Subgroup G} (hA : alphaOf A = ⊥) {a : G} (ha : a ∈ A)
-    (ha1 : a ≠ 1) {x y : G} (hx : x ∈ oddCoreOf (Subgroup.centralizer ({a} : Set G)))
-    (hy : y ∈ A) : x * y = y * x :=
-  CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinExact.commute_of_alpha_bot_gen hA ha ha1 hx hy
-
-omit [Finite G] in
-theorem mem_closure_pair_left (z u : G) : z ∈ Subgroup.closure ({z, u} : Set G) :=
-  Subgroup.subset_closure (Set.mem_insert z {u})
-
-omit [Finite G] in
-theorem mem_closure_pair_right (z u : G) : u ∈ Subgroup.closure ({z, u} : Set G) :=
-  Subgroup.subset_closure (Set.mem_insert_of_mem z rfl)
 
 variable {R : Subgroup G} {S : Sylow 2 R} {t : G}
 
@@ -68,7 +55,7 @@ theorem exists_mul_of_isSylow2In {J T : Subgroup G}
 theorem oddCoreImg_le_of_tight {J : Subgroup G} {u : G} (hu : IsUniqueInvolution J u)
     (ht : Subgroup.centralizer ({u} : Set G) ≤ Subgroup.normalizer (J : Set G)) :
     oddCoreImg J ≤ oddCoreImg (Subgroup.centralizer ({u} : Set G)) :=
-  TC.le_oddCoreImg_of_normalizes ((oddCoreImg_le J).trans (isUniqueInvolution_le_centralizer hu))
+  TC.le_oddCoreImg_of_normalizes ((oddCoreImg_le J).trans (PhilipHall.Frame.le_centralizer_of_unique hu))
     (fun _ he _ hn => conj_mem_oddCoreImg (ht he) hn) (odd_natCard_oddCoreImg J)
 
 theorem le_centralizer_of_alpha_sep {K J T : Subgroup G} {z u : G} (hz : IsUniqueInvolution K z)
@@ -81,8 +68,8 @@ theorem le_centralizer_of_alpha_sep {K J T : Subgroup G} {z u : G} (hz : IsUniqu
   obtain ⟨s, hs, o, ho, rfl⟩ := exists_mul_of_isSylow2In hJ2 hT hx
   refine Subgroup.mul_mem _ (S1911.normalizer_le_centralizer_member hz (hTK hs)) ?_
   rw [Subgroup.mem_centralizer_singleton_iff]
-  exact commute_of_alphaOf_eq_bot_sep hα (mem_closure_pair_right z u) hu.ne_one
-    (oddCoreImg_le_of_tight hu ht ho) (mem_closure_pair_left z u)
+  exact PhilipHall.Frame.TwinExact.commute_of_alpha_bot_gen hα (t_mem_Y z u) hu.ne_one
+    (oddCoreImg_le_of_tight hu ht ho) (b_mem_B z u)
 
 omit [Finite G] in
 theorem oddCoreImg_le_normalizer_of_alpha {J : Subgroup G} {z u : G} (hz1 : z ≠ 1)
@@ -92,8 +79,8 @@ theorem oddCoreImg_le_normalizer_of_alpha {J : Subgroup G} {z u : G} (hz1 : z �
   intro o ho
   refine ht ?_
   rw [Subgroup.mem_centralizer_singleton_iff]
-  exact commute_of_alphaOf_eq_bot_sep hα (mem_closure_pair_left z u) hz1 ho
-    (mem_closure_pair_right z u)
+  exact PhilipHall.Frame.TwinExact.commute_of_alpha_bot_gen hα (b_mem_B z u) hz1 ho
+    (t_mem_Y z u)
 
 omit [Finite G] in
 theorem TightFam.mem_normalizer_of_conj_eq_mul {r : ℕ} {Δ : Set (Subgroup G)}

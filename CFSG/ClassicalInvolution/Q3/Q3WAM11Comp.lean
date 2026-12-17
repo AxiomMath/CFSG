@@ -40,7 +40,7 @@ theorem not_commutes_of_mem_m11Class {J J' : Subgroup ↥CFSG.Blueprint.NativeSp
   set C : Subgroup ↥CFSG.Blueprint.NativeSporadic.M11 :=
     Subgroup.centralizer ({w} : Set ↥CFSG.Blueprint.NativeSporadic.M11) with hCdef
   have hC : Nat.card C ≤ 48 := card_centralizer_le_of_orderOf_eq_two hw.orderOf_eq_two
-  have hJC : J ≤ C := isSubnormal_le hw.subnormal
+  have hJC : J ≤ C := Open.IsSubnormal.le hw.subnormal
   have hJ'C : J' ≤ C := fun a ha =>
     Subgroup.mem_centralizer_singleton_iff.mpr (hc w hw.mem a ha).symm
   have hidx : ∀ H : Subgroup ↥CFSG.Blueprint.NativeSporadic.M11, H ≤ C → Nat.card H = 24 →

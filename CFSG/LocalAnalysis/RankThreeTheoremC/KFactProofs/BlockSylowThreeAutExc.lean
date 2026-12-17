@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.BlockParabThreeLeviSUThree
 import CFSG.LocalAnalysis.AGLEmbedding.BlockParabThreeLeviBorel
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabPrimeTwoSU
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.BlockSylowThreeAutExcArith
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -92,7 +93,7 @@ theorem exists_card_dvd_parab_su_odd (hn5 : 5 ≤ n) (hn : ¬Even n) {W : Type} 
       have := Subgroup.orderOf_dvd_natCard ((rankOne (rootDatum hF n).rootGroup i).map π')
         ⟨a * b, habL, rfl⟩
       rwa [hord] at this
-    have hp := commutator_eq_self_of_isPerfect (su_short_isPerfect hF hshort)
+    have hp := RankThree.PartTwo.Sec6.commutator_self_eq_of_isPerfect (su_short_isPerfect hF hshort)
     exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).1
       (hperf _ (Subgroup.map_le_iff_le_comap.2 hLi) (by rw [← Subgroup.map_commutator, hp])) hdvd
   have hAne : J.comap π' ≠ borel (rootDatum hF n) (levelTorus (unitaryInvolution F 2 1)) := by

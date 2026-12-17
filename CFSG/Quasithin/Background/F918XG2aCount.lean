@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.F918X0
 public import CFSG.Quasithin.Background.FFC2Core
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -13,7 +15,7 @@ theorem stableMod_of_simple_lt {W : Type*} [CommGroup W] [Finite W] {G L : Subgr
     (hnab : ∃ a b : ↥L, a * b ≠ b * a) (hs : IsSimpleGroup ↥L)
     (haut : Nat.card (MulAut ↥L) ≤ 2 * Nat.card ↥L) :
     StableMod L ∧ Subgroup.center ↥L = ⊥ := by
-  have hZ : Subgroup.center ↥L = ⊥ := CFSG.Quasithin.FFC.center_eq_bot_of_simple hnab
+  have hZ : Subgroup.center ↥L = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab
   have hGn : G ≤ Subgroup.normalizer (L : Set (MulAut W)) := by
     intro g hg
     rw [Subgroup.mem_normalizer_iff]

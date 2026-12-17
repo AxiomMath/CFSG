@@ -7,6 +7,11 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.D4Graph.Dua
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.HardMathSupport.Lang.D4Three.NormalForm
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public noncomputable section
 
@@ -66,7 +71,7 @@ theorem exists_ringEquiv_lift (σ' : K ≃+* K) :
   obtain ⟨k, -, hk⟩ := Finset.mem_image.1 (mem_zpowers_iff_mem_range_orderOf.1 hmem)
   have hσ : ∀ c, σ' c = c ^ (ℓ ^ k) := fun c => by
     rw [← hk]
-    exact ringAut_pow_apply_of_frobenius hfr k c
+    exact pow_apply_eq_pow_of_frobenius hfr k c
   have : CharP K₃ ℓ := charP_of_injective_algebraMap (algebraMap K K₃).injective ℓ
   have hinj : Function.Injective (iterateFrobenius K₃ ℓ k) := (iterateFrobenius K₃ ℓ k).injective
   refine ⟨RingEquiv.ofBijective (iterateFrobenius K₃ ℓ k)
@@ -105,32 +110,12 @@ open CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.D4Dual
 
 variable {K : Type} [Field K] [Finite K]
 
-theorem eq_zero_or_one_of_card_two (hK : Nat.card K = 2) (c : K) : c = 0 ∨ c = 1 := by
-  classical
-  by_cases hc : c = 0
-  · exact Or.inl hc
-  · right
-    have : Fintype K := Fintype.ofFinite K
-    have h := FiniteField.pow_card_sub_one_eq_one c hc
-    rw [← Nat.card_eq_fintype_card, hK] at h
-    simpa using h
-
 omit [Finite K] in
 theorem units_map_entrywiseHom_one_D4 (w : ModGL Tag.D4 K) :
     Units.map (entrywiseHom (1 : K ≃+* K).toRingHom) w = w := by
   have e1 : (1 : K ≃+* K).toRingHom = RingHom.id K := RingHom.ext fun _ => rfl
   rw [e1]
   exact Units.ext (entrywise_id (R := K) _)
-
-theorem d4P_inv_conj_mem {F : Type} [Field F] {m : ModGL Tag.D4 F} (hm : m ∈ adjointGroup Tag.D4 F) :
-    (d4P F)⁻¹ * m * d4P F ∈ adjointGroup Tag.D4 F := by
-  have h : ((d4Graph F 2 ⟨m, hm⟩ : adjointGroup Tag.D4 F) : ModGL Tag.D4 F) ∈
-      adjointGroup Tag.D4 F := (d4Graph F 2 ⟨m, hm⟩).2
-  rw [coe_d4Graph] at h
-  have hP3 : d4P F ^ 3 = 1 := diagramMap_pow_order TwistTag.D4 F
-  have hP2 : d4P F ^ 2 = (d4P F)⁻¹ := eq_inv_of_mul_eq_one_left (by rw [← pow_succ]; exact hP3)
-  rw [hP2, inv_inv] at h
-  exact h
 
 omit [Finite K] in
 theorem star_commute (g c : adjointGroup Tag.D4 K) (a b : Fin Tag.D4.rank → Kˣ) (σ : K ≃+* K)
@@ -244,7 +229,7 @@ theorem star_identity (hK : Nat.card K = 2 ∨ 4 ≤ Nat.card K)
     have hfaith := Chevalley_large_finite_root_centralizer_faithfulness_of_four_le Tag.D4 K h4 L ι
     have hdiag : ∀ a' : Fin Tag.D4.rank → Kˣ,
         baseChangeGL ι (rootDiagUnit Tag.D4 a') ∈ adjointGroup Tag.D4 L := fun a' => by
-      rw [baseChangeGL_rootDiagUnit]
+      rw [SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
       exact (exceptional_Lang_adjoint_diagonal_lift Tag.D4 L _).1
     have hgm : ∀ g' : adjointGroup Tag.D4 K,
         baseChangeGL ι (g' : ModGL Tag.D4 K) ∈ adjointGroup Tag.D4 L := fun g' =>
@@ -255,7 +240,7 @@ theorem star_identity (hK : Nat.card K = 2 ∨ 4 ≤ Nat.card K)
       rwa [coe_entrywiseAdjointAut] at this
     have hSd : baseChangeGL ι (Units.map (entrywiseHom σ.toRingHom) (rootDiagUnit Tag.D4 a)) ∈
         adjointGroup Tag.D4 L := by
-      rw [units_map_entrywiseHom_eq_baseChangeGL, baseChangeGL_rootDiagUnit]
+      rw [Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
       exact hdiag _
     have hSP : Units.map (entrywiseHom (τ := Tag.D4) σ.toRingHom) (d4P K) = d4P K :=
       units_map_entrywiseHom_diagramMap (t := TwistTag.D4) σ.toRingHom
@@ -268,7 +253,7 @@ theorem star_identity (hK : Nat.card K = 2 ∨ 4 ≤ Nat.card K)
               baseChangeGL ι (Units.map (entrywiseHom σ.toRingHom) (rootDiagUnit Tag.D4 a))) *
             d4P L) := by
       rw [hX, hY]
-      simp only [map_mul, map_inv, hSP, graphType_baseChangeGL_d4P]
+      simp only [map_mul, map_inv, hSP, DefCharOuter.TrialityChar3.GraphCorrespondence.baseChangeGL_d4P]
       group
     have hmemR : baseChangeGL ι ((X * Y)⁻¹ * (Y * Units.map (entrywiseHom σ.toRingHom) X)) ∈
         adjointGroup Tag.D4 L := by

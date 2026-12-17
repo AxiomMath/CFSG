@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.SignalizerFunctor.Coprime
 public import CFSG.SignalizerFunctorTheorem.MinimalAction.ElemAbelian
 public import CFSG.SignalizerFunctorTheorem.MinimalAction.Orbits
 public import CFSG.SignalizerFunctorTheorem.MinimalAction.SpecialTwo
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -58,7 +59,7 @@ theorem card_commutator_eq_four (h : MinimalThree P x) (hel : IsElemAbelian 2 �
   have hne2 : Nat.card (⁅P, P⁆ : Subgroup G) ≠ 2 := by
     intro h2
     have hnorm : Subgroup.zpowers x ≤ Subgroup.normalizer ((⁅P, P⁆ : Subgroup G) : Set G) :=
-      CFSG.GorensteinWalter.le_normalizer_commutator_of_le_normalizer _ P P
+      normalizes_commutator_pair _ P P
         (Subgroup.zpowers_le.mpr h.normalizes) (Subgroup.zpowers_le.mpr h.normalizes)
     have hmod := CFSG.SignalizerFunctor.Helpers.centralizer_card_modEq 3 Nat.prime_three
       (Subgroup.zpowers x) ⁅P, P⁆ h.threeGroup hnorm
@@ -85,7 +86,7 @@ theorem mem_commutator_of_sq_eq_one (h : MinimalThree P x) (hel : IsElemAbelian 
   have hle : ⁅P, P⁆ ≤ P := Subgroup.commutator_le_self P
   have hgle : Subgroup.zpowers g ≤ P := Subgroup.zpowers_le.mpr hg
   have hEel : IsElemAbelian 2 (Subgroup.zpowers g ⊔ ⁅P, P⁆) :=
-    isElemAbelian_sup (isElemAbelian_zpowers hg2) hel fun a ha b hb =>
+    HardMathSupport.Solomon.LocalBalance.Lemma513Ns.isElemAbelian_sup_comm (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hg2) hel fun a ha b hb =>
       (h.commutator_central hb (hgle ha)).symm
   have hlt : ⁅P, P⁆ < Subgroup.zpowers g ⊔ ⁅P, P⁆ := by
     refine lt_of_le_of_ne le_sup_right fun heq => hgP' ?_

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppEStep4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -19,20 +20,6 @@ theorem sq_mul_eq_commutator {a b : G} (ha : a ^ 2 = 1) (hb : b ^ 2 = 1) :
   have hb' : b⁻¹ = b := inv_eq_iff_mul_eq_one.2 (by rw [← pow_two]; exact hb)
   rw [pow_two, commutatorElement_def, ha', hb']
   simp only [mul_assoc]
-
-omit [Finite G] in
-theorem le_or_le_of_forall_mem_or {A K₁ K₂ : Subgroup G} (h : ∀ a ∈ A, a ∈ K₁ ∨ a ∈ K₂) :
-    A ≤ K₁ ∨ A ≤ K₂ := by
-  by_contra hcon
-  push Not at hcon
-  obtain ⟨hA1, hA2⟩ := hcon
-  obtain ⟨a₀, ha₀A, ha₀K⟩ := IsConcreteLE.not_le_iff_exists.mp hA1
-  obtain ⟨a₁, ha₁A, ha₁K⟩ := IsConcreteLE.not_le_iff_exists.mp hA2
-  have h0 : a₀ ∈ K₂ := (h a₀ ha₀A).resolve_left ha₀K
-  have h1 : a₁ ∈ K₁ := (h a₁ ha₁A).resolve_right ha₁K
-  rcases h (a₀ * a₁) (A.mul_mem ha₀A ha₁A) with hm | hm
-  · exact ha₀K ((mul_mem_cancel_right h1).1 hm)
-  · exact ha₁K ((mul_mem_cancel_left h0).1 hm)
 
 namespace Setup
 
@@ -270,7 +257,7 @@ theorem elemAb_dichotomy {A : Subgroup G} (hA : ElemAb2 A) (hAB : A ≤ baum S) 
       (A ≤ baum S ⊓ centralizer ((conjSubgroup (blockU L) t : Subgroup G) : Set G) ∨
         A ≤ baum S ⊓ centralizer
           ((conjSubgroup (conjSubgroup (blockU L) t) x : Subgroup G) : Set G)) := by
-  refine ⟨le_or_le_of_forall_mem_or fun a ha => ?_, le_or_le_of_forall_mem_or fun a ha => ?_⟩
+  refine ⟨le_or_le_of_forall fun a ha => ?_, le_or_le_of_forall fun a ha => ?_⟩
   · rcases P.dichotomy₁ (hAB ha) (hA.sq_eq_one ha) with h | h
     · exact Or.inl ⟨hAB ha, h⟩
     · exact Or.inr ⟨hAB ha, h⟩

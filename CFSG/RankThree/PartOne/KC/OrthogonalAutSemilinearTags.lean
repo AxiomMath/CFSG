@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointDataModelImage
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointPlusFamilyOrbitModel
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalTailModelFamily
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -19,14 +20,9 @@ section Tags
 
 variable (K : Type) [Field K] [Finite K]
 
-theorem exists_card_eq_pow : ∃ f : ℕ, 1 ≤ f ∧ Nat.card K = ringChar K ^ f := by
-  have := Fintype.ofFinite K
-  obtain ⟨n, -, hn⟩ := FiniteField.card K (ringChar K)
-  exact ⟨n, n.pos, by rw [Nat.card_eq_fintype_card, hn]⟩
-
 theorem matrixProjectiveImage_eq_top_odd (n : ℕ) (hn : 3 ≤ n) (h2 : ringChar K ≠ 2) :
     matrixProjectiveImage (coordinateQuadOdd n K) = ⊤ := by
-  obtain ⟨f, hf, hK⟩ := exists_card_eq_pow K
+  obtain ⟨f, hf, hK⟩ := card_eq_pow_ringChar K
   have hp : (ringChar K).Prime := CharP.char_is_prime K _
   have hmod : StatedClassicalModel (StatedProj (StatedOmega (StatedQuadOdd n K))) .POmegaOdd n
       (ringChar K) f := ⟨⟨hp, hf, hn, h2⟩, K, inferInstance, inferInstance, hK, ⟨MulEquiv.refl _⟩⟩
@@ -37,7 +33,7 @@ theorem matrixProjectiveImage_eq_top_odd (n : ℕ) (hn : 3 ≤ n) (h2 : ringChar
 
 theorem matrixProjectiveImage_eq_top_plus (n : ℕ) (hn : 5 ≤ n) :
     matrixProjectiveImage (coordinateQuadPlus n K) = ⊤ := by
-  obtain ⟨f, hf, hK⟩ := exists_card_eq_pow K
+  obtain ⟨f, hf, hK⟩ := card_eq_pow_ringChar K
   have hp : (ringChar K).Prime := CharP.char_is_prime K _
   have hmod : StatedClassicalModel (StatedProj (StatedOmega (StatedQuadPlus n K))) .POmegaPlus n
       (ringChar K) f := ⟨⟨hp, hf, by omega⟩, K, inferInstance, inferInstance, hK,
@@ -49,7 +45,7 @@ theorem matrixProjectiveImage_eq_top_plus (n : ℕ) (hn : 5 ≤ n) :
 theorem matrixProjectiveImage_eq_top_minus (n : ℕ) (hn : 4 ≤ n) (b c : K)
     (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) :
     matrixProjectiveImage (coordinateQuadMinus n K (by omega) b c) = ⊤ := by
-  obtain ⟨f, hf, hK⟩ := exists_card_eq_pow K
+  obtain ⟨f, hf, hK⟩ := card_eq_pow_ringChar K
   have hp : (ringChar K).Prime := CharP.char_is_prime K _
   have hmod : StatedClassicalModel (StatedProj (StatedOmega (StatedQuadMinus n K b c)))
       .POmegaMinus n (ringChar K) f := ⟨⟨hp, hf, hn⟩, K, inferInstance, inferInstance, hK, b, c,

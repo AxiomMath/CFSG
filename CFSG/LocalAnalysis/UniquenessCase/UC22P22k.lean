@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22c
 import CFSG.LocalAnalysis.UniquenessCase.UC6S846b
 import CFSG.LocalAnalysis.UniquenessCase.UC6Syl
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -119,13 +124,6 @@ theorem uc22p22k_cyclic_descent {A B₁ B₂ : Type*} [Group A] [Group B₁] [Gr
 section CoordinateModel
 
 variable {K : Type u} [Field K]
-
-theorem uc22p22k_translation_zero : translation K 0 = 1 := by
-  apply Equiv.ext
-  intro y
-  cases y with
-  | none => rfl
-  | some x => simp
 
 theorem uc22p22k_translation_injective {a b : K} (h : translation K a = translation K b) :
     a = b := by
@@ -361,7 +359,7 @@ theorem uc22p22k_act [Finite K] {Y : Type*} [Group Y] (α : Y →* MulAut (coord
     rintro rfl
     apply hw₀1
     apply Subtype.ext
-    rw [ht₀, uc22p22k_translation_zero]
+    rw [ht₀, Semidihedral.Principal.translation_zero]
     rfl
   have hex : ∀ y : Y, ∃ (l : Kˣ) (σ : K ≃+* K), ∀ t : K,
       ((α y ⟨translation K t, translation_mem_coordinateG K t⟩ : coordinateG K) :
@@ -374,7 +372,7 @@ theorem uc22p22k_act [Finite K] {Y : Type*} [Group Y] (α : Y →* MulAut (coord
         rintro rfl
         have h1 : α y w₀ = 1 := by
           apply Subtype.ext
-          rw [hs, uc22p22k_translation_zero]
+          rw [hs, Semidihedral.Principal.translation_zero]
           rfl
         exact hw₀1 ((MulEquiv.map_eq_one_iff (α y)).1 h1)
       have h2 : translation K s = ε * translation K t₀ * ε⁻¹ := by
@@ -521,27 +519,6 @@ section Configuration
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem uc22p22k_mem_sup {A B : Subgroup G} (hAB : A ≤ normalizer (B : Set G)) {z : G}
-    (hz : z ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, z = a * b := by
-  let T : Subgroup G :=
-    { carrier := {z | ∃ a ∈ A, ∃ b ∈ B, z = a * b}
-      one_mem' := ⟨1, A.one_mem, 1, B.one_mem, by simp⟩
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        refine ⟨a * a', A.mul_mem ha ha', (a'⁻¹ * b * a') * b', ?_, by group⟩
-        refine B.mul_mem ?_ hb'
-        have := (mem_normalizer_iff.1 (hAB (A.inv_mem ha')) b).1 hb
-        simpa using this
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, A.inv_mem ha, a * b⁻¹ * a⁻¹, ?_, by group⟩
-        have := (mem_normalizer_iff.1 (hAB ha) b⁻¹).1 (B.inv_mem hb)
-        exact this }
-  have : A ⊔ B ≤ T := sup_le (fun a ha => ⟨a, ha, 1, B.one_mem, by simp⟩)
-    (fun b hb => ⟨1, A.one_mem, b, hb, by simp⟩)
-  exact this hz
-
-omit [Finite G] in
 theorem uc22p22k_frob_norm {R' O V : Subgroup G} (hF : uniqueFourIsFrobenius R' O V) :
     V ≤ normalizer (O : Set G) := by
   obtain ⟨_, _, hOR, hnorm, hVR, _, _, _⟩ := hF
@@ -582,7 +559,7 @@ theorem uc22p22k_frob_odd {R' O V : Subgroup G} (hF : uniqueFourIsFrobenius R' O
     intro x hx
     obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hx
     exact hnorm (V.zpow_mem hvV k)
-  obtain ⟨k, hkO, hk1, hkfix⟩ := uc22p22c_exists_fixed hO hOne hT hTV
+  obtain ⟨k, hkO, hk1, hkfix⟩ := exists_ne_one_forall_conj_eq hO hOne hT hTV
   have hcomm : k * v = v * k := by
     have := hkfix v (mem_zpowers v)
     calc k * v = (v * k * v⁻¹) * v := by rw [this]
@@ -602,49 +579,6 @@ theorem uc22p22k_O_inf_L {O L P₀ V : Subgroup G}
 
 
 omit [Finite G] in
-theorem uc22p22k_normalizer_centralizer {P₀ : Subgroup G} {n : G}
-    (hn : n ∈ normalizer (P₀ : Set G)) : n ∈ normalizer ((centralizer (P₀ : Set G) : Subgroup G) : Set G) := by
-  have key : ∀ n' ∈ normalizer (P₀ : Set G), ∀ c ∈ centralizer (P₀ : Set G),
-      n' * c * n'⁻¹ ∈ centralizer (P₀ : Set G) := by
-    intro n' hn' c hc
-    rw [mem_centralizer_iff] at hc ⊢
-    intro x hx
-    have hx' : n'⁻¹ * x * n' ∈ P₀ := by
-      have := (mem_normalizer_iff.1 (inv_mem hn') x).1 hx
-      simpa using this
-    have h := hc _ hx'
-    calc x * (n' * c * n'⁻¹) = n' * ((n'⁻¹ * x * n') * c) * n'⁻¹ := by group
-      _ = n' * (c * (n'⁻¹ * x * n')) * n'⁻¹ := by rw [h]
-      _ = n' * c * n'⁻¹ * x := by group
-  rw [mem_normalizer_iff]
-  intro c
-  constructor
-  · exact key n hn c
-  · intro hc
-    have := key n⁻¹ (inv_mem hn) _ hc
-    simpa [mul_assoc] using this
-
-omit [Finite G] in
-theorem uc22p22k_normalizer_inftyOf {H : Subgroup G} {n : G} (hn : n ∈ normalizer (H : Set G)) :
-    n ∈ normalizer ((UC6.inftyOf H : Subgroup G) : Set G) := by
-  have key : ∀ n' ∈ normalizer (H : Set G), ∀ z ∈ UC6.inftyOf H, n' * z * n'⁻¹ ∈ UC6.inftyOf H := by
-    intro n' hn' z hz
-    obtain ⟨x, hx, rfl⟩ := hz
-    refine ⟨Subgroup.normalizerMonoidHom H ⟨n', hn'⟩ x, ?_, by simp⟩
-    have hfix : (Subgroup.derivedSeries ↥H (Nat.card H)).map
-        (Subgroup.normalizerMonoidHom H ⟨n', hn'⟩).toMonoidHom = Subgroup.derivedSeries ↥H (Nat.card H) :=
-      Subgroup.characteristic_iff_map_eq.1 inferInstance _
-    rw [← hfix]
-    exact Subgroup.mem_map_of_mem _ hx
-  rw [mem_normalizer_iff]
-  intro z
-  constructor
-  · exact key n hn z
-  · intro hz
-    have := key n⁻¹ (inv_mem hn) _ hz
-    simpa [mul_assoc] using this
-
-omit [Finite G] in
 theorem uc22p22k_normalizes_P1 {O P₁ L : Subgroup G} (hOL : O ⊓ L = ⊥) (hP₁L : P₁ ≤ L)
     (hP₁n : P₁ ≤ normalizer (O : Set G)) {n : G}
     (hnQ : n ∈ normalizer ((P₁ ⊔ O : Subgroup G) : Set G)) (hnL : n ∈ normalizer (L : Set G)) :
@@ -653,9 +587,9 @@ theorem uc22p22k_normalizes_P1 {O P₁ L : Subgroup G} (hOL : O ⊓ L = ⊥) (hP
       ∀ y ∈ P₁, n' * y * n'⁻¹ ∈ P₁ := by
     intro n' hn'Q hn'L y hy
     have h1 : n' * y * n'⁻¹ ∈ P₁ ⊔ O :=
-      (mem_normalizer_iff.1 hn'Q y).1 (mem_sup_left hy)
+      (mem_normalizer_iff.1 hn'Q y).1 (Subgroup.mem_sup_left hy)
     have h2 : n' * y * n'⁻¹ ∈ L := (mem_normalizer_iff.1 hn'L y).1 (hP₁L hy)
-    obtain ⟨y', hy', o, ho, hyo⟩ := uc22p22k_mem_sup hP₁n h1
+    obtain ⟨y', hy', o, ho, hyo⟩ := mem_sup_decomp hP₁n h1
     have hoL : o ∈ L := by
       have : o = y'⁻¹ * (n' * y * n'⁻¹) := by rw [hyo]; group
       rw [this]
@@ -723,7 +657,7 @@ theorem uc22p22k_mem_Ktil {M O P₁ : Subgroup G} (hOn : M ≤ normalizer (O : S
     (hP₁M : P₁ ≤ M) {m : G} (hm : m ∈ M) (hcomm : ∀ y ∈ P₁, m * y * m⁻¹ = y) :
     m ∈ uc22p22k_Ktil M O (P₁ ⊔ O) hOn := by
   refine ⟨hm, fun z hz => ?_⟩
-  obtain ⟨y, hy, o, ho, rfl⟩ := uc22p22k_mem_sup (hP₁M.trans hOn) hz
+  obtain ⟨y, hy, o, ho, rfl⟩ := mem_sup_decomp (hP₁M.trans hOn) hz
   have e : m * (y * o) * m⁻¹ * (y * o)⁻¹ = y * (m * o * m⁻¹ * o⁻¹) * y⁻¹ := by
     have h := hcomm y hy
     calc m * (y * o) * m⁻¹ * (y * o)⁻¹ = (m * y * m⁻¹) * (m * o * m⁻¹) * o⁻¹ * y⁻¹ := by group
@@ -762,7 +696,7 @@ theorem uc22p22k_frattini {p : ℕ} [Fact p.Prime] {M P P₀ K : Subgroup G}
     have hP₀p : IsPGroup p ↥P₀ := hP.isPGroup.to_le hP₀P
     have := hP₀p.map (MulAut.conj m⁻¹⁻¹).toMonoidHom
     exact this
-  obtain ⟨k, hkK, hk⟩ := UC6.exists_conj_le_of_isSylowOf hKsyl hSK hSp
+  obtain ⟨k, hkK, hk⟩ := RankThree.PartTwo.Sec11.Item1120V0Bar.exists_conj_mem_of_isPGroup hKsyl hSK hSp
   have hconj : CFSG.conjugate P₀ (m⁻¹ * k) ≤ P := by
     rintro _ ⟨x, hx, rfl⟩
     have h1 : m * x * m⁻¹ ∈ S := ⟨x, hx, by simp [MulAut.conj_apply]⟩
@@ -806,8 +740,8 @@ theorem uc22p22k_T1 {M O Dd P₁ : Subgroup G} {B : Type*} [Group B] (π : ↥M 
       have e : d⁻¹ * (d * y * d⁻¹) * d⁻¹⁻¹ = y := by group
       rw [e] at h1
       rw [h1]; exact hw
-  obtain ⟨a, ha, o, ho, hao⟩ := uc22p22k_mem_sup (sup_le hDn hP₁n) hc
-  obtain ⟨d, hd, y, hy, rfl⟩ := uc22p22k_mem_sup hDP ha
+  obtain ⟨a, ha, o, ho, hao⟩ := mem_sup_decomp (sup_le hDn hP₁n) hc
+  obtain ⟨d, hd, y, hy, rfl⟩ := mem_sup_decomp hDP ha
   have hdM : d ∈ M := by
     have : d = (c : G) * o⁻¹ * y⁻¹ := by rw [hao]; group
     rw [this]
@@ -920,7 +854,7 @@ theorem uc22p22k_r613rank_of (D : Data G) (h613 : UC6.R6_13 D) : R613Rank D := b
   have hLC : L ≤ centralizer (P₀ : Set G) := by rw [hL]; exact Subgroup.map_subtype_le _
   have hOM : pCoreOf 2 D.M ≤ D.M := Subgroup.map_subtype_le _
   have hOn : D.M ≤ normalizer (pCoreOf 2 D.M : Set G) :=
-    Subgroup.le_normalizer.trans (UC6S846.normalizer_le_normalizer_pCoreOf D.M)
+    Subgroup.le_normalizer.trans (RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf D.M)
   have hO2 : IsPGroup 2 ↥(pCoreOf 2 D.M) := by
     unfold pCoreOf; exact CFSG.pCore_isPGroup.map _
   have hP₁p : IsPGroup p ↥(P ⊓ L) := hyp.sylow.isPGroup.to_le inf_le_left
@@ -945,7 +879,7 @@ theorem uc22p22k_r613rank_of (D : Data G) (h613 : UC6.R6_13 D) : R613Rank D := b
   have hN'L : ∀ n ∈ D.M ⊓ normalizer (P₀ : Set G), n ∈ normalizer (L : Set G) := by
     intro n hn
     rw [hL]
-    exact uc22p22k_normalizer_inftyOf (uc22p22k_normalizer_centralizer hn.2)
+    exact UC6.mem_normalizer_inftyOf_uc6 (mem_normalizer_centralizer_of_mem_normalizer hn.2)
   have hN'P : D.M ⊓ normalizer (P₀ : Set G) ≤ normalizer ((P ⊓ L : Subgroup G) : Set G) := fun n hn =>
     uc22p22k_normalizes_P1 hOL hP₁L hP₁On (h4b hn.1) (hN'L n hn)
   let Kt : Subgroup G := uc22p22k_Ktil D.M (pCoreOf 2 D.M) (P ⊓ L ⊔ pCoreOf 2 D.M) hOn
@@ -1015,7 +949,7 @@ theorem uc22p22k_r613rank_of (D : Data G) (h613 : UC6.R6_13 D) : R613Rank D := b
     rintro c hc ⟨j, hj⟩
     have hcK : (c : G) ∈ Kt := mem_subgroupOf.1 hc
     have hmem : (c : G) ∈ centralizer (L : Set G) ⊔ (P ⊓ L) ⊔ pCoreOf 2 D.M :=
-      h4a (c : G) c.2 (fun y hy => hcK.2 y (mem_sup_left hy))
+      h4a (c : G) c.2 (fun y hy => hcK.2 y (Subgroup.mem_sup_left hy))
     have hod := uc22p22k_T1 π hkerπ hOM hP₁M hDn hP₁On hDodd hP₁odd hcommDP c hmem
     have hd : orderOf (π c) ∣ 2 ^ j := orderOf_dvd_of_pow_eq_one hj
     have hcop : Nat.Coprime (orderOf (π c)) (2 ^ j) :=

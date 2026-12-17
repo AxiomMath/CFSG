@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.L2Dim
 public import CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.LnLift
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -25,7 +26,7 @@ theorem two_pow_le_card_of_field_root (hW : ∀ w : W, w * w = 1) {p : ℕ} [Fac
     rw [← map_mul, ← map_mul, mul_comm]
   have hUp : ∀ a ∈ u.range, a ^ p = 1 := by
     rintro _ ⟨r, rfl⟩
-    rw [← map_pow, multiplicative_pow_char_eq_one, map_one]
+    rw [← map_pow, multiplicative_pow_char, map_one]
   have hU1 : u.range ≠ ⊥ := by
     intro h
     have hm : u (Multiplicative.ofAdd (1 : F)) ∈ u.range := ⟨_, rfl⟩

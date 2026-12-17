@@ -20,7 +20,7 @@ theorem sporadicTwoBalanceFive_Fi24Prime :
   obtain ⟨θ⟩ : Nonempty (S ≃* ↥JR) := ⟨((e.trans bF.symm).trans
     CFSG.Sporadic.Fi24.fi24EquivJ).trans
     (Subgroup.subgroupOfEquivOfLe CFSG.Sporadic.Fi24.J_le_R).symm⟩
-  have hcen : Subgroup.center S = ⊥ := center_eq_bot_of_isSimpleGroup hnab
+  have hcen : Subgroup.center S = ⊥ := Solomon.Coordinator.b3Lie_center_eq_bot hnab
   have hout : Nat.card (Outer S) ≤ 2 :=
     Fi24PrimeAux.card_outer_le_two hcen (Fi24PrimeAux.card_mulAut_of_mulEquiv θ)
   refine isLocallyBalancedAbs_two_of_autModel Nat.prime_five (by norm_num)

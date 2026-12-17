@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Local.Lemma23e
 public import CFSG.GroupTheory.CommutingProductFixedSubgroup
 public import CFSG.LocalAnalysis.ComponentInitial.AlternatingLocalComponents
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 

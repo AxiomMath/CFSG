@@ -6,6 +6,9 @@ public import CFSG.StronglyEmbedded.BenderUnitaryBorel
 public import CFSG.Adapters.QiuzhenLegacy.BenderSuzuki.BenderLinearBorel
 public import CFSG.Adapters.QiuzhenLegacy.BenderSuzuki.BenderSuzukiBorel
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Open.Catalog
 
 public section
 
@@ -271,40 +274,6 @@ theorem centralizer_le_of_borel {X : Type*} [Group X] [Finite X] [hs : IsSimpleG
     rwa [show (QB : Subgroup B) = (Q : Subgroup X).subgroupOf B from Sylow.coe_subtype Q hle] at h
   exact mem_of_two_power hn hodd hx hj
 
-theorem map_normalizer_subgroupOf {G : Type*} [Group G] {L P : Subgroup G} (hPL : P ≤ L) :
-    (Subgroup.normalizer ((P.subgroupOf L : Subgroup L) : Set L)).map L.subtype =
-      L ⊓ Subgroup.normalizer (P : Set G) := by
-  refine Subgroup.ext (fun y => ?_)
-  rw [Subgroup.mem_map, Subgroup.mem_inf]
-  constructor
-  · rintro ⟨b, hb, rfl⟩
-    refine ⟨b.2, ?_⟩
-    rw [Subgroup.mem_normalizer_iff] at hb ⊢
-    intro h
-    constructor
-    · intro hh
-      exact Subgroup.mem_subgroupOf.mp ((hb ⟨h, hPL hh⟩).mp (Subgroup.mem_subgroupOf.mpr hh))
-    · intro hh
-      have hhL : h ∈ L := by
-        have h1 : (b : G)⁻¹ * ((b : G) * h * (b : G)⁻¹) * (b : G) ∈ L :=
-          L.mul_mem (L.mul_mem (L.inv_mem b.2) (hPL hh)) b.2
-        simpa [mul_assoc] using h1
-      exact Subgroup.mem_subgroupOf.mp ((hb ⟨h, hhL⟩).mpr (Subgroup.mem_subgroupOf.mpr hh))
-  · rintro ⟨hyL, hyn⟩
-    refine ⟨⟨y, hyL⟩, ?_, rfl⟩
-    rw [Subgroup.mem_normalizer_iff]
-    intro h
-    have := Subgroup.mem_normalizer_iff.mp hyn (h : G)
-    rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
-    exact this
-
-theorem isPGroup_subgroupOf' {G : Type*} [Group G] {P : Subgroup G} (L : Subgroup G)
-    (hP : IsPGroup 2 P) : IsPGroup 2 (P.subgroupOf L) := by
-  intro g
-  obtain ⟨k, hk⟩ := hP ⟨((g.1 : ↥L) : G), Subgroup.mem_subgroupOf.mp g.2⟩
-  have hk' : ((g.1 : ↥L) : G) ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  exact ⟨k, Subtype.ext (Subtype.ext hk')⟩
-
 end Assembly
 
 end BenderBorel
@@ -326,7 +295,7 @@ theorem benderBorelFacts : BenderBorelFacts := by
     CFSG.ShultStronglyClosedTI.rank_two_strongEmbedding_isCoatom hrank _ hSE
   have hNeq : (Subgroup.normalizer ((Q : Subgroup ↥L) : Set ↥L)).map L.subtype =
       L ⊓ Subgroup.normalizer (P : Set G) := by
-    rw [hQ]; exact map_normalizer_subgroupOf hP.1
+    rw [hQ]; exact map_subtype_normalizer hP.1
   have hsolv : Group.IsSolvable (Subgroup.normalizer ((Q : Subgroup ↥L) : Set ↥L)) :=
     isSolvable_normalizer_of_sup_cyclic Q.isPGroup hDcyc hsup
   refine ⟨?_, ?_⟩

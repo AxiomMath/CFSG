@@ -40,14 +40,6 @@ open CFSG.ComponentClassification.PerfectAutomorphisms (centerQuotientHom center
 
 variable {Q : Type} [Group Q] [Finite Q]
 
-omit [Finite Q] in
-theorem isPGroup_zpowers_three {y : Q} (hy : y ^ 3 = 1) : IsPGroup 3 (Subgroup.zpowers y) := by
-  intro g
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 g.2
-  refine ⟨1, Subtype.ext ?_⟩
-  rw [pow_one, Subgroup.coe_pow, ← hk, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast,
-    hy, one_zpow, Subgroup.coe_one]
-
 theorem le_sup_of_centMod {K I : Subgroup Q} {y : Q} (hq : CFSG.Open.IsQuasisimple (PQuot 3 K))
     (hy : IsPGroup 3 (Subgroup.zpowers y)) (hCM : CentMod 3 K y)
     (hI : GLAPComponent 3 (K ⊓ Subgroup.centralizer ({y} : Set Q)) I) :
@@ -57,7 +49,7 @@ theorem le_sup_of_centMod {K I : Subgroup Q} {y : Q} (hq : CFSG.Open.IsQuasisimp
   have hCK : C ⊔ GLAPPrimeCoreOf 3 K = K := inf_centralizer_sup_eq_of_centMod hp hy hCM
   obtain ⟨hcov, ⟨eC⟩⟩ := cover_facts hp (inf_le_left : C ≤ K) hCK
   have hqC : CFSG.Open.IsQuasisimple (PQuot 3 C) :=
-    CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv eC.symm hq
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv eC.symm hq
   obtain ⟨-, hlay, hbar⟩ := glaPLayer_of_isQuasisimple hqC
   have hIeq : I = GLAPLayer 3 C := hlay I hI
   have hbarI : barX 3 C I = ⊤ := hIeq ▸ hbar
@@ -85,7 +77,7 @@ theorem model_chevAut_ne_one {K I : Subgroup Q} {y : Q} (hM : I1432Model K I y) 
     chevAut 3 K ⟨y, hM.2.2.1⟩ ≠ 1 := by
   obtain ⟨hq, -, hyN, hy3, hI, hnot⟩ := hM
   intro h
-  exact hnot (le_sup_of_centMod hq (isPGroup_zpowers_three hy3)
+  exact hnot (le_sup_of_centMod hq (isPGroup_three_zpowers hy3)
     ((chevAut_eq_one_iff' hq hyN).1 h) hI)
 
 theorem model_alt {K I : Subgroup Q} {y : Q} (hM : I1432Model K I y) {n : ℕ} (hn : 5 ≤ n)
@@ -94,7 +86,7 @@ theorem model_alt {K I : Subgroup Q} {y : Q} (hM : I1432Model K I y) {n : ℕ} (
   have hp : (3 : ℕ).Prime := Nat.prime_three
   obtain ⟨-, -, hyN, hy3, hI, -⟩ := id hM
   have hα1 : chevAut 3 K ⟨y, hyN⟩ ≠ 1 := model_chevAut_ne_one hM
-  have hyp := isPGroup_zpowers_three hy3
+  have hyp := isPGroup_three_zpowers hy3
   have hI' := glaPComponent_chevTransfer hp hyN hyp hI
   have hα : chevAut 3 K ⟨y, hyN⟩ ^ 3 = 1 := chevAut_pow_eq_one 3 K hyN hy3
   obtain ⟨hβI, ⟨e₁⟩⟩ := chevQ_transport hp e hI'
@@ -114,7 +106,7 @@ theorem model_spor {K I : Subgroup Q} {y : Q} (hM : I1432Model K I y) {s : TauCe
   have hp : (3 : ℕ).Prime := Nat.prime_three
   obtain ⟨-, -, hyN, hy3, hI, -⟩ := id hM
   have hα1 : chevAut 3 K ⟨y, hyN⟩ ≠ 1 := model_chevAut_ne_one hM
-  have hyp := isPGroup_zpowers_three hy3
+  have hyp := isPGroup_three_zpowers hy3
   obtain ⟨g⟩ := nonempty_pSimple_equiv_chevTransfer hp hyN hyp hI
   obtain ⟨i, hi, ⟨f⟩⟩ := hT
   exact ⟨chevAut 3 K ⟨y, hyN⟩, chevAut_pow_eq_one 3 K hyN hy3, hα1, chevTransfer 3 K I,

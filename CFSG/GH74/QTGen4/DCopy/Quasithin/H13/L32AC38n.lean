@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.L32AC38n
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A770k
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32AC38d
+import CFSG.Shared.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_3
 
 public section
 
@@ -33,7 +35,7 @@ theorem false_of_perm_five_F4 (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_2_F4) (h
   have hπ₀i : Function.Injective π₀ :=
     FFModel.RealizesVia.injective_of_faithful (G64.symDn_faithful (by norm_num)) hπ
   obtain ⟨φ, hφs, -, hφψ⟩ := C.exists_perm_hom hW hrK hπ₀i hπ.1
-  obtain ⟨E₀, hE₀⟩ := G64.RealizesVia.exists_secEquiv (C124.YZ.natKer_odd (by decide)) hπ
+  obtain ⟨E₀, hE₀⟩ := G64.RealizesVia.exists_secEquiv (Ch3z.zpowers_allOnes_inf_core_eq_bot (by decide)) hπ
   let E : IntMod C.Wt C.hUe ≃* ↥(G6.coreMod 5) := E₀
   have hE : ∀ (γ : Equiv.Perm (Fin 5)) (v : IntMod C.Wt C.hUe),
       ((E (((π₀ γ : ↥K₁) : MulAut (IntMod C.Wt C.hUe)) v) : ↥(G6.coreMod 5)) : G6.PermMod 5) =
@@ -85,7 +87,7 @@ theorem false_of_perm_five_F4 (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_2_F4) (h
     rw [hm₀, ← hE, hφψ, hTfix t ht]
 
   have hTsyl : IsSylowTwoOf T H :=
-    isSylowTwoOf_of_quasithinIsSylowTwo C.S.hyp.fsu.sylow C.T_le_H
+    isSylowTwoOf_of_isSylowTwo C.S.hyp.fsu.sylow C.T_le_H
   have hS2 : IsPGroup 2 ↥(T.subgroupOf H) :=
     hTsyl.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe C.T_le_H).symm
   obtain ⟨g, hg⟩ := exists_conj_map_eq_of_sylow φ hφs hS2 hTsyl.2.2 T05_isPGroup T05_index
@@ -113,7 +115,7 @@ theorem false_of_perm_five_F4 (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_2_F4) (h
     apply hw₀1
     have h1 : m₀ = 1 := by
       have := congrArg (G6.permAct 5 g) h
-      rwa [hm₁, permAct_apply_inv, map_one] at this
+      rwa [hm₁, ModC.permAct_inv_apply_self', map_one] at this
     have h2 : E w₀ = 1 := Subtype.ext h1
     exact (MulEquiv.map_eq_one_iff E).mp h2
   have hm₁e : m₁ = e0123 :=
@@ -170,7 +172,7 @@ theorem false_of_perm_five_F4 (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_2_F4) (h
   have hw₀V : w₀.val ∈ tildeOf (fsuV1 T V) V := by
     rw [hw₀v]
     exact secMk_mem_secImg (hV2.2.1 ha)
-  have hle := length_le_card_of_nodup hnd (A := tildeOf (fsuV1 T V) V) (by
+  have hle := EvenSmallLie.OmegaEight.Cover.length_le_card hnd (M := tildeOf (fsuV1 T V) V) (by
     intro v hv
     simp only [List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, or_false] at hv
     rcases hv with rfl | rfl | rfl | rfl | rfl

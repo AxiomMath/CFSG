@@ -15,7 +15,6 @@ public import CFSG.ClassicalInvolution.Asc77.AscT7HC1
 public import CFSG.ClassicalInvolution.Asc77.AscT7HC3
 public import CFSG.ClassicalInvolution.Asc77.AscT7HX23
 public import CFSG.ClassicalInvolution.Asc77.TwinLookup
-public import CFSG.ClassicalInvolution.Models.TwistedPairs
 public import CFSG.Goldschmidt.Statements
 public import CFSG.Goldschmidt.StatementsH
 public import CFSG.Goldschmidt.StatementsX
@@ -77,16 +76,6 @@ theorem commutator_comm_of_central {R : Subgroup K} {g : K}
     rw [hconj, hgr, hgs, hcc _ _ _ hzr, hcc' _ _ _ hzs]
   calc g * ⁅r, s⁆ = (g * ⁅r, s⁆ * g⁻¹) * g := by group
     _ = ⁅r, s⁆ * g := by rw [this]
-
-theorem commute_of_central_commutator {R : Subgroup K} (hR : R ≤ ⁅R, R⁆) {g : K}
-    (h : ∀ r ∈ R, ⁅g, r⁆ ∈ Subgroup.center K) : ∀ r ∈ R, g * r = r * g := by
-  have hle : ⁅R, R⁆ ≤ Subgroup.centralizer ({g} : Set K) := by
-    rw [Subgroup.commutator_le]
-    intro r hr s hs
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    exact (commutator_comm_of_central h hr hs).symm
-  intro r hr
-  exact (Subgroup.mem_centralizer_singleton_iff.mp (hle (hR hr))).symm
 
 end Central
 
@@ -201,7 +190,7 @@ theorem exists_frame_fixed_by_twinInv [Finite F] [FiniteDimensional F V] (hodd :
   have h2 : (2 : F) ≠ 0 := IsFundamental.two_ne_zero_of_odd hodd
   have hT := twinDatum_of_frame fr h2 hQ hA hA' hV
   have hS : PolarNondegOn Q (eigIn (twinInv fr A A') 1 fr.span ⊔ fr.perp) :=
-    polarNondegOn_sup hT.nd₂ hT.ndW hT.o₂W
+    Balance.StrongBalance.Orth.polarNondegOn_sup hT.nd₂ hT.ndW hT.o₂W
   have h5 : 5 ≤ Module.finrank F ↥(eigIn (twinInv fr A A') 1 fr.span ⊔ fr.perp) := by
     have hdis : Disjoint (eigIn (twinInv fr A A') 1 fr.span) fr.perp :=
       (Frame.isCompl_span_perp fr).disjoint.mono_left fun x hx => (mem_eigIn_iff.mp hx).1
@@ -270,7 +259,7 @@ theorem exists_fund_comm_ab_of_frame (hodd : Odd (Nat.card F))
     obtain ⟨B, hB⟩ : θ r ∈ F''.La.range := hR''θ ▸ Subgroup.mem_map_of_mem _ hr
     rw [← hB]
     exact commutatorElement_eq_one_iff_mul_comm.mpr (twinInv_commute_La h2 fr F'' hF'' B)
-  exact commute_of_central_commutator (hperf R'' hR'') hcen
+  exact RouteD.Exotic.commutes_of_commutator_mem_center (hperf R'' hR'') hcen
 
 end Spin
 

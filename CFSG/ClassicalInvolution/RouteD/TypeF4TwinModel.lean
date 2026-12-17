@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.RouteD.TypeTwistedE6TwinModel
 public import CFSG.ClassicalInvolution.RouteD.LocalTwinBModel
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -148,18 +149,6 @@ theorem oddTwIdx0_ne_oddTwIdx2 (hn : 3 ≤ n) : oddTwIdx0 hn ≠ oddTwIdx2 hn :=
   have := congrArg Fin.val h
   simp [oddTwIdx0, oddTwIdx2] at this
 
-omit [Finite F] in
-theorem oddTw_rankOne_eq_range {k j : Fin n} (hk : k.val + 1 < n) (hj : j.val = k.val + 1)
-    (hkj : k ≠ j) :
-    rankOne (oddDatum n F).rootGroup k =
-      ((oddFrame n F).toHypFrame.longSL2 hkj true false).range := by
-  have hR : rankOne (oddRootGroup n F) k = (rankOneB F k).range :=
-    le_antisymm (OddCT.rankOne_le_range k) (by
-      rintro _ ⟨M, rfl⟩
-      exact OddCT.rankOneB_mem_rankOne k M)
-  rw [rankOneB_of_lt F hk hj hkj] at hR
-  exact hR
-
 noncomputable abbrev oddTwFrame (hn : 3 ≤ n) : Frame (quadOdd n F) :=
   (oddFrame n F).toHypFrame.toFrame (oddTwIdx0_ne_oddTwIdx1 hn) true false
 
@@ -187,7 +176,7 @@ noncomputable abbrev oddTwInv (hn : 3 ≤ n) : (Fin n ⊕ Fin n ⊕ Unit → F) 
 omit [Finite F] in
 theorem oddTw_map_rankOne_zero (hn : 3 ≤ n) :
     (oddTwR0 (F := F) hn).map (spinAction (quadOdd n F)) = (oddTwFrame (F := F) hn).La.range := by
-  rw [oddTwR0, oddTw_rankOne_eq_range (by simp only [oddTwIdx0]; omega) rfl
+  rw [oddTwR0, NDB.ExoticModel.rankOne_oddDatum (by simp only [oddTwIdx0]; omega) rfl
     (oddTwIdx0_ne_oddTwIdx1 hn), ← MonoidHom.range_comp,
     CFSG.ClassicalInvolution.ModelFacts.spinAction_comp_longSL2]
 
@@ -206,7 +195,7 @@ omit [Finite F] in
 theorem oddTw_map_conj_le (hn : 3 ≤ n) :
     (oddTwR0' (F := F) hn).map (spinAction (quadOdd n F)) ≤
       (oddTwFrame (F := F) hn).swap.La.range := by
-  rw [oddTwR0', oddTwR0, oddTw_rankOne_eq_range (by simp only [oddTwIdx0]; omega) rfl
+  rw [oddTwR0', oddTwR0, NDB.ExoticModel.rankOne_oddDatum (by simp only [oddTwIdx0]; omega) rfl
     (oddTwIdx0_ne_oddTwIdx1 hn)]
   rintro _ ⟨x, ⟨y, ⟨A, rfl⟩, rfl⟩, rfl⟩
   have hφ := Frame.sl2_apply_mem
@@ -242,7 +231,7 @@ theorem oddTw_conj_R1_le (hn : 3 ≤ n) :
     conjSub (oddTwG hn) (oddTwR1 (F := F) hn) ≤ oddTwR1 hn := by
   have hR1 : oddTwR1 (F := F) hn =
       ((oddFrame n F).toHypFrame.longSL2 (oddTwIdx1_ne_oddTwIdx2 hn) true false).range :=
-    oddTw_rankOne_eq_range (by simp only [oddTwIdx1]; omega) rfl (oddTwIdx1_ne_oddTwIdx2 hn)
+    NDB.ExoticModel.rankOne_oddDatum (by simp only [oddTwIdx1]; omega) rfl (oddTwIdx1_ne_oddTwIdx2 hn)
   rw [hR1]
   rintro _ ⟨y, ⟨A, rfl⟩, rfl⟩
   have hφ := Frame.sl2_apply_mem
@@ -283,7 +272,7 @@ theorem exists_standardPair_oddTw_R0_R1 (hn : 3 ≤ n) :
 theorem exists_standardPair_oddTw_R1_twin (hn : 3 ≤ n) :
     ∃ W, LinearBlockStandardPair F W (oddTwR1 (F := F) hn) (oddTwR0' hn) := by
   obtain ⟨W, hW⟩ := exists_standardPair_oddTw_R0_R1 (F := F) hn
-  have h := CFSG.ClassicalInvolution.ModelFacts.linearBlockStandardPair_map_conj hW (oddTwG hn)
+  have h := StandardType.ggLinearBlockPair_map_conj hW (oddTwG hn)
   have e1 := oddTw_conj_R1_eq (F := F) hn
   rw [conjSub] at e1
   have e0 : (oddTwR0 (F := F) hn).map (MulAut.conj (oddTwG hn)).toMonoidHom = oddTwR0' hn := rfl
@@ -375,7 +364,7 @@ theorem same_involution_of_twin_odd (hodd : Odd (Nat.card F)) (hn : 4 ≤ n)
     spinAction_eq_of_central rfl hR' hncR' hr' hr'1 hcR'
   have hperfK : Group.IsPerfect (spinGroup (quadOdd n F)) := isPerfect_spinGroup_quadOdd h2 hn3
   have hc : r * r' ∈ Subgroup.center (spinGroup (quadOdd n F)) :=
-    CFSG.ClassicalInvolution.RouteD.mem_center_of_comm_mem_center (fun s => hcen s)
+    CFSG.mem_center_of_forall_commutator_mem_center (fun s => hcen s)
   have hrange := range_spinAction_quadOdd h2 hn3
   have hmem : spinAction (quadOdd n F) (r * r') ∈
       CFSG.ClassicalGroups.Orthogonal.elementaryGroup (quadOdd n F) :=
@@ -524,10 +513,10 @@ theorem twin_partner_spin_odd (hn : 4 ≤ n) (hodd : Odd (Nat.card F)) (h4 : 4 �
   refine ⟨conjSub g (oddTwR1 (F := F) hn3), conjSub_mem_fundamentalSubgroups hR₁mem g, ?_, ?_⟩
   · obtain ⟨W, hW⟩ := exists_standardPair_oddTw_R0_R1 (F := F) hn3
     rw [hg]
-    exact ⟨_, CFSG.ClassicalInvolution.ModelFacts.linearBlockStandardPair_map_conj hW g⟩
+    exact ⟨_, StandardType.ggLinearBlockPair_map_conj hW g⟩
   · obtain ⟨W, hW⟩ := exists_standardPair_oddTw_R1_twin (F := F) hn3
     rw [hR'eq]
-    exact ⟨_, CFSG.ClassicalInvolution.ModelFacts.linearBlockStandardPair_map_conj hW g⟩
+    exact ⟨_, StandardType.ggLinearBlockPair_map_conj hW g⟩
 
 end Odd
 

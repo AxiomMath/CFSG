@@ -4,6 +4,8 @@ public import CFSG.Walter.W67.JR.ThreeMultLayers
 public import CFSG.Assembly.OrderReductions.FixedPointLifting
 public import CFSG.Walter.W67.W1Basic
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.Defs
 
 public section
 
@@ -140,18 +142,6 @@ theorem layerAut_apply (i : ℕ) (g : Subgroup.normalizer (P : Set E)) (x : Laye
 
 end Aut
 
-theorem zpow_apply_eq_of_apply_eq {X : Type*} [Group X] {σ : MulAut X} {x : X} (h : σ x = x)
-    (k : ℤ) : (σ ^ k) x = x := by
-  have hinv : σ⁻¹ x = x := by
-    conv_lhs => rw [← h]
-    exact σ.symm_apply_apply x
-  induction k using Int.induction_on with
-  | zero => rfl
-  | succ k ih =>
-    rw [zpow_add, zpow_one, MulAut.mul_apply, h, ih]
-  | pred k ih =>
-    rw [zpow_sub, zpow_one, MulAut.mul_apply, hinv, ih]
-
 theorem layerConj_free [Finite E] [Finite L] {π : E →* L} (hπ : Function.Surjective π)
     {Z : Subgroup E} (hker : π.ker = Z) (hZ3 : IsPGroup 3 Z)
     {P : Subgroup L} (hP3 : IsPGroup 3 P) (hZγ : Z ≤ γ (P.comap π) 1)
@@ -212,7 +202,7 @@ theorem layerConj_free [Finite E] [Finite L] {π : E →* L} (hπ : Function.Sur
   have hPtcard : ∃ m, Nat.card ↥(γ (P.comap π) 0) = 3 ^ m := by
     obtain ⟨t, ht⟩ := hP3.exists_card_eq
     refine ⟨t + s, ?_⟩
-    have h1 := card_eq_card_map_mul_card_inf_ker π (γ (P.comap π) 0)
+    have h1 := RankThree.SubgroupLists.card_eq_card_map_mul_card_inf_ker π (γ (P.comap π) 0)
     have h2 : (γ (P.comap π) 0).map π = P := map_γ hπ P 0
     have h3 : γ (P.comap π) 0 ⊓ π.ker = Z := by
       rw [hker]
@@ -233,7 +223,7 @@ theorem layerConj_free [Finite E] [Finite L] {π : E →* L} (hπ : Function.Sur
     (QuotientGroup.mk'_surjective _) hcoprime (fun _ _ => rfl) v (fun acting => by
       obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp acting.2
       rw [MonoidHom.comp_apply, Subgroup.coe_subtype, ← hk, map_zpow]
-      exact zpow_apply_eq_of_apply_eq hvu k)
+      exact zpow_apply_eq_self hvu k)
   have hux : u * (x : E) * u⁻¹ = x := by
     have := hxfix ⟨⟨u, huN⟩, Subgroup.mem_zpowers _⟩
     exact congrArg Subtype.val this

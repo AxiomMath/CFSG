@@ -16,15 +16,6 @@ open CFSG.RankThree.Classical
 
 variable {K : Type} [Field K] {p : ℕ}
 
-theorem unitaryScalars_eq_bot_exc (h : UnitaryFieldData p 1 K) (hp3 : p % 3 = 1) :
-    unitaryScalars h 3 = ⊥ := by
-  rw [← Subgroup.card_eq_one, card_unitaryScalars h (by norm_num), pow_one]
-  exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr (by omega)
-
-theorem unitaryProj_injective_exc (h : UnitaryFieldData p 1 K) (hp3 : p % 3 = 1) :
-    Function.Injective (unitaryProj h 3) := by
-  rw [← MonoidHom.ker_eq_bot_iff, ker_unitaryProj, unitaryScalars_eq_bot_exc h hp3]
-
 theorem center_unitaryPSU_exc (h : UnitaryFieldData p 1 K) (hp3 : p % 3 = 1) :
     Subgroup.center (unitaryPSU h 3) = ⊥ := by
   have hq : 2 < p ^ 1 := by
@@ -40,7 +31,7 @@ theorem center_unitaryPSU_exc (h : UnitaryFieldData p 1 K) (hp3 : p % 3 = 1) :
     have := Subgroup.mem_center_iff.mp hx (unitaryProj h 3 y)
     rw [← map_mul, ← map_mul] at this
     exact unitaryProj_injective_exc h hp3 this
-  rw [center_unitarySU_three (h := h) hq, unitaryScalars_eq_bot_exc h hp3, Subgroup.mem_bot] at hg
+  rw [center_unitarySU_three (h := h) hq, unitaryScalars_eq_bot_of_mod_three h hp3, Subgroup.mem_bot] at hg
   rw [hg, map_one]
   exact Subgroup.one_mem _
 
@@ -153,7 +144,7 @@ theorem excl1412_unitaryPSU3_of_exc (h : UnitaryFieldData p 1 K) (hp3 : p % 3 = 
       rw [Matrix.mul_smul, Matrix.mul_one, Matrix.smul_mul, hyU.2]
     have hxS : C * y * C⁻¹ ∈ unitarySU p 1 K 3 := by
       rw [unitarySU_eq_gramSU h 3]
-      exact conj_mem_gramSU_of_gram h hCC hyS
+      exact PartOne.KCUnitaryDefining.conj_mem_gramSU_of_gram h hCC hyS
     set x : unitarySU p 1 K 3 := ⟨C * y * C⁻¹, hxS⟩
     have hyσ : glAut σ y = y⁻¹ := by
       apply Units.ext

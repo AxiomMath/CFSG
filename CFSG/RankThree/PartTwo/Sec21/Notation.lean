@@ -163,3 +163,35 @@ structure Sec21Pair (G : Type) [Group G] [Finite G] (A E U : Subgroup G) (c : G)
   mem_pair : (c, L) ∈ lThreeStarPairs A E U
 
 end CFSG.RankThree.PartTwo.Sec21
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec21.Item2113Res2Proof
+open Subgroup
+variable {G : Type} [Group G]
+
+public theorem apply_eq_of_mem_starOf {A L : Subgroup G} {c : G} (hcA : c ∈ A)
+    (hLc : L ≤ centralizer ({c} : Set G)) {σ : MulAut A} (hσ : σ ∈ starOf A L) :
+    σ ⟨c, hcA⟩ = ⟨c, hcA⟩ := by
+  obtain ⟨w, hwL, rfl⟩ := hσ
+  apply Subtype.ext
+  have hwc : (w : G) * c = c * w :=
+    mem_centralizer_singleton_iff.mp (hLc (Subgroup.mem_subgroupOf.mp hwL))
+  rw [Subgroup.normalizerMonoidHom_apply_apply_coe, hwc, mul_inv_cancel_right]
+
+end CFSG.RankThree.PartTwo.Sec21.Item2113Res2Proof
+
+namespace CFSG.RankThree.PartTwo.Sec21.Item228ResProof
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.LocalRank
+open CFSG.RankThree.PartTwo
+variable {G : Type} [Group G] [Finite G]
+
+public theorem mem_partTwoE_of_card {A E U L : Subgroup G} {c : G} (hpair : Sec21Pair G A E U c L)
+    (hA27 : Nat.card A = 3 ^ 3) : A ∈ partTwoE G := by
+  have hEA : E = A := Subgroup.eq_of_le_of_card_ge hpair.mem_E.2
+    (by rw [hA27, hpair.mem_E.1.2.1]; norm_num)
+  exact hEA ▸ hpair.mem_E.1
+
+end CFSG.RankThree.PartTwo.Sec21.Item228ResProof

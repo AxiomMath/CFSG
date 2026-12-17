@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173AUniDefs
 public import CFSG.LocalAnalysis.ComponentInitial.LinearUnitaryField
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -16,18 +17,6 @@ private theorem map_smul_ringHom {d : ℕ} {F : Type} [Field F] (τ : F →+* F)
     (M : Matrix (Fin d) (Fin d) F) : (c • M).map τ = (τ c) • M.map τ := by
   ext i j
   simp only [Matrix.map_apply, Matrix.smul_apply, smul_eq_mul, map_mul]
-
-private theorem val_scalar_gl' {d : ℕ} {F : Type} [Field F] (c : Fˣ) :
-    ((Matrix.GeneralLinearGroup.scalar (Fin d) c : GL (Fin d) F) :
-      Matrix (Fin d) (Fin d) F) = (c : F) • (1 : Matrix (Fin d) (Fin d) F) := by
-  simp [Matrix.GeneralLinearGroup.scalar, Matrix.smul_one_eq_diagonal]
-
-private theorem scalar_comm_gl {d : ℕ} {F : Type} [Field F] (c : Fˣ) (x : GL (Fin d) F) :
-    Matrix.GeneralLinearGroup.scalar (Fin d) c * x =
-      x * Matrix.GeneralLinearGroup.scalar (Fin d) c := by
-  apply Units.ext
-  rw [Units.val_mul, Units.val_mul, val_scalar_gl', Matrix.smul_mul, Matrix.mul_smul,
-    Matrix.one_mul, Matrix.mul_one]
 
 private def guSub (d : ℕ) (F : Type) [Field F] (τ : F →+* F)
     (hτ : ∀ x, τ (τ x) = x) : Subgroup (GL (Fin d) F) where
@@ -239,7 +228,7 @@ theorem uni_conjImage_pPower_inner {p n d : ℕ} {F : Type} [Field F] [Finite F]
   set A' : GL (Fin d) F := Matrix.GeneralLinearGroup.scalar (Fin d) cunit * A with hA'def
   have hA'val : ((A' : GL (Fin d) F) : Matrix (Fin d) (Fin d) F) =
       c • (A : Matrix (Fin d) (Fin d) F) := by
-    rw [hA'def, Units.val_mul, val_scalar_gl', Matrix.smul_mul, Matrix.one_mul]
+    rw [hA'def, Units.val_mul, coe_scalar_eq_smul_one, Matrix.smul_mul, Matrix.one_mul]
     rfl
   have hAμ' : ((A : Matrix (Fin d) (Fin d) F).map hU.bar)ᵀ *
       (A : Matrix (Fin d) (Fin d) F) = μ • 1 := hAμ

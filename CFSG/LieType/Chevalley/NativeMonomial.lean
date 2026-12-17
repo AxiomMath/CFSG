@@ -51,17 +51,17 @@ theorem isMonomial_weylElement (i : Fin τ.rank) :
     change ((weylElt τ K i 1 : Module.End K (RootModule τ K)) (Finsupp.single (.inl k) 1)) a ≠ 0
       at hac
     rw [h] at hac
-    simp only [Finsupp.sub_apply, Finsupp.smul_apply, Finsupp.single_apply, smul_eq_mul] at hac
+    simp only [sub_apply, smul_apply, Finsupp.single_apply, smul_eq_mul] at hac
     have ha : a = .inl k ∨ a = .inl i := by
       by_contra! hne
-      simp [Ne.symm hne.1, Ne.symm hne.2] at hac
+      simp [hne.1, hne.2] at hac
     rcases ha with rfl | rfl <;> simp [labelWt]
   ·
     have h := weylElt_rootVec (R := K) i 1 hα
     rw [rootVec_eq_single hα, rootVec_eq_single (isRoot_reflect_iff i |>.mpr hα)] at h
     change ((weylElt τ K i 1 : Module.End K (RootModule τ K))
       (Finsupp.single (.inr ⟨α, hα⟩) 1)) a ≠ 0 at hac
-    rw [h, Finsupp.smul_apply, Finsupp.single_apply] at hac
+    rw [h, smul_apply, Finsupp.single_apply] at hac
     split_ifs at hac with ha
     · subst ha
       simp [labelWt, simple_smul]
@@ -88,7 +88,7 @@ theorem isMonomial_torusElement (i : Fin τ.rank) (t : Kˣ) :
     rw [rootVec_eq_single hα] at h
     change ((torusElt τ K i t : Module.End K (RootModule τ K))
       (Finsupp.single (.inr ⟨α, hα⟩) 1)) a ≠ 0 at hac
-    rw [h, Finsupp.smul_apply, Finsupp.single_apply] at hac
+    rw [h, smul_apply, Finsupp.single_apply] at hac
     split_ifs at hac with ha
     · rw [← ha]
     · simp at hac
@@ -141,3 +141,29 @@ theorem weylHom_torusElement [Finite K] (i : Fin τ.rank) (t : Kˣ) :
     (isMonomial_torusElement i t)
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.RankThree.PartTwo.Census.Carrier.D4Even
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+
+public theorem eq_of_smul_rootVec {τ : Tag} {K : Type} [Field K] {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β)
+    {c d : K} (h : c • rootVec τ K β = d • rootVec τ K β) : c = d := by
+  have := congrArg (fun v : RootModule τ K => v (Sum.inr ⟨β, hβ⟩)) h
+  simpa [LieType.Chevalley.rootVec_eq_single hβ] using this
+
+end CFSG.RankThree.PartTwo.Census.Carrier.D4Even
+
+namespace CFSG.HardMathSupport.Seitz.G2Anisotropic.UnitaryEmbedding
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+set_option linter.unusedSectionVars false
+variable {K : Type} [Field K] [Finite K]
+
+public theorem finite_adjointGroup_G2' : Finite (adjointGroup .G2 K) := by
+  have : Finite (Module.End K (RootModule .G2 K)) := Module.finite_of_finite K
+  infer_instance
+
+end CFSG.HardMathSupport.Seitz.G2Anisotropic.UnitaryEmbedding

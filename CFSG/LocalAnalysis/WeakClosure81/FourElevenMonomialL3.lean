@@ -13,6 +13,9 @@ public import CFSG.Monster.B.Fischer.Fi22Order
 public import CFSG.Quasithin.EmptyFaithful.T1515C4Mod
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
 public import CFSG.Sporadic.Suz.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 
@@ -25,12 +28,6 @@ variable {Q : Type} [Group Q] [Finite Q]
 
 theorem zmod_three_val_sub (i j : ZMod 3) :
     ((j - i).val : ℤ) ≡ (j.val : ℤ) - (i.val : ℤ) [ZMOD 3] := by
-  refine (ZMod.intCast_eq_intCast_iff _ _ 3).mp ?_
-  push_cast
-  rw [ZMod.natCast_zmod_val, ZMod.natCast_zmod_val, ZMod.natCast_zmod_val]
-
-theorem zmod_three_val_add (i j : ZMod 3) :
-    ((i + j).val : ℤ) ≡ (i.val : ℤ) + (j.val : ℤ) [ZMOD 3] := by
   refine (ZMod.intCast_eq_intCast_iff _ _ 3).mp ?_
   push_cast
   rw [ZMod.natCast_zmod_val, ZMod.natCast_zmod_val, ZMod.natCast_zmod_val]
@@ -504,14 +501,10 @@ theorem isElemAbelian_Vproj : IsElemAbelian 2
     (GH74.Generic.BProg.B2.FixFourS3.Vproj K)
     (GH74.Generic.BProg.B2.FixFourS3.isElementaryAbelian_Vproj)
 
-theorem card_Vproj (h2 : (2 : K) ≠ 0) :
-    Nat.card (GH74.Generic.BProg.B2.FixFourS3.Vproj K) = 4 :=
-  GH74.Generic.BProg.B2.FixFourS3.card_Vproj h2
-
 theorem card_mulAut_Vproj (h2 : (2 : K) ≠ 0) :
     Nat.card (MulAut ↥(GH74.Generic.BProg.B2.FixFourS3.Vproj K)) = 6 :=
   CFSG.Quasithin.card_mulAut_of_card_four
-    (isElemAbelian_Vproj (K := K)) (card_Vproj h2)
+    (isElemAbelian_Vproj (K := K)) (GH74.Generic.BProg.B2.FixFourS3.card_Vproj h2)
 
 theorem rho_not_mem_centralizer (h2 : (2 : K) ≠ 0) :
     rho (K := K) ∉ Subgroup.centralizer
@@ -762,7 +755,7 @@ theorem exists_monomial_frame_Vproj (h2 : (2 : K) ≠ 0) :
       change ((Subgroup.centralizer (V0 : Set (LinearFlag.projectiveSL 3 K))).subgroupOf
         (Subgroup.normalizer (V0 : Set (LinearFlag.projectiveSL 3 K)))).Normal
       infer_instance
-    have h := @CFSG.Walter.W67.card_sup_mul_card_inf_of_normal (↥N) _
+    have h := @pu_card_sup_mul_card_inf (↥N) _
       (C.subgroupOf N) (S.subgroupOf N) hnormal
     have hsup : (C.subgroupOf N) ⊔ (S.subgroupOf N) = (C ⊔ S).subgroupOf N :=
       (Subgroup.subgroupOf_sup hC_le_N hSleN).symm
@@ -921,7 +914,7 @@ theorem exists_monomial_frame_psl3 {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {L :
     CFSG.GH74.Generic.BProg.B2.FixFourS3.exists_conj_four_projectiveSL3 (F := K) hchar
       hW'elem' hW'card
       (CFSG.GH74.Generic.BProg.B2.FixFourS3.isElementaryAbelian_Vproj)
-      (card_Vproj (K := K) h2)
+      (GH74.Generic.BProg.B2.FixFourS3.card_Vproj (F := K) h2)
   let g : LinearFlag.projectiveSL 3 K := LinearFlag.proj 3 K s
   let econj : LinearFlag.projectiveSL 3 K ≃* LinearFlag.projectiveSL 3 K :=
     (MulAut.conj g).symm

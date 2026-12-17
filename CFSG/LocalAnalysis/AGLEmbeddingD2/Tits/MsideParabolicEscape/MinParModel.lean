@@ -19,7 +19,7 @@ theorem nonempty_minParData_of_hasBQ {W : Type} [Group W] [Finite W] {L S₀ : S
     (hS : IsSylowTwoOf S₀ L) (h : HasBQ (↥L ⧸ Subgroup.center ↥L)) :
     Nonempty (MinParData L S₀) := by
   obtain ⟨K, _, _, D, n, H, π, M, hπ⟩ := h
-  obtain ⟨π', hπ', hT⟩ := exists_borelQuotient_conj hS hπ
+  obtain ⟨π', hπ', hT⟩ := McLaughlin.TightPairAndPureRank.exists_conj_borelQuotient hS hπ
   have D0 := minParData_of_borelQuotient hπ'
   rw [← hT] at D0
   exact ⟨minParData_of_center D0 hS⟩

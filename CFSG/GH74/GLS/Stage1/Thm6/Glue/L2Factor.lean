@@ -60,7 +60,7 @@ theorem ip_Rd_factor (h : SitFacts x Kb e N T) (h12a : IVK.IVK_1_2a_struct)
       · refine le_inf ?_ SitFacts.PQ_le_Rd
         intro s hs
         have hsT := hPQT hs
-        exact ⟨hsT, h.T_le_C hsT, mem_sup_left (((h.inn_iff hsT).2 hs))⟩
+        exact ⟨hsT, h.T_le_C hsT, Subgroup.mem_sup_left (((h.inn_iff hsT).2 hs))⟩
     · apply le_antisymm
       · exact sup_le (fun s hs => hs.1) (fun s hs => hs.1)
       · intro s hs
@@ -69,9 +69,9 @@ theorem ip_Rd_factor (h : SitFacts x Kb e N T) (h12a : IVK.IVK_1_2a_struct)
           rw [hDF]; exact Subgroup.mem_top _
         obtain ⟨d, hd, f, hf, hdf⟩ := Subgroup.mem_sup_of_normal_left.1 hmem
         by_cases hdInn : d ∈ IVK.innAut ↥Kb
-        · refine mem_sup_left ⟨hs, hsC, ?_⟩
+        · refine Subgroup.mem_sup_left ⟨hs, hsC, ?_⟩
           rw [← hdf]
-          exact J.mul_mem (mem_sup_left hdInn) (mem_sup_right hf)
+          exact J.mul_mem (Subgroup.mem_sup_left hdInn) (Subgroup.mem_sup_right hf)
         ·
           have hidx : ((IVK.innAut ↥Kb).subgroupOf (IVK.innDiagSub e)).index = 2 :=
             IVK.innAut_relIndex_two e h.hF
@@ -92,9 +92,9 @@ theorem ip_Rd_factor (h : SitFacts x Kb e N T) (h12a : IVK.IVK_1_2a_struct)
             have : d * f * (phig x Kb u)⁻¹ = (d * (phig x Kb u)⁻¹) * ⁅phig x Kb u, f⁆ * f := by
               simp only [commutatorElement_def]; group
             rw [this]
-            exact J.mul_mem (J.mul_mem (mem_sup_left hdδ) (mem_sup_left hδf)) (mem_sup_right hf)
+            exact J.mul_mem (J.mul_mem (Subgroup.mem_sup_left hdδ) (Subgroup.mem_sup_left hδf)) (Subgroup.mem_sup_right hf)
           have hs' : s = (s * u⁻¹) * u := by group
           rw [hs']
-          exact mul_mem (mem_sup_left hsu) (mem_sup_right huRd)
+          exact mul_mem (Subgroup.mem_sup_left hsu) (Subgroup.mem_sup_right huRd)
 
 end CFSG.GH74.GLS.Stage1.Thm6.Glue

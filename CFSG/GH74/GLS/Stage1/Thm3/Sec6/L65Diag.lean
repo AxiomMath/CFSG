@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.L65Ext4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -13,7 +14,7 @@ theorem diag_two_mul_card_dvd_sup_zpowers {G : Type} [Group G] [Finite G] {M : S
     {s : G} (hs : s * s = 1) (hn : s ∈ normalizer (M : Set G)) (hsM : s ∉ M) :
     2 * Nat.card M ∣ Nat.card ↥(M ⊔ zpowers s) := by
   have hMK : M ≤ M ⊔ zpowers s := le_sup_left
-  have hsK : s ∈ M ⊔ zpowers s := mem_sup_right (mem_zpowers s)
+  have hsK : s ∈ M ⊔ zpowers s := Subgroup.mem_sup_right (mem_zpowers s)
   have hKN : M ⊔ zpowers s ≤ normalizer (M : Set G) :=
     sup_le M.le_normalizer ((zpowers_le).2 hn)
   have : (M.subgroupOf (M ⊔ zpowers s)).Normal :=
@@ -43,7 +44,7 @@ theorem diag_card_mul_card_dvd_of_central {G : Type} [Group G] [Finite G] {A Z :
     Nat.card K * Nat.card Z ∣ Nat.card G := by
   have hc : ∀ a ∈ A, ∀ z ∈ Z, a * z = z * a := fun a _ z hz =>
     (Subgroup.mem_center_iff.1 (hZ hz)) a
-  have hprod := card_sup_mul_card_inf hc
+  have hprod := y7a_card_sup_mul_inf hc
   have h1 : Nat.card ψ.ker * Nat.card K = Nat.card A :=
     Subgroup.card_ker_mul_card_of_surjective hψ
   have h2 : Nat.card ↥(A ⊓ Z) ∣ Nat.card ψ.ker := by
@@ -84,14 +85,6 @@ theorem diag_card_mul_card_center_dvd {G₀ H : Type} [Group G₀] [Finite G₀]
   show (m : H) * δ c = δ c * (m : H)
   rw [← hl, ← map_mul, ← map_mul, hlc]
 
-theorem diag_mem_conjSub {G : Type*} [Group G] {g x : G} {K : Subgroup G} :
-    x ∈ conjSub g K ↔ g⁻¹ * x * g ∈ K := by
-  constructor
-  · rintro ⟨a, ha, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using ha
-  · intro h
-    exact ⟨g⁻¹ * x * g, h, by simp [MulAut.conj_apply, mul_assoc]⟩
-
 theorem diag_normalizer_sup_zpowers {G : Type*} [Group G] {t w : G} {N : Subgroup G}
     (htn : t ∈ normalizer (N : Set G)) (hw : w ∈ center G) :
     t ∈ normalizer ((N ⊔ zpowers w : Subgroup G) : Set G) := by
@@ -104,23 +97,6 @@ theorem diag_normalizer_sup_zpowers {G : Type*} [Group G] {t w : G} {N : Subgrou
 section Geometry
 
 variable {H : Type} [Group H] {t : H} {L : Subgroup H}
-
-theorem diag_mem_normalizer_sup (ht : t * t = 1) :
-    t ∈ normalizer ((L ⊔ conjSub t⁻¹ L : Subgroup H) : Set H) := by
-  have ht' : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht
-  have hLL : conjSub t⁻¹ (conjSub t⁻¹ L) = L := by
-    have := conjSub_inv_conjSub t L
-    rw [ht'] at this ⊢
-    exact this
-  have h : t⁻¹ ∈ normalizer ((L ⊔ conjSub t⁻¹ L : Subgroup H) : Set H) := by
-    rw [mem_normalizer_iff_map_conj_eq]
-    have h1 : conjSub t⁻¹ (L ⊔ conjSub t⁻¹ L) = conjSub t⁻¹ L ⊔ conjSub t⁻¹ (conjSub t⁻¹ L) :=
-      Subgroup.map_sup _ _ _
-    change conjSub t⁻¹ (L ⊔ conjSub t⁻¹ L) = L ⊔ conjSub t⁻¹ L
-    rw [h1, hLL, sup_comm]
-  have h' := inv_mem h
-  rw [inv_inv] at h'
-  exact h'
 
 theorem diag_sup_le_normalizer (hAB : ⁅L, conjSub t⁻¹ L⁆ = ⊥) :
     L ⊔ conjSub t⁻¹ L ≤ normalizer (L : Set H) :=
@@ -173,7 +149,7 @@ theorem diag_w_not_mem_sup {w : H} (hAB : ⁅L, conjSub t⁻¹ L⁆ = ⊥)
       _ = a⁻¹ * (w * y) := by rw [hwc y]
       _ = a⁻¹ * w * y := by rw [mul_assoc]
   have hb0L : t * b * t⁻¹ ∈ L := by
-    have h := (diag_mem_conjSub (g := t⁻¹)).1 hb
+    have h := (TwoThin.mem_conjSub_iff' (g := t⁻¹)).1 hb
     rw [inv_inv] at h
     exact h
   have hb0 : ∀ x ∈ L, x * (t * b * t⁻¹) = (t * b * t⁻¹) * x := by
@@ -218,7 +194,7 @@ theorem diag_false {H : Type} [Group H] [Finite H] {t w : H} (ht : t * t = 1) (h
   rw [hcard7] at h1
   have h8Z : 8 * Nat.card (center ↥L) ∣ Nat.card ↥L :=
     (mul_dvd_mul_right (by norm_num : 8 ∣ 2520) _).trans h1
-  have hprod := card_sup_mul_card_inf
+  have hprod := y7a_card_sup_mul_inf
     (fun a ha b hb => commute_of_commutator_conj_eq_bot hAB ha hb)
   rw [card_conjSub] at hprod
   have hq : 0 < Nat.card ↥(L ⊓ conjSub t⁻¹ L) := Nat.card_pos

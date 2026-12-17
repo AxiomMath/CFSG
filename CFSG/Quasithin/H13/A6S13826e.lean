@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.A6S13826d
 public import CFSG.Quasithin.H13.A6S13822c
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -137,7 +138,7 @@ theorem le_pCoreOf_of_triv (hS : S.Hyp138) {H : Subgroup G} (hH : H ∈ S.Hz)
     have hta : t ^ 2 ^ a = 1 := by
       have := congrArg Subtype.val ha
       simpa using this
-    have h1 := A6Gen.pow_mul_inv_mem (hTn ht) hk (2 ^ a)
+    have h1 := pow_mul_inv_mem_13820b (hTn ht) hk (2 ^ a)
     have htk' : t * k = (c : G) := htk
     rw [hta, inv_one, mul_one, htk'] at h1
     have h3 : (c : G) ^ 2 ^ a ∈ pCoreOf 2 H := hKC ⟨h1, C.pow_mem c.2 _⟩

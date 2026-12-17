@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81E6PUa
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81E6PUs
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81E6PUj
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81E6PUl
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GSThmBCatalog8Sp4
+import CFSG.Shared.Mathlib.Data.Nat.PadicValNat
 
 public section
 
@@ -21,7 +24,7 @@ theorem cf81E6P211U4 : CF81E6P211U4 := by
   have : (generalizedFitting X).Normal :=
     (LocalCores.generalized_fitting_characteristic (G := X)).2
   set F := generalizedFitting X with hFdef
-  have hSCM := LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) hLie
+  have hSCM := HarrisLit.T1.F3FG.lieModel_classical (by decide) hLie
   have hder : Subgroup.derivedSeries (MulAut F) 2 ≤ (MulAut.conj : F →* MulAut F).range := by
     have h1 := Subgroup.map_derivedSeries_eq
       (f := QuotientGroup.mk' (OuterAutomorphisms.inner F))
@@ -30,7 +33,7 @@ theorem cf81E6P211U4 : CF81E6P211U4 := by
       (Or.inl rfl) hSCM).1, Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at h1
     exact h1
   have hKF : K ≤ F := le_fstar_of_perfect hC (MulEquiv.refl _) hder
-    (commutator_eq_of_isPComp hKC hK)
+    (GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hKC hK)
   obtain ⟨-, Kf, _, _, hKf, ⟨e⟩⟩ := hSCM
   have hud : LocalAnalysis.ComponentInitial.UnitaryFieldData p' f' Kf :=
     ⟨hp', hf', by rw [hKf, ← pow_mul, mul_comm]⟩
@@ -47,7 +50,7 @@ theorem cf81E6P211U4 : CF81E6P211U4 := by
   have hD : Nat.card D = 2 ^ m := by
     obtain ⟨R, hR⟩ := hDsyl
     have h1 := R.card_eq_multiplicity
-    rw [hR, Nat.factorization_def _ Nat.prime_two, ← Nat.padicValNat_def, v2_card_quot, card_sec8J hJt,
+    rw [hR, Nat.factorization_def _ Nat.prime_two, ← Nat.padicValNat_def, v2_card_quot, Catalog82A10.card_sec8 hJt,
       show p ^ (2 * f) = (p ^ f) ^ 2 by ring, v2_ordA hqodd hq3] at h1
     rw [← h1]
     exact (Nat.card_congr (subgroupOfEquivOfLe hDJ).toEquiv).symm
@@ -82,7 +85,7 @@ theorem cf81E6P211U4 : CF81E6P211U4 := by
   have hβ1 : β ≠ 1 := by
     intro h
     have h1 : α₀ = 1 := (MulAut.congr e).injective (h.trans (map_one _).symm)
-    exact hb1 (conjNormal_injective' F hC (h1.trans (map_one _).symm))
+    exact hb1 (conjNormal_injective_of_centralizer_eq_bot F hC (h1.trans (map_one _).symm))
   have hfix : CatFactsSp4.fixOf α₀ = (centralizer ({b} : Set X)).subgroupOf F := by
     ext x
     rw [mem_subgroupOf, mem_centralizer_iff]
@@ -111,7 +114,7 @@ theorem cf81E6P211U4 : CF81E6P211U4 := by
   have hcardM : Nat.card M = Nat.card K := by
     rw [hMdef, card_map_of_injective e.injective]
     exact Nat.card_congr (subgroupOfEquivOfLe hKF).toEquiv
-  have hMperf : ⁅M, M⁆ = M := commutator_eq_of_isPComp hMX hM
+  have hMperf : ⁅M, M⁆ = M := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hMX hM
   have hMfix : ∀ x ∈ M, β x = x := fun x hx => CatFactsSp4.mem_fixOf.mp (hMX hx)
   have hM2n : 2 ^ (2 * n) ∣ Nat.card M := by
     rw [hcardM]
@@ -158,7 +161,7 @@ theorem cf81E6P211U4 : CF81E6P211U4 := by
       Nat.mul_ne_zero (pow_ne_zero 2 hq'0) (Nat.mul_ne_zero hq2 hq4)
     have h3 := le_v2_of_dvd h0 hk hd
     have hv2 : multiplicity 2 (p' ^ f') = 0 := by
-      rw [← Nat.padicValNat_def]; exact v2_odd hq'odd
+      rw [← Nat.padicValNat_def]; exact padicValNat_two_of_odd hq'odd
     have hv4 : multiplicity 2 ((p' ^ f') ^ 4 - 1) =
         multiplicity 2 ((p' ^ f') ^ 2 - 1) + 1 := by
       rw [← Nat.padicValNat_def, ← Nat.padicValNat_def]; exact v2_four hq'odd hq'3

@@ -36,8 +36,8 @@ theorem false_of_twin_psl {k : ℕ} (hadm : StatedLieAdmissible .PSL k 3 1) (hk 
   have hk2 : 2 ≤ k := hadm.2.2.1
   obtain ⟨m, rfl⟩ : ∃ m, k = m + 1 := ⟨k - 1, by omega⟩
   have hp2 : (3 : ℕ) ≠ 2 := by norm_num
-  have hodd := odd_natCard_galoisField_three
-  have h2 : (2 : 𝔽₃) ≠ 0 := two_ne_zero_three
+  have hodd := Quasithin.Ch3E213M.OLB.odd_card_gf3
+  have h2 : (2 : 𝔽₃) ≠ 0 := two_ne_zero_gf3
   have hL := fundamentalSubgroups_psl_eq (p := 3) (f := 1) (m := m) (by omega)
   obtain ⟨e₁⟩ := ModelFacts.nonempty_equiv_sl2_of_mem_fundamentalSubgroups hp2 (t := .PSL)
     trivial hadm (by decide) (by decide) hpair.mem
@@ -76,8 +76,8 @@ theorem false_of_twin_psp {n : ℕ} (hadm : StatedLieAdmissible .PSp n 3 1) (hn2
     (hpair : TwinPairOn .PSp (modelUniv .PSp n 3 1 Nat.prime_three) ψ R R' x x') : False := by
   have hn : 2 ≤ n := hadm.2.2.1
   have hp2 : (3 : ℕ) ≠ 2 := by norm_num
-  have hodd := odd_natCard_galoisField_three
-  have h2 : (2 : 𝔽₃) ≠ 0 := two_ne_zero_three
+  have hodd := Quasithin.Ch3E213M.OLB.odd_card_gf3
+  have h2 : (2 : 𝔽₃) ≠ 0 := two_ne_zero_gf3
   obtain ⟨e₁⟩ := ModelFacts.nonempty_equiv_sl2_of_mem_fundamentalSubgroups hp2 (t := .PSp)
     trivial hadm (by decide) (by decide) hpair.mem
   obtain ⟨e₂⟩ := ModelFacts.nonempty_equiv_sl2_of_mem_fundamentalSubgroups hp2 (t := .PSp)
@@ -111,7 +111,7 @@ theorem false_of_twin_psu {k : ℕ} (hadm : StatedLieAdmissible .PSU k 3 1) (hk 
     (hpair : TwinPairOn .PSU (modelUniv .PSU k 3 1 Nat.prime_three) ψ R R' x x') : False := by
   have hk3 : 3 ≤ k := hadm.2.2.1
   have hp2 : (3 : ℕ) ≠ 2 := by norm_num
-  have hodd := odd_natCard_galoisField_three
+  have hodd := Quasithin.Ch3E213M.OLB.odd_card_gf3
   obtain ⟨e, hfund⟩ := psu_model_equiv (p := 3) (f := 1) hp2 hadm
   have hK : Nat.card (GaloisField 3 (2 * 1)) = (3 ^ 1) ^ 2 := by
     rw [GaloisField.card 3 (2 * 1) (by norm_num)]
@@ -180,7 +180,7 @@ theorem false_of_twin_exc {t : StatedLieTag} {n : ℕ}
   have hG2 : t ≠ .G2 := by rcases hexc with rfl | rfl | rfl | rfl | rfl <;> decide
   have hD4 : t ≠ .trialityD4 := by rcases hexc with rfl | rfl | rfl | rfl | rfl <;> decide
   have hp2 : (3 : ℕ) ≠ 2 := by norm_num
-  have hodd := odd_natCard_galoisField_three
+  have hodd := Quasithin.Ch3E213M.OLB.odd_card_gf3
   obtain ⟨e₁⟩ := ModelFacts.nonempty_equiv_sl2_of_mem_fundamentalSubgroups hp2 hfund hadm hG2 hD4
     hpair.mem
   obtain ⟨e₂⟩ := ModelFacts.nonempty_equiv_sl2_of_mem_fundamentalSubgroups hp2 hfund hadm hG2 hD4

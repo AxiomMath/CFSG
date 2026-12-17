@@ -11,15 +11,6 @@ open CFSG.ComponentClassification.UnbalancedCatalog.SpChain
 
 variable {F : Type} [Field F]
 
-theorem spBil_single (x : Fin 4 → F) (i : Fin 4) :
-    spBil x (Pi.single i 1) = x (Fin.rev i) := by
-  fin_cases i <;> simp [spBil_apply, Fin.rev]
-
-theorem spBil_self [CharP F 2] (x : Fin 4 → F) : spBil x x = 0 := by
-  have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
-  rw [spBil_apply]
-  linear_combination (x 0 * x 3 + x 1 * x 2) * h2
-
 theorem exists_dual_pair {w w' : Fin 4 → F} (hli : LinearIndependent F ![w, w']) :
     ∃ y₀ y₁ : Fin 4 → F, spBil w y₀ = 1 ∧ spBil w' y₀ = 0 ∧ spBil w y₁ = 0 ∧ spBil w' y₁ = 1 := by
   have hminor : ∃ i j : Fin 4,
@@ -43,7 +34,7 @@ theorem exists_dual_pair {w w' : Fin 4 → F} (hli : LinearIndependent F ![w, w'
   set p := w (Fin.rev i) * w' (Fin.rev j) - w (Fin.rev j) * w' (Fin.rev i)
   refine ⟨p⁻¹ • (w' (Fin.rev j) • Pi.single i 1 - w' (Fin.rev i) • Pi.single j 1),
     p⁻¹ • (w (Fin.rev i) • Pi.single j 1 - w (Fin.rev j) • Pi.single i 1), ?_, ?_, ?_, ?_⟩ <;>
-    simp only [map_smul, map_sub, spBil_single, smul_eq_mul] <;> field_simp <;> ring
+    simp only [map_smul, map_sub, G41.bil_single, smul_eq_mul] <;> field_simp <;> ring
 
 theorem exists_antiSp_flag [CharP F 2] {w w' : Fin 4 → F} (hli : LinearIndependent F ![w, w'])
     (hww : spBil w w' = 0) :
@@ -51,8 +42,8 @@ theorem exists_antiSp_flag [CharP F 2] {w w' : Fin 4 → F} (hli : LinearIndepen
   obtain ⟨y₀, y₁, h1, h2, h3, h4⟩ := exists_dual_pair hli
   set y' := y₁ + spBil y₁ y₀ • w with hy'
   have hc2 : (2 : F) = 0 := CharTwo.two_eq_zero
-  have e1 : spBil w y' = 0 := by simp [hy', h3, spBil_self]
-  have e2 : spBil w' y' = 1 := by simp [hy', h4, spBil_comm w' w, hww]
+  have e1 : spBil w y' = 0 := by simp [hy', h3, G41.bil_self]
+  have e2 : spBil w' y' = 1 := by simp [hy', h4, G41.bil_symm w' w, hww]
   have e3 : spBil y' y₀ = 0 := by
     simp only [hy', map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, h1,
       smul_eq_mul, mul_one]
@@ -62,11 +53,11 @@ theorem exists_antiSp_flag [CharP F 2] {w w' : Fin 4 → F} (hli : LinearIndepen
   have hgram : ∀ s t, spBil (cols s) (cols t) = minorJ F s t := by
     intro s t
     fin_cases s <;> fin_cases t <;>
-      simp [hcols, minorJ_apply, spBil_self, h1, h2, e1, e2, e3, hww, spBil_comm w' w,
-        spBil_comm y' w, spBil_comm y' w', spBil_comm y₀ w, spBil_comm y₀ w', spBil_comm y₀ y']
+      simp [hcols, minorJ_apply, G41.bil_self, h1, h2, e1, e2, e3, hww, G41.bil_symm w' w,
+        G41.bil_symm y' w, G41.bil_symm y' w', G41.bil_symm y₀ w, G41.bil_symm y₀ w', G41.bil_symm y₀ y']
   have hJ : Z.transpose * minorJ F * Z = minorJ F := by
     ext s t
-    rw [transpose_mul_minorJ_mul_apply, ← hgram, spBil_apply]
+    rw [transpose_mul_minorJ_mul_apply, ← hgram, G41.bil_apply]
     simp [hZ]
   have hleft : (minorJ F * Z.transpose * minorJ F) * Z = 1 := by
     rw [Matrix.mul_assoc, Matrix.mul_assoc, ← Matrix.mul_assoc Z.transpose, hJ, minorJ_mul_self]

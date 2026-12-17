@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.J2CoverModelsBridge
 public import CFSG.LocalAnalysis.ComponentClassification.CentralCoverLemmasBComplementLifting
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -161,7 +162,7 @@ theorem exists_mulEquiv_RfN {E : Type*} [Group E] [Finite E] (hE : commutator E 
       ((ι.symm ⟨1, 1⟩ : Sp.comap π) : E) = z := by
   obtain ⟨u₀, k, hu₀, hu₀1, hk⟩ := exists_normCocycle_section hπ Sp
   obtain ⟨e, β, hkβ⟩ := exists_eq_smul_fN_add_coboundary hπ u₀ hu₀ hu₀1 k hk
-  rcases zmod_two_cases e with rfl | rfl
+  rcases zmod2_cases e with rfl | rfl
   · exact (false_of_coboundary hE hπ u₀ hu₀ β fun s t => by
       rw [hk, hkβ, zero_mul, zero_add]).elim
   · obtain ⟨ι, hι, -⟩ := hπ.exists_comap_mulEquiv_of_section Sp u₀ hu₀ fN β fun s t => by
@@ -189,7 +190,7 @@ theorem sq_eq_pow_fN {E : Type*} [Group E] {π : E →* Models.P} {z : E}
   have hsq : ι (⟨v, hvS⟩ ^ 2) = (⟨1, 1⟩ : RfN) ^ (fN s s).val := by
     rw [CocycleExtension.mk_one_pow_val, map_pow, sq]
     refine CocycleExtension.ext ?_ ?_
-    · rw [CocycleExtension.mul_fst, hx, CentralCover.zmod_two_add_self, zero_add]
+    · rw [CocycleExtension.mul_fst, hx, two_add_self, zero_add]
     · rw [CocycleExtension.mul_snd, hx, hs]
   have h := congrArg (fun y : RfN => ((ι.symm y : Sp.comap π) : E)) hsq
   simp only [MulEquiv.symm_apply_apply, map_pow, SubgroupClass.coe_pow] at h
@@ -397,17 +398,17 @@ theorem exists_local_coordinates {E : Type*} [Group E] [Group.IsPerfect E] {π :
   obtain ⟨u₀, k, hu₀, hu₀1, hk⟩ := Lift.exists_normCocycle_section hπ Sp
   obtain ⟨e, β, hkβ⟩ := Lift.exists_eq_smul_fN_add_coboundary hπ u₀ hu₀ hu₀1 k hk
   have he : e = 1 := by
-    rcases zmod_two_cases e with rfl | rfl
+    rcases zmod2_cases e with rfl | rfl
     · exfalso
       have hss : eS.symm (elt 2) * eS.symm (elt 2) = 1 :=
         Lift.eS_symm_mul_self Lift.elt_two_mul_self
       have hβ1 : β 1 = 0 := by
         have h := hkβ 1 1
-        rw [k.map_one_left, coboundary_apply, mul_one, zero_mul, zero_add, zmod_two_add_self,
+        rw [k.map_one_left, coboundary_apply, mul_one, zero_mul, zero_add, two_add_self,
           zero_add] at h
         exact h.symm
       have hks : k (eS.symm (elt 2)) (eS.symm (elt 2)) = 0 := by
-        rw [hkβ, zero_mul, zero_add, coboundary_apply, hss, hβ1, zmod_two_add_self, add_zero]
+        rw [hkβ, zero_mul, zero_add, coboundary_apply, hss, hβ1, two_add_self, add_zero]
       have hord : orderOf (π (u₀ (eS.symm (elt 2)))) = 2 := by
         rw [hu₀, Subgroup.orderOf_coe, MulEquiv.orderOf_eq]
         exact orderOf_elt_two

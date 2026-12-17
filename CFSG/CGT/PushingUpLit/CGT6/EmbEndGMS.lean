@@ -22,23 +22,6 @@ section Vocab
 
 variable {Q Q' : Type} [Group Q] [Group Q']
 
-theorem stated_psl_of_lieModel {n p f : ℕ} (hn : n ≠ 0) (h : LieModel Q .PSL n p f) :
-    CFSG.Open.StatedClassicalModel Q .PSL n p f :=
-  CFSG.Blueprint.LieModel.statedClassicalModel_of_ne_zero hn h
-
-theorem stated_psu_of_lieModel {n p f : ℕ} (hn : n ≠ 0) (h : LieModel Q .PSU n p f) :
-    CFSG.Open.StatedClassicalModel Q .PSU n p f :=
-  CFSG.Blueprint.LieModel.statedClassicalModel_of_ne_zero hn h
-
-theorem chevalley_g2_of_lieModel {p f : ℕ} (h : LieModel Q .G2 0 p f) :
-    ChevalleyExceptionalModel Q .G2 p f :=
-  CFSG.Blueprint.LieModel.chevalleyExceptionalModel h (by decide)
-
-theorem stated_psl_congr (e : Q ≃* Q') {n p f : ℕ}
-    (h : CFSG.Open.StatedClassicalModel Q .PSL n p f) :
-    CFSG.Open.StatedClassicalModel Q' .PSL n p f :=
-  CFSG.Open.StatedAPI.statedClassicalModel_of_mulEquiv e h
-
 theorem stated_psu_congr (e : Q ≃* Q') {n p f : ℕ}
     (h : CFSG.Open.StatedClassicalModel Q .PSU n p f) :
     CFSG.Open.StatedClassicalModel Q' .PSU n p f :=

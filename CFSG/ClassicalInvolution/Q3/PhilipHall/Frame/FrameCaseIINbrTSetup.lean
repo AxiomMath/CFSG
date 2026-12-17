@@ -26,7 +26,6 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf4X
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf5Alpha
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf6C205
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf6Orb
-public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf8Alpha
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf9C178
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf9C206
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.LargeFrameExits
@@ -67,7 +66,6 @@ public import CFSG.ClassicalInvolution.Q3.TL4SepAlphaB
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7S7
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7S7E0
 public import CFSG.ClassicalInvolution.SmallCases.NobqFinal
-public import CFSG.Foundations
 public import CFSG.Goldschmidt.Steps.G310Core2
 public import CFSG.Goldschmidt.Steps.G37Core
 public import CFSG.Goldschmidt75.TheoremB
@@ -79,12 +77,11 @@ public import CFSG.LocalAnalysis.ComponentClassification.AschbacherStrongEmbeddi
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3WeakClosure
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHigherLinearFieldDeterminant
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7StdOm8Rank
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.AschbacherCanonicalRemaining
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.ExceptionalEightPlaneCentralizer
-public import CFSG.Permutation.BurnsideSchur
 public import CFSG.Sporadic.Schreier.J4SNoCompCover
 public import CFSG.Timmesfeld.Moufang.Three
+public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf1
 
 public section
 
@@ -115,21 +112,5 @@ theorem tightCore_eq_self_of_typeRHyp {G : Type} [Group G] {Ω : Set (Subgroup G
       rw [← hk]
       norm_num
     exact absurd (Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3dvd) (by norm_num)
-
-theorem le_centralizer_of_isUniqueInvolution {G : Type} [Group G] {K : Subgroup G} {z : G}
-    (h : IsUniqueInvolution K z) : K ≤ Subgroup.centralizer ({z} : Set G) := by
-  intro k hk
-  rw [Subgroup.mem_centralizer_singleton_iff]
-  have hy : k * z * k⁻¹ ∈ K := K.mul_mem (K.mul_mem hk h.mem) (K.inv_mem hk)
-  have hy2 : (k * z * k⁻¹) * (k * z * k⁻¹) = 1 := by
-    calc (k * z * k⁻¹) * (k * z * k⁻¹) = k * (z * z) * k⁻¹ := by group
-      _ = 1 := by rw [h.sq]; group
-  rcases h.unique _ hy hy2 with h1 | h1
-  · exfalso
-    apply h.ne_one
-    calc z = k⁻¹ * (k * z * k⁻¹) * k := by group
-      _ = 1 := by rw [h1]; group
-  · calc k * z = (k * z * k⁻¹) * k := by group
-      _ = z * k := by rw [h1]
 
 end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf

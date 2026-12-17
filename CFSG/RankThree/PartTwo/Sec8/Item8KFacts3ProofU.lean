@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec8.Item8KFacts3ProofUFix
 import CFSG.RankThree.PartTwo.Sec8.Item812Res8ProofOmegaD4
 import CFSG.RankThree.PartTwo.Sec8.Item82OneProofCases
 import CFSG.RankThree.PartTwo.KFacts.K71Item89
+import CFSG.Mathlib.Algebra.Group.Nat.Even
 
 public section
 
@@ -41,7 +42,7 @@ theorem unitaryModel_of_isUnitaryTwo {G : Type} [Group G] [Finite G] {L : Subgro
     have hU₀ := Sec4.unitaryFieldData_galoisField 2 (3 * m) h3m
     set E₀ := e₁.trans (Sec4.projSUEquivUnitaryPSU 2 (3 * m) hU₀)
     rcases Nat.even_or_odd m with hme | hmo
-    · have hq3 := Item82OneProof.two_pow_mod_three_of_even (hme.mul_left 3)
+    · have hq3 := two_pow_mod_three_even (hme.mul_left 3)
       rcases KFacts.inducesKindPSU3_diagonal_or_field (h := hU₀) L hq hx3 hout E₀ with hd | hf
       · exact (Sec4.false_of_inducesKind_diagonal (Sec4.psu3_inndiag_cube (by omega)) hd
           hx3).elim
@@ -50,7 +51,7 @@ theorem unitaryModel_of_isUnitaryTwo {G : Type} [Group G] [Finite G] {L : Subgro
           ((stdPinnedPSU3_separated hU₀).not_mem_inndiag_of_isField hf)
     · have hmo3 : Odd (3 * m) := Nat.odd_mul.mpr ⟨by decide, hmo⟩
       have hZ : Subgroup.center (L ⧸ aschbacherSolvableCore 3 L) = ⊥ :=
-        KFacts.center_eq_bot_of_mulEquiv_fwd E₀.symm (KFacts.center_unitaryPSU_three_eq_bot hU₀ hq)
+        center_eq_bot_congr E₀.symm (KFacts.center_unitaryPSU_three_eq_bot hU₀ hq)
       have hcard : Nat.card (L ⧸ aschbacherSolvableCore 3 L) =
           CFSG.Open.ordTwistedA 2 (2 ^ (3 * m)) :=
         (Nat.card_congr e₁.toEquiv).trans (KFacts.card_projSU_three_two h3m)
@@ -70,7 +71,7 @@ theorem unitaryModel_of_isUnitaryTwo {G : Type} [Group G] [Finite G] {L : Subgro
   · rcases Nat.even_or_odd m with hme | hmo
     · obtain ⟨K, _, _, hK, ⟨e₁⟩⟩ := hS
       obtain ⟨e₂⟩ := Item82OneProof.nonempty_statedSU_mulEquiv_projSU h3m
-        (Item82OneProof.two_pow_mod_three_of_even (hme.mul_left 3)) hK
+        (two_pow_mod_three_even (hme.mul_left 3)) hK
       exact hpsu (e₁.trans e₂)
     · have h3 := KFacts.three_dvd_two_pow_three_mul_add_one hmo
       rcases hk with hk | hk
@@ -208,7 +209,7 @@ theorem kF89OmegaFixInvUnitary_of (h45 : Sec4.Item4_5) : KF89OmegaFixInvUnitary 
         2 ^ (3 * m) * ((2 ^ (3 * m)) ^ 2 - 1) := by
       rw [← hcardd, hSd, hC, inSubgroup,
         Subgroup.card_map_of_injective (Subgroup.subtype_injective _),
-        KFacts.perfectResidual_eq_top_of_isPerfect
+        LocalAnalysis.EvenBN.TrialityD4.ProductCase.ProductN1LayerAux.perfectResidual_eq_top_of_perfect
           (hperf.ofSurjective (f := (Subgroup.topEquiv).symm.toMonoidHom)
             (MulEquiv.surjective _)),
         Subgroup.card_top, Subgroup.card_top]

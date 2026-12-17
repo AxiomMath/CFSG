@@ -3,6 +3,7 @@ module
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LargeExtraspecial.S6ThreeF
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.Dimension.Localization_3
 
 public section
 
@@ -58,13 +59,13 @@ theorem finrank_commSpace_ge {τ : S.O} (hτ : τ ∈ Rbar S g t) :
         (t : S.Qt ≃ₗ[ZMod 2] S.Qt) ((τ : S.Qt ≃ₗ[ZMod 2] S.Qt) v) := by
       rw [← coe_mul_apply, ← coe_mul_apply, hτt]
     simp only [hφ, hψ, LinearMap.comp_apply, LinearMap.sub_apply, one_apply_eq_self,
-      LinearEquiv.coe_coe, map_sub, e]
+      LinearEquiv.coe_toLinearMap, map_sub, e]
     abel_nf
   have h1 : (LinearMap.range φ).map ψ = (Vt S g t).map φ := by
     rw [← LinearMap.range_comp, hcomm, LinearMap.range_comp]
     congr 1
   have h2 : LinearMap.ker ψ = Wt S g t := hft
-  have h3 := S2.finrank_map_add_finrank_inf_ker ψ (LinearMap.range φ)
+  have h3 := finrank_map_add_finrank_inf_ker_of ψ (LinearMap.range φ)
   rw [h1, h2] at h3
   set X := Vone S g t g ((h : G) * g) with hX
   set Y := Wone S g t g ((h : G) * g) with hY
@@ -73,7 +74,7 @@ theorem finrank_commSpace_ge {τ : S.O} (hτ : τ ∈ Rbar S g t) :
   have h4 : Y.map φ ≤ LinearMap.range φ ⊓ Wt S g t := by
     rintro _ ⟨w, hw, rfl⟩
     exact ⟨LinearMap.mem_range_self φ w, Wone_le_Wt _ _ (hYφ w hw)⟩
-  have h5 := S2.finrank_map_add_finrank_inf_ker X.mkQ (Y.map φ)
+  have h5 := finrank_map_add_finrank_inf_ker_of X.mkQ (Y.map φ)
   rw [Submodule.ker_mkQ] at h5
   have hVY : Vt S g t ≤ Y :=
     (Vt_le_Vone _ _).trans (Vone_le_Wone H C ht ht1 hVQ hh hb)

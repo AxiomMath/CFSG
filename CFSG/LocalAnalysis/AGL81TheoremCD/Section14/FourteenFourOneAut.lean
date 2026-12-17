@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.AGL81TheoremCD.Section14.KFAutDefs
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.NormalizerLeNormalizerCentralizer
 import CFSG.LocalAnalysis.RankThreeUC.ProofSupport.LayerNaturality.LayerNaturality
 import CFSG.RankThree.PartTwo.Sec8.Hering418L2
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -15,35 +16,6 @@ open CFSG.Open Subgroup
 open scoped MatrixGroups commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem ker_normalizerMonoidHom_comp_inclusion {H K : Subgroup G}
-    (hHK : H ≤ Subgroup.normalizer (K : Set G)) :
-    (K.normalizerMonoidHom.comp (Subgroup.inclusion hHK)).ker =
-      (H ⊓ Subgroup.centralizer (K : Set G) : Subgroup G).subgroupOf H := by
-  ext x
-  rw [MonoidHom.mem_ker, MonoidHom.comp_apply, Subgroup.mem_subgroupOf,
-    Subgroup.mem_inf, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro hx
-    refine ⟨x.2, ?_⟩
-    intro y hy
-    have hxy := congrArg (fun σ : MulAut ↥K => ((σ ⟨y, hy⟩ : ↥K) : G)) hx
-    simp only [Subgroup.normalizerMonoidHom_apply_apply_coe, MulAut.one_apply,
-      Subgroup.coe_inclusion] at hxy
-    have hcommute : (x : G) * y = y * (x : G) := by
-      calc (x : G) * y = ((x : G) * y * (x : G)⁻¹) * (x : G) := by group
-        _ = y * (x : G) := by rw [hxy]
-    exact hcommute.symm
-  · rintro ⟨-, hx⟩
-    apply MulEquiv.ext
-    intro y
-    apply Subtype.ext
-    simp only [Subgroup.normalizerMonoidHom_apply_apply_coe, MulAut.one_apply]
-    have hy : y * (x : G) = (x : G) * y := hx y y.2
-    calc (x : G) * (y : G) * (x : G)⁻¹ = ((x : G) * y) * (x : G)⁻¹ := rfl
-      _ = (y * (x : G)) * (x : G)⁻¹ := by rw [← hy]
-      _ = (y : G) := by group
 
 omit [Finite G] in
 theorem card_le_three_mul_card_inf_centralizer_of_le_normalizer {p : ℕ} [Fact p.Prime]
@@ -96,7 +68,7 @@ private theorem le_normalizer_centralizer_and_layer {P₀ Q : Subgroup G}
   let C : Subgroup G := Subgroup.centralizer (P₀ : Set G)
   let L : Subgroup G := CFSG.Open.rankThreeLayer C
   have hC : Q ≤ Subgroup.normalizer (C : Set G) :=
-    hQP₀.trans (CFSG.GorensteinWalter.normalizer_le_normalizer_centralizer_subgroup P₀)
+    hQP₀.trans (normalizer_le_centralizer_normalizer P₀)
   have hL : Q ≤ Subgroup.normalizer (L : Set G) := by
     intro q hq
     rw [Subgroup.mem_normalizer_iff_map_conj_eq]
@@ -227,7 +199,7 @@ private theorem subgroupOf_inf_centralizers_eq_center
         (le_inf Subgroup.le_normalizer hPC).trans
           (Subgroup.inf_normalizer_le_normalizer_inf)
       have hQCL : Q ≤ Subgroup.normalizer (Subgroup.centralizer (L : Set G) : Set G) :=
-        hPL.trans (CFSG.GorensteinWalter.normalizer_le_normalizer_centralizer_subgroup L)
+        hPL.trans (normalizer_le_centralizer_normalizer L)
       exact (le_inf hQ1 hQCL).trans (Subgroup.inf_normalizer_le_normalizer_inf)
     have hRnormal : (R.subgroupOf Q).Normal := by
       rw [Subgroup.normal_subgroupOf_iff_le_normalizer_inf]

@@ -12,7 +12,6 @@ import all CFSG.Certificates.Kernel.Spor.PEnumSound
 import CFSG.Certificates.Kernel.Spor.PcompFacts
 import CFSG.Certificates.Kernel.Spor.Loops
 public import Certificates.Data.CFSGNative.Co3Schreier.Basic
-import CFSG.Certificates.Kernel.BfsPinSound
 
 public section
 
@@ -65,7 +64,7 @@ theorem pop24_wt : (fun x => badWt (pop24 x)) = wtF := by
   rfl
 
 theorem unpack_get24 (p : ℕ) {i : ℕ} (hi : i < 24) : (unpack 24 5 p)[i]! = pg 5 (mask 5) p i := by
-  rw [unpack_getElem!, ite_eq_left hi]
+  rw [WordF.getElem!_unpack, ite_eq_left hi]
 
 theorem sigRec_unpack (p w : ℕ) : ∀ n, n ≤ 24 → sigRec (unpack 24 5 p) w n = sigRecP p w n
   | 0, _ => rfl
@@ -137,7 +136,7 @@ theorem akey_unpack_inj {p q : ℕ} (hp : canonK 24 5 (mask 5) (24 * 5) p = true
     rw [e]
     exact (CFSG.KS.PF.canon_facts hr).2.2.2 i hi'
   have hlen : (unpack 24 5 p).toList.length = (unpack 24 5 q).toList.length := by simp [unpack]
-  exact CFSG.KS.PEnum.unpack_inj hp hq
+  exact L34KSnd.unpack_inj' hp hq
     (Array.toList_inj.1 (Nat.ofDigits_inj_of_len_eq (by norm_num) hlen (hl p hp) (hl q hq) h))
 
 theorem sylowCert_pts {N : ℕ} {G T E S : ℕ → ℕ} (hs : sylowGens.size = 10)

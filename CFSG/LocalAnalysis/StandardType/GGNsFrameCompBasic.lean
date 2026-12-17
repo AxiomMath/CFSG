@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixRootFusionNonsplitRestSUWit
 public import CFSG.LocalAnalysis.StandardType.GGSixStepTwoCoordModelSLCompParts
 public import CFSG.RankThree.PartOne.KC.UnitaryGoodSpecial
 public import CFSG.RankThree.PartOne.KC.UnitaryPrimaryDet
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -56,16 +57,16 @@ theorem exists_toUnitHom_eq (h : UnitaryFieldData 2 f K)
   have hlin : ((Matrix.GeneralLinearGroup.toLin M : LinearMap.GeneralLinearGroup K (Fin n → K)) :
       Module.End K (Fin n → K)) = Matrix.toLin' (M : Matrix (Fin n) (Fin n) K) :=
     LinearMap.ext fun v => by
-      rw [Matrix.GeneralLinearGroup.coe_toLin, Matrix.mulVecLin_apply, Matrix.toLin'_apply]
+      rw [Matrix.GeneralLinearGroup.coe_toLin, Matrix.mulVecLin_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   have hMv : ∀ v, (M : Matrix (Fin n) (Fin n) K) *ᵥ v = (g : Module.End K (Fin n → K)) v := by
     intro v
-    rw [← hMg, hlin, Matrix.toLin'_apply]
+    rw [← hMg, hlin, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   have hmem : M ∈ unitarySU 2 f K n := by
     refine (mem_unitarySU_iff_isometry h).mpr ⟨?_, fun v w => ?_⟩
     · have h1 : LinearMap.det (Matrix.toLin' (M : Matrix (Fin n) (Fin n) K)) = 1 := by
         rw [← hlin, hMg]
         exact hdet
-      rwa [LinearMap.det_toLin'] at h1
+      rwa [Matrix.toLin'_apply', Matrix.det_mulVecLin] at h1
     · rw [hMv, hMv]
       exact mem_sesqUnitaryGroup.mp hg v w
   refine ⟨⟨M, hmem⟩, Units.ext (LinearMap.ext fun v => ?_)⟩
@@ -87,19 +88,13 @@ theorem primaryData {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {x : ↥(unitarySU 
   squarefree := by
     have : CharP K 2 := h.charP
     have hpK : (p : K) ≠ 0 := by
-      rw [CFSG.RankThree.PartOne.OddIso.natCast_odd_eq_one (hp.odd_of_ne_two hp2)]
+      rw [cast_odd_eq_one (hp.odd_of_ne_two hp2)]
       exact one_ne_zero
     refine squarefree_minpoly_of_aeval_eq_zero (p := X ^ p - 1) ?_ ?_
     · have := (separable_X_pow_sub_C (1 : K) hpK one_ne_zero).squarefree
       rwa [map_one] at this
     · rw [coe_toUnitHom, map_sub, map_pow, aeval_X, map_one, ← SUTB.lin_pow, hx, SUTB.lin_one,
         sub_self]
-
-include h in
-theorem two_le_two_pow : 2 ≤ 2 ^ f := by
-  have := h.one_le
-  calc 2 = 2 ^ 1 := rfl
-    _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) this
 
 @[expose] noncomputable def sb (x : ↥(unitarySU 2 f K n)) (a : K[X]) :
     Subgroup ↥(unitarySU 2 f K n) :=
@@ -147,7 +142,7 @@ theorem map_sb (hp : p.Prime) (hp2 : p ≠ 2) (hx : x ^ p = 1)
     (ha : IsGoodBlock h (toUnitHom x) a) :
     (sb h x a).map toUnitHom = specialBlock (stdHermForm h n) (toUnitHom x) a := by
   refine le_antisymm (Subgroup.map_le_iff_le_comap.mpr le_rfl) fun g hg => ?_
-  have hF := specialBlockFacts_of_good (primaryData h hp hp2 hx) (two_le_two_pow h) a ha
+  have hF := specialBlockFacts_of_good (primaryData h hp hp2 hx) (LocalAnalysis.SymplecticFourStandard.SingleCommParts.model3U4_two_le h) a ha
   have hgU : g ∈ sesqUnitaryGroup (stdHermForm h n) :=
     (mem_unitaryCentralizer.mp (specialBlock_le_unitaryCentralizer hg)).1
   obtain ⟨s, hs⟩ := exists_toUnitHom_eq h hgU (hF.detK g hg)
@@ -160,7 +155,7 @@ theorem isQuasisimple_sb (hp : p.Prime) (hp2 : p ≠ 2) (hx : x ^ p = 1)
     (a : primaryFactors ((toUnitHom x : LinearMap.GeneralLinearGroup K (Fin n → K)) :
       Module.End K (Fin n → K)))
     (ha : IsGoodBlock h (toUnitHom x) a) : CFSG.IsQuasisimple (sb h x a) := by
-  have hF := specialBlockFacts_of_good (primaryData h hp hp2 hx) (two_le_two_pow h) a ha
+  have hF := specialBlockFacts_of_good (primaryData h hp hp2 hx) (LocalAnalysis.SymplecticFourStandard.SingleCommParts.model3U4_two_le h) a ha
   let e := (sb h x a).equivMapOfInjective toUnitHom toUnitHom_injective
   exact CFSG.LocalCores.isQuasisimple_of_mulEquiv
     (e.trans (MulEquiv.subgroupCongr (map_sb hp hp2 hx a ha))).symm (hF.quasisimple ha.1)
@@ -227,7 +222,7 @@ theorem exists_smul_of_commute_sb (hp : p.Prime) (hp2 : p ≠ 2) (hx : x ^ p = 1
       lin y (v : Fin n → K) = ((c • v : primaryComponent ((toUnitHom x :
         LinearMap.GeneralLinearGroup K (Fin n → K)) : Module.End K (Fin n → K)) (a : K[X])) :
           Fin n → K) := by
-  refine (commute_specialBlock_iff_scalar (primaryData h hp hp2 hx) (two_le_two_pow h) a ha
+  refine (commute_specialBlock_iff_scalar (primaryData h hp hp2 hx) (LocalAnalysis.SymplecticFourStandard.SingleCommParts.model3U4_two_le h) a ha
     (toUnitHom_mem_unitaryCentralizer hyC)).mp fun g hg => ?_
   rw [← map_sb hp hp2 hx a ha] at hg
   obtain ⟨s, hs, rfl⟩ := hg

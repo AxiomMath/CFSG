@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10KS1
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10KS2a
 public import CFSG.Walter.W67.W1Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,35 +15,12 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G]
 
-private theorem mem_twoCoreIn_iff {X : Subgroup G} {x : G} (hx : x ∈ X) :
-    x ∈ twoCoreIn X ↔ (⟨x, hx⟩ : ↥X) ∈ CFSG.pCore 2 ↥X := by
-  unfold twoCoreIn CFSG.inSubgroup
-  constructor
-  · rintro ⟨y, hy, hyx⟩
-    have : y = ⟨x, hx⟩ := Subtype.ext hyx
-    rwa [this] at hy
-  · intro h
-    exact ⟨⟨x, hx⟩, h, rfl⟩
-
-private theorem twoCoreIn_le (X : Subgroup G) : twoCoreIn X ≤ X := by
-  unfold twoCoreIn CFSG.inSubgroup
-  exact Subgroup.map_subtype_le _
-
-private theorem twoCoreIn_normal_in (X : Subgroup G) : (twoCoreIn X).subgroupOf X |>.Normal := by
-  rw [Subgroup.normal_subgroupOf_iff (twoCoreIn_le X)]
-  intro h k hh hk
-  unfold twoCoreIn CFSG.inSubgroup at hh ⊢
-  obtain ⟨h', hh', rfl⟩ := Subgroup.mem_map.mp hh
-  refine Subgroup.mem_map.mpr ⟨⟨k, hk⟩ * h' * ⟨k, hk⟩⁻¹, ?_, ?_⟩
-  · exact (CFSG.pCore_normal (p := 2) (G := ↥X)).conj_mem h' hh' ⟨k, hk⟩
-  · simp
-
 private theorem map_pCore_mem {X : Subgroup G} (e : ↥X ≃* SL23) {x : ↥X}
     (hx : x ∈ CFSG.pCore 2 ↥X) : e x ∈ CFSG.pCore 2 SL23 := by
   rw [← CFSG.pCore_map_iso 2 e]
   exact Subgroup.mem_map_of_mem e.toMonoidHom hx
 
-private theorem card_twoCoreIn (X : Subgroup G) (e : ↥X ≃* SL23) : Nat.card (twoCoreIn X) = 8 := by
+public theorem card_twoCoreIn (X : Subgroup G) (e : ↥X ≃* SL23) : Nat.card (twoCoreIn X) = 8 := by
   unfold twoCoreIn CFSG.inSubgroup
   rw [Subgroup.card_map_of_injective X.subtype_injective]
   calc Nat.card (CFSG.pCore 2 ↥X)
@@ -49,26 +28,6 @@ private theorem card_twoCoreIn (X : Subgroup G) (e : ↥X ≃* SL23) : Nat.card 
         (Subgroup.card_map_of_injective e.injective).symm
     _ = Nat.card (CFSG.pCore 2 SL23) := by rw [CFSG.pCore_map_iso 2 e]
     _ = 8 := sl23_card_pCore
-
-private theorem map_w_eq_neg_one {X : Subgroup G} (e : ↥X ≃* SL23) {w : G} (hw : w ∈ X)
-    (hw2 : orderOf w = 2) : e ⟨w, hw⟩ = -1 := by
-  have hsq : (⟨w, hw⟩ : ↥X) * ⟨w, hw⟩ = 1 := by
-    apply Subtype.ext
-    change (w : G) * w = 1
-    have h := pow_orderOf_eq_one w
-    rw [hw2] at h
-    simpa [pow_two] using h
-  have hsq' : e ⟨w, hw⟩ * e ⟨w, hw⟩ = 1 := by
-    rw [← map_mul, hsq, map_one]
-  rcases sl23_unique_involution _ hsq' with h | h
-  · exfalso
-    have hw1 : (⟨w, hw⟩ : ↥X) = 1 := by
-      apply e.injective
-      rw [h, map_one]
-    have hwG : w = 1 := by simpa using congrArg Subtype.val hw1
-    have : orderOf w = 1 := by rw [hwG]; exact orderOf_one
-    omega
-  · exact h
 
 private theorem sl23_transfer {X : Subgroup G} (e : ↥X ≃* SL23) {w : G} (hw : w ∈ X)
     (hew : e ⟨w, hw⟩ = -1) :
@@ -118,39 +77,6 @@ private theorem sl23_transfer {X : Subgroup G} (e : ↥X ≃* SL23) {w : G} (hw 
         rw [hed, h, hew]
       rw [hdw]
       exact Subgroup.mem_zpowers w
-
-private theorem commutator_prod_of_commute {Q1 Q2 : Subgroup G}
-    (hc : ∀ a ∈ Q1, ∀ b ∈ Q2, a * b = b * a)
-    {a1 b1 a2 b2 : G} (ha1 : a1 ∈ Q1) (hb1 : b1 ∈ Q1) (ha2 : a2 ∈ Q2) (hb2 : b2 ∈ Q2) :
-    ⁅a1 * a2, b1 * b2⁆ = ⁅a1, b1⁆ * ⁅a2, b2⁆ := by
-  have h21 : ⁅a2, b1⁆ = 1 := commutatorElement_eq_one_iff_mul_comm.mpr (hc b1 hb1 a2 ha2).symm
-  have h12 : ⁅a1, b2⁆ = 1 := commutatorElement_eq_one_iff_mul_comm.mpr (hc a1 ha1 b2 hb2)
-  have hX : ⁅a2, b2⁆ ∈ Q2 :=
-    Subgroup.commutator_le_self Q2 (Subgroup.commutator_mem_commutator ha2 hb2)
-  have haX : a1 * ⁅a2, b2⁆ * a1⁻¹ = ⁅a2, b2⁆ := by
-    rw [hc a1 ha1 ⁅a2, b2⁆ hX, mul_assoc, mul_inv_cancel, mul_one]
-  have hbX : b1 * ⁅a2, b2⁆ * b1⁻¹ = ⁅a2, b2⁆ := by
-    rw [hc b1 hb1 ⁅a2, b2⁆ hX, mul_assoc, mul_inv_cancel, mul_one]
-  calc ⁅a1 * a2, b1 * b2⁆
-      = (a1 * ⁅a2, b1⁆ * a1⁻¹ * ⁅a1, b1⁆) * b1 *
-          (a1 * ⁅a2, b2⁆ * a1⁻¹ * ⁅a1, b2⁆) * b1⁻¹ := by
-        rw [commutatorElement_mul_right_eq_mul_conj,
-            commutatorElement_mul_left_eq_conj_mul,
-            commutatorElement_mul_left_eq_conj_mul]
-    _ = ⁅a1, b1⁆ * b1 * (a1 * ⁅a2, b2⁆ * a1⁻¹) * b1⁻¹ := by
-        rw [h21, h12]
-        group
-    _ = ⁅a1, b1⁆ * b1 * ⁅a2, b2⁆ * b1⁻¹ := by rw [haX]
-    _ = ⁅a1, b1⁆ * (b1 * ⁅a2, b2⁆ * b1⁻¹) := by group
-    _ = ⁅a1, b1⁆ * ⁅a2, b2⁆ := by rw [hbX]
-
-private theorem square_prod_of_commute {Q1 Q2 : Subgroup G}
-    (hc : ∀ a ∈ Q1, ∀ b ∈ Q2, a * b = b * a)
-    {a1 a2 : G} (ha1 : a1 ∈ Q1) (ha2 : a2 ∈ Q2) :
-    (a1 * a2) * (a1 * a2) = (a1 * a1) * (a2 * a2) := by
-  calc (a1 * a2) * (a1 * a2) = a1 * (a2 * a1) * a2 := by group
-    _ = a1 * (a1 * a2) * a2 := by rw [(hc a1 ha1 a2 ha2).symm]
-    _ = (a1 * a1) * (a2 * a2) := by group
 
 theorem sec10KS_Qi_elem [Finite G] (hP5 : Asc82FactPockets5) (hC5 : Asc82FactCentZ5) {t : G}
     {L S : Subgroup G} {z : G} {K1 K2 : Subgroup G} (hpsp : IsPSp43 L)
@@ -304,14 +230,54 @@ theorem sec10KS_Q_elem [Finite G] (hP5 : Asc82FactPockets5) (hC5 : Asc82FactCent
   rw [sec10KS_twoCore_sup hP5 hC5 hpsp hctx]
   refine ⟨Subgroup.mem_sup_left hzQ1, ?_⟩
   intro a ha b hb
-  obtain ⟨a1, ha1, a2, ha2, rfl⟩ := exists_mul_of_mem_sup_of_commute hcomm ha
-  obtain ⟨b1, hb1, b2, hb2, rfl⟩ := exists_mul_of_mem_sup_of_commute hcomm hb
+  obtain ⟨a1, ha1, a2, ha2, rfl⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hcomm ha
+  obtain ⟨b1, hb1, b2, hb2, rfl⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hcomm hb
   constructor
   · rw [← commutatorElement_def,
-      commutator_prod_of_commute hcomm ha1 hb1 ha2 hb2,
+      comm_prod hcomm ha1 hb1 ha2 hb2,
       commutatorElement_def, commutatorElement_def]
     exact Subgroup.mul_mem _ (hQ1 a1 ha1 b1 hb1).1 (hQ2 a2 ha2 b2 hb2).1
   · rw [square_prod_of_commute hcomm ha1 ha2]
     exact Subgroup.mul_mem _ (hQ1 a1 ha1 a1 ha1).2 (hQ2 a2 ha2 a2 ha2).2
+
+end CFSG.OddStandard.SmallF3.Omega
+
+end
+
+namespace CFSG.OddStandard.SmallF3.Omega
+open Subgroup
+variable {G : Type} [Group G]
+
+public theorem mem_twoCoreIn_of_orderOf_eq_two {X : Subgroup G} (e : ↥X ≃* SL23) {z : G}
+    (hz : z ∈ X) (hz2 : orderOf z = 2) : z ∈ twoCoreIn X := by
+  rw [mem_twoCoreIn_iff hz]
+  have hmem : e ⟨z, hz⟩ ∈ CFSG.pCore 2 SL23 := by
+    rw [map_w_eq_neg_one e hz hz2]
+    exact sl23_neg_one_mem_pCore
+  rw [← CFSG.pCore_map_iso 2 e] at hmem
+  obtain ⟨y, hy, hye⟩ := Subgroup.mem_map.mp hmem
+  have hy' : y = ⟨z, hz⟩ := e.injective hye
+  rwa [hy'] at hy
+
+end CFSG.OddStandard.SmallF3.Omega
+
+namespace CFSG.OddStandard.SmallF3.Omega
+open Subgroup
+variable {G : Type} [Group G]
+
+public theorem mem_zpowers_of_mul_self_eq_one {X : Subgroup G} (e : ↥X ≃* SL23) {z w : G}
+    (hz : z ∈ X) (hz2 : orderOf z = 2) (hw : w ∈ X) (hw2 : w * w = 1) :
+    w ∈ zpowers z := by
+  have hw' : (⟨w, hw⟩ : ↥X) * ⟨w, hw⟩ = 1 := Subtype.ext (by simpa using hw2)
+  have hwe : e ⟨w, hw⟩ * e ⟨w, hw⟩ = 1 := by rw [← map_mul, hw', map_one]
+  rcases sl23_unique_involution (e ⟨w, hw⟩) hwe with h | h
+  · have hw1 : (⟨w, hw⟩ : ↥X) = 1 := by apply e.injective; rw [h, map_one]
+    rw [show w = 1 from congrArg Subtype.val hw1]
+    exact Subgroup.one_mem _
+  · have hwz : (⟨w, hw⟩ : ↥X) = ⟨z, hz⟩ := by
+      apply e.injective
+      rw [h, map_w_eq_neg_one e hz hz2]
+    rw [show w = z from congrArg Subtype.val hwz]
+    exact Subgroup.mem_zpowers z
 
 end CFSG.OddStandard.SmallF3.Omega

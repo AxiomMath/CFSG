@@ -5,6 +5,11 @@ public import CFSG.Sporadic.Schreier.ONTwoCentralizer
 public import CFSG.Sporadic.ONOddCore.LiftBasics
 public import CFSG.Sporadic.ONOddCore.SylowEight
 public import CFSG.Monster.Existence.Compat.Orbits
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Data.Array
+import Certificates.Kernel.Sporadic.ON5.Final
+import Certificates.Kernel.Sporadic.ONPar.Final
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Nat
 
 public noncomputable section
 
@@ -50,21 +55,6 @@ theorem omSub_map (f : G →* G') (hf : Function.Injective f) (K : Subgroup G) :
 theorem vSub_map (f : G →* G') (hf : Function.Injective f) (H : Subgroup G) :
     (vSub H).map f = vSub (H.map f) := by
   rw [vSub, vSub, Subgroup.map_commutator, omSub_map f hf, sqSub_map]
-
-theorem card_comap_surj [Finite G] {f : G →* G'} (hf : Function.Surjective f)
-    (H : Subgroup G') : Nat.card (H.comap f) = Nat.card f.ker * Nat.card H := by
-  have : Finite G' := Finite.of_surjective f hf
-  have h1 := (H.comap f).card_mul_index
-  rw [H.index_comap_of_surjective hf] at h1
-  have h2 := H.card_mul_index
-  have h3 : Nat.card G = Nat.card G' * Nat.card f.ker := by
-    rw [Subgroup.card_eq_card_quotient_mul_card_subgroup f.ker,
-      Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective f hf).toEquiv]
-  have hi : H.index ≠ 0 := Subgroup.index_ne_zero_of_finite
-  have h4 : Nat.card (H.comap f) * H.index = (Nat.card f.ker * Nat.card H) * H.index := by
-    rw [h1, h3, ← h2]
-    ring
-  exact Nat.eq_of_mul_eq_mul_right (Nat.pos_of_ne_zero hi) h4
 
 theorem card_le_of_conj_mem (H : Subgroup G) (γ : G) (S : Finset G)
     (hS : ∀ h ∈ H, h * γ * h⁻¹ ∈ S) :
@@ -143,16 +133,6 @@ theorem onq_mul_self :
     onq * onq = onz :=
   eq_of_peq (prep_pcomp prep_q prep_q) prep_z onp_q_cert
 
-theorem onT_le_M :
-    onT ≤ onM := by
-  rw [onM_eq_centralizer_z]
-  intro t ht
-  refine ⟨onT_le ht, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
-  have hz : onz ∈ CFSG.centerIn onT := by
-    rw [onT_centerIn]
-    exact Subgroup.mem_zpowers _
-  exact (Subgroup.mem_centralizer_iff.1 (Subgroup.mem_inf.1 hz).2 t ht)
-
 theorem onz_onpV :
     onz * onpV = onpV * onz := by
   have h := onT_le_M onpV_mem_T
@@ -169,7 +149,7 @@ theorem tab_v32 :
 theorem tab_z32 :
     TabRep Data.T32z (rhoT zT) := by
   rw [rhoT_z]
-  exact tabRep_of_prep t32_cert.2.2.1 prep_z32
+  exact tabRep_of_prep CertificateChecks.KernelSpor.ON5K.t32_part.2.2.1 prep_z32
 
 theorem onpCommGens_size :
     onpCommGens.size = omegaEnum.tabs.size * t32Enum.tabs.size := Array.size_ofFn
@@ -184,7 +164,7 @@ theorem onpCommGens_get {k : ℕ} (hk : k < omegaEnum.tabs.size * t32Enum.tabs.s
 theorem comm32_enumerates :
     Enumerates ⁅omega32, onT32Chain.originalSubgroup⁆ onpCommEnum.tabs.toList := by
   obtain ⟨hOm, hT, hE, -⟩ := onp_comm_cert
-  have hs : 0 < t32Enum.tabs.size := by rw [t32_cert.2.2.2.2.1]; norm_num
+  have hs : 0 < t32Enum.tabs.size := by rw [CertificateChecks.KernelSpor.ON5K.t32_part.2.2.2.2.1]; norm_num
   rw [Subgroup.commutator_def]
   refine enumerates_closure ?_ ?_ hE
   · rintro _ ⟨a, ha, b, hb, rfl⟩
@@ -288,7 +268,7 @@ abbrev mP : Pv := ⟨onpM, evalS_mem _⟩
 
 abbrev nP : Pv := ⟨onpN, evalS_mem _⟩
 
-abbrev cP : Pv := ⟨onc, onc_mem_P⟩
+abbrev cP : Pv := ⟨onc, CFSG.ONSchreier.onc_mem⟩
 
 theorem Tp_eq :
     Tp = (⊤ : Subgroup onT).map iotaT := by
@@ -502,27 +482,12 @@ theorem piR_mem_CR
       Subtype.ext (congrArg (fun y : Pv => (y : Equiv.Perm (Fin N))) e)
     rw [e', map_mul, map_mul, piR_zM, one_mul, map_mul]
 
-theorem pinvCand_size' (n : ℕ) (t : Array ℕ) : (pinvCand n t).size = n := by
-  have heq : pinvCand n t =
-      (List.range' 0 n).foldl (fun p i => p.set! t[i]! i) (Array.replicate n 0) := by
-    unfold pinvCand
-    simp [Std.Legacy.Range.forIn_eq_forIn_range', Std.Legacy.Range.size,
-      List.forIn_pure_yield_eq_foldl]
-  rw [heq]
-  have : ∀ (l : List ℕ) (p : Array ℕ), (l.foldl (fun p i => p.set! t[i]! i) p).size = p.size := by
-    intro l
-    induction l with
-    | nil => intro p; rfl
-    | cons a l ih => intro p; rw [List.foldl_cons, ih]; simp
-  rw [this]
-  simp
-
 theorem tab_u :
     TabRep Data.quotientConjugator onu := tabRep_of_prep (by decide) prep_u
 
 theorem tab_uinv :
     TabRep (pinvCand 120 Data.quotientConjugator) onu⁻¹ :=
-  tabRep_of_prep (pinvCand_size' _ _) prep_u_inv
+  tabRep_of_prep (CertificateChecks.KernelSpor.ONOrd.pinvCand_size _ _) prep_u_inv
 
 theorem bTab_size (g : Array ℕ) : (bTab g).size = 120 := by
   simp [bTab, blockTab, qblocks_size]
@@ -536,14 +501,9 @@ theorem tab_rgen
     rw [wordArrs_size]
     exact lt_of_lt_of_eq hj onMgens_length.symm
   have hb := prep_rhoM_gen j (by rw [Array.size_map]; exact hjs)
-  rw [getElem!_map' _ _ hjs] at hb
-  rw [onpRGens, getElem!_map' _ _ hjs, piM_apply]
+  rw [getElem!_map_of_lt _ _ hjs] at hb
+  rw [onpRGens, getElem!_map_of_lt _ _ hjs, piM_apply]
   exact tab_u.conjTab (tabRep_of_prep (bTab_size _) hb) tab_uinv
-
-theorem onpRGens_size :
-    onpRGens.size = 3 := by
-  rw [onpRGens, Array.size_map, wordArrs_size]
-  exact onMgens_length
 
 theorem tab_vbar :
     TabRep onpVBar (piM vM) := by
@@ -560,9 +520,9 @@ theorem card_class_vbar :
   obtain ⟨hs, hc, hn⟩ := conj_orbit (A := piM '' (mGen '' {j | j < 3})) (ginv := onpRGensInv)
     (fun a ha => by
       obtain ⟨_, ⟨j, hj, rfl⟩, rfl⟩ := ha
-      exact ⟨j, by rw [onpRGens_size]; exact hj, tab_rgen hj⟩)
-    (fun j hj => ⟨_, ⟨mGen j, ⟨j, by rwa [onpRGens_size] at hj, rfl⟩, rfl⟩,
-      tab_rgen (by rwa [onpRGens_size] at hj)⟩)
+      exact ⟨j, by rw [CertificateChecks.KernelSpor.ONPar.rg_size]; exact hj, tab_rgen hj⟩)
+    (fun j hj => ⟨_, ⟨mGen j, ⟨j, by rwa [CertificateChecks.KernelSpor.ONPar.rg_size] at hj, rfl⟩, rfl⟩,
+      tab_rgen (by rwa [CertificateChecks.KernelSpor.ONPar.rg_size] at hj)⟩)
     tab_vbar onp_orbit_cert.1
   rw [← RM_eq_closure] at hs hc
   rw [card_set_of_tabs (L := onpROrbit.tabs.toList) (fun t ht => ?_) (fun g hg => ?_) hn,
@@ -579,7 +539,7 @@ theorem card_CR :
     rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_subgroupOf,
       Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, commute_iff_eq, Subtype.ext_iff]
     rfl
-  rw [h1, card_subgroupOf]
+  rw [h1, card_subgroupOf_eq_inf]
   have h2 := CFSG.Monster.Existence.Compat.card_conj_orbit_mul_card_inf_centralizer RM (piM vM)
   rw [card_RM, card_class_vbar] at h2
   omega
@@ -587,7 +547,7 @@ theorem card_CR :
 theorem card_parP_inf_le :
     Nat.card ↥(parP ⊓ Subgroup.centralizer ({zP} : Set Pv)) ≤ 512 := by
   have hK : Nat.card (CR.comap piR) = 512 := by
-    rw [card_comap_surj piR_surjective, ker_piR, card_onQ_subgroupOf_M, card_CR]
+    rw [natCard_comap_of_surjective piR_surjective, ker_piR, card_onQ_subgroupOf_M, card_CR]
   rw [← hK]
   have hz : ∀ g : ↥(parP ⊓ Subgroup.centralizer ({zP} : Set Pv)), (g : Pv) * zP = zP * g :=
     fun g => Subgroup.mem_centralizer_singleton_iff.1 (Subgroup.mem_inf.1 g.2).2
@@ -620,7 +580,7 @@ theorem cP_val :
 theorem onc_inv_g_mem_M :
     onc⁻¹ * (onpN * (onpX * (onpM * onpX))) ∈ onM := by
   rw [onM_eq_centralizer_z]
-  refine Subgroup.mem_inf.2 ⟨mul_mem (inv_mem onc_mem_P) (mul_mem (evalS_mem _)
+  refine Subgroup.mem_inf.2 ⟨mul_mem (inv_mem CFSG.ONSchreier.onc_mem) (mul_mem (evalS_mem _)
     (mul_mem (evalS_mem _) (mul_mem (evalS_mem _) (evalS_mem _)))), ?_⟩
   rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, mul_assoc, onpG_z, ont_eq]
   group

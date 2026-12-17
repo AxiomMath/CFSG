@@ -124,7 +124,7 @@ theorem neg_nine_le_of_posSemidef {k : ℕ} (hreg : X.IsRegularOfDegree k)
   obtain ⟨x, hx⟩ := hμ.exists_hasEigenvector
   have hAx : X.adjMatrix ℝ *ᵥ x = μ • x := by
     have h := hx.apply_eq_smul
-    rwa [Matrix.toLin'_apply] at h
+    rwa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] at h
   by_cases hk : μ = k
   · rw [hk]
     have h0 : (0 : ℝ) ≤ k := Nat.cast_nonneg k

@@ -3,6 +3,7 @@ module
 public import CFSG.Blueprint.NativeSporadic
 import Certificates.Kernel.LocalQT.SR.J2Local
 public import CFSG.Open.LocalVocabulary
+import CFSG.Shared.Certificates.Kernel.LocalQT.SR.J2Local
 
 public section
 

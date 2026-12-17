@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.E8PilotUniqueFieldInner
 public import CFSG.LocalAnalysis.SeitzReduction.E8PilotPositionOuter
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotUniqueField
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotUniqueFieldFix
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -63,8 +64,8 @@ theorem exists_field_and_inf_centralizer_eq_E8_field (hset : StandardSetting G L
       ∃ ψ : M ≃* adjointGroup .E8 K₂, ∀ x : M,
         ψ (M.normalizerMonoidHom ⟨t, htM⟩ x) = entrywiseAdjointAut .E8 σ (ψ x)) ∧
     M ⊓ centralizer ({t} : Set G) = L := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hK
-  have := F4Pilot.finite_of_natCard_eq_two_pow hK₂
+  have := finite_of_card_eq_two_pow hK
+  have := finite_of_card_eq_two_pow hK₂
   have hf : 1 ≤ f := F4Pilot.one_le_of_natCard_eq_two_pow hK
   have hOut : Group.IsSolvable (Outer L) :=
     ⟨⟨2, derivedSeries_outer_eq_bot_of_mulEquiv e (exceptional_E_pinned_model_Schreier K).2.2⟩⟩

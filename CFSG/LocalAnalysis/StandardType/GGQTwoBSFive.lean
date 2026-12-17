@@ -230,7 +230,7 @@ private theorem bs5_low_high (a b : Fin 18) (ha : a.val < 10) (hb : 10 ≤ b.val
 private theorem bs5_native_mem_low (hK : Nat.card K = 4) (i : Fin 18) (hi : i.val < 10) :
     nativeSu hK i ∈ (blockEmb K 2 1 6 2 (i.val / 2) (by omega)).range := by
   rw [qTwoSixWin_range]
-  refine qTwoS34_coordBlockSU_mono ?_ (qTwoSixData_native_mem hK i)
+  refine ggQTwoDUnitSix_coordBlockSU_mono ?_ (qTwoSixData_native_mem hK i)
   intro a ha
   rw [bs5_mem_univ_map]
   exact bs5_support_bounds_low i hi a ha
@@ -238,7 +238,7 @@ private theorem bs5_native_mem_low (hK : Nat.card K = 4) (i : Fin 18) (hi : i.va
 private theorem bs5_native_mem_high (hK : Nat.card K = 4) (i : Fin 18) (hi : 10 ≤ i.val) :
     nativeSu hK i ∈ (blockEmb K 2 1 6 3 ((i.val - 10) / 2) (by omega)).range := by
   rw [qTwoSixWin_range]
-  refine qTwoS34_coordBlockSU_mono ?_ (qTwoSixData_native_mem hK i)
+  refine ggQTwoDUnitSix_coordBlockSU_mono ?_ (qTwoSixData_native_mem hK i)
   intro a ha
   rw [bs5_mem_univ_map]
   exact bs5_support_bounds_high i hi a ha

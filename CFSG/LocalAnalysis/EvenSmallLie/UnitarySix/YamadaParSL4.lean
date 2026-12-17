@@ -13,23 +13,20 @@ open Matrix CFSG.Fischer
 
 abbrev SL4 : Type := Matrix.SpecialLinearGroup (Fin 4) F4
 
-theorem f4_ext {x y : F4} (h : x.code = y.code) : x = y := by
-  cases x; cases y; cases h; rfl
-
 theorem f4mat_ext {A B : Matrix (Fin 4) (Fin 4) F4} (h : ∀ i j, (A i j).code = (B i j).code) :
     A = B :=
-  Matrix.ext fun i j => f4_ext (h i j)
+  Matrix.ext fun i j => Quasithin.F112R.St84.Heis.F4.ext_code (h i j)
 
 @[expose] def frobF4 : F4 →+* F4 where
   toFun x := x * x
-  map_one' := f4_ext (by decide)
-  map_mul' x y := f4_ext (by revert x y; decide)
-  map_zero' := f4_ext (by decide)
-  map_add' x y := f4_ext (by revert x y; decide)
+  map_one' := Quasithin.F112R.St84.Heis.F4.ext_code (by decide)
+  map_mul' x y := Quasithin.F112R.St84.Heis.F4.ext_code (by revert x y; decide)
+  map_zero' := Quasithin.F112R.St84.Heis.F4.ext_code (by decide)
+  map_add' x y := Quasithin.F112R.St84.Heis.F4.ext_code (by revert x y; decide)
 
 theorem frobF4_apply (x : F4) : frobF4 x = x * x := rfl
 
-theorem frobF4_frobF4 (x : F4) : frobF4 (frobF4 x) = x := f4_ext (by revert x; decide)
+theorem frobF4_frobF4 (x : F4) : frobF4 (frobF4 x) = x := Quasithin.F112R.St84.Heis.F4.ext_code (by revert x; decide)
 
 theorem piJ_piJ (i : Fin 4) : piJ (piJ i) = i := by revert i; decide
 
@@ -136,30 +133,20 @@ theorem bdiag_nn (A B : Mat8) (i j : Fin 8) : bdiag A B (Fin.natAdd 8 i) (Fin.na
   simp only [bdiag, Matrix.reindex_apply, Matrix.submatrix_apply, finSumFinEquiv_symm_apply_natAdd,
     fromBlocks_apply₂₂]
 
-theorem testBit_mod256_lo (a j : ℕ) (hj : j < 8) : (a % 256).testBit j = a.testBit j := by
-  rw [show (256 : ℕ) = 2 ^ 8 from rfl, Nat.testBit_mod_two_pow]
-  simp [hj]
-
-theorem testBit_mod256_hi (a j : ℕ) : (a % 256).testBit (j + 8) = false := by
-  apply Nat.testBit_eq_false_of_lt
-  calc a % 256 < 256 := Nat.mod_lt _ (by norm_num)
-    _ ≤ 2 ^ (j + 8) := by
-      rw [pow_add]; exact Nat.le_mul_of_pos_left _ (Nat.two_pow_pos j)
-
 theorem toMat_bdiagBits (A B : Array ℕ) :
     toMat 16 16 (bdiagBits A B) = bdiag (toMat 8 8 A) (toMat 8 8 B) := by
   ext r c
   refine Fin.addCases (m := 8) (n := 8) (fun i => ?_) (fun i => ?_) r <;>
     refine Fin.addCases (m := 8) (n := 8) (fun j => ?_) (fun j => ?_) c
   · rw [bdiag_cc, toMat_apply, toMat_apply, bdiagBits, getD_ofFn]
-    simp [testBit_mod256_lo _ _ j.isLt]
+    simp [CFSG.EvenSmallLie.UnitarySix.YamadaPar.testBit_mod256 _ _ j.isLt]
   · rw [bdiag_cn, toMat_apply, bdiagBits, getD_ofFn]
-    simp [testBit_mod256_hi]
+    simp [CFSG.EvenSmallLie.UnitarySix.YamadaPar.testBit_mod256_high]
   · rw [bdiag_nc, toMat_apply, bdiagBits, getD_ofFn]
     have : ¬ (8 ≤ (j : ℕ)) := by omega
     simp [Nat.testBit_shiftLeft, this]
   · rw [bdiag_nn, toMat_apply, toMat_apply, bdiagBits, getD_ofFn]
-    simp [Nat.testBit_shiftLeft, testBit_mod256_lo _ _ j.isLt]
+    simp [Nat.testBit_shiftLeft, CFSG.EvenSmallLie.UnitarySix.YamadaPar.testBit_mod256 _ _ j.isLt]
 
 @[expose] def lineM (z : ℕ) : Mat16 := toMat 16 16 (lineBits z)
 

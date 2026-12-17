@@ -2,6 +2,7 @@ module
 
 public import CFSG.GroupTheory.PCore.OpenTransport
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.LeviInvCentral
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -63,45 +64,16 @@ omit [Finite G] in
 theorem subgroupOf_pCoreOf : (pCoreOf 2 P).subgroupOf P = CFSG.pCore 2 ↥P :=
   CFSG.openPCoreOf_subgroupOf 2 P
 
-omit [Finite G] in
-theorem subgroupOf_sup_of_le {X Y : Subgroup G} (hX : X ≤ P) (hY : Y ≤ P) :
-    (X ⊔ Y).subgroupOf P = X.subgroupOf P ⊔ Y.subgroupOf P :=
-  Subgroup.subgroupOf_sup hX hY
-
-omit [Finite G] in
-theorem map_subtype_subgroupOf {X : Subgroup G} (hX : X ≤ P) :
-    (X.subgroupOf P).map P.subtype = X := by
-  rw [Subgroup.subgroupOf_map_subtype, inf_of_le_left hX]
-
-omit [Finite G] in
-theorem subgroupOf_inj {X Y : Subgroup G} (hX : X ≤ P) (hY : Y ≤ P)
-    (h : X.subgroupOf P = Y.subgroupOf P) : X = Y := by
-  rw [← map_subtype_subgroupOf hX, ← map_subtype_subgroupOf hY, h]
-
-omit [Finite G] in
-theorem subgroupOf_commutator {X Y : Subgroup G} (hX : X ≤ P) (hY : Y ≤ P) :
-    ⁅X, Y⁆.subgroupOf P = ⁅X.subgroupOf P, Y.subgroupOf P⁆ := by
-  apply Subgroup.map_injective P.subtype_injective
-  rw [Subgroup.map_commutator, map_subtype_subgroupOf hX, map_subtype_subgroupOf hY,
-    map_subtype_subgroupOf ((Subgroup.commutator_mono hX hY).trans (Subgroup.commutator_le_self P))]
-
-omit [Finite G] in
-theorem subgroupOf_iSup {ι : Type*} {X : ι → Subgroup G} (hX : ∀ i, X i ≤ P) :
-    (⨆ i, X i).subgroupOf P = ⨆ i, (X i).subgroupOf P := by
-  apply Subgroup.map_injective P.subtype_injective
-  rw [Subgroup.map_iSup, map_subtype_subgroupOf (iSup_le hX)]
-  exact iSup_congr fun i => (map_subtype_subgroupOf (hX i)).symm
-
 theorem subgroupOf_opp {X : Subgroup G} (hX : X ≤ P) :
     (Opp 2 X).subgroupOf P = Opp 2 (X.subgroupOf P) := by
   apply Subgroup.map_injective P.subtype_injective
-  rw [map_subtype_subgroupOf ((opp_le X).trans hX), map_opp', map_subtype_subgroupOf hX]
+  rw [map_subgroupOf_subtype ((opp_le X).trans hX), map_opp', map_subgroupOf_subtype hX]
 
 theorem subgroupOf_oUpperTwo {X : Subgroup G} (hX : X ≤ P) :
     (S17.oUpperTwo X).subgroupOf P = S17.oUpperTwo (X.subgroupOf P) := by
   apply Subgroup.map_injective P.subtype_injective
-  rw [map_subtype_subgroupOf ((S17.oUpperTwo_le X).trans hX), map_oUpperTwo',
-    map_subtype_subgroupOf hX]
+  rw [map_subgroupOf_subtype ((S17.oUpperTwo_le X).trans hX), map_oUpperTwo',
+    map_subgroupOf_subtype hX]
 
 omit [Finite G] in
 theorem hO2_bar2 : ∀ R : Subgroup (Bar2 P), R.Normal → IsPGroup 2 R → R = ⊥ := by
@@ -129,7 +101,7 @@ theorem barSub_inj {X Y : Subgroup G} (hOX : pCoreOf 2 P ≤ X) (hX : X ≤ P)
   have h1 := congrArg (Subgroup.comap (QuotientGroup.mk' (CFSG.pCore 2 ↥P))) h
   rw [Subgroup.comap_map_eq, Subgroup.comap_map_eq, sup_of_le_left (hk X hOX),
     sup_of_le_left (hk Y hOY)] at h1
-  exact subgroupOf_inj hX hY h1
+  exact GH74.GLS.Stage2.Signalizer.Ivk8.P2S4.eq_of_subgroupOf_eq hX hY h1
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo.LeviFamily.LeviUniq
 

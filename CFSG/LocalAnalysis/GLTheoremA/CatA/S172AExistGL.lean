@@ -1,6 +1,14 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowX1LinCoreTransfer
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.PrimeField
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.LinearAlgebra.DFinsupp
+import CFSG.Shared.Mathlib.RingTheory.TotallySplit
 
 public section
 
@@ -10,15 +18,6 @@ open CFSG.Open
 open scoped commutatorElement
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
-
-theorem add_self_V (v : V) : v + v = 0 := by
-  rw [← two_smul (ZMod 2) v]
-  have : (2 : ZMod 2) = 0 := by decide
-  rw [this, zero_smul]
-
-theorem neg_V (v : V) : -v = v := neg_eq_of_add_eq_zero_right (add_self_V v)
-
-theorem sub_V (v w : V) : v - w = v + w := by rw [sub_eq_add_neg, neg_V]
 
 @[expose] def ds (e : V ≃ₗ[ZMod 2] V) : V →ₗ[ZMod 2] V := (e : V →ₗ[ZMod 2] V) - LinearMap.id
 
@@ -33,11 +32,7 @@ theorem mem_fixSp {e : V ≃ₗ[ZMod 2] V} {v : V} : v ∈ fixSp e ↔ e v = v :
   simp [fixSp, LinearMap.mem_ker, ds_apply, sub_eq_zero]
 
 theorem mem_comSp {e : V ≃ₗ[ZMod 2] V} {a : V} : a ∈ comSp e ↔ ∃ v, e v - v = a := by
-  simp [comSp, LinearMap.mem_range, ds_apply]
-
-theorem cube {e : V ≃ₗ[ZMod 2] V} (h3 : e ^ 3 = 1) (v : V) : e (e (e v)) = v := by
-  have : (e ^ 3) v = v := by rw [h3]; rfl
-  simpa [pow_succ, mul_apply_eq_comp] using this
+  simp [comSp, ds_apply]
 
 theorem eq_zero_of_mem_comSp_fixed {e : V ≃ₗ[ZMod 2] V} (h3 : e ^ 3 = 1) {x : V}
     (hx : x ∈ comSp e) (hf : e x = x) : x = 0 := by
@@ -51,14 +46,14 @@ theorem eq_zero_of_mem_comSp_fixed {e : V ≃ₗ[ZMod 2] V} (h3 : e ^ 3 = 1) {x 
     exact add_right_cancel h2'
   have hey : e y = y := by
     have := congrArg e hc
-    rw [cube h3] at this
+    rw [cube_apply' h3] at this
     exact this.symm
   rw [← hy, hey, sub_self]
 
 theorem quad_of_mem_comSp {e : V ≃ₗ[ZMod 2] V} (h3 : e ^ 3 = 1) {a : V} (ha : a ∈ comSp e) :
     e (e a) + e a + a = 0 := by
   obtain ⟨y, rfl⟩ := mem_comSp.1 ha
-  have h := cube h3 y
+  have h := cube_apply' h3 y
   simp only [sub_V, map_add]
   have : e (e (e y)) + e (e y) + (e (e y) + e y) + (e y + y) = y + y + (e (e y) + e (e y)) + (e y + e y) := by
     rw [h]; abel
@@ -76,7 +71,7 @@ theorem isCompl_fixSp_comSp {e : V ≃ₗ[ZMod 2] V} (h3 : e ^ 3 = 1) :
     refine ⟨v + e v + e (e v), ?_, e v + e (e v), ?_, ?_⟩
     · rw [mem_fixSp]
       simp only [map_add]
-      rw [cube h3]; abel
+      rw [cube_apply' h3]; abel
     · rw [mem_comSp]
       refine ⟨e v, ?_⟩
       rw [sub_V]; abel
@@ -103,21 +98,16 @@ theorem glue_apply_right (g : U ≃ₗ[ZMod 2] U) (u : Uc) : glue hc g (u : V) =
     LinearEquiv.prodCongr_apply, LinearEquiv.refl_apply, map_zero, Submodule.coe_prodEquivOfIsCompl',
     ZeroMemClass.coe_zero, zero_add]
 
-theorem exists_decomp (hc : IsCompl U Uc) (x : V) : ∃ (u : U) (u' : Uc), x = (u : V) + (u' : V) := by
-  have hx : x ∈ U ⊔ Uc := by rw [hc.sup_eq_top]; trivial
-  obtain ⟨y, hy, z, hz, hyz⟩ := Submodule.mem_sup.1 hx
-  exact ⟨⟨y, hy⟩, ⟨z, hz⟩, hyz.symm⟩
-
 theorem glue_mul (g h : U ≃ₗ[ZMod 2] U) : glue hc (g * h) = glue hc g * glue hc h := by
   apply LinearEquiv.ext
   intro x
-  obtain ⟨u, u', rfl⟩ := exists_decomp hc x
+  obtain ⟨u, u', rfl⟩ := exists_decomp_glue hc x
   simp only [mul_apply_eq_comp, map_add, glue_apply_left, glue_apply_right]
 
 theorem glue_one : glue hc (1 : U ≃ₗ[ZMod 2] U) = 1 := by
   apply LinearEquiv.ext
   intro x
-  obtain ⟨u, u', rfl⟩ := exists_decomp hc x
+  obtain ⟨u, u', rfl⟩ := exists_decomp_glue hc x
   simp only [map_add, glue_apply_left, glue_apply_right]
   rfl
 
@@ -175,7 +165,7 @@ theorem mem_Nsub {h3 : e ^ 3 = 1} {h : V ≃ₗ[ZMod 2] V} :
     show glue hc (LinearEquiv.ofInjectiveEndo f hinj) = h
     apply LinearEquiv.ext
     intro x
-    obtain ⟨u, u', rfl⟩ := exists_decomp hc x
+    obtain ⟨u, u', rfl⟩ := exists_decomp_glue hc x
     rw [map_add, map_add, glue_apply_left, glue_apply_right, hA u' u'.2]
     congr 1
 
@@ -206,7 +196,7 @@ theorem Nsub_le_cent (h3 : e ^ 3 = 1) :
   have hc := isCompl_fixSp_comSp h3
   apply LinearEquiv.ext
   intro x
-  obtain ⟨u, u', rfl⟩ := exists_decomp hc x
+  obtain ⟨u, u', rfl⟩ := exists_decomp_glue hc x
   simp only [mul_apply_eq_comp, map_add]
   rw [e_fix u.2, hA _ (e_mem_comSp u'.2), hA _ u'.2, e_fix (hW _ u.2)]
 
@@ -361,32 +351,6 @@ open CFSG.LocalAnalysis.GLTheoremA.KD264Lie.X1LinCore.Transfer (VecAut projEquiv
   right_inv h := by ext w; simp
   map_mul' g h := by ext w; simp
 
-theorem center_eq_bot_of_simple_nonab {Q : Type*} [Group Q] [IsSimpleGroup Q]
-    (hnab : ∃ a b : Q, a * b ≠ b * a) : Subgroup.center Q = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center Q) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    have ha : a ∈ Subgroup.center Q := by rw [h]; exact Subgroup.mem_top a
-    exact hab ((Subgroup.mem_center_iff.1 ha) b).symm
-
-theorem isQuasisimple_of_simple_nonab {Q : Type*} [Group Q] [IsSimpleGroup Q]
-    (hnab : ∃ a b : Q, a * b ≠ b * a) : CFSG.Open.IsQuasisimple Q := by
-  refine ⟨?_, ?_⟩
-  · rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator Q) with h | h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hnab
-      apply hab
-      have : ⁅a, b⁆ ∈ commutator Q := by
-        rw [_root_.commutator_def]
-        exact Subgroup.commutator_mem_commutator (Subgroup.mem_top _) (Subgroup.mem_top _)
-      rw [h, Subgroup.mem_bot] at this
-      exact commutatorElement_eq_one_iff_mul_comm.1 this
-    · exact h
-  · have hc := center_eq_bot_of_simple_nonab hnab
-    exact (MulEquiv.isSimpleGroup_congr ((QuotientGroup.quotientMulEquivOfEq hc).trans
-      QuotientGroup.quotientBot)).2 inferInstance
-
 theorem vecAut_simple_nonab {k : ℕ} (hk : 3 ≤ k) :
     IsSimpleGroup (VecAut k) ∧ ∃ a b : VecAut k, a * b ≠ b * a := by
   let σ : ZMod 2 ≃+* ZMod 2 := RingEquiv.refl _
@@ -432,14 +396,14 @@ theorem Nsub_isQuasisimple {r : ℕ} (hV : Module.finrank (ZMod 2) V = 2 * r + 1
     CFSG.Open.IsQuasisimple (Nsub h3) := by
   obtain ⟨hs, hn⟩ := Nsub_simple_nonab hV hr h3 hfr
   have := hs
-  exact isQuasisimple_of_simple_nonab hn
+  exact HardMathSupport.Solomon.Coordinator.b3Lie_isQuasisimple_of_simple hn
 
 theorem Nsub_center {r : ℕ} (hV : Module.finrank (ZMod 2) V = 2 * r + 1) (hr : 3 ≤ r)
     (h3 : e ^ 3 = 1) (hfr : Module.finrank (ZMod 2) (comSp e) = 2) :
     Subgroup.center (Nsub h3) = ⊥ := by
   obtain ⟨hs, hn⟩ := Nsub_simple_nonab hV hr h3 hfr
   have := hs
-  exact center_eq_bot_of_simple_nonab hn
+  exact GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hn
 
 
 theorem cent_Nsub_le_zpowers {r : ℕ} (hV : Module.finrank (ZMod 2) V = 2 * r + 1) (hr : 3 ≤ r)
@@ -562,7 +526,7 @@ theorem exists_torus_fixed {r : ℕ} (hV : Module.finrank (ZMod 2) V = 2 * r + 1
     rw [finrank_block, hV]
   let e : V ≃ₗ[ZMod 2] ((Fin r → F4) × (Fin 1 → ZMod 2)) := LinearEquiv.ofFinrankEq V _ hfin
   refine ⟨(blockHom r 1).range.map (conjHom e),
-    isElemAbelian_map' _ (isElemAbelian_range_blockHom _ _), ?_,
+    RankThreeTheoremC.r1s_isElemAbelian_map _ (isElemAbelian_range_blockHom _ _), ?_,
     e.symm ((0 : Fin r → F4), (fun _ => (1 : ZMod 2))), ?_, ?_⟩
   · rw [Subgroup.card_map_of_injective (conjHom_injective e), card_range_blockHom]
   · intro h
@@ -577,10 +541,6 @@ omit [FiniteDimensional (ZMod 2) V] in
 theorem inv_apply_of_fix {g : V ≃ₗ[ZMod 2] V} {v : V} (hg : g v = v) : g⁻¹ v = v := by
   calc g⁻¹ v = g⁻¹ (g v) := by rw [hg]
     _ = v := by rw [← mul_apply_eq_comp, inv_mul_cancel]; rfl
-
-omit [FiniteDimensional (ZMod 2) V] in
-theorem apply_inv_apply (g : V ≃ₗ[ZMod 2] V) (v : V) : g (g⁻¹ v) = v := by
-  rw [← mul_apply_eq_comp, mul_inv_cancel]; rfl
 
 @[expose] noncomputable def tv (v₀ : V) (f : V →ₗ[ZMod 2] ZMod 2) (hf : f v₀ = 0) : V ≃ₗ[ZMod 2] V where
   toFun v := v + f v • v₀
@@ -671,7 +631,7 @@ theorem exists_twoGroup (hn : 2 ≤ Module.finrank (ZMod 2) V) {v₀ : V} (hv₀
       · have hgi' : g'.symm v₀ = v₀ := hgi
         simp [hgi', hf]
       · rw [mul_apply_eq_comp, mul_apply_eq_comp, h, map_add, map_smul, hg',
-          apply_inv_apply]
+          Quasithin.SzN31.CntLin.apply_inv_apply]
         rfl
     rw [Subgroup.mem_normalizer_iff]
     intro a

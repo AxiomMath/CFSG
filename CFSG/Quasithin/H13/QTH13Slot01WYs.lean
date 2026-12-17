@@ -14,6 +14,11 @@ public import CFSG.Quasithin.Vol2.Ch3Sec3WLem3321NF
 public import CFSG.Quasithin.Vol2.Ch3Sec3WLem3323B
 public import CFSG.Quasithin.Vol2.Ch3Sec3WLem3324B
 public import CFSG.Quasithin.Vol2.Ch3Sec3NFa1
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final_2
+import CFSG.Shared.Quasithin.Background.F6CatResidualOpen
+import CFSG.Shared.Quasithin.EmptyFaithful.GoldschmidtA312Rest2J4
+import CFSG.Shared.Quasithin.H13.VolII16SL3
 
 public section
 
@@ -28,31 +33,31 @@ open CFSG.QuasithinUnique.Vol2Native (A37ForSQTKCat A38ForSQTKCat A39ForSQTKCat)
 theorem stmt3_3_1_holds
 
     : Stmt3_3_1 := by
-  have h38 : A38ForSQTKCat := a38Cat
+  have h38 : A38ForSQTKCat := A7.a38ForSQTKCat_holds
   have h39 : A39ForSQTKCat := Vol2Native.a39ForSQTKCat_proved
-  have h5 := stmt3_3_5_of a38Cat Vol2Native.a39ForSQTKCat_proved
-  have h7 := stmt3_3_7_of a38Cat Vol2Native.a39ForSQTKCat_proved
+  have h5 := stmt3_3_5_of A7.a38ForSQTKCat_holds Vol2Native.a39ForSQTKCat_proved
+  have h7 := stmt3_3_7_of A7.a38ForSQTKCat_holds Vol2Native.a39ForSQTKCat_proved
   have hGA : GriessAllModelsStatement :=
     CFSG.Milestones.cl_lit_griess_schur_multipliers_all_models_statement
   have hNa2 : Obl3_3_13D12NF_a2 := NFa2.obl3_3_13D12NF_a2_holds VolI.a36ForSQTK_holds h5 h7
-    stmt3_3_9_of hGA lemma128Two_proved Vol2Native.a37ForSQTKCat_proved a38Cat
+    stmt3_3_9_of hGA lemma128Two_proved Vol2Native.a37ForSQTKCat_proved A7.a38ForSQTKCat_holds
     Vol2Native.a39ForSQTKCat_proved
   have hNa2n : Obl3_3_13D12NF_a2_nine := NFa2.obl3_3_13D12NF_a2_nine_holds VolI.a36ForSQTK_holds
-    h5 h7 stmt3_3_9_of hGA lemma128Two_proved Vol2Native.a37ForSQTKCat_proved a38Cat
+    h5 h7 stmt3_3_9_of hGA lemma128Two_proved Vol2Native.a37ForSQTKCat_proved A7.a38ForSQTKCat_holds
     Vol2Native.a39ForSQTKCat_proved
   have hC32 : ASInputs.AS_C_1_32 := asC132_holds
   have hC34 : C134L32CorrM := MS93.c134L32CorrM_holds
   have hC27 : ∀ (G : Type) [Group G] [Finite G], ASC27Statement G :=
     asc27Statement_of_c132 asC132_holds
-  have hF : F6.TheoremF618Cat := F6.theoremF618Cat_holds
-  have hI14 : Insp3_3_14B := Ins314.insp3_3_14B_of Vol2Native.a37ForSQTKCat_proved a38Cat
-  have h8one : Stmt3_3_8One := stmt3_3_8One_of_b56 a38Cat Vol2Native.a39ForSQTKCat_proved
+  have hF : F6.TheoremF618Cat := GH74.QTGen4.Leaves.S331.theoremF618Cat_holds
+  have hI14 : Insp3_3_14B := Ins314.insp3_3_14B_of Vol2Native.a37ForSQTKCat_proved A7.a38ForSQTKCat_holds
+  have h8one : Stmt3_3_8One := stmt3_3_8One_of_b56 A7.a38ForSQTKCat_holds Vol2Native.a39ForSQTKCat_proved
     asB56_holds VolI.a38TypesSLThree_holds
   have hOut : Obl3_3_13D12NF_outer :=
-    Lem3313Q.obl3_3_13D12NF_outer_of Vol2Native.a37ForSQTKCat_proved a38Cat
+    Lem3313Q.obl3_3_13D12NF_outer_of Vol2Native.a37ForSQTKCat_proved A7.a38ForSQTKCat_holds
       KGAutSyl.factAutL2pOuter_holds
   have hN314 : Obl3_3_13D12NF_314 := L3314.obl3_3_13D12NF_314_of VolI.a36ForSQTK_holds h5 h7
-    lemma128Two_proved Vol2Native.a37ForSQTKCat_proved a38Cat Vol2Native.a39ForSQTKCat_proved
+    lemma128Two_proved Vol2Native.a37ForSQTKCat_proved A7.a38ForSQTKCat_holds Vol2Native.a39ForSQTKCat_proved
     NF314pt.obl3_3_13D12NF_314pt_holds
   have h14 := stmt3_3_14_of_frontier_on theorem311 hN314 hOut h8one hI14
   have he : Step3_3_21e :=
@@ -61,20 +66,20 @@ theorem stmt3_3_1_holds
   have h13a : Stmt3_3_13LTOn Site3321a1 := stmt3_3_13LTOn_of_frontier theorem311 hNa1 hOut
   have h13b : Stmt3_3_13LTOn Site3321a2 :=
     stmt3_3_13LTOn_of_frontier theorem311 (obl3_3_13D12NFOn_a2_of hNa2 hNa2n) hOut
-  have h20 := stmt3_3_20_of_frontier theorem311 hF a312List
-  have h12R := step3_3_12R_of_frontier_on h14 a312List
-  have h15R := step3_3_15R_of_frontier_on h14 a312List
+  have h20 := stmt3_3_20_of_frontier theorem311 hF Vol2.Ch10.a312ListFactsCat_holds
+  have h12R := step3_3_12R_of_frontier_on h14 Vol2.Ch10.a312ListFactsCat_holds
+  have h15R := step3_3_15R_of_frontier_on h14 Vol2.Ch10.a312ListFactsCat_holds
   have h18 : Stmt3_3_18 :=
-    L3318.stmt3_3_18_ofW h14 hGA a38Cat Vol2Native.a39ForSQTKCat_proved h12R h15R hC34 h20
+    L3318.stmt3_3_18_ofW h14 hGA A7.a38ForSQTKCat_holds Vol2Native.a39ForSQTKCat_proved h12R h15R hC34 h20
   have h19 : Stmt3_3_19 :=
-    L3319.stmt3_3_19_ofW h14 hGA a38Cat Vol2Native.a39ForSQTKCat_proved h12R h15R hC34 h20
+    L3319.stmt3_3_19_ofW h14 hGA A7.a38ForSQTKCat_holds Vol2Native.a39ForSQTKCat_proved h12R h15R hC34 h20
       B5.asB51_holds VolI.asI16Cover_holds
   have h21 : Stmt3_3_21 := stmt3_3_21_of_onW h5 h7 stmt3_3_9_of h13a h13b h14 h18 h20
-    B5.asB51_holds VolI.asI16Cover_holds a38Cat Vol2Native.a39ForSQTKCat_proved hGA h15R hC34 h12R
+    B5.asB51_holds VolI.asI16Cover_holds A7.a38ForSQTKCat_holds Vol2Native.a39ForSQTKCat_proved hGA h15R hC34 h12R
     (L3321.step3_3_21fQ_of h7 h14 hGA he)
-  have hO24 : Obs3_3_24 := obs3_3_24_of a38Cat Vol2Native.a39ForSQTKCat_proved B5.asB51_holds
-    (stmt3_3_10_of_frontier theorem311) h14 (stmt3_3_16_of_frontier_on theorem311 h14 a312List hC32)
-    h19 h21 (stmt3_3_22_of_frontier_on theorem311 h14 h8one a312List hC27) hC32
+  have hO24 : Obs3_3_24 := obs3_3_24_of A7.a38ForSQTKCat_holds Vol2Native.a39ForSQTKCat_proved B5.asB51_holds
+    (stmt3_3_10_of_frontier theorem311) h14 (stmt3_3_16_of_frontier_on theorem311 h14 Vol2.Ch10.a312ListFactsCat_holds hC32)
+    h19 h21 (stmt3_3_22_of_frontier_on theorem311 h14 h8one Vol2.Ch10.a312ListFactsCat_holds hC27) hC32
   have hE := HatE.hatA6Embed_holds
   have hN := HatN.hatA6Normalizer_holds
   have hXS3 := HatX.fact3_3_25XS3Hat_of h38 h39 hE hN
@@ -104,7 +109,7 @@ theorem stmt3_3_1_holds
     (Lem3331E4.step3_3_31E4_of h38 h39 h25 h27)
   have h32 := stmt3_3_32_of h38 h39 h14 h20 h30 h31 (insp3_3_32Mod_holds h38 h39)
     (insp3_3_32Par_holds h38 h39)
-  exact stmt3_3_1_of Vol2Native.a37ForSQTKCat_proved a38Cat Vol2Native.a39ForSQTKCat_proved
+  exact stmt3_3_1_of Vol2Native.a37ForSQTKCat_proved A7.a38ForSQTKCat_holds Vol2Native.a39ForSQTKCat_proved
     (stmt3_3_1A_of_inputs h38 h39 h14 h30 h31 h32 (inspClose_holds h38 h39))
     Cor332.stmt3_3_2MTwo_holds
 

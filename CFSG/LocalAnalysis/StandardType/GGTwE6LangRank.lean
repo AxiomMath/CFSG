@@ -114,9 +114,6 @@ theorem card_units_galoisField (hn : 1 ≤ n) :
     Nat.card (GaloisField 2 (2 * n))ˣ = (2 ^ n) ^ 2 - 1 := by
   rw [Nat.card_units, GaloisField.card 2 (2 * n) (by omega), ← pow_mul, mul_comm]
 
-theorem add_one_dvd_sq_sub_one (q : ℕ) : q + 1 ∣ q ^ 2 - 1 :=
-  ⟨q - 1, by rw [← Nat.sq_sub_sq, one_pow]⟩
-
 theorem exists_generator (hn : 1 ≤ n) :
     ∃ g : (GaloisField 2 (2 * n))ˣ, orderOf g = (2 ^ n) ^ 2 - 1 := by
   obtain ⟨g, hg⟩ := IsCyclic.exists_ofOrder_eq_natCard (α := (GaloisField 2 (2 * n))ˣ)

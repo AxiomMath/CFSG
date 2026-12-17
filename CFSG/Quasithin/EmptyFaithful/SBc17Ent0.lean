@@ -3,6 +3,11 @@ module
 public import CFSG.Quasithin.EmptyFaithful.SBc17Out5V
 public import CFSG.Quasithin.EmptyFaithful.SBc14Pair
 public import CFSG.LocalAnalysis.QuasithinUnique.EscapingComponents
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Quasithin.Background.C2Defs
 
 public section
 
@@ -14,70 +19,28 @@ namespace SBc17
 
 variable {G : Type} [Group G]
 
-theorem isSubnormal_subgroupOf_of_open {K X : Subgroup G} (h : IsSubnormal K X) :
-    (K.subgroupOf X).IsSubnormal := by
-  have h1 := A3.subnormal_comap X.subtype h
-  have e2 : X.comap X.subtype = ⊤ := by ext x; simp
-  rw [e2] at h1
-  exact A3.subnormal_top_iff.1 h1
-
 theorem charTwo_of_mem_cComp [Finite G] {H K : Subgroup G} (hH : CharTwo H) (hK : K ∈ cComp H) :
     CharTwo K :=
   EscapingComponents.charTwo_of_isSubnormal hH (le_of_mem_cComp hK)
-    (isSubnormal_subgroupOf_of_open (subnormal_of_mem_cComp hK))
-
-theorem mem_normalizer_sup' {J R : Subgroup G} {k : G}
-    (hJ : k ∈ Subgroup.normalizer (J : Set G)) (hR : k ∈ Subgroup.normalizer (R : Set G)) :
-    k ∈ Subgroup.normalizer ((J ⊔ R : Subgroup G) : Set G) := by
-  have key : ∀ (k : G), k ∈ Subgroup.normalizer (J : Set G) →
-      k ∈ Subgroup.normalizer (R : Set G) → ∀ y ∈ J ⊔ R, k * y * k⁻¹ ∈ J ⊔ R := by
-    intro k hJ hR
-    have h1 : J ⊔ R ≤ (J ⊔ R).comap (MulAut.conj k).toMonoidHom := by
-      refine sup_le (fun y hy => ?_) (fun y hy => ?_)
-      · rw [Subgroup.mem_comap]
-        exact Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.mp hJ y).mp hy)
-      · rw [Subgroup.mem_comap]
-        exact Subgroup.mem_sup_right ((Subgroup.mem_normalizer_iff.mp hR y).mp hy)
-    intro y hy
-    exact h1 hy
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨fun hy => key k hJ hR y hy, fun hy => ?_⟩
-  have h := key k⁻¹ (inv_mem hJ) (inv_mem hR) _ hy
-  simpa [mul_assoc] using h
+    (ClassicalInvolution.Q3.exc3_isSubnormal_subgroupOf (subnormal_of_mem_cComp hK))
 
 theorem mem_normalizer_V {J R : Subgroup G} {k : G}
     (hJ : k ∈ Subgroup.normalizer (J : Set G)) (hR : k ∈ Subgroup.normalizer (R : Set G)) :
     k ∈ Subgroup.normalizer (omegaOneCenterOf (pCoreOf 2 (J ⊔ R)) : Set G) :=
   normalizer_le_normalizer_omegaOneCenterOf _
-    (normalizer_le_normalizer_pCoreOf 2 _ (mem_normalizer_sup' hJ hR))
-
-theorem le_normalizer_V (J R : Subgroup G) :
-    J ≤ Subgroup.normalizer (omegaOneCenterOf (pCoreOf 2 (J ⊔ R)) : Set G) :=
-  fun _ hx => normalizer_le_normalizer_omegaOneCenterOf _
-    (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _
-      (Subgroup.le_normalizer (Subgroup.mem_sup_left hx)))
-
-theorem inf_pCoreOf_sup_le [Finite G] (J R : Subgroup G) :
-    J ⊓ pCoreOf 2 (J ⊔ R) ≤ pCoreOf 2 J := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left ?_
-    ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 (J ⊔ R)).to_le inf_le_right)
-  intro x hx
-  exact SBc14.mem_normalizer_inf (Subgroup.le_normalizer hx)
-    (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (J ⊔ R) (Subgroup.mem_sup_left hx))
+    (normalizer_le_normalizer_pCoreOf 2 _ (mem_normalizer_sup_of_mem hJ hR))
 
 theorem oTwoZIn_le_of {L : Subgroup G} : oTwoZIn L ≤ L := by
   intro x hx
-  obtain ⟨hxL, -⟩ := mem_oTwoZIn_iff.mp hx
+  obtain ⟨hxL, -⟩ := H13.Sec1211Nq.mem_oTwoZIn.mp hx
   exact hxL
 
 theorem pCoreOf_le_oTwoZIn {L : Subgroup G} : pCoreOf 2 L ≤ oTwoZIn L := by
   intro x hx
   have hxL : x ∈ L := pCoreOf_le 2 L hx
-  refine mem_oTwoZIn_iff.mpr ⟨hxL, ?_⟩
+  refine H13.Sec1211Nq.mem_oTwoZIn.mpr ⟨hxL, ?_⟩
   have h1 : (QuotientGroup.mk ⟨x, hxL⟩ : ↥L ⧸ CFSG.pCore 2 ↥L) = 1 := by
-    rw [QuotientGroup.eq_one_iff, ← SBc13.pCoreOf_subgroupOf_eq_pCore_J1, Subgroup.mem_subgroupOf]
+    rw [QuotientGroup.eq_one_iff, ← KGC31.Hex.pCoreOf_subgroupOf', Subgroup.mem_subgroupOf]
     exact hx
   rw [h1]
   exact one_mem _
@@ -99,11 +62,6 @@ theorem inf_centralizer_le_oTwoZIn [Finite G] {J R V : Subgroup G}
     exact mul_mem hx.1 (inv_mem hzJ)
   have ho2 : o ∈ oTwoZIn J := pCoreOf_le_oTwoZIn (inf_pCoreOf_sup_le J R ⟨hoJ, ho⟩)
   exact mul_mem ho2 hz
-
-theorem isPGroup_pCore [Finite G] (J : Subgroup G) : IsPGroup 2 ↥(CFSG.pCore 2 ↥J) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [← SBc13.pCoreOf_subgroupOf_eq_pCore_J1 J]
-  exact (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 J).comap_subtype (K := J)
 
 theorem out5Inner_of_central_cover {X S : Type*} [Group X] [Group S] (hperf : commutator X = ⊤)
     (π : X →* S) (hπ : Function.Surjective π) (hker : π.ker = Subgroup.center X)

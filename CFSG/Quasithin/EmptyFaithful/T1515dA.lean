@@ -68,50 +68,9 @@ theorem pCoreOf_autOn_L_eq_bot1527d (hLY : L ≤ Y) (hYL : Y ≤ Subgroup.normal
 
 end AutOn
 
-theorem not_commute_of_isQuasisimple1527d {Ω : Type} [Group Ω] {K : Subgroup Ω}
-    (hK : CFSG.IsQuasisimple ↥K) (h : ∀ a ∈ K, ∀ b ∈ K, a * b = b * a) : False := by
-  obtain ⟨a, b, hab⟩ := exists_noncomm_of_isQuasisimple hK
-  exact hab (Subtype.ext (h a a.2 b b.2))
-
-theorem commutator_eq_or_eq_bot1527d {Ω : Type*} [Group Ω] {K A : Subgroup Ω}
-    (hK : CFSG.IsQuasisimple ↥K) (hA : A ≤ Subgroup.normalizer (K : Set Ω)) :
-    ⁅K, A⁆ = K ∨ ⁅K, A⁆ = ⊥ := by
-  have hle : ⁅K, A⁆ ≤ K := Subgroup.le_normalizer_iff_commutator_le_left.mp hA
-  have hN : ((⁅K, A⁆ : Subgroup Ω).subgroupOf K).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hle).mpr
-      (Subgroup.normalizer_commutator_ge_left K A)
-  have hKo := B1Red.isQuasisimple_to_open hK
-  have hKK : ⁅K, K⁆ = K := by
-    have h2 := Subgroup.map_commutator (⊤ : Subgroup ↥K) ⊤ K.subtype
-    rw [← commutator_def, hKo.1, ← MonoidHom.range_eq_map, Subgroup.range_subtype] at h2
-    exact h2.symm
-  rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hKo
-      ((⁅K, A⁆ : Subgroup Ω).subgroupOf K) with h | h
-  · right
-    have hc : ⁅⁅K, A⁆, K⁆ = ⊥ := by
-      rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
-      intro x hx
-      rw [Subgroup.mem_centralizer_iff]
-      intro k hk
-      have hx' : (⟨x, hle hx⟩ : ↥K) ∈ (⁅K, A⁆ : Subgroup Ω).subgroupOf K := hx
-      have := Subgroup.mem_center_iff.mp (h hx') ⟨k, hk⟩
-      exact congrArg Subtype.val this
-    have hc' : ⁅⁅A, K⁆, K⁆ = ⊥ := by rw [Subgroup.commutator_comm A K]; exact hc
-    have h3 := Subgroup.commutator_commutator_eq_bot_of_rotate hc hc'
-    rwa [hKK] at h3
-  · left
-    refine le_antisymm hle fun k hk => ?_
-    have : (⟨k, hk⟩ : ↥K) ∈ (⁅K, A⁆ : Subgroup Ω).subgroupOf K := by rw [h]; trivial
-    exact this
-
 section Offender
 
 variable {S L Y W : Subgroup G} [IsMulCommutative ↥W]
-
-omit [Finite G] [IsMulCommutative ↥W] in
-theorem conjAct_mem_autOn1527d (hLW : L ≤ Subgroup.normalizer (W : Set G)) {l : G} (hl : l ∈ L) :
-    conjAct W ⟨l, hLW hl⟩ ∈ autOn L W :=
-  Setup.mem_autOn_iff.2 ⟨⟨l, hLW hl⟩, hl, rfl⟩
 
 theorem exists_offender1527d (hWe : IsElemAbelian 2 W) (hred : IsTwoReducedIn Y W)
     (hSY : IsSylowTwoOf S Y) (hLY : L ≤ Y) (hYL : Y ≤ Subgroup.normalizer (L : Set G))
@@ -161,7 +120,7 @@ theorem exists_offender1527d (hWe : IsElemAbelian 2 W) (hred : IsTwoReducedIn Y 
       refine iSup₂_le fun A hA => ?_
       intro a ha
       have haN : a ∈ Subgroup.normalizer (W : Set G) := hTW (hA.1 ha)
-      exact ⟨⟨a, haN⟩, hbot A hA (Setup.mem_autOn_iff.2 ⟨⟨a, haN⟩, ha, rfl⟩), rfl⟩
+      exact ⟨⟨a, haN⟩, hbot A hA (CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨a, haN⟩, ha, rfl⟩), rfl⟩
     apply hLW
     rw [hJ, Subgroup.commutator_le]
     intro l hl j hj

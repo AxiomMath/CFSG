@@ -33,12 +33,6 @@ theorem nParam_le_nPrime_of_perH (h : AS_E_3_38_perH) (hV : IsElemAbelian 2 V) (
     exact h G T V M H hV hV1 hs hnab hyp.hyp322 hyp.qtke hyp.unique hH hn h1 h2
   · exact (not_lt.1 hn).trans (by exact_mod_cast E3.one_le_nPrime (autI hV ⊤))
 
-omit [Finite G] in
-theorem isSylowIn_of_le_top (hT : IsSylowIn 2 T ⊤) (hTH : T ≤ H) : IsSylowIn 2 T H := by
-  refine ⟨hTH, hT.isPGroup, fun hd => hT.not_dvd_relIndex ?_⟩
-  rw [← Subgroup.relIndex_mul_relIndex T H ⊤ hTH le_top]
-  exact Dvd.dvd.mul_right hd _
-
 theorem min_le_nParam_of_le (hV : IsElemAbelian 2 V) (hV1 : V ≠ ⊥) (hyp : E3.HypE336 T V M)
     (hH : IsHStar T M H) (hCH : H ⊓ Subgroup.centralizer (V : Set G) ≤ M) :
     min (E3.wParam T V) (E3.rParam V) ≤ E1.nParam H := by

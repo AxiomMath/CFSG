@@ -24,19 +24,13 @@ import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationT
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
 namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly
-
-private lemma kgLangCAux_polar_comp {ι 𝕂 : Type} [Fintype ι] [Field 𝕂]
-    (Q : QuadraticForm 𝕂 (ι → 𝕂)) (x : Matrix ι ι 𝕂) (u v : ι → 𝕂) :
-    QuadraticMap.polar (Q.comp (Matrix.mulVecLin x)) u v
-      = QuadraticMap.polar Q (x.mulVec u) (x.mulVec v) := by
-  simp only [QuadraticMap.polar, QuadraticMap.comp_apply, Matrix.mulVecLin_apply, Matrix.mulVec_add]
 
 private lemma kgLangCAux_defect_add {ι 𝕂 : Type} [Fintype ι] [Field 𝕂] [CharP 𝕂 2]
     (Q : QuadraticForm 𝕂 (ι → 𝕂)) (x : Matrix ι ι 𝕂)
@@ -153,7 +147,7 @@ private lemma kgLangCAux_avg_fixed {ι 𝕂 : Type} [Fintype ι] [DecidableEq ι
 
 
 
-private lemma kgLangCAux_polar_preserved {ι 𝕂 : Type} [Fintype ι] [DecidableEq ι] [Field 𝕂]
+public lemma kgLangCAux_polar_preserved {ι 𝕂 : Type} [Fintype ι] [DecidableEq ι] [Field 𝕂]
     [CharP 𝕂 2] (Q : QuadraticForm 𝕂 (ι → 𝕂)) {g : GL ι 𝕂}
     (hg : ∀ v, Q ((g : Matrix ι ι 𝕂).mulVec v) = Q v) (a b : ι → 𝕂) :
     QuadraticMap.polar Q ((g : Matrix ι ι 𝕂).mulVec a) ((g : Matrix ι ι 𝕂).mulVec b)

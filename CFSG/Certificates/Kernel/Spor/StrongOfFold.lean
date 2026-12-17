@@ -2,16 +2,13 @@ module
 
 public import CFSG.Certificates.Kernel.Spor.RawTreeSound
 public import CFSG.Sporadic.FischerOddCore.FischerOuterFi22CheckInputs
+import CFSG.Certificates.Kernel.Spor.RawOrbHead
 
 public section
 
 namespace CFSG.KS.Raw
 
 open CFSG.KC.Enum CFSG.KS CFSG.Monster.B.Co2.Native CFSG.Certificates.Native CFSG.Monster.B.Co2
-
-theorem rawInvs_get {n : Nat} {S : Array (Array Nat)} {i : Nat} (hi : i < S.size) :
-    (rawInvs n S)[i]! = invCand n S[i]! := by
-  rw [rawInvs, getElem!_pos _ i (by simpa using hi), Array.getElem_map, getElem!_pos _ i hi]
 
 theorem wordA_prefix {n j : Nat} {S T : Array (Array Nat)} (hS : j ≤ S.size) (hT : j ≤ T.size)
     (he : ∀ i < j, S[i]! = T[i]!) :
@@ -30,7 +27,7 @@ theorem wordA_prefix {n j : Nat} {S T : Array (Array Nat)} (hS : j ≤ S.size) (
     · have hi : l.toNat - 1 < j := by omega
       exact he _ hi
     · have hi : (-l).toNat - 1 < j := by omega
-      rw [rawInvs_get (by omega), rawInvs_get (by omega), he _ hi]
+      rw [Orb.rawInvs_get (by omega), Orb.rawInvs_get (by omega), he _ hi]
 
 theorem eq_of_eqA_size {n : Nat} {a b : Array Nat} (ha : a.size = n) (hb : b.size = n)
     (h : eqA n a b = true) : a = b := by

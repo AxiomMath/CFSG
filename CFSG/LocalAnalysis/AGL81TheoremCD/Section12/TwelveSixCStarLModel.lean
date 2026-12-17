@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.RankThreeUC.AGL81CNineTenLayer
 import CFSG.LocalAnalysis.AGL81TheoremCD.Section12.NineTen
 import CFSG.LocalAnalysis.RankThreeUC.AGL81I.Section9.NineTenThreeGen
 import CFSG.LocalAnalysis.RankThreeUC.AGL81CSixThreeOneModel
+import CFSG.Shared.LocalAnalysis.RankThreeUC.AGL81CNineTenLayer
 
 public section
 
@@ -15,12 +16,6 @@ open CFSG.Open CFSG.AGLEmbedding Subgroup CFSG.LocalAnalysis.RankThreeUC.AGL81C
 variable {G : Type} [Group G] [Finite G] {M : Subgroup G} {p : ℕ} {Q H : Subgroup G}
 
 namespace TwelveCtx
-
-private theorem cStarL_normal (hp : p.Prime) (H : Subgroup G) : (cStarL p H).Normal := by
-  have hchar : (CFSG.layer (StarGroup p H)).Characteristic :=
-    CFSG.LocalCores.layer_characteristic
-  rw [cStarL_eq_centralizer_layer hp H]
-  infer_instance
 
 private theorem pCore_cStarL_eq (hp : p.Prime) (H : Subgroup G) :
     CFSG.pCore p ↥(cStarL p H) = (CFSG.pCore p (StarGroup p H)).subgroupOf (cStarL p H) := by

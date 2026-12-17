@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -162,9 +163,9 @@ theorem exists_elemAbelian_permutes_of_abelian_quotient {B S T : Subgroup G}
       intro hdvd
       exact hr2 ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_two).1 (hr.dvd_of_dvd_pow hdvd))
     have hrk : (r ^ k).factorization r = k := by
-      rw [Nat.factorization_pow, Nat.Prime.factorization hr, Finsupp.smul_apply,
+      rw [Nat.factorization_pow, Nat.Prime.factorization hr, smul_apply,
         Finsupp.single_eq_same, smul_eq_mul, mul_one]
-    rw [hfac1, Finsupp.add_apply, hzero, hrk, zero_add]
+    rw [hfac1, add_apply, hzero, hrk, zero_add]
   obtain ⟨E₀⟩ : Nonempty (Sylow r ↥N) := Sylow.nonempty
   set E : Subgroup G := (E₀ : Subgroup ↥N).map N.subtype with hEdef
   have hEN : E ≤ N := Subgroup.map_subtype_le _
@@ -179,7 +180,7 @@ theorem exists_elemAbelian_permutes_of_abelian_quotient {B S T : Subgroup G}
     exact Odd.pow (hr.odd_of_ne_two hr2)
   have hES : E ⊓ S = ⊥ := by
     rw [inf_comm]
-    exact inf_eq_bot_of_isPGroup_two_of_odd hS2 hEodd
+    exact RankThree.OddKernel.inf_eq_bot_of_odd hS2 hEodd
   have hEel : CFSG.Open.IsElemAbelian r E := by
     refine ⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => ?_⟩
     · have hcommE : ⁅(a : G), (b : G)⁆ ∈ E := by
@@ -237,7 +238,7 @@ theorem exists_elemAbelian_permutes_of_abelian_quotient {B S T : Subgroup G}
       exact Odd.pow (hr.odd_of_ne_two hr2)
     have hAS : A ⊓ S = ⊥ := by
       rw [inf_comm]
-      exact inf_eq_bot_of_isPGroup_two_of_odd hS2 hAodd
+      exact RankThree.OddKernel.inf_eq_bot_of_odd hS2 hAodd
     let f : ↥A → ↥φ.range := fun a =>
       ⟨φ ⟨(a : G), ⟨hAB a.2, hAn a⟩⟩, MonoidHom.mem_range.2 ⟨_, rfl⟩⟩
     have hfinj : Function.Injective f := by

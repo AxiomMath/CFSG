@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.KF.U4Ctx
 public import CFSG.RankThree.PartOne.KF.U4Perm
 public import CFSG.RankThree.PartOne.S12.Sec12A
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -39,10 +40,6 @@ theorem exists_perm {w : G} (hwL : w ∈ L) (hwE : w ∈ Subgroup.normalizer (E 
   obtain ⟨τ, hτ⟩ := exists_normPerm C.hdist h1 h2
   exact ⟨g, τ, hg, hτ⟩
 
-omit [Finite G] in
-theorem coe_conj_apply (w : G) (hwE : w ∈ Subgroup.normalizer (E : Set G)) (e : E) :
-    ((E.normalizerMonoidHom ⟨w, hwE⟩ e : E) : G) = w * e * w⁻¹ := rfl
-
 theorem conj_eq_self_of_perm_one {g : unitarySU 2 f K 4} (hτ : NormPerm p (g : GL (Fin 4) K) 1)
     {e : G} (he : e ∈ E) : C.phi g * e * (C.phi g)⁻¹ = e := by
   obtain ⟨x, hx, i, rfl⟩ := C.exists_decomp he
@@ -63,7 +60,7 @@ theorem perm_mul_self_eq_one {w : G} (hwE : w ∈ Subgroup.normalizer (E : Set G
   have hxΓ := C.torus_le x hx
   have hmem : C.phi ⟨x, hxΓ⟩ ∈ E := (C.phi_mem_E_iff _).mpr hx
   have h1 := congrArg (fun φ : MulAut E => ((φ ⟨C.phi ⟨x, hxΓ⟩, hmem⟩ : E) : G)) ht2
-  simp only [MulAut.mul_apply, coe_conj_apply, MulAut.one_apply] at h1
+  simp only [MulAut.mul_apply, CFSG.normalizerMonoidHom_apply_val, MulAut.one_apply] at h1
   have h2 : C.phi (g * (g * ⟨x, hxΓ⟩ * g⁻¹) * g⁻¹) = C.phi ⟨x, hxΓ⟩ := by
     rw [← h1, ← hg]
     simp [map_mul, map_inv]
@@ -85,7 +82,7 @@ theorem perm_ne_one {w : G} (hwE : w ∈ Subgroup.normalizer (E : Set G)) {g : u
   rintro rfl
   have h1 : E.normalizerMonoidHom ⟨w, hwE⟩ = 1 := by
     refine MulEquiv.ext fun e => Subtype.ext ?_
-    rw [coe_conj_apply, ← hg]
+    rw [normalizerMonoidHom_apply_val, ← hg]
     exact C.conj_eq_self_of_perm_one hτ e.2
   rw [h1, orderOf_one] at hord
   omega

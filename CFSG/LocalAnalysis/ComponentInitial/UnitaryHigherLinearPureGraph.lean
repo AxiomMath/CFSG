@@ -138,7 +138,7 @@ theorem even_linear_pure_graph_involution_normal_forms {f : ℕ} (hf : 1 ≤ f)
     rw [Matrix.toBilin'_apply', Matrix.toBilin'_apply', dotProduct_mulVec, ← mulVec_transpose,
       hsym, dotProduct_comm]⟩
   have hBnd : (Matrix.toBilin' (A : Matrix (Fin n) (Fin n) K)).Nondegenerate :=
-    Matrix.nondegenerate_toBilin'_iff.mpr (Matrix.nondegenerate_of_det_ne_zero
+    Matrix.nondegenerate_toBilin'_iff.mpr (Matrix.Nondegenerate.of_det_ne_zero
       ((Matrix.isUnit_iff_isUnit_det _).mp A.isUnit).ne_zero)
   refine ⟨hsym, ?_, fun V _ _ _ B hB hnd halt => exists_orthonormal_basis_of_charTwo hsq hB hnd
     (Or.inr (by

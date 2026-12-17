@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K21bAbs
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -33,36 +34,6 @@ theorem isElemAbelian_map_inj {S P : Type} [Group S] [Group P] {p : ℕ} {f : S 
   · rintro _ ⟨x, hx, rfl⟩
     rw [← map_pow, hexp x hx, map_one]
 
-theorem mem_normalizer_of_map_inj {S P : Type} [Group S] [Group P] {f : S →* P}
-    (hf : Function.Injective f) {U : Subgroup S} {x : S}
-    (hx : f x ∈ Subgroup.normalizer ((U.map f : Subgroup P) : Set P)) :
-    x ∈ Subgroup.normalizer (U : Set S) := by
-  rw [Subgroup.mem_normalizer_iff] at hx ⊢
-  intro y
-  have key : ∀ z : S, f z ∈ U.map f ↔ z ∈ U := fun z => Subgroup.mem_map_iff_mem hf
-  have h2 := key (x * y * x⁻¹)
-  rw [map_mul, map_mul, map_inv] at h2
-  exact (key y).symm.trans ((hx (f y)).trans h2)
-
-theorem sylow_conj_exists {P : Type} [Group P] [Finite P] {U U₀ : Subgroup P}
-    (hU : CFSG.ABGLocalTools.IsSylowOf 2 U ⊤) (hU₀ : CFSG.ABGLocalTools.IsSylowOf 2 U₀ ⊤) :
-    ∃ g : P, Subgroup.map (MulAut.conj g).toMonoidHom U = U₀ := by
-  obtain ⟨-, hUp, hUd⟩ := (CFSG.ABGLocalTools.isSylowOf_iff).mp hU
-  obtain ⟨-, hUp₀, hUd₀⟩ := (CFSG.ABGLocalTools.isSylowOf_iff).mp hU₀
-  rw [Subgroup.relIndex_top_right] at hUd
-  rw [Subgroup.relIndex_top_right] at hUd₀
-  have : Finite (Sylow 2 P) :=
-    Finite.of_injective (fun Q : Sylow 2 P => (Q : Set P)) SetLike.coe_injective
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq P (hUp.toSylow hUd) (hUp₀.toSylow hUd₀)
-  refine ⟨g, ?_⟩
-  have h1 : MulAut.conj g • U = U₀ := by
-    have h2 : ((g • hUp.toSylow hUd : Sylow 2 P) : Subgroup P) =
-        ((hUp₀.toSylow hUd₀ : Sylow 2 P) : Subgroup P) := by
-      rw [hg]
-    exact h2
-  rw [← h1, Subgroup.pointwise_smul_def]
-  rfl
-
 theorem isSylowOf_top_map_mulEquiv {S P : Type} [Group S] [Group P] [Finite S] (e : S ≃* P)
     {U : Subgroup S} (hU : CFSG.ABGLocalTools.IsSylowOf 2 U ⊤) :
     CFSG.ABGLocalTools.IsSylowOf 2 (U.map (e : S →* P)) ⊤ := by
@@ -85,7 +56,7 @@ theorem K21bGeomAt.of_mulEquiv {S P : Type} [Group S] [Group P] [Finite S] (e : 
     (K21bTransProof.isSylowOf_top_map_mulEquiv e hU)
     (K21bAbsProof.permutable_map (e : S →* P) hperm)
   intro x hx
-  exact K21bTransProof.mem_normalizer_of_map_inj hf
+  exact mem_normalizer_of_map_inj hf
     (hnorm (Subgroup.mem_map_of_mem (e : S →* P) hx))
 
 theorem K21bGeomAt.of_sylow {P : Type} [Group P] [Finite P] {U₀ : Subgroup P}
@@ -102,7 +73,7 @@ theorem K21bGeomAt.of_sylow {P : Type} [Group P] [Finite P] {U₀ : Subgroup P}
     (K21bTransProof.isElemAbelian_map_inj hc hE)
     (by rw [Subgroup.card_map_of_injective hc]; exact hE9) hperm'
   intro x hx
-  apply K21bTransProof.mem_normalizer_of_map_inj hc
+  apply mem_normalizer_of_map_inj hc
   rw [hg]
   exact hnorm (Subgroup.mem_map_of_mem (MulAut.conj g).toMonoidHom hx)
 

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15Frame
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -17,22 +18,6 @@ variable {F V : Type} [Field F] [AddCommGroup V] [Module F V] {Q : QuadraticForm
 section FrameLa
 
 variable (fr : Frame Q)
-
-theorem La_fix_perp (A : SL(2, F)) {r : V} (hr : r ∈ fr.perp) : fr.La A r = r :=
-  Frame.La_apply_of_coords_eq_zero fr A ((Frame.mem_perp_iff fr).mp hr)
-
-theorem La_mem_span (A : SL(2, F)) {s : V} (hs : s ∈ fr.span) : fr.La A s ∈ fr.span := by
-  obtain ⟨X, rfl⟩ := hs
-  rw [Frame.La_apply_incl]
-  exact ⟨_, rfl⟩
-
-theorem swap_La_fix_perp (A : SL(2, F)) {r : V} (hr : r ∈ fr.perp) : fr.swap.La A r = r :=
-  La_fix_perp fr.swap A (by rwa [Frame.perp_swap])
-
-theorem swap_La_mem_span (A : SL(2, F)) {s : V} (hs : s ∈ fr.span) :
-    fr.swap.La A s ∈ fr.span := by
-  have := La_mem_span fr.swap A (by rwa [Frame.span_eq_swap_span])
-  rwa [Frame.span_eq_swap_span] at this
 
 theorem mul_comm_of_fix_span {g w : V ≃ₗ[F] V} (hg : ∀ r ∈ fr.perp, g r = r)
     (hgs : ∀ s ∈ fr.span, g s ∈ fr.span) (hws : ∀ s ∈ fr.span, w s = s)
@@ -55,7 +40,7 @@ theorem commutator_orth_le_of_frame (hodd : Odd (Nat.card F)) (hQ : (polarBilin 
     (fr : Frame Q) (hV : 7 ≤ Module.finrank F V) :
     ⁅TauCeti.QuadraticMap.orthogonalGroup Q, TauCeti.QuadraticMap.orthogonalGroup Q⁆ ≤
       elementaryGroup Q := by
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := nb_two_ne_zero_of_odd_card hodd
   have hperp3 : 3 ≤ Module.finrank F fr.perp := by
     have := finrank_perp_add_four fr
     omega

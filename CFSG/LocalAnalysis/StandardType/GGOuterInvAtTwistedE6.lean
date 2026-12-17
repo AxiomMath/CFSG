@@ -5,6 +5,7 @@ public import CFSG.LieType.Chevalley.TwistedE6NormalForm
 public import CFSG.LieType.Steinberg.Isogeny.TwistedE6
 public import CFSG.LocalAnalysis.StandardType.GGSixAutSteinbergE6Twisted
 public import CFSG.LocalAnalysis.StandardType.GGInnerDiagMarkingE6TwRankOne
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -115,7 +116,7 @@ theorem ggOuterInvModelDataAt_twistedE6_of
   refine ⟨twistedE6RootGroup (GaloisField 2 (2 * f))
       (iterateFrobeniusEquiv (GaloisField 2 (2 * f)) 2 f), inferInstance, π,
     twistedE6Inn _ _ ⊔ twistedE6Diag _ _, hπ, hπker, le_sup_left, ?_, ?_, ?_⟩
-  · exact AutSt.odd_card_of_pow_three hexp
+  · exact QuasithinUnique.Setup.Family.odd_card_of_pow_three hexp
   · intro G _ ψ hker' c _ hdiag
     exact ggOuterInv_twE6Marking f hf hσθ π hπ hπker hπvalT ψ hker' hdiag
   · intro p β α E hp hp2 hβ1 hβE hEI hEab hEcard hEα hα2 hαI _

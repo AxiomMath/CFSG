@@ -4,6 +4,9 @@ public import CFSG.Quasithin.EmptyFaithful.S153Nine
 public import CFSG.Quasithin.EmptyFaithful.S153Cases
 public import CFSG.Quasithin.EmptyFaithful.A10ConfigurationFinal
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -65,32 +68,6 @@ theorem S14110.A4Data.mem_centralizer_of_cube {X W : Subgroup G} {c : G} (h : A4
     exact inv_eq_one.mp hz3.symm
   rw [hgz, hw1, one_mul]
   exact hz
-
-private theorem card_sup_of_le_normalizer_of_inf_eq_bot {H K : Subgroup G}
-    (hK : K ≤ Subgroup.normalizer (H : Set G)) (hHK : H ⊓ K = ⊥) :
-    Nat.card (H ⊔ K : Subgroup G) = Nat.card H * Nat.card K := by
-  have hset := Subgroup.coe_mul_of_right_le_normalizer_left H K hK
-  let φ : H × K → (H ⊔ K : Subgroup G) := fun x =>
-    ⟨x.1 * x.2, mul_mem (Subgroup.mem_sup_left x.1.2) (Subgroup.mem_sup_right x.2.2)⟩
-  have hφ : Function.Bijective φ := by
-    refine ⟨fun x y hxy => ?_, fun z => ?_⟩
-    · have h1 : (x.1 : G) * x.2 = y.1 * y.2 := congrArg Subtype.val hxy
-      have h2 : ((y.1 : G))⁻¹ * x.1 = y.2 * (x.2 : G)⁻¹ := by
-        rw [inv_mul_eq_iff_eq_mul, ← mul_assoc, ← h1, mul_inv_cancel_right]
-      have h3 : ((y.1 : G))⁻¹ * x.1 ∈ H ⊓ K :=
-        Subgroup.mem_inf.2 ⟨H.mul_mem (H.inv_mem y.1.2) x.1.2,
-          h2 ▸ K.mul_mem y.2.2 (K.inv_mem x.2.2)⟩
-      rw [hHK, Subgroup.mem_bot, inv_mul_eq_one] at h3
-      have h4 : (x.2 : G) = y.2 := by
-        rw [← h3] at h1
-        exact mul_left_cancel h1
-      exact Prod.ext (Subtype.ext h3.symm) (Subtype.ext h4)
-    · have hz : (z : G) ∈ ((H ⊔ K : Subgroup G) : Set G) := z.2
-      rw [hset] at hz
-      obtain ⟨x, hx, v, hv, hxv⟩ := hz
-      exact ⟨(⟨x, hx⟩, ⟨v, hv⟩), Subtype.ext hxv⟩
-  rw [← Nat.card_prod]
-  exact (Nat.card_congr (Equiv.ofBijective φ hφ)).symm
 
 theorem a4Data_of_data {W : Subgroup G} {c : G} (hW4 : Nat.card W = 4)
     (hsq : ∀ w ∈ W, w ^ 2 = 1) (hcomm : ∀ u ∈ W, ∀ v ∈ W, u * v = v * u)
@@ -160,7 +137,7 @@ theorem a4Data_of_data {W : Subgroup G} {c : G} (hW4 : Nat.card W = 4)
     fpf := hfpf
     eq_sup := rfl
     card_X := by
-      rw [card_sup_of_le_normalizer_of_inf_eq_bot (Subgroup.zpowers_le.2 hcn) hinf, hW4,
+      rw [inv_card_sup (Subgroup.zpowers_le.2 hcn) hinf, hW4,
         Nat.card_zpowers, hc3]
     center := by
       intro g hg hgc
@@ -226,13 +203,13 @@ theorem nonempty_mulEquiv_wreath_of_two_conj_outer {T M X W Y : Subgroup G} {c :
     intro a ha b hb
     have h1 : a * b * a⁻¹ * b⁻¹ ∈ centralizer (X : Set G) :=
       Subgroup.mul_mem _
-        (conj_mem_centralizer (M := normalizer (X : Set G)) le_rfl (hM₁N a ha) hb.2)
+        (conj_mem_centralizer_of_le (M := normalizer (X : Set G)) le_rfl (hM₁N a ha) hb.2)
         (inv_mem hb.2)
     have h2 : a * b * a⁻¹ * b⁻¹ ∈ centralizer (Y : Set G) := by
       have : a * b * a⁻¹ * b⁻¹ = a * (b * a⁻¹ * b⁻¹) := by group
       rw [this]
       exact Subgroup.mul_mem _ ha.2
-        (conj_mem_centralizer (M := normalizer (Y : Set G)) le_rfl (hM₂nY b hb) (inv_mem ha.2))
+        (conj_mem_centralizer_of_le (M := normalizer (Y : Set G)) le_rfl (hM₂nY b hb) (inv_mem ha.2))
     have h3 : a * b * a⁻¹ * b⁻¹ = 1 :=
       hK0 _ (M.mul_mem (M.mul_mem (M.mul_mem ha.1 hb.1) (M.inv_mem ha.1)) (M.inv_mem hb.1)) h1 h2
     calc a * b = (a * b * a⁻¹ * b⁻¹) * (b * a) := by group
@@ -362,7 +339,7 @@ private theorem conj_mem_inf_centralizer (h : Hyp153 G T Mc M) {m k : G} (hm : m
     m * k * m⁻¹ ∈ Y153 Mc M ⊓ Subgroup.centralizer (VZ T M : Set G) := by
   refine ⟨(Subgroup.mem_normalizer_iff.mp (le_normalizer_Y153 Mc M hm) k).mp hk.1, ?_⟩
   have hmn : m ∈ Subgroup.normalizer ((Subgroup.centralizer (VZ T M : Set G) : Subgroup G) :
-      Set G) := B2F.le_normalizer_centralizer h.le_normalizer hm
+      Set G) := B6.le_normalizer_centralizer h.le_normalizer hm
   exact (Subgroup.mem_normalizer_iff.mp hmn k).mp hk.2
 
 theorem inf_centralizer_le_of_pCoreOf_le (h113 : StageLemma14113) (h : Hyp153 G T Mc M)
@@ -503,12 +480,12 @@ private theorem cj_blockOf_pair {V M : Subgroup G} (hV : IsElemAbelian 2 V)
   rcases hS.perm _ hg with ⟨h1, h2⟩ | ⟨h1, h2⟩
   · left
     unfold blockOf
-    rw [cj_map_inclMod hV hmN, cj_map_inclMod hV hmN, commV_map_conjAut, commV_map_conjAut,
+    rw [cj_map_inclMod hV hmN, cj_map_inclMod hV hmN, AGLEmbeddingD2.Tits.S3AmalgamBound.map_commV_conjAut, AGLEmbeddingD2.Tits.S3AmalgamBound.map_commV_conjAut,
       h1, h2]
     exact ⟨rfl, rfl⟩
   · right
     unfold blockOf
-    rw [cj_map_inclMod hV hmN, cj_map_inclMod hV hmN, commV_map_conjAut, commV_map_conjAut,
+    rw [cj_map_inclMod hV hmN, cj_map_inclMod hV hmN, AGLEmbeddingD2.Tits.S3AmalgamBound.map_commV_conjAut, AGLEmbeddingD2.Tits.S3AmalgamBound.map_commV_conjAut,
       h1, h2]
     exact ⟨rfl, rfl⟩
 
@@ -538,7 +515,7 @@ private theorem cj_blockOf_swap {V M : Subgroup G} (hV : IsElemAbelian 2 V)
     (hg : convI hV ⟨g, hgN⟩ = tb) :
     cj g (blockOf hV L') = blockOf hV L := by
   unfold blockOf
-  rw [cj_map_inclMod hV hgN, hg, commV_map_conjAut, hS.conj₂]
+  rw [cj_map_inclMod hV hgN, hg, AGLEmbeddingD2.Tits.S3AmalgamBound.map_commV_conjAut, hS.conj₂]
 
 private theorem cj_oTwoUpper_inf_centralizer {m : G} (hm : m ∈ M) (B : Subgroup G) :
     cj m (oTwoUpper (Y153 Mc M ⊓ Subgroup.centralizer (B : Set G))) =
@@ -669,13 +646,13 @@ private theorem a4Data_blockOf (h : Hyp153 G T Mc M)
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     exact orderOf_eq_prime hc3 hcne
   refine a4Data_of_data ?_ (fun w hw => h.elemAbelian.2 w (hle hw))
-    (fun u hu v hv => B2F.isElemAbelian_comm h.elemAbelian (hle hu) (hle hv)) hord ?_
+    (fun u hu v hv => LocalAnalysis.RankThreeTheoremC.parity_comm h.elemAbelian (hle hu) (hle hv)) hord ?_
     (fpf_of_cube_elt h hS hc3 hcN hcL hc1)
   · unfold blockOf
     rw [Subgroup.card_map_of_injective (inclMod_injective hV)]
     exact (card_of_actsAsNaturalL2 hS.nat₁).2
   · refine (mem_normalizer_map_inclMod_iff hV hcN (commV L)).2 ?_
-    exact mem_stabSub_of_forall (fun u hu => commV_stable L hcL hu)
+    exact mem_stabSub_of_invariant (fun u hu => commV_stable L hcL hu)
       (fun u hu => commV_stable L (L.inv_mem hcL) hu)
 
 private theorem convI_mem_of_mem_inf_centralizer (h : Hyp153 G T Mc M)
@@ -763,7 +740,7 @@ private theorem oTwoUpper_inf_centralizer_eq (h113 : StageLemma14113) (h : Hyp15
         _ = a * (c ^ j * b) := by rw [hcb]
         _ = a * c ^ j * b := by group
     have hcomm : Commute (a * c ^ j) b := by
-      have hab : a * b = b * a := B2F.isElemAbelian_comm hV (hleL haL) (hleL' hbL')
+      have hab : a * b = b * a := LocalAnalysis.RankThreeTheoremC.parity_comm hV (hleL haL) (hleL' hbL')
       have hcb : c ^ j * b = b * c ^ j :=
         (Subgroup.mem_centralizer_iff.1 (zpow_mem hcC j) b hbL').symm
       show a * c ^ j * b = b * (a * c ^ j)
@@ -784,7 +761,7 @@ private theorem oTwoUpper_inf_centralizer_eq (h113 : StageLemma14113) (h : Hyp15
     · obtain ⟨w₀, hw₀, hw⟩ := hA4.exists_mul_conj_inv_eq hu
       have hw₀K : w₀ ∈ Y153 Mc M ⊓ Subgroup.centralizer (blockOf hV L' : Set G) :=
         ⟨hVY (hleL hw₀), Subgroup.mem_centralizer_iff.2 fun b hb =>
-          B2F.isElemAbelian_comm hV (hleL' hb) (hleL hw₀)⟩
+          LocalAnalysis.RankThreeTheoremC.parity_comm hV (hleL' hb) (hleL hw₀)⟩
       have hcK : c ∈ oTwoUpper (Y153 Mc M ⊓ Subgroup.centralizer (blockOf hV L' : Set G)) :=
         mem_oTwoUpper_of_odd ⟨hcY, hcC⟩ hcodd
       have h1 : w₀ * c * w₀⁻¹ ∈
@@ -813,7 +790,7 @@ private theorem inf_centralizer_eq_bot (h : Hyp153 G T Mc M)
     rwa [hSy] at this
   have hMCA : M ≤ Subgroup.normalizer
       ((Subgroup.centralizer (A : Set G) : Subgroup G) : Set G) :=
-    B2F.le_normalizer_centralizer hMA
+    B6.le_normalizer_centralizer hMA
   have hT0 : T ⊓ Subgroup.centralizer (A : Set G) = ⊥ := by
     by_contra hne
     have hn : T ≤ Subgroup.normalizer
@@ -932,12 +909,12 @@ private theorem exists_outer_elt (h113 : StageLemma14113) (h : Hyp153 G T Mc M)
   have hgNU₁ : (g : G) ∈ Subgroup.normalizer (blockOf hV L₁ : Set G) :=
     (mem_normalizer_map_inclMod_iff hV hgN (commV L₁)).2 (by
       rw [hg]
-      exact mem_stabSub_of_forall (fun u hu => commV_stable L₁ hs₁L hu)
+      exact mem_stabSub_of_invariant (fun u hu => commV_stable L₁ hs₁L hu)
         (fun u hu => commV_stable L₁ (L₁.inv_mem hs₁L) hu))
   have hgNY₂ : (g : G) ∈ Subgroup.normalizer ((oTwoUpper (Y153 Mc M ⊓ Subgroup.centralizer
       (blockOf hV L₁ : Set G)) : Subgroup G) : Set G) :=
     normalizer_le_normalizer_oTwoUpper _ (Subgroup.inf_normalizer_le_normalizer_inf
-      ⟨le_normalizer_Y153 Mc M hgM, B2F.le_normalizer_centralizer le_rfl hgNU₁⟩)
+      ⟨le_normalizer_Y153 Mc M hgM, B6.le_normalizer_centralizer le_rfl hgNU₁⟩)
   obtain ⟨w, hw, hwc⟩ := hA₂.exists_mul_mem_centralizer hgNY₂ hgC
   have hwV : w ∈ VZ T M := hleL₂ hw
   refine ⟨w⁻¹ * g, ⟨M.mul_mem (M.inv_mem (h.T_le (h.VZ_le_T hwV))) hgM, hwc⟩, ?_⟩
@@ -950,7 +927,7 @@ private theorem exists_outer_elt (h113 : StageLemma14113) (h : Hyp153 G T Mc M)
   have hconv1 : convI hV ⟨w⁻¹, hwinvN⟩ = 1 := by
     refine (convI_eq_one_iff hV ⟨w⁻¹, hwinvN⟩).2 ?_
     exact Subgroup.mem_centralizer_iff.2 fun v hv =>
-      B2F.isElemAbelian_comm hV hv ((VZ T M).inv_mem hwV)
+      LocalAnalysis.RankThreeTheoremC.parity_comm hV hv ((VZ T M).inv_mem hwV)
   have hconv : convI hV ⟨w⁻¹ * g, haN⟩ = s₁ := by
     have : (⟨w⁻¹ * (g : G), haN⟩ : Subgroup.normalizer (VZ T M : Set G)) =
         ⟨w⁻¹, hwinvN⟩ * g := Subtype.ext rfl
@@ -1028,7 +1005,7 @@ private theorem exists_wreath_data (h113 : StageLemma14113) (h : Hyp153 G T Mc M
       (blockOf hV L₂ : Set G)) : Subgroup G) : Set G) :=
     normalizer_le_normalizer_oTwoUpper _ (Subgroup.inf_normalizer_le_normalizer_inf
       ⟨le_normalizer_Y153 Mc M (Y153_le Mc M hc₂Y),
-        B2F.le_normalizer_centralizer le_rfl hA₂.mem_normalizer⟩)
+        B6.le_normalizer_centralizer le_rfl hA₂.mem_normalizer⟩)
   have hc₂C₁ : c₂ ∈ Subgroup.centralizer ((oTwoUpper (Y153 Mc M ⊓ Subgroup.centralizer
       (blockOf hV L₂ : Set G)) : Subgroup G) : Set G) :=
     hA₁.mem_centralizer_of_cube hc₂NY₁ hc₂C hc₂3

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LargeExtraspecial.S11Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -33,7 +36,7 @@ theorem exists_of_two_points (hy : Hyp S g) {k j u : G}
   have hV := Vt_le_span_of_Rbar_eq hyk.hyp4 hyk.cons hR (cl_mem_Vt ht)
   rw [hc] at hV
   obtain ⟨r, hr⟩ := Submodule.mem_span_singleton.mp hV
-  rcases CFSG.RankThree.Literature.FSmith.zmod2_cases r with rfl | rfl
+  rcases zmod2_cases r with rfl | rfl
   · exact S.cl_conj_z_ne_zero hjQ hjz (by rw [← hr, zero_smul])
   · rw [one_smul] at hr
     rcases (S.cl_eq_cl_iff hkQ hjQ).mp hr with h | h
@@ -57,27 +60,6 @@ structure Cfg111 (A : Subgroup G) : Prop where
   mem : g * S.z * g⁻¹ ∈ A
   max : ∀ B : Subgroup G, IncClosed S B → g * S.z * g⁻¹ ∈ B → Nat.card B ≤ Nat.card A
 
-omit [Finite G] in
-theorem mem_map_conj_iff {A : Subgroup G} {h x : G} :
-    x ∈ A.map (MulAut.conj h).toMonoidHom ↔ h⁻¹ * x * h ∈ A := by
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simpa [mul_assoc] using hy
-  · intro hx
-    exact ⟨h⁻¹ * x * h, hx, by simp [mul_assoc]⟩
-
-omit [Finite G] in
-theorem card_map_conj (A : Subgroup G) (h : G) :
-    Nat.card (A.map (MulAut.conj h).toMonoidHom) = Nat.card A :=
-  card_map_of_injective (MulAut.conj h).injective
-
-omit [Finite G] in
-theorem map_conj_inv_map_conj (A : Subgroup G) (h : G) :
-    (A.map (MulAut.conj h).toMonoidHom).map (MulAut.conj h⁻¹).toMonoidHom = A := by
-  ext x
-  rw [mem_map_conj_iff, mem_map_conj_iff]
-  simp [mul_assoc]
-
 theorem mem_Qa_iff_conj (k x : G) : x ∈ S.Qa k ↔ k⁻¹ * x * k ∈ S.QG := by
   have h := mem_Qa_mul_iff S (h := k) (g := 1) (x := x)
   rwa [mul_one, S.Qa_one] at h
@@ -87,11 +69,6 @@ theorem QG_inf_Qa_eq_of_mul_z {k k' : G} (hkQ : k * S.z * k⁻¹ ∈ S.QG)
     S.QG ⊓ S.Qa k' = S.QG ⊓ S.Qa k := by
   obtain ⟨q, hq, hqk⟩ := S.exists_mul_conj_eq_mul_z hkQ hkz
   rw [S.Qa_eq_of_conj_eq (h.trans hqk.symm), S.QG_inf_Qa_mul_of_mem_QG hkQ hkz hq]
-
-omit [Finite G] in
-theorem commute_of_mem_Qa {k x : G} (hx : x ∈ S.Qa k) :
-    x * (k * S.z * k⁻¹) = k * S.z * k⁻¹ * x :=
-  mem_centralizer_singleton_iff.mp ((S.conjBy k).QG_le_M hx)
 
 namespace IncClosed
 
@@ -111,7 +88,7 @@ theorem map_conj (hA : IncClosed S A) {h : G} (hh : h ∈ S.M) :
     rintro _ ⟨x, hx, rfl⟩
     exact S.conj_mem_QG hh (hA.le_QG hx)
   z_mem := by
-    rw [mem_map_conj_iff]
+    rw [mem_map_conj_iff']
     rw [S.z_comm (S.M.inv_mem hh), mul_assoc, inv_mul_cancel, mul_one]
     exact hA.z_mem
   conj := by
@@ -121,12 +98,12 @@ theorem map_conj (hA : IncClosed S A) {h : G} (hh : h ∈ S.M) :
     exact ⟨h * k, by simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]; group⟩
   le_Qa := by
     intro k hk
-    rw [mem_map_conj_iff] at hk
+    rw [mem_map_conj_iff'] at hk
     have hk' : (h⁻¹ * k) * S.z * (h⁻¹ * k)⁻¹ ∈ A := by
       convert hk using 1
       group
     have h1 := Subgroup.map_mono (f := (MulAut.conj h).toMonoidHom) (hA.le_Qa _ hk')
-    rwa [← Qa_mul, mul_inv_cancel_left] at h1
+    rwa [← Setting.s12_Qa_mul, mul_inv_cancel_left] at h1
 
 end IncClosed
 
@@ -177,12 +154,12 @@ theorem Cfg111.conj {A : Subgroup G} (C : Cfg111 S g A) {h : G} (hh : h ∈ S.M)
   not111 := C.not111
   inc := C.inc.map_conj hh
   mem := by
-    rw [mem_map_conj_iff]
+    rw [mem_map_conj_iff']
     convert C.mem using 1
     group
   max := fun B hB hgB => by
     have hmem : g * S.z * g⁻¹ ∈ B.map (MulAut.conj h⁻¹).toMonoidHom := by
-      rw [mem_map_conj_iff]
+      rw [mem_map_conj_iff']
       convert hgB using 1
       group
     have := C.max _ (hB.map_conj (S.M.inv_mem hh)) hmem

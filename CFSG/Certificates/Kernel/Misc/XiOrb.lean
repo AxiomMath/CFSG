@@ -3,6 +3,8 @@ module
 public import CFSG.Certificates.Kernel.Misc.XiBits
 public import CFSG.Certificates.Kernel.J4Q.BfsOrder
 public import CFSG.Certificates.Kernel.Spor.TabWords
+import CFSG.Init.GetElem
+import CFSG.Shared.Init.Data.Array.Lemmas_2
 
 public section
 
@@ -237,35 +239,35 @@ theorem oInner_step {R : Flags} {gs gi : Array Table} {gm gim : Nat → Nat → 
       · simp [hn0]
       · rcases Nat.lt_succ_iff_lt_or_eq.1 hj with hj | hj
         · show (st.1.push _)[j]! = _
-          rw [push_getElem!_lt _ _ (by omega)]
+          rw [get!_push_lt _ _ (by omega)]
           exact hI.sets j hj
         · show (st.1.push _)[j]! = _
-          rw [hj, ← hn0, push_getElem!_size, hn0]
+          rw [hj, ← hn0, get!_push_eq, hn0]
           exact hF
       · simp [hI.psize]
       · simp [hI.lsize]
       · show (st.2.1.push h)[0]! = 0
-        rw [push_getElem!_lt _ _
+        rw [get!_push_lt _ _
           (by rw [hI.psize]; have := H.nn_pos (t := 2 * h + l) (by omega); omega)]
         exact hI.p0
       · show (st.2.2.1.push l)[0]! = 0
-        rw [push_getElem!_lt _ _
+        rw [get!_push_lt _ _
           (by rw [hI.lsize]; have := H.nn_pos (t := 2 * h + l) (by omega); omega)]
         exact hI.l0
       · rcases Nat.lt_succ_iff_lt_or_eq.1 hj2 with hj | hj
         · show (st.2.1.push h)[j]! < j ∧ (st.2.2.1.push l)[j]! < 2 ∧
             Jo (2 * (st.2.1.push h)[j]! + (st.2.2.1.push l)[j]!) = j ∧
               ∀ e < 2 * (st.2.1.push h)[j]! + (st.2.2.1.push l)[j]!, Jo e ≠ j
-          rw [push_getElem!_lt _ _ (by rw [hI.psize]; exact hj),
-            push_getElem!_lt _ _ (by rw [hI.lsize]; exact hj)]
+          rw [get!_push_lt _ _ (by rw [hI.psize]; exact hj),
+            get!_push_lt _ _ (by rw [hI.lsize]; exact hj)]
           exact hI.tree j hj1 hj
         · show (st.2.1.push h)[j]! < j ∧ (st.2.2.1.push l)[j]! < 2 ∧
             Jo (2 * (st.2.1.push h)[j]! + (st.2.2.1.push l)[j]!) = j ∧
               ∀ e < 2 * (st.2.1.push h)[j]! + (st.2.2.1.push l)[j]!, Jo e ≠ j
           have e1 : (st.2.1.push h)[j]! = h := by
-            rw [hj, ← hI.psize, push_getElem!_size]
+            rw [hj, ← hI.psize, get!_push_eq]
           have e2 : (st.2.2.1.push l)[j]! = l := by
-            rw [hj, ← hI.lsize, push_getElem!_size]
+            rw [hj, ← hI.lsize, get!_push_eq]
           rw [e1, e2]
           refine ⟨by omega, hl, by rw [hj]; exact hnew, fun e he => ?_⟩
           have := H.Jo_lt he (by omega : 2 * h + l ≤ 2816)

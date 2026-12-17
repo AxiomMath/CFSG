@@ -4,6 +4,11 @@ public import CFSG.LocalAnalysis.EvenBN.U5.CaseBSharedParts
 public import CFSG.LocalAnalysis.EvenBN.U5.CaseBBasic
 public import CFSG.LocalAnalysis.EvenBN.U5.ModelThree
 public import CFSG.LocalAnalysis.EvenBN.U5.Sec3EThree
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Open.StandardComponentRecognitionMilestoneDefs_2
 
 public noncomputable section
 
@@ -47,10 +52,6 @@ def sec39dECent (V E : Subgroup G) (hV : ∀ v ∈ V, ∀ e ∈ E, v * e = e * v
 theorem sec39d_mem_ECent {V E : Subgroup G} {hV : ∀ v ∈ V, ∀ e ∈ E, v * e = e * v} {z u : G} :
     u ∈ sec39dECent V E hV z ↔ u ∈ E ∧ ⁅u, z⁆ ∈ V := Iff.rfl
 
-theorem sec39d_key_comm_mul (u a b : G) : ⁅u, a * b⁆ = ⁅u, a⁆ * (a * ⁅u, b⁆ * a⁻¹) := by
-  simp only [commutatorElement_def]
-  group
-
 theorem sec39d_key_inf_le {V E S : Subgroup G} (hV : ∀ v ∈ V, ∀ e ∈ E, v * e = e * v)
     (hVS : ∀ v ∈ V, ∀ s ∈ S, v * s = s * v) {y : G} (hy : y ∈ S) (y' : G) :
     sec39dECent V E hV y ⊓ sec39dECent V E hV y' ≤ sec39dECent V E hV (y * y') := by
@@ -59,7 +60,7 @@ theorem sec39d_key_inf_le {V E S : Subgroup G} (hV : ∀ v ∈ V, ∀ e ∈ E, v
   obtain ⟨⟨huE, hu1⟩, ⟨-, hu2⟩⟩ := hu
   rw [sec39d_mem_ECent]
   refine ⟨huE, ?_⟩
-  rw [sec39d_key_comm_mul, show y * ⁅u, y'⁆ * y⁻¹ = ⁅u, y'⁆ by
+  rw [commutatorElement_mul_right', show y * ⁅u, y'⁆ * y⁻¹ = ⁅u, y'⁆ by
     rw [← hVS _ hu2 y hy]; group]
   exact mul_mem hu1 hu2
 
@@ -81,24 +82,6 @@ theorem sec39d_key_conj_card [Finite G] {V E : Subgroup G}
   intro a b hab
   have h1 : t * a.1 * t⁻¹ = t * b.1 * t⁻¹ := congrArg Subtype.val hab
   exact Subtype.ext (by simpa using h1)
-
-theorem sec39d_key_card_mul_le [Finite G] {A B E : Subgroup G} (hA : A ≤ E) (hB : B ≤ E) :
-    Nat.card A * Nat.card B ≤ Nat.card E * Nat.card (A ⊓ B : Subgroup G) := by
-  have h1 : B.relIndex A * Nat.card (B ⊓ A : Subgroup G) = Nat.card A := relIndex_mul_card B A
-  have h2 : B.relIndex E * Nat.card (B ⊓ E : Subgroup G) = Nat.card E := relIndex_mul_card B E
-  rw [inf_of_le_left hB] at h2
-  have h0 : B.relIndex E ≠ 0 := by
-    intro h
-    rw [h, zero_mul] at h2
-    exact Nat.card_pos.ne h2
-  have h3 : B.relIndex A ≤ B.relIndex E := relIndex_le_of_le_right hA h0
-  rw [inf_comm] at h1
-  calc Nat.card A * Nat.card B = (B.relIndex A * Nat.card (A ⊓ B : Subgroup G)) * Nat.card B := by
-        rw [h1]
-    _ ≤ (B.relIndex E * Nat.card (A ⊓ B : Subgroup G)) * Nat.card B :=
-        Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ h3)
-    _ = (B.relIndex E * Nat.card B) * Nat.card (A ⊓ B : Subgroup G) := by ring
-    _ = Nat.card E * Nat.card (A ⊓ B : Subgroup G) := by rw [h2]
 
 
 theorem sec39d_key_step1 [Finite G] (q : ℕ) (hq : 2 ≤ q)
@@ -149,8 +132,8 @@ theorem sec39d_key_step1 [Finite G] (q : ℕ) (hq : 2 ≤ q)
         _ = y * y' := hcomm
     have hc1 : Nat.card (sec39dECent V E hV y) ≤ Nat.card (sec39dECent V E hV y') := by
       rw [hy']; exact sec39d_key_conj_card hV t htE htV y
-    have hc2 := sec39d_key_card_mul_le (A := sec39dECent V E hV y)
-      (B := sec39dECent V E hV y') (E := E)
+    have hc2 := gzNo_card_mul_le (A := sec39dECent V E hV y)
+      (B := sec39dECent V E hV y') (Z := E)
       (fun u hu => ((sec39d_mem_ECent).1 hu).1) (fun u hu => ((sec39d_mem_ECent).1 hu).1)
     have hc3 : Nat.card (sec39dECent V E hV y ⊓ sec39dECent V E hV y' : Subgroup G) ≤
         Nat.card (sec39dECent V E hV (y * y')) :=
@@ -192,7 +175,7 @@ theorem sec39d_key_A_cent {S E V X : Subgroup G} (hVS : ∀ v ∈ V, ∀ s ∈ S
   refine ⟨huE, ?_⟩
   have h1 : ⁅u, e * y⁆ ∈ V := hX3 u huX _ hX
   have h2 : ⁅u, e⁆ ∈ V := hE2 u huE e he
-  have h3 : ⁅u, e * y⁆ = ⁅u, e⁆ * (e * ⁅u, y⁆ * e⁻¹) := sec39d_key_comm_mul u e y
+  have h3 : ⁅u, e * y⁆ = ⁅u, e⁆ * (e * ⁅u, y⁆ * e⁻¹) := commutatorElement_mul_right' u e y
   have h4 : e * ⁅u, y⁆ * e⁻¹ ∈ V := by
     have h : e * ⁅u, y⁆ * e⁻¹ = ⁅u, e⁆⁻¹ * ⁅u, e * y⁆ := by rw [h3]; group
     rw [h]
@@ -603,15 +586,6 @@ theorem sec39d_inf_eq_bot_of_simple {X : Type*} [Group X] [Finite X] (D T : Subg
     have : (⟨x, hx⟩ : D) ∈ (T ⊓ D).subgroupOf D := by rw [h]; exact mem_top _
     exact (mem_subgroupOf.1 this).1
 
-open scoped Pointwise in
-theorem sec39d_exists_mul {X : Type*} [Group X] {A B : Subgroup X}
-    (hB : B ≤ normalizer (A : Set X)) {x : X} (hx : x ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  have hx' : x ∈ (A : Set X) * (B : Set X) := by
-    rw [← Subgroup.coe_mul_of_right_le_normalizer_left A B hB]
-    exact hx
-  obtain ⟨a, ha, b, hb, rfl⟩ := hx'
-  exact ⟨a, ha, b, hb, rfl⟩
-
 theorem sec39d_normal_two_trivial {X : Type*} [Group X] [Finite X] (D₁ D₂ T : Subgroup X)
     (hs₁ : IsSimpleGroup ↥D₁) (hnab₁ : ∃ x y : ↥D₁, x * y ≠ y * x)
     (hs₂ : IsSimpleGroup ↥D₂) (hnab₂ : ∃ x y : ↥D₂, x * y ≠ y * x)
@@ -625,9 +599,9 @@ theorem sec39d_normal_two_trivial {X : Type*} [Group X] [Finite X] (D₁ D₂ T 
     calc a * b = a * b * a⁻¹ * b⁻¹ * (b * a) := by group
       _ = b * a := by rw [h1, one_mul]
   have hT1 : T ⊓ D₁ = ⊥ := sec39d_inf_eq_bot_of_simple D₁ T hs₁ hnab₁ hT2
-    (fun g hg x hx => hTn g (mem_sup_left hg) x hx)
+    (fun g hg x hx => hTn g (Subgroup.mem_sup_left hg) x hx)
   have hT2' : T ⊓ D₂ = ⊥ := sec39d_inf_eq_bot_of_simple D₂ T hs₂ hnab₂ hT2
-    (fun g hg x hx => hTn g (mem_sup_right hg) x hx)
+    (fun g hg x hx => hTn g (Subgroup.mem_sup_right hg) x hx)
   have hN₂ : D₂ ≤ normalizer (D₁ : Set X) := fun b hb =>
     Subgroup.mem_normalizer_iff.2 fun a => by
       constructor
@@ -643,7 +617,7 @@ theorem sec39d_normal_two_trivial {X : Type*} [Group X] [Finite X] (D₁ D₂ T 
         exact hba
   rw [eq_bot_iff]
   intro x hx
-  obtain ⟨y₁, hy₁, y₂, hy₂, rfl⟩ := sec39d_exists_mul hN₂ (hTD hx)
+  obtain ⟨y₁, hy₁, y₂, hy₂, rfl⟩ := exists_mul_of_sup hN₂ (hTD hx)
   have hc1 : ∀ g ∈ D₁, (y₁ * y₂) * g = g * (y₁ * y₂) := by
     intro g hg
     have hc : (y₁ * y₂) * g * (y₁ * y₂)⁻¹ * g⁻¹ ∈ T ⊓ D₁ := by
@@ -651,7 +625,7 @@ theorem sec39d_normal_two_trivial {X : Type*} [Group X] [Finite X] (D₁ D₂ T 
       · have e : (y₁ * y₂) * g * (y₁ * y₂)⁻¹ * g⁻¹ = (y₁ * y₂) * (g * (y₁ * y₂)⁻¹ * g⁻¹) := by
           group
         rw [e]
-        exact mul_mem hx (hTn g (mem_sup_left hg) _ (inv_mem hx))
+        exact mul_mem hx (hTn g (Subgroup.mem_sup_left hg) _ (inv_mem hx))
       · have e : (y₁ * y₂) * g * (y₁ * y₂)⁻¹ * g⁻¹ = (y₁ * g * y₁⁻¹) * g⁻¹ := by
           calc (y₁ * y₂) * g * (y₁ * y₂)⁻¹ * g⁻¹
               = y₁ * (y₂ * g * y₂⁻¹) * y₁⁻¹ * g⁻¹ := by group
@@ -669,7 +643,7 @@ theorem sec39d_normal_two_trivial {X : Type*} [Group X] [Finite X] (D₁ D₂ T 
       · have e : (y₁ * y₂) * g * (y₁ * y₂)⁻¹ * g⁻¹ = (y₁ * y₂) * (g * (y₁ * y₂)⁻¹ * g⁻¹) := by
           group
         rw [e]
-        exact mul_mem hx (hTn g (mem_sup_right hg) _ (inv_mem hx))
+        exact mul_mem hx (hTn g (Subgroup.mem_sup_right hg) _ (inv_mem hx))
       · have e : (y₁ * y₂) * g * (y₁ * y₂)⁻¹ * g⁻¹ = (y₂ * g * y₂⁻¹) * g⁻¹ := by
           calc (y₁ * y₂) * g * (y₁ * y₂)⁻¹ * g⁻¹
               = y₁ * (y₂ * g * y₂⁻¹) * y₁⁻¹ * g⁻¹ := by group
@@ -745,8 +719,8 @@ theorem sec39d_ec_card_VB (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd : d
     Nat.card (d.V ⊔ (d.A₂ ⊓ d.A₃) : Subgroup G) = (2 ^ f) ^ 6 := by
   have hB : d.A₂ ⊓ d.A₃ ≤ normalizer (d.V : Set G) := fun b hb =>
     centralizer_le_normalizer _ (mem_centralizer_iff.2 fun v hv =>
-      hVL v hv b (d.E_le_L₂ (hd.VA_le_E hGMS (mem_sup_right hb.1))))
-  have h1 := CFSG.LocalAnalysis.EvenBN.Common.card_sup_mul_card_inf_eq hB
+      hVL v hv b (d.E_le_L₂ (hd.VA_le_E hGMS (Subgroup.mem_sup_right hb.1))))
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hB
   have hinf : (d.V ⊓ (d.A₂ ⊓ d.A₃) : Subgroup G) = d.Zp := by
     rw [← inf_assoc, hd.V_inf_A₂]
     exact inf_eq_left.2 (sec39d_ec_Zp_le_A₃ (d := d))
@@ -774,7 +748,7 @@ theorem sec39d_ec_ker_le (hd : d.Hyp) (hVL : ∀ v ∈ d.V, ∀ x ∈ d.L₂, v 
   have hZ : ⁅a, z⁆ ∈ d.Zp := by
     rw [← hd.V_inf_A₂]
     exact ⟨hu, hw⟩
-  exact mul_mem (mem_sup_left hv) (mem_sup_right (sec39d_ec_key hz hz1 ha hZ))
+  exact mul_mem (Subgroup.mem_sup_left hv) (Subgroup.mem_sup_right (sec39d_ec_key hz hz1 ha hZ))
 
 theorem sec39d_ec_range (hd : d.Hyp) {z : G} (hz : z ∈ d.CPI₆) (hz1 : z ≠ 1)
     (ψ : d.E →* d.A₂ ⧸ d.Zp.subgroupOf d.A₂)
@@ -802,7 +776,7 @@ theorem sec39d_ec_range (hd : d.Hyp) {z : G} (hz : z ∈ d.CPI₆) (hz1 : z ≠ 
   have h3 : ψ ⟨⁅u, z⁆⁻¹, hvE⟩ = 1 := by
     have : (⟨⁅u, z⁆⁻¹, hvE⟩ : d.E) ∈ ψ.ker := by
       rw [hker, mem_subgroupOf]
-      exact mem_sup_left (inv_mem hu)
+      exact Subgroup.mem_sup_left (inv_mem hu)
     exact this
   rw [h2, map_mul, h3, one_mul, ← ha] at h1
   have hw' := QuotientGroup.eq.1 h1.symm
@@ -877,17 +851,6 @@ theorem sec39d_card_ECent_le (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd 
 
 
 
-omit [Finite G] in
-theorem sec39d_N₂_le_M₂ (d : Data G h) : d.N₂ ≤ d.M₂ := by
-  intro n hn
-  refine ⟨⟨n, d.N₂_le_centralizer_I₂ hn⟩, Subgroup.subset_normalClosure ?_, rfl⟩
-  exact mem_subgroupOf.2 hn
-
-omit [Finite G] in
-theorem sec39d_M₂_le_centralizer (d : Data G h) : d.M₂ ≤ centralizer (d.I₂ : Set G) := by
-  rintro _ ⟨x, -, rfl⟩
-  exact x.2
-
 theorem sec39d_t_mem_normalizer_M₂ (hd : d.Hyp) : d.t ∈ normalizer (d.M₂ : Set G) := by
   refine mem_normalizer_fintype fun z hz => ?_
   obtain ⟨x, hx, rfl⟩ := hz
@@ -909,7 +872,7 @@ theorem sec39d_odd_card_of_le {X H' : Type*} [Group X] [Group H'] (O : Subgroup 
 theorem sec39d_structure (hp : d.ProductCaseHyp) :
     ∃ (J : Type) (_ : Group J) (_ : Finite J) (Φ : ↥d.M₂ →* J × J) (φ : ↥d.N₂ →* J),
       Odd (Nat.card Φ.ker) ∧ Function.Surjective φ ∧ Odd (Nat.card φ.ker) ∧
-      (∀ n : ↥d.N₂, Φ ⟨n, sec39d_N₂_le_M₂ d n.2⟩ = (φ n, φ n)) ∧
+      (∀ n : ↥d.N₂, Φ ⟨n, s39a1_N₂_le_M₂ d n.2⟩ = (φ n, φ n)) ∧
       (∀ (z : G) (hz : z ∈ d.M₂) (hz' : d.t * z * d.t⁻¹ ∈ d.M₂),
           Φ ⟨d.t * z * d.t⁻¹, hz'⟩ = (Φ ⟨z, hz⟩).swap) ∧
       (d.M₂ ≤ normalizer (d.E : Set G) → IsPGroup 2 d.E → d.M₂ ⊓ d.E = ⊥) := by
@@ -955,7 +918,7 @@ theorem sec39d_structure (hp : d.ProductCaseHyp) :
     exact (QuotientGroup.eq_one_iff _).1 h3
   · intro n
     have hj : θ (Subgroup.inclusion hN₂H n) ∈ A := ⟨⟨n.1, hN₂H n.2⟩, mem_subgroupOf.2 n.2, rfl⟩
-    exact hψJ _ hj (hθM n.1 (sec39d_N₂_le_M₂ d n.2))
+    exact hψJ _ hj (hθM n.1 (s39a1_N₂_le_M₂ d n.2))
   · intro z hz hz'
     set t' : ↥H := ⟨d.t, hd.t_mem_centralizer_I₂⟩ with ht'def
     have ht'1 : t' * t' = 1 := Subtype.ext hd.t_mul_t
@@ -1145,7 +1108,7 @@ theorem sec39d_R_facts (hp : d.ProductCaseHyp) (S : Subgroup G) (hS2 : IsPGroup 
   obtain ⟨J, _, _, Φ, φ, hΦker, hφsurj, hφker, hΦφ, hΦt, -⟩ := sec39d_structure hp
   have hN₂CPI : d.CPI₂ ≤ d.N₂ := (d.isSylowOf_N₂_inf_P.2).le
   have hCP : d.CPI₂ ≤ d.P := d.pull_mono (patSub_le_U _ _)
-  have hCM : d.CPI₂ ≤ d.M₂ := hN₂CPI.trans (sec39d_N₂_le_M₂ d)
+  have hCM : d.CPI₂ ≤ d.M₂ := hN₂CPI.trans (s39a1_N₂_le_M₂ d)
   have hCR : d.CPI₂ ≤ S ⊓ d.M₂ := le_inf (hCP.trans hP) hCM
   obtain ⟨Q, hQ⟩ := (d.isSylowOf_N₂_inf_P.2).exists_sylow_eq_subgroupOf
   set P₀ : Subgroup ↥d.N₂ := d.CPI₂.subgroupOf d.N₂ with hP₀
@@ -1222,12 +1185,12 @@ theorem sec39d_of_hyp (hp : d.ProductCaseHyp) (k8 : d.Know8) (S : Subgroup G)
   have hVS : ∀ v ∈ d.V, ∀ s ∈ S, v * s = s * v := fun v hv s hs => hVL' v hv s (hSL₂ hs)
   have hEn : ∀ s ∈ S, ∀ e ∈ d.E, s * e * s⁻¹ ∈ d.E := fun s hs e he =>
     (mem_normalizer_iff.1 (d.L₂_le_normalizer_E (hSL₂ hs)) e).1 he
-  have htB : d.t ∈ d.B₂ := mem_sup_left (mem_zpowers d.t)
+  have htB : d.t ∈ d.B₂ := Subgroup.mem_sup_left (mem_zpowers d.t)
   have htE : d.t ∈ normalizer (d.E : Set G) :=
     hN3 (le_normalizer ((le_sup_right : d.B₂ ≤ d.V ⊔ d.B₂) htB))
   have htS : d.t ∈ normalizer (S : Set G) := by
     rw [ha.S_eq]
-    exact Common.mem_normalizer_sup htE hd.t_mem_normalizer_D
+    exact BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes htE hd.t_mem_normalizer_D
   have htE' : ∀ e ∈ d.E, d.t * e * d.t⁻¹ ∈ d.E := fun e he => (mem_normalizer_iff.1 htE e).1 he
   have htV : ∀ v ∈ d.V, d.t * v * d.t⁻¹ ∈ d.V := by
     intro v hv
@@ -1259,12 +1222,12 @@ theorem sec39d_of_hyp (hp : d.ProductCaseHyp) (k8 : d.Know8) (S : Subgroup G)
     mem_inf.2 ⟨(mem_normalizer_iff.1 htS y).1 (mem_inf.1 hy).1,
       (mem_normalizer_iff.1 htM y).1 (mem_inf.1 hy).2⟩
   have hcardL₂ : Nat.card d.L₂ = Nat.card d.E * Nat.card d.M₂ := by
-    have h1 := Common.card_sup_mul_card_inf_eq hME
+    have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hME
     rw [hEMbot, Subgroup.card_bot, mul_one, ← hML₂] at h1
     exact h1
   have hEpow : Nat.card d.E = 2 ^ (f * 14) := by rw [hcardE, ← pow_mul]
   have hv : (Nat.card d.L₂).factorization 2 = f * 14 + (Nat.card d.M₂).factorization 2 := by
-    rw [hcardL₂, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply, hEpow,
+    rw [hcardL₂, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply, hEpow,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same]
   have hcardS : Nat.card S = Nat.card d.E * Nat.card (S ⊓ d.M₂ : Subgroup G) := by
     have h1 := hS.card_eq
@@ -1278,11 +1241,11 @@ theorem sec39d_of_hyp (hp : d.ProductCaseHyp) (k8 : d.Know8) (S : Subgroup G)
     rwa [hEMbot] at this
   have hERsup : d.E ⊔ (S ⊓ d.M₂) = S := by
     refine (Subgroup.eq_of_le_of_card_ge (sup_le hES inf_le_left) ?_)
-    have h1 := Common.card_sup_mul_card_inf_eq hRn
+    have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hRn
     rw [hERbot, Subgroup.card_bot, mul_one] at h1
     rw [hcardS, ← h1]
   have hdec : ∀ s ∈ S, ∃ e ∈ d.E, ∃ y ∈ S ⊓ d.M₂, s = e * y := fun s hs =>
-    exists_mul_of_mem_sup_of_le_normalizer (A := d.E) (B := S ⊓ d.M₂) hRn
+    ABGTheoremB.exists_mul_of_mem_sup (A := d.E) (B := S ⊓ d.M₂) hRn
       (by rw [hERsup]; exact hs)
   have hER : ∀ x ∈ d.E, x ∈ S ⊓ d.M₂ → x = 1 := fun x hx hxR => by
     have : x ∈ d.E ⊓ (S ⊓ d.M₂) := mem_inf.2 ⟨hx, hxR⟩
@@ -1311,7 +1274,7 @@ theorem sec39d_of_hyp (hp : d.ProductCaseHyp) (k8 : d.Know8) (S : Subgroup G)
       have hN₂CPI : d.CPI₂ ≤ d.N₂ := (d.isSylowOf_N₂_inf_P.2).le
       have hx2 : x ∈ d.CPI₂ := d.pull_mono patSub_sI₆_le_sI₂ hx
       have hxP : x ∈ d.P := (d.pull_mono (patSub_le_U _ _) : d.CPI₂ ≤ d.P) hx2
-      have hxM : x ∈ d.M₂ := sec39d_N₂_le_M₂ d (hN₂CPI hx2)
+      have hxM : x ∈ d.M₂ := s39a1_N₂_le_M₂ d (hN₂CPI hx2)
       have hxC := mem_centralizer_singleton_iff.1 (hd.N₂_le_C (hN₂CPI hx2))
       refine by_contra fun hx1 => hcon x ⟨mem_inf.2 ⟨hP hxP, hxM⟩, sec39d_CPI₆_sq d hx⟩ hx1 ?_
       rw [← hxC]; group

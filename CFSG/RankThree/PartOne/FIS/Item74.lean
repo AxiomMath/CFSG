@@ -121,7 +121,7 @@ theorem inFischer44 : InFischer44 := by
   have hcl : Subgroup.closure (localSet D d) = LocalGroup D d := by
     rw [LocalGroup, localClass_eq_localSet]
   let L : LocalIso D d n := localIso_of_iso hI hP ((MulEquiv.subgroupCongr hcl.symm).trans θ0)
-  obtain ⟨hV, hW, -⟩ := item72_proved G D hD htr d hd
+  obtain ⟨hV, hW, -⟩ := CFSG.RankThree.PartOne.FIS.inFischer42 G D hD htr d hd
   have hO2 : CFSG.pCore 2 G ≤ Subgroup.center G := by
     have : (CFSG.pCore 2 G).Normal := CFSG.pCore_normal
     refine normal_le_center_of_fixes hP hd fun y hy => ?_

@@ -16,9 +16,6 @@ public section
 namespace CFSG.StandardType
 
 open CFSG.Assembly
-private theorem l04fHL3_blockA_d1 (r nf : ℕ) :
-    ggMultBlockA r nf 1 = ⟨⟨.A, r, nf⟩, decide (¬ (r = 1 ∧ nf = 1))⟩ := by
-  simp [ggMultBlockA]
 
 private theorem l04fHL3_blockA_d2_ge (r nf : ℕ) (hr : 2 ≤ r) :
     ggMultBlockA r nf 2 = ⟨⟨.twA, r, nf⟩, decide (¬ (r = 2 ∧ nf = 1))⟩ := by
@@ -31,18 +28,13 @@ private theorem l04fHL3_blockA_d2_le (r nf : ℕ) (hr : ¬ 2 ≤ r) :
   rw [ite_eq_right (by decide : ¬ ((2 : ℕ) = 1)), ite_eq_right hr]
 
 private theorem l04fHL3_blockA_d1_lab (r nf : ℕ) :
-    (ggMultBlockA r nf 1).lab = ⟨.A, r, nf⟩ := by rw [l04fHL3_blockA_d1]
+    (ggMultBlockA r nf 1).lab = ⟨.A, r, nf⟩ := by rw [am2t_blockA_one_eq]
 
 private theorem l04fHL3_blockA_d2_ge_lab (r nf : ℕ) (hr : 2 ≤ r) :
     (ggMultBlockA r nf 2).lab = ⟨.twA, r, nf⟩ := by rw [l04fHL3_blockA_d2_ge r nf hr]
 
 private theorem l04fHL3_blockA_d2_le_lab (r nf : ℕ) (hr : ¬ 2 ≤ r) :
     (ggMultBlockA r nf 2).lab = ⟨.A, 1, nf⟩ := by rw [l04fHL3_blockA_d2_le r nf hr]
-
-private theorem l04fHL3_length_two {m : List ℕ} (h : m.length = 2) : ∃ a b, m = [a, b] := by
-  obtain ⟨a, m1, hm1, h1⟩ := List.length_eq_succ_iff.mp h
-  obtain ⟨b, hm2⟩ := List.length_eq_one_iff.mp h1
-  exact ⟨a, b, by rw [← hm1, hm2]⟩
 
 private theorem l04fHL3_eps0_eq (d : ℕ) (tw : Bool) (a b : ℕ) :
     ggMultEps0 3 d tw [a, b] = (if d = 2 ∧ b % 2 = 1 then tw else !tw) := by
@@ -85,14 +77,6 @@ private theorem l04fHL3_v0_ge_four_false (a nf : ℕ) (ha1 : ¬ a ≤ 1) (ha2 : 
   simp only [ggMultV0, ite_eq_right ha1, ite_eq_right ha2, ite_eq_right ha3]
   rw [ite_eq_right (by decide : ¬ (false = true))]
 
-private theorem l04fHL3_not_dvd_both (m : ℕ) : ¬ (3 ∣ 2 ^ m - 1 ∧ 3 ∣ 2 ^ m + 1) := by
-  rintro ⟨h1, h2⟩
-  have h3 : 3 ∣ 2 := by
-    have hsub := Nat.dvd_sub h2 h1
-    have hpos : 0 < 2 ^ m := by positivity
-    rwa [show 2 ^ m + 1 - (2 ^ m - 1) = 2 by omega] at hsub
-  norm_num at h3
-
 private theorem l04fHL3_ggMultOrd_ne_zero {nf : ℕ} :
     ggMultOrd 3 nf ≠ 0 ↔ 3 ∣ 2 ^ nf - 1 ∨ 3 ∣ 2 ^ nf + 1 := by
   unfold ggMultOrd
@@ -110,34 +94,12 @@ private theorem l04fHL3_ggMultOrd_ne_zero {nf : ℕ} :
         · exact absurd h h1
         · exact absurd h h2
 
-private theorem l04fHL3_ggMultOrd_eq_one {nf : ℕ} (h : ggMultOrd 3 nf = 1) :
-    3 ∣ 2 ^ nf - 1 := by
-  by_contra hc
-  by_cases h2 : 3 ∣ 2 ^ nf + 1
-  · rw [ggMultOrd, ite_eq_right hc, ite_eq_left h2] at h; norm_num at h
-  · rw [ggMultOrd, ite_eq_right hc, ite_eq_right h2] at h; norm_num at h
-
-private theorem l04fHL3_ggMultOrd_eq_two {nf : ℕ} (h : ggMultOrd 3 nf = 2) :
-    3 ∣ 2 ^ nf + 1 := by
-  by_contra hc
-  by_cases h1 : 3 ∣ 2 ^ nf - 1
-  · rw [ggMultOrd, ite_eq_left h1] at h; norm_num at h
-  · rw [ggMultOrd, ite_eq_right h1, ite_eq_right hc] at h; norm_num at h
-
-private theorem l04fHL3_ggMultOrd_cases {nf : ℕ} (h : ggMultOrd 3 nf ≠ 0) :
-    ggMultOrd 3 nf = 1 ∨ ggMultOrd 3 nf = 2 := by
-  by_cases h1 : 3 ∣ 2 ^ nf - 1
-  · left; simp [ggMultOrd, h1]
-  · by_cases h2 : 3 ∣ 2 ^ nf + 1
-    · right; simp [ggMultOrd, h1, h2]
-    · exact absurd (by simp [ggMultOrd, h1, h2]) h
-
 private theorem l04fHL3_blockA_not_J {nf r f : ℕ} (hne : ggMultOrd 3 nf ≠ 0)
     (hJ : ((ggMultBlockA r nf (ggMultOrd 3 nf)).lab = ⟨.A, 5, f⟩ ∧ 3 ∣ 2 ^ f + 1) ∨
           ((ggMultBlockA r nf (ggMultOrd 3 nf)).lab = ⟨.twA, 5, f⟩ ∧ 3 ∣ 2 ^ f - 1) ∨
           (ggMultBlockA r nf (ggMultOrd 3 nf)).lab = ⟨.twD, 4, f⟩) : False := by
   rcases l04fHL3_ggMultOrd_cases hne with hd | hd
-  · have harith := l04fHL3_ggMultOrd_eq_one hd
+  · have harith := l04fHL2_ord_eq_one hd
     rw [hd, l04fHL3_blockA_d1_lab] at hJ
     rcases hJ with ⟨h, hplus⟩ | ⟨h, _⟩ | h
     · have hnf : nf = f := by have := congrArg LargeEvenLabel.n h; simpa using this
@@ -148,7 +110,7 @@ private theorem l04fHL3_blockA_not_J {nf r f : ℕ} (hne : ggMultOrd 3 nf ≠ 0)
     · have htag : LargeEvenLieTag.A = LargeEvenLieTag.twD := by
         have h' := congrArg LargeEvenLabel.tag h; simp at h'
       exact absurd htag (by decide)
-  · have harith := l04fHL3_ggMultOrd_eq_two hd
+  · have harith := l04fHL2_ord_eq_two hd
     by_cases hr : 2 ≤ r
     · rw [hd, l04fHL3_blockA_d2_ge_lab r nf hr] at hJ
       rcases hJ with ⟨h, _⟩ | ⟨h, hminus⟩ | h
@@ -319,7 +281,7 @@ private theorem l04fHL3_orbit_D
     obtain ⟨m, hmlen, hmsum, _hadm, hDeq⟩ := (mem_ggMultTableCl_D hd).mp hDmem
     rw [hDeq] at ho
     have hmlen2 : m.length = 2 := by simp [hmlen]
-    obtain ⟨a, b, hmab⟩ := l04fHL3_length_two hmlen2
+    obtain ⟨a, b, hmab⟩ := two_of_length hmlen2
     subst hmab
     have hsum : a + b = r := by simpa using hmsum
     obtain ⟨hlabo, hnf, ha4, hcond⟩ := l04fHL3_D_shape hd ho hrig
@@ -334,7 +296,7 @@ private theorem l04fHL3_orbit_D
       refine ⟨by rw [hnf], Or.inl ⟨r - 4, by omega,
         Or.inr (Or.inr (Or.inr ⟨?_, ?_, ?_⟩))⟩⟩
       · rw [hnf, show 4 + (r - 4) = r by omega]
-      · rw [hnf]; exact l04fHL3_ggMultOrd_eq_two hord2
+      · rw [hnf]; exact l04fHL2_ord_eq_two hord2
       · rw [hk]; exact Nat.odd_iff.mpr hbodd
   · subst htwD
     simp only [ggKacTypeClOfLabel] at hT
@@ -344,7 +306,7 @@ private theorem l04fHL3_orbit_D
     obtain ⟨m, hmlen, hmsum, _hadm, hDeq⟩ := (mem_ggMultTableCl_D hd).mp hDmem
     rw [hDeq] at ho
     have hmlen2 : m.length = 2 := by simp [hmlen]
-    obtain ⟨a, b, hmab⟩ := l04fHL3_length_two hmlen2
+    obtain ⟨a, b, hmab⟩ := two_of_length hmlen2
     subst hmab
     have hsum : a + b = r := by simpa using hmsum
     obtain ⟨hlabo, hnf, ha4, hcond⟩ := l04fHL3_D_shape hd ho hrig
@@ -358,10 +320,10 @@ private theorem l04fHL3_orbit_D
         Or.inr (Or.inr (Or.inl ⟨?_, ?_⟩))⟩⟩
       · rw [hnf, show 4 + (r - 4) = r by omega]
       · rcases hcase with hord1 | hbeven
-        · exact Or.inl (by rw [hnf]; exact l04fHL3_ggMultOrd_eq_one hord1)
+        · exact Or.inl (by rw [hnf]; exact l04fHL2_ord_eq_one hord1)
         · rcases l04fHL3_ggMultOrd_cases hd with hd1 | hd2
-          · exact Or.inl (by rw [hnf]; exact l04fHL3_ggMultOrd_eq_one hd1)
-          · refine Or.inr ⟨by rw [hnf]; exact l04fHL3_ggMultOrd_eq_two hd2, ?_⟩
+          · exact Or.inl (by rw [hnf]; exact l04fHL2_ord_eq_one hd1)
+          · refine Or.inr ⟨by rw [hnf]; exact l04fHL2_ord_eq_two hd2, ?_⟩
             have hk : r - 4 = b := by omega
             rw [hk]; exact Nat.even_iff.mpr hbeven
     · exact absurd hbad (by decide)
@@ -450,7 +412,7 @@ private theorem l04fHL3_laneC
       have hd : ggMultOrd 3 n ≠ 0 := l04fHL3_ggMultOrd_ne_zero.mpr hdiv
       obtain ⟨m, hmlen, _hmsum, hDeq⟩ := (mem_ggMultTableCl_C hd).mp hDmem
       have hmlen2 : m.length = 2 := by simpa using hmlen
-      obtain ⟨a, b, rfl⟩ := l04fHL3_length_two hmlen2
+      obtain ⟨a, b, rfl⟩ := two_of_length hmlen2
       rw [hDeq] at ho
       exact (l04fHL3_C_vacuous hd ho hrig).elim
     · rw [ite_eq_right hr] at hT

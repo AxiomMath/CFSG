@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1T3CardSeve
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1T3CardTab
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1T3OutThree
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1T3OutTab
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -69,7 +70,7 @@ theorem S16gRowCtx.false_of_not_three_mem_sig (h : S16gRowCtx D V₀ V L hV)
   have hp5 : 5 ≤ p := by omega
   have hrk : 3 ≤ CFSG.Open.pRank p (Mbar D.M V₀ V hV) := h.three_le_pRank hpσ
   have hrk' : 3 ≤ CFSG.pRank p (Mbar D.M V₀ V hV) := by
-    rw [UC6.groupPRank_eq_pRank]
+    rw [UniqueFourCatalog.groupPRank_eq_pRank]
     exact hrk
   have hshape := s16t3_small_shape_of_sum h hGA hSchur hsum h3
   have hvals := s16t3_small_shape_valuations h.quasi hshape

@@ -6,6 +6,7 @@ public import CFSG.ClassicalInvolution.Q3.Q3OFSplitTri
 public import CFSG.ClassicalInvolution.Q3.Q3WOdd3
 public import CFSG.ClassicalInvolution.Q3.Q3NHMain
 public import CFSG.ClassicalInvolution.Q3.Q3OFUnique
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 set_option linter.unusedSectionVars false
 
@@ -42,8 +43,8 @@ theorem rankThreeBalance_of_edge_third (hR : RouteD3Setup K z)
     Subgroup.closure_mono (Set.insert_subset_insert
       (Set.singleton_subset_iff.mpr (Set.mem_insert z₂ {m})))
   have hcard : Nat.card (Subgroup.closure ({z₁, z₂} : Set G)) = 4 :=
-    card_closure_pair_eq_four (Q3NT.mul_self_eq_one_of_orderOf_eq_two he.cls₁.orderOf_eq_two)
-      (Q3NT.mul_self_eq_one_of_orderOf_eq_two he.cls₂.orderOf_eq_two) he.cls₁.ne_one
+    card_closure_pair_eq_four (Wreathed.CompatibleFamilies.sq_eq_one_of_orderOf he.cls₁.orderOf_eq_two)
+      (Wreathed.CompatibleFamilies.sq_eq_one_of_orderOf he.cls₂.orderOf_eq_two) he.cls₁.ne_one
       he.cls₂.ne_one he.ne he.comm_involutions
   exact ⟨hbal, hpair, by rw [hcard]; norm_num⟩
 
@@ -58,7 +59,7 @@ theorem alphaCore_edge_eq_bot_of_triple_max (hR : RouteD3Setup K z)
   have hIH := hR.ih
   have hnab := routeD3Setup_nonabelian hR
   have hnc : ∀ b : G, b ≠ 1 → b ∉ Subgroup.center G := fun b hb1 hbc =>
-    Q3W.not_subset_center_of_ne_one hnab hb1 (Set.singleton_subset_iff.mpr hbc)
+    not_subset_center_of_ne_one hnab hb1 (Set.singleton_subset_iff.mpr hbc)
   have hconn := omegaConnected_range_conjSub hR.conn
   set F : Subgroup G := Subgroup.closure ({z₁, z₂} : Set G) with hF
   have hP : ∀ {a : G} {L : Subgroup G}, L ∈ conjClass3 K → IsClassicalMember3 L a →

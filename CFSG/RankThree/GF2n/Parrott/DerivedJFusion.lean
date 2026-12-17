@@ -15,55 +15,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {z : G}
 
-omit [Finite G] in
-private theorem mem_conjugate_iff_derivedJ {R : Subgroup G} {g x : G} :
-    x ∈ CFSG.conjugate R g ↔ g * x * g⁻¹ ∈ R := by
-  unfold CFSG.conjugate
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    have : g * (MulAut.conj g⁻¹).toMonoidHom y * g⁻¹ = y := by
-      show g * (MulAut.conj g⁻¹ y) * g⁻¹ = y
-      simp only [MulAut.conj_apply]
-      group
-    rw [this]
-    exact hy
-  · intro h
-    refine ⟨g * x * g⁻¹, h, ?_⟩
-    show MulAut.conj g⁻¹ (g * x * g⁻¹) = x
-    simp only [MulAut.conj_apply]
-    group
-
-omit [Finite G] in
-private theorem conjugate_conjugate_derivedJ (R : Subgroup G) (a b : G) :
-    CFSG.conjugate (CFSG.conjugate R a) b = CFSG.conjugate R (a * b) := by
-  ext x
-  rw [mem_conjugate_iff_derivedJ, mem_conjugate_iff_derivedJ, mem_conjugate_iff_derivedJ]
-  rw [show a * b * x * (a * b)⁻¹ = a * (b * x * b⁻¹) * a⁻¹ by group]
-
-omit [Finite G] in
-private theorem conjugate_eq_self_of_mem_centralizer_derivedJ {Q : Subgroup G} {c : G}
-    (hc : c ∈ Subgroup.centralizer (Q : Set G)) : CFSG.conjugate Q c = Q := by
-  have hc' : ∀ q ∈ Q, q * c = c * q := fun q hq => Subgroup.mem_centralizer_iff.mp hc q hq
-  have hcinv : ∀ q ∈ Q, c⁻¹ * q * c = q := by
-    intro q hq
-    calc c⁻¹ * q * c = c⁻¹ * (q * c) := by group
-      _ = c⁻¹ * (c * q) := by rw [hc' q hq]
-      _ = q := by group
-  ext x
-  rw [mem_conjugate_iff_derivedJ]
-  constructor
-  · intro hx
-    have h2 := hcinv _ hx
-    have h3 : c⁻¹ * (c * x * c⁻¹) * c = x := by group
-    rw [h3] at h2
-    rwa [← h2] at hx
-  · intro hx
-    have h2 : c * x * c⁻¹ = x := by
-      have := hcinv x hx
-      calc c * x * c⁻¹ = c * (c⁻¹ * x * c) * c⁻¹ := by rw [this]
-        _ = x := by group
-    rwa [h2]
-
 private theorem exists_mem_conj_mem_of_isSylowOf_derivedJ {C S W : Subgroup G}
     (hW : W ≤ C) (hWp : IsPGroup 2 W) (hS : IsSylowOf 2 S C) :
     ∃ c ∈ C, ∀ w ∈ W, c * w * c⁻¹ ∈ S := by
@@ -166,7 +117,7 @@ theorem forall_not_conjugate_of_mem_derived_J {P Q T₁ T₂ : Subgroup G} (h : 
     calc (g * c) * z = ((g * c) * z * (g * c)⁻¹) * (g * c) := by group
       _ = z * (g * c) := by rw [hz_eq]
   have hPc : CFSG.conjugate P (g * c) = Q := by
-    rw [← conjugate_conjugate_derivedJ, hg]
+    rw [← GF2Type.CenterFour.cj_conj_conj, hg]
     exact conjugate_eq_self_of_mem_centralizer_derivedJ hcC
   exact hH (g * c) hgcH hPc
 

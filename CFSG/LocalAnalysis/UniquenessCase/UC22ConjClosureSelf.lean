@@ -18,14 +18,14 @@ theorem conjClosure_conjClosure_eq {N A : Subgroup G} {r : ℕ} (hr : r.Prime) (
   refine le_antisymm ?_ ?_
   · have hHH : conjClosure N A ≤ normalizer (conjClosure N A : Set G) :=
       Subgroup.le_normalizer
-    exact uc22p22v_conjClosure_le hHH (uc22p22v_le_conjClosure N A)
+    exact uc22p22v_conjClosure_le hHH (InS3.Campbell340.le_conjClosure_self N A)
   · have hNN : N ≤ normalizer (N : Set G) := Subgroup.le_normalizer
     have hHN : conjClosure N A ≤ N := uc22p22v_conjClosure_le hNN hAN
     have hrkH : CFSG.Open.pRank r (conjClosure N A) ≤ 1 :=
       (CFSG.RankThreeEvenClassification.Helpers.pRank_mono r hr hHN).trans hrk
     refine iSup₂_le fun K hK => ?_
     obtain ⟨g, hg, rfl⟩ := hK
-    have hAH : A ≤ conjClosure N A := uc22p22v_le_conjClosure N A
+    have hAH : A ≤ conjClosure N A := InS3.Campbell340.le_conjClosure_self N A
     have hBH : A.map (MulAut.conj g).toMonoidHom ≤ conjClosure N A := by
       have hgN : (conjClosure N A).map (MulAut.conj g).toMonoidHom = conjClosure N A :=
         Subgroup.mem_normalizer_iff_map_conj_eq.mp

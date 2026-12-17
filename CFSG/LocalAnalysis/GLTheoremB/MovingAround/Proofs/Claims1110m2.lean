@@ -8,6 +8,14 @@ import all CFSG.HardMathSupport.Solomon.Coordinator.LieComp.SympInnerExport
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.OrthFieldExport
 import all CFSG.HardMathSupport.Solomon.Coordinator.LieComp.OrthFieldExport
 import CFSG.LocalAnalysis.StandardType.GGStructSOnePrimeRootCountOmega
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
 
 public section
 
@@ -26,12 +34,6 @@ section Orders
 
 open CFSG.OrderReductions.LinearOrders
 open CFSG.HardMathSupport.Solomon.Coordinator.LieComp (nonempty_centralQuotient_mulEquiv)
-
-theorem coprime_self_sub_one_d4cls {Q : ℕ} (hQ : 1 ≤ Q) : Nat.Coprime Q (Q - 1) :=
-  (Nat.coprime_self_sub_right hQ).2 (Nat.coprime_one_right Q)
-
-theorem coprime_self_add_one_d4cls (Q : ℕ) : Nat.Coprime Q (Q + 1) :=
-  Nat.coprime_self_add_right.2 (Nat.coprime_one_right Q)
 
 theorem sl_card_false_d4cls {E : Type} [Field E] [Finite E] {b : ℕ} (hEb : Nat.card E = 2 ^ b)
     {m : ℕ} (hm : 2 ≤ m) {T : Type*} [Group T] (f : Matrix.SpecialLinearGroup (Fin m) E →* T)
@@ -75,7 +77,7 @@ theorem sl_card_false_d4cls {E : Type} [Field E] [Finite E] {b : ℕ} (hEb : Nat
     exact Dvd.intro _ rfl
   have hcop : Nat.Coprime (Nat.card E ^ (m * (m - 1) / 2)) (Nat.gcd m (Nat.card E - 1)) :=
     Nat.Coprime.pow_left _ (Nat.Coprime.coprime_dvd_right (Nat.gcd_dvd_right _ _)
-      (coprime_self_sub_one_d4cls (by rw [hEb]; exact Nat.one_le_two_pow)))
+      (coprime_sub_one (by rw [hEb]; exact Nat.one_le_two_pow)))
   have h1 : Nat.card E ^ (m * (m - 1) / 2) ∣ 174182400 := hcop.dvd_of_dvd_mul_right hdvd
   rw [hEb, ← pow_mul] at h1
   have h12 : b * (m * (m - 1) / 2) ≤ 12 := by
@@ -148,7 +150,7 @@ theorem su_card_false_d4cls {E : Type} [Field E] {ℓ e m : ℕ} (hE : UnitaryFi
       exact Int.natCast_dvd_natCast.mp hdvdZ
     have hcop : Nat.Coprime ((ℓ ^ e) ^ (m * (m - 1) / 2)) (Nat.gcd m (ℓ ^ e + 1)) :=
       Nat.Coprime.pow_left _ (Nat.Coprime.coprime_dvd_right (Nat.gcd_dvd_right _ _)
-        (coprime_self_add_one_d4cls _))
+        (coprime_self_add_one _))
     have h1 : (ℓ ^ e) ^ (m * (m - 1) / 2) ∣ 174182400 := hcop.dvd_of_dvd_mul_right hdvd
     subst hℓ
     rw [← pow_mul] at h1
@@ -183,27 +185,11 @@ theorem sl_card_false_of_char_d4cls {E : Type} [Field E] [Finite E] (hE : ringCh
     {m : ℕ} (hm : 2 ≤ m) {T : Type*} [Group T] (f : Matrix.SpecialLinearGroup (Fin m) E →* T)
     (hf : Function.Surjective f) (hker : f.ker ≤ Subgroup.center _)
     (hT : Nat.card (T ⧸ Subgroup.center T) = 174182400) : False := by
-  obtain ⟨b, -, -, hb⟩ := InputsL33.exists_card_eq_pow_ringChar (K := E)
+  obtain ⟨b, -, -, hb⟩ := exists_card_eq_pow_ringChar (K := E)
   rw [hE] at hb
   exact sl_card_false_d4cls hb hm f hf hker hT
 
 section Descent
-
-theorem nonempty_centerQuot_equiv_of_surjective_d4cls {G A : Type*} [Group G] [Group A]
-    (ψ : G →* A) (hψ : Function.Surjective ψ) (hker : ψ.ker ≤ Subgroup.center G)
-    (hA : Subgroup.center A = ⊥) : Nonempty ((G ⧸ Subgroup.center G) ≃* A) := by
-  have hZ : Subgroup.center G ≤ ψ.ker := by
-    intro z hz
-    rw [MonoidHom.mem_ker]
-    have h1 : ψ z ∈ Subgroup.center A := by
-      rw [Subgroup.mem_center_iff]
-      intro a
-      obtain ⟨g, rfl⟩ := hψ a
-      rw [← map_mul, ← map_mul, (Subgroup.mem_center_iff.1 hz) g]
-    rw [hA] at h1
-    exact Subgroup.mem_bot.1 h1
-  exact ⟨(QuotientGroup.quotientMulEquivOfEq (le_antisymm hZ hker)).trans
-    (QuotientGroup.quotientKerEquivOfSurjective ψ hψ)⟩
 
 theorem exists_d4_component_d4cls {D : Type} [Group D]
     (hD : CFSG.Models.LieModel D .POmegaPlus 4 2 1) {K : Type} [Group K] [Finite K]
@@ -268,7 +254,7 @@ theorem exists_d4_component_d4cls {D : Type} [Group D]
     have h1 : eA (QuotientGroup.mk' (GLAPPrimeCore 5 ↥J1) y) = 1 := hy
     rw [map_eq_one_iff _ eA.injective] at h1
     exact (QuotientGroup.eq_one_iff y).1 h1
-  obtain ⟨eZ⟩ := nonempty_centerQuot_equiv_of_surjective_d4cls χ hχs hχk
+  obtain ⟨eZ⟩ := nonempty_centerQuot_equiv_of_surjective χ hχs hχk
     (Claims1110l.center_eq_bot_of_lieModel_D4 hD)
   rw [← Nat.card_congr (eJ.symm.trans eZ).symm.toEquiv, hDc]
 
@@ -300,7 +286,7 @@ theorem linear_inner_d4_false {n : ℕ} {k : Type} [Field k] [Finite k] (hk : ri
   have : Fact (Irreducible h.1.1) := ⟨irreducible_of_mem_primaryFactors h.1.2⟩
   have : Finite (AdjoinRoot h.1.1) := Module.finite_of_finite k
   obtain ⟨e⟩ := nonempty_mulEquiv_specialFactor hsq h.1.2
-  obtain ⟨f, hf, hker⟩ := InputsL33.exists_surjective_ker_le_center_map_proj e
+  obtain ⟨f, hf, hker⟩ := Inputs256d.exists_surjective_map_proj e
   have hm : 2 ≤ primaryMultiplicity (glA A : Module.End k (Fin n → k)) h.1.1 := by
     rcases h.2 with h3 | ⟨h2, -⟩
     · omega
@@ -346,7 +332,7 @@ theorem linear_d4_false {S : Type} [Group S] [Finite S] (r : ℕ) (q : TauCeti.P
     exact linear_inner_d4_false hchar hA _ hK' hL'
   · have hβφ : MulAut.congr (h⁻¹ : MulAut _) (MulAut.congr e' α) =
         LinearFlag.fieldAut (r + 1) (GaloisField q.p q.exponent) σ := by
-      rw [InputsL33.congr_self_eq, hβh]
+      rw [mulAut_congr_eq, hβh]
       group
     have hK'' := InputsL33.isComponentOf_map_congr (h⁻¹ : MulAut _) hK'
     rw [hβφ] at hK''
@@ -419,11 +405,11 @@ theorem unitary_d4_false {S : Type} [Group S] [Finite S] (r : ℕ) (q : TauCeti.
     have hσp : orderOf (primeFormFieldFactor h hC hn3 hq' (MulAut.congr e' α)) = 5 :=
       orderOf_eq_prime (by rw [← map_pow, hβ', map_one]) hσ
     obtain ⟨-, -, -, -, -, M, hM⟩ :=
-      CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.unitary_prime_descent_char h hn3 hq' hp5
+      RankThree.UnitaryDescent.unitary_prime_semilinear_field_descent_core h hn3 hq' hp5
         (by norm_num) (MulAut.congr e' α) hord _ rfl hσp
     have hK2 := InputsL33.isComponentOf_map_congr
       ((primeFormConjHom h (idGram F (r + 1)) M)⁻¹ : MulAut _) hK1
-    rw [InputsL33.congr_self_eq, inv_inv, hM] at hK2
+    rw [mulAut_congr_eq, inv_inv, hM] at hK2
     have hL2 := card_centerQuot_map_d4cls
       ((primeFormConjHom h (idGram F (r + 1)) M)⁻¹ : MulAut _) hL1
     obtain ⟨-, g, hg, hgk⟩ :=
@@ -487,19 +473,6 @@ theorem noD4UpOn_unitary_d4cls : NoD4UpOn D4UpUnitaryIdx := by
 end Families
 
 section SympOrders
-
-theorem center_eq_bot_of_simple_perfect_d4cls {G : Type*} [Group G] [IsSimpleGroup G]
-    (hp : commutator G = ⊤) : Subgroup.center G = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center G) with h | h
-  · exact h
-  · exfalso
-    have hc : commutator G = ⊥ := by
-      rw [_root_.commutator_def, eq_bot_iff, Subgroup.commutator_le]
-      intro a _ b _
-      rw [Subgroup.mem_bot, commutatorElement_eq_one_iff_commute]
-      exact Subgroup.mem_center_iff.1 (h ▸ Subgroup.mem_top b) a
-    rw [hp] at hc
-    exact (top_ne_bot (α := Subgroup G)) hc
 
 theorem sp_centerQuot_card_ne_d4cls {F : Type} [Field F] [Finite F] {c : ℕ}
     (hF : Nat.card F = 2 ^ c) {s : ℕ} (hs : 2 ≤ s) (hne : ¬ (s = 2 ∧ Nat.card F = 2)) :
@@ -625,14 +598,14 @@ theorem goodD4_gl_d4cls {E : Type} [Field E] [Fintype E] (hE2 : ringChar E = 2)
   classical
   have hm : 2 ≤ m := by
     by_contra hlt
-    have := isSolvable_gl_of_le_one (E := E) (not_le.1 hlt |> Nat.lt_succ_iff.1)
+    have := lieSEightSp_isSolvable_gl_of_le_one (E := E) (not_le.1 hlt |> Nat.lt_succ_iff.1)
     exact not_isSolvable_of_isQuasisimple_commutator hQ
       (Group.isSolvable_of_isSolvable_injective (f := φ.toMonoidHom) φ.injective)
   have hX := slFactorFacts_holds E m hm (fun _ => h4)
   let θ : Matrix.SpecialLinearGroup (Fin m) E →* Matrix.GeneralLinearGroup (Fin m) E :=
     Matrix.SpecialLinearGroup.toGL
   have hθ : θ.range = commutator (Matrix.GeneralLinearGroup (Fin m) E) := by
-    refine range_eq_commutator_of_perfect θ hX.perfect
+    refine lieSEightSp_range_eq_commutator_of_perfect θ hX.perfect
       (Matrix.GeneralLinearGroup.det : Matrix.GeneralLinearGroup (Fin m) E →* Eˣ) fun g hg => ?_
     rw [MonoidHom.mem_ker] at hg
     have hdet : (g : Matrix (Fin m) (Fin m) E).det = 1 := by
@@ -793,7 +766,7 @@ theorem sp_inner_d4_false {f : ℕ} (hf : 1 ≤ f) (hK : Nat.card K = 2 ^ f) (hr
       SymplecticHigher.proj_surjective hZc x A hc hjoin htame
     obtain ⟨i, hi, rfl⟩ := hcomp K' hK'
     obtain ⟨X, _, _, ψ, hψ, hrange, hXp, hXc⟩ := hgood i hi
-    obtain ⟨g, hg, hgk⟩ := exists_cover_of_range (SymplecticFlag.proj r K) hZc ψ hψ hrange
+    obtain ⟨g, hg, hgk⟩ := lieSEightSp_exists_cover_of_range (SymplecticFlag.proj r K) hZc ψ hψ hrange
     obtain ⟨eX⟩ := nonempty_centralQuotient_mulEquiv hXp g hg hgk
     exact hXc ((Nat.card_congr eX.toEquiv).trans hL)
   by_cases hx1 : x = 1
@@ -842,7 +815,7 @@ open CFSG.ComponentClassification.UnbalancedCatalog (descentField)
 
 theorem exists_card_eq_two_pow_d4cls {E : Type} [Field E] [Finite E] (hE : ringChar E = 2) :
     ∃ c : ℕ, Nat.card E = 2 ^ c := by
-  obtain ⟨c, -, -, hc⟩ := InputsL33.exists_card_eq_pow_ringChar (K := E)
+  obtain ⟨c, -, -, hc⟩ := exists_card_eq_pow_ringChar (K := E)
   rw [hE] at hc
   exact ⟨c, hc⟩
 
@@ -887,7 +860,7 @@ theorem symplectic_d4_false {S : Type} [Group S] [Finite S] (hs : IsSimpleGroup 
         obtain ⟨a, b, hab⟩ := hna
         refine ⟨e' a, e' b, fun h => hab (e'.injective ?_)⟩
         rw [map_mul, map_mul, h]
-      exact CFSG.HardMathSupport.Timmesfeld.Coordinator.center_eq_bot_of_isSimpleGroup hna'
+      exact HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hna'
     have ht5 : t ^ 5 = 1 := by
       have h1 : MulAut.conj (t ^ 5) = 1 := by rw [map_pow, ht, hβ']
       have h2 : t ^ 5 ∈ Subgroup.center (StatedProj (StatedSp r K)) := by
@@ -910,7 +883,7 @@ theorem symplectic_d4_false {S : Type} [Group S] [Finite S] (hs : IsSimpleGroup 
     obtain ⟨-, σ, hσ, h, -, hβeq⟩ := hO.descent 5 Nat.prime_five _ hE hD hord
     have hT'' := InputsL33.isComponentOf_map_congr (h⁻¹ : MulAut _) hT'
     have hφ : MulAut.congr (h⁻¹ : MulAut _) (MulAut.congr e' β) = fieldAut r K σ := by
-      rw [InputsL33.congr_self_eq, hβeq]
+      rw [mulAut_congr_eq, hβeq]
       group
     rw [hφ] at hT''
     have hL'' := card_centerQuot_map_d4cls (h⁻¹ : MulAut _) hL'
@@ -1068,8 +1041,7 @@ end OmegaInner
 
 section OmegaOuter
 
-open CFSG.HardMathSupport.Dickson.DefCharOuter.Export.Sporth (outer_order_prime
-  mem_E_of_pow_eq_one_of_three_lt)
+open CFSG.HardMathSupport.Dickson.DefCharOuter.Export.Sporth (outer_order_prime)
 
 open CFSG.ComponentClassification.CatalogueBOrthogonalSemilinear
 open CFSG.ComponentClassification.CatalogueBOrthogonalPointData
@@ -1119,22 +1091,6 @@ theorem omega_card_eq_d4_arith {a n : ℕ} (ha : 1 ≤ a) (hn : 4 ≤ n) {ε : �
   · rfl
   · norm_num at h
 
-theorem congr_eq_fieldAutT_d4cls {G : Type} [Group G] {K : Type} [Field K] [Finite K]
-    {k : Subfield K} {d : ℕ} {Q : QuadraticForm K (Fin d → K)} {Q' : QuadraticForm K (Fin d → K)}
-    {Q₀' : QuadraticForm k (Fin d → k)} {σ : K ≃+* K} {p : ℕ} (S : SubfieldSetup k Q₀' Q' σ p)
-    (e : G ≃* matrixProjectiveDerived Q) (β : MulAut G) (U : similarityPairs Q)
-    (hUβ : matrixProjectiveConjugationHom Q U = MulAut.congr e β)
-    (Θ : matrixProjectiveDerived Q ≃* matrixProjectiveDerived Q') (g' : similarityPairs Q')
-    (hl : g'.val.left = 1) (hr : g'.val.right = σ)
-    (hΘ : ∀ x, Θ (matrixProjectiveConjugationHom Q U x) =
-      matrixProjectiveConjugationHom Q' g' (Θ x)) :
-    MulAut.congr (e.trans Θ) β = fieldAutT Q' σ S.hQσ := by
-  have hg' : g' = fieldPair Q' σ S.hQσ := Subtype.ext (SemidirectProduct.ext hl hr)
-  refine MulEquiv.ext fun x => ?_
-  have h1 : (MulAut.congr (e.trans Θ) β) x = Θ ((MulAut.congr e β) (Θ.symm x)) := rfl
-  rw [h1, ← hUβ, hΘ, MulEquiv.apply_symm_apply, hg']
-  rfl
-
 theorem card_centerQuot_fieldAutT_component_d4cls {K : Type} [Field K] [Finite K]
     {k : Subfield K} {d : ℕ} {Q₀ : QuadraticForm k (Fin d → k)} {Q : QuadraticForm K (Fin d → K)}
     {σ : K ≃+* K} {p : ℕ} (S : SubfieldSetup k Q₀ Q σ p) {G : Type} [Group G] [Finite G]
@@ -1164,7 +1120,7 @@ theorem card_centerQuot_fieldAutT_component_d4cls {K : Type} [Field K] [Finite K
   have := hsimp
   have : IsSimpleGroup ↥(subfieldDerivedImage k S.hext) := ι.symm.isSimpleGroup
   have hZ : Subgroup.center ↥(subfieldDerivedImage k S.hext) = ⊥ :=
-    CFSG.HardMathSupport.Timmesfeld.Coordinator.center_eq_bot_of_isSimpleGroup
+    HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot
       ⟨ι a, ι b, fun h => hab (ι.injective (by rw [map_mul, map_mul, h]))⟩
   have h1 := (card_centerQuot_map_d4cls E (K := J) rfl).symm
   have h2 := congrArg (fun A : Subgroup (matrixProjectiveDerived Q) =>
@@ -1190,7 +1146,7 @@ theorem omega_outer_plus_d4_false {G : Type} [Group G] [Finite G] {n f : ℕ}
   have hE : MulAut.congr (coordinatePlusWitnessEquiv K e) β ∈
       matrixProjectiveImage (coordinateQuadPlus n K) := by
     rcases (show n = 4 ∨ 5 ≤ n by omega) with h4 | h5
-    · exact mem_E_of_pow_eq_one_of_three_lt hgates hp (by omega) (by rw [← map_pow, hβ, map_one])
+    · exact RankThree.PartOne.FOC.mem_E_of_pow_eq_one hgates hp (by omega) (by rw [← map_pow, hβ, map_one])
     · rw [CFSG.RankThree.PartOne.KCOrthogonalAut.matrixProjectiveImage_eq_top_plus K n h5]
       exact Subgroup.mem_top _
   have hdesc := orthogonal_prime_semilinear_actual_fixed_form_descent' G .POmegaPlus
@@ -1324,19 +1280,6 @@ section OrthFamily
 
 open CFSG.Assembly.LowTwoRank
 
-theorem pow_eq_one_of_conj_pow_d4cls {S : Type} [Group S] (hZ : Subgroup.center S = ⊥) {p : ℕ}
-    {a : S} (h : MulAut.conj a ^ p = 1) : a ^ p = 1 := by
-  have hc : a ^ p ∈ Subgroup.center S := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have h1 := congrArg (fun φ : MulAut S => φ g)
-      (show MulAut.conj (a ^ p) = 1 by rw [map_pow]; exact h)
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h1
-    calc g * a ^ p = a ^ p * g * (a ^ p)⁻¹ * a ^ p := by rw [h1]
-      _ = a ^ p * g := by group
-  rw [hZ, Subgroup.mem_bot] at hc
-  exact hc
-
 @[expose] def D4UpOrthIdx (d : TauCeti.LieTypeIndex) : Prop :=
   (∃ (r : ℕ) (q : TauCeti.PrimePower), d = .D r q ∧ q.p = 2 ∧ q.card ≠ 2 ∧
       ¬ (r = 4 ∧ q.card = 32)) ∨
@@ -1371,7 +1314,7 @@ theorem orthogonal_d4_false {S : Type} [Group S] [Finite S] (hs : IsSimpleGroup 
   by_cases hin : ∃ a : S, MulAut.conj a = β
   · obtain ⟨a, rfl⟩ := hin
     have hZ : Subgroup.center S = ⊥ :=
-      CFSG.HardMathSupport.Timmesfeld.Coordinator.center_eq_bot_of_isSimpleGroup hna
+      HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hna
     exact omega_inner_d4_false ht hG hf2 a (pow_eq_one_of_conj_pow_d4cls hZ hβ) T hT hL
   · have hout : ∀ a : S, MulAut.conj a ≠ β := fun a h => hin ⟨a, h⟩
     rcases ht with rfl | rfl
@@ -1500,15 +1443,6 @@ end ExcTwoArith
 
 section ExcTwoInner
 
-theorem congr_conj_d4cls {S G : Type*} [Group S] [Group G] (e : S ≃* G) (s : S) :
-    MulAut.congr e (MulAut.conj s) = MulAut.conj (e s) := by
-  ext y
-  simp [MulAut.congr_apply, MulAut.conj_apply]
-
-theorem exists_conj_of_congr_d4cls {S G : Type*} [Group S] [Group G] (e : S ≃* G) {β : MulAut S}
-    {g : G} (hg : MulAut.conj g = MulAut.congr e β) : ∃ a : S, MulAut.conj a = β :=
-  ⟨e.symm g, (MulAut.congr e).injective (by rw [congr_conj_d4cls, MulEquiv.apply_symm_apply, hg])⟩
-
 theorem false_of_inner_five_d4cls {S : Type} [Group S] [Finite S] (hZ : Subgroup.center S = ⊥)
     {β : MulAut S} (hβ5 : β ^ 5 = 1) (hβ1 : β ≠ 1) (hin : ∃ a : S, MulAut.conj a = β)
     {T : Subgroup S} (hT : CFSG.Open.IsComponentOf T (fixSubgroup β))
@@ -1557,7 +1491,7 @@ theorem exists_conj_of_pow_five_F4_two_d4cls {S : Type} [Group S]
   have hmem : MulAut.congr e β ∈ Θ.ker := h1
   rw [hker] at hmem
   obtain ⟨g, hg⟩ := hmem
-  exact exists_conj_of_congr_d4cls e hg
+  exact exists_conj_eq_of_conj_eq_mulAutCongr e hg
 
 theorem exists_conj_of_pow_five_E_two_d4cls {S : Type} [Group S] {τ : Tag}
     (hτ : τ = .E6 ∨ τ = .E7) (hm : UntwistedChevalleyModel S τ (2 ^ 1)) (β : MulAut S)
@@ -1601,7 +1535,7 @@ theorem exists_conj_of_pow_five_E_two_d4cls {S : Type} [Group S] {τ : Tag}
       CFSG.ComponentClassification.OuterAutomorphisms.inner (adjointGroup τ K) :=
     (QuotientGroup.eq_one_iff _).1 hy1
   obtain ⟨g, hg⟩ := hinn
-  exact exists_conj_of_congr_d4cls e hg
+  exact exists_conj_eq_of_conj_eq_mulAutCongr e hg
 
 theorem exists_conj_of_pow_five_twistedE6_two_d4cls {S : Type} [Group S]
     (h : ChevalleyExceptionalModel S .twistedE6 2 1) (β : MulAut S) (hβ : β ^ 5 = 1) :
@@ -1611,7 +1545,7 @@ theorem exists_conj_of_pow_five_twistedE6_two_d4cls {S : Type} [Group S]
   obtain ⟨K, _, _, hcard, σ, hσ, ⟨e⟩⟩ := hm'
   obtain ⟨σ', hσ', -⟩ := finite_graph_field_parameter_fields .E6 Nat.prime_two hf1 K hcard
   have hσσ' : σ'.toRingHom = σ := RingHom.ext fun c => by
-    rw [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hσ', hσ]
+    rw [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, hσ', hσ]
   subst hσσ'
   obtain ⟨-, -, -, -, -, -, -, -, ⟨Θ, -, -, hker, -, hcube, -⟩, -, -, -, ⟨E⟩, -⟩ :=
     twisted_E6_all_characteristic_exact_automorphism_normal_form Nat.prime_two hf1 K hcard σ' hσ'
@@ -1633,7 +1567,7 @@ theorem exists_conj_of_pow_five_twistedE6_two_d4cls {S : Type} [Group S]
   have h2 := (QuotientGroup.eq_one_iff (N := (twistedE6Inn K σ').subgroupOf H) _).1 hy1
   rw [Subgroup.mem_subgroupOf] at h2
   obtain ⟨g, hg⟩ := h2
-  exact exists_conj_of_congr_d4cls (e.trans E) hg
+  exact exists_conj_eq_of_conj_eq_mulAutCongr (e.trans E) hg
 
 theorem noD4UpOn_excTwo_d4cls : NoD4UpOn D4UpExcTwoIdx := by
   intro K _ _ hK hO d hd he D _ hD x hx
@@ -1641,7 +1575,7 @@ theorem noD4UpOn_excTwo_d4cls : NoD4UpOn D4UpExcTwoIdx := by
   have hna := CFSG.ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian K hK.1
   have := hK.1.2
   have hZ : Subgroup.center (K ⧸ Subgroup.center K) = ⊥ :=
-    CFSG.HardMathSupport.Timmesfeld.Coordinator.center_eq_bot_of_isSimpleGroup hna
+    HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hna
   obtain ⟨dd, hv⟩ := d
   obtain ⟨e⟩ := he
   have hq : ∃ q : TauCeti.PrimePower, q.card = 2 ∧ (dd = .F4 q ∨ dd = .E6 q ∨ dd = .twistedE6 q ∨
@@ -1654,7 +1588,7 @@ theorem noD4UpOn_excTwo_d4cls : NoD4UpOn D4UpExcTwoIdx := by
     | trialityD4 q => exact ⟨q, hd, Or.inr (Or.inr (Or.inr (Or.inr rfl)))⟩
     | _ => exact hd.elim
   obtain ⟨q, hq2, hdd⟩ := hq
-  obtain ⟨hp, hf⟩ := CFSG.LocalAnalysis.GLTheoremA.primePower_eq_of_card_eq (r := 2) (s := 1)
+  obtain ⟨hp, hf⟩ := primePower_eq_of_card_pow (r := 2) (s := 1)
     Nat.prime_two one_pos (hq2.trans (by norm_num))
   have hF : CFSG.Yardstones.Md42047359a2a.lieFamily dd = .exceptional := by
     rcases hdd with rfl | rfl | rfl | rfl | rfl <;> rfl

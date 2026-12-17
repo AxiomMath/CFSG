@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614K292NIndex
 public import CFSG.RankThree.PartTwo.Sec15.KSL3TwoProofDiag
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.IsDiag
 
 public section
 
@@ -183,9 +185,9 @@ theorem mem_threeFrame_iff (hK : PiField π p f K) (hq : ModThree π (p ^ f))
           _ = P⁻¹ * (g * (P * u * P⁻¹)) * P := by rw [hcomm]
           _ = (P⁻¹ * g * P) * u := by group
       rw [← Units.val_mul, ← Units.val_mul, e]
-    · rw [← GeneralLinearGroup.val_det_apply, det_conj_inv, det_eq_one_of_mem_slPi hK hgL,
+    · rw [← GeneralLinearGroup.val_det_apply, det_inv_conj, det_eq_one_of_mem_slPi hK hgL,
         Units.val_one]
-    · rw [conj_inv_pow, hg3, mul_one, inv_mul_cancel]
+    · rw [t148_conj_pow, hg3, mul_one, inv_mul_cancel]
 
 end Conjuncts
 

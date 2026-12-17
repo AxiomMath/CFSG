@@ -1,7 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.AGL81I.Section3.ThreeNineSporCentLines
-public import Certificates.Certificate1322011
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import Certificates.Kernel.CoreD2K.Co2Cent.Glue
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -15,13 +17,13 @@ theorem centralizers_eq_top_Co2
     (hA : IsElemAbelian 5 A) (hc : Nat.card A = 5 ^ 2) (Y : Subgroup K)
     (hY : ∀ y ∈ A, y ≠ 1 → Subgroup.centralizer {y} ≤ Y) : Y = ⊤ := by
   obtain ⟨e₁⟩ := hK
-  obtain ⟨E, hEc, hE⟩ := Certificates.certificate1322011
+  obtain ⟨E, hEc, hE⟩ := CertificateChecks.KernelCoreD2K.Co2Cent.exists_cent_gens_co2P
   refine eq_top_of_mulEquiv_cent Nat.prime_five
     (e₁.trans CFSG.Sporadic.Co2Cert.co2PermEquiv) hEc ?_
     (fun B hBE hBe hBc => (hE B hBE hBe hBc).elim fun _ hΓ => eq_top_of_cent_gens hΓ.1 hΓ.2)
     A hA hc Y hY
   rw [← Nat.card_congr CFSG.Sporadic.Co2Cert.co2PermEquiv.toEquiv, CFSG.Sporadic.Co2.card_Co2]
-  exact factorization_eq_of_pow_dvd Nat.prime_five (by norm_num) (by norm_num) (by norm_num)
+  exact factorization_eq_of_dvd Nat.prime_five (by norm_num) (by norm_num) (by norm_num)
 
 end CFSG.LocalAnalysis.AGL81I.Section3.SporCent
 
@@ -46,7 +48,7 @@ theorem false_of_co2
   have hcP : Nat.card (Outer CFSG.Sporadic.Co2Cert.co2P) = 1 :=
     Nat.card_eq_one_iff_unique.mpr ⟨⟨fun a b => (hP a).trans (hP b).symm⟩, ⟨1⟩⟩
   refine h.false_of_centralizers_eq_top
-    (SporCent.center_eq_bot_of_not_prime (by rw [hcK]; norm_num)) ?_
+    (ComponentClassification.StandardRecognition.center_eq_bot_of_not_prime (by rw [hcK]; norm_num)) ?_
     (SporCent.centralizers_eq_top_Co2 ↥K ⟨e⟩)
   rw [Nat.card_congr (equivalence (e.trans CFSG.Sporadic.Co2Cert.co2PermEquiv)).toEquiv, hcP]
   norm_num

@@ -14,8 +14,7 @@ public meta import Certificates.Data.CFSGNative.Fi22.Local
 public meta import Certificates.Data.CFSGNative.Th.Tables
 public meta import Certificates.Data.CFSGNative.Th.Orbit
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.NativeDataInputs
-public import Certificates.Certificate3180
-public import Certificates.Certificate3180Base
+import Certificates.Kernel.UnitarySix.LettersBase
 
 public section
 
@@ -27,7 +26,7 @@ open CFSG.ComponentClassification.M12Cover CFSG.Sporadic.Schreier.Co3.Native
 open CFSG.Monster.B.Co2.Native CFSG.PSL3Four.Native
 
 theorem letterT_ok : ∀ k < 46, involOK (letterT k) = true :=
-  Certificates.certificate3180
+  CertificateChecks.KernelU6.cert3180
 
 @[expose] def letter (k : ℕ) (hk : k < 46) : Equiv.Perm (Fin 693) :=
   tab (involPerm (letterT k) (letterT_ok k hk))

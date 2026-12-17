@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.L5.HFV
 public import Certificates.Data.Kernel.L5.HFQ
 public import CFSG.Certificates.Kernel.L5.HFCSound
+import CFSG.Init.Prelude
 
 public section
 
@@ -11,20 +12,11 @@ namespace CFSG.Certificates.Kernel.L5H
 open Equiv Perm CFSG.Certificates.Kernel.PkCV CFSG.KC.Enum CFSG.Certificates.Kernel.L5S
   CFSG.GH74.GLS.C3.Layer2.L5 CFSG.GH74.GLS.C3.Layer2.L5.HF CFSG.GH74.GLS.C3.Layer2.Model
 
-theorem nbeq (a b : Nat) : Nat.beq a b = (a == b) := by
-  rw [Bool.eq_iff_iff, beq_iff_eq, Nat.beq_eq]
-
-theorem nbeq_dec (a b : Nat) : Nat.beq a b = decide (a = b) := by
-  rw [Bool.eq_iff_iff, decide_eq_true_iff, Nat.beq_eq]
-
-theorem nble_dec (a b : Nat) : Nat.ble a b = decide (a ≤ b) := by
-  rw [Bool.eq_iff_iff, decide_eq_true_iff, Nat.ble_eq]
-
 theorem memV_eq (a : Nat) : ∀ l : List Nat, memV a l = decide (a ∈ l)
   | [] => rfl
   | b :: t => by
     change Bool.rec (motive := fun _ => Bool) (memV a t) true (Nat.beq a b) = decide (a ∈ b :: t)
-    rw [memV_eq a t, nbeq_dec]
+    rw [memV_eq a t, cen_beq]
     by_cases h : a = b
     · rw [decide_eq_true h, decide_eq_true (List.mem_cons.2 (Or.inl h))]
     · rw [decide_eq_false h]
@@ -82,7 +74,7 @@ theorem orbListV_eq (gs : List (CV 16)) (k : Nat) :
 
 theorem n24PreV_eq (x : CV 16) : n24PreV x.1 = n24PreC x := by
   unfold n24PreV n24PreC
-  simp only [imgV_eq, pN_Qpl, pN_Ppl, nbeq]
+  simp only [imgV_eq, pN_Qpl, pN_Ppl, nbeq_eq]
   rfl
 
 theorem fam0L_pN : fam0L.map pN = [18465, 9345, 15, 33345] := by decide
@@ -97,7 +89,7 @@ theorem all_pN_mem (L : List (Finset (Fin 16))) (o : List Nat) :
 theorem n24TailV_eq (GN : List Nat) (MP : Nat) (x : CV 16) (o : List Nat) :
     n24TailV GN MP x o = n24TailN GN MP x o := by
   unfold n24TailV n24TailN
-  rw [all_pN_mem, all_pN_mem, fam0L_pN, fam1L_pN, imgV_eq, pN_Ppl, nbeq]
+  rw [all_pN_mem, all_pN_mem, fam0L_pN, fam1L_pN, imgV_eq, pN_Ppl, nbeq_eq]
   simp only [List.all_cons, List.all_nil, Bool.and_true, Bool.and_assoc]
 
 theorem n24ChkV_eq (GN : List Nat) (MP : Nat) (x : CV 16) :
@@ -105,7 +97,7 @@ theorem n24ChkV_eq (GN : List Nat) (MP : Nat) (x : CV 16) :
   unfold n24ChkV n24ChkN
   have e : [yC.1, wC.1, x.1] = [yC, wC, x].map Subtype.val := rfl
   rw [e, orbListV_eq, orbListV_eq]
-  simp only [dedupV_eq, n24TailV_eq, nbeq_dec, nble_dec]
+  simp only [dedupV_eq, n24TailV_eq, cen_beq, ble_dec]
 
 theorem n24EntryV_eq (GN : List Nat) (MP : Nat) (x : CV 16) :
     n24EntryV GN MP x = n24EntryN GN MP x := by

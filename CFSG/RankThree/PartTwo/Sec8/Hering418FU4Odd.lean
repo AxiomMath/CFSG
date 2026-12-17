@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec8.Hering418FU4
 public import CFSG.RankThree.PartTwo.Sec8.Hering418FU4Diag
 public import CFSG.RankThree.PartTwo.Sec8.Hering418FDich
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -36,7 +37,7 @@ theorem Cfg.false_of_blockData (c : Cfg L K a b)
     (hK : K ∈ thetaComponentsIn (L ⊓ Subgroup.centralizer {b}))
     {y₀ w : L ⧸ aschbacherSolvableCore 3 L} (hα : c.alpha = MulAut.conj y₀)
     (hβ : c.beta = MulAut.conj w) (hBD : BlockData (Subgroup.centralizer {w}) y₀) : False := by
-  have hKq := Sec6.isQuasisimple_of_mem_thetaComponentsIn hK
+  have hKq := Sec18.quasisimple_of_mem_thetaComponentsIn hK
   have hCb := barCentralizer_eq_centralizer c hβ
   have hYC : Sec8.imageModTheta L K ≤ Subgroup.centralizer {w} :=
     (imageModTheta_le_barCentralizer_of_le c.hbL c.hb3 c.hKL c.hKb).trans hCb.le
@@ -65,7 +66,7 @@ theorem Cfg.false_of_blockData (c : Cfg L K a b)
   set π : K →* K ⧸ aschbacherSolvableCore 3 K := QuotientGroup.mk' (aschbacherSolvableCore 3 K)
     with hπ
   have hπJ : (Jh.map π).Normal := hJhn.map π (QuotientGroup.mk'_surjective _)
-  rcases Sec6.subnormal_le_center_or_eq_top_of_isQuasisimple hKq
+  rcases OddStandard.SmallF3.Omega.subnormal_le_center_or_eq_top_of_isQuasisimple' hKq
     (Subgroup.Normal.isSubnormal hπJ) with hcen | htop
   ·
     exfalso
@@ -131,8 +132,8 @@ theorem u4OddInner : U4OddInner := by
   obtain ⟨w, hw⟩ := hβI
   have hk1 : 1 ≤ k := hko.pos
   have hZ : Subgroup.center (L ⧸ aschbacherSolvableCore 3 L) = ⊥ :=
-    KFacts.center_eq_bot_of_mulEquiv_fwd e.symm (center_projSU_four hk1)
-  have hinj := conj_injective_of_center_eq_bot hZ
+    center_eq_bot_congr e.symm (Sec4.RonanK432.center_projSU_four_two_eq_bot hk1)
+  have hinj := conj_injective_of_center_bot hZ
   have hw3 : w ^ 3 = 1 := hinj (by rw [map_pow, hw, map_one]; exact c.beta_pow_three)
   have hy3 : y₀ ^ 3 = 1 := hinj (by rw [map_pow, hy₀, map_one]; exact c.alpha_pow_three)
   have hwy : w * y₀ = y₀ * w :=

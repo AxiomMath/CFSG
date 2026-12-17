@@ -131,7 +131,7 @@ theorem sporCompData_J4 :
   exfalso
   have eJ : G ≃* Sporadic.J4.J := e.trans (Sporadic.J4.seedEquiv Sporadic.J4.j4Facts.mat)
   have hcard : Nat.card (Outer G) = Nat.card (Outer Sporadic.J4.J) := by
-    have h := @Sporadic.J4Schreier.card_outer_congr G Sporadic.J4.J _
+    have h := @RankThree.PartOne.card_outer_eq_of_mulEquiv G Sporadic.J4.J _
       (Subgroup.toGroup Sporadic.J4.J) eJ
     exact h
   have hodd : Odd (Nat.card (Outer G)) := by

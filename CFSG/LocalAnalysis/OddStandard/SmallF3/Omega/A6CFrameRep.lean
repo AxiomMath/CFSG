@@ -33,9 +33,9 @@ private lemma a6cFrameRep_piOrth (fr : NFrame Q (Fin n) c) :
   rw [a6cFrameRep_apply, coe_orthToSim, coe_piOrth_apply]
   by_cases hij : i = j
   · rw [hij]
-    simp [map_neg, Finsupp.neg_apply]
+    simp [map_neg]
   · have hji : j ≠ i := fun h => hij h.symm
-    simp [map_neg, Finsupp.neg_apply, hij]
+    simp [map_neg, hij]
 
 omit [FiniteDimensional (ZMod 3) V] in
 theorem a6cFrameRep_injective (fr : NFrame Q (Fin n) c) : Function.Injective (a6cFrameRep fr) := by

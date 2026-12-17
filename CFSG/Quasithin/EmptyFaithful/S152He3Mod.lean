@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1HeAut
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1Disp
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -123,7 +124,7 @@ theorem two_pow_eight_le_index_fixV_of_he
     exact ⟨c, hc, tX, Subgroup.mem_zpowers t, rfl⟩
   have key := two_pow_le_index_pow_of_mem hW Φ (B := Subgroup.zpowers t) cs hcs (p := 17)
     (by norm_num) hx17 hmem
-  rw [orderOf_two_zmod_17, hlen] at key
+  rw [orderOf_two_zmod_seventeen, hlen] at key
   exact key
 
 end HeModule

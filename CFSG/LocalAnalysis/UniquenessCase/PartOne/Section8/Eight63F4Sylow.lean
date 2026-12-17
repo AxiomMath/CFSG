@@ -155,7 +155,7 @@ theorem exists_sylow_abelian_of_lieModel_twistedF4
   have hTcard : Nat.card T = (Nat.card K - 1) ^ 2 :=
     card_reeTorusPart (K := K) (a := a) hK'
   have hTfac : (Nat.card T).factorization r = (Nat.card Gf).factorization r := by
-    rw [hTcard, Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul, hGfac]
+    rw [hTcard, Nat.factorization_pow, smul_apply, smul_eq_mul, hGfac]
   have hTcomm : IsMulCommutative ↥T :=
     isMulCommutative_reeTorusPart (t := ReeTag.F4) (K := K) (a := a)
   obtain ⟨P⟩ := Sylow.nonempty (p := r) (G := T)

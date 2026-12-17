@@ -2,6 +2,7 @@ module
 
 public import CFSG.Timmesfeld.Transvection.TriangleAb
 public import CFSG.Timmesfeld.ARS.Sec8HypQuot
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -304,7 +305,7 @@ theorem card_quotMap : Nat.card (quotMap (A ⊔ E ⊔ B) A) = Nat.card A := by
   have : Nat.card (quotMap (A ⊔ E ⊔ B) A) = Nat.card (A.subgroupOf (A ⊔ E ⊔ B)) := by
     rw [quotMap, ← SetLike.coe_sort_coe, Subgroup.coe_map, Nat.card_image_of_injOn hinj]
     rfl
-  rw [this, card_subgroupOf_of_le hAY]
+  rw [this, natCard_subgroupOf_eq_natCard_of_le hAY]
 
 theorem exists_isNaturalModule_quot (hq : 4 ≤ Nat.card A) : ∃ n : ℕ, Nat.card A = 2 ^ n ∧
     ∃ φ : ↥(quotMap (A ⊔ E ⊔ B) E ⊔ quotMap (A ⊔ E ⊔ B) A) ≃*

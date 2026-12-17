@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81I.Section9.LowDimSection.CentralSection
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81I.Section9.LowDimSection.Components
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81I.Section9.AutRankThree.Core
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
 
 public section
 
@@ -18,11 +19,6 @@ private theorem surjective_comp_subtype_iff {Y S : Type*} [Group Y] [Group S] (�
     (H : Subgroup Y) : Function.Surjective (ψ.comp H.subtype) ↔ H.map ψ = ⊤ := by
   rw [← MonoidHom.range_eq_top, MonoidHom.range_comp, Subgroup.range_subtype]
 
-private theorem commutator_eq_top_of_simple {S : Type*} [Group S] [IsSimpleGroup S]
-    (hS : ¬ IsMulCommutative S) : commutator S = ⊤ := by
-  exact (IsSimpleGroup.eq_bot_or_eq_top_of_normal _).resolve_left fun h =>
-    hS ((_root_.commutator_eq_bot_iff (G := S)).mp h)
-
 private theorem isPerfect_of_minimal {Y S : Type*} [Group Y] [Group S] [IsSimpleGroup S]
     (hS : ¬ IsMulCommutative S) {ψ : Y →* S} (hψ : Function.Surjective ψ)
     (hmin : ∀ H : Subgroup Y, H ≠ ⊤ → ¬ Function.Surjective (ψ.comp H.subtype)) :
@@ -31,14 +27,6 @@ private theorem isPerfect_of_minimal {Y S : Type*} [Group Y] [Group S] [IsSimple
   rw [surjective_comp_subtype_iff, commutator_def, Subgroup.map_commutator,
     ← MonoidHom.range_eq_map, MonoidHom.range_eq_top.mpr hψ, ← commutator_def]
   exact commutator_eq_top_of_simple hS
-
-private theorem not_forall_mul_comm {Q : Type*} [Group Q] (hQ : CFSG.IsQuasisimple Q) :
-    ¬ ∀ a b : Q, a * b = b * a := by
-  intro h
-  obtain ⟨a, b, hab⟩ := hQ.2.2
-  obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b
-  exact hab (by rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, h a b])
 
 private theorem ker_eq_center {Y S : Type*} [Group Y] [Group S] [IsSimpleGroup S]
     (hS : ¬ IsMulCommutative S) (hY : CFSG.IsQuasisimple Y) {ψ : Y →* S}
@@ -72,7 +60,7 @@ private theorem map_centralizer_eq_bot_of_isComponent {Y S : Type*} [Group Y] [G
   refine (map_eq_bot_or_eq_top_of_normal hψ inferInstance).resolve_right fun h => ?_
   have htop : Subgroup.centralizer (Q : Set Y) = ⊤ :=
     by_contra fun hne => hmin _ hne ((surjective_comp_subtype_iff ψ _).mpr h)
-  refine not_forall_mul_comm hQ.1 fun a b => Subtype.ext ?_
+  refine Quasithin.Insp9.qs_not_commutative hQ.1 fun a b => Subtype.ext ?_
   have hb : (b : Y) ∈ Subgroup.centralizer (Q : Set Y) := htop ▸ Subgroup.mem_top _
   exact Subgroup.mem_centralizer_iff.mp hb a a.2
 

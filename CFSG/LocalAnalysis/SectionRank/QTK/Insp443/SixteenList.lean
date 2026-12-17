@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Vol2.KGFactC31Hex
 public import CFSG.Quasithin.AppendixH.H14.H141Octad
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Outside.OutGH23Main
 public import CFSG.Quasithin.Vol2.Ch3Sec1L319G6S66Perf
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -15,10 +17,6 @@ open CFSG.GH74.GLS.Bg.TwoGroups
 open scoped commutatorElement
 
 private theorem seven_dvd_card_alt_eight : 7 ∣ Nat.card (alternatingGroup (Fin 8)) := by
-  rw [nat_card_alternatingGroup, Nat.card_fin]
-  decide
-
-private theorem seven_dvd_card_alt_seven : 7 ∣ Nat.card (alternatingGroup (Fin 7)) := by
   rw [nat_card_alternatingGroup, Nat.card_fin]
   decide
 
@@ -174,16 +172,16 @@ theorem KConfig.sixteen_list
   · obtain ⟨f⟩ := h8
     exact (hno7 f seven_dvd_card_alt_eight).elim
   · obtain ⟨f⟩ := h7a
-    exact (hno7 f seven_dvd_card_alt_seven).elim
+    exact (hno7 f r1d_seven_dvd).elim
   · obtain ⟨f⟩ := h6p
-    exact (CFSG.Quasithin.H13.L319.S66.not_isPerfect_of_mulEquiv_perm (m := 6) (by norm_num) f
+    exact (not_isPerfect_of_mulEquiv_perm (m := 6) (by norm_num) f
       hPperf).elim
   · obtain ⟨f⟩ := h6
     exact Or.inl ⟨f⟩
   · obtain ⟨f⟩ := hgl
     exact (hno7 f seven_dvd_card_GL_three).elim
   · obtain ⟨f⟩ := h5p
-    exact (CFSG.Quasithin.H13.L319.S66.not_isPerfect_of_mulEquiv_perm (m := 5) (by norm_num) f
+    exact (not_isPerfect_of_mulEquiv_perm (m := 5) (by norm_num) f
       hPperf).elim
   · obtain ⟨f⟩ := h5
     exact Or.inr ⟨f⟩

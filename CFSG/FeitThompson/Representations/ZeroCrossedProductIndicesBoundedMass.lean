@@ -107,13 +107,6 @@ theorem coe_nu_eq_dadeMap (i : I) (f : Submodule.span ℤ (Set.range (ξ i)))
   exact hτ i _ F hf
 
 omit [∀ i, Finite (ι i)] in
-include hodd hDade hA hS hIrr hν hτ in
-theorem isFullCoherentFamily_apply (i : I) :
-    IsFullCoherentFamily (ξ i) (τ i) (ν i) (totalDadeSupport (A i) (J i)) :=
-  isFullCoherentFamily_of_isDadeData hodd (hDade i) (hA i) (hS i) (hIrr i)
-    (fun f hf => hτ i f ⟨_, hf⟩ rfl) (hν i)
-
-omit [∀ i, Finite (ι i)] in
 include hodd hDade hA hS hIrr hν hτ hζ1 hdisj in
 theorem crossedProd_ne_zero {i j : I} (hij : i ≠ j) (h : crossedProd A J H ξ ν k₀ j i = 0) :
     crossedProd A J H ξ ν k₀ i j ≠ 0 := by

@@ -8,6 +8,9 @@ public import CFSG.Quasithin.EmptyFaithful.F918C5
 public import CFSG.Quasithin.Background.F918J3
 public import CFSG.Quasithin.Background.SmithB45SL3L32
 public import CFSG.CharacterTheory.Wreathed.PrimewisePerfectLift
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -17,36 +20,6 @@ open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.LieType.BorelTits CFSG.Q
 open CFSG.QuasithinUnique.Setup.Layer.Actor CFSG.QuasithinUnique.Vol2Native.A312L.Seven
 
 attribute [local instance] commGroupOfFact
-
-theorem center_eq_bot_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    (h : Subgroup.center Y = ⊥) : Subgroup.center X = ⊥ := by
-  rw [eq_bot_iff]
-  intro z hz
-  have hez : e z ∈ Subgroup.center Y := Subgroup.mem_center_iff.mpr fun y => by
-    obtain ⟨x, rfl⟩ := e.surjective y
-    rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hz x]
-  rw [h, Subgroup.mem_bot] at hez
-  exact Subgroup.mem_bot.mpr (e.injective (hez.trans (map_one e).symm))
-
-theorem conj_mem_centSec {W : Type*} [CommGroup W] {U D : Subgroup W} {g c : MulAut W}
-    (hgU : g ∈ stabSub U) (hgD : g ∈ stabSub D) (hc : c ∈ centSec U D) :
-    g * c * g⁻¹ ∈ centSec U D :=
-  CFSG.Quasithin.StabLat.conj_mem_centSec hgU hgD hc
-
-theorem mem_stabSub_fixV_of_conj {W : Type*} [CommGroup W] {X : Subgroup (MulAut W)}
-    {a : MulAut W} (h1 : ∀ m ∈ X, a * m * a⁻¹ ∈ X) (h2 : ∀ m ∈ X, a⁻¹ * m * a ∈ X) :
-    a ∈ stabSub (fixV X) := by
-  intro u
-  constructor
-  · intro hu m hm
-    have h3 := hu _ (h1 m hm)
-    rw [MulAut.mul_apply, MulAut.mul_apply, MulAut.inv_apply_self] at h3
-    exact a.injective h3
-  · intro hu m hm
-    have h3 := hu _ (h2 m hm)
-    rw [MulAut.mul_apply, MulAut.mul_apply] at h3
-    have h4 := congrArg a h3
-    rwa [MulAut.apply_inv_self] at h4
 
 theorem mem_stabSub_inf {W : Type*} [CommGroup W] {A B : Subgroup W} {g : MulAut W}
     (hA : g ∈ stabSub A) (hB : g ∈ stabSub B) : g ∈ stabSub (A ⊓ B) := fun u =>
@@ -110,7 +83,7 @@ theorem autSec_eq_of_T_le (hA21 : AsA21SQTKSection) (S : Setting147 G T L V H)
   have hB4 := lred3_b4Hyp hA21 hD hMp hO2
   have hqh := lred3_qhatOf_autSec hD3 hMp hT
   obtain ⟨φ⟩ := isPSL_three_two_iff.mp hP
-  have hSL : IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) := slThree_isSimple
+  have hSL : IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) := ClassicalInvolution.Q3.TL4.isSimpleGroup_sl3Two
   have hS' : IsSimpleGroup (↥K ⧸ CFSG.pCore 2 ↥K) := ((cStarEquiv K).symm.trans φ).isSimpleGroup
   have hne : autIH (fsuV1 T V) I H K ≠ ⊥ := by
     rw [autIH_eq_map hF hKH]
@@ -131,7 +104,7 @@ theorem autSec_eq_of_T_le (hA21 : AsA21SQTKSection) (S : Setting147 G T L V H)
   let e2 := autSubEquivOfFaithful hLs hfaith
   let e1 := B5.secEquiv _ (InternalSec.le_stabSub_top _) hQS.stabKC hQS.faithful
   let eLs := e1.symm.trans (e2.symm.trans (e3.symm.trans ((cStarEquiv K).symm.trans φ)))
-  have hZ := center_eq_bot_of_mulEquiv eLs sl3_center_eq_bot
+  have hZ := GorensteinWalter.center_eq_bot_of_mulEquiv eLs sl3_center_eq_bot
   have hType : B42TypeL32 _ :=
     ⟨hZ, isPSL_three_two_iff.mpr ⟨(QuotientGroup.quotientMulEquivOfEq hZ).trans
       (QuotientGroup.quotientBot.trans eLs)⟩⟩
@@ -243,7 +216,7 @@ theorem actH_mem_stabSub_inf (hF : HypF918 T V L (fsuV1 T V) V H K) (hK₀ : con
     rw [autIH_eq_map hF hF.K₀_le_H, hK₀]
   refine mem_stabSub_inf ((actH_mem_stabSub_subM_iff hF.H_le_normalizer_V₁
     (hF.conjClosure_le_normalizer_V₁ hIU) (le_normalizer_conjClosure I H) hV₁I
-    (le_conjClosure I H) ⟨h, hh⟩).mpr hnI) (mem_stabSub_fixV_of_conj ?_ ?_)
+    (le_conjClosure I H) ⟨h, hh⟩).mpr hnI) (mem_stabSub_fixV ?_ ?_)
   · intro m hm
     rw [hMpK] at hm ⊢
     obtain ⟨k', hk', rfl⟩ := hm
@@ -281,7 +254,7 @@ theorem mem_pCoreOf_of_centSec (hF : HypF918 T V L (fsuV1 T V) V H K)
     (actH_mem_stabSub_subM_iff hF.H_le_normalizer_V₁ (hF.conjClosure_le_normalizer_V₁ hIU)
       (le_normalizer_conjClosure I H) hV₁I (le_conjClosure I H) ⟨h, hh⟩).mpr hn
   obtain ⟨φ⟩ := isPSL_three_two_iff.mp hP
-  have hSL : IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) := slThree_isSimple
+  have hSL : IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) := ClassicalInvolution.Q3.TL4.isSimpleGroup_sl3Two
   set π₀ : ↥K →* Matrix.SpecialLinearGroup (Fin 3) (ZMod 2) :=
     φ.toMonoidHom.comp (QuotientGroup.mk' _) with hπ₀
   have hπ₀s : Function.Surjective π₀ := φ.surjective.comp (QuotientGroup.mk'_surjective _)
@@ -292,7 +265,7 @@ theorem mem_pCoreOf_of_centSec (hF : HypF918 T V L (fsuV1 T V) V H K)
   have hNn : N.Normal := ⟨fun n hn g => by
     show ψ (Subgroup.inclusion hKH (g * n * g⁻¹)) ∈ centSec V' D
     rw [map_mul, map_mul, map_inv, map_mul, map_mul, map_inv]
-    exact conj_mem_centSec (hstab _ _ (hKI' g.2))
+    exact StabLat.conj_mem_centSec (hstab _ _ (hKI' g.2))
       (actH_mem_stabSub_inf hF hK₀ hV₁I hIU _ (hKI' g.2) (Subgroup.le_normalizer g.2)) hn⟩
   have hNm := hNn.map π₀ hπ₀s
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (N.map π₀) with hb | htop
@@ -387,7 +360,7 @@ theorem false_of_centSec (hF : HypF918 T V L (fsuV1 T V) V H K) (hK₀ : conjClo
     simp only [Subgroup.coe_mul, Subgroup.coe_inv]
     group
   rw [e2, map_mul, map_mul, map_mul, map_inv, map_inv]
-  exact Subgroup.mul_mem _ ha (conj_mem_centSec hbV hb (Subgroup.inv_mem _ ha))
+  exact Subgroup.mul_mem _ ha (StabLat.conj_mem_centSec hbV hb (Subgroup.inv_mem _ ha))
 
 theorem false_of_T_le_normalizer_I (hA21 : AsA21SQTKSection) (S : Setting147 G T L V H)
     (hF : HypF918 T V L (fsuV1 T V) V H K) (hK₀ : conjClosure K T = K)

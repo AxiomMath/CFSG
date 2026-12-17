@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1F3L57Aut
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1F3Sat
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitQuotientHyp
 public import CFSG.GH74.GLS.Stage1.Thm6.Prod.Resid
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Walter.W67.W1Prop24B
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public noncomputable section
 
@@ -16,79 +20,18 @@ namespace F3L57
 
 variable {G : Type} [Group G]
 
-theorem isSubnormal_subgroupOf_of_le {A D C : Subgroup G} (hDC : D ≤ C)
-    (h : (A.subgroupOf C).IsSubnormal) : (A.subgroupOf D).IsSubnormal := by
-  have h1 := h.subgroupOf (K := D.subgroupOf C)
-  have heq : A.subgroupOf D = ((A.subgroupOf C).subgroupOf (D.subgroupOf C)).comap
-      (subgroupOfEquivOfLe hDC).symm.toMonoidHom := by
-    ext x
-    exact Iff.rfl
-  rw [heq]
-  exact h1.comap _
-
-theorem le_normalizer_map_subtype {H : Subgroup G} (K : Subgroup ↥H) [K.Normal] :
-    H ≤ normalizer ((K.map H.subtype : Subgroup G) : Set G) := by
-  intro h hh
-  rw [mem_normalizer_iff]
-  intro x
-  constructor
-  · rintro ⟨k, hk, rfl⟩
-    exact ⟨⟨h, hh⟩ * k * ⟨h, hh⟩⁻¹, (inferInstance : K.Normal).conj_mem k hk _, rfl⟩
-  · rintro ⟨k, hk, hkx⟩
-    refine ⟨⟨h, hh⟩⁻¹ * k * ⟨h, hh⟩⁻¹⁻¹, (inferInstance : K.Normal).conj_mem k hk _, ?_⟩
-    have h1 : (k : G) = h * x * h⁻¹ := hkx
-    simp only [coe_subtype, coe_mul, coe_inv, inv_inv, h1]
-    group
-
 variable [Finite G]
-
-theorem map_pPrimeCore_eq_inf {N A : Subgroup G} (hNA : N ≤ A)
-    (hN : (N.subgroupOf A).IsSubnormal) :
-    (pPrimeCore 2 ↥N).map N.subtype = N ⊓ (pPrimeCore 2 ↥A).map A.subtype := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have key := CFSG.LocalCores.prime_set_core_subnormal_intersection
-    {q : Nat.Primes | q.val ≠ 2} hN
-  rw [← pPrimeCore_eq_piCore, ← pPrimeCore_eq_piCore] at key
-  let e : ↥(N.subgroupOf A) ≃* ↥N := subgroupOfEquivOfLe hNA
-  have h1 : (pPrimeCore 2 ↥N).map N.subtype =
-      ((pPrimeCore 2 ↥(N.subgroupOf A)).map (N.subgroupOf A).subtype).map A.subtype := by
-    rw [← pPrimeCore_map_iso 2 e, map_map, map_map]
-    rfl
-  rw [h1, key, Subgroup.map_inf_eq _ _ A.subtype A.subtype_injective, subgroupOf_map_subtype,
-    inf_eq_left.mpr hNA]
 
 theorem map_pPrimeCore_le_of_normal {W H : Subgroup G} (hWH : W ≤ H)
     (hW : (W.subgroupOf H).Normal) :
     (pPrimeCore 2 ↥W).map W.subtype ≤ (pPrimeCore 2 ↥H).map H.subtype := by
-  rw [map_pPrimeCore_eq_inf hWH hW.isSubnormal]
+  rw [UnbalancedCorr.map_pPrimeCore_eq_inf_of_subgroupOf hWH hW.isSubnormal]
   exact inf_le_right
-
-omit [Finite G] in
-theorem odd_card_pPrimeCore (Y : Type*) [Group Y] [Finite Y] :
-    Odd (Nat.card (pPrimeCore 2 Y)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact Nat.coprime_two_left.1 CFSG.pPrimeCore_coprime_card
-
-omit [Finite G] in
-theorem le_pPrimeCore_of_normal {Y : Type*} [Group Y] {N : Subgroup Y} (hN : N.Normal)
-    (hodd : Odd (Nat.card N)) : N ≤ pPrimeCore 2 Y :=
-  le_sSup ⟨hN, Nat.coprime_two_left.2 hodd⟩
 
 omit [Finite G] in
 theorem mem_oPrimeResidual_of_pow {x : G} {k : ℕ} (hx : x ^ 2 ^ k = 1) :
     x ∈ GH74.GLS.oPrimeResidual 2 G :=
   subset_closure ⟨k, hx⟩
-
-omit [Finite G] in
-theorem eq_one_of_pow_two_pow_of_mem {Y : Type*} [Group Y] [Finite Y] {N : Subgroup Y}
-    (hN : Odd (Nat.card N)) {x : Y} (hxN : x ∈ N) {k : ℕ} (hx : x ^ 2 ^ k = 1) : x = 1 := by
-  have h1 : orderOf x ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hx
-  have h2 : orderOf x ∣ Nat.card N := by
-    rw [← Subgroup.orderOf_mk x hxN]
-    exact orderOf_dvd_natCard _
-  have hcop : Nat.Coprime (Nat.card N) (2 ^ k) :=
-    Nat.Coprime.pow_right k (Nat.coprime_two_right.mpr hN)
-  exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hcop h2 h1)
 
 theorem le_sup_of_isCyclic_sylow {W H D : Subgroup G} (hWH : W ≤ H)
     (hW : (W.subgroupOf H).Normal) (hcyc : ∀ S : Sylow 2 ↥W, IsCyclic S)
@@ -103,7 +46,7 @@ theorem le_sup_of_isCyclic_sylow {W H D : Subgroup G} (hWH : W ≤ H)
     set N := (MonoidHom.transferSylow S ((hcyc S).normalizer_le_centralizer hmin)).ker with hNdef
     have hNodd : ¬ 2 ∣ Nat.card N := MonoidHom.not_dvd_card_ker_transferSylow S _
     have hNO : N ≤ pPrimeCore 2 ↥W :=
-      le_pPrimeCore_of_normal (MonoidHom.normal_ker _)
+      UnbalancedGS.le_pPrimeCore_two_of_normal_odd (MonoidHom.normal_ker _)
         (Nat.odd_iff.mpr (Nat.two_dvd_ne_zero.mp hNodd))
     have htop : N ⊔ (S : Subgroup ↥W) = ⊤ := hc.sup_eq_top
     intro w hw
@@ -120,9 +63,9 @@ theorem le_sup_of_isCyclic_sylow {W H D : Subgroup G} (hWH : W ≤ H)
     exact hmap ⟨⟨w, hw⟩, hw', rfl⟩
   · have hodd : Odd (Nat.card ↥W) := Nat.odd_iff.mpr (Nat.two_dvd_ne_zero.mp h2)
     have htop : (⊤ : Subgroup ↥W) ≤ pPrimeCore 2 ↥W :=
-      le_pPrimeCore_of_normal normal_top (by rwa [card_top])
+      UnbalancedGS.le_pPrimeCore_two_of_normal_odd normal_top (by rwa [card_top])
     intro w hw
-    exact mem_sup_left (hOW ⟨⟨w, hw⟩, htop (mem_top _), rfl⟩)
+    exact Subgroup.mem_sup_left (hOW ⟨⟨w, hw⟩, htop (mem_top _), rfl⟩)
 
 
 theorem le_sup_pPrimeCore {p f : ℕ} (hp : p.Prime) (h3 : p ^ f = 3)
@@ -142,7 +85,7 @@ theorem le_sup_pPrimeCore {p f : ℕ} (hp : p.Prime) (h3 : p ^ f = 3)
     UnbalancingLocal.conjQuotAction M (pPrimeCore 2 ↥M) with hψ
   set z' : ↥M := ⟨z, hzX⟩ with hz'
   have hz'2 : orderOf z' = 2 := by rw [hz', Subgroup.orderOf_mk]; exact hz
-  have hOMo : Odd (Nat.card (pPrimeCore 2 ↥M)) := odd_card_pPrimeCore ↥M
+  have hOMo : Odd (Nat.card (pPrimeCore 2 ↥M)) := EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore ↥M
   have hstep : ∀ h ∈ H, ∃ d ∈ D, d⁻¹ * h ∈ ψ.ker := by
     intro h hh
     obtain ⟨a, m, hm, hn⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos h).ne'
@@ -207,7 +150,7 @@ theorem le_sup_pPrimeCore {p f : ℕ} (hp : p.Prime) (h3 : p ^ f = 3)
       have h1 : Subgroup.inclusion hTM t ∈ pPrimeCore 2 ↥M := (QuotientGroup.eq_one_iff _).mp ht
       obtain ⟨k, hk⟩ := h2T t t.2
       have h2 : (Subgroup.inclusion hTM t) ^ 2 ^ k = 1 := Subtype.ext (by simpa using hk)
-      have h3' := eq_one_of_pow_two_pow_of_mem hOMo h1 h2
+      have h3' := eq_one_of_two_elem hOMo h1 h2
       rw [mem_bot]
       exact Subgroup.inclusion_injective hTM (h3'.trans (map_one _).symm)
     have hφZ : ∀ t : ↥T, φ t ∈ center (↥M ⧸ pPrimeCore 2 ↥M) := by
@@ -243,7 +186,7 @@ theorem le_sup_pPrimeCore {p f : ℕ} (hp : p.Prime) (h3 : p ^ f = 3)
   have hw : d⁻¹ * h ∈ W := mem_inf.mpr ⟨hdk, mul_mem (inv_mem (mem_inf.mp hdD).2) hh⟩
   have h1 : h = d * (d⁻¹ * h) := by group
   rw [h1]
-  exact mul_mem (mem_sup_right hdD) (hWle hw)
+  exact mul_mem (Subgroup.mem_sup_right hdD) (hWle hw)
 
 end F3L57
 
@@ -262,7 +205,7 @@ theorem harris82Lemma57SpinThree_holds : Harris82Lemma57SpinThree := by
   set J₁ := J ⊓ M with hJ₁def
   have hJ₁D : J₁ ≤ M ⊓ H := le_inf inf_le_right (inf_le_left.trans hJH)
   have hDn : M ⊓ H ≤ normalizer (OH : Set G) :=
-    inf_le_right.trans (F3L57.le_normalizer_map_subtype (pPrimeCore 2 ↥H))
+    inf_le_right.trans (LocalAnalysis.RankFourTheoremC.PEmpty.I292.le_normalizer_map_subtype (pPrimeCore 2 ↥H))
   have hJeq : J = OH ⊔ J₁ := by
     apply le_antisymm
     · intro x hx
@@ -291,14 +234,14 @@ theorem harris82Lemma57SpinThree_holds : Harris82Lemma57SpinThree := by
       exact hJ₁J.comap _
     exact IsSubnormal.step _ _ (subgroupOf_mono H inf_le_left) hJs hJ₁J'
   have hJ₁s : (J₁.subgroupOf (M ⊓ H)).IsSubnormal :=
-    F3L57.isSubnormal_subgroupOf_of_le inf_le_right hJ₁sH
+    isSubnormal_subgroupOf_mono inf_le_right hJ₁sH
   have hDH : ((M ⊓ H).subgroupOf H).Normal := by
     rw [inf_subgroupOf_right]
     infer_instance
   have hOD : (pPrimeCore 2 ↥(M ⊓ H)).map (M ⊓ H).subtype ≤ OH :=
     F3L57.map_pPrimeCore_le_of_normal inf_le_right hDH
   have hOJ₁ : (pPrimeCore 2 ↥J₁).map J₁.subtype = (pPrimeCore 2 ↥(M ⊓ H)).map (M ⊓ H).subtype := by
-    rw [F3L57.map_pPrimeCore_eq_inf hJ₁D hJ₁s]
+    rw [UnbalancedCorr.map_pPrimeCore_eq_inf_of_subgroupOf hJ₁D hJ₁s]
     refine inf_eq_right.mpr (le_inf (hOD.trans hOHJ) ?_)
     exact (map_subtype_le _).trans inf_le_left
   obtain ⟨-, -, -, ⟨esat⟩⟩ := F3.saturate (hJ₁D.trans inf_le_right) hJ₁sH

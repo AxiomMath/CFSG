@@ -73,7 +73,7 @@ theorem values_yOCurve : (yOCurve (L := L)).values = Set.range (yO (L := L)) := 
     have hb : ∀ w : List (Letter TwistTag.D4.tag × L),
         mapWord (F.base : F.D →+* L) (mapWord (algebraMap L F.D : L →+* F.D) w) = w := by
       intro w
-      rw [mapWord_mapWord]
+      rw [FiniteConjugacy.mapWord_comp]
       have : (F.base : F.D →+* L).comp (algebraMap L F.D : L →+* F.D) = RingHom.id L := by
         ext c; simp
       rw [this]
@@ -84,7 +84,7 @@ theorem values_yOCurve : (yOCurve (L := L)).values = Set.range (yO (L := L)) := 
 theorem mapWord_mapWord_algebraMap (F : WordCurve TwistTag.D4.tag L) (z : F.D →ₐ[L] L)
     (w : List (Letter TwistTag.D4.tag × L)) :
     mapWord (z : F.D →+* L) (mapWord (algebraMap L F.D : L →+* F.D) w) = w := by
-  rw [mapWord_mapWord]
+  rw [FiniteConjugacy.mapWord_comp]
   have : (z : F.D →+* L).comp (algebraMap L F.D : L →+* F.D) = RingHom.id L := by
     ext c; simp
   rw [this]

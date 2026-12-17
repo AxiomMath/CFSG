@@ -325,7 +325,7 @@ private theorem ggRootKer_of_comb {K : Type*} [Group K] {D : UniversalRootDatum 
         ν w * h * (ν w)⁻¹ * h⁻¹ ∈ Subgroup.center K) →
       w = 1 ∨ w = u * (coxeterMatrix D.isFiniteType).simple i * u⁻¹ := by
   set γ := weylAction D.isFiniteType u (Pi.single i 1)
-  have hγ : γ ∈ D.roots := weylAction_mem_roots D.isFiniteType u (single_mem_roots i)
+  have hγ : γ ∈ D.roots := weylAction_mem_roots D.isFiniteType u (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem i)
   have hord : ∀ m : ℤ, ζ ^ m = 1 ↔ (p : ℤ) ∣ m := fun m => by
     rw [← hζ, orderOf_dvd_iff_zpow_eq_one]
   have hgen : ∀ e : Fin D.rank → ℤ, (p : ℤ) ∣ cartanPair D.cartan γ e →

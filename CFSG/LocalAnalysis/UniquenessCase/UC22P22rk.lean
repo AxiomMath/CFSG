@@ -29,18 +29,10 @@ end Uncertified
 section G2
 
 
-theorem uc22p22r_lieModel_isSimple_G2 {X : Type} [Group X] {m n : ℕ}
-    (h : CFSG.Blueprint.LieModel X .G2 m 2 n) : IsSimpleGroup X :=
-  (CFSG.LieType.Simplicity.fam_g2_simplicity X 2 n (h.chevalleyExceptionalModel (by decide))).2
-
 end G2
 
 section TrialityD4
 
-
-theorem uc22p22r_lieModel_isSimple_trialityD4 {X : Type} [Group X] {m n : ℕ}
-    (h : CFSG.Blueprint.LieModel X .trialityD4 m 2 n) : IsSimpleGroup X :=
-  (CFSG.LieType.Simplicity.fam_3d4_simplicity X 2 n (h.chevalleyExceptionalModel (by decide))).2
 
 end TrialityD4
 
@@ -66,8 +58,8 @@ theorem uc22p22r_lieModel_isSimple {X : Type} [Group X] {t : StatedLieTag} {m n 
   · exact uc22p22r_lieModel_isSimple_classical (Or.inr (Or.inr (Or.inl ht))) h
   · exact uc22p22r_lieModel_isSimple_classical (Or.inr (Or.inr (Or.inr ht))) h
   · exact uc22p22r_lieModel_isSimple_twistedB2 h
-  · exact uc22p22r_lieModel_isSimple_G2 h
-  · exact uc22p22r_lieModel_isSimple_trialityD4 h
+  · exact EvenBN.G2.isSimpleGroup_of_lieModel_G2 h
+  · exact EvenBN.TrialityD4.isSimpleGroup_of_lieModel_trialityD4 h
   · exact uc22p22r_lieModel_isSimple_twistedF4 h
 
 end Combined

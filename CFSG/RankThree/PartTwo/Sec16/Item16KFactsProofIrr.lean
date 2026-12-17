@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec16.KSL3TwoProofIrr
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -75,12 +78,6 @@ theorem not_isScal_of_isIrr {N : Subgroup (GL (Fin 3) K)} (hN : IsIrr N) : ¬ Is
   · have h1 : Module.finrank K W = 1 := finrank_span_singleton hne
     rw [h, finrank_top, Module.finrank_fin_fun] at h1
     norm_num at h1
-
-theorem eq_smul_of_forall {m : Matrix (Fin 3) (Fin 3) K} {c : K}
-    (h : ∀ v : Fin 3 → K, m *ᵥ v = c • v) : m = c • 1 := by
-  apply (Matrix.toLin' (R := K)).injective
-  ext v i
-  simp [h]
 
 @[expose] def IsEig (N : Subgroup (GL (Fin 3) K)) (w : Fin 3 → K) : Prop :=
   ∀ n ∈ N, ∃ c : K, (n : Matrix (Fin 3) (Fin 3) K) *ᵥ w = c • w
@@ -531,9 +528,8 @@ theorem commute_of_scalar_commutator [Finite K] {J : Subgroup (GL (Fin 3) K)}
     rw [← Matrix.mul_assoc _ (g : Matrix (Fin 3) (Fin 3) K), ← Units.val_mul, inv_mul_cancel,
       Units.val_one, Matrix.one_mul]
   map_add' x y := by rw [Matrix.mul_add, Matrix.add_mul]
-  commutes' c := by
-    simp only [Algebra.algebraMap_eq_smul_one, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one,
-      ← Units.val_mul, mul_inv_cancel, Units.val_one]
+  map_smul' c x := by
+    simp only [Matrix.mul_smul, Matrix.smul_mul]
 
 theorem conjAlg_apply (g : GL (Fin 3) K) (x : Matrix (Fin 3) (Fin 3) K) :
     conjAlg g x = (g : Matrix (Fin 3) (Fin 3) K) * x *
@@ -580,7 +576,8 @@ theorem isMulCommutative_of_abelian [Finite K] {J : Subgroup (GL (Fin 3) K)}
       refine LinearMap.ext fun u => ?_
       have hu : u ∈ W := h ▸ Submodule.mem_top
       have hu' : x *ᵥ u = 0 := hu
-      rw [Matrix.toLin'_apply, Matrix.toLin'_apply, hu', zero_mulVec]
+      rw [Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_apply,
+        Matrix.mulVecLin_apply, hu', zero_mulVec]
   have hdom : IsDomain L := by
     have : NoZeroDivisors L := ⟨fun {a b} hab => by
       by_contra hcon
@@ -597,7 +594,8 @@ theorem isMulCommutative_of_abelian [Finite K] {J : Subgroup (GL (Fin 3) K)}
         simp only [Subalgebra.coe_mul, Subalgebra.coe_zero] at this
         rw [this, zero_mulVec]
       have h2 := hinj _ a.2 ha' _ h1
-      rw [Matrix.toLin'_apply, Matrix.toLin'_apply, h2, zero_mulVec]⟩
+      rw [Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_apply,
+        Matrix.mulVecLin_apply, h2, zero_mulVec]⟩
     exact NoZeroDivisors.to_isDomain L
   have : Fintype L := Fintype.ofFinite L
   let : Field L := Fintype.fieldOfDomain L
@@ -716,7 +714,8 @@ theorem isMulCommutative_of_abelian [Finite K] {J : Subgroup (GL (Fin 3) K)}
       exact congrArg Subtype.val this
     have e1 : ev y = (y : Matrix (Fin 3) (Fin 3) K) *ᵥ v₀ := rfl
     have e2 : ev x = (x : Matrix (Fin 3) (Fin 3) K) *ᵥ v₀ := rfl
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, e1]
+    rw [Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_apply,
+      Matrix.mulVecLin_apply, e1]
     calc (g : Matrix (Fin 3) (Fin 3) K) *ᵥ ((y : Matrix (Fin 3) (Fin 3) K) *ᵥ v₀) =
         (y : Matrix (Fin 3) (Fin 3) K) *ᵥ ((g : Matrix (Fin 3) (Fin 3) K) *ᵥ v₀) := by
           rw [mulVec_mulVec, hgy, ← mulVec_mulVec]
@@ -731,43 +730,6 @@ theorem isMulCommutative_of_abelian [Finite K] {J : Subgroup (GL (Fin 3) K)}
   rw [Units.val_mul, Units.val_mul, hax, hby]
   have := isMulCommutative_iff.mp (inferInstance : IsMulCommutative L) ⟨x, hx⟩ ⟨y, hy⟩
   exact congrArg Subtype.val this
-
-omit [Field K] in
-theorem mem_normalizer_commutator {X : Type*} [Group X] {M : Subgroup X} {g : X}
-    (hg : g ∈ Subgroup.normalizer (M : Set X)) :
-    g ∈ Subgroup.normalizer ((⁅M, M⁆ : Subgroup X) : Set X) := by
-  have hmap : ∀ {h : X}, h ∈ Subgroup.normalizer (M : Set X) →
-      M.map (MulAut.conj h).toMonoidHom = M := by
-    intro h hh
-    ext x
-    constructor
-    · rintro ⟨y, hy, rfl⟩
-      exact (Subgroup.mem_normalizer_iff.mp hh y).mp hy
-    · intro hx
-      refine ⟨h⁻¹ * x * h, ?_, by simp [MulAut.conj_apply, mul_assoc]⟩
-      have := (Subgroup.mem_normalizer_iff.mp (inv_mem hh) x).mp hx
-      simpa [mul_assoc] using this
-  have hc : ∀ {h : X}, h ∈ Subgroup.normalizer (M : Set X) →
-      (⁅M, M⁆ : Subgroup X).map (MulAut.conj h).toMonoidHom = ⁅M, M⁆ := by
-    intro h hh
-    rw [Subgroup.map_commutator, hmap hh]
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [← hc hg]
-    exact ⟨x, hx, rfl⟩
-  · intro hx
-    rw [← hc (inv_mem hg)]
-    refine ⟨g * x * g⁻¹, hx, ?_⟩
-    simp [mul_assoc]
-
-omit [Field K] in
-theorem isPerfect_of_commutator_eq {X : Type*} [Group X] {M : Subgroup X}
-    (h : ⁅M, M⁆ = M) : Group.IsPerfect M := by
-  refine ⟨?_⟩
-  apply Subgroup.map_injective M.subtype_injective
-  rw [commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype, h]
 
 end KSL3TwoIrrProof
 
@@ -787,9 +749,9 @@ theorem ksl3TwoIrrThree_of (hP : KSL3TwoIrrPerfect) : KSL3TwoIrrThree := by
     rw [commutatorElement_def]
     exact mul_mem (mul_mem (mul_mem ha hb) (inv_mem ha)) (inv_mem hb)
   have hJN' : J ≤ Subgroup.normalizer ((⁅N, N⁆ : Subgroup (GL (Fin 3) K)) : Set (GL (Fin 3) K)) :=
-    fun g hg => mem_normalizer_commutator (hJN hg)
+    fun g hg => mem_normalizer_commutator_self (hJN hg)
   by_cases hN'eq : ⁅N, N⁆ = N
-  · have h3 := hP K N hNi (isPerfect_of_commutator_eq hN'eq)
+  · have h3 := hP K N hNi (isPerfect_of_comm_eq hN'eq)
     exact hJ3 (h3.trans (Subgroup.card_dvd_of_le hNJ))
   · have hN's : IsScal ⁅N, N⁆ := by
       by_contra hs

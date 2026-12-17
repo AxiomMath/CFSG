@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.JStarElimLieProfile
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ReeAut
 public import CFSG.LocalAnalysis.AGLEmbedding.UnitaryFacts
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoDefs
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -78,7 +81,7 @@ theorem kFactJStarElimReeLie_of (hSch : KFactCatalogSchreier) (hRee : KFactReeOr
     subst han
     have hnc₀ : ∃ x y : L, x * y ≠ y * x := nonabelian_of_simple_of_sq_dvd Nat.prime_three
       ((pow_dvd_pow 3 (by omega : 2 ≤ 3 * a)).trans hLa)
-    have hZ : Subgroup.center L = ⊥ := center_bot_of_simple_nonab hnc₀
+    have hZ : Subgroup.center L = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnc₀
     obtain ⟨U, D, D₀, hDU, ⟨f⟩, hcard⟩ := hdata.exists_inner_copy hZ hLa
     have hD3 : ∀ x ∈ D, x ^ 3 = 1 := by
       have hDp : IsPGroup 3 D := U.isPGroup.to_le hDU

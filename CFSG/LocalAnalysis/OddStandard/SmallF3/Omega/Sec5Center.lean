@@ -14,22 +14,6 @@ open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
 
-private theorem sec5_odd_card_oddCore (X : Type*) [Group X] [Finite X] :
-    Odd (Nat.card (CFSG.oddCore X)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [CFSG.oddCore_eq_piCore, ← CFSG.pPrimeCore_eq_piCore 2 (G := X)]
-  exact Nat.coprime_two_left.mp (CFSG.pPrimeCore_coprime_card (p := 2) (G := X))
-
-private theorem sec5_oddCore_ne_top_of_twoU43 [Finite G] {L : Subgroup G}
-    (h : IsTwoU43 (L ⧸ oddCore L)) : oddCore ↥L ≠ ⊤ := by
-  intro htop
-  have : Subsingleton (↥L ⧸ oddCore ↥L) := (QuotientGroup.subsingleton_iff).mpr htop
-  have : Finite (↥L ⧸ oddCore ↥L) := inferInstance
-  have h1 : Nat.card (Subgroup.center (↥L ⧸ oddCore ↥L)) ≤ 1 :=
-    Finite.card_le_one_iff_subsingleton.mpr inferInstance
-  have h2 : Nat.card (Subgroup.center (↥L ⧸ oddCore ↥L)) = 2 := h.1
-  omega
-
 private theorem sec5_center_map_of_isQuasisimple [Finite G] {L : Subgroup G} (hL : IsQuasisimple L)
     (hne : oddCore ↥L ≠ ⊤) :
     (Subgroup.center ↥L).map (QuotientGroup.mk' (oddCore ↥L)) =
@@ -57,7 +41,7 @@ theorem sec5_exists_central_involution [Finite G] {L : Subgroup G} (hL : IsOm6Z2
   have hne : N ≠ ⊤ := sec5_oddCore_ne_top_of_twoU43 hL.2
   have hcenter : (Subgroup.center ↥L).map q = Subgroup.center Q :=
     sec5_center_map_of_isQuasisimple hL.1 hne
-  have hoddN : Odd (Nat.card N) := sec5_odd_card_oddCore ↥L
+  have hoddN : Odd (Nat.card N) := ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore ↥L
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have h2dvd : 2 ∣ Nat.card (Subgroup.center Q) := by rw [hcardCQ]
   obtain ⟨c, hc2⟩ := exists_prime_orderOf_dvd_card' (G := Subgroup.center Q) 2 h2dvd
@@ -113,7 +97,7 @@ theorem sec5_mem_zpowers_of_twoElement [Finite G] {L : Subgroup G} (hL : IsOm6Z2
   have hne : N ≠ ⊤ := sec5_oddCore_ne_top_of_twoU43 hL.2
   have hcenter : (Subgroup.center ↥L).map q = Subgroup.center Q :=
     sec5_center_map_of_isQuasisimple hL.1 hne
-  have hoddN : Odd (Nat.card N) := sec5_odd_card_oddCore ↥L
+  have hoddN : Odd (Nat.card N) := ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore ↥L
   have huL : u ∈ L := (sec5_mem_centerIn_iff.mp hu).1
   have hxL : x ∈ L := (sec5_mem_centerIn_iff.mp hx).1
   let u' : ↥L := ⟨u, huL⟩
@@ -214,7 +198,7 @@ theorem sec5_mem_zpowers_of_twoElement [Finite G] {L : Subgroup G} (hL : IsOm6Z2
 theorem sec5_twoCoreIn_le_centerIn [Finite G] {L : Subgroup G} (hL : IsQuasisimple L) :
     twoCoreIn L ≤ centerIn L := by
   have hOpen : CFSG.Open.IsQuasisimple ↥L := ⟨Group.isPerfect_def.mp hL.1, hL.2.1⟩
-  rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hOpen
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hOpen
     (CFSG.pCore 2 ↥L) with hle | htop
   · intro x hx
     rw [twoCoreIn] at hx

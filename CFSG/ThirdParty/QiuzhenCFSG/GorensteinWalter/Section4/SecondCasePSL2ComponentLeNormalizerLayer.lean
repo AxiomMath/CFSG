@@ -92,7 +92,7 @@ public theorem secondCase_psl2_component_le_normalizer_layer
     let : Group.IsSolvable N := hNsolv
     have : Group.IsSolvable (d.E.subgroupOf N) := inferInstance
     have hEsolv : Group.IsSolvable d.E :=
-      isSolvable_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hEleN)
+      BenderSuzuki.External.hkt_isSolvable_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hEleN)
     let : Nontrivial d.E := d.E_component.2.2.1
     let : Group.IsPerfect d.E := hEperfect
     exact Group.IsPerfect.not_isSolvable d.E hEsolv

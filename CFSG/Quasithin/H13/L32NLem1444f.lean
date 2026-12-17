@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.H13.L32NLem1444e
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -272,7 +275,7 @@ theorem false_of_swap
     rcases hzpow a ha with rfl | rfl
     · exact Subgroup.one_mem _
     · exact absurd hd hzD
-  have hcardB := RankThree.PartOne.PlaneCommuting.card_sup_mul_card_inf hcommB
+  have hcardB := card_sup_mul_card_inf_of_forall_commute hcommB
   rw [hinf, Subgroup.card_bot, Nat.card_zpowers, hzo, hD4] at hcardB
   set A := Subgroup.closure (insert x (insert z (D₀ : Set G))) with hA
   have hmem : ∀ a ∈ insert x (insert z (D₀ : Set G)), a = x ∨ a = z ∨ a ∈ D₀ := by
@@ -352,7 +355,7 @@ theorem not_swap
     exact (Subgroup.mem_normalizer_iff.mp
       (L14332.l32nH_le_normalizer_fsuU T V (S.Wg_le_H hxW)) q).mp hq
   rcases S.cfg.map_conj_cases hxU with ⟨h1, h2⟩ | ⟨h1, h2⟩
-  · exact ⟨Q8SqE9.mem_normalizer_of_map_eq h1, Q8SqE9.mem_normalizer_of_map_eq h2⟩
+  · exact ⟨linodd_mem_normalizer_of_map_eq h1, linodd_mem_normalizer_of_map_eq h2⟩
   exfalso
   have hx12 : ∀ q ∈ Q₁, x * q * x⁻¹ ∈ Q₂ := fun q hq => by
     rw [← h1]

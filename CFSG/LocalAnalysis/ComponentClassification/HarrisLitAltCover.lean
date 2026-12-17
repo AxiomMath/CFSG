@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma47Inputs
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitCoreInner
+import CFSG.Mathlib.Data.Fin.VecNotation
 
 public noncomputable section
 
@@ -65,13 +66,6 @@ theorem witness_of_embedding {α β : Type*} [Fintype α] [DecidableEq α] [Fint
     intro h1
     exact hc1 (hφ (h1.trans (map_one φ).symm))
 
-theorem injective_vec6 {β : Type*} {a b c d e f : β} (h1 : a ≠ b) (h2 : a ≠ c) (h3 : a ≠ d)
-    (h4 : a ≠ e) (h5 : a ≠ f) (h6 : b ≠ c) (h7 : b ≠ d) (h8 : b ≠ e) (h9 : b ≠ f)
-    (h10 : c ≠ d) (h11 : c ≠ e) (h12 : c ≠ f) (h13 : d ≠ e) (h14 : d ≠ f) (h15 : e ≠ f) :
-    Function.Injective ![a, b, c, d, e, f] := by
-  intro i j hij
-  fin_cases i <;> fin_cases j <;> simp_all [eq_comm]
-
 theorem exists_witness {m : ℕ} (hm : 8 ≤ m) (π : Perm (Fin m)) (hπ : π * π = 1) :
     ∃ y v : Perm (Fin m), y ∈ alternatingGroup (Fin m) ∧ v ∈ alternatingGroup (Fin m) ∧
       π * y = y * π ∧ π * v = v * π ∧ y ^ 3 = 1 ∧ (y * v * y⁻¹ * v⁻¹) ^ 2 = 1 ∧
@@ -120,7 +114,7 @@ theorem exists_witness {m : ℕ} (hm : 8 ≤ m) (π : Perm (Fin m)) (hπ : π * 
     have e₅ : π a₃ ≠ a₂ := fun h => ha₃T.2.2.2 (by rw [← h, hππ])
     have e₆ : π a₃ ≠ π a₂ := fun h => ha₃T.2.2.1 (hπinj _ _ h)
     have hf : Function.Injective ![a₁, a₂, a₃, π a₁, π a₂, π a₃] :=
-      injective_vec6 (Ne.symm ha₂T.1) (Ne.symm ha₃T.1) h1.symm e₁.symm e₃.symm
+      injective_six (Ne.symm ha₂T.1) (Ne.symm ha₃T.1) h1.symm e₁.symm e₃.symm
         (Ne.symm ha₃T.2.2.1) ha₂T.2 h2.symm e₅.symm ha₃T.2.1 ha₃T.2.2.2 h3.symm e₂.symm
         e₄.symm e₆.symm
     let ι : Fin 6 ↪ Fin m := ⟨_, hf⟩

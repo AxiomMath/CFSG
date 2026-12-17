@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartOne.N143.CaseASetup
 public import CFSG.RankThree.PartOne.N143.CaseA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Coset.Card
 
 public section
 
@@ -25,7 +28,7 @@ theorem ker_piX_eq (Xs : Subgroup (MulAut A)) :
 omit [Finite G] in
 theorem card_ker_piX (Xs : Subgroup (MulAut A)) :
     Nat.card (piX Xs).ker = Nat.card (Subgroup.centralizer (A : Set G)) := by
-  rw [ker_piX_eq, card_subgroupOf_of_le (centralizer_le_Xsub Xs)]
+  rw [ker_piX_eq, natCard_subgroupOf (centralizer_le_Xsub Xs)]
 
 theorem exists_sylow_exp_three (hC : ¬ 3 ∣ Nat.card (Subgroup.centralizer (A : Set G)))
     {Xs Ps : Subgroup (MulAut A)} (hXs : Xs ≤ A.normalizerMonoidHom.range)
@@ -47,7 +50,7 @@ theorem exists_sylow_exp_three (hC : ¬ 3 ∣ Nat.card (Subgroup.centralizer (A 
       Nat.factorization_eq_zero_of_not_dvd hC] at h
     simpa using h
   have hPsX : Nat.card (Ps.subgroupOf Xs) = 27 := by
-    rw [card_subgroupOf_of_le hPs, hPcard]
+    rw [natCard_subgroupOf hPs, hPcard]
   have hPsmem : ∀ y : ↥Xs, y ∈ Ps.subgroupOf Xs ↔ y ^ 3 = 1 := by
     intro y
     rw [Subgroup.mem_subgroupOf, hPmem y y.2]
@@ -102,7 +105,7 @@ variable {G : Type*} [Group G]
 theorem normal_of_card_nine [Finite G] {P R : Subgroup G} (hRP : R ≤ P) (hP : Nat.card P = 27)
     (hR : Nat.card R = 9) : ∀ y ∈ P, ∀ r ∈ R, y * r * y⁻¹ ∈ R := by
   have hcard : Nat.card (R.subgroupOf P) = 9 := by
-    rw [card_subgroupOf_of_le hRP, hR]
+    rw [natCard_subgroupOf hRP, hR]
   have hidx : (R.subgroupOf P).index = 3 := by
     have h := Subgroup.card_mul_index (R.subgroupOf P)
     rw [hcard, hP] at h
@@ -153,27 +156,6 @@ section Cent
 
 variable {G : Type} [Group G] {A : Subgroup G}
 
-theorem mem_centralizer_of_pi_eq_one {u : G} (hu : u ∈ Subgroup.normalizer (A : Set G))
-    (h : A.normalizerMonoidHom ⟨u, hu⟩ = 1) : u ∈ Subgroup.centralizer (A : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro a ha
-  have h2 := congrArg (fun φ : MulAut A => ((φ ⟨a, ha⟩ : A) : G)) h
-  have e1 : ((A.normalizerMonoidHom ⟨u, hu⟩ ⟨a, ha⟩ : A) : G) = u * a * u⁻¹ := rfl
-  simp only [e1, MulAut.one_apply] at h2
-  exact (mul_inv_eq_iff_eq_mul.1 h2).symm
-
-theorem conj_mem_centralizer {x d : G} (hx : x ∈ Subgroup.normalizer (A : Set G))
-    (hd : d ∈ Subgroup.centralizer (A : Set G)) : x * d * x⁻¹ ∈ Subgroup.centralizer (A : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro a ha
-  have ha' : x⁻¹ * a * x ∈ A := by
-    have := (Subgroup.mem_normalizer_iff.1 ((Subgroup.normalizer (A : Set G)).inv_mem hx) a).1 ha
-    simpa using this
-  have hcomm : (x⁻¹ * a * x) * d = d * (x⁻¹ * a * x) := Subgroup.mem_centralizer_iff.1 hd _ ha'
-  calc a * (x * d * x⁻¹) = x * ((x⁻¹ * a * x) * d) * x⁻¹ := by group
-    _ = x * (d * (x⁻¹ * a * x)) * x⁻¹ := by rw [hcomm]
-    _ = (x * d * x⁻¹) * a := by group
-
 theorem inv_comm_mem_centralizer {x z : G} (hx : x ∈ Subgroup.normalizer (A : Set G))
     (hz : z ∈ Subgroup.normalizer (A : Set G))
     (h : A.normalizerMonoidHom ⟨z, hz⟩ * A.normalizerMonoidHom ⟨x, hx⟩ =
@@ -182,7 +164,7 @@ theorem inv_comm_mem_centralizer {x z : G} (hx : x ∈ Subgroup.normalizer (A : 
   have hu : x⁻¹ * (z * x * z⁻¹) ∈ Subgroup.normalizer (A : Set G) :=
     Subgroup.mul_mem _ (Subgroup.inv_mem _ hx)
       (Subgroup.mul_mem _ (Subgroup.mul_mem _ hz hx) (Subgroup.inv_mem _ hz))
-  refine mem_centralizer_of_pi_eq_one hu ?_
+  refine cr_mem_centralizer_of_ker hu ?_
   have e : (⟨x⁻¹ * (z * x * z⁻¹), hu⟩ : Subgroup.normalizer (A : Set G)) =
       (⟨x, hx⟩ : Subgroup.normalizer (A : Set G))⁻¹ *
         (⟨z, hz⟩ * ⟨x, hx⟩ * (⟨z, hz⟩ : Subgroup.normalizer (A : Set G))⁻¹) := rfl

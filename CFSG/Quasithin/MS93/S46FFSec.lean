@@ -5,17 +5,13 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Background.B5Sec
+import CFSG.Mathlib.Analysis.Complex.Norm
 
 public section
 
 namespace CFSG.Quasithin.MS93.S46
 
 open CFSG.Quasithin
-
-theorem card_hom_units {E : Type*} [CommGroup E] [Finite E] :
-    Nat.card (E →* ℂˣ) = Nat.card E := by
-  have : NeZero (Monoid.exponent E) := ⟨Monoid.exponent_ne_zero_of_finite⟩
-  exact CommGroup.card_monoidHom_of_hasEnoughRootsOfUnity E ℂ
 
 section Pairing
 
@@ -137,13 +133,6 @@ theorem secRho_eq_one_iff (g : G) : secRho ρ hW hU g = 1 ↔ ρ g ∈ centSec W
   rw [← MonoidHom.mem_ker]
   exact B5.mem_ker_secHom ρ.range (range_le_stabSub ρ hW) (range_le_stabSub ρ hU)
     (ρ.rangeRestrict g)
-
-omit [Group G] in
-theorem sec_sq (hV2 : ∀ v : V, v ^ 2 = 1) (s : Sec W U) : s ^ 2 = 1 := by
-  obtain ⟨w, rfl⟩ := QuotientGroup.mk_surjective s
-  rw [← QuotientGroup.mk_pow]
-  have : w ^ 2 = 1 := Subtype.ext (by simpa using hV2 (w : V))
-  rw [this, QuotientGroup.mk_one]
 
 theorem sec_nt {g : G} {w : V} (hw : w ∈ W) (hg : ρ g w * w⁻¹ ∉ U) :
     ∃ g s, secRho ρ hW hU g s ≠ s := by
@@ -322,7 +311,7 @@ theorem le_secPre {W U : Subgroup V} (hUW : U ≤ W) (Q : Subgroup (Sec W U)) :
 theorem card_secPre [Finite V] {W U : Subgroup V} (hUW : U ≤ W) (Q : Subgroup (Sec W U)) :
     Nat.card Q * Nat.card U = Nat.card (secPre W U Q) := by
   set q := QuotientGroup.mk' (U.subgroupOf W) with hq
-  have h1 := B1More.card_map_mul_card_inf_ker (Q.comap q) q
+  have h1 := S143.card_map_mul_card_inf_ker_of_hom (Q.comap q) q
   have hmap : (Q.comap q).map q = Q :=
     Subgroup.map_comap_eq_self_of_surjective (QuotientGroup.mk'_surjective _) Q
   have hker : Q.comap q ⊓ q.ker = U.subgroupOf W := by
@@ -434,10 +423,6 @@ theorem sec_card_le {G : Type*} [Group G] [Finite V] (ρ : G →* MulAut V) {W U
     _ ≤ a * (Nat.card (fixV (autSec (A.map ρ) W U)) * Nat.card U) :=
         Nat.mul_le_mul_left _ (h3.trans (Nat.mul_le_mul_left _ h4))
     _ = a * Nat.card (fixV (autSec (A.map ρ) W U)) * Nat.card U := by ring
-
-theorem card_sec_bot [Finite V] (W : Subgroup V) : Nat.card (Sec W ⊥) = Nat.card W := by
-  have := card_sec_mul (bot_le : (⊥ : Subgroup V) ≤ W)
-  rwa [Subgroup.card_bot, mul_one] at this
 
 end SecCard
 

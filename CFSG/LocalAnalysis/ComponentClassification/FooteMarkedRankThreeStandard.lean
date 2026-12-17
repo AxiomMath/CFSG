@@ -10,6 +10,7 @@ import CFSG.LocalAnalysis.SectionRank.GroupRankTransport
 public import CFSG.LocalAnalysis.ComponentClassification.AssemblyBPredicates
 public import CFSG.LocalAnalysis.SectionRank.SQT
 public import CFSG.LocalAnalysis.SectionRank.SubgroupRank
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -42,7 +43,7 @@ theorem isSubnormal_or_standard_of_star (h5 : GSThmB.AschbacherTheorem5Input)
     · intro y hy hyC
       have hAy : A ≤ centralizer ({y} : Set B) := by
         intro z hz
-        rw [Nine7.mem_centralizer_single]
+        rw [sixK_mem_cent_iff]
         exact (Subgroup.mem_centralizer_iff.mp hyC z hz).symm
       exact ⟨hAy, hstar y hy hAy⟩
     · intro g

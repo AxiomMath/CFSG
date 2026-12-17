@@ -107,3 +107,12 @@ abbrev Mem := Nat × Nat × List Nat
 end CFSG.KC.FixBoundK
 
 end
+
+namespace CFSG.KC.FixBoundK.TrivSound
+
+public theorem lenS_eq {α : Type} (l : List α) : lenS l = l.length := by
+  induction l with
+  | nil => rfl
+  | cons x l ih => change Nat.succ (lenS l) = _; rw [ih]; rfl
+
+end CFSG.KC.FixBoundK.TrivSound

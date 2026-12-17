@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3L34Quot
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3Shadow
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3A6Structb
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3R1Struct
+import CFSG.Shared.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3R1Struct3
 
 public section
 
@@ -141,12 +142,6 @@ theorem a6_phi_injective {M : Subgroup G} {x : G} {J : Subgroup G} (hJ : IsA6Nor
   have : (j : GenericReduced 3 x) ∈ r1sBar x J ⊓ reducedCentralizerOfJ x J := ⟨j.2, hjD⟩
   rw [hbot, Subgroup.mem_bot] at this
   exact Subtype.ext this
-
-theorem a6s_img_J_eq (x : G) (J : Subgroup G) :
-    l34Img x J J =
-      (r1sBar x J).map (QuotientGroup.mk' (reducedCentralizerOfJ x J).normalCore) := by
-  unfold l34Img l34Hom r1sBar
-  rw [Subgroup.map_map]
 
 theorem a6s_phi_range (x : G) (J : Subgroup G) :
     ((QuotientGroup.mk' (reducedCentralizerOfJ x J).normalCore).comp (r1sBar x J).subtype).range =

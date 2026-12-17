@@ -1,6 +1,7 @@
 module
 
 public import Certificates.Data.Kernel.L5.EngRec
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
@@ -32,10 +33,6 @@ theorem testBit_chiMask (v : List Bool) : ∀ (l : List (List Nat)) (j : Nat),
       rw [List.getD_cons_succ, chiMask, Nat.testBit_succ, ← testBit_chiMask v l j]
       have e : ((parW v w).toNat + 2 * chiMask v l) / 2 = chiMask v l := by omega
       rw [e]
-
-theorem getD_toList' {β : Type} (A : Array β) (i : Nat) (d : β) :
-    A.getD i d = A.toList.getD i d := by
-  rw [Array.getD_eq_getD_getElem?, List.getD_eq_getElem?_getD, Array.getElem?_toList]
 
 variable [Group (Idx n)]
 

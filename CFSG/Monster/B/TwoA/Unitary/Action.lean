@@ -16,12 +16,6 @@ open CFSG.Monster CFSG.Monster.Code CFSG.Monster.Lifts CFSG.Monster.Visible
   CFSG.Monster.VisQuot CFSG.Monster.VisCert CFSG.Monster.ScalarKernel CFSG.Monster.SpinLattice
   CFSG.Monster.B.Short CFSG.Monster.B.Co2 CFSG.Monster.B.TwoA CFSG.Monster.B.TwoA.Census
 
-theorem permRowOK_eq : ∀ k < 6, permRowOK k = true :=
-  Certificates.certificate16016.1
-
-theorem permQuotOK_eq : ∀ k < 6, permQuotOK k = true :=
-  Certificates.certificate16016.2.1
-
 theorem kOp_PO_ellCls (k : Fin 6) (j : Fin 24) :
     kOp (QuotientGroup.mk (PO (n6Aut k))) (ellCls j) = dec (permRows24[(k : ℕ)]!)[(j : ℕ)]! := by
   rw [kOp_mk, ellCls, modTwoEnd_PO_cls]
@@ -30,7 +24,7 @@ theorem kOp_PO_ellCls (k : Fin 6) (j : Fin 24) :
     funext i
     rw [Function.comp_apply, ellVec_apply, ← ainv_n6PermArr_apply]
   rw [cls_congr _ hw]
-  have hrow := List.all_eq_true.1 (permRowOK_eq k k.2) j (List.mem_range.2 j.2)
+  have hrow := List.all_eq_true.1 (CertificateChecks.Batch16016.permRowOK_eq_0 k k.2) j (List.mem_range.2 j.2)
   exact cls_eq_dec_of_rowCheck _ hrow
 
 theorem kOp_PO_dec (k : Fin 6) (x : ℕ) :
@@ -55,7 +49,7 @@ theorem wAct_PO_qbW
     (n6RowArr[(k : ℕ)]!)[(t : ℕ)]!) = 0 ∨ kOp _ (dec (quotBasis t)) -
     dec (Native.actD 22 Native.quotientBasis (n6RowArr[(k : ℕ)]!)[(t : ℕ)]!) = v0
   rw [kOp_PO_dec]
-  have hq := List.all_eq_true.1 (permQuotOK_eq k k.2) t (List.mem_range.2 t.2)
+  have hq := List.all_eq_true.1 (CertificateChecks.Batch16016.permQuotOK_eq_1 k k.2) t (List.mem_range.2 t.2)
   simp only [Bool.or_eq_true, beq_iff_eq] at hq
   rcases hq with h | h
   · left
@@ -95,9 +89,6 @@ theorem wAct_alphaWordL_decW :
       wAct_alphaWordL_decW w (fun b hb => hw b (List.mem_cons_of_mem _ hb))]
     rfl
 
-theorem wordRowsOK_eq : ∀ k < 11, wordRowsOK k = true :=
-  Certificates.certificate16016.2.2
-
 theorem n6Elt_mem
     (k : Fin 17) : n6Elt k ∈ Kstab v0 := by
   by_cases h : (k : ℕ) < 6
@@ -117,7 +108,7 @@ theorem wAct_genK_qbW
     rw [e, wAct_PO_qbW]
     rfl
   · have hk : (k : ℕ) - 6 < 11 := by omega
-    have hok := wordRowsOK_eq _ hk
+    have hok := CertificateChecks.Batch16016.wordRowsOK_eq_2 _ hk
     simp only [wordRowsOK, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq,
       List.mem_range, beq_iff_eq] at hok
     have e : genK k = ⟨alphaWordL n6WordArr[(k : ℕ) - 6]!, alphaWordL_mem _⟩ :=

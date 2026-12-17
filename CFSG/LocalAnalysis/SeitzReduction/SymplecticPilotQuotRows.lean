@@ -7,6 +7,10 @@ public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotGraphLinearEnd
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotGraphUnitaryPower
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14LULinear
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14LUUnitary
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.ComponentInitial.UnitaryHigherPrimeFormRealization
 
 public section
 
@@ -50,7 +54,7 @@ theorem spGraphStandardClassQuotInput_linearOdd : SpGraphStandardClassQuotInput 
   obtain ⟨⟨-, hZ, hty⟩, -⟩ := hglob
   have hty' : LieModel (spGlobal e ⧸ center (spGlobal e)) .PSL (2 * n + 1) 2 f := hty
   have hadm : StatedLieAdmissible .PSL (2 * n + 1) 2 f :=
-    F4Pilot.statedLieAdmissible_of_lieModel hty'
+    LieModel.admissible hty'
   obtain ⟨F, _, _, hF, ⟨eJ⟩⟩ := CatLeafProof.nonempty_mulEquiv_psl_of_lieModel hadm hty'
   have : CharP F 2 := LinearPilot.charP_two_of_card_eq_two_pow hF
   have hw2 : orderOf (g⁻¹ * t * g) = 2 := by
@@ -65,12 +69,12 @@ theorem spGraphStandardClassQuotInput_linearOdd : SpGraphStandardClassQuotInput 
     rw [← map_mul, hθw, centerQuotAction_mul_self hw2 hg, map_one]
   have hdt : Nat.card (fixedSubgroup (MulAut.congr ε θt)) ∣
       2 * (Nat.card (StatedSp n K) * f) := by
-    rw [LinearPilot.card_fixedSubgroup_congr]
+    rw [HardMathSupport.Lang.Coordinator.card_fixedSubgroup_congr]
     exact (card_fixedSubgroup_quot_dvd hZ (MulEquiv.refl _) ht htN).trans
       (card_fixedSubgroup_dvd_of_mem hset (by omega) hKc e ht hKt htN)
   have hdw : Nat.card (fixedSubgroup (MulAut.congr ε θw)) ∣
       2 * (Nat.card (StatedSp n K) * f) := by
-    rw [LinearPilot.card_fixedSubgroup_congr]
+    rw [HardMathSupport.Lang.Coordinator.card_fixedSubgroup_congr]
     exact (card_fixedSubgroup_quot_dvd hZ (MulEquiv.refl _) hw2 hg).trans
       (card_fixedSubgroup_conj_dvd hset (by omega) hKc e ht hKt hg)
   obtain ⟨H₁, C₁, hc₁, he₁⟩ := exists_graph_normal_form_of_card_dvd (K := K) (by omega)
@@ -99,7 +103,7 @@ theorem spGraphStandardClassQuotInput_unitaryOdd : SpGraphStandardClassQuotInput
   obtain ⟨⟨-, hZ, hty⟩, -⟩ := hglob
   have hty' : LieModel (spGlobal e ⧸ center (spGlobal e)) .PSU (2 * n + 1) 2 f := hty
   have hadm : StatedLieAdmissible .PSU (2 * n + 1) 2 f :=
-    F4Pilot.statedLieAdmissible_of_lieModel hty'
+    LieModel.admissible hty'
   obtain ⟨K', _, h, ⟨ψ⟩⟩ := CatLeafProof.nonempty_mulEquiv_primeFormP_of_lieModel hadm hty'
   have : Finite K' := h.finite
   have hq : ¬(2 * n + 1 = 3 ∧ 2 ^ f = 2) := by omega
@@ -126,12 +130,12 @@ theorem spGraphStandardClassQuotInput_unitaryOdd : SpGraphStandardClassQuotInput
     rw [← map_mul, hθw, centerQuotAction_mul_self hw2 hg, map_one]
   have hlet : (Nat.card (fixedSubgroup (MulAut.congr ψ θt))).factorization 2 ≤
       f * n ^ 2 + 1 + f.factorization 2 := by
-    rw [LinearPilot.card_fixedSubgroup_congr]
+    rw [HardMathSupport.Lang.Coordinator.card_fixedSubgroup_congr]
     exact (factorization_card_fixedSubgroup_quot_le hZ (MulEquiv.refl _) ht htN).trans
       (factorization_card_fixedSubgroup_le_of_mem hset (by omega) hKc e ht hKt htN)
   have hlew : (Nat.card (fixedSubgroup (MulAut.congr ψ θw))).factorization 2 ≤
       f * n ^ 2 + 1 + f.factorization 2 := by
-    rw [LinearPilot.card_fixedSubgroup_congr]
+    rw [HardMathSupport.Lang.Coordinator.card_fixedSubgroup_congr]
     exact (factorization_card_fixedSubgroup_quot_le hZ (MulEquiv.refl _) hw2 hg).trans
       (factorization_card_fixedSubgroup_conj_le hset (by omega) hKc e ht hKt hg)
   obtain ⟨C₁, hC₁, hc₁, θ₁, he₁⟩ :=
@@ -165,7 +169,7 @@ theorem false_of_spLinearRow_of_globalQuot
     (hκ : κ = .linearEven ∨ κ = .linearOdd) (hglob : SpOmegaRowGlobalQuot e t f κ)
     (huniq : ∀ g : G, g⁻¹ * t * g ∈ normalizer (spGlobal e : Set G) →
       g ∈ normalizer (spGlobal e : Set G)) : False := by
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have htN := mem_normalizer_spGlobal e htC
   obtain ⟨⟨-, -, hty⟩, hact⟩ := hglob
   obtain ⟨hout, hfix⟩ := hact htN
@@ -174,7 +178,7 @@ theorem false_of_spLinearRow_of_globalQuot
     rcases hκ with rfl | rfl
     · exact ⟨_, hty, by omega⟩
     · exact ⟨_, hty, by omega⟩
-  have hadm : StatedLieAdmissible .PSL r 2 f := F4Pilot.statedLieAdmissible_of_lieModel hτm
+  have hadm : StatedLieAdmissible .PSL r 2 f := LieModel.admissible hτm
   obtain ⟨F, _, _, hF, ⟨eJ⟩⟩ := CatLeafProof.nonempty_mulEquiv_psl_of_lieModel hadm hτm
   set ε : spGlobal e ⧸ center (spGlobal e) ≃* LinearFlag.projectiveSL r F :=
     eJ.trans (CatalogueBLinearHigherB.nativeEquiv r F).symm with hεdef
@@ -183,9 +187,9 @@ theorem false_of_spLinearRow_of_globalQuot
     rw [_root_.sq, ← map_mul, hθdef, centerQuotAction_mul_self ht htN, map_one]
   have hαo : MulAut.congr ε θ ∉
       (MulAut.conj : LinearFlag.projectiveSL r F →* MulAut _).range := fun h =>
-    hout ((FixedFourGroup.congr_mem_inner_iff ε θ).1 h)
+    hout ((HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv ε θ).1 h)
   have hαfix : LieModel (fixedSubgroup (MulAut.congr ε θ)) .PSp n 2 f :=
-    LieType.CurtisTits.lieModel_of_mulEquiv (fixedSubgroupCongrEquiv ε θ) hfix
+    LieModel.of_mulEquiv (fixedSubgroupCongrEquiv ε θ) hfix
   have hαE := not_mem_semilinearAutGroup_of_lieModel_PSp hr hadm.2.1 hF hα2 hαo hαfix
   obtain ⟨χ, hχInn, hχE⟩ := exists_linearGraphCoordinate (F := F) hr
   have : IsSimpleGroup G := hset.1
@@ -202,7 +206,7 @@ theorem false_of_spUnitaryRow_of_globalQuot (hset : SeitzSetting G L) {n f : ℕ
     (huniq : ∀ g : G, g⁻¹ * t * g ∈ normalizer (spGlobal e : Set G) →
       g ∈ normalizer (spGlobal e : Set G)) : False := by
   have hK4 : 4 ≤ Nat.card K := (LinearPilot.four_le_card_iff_two_le hKc).2 hf
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have htN := mem_normalizer_spGlobal e htC
   obtain ⟨⟨hqs, -, hty⟩, hact⟩ := hglob
   obtain ⟨hout, hfix⟩ := hact htN
@@ -238,7 +242,7 @@ theorem false_of_spUnitaryRow_of_globalQuot (hset : SeitzSetting G L) {n f : ℕ
   have hout' : normalizerQuotMulAut ε ⟨t, htN⟩ ∉
       (MulAut.conj : primeFormP h (C₀ : Matrix (Fin m) (Fin m) K') →* MulAut _).range := by
     rw [normalizerQuotMulAut_eq_congr]
-    exact fun h' => hout ((FixedFourGroup.congr_mem_inner_iff ε θ).1 h')
+    exact fun h' => hout ((HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv ε θ).1 h')
   have hidx := exists_normal_index_two_of_fieldFactor (normalizerQuotMulAut ε) hker
     (EPilot.exists_normalizerQuotMulAut_eq_conj ε) (primeFormFieldFactor h hC₀ hm hq)
     (primeFormFieldHom h hC₀) (primeFormFieldFactor_fieldHom h hC₀ hm hq)
@@ -302,7 +306,7 @@ theorem spGraphStandardClassQuotInput_linearEven_of_secondClass
   have hZ : Odd (Nat.card (center (spGlobal e))) := hglob.1.2.1
   have hty' : LieModel (spGlobal e ⧸ center (spGlobal e)) .PSL (2 * n) 2 f := hglob.1.2.2
   have hadm : StatedLieAdmissible .PSL (2 * n) 2 f :=
-    F4Pilot.statedLieAdmissible_of_lieModel hty'
+    LieModel.admissible hty'
   obtain ⟨F, _, _, hF, ⟨eJ⟩⟩ := CatLeafProof.nonempty_mulEquiv_psl_of_lieModel hadm hty'
   have : CharP F 2 := LinearPilot.charP_two_of_card_eq_two_pow hF
   set ε : spGlobal e ⧸ center (spGlobal e) ≃* LinearFlag.projectiveSL (2 * n) F :=
@@ -323,7 +327,7 @@ theorem spGraphStandardClassQuotInput_linearEven_of_secondClass
     have hdw : Nat.card (fixedSubgroup (MulAut.congr ε
         (centerQuotAction (spGlobal e) ⟨g⁻¹ * t * g, hg⟩))) ∣
           2 * (Nat.card (StatedSp n K) * f) := by
-      rw [LinearPilot.card_fixedSubgroup_congr]
+      rw [HardMathSupport.Lang.Coordinator.card_fixedSubgroup_congr]
       exact (card_fixedSubgroup_quot_dvd hZ (MulEquiv.refl _) hw2 hg).trans
         (card_fixedSubgroup_conj_dvd hset (by omega) hKc e ht hKt hg)
     obtain ⟨H, C, hc, he⟩ := exists_graph_normal_form_of_card_dvd (K := K) (by omega)
@@ -355,7 +359,7 @@ theorem spGraphStandardClassQuotInput_unitaryEven_of_inputs (hI : UnitaryEvenInn
   have hZ : Odd (Nat.card (center (spGlobal e))) := hglob.1.2.1
   have hty' : LieModel (spGlobal e ⧸ center (spGlobal e)) .PSU (2 * n) 2 f := hglob.1.2.2
   have hadm : StatedLieAdmissible .PSU (2 * n) 2 f :=
-    F4Pilot.statedLieAdmissible_of_lieModel hty'
+    LieModel.admissible hty'
   obtain ⟨K', _, h, ⟨ψ⟩⟩ := CatLeafProof.nonempty_mulEquiv_primeFormP_of_lieModel hadm hty'
   have : Finite K' := h.finite
   have hq : ¬(2 * n = 3 ∧ 2 ^ f = 2) := by omega
@@ -368,7 +372,7 @@ theorem spGraphStandardClassQuotInput_unitaryEven_of_inputs (hI : UnitaryEvenInn
     intro y hy
     set φ := OutcomeLocal.primeFormOneEquiv h (2 * n)
     have h1 := hI f K' h n (by omega) (φ y) (by rw [MulEquiv.orderOf_eq, hy])
-    rw [card_centralizer_map_mulEquiv] at h1
+    rw [card_centralizer_equiv] at h1
     have h3 : f * (n ^ 2 + 2) = f * n ^ 2 + 2 * f := by ring
     omega
   have hy0 := exists_orderOf_eq_two_of_mulEquiv_quot (by omega) hKc hf e ht hKt hZ ψ
@@ -388,7 +392,7 @@ theorem spGraphStandardClassQuotInput_unitaryEven_of_inputs (hI : UnitaryEvenInn
     have hlew : (Nat.card (fixedSubgroup (MulAut.congr ψ
         (centerQuotAction (spGlobal e) ⟨g⁻¹ * t * g, hg⟩)))).factorization 2 ≤
           f * n ^ 2 + 1 + f.factorization 2 := by
-      rw [LinearPilot.card_fixedSubgroup_congr]
+      rw [HardMathSupport.Lang.Coordinator.card_fixedSubgroup_congr]
       exact (factorization_card_fixedSubgroup_quot_le hZ (MulEquiv.refl _) hw2 hg).trans
         (factorization_card_fixedSubgroup_conj_le hset (by omega) hKc e ht hKt hg)
     obtain ⟨C₀, hC₀, hc, θ, he⟩ :=
@@ -398,7 +402,7 @@ theorem spGraphStandardClassQuotInput_unitaryEven_of_inputs (hI : UnitaryEvenInn
       have hC1 : C₀ = 1 := Units.ext h1
       subst hC1
       refine h2 G L hset n f K hn hKc hf e t ht hKt hroot hglob g hg K' h ψ θ ?_
-      rw [he, LinearPilot.mulAut_congr_eq_mul]
+      rw [he, mulAut_congr_eq]
     · obtain rfl : r = n := by omega
       exact ⟨C₀, hC₀, hJ, θ, he⟩
   obtain ⟨hg1, he1⟩ := centerQuotAction_one_conj htN

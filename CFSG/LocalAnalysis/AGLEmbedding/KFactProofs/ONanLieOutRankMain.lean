@@ -16,6 +16,8 @@ import CFSG.RankThree.PartOne.MB3.OddOutOrthogonal
 import CFSG.RankThree.PartOne.KA.AlternatingPlaneInner
 import CFSG.RankThree.PartOne.S11d.OutExceptional
 import CFSG.Adapters.TauCetiExceptional.EvenBridgeG2
+import CFSG.Shared.Adapters.LinearCatalogStated
+import CFSG.Shared.RankThree.PartOne.S11c.Sec66TDefs
 
 public section
 
@@ -80,7 +82,7 @@ theorem kFactLieOutRank : KFactLieOutRank := by
     cases d with
     | A r q =>
       change q.p = 2 at hd
-      have h := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+      have h := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
       rw [hd] at h
       by_cases hr : r = 1
       · subst hr
@@ -140,7 +142,7 @@ theorem kFactLieOutRank : KFactLieOutRank := by
       subst hdq
       have hq' := (Nat.Prime.pow_eq_iff Nat.prime_seven).1
         (by rw [← TauCeti.PrimePower.card_def]; exact hq)
-      have h := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+      have h := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
       rw [hq'.1, hq'.2] at h
       exact (noPlane (outPNice_PSL_two_odd hp (by omega) (by norm_num) h).toChain).elim
     · obtain ⟨dd, hv⟩ := d

@@ -188,3 +188,24 @@ theorem centralizer_X1_le (K : Type) [Field K] {g : ModGL Tag.F4 K}
     (Subgroup.mem_sup_right hvX2)
 
 end CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.DetectF4
+
+end
+
+namespace CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.DetectF4
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open Heis
+set_option linter.unusedSectionVars false
+variable (K : Type) [Field K]
+
+public theorem c3_commute_theta {γ : Fin Tag.F4.rank → ℤ} (hγ : IsRoot Tag.F4 γ) (hd : γ 0 = 0)
+    (s t : K) : Commute (pinnedX Tag.F4 K theta s) (pinnedX Tag.F4 K γ t) := by
+  obtain ⟨hne, hne'⟩ := theta_ne_of_deg γ (mem_rootFinset.2 hγ) (Or.inl hd)
+  refine Heis.commute_pinnedX_of_commPairs_nil Tag.F4 K isRoot_theta hγ hne hne' ?_ s t
+  refine List.eq_nil_iff_forall_not_mem.2 fun p hp => ?_
+  rw [mem_commPairs] at hp
+  exact commCandidates_theta_data γ (mem_rootFinset.2 hγ) (Or.inl hd) p hp.1
+    (mem_rootFinset.2 hp.2)
+
+end CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.DetectF4

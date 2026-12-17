@@ -18,14 +18,13 @@ public import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
 public import CFSG.LocalAnalysis.ComponentInitial.SuzukiModelSchreier
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.SuzukiModelPointStructure
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.AssocSup
-public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Thm210
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Thm210j
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.StronglyEmbedded.ParityCriterion
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection4.theorem_4_18_b
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 public import Certificates.Certificate43
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -38,9 +37,6 @@ universe u
 namespace CFSG.SignalizerFunctorTheorem.McBride.Near.Thm32
 
 variable {Γ : Type u} [Group Γ] {p : ℕ}
-
-theorem isElemAbelian_of_le {A B : Subgroup Γ} (hA : IsElemAbelian p A) (hBA : B ≤ A) :
-    IsElemAbelian p B := CFSG.Open.IsElemAbelian.mono hA hBA
 
 structure BackSetting (p : ℕ) (A D X₁ X₂ B : Subgroup Γ) : Prop where
   prime : p.Prime
@@ -96,9 +92,9 @@ theorem A_le_nor_D : A ≤ Subgroup.normalizer (D : Set Γ) :=
   S.A_le_cen_D.trans (Subgroup.centralizer_le_normalizer _)
 
 theorem A_le_nor_G : A ≤ Subgroup.normalizer ((X₁ ⊔ D : Subgroup Γ) : Set Γ) :=
-  le_normalizer_sup S.A_le_nor_X₁ S.A_le_nor_D
+  le_normalizer_sup' S.A_le_nor_X₁ S.A_le_nor_D
 
-theorem isElemAbelian_B : IsElemAbelian p B := isElemAbelian_of_le S.elemAbelian S.B_le
+theorem isElemAbelian_B : IsElemAbelian p B := LocalAnalysis.RankFourTheoremC.crossRank_isElemAbelian_of_le S.elemAbelian S.B_le
 
 theorem coprime_X₁ : Nat.Coprime p (Nat.card ↥X₁) :=
   S.coprime.coprime_dvd_right (Subgroup.card_dvd_of_le le_sup_left)
@@ -107,7 +103,7 @@ theorem cenIn_sup_eq : cenIn (X₁ ⊔ D) (B : Set Γ) = cenIn X₁ (B : Set Γ)
   refine le_antisymm (fun g hg => ?_) (sup_le (inf_le_inf_right _ le_sup_left)
     (le_inf le_sup_right S.D_le_cen_B))
   obtain ⟨hgG, hgC⟩ := Subgroup.mem_inf.mp hg
-  obtain ⟨x, hx, d, hd, rfl⟩ := (mem_sup_iff_mul S.D_le_nor_X₁).mp hgG
+  obtain ⟨x, hx, d, hd, rfl⟩ := (mem_sup_iff_mul_of_le_normalizer' S.D_le_nor_X₁).mp hgG
   have hxC : x ∈ Subgroup.centralizer (B : Set Γ) := by
     have : x = x * d * d⁻¹ := by group
     rw [this]
@@ -138,12 +134,12 @@ theorem E_cen_le_E : cenIn X₁ (B : Set Γ) ⊔ D ⊔ A ≤ X₁ ⊔ D ⊔ A :=
 
 theorem E_cen_le_nor_X₂ : cenIn X₁ (B : Set Γ) ⊔ D ⊔ A ≤
     Subgroup.normalizer ((cenIn X₂ (B : Set Γ) : Subgroup Γ) : Set Γ) :=
-  le_normalizer_inf (E_cen_le_E.trans S.E_le_nor_X₂)
+  le_normalizer_inf_of_le (E_cen_le_E.trans S.E_le_nor_X₂)
     (S.E_cen_le_cen_B.trans Subgroup.le_normalizer)
 
 theorem E_cen_le_nor_X₁ : cenIn X₁ (B : Set Γ) ⊔ D ⊔ A ≤
     Subgroup.normalizer ((cenIn X₁ (B : Set Γ) : Subgroup Γ) : Set Γ) :=
-  le_normalizer_inf (E_cen_le_E.trans S.E_le_nor_X₁)
+  le_normalizer_inf_of_le (E_cen_le_E.trans S.E_le_nor_X₁)
     (S.E_cen_le_cen_B.trans Subgroup.le_normalizer)
 
 end BackSetting
@@ -224,7 +220,7 @@ theorem secCenIn_cen [Finite Γ] (hD : Group.IsSolvable ↥D)
     sup_le Subgroup.le_normalizer S.D_le_nor_X₁
   have hCnorZ : cenIn (q (X₁ ⊔ D)) (q B) ≤
       Subgroup.normalizer ((cenIn (q X₁) (q B) : Subgroup (AChief.QG X₂)) : Set (AChief.QG X₂)) :=
-    le_normalizer_inf (inf_le_left.trans (AChief.qimg_le_normalizer hGn₁))
+    le_normalizer_inf_of_le (inf_le_left.trans (AChief.qimg_le_normalizer hGn₁))
       (inf_le_right.trans Subgroup.le_normalizer)
   have hDC : q D ≤ cenIn (q (X₁ ⊔ D)) (q B) := by
     rw [← S.qimg_cenIn_G]

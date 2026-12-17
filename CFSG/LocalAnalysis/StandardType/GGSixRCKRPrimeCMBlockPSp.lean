@@ -37,7 +37,7 @@ private theorem rckBlockModel_PSp_spCase {n f n₁ : ℕ} (hf : 1 ≤ f)
     (Nat.card (GaloisField 2 f) = 2 ∧
       Nonempty (↥H ≃* ↥(CFSG.Open.StatedSp 2 (GaloisField 2 f)))) := by
   have hmap : CFSG.Open.IsComponentOf (C.map Φ.toMonoidHom) ⊤ := by
-    have h := CFSG.isComponentOf_map_mulEquiv Φ hCo
+    have h := LocalAnalysis.WeakClosure81.fourFive_isComponentOf_map Φ hCo
     rwa [Subgroup.map_top, MonoidHom.range_eq_top.mpr Φ.surjective] at h
   by_cases hsmall : n₁ = 0 ∨ (n₁ = 1 ∧ Nat.card (GaloisField 2 f) = 2)
   · exfalso
@@ -84,7 +84,7 @@ theorem rckBlockModel_linearCase {W : Type} [Group W] {m : ℕ} {H : Subgroup W}
       RCKClassicalTag t ∧ 1 ≤ g ∧ RCKModelConverse C t m' g κ := by
   have : Fintype E := Fintype.ofFinite E
   have hmap : CFSG.Open.IsComponentOf (C.map Φ.toMonoidHom) ⊤ := by
-    have h := CFSG.isComponentOf_map_mulEquiv Φ hCo
+    have h := LocalAnalysis.WeakClosure81.fourFive_isComponentOf_map Φ hCo
     rwa [Subgroup.map_top, MonoidHom.range_eq_top.mpr Φ.surjective] at h
   have hmapA : CFSG.Assembly.IsComponentOf (C.map Φ.toMonoidHom) ⊤ :=
     (CFSG.Assembly.isComponentOf_iff_open).2 hmap
@@ -125,7 +125,7 @@ theorem rckBlockModel_unitaryCase {W : Type} [Group W] {m Q : ℕ} {H : Subgroup
           (CFSG.Open.StatedSU m' Q' E').subgroupOf (ClassicalBlocks.GUFull m' Q' E')) := by
   have : Fintype E := Fintype.ofFinite E
   have hmap : CFSG.Open.IsComponentOf (C.map Φ.toMonoidHom) ⊤ := by
-    have h := CFSG.isComponentOf_map_mulEquiv Φ hCo
+    have h := LocalAnalysis.WeakClosure81.fourFive_isComponentOf_map Φ hCo
     rwa [Subgroup.map_top, MonoidHom.range_eq_top.mpr Φ.surjective] at h
   have hSUmap : (C.map Φ.toMonoidHom).map (ClassicalBlocks.GUFull m Q E).subtype =
       CFSG.Open.StatedSU m Q E :=

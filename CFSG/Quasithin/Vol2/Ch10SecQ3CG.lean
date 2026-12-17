@@ -65,18 +65,6 @@ theorem mem_of_odd_of_index {Y : Type*} [Group Y] [Finite Y] {N : Subgroup Y} [N
   rw [h2, pow_orderOf_eq_one, one_zpow, mul_one]
   exact N.zpow_mem h1 _
 
-omit [Finite G] in
-theorem eq_one_of_mem_of_odd {Q : Subgroup G} (hQ : IsPGroup 2 Q) {x : G} (hx : x ∈ Q)
-    (hodd : Odd (orderOf x)) : x = 1 := by
-  obtain ⟨k, hk⟩ := hQ ⟨x, hx⟩
-  have h1 : x ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  have h2 := orderOf_dvd_of_pow_eq_one h1
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h2
-  rcases j with _ | j
-  · exact orderOf_eq_one_iff.mp (by simpa using hj)
-  · rw [hj, pow_succ] at hodd
-    exact absurd hodd (Nat.not_odd_iff_even.mpr (even_two.mul_left _))
-
 end C11AmS
 
 end CFSG.Quasithin.Vol2.Ch10.SecB

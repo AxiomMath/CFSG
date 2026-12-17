@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.GN516.GOrbLeviRad
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.GN516.LeviNode
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.GN516.GOrbIndepAbstract
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.GN516.GOrbIndepLie
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 

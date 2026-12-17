@@ -13,31 +13,12 @@ private abbrev s16h_e3_K {W : Type} [CommGroup W] (X L L' : Subgroup (MulAut W))
     Subgroup (MulAut W) :=
   X ⊓ Subgroup.centralizer ((L ⊔ L' : Subgroup (MulAut W)) : Set (MulAut W))
 
-private lemma s16h_e3_map_commSub_of_mem_normalizer {W : Type} [CommGroup W]
-    {L : Subgroup (MulAut W)} {g : MulAut W}
-    (hg : g ∈ Subgroup.normalizer (L : Set (MulAut W))) :
-    ∀ u ∈ commSub ⊤ L, g u ∈ commSub ⊤ L := by
-  intro u hu
-  have h : commSub ⊤ L ≤ Subgroup.comap g.toMonoidHom (commSub ⊤ L) := by
-    rw [commSub, Subgroup.closure_le]
-    rintro _ ⟨x, hx, w, -, rfl⟩
-    change g (x w * w⁻¹) ∈ commSub ⊤ L
-    have hconj : g * x * g⁻¹ ∈ L := by
-      have hmem : MulAut.conj g x ∈ MulAut.conj g '' (L : Set (MulAut W)) := ⟨x, hx, rfl⟩
-      rw [Subgroup.mem_normalizer_iff_conj_image_eq.mp hg, MulAut.conj_apply] at hmem
-      exact hmem
-    have hgx : g (x w) = (g * x * g⁻¹) (g w) := by
-      simp [MulAut.mul_apply]
-    rw [map_mul, map_inv, hgx]
-    exact Subgroup.subset_closure ⟨g * x * g⁻¹, hconj, g w, trivial, rfl⟩
-  simpa [Subgroup.mem_comap] using h hu
-
 private noncomputable def s16h_e3_actU {W : Type} [CommGroup W]
     {X L L' T : Subgroup (MulAut W)} {U U' : Subgroup W}
     (F : s16h_E3Frame X L L' T U U') (k : ↥(s16h_e3_K X L L')) : ↥U →* ↥U where
   toFun u := ⟨(k : MulAut W) (u : W), by
     have hmem : (k : MulAut W) (u : W) ∈ commSub ⊤ L :=
-      s16h_e3_map_commSub_of_mem_normalizer
+      F918Fine4Pf.commSub_top_invariant
         ((Subgroup.centralizer_le_normalizer (L : Set (MulAut W)))
           ((Subgroup.centralizer_le (SetLike.coe_subset_coe.mpr le_sup_left)) k.2.2))
         (u : W) (by rw [← F.u_eq]; exact u.2)
@@ -50,7 +31,7 @@ private noncomputable def s16h_e3_Lact {W : Type} [CommGroup W]
     (F : s16h_E3Frame X L L' T U U') (l : ↥L) : ↥U →* ↥U where
   toFun u := ⟨(l : MulAut W) (u : W), by
     have hmem : (l : MulAut W) (u : W) ∈ commSub ⊤ L :=
-      s16h_e3_map_commSub_of_mem_normalizer (L.le_normalizer l.2) (u : W)
+      F918Fine4Pf.commSub_top_invariant (L.le_normalizer l.2) (u : W)
         (by rw [← F.u_eq]; exact u.2)
     rwa [← F.u_eq] at hmem⟩
   map_one' := Subtype.ext (map_one (l : MulAut W))

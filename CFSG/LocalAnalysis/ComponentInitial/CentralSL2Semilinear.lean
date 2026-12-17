@@ -504,3 +504,139 @@ theorem central_SL2_root_pair_semilinear_parameters {K : Type*} [Field K] [Finit
     rfl
 
 end CFSG.LocalAnalysis.ComponentInitial
+
+end
+
+namespace CFSG.HardMathSupport.Solomon.Proving
+open CFSG.ComponentClassification.OuterAutomorphisms
+
+public theorem fi22_card_mulAut {Y : Type} [Group Y] [Finite Y] (hc : Subgroup.center Y = ⊥) :
+    Nat.card (MulAut Y) = Nat.card Y * Nat.card (Outer Y) := by
+  have hinj := conj_inj_of_center_bot hc
+  have h1 : Nat.card (inner Y) = Nat.card Y := by
+    have : inner Y = (MulAut.conj : Y →* MulAut Y).range := rfl
+    rw [this]
+    exact (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm
+  have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup (inner Y)
+  rw [h1] at h2
+  rw [h2, mul_comm]
+
+end CFSG.HardMathSupport.Solomon.Proving
+
+namespace CFSG.GH74.Generic.S45
+open CFSG
+open Subgroup
+open CFSG.ComponentClassification.OuterAutomorphisms (inner)
+variable {S : Type} [Group S]
+
+end CFSG.GH74.Generic.S45
+
+namespace CFSG.LocalAnalysis.EvenBN.LinearThree.CaseBModule
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial (sl2Upper sl2Lower sl2Diag sl2Weyl)
+open scoped MatrixGroups
+variable {K : Type*} [Field K]
+
+public theorem _root_.CFSG.RepresentationTheory.SL2SplitTorus.sl2Diag_mul_aux (s t : Kˣ) : sl2Diag K (s * t) = sl2Diag K s * sl2Diag K t := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [mul_comm]
+
+end CFSG.LocalAnalysis.EvenBN.LinearThree.CaseBModule
+
+namespace CFSG.Quasithin.F112R.St84
+open Matrix
+open scoped MatrixGroups
+open CFSG.LocalAnalysis.ComponentInitial
+variable {F : Type*} [Field F]
+
+public lemma _root_.CFSG.RepresentationTheory.SL2SplitTorus.sl2Diag_one_aux : sl2Diag F (1 : Fˣ) = 1 := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [sl2Diag]
+
+end CFSG.Quasithin.F112R.St84
+
+namespace CFSG.Quasithin.F112R.St84
+open Matrix
+open scoped MatrixGroups
+open CFSG.LocalAnalysis.ComponentInitial
+variable {F : Type*} [Field F]
+
+public lemma diag_mulVec (l : Fˣ) (u : Fin 2 → F) :
+    ((sl2Diag F l : SL(2, F)) : Matrix (Fin 2) (Fin 2) F).mulVec u =
+      ![(l : F) * u 0, ((l⁻¹ : Fˣ) : F) * u 1] := by
+  ext i
+  fin_cases i <;> simp [sl2Diag, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+
+end CFSG.Quasithin.F112R.St84
+
+namespace CFSG.RankThree.Classical2
+open Matrix
+open scoped MatrixGroups
+open CFSG.LocalAnalysis.ComponentInitial
+variable {K : Type} [Field K]
+
+public theorem sl2Diag_inv_eq (s : Kˣ) : (sl2Diag K s)⁻¹ = sl2Diag K s⁻¹ := by
+  refine (eq_inv_of_mul_eq_one_left ?_).symm
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp
+
+end CFSG.RankThree.Classical2
+
+namespace CFSG.ClassicalGroups.F2Fixed
+open CFSG.LocalAnalysis.ComponentInitial
+open scoped MatrixGroups
+
+public theorem injective_sl2Upper {E : Type*} [Field E] : Function.Injective (sl2Upper E) := by
+  intro s t h
+  have := congrArg (fun g : SL(2, E) => (g : Matrix (Fin 2) (Fin 2) E) 0 1) h
+  simpa using this
+
+end CFSG.ClassicalGroups.F2Fixed
+
+namespace CFSG.ComponentClassification.AS81
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial
+open scoped MatrixGroups
+variable {F : Type*} [Field F]
+
+public theorem sl2Upper_one_mul_weyl_pow_three :
+    (sl2Upper F 1 * sl2Weyl F 1) ^ 3 = 1 := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [pow_succ, Matrix.mul_apply, Fin.sum_univ_two]
+
+end CFSG.ComponentClassification.AS81
+
+namespace CFSG.ClassicalGroups.F2Fixed
+open CFSG.LocalAnalysis.ComponentInitial
+open Matrix
+open scoped MatrixGroups
+variable {E : Type*} [Field E]
+
+public theorem sl2Upper_mul_self [CharP E 2] (s : E) : sl2Upper E s * sl2Upper E s = 1 := by
+  rw [← sl2Upper_add, CharTwo.add_self_eq_zero, sl2Upper_zero]
+
+end CFSG.ClassicalGroups.F2Fixed
+
+namespace CFSG.ClassicalGroups.F2Fixed
+open CFSG.LocalAnalysis.ComponentInitial
+open Matrix
+open scoped MatrixGroups
+variable {E : Type*} [Field E]
+
+public theorem sl2Lower_mul_self [CharP E 2] (t : E) : sl2Lower E t * sl2Lower E t = 1 := by
+  rw [← sl2Lower_add, CharTwo.add_self_eq_zero, sl2Lower_zero]
+
+end CFSG.ClassicalGroups.F2Fixed
+
+namespace CFSG.ComponentClassification.AS81
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial
+open scoped MatrixGroups
+variable {F : Type*} [Field F]
+
+public theorem sl2Diag_inv (t : Fˣ) : (sl2Diag F t)⁻¹ = sl2Diag F t⁻¹ := by
+  refine (eq_inv_of_mul_eq_one_left ?_).symm
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp
+
+end CFSG.ComponentClassification.AS81

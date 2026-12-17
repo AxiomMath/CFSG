@@ -10,12 +10,6 @@ namespace CFSG.KC.CoPair
 
 open CFSG.Monster.Existence.CoPair.Native CFSG.KC.AxisPlane
 
-theorem genXY_zero_eq (v : Nat) : genXY 0 v = actLetters xWordN v := by
-  simp [genXY, actXY]
-
-theorem genXY_one_eq (v : Nat) : genXY 1 v = actLetters yWordN v := by
-  simp [genXY, actXY]
-
 theorem orbitOf_of_orbOK {seed N : Nat} {D : OrbData} (h : orbOK xWordN yWordN seed N D = true) :
     orbitOf 2 genXY seed ⊆ Set.Iio (2 ^ 24) ∧ (orbitOf 2 genXY seed).ncard = N := by
   obtain ⟨hs, hseed, hmono, hX, hY, hreach⟩ := orbOK_sound h

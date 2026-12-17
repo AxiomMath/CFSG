@@ -189,7 +189,7 @@ theorem Vsub_sup_A₂sub_inf_Ssub_eq : Vsub h ⊔ (A₂sub h ⊓ Ssub h) = patSu
     have hgS : g ∈ Ssub h := (mem_Ssub_iff hgU).2 b1
     have hxS : g * y⁻¹ ∈ Ssub h := mul_mem hgS (inv_mem (Vsub_le_Ssub hyV))
     rw [show g = g * y⁻¹ * y by group]
-    exact mul_mem (mem_sup_right ⟨hx, hxS⟩) (mem_sup_left hyV)
+    exact mul_mem (Subgroup.mem_sup_right ⟨hx, hxS⟩) (Subgroup.mem_sup_left hyV)
 
 theorem Vsub_sup_A₂sub_eq : Vsub h ⊔ A₂sub h = patSub h sB₂ isPattern_sB₂ := by
   refine le_antisymm (sup_le ?_ (patSub_mono _ _ (by decide))) fun g hg => ?_
@@ -199,7 +199,7 @@ theorem Vsub_sup_A₂sub_eq : Vsub h ⊔ A₂sub h = patSub h sB₂ isPattern_sB
     have hyV : y ∈ Vsub h := by
       rw [Vsub_eq_patSub]; exact patSub_mono _ _ (by decide) hy
     rw [show g = g * y⁻¹ * y by group]
-    exact mul_mem (mem_sup_right hx) (mem_sup_left hyV)
+    exact mul_mem (Subgroup.mem_sup_right hx) (Subgroup.mem_sup_left hyV)
 
 theorem card_patSub_sB₁ : Nat.card (patSub h sB₁ isPattern_sB₁) = (2 ^ f) ^ 6 := by
   have hBS : patSub h sB₁ isPattern_sB₁ ≤ Ssub h := by

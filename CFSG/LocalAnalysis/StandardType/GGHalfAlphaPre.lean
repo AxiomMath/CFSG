@@ -82,7 +82,7 @@ theorem alpha_lower : ∀ s ∈ slOn (m + 1) {j : Fin (m + 1) | 2 ≤ j.val},
     have hmem : slLower2Hom m s ∈
         (slOn (m + 1) {j : Fin (m + 1) | 2 ≤ j.val}).map (slLower2Hom m) :=
       ⟨s, hs, rfl⟩
-    rw [slLower2Hom_map_slOn m {j : Fin (m + 1) | 2 ≤ j.val}] at hmem
+    rw [GGHalf.slLower2Hom_map_slOn_aux m {j : Fin (m + 1) | 2 ≤ j.val}] at hmem
     exact slOn_mono hsub hmem
   have hUmem : slUpper2Hom m s ∈ slOn (m + 1 + 1 + 1)
       {i : Fin (m + 1 + 1 + 1) | 2 ≤ i.val ∧ i.val ≤ m} := by
@@ -94,7 +94,7 @@ theorem alpha_lower : ∀ s ∈ slOn (m + 1) {j : Fin (m + 1) | 2 ≤ j.val},
     have hmem : slUpper2Hom m s ∈
         (slOn (m + 1) {j : Fin (m + 1) | 2 ≤ j.val}).map (slUpper2Hom m) :=
       ⟨s, hs, rfl⟩
-    rw [slUpper2Hom_map_slOn m {j : Fin (m + 1) | 2 ≤ j.val}] at hmem
+    rw [GGHalf.slUpper2Hom_map_slOn_aux m {j : Fin (m + 1) | 2 ≤ j.val}] at hmem
     exact slOn_mono hsub hmem
   have hfixL : ∀ i ∈ {i : Fin (m + 1 + 1 + 1) | 4 ≤ i.val}, sigmaPerm m i = i :=
     fun i hi => sigmaPerm_apply_of_val_ge_four (by simpa only [Set.mem_ofPred_eq] using hi)

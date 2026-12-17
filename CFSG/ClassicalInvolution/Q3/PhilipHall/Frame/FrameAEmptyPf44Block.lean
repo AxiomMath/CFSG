@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf44Loc
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf43HsStab
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -88,41 +89,6 @@ theorem exists_aViol_of_mem_conjClass {K J : Subgroup G} {zK zJ : G}
   obtain ⟨g, rfl⟩ := hL
   exact ⟨_, _, _, hv.conj hΩ g⟩
 
-theorem le_oddCoreOf_sup_of_isSylow2In [Finite G] {P R : Subgroup G}
-    (h2 : IsPGroup 2 (↥P ⧸ classicalInvolutionOddCore ↥P)) (hR : IsSylow2In R P) :
-    P ≤ oddCoreOf P ⊔ R := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h1 : (oddCoreOf P ⊔ R).relIndex P ∣ R.relIndex P :=
-    Subgroup.relIndex_dvd_of_le_left P le_sup_right
-  have h2' : (oddCoreOf P ⊔ R).relIndex P ∣ (oddCoreOf P).relIndex P :=
-    Subgroup.relIndex_dvd_of_le_left P le_sup_left
-  have hodd : ¬ 2 ∣ R.relIndex P := Sylow.not_dvd_index (Asc77.T3.sylowOfIsSylow2In hR)
-  obtain ⟨n, hn⟩ := h2.exists_card_eq
-  have hidx : (oddCoreOf P).relIndex P = 2 ^ n := by
-    rw [← hn, ← Subgroup.index_eq_card]
-    unfold Subgroup.relIndex oddCoreOf
-    rw [subgroupOf_map_subtype']
-  rw [hidx] at h2'
-  have hcop : Nat.Coprime ((oddCoreOf P ⊔ R).relIndex P) (2 ^ n) :=
-    Nat.Coprime.pow_right n (Nat.coprime_comm.mp
-      ((Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mpr fun h => hodd (h.trans h1)))
-  exact Subgroup.relIndex_eq_one.mp (Nat.Coprime.eq_one_of_dvd hcop h2')
-
-theorem commutator_le_oddCoreOf_sup_inf_of_subgroupOf {X A B : Subgroup G} (hA : A ≤ X)
-    (hB : B ≤ X)
-    (h : ⁅A.subgroupOf X, B.subgroupOf X⁆ ≤
-      (oddCoreOf (A.subgroupOf X) ⊔ classicalInvolutionOddCore ↥X) ⊓
-        (oddCoreOf (B.subgroupOf X) ⊔ classicalInvolutionOddCore ↥X)) :
-    ⁅A, B⁆ ≤ (oddCoreOf A ⊔ oddCoreOf X) ⊓ (oddCoreOf B ⊔ oddCoreOf X) := by
-  have h1 := Subgroup.map_mono (f := X.subtype) h
-  rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hA,
-    Subgroup.map_subgroupOf_eq_of_le hB] at h1
-  refine h1.trans ((Subgroup.map_inf_le _ _ _).trans ?_)
-  rw [Subgroup.map_sup, Subgroup.map_sup, oddCoreOf_subgroupOf hA, oddCoreOf_subgroupOf hB,
-    Subgroup.map_subgroupOf_eq_of_le ((oddCoreOf_le_self A).trans hA),
-    Subgroup.map_subgroupOf_eq_of_le ((oddCoreOf_le_self B).trans hB)]
-  exact le_rfl
-
 end Block
 
 section Restrict
@@ -151,7 +117,7 @@ theorem comm_of_le_of_aViol (hΩ : TypeRHyp Ω) (hb : Thm3A.Thm3RBelowG (Nat.car
     (hv : AViol Ω L J zL zJ) (hM : M ∈ Ω) (hMX : M ≤ X) (hMB : M ∉ aStar Ω L) :
     ⁅M, L⁆ ≤ (oddCoreOf M ⊔ oddCoreOf X) ⊓ (oddCoreOf L ⊔ oddCoreOf X) := by
   obtain ⟨hQ, hΦ, hLΦ, hnA, hMΦ, hMA⟩ := restrict_thm3_data hΩ hb hX hL hLX hJX hv hM hMX hMB
-  exact commutator_le_oddCoreOf_sup_inf_of_subgroupOf hMX hLX
+  exact commutator_le_sup_inf_of_subgroupOf_aux hMX hLX
     (Thm3A.thm3R_comm_mod hQ hΦ hLΦ hnA hMΦ hMA Relation.ReflTransGen.refl)
 
 theorem exists_conj_omegaNbr_of_le_of_aViol (hΩ : TypeRHyp Ω)
@@ -173,7 +139,7 @@ theorem exists_conj_omegaNbr_of_le_of_aViol (hΩ : TypeRHyp Ω)
     have := conjSub_mono (n := (n : G)) hLX
     rwa [conjSub_eq_self_of_mem n.2] at this
   refine ⟨(n : G), Subgroup.mem_map_of_mem X.subtype hn, ?_, ?_⟩
-  · have h1 := Asc77.map_le_normalizer_map hRn
+  · have h1 := normalizer_map_subtype hRn
     rwa [Subgroup.map_subgroupOf_eq_of_le hRX, conjSub_subgroupOf,
       Subgroup.map_subgroupOf_eq_of_le hnLX] at h1
   · have h1 := mem_aStar_of_restrict_gen hΩ.hyp hLX hnA'

@@ -29,7 +29,7 @@ variable {X : Type} [Group X] [Finite X]
 theorem glaPComponent_centralizer {p : ℕ} (hp : p.Prime) {K J C : Subgroup X}
     (hK : IsSubnormal K ⊤) (hJ : GLAPComponent p (K ⊓ C) J) : GLAPComponent p C J := by
   have h1 : IsSubnormal (K ⊓ C) C := by
-    have := isSubnormal_inf hK C
+    have := IsSubnormal.inf hK C
     rwa [top_inf_eq] at this
   exact glaPComponent_of_isSubnormal' hp h1 hJ
 

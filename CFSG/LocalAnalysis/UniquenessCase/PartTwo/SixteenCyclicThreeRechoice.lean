@@ -2,6 +2,7 @@ module
 
 public import CFSG.LinearAlgebra.SemilinearRankThreeExtraspecial
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenCyclicThreeActionData
+import CFSG.Shared.LinearAlgebra.FixedPointFreeOrderThreeField
 
 public section
 

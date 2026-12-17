@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.SzF53MTab
+import CFSG.Mathlib.GroupTheory.Perm.Sign
 
 public section
 
@@ -10,10 +11,6 @@ open Equiv CFSG.Quasithin.F53Mod
 
 private theorem fact_sq : ∀ g : Perm (Fin 5), (∀ c : Fin 4 → ZMod 2,
     CFSG.Quasithin.F53Mod.natAct g (CFSG.Quasithin.F53Mod.natAct g c - c) = CFSG.Quasithin.F53Mod.natAct g c - c) → g * g = 1 := by
-  decide +kernel
-
-private theorem fact_odd_invol : ∀ σ : Perm (Fin 5), σ * σ = 1 → Perm.sign σ = -1 →
-    ∃ i j : Fin 5, i ≠ j ∧ σ = swap i j := by
   decide +kernel
 
 private theorem fact_trans : ∀ i j k l : Fin 5, i ≠ j → k ≠ l → swap i j ≠ swap k l →
@@ -27,18 +24,15 @@ private theorem fact_fix : ∀ x b : Perm (Fin 5), x * x = 1 → b * b = 1 → x
     ∀ c : Fin 4 → ZMod 2, CFSG.Quasithin.F53Mod.natAct x c = c → CFSG.Quasithin.F53Mod.natAct b c = c := by
   decide +kernel
 
-private theorem toAdd_act (g : Perm (Fin 5)) (w : nat.W) :
-    Multiplicative.toAdd (nat.act g w) = CFSG.Quasithin.F53Mod.natAct g (Multiplicative.toAdd w) := rfl
-
 private theorem fixed_iff (g : Perm (Fin 5)) (w : nat.W) :
     nat.act g w = w ↔ CFSG.Quasithin.F53Mod.natAct g (Multiplicative.toAdd w) = Multiplicative.toAdd w := by
   constructor
   · intro h
     have := congrArg Multiplicative.toAdd h
-    rwa [toAdd_act] at this
+    rwa [toAdd_act'] at this
   · intro h
     apply Multiplicative.toAdd.injective
-    rw [toAdd_act]
+    rw [toAdd_act']
     exact h
 
 private theorem quad_apply {A : Subgroup (Perm (Fin 5))}
@@ -118,8 +112,8 @@ private theorem le_alt_of_quad {A : Subgroup (Perm (Fin 5))} (hA : Nat.card A = 
         apply hb1
         exact mul_left_cancel (h.trans (mul_one x).symm)
     · exact ⟨b, hb, hbs, hbx⟩
-  obtain ⟨i, j, hij, rfl⟩ := fact_odd_invol x (sq_of_mem hq hx) hsx
-  obtain ⟨k, l, hkl, rfl⟩ := fact_odd_invol y (sq_of_mem hq hy) hyodd
+  obtain ⟨i, j, hij, rfl⟩ := perm_five_swap x (sq_of_mem hq hx) hsx
+  obtain ⟨k, l, hkl, rfl⟩ := perm_five_swap y (sq_of_mem hq hy) hyodd
   obtain ⟨c, hc⟩ := fact_trans i j k l hij hkl (fun h => hyx h.symm) (comm_of_mem hq hx hy)
   exact hc (quad_chart hq hy hx c)
 

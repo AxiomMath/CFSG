@@ -10,22 +10,6 @@ open CFSG.Open CFSG.ProperTwoGeneratedCore.Assembly
 open CFSG.ComponentClassification CFSG.ComponentClassification.OuterAutomorphisms
 open Equiv
 
-theorem exists_perm_of_mulEquiv {K : Type*} [Group K] (e : K ≃* alternatingGroup (Fin 5))
-    (α : MulAut K) : ∃ σ : Perm (Fin 5), ∀ y : K,
-      ((e (α y) : alternatingGroup (Fin 5)) : Perm (Fin 5)) = σ * (e y : Perm (Fin 5)) * σ⁻¹ := by
-  obtain ⟨σ, hσ⟩ := (CFSG.GroupTheory.AutAlternating.aut_alternatingGroup_bijective_conj 5
-    (by norm_num) (by norm_num)).2 (e.symm.trans (α.trans e))
-  refine ⟨σ, fun y => ?_⟩
-  have h1 := congrArg (fun β : MulAut (alternatingGroup (Fin 5)) =>
-    ((β (e y) : alternatingGroup (Fin 5)) : Perm (Fin 5))) hσ
-  simp only [MulAut.conjNormal_apply] at h1
-  rw [h1]
-  simp
-
-theorem card_alternatingGroup_fin_five : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [nat_card_alternatingGroup]
-  norm_num
-
 variable {G : Type} [Group G] [Finite G] {S : Sylow 2 G} {H : Subgroup G} {z : G}
   {J : Subgroup (EscapingQuotient z)}
 

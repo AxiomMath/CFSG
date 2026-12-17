@@ -49,7 +49,7 @@ theorem exists_J1_of_input18_3 (hI : Prop115.Input18_3Gen) {m p : ℕ} {B M E A 
   have : Fact p.Prime := ⟨hp⟩
   have hAel : IsElemAbelian p A := sec11_isElemAbelian_A h
   have heA : e ∈ A := (Subgroup.mem_inf.1 he).2
-  have hae : a * e = e * a := elemAbelian_comm hAel ha heA
+  have hae : a * e = e * a := StandardType.a8nr_comm_of_mem hAel ha heA
   have hordA : orderOf a = p := orderOf_eq_prime (hAel.2 a ha) ha1
   have hordE : orderOf e = p := orderOf_eq_prime (hAel.2 e heA) he1
   have hJ0' : GLAPComponent p (Subgroup.centralizer ({a, e} : Set G)) J0 := by

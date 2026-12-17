@@ -7,6 +7,12 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.S265GInn
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S265GFix
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S265GDesc
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267BadExcHRConc
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.LocalAnalysis.GLTheoremA.CatA.S265QCfg
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -15,57 +21,11 @@ namespace CFSG.LocalAnalysis.GLTheoremA.S265G
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremB
 open CFSG.LocalAnalysis.GLTheoremA CFSG.LocalAnalysis.GLTheoremA.S10 CFSG.LocalAnalysis.GLTheoremA.S265
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
-open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup mem_fixSubgroup
-  commutator_le_left_of_le_normalizer le_normalizer_commutator_right')
+open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup mem_fixSubgroup)
 
 set_option linter.unusedSectionVars false
 
 section Helpers
-
-private theorem mem_range_conj_of_congr {G H : Type*} [Group G] [Group H] (e : G ≃* H)
-    {α : MulAut G} (h : MulAut.congr e α ∈ (MulAut.conj : H →* MulAut H).range) :
-    α ∈ (MulAut.conj : G →* MulAut G).range := by
-  obtain ⟨c, hc⟩ := h
-  refine ⟨e.symm c, ?_⟩
-  ext g
-  have h1 := congrArg (fun φ : MulAut H => φ (e g)) hc
-  simp only [MulAut.conj_apply, MulAut.congr_apply, MulEquiv.trans_apply,
-    MulEquiv.symm_apply_apply] at h1
-  rw [MulAut.conj_apply]
-  apply e.injective
-  rw [map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply]
-  exact h1
-
-private theorem card_eq_card_inf_ker_mul_card_map {Γ Γ' : Type*} [Group Γ] [Group Γ']
-    (φ : Γ →* Γ') (S : Subgroup Γ) :
-    Nat.card S = Nat.card (S ⊓ φ.ker : Subgroup Γ) * Nat.card (S.map φ) := by
-  have h := Subgroup.card_ker_mul_card_range (φ.comp S.subtype)
-  have hker : (φ.comp S.subtype).ker.map S.subtype = S ⊓ φ.ker := by
-    ext x
-    constructor
-    · rintro ⟨s, hs, rfl⟩
-      exact Subgroup.mem_inf.2 ⟨s.2, hs⟩
-    · intro hx
-      obtain ⟨hxS, hxk⟩ := Subgroup.mem_inf.1 hx
-      exact ⟨⟨x, hxS⟩, hxk, rfl⟩
-  have hrange : (φ.comp S.subtype).range = S.map φ := by
-    rw [MonoidHom.range_comp, Subgroup.range_subtype]
-  rw [← h, hrange, ← hker, Subgroup.card_map_of_injective S.subtype_injective]
-
-private theorem isPGroup_of_elemAb {G : Type*} [Group G] {p : ℕ} {H : Subgroup G}
-    (hH : IsElemAbelian p H) : IsPGroup p H :=
-  fun h => ⟨1, Subtype.ext (by simpa using hH.2 _ h.2)⟩
-
-private theorem conj_apply_eq_mul_conj_mul_inv {G : Type*} [Group G] (α : MulAut G) (g : G) :
-    MulAut.conj (α g) = α * MulAut.conj g * α⁻¹ := by
-  ext y
-  simp [MulAut.conj_apply, MulAut.mul_apply, MulAut.inv_apply, map_mul, map_inv]
-
-private theorem centralizer_singleton_le_normalizer_zpowers {G : Type*} [Group G] (g : G) :
-    Subgroup.centralizer ({g} : Set G) ≤
-      Subgroup.normalizer ((Subgroup.zpowers g : Subgroup G) : Set G) := by
-  rw [← Subgroup.centralizer_closure, ← Subgroup.zpowers_eq_closure]
-  exact Subgroup.centralizer_le_normalizer _
 
 end Helpers
 
@@ -116,20 +76,8 @@ private theorem sup_lift_data (cfg : QUCfg 3 S B T x b) {C : Type} [Group C] [Fi
     rw [Subgroup.mem_comap, hΦΛ] at h1
     rw [eq_one_of_conj_mem_zpowers hp hZC hδ hbp h1, map_one]
     exact Subgroup.one_mem _
-  refine ⟨isElemAbelian_sup_of_commute hDel (hF.map Λ) hcomm, ?_⟩
-  rw [card_sup_of_commute hcomm hi, hDc, Subgroup.card_map_of_injective hΛ]
-
-private theorem card_le_three_mul_card_map (cfg : QUCfg 3 S B T x b) {C : Type} [Group C]
-    {Φ : Ω →* MulAut C} (hker : ∀ c ∈ B, Φ c = 1 → c ∈ Subgroup.zpowers x) :
-    Nat.card B ≤ 3 * Nat.card ↥(B.map Φ) := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hle : B ⊓ Φ.ker ≤ Subgroup.zpowers x := fun c hc =>
-    hker c (Subgroup.mem_inf.1 hc).1 (MonoidHom.mem_ker.1 (Subgroup.mem_inf.1 hc).2)
-  have hcard : Nat.card ↥(B ⊓ Φ.ker) ≤ 3 := by
-    calc Nat.card ↥(B ⊓ Φ.ker) ≤ Nat.card (Subgroup.zpowers x) := Subgroup.card_le_of_le hle
-      _ = 3 := by rw [Nat.card_zpowers]; exact orderOf_eq_prime (cfg.elem.2 x cfg.xB) cfg.x1
-  rw [card_eq_card_inf_ker_mul_card_map Φ B]
-  exact Nat.mul_le_mul_right _ hcard
+  refine ⟨IsElemAbelian.sup_of_commute hDel (hF.map Λ) hcomm, ?_⟩
+  rw [card_sup_of_comm hcomm hi, hDc, Subgroup.card_map_of_injective hΛ]
 
 end Lift
 
@@ -157,7 +105,7 @@ theorem qUFamCF4_holds : S265C.QUFamCF4 := by
     mulAut_conj_injective_of_center_eq_bot hZC
   have hZ : Subgroup.center ↥S = ⊥ :=
     S267.BadExc.center_eq_bot_of_adjointGroup hp
-      (S2019.commutator_self_eq_of_isQuasisimple cfg.quasi) cfg.core θ (by
+      (QuasithinUnique.L246C127.MAbs.comm_eq_self cfg.quasi) cfg.core θ (by
         have := (CFSG.LieType.Steinberg.CentralExt.AdjointClosed.f4_hopfMultiplier
           (K := K) (by rw [hK]; norm_num)).2
         rw [Nat.card_of_subsingleton
@@ -212,7 +160,7 @@ theorem qUFamCF4_holds : S265C.QUFamCF4 := by
       (MulAut.conj : ↥(adjointGroup .F4 K) →* MulAut ↥(adjointGroup .F4 K)).range) := by
     rw [← Subgroup.card_map_of_injective hconj, hA₀def, Subgroup.map_comap_eq, inf_comm]
   have hBA₀ : Nat.card B ≤ 9 * Nat.card A₀ := by
-    have h := card_le_three_mul_card_inf_conj hK (isPGroup_of_elemAb (cfg.elem.map Φ))
+    have h := card_le_three_mul_card_inf_conj hK (IsElemAbelian.isPGroup (cfg.elem.map Φ))
     rw [← hA₀card] at h
     omega
   have hA₀el : IsElemAbelian 3 A₀ := by
@@ -243,7 +191,7 @@ theorem qUFamCF4_holds : S265C.QUFamCF4 := by
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, orderOf_injective Λ hΛi t, ht2, pow_one])
   have hE₅N : Dgrp b x ⊔ E₃.map Λ ≤
       Subgroup.normalizer ((Subgroup.zpowers (Λ t) : Subgroup Ω) : Set Ω) := by
-    refine le_trans ?_ (centralizer_singleton_le_normalizer_zpowers (Λ t))
+    refine le_trans ?_ (ggSix_centralizer_le_normalizer_zpowers (Λ t))
     refine sup_le ?_ ?_
     · rw [dgrp_eq]
       refine sup_le (Subgroup.zpowers_le.2 ?_) (Subgroup.zpowers_le.2 ?_)
@@ -326,7 +274,7 @@ theorem qUFamCF4_holds : S265C.QUFamCF4 := by
         refine Subgroup.eq_of_le_of_card_ge ?_ (Subgroup.card_map_of_injective
           (f := (entrywiseAdjointAut .F4 σ).toMonoidHom) (entrywiseAdjointAut .F4 σ).injective).ge
         rintro _ ⟨v, hv, rfl⟩
-        rw [MulEquiv.coe_toMonoidHom, hV'mem, conj_apply_eq_mul_conj_mul_inv, ← hΦb]
+        rw [MulEquiv.coe_toMonoidHom, hV'mem, conj_apply_eq, ← hΦb]
         exact hVB b cfg.hb _ ((hV'mem v).1 hv)
       have hA₀V' : A₀ ≤ Subgroup.normalizer (V' : Set ↥(adjointGroup .F4 K)) := by
         intro a ha
@@ -335,7 +283,7 @@ theorem qUFamCF4_holds : S265C.QUFamCF4 := by
         rw [SetLike.mem_coe, hV'mem, map_mul, map_mul, map_inv, ← hea]
         exact hVB e heB _ ((hV'mem v).1 hv)
       obtain ⟨U, hU, hU2, hUδ, hA₀U⟩ := exists_fixed_two_subgroup (f := 3) ⟨1, by norm_num⟩ hK
-        (by rw [← hσ]; exact pow_orderOf_eq_one σ) (isPGroup_of_elemAb hA₀el) hA₀δ hV'ne hV'2
+        (by rw [← hσ]; exact pow_orderOf_eq_one σ) (IsElemAbelian.isPGroup hA₀el) hA₀δ hV'ne hV'2
         hV'δ hA₀V'
       obtain ⟨a, ha, ha1, hlay⟩ := exists_fix_glaPLayer_of_card_ge_27 hK hσ hA₀el hA₀δ
         (by have := hBA₀; norm_num at hB5 ⊢; omega) hU hU2 hUδ hA₀U

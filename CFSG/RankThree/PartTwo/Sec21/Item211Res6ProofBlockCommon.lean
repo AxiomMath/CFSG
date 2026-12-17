@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item211Res6ProofFrame
 public import CFSG.RankThree.PartTwo.Sec21.Item211Lie2ProofU42Char
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -27,7 +30,7 @@ theorem sZero_sq : (sZero : SL(3, K)) ^ 2 = 1 := by
 
 theorem conj_injective_three : Function.Injective
     (MulAut.conj : projectiveSL 3 K →* MulAut (projectiveSL 3 K)) :=
-  conj_injective' center_projectiveSL_three_eq_bot'
+  conj_injective_of_center_bot center_projectiveSL_three_eq_bot'
 
 theorem commute_of_proj_commute_block (hK2 : (2 : K) ≠ 0) {Z W : SL(3, K)}
     (hZ : Z * sZero = sZero * Z) (hW : W * sZero = sZero * W)
@@ -53,7 +56,7 @@ theorem apply_x0_of_mem {T : Subgroup (MulAut (projectiveSL 3 K))}
     (hXc : ∀ t ∈ T, t * xZero = xZero * t) {t : MulAut (projectiveSL 3 K)} (ht : t ∈ T) :
     t (proj 3 K sZero) = proj 3 K sZero := by
   apply conj_injective_three
-  rw [← mul_conj_mul_inv']
+  rw [← Fischer.mul_conj_mul_inv]
   change t * xZero * t⁻¹ = xZero
   rw [hXc t ht, mul_inv_cancel_right]
 

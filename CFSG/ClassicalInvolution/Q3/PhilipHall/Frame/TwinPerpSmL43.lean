@@ -4,6 +4,10 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpSmL43Mat
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpSmM2
 public import CFSG.ClassicalInvolution.Q3.TL3T8
 public import CFSG.ClassicalInvolution.Q3.TA3LeafQ5L4
+import CFSG.Mathlib.Algebra.Group.End
+import Certificates.Kernel.L43Q8.Facts
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -76,11 +80,6 @@ theorem embAut_trans (ψ : ↥L ≃* P) (σ : MulAut P) (y : Y) :
     embAut (ψ.trans σ) y = σ * embAut ψ y * σ⁻¹ := by
   ext p
   rfl
-
-theorem mul_conj_mul_inv (σ : MulAut P) (p : P) :
-    σ * MulAut.conj p * σ⁻¹ = MulAut.conj (σ p) := by
-  ext q
-  simp [MulAut.conj_apply]
 
 end Emb
 
@@ -220,7 +219,7 @@ theorem exists_normalized (hc : CheckFacts) (hK3 : Fintype.card 𝕜 = 3)
   have hPC : Pw ≤ C := by
     rintro _ ⟨x, hx, rfl⟩
     have hxt : x * t = t * x := Subgroup.mem_centralizer_singleton_iff.mp
-      (CFSG.RankThreeEvenClassification.Helpers.pCoreOf_le 2 _ hx)
+      (RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 _ hx)
     rw [Subgroup.mem_centralizer_singleton_iff, ← hρt, commute_iff_eq, ← map_mul,
       ← map_mul]
     exact congrArg (⇑ρ) hxt
@@ -283,7 +282,7 @@ theorem map_twin_eq [(genFittingFStar Y).Normal] (h : PerpHypS n Y R S t)
     (hO2 : ∀ x ∈ pCoreOf 2 (Subgroup.centralizer ({t} : Set Y)), embAut ψ x ∈ S0 𝕜)
     {J : Subgroup Y} (hJ : J ∈ twins R) :
     J.map (embAut ψ) = Q1 𝕜 ∨ J.map (embAut ψ) = Q2 𝕜 := by
-  have hc := checkFacts Certificates.certificate397502
+  have hc := checkFacts CertificateChecks.KernelL43Q8.check_true
   have h𝕜 : Nat.card 𝕜 = 3 := by rw [Nat.card_eq_fintype_card, hK3]
   set ρ := embAut ψ with hρdef
   have hinj : Function.Injective ρ := embAut_injective hC ψ
@@ -543,10 +542,10 @@ theorem longFundSetE3_of_t2 (h : PerpHypS n Y R S t) (hK3 : Fintype.card 𝕜 = 
     (ψ₀ : ↥(genFittingFStar Y) ≃* projectiveSL 4 𝕜) (htL : t ∈ genFittingFStar Y)
     (hψt : ψ₀ ⟨t, htL⟩ = proj 4 𝕜 (X0 𝕜)) : LongFundSetE3 R t := by
   have hsimple := h.core.simple
-  have : (genFittingFStar Y).Normal := genFittingFStar_normal Y
+  have : (genFittingFStar Y).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal Y
   have hC : Subgroup.centralizer ((genFittingFStar Y : Subgroup Y) : Set Y) = ⊥ :=
-    Nobq.centralizer_genFittingFStar_eq_bot h.core.nonab
-  have hc := checkFacts Certificates.certificate397502
+    centralizer_genFittingFStar_eq_bot h.core.nonab
+  have hc := checkFacts CertificateChecks.KernelL43Q8.check_true
   have hK2 : IsPGroup 2 ↥(tightCore R) :=
     isPGroup_core_of_oddCore_centralizer h (oddCoreIn_eq_bot hK3 hC ψ₀ htL hψt)
   obtain ⟨ψ, hψt', hO2⟩ := exists_normalized hc hK3 hC ψ₀ htL hψt
@@ -576,7 +575,7 @@ theorem longFundSetE3_of_t2 (h : PerpHypS n Y R S t) (hK3 : Fintype.card 𝕜 = 
     rw [eq_top_iff, ← hgen]
     refine iSup_le fun x => ?_
     rintro _ ⟨k, hk, rfl⟩
-    exact (genFittingFStar_normal Y).conj_mem k (hKL hk) x
+    exact (Quasithin.G11.SzG11S.B5b.fstar_normal Y).conj_mem k (hKL hk) x
   have hρF : ∀ y, ρ y ∈ (MulAut.conj : projectiveSL 4 𝕜 →* _).range := by
     intro y
     have hy : y ∈ genFittingFStar Y := hLtop ▸ Subgroup.mem_top y
@@ -621,9 +620,9 @@ theorem leaf_l43 {n : ℕ} :
     TwinLeafS n fun F _ => LieModel F .PSL 4 3 1 := by
   intro Y _ _ R S t h _ hF
   have := h.core.simple
-  have hTn : (genFittingFStar Y).Normal := genFittingFStar_normal Y
+  have hTn : (genFittingFStar Y).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal Y
   have hC : Subgroup.centralizer ((genFittingFStar Y : Subgroup Y) : Set Y) = ⊥ :=
-    Nobq.centralizer_genFittingFStar_eq_bot h.core.nonab
+    centralizer_genFittingFStar_eq_bot h.core.nonab
   obtain ⟨K, _, _, hK, ⟨e⟩⟩ :=
     CFSG.LocalAnalysis.ComponentInitial.LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hF
   let := Fintype.ofFinite K
@@ -648,7 +647,7 @@ theorem leaf_l43 {n : ℕ} :
     have hu : e' ⟨t, htN⟩ = proj 4 K k₀ := by
       rw [show e' ⟨t, htN⟩ = MulAut.conj (proj 4 K c) (e ⟨t, htN⟩) from rfl, ← hg, hc]
     obtain ⟨hs, hpf⟩ := Q5L4.J₀_eq_L h4K
-    exact M2.twin_false_of_simple h e' htN hu Q5L4.J₀_le_centralizer
+    exact M2.twin_false_of_simple h e' htN hu PSpL.J₀_le_centralizer
       (fun M hM hMp => le_J₀ hM hMp) (Q5L4.noQ8Fix_Nc h4K Nat.prime_three hK)
 
 end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp.Small.L43

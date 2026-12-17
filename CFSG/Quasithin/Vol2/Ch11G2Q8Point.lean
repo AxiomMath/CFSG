@@ -13,10 +13,6 @@ open CFSG.Open CFSG.Quasithin CFSG.Quasithin.Explicit CFSG.Quasithin.JonesParsha
 
 variable {K : Type} [Field K] [CharP K 2]
 
-theorem g2Act_smul (g : ↥(cayleyGroup K)) (t : K) (x : Ix3 → K) :
-    g2Act g (t • x) = t • g2Act g x := by
-  rw [← zornLin_apply_eq, map_smul, zornLin_apply_eq]
-
 omit [CharP K 2] in
 theorem mem_stdF_one_iff {x : Ix3 → K} : x ∈ stdF K 1 ↔ ∃ t : K, x = t • eu 0 1 := by
   constructor
@@ -43,9 +39,9 @@ theorem mem_gmapG_stdF_one_iff {g : ↥(cayleyGroup K)} {x : Ix3 → K} :
   constructor
   · rintro ⟨t, ht⟩
     refine ⟨t, ?_⟩
-    rw [← g2Act_smul, ← ht, g2Act_apply_inv]
+    rw [← JonesParshall.g2Act_smul, ← ht, g2Act_apply_inv]
   · rintro ⟨t, rfl⟩
-    exact ⟨t, by rw [g2Act_smul, g2Act_inv_apply]⟩
+    exact ⟨t, by rw [JonesParshall.g2Act_smul, g2Act_inv_apply]⟩
 
 theorem g2Act_eu_ne_zero (g : ↥(cayleyGroup K)) : g2Act g (eu 0 (1 : K)) ≠ 0 := by
   intro h
@@ -90,7 +86,7 @@ theorem exists_scalar_of_mem_stabG (hf : IsCoord (lmG K) H Z π f) {c₀ : K} (h
     exact g2Act_eu_ne_zero g this
   refine ⟨Units.mk0 c hcne, fun w hw => ?_⟩
   obtain ⟨t, ht⟩ := mem_gmapG_stdF_one_iff.mp hw
-  rw [hsA, IsCoord.actG hf hc0 hc1, ht, g2Act_smul, hAv, Units.val_mk0, smul_smul, smul_smul,
+  rw [hsA, IsCoord.actG hf hc0 hc1, ht, JonesParshall.g2Act_smul, hAv, Units.val_mk0, smul_smul, smul_smul,
     mul_comm]
 
 @[expose] noncomputable def tG (c : Kˣ) : ↥(cayleyGroup K) :=
@@ -136,19 +132,19 @@ theorem tG_mem_stab (c : Kˣ) (x : Ix3 → K) :
     obtain ⟨t, ht⟩ := mem_stdF_one_iff.mp hx
     refine mem_stdF_one_iff.mpr ⟨((c⁻¹ : Kˣ) : K) * t, ?_⟩
     have e : x = g2Act (tG c)⁻¹ (g2Act (tG c) x) := (g2Act_inv_apply _ x).symm
-    rw [e, ht, tG_inv, g2Act_smul, g2Act_tG_eu, mul_one, smul_eu, smul_eu, mul_one, mul_comm]
+    rw [e, ht, tG_inv, JonesParshall.g2Act_smul, g2Act_tG_eu, mul_one, smul_eu, smul_eu, mul_one, mul_comm]
   · intro hx
     obtain ⟨t, rfl⟩ := mem_stdF_one_iff.mp hx
     refine mem_stdF_one_iff.mpr ⟨(c : K) * t, ?_⟩
-    rw [g2Act_smul, g2Act_tG_eu, mul_one, smul_eu, smul_eu, mul_one, mul_comm]
+    rw [JonesParshall.g2Act_smul, g2Act_tG_eu, mul_one, smul_eu, smul_eu, mul_one, mul_comm]
 
 theorem act_diagG (hf : IsCoord (lmG K) H Z π f) {c₀ : K} (hc0 : c₀ ≠ 0) (hc1 : c₀ ≠ 1)
     (g : ↥(cayleyGroup K)) (c : Kˣ) {w : W} (hw : f w ∈ gmapG g (stdF K 1)) :
     f (((rhoG hc0 hc1 π (g * tG c * g⁻¹) : ↥H) : MulAut W) w) = (c : K) • f w := by
   obtain ⟨t, ht⟩ := mem_gmapG_stdF_one_iff.mp hw
-  rw [IsCoord.actG hf hc0 hc1, ht, g2Act_smul, g2Act_mul_apply, g2Act_mul_apply, g2Act_inv_apply,
+  rw [IsCoord.actG hf hc0 hc1, ht, JonesParshall.g2Act_smul, g2Act_mul_apply, g2Act_mul_apply, g2Act_inv_apply,
     g2Act_tG_eu, mul_one, show (eu 0 (c : K) : Ix3 → K) = (c : K) • eu 0 1 by
-      rw [← Pi.single_smul, smul_eq_mul, mul_one], g2Act_smul, smul_smul, smul_smul, mul_comm]
+      rw [← Pi.single_smul, smul_eq_mul, mul_one], JonesParshall.g2Act_smul, smul_smul, smul_smul, mul_comm]
 
 theorem mem_stab_diagG (hf : IsCoord (lmG K) H Z π f) {c₀ : K} (hc0 : c₀ ≠ 0) (hc1 : c₀ ≠ 1)
     (g : ↥(cayleyGroup K)) (c : Kˣ) :
@@ -164,7 +160,7 @@ end Point
 theorem factPointG2A_holds : Ch11.SecA.FactPointG2 := by
   intro K _ _ n hn hK W _ _ hW H Z π hπ P hP U hU
   have : CharP K 2 := charP_two_of_card (by omega) hK
-  obtain ⟨c, hc0, hc1⟩ := exists_ne_zero_ne_one_of_card hn hK
+  obtain ⟨c, hc0, hc1⟩ := LocalAnalysis.UniquenessCase.PartTwo.s16h_exists_ne_zero_ne_one hn hK
   obtain ⟨f, hf⟩ := exists_isCoord (lmG K) hπ
   obtain ⟨g, hg⟩ := exists_sylow_eq_conj_U0 hK (by omega) hf hc0 hc1 hP
   rw [← hK] at hU
@@ -221,7 +217,7 @@ theorem injective_of_botG {W : Type*} [CommGroup W] {H : Subgroup (MulAut W)}
 theorem factPointG2B_holds : Ch11.SecB.FactPointG2 := by
   intro K _ _ n hn hK W _ _ hW H π hπ P hP U hU
   have : CharP K 2 := charP_two_of_card (by omega) hK
-  obtain ⟨c₀, hc0, hc1⟩ := exists_ne_zero_ne_one_of_card hn hK
+  obtain ⟨c₀, hc0, hc1⟩ := LocalAnalysis.UniquenessCase.PartTwo.s16h_exists_ne_zero_ne_one hn hK
   obtain ⟨f, hf⟩ := exists_isCoord (lmG K) hπ
   obtain ⟨g, hg⟩ := exists_sylow_eq_conj_U0 hK (by omega) hf hc0 hc1 hP
   rw [← hK] at hU
@@ -259,7 +255,7 @@ theorem factPointG2B_holds : Ch11.SecB.FactPointG2 := by
 theorem factPointTG2_holds : Ch11.SecB.FactPointTG2 := by
   intro K _ _ n hn hK W _ _ hW H π hπ P hP U hU S hS2 hSH hSU
   have : CharP K 2 := charP_two_of_card (by omega) hK
-  obtain ⟨c₀, hc0, hc1⟩ := exists_ne_zero_ne_one_of_card hn hK
+  obtain ⟨c₀, hc0, hc1⟩ := LocalAnalysis.UniquenessCase.PartTwo.s16h_exists_ne_zero_ne_one hn hK
   obtain ⟨f, hf⟩ := exists_isCoord (lmG K) hπ
   obtain ⟨g, hg⟩ := exists_sylow_eq_conj_U0 hK (by omega) hf hc0 hc1 hP
   rw [← hK] at hU

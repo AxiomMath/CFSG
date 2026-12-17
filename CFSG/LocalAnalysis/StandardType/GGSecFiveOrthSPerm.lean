@@ -3,6 +3,8 @@ module
 public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 public import Mathlib.Data.Finite.Perm
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -19,6 +21,7 @@ private lemma ct_s1_coord_smul_basis {V : Type} [AddCommGroup V] [Module (ZMod 3
     f.coord k (c • f i) = c * (if i = k then 1 else 0) := by
   rw [map_smul, Module.Basis.coord_apply, Module.Basis.repr_self, Finsupp.single_apply,
     smul_eq_mul]
+  exact congrArg (c * ·) (if_congr eq_comm rfl rfl)
 
 private lemma ct_s1_unique {V : Type} [AddCommGroup V] [Module (ZMod 3) V] {n : ℕ}
     (f : Module.Basis (Fin n) (ZMod 3) V)
@@ -48,18 +51,6 @@ private lemma ct_s1_mk_apply {V : Type} [AddCommGroup V] [Module (ZMod 3) V] {n 
     ct_s1_mk f π ε hε (f i) = ε i • f (π i) := by
   simp [ct_s1_mk, Module.Basis.unitsSMul_apply, Units.smul_def]
 
-private lemma ct_s1_sq_eq_one (a : ZMod 3) (h : a = 1 ∨ a = -1) : a * a = 1 := by
-  rcases h with h | h <;> rw [h] <;> decide
-
-private lemma ct_s1_char3 {V : Type} [AddCommGroup V] [Module (ZMod 3) V] (x : V) :
-    -x - x = x := by
-  have h : (-1 : ZMod 3) + (-1 : ZMod 3) = 1 := by decide
-  calc -x - x = (-1 : ZMod 3) • x + (-1 : ZMod 3) • x := by
-        rw [sub_eq_add_neg, neg_one_smul]
-      _ = ((-1 : ZMod 3) + (-1 : ZMod 3)) • x := by rw [add_smul]
-      _ = (1 : ZMod 3) • x := by rw [h]
-      _ = x := by rw [one_smul]
-
 @[expose] noncomputable def ggOrthSignedPerms {V : Type} [AddCommGroup V] [Module (ZMod 3) V] {n : ℕ}
     (f : Module.Basis (Fin n) (ZMod 3) V) : Subgroup (V ≃ₗ[ZMod 3] V) where
   carrier := {g | ∃ (π : Equiv.Perm (Fin n)) (ε : Fin n → ZMod 3),
@@ -87,7 +78,7 @@ private lemma ct_s1_char3 {V : Type} [AddCommGroup V] [Module (ZMod 3) V] (x : V
     change g.symm (f j) = ε (π.symm j) • f (π.symm j)
     rw [LinearEquiv.symm_apply_eq]
     calc f j = (ε (π.symm j) * ε (π.symm j)) • f j := by
-            rw [ct_s1_sq_eq_one (ε (π.symm j)) (hε (π.symm j)), one_smul]
+            rw [c2sp_sq_pm (ε (π.symm j)) (hε (π.symm j)), one_smul]
       _ = ε (π.symm j) • (ε (π.symm j) • f (π (π.symm j))) := by
             rw [← mul_smul, Equiv.apply_symm_apply]
       _ = ε (π.symm j) • g (f (π.symm j)) := by rw [hg]
@@ -233,7 +224,7 @@ private lemma ct_s1_signChange_range {V : Type} [AddCommGroup V] [Module (ZMod 3
     rw [LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_toLinearMap]
     by_cases hj : j = i
     · rw [hj, ite_eq_left rfl, ggOrthSignChange_apply_self]
-      exact ct_s1_char3 (f i)
+      exact sec5c3q_neg_sub_self (f i)
     · rw [ite_eq_right hj, ggOrthSignChange_apply_of_ne f hj, sub_self]
   have hconstr : (ggOrthSignChange f i).toLinearMap - (LinearMap.id : V →ₗ[ZMod 3] V) =
       f.constr (ZMod 3)

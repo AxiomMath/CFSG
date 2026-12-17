@@ -2,7 +2,6 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.WP3FrameBootRows
 public import CFSG.ClassicalInvolution.Asc77.WP3SCRBoot
-public import CFSG.ClassicalInvolution.RouteD.TwinYR2Model
 public import CFSG.ClassicalInvolution.RouteD.TwinYR2SpinModels
 import CFSG.ClassicalInvolution.Asc77.AscE187Img
 import CFSG.ClassicalInvolution.Asc77.WP3FrameModelPSU
@@ -14,6 +13,8 @@ public import CFSG.ClassicalInvolution.Balance.BootNoTripleStrong
 public import CFSG.ClassicalInvolution.RouteD.G2D4Ih8
 import CFSG.ClassicalInvolution.Asc77.AscE187Cop
 import CFSG.ClassicalInvolution.Asc77.AscThmABasic
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -79,7 +80,7 @@ theorem aEmpty_of_twinExact (hAE : AEmptyTwinExact p f) (hcls : TwinInvolution p
     {K : Subgroup G} {z : G} (S : RouteDSetup p f K z) {tY : LTag} {nY : ℕ}
     (hrow : TwinRow tY nY) (hL : ListedTwin tY nY) (hshape : LocalShapeT p f 2 tY nY (𝒞 K) z) :
     ∀ M ∈ 𝒞 K, AEmpty (𝒞 K) M := by
-  have hcen : Subgroup.center G = ⊥ := CoreAssembly.center_eq_bot hnab
+  have hcen : Subgroup.center G = ⊥ := center_eq_bot_of_nonabelian hnab
   obtain ⟨hG2, hD4, hnA1⟩ := hrow.tag_facts
   have hKiso : ∀ N ∈ centralizingMembers (𝒞 K) {z}, N ≠ K → Commutes K N := fun N hN hNK =>
     (S.cp_at_member hcen (CoreAssembly.mem_conjClass_self K) S.cls hN).resolve_right hNK
@@ -113,7 +114,7 @@ theorem p1_of_twin_at_row {G : Type} [Group G] [Finite G] [IsSimpleGroup G]
     {M : Subgroup G} (hM : M ∈ 𝒞 K) {w : G}
     (hw : IsClassicalMember p f M w) (hKM : Commutes K M) (hzw : z ≠ w) :
     LocalOddCentral (𝒞 K) {z * w} := by
-  have hcen : Subgroup.center G = ⊥ := CoreAssembly.center_eq_bot hnab
+  have hcen : Subgroup.center G = ⊥ := center_eq_bot_of_nonabelian hnab
   obtain ⟨hG2, hD4, hnA1⟩ := hrow.tag_facts
   have rf := LocalShapeT.twinRowFacts hshape S.odd S.five hG2 hD4 hnA1
   obtain ⟨d⟩ := LocalShapeT.nonempty_dictT2 hD4 rf.fsc S.inClass
@@ -151,7 +152,7 @@ theorem p1_of_twin_at_row {G : Type} [Group G] [Finite G] [IsSimpleGroup G]
   have cfg : TwinCfg p f K T M z w :=
     ⟨hT, fun h => hTK h.symm, hKiso, hTiso, clsT, hJ, hJK, hJT, hw, hzw.symm⟩
   obtain ⟨e⟩ := exists_twinElt S.cls clsT (S.exact K (CoreAssembly.mem_conjClass_self K))
-    (S.exact T hT.1) (odd_natCard_galoisField S.odd S.five)
+    (S.exact T hT.1) (odd_card_galoisField S.odd S.five)
   have fd : TwinFrameData (𝒞 K) K T z e.u M w :=
     twinFrameData_of S hΩ e hT.1 hTK hKT clsT hM hMz hw hzw.symm hJKc hJTc
   have hbal := rankThreeBalance_of hH S hΩ hA h7 fd

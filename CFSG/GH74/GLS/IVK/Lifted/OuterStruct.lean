@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.IVK.L2.ExistNotation
 public import CFSG.GH74.GLS.IVK.L2.Lemma12ib
 public import CFSG.GH74.GLS.IVK.L2.Lemma12j
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_11
 
 public section
 
@@ -17,7 +19,7 @@ section Indep
 variable {F : Type} [Field F] [Finite F] {K : Type} [Group K]
 
 theorem fieldProj_indep (e e' : K ≃* L2 F) (x : MulAut K) : fieldProj e' x = fieldProj e x := by
-  have : IsCyclic (F ≃+* F) := ringAut_isCyclic F
+  have : IsCyclic (F ≃+* F) := isCyclic_ringEquiv F
   have hcomm : ∀ a b : F ≃+* F, a * b = b * a := fun a b =>
     (IsCyclic.isMulCommutative (α := F ≃+* F)).is_comm.comm a b
   let β : MulAut (PSL2 F) := (toPSL e').symm.trans (toPSL e)

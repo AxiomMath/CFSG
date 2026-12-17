@@ -4,6 +4,7 @@ public import Certificates.Data.TabCo1Census
 public meta import Certificates.Data.TabCo1Census
 public import Certificates.Kernel.Co1ThreeK.CensusK
 public import Certificates.Kernel.Co1ThreeK.GlueMoore
+import CFSG.Shared.Certificates.Kernel.Co1BSound
 
 public section
 
@@ -24,7 +25,7 @@ theorem ndI_unpack {MI : Nat → Nat} {N : Nat} {L : List Rows} {b : Bool} (i : 
   · rename_i h
     rw [List.getD_eq_getElem _ _ (by simpa using h), List.getElem_map, List.getElem_range]
   · rename_i h
-    rw [List.getD_eq_default _ _ (by simpa using h), one_unpack]
+    rw [List.getD_eq_default _ _ (by simpa using h), KernelCo1Syl5.one_u]
 
 theorem getD_unpack {M : Nat → Nat} {N : Nat} (k : Nat) :
     ((List.range N).map (fun i => unpack 24 24 (M i))).getD k (one ()) =
@@ -34,7 +35,7 @@ theorem getD_unpack {M : Nat → Nat} {N : Nat} (k : Nat) :
   · rename_i h
     rw [List.getD_eq_getElem _ _ (by simpa using h), List.getElem_map, List.getElem_range]
   · rename_i h
-    rw [List.getD_eq_default _ _ (by simpa using h), one_unpack]
+    rw [List.getD_eq_default _ _ (by simpa using h), KernelCo1Syl5.one_u]
 
 theorem a0Row_unpack {M : Nat → Nat} {N : Nat} (k : Nat) :
     Timmesfeld.Co1Five.a0Row ((List.range N).map (fun i => unpack 24 24 (M i))) k =
@@ -59,7 +60,7 @@ theorem chainOK_unpack {M MI G : Nat → Nat} {N NG : Nat} {b : Bool} :
     change _ = (stepK _ _ _ cov s && chainK _ _ _ (s.1 :: cov) rest)
     congr 1
     unfold stepOK stepK
-    rw [nd_unpack, ndI_unpack, a0Row_unpack, a0Row_unpack, mul_unpackW, mul_unpackW, beq_unpackW]
+    rw [nd_unpack, ndI_unpack, a0Row_unpack, a0Row_unpack, mul_unpackW, mul_unpackW, KernelCo1B.C25171.eqU]
 
 theorem rep_of {P : Nat} {R : Rows} (h : bindListK 24 24 P R.toList = true) :
     R = unpack 24 24 P := by
@@ -80,7 +81,7 @@ theorem census_of {M MI G GI : Nat → Nat} {NG P₀ P₁ PZ : Nat}
   unfold censusCheck
   rw [hD, hG, h₀, h₁, hZ]
   unfold censusK at h
-  simp only [a0Row_unpack, chainOK_unpack, beq_unpackW, Bool.true_and, Bool.and_eq_true] at h ⊢
+  simp only [a0Row_unpack, chainOK_unpack, KernelCo1B.C25171.eqU, Bool.true_and, Bool.and_eq_true] at h ⊢
   exact h
 
 theorem KC_base : [aR, bR] = (List.range 2).map fun i => unpack 24 24 (KC.M i) := by

@@ -5,23 +5,13 @@ public import CFSG.RankThree.PartTwo.KFacts.KS14SzRee
 public import CFSG.RankThree.PartTwo.KFacts.KS14SzClassical
 public import CFSG.RankThree.OddKernel.SporadicKernelTh
 public import CFSG.LocalAnalysis.EvenSmallLie.SympSix.Child3SelOrders
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
 namespace CFSG.Quasithin.H13.NQCat
 
 open CFSG.Blueprint
-
-theorem three_dvd_card_alternatingGroup_fin {n : ℕ} (hn : 3 ≤ n) :
-    3 ∣ Nat.card (alternatingGroup (Fin n)) := by
-  have h3 : (Equiv.swap (⟨0, by omega⟩ : Fin n) ⟨1, by omega⟩ *
-      Equiv.swap (⟨0, by omega⟩ : Fin n) ⟨2, by omega⟩).IsThreeCycle :=
-    Equiv.Perm.isThreeCycle_swap_mul_swap_same (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff])
-      (by simp [Fin.ext_iff])
-  have ho : orderOf (⟨_, h3.mem_alternatingGroup⟩ : alternatingGroup (Fin n)) = 3 := by
-    rw [Subgroup.orderOf_mk, h3.orderOf]
-  rw [← ho]
-  exact orderOf_dvd_natCard _
 
 theorem sporadic_models_order_divisible_by_three
     {T : Type} [Group T] [Finite T] [Nontrivial T] (h : NativeSporadic.SporadicRep T) :
@@ -31,7 +21,7 @@ theorem sporadic_models_order_divisible_by_three
   by_cases hTh : s = .Th
   · subst hTh
     change 3 ∣ Nat.card NativeSporadic.Th
-    rw [RankThree.OddKernel.card_Th_eq]
+    rw [CFSG.Sporadic.Th.card_nativeTh_kernel]
     norm_num
   by_cases hM : s = .M
   · subst hM
@@ -58,7 +48,7 @@ theorem catalog_prime_to_three_simple_groups_are_exact_Suzuki_models
     exact absurd (e.injective (by rw [map_mul, map_mul, mul_comm])) hxy
   · refine absurd ?_ h3
     rw [Nat.card_congr e.toEquiv]
-    exact three_dvd_card_alternatingGroup_fin (by omega)
+    exact three_dvd_card_alternatingGroup (by omega)
   · exact absurd (RankThree.PartTwo.KFacts.KS14.classicalModel_exists_orderOf_eq_three hm).2 h3
   · exact absurd (RankThree.Chevalley.Chevalley_exceptional_models_order_divisible_by_three J t p f
       hm) h3

@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.CatTw
 import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.CompsPFamilies
 import CFSG.HardMathSupport.Lang.Coordinator.OuterFixedOrderTwistedE6Diag
 public import CFSG.LieType.SeitzGeneration.ExcTorusCatTw
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public section
 
@@ -63,7 +64,7 @@ theorem s2019OuterComp_twistedE6 {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
     CFSG.LocalAnalysis.ComponentInitial.finite_field_automorphism_fixed_field_cardinality hℓ
       (by omega : 1 ≤ 2 * f) hK'
   obtain ⟨κ, hκ⟩ : ∃ κ : K₂ ≃+* K₂, ∀ c, κ c = c ^ ℓ ^ (2 * d) :=
-    ⟨fr ^ (2 * d), fun c => ringAut_pow_apply_of_frobenius hfr (2 * d) c⟩
+    ⟨fr ^ (2 * d), fun c => pow_apply_eq_pow_of_frobenius hfr (2 * d) c⟩
   have hKdp : Nat.card K₂ = ℓ ^ (2 * d * p) := by rw [hK', mul_assoc, hdp]
   have hσdp : ∀ c, σ c = c ^ ℓ ^ (d * p) := fun c => by rw [hσ, hdp]
   have hσ₀ : ∀ c : fixSubfield κ, (fixSubfieldRestrict T κ c : K₂) = (c : K₂) ^ ℓ ^ d :=

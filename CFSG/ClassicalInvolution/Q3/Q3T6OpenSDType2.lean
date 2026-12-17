@@ -15,10 +15,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G]
 
-theorem le_normalizer_of_commutator_le_oddCore {V J : Subgroup G} (h : ⁅V, J⁆ ≤ oddCoreOf J) :
-    V ≤ Subgroup.normalizer (J : Set G) :=
-  CFSG.ClassicalInvolution.Disconnected.AschTight.Sec7.le_normalizer_of_commutator_le h
-
 variable [Finite G]
 
 theorem omegaStarNbr_eq_empty_of_muIsoZ2 (hS3 : MuS3OfShape3) {Ω : Set (Subgroup G)}
@@ -26,7 +22,7 @@ theorem omegaStarNbr_eq_empty_of_muIsoZ2 (hS3 : MuS3OfShape3) {Ω : Set (Subgrou
     (hZ : MuIsoZ2 Ω W) : ∀ J ∈ Ω, omegaStarNbr Ω J = ∅ := by
   intro J hJ
   by_contra hne
-  obtain ⟨e₃⟩ := hS3 G Ω hP W hW he ⟨J, hJ, Set.nonempty_iff_ne_empty.mpr hne⟩
+  obtain ⟨e₃⟩ := hS3 G Ω hP W hW he ⟨J, hJ, Set.ne_empty_iff_nonempty.mp hne⟩
   obtain ⟨e₂⟩ := hZ
   have h1 := Nat.card_congr (e₃.symm.trans e₂).toEquiv
   have h6 : Nat.card (Equiv.Perm (Fin 3)) = 6 := by
@@ -80,7 +76,7 @@ theorem allTypeTwo_of_omegaStarNbr_eq_empty {K : Subgroup G} {z : G}
     rw [hst _ hL] at hmem
     exact hmem
   · have hmem : J ∈ omegaNbr (CoreAssembly.conjClass K) (conjSub x K) :=
-      ⟨hJ, hJL, V, hVR, hVJ, le_normalizer_of_commutator_le_oddCore hVc⟩
+      ⟨hJ, hJL, V, hVR, hVJ, Sec7.le_normalizer_of_commutator_le hVc⟩
     exact he _ hL J hJ (Or.inl hmem)
 
 end CFSG.ClassicalInvolution.Q3.Q3T6.SD

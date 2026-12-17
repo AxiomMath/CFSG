@@ -40,6 +40,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.BitVec
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -120,12 +121,8 @@ theorem col_compSt (M st : ℕ) {i : ℕ} (hi : i < 6) : col (compSt M st) i = l
     | exact h.2.2.2.2.1
     | exact h.2.2.2.2.2
 
-theorem if_bool_xor (b c : Bool) (x : ℕ) :
-    (if (b ^^ c) then x else 0) = (if b then x else 0) ^^^ (if c then x else 0) := by
-  cases b <;> cases c <;> simp
-
 theorem linAct_xor (M n m : ℕ) : linAct M (n ^^^ m) = linAct M n ^^^ linAct M m := by
-  simp only [linAct, Nat.testBit_xor, if_bool_xor]
+  simp only [linAct, Nat.testBit_xor, ite_xor_bool]
   ac_rfl
 
 theorem linAct_zero (M : ℕ) : linAct M 0 = 0 := by

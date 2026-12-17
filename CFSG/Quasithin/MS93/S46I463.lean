@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.MS93.S46I462
 public import CFSG.Quasithin.MS93.ASIrr
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
+import CFSG.Shared.Quasithin.MS93.SkHyp
 
 public section
 
@@ -55,7 +58,7 @@ theorem mem_qPt_of_commute [Finite F] [CharP F 2] {g : SL3 F} {k : ℕ} (hg : g 
     have h := h22
     rw [add_comm] at h
     exact (add_left_cancel h).symm.trans ha
-  rw [mem_qPt_iff_uniTri]
+  rw [ML3.mem_qPt_iff_uniTri]
   refine ⟨m 0 1, m 0 2, Subtype.ext ?_⟩
   rw [coe_uniTri]
   ext i j
@@ -84,7 +87,7 @@ theorem mem_of_commute_typeI [Finite F] [CharP F 2] {E : Subgroup (SL3 F)}
     change MulAut.conj x g * MulAut.conj x e = MulAut.conj x e * MulAut.conj x g
     rw [← map_mul, ← map_mul, hgE e he]
   rcases le_qPt_or_le_qLn_of_elemAb hx h2' hc' with hle | hle
-  · have hEq : E' = qPt := Subgroup.eq_of_le_of_card_ge hle (by rw [card_qPt, hcard'])
+  · have hEq : E' = qPt := Subgroup.eq_of_le_of_card_ge hle (by rw [AS.card_qPt, hcard'])
     have hr1 : rootElt 0 1 (1 : F) ∈ E' :=
       hEq ▸ (le_sup_left : rootGroup 0 1 ≤ qPt) (rootElt_mem_rootGroup 0 1 1)
     have hr2 : rootElt 0 2 (1 : F) ∈ E' :=
@@ -96,7 +99,7 @@ theorem mem_of_commute_typeI [Finite F] [CharP F 2] {E : Subgroup (SL3 F)}
     rw [← this]
     exact he
   · exfalso
-    have hEq : E' = qLn := Subgroup.eq_of_le_of_card_ge hle (by rw [card_qLn, hcard'])
+    have hEq : E' = qLn := Subgroup.eq_of_le_of_card_ge hle (by rw [ML3.card_qLn, hcard'])
     rw [hEq, fixN_qLn, finrank_ln01] at hfix'
     omega
 
@@ -115,8 +118,8 @@ theorem card_le_of_elemAb_SL3 [Finite F] [CharP F 2] {E : Subgroup (SL3 F)}
   rw [← Subgroup.card_map_of_injective (f := (MulAut.conj x).toMonoidHom)
     (MulAut.conj x).injective]
   rcases le_qPt_or_le_qLn_of_elemAb hx h2' hc' with hle | hle
-  · exact (Subgroup.card_le_of_le hle).trans card_qPt.le
-  · exact (Subgroup.card_le_of_le hle).trans card_qLn.le
+  · exact (Subgroup.card_le_of_le hle).trans AS.card_qPt.le
+  · exact (Subgroup.card_le_of_le hle).trans ML3.card_qLn.le
 
 end SL3
 
@@ -173,7 +176,7 @@ theorem commutator_vv_inf_qv_le_zm_typeI (hb4 : critDist (puAmalgam h.le) = 4)
     obtain ⟨a, haZ, rfl⟩ := mem_natImage.mp he
     rw [← map_mul, ← map_mul]
     congr 1
-    exact Subtype.ext (Subgroup.mem_centralizer_iff.mp (zm_le_centerOf_vv h hb hδ haZ).2 x hx.1)
+    exact Subtype.ext (Subgroup.mem_centralizer_iff.mp (S34F.zm_le_centerOf h hb hδ haZ).2 x hx.1)
   have hmem := mem_of_commute_typeI (natImage_zm_sq h hδ) (natImage_zm_comm h hδ) hcardE hf
     (toSL3_pow_two_pow (ψ := ψ) (a := ⟨x, hxs⟩) hk') hcomm
   obtain ⟨a, haZ, hae⟩ := mem_natImage.mp hmem
@@ -251,8 +254,8 @@ theorem card_zm_inf_uloc_le (hb4 : critDist (puAmalgam h.le) = 4)
     (uloc_le_zm h hfull hα).trans ((zm_le_qv_self _ hα hb0).trans (qv_le_stab _ α))
   have hZlαs : Zloc h.le L α ≤ stab _ α :=
     (zloc_le_zm h hfull hα).trans ((zm_le_qv_self _ hα hb0).trans (qv_le_stab _ α))
-  have hfinδ : Finite ↥(stab (puAmalgam h.le) δ) := finite_stab h hδ
-  have hfinα : Finite ↥(stab (puAmalgam h.le) α) := finite_stab h hα
+  have hfinδ : Finite ↥(stab (puAmalgam h.le) δ) := S310.finite_stab_of_isMVtx h hδ
+  have hfinα : Finite ↥(stab (puAmalgam h.le) α) := S310.finite_stab_of_isMVtx h hα
   have hfinW : Finite ↥(Qv (puAmalgam h.le) ν ⊓ ZM _ δ) :=
     Finite.of_injective _ (Subgroup.inclusion_injective (inf_le_right.trans hZδs))
   have hfinZ : Finite ↥(Zloc h.le L α) := Finite.of_injective _ (Subgroup.inclusion_injective hZlαs)
@@ -261,7 +264,7 @@ theorem card_zm_inf_uloc_le (hb4 : critDist (puAmalgam h.le) = 4)
     rw [← hg, zloc_smul h g α, Subgroup.card_map_of_injective (MulAut.conj g).injective]
   have hW : Nat.card ↥(Qv (puAmalgam h.le) ν ⊓ ZM _ δ) =
       Nat.card F * Nat.card ↥(Zloc h.le L δ) := by
-    have h1 := relIndex_mul_card_inf (Qv (puAmalgam h.le) ν) (ZM _ δ)
+    have h1 := Subgroup.relIndex_mul_card (Qv (puAmalgam h.le) ν) (ZM _ δ)
     rw [hI, card_zm_eq h hφ hδ] at h1
     have hq : 0 < Nat.card F := Nat.card_pos
     refine Nat.eq_of_mul_eq_mul_left (by positivity : 0 < Nat.card F ^ 2) ?_
@@ -273,8 +276,8 @@ theorem card_zm_inf_uloc_le (hb4 : critDist (puAmalgam h.le) = 4)
     sup_le (le_inf (inf_le_right.trans ((uloc_le_zm h hfull hα).trans hZαν)) inf_le_left)
       (le_inf ((zloc_le_zm h hfull hα).trans hZαν)
         ((zloc_le_zh h hfull hα hβα.symm).trans (zh_le_zm _ hδβ)))
-  have hcard := card_sup_of_commute (H := ZM (puAmalgam h.le) δ ⊓ Uloc h.le L α)
-    (K := Zloc h.le L α)
+  have hcard := card_sup_of_commute (U := ZM (puAmalgam h.le) δ ⊓ Uloc h.le L α)
+    (U' := Zloc h.le L α)
     ((zloc_le_centralizer_stab h hfull hα).trans
       (Subgroup.centralizer_le (inf_le_right.trans hUαs)))
     (le_bot_iff.mp ((inf_le_inf_right _ inf_le_right).trans (uloc_inf_zloc h hfull α).le))
@@ -346,11 +349,11 @@ theorem not_typeI (h39 : S39) (h462 : I462) (hmin : PUMin M T L)
   have hZs : ZM (puAmalgam h.le) ν ≤ stab _ δ := zm_le_stab_of_isCritical _ h20 hb0 hc
   have hZβ : ZM (puAmalgam h.le) ν ≤ Qv _ β := zm_le_qv_geo_one _ h20 hb0 hc
   have hZQ : ¬ ZM (puAmalgam h.le) ν ≤ Qv _ δ := hc'.2.2
-  have hfinS : Finite ↥(stab (puAmalgam h.le) δ) := finite_stab h hδ
+  have hfinS : Finite ↥(stab (puAmalgam h.le) δ) := S310.finite_stab_of_isMVtx h hδ
   have hVs : Vv (puAmalgam h.le) δ ≤ stab _ δ := (vv_le_qv h hb hδ).trans (qv_le_stab _ δ)
   have hfinV : Finite ↥(Vv (puAmalgam h.le) δ) :=
     Finite.of_injective _ (Subgroup.inclusion_injective hVs)
-  have hBn := stab_le_normalizer_bloc h δ
+  have hBn := stab_le_normalizer_bloc₀ h δ
   have hA := commutator_vv_inf_qv_le_zm_typeI h hφ hC hb4 hc hI
   have hB := relIndex_vv_le h hφ hC h39 hb4 hα hδ (by rw [tdist_comm]; exact hdδα)
   have hoff : IsOffenderOn (puAmalgam h.le) δ (Bloc h.le L δ) (ZM (puAmalgam h.le) ν) := by
@@ -391,7 +394,7 @@ theorem not_typeI (h39 : S39) (h462 : I462) (hmin : PUMin M T L)
   have hβs : Qv (puAmalgam h.le) β ≤ stab _ δ := qv_le_stab_of_adj _ hδβ.symm
   have hβks : Qv (puAmalgam h.le) β ≤ stab _ (k • δ) := qv_le_stab_of_adj _ hβkδ
   have hUn : stab (puAmalgam h.le) δ ≤ Subgroup.normalizer (Uloc h.le L δ : Set _) :=
-    stab_le_normalizer_puTrans h.le (S4A.Uq_normal h) δ
+    stab_le_normalizer_puTrans h.le (S36.Uq_normal h) δ
   have h₁ : Qv (puAmalgam h.le) β ≤ Subgroup.normalizer
       ((ZM (puAmalgam h.le) (k • δ) ⊔ ZM _ δ : Subgroup _) : Set _) :=
     (le_inf (hβks.trans (stab_le_normalizer_zm _ _))
@@ -440,11 +443,11 @@ theorem not_typeI (h39 : S39) (h462 : I462) (hmin : PUMin M T L)
   have hgk : (g * k) • α = δ := by rw [mul_smul, hkα, hgδ]
   have hgkδ : (g * k) • δ = g • k • δ := mul_smul g k δ
   set μ := g • k • δ with hμdef
-  have hμ : IsMVtx _ μ := (isMVtx_smul _ g _).mpr ((isMVtx_smul _ k δ).mpr hδ)
+  have hμ : IsMVtx _ μ := (PU.isMVtx_smul _ g _).mpr ((PU.isMVtx_smul _ k δ).mpr hδ)
   have hdμδ : (puAmalgam h.le).treeGraph.dist δ μ = 2 := by
     calc (puAmalgam h.le).treeGraph.dist δ μ
         = (puAmalgam h.le).treeGraph.dist ((g * k) • α) ((g * k) • δ) := by rw [hgk, hgkδ]
-      _ = 2 := by rw [dist_smul, tdist_comm]; exact hdδα
+      _ = 2 := by rw [PU.dist_smul, tdist_comm]; exact hdδα
   have hZμV : ZM (puAmalgam h.le) μ ≤ Vv _ δ := zm_le_vv_of_dist_le_two hμ hdμδ.le
   have hZαV : ZM (puAmalgam h.le) α ≤ Vv _ δ := zm_le_vv_of_dist_le_two hα hdδα.le
   have hμν : ¬ ⁅ZM (puAmalgam h.le) μ, ZM _ ν⁆ ≤ ZM _ δ := by
@@ -458,7 +461,7 @@ theorem not_typeI (h39 : S39) (h462 : I462) (hmin : PUMin M T L)
   have hμν₂ : ⁅ZM (puAmalgam h.le) μ ⊓ Uloc h.le L δ, ZM _ ν⁆ ≠ ⊥ := by
     intro hbot
     apply hng₂
-    refine le_normalizer_of_le_centralizer ?_
+    refine le_normalizer_of_le_centralizer' ?_
     rw [← Subgroup.commutator_eq_bot_iff_le_centralizer, Subgroup.commutator_comm]
     exact hbot
   have hμQ : ¬ ZM (puAmalgam h.le) μ ≤ Qv _ α := fun hle =>
@@ -590,7 +593,7 @@ theorem commutator_vv_qv_le_centerOf (h39 : S39) (h462 : I462) (hmin : PUMin M T
       = ⁅⨆ ρ : {ρ : Vtx (puAmalgam h.le) // (puAmalgam h.le).treeGraph.dist α ρ ≤ 2},
           Zv (puAmalgam h.le) ρ, Qv _ α⁆ := by rw [← hV]
     _ ≤ centerOf (Vv _ α) := commutator_iSup_le_of hgen (by
-        rw [← hV]; exact hVs.trans (stab_le_normalizer_centerOf_vv h α))
+        rw [← hV]; exact hVs.trans (S34F.stab_le_normalizer_centerOf h α))
 
 theorem commutator_vv_le_zm (h39 : S39) (h462 : I462) (hmin : PUMin M T L)
     (hb4 : critDist (puAmalgam h.le) = 4) {α : Vtx (puAmalgam h.le)} (hα : IsMVtx _ α) :

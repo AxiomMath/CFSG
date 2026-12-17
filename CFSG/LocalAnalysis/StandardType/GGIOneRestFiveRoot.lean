@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGIOneOrthEndLift
 public import CFSG.LocalAnalysis.StandardType.GGIOneOrthEndSmall
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -23,7 +26,7 @@ theorem not_largeEvenSmall_of_map_big {G H : Type*} [Group G] [Group H] (f : G �
       omega
     · obtain ⟨e⟩ := hA
       have h1 : Nat.card K = 360 := by
-        rw [Nat.card_congr e.toEquiv, IOneOrthEnd.card_alternatingGroup_six]
+        rw [Nat.card_congr e.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
       have h2 : Nat.card (K.map f) ≤ Nat.card K :=
         Nat.le_of_dvd (by omega) (Subgroup.card_map_dvd K f)
       omega
@@ -65,7 +68,7 @@ theorem ggEndNodeRootEltBig_of_mulEquiv {p r : ℕ} {R R' : Type} [Group R] [Gro
   rw [hA'] at hend'
   have hC : Subgroup.centralizer ({φ t} : Set R') =
       (Subgroup.centralizer ({t} : Set R)).map φ.toMonoidHom :=
-    (TableBSymp.map_centralizer_singleton φ t).symm
+    (map_centralizer_singleton_eq φ t).symm
   have hlay : LargeEvenLayer (Subgroup.centralizer ({φ t} : Set R')) =
       (LargeEvenLayer (Subgroup.centralizer ({t} : Set R))).map φ.toMonoidHom := by
     rw [hC, largeEvenLayer_map_of_injective _ φ.injective]
@@ -163,7 +166,7 @@ theorem ggEndNodeRoot_of_eltBig {p r : ℕ} {R : Type} [Group R] {I : Set (MulAu
   rw [← ht'] at hcomp hcent hVK hbig
   obtain ⟨hlayer, hcompL⟩ := layer_centralizer_lift hψ hker hcomp
   set Kb := LargeEvenLayer (Subgroup.centralizer ({ψ t'} : Set R)) with hKb
-  have hKbq : CFSG.IsQuasisimple Kb := (isQuasisimple_iff _).mp hcomp.2.2
+  have hKbq : CFSG.IsQuasisimple Kb := (ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mp hcomp.2.2
   have hKbperf : ⁅Kb, Kb⁆ = Kb := Subgroup.isPerfect_iff.1 hKbq.1
   have hmapK : (⁅Kb.comap ψ, Kb.comap ψ⁆ : Subgroup L').map ψ = Kb := by
     rw [Subgroup.map_commutator, Subgroup.map_comap_eq_self_of_surjective hψ, hKbperf]

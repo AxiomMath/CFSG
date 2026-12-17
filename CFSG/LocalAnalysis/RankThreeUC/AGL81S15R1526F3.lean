@@ -118,25 +118,6 @@ section Row28Two
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem transfer_centralizer_aux1 (M : Subgroup G) (Q : Subgroup ↥M) :
-    (Subgroup.centralizer (Q : Set ↥M)).map M.subtype =
-      M ⊓ Subgroup.centralizer ((Q.map M.subtype : Subgroup G) : Set G) := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    refine Subgroup.mem_inf.mpr ⟨y.2, ?_⟩
-    rw [Subgroup.mem_centralizer_iff]
-    rintro _ ⟨d, hd, rfl⟩
-    exact congrArg Subtype.val (Subgroup.mem_centralizer_iff.mp hy d hd)
-  · intro hx
-    obtain ⟨hxM, hx⟩ := Subgroup.mem_inf.mp hx
-    refine ⟨⟨x, hxM⟩, ?_, rfl⟩
-    show (⟨x, hxM⟩ : ↥M) ∈ Subgroup.centralizer (Q : Set ↥M)
-    rw [Subgroup.mem_centralizer_iff]
-    intro d hd
-    exact Subtype.ext (Subgroup.mem_centralizer_iff.mp hx _ ⟨d, hd, rfl⟩)
-
 theorem transfer_centralizer {M : Subgroup G} (Q : Subgroup ↥M) {n : ℕ}
     (h : n ≤ CFSG.Open.pRank 7 (Subgroup.centralizer (Q : Set ↥M)))
     (hns : ¬ CFSG.HallHigman.IsPSolvable 7 ↥(Subgroup.centralizer (Q : Set ↥M))) :

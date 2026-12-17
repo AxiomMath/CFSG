@@ -4,6 +4,7 @@ public import CFSG.GF2Type.SmithTypeE.E7.Ident
 public import CFSG.GF2Type.SmithTypeE.E7.Pair
 public import CFSG.GF2Type.SmithTypeE.E7.E23a
 public import CFSG.GF2Type.SmithTypeE.E7.IdentSimple
+import Certificates.Kernel.SmithD6Adj.Glue
 
 public section
 
@@ -23,7 +24,7 @@ theorem code32_tvEquiv {k : ℕ} (hk : k < 365211) (v : V) :
     code32 (tvEquiv k v) = applyCols (tvCols k) (code32 v) := by
   have h := tvEquiv_decode hk (code32 v)
   rw [decode32_code32] at h
-  rw [h, code32_decode32 (applyCols_lt (size_tvCols k) (fun _ hc => tvCols_lt k hc) _)]
+  rw [h, code32_decode32 (CertificateChecks.SmithD6Adj.d6a_applyCols_lt (CFSG.KD.SmithD6.tvCols_size k) (fun _ hc => CFSG.KD.SmithD6.tvCols_lt k hc) _)]
 
 end Codes
 
@@ -104,7 +105,7 @@ theorem mem_of_acts (hF : E23FourFacts7) (h33 : SmithE7E33) (h34a : SmithE7E34a)
   have hbK : b ∈ K := hQK (mem_inf.mpr ⟨hbQ, mem_cent2.mpr ⟨hbt, hbu⟩⟩)
   obtain ⟨hb, rfl⟩ := isConj_iff.mp hbD
   have hyQb : hb⁻¹ * (g * S.z * g⁻¹) * hb ∈ S.QG := by
-    have hQ : g⁻¹ * (hb * S.z * hb⁻¹) * g ∈ S.QG := (SME.mem_Qa_iff S g _).mp hbQa
+    have hQ : g⁻¹ * (hb * S.z * hb⁻¹) * g ∈ S.QG := (Quasithin.H13.AS91.mem_Qa_iff_conj S g _).mp hbQa
     refine SME.mem_Qa_symm S hQ fun e => hyQ ?_
     rw [← e]
     exact hbQ

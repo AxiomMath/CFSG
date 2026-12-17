@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.MS93.ML3Stmt
 public import CFSG.Quasithin.MS93.ML3Facts
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -428,42 +430,11 @@ theorem card_eq [Finite F] : Nat.card ↥V = Nat.card F ^ 3 := by
     apply N.eq_of_coord_eq v.2 w.2
     rw [N.coord_of_mem v.2, N.coord_of_mem w.2]
     exact congrArg Multiplicative.toAdd hvw
-  rw [Nat.card_congr (Equiv.ofBijective N.β ⟨hinj, N.surj⟩), card_natMod]
+  rw [Nat.card_congr (Equiv.ofBijective N.β ⟨hinj, N.surj⟩), card_fin3_fun]
 
 end NatSec
 
 namespace ML3
-
-theorem commute_of_commutator_eq_bot {A B : Subgroup 𝔾} (h : ⁅A, B⁆ = ⊥) {a b : 𝔾} (ha : a ∈ A)
-    (hb : b ∈ B) : a * b = b * a := by
-  have := Subgroup.commutator_mem_commutator ha hb
-  rwa [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at this
-
-theorem conj_commutatorElement (g a b : 𝔾) : g * ⁅a, b⁆ * g⁻¹ = ⁅g * a * g⁻¹, g * b * g⁻¹⁆ := by
-  simp only [commutatorElement_def]
-  group
-
-theorem conj_mem_closure {S : Set 𝔾} {g : 𝔾} (hS : ∀ s ∈ S, g * s * g⁻¹ ∈ Subgroup.closure S)
-    {h : 𝔾} (hh : h ∈ Subgroup.closure S) : g * h * g⁻¹ ∈ Subgroup.closure S := by
-  induction hh using Subgroup.closure_induction with
-  | mem x hx => exact hS x hx
-  | one => simp
-  | mul x y _ _ hx hy =>
-    have he : g * (x * y) * g⁻¹ = (g * x * g⁻¹) * (g * y * g⁻¹) := by group
-    rw [he]
-    exact Subgroup.mul_mem _ hx hy
-  | inv x _ hx =>
-    have he : g * x⁻¹ * g⁻¹ = (g * x * g⁻¹)⁻¹ := by group
-    rw [he]
-    exact Subgroup.inv_mem _ hx
-
-theorem conj_mem_commutator {A B : Subgroup 𝔾} {g : 𝔾} (hA : ∀ a ∈ A, g * a * g⁻¹ ∈ A)
-    (hB : ∀ b ∈ B, g * b * g⁻¹ ∈ B) {h : 𝔾} (hh : h ∈ ⁅A, B⁆) : g * h * g⁻¹ ∈ ⁅A, B⁆ := by
-  rw [Subgroup.commutator_def] at hh ⊢
-  refine conj_mem_closure (fun s hs => ?_) hh
-  obtain ⟨a, ha, b, hb, rfl⟩ := hs
-  rw [conj_commutatorElement]
-  exact Subgroup.subset_closure ⟨_, hA a ha, _, hB b hb, rfl⟩
 
 section Pairing
 
@@ -472,7 +443,7 @@ variable {Z U W : Subgroup 𝔾}
 theorem comm_mul_left (hZU : ⁅Z, U⁆ = ⊥) (hUW : ⁅U, W⁆ ≤ Z) {u u' w : 𝔾} (hu : u ∈ U)
     (hu' : u' ∈ U) (hw : w ∈ W) : ⁅u * u', w⁆ = ⁅u', w⁆ * ⁅u, w⁆ := by
   have ha : ⁅u', w⁆ * u = u * ⁅u', w⁆ :=
-    commute_of_commutator_eq_bot hZU (hUW (Subgroup.commutator_mem_commutator hu' hw)) hu
+    comm_of_commutator_eq_bot hZU (hUW (Subgroup.commutator_mem_commutator hu' hw)) hu
   calc ⁅u * u', w⁆ = u * ⁅u', w⁆ * w * u⁻¹ * w⁻¹ := by
         simp only [commutatorElement_def]
         group
@@ -484,7 +455,7 @@ theorem comm_mul_left (hZU : ⁅Z, U⁆ = ⊥) (hUW : ⁅U, W⁆ ≤ Z) {u u' w 
 theorem comm_mul_right (hZW : ⁅Z, W⁆ = ⊥) (hUW : ⁅U, W⁆ ≤ Z) {u w w' : 𝔾} (hu : u ∈ U)
     (hw : w ∈ W) (hw' : w' ∈ W) : ⁅u, w * w'⁆ = ⁅u, w⁆ * ⁅u, w'⁆ := by
   have hb : ⁅u, w'⁆ * w = w * ⁅u, w'⁆ :=
-    commute_of_commutator_eq_bot hZW (hUW (Subgroup.commutator_mem_commutator hu hw')) hw
+    comm_of_commutator_eq_bot hZW (hUW (Subgroup.commutator_mem_commutator hu hw')) hw
   calc ⁅u, w * w'⁆ = u * w * u⁻¹ * w⁻¹ * (w * ⁅u, w'⁆) * w⁻¹ := by
         simp only [commutatorElement_def]
         group
@@ -524,3 +495,72 @@ end ML3
 end Sec
 
 end CFSG.Quasithin.MS93
+
+end
+
+namespace CFSG.Quasithin.MS93.S45
+open CFSG.Quasithin
+open CFSG.Open hiding StatedSL StatedSp StatedSU StatedOmega StatedQuadMinus StatedQuadPlus StatedQuadOdd StatedScalars StatedClassicalModel StatedLieAdmissible
+open scoped commutatorElement Matrix
+variable {F : Type} [Field F]
+
+public theorem exists_mulVec_e0_e1 {u w : Fin 3 → F} (hu : u ≠ 0) (hw : ∀ t : F, w ≠ t • u) :
+    ∃ x : SL3 F, ((x : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ ![1, 0, 0] = u ∧
+      ((x : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ ![0, 1, 0] = w := by
+  obtain ⟨x₁, hx₁⟩ := exists_mulVec_e0_eq hu
+  set w' := ((x₁⁻¹ : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ w with hw'
+  have hx₁w : ((x₁ : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ w' = w := by
+    rw [hw', Matrix.mulVec_mulVec, ← coe_mul_SL3, mul_inv_cancel, coe_one_SL3, Matrix.one_mulVec]
+  have h12 : w' 1 ≠ 0 ∨ w' 2 ≠ 0 := by
+    by_contra hcon
+    push Not at hcon
+    apply hw (w' 0)
+    have e : w' = w' 0 • ![1, 0, 0] := by
+      funext k; fin_cases k <;> simp [hcon.1, hcon.2]
+    rw [← hx₁w]
+    nth_rewrite 1 [e]
+    rw [Matrix.mulVec_smul, hx₁]
+  obtain ⟨x₂, hx₂0, hx₂1⟩ : ∃ x₂ : SL3 F,
+      ((x₂ : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ ![1, 0, 0] = ![1, 0, 0] ∧
+      ((x₂ : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ ![0, 1, 0] = w' := by
+    rcases h12 with h1 | h2
+    · refine ⟨⟨!![1, w' 0, 0; 0, w' 1, 0; 0, w' 2, (w' 1)⁻¹], ?_⟩, ?_, ?_⟩
+      · rw [Matrix.det_fin_three]; simp [h1]
+      · funext k; fin_cases k <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three]
+      · funext k; fin_cases k <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three]
+    · by_cases h1 : w' 1 = 0
+      · refine ⟨⟨!![1, w' 0, 0; 0, 0, -(w' 2)⁻¹; 0, w' 2, 0], ?_⟩, ?_, ?_⟩
+        · rw [Matrix.det_fin_three]; simp [h2]
+        · funext k; fin_cases k <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three]
+        · funext k; fin_cases k <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three, h1]
+      · refine ⟨⟨!![1, w' 0, 0; 0, w' 1, 0; 0, w' 2, (w' 1)⁻¹], ?_⟩, ?_, ?_⟩
+        · rw [Matrix.det_fin_three]; simp [h1]
+        · funext k; fin_cases k <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three]
+        · funext k; fin_cases k <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three]
+  refine ⟨x₁ * x₂, ?_, ?_⟩
+  · rw [coe_mul_SL3, ← Matrix.mulVec_mulVec, hx₂0, hx₁]
+  · rw [coe_mul_SL3, ← Matrix.mulVec_mulVec, hx₂1, hx₁w]
+
+end CFSG.Quasithin.MS93.S45
+
+namespace CFSG.Quasithin.MS93.S4A.X441
+open CFSG.Quasithin
+open CFSG.QuasithinUnique
+open CFSG.Assembly.LowTwoRank
+open CFSG.Quasithin.MS93
+open CFSG.Open hiding StatedSL StatedSp StatedSU StatedOmega StatedQuadMinus StatedQuadPlus StatedQuadOdd StatedScalars StatedClassicalModel StatedLieAdmissible
+open scoped commutatorElement Matrix
+variable {Γ : Type} [Group Γ] {F : Type} [Field F] {L : Subgroup Γ} {V : Subgroup Γ} {K : Subgroup Γ} {α : ↥L →* ↥(StatedSL 3 F)} {dual : Bool}
+
+public theorem card_eq_of_natSec [Finite F] (N : NatSec L V K α dual) :
+    Nat.card ↥V = Nat.card ↥K * Nat.card F ^ 3 := by
+  have h1 := Subgroup.card_mul_index N.β.ker
+  rw [Subgroup.index_ker, MonoidHom.range_eq_top.mpr N.surj, Subgroup.card_top] at h1
+  have hker : N.β.ker = K.subgroupOf V := by
+    ext v
+    rw [MonoidHom.mem_ker, N.ker v, Subgroup.mem_subgroupOf]
+  rw [hker, Nat.card_congr (Subgroup.subgroupOfEquivOfLe N.le).toEquiv] at h1
+  rw [← h1, show Nat.card (Multiplicative (Fin 3 → F)) = Nat.card (Fin 3 → F) from rfl,
+    Nat.card_fun, Nat.card_eq_fintype_card (α := Fin 3), Fintype.card_fin]
+
+end CFSG.Quasithin.MS93.S4A.X441

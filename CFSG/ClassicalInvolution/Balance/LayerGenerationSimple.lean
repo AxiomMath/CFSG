@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Balance.LayerGenerationRoots
 import CFSG.ClassicalInvolution.LBalance.Main
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -103,7 +104,7 @@ theorem LayerGenerationLie.of_indexTwoFamily_fourGroup (hE2 : ∀ x ∈ E, x * x
   have hFC : F₀ ≤ Subgroup.centralizer ({a} : Set G) := by
     intro f hf
     rw [Subgroup.mem_centralizer_singleton_iff]
-    exact (comm_of_sq_eq_one hE2 ha (hF₀E hf)).symm
+    exact (comm_of_sq hE2 ha (hF₀E hf)).symm
   have hF2 : ∀ f ∈ F₀, f * f = 1 := fun f hf => hE2 f (hF₀E hf)
   exact OddCentralizerFree.of_le_layers
     (le_layers_of_indexTwoFamily_exists hL hlie (modOdd_sq_eq_one hE2 hF₀E) le_rfl

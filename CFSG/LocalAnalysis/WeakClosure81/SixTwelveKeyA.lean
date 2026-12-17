@@ -139,7 +139,7 @@ theorem normalizer_UOf_of_conj_mem_sup (h : Hyp612Sym n M V g) {x : G} (hx : x �
     have h1 := hstep (x⁻¹ * y * x) hy
     rwa [show x * (x⁻¹ * y * x) * x⁻¹ = y by group] at h1
   have heq : conjSubgroup (UOf M V g) x⁻¹ = UOf M V g :=
-    Subgroup.eq_of_le_of_card_ge hconjU (by rw [E3.card_conjSubgroup])
+    Subgroup.eq_of_le_of_card_ge hconjU (by rw [S153E.card_conjSubgroup153])
   have hxmem : x⁻¹ ∈ normalizer ((UOf M V g : Subgroup G) : Set G) :=
     (conjSubgroup_eq_iff_mem_normalizer).1 heq
   simpa using (normalizer ((UOf M V g : Subgroup G) : Set G)).inv_mem hxmem

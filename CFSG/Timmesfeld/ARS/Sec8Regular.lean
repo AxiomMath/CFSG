@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Timmesfeld.ARS.QDClass
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -90,7 +92,7 @@ theorem M_eq_gen_lambdaStar (h : Hyp G R) {A A₀ : Subgroup G} (hA : A ∈ R)
         · exact hs
       have hle : ⁅C₁, C₂⁆ ≤ A := hcomm ▸ Subgroup.commutator_mono hC₁M hC₂M
       have heq := QD.eq_of_le_of_mem hR hiso hsp.1 hA hle
-      exact hAS (heq ▸ QD.commutator_le_of_le (le_gen hC₁) (le_gen hC₂))
+      exact hAS (heq ▸ commutator_le_of_le1424 (le_gen hC₁) (le_gen hC₂))
     have hSab : Commuting S S := commuting_gen_of_pairwise hab
     have hMab : Commuting (M R A) (M R A) := by
       have hAM := QD.commuting_M hR hA

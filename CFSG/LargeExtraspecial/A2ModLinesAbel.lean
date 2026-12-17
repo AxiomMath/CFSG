@@ -3,6 +3,10 @@ module
 public import CFSG.LargeExtraspecial.A2ModBasicThird
 public import CFSG.LargeExtraspecial.A2ModBasicPoint
 public import CFSG.LargeExtraspecial.A2ModLines
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
 
 public section
 
@@ -62,7 +66,7 @@ theorem card_commSpaceOf_of_common_point (hA : A2Action D Q ρ)
   obtain ⟨v₀, hv₀⟩ := CFSG.ClassicalGroups.Orthogonal.exists_polar_ne_zero hQ hP
   have hv₀1 : polar Q v₀ P = 1 := by
     rw [polar_comm]
-    exact zmod2_eq_one_of_ne_zero hv₀
+    exact zmod_two_eq_one hv₀
   let u : A → V := fun a => ρ a v₀ - v₀
   have hu_mem : ∀ a : A, u a ∈ commSpace (ρ a) := fun a => sub_mem_commSpace _ _
   have hu_sing : ∀ a : A, Q (u a) = 0 := by
@@ -105,10 +109,10 @@ theorem card_commSpaceOf_of_common_point (hA : A2Action D Q ρ)
     have hinv : u b⁻¹ = u b := by
       have h := hu_mul b b⁻¹
       rw [mul_inv_cancel, hu_one] at h
-      calc u b⁻¹ = u b + (u b + u b⁻¹) := by rw [← add_assoc, vec_add_self, zero_add]
+      calc u b⁻¹ = u b + (u b + u b⁻¹) := by rw [← add_assoc, f2_add_self, zero_add]
         _ = u b := by rw [← h, add_zero]
     have h := hu_mul a b⁻¹
-    rw [hinv, hab, vec_add_self] at h
+    rw [hinv, hab, f2_add_self] at h
     by_contra hne
     have hne1 : ((a * b⁻¹ : A) : X) ≠ 1 := fun h1 =>
       hne (mul_inv_eq_one.mp (Subtype.ext h1))
@@ -121,7 +125,7 @@ theorem card_commSpaceOf_of_common_point (hA : A2Action D Q ρ)
       zero_mem' := ⟨1, hu_one⟩
       smul_mem' := by
         rintro c _ ⟨a, rfl⟩
-        rcases zmod2_eq_zero_or_eq_one c with rfl | rfl
+        rcases zmodTwo_eq_zero_or_one c with rfl | rfl
         · exact ⟨1, by rw [hu_one, zero_smul]⟩
         · exact ⟨a, by rw [one_smul]⟩ }
   have hmemT : ∀ a : A, u a ∈ T := fun a => ⟨a, rfl⟩

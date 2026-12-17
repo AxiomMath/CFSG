@@ -5,41 +5,15 @@ import CFSG.RankThree.PartTwo.Sec13.RonanStep131bM12MovesD
 import CFSG.RankThree.PartTwo.Sec13.RonanStep131bM12MovesElem
 import CFSG.RankThree.PartTwo.Sec13.Item13ResProofTypes
 import CFSG.RankThree.PartTwo.Sec13.Item131Facts
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec13.RonanStep131b
 
 open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
-
-theorem mem_normalizer_centralizer_of_inv {G : Type} [Group G] {c t : G}
-    (ht : t * c * t⁻¹ = c⁻¹) :
-    t ∈ Subgroup.normalizer (Subgroup.centralizer ({c} : Set G) : Set G) := by
-  have key : ∀ g : G, g * c⁻¹ * g⁻¹ = c → ∀ x ∈ Subgroup.centralizer ({c} : Set G),
-      g * x * g⁻¹ ∈ Subgroup.centralizer ({c} : Set G) := by
-    intro g hg x hx
-    rw [Subgroup.mem_centralizer_singleton_iff] at hx ⊢
-    have hxc' : x * c⁻¹ = c⁻¹ * x := (Commute.inv_right (show Commute x c from hx)).eq
-    calc g * x * g⁻¹ * c = g * x * g⁻¹ * (g * c⁻¹ * g⁻¹) := by rw [hg]
-      _ = g * (x * c⁻¹) * g⁻¹ := by group
-      _ = g * (c⁻¹ * x) * g⁻¹ := by rw [hxc']
-      _ = (g * c⁻¹ * g⁻¹) * (g * x * g⁻¹) := by group
-      _ = c * (g * x * g⁻¹) := by rw [hg]
-  have hc2 : t * c⁻¹ * t⁻¹ = c := by
-    calc t * c⁻¹ * t⁻¹ = (t * c * t⁻¹)⁻¹ := by group
-      _ = c⁻¹⁻¹ := by rw [ht]
-      _ = c := inv_inv c
-  have hc3 : t⁻¹ * c⁻¹ * t⁻¹⁻¹ = c := by
-    calc t⁻¹ * c⁻¹ * t⁻¹⁻¹ = t⁻¹ * (t * c * t⁻¹) * t⁻¹⁻¹ := by rw [ht]
-      _ = c := by group
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · exact key t hc2 x
-  · intro hx
-    have h := key t⁻¹ hc3 _ hx
-    have e : t⁻¹ * (t * x * t⁻¹) * t⁻¹⁻¹ = x := by group
-    rwa [e] at h
 
 theorem mem_normalizer_thetaC_of_inv {G : Type} [Group G] [Finite G] {c t : G}
     (ht : t * c * t⁻¹ = c⁻¹) : t ∈ Subgroup.normalizer (thetaC c : Set G) := by
@@ -80,7 +54,7 @@ theorem conj_mul_mem_of_mem_zpowers_sup {G : Type} [Group G] {Θ : Subgroup G} {
     (hv : v ∈ Subgroup.normalizer (Θ : Set G)) (htc : t * c * t⁻¹ = c⁻¹) (hvc : v * c = c * v)
     {z : G} (hz : z ∈ Subgroup.zpowers c ⊔ Θ) : v * (t * z * t⁻¹) * v⁻¹ * z ∈ Θ := by
   rw [sup_comm] at hz
-  obtain ⟨θ, hθ, y, hy, rfl⟩ := exists_mul_of_mem_sup (Subgroup.zpowers_le.mpr hc) hz
+  obtain ⟨θ, hθ, y, hy, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer (Subgroup.zpowers_le.mpr hc) hz
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
   have hty : t * c ^ k * t⁻¹ = (c ^ k)⁻¹ := by
     have h := map_zpow (MulAut.conj t) c k
@@ -162,7 +136,7 @@ theorem s2pair_of_parts (hswap : S2swap) (ha : S2a) (hfus : S2fus) : S2pair := b
   have hvE : ∀ e ∈ E, v * e * v⁻¹ * e⁻¹ ∈ Subgroup.zpowers c ⊔ thetaC c := by
     intro e he
     have he' : e ∈ (E ⊓ Sec4.thetaQuotCentralizer L) ⊔ (E ⊓ L) := by rw [hsup]; exact he
-    obtain ⟨p₁, hp₁, p₂, hp₂, rfl⟩ := exists_mul_of_mem_sup hP₂N he'
+    obtain ⟨p₁, hp₁, p₂, hp₂, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hP₂N he'
     have e1 : v * (p₁ * p₂) * v⁻¹ * (p₁ * p₂)⁻¹ =
         (v * p₁ * v⁻¹ * p₁⁻¹) * (p₁ * (v * p₂ * v⁻¹ * p₂⁻¹) * p₁⁻¹) := by group
     rw [e1]
@@ -203,7 +177,7 @@ theorem s2pair_of_parts (hswap : S2swap) (ha : S2a) (hfus : S2fus) : S2pair := b
   have hnot : v * (t * v * t⁻¹) ∉ E ⊔ thetaC c := by
     intro hmem
     rw [sup_comm] at hmem
-    obtain ⟨θ, hθ, e, he, hθe⟩ := exists_mul_of_mem_sup hEN hmem
+    obtain ⟨θ, hθ, e, he, hθe⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hEN hmem
     have hy1 : t * y0 * t⁻¹ ∈ E ⊓ Sec4.thetaQuotCentralizer L := h3 y0 hy0
     have hy1E : t * y0 * t⁻¹ ∈ E := hy1.1
     have hA : (v * (t * v * t⁻¹)) * (t * y0 * t⁻¹) * (v * (t * v * t⁻¹))⁻¹ *

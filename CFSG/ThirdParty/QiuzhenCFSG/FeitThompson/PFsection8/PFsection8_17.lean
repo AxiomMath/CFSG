@@ -21,7 +21,7 @@ universe u
 /-- Peterfalvi `(8.18)`. -/
 
 
-private theorem theorem_8_17_subgroupPrimeSet_section10Msigma_eq
+public theorem theorem_8_17_subgroupPrimeSet_section10Msigma_eq
     {G : Type u} [Group G] [Finite G] [IsMinCE G]
     {M : Subgroup G}
     (hM : M ∈ section9MaximalSubgroups G) :
@@ -137,7 +137,7 @@ private theorem theorem_8_17_representativeR_eq_section14R_on_A1
       exact haD'.2 hCGM
     have hRbot_a : R a = (⊥ : Subgroup G) := hRbot a haA0diff
     have h14bot : section14R a = (⊥ : Subgroup G) :=
-      section16_section14R_eq_bot_of_centralizer_le_public
+      section16_section14R_eq_bot_of_centralizer_le
         (G := G) hM haSigma haMs_ne.2 hCGM
     exact hRbot_a.trans h14bot.symm
   · have haD : a ∈ D := by
@@ -201,7 +201,7 @@ private theorem theorem_8_17_tildeM_representativeR_eq_section14R
     refine ⟨a, haSigma, hane, r, ?_, rfl⟩
     simpa [hR a haA1] using hr
 
-private theorem theorem_8_17_tildeA1_eq_conjugates_tildeM_section14R
+public theorem theorem_8_17_tildeA1_eq_conjugates_tildeM_section14R
     {G : Type u} [Group G] [Finite G] [IsMinCE G]
     {M MF Ms : Subgroup G}
     {A A0 A1 D tildeA tildeA0 tildeA1 : Set G}
@@ -219,18 +219,6 @@ private theorem theorem_8_17_tildeA1_eq_conjugates_tildeM_section14R
     _ = section16ConjugatesOfSetBySet
           (section16TildeM M (fun x : G => section14R x)) Set.univ := by
       rw [theorem_8_17_tildeM_representativeR_eq_section14R (G := G) hRep hR]
-
-public theorem theorem_8_17_tildeA1_eq_conjugates_tildeM_section14R_public
-    {G : Type u} [Group G] [Finite G] [IsMinCE G]
-    {M MF Ms : Subgroup G}
-    {A A0 A1 D tildeA tildeA0 tildeA1 : Set G}
-    {R : G → Subgroup G}
-    (hRep : theorem_8_17_representative_source_data M MF Ms A A0 A1 D
-      tildeA tildeA0 tildeA1 R) :
-    tildeA1 =
-      section16ConjugatesOfSetBySet
-        (section16TildeM M (fun x : G => section14R x)) Set.univ :=
-  theorem_8_17_tildeA1_eq_conjugates_tildeM_section14R (G := G) hRep
 
 
 end CFSG.Section8

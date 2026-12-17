@@ -42,7 +42,7 @@ private theorem commute_of_ψ_eq_z8 (A : SDData t L) {z w : X} (hzT : z ∈ A.T)
       rw [hzψ]
       obtain ⟨u, b, hub⟩ := A.ψ_mem_H8 ⟨w, hwT⟩
       rw [← hub]
-      exact (SD.z8_comm_aff8' u b).symm
+      exact (ComponentClassification.HSFLit.z8_comm_aff8 u b).symm
     rw [show (⟨z * w * z⁻¹ * w⁻¹, hcommT⟩ : ↥A.T) =
         (⟨z, hzT⟩ : ↥A.T) * ⟨w, hwT⟩ * (⟨z, hzT⟩ : ↥A.T)⁻¹ * (⟨w, hwT⟩ : ↥A.T)⁻¹ from rfl]
     simp only [map_mul, map_inv]
@@ -71,7 +71,7 @@ theorem exists_field_involution
   rw [SDAutFacts.Dbar_datum, hα] at hwD hwn
   obtain ⟨u, b, hub⟩ := A.ψ_mem_H8 ⟨w, hwS⟩
   rw [← hub] at hwn hwD ⊢
-  exact field_involution_aux u b (hwD x8 SD.x8_mem_R8) (hwD y8 SD.y8_mem_R8) hwn
+  exact field_involution_aux u b (hwD x8 H8.x8_memR) (hwD y8 H8.y8_memR) hwn
 
 omit [Finite X] in
 theorem caseKD_of_field (A : SDData t L) (hK : A.K = zpowers t) {w : X} (hw : w ∈ A.T)
@@ -83,7 +83,7 @@ theorem caseKD_of_field (A : SDData t L) (hK : A.K = zpowers t) {w : X} (hw : w 
   · refine ⟨⟨w, hw, hw2, hψ, g.1 * w, mul_mem g.2 hw, ?_, hcard⟩⟩
     rw [show (⟨g.1 * w, mul_mem g.2 hw⟩ : ↥A.T) = g * ⟨w, hw⟩ from rfl, map_mul, hgψ,
       hψ, aff8_u3_one_mul_k8]
-  · obtain ⟨z, hz, hzψ⟩ := A.exists_mem_R_ψ_eq SD.z8_mem_R8
+  · obtain ⟨z, hz, hzψ⟩ := A.exists_mem_R_ψ_eq CFSG.ComponentClassification.HSDihedral.H8.z8_memR
     have hzL : z ∈ L := A.R_le_L hz
     have hcomm : z * w = w * z := commute_of_ψ_eq_z8 A hz.1 hw hzL hzψ
     have hz2 : z ^ 2 = 1 := by

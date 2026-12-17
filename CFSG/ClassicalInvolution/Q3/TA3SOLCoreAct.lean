@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3TLTDatum
 public import CFSG.ClassicalInvolution.Q3.TL3Act
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.RankOneAutomorphisms
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -10,19 +12,6 @@ namespace CFSG.ClassicalInvolution.Q3.TA3
 
 open CFSG CFSG.ClassicalInvolution
 open scoped commutatorElement
-
-theorem eq_one_of_isPerfect_of_isSolvable {H M : Type*} [Group H] [Group M] [Group.IsPerfect H]
-    [Group.IsSolvable M] (φ : H →* M) : φ = 1 := by
-  have : Group.IsPerfect φ.range := Group.IsPerfect.range φ
-  have : Group.IsSolvable φ.range :=
-    Group.isSolvable_of_isSolvable_injective (f := φ.range.subtype) φ.range.subtype_injective
-  have hsub : Subsingleton φ.range := by
-    by_contra hnt
-    rw [not_subsingleton_iff_nontrivial] at hnt
-    exact Group.IsPerfect.not_isSolvable φ.range this
-  ext h
-  have : (⟨φ h, h, rfl⟩ : φ.range) = 1 := Subsingleton.elim _ _
-  exact congrArg Subtype.val this
 
 variable {X : Type} [Group X] [Finite X] {R : Subgroup X} {S : Sylow 2 R} {t : X}
 
@@ -46,7 +35,7 @@ theorem datum_commutator_mem (hD : TightDatum R S t) {H : Subgroup X}
     Group.isSolvable_of_isSolvable_injective (f := (MulAut.congr e).toMonoidHom)
       (MulAut.congr e).injective
   have hle : H ≤ Subgroup.normalizer (R : Set X) := hHC.trans hD.le_normalizer
-  have hφ := eq_one_of_isPerfect_of_isSolvable ((tl3Act R).comp (Subgroup.inclusion hle))
+  have hφ := hom_eq_one ((tl3Act R).comp (Subgroup.inclusion hle))
   have h1 : tl3Act R ⟨h, hle hh⟩ = 1 := DFunLike.congr_fun hφ ⟨h, hh⟩
   exact (tl3Act_eq_one_iff R ⟨h, hle hh⟩).mp h1 r hr
 
@@ -70,7 +59,7 @@ theorem datum_commute_of_perfect (hD : TightDatum R S t) {H : Subgroup X}
         rw [key, mul_inv_rev] }
   have : Group.IsSolvable (oddCoreImg R) :=
     CFSG.FeitThompson.isSolvable_of_odd_natCard _ (odd_natCard_oddCoreImg R)
-  have hφ := eq_one_of_isPerfect_of_isSolvable φ
+  have hφ := hom_eq_one φ
   intro h hh
   have h1 : ⁅h, r⁆⁻¹ = 1 := congrArg Subtype.val (DFunLike.congr_fun hφ ⟨h, hh⟩)
   have h2 : ⁅h, r⁆ = 1 := inv_eq_one.mp h1

@@ -4,6 +4,9 @@ public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.RankThree.PartOne.KC.SymplecticFullCentralizerTransvection
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PPrimeCore
 
 public section
 
@@ -16,53 +19,8 @@ open scoped Classical
 
 variable {r : ℕ} {K : Type} [Field K]
 
-theorem spForm_self (v : Fin r ⊕ Fin r → K) : spForm r K v v = 0 :=
-  (spForm_isAlt (r := r) (K := K)).self_eq_zero v
-
 theorem spForm_comm_neg (u v : Fin r ⊕ Fin r → K) : spForm r K u v = - spForm r K v u :=
   ((spForm_isAlt (r := r) (K := K)).neg_eq v u).symm
-
-theorem spForm_spEnd_spEnd' (g : StatedSp r K) (y z : Fin r ⊕ Fin r → K) :
-    spForm r K (spEnd g y) (spEnd g z) = spForm r K y z :=
-  mem_sesqUnitaryGroup.mp (spLin_mem g) y z
-
-theorem spEnd_spEnd_inv_apply' (g : StatedSp r K) (y : Fin r ⊕ Fin r → K) :
-    spEnd g (spEnd g⁻¹ y) = y := by
-  rw [← mul_apply_eq_comp, ← spEnd_mul, mul_inv_cancel, spEnd_one, one_apply_eq_self]
-
-theorem conj_spTransvection' (g : StatedSp r K) (v : Fin r ⊕ Fin r → K) (t : K) :
-    g * spTransvection v t * g⁻¹ = spTransvection (spEnd g v) t := by
-  apply spLin_injective
-  rw [map_mul, map_mul]
-  refine Units.ext (LinearMap.ext fun y => ?_)
-  simp only [Units.val_mul, mul_apply_eq_comp]
-  change spEnd g (spEnd (spTransvection v t) (spEnd g⁻¹ y)) =
-    spEnd (spTransvection (spEnd g v) t) y
-  rw [spEnd_spTransvection, spEnd_spTransvection, map_add, map_smul, spEnd_spEnd_inv_apply']
-  congr 3
-  conv_rhs => rw [← spEnd_spEnd_inv_apply' g y]
-  exact (spForm_spEnd_spEnd' g _ v).symm
-
-theorem charP_two_of_card (hK : Nat.card K = 2) : CharP K 2 := by
-  have : Finite K := Nat.finite_of_card_ne_zero (by omega)
-  have : Fintype K := Fintype.ofFinite K
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact charP_of_card_eq_prime_pow (f := 1) (by rw [← Nat.card_eq_fintype_card, hK]; simp)
-
-theorem two_eq_zero_of_card (hK : Nat.card K = 2) : (2 : K) = 0 := by
-  have := charP_two_of_card hK
-  exact CharP.cast_eq_zero K 2
-
-theorem eq_zero_or_one_of_card (hK : Nat.card K = 2) (c : K) : c = 0 ∨ c = 1 := by
-  have : Finite K := Nat.finite_of_card_ne_zero (by omega)
-  have : Fintype K := Fintype.ofFinite K
-  have hc : Fintype.card K = 2 := by rw [← Nat.card_eq_fintype_card, hK]
-  by_contra hcon
-  push Not at hcon
-  have h3 : ({0, 1, c} : Finset K).card = 3 :=
-    Finset.card_eq_three.mpr ⟨0, 1, c, zero_ne_one, hcon.1.symm, hcon.2.symm, rfl⟩
-  have := Finset.card_le_univ ({0, 1, c} : Finset K)
-  omega
 
 section Comm
 
@@ -81,12 +39,12 @@ theorem spEnd_mem_span_of_commute (hK : Nat.card K = 2)
   have htF : tv ∈ spFixedFactor x := spTransvection_mem_spFixedFactor hv 1
   have hhv : spEnd h v = v' := by
     rw [hh, spEnd_spTransvection, map_add ((spForm r K) v) v v']
-    have e1 : spForm r K v v = 0 := spForm_self v
+    have e1 : spForm r K v v = 0 := ClassicalInvolution.ModelFacts.TG3.form_self_zero v
     rw [e1, hvv']
     simp only [zero_add, one_mul, one_smul]
     have : v + (v + v') = (2 : K) • v + v' := by rw [two_smul]; abel
     rw [this, h2, zero_smul, zero_add]
-  have hconj := conj_spTransvection' h v (1 : K)
+  have hconj := CTP.spTransvection_conj h v (1 : K)
   rw [hhv] at hconj
   have hcF : h * tv * h⁻¹ * tv⁻¹ ∈ ⁅spFixedFactor x, spFixedFactor x⁆ :=
     Subgroup.commutator_mem_commutator hhF htF
@@ -105,11 +63,11 @@ theorem spEnd_mem_span_of_commute (hK : Nat.card K = 2)
     rw [hcz]
   have hcv : spEnd (h * tv * h⁻¹ * tv⁻¹) v = v + v' := by
     rw [hcz]
-    simp [spForm_self v, hvv']
+    simp [ClassicalInvolution.ModelFacts.TG3.form_self_zero v, hvv']
   have hcv' : spEnd (h * tv * h⁻¹ * tv⁻¹) v' = v' + v + v' := by
     rw [hcz]
     have e1 : spForm r K v' v = -1 := by rw [spForm_comm_neg, hvv']
-    have e2 : spForm r K v' v' = 0 := spForm_self v'
+    have e2 : spForm r K v' v' = 0 := ClassicalInvolution.ModelFacts.TG3.form_self_zero v'
     simp [e1, e2, hvv']
   set c := h * tv * h⁻¹ * tv⁻¹ with hcdef
   obtain ⟨a₁, b₁, hA1⟩ : ∃ a b : K, spEnd A v' = a • v + b • v' := by
@@ -135,7 +93,7 @@ theorem spEnd_mem_span_of_commute (hK : Nat.card K = 2)
 
 theorem spEnd_injective (A : StatedSp r K) {u : Fin r ⊕ Fin r → K} (h : spEnd A u = 0) :
     u = 0 := by
-  have := spEnd_spEnd_inv_apply' A⁻¹ u
+  have := CTP.spEnd_spEnd_inv A⁻¹ u
   rw [inv_inv, h, map_zero] at this
   exact this.symm
 
@@ -186,7 +144,7 @@ theorem spEnd_eq_of_commute (hK : Nat.card K = 2)
   obtain ⟨a', b', hab'⟩ := spEnd_mem_span_of_commute hK hcomm hu hv₂x hv₂
   have hbb : b = b' := by
     have e := congrArg (spForm r K u) (hab.symm.trans hab')
-    simp only [map_add, map_smul, smul_eq_mul, spForm_self u, hv₁, hzu] at e
+    simp only [map_add, map_smul, smul_eq_mul, ClassicalInvolution.ModelFacts.TG3.form_self_zero u, hv₁, hzu] at e
     simpa using e
   subst hbb
   have hb0 : b = 0 := by
@@ -210,7 +168,7 @@ theorem spEnd_eq_of_commute (hK : Nat.card K = 2)
     apply hu0
     refine spEnd_injective A ?_
     rw [hAu, ha0, zero_smul]
-  rcases eq_zero_or_one_of_card hK a with h | h
+  rcases eq_zero_or_eq_one_of_card hK a with h | h
   · exact absurd h hane
   · rw [hAu, h, one_smul]
 

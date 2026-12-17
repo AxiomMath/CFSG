@@ -77,7 +77,7 @@ theorem BenderSub.closure_mul_self (hZ : IsInvariantInvolutionSet Z) {F : Subgro
 theorem BenderSub.center_eq_bot
     (hZ : IsInvariantInvolutionSet Z) {F : Subgroup X} {n i e : ℕ}
     (hB : BenderSub Z M F n i e) (hi : i = 1 ∨ i = 2) : center ↥F = ⊥ :=
-  center_eq_bot_of_benderType hi (hB.closure_mul_self hZ) (A2.odd_card_center_of_benderSub hB)
+  center_eq_bot_of_benderType hi (hB.closure_mul_self hZ) (Cor166.benderSub_odd_card_center hB)
     hB.bender
 
 theorem ZDSetup.fZero_eq_of_benderSub

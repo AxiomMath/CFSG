@@ -10,6 +10,9 @@ public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotRecognizeSwap
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2PositionBHigh
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotTorus
 public import CFSG.LargeExtraspecial.BridgeNat
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -20,12 +23,6 @@ open CFSG.ComponentClassification.CatalogueBOrthogonalPointData
 open CFSG.ComponentClassification.CatalogueBOrthogonalSemilinear
 open CFSG.ComponentClassification.UnbalancedCatalog
 
-private theorem ggOmW5b_polar_apply {K V : Type} [Field K] [AddCommGroup V] [Module K V]
-    (Q : QuadraticForm K V) (u v : V) :
-    Q (u + v) - Q u - Q v = QuadraticMap.polar Q u v := by
-  simp only [QuadraticMap.map_add]
-  abel
-
 private theorem ggOmW5b_quad_form_transvection_invariant {K V : Type} [Field K] [CharP K 2]
     [AddCommGroup V] [Module K V] (Q : QuadraticForm K V) (v : V) (hv : Q v = 1) (u : V) :
     Q (u + (QuadraticMap.polar Q u v) • v) = Q u := by
@@ -34,16 +31,6 @@ private theorem ggOmW5b_quad_form_transvection_invariant {K V : Type} [Field K] 
   simp only [mul_one, smul_eq_mul]
   rw [add_assoc, ← two_mul, h2, zero_mul, add_zero]
 
-private theorem ggOmW5b_even_card {ι K : Type} [Fintype ι] [Field K] [CharP K 2]
-    (Φ : QuadraticForm K (ι → K)) (hΦ : (QuadraticMap.polarBilin Φ).Nondegenerate) :
-    Even (Fintype.card ι) := by
-  have hAlt : (QuadraticMap.polarBilin Φ).IsAlt := by
-    intro x
-    rw [QuadraticMap.polarBilin_apply_apply, QuadraticMap.polar_self,
-      ← Nat.cast_smul_eq_nsmul (R := K) 2 (Φ x), CharP.cast_eq_zero, zero_smul]
-  have h := LinearMap.BilinForm.IsAlt.even_finrank hAlt hΦ
-  rwa [Module.finrank_fintype_fun_eq_card] at h
-
 private theorem ggOmW5b_card_arith {n : ℕ} (h8 : 8 ≤ n) (he : Even n) :
     ∃ k : ℕ, n = 2 * k ∧ 3 ≤ k ∧ (n - 2) / 2 = k - 1 := by
   obtain ⟨k, hk⟩ := he
@@ -51,19 +38,6 @@ private theorem ggOmW5b_card_arith {n : ℕ} (h8 : 8 ≤ n) (he : Even n) :
   refine ⟨k, hk', by omega, ?_⟩
   rw [hk']
   omega
-
-private theorem ggOmW5b_commutator_eq_top_of_equiv {G H : Type} [Group G] [Group H]
-    (e : G ≃* H) (h : commutator H = ⊤) : commutator G = ⊤ := by
-  have hmap : (commutator G).map e.toMonoidHom = commutator H := by
-    rw [map_commutator_eq, MonoidHom.range_eq_top.mpr e.surjective]
-    rfl
-  rw [h] at hmap
-  rw [Subgroup.eq_top_iff']
-  intro x
-  have hx : e x ∈ (commutator G).map e.toMonoidHom := by
-    rw [hmap]
-    exact Subgroup.mem_top _
-  rwa [Subgroup.mem_map_equiv, MulEquiv.symm_apply_apply] at hx
 
 private theorem ggOmW5b_reindex_nondegenerate {ι K : Type} [Field K]
     {d : ℕ} (e : ι ≃ Fin d) (Φ : QuadraticForm K (ι → K))
@@ -101,61 +75,24 @@ private theorem ggOmW5b_reindex_mem_derived_iff {ι K : Type} [Fintype ι] [Deci
       t ∈ StatedOmega ⇑Φ := by
   rw [← stated_derived_reindex e Φ, Subgroup.mem_map_equiv, MulEquiv.symm_apply_apply]
 
-private theorem ggOmW5b_map_centralizer_singleton {G H : Type} [Group G] [Group H]
-    (f : G ≃* H) (x : G) :
-    (Subgroup.centralizer ({x} : Set G)).map f.toMonoidHom =
-      Subgroup.centralizer ({f x} : Set H) := by
-  ext y
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    rw [commute_iff_eq] at h ⊢
-    simpa using congrArg f h
-  · intro h
-    rw [commute_iff_eq] at h ⊢
-    simpa using congrArg f.symm h
-
-private theorem ggOmW5b_map_centralizer {G H : Type} [Group G] [Group H]
-    (f : G ≃* H) (C : Subgroup G) :
-    (Subgroup.centralizer (C : Set G)).map f.toMonoidHom =
-      Subgroup.centralizer ((C.map f.toMonoidHom : Subgroup H) : Set H) := by
-  ext y
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_iff,
-    Subgroup.mem_centralizer_iff]
-  constructor
-  · intro h c hc
-    rcases hc with ⟨d, hd, rfl⟩
-    simpa using congrArg f (h d hd)
-  · intro h d hd
-    simpa using congrArg f.symm (h (f d) (Subgroup.mem_map_of_mem f.toMonoidHom hd))
-
 private theorem ggOmW5b_map_pCoreOf {G H : Type} [Group G] [Group H]
     (f : G ≃* H) (C : Subgroup G) (p : ℕ) :
     (pCoreOf p C).map f.toMonoidHom = pCoreOf p (C.map f.toMonoidHom) := by
-  exact (CFSG.LargeExtraspecial.Bridge.pCoreOf_map p f C).symm
+  exact (HardMathSupport.Cooperstein.Transport.pCoreOf_map_mulEquiv p f C).symm
 
 private theorem ggOmW5b_nonempty_equiv_trans {G H P : Type} [Group G] [Group H] [Group P]
     (e : G ≃* H) (h : Nonempty (H ≃* P)) : Nonempty (G ≃* P) := by
   obtain ⟨g⟩ := h
   exact ⟨e.trans g⟩
 
-private theorem ggOmW5bB_gl_ext_of_mulVec {K : Type} [Field K] {d : ℕ}
-    {g h : GL (Fin d) K}
-    (H : ∀ x : Fin d → K, (g : Matrix (Fin d) (Fin d) K) *ᵥ x =
-      (h : Matrix (Fin d) (Fin d) K) *ᵥ x) :
-    g = h := by
-  exact Units.ext (Matrix.toLin'.injective (LinearMap.ext fun x => by
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, H x]))
-
 private theorem ggOmW5b_fin_eq_symmetryGL {K : Type} [Field K] [CharP K 2] {d : ℕ}
     (Q : QuadraticForm K (Fin d → K)) (v : Fin d → K) (t : GL (Fin d) K) (hv : Q v = 1)
     (ht : ∀ u : Fin d → K, (t : Matrix (Fin d) (Fin d) K) *ᵥ u =
       u + (Q (u + v) - Q u - Q v) • v) :
     t = symmetryGL Q v := by
-  apply ggOmW5bB_gl_ext_of_mulVec
+  apply gl_eq_of_mulVec_eq
   intro u
-  rw [ht u, symmetryGL_mulVec_of_charTwo hv u, ggOmW5b_polar_apply Q u v,
+  rw [ht u, symmetryGL_mulVec_of_charTwo hv u, ggOmW5a_polar_apply Q u v,
     QuadraticMap.polar_comm Q v u]
 
 private theorem ggOmW5b_fin_symmetryGL_not_mem_derived {K : Type} [Field K]
@@ -268,24 +205,13 @@ private theorem ggOmW5bB_matrixDerived_relIndex_two {K : Type} [Field K] [Fintyp
           (TauCeti.QuadraticMap.orthogonalGroup Q) := by rw [hmapD, hmapI]
     _ = 2 := hrel
 
-private theorem ggOmW5bB_mul_mem_of_relIndex_two {G : Type} [Group G] {D O : Subgroup G}
-    (h : D.relIndex O = 2) {x y : G} (hx : x ∈ O) (hy : y ∈ O) (hxD : x ∉ D)
-    (hyD : y ∉ D) :
-    x * y ∈ D := by
-  have h2 : (D.subgroupOf O).index = 2 := h
-  have hm : (⟨x, hx⟩ * ⟨y, hy⟩ : O) ∈ D.subgroupOf O :=
-    (Subgroup.mul_mem_iff_of_index_two h2).mpr (by
-      simp only [Subgroup.mem_subgroupOf]
-      exact iff_of_false hxD hyD)
-  exact hm
-
 private theorem ggOmW5b_fin_index_two {K : Type} [Field K] [Fintype K] [CharP K 2] {k : ℕ}
     (hk : 3 ≤ k) (Q : QuadraticForm K (Fin (2 * k) → K))
     (hQ : (QuadraticMap.polarBilin Q).Nondegenerate) :
     ∀ x y, x ∈ matrixIsometries Q → y ∈ matrixIsometries Q → x ∉ matrixDerived Q →
       y ∉ matrixDerived Q → x * y ∈ matrixDerived Q := by
   intro x y hx hy hxn hyn
-  exact ggOmW5bB_mul_mem_of_relIndex_two
+  exact index_two_mul_mem
     (ggOmW5bB_matrixDerived_relIndex_two hk Q hQ) hx hy hxn hyn
 
 private theorem ggOmW5b_fin_centralizer_eq {K : Type} [Field K] {d : ℕ}
@@ -369,11 +295,6 @@ private theorem ggOmW5b_statedSp_pCore_bot {K : Type} [Field K] [Fintype K] [Cha
   exact CFSG.SeitzReduction.SymplecticPilot.eq_bot_of_normal_of_isPGroup_of_orderOf_three
     hy _ hnormal hp
 
-private theorem ggOmW5b_center_statedSp_bot {K : Type} [Field K] [CharP K 2]
-    (m : ℕ) : Subgroup.center (StatedSp m K) = ⊥ := by
-  rw [CFSG.LieType.Universal.Symplectic.center_eq,
-    CFSG.Open.StatedAPI.statedScalars_subgroupOf_statedSp_eq_bot]
-
 private theorem ggOmW5bC_q_expand {K U : Type} [Field K] [AddCommGroup U] [Module K U]
     (q : QuadraticForm K U) (x u : U) (c : K) :
     q (x + (c * QuadraticMap.polarBilin q x u) • u) =
@@ -391,8 +312,8 @@ private theorem ggOmW5bC_basis_pair_add_ne_zero {K U : Type} [Field K] [AddCommG
   have h1 : b.repr (b i + b j) = b.repr 0 := by rw [h]
   rw [map_add, map_zero, b.repr_self, b.repr_self] at h1
   have h2 := congrArg (fun f : Fin n →₀ K => f i) h1
-  simp only [Finsupp.add_apply, Finsupp.single_eq_same, Finsupp.single_eq_of_ne hij,
-    Finsupp.coe_zero, Pi.zero_apply, add_zero] at h2
+  simp only [add_apply, Finsupp.single_eq_same, Finsupp.single_eq_of_ne hij,
+    FunLike.coe_zero, Pi.zero_apply, add_zero] at h2
   exact one_ne_zero h2
 
 private theorem ggOmW5bC_basis_three_add_ne_zero {K U : Type} [Field K] [AddCommGroup U]
@@ -403,8 +324,8 @@ private theorem ggOmW5bC_basis_three_add_ne_zero {K U : Type} [Field K] [AddComm
   have h1 : b.repr (b i + b j + b l) = b.repr 0 := by rw [h]
   rw [map_add, map_add, map_zero, b.repr_self, b.repr_self, b.repr_self] at h1
   have h2 := congrArg (fun f : Fin n →₀ K => f i) h1
-  simp only [Finsupp.add_apply, Finsupp.single_eq_same, Finsupp.single_eq_of_ne hij,
-    Finsupp.single_eq_of_ne hil, Finsupp.coe_zero, Pi.zero_apply, add_zero] at h2
+  simp only [add_apply, Finsupp.single_eq_same, Finsupp.single_eq_of_ne hij,
+    Finsupp.single_eq_of_ne hil, FunLike.coe_zero, Pi.zero_apply, add_zero] at h2
   exact one_ne_zero h2
 
 private theorem ggOmW5b_no_transvection_invariant_quadratic {K U : Type} [Field K]
@@ -917,7 +838,7 @@ private theorem ggOmW5b_fin_double_centralizer {K : Type} [Field K] [Fintype K] 
       exact b1.2
     simpa only [Subgroup.coe_mul] using
       (Subgroup.mem_centralizer_iff.mp hg.2) (b1 : GL (Fin (2 * k)) K) hbC
-  rw [ggOmW5b_center_statedSp_bot (K := K) (k - 1)] at hcent
+  rw [LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot (K := K) (k - 1)] at hcent
   rw [Subgroup.mem_bot] at hcent
   have hg1one : g1 = 1 := e.injective (by rw [hcent, map_one])
   have hgone : g = 1 := by
@@ -932,7 +853,7 @@ private theorem ggOmW5b_mem_matrixOrthogonal {ι K : Type} [Fintype ι] [Decidab
     (ht : ∀ u : ι → K, (t : Matrix ι ι K) *ᵥ u = u + (Φ (u + v) - Φ u - Φ v) • v) :
     t ∈ CFSG.Blueprint.EvenSource.matrixOrthogonal ⇑Φ := by
   intro u
-  rw [ht u, ggOmW5b_polar_apply Φ u v]
+  rw [ht u, ggOmW5a_polar_apply Φ u v]
   exact ggOmW5b_quad_form_transvection_invariant Φ v hv u
 
 private theorem ggOmW5b_reindex_map_derived {ι K : Type} [Fintype ι] [DecidableEq ι]
@@ -953,7 +874,7 @@ private theorem ggOmW5b_reindex_inf_centralizer {ι K : Type} [Fintype ι] [Deci
         matrixDerived (reindexQuadraticForm e Φ) := by
   rw [Subgroup.map_inf (Subgroup.centralizer ({t} : Set (GL ι K))) (StatedOmega ⇑Φ)
         (reindexMatrixEquiv e).toMonoidHom (reindexMatrixEquiv e).injective,
-      ggOmW5b_map_centralizer_singleton (reindexMatrixEquiv e) t,
+      lmap_centralizer (reindexMatrixEquiv e) t,
       ggOmW5b_reindex_map_derived e Φ]
 
 private theorem ggOmW5b_card_pCoreOf_eq_of_equiv {G H : Type} [Group G] [Group H]
@@ -984,7 +905,7 @@ private theorem ggOmW5b_not_mem_statedOmega {ι K : Type} [Fintype ι] [Decidabl
     (t : GL ι K) (v : ι → K) (hv : Φ v = 1)
     (ht : ∀ u : ι → K, (t : Matrix ι ι K) *ᵥ u = u + (Φ (u + v) - Φ u - Φ v) • v) :
     t ∉ StatedOmega ⇑Φ := by
-  obtain ⟨k, hcard, hk3, harith⟩ := ggOmW5b_card_arith h8 (ggOmW5b_even_card Φ hΦ)
+  obtain ⟨k, hcard, hk3, harith⟩ := ggOmW5b_card_arith h8 (even_card_of_polarBilin_nondegenerate Φ hΦ)
   let e : ι ≃ Fin (2 * k) := Fintype.equivFinOfCardEq hcard
   let Q : QuadraticForm K (Fin (2 * k) → K) := reindexQuadraticForm e Φ
   have hQ : (QuadraticMap.polarBilin Q).Nondegenerate := ggOmW5b_reindex_nondegenerate e Φ hΦ
@@ -1008,7 +929,7 @@ private theorem ggOmW5b_centralizer_equiv_sp {ι K : Type} [Fintype ι] [Decidab
     (ht : ∀ u : ι → K, (t : Matrix ι ι K) *ᵥ u = u + (Φ (u + v) - Φ u - Φ v) • v) :
     Nonempty (↥(Subgroup.centralizer {t} ⊓ StatedOmega ⇑Φ) ≃*
       ↥(StatedSp ((Fintype.card ι - 2) / 2) K)) := by
-  obtain ⟨k, hcard, hk3, harith⟩ := ggOmW5b_card_arith h8 (ggOmW5b_even_card Φ hΦ)
+  obtain ⟨k, hcard, hk3, harith⟩ := ggOmW5b_card_arith h8 (even_card_of_polarBilin_nondegenerate Φ hΦ)
   let e : ι ≃ Fin (2 * k) := Fintype.equivFinOfCardEq hcard
   let Q : QuadraticForm K (Fin (2 * k) → K) := reindexQuadraticForm e Φ
   have hQ : (QuadraticMap.polarBilin Q).Nondegenerate := ggOmW5b_reindex_nondegenerate e Φ hΦ
@@ -1052,9 +973,9 @@ private theorem ggOmW5b_commutator_top {ι K : Type} [Fintype ι] [DecidableEq �
     (ht : ∀ u : ι → K, (t : Matrix ι ι K) *ᵥ u = u + (Φ (u + v) - Φ u - Φ v) • v) :
     commutator ↥(Subgroup.centralizer {t} ⊓ StatedOmega ⇑Φ) = ⊤ := by
   obtain ⟨e⟩ := ggOmW5b_centralizer_equiv_sp Φ hΦ h8 t v hv ht
-  refine ggOmW5b_commutator_eq_top_of_equiv e ?_
+  refine commutator_eq_top_of_equiv e ?_
   refine ggOmW5b_statedSp_commutator_top ((Fintype.card ι - 2) / 2) ?_
-  obtain ⟨k, hcard, hk3, harith⟩ := ggOmW5b_card_arith h8 (ggOmW5b_even_card Φ hΦ)
+  obtain ⟨k, hcard, hk3, harith⟩ := ggOmW5b_card_arith h8 (even_card_of_polarBilin_nondegenerate Φ hΦ)
   rw [harith]
   omega
 
@@ -1064,7 +985,7 @@ private theorem ggOmW5b_pCore_bot {ι K : Type} [Fintype ι] [DecidableEq ι] [F
     (t : GL ι K) (v : ι → K) (hv : Φ v = 1)
     (ht : ∀ u : ι → K, (t : Matrix ι ι K) *ᵥ u = u + (Φ (u + v) - Φ u - Φ v) • v) :
     pCoreOf 2 (Subgroup.centralizer {t} ⊓ StatedOmega ⇑Φ) = ⊥ := by
-  obtain ⟨k, hcard, hk3, harith⟩ := ggOmW5b_card_arith h8 (ggOmW5b_even_card Φ hΦ)
+  obtain ⟨k, hcard, hk3, harith⟩ := ggOmW5b_card_arith h8 (even_card_of_polarBilin_nondegenerate Φ hΦ)
   let e : ι ≃ Fin (2 * k) := Fintype.equivFinOfCardEq hcard
   let Q : QuadraticForm K (Fin (2 * k) → K) := reindexQuadraticForm e Φ
   have hQ : (QuadraticMap.polarBilin Q).Nondegenerate := ggOmW5b_reindex_nondegenerate e Φ hΦ
@@ -1107,7 +1028,7 @@ private theorem ggOmW5b_double_centralizer_transport {G H : Type} [Group G] [Gro
       D.map f.toMonoidHom ⊓
         Subgroup.centralizer ((C.map f.toMonoidHom : Subgroup H) : Set H) := by
     rw [Subgroup.map_inf D (Subgroup.centralizer (C : Set G)) f.toMonoidHom f.injective,
-      ggOmW5b_map_centralizer f C]
+      map_centralizer_subgroup f C]
   exact Subgroup.map_injective f.injective
     ((hmap.trans h).trans (Subgroup.map_bot f.toMonoidHom).symm)
 
@@ -1118,7 +1039,7 @@ private theorem ggOmW5b_double_centralizer {ι K : Type} [Fintype ι] [Decidable
     (ht : ∀ u : ι → K, (t : Matrix ι ι K) *ᵥ u = u + (Φ (u + v) - Φ u - Φ v) • v) :
     StatedOmega ⇑Φ ⊓ Subgroup.centralizer
       ((Subgroup.centralizer {t} ⊓ StatedOmega ⇑Φ : Subgroup (GL ι K)) : Set (GL ι K)) = ⊥ := by
-  obtain ⟨k, hcard, hk3, harith⟩ := ggOmW5b_card_arith h8 (ggOmW5b_even_card Φ hΦ)
+  obtain ⟨k, hcard, hk3, harith⟩ := ggOmW5b_card_arith h8 (even_card_of_polarBilin_nondegenerate Φ hΦ)
   let e : ι ≃ Fin (2 * k) := Fintype.equivFinOfCardEq hcard
   let Q : QuadraticForm K (Fin (2 * k) → K) := reindexQuadraticForm e Φ
   have hQ : (QuadraticMap.polarBilin Q).Nondegenerate := ggOmW5b_reindex_nondegenerate e Φ hΦ

@@ -21,13 +21,6 @@ theorem twistHom_comp_eq (σ τ : L →+* L) (g : ModGL TwistTag.E6.tag L) :
       twistHom TwistTag.E6 L σ (Units.map (entrywiseHom τ) g) := by
   rw [twistHom_apply, twistHom_apply, units_map_entrywiseHom_comp]
 
-theorem ringHom_pow_apply_eq_pow {Fr : L →+* L} {q : ℕ} (hFr : ∀ c, Fr c = c ^ q) (n : ℕ)
-    (c : L) : (Fr ^ n) c = c ^ q ^ n := by
-  induction n generalizing c with
-  | zero => simp
-  | succ n ih =>
-    rw [pow_succ Fr n, RingHom.coe_mul, Function.comp_apply, ih, hFr, ← pow_mul, ← pow_succ']
-
 section Certs
 
 
@@ -62,8 +55,8 @@ theorem exists_twistHom_pow_odd [CharP L 2] (Fr : L →+* L) {g0 : ModGL TwistTa
       rfl
     rw [hpow, twistHom_comp_eq, ← twistHom_twistHom_eq_entrywise, hg0, map_mul, hg0,
       twistHom_canonicalRep, map_mul, map_mul, hw, twistHom_canonicalRep, twistHom_canonicalRep,
-      CFSG.RankThree.Chevalley.EvenF4QPlus.canonicalRep_mul_of_charTwo,
-      CFSG.RankThree.Chevalley.EvenF4QPlus.canonicalRep_mul_of_charTwo]
+      KG87B.canonicalRep_mul_two,
+      KG87B.canonicalRep_mul_two]
     simp only [mul_assoc]
 
 end Certs

@@ -1,6 +1,12 @@
 module
 
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -19,42 +25,6 @@ private lemma solv_sq_ne_one {e : Γ} (he : orderOf e = 3) : e * e ≠ 1 := by
   have := orderOf_dvd_of_pow_eq_one (show e ^ 2 = 1 by rw [pow_two]; exact h)
   rw [he] at this
   norm_num at this
-
-private lemma solv_ne_inv {e : Γ} (he : orderOf e = 3) : e ≠ e⁻¹ := fun h =>
-  solv_sq_ne_one he ((congrArg (e * ·) h).trans (mul_inv_cancel e))
-
-private lemma solv_cube {e : Γ} (he : orderOf e = 3) : e ^ 3 = 1 :=
-  he ▸ pow_orderOf_eq_one e
-
-private lemma solv_cube_of_mem {e y : Γ} (he : orderOf e = 3) (hy : y ∈ Subgroup.zpowers e) :
-    y ^ 3 = 1 :=
-  orderOf_dvd_iff_pow_eq_one.mp (he ▸ orderOf_dvd_of_mem_zpowers hy)
-
-private lemma solv_zpow3 {e y : Γ} (he : orderOf e = 3) (hy : y ∈ Subgroup.zpowers e) :
-    y = 1 ∨ y = e ∨ y = e⁻¹ := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  have hmod : e ^ (k % 3) = e ^ k := by simpa [he] using zpow_mod_orderOf e k
-  rw [← hmod]
-  have hk : k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2 := by omega
-  rcases hk with h | h | h <;> rw [h]
-  · left; simp
-  · right; left; simp
-  · right; right
-    apply eq_inv_of_mul_eq_one_left
-    rw [← zpow_add_one]
-    exact_mod_cast solv_cube he
-
-private lemma solv_orderOf_conj (g x : Γ) : orderOf (g * x * g⁻¹) = orderOf x :=
-  (SemiconjBy.orderOf_eq g (by simp [SemiconjBy, mul_assoc] : SemiconjBy g x (g * x * g⁻¹))).symm
-
-private lemma solv_two {R : Subgroup Γ} (hR : IsPGroup 2 R) {x : Γ} (hx : x ∈ R) (h3 : x ^ 3 = 1) :
-    x = 1 := by
-  obtain ⟨k, hk⟩ := hR ⟨x, hx⟩
-  have hk' : x ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  have hcop : Nat.Coprime (orderOf x) (2 ^ k) :=
-    Nat.Coprime.coprime_dvd_left (orderOf_dvd_of_pow_eq_one h3)
-      (Nat.Coprime.pow_right k (by norm_num))
-  exact orderOf_eq_one_iff.mp (hcop.eq_one_of_dvd (orderOf_dvd_of_pow_eq_one hk'))
 
 private lemma solv_idx {S : Subgroup Γ} (hS : Nat.card S = 6) {e : Γ} (heS : e ∈ S)
     (he : orderOf e = 3) {x y : Γ} (hx : x ∈ S) (hy : y ∈ S) :
@@ -93,7 +63,7 @@ private lemma solv_inv {x : Γ} (hx : x ∈ S) (hxe : x ∉ Subgroup.zpowers e) 
     have hez : e ∈ Subgroup.zpowers z := by
       have hm : z * z ∈ Subgroup.zpowers z :=
         Subgroup.mul_mem _ (Subgroup.mem_zpowers z) (Subgroup.mem_zpowers z)
-      rcases solv_zpow3 he hzz with h | h | h
+      rcases eq_of_mem_zpowers_three he hzz with h | h | h
       · exact absurd h hne
       · exact h ▸ hm
       · simpa [h] using Subgroup.inv_mem _ hm
@@ -116,7 +86,7 @@ private lemma solv_inv {x : Γ} (hx : x ∈ S) (hxe : x ∉ Subgroup.zpowers e) 
 private lemma solv_inv_zpow {x : Γ} (hx : x ∈ S) (hxe : x ∉ Subgroup.zpowers e) {y : Γ}
     (hy : y ∈ Subgroup.zpowers e) : x * y * x⁻¹ = y⁻¹ := by
   have h := (solv_inv hS hna heS he hx hxe).2
-  rcases solv_zpow3 he hy with rfl | rfl | rfl
+  rcases eq_of_mem_zpowers_three he hy with rfl | rfl | rfl
   · simp
   · exact h
   · rw [show x * e⁻¹ * x⁻¹ = (x * e * x⁻¹)⁻¹ by group, h]
@@ -125,7 +95,7 @@ private lemma solv_ord3 {x : Γ} (hx : x ∈ S) (hx3 : orderOf x = 3) : x = e �
   have hxe : x ∈ Subgroup.zpowers e := by
     by_contra h
     exact solv_sq_ne_one hx3 (solv_inv hS hna heS he hx h).1
-  rcases solv_zpow3 he hxe with rfl | h | h
+  rcases eq_of_mem_zpowers_three he hxe with rfl | h | h
   · simp at hx3
   · exact Or.inl h
   · exact Or.inr h
@@ -142,7 +112,7 @@ private lemma solv_mem_of_comm {x : Γ} (hx : x ∈ S) (hxc : x * e * x⁻¹ = e
   by_contra h
   have := (solv_inv hS hna heS he hx h).2
   rw [hxc] at this
-  exact solv_ne_inv he this
+  exact ne_inv_of_orderOf_eq_three he this
 
 private lemma solv_mem_of_cube {x : Γ} (hx : x ∈ S) (hx3 : x ^ 3 = 1) :
     x ∈ Subgroup.zpowers e := by
@@ -155,7 +125,7 @@ private lemma solv_mem_of_cube {x : Γ} (hx : x ∈ S) (hx3 : x ^ 3 = 1) :
 
 omit hS heS he in
 private lemma solv_exists_out : ∃ t ∈ S, t ∉ Subgroup.zpowers e :=
-  IsConcreteLE.not_le_iff_exists.mp (solv_not_le_zpowers hna e)
+  not_le_iff_exists_mem_notMem.mp (solv_not_le_zpowers hna e)
 
 omit heS he in
 private lemma solv_A : ∀ u ∈ S, ∀ v ∈ S, orderOf u = 3 → orderOf v = 3 → v = u ∨ v = u⁻¹ :=
@@ -190,7 +160,7 @@ private lemma solv_fix {G₁ G₂ : Subgroup Γ} (h12 : G₁ ⊓ G₂ = ⊥)
     · exfalso
       have h₂ : x₂ = e := by rw [hx₂, h, hinv, ← hx₁, h, inv_inv]
       rw [h₂, ← hx₁, h] at h3
-      exact solv_ne_inv he3 h3.symm
+      exact ne_inv_of_orderOf_eq_three he3 h3.symm
   · exfalso
     rcases hQ x₂ hq₂ with h₂ | h₂
     · rcases hA₁ e he x₂ h₂ he3 (hQo x₂ hq₂) with h | h
@@ -209,28 +179,6 @@ section Product
 variable {G₁ G₂ : Subgroup Γ} (hc : ∀ a ∈ G₁, ∀ b ∈ G₂, a * b = b * a)
 include hc
 
-private lemma solv_decomp {x : Γ} (hx : x ∈ G₁ ⊔ G₂) : ∃ a ∈ G₁, ∃ b ∈ G₂, x = a * b := by
-  have hle : G₁ ≤ Subgroup.normalizer (G₂ : Set Γ) := by
-    intro a ha
-    rw [Subgroup.mem_normalizer_iff]
-    intro h
-    constructor
-    · intro hh
-      rwa [hc a ha h hh, mul_inv_cancel_right]
-    · intro hh
-      have hk := hc a⁻¹ (G₁.inv_mem ha) _ hh
-      have : h = a * h * a⁻¹ := by
-        calc h = a⁻¹ * (a * h * a⁻¹) * a := by group
-          _ = a * h * a⁻¹ * a⁻¹ * a := by rw [hk]
-          _ = a * h * a⁻¹ := by group
-      rw [this]
-      exact hh
-  have hx' : x ∈ (G₁ : Set Γ) * (G₂ : Set Γ) := by
-    rw [← Subgroup.coe_mul_of_left_le_normalizer_right G₁ G₂ hle]
-    exact hx
-  obtain ⟨a, ha, b, hb, rfl⟩ := Set.mem_mul.mp hx'
-  exact ⟨a, ha, b, hb, rfl⟩
-
 variable {J : Subgroup Γ} (hsup : G₁ ⊔ G₂ = J) (h1c : Nat.card G₁ = 6)
   (h1na : ∃ a b : G₁, a * b ≠ b * a) {e₁ : Γ} (he₁ : e₁ ∈ G₁) (he₁o : orderOf e₁ = 3)
 include hsup h1c h1na he₁ he₁o
@@ -238,7 +186,7 @@ include hsup h1c h1na he₁ he₁o
 private lemma solv_P : ∀ j ∈ J, j * e₁ * j⁻¹ = e₁ ∨ j * e₁ * j⁻¹ = e₁⁻¹ := by
   intro j hj
   rw [← hsup] at hj
-  obtain ⟨a, ha, b, hb, rfl⟩ := solv_decomp hc hj
+  obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc hj
   have hbe : b * e₁ = e₁ * b := (hc e₁ he₁ b hb).symm
   have : a * b * e₁ * (a * b)⁻¹ = a * e₁ * a⁻¹ := by
     calc a * b * e₁ * (a * b)⁻¹ = a * (b * e₁) * b⁻¹ * a⁻¹ := by group
@@ -250,7 +198,7 @@ private lemma solv_P : ∀ j ∈ J, j * e₁ * j⁻¹ = e₁ ∨ j * e₁ * j⁻
 private lemma solv_type (h12 : G₁ ⊓ G₂ = ⊥) {x : Γ} (hxJ : x ∈ J) (hx3 : x ^ 3 = 1)
     (hP : ∀ j ∈ J, j * x * j⁻¹ = x ∨ j * x * j⁻¹ = x⁻¹) : x ∈ G₁ ∨ x ∈ G₂ := by
   rw [← hsup] at hxJ
-  obtain ⟨a, ha, b, hb, rfl⟩ := solv_decomp hc hxJ
+  obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc hxJ
   have hab : Commute a b := hc a ha b hb
   have h33 : a ^ 3 * b ^ 3 = 1 := by rw [← hab.mul_pow]; exact hx3
   have ha3 : a ^ 3 = 1 := by
@@ -320,8 +268,8 @@ theorem solv_absurd {Γ : Type*} [Group Γ] [Finite Γ] (H J M Y T B : Subgroup 
       calc e * b * e⁻¹ * b⁻¹ = e * (b * e * b⁻¹)⁻¹ := by group
         _ = e * e := by rw [hinv, inv_inv]
     rw [hee] at hmem
-    refine solv_sq_ne_one he3 (solv_two hR2 hmem ?_)
-    rw [← pow_two, ← pow_mul, mul_comm, pow_mul, solv_cube he3, one_pow]
+    refine solv_sq_ne_one he3 (RankThree.S4Free.eq_one_of_pow_three hR2 hmem ?_)
+    rw [← pow_two, ← pow_mul, mul_comm, pow_mul, cube_eq_one_of_orderOf he3, one_pow]
   obtain ⟨⟨b, hbB⟩, hb1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hBne
   have hb1' : b ≠ 1 := fun h => hb1 (Subtype.ext h)
   have hbR : b ∈ R := hBR hbB
@@ -331,11 +279,11 @@ theorem solv_absurd {Γ : Type*} [Group Γ] [Finite Γ] (H J M Y T B : Subgroup 
     obtain ⟨⟨e, heJ⟩, he3⟩ := exists_prime_orderOf_dvd_card' (G := J) 3 (by rw [hJ6]; norm_num)
     rw [Subgroup.orderOf_mk] at he3
     have hbE : b ∉ Subgroup.zpowers e := fun h =>
-      hb1' (solv_two hR2 hbR (solv_cube_of_mem he3 h))
+      hb1' (RankThree.S4Free.eq_one_of_pow_three hR2 hbR (solv_cube_of_mem he3 h))
     refine hfin e b heJ he3 hbB (solv_inv hJ6 hJna heJ he3 hbJ hbE).2 fun g hg hg3 => ?_
     refine solv_fix (G₁ := J) (G₂ := ⊥) (inf_bot_eq J) (solv_A hJ6 hJna) ?_
       (fun x => x ∈ J ∧ orderOf x = 3) (fun x hx => Or.inl hx.1) (fun x hx => hx.2)
-      (solv_cube hg3) (fun x hx => ⟨hJn g hg x hx.1, (solv_orderOf_conj g x).trans hx.2⟩)
+      (cube_eq_one_of_orderOf hg3) (fun x hx => ⟨hJn g hg x hx.1, (Monster.GMS.orderOf_conj_aux g x).trans hx.2⟩)
       heJ ⟨heJ, he3⟩
     intro u hu
     rw [Subgroup.mem_bot] at hu
@@ -356,7 +304,7 @@ theorem solv_absurd {Γ : Type*} [Group Γ] [Finite Γ] (H J M Y T B : Subgroup 
         (g * x * g⁻¹ ∈ J ∧ orderOf (g * x * g⁻¹) = 3 ∧ ∀ j ∈ J,
           j * (g * x * g⁻¹) * j⁻¹ = g * x * g⁻¹ ∨ j * (g * x * g⁻¹) * j⁻¹ = (g * x * g⁻¹)⁻¹) := by
       rintro g hg x ⟨hxJ, hx3, hxP⟩
-      refine ⟨hJn g hg x hxJ, (solv_orderOf_conj g x).trans hx3, fun j hj => ?_⟩
+      refine ⟨hJn g hg x hxJ, (Monster.GMS.orderOf_conj_aux g x).trans hx3, fun j hj => ?_⟩
       have hj' : g⁻¹ * j * g ∈ J := by simpa using hJn g⁻¹ (H.inv_mem hg) j hj
       have key : j * (g * x * g⁻¹) * j⁻¹ =
           g * ((g⁻¹ * j * g) * x * (g⁻¹ * j * g)⁻¹) * g⁻¹ := by group
@@ -368,19 +316,19 @@ theorem solv_absurd {Γ : Type*} [Group Γ] [Finite Γ] (H J M Y T B : Subgroup 
         group
     have hfix₁ : ∀ g ∈ H, orderOf g = 3 → g * e₁ * g⁻¹ = e₁ := fun g hg hg3 =>
       solv_fix hinf (solv_A h1c h1na) (solv_A h2c h2na) _
-        (fun x hx => solv_type hc hsup h1c h1na he₁ he₁3 hinf hx.1 (solv_cube hx.2.1) hx.2.2)
-        (fun x hx => hx.2.1) (solv_cube hg3) (hQg g hg) he₁
+        (fun x hx => solv_type hc hsup h1c h1na he₁ he₁3 hinf hx.1 (cube_eq_one_of_orderOf hx.2.1) hx.2.2)
+        (fun x hx => hx.2.1) (cube_eq_one_of_orderOf hg3) (hQg g hg) he₁
         ⟨hsup ▸ Subgroup.mem_sup_left he₁, he₁3, hP₁⟩
     have hfix₂ : ∀ g ∈ H, orderOf g = 3 → g * e₂ * g⁻¹ = e₂ := fun g hg hg3 =>
       solv_fix hinf' (solv_A h2c h2na) (solv_A h1c h1na) _
-        (fun x hx => solv_type hc' hsup' h2c h2na he₂ he₂3 hinf' hx.1 (solv_cube hx.2.1) hx.2.2)
-        (fun x hx => hx.2.1) (solv_cube hg3) (hQg g hg) he₂
+        (fun x hx => solv_type hc' hsup' h2c h2na he₂ he₂3 hinf' hx.1 (cube_eq_one_of_orderOf hx.2.1) hx.2.2)
+        (fun x hx => hx.2.1) (cube_eq_one_of_orderOf hg3) (hQg g hg) he₂
         ⟨hsup' ▸ Subgroup.mem_sup_left he₂, he₂3, hP₂⟩
     rcases hP₁ b hbJ with h1 | h1
     · rcases hP₂ b hbJ with h2 | h2
       ·
         rw [← hsup] at hbJ
-        obtain ⟨b₁, hb₁, b₂, hb₂, rfl⟩ := solv_decomp hc hbJ
+        obtain ⟨b₁, hb₁, b₂, hb₂, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc hbJ
         have k₁ : b₁ * b₂ * e₁ * (b₁ * b₂)⁻¹ = b₁ * e₁ * b₁⁻¹ := by
           have hbe : b₂ * e₁ = e₁ * b₂ := (hc e₁ he₁ b₂ hb₂).symm
           calc b₁ * b₂ * e₁ * (b₁ * b₂)⁻¹ = b₁ * (b₂ * e₁) * b₂⁻¹ * b₁⁻¹ := by group
@@ -395,7 +343,7 @@ theorem solv_absurd {Γ : Type*} [Group Γ] [Finite Γ] (H J M Y T B : Subgroup 
         have hb₁3 := solv_cube_of_mem he₁3 (solv_mem_of_comm h1c h1na he₁ he₁3 hb₁ (k₁ ▸ h1))
         have hb₂3 := solv_cube_of_mem he₂3 (solv_mem_of_comm h2c h2na he₂ he₂3 hb₂ (k₂ ▸ h2))
         have hbb : Commute b₁ b₂ := hc b₁ hb₁ b₂ hb₂
-        refine hb1' (solv_two hR2 hbR ?_)
+        refine hb1' (RankThree.S4Free.eq_one_of_pow_three hR2 hbR ?_)
         rw [hbb.mul_pow, hb₁3, hb₂3, one_mul]
       · exact hfin e₂ b (hsup' ▸ Subgroup.mem_sup_left he₂) he₂3 hbB h2 hfix₂
     · exact hfin e₁ b (hsup ▸ Subgroup.mem_sup_left he₁) he₁3 hbB h1 hfix₁

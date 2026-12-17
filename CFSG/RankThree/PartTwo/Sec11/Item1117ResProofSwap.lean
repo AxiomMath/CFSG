@@ -5,6 +5,10 @@ import CFSG.RankThree.PartTwo.Sec11.Item1117ResProofChoose
 import CFSG.RankThree.PartTwo.Sec11.Item1118StepsProofSAlt
 import CFSG.RankThree.PartTwo.Sec11.Item1119Proof
 import CFSG.RankThree.PartTwo.Sec6.Item612Plus
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -46,13 +50,6 @@ theorem three_mul_card_le_of_lt {P T : Subgroup G} (hTP : T ≤ P) (hP3 : IsPGro
     _ = Nat.card P := by rw [mul_comm]; exact hrel
 
 omit [Finite G] in
-theorem card_sup_eq_of_inf_eq_bot {X N : Subgroup G}
-    (hXN : X ≤ Subgroup.normalizer (N : Set G)) (hinf : X ⊓ N = ⊥) :
-    Nat.card (X ⊔ N : Subgroup G) = Nat.card X * Nat.card N := by
-  have h1 := Sec6.card_sup_mul_card_inf hXN
-  rwa [hinf, Subgroup.card_bot, mul_one] at h1
-
-omit [Finite G] in
 theorem zpowers_inf_eq_bot {N : Subgroup G} {y : G} (hy3 : y ^ 3 = 1) (hyN : y ∉ N) :
     Subgroup.zpowers y ⊓ N = ⊥ := by
   rw [eq_bot_iff]
@@ -60,7 +57,7 @@ theorem zpowers_inf_eq_bot {N : Subgroup G} {y : G} (hy3 : y ^ 3 = 1) (hyN : y �
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
   rw [Subgroup.mem_bot]
   by_contra hk
-  have h3 : ¬ (3 : ℤ) ∣ k := fun h3 => hk (ActOnA.zpow_eq_one_of_dvd hy3 h3)
+  have h3 : ¬ (3 : ℤ) ∣ k := fun h3 => hk (zpow_eq_one_of_three_dvd hy3 h3)
   exact hyN (ActOnA.mem_of_zpow_mem hy3 hzN h3)
 
 end Group
@@ -82,15 +79,15 @@ theorem card_R_le (h : Sec11Data G A c L a R Y d x s r g)
   have hAx : A ≤ Subgroup.normalizer (Subgroup.zpowers x : Set G) := by
     intro u hu
     obtain ⟨z, hz, hzu⟩ := Item1117Proof.exists_conj_x_of_mem_A h hu
-    refine Sec10.mem_normalizer_zpowers_of_conj_mem ?_
+    refine mem_normalizer_zpowers ?_
     rw [hzu]
     exact Subgroup.mul_mem _ (Subgroup.mem_zpowers x)
-      (Subgroup.zpowers_le.mpr (Item1117Proof.d_mem_zpowers_x h) hz)
-  have hcard := Sec6.card_sup_mul_card_inf hAx
+      (Subgroup.zpowers_le.mpr (Item1115Proof.d_mem_zpowers_x h) hz)
+  have hcard := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hAx
   rw [h.card_eq, Nat.card_zpowers] at hcard
   have h3 : 3 ≤ Nat.card (A ⊓ Subgroup.zpowers x : Subgroup G) := by
     have hle : Subgroup.zpowers d ≤ A ⊓ Subgroup.zpowers x :=
-      Subgroup.zpowers_le.mpr ⟨Item1117Proof.d_mem_A h, Item1117Proof.d_mem_zpowers_x h⟩
+      Subgroup.zpowers_le.mpr ⟨Item1117Proof.d_mem_A h, Item1115Proof.d_mem_zpowers_x h⟩
     have := Subgroup.card_le_of_le hle
     rwa [Nat.card_zpowers, Item1117Proof.orderOf_d h] at this
   have hsup : Nat.card (A ⊔ Subgroup.zpowers x : Subgroup G) ≤ 9 * orderOf x := by
@@ -117,7 +114,7 @@ theorem g_pow_three_mem_R (h113 : Item113) (h117 : Item117)
   have h3 := Item1119Proof.zpow_conj_eq_zpow_mul hgu hgc 3
   rw [hu3, one_mul, zpow_ofNat] at h3
   have hg3H : g ^ 3 ∈ Subgroup.normalizer (Subgroup.zpowers c : Set G) := by
-    apply Sec10.mem_normalizer_zpowers_of_conj_mem
+    apply mem_normalizer_zpowers
     rw [h3]
     exact Subgroup.mem_zpowers c
   have hp : IsPGroup 3 (R ⊔ Subgroup.zpowers (g ^ 3) : Subgroup G) :=
@@ -134,7 +131,7 @@ theorem card_sec11P_le (h113 : Item113) (h117 : Item117)
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hgR : Subgroup.zpowers g ≤ Subgroup.normalizer (R : Set G) :=
     Subgroup.zpowers_le.mpr h.g_mem_normalizer
-  have hcard := Sec6.card_sup_mul_card_inf hgR
+  have hcard := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hgR
   have hP : sec11P R g = Subgroup.zpowers g ⊔ R := sup_comm _ _
   have hg3 : g ^ 3 ∈ R := g_pow_three_mem_R h113 h117 h
   have hle : Subgroup.zpowers (g ^ 3) ≤ Subgroup.zpowers g ⊓ R :=
@@ -226,11 +223,11 @@ theorem gap1117SwapOut_of (h45 : Sec4.Item4_5) (h97 : Sec9.Item97) (h113 : Item1
     rw [hx', Nat.card_zpowers]
   have hcde : c ∉ Subgroup.closure ({e, d} : Set G) := by
     intro hc
-    obtain ⟨i, j, hij⟩ := Sec12.exists_zpow_mul_zpow_of_mem_closure_pair
+    obtain ⟨i, j, hij⟩ := exists_zpow_mul_zpow_of_mem_closure_pair
       (hcomm e heA d hdA) hc
     by_cases h3 : (3 : ℤ) ∣ i
     · apply c_not_mem_closure_a_d h.toSec11Std h.closure_eq hdA
-      rw [hij, ActOnA.zpow_eq_one_of_dvd (hexp e heA) h3, one_mul]
+      rw [hij, zpow_eq_one_of_three_dvd (hexp e heA) h3, one_mul]
       exact Subgroup.zpow_mem _ (Subgroup.subset_closure (by simp)) _
     · apply hecd
       refine ActOnA.mem_of_zpow_mem (hexp e heA) ?_ h3
@@ -240,7 +237,7 @@ theorem gap1117SwapOut_of (h45 : Sec4.Item4_5) (h97 : Sec9.Item97) (h113 : Item1
         (Subgroup.inv_mem _ (Subgroup.zpow_mem _ (Subgroup.subset_closure (by simp)) _))
   have hx3Ye : x ^ 3 ∈ Ye := hKYe (x_cube_mem_sec11K h45 h heA hecd)
   have hxc : x * c = c * x := Subgroup.mem_centralizer_singleton_iff.mp
-    (Item1117Proof.R_le_centralizer_c h (Item1116Proof.mem_R h).2.1)
+    (Item1119Proof.R_le_centralizer_c h (Item1116Proof.mem_R h).2.1)
   have hx3c : x ^ 3 ∈ Subgroup.centralizer ({c} : Set G) :=
     Subgroup.mem_centralizer_singleton_iff.mpr (Commute.pow_left hxc 3).eq
   have hx'3 : ∃ k : ℕ, x' ^ 3 ^ k = 1 := by
@@ -301,7 +298,7 @@ theorem gap1117SwapOut_of (h45 : Sec4.Item4_5) (h97 : Sec9.Item97) (h113 : Item1
     intro z hz
     have := (zpowers_inf_eq_bot (hexp e heA) heYe).le ⟨hz.1, hz.2.2⟩
     exact this
-  have hE := card_sup_eq_of_inf_eq_bot heN heinf
+  have hE := card_sup_mul heN heinf
   rw [Nat.card_zpowers, orderOf_eq_prime (hexp e heA) he1, hx'card] at hE
   have hEN : Subgroup.zpowers e ⊔ (T ⊓ Ye) ≤ N := by
     refine sup_le (Subgroup.zpowers_le.mpr ⟨hAT e heA, heM⟩) ?_
@@ -318,7 +315,7 @@ theorem gap1117SwapOut_of (h45 : Sec4.Item4_5) (h97 : Sec9.Item97) (h113 : Item1
     rw [eq_bot_iff]
     intro z hz
     exact (zpowers_inf_eq_bot (hexp c h.mem_A) hcM).le ⟨hz.1, hz.2.2⟩
-  have hS := card_sup_eq_of_inf_eq_bot (Subgroup.zpowers_le.mpr hcN) hcinf
+  have hS := card_sup_mul (Subgroup.zpowers_le.mpr hcN) hcinf
   rw [Nat.card_zpowers, orderOf_eq_prime (hexp c h.mem_A) h.ne_one] at hS
   have hSle : Subgroup.zpowers c ⊔ N ≤ T := sup_le (Subgroup.zpowers_le.mpr hcT) inf_le_left
   have hSeq : Subgroup.zpowers c ⊔ N = T := by

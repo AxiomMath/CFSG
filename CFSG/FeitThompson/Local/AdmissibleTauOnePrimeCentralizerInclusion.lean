@@ -15,6 +15,7 @@ import CFSG.FeitThompson.OddOrder.MaximalOvergroupExistence
 public import CFSG.FeitThompson.Representations.AlgebraicIntegersRing
 public import CFSG.FeitThompson.Representations.NormalInducedSupportBasis
 public import CFSG.FeitThompson.Representations.SchurLemmaIntertwiningMaps
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 namespace CFSG.FeitThompson.Proofs
 

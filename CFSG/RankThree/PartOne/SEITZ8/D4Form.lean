@@ -82,9 +82,9 @@ theorem jForm_hVec_outer {i : Fin d4.rank} (hi : i.val ≠ 2) (x : RootModule d4
     jForm K (hVec d4 K i) x = x (Sum.inl ⟨2, by decide⟩) := by
   induction x using Finsupp.induction_linear with
   | zero => simp
-  | add x y hx hy => rw [map_add, hx, hy, Finsupp.add_apply]
+  | add x y hx hy => rw [map_add, hx, hy, add_apply]
   | single b r =>
-    rw [← Finsupp.smul_single_one b r, map_smul, Finsupp.smul_apply]
+    rw [← Finsupp.smul_single_one b r, map_smul, smul_apply]
     congr 1
     have : hVec d4 K i = Finsupp.single (Sum.inl i : Label d4) 1 := rfl
     rw [this, jForm_single]
@@ -104,11 +104,11 @@ theorem jForm_hVec_central (x : RootModule d4 K) :
   | zero => simp
   | add x y hx hy =>
     rw [map_add, hx, hy]
-    simp only [Finsupp.add_apply]
+    simp only [add_apply]
     ring
   | single b r =>
     rw [← Finsupp.smul_single_one b r, map_smul]
-    simp only [Finsupp.smul_apply, smul_eq_mul]
+    simp only [smul_apply, smul_eq_mul]
     have : hVec d4 K ⟨2, by decide⟩ = Finsupp.single (Sum.inl ⟨2, by decide⟩ : Label d4) 1 := rfl
     rw [this, jForm_single]
     rcases b with j | δ

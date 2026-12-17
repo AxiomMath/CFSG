@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartTwo.Sec21.FF79ThmA4Sec3L4Ap2
 
 import CFSG.RankThree.PartTwo.Sec21.FF79ThmA4Sec3L4Rank2
 import CFSG.GH74.Uniqueness.Bender.Core
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple_2
 
 public section
 
@@ -30,16 +32,6 @@ theorem s35_cqImg_inf_layer {U As : Subgroup G} :
     obtain ⟨c, hc, rfl⟩ := mem_cqImg.mp h1
     exact mk_mem_cqImg c ⟨hc, mem_OppE.mpr ⟨c.2, h2⟩⟩
 
-theorem s35_cqImg_sylow {U As : Subgroup G} (hAs : IsSylowOf 3 As (CenS U)) :
-    IsSylowOf 3 (cqImg U As) ⊤ := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have : (pPrimeCore 3 ↥(CenS U)).Normal := pPrimeCore_normal
-  have hSyl : IsSylowOf 3 (As.subgroupOf (CenS U)) ⊤ := by
-    refine L41.isSylowOf_of_card_p le_top ?_
-    rw [Subgroup.card_top, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAs.1).toEquiv,
-      L41.isSylowOf_card_p hAs]
-  exact pp_isSylowOf_map _ (coprime_pPrimeCore _) hSyl
-
 theorem s35_card_Shat {U As : Subgroup G} (hAs : IsSylowOf 3 As (CenS U))
     (hL : IsLnq 3 2 2 (⊤ : Subgroup (layer (CQ U)))) :
     Nat.card ↥(As ⊓ OppE 3 (CenS U)) = 9 := by
@@ -63,7 +55,7 @@ theorem s35_Shat_le_A (h : FF79Sec34In4 b J B A P D) (hU : FF79Sec34UFacts b a J
       ((As ⊓ OppE 3 (CenS (U34 b a J A)) : Subgroup G) : Set G) :=
     (Subgroup.zpowers_le).mpr hbN
   have hcard : Nat.card ↥(As ⊓ OppE 3 (CenS (U34 b a J A)) ⊔ Subgroup.zpowers b) = 27 := by
-    rw [CFSG.GH74.Uniqueness.Bender.card_sup_eq_mul_of_le_normalizer hZ hinf, h9,
+    rw [LocalAnalysis.WeakClosure81.w16g_card_sup_of_inf_eq_bot hZ hinf, h9,
       Nat.card_zpowers, hb3]
   intro x hx
   exact (hAdef x hx.1).mp (s35_comm_card27 hcard (Subgroup.mem_sup_left hx)

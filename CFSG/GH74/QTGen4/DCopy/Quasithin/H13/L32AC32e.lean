@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.L32AC32e
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32AC32b
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32AC33b
+import CFSG.Shared.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -46,7 +48,7 @@ theorem mk_ne_one_F4 (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_2_F4) (h1334 : A6
   intro h
   apply hxO
   refine pCoreOf_inf_le_of_le (Setting147.l1H' C.S) ⟨?_, hx⟩
-  rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, ← pCoreOf_subgroupOf',
+  rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, ← subgroupOf_pCoreOf_eq,
     Subgroup.mem_subgroupOf] at h
   exact h
 
@@ -81,14 +83,14 @@ theorem l1_le_F4 (hA37 : A37ForSQTK) (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_2
     obtain ⟨a, ha, hae⟩ := mem_modO2Image'.mp hmem
     have hq : (a : G)⁻¹ * y ∈ pCoreOf 2 H := by
       rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq,
-        ← pCoreOf_subgroupOf', Subgroup.mem_subgroupOf] at hae
+        ← subgroupOf_pCoreOf_eq, Subgroup.mem_subgroupOf] at hae
       simpa using hae
     have e : y = (a : G) * ((a : G)⁻¹ * y) := by group
     rw [e]
     exact mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right hq)
-  have h2 := C58.oTwoUpper_le_of_le_sup hle (pCoreOf_isPGroup 2 H)
+  have h2 := SBd2.oTwoUpper_le_of_le_sup_two hle (pCoreOf_isPGroup 2 H)
     C.pCoreOf_le_normalizer_conjClosure
-  rwa [A4.oTwoUpper_oTwoUpper] at h2
+  rwa [Vol2.Ch10.SecB.oTwoUpper_oTwoUpper'] at h2
 
 theorem k_ne_one_F4 (hA37 : A37ForSQTK) (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_2_F4)
     (h1334 : A6.Stmt13_3_4_F4) {x : G} (hx : x ∈ l1 T L V) (hx3 : x ^ 3 = 1)

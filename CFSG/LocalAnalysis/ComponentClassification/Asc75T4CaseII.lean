@@ -87,7 +87,7 @@ theorem not_le_normalizer_bar (hC : linkedClass Q = {Q}) {g : G}
       exact mul_mem hq (inv_mem (oddCoreIn_le Q hO))
     have : q = n * ((n : G)⁻¹ * q) := by group
     rw [this]
-    exact mul_mem (mem_sup_left (mem_inf.mpr ⟨hnQ, hnT⟩)) (mem_sup_right hO)
+    exact mul_mem (Subgroup.mem_sup_left (mem_inf.mpr ⟨hnQ, hnT⟩)) (Subgroup.mem_sup_right hO)
   have hQO : Q ≤ normalizer (oddCoreIn Q : Set G) := normalIn_le_normalizer (oddCoreIn_normalIn Q)
   obtain ⟨E, hEK, hE, hE4⟩ := hS.four
   have hEQ : E ≤ Q := hEK.trans (twoPrimeLayerIn_le Q)

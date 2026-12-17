@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.IVK.Prod32.LangSL
 public import CFSG.GH74.GLS.IVK.Prod32.LangDefs
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -61,7 +63,7 @@ theorem slσ_slσ (σ : F ≃+* F) (hσ : orderOf σ = 2) (g : SL2 F) : slσ σ 
   apply sl_ext
   rw [slσ_mat, slσ_mat]
   ext i j
-  simp [Matrix.map_apply, apply_apply_of_orderOf σ hσ]
+  simp [Matrix.map_apply, sigma_sigma σ hσ]
 
 theorem slσ_negOne (σ : F ≃+* F) : slσ σ (slNegOne F) = slNegOne F := by
   apply sl_ext
@@ -105,10 +107,6 @@ theorem z_mem₁ (h : LangHyp K₁ K₂ z a e₁ e₂ σ₁ σ₂) : z ∈ K₁ 
 theorem z_mem₂ (h : LangHyp K₁ K₂ z a e₁ e₂ σ₁ σ₂) : z ∈ K₂ := by
   have : z ∈ K₁ ⊓ K₂ := by rw [h.inter]; exact Subgroup.mem_zpowers z
   exact this.2
-
-theorem z_mul_self (h : LangHyp K₁ K₂ z a e₁ e₂ σ₁ σ₂) : z * z = 1 := by
-  have h1 : z ^ 2 = 1 := by rw [← h.z_ord]; exact pow_orderOf_eq_one z
-  rwa [pow_two] at h1
 
 theorem e_symm_conj₁ (h : LangHyp K₁ K₂ z a e₁ e₂ σ₁ σ₂) (x : SL2 F₁) :
     a * ((e₁.symm x : ↥K₁) : H) * a⁻¹ = ((e₁.symm (slσ σ₁ x) : ↥K₁) : H) := by

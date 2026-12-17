@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec2Inputs
 public import CFSG.Quasithin.Background.JonesParshallCurtisClassify
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -87,22 +88,6 @@ theorem zb_of_mulEquiv
   rw [coboundaryA_apply, MulEquiv.symm_apply_apply, muF2_five_apply, he] at h1
   rw [← h1, sub_eq_add_neg, neg_vec_eq_self]
 
-theorem val_nsmul_one (y : ZMod 2) : (y.val : ℕ) • (1 : ZMod 2) = y := by
-  revert y
-  decide
-
-theorem zadd_self (u : ZMod 2) : u + u = 0 := by
-  revert u
-  decide
-
-theorem zcocycle (p t r : ZMod 2) : p + t = r + t + (p + r) := by
-  revert p t r
-  decide
-
-theorem zswap (p q r t : ZMod 2) (h : p + q = r + t) : p + r = q + t := by
-  revert p q r t
-  decide
-
 theorem exists_invariant_form
     {Γ : Type*} [Group Γ] {A Q : Type*} [AddCommGroup A]
     [AddCommGroup Q] (ρA : Γ →* AddMonoid.End A)
@@ -122,7 +107,7 @@ theorem exists_invariant_form
     (fun u v => by simp only [map_add]; abel)
   have hc : ∀ g v, c g v = a (ρA g⁻¹ v) + a v := fun _ _ => rfl
   have hc0 : ∀ g v, π v = 0 → c g v = 0 := fun g v hv => by
-    rw [hc, hfix g⁻¹ v hv, zadd_self]
+    rw [hc, hfix g⁻¹ v hv, two_add_self]
   let x : Γ → Fin 5 → ZMod 2 := fun g i => c g (s i)
   have hcx : ∀ g v, c g v = x g ⬝ᵥ β (π v) := fun g v => by
     set y := β (π v) with hy
@@ -136,7 +121,7 @@ theorem exists_invariant_form
       apply β.injective
       rw [map_add, map_add, hv', ← hy, map_zero]
       funext j
-      exact zadd_self (y j)
+      exact two_add_self (y j)
     have h1 := hc0 g _ hdiff
     rw [map_add] at h1
     have h1' : c g v = c g v' := by

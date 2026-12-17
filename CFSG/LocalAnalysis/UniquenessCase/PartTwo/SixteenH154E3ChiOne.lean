@@ -12,22 +12,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem s16h_chione_noncyclic_of_pRank_e3 {H : Subgroup G} {q : ℕ} (hq : q.Prime)
-    (h2 : 2 ≤ CFSG.Open.pRank q H) :
-    ∃ E : Subgroup G, E ≤ H ∧ IsPGroup q E ∧ ¬ IsCyclic ↥E := by
-  have : Fact q.Prime := ⟨hq⟩
-  obtain ⟨E, hEH, hE, hEc⟩ := CFSG.SectionRank.exists_pRank hq.one_lt H
-  have hEp : IsPGroup q E := CFSG.Open.IsElemAbelian.isPGroup hE
-  refine ⟨E, hEH, hEp, fun hcyc => ?_⟩
-  obtain ⟨g, hg⟩ := IsCyclic.exists_ofOrder_eq_natCard (α := E)
-  have h1 : orderOf g ∣ q :=
-    orderOf_dvd_of_pow_eq_one (Subtype.ext (by simpa using hE.2 g g.2))
-  rw [hg, hEc] at h1
-  have h3 : q ^ 2 ≤ q ^ CFSG.Open.pRank q H := Nat.pow_le_pow_right hq.pos h2
-  have h4 : q < q ^ 2 := by nlinarith [hq.one_lt]
-  have := Nat.le_of_dvd hq.pos h1
-  omega
-
 theorem s16h_condU_of_chiOne_e3 (D : Data G) (hx : DataExt D) (hSig : UC6S846.SigmaStd D)
     (h61 : UC6.R6_1 D) (h63 : UC6.R6_3 D) (h77 : F07.R77Eq D) (h869 : F08.R869 D)
     (h111 : F11.R111 D) (h112 : F11.R112 D) (hThin : ThinList13)
@@ -95,7 +79,7 @@ theorem s16h_condU_of_chiOne_e3 (D : Data G) (hx : DataExt D) (hSig : UC6S846.Si
   have hq3' := hx.three_le q hq
   have hadd := r38m3_pRank_le_add hV hP hqp.1
   have hCt : 2 ≤ CFSG.Open.pRank q (F11.CTilde D.M V₀ V) := by omega
-  obtain ⟨E, hEC, hEp, hEnc⟩ := s16h_chione_noncyclic_of_pRank_e3 hqp.1 hCt
+  obtain ⟨E, hEC, hEp, hEnc⟩ := Inputs1719.FourteenEight.exists_noncyclic_le_of_two_le_pRank hqp.1 hCt
   intro x hxM w hw hw0
   have hwV : w ∈ V := preTil_le V₀ V hV _ hw
   exact s16c34_uniqueMax_cent_of_cElt D h61 h127 h.hyp16 hq hEp hEnc hwV hw0

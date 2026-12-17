@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.GH71.AhatFix
 public import CFSG.LocalAnalysis.OddStandard.GH71.AhatU
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -100,7 +101,7 @@ theorem fix_of_three {Q : Subgroup (Perm (Fin 11))} (hQ : IsPGroup 3 Q)
     · exact h
   have hinv : ∀ e ∈ P0 11, e * e = 1 → (∀ y : Fin 11, e y = y → y = 8 ∨ y = 9 ∨ y = 10) →
       e 10 = 10 → ∀ q ∈ Q, e * q * e⁻¹ = q⁻¹ := fun e he hee hfix he10 =>
-    conj_eq_inv_of_fpf hee (fun q hq => hN e he q hq) fun q hq h =>
+    inv_of_fpf hee (fun q hq => hN e he q hq) fun q hq h =>
       hcen e he hfix he10 q hq (mul_inv_eq_iff_eq_mul.1 h).symm
   apply h0
   intro q hq

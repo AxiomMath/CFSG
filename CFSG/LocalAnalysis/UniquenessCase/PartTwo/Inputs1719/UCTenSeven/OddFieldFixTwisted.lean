@@ -9,6 +9,8 @@ import CFSG.LocalAnalysis.GLTheoremA.CatA.FRTD4
 import CFSG.RankThree.Chevalley.SteinbergBTTwistedE6OddField
 import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKD291OuterLieTw
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.UCTenSeven.OddAutSylow
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public section
 
@@ -40,10 +42,10 @@ theorem fixesSylowOutside_twistedE6
   have : Finite (graphFixedRootGroup TwistTag.E6 K σ.toRingHom) := Subtype.finite
   let α' : MulAut (graphFixedRootGroup TwistTag.E6 K σ.toRingHom) := MulAut.congr e' α
   have hα'ord : orderOf α' = p :=
-    (CFSG.SignalizerFunctorTheorem.McBride.orderOf_congr e' α).trans hord
+    (gdf_orderOf_congr e' α).trans hord
   have hα'p : α' ^ p = 1 := hα'ord ▸ pow_orderOf_eq_one α'
   have hα'in : α' ∉ inner (graphFixedRootGroup TwistTag.E6 K σ.toRingHom) := fun hin =>
-    hout ((CFSG.HardMathSupport.Lang.Coordinator.congr_mem_inner_iff e' α).mp hin)
+    hout ((HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv e' α).mp hin)
   have hK2f : Nat.card K = r ^ (2 * f) := by rw [hcard, ← pow_mul, mul_comm]
   obtain ⟨-, -, -, -, -, -, -, -, ⟨Θ, hΘ, -, hker, -, hcube, -⟩, -, -, -, -, -⟩ :=
     CFSG.LieType.Chevalley.twisted_E6_all_characteristic_exact_automorphism_normal_form
@@ -68,7 +70,7 @@ theorem fixesSylowOutside_twistedE6
     CFSG.LocalAnalysis.ComponentInitial.finite_field_automorphism_fixed_field_cardinality
       hrp (by omega : 1 ≤ 2 * f) hK2f
   obtain ⟨κ, hκ⟩ : ∃ κ : K ≃+* K, ∀ c, κ c = c ^ r ^ (2 * d) :=
-    ⟨fr ^ (2 * d), fun c => CFSG.LieType.Chevalley.ringAut_pow_apply_of_frobenius hfr (2 * d) c⟩
+    ⟨fr ^ (2 * d), fun c => pow_apply_eq_pow_of_frobenius hfr (2 * d) c⟩
   have hKdp : Nat.card K = r ^ (2 * d * p) := by
     rw [hK2f, hd]
     congr 1
@@ -191,10 +193,10 @@ theorem fixesSylowOutside_trialityD4
   have : Finite (graphFixedRootGroup TwistTag.D4 K σ.toRingHom) := Subtype.finite
   let α' : MulAut (graphFixedRootGroup TwistTag.D4 K σ.toRingHom) := MulAut.congr e' α
   have hα'ord : orderOf α' = p :=
-    (CFSG.SignalizerFunctorTheorem.McBride.orderOf_congr e' α).trans hord
+    (gdf_orderOf_congr e' α).trans hord
   have hα'p : α' ^ p = 1 := hα'ord ▸ pow_orderOf_eq_one α'
   have hα'in : α' ∉ inner (graphFixedRootGroup TwistTag.D4 K σ.toRingHom) := fun hin =>
-    hout ((CFSG.HardMathSupport.Lang.Coordinator.congr_mem_inner_iff e' α).mp hin)
+    hout ((HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv e' α).mp hin)
   obtain ⟨f₀, k₀, _, _, σ₀, hf_eq, hk₀, hσ₀, hmod0, ⟨eFix⟩⟩ :=
     CFSG.LocalAnalysis.GLTheoremA.FR.trialityD4_outer_fixed_equiv
       hrp hf hp hp5 K hcard σ hσ α' hα'p hα'in

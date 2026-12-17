@@ -7,6 +7,9 @@ public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67LnChar
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67LnFieldAut
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87MultMilestone
 public import CFSG.RankThree.PartOne.AUTSL.Interface
+import CFSG.Models.Blueprint
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -62,7 +65,7 @@ theorem exists_L4_model {Y : Type} [Group Y] (hY : FL4 Y) :
     ∃ (K : Type) (_ : Field K) (_ : Finite K) (p f : ℕ), p.Prime ∧ p ≠ 2 ∧ 1 ≤ f ∧
       Nat.card K = p ^ f ∧ Nonempty (Y ≃* projectiveSL 4 K) := by
   obtain ⟨p, f, hp, hf, hp2, -, hLie⟩ := hY
-  obtain ⟨K, _, _, hK, ⟨e⟩⟩ := CFSG.RankThree.PartOne.AUTSL.exists_projectiveSL_equiv_of_lieModel hLie
+  obtain ⟨K, _, _, hK, ⟨e⟩⟩ := LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hLie
   exact ⟨K, inferInstance, inferInstance, p, f, hp, hp2, hf, hK, ⟨e⟩⟩
 
 theorem cf67CoreFull_L4 (Y : Type) [Group Y] [Finite Y] (hY : FL4 Y) : CF67CoreFull Y := by
@@ -74,7 +77,7 @@ theorem cf67CoreFull_L4 (Y : Type) [Group Y] [Finite Y] (hY : FL4 Y) : CF67CoreF
     have : Fact r.Prime := ⟨hp⟩
     have : CharP K r := finite_field_prime_power_characteristic hp hf hK
     exact cf67_Ln_char (by norm_num) r hp2
-      (CFSG.RankThree.RegularUnipotent.center_projectiveSL_eq_bot (by norm_num)) h2 h3
+      (SeitzReduction.LinearPilot.center_projectiveSL_eq_bot' (by norm_num)) h2 h3
   · by_cases hVD : V ≤ linearAutGroup 4 K
     · exact false_of_inner_L4 hp hf hK hrp h2 h3 hVD
     · exact false_of_noninner (by norm_num) hp hf hK hrp h2 h3.deriv hVD
@@ -84,7 +87,7 @@ theorem L4_no_odd_cover (hGA : CFSG.Open.GriessAllModelsStatement)
     (hr : r.Prime) (hr2 : Odd r) (hd : r ∣ Nat.card (center J)) : False := by
   obtain ⟨p, f, hp, hf, hp2, -, hLie⟩ := hY
   have hM : Models.LieModel (J ⧸ center J) .PSL 4 p f :=
-    CFSG.GH74.Generic.models_of_blueprint_of_ne_zero (by norm_num) hLie
+    Models.LieModel.of_blueprint_of_ne_zero (by norm_num) hLie
   have hgen : genericOrders .PSL 4 p f = (Nat.gcd 4 (p ^ f - 1), 1) := by
     unfold genericOrders; rfl
   have hex : exceptionalOrders .PSL 4 p f = (1, 1) := by

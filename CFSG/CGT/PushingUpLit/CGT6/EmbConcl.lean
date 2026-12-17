@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.CGT6.EmbX
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -69,7 +70,7 @@ theorem le_normalizer_commutator_left {V X : Subgroup G} [V.Normal] :
     · rintro _ ⟨y, hy, rfl⟩
       simpa [MulAut.conj_apply] using X.mul_mem (X.mul_mem hx hy) (X.inv_mem hx)
   intro x hx
-  exact mem_normalizer_of_conj_mem (key x hx) (fun z hz => by
+  exact mem_normalizer_of_conj' (key x hx) (fun z hz => by
     simpa using key x⁻¹ (X.inv_mem hx) z hz)
 
 theorem conj_mem_commutator_conjClosure {Y Xt V : Subgroup G} [V.Normal] {g : G} (hg : g ∈ Xt)

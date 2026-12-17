@@ -3,6 +3,7 @@ module
 public import CFSG.Monster.B.TwoA.Amalgam.LocalBld
 public import CFSG.Monster.B.TwoA.Amalgam.LocalBldStd
 public import CFSG.Monster.B.TwoA.Amalgam.Flag1
+import CFSG.Init.Data.Fin.Basic
 
 public noncomputable section
 
@@ -106,7 +107,7 @@ theorem isFlagModel_unitModel :
   · rw [unitModel_eq_iff, hR, hH, hT, mem_Bam_iff_of_mem_Pc (g * h⁻¹).2]
     constructor
     · rintro ⟨h3, h2, h1⟩ k hk
-      rcases E6.StdF4.fin4_cases k with rfl | rfl | rfl | rfl
+      rcases fin4_cases k with rfl | rfl | rfl | rfl
       · exact absurd rfl hk
       · exact h1
       · exact h2
@@ -114,14 +115,14 @@ theorem isFlagModel_unitModel :
     · intro hk
       exact ⟨hk 3 (by decide), hk 2 (by decide), hk 1 (by decide)⟩
   · rw [mem_Qam_iff_of_mem_Pc (g * h⁻¹).2]
-    rcases E6.StdF4.fin4_cases j with rfl | rfl | rfl | rfl
+    rcases fin4_cases j with rfl | rfl | rfl | rfl
     · exact absurd rfl hj
     · rw [polarChamber_adj_π (by decide) (by decide)]
       change actP1 g⁻¹ Rsp = actP1 h⁻¹ Rsp ∧ actP1 g⁻¹ Hsp = actP1 h⁻¹ Hsp ↔ _
       rw [hR, hH]
       constructor
       · rintro ⟨h3, h2⟩ k hk0 hk1
-        rcases E6.StdF4.fin4_cases k with rfl | rfl | rfl | rfl
+        rcases fin4_cases k with rfl | rfl | rfl | rfl
         · exact absurd rfl hk0
         · exact absurd rfl hk1
         · exact h2
@@ -133,7 +134,7 @@ theorem isFlagModel_unitModel :
       rw [hR, hT]
       constructor
       · rintro ⟨h3, h1⟩ k hk0 hk2
-        rcases E6.StdF4.fin4_cases k with rfl | rfl | rfl | rfl
+        rcases fin4_cases k with rfl | rfl | rfl | rfl
         · exact absurd rfl hk0
         · exact h1
         · exact absurd rfl hk2
@@ -145,7 +146,7 @@ theorem isFlagModel_unitModel :
       rw [hH, hT]
       constructor
       · rintro ⟨h2, h1⟩ k hk0 hk3
-        rcases E6.StdF4.fin4_cases k with rfl | rfl | rfl | rfl
+        rcases fin4_cases k with rfl | rfl | rfl | rfl
         · exact absurd rfl hk0
         · exact h1
         · exact h2

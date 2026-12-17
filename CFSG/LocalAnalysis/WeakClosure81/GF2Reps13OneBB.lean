@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec20.SimsAsc1411Order
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13Bridge
 public import CFSG.LocalAnalysis.WeakClosure81.GF2RepsIrr
 public import CFSG.Quasithin.Background.Asc81cTenFourA
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -100,7 +101,7 @@ theorem w16g_false_of_inverted_orderOf_sq (hW : ∀ w : W, w ^ 2 = 1) {t : MulAu
   have hX₁odd : Odd (Nat.card X₁) := by rw [hX₁card]; exact hp.odd_of_ne_two hp2
   have hfixU : U ⊓ fixV X₁ = ⊥ := by
     rw [hUdef, inf_comm]
-    exact CFSG.Quasithin.Asc81c.fixV_inf_commSub_eq_bot' hW hX₁odd
+    exact EmptyFaithfulMultiple.L15412.fixV_inf_commSub_eq_bot hW hX₁odd
   have hcX₁ : ∀ h ∈ Subgroup.zpowers c, ∀ x ∈ X₁, h * x * h⁻¹ ∈ X₁ := by
     intro h hh x hx
     obtain ⟨a, rfl⟩ := Subgroup.mem_zpowers_iff.mp hh

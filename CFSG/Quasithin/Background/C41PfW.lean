@@ -90,7 +90,7 @@ theorem c47_core {H R M L V K : Subgroup G} (hP : C41Post H R M L V K) {F : Type
   set X : Subgroup (SpecialLinearGroup (Fin 3) F) := (M0.subgroupOf K).map α with hX
   have hXP : X ≤ P' := Subgroup.map_mono fun x hx => ⟨hM0M hx, hM0K hx⟩
   have hXperf : ⁅X, X⁆ = X := by
-    rw [hX, ← Subgroup.map_commutator, commutator_subgroupOf hM0K hM0K, hM0perf]
+    rw [hX, ← Subgroup.map_commutator, c23ne_subgroupOf_commutator hM0K hM0K, hM0perf]
   have hM0O : X = ⊥ → M0 ≤ pCoreOf 2 K := by
     intro hb m hm
     refine (hker ⟨m, hM0K hm⟩).mp ?_

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S153YA3Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -13,19 +14,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {H S L : Subgroup G} {s : G}
 
-omit [Finite G] in
-theorem conjR_le_conjJoin' {X : Subgroup G} {g : G} (hg : g ∈ S) : conjR X g ≤ conjJoin S X :=
-  le_iSup_of_le (⟨g⁻¹, S.inv_mem hg⟩ : S) (by
-    intro y hy
-    obtain ⟨a, ha, rfl⟩ := hy
-    exact ⟨a, ha, by simp⟩)
-
-omit [Finite G] in
-theorem blockU_conjR (L : Subgroup G) (g : G) : blockU (conjR L g) = conjR (blockU L) g := by
-  have := C5.conjSubgroup_commutator (pCoreOf 2 L) L g
-  rw [C5.conjSubgroup_pCoreOf] at this
-  exact this.symm
-
 namespace A3A3
 
 theorem normalizer_conjR (h : A3A3 H S L s) {g : G} (hg : g ∈ S) :
@@ -33,7 +21,7 @@ theorem normalizer_conjR (h : A3A3 H S L s) {g : G} (hg : g ∈ S) :
   have hLN : conjJoin S L ≤ normalizer (L : Set G) := by
     rw [h.join]
     exact sup_le Subgroup.le_normalizer
-      (C5.le_normalizer_of_commute (fun u hu a ha => (h.comm_elem a ha u hu).symm))
+      (shift_le_normalizer_of_comm (fun u hu a ha => (h.comm_elem a ha u hu).symm))
   have h1 := C5.conjSubgroup_mono hLN g
   rw [C5.conjSubgroup_normalizer, C5.conjSubgroup_eq_self (C56.S_le_normalizer_conjJoin L hg)] at h1
   exact h1

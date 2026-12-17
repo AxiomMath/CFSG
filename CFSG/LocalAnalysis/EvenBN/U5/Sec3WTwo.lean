@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.U5.Sec3W
 public import CFSG.LocalAnalysis.EvenBN.U5.Sec3FThree
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public noncomputable section
 
@@ -28,7 +32,7 @@ theorem Hyp.isPGroup_F (hd : d.Hyp) : IsPGroup 2 d.F := d.isPGroup_B₅.to_le hd
 
 theorem Hyp.exists_mul_of_mem_FP (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd : d.Hyp)
     {x : G} (hx : x ∈ d.F ⊔ d.P) : ∃ a ∈ d.F, ∃ p ∈ d.P, x = a * p :=
-  exists_mul_of_mem_sup_of_le_normalizer (hd.P_le_normalizer_F hGMS) hx
+  ABGTheoremB.exists_mul_of_mem_sup (hd.P_le_normalizer_F hGMS) hx
 
 theorem Hyp.F_inf_P (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd : d.Hyp) :
     d.F ⊓ d.P = d.A₁ := by
@@ -70,7 +74,7 @@ theorem Hyp.mem_A₃_of_mem_P_of_comm (hd : d.Hyp) {p : G} (hp : p ∈ d.P)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hpt : p ∈ centralizer ({d.t} : Set G) := hd.L_le_centralizer (d.P_le_L hp)
   have hpB : p ∈ centralizer (d.B₁ : Set G) :=
-    mem_centralizer_sup (mem_centralizer_zpowers hpt) hc
+    mem_centralizer_sup (mem_centralizer_zpowers_of hpt) hc
   obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.1 d.isPGroup_P) ⟨p, hp⟩
   have hpk : p ^ 2 ^ k = 1 := by
     rw [← orderOf_coe] at hk
@@ -97,7 +101,7 @@ theorem Hyp.centerIn_FP (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd : d.H
     obtain ⟨a, ha, p, hp, rfl⟩ := hd.exists_mul_of_mem_FP hGMS hxFP
     have hpF : ∀ y ∈ d.F, y * p = p * y := by
       intro y hy
-      have e1 := mem_centralizer_iff.1 hxc y (mem_sup_left hy)
+      have e1 := mem_centralizer_iff.1 hxc y (Subgroup.mem_sup_left hy)
       have e2 := hFc y hy a ha
       have : a * (y * p) = a * (p * y) := by
         calc a * (y * p) = y * (a * p) := by rw [← mul_assoc, ← e2, mul_assoc]
@@ -109,7 +113,7 @@ theorem Hyp.centerIn_FP (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd : d.H
     have hpA₁ : p ∈ d.A₁ := by
       rw [← d.sec2_2_three.2.2.1]
       refine ⟨hpA₃, mem_centralizer_iff.2 fun y hy => ?_⟩
-      have e1 := mem_centralizer_iff.1 hxc y (mem_sup_right (d.A₃_le_P hy))
+      have e1 := mem_centralizer_iff.1 hxc y (Subgroup.mem_sup_right (d.A₃_le_P hy))
       have e2 : y * a = a * y := mem_centralizer_iff.1 (hd.F_le_centralizer_A₃ ha) y hy
       have : a * (y * p) = a * (p * y) := by
         calc a * (y * p) = y * a * p := by rw [← mul_assoc, e2]
@@ -118,7 +122,7 @@ theorem Hyp.centerIn_FP (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd : d.H
       exact mul_left_cancel this
     have hxF : a * p ∈ d.F := mul_mem ha (hd.A₁_le_F hpA₁)
     have hxP : ∀ y ∈ d.P, y * (a * p) = (a * p) * y := fun y hy =>
-      mem_centralizer_iff.1 hxc y (mem_sup_right hy)
+      mem_centralizer_iff.1 hxc y (Subgroup.mem_sup_right hy)
     have hcr : (a * p)⁻¹ * d.t * (a * p) * d.t ∈ d.Zp := by
       rw [← hZP]
       refine ⟨d.A₁_le_P (hd.cr_F_mem hxF), mem_centralizer_iff.2 fun y hy => ?_⟩
@@ -253,7 +257,7 @@ theorem Hyp.card_W (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd : d.Hyp) :
   have hN : d.F ⊓ centralizer (d.I₄ : Set G) ≤ normalizer (d.V : Set G) := fun c hc =>
     Subgroup.centralizer_le_normalizer _ (mem_centralizer_iff.2 fun v hv =>
       hFc v (d.V_le_F hv) c hc.1)
-  have h1 := Common.card_sup_mul_card_inf_eq hN
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hN
   rw [hd.V_inf_F_I₄, card_bot, mul_one, hd.card_V, hd.card_F_I₄ hGMS] at h1
   rw [hd.W_eq hGMS, h1]
   ring

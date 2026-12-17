@@ -8,6 +8,7 @@ public import CFSG.HardMathSupport.Dickson.Bal207.UniFamType
 import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.UnitaryAut
 import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Basic
 public import CFSG.HardMathSupport.Dickson.Bal207.Glue
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -216,7 +217,7 @@ theorem bal207PlusFamUni (hGA : CFSG.Open.GriessAllModelsStatement)
           (IsBalSmall J ∨ IsStronglyLocallyOneBalanced 3 B a J ∨
             IsLieQuot ↥J (fun d => Bal207Index 3 d ∧ ¬ IsG2EightIndex d)) :=
     fun a haA ha1 J hJ => uni_fam_shape ctx.scp ctx.norm ctx.comp.2.2 hZ hf hn h3 e hσ hframe
-      (ctx.le haA) (not_mem_centralizer_of_inf_eq_bot ctx.disj haA ha1) hJ
+      (ctx.le haA) (not_mem_centralizer_of_faithful ctx.disj haA ha1) hJ
   refine ⟨fun a haA ha1 J hJ => (key a haA ha1 J hJ).2.1, fun a haA ha1 J hJ hns => ?_, ?_⟩
   · obtain ⟨hq, hBJ, -, hcase⟩ := key a haA ha1 J hJ
     rcases hcase with hs | hb | hl

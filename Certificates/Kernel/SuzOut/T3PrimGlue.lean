@@ -16,12 +16,12 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KS.PEnum CFSG.KC.BfsPin 
 open CertificateChecks.KernelSuzOut
 
 theorem hid100 : idTab 100 = unpack 100 7 (pidn 100 7) := by
-  rw [CFSG.KC.PermTool.idTab_eq]
+  rw [CFSG.KC.SuzCentreK.idTab_eq_idA]
   exact T3G.idA_eq
 
 theorem gen_facts {j : Nat} (hj : j < 5) : (kGens 3)[j]! = unpack 100 7 (T3X.S j) ∧
     canonK 100 7 (mask 7) (100 * 7) (T3X.S j) = true :=
-  ⟨T3G.kGens_get hj, canon_of_perm T3G.szOK' (T3G.permX (by omega))⟩
+  ⟨T3G.kGens_get hj, CFSG.KC.U6Sec3.canonK_of_permOK T3G.szOK' (T3G.permX (by omega))⟩
 
 theorem kw_eq {w : List Nat} (hw : ∀ j ∈ w, j < 5) : wordTab 100 (kGens 3) w = unpack 100 7 (KW w) ∧
     canonK 100 7 (mask 7) (100 * 7) (KW w) = true :=

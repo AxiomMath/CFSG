@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoHypIIYComponent
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -220,12 +221,6 @@ theorem le_centralizer (h : HypIIConfig X E M) {x : W} (hx : x ∈ E) :
     E ≤ centralizer ({x} : Set W) := fun _ hy =>
   mem_centralizer_singleton_iff.mpr (h.commute hy hx)
 
-theorem centDer_le (X : Subgroup W) (x : W) : centDer X x ≤ X ⊓ centralizer ({x} : Set W) := by
-  rw [centDer, commutator_le]
-  intro a ha b hb
-  rw [commutatorElement_def]
-  exact mul_mem (mul_mem (mul_mem ha hb) (inv_mem ha)) (inv_mem hb)
-
 theorem gammaE_le (h : HypIIConfig X E M) : gammaE X E ≤ normalizer (M : Set W) := by
   refine iSup₂_le fun x hx => iSup_le fun hx1 => ?_
   exact (centDer_le X x).trans (h.centralizer_le x hx hx1)
@@ -300,25 +295,6 @@ end HypIIConfig
 
 section OddPart
 
-theorem mem_of_odd_orderOf {M N : Subgroup W} (hNn : (N.subgroupOf M).Normal)
-    {k : ℕ} (hk : N.relIndex M = 2 ^ k) {m : W} (hm : m ∈ M) (hodd : Odd (orderOf m)) :
-    m ∈ N := by
-  have hcard : Nat.card (↥M ⧸ N.subgroupOf M) = 2 ^ k := hk
-  set q := (QuotientGroup.mk (⟨m, hm⟩ : ↥M) : ↥M ⧸ N.subgroupOf M) with hq
-  have h1 : q ^ (2 ^ k) = 1 := by rw [← hcard]; exact pow_card_eq_one'
-  have h2 : q ^ orderOf m = 1 := by
-    rw [hq, ← QuotientGroup.mk_pow]
-    have : (⟨m, hm⟩ : ↥M) ^ orderOf m = 1 := by
-      apply Subtype.ext
-      simp [pow_orderOf_eq_one]
-    rw [this, QuotientGroup.mk_one]
-  have h3 : orderOf q ∣ Nat.gcd (2 ^ k) (orderOf m) :=
-    Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one h1) (orderOf_dvd_of_pow_eq_one h2)
-  have hcop : Nat.gcd (2 ^ k) (orderOf m) = 1 :=
-    Nat.Coprime.pow_left k ((Nat.coprime_two_left).mpr hodd)
-  rw [hcop, Nat.dvd_one, orderOf_eq_one_iff, hq, QuotientGroup.eq_one_iff] at h3
-  exact h3
-
 theorem normalizer_le_normalizer_of_complement [Finite W] {M N : Subgroup W} (hNM : N ≤ M)
     (hNn : (N.subgroupOf M).Normal) (hNo : Odd (Nat.card N)) {k : ℕ} (hk : N.relIndex M = 2 ^ k) :
     normalizer (M : Set W) ≤ normalizer (N : Set W) := by
@@ -328,7 +304,7 @@ theorem normalizer_le_normalizer_of_complement [Finite W] {M N : Subgroup W} (hN
     exact Odd.of_dvd_nat hNo this
   have key : ∀ c ∈ normalizer (M : Set W), ∀ x ∈ N, c * x * c⁻¹ ∈ N := by
     intro c hc x hx
-    refine mem_of_odd_orderOf hNn hk ((mem_normalizer_iff.mp hc x).mp (hNM hx)) ?_
+    refine mem_of_odd_of_relIndex hNn hk ((mem_normalizer_iff.mp hc x).mp (hNM hx)) ?_
     have hsc : SemiconjBy c x (c * x * c⁻¹) := by
       rw [SemiconjBy, inv_mul_cancel_right]
     rw [← hsc.orderOf_eq]

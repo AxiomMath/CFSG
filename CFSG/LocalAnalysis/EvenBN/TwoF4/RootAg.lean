@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.TwoF4.RootAf
 public import CFSG.LocalAnalysis.EvenBN.TwoF4.RootAe
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -173,13 +174,13 @@ theorem A_le_of_lifts {M : Subgroup G} (hMA : M ≤ d.A) (hRM : d.RA1 ≤ M)
 
 theorem rb_comm_mul_left {x x' y : G} (hx : x ∈ d.A) (hx' : x' ∈ d.A) (hy : y ∈ d.A) {k : Idx}
     (hk : k.isR1 = true) : h.rb ⁅x * x', y⁆ k = h.rb ⁅x, y⁆ k + h.rb ⁅x', y⁆ k := by
-  rw [commutatorElement_mul_left_eq,
+  rw [commutatorElement_mul_left_eq_conj_mul,
     d.rb_mul (d.conj_A_mem_RA1 hx (d.comm_mem_RA1 hx' hy)) (d.comm_mem_RA1 hx hy) hk,
     d.rb_conj_A hx (d.comm_mem_RA1 hx' hy) hk, add_comm]
 
 theorem rb_comm_mul_right {x y y' : G} (hx : x ∈ d.A) (hy : y ∈ d.A) (hy' : y' ∈ d.A) {k : Idx}
     (hk : k.isR1 = true) : h.rb ⁅x, y * y'⁆ k = h.rb ⁅x, y⁆ k + h.rb ⁅x, y'⁆ k := by
-  rw [commutatorElement_mul_right_eq,
+  rw [commutatorElement_mul_right',
     d.rb_mul (d.comm_mem_RA1 hx hy) (d.conj_A_mem_RA1 hy (d.comm_mem_RA1 hx hy')) hk,
     d.rb_conj_A hy (d.comm_mem_RA1 hx hy') hk]
 

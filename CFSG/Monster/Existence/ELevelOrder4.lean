@@ -98,7 +98,7 @@ theorem rhoEquiv_conjQ_cosetPair
 
 theorem rhoEquiv_inv_mul_mul (q q' : Q) :
     rhoEquiv (q⁻¹ * q' * q) = rhoEquiv q * (rhoEquiv q' * (rhoEquiv q)⁻¹) := by
-  rw [rhoEquiv_mul (q⁻¹ * q') q, rhoEquiv_mul q⁻¹ q', Short.rhoEquiv_inv q]
+  rw [rhoEquiv_mul (q⁻¹ * q') q, rhoEquiv_mul q⁻¹ q', AxisCount.rhoEquiv_inv' q]
 
 theorem conj_eq_of_mul_comm {G : Type*} [Group G] {h r r' : G} (H : h * r * r' = r' * (h * r)) :
     h * (r * (r' * r⁻¹)) * h⁻¹ = r' :=

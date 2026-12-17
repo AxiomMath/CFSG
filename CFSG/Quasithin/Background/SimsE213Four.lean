@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.SimsE213M
 public import CFSG.Quasithin.Vol2.E2FourteenC
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -45,7 +46,7 @@ theorem two_pow_six_le_sq (h : E2.Pair X T M V g) (hchar : CharTwo X) {c : G} (h
     (hc : orderOf c = 9) : 2 ^ 6 ≤ ((V ⊓ B6.conjSub g V).relIndex (kerIn M X ⊓ V)) ^ 2 := by
   obtain ⟨m, hm0, hdvd, hmP⟩ := exists_two_pow_le_sq h hchar hcX (ℓ := 3) (a := 1)
     Nat.prime_three (by norm_num) (by rw [hc]; norm_num)
-  have h6 : 6 ∣ m := Ch3E213M.six_dvd_of_nine_dvd_two_pow_sub_one (by simpa using hdvd)
+  have h6 : 6 ∣ m := six_dvd_of_nine_dvd_two_pow_sub_one (by simpa using hdvd)
   exact (Nat.pow_le_pow_right two_pos (Nat.le_of_dvd hm0 h6)).trans hmP
 
 end Pair
@@ -89,7 +90,7 @@ theorem e213_four_nondih
   obtain ⟨⟨hAeq, -, -, hCA, -⟩, -⟩ := e213_member H T M V h hc I g hI hg hIV A hA
   have hcard := card_autI_eq_relIndex h hp hA (hAeq ▸ inf_le_right) hCA
   obtain ⟨b, hb⟩ := E213M.exists_relIndex_eq_two_pow
-    ((B6.isPGroup_of_isElemAbelian h.elem).to_le inf_le_right) (V ⊓ B6.conjSub g⁻¹ V)
+    ((G92.isPGroup_two_of_elem h.elem).to_le inf_le_right) (V ⊓ B6.conjSub g⁻¹ V)
   have hrk : rk ↥(autI h.elem A) = b := by
     unfold rk
     rw [hcard, hb, Nat.padicValNat_def, Nat.multiplicity_prime_pow]

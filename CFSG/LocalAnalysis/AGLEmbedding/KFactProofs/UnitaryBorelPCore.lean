@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.UnitaryAutCore
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -164,7 +165,7 @@ theorem kFactUnitaryBorelPCore : KFactUnitaryBorelPCore := by
   obtain ⟨-, hf, hq, K, _, _, J, hJ, hK, hfix, ⟨e⟩⟩ :=
     UnitaryModel.exists_equiv_psu (UnitaryModel.statedClassicalModel hd h)
   obtain ⟨S, hS⟩ := UnitaryModel.exists_sylow_eq_rootGroup J hJ hK hfix hf
-  obtain ⟨e', he'⟩ := UnitaryModel.exists_equiv_map_eq e U S
+  obtain ⟨e', he'⟩ := exists_equiv_map_eq e U S
   have hU : (U : Subgroup L).map e'.toMonoidHom = rootGroup J hJ := he'.trans hS
   have hN : (Subgroup.normalizer ((U : Subgroup L) : Set L)).map e'.toMonoidHom =
       Subgroup.normalizer (rootGroup J hJ : Set _) := by

@@ -2,14 +2,14 @@ module
 
 public import CFSG.Monster.GMS.R433Cover.Algebra
 public import CFSG.YGroups.Defs
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
 namespace CFSG.Sporadic.Recognition.YCover
 
 open CFSG.Certificates.CosetEnumeration (evalWord evalWord_nil evalWord_cons)
-open CFSG.Monster.GMS.R433Cover (IsZ cm sq_eq_of_cube cm_slide cm_swap cube_swap kappa_zero
-  eps_zero)
+open CFSG.Monster.GMS.R433Cover (IsZ cm sq_eq_of_cube cm_slide cm_swap kappa_zero eps_zero)
 open CFSG.YGroups (yEdges ngen spiderWord)
 
 section Diagram

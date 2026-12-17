@@ -17,12 +17,6 @@ open scoped MatrixGroups commutatorElement
 
 variable {K : Type} [Field K] {d : ℕ} {w : Fin d → K} (hw : ∀ i, w i ≠ 0)
 
-theorem signGL_empty : signGL K (∅ : Finset (Fin d)) = 1 := by
-  apply Units.ext
-  rw [coe_signGL, Units.val_one]
-  ext i j
-  simp [signMat, diagonal_apply, Matrix.one_apply]
-
 theorem signMat_apply_self (J : Finset (Fin d)) (i : Fin d) :
     signMat K J i i = if i ∈ J then -1 else 1 := by
   rw [signMat, diagonal_apply_eq]

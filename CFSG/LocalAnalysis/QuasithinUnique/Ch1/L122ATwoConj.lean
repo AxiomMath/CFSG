@@ -27,7 +27,7 @@ theorem conjSub_one (K : Subgroup X) : conjSub 1 K = K := by
 
 theorem conjSub_eq_iff {t : X} {K : Subgroup X} :
     conjSub t K = K ↔ t ∈ Subgroup.normalizer (K : Set X) :=
-  A38.map_conj_eq_iff
+  LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff
 
 theorem normalizes_of_two_conjugates {N₁ N₂ : Subgroup X} (hne : N₁ ≠ N₂)
     (h₁ : ∀ g : X, conjSub g N₁ = N₁ ∨ conjSub g N₁ = N₂)

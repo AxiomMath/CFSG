@@ -5,6 +5,10 @@ public import CFSG.LocalAnalysis.StandardType.GGQ2S08PermLin
 public import Mathlib.LinearAlgebra.StdBasis
 public import Mathlib.GroupTheory.Perm.Fin
 public import Mathlib.Data.Fin.Tuple.Sort
+import CFSG.Mathlib.Data.Fintype.Card
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -97,23 +101,16 @@ theorem sgnFlip_coord (i : Fin r) (v : Vn (r + 1)) (k : Fin (r + 1)) :
 
 theorem zmod3_trichotomy : ∀ x : ZMod 3, x = 0 ∨ x = 1 ∨ x = -1 := by decide
 
-theorem zmod3_ne_zero : ∀ x : ZMod 3, x ≠ 0 → x = 1 ∨ x = -1 := by decide
-
-theorem zmod3_sq_eq_one (x : ZMod 3) (hx : x ≠ 0) : x * x = 1 := by
-  rcases zmod3_ne_zero x hx with h | h
-  · simp [h]
-  · simp [h]
-
 theorem zmod3_eq_or_eq_neg {x y : ZMod 3} (hx : x ≠ 0) (hy : y ≠ 0) :
     y = x ∨ y = -x := by
-  rcases zmod3_ne_zero x hx with hx | hx <;> rcases zmod3_ne_zero y hy with hy | hy
+  rcases omm_sign_eq x hx with hx | hx <;> rcases omm_sign_eq y hy with hy | hy
   · left; rw [hx, hy]
   · right; rw [hx, hy]
   · right; rw [hx, hy]; norm_num
   · left; rw [hx, hy]
 
 theorem zmod3_two_mul_ne_zero (x : ZMod 3) (hx : x ≠ 0) : (2 : ZMod 3) * x ≠ 0 := by
-  rcases zmod3_ne_zero x hx with h | h <;> rw [h] <;> decide
+  rcases omm_sign_eq x hx with h | h <;> rw [h] <;> decide
 
 theorem zmod3_two_mul_eq_zero (x : ZMod 3) : (2 : ZMod 3) * x = 0 ↔ x = 0 := by
   constructor
@@ -157,7 +154,7 @@ theorem sym_frame_B {c a : Vn (r + 1)}
           intro h0
           rw [h0, zero_mul] at htc
           exact hcj htc.symm
-        rcases zmod3_ne_zero t htne with ht1 | ht1
+        rcases omm_sign_eq t htne with ht1 | ht1
         · have hcjeq : c j.castSucc = c i0.castSucc := by rw [← htc, ht1, one_mul]
           have hai : a i0.castSucc - a j.castSucc = 0 :=
             (hD' i0 j (Ne.symm hj)).mpr (by rw [hcjeq, sub_self])
@@ -501,7 +498,7 @@ theorem frameFlip_mem_even {W : Subgroup (Vn (r + 1) ≃ₗ[ZMod 3] Vn (r + 1))}
         obtain ⟨i, hiS⟩ := hne
         have herase : (S.erase i).card = S.card - 1 := Finset.card_erase_of_mem hiS
         have hne2 : (S.erase i).Nonempty := by
-          rw [Finset.nonempty_iff_ne_empty]
+          rw [← Finset.ne_empty_iff_nonempty]
           intro h0
           have hc0 : (S.erase i).card = 0 := by rw [h0]; simp
           omega
@@ -575,31 +572,6 @@ theorem canonAD_castSucc (l d : ZMod 3) (i : Fin r) :
 
 theorem canonAD_last (l d : ZMod 3) : canonAD r l d (Fin.last r) = d := by
   simp [canonAD, Fin.val_last]
-
-private theorem finset_fin_eq_filter_val_lt {r k : ℕ} (S : Finset (Fin r))
-    (hdown : ∀ i ∈ S, ∀ j : Fin r, j ≤ i → j ∈ S) (hcard : S.card = r - k) :
-    S = Finset.univ.filter (fun i : Fin r => i.val < r - k) := by
-  ext i
-  constructor
-  · intro hi
-    by_contra hlt
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, not_lt] at hlt
-    have hsub : Finset.Iic i ⊆ S := fun j hj => hdown i hi j (Finset.mem_Iic.mp hj)
-    have hle := Finset.card_le_card hsub
-    rw [hcard, Fin.card_Iic] at hle
-    omega
-  · intro hi
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi
-    by_contra hni
-    have hsub : S ⊆ Finset.Iio i := by
-      intro j hj
-      rw [Finset.mem_Iio]
-      by_contra hji
-      have hij : i ≤ j := Nat.le_of_not_lt hji
-      exact hni (hdown j hj i hij)
-    have hle := Finset.card_le_card hsub
-    rw [hcard, Fin.card_Iio] at hle
-    omega
 
 theorem exists_frame_canonical_B {W : Subgroup (Vn (r + 1) ≃ₗ[ZMod 3] Vn (r + 1))}
     (hW : ∀ (i j : Fin r) (h : i ≠ j), sgnDiff i j h ∈ W)
@@ -688,7 +660,7 @@ theorem exists_frame_canonical_B {W : Subgroup (Vn (r + 1) ≃ₗ[ZMod 3] Vn (r 
       · rw [ite_eq_left ((hmemS i).mpr h2), h2]
         decide
       · have h1 : (w1 c) i.castSucc = 1 := by
-          rcases zmod3_ne_zero _ hne with h | h
+          rcases omm_sign_eq _ hne with h | h
           · exact h
           · exact absurd h h2
         rw [ite_eq_right (fun hh => h2 ((hmemS i).mp hh)), h1]
@@ -831,7 +803,7 @@ theorem exists_frame_canonical_D {W : Subgroup (Vn (r + 1) ≃ₗ[ZMod 3] Vn (r 
       · rw [ite_eq_left ((hmemS i).mpr h2), h2]
         decide
       · have h1 : (w1 c) i.castSucc = 1 := by
-          rcases zmod3_ne_zero _ hne with h | h
+          rcases omm_sign_eq _ hne with h | h
           · exact h
           · exact absurd h h2
         rw [ite_eq_right (fun hh => h2 ((hmemS i).mp hh)), h1]
@@ -904,7 +876,7 @@ theorem exists_frame_canonical_D {W : Subgroup (Vn (r + 1) ≃ₗ[ZMod 3] Vn (r 
             simp only [ite_eq_left (Finset.mem_insert_self z S)]
             have hne2 : (w1 c) z.castSucc ≠ 2 := fun h => hzS ((hmemS z).mpr h)
             have h1 : (w1 c) z.castSucc = 1 := by
-              rcases zmod3_ne_zero _ hz0 with h | h
+              rcases omm_sign_eq _ hz0 with h | h
               · exact h
               · exact absurd h hne2
             rw [h1, ite_eq_left hzval]
@@ -1093,7 +1065,7 @@ theorem TestHyp.exists_canonical_B {W A M : Subgroup (Vn (r + 1) ≃ₗ[ZMod 3] 
       intro h0
       have hzero : (refl c a hac) (xLast r) = 0 := by rw [huapply, h0, zero_smul]
       exact hx0 (((refl c a hac).map_eq_zero_iff).mp hzero)
-    rcases zmod3_ne_zero _ hne with h1 | h1
+    rcases omm_sign_eq _ hne with h1 | h1
     · left; rw [huapply, h1, one_smul]
     · right; rw [huapply, h1, neg_one_smul]
   have hD : ∀ i j, i ≠ j → (a ⬝ᵥ (frameE r i - frameE r j) = 0 ↔
@@ -1233,7 +1205,7 @@ theorem TestHyp.exists_canonical_D {W A M : Subgroup (Vn (r + 1) ≃ₗ[ZMod 3] 
       intro h0
       have hzero : (refl c a hac) (xLast r) = 0 := by rw [huapply, h0, zero_smul]
       exact hx0 (((refl c a hac).map_eq_zero_iff).mp hzero)
-    rcases zmod3_ne_zero _ hne with h1 | h1
+    rcases omm_sign_eq _ hne with h1 | h1
     · left; rw [huapply, h1, one_smul]
     · right; rw [huapply, h1, neg_one_smul]
   have hD : ∀ i j, i ≠ j → (a ⬝ᵥ (frameE r i - frameE r j) = 0 ↔

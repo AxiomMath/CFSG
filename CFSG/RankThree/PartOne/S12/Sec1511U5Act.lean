@@ -69,7 +69,7 @@ theorem toLinU_apply_vec (A : primeFormUnitary h (idGram K 5)) (v : Fin 5 → K)
     ((toLinU h 5 A : LinearMap.GeneralLinearGroup K (Fin 5 → K)) : Module.End K (Fin 5 → K)) v =
       ((A : GL (Fin 5) K) : Matrix (Fin 5) (Fin 5) K) *ᵥ v := by
   change Matrix.toLin' ((A : GL (Fin 5) K) : Matrix (Fin 5) (Fin 5) K) v = _
-  rw [Matrix.toLin'_apply]
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
 
 theorem scalar_mulVec (c : Kˣ) (w : Fin 5 → K) :
     ((GeneralLinearGroup.scalar (Fin 5) c : GL (Fin 5) K) : Matrix (Fin 5) (Fin 5) K) *ᵥ w =

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.SzG11TwoG2Coord
 public import CFSG.Quasithin.Background.SzG11TwoG2Low
 public import CFSG.Quasithin.Background.SzG11TwoCommonSyl
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 

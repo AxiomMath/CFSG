@@ -244,7 +244,7 @@ theorem isConj_qH_of_involution_mem_centralizer_five (h : Tim79a.ParrottHyp z)
     have : (⟨x₀, hx₀H⟩ : ↥(H z)) * ⟨x₀, hx₀H⟩ = 1 := Subtype.ext hx₀x₀
     rw [this, map_one]
   have hc2 : c * c = 1 := by
-    rcases CFSG.GF2Type.Aschbacher1976Full.Z4Q8.mem_zpowers_two hw2 hc with rfl | rfl
+    rcases eq_one_or_eq_of_mem_zpowers_two hw2 hc with rfl | rfl
     · exact one_mul 1
     · have := pow_orderOf_eq_one c
       rwa [hw2, pow_two] at this
@@ -264,7 +264,7 @@ theorem isConj_qH_of_involution_mem_centralizer_five (h : Tim79a.ParrottHyp z)
     calc a = a ^ 5 * ((a ^ 2)⁻¹) ^ 2 := by group
       _ = 1 := by rw [ha5, h2]; simp
   have hx1 : qH D ⟨x₀, hx₀H⟩ ≠ 1 := fun h1 => hx₀J ((J_mem_iff D _).mpr h1)
-  rcases CFSG.GF2Type.Aschbacher1976Full.Z4Q8.mem_zpowers_two hw2 hc with hc1 | hcw
+  rcases eq_one_or_eq_of_mem_zpowers_two hw2 hc with hc1 | hcw
   · exact absurd (by rw [← hac, ha1, hc1, one_mul]) hx1
   · have : qH D ⟨x₀, hx₀H⟩ = w := by rw [← hac, ha1, hcw, one_mul]
     rw [this]

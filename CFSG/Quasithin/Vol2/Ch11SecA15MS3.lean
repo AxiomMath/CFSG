@@ -13,9 +13,6 @@ open scoped IsMulCommutative
 
 variable {G : Type} [Group G] [Finite G] {T L I : Subgroup G} {n : ℕ} {V₁ : Subgroup G}
 
-omit [Finite G] in
-theorem lOf_le_L : LOf L V₁ ≤ L := (perfectCore_le _).trans inf_le_left
-
 theorem inf_L_le_lOf_sup_ROf (hF : Facts15) (h1102 : Stmt11_0_2) (h : Hyp11 G T L I n)
     (hU : IsVi T L I n 1 V₁) : T ⊓ L ≤ LOf L V₁ ⊔ ROf T L V₁ := by
   have hLV := L_le_normalizer_fsuV h

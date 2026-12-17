@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL5C
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch3Sec2Lem327
 public import CFSG.Quasithin.Vol2.Ch3Sec2Prop329
+import CFSG.Quasithin.Background.B1MoreElevenF
+import CFSG.Shared.Quasithin.Background.AutOnBasics
 
 public section
 namespace CFSG.Quasithin.H13
@@ -65,14 +67,14 @@ theorem stmt3_2_9C_of_rows_F4
       sqtk := hsqtk
       irr := by rw [htop]; exact hIrr
       top := htop
-      two := Lem328.isPGroup_autOn hT2
+      two := autOn_isPGroup hT2
       norm := autOn_le_normalizer hLN hTN hTL }
-  have hsup : autOn (L ⊔ T) V₀ = autOn L V₀ ⊔ autOn T V₀ := autOn_sup hLN hTN
+  have hsup : autOn (L ⊔ T) V₀ = autOn L V₀ ⊔ autOn T V₀ := autOn_sup_eq_sup_autOn hLN hTN
   have hLTN : autOn (L ⊔ T) V₀ ≤ Subgroup.normalizer (autOn L V₀ : Set (MulAut ↥V₀)) := by
     rw [hsup]
     exact hsec.sup_le_normalizer
   have hnFF : ¬ IsFFModule (V := ↥V₀) (autOn (L ⊔ T) V₀) := fun h =>
-    hFF (Prop329.isFFModule_of_le hLTN h)
+    hFF (B1Red.isFFModule_mono hLTN h)
   obtain ⟨⟨hMmax, hTM⟩, ⟨-, huniq⟩, -⟩ := h323 G T L hfsu.simple hfsu.nonabelian hfsu.qtke
     hfsu.sylow hfsu.maximal hfsu.faithful hfsu.quasisimple
   rw [← hLT] at hMmax hTM huniq
@@ -87,7 +89,7 @@ theorem stmt3_2_9C_of_rows_F4
   have h318 : Hyp318 T (Subgroup.normalizer (L : Set G)) L V₀ :=
     { inM := ⟨hMmax, hTM⟩
       nonempty := hHstar
-      perfect := (C2Nine.oTwoUpper_eq_of_perfect hfsu.faithful.1.2.1.2.1).symm
+      perfect := (A5.oTwoUpper_eq_of_perfect' hfsu.faithful.1.2.1.2.1).symm
       le_M := Subgroup.le_normalizer
       normal := le_rfl
       unique := ⟨⟨hMmax, sup_le Subgroup.le_normalizer hTM⟩, fun M' hM' => huniq M' hM'.1 hM'.2⟩
@@ -105,7 +107,7 @@ theorem stmt3_2_9C_of_rows_F4
       rw [mem_fixV]
       intro a ha
       exact hv.2 ⟨a, ha⟩
-    rw [fixV_autOn hLN, Subgroup.mem_subgroupOf] at hv'
+    rw [Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf hLN, Subgroup.mem_subgroupOf] at hv'
     have h1 : (v : G) ∈ V₀ ⊓ Subgroup.centralizer (L : Set G) := ⟨v.2, hv'⟩
     rw [hcV] at h1
     exact Subgroup.mem_bot.mpr (Subtype.ext (Subgroup.mem_bot.mp h1))
@@ -135,7 +137,7 @@ theorem stmt3_2_9C_of_rows_F4
     · right
       exact_mod_cast h hTI
   rcases hB45 ↥V₀ hsec.sq _ _ hB4 hqhat with ⟨-, ⟨A, hA⟩, -⟩ | ⟨hq1, hrow⟩ | ⟨hq2, h2q, -⟩
-  · exact absurd (Prop329.isFFModule_of_offender hA) hnFF
+  · exact absurd (IsFFStarOffender.isFFModule hA) hnFF
   · have hTLN : autOn T V₀ ≤ Subgroup.normalizer (autOn L V₀ : Set (MulAut ↥V₀)) :=
       autOn_le_normalizer hLN hTN hTL
     rcases hrow with ⟨hA7r, -, -⟩ | ⟨m, hm1, hO, hqO, hqhO⟩ | ⟨m, hU, hqU, hqhU⟩ |

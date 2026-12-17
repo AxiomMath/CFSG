@@ -3,6 +3,8 @@ module
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FrattiniBasic
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.PushCoreConj
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -12,9 +14,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.QuasithinUnique.Setup.Campbell
 open scoped commutatorElement
 
 variable {G : Type*} [Group G]
-
-theorem conj_commutator (g a b : G) : g * ⁅a, b⁆ * g⁻¹ = ⁅g * a * g⁻¹, g * b * g⁻¹⁆ := by
-  simp only [commutatorElement_def]; group
 
 @[expose] def phi (R : Subgroup G) : Subgroup G :=
   Subgroup.closure ({x | ∃ a ∈ R, x = a * a} ∪ {x | ∃ a ∈ R, ∃ b ∈ R, x = ⁅a, b⁆})
@@ -51,7 +50,7 @@ theorem phi_cj (g : G) (R : Subgroup G) : phi (cj g R) = cj g (phi R) := by
       have := sq_mem_phi ha
       simpa [mul_assoc] using this
     · rw [mem_cj] at ha hb ⊢
-      have h1 : g⁻¹ * ⁅a, b⁆ * g⁻¹⁻¹ = ⁅g⁻¹ * a * g⁻¹⁻¹, g⁻¹ * b * g⁻¹⁻¹⁆ := conj_commutator _ _ _
+      have h1 : g⁻¹ * ⁅a, b⁆ * g⁻¹⁻¹ = ⁅g⁻¹ * a * g⁻¹⁻¹, g⁻¹ * b * g⁻¹⁻¹⁆ := conj_commutatorElement_eq _ _ _
       simp only [inv_inv] at h1
       rw [h1]
       exact comm_mem_phi ha hb
@@ -151,23 +150,7 @@ theorem relIndex_cj {g : G} {H K : Subgroup G} (hg : g ∈ Subgroup.normalizer (
     (cj g H).relIndex K = H.relIndex K := by
   have := Subgroup.relIndex_map_map_of_injective (f := (MulAut.conj g).toMonoidHom) H K
     (MulAut.conj g).injective
-  rw [CFSG.Quasithin.map_conj_eq_of_mem_normalizer hg] at this
+  rw [map_conj_eq_of_mem_normalizer' hg] at this
   exact this
-
-theorem le_or_le_of_forall_mem {A B E : Subgroup G} (h : ∀ e ∈ E, e ∈ A ∨ e ∈ B) :
-    E ≤ A ∨ E ≤ B := by
-  by_contra hcon
-  rw [not_or] at hcon
-  obtain ⟨⟨e₁, he₁, he₁A⟩, ⟨e₂, he₂, he₂B⟩⟩ :=
-    And.intro (IsConcreteLE.not_le_iff_exists.mp hcon.1) (IsConcreteLE.not_le_iff_exists.mp hcon.2)
-  have h1 : e₁ ∈ B := (h e₁ he₁).resolve_left he₁A
-  have h2 : e₂ ∈ A := (h e₂ he₂).resolve_right he₂B
-  rcases h (e₁ * e₂) (E.mul_mem he₁ he₂) with h3 | h3
-  · apply he₁A
-    have := A.mul_mem h3 (A.inv_mem h2)
-    simpa using this
-  · apply he₂B
-    have := B.mul_mem (B.inv_mem h1) h3
-    simpa using this
 
 end CFSG.Quasithin.F53Push

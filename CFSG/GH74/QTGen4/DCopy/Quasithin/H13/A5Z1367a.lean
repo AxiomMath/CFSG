@@ -51,7 +51,7 @@ theorem Tv_le_normalizer_of_autOn_F4 (h1222 : Stmt12_2_2_F4)
   have hstar : autOn K' S.Uv = autOn K S.Uv := by
     rw [hK', autOn_map_conj hKU ⟨t, htU⟩]
     exact Subgroup.mem_normalizer_iff_map_conj_eq.mp
-      (hT (Setup.mem_autOn_iff.2 ⟨⟨t, htU⟩, ht, rfl⟩))
+      (hT (CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨t, htU⟩, ht, rfl⟩))
   by_contra hne
   have hne' : K ≠ K' := fun h => hne (Subgroup.mem_normalizer_iff_map_conj_eq.mpr h.symm)
   obtain ⟨h1, h2⟩ := Vol2Native.lemma_1_2_1_two hloc h37 hO2 hK hK'c hne'
@@ -59,10 +59,10 @@ theorem Tv_le_normalizer_of_autOn_F4 (h1222 : Stmt12_2_2_F4)
     (h1.trans h2).trans (S.pCoreOf_Gv_le_centralizer_Uv_F4 h1222 h517 hF)
   have hbot : ⁅autOn K S.Uv, autOn K S.Uv⁆ = ⊥ := by
     conv_lhs => rhs; rw [← hstar]
-    rw [← autOn_commutator hKU hK'U]
+    rw [← CGT.PushingUpLit.BHS7.autOn_commutator_eq hKU hK'U]
     exact autOn_eq_bot_of_le_centralizer hcomm
-  rw [S153L.comp_perfect_of_isQuasisimple hq] at hbot
-  exact SBc3.ne_bot_of_isQuasisimple hq hbot
+  rw [LocalAnalysis.RankThreeTheoremC.KFactProofs.K3.perfect_of_quasisimple hq] at hbot
+  exact S152V.ne_bot_of_quasisimple hq hbot
 
 end Setting
 

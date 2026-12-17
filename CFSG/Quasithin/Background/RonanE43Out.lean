@@ -7,6 +7,7 @@ public import CFSG.Sporadic.Schreier.MathieuOddCoreM22
 public import CFSG.Sporadic.Schreier.MathieuOddCoreM24
 import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.Quasithin.Background.A1bBasic
+import CFSG.Shared.Sporadic.Mathieu.M24
 
 public section
 
@@ -93,10 +94,6 @@ theorem card_outer_le_of_card_mulAut_le {X : Type*} [Group X] [Finite X]
   have h1 : (OuterAutomorphisms.inner X).index * Nat.card X ≤ c * Nat.card X := hidx ▸ hA
   exact Nat.le_of_mul_le_mul_right h1 hpos
 
-theorem card_outer_eq_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) :
-    Nat.card (Outer X) = Nat.card (Outer Y) :=
-  Nat.card_congr (equivalence e).toEquiv
-
 section M12
 
 
@@ -106,7 +103,7 @@ theorem index_le_two_of_M12 {L : Subgroup G} (hLF : L = CFSG.generalizedFitting 
   obtain ⟨e⟩ := h
   have e' : (↥L ⧸ Subgroup.center ↥L) ≃* ↥CFSG.Blueprint.NativeSporadic.M12 := e
   have h1 := index_dvd_card_outer hLF hLq
-  rw [card_outer_eq_of_mulEquiv e', M12Cover.card_outer] at h1
+  rw [RankThree.PartOne.card_outer_eq_of_mulEquiv e', M12Cover.card_outer] at h1
   exact Nat.le_of_dvd (by norm_num) h1
 
 end M12
@@ -120,9 +117,9 @@ theorem index_le_two_of_M22 {L : Subgroup G} (hLF : L = CFSG.generalizedFitting 
   obtain ⟨e⟩ := h
   have e' : (↥L ⧸ Subgroup.center ↥L) ≃* ↥CFSG.Blueprint.NativeSporadic.M22 := e
   have h1 := index_dvd_card_outer hLF hLq
-  rw [card_outer_eq_of_mulEquiv e'] at h1
+  rw [RankThree.PartOne.card_outer_eq_of_mulEquiv e'] at h1
   have h2 : Nat.card (Outer ↥CFSG.Blueprint.NativeSporadic.M22) ≤ 2 :=
-    card_outer_le_of_card_mulAut_le CFSG.Sporadic.Schreier.m22_center_eq_bot'
+    card_outer_le_of_card_mulAut_le H13.J4.center_M22
       CFSG.Sporadic.Schreier.m22_mulAut_card
   exact (Nat.le_of_dvd Nat.card_pos h1).trans h2
 
@@ -137,9 +134,9 @@ theorem index_eq_one_of_M24 {L : Subgroup G} (hLF : L = CFSG.generalizedFitting 
   obtain ⟨e⟩ := h
   have e' : (↥L ⧸ Subgroup.center ↥L) ≃* ↥CFSG.Blueprint.NativeSporadic.M24 := e
   have h1 := index_dvd_card_outer hLF hLq
-  rw [card_outer_eq_of_mulEquiv e'] at h1
+  rw [RankThree.PartOne.card_outer_eq_of_mulEquiv e'] at h1
   have h2 : Nat.card (Outer ↥CFSG.Blueprint.NativeSporadic.M24) ≤ 1 :=
-    card_outer_le_of_card_mulAut_le (c := 1) CFSG.Sporadic.Schreier.m24_center_eq_bot'
+    card_outer_le_of_card_mulAut_le (c := 1) RankThree.PartTwo.Sec21.Item21Early2Proof.center_nativeM24_eq_bot
       (by simpa using CFSG.Sporadic.Schreier.m24_mulAut_card)
   have := (Nat.le_of_dvd Nat.card_pos h1).trans h2
   have hp : L.index ≠ 0 := Subgroup.index_ne_zero_of_finite

@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.OddStandard.AltStdBalDefs
 public import CFSG.GroupTheory.CyclicSylowNormalOddComplement
 public import CFSG.LocalAnalysis.ComponentInitial.Finkelstein1977Commuting
 public import CFSG.LocalAnalysis.ComponentInitial.StandardBasics
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic
 
 public section
 
@@ -55,17 +58,6 @@ end Generic
 section Centralizer
 
 variable {G : Type*} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem le_centralizer_of_mem_isCyclic {Q : Subgroup G} (hc : IsCyclic Q) {z : G} (hz : z ∈ Q) :
-    Q ≤ centralizer ({z} : Set G) := by
-  intro q hq
-  rw [mem_centralizer_iff]
-  intro w hw
-  rw [Set.mem_singleton_iff] at hw
-  subst hw
-  have := (IsCyclic.isMulCommutative (α := Q)).is_comm.comm ⟨w, hz⟩ ⟨q, hq⟩
-  exact congrArg Subtype.val this
 
 theorem inf_centralizer_eq {K Q : Subgroup G} {z : G} (hQK : Q ≤ K) (hQ : IsPGroup 2 Q)
     (hi : ¬ 2 ∣ Q.relIndex K) (hc : IsCyclic Q) (hz : z ∈ Q)
@@ -224,7 +216,7 @@ theorem exists_conj_of_involution (d : Cyc L Q z) {w : G} (hw : w ∈ centralize
   have hgwQ : (g : G) * w * (g : G)⁻¹ ∈ Q := hgw
   have hord : orderOf ((g : G) * w * (g : G)⁻¹) = 2 := by
     rw [← MulAut.conj_apply, MulEquiv.orderOf_eq, hw2]
-  have heq := eq_of_orderOf_eq_two_of_isCyclic d.cyclic hgwQ d.mem hord d.order
+  have heq := LocalAnalysis.UniquenessCase.UC22.eq_of_orderOf_two_of_isCyclic d.cyclic hgwQ d.mem hord d.order
   refine ⟨(g : G)⁻¹, Subgroup.inv_mem _ g.2, ?_⟩
   rw [← heq]
   group
@@ -236,3 +228,32 @@ theorem Cyc.mul_self (d : Cyc L Q z) : z * z = 1 := by
 end Std
 
 end CFSG.OddStandard.AltStdBal
+
+end
+
+namespace CFSG.OddStandard.AltStdCycTwo
+open Subgroup
+open AltStdBal
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {Q : Subgroup G} {z : G}
+
+public theorem cycJ_le_inf (d : Cyc L Q z) :
+    Q ≤ centralizer (L : Set G) ⊓ centralizer ({z} : Set G) :=
+  le_inf d.le (le_centralizer_of_mem_isCyclic d.cyclic d.mem)
+
+end CFSG.OddStandard.AltStdCycTwo
+
+namespace CFSG.OddStandard.AltStdCycTwo
+open Subgroup
+open AltStdBal
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {Q : Subgroup G} {z : G}
+
+public theorem cycJ_odd_relIndex (d : Cyc L Q z) :
+    ¬ 2 ∣ Q.relIndex (centralizer (L : Set G) ⊓ centralizer ({z} : Set G)) := by
+  intro h2
+  apply d.odd_index
+  exact h2.trans (Dvd.intro _ (relIndex_mul_relIndex Q _ (centralizer (L : Set G))
+    (cycJ_le_inf d) inf_le_left))
+
+end CFSG.OddStandard.AltStdCycTwo

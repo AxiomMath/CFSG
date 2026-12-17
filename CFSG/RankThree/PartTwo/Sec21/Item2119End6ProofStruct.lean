@@ -28,10 +28,8 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.B2Thompson
 public import CFSG.Quasithin.Vol2.KGFactC31RuRef
@@ -70,13 +68,15 @@ public import CFSG.RankThree.PartTwo.Sec4.Statements423
 public import CFSG.RankThree.PartTwo.Sec4.StatementsGraphField
 public import CFSG.Sporadic.HeldB.Common
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Schreier.RuPair
 public import CFSG.Sporadic.Schreier.RuSylow
 public import Certificates.Certificate2195
 public import Certificates.Certificate3157
-public import Certificates.Certificate3164
-public import Certificates.Certificate7233Base
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -181,7 +181,7 @@ theorem item2127Struct_of (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6) : Item2127St
     Sec6.le_normalizer_of_mem_thetaComponentsAt h45 hG4 hAe hcA hc1 L hLc
   have hcL : c ∉ L := (Item21Late2Proof.frame_of h45 h66 hcfg).1
   have hcd : c ∉ Subgroup.zpowers d := fun h => hcL ((Subgroup.zpowers_le.mpr hdL) h)
-  have hdc : d ∉ Subgroup.zpowers c := Item2119End4Proof.not_mem_zpowers_symm hc3 hd1 hcd
+  have hdc : d ∉ Subgroup.zpowers c := not_mem_zpowers_symm hc3 hd1 hcd
   obtain ⟨eL⟩ := hP.l34
   have hLs : L ∈ lStar A :=
     lZeroStar_subset_lStar A (lZeroStarAt_subset_lZeroStar A c hpairs.2.2.1)
@@ -190,10 +190,10 @@ theorem item2127Struct_of (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6) : Item2127St
     refine Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr
       ⟨hcA, Sec6.mem_thetaQuotCentralizer_of_mem_thetaComponentsAt hLc⟩) ?_
     rw [Nat.card_zpowers, orderOf_eq_prime hc3 hc1]
-    exact Sec6.card_le_three_of_isCyclic (h66 G hpair.standing A hpair.mem_S L hLs)
+    exact casegamma_card_le_three_of_cyclic (h66 G hpair.standing A hpair.mem_S L hLs)
       fun y hy => h3 y hy.1
   have hZ : Subgroup.center (lBar L) = ⊥ :=
-    Item2119End3Proof.center_eq_bot_of_mulEquiv' eL
+    GorensteinWalter.center_eq_bot_of_mulEquiv eL
       (Item21Early2Proof.center_projSL_three_eq_bot (by norm_num) (by decide))
   obtain ⟨hFe, hF27, hFAL, hAF, ⟨eQ⟩⟩ := hF
   have hFc : ∀ x ∈ F, ∀ y ∈ F, x * y = y * x := fun x hx y hy =>
@@ -292,7 +292,7 @@ theorem item2127Struct_of (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6) : Item2127St
   have hcF : c ∈ F := (Subgroup.zpowers_le.mpr hyK.1) hcy
   set M := Subgroup.zpowers c ⊔ Subgroup.zpowers d with hMdef
   have hM9 : Nat.card M = 9 :=
-    Item21LateProof.card_zpowers_sup_zpowers (hcomm c hcA d hdA) hc3 hd3 hc1 hdc
+    HardMathSupport.Solomon.Coordinator.l3b_card_sup_zpowers (hcomm c hcA d hdA) hc3 hd3 hc1 hdc
   have hMF : M ≤ F := sup_le (Subgroup.zpowers_le.mpr hcF) (Subgroup.zpowers_le.mpr hdF)
   have hMA : M ≤ A := sup_le (Subgroup.zpowers_le.mpr hcA) (Subgroup.zpowers_le.mpr hdA)
   have hexp : ∀ x ∈ A ⊔ F, x ^ 3 = 1 := by
@@ -317,7 +317,7 @@ theorem item2127Struct_of (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6) : Item2127St
     intro τ hτ
     obtain ⟨h, hN, hhS, rfl⟩ := Sec4.mem_autThetaQuot_iff.mp hτ
     exact Sec4.mem_autThetaQuot_iff.mpr ⟨h, hN, Subgroup.mem_sup_right hhS.1, rfl⟩
-  obtain ⟨e, heA, heM⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne hMA (fun h => by
+  obtain ⟨e, heA, heM⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne hMA (fun h => by
     rw [h, h27A] at hM9
     norm_num at hM9))
   have he1 : e ≠ 1 := fun h => heM (h ▸ M.one_mem)

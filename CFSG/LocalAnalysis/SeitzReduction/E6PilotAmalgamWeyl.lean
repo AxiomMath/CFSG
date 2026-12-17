@@ -103,8 +103,8 @@ theorem map_conj_rep_subgroupOf_rootSpan (N : E6Neighbour) {S : Set (Fin (Tag.ra
       (rootSpan .E6 K ((fun α => N.weyl • α) '' S)).subgroupOf (adjointGroup .E6 K) := by
   apply Subgroup.map_injective (adjointGroup .E6 K).subtype_injective
   rw [map_conj_map_subtype_E6, subgroupOf_map_subtype, subgroupOf_map_subtype,
-    inf_of_le_left (rootSpan_le_adjointGroup_E6 S),
-    inf_of_le_left (rootSpan_le_adjointGroup_E6 _), map_conj_rep_rootSpan N hS]
+    inf_of_le_left (RankThree.Lattice.e6RootSpan_le_adjointGroup S),
+    inf_of_le_left (RankThree.Lattice.e6RootSpan_le_adjointGroup _), map_conj_rep_rootSpan N hS]
 
 theorem map_conj_rep_a5Levi (N : E6Neighbour) :
     (a5Levi K).map (MulAut.conj (N.rep K)).toMonoidHom = N.levi K := by

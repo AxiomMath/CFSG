@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.SurvivorCommutator
 public import CFSG.LocalAnalysis.AGLEmbedding.Sp62Orbit
 public import CFSG.LocalAnalysis.AGLEmbedding.ResidualTools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_2
 
 public section
 
@@ -17,42 +21,11 @@ section Perfect
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem map_conj_map_conj_inv {Y : Type*} [Group Y] (A : Subgroup Y) (g : Y) :
-    (A.map (MulAut.conj g).toMonoidHom).map (MulAut.conj g⁻¹).toMonoidHom = A := by
-  rw [Subgroup.map_map]
-  ext x
-  constructor
-  · rintro ⟨a, ha, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using ha
-  · intro hx
-    exact ⟨x, hx, by simp [MulAut.conj_apply, mul_assoc]⟩
-
-omit [Finite G] in
-theorem barM_perfect {M V : Subgroup G} (hVM : V ≤ M) (hVV : ⁅V, V⁆ = V) :
-    ⁅barM M V, barM M V⁆ = barM M V := by
-  refine le_antisymm ((commutator_barM_le M V).trans (by rw [hVV])) ?_
-  conv_lhs => rw [← hVV]
-  refine barM_le_of_le_preimage ?_
-  rw [Subgroup.commutator_le]
-  intro x hx y hy
-  refine (mem_preM (M.mul_mem (M.mul_mem (M.mul_mem (hVM hx) (hVM hy)) (M.inv_mem (hVM hx)))
-    (M.inv_mem (hVM hy)))).mpr ?_
-  have e : (⟨x * y * x⁻¹ * y⁻¹,
-      M.mul_mem (M.mul_mem (M.mul_mem (hVM hx) (hVM hy)) (M.inv_mem (hVM hx)))
-      (M.inv_mem (hVM hy))⟩ : M) = ⁅(⟨x, hVM hx⟩ : M), ⟨y, hVM hy⟩⁆ := by
-    ext
-    simp [commutatorElement_def]
-  rw [e, map_commutatorElement]
-  exact Subgroup.commutator_mem_commutator
-    (Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.mpr hx))
-    (Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.mpr hy))
-
-omit [Finite G] in
 theorem le_pCoreOf_of_perfect {M V : Subgroup G} (hVM : V ≤ M) (hVV : ⁅V, V⁆ = V)
     {A B : Subgroup (↥M ⧸ CFSG.pCore 2 ↥M)} (hVA : barM M V ≤ A) (hVB : barM M V ≤ B)
     (hAB : ⁅A, B⁆ = ⊥) : V ≤ pCoreOf 2 M := by
   have hbot : barM M V = ⊥ := by
-    rw [← barM_perfect hVM hVV, eq_bot_iff, ← hAB]
+    rw [← AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.barM_perfect hVM hVV, eq_bot_iff, ← hAB]
     exact Subgroup.commutator_mono hVA hVB
   intro v hv
   have hmem : QuotientGroup.mk' (CFSG.pCore 2 ↥M) ⟨v, hVM hv⟩ ∈ barM M V :=
@@ -111,7 +84,7 @@ theorem D1Sp62Data.false_of_ne (h : D1Sp62Data P M H R V) (h84 : Asc81bEightFour
         intro heq
         apply hne
         have hk' : k⁻¹ ∈ H ⊓ M := (H ⊓ M).inv_mem hk
-        rw [← map_conj_map_conj_inv L' k, barM_map_conj hk'.2, heq, hLb, ← barM_map_conj hk'.2]
+        rw [← conj_conj_inv L' k, barM_map_conj hk'.2, heq, hLb, ← barM_map_conj hk'.2]
         exact h.barM_conj_eq hB3 hL hk'
       exact Subgroup.commutator_eq_bot_iff_le_centralizer.mp
         (CFSG.ComponentClassification.LocalComponents.commute_of_ne _ _ hLk.component hLc hne')
@@ -168,7 +141,7 @@ theorem D1Sp62Data.barM_map_conj_eq (h : D1Sp62Data P M H R V) (h84 : Asc81bEigh
       have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
       obtain ⟨a, ha⟩ := hy3 ⟨y, Subgroup.mem_zpowers y⟩
       have hya : y ^ 3 ^ a = 1 := by simpa using congrArg Subtype.val ha
-      exact isPGroup_zpowers_of_pow_prime_pow_eq_one (by rw [hy', conj_pow, hya]; group)
+      exact isPGroup_zpowers_of_pow_eq_one (by rw [hy', conj_pow, hya]; group)
     have hy1 : y' ≠ 1 := by
       intro h1
       apply hyl

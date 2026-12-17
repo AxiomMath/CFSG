@@ -25,8 +25,8 @@ theorem ggLieF4Plane_image_eq
   exact CFSG.StandardType.F4ExplicitPos.OddKernelOrbit.f4_joint_componentRoots_image_eq_of_odd D ρ
     h.frob a₁ a₂ h.mem₁ h.mem₂ (p := 3) (by decide)
     (fun γ _ => CFSG.StandardType.TableCRes.rootChar_pow_eq_one_of_forall
-      (pow_eq_one_of_rootDiagUnit_pow h.pow₁) γ)
+      (LangSeven.langSeven2_forall_pow_eq_one_of_rootDiagUnit h.pow₁) γ)
     (fun γ _ => CFSG.StandardType.TableCRes.rootChar_pow_eq_one_of_forall
-      (pow_eq_one_of_rootDiagUnit_pow h.pow₂) γ) i
+      (LangSeven.langSeven2_forall_pow_eq_one_of_rootDiagUnit h.pow₂) γ) i
 
 end CFSG.StandardType.LieCore

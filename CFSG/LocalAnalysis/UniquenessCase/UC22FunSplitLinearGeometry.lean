@@ -516,7 +516,7 @@ theorem linearFrameBlock_mem_fundamentalSubgroups
     linearFrameBlock (GaloisField p f) m k ∈
       fundamentalSubgroups .PSL (modelUniv .PSL (2 * m + 1 + 1) p f hp.out).D := by
   have h2 : (2 : GaloisField p f) ≠ 0 :=
-    CFSG.ClassicalInvolution.RouteD.two_ne_zero_galoisField hp2
+    ClassicalInvolution.Q3.two_ne_zero_of_ne_two hp2
   have hR : linearFrameBlock (GaloisField p f) m k ∈
       longRootSet (K := GaloisField p f) (by omega : 2 ≤ (2 * m + 1) + 1) :=
     ⟨linearFrameInvolution (GaloisField p f) m k, isLongRootSL2_linearFrameBlock h2 k⟩
@@ -532,7 +532,7 @@ theorem Lc_mem_fundamentalSubgroups_psl_odd
     Lc (GaloisField p f) T ∈ fundamentalSubgroups .PSL
       (modelUniv .PSL (2 * m + 1 + 1 + 1) p f hp.out).D := by
   have h2 : (2 : GaloisField p f) ≠ 0 :=
-    CFSG.ClassicalInvolution.RouteD.two_ne_zero_galoisField hp2
+    ClassicalInvolution.Q3.two_ne_zero_of_ne_two hp2
   have hR := Lc_mem_longRootSet h2 (by omega : 2 ≤ 2 * m + 1 + 1 + 1) T
   have h := CFSG.ClassicalInvolution.RouteD.longRootSet_subset_fundamentalSubgroups_psl
     (m := 2 * m + 1 + 1) (by omega : 2 ≤ (2 * m + 1 + 1) + 1) hR
@@ -545,7 +545,7 @@ theorem oddLinearFrameBlock_mem_fundamentalSubgroups
     linearFrameBlock (GaloisField p f) m k 1 ∈ fundamentalSubgroups .PSL
       (modelUniv .PSL (2 * m + 1 + 1 + 1) p f hp.out).D := by
   have h2 : (2 : GaloisField p f) ≠ 0 :=
-    CFSG.ClassicalInvolution.RouteD.two_ne_zero_galoisField hp2
+    ClassicalInvolution.Q3.two_ne_zero_of_ne_two hp2
   have hR : linearFrameBlock (GaloisField p f) m k 1 ∈
       longRootSet (K := GaloisField p f) (by omega : 2 ≤ (2 * m + 1 + 1) + 1) :=
     ⟨linearFrameInvolution (GaloisField p f) m k 1, isLongRootSL2_linearFrameBlock h2 k 1⟩
@@ -566,7 +566,7 @@ theorem map_linear_fundamental_eq_of_commutes_other_coordinates
       Commutes (R.map ψ) ((linearFrameBlock (GaloisField p f) m j).map ψ)) :
     R.map ψ = (linearFrameBlock (GaloisField p f) m k).map ψ := by
   have h2 : (2 : GaloisField p f) ≠ 0 :=
-    CFSG.ClassicalInvolution.RouteD.two_ne_zero_galoisField hp2
+    ClassicalInvolution.Q3.two_ne_zero_of_ne_two hp2
   change R ∈ fundamentalSubgroups .PSL
     (CFSG.LieType.Universal.SpecialLinear.rootDatum (2 * m + 1) (GaloisField p f)) at hR
   have hRlong := CFSG.ClassicalInvolution.RouteD.fundamentalSubgroups_psl_subset
@@ -589,7 +589,7 @@ theorem exists_full_coordinate_frame_funSet_psl_even
         Set.range (fun k : Fin (m + 1) =>
           ((linearFrameBlock (GaloisField p f) m k).map ψ).map (MulAut.conj c).toMonoidHom) := by
   let F := GaloisField p f
-  have h2 : (2 : F) ≠ 0 := CFSG.ClassicalInvolution.RouteD.two_ne_zero_galoisField hp2
+  have h2 : (2 : F) ≠ 0 := ClassicalInvolution.Q3.two_ne_zero_of_ne_two hp2
   have hmodel : ∀ k : Fin (m + 1), linearFrameBlock F m k ∈
       fundamentalSubgroups .PSL (modelUniv .PSL (2 * m + 1 + 1) p f hp.out).D := fun k =>
     linearFrameBlock_mem_fundamentalSubgroups hp2 hm k
@@ -699,7 +699,7 @@ theorem nonempty_equiv_perm_funSet_psl_even
   have hρ : Function.Surjective (conjPermHom (le_refl (conjSetStab Δ))) :=
     surjective_conjPermHom_of_indexed_conjugations e fun σ => by
       obtain ⟨g, hg⟩ := exists_conj_linearFrameBlock_permutation hm
-        (CFSG.ClassicalInvolution.RouteD.two_ne_zero_galoisField hp2) σ
+        (ClassicalInvolution.Q3.two_ne_zero_of_ne_two hp2) σ
       refine ⟨ψc g, fun k => ?_⟩
       change ((linearFrameBlock (GaloisField p f) m k).map ψc).map
         (MulAut.conj (ψc g)).toMonoidHom =
@@ -805,7 +805,7 @@ theorem exists_full_coordinate_frame_funSet_psl_odd
         Set.range (fun k : Fin (m + 1) =>
           ((linearFrameBlock (GaloisField p f) m k 1).map ψ).map (MulAut.conj c).toMonoidHom) := by
   let F := GaloisField p f
-  have h2 : (2 : F) ≠ 0 := CFSG.ClassicalInvolution.RouteD.two_ne_zero_galoisField hp2
+  have h2 : (2 : F) ≠ 0 := ClassicalInvolution.Q3.two_ne_zero_of_ne_two hp2
   have hmodel : ∀ k : Fin (m + 1), linearFrameBlock F m k 1 ∈
       fundamentalSubgroups .PSL (modelUniv .PSL (2 * m + 1 + 1 + 1) p f hp.out).D := fun k =>
     oddLinearFrameBlock_mem_fundamentalSubgroups hp2 k
@@ -919,7 +919,7 @@ theorem nonempty_equiv_perm_funSet_psl_odd
   have hρ : Function.Surjective (conjPermHom (le_refl (conjSetStab Δ))) :=
     surjective_conjPermHom_of_indexed_conjugations e fun σ => by
       obtain ⟨g, hg⟩ := exists_conj_oddLinearFrameBlock_permutation
-        (CFSG.ClassicalInvolution.RouteD.two_ne_zero_galoisField hp2) σ
+        (ClassicalInvolution.Q3.two_ne_zero_of_ne_two hp2) σ
       refine ⟨ψc g, fun k => ?_⟩
       change ((linearFrameBlock (GaloisField p f) m k 1).map ψc).map
         (MulAut.conj (ψc g)).toMonoidHom =
@@ -997,7 +997,7 @@ theorem centralizingLayer_funSet_eq_triple_map_of_psl_odd
   rw [hΓ]
   let Γ := {x : X | ∃ j : Fin (m + 1), j ≠ k ∧ x ∈ (linearFrameBlock F m j 1).map ψc}
   let D := CFSG.SeitzReduction.LinearPilot.blockSpecialLinear (K := F) (linearFrameTriple m k)
-  have h2 : (2 : F) ≠ 0 := CFSG.ClassicalInvolution.RouteD.two_ne_zero_galoisField hp2
+  have h2 : (2 : F) ≠ 0 := ClassicalInvolution.Q3.two_ne_zero_of_ne_two hp2
   apply le_antisymm
   · refine iSup₂_le fun L hL => ?_
     obtain ⟨R, hR, rfl⟩ := hreal L hL.1

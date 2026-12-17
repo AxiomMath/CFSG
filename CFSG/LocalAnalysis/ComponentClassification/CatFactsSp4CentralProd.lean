@@ -24,16 +24,6 @@ theorem ne_bot_of_isPComponent {p : ℕ} {X M : Subgroup G}
   rw [hbot, Subgroup.bot_subgroupOf] at this
   exact not_nontrivial _ this
 
-theorem exists_mul_ne_of_isQuasisimple {E : Subgroup G} (hE : CFSG.IsQuasisimple E) :
-    ∃ x ∈ E, ∃ y ∈ E, x * y ≠ y * x := by
-  obtain ⟨-, -, a, b, hab⟩ := hE
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective b
-  refine ⟨x, x.2, y, y.2, fun h => hab ?_⟩
-  rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
-  congr 1
-  exact Subtype.ext h
-
 variable [Finite G]
 
 theorem pComponent_eq_of_centralProduct {p : ℕ} {C X E₁ E₂ M : Subgroup G} (hXC : X ≤ C)
@@ -68,7 +58,7 @@ theorem pComponent_eq_of_centralProduct {p : ℕ} {C X E₁ E₂ M : Subgroup G}
       E ≤ M ∨ ∀ e ∈ E, ∀ m ∈ M, e * m = m * e := by
     intro E hEC hE
     rcases LocalComponents.subnormal_contains_or_commutes (E.subgroupOf C) (M.subgroupOf C)
-        ((CFSG.isComponent_iff_open _).mp hE) (Components.chain_of_mathlib_subnormal hMsub)
+        ((CFSG.isComponent_iff_open _).mp hE) (Open.IsSubnormal.of_mathlib hMsub)
       with h | h
     · left
       intro e he
@@ -100,7 +90,7 @@ theorem pComponent_eq_of_centralProduct {p : ℕ} {C X E₁ E₂ M : Subgroup G}
       intro E E' hq' hc
       by_contra hcon
       push Not at hcon
-      obtain ⟨x, hx, y, hy, hxy⟩ := exists_mul_ne_of_isQuasisimple hq'
+      obtain ⟨x, hx, y, hy, hxy⟩ := GH74.GLS.Th2.HY.exists_not_commute_of_isQuasisimple hq'
       exact hxy (hc x (hcon x hx) y hy)
     obtain ⟨x₂, hx₂, hx₂'⟩ := hw E₁ E₂ hq₂ hcomm
     obtain ⟨x₁, hx₁, hx₁'⟩ := hw E₂ E₁ hq₁ fun a ha b hb => (hcomm b hb a ha).symm
@@ -118,7 +108,7 @@ theorem pComponent_eq_of_centralProduct {p : ℕ} {C X E₁ E₂ M : Subgroup G}
         obtain ⟨m, hm, rfl⟩ := hk
         refine ⟨m * e' * m⁻¹, ?_, by rw [map_mul, map_mul, map_inv]⟩
         exact hEn m (hMX hm) e' he'
-      rcases LocalAnalysis.ComponentInitial.quasisimple_normal_subgroups hKc.1 hnorm with htop | hc
+      rcases LocalCores.quasisimple_normal_subgroups hKc.1 hnorm with htop | hc
       · exfalso
         apply hne
         apply le_antisymm hle
@@ -128,7 +118,7 @@ theorem pComponent_eq_of_centralProduct {p : ℕ} {C X E₁ E₂ M : Subgroup G}
           ⟨e, he, rfl⟩
         have h := Subgroup.mem_center_iff.mp (hc hmem) ⟨k, hk⟩
         exact (congrArg Subtype.val h).symm
-    obtain ⟨k₁, hk₁, k₂, hk₂, hk⟩ := exists_mul_ne_of_isQuasisimple hKc.1
+    obtain ⟨k₁, hk₁, k₂, hk₂, hk⟩ := GH74.GLS.Th2.HY.exists_not_commute_of_isQuasisimple hKc.1
     apply hk
     rw [← hmap] at hk₁
     obtain ⟨m, hm, rfl⟩ := hk₁

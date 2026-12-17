@@ -41,7 +41,7 @@ theorem good_b {b : G} {J B : Subgroup G} {b₁ b₂ : G} (h4 : FF79Sec4 b J B b
   have hqb : q ∈ Cen b := (hQle hq).1
   have hqσ : q ∈ Cen σ := (hQle hq).2
   have hqN : q ∈ Nor J := S.cen_le_nor hqb
-  have hqσc : q * σ = σ * q := (s43_cen_comm hqσ).symm
+  have hqσc : q * σ = σ * q := (cen_comm hqσ).symm
   have hq2 : Is2El q := Is2El.of_mem_pGroup hQ hq
   let ρ := normAut J e
   let σ' : Nor J := ⟨σ, hσN⟩
@@ -92,7 +92,7 @@ theorem good_b {b : G} {J B : Subgroup G} {b₁ b₂ : G} (h4 : FF79Sec4 b J B b
   have hcs : e s = c := e.apply_symm_apply c
   have hsσ : σ * (s : G) * σ⁻¹ = s := (normAut_eq_self_iff J e σ' s).mp (by rw [hcs]; exact hcfix)
   have hsC : (s : G) ∈ Cen b ⊓ Cen σ :=
-    ⟨S.J_le_cen s.2, s43_mem_cen (by
+    ⟨S.J_le_cen s.2, m42_mem_cen (by
       calc σ * (s : G) = (σ * s * σ⁻¹) * σ := by group
         _ = s * σ := by rw [hsσ])⟩
   have hcommQ : (s : G) * q * (s : G)⁻¹ * q⁻¹ ∈ Q :=

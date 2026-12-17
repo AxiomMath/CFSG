@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem25Q
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -173,7 +176,7 @@ theorem phi_surjective_three
     rw [hbot, Subgroup.mem_bot] at h1
     exact huV ((hD.phi_eq_one_iff ⟨u, huR⟩).mp (Subtype.ext h1))
   have hyB : y ∈ Subgroup.normalizer (B : Set G) := by
-    refine mem_normalizer_of_conj_mem fun b hb => ?_
+    refine mem_normalizer_of_forall_conj_mem fun b hb => ?_
     obtain ⟨_, ⟨r, rfl⟩, rfl⟩ := hb
     have hyr : y * (r : G) * y⁻¹ ∈ RR T U :=
       (Subgroup.mem_normalizer_iff.mp (hYN hyY) r).mp r.2
@@ -216,13 +219,6 @@ theorem inf_centralizer_V_eq_three
     ring
   omega
 
-theorem card_GL_three :
-    Nat.card (Matrix.GeneralLinearGroup (Fin 3) (ZMod 2)) = 168 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine (Matrix.card_GL_field (𝔽 := ZMod 2) _).trans ?_
-  rw [ZMod.card]
-  simp [Fin.prod_univ_succ]
-
 theorem card_T_le_three
     (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (h323 : Stmt3_2_3)
     (h1216 : Stmt12_2_16) (h1220 : Stmt12_2_20) [Finite G] {T L V H P U I : Subgroup G} {h : G}
@@ -244,7 +240,7 @@ theorem card_T_le_three
   have hcard := card_eq_card_inf_mul (K := Subgroup.centralizer (V : Set G)) α
     (fun t => A4.actionOn_eq_one_iff hTV t)
   have hAut : Nat.card (MulAut ↥V) = 168 := by
-    rw [Nat.card_congr (CFSG.SectionRank.Ccomm.elemAutEquivGL e3).toEquiv, card_GL_three]
+    rw [Nat.card_congr (CFSG.SectionRank.Ccomm.elemAutEquivGL e3).toEquiv, card_GL_three_two]
   have hrange : Nat.card α.range ≤ 8 := by
     have h2 : IsPGroup 2 α.range :=
       (hH.sylow.1 : IsPGroup 2 T).of_surjective α.rangeRestrict α.rangeRestrict_surjective

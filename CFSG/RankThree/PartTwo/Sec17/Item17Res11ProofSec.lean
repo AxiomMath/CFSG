@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec17.Item17Res11ProofFrob
 public import Mathlib.Order.CompletePartialOrder
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -10,13 +13,6 @@ namespace CFSG.RankThree.PartTwo.Sec17.Proof17Res11
 open scoped commutatorElement
 
 variable {G : Type*} [Group G]
-
-theorem mem_normalizer_inf {H K : Subgroup G} {g : G} (hH : g ∈ Subgroup.normalizer (H : Set G))
-    (hK : g ∈ Subgroup.normalizer (K : Set G)) :
-    g ∈ Subgroup.normalizer ((H ⊓ K : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hH hK ⊢
-  intro x
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, hH x, hK x]
 
 theorem mem_of_pow_two_pow_eq_one [Finite G] {R : Subgroup G} {x : G} {m j : ℕ} (hm : Odd m)
     (h2 : x ^ 2 ^ j = 1) (hxm : x ^ m ∈ R) : x ∈ R := by
@@ -50,11 +46,11 @@ theorem conj_mem_of_commutator_le {P R : Subgroup G} (hPP : ⁅P, P⁆ ≤ R) {x
     have e : a * b * x * (a * b)⁻¹ * x⁻¹ =
         a * (b * x * b⁻¹ * x⁻¹) * a⁻¹ * (a * x * a⁻¹ * x⁻¹) := by group
     rw [e]
-    exact mul_mem (conj_mem haR (hb x hx)) (ha x hx)
+    exact mul_mem (uq_conj_mem haR (hb x hx)) (ha x hx)
   inv_mem' := by
     rintro a ⟨haX, haP, haR, ha⟩
     refine ⟨inv_mem haX, inv_mem haP, inv_mem haR, fun x hx => ?_⟩
-    have hx' : a⁻¹ * x * a⁻¹⁻¹ ∈ P := conj_mem (inv_mem haP) hx
+    have hx' : a⁻¹ * x * a⁻¹⁻¹ ∈ P := uq_conj_mem (inv_mem haP) hx
     have e : a⁻¹ * x * a⁻¹⁻¹ * x⁻¹ =
         (a * (a⁻¹ * x * a⁻¹⁻¹) * a⁻¹ * (a⁻¹ * x * a⁻¹⁻¹)⁻¹)⁻¹ := by group
     rw [e]
@@ -68,11 +64,11 @@ theorem le_normalizer_secCen [Finite G] {X P R : Subgroup G}
   obtain ⟨hyX, hyP, hyR, hy'⟩ := hy
   refine ⟨mul_mem (mul_mem hg hyX) (inv_mem hg), mul_mem (mul_mem (hXP hg) hyP)
     (inv_mem (hXP hg)), mul_mem (mul_mem (hXR hg) hyR) (inv_mem (hXR hg)), fun x hx => ?_⟩
-  have hx' : g⁻¹ * x * g⁻¹⁻¹ ∈ P := conj_mem (inv_mem (hXP hg)) hx
+  have hx' : g⁻¹ * x * g⁻¹⁻¹ ∈ P := uq_conj_mem (inv_mem (hXP hg)) hx
   have e : g * y * g⁻¹ * x * (g * y * g⁻¹)⁻¹ * x⁻¹ =
       g * (y * (g⁻¹ * x * g⁻¹⁻¹) * y⁻¹ * (g⁻¹ * x * g⁻¹⁻¹)⁻¹) * g⁻¹ := by group
   rw [e]
-  exact conj_mem (hXR hg) (hy' _ hx')
+  exact uq_conj_mem (hXR hg) (hy' _ hx')
 
 theorem le_of_odd_section [Finite G] {M T U P R X : Subgroup G} {c : G} {m : ℕ} (hm : Odd m)
     (hRP : R ≤ P) (hPP : ⁅P, P⁆ ≤ R) (hodd : ∀ x ∈ P, x ^ m ∈ R) (hP3 : ¬ 3 ∣ Nat.card P)
@@ -92,12 +88,12 @@ theorem le_of_odd_section [Finite G] {M T U P R X : Subgroup G} {c : G} {m : ℕ
   have hR3 : ¬ 3 ∣ Nat.card R := fun h => hP3 (h.trans (Subgroup.card_dvd_of_le hRP))
   have hcP : c ∈ Subgroup.normalizer (P : Set G) := hXP hcX
   have hcD : c ∈ Subgroup.normalizer ((P ⊓ M : Subgroup G) : Set G) :=
-    mem_normalizer_inf hcP (Subgroup.le_normalizer hcM)
+    mem_normalizer_inf_of_mem hcP (Subgroup.le_normalizer hcM)
   have hc3' : c * c * c = 1 := by rw [← pow_three', hc3]
   have hfpf : ∀ x ∈ P, x * (c * x * c⁻¹) * (c * (c * x * c⁻¹) * c⁻¹) ∈ P ⊓ M := by
     intro x hx
-    have hxc : c * x * c⁻¹ ∈ P := conj_mem hcP hx
-    have hxcc : c * (c * x * c⁻¹) * c⁻¹ ∈ P := conj_mem hcP hxc
+    have hxc : c * x * c⁻¹ ∈ P := uq_conj_mem hcP hx
+    have hxcc : c * (c * x * c⁻¹) * c⁻¹ ∈ P := uq_conj_mem hcP hxc
     have hzP : x * (c * x * c⁻¹) * (c * (c * x * c⁻¹) * c⁻¹) ∈ P :=
       mul_mem (mul_mem hx hxc) hxcc
     have e1 : c * (c * (c * x * c⁻¹) * c⁻¹) * c⁻¹ = x := by
@@ -131,8 +127,8 @@ theorem le_of_odd_section [Finite G] {M T U P R X : Subgroup G} {c : G} {m : ℕ
     intro u hu x hx
     have huX := hUX hu
     exact conj_mul_inv_mem_of_fpf (hPP.trans hRD) hm (fun y hy => hRD (hodd y hy)) hc3 hcP hcD
-      (hXP huX) (mem_normalizer_inf (hXP huX) (Subgroup.le_normalizer (hUM hu)))
-      (hU2 u hu) (hUab u hu _ (conj_mem hcU hu)) (hUc u hu) hfpf hx
+      (hXP huX) (mem_normalizer_inf_of_mem (hXP huX) (Subgroup.le_normalizer (hUM hu)))
+      (hU2 u hu) (hUab u hu _ (uq_conj_mem hcU hu)) (hUc u hu) hfpf hx
   have hUR : ∀ u ∈ U, ∀ x ∈ P, u * x * u⁻¹ * x⁻¹ ∈ R := by
     intro u hu x hx
     have hdD := hfrob u hu x hx
@@ -145,7 +141,7 @@ theorem le_of_odd_section [Finite G] {M T U P R X : Subgroup G} {c : G} {m : ℕ
         one_mul]
     have hV : u * (u * x * u⁻¹ * x⁻¹) * u⁻¹ * (u * x * u⁻¹ * x⁻¹)⁻¹ ∈ T := by
       have h1 : (u * x * u⁻¹ * x⁻¹) * u⁻¹ * (u * x * u⁻¹ * x⁻¹)⁻¹ ∈ T :=
-        conj_mem (hMT hdD.2) (inv_mem (hUT hu))
+        uq_conj_mem (hMT hdD.2) (inv_mem (hUT hu))
       rw [show u * (u * x * u⁻¹ * x⁻¹) * u⁻¹ * (u * x * u⁻¹ * x⁻¹)⁻¹ =
         u * ((u * x * u⁻¹ * x⁻¹) * u⁻¹ * (u * x * u⁻¹ * x⁻¹)⁻¹) by group]
       exact mul_mem (hUT hu) h1
@@ -167,7 +163,7 @@ theorem le_of_odd_section [Finite G] {M T U P R X : Subgroup G} {c : G} {m : ℕ
   have h1 : x⁻¹ * (c * x * c⁻¹) ∈ R := by
     have h := hcC.2.2.2 x hx
     rw [show x⁻¹ * (c * x * c⁻¹) = x⁻¹ * (c * x * c⁻¹ * x⁻¹) * x⁻¹⁻¹ by group]
-    exact conj_mem_of_commutator_le hPP (inv_mem hx) (mul_mem (conj_mem hcP hx) (inv_mem hx)) h
+    exact conj_mem_of_commutator_le hPP (inv_mem hx) (mul_mem (uq_conj_mem hcP hx) (inv_mem hx)) h
   obtain ⟨x', hx', hcx'⟩ := exists_commute_of_coset hc3 (hXR hcX) hR3 h1
   have hx'M : x' ∈ M := hCc (Subgroup.mem_centralizer_singleton_iff.mpr (by
     calc x' * c = (c * x' * c⁻¹) * c := by rw [hcx']
@@ -283,7 +279,7 @@ theorem le_of_isSolvable [Finite G] {O M Γ : Subgroup G} {a m : ℕ} (hO : Grou
     have hPoP : Po ≤ ds n := fun x hx => hx.1
     have hΓPo : Γ ≤ Subgroup.normalizer (Po : Set G) := fun g hg =>
       Subgroup.mem_normalizer_fintype fun x hx =>
-        ⟨conj_mem (hdsΓ n hg) hx.1, by rw [conj_pow]; exact conj_mem (hdsΓ (n + 1) hg) hx.2⟩
+        ⟨uq_conj_mem (hdsΓ n hg) hx.1, by rw [conj_pow]; exact uq_conj_mem (hdsΓ (n + 1) hg) hx.2⟩
     have hPoM : Po ≤ M := hstepA _ Po hRPo (hPoP.trans (hdsO n)) (hdsΓ (n + 1)) hΓPo
       ((Subgroup.commutator_mono hPoP hPoP).trans hPP) (fun x hx => hx.2) hRM
     refine hstepB Po (ds n) hPoP (hdsO n) hΓPo (hdsΓ n) (hPP.trans hRPo) (fun x hx => ?_) hPoM

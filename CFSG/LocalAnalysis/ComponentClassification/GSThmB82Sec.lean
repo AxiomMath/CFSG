@@ -46,6 +46,9 @@ public import Certificates.Certificate96
 public import Certificates.Certificate97
 public import Certificates.Certificate98
 public import Certificates.Certificate99
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Adapters.LieModelSimple
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -58,19 +61,6 @@ open scoped commutatorElement
 namespace Eight2
 
 variable {X : Type} [Group X] [Finite X]
-
-theorem oddLieType_of_lieModel {G : Type} [Group G] {t : Assembly.LowTwoRank.StatedLieTag}
-    {n p f : ℕ}
-    (h : Blueprint.LieModel G t n p f) (hp : p.Prime) (hp2 : p ≠ 2) (ht : t ≠ .twistedB2) :
-    Blueprint.OddLieType G := by
-  refine ⟨t, n, p, f, hp, hp2, ?_, h⟩
-  rcases h with ⟨-, hm⟩ | ⟨hn, -, hm⟩ | ⟨hn, -, hm⟩ | ⟨-, rfl, -⟩
-  · exact hm.1
-  · subst hn
-    exact hm.1
-  · subst hn
-    exact hm.1
-  · exact absurd rfl ht
 
 theorem genFitting_eq_top_of_simple [IsSimpleGroup X] : GeneralizedFitting.subgroup X = ⊤ :=
   (CFSG.generalizedFitting_eq_componentClassification X).symm.trans
@@ -126,7 +116,7 @@ theorem fusionZStar_eq_bot_of_simple {Y : Type*} [Group Y] [Finite Y] [IsSimpleG
   have hZ' : center (Y ⧸ pPrimeCore 2 Y) = ⊥ := by
     have e : Y ⧸ pPrimeCore 2 Y ≃* Y :=
       (QuotientGroup.quotientMulEquivOfEq hO).trans QuotientGroup.quotientBot
-    exact center_eq_bot_of_mulEquiv e.symm hZ
+    exact center_eq_bot_congr e.symm hZ
   rw [fusionZStar_eq_of_center_eq_bot hZ', hO]
 
 structure Setting1 (X : Type) [Group X] [Finite X] extends Setting0 X where
@@ -186,7 +176,7 @@ theorem eight_le_card_of_le {Y : Subgroup (s.h.subQuot s.y)}
     le_inf ((s.h.secB0_le_B s.y).trans s.h.B_le_P) (le_normalizer : s.h.secB0 s.y ≤ s.h.secG0 s.y)
   have h1 : Nat.card ↥(((s.h.P ⊓ s.h.secG0 s.y).subgroupOf (s.h.secSub s.y)).map
       (s.h.subQ s.y)) * Nat.card (s.h.secB0 s.y) = Nat.card ↥(s.h.P ⊓ s.h.secG0 s.y) :=
-    Hyp52.card_map_subQ_mul ((B5a.isPGroup_S s.h).to_le (inf_le_left.trans inf_le_left)) hBY
+    Hyp52.card_map_subQ_mul ((Hyp52.isPGroup_S_aux s.h).to_le (inf_le_left.trans inf_le_left)) hBY
       (s.h.P_inf_le_secSub s.y)
   have h2 := s.eight_mul_card_B0_le
   have hpos : 0 < Nat.card (s.h.secB0 s.y) := Nat.card_pos
@@ -233,16 +223,16 @@ theorem sec8Case_of {H : Type} [Group H] [Finite H] (sec : Hyp59 H)
   have hZK : center (↥s.h.K ⧸ pPrimeCore 2 ↥s.h.K) = ⊥ := by
     have hq := s.h.isQuasisimple_K
     rcases s.case8 with ⟨-, -, ⟨e⟩⟩ | ⟨p, f, -, -, -, -, -, hKL⟩
-    · exact center_eq_bot_of_mulEquiv e.symm (center_eq_bot_of_mulEquiv_alternating (by norm_num)
+    · exact center_eq_bot_congr e.symm (center_eq_bot_of_mulEquiv_alt (by norm_num)
         (MulEquiv.refl _))
     · have := Seven.isSimpleGroup_of_lieModel_psp hKL
-      exact center_eq_bot_of_isSimpleGroup_of_isQuasisimple hq
+      exact Quasithin.SmithD37.center_eq_bot_b hq
   obtain ⟨eK'⟩ := eK hZK
   obtain ⟨eJ'⟩ := eJ s.center_J
   rcases s.case8 with ⟨⟨e6⟩, hKa, ⟨e8⟩⟩ | ⟨p, f, hp, hp2, hf, hJL, hKa, hKL⟩
   · exact Or.inl ⟨⟨eJ'.trans e6⟩, hconj.mpr hKa, ⟨eK'.trans e8⟩⟩
-  · exact Or.inr ⟨p, f, hp, hp2, hf, LieType.CurtisTits.lieModel_of_mulEquiv eJ'.symm hJL,
-      hconj.mpr hKa, LieType.CurtisTits.lieModel_of_mulEquiv eK'.symm hKL⟩
+  · exact Or.inr ⟨p, f, hp, hp2, hf, Blueprint.LieModel.of_mulEquiv eJ'.symm hJL,
+      hconj.mpr hKa, Blueprint.LieModel.of_mulEquiv eK'.symm hKL⟩
 
 theorem exists_hyp59_section (hκ : s.KappaAt) : ∃ sec : Hyp59 (s.h.subQuot s.y),
     sec.a = s.h.subQ s.y ⟨s.h.a, s.secCond.a_mem_secSub⟩ ∧
@@ -304,7 +294,7 @@ theorem exists_params {H : Type} [Group H] [Finite H] (sec : Hyp59 H)
     obtain ⟨eJ⟩ := eJ
     refine ⟨p, f, hp, hp2, hf, Or.inr (Or.inr h10), ?_⟩
     rcases hJG with hJL | ⟨rfl, rfl, ⟨e6⟩⟩
-    · exact Or.inl (LieType.CurtisTits.lieModel_of_mulEquiv eJ.symm hJL)
+    · exact Or.inl (Blueprint.LieModel.of_mulEquiv eJ.symm hJL)
     · exact Or.inr ⟨rfl, rfl, ⟨eJ.trans e6⟩⟩
   · refine ⟨p, f, hp, hp2, hf, ?_, hJ⟩
     rcases hLie with hL4 | hU4
@@ -395,7 +385,7 @@ theorem B0_ne_bot : s.h.secB0 s.y ≠ ⊥ := by
       exact huv (mem_center_iff.mp (h ▸ mem_top u) v).symm
   let eT : ↥(Seven.Lay s.h s.y) ≃* X := (MulEquiv.subgroupCongr hLtop).trans Subgroup.topEquiv
   have : IsSimpleGroup ↥(Seven.Lay s.h s.y) := eT.isSimpleGroup
-  have hZL : center ↥(Seven.Lay s.h s.y) = ⊥ := center_eq_bot_of_mulEquiv eT.symm hZX
+  have hZL : center ↥(Seven.Lay s.h s.y) = ⊥ := center_eq_bot_congr eT.symm hZX
   have h2L : 2 ∣ Nat.card ↥(Seven.Lay s.h s.y) := by rw [Nat.card_congr eT.toEquiv]; exact h2
   have hZs := fusionZStar_eq_bot_of_simple hZL h2L
   let eX : X ≃* generalizedFitting (s.h.subQuot s.y) :=
@@ -408,9 +398,9 @@ theorem B0_ne_bot : s.h.secB0 s.y ≠ ⊥ := by
   · apply s.notU
     apply uOutcome_of_oddLieType
     rcases hLie with hL4 | hU4
-    · exact oddLieType_of_lieModel (LieType.CurtisTits.lieModel_of_mulEquiv eX.symm hL4) hp hp2
+    · exact OddStandard.oddLieType_of_lieModel_odd (Blueprint.LieModel.of_mulEquiv eX.symm hL4) hp hp2
         (by decide)
-    · exact oddLieType_of_lieModel (LieType.CurtisTits.lieModel_of_mulEquiv eX.symm hU4) hp hp2
+    · exact OddStandard.oddLieType_of_lieModel_odd (Blueprint.LieModel.of_mulEquiv eX.symm hU4) hp hp2
         (by decide)
 
 end Setting1

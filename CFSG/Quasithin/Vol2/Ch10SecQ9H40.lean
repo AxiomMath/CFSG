@@ -18,7 +18,7 @@ variable {m k : ℕ}
   one_mem' := ⟨presStd_one, topB_one⟩
   mul_mem' := fun {a b} ha hb => ⟨presStd_mul ha.1 hb.1, by
     rw [Matrix.SpecialLinearGroup.coe_mul, topB_mul hb.1, ha.2, hb.2, Matrix.one_mul]⟩
-  inv_mem' := fun hx => inv_mem_of_mul_closed
+  inv_mem' := fun hx => RankThree.PartTwo.Sec4.Res6L364.inv_mem_of_closed
     (S := {g : Matrix.SpecialLinearGroup (Fin 5) (ZMod 2) |
       PresStd (m := 2) (k := 3) (g : Matrix (Fin 5) (Fin 5) (ZMod 2)) ∧
         topB (m := 2) (k := 3) (g : Matrix (Fin 5) (Fin 5) (ZMod 2)) = 1})
@@ -31,7 +31,7 @@ variable {m k : ℕ}
   one_mem' := ⟨presStd_one, botB_one⟩
   mul_mem' := fun {a b} ha hb => ⟨presStd_mul ha.1 hb.1, by
     rw [Matrix.SpecialLinearGroup.coe_mul, botB_mul ha.1, ha.2, hb.2, Matrix.one_mul]⟩
-  inv_mem' := fun hx => inv_mem_of_mul_closed
+  inv_mem' := fun hx => RankThree.PartTwo.Sec4.Res6L364.inv_mem_of_closed
     (S := {g : Matrix.SpecialLinearGroup (Fin 5) (ZMod 2) |
       PresStd (m := 3) (k := 2) (g : Matrix (Fin 5) (Fin 5) (ZMod 2)) ∧
         botB (m := 3) (k := 2) (g : Matrix (Fin 5) (Fin 5) (ZMod 2)) = 1})

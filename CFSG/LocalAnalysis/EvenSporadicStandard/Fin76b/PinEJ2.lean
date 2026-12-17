@@ -31,7 +31,7 @@ theorem tableSpec_P :
 
 theorem pinModel_P :
     ∃ (T E : Subgroup P) (t : P), PinModel P T E t := by
-  have hchk := Certificates.certificate24590
+  have hchk := CertificateChecks.Batch24590.j2SylowCheck_0
   simp only [j2SylowCheck, Bool.and_eq_true, List.all_eq_true, List.mem_range, beq_iff_eq,
     Bool.or_eq_true, Bool.not_eq_true'] at hchk
   obtain ⟨⟨hcomm, hcen⟩, -⟩ := hchk

@@ -15,16 +15,6 @@ open CFSG.Assembly CFSG.Blueprint CFSG.LieType.Universal CFSG.LieType.RootSystem
 open CFSG.LieType.Universal.Spin CFSG.LieType.Universal.Spin.Twisted CFSG.LieType.Steinberg
 open CFSG.Open (StatedLieTag)
 
-private theorem rckLow2_ht {K : Type} [Field K] {b c : K}
-    (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0)
-    {γ : Fin (minusDatum 2 hirr).rank → ℤ} {i : Fin (2 - 1)} {s : Bool}
-    (h : toStdB (2 - 1) γ = Pi.single i (boolSign s)) : ht γ = boolSign s := by
-  have h1 := ht_of_toStdB_eq_single (n := 2 - 1) h
-  have hi : (i : ℕ) = 0 := by have := i.isLt; omega
-  refine h1.trans ?_
-  rw [hi]
-  simp
-
 private theorem rckLow2_longRoot_single {K : Type} [Field K] {b c : K}
     (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) (i0 : Fin (minusDatum 2 hirr).rank)
     (hβ : (Pi.single i0 1 : Fin (minusDatum 2 hirr).rank → ℤ) ∈ (minusDatum 2 hirr).roots) :
@@ -33,7 +23,7 @@ private theorem rckLow2_longRoot_single {K : Type} [Field K] {b c : K}
     intro δ hδ
     rcases exists_toStdB_eq_of_mem_roots (n := 2) hδ with ⟨i, j, hij, -⟩ | ⟨i, s', hδs⟩
     · exact absurd (Fin.ext (by have := i.isLt; have := j.isLt; omega)) hij
-    · rw [rckLow2_ht hirr hδs]
+    · rw [RCKC1.rckSOmMG_ht_two hirr hδs]
       cases s' <;> simp [boolSign]
   have hht : ht (Pi.single i0 1 : Fin (minusDatum 2 hirr).rank → ℤ) = 1 := by simp [ht]
   refine ⟨1, Pi.single i0 1, hβ, fun δ hδ => ?_, by simp⟩
@@ -79,10 +69,10 @@ theorem rckInnerDiag_omegaMinus_two_to_PSL
   let i0 : Fin (ggU .POmegaMinus 2 g).D.rank := ⟨0, hrank⟩
   have hβ' : (Pi.single i0 1 : Fin (ggU .POmegaMinus 2 g).D.rank → ℤ) ∈
       (ggU .POmegaMinus 2 g).D.roots :=
-    CFSG.StandardType.single_mem_roots (D := (ggU .POmegaMinus 2 g).D) i0
+    AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem (D := (ggU .POmegaMinus 2 g).D) i0
   have hβ'n : -(Pi.single i0 1 : Fin (ggU .POmegaMinus 2 g).D.rank → ℤ) ∈
       (ggU .POmegaMinus 2 g).D.roots :=
-    CFSG.StandardType.neg_single_mem_roots (D := (ggU .POmegaMinus 2 g).D) i0
+    SeitzReduction.F4Pilot.neg_single_mem_roots (D := (ggU .POmegaMinus 2 g).D) i0
   have hlong : GGLongRoot (ggU .POmegaMinus 2 g).D (Pi.single i0 1) :=
     rckLow2_longRoot_single (minusCoeffs_irr 2 g) i0 hβ'
   obtain ⟨γ, hgood, w, h1, h2⟩ := he _ hβ' hlong

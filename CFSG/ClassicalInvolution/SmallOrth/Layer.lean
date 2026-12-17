@@ -12,14 +12,6 @@ open QuadraticMap
 
 variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] {Q : QuadraticForm K V}
 
-theorem exists_ne_zero_sq_ne_one [Finite K] (h4 : 4 ≤ Nat.card K) :
-    ∃ τ : K, τ ≠ 0 ∧ τ ^ 2 ≠ 1 := by
-  obtain ⟨x, hx⟩ : IsCyclic Kˣ := by infer_instance
-  refine ⟨x, Units.ne_zero x, fun h => ?_⟩
-  grw [Nat.card_eq_card_units_add_one K, ← orderOf_eq_card_of_forall_mem_zpowers hx,
-    orderOf_le_of_pow_eq_one zero_lt_two (Units.ext <| by simpa using h)] at h4
-  omega
-
 section Dimension
 
 variable [FiniteDimensional K V]
@@ -90,7 +82,7 @@ open CFSG.ComponentClassification.CatalogueBOddQuadratic in
 theorem isQuasisimple_elementaryGroup_of_five_le_finrank (hodd : Odd (Nat.card K))
     (h5 : 5 ≤ Nat.card K) (hQ : (polarBilin Q).Nondegenerate) (hdim : 5 ≤ Module.finrank K V) :
     CFSG.Open.IsQuasisimple ↥(elementaryGroup Q) := by
-  obtain ⟨τ, hτ, hτ2⟩ := exists_ne_zero_sq_ne_one (K := K) (by omega)
+  obtain ⟨τ, hτ, hτ2⟩ := ClassicalInvolution.exists_ne_zero_sq_ne_one (F := K) (by omega)
   have hA : HasAnisoPerp Q := hasAnisoPerp_of_three_le_finrank hQ (by omega)
   obtain ⟨v, hv0, hvQ⟩ := exists_isotropic_of_three_le hodd Q hQ (by omega)
   obtain ⟨P₁, rfl⟩ := exists_hypPair hQ hvQ hv0
@@ -107,7 +99,7 @@ open CFSG.ComponentClassification.CatalogueBOddQuadratic in
 theorem isQuasisimple_elementaryGroup_of_noOrth_of_three_le_finrank (hodd : Odd (Nat.card K))
     (h5 : 5 ≤ Nat.card K) (hQ : (polarBilin Q).Nondegenerate) (hdim : 3 ≤ Module.finrank K V)
     (hW1 : ∀ P P' : HypPair Q, ¬ P.Orth P') : CFSG.Open.IsQuasisimple ↥(elementaryGroup Q) := by
-  obtain ⟨τ, hτ, hτ2⟩ := exists_ne_zero_sq_ne_one (K := K) (by omega)
+  obtain ⟨τ, hτ, hτ2⟩ := ClassicalInvolution.exists_ne_zero_sq_ne_one (F := K) (by omega)
   have hA : HasAnisoPerp Q := hasAnisoPerp_of_three_le_finrank hQ hdim
   obtain ⟨v, hv0, hvQ⟩ := exists_isotropic_of_three_le hodd Q hQ hdim
   obtain ⟨P₀, -⟩ := exists_hypPair hQ hvQ hv0

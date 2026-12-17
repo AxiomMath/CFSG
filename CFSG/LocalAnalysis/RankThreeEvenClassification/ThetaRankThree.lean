@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ThetaPlaneQuotient
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -10,42 +15,6 @@ open CFSG.Open
 namespace CFSG.RankThreeEvenClassification.Helpers
 
 universe u v
-
-theorem subgroupMap_kernel_eq {G : Type u} {H : Type v} [Group G] [Group H]
-    (homomorphism : G →* H) (subgroup : Subgroup G) :
-    (homomorphism.subgroupMap subgroup).ker = homomorphism.ker.subgroupOf subgroup := by
-  ext element
-  change (homomorphism.subgroupMap subgroup) element = 1 ↔ homomorphism (element : G) = 1
-  exact Subtype.ext_iff
-
-theorem card_map_mul_card_subgroupOf_kernel {G : Type u} {H : Type v} [Group G] [Group H]
-    (homomorphism : G →* H) (subgroup : Subgroup G) :
-    Nat.card (subgroup.map homomorphism) * Nat.card (homomorphism.ker.subgroupOf subgroup) =
-      Nat.card subgroup := by
-  let restriction := homomorphism.subgroupMap subgroup
-  have hcard := restriction.ker.card_eq_card_quotient_mul_card_subgroup
-  have hquotientCard := Nat.card_congr
-    (QuotientGroup.quotientKerEquivOfSurjective restriction
-      (homomorphism.subgroupMap_surjective subgroup)).toEquiv
-  rw [hquotientCard] at hcard
-  simpa only [restriction, subgroupMap_kernel_eq] using hcard.symm
-
-theorem card_map_mul_card_kernel_of_kernel_le {G : Type u} {H : Type v} [Group G] [Group H]
-    (homomorphism : G →* H) (subgroup : Subgroup G) (hkernelLe : homomorphism.ker ≤ subgroup) :
-    Nat.card (subgroup.map homomorphism) * Nat.card homomorphism.ker = Nat.card subgroup := by
-  have hcard := card_map_mul_card_subgroupOf_kernel homomorphism subgroup
-  rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hkernelLe).toEquiv] at hcard
-  exact hcard
-
-theorem card_map_eq_of_injOn {G : Type u} {H : Type v} [Group G] [Group H]
-    (homomorphism : G →* H) (subgroup : Subgroup G)
-    (hinjective : Set.InjOn homomorphism (subgroup : Set G)) :
-    Nat.card (subgroup.map homomorphism) = Nat.card subgroup := by
-  have hrestrictionInjective : Function.Injective (homomorphism.subgroupMap subgroup) := by
-    intro first second heq
-    exact Subtype.ext (hinjective first.property second.property (congrArg Subtype.val heq))
-  exact (Nat.card_congr (MulEquiv.ofBijective (homomorphism.subgroupMap subgroup)
-    ⟨hrestrictionInjective, homomorphism.subgroupMap_surjective subgroup⟩).toEquiv).symm
 
 theorem rank_three_actor_map_card {G : Type u} {H : Type v} [Group G] [Group H]
     (prime : ℕ) (hprime : prime.Prime) (homomorphism : G →* H) (actor : Subgroup G)
@@ -66,7 +35,7 @@ theorem plane_map_eq_rank_three_actor_map_of_disjoint_kernel
     plane.map homomorphism = actor.map homomorphism := by
   apply Subgroup.eq_of_le_of_card_ge (Subgroup.map_mono hplaneLe)
   rw [rank_three_actor_map_card prime hprime homomorphism actor hkernelLe hkernelCard hactorCard,
-    card_map_eq_of_injOn homomorphism plane (injOn_of_disjoint_kernel homomorphism plane hdisjoint),
+    card_subgroup_map_eq_of_injOn homomorphism plane (injOn_of_disjoint_kernel homomorphism plane hdisjoint),
     hplaneCard]
 
 theorem thetaPlaneAlpha_le_of_rank_three_quotient_actor
@@ -100,10 +69,6 @@ theorem thetaPlaneAlpha_le_of_rank_three_quotient_actor
       plane actor hplaneLe hkernelLe hkernelCard hplaneCard hactorCard hdisjoint]
     exact halpha
 
-theorem isElemAbelian_subgroupOf {G : Type u} [Group G] (prime : ℕ)
-    (smaller larger : Subgroup G) (hab : IsElemAbelian prime smaller) :
-    IsElemAbelian prime (smaller.subgroupOf larger) := CFSG.Open.IsElemAbelian.subgroupOf hab larger
-
 theorem elementary_plane_commutative_of_le {G : Type u} [Group G] (prime : ℕ)
     (plane actor : Subgroup G) (hab : IsElemAbelian prime actor) (hle : plane ≤ actor) :
     IsMulCommutative plane := by
@@ -127,15 +92,6 @@ theorem zpowers_elementInCentralizer_le_center {G : Type u} [Group G] (element :
       Subgroup.center (Subgroup.centralizer ({element} : Set G)) := by
   exact Subgroup.zpowers_le.mpr (elementInCentralizer_central element)
 
-theorem normal_of_le_center {G : Type u} [Group G] (subgroup : Subgroup G)
-    (hle : subgroup ≤ Subgroup.center G) : subgroup.Normal := by
-  apply Subgroup.normalizer_eq_top_iff.mp
-  apply top_le_iff.mp
-  apply Subgroup.le_normalizer_iff.mpr
-  intro conjugator _ element helement
-  rw [Subgroup.mem_center_iff.mp (hle helement) conjugator, mul_assoc, mul_inv_cancel, mul_one]
-  exact helement
-
 theorem rank_three_central_line_raw_plane_containment
     {G : Type u} [Group G] [Finite G] (prime : ℕ) (hprime : prime.Prime)
     (actor : Subgroup G) (hab : IsElemAbelian prime actor)
@@ -157,7 +113,7 @@ theorem rank_three_central_line_raw_plane_containment
   let line := Subgroup.zpowers (elementInCentralizer element)
   have hlineCentral : line ≤ Subgroup.center centralizer :=
     zpowers_elementInCentralizer_le_center element
-  have hlineNormal : line.Normal := normal_of_le_center line hlineCentral
+  have hlineNormal : line.Normal := subgroup_normal_of_central line hlineCentral
   have : line.Normal := hlineNormal
   let quotient := QuotientGroup.mk' line
   have hquotientKernel : quotient.ker = line := QuotientGroup.ker_mk' line
@@ -170,7 +126,7 @@ theorem rank_three_central_line_raw_plane_containment
     · exact fun heq => hne (congrArg Subtype.val heq)
   have hkernelCard : Nat.card quotient.ker = prime := by
     simpa only [hquotientKernel] using hlineCard
-  have hactorLe := commutative_plane_le_element_centralizer actor hab.1 element hmem
+  have hactorLe := abelian_actor_le_element_centralizer actor hab.1 element hmem
   have hplaneCentralizer := hplaneLe.trans hactorLe
   have hrestrictedActorCard : Nat.card (actor.subgroupOf centralizer) = prime ^ 3 :=
     (Nat.card_congr (Subgroup.subgroupOfEquivOfLe hactorLe).toEquiv).trans hactorCard
@@ -185,7 +141,7 @@ theorem rank_three_central_line_raw_plane_containment
     (plane.subgroupOf centralizer) (actor.subgroupOf centralizer)
     (fun other hother => hplaneLe hother) hkernelLe
     (elementary_plane_commutative_of_le prime _ _
-      (isElemAbelian_subgroupOf prime actor centralizer hab) (fun other hother => hplaneLe hother))
+      (SignalizerFunctor.Helpers.elementary_abelian_subgroupOf prime actor centralizer hab) (fun other hother => hplaneLe hother))
     hrestrictedPlaneCard hrestrictedActorCard
   exact halpha hlineNormal
 

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.ProjectiveUnitaryLocalComponentUnitary
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherCentralizerTwo
 public import CFSG.LocalAnalysis.ComponentInitial.FieldUnitarySummand
+import CFSG.Mathlib.Algebra.Module.Submodule.Ker
 
 public section
 
@@ -145,9 +146,9 @@ theorem split_case (hp : p ≠ 2) [FiniteDimensional E V] (hB : B.IsSymm)
         ⁅R, R⁆ = R → ∀ g ∈ R, ∀ a ∈ eigenPlus l (unitaryOp T), unitaryOp g a = a := by
   have := h.finite
   obtain ⟨horth, hsepP, hsepM, e, he⟩ := exists_split_centralizer_equiv hp hB hBl hl0 hAA hN
-  have h2 := two_ne_zero_of_odd h hp
+  have h2 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp
   have hc : IsCompl (eigenPlus l (unitaryOp T)) (eigenMinus l (unitaryOp T)) :=
-    isCompl_ker_sub_one_ker_add_one h2 (invSMulOp_mul_self hl0 hAA)
+    isCompl_ker_sq_one h2 (invSMulOp_mul_self hl0 hAA)
   have heA : ∀ (g : Subgroup.centralizer {T}) (a : eigenPlus l (unitaryOp T)),
       ((((e g).1 : LinearMap.GeneralLinearGroup E (eigenPlus l (unitaryOp T))) :
         Module.End E (eigenPlus l (unitaryOp T))) a : V) =

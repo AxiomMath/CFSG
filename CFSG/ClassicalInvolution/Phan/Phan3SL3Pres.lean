@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Phan.Phan3D4Check
 public import CFSG.ClassicalInvolution.Phan.Phan3ASound
 public import CFSG.ClassicalInvolution.RouteD.GapsOrthExcl
 public import CFSG.RankThree.Classical2.SLnRootPermutingFixedGroups
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -185,7 +186,7 @@ theorem B23_eq_closure [Finite K] (hK : Nat.card K = 3) :
 
 theorem card_sl3 (hK : Nat.card K = 3) : Nat.card SL(3, K) = 5616 := by
   have : Finite K := Nat.finite_of_card_ne_zero (by omega)
-  rw [RouteD.Gaps.card_SL_three, hK]
+  rw [card_SL_three, hK]
   norm_num
 
 theorem sl3_lift_of_card (hK : Nat.card K = 3)
@@ -231,7 +232,7 @@ theorem sl3_lift (hK : Nat.card K = 3) (h : sl3OrderCheck = true) {X : Type} [Gr
 
 theorem sl3_ker_le_center {X : Type} [Group X] (θ : SL(3, K) →* X) (m : Fin 4)
     (h1 : θ (sl3Gen K m) ≠ 1) : θ.ker ≤ Subgroup.center SL(3, K) := by
-  rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy
     (RankThree.Classical2.isQuasisimple_specialLinearGroup (K := K) (n := 3) le_rfl) θ.ker with
     h | h
   · exact h
@@ -258,7 +259,7 @@ theorem sl3Gen_not_central (hK : Nat.card K = 3) (m : Fin 4) :
 
 theorem sl3_hom_eq_one_of_gen (hK : Nat.card K = 3) {X : Type} [Group X] (θ : SL(3, K) →* X)
     (m : Fin 4) (h : θ (sl3Gen K m) = 1) : θ = 1 := by
-  rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy
     (RankThree.Classical2.isQuasisimple_specialLinearGroup (K := K) (n := 3) le_rfl) θ.ker with
     h1 | h1
   · exact absurd (h1 (MonoidHom.mem_ker.mpr h)) (sl3Gen_not_central hK m)

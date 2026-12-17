@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.HeringRootsSp64Transport
 public import CFSG.RankThree.PartTwo.Sec21.HeringRootsSp64Std1
+import CFSG.Init.Data.Fin.Basic
 
 public section
 
@@ -51,8 +52,6 @@ theorem map_reindexSp_inv {π : Equiv.Perm (Fin 3 ⊕ Fin 3)} (hπ : π ∈ sign
     simp
   rw [h, Subgroup.map_id]
 
-theorem fin3_cases : ∀ i : Fin 3, i = 0 ∨ i = 1 ∨ i = 2 := by decide
-
 theorem rootModel_Sp : RootModel A0 := by
   intro D hrefl hconj hcl b hbA hb1 Y hY
   have hs2 := sAut_s2_mem hrefl hconj hcl
@@ -95,7 +94,7 @@ theorem exists_Phi_Sp {G : Type} [Group G] {I A : Subgroup G} (hAI : A ≤ I)
     ∃ Φ : I ≃* Sp, (A.subgroupOf I).map Φ.toMonoidHom = A0 := by
   set e' : I ≃* Sp := e.trans equivSp with he'
   have hA'e : IsElemAbelian 3 ((A.subgroupOf I).map e'.toMonoidHom) :=
-    CFSG.RankThree.PartTwo.Sec21.isElemAbelian_map (isElemAbelian_subgroupOf hAe I) _
+    Quasithin.Vol2.Ch11.O10.isElemAbelian_map_hom (LocalAnalysis.GLTheoremB.MovingAround.l119_isElemAbelian_subgroupOf hAe I) _
   have hcardA : Nat.card ((A.subgroupOf I).map e'.toMonoidHom) = 3 ^ 3 := by
     rw [Subgroup.card_map_of_injective e'.injective,
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAI).toEquiv, hA]

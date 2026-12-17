@@ -40,11 +40,6 @@ variable {K : Type} [Field K] [CharP K 2] {ι₂ ι : Type} [Fintype ι₂] [Dec
   (hQ : ∀ v, Q v = Q₂ (fun a => v (oe (.inl a))) + StatedQuadPlus 2 K (fun b => v (oe (.inr b))))
 include hQ
 
-omit hQ [CharP K 2] [Fintype ι₂] [DecidableEq ι₂] [Fintype ι] [DecidableEq ι] in
-theorem exists_torusSL {t : K} (ht : t ≠ 0) :
-    ∃ A : SL(2, K), (A : Matrix (Fin 2) (Fin 2) K) = !![t, 0; 0, t⁻¹] :=
-  exists_diag_sl2 ht
-
 theorem qE_torus_commutator {t : K} {A : SL(2, K)}
     (hA : (A : Matrix (Fin 2) (Fin 2) K) = !![t, 0; 0, t⁻¹]) (u : Fin 2 → ι₂ → K) (c : K) :
     ∃ c'' : K, ⁅oRhoTwoGL oe A, qEGL oe Q₂ u c⁆ =

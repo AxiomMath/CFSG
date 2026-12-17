@@ -59,7 +59,7 @@ theorem phi6_injective {N : Subgroup G} (E : SL2Pos H N root 4) :
 theorem phi6_w6 {N : Subgroup G} (E : SL2Pos H N root 4) (t : E.Fˣ) (d : E.F) :
     phi6 r₁ r₂ E.φ (sl2D t) * phi6 r₁ r₂ E.φ (sl2U d) * (phi6 r₁ r₂ E.φ (sl2D t))⁻¹ =
       phi6 r₁ r₂ E.φ (sl2U ((t : E.F) ^ 2 * d)) := by
-  rw [← map_inv, ← map_mul, ← map_mul, sl2D_mul_sl2U_eq, mul_assoc, mul_inv_cancel, mul_one]
+  rw [← map_inv, ← map_mul, ← map_mul, sl2D_mul_sl2U, mul_assoc, mul_inv_cancel, mul_one]
 
 theorem phi6_cent3 (R : RGD2 6 H r₁ r₂ U root) (E : SL2Pos H R.N root 4) (hC : Hex6Comm root)
     {u : G} (hu : u ∈ root 3) (g : SL2 E.F) : phi6 r₁ r₂ E.φ g * u = u * phi6 r₁ r₂ E.φ g := by

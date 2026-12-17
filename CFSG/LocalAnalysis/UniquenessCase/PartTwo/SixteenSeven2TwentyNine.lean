@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven2EighteenCas
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven2TwentySwap
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven2TwentyNineSwap
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven2TwentyNineCap
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -22,7 +23,7 @@ theorem s16c167_twenty_nine (D : Data G) (h14 : R16_14 D)
     (h9 : Case168_9 D ⊥ V hV L) : False := by
   classical
   have hAel : IsElemAbelian 2 A :=
-    B2F.isElemAbelian_mono hAg (E3.isElemAbelian_conjSubgroup hV g)
+    Fan86.Sigma3.elem_mono hAg (E3.isElemAbelian_conjSubgroup hV g)
   obtain ⟨I₀, I₁, a, hS₀, hN3⟩ := s16c167_twenty_nine_swap D hC hA hAel hΔ h9
   obtain ⟨B₀, hB₀, hhyp⟩ := s16c167_twenty_hyper hS₀ hAel hV
   have hc2 : ¬ Case168_2 D ⊥ V hV L := by

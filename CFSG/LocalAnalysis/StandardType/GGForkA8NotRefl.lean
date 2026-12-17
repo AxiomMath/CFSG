@@ -57,31 +57,6 @@ section Transfer
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-theorem ggForkLatticeLabel_of_split' {p : ℕ} {lab : LargeEvenLabel}
-    (hlab : LargeEvenInLambda2 lab) (hp5 : 5 ≤ p) (hs : LargeEvenSplit p lab) :
-    GGForkLatticeLabel p lab := by
-  have hprod : (2 ^ lab.n - 1) * (2 ^ lab.n + 1) = 4 ^ lab.n - 1 := by
-    have h1 : 1 ≤ 2 ^ lab.n := Nat.one_le_two_pow
-    have h4 : 4 ^ lab.n = 2 ^ lab.n * 2 ^ lab.n := by rw [← mul_pow]; norm_num
-    rw [h4]
-    zify [h1, Nat.one_le_iff_ne_zero.mpr (by positivity : 2 ^ lab.n * 2 ^ lab.n ≠ 0)]
-    ring
-  have hdvd : p ∣ 4 ^ lab.n - 1 := by
-    rcases hs with ⟨-, h⟩ | ⟨-, -, h⟩ | ⟨-, h⟩ | ⟨-, hp3⟩
-    · rw [← hprod]; exact h.mul_right _
-    · rw [← hprod]; exact h.mul_left _
-    · rw [← hprod]; exact h.mul_right _
-    · exfalso; omega
-  have hn1 : lab.n ≠ 1 := by
-    intro hn
-    have hle : p ≤ 3 := by
-      have hdvd1 : p ∣ 4 ^ 1 - 1 := by rwa [hn] at hdvd
-      have h := Nat.le_of_dvd (by norm_num) hdvd1
-      norm_num at h
-      exact h
-    omega
-  exact ⟨hp5, Nat.succ_le_of_lt (Nat.lt_of_le_of_ne hlab.1 (Ne.symm hn1)), hdvd⟩
-
 theorem ggForkPump'_of_known (hKG : GGForkLatticeKGInput) (hKG3 : GGForkE6TwoNoReflKGInput)
     (hRig : GGLabelRigidInput) (hraw : GGRawInnFieldInput) (hiso : GGRawInndiagIsoInput)
     (hres : GGForkNbrSevenExcl') : GGForkPump' := by
@@ -95,7 +70,7 @@ theorem ggForkPump'_of_known (hKG : GGForkLatticeKGInput) (hKG3 : GGForkE6TwoNoR
     obtain ⟨lab, hlab, hhas, R, _, I, F, θ, hH⟩ := largeEvenMarking_exists_hasLabel hmarkL
     have hmark := ggInnerDiagOn_relabel hRig hInn.1 hlab hhas
     have hM : GGInnerDiagOnLabel GGForkLatticeLabel p Bs L := by
-      have hlat : GGForkLatticeLabel p lab := ggForkLatticeLabel_of_split' hlab hp5 hH.1
+      have hlat : GGForkLatticeLabel p lab := ggForkLatticeLabel_of_split hlab hp5 hH.1
       refine largeEvenMarking_mono ?_ hmark
       rintro lab' R' _ I' F' θ' ⟨h1, h2, h3⟩
       subst h1

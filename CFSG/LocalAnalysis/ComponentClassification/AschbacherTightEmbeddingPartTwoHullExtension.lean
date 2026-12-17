@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingPartTwoNormalHullClass
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingPartTwoNormalHullData
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -10,18 +11,6 @@ namespace CFSG.ComponentClassification.AschbacherTightEmbedding
 open CFSG.Open CFSG.ShultStronglyClosedTI
 
 variable {G : Type*} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem involution_mem_normal_subgroup_of_odd_index (L : Subgroup G) [L.Normal]
-    (hindex : Odd L.index) (x : G) (hx : orderOf x = 2) : x ∈ L := by
-  let q := QuotientGroup.mk' L
-  have hodd : Odd (Nat.card (G ⧸ L)) := by
-    rw [← L.index_eq_card]
-    exact hindex
-  have hdiv : orderOf (q x) ∣ 2 := hx ▸ orderOf_map_dvd q x
-  rcases (Nat.dvd_prime Nat.prime_two).mp hdiv with hone | htwo
-  · exact (QuotientGroup.eq_one_iff x).mp (orderOf_eq_one_iff.mp hone)
-  · exact (hodd.not_two_dvd_nat (htwo ▸ orderOf_dvd_natCard (q x))).elim
 
 theorem strong_embedding_of_normal_odd_index_factorization
     (H L : Subgroup G) [L.Normal] (hindex : Odd L.index)
@@ -49,7 +38,7 @@ theorem strong_embedding_of_normal_odd_index_factorization
   let I := H ⊓ rightConjugate H g
   obtain ⟨w, hw⟩ := exists_prime_orderOf_dvd_card' (G := I) 2 hEven.two_dvd
   have hwG : orderOf (w : G) = 2 := (Subgroup.orderOf_coe w).trans hw
-  have hwL : (w : G) ∈ L := involution_mem_normal_subgroup_of_odd_index L hindex w hwG
+  have hwL : (w : G) ∈ L := involution_mem_normal_of_odd_index L hindex w hwG
   obtain ⟨h, hh, l, hl, hgl⟩ := hfactor g
   let lL : L := ⟨l, hl⟩
   let wL : L := ⟨w, hwL⟩

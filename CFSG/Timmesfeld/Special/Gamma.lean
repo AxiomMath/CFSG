@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Timmesfeld.Special.Commutator
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 

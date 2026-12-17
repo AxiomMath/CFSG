@@ -21,13 +21,6 @@ theorem s16c167_commSub_stable {W : Type} [CommGroup W] {C : Subgroup W}
     simp [MulAut.mul_apply, MulAut.inv_apply]
   exact hle ⟨u, hu, rfl⟩
 
-theorem s16c167_mem_stabSub_of_forward {W : Type} [CommGroup W] {U : Subgroup W} {g : MulAut W}
-    (h : ∀ u ∈ U, g u ∈ U) (h' : ∀ u ∈ U, g⁻¹ u ∈ U) : g ∈ stabSub U := by
-  intro u
-  refine ⟨fun hu => ?_, h u⟩
-  have := h' _ hu
-  rwa [MulAut.inv_apply_self] at this
-
 theorem s16c167b_hyperplane_fixed_moved {W : Type} [CommGroup W] [Finite W]
     (hsq : ∀ w : W, w * w = 1) {T : Subgroup (MulAut W)} (hT7 : ∀ t ∈ T, t ^ 7 = 1)
     (hTc : ∀ s ∈ T, ∀ t ∈ T, s * t = t * s) (hT1 : T ≠ ⊥) {E : Subgroup W}

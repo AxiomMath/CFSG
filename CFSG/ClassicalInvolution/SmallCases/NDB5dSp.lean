@@ -9,7 +9,7 @@ namespace CFSG.ClassicalInvolution.NDB.WC.Sp
 open CFSG.ClassicalInvolution.Models.SymplecticPairs
   CFSG.ClassicalInvolution.ModelFacts.Orth15.InnerSp CFSG.ClassicalInvolution.NDB.Model
 open CFSG.LieType.Universal.Symplectic.SpExtras (mat mat_apply mat_injective)
-open CFSG.ClassicalInvolution.ModelFacts.Orth15.InnerL4 (QE r0 isQuasisimple_sl2)
+open CFSG.ClassicalInvolution.ModelFacts.Orth15.InnerL4 (QE r0)
 open CFSG.RankThreeCoreUniqueness.Helpers (perfectResidualOf perfectResidual)
 open CFSG.Assembly.LowTwoRank
 open CFSG.ClassicalInvolution.RouteD.SCRSp4 (commute_longBlock_01 sq_neg_one_of_center_same

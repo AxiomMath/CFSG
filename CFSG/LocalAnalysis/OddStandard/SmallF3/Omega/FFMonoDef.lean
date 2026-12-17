@@ -89,26 +89,6 @@ theorem ffB0_le_ffP0 (hQ : Q.Nondegenerate) (fr : NFrame Q (Fin 6) c) :
   rw [fr.permOrth_one, one_mul]
 
 omit [FiniteDimensional (ZMod 3) V] in
-theorem ffMono_basis (fr : NFrame Q (Fin 6) c) (σ : Equiv.Perm (Fin 6)) (K : Finset (Fin 6))
-    (i : Fin 6) :
-    (((fr.permOrth σ * fr.signChange K : OGroup Q) : V ≃ₗ[ZMod 3] V) (fr.b i)) =
-      (if i ∈ K then (-1 : ZMod 3) else 1) • fr.b (σ i) := by
-  rw [Submonoid.coe_mul, mul_apply_eq_comp, fr.signChange_basis K i]
-  by_cases hi : i ∈ K
-  · rw [ite_eq_left hi, map_neg, fr.permOrth_basis]
-    simp [hi]
-  · rw [ite_eq_right hi, fr.permOrth_basis]
-    simp [hi]
-
-omit [FiniteDimensional (ZMod 3) V] in
-theorem ffMono_index_eq (fr : NFrame Q (Fin 6) c) {i j : Fin 6} {a d : ZMod 3} (ha : a ≠ 0)
-    (h : a • fr.b i = d • fr.b j) : i = j := by
-  by_contra hij
-  have hc := congrArg (fun x : V => fr.b.repr x i) h
-  simp [Module.Basis.repr_self, hij] at hc
-  exact ha hc
-
-omit [FiniteDimensional (ZMod 3) V] in
 theorem ffMono_unique (fr : NFrame Q (Fin 6) c) {σ τ : Equiv.Perm (Fin 6)}
     {J K : Finset (Fin 6)}
     (h : fr.permOrth σ * fr.signChange J = fr.permOrth τ * fr.signChange K) :
@@ -116,10 +96,10 @@ theorem ffMono_unique (fr : NFrame Q (Fin 6) c) {σ τ : Equiv.Perm (Fin 6)}
   have hστ : σ = τ := by
     apply Equiv.ext
     intro i
-    refine ffMono_index_eq fr (a := if i ∈ J then (-1 : ZMod 3) else 1)
+    refine NFrame.eq_of_smul_basis_eq_smul_basis fr (a := if i ∈ J then (-1 : ZMod 3) else 1)
       (d := if i ∈ K then (-1 : ZMod 3) else 1) (by split_ifs <;> decide) ?_
     have hb := congrArg (fun g : OGroup Q => ((g : V ≃ₗ[ZMod 3] V) (fr.b i))) h
-    rwa [ffMono_basis, ffMono_basis] at hb
+    rwa [NFrame.permOrth_mul_signChange_basis, NFrame.permOrth_mul_signChange_basis] at hb
   subst hστ
   exact ⟨rfl, fr.signChange_injective (mul_left_cancel h)⟩
 

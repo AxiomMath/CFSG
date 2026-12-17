@@ -10,6 +10,7 @@ import CFSG.LocalAnalysis.SolvableZJ.NormalizerFactorization
 public import CFSG.LocalAnalysis.SignalizerFunctor.FixedGrowth
 public import CFSG.LocalAnalysis.SignalizerFunctor.ThompsonSubgroupTransport
 public import CFSG.LocalAnalysis.SignalizerFunctor.TwoStageSylowNormalizers
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -196,7 +197,7 @@ private theorem exists_isInvariant_card_lt (d : Datum p α θ)
   have := (thompsonOrder_isomorphism (MulEquiv.refl T)).2.2.2.2.2
   have hNTZ : Subgroup.normalizer (T : Set G) ≤
       Subgroup.normalizer (embeddedThompsonCenter T : Set G) :=
-    SignalizerFunctor.Helpers.normalizer_le_normalizer_characteristic T (centerThompsonOrder T)
+    normalizer_le_normalizer_map_characteristic T (centerThompsonOrder T)
   let R : Subgroup G := S ⊓ Subgroup.normalizer (T : Set G)
   have hRinv : IsInvariant α R := hS.1.1.inf hT.1.1.normalizer
   have hTR : T < R := by
@@ -272,7 +273,7 @@ private theorem normalizer_control_of_maxCompatible (d : Datum p α θ)
       hL hW hWne hWL
       (by simpa only [inf_comm] using hLc) hUL
     refine hbad ⟨c * b, (commonSignalizerWhole θ).mul_mem hc hb.1, ?_⟩
-    simpa only [conjugate_conjugate] using hUb
+    simpa only [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul] using hUb
 
 private theorem isComplete_of_spectrum_ne (d : Datum p α θ)
     (hA : p ^ 3 ≤ Nat.card A) (hloc : LocallyComplete p α θ)

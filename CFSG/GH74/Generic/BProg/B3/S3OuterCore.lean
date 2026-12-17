@@ -2,6 +2,7 @@ module
 
 public import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.RankThree.PartOne.S11d.PSLRank
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_3
 
 public section
 
@@ -29,7 +30,7 @@ theorem two_le_pRank_of_invols {P : Type*} [Group P] [Finite P] {a b : P} (hab :
       refine ⟨odd_two_mul_add_one k, ?_⟩
       rw [zpow_add_one, zpow_mul, zpow_two, hc, one_zpow, one_mul]
   have hbi : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb2
-  refine CFSG.RankThree.PartOne.two_le_pRank_of_two_elements Nat.prime_two hab
+  refine two_le_pRank_of_commute_independent Nat.prime_two hab
     (by rw [pow_two]; exact ha2) (by rw [pow_two]; exact hb2) ?_
   intro i j hij
   rcases hz a ha2 i with ⟨hi, hai⟩ | ⟨hi, hai⟩ <;> rcases hz b hb2 j with ⟨hj, hbj⟩ | ⟨hj, hbj⟩

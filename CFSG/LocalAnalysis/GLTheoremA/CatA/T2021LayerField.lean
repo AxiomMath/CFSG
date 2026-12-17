@@ -70,7 +70,7 @@ theorem t2021Layer_d4_field_not_mem (K : Type) [Field K] [Finite K] {p : ℕ} (h
   have hσ1 : σ = 1 := by
     rw [hcongr, CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.OuterFourSeitz.entrywiseAdjointAut_D4_eq,
       ← mul_one (exactNormalAut Tag.D4 K 1 σ 0),
-      ← CFSG.HardMathSupport.Lang.E6Descent.d4Graph_zero (K := K), fieldPart_normalForm] at h1
+      ← HardMathSupport.Dickson.LocalTwoBalance.Cross.d4Graph_zero_f (K := K), fieldPart_normalForm] at h1
     exact h1
   subst hσ1
   have hf1 : f = 1 := by
@@ -167,7 +167,7 @@ theorem t2021Layer_subfield {Q : Type} [Group Q] {p : ℕ} (hp : p.Prime) (hp2 :
       ∃ D : Subgroup (Q ⧸ Subgroup.center Q), SubfieldGrp α D ∧
         (CFSG.Assembly.LargeEvenRawDatum ⟨lab.tag, lab.rank, lab.n / p⟩
             (fun R' _ _ _ => Nonempty (↥D ≃* R')) ∨ SubfieldExc p lab D) := by
-  have h := CFSG.LocalAnalysis.GLTheoremA.FP.canon_marking_and_labelAll_simple'
+  have h := I2015.largeEvenMarking_and_all
     (P' := fun lab R _ I F => ¬ (lab.tag = .triD4 ∧ p = 3) → SubfieldBody p lab R I F)
     (fun lab hlab => by
       by_cases h3 : lab.tag = .triD4 ∧ p = 3

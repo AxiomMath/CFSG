@@ -336,8 +336,6 @@ private theorem e8Check7N : ∀ l ∈ Tag.E8.artifactRoots,
       ∀ j ∈ e8Del7, (toVec Tag.E8.rank l) j = 0) := by
   decide +kernel
 
-private theorem toVec_ofFn {n : ℕ} (f : Fin n → ℤ) : toVec n (List.ofFn f) = f := toVec_vofFn f
-
 private theorem checkM_of_list
     {C : Finset (Option (Fin Tag.E8.rank))}
     {S : Finset (Fin Tag.E8.rank)} {l : List (Fin Tag.E8.rank)}
@@ -349,7 +347,7 @@ private theorem checkM_of_list
   intro γ hγ
   have hmem : List.ofFn γ ∈ Tag.E8.artifactRoots := (isRoot_iff_mem_artifactRoots (τ := .E8)).1 hγ
   have h' := h (List.ofFn γ) hmem
-  rw [toVec_ofFn] at h'
+  rw [RankThree.Lattice.toVec_ofFn] at h'
   rwa [e8Theta_eq]
 
 private theorem checkN_of_list
@@ -363,7 +361,7 @@ private theorem checkN_of_list
   intro γ hγ
   have hmem : List.ofFn γ ∈ Tag.E8.artifactRoots := (isRoot_iff_mem_artifactRoots (τ := .E8)).1 hγ
   have h' := h (List.ofFn γ) hmem
-  rw [toVec_ofFn] at h'
+  rw [RankThree.Lattice.toVec_ofFn] at h'
   rwa [e8Theta_eq]
 
 private theorem rootsOf_eq_image_parabolic
@@ -427,11 +425,6 @@ private theorem rootsOf_eq_parabolic_of_forall
   congr 1
   ext j
   exact hJ j
-
-private theorem false_of_two_dvd {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h : 2 ∣ p) : False := by
-  obtain h1 | h1 := Nat.Prime.eq_one_or_self_of_dvd (p := p) hp 2 h
-  · norm_num at h1
-  · exact hp2 h1.symm
 
 end
 
@@ -670,65 +663,6 @@ private theorem e8Parabolic_weyl {S : Finset (Fin 8)} (hne : Nonempty {i : Fin 8
     (Or.inr (Or.inr (Or.inr (Or.inl ⟨Equiv.refl (Fin 8), by ext i j; rfl⟩))))
     ggIntCartan_E₈ hdel hne
 
-private theorem ggIsWeylMatrixFixed_of_weyl {ι : Type} {M : CoxeterMatrix ι}
-    (hM : GGIsWeylMatrix M) : GGIsWeylMatrixFixed M := by
-  rcases hM with ⟨n, e, hn, h | h | h⟩ | h | h | h | h | h
-  · exact Or.inl ⟨n, e, hn, Or.inl h⟩
-  · exact Or.inl ⟨n, e, hn, Or.inr (Or.inl h)⟩
-  · obtain ⟨hn4, h⟩ := h
-    exact Or.inl ⟨n, e, hn, Or.inr (Or.inr ⟨hn4, h⟩)⟩
-  · exact Or.inr (Or.inl h)
-  · exact Or.inr (Or.inr (Or.inl h))
-  · exact Or.inr (Or.inr (Or.inr (Or.inl h)))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h))))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr h))))
-
-private theorem ggIntCartan_parMatrix {ι : Type} (M : CoxeterMatrix ι) (C : Matrix ι ι ℤ)
-    (T : Set ι) (h : GGIntCartan M C) :
-    GGIntCartan (parMatrix M T) (C.submatrix Subtype.val Subtype.val) := by
-  constructor
-  · intro i
-    exact h.1 i.val
-  · intro i j hij
-    exact h.2 i.val j.val (fun hh => hij (Subtype.ext hh))
-
-private theorem ggIsReflection_conj {G : Type} [Group G] {p : ℕ} {Bs : Subgroup G}
-    {φ : MulAut ↥Bs} (h : GGIsReflection p φ) (ψ : MulAut ↥Bs) :
-    GGIsReflection p (ψ * φ * ψ⁻¹) := by
-  refine ⟨by rw [conj_pow, h.1, mul_one, mul_inv_cancel], ?_⟩
-  rw [← h.2]
-  congr 1
-  refine Nat.card_congr (Equiv.subtypeEquiv (ψ⁻¹ : MulAut ↥Bs).toEquiv fun b => ?_)
-  show ψ (φ (ψ⁻¹ b)) = b ↔ φ (ψ⁻¹ b) = ψ⁻¹ b
-  constructor
-  · intro hb
-    have h1 := congrArg (ψ⁻¹ : MulAut ↥Bs) hb
-    rwa [MulAut.inv_apply_self] at h1
-  · intro hb
-    rw [hb, MulAut.apply_inv_self]
-
-private theorem ggLin_conj {p : ℕ} [Fact p.Prime] {E : Type*} [Group E] {V : Type*}
-    [AddCommGroup V] [Module (ZMod p) V] (ι : Additive E ≃+ V) (u φ : MulAut E)
-    {g : Module.Dual (ZMod p) V} {z : V}
-    (hφ : ∀ v, ggLin (p := p) ι φ v = v - g v • z) (v : V) :
-    ggLin (p := p) ι (u * φ * u⁻¹) v =
-      v - g ((ggLin (p := p) ι u).symm v) • ggLin (p := p) ι u z := by
-  rw [map_mul, map_mul, map_inv]
-  show ggLin (p := p) ι u (ggLin (p := p) ι φ ((ggLin (p := p) ι u).symm v)) = _
-  rw [hφ, map_sub, map_smul, LinearEquiv.apply_symm_apply]
-
-private theorem subgroup_map_conj {E : Type*} [Group E] (S : Subgroup E) (u : E) (hu : u ∈ S) :
-    Subgroup.map (MulAut.conj u).toMonoidHom S = S := by
-  apply le_antisymm
-  · intro x hx
-    obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.mp hx
-    exact Subgroup.mul_mem _ (Subgroup.mul_mem _ hu hy) (Subgroup.inv_mem _ hu)
-  · intro x hx
-    refine Subgroup.mem_map.mpr ⟨u⁻¹ * x * u, ?_, ?_⟩
-    · exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.inv_mem _ hu) hx) hu
-    · show u * (u⁻¹ * x * u) * u⁻¹ = x
-      group
-
 private theorem range_subtype_eq {β : Type*} (f : Fin 8 → β) {S : Finset (Fin 8)} {b : Fin 8}
     (hSb : S = {b}) :
     Set.range (fun j : {j : Fin 8 // j ≠ b} => f j) =
@@ -749,7 +683,7 @@ private theorem e8Side_weyl {b : Fin 8}
     ext i j
     rfl
   rw [hmat]
-  exact l05nBL_weyl_reindex h _
+  exact l05nTn_weyl_reindex h _
 
 set_option maxHeartbeats 0 in
 private theorem e8SideDatum {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
@@ -769,7 +703,7 @@ private theorem e8SideDatum {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Pr
     (h3 : 3 ≤ Fintype.card {j : Fin 8 // j ≠ b}) :
     GGResSideDatum p Bs X J := by
   have hWMJ' : GGIsWeylMatrixFixed (parMatrix M {j : Fin 8 | j ≠ b}) :=
-    ggIsWeylMatrixFixed_of_weyl hWMJ
+    ggIsWeylMatrixFixed_of_ggIsWeylMatrix hWMJ
   have hCJ : GGIntCartan (parMatrix M {j : Fin 8 | j ≠ b})
       (C.submatrix Subtype.val Subtype.val) := ggIntCartan_parMatrix M C _ hMC
   have hpairJ : ∀ i j : {j : Fin 8 // j ≠ b}, α (i : Fin 8) (h (j : Fin 8)) =
@@ -806,7 +740,7 @@ private theorem e8LeviSideDatum {G : Type} [Group G] [Finite G] {p : ℕ} [Fact 
     (h3 : 3 ≤ Fintype.card {j : Fin 8 // j ∉ S}) :
     GGResLeviSideDatumLE3 p Bs X J := by
   have hWMJ' : GGIsWeylMatrixFixed (parMatrix M {j : Fin 8 | j ∉ S}) :=
-    ggIsWeylMatrixFixed_of_weyl hWMJ
+    ggIsWeylMatrixFixed_of_ggIsWeylMatrix hWMJ
   have hCJ : GGIntCartan (parMatrix M {j : Fin 8 | j ∉ S})
       (C.submatrix Subtype.val Subtype.val) := ggIntCartan_parMatrix M C _ hMC
   have hpairJ : ∀ i j : {j : Fin 8 // j ∉ S}, α (i : Fin 8) (h (j : Fin 8)) =
@@ -851,9 +785,9 @@ theorem ggE8LeviDatum_of_conj {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.
     fun i => (α i).comp (W.symm : V ≃ₗ[ZMod p] V).toLinearMap
   have hlin' : ∀ i w, ggLin (p := p) ι (ψ i) w = w - α' i w • h' i := by
     intro i v
-    have h := ggLin_conj (p := p) ι g (φ i) (hlin i) v
+    have h := ggLin_conj_apply (p := p) ι g (φ i) (hlin i) v
     simpa only [ψ, α', h', W, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap] using h
-  have hrefl' : ∀ i, GGIsReflection p (ψ i) := fun i => ggIsReflection_conj (hrefl i) g
+  have hrefl' : ∀ i, GGIsReflection p (ψ i) := fun i => FrameRoute.ggIsReflection_mul_inv (hrefl i) g
   have hpair' : ∀ i j, α' i (h' j) = (C i j : ZMod p) := by
     intro i j
     simpa only [α', h', W, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
@@ -874,7 +808,7 @@ theorem ggE8LeviDatum_of_conj {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.
       · rintro ⟨y, ⟨i, rfl⟩, rfl⟩
         exact ⟨i, MulAut.conj_apply g (φ i)⟩
     rw [hclos, hrange, ← MonoidHom.map_closure]
-    exact (subgroup_map_conj _ g (hclos ▸ hgA)).symm
+    exact (ggLeviDatum_map_conj _ g (hclos ▸ hgA)).symm
   have hS' : S = {0} ∨ S = {1} ∨ S = {7} ∨ S = {0, 1} ∨ S = {0, 2} ∨ S = {1, 7} ∨
       S = {0, 7} ∨ S = {6, 7} := by
     simpa [e8LeviDel] using hS

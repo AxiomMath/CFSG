@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.SteinbergBRLinearSmallParabolic
 public import CFSG.RankThree.SteinbergR3EHigherLinearOuterOrder
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -12,17 +13,11 @@ open Matrix CFSG.LocalAnalysis.ComponentInitial.LinearFlag
 
 variable {k : Type} [Field k] {n : ℕ}
 
-theorem eq_one_of_ne_zero [Finite k] (hk : Nat.card k = 2) {x : k} (hx : x ≠ 0) : x = 1 := by
-  have : Subsingleton kˣ := by
-    have hcard : Nat.card kˣ = 1 := by rw [Nat.card_units, hk]
-    exact (Nat.card_eq_one_iff_unique.1 hcard).1
-  exact congrArg Units.val (Subsingleton.elim (Units.mk0 x hx) 1)
-
 theorem scalars_eq_bot [Finite k] (hk : Nat.card k = 2) : scalars n k = ⊥ := by
   rw [eq_bot_iff]
   rintro A ⟨c, -, hA⟩
   rw [Subgroup.mem_bot]
-  have hc : (c : k) = 1 := eq_one_of_ne_zero hk c.ne_zero
+  have hc : (c : k) = 1 := eq_one_of_ne_zero_of_card_two hk c.ne_zero
   apply Subtype.ext
   change (A : Matrix (Fin n) (Fin n) k) = 1
   rw [hA, hc, map_one]
@@ -40,7 +35,7 @@ theorem upperTriangular_eq_unitriangular [Finite k] (hk : Nat.card k = 2) :
       rw [Finset.prod_eq_zero (f := fun j => (A : Matrix (Fin n) (Fin n) k) j j)
         (Finset.mem_univ i) h0] at hdet
       exact one_ne_zero hdet
-    exact eq_one_of_ne_zero hk hne
+    exact eq_one_of_ne_zero_of_card_two hk hne
   · intro A hA
     exact hA.1
 

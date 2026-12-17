@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGQTwoI1FailGlue
+import CFSG.Mathlib.LinearAlgebra.DFinsupp
 
 public section
 
@@ -56,12 +57,6 @@ section Core
 
 variable {K V ι : Type} [Field K] [AddCommGroup V] [Module K V]
 
-private theorem ggQ2p3h_apply_inv (T : V ≃ₗ[K] V) (v : V) : T (T⁻¹ v) = v := by
-  simp
-
-private theorem ggQ2p3h_inv_apply (T : V ≃ₗ[K] V) (v : V) : T⁻¹ (T v) = v := by
-  simp
-
 private theorem ggQ2p3h_c_ne (D : GGQ2P3HeartData K V ι) (i : ι) : D.c i ≠ 0 := by
   intro h
   have h2 := D.α_c i
@@ -81,7 +76,7 @@ private theorem ggQ2p3h_s_s (D : GGQ2P3HeartData K V ι) (i : ι) (v : V) :
 
 private theorem ggQ2p3h_s_inv (D : GGQ2P3HeartData K V ι) (i : ι) (v : V) :
     (D.s i)⁻¹ v = D.s i v := by
-  have h := ggQ2p3h_inv_apply (D.s i) (D.s i v)
+  have h := imat_symm_apply_apply (D.s i) (D.s i v)
   rwa [ggQ2p3h_s_s D i v] at h
 
 private theorem ggQ2p3h_s_mem (D : GGQ2P3HeartData K V ι) (i : ι) {h : V} (hh : h ∈ D.H) :
@@ -155,7 +150,7 @@ private theorem ggQ2p3h_k0 (D : GGQ2P3HeartData K V ι) {T : V ≃ₗ[K] V} (hT 
       have hkH : ∀ h ∈ D.H, (D.s i * T * (D.s i)⁻¹ * T⁻¹) h = h := by
         intro h hh
         have e1 : T⁻¹ h = h := by
-          have h0 := ggQ2p3h_inv_apply T h
+          have h0 := imat_symm_apply_apply T h
           rwa [hH h hh] at h0
         have e2 : T (D.s i h) = D.s i h := hH _ (ggQ2p3h_s_mem D i hh)
         show D.s i (T ((D.s i)⁻¹ (T⁻¹ h))) = h
@@ -164,7 +159,7 @@ private theorem ggQ2p3h_k0 (D : GGQ2P3HeartData K V ι) {T : V ≃ₗ[K] V} (hT 
       have hTinv : T⁻¹ D.x = b - D.x := by
         have h0 : T (b - D.x) = D.x := by
           rw [map_sub, hTb, hTx]; abel
-        have h1 := ggQ2p3h_inv_apply T (b - D.x)
+        have h1 := imat_symm_apply_apply T (b - D.x)
         rwa [h0] at h1
       have hkx : (D.s i * T * (D.s i)⁻¹ * T⁻¹) D.x = D.x + (b - D.s i b) := by
         show D.s i (T ((D.s i)⁻¹ (T⁻¹ D.x))) = _
@@ -195,7 +190,7 @@ private theorem ggQ2p3h_claim (D : GGQ2P3HeartData K V ι) {T : V ≃ₗ[K] V} (
     · rw [h]; exact Submodule.mem_span_singleton_self _
     · rw [h]; exact (Submodule.span K {D.x}).neg_mem (Submodule.mem_span_singleton_self _)
   · set z := T⁻¹ D.x with hz
-    have hTz : T z = D.x := ggQ2p3h_apply_inv T D.x
+    have hTz : T z = D.x := imat_apply_symm_apply T D.x
     have hTc : ∀ h ∈ D.H, T h = -h := fun h hh => by simpa using hH h hh
     have hαz : ∀ i, D.α i z = 0 := by
       intro i
@@ -207,7 +202,7 @@ private theorem ggQ2p3h_claim (D : GGQ2P3HeartData K V ι) {T : V ≃ₗ[K] V} (
         have hsh : D.s i h ∈ D.H := ggQ2p3h_s_mem D i hh
         have e1 : T⁻¹ (D.s i h) = -D.s i h := by
           have h0 : T (-D.s i h) = D.s i h := by rw [hTc _ (D.H.neg_mem hsh), neg_neg]
-          have h1 := ggQ2p3h_inv_apply T (-D.s i h)
+          have h1 := imat_symm_apply_apply T (-D.s i h)
           rwa [h0] at h1
         show T (D.s i (T⁻¹ ((D.s i)⁻¹ h))) = h
         rw [ggQ2p3h_s_inv, e1, map_neg, ggQ2p3h_s_s, hTc _ (D.H.neg_mem hh), neg_neg]
@@ -306,7 +301,7 @@ private noncomputable def ggQ2p3h_data {G : Type} [Group G] (Bs L : Subgroup G) 
         rw [map_mul, mul_apply_eq_comp, hb, ha]
       · intro a _ ha
         rw [map_inv]
-        have h0 := ggQ2p3h_inv_apply (ggLin (p := 3) M.model a) z
+        have h0 := imat_symm_apply_apply (ggLin (p := 3) M.model a) z
         rwa [ha] at h0
     rwa [M.fixed_x] at hzF
 
@@ -336,7 +331,7 @@ theorem ggQ2_p3_heartCell : GGQ2P3OffI1HeartCell := by
       hNr φ ρ ⟨hg, fun _ => rfl⟩ ⟨hrN, fun _ => rfl⟩ h hh
     rw [map_mul, mul_apply_eq_comp, e, map_inv, map_smul]
     congr 1
-    exact ggQ2p3h_inv_apply _ _
+    exact imat_symm_apply_apply _ _
   have hmem := ggQ2p3h_claim (ggQ2p3h_data Bs L x M hNT hxM hsplit) hP hε hHψ
   change ggLin (p := 3) M.model (ρ⁻¹ * φ) M.xV ∈ Submodule.span (ZMod 3) {M.xV} at hmem
   obtain ⟨a, ha⟩ := Submodule.mem_span_singleton.mp hmem

@@ -2,7 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J4Gam
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtFamJ4M2Gen
-public import Certificates.Certificate12608
+import Certificates.Kernel.J4M2.C12608
+import Certificates.Kernel.J4Q.Mat
+public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J4C0pKData
+public meta import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J4C0pKData
 
 public noncomputable section
 
@@ -111,7 +114,7 @@ theorem c0pKOK_parts : c0pKWF = true ∧ (k3Words.all fun w => w.all fun l => de
       (fun p => eqRows (c0pWordRows p.1) p.2) = true ∧
     allDistinct (k3FormsN.map kEltRows) = true ∧
     allDistinct (q8FormsN.map fun f => qNFRows f.1 f.2) = true := by
-  have h : c0pKOK = true := Certificates.certificate12608
+  have h : c0pKOK = true := CertificateChecks.KernelJ4M2.c0pKOK_ok
   unfold c0pKOK at h
   simp only [Bool.and_eq_true, and_assoc] at h
   obtain ⟨h1, -, -, -, -, h2, h3, h4, h5, h6, h7⟩ := h
@@ -164,7 +167,7 @@ theorem Mx_eta_gE (n : ℕ) (hn : n ≤ 12) (c : ℕ) :
     rw [etaRowsN_succ, eta_succ, map_mul]
     have ih' := ih (by omega)
     split_ifs with h
-    · rw [rowsMatrix_mulRows, ih', Mx_gE matFacts (by omega : n < 32)]
+    · rw [rowsMatrix_mulRows, ih', Mx_gE CertificateChecks.KernelJ4Q.matFacts (by omega : n < 32)]
     · rw [ih', map_one, mul_one]
 
 theorem Mx_qNF (e : Bool) (c : ℕ) : Mx (qNF e c) = rowsMatrix (qNFRows e c) := by
@@ -173,12 +176,12 @@ theorem Mx_qNF (e : Bool) (c : ℕ) : Mx (qNF e c) = rowsMatrix (qNFRows e c) :=
   congr 1
   cases e
   · simp [rowsMatrix_idRows]
-  · simpa using rowsMatrix_zM matFacts |>.symm
+  · simpa using rowsMatrix_zM CertificateChecks.KernelJ4Q.matFacts |>.symm
 
 theorem Mx_kElt
     (f : Bool × ℕ × ℕ) : Mx (kElt f) = rowsMatrix (kEltRows f) := by
   unfold kElt kEltRows
-  rw [map_mul, rowsMatrix_mulRows, Mx_qNF, map_pow, Mx_cE matFacts, rowsMatrix_powRows]
+  rw [map_mul, rowsMatrix_mulRows, Mx_qNF, map_pow, Mx_cE CertificateChecks.KernelJ4Q.matFacts, rowsMatrix_powRows]
 
 theorem eta_gE_mem_Qgrp (n : ℕ) (hn : n ≤ 12) (c : ℕ) : eta gE n c ∈ Qgrp := by
   induction n with
@@ -195,7 +198,7 @@ theorem qNF_mem_Qgrp
   unfold qNF
   refine Qgrp.mul_mem ?_ (eta_gE_mem_Qgrp 12 le_rfl c)
   split_ifs
-  · exact z0_mem_Qgrp matFacts
+  · exact z0_mem_Qgrp CertificateChecks.KernelJ4Q.matFacts
   · exact Qgrp.one_mem
 
 theorem kElt_mem_Kgrp

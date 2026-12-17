@@ -78,8 +78,6 @@ section Concrete
 
 open CFSG.GH74.KGroups CFSG.RankThree.PartTwo.KFacts.KS21.U34
 
-theorem hσ16 : ∀ x, σ16 (σ16 x) = x := unitaryInvolution_involutive card_GF16
-
 @[expose] def RelB (a c : GF16) : Prop := c + frob4 c + a * frob4 a = 0
 
 instance (p : GF16 × GF16) : Decidable (RelB p.1 p.2) := by unfold RelB; infer_instance

@@ -285,9 +285,9 @@ theorem input15122ThreeDZL2Loc_of_simple (hA : Input15120AutFixSimple) (hZ : Inp
   obtain ⟨hcen, huniq⟩ := hZ _ _ hP.1 hP.2 (Or.inr hsix)
   have hker : π.ker ≤ Subgroup.center ↥L := by
     rw [hk]
-    exact pCore_le_center_of_quasisimple hq
+    exact L3Aut.pCore_le_center_of_quasisimple hq
   exact S151S7.zl2_of_central_quotient (Kg := pCoreOf 2 L) π hπ hker
-    (le_of_eq (by rw [hk, hcenL])) (by rw [hk, pCoreOf_subgroupOf])
+    (le_of_eq (by rw [hk, hcenL])) (by rw [hk, subgroupOf_pCoreOf_eq])
     (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 L)
     (fun κ hκ l => S151S7.hom_into_ker_trivial_of_perfect ⟨hq.1⟩ π hker κ hκ l)
     hSN (hA _ _ hP.1 hP.2 (Or.inr (sporadicSix_le_nine hsix)))

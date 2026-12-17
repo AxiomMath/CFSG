@@ -56,9 +56,6 @@ theorem card_le_mul_card_inf_of_zpowers {G : Type*} [Group G] [Finite G] (N : Su
     _ ≤ Nat.card ↥(E ⊓ N) * p := by rw [hker]; exact Nat.mul_le_mul_left _ hrange
     _ = p * Nat.card ↥(E ⊓ N) := mul_comm _ _
 
-theorem isElemAbelian_of_le {G : Type*} [Group G] {p : ℕ} {A B : Subgroup G} (h : A ≤ B)
-    (hB : IsElemAbelian p B) : IsElemAbelian p A := CFSG.Open.IsElemAbelian.mono hB h
-
 instance conjRange_normal (X : Type*) [Group X] :
     ((MulAut.conj : X →* MulAut X).range).Normal := by
   refine ⟨?_⟩
@@ -66,21 +63,6 @@ instance conjRange_normal (X : Type*) [Group X] :
   refine ⟨φ x, ?_⟩
   ext z
   simp [MulAut.conj_apply]
-
-theorem mem_of_odd_pow_mem_of_index_le_two {Γ : Type*} [Group Γ] [Finite Γ] (E : Subgroup Γ)
-    (h : E.index ≤ 2) {α : Γ} {N : ℕ} (hN : Odd N) (hα : α ^ N ∈ E) : α ∈ E := by
-  have h0 : E.index ≠ 0 := Subgroup.index_ne_zero_of_finite
-  by_cases h1 : E.index = 1
-  · rw [Subgroup.index_eq_one.mp h1]
-    exact Subgroup.mem_top α
-  · have h2 : E.index = 2 := by omega
-    obtain ⟨m, rfl⟩ := hN
-    have hsq : α * α ∈ E := Subgroup.mul_self_mem_of_index_two h2 α
-    have : α = ((α * α) ^ m)⁻¹ * α ^ (2 * m + 1) := by
-      rw [pow_succ, pow_mul, sq, ← mul_assoc]
-      group
-    rw [this]
-    exact mul_mem (inv_mem (pow_mem hsq m)) hα
 
 section Matrices
 
@@ -94,11 +76,6 @@ theorem conjAut_eq_one_iff_scalar [Finite K] (hn : 3 ≤ n) (A : GL (Fin n) K) :
     exact ⟨c, hc.symm⟩
   · rintro ⟨u, rfl⟩
     exact conjAut_scalar u
-
-theorem det_scalar_gl (u : Kˣ) :
-    GeneralLinearGroup.det (GeneralLinearGroup.scalar (Fin n) u) = u ^ n := by
-  ext
-  simp [GeneralLinearGroup.scalar]
 
 theorem conjAut_mem_inner_of_det_eq_pow [Finite K] (A : GL (Fin n) K) (μ : Kˣ)
     (h : GeneralLinearGroup.det A = μ ^ n) :
@@ -277,7 +254,7 @@ theorem card_le_pow_projectiveSL (hn : 3 ≤ n) {p : ℕ} (hp : p.Prime) (hp2 : 
     (hpK : p ∣ Nat.card K - 1) (E : Subgroup (MulAut (projectiveSL n K)))
     (hE : IsElemAbelian p E) : Nat.card E ≤ p ^ n := by
   have h1 := card_le_mul_card_inf_linearD hn hp hp2 E hE
-  have hED : IsElemAbelian p (E ⊓ linearAutGroup n K) := isElemAbelian_of_le inf_le_left hE
+  have hED : IsElemAbelian p (E ⊓ linearAutGroup n K) := RankThree.PartTwo.Late.item1923Two_isElemAbelian_mono inf_le_left hE
   let ρ : (⊤ : Subgroup (GL (Fin n) K)) →* MulAut (projectiveSL n K) :=
     (conjAut n K).comp (⊤ : Subgroup (GL (Fin n) K)).subtype
   have h2 : Nat.card ↥(E ⊓ linearAutGroup n K) ≤ p ^ (n - 1) :=

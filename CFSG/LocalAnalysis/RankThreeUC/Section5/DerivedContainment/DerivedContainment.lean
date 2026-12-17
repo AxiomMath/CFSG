@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeUC.OddRankOneQuotient.OddRankOneQuotient
 public import CFSG.GroupTheory.CoprimeActionSupport.NormalPSubgroupMeetsCenter
 public import CFSG.LocalAnalysis.RankThreeUC.Section5.NontrivialActor
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 

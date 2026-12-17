@@ -204,24 +204,16 @@ theorem yGL_mem : yGL ∈ J6 := ⟨_, rfl⟩
 theorem fix_fifteen_codes : vapp (u6c 3) 15 = 15 ∧ vapp g2c 15 = 15 := by
   decide +kernel
 
-theorem glLin_vecOf {g : GL (Fin 6) (ZMod 2)} {c : List ℕ}
-    (hg : (g : Matrix (Fin 6) (Fin 6) (ZMod 2)) = colMat c) (v : ℕ) :
-    glLin g (vecOf v) = vecOf (vapp c v) := by
-  rw [glLin_apply, hg, colMat_mulVec_vecOf]
-
 theorem xGL_fix : glLin xGL (vecOf 15) = vecOf 15 := by
   rw [glLin_vecOf coe_xGL, fix_fifteen_codes.1]
 
 theorem g2GL_fix : glLin g2GL (vecOf 15) = vecOf 15 := by
   rw [glLin_vecOf coe_g2GL, fix_fifteen_codes.2]
 
-theorem W6_sub_eq_add (a b : W6) : a - b = a + b := by
-  rw [sub_eq_add_neg, neg_eq_of_add_eq_zero_left (W6_add_self b)]
-
 theorem glLin_vecOf_sub {g : GL (Fin 6) (ZMod 2)} {e : List ℕ}
     (hg : (g : Matrix (Fin 6) (Fin 6) (ZMod 2)) = colMat e) (c : ℕ) :
     glLin g (vecOf c) - vecOf c = vecOf (vapp e c ^^^ c) := by
-  rw [glLin_vecOf hg, W6_sub_eq_add, vecOf_xor]
+  rw [glLin_vecOf hg, CFSG.Quasithin.H13.U3.sub_eq_add_W6, vecOf_xor]
 
 theorem eq_one_of_fix_codes {g : GL (Fin 6) (ZMod 2)} (h : ∀ c < 64, glLin g (vecOf c) = vecOf c) :
     g = 1 := by
@@ -628,7 +620,7 @@ theorem map_V3sub_of_fix
       (hasMask_span2 (by norm_num) hb) hbm
     have h15m : m'.testBit 15 = true := by
       refine (hP 15 (by norm_num)).1 ⟨vecOf 15, Submodule.subset_span (by simp), ?_⟩
-      rw [LinearEquiv.coe_coe, hnf]
+      rw [LinearEquiv.coe_toLinearMap, hnf]
     intro w hw
     obtain ⟨c, hc, rfl⟩ := exists_vecOf w
     have hcm := (hP c hc).1 hw

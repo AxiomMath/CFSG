@@ -141,9 +141,9 @@ theorem sec58_core (h1 : Sec4NoA) (hy : StepHyp T T₁) (hS : Sec3Global T) (hI 
       exact ⟨htT, (mul_comm_mul_iff hcfg₁.wc.1 htT hr u).2 ht⟩
     · rintro ⟨htT, ht⟩
       exact ⟨htT, (mul_comm_mul_iff hcfg₁.wc.1 htT hr u).1 ht⟩
-  have hxx : x * x = 1 := elemAbelian_mul_self hcfg₁.wc₁.1 (normIn_le _ _ hx)
+  have hxx : x * x = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hcfg₁.wc₁.1 (normIn_le _ _ hx)
   have hyy : y * y = 1 :=
-    elemAbelian_mul_self (isElemAbelian_conjSubgroup hcfg₁.wc.1 h) (normIn_le _ _ hy')
+    Sporadic.Co2Heavy.mul_self_of_isElemAbelian (isElemAbelian_conjSubgroup hcfg₁.wc.1 h) (normIn_le _ _ hy')
   have hxL := hcfg₁.inf_centralizer_eq_normIn hx hx1
   have hyL := hcfg₂.inf_centralizer_eq_normIn hy' hy1
   have hxfix : ∀ l ∈ normIn T T₁, x * l * x⁻¹ = l := fun l hl => by
@@ -236,11 +236,11 @@ theorem sec58 (h1 : Sec4NoA) (hy : StepHyp T T₁) (hS : Sec3Global T) (hI : Sec
   have hx₀u : IsUIdx T T₁ x₀ := isUIdx_of_conj hP hS hx₀
   have hcfg := (hP.sec3 hS).cfg
   have hL₁2 : IsPGroup 2 ↥(normIn T₁ T) :=
-    (isPGroup_two_of_isElemAbelian hcfg.wc₁.1).to_le (normIn_le _ _)
+    (Quasithin.G92.isPGroup_two_of_elem hcfg.wc₁.1).to_le (normIn_le _ _)
   apply le_antisymm
   · refine sup_le le_sup_left (iSup₂_le fun h hh => ?_)
     have hL₂2 : IsPGroup 2 ↥(normIn (conjSubgroup h T) T) :=
-      (isPGroup_two_of_isElemAbelian (isElemAbelian_conjSubgroup hcfg.wc.1 h)).to_le
+      (Quasithin.G92.isPGroup_two_of_elem (isElemAbelian_conjSubgroup hcfg.wc.1 h)).to_le
         (normIn_le _ _)
     obtain ⟨S₁, hS₁⟩ := (isPGroup_barSub (T := T) hL₁2).exists_le_sylow
     obtain ⟨S₂, hS₂⟩ := (isPGroup_barSub (T := T) hL₂2).exists_le_sylow

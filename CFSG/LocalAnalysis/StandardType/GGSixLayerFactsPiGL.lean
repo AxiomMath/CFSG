@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBGeneralLinear
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwoAllFields
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -27,14 +28,10 @@ variable (E m) in
 theorem blockSL_le_goodSL {b : ι} (hb : GoodBlock E m b) : blockSL E m b ≤ goodSL E m :=
   le_iSup (fun b : {b : ι // GoodBlock E m b} => blockSL E m b.1) ⟨b, hb⟩
 
-theorem ggCommutator_self_le {G : Type*} [Group G] (H : Subgroup G) : ⁅H, H⁆ ≤ H :=
-  Subgroup.commutator_le.mpr fun _ hg _ hh =>
-    H.mul_mem (H.mul_mem (H.mul_mem hg hh) (H.inv_mem hg)) (H.inv_mem hh)
-
 theorem commutator_goodSL : ⁅goodSL E m, goodSL E m⁆ = goodSL E m := by
-  refine le_antisymm (ggCommutator_self_le _) (iSup_le fun b => ?_)
+  refine le_antisymm (Subgroup.commutator_le_self _) (iSup_le fun b => ?_)
   calc blockSL E m b.1 = ⁅blockSL E m b.1, blockSL E m b.1⁆ :=
-        (CFSG.RankThree.PartOne.KCUnitary.commutator_eq_of_isPerfect
+        (RankThree.PartTwo.Sec6.commutator_self_eq_of_isPerfect
           (isPerfect_blockSL b.1 b.2.1 b.2.2)).symm
     _ ≤ ⁅goodSL E m, goodSL E m⁆ :=
         Subgroup.commutator_mono (blockSL_le_goodSL b.2) (blockSL_le_goodSL b.2)
@@ -129,16 +126,6 @@ theorem exists_derivedSeries_le_goodSL [Finite ι] [∀ b, Finite (E b)] [∀ b,
         omega)
     have h2 := h1 (hw' b trivial)
     rwa [hk b hb, Subgroup.mem_bot] at h2
-
-theorem eq_one_of_sq_eq_one_charTwo {K : Type*} [Field K] [CharP K 2] {c : Kˣ} (hc : c ^ 2 = 1) :
-    c = 1 := by
-  have h : ((c : K) + 1) ^ 2 = 0 := by
-    rw [CharTwo.add_sq, one_pow, ← Units.val_pow_eq_pow_val, hc, Units.val_one,
-      CharTwo.add_self_eq_zero]
-  have h1 : (c : K) + 1 = 0 := pow_eq_zero_iff (two_ne_zero) |>.mp h
-  exact Units.ext (by
-    rw [Units.val_one, ← CharTwo.neg_eq (1 : K)]
-    exact eq_neg_of_add_eq_zero_left h1)
 
 theorem eq_one_of_mem_goodSL_of_commute [∀ b, CharP (E b) 2] {w : PiGL E m}
     (hw : w ∈ goodSL E m) (hc : ∀ g ∈ goodSL E m, w * g = g * w) (h2 : w ^ 2 = 1) : w = 1 := by

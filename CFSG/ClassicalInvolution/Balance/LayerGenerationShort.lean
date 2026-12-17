@@ -27,7 +27,7 @@ theorem le_centralizerLayer_of_isComponentOf {L Q : Subgroup Y} {f : Y} (hL : Is
   have h1 : Q.subgroupOf W ≤ Layer.subgroup ↥W := by
     refine Layer.component_le ⟨le_top, ?_, ?_⟩
     · exact (CFSG.ComponentClassification.LBalance.subnormal_subgroupOf_iff hQW).mpr hQsub
-    · exact Components.quasisimple_of_equiv (Subgroup.subgroupOfEquivOfLe hQW) hQq
+    · exact Open.IsQuasisimple.of_mulEquiv (Subgroup.subgroupOfEquivOfLe hQW) hQq
   have h3 : Q ≤ (Layer.subgroup ↥W).map W.subtype := by
     rw [← Subgroup.map_subgroupOf_eq_of_le hQW]
     exact Subgroup.map_mono h1

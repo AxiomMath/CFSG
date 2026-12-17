@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.OddStandard.Seitz77CaseAFromDefs
 
 import CFSG.GH74.KGroups.PSL2
 public import CFSG.LocalAnalysis.OddStandard.Seitz77Weights16Field
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -162,7 +164,7 @@ theorem centralizer_W_of_mem_A {a : G} (haA : a ∈ A)
   have hkC := hS.centralizes_of_mem_O_normalizer hSy hkO hkN
   have hrC : r ∈ centralizer ((Sy ⊓ Wt : Subgroup G) : Set G) :=
     mem_centralizer_iff.mpr fun x hx =>
-      L34.comm_of_isElemAbelian (hS.elem_inf_Wt hSy hWt) hx (hRW hr)
+      LocalAnalysis.RankThreeTheoremC.parity_comm (hS.elem_inf_Wt hSy hWt) hx (hRW hr)
   rw [hae]
   exact mul_mem hrC hkC
 
@@ -175,7 +177,7 @@ theorem Hyp.exists_mul_mem_centralizer
   obtain ⟨hWV, hWe, hW16⟩ := hR.property hW
   have hWA : W ≤ A := hWV.trans d.V_isSylow.le
   obtain ⟨c, φ, i, hφs, hφk, hmap, -⟩ := exists_cover_data h.standard.1
-    (CFSG.LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) h.model) h.odd
+    (ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h.model) h.odd
     d.V_isSylow hWV hWe hW16
   obtain ⟨Λ, hΛs, hΛk⟩ := exists_levi_hom hWA hWe c.card_k i φ hφs hφk.le
     (by rw [hφk]; exact h.odd) hmap
@@ -195,7 +197,7 @@ theorem Hyp.exists_mul_mem_centralizer
   have e₂ : Λ.range ≃* Matrix.SpecialLinearGroup (Fin 2) c.k :=
     (MulEquiv.subgroupCongr (MonoidHom.range_eq_top.mpr hΛs)).trans Subgroup.topEquiv
   have hcardB : Nat.card ↥ρB.range = 60 :=
-    (Nat.card_congr (e₁.trans (e₂.trans e)).toEquiv).trans s27_nat_card_alt5
+    (Nat.card_congr (e₁.trans (e₂.trans e)).toEquiv).trans card_alternatingGroup_fin_five
   have hcomp : conjAct27 W P hP.le_norm = ρB.comp (Subgroup.inclusion hPB) := rfl
   have hle : (conjAct27 W P hP.le_norm).range ≤ ρB.range := by
     rintro _ ⟨p, rfl⟩
@@ -241,13 +243,13 @@ theorem Setup27.V_le_normalizer {G : Type} [Group G] [Finite G]
     refine Subgroup.mem_normalizer_fintype fun e he => ?_
     have he' : e ∈ R ⊔ zpowers d.t := he
     rcases hS.mem_E_iff.mp he' with heR | ⟨r, hr, rfl⟩
-    · exact mem_sup_left ((mem_normalizer_iff.mp hpR e).mp heR)
+    · exact Subgroup.mem_sup_left ((mem_normalizer_iff.mp hpR e).mp heR)
     · have : p * (r * d.t) * p⁻¹ = (p * r * p⁻¹) * d.t := by
         calc p * (r * d.t) * p⁻¹ = p * r * p⁻¹ * (p * d.t * p⁻¹) := by group
           _ = (p * r * p⁻¹) * d.t := by rw [hpt]; group
       show p * (r * d.t) * p⁻¹ ∈ R ⊔ zpowers d.t
       rw [this]
-      exact mul_mem (mem_sup_left ((mem_normalizer_iff.mp hpR r).mp hr)) (mem_sup_right
+      exact mul_mem (Subgroup.mem_sup_left ((mem_normalizer_iff.mp hpR r).mp hr)) (Subgroup.mem_sup_right
         (mem_zpowers d.t))
   have hVWt : d.V ≤ normalizer (Wt : Set G) := by
     intro p hp
@@ -291,9 +293,9 @@ theorem nonempty_layer_equiv_SL {N : Type} [Group N] [Finite N] {X : Subgroup N}
 
 theorem commutator_SL_eq_top : commutator (SL(2, GaloisField 2 4)) = ⊤ := by
   obtain ⟨z, hz⟩ := Weights16.exists_pow_four_eq (F := GaloisField 2 4)
-    Weights16.nat_card_galoisField
+    nat_card_galoisField
   have hord : orderOf z = 15 :=
-    Weights16.orderOf_eq_fifteen_of_pow_four Weights16.nat_card_galoisField hz
+    Weights16.orderOf_eq_fifteen_of_pow_four nat_card_galoisField hz
   have hz0 : z ≠ 0 := by
     intro h
     rw [h] at hord
@@ -403,7 +405,7 @@ theorem exists_modInput_of_setup27
   have hWab := hS.elem_inf_Wt hSy hWt
   have hWc : Nat.card ↥(Sy ⊓ Wt) = 2 ^ 8 := hS.card_inf_Wt hSy hWt
   obtain ⟨κ₀, ρh, hρinj, hρ⟩ := exists_gl_rep (W := ↥(Sy ⊓ Wt))
-    (fun a b => Subtype.ext (L34.comm_of_isElemAbelian hWab a.2 b.2))
+    (fun a b => Subtype.ext (LocalAnalysis.RankThreeTheoremC.parity_comm hWab a.2 b.2))
     (fun a => Subtype.ext (by
       have := hWab.2 a.1 a.2
       rwa [sq] at this)) hWc (alpha27 (Sy ⊓ Wt)) (alpha27_injective _)
@@ -433,7 +435,7 @@ theorem exists_modInput_of_setup27
   · exact ⟨eH.symm.trans (Subgroup.equivMapOfInjective Hhat ρh hρinj)⟩
   · exact Subgroup.map_mono hXle
   · obtain ⟨e⟩ := H.Xh_equiv
-    rw [Subgroup.card_map_of_injective hρinj, Nat.card_congr e.toEquiv, s27_nat_card_alt5]
+    rw [Subgroup.card_map_of_injective hρinj, Nat.card_congr e.toEquiv, card_alternatingGroup_fin_five]
   · rintro _ ⟨x, hx, rfl⟩ hord v hv
     have hord' : orderOf x = 3 := by
       rw [← orderOf_injective ρh hρinj x]

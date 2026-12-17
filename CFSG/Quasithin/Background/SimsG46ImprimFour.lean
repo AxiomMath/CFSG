@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Background.SimsG46ImprimPerm
 import CFSG.Quasithin.Background.SimsG46ImprimFin4
 import CFSG.Quasithin.Background.SimsG4Core
 import CFSG.Quasithin.Background.SimsG45Transv
+import CFSG.Init.Core
+import CFSG.Mathlib.LinearAlgebra.AffineSpace.MidpointZero
 
 public section
 
@@ -84,10 +86,6 @@ theorem forall_of_iSup_eq_top {r : ℕ} {W : Fin r → Submodule F V} (htop : (�
     {P : V → Prop} (hmem : ∀ i, ∀ x ∈ W i, P x) (h0 : P 0)
     (hadd : ∀ x y, P x → P y → P (x + y)) (v : V) : P v :=
   Submodule.iSup_induction (motive := P) W (by rw [htop]; exact Submodule.mem_top) hmem h0 hadd
-
-theorem bilin_symm [CharP F 2] (B : LinearMap.BilinForm F V) (halt : ∀ x, B x x = 0) (x y : V) :
-    B y x = B x y := by
-  rw [SimsG45.bilin_skew B halt y x, CharTwo.neg_eq]
 
 section Lines
 
@@ -320,7 +318,7 @@ theorem false_of_overlap [Finite F] [CharP F 2] (B : LinearMap.BilinForm F V)
   have hWinj := summand_injective hne hind
   have hij := hai.ne
   have hik := hbi.ne
-  obtain ⟨l, hli, hlj, hlk⟩ := exists_ne_three i j k
+  obtain ⟨l, hli, hlj, hlk⟩ := exists_fin_four_ne i j k
   have hwmem : ∀ t, w t ∈ W t := fun t => by
     rw [hwW]
     exact Submodule.mem_span_singleton_self _

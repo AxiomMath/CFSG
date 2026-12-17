@@ -1,6 +1,13 @@
 module
 
 public import CFSG.Quasithin.Background.C2Blocks
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Data.Fintype.Defs
 
 public section
 
@@ -15,56 +22,11 @@ section Generic
 
 variable {G : Type*} [Group G]
 
-theorem eq_top_of_not_dvd_factorial_index [Finite G] [IsSimpleGroup G] (H : Subgroup G)
-    (h : ¬ Nat.card G ∣ H.index.factorial) : H = ⊤ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal H.normalCore with h0 | h0
-  · exfalso
-    apply h
-    have := H.index_normalCore_dvd_factorial_index
-    rwa [h0, Subgroup.index_bot] at this
-  · exact top_le_iff.mp (h0 ▸ H.normalCore_le)
-
-theorem mem_normalizer_closure_of {S : Set G} {g : G} (h₁ : ∀ s ∈ S, g * s * g⁻¹ ∈ S)
-    (h₂ : ∀ s ∈ S, g⁻¹ * s * g ∈ S) :
-    g ∈ Subgroup.normalizer ((Subgroup.closure S : Subgroup G) : Set G) := by
-  have key : ∀ x : G, (∀ s ∈ S, x * s * x⁻¹ ∈ S) →
-      ∀ y ∈ Subgroup.closure S, x * y * x⁻¹ ∈ Subgroup.closure S := by
-    intro x hx y hy
-    have hle : Subgroup.closure S ≤ (Subgroup.closure S).comap (MulAut.conj x).toMonoidHom := by
-      rw [Subgroup.closure_le]
-      intro s hs
-      exact Subgroup.subset_closure (hx s hs)
-    exact hle hy
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨key g h₁ y, fun hy => ?_⟩
-  have := key g⁻¹ (by simpa using h₂) _ hy
-  simpa [mul_assoc] using this
-
-theorem eq_or_eq_of_isCoatom {A B H : Subgroup G} (hB : IsCoatom (B.subgroupOf A))
-    (hBH : B ≤ H) (hHA : H ≤ A) : H = B ∨ H = A := by
-  have hle : B.subgroupOf A ≤ H.subgroupOf A := Subgroup.subgroupOf_mono A hBH
-  rcases hle.lt_or_eq with hlt | heq
-  · right
-    have htop := hB.2 _ hlt
-    rw [Subgroup.subgroupOf_eq_top] at htop
-    exact le_antisymm hHA htop
-  · left
-    have hBA : B ≤ A := hBH.trans hHA
-    rw [Subgroup.subgroupOf_inj, inf_of_le_left hBA, inf_of_le_left hHA] at heq
-    exact heq.symm
-
 end Generic
 
 section Perm
 
 variable {α : Type*} [DecidableEq α] [Fintype α]
-
-omit [DecidableEq α] [Fintype α] in
-private theorem inv_app (f : Perm α) (x : α) : f⁻¹ (f x) = x := f.symm_apply_apply x
-
-omit [DecidableEq α] [Fintype α] in
-private theorem app_inv (f : Perm α) (x : α) : f (f⁻¹ x) = x := f.apply_symm_apply x
 
 theorem two_mul_card_inf_alternatingGroup {H : Subgroup (Perm α)} {g : Perm α} (hg : g ∈ H)
     (hs : sign g = -1) : 2 * Nat.card ↥(alternatingGroup α ⊓ H) = Nat.card H := by
@@ -93,7 +55,7 @@ theorem eq_of_inf_stabilizer_eq {A B : Subgroup (Perm α)} {x : α}
     obtain ⟨g, hg, hgx⟩ := ht (a x)
     have hmem : g⁻¹ * a ∈ A ⊓ MulAction.stabilizer (Perm α) x := by
       refine Subgroup.mem_inf.mpr ⟨A.mul_mem (A.inv_mem (Subgroup.mem_inf.mp hg).1) ha, ?_⟩
-      rw [MulAction.mem_stabilizer_iff, Perm.smul_def, Perm.mul_apply, ← hgx, inv_app]
+      rw [MulAction.mem_stabilizer_iff, Perm.smul_def, Perm.mul_apply, ← hgx, pinv_apply_self]
     rw [hs] at hmem
     have := B.mul_mem (Subgroup.mem_inf.mp hg).2 (Subgroup.mem_inf.mp hmem).1
     simpa using this
@@ -108,7 +70,7 @@ theorem isPretransitive_of_forall {H : Subgroup (Perm α)} {x : α}
   obtain ⟨g₁, hg₁, rfl⟩ := h a
   obtain ⟨g₂, hg₂, rfl⟩ := h b
   refine ⟨⟨g₂ * g₁⁻¹, H.mul_mem hg₂ (H.inv_mem hg₁)⟩, ?_⟩
-  rw [Subgroup.mk_smul, Perm.smul_def, Perm.mul_apply, inv_app]
+  rw [Subgroup.mk_smul, Perm.smul_def, Perm.mul_apply, pinv_apply_self]
 
 theorem alternatingGroup_le_of_prime {H : Subgroup (Perm α)} {x : α}
     (hp : (Fintype.card α).Prime) (htr : ∀ y, ∃ g ∈ H, g x = y) {c : Perm α}
@@ -198,10 +160,10 @@ theorem normalizer_closure_swapsOf {z : Perm α} (hz : ∀ x, z (z x) = x) :
       · rw [hy]
         by_contra hne
         have := key g⁻¹ (Subgroup.inv_mem _ hg) (g y) (Ne.symm hne)
-        rw [inv_app, hy] at this
+        rw [pinv_apply_self, hy] at this
         apply hne
         have h2 := congrArg g this
-        rw [app_inv] at h2
+        rw [perm_apply_inv_self] at h2
         exact h2.symm
       · exact key g hg y hy
     ext y
@@ -217,7 +179,7 @@ theorem normalizer_closure_swapsOf {z : Perm α} (hz : ∀ x, z (z x) = x) :
       · rw [← hzx]
         exact fun e => hx (h.injective e)
       · rw [← swap_apply_apply, hzx]
-    apply mem_normalizer_closure_of (hc g hg)
+    apply CFSG.mem_normalizer_closure_of (hc g hg)
     have hg' : g⁻¹ * z = z * g⁻¹ := by
       have := (Commute.inv_left (show Commute g z from hg))
       exact this.eq
@@ -302,23 +264,6 @@ theorem swapsOf_swap {a b : α} (hab : a ≠ b) : swapsOf (swap a b) = {swap a b
   · rintro rfl
     exact ⟨a, by rw [swap_apply_left]; exact hab.symm, by rw [swap_apply_left]⟩
 
-theorem swap_eq_swap_iff_pair {a b c d : α} (hab : a ≠ b) (hcd : c ≠ d) :
-    swap a b = swap c d ↔ ({a, b} : Set α) = {c, d} := by
-  constructor
-  · intro h
-    have h' := congrArg Perm.support h
-    rw [support_swap hab, support_swap hcd] at h'
-    rw [← Finset.coe_pair, ← Finset.coe_pair, h']
-  · intro h
-    have ha : a ∈ ({c, d} : Set α) := h ▸ Set.mem_insert a {b}
-    have hb : b ∈ ({c, d} : Set α) := h ▸ Set.mem_insert_of_mem a (Set.mem_singleton b)
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ha hb
-    rcases ha with rfl | rfl <;> rcases hb with rfl | rfl
-    · exact absurd rfl hab
-    · rfl
-    · exact swap_comm _ _
-    · exact absurd rfl hab
-
 theorem centralizer_swap {a b : α} (hab : a ≠ b) :
     Subgroup.centralizer {swap a b} = MulAction.stabilizer (Perm α) ({a, b} : Set α) := by
   ext g
@@ -387,11 +332,6 @@ theorem eq_or_eq_of_card_eq_prime_mul [Finite G] {A B H : Subgroup G} {p : ℕ} 
       exact (Nat.mul_eq_left hp0.ne').mp hcd
     exact Subgroup.eq_of_le_of_card_ge hHB (by rw [hd, hd1, mul_one])
 
-theorem relIndex_mul_card_of_le {H K : Subgroup G} (h : H ≤ K) :
-    H.relIndex K * Nat.card H = Nat.card K := by
-  have := Subgroup.relIndex_mul_card H K
-  rwa [inf_of_le_left h] at this
-
 end Counting
 
 section PermCount
@@ -433,7 +373,7 @@ theorem mem_stabilizer_coe_finset_iff {s : Finset α} {g : Perm α} :
     · rintro ⟨x, hx, rfl⟩
       exact (h x).mpr hx
     · intro hy
-      exact ⟨g⁻¹ y, (h _).mp (by rw [app_inv]; exact hy), by rw [Perm.smul_def, app_inv]⟩
+      exact ⟨g⁻¹ y, (h _).mp (by rw [perm_apply_inv_self]; exact hy), by rw [Perm.smul_def, perm_apply_inv_self]⟩
 
 omit [Fintype α] in
 theorem exists_mem_apply_not_mem {s : Finset α} {g : Perm α}
@@ -500,15 +440,11 @@ end Std
 
 section SmallAlt
 
-theorem card_alt_five : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [nat_card_alternatingGroup, Nat.card_fin]
-  decide
-
 theorem eq_alternatingGroup_five_of_dvd {H : Subgroup (Perm (Fin 5))}
     (h2 : H ≤ alternatingGroup (Fin 5)) (h20 : 20 ∣ Nat.card H) :
     H = alternatingGroup (Fin 5) := by
-  have hr := relIndex_mul_card_of_le h2
-  rw [card_alt_five] at hr
+  have hr := relIndex_mul_natCard h2
+  rw [card_alternatingGroup_fin_five] at hr
   obtain ⟨c, hc⟩ := h20
   rw [hc] at hr
   have hrc : H.relIndex (alternatingGroup (Fin 5)) * c = 3 := by
@@ -519,7 +455,7 @@ theorem eq_alternatingGroup_five_of_dvd {H : Subgroup (Perm (Fin 5))}
   have : IsSimpleGroup (alternatingGroup (Fin 5)) :=
     alternatingGroup.isSimpleGroup (by simp)
   have htop := eq_top_of_not_dvd_factorial_index (H.subgroupOf (alternatingGroup (Fin 5))) (by
-    rw [card_alt_five]
+    rw [card_alternatingGroup_fin_five]
     change ¬ 60 ∣ (H.relIndex (alternatingGroup (Fin 5))).factorial
     rcases Nat.prime_three.eq_one_or_self_of_dvd _ h3 with h | h
     · rw [h]
@@ -732,7 +668,7 @@ theorem kJ_stdT2_overgroups_five {H : Subgroup (Perm (Fin 5))} (h1 : kJ (stdT2 5
     · exact Or.inr (Or.inl h)
   · right
     right
-    obtain ⟨h, hH, hns⟩ := IsConcreteLE.not_le_iff_exists.mp hq
+    obtain ⟨h, hH, hns⟩ := not_le_iff_exists_mem_notMem.mp hq
     obtain ⟨x, hx, hhx⟩ := exists_mem_apply_not_mem hns
     have hrest : ∀ a b : Fin 5, a ∉ quad 5 → b ∉ quad 5 → a = b := by decide
     have htr : ∀ y, ∃ g ∈ H, g 0 = y := by
@@ -759,7 +695,7 @@ theorem kJ_stdT2_overgroups_seven {H : Subgroup (Perm (Fin 7))} (h1 : kJ (stdT2 
     · exact Or.inr (Or.inl h)
   · right
     right
-    obtain ⟨h, hH, hns⟩ := IsConcreteLE.not_le_iff_exists.mp hq
+    obtain ⟨h, hH, hns⟩ := not_le_iff_exists_mem_notMem.mp hq
     obtain ⟨x, hx, hhx⟩ := exists_mem_apply_not_mem hns
     have htr : ∀ y, ∃ g ∈ H, g 0 = y := by
       intro y
@@ -802,7 +738,7 @@ theorem quadStab_seven_eq :
       · rintro ⟨x, hx, rfl⟩
         exact (h x).mpr hx
       · intro hy
-        exact ⟨g⁻¹ y, (h _).mp (by rw [app_inv]; exact hy), by rw [Perm.smul_def, app_inv]⟩
+        exact ⟨g⁻¹ y, (h _).mp (by rw [perm_apply_inv_self]; exact hy), by rw [Perm.smul_def, perm_apply_inv_self]⟩
     have h3 : g • ({4, 5, 6} : Finset (Fin 7)) = {4, 5, 6} := by
       ext y
       rw [Finset.mem_smul_finset, ← hc]
@@ -811,9 +747,9 @@ theorem quadStab_seven_eq :
         rw [← hc] at hx
         exact fun hy => hx ((h x).mp hy)
       · intro hy
-        refine ⟨g⁻¹ y, ?_, by rw [Perm.smul_def, app_inv]⟩
+        refine ⟨g⁻¹ y, ?_, by rw [Perm.smul_def, perm_apply_inv_self]⟩
         rw [← hc]
-        exact fun hy' => hy (by rw [← app_inv g y]; exact (h _).mpr hy')
+        exact fun hy' => hy (by rw [← perm_apply_inv_self g y]; exact (h _).mpr hy')
     rw [part43, Finset.smul_finset_insert, Finset.smul_finset_singleton]
     rw [show ({0, 1, 2, 3} : Finset (Fin 7)) = quad 7 from rfl, h4, h3]
   · intro h
@@ -926,7 +862,7 @@ private theorem range_jA6 : jA6.range = pointStab := by
       ⟨k, rfl⟩
     refine ⟨Perm.mem_alternatingGroup.mp (alternatingGroup.ofSubtype _ k).2, ?_⟩
     by_contra hne
-    have := hk (Perm.mem_support.mpr hne)
+    have := hk (Perm.mem_supportFinset_iff.mpr hne)
     simp at this
   · rintro ⟨hs, h6⟩
     have hmem : (⟨g, Perm.mem_alternatingGroup.mpr hs⟩ : alternatingGroup (Fin 7)) ∈
@@ -936,7 +872,7 @@ private theorem range_jA6 : jA6.range = pointStab := by
       rw [Finset.mem_erase]
       refine ⟨?_, Finset.mem_univ _⟩
       rintro rfl
-      exact (Perm.mem_support.mp hx) h6
+      exact (Perm.mem_supportFinset_iff.mp hx) h6
     obtain ⟨k, hk⟩ := hmem
     refine ⟨k, ?_⟩
     simp only [jA6, MonoidHom.coe_comp, Function.comp_apply, hk]
@@ -969,7 +905,7 @@ theorem kJ_stdT3_le_pointStab : kJ (stdT3 7) ≤ pointStab := fun _ hg =>
 
 theorem kJ_stdT3_maximal {H : Subgroup (Perm (Fin 7))} (h1 : kJ (stdT3 7) ≤ H)
     (h2 : H ≤ pointStab) : H = kJ (stdT3 7) ∨ H = pointStab := by
-  have hr := relIndex_mul_card_of_le h2
+  have hr := relIndex_mul_natCard h2
   rw [card_pointStab] at hr
   obtain ⟨c, hc⟩ := Subgroup.card_dvd_of_le h1
   rw [card_kJ_stdT3] at hc
@@ -1134,16 +1070,16 @@ theorem kJ_stdT3_overgroups {H : Subgroup (Perm (Fin 7))} (h1 : kJ (stdT3 7) ≤
   have hr : g₁⁻¹ 6 ≠ 6 := by
     intro e
     have := congrArg g₁ e
-    rw [app_inv, hg₁6] at this
+    rw [perm_apply_inv_self, hg₁6] at this
     exact absurd this (by decide)
   obtain ⟨f, hf, -, hf0⟩ := six_reach (g₁⁻¹ 6) hr
-  have hg₁0 : g₁⁻¹ 0 = 6 := by rw [← hg₁6, inv_app]
+  have hg₁0 : g₁⁻¹ 0 = 6 := by rw [← hg₁6, pinv_apply_self]
   set σ := f * g₁⁻¹ with hσdef
   have hσH : σ ∈ H := H.mul_mem (h1 hf) (H.inv_mem hg₁)
   have hσ0 : σ 0 = 6 := by rw [hσdef, Perm.mul_apply, hg₁0, kJ_stdT3_fix hf]
   have hσ6 : σ 6 = 0 := by rw [hσdef, Perm.mul_apply, hf0]
-  have hσi6 : σ⁻¹ 6 = 0 := by rw [← hσ0, inv_app]
-  have hσi0 : σ⁻¹ 0 = 6 := by rw [← hσ6, inv_app]
+  have hσi6 : σ⁻¹ 6 = 0 := by rw [← hσ0, pinv_apply_self]
+  have hσi0 : σ⁻¹ 0 = 6 := by rw [← hσ6, pinv_apply_self]
   have ha : swap (2 : Fin 7) 3 * swap 4 5 ∈ kJ (stdT3 7) := mem_kJ_stdT3 (by decide +kernel)
   set x := σ * (swap 2 3 * swap 4 5) * σ⁻¹ with hxdef
   have hxH : x ∈ H := H.mul_mem (H.mul_mem hσH (h1 ha)) (H.inv_mem hσH)
@@ -1161,7 +1097,7 @@ theorem kJ_stdT3_overgroups {H : Subgroup (Perm (Fin 7))} (h1 : kJ (stdT3 7) ≤
   rw [kJ_stdT3, mem_alt_inf_centralizer_iff] at hxN'
   have hxconj : ∀ y, x (σ y) = σ ((swap 2 3 * swap 4 5 : Perm (Fin 7)) y) := by
     intro y
-    rw [hxdef, Perm.mul_apply, Perm.mul_apply, inv_app]
+    rw [hxdef, Perm.mul_apply, Perm.mul_apply, pinv_apply_self]
   have hxmov : ∀ y : Fin 7, x y = y → y = 0 ∨ y = 1 ∨ y = 6 := by
     have hnot : ¬ (x 2 = 2 ∨ x 3 = 3 ∨ x 4 = 4 ∨ x 5 = 5) := by
       intro hfx

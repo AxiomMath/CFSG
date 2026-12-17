@@ -4,6 +4,10 @@ public import CFSG.Quasithin.H13.L32NLem14330d
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NLem14328e
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NLem14330c
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NLem14332a
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_5
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -30,7 +34,7 @@ theorem not_mem_zU_F4 (h1222 : Stmt12_2_2_F4) (h12213 : Stmt12_2_13_F4) {v : G} 
 
 theorem pi_ne_zero_F4 (h1222 : Stmt12_2_2_F4) (h12213 : Stmt12_2_13_F4) {v : G} (hv : v ∈ V)
     (hv1 : v ∉ fsuV1 T V) : D.π v ≠ 0 := by
-  rw [Ne, L128A.HatU.π_eq_zero_iff D (Ctx.V_le_U hv)]
+  rw [Ne, L128A.HatU.π_eq_zero_iff D (L1447.V_le_U hv)]
   exact C.not_mem_zU_F4 h1222 h12213 hv hv1
 
 theorem mem_W_F4 {u : G} (hu : u ∈ fsuU T V) (hua : u * (g⁻¹ * z * g) = (g⁻¹ * z * g) * u) :
@@ -59,14 +63,14 @@ theorem mem_W'_F4 {V₂' : Subgroup G} (hmem : ∀ v, v ∈ V₂' ↔ v = 1 ∨ 
 
 theorem pi_sup_V2_F4 {y : G} (hy : y ∈ centerOf (fsuU T V) ⊔ V₂) :
     D.π y = 0 ∨ D.π y = D.π (g⁻¹ * z * g) := by
-  have hV₂U : V₂ ≤ fsuU T V := C.plane.1.1.trans Ctx.V_le_U
+  have hV₂U : V₂ ≤ fsuU T V := C.plane.1.1.trans L1447.V_le_U
   have hN : V₂ ≤ Subgroup.normalizer (centerOf (fsuU T V) : Set G) := fun v hv =>
     Ctx.U_le_normalizer_zU (hV₂U hv)
-  obtain ⟨y₀, hy₀, v, hv, rfl⟩ := exists_mul_of_mem_sup hN hy
+  obtain ⟨y₀, hy₀, v, hv, rfl⟩ := SBd8.mem_sup_of_le_normalizer hN hy
   rw [Ctx.pi_mul_zU D hy₀ (hV₂U hv)]
   by_cases hv1 : v = 1
   · left
-    rw [hv1, L128A.HatU.π_one]
+    rw [hv1, HatModelU.π_one]
   rcases C.V2_cases_F4 hv hv1 with rfl | rfl | rfl
   · left
     exact (L128A.HatU.π_eq_zero_iff D C.z_zU_F4.1).mpr C.z_zU_F4
@@ -77,8 +81,8 @@ theorem pi_sup_V2_F4 {y : G} (hy : y ∈ centerOf (fsuU T V) ⊔ V₂) :
 
 theorem pi_sup_V2'_F4 {V₂' : Subgroup G} (hmem : ∀ v, v ∈ V₂' ↔ v = 1 ∨ v = z ∨ v = z * b ∨ v = b)
     {y : G} (hy : y ∈ centerOf (fsuU T V) ⊔ V₂') : D.π y = 0 ∨ D.π y = D.π (z * b) := by
-  have hzbU : z * b ∈ fsuU T V := Ctx.V_le_U (V.mul_mem C.z_V_F4 C.b_mem)
-  have hbU : b ∈ fsuU T V := Ctx.V_le_U C.b_mem
+  have hzbU : z * b ∈ fsuU T V := L1447.V_le_U (V.mul_mem C.z_V_F4 C.b_mem)
+  have hbU : b ∈ fsuU T V := L1447.V_le_U C.b_mem
   have hV₂U : V₂' ≤ fsuU T V := fun v hv => by
     rcases (hmem v).mp hv with rfl | rfl | rfl | rfl
     · exact one_mem _
@@ -87,11 +91,11 @@ theorem pi_sup_V2'_F4 {V₂' : Subgroup G} (hmem : ∀ v, v ∈ V₂' ↔ v = 1 
     · exact hbU
   have hN : V₂' ≤ Subgroup.normalizer (centerOf (fsuU T V) : Set G) := fun v hv =>
     Ctx.U_le_normalizer_zU (hV₂U hv)
-  obtain ⟨y₀, hy₀, v, hv, rfl⟩ := exists_mul_of_mem_sup hN hy
+  obtain ⟨y₀, hy₀, v, hv, rfl⟩ := SBd8.mem_sup_of_le_normalizer hN hy
   rw [Ctx.pi_mul_zU D hy₀ (hV₂U hv)]
   rcases (hmem v).mp hv with rfl | rfl | rfl | rfl
   · left
-    exact L128A.HatU.π_one D
+    exact HatModelU.π_one D
   · left
     exact (L128A.HatU.π_eq_zero_iff D C.z_zU_F4.1).mpr C.z_zU_F4
   · right
@@ -100,7 +104,7 @@ theorem pi_sup_V2'_F4 {V₂' : Subgroup G} (hmem : ∀ v, v ∈ V₂' ↔ v = 1 
     rw [Ctx.pi_mul_zU D C.z_zU_F4 hbU]
 
 theorem B_ab_F4 : D.B (D.π (g⁻¹ * z * g)) (D.π (z * b)) = 0 :=
-  (D.B_spec _ (Ctx.V_le_U C.a_V_F4) _ (Ctx.V_le_U (V.mul_mem C.z_V_F4 C.b_mem))).mpr (by
+  (D.B_spec _ (L1447.V_le_U C.a_V_F4) _ (L1447.V_le_U (V.mul_mem C.z_V_F4 C.b_mem))).mpr (by
     rw [C.mul_comm_V_F4 C.a_V_F4 (V.mul_mem C.z_V_F4 C.b_mem)]
     group)
 
@@ -111,7 +115,7 @@ theorem zb_nmem_F4 : z * b ∉ fsuV1 T V := fun h => C.b_nmem (by
 theorem pi_a_ne_pi_zb_F4 (h1222 : Stmt12_2_2_F4) (h12213 : Stmt12_2_13_F4) :
     D.π (g⁻¹ * z * g) ≠ D.π (z * b) := by
   intro h
-  rw [D.π_eq_iff _ (Ctx.V_le_U C.a_V_F4) _ (Ctx.V_le_U (V.mul_mem C.z_V_F4 C.b_mem))] at h
+  rw [D.π_eq_iff _ (L1447.V_le_U C.a_V_F4) _ (L1447.V_le_U (V.mul_mem C.z_V_F4 C.b_mem))] at h
   have hV : (g⁻¹ * z * g)⁻¹ * (z * b) ∈ V := V.mul_mem (V.inv_mem C.a_V_F4) (V.mul_mem C.z_V_F4 C.b_mem)
   have h1' : (g⁻¹ * z * g)⁻¹ * (z * b) ∈ fsuV1 T V := by
     rw [← lemma12_8_8_three_F4 h1222 h12213 C.setting]
@@ -125,7 +129,7 @@ theorem exists_dual_ab_F4 (h1222 : Stmt12_2_2_F4) (h12213 : Stmt12_2_13_F4) :
       D.B ub (D.π (g⁻¹ * z * g)) = 0 ∧ D.B ua (D.π (z * b)) = 0 := by
   have hnd : ∀ v, (∀ w, D.B w v = 0) → v = 0 := fun v hv =>
     L128A.HatU.B_nondegenerate D v fun w => by
-      rw [L14330.B_symm D.B (L128A.HatU.B_isAlt D)]
+      rw [GF2Type.Smith1979.Case2.Sp.alt_symm D.B (L128A.HatU.B_isAlt D)]
       exact hv w
   exact L14330.exists_dual D.B hnd (C.pi_ne_zero_F4 D h1222 h12213 C.a_V_F4 C.a_nmem_F4)
     (C.pi_ne_zero_F4 D h1222 h12213 (V.mul_mem C.z_V_F4 C.b_mem) C.zb_nmem_F4)
@@ -156,14 +160,14 @@ theorem rho_eq_F4 (h1222 : Stmt12_2_2_F4) (h12213 : Stmt12_2_13_F4) (h12810 : Le
   have hxl : x ∈ CFSG.conjugate (centerOf (fsuU T V)) k⁻¹ := hkl ▸ hx.2
   set δ : D.V →ₗ[ZMod 2] D.V := (D.ρ ⟨x, hxN⟩).toLinearMap - LinearMap.id with hδ
   have hρδ : ∀ v, D.ρ ⟨x, hxN⟩ v = v + δ v := fun v => by
-    simp only [hδ, LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply]
+    simp only [hδ, LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply]
     abel
   have hδπ : ∀ u ∈ fsuU T V, δ (D.π u) = D.π (x * u * x⁻¹ * u⁻¹) := fun u hu => by
     have := Ctx.rho_pi D hxN hu
     rw [hρδ] at this
     exact add_left_cancel this
-  have haU : g⁻¹ * z * g ∈ fsuU T V := Ctx.V_le_U C.a_V_F4
-  have hzbU : z * b ∈ fsuU T V := Ctx.V_le_U (V.mul_mem C.z_V_F4 C.b_mem)
+  have haU : g⁻¹ * z * g ∈ fsuU T V := L1447.V_le_U C.a_V_F4
+  have hzbU : z * b ∈ fsuU T V := L1447.V_le_U (V.mul_mem C.z_V_F4 C.b_mem)
   have hcomm_of : ∀ {u w : G}, u ∈ fsuU T V → w ∈ fsuU T V → D.B (D.π u) (D.π w) = 0 →
       u * w = w * u := fun {u w} hu hw h0 => by
     have hc := (D.B_spec u hu w hw).mp h0
@@ -181,7 +185,7 @@ theorem rho_eq_F4 (h1222 : Stmt12_2_2_F4) (h12213 : Stmt12_2_13_F4) (h12810 : Le
     obtain ⟨u, hu, rfl⟩ := D.π_surj v
     have hW := C.mem_W_F4 hu (hcomm_of hu haU hv)
     have hmem := hinvx (h4 (Subgroup.commutator_mem_commutator hW hx.1))
-    rw [hδπ u hu, L14330.mem_span_singleton_zmod2]
+    rw [hδπ u hu, mem_span_singleton_iff]
     exact C.pi_sup_V2_F4 D hmem
 
   have h2 : ∀ v, D.B v (D.π (z * b)) = 0 → δ v ∈ (ZMod 2) ∙ D.π (z * b) := by
@@ -189,7 +193,7 @@ theorem rho_eq_F4 (h1222 : Stmt12_2_2_F4) (h12213 : Stmt12_2_13_F4) (h12810 : Le
     obtain ⟨u, hu, rfl⟩ := D.π_surj v
     have hW' := C.mem_W'_F4 hmem' hu (hcomm_of hu hzbU hv)
     have hmem := hinvx (h4' (Subgroup.commutator_mem_commutator hW' hxl))
-    rw [hδπ u hu, L14330.mem_span_singleton_zmod2]
+    rw [hδπ u hu, mem_span_singleton_iff]
     exact C.pi_sup_V2'_F4 D hmem' hmem
   obtain ⟨ua, ub, hα₁, hβ₁, hα₂, hβ₂⟩ := C.exists_dual_ab_F4 D h1222 h12213
   refine L14330.delta_eq_of_inv D.B (L128A.HatU.B_isAlt D) hα₁ hβ₁ hα₂ hβ₂ (C.B_ab_F4 D) h1 h2

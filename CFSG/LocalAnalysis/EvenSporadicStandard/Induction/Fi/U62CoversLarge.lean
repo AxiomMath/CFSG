@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.YS14.SylowChar
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.GlobBalance
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -89,7 +91,7 @@ theorem involutionFixesElem_of_sylow_char {K : Type*} [Group K] [Finite K] {T : 
       rw [MulAut.smul_def]
       exact hEα y hy
     · intro hx
-      exact ⟨α x, hEα x hx, by rw [MulAut.smul_def, mulAut_apply_apply_of_mul_eq_one hαα]⟩
+      exact ⟨α x, hEα x hx, by rw [MulAut.smul_def, apply_apply_of_mul_self_eq_one hαα]⟩
   have hE2 : ∀ a ∈ EK, a * a = 1 := by
     rintro _ ⟨u, hu, rfl⟩
     rw [← map_mul, hsq u hu, map_one]

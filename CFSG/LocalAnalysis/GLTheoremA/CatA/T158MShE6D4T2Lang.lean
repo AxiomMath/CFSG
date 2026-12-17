@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T158MShE6D4T2Shift
 public import CFSG.LieType.AlgebraicGroups.KernelRootGroup
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T158MShE6D4T2Std
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -24,15 +27,6 @@ section Group
 
 variable {G : Type*} [Group G] {M : Subgroup G}
 
-theorem e6d4t2_conj_mem_of_normalizer {a x : G} (ha : a ∈ Subgroup.normalizer (M : Set G))
-    (hx : x ∈ M) : a * x * a⁻¹ ∈ M :=
-  (Subgroup.mem_normalizer_iff.1 ha x).1 hx
-
-theorem e6d4t2_conj_inv_mem_of_normalizer {a x : G} (ha : a ∈ Subgroup.normalizer (M : Set G))
-    (hx : x ∈ M) : a⁻¹ * x * a ∈ M := by
-  have h := e6d4t2_conj_mem_of_normalizer (inv_mem ha) hx
-  rwa [inv_inv] at h
-
 theorem e6d4t2_coset_comm {a b z m : G} (ha : a ∈ Subgroup.normalizer (M : Set G))
     (hb : b ∈ Subgroup.normalizer (M : Set G)) (hz : z ∈ M) (hm : m ∈ M)
     (hab : a * b * a⁻¹ * b ∈ M) : (z * a) * (b * m) * (z * a)⁻¹ * (b * m) ∈ M := by
@@ -40,8 +34,8 @@ theorem e6d4t2_coset_comm {a b z m : G} (ha : a ∈ Subgroup.normalizer (M : Set
       z * (a * b * a⁻¹ * b) * (b⁻¹ * (a * m * a⁻¹ * z⁻¹) * b) * m := by group
   rw [e]
   refine mul_mem (mul_mem (mul_mem hz hab) ?_) hm
-  exact e6d4t2_conj_inv_mem_of_normalizer hb
-    (mul_mem (e6d4t2_conj_mem_of_normalizer ha hm) (inv_mem hz))
+  exact inv_conj_mem_L hb
+    (mul_mem (uq_conj_mem ha hm) (inv_mem hz))
 
 theorem e6d4t2_cube_coset {b m : G} (hb : b ∈ Subgroup.normalizer (M : Set G)) (hm : m ∈ M)
     (hb3 : b ^ 3 ∈ M) : (b * m) ^ 3 ∈ M := by
@@ -49,8 +43,8 @@ theorem e6d4t2_cube_coset {b m : G} (hb : b ∈ Subgroup.normalizer (M : Set G))
     rw [pow_three']
     group
   rw [e]
-  have h1 := e6d4t2_conj_inv_mem_of_normalizer hb hm
-  exact mul_mem (mul_mem (mul_mem hb3 (e6d4t2_conj_inv_mem_of_normalizer hb h1)) h1) hm
+  have h1 := inv_conj_mem_L hb hm
+  exact mul_mem (mul_mem (mul_mem hb3 (inv_conj_mem_L hb h1)) h1) hm
 
 end Group
 
@@ -81,7 +75,7 @@ theorem e6d4t2_canonicalRep_mem_normalizer_M
     canonicalRep (coxeterSystem Tag.E6) L t ∈ Subgroup.normalizer
       ((torusGroup Tag.E6 L ⊔ rootSpan Tag.E6 L (kernelRoots (rootCharHom a)) :
         Subgroup (ModGL Tag.E6 L)) : Set (ModGL Tag.E6 L)) := by
-  have hT := CFSG.LieType.Chevalley.map_conj_eq_of_mem_normalizer
+  have hT := RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28
     (canonicalRep_mem_normalizer (R := L) t)
   have hset : (fun α => t • α) '' kernelRoots (rootCharHom a) = kernelRoots (rootCharHom a) := by
     ext β
@@ -252,7 +246,7 @@ theorem e6d4t2_exists_g
     rw [hFnt]
     have e : nt * (nt * nY)⁻¹ = nt * nY⁻¹ * nt⁻¹ := by group
     rw [e]
-    exact e6d4t2_conj_mem_of_normalizer hnorm (inv_mem hnYM)
+    exact uq_conj_mem hnorm (inv_mem hnYM)
   obtain ⟨e, Q, he, -, hstepQ⟩ := e6d4t2_step_eq_frobTwist S hS
   have hconn := isConnectedAlgebraicSubgroup_torus_sup_rootSpan_kernelRoots (τ := Tag.E6) (k := L)
     (rootCharHom a)
@@ -296,7 +290,7 @@ theorem e6d4t2_y_decomp
     Subgroup.mem_sup_right (rootSpan_mono Set.inter_subset_left hv)
   refine ⟨w, hw, (canonicalRep (coxeterSystem Tag.E6) L w)⁻¹ * (h * u) *
     canonicalRep (coxeterSystem Tag.E6) L w * v, ?_, by group⟩
-  exact mul_mem (e6d4t2_conj_inv_mem_of_normalizer hbw (mul_mem hhM huM)) hvM
+  exact mul_mem (inv_conj_mem_L hbw (mul_mem hhM huM)) hvM
 
 theorem e6d4t2_g_conj_mem
     {L : Type} [Field L] [CharP L 2] {a : Fin Tag.E6.rank → Lˣ} (hap : ∀ j, a j ^ 3 = 1)
@@ -353,20 +347,6 @@ end Coset
 
 section Stabilizer
 
-theorem e6d4t2_map_conj_of_mem_normalizer {G : Type*} [Group G] {H : Subgroup G} {x : G}
-    (hx : x ∈ Subgroup.normalizer (H : Set G)) : H.map (MulAut.conj x).toMonoidHom = H := by
-  have h := Subgroup.mem_normalizer_iff_conj_image_eq.1 hx
-  apply SetLike.coe_injective
-  rw [Subgroup.coe_map]
-  exact h
-
-theorem e6d4t2_mem_normalizer_of_map_eq {G : Type*} [Group G] {H : Subgroup G} {x : G}
-    (h : H.map (MulAut.conj x).toMonoidHom = H) : x ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_conj_image_eq]
-  have h' := congrArg SetLike.coe h
-  rw [Subgroup.coe_map] at h'
-  exact h'
-
 theorem e6d4t2_map_rootSpan_g
     {L : Type} [Field L] {a : Fin Tag.E6.rank → Lˣ} {t : WeylGroup Tag.E6}
     (ht : ∀ γ ∈ kernelRoots (rootCharHom a), t • γ ∈ kernelRoots (rootCharHom a))
@@ -376,13 +356,13 @@ theorem e6d4t2_map_rootSpan_g
     (rootSpan Tag.E6 L (kernelRoots (rootCharHom a))).map
       (MulAut.conj (z0 * canonicalRep (coxeterSystem Tag.E6) L t)).toMonoidHom =
         rootSpan Tag.E6 L (kernelRoots (rootCharHom a)) := by
-  refine e6d4t2_map_conj_of_mem_normalizer (mul_mem ?_ ?_)
+  refine map_conj_eq_of_mem_normalizer' (mul_mem ?_ ?_)
   · have hle : torusGroup Tag.E6 L ⊔ rootSpan Tag.E6 L (kernelRoots (rootCharHom a)) ≤
         Subgroup.normalizer (rootSpan Tag.E6 L (kernelRoots (rootCharHom a)) :
           Set (ModGL Tag.E6 L)) :=
       sup_le (torusGroup_le_normalizer_rootSpan fun α hα => hα.1) Subgroup.le_normalizer
     exact hle hz0
-  · exact e6d4t2_mem_normalizer_of_map_eq (e6d4t2_canonicalRep_map_rootSpan ht ht')
+  · exact mem_normalizer_of_map_conj_eq' (e6d4t2_canonicalRep_map_rootSpan ht ht')
 
 theorem e6d4t2_conj_stab_R
     {L : Type} [Field L] [IsAlgClosed L] {p₀ : ℕ} (S : LangSetup Tag.E6 L p₀)
@@ -404,7 +384,7 @@ theorem e6d4t2_conj_stab_R
     · intro hγ
       exact ⟨0, γ, std.hker ▸ hγ, rfl⟩
   have hmodel : S.D.model.map (MulAut.conj g).toMonoidHom = S.D.model :=
-    e6d4t2_map_conj_of_mem_normalizer (Subgroup.le_normalizer hg)
+    map_conj_eq_of_mem_normalizer' (Subgroup.le_normalizer hg)
   have hinj : Function.Injective (MulAut.conj g).toMonoidHom := (MulAut.conj g).injective
   have hΓ : S.Γ.map (MulAut.conj g).toMonoidHom = S.Γ := by
     change ⁅S.D.model, S.D.model⁆.map (MulAut.conj g).toMonoidHom = ⁅S.D.model, S.D.model⁆

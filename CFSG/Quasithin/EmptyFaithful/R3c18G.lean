@@ -43,22 +43,6 @@ theorem dvd_card_of_two_le_pRank {G : Type} [Group G] [Finite G] {p : ℕ} (hp :
     exact dvd_pow_self p (by omega)
   exact this.trans (Subgroup.card_subgroup_dvd_card E)
 
-theorem eq_one_of_forall_commute_sl2 {K : Type} [Field K] [CharP K 2]
-    {b : Matrix.SpecialLinearGroup (Fin 2) K} (hb : ∀ A : Matrix.SpecialLinearGroup (Fin 2) K,
-      b * A = A * b) : b = 1 := by
-  have hcent : b ∈ Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) K) :=
-    Subgroup.mem_center_iff.2 fun g => (hb g).symm
-  obtain ⟨r, hr, hrb⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 hcent
-  have hr2 : r ^ 2 = 1 := by simpa using hr
-  have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  have hr1 : r = 1 := by
-    have h0 : (r - 1) ^ 2 = 0 := by linear_combination hr2 + (1 - r) * h2
-    exact sub_eq_zero.1 ((pow_eq_zero_iff two_ne_zero).1 h0)
-  subst hr1
-  apply Subtype.ext
-  rw [← hrb]
-  simp
-
 theorem exists_fixed_sl2_elem {K : Type} [Field K] [Finite K] (σ : K ≃+* K) {k : Subfield K}
     (hk : ∀ c ∈ k, σ c = c) {p : ℕ} (hp : p.Prime) (hd : p ∣ Nat.card k ^ 2 - 1) :
     ∃ a : Matrix.SpecialLinearGroup (Fin 2) K, orderOf a = p ∧
@@ -66,7 +50,7 @@ theorem exists_fixed_sl2_elem {K : Type} [Field K] [Finite K] (σ : K ≃+* K) {
   have : Fact p.Prime := ⟨hp⟩
   have : Finite k := inferInstance
   have hcard : p ∣ Nat.card (Matrix.SpecialLinearGroup (Fin 2) k) := by
-    rw [CFSG.RankThree.SubgroupLists.card_sl2_field]
+    rw [BenderSuzuki.External.huppert614_card_specialLinearGroup]
     exact Dvd.dvd.mul_left hd _
   obtain ⟨a₀, ha₀⟩ := exists_prime_orderOf_dvd_card' p hcard
   have hinj : Function.Injective (Matrix.SpecialLinearGroup.map (n := Fin 2) k.subtype) := by

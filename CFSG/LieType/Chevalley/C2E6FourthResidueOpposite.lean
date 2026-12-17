@@ -47,7 +47,7 @@ theorem isLongest_wJ
   · have hneg : ∀ j ∈ TwistTag.E6.orbit (foldedIndex i),
         height ((wJ : WeylGroup TwistTag.E6.tag)⁻¹ •
           (Pi.single j 1 : Fin TwistTag.E6.tag.rank → ℤ)) < 0 := fun j hj => by
-      rw [coe_wJ, ← CoxeterSystem.wordProd_reverse, wordProd_smul]
+      rw [coe_wJ, ← CoxeterSystem.wordProd_reverse, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
       exact height_wJ_inv_smul i hi j hj
     have h := (length_orbitReflection_mul_of_neg TwistTag.E6 wJ.2 hneg).1
     rw [CoxeterSystem.IsLeftDescent, nativeCoxeterSystem_simple, nativeCoxeterSystem_length,
@@ -120,7 +120,7 @@ theorem residueFlag_longest
     Set.image_image]
   congr 1
   ext v
-  simp only [Set.mem_image, Set.mem_ofPred_eq, LinearEquiv.coe_coe, rhoMinus_longest_hypVec,
+  simp only [Set.mem_image, Set.mem_ofPred_eq, LinearEquiv.coe_toLinearMap, rhoMinus_longest_hypVec,
     coxPerm_cube]
   constructor
   · rintro ⟨j, hj, rfl⟩

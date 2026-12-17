@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.Generic.BProg.B3.S45EvenDefs
 public import CFSG.GH74.Generic.BProg.B3.RankC
 public import CFSG.GH74.Generic.BProg.B3.Lemma212S45
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -27,7 +29,7 @@ theorem eq_one_of_proj {G : Type} [Group G] [Finite G] (x : G) {u : ↥(centrali
 theorem sq_eq_one_of_two_elem {L : Type} [Group L] [Finite L] (hs : B2.FixFourS45.HasE8Sylow L)
     {l : L} {k : ℕ} (hl : l ^ (2 ^ k) = 1) : l ^ 2 = 1 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨Q, hQ⟩ := (isPGroup_zpowers_of_pow_two_pow_eq_one hl).exists_le_sylow
+  obtain ⟨Q, hQ⟩ := (Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hl).exists_le_sylow
   obtain ⟨hQel, -⟩ := hs.all Q
   have hlQ : l ∈ (Q : Subgroup L) := hQ (Subgroup.mem_zpowers l)
   have h2 : (⟨l, hlQ⟩ : ↥(Q : Subgroup L)) ^ 2 = 1 :=
@@ -73,7 +75,7 @@ theorem exists_lift_two_element {x a : G} (hx : orderOf x = 2) (hxY : x ∈ cent
   have hM₀x : M₀ ≤ centralizer ({x} : Set G) := inf_le_left
   set f : ↥M₀ →* barQ ↥Y := (barMk ↥Y).comp (Subgroup.inclusion hM₀Y) with hf
   set T' : Subgroup (barQ ↥Y) := zpowers s with hT'
-  have hT'p : IsPGroup 2 ↥T' := isPGroup_zpowers_of_pow_two_pow_eq_one hsk
+  have hT'p : IsPGroup 2 ↥T' := Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hsk
   have hordY : orderOf (⟨x, hxY⟩ : ↥Y) = 2 := by rw [Subgroup.orderOf_mk]; exact hx
   have hT'f : T' ≤ f.range := by
     intro τ hτ
@@ -87,7 +89,7 @@ theorem exists_lift_two_element {x a : G} (hx : orderOf x = 2) (hxY : x ∈ cent
       rw [map_zpow]
       exact (Commute.zpow_left (show Commute (tbar a x hxY) τ from hcomm0) k).eq
     obtain ⟨g, hgψ, hgc⟩ := B1.centralizer_quotient_of_pGroup R hRodd
-      (B1.isPGroup_two_zpowers_of_orderOf hordY) hcomm'
+      (isPGroup_zpowers_of_orderOf_two hordY) hcomm'
     have hge : (⟨x, hxY⟩ : ↥Y) * g = g * ⟨x, hxY⟩ := hgc _ (mem_zpowers _)
     have hgM : (g : G) ∈ M₀ := ⟨Subgroup.mem_centralizer_singleton_iff.2
       (congrArg Subtype.val hge).symm, g.2⟩

@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.InnDiagRank
 public import CFSG.HardMathSupport.Solomon.Coordinator.Parrott.BGLOffEps.Holds
 public import CFSG.LocalAnalysis.RankThreeTheoremC.FactorThreePrimeProof
 public import CFSG.Quasithin.Vol2.Ch11SecOE5B
+import CFSG.Shared.RankThree.PartTwo.Sec4.Census.Item44TwoCoverList
 
 public section
 

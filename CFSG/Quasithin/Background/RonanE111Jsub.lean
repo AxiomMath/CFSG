@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.E111RMain
 public import CFSG.Quasithin.Background.RonanE111Quot
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -105,7 +109,7 @@ theorem center_trivial_of_isComp {X J : Subgroup G} (hJ : IsComp X J) :
     ∀ x ∈ J, x ∈ Subgroup.centralizer (J : Set G) → x = 1 := by
   intro x hx hxc
   have := hJ.simple
-  have hZ := Vol2.Ch11.SecE3.center_eq_bot_of_simple hJ.nonabelian
+  have hZ := HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hJ.nonabelian
   have hc : (⟨x, hx⟩ : ↥J) ∈ Subgroup.center ↥J :=
     Subgroup.mem_center_iff.mpr fun y => Subtype.ext (Subgroup.mem_centralizer_iff.mp hxc y y.2)
   rw [hZ, Subgroup.mem_bot] at hc
@@ -161,7 +165,7 @@ theorem inEFor_compSup [Finite G] {X T J : Subgroup G} {n : ℕ} (hn : 1 ≤ n)
   have hsimple : IsSimpleGroup (↥J ⧸ (⊥ : Subgroup G).subgroupOf J) :=
     (MulEquiv.isSimpleGroup_congr (botQuotEquiv J)).mp hJ.simple
   have hnab : ∃ a b : ↥J ⧸ (⊥ : Subgroup G).subgroupOf J, a * b ≠ b * a :=
-    quotNonabelian (botQuotEquiv J).symm hJ.nonabelian
+    exists_noncomm_of_mulEquiv (botQuotEquiv J).symm hJ.nonabelian
   have hTbot : T ≤ Subgroup.normalizer ((⊥ : Subgroup G) : Set G) := by
     rw [hnormbot]
     exact le_top
@@ -184,7 +188,7 @@ theorem inEFor_compSup [Finite G] {X T J : Subgroup G} {n : ℕ} (hn : 1 ≤ n)
   have hJS : J.subgroupOf H ⊔ S.subgroupOf H = ⊤ := by
     rw [eq_top_iff]
     rintro q -
-    obtain ⟨j, hj, s, hs, hq⟩ := E111R.exists_mul_of_mem_sup hSN (show (q : G) ∈ J ⊔ S from q.2)
+    obtain ⟨j, hj, s, hs, hq⟩ := SBd8.mem_sup_of_le_normalizer hSN (show (q : G) ∈ J ⊔ S from q.2)
     have e : q = (⟨j, hJH hj⟩ : ↥H) * ⟨s, hSH hs⟩ := Subtype.ext hq
     rw [e]
     exact Subgroup.mul_mem_sup (Subgroup.mem_subgroupOf.mpr hj) (Subgroup.mem_subgroupOf.mpr hs)

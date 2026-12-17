@@ -2,6 +2,7 @@ module
 
 public import CFSG.Timmesfeld.Orders.ClassicalOrthogonal
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogOmegaThreeFamily
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -18,7 +19,7 @@ variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] {Q : QuadraticFor
 
 theorem quad_smul_sub_smul {u w : V} (hQu : Q u = 0) (huw : polar Q u w = 0) (s t : K) :
     Q (s • w - t • u) = s ^ 2 * Q w := by
-  rw [sub_eq_add_neg, ← neg_smul, QuadraticMap.map_add Q, map_smul_eq_sq, map_smul_eq_sq, hQu,
+  rw [sub_eq_add_neg, ← neg_smul, QuadraticMap.map_add Q, ClassicalGroups.Orthogonal.map_smul_eq_sq, ClassicalGroups.Orthogonal.map_smul_eq_sq, hQu,
     polar_smul_left_eq, polar_smul_right_eq, polar_comm, huw]
   ring
 
@@ -185,9 +186,9 @@ theorem card_le_card_fixed_lines_split {w' : (K × K) × (Fin 3 ⊕ Fin 3 → K)
   refine Nat.card_le_card_of_injective (fun v => ⟨K ∙ ((1, 0), v.1),
     ⟨finrank_span_singleton (hp0 v.1), fun x hx => ?_⟩, ?_⟩) fun v v' h => ?_
   · obtain ⟨a, rfl⟩ := Submodule.mem_span_singleton.1 hx
-    rw [map_smul_eq_sq, hypSum_apply]
+    rw [ClassicalGroups.Orthogonal.map_smul_eq_sq, hypSum_apply]
     simp [v.2.2]
-  · rw [Submodule.map_span, Set.image_singleton, LinearEquiv.coe_coe, hfix v.1 v.2.1]
+  · rw [Submodule.map_span, Set.image_singleton, LinearEquiv.coe_toLinearMap, hfix v.1 v.2.1]
   · have h' := congrArg Subtype.val h
     simp only at h'
     have hmem : ((1, 0), v'.1) ∈ K ∙ (((1, 0), v.1) : (K × K) × (Fin 3 ⊕ Fin 3 → K)) := by

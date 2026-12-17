@@ -16,7 +16,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim
 open CertificateChecks.KernelSpor CertificateChecks.KernelSpor.Fi22X
 
 theorem permG : permOK 3510 12 (mask 12) (3510 * 12) GO (inv GO) = true := by quickRfl
-theorem cnId : cn (pidn 3510 12) = true := by quickRfl
 theorem neId : bIf(Nat.beq GO (pidn 3510 12), false, true) = true := by quickRfl
 theorem sqId : Nat.beq (c GO GO) (pidn 3510 12) = true := by quickRfl
 theorem sGO : bIf(siftP GO, false, true) = true := by quickRfl

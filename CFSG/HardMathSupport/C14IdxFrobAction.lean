@@ -51,7 +51,7 @@ private theorem inf_centralizer_torusGroup_eq
     exact ((Subgroup.mem_centralizer_iff.1 hgCent) (rootDiagUnit τ t)
       (rootDiagUnit_mem_torusGroup t)).symm
   · intro g hg
-    refine Subgroup.mem_inf.2 ⟨torusGroup_le_adjointGroup hg, ?_⟩
+    refine Subgroup.mem_inf.2 ⟨LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup hg, ?_⟩
     rw [Subgroup.mem_centralizer_iff]
     intro x hx
     obtain ⟨t, rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hx
@@ -172,13 +172,13 @@ private theorem exists_eq_mul_canonicalRep_of_mem_adjoint
   · intro α hα
     exact IsRoot.smul hα w
   · intro α hα c
-    exact canonicalRep_mul_pinnedX_mul_inv_of_two CharTwo.two_eq_zero w hα c
+    exact StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two CharTwo.two_eq_zero w hα c
   · intro t
     have hmem := canonicalRep_mem_normalizer (R := L) w
     exact exists_rootDiagUnit_eq_of_mem_torusGroup
       ((Subgroup.mem_normalizer_iff.1 hmem (rootDiagUnit τ t)).1
         (rootDiagUnit_mem_torusGroup t))
-  · exact CFSG.LieType.Chevalley.map_conj_eq_of_mem_normalizer
+  · exact LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28
       (Subgroup.le_normalizer (canonicalRep_mem_adjointGroup (coxeterSystem τ) L w))
 
 theorem exists_eq_torus_mul_pinned
@@ -274,7 +274,7 @@ theorem exists_eq_torus_mul_pinned
               (diagramMap t L ^ j)⁻¹ := by group
         _ = diagramMap t L ^ j * pinnedX t.tag L (w • α) c *
               (diagramMap t L ^ j)⁻¹ := by
-            rw [canonicalRep_mul_pinnedX_mul_inv_of_two h2 w hα c]
+            rw [StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 w hα c]
         _ = pinnedX t.tag L (permLattice (t.perm ^ j) (w • α)) c :=
             diagramMap_zpow_conj_pinnedX h2 j (IsRoot.smul hα w) c
     · intro s
@@ -291,7 +291,7 @@ theorem exists_eq_torus_mul_pinned
       have hnmap : (adjointGroup t.tag L).map
           (MulAut.conj (canonicalRep (coxeterSystem t.tag) L w)).toMonoidHom =
           adjointGroup t.tag L :=
-        CFSG.LieType.Chevalley.map_conj_eq_of_mem_normalizer
+        LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28
           (Subgroup.le_normalizer
             (canonicalRep_mem_adjointGroup (coxeterSystem t.tag) L w))
       rw [map_mul MulAut.conj (diagramMap t L ^ j)

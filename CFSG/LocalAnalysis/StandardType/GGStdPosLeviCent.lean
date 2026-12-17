@@ -29,7 +29,7 @@ theorem ggStdPosLevi_commute {K : Type*} [Group K] {D : UniversalRootDatum K}
     ∀ z ∈ D.rootGroup (weylAction D.isFiniteType w (Pi.single i 1)) ⊔
         D.rootGroup (-weylAction D.isFiniteType w (Pi.single i 1)), b * ψ z = ψ z * b := by
   have hγ : weylAction D.isFiniteType w (Pi.single i 1) ∈ D.roots :=
-    weylAction_mem_roots (single_mem_roots i) w
+    weylAction_mem_roots (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem i) w
   have hs : weylAction D.isFiniteType (w * (coxeterMatrix D.isFiniteType).simple i * w⁻¹)
       (weylAction D.isFiniteType w (Pi.single i 1)) =
         -weylAction D.isFiniteType w (Pi.single i 1) := by
@@ -37,8 +37,8 @@ theorem ggStdPosLevi_commute {K : Type*} [Group K] {D : UniversalRootDatum K}
         (Pi.single i 1) = -Pi.single i 1 := weylAction_simple_single D.isFiniteType i
     rw [weylAction_mul_apply, weylAction_mul_apply, weylAction_inv_apply_apply, hs1, map_neg]
   obtain ⟨φ, hφ, hu, hl⟩ := hE.rankOne i
-  obtain ⟨a, ha⟩ := ggRootKer_weylLift_conj hE hν w (single_mem_roots i)
-  obtain ⟨a', ha'⟩ := ggRootKer_weylLift_conj hE hν w (neg_single_mem_roots i)
+  obtain ⟨a, ha⟩ := ggRootKer_weylLift_conj hE hν w (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem i)
+  obtain ⟨a', ha'⟩ := ggRootKer_weylLift_conj hE hν w (SeitzReduction.F4Pilot.neg_single_mem_roots i)
   obtain ⟨a'', ha''⟩ :=
     ggRootKer_weylLift_conj hE hν (w * (coxeterMatrix D.isFiniteType).simple i * w⁻¹) hγ
   rw [map_neg] at ha'
@@ -89,7 +89,7 @@ theorem ggStdPosLevi_commute {K : Type*} [Group K] {D : UniversalRootDatum K}
   have h3 : (μ₁ : k) = ((μ₂⁻¹ : kˣ) : k) := by
     have h2 := congrArg (fun M : Matrix.SpecialLinearGroup (Fin 2) k =>
       (M : Matrix (Fin 2) (Fin 2) k) 1 0) (hΦ (key 1))
-    simp only [PsiDiag.coe_sl2Lower, Matrix.of_apply, Matrix.cons_val_one, Matrix.cons_val_zero,
+    simp only [CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe, Matrix.of_apply, Matrix.cons_val_one, Matrix.cons_val_zero,
       mul_one] at h2
     exact mul_left_cancel₀ (Units.ne_zero _) (h2.trans (mul_comm _ _))
   have h1 : (μ₁ : k) = 1 := CharTwo.sq_injective (show (μ₁ : k) ^ 2 = 1 ^ 2 by

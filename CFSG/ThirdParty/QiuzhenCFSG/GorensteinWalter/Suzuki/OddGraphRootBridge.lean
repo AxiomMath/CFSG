@@ -3,6 +3,8 @@ module
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphLayers
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.FirstCaseT2SwapOrderFour
 import Mathlib.Tactic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 namespace CFSG
 end CFSG
@@ -23,43 +25,6 @@ open scoped Pointwise
 namespace CFSG.GorensteinWalter
 
 universe u
-
-private lemma conjugateSubgroup_mul {G : Type*} [Group G]
-    (H : Subgroup G) (g h : G) :
-    conjugateSubgroup (conjugateSubgroup H h) g =
-      conjugateSubgroup H (g * h) := by
-  ext x
-  simp [conjugateSubgroup, Subgroup.map_map]
-
-private lemma order_three_disjoint {G : Type*} [Group G] [Finite G]
-    (A B : Subgroup G) (hA : Nat.card A = 3) (hB : Nat.card B = 3)
-    (hne : A ≠ B) : Disjoint A B := by
-  rw [disjoint_iff_inf_le]
-  intro x hx
-  by_contra hxne
-  have horder : orderOf x = 3 := by
-    have hd : orderOf x ∣ 3 := by
-      have h := Subgroup.orderOf_dvd_natCard A hx.1
-      simpa [hA] using h
-    rcases (Nat.dvd_prime Nat.prime_three).mp hd with h1 | h3
-    · exact False.elim (hxne (orderOf_eq_one_iff.mp h1))
-    · exact h3
-  have hAgen : Subgroup.zpowers x = A := by
-    apply Subgroup.eq_of_le_of_card_ge
-    · exact Subgroup.zpowers_le.mpr hx.1
-    · rw [Nat.card_zpowers, horder, hA]
-  have hBgen : Subgroup.zpowers x = B := by
-    apply Subgroup.eq_of_le_of_card_ge
-    · exact Subgroup.zpowers_le.mpr hx.2
-    · rw [Nat.card_zpowers, horder, hB]
-  exact hne (hAgen.symm.trans hBgen)
-
-private lemma conjugate_card {G : Type*} [Group G] [Finite G]
-    (A : Subgroup G) (g : G) :
-    Nat.card (conjugateSubgroup A g) = Nat.card A := by
-  exact (Nat.card_congr
-    (Subgroup.equivMapOfInjective A (MulAut.conj g).toMonoidHom
-      (MulAut.conj g).injective).toEquiv).symm
 
 private lemma pow_eq_sq_of_cyclic_order_four
     {G : Type*} [Group G] [Finite G] (a y : G)
@@ -142,7 +107,7 @@ public theorem firstCase_neighbor_coset_fiber_card_zero
     simpa [U] using firstCase_U_card_three hmin c hfirst d
   have hW3 : Nat.card W = 3 := by
     rcases V.2 with ⟨g, hg⟩
-    rw [show W = conjugateSubgroup c.U g by exact hg, conjugate_card]
+    rw [show W = conjugateSubgroup c.U g by exact hg, natCard_conjugateSubgroup]
     exact hU3
   have hWmap : conjugateSubgroup U y = W := by
     have hv := congrArg Subtype.val hVeq
@@ -178,7 +143,7 @@ public theorem firstCase_neighbor_coset_fiber_card_zero
     calc
       conjugateSubgroup W y =
           conjugateSubgroup (conjugateSubgroup U y) y := by rw [hWmap]
-      _ = conjugateSubgroup U (y * y) := conjugateSubgroup_mul U y y
+      _ = conjugateSubgroup U (y * y) := UConjugates.conjugateSubgroup_mul U y y
       _ = U := by
         rw [show y * y = 1 by simpa [pow_two] using hyI.2]
         ext x

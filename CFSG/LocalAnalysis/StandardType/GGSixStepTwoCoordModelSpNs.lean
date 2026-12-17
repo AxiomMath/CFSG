@@ -18,13 +18,6 @@ namespace CoordSpNs
 theorem neg_one_mem_galSigns (p q : ℕ) : (-1 : (ZMod p)ˣ) ∈ galSigns p q :=
   Subgroup.subset_closure (Or.inr (by simp))
 
-theorem neg_one_ne_one {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) : (-1 : (ZMod p)ˣ) ≠ 1 := by
-  have : Fact (2 < p) := ⟨by have := (Fact.out : p.Prime).two_le; omega⟩
-  intro h
-  have h' := congrArg Units.val h
-  rw [Units.val_neg, Units.val_one] at h'
-  exact ZMod.neg_one_ne_one h'
-
 theorem le_range_of_innerDiag {G : Type} [Group G] {n f : ℕ} (hrk : 2 ≤ n)
     (ψ : StatedSp n (GaloisField 2 f) →* G)
     (hker : ψ.ker ≤ Subgroup.center (StatedSp n (GaloisField 2 f)))
@@ -113,7 +106,7 @@ theorem ggSpCoordModelNonsplitInput_of_coord (h : GGSpNsCoordInput) :
     have hJ := hctx.j_isComponentOf_inf
     rw [← hG₀] at hJ
     exact StepTwoToral.contrary_of_coordShape hDB hctx.card_d le_rfl
-      (CoordSpNs.neg_one_mem_galSigns _ _) (CoordSpNs.neg_one_ne_one hp2) hrp
+      (CoordSpNs.neg_one_mem_galSigns _ _) (ZS.neg_one_ne_one_units hp2) hrp
       (hshape D J hctx.d_le_bstar hJ hctx.card_bstar_inf_centralizer_le)
   ·
     obtain ⟨hb, hb1, hcomp', hcard⟩ := hpair

@@ -3,7 +3,9 @@ module
 public import Certificates.Data.Kernel.KDense.Keys
 public import CFSG.Certificates.Kernel.BenesSound
 public import Mathlib.Algebra.Order.Ring.Nat
-public import Mathlib.Data.Finset.Attr
+public import Aesop.Frontend
+public import Aesop.Frontend.Basic
+public import Mathlib.Init
 public import Mathlib.Order.SuccPred.Nat
 
 public section

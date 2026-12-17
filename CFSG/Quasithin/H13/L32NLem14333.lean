@@ -2,27 +2,13 @@ module
 
 public import CFSG.Quasithin.H13.L32NLem14333d
 public import CFSG.Quasithin.H13.L32NItems143c
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
 namespace CFSG.Quasithin.H13
 
 open CFSG.Open CFSG.Blueprint L14332 CFSG.LieType.BorelTits
-
-theorem two_pow_eq_of_mul_odd {m n i j : ℕ} (hi : Odd i) (hj : Odd j)
-    (h : 2 ^ m * i = 2 ^ n * j) : m = n := by
-  have key : ∀ {m n i j : ℕ}, Odd i → 2 ^ m * i = 2 ^ n * j → m < n → False := by
-    intro m n i j hi h hmn
-    obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_lt hmn
-    have h2 : i = 2 * (2 ^ k * j) := by
-      have : 2 ^ m * i = 2 ^ m * (2 * (2 ^ k * j)) := by rw [h]; ring
-      exact Nat.eq_of_mul_eq_mul_left (by positivity) this
-    rw [h2] at hi
-    exact Nat.not_even_iff_odd.mpr hi (even_two_mul _)
-  rcases lt_trichotomy m n with hmn | hmn | hmn
-  · exact (key hi h hmn).elim
-  · exact hmn
-  · exact (key hj h.symm hmn).elim
 
 namespace L14333
 
@@ -55,7 +41,7 @@ theorem fsuU_eq_pCoreOf_of_le (hyp : AlmostSpecialL3Hyp 1 V (fsuV1 T V) L T (l32
       calc 2 ^ m * T.relIndex L = T.relIndex L * 2 ^ m := mul_comm _ _
         _ = 168 * 64 := hL
         _ = 2 ^ 9 * 21 := by norm_num
-    exact two_pow_eq_of_mul_odd hoddL (by decide) h'
+    exact eq_of_pow_mul_odd hoddL (by decide) h'
   obtain ⟨q, hq⟩ := (pCoreOf_isPGroup 2 (l32nH T V)).exists_card_eq
   have hH : Nat.card ↥(l32nH T V) = Nat.card ↥(pCoreOf 2 (l32nH T V)) * 120 := by
     have h := Subgroup.card_ker_mul_card_range (imgHom D)
@@ -70,7 +56,7 @@ theorem fsuU_eq_pCoreOf_of_le (hyp : AlmostSpecialL3Hyp 1 V (fsuV1 T V) L T (l32
       calc 2 ^ (q + 3) * 15 = 2 ^ q * 120 := by rw [pow_add]; ring
         _ = T.relIndex (l32nH T V) * 2 ^ 9 := hHT.symm
         _ = 2 ^ 9 * T.relIndex (l32nH T V) := mul_comm _ _
-    exact two_pow_eq_of_mul_odd (by decide) hoddH h'
+    exact eq_of_pow_mul_odd (by decide) hoddH h'
   have hQ64 : Nat.card ↥(pCoreOf 2 (l32nH T V)) = 64 := by
     rw [hq, show q = 6 by omega]
     norm_num

@@ -110,7 +110,7 @@ theorem card_le_two_of_noV2Fine {G : Type} [Group G] [Finite G] (hV : NoV2Fine G
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAC').toEquiv]
     exact hr
   have h2 : 2 ≤ pRank 2 ↥(CxK x K) :=
-    hr2.trans (LieType.SteinbergBR.le_pRank_of_card one_lt_two _ hA' hcard)
+    hr2.trans (RankThree.PartOne.le_pRank_of_elementaryAbelian one_lt_two _ hA' hcard)
   exact h5 (hV x y K ⟨h𝒰.1, h𝒰.2.1, Or.inl h2, fun _ => h𝒰⟩)
 
 theorem not_hasL2Model_nine_of_noV2Fine {G : Type} [Group G] (hV : NoV2Fine G) {x y : G}

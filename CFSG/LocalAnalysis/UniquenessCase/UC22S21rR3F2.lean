@@ -7,6 +7,9 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22S2121E3S13
 import CFSG.LocalAnalysis.UniquenessCase.UC22S217VRank
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22ry
 import CFSG.LocalAnalysis.UniquenessCase.UC22InE229Cong
+import CFSG.Mathlib.Data.Nat.Prime.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -44,7 +47,7 @@ theorem false_of_not_inner (u : R3Pair D L K n p) {Ch : Choice2011 G}
   have hβo : orderOf β = q := orderOf_eq_prime hβq hβ1
   have hβX : β ∉ barImage D.M L ⊔ barImage D.M K := by
     intro h
-    obtain ⟨a, ha, a', ha', hx⟩ := u4x_mem_sup hcomm h
+    obtain ⟨a, ha, a', ha', hx⟩ := exists_mul_of_mem_sup' hcomm h
     refine hninn ⟨a, ha, fun f hf => ?_⟩
     rw [← hx]
     have e : a' * f = f * a' := (hcomm f hf a' ha').symm
@@ -68,7 +71,7 @@ theorem false_of_not_inner (u : R3Pair D L K n p) {Ch : Choice2011 G}
     rw [h, orderOf_one] at hx
     exact hq.one_lt.ne hx
   obtain ⟨hE₁, hc₁⟩ := CFSG.Quasithin.exists_elemAbelian_sup_zpowers
-    (CFSG.Open.isElemAbelian_bot (G := Bar2 D.M) q) hu₀o
+    (PartOne.Section8.isElemAbelian_bot_aux (G := Bar2 D.M) q) hu₀o
     (fun e he => by rw [Subgroup.mem_bot.1 he]; exact Commute.one_left _)
     (fun h => hne1 hu₀o (Subgroup.mem_bot.1 h))
   have hE₁L : (⊥ ⊔ zpowers u₀ : Subgroup (Bar2 D.M)) ≤ barImage D.M L :=
@@ -79,14 +82,14 @@ theorem false_of_not_inner (u : R3Pair D L K n p) {Ch : Choice2011 G}
       rwa [hinf, Subgroup.mem_bot] at h')
   have hE₂X : (⊥ ⊔ zpowers u₀ ⊔ zpowers u₁ : Subgroup (Bar2 D.M)) ≤
       barImage D.M L ⊔ barImage D.M K :=
-    sup_le (hE₁L.trans le_sup_left) (zpowers_le.2 (mem_sup_right hu₁))
+    sup_le (hE₁L.trans le_sup_left) (zpowers_le.2 (Subgroup.mem_sup_right hu₁))
   have hE₂C : (⊥ ⊔ zpowers u₀ ⊔ zpowers u₁ : Subgroup (Bar2 D.M)) ≤ centralizer {β} :=
     sup_le (sup_le bot_le (zpowers_le.2 (mem_centralizer_singleton_iff.2 hβu₀.symm)))
       (zpowers_le.2 (mem_centralizer_singleton_iff.2 hβu₁.symm))
   obtain ⟨hE₃, hc₃⟩ := CFSG.Quasithin.exists_elemAbelian_sup_zpowers hE₂ hβo
     (fun e he => mem_centralizer_singleton_iff.1 (hE₂C he)) fun h => hβX (hE₂X h)
   have h3 : 3 ≤ CFSG.Open.pRank q (barImage D.M D.M) := by
-    refine CFSG.Quasithin.le_pRank hq (fun x _ => ?_) hE₃
+    refine HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.le_pRank hq (fun x _ => ?_) hE₃
       (by rw [hc₃, hc₂, hc₁, Subgroup.card_bot]; ring)
     obtain ⟨m, rfl⟩ := uc22p21c_pi_surjective D.M x
     exact uc22p21c_mem_barImage.2 ⟨m, m.2, rfl⟩
@@ -104,7 +107,7 @@ theorem uc22r3f_false_of_isPowTwo {D : Data G} {Ch : Choice2011 G}
     (hpow : IsPowTwo n) (hL2 : IsL2 (Bar2 L) n) {q m : ℕ} (hq : q.Prime) (hm : Odd m)
     (hqm : q ∣ 2 ^ m - 1) {b : G} (hb : b ∈ c.B0) (hbo : orderOf b = q) : False := by
   obtain ⟨K, hne, hset, hK⟩ := uc22s21ru4e_exists_second_member hc2 hL
-  have hq2 : q ≠ 2 := by have := PartTwo.s13_seven_le_of_dvd hm hq hqm; omega
+  have hq2 : q ≠ 2 := by have := seven_le_of_prime_dvd_two_pow_sub_one hm hq hqm; omega
   have hqn : ¬ q ∣ n := by
     obtain ⟨j, rfl⟩ := hpow
     intro h

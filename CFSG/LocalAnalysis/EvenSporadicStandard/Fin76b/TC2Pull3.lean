@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TC2Shape
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TC2Pull
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -55,7 +58,7 @@ theorem exists_pullHyp (h : StdHyp G L)
   have hθt1 : thetaH hMN ⟨t, htH⟩ ≠ 1 := by
     intro h1
     have h2 : t ∈ zpowers z := (hker ⟨t, htH⟩).1 h1
-    rcases mem_zpowers_sq_eq_one cfg.z_sq h2 with h3 | h3
+    rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases cfg.z_sq h2 with h3 | h3
     · exact cfg.t_ne h3
     · exact cfg.z_ne_t h3.symm
   have hconj : MulAut.conj (((⟨t, cfg.t_mem_A⟩ : ↥L)) : ↥L ⧸ center ↥L) = MulAut.conj tY := by
@@ -64,7 +67,7 @@ theorem exists_pullHyp (h : StdHyp G L)
     · exact absurd h1 hθt1
     · exact h1
   have htY : tY = (((⟨t, cfg.t_mem_A⟩ : ↥L)) : ↥L ⧸ center ↥L) :=
-    (HypOne.conj_injective_of_center_eq_bot hcZ hconj).symm
+    (conj_injective_of_center_bot hcZ hconj).symm
   subst htY
   exact ⟨EY, { cfg := cfg, hZ := hZ, hcZ := hcZ, ker := hker, facts := hf }⟩
 

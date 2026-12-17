@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10ModelF1051
+import CFSG.Shared.Certificates.Kernel.A45Cls.Glue1051
 
 public section
 
@@ -20,6 +21,6 @@ theorem model1051
       ∀ u ∈ U, q * u * q⁻¹ * u⁻¹ ∈ zpowers z0} < 32 := by
   have hQ : Q32 = Certificates.OmegaS107.Q0 := Subgroup.ext fun _ => mem_Q32_iff_mem_Q0
   rw [hQ] at hQU hel hidx ⊢
-  exact Certificates.certificate442004.ext U hUA hUz hQU hel n hn hidx
+  exact CertificateChecks.KernelA45.facts1051.ext U hUA hUz hQU hel n hn hidx
 
 end CFSG.OddStandard.SmallF3.Omega

@@ -29,8 +29,8 @@ public import CFSG.RankThree.PartOne.S9.Sylow.ExclusionBasic
 public import CFSG.RankThree.PartTwo.Sec12.Notation
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiItem411
 public import CFSG.RankThree.PartTwo.Sec8.Statements
-public import CFSG.Sporadic.M23.M23Group
 public import CFSG.Sporadic.Th.F2Spec
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -122,7 +122,7 @@ theorem sz_inner_of_five
   have hmapX : X₁.map ρ = Inn (Qbar 5 X) := map_qbarAction_eq_inner 5 X
   have hE₁ab : IsElementaryAbelian 5 ↥E₁ := Sec159Tr.isElementaryAbelian_subgroupOf hEel
   have hE₁card : Nat.card ↥E₁ = 5 ^ 4 := by
-    rw [Sec159Tr.card_subgroupOf hEN, hEcard]
+    rw [LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hEN, hEcard]
   set ψ : ↥E₁ →* MulAut (Qbar 5 X) := ρ.comp E₁.subtype with hψ
   have hψrange : ψ.range = E₁.map ρ := by
     rw [hψ, MonoidHom.range_comp, Subgroup.range_subtype]

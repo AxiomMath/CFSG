@@ -2,6 +2,7 @@ module
 
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Quasithin.Background.A1cTransfer
+import CFSG.Mathlib.GroupTheory.Exponent
 
 public section
 
@@ -28,15 +29,6 @@ theorem normal_closure_odd (X : Type*) [Group X] :
     have : g * x⁻¹ * g⁻¹ = (g * x * g⁻¹)⁻¹ := by group
     rw [this]
     exact Subgroup.inv_mem _ ih
-
-theorem odd_orderOf_pow_two_part {X : Type*} [Group X] [Finite X] (x : X) :
-    Odd (orderOf (x ^ 2 ^ (orderOf x).factorization 2)) := by
-  set a := (orderOf x).factorization 2 with ha
-  have hdvd : 2 ^ a ∣ orderOf x := Nat.ordProj_dvd _ _
-  rw [orderOf_pow_of_dvd (by positivity) hdvd]
-  have hpos : 0 < orderOf x := orderOf_pos x
-  have : ¬ 2 ∣ orderOf x / 2 ^ a := Nat.not_dvd_ordCompl Nat.prime_two hpos.ne'
-  exact Nat.odd_iff.mpr (by omega)
 
 theorem pResidual_two_eq_closure_odd (X : Type*) [Group X] [Finite X] :
     pResidual 2 X = Subgroup.closure {x : X | Odd (orderOf x)} := by

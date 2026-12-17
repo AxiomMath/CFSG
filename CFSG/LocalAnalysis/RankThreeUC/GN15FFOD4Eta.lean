@@ -164,12 +164,12 @@ variable (K) in
         StatedOmega (StatedQuadPlus 4 K) ≃* matrixDerived (coordinateQuadPlus 4 K))).symm.trans
       (plusDerivedEquiv 4 K (by norm_num)))
 
-private theorem eta_val_eq (x : adjointGroup .D4 K) :
+public theorem eta_val_eq (x : adjointGroup .D4 K) :
     eta K x = plusDerivedEquiv 4 K (by norm_num)
       ((statedDerivedReindexEquiv (plusIndexEquiv 4) (quadPlus 4 K) (coe_quadPlus 4 K)).symm
         ((CFSG.StandardType.TriBridge.d4_adjoint_equiv_om8 (K := K)).choose x)) := rfl
 
-private theorem eta_apply (x : adjointGroup .D4 K) (v : Fin 4 ⊕ Fin 4 → K) :
+public theorem eta_apply (x : adjointGroup .D4 K) (v : Fin 4 ⊕ Fin 4 → K) :
     ((eta K x : orthElementaryGroup (quadPlus 4 K)) :
         (Fin 4 ⊕ Fin 4 → K) ≃ₗ[K] (Fin 4 ⊕ Fin 4 → K)) v =
       (reindexVectorEquiv (plusIndexEquiv 4)).symm
@@ -182,20 +182,6 @@ private theorem eta_apply (x : adjointGroup .D4 K) (v : Fin 4 ⊕ Fin 4 → K) :
     (coe_quadPlus 4 K)
     ((CFSG.StandardType.TriBridge.d4_adjoint_equiv_om8 (K := K)).choose x)
     (reindexVectorEquiv (plusIndexEquiv 4) v)
-
-private theorem eta_pinnedX_apply {β : Fin Tag.D4.rank → ℤ} (hβ : β ∈ rootFinset .D4)
-    {i j : Fin 4} (hij : i ≠ j) {s t : Bool} (h : toStdD 4 (bLinv β) = lv i j s t)
-    (c : K) (v : Fin 4 ⊕ Fin 4 → K) :
-    ((eta K ⟨pinnedX .D4 K β c, pinnedX_mem_adjointGroup β c⟩ :
-        orthElementaryGroup (quadPlus 4 K)) :
-        (Fin 4 ⊕ Fin 4 → K) ≃ₗ[K] (Fin 4 ⊕ Fin 4 → K)) v =
-      v + (c * polar (quadPlus 4 K) v (plusVec 4 K j t)) • plusVec 4 K i s +
-        (c * polar (quadPlus 4 K) v (plusVec 4 K i s)) • plusVec 4 K j t := by
-  rw [eta_apply]
-  simp only [CFSG.StandardType.TriBridge.d4_adjoint_equiv_om8.choose_spec β hβ c]
-  rw [CFSG.LieType.SpinGeom.X8_mulVec_eich hij h c, map_add, map_add, map_smul, map_smul,
-    LinearEquiv.symm_apply_apply, LinearEquiv.symm_apply_apply, LinearEquiv.symm_apply_apply,
-    CFSG.StandardType.AutOm.polar_reindex_plus, CFSG.StandardType.AutOm.polar_reindex_plus]
 
 private theorem choose_nC_eq (j : Fin Tag.D4.rank) (i j' : Fin 4) (s t : Bool)
     (hipos : bLinv (Pi.single j 1) = fromStd (lv i j' s t))

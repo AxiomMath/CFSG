@@ -4,6 +4,7 @@ public import CFSG.Timmesfeld.Special.TwoCore
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -46,7 +47,7 @@ theorem mem_twoCore_iff_of_mem [Finite G] (hclass : ∃ d₀ : G, D = {g | IsCon
   · rintro hpQ g hgd ⟨hnc, hodd⟩
     have hgp := conj_mem_twoCore hgd hpQ
     have hprod : p * (g * p * g⁻¹) ∈ twoCore d := (twoCore d).mul_mem hpQ hgp
-    have h1 := eq_one_of_mem_of_isPGroup (isPGroup_twoCore d) hprod hodd
+    have h1 := eq_one_of_odd_of_mem (isPGroup_twoCore d) hprod hodd
     apply hnc
     have : g * p * g⁻¹ = p⁻¹ := eq_inv_of_mul_eq_one_right h1
     rw [this, hD.inv_eq hp]
@@ -67,7 +68,7 @@ theorem mem_twoCore_iff_of_mem [Finite G] (hclass : ∃ d₀ : G, D = {g | IsCon
     · exact isPGroup_closure_pair_of_orderOf h1 h2 (Or.inl (hord ▸ h24))
     · exact isPGroup_closure_pair_of_orderOf h1 h2 (Or.inr (Or.inl (hord ▸ h24)))
     · by_cases hc : Commute p ((k : G) * p * (k : G)⁻¹)
-      · have h2' := orderOf_dvd_of_pow_eq_one ((commute_iff_mul_sq_eq_one (hD.mul_self_eq_one hp)
+      · have h2' := orderOf_dvd_of_pow_eq_one ((commute_iff_sq_eq_one (hD.mul_self_eq_one hp)
           (hD.mul_self_eq_one hcD)).1 hc)
         have h1' : orderOf (p * ((k : G) * p * (k : G)⁻¹)) = 1 := by
           rcases (Nat.dvd_prime Nat.prime_two).1 h2' with h | h

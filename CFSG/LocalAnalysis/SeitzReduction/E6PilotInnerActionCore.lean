@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPositionCore
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -90,44 +95,6 @@ theorem card_eq_two_mul_card_range (e : L ≃* C) {t : G} (ht : orderOf t = 2)
     rw [← card_map_of_injective Y.subtype_injective, hker, Nat.card_zpowers, ht]
   rw [← card_ker_mul_card_range (restrictAut e hYN), hcard]
 
-theorem map_conj_inf_centralizer (g a b : G) :
-    (centralizer ({a} : Set G) ⊓ centralizer ({b} : Set G)).map (MulAut.conj g).toMonoidHom =
-      centralizer ({g * a * g⁻¹} : Set G) ⊓ centralizer ({g * b * g⁻¹} : Set G) := by
-  have key : ∀ (x c : G), x ∈ centralizer ({c} : Set G) ↔
-      g * x * g⁻¹ ∈ centralizer ({g * c * g⁻¹} : Set G) := fun x c => by
-    rw [mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
-    constructor
-    · intro h
-      calc g * x * g⁻¹ * (g * c * g⁻¹) = g * (x * c) * g⁻¹ := by group
-        _ = g * (c * x) * g⁻¹ := by rw [h]
-        _ = g * c * g⁻¹ * (g * x * g⁻¹) := by group
-    · intro h
-      calc x * c = g⁻¹ * (g * x * g⁻¹ * (g * c * g⁻¹)) * g := by group
-        _ = g⁻¹ * (g * c * g⁻¹ * (g * x * g⁻¹)) * g := by rw [h]
-        _ = c * x := by group
-  ext y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    exact mem_inf.2 ⟨(key x a).1 (mem_inf.1 hx).1, (key x b).1 (mem_inf.1 hx).2⟩
-  · intro hy
-    refine ⟨g⁻¹ * y * g, mem_inf.2 ⟨?_, ?_⟩, by simp [MulAut.conj_apply, mul_assoc]⟩
-    · rw [key]
-      simpa [mul_assoc] using (mem_inf.1 hy).1
-    · rw [key]
-      simpa [mul_assoc] using (mem_inf.1 hy).2
-
-theorem mulAut_conj_injective_of_center {D : Type*} [Group D] (hZ : center D = ⊥) :
-    Function.Injective (MulAut.conj : D →* MulAut D) := by
-  intro a b h
-  have hc : b⁻¹ * a ∈ center D := mem_center_iff.2 fun x => by
-    have hx := congrArg (fun φ : MulAut D => φ x) h
-    simp only [MulAut.conj_apply] at hx
-    calc x * (b⁻¹ * a) = b⁻¹ * (b * x * b⁻¹) * a := by group
-      _ = b⁻¹ * (a * x * a⁻¹) * a := by rw [hx]
-      _ = b⁻¹ * a * x := by group
-  rw [hZ, mem_bot] at hc
-  exact (inv_mul_eq_one.1 hc).symm
-
 end Action
 
 section Inner
@@ -167,11 +134,11 @@ theorem forall_inner_of_forall_not_dvd (hset : StandardSetting G L) {C : Type*} 
   have hY'N : Y' ≤ normalizer (L : Set G) := hY't.trans hN
   have htY : t ∈ Y := mem_inf.2 ⟨mem_centralizer_singleton_iff.2 rfl, htt'⟩
   have htY' : t ∈ Y' := mem_inf.2 ⟨mem_centralizer_singleton_iff.2 rfl,
-    (EPilot.mem_centralizer_singleton_comm).1 hst⟩
+    (cent_symm).1 hst⟩
   have hYY' : Nat.card Y = Nat.card Y' := by
     have e1 : g * t' * g⁻¹ = t := by rw [ht'def]; group
     have h : Y.map (MulAut.conj g).toMonoidHom = Y' := by
-      rw [hYdef, hY'def, map_conj_inf_centralizer, e1, inf_comm]
+      rw [hYdef, hY'def, map_conj_inf, e1, inf_comm]
     rw [← h, card_map_of_injective (MulAut.conj g).injective]
   have hρ : Nat.card (restrictAut e hYN).range = Nat.card (restrictAut e hY'N).range := by
     have h1 := card_eq_two_mul_card_range e ht hKt hYN hYt htY
@@ -189,7 +156,7 @@ theorem forall_inner_of_forall_not_dvd (hset : StandardSetting G L) {C : Type*} 
       have h := congrArg (fun x => ((e.symm x : L) : G)) hcw
       simp only [map_mul, hw₀def, MulEquiv.symm_apply_apply, Subgroup.coe_mul] at h
       exact h
-    have hlt : (l : G) ∈ centralizer ({t} : Set G) := le_centralizer_of_mem_centralizer htC l.2
+    have hlt : (l : G) ∈ centralizer ({t} : Set G) := le_centralizer_singleton_of_mem htC l.2
     have hlt' : (l : G) ∈ centralizer ({t'} : Set G) := by
       rw [mem_centralizer_singleton_iff]
       change (l : G) * t' = t' * (l : G)
@@ -201,7 +168,7 @@ theorem forall_inner_of_forall_not_dvd (hset : StandardSetting G L) {C : Type*} 
     change normalizerAut e (Subgroup.inclusion hYN ⟨l, hlY⟩) = MulAut.conj c
     rw [normalizerAut_of_mem e _ l rfl, hldef, MulEquiv.apply_symm_apply]
   have hdvd1 : Nat.card (centralizer ({w₀} : Set C)) ∣ Nat.card (restrictAut e hYN).range := by
-    rw [← card_map_of_injective (mulAut_conj_injective_of_center hZ)]
+    rw [← card_map_of_injective (conj_injective_of_center_bot hZ)]
     exact card_dvd_of_le hle1
   set β := normalizerAut e ⟨s, hN hst⟩ with hβdef
   have hle2 : (restrictAut e hY'N).range ≤ centralizer ({β} : Set (MulAut C)) := by
@@ -228,7 +195,7 @@ theorem forall_inner_of_forall_not_dvd (hset : StandardSetting G L) {C : Type*} 
     · intro h1
       rw [hβdef, normalizerAut_eq_one_iff] at h1
       have hsK : s ∈ zpowers t := hKt ▸ mem_inf.2 ⟨h1, hst⟩
-      rcases F4Pilot.eq_one_or_eq_of_mem_zpowers ht hsK with h | h
+      rcases ProperTwoGeneratedCore.involution_zpowers_elements ht hsK with h | h
       · have : t = 1 := by
           have e1 : t = g⁻¹ * s * g := by rw [hsdef]; group
           rw [e1, h]
@@ -251,7 +218,7 @@ theorem forall_inner_of_forall_not_dvd (hset : StandardSetting G L) {C : Type*} 
     rw [← hβdef, ← hc, MulAut.conj_apply, MulEquiv.symm_apply_apply, map_mul, map_mul, map_inv,
       MulEquiv.symm_apply_apply] at h
     simpa [hldef] using h.symm
-  refine ⟨g⁻¹ * l * g, EPilot.conj_mem_conjugate l.2 g, ?_⟩
+  refine ⟨g⁻¹ * l * g, LocalAnalysis.GorensteinLyons.mem_conjugate_of_mem_wc l.2 g, ?_⟩
   rintro _ ⟨x, hx, rfl⟩
   have hx' : (MulAut.conj g⁻¹).toMonoidHom x = g⁻¹ * x * g := by
     simp

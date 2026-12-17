@@ -172,7 +172,27 @@ theorem pRank_three_le_of_card_le {X : Type*} [Group X]
 theorem card_le_of_mulEquiv_mulAut {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
     (h : ∀ B : Subgroup (MulAut Y), CFSG.Assembly.IsElemAbelian 3 B → Nat.card B ≤ 27)
     (B : Subgroup (MulAut X)) (hB : CFSG.Assembly.IsElemAbelian 3 B) : Nat.card B ≤ 27 := by
-  have := h (B.map (MulAut.congr e).toMonoidHom) (isElemAbelian_map _ hB)
+  have := h (B.map (MulAut.congr e).toMonoidHom) (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hB)
   rwa [Subgroup.card_map_of_injective (MulAut.congr e).injective] at this
 
 end CFSG.RankThree.PartTwo.Sec4
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec21.Item223CensusProof
+
+public theorem three_ne_zero_of_dvd_card_sub_one {K : Type} [Field K] [Finite K]
+    (h : 3 ∣ Nat.card K - 1) : (3 : K) ≠ 0 := by
+  have : Fintype K := Fintype.ofFinite K
+  obtain ⟨p, -, f, hp, hK⟩ := FiniteField.card' K
+  rw [← Nat.card_eq_fintype_card] at hK
+  refine Sec4.three_ne_zero_of_card hp (fun hp3 => ?_) hK
+  subst hp3
+  rw [hK] at h
+  have h3 : 3 ∣ 3 ^ (f : ℕ) := dvd_pow_self 3 f.ne_zero
+  have h1 : 1 ≤ 3 ^ (f : ℕ) := Nat.one_le_pow _ _ (by norm_num)
+  have h5 : 3 ^ (f : ℕ) - 1 + 1 = 3 ^ (f : ℕ) := Nat.sub_add_cancel h1
+  have h4 := (Nat.dvd_add_right h).mp (h5 ▸ h3)
+  norm_num at h4
+
+end CFSG.RankThree.PartTwo.Sec21.Item223CensusProof

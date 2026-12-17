@@ -3,6 +3,7 @@ module
 public import CFSG.GF2Type.SmithTypeE.E8.LeadGen
 public import CFSG.GF2Type.SmithTypeE.E8.LeadRoots
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneClassD4
+import CFSG.LieType.Chevalley.EvenOddCentralizerRadicalRoots
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false
@@ -372,7 +373,7 @@ theorem commutator_xr {γ δ : Vec7} (hγ : γ ∈ Phip) (hδ : δ ∈ Phip)
     have h0 : 0 ≤ iform γ δ := by
       by_cases hgd : γ = δ
       · subst hgd
-        rw [classD4_iform_self hτ hγ.1]
+        rw [HardMathSupport.Dickson.Sec6.I1431.excOth_iform_self hτ hγ.1]
         norm_num
       · have hneg : γ ≠ -δ := fun e => by
           have h1 := hγ.2
@@ -380,7 +381,7 @@ theorem commutator_xr {γ δ : Vec7} (hγ : γ ∈ Phip) (hδ : δ ∈ Phip)
           rw [e, height_neg'] at h1
           omega
         have h := iform_sq_lt hγ.1 hδ.1 hgd hneg
-        rw [classD4_iform_self hτ hγ.1, classD4_iform_self hτ hδ.1] at h
+        rw [HardMathSupport.Dickson.Sec6.I1431.excOth_iform_self hτ hγ.1, HardMathSupport.Dickson.Sec6.I1431.excOth_iform_self hτ hδ.1] at h
         have h3 : -2 < iform γ δ := by nlinarith
         have h4 : iform γ δ < 2 := by nlinarith
         omega

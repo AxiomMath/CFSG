@@ -4,6 +4,9 @@ import CFSG.LocalAnalysis.UniquenessCase.Lie.SU3
 import CFSG.Timmesfeld.ARS.BasicTwoGroup
 import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
 public import CFSG.Timmesfeld.Transvection.OddSU3Chord
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -96,7 +99,7 @@ private theorem odd_card_levelTorus (hFn : Nat.card F = (2 ^ n) ^ 2) :
     · exact hpos
   rw [show Nat.card (UC22.uc22pwsu3H (unitaryInvolution F 2 n)) = (2 ^ n) ^ 2 - 1 from
     card_levelTorus_three hFn, UC22.uc22pwsu3_sq_sub_one hn]
-  exact (UC22.uc22pwsu3_odd_two_pow_sub_one hn).mul (UC22.uc22pwsu3_odd_two_pow_add_one hn)
+  exact (UC22.uc22pwsu3_odd_two_pow_sub_one hn).mul (odd_two_pow_add_one_of_pos hn)
 
 private theorem inf_heis_levelTorus_eq_bot (hFn : Nat.card F = (2 ^ n) ^ 2) :
     UC22.uc22pwsu3X (unitaryInvolution_involutive hFn) ⊓
@@ -126,7 +129,7 @@ theorem mem_heis_of_conjSub_su3Top_eq (hFn : Nat.card F = (2 ^ n) ^ 2)
   obtain ⟨h, hh, u, hu, rfl⟩ := exists_mem_torus_mem_heis_of_conjSub_su3Top_eq hFn hx
   have hN : h ∈ Subgroup.normalizer (UC22.uc22pwsu3X hσ : Set (SU (unitaryInvolution F 2 n) 3)) :=
     UC22.uc22pwsu3_levelTorus_le_normalizer hσ hh
-  obtain ⟨k', hk', hpow⟩ := CFSG.LieType.Chevalley.exists_mul_pow_eq_mul_pow
+  obtain ⟨k', hk', hpow⟩ := mul_pow_mem_of_normalizes
     ((Subgroup.mem_normalizer_iff.mp hN u).mp hu) hN (2 ^ e)
   have hk : h ^ 2 ^ e = k'⁻¹ := by
     rw [show h * u * h⁻¹ * h = h * u by group, hxe] at hpow

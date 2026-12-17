@@ -12,6 +12,7 @@ import Certificates.Kernel.Fi23M.TreeK
 import Certificates.Kernel.Fi23K.Misc
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
 import Mathlib
+import CFSG.Shared.Certificates.Kernel.Fi23M.Facts
 
 public section
 
@@ -180,3 +181,12 @@ theorem orbitData_eq' :
 end CFSG.KD.Fi23K
 
 end
+
+namespace CFSG.KD.Fi23Cov
+open CFSG.Sporadic.Fi23
+open CFSG.Sporadic.Fi23.Native
+set_option maxRecDepth 400000
+
+public theorem orb_eq : orb = CFSG.KD.Fi23K.orbLit := CFSG.KD.Fi23K.orbitData_eq'
+
+end CFSG.KD.Fi23Cov

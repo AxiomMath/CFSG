@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseNoBL5Aut
 public import CFSG.LocalAnalysis.StandardType.GGPumpupCentral
 public import CFSG.LocalAnalysis.StandardType.GGFieldNbrTableB
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -34,14 +37,6 @@ theorem commutator_zpowers_le_of_forall [Finite G] {O K : Subgroup G} {w : G}
   obtain ⟨n, rfl⟩ := (Submonoid.mem_powers_iff _ _).mp (mem_powers_iff_mem_zpowers.mpr hz)
   rw [commutatorElement_def]
   exact comm_pow_mem_of_comm_mem hw (h k hk) n
-
-theorem comm_mul_mem_of_comm_mem {O : Subgroup G} {k a b : G}
-    (ha : a ∈ Subgroup.normalizer (O : Set G)) (h1 : k * a * k⁻¹ * a⁻¹ ∈ O)
-    (h2 : k * b * k⁻¹ * b⁻¹ ∈ O) : k * (a * b) * k⁻¹ * (a * b)⁻¹ ∈ O := by
-  have e : k * (a * b) * k⁻¹ * (a * b)⁻¹ =
-      (k * a * k⁻¹ * a⁻¹) * (a * (k * b * k⁻¹ * b⁻¹) * a⁻¹) := by group
-  rw [e]
-  exact O.mul_mem h1 ((Subgroup.mem_normalizer_iff.mp ha _).mp h2)
 
 theorem comm_mem_of_conj {O K : Subgroup G} {g w : G}
     (hg : g ∈ Subgroup.normalizer (O : Set G))
@@ -109,12 +104,12 @@ theorem mem_normalizer_of_comm_commute {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) 
   set K₂ := K₁.map (MulAut.conj g).toMonoidHom with hK₂def
   have hK₁ : LargeEvenPComponent p Y K₁ := by
     have h := largeEvenPComponent_map_conj' hK g
-    rwa [map_conj_eq_of_mem hgd] at h
+    rwa [ggRCS_map_conj_eq_of_mem hgd] at h
   have hK₂ : LargeEvenPComponent p Y K₂ := by
     have h := largeEvenPComponent_map_conj' hK₁ g
-    rwa [map_conj_eq_of_mem hgd] at h
+    rwa [ggRCS_map_conj_eq_of_mem hgd] at h
   by_contra hgK
-  have hne : K₁ ≠ K := fun h => hgK (mem_normalizer_iff_map_conj.mpr h)
+  have hne : K₁ ≠ K := fun h => hgK (sz32b_mem_normalizer_iff_map.mpr h)
   have hne₁₂ : K₂ ≠ K₁ := fun h => hne (Subgroup.map_injective (MulAut.conj g).injective h)
   have hβ₁K : g * b * g⁻¹ ∈ K₁ := Subgroup.mem_map.mpr ⟨b, hbK, by simp⟩
   have hβ₂K : g * (g * b * g⁻¹) * g⁻¹ ∈ K₂ := Subgroup.mem_map.mpr ⟨_, hβ₁K, by simp⟩
@@ -188,7 +183,7 @@ theorem le_normalizer_of_ggL44i {p : ℕ} {B Bs : Subgroup G} {x : G} {L D J X :
   have hcg : g * b * g⁻¹ * b⁻¹ * g = g * (g * b * g⁻¹ * b⁻¹) :=
     (Subgroup.mem_centralizer_iff.mp hc.2 g hg).symm
   have hcb : g * b * g⁻¹ * b⁻¹ * b = b * (g * b * g⁻¹ * b⁻¹) :=
-    mul_comm_of_isElemAbelian hBs hc.1 hbBs
+    Open.IsElemAbelian.comm hBs hc.1 hbBs
   have hgd : g ∈ Subgroup.centralizer ({d} : Set G) :=
     Subgroup.mem_centralizer_singleton_iff.mpr (Subgroup.mem_centralizer_iff.mp hd g hg)
   exact mem_normalizer_of_comm_commute hp2 hK hJK hcfg.2.2.1.2.2.2.2.2.1.2.2 hpJ hbJ hbC
@@ -204,7 +199,7 @@ theorem card_bstar_le_of_ggL43 {p : ℕ} [Fact p.Prime] {Bs X : Subgroup G} {x :
     apply Subgroup.centralizer_le_normalizer
     rw [Subgroup.mem_centralizer_iff]
     intro c hc
-    exact mul_comm_of_isElemAbelian hBs hc.1 hxBs
+    exact Open.IsElemAbelian.comm hBs hc.1 hxBs
   have hcoe := Subgroup.coe_mul_of_right_le_normalizer_left B₁ _ hle
   have h := Set.natCard_mul_le (s := (B₁ : Set G)) (t := (Subgroup.zpowers x : Set G))
   rw [← hcoe, ← h43.2] at h

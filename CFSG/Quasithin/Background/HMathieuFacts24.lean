@@ -5,8 +5,6 @@ public import CFSG.Quasithin.Background.HMathieuFacts24Base
 
 public import CFSG.Quasithin.Background.HMathieuFacts22
 public import CFSG.Quasithin.Background.HMathieuSyl24Greedy
-public import CFSG.Quasithin.Background.HMathieuSyl24Odd
-public meta import CFSG.Quasithin.Background.HMathieuSyl24
 public import CFSG.Sporadic.Schreier.M24Data
 public meta import CFSG.Sporadic.Schreier.M24Data
 public import CFSG.Sporadic.Schreier.MathieuOddCoreM24Data
@@ -14,15 +12,16 @@ public meta import CFSG.Sporadic.Schreier.MathieuOddCoreM24Data
 public import Certificates.Data.CFSGNative.Mathieu.M24
 public import CFSG.Monster.B.Mathieu.M24CheckInputs
 public import CFSG.Quasithin.Background.HMathieuFacts24Inputs
-public import Certificates.Certificate7063
 public import CFSG.Quasithin.Background.HMathieuCentInputs
 public import CFSG.Quasithin.Background.HMathieuMask
 public import CFSG.Quasithin.Background.HMathieuSyl24Inputs
 public import CFSG.Quasithin.Background.HMathieuPT24
 public import CFSG.Quasithin.Background.HMathieuAvoid
 public import CFSG.Quasithin.Background.HMathieuEnumAll
-public import CFSG.Quasithin.Background.HMathieuSyl24
 public import Certificates.Certificate7074
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import Certificates.Kernel.MathieuAut.Checks7063
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -84,7 +83,7 @@ theorem cocode24_card_le
     ⟨fun a ha b hb => hAe.1 a (hBA ha) b (hBA hb), fun a ha => hAe.2 a (hBA ha)⟩
   obtain ⟨g, l, hind, hpred, hchain⟩ := chain24 hLM he (hBA.trans hA) hBe le_rfl hB
   have hlen := (pred24_spec hind hpred).1
-  have hcl := card_of_chainSub hchain (chainAut24_injective e g) hind
+  have hcl := ASVolI.AppH.chain_card hchain (chainAut24_injective e g) hind
   rw [hB] at hcl
   have := Nat.pow_right_injective (le_refl 2) hcl
   omega
@@ -93,8 +92,8 @@ theorem cocode24_pRank
     [Finite V]
     (hLM : IsOver L M) (h : MathieuCocode24 L ⊤ ⊥) :
     CFSG.Open.pRank 2 M ≤ 6 := by
-  have : Finite (MulAut V) := finite_mulAut V
-  obtain ⟨E, hEM, hE, hEc⟩ := exists_isElemAbelian_card_pRank M
+  have : Finite (MulAut V) := finite_mulAut_of_finite V
+  obtain ⟨E, hEM, hE, hEc⟩ := ComponentClassification.TwoRankTransport.witness M
   exact cocode24_card_le hLM h hEM (isElemAbelian2_iff.2 hE) hEc
 
 theorem chain24'
@@ -104,12 +103,12 @@ theorem chain24'
     {A : Subgroup (MulAut V)} (hA : A ≤ M) (hAe : IsElemAbelian2 A) :
     ∃ g : ↥AutPerm, ∃ l : List T24s2.Elem, IndepList l ∧ pred24 l = true ∧
       IsChainSub (chainAut e rhoM24 phi24 g) l A ∧ Nat.card A = 2 ^ l.length := by
-  have : Finite (MulAut V) := finite_mulAut V
+  have : Finite (MulAut V) := finite_mulAut_of_finite V
   have hpg : IsPGroup 2 A := isPGroup_two_of_sq_eq_one fun a => Subtype.ext (hAe.2 a a.2)
   have hc := card_eq_two_pow_of_isPGroup hpg
   have hle := cocode24_card_le hLM h hA hAe hc
   obtain ⟨g, l, hind, hpred, hchain⟩ := chain24 hLM he hA hAe (by omega) hc
-  exact ⟨g, l, hind, hpred, hchain, card_of_chainSub hchain (chainAut24_injective e g) hind⟩
+  exact ⟨g, l, hind, hpred, hchain, ASVolI.AppH.chain_card hchain (chainAut24_injective e g) hind⟩
 
 theorem cocode24_four_le_rkIdx
     [Finite V] (hLM : IsOver L M) (h : MathieuCocode24 L ⊤ ⊥)
@@ -126,17 +125,11 @@ theorem cocode24_four_le_rkIdx
   rw [(MaskCoords.ofEquiv (twistEquiv e rhoM24 g)).rkIdx_of_card hcardX]
   exact (pred24_spec hind hpred).2.2.1 hlen
 
-theorem inv24Arr_ok :
-    inAutOK inv24Arr = true ∧ (∀ i < 24, inv24Arr[inv24Arr[i]!]! = i) ∧
-    inv24Arr[0]! ≠ 0 ∧ ((List.range (2 ^ 11)).filter fun m => act11 inv24Arr m == m).length =
-      2 ^ 7 :=
-  Certificates.certificate7063
-
 theorem exists_inv_rkIdx_four24
     (h : MathieuCocode24 L ⊤ ⊥) :
     ∃ t ∈ L, orderOf t = 2 ∧ rkIdx (fixV (Subgroup.zpowers t)) = 4 := by
   obtain ⟨e, he, -⟩ := cocode24_stdO h
-  obtain ⟨hok, hinv, hne, hfix⟩ := inv24Arr_ok
+  obtain ⟨hok, hinv, hne, hfix⟩ := CertificateChecks.KernelMathieuAut.inv24ArrK
   obtain ⟨t, htL, ht, hX⟩ := exists_inv_of_arr le_rfl hok hinv 0 hne (fun σ hσ _ => hσ) he
   refine ⟨t, htL, ht, ?_⟩
   have hcard := (MaskCoords.ofEquiv e).card_eq (fixV (Subgroup.zpowers t))
@@ -147,7 +140,7 @@ theorem cocode24_mParam
     [Finite V]
     (hLM : IsOver L M) (h : MathieuCocode24 L ⊤ ⊥) :
     E3.mParam M = 4 := by
-  have : Finite (MulAut V) := finite_mulAut V
+  have : Finite (MulAut V) := finite_mulAut_of_finite V
   obtain ⟨t, htL, ht, h4⟩ := exists_inv_rkIdx_four24 h
   have htM : t ∈ M := hLM.1 htL
   unfold E3.mParam

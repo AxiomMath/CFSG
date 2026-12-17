@@ -6,6 +6,7 @@ public import CFSG.RankThree.GF2n.Tim79a34BigNatural
 public import CFSG.RankThree.GF2n.Tim79a34SpRad
 public import CFSG.RankThree.GF2n.Tim79aSec24Inner
 public import CFSG.Timmesfeld.ARS.CaseOADegSpAlign
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -230,7 +231,7 @@ theorem exists_spTau_mulVec_eq {n : ℕ} {F : Type} [Field F] [CharP F 2]
     field_simp
   rw [h2]
   linear_combination (norm := module)
-    CFSG.Timmesfeld.Transvection.ModelRank.vec_add_self (CaseM.spForm (μ⁻¹ • u) b • a)
+    add_self_vec (CaseM.spForm (μ⁻¹ • u) b • a)
 
 theorem bigPCoverStatement_of_local (_hR : SpRadGeneralStatement) (hLoc : BigPLocalStatement) :
     BigPCoverStatement := by

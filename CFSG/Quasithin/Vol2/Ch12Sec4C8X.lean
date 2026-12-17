@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec4C8Fin
 public import CFSG.Quasithin.Vol2.Ch12Sec4L3Hyp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.LieType.Simplicity.ExceptionalConverse
 
 public section
 
@@ -325,24 +328,6 @@ theorem exists_conj_of_card_three [Finite G] {H A B : Subgroup G} (hA : A ≤ H)
   rw [hg] at h2
   exact Subgroup.mem_subgroupOf.1 h2
 
-omit [IsMulCommutative ↥V] in
-theorem mem_normalizer_of_conj_mem [Finite G] {X : Subgroup G} {l : G}
-    (h : ∀ x ∈ X, l * x * l⁻¹ ∈ X) : l ∈ Subgroup.normalizer (X : Set G) := by
-  classical
-  let f : ↥X → ↥X := fun x => ⟨l * x * l⁻¹, h x x.2⟩
-  have hf : Function.Injective f := fun x y hxy => by
-    have h1 : l * (x : G) * l⁻¹ = l * y * l⁻¹ := congrArg Subtype.val hxy
-    exact Subtype.ext (by simpa using h1)
-  have hfs : Function.Surjective f := Finite.injective_iff_surjective.1 hf
-  rw [Subgroup.mem_normalizer_iff]
-  intro g
-  refine ⟨fun hg => h g hg, fun hg => ?_⟩
-  obtain ⟨x, hx⟩ := hfs ⟨l * g * l⁻¹, hg⟩
-  have h1 : l * (x : G) * l⁻¹ = l * g * l⁻¹ := congrArg Subtype.val hx
-  have h2 : (x : G) = g := by simpa using h1
-  rw [← h2]
-  exact x.2
-
 theorem lift_hypX_one [Finite G] (hLV : L ≤ Subgroup.normalizer (V : Set G)) (hUV : U ≤ V)
     (hker : IsPGroup 2 (actHom hLV).ker) {Xb : Subgroup (MulAut ↥V)}
     (hXb : Xb ≤ autOn L V ⊓ stabSub (U.subgroupOf V)) (hXb3 : Nat.card Xb = 3)
@@ -455,7 +440,7 @@ theorem lift_hypX_one [Finite G] (hLV : L ≤ Subgroup.normalizer (V : Set G)) (
     refine hXbgen.trans (Subgroup.zpowers_le.2 ?_)
     exact (actHom_mem_centSub_iff hLV hUV x).2 (hXC (Subgroup.mem_zpowers _))
   ·
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall_conj_mem
     intro y hy
     have h1 : (l₀ : G) * y * (l₀ : G)⁻¹ ∈ X' := by
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
@@ -509,28 +494,6 @@ theorem isPGroup_ker_actHom [Finite G] (hLV : L ≤ Subgroup.normalizer (V : Set
       hinj (h1.trans (map_one _).symm)
     exact (QuotientGroup.eq_one_iff l).1 h2
   exact (CFSG.pCore_isPGroup (p := 2) (G := ↥L)).to_le hle
-
-omit [IsMulCommutative ↥V] in
-theorem conjAct_coe_apply (g : ↥(Subgroup.normalizer (V : Set G))) (v : ↥V) :
-    ((conjAct V g v : ↥V) : G) = g * v * (g : G)⁻¹ := rfl
-
-theorem conjAct_mem_stabSub_iff (hUV : U ≤ V) (g : ↥(Subgroup.normalizer (V : Set G))) :
-    conjAct V g ∈ stabSub (U.subgroupOf V) ↔ (g : G) ∈ Subgroup.normalizer (U : Set G) := by
-  constructor
-  · intro h
-    rw [Subgroup.mem_normalizer_iff]
-    intro x
-    by_cases hx : x ∈ V
-    · have h1 := h ⟨x, hx⟩
-      rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf, conjAct_coe_apply] at h1
-      exact h1.symm
-    · have hxU : x ∉ U := fun h' => hx (hUV h')
-      have hgx : (g : G) * x * (g : G)⁻¹ ∉ V := fun h' =>
-        hx ((Subgroup.mem_normalizer_iff.1 g.2 x).2 h')
-      exact iff_of_false hxU fun h' => hgx (hUV h')
-  · intro h u
-    rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf, conjAct_coe_apply]
-    exact (Subgroup.mem_normalizer_iff.1 h u).symm
 
 theorem lift_hypX_one_of_normalizer [Finite G] (hLV : L ≤ Subgroup.normalizer (V : Set G))
     (hUV : U ≤ V) (hker : IsPGroup 2 (actHom hLV).ker) {H : Subgroup G}
@@ -671,7 +634,7 @@ theorem lift_hypX_one_of_normalizer [Finite G] (hLV : L ≤ Subgroup.normalizer 
     refine hXbgen.trans (Subgroup.zpowers_le.2 ?_)
     exact (actHom_mem_centSub_iff hLV hUV x).2 (hXC (Subgroup.mem_zpowers _))
   ·
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall_conj_mem
     intro y hy
     have h1 : (h₀ : G) * y * (h₀ : G)⁻¹ ∈ X' := by
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
@@ -740,8 +703,8 @@ theorem exists_offender_autOn_T [Finite G] (h1229 : Stmt12_2_9) (hpre : Pre1242)
     exact A4.conjAct_eq_one_iff.1 h1
   have hr : Nat.card ↥V ≤ Nat.card (autOn B V) * Nat.card (fixV (autOn B V)) := by
     have h1 := card_le_relIndex_mul_card hf.isElemAbelian hf.le_T hB
-    rwa [← card_autOn_eq_relIndex hBN, ← card_subgroupOf_eq_card_inf,
-      ← fixV_autOn_eq hBN] at h1
+    rwa [← AutOn.card_autOn_eq_relIndex hBN, ← uc22p22w_card_subgroupOf,
+      ← Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf hBN] at h1
   exact ⟨B, hBT, hB1, isElemAbelian2_autOn' hB.2.1, hr⟩
 
 theorem autOn_T_not_le [Finite G] (h1229 : Stmt12_2_9) (hpre : Pre1242)
@@ -773,9 +736,9 @@ theorem hypX1248_of_outer
   have hW : ∀ w : ↥V, w ^ 2 = 1 := fun w => Subtype.ext (by simpa using hf.sq w w.2)
   have hZ2 : Nat.card ↥(V ⊓ Subgroup.centralizer (L : Set G)) = 2 := by
     rw [hf.zV, Nat.card_zpowers, hf.order]
-  have hcommGr : commV (autOn L V) = ⊤ := commV_autOn_eq_top hLV hf.commutator
+  have hcommGr : commV (autOn L V) = ⊤ := Vol2.Ch11.SecB.BK4.commV_autOn_top hLV hf.commutator
   have hfixGr : Nat.card (fixV (autOn L V)) = 2 := by
-    rw [fixV_autOn_eq hLV, card_subgroupOf_eq_card_inf, hZ2]
+    rw [Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf hLV, uc22p22w_card_subgroupOf, hZ2]
   have hU' : (U.subgroupOf V).index = 2 := hS.hyper
   have hzU : z ∉ U := by
     intro hzU
@@ -784,7 +747,7 @@ theorem hypX1248_of_outer
     exact Subgroup.centralizer_le (Set.singleton_subset_iff.2 hzU)
   have hnot : ¬ fixV (autOn L V) ≤ U.subgroupOf V := by
     intro h
-    rw [fixV_autOn_eq hLV] at h
+    rw [Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf hLV] at h
     have hz : (⟨z, hf.mem_zV.1⟩ : ↥V) ∈ (Subgroup.centralizer (L : Set G)).subgroupOf V :=
       Subgroup.mem_subgroupOf.2 hf.mem_zV.2
     exact hzU (Subgroup.mem_subgroupOf.1 (h hz))
@@ -793,7 +756,7 @@ theorem hypX1248_of_outer
     · obtain ⟨e⟩ := h3
       have := (isSimpleGroup_sl_zmod_two (m := 3) (by norm_num)).1
       exact e.isSimpleGroup
-    · exact CFSG.Timmesfeld.isSimpleGroup_of_lieModel hU
+    · exact Evidence.isSimpleGroup_of_lieModel hU
   have hker := isPGroup_ker_actHom hLV hf.pCore hs hf.notCent
   rcases hS.quot with h3 | hU
   ·
@@ -815,7 +778,7 @@ theorem hypX1248_of_outer
     exact ⟨X, hX, hX3, hXU, l, ⟨hLV hl.1, hl.2⟩, hlU, hl2⟩
   ·
     have hnat : G2NaturalDerived (autOn L V) ⊤ (fixV (autOn L V)) 1 := by
-      rw [fixV_autOn_eq hLV]
+      rw [Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf hLV]
       exact hcases.2.1 hU
     have hTL : T ≤ Subgroup.normalizer (L : Set G) := by
       rw [hf.MN]

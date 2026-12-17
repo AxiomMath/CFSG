@@ -1,6 +1,10 @@
 module
 
 public import CFSG.GroupTheory.SteinbergCBFTGeneration
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Coset.Card
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -57,15 +61,6 @@ theorem isFactorized_of_sup {M N R K₀ K L : Subgroup G} (hLK₀ : L ≤ normal
     _ = m * (m⁻¹ * k * m) * n := by rw [he]
     _ = k * (m * n) := by group
 
-omit [Finite G] hp in
-theorem le_normalizer_map_subtype {R : Subgroup G} (T : Subgroup R) [T.Normal] :
-    R ≤ normalizer ((T.map R.subtype : Subgroup G) : Set G) := by
-  intro y hy
-  have hmem : (⟨y, hy⟩ : R) ∈ normalizer (T : Set R) := by
-    rw [normalizer_eq_top]
-    exact mem_top _
-  exact le_normalizer_map R.subtype ⟨⟨y, hy⟩, hmem, rfl⟩
-
 theorem isFactorized_of_primeFactors_subset (hG : IsPiSeparable {r : Nat.Primes | r.val = p} G)
     (P : Sylow p G) {M N : Subgroup G} (hS : ∀ H ∈ ftS p (P : Subgroup G), IsFactorized M N H)
     {q : ℕ} (n : ℕ) :
@@ -89,7 +84,7 @@ theorem isFactorized_of_primeFactors_subset (hG : IsPiSeparable {r : Nat.Primes 
   set L := normalizer (((PR : Subgroup R) ⊓ corePP'P p R : Subgroup R) : Set R) with hLdef
   have hLtop : L ≠ ⊤ := fun h => hT₂top (corePP'_eq_top_of_normal hRsep PR h)
   have hPL : (PR : Subgroup R) ≤ L :=
-    le_normalizer_inf_of_le le_normalizer (fun x _ =>
+    Quasithin.H13.QRC.le_normalizer_inf le_normalizer (fun x _ =>
       (normalizer_eq_top (H := corePP'P p R)).symm ▸ mem_top x)
   set K := (PR : Subgroup R) ⊔ corePP' p R with hKdef
   have hKfac : IsFactorized M N (K.map R.subtype) := by
@@ -104,7 +99,7 @@ theorem isFactorized_of_primeFactors_subset (hG : IsPiSeparable {r : Nat.Primes 
     · rw [← hPRmap]
       exact map_mono hPL
   refine isFactorized_of_sup (K₀ := (corePP' p R).map R.subtype) (K := K.map R.subtype)
-    ((map_subtype_le _).trans (le_normalizer_map_subtype _)) (map_mono le_sup_right)
+    ((map_subtype_le _).trans (burnsideA315y_le_normalizer_map _)) (map_mono le_sup_right)
     (map_subtype_le _) (map_subtype_le _) ?_ hKfac hLfac
   rw [← Subgroup.map_sup, corePP'_sup_normalizer PR, ← MonoidHom.range_eq_map, range_subtype]
 
@@ -131,21 +126,6 @@ theorem exists_sylow_normalized {W A : Subgroup G} (hA : IsPGroup p A)
     have h1 : a * (s : G) * a⁻¹ = a * x * a⁻¹ := hs'x
     simpa using h1
 
-omit hp in
-theorem lt_inf_normalizer_of_lt {q : ℕ} [Fact q.Prime] {Q S : Subgroup G} (hS : IsPGroup q S)
-    (hQS : Q < S) : Q < S ⊓ normalizer (Q : Set G) := by
-  have : Group.IsNilpotent S := hS.isNilpotent
-  have hlt : Q.subgroupOf S < ⊤ := by
-    rw [lt_top_iff_ne_top]
-    intro h
-    exact hQS.ne (le_antisymm hQS.le (subgroupOf_eq_top.1 h))
-  obtain ⟨x, hxN, hxQ⟩ := IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
-  rw [← subgroupOf_normalizer_eq hQS.le] at hxN
-  refine lt_of_le_of_ne (le_inf hQS.le le_normalizer) fun h => hxQ ?_
-  have hx : (x : G) ∈ S ⊓ normalizer (Q : Set G) := mem_inf.2 ⟨x.2, hxN⟩
-  rw [← h] at hx
-  exact hx
-
 theorem exists_sylow_ge_normalized {q : ℕ} [Fact q.Prime] {W A Q₁ : Subgroup G}
     (hA : IsPGroup p A) (hAW : A ≤ normalizer (W : Set G)) (hW : ¬ p ∣ Nat.card W)
     (hQ₁W : Q₁ ≤ W) (hQ₁ : IsPGroup q Q₁) (hAQ₁ : A ≤ normalizer (Q₁ : Set G)) :
@@ -157,7 +137,7 @@ theorem exists_sylow_ge_normalized {q : ℕ} [Fact q.Prime] {W A Q₁ : Subgroup
   refine ⟨Q₂, hQ₁₂, hQ₂W, hQ₂, hAQ₂, ?_⟩
   set W' := W ⊓ normalizer (Q₂ : Set G) with hW'def
   have hAW' : A ≤ normalizer (W' : Set G) :=
-    le_normalizer_inf_of_le hAW (hAQ₂.trans le_normalizer)
+    Quasithin.H13.QRC.le_normalizer_inf hAW (hAQ₂.trans le_normalizer)
   have hW' : ¬ p ∣ Nat.card W' := fun h => hW (h.trans (card_dvd_of_le inf_le_left))
   obtain ⟨S', hS'⟩ := exists_sylow_normalized hA hAW' hW' q
   have hQ₂W' : Q₂ ≤ W' := le_inf hQ₂W le_normalizer
@@ -197,40 +177,6 @@ theorem exists_sylow_ge_normalized {q : ℕ} [Fact q.Prime] {W A Q₁ : Subgroup
   exact S₀.not_dvd_index
 
 omit [Finite G] hp in
-theorem card_setMul_mul_card_inf (A B : Subgroup G) :
-    Nat.card ↥((A : Set G) * (B : Set G)) * Nat.card ↥(A ⊓ B) = Nat.card ↥A * Nat.card ↥B := by
-  have h1 := Subgroup.card_mul_eq_card_subgroup_mul_card_quotient B (A : Set G)
-  have himg : Nat.card ↥((A : Set G).image ((↑) : G → G ⧸ B)) = B.relIndex A := by
-    have horb : MulAction.orbit ↥A ((1 : G) : G ⧸ B) = (A : Set G).image ((↑) : G → G ⧸ B) := by
-      ext y
-      constructor
-      · rintro ⟨a, rfl⟩
-        exact ⟨(a : G), a.2, by simp [Subgroup.smul_def]⟩
-      · rintro ⟨a, ha, rfl⟩
-        exact ⟨⟨a, ha⟩, by simp [Subgroup.smul_def]⟩
-    have hstab : MulAction.stabilizer ↥A ((1 : G) : G ⧸ B) = B.subgroupOf A := by
-      ext a
-      rw [MulAction.mem_stabilizer_iff, Subgroup.mem_subgroupOf]
-      have : (a • ((1 : G) : G ⧸ B)) = ((a : G) : G ⧸ B) := by
-        simp [Subgroup.smul_def]
-      rw [this, QuotientGroup.eq]
-      constructor
-      · intro h
-        simpa using B.inv_mem h
-      · intro h
-        simpa using B.inv_mem h
-    have := MulAction.index_stabilizer ↥A ((1 : G) : G ⧸ B)
-    rw [hstab] at this
-    rw [← horb, Nat.card_coe_set_eq, ← this]
-    rfl
-  have h2 := Subgroup.relIndex_mul_card (H := B) (K := A)
-  rw [inf_comm B A] at h2
-  rw [h1, himg]
-  calc Nat.card ↥B * B.relIndex A * Nat.card ↥(A ⊓ B)
-      = Nat.card ↥B * (B.relIndex A * Nat.card ↥(A ⊓ B)) := by ring
-    _ = Nat.card ↥A * Nat.card ↥B := by rw [h2]; ring
-
-omit [Finite G] hp in
 theorem card_mul_card_inf_of_isFactorized {M N R : Subgroup G} (h : IsFactorized M N R) :
     Nat.card R * Nat.card ↥(R ⊓ M ⊓ N) = Nat.card ↥(R ⊓ M) * Nat.card ↥(R ⊓ N) := by
   have h1 := card_setMul_mul_card_inf (R ⊓ M) (R ⊓ N)
@@ -259,7 +205,7 @@ theorem factorization_eq_of_not_dvd_relIndex {q : ℕ} {H K : Subgroup G}
     (Nat.card K).factorization q = (Nat.card H).factorization q := by
   have hr : H.relIndex K ≠ 0 := index_ne_zero_of_finite
   rw [CFSG.QuasithinUnique.C5.card_eq_card_mul_relIndex h,
-    Nat.factorization_mul Nat.card_pos.ne' hr, Finsupp.add_apply,
+    Nat.factorization_mul Nat.card_pos.ne' hr, add_apply,
     Nat.factorization_eq_zero_of_not_dvd hn, add_zero]
 
 omit hp in
@@ -291,7 +237,7 @@ theorem factorization_le_of_normal_of_not_dvd {q : ℕ} [hq : Fact q.Prime] (hpq
       (Nat.card ↥(M ⊓ N₀)).factorization q + (Nat.card ↥(N ⊓ N₀)).factorization q := by
   have hPp : IsPGroup p (P : Subgroup G) := P.isPGroup
   have hPD₀ : (P : Subgroup G) ≤ normalizer ((M ⊓ N ⊓ N₀ : Subgroup G) : Set G) :=
-    le_normalizer_inf_of_le (le_normalizer_inf_of_le (hPM.trans le_normalizer)
+    Quasithin.H13.QRC.le_normalizer_inf (Quasithin.H13.QRC.le_normalizer_inf (hPM.trans le_normalizer)
       (hPN.trans le_normalizer)) le_normalizer_of_normal
   have hD₀ : ¬ p ∣ Nat.card ↥(M ⊓ N ⊓ N₀) := fun h => hN₀ (h.trans (card_dvd_of_le inf_le_right))
   obtain ⟨S₁, hS₁⟩ := exists_sylow_normalized hPp hPD₀ hD₀ q
@@ -330,8 +276,8 @@ theorem factorization_le_of_normal_of_not_dvd {q : ℕ} [hq : Fact q.Prime] (hpq
         Nat.card ↥(((P : Subgroup G) ⊔ Q₂) ⊓ N)).factorization q := by
     rw [hfacR]
   rw [Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne',
-    Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply,
-    Finsupp.add_apply] at hv
+    Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply,
+    add_apply] at hv
   have hvR : (Nat.card ↥((P : Subgroup G) ⊔ Q₂)).factorization q =
       (Nat.card N₀).factorization q := by
     rw [hqH _ le_rfl, inf_eq_left.2 le_sup_right]

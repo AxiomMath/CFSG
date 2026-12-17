@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.CrossBase
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerFiveLang
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -14,24 +15,13 @@ section Dichotomy
 
 variable {C : Type*} [Group C] [Finite C] {p : ℕ}
 
-omit [Finite C] in
-theorem conj_pow_mem_of_normalizes {T : Subgroup C} {v : C} (hvT : ∀ t ∈ T, v * t * v⁻¹ ∈ T) :
-    ∀ k : ℕ, ∀ t ∈ T, v ^ k * t * (v ^ k)⁻¹ ∈ T := by
-  intro k
-  induction k with
-  | zero => intro t ht; simpa using ht
-  | succ k ih =>
-    intro t ht
-    have := hvT _ (ih t ht)
-    simpa [pow_succ', mul_assoc] using this
-
 def semiProdSub (T : Subgroup C) (v : C) (hvT : ∀ t ∈ T, v * t * v⁻¹ ∈ T) : Subgroup C where
   carrier := {x | ∃ t ∈ T, ∃ k : ℕ, x = t * v ^ k}
   one_mem' := ⟨1, T.one_mem, 0, by simp⟩
   mul_mem' := by
     rintro _ _ ⟨t₁, ht₁, k₁, rfl⟩ ⟨t₂, ht₂, k₂, rfl⟩
     refine ⟨t₁ * (v ^ k₁ * t₂ * (v ^ k₁)⁻¹),
-      T.mul_mem ht₁ (conj_pow_mem_of_normalizes hvT k₁ t₂ ht₂), k₁ + k₂, ?_⟩
+      T.mul_mem ht₁ (conj_pow_mem hvT k₁ t₂ ht₂), k₁ + k₂, ?_⟩
     rw [pow_add]
     group
   inv_mem' := by
@@ -41,7 +31,7 @@ def semiProdSub (T : Subgroup C) (v : C) (hvT : ∀ t ∈ T, v * t * v⁻¹ ∈ 
         y * z ∈ ({x | ∃ t ∈ T, ∃ k : ℕ, x = t * v ^ k} : Set C) := by
       rintro _ ⟨t₁, ht₁, k₁, rfl⟩ _ ⟨t₂, ht₂, k₂, rfl⟩
       refine ⟨t₁ * (v ^ k₁ * t₂ * (v ^ k₁)⁻¹),
-        T.mul_mem ht₁ (conj_pow_mem_of_normalizes hvT k₁ t₂ ht₂), k₁ + k₂, ?_⟩
+        T.mul_mem ht₁ (conj_pow_mem hvT k₁ t₂ ht₂), k₁ + k₂, ?_⟩
       rw [pow_add]
       group
     have hpow : ∀ n : ℕ, x ^ n ∈ ({x | ∃ t ∈ T, ∃ k : ℕ, x = t * v ^ k} : Set C) := by
@@ -72,7 +62,7 @@ theorem normal_subgroupOf_semiProdSub (T : Subgroup C) (v : C)
     rw [hy']; group
   show (y : C) * (n : C) * (y : C)⁻¹ ∈ T
   rw [this]
-  exact T.mul_mem (T.mul_mem ht₁ (conj_pow_mem_of_normalizes hvT k _ hn)) (T.inv_mem ht₁)
+  exact T.mul_mem (T.mul_mem ht₁ (conj_pow_mem hvT k _ hn)) (T.inv_mem ht₁)
 
 theorem card_semiProdSub (hp : p.Prime) (T : Subgroup C) (v : C)
     (hvT : ∀ t ∈ T, v * t * v⁻¹ ∈ T) (hvp : v ^ p ∈ T) (hvn : v ∉ T) :
@@ -135,7 +125,7 @@ theorem exists_conj_dichotomy (hp : p.Prime) (T : Subgroup C)
   obtain ⟨P⟩ : Nonempty (Sylow p N) := inferInstance
   have hPcard : Nat.card (P.map N.subtype) = p ^ (Nat.card C).factorization p := by
     rw [Subgroup.card_map_of_injective N.subtype_injective, Sylow.card_eq_multiplicity, hcard,
-      Nat.factorization_mul hTpos.ne' hp.ne_zero, Finsupp.add_apply, hp.factorization_self, ← hord]
+      Nat.factorization_mul hTpos.ne' hp.ne_zero, add_apply, hp.factorization_self, ← hord]
   set Psyl : Sylow p C := Sylow.ofCard (P.map N.subtype) hPcard with hPsyl
   have hAP : IsPGroup p A := fun x => ⟨1, by
     rw [pow_one]

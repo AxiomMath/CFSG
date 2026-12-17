@@ -41,10 +41,6 @@ private lemma s16c11_fr_smul_apply {m : ℕ} (g : ↥(S16C11FrO m)) (v : S16C11F
       Matrix (S16C11FrIdx m) (S16C11FrIdx m) (ZMod 2)) *ᵥ v :=
   rfl
 
-private lemma s16c11_fr_line_card {m : ℕ} (hm : m = 3 ∨ m = 4) :
-    (s16c11FrLine m).card = 3 := by
-  rcases hm with rfl | rfl <;> decide +kernel
-
 theorem s16c11_modelRF3_orthMinus_zmod_struct {m : ℕ} (hm : m = 3 ∨ m = 4) :
     S16C11ModelRF3 (FFModel.nat
       (CFSG.MatrixModel.isometryCore (StatedQuadMinus m (ZMod 2) 1 1))) := by

@@ -21,22 +21,6 @@ open scoped Matrix
 set_option linter.unusedSectionVars false
 
 
-theorem TwClass.w_theta (c : TwClass) : c.w • highRoot c.tag = highRoot c.tag := by
-  cases c
-  · change (coxeterSystem Tag.F4).wordProd TwClass.wordF4 • highRoot Tag.F4 = highRoot Tag.F4
-    rw [wordProd_smul_eq_wordMat_mulVec]
-    decide +kernel
-  · change (coxeterSystem Tag.E6).wordProd TwClass.wordE6 • highRoot Tag.E6 = highRoot Tag.E6
-    rw [wordProd_smul_eq_wordMat_mulVec]
-    decide +kernel
-  · change (coxeterSystem Tag.E8).wordProd TwClass.wordE8Ten • highRoot Tag.E8 = highRoot Tag.E8
-    rw [wordProd_smul_eq_wordMat_mulVec]
-    decide +kernel
-  · change (coxeterSystem Tag.E8).wordProd TwClass.wordE8Twelve • highRoot Tag.E8 =
-      highRoot Tag.E8
-    rw [wordProd_smul_eq_wordMat_mulVec]
-    decide +kernel
-
 
 structure TwClassLeaves (c : TwClass) : Prop where
   lang : ∀ (K : Type) [Field K] [Finite K], Nonempty (LangLevi c.tag K c.w)
@@ -66,7 +50,7 @@ theorem twClassLeaves_of (c : TwClass)
       (∀ g : ↥(c.X₂ D), orderOf g = p →
         IsCyclic ↥(Subgroup.centralizer ({g} : Set ↥(c.X₂ D))))) :
     TwClassLeaves c where
-  lang K _ _ := exists_langLevi c.tag K c.w (TwClass.w_theta c)
+  lang K _ _ := exists_langLevi c.tag K c.w (CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.CoordsAux.w_smul_highRoot c)
   basic K _ _ hK D := twBasic c K hK D
   closing := hclosing
   normalizer := hnorm

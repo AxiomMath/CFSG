@@ -17,7 +17,7 @@ variable {K : Type} [Field K] [CharP K 2] {V : Type} [AddCommGroup V] [Module K 
 theorem even_finrank_of_nondeg [FiniteDimensional K V] (hQ : Q.polarBilin.Nondegenerate) :
     Even (finrank K V) :=
   LinearMap.BilinForm.IsAlt.even_finrank (B := polarBilin Q) (fun a => by
-    rw [polarBilin_apply_apply, polar_self_charTwo]) hQ
+    rw [polarBilin_apply_apply, ChoiceTwoOm.polar_self_eq_zero]) hQ
 
 omit [CharP K 2] in
 theorem polar_commSpace_fixSpace (hQ : Q.polarBilin.Nondegenerate) {v : V ≃ₗ[K] V}

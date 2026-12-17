@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Alternating.Multipliers.Main
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -10,21 +12,14 @@ open Equiv Equiv.Perm Subgroup
 open CFSG.Alternating.Multipliers.Spin CFSG.RankThree.PerfectCover
 open scoped commutatorElement
 
-private theorem klein_mul {α : Type*} [DecidableEq α] {a b c d : α}
-    (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠ c) (hbd : b ≠ d) (hcd : c ≠ d) :
-    swap a b * swap c d * (swap a c * swap b d) = swap a d * swap b c := by
-  ext i
-  simp only [Perm.mul_apply, swap_apply_def]
-  split_ifs <;> simp_all
-
 private theorem commute_swap_mul_swap {α : Type*} [DecidableEq α] {a b c d : α}
     (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠ c) (hbd : b ≠ d) (hcd : c ≠ d) :
     swap a b * swap c d * (swap a c * swap b d) =
       (swap a c * swap b d) * (swap a b * swap c d) := by
   calc swap a b * swap c d * (swap a c * swap b d)
-      = swap a d * swap b c := klein_mul hab hac had hbc hbd hcd
+      = swap a d * swap b c := dbl_mul hab hac had hbc hbd hcd
     _ = (swap a c * swap b d) * (swap a b * swap c d) := by
-        rw [klein_mul (b := c) (c := b) (hab := hac) (hac := hab) (had := had)
+        rw [dbl_mul (b := c) (c := b) (hab := hac) (hac := hab) (had := had)
           (hbc := hbc.symm) (hbd := hcd) (hcd := hbd), swap_comm c b]
 
 theorem commutator_ne_one_spin {m : ℕ} {a b c d : Fin (m + 2)}
@@ -58,7 +53,7 @@ theorem commutator_ne_one_spin {m : ℕ} {a b c d : Fin (m + 2)}
   have hcomm : ⁅(x : H (m + 2)), (y : H (m + 2))⁆ = ⁅dx, dy⁆ := by
     have hxdec : (x : H (m + 2)) = dx * (dx⁻¹ * (x : H (m + 2))) := by group
     have hydec : (y : H (m + 2)) = dy * (dy⁻¹ * (y : H (m + 2))) := by group
-    rw [hxdec, hydec, CFSG.SectionRank.commutatorElement_mul_mem_center dx dy hzc hzc']
+    rw [hxdec, hydec, comm_mul_central dx dy hzc hzc']
   have hcomm_mono : ((⁅dx, dy⁆ : H (m + 2)) : monomial (m + 2)) = negOne := by
     rw [show ((⁅dx, dy⁆ : H (m + 2)) : monomial (m + 2)) =
         ⁅(dd hab hcd : monomial (m + 2)), (dd hac hbd : monomial (m + 2))⁆ from rfl]
@@ -160,7 +155,7 @@ theorem ker_eq_bot_of_commuting_lifts {K : Type*} [Group K] [Finite K] (hK : Gro
         show h uy = y * (y⁻¹ * h uy)
         group
       rw [e1, e2]
-      exact CFSG.SectionRank.commutatorElement_mul_mem_center x y hzc hzc'
+      exact comm_mul_central x y hzc hzc'
     change h ⁅ux, uy⁆ = 1
     rw [map_commutatorElement, hstep, commutatorElement_eq_one_iff_mul_comm.mpr hxy]
   have hMle : hopfMultiplier S ≤ h.ker := by

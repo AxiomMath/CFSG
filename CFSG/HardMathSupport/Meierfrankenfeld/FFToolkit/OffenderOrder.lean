@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Meierfrankenfeld.FFToolkit.OffenderSup
 public import CFSG.HardMathSupport.Meierfrankenfeld.GeneralFF.ComponentSection
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -49,7 +50,7 @@ theorem card_le_card_sup_of_offender (hW : ∀ w : W, w * w = 1)
     (hoff : Nat.card W ≤ Nat.card E * Nat.card (fixV E)) :
     Nat.card W ≤ Nat.card ↥(L ⊔ E) := by
   classical
-  have : Finite (MulAut W) := B42Disp.finite_mulAut
+  have : Finite (MulAut W) := finite_mulAut_z
   obtain ⟨A, hAE, hA, -⟩ :=
     exists_isFFStarOffender_le_of_offender (G := L ⊔ E) le_sup_right hE hEel hoff
   set ks : List (MulAut W) := (Set.toFinite (L : Set (MulAut W))).toFinset.toList with hks_def
@@ -79,7 +80,7 @@ theorem card_le_card_sup_of_offender (hW : ∀ w : W, w * w = 1)
     refine CFSG.QuasithinUnique.Setup.Family.eq_one_of_pow_two_pow hW hirr.2 (z := a)
       (fun l hl => ?_) 1 (by rw [pow_one]; exact hA.2.2.1.2 a ha)
     exact Subgroup.mem_centralizer_iff.mp (hLc hl) a ha
-  have hLA : ⁅L, A⁆ = L := GeneralFF.commutator_eq_of_ne_bot hL hAN hne
+  have hLA : ⁅L, A⁆ = L := QuasithinUnique.Setup.Layer.comm_eq_of_quasisimple hL hAN hne
   have hLN : L ≤ N := by
     rw [← hLA, Subgroup.commutator_le]
     intro l hl a ha

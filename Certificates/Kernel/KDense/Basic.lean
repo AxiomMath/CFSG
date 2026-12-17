@@ -33,9 +33,6 @@ open CFSG.KC CFSG.KC.KDense CFSG.Monster CFSG.Monster.AxisCount CFSG.Monster.Gri
 
 set_option maxRecDepth 100000
 
-theorem andB_true {a b : Bool} (ha : a = true) (hb : b = true) : andB a b = true := by
-  subst ha; exact hb
-
 @[expose] noncomputable def wit (x : ℕ) : Native.DVec :=
   if x = 0 then aV () else if x = 1 then bV () else wV ()
 
@@ -83,19 +80,6 @@ theorem eq_of_three {w₁ w₂ : List Native.Gen}
 
 end Y443
 
-theorem words_eq (l : List (List Native.Gen × List Native.Gen)) (s : ℕ) :
-    CFSG.KC.KDense.Y443.words l s = Bool.rec (motive := fun _ => List Native.Gen)
-      (l.getD (Nat.shiftRight s 1) ([], [])).1 (l.getD (Nat.shiftRight s 1) ([], [])).2
-      (Nat.beq (Nat.land s 1) 1) := by
-  unfold CFSG.KC.KDense.Y443.words
-  generalize Nat.shiftRight s 1 = k
-  induction l generalizing k with
-  | nil => cases Nat.beq (Nat.land s 1) 1 <;> rfl
-  | cons p l ih =>
-    cases k with
-    | zero => rfl
-    | succ k => exact ih k
-
 theorem words_even (l : List (List Native.Gen × List Native.Gen)) (t : ℕ) :
     CFSG.KC.KDense.Y443.words l (2 * t) = (l.getD t ([], [])).1 := by
   rw [words_eq]
@@ -132,3 +116,15 @@ theorem words_letterOK {l : List (List Native.Gen × List Native.Gen)} (h : pair
 end CertificateChecks.KernelKDense
 
 end
+
+namespace CertificateChecks.KernelKDense.Y443
+open CFSG.KC
+open CFSG.KC.KDense
+set_option maxRecDepth 100000
+
+public theorem hS_of {S : ℕ → St} (h0 : S 0 = CFSG.KD.KDF.I 0) (h1 : S 1 = CFSG.KD.KDF.I 1)
+    (h2 : S 2 = CFSG.KD.KDF.I 2) : ∀ x < 3, S x = CFSG.KD.KDF.I x := by
+  intro x hx
+  interval_cases x <;> assumption
+
+end CertificateChecks.KernelKDense.Y443

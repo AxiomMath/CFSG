@@ -13,7 +13,8 @@ public import Certificates.Kernel.Sporadic.ON4.St0
 public import Certificates.Kernel.Sporadic.ON4.St1a
 public import Certificates.Kernel.Sporadic.ON4.St1b
 public import CFSG.Certificates.Kernel.Spor.ChainSKSound
-public import CFSG.Certificates.Kernel.Spor.ChainKSound
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Shared.Certificates.Data.CFSGNative.ONSchreier.Compact
 
 public section
 
@@ -45,12 +46,12 @@ theorem px_all {x : Nat} (hx : x < 245520) : pxAt 1152 xT pT x = true ∧
   have e : Nat.add (Nat.mul (x / 30690) 30690) (x % 30690) = x := by
     simp only [Nat.add_eq, Nat.mul_eq]
     omega
-  simp only [strictB_eq''] at h
+  simp only [CFSG.KS.Raw.strictB_eq] at h
   rw [e] at h
   simp only [bAnd_iff] at h
   obtain ⟨h1, h2, h3⟩ := h
   refine ⟨h1, h2, fun hx' => ?_⟩
-  rw [blt_of hx'] at h3
+  rw [CFSG.blt_t hx'] at h3
   exact h3
 
 theorem xM_all {i : Nat} (hi : i < 27120) : xMAt i = true := by
@@ -163,10 +164,10 @@ theorem local_of {orig : Array (Array Nat)} {ch : Data.BigChain} {s : Nat} {F : 
   unfold localChainOK
   rw [hpc, hsz]
   simp only [Bool.and_true, beq_self_eq_true, Bool.and_eq_true, decide_eq_true_eq]
-  refine ⟨by rw [hS.1]; exact hm, allBelowN_iff.2 fun j hj => ?_⟩
+  refine ⟨by rw [hS.1]; exact hm, CH.allBelowN_iff'.2 fun j hj => ?_⟩
   rw [hS.2 j (by omega), hO j hj]
   unfold peq
-  exact allBelowN_iff.2 fun i _ => beq_self_eq_true _
+  exact CH.allBelowN_iff'.2 fun i _ => beq_self_eq_true _
 
 theorem base3 (b : Array Nat) (hb : b = Data.TChain.base) :
     b.size = 3 ∧ ∀ k < 3, b[k]! = bB k ∧ bB k < 245520 := by
@@ -210,7 +211,7 @@ theorem schC_pt {c i h : Nat} (hc : c < 5) (hi : i < 3) (hh : h < 16 * nat3 15 4
   have e : Nat.add (Nat.mul (h / 16) 16) (h % 16) = h := by
     simp only [Nat.add_eq, Nat.mul_eq]
     omega
-  rw [e, strictB_eq''] at h2
+  rw [e, CFSG.KS.Raw.strictB_eq] at h2
   exact h2
 
 theorem chain_ok {orig : Array (Array Nat)} {ch : Data.BigChain} {m s : Nat}
@@ -252,7 +253,7 @@ theorem sch_from {F FI FX FIX : Nat → Nat → Nat} {LEN : Nat → Nat} {IDX : 
         LAB Mr bB i h j = true := by
   intro i hi h hh j hj
   have h2 := hpt i hi h (by have := hb i hi; omega)
-  rw [blt_of hh, hF, hFI] at h2
+  rw [CFSG.blt_t hh, hF, hFI] at h2
   exact allN_spec h2 j hj
 
 theorem sizes4 : mcMr 0 = 240 ∧ mcMr 1 = 336 ∧ mcMr 2 = 1 ∧ lcMr 0 = 240 ∧ lcMr 1 = 336 ∧
@@ -348,7 +349,7 @@ theorem posCS_eq (s i : Nat) (hs : s < 8) : posCS (s + 8 * i) =
     allN (nat_lit 30690) fun d => strictB (Nat.add (Nat.mul s (nat_lit 30690)) d) fun z =>
       bAnd(cbPos 245520 (mcMr i) (mcPTS i) (mcPOS i) z, cbPos 245520 (lcMr i) (lcPTS i) (lcPOS i) z) := by
   unfold posCS
-  simp only [strictB_eq'']
+  simp only [CFSG.KS.Raw.strictB_eq]
   have e1 : Nat.mod (s + 8 * i) 8 = s := by
     change (s + 8 * i) % 8 = s
     omega
@@ -369,7 +370,7 @@ theorem posC4 {i : Nat} (hi : i < 3) : ∀ z < 245520,
   have e : Nat.add (Nat.mul (z / 30690) 30690) (z % 30690) = z := by
     simp only [Nat.add_eq, Nat.mul_eq]
     omega
-  rw [e, strictB_eq''] at h'
+  rw [e, CFSG.KS.Raw.strictB_eq] at h'
   exact (bAnd_iff _ _).1 h'
 
 theorem mc_ok : localChainOK (commGens nPts (wordArrs Data.MWords) Data.MCommutatorSpecs)
@@ -409,7 +410,7 @@ theorem tree_all {i : Nat} (hi : i < 3) : ∀ k < jT i, treePt 245520 (Nat.mul 2
     have e : Nat.add (Nat.mul (k / 2048) 2048) (k % 2048) = k := by
       simp only [Nat.add_eq, Nat.mul_eq]
       omega
-    rw [e, strictB_eq'', blt_of hk] at h
+    rw [e, CFSG.KS.Raw.strictB_eq, CFSG.blt_t hk] at h
     exact h
   · have hk' : k < 52136 := hk
     have hs : k / 2048 < 26 := by omega
@@ -419,7 +420,7 @@ theorem tree_all {i : Nat} (hi : i < 3) : ∀ k < jT i, treePt 245520 (Nat.mul 2
     have e : Nat.add (Nat.mul (k / 2048) 2048) (k % 2048) = k := by
       simp only [Nat.add_eq, Nat.mul_eq]
       omega
-    rw [e, strictB_eq'', blt_of hk] at h
+    rw [e, CFSG.KS.Raw.strictB_eq, CFSG.blt_t hk] at h
     exact h
   · have hk' : k < 36 := hk
     exact tree2All k hk'
@@ -454,23 +455,23 @@ theorem seeds_ok : allBelowN 3 (fun j => pisInv nPts (wordArrs Data.MWords)[j]!
       (pinvCand nPts (wordArrs Data.LWords)[j]!)) = true ∧
     pisInv nPts (wordArr Data.pairConjugatorWord)
       (pinvCand nPts (wordArr Data.pairConjugatorWord)) = true := by
-  refine ⟨allBelowN_iff.2 fun j hj => ?_, allBelowN_iff.2 fun j hj => ?_, ?_⟩
+  refine ⟨CH.allBelowN_iff'.2 fun j hj => ?_, CH.allBelowN_iff'.2 fun j hj => ?_, ?_⟩
   · obtain ⟨-, hg, hi⟩ := mW_arr hj
     unfold pisInv
-    refine allBelowN_iff.2 fun x hx => ?_
+    refine CH.allBelowN_iff'.2 fun x hx => ?_
     have p := mG_pair j hj x hx
     rw [hg x hx, hi _ p.1, p.2.2.1]
     simp [p.1]
   · obtain ⟨-, hg, hi⟩ := lW_arr hj
     unfold pisInv
-    refine allBelowN_iff.2 fun x hx => ?_
+    refine CH.allBelowN_iff'.2 fun x hx => ?_
     have p := lG_pair j hj x hx
     rw [hg x hx, hi _ p.1, p.2.2.1]
     simp [p.1]
   · have hc : cArr = wordArr Data.pairConjugatorWord := rfl
     rw [← hc]
     unfold pisInv
-    refine allBelowN_iff.2 fun x hx => ?_
+    refine CH.allBelowN_iff'.2 fun x hx => ?_
     have p := c_pair x hx
     rw [(c_get x hx).1, (ci_get _ p.1).1, p.2.2.1]
     simp [p.1]

@@ -5,6 +5,7 @@ import CFSG.FeitThompson.Local.ChiefSectionsCentralNilpotent
 public import CFSG.FeitThompson.Local.ChiefFactorCentralizationCentralSeries
 import CFSG.FeitThompson.Foundations.OrderDescentProperSubgroup
 import CFSG.FeitThompson.Representations.SolvableFrobeniusKernelInducedIndexDegree
+import CFSG.Mathlib.GroupTheory.Complement
 
 public section
 
@@ -68,7 +69,7 @@ private theorem isCoherent_kerLayerIndFam_bot_aux [H.Normal] [Group.IsNilpotent 
           hHA hidx τ hτiso hτ1 hcoh
       refine ih B hchief.normal_den ?_ (hchief.lt.le.trans hAH') ?_ hcohB
       ·
-        have := natCard_lt_natCard_of_lt hchief.lt
+        have := Subgroup.card_lt_of_lt hchief.lt
         omega
       ·
         exact lt_of_lt_of_le hidx (relIndex_le_relIndex_of_le hchief.lt.le)

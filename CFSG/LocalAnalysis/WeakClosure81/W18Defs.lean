@@ -15,11 +15,6 @@ open CFSG.LocalAnalysis.UniquenessCase.UC22.F12 (HasCompFactor)
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem pRank_coe_mono {p : ℕ} (hp : 1 < p) {A B : Subgroup G} (h : A ≤ B) :
-    CFSG.pRank p ↥A ≤ CFSG.pRank p ↥B := by
-  rw [CFSG.SectionRank.pRank_coe_eq_openPRank, CFSG.SectionRank.pRank_coe_eq_openPRank]
-  exact CFSG.SectionRank.pRank_mono hp h
-
 structure Hyp183 (D : Data G) (V₀ V H : Subgroup G) (i : ℕ) : Prop where
   setting : WeakClosureSetting D V₀ V
   ne_bot : V₀ ≠ ⊥
@@ -140,11 +135,11 @@ end Hyp183
 
 theorem W3Hyp181.of_le {D : Data G} {H X : Subgroup G} (h : W3Hyp181 D H) (hXH : X ≤ H) :
     W3Hyp181 D X :=
-  ⟨(pRank_coe_mono (p := 3) (by norm_num) hXH).trans h.1, h.2⟩
+  ⟨(pRank_coe_mono (q := 3) (by norm_num) hXH).trans h.1, h.2⟩
 
 theorem W3Hyp182.of_le {D : Data G} {H X : Subgroup G} (h : W3Hyp182 D H) (hXH : X ≤ H) :
     W3Hyp182 D X :=
-  ⟨(pRank_coe_mono (p := 3) (by norm_num) hXH).trans h.1,
+  ⟨(pRank_coe_mono (q := 3) (by norm_num) hXH).trans h.1,
     fun p hp hp2 hX => (pRank_coe_mono hp.one_lt (inf_le_inf_right _ hXH)).trans
       (h.2 p hp hp2 (lt_of_lt_of_le hX (pRank_coe_mono hp.one_lt hXH)))⟩
 

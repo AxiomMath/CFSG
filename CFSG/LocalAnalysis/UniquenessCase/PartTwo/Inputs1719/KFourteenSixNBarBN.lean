@@ -4,6 +4,8 @@ public import CFSG.Blueprint.Catalog
 public import CFSG.Open.SplitBNPair
 import CFSG.Milestones.ASVolI.I2
 import CFSG.Adapters.LieModelOrders
+import CFSG.Mathlib.Algebra.Homology.HasNoLoop
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -65,17 +67,17 @@ theorem sq_sub_one_dvd_of_lieModel {L : Type} [Group L] [Finite L] {t : StatedLi
     have hP : q ^ 2 - 1 ∣ ∏ i ∈ Finset.Icc 2 n, (q ^ i - 1) :=
       Finset.dvd_prod_of_mem (fun i => q ^ i - 1) (Finset.mem_Icc.mpr ⟨le_rfl, hn⟩)
     exact key ((Nat.gcd_dvd_right _ _).trans
-      ((EvenSmallLie.CatalogOrders.sub_one_dvd_sq_sub_one q).trans (hP.mul_left _)))
+      ((PartOne.Theorem82E3.pred_dvd_sq_sub_one q).trans (hP.mul_left _)))
       ((Nat.gcd_dvd_left _ _).trans hn6) (hP.mul_left _)
   · simp only [EvenSmallLie.CatalogOrders.lieOrd]
     unfold ordTwistedA
     rw [hn1]
     have hP : q ^ 2 - 1 ∣ ∏ i ∈ Finset.Icc 2 n, ((q : ℤ) ^ i - (-1 : ℤ) ^ i).toNat := by
-      rw [← EvenSmallLie.CatalogOrders.toNat_sq_sub_neg_one_sq]
+      rw [← toNat_sq]
       exact Finset.dvd_prod_of_mem (fun i => ((q : ℤ) ^ i - (-1 : ℤ) ^ i).toNat)
         (Finset.mem_Icc.mpr ⟨le_rfl, hn⟩)
     exact key ((Nat.gcd_dvd_right _ _).trans
-      ((EvenSmallLie.CatalogOrders.add_one_dvd_sq_sub_one q).trans (hP.mul_left _)))
+      ((RankThree.PartTwo.Sec13.K135GL12.gl12kE_add_one_dvd q).trans (hP.mul_left _)))
       ((Nat.gcd_dvd_left _ _).trans hn6) (hP.mul_left _)
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.KFourteenSixNBar

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.HSLocNorm
 public import Certificates.Certificate589207
+import Certificates.Kernel.HS589206.E16Fix
+public import Certificates.Kernel.HS589206.Facts
 
 public section
 
@@ -14,12 +16,12 @@ open CFSG.RankThree.Native CFSG.Open
 
 @[expose] def E0g : Subgroup PG where
   carrier := {z | ∀ f ∈ F0, act 100 z f = f}
-  one_mem' := fun f hf => act_one (F0_lt f hf)
+  one_mem' := fun f hf => act_one (KD.HS589206.Facts.F0_lt f hf)
   mul_mem' {a b} ha hb f hf := by
-    rw [act_mul _ _ (F0_lt f hf), hb f hf, ha f hf]
+    rw [act_mul _ _ (KD.HS589206.Facts.F0_lt f hf), hb f hf, ha f hf]
   inv_mem' {a} ha f hf := by
     have h := ha f hf
-    have := act_inv_act a (F0_lt f hf)
+    have := KD.HS589206.E16Fix.act_inv_act' a (KD.HS589206.Facts.F0_lt f hf)
     rwa [h] at this
 
 theorem E0g_le_Mg : E0g ≤ Mg := fun z hz => mem_Mg_iff.mpr fun f hf => by
@@ -69,10 +71,10 @@ theorem E0g_conj_eq {E : Subgroup PG} {X : PG} (hX : HasFix E X) (hEcard : Nat.c
     intro f hf
     have e : (MulAut.conj X⁻¹).toMonoidHom z = X⁻¹ * z * X := by simp
     rw [e]
-    have hfl := F0_lt f hf
+    have hfl := KD.HS589206.Facts.F0_lt f hf
     have hq : act 100 X f < 100 := act_lt _ hfl
     have hfix := (hX _ hq).mpr (List.mem_map_of_mem hf) z hz
-    rw [act_conj' X z hfl, hfix, act_inv_act X hfl]
+    rw [act_conj' X z hfl, hfix, KD.HS589206.E16Fix.act_inv_act' X hfl]
   refine Subgroup.eq_of_le_of_card_ge hle ?_
   rw [Subgroup.card_map_of_injective (MulAut.conj X⁻¹).injective, hEcard]
   exact card_E0g_le

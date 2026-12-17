@@ -2,6 +2,7 @@ module
 
 public import CFSG.Timmesfeld.Transvection.TriangleRad
 public import CFSG.Timmesfeld.ARS.NaturalModule
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -120,21 +121,6 @@ theorem conjSub_partner_conj (hΔ : IsTransvectionClass Δ) {A E B : Subgroup G}
     rw [hab, mul_assoc, mul_assoc, haa, mul_one]
   rw [h1, conjSub_mul, conjSub_partner hEB he he1, ← conjSub_mul, hee, conjSub_one]
 
-theorem SL2.eq_upperElt_mul_lowerElt_mul_upperElt {K : Type*} [Field K]
-    (g : Matrix.SpecialLinearGroup (Fin 2) K) (hc : g 1 0 ≠ 0) :
-    g = upperElt K ((g 0 0 - 1) / g 1 0) * lowerElt K (g 1 0) *
-      upperElt K ((g 1 1 - 1) / g 1 0) := by
-  have hdet : g 0 0 * g 1 1 - g 0 1 * g 1 0 = 1 := by
-    have := g.2
-    rwa [Matrix.det_fin_two] at this
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul]
-  simp only [upperElt, lowerElt]
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two] <;> field_simp <;>
-    first | ring1 | linear_combination hdet | linear_combination (-1 : K) * hdet
-
 theorem SL2.conj_upperElt_mem {K : Type*} [Field K] (g : Matrix.SpecialLinearGroup (Fin 2) K)
     (hc : g 1 0 = 0) (s : K) :
     g * upperElt K s * g⁻¹ ∈ upperUnipotent K := by
@@ -225,22 +211,6 @@ theorem conjSub_iSup_eq {𝒮 : Set (Subgroup G)} {g : G} (h : ∀ D ∈ 𝒮, c
     rw [h1]
     exact Subgroup.map_mono (le_iSup₂_of_le (conjSub D g⁻¹) (h' D hD) le_rfl)
 
-theorem exists_mem_ne_ne [Finite G] {H : Subgroup G} (h : 3 ≤ Nat.card H) (x y : G) :
-    ∃ z ∈ H, z ≠ x ∧ z ≠ y := by
-  by_contra hcon
-  push Not at hcon
-  have hsub : (H : Set G) ⊆ {x, y} := by
-    intro z hz
-    by_cases hzx : z = x
-    · exact Or.inl hzx
-    · exact Or.inr (hcon z hz hzx)
-  have h1 : Nat.card H = (H : Set G).ncard := (Nat.card_coe_set_eq _)
-  have h2 : (H : Set G).ncard ≤ ({x, y} : Set G).ncard :=
-    Set.ncard_le_ncard hsub (Set.toFinite _)
-  have h3 : ({x, y} : Set G).ncard ≤ 2 :=
-    (Set.ncard_insert_le x {y}).trans (by rw [Set.ncard_singleton])
-  omega
-
 theorem commute_of_mem_iSup {𝒮 : Set (Subgroup G)} (h𝒮 : ∀ D ∈ 𝒮, ∀ D' ∈ 𝒮, Commuting D D')
     {x y : G} (hx : x ∈ ⨆ D ∈ 𝒮, D) (hy : y ∈ ⨆ D ∈ 𝒮, D) : Commute x y := by
   have hcl : (⨆ D ∈ 𝒮, D) = Subgroup.closure (⋃ D ∈ 𝒮, (D : Set G)) := by
@@ -270,7 +240,7 @@ theorem conj_mem_corrR_of_conjSub_eq {y : G} (hy : y ∈ A ⊔ E) (hyA : conjSub
     {r : G} (hr : r ∈ corrR A E t) : y * r * y⁻¹ ∈ corrR A E t := by
   have hyA' : conjSub A y⁻¹ = A := by
     conv_lhs => rw [← hyA]
-    exact Aux.conjSub_conjSub_inv A y
+    exact RankThree.PartOne.SEITZ3.conjSub_conjSub_inv' A y
   induction hr using Subgroup.closure_induction with
   | mem g hg =>
     obtain ⟨x, hx, hxA, f, hf, rfl⟩ := hg
@@ -279,7 +249,7 @@ theorem conj_mem_corrR_of_conjSub_eq {y : G} (hy : y ∈ A ⊔ E) (hyA : conjSub
     apply hxA
     rw [conjSub_mul] at h
     have h' := congrArg (fun H => conjSub H y⁻¹) h
-    rwa [Aux.conjSub_conjSub_inv, hyA'] at h'
+    rwa [RankThree.PartOne.SEITZ3.conjSub_conjSub_inv', hyA'] at h'
   | one =>
     rw [mul_one, mul_inv_cancel]
     exact Subgroup.one_mem _
@@ -342,7 +312,7 @@ theorem commute_graph {f f' : G} (hf : f ∈ graph A t) (hf' : f' ∈ graph A t)
   exact (S.commute_graph_left hf ha).mul_right (S.commute_graph_right hf hb)
 
 theorem conjSub_graph_left {f : G} (hf : f ∈ graph A t) : conjSub A f = A :=
-  Aux.conjSub_eq_of_commute fun _ hy => S.commute_graph_left hf hy
+  ARS.conjSub_of_forall_commute fun _ hy => S.commute_graph_left hf hy
 
 section StepThree
 
@@ -504,7 +474,7 @@ theorem conjSub_mem_corrLSet_of_mem_corrRSet {g : G} (hg : g ∈ corrRSet A E t)
   have hu : e * f * e⁻¹ ∈ corrM A E t := conj_mem_corrM he hf
   have hfix : ∀ {m'}, m' ∈ corrM A E t → ∀ {y}, y ∈ A →
       conjSub (conjSub A m') y = conjSub A m' := fun hm' y hy =>
-    Aux.conjSub_eq_of_commute fun z hz => ((S.commuting_conjSub_corrM h4 hm').1 z hz y hy).symm
+    ARS.conjSub_of_forall_commute fun z hz => ((S.commuting_conjSub_corrM h4 hm').1 z hz y hy).symm
   have hx' : a * e * a' * f * (a * e * a')⁻¹ = a * (e * f * e⁻¹) * a⁻¹ := by
     have h1 : a' * f * a'⁻¹ = f := by
       rw [← (S.commute_graph_left hf ha').eq, mul_inv_cancel_right]
@@ -549,8 +519,8 @@ theorem conjSub_corrL_of_mem_corrR {r : G} (hr : r ∈ corrR A E t) :
 theorem graph_le_corrR (hq : 4 ≤ Nat.card A) : graph A t ≤ corrR A E t := by
   intro f hf
   have hcard : Nat.card E = Nat.card A := S.cls.root.card_eq S.tri.memE S.tri.memA
-  obtain ⟨e₁, he₁, he₁1, -⟩ := exists_mem_ne_ne (H := E) (by omega) 1 1
-  obtain ⟨e₂, he₂, he₂1, he₂₁⟩ := exists_mem_ne_ne (H := E) (by omega) 1 e₁
+  obtain ⟨e₁, he₁, he₁1, -⟩ := exists_mem_ne_ne_of_three_le_card (H := E) (by omega) 1 1
+  obtain ⟨e₂, he₂, he₂1, he₂₁⟩ := exists_mem_ne_ne_of_three_le_card (H := E) (by omega) 1 e₁
   have hee₁ := S.cls.mul_self S.tri.memE he₁
   have hee₂ := S.cls.mul_self S.tri.memE he₂
   have hff := S.graph_mul_self hf
@@ -620,7 +590,7 @@ theorem conjSub_corrL_of_conjSub_eq (hq : 4 ≤ Nat.card A) {y : G} (hy : y ∈ 
     exact (S.conjSub_mem_corrLSet_of_mem_corrR h4 hr A mem_corrLSet_self).1
   have hyA' : conjSub A y⁻¹ = A := by
     conv_lhs => rw [← hyA]
-    exact Aux.conjSub_conjSub_inv A y
+    exact RankThree.PartOne.SEITZ3.conjSub_conjSub_inv' A y
   exact conjSub_iSup_eq (hmap hy hyA) (hmap (Subgroup.inv_mem _ hy) hyA')
 
 theorem conjSub_corrL_of_mem_corrN (hq : 4 ≤ Nat.card A) {n : G} (hn : n ∈ corrN A E t) :
@@ -631,7 +601,7 @@ theorem conjSub_corrL_of_mem_corrN (hq : 4 ≤ Nat.card A) {n : G} (hn : n ∈ c
     by_cases hxA : conjSub A x = A
     · have hxA' : conjSub A x⁻¹ = A := by
         conv_lhs => rw [← hxA]
-        exact Aux.conjSub_conjSub_inv A x
+        exact RankThree.PartOne.SEITZ3.conjSub_conjSub_inv' A x
       rw [conjSub_mul, conjSub_mul,
         S.conjSub_corrL_of_conjSub_eq h4 hq (Subgroup.inv_mem _ hx) hxA',
         S.conjSub_corrL_of_mem_corrR h4 (S.graph_le_corrR h4 hq hf),
@@ -641,7 +611,7 @@ theorem conjSub_corrL_of_mem_corrN (hq : 4 ≤ Nat.card A) {n : G} (hn : n ∈ c
   | mul a b _ _ ha hb => rw [conjSub_mul, hb, ha]
   | inv a _ ha =>
     conv_lhs => rw [← ha]
-    exact Aux.conjSub_conjSub_inv _ a
+    exact RankThree.PartOne.SEITZ3.conjSub_conjSub_inv' _ a
 
 theorem commute_of_mem_corrL {x y : G} (hx : x ∈ corrL A E t) (hy : y ∈ corrL A E t) :
     Commute x y := by
@@ -656,7 +626,7 @@ theorem exists_conjSub_eq_E : ∃ w ∈ A ⊔ E, conjSub A w = E := by
   refine ⟨(partner E A e)⁻¹ * e, Subgroup.mul_mem _
     (Subgroup.inv_mem _ (Subgroup.mem_sup_left (partner_mem S.tri.oppA he he1)))
     (Subgroup.mem_sup_right he), ?_⟩
-  rw [conjSub_mul, ← conjSub_partner S.tri.oppA he he1, Aux.conjSub_conjSub_inv]
+  rw [conjSub_mul, ← conjSub_partner S.tri.oppA he he1, RankThree.PartOne.SEITZ3.conjSub_conjSub_inv']
 
 section EndFourThree
 
@@ -747,7 +717,7 @@ theorem corrN_eq_sup {w : G} (hw : w ∈ A ⊔ E) (hwE : conjSub A w = E) :
     | mul a b _ _ ha hb => rw [conjSub_mul, hb, ha]
     | inv a _ ha =>
       conv_lhs => rw [← ha]
-      exact Aux.conjSub_conjSub_inv _ a
+      exact RankThree.PartOne.SEITZ3.conjSub_conjSub_inv' _ a
   have hF : ∀ f ∈ graph A t, f ∈ N₀ := by
     intro f hf
     refine Subgroup.mem_sup_left ⟨Subgroup.subset_closure ⟨1, Subgroup.one_mem _, f, hf,

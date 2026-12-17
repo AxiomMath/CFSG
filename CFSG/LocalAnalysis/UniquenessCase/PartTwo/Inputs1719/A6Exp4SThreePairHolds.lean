@@ -37,7 +37,7 @@ theorem tMul_pow_eight : A6Models.tMul ^ 8 = 1 := by decide +kernel
 theorem tMul_pow_four_ne_one : A6Models.tMul ^ 4 ≠ 1 := by decide +kernel
 
 theorem m10_eight_mem : A6Models.tMulFrob * A6Models.tInv ∈ A6Models.m10 :=
-  A6Models.m10.mul_mem Out21.A6.tMulFrob_mem_m10 (Out21.A6.psl29_le_m10 Out21.A6.tInv_mem_psl29)
+  A6Models.m10.mul_mem Out21.A6.tMulFrob_mem_m10 (Out21.A6.psl29_le_m10 A6Fusion.tInv_mem)
 
 theorem m10_eight_pow_eight : (A6Models.tMulFrob * A6Models.tInv) ^ 8 = 1 := by decide +kernel
 

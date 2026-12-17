@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P20m
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P20k
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P20l
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
 
 public section
 
@@ -24,40 +25,12 @@ section Normalizer
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem uc22p20n_coe_sup_of_perm {H K : Subgroup G} (h : (H : Set G) * K = K * H) :
-    ((H ⊔ K : Subgroup G) : Set G) = H * K := by
-  rw [Subgroup.sup_eq_closure_mul]
-  refine Set.Subset.antisymm (fun x hx => ?_) Subgroup.subset_closure
-  induction hx using Subgroup.closure_induction'' with
-  | one => exact ⟨1, one_mem _, 1, one_mem _, mul_one 1⟩
-  | mem _ hx => exact hx
-  | inv_mem x hx =>
-    obtain ⟨a, ha, b, hb, rfl⟩ := hx
-    have h1 : b⁻¹ * a⁻¹ ∈ (K : Set G) * H := ⟨b⁻¹, K.inv_mem hb, a⁻¹, H.inv_mem ha, rfl⟩
-    rw [← h] at h1
-    obtain ⟨a', ha', b', hb', e⟩ := h1
-    have e' : a' * b' = b⁻¹ * a⁻¹ := e
-    exact ⟨a', ha', b', hb', by show a' * b' = (a * b)⁻¹; rw [e']; group⟩
-  | mul x y _ _ hx hy =>
-    obtain ⟨a, ha, b, hb, rfl⟩ := hx
-    obtain ⟨c, hc, d, hd, rfl⟩ := hy
-    have h1 : b * c ∈ (K : Set G) * H := ⟨b, hb, c, hc, rfl⟩
-    rw [← h] at h1
-    obtain ⟨c', hc', b', hb', e⟩ := h1
-    have e' : c' * b' = b * c := e
-    refine ⟨a * c', H.mul_mem ha hc', b' * d, K.mul_mem hb' hd, ?_⟩
-    show a * c' * (b' * d) = a * b * (c * d)
-    calc a * c' * (b' * d) = a * (c' * b') * d := by group
-      _ = a * (b * c) * d := by rw [e']
-      _ = a * b * (c * d) := by group
-
 theorem uc22p20n_card_sup_perm {p : ℕ} [Fact p.Prime] {P S : Subgroup G} (hPp : IsPGroup p ↥P)
     (hS2 : IsPGroup 2 ↥S) (hPS : (P : Set G) * S = (S : Set G) * P) :
     ∃ a n : ℕ, Nat.card ↥(P ⊔ S) = 2 ^ a * p ^ n := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hRcoe : ((P ⊔ S : Subgroup G) : Set G) = P * S := uc22p20n_coe_sup_of_perm hPS
+  have hRcoe : ((P ⊔ S : Subgroup G) : Set G) = P * S := coe_sup_of_mul_comm hPS
   have hPR : P ≤ P ⊔ S := le_sup_left
   have hSR : S ≤ P ⊔ S := le_sup_right
   set R : Subgroup G := P ⊔ S with hR

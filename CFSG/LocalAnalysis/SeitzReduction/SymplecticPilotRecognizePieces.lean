@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotRecognizeGen
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotParam
 import CFSG.LocalAnalysis.SeitzReduction.LinearPilotSwapParam
 import CFSG.GroupTheory.LocalCores.Components
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -200,32 +201,6 @@ section Global
 
 variable {G : Type*} [Group G] {L : Subgroup G} {K : Type} [Field K] {n : ℕ}
 
-theorem mem_normalizer_iSup_of_forall {M : Type*} [Group M] {ι' : Sort*} {H : ι' → Subgroup M}
-    {g : M} (hg : ∀ i, g ∈ normalizer (H i : Set M)) :
-    g ∈ normalizer ((⨆ i, H i : Subgroup M) : Set M) := by
-  have hmap : ∀ i, (H i).map (MulAut.conj g).toMonoidHom = H i := fun i => by
-    ext y
-    constructor
-    · rintro ⟨x, hx, rfl⟩
-      exact (mem_normalizer_iff.1 (hg i) x).1 hx
-    · intro hy
-      refine ⟨g⁻¹ * y * g, (mem_normalizer_iff.1 (hg i) _).2 ?_, ?_⟩
-      · rwa [show g * (g⁻¹ * y * g) * g⁻¹ = y by group]
-      · change g * (g⁻¹ * y * g) * g⁻¹ = y
-        group
-  have hsup : (⨆ i, H i).map (MulAut.conj g).toMonoidHom = ⨆ i, H i := by
-    rw [Subgroup.map_iSup]
-    exact iSup_congr hmap
-  refine mem_normalizer_iff.2 fun x => ⟨fun hx => ?_, fun hx => ?_⟩
-  · rw [← hsup]
-    exact ⟨x, hx, rfl⟩
-  · rw [← hsup] at hx
-    obtain ⟨x', hx', hxx'⟩ := hx
-    have : x' = x := by
-      change g * x' * g⁻¹ = g * x * g⁻¹ at hxx'
-      simpa using hxx'
-    exact this ▸ hx'
-
 @[expose] noncomputable def spGlobal (e : L ≃* StatedSp n K) : Subgroup G :=
   ⨆ j : Fin n, pieceCore e ({j} : Finset (Fin n))
 
@@ -235,7 +210,7 @@ theorem spGlobal_def (e : L ≃* StatedSp n K) :
 
 theorem mem_normalizer_spGlobal (e : L ≃* StatedSp n K) {t : G}
     (htC : t ∈ centralizer (L : Set G)) : t ∈ normalizer (spGlobal e : Set G) :=
-  mem_normalizer_iSup_of_forall fun _ => le_normalizer_pieceCore e htC _
+  mem_normalizer_iSup fun _ => le_normalizer_pieceCore e htC _
 
 theorem le_spGlobal (hK : 4 ≤ Nat.card K) (hn : 1 ≤ n) (e : L ≃* StatedSp n K) :
     L ≤ spGlobal e := by

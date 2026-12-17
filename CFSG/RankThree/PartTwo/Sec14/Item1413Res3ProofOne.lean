@@ -8,6 +8,8 @@ import CFSG.RankThree.PartTwo.KFacts.K412Conjugacy
 import CFSG.RankThree.PartTwo.Sec13.Item13Plane
 import CFSG.RankThree.PartTwo.Sec4.Census.Lift46
 import CFSG.RankThree.PartTwo.KFacts.KS14Orders
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.RankThree.PartTwo.Sec4.Sporadic.M12Sig
 
 public section
 
@@ -240,17 +242,6 @@ open CFSG.RankThree.PartTwo.Sec4.Sporadic.M12Sig (V ai tbl_ai isPGroup_V A_le_no
   le_V_of_mem_invariant z_mem_A card_C)
 open scoped commutatorElement
 
-theorem ai_ne_one (i : Fin 3) :
-    ai i ≠ 1 := by
-  intro h
-  have h1 := card_C i
-  have h2 : Subgroup.centralizer ({ai i} : Set G12) = ⊤ := by
-    rw [h]
-    exact Subgroup.eq_top_iff' _ |>.mpr fun g =>
-      Subgroup.mem_centralizer_singleton_iff.mpr (Commute.one_right g)
-  rw [h2, Subgroup.card_top, KFacts.KS14.card_nativeM12] at h1
-  norm_num at h1
-
 theorem m12_family
     {A L : Subgroup G} {c : G}
     (hLc : L ≤ Subgroup.centralizer ({c} : Set G)) (hAel : CFSG.Assembly.IsElemAbelian 3 A)
@@ -284,7 +275,7 @@ theorem tI_conj_ai (i : Fin 3) : tI i * ai i * (tI i)⁻¹ = (ai i)⁻¹ := by
 
 theorem tI_mem_normalizer (i : Fin 3) :
     tI i ∈ Subgroup.normalizer (Toolkit.M12.basisA.sub : Set G12) := by
-  obtain ⟨hu, hs, -⟩ := Toolkit.M12.us_tables
+  obtain ⟨hu, hs, -⟩ := CertificateChecks.Batch9950.us_tables
   have huN : Toolkit.M12.wE Toolkit.M12.wU ∈
       Subgroup.normalizer (Toolkit.M12.basisA.sub : Set G12) :=
     (Toolkit.M12.mem_normalizer_pair_iff Toolkit.M12.tbl_z Toolkit.M12.tbl_a
@@ -392,15 +383,6 @@ theorem eNine_le_normalizer_vOne : eNine ≤ Subgroup.normalizer (vOne : Set (Pe
   obtain ⟨m', hm'⟩ := (eNineF_conj_vF i j m).1
   exact ⟨m', hm'⟩
 
-theorem eNine_le_normalizer_vTwo : eNine ≤ Subgroup.normalizer (vTwo : Set (Perm (Fin 7))) := by
-  rintro _ ⟨i, j, rfl⟩
-  refine Subgroup.mem_normalizer_fintype fun x hx => ?_
-  obtain ⟨m, rfl⟩ := hx
-  obtain ⟨m', hm'⟩ := (eNineF_conj_vF i j m).2
-  exact ⟨m', hm'⟩
-
-theorem cOne_cTwo_ne_one : cOne ≠ 1 ∧ cTwo ≠ 1 := by decide
-
 theorem a7_family {A L : Subgroup G} {c : G}
     (hLc : L ≤ Subgroup.centralizer ({c} : Set G)) (hAel : CFSG.Assembly.IsElemAbelian 3 A)
     (hcA : c ∈ A) (hc : orderOf c = 3) (hcL : c ∉ L) (h27 : Nat.card A = 27)
@@ -441,11 +423,11 @@ theorem a7_family {A L : Subgroup G} {c : G}
       IsPGroup.of_card (n := 2) (by rw [show W 1 = vTwo from rfl, card_vTwo]; norm_num)⟩
   have hWT : ∀ i, eNine ≤ Subgroup.normalizer (W i : Set (Perm (Fin 7))) := by
     rw [Fin.forall_fin_two]
-    exact ⟨eNine_le_normalizer_vOne, eNine_le_normalizer_vTwo⟩
+    exact ⟨eNine_le_normalizer_vOne, LocalAnalysis.RankThreeTheoremC.eNine_le_normalizer_vTwo⟩
   have hWmax : ∀ Y : Subgroup (Perm (Fin 7)), IsPGroup 2 Y →
       eNine ≤ Subgroup.normalizer (Y : Set (Perm (Fin 7))) → Y ≠ ⊥ → ∃ i, Y ≤ W i := by
     intro Y hY2 hYT _
-    have h3 : ¬ 3 ∣ Nat.card Y := not_three_dvd_of_isPGroup_two hY2
+    have h3 : ¬ 3 ∣ Nat.card Y := Sec21.FF84.S4.not_three_dvd_of_isPGroup_two hY2
     rcases le_vOne_or_le_vTwo h3 (hYT cOne_mem_eNine) (hYT cTwo_mem_eNine) with h | h
     · exact ⟨0, h⟩
     · exact ⟨1, h⟩

@@ -17,12 +17,6 @@ section CertificateInstances
 
 
 
-theorem lyJ_factorization_five : (Nat.card (J lySeed)).factorization 5 = 6 := by
-  rw [card_J, Nat.factorization_def _ Nat.prime_five,
-    show (51765179004000000 : ℕ) = 5 ^ 6 * 3312971456256 by norm_num,
-    Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow,
-    multiplicity_eq_zero_of_not_dvd (by norm_num)]
-
 theorem lyCxJ_factorization_five :
     (Nat.card (centralizer ({lyFiveXJ} : Set (J lySeed)))).factorization 5 = 6 := by
   rw [CFSG.RankThree.PartOne.LyFive.lyFive_card_x, Nat.factorization_def _ Nat.prime_five,
@@ -36,7 +30,7 @@ theorem rankThreeWitness_xJ_pow (e : ℕ) : RankThreeWitness 5 (lyFiveXJ ^ e) :=
   obtain ⟨P⟩ := (inferInstance : Nonempty (Sylow 5 C))
   have hP : Nat.card (P.map C.subtype) = 5 ^ (Nat.card (J lySeed)).factorization 5 := by
     rw [Subgroup.card_map_of_injective C.subtype_injective, Sylow.card_eq_multiplicity,
-      lyCxJ_factorization_five, lyJ_factorization_five]
+      lyCxJ_factorization_five, CFSG.RankThree.PartOne.LyFive.card_J_factorization_five]
   refine Or.inl ⟨Sylow.ofCard _ hP, ?_⟩
   rw [Sylow.coe_ofCard]
   rintro _ ⟨c, -, rfl⟩
@@ -95,7 +89,7 @@ theorem sporadicClassWitnessNative_Ly_five :
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   obtain ⟨f, -⟩ : ∃ f : S ≃* J lySeed, f = e.trans (lyEquivJ lySeed) := ⟨_, rfl⟩
   have hfx : orderOf (f x) = 5 := by rw [MulEquiv.orderOf_eq]; exact hx
-  obtain ⟨g, r, hr, k, hk1, hk4, hg⟩ := CFSG.RankThree.PartOne.LyFive.lyFive_cover_J (f x) hfx
+  obtain ⟨g, r, hr, k, hk1, hk4, hg⟩ := CFSG.RankThree.PartOne.LyFive.l1_final (f x) hfx
   have hw : RankThreeWitness 5 (r ^ k) := by
     rcases hr with rfl | hr
     · exact rankThreeWitness_xJ_pow k

@@ -12,6 +12,10 @@ import CFSG.LocalAnalysis.SectionRank.SubgroupRank
 import CFSG.ClassicalGroups.PCoreSection
 import CFSG.GroupTheory.CoprimeActionSupport.NormalSubgroupSylowJoin
 import CFSG.RankThree.GroupTheory.SteinbergBMVanishingFullPerfectSupplement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -88,7 +92,7 @@ private theorem mem_P_of_pow_eq_one_of_commute {A : Subgroup G} {c : G} {L : Sub
   have hcontr : 3 ≤ CFSG.pRank p ↥Q := by
     have h3 : 3 ≤ CFSG.Open.pRank p Q :=
       CFSG.SectionRank.le_pRank hp.one_lt (sup_le hPQ (Subgroup.zpowers_le.mpr hxQ))
-        (CFSG.RankThree.PartTwo.Sec15.isElemAbelian_sup_zpowers hPe hxp hxP) hcard
+        (LocalAnalysis.GLTheoremA.rk2_isElemAbelian_sup_zpowers hPe hxp hxP) hcard
     rwa [CFSG.SectionRank.pRank_eq_open_pRank_top p ↥Q,
       ← CFSG.SectionRank.pRank_eq_pRank_top_subgroup (p := p) Q]
   omega
@@ -140,7 +144,7 @@ private theorem isMulCommutative_of_sec15 {A : Subgroup G} {c : G} {L : Subgroup
   set Q₁ : Subgroup G := Q ⊓ Subgroup.centralizer (P : Set G)
   have hQ1p : IsPGroup p Q₁ := hQp.to_le inf_le_left
   have hcQ1 : c ∈ Subgroup.normalizer (Q₁ : Set G) :=
-    CFSG.RankThree.PartTwo.Sec18.Item188Proof.mem_normalizer_inf hcQ
+    mem_normalizer_inf_of_mem hcQ
       (CFSG.RankThree.PartTwo.Sec18.Item188Proof.mem_normalizer_centralizer_of_forall
         (S := (P : Set G)) (g := c)
         (fun q hq => (Subgroup.mem_centralizer_iff.mp hcP q hq).symm))
@@ -201,7 +205,7 @@ private theorem isMulCommutative_of_sec15 {A : Subgroup G} {c : G} {L : Subgroup
       by_contra hab
       exact hcon ⟨a, b, hab⟩⟩⟩
   have hZ : Subgroup.center ↥L = ⊥ :=
-    CFSG.RankThree.GroupTheory.SteinbergBM.center_eq_bot_of_isSimpleGroup hpair
+    GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hpair
   exact isMulCommutative_of_le_normalizer_of_inner (p := p) hZ habs hinn hQp hQNL hPL hΩ
 
 theorem isMulCommutative_and_mem_of_le {A : Subgroup G} {c : G} {L : Subgroup G}

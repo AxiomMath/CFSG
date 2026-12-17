@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.AschbacherShapeExclusio
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherShapeExclusionShapes
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherShapeExclusionCenter
 public import CFSG.LocalAnalysis.RankTwoShapes.SylowShapes
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -65,7 +66,7 @@ theorem x_sq_not_central_of_outside [Finite G] (hs : Setting A S₀ t x ρ k) {g
       have : w = g⁻¹ * ρ ^ i * g⁻¹⁻¹ := by rw [hi]; group
       rw [this, ← _root_.conj_zpow]
       exact zpow_mem (h.conj_rho_mem (inv_mem hgS)) i
-  have hg_not : g ∉ zpowers ρ := fun h' => hgM (mem_sup_left h')
+  have hg_not : g ∉ zpowers ρ := fun h' => hgM (Subgroup.mem_sup_left h')
   set K := zpowers ρ ⊔ zpowers g with hK
   have hKS : K ≤ (S₀ : Subgroup A).map A.subtype :=
     sup_le (zpowers_le.2 h.rho_mem) (zpowers_le.2 hgS)
@@ -79,11 +80,11 @@ theorem x_sq_not_central_of_outside [Finite G] (hs : Setting A S₀ t x ρ k) {g
     · apply hgM
       have : g = h.e * (g⁻¹ * h.e)⁻¹ := by group
       rw [this]
-      exact mul_mem h.e_mem_M (inv_mem (mem_sup_left h1))
+      exact mul_mem h.e_mem_M (inv_mem (Subgroup.mem_sup_left h1))
   have he_order : orderOf h.e = 2 :=
     orderOf_eq_prime h.e_sq fun h1 => h.e_not_mem (h1 ▸ one_mem _)
   obtain ⟨a, haA, haK⟩ := exists_conj_mem_of_index_two_subgroup
-    (commutator_eq_self_of_quasisimple hs.quasi) hs.S_le_A (coprime_relIndex S₀) hKS hcardK
+    (AGLEmbedding.commutator_eq_self_of_open_isQuasisimple hs.quasi) hs.S_le_A (coprime_relIndex S₀) hKS hcardK
     h.e_mem heK he_order
   have hw2 : (a⁻¹ * h.e * a) ^ 2 = 1 := by
     rw [show a⁻¹ * h.e * a = a⁻¹ * h.e * a⁻¹⁻¹ by rw [inv_inv], conj_pow, h.e_sq]
@@ -110,15 +111,6 @@ theorem x_sq_not_central_of_outside [Finite G] (hs : Setting A S₀ t x ρ k) {g
   rw [this, (mem_centralizer_iff.1 hz a haA), mul_inv_cancel_right]
   exact h.x_sq_mem
 
-theorem mem_zpowers_of_sq_eq_one {X : Type*} [Group X] {a g : X} (ha : a ^ 2 = 1)
-    (hg : g ∈ zpowers a) : g = 1 ∨ g = a := by
-  obtain ⟨n, rfl⟩ := mem_zpowers_iff.1 hg
-  obtain ⟨m, rfl | rfl⟩ := Int.even_or_odd' n
-  · left
-    rw [zpow_mul, zpow_two, ← pow_two, ha, one_zpow]
-  · right
-    rw [zpow_add, zpow_mul, zpow_two, ← pow_two, ha, one_zpow, one_mul, zpow_one]
-
 theorem four_group {X : Type*} [Group X] [Finite X] {a b : X} (ha : a ^ 2 = 1) (hb : b ^ 2 = 1)
     (ha1 : a ≠ 1) (hb1 : b ≠ 1) (hba : b ≠ a) (hab : a * b = b * a) :
     Assembly.IsElemAbelian 2 (zpowers a ⊔ zpowers b) ∧
@@ -130,16 +122,16 @@ theorem four_group {X : Type*} [Group X] [Finite X] {a b : X} (ha : a ^ 2 = 1) (
     exact (Commute.zpow_left hab n).eq
   have hb2 : b ^ 2 ∈ zpowers a := by rw [hb]; exact one_mem _
   have hbnot : b ∉ zpowers a := fun h' => by
-    rcases mem_zpowers_of_sq_eq_one ha h' with h1 | h1
+    rcases mem_zpowers_of_sq ha h' with h1 | h1
     · exact hb1 h1
     · exact hba h1
   have helem : ∀ g ∈ zpowers a ⊔ zpowers b, g = 1 ∨ g = a ∨ g = b ∨ g = b * a := by
     intro g hg
     rcases (Lemma37.mem_sup_zpowers_iff hbN hb2).1 hg with h1 | h1
-    · rcases mem_zpowers_of_sq_eq_one ha h1 with h2 | h2
+    · rcases mem_zpowers_of_sq ha h1 with h2 | h2
       · exact Or.inl h2
       · exact Or.inr (Or.inl h2)
-    · rcases mem_zpowers_of_sq_eq_one ha h1 with h2 | h2
+    · rcases mem_zpowers_of_sq ha h1 with h2 | h2
       · right; right; left
         calc g = b * (b⁻¹ * g) := by group
           _ = b := by rw [h2, mul_one]
@@ -223,11 +215,11 @@ theorem false_of_caseI_central [Finite G] (hs : Setting A S₀ t x ρ k)
     refine hI _ (mul_mem hgS (zpow_mem h.rho_mem i)) (fun hm => hgM ?_) hi
     have : g = (g * ρ ^ i) * ρ ^ (-i) := by group
     rw [this]
-    exact mul_mem hm (mem_sup_left (zpow_mem (mem_zpowers ρ) _))
+    exact mul_mem hm (Subgroup.mem_sup_left (zpow_mem (mem_zpowers ρ) _))
   push Not at hy
   have hW := Config.central_le_zpowers_x_sq hs.quasi S₀ h
   have hmemW : ∀ g ∈ (S₀ : Subgroup A).map A.subtype, bar A g = 1 → g = 1 ∨ g = x ^ 2 :=
-    fun g hg hg1 => mem_zpowers_of_sq_eq_one hs.x_sq_sq
+    fun g hg hg1 => mem_zpowers_of_sq hs.x_sq_sq
       (hW (mem_inf.2 ⟨hg, (bar_eq_one_iff (hSA hg)).1 hg1⟩))
   have hyS : h.y ∈ (S₀ : Subgroup A).map A.subtype := zpowers_le.2 h.rho_mem h.y_mem
   have heS := h.e_mem
@@ -255,7 +247,7 @@ theorem false_of_caseI_central [Finite G] (hs : Setting A S₀ t x ρ k)
     · exact mul_mem h.y_mem h.x_sq_mem
   have hyecomm : bar A h.y * bar A h.e = bar A h.e * bar A h.y := by
     rw [← bar_mul (hSA hyS) (hSA heS), ← bar_mul (hSA heS) (hSA hyS),
-      h.M_comm (mem_sup_left h.y_mem) h.e_mem_M]
+      h.M_comm (Subgroup.mem_sup_left h.y_mem) h.e_mem_M]
   obtain ⟨hV, hV4, -⟩ := four_group hy2 he2 hy1 he1 hey hyecomm
   have hT := hs.card_sylowBar_of_central hz
   refine false_of_few_involutions (nonabelian_bar hs.quasi) (sylowBar S₀) hV hV4 ?_ ?_ ?_
@@ -274,9 +266,9 @@ theorem false_of_caseI_central [Finite G] (hs : Setting A S₀ t x ρ k)
       · exact hs.x_sq_sq
     obtain ⟨j, hj | hj⟩ := h.M_four hgM hg4 <;> rw [hj]
     · rw [bar_zpow (hSA hyS)]
-      exact mem_sup_left (zpow_mem (mem_zpowers _) j)
+      exact Subgroup.mem_sup_left (zpow_mem (mem_zpowers _) j)
     · rw [bar_mul (hSA (zpow_mem hyS j)) (hSA heS), bar_zpow (hSA hyS)]
-      exact mul_mem (mem_sup_left (zpow_mem (mem_zpowers _) j)) (mem_sup_right (mem_zpowers _))
+      exact mul_mem (Subgroup.mem_sup_left (zpow_mem (mem_zpowers _) j)) (Subgroup.mem_sup_right (mem_zpowers _))
   · rw [hT]
     calc 8 = 2 ^ 3 := by norm_num
       _ ≤ 2 ^ (k + 1) := Nat.pow_le_pow_right (by norm_num) (by have := h.hk; omega)
@@ -315,7 +307,7 @@ theorem false_of_caseI_trivial [Finite G] (hs : Setting A S₀ t x ρ k)
     h.e_not_mem (hinj heS hx2S h1 ▸ h.x_sq_mem)
   have hzecomm : bar A (x ^ 2) * bar A h.e = bar A h.e * bar A (x ^ 2) := by
     rw [← bar_mul (hSA hx2S) (hSA heS), ← bar_mul (hSA heS) (hSA hx2S),
-      h.M_comm (mem_sup_left h.x_sq_mem) h.e_mem_M]
+      h.M_comm (Subgroup.mem_sup_left h.x_sq_mem) h.e_mem_M]
   obtain ⟨hV, hV4, -⟩ := four_group hz2 he2 hz1 he1 hez hzecomm
   have hT := hs.card_sylowBar_of_trivial htriv
   refine false_of_few_involutions (nonabelian_bar hs.quasi) (sylowBar S₀) hV hV4 ?_ ?_ ?_
@@ -329,10 +321,10 @@ theorem false_of_caseI_trivial [Finite G] (hs : Setting A S₀ t x ρ k)
     rcases h.M_involution hgM hg2 with rfl | rfl | rfl | rfl
     · rw [bar_one]
       exact one_mem _
-    · exact mem_sup_left (mem_zpowers _)
-    · exact mem_sup_right (mem_zpowers _)
+    · exact Subgroup.mem_sup_left (mem_zpowers _)
+    · exact Subgroup.mem_sup_right (mem_zpowers _)
     · rw [bar_mul (hSA hx2S) (hSA heS)]
-      exact mul_mem (mem_sup_left (mem_zpowers _)) (mem_sup_right (mem_zpowers _))
+      exact mul_mem (Subgroup.mem_sup_left (mem_zpowers _)) (Subgroup.mem_sup_right (mem_zpowers _))
   · rw [hT]
     calc 8 ≤ 2 ^ 4 := by norm_num
       _ ≤ 2 ^ (k + 2) := Nat.pow_le_pow_right (by norm_num) (by have := h.hk; omega)

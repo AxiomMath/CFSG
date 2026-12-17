@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.Schreier.Co1SplitCheck
 public import CFSG.Sporadic.Schreier.Co1EigenPlanes
+import Certificates.Kernel.SporSch.Co1.Split
 
 public section
 
@@ -40,7 +41,7 @@ theorem zM_pow_q
 theorem zq_inj
     {e f : ZMod 3} {j k : Fin 12} (h : zM ^ e.val *ᵥ q j = zM ^ f.val *ᵥ q k) :
     j = k ∧ e = f := by
-  have hc := zq_check
+  have hc := CertificateChecks.KernelSporSch.Co1Split.zqc
   simp only [Native.zqCheck, List.all_eq_true, List.mem_range, Bool.and_eq_true,
     decide_eq_true_eq] at hc
   have h1 := hc j.val j.isLt e.val (ZMod.val_lt e)
@@ -158,7 +159,7 @@ theorem split_parts :
     (∀ i < 3, Native.gRows i = (Data.liftRows.getD i []).toArray) ∧
     ∀ X ∈ Native.splitGens, (Native.mul X (Native.inv X) = Native.one ∧
       Native.msOK X = true) ∧ Native.msOK (Native.inv X) = true := by
-  have h := split_check
+  have h := CertificateChecks.KernelSporSch.Co1Split.split
   simp only [Native.splitCheck, Bool.and_eq_true, beq_iff_eq, List.all_eq_true,
     List.mem_range] at h
   exact ⟨h.1.1.1.1, h.1.1.1.2, h.1.1.2, h.1.2, h.2⟩
@@ -167,37 +168,11 @@ theorem MRep.val_eq {X : Native.Rows} {x : GL24} (h : MRep X x) :
     ((x : GL24) : Mat24) = rowsMatrix 24 X :=
   h.symm
 
-private theorem foldl_step_flag' (derivs : List (List ℤ))
-    (st : List Native.Rows × List Native.Rows × Bool) :
-    (derivs.foldl Native.step st).2.2 = true → st.2.2 = true := by
-  induction derivs generalizing st with
-  | nil => exact id
-  | cons w ws ih =>
-    intro h
-    have := ih _ h
-    simp only [Native.step, Bool.and_eq_true] at this
-    exact this.1
-
-private theorem foldl_step_rep' (derivs : List (List ℤ))
-    (st : List Native.Rows × List Native.Rows × Bool) (gs : List GL24)
-    (hst : ListRep st.1 st.2.1 gs) (hflag : (derivs.foldl Native.step st).2.2 = true) :
-    ListRep (derivs.foldl Native.step st).1 (derivs.foldl Native.step st).2.1
-      (derivs.foldl (fun acc w => acc ++ [wordG acc w]) gs) := by
-  induction derivs generalizing st gs with
-  | nil => exact hst
-  | cons w ws ih =>
-    refine ih (Native.step st w) (gs ++ [wordG gs w]) ?_ hflag
-    have hc := foldl_step_flag' ws _ hflag
-    simp only [Native.step, Bool.and_eq_true, beq_iff_eq] at hc
-    have hm := MRep.word hst w
-    refine ⟨List.rel_append hst.1 (List.Forall₂.cons hm List.Forall₂.nil), ?_⟩
-    exact List.rel_append hst.2 (List.Forall₂.cons (hm.inv hc.2) List.Forall₂.nil)
-
 theorem dag_listRep {base : List Native.Rows} {baseG : List GL24}
     (hb : List.Forall₂ MRep base baseG) (derivs : List (List ℤ))
     (hflag : (Native.dag base derivs).2.2 = true) :
     ListRep (Native.dag base derivs).1 (Native.dag base derivs).2.1 (dagG baseG derivs) := by
-  have h0 := foldl_step_flag' derivs _ hflag
+  have h0 := foldl_step_flag derivs _ hflag
   simp only [List.all_eq_true, beq_iff_eq] at h0
   have hinv : List.Forall₂ (fun I g => MRep I g⁻¹) (base.map Native.inv) baseG := by
     clear hflag
@@ -205,7 +180,7 @@ theorem dag_listRep {base : List Native.Rows} {baseG : List GL24}
     | nil => exact List.Forall₂.nil
     | @cons a b l₁ l₂ hab _ ih =>
       refine List.Forall₂.cons (hab.inv (h0 a (by simp))) (ih fun x hx => h0 x (by simp [hx]))
-  exact foldl_step_rep' derivs _ baseG ⟨hb, hinv⟩ hflag
+  exact foldl_step_rep derivs _ baseG ⟨hb, hinv⟩ hflag
 
 theorem ab_listRep :
     ListRep [Native.aR, Native.bR] [Native.inv Native.aR, Native.inv Native.bR]

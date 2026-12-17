@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.Item2113ProofStatements
 public import CFSG.RankThree.PartTwo.Sec21.Item2113ProofLinear
 public import CFSG.RankThree.PartTwo.Sec21.Item2113ProofList
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -15,16 +16,6 @@ variable {G : Type} [Group G]
 
 abbrev commGroupOf {A : Subgroup G} (hA : CFSG.Assembly.IsElemAbelian 3 A) : CommGroup A :=
   { (inferInstance : Group A) with mul_comm := fun x y => hA.1.is_comm.comm x y }
-
-theorem map_subtype_zpowers {A : Subgroup G} (x : A) :
-    (Subgroup.zpowers x).map A.subtype = Subgroup.zpowers (x : G) :=
-  MonoidHom.map_zpowers A.subtype x
-
-theorem map_subtype_closure_pair {A : Subgroup G} (x y : A) :
-    (Subgroup.closure ({x, y} : Set A)).map A.subtype =
-      Subgroup.closure ({(x : G), (y : G)} : Set G) := by
-  rw [MonoidHom.map_closure, Set.image_pair]
-  rfl
 
 theorem map_eq_iff_mem_normalizer [Finite G] {A : Subgroup G}
     (w : Subgroup.normalizer (A : Set G)) (Y : Subgroup A) :
@@ -74,7 +65,7 @@ theorem transvection_data {A L : Subgroup G} {c d : G} (hcA : c ∈ A) (hdA : d 
       ∀ x, x⁻¹ * t x ∈ Subgroup.zpowers (⟨d, hdA⟩ : A) := by
   have hcomm : commOf t = Subgroup.zpowers (⟨d, hdA⟩ : A) := by
     apply Subgroup.map_injective A.subtype_injective
-    rw [htd, map_subtype_zpowers]
+    rw [htd, map_zpowers_subtype]
   refine ⟨starOf_le_wStar A L htL, ?_, ?_, ?_, fun x => hcomm ▸ mem_commOf t x⟩
   · obtain ⟨x, hxL, rfl⟩ := htL
     apply Subtype.ext
@@ -112,7 +103,7 @@ theorem data_of_choice [Finite G] (h211 : Item211) {A E U L : Subgroup G} {c d :
   intro h
   have hdc : d ∈ Subgroup.zpowers c := by
     have h' := Subgroup.mem_map_of_mem A.subtype h
-    rwa [map_subtype_zpowers] at h'
+    rwa [map_zpowers_subtype] at h'
   have hcd : c ∈ Subgroup.zpowers d := mem_zpowers_of_mem_zpowers (hAe.2 c hcA) hd1 hdc
   exact not_mem_of_isList218 hpair hL
     ((Subgroup.zpowers_le.mpr (mem_of_isCentral218 hdcen)) hcd)

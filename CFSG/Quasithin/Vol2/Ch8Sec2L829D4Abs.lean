@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Background.HFL3W9
 public import CFSG.Quasithin.Background.HParabQW
 public import CFSG.Quasithin.Background.HFCode22U
 public import CFSG.Quasithin.Background.HModelTransp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -25,14 +26,6 @@ theorem map_conj_eq_congrHom_sd4 {W : Type} [CommGroup W] (c : MulAut W)
     (A : Subgroup (MulAut W)) :
     A.map (MulAut.conj c).toMonoidHom = A.map (CFSG.Quasithin.H.congrHom c) := by
   congr 1
-
-theorem map_inv_map_sd4 {W : Type} [CommGroup W] (c : MulAut W) (U : Subgroup W) :
-    (U.map c.toMonoidHom).map (c⁻¹ : MulAut W).toMonoidHom = U := by
-  rw [Subgroup.map_map]
-  have h : (c⁻¹ : MulAut W).toMonoidHom.comp c.toMonoidHom = MonoidHom.id W := by
-    ext x
-    simp
-  rw [h, Subgroup.map_id]
 
 theorem D4NF_L34_of_sd4 {V : Type} [CommGroup V] [Finite V] {H X : Subgroup (MulAut V)}
     (h : BinaryNineTensor H ⊤ ⊥ 1) (hXN : X ≤ Subgroup.normalizer (H : Set (MulAut V)))
@@ -60,7 +53,7 @@ theorem D4NF_L34_of_sd4 {V : Type} [CommGroup V] [Finite V] {H X : Subgroup (Mul
     (CFSG.Quasithin.H.fixV_map_congrHom c (X.map (CFSG.Quasithin.H.congrHom e))).symm.trans
       ((congrArg fixV hcX').trans fixV_QW9)
   have hfixX' : fixV (X.map (CFSG.Quasithin.H.congrHom e)) = U0.map (c⁻¹ : MulAut W9).toMonoidHom :=
-    (map_inv_map_sd4 c _).symm.trans (congrArg (fun A => A.map (c⁻¹ : MulAut W9).toMonoidHom) hU0)
+    (map_map_inv c _).symm.trans (congrArg (fun A => A.map (c⁻¹ : MulAut W9).toMonoidHom) hU0)
   have hD : D4NF_sd4 img9 (fixV (X.map (CFSG.Quasithin.H.congrHom e))) := by
     rw [hfixX']
     exact D4NF_sd4_conj_sd4 (c⁻¹ : MulAut W9) (Subgroup.inv_mem _ hc) D4NF_std34_sd4

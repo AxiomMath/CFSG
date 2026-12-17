@@ -266,7 +266,7 @@ theorem burnsideF48dE_chart (hM : burnsideF48d_ModelFacts) {E : Type} [Group E]
   have := hyp.normal
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have := burnsideF48dE_normal hM
-  have hP := burnsideF48_parabolics_of_compat ChF.nativeChartCompatibility hyp
+  have hP := burnsideF4j_parabolics ChF.nativeChartCompatibility hyp
   obtain ⟨ε₀⟩ := hM.equiv_X ↥Gp hyp.model
   obtain ⟨ε, hεB, hε⟩ := burnsideF48t_identify ε₀ hM.sylow hM.B_eq hM.P1_ne_P2 hM.P1_max
     hM.P2_max hP

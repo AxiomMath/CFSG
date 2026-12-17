@@ -41,6 +41,7 @@ import Mathlib.Tactic.NormNum.Prime
 import Mathlib.Tactic.NormNum.RealSqrt
 import Mathlib.Topology.Sheaves.Init
 import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -55,10 +56,6 @@ open CFSG.KC.Enum CFSG.KC.Fi23K CFSG.KS.Raw.Orb
 
 @[expose] noncomputable def zOf (c : Nat) : Nat := Nat.shiftRight c (nat_lit 25)
 
-theorem beq_true {a b : Nat} (h : Nat.beq a b = true) : a = b := Nat.eq_of_beq_eq_true h
-
-theorem blt_true {a b : Nat} (h : Nat.blt a b = true) : a < b := by simpa [Nat.blt_eq] using h
-
 theorem forAt_spec {H D : Nat → Nat} {q : Nat} (h : forAt H D q = true) :
     rootOf (fD D 0 q) < 21 ∧
     (depOf (fD D 0 q) = 0 → q = fD D 1051 (rootOf (fD D 0 q))) ∧
@@ -69,20 +66,20 @@ theorem forAt_spec {H D : Nat → Nat} {q : Nat} (h : forAt H D q = true) :
   unfold forAt at h
   rw [strictB_eq, strictB_eq, strictB_eq, bAnd_eq, Bool.and_eq_true, bIf_eq] at h
   obtain ⟨h1, h2⟩ := h
-  refine ⟨blt_true h1, fun hd => ?_, fun hd => ?_⟩
+  refine ⟨lt_of_blt h1, fun hd => ?_, fun hd => ?_⟩
   · have hb' : Nat.beq (depOf (fD D 0 q)) 0 = true := by
       rw [hd]
       rfl
     split_ifs at h2 with hb
-    · exact beq_true h2
+    · exact Nat.eq_of_beq_eq_true h2
     · exact absurd hb' hb
   · split_ifs at h2 with hb
-    · exact absurd (beq_true hb) hd
+    · exact absurd (Nat.eq_of_beq_eq_true hb) hd
     rw [strictB_eq, strictB_eq, bAnd_eq, bAnd_eq, bAnd_eq, strictB_eq, bAnd_eq] at h2
     simp only [Bool.and_eq_true] at h2
     obtain ⟨hl, hp, he, hr, hd'⟩ := h2
-    refine ⟨blt_true hl, blt_true hp, beq_true he, beq_true hr, ?_⟩
-    exact (beq_true hd').trans (Nat.pred_eq_sub_one)
+    refine ⟨lt_of_blt hl, lt_of_blt hp, Nat.eq_of_beq_eq_true he, Nat.eq_of_beq_eq_true hr, ?_⟩
+    exact (Nat.eq_of_beq_eq_true hd').trans (Nat.pred_eq_sub_one)
 
 theorem forSl_spec {H D : Nat → Nat} {lo len : Nat} (h : forSl H D lo len = true) {q : Nat}
     (h1 : lo ≤ q) (h2 : q < lo + len) (hq : q < 31671) : forAt H D q = true := by
@@ -108,17 +105,17 @@ theorem lgK_spec {D : Nat → Nat} (h : lgK D = true) {k : Nat} (hk : k < 144) :
   have h' := allN_iff.1 h k hk
   rw [strictB_eq, bAnd_eq, bAnd_eq, Bool.and_eq_true, Bool.and_eq_true, bIf_eq] at h'
   obtain ⟨h1, h2, h3⟩ := h'
-  refine ⟨blt_true h1, ?_, fun h7 => ?_⟩
-  · have := beq_true h2
+  refine ⟨lt_of_blt h1, ?_, fun h7 => ?_⟩
+  · have := Nat.eq_of_beq_eq_true h2
     rw [shiftRight_three] at this
     exact this
   · have hb : ¬ Nat.beq (Nat.land k (nat_lit 7)) (nat_lit 7) = true := by
       intro hb
-      have := beq_true hb
+      have := Nat.eq_of_beq_eq_true hb
       rw [land_seven] at this
       exact h7 this
     rw [ite_eq_right hb] at h3
-    exact blt_true h3
+    exact lt_of_blt h3
 
 theorem trK_spec {A : Nat → Nat → Nat} {ok : Nat → Bool} {D : Nat → Nat} {o r n : Nat}
     (h : trK A ok D o r n = true) {k : Nat} (hk : k < n) :
@@ -130,17 +127,17 @@ theorem trK_spec {A : Nat → Nat → Nat} {ok : Nat → Bool} {D : Nat → Nat}
   unfold trAt at h'
   rw [strictB_eq, strictB_eq, bAnd_eq, Bool.and_eq_true, bIf_eq] at h'
   obtain ⟨h1, h2⟩ := h'
-  refine ⟨blt_true h1, fun h0 => ?_, fun h0 => ?_⟩
+  refine ⟨lt_of_blt h1, fun h0 => ?_, fun h0 => ?_⟩
   · have hb : Nat.beq k 0 = true := by
       rw [h0]
       rfl
     rw [ite_eq_left hb] at h2
-    exact beq_true h2
-  · have hb : ¬ Nat.beq k 0 = true := fun hb => h0 (beq_true hb)
+    exact Nat.eq_of_beq_eq_true h2
+  · have hb : ¬ Nat.beq k 0 = true := fun hb => h0 (Nat.eq_of_beq_eq_true hb)
     rw [ite_eq_right hb, strictB_eq, strictB_eq, bAnd_eq, bAnd_eq] at h2
     simp only [Bool.and_eq_true] at h2
     obtain ⟨ha, hb', hc⟩ := h2
-    exact ⟨blt_true ha, hb', beq_true hc⟩
+    exact ⟨lt_of_blt ha, hb', Nat.eq_of_beq_eq_true hc⟩
 
 theorem srtK_spec {D : Nat → Nat} {o s n : Nat} (h : srtK D o s n = true) {j : Nat}
     (hj : j < n) :
@@ -152,9 +149,9 @@ theorem srtK_spec {D : Nat → Nat} {o s n : Nat} (h : srtK D o s n = true) {j :
   rw [strictB_eq, strictB_eq, bAnd_eq, bAnd_eq, Bool.and_eq_true, Bool.and_eq_true,
     bIf_eq] at h'
   obtain ⟨h1, h2, h3⟩ := h'
-  refine ⟨blt_true h1, beq_true h2, fun hj1 => ?_⟩
+  refine ⟨lt_of_blt h1, Nat.eq_of_beq_eq_true h2, fun hj1 => ?_⟩
   rw [ite_eq_left (by simpa [Nat.blt_eq] using hj1)] at h3
-  exact blt_true h3
+  exact lt_of_blt h3
 
 theorem memL_iff (p : Nat) : ∀ s : List Nat, memL p s = true ↔ p ∈ s
   | [] => by simp [memL]
@@ -164,7 +161,7 @@ theorem memL_iff (p : Nat) : ∀ s : List Nat, memL p s = true ↔ p ∈ s
     by_cases hp : p = a
     · subst hp
       simp
-    · have hb : ¬ Nat.beq p a = true := fun hb => hp (beq_true hb)
+    · have hb : ¬ Nat.beq p a = true := fun hb => hp (Nat.eq_of_beq_eq_true hb)
       rw [ite_eq_right hb]
       simp [hp]
 
@@ -194,7 +191,7 @@ theorem cK_aux (G D : Nat → Nat) (cw : List Nat) : ∀ (sp : List Nat) (j0 : N
     change bAnd(Nat.beq (wv G cw a) (fD D (nat_lit 1051) j0), _) = true at h
     rw [bAnd_eq, Bool.and_eq_true] at h
     cases j with
-    | zero => exact beq_true h.1
+    | zero => exact Nat.eq_of_beq_eq_true h.1
     | succ j =>
       have := cK_aux G D cw sp (Nat.succ j0) h.2 j (by simpa using hj)
       rw [List.getElem_cons_succ, this]
@@ -210,7 +207,7 @@ theorem wf_nil (G : Nat → Nat) (x : Nat) : wf G [] x = x := rfl
 theorem wf_cons (G : Nat → Nat) (r : Nat) (w : List Nat) (x : Nat) :
     wf G (r :: w) x = wf G w (tb G r x) := by
   change strictN (tb G r x) (wf G w) = _
-  rw [strictN_eq]
+  rw [KS.QMdlK.strictN_q]
 
 theorem wf_append (G : Nat → Nat) : ∀ (u v : List Nat) (x : Nat),
     wf G (u ++ v) x = wf G v (wf G u x)
@@ -227,7 +224,7 @@ theorem itW_zero (G : Nat → Nat) (w : List Nat) (x : Nat) : itW G w 0 x = x :=
 theorem itW_succ (G : Nat → Nat) (w : List Nat) (e x : Nat) :
     itW G w (e + 1) x = itW G w e (wf G w x) := by
   change strictN (wf G w x) (itW G w e) = _
-  rw [strictN_eq]
+  rw [KS.QMdlK.strictN_q]
 
 theorem xyK_spec {G : Nat → Nat} {xw yw s2 s4 : List Nat} (h : xyK G xw yw s2 s4 = true) :
     (∀ b < 6, itW G xw 6 b = b ∧ itW G yw 12 b = b ∧
@@ -240,12 +237,12 @@ theorem xyK_spec {G : Nat → Nat} {xw yw s2 s4 : List Nat} (h : xyK G xw yw s2 
   unfold xyK at h
   simp only [bAnd_eq, strictB_eq, Bool.and_eq_true, Bool.not_eq_true'] at h
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11⟩ := h
-  refine ⟨fun b hb => ?_, beq_true h2, beq_true h3, (mapsL_iff' _ _).1 h4, (mapsL_iff' _ _).1 h5,
+  refine ⟨fun b hb => ?_, Nat.eq_of_beq_eq_true h2, Nat.eq_of_beq_eq_true h3, (mapsL_iff' _ _).1 h4, (mapsL_iff' _ _).1 h5,
     (mapsL_iff' _ _).1 h6, (mapsL_iff' _ _).1 h7, fun e => ?_, fun e => ?_, fun e => ?_,
     fun e => ?_⟩
   · have h' := allN_iff.1 h1 b hb
     simp only [Bool.and_eq_true] at h'
-    exact ⟨beq_true h'.1, beq_true h'.2.1, beq_true h'.2.2⟩
+    exact ⟨Nat.eq_of_beq_eq_true h'.1, Nat.eq_of_beq_eq_true h'.2.1, Nat.eq_of_beq_eq_true h'.2.2⟩
   · rw [e] at h8
     exact absurd h8 (by decide)
   · rw [e] at h9

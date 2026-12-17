@@ -92,13 +92,13 @@ theorem six_main_central (hc : GoldschmidtCentralAbelianBound) (S : Setting146 G
     sup_le Subgroup.le_normalizer (hTM.trans S.hyp1281.normal)
   have hO2L_le : pCoreOf 2 (yOfL22 T M) ≤ T :=
     (F7.pCoreOf_mono_of_le_normalizer (le_sup_left : yOfL22 T M ≤ yOfL22 T M ⊔ T) hXN).trans
-      (pCoreOf_two_le_of_isSylowTwoOf
+      (F53Push.pCoreOf_le_of_sylow
         (isSylowTwoOf_of_le_of_le' S.isSylowTwoOf_top le_sup_right le_top))
   have hnot1 : ¬ I₁ ≤ mcOf T := by
     intro h
     have hlIG : lI T M I ≤ mcOf T := (by rw [hI₁] at h; exact le_sup_left.trans h)
     exact S.not_yOfL22_le_mcOf (hL.le.trans (sup_le hlIG
-      (hO2L_le.trans (le_centralizer_quasithinOmegaOneCenter T))))
+      (hO2L_le.trans (H13.A5.T_le_centralizer_omegaOneCenter T))))
   have hI₂G : I₂ ≤ mcOf T := hI₂H₂.trans (hH₂H.trans (S.le_mcOf hH))
   have hmeet : I₁ ⊓ I₂ = T ⊓ I := by
     rcases eq_or_eq_of_relIndex_prime Nat.prime_three (le_inf hTI_I₁ hTI_I₂) inf_le_left hidx1
@@ -112,7 +112,7 @@ theorem six_main_central (hc : GoldschmidtCentralAbelianBound) (S : Setting146 G
     obtain ⟨⟨z, hzZ⟩, hz1⟩ :=
       Subgroup.ne_bot_iff_exists_ne_one.mp S.hyp1281.omegaOneCenter_ne_bot
     have hz1' : z ≠ 1 := fun h => hz1 (Subtype.ext h)
-    have hzT : z ∈ T := (quasithinOmegaOneCenter_le_center T hzZ).1
+    have hzT : z ∈ T := (SzF53B2.B2Base.zb_le_S T hzZ).1
     have hz2 : z ^ 2 = 1 := by
       have := pow_card_eq_one' (G := ↥(quasithinOmegaOneCenter T)) (x := ⟨z, hzZ⟩)
       rw [S.card_Z] at this
@@ -145,7 +145,7 @@ theorem six_main_central (hc : GoldschmidtCentralAbelianBound) (S : Setting146 G
         rw [Set.mem_singleton_iff] at hh
         subst hh
         exact (Subgroup.mem_centralizer_iff.mp
-          (le_centralizer_quasithinOmegaOneCenter T hx.1)) h hzZ
+          (H13.A5.T_le_centralizer_omegaOneCenter T hx.1)) h hzZ
       rcases eq_or_eq_of_relIndex_prime Nat.prime_three hle inf_le_left hidx1 with h | h
       · rw [hmeet]; exact h
       · exfalso
@@ -227,7 +227,7 @@ theorem stepBCore_central (hcab : GoldschmidtCentralAbelianBound) (h9 : Stage146
   have hL_eq : yOfL22 T M = lI T M I ⊔ pCoreOf 2 (yOfL22 T M) := by
     refine le_antisymm ?_ (sup_le hlIL (LieType.BorelTits.pCoreOf_le 2 _))
     refine le_sup_pCoreOf_of_S3 (X := yOfL22 T M ⊔ T) le_sup_left ?_ S.hyp1281.residual
-      (oTwoUpper_oTwoUpper _) hlIL S.facts.sThree (S.hyp.sylow.1.to_le inf_le_left)
+      (S15221.oTwoUpper_idem_eq _) hlIL S.facts.sThree (S.hyp.sylow.1.to_le inf_le_left)
       (inf_le_left.trans le_sup_right) hLT
     exact sup_le Subgroup.le_normalizer (S.hyp.m_max.1.2.trans S.hyp1281.normal)
   obtain ⟨hI₀, hGT⟩ := six_main_central hcab S hH hu ha hb hc hd hI h211 hL_eq hT0 hH₂C hS3 hH₂M
@@ -245,7 +245,7 @@ theorem stepBCore_central (hcab : GoldschmidtCentralAbelianBound) (h9 : Stage146
   have hI₂H : oTwoUpper H₂ ⊔ (T ⊓ I) ≤ H :=
     sup_le ((oTwoUpper_le H₂).trans hH₂H) (inf_le_left.trans hTH)
   have hI₀eq := eq_sup_lI_sup (T := T) (M := M) (A := lI T M I) (B := T ⊓ I)
-    (C := oTwoUpper H₂) (oTwoUpper_oTwoUpper _) hlIL rfl hTI₀
+    (C := oTwoUpper H₂) (S15221.oTwoUpper_idem_eq _) hlIL rfl hTI₀
   have hcent : T ⊓ ((lI T M I ⊔ (T ⊓ I)) ⊔ (oTwoUpper H₂ ⊔ (T ⊓ I))) = tU T u →
       (lI T M I ⊔ (T ⊓ I)) ⊔ (oTwoUpper H₂ ⊔ (T ⊓ I)) ≤ Subgroup.centralizer ({u} : Set G) := by
     intro h

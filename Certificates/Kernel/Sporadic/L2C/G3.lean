@@ -3,6 +3,8 @@ module
 
 public import Certificates.Kernel.Sporadic.L2C.G1Base
 public import CFSG.Sporadic.SuzRecog.LevelTwoCoverElim
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -12,7 +14,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim
 open CFSG.Sporadic.SuzRecog.LevelTwo CFSG.Sporadic.SuzRecog.LevelTwoCover
 open CFSG.Sporadic.SuzRecog CFSG.Sporadic.SuzRecog.ElimCert
 open CertificateChecks.KernelSpor CertificateChecks.KernelSpor.L2K CertificateChecks.KernelSpor.L2CK
-open CertificateChecks.KernelSpor.L2G (sB band bif_true nbeq nblt nble nblt_f nble_f allN_get)
 
 theorem nbC_lt (HB : BaseH) {u k : Nat} (hl : u % 2997 < 2835) (hk : k < 36) : nbC u k < 8991 := by
   have := nbK_lt HB hl hk
@@ -41,7 +42,7 @@ theorem list_of (HB : BaseH) {u : Nat} (hu : u < 8991) (hl : u % 2997 < 2835) {k
     CFSG.KC.RankElim.listOK 8991 nbrC tParC rkK apK bpK (triC nbrC) u k = true := by
   have hy8 := nbC_lt HB hl hk
   unfold listR at h
-  rw [sB, sB, sB] at h
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h
   change bIf(Nat.beq (rkK u k) 0,
     bIf(bAnd(Nat.blt 0 (nbC u k), Nat.beq (tParC (nbC u k)) u), true,
       bAnd(Nat.blt 0 u, Nat.beq (tParC u) (nbC u k))),
@@ -62,16 +63,16 @@ theorem list_of (HB : BaseH) {u : Nat} (hu : u < 8991) (hl : u % 2997 < 2835) {k
     simp only [Bool.or_eq_true, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq, h0, true_and]
     left
     right
-    rw [L2G.bIf_or, Bool.or_eq_true, band, band, nblt, nblt, nbeq, nbeq] at h'
+    rw [CFSG.KC.B3M.mmBOr, Bool.or_eq_true, CFSG.KS.bAnd_iff, CFSG.KS.bAnd_iff, CFSG.blt_eq_true, CFSG.blt_eq_true, CFSG.beq_eq_true, CFSG.beq_eq_true] at h'
     exact h'
-  · rw [Q3AG.nbeq_false h0, sB, sB, sB] at h
-    rw [band, band, band, band, band] at h
+  · rw [CFSG.KC.SlpM.chk_beq_false h0, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h
+    rw [CFSG.KS.bAnd_iff, CFSG.KS.bAnd_iff, CFSG.KS.bAnd_iff, CFSG.KS.bAnd_iff, CFSG.KS.bAnd_iff] at h
     obtain ⟨ha, hb, hra, huz, huy, hbr⟩ := h
-    rw [nblt] at ha hb hra
-    rw [not_true] at huz huy
-    rw [bif_true] at hbr
-    have huz' := nbeq_f huz
-    have huy' := nbeq_f huy
+    rw [CFSG.blt_eq_true] at ha hb hra
+    rw [CFSG.bnot_true4202] at huz huy
+    rw [CFSG.bif_iff] at hbr
+    have huz' := CFSG.nbeq_ne huz
+    have huy' := CFSG.nbeq_ne huy
     have hz8 := nbC_lt HB hl ha
     have hzm := nbC_mod HB hl ha
     have hym := nbC_mod HB hl hk
@@ -80,8 +81,8 @@ theorem list_of (HB : BaseH) {u : Nat} (hu : u < 8991) (hl : u % 2997 < 2835) {k
       ne_eq]
     right
     by_cases hzt : nbC u (apK u k) % 2997 < 2835
-    · have hb' := hbr.1 (nblt.2 hzt)
-      rw [band, band, nble, nbeq, nblt] at hb'
+    · have hb' := hbr.1 (CFSG.blt_eq_true.2 hzt)
+      rw [CFSG.KS.bAnd_iff, CFSG.KS.bAnd_iff, CFSG.ble_gl, CFSG.beq_eq_true, CFSG.blt_eq_true] at hb'
       obtain ⟨hyt, hzy, hrz⟩ := hb'
       change 2835 ≤ nbC u k % 2997 at hyt
       have hzy' : nbC u (apK u k) ≠ nbC u k := fun e => by rw [e] at hzt; omega
@@ -92,8 +93,8 @@ theorem list_of (HB : BaseH) {u : Nat} (hu : u < 8991) (hl : u % 2997 < 2835) {k
       refine ⟨⟨⟨adjB_listed hu hl ha rfl huz', adjB_listed hz8 hzt hb hzy hzy'⟩,
         adjB_listed hu hl hk rfl huy'⟩, ?_⟩
       split_ifs <;> omega
-    · have hb' := hbr.2 (nblt_f hzt)
-      rw [band, band, nblt, nbeq, nblt] at hb'
+    · have hb' := hbr.2 (CFSG.blt_false hzt)
+      rw [CFSG.KS.bAnd_iff, CFSG.KS.bAnd_iff, CFSG.blt_eq_true, CFSG.beq_eq_true, CFSG.blt_eq_true] at hb'
       obtain ⟨hyt, hzy, hrz⟩ := hb'
       change nbC u k % 2997 < 2835 at hyt
       have hzy' : nbC u (apK u k) ≠ nbC u k := fun e => by rw [e] at hzt; omega
@@ -116,12 +117,12 @@ theorem coverElim_of (HB : BaseH) (H : RowH) : CoverElim := by
   refine ⟨⟨by norm_num, fun x hx => ?_⟩, fun u hu k hk => ?_⟩
   · have h := H x hx
     unfold rowK rowG at h
-    rw [band] at h
+    rw [CFSG.KS.bAnd_iff] at h
     have ht := h.1
     unfold treeC at ht
     by_cases h0 : x = 0
     · exact Or.inl h0
-    · rw [Q3AG.nbeq_false h0, sB, band, band, nblt, nblt] at ht
+    · rw [CFSG.KC.SlpM.chk_beq_false h0, CFSG.KS.PF.strictB_eqP, CFSG.KS.bAnd_iff, CFSG.KS.bAnd_iff, CFSG.blt_eq_true, CFSG.blt_eq_true] at ht
       obtain ⟨hp, hd, ha⟩ := ht
       refine Or.inr ⟨⟨hp, hd⟩, ?_⟩
       rw [adjB_nbrC hp hx]
@@ -130,10 +131,10 @@ theorem coverElim_of (HB : BaseH) (H : RowH) : CoverElim := by
     · rw [nbrC_size hu hl] at hk
       have h := H u hu
       unfold rowK rowG at h
-      rw [band] at h
+      rw [CFSG.KS.bAnd_iff] at h
       have h2 := h.2
-      rw [sB, show Nat.blt (Nat.mod u 2997) 2835 = true from nblt.2 hl, sB, sB, sB, sB] at h2
-      exact list_of HB hu hl hk (allN_get h2 hk)
+      rw [CFSG.KS.PF.strictB_eqP, show Nat.blt (Nat.mod u 2997) 2835 = true from CFSG.blt_eq_true.2 hl, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h2
+      exact list_of HB hu hl hk (CertificateChecks.KernelSpor.Q3AG.allN_get h2 hk)
     · rw [nbrC_of_ge hu (by omega)] at hk
       simp at hk
 

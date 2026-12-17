@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.CentralSylowTransfer
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection4.lemma_4_5_a
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -13,10 +14,6 @@ namespace CFSG.SectionRank
 open CFSG.Open
 
 variable {L : Type*} [Group L] [Finite L] {p : ℕ} [hp : Fact p.Prime]
-
-omit [Finite L] hp in
-theorem isElemAbelian_subgroupOf {G : Type*} [Group G] {E : Subgroup G} (hE : IsElemAbelian p E)
-    (H : Subgroup G) : IsElemAbelian p (E.subgroupOf H) := CFSG.Open.IsElemAbelian.subgroupOf hE H
 
 theorem exists_elemAbelian_sq_of_dvd_card_center [Group.IsPerfect L] (hp2 : p ≠ 2)
     (hZ : p ∣ Nat.card (Subgroup.center L)) :
@@ -66,7 +63,7 @@ theorem perfect_cyclic_center_odd_elements [Group.IsPerfect L] (hp2 : p ≠ 2)
               (fun h => hg1 (orderOf_eq_one_iff.1 h))
           exact hall g hgo
       have hE' : IsElemAbelian p (E.subgroupOf (Subgroup.center L)) :=
-        isElemAbelian_subgroupOf hE _
+        HardMathSupport.Timmesfeld.Tables.T1b.isElemAbelian_subgroupOf hE _
       have hcard' : Nat.card (E.subgroupOf (Subgroup.center L)) = p ^ 2 := by
         rw [← hcard]
         exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEZ).toEquiv
@@ -83,3 +80,87 @@ theorem perfect_cyclic_center_odd_elements [Group.IsPerfect L] (hp2 : p ≠ 2)
     exact le_pRank hp.out.one_lt le_top hE hcard
 
 end CFSG.SectionRank
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.UCK.N588T
+open Subgroup
+variable {X : Type} [Group X] [Finite X]
+
+public theorem _root_.CFSG.LocalAnalysis.AGL81TheoremCD.Section12.two_le_pRank_three_of_not_isCyclic {T : Subgroup X} (hT : IsPGroup 3 T) (hnc : ¬ IsCyclic T) :
+    2 ≤ CFSG.Open.pRank 3 T := by
+  have : Fact (IsPGroup 3 T) := ⟨hT⟩
+  obtain ⟨E, -, hEcard, hEel⟩ := CFSG.lemma_4_5_a (p := 3) (by norm_num) hnc
+  have := hEel
+  refine CFSG.SectionRank.le_pRank (by norm_num) (Subgroup.map_subtype_le E)
+    ((CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian 3 _).mp
+      CFSG.IsElementaryAbelian.map_subtype) ?_
+  rw [Subgroup.card_map_of_injective T.subtype_injective, hEcard]
+
+end CFSG.LocalAnalysis.UniquenessCase.UCK.N588T
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.Lemma1315b
+open CFSG.Open
+variable {G : Type} [Group G]
+
+public theorem _root_.CFSG.LocalAnalysis.GLTheoremA.S11.y10x_exists_E_sq [Finite G] {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {E : Subgroup G}
+    (hE : IsPGroup p E) (hnc : ¬ IsCyclic E) :
+    ∃ F : Subgroup G, F ≤ E ∧ IsElemAbelian p F ∧ Nat.card F = p ^ 2 := by
+  have : Fact (IsPGroup p E) := ⟨hE⟩
+  obtain ⟨S, -, hScard, hSel⟩ := CFSG.lemma_4_5_a hp2 hnc
+  have := hSel
+  have hSm : CFSG.IsElementaryAbelian p (S.map E.subtype) := CFSG.IsElementaryAbelian.map_subtype
+  refine ⟨S.map E.subtype, Subgroup.map_subtype_le S,
+    (CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian p _).mp hSm, ?_⟩
+  rw [Subgroup.card_map_of_injective E.subtype_injective, hScard]
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround.Lemma1315b
+
+namespace CFSG.QuasithinUnique.Vol2Native.L239
+
+public theorem _root_.CFSG.Quasithin.H13.L128P.two_le_pRank_of_not_isCyclic' {P : Type} [Group P] [Finite P] {p : ℕ} (hp : p.Prime)
+    (hp2 : p ≠ 2) (hP : IsPGroup p P) (hnc : ¬ IsCyclic P) :
+    2 ≤ CFSG.Open.pRank p (⊤ : Subgroup P) := by
+  have : Fact p.Prime := ⟨hp⟩
+  have : Fact (IsPGroup p P) := ⟨hP⟩
+  obtain ⟨S, -, hScard, hSel⟩ := CFSG.lemma_4_5_a hp2 hnc
+  exact CFSG.SectionRank.le_pRank hp.one_lt le_top
+    ((CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian p S).1 hSel) hScard
+
+end CFSG.QuasithinUnique.Vol2Native.L239
+
+namespace CFSG.Quasithin.B45Mat.M12
+open Module
+
+public theorem isIrreducible_of_finrank_eq_one {G k V : Type*} [Group G] [Field k] [AddCommGroup V]
+    [Module k V] (ρ : Representation k G V) (h : finrank k V = 1) : ρ.IsIrreducible := by
+  have hs : IsSimpleModule k V := isSimpleModule_iff_finrank_eq_one.2 h
+  have hnt : Nontrivial V := Module.nontrivial_of_finrank_eq_succ h
+  have hbt : (⊥ : Subrepresentation ρ) ≠ ⊤ := by
+    intro hbt
+    obtain ⟨v, hv⟩ := exists_ne (0 : V)
+    have hvtop : v ∈ (⊤ : Subrepresentation ρ) := Submodule.mem_top
+    rw [← hbt] at hvtop
+    exact hv ((Submodule.mem_bot k).mp hvtop)
+  have : Nontrivial (Subrepresentation ρ) := ⟨⟨⊥, ⊤, hbt⟩⟩
+  refine ⟨fun U => ?_⟩
+  rcases IsSimpleOrder.eq_bot_or_eq_top U.toSubmodule with h0 | h0
+  · left
+    ext v
+    rw [h0]
+    rfl
+  · right
+    ext v
+    rw [h0]
+    rfl
+
+end CFSG.Quasithin.B45Mat.M12
+
+namespace CFSG.Quasithin.H13.L34Br
+open CFSG.Open
+variable {Y : Type} [Group Y] {K : Subgroup Y}
+
+public theorem isElemAbelian_subgroupOf' {p : ℕ} {E : Subgroup Y} (hE : IsElemAbelian p E) :
+    IsElemAbelian p (E.subgroupOf K) := CFSG.Open.IsElemAbelian.subgroupOf hE K
+
+end CFSG.Quasithin.H13.L34Br

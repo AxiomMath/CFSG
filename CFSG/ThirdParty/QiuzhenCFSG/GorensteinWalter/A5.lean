@@ -8,6 +8,7 @@ public import Mathlib.GroupTheory.SpecificGroups.Dihedral
 public import Mathlib.LinearAlgebra.Matrix.ProjectiveSpecialLinearGroup
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Algebra.Field.ZMod
+import Mathlib.GroupTheory.IndexNormal
 
 namespace CFSG
 end CFSG
@@ -789,7 +790,7 @@ public theorem sylowTwo_alternatingGroupFive_isKleinFour
   have hfac : (60 : ℕ).factorization 2 = 2 := by
     rw [show (60 : ℕ) = 2 ^ 2 * 15 by norm_num]
     rw [Nat.factorization_mul (by norm_num : (2 ^ 2 : ℕ) ≠ 0) (by norm_num : (15 : ℕ) ≠ 0)]
-    rw [Finsupp.add_apply]
+    rw [add_apply]
     rw [Nat.factorization_pow_self (by decide : (2 : ℕ).Prime)]
     rw [Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ (15 : ℕ))]
   have hcard4 : Nat.card ↥(S : Subgroup (alternatingGroup (Fin 5))) = 4 := by

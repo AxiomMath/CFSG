@@ -5,6 +5,8 @@ public import Certificates.Kernel.GammaU.NormOK
 public import Certificates.Kernel.GammaU.Pair
 public import CFSG.Certificates.Kernel.GammaUNormSound
 public import CFSG.GF2Type.Smith1979.GammaU.StepA2Base
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Shared.Init.Data.List.Lemmas
 
 set_option maxRecDepth 100000
 
@@ -167,7 +169,7 @@ theorem cover {a b : Nat} (ha : a < 32) (hb : b < 32) (ha0 : a ≠ 0) (hb0 : b �
     rcases hcov m hm hu with h | h
     · exact absurd h hm0
     · obtain ⟨p, hp, rfl⟩ := List.getElem_of_mem h
-      exact ⟨p, by rw [← hlen]; exact hp, by rw [nthD_eq, getD_of_lt _ hp]⟩
+      exact ⟨p, by rw [← hlen]; exact hp, by rw [nthD_eq, KC.Mtx.getD_of_lt _ hp]⟩
   obtain ⟨p, hp, rfl⟩ := hpos a ha ha0 hua
   obtain ⟨q, hq, rfl⟩ := hpos b hb hb0 hub
   have hpq : p ≠ q := fun h => hab (by rw [h])
@@ -283,7 +285,7 @@ theorem cover {a b : Nat} (ha : a < 32) (hb : b < 32) (ha0 : a ≠ 0) (hb0 : b �
     rcases hcov m hm hu with h | h
     · exact absurd h hm0
     · obtain ⟨p, hp, rfl⟩ := List.getElem_of_mem h
-      exact ⟨p, by rw [← hlen]; exact hp, by rw [nthD_eq, getD_of_lt _ hp]⟩
+      exact ⟨p, by rw [← hlen]; exact hp, by rw [nthD_eq, KC.Mtx.getD_of_lt _ hp]⟩
   obtain ⟨p, hp, rfl⟩ := hpos a ha ha0 hua
   obtain ⟨q, hq, rfl⟩ := hpos b hb hb0 hub
   have hpq : p ≠ q := fun h => hab (by rw [h])

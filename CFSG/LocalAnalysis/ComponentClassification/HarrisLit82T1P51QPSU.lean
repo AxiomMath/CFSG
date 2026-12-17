@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P51QUPairThm
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P51QFAt
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofOddPSU
+import CFSG.Mathlib.Algebra.Module.Submodule.Ker
 
 public noncomputable section
 
@@ -29,7 +30,7 @@ theorem eigM_neg {n : ℕ} (l : K) (A : Module.End K (Fin n → K)) : eigM (-l) 
 theorem fAt_psu {p f n : ℕ} (h : UnitaryFieldData p f K) (hp2 : p ≠ 2) (hq : 4 ≤ p ^ f)
     (hn : 3 ≤ n) {X : Type} [Group X] (e₀ : X ≃* primeFormP h (idGram K n)) {z : X}
     (hz : orderOf z = 2) : FAt X z := by
-  have htwo := two_ne_zero_of_odd h hp2
+  have htwo := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   have hπ := psuCover_surjective h e₀
   have hker := psuCover_eq_one_iff h e₀
   obtain ⟨a, rfl⟩ := hπ z
@@ -44,7 +45,7 @@ theorem fAt_psu {p f n : ℕ} (h : UnitaryFieldData p f K) (hp2 : p ≠ 2) (hq :
     (orderOf_mk_suOp h a ha2 ha1)
   set A := unitaryOp (suOp h a) with hAdef
   rcases hlN with hlN | hlN
-  · have hc := isCompl_ker_sub_one_ker_add_one htwo (invSMulOp_mul_self hl0 hAA)
+  · have hc := isCompl_ker_sq_one htwo (invSMulOp_mul_self hl0 hAA)
     have hsum : finrank K (eigP l A) + finrank K (eigM l A) = n := by
       have := Submodule.finrank_add_eq_of_isCompl hc
       rwa [Module.finrank_fin_fun] at this

@@ -115,10 +115,6 @@ theorem not_isTransvection_of_excPlusModel
   exact frameExcPlus_false_of_gen_transvection hτ
     (frameExcPlus_gen_torusAct Φ hnorm) hφ htv
 
-private theorem frameExcPlus_finiteMulAut (L' : Type) [Group L'] [Finite L'] :
-    Finite (MulAut L') :=
-  Finite.of_injective (fun f : MulAut L' => (f : L' → L')) DFunLike.coe_injective
-
 private theorem frameExcPlus_frameNum_post {τ : Tag} {N d : ℕ}
     (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8) {L' : Type} [Group L'] [Finite L']
     {A : Subgroup (MulAut L')} (hA : IsElemAbelian 3 A)
@@ -134,7 +130,7 @@ private theorem frameExcPlus_frameNum_post {τ : Tag} {N d : ℕ}
     (hconn : ∀ r ∈ feT τ.rank, ∀ t ∈ feT τ.rank,
       Relation.ReflTransGen (fun a b => a ∈ feT τ.rank ∧ b ∈ feT τ.rank ∧ a * b ≠ b * a) r t) :
     FrameNumIs 𝒜 N (some d) ∧ FrameConn 𝒜 := by
-  have : Finite (MulAut L') := frameExcPlus_finiteMulAut L'
+  have : Finite (MulAut L') := quotFiniteMulAut L'
   let ρ : ↥𝒜 →* FEMat τ.rank := (frameAdMat τ).comp e.symm.toMonoidHom
   have hρi : Function.Injective ρ :=
     (frameAdMat_injective τ).comp e.symm.injective
@@ -174,7 +170,7 @@ theorem frameNumIs_frameConn_of_excPlusModel
     have h3 : ∀ i j : Fin 7, i ≠ j →
         (CFSG.LieType.RootSystem.coxeterMatrix (isFiniteType_cartan .E7)).M i j ≤ 3 := by
       rw [show CFSG.LieType.RootSystem.coxeterMatrix (isFiniteType_cartan .E7) = CoxeterMatrix.E₇
-        from coxeterE7_eq.symm]
+        from pnx_hmat_E7.symm]
       intro i j _
       fin_cases i <;> fin_cases j <;> decide
     have hnt : ∀ φ ∈ 𝒜, ¬ GGIsTransvection 3 φ :=
@@ -195,7 +191,7 @@ theorem frameNumIs_frameConn_of_excPlusModel
     have h3 : ∀ i j : Fin 8, i ≠ j →
         (CFSG.LieType.RootSystem.coxeterMatrix (isFiniteType_cartan .E8)).M i j ≤ 3 := by
       rw [show CFSG.LieType.RootSystem.coxeterMatrix (isFiniteType_cartan .E8) = CoxeterMatrix.E₈
-        from coxeterE8_eq.symm]
+        from pnx_hmat_E8.symm]
       intro i j _
       fin_cases i <;> fin_cases j <;> decide
     have hnt : ∀ φ ∈ 𝒜, ¬ GGIsTransvection 3 φ :=

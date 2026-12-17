@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Dickson.Sec6.UpD42Aux.Excl
 public import CFSG.HardMathSupport.Dickson.Sec6.UpD42Aux.ExclOmegaSix
 public import CFSG.HardMathSupport.Dickson.Sec6.UpD42Aux.ExclOmegaTen
+import CFSG.Mathlib.RingTheory.Ideal.Lattice
 
 public section
 

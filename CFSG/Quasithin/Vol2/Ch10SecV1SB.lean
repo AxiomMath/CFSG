@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecV1SA
+import CFSG.Mathlib.LinearAlgebra.Matrix.Transvection
 
 public section
 
@@ -10,16 +11,6 @@ open CFSG.Assembly.LowTwoRank
 open scoped Matrix
 
 variable {K : Type} [Field K]
-
-theorem transvection_mulVec_sub {i j : Fin 3} (t : K) (x : Fin 3 → K) :
-    Matrix.transvection i j t *ᵥ x - x = Pi.single i (t * x j) := by
-  ext k
-  simp [Matrix.transvection, Matrix.add_mulVec, Matrix.single, Matrix.mulVec, dotProduct,
-    Pi.single_apply]
-  by_cases hk : k = i
-  · subst hk
-    simp
-  · simp [Ne.symm hk, hk]
 
 @[expose] noncomputable def transvSL {i j : Fin 3} (hij : i ≠ j) (t : K) : ↥(StatedSL 3 K) :=
   specialLinearGroupEquivStatedSL 3 K ⟨Matrix.transvection i j t,

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.SmithB42Sp4Excl
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -47,25 +49,6 @@ theorem dvd_of_shiftSet_singleton {f d i : ℕ} (hi : i < 2 * f)
   have h3 : 2 * d ≡ 0 [MOD 2 * f] := Nat.ModEq.add_left_cancel' i h2
   have h4 : 2 * f ∣ 2 * d := (Nat.modEq_zero_iff_dvd).mp h3
   exact Nat.dvd_of_mul_dvd_mul_left (by norm_num) h4
-
-theorem exists_ringHom_of_dvd {F D : Type} [Field F] [Field D] [Finite F] [Finite D] [CharP F 2]
-    [CharP D 2] {f d : ℕ} (hF : Nat.card F = 2 ^ f) (hD : Nat.card D = 2 ^ d) (hfd : f ∣ d) :
-    Nonempty (F →+* D) := by
-  let _ : Algebra (ZMod 2) F := ZMod.algebra F 2
-  let _ : Algebra (ZMod 2) D := ZMod.algebra D 2
-  have : Fintype F := Fintype.ofFinite F
-  have : Fintype D := Fintype.ofFinite D
-  have hfF : Module.finrank (ZMod 2) F = f := by
-    have h := Module.card_eq_pow_finrank (K := ZMod 2) (V := F)
-    rw [ZMod.card, Fintype.card_eq_nat_card, hF] at h
-    exact (Nat.pow_right_injective le_rfl h).symm
-  have hfD : Module.finrank (ZMod 2) D = d := by
-    have h := Module.card_eq_pow_finrank (K := ZMod 2) (V := D)
-    rw [ZMod.card, Fintype.card_eq_nat_card, hD] at h
-    exact (Nat.pow_right_injective le_rfl h).symm
-  obtain ⟨ι⟩ := FiniteField.nonempty_algHom_of_finrank_dvd (F := ZMod 2) (K := F) (L := D)
-    (by rw [hfF, hfD]; exact hfd)
-  exact ⟨ι.toRingHom⟩
 
 theorem exists_natural_of_four {f : ℕ} (hF : Fintype.card F = 2 ^ f) (hf : 1 ≤ f)
     (π : antiSp F →* (M ≃ₗ[ZMod 2] M)) [Fact (repOf π).IsIrreducible]
@@ -130,7 +113,7 @@ theorem exists_natural_of_four {f : ℕ} (hF : Fintype.card F = 2 ^ f) (hf : 1 �
     rfl
   have hsurj : Function.Surjective ιF' := by
     obtain ⟨-, hirr⟩ :=
-      (CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff ρ).mp Fact.out
+      (QuasithinUnique.Setup.SL2Modules.isIrreducible_iff ρ).mp Fact.out
     let U₀ : AddSubgroup M :=
       { carrier := {w | ∀ a, θ w a ∈ ιF'.range}
         add_mem' := fun {x y} hx hy a => by
@@ -193,7 +176,7 @@ theorem exists_natural_of_offender {f : ℕ} (hf : 2 ≤ f)
       φ (π g w) = (glMat (((minorAut F ^ i) g : antiSp F) : GL (Fin 4) F)).mulVec (φ w) := by
   have hKf : Fintype.card F = 2 ^ f := by rw [← Nat.card_eq_fintype_card]; exact hK
   have : Fact (repOf π).IsIrreducible :=
-    ⟨(CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff (repOf π)).mpr ⟨hnt, hirr⟩⟩
+    ⟨(QuasithinUnique.Setup.SL2Modules.isIrreducible_iff (repOf π)).mpr ⟨hnt, hirr⟩⟩
   have hπ'inj : Function.Injective (repOf π) := fun g g' hg =>
     hπ (LinearEquiv.toLinearMap_injective hg)
   have hπ'nt : ∃ g, repOf π g ≠ 1 :=

@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Thm3Step.S7.Ident
 import CFSG.ClassicalInvolution.Q3.PhilipHall.Thm3Step.Sub
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf17Inst
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -57,12 +59,6 @@ theorem le_of_le_normalizer (hLn : L.Normal) [IsSimpleGroup ↥L]
     have : (⟨l, hl⟩ : L) ∈ X.subgroupOf L := by rw [ht]; trivial
     exact this
 
-theorem le_normalizer_map_subtype {H : Subgroup Y} {P : Subgroup H} (hP : P.Normal) :
-    H ≤ Subgroup.normalizer (P.map H.subtype : Set Y) := by
-  refine Subgroup.le_normalizer_iff.mpr fun h hh k hk => ?_
-  obtain ⟨p, hp, rfl⟩ := hk
-  exact ⟨⟨h, hh⟩ * p * ⟨h, hh⟩⁻¹, hP.conj_mem p hp _, rfl⟩
-
 theorem oddCore_eq_bot_of_le [Finite Y] (hO : classicalInvolutionOddCore Y = ⊥) (hLn : L.Normal)
     [IsSimpleGroup ↥L] (hC : Subgroup.centralizer (L : Set Y) = ⊥) {X : Subgroup Y}
     (hLX : L ≤ X) : classicalInvolutionOddCore ↥X = ⊥ := by
@@ -70,7 +66,7 @@ theorem oddCore_eq_bot_of_le [Finite Y] (hO : classicalInvolutionOddCore Y = ⊥
   have hO' : O = ⊥ := by
     by_contra hne
     have hLO : L ≤ O := le_of_le_normalizer hLn hC
-      (hLX.trans (le_normalizer_map_subtype inferInstance)) hne
+      (hLX.trans (le_normalizer_map_subtype_of_normal inferInstance)) hne
     have hodd : Odd (Nat.card L) := by
       have h1 : Odd (Nat.card O) := by
         rw [hOdef, Subgroup.card_map_of_injective X.subtype_injective]
@@ -89,7 +85,7 @@ theorem noNormalTwo_of_le (h2 : NoNormalTwo Y) (hLn : L.Normal) [IsSimpleGroup �
   have hP' : P.map X.subtype = ⊥ := by
     by_contra hne
     have hLP : L ≤ P.map X.subtype :=
-      le_of_le_normalizer hLn hC (hLX.trans (le_normalizer_map_subtype hP)) hne
+      le_of_le_normalizer hLn hC (hLX.trans (le_normalizer_map_subtype_of_normal hP)) hne
     have hL2 : IsPGroup 2 ↥L := (hP2.map X.subtype).to_le hLP
     have hLb := h2 L hLn hL2
     have : Nontrivial ↥L := IsSimpleGroup.toNontrivial
@@ -192,7 +188,7 @@ theorem aEmpty_restrict_of_sub {Ω P : Set (Subgroup G)} (hΩ : HypOmegaGen Ω) 
     AEmpty (restrictFamily P X) (K.subgroupOf X) := by
   intro J' hJ'star hJ'nbr zK' zJ' hzK' hzJ'
   set J : Subgroup G := J'.map X.subtype with hJdef
-  have hJ'eq : J.subgroupOf X = J' := subgroupOf_map_subtype' J'
+  have hJ'eq : J.subgroupOf X = J' := EvenSporadicStandard.TwoFi22.DS81.Reifart.subgroupOf_map_subtype_eq J'
   have hJX : J ≤ X := Subgroup.map_subtype_le J'
   have hJP : J ∈ P := mem_restrictFamily_iff.mp hJ'star.1
   have hstar : J ∈ omegaStarNbr P K := omegaStarNbr_of_restrict hKX hJX (by rwa [hJ'eq])
@@ -202,7 +198,7 @@ theorem aEmpty_restrict_of_sub {Ω P : Set (Subgroup G)} (hΩ : HypOmegaGen Ω) 
     rw [← hJ'eq]
     obtain ⟨-, hne, T, hT, hTJ, hTN⟩ := h
     have hTs : IsSylow2In T J :=
-      Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ (hPΩ hJP) (rSet_subset hPΩ hT) hTJ
+      Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ (hPΩ hJP) (rSet_subset hPΩ hT) hTJ
     have hTX : T ≤ X := hTJ.trans hJX
     have hTs' : IsSylow2In (T.subgroupOf X) (J.subgroupOf X) := by
       refine isSylow2In_map_subtype_iff.mp ?_
@@ -217,7 +213,7 @@ theorem aEmpty_restrict_of_sub {Ω P : Set (Subgroup G)} (hΩ : HypOmegaGen Ω) 
   obtain ⟨g, hg, hgK⟩ := hA J hstar hnbr _ _ hzK hzJ
   set Z' : Subgroup X := Subgroup.closure ({zK', zJ'} : Set X) with hZ'
   have hZ : Z'.map X.subtype = Subgroup.closure ({(zK' : G), (zJ' : G)} : Set G) :=
-    map_closure_pair_subtype zK' zJ'
+    map_closure_pair zK' zJ'
   have hZX : Subgroup.closure ({(zK' : G), (zJ' : G)} : Set G) ≤ X := by
     rw [← hZ]; exact Subgroup.map_subtype_le _
   have hgX : g ∈ X := by
@@ -233,7 +229,7 @@ theorem aEmpty_restrict_of_sub {Ω P : Set (Subgroup G)} (hΩ : HypOmegaGen Ω) 
     rw [Subgroup.mem_subgroupOf, Subgroup.mem_inf] at hx
     refine Subgroup.mem_inf.mpr ⟨Subgroup.mem_subgroupOf.mpr hx.1, ?_⟩
     have := (mem_normalizer_subgroupOf_iff hZX).mp hx.2
-    rwa [← hZ, subgroupOf_map_subtype'] at this
+    rwa [← hZ, EvenSporadicStandard.TwoFi22.DS81.Reifart.subgroupOf_map_subtype_eq] at this
   have hAX : K ⊓ Subgroup.normalizer ((Subgroup.closure ({(zK' : G), (zJ' : G)} : Set G) :
       Subgroup G) : Set G) ≤ X := inf_le_left.trans hKX
   have hBX : J ⊓ Subgroup.normalizer ((Subgroup.closure ({(zK' : G), (zJ' : G)} : Set G) :
@@ -269,7 +265,7 @@ theorem orbitHyp_of_ctx {m : ℕ} {Y : Type} [Group Y] [Finite Y] {Φ : Set (Sub
   set L := genFittingFStar Y with hL
   set H := omegaGen (lOrbit L M) with hH
   have : IsSimpleGroup ↥L := hF.1
-  have hLn : L.Normal := genFittingFStar_normal Y
+  have hLn : L.Normal := Quasithin.G11.SzG11S.B5b.fstar_normal Y
   have hC := centralizer_eq_bot_of_fStarSimple hF
   have hMne : M ≠ ⊥ := fun h => hz.ne_one (Subgroup.mem_bot.mp (h ▸ hz.mem))
   have hLH : L ≤ H := le_omegaGen_lOrbit hLn hC hMne
@@ -287,7 +283,7 @@ theorem orbitHyp_of_ctx {m : ℕ} {Y : Type} [Group Y] [Finite Y] {Φ : Set (Sub
       two := noNormalTwo_of_le h2 hLn hC hLH
       fstar := hFH
       cent := centralizer_eq_bot_of_fStarSimple hFH
-      hyp := typeRHyp_of_subset (hc.hyp.restrict H) hsubΦ (TL4.conjInvariant_conjClass _)
+      hyp := typeRHyp_of_subset (hc.hyp.restrict H) hsubΦ (Asc77.conjInvariant_conjClass _)
       gen := by rw [hcl]; exact omegaGen_restrictFamily_eq_top _ _ rfl
       aEmpty := by rw [hcl]; exact aEmpty_restrict_of_sub hc.hyp.hyp hΨΦ hMH hA
       inv := isUniqueInvolution_subgroupOf hz hMH }

@@ -9,7 +9,6 @@ public import CFSG.Certificates.Kernel.Bounds.XONU.T1vW2
 public import CFSG.Certificates.Kernel.Bounds.XONU.T1vW3
 public import CFSG.Certificates.Kernel.Bounds.XONU.T1vW4
 import Certificates.Kernel.Bounds.Assemble
-import CFSG.Certificates.Kernel.Bounds.XONU.All
 import CFSG.Certificates.Kernel.Bounds.XONU.T1vK000
 import CFSG.Certificates.Kernel.Bounds.XONU.T1vK001
 import CFSG.Certificates.Kernel.Bounds.XONU.T1vK002

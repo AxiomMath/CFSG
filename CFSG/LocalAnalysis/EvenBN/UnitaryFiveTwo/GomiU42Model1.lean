@@ -79,14 +79,9 @@ theorem commute_e₂SU_of_mem_StabSub {g : SU52} (hg : g ∈ StabSub) : g * e₂
   rw [mat_mul, mat_mul, mat_e₂SU]
   exact m1_mul_e₂Mat_comm (m1_zeros_of_eq_extMat (mem_StabSub.1 hg))
 
-theorem m1_mat_pow (g : SU52) (k : ℕ) : mat (g ^ k) = mat g ^ k := by
-  induction k with
-  | zero => rw [pow_zero, pow_zero, mat_one]
-  | succ n ih => rw [pow_succ, pow_succ, mat_mul, ih]
-
 theorem m1_mat_mul_e₂SU_pow (g : SU52) (k : ℕ) (i j : Fin 5) :
     mat (g * e₂SU ^ k) i j = mat g i j * m1Diag j ^ k := by
-  rw [mat_mul, m1_mat_pow, mat_e₂SU, e₂Mat_eq_diagonal, Matrix.diagonal_pow, Matrix.mul_diagonal]
+  rw [mat_mul, mat_npow, mat_e₂SU, e₂Mat_eq_diagonal, Matrix.diagonal_pow, Matrix.mul_diagonal]
   rfl
 
 theorem zpowers_e₂SU_inf_StabSub : zpowers e₂SU ⊓ StabSub = ⊥ := by
@@ -147,7 +142,7 @@ theorem centralizer_e₂SU_eq : centralizer ({e₂SU} : Set SU52) = zpowers e₂
       · rw [m1_mat_mul_e₂SU_pow]
         exact hk
     have h : g * e₂SU ^ k * (e₂SU ^ k)⁻¹ ∈ zpowers e₂SU ⊔ StabSub :=
-      mul_mem (mem_sup_right hgz) (mem_sup_left (inv_mem (pow_mem (mem_zpowers e₂SU) k)))
+      mul_mem (Subgroup.mem_sup_right hgz) (Subgroup.mem_sup_left (inv_mem (pow_mem (mem_zpowers e₂SU) k)))
     rwa [mul_inv_cancel_right] at h
   · refine sup_le (zpowers_le.2 (mem_centralizer_singleton_iff.2 rfl)) ?_
     intro g hg

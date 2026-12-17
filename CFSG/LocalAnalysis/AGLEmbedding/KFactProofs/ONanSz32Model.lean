@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Ree.SuzukiOvoidAction
 public import Certificates.Certificate9530
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -43,19 +44,12 @@ theorem onOmegaGen_of_mem {a : ℕ} {K : Type} [Field K] {y : Fin 4 → K} (hy :
       rw [hL, hR, h0, h1, h2, h3]
       simp [suzukiN]
 
-theorem mulVec_ne_zero {K : Type} [Field K] (g : GL (Fin 4) K) {x : Fin 4 → K} (hx : x ≠ 0) :
-    (g : Matrix (Fin 4) (Fin 4) K) *ᵥ x ≠ 0 := by
-  intro h
-  apply hx
-  have := congrArg (fun z => ((g⁻¹ : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K) *ᵥ z) h
-  simpa [Matrix.mulVec_mulVec] using this
-
 theorem onOmegaGen_mulVec_line {a : ℕ} {K : Type} [Field K]
     [Finite K] (hK : Nat.card K = 2 ^ (2 * a + 1)) (g : suzukiGroup a K) (u v : K) :
     OnOmegaGen a
       (((g : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K) *ᵥ ![1, u, v, suzukiN a u v]) := by
   have hx : (![1, u, v, suzukiN a u v] : Fin 4 → K) ≠ 0 := fun h => by simpa using congrFun h 0
-  have hy := mulVec_ne_zero (g : GL (Fin 4) K) hx
+  have hy := burnsideB4h_mulVec_ne_zero (g : GL (Fin 4) K) hx
   have hmk : g • suzukiLine a K u v = Projectivization.mk K _ hy :=
     suzuki_smul_mk_eq a g hx hy 1 (by simp)
   have hmem := suzuki_smul_mem_suzukiOmega hK g (suzukiLine_mem_suzukiOmega a K u v)
@@ -66,7 +60,7 @@ theorem onOmegaGen_mulVec_infty {a : ℕ} {K : Type} [Field K]
     [Finite K] (hK : Nat.card K = 2 ^ (2 * a + 1)) (g : suzukiGroup a K) :
     OnOmegaGen a (((g : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K) *ᵥ ![0, 0, 0, 1]) := by
   have hx : (![0, 0, 0, 1] : Fin 4 → K) ≠ 0 := fun h => by simpa using congrFun h 3
-  have hy := mulVec_ne_zero (g : GL (Fin 4) K) hx
+  have hy := burnsideB4h_mulVec_ne_zero (g : GL (Fin 4) K) hx
   have hmk : g • suzukiInfty K = Projectivization.mk K _ hy :=
     suzuki_smul_mk_eq a g hx hy 1 (by simp)
   have hmem := suzuki_smul_mem_suzukiOmega hK g (suzukiInfty_mem_suzukiOmega a K)

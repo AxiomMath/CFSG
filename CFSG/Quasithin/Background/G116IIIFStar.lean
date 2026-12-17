@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.G10Comp
 public import CFSG.Adapters.GeneralizedFitting
+import CFSG.Shared.LocalAnalysis.ComponentClassification.LocalComponents
 
 public section
 
@@ -49,14 +50,6 @@ theorem genFittingFStar_eq_sup_of_components {G : Type} [Group G] [Finite G] {A 
       exact Subgroup.one_mem _
   · exact sup_le (hAE.trans le_sup_right) (hBE.trans le_sup_right)
 
-theorem open_isComponentOf_top_map_conj {G : Type} [Group G] {A : Subgroup G}
-    (hA : CFSG.Open.IsComponentOf A ⊤) (g : G) :
-    CFSG.Open.IsComponentOf (A.map (MulAut.conj g).toMonoidHom) ⊤ := by
-  refine ⟨le_top, ?_, Comp.quasisimple_map_conj hA.2.2 g⟩
-  have h1 : A.IsSubnormal := (CFSG.Adapters.isSubnormal_top_iff A).1 hA.2.1
-  exact (CFSG.Adapters.isSubnormal_top_iff _).2
-    (h1.map (f := (MulAut.conj g).toMonoidHom) (MulAut.conj g).surjective)
-
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
 
 theorem fstar_map_eq_of_components {Γ L : Subgroup (GLV V)} {x : GLV V} (hxΓ : x ∈ Γ)
@@ -69,7 +62,7 @@ theorem fstar_map_eq_of_components {Γ L : Subgroup (GLV V)} {x : GLV V} (hxΓ :
   set x' : ↥Γ := ⟨x, hxΓ⟩ with hx'
   set B : Subgroup ↥Γ := A.map (MulAut.conj x').toMonoidHom with hBdef
   have hA : CFSG.Open.IsComponentOf A ⊤ := (isComponentOf_iff_subgroupOf.1 hL).2
-  have hB : CFSG.Open.IsComponentOf B ⊤ := open_isComponentOf_top_map_conj hA x'
+  have hB : CFSG.Open.IsComponentOf B ⊤ := LocalAnalysis.RankThreeUC.S15.isComponentOf_conj_aux hA x'
   have hAmap : A.map Γ.subtype = L := Subgroup.map_subgroupOf_eq_of_le hLΓ
   have hBmap : B.map Γ.subtype = L.map (MulAut.conj x).toMonoidHom := by
     rw [hBdef, Subgroup.map_map, ← hAmap, Subgroup.map_map]

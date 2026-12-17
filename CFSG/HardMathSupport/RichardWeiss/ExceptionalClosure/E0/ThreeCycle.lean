@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.RichardWeiss.ExceptionalClosure.E0.Frame
+import CFSG.Mathlib.Data.Finset.Card
 
 public section
 
@@ -14,14 +15,6 @@ variable {θ : M →* Perm (Fin N)} {ρ : M →* AddMonoid.End W} {U : AddSubgro
   {π : U →+ altHeart N} {L S : Subgroup M} {P : Subgroup (Perm (Fin N))} {ω : Perm (Fin N)}
   {Δ₀ : Finset (Fin N)} {Y : AddSubgroup W}
 
-theorem exists_not_mem_finset {N : ℕ} (T : Finset (Fin N)) (hT : T.card < N) : ∃ x, x ∉ T := by
-  by_contra h
-  push Not at h
-  have : (Finset.univ : Finset (Fin N)) ⊆ T := fun x _ => h x
-  have := Finset.card_le_card this
-  rw [Finset.card_univ, Fintype.card_fin] at this
-  omega
-
 namespace E0Frame
 
 variable (E : E0Frame θ ρ U π L S P ω Δ₀ Y)
@@ -32,16 +25,16 @@ theorem exists_three_pts :
       x₃ ≠ x₁ ∧ x₃ ≠ ω x₁ ∧ x₃ ≠ x₂ ∧ x₃ ≠ ω x₂ ∧ r ≠ x₁ ∧ r ≠ x₂ ∧ r ≠ x₃ := by
   have hN := E.hN
   have h4 := E.shape.card
-  obtain ⟨x₁, hx₁⟩ := exists_not_mem_finset Δ₀ (by omega)
-  obtain ⟨x₂, hx₂⟩ := exists_not_mem_finset (Δ₀ ∪ {x₁, ω x₁}) (by
+  obtain ⟨x₁, hx₁⟩ := exists_notMem_of_card_lt Δ₀ (by omega)
+  obtain ⟨x₂, hx₂⟩ := exists_notMem_of_card_lt (Δ₀ ∪ {x₁, ω x₁}) (by
     have := Finset.card_union_le Δ₀ ({x₁, ω x₁} : Finset (Fin N))
     have h2 : ({x₁, ω x₁} : Finset (Fin N)).card ≤ 2 := Finset.card_le_two
     omega)
-  obtain ⟨x₃, hx₃⟩ := exists_not_mem_finset (Δ₀ ∪ {x₁, ω x₁, x₂, ω x₂}) (by
+  obtain ⟨x₃, hx₃⟩ := exists_notMem_of_card_lt (Δ₀ ∪ {x₁, ω x₁, x₂, ω x₂}) (by
     have := Finset.card_union_le Δ₀ ({x₁, ω x₁, x₂, ω x₂} : Finset (Fin N))
     have h2 : ({x₁, ω x₁, x₂, ω x₂} : Finset (Fin N)).card ≤ 4 := Finset.card_le_four
     omega)
-  obtain ⟨r, hr⟩ := exists_not_mem_finset (Δ₀ ∪ {x₁, x₂, x₃}) (by
+  obtain ⟨r, hr⟩ := exists_notMem_of_card_lt (Δ₀ ∪ {x₁, x₂, x₃}) (by
     have := Finset.card_union_le Δ₀ ({x₁, x₂, x₃} : Finset (Fin N))
     have h2 : ({x₁, x₂, x₃} : Finset (Fin N)).card ≤ 3 := Finset.card_le_three
     omega)

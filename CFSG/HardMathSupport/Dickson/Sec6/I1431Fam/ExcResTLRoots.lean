@@ -19,12 +19,6 @@ open scoped commutatorElement
 set_option linter.unusedSectionVars false
 
 
-theorem excTL_noG2 {τ : Tag} (hτ : τ ≠ .G2) : NoG2 τ := by
-  cases τ
-  · exact absurd rfl hτ
-  · exact noG2_F4
-  all_goals exact fun i => Or.inl (by simp [Tag.symmetrizer])
-
 theorem excTL_a2_ne {τ : Tag} (hτ : τ ≠ .G2) {γ δ : Fin τ.rank → ℤ} (hγ : IsRoot τ γ)
     (hsum : IsRoot τ (γ + δ)) : γ ≠ δ ∧ γ ≠ -δ := by
   refine ⟨fun h => ?_, fun h => hsum.ne_zero (by rw [h, neg_add_cancel])⟩

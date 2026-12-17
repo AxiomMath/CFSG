@@ -6,6 +6,12 @@ public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismGeneration
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Balance
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Prop21
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.LinearAlgebra.Matrix.StdBasis
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -156,15 +162,6 @@ theorem vecMulVec_ne_zero {w ψ : Fin n → K} (hw : w ≠ 0) (hψ : ψ ≠ 0) :
   have := congrFun (congrFun h i0) j0
   simp [vecMulVec_apply] at this
   tauto
-
-theorem dual_apply_eq_dot (f : Module.Dual K (Fin n → K)) (v : Fin n → K) :
-    f v = (fun i => f (Pi.single i 1)) ⬝ᵥ v := by
-  rw [LinearMap.pi_apply_eq_sum_univ f v, dotProduct, Finset.sum_congr rfl]
-  intro i _
-  rw [mul_comm, smul_eq_mul]
-  congr 2
-  funext j
-  simp [Pi.single_apply, eq_comm]
 
 theorem mulVec_mem_range_of_vecMul_eq_zero {N B : Matrix (Fin n) (Fin n) K}
     (hB : ∀ ψ ∈ Fsp N, ψ ᵥ* B = 0) (y : Fin n → K) : ∃ v, N *ᵥ v = B *ᵥ y := by
@@ -646,7 +643,7 @@ theorem two_le_finrank_Fsp (hn : 3 ≤ n) {N : Matrix (Fin n) (Fin n) K} (hNN : 
       ext ψ : 1
       simp
     rw [e]
-    exact Matrix.rank_transpose N
+    simpa only [Matrix.finrank_range_mulVecLin] using Matrix.rank_transpose N
   have hle : Module.finrank K (LinearMap.range N.mulVecLin) ≤
       Module.finrank K (LinearMap.ker N.mulVecLin) := by
     apply Submodule.finrank_mono
@@ -809,16 +806,6 @@ theorem exists_nilpotent_of_orderOf_eq [NeZero n] {p : ℕ} [Fact p.Prime] [Char
   {q | ∃ (s : Matrix.SpecialLinearGroup (Fin n) K) (t : K),
     (s : Matrix (Fin n) (Fin n) K) = 1 + t • N ∧ q = proj n K s}
 
-theorem mul_inv_coe (s : Matrix.SpecialLinearGroup (Fin n) K) :
-    (s : Matrix (Fin n) (Fin n) K) * ((s⁻¹ : Matrix.SpecialLinearGroup (Fin n) K) :
-      Matrix (Fin n) (Fin n) K) = 1 := by
-  rw [← Matrix.SpecialLinearGroup.coe_mul, mul_inv_cancel]; rfl
-
-theorem inv_mul_coe (s : Matrix.SpecialLinearGroup (Fin n) K) :
-    ((s⁻¹ : Matrix.SpecialLinearGroup (Fin n) K) : Matrix (Fin n) (Fin n) K) *
-      (s : Matrix (Fin n) (Fin n) K) = 1 := by
-  rw [← Matrix.SpecialLinearGroup.coe_mul, inv_mul_cancel]; rfl
-
 theorem commute_of_proj_commute [NeZero n] {p : ℕ} [Fact p.Prime] [CharP K p]
     {N : Matrix (Fin n) (Fin n) K} (hN : IsNilpotent N)
     {σ : Matrix.SpecialLinearGroup (Fin n) K}
@@ -831,7 +818,7 @@ theorem commute_of_proj_commute [NeZero n] {p : ℕ} [Fact p.Prime] [CharP K p]
   set Yi : Matrix (Fin n) (Fin n) K := ((σ⁻¹ : Matrix.SpecialLinearGroup (Fin n) K) :
     Matrix (Fin n) (Fin n) K) with hYi
   have hσY : (σ : Matrix (Fin n) (Fin n) K) * Yi = 1 := mul_inv_coe σ
-  have hYσ : Yi * (σ : Matrix (Fin n) (Fin n) K) = 1 := inv_mul_coe σ
+  have hYσ : Yi * (σ : Matrix (Fin n) (Fin n) K) = 1 := LinearFlag.coe_inv_mul_coe σ
   have key : c • (1 + N) = 1 + Yi * N * (σ : Matrix (Fin n) (Fin n) K) := by
     have h1 : Yi * ((1 + (1 : K) • N) * (σ : Matrix (Fin n) (Fin n) K)) =
         c • (1 + N) := by
@@ -931,7 +918,7 @@ theorem model_hGen (s q : projectiveSL n K)
   set Yi : Matrix (Fin n) (Fin n) K := ((σ⁻¹ : Matrix.SpecialLinearGroup (Fin n) K) :
     Matrix (Fin n) (Fin n) K) with hYi
   have hσY : (σ : Matrix (Fin n) (Fin n) K) * Yi = 1 := mul_inv_coe σ
-  have hYσ : Yi * (σ : Matrix (Fin n) (Fin n) K) = 1 := inv_mul_coe σ
+  have hYσ : Yi * (σ : Matrix (Fin n) (Fin n) K) = 1 := LinearFlag.coe_inv_mul_coe σ
   have hYN : Yi * N = N * Yi := inv_mul_comm_of_comm hσY hYσ hc
   have hw' : (σ : Matrix (Fin n) (Fin n) K) *ᵥ w ∈ Wsp N := by
     rw [mem_Wsp]
@@ -998,46 +985,9 @@ theorem model_huniq [Finite K] (hp2 : p ≠ 2) (hn : 3 ≤ n) (hN0 : N ≠ 0)
 
 end Framework
 
-theorem center_eq_bot_of_simple {S : Type*} [Group S] (hS : IsSimpleGroup S)
-    (hnab : ∃ a b : S, a * b ≠ b * a) : Subgroup.center S = ⊥ := by
-  rcases (Subgroup.center S).normal_of_characteristic.eq_bot_or_eq_top with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    have : a ∈ Subgroup.center S := by rw [h]; trivial
-    exact hab ((Subgroup.mem_center_iff.1 this b).symm)
-
 section Abstract
 
 variable {G : Type*} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem conj_injective_of_center_eq_bot (hZ : Subgroup.center G = ⊥) :
-    Function.Injective (MulAut.conj : G →* MulAut G) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro a ha
-  rw [Subgroup.mem_bot]
-  have : a ∈ Subgroup.center G := by
-    rw [Subgroup.mem_center_iff]
-    intro y
-    have := congrArg (fun f : MulAut G => f y) (MonoidHom.mem_ker.1 ha)
-    simp [MulAut.conj_apply] at this
-    exact (by simpa [mul_inv_eq_iff_eq_mul] using this : a * y = y * a).symm
-  rw [hZ] at this
-  exact this
-
-omit [Finite G] in
-theorem mul_conj_mul_inv_eq (α : MulAut G) (q : G) :
-    α * MulAut.conj q * α⁻¹ = MulAut.conj (α q) := by
-  ext y
-  simp [MulAut.conj_apply]
-
-theorem conj_mem_gLAPPrimeCoreOf {M : Type*} [Group M] {p : ℕ} {X : Subgroup M} {a c : M}
-    (ha : a ∈ GLAPPrimeCoreOf p X) (hc : c ∈ X) : c * a * c⁻¹ ∈ GLAPPrimeCoreOf p X := by
-  obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.1 ha
-  refine Subgroup.mem_map.2 ⟨(⟨c, hc⟩ : ↥X) * y * (⟨c, hc⟩ : ↥X)⁻¹,
-    (GLAPPrimeCore.normal p ↥X).conj_mem y hy _, ?_⟩
-  simp
 
 theorem gLAPPrimeCoreOf_eq_bot_of_framework (hZ : Subgroup.center G = ⊥) {p : ℕ} (hp : p.Prime)
     (g : G) (Gen T : Set G)
@@ -1048,7 +998,7 @@ theorem gLAPPrimeCoreOf_eq_bot_of_framework (hZ : Subgroup.center G = ⊥) {p : 
     (huniq : ∀ α : MulAut G, (orderOf α).Coprime p → (∀ q ∈ Gen ∪ T, α q = q) → α = 1)
     (H : Subgroup (MulAut G)) (hH : innerAut G ≤ H) (x : MulAut G) (hx : x = MulAut.conj g) :
     GLAPPrimeCoreOf p (H ⊓ Subgroup.centralizer ({x} : Set (MulAut G))) = ⊥ := by
-  have hinj := conj_injective_of_center_eq_bot hZ
+  have hinj := conj_injective_of_center_bot hZ
   set X := H ⊓ Subgroup.centralizer ({x} : Set (MulAut G)) with hX
   have hmemX : ∀ q ∈ Gen ∪ T, (MulAut.conj q : MulAut G) ∈ X := by
     intro q hq
@@ -1072,7 +1022,7 @@ theorem gLAPPrimeCoreOf_eq_bot_of_framework (hZ : Subgroup.center G = ⊥) {p : 
       have hcq := hmemX q (Or.inl hq)
       have h2 : (MulAut.conj q : MulAut G) * (MulAut.conj s)⁻¹ * (MulAut.conj q)⁻¹ ∈
           GLAPPrimeCoreOf p X := by
-        have := conj_mem_gLAPPrimeCoreOf (inv_mem hs) hcq
+        have := LocalAnalysis.GLTheoremB.mem_gLAPPrimeCoreOf_conj (inv_mem hs) hcq
         simpa [mul_assoc] using this
       have h3 := mul_mem hs h2
       have he : (MulAut.conj s : MulAut G) * ((MulAut.conj q : MulAut G) *
@@ -1102,12 +1052,12 @@ theorem gLAPPrimeCoreOf_eq_bot_of_framework (hZ : Subgroup.center G = ⊥) {p : 
   intro q hq
   have hcq := hmemX q hq
   have h2 : (MulAut.conj q : MulAut G) * α⁻¹ * (MulAut.conj q)⁻¹ ∈ GLAPPrimeCoreOf p X := by
-    have := conj_mem_gLAPPrimeCoreOf (inv_mem hα) hcq
+    have := LocalAnalysis.GLTheoremB.mem_gLAPPrimeCoreOf_conj (inv_mem hα) hcq
     simpa [mul_assoc] using this
   have h3 := mul_mem hα h2
   have he : α * ((MulAut.conj q : MulAut G) * α⁻¹ * (MulAut.conj q)⁻¹) =
       MulAut.conj (α q * q⁻¹) := by
-    have := mul_conj_mul_inv_eq α q
+    have := Fischer.mul_conj_mul_inv α q
     rw [map_mul, map_inv, ← this]
     group
   rw [he] at h3
@@ -1137,10 +1087,10 @@ theorem defCharInnerCoreFreeFamA_of_two_le :
   let e : S ≃* LinearFlag.projectiveSL (r + 1) (GaloisField q.p q.exponent) :=
     e0.trans ((CFSG.ClassicalModels.linearCatalogCandidateEquivPSL r q hv).trans
       (LinearCover.projectiveSpecialLinearEquivProjectiveSL (r + 1) _))
-  have hZ : Subgroup.center S = ⊥ := center_eq_bot_of_simple hS hnab
+  have hZ : Subgroup.center S = ⊥ := sd_center_eq_bot_of_simple hS hnab
   obtain ⟨g, rfl⟩ := hx
   have hord : orderOf g = q.p := by
-    rw [← orderOf_injective (MulAut.conj : S →* MulAut S) (conj_injective_of_center_eq_bot hZ) g]
+    rw [← orderOf_injective (MulAut.conj : S →* MulAut S) (conj_injective_of_center_bot hZ) g]
     exact hxo
   have hord0 : orderOf (e g) = q.p := by rw [MulEquiv.orderOf_eq e g]; exact hord
   have hn : 3 ≤ r + 1 := by omega

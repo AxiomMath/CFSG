@@ -48,7 +48,7 @@ theorem noL2At_sp_split (hK : ringChar K ≠ 2) {Ag : gsp r K} {l : K} (hl0 : l 
     intro v w
     simp only [invSMulOp, LinearMap.smul_apply, linA_apply, map_smul, LinearMap.smul_apply,
       smul_eq_mul]
-    rw [form_similitude hJ]
+    rw [SymplecticHigher.pairedSympForm_mulVec_of_formJ hJ]
     field_simp
   have hAns' : ∀ c : K, ((linA Ag : LinearMap.GeneralLinearGroup K (Fin r ⊕ Fin r → K)) :
       Module.End K (Fin r ⊕ Fin r → K)) ≠ c • 1 :=
@@ -90,7 +90,7 @@ theorem noL2At_sp_split (hK : ringChar K ≠ 2) {Ag : gsp r K} {l : K} (hl0 : l 
     have := congrArg (fun u : spCent r K Ag => (u : StatedSp r K)) hgab
     simp only [Subgroup.coe_mul] at this
     rw [show g = _ from this]
-    exact mul_mem (mem_sup_left h1) (mem_sup_right h2')
+    exact mul_mem (Subgroup.mem_sup_left h1) (Subgroup.mem_sup_right h2')
   have hZ := scalars_subgroupOf_le_center (H := StatedSp r K)
   have hW₁ : ∀ g ∈ spCent r K Ag, ∀ v ∈ VMl Ag l,
       ((g : GL (Fin r ⊕ Fin r) K) : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K) *ᵥ v ∈ VMl Ag l :=
@@ -143,7 +143,7 @@ theorem noL2At_sp_split (hK : ringChar K ≠ 2) {Ag : gsp r K} {l : K} (hl0 : l 
         (CatalogueBSymplecticB.sesqUnitaryIsometryEquiv _))
   exact noL2At_of_fix_blocks hZ (conjAut_sp_lift Ag) (fixSub_le Ag _) (fixSub_le Ag _)
     (fun B hB g hg => conj_mem_fixSub hW₁ hB hg) (fun B hB g hg => conj_mem_fixSub hW₂ hB hg)
-    ((commutator_le_self' _).trans hsplit) hB₁ hB₂
+    ((Subgroup.commutator_le_self _).trans hsplit) hB₁ hB₂
 
 theorem noL2At_stdSkew (hK : ringChar K ≠ 2) (hr : 3 ≤ r) :
     NoL2At (conjAut r K (stdSkewGsp r K)) := by

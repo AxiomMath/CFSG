@@ -2,6 +2,12 @@ module
 
 public import CFSG.LieType.Ree.BorelSelfNormalizers
 public import CFSG.LieType.Chevalley.GraphFixedSylowOpposition
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public noncomputable section
 
@@ -47,7 +53,7 @@ theorem pow_card_sub_one_mem_reeFixedPosUnipotent
   have hb' : b ∈ (t.reeFixedBorel K a : Set (ModGL t.tag K)) := hb
   rw [reeFixedBorel_eq_mul'] at hb'
   obtain ⟨u, hu, h, hh, rfl⟩ := hb'
-  obtain ⟨u', hu', e⟩ := exists_mul_pow_eq_mul_pow hu
+  obtain ⟨u', hu', e⟩ := mul_pow_mem_of_normalizes hu
     (reeFixedBorel_le_normalizer_reeFixedPosUnipotent (reeFixedTorus_le_reeFixedBorel hh))
     (Nat.card K - 1)
   have hhT : h ∈ torusGroup t.tag K := (Subgroup.mem_inf.1 hh).1
@@ -64,7 +70,7 @@ theorem not_dvd_index_reeFixedPosUnipotent
   have hxB : (x : ModGL t.tag K) ∈ t.reeFixedBorel K a := by
     rw [← reeGamma_inf_normalizer_reeFixedPosUnipotent]
     exact Subgroup.mem_inf.2 ⟨x.2,
-      mem_normalizer_of_mem_normalizer_subgroupOf reeFixedPosUnipotent_le_reeGamma hx⟩
+      AGLEmbedding.ParabHub.mem_normalizer_of_subgroupOf reeFixedPosUnipotent_le_reeGamma hx⟩
   exact pow_card_sub_one_mem_reeFixedPosUnipotent hxB
 
 end Sylow
@@ -83,8 +89,8 @@ theorem reeFixedPosUnipotent_inf_map_conj_eq_bot_iff
       (t.reeFixedPosUnipotent K a ⊓ (t.reeFixedPosUnipotent K a).map
         (MulAut.conj (canonicalRep (coxeterSystem t.tag) K w)).toMonoidHom).map
           (MulAut.conj b).toMonoidHom := by
-    rw [map_conj_mul, map_conj_mul, map_conj_eq_of_mem_normalizer (hBN hb'),
-      Subgroup.map_inf_eq _ _ _ (MulAut.conj b).injective, map_conj_eq_of_mem_normalizer (hBN hb)]
+    rw [map_conj_mul, map_conj_mul, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hBN hb'),
+      Subgroup.map_inf_eq _ _ _ (MulAut.conj b).injective, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hBN hb)]
   rw [hred, Subgroup.map_eq_bot_iff_of_injective _ (MulAut.conj b).injective]
   constructor
   · intro hbot
@@ -106,7 +112,7 @@ theorem reeFixedPosUnipotent_inf_map_conj_eq_bot_iff
           t.reeFixedOrbitUnipotent K a j := by
       rw [Subgroup.map_inf_eq _ _ _ (MulAut.conj _).injective,
         (canonical_weyl_root_transport t.tag K).1 w _ hroots, Set.image_image,
-        map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer hn)]
+        LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Subgroup.le_normalizer hn)]
       simp only [smul_inv_smul, Set.image_id']
       rfl
     have hle : rootSpan t.tag K ((fun α => w⁻¹ • α) '' t.fixedOrbitRoots j) ⊓
@@ -164,7 +170,7 @@ theorem large_Ree_Sylow_opposition
   set n₀ : t.reeGamma K a := ⟨_, hn₀⟩ with hn₀def
   have hPV : ((n₀ • PU : Sylow t.prime (t.reeGamma K a)) : Subgroup (t.reeGamma K a)) =
       (t.reeFixedNegUnipotent K a).subgroupOf (t.reeGamma K a) := by
-    rw [coe_smul_sylow_eq_map, hPU, map_conj_subgroupOf hUC, hn₀def,
+    rw [Glauberman.sylow_smul_subgroup_eq_map_conj, hPU, Timmesfeld.Bridge.map_conj_subgroupOf_eq hUC, hn₀def,
       map_conj_reeFixedPosUnipotent hw₀]
   set PV : Sylow t.prime (t.reeGamma K a) := n₀ • PU
   set UC := (t.reeFixedPosUnipotent K a).subgroupOf (t.reeGamma K a) with hUCdef
@@ -180,8 +186,8 @@ theorem large_Ree_Sylow_opposition
     intro S hS
     obtain ⟨c, hc⟩ := MulAction.exists_smul_eq (t.reeGamma K a) PU S
     have hSc : (S : Subgroup (t.reeGamma K a)) = UC.map (MulAut.conj c).toMonoidHom := by
-      rw [← hc, coe_smul_sylow_eq_map, hPU]
-    rw [hSc, map_conj_subgroupOf hUC] at hS ⊢
+      rw [← hc, Glauberman.sylow_smul_subgroup_eq_map_conj, hPU]
+    rw [hSc, Timmesfeld.Bridge.map_conj_subgroupOf_eq hUC] at hS ⊢
     have hamb : t.reeFixedPosUnipotent K a ⊓
         (t.reeFixedPosUnipotent K a).map (MulAut.conj (c : ModGL t.tag K)).toMonoidHom = ⊥ := by
       refine eq_bot_iff.2 fun x hx => ?_
@@ -205,17 +211,17 @@ theorem large_Ree_Sylow_opposition
     have hmapc : (t.reeFixedPosUnipotent K a).map
         (MulAut.conj (c : ModGL t.tag K)).toMonoidHom =
           (t.reeFixedNegUnipotent K a).map (MulAut.conj u).toMonoidHom := by
-      rw [← hbb, map_conj_mul, map_conj_mul, map_conj_eq_of_mem_normalizer
+      rw [← hbb, map_conj_mul, map_conj_mul, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28
         (reeFixedBorel_le_normalizer_reeFixedPosUnipotent hb'),
-        map_conj_reeFixedPosUnipotent hw₀, map_conj_mul, map_conj_eq_of_mem_normalizer
+        map_conj_reeFixedPosUnipotent hw₀, map_conj_mul, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28
         (reeFixedTorus_le_normalizer_reeFixedNegUnipotent hh)]
     refine ⟨⟨u, hUC hu⟩, hu, ?_⟩
-    rw [hmapc, map_conj_subgroupOf hVC]
+    rw [hmapc, Timmesfeld.Bridge.map_conj_subgroupOf_eq hVC]
   have hkey' : ∀ S : Sylow t.prime (t.reeGamma K a),
       (∃ u ∈ UC, (S : Subgroup (t.reeGamma K a)) = VC.map (MulAut.conj u).toMonoidHom) →
         UC ⊓ S = ⊥ := by
     rintro S ⟨u, hu, hS⟩
-    rw [hS, ← map_conj_self hu, ← Subgroup.map_inf_eq _ _ _ (MulAut.conj u).injective, hUV,
+    rw [hS, ← map_conj_self_of_mem hu, ← Subgroup.map_inf_eq _ _ _ (MulAut.conj u).injective, hUV,
       Subgroup.map_bot]
   have hAut : ∀ α : MulAut (t.reeGamma K a), ∃ (c : t.reeGamma K a)
       (β : MulAut (t.reeGamma K a)),
@@ -223,10 +229,10 @@ theorem large_Ree_Sylow_opposition
     intro α
     obtain ⟨c, hc⟩ := MulAction.exists_smul_eq (t.reeGamma K a) PU (α • PU)
     have hαU : UC.map α.toMonoidHom = UC.map (MulAut.conj c).toMonoidHom := by
-      rw [← hPU, ← coe_mulAut_smul_sylow, ← coe_smul_sylow_eq_map, hc]
+      rw [← hPU, ← coe_mulAut_smul_sylow, ← Glauberman.sylow_smul_subgroup_eq_map_conj, hc]
     set α₁ := (MulAut.conj c)⁻¹ * α with hα₁
     have hα₁U : UC.map α₁.toMonoidHom = UC := by
-      rw [map_mulAut_mul, hαU, ← map_mulAut_mul, inv_mul_cancel, map_mulAut_one]
+      rw [map_mul_toMonoidHom, hαU, ← map_mul_toMonoidHom, inv_mul_cancel, map_mulAut_one]
     have hS : UC ⊓ ((α₁ • PV : Sylow t.prime (t.reeGamma K a)) : Subgroup (t.reeGamma K a)) =
         ⊥ := by
       rw [coe_mulAut_smul_sylow, hPV, ← hα₁U, ← Subgroup.map_inf_eq _ _ _ α₁.injective, hUV,
@@ -234,8 +240,8 @@ theorem large_Ree_Sylow_opposition
     obtain ⟨u, hu, hu'⟩ := hkey _ hS
     rw [coe_mulAut_smul_sylow, hPV] at hu'
     refine ⟨c * u, (MulAut.conj u)⁻¹ * α₁, ?_, ?_, ?_⟩
-    · rw [map_mulAut_mul, hα₁U, ← map_inv, map_conj_self (inv_mem hu)]
-    · rw [map_mulAut_mul, hu', ← map_mulAut_mul, inv_mul_cancel, map_mulAut_one]
+    · rw [map_mul_toMonoidHom, hα₁U, ← map_inv, map_conj_self_of_mem (inv_mem hu)]
+    · rw [map_mul_toMonoidHom, hu', ← map_mul_toMonoidHom, inv_mul_cancel, map_mulAut_one]
     · rw [hα₁, map_mul]
       group
   exact ⟨⟨PU, hPU⟩, ⟨PV, hPV⟩, reeFixedPosUnipotent_inf_reeFixedNegUnipotent,

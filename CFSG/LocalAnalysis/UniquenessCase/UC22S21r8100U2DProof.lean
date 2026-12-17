@@ -10,6 +10,8 @@ import CFSG.LocalAnalysis.UniquenessCase.UC6S846h
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Facts13
 import CFSG.LocalAnalysis.AGL81TheoremCD.Section8.P812Fusion
 import CFSG.LocalAnalysis.StronglyEmbedded.Normalizer
+import CFSG.Mathlib.Data.Nat.Prime.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -40,7 +42,7 @@ theorem uc22r8u2d_normalizer_le {D : Data G}
     Subgroup.centralizer_le_normalizer _
   have hCM : centralizer (E : Set G) ≤ D.M :=
     (Subgroup.centralizer_le (Set.singleton_subset_iff.2 (hb.frame.mem 0))).trans
-      ((CFSG.RankThree.PartOne.StrongP.centralizer_singleton_le_normalizer_zpowers _).trans hNb)
+      ((ggSix_centralizer_le_normalizer_zpowers _).trans hNb)
   obtain ⟨y, hyNM, hyo⟩ := uc22r8u2d_exists_pElement hSg hL hK hne hset hLS hp hr hb.sylow
     hb.le_R hb.le_sup hb.frame.elem hb.omega
   have hY : IsStronglyPEmbedded p
@@ -134,7 +136,7 @@ theorem r8100U2_of_normalizer_le {D : Data G}
     exact hr.one_lt.ne hAr
   have hns := UC6S846.not_solvable_of_mem_calC hL
   have hrσ : r ∉ D.sig := fun h => hspr (UC6S846.sp_of_mem_sig hSg hns h)
-  have hr7 : 7 ≤ r := PartTwo.s13_seven_le_of_dvd hs hr hrs
+  have hr7 : 7 ≤ r := seven_le_of_prime_dvd_two_pow_sub_one hs hr hrs
   have hr2 : r ≠ 2 := by omega
   have h2 := uc22r8u2_pRank_le_two hSg h13 he hp hr hr7 hrσ
   have hLS : IsL2 (Bar2 L) n ∨ IsSz (Bar2 L) n := hcong.imp And.left And.left

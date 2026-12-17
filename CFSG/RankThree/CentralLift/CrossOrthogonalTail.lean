@@ -108,7 +108,7 @@ theorem tail_orthogonal_cross_splitting {p ℓ f : ℕ} (hp : p.Prime) (hp3 : 3 
         rintro rfl
         apply hx1
         change etaLift T π (ne_succ_of_lt h) (uSL 0) = 1
-        rw [LinearRoots.uSL_zero, map_one]
+        rw [ClassicalInvolution.G2D4Models.uSL_zero_tt, map_one]
       obtain ⟨hr1, hr2⟩ := (hlong i h).2.2.2.1 t ht
       rw [hr1]
       exact ⟨_, ⟨_, (hXmL i h _).2 ⟨t⁻¹, rfl⟩, _, hr2, rfl⟩, _, (hXpL i h _).2 ⟨-t⁻¹, rfl⟩, rfl⟩
@@ -118,7 +118,7 @@ theorem tail_orthogonal_cross_splitting {p ℓ f : ℕ} (hp : p.Prime) (hp3 : 3 
         rintro rfl
         apply hx1
         change rhoLift T π i₀ (uSL 0) = 1
-        rw [LinearRoots.uSL_zero, map_one]
+        rw [ClassicalInvolution.G2D4Models.uSL_zero_tt, map_one]
       obtain ⟨hr1, hr2⟩ := hrewS t ht
       rw [hr1]
       exact ⟨_, ⟨_, (hXmS _ h _).2 ⟨t⁻¹, rfl⟩, _, hr2, rfl⟩, _, (hXpS _ h _).2 ⟨-t⁻¹, rfl⟩, rfl⟩

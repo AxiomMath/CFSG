@@ -13,7 +13,7 @@ namespace CertificateChecks.KernelSpor.ONS
 
 open CFSG.KC.Enum CFSG.KS CFSG.KS.TW CFSG.KS.ONLin CFSG.ONSchreier CFSG.ONSchreier.Native
   CFSG.Sporadic.ON.Native CFSG.RankThree.Native
-open CertificateChecks.KernelSpor.ON (TT UU TT_lt x_get good_90 allBelowN_iff' peq_of)
+open CertificateChecks.KernelSpor.ON (TT UU TT_lt x_get good_90 peq_of)
 open CertificateChecks.KernelSpor.ON3 (LetM)
 open CertificateChecks.KernelSpor.ON8 (L onP sp agree lin_TT lin_UU)
 
@@ -47,7 +47,7 @@ theorem yArr_get {j p : Nat} (hj : j < 2) (hp : p < 245520) :
 
 theorem comm_check : onThreeCommOK (onSevenArr [6]) = true := by
   unfold onThreeCommOK
-  refine allBelowN_iff'.2 fun j hj => ?_
+  refine CH.allBelowN_iff'.2 fun j hj => ?_
   have hsz : onThreeYArrs.size = 2 := by simp [onThreeYArrs, onThreeY]
   have hj : j < 2 := hsz ▸ hj
   refine peq_of fun i hi => ?_
@@ -87,7 +87,7 @@ theorem tree_check :
   have hs : onThreeTreePts.size = 90 := rfl
   unfold onThreeTreeOK
   simp only [Bool.and_eq_true, beq_iff_eq]
-  refine ⟨⟨⟨rfl, rfl⟩, rfl⟩, allBelowN_iff'.2 fun k hk => ?_⟩
+  refine ⟨⟨⟨rfl, rfl⟩, rfl⟩, CH.allBelowN_iff'.2 fun k hk => ?_⟩
   rw [hs] at hk
   obtain ⟨h1, -, -, h4⟩ := tree_facts k hk
   have eP : ∀ i < 90, onThreeTreePts[i]! = tP i := fun i hi => by

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.L32NLem14331m
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NLem14331k
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -85,7 +86,7 @@ theorem caseI_index_F4 (h1434 : Lemma1434One_F4) (Xc : CaseI_F4 T L V g D e)
   have hTN : T ≤ Subgroup.normalizer (K₀G : Set G) := by
     intro t ht
     have htI : t ∈ I := (le_sup_right.trans le_sup_left : T ≤ I) ht
-    refine mem_normalizer_of_maps fun w hw => ?_
+    refine mem_normalizer_of_forall_conj_mem fun w hw => ?_
     obtain ⟨w', hw', rfl⟩ := hw
     exact ⟨⟨t, htI⟩ * w' * ⟨t, htI⟩⁻¹, hK₀n.conj_mem w' hw' _, rfl⟩
   have hIle : I ≤ K₀G ⊔ T := by

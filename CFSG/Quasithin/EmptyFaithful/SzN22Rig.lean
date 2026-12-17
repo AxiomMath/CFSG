@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.SzN19Sel
+import CFSG.Shared.Certificates.Kernel.Misc.Coset.C8081
 
 public section
 
@@ -75,7 +76,7 @@ section U33
 
 
 theorem isPGroup_outer_u33G : IsPGroup 2 (Outer U33G) := by
-  have hfin : Finite U33G := u33Pres_finite_card_le.1
+  have hfin : Finite U33G := CertificateChecks.KernelMiscCoset.C8081.card_le.1
   have hfinA : Finite (MulAut U33G) :=
     Finite.of_injective (fun f : MulAut U33G => (f : U33G → U33G)) DFunLike.coe_injective
   have hZ : Subgroup.center U33G = ⊥ := by

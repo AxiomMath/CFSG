@@ -13,8 +13,6 @@ public import CFSG.LocalAnalysis.ComponentInitial.SuzukiModelSchreier
 public import CFSG.RankThree.PartTwo.Sec12.Notation
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiTypes
 public import CFSG.RankThree.PartTwo.Sec8.Statements
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 
 public section
 
@@ -202,7 +200,7 @@ theorem ggSU6DiagInvertedKnown_holds : GGSU6DiagInvertedKnown := by
     simpa [LargeEvenInnSet] using hmem
   have hlt : (⊥ : Subgroup (MulAut (LargeEvenProj (LargeEvenSUGroup (Fin 6) K (2 ^ f))))) < U :=
     lt_of_le_of_ne bot_le (Ne.symm hUne)
-  obtain ⟨u, huU, hu1⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+  obtain ⟨u, huU, hu1⟩ := _root_.exists_mem_notMem_of_lt hlt
   replace hu1 : u ≠ 1 := by simpa using hu1
   obtain ⟨k, hk⟩ := IsPGroup.iff_orderOf.mp hU2 ⟨u, huU⟩
   rw [Subgroup.orderOf_mk] at hk

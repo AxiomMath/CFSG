@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotLeviRootSL2Sp
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotLeviSp6
+import CFSG.Shared.LocalAnalysis.ComponentInitial.SymplecticHigherAutomorphismData
 
 public section
 

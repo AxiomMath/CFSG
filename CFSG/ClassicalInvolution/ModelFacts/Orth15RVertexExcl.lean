@@ -24,7 +24,7 @@ theorem ne_two_of_isClassicalMember {G : Type} [Group G] [Finite G] {M : Subgrou
   intro hp2
   subst hp2
   obtain ⟨e⟩ := hM.nonempty_equiv
-  have cM := isCentralInvolution_of_isClassicalMember hM
+  have cM := IsClassicalMember.isCentralInvolution hM
   obtain ⟨bm, hbm⟩ : ∃ bm : ↥M, (bm : G) = b := ⟨⟨b, hM.mem⟩, rfl⟩
   set w := e (QuotientGroup.mk bm) with hw
   have hw1 : w ≠ 1 := by

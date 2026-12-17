@@ -26,6 +26,8 @@ public import Mathlib.GroupTheory.QuotientGroup.Basic
 public import Mathlib.Tactic
 
 import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.InvolvedQuotient
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 namespace CFSG
 end CFSG
@@ -523,24 +525,6 @@ did not elaborate), so it is not imported; the lemma is re-proved here under a d
 name, keeping this file self-contained.  (The dependency has since been reported fixed;
 the copy is kept to avoid coupling this file to its import graph.) -/
 
-/-- The centralizer of a subgroup is transported along a group isomorphism: for
-`e : G ≃* G'` and `P ≤ G`, one has `C_G(P)ᵉ = C_{G'}(Pᵉ)`. -/
-private theorem centralizer_map_eq_of_equiv {G G' : Type*} [Group G] [Group G']
-    (e : G ≃* G') (P : Subgroup G) :
-    (Subgroup.centralizer (P : Set G)).map e.toMonoidHom =
-      Subgroup.centralizer ((P.map e.toMonoidHom : Subgroup G') : Set G') := by
-  refine le_antisymm ?_ ?_
-  · simpa [Subgroup.coe_map] using
-      (Subgroup.map_centralizer_le_centralizer_image (s := (P : Set G)) (f := e.toMonoidHom))
-  · intro y hy
-    refine ⟨e.symm y, ?_, ?_⟩
-    · intro h hh
-      have hy' := hy (e h) (by exact Subgroup.mem_map.mpr ⟨h, hh, rfl⟩)
-      apply e.injective
-      rw [map_mul, map_mul]
-      simp [hy']
-    · simp
-
 /-! ## `Involved` plumbing -/
 
 /-- If `H` and `H'` are isomorphic, then `H` is involved in `G` iff `H'` is involved in
@@ -620,13 +604,6 @@ public theorem involved_of_involved_subgroup {H G : Type*} [Group H] [Group G]
 
 /-! ## `pStable`/`pStableLocal` are invariant under isomorphism -/
 
-/-- The normalizer of a subgroup is transported along a group isomorphism. -/
-private theorem normalizer_map_eq_of_equiv {G G' : Type*} [Group G] [Group G']
-    (e : G ≃* G') (P : Subgroup G) :
-    (Subgroup.normalizer (P : Set G)).map e.toMonoidHom =
-      Subgroup.normalizer ((P.map e.toMonoidHom : Subgroup G') : Set G') := by
-  simpa using (Subgroup.map_equiv_normalizer_eq P e)
-
 /-- The image of a subgroup under a group isomorphism is again normal when the original
 is normal (transport of normality along an isomorphism). -/
 private theorem map_normal_of_equiv {G G' : Type*} [Group G] [Group G'] (e : G ≃* G')
@@ -700,7 +677,7 @@ private theorem pStableLocal_iso_forward {p : ℕ} [Fact p.Prime] {G G' : Type*}
     calc
       C.map e.toMonoidHom =
           Subgroup.centralizer ((P.map e.toMonoidHom : Subgroup G') : Set G') := by
-        simpa [C] using (centralizer_map_eq_of_equiv (e := e) P)
+        simpa [C] using (map_centralizer_of_equiv (f := e) P)
       _ = C' := by
         rw [hPmap]
   -- the induced isomorphism `↥N ≃* ↥N'`

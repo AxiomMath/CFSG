@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.RonanG25BaseCore
 public import CFSG.Quasithin.Background.RonanG25Mod
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -220,7 +222,7 @@ theorem V_line {ρ : Γ →* SL(3, F)} (hρ : L1Rep ρ) :
     · obtain ⟨c, rfl⟩ := mem_lineSub.1 he
       obtain ⟨c', hc'⟩ := mem_Pt.1 (hρ.stab x)
       have hc'1 : c' = 1 :=
-        (eq_zero_or_one_of_card_two h2 c').resolve_left (scalar_ne_zero_of_stab x hc')
+        (eq_zero_or_eq_one_of_natCard_two h2 c').resolve_left (scalar_ne_zero_of_stab x hc')
       rw [actV_smul, actV_eq_smul, hc', hc'1, one_smul, sub_self]
       exact AddSubgroup.zero_mem _
     · rw [card_lineSub, h2, AddSubgroup.card_bot, mul_one]

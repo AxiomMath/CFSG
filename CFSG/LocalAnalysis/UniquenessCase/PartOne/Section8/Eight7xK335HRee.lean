@@ -3,30 +3,11 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight7xK335Inputs
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight7xK335HSylRange
 import CFSG.RankThree.PartTwo.Sec8.Item8KFacts2ProofReeConj
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8
-
-private theorem k335hr_centralizer_equiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    (w : X) :
-    Nonempty (↥(Subgroup.centralizer ({w} : Set X)) ≃*
-      ↥(Subgroup.centralizer ({e w} : Set Y))) := by
-  have hmap : (Subgroup.centralizer ({w} : Set X)).map e.toMonoidHom =
-      Subgroup.centralizer ({e w} : Set Y) := by
-    ext y
-    simp only [Subgroup.mem_map, Subgroup.mem_centralizer_iff, Set.mem_singleton_iff,
-      forall_eq, MulEquiv.coe_toMonoidHom]
-    constructor
-    · rintro ⟨x, hx, rfl⟩
-      rw [← map_mul, ← map_mul, hx]
-    · intro hy
-      refine ⟨e.symm y, ?_, e.apply_symm_apply y⟩
-      apply e.injective
-      rw [map_mul, map_mul, e.apply_symm_apply]
-      exact hy
-  exact ⟨((Subgroup.centralizer ({w} : Set X)).equivMapOfInjective e.toMonoidHom
-    e.injective).trans (MulEquiv.subgroupCongr hmap)⟩
 
 theorem k335ReeLocal_holds
     : K335ReeLocal := by
@@ -72,7 +53,7 @@ theorem k335ReeLocal_holds
     exact hordw
   obtain ⟨E'⟩ := CFSG.RankThree.PartTwo.Sec8.Item8KFacts2Proof.centralizer_mulEquiv_unitarySU a
     K₀ hK₀card _ hy
-  obtain ⟨E''⟩ := k335hr_centralizer_equiv e₀ ((w : (S : Subgroup X)) : X)
+  obtain ⟨E''⟩ := centralizer_equiv e₀ ((w : (S : Subgroup X)) : X)
   have hSw : (S : Subgroup X) ≤
       Subgroup.centralizer ({((w : (S : Subgroup X)) : X)} : Set X) := by
     intro s hs
@@ -82,7 +63,7 @@ theorem k335ReeLocal_holds
     subst hz
     exact congrArg Subtype.val (Subgroup.mem_center_iff.mp w.2 ⟨s, hs⟩).symm
   obtain ⟨φ, hφ, S', hS', hS'φ⟩ :=
-    k335_exists_sylow_le_range (k335_isSylowOf_top S) hSw (E''.trans E')
+    k335_exists_sylow_le_range (isSylowOf_top_of_sylow_three S) hSw (E''.trans E')
   refine ⟨GaloisField 2 (2 * (2 * a + 1)), inferInstance, Fintype.ofFinite _, ?_, φ, hφ, S', hS',
     hS'φ⟩
   rw [GaloisField.card 2 _ (by omega), ← pow_mul, mul_comm]

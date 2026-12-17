@@ -32,7 +32,7 @@ theorem pComponent_map_equiv {G H : Type*} [Group G] [Group H]
   obtain ⟨hchain, hcomponent, hminimal⟩ := (pComponent_iff_minimal_image p L).mp hL
   apply (pComponent_iff_minimal_image p _).mpr
   refine ⟨?_, ?_, ?_⟩
-  · have h := Components.chain_map e.toMonoidHom hchain
+  · have h := LocalAnalysis.GLTheoremA.I142N.isSubnormal_map e.toMonoidHom hchain
     rwa [Subgroup.map_top_of_surjective e.toMonoidHom e.surjective] at h
   · have h := (LocalComponents.equiv_iff (primeCoreQuotientEquiv p e)
       (L.map (QuotientGroup.mk' (pPrimeCore p G)))).mpr hcomponent
@@ -45,7 +45,7 @@ theorem pComponent_map_equiv {G H : Type*} [Group G] [Group H]
       apply (Subgroup.map_le_map_iff_of_injective (f := e.toMonoidHom) e.injective).mp
       rwa [hback]
     have hchain' : Open.IsSubnormal J' ⊤ := by
-      have h := Components.chain_map e.symm.toMonoidHom hJ
+      have h := LocalAnalysis.GLTheoremA.I142N.isSubnormal_map e.symm.toMonoidHom hJ
       rwa [Subgroup.map_top_of_surjective e.symm.toMonoidHom e.symm.surjective] at h
     have himage' : J'.map (QuotientGroup.mk' (pPrimeCore p G)) =
         L.map (QuotientGroup.mk' (pPrimeCore p G)) := by
@@ -79,3 +79,23 @@ theorem normalizerEquiv_coe {G H : Type*} [Group G] [Group H]
     (normalizerEquiv e S g).val = e g.val := rfl
 
 end CFSG.ComponentClassification.CatalogueBAlternating
+
+end
+
+namespace CFSG.ComponentClassification.GSThmB.QPUAlt
+open CFSG
+open Subgroup
+
+public theorem isPComponent_map_of_injective {X Y : Type*} [Group X] [Group Y] [Finite Y]
+    (φ : X →* Y) (hφ : Function.Injective φ) [φ.range.Normal] {L : Subgroup X}
+    (hL : IsPComponent 2 L) : IsPComponent 2 (L.map φ) := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  set e := MonoidHom.ofInjective hφ
+  have h1 := CatalogueBAlternating.pComponent_of_normal_subgroup 2 φ.range (L.map e.toMonoidHom)
+    (CatalogueBAlternating.pComponent_map_equiv 2 e L hL)
+  have h2 : (L.map e.toMonoidHom).map φ.range.subtype = L.map φ := by
+    rw [map_map]
+    rfl
+  rwa [h2] at h1
+
+end CFSG.ComponentClassification.GSThmB.QPUAlt

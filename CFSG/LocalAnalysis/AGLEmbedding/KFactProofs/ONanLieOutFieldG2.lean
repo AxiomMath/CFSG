@@ -21,7 +21,7 @@ theorem fixesNonLocalized_g2
     (hM : LieModel T .G2 0 2 f) (hq : f ≠ p) {α : MulAut T} (hαp : α ^ p = 1)
     (hαinn : α ∉ innerAut T) : FixesNonLocalized α := by
   have hadm : StatedLieAdmissible .G2 0 2 f := ((lieModel_untwisted_iff untwistedTag_G2).mp hM).2.1
-  have hf2 : 2 ≤ f := two_le_of_admissible_G2 hadm
+  have hf2 : 2 ≤ f := Quasithin.LieOver.lo1_two_le_of_g2 hadm
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨K, hKf, hKfin, hKcard, ⟨e⟩⟩ := exists_adjoint_equiv untwistedTag_G2 hM
   obtain ⟨hα'inn, hα'ord⟩ := congr_noninner_prime hp e hαp hαinn
@@ -54,7 +54,7 @@ theorem fixesNonLocalized_g2
   obtain ⟨hsimple, hnc⟩ := fixedFieldImage_simple_of_quasisimple σ hq'
   have hM' : LieModel T .G2 0 2 (p * f₀) := by rw [← hff]; exact hM
   have hKcard' : Nat.card K = 2 ^ (p * f₀) := by rw [← hff]; exact hKcard
-  have hadm' : StatedLieAdmissible .G2 0 2 f₀ := admissible_G2 hf₀2
+  have hadm' : StatedLieAdmissible .G2 0 2 f₀ := CFSG.Open.StatedAPI.statedLieAdmissible_G2_two hf₀2
   exact FixesNonLocalized.of_fixedFacts
     (exc_fixedFacts_of_conj_entrywise untwistedTag_G2 hp hadm' hKcard' e hM' α σ hσord
       (MulAut.conj h0) hh0 hJC1 hsimple hnc (hNL .G2 (Or.inl rfl) σ))

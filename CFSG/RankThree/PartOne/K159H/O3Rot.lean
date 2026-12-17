@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.K159H.O3Omega
 public import CFSG.RankThree.PartOne.K159H.O3Restrict
 public import CFSG.RankThree.PartOne.KC.OrthogonalBinaryDickson
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public noncomputable section
 
@@ -88,7 +89,7 @@ theorem polar_tail_eq_zero_iff (hreg : (polarBilin qA).Nondegenerate) (z : (Fin 
 
 theorem regular_tailSub (hreg : (polarBilin qA).Nondegenerate) :
     (polarBilin ((quadTail r qA).restrict (tailSub K A r))).Nondegenerate := by
-  refine nondegenerate_polarBilin_of_forall fun x hx => ?_
+  refine nondegenerate_polarBilin fun x hx => ?_
   have hx1 : (x : (Fin r ⊕ Fin r → K) × A).1 = 0 := x.2
   have hx2 : (x : (Fin r ⊕ Fin r → K) × A).2 = 0 := by
     refine eq_zero_of_polar_eq_zero hreg fun a => ?_

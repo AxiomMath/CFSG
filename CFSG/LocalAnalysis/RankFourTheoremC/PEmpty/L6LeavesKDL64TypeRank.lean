@@ -8,6 +8,7 @@ public import CFSG.GH74.Filter.Orthogonal.SymplecticSix
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanD2PRankFive
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Proving.BigPrimes
 public import CFSG.Sporadic.Co1.Module.InvGroupBase
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -17,12 +18,6 @@ open CFSG.Open
 open CFSG.ComponentClassification.CatFactsSp4 (card_center_dvd_hopfMultiplier)
 open CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster
   (kernelTrivialAt_iff_of_mulEquiv not_dvd_card_hopfMultiplier_of_kernelTrivialAt)
-
-theorem finite_field_card_eq_pow (K : Type) [Field K] [Finite K] :
-    ∃ ℓ m : ℕ, ℓ.Prime ∧ 1 ≤ m ∧ Nat.card K = ℓ ^ m := by
-  have := Fintype.ofFinite K
-  obtain ⟨ℓ, -, m, hℓ, hc⟩ := FiniteField.card' K
-  exact ⟨ℓ, (m : ℕ), hℓ, m.pos, by rw [Nat.card_eq_fintype_card, hc]⟩
 
 theorem genericOrders_PSL_fst (n p f : ℕ) :
     (CFSG.Blueprint.Multiplier.genericOrders .PSL n p f).1 = Nat.gcd n (p ^ f - 1) := rfl
@@ -87,7 +82,7 @@ theorem kdL64TypeRank_of_inputs
     rcases hI with ⟨K, hKf, hKfin, hdvd, ⟨θ⟩⟩ |
       ⟨q, K, hKf, hKfin, hcardK, hpq, ⟨θ⟩⟩ | ⟨hp5', hco⟩ | h4 | h5
     ·
-      obtain ⟨ℓ, m, hℓ, hm1, hcard⟩ := finite_field_card_eq_pow K
+      obtain ⟨ℓ, m, hℓ, hm1, hcard⟩ := GH74.Generic.exists_prime_pow_card K
       have hdvdq : p ∣ ℓ ^ m - 1 := by
         rw [← hcard]
         exact hdvd
@@ -95,7 +90,7 @@ theorem kdL64TypeRank_of_inputs
         ⟨hℓ, hm1, by omega, fun h => by simp only [Prod.mk.injEq] at h; omega,
           fun h => by simp only [Prod.mk.injEq] at h; omega⟩
       have hmodel : CFSG.Models.LieModel (StatedProj (StatedSL p K)) .PSL p ℓ m :=
-        CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.lieModel_of_classical
+        Quasithin.B69K.OddCovers.lieModel_of_stated
           ⟨hadm, K, hKf, hKfin, hcard, ⟨MulEquiv.refl _⟩⟩
       have hfin := CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.finite_and_card_hopf hGA
         hmodel
@@ -117,7 +112,7 @@ theorem kdL64TypeRank_of_inputs
         (by rw [exceptionalOrders_PSL_of_five_le p ℓ m hp5]; exact hp.not_dvd_one)
       omega
     ·
-      obtain ⟨ℓ, m, hℓ, -, hcard⟩ := finite_field_card_eq_pow K
+      obtain ⟨ℓ, m, hℓ, -, hcard⟩ := GH74.Generic.exists_prime_pow_card K
       have hqd : q ∣ ℓ ^ m := by
         rw [← hcard, hcardK]
         exact dvd_pow_self q two_ne_zero
@@ -133,7 +128,7 @@ theorem kdL64TypeRank_of_inputs
       have hadm : CFSG.Open.StatedLieAdmissible .PSU p ℓ k :=
         ⟨hℓ, hk1, by omega, fun h => by simp only [Prod.mk.injEq] at h; omega⟩
       have hmodel : CFSG.Models.LieModel (StatedProj (StatedSU p (ℓ ^ k) K)) .PSU p ℓ k :=
-        CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.lieModel_of_classical
+        Quasithin.B69K.OddCovers.lieModel_of_stated
           ⟨hadm, K, hKf, hKfin, hcardK, ⟨MulEquiv.refl _⟩⟩
       have hfin := CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.finite_and_card_hopf hGA
         hmodel
@@ -175,7 +170,7 @@ theorem kdL64TypeRank_of_inputs
       rw [← CFSG.SectionRank.pRank_quotient_eq (Subgroup.center L) hZ5]
       exact h3S
     ·
-      have hmodel := CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.lieModel_of_classical h4
+      have hmodel := Quasithin.B69K.OddCovers.lieModel_of_stated h4
       have hfin := CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.finite_and_card_hopf hGA
         hmodel
       obtain ⟨-, K, hKf, hKfin, hK, ⟨θ⟩⟩ := h4

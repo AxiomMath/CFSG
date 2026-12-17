@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixOrderPAutClassicalOmPlus
 public import CFSG.LocalAnalysis.StandardType.GGPsiDiagInnerMinus
+import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 
@@ -61,7 +63,7 @@ theorem exists_orth_conj_minus_le (hp2 : p ≠ 2) (hζo : orderOf ζ = p)
     (hAO : A ≤ LargeEvenOrthGroup (StatedQuadMinus n K b c)) (hA : IsElemAbelian p A) :
     ∃ g ∈ LargeEvenOrthGroup (StatedQuadMinus n K b c), ∃ χ : Fin (n - 1) → A →* Kˣ,
       ∀ x : A, g * (x : GL (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) K) * g⁻¹ =
-        TauCeti.diagGL (minusUnits fun k => χ k x) := by
+        Matrix.GeneralLinearGroup.diagonal (minusUnits fun k => χ k x) := by
   rw [← coe_quadMinus n K b c] at hAO ⊢
   exact exists_orth_conj_diag_le (nondegenerate_polarBilin_quadMinus_of_finite n K hirr) hp2 hζo
     (finrank_le_of_singular_quadMinus hirr hn) (isHypCoord_quadMinus b c)
@@ -112,29 +114,29 @@ variable {K : Type} [Field K] {p : ℕ} {ζ : Kˣ} {m : ℕ}
 
 @[expose] noncomputable def minusTorusGL (hζ : ζ ^ p = 1) :
     (Fin m → Multiplicative (ZMod p)) →* GL (Fin m ⊕ Fin m ⊕ Fin 2) K :=
-  TauCeti.diagGL.comp (minusHom.comp ((TableBSymp.zmodPowHom hζ).compLeft (Fin m)))
+  Matrix.GeneralLinearGroup.diagonal.comp (minusHom.comp ((TableBSymp.zmodPowHom hζ).compLeft (Fin m)))
 
 theorem minusTorusGL_apply (hζ : ζ ^ p = 1) (a : Fin m → Multiplicative (ZMod p)) :
-    minusTorusGL hζ a = TauCeti.diagGL (minusUnits fun i => TableBSymp.zmodPowHom hζ (a i)) :=
+    minusTorusGL hζ a = Matrix.GeneralLinearGroup.diagonal (minusUnits fun i => TableBSymp.zmodPowHom hζ (a i)) :=
   rfl
 
 theorem isElemAbelian_range_minusTorusGL (hζ : ζ ^ p = 1) :
     IsElemAbelian p (minusTorusGL (K := K) (m := m) hζ).range := by
   rw [MonoidHom.range_eq_map]
-  refine isElemAbelian_map _ ⟨⟨⟨fun a b => Subtype.ext (mul_comm _ _)⟩⟩, fun a _ => ?_⟩
+  refine ExcFrames.isElemAbelian_map_frame _ ⟨⟨⟨fun a b => Subtype.ext (mul_comm _ _)⟩⟩, fun a _ => ?_⟩
   exact TableBSymp.pow_card_eq_one_zmod a
 
 theorem minusTorusGL_injective [NeZero p] (hζ : ζ ^ p = 1) (hζo : orderOf ζ = p) :
     Function.Injective (minusTorusGL (K := K) (m := m) hζ) := by
   rw [injective_iff_map_eq_one]
   intro a ha
-  have ha' : TauCeti.diagGL (minusUnits fun i => TableBSymp.zmodPowHom hζ (a i)) =
-      TauCeti.diagGL 1 := by
+  have ha' : Matrix.GeneralLinearGroup.diagonal (minusUnits fun i => TableBSymp.zmodPowHom hζ (a i)) =
+      Matrix.GeneralLinearGroup.diagonal 1 := by
     rw [map_one]
     exact ha
   funext i
   exact (TableBSymp.zmodPowHom_eq_one_iff hζ hζo).mp
-    (congrFun (TauCeti.diagGL_injective ha') (Sum.inl i))
+    (congrFun (Matrix.GeneralLinearGroup.diagonal_injective ha') (Sum.inl i))
 
 theorem card_range_minusTorusGL [NeZero p] (hζ : ζ ^ p = 1) (hζo : orderOf ζ = p) :
     Nat.card (minusTorusGL (K := K) (m := m) hζ).range = p ^ m := by
@@ -144,8 +146,8 @@ theorem card_range_minusTorusGL [NeZero p] (hζ : ζ ^ p = 1) (hζo : orderOf ζ
 
 theorem diagGL_minusUnits_commute (t : Fin m → Kˣ) (hζ : ζ ^ p = 1)
     (a : Fin m → Multiplicative (ZMod p)) :
-    TauCeti.diagGL (minusUnits t) * minusTorusGL hζ a =
-      minusTorusGL hζ a * TauCeti.diagGL (minusUnits t) := by
+    Matrix.GeneralLinearGroup.diagonal (minusUnits t) * minusTorusGL hζ a =
+      minusTorusGL hζ a * Matrix.GeneralLinearGroup.diagonal (minusUnits t) := by
   rw [minusTorusGL_apply, ← map_mul, ← map_mul, mul_comm]
 
 @[expose] def minusSwap : Equiv.Perm (Fin m ⊕ Fin m ⊕ Fin 2) where
@@ -169,9 +171,9 @@ theorem minusSwap_mem_orth :
     exact Finset.sum_congr rfl fun i _ => mul_comm _ _
 
 theorem diagGL_minusUnits_mem_orth (t : Fin (n - 1) → Kˣ) :
-    TauCeti.diagGL (minusUnits t) ∈ LargeEvenOrthGroup (StatedQuadMinus n K b c) :=
+    Matrix.GeneralLinearGroup.diagonal (minusUnits t) ∈ LargeEvenOrthGroup (StatedQuadMinus n K b c) :=
   TableBSymp.mem_orthGroup_of_isometry fun v => by
-    rw [TauCeti.diagGL_coe]
+    rw [Matrix.GeneralLinearGroup.coe_diagonal_apply]
     simp only [StatedQuadMinus, Matrix.mulVec_diagonal, minusUnits, Sum.elim_inl, Sum.elim_inr,
       Pi.one_apply, Units.val_one, one_mul]
     congr 3
@@ -244,11 +246,11 @@ theorem exists_conj_mem_centralizer_split_minus {G : Type} [Group G] [Finite G] 
     omega_le_orth _ (hjr ▸ ⟨u, rfl⟩)
   have hxp : j u ^ p = 1 := by rw [← map_pow, hup, map_one]
   obtain ⟨g, hgO, χ, hχ⟩ := exists_orth_conj_minus_le hp2 hζ hirr (by omega)
-    (Subgroup.zpowers_le.mpr hxO) (isElemAbelian_zpowers hxp)
+    (Subgroup.zpowers_le.mpr hxO) (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hxp)
   have hgx := hχ ⟨j u, Subgroup.mem_zpowers _⟩
   set T := (minusTorusGL (K := K) (m := n - 1) hζp).range with hT
   set E := T.map (MulAut.conj g⁻¹).toMonoidHom with hE
-  have hEel : IsElemAbelian p E := isElemAbelian_map _ (isElemAbelian_range_minusTorusGL hζp)
+  have hEel : IsElemAbelian p E := ExcFrames.isElemAbelian_map_frame _ (isElemAbelian_range_minusTorusGL hζp)
   have hEcard : Nat.card E = p ^ (n - 1) := by
     rw [hE, Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective,
       card_range_minusTorusGL hζp hζ]
@@ -257,7 +259,7 @@ theorem exists_conj_mem_centralizer_split_minus {G : Type} [Group G] [Finite G] 
     refine Subgroup.map_mono ?_
     rintro _ ⟨a, rfl⟩
     exact minusTorusGL_mem_omega hζp hodd a
-  set D := TauCeti.diagGL (minusUnits fun k => χ k ⟨j u, Subgroup.mem_zpowers _⟩) with hD
+  set D := Matrix.GeneralLinearGroup.diagonal (minusUnits fun k => χ k ⟨j u, Subgroup.mem_zpowers _⟩) with hD
   have hu' : j u = g⁻¹ * D * g := by
     rw [← hgx]
     group

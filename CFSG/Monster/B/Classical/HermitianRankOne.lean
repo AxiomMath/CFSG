@@ -20,8 +20,6 @@ open scoped LinearAlgebra.Projectivization
 @[expose] noncomputable def R (p : ℙ F4 (Fin 3 → F4)) : Matrix (Fin 3) (Fin 3) F4 :=
   Matrix.vecMulVec p.rep fun i => p.rep i ^ 2
 
-theorem cube_eq_one_of_ne_zero : ∀ a : F4, a ≠ 0 → a * a ^ 2 = 1 := by decide
-
 theorem R_mk (v : Fin 3 → F4) (hv : v ≠ 0) :
     R (Projectivization.mk F4 v hv) = Matrix.vecMulVec v fun i => v i ^ 2 := by
   obtain ⟨a, ha⟩ := Projectivization.exists_smul_eq_mk_rep F4 v hv

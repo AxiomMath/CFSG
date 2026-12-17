@@ -1,6 +1,10 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.Elem
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -51,7 +55,7 @@ theorem exists_fixed_mul {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {z : G} (hz : 
     _ = q * s₀ := by rw [← hs₀sq]; group
 
 theorem commutator_le_zOf {Q : Subgroup G} (hcl : ⁅⁅Q, Q⁆, Q⁆ = ⊥) : ⁅Q, Q⁆ ≤ zOf Q :=
-  le_inf (commutator_le_left_of_normalizes Subgroup.le_normalizer)
+  le_inf (commutator_le_left_of_le_normalizer Subgroup.le_normalizer)
     (Subgroup.commutator_eq_bot_iff_le_centralizer.mp hcl)
 
 theorem commutator_le_centralizer_of_fixed {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {z : G}
@@ -60,7 +64,7 @@ theorem commutator_le_centralizer_of_fixed {p : ℕ} (hp : p.Prime) (hp2 : p ≠
     ⁅Q, zpowers z⁆ ≤ centralizer ({y} : Set G) := by
   rw [Subgroup.commutator_le]
   intro q hq g hg
-  rcases mem_zpowers_cases hz hg with h | h
+  rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hz hg with h | h
   · rw [h]
     simp
   · rw [h]
@@ -71,7 +75,7 @@ theorem commutator_le_centralizer_of_fixed {p : ℕ} (hp : p.Prime) (hp2 : p ≠
       rw [hwdef]
       calc z * (q * (z * q⁻¹ * z⁻¹)) * z⁻¹
           = (z * q * z⁻¹) * (z * (z * q⁻¹ * z⁻¹) * z⁻¹) := by group
-        _ = (z * q * z⁻¹) * q⁻¹ := by rw [conj_conj_of_mul_self hz q⁻¹]
+        _ = (z * q * z⁻¹) * q⁻¹ := by rw [conj_conj_eq_of_mul_self hz q⁻¹]
         _ = (q * (z * q⁻¹ * z⁻¹))⁻¹ := by group
     set w : G := ⁅q, z⁆ with hw
     have hcZ : ⁅w, y⁆ ∈ zOf Q :=
@@ -101,7 +105,7 @@ theorem eq_commutator_of_fixed {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {z : G} 
     {Q : Subgroup G} (hzQ : z ∈ normalizer (Q : Set G)) (hexp : ∀ x ∈ Q, x ^ p = 1)
     (hQ' : ⁅Q, Q⁆ = zOf Q) (hfix : ∀ y ∈ Q, z * y * z⁻¹ = y → y ∈ zOf Q) :
     ⁅Q, zpowers z⁆ = Q := by
-  have hRQ : ⁅Q, zpowers z⁆ ≤ Q := commutator_le_left_of_normalizes (Subgroup.zpowers_le.mpr hzQ)
+  have hRQ : ⁅Q, zpowers z⁆ ≤ Q := commutator_le_left_of_le_normalizer (Subgroup.zpowers_le.mpr hzQ)
   apply le_antisymm hRQ
   have hdec : ∀ q ∈ Q, ∃ b ∈ zOf Q, ∃ s ∈ ⁅Q, zpowers z⁆, q = b * s := by
     intro q hq

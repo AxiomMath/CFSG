@@ -41,7 +41,7 @@ theorem quadPlus_three_component_a6
     (Or.inl (by norm_num)) (Or.inl (by norm_num))
   have hrq : CFSG.IsQuasisimple (rhoGL (K := K)).range :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv eD hq
-  obtain ⟨eS⟩ := nonempty_centerQuotient_equiv_range hSL rhoGL (ne_bot_of_isQuasisimple hrq)
+  obtain ⟨eS⟩ := HarrisLit.T1.P51e.Orth.nonempty_centerQuotient_range hSL rhoGL (LocalAnalysis.RankThreeTheoremC.Generic41Spor.a10t1_sub_quasi_ne_bot hrq)
   let eTot : M ⧸ Subgroup.center M ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 4) K :=
     (QuotientGroup.congr _ _ eM (Subgroup.map_center_eq eM)).trans eS.symm
   have hadm : StatedLieAdmissible .PSL 4 p e :=
@@ -177,7 +177,7 @@ theorem orthogonal_derived_lieModel_ne {k W : Type} [Field k] [Finite k] [AddCom
   have : IsSimpleGroup (ProjOrthDerived Q₀) :=
     (LieType.Simplicity.fam_classical_converse _ ⟨τ', n', p, e, hstated⟩).2.2
   obtain ⟨eP⟩ := nonempty_centerQuotient_equiv_projOrthDerived Q₀ hq
-  exact ⟨hq, τ', n', hne, hadm, LieType.CurtisTits.lieModel_of_mulEquiv eP.symm
+  exact ⟨hq, τ', n', hne, hadm, Blueprint.LieModel.of_mulEquiv eP.symm
     (Or.inl ⟨htag, hstated⟩)⟩
 open CFSG.RankThree.PartOne.KCOrthogonalDescent in
 theorem a6CentreForm_orthogonal

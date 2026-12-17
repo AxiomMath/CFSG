@@ -3,6 +3,7 @@ module
 public import CFSG.CharacterTheory.Semidihedral.Principal.DihedralCentralTransferKernel
 public import CFSG.CharacterTheory.Wreathed.BrauerWongFocal
 public import CFSG.CharacterTheory.Wreathed.CyclicWeakClosure
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic_2
 
 public section
 
@@ -11,14 +12,6 @@ namespace CFSG.Wreathed.OddEigenCyclicActor
 open scoped Pointwise
 
 universe u v
-
-theorem oddCore_map_equiv_le {X : Type u} {Y : Type v} [Group X] [Group Y] [Finite X]
-    (f : X ≃* Y) :
-    (CFSG.oddCore X).map f.toMonoidHom ≤ CFSG.oddCore Y := by
-  apply le_sSup
-  refine ⟨Subgroup.Normal.map inferInstance _ f.surjective, ?_⟩
-  rw [Subgroup.card_map_of_injective f.injective]
-  exact CFSG.Wreathed.weakClosure_oddCore_card X
 
 theorem normal_two_complement_subgroupOf {H : Type u} [Group H] [Finite H] (N : Subgroup H)
     [N.Normal] (hodd : Odd (Nat.card N)) (hidx : ∃ k : ℕ, N.index = 2 ^ k) (L : Subgroup H) :
@@ -164,7 +157,7 @@ theorem centralizer_inf_eq_bot {G : Type u} [Group G] [Finite G] (E A : Subgroup
     rw [Subgroup.orderOf_mk]
     exact ha2
   have hba : (⟨b, hbA⟩ : A) = ⟨a, haA⟩ :=
-    CFSG.Semidihedral.Principal.eq_of_orderOf_eq_two_of_isCyclic hb2 ha2'
+    eq_of_orderOf_two hb2 ha2'
   apply haK
   have h := b.property.1
   rwa [show (b : G) = a from congrArg Subtype.val hba] at h

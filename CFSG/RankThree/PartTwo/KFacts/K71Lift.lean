@@ -5,6 +5,7 @@ import CFSG.RankThree.PartTwo.KFacts.K72Moving
 import CFSG.RankThree.PartTwo.KFacts.K73Lines
 import CFSG.RankThree.Asc83Table.E9
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -13,31 +14,6 @@ namespace CFSG.RankThree.PartTwo.KFacts
 open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec4
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
-
-theorem eq_one_of_mem_aschbacherSolvableCore_of_pow {x : L}
-    (hx : x ∈ aschbacherSolvableCore 3 L) {j : ℕ} (hxj : x ^ 3 ^ j = 1) : x = 1 := by
-  have h1 : orderOf x ∣ 3 ^ j := orderOf_dvd_of_pow_eq_one hxj
-  have h2 : orderOf x ∣ Nat.card (aschbacherSolvableCore 3 L) := by
-    rw [show orderOf x = orderOf (⟨x, hx⟩ : aschbacherSolvableCore 3 L) from
-      Subgroup.orderOf_coe ⟨x, hx⟩]
-    exact orderOf_dvd_natCard _
-  have hcop : Nat.Coprime (3 ^ j) (Nat.card (aschbacherSolvableCore 3 L)) :=
-    Nat.Coprime.pow_left _ ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr
-      (not_three_dvd_card_aschbacherSolvableCore L))
-  have h3 : orderOf x ∣ 1 := by
-    rw [← Nat.Coprime.gcd_eq_one hcop]
-    exact Nat.dvd_gcd h1 h2
-  exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp h3)
-
-theorem thetaQuotMulAut_compAction_of_mem {d : G} (hdL : d ∈ L)
-    (hd : d ∈ Subgroup.normalizer (L : Set G)) :
-    thetaQuotMulAut L (compAction L ⟨d, hd⟩) =
-      MulAut.conj (QuotientGroup.mk' (aschbacherSolvableCore 3 L) ⟨d, hdL⟩) := by
-  ext y
-  obtain ⟨l, rfl⟩ := QuotientGroup.mk_surjective y
-  rw [thetaQuotMulAut_mk, MulAut.conj_apply, QuotientGroup.mk'_apply, ← QuotientGroup.mk_inv,
-    ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
-  congr 1
 
 theorem inducedAutHom_eq_conj_of_mem {M : Type*} [Group M]
     (e : L ⧸ aschbacherSolvableCore 3 L ≃* M) {d : G} (hdL : d ∈ L)
@@ -106,7 +82,7 @@ theorem exists_lift_of_le_barCentralizer {a : G} (ha : a ∈ Subgroup.normalizer
     have hxk : x ^ 3 ^ k = 1 := by
       have h1 : (⟨(x : G), hx⟩ : E) ^ 3 ^ k = 1 := by rw [← hk]; exact pow_orderOf_eq_one _
       exact Subtype.ext (by simpa using congrArg Subtype.val h1)
-    exact eq_one_of_mem_aschbacherSolvableCore_of_pow hxθ hxk
+    exact Sec11.eq_one_of_mem_theta_of_pow_eq_one hxθ hxk
   have hle : Sec8.imageModTheta L E ≤ Ebar := by
     rintro _ ⟨x, hx, rfl⟩
     exact hmemP x hx
@@ -131,7 +107,7 @@ theorem exists_lift_of_le_barCentralizer {a : G} (ha : a ∈ Subgroup.normalizer
   have hθ0 : Nat.card θ ≠ 0 := Nat.card_pos.ne'
   have hfac : (Nat.card P').factorization 3 = k := by
     rw [hP', Subgroup.card_map_of_injective L.subtype_injective, hcardP, hk,
-      Nat.factorization_mul hθ0 (pow_ne_zero _ (by norm_num)), Finsupp.add_apply,
+      Nat.factorization_mul hθ0 (pow_ne_zero _ (by norm_num)), add_apply,
       Nat.factorization_eq_zero_of_not_dvd hθ3, Nat.Prime.factorization_pow Nat.prime_three,
       Finsupp.single_eq_same, zero_add]
   have hcardQ : Nat.card E = 3 ^ k := by
@@ -194,14 +170,6 @@ theorem isInnerAut_of_pow_of_pow_three {M : Type*} [Group M] {τ : MulAut M} (h3
       rw [← pow_mul, show 2 * 2 = 3 + 1 from rfl, pow_add, h3, one_mul, pow_one]
     rw [h]
     exact Subgroup.pow_mem _ hτ 2
-
-theorem pow_three_eq_one_of_mem_closure_pair {M : Type*} [Group M] {x y : M}
-    (hxy : x * y = y * x) (hx3 : x ^ 3 = 1) (hy3 : y ^ 3 = 1) {z : M}
-    (hz : z ∈ Subgroup.closure ({x, y} : Set M)) : z ^ 3 = 1 := by
-  obtain ⟨i, j, -, -, rfl⟩ := exists_pow_mul_pow_of_mem_closure_pair hxy hx3 hy3 hz
-  have hc : Commute (x ^ i) (y ^ j) := (show Commute x y from hxy).pow_pow i j
-  rw [hc.mul_pow, ← pow_mul, ← pow_mul, mul_comm i, mul_comm j, pow_mul, pow_mul, hx3, hy3,
-    one_pow, one_pow, one_mul]
 
 theorem commute_of_mem_closure_pair {M : Type*} [Group M] {x y : M} (hxy : x * y = y * x)
     (hx3 : x ^ 3 = 1) (hy3 : y ^ 3 = 1) {z w : M} (hz : z ∈ Subgroup.closure ({x, y} : Set M))
@@ -297,7 +265,7 @@ theorem exists_E81 {c a : G} (hcL : L ≤ Subgroup.centralizer {c})
     intro e he
     have heL := hEL he
     have h1 : QuotientGroup.mk' (aschbacherSolvableCore 3 L) ⟨e, heL⟩ ^ 3 = 1 :=
-      pow_three_eq_one_of_mem_closure_pair hy hy₁3 hy₂3 (hqE ⟨e, heL⟩ he)
+      pow_three_of_mem_closure_pair hy hy₁3 hy₂3 (hqE ⟨e, heL⟩ he)
     have h2 : (⟨e, heL⟩ : L) ^ 3 = 1 :=
       hinj _ (by simpa using E.pow_mem he 3) (by rw [map_pow, h1])
     simpa using congrArg Subtype.val h2
@@ -383,7 +351,7 @@ theorem exists_E81 {c a : G} (hcL : L ≤ Subgroup.centralizer {c})
     intro x hx
     obtain ⟨e, he, b, hb, rfl⟩ := hdecomp x hx
     have hc : Commute e b := (hBE b hb e he).symm
-    rw [hc.mul_pow, hE3' e he, pow_three_eq_one_of_mem_closure_pair hca hc3 ha3 hb, one_mul]
+    rw [hc.mul_pow, hE3' e he, pow_three_of_mem_closure_pair hca hc3 ha3 hb, one_mul]
   have hcA : c ∈ A₀ := (le_sup_left : B ≤ A₀) (Subgroup.subset_closure (by simp))
   have haA : a ∈ A₀ := (le_sup_left : B ≤ A₀) (Subgroup.subset_closure (by simp))
   refine ⟨A₀, x₁, x₁.2, hx₁, (le_sup_right : E ≤ A₀) hx₁E, hcA, haA,

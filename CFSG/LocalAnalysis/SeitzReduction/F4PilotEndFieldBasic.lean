@@ -237,3 +237,23 @@ theorem false_of_simple_of_complement [IsSimpleGroup G] {t : G}
 end Endgame
 
 end CFSG.SeitzReduction.F4Pilot
+
+end
+
+namespace CFSG.SeitzReduction.E7Pilot
+open Subgroup
+open F4Pilot (normalizerMulAut)
+set_option linter.unusedSectionVars false
+
+public theorem exists_inner_of_normalizerMulAut_mem_range_E7 {G X : Type*} [Group G] [Group X]
+    {G₀ : Subgroup G} (e₀ : G₀ ≃* X) {n : G} (hn : n ∈ normalizer (G₀ : Set G))
+    (h : normalizerMulAut e₀ ⟨n, hn⟩ ∈ (MulAut.conj : X →* MulAut X).range) :
+    ∃ m ∈ G₀, ∀ x ∈ G₀, n * x * n⁻¹ = m * x * m⁻¹ := by
+  obtain ⟨g, hg⟩ := h
+  refine ⟨(e₀.symm g : G), (e₀.symm g).2, fun x hx => ?_⟩
+  have h1 := F4Pilot.coe_symm_normalizerMulAut_apply e₀ ⟨n, hn⟩ (e₀ ⟨x, hx⟩)
+  rw [← hg, MulAut.conj_apply, map_mul, map_mul, map_inv, MulEquiv.symm_apply_apply] at h1
+  rw [← h1]
+  simp only [Subgroup.coe_mul, Subgroup.coe_inv]
+
+end CFSG.SeitzReduction.E7Pilot

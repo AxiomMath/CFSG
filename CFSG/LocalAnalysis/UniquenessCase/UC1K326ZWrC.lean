@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC1K326Wreath
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -61,7 +63,7 @@ theorem zwr_centralizer_of_mem_omegaBase (hn : 1 ≤ n) {a : ZWr n}
       apply hxb
       rw [hx_eq, h0]
       exact (el_mem_base_iff A B C 0).mpr rfl
-    rcases zmod3_cases s with h0 | h1 | h2
+    rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases s with h0 | h1 | h2
     · exact hs h0
     · rw [ha_eq, hx_eq, h1] at hdiag
       rw [commutator_el_base_one, el_mem_diagSub_iff] at hdiag
@@ -94,7 +96,7 @@ theorem zwr_centralizer_of_mem_J (hn : 1 ≤ n) (e : P ≃* ZWr n) {a : P}
       ∀ x : P, x ∉ Subgroup.centralizer ({a} : Set P) → ⁅x, a⁆ ∉ Subgroup.center P := by
   have ha' : e a ∈ omegaBase n := by
     have h := Subgroup.mem_map_of_mem e.toMonoidHom ha
-    rwa [CFSG.elemThompson_map_mulEquiv e 3, zwr_elemThompson_Zwr hn] at h
+    rwa [RankThree.Coprime.elemThompson_map_mulEquiv e 3, zwr_elemThompson_Zwr hn] at h
   have ha2' : e a ∉ Subgroup.upperCentralSeries (ZWr n) 2 := by
     intro h
     apply ha2
@@ -149,7 +151,7 @@ theorem zwr_no_commuting_nonabelian (hn : 1 ≤ n) (e : P ≃* ZWr n) {T₁ T₂
         Subgroup.comap_injective_isMulCommutative (base n) e.injective
       exact isMulCommutative_anti hle
     obtain ⟨y, hyT2, hybase⟩ : ∃ y, y ∈ T₂ ∧ e y ∉ base n := by
-      rw [_root_.IsConcreteLE.le_iff] at hT2notbase
+      rw [_root_.IsMemLE.le_iff_mem_imp_mem] at hT2notbase
       push Not at hT2notbase
       obtain ⟨y, hy, hynot⟩ := hT2notbase
       exact ⟨y, hy, by simpa using hynot⟩

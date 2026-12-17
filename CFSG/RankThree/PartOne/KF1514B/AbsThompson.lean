@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.S12.PushingUp
 public import CFSG.Quasithin.Background.BlueprintB2Thompson
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -42,7 +44,7 @@ theorem conj_mem_elemCenter {T R : Subgroup G} [Finite ↥T] (hRT : R ≤ T)
   have hA'el : IsElementaryAbelian 2 A' :=
     isElementaryAbelian_subgroupOf (isElementaryAbelian_map (isElementaryAbelian_map hA.1 _) _)
   have hcard : Nat.card A' = Nat.card A := by
-    rw [card_subgroupOf_eq (hAG'R.trans hRT), hAG',
+    rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le (hAG'R.trans hRT), hAG',
       Subgroup.card_map_of_injective (MulAut.conj n⁻¹).injective, hAG,
       Subgroup.card_map_of_injective T.subtype_injective]
   have hA'mem : A' ∈ elemThompsonFamily ↥T 2 := by

@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.StandardType.GGRCMonomial
 import CFSG.LocalAnalysis.StandardType.GGRCMonomialHom
 import CFSG.LocalAnalysis.StandardType.GGTypeANbrWeylA
 import CFSG.LocalAnalysis.StandardType.GGRCPermMonomial
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -23,15 +24,6 @@ theorem GGLargeLinHyp.toNineLinHyp {p N : ℕ} [Fact p.Prime] {V : Type} [AddCom
   ⟨L.p_ne_two, by have := L.N_ge; omega, L.p_dvd, L.dim_le, L.pair, L.refl_form, L.finT,
     L.s_refl, L.conn, L.x_ne, L.fix_s, L.x_not_fix, L.no_transv⟩
 
-lemma l04fD4_two_ne_zero {p : ℕ} [Fact p.Prime] (hp : p ≠ 2) : (2 : ZMod p) ≠ 0 := by
-  intro h0
-  have hdvd : p ∣ 2 := (ZMod.natCast_eq_zero_iff 2 p).mp h0
-  have hp2 : p = 2 := by
-    have hle : p ≤ 2 := Nat.le_of_dvd (by norm_num) hdvd
-    have hge : 2 ≤ p := (Fact.out : p.Prime).two_le
-    omega
-  exact hp hp2
-
 lemma l04fD4_pair_diag {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
     [Module (ZMod p) V] {h : Fin (N - 1) → V} {α : Fin (N - 1) → Module.Dual (ZMod p) V}
     {r : Fin (N - 1) → (V ≃ₗ[ZMod p] V)} {ι : Type} {s : ι → (V ≃ₗ[ZMod p] V)} {x : V}
@@ -46,7 +38,7 @@ lemma l04fD4_h_ne_zero {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
   intro h0
   have hp := l04fD4_pair_diag L i
   rw [h0, map_zero] at hp
-  exact (l04fD4_two_ne_zero L.p_ne_two) hp.symm
+  exact (two_ne_zero_of_ne_two L.p_ne_two) hp.symm
 
 lemma l04fD4_rsq {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
     [Module (ZMod p) V] {h : Fin (N - 1) → V} {α : Fin (N - 1) → Module.Dual (ZMod p) V}
@@ -131,11 +123,6 @@ lemma l04fD4_coxeter_relation {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGrou
         _ = (r i * r i) * (r j * r j) := by group
         _ = 1 := by rw [hsi, hsj, mul_one]
 
-lemma l04fD4_restrict_apply {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
-    [Module (ZMod p) V] (T : Submodule (ZMod p) V) (g : ↥(ggLinStab T)) (v : ↥T) :
-    (((ggLinRestrictHom T g) v : ↥T) : V) = (g : V ≃ₗ[ZMod p] V) (v : V) := by
-  simp [ggLinRestrictHom, LinearEquiv.ofSubmodules_apply]
-
 noncomputable def l04fD4_phiCox {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
     [Module (ZMod p) V] {h : Fin (N - 1) → V} {α : Fin (N - 1) → Module.Dual (ZMod p) V}
     {r : Fin (N - 1) → (V ≃ₗ[ZMod p] V)} {ι : Type} {s : ι → (V ≃ₗ[ZMod p] V)} {x : V}
@@ -156,33 +143,6 @@ lemma l04fD4_phiCox_swap {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
         (CFSG.LieType.Universal.SpecialLinear.isFiniteType_A (N - 1))).toCoxeterSystem.simple k from
     typeAWeylEquiv_swap (N - 1) k]
   exact CoxeterSystem.lift_apply_simple _ _ k
-
-lemma l04fD4_perm_normal_abelian_bot {N : ℕ} (hN : 5 ≤ N)
-    (H : Subgroup (Equiv.Perm (Fin N))) [H.Normal]
-    (hab : ∀ a ∈ H, ∀ b ∈ H, a * b = b * a) : H = ⊥ := by
-  by_contra hne
-  have hnt : Nontrivial ↥H := (Subgroup.nontrivial_iff_ne_bot H).mpr hne
-  have hle : alternatingGroup (Fin N) ≤ H :=
-    Equiv.Perm.alternatingGroup_le_of_normal (α := Fin N) (N := H) (by simpa using hN)
-      (inferInstance : Nontrivial ↥H)
-  have : Nontrivial (Fin N) := ⟨⟨0, by omega⟩, ⟨1, by omega⟩, by simp⟩
-  have hcomm : ⁅alternatingGroup (Fin N), alternatingGroup (Fin N)⁆ = ⊥ := by
-    rw [Subgroup.commutator_self_eq_bot_iff]
-    exact isMulCommutative_iff.mpr (fun (a b : ↥(alternatingGroup (Fin N))) =>
-      Subtype.ext (hab a.1 (hle a.2) b.1 (hle b.2)))
-  have hA : alternatingGroup (Fin N) = ⊥ := by
-    have h := commutator_alternatingGroup_eq_self (α := Fin N) (by simpa using hN)
-    rw [hcomm] at h
-    exact h.symm
-  have hfac : 120 ≤ N.factorial := by
-    have h := Nat.factorial_le hN
-    norm_num at h
-    exact h
-  have h2 := two_mul_nat_card_alternatingGroup (α := Fin N)
-  rw [hA] at h2
-  have hbot : Nat.card (⊥ : Subgroup (Equiv.Perm (Fin N))) = 1 := by simp
-  rw [hbot, Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin] at h2
-  omega
 
 lemma l04fD4_adjacent_ne_one {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
     [Module (ZMod p) V] {h : Fin (N - 1) → V} {α : Fin (N - 1) → Module.Dual (ZMod p) V}
@@ -230,23 +190,6 @@ lemma l04fD4_adjacent_ne_one {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup
     rw [h2, ← h1]; abel
   exact l04fD4_h_ne_zero L j hzero
 
-lemma l04fD4_eq_swap_of {n : ℕ} (τ : Equiv.Perm (Fin n)) {p q : Fin n}
-    (hp : τ p = q) (hq : τ q = p)
-    (hfix : ∀ k, τ k ≠ k → k = p ∨ k = q) : τ = Equiv.swap p q := by
-  ext k
-  by_cases hk : k = p
-  · subst hk
-    rw [hp, Equiv.swap_apply_left]
-  · by_cases hk' : k = q
-    · subst hk'
-      rw [hq, Equiv.swap_apply_right]
-    · have hfixk : τ k = k := by
-        by_contra hne
-        rcases hfix k hne with h | h
-        · exact hk h
-        · exact hk' h
-      rw [hfixk, Equiv.swap_apply_of_ne_of_ne hk hk']
-
 lemma l04fD4_ri_ne_one {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
     [Module (ZMod p) V] {h : Fin (N - 1) → V} {α : Fin (N - 1) → Module.Dual (ZMod p) V}
     {r : Fin (N - 1) → (V ≃ₗ[ZMod p] V)} {ι : Type} {s : ι → (V ≃ₗ[ZMod p] V)} {x : V}
@@ -256,13 +199,13 @@ lemma l04fD4_ri_ne_one {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
   rw [L.refl_form i (h i), l04fD4_pair_diag L i] at h1
   have h2 : (2 : ZMod p) • h i = 0 := sub_eq_self.mp h1
   exact l04fD4_h_ne_zero L i
-    ((smul_eq_zero.mp h2).resolve_left (l04fD4_two_ne_zero L.p_ne_two))
+    ((smul_eq_zero.mp h2).resolve_left (two_ne_zero_of_ne_two L.p_ne_two))
 
 lemma l04fD4_h_mem_T {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
     [Module (ZMod p) V] {h : Fin (N - 1) → V} {α : Fin (N - 1) → Module.Dual (ZMod p) V}
     {r : Fin (N - 1) → (V ≃ₗ[ZMod p] V)} {ι : Type} {s : ι → (V ≃ₗ[ZMod p] V)} {x : V}
     (L : GGNineLinHyp p N h α r s x) (i : Fin (N - 1)) : h i ∈ ggFixLineT r s := by
-  have h2 : (2 : ZMod p) ≠ 0 := l04fD4_two_ne_zero L.p_ne_two
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two L.p_ne_two
   have hc2 : (-(2 : ZMod p)⁻¹) * 2 = -1 := by rw [neg_mul, inv_mul_cancel₀ h2]
   have heq : h i = (-(2 : ZMod p)⁻¹) • (r i (h i) - h i) := by
     rw [L.refl_form i (h i), l04fD4_pair_diag L i, smul_sub, smul_sub, smul_smul, hc2,
@@ -327,7 +270,7 @@ lemma l04fD4_move_rank_one {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V
         simpa using this
       have h2 : (2 : ZMod p) • h i = 0 := by
         simpa [l04fD4_pair_diag L i] using hcoef'
-      exact (l04fD4_two_ne_zero L.p_ne_two) ((smul_eq_zero.mp h2).resolve_right (l04fD4_h_ne_zero L i))
+      exact (two_ne_zero_of_ne_two L.p_ne_two) ((smul_eq_zero.mp h2).resolve_right (l04fD4_h_ne_zero L i))
     have hmem : ((Afun i : ↥(A)) : ↥T ≃ₗ[ZMod p] ↥T) hi - hi ∈
         ggLinMove ((Afun i : ↥(A)) : ↥T ≃ₗ[ZMod p] ↥T) := by
       rw [ggLinMove, LinearMap.mem_range]

@@ -9,6 +9,9 @@ import CFSG.Quasithin.Background.FFC4Case2
 import CFSG.CGT.PushingUpLit.BHS6.ThreeEightS3
 import CFSG.RankThree.Classical.SteinbergBJSymplecticCrossPrimeBlocks
 import CFSG.GroupTheory.GLnTwoSplitting.Transvection
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.FeitThompson.OddOrderTheorem_7
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -20,13 +23,9 @@ open CFSG.LocalAnalysis.UniquenessCase.PartTwo (IsSLn)
 
 variable {W : Type} [CommGroup W]
 
-theorem gomiGstar0_le_pPrimePCore (Y : Subgroup (MulAut W)) :
-    gomiGstar0 Y ≤ CFSG.inSubgroup (CFSG.GH74.GLS.pPrimePCore 2) Y :=
-  sSup_le fun _ hA => hA.2
-
 theorem isSolvable_inSubgroup_pPrimePCore_two {G : Type} [Group G] [Finite G] (Y : Subgroup G) :
     Group.IsSolvable ↥(CFSG.inSubgroup (CFSG.GH74.GLS.pPrimePCore 2) Y) := by
-  have := CFSG.OddStandard.SmallF3.Omega.aor_isSolvable_pPrimePCore_two ↥Y
+  have := GH74.GLS.Stage2.Signalizer.Odd87.l31_solvable_pPrimePCore ↥Y
   exact Group.isSolvable_of_isSolvable_injective
     (f := (Subgroup.equivMapOfInjective (CFSG.GH74.GLS.pPrimePCore 2 ↥Y) Y.subtype
       Y.subtype_injective).symm.toMonoidHom)
@@ -39,22 +38,6 @@ theorem isSolvable_gomiGstar0 [Finite W] (Y : Subgroup (MulAut W)) :
   exact Group.isSolvable_of_isSolvable_injective
     (f := Subgroup.inclusion (gomiGstar0_le_pPrimePCore Y))
     (Subgroup.inclusion_injective (gomiGstar0_le_pPrimePCore Y))
-
-theorem pCore_two_eq_bot_of_o2Trivial {N : Subgroup (MulAut W)} (hO2 : O2Trivial N) :
-    CFSG.pCore 2 ↥N = ⊥ := by
-  set P : Subgroup (MulAut W) := (CFSG.pCore 2 ↥N).map N.subtype with hP
-  have hPN : (P.subgroupOf N).Normal := by
-    have hPsub : P.subgroupOf N = CFSG.pCore 2 ↥N := by
-      rw [hP]
-      exact Subgroup.comap_map_eq_self_of_injective (f := N.subtype) N.subtype_injective _
-    rw [hPsub]
-    infer_instance
-  have hP2 : IsPGroup 2 P := by
-    rw [hP]
-    exact (pCore_isPGroup (p := 2) (G := ↥N)).map N.subtype
-  have hbot : P = ⊥ := hO2 P (Subgroup.map_subtype_le _) hPN hP2
-  exact (Subgroup.map_eq_bot_iff_of_injective (CFSG.pCore 2 ↥N) N.subtype_injective).mp
-    (hP ▸ hbot)
 
 section Binary
 
@@ -87,7 +70,7 @@ private theorem ofMul_mem_commGL_iff {H : Subgroup (MulAut W)} {v : W} :
       | zero => rw [toMul_zero]; exact Subgroup.one_mem _
       | add a b _ _ ha hb => rw [toMul_add]; exact Subgroup.mul_mem _ ha hb
       | smul c a _ ha =>
-        rcases CFSG.GroupTheory.GLnTwoSplitting.zmod_two_eq_zero_or_one c with rfl | rfl
+        rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl
         · rw [zero_smul, toMul_zero]; exact Subgroup.one_mem _
         · simpa using ha
     simpa using h (Additive.ofMul v) hv
@@ -186,10 +169,6 @@ open CFSG.Quasithin.SteinbergCF
 
 variable [Fact (∀ w : W, w * w = 1)]
 
-omit [Fact (∀ w : W, w * w = 1)] in
-private theorem gomiGstar0_le_self (Y : Subgroup (MulAut W)) : gomiGstar0 Y ≤ Y :=
-  sSup_le fun _ hB => hB.1.1.1
-
 private theorem minOffender_map_minimal_of_mem_gomiPstar0 (Y : Subgroup (MulAut W))
     {A : Subgroup (MulAut W)} (hA : A ∈ gomiPstar0Set Y) :
     ∀ C : Subgroup (Additive W ≃ₗ[ZMod 2] Additive W), ⊥ < C → C < A.map binaryLin →
@@ -286,7 +265,7 @@ private theorem mem_gomiPstar0_Pset [Finite W] (Y : Subgroup (MulAut W))
   have hN : A ≤ gomiGstar0 Y := by
     have h : A ≤ G.comap binaryLin := (Subgroup.map_le_iff_le_comap).mp (hG ▸ hAG)
     rwa [hG, Subgroup.comap_map_eq_self_of_injective binaryLin_injective] at h
-  have hAY : A ≤ Y := hN.trans (gomiGstar0_le_self Y)
+  have hAY : A ≤ Y := hN.trans (gomiGstar0_le Y)
   have hAe2 : IsElemAbelian2 A := (isElemAbelian2_iff_map A).mpr hAe
   have hAne2 : A ≠ ⊥ := fun h => hAne (by rw [h, Subgroup.map_bot binaryLin])
   have hAO : A ≤ CFSG.inSubgroup (CFSG.GH74.GLS.pPrimePCore 2) Y :=
@@ -327,21 +306,6 @@ private theorem mem_gomiPstar0_of_mem_minOffenderSet [Finite W] (Y : Subgroup (M
     · exact absurd (Subgroup.card_eq_one.mp h1) hBne
     · exact h1
   exact Subgroup.eq_of_le_of_card_ge hBA (by rw [hAcard, hBcard])
-
-omit [Fact (∀ w : W, w * w = 1)] in
-private theorem map_conj_eq_self {H : Subgroup (MulAut W)} {g : MulAut W}
-    (hg : g ∈ Subgroup.normalizer (H : Set (MulAut W))) :
-    H.map (MulAut.conj g).toMonoidHom = H := by
-  refine le_antisymm ?_ ?_
-  · intro x hx
-    obtain ⟨h, hh, rfl⟩ := Subgroup.mem_map.mp hx
-    exact (Subgroup.mem_normalizer_iff.mp hg h).mp hh
-  · intro x hx
-    have hg' : g⁻¹ ∈ Subgroup.normalizer (H : Set (MulAut W)) := Subgroup.inv_mem _ hg
-    have hx' : g⁻¹ * x * g ∈ H := (Subgroup.mem_normalizer_iff.mp hg' x).mp hx
-    refine Subgroup.mem_map.mpr ⟨g⁻¹ * x * g, hx', ?_⟩
-    show g * (g⁻¹ * x * g) * g⁻¹ = x
-    group
 
 private def factor {r : ℕ} (L : Fin r → Subgroup (Additive W ≃ₗ[ZMod 2] Additive W))
     (i : Fin r) : Subgroup (MulAut W) :=
@@ -442,7 +406,7 @@ private theorem orbitSpan_le_factor (Y : Subgroup (MulAut W)) {r : ℕ}
   refine iSup_le fun g => iSup_le fun hg => ?_
   calc A.map (MulAut.conj g).toMonoidHom ≤ (factor L i).map (MulAut.conj g).toMonoidHom :=
         Subgroup.map_mono hA
-    _ = factor L i := map_conj_eq_self (gomiGstar0_le_normalizer_factor Y hS hG hP i hg)
+    _ = factor L i := f4e_map_conj_eq (gomiGstar0_le_normalizer_factor Y hS hG hP i hg)
 
 omit [Fact (∀ w : W, w * w = 1)] in
 private theorem orbitSpan_map_conj (Y : Subgroup (MulAut W)) {A : Subgroup (MulAut W)}
@@ -607,7 +571,7 @@ private theorem orbitSpan_eq_factor (Y : Subgroup (MulAut W)) {r : ℕ}
   have hBne : B ≠ A := zpowers_conj_ne hAeq ha hta ht1
   have hBt_le : B ≤ factor L i := by
     calc B ≤ (factor L i).map (MulAut.conj t).toMonoidHom := Subgroup.map_mono hA
-      _ = factor L i := map_conj_eq_self (Subgroup.le_normalizer ht)
+      _ = factor L i := f4e_map_conj_eq (Subgroup.le_normalizer ht)
   have hBle : B ≤ gomiOrbitSpan Y A := by
     have hnorm := orbitSpan_map_conj (A := A) Y (factor_le_gomiGstar0 Y hS hG i ht)
     calc B ≤ (gomiOrbitSpan Y A).map (MulAut.conj t).toMonoidHom := Subgroup.map_mono hAle

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec4N6SL27Tr
 public import CFSG.Quasithin.Vol2.Ch12Sec4N6SL27Coset
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -13,28 +14,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Quasithin CFSG.Quasithin.L3 CFSG.LieType.Bore
 open scoped IsMulCommutative Pointwise commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem mem_sup_of_commute {A B : Subgroup G} (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : G}
-    (hx : x ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  let S : Subgroup G :=
-    { carrier := {x | ∃ a ∈ A, ∃ b ∈ B, x = a * b}
-      one_mem' := ⟨1, A.one_mem, 1, B.one_mem, (one_mul 1).symm⟩
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        refine ⟨a * a', A.mul_mem ha ha', b * b', B.mul_mem hb hb', ?_⟩
-        calc a * b * (a' * b') = a * (b * a') * b' := by group
-          _ = a * (a' * b) * b' := by rw [← hc a' ha' b hb]
-          _ = a * a' * (b * b') := by group
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-        calc (a * b)⁻¹ = b⁻¹ * a⁻¹ := mul_inv_rev a b
-          _ = a⁻¹ * b⁻¹ := (hc a⁻¹ (A.inv_mem ha) b⁻¹ (B.inv_mem hb)).symm }
-  have hAS : A ≤ S := fun a ha => ⟨a, ha, 1, B.one_mem, (mul_one a).symm⟩
-  have hBS : B ≤ S := fun b hb => ⟨1, A.one_mem, b, hb, (one_mul b).symm⟩
-  have hx' : x ∈ S := sup_le hAS hBS hx
-  exact hx'
 
 namespace Ctx
 
@@ -61,7 +40,7 @@ theorem mem_E_of_comm_a {a : G} (haL1 : a ∈ c.L1) (ha3 : a * a * a = 1)
   rw [← bv_rho]
   congr 1
   apply Subtype.ext
-  rw [hγa, conjAct_coe]
+  rw [hγa, AutOn.coe_conjAct_apply]
   simp only
   rw [hwa, mul_inv_cancel_right]
 
@@ -97,7 +76,7 @@ theorem exists_E_mul_D (hcomm : ⁅pCoreOf 2 (L ⊔ T), L⁆ = V)
     intro p hp
     have hpQ : p ∈ pCoreOf 2 (L ⊔ T) := c.pCore_le_Q hp
     have hsup := c.mem_sup_of_commute_pCore hcomm hpQ (fun q hq => hPab q hq p hp)
-    obtain ⟨w, hw, d, hd, hpwd⟩ := mem_sup_of_commute hVD hsup
+    obtain ⟨w, hw, d, hd, hpwd⟩ := exists_mul_of_mem_sup_of_comm hVD hsup
     have hdP : d ∈ pCoreOf 2 L := by
       have e : d = w⁻¹ * p := by rw [hpwd]; group
       rw [e]
@@ -112,7 +91,7 @@ theorem exists_E_mul_D (hcomm : ⁅pCoreOf 2 (L ⊔ T), L⁆ = V)
       _ = (k * w) * d := by rw [hwk]
       _ = k * (w * d) := by group
   have hk_sup := c.mem_sup_of_commute_pCore hcomm hkQ hpk
-  obtain ⟨w, hw, d, hd, hkwd⟩ := mem_sup_of_commute hVD hk_sup
+  obtain ⟨w, hw, d, hd, hkwd⟩ := exists_mul_of_mem_sup_of_comm hVD hk_sup
   have hdC : d ∈ Subgroup.centralizer (L : Set G) := (Subgroup.mem_inf.1 hd).2
   have hak : Commute a k := (Subgroup.mem_centralizer_iff.1 hkC) a haL1
   have had : Commute a d := (Subgroup.mem_centralizer_iff.1 hdC) a (c.L1_le haL1).1

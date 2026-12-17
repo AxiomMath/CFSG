@@ -15,17 +15,6 @@ open CFSG.StandardType CFSG.Assembly CFSG.Blueprint CFSG.ClassicalInvolution.Pha
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem qtwoDNbr_lieModel_of_su {H : Type} [Group H] [Finite H] {m f : ℕ}
-    {K : Type} [Field K] [Finite K] (hK : Nat.card K = (2 ^ f) ^ 2) (hm : 4 ≤ m) (hf : 1 ≤ f)
-    (e : H ⧸ Subgroup.center H ≃* LargeEvenProj (LargeEvenSUGroup (Fin m) K (2 ^ f))) :
-    LieModel (H ⧸ Subgroup.center H) .PSU m 2 f := by
-  refine Or.inl ⟨by decide, ⟨Nat.prime_two, hf, by omega, ?_⟩, K, inferInstance, inferInstance,
-    hK, ?_⟩
-  · intro h
-    exact absurd (congrArg Prod.fst h) (by omega)
-  · exact ⟨show H ⧸ Subgroup.center H ≃*
-        CFSG.Open.StatedProj (CFSG.Open.StatedSU m (2 ^ f) K) from e⟩
-
 section
 
 
@@ -65,7 +54,7 @@ theorem qtwoDNbr_esu (hC : GGSecFiveNSCornerInput) {B Bs : Subgroup G} {x : G}
     have hm4 : m' = 4 := by omega
     subst hm4
     have hKd : LieModel (↥X ⧸ Subgroup.center ↥X) .PSU 4 2 1 :=
-      qtwoDNbr_lieModel_of_su hK (le_refl 4) le_rfl θ
+      qTwoNbrLabel_lieModel_of_su hK (le_refl 4) le_rfl θ
     have hxB : x ∈ B := hconf.1.2.2.2.2.2.2.1.2.1
     have hxBs : x ∈ Bs := hconf.2.1.1 hxB
     have hx3 : x ^ 3 = 1 := hconf.2.1.2.1.2 x hxBs

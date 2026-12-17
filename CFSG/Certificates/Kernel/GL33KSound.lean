@@ -198,22 +198,6 @@ theorem treeK_inv {a b M : ℕ} (ha : Good a) (hb : Good b) {R : List (ℕ × �
     · rw [List.map_cons]
       exact List.nodup_cons.2 ⟨fun hm => (hnot _ hm).2 rfl, i2⟩
 
-theorem inv_mem_of_mul_mem' (S : Set G) (x : G) (hx : ∀ y ∈ S, y * x ∈ S) :
-    ∀ y ∈ S, y * x⁻¹ ∈ S := by
-  have hp : ∀ k : ℕ, ∀ y ∈ S, y * x ^ k ∈ S := by
-    intro k
-    induction k with
-    | zero => intro y hy; simpa using hy
-    | succ k ih =>
-      intro y hy
-      rw [pow_succ, ← mul_assoc]
-      exact hx _ (ih y hy)
-  have h1 : x ^ (Nat.card G - 1) * x = 1 := by
-    rw [← pow_succ, Nat.sub_add_cancel Nat.card_pos, pow_card_eq_one']
-  intro y hy
-  rw [← eq_inv_of_mul_eq_one_left h1]
-  exact hp _ y hy
-
 theorem memK_bits {a b n M : ℕ} {R : List (ℕ × ℕ × ℕ)} (h : memK a b n M R = true) (c : ℕ)
     (hc : bitK M c = true) : c = oneK ∨ c ∈ R.map (·.1) := by
   change ((R.length + 1 == n && treeK a b M R (2 ^ oneK)) && closK a b M R) = true at h
@@ -276,7 +260,7 @@ theorem memK_sound {a b n M : ℕ} {R : List (ℕ × ℕ × ℕ)} (h : memK a b 
     | mem x hx => exact hTmul x hx
     | one => intro y hy; simpa using hy
     | mul x y _ _ hx hy => intro z hz; rw [← mul_assoc]; exact hy _ (hx z hz)
-    | inv x _ hx => exact inv_mem_of_mul_mem' T x hx
+    | inv x _ hx => exact GL33.inv_mem_of_mul_mem T x hx
   have hT1 : (1 : G) ∈ T := ⟨oneK, by rw [treeK_bits ht, bitK_two_pow]; exact Or.inl rfl,
     ofCode_oneK⟩
   have hB : ∀ x ∈ sub2 a b, ∃ c, bitK M c = true ∧ ofCode c = x := by

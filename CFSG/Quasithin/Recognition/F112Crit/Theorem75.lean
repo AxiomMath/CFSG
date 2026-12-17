@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Recognition.F112Crit.Lemma73
 public import CFSG.Quasithin.Recognition.F112Crit.Lemma72
 public import CFSG.Quasithin.Recognition.F112Crit.ConjAut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs_4
 
 public section
 
@@ -100,20 +103,14 @@ theorem CritConfig.smul (hc : CritAmalgam G₀ G₁ G₂ T Z) {α α₁ α' α�
     exact conjSub_mono _ h.push₃
 
 omit [Finite G] in
-theorem conj_eq_of_mem_centralizer {V : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.centralizer (V : Set G)) {a : G} (ha : a ∈ V) : g * a * g⁻¹ = a := by
-  rw [mul_inv_eq_iff_eq_mul]
-  exact ((Subgroup.mem_centralizer_iff.mp hg) a ha).symm
-
-omit [Finite G] in
 theorem conj_inv_action {V : Subgroup G} {s x : G} (hs : s ∈ Subgroup.normalizer (V : Set G))
     (hx : x ∈ Subgroup.normalizer (V : Set G))
     (hn : s * x * s⁻¹ * x ∈ Subgroup.centralizer (V : Set G)) :
     ∀ a ∈ V, s * (x * a * x⁻¹) * s⁻¹ = x⁻¹ * (s * a * s⁻¹) * x := by
   intro a ha
   have hb : x⁻¹ * (s * a * s⁻¹) * x ∈ V :=
-    ConjAut.conj_inv_mem V hx (ConjAut.conj_mem V hs ha)
-  have h1 := conj_eq_of_mem_centralizer hn hb
+    ConjAut.conj_inv_mem V hx (UnitaryInvolutionIndex.conj_mem_of_mem_normalizer V hs ha)
+  have h1 := pg1_cen_le hn hb
   calc s * (x * a * x⁻¹) * s⁻¹
       = (s * x * s⁻¹ * x) * (x⁻¹ * (s * a * s⁻¹) * x) * (s * x * s⁻¹ * x)⁻¹ := by group
     _ = x⁻¹ * (s * a * s⁻¹) * x := h1
@@ -122,7 +119,7 @@ omit [Finite G] in
 theorem sq_action {V : Subgroup G} {t : G} (htt : t * t ∈ Subgroup.centralizer (V : Set G)) :
     ∀ a ∈ V, t * (t * a * t⁻¹) * t⁻¹ = a := by
   intro a ha
-  have h1 := conj_eq_of_mem_centralizer htt ha
+  have h1 := pg1_cen_le htt ha
   calc t * (t * a * t⁻¹) * t⁻¹ = (t * t) * a * (t * t)⁻¹ := by group
     _ = a := h1
 
@@ -158,7 +155,7 @@ theorem crit_card_comm (hc : CritAmalgam G₀ G₁ G₂ T Z) (hconf : CritConfig
   have hxs : x ∈ Subgroup.normalizer (Vv Z α' : Set G) := hnorm hxst
   have hcentN : ballStab 1 α' ≤ Subgroup.centralizer (Vv Z α' : Set G) :=
     ballStab_le_centralizer_Vv hc hconf.vα'
-  obtain ⟨v₀, hv₀Z, hv₀N⟩ := IsConcreteLE.not_le_iff_exists.mp hconf.not_le
+  obtain ⟨v₀, hv₀Z, hv₀N⟩ := not_le_iff_exists_mem_notMem.mp hconf.not_le
   have hv₀V₁ : v₀ ∈ Vv Z α₁ := Vv_le_Vv_of_mem_nbrs hconf.vα₁ hconf.adj₁ hv₀Z
   have hel₁ := lemma63_2' hc hconf.vα₁
   have hv₀sq : v₀ * v₀ = 1 := by rw [← pow_two]; exact hel₁.1.2 v₀ hv₀V₁
@@ -168,7 +165,7 @@ theorem crit_card_comm (hc : CritAmalgam G₀ G₁ G₂ T Z) (hconf : CritConfig
     (h'.mem_ker_or_inv hG hconf.adj₃ hv₀st
       (by rw [hv₀sq]; exact Subgroup.one_mem _)).resolve_left hv₀N
   have hxp : ∀ a ∈ Vv Z α', x ^ p * a * (x ^ p)⁻¹ = a := fun a ha =>
-    conj_eq_of_mem_centralizer (hcentN (h'.pow_mem_ker hx)) ha
+    pg1_cen_le (hcentN (h'.pow_mem_ker hx)) ha
   have htt : ∀ a ∈ Vv Z α', v₀ * (v₀ * a * v₀⁻¹) * v₀⁻¹ = a :=
     sq_action (by rw [hv₀sq]; exact Subgroup.one_mem _)
   have htx := conj_inv_action hts hxs (hcentN (hinv x hx))
@@ -226,13 +223,13 @@ theorem crit_card_Z_le (hc : CritAmalgam G₀ G₁ G₂ T Z) (hconf : CritConfig
     (h'.mem_ker_or_inv hG hγ ht htt').resolve_left htN
   have hts : t ∈ Subgroup.normalizer (Vv Z α' : Set G) := hnorm ht.1
   have hxp : ∀ a ∈ Vv Z α', x ^ p * a * (x ^ p)⁻¹ = a := fun a ha =>
-    conj_eq_of_mem_centralizer (hcentN (h'.pow_mem_ker hx)) ha
+    pg1_cen_le (hcentN (h'.pow_mem_ker hx)) ha
   have htt : ∀ a ∈ Vv Z α', t * (t * a * t⁻¹) * t⁻¹ = a := sq_action (hcentN htt')
   have htx := conj_inv_action hts hxs (hcentN (hinv x hx))
   have hp2 : p % 2 = 1 := h'.prime.eq_two_or_odd.resolve_left h'.ne_two
   refine ConjAut.card_le_two_group (Vv Z α') h2 hp2 hxs hts hxp htt htx hW4
     (Vv_le_Vv_of_mem_nbrs hconf.vα' hγ) (fun a ha => ?_) (fun a ha hax => ?_)
-  · exact conj_eq_of_mem_centralizer (stab_le_centralizer_Vv hc hγt ht.2) ha
+  · exact pg1_cen_le (stab_le_centralizer_Vv hc hγt ht.2) ha
   · refine lemma73_3 hc hconf.vα' h' hγ hx hxN ha ?_
     rw [mul_inv_eq_iff_eq_mul] at hax
     exact hax
@@ -286,12 +283,12 @@ theorem crit_card_V_le (hc : CritAmalgam G₀ G₁ G₂ T Z) (hconf : CritConfig
   calc Nat.card (Vv Z α')
       = Nat.card ↥(Vv Z α₃ ⊔ conjSub x (Vv Z α₃) ⊔ conjSub (x ^ 2) (Vv Z α₃)) := by rw [← hE]
     _ ≤ Nat.card ↥(Vv Z α₃ ⊔ conjSub x (Vv Z α₃)) * Nat.card ↥(conjSub (x ^ 2) (Vv Z α₃)) :=
-        card_sup_le_of_le_normalizer (le_normalizer_of_le_comm (sup_le hA hB) hC)
+        card_sup_le_mul_of_le_normalizer (le_normalizer_of_le_comm (sup_le hA hB) hC)
     _ ≤ (Nat.card ↥(Vv Z α₃) * Nat.card ↥(conjSub x (Vv Z α₃))) *
           Nat.card ↥(conjSub (x ^ 2) (Vv Z α₃)) :=
-        Nat.mul_le_mul_right _ (card_sup_le_of_le_normalizer (le_normalizer_of_le_comm hA hB))
+        Nat.mul_le_mul_right _ (card_sup_le_mul_of_le_normalizer (le_normalizer_of_le_comm hA hB))
     _ ≤ (2 * 2) * 2 := by
-        rw [IsLocalReg.card_conjSub_eq, IsLocalReg.card_conjSub_eq]
+        rw [Loc442Q.card_conjSub_eq, Loc442Q.card_conjSub_eq]
         exact Nat.mul_le_mul (Nat.mul_le_mul hZ2 hZ2) hZ2
 
 theorem exists_critConfig_at (hc : CritAmalgam G₀ G₁ G₂ T Z) (hb : Odd (critB G₀ G₁ G₂ Z))
@@ -323,7 +320,7 @@ theorem theorem75 (hc : CritAmalgam G₀ G₁ G₂ T Z) (hb : Odd (critB G₀ G�
     obtain ⟨g, hg⟩ := CosetGeom.exists_smul_eq_γ₀ hα₃
     have h1 : Nat.card Z ≤ 2 := by
       have := crit_card_Z_le hc hconf hX' hX₁ hx hxN hconf.adj₃
-      rwa [hg, Zv_smul_γ₀ hc, IsLocalReg.card_conjSub_eq] at this
+      rwa [hg, Zv_smul_γ₀ hc, Loc442Q.card_conjSub_eq] at this
     have h2 : 0 < Nat.card Z := Nat.card_pos
     have h3 : Nat.card Z ≠ 1 := fun h => hc.ne_bot (Subgroup.card_eq_one.mp h)
     omega
@@ -352,13 +349,6 @@ theorem exists_zpowers_of_card_two {H : Subgroup G} (h : Nat.card H = 2) :
   refine ⟨z, (Subgroup.eq_of_le_of_card_ge hzle ?_).symm, hord2⟩
   rw [Nat.card_zpowers, hord2, h]
 
-omit [Finite G] in
-theorem conjSub_zpowers (g z : G) :
-    conjSub g (Subgroup.zpowers z) = Subgroup.zpowers (g * z * g⁻¹) := by
-  unfold conjSub
-  rw [MonoidHom.map_zpowers]
-  rfl
-
 theorem corollary77 (hc : CritAmalgam G₀ G₁ G₂ T Z) (hb : Odd (critB G₀ G₁ G₂ Z)) {p : ℕ}
     {X₀ : Subgroup G} (hbase : IsLocalReg (γ₁ G₀ G₁ G₂) p X₀) :
     p = 3 ∧
@@ -373,7 +363,7 @@ theorem corollary77 (hc : CritAmalgam G₀ G₁ G₂ T Z) (hb : Odd (critB G₀ 
   refine ⟨rfl, fun γ hγ => ?_, fun δ hδ X hX γ hγ x hx hxN z hz => ?_⟩
   · obtain ⟨g, hg⟩ := CosetGeom.exists_smul_eq_γ₀ hγ
     have hcard : Nat.card (Vv Z γ) = 2 := by
-      rw [hg, Zv_smul_γ₀ hc, IsLocalReg.card_conjSub_eq]; exact hZ
+      rw [hg, Zv_smul_γ₀ hc, Loc442Q.card_conjSub_eq]; exact hZ
     obtain ⟨z, hz, hord⟩ := exists_zpowers_of_card_two hcard
     refine ⟨z, hz, hord, fun g hg' => ?_⟩
     have hzV : z ∈ Vv Z γ := hz ▸ Subgroup.mem_zpowers z

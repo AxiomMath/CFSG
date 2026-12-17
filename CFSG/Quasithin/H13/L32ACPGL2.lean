@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Vol2.Ch5Sec1L34B45Swap
 public import CFSG.Quasithin.H13.L32AC44a
 public import CFSG.Quasithin.H13.L32ACSk12
 import CFSG.Adapters.StatedClassicalSmallOrders
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -30,7 +31,7 @@ theorem exists_injective_factor {A B C : Type*} [Group A] [Group B] [Group C] (�
     rfl
   refine ⟨θ, ?_, hθ⟩
   rw [← MonoidHom.ker_eq_bot_iff]
-  rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hB θ.ker with h | h
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hB θ.ker with h | h
   · rw [hZ] at h
     exact le_bot_iff.mp h
   · exfalso
@@ -58,22 +59,10 @@ theorem exists_kb_lift {X : Type*} [Group X] {K : Subgroup G} (hKH : K ≤ H)
   have hk : π.ker ≤ κ.ker := by
     intro k hk1
     rw [MonoidHom.mem_ker] at hk1 ⊢
-    refine hker k ((mk_pCore_eq_one_iff (⟨k, hKH k.2⟩ : ↥H)).mp ?_)
+    refine hker k ((NF314pt.yo2_mk_one_iff (⟨k, hKH k.2⟩ : ↥H)).mp ?_)
     exact congrArg Subtype.val hk1
   obtain ⟨θ, hθi, hθ⟩ := exists_injective_factor π hπ hq hZ κ hk hne
   exact ⟨θ, hθi, hθ⟩
-
-theorem center_eq_bot_of_equiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    (hZ : Subgroup.center X = ⊥) : Subgroup.center Y = ⊥ := by
-  rw [eq_bot_iff]
-  intro z hz
-  have h1 : e.symm z ∈ Subgroup.center X :=
-    (Subgroup.centerCongr e.symm).toEquiv.toFun ⟨z, hz⟩ |>.2
-  rw [hZ, Subgroup.mem_bot] at h1
-  rw [Subgroup.mem_bot, ← e.apply_symm_apply z, h1, map_one]
-
-theorem card_eq_of_isPSL34 {X : Type} [Group X] (hX : IsPSL 3 2 2 X) : Nat.card X = 20160 :=
-  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_three_four hX
 
 section Generic
 
@@ -124,12 +113,12 @@ theorem false_of_d310Two_psl34 {T Lq : Subgroup (MulAut W)} {U : Subgroup W}
     (hZX : Subgroup.center X = ⊥) (θ : X →* MulAut W) (hθi : Function.Injective θ)
     (hθr : θ.range = Lq) : False := by
   let e : X ≃* ↥Lq := (MonoidHom.ofInjective hθi).trans (MulEquiv.subgroupCongr hθr)
-  have hZL : Subgroup.center ↥Lq = ⊥ := center_eq_bot_of_equiv e hZX
+  have hZL : Subgroup.center ↥Lq = ⊥ := center_eq_bot_congr e hZX
   have hPL : IsPSL 3 2 2 (↥Lq ⧸ Subgroup.center ↥Lq) :=
     isPSL_congr (e.trans ((QuotientGroup.quotientMulEquivOfEq hZL).trans
       QuotientGroup.quotientBot).symm) hX
   have hc : Nat.card ↥Lq = 1 * 20160 := by
-    rw [one_mul, ← card_eq_of_isPSL34 hX]
+    rw [one_mul, ← S126C.card_of_isPSL34 hX]
     exact (Nat.card_congr e.toEquiv).symm
   have hzc : Nat.card (Subgroup.center ↥Lq) = 1 := by rw [hZL, Subgroup.card_bot]
   obtain ⟨h13, -⟩ := d310Two_psl34 h (by decide) hc hzc hPL
@@ -146,7 +135,7 @@ theorem map_eq_of_qhatOf_le_two
   have : Finite (MulAut W) :=
     Finite.of_injective (fun σ : MulAut W => (σ : W → W)) DFunLike.coe_injective
   let e : X ≃* ↥L₁ := (MonoidHom.ofInjective hθi).trans (MulEquiv.subgroupCongr hθr)
-  have hZL : Subgroup.center ↥L₁ = ⊥ := center_eq_bot_of_equiv e hZX
+  have hZL : Subgroup.center ↥L₁ = ⊥ := center_eq_bot_congr e hZX
   have hmodel : IsPSL 3 2 2 (↥L₁ ⧸ Subgroup.center ↥L₁) :=
     isPSL_congr (e.trans ((QuotientGroup.quotientMulEquivOfEq hZL).trans
       QuotientGroup.quotientBot).symm) hX
@@ -259,7 +248,7 @@ theorem lemma14741PGL_of_inputs
   have hKn := le_normalizer_of_setting hA37 hA38 S hK hTK
   have hTH : T ≤ H := Setting147.TH' S
   have hKH : K ≤ H := le_of_mem_cComp hK
-  have hK₀ : conjClosure K T = K := conjClosure_T_eq_self (hTH.trans hKn)
+  have hK₀ : conjClosure K T = K := L1295B.conjClosure_eq (hTH.trans hKn)
   have hHeq' : conjClosure K T ⊔ (l1 T L V ⊔ T) = H := by
     rw [hK₀]
     exact hHeq.symm
@@ -355,7 +344,7 @@ theorem lemma14741PGL_of_inputs
     exact ⟨⟨a, ha⟩, rfl⟩
   have hker : ∀ k : ↥(K.subgroupOf H), π k = 1 → φ k = 1 := by
     intro k hk
-    exact hφO _ ((mk_pCore_eq_one_iff (k : ↥H)).mp (congrArg Subtype.val hk))
+    exact hφO _ ((NF314pt.yo2_mk_one_iff (k : ↥H)).mp (congrArg Subtype.val hk))
   have htK : ∀ k : ↥(K.subgroupOf H), t * k * t⁻¹ ∈ K.subgroupOf H := fun k =>
     Subgroup.mem_subgroupOf.mpr ((Subgroup.mem_normalizer_iff.mp (hKn t.2) _).mp k.2)
   have hα : ∀ k : ↥(K.subgroupOf H), π ⟨t * k * t⁻¹, htK k⟩ =

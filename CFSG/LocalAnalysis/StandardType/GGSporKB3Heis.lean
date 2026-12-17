@@ -8,13 +8,11 @@ import CFSG.GroupTheory.ABGLocalTools.Basic
 import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BThreeFi23Fuse
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
-public import CFSG.ClassicalGroups
 public import CFSG.ClassicalInvolution.Balance.LocalBalance.Faithful
 public import CFSG.Dihedral.GorensteinWalter.GLSemilinearDescent
 public import CFSG.GH74.GLS.C3.Layer1.Back91
 public import CFSG.GH74.GLS.C3.Layer1.Split
 public import CFSG.GH74.GLS.C3.Layer3.Main
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.IVK.A7.Glue
 public import CFSG.GH74.GLS.IVK.L2.BN
 public import CFSG.GH74.GLS.IVK.L2.BorelFive
@@ -28,12 +26,10 @@ public import CFSG.GH74.GLS.IVK.L2.Lemma14f
 public import CFSG.GH74.GLS.IVK.L2.Lemma14j
 public import CFSG.GH74.GLS.IVK.L2.Lemma19b
 public import CFSG.GH74.GLS.IVK.Prod.Lemma31
-public import CFSG.GH74.GLS.IVK.Proofs
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma12hb
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma13d
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma13e
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma13g
-public import CFSG.GH74.GLS.IVK.Statements
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Statements
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Defs
@@ -60,7 +56,6 @@ public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6E66
 public import CFSG.HardMathSupport.Timmesfeld.Proving.ExistsOrderPCentralizer
 public import CFSG.HardMathSupport.Timmesfeld.Proving.GLAPrimeCoreCentralizer
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BSevenLocalThreeB
-public import CFSG.LargeExtraspecial.OrthoF2
 public import CFSG.LargeExtraspecial.S2Basic
 public import CFSG.LargeExtraspecial.S5Defs
 public import CFSG.LieType.SteinbergBROddSylowCore
@@ -116,7 +111,6 @@ public import CFSG.Quasithin.EmptyFaithful.S1421Defs
 public import CFSG.Quasithin.EmptyFaithful.S142Statements
 public import CFSG.Quasithin.H13.A5S1326
 public import CFSG.Quasithin.H13.A5Top
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts02
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts03
 public import CFSG.Quasithin.Vol2.Ch11StatementsB
@@ -133,22 +127,26 @@ public import CFSG.Sporadic.Schreier.TitsOther
 public import CFSG.Sporadic.SuzOddCore.GraphData
 public import CFSG.Sporadic.SuzOddCore.SmallActionData
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ConjugatedInvertedSubgroup
-public import CFSG.Walter.J1
 public import CFSG.Walter.W67.Section5.Lemma57
 public import Certificates.Certificate16041
-public import Certificates.Certificate2098
-public import Certificates.Certificate2103
-public import Certificates.Certificate2108
-public import Certificates.Certificate2109
-public import Certificates.Certificate2274
 public import Certificates.Certificate8137
 public import Certificates.Certificate8138
 public import Certificates.Certificate8139
 public import Certificates.Certificate8140
 public import Certificates.Certificate8141
-public import Certificates.Certificate8145
 public import Certificates.Certificate8146
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
+public import Certificates.Certificate7014
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.GH74.GLS.IVK.Statements.Sec11
+public import CFSG.GH74.GLS.IVK.Statements.Sec9
+public import CFSG.Sporadic.SmallOddCore.HSWordBoundInputs
+public import CFSG.Walter.J1.Local
+public meta import Certificates.Certificate2097
+public import Certificates.Kernel.SporSch.HN.Pt2108
+public meta import Certificates.Kernel.SporSch.HN.Pt2108
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -159,15 +157,6 @@ open CFSG.HardMathSupport.Solomon.Coordinator.B3B CFSG.HardMathSupport.Meierfran
   CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BThreeFi23
   CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BSevenLocal
 open scoped Matrix
-
-private theorem gkb3_mem_normalizer_zpowers {G : Type*} [Group G] [Finite G] {g z : G}
-    (h : g * z * g⁻¹ ∈ Subgroup.zpowers z) :
-    g ∈ Subgroup.normalizer (Subgroup.zpowers z : Set G) := by
-  refine Subgroup.mem_normalizer_fintype fun m hm => ?_
-  obtain ⟨e, rfl⟩ := Subgroup.mem_zpowers_iff.1 hm
-  have : g * z ^ e * g⁻¹ = (g * z * g⁻¹) ^ e := (conj_zpow).symm
-  rw [this]
-  exact Subgroup.zpow_mem _ h e
 
 private theorem gkb3_conj_cases {G : Type*} [Group G] {z s : G} (hz : z ^ 3 = 1) (hz1 : z ≠ 1)
     (hs : s * z * s⁻¹ ∈ Subgroup.zpowers z) : s * z * s⁻¹ = z ∨ s * z * s⁻¹ = z ^ 2 := by
@@ -367,7 +356,7 @@ theorem ggSporK_bThree_F1F4_z
     · exact mem_range_heisRepL hH hy3 hn L hLN (hgL 0) (by rw [hmat0]; rfl)
     · exact mem_range_heisRepL hH hy3 hn L hLN (hgL 1) (by rw [hmat1]; rfl)
   have hG3 : (Nat.card NativeSporadic.B).factorization 3 ≤ 2 * 4 + 1 + 4 := by
-    rw [factorization_card_B_three]
+    rw [HardMathSupport.Foote.E27.factorization_card_nativeB]
   have hCQ := hCQ_of_image hH hy3 hn L hQL hLN 4 sylH hHim card_sylH hG3
   have hL3 : (Nat.card NativeSporadic.B).factorization 3 ≤ (Nat.card L).factorization 3 := by
     have h1 := pow_dvd_card_of_image hH hy3 hn L hQL hLN 4 sylH hHim card_sylH
@@ -407,13 +396,13 @@ theorem ggSporK_bThree_F1F4_z
   have hLz' : L ≤ Subgroup.normalizer (Subgroup.zpowers z : Set NativeSporadic.B) := by
     rw [hL, Subgroup.closure_le]
     rintro _ (⟨k, rfl⟩ | ⟨i, rfl⟩ | ⟨i, rfl⟩)
-    · refine gkb3_mem_normalizer_zpowers ?_
+    · refine normalizer_zpowers_of_conj_mem ?_
       rw [hgz k]
       exact Subgroup.npow_mem_zpowers z 2
-    · refine gkb3_mem_normalizer_zpowers ?_
+    · refine normalizer_zpowers_of_conj_mem ?_
       rw [mul_inv_eq_iff_eq_mul.2 (hH.zx i)]
       exact Subgroup.mem_zpowers z
-    · refine gkb3_mem_normalizer_zpowers ?_
+    · refine normalizer_zpowers_of_conj_mem ?_
       rw [mul_inv_eq_iff_eq_mul.2 (hH.zy i)]
       exact Subgroup.mem_zpowers z
   have hLz : ∀ l ∈ L, l * z * l⁻¹ ∈ Subgroup.zpowers z := fun l hl =>

@@ -11,10 +11,6 @@ namespace A5
 private instance instDecEqPermFin5 : DecidableEq (Equiv.Perm (Fin 5)) := fun a b =>
   decidable_of_iff (∀ i : Fin 5, a i = b i) ⟨Equiv.ext, fun h i => congrArg (fun e => e i) h⟩
 
-private instance instDecMemA5 :
-    DecidablePred (fun σ : Equiv.Perm (Fin 5) => σ ∈ alternatingGroup (Fin 5)) :=
-  Equiv.Perm.sign.decidableMemKer
-
 abbrev A := alternatingGroup (Fin 5)
 
 set_option maxHeartbeats 0 in

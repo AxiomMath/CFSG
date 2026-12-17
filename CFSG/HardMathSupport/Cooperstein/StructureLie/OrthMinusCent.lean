@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Cooperstein.StructureLie.OrthMinusNodeZero
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.LieInput.OrthMinus
 public import CFSG.HardMathSupport.Cooperstein.StructureLie.OrthMinusNode
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -10,15 +11,6 @@ namespace CFSG.HardMathSupport.Cooperstein.StructureLie
 
 open CFSG.HardMathSupport.Cooperstein.Coordinator.LieInput CFSG.LieType.Universal.Spin
   CFSG.LieType.Universal.Spin.Twisted CFSG.AGLEmbeddingD2.ParabLevi
-
-theorem ne_zero_of_irr {F : Type} [Field F] [Finite F] [CharP F 2] {b c : F}
-    (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0) : b ≠ 0 := by
-  rintro rfl
-  obtain ⟨s, hs⟩ := isSquare_of_charTwo' c
-  apply hirr s
-  have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
-  rw [hs]
-  linear_combination (s * s) * h2
 
 theorem orthMinusCentOb_proved : OrthMinusCentOb := by
   intro n f F _ _ _ b c hirr hadm _hcard I hI

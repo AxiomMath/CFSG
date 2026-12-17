@@ -112,12 +112,6 @@ section Sound
 
 variable {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V] [Module (ZMod p) V]
 
-theorem ggResII_isWeyl_A {m : ℕ} (hm : 1 ≤ m) : GGIsWeylMatrix (CoxeterMatrix.A m) :=
-  Or.inl ⟨m, Equiv.refl _, hm, Or.inl (CoxeterMatrix.ext (Matrix.ext fun _ _ => rfl))⟩
-
-theorem ggResII_isWeyl_E6 : GGIsWeylMatrix CoxeterMatrix.E₆ :=
-  Or.inr (Or.inl ⟨Equiv.refl _, CoxeterMatrix.ext (Matrix.ext fun _ _ => rfl)⟩)
-
 theorem ggResII_wstar_sound {n : ℕ} {T : Fin (n + 1) → Vector (ZMod p) (n + 2)} {ib : Fin n}
     (hp2 : p ≠ 2) [Module.Finite (ZMod p) V] (hdim : Module.finrank (ZMod p) V = n + 1)
     {g : Fin (n + 1) → (V ≃ₗ[ZMod p] V)} {h : Fin (n + 1) → V}

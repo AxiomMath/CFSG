@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionSquareFiel
 import all CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionSquareFieldAction
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionSquareFieldFrobenius
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwoAllFields
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public noncomputable section
 
@@ -68,23 +71,9 @@ section CharTwo
 
 variable [CharP F 2]
 
-theorem sl2_center_eq_bot : Subgroup.center SL(2, F) = ⊥ := by
-  ext A
-  rw [Matrix.SpecialLinearGroup.mem_center_iff, Subgroup.mem_bot]
-  constructor
-  · rintro ⟨r, hr, hA⟩
-    have hr1 : r = 1 := by
-      apply frobenius_inj F 2
-      simpa [frobenius_def] using hr
-    ext i j
-    rw [← hA, hr1]
-    simp [Matrix.one_apply]
-  · rintro rfl
-    exact ⟨1, by simp, by simp⟩
-
 @[expose] def sl2EquivPSL2 : SL(2, F) ≃* PSL2 F :=
   MulEquiv.ofBijective (QuotientGroup.mk' (Subgroup.center SL(2, F)))
-    ⟨(MonoidHom.ker_eq_bot_iff _).mp (by rw [QuotientGroup.ker_mk', sl2_center_eq_bot]),
+    ⟨(MonoidHom.ker_eq_bot_iff _).mp (by rw [QuotientGroup.ker_mk', ShultStronglyClosedTI.linearCover_sl_center_eq_bot]),
       QuotientGroup.mk'_surjective _⟩
 
 theorem sl2EquivPSL2_apply (g : SL(2, F)) :
@@ -104,7 +93,7 @@ variable [Finite F]
 theorem sl2_toPGL_bijective :
     Function.Bijective (Matrix.SpecialLinearGroup.toPGL : SL(2, F) →* PGL2 F) := by
   refine ⟨(MonoidHom.ker_eq_bot_iff _).mp ?_, fun x => ?_⟩
-  · rw [Matrix.SpecialLinearGroup.toPGL_ker, sl2_center_eq_bot]
+  · rw [Matrix.SpecialLinearGroup.toPGL_ker, ShultStronglyClosedTI.linearCover_sl_center_eq_bot]
   · have hroots (r : Fˣ) : ∃ k : Fˣ, k ^ Fintype.card (Fin 2) = r := by
       obtain ⟨b, hb⟩ := isSquare_of_charTwo' (r : F)
       have hb0 : b ≠ 0 := by

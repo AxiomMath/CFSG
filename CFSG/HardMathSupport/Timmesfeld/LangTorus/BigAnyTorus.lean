@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.BigAnyGen
 public import CFSG.RankThree.PartOne.S11c.G2Torus
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerTwRigid
+import CFSG.Shared.LieType.Steinberg.Adjoint.Pairs
 
 public section
 
@@ -18,21 +19,6 @@ section Torus
 
 variable {τ : Tag} {L : Type} [Field L]
 
-theorem iform_eq_sum_single (x v : Fin τ.rank → ℤ) :
-    iform x v = ∑ l, v l * iform x (Pi.single l 1) := by
-  have hv : v = ∑ l, v l • (Pi.single l 1 : Fin τ.rank → ℤ) := by
-    ext j
-    simp [Finset.sum_apply, Pi.single_apply]
-  conv_lhs => rw [hv]
-  have : ∀ s : Finset (Fin τ.rank), iform x (∑ l ∈ s, v l • (Pi.single l 1 : Fin τ.rank → ℤ)) =
-      ∑ l ∈ s, v l * iform x (Pi.single l 1) := by
-    intro s
-    induction s using Finset.induction_on with
-    | empty => simp [iform]
-    | insert a s ha ih =>
-      rw [Finset.sum_insert ha, Finset.sum_insert ha, iform_add_right, iform_smul_right, ih]
-  exact this _
-
 @[expose] def Hchar (x : Fin τ.rank → ℤ) (u : Lˣ) : Fin τ.rank → Lˣ :=
   fun l => u ^ iform x (Pi.single l 1)
 
@@ -41,7 +27,7 @@ theorem iform_eq_sum_single (x v : Fin τ.rank → ℤ) :
 
 theorem rootChar_Hchar (x v : Fin τ.rank → ℤ) (u : Lˣ) :
     rootChar (Hchar x u) v = u ^ iform x v := by
-  rw [iform_eq_sum_single x v]
+  rw [Foote.Coordinator.SplitFrame.DetectF4.iform_expand_right x v]
   simp only [rootChar, Hchar, ← zpow_mul]
   rw [← prod_zpow_eq_zpow_sum]
   exact Finset.prod_congr rfl fun l _ => by rw [mul_comm]
@@ -77,8 +63,8 @@ theorem Hel_root_eq_rootSL2 (hτ : SimplyLacedTag τ) {β : Fin τ.rank → ℤ}
   symm
   refine rootSL2_HSL_eq_rootDiagUnit hβ (fun i => iform β (Pi.single i 1)) ?_ u
   intro δ hδ
-  rw [iform_self_eq_two hτ hβ, Int.mul_ediv_cancel_left _ (by norm_num)]
-  exact iform_eq_sum_single β δ
+  rw [outer_iform_self_of_simplyLaced hτ hβ, Int.mul_ediv_cancel_left _ (by norm_num)]
+  exact Foote.Coordinator.SplitFrame.DetectF4.iform_expand_right β δ
 
 theorem Hel_root_mem_rootSpan (hτ : SimplyLacedTag τ) [IsAlgClosed L] {β : Fin τ.rank → ℤ}
     (hβ : IsRoot τ β) (u : Lˣ) : Hel (L := L) β u ∈ rootSpan τ L {β, -β} := by

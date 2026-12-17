@@ -83,7 +83,7 @@ theorem step1418OffLayerR_of_step430L3
         KFacts.KF430.kf430LiePSU_holds KFacts.KF430.kf430LiePSL_holds) KFacts.KF430ONProof.kf430ON_holds hL3
   exact Liebeck1418Bridge.step1418OffLayerR_of_point
     (step1418OffPointR_of h422 h45 h46 h131 hPGL (Sec4.item4_30Theta_of h430 h41)
-      Sec11.item1134E27_of_standing_narrow KFacts.kfOut3_holds
+      CFSG.RankThree.PartTwo.Sec11.Close.narrow_sec11Item1134E27 KFacts.kfOut3_holds
       KFacts.KF1418MJProof.kf1418MJ_holds)
 
 end CFSG.RankThree.PartTwo.Sec14

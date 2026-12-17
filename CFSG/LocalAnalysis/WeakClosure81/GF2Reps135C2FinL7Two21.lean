@@ -14,7 +14,7 @@ theorem lt_orbitSize_of_symmetric_seven (S : Finset (Fin 7)) (h0 : (⟨0, by ome
     (hsym : ∀ (j : Fin 7) (hj : 1 ≤ j.val), (j ∈ S ↔ (⟨7 - j.val, by omega⟩ : Fin 7) ∈ S)) :
     21 < orbitSize S := by
   classical
-  obtain ⟨j, hj⟩ := Finset.nonempty_iff_ne_empty.mpr hS
+  obtain ⟨j, hj⟩ := Finset.ne_empty_iff_nonempty.mp hS
   have hj0 : j ≠ (⟨0, by omega⟩ : Fin 7) := by
     intro h
     exact h0 (h ▸ hj)

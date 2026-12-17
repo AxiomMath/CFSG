@@ -2,23 +2,13 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer1.Th2BalK10
 public import CFSG.GH74.GLS.C3.Layer1.Th2BalA7
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
 namespace CFSG.GH74.GLS
 
 open Subgroup CFSG CFSG.GH74.GLS.Th2.Bal CFSG.GH74.GLS.IVK
-
-theorem center_eq_bot_of_conj_injective {L : Type*} [Group L]
-    (hinj : Function.Injective (MulAut.conj : L →* MulAut L)) : Subgroup.center L = ⊥ := by
-  rw [Subgroup.eq_bot_iff_forall]
-  intro x hx
-  apply hinj
-  ext g
-  have := Subgroup.mem_center_iff.mp hx g
-  simp only [MulAut.conj_apply, map_one, MulAut.one_apply]
-  rw [mul_inv_eq_iff_eq_mul]
-  exact this.symm
 
 theorem b_ivk_10_5 :
     B_ivk_10_5 := by

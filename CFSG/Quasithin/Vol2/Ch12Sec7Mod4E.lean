@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec7Mod4D
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -14,12 +18,12 @@ variable {G : Type} [Group G] [Finite G]
 theorem le_normalizer_thetaOf (M : Subgroup G) :
     M ≤ Subgroup.normalizer (thetaOf M : Set G) := by
   intro g hg
-  apply normalizer_of_maps
+  apply mem_normalizer_of_forall_conj_mem
   intro w hw
   induction hw using Subgroup.closure_induction with
   | mem x hx =>
     exact Subgroup.subset_closure ⟨M.mul_mem (M.mul_mem hg hx.1) (M.inv_mem hg),
-      by rw [orderOf_conj']; exact hx.2⟩
+      by rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]; exact hx.2⟩
   | one => simp
   | mul x y _ _ hx hy =>
     have := (thetaOf M).mul_mem hx hy
@@ -31,7 +35,7 @@ theorem le_normalizer_thetaOf (M : Subgroup G) :
 theorem normalizer_le_normalizer_commutator (H : Subgroup G) :
     Subgroup.normalizer (H : Set G) ≤ Subgroup.normalizer ((⁅H, H⁆ : Subgroup G) : Set G) := by
   intro g hg
-  apply normalizer_of_maps
+  apply mem_normalizer_of_forall_conj_mem
   intro w hw
   have hH : H.map (MulAut.conj g).toMonoidHom = H := by
     ext x
@@ -160,11 +164,6 @@ theorem Lt_eq_theta
     have hxL : x ∈ L := mem_L_of_orderOf_three h128 h hxM.1 hx3
     exact Subgroup.subset_closure ⟨⟨hxL, hxM.2⟩, by rw [hx3]; decide⟩
 
-omit [Finite G] [IsMulCommutative ↥V] in
-theorem commutator_le_self' (H : Subgroup G) : ⁅H, H⁆ ≤ H :=
-  Subgroup.commutator_le.2 fun _ ha _ hb =>
-    H.mul_mem (H.mul_mem (H.mul_mem ha hb) (H.inv_mem ha)) (H.inv_mem hb)
-
 theorem Lt_perfect
     (h1222 : Stmt12_2_2) (h : Hyp1271 G T L V) {C : Coding ↥V} (hC : IdentL C (autOn L V))
     {t : G} (ht : t ∈ V) (h1 : C.cd ⟨t, ht⟩ = 1) :
@@ -184,7 +183,7 @@ theorem Lt_perfect
     obtain ⟨y, hy, hyL, hya⟩ := exists_Lt_of_stab1 h hC ht h1 ha
     obtain ⟨w, hw, hwL, hwb⟩ := exists_Lt_of_stab1 h hC ht h1 hb
     have hnD : ⁅y, w⁆ ∈ ⁅Lt, Lt⁆ := Subgroup.commutator_mem_commutator hyL hwL
-    have hnK : ⁅y, w⁆ ∈ K := oTwoUpper_le' K (commutator_le_self' Lt hnD)
+    have hnK : ⁅y, w⁆ ∈ K := oTwoUpper_le' K (sd_commutator_self_le Lt hnD)
     have hc : ⁅y, w⁆⁻¹ * x ∈ K ⊓ Subgroup.centralizer (V : Set G) := by
       refine Subgroup.mem_inf.2 ⟨K.mul_mem (K.inv_mem hnK) hx, ?_⟩
       have hN : ⁅y, w⁆⁻¹ * x ∈ Subgroup.normalizer (V : Set G) :=
@@ -212,7 +211,7 @@ theorem Lt_perfect
   constructor
   apply Subgroup.map_injective (Subgroup.subtype_injective Lt)
   rw [Subgroup.map_subtype_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  exact le_antisymm (commutator_le_self' Lt) hle
+  exact le_antisymm (sd_commutator_self_le Lt) hle
 
 end CFSG.Quasithin.H13.S127.Mod
 

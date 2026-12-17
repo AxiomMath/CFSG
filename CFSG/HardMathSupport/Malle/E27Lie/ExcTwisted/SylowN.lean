@@ -16,22 +16,6 @@ section Twisted
 
 variable {K : Type} [Field K] [Finite K]
 
-theorem card_graphFixedRootGroup_E6 {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f)
-    (hK : Nat.card K = (ℓ ^ f) ^ 2) (σ : K →+* K) (hσ : ∀ c, σ c = c ^ (ℓ ^ f)) :
-    Nat.card (graphFixedRootGroup TwistTag.E6 K σ) = ordTwistedE6 (ℓ ^ f) := by
-  have hsurj : Function.Surjective σ := Finite.surjective_of_injective σ.injective
-  have hq := card_orbitField (t := TwistTag.E6) hℓ hf hK hσ
-  have hC := card_graphFixedRootGroup hsurj hq
-  rw [sum_length_relWeylTwist_E6, ncard_posRoots_twistedE6] at hC
-  have hT := card_compatTorus_mul (t := TwistTag.E6) (K := K) σ
-  rw [CFSG.ClassicalInvolution.card_compat_inf_ker_E6_of_card hK hσ, card_compatSubgroup] at hT
-  simp only [hq] at hT
-  rw [prod_orbit_E6] at hT
-  have hq1 : 1 ≤ ℓ ^ f := Nat.one_le_pow _ _ hℓ.pos
-  rw [ordTwistedE6, ← ordTwistedE6_mul _ hq1, ← hT, hC]
-  refine (Nat.div_eq_of_eq_mul_left (Nat.gcd_pos_of_pos_left _ (by norm_num)) ?_).symm
-  ring
-
 omit [Finite K] in
 theorem card_graphFixedRootMonomial_E6 (σ : K →+* K) :
     Nat.card (graphFixedRootMonomial TwistTag.E6 K σ) =
@@ -43,7 +27,7 @@ theorem card_graphFixedRootMonomial_E6 (σ : K →+* K) :
     (CFSG.RankThree.Chevalley.graphFixedRootTorus_le_graphFixedRootMonomial (t := TwistTag.E6) (K := K) (σ := σ))).toEquiv] at h1
   have hW : Nat.card (relWeylTwist TwistTag.E6) = 1152 :=
     (Nat.card_congr (foldedWeylEquiv TwistTag.E6).toEquiv).trans
-      CFSG.RankThree.PartOne.K133H.card_weylGroup_F4
+      Monster.B.Geometry.card_f4WeylGroup
   rw [hW] at h1
   rw [h1, mul_comm]
 
@@ -126,7 +110,7 @@ theorem exists_sylow_three_le_graphFixedRootMonomial_E6 {ℓ f : ℕ} (hℓ : �
   rw [Nat.factorization_def _ Nat.prime_three, Nat.factorization_def _ Nat.prime_three,
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe
       (graphFixedRootMonomial_le TwistTag.E6 K σ)).toEquiv,
-    card_graphFixedRootMonomial_E6, card_graphFixedRootGroup_E6 hℓ hf hK σ hσ,
+    card_graphFixedRootMonomial_E6, ClassicalInvolution.card_graphFixedRootGroup_E6 hℓ hf hK σ hσ,
     hord]
   have hT := CFSG.RankThree.Classical2.natCard_compatTorus_E6_mul hℓ hf hK hσ
   rw [← graphFixedRootTorus_eq_compatTorus hsurj, hgcd, mul_one] at hT

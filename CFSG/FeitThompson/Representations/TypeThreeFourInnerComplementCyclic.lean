@@ -9,6 +9,9 @@ import CFSG.FeitThompson.OddOrder.NilpotentProperSubgroupNormalClosure
 import CFSG.FeitThompson.OddOrder.MaximalSubgroupsOfPGroups
 import CFSG.FeitThompson.Local.PrimeCentralizerTransitiveHyperplanes
 public import CFSG.FeitThompson.Representations.CyclicTIIsometryExistence
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -58,8 +61,8 @@ theorem isCyclic_of_ker_le_commutator {P Q : Type*} [Group P] [Group Q] [Finite 
       rw [this, inv_mul_cancel]
     have hy : y = x ^ k * ((x ^ k)⁻¹ * y) := by group
     rw [hy]
-    exact mul_mem (mem_sup_left (mem_zpowers_iff.2 ⟨k, rfl⟩))
-      (mem_sup_right ((hker.trans commutator_le_frattini_of_isNilpotent) hmem))
+    exact mul_mem (Subgroup.mem_sup_left (mem_zpowers_iff.2 ⟨k, rfl⟩))
+      (Subgroup.mem_sup_right ((hker.trans commutator_le_frattini_of_isNilpotent) hmem))
   exact isCyclic_iff_exists_zpowers_eq_top.2 ⟨x, frattini_nongenerating hsup⟩
 
 theorem exists_pow_eq_conj_of_mem_normalizer {G : Type*} [Group G] {E : Subgroup G} [Finite E]
@@ -170,7 +173,7 @@ theorem relIndex_centralizer_hallCoreIn_eq_of_isScalarCoreConfig
     Subgroup.comap_map_eq_self_of_injective hf _
   have hnorm : ∀ i, U ≤ normalizer ((E i : Subgroup G) : Set G) := by
     intro i u hu
-    rw [FreeCore.mem_normalizer_iff_map]
+    rw [mem_normalizer_iff_map_eq]
     have h1 := hcfg.map_U_Eline ⟨u, hUM hu⟩ (Subgroup.mem_subgroupOf.2 hu) (ZMod.finEquiv _ i)
     have h2 := congrArg (Subgroup.map f) h1
     rw [show ((conjQuotientAut (hallCore ↥M) ⊥ (⟨u, hUM hu⟩ : ↥M) : MulEquiv _ _) : _ →* _)
@@ -249,7 +252,7 @@ theorem isCyclic_of_isCyclic_factorLinearImage
   refine isCyclic_of_ker_le_commutator f ?_
   intro x hx
   rw [MonoidHom.mem_ker, hf, MonoidHom.comp_apply,
-    ChiefFactorFaithfulImage.factorLinearAut_eq_one_iff, ← conjQuotientAut_eq_factorConjAut] at hx
+    ChiefFactorFaithfulImage.factorLinearAut_eq_one_iff, ← ChiefLineDictionary.conjQuotientAut_eq_factorConjAut'] at hx
   have hmem : Subgroup.inclusion hUM x ∈ chiefActionKer (hallCore ↥M) ⊥ (U.subgroupOf M) :=
     (mem_chiefActionKer_iff_mem_ker _ _ _).2 ⟨Subgroup.mem_subgroupOf.2 x.2, hx⟩
   rw [OrientedCoreFamily.chiefActionKer_bot] at hmem
@@ -278,7 +281,7 @@ private theorem cyclic_and_lt_residual
   have hcfg0 := isPtypeCoreConfig_bot_of_typeIII_IV h₁ h₃ h₅ hG hM htype hc
   have hsolv := hcfg0.isSolvable_M
   have hcfg := hcfg0.isPTypeConfig
-  have hq : Nat.card (W₁.subgroupOf M) = Nat.card W₁ := natCard_subgroupOf_eq_of_le hc.le_M_W₁
+  have hq : Nat.card (W₁.subgroupOf M) = Nat.card W₁ := LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hc.le_M_W₁
   have hfq := Fact.mk (hq ▸ hcfg.prime_natCard_B : (Nat.card W₁).Prime)
   obtain ⟨b, hbB, hb1, hbgen⟩ := exists_zpowers_eq_of_prime_natCard hcfg.prime_natCard_B
   have hchief := hcfg0.isChiefFactor

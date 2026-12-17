@@ -64,8 +64,8 @@ theorem bootNoM3Twin : BootNoM3Twin p f := by
     exists_fund_conj_twin hno hb mb hg me.hN.1 hTcl fun y hy =>
       nb_comm_of_range heb mb (hTmod ▸ hy)
   have hmsq : (g⁻¹ * z * g) * (g⁻¹ * z * g) = 1 :=
-    (isCentralInvolution_of_isClassicalMember hK'cl).sq
-  have hm1 : g⁻¹ * z * g ≠ 1 := (isCentralInvolution_of_isClassicalMember hK'cl).ne_one
+    (IsClassicalMember.isCentralInvolution hK'cl).sq
+  have hm1 : g⁻¹ * z * g ≠ 1 := (IsClassicalMember.isCentralInvolution hK'cl).ne_one
   have hi₁ := isInvIn_of_psi_eq hb hR₁ hr₁R hm₁ hmsq hm1 hr₁
   have hi₂ := isInvIn_of_psi_eq hb hR₂ hr₂R hm₂ hmsq hm1 hr₂
   have hcen : r₁ * r₂⁻¹ ∈ Subgroup.center (compModel C.D b).K := by

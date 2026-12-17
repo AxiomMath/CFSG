@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.L32AC43d
 public import CFSG.Quasithin.Background.SmithB45U3Nat
+import CFSG.GroupTheory.Fitting.LayerTopBot
 
 public section
 
@@ -44,7 +45,7 @@ theorem exists_pow_mem_autK {y : MulAut (Hat V H W)} (hy : y ∈ C.act.range) :
 
 theorem genFitting_eq (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (h1334 : A6.Stmt13_3_4) :
     quasithinGenFitting C.act.range = C.autK := by
-  have : Finite (MulAut (Hat V H W)) := finite_mulAut
+  have : Finite (MulAut (Hat V H W)) := TopW.finite_mulAut
   have hq := C.isQuasisimple_autK h1222 h1332 h1334
   exact InternalSec.quasithinGenFitting_eq_of_two_pow C.autK_le
     (fun y hy l hl => (Subgroup.mem_normalizer_iff.mp (C.range_le_normalizer hy) l).mp hl)
@@ -54,7 +55,7 @@ theorem genFitting_eq (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (h1334 : A6.Stmt
 theorem sqtkGroup_range (hA21 : AsA21SQTKSection) (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2)
     (h1334 : A6.Stmt13_3_4) : SQTKGroup ↥C.act.range := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Finite (MulAut (Hat V H W)) := finite_mulAut
+  have : Finite (MulAut (Hat V H W)) := TopW.finite_mulAut
   have hH := sqtkGroup_of_setting C.S
   set Λ : Subgroup ↥C.act.range := C.autK.subgroupOf C.act.range with hΛ
   have hΛn : Λ.Normal :=
@@ -66,7 +67,7 @@ theorem sqtkGroup_range (hA21 : AsA21SQTKSection) (h1222 : Stmt12_2_2) (h1332 : 
     (fun y => by
       obtain ⟨x, hx⟩ := MonoidHom.rangeRestrict_surjective C.act y
       exact ⟨⟨x, trivial⟩, hx⟩) Λ
-    (B5.layer_eq_top_of_quasisimple hΛq) ?_
+    (WholeGroup.layer_eq_top_of_isQuasisimple hΛq) ?_
   intro q
   obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective q
   obtain ⟨e, he⟩ := C.exists_pow_mem_autK y.2

@@ -2,6 +2,14 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoPropTwelveB
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoPropTwelveConj
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -19,13 +27,6 @@ theorem isSylowOf_of_forall_card_le {C P : Subgroup G} {p : ℕ} [Fact p.Prime] 
   have h1 := hmax _ (Subgroup.map_subtype_le _) (Q.isPGroup.map _)
   have h2 := card_le_of_isSylowOf hQ hP hPC
   exact isSylowOf_of_card_eq hQ hPC (le_antisymm h2 h1)
-
-omit [Finite G] in
-theorem conj_mul_comm {a b : G} (c : G) (hab : a * b = b * a) :
-    c * a * c⁻¹ * (c * b * c⁻¹) = c * b * c⁻¹ * (c * a * c⁻¹) := by
-  calc c * a * c⁻¹ * (c * b * c⁻¹) = c * (a * b) * c⁻¹ := by group
-    _ = c * (b * a) * c⁻¹ := by rw [hab]
-    _ = _ := by group
 
 namespace Hyp
 
@@ -65,27 +66,27 @@ theorem card_le_of_isConj_s₃ (h : Hyp fr) {y : G} (hy : IsConj y fr.s₃) {B :
   set b' := c * b * c⁻¹ with hb'_def
   set w' := c * w₀ * c⁻¹ with hw'_def
   have hzs : z * fr.s₃ = fr.s₃ * z := (Subgroup.mem_centralizer_singleton_iff.mp hs₃H).symm
-  have hz'2 : orderOf z' = 2 := by rw [orderOf_conj_eq, h.set.orderOf_z]
-  have hb'2 : orderOf b' = 2 := by rw [orderOf_conj_eq, hb2]
-  have hy3 : orderOf y = 3 := by rw [orderOf_conj_eq, fr.orderOf_s₃]
+  have hz'2 : orderOf z' = 2 := by rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, h.set.orderOf_z]
+  have hb'2 : orderOf b' = 2 := by rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, hb2]
+  have hy3 : orderOf y = 3 := by rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, fr.orderOf_s₃]
   have hz'y : z' ∈ centralizer ({y} : Set G) :=
-    Subgroup.mem_centralizer_singleton_iff.mpr (conj_mul_comm c hzs)
+    Subgroup.mem_centralizer_singleton_iff.mpr (commute_conj c hzs)
   have hb'y : b' * y * b'⁻¹ = y⁻¹ := by
     calc b' * y * b'⁻¹ = c * (b * fr.s₃ * b⁻¹) * c⁻¹ := by
           rw [hb'_def, hy_def]; group
       _ = y⁻¹ := by rw [hbs, hy_def]; group
   have hbz : b * z = z * b := Subgroup.mem_centralizer_singleton_iff.mp hbH
-  have hcomm : Commute z' b' := (conj_mul_comm c hbz).symm
+  have hcomm : Commute z' b' := (commute_conj c hbz).symm
   have hw'y : w' ∈ centralizer ({y} : Set G) :=
     Subgroup.mem_centralizer_singleton_iff.mpr
-      (conj_mul_comm c (Subgroup.mem_centralizer_singleton_iff.mp hws))
+      (commute_conj c (Subgroup.mem_centralizer_singleton_iff.mp hws))
   have hw'b : w' ∈ centralizer ({b'} : Set G) :=
     Subgroup.mem_centralizer_singleton_iff.mpr
-      (conj_mul_comm c (Subgroup.mem_centralizer_singleton_iff.mp hwb))
+      (commute_conj c (Subgroup.mem_centralizer_singleton_iff.mp hwb))
   have hw'z : w' ∈ centralizer ({z'} : Set G) :=
     Subgroup.mem_centralizer_singleton_iff.mpr
-      (conj_mul_comm c (Subgroup.mem_centralizer_singleton_iff.mp hwz))
-  have hw'3 : orderOf w' = 3 := by rw [orderOf_conj_eq]; exact hw
+      (commute_conj c (Subgroup.mem_centralizer_singleton_iff.mp hwz))
+  have hw'3 : orderOf w' = 3 := by rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]; exact hw
   set C := centralizer ({y} : Set G)
   set O := oddCoreOf C
   have hC : Nat.card C = 2 * Nat.card O := h.card_centralizer_eq_two_mul hy hz'2 hz'y
@@ -102,23 +103,23 @@ theorem card_le_of_isConj_s₃ (h : Hyp fr) {y : G} (hy : IsConj y fr.s₃) {B :
     have := conj_eq_of_odd hy3 (hB hx) hodd
     calc x * y = x * y * x⁻¹ * x := by group
       _ = y * x := by rw [this]
-  have hBodd : Odd (Nat.card B) := odd_card_of_isPGroup (by norm_num) hB3
+  have hBodd : Odd (Nat.card B) := odd_natCard_of_isPGroup (by norm_num) hB3
   have hBO : B ≤ O := le_oddCoreOf_of_card hC hBC hBodd
   have hOodd : Odd (Nat.card O) := odd_card_oddCoreOf C
   have hz'O : z' ∈ normalizer (O : Set G) := le_normalizer_oddCoreOf C hz'y
   have hb'O : b' ∈ normalizer (O : Set G) := by
     refine mem_normalizer_oddCoreOf ?_
     have hn : b' ∈ normalizer ((zpowers y : Subgroup G) : Set G) := by
-      refine CFSG.Walter.J1.mem_normalizer_of_conj_mem fun x hx => ?_
+      refine mem_normalizer_of_forall fun x hx => ?_
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
       rw [← conj_zpow, hb'y]
       exact zpow_mem (inv_mem (Subgroup.mem_zpowers y)) k
-    have := mem_normalizer_centralizer hn
-    rwa [centralizer_zpowers] at this
-  have hz'z' : z' * z' = 1 := (CFSG.Walter.J1.orderOf_eq_two_iff.mp hz'2).1
-  have hb'b' : b' * b' = 1 := (CFSG.Walter.J1.orderOf_eq_two_iff.mp hb'2).1
-  have hz'1 : z' ≠ 1 := (CFSG.Walter.J1.orderOf_eq_two_iff.mp hz'2).2
-  have hb'1 : b' ≠ 1 := (CFSG.Walter.J1.orderOf_eq_two_iff.mp hb'2).2
+    have := mem_normalizer_centralizer_of hn
+    rwa [centralizer_zpowers'] at this
+  have hz'z' : z' * z' = 1 := (orderOf_two_iff.mp hz'2).1
+  have hb'b' : b' * b' = 1 := (orderOf_two_iff.mp hb'2).1
+  have hz'1 : z' ≠ 1 := (orderOf_two_iff.mp hz'2).2
+  have hb'1 : b' ≠ 1 := (orderOf_two_iff.mp hb'2).2
   have hyy : y ≠ y⁻¹ := by
     intro he
     have h2 : y ^ 2 = 1 := by
@@ -135,7 +136,7 @@ theorem card_le_of_isConj_s₃ (h : Hyp fr) {y : G} (hy : IsConj y fr.s₃) {B :
   have hBW := CFSG.Walter.J1.card_mul_card_sq_eq_mul hz'z' hb'b' hz'1 hb'1 hz'b' hcomm O hz'O
     hb'O hOodd
   have hzb2 : orderOf (z' * b') = 2 := by
-    refine CFSG.Walter.J1.orderOf_eq_two_iff.mpr ⟨?_, ?_⟩
+    refine orderOf_two_iff.mpr ⟨?_, ?_⟩
     · calc z' * b' * (z' * b') = z' * (b' * z') * b' := by group
         _ = z' * (z' * b') * b' := by rw [hcomm.eq]
         _ = (z' * z') * (b' * b') := by group
@@ -160,10 +161,10 @@ theorem card_le_of_isConj_s₃ (h : Hyp fr) {y : G} (hy : IsConj y fr.s₃) {B :
   rw [Nat.factorization_mul (hne _) (pow_ne_zero _ (hne _)), Nat.factorization_pow,
     Nat.factorization_mul (mul_ne_zero (hne _) (hne _)) (hne _),
     Nat.factorization_mul (hne _) (hne _)] at key
-  simp only [Finsupp.add_apply, Finsupp.smul_apply, smul_eq_mul] at key
-  have b1 := factorization_le_of_dvd (by norm_num) (hdvd z' hz'2) 3
-  have b2 := factorization_le_of_dvd (by norm_num) (hdvd b' hb'2) 3
-  have b3 := factorization_le_of_dvd (by norm_num) (hdvd _ hzb2) 3
+  simp only [add_apply, smul_apply, smul_eq_mul] at key
+  have b1 := bmFact_le_of_dvd (by norm_num) (hdvd z' hz'2) 3
+  have b2 := bmFact_le_of_dvd (by norm_num) (hdvd b' hb'2) 3
+  have b3 := bmFact_le_of_dvd (by norm_num) (hdvd _ hzb2) 3
   rw [factorization_card_twoANine] at b1 b2 b3
   have b0 : 1 ≤ (Nat.card (O ⊓ centralizer ({z'} : Set G) ⊓ centralizer ({b'} : Set G) :
       Subgroup G)).factorization 3 :=

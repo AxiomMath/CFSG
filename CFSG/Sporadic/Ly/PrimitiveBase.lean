@@ -18,10 +18,6 @@ theorem b_pow_five : b hseed ^ 5 = 1 := by
   rw [Subgroup.coe_pow, Units.val_pow_eq_pow_val]
   exact mB_pow hseed
 
-theorem mat_npow (g : J hseed) : ∀ n : ℕ, mat hseed (g ^ n) = mat hseed g ^ n
-  | 0 => by rw [pow_zero, pow_zero, mat_one]
-  | n + 1 => by rw [pow_succ, pow_succ, mat_mul, mat_npow g n]
-
 noncomputable abbrev gConj : J hseed := (a hseed * b hseed ^ 4) ^ 2
 
 theorem card_closure_le {x : J hseed} {n : ℕ} (hn : 0 < n) (hx : x ^ n = 1) :
@@ -42,9 +38,9 @@ theorem mat_conj : mat hseed (a hseed * ((gConj hseed)⁻¹ * b hseed * gConj hs
     rw [inv_eq_iff_mul_eq_one, ← pow_succ]
     exact b_pow_five hseed
   have hi : (gConj hseed)⁻¹ = (b hseed * a hseed) * (b hseed * a hseed) := by
-    rw [gConj, pow_two, _root_.mul_inv_rev, _root_.mul_inv_rev, hb, a_inv]
+    rw [gConj, pow_two, _root_.mul_inv_rev, _root_.mul_inv_rev, hb, LySchreier.a_inv']
   rw [hi, gConj, pow_two]
-  simp only [mat_mul, mat_npow, mat_a, mat_b]
+  simp only [mat_mul, LySchreier.mat_pow', mat_a, mat_b]
   simp only [Matrix.mul_assoc]
 
 end CFSG.Sporadic.Ly

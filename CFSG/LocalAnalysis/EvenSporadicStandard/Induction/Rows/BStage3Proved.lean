@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.BRow
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.BRowFacts
 public import CFSG.Milestones.CL_LIT_Monster_existence_Griess_Conway
 public import CFSG.Monster.B.Fischer.Fi22Order
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -26,7 +29,7 @@ theorem bPair_card_center (F : TwoAFacts) (hf : BabyCoverFacts) {u : Carrier .B}
   obtain ⟨-, -, -, hKu, -⟩ := h
   have hKC : K ≤ ⊤ ⊓ centralizer ({u} : Set (Carrier .B)) := fun k hk =>
     ⟨mem_top _, mem_centralizer_singleton_iff.2 (hKu k hk)⟩
-  rw [← card_center_of_mulEquiv' (Subgroup.subgroupOfEquivOfLe hKC)]
+  rw [← card_center_congr (Subgroup.subgroupOfEquivOfLe hKC)]
   exact hcov.card_center
 
 attribute [local irreducible] CFSG.Blueprint.NativeSporadic.carrierGroup in
@@ -35,7 +38,7 @@ theorem bIsKPinned_card (F : TwoAFacts) (hf : BabyCoverFacts) {X : Type} [Group 
     Nat.card (center X) = 2 ∧ Nat.card X = 2 * ordTwistedE6 2 := by
   obtain ⟨u, K, hP, ⟨e⟩⟩ := hX
   refine ⟨?_, ?_⟩
-  · rw [card_center_of_mulEquiv' e]
+  · rw [card_center_congr e]
     exact bPair_card_center F hf hP
   · rw [Nat.card_congr e.toEquiv]
     exact hP.2.2.2.2
@@ -51,7 +54,7 @@ theorem b_fit_proved (F : TwoAFacts) (hf : BabyCoverFacts) (t3 : BabyTableIII)
   obtain ⟨e⟩ := hL
   have h4 := Subgroup.card_eq_card_quotient_mul_card_subgroup (CFSG.oddCore ↥K)
   rw [hquot] at h4
-  have hOodd : Odd (Nat.card (CFSG.oddCore ↥K)) := odd_card_oddCore' ↥K
+  have hOodd : Odd (Nat.card (CFSG.oddCore ↥K)) := ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore ↥K
   have hfin := finite_carrier_b F
   let lB : Carrier .B := e ⟨(u : G), hKL u.2⟩
   have hlB2 : orderOf lB = 2 := by
@@ -92,37 +95,6 @@ theorem b_fit_proved (F : TwoAFacts) (hf : BabyCoverFacts) (t3 : BabyTableIII)
       exact absurd hOodd (by decide)
   rw [h4, h7, mul_one]
 
-theorem orderOf_eq_of_isConj' {G : Type} [Group G] {a b : G} (h : IsConj a b) :
-    orderOf a = orderOf b := by
-  obtain ⟨c, hc⟩ := isConj_iff.1 h
-  rw [← hc]
-  have := MulEquiv.orderOf_eq (MulAut.conj c) a
-  rw [MulAut.conj_apply] at this
-  exact this.symm
-
-theorem comm_of_orderOf_two {G : Type} [Group G] {α β : G} (hα : orderOf α = 2)
-    (hβ : orderOf β = 2) (hαβ : orderOf (α * β) = 2) : α * β = β * α := by
-  have h1 : α * α = 1 := by rw [← pow_two, ← hα]; exact pow_orderOf_eq_one α
-  have h2 : β * β = 1 := by rw [← pow_two, ← hβ]; exact pow_orderOf_eq_one β
-  have h3 : (α * β) * (α * β) = 1 := by rw [← pow_two, ← hαβ]; exact pow_orderOf_eq_one _
-  have hinvα : α⁻¹ = α := inv_eq_of_mul_eq_one_right h1
-  have hinvβ : β⁻¹ = β := inv_eq_of_mul_eq_one_right h2
-  have h4 : (α * β)⁻¹ = α * β := inv_eq_of_mul_eq_one_right h3
-  rw [mul_inv_rev, hinvα, hinvβ] at h4
-  exact h4.symm
-
-theorem eq_one_or_self_of_mem_zpowers {G : Type} [Group G] {α x : G} (hα : orderOf α = 2)
-    (hx : x ∈ zpowers α) : x = 1 ∨ x = α := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hx
-  have h := zpow_mod_orderOf α k
-  rw [hα] at h
-  simp only [Nat.cast_ofNat] at h
-  rcases Int.emod_two_eq_zero_or_one k with h1 | h1
-  · left
-    rw [← h, h1, zpow_zero]
-  · right
-    rw [← h, h1, zpow_one]
-
 theorem exists_pair_of_quotient {C B' : Type} [Group C] [Group B']
     (ψ : C ⧸ center C ≃* B') (H : Subgroup C) (b : C) (hZ : Nat.card (center C) = 2)
     (hZH : center C ≤ H) (hbb : b * b = 1) (hb : b ∉ center C)
@@ -160,9 +132,9 @@ theorem bTwoAPair_of_existence {G : Type} [Group G] (hE : MonsterExistenceStatem
   unfold TwoPointShape at h1
   obtain ⟨N, hNn, hNe, hNc, hlie⟩ := h1
   have hαβ' : IsConj a (α * β) := hc1.trans hαβ.symm
-  have hαo : orderOf α = 2 := (orderOf_eq_of_isConj' hα).symm.trans ha
-  have hβo : orderOf β = 2 := (orderOf_eq_of_isConj' hβ).symm.trans ha
-  have hαβo : orderOf (α * β) = 2 := (orderOf_eq_of_isConj' hαβ').symm.trans ha
+  have hαo : orderOf α = 2 := (HNRecog.Section3.orderOf_eq_of_isConj_class hα).symm.trans ha
+  have hβo : orderOf β = 2 := (HNRecog.Section3.orderOf_eq_of_isConj_class hβ).symm.trans ha
+  have hαβo : orderOf (α * β) = 2 := (HNRecog.Section3.orderOf_eq_of_isConj_class hαβ').symm.trans ha
   have hcomm : α * β = β * α := comm_of_orderOf_two hαo hβo hαβo
   have hββ : β * β = 1 := by rw [← pow_two, ← hβo]; exact pow_orderOf_eq_one β
   have hαα : α * α = 1 := by rw [← pow_two, ← hαo]; exact pow_orderOf_eq_one α
@@ -189,7 +161,7 @@ theorem bTwoAPair_of_existence {G : Type} [Group G] (hE : MonsterExistenceStatem
   have hbb : (⟨β, hβC⟩ : ↥(cent α)) * ⟨β, hβC⟩ = 1 := Subtype.ext hββ
   have hb : (⟨β, hβC⟩ : ↥(cent α)) ∉ center ↥(cent α) := by
     intro hmem
-    rcases eq_one_or_self_of_mem_zpowers hαo (hmemZ _ hmem) with h1 | h1
+    rcases eq_one_or_eq_of_mem_zpowers_two hαo (hmemZ _ hmem) with h1 | h1
     · have : β = 1 := h1
       rw [this, orderOf_one] at hβo
       omega

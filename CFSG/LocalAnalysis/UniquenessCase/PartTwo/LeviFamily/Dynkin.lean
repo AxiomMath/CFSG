@@ -13,6 +13,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven3Close16Opp
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Thirteen2
 import TauCeti.GroupTheory.Elementary
 import CFSG.GroupTheory.PElementSubgroup
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -110,7 +111,7 @@ private theorem subgroupOf_opp_eq_pElementSubgroup_top {G : Type} [Group G] [Fin
     (Opp 2 H).subgroupOf H =
       CFSG.RankThree.PartOne.pElementSubgroup 2 (⊤ : Subgroup ↥H) := by
   apply Subgroup.map_injective H.subtype_injective
-  rw [Subgroup.map_subgroupOf_eq_of_le (close16_opp_le 2 H),
+  rw [Subgroup.map_subgroupOf_eq_of_le (F09.opp_le_self 2 H),
     CFSG.LocalAnalysis.UniquenessCase.PartTwo.s13_pElementSubgroup_map Nat.prime_two H.subtype ⊤,
     Subgroup.map_top, Subgroup.range_subtype]
   rfl
@@ -120,7 +121,7 @@ theorem pCoreOf_eq (hL : IsLeviFamily P d L) (i : Fin d) : pCoreOf 2 (L i) = pCo
   CFSG.GroupTheory.pCoreOf_eq_of_le_of_normal 2 (hL.le i) (hL.normal i) (hL.pCoreOf_le i)
 
 theorem opp_eq (hL : IsLeviFamily P d L) (i : Fin d) : Opp 2 (L i) = L i := by
-  refine le_antisymm (close16_opp_le 2 (L i)) ?_
+  refine le_antisymm (F09.opp_le_self 2 (L i)) ?_
   have hO : pCoreOf 2 P ≤ Opp 2 (L i) := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     exact CFSG.le_pElementSubgroup_of_isPGroup Nat.prime_two
@@ -137,7 +138,7 @@ theorem not_oUpperTwo_le (hL : IsLeviFamily P d L) (i : Fin d) :
     ¬ S17.oUpperTwo (L i) ≤ pCoreOf 2 P := by
   intro hle
   have h2 : IsPGroup 2 (L i) := by
-    refine CFSG.Quasithin.MS93.isPGroup_of_odd_eq_one ?_
+    refine isPGroup_two_of_forall_odd ?_
     intro k hk hkodd
     have hkO : k ∈ pCoreOf 2 P := hle (by
       rw [S17.oUpperTwo_eq_closure]
@@ -221,7 +222,7 @@ private theorem isPGroup_bar2_of_opp_sup {H O : Subgroup Q} (hO : O = pCoreOf 2 
         (Opp 2 H).subgroupOf H ⊔ E
             = (Opp 2 H).subgroupOf H ⊔ O.subgroupOf H := by rw [hOsub]
         _ = (Opp 2 H ⊔ O).subgroupOf H :=
-          (Subgroup.subgroupOf_sup (close16_opp_le 2 H) hOH).symm
+          (Subgroup.subgroupOf_sup (F09.opp_le_self 2 H) hOH).symm
         _ = H.subgroupOf H := by rw [← hHopp]
         _ = ⊤ := Subgroup.subgroupOf_self H
     have hTop : ((Opp 2 H).subgroupOf H).map π = ⊤ := by
@@ -442,8 +443,8 @@ private theorem oUpperTwo_le_commutator_of_le_sup {d : ℕ} {L : Fin d → Subgr
   have huJ : u ∈ S17.oUpperTwo (L i) := by
     rw [S17.oUpperTwo_eq_closure]
     exact Subgroup.subset_closure ⟨huL, huodd⟩
-  exact CFSG.ClassicalInvolution.Asc77.T3CII.mem_of_odd_orderOf_of_mem_sup
-    (N := C) (P := O) hO2 hO_norm_C (hN' (hJ huJ)) huodd
+  exact odd_mem_of_mem_sup_normalizer
+    (K := C) (Q := O) hO2 hO_norm_C (hN' (hJ huJ)) huodd
 
 theorem exists_oUpperTwo_le_commutator (hL : IsLeviFamily P d L) {X : Subgroup Q}
     (hX : X ≤ normalizer (Opp 2 P : Set Q)) (h : ¬ ⁅Opp 2 P, X⁆ ≤ pCoreOf 2 (Opp 2 P)) :
@@ -462,7 +463,7 @@ theorem exists_oUpperTwo_le_commutator (hL : IsLeviFamily P d L) {X : Subgroup Q
   have hcore : pCoreOf 2 K0 = O := by
     rw [hOdef]
     refine CFSG.GroupTheory.pCoreOf_eq_of_le_of_normal 2 ?_ ?_ ?_
-    · rw [hK0def]; exact close16_opp_le 2 P
+    · rw [hK0def]; exact F09.opp_le_self 2 P
     · rw [hK0def]; exact close16_opp_normal 2 P
     · exact hO_K0
   have hX' : X ≤ Subgroup.normalizer (K0 : Set Q) := by rwa [hK0def]
@@ -472,7 +473,7 @@ theorem exists_oUpperTwo_le_commutator (hL : IsLeviFamily P d L) {X : Subgroup Q
     rw [hCdef, Subgroup.commutator_comm]
     exact (Subgroup.le_normalizer_iff_commutator_le_right).mp hX'
   have hN_le_P : N ≤ P :=
-    hN_le_K0.trans (by rw [hK0def]; exact close16_opp_le 2 P)
+    hN_le_K0.trans (by rw [hK0def]; exact F09.opp_le_self 2 P)
   have hN_norm_L : ∀ i, N ≤ Subgroup.normalizer (L i : Set Q) := fun i =>
     hN_le_P.trans ((Subgroup.normal_subgroupOf_iff_le_normalizer (hL.le i)).mp (hL.normal i))
   have hK0_norm_C : K0 ≤ Subgroup.normalizer (C : Set Q) := by
@@ -480,7 +481,7 @@ theorem exists_oUpperTwo_le_commutator (hL : IsLeviFamily P d L) {X : Subgroup Q
     exact Subgroup.normalizer_commutator_ge_left K0 X
   have hK0_norm_O : K0 ≤ Subgroup.normalizer (O : Set Q) := by
     rw [hOdef]
-    exact (hK0def.symm ▸ close16_opp_le 2 P).trans
+    exact (hK0def.symm ▸ F09.opp_le_self 2 P).trans
       (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 P)
   have hK0_norm_N : K0 ≤ Subgroup.normalizer (N : Set Q) := by
     rw [hNdef]

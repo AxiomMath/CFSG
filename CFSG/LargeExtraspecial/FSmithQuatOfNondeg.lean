@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.DWNormalFour
 public import CFSG.LargeExtraspecial.OrthoF2Eichler
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -38,7 +39,7 @@ theorem q_eq_one_of_finrank_eq_two (S : Setting G) (h2 : 2 ≤ S.width)
     intro h
     apply hne
     have h' : v + w + w = w := by rw [h, zero_add]
-    rw [add_assoc, CFSG.LargeExtraspecial.OrthoF2.vec_add_self w, add_zero] at h'
+    rw [add_assoc, f2_add_self w, add_zero] at h'
     exact h'
   have hpolar : polar S.q v w = 1 := by
     rcases zmod2_cases (polar S.q v w) with hzero | hone

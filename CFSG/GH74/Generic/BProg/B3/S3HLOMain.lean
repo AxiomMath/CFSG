@@ -6,6 +6,10 @@ public import CFSG.GH74.Generic.BProg.B3.S3Pump306aExcl
 public import CFSG.GH74.Generic.BProg.B3.S3Pump306aLayer
 public import CFSG.GH74.Generic.BProg.B3.S3Pump306aSetup
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiKind
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.GH74.GLS.Basic_3
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type
 
 public section
 
@@ -79,7 +83,7 @@ theorem barSub_pumpup_of_F'
   have hyL : y ∈ Ly K y := (Setup30.layer h).2.1
   have hyH : y ∈ H := hLH hyL
   have hcomm1 := hF.2.2.2.2
-  have hY : Gen4 (CentralizerBar y) := gen4_bar h.hyp.gen4 y
+  have hY : Gen4 (CentralizerBar y) := L5U5.gen4_centralizerBar h.hyp.gen4 y
   have hYO := pPrimeCore_bar_eq_bot y
   have hHb : CFSG.IsComponent (barSub y H) := FalseCtxS45Comp.isComponent_bar hHc
   have hs : orderOf (proj y ⟨x, hxy⟩) = 2 := GLS.C3.Layer1.PumpCalc.orderOf_sbar hx hxy
@@ -123,15 +127,15 @@ theorem barSub_pumpup_of_F'
     GLS.C3.Layer1.Bk.perfect_of_isPCompIn hLb
   have hLbna : ∃ a ∈ barSub y (Ly K y), ∃ b ∈ barSub y (Ly K y), a * b ≠ b * a :=
     S3SL2Basic.exists_noncomm_of_perfect hperf
-      (by have := S3SL2Basic.sl2_card_ge hq5; omega)
+      (by have := sl2_card_ge hq5; omega)
   have hns : ∃ g ∈ barSub y H, proj y ⟨x, hxy⟩ * g ≠ g * proj y ⟨x, hxy⟩ := by
     by_contra hcon
     push Not at hcon
     exact hne (S3SL2Basic.eq_of_centralizes hHb.1 hcon hLb hLbna)
-  have hzc : ∀ g : CentralizerBar y, g * proj y ⟨y, yy_mem y⟩ = proj y ⟨y, yy_mem y⟩ * g :=
+  have hzc : ∀ g : CentralizerBar y, g * proj y ⟨y, mem_centralizer_self y⟩ = proj y ⟨y, mem_centralizer_self y⟩ * g :=
     fun g => ybar_central y g
-  have hzH : proj y ⟨y, yy_mem y⟩ ∈ barSub y H := proj_mem_barSub (yy_mem y) hyH
-  have hz1 : proj y ⟨y, yy_mem y⟩ ≠ 1 := ybar_ne_one hy
+  have hzH : proj y ⟨y, mem_centralizer_self y⟩ ∈ barSub y H := proj_mem_barSub (mem_centralizer_self y) hyH
+  have hz1 : proj y ⟨y, mem_centralizer_self y⟩ ≠ 1 := ybar_ne_one hy
   rcases htable with hSL2 | hA7 | hA8 | hL34
   ·
     obtain ⟨F, hFf, hFfin, hFodd, ⟨e⟩⟩ := hSL2
@@ -140,8 +144,8 @@ theorem barSub_pumpup_of_F'
         Subgroup.card_dvd_of_le hLbH
       have hcardH : Nat.card ↥(barSub y H) = Nat.card F * (Nat.card F ^ 2 - 1) := by
         rw [Nat.card_congr e.toEquiv]
-        exact TwoThin.card_statedSL_two F
-      have hle120 := S3SL2Basic.sl2_card_ge hq5
+        exact Open.StatedAPI.card_statedSL_two F
+      have hle120 := sl2_card_ge hq5
       have hpos : 0 < Nat.card ↥(barSub y H) := Nat.card_pos
       have hLb' : Nat.card ↥(barSub y (Ly K y)) ≤ Nat.card ↥(barSub y H) := Nat.le_of_dvd hpos hdvd
       rw [hcardH] at hLb'

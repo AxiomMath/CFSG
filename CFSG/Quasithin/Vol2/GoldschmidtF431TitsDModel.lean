@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431TitsDForest
 public import Certificates.Certificate7050Base
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -40,7 +42,7 @@ theorem classes_D : ∀ x : ↥titsD, orderOf x = 2 → IsConj zD x ∨ IsConj t
   have hconj : IsConj (m⁻¹ * x * m) x := isConj_iff.2 ⟨m, by group⟩
   have ho : orderOf (m⁻¹ * x * m) = 2 := by
     rw [← hx]
-    exact CFSG.ShultStronglyClosedTI.InvolutionCounting.orderOf_eq_of_isConj hconj
+    exact EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hconj
   rcases inv_chain_D _ hm ho with h | h
   · exact Or.inl ((reflTransGen_isConj h).trans hconj)
   · exact Or.inr ((reflTransGen_isConj h).trans hconj)

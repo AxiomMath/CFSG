@@ -87,7 +87,7 @@ theorem exists_mulEquiv_of_extData_duad
     (θ : ↥B ≃* ↥B₀) (hθπ : ∀ b : ↥B, X₀.π (θ b) = X.π b)
     (hθe : ∀ b : ↥B, X.π b = 1 → X₀.eT (θ b) = X.eT b) :
     ∃ Ψ : N ≃* N₀, (∀ x, X.π x = 1 → X₀.eT (Ψ x) = X.eT x) ∧ ∀ n, X₀.π (Ψ n) = X.π n := by
-  obtain ⟨τ, hτ, hτ0, hτ1⟩ := CFSG.Monster.B.TwoA.autPerm_maps_two i j hij
+  obtain ⟨τ, hτ, hτ0, hτ1⟩ := Monster.Schur.autPerm_maps_two' i j hij
   let t : ↥AutPerm := ⟨τ, hτ⟩
   have hB' : ∀ n, n ∈ B ↔ (X.twist t).π n ∈ K22 := fun n =>
     (hB n).trans (conj_mem_K22_iff hτ0 hτ1 (X.π n)).symm

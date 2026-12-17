@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.MS93.S4A432H
+import CFSG.Shared.Quasithin.MS93.SkHyp
 
 public section
 
@@ -48,32 +49,6 @@ section Adj
 
 variable {G : Type} [Group G] [Finite G] {M T L : Subgroup G} (h : PUHyp M T L)
 include h
-
-theorem vv_le_vv_of_adj {γ ρ : Vtx (puAmalgam h.le)} (hγ : IsMVtx _ γ)
-    (hγρ : (puAmalgam h.le).treeGraph.Adj γ ρ) : Vv (puAmalgam h.le) ρ ≤ Vv _ γ := by
-  refine iSup₂_le fun x hx => ?_
-  simp only [Set.mem_ofPred_eq] at hx
-  have htri := dist_triangle (puAmalgam h.le) γ ρ x
-  rw [dist_eq_one_of_adj _ hγρ] at htri
-  by_cases hd : (puAmalgam h.le).treeGraph.dist γ x ≤ 2
-  · exact zv_le_vv h hd
-  have h3 : (puAmalgam h.le).treeGraph.dist x γ = 3 := by
-    rw [tdist_comm]; omega
-  have hx : ¬ IsMVtx (puAmalgam h.le) x := by
-    intro hxM
-    have := (even_dist_iff (puAmalgam h.le) x γ).mpr ⟨fun _ => hγ, fun _ => hxM⟩
-    rw [h3] at this
-    exact absurd this (by decide)
-  have hadj := adj_geo_one (puAmalgam h.le) (u := x) (w := γ) (by omega)
-  have hd2 : (puAmalgam h.le).treeGraph.dist γ (geo (puAmalgam h.le) x γ 1) ≤ 2 := by
-    rw [tdist_comm, dist_geo_right _ (by omega), h3]
-  have hx' : IsMVtx (puAmalgam h.le) (geo (puAmalgam h.le) x γ 1) := by
-    by_contra hx'
-    exact hx ((isMVtx_iff_of_adj _ hadj).mpr hx')
-  rw [zv_of_not_isMVtx _ hx]
-  refine (zh_le_zm _ hadj.symm).trans ?_
-  have := zv_le_vv h hd2
-  rwa [zv_of_isMVtx _ hx'] at this
 
 theorem isCritical_of_not_le {F : Type} [Field F] [Fintype F] {φ : ↥M →* ↥(StatedSL 3 F)}
     (hφ : IsSL3FullVia M T L φ) {α δ : Vtx (puAmalgam h.le)} (hα : IsMVtx _ α)
@@ -147,7 +122,7 @@ theorem exists_usup_ne {γ τ : Vtx 𝔛} (hγ : IsMVtx 𝔛 γ) (hγτ : 𝔄 �
     omega
   have hle := uloc_le_of_normal h c.full c.hyp.2.2 hγ
     (hUZ.trans (zh_le_zm _ hγτ)) hHn hHZ
-  have hfinS := finite_stab h hγ
+  have hfinS := S310.finite_stab_of_isMVtx h hγ
   have hfinH : Finite ↥(Usup 𝔛 γ τ) := Finite.of_injective _ (Subgroup.inclusion_injective
     (hHU.trans ((uloc_le_zm h c.full hγ).trans
       ((zm_le_qv_self _ hγ h.critDist_pos).trans (qv_le_stab _ γ)))))
@@ -199,7 +174,7 @@ theorem pv_le_yne {γ τ : Vtx 𝔛} (hγ : IsMVtx 𝔛 γ) (hγτ : 𝔄 γ τ)
     intro k hk u hu
     have hHU : H ≤ Uloc h.le L γ := c.usup_le_uloc hγ hγτ
     have hku : (k : 𝔘) * u * (k : 𝔘)⁻¹ ∈ Uloc h.le L γ :=
-      (Subgroup.mem_normalizer_iff.mp (stab_le_normalizer_puTrans h.le (S4A.Uq_normal h) γ k.2)
+      (Subgroup.mem_normalizer_iff.mp (stab_le_normalizer_puTrans h.le (S36.Uq_normal h) γ k.2)
         u).mp (hHU hu)
     have hu' := hHU hu
     rw [hHdef, usup_eq_commutator_uloc h c.full hγ hγτ] at hu ⊢
@@ -386,7 +361,7 @@ theorem vv_le_yne {γ τ ρ : Vtx 𝔛} (hγ : IsMVtx 𝔛 γ) (hγτ : 𝔄 γ 
     rw [← hgρ]; exact vi_smul _ g ρ₁ 2
   rw [hV]
   rintro _ ⟨x, hx, rfl⟩
-  have hxV : x ∈ Vv 𝔛 γ := vv_le_vv_of_adj h hγ hγρ₁ hx
+  have hxV : x ∈ Vv 𝔛 γ := S46.I467.vv_adj_le_vv h hγ hγρ₁ hx
   have e : (MulAut.conj g).toMonoidHom x = (g * x * g⁻¹ * x⁻¹) * x := by
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]; group
   rw [e]

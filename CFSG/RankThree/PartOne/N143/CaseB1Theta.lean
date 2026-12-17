@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.S10.AmbientTheta
 public import CFSG.RankThree.PartOne.N143.JFacts
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -10,30 +11,6 @@ namespace CFSG.RankThree.PartOne.N143
 open CFSG CFSG.Assembly CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.GroupTheory
 open CFSG.Assembly.LowTwoRank (StatedClassicalModel)
 open scoped commutatorElement
-
-theorem isKGroup_subgroup {X : Type} [Group X] (hX : CFSG.IsKGroup X) (K : Subgroup X) :
-    CFSG.IsKGroup K :=
-  hX.subgroup K
-
-theorem isPerfect_of_simple_of_not_prime {K : Type*} [Group K] [IsSimpleGroup K]
-    (h : ¬ (Nat.card K).Prime) : Group.IsPerfect K := by
-  have hnab : ∃ a b : K, a * b ≠ b * a := by
-    by_contra hc
-    push Not at hc
-    let _ : CommGroup K := { (inferInstance : Group K) with mul_comm := hc }
-    exact h (IsSimpleGroup.prime_card (α := K))
-  refine ⟨?_⟩
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator K) with h1 | h1
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    apply hab
-    have h2 : a * b * a⁻¹ * b⁻¹ ∈ commutator K := by
-      rw [commutator_def]
-      exact Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-    rw [h1, Subgroup.mem_bot] at h2
-    calc a * b = a * b * a⁻¹ * b⁻¹ * (b * a) := by group
-      _ = b * a := by rw [h2, one_mul]
-  · exact h1
 
 section Share
 
@@ -60,7 +37,7 @@ theorem isPerfect_Kof (hKt1 : JLemmaKt1) {c : G} {J : Subgroup G} (h : JGood p A
         calc 4 = 2 ^ 2 := by norm_num
           _ ≤ 2 ^ (2 * f) := Nat.pow_le_pow_right (by norm_num) (by omega)
       omega
-  refine ⟨isPerfect_of_simple_of_not_prime hnp, ?_⟩
+  refine ⟨isPerfect_of_isSimpleGroup_of_not_prime hnp, ?_⟩
   intro hbot
   have : Nontrivial ↥(Kof A J t) := hs.toNontrivial
   exact (Subgroup.nontrivial_iff_ne_bot _).1 this hbot
@@ -154,41 +131,11 @@ section SubgroupOf
 
 variable {H : Type*} [Group H]
 
-theorem normalizer_subgroupOf_of_le {K E S : Subgroup H}
-    (hE : E ≤ Subgroup.normalizer (S : Set H)) :
-    E.subgroupOf K ≤ Subgroup.normalizer ((S.subgroupOf K : Subgroup K) : Set K) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  have hxE : (x : H) ∈ E := hx
-  exact Subgroup.mem_normalizer_iff.1 (hE hxE) (y : H)
-
-theorem isPGroup_subgroupOf {p : ℕ} {K S : Subgroup H} (hSK : S ≤ K) (hS : IsPGroup p S) :
-    IsPGroup p (S.subgroupOf K) :=
-  hS.of_surjective (Subgroup.subgroupOfEquivOfLe hSK).symm.toMonoidHom
-    (Subgroup.subgroupOfEquivOfLe hSK).symm.surjective
-
-theorem subgroupOf_ne_bot {K S : Subgroup H} (hSK : S ≤ K) (hS : S ≠ ⊥) : S.subgroupOf K ≠ ⊥ := by
-  intro h
-  apply hS
-  rw [← Subgroup.map_subgroupOf_eq_of_le hSK, h, Subgroup.map_bot]
-
 theorem isPerfect_subgroupOf {K S : Subgroup H} (hSK : S ≤ K) (h : Group.IsPerfect S) :
     Group.IsPerfect (S.subgroupOf K) := by
   have := h
   exact Group.IsPerfect.ofSurjective (f := (Subgroup.subgroupOfEquivOfLe hSK).symm.toMonoidHom)
     (Subgroup.subgroupOfEquivOfLe hSK).symm.surjective
-
-theorem commutator_subgroupOf {K S E : Subgroup H} (hS : S ≤ K) (hE : E ≤ K) :
-    ⁅S.subgroupOf K, E.subgroupOf K⁆ = (⁅S, E⁆).subgroupOf K := by
-  have hSE : ⁅S, E⁆ ≤ K := by
-    rw [Subgroup.commutator_le]
-    intro g₁ hg₁ g₂ hg₂
-    exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.mul_mem _ (hS hg₁) (hE hg₂))
-      (Subgroup.inv_mem _ (hS hg₁))) (Subgroup.inv_mem _ (hE hg₂))
-  apply Subgroup.map_injective K.subtype_injective
-  rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hS,
-    Subgroup.map_subgroupOf_eq_of_le hE, Subgroup.map_subgroupOf_eq_of_le hSE]
 
 end SubgroupOf
 

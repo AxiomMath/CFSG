@@ -2,6 +2,11 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S151WD
 public import CFSG.Quasithin.EmptyFaithful.S151WB
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -41,7 +46,7 @@ theorem e_ne_one_of_order_three [Finite A] {L B : Subgroup A} {n : ℕ} (D : Sur
   intro h
   have h1 : (⟨x, hxL⟩ : ↥L) ∈ CFSG.pCore 2 ↥L := hker h
   have h2 : x ∈ pCoreOf 2 L := zn_mem_pCoreOf.mpr ⟨hxL, h1⟩
-  exact zb_not_mem_of_orderOf_three (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L) h2 hx3
+  exact false_of_orderOf_three_mem (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L) h2 hx3
 
 theorem zb_commutator_not_small [Finite A] {L B P : Subgroup A} {n : ℕ} (D : SurjBorel n L B)
     (hker : D.e.ker ≤ CFSG.pCore 2 ↥L) (hBP : B ≤ P) (hPL : P ≤ L) {a b : ℕ}
@@ -82,12 +87,12 @@ theorem zb_commutator_not_small [Finite A] {L B P : Subgroup A} {n : ℕ} (D : S
     intro c hc hc1 hc2 T hTX hT
     have hTP : T ≤ P := hTX.trans hXP
     have hxN : x ∈ Subgroup.normalizer (T : Set A) :=
-      zn_le_normalizer (that_conj D hBP hPL hc hT hTP) hxP
+      CFSG.le_normalizer_of_conj (that_conj D hBP hPL hc hT hTP) hxP
     have hPxN : Px ≤ Subgroup.normalizer (T : Set A) := Subgroup.zpowers_le.mpr hxN
-    have hle : ⁅T, Px⁆ ≤ T := CFSG.QuasithinUnique.Setup.Layer.commutator_le_left hPxN
+    have hle : ⁅T, Px⁆ ≤ T := comm_le_of_le_normalizer hPxN
     have h1 : ⁅T, Px⁆ ≤ ⁅X, Px⁆ := Subgroup.commutator_mono hTX le_rfl
     have h3 : x ∈ Subgroup.normalizer ((⁅T, Px⁆ : Subgroup A) : Set A) :=
-      CFSG.QuasithinUnique.Setup.Layer.le_normalizer_commutator hPxN (Subgroup.mem_zpowers x)
+      AGLEmbedding.le_normalizer_commutator_of_le_normalizer hPxN (Subgroup.mem_zpowers x)
     have hMp : IsPGroup 2 ↥(⁅T, Px⁆ : Subgroup A) := hXp.to_le (hle.trans hTX)
     have h2 : ⁅T, Px⁆ ≠ ⊥ := by
       intro hbot
@@ -228,7 +233,7 @@ theorem not_C126Third_of_commutator_not_small [Finite A] {S P : Subgroup A} (hS2
   have hXsolv : Group.IsSolvable ↥X := by
     have hnil : Group.IsNilpotent ↥X := hXp.isNilpotent
     infer_instance
-  have e1 : ⁅⁅X, Px⁆, Px⁆ = ⁅X, Px⁆ := zb_commutator_double_eq_self Px X hPxN hcop hXsolv
+  have e1 : ⁅⁅X, Px⁆, Px⁆ = ⁅X, Px⁆ := F53.Stellmacher.S35.K6b.comm_comm_eq_of_coprime Px X hPxN hcop hXsolv
   have hW : ⁅⁅⁅X, Px⁆, Px⁆, Px⁆ = ⁅X, Px⁆ := by rw [e1, e1]
   rw [hW] at hcard hdisj
   exact hbig x hxP hx3 hcard hdisj

@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGE6DepKGlueDefs
 public import CFSG.LocalAnalysis.StandardType.GGE6DepModelShapeDefs
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.LocalAnalysis.StandardType.GGE6DepModelDefs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -15,22 +19,10 @@ open Matrix
 private lemma zmod_refl_aux : ∀ a c d : ZMod 3, a - (2 * c) * d = a + c * d := by
   decide +kernel
 
-private lemma zmod_sq_eq_one : ∀ x : ZMod 3, x * x = 1 → x = 1 ∨ x = -1 := by
-  decide +kernel
-
-private lemma zmod_three_self : ∀ x : ZMod 3, x + (x + x) = 0 := by
-  decide +kernel
-
 private lemma zmod_isometry_aux : ∀ z x y : ZMod 3, (z + y * x) + (x * y + x * y) = z := by
   decide +kernel
 
 private lemma zmod_two_mul : ∀ x : ZMod 3, (2 : ZMod 3) * x = x + x := by
-  decide +kernel
-
-private lemma zmod_neg_eq_add : ∀ x : ZMod 3, -x = x + x := by
-  decide +kernel
-
-private lemma zmod_neg_one_mul : ∀ x : ZMod 3, (-1 : ZMod 3) * x = -x := by
   decide +kernel
 
 private lemma two_smul_vec (v : Vec6) : (2 : ZMod 3) • v = v + v := by
@@ -48,8 +40,6 @@ private lemma neg_one_smul_vec (v : Vec6) : (-1 : ZMod 3) • v = -v := by
   simp only [Pi.smul_apply, Pi.neg_apply, smul_eq_mul]
   exact zmod_neg_one_mul (v i)
 
-private lemma gram6_transpose : gram6.transpose = gram6 := by decide +kernel
-
 private lemma reflNorm_mulVec (u v : Vec6) :
     (reflNorm v).mulVec u = u + bil6 u v • v := by
   simp only [reflNorm, reflMat, bil6, Matrix.sub_mulVec, Matrix.one_mulVec,
@@ -58,25 +48,6 @@ private lemma reflNorm_mulVec (u v : Vec6) :
   ext i
   simp only [Pi.sub_apply, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
   exact zmod_refl_aux (u i) (u ⬝ᵥ Matrix.mulVec gram6 v) (v i)
-
-private lemma bil6_add_left (u₁ u₂ w : Vec6) :
-    bil6 (u₁ + u₂) w = bil6 u₁ w + bil6 u₂ w := by
-  simp only [bil6, add_dotProduct]
-
-private lemma bil6_smul_left (a : ZMod 3) (u w : Vec6) :
-    bil6 (a • u) w = a * bil6 u w := by
-  simp only [bil6, smul_dotProduct, smul_eq_mul]
-
-private lemma bil6_smul_right (b : ZMod 3) (u w : Vec6) :
-    bil6 u (b • w) = b * bil6 u w := by
-  simp only [bil6, Matrix.mulVec_smul, dotProduct_smul, smul_eq_mul]
-
-private lemma bil6_comm (u v : Vec6) : bil6 u v = bil6 v u := by
-  have h : dotProduct u (Matrix.mulVec gram6 v) = dotProduct v (Matrix.mulVec gram6 u) := by
-    have ht := Matrix.dotProduct_transpose_mulVec (A := gram6) u v
-    rw [gram6_transpose] at ht
-    exact ht
-  simpa only [bil6] using h
 
 private lemma bil6_add_right (u w₁ w₂ : Vec6) :
     bil6 u (w₁ + w₂) = bil6 u w₁ + bil6 u w₂ := by

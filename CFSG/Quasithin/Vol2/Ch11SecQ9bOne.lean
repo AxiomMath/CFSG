@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.A3Structure36AQuasi
 public import CFSG.Quasithin.Background.A3Structure39Odd
 public import CFSG.Quasithin.Background.B2FactorizationResidual
 public import CFSG.Quasithin.Vol2.Ch11StatementsC
+import CFSG.GroupTheory.Fitting.LayerTopBot
 
 public section
 
@@ -24,7 +25,7 @@ theorem oddCore_eq_of_isSL2 {F : Subgroup Λ} [F.Normal] (hF : Odd (Nat.card F))
   have hN : ((CFSG.oddCore Λ).map (QuotientGroup.mk' F)).Normal :=
     Subgroup.Normal.map inferInstance _ (QuotientGroup.mk'_surjective _)
   have hodd : Odd (Nat.card ((CFSG.oddCore Λ).map (QuotientGroup.mk' F))) :=
-    (A38.odd_card_oddCore Λ).of_dvd_nat (Subgroup.card_map_dvd _ _)
+    (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore Λ).of_dvd_nat (Subgroup.card_map_dvd _ _)
   have h0 := A313.IsSL2.eq_bot_of_odd hr h5 hS hodd
   intro x hx
   have hx' : QuotientGroup.mk' F x ∈ (CFSG.oddCore Λ).map (QuotientGroup.mk' F) := ⟨x, hx, rfl⟩
@@ -35,7 +36,7 @@ theorem not_isQuasisimple_of_fitting
     (hF : CFSG.generalizedFitting Λ = CFSG.fittingSubgroup Λ)
     (hs : Group.IsSolvable ↥(CFSG.fittingSubgroup Λ)) : ¬ CFSG.IsQuasisimple Λ := by
   intro hQ
-  have htop := A36A.generalizedFitting_eq_top hQ
+  have htop := WholeGroup.generalizedFitting_eq_top_of_isQuasisimple hQ
   rw [hF] at htop
   have : Group.IsPerfect Λ := hQ.1
   have : Nontrivial Λ := CFSG.LocalCores.isQuasisimple_nontrivial hQ

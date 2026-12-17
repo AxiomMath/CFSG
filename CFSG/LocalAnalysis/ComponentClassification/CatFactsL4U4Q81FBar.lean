@@ -98,7 +98,7 @@ theorem isSylowOf_barR (hR : IsSylowOf 2 R ⊤) (hRz : R ≤ centralizer ({z} : 
   have h1 : IsSylowOf 2 R (centralizer {z}) := hR.of_le hRz le_top
   have h2 := isSylowOf_subgroupOf h1 (le_refl _)
   rw [subgroupOf_self] at h2
-  have h3 := isSylowOf_map (QuotientGroup.mk' (pPrimeCore 2 ↥(centralizer ({z} : Set X)))) h2
+  have h3 := LocalAnalysis.RankThreeUC.S15.autData_conjNormal_aux_isSylowOf_map (QuotientGroup.mk' (pPrimeCore 2 ↥(centralizer ({z} : Set X)))) h2
   rwa [← MonoidHom.range_eq_map, QuotientGroup.range_mk'] at h3
 
 theorem center_barR (hR : IsPGroup 2 R) (hRz : R ≤ centralizer ({z} : Set X))

@@ -4,6 +4,7 @@ public import Certificates.Kernel.MaxD2.HSU35.Checks
 public import Certificates.Kernel.MaxD2.HSW0.Glue
 public import Certificates.Kernel.MaxD2.HSU.Glue
 public import Certificates.Kernel.MaxD2.McLP.CentGlue
+import CFSG.Shared.Certificates.Kernel.Spor.RawSiftK
 
 public section
 
@@ -14,7 +15,7 @@ namespace CertificateChecks.KernelMaxD2.HSU35
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KS.MaxD2 CFSG.KS.PEnum CFSG.KS.Row
 open CFSG.PSL3Four.Native Certificates.FusD2Perm Certificates.MaxD2Perm Certificates.MaxD2Heis
   Certificates.HSOver Certificates.HSU35
-open CertificateChecks.KernelMaxD2.HSW0 (wP_u hn found_rec)
+open CertificateChecks.KernelMaxD2.HSW0 (wP_u found_rec)
 
 theorem HC : HypsC dataU HSU.KH := HSU.hypsH.toHypsBC.toHypsC
 
@@ -35,19 +36,19 @@ theorem found_false {cnt : Nat} {T PL : Nat → Nat} {X : Nat} (hT : ∀ i < cnt
     (hX : Cn 100 7 X) (h : ∀ i < cnt, T i ≠ X) :
     found (indexOf (penumRec 100 7 cnt T PL).tabs) (penumRec 100 7 cnt T PL).tabs
       (unpack 100 7 X) = false := by
-  rw [Bool.eq_false_iff, ne_eq, found_iff]
+  rw [Bool.eq_false_iff, ne_eq, CFSG.KS.PEnum.found_indexOf_iff]
   rintro ⟨i, hi, e⟩
-  rw [rec_size] at hi
-  rw [rec_get hi] at e
+  rw [CFSG.KD.LQT.TL.penumRec_size] at hi
+  rw [CFSG.KD.LQT.TL.penumRec_get hi] at e
   exact h i hi (u_inj (hT i hi) hX e)
 
 theorem beq_pw {p : Nat} (hp : Cn 100 7 p) (e : Nat) :
     (powT 100 (unpack 100 7 p) e == idTab 100) = Nat.beq (pw 100 7 p e) (pidn 100 7) := by
-  rw [powT_u hn hp e, id_u hn, eq_u (pw_canon hn hp e) (pidn_canon hn)]
+  rw [powT_u CertificateChecks.KernelMaxD2.HSP.k_sz hp e, PEnum.idTab_unpack CertificateChecks.KernelMaxD2.HSP.k_sz, eq_u (pw_canon CertificateChecks.KernelMaxD2.HSP.k_sz hp e) (pidn_canon CertificateChecks.KernelMaxD2.HSP.k_sz)]
 
 theorem beq_id {p : Nat} (hp : Cn 100 7 p) :
     (unpack 100 7 p == idTab 100) = Nat.beq p (pidn 100 7) := by
-  rw [id_u hn, eq_u hp (pidn_canon hn)]
+  rw [PEnum.idTab_unpack CertificateChecks.KernelMaxD2.HSP.k_sz, eq_u hp (pidn_canon CertificateChecks.KernelMaxD2.HSP.k_sz)]
 
 theorem k_wds : wordEqK 100 7 (mask 7) (pidn 100 7) HSP.GP HSP.GPI 2 hsOverTW (HSU.TT 0) = true ∧
     wordEqK 100 7 (mask 7) (pidn 100 7) HSP.GP HSP.GPI 2 hsOverWW (HSU.REP 1) = true ∧
@@ -65,17 +66,17 @@ theorem k_wds : wordEqK 100 7 (mask 7) (pidn 100 7) HSP.GP HSP.GPI 2 hsOverTW (H
   exact h
 
 theorem cGP : Cn 100 7 (HSU.GP 0) ∧ Cn 100 7 (HSU.GP 1) :=
-  ⟨(perm_canon (c_gp_perm HC (j := 0) (by decide)) hn).1,
-    (perm_canon (c_gp_perm HC (j := 1) (by decide)) hn).1⟩
+  ⟨(perm_canon (c_gp_perm HC (j := 0) (by decide)) CertificateChecks.KernelMaxD2.HSP.k_sz).1,
+    (perm_canon (c_gp_perm HC (j := 1) (by decide)) CertificateChecks.KernelMaxD2.HSP.k_sz).1⟩
 
-theorem cT : Cn 100 7 (HSU.TT 0) := (perm_canon HSU.k_tp hn).1
+theorem cT : Cn 100 7 (HSU.TT 0) := (perm_canon HSU.k_tp CertificateChecks.KernelMaxD2.HSP.k_sz).1
 
 theorem pW : permOK 100 7 (mask 7) (100 * 7) (HSU.REP 1) (HSU.REPI 1) = true :=
   HC.hRi 1 (by decide)
 
-theorem cW : Cn 100 7 (HSU.REP 1) ∧ Cn 100 7 (HSU.REPI 1) := perm_canon pW hn
+theorem cW : Cn 100 7 (HSU.REP 1) ∧ Cn 100 7 (HSU.REPI 1) := perm_canon pW CertificateChecks.KernelMaxD2.HSP.k_sz
 
-theorem cC : Cn 100 7 (QT 0) ∧ Cn 100 7 (QT 1) := perm_canon k_wds.2.2.2.2.1 hn
+theorem cC : Cn 100 7 (QT 0) ∧ Cn 100 7 (QT 1) := perm_canon k_wds.2.2.2.2.1 CertificateChecks.KernelMaxD2.HSP.k_sz
 
 theorem tabX_eq : tabX = unpack 100 7 (HSU.GP 0) := wP_u ((PK.allN_iff.1 HSU.k_xy) 0 (by decide))
 
@@ -124,10 +125,10 @@ theorem ident_ok : checkIdent = true := by
 theorem tcent_ok : checkTCent = true := by
   unfold checkTCent
   simp only []
-  rw [rE, rec_size, allBelow_iff']
+  rw [rE, CFSG.KD.LQT.TL.penumRec_size, BfsReplay.allBelow_iff]
   intro k hk
   have ck := rt_canon hk
-  rw [rec_get hk, tabT_eq, comp_u cT ck, comp_u ck cT, eq_u (cc cT ck) (cc ck cT), beq_id ck]
+  rw [CFSG.KD.LQT.TL.penumRec_get hk, tabT_eq, comp_u cT ck, comp_u ck cT, eq_u (cc cT ck) (cc ck cT), beq_id ck]
   exact (PK.allN_iff.1 k_tc) k hk
 
 theorem k_ws : notInK HSU.NE.cnt HSU.NE.T (HSU.REP 1) = true ∧ Nat.blt (r32 QH 0) 8 = true ∧
@@ -146,13 +147,13 @@ theorem w_ok : checkW = true := by
   rw [nE, tabW_eq, wi_eq, tabT_eq]
   simp only [Bool.and_eq_true]
   refine ⟨⟨⟨by simp [size_u], ?_⟩, ?_⟩, ?_⟩
-  · rw [inv_comp pW, id_u hn]
+  · rw [inv_comp pW, PEnum.idTab_unpack CertificateChecks.KernelMaxD2.HSP.k_sz]
     exact beq_self_eq_true _
   · rw [Bool.not_eq_true', found_false (fun i hi => nt_canon hi) c0 (notIn_ne h1)]
   · rw [anyBelow_iff]
     refine ⟨r32 QH 0, Nat.blt_eq.mp h2, ?_⟩
-    rw [comp_u c0 cT, comp_u (cc c0 cT) c1, powT_u hn cT,
-      eq_u (cc (cc c0 cT) c1) (pw_canon hn cT _)]
+    rw [comp_u c0 cT, comp_u (cc c0 cT) c1, powT_u CertificateChecks.KernelMaxD2.HSP.k_sz cT,
+      eq_u (cc (cc c0 cT) c1) (pw_canon CertificateChecks.KernelMaxD2.HSP.k_sz cT _)]
     exact h3
 
 theorem rep_test {D : Certificates.MaxD2Perm.Data} {K : Pk} (H : HypsC D K) {i k : Nat} (h0 : 0 < i) (hi : i < K.nr)
@@ -182,15 +183,15 @@ theorem kernel_ok : checkKernel = true := by
   rw [nE, tabW_eq, wi_eq, tabC_eq, ci_eq]
   simp only [Bool.and_eq_true]
   refine ⟨⟨⟨⟨by simp [size_u], ?_⟩, by simp [size_u]⟩, ?_⟩, ?_⟩
-  · rw [inv_comp pW, id_u hn]
+  · rw [inv_comp pW, PEnum.idTab_unpack CertificateChecks.KernelMaxD2.HSP.k_sz]
     exact beq_self_eq_true _
-  · rw [inv_comp k_wds.2.2.2.2.1, id_u hn]
+  · rw [inv_comp k_wds.2.2.2.2.1, PEnum.idTab_unpack CertificateChecks.KernelMaxD2.HSP.k_sz]
     exact beq_self_eq_true _
-  rw [rec_size, allBelow_iff']
+  rw [CFSG.KD.LQT.TL.penumRec_size, BfsReplay.allBelow_iff]
   intro k hk
   have ck := nt_canon hk
   have hT : ∀ i < HSU.NE.cnt, Cn 100 7 (HSU.NE.T i) := fun i hi => nt_canon hi
-  rw [rec_get hk, comp_u c1 ck, comp_u (cc c1 ck) c0, comp_u d1 ck, comp_u (cc d1 ck) d0,
+  rw [CFSG.KD.LQT.TL.penumRec_get hk, comp_u c1 ck, comp_u (cc c1 ck) c0, comp_u d1 ck, comp_u (cc d1 ck) d0,
     beq_id ck]
   have hk' := (PK.allN_iff.1 k_ker) k hk
   beta_reduce at hk'
@@ -199,7 +200,7 @@ theorem kernel_ok : checkKernel = true := by
   · have hb : Nat.beq (Nat.land (r32 HSU.H (Nat.add (Nat.mul HSU.NE.cnt 1) k)) 1) 1 = true := by
       rw [(wconj_iff hk).1 hA]
       rfl
-    have h := bif_t hb hk'
+    have h := Raw.bIf_of_true hb hk'
     rw [Bool.or_eq_true] at h
     rcases h with h1 | h2
     · rw [h1, Bool.or_true]
@@ -236,24 +237,24 @@ theorem e9_ok : checkE9 e9Enum = true := by
   have hp : ∀ i < EE.cnt, penumPtK 100 7 (mask 7) (100 * 7) false EE.G EE.GI EE.k EE.cnt EE.T EE.PL
       EE.POS EE.SRT EE.SRI i = true :=
     fun i hi => penumSl_spec hsl i (Nat.zero_le _) (by exact hi) hi
-  obtain ⟨e, hok⟩ := penumK_left_sound hn e_gens hh hp
+  obtain ⟨e, hok⟩ := penumK_left_sound CertificateChecks.KernelMaxD2.HSP.k_sz e_gens hh hp
   have ce : ∀ i < EE.cnt, Cn 100 7 (EE.T i) := fun i hi => (pt_spec (hp i hi)).1
   have hc' : EE.cnt = 9 := Nat.eq_of_beq_eq_true hc
   unfold checkE9 e9Enum
-  rw [e, hok, rec_size]
+  rw [e, hok, CFSG.KD.LQT.TL.penumRec_size]
   simp only [Bool.and_eq_true, Bool.true_and]
   refine ⟨⟨by rw [hc']; rfl, ?_⟩, ?_⟩
-  · rw [allBelow_iff']
+  · rw [BfsReplay.allBelow_iff]
     intro i hi
-    rw [allBelow_iff']
+    rw [BfsReplay.allBelow_iff]
     intro j hj
-    rw [rec_get hi, rec_get hj, comp_u (ce i hi) (ce j hj), comp_u (ce j hj) (ce i hi),
+    rw [CFSG.KD.LQT.TL.penumRec_get hi, CFSG.KD.LQT.TL.penumRec_get hj, comp_u (ce i hi) (ce j hj), comp_u (ce j hj) (ce i hi),
       eq_u (cc (ce i hi) (ce j hj)) (cc (ce j hj) (ce i hi))]
     rw [hc'] at hi hj
     exact (PK.allN_iff.1 ((PK.allN_iff.1 hcm) i hi)) j hj
-  · rw [allBelow_iff']
+  · rw [BfsReplay.allBelow_iff]
     intro i hi
-    rw [rec_get hi, beq_pw (ce i hi)]
+    rw [CFSG.KD.LQT.TL.penumRec_get hi, beq_pw (ce i hi)]
     rw [hc'] at hi
     exact (PK.allN_iff.1 hcu) i hi
 

@@ -28,7 +28,7 @@ theorem comm_a_mem_V0_F4 (a : ↥(HH T)) (haV : (a : G) ∈ V) (haC : (a : G) �
   have huH : u ∈ HH T := V_le_HH h hZ huV
   have hwVg : w ∈ conjSubgroup V g := (Subgroup.mem_inf.mp hw).1
   have hau : (a : G) * u * (a : G)⁻¹ = u := by
-    have := B2F.isElemAbelian_comm h.toHyp611.isElemAbelian haV huV
+    have := LocalAnalysis.RankThreeTheoremC.parity_comm h.toHyp611.isElemAbelian haV huV
     rw [this]
     group
   have hy : (a : G) * w * (a : G)⁻¹ * w⁻¹ ∈ quasithinOmegaOneCenter T := by

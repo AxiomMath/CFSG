@@ -268,6 +268,7 @@ theorem map_connectedComponentIdeal_of_ringEquiv {R S : Type*} [CommRing R] [Com
     · rw [map_mul, map_sub, map_one, map_connectedComponentIdempotent_of_ringEquiv,
         e.apply_symm_apply, hb]
 
+omit [IsAlgClosed k] in
 theorem comapOfSurjective_identityComponentHopfIdeal_eq
     {X Y : TauCeti.FiniteTypeCommHopfAlgCat.{0, 0} k} (e : X ≅ Y) :
     (TauCeti.HopfAlgebra.identityComponentHopfIdeal (k := k) (H := Y)).comapOfSurjective
@@ -418,11 +419,13 @@ def identityComponentCoordinateHopfIsoClosedIdentityComponent
         BialgHom.mapDomain q g'' = g := by
     intro g hg
     let f : Hz →ₐ[k] A := g.ofConv
-    have hf : ∀ x ∈ RingHom.ker (q : Hz →ₐ[k]
-        (MatrixComponents.coordinateHopf Zc).obj), f x = 0 := hg
+    have hf : ∀ x ∈ RingHom.ker ((q : Hz →ₐ[k]
+        (MatrixComponents.coordinateHopf Zc).obj) :
+        Hz →+* (MatrixComponents.coordinateHopf Zc).obj), f x = 0 := hg
     let g'' : TauCeti.HopfAlgebra.points (H := (MatrixComponents.coordinateHopf Zc).obj) A :=
-      toConv ((Ideal.Quotient.liftₐ (RingHom.ker (q : Hz →ₐ[k]
-        (MatrixComponents.coordinateHopf Zc).obj)) f hf).comp
+      toConv ((Ideal.Quotient.liftₐ (RingHom.ker ((q : Hz →ₐ[k]
+        (MatrixComponents.coordinateHopf Zc).obj) :
+        Hz →+* (MatrixComponents.coordinateHopf Zc).obj)) f hf).comp
           (Ideal.quotientKerAlgEquivOfSurjective (f := (q : Hz →ₐ[k]
             (MatrixComponents.coordinateHopf Zc).obj)) hq).symm.toAlgHom)
     refine ⟨g'', ?_⟩
@@ -430,19 +433,22 @@ def identityComponentCoordinateHopfIsoClosedIdentityComponent
     apply AlgHom.ext
     intro b
     simp only [BialgHom.mapDomain_apply_apply]
-    change ((Ideal.Quotient.liftₐ (RingHom.ker (q : Hz →ₐ[k]
-        (MatrixComponents.coordinateHopf Zc).obj)) f hf).comp
+    change ((Ideal.Quotient.liftₐ (RingHom.ker ((q : Hz →ₐ[k]
+        (MatrixComponents.coordinateHopf Zc).obj) :
+        Hz →+* (MatrixComponents.coordinateHopf Zc).obj)) f hf).comp
       (Ideal.quotientKerAlgEquivOfSurjective (f := (q : Hz →ₐ[k]
         (MatrixComponents.coordinateHopf Zc).obj)) hq).symm.toAlgHom) (q b) = f b
     rw [AlgHom.comp_apply]
-    change (Ideal.Quotient.liftₐ (RingHom.ker (q : Hz →ₐ[k]
-        (MatrixComponents.coordinateHopf Zc).obj)) f hf)
+    change (Ideal.Quotient.liftₐ (RingHom.ker ((q : Hz →ₐ[k]
+        (MatrixComponents.coordinateHopf Zc).obj) :
+        Hz →+* (MatrixComponents.coordinateHopf Zc).obj)) f hf)
       ((Ideal.quotientKerAlgEquivOfSurjective (f := (q : Hz →ₐ[k]
         (MatrixComponents.coordinateHopf Zc).obj)) hq).symm (q b)) = f b
     have h1 : (Ideal.quotientKerAlgEquivOfSurjective (f := (q : Hz →ₐ[k]
         (MatrixComponents.coordinateHopf Zc).obj)) hq).symm (q b) =
-        Ideal.Quotient.mk (RingHom.ker (q : Hz →ₐ[k]
-          (MatrixComponents.coordinateHopf Zc).obj)) b := by
+        Ideal.Quotient.mk (RingHom.ker ((q : Hz →ₐ[k]
+          (MatrixComponents.coordinateHopf Zc).obj) :
+          Hz →+* (MatrixComponents.coordinateHopf Zc).obj)) b := by
       rw [AlgEquiv.symm_apply_eq]
       exact (Ideal.quotientKerAlgEquivOfSurjective_mk (f := (q : Hz →ₐ[k]
         (MatrixComponents.coordinateHopf Zc).obj)) hq b).symm

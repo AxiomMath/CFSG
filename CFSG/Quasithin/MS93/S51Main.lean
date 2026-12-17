@@ -39,11 +39,6 @@ theorem exists_imSp_eq_xPoint (hd : S5.IsSp4Data M T L k F a) (h : PUHyp M T L)
   refine MSP.eq_xPoint_of_finrank_fixSp_three h3 ?_
   rw [hd.card_imSp h hET, hc, hq]
 
-omit [Finite G] [Fintype F] in
-theorem imSp_sup {E₁ E₂ : Subgroup G} (h₁ : E₁ ≤ M) (h₂ : E₂ ≤ M) :
-    S5.imSp a (E₁ ⊔ E₂) = S5.imSp a E₁ ⊔ S5.imSp a E₂ := by
-  rw [S5.imSp, S5.imSp, S5.imSp, Subgroup.subgroupOf_sup h₁ h₂, Subgroup.map_sup]
-
 theorem commutator_le_Z0q_of_xPoint (hd : S5.IsSp4Data M T L k F a) (h : PUHyp M T L)
     {p₁ p₂ : Submodule F (MSP.V4 F)} (hp₁ : MSP.IsPoint p₁) (hp₂ : MSP.IsPoint p₂)
     (hJ : S5.imSp a (S5.jOffM M T L (2 ^ k)) = MSP.xPoint p₁ ⊔ MSP.xPoint p₂) :
@@ -58,7 +53,7 @@ theorem commutator_le_Z0q_of_xPoint (hd : S5.IsSp4Data M T L k F a) (h : PUHyp M
     intro b hb hbot
     apply hnotQ
     intro x hx
-    have hxT : x ∈ T := (C1GN.thompsonJ_le T) hx
+    have hxT : x ∈ T := (Setup.Campbell.thompsonJ_le_self' T) hx
     have hxk : x ∈ S5.kerG b := by
       refine (S5.mem_kerG b).2 ⟨h.le hxT, ?_⟩
       have : b ⟨x, h.le hxT⟩ ∈ S5.imSp b (thompsonJ T) := S5.mem_imSp.2 ⟨x, hx, h.le hxT, rfl⟩
@@ -144,7 +139,7 @@ theorem commutator_le_Z0q_of_xPoint (hd : S5.IsSp4Data M T L k F a) (h : PUHyp M
 theorem false_of_commutator_le_Z0q (h : PUHyp M T L) (hb : 2 < critDist (puAmalgam h.le))
     (hcomm : ⁅pCoreOf 2 M, L⁆ ≤ Z0q M T) : False := by
   have h20 := h.hyp20
-  have hβ : ¬ IsMVtx (puAmalgam h.le) (baseB _) := not_isMVtx_baseB _
+  have hβ : ¬ IsMVtx (puAmalgam h.le) (baseB _) := PU.not_isMVtx_baseB _
   have hαβ := adj_baseA_baseB (puAmalgam h.le)
   have hKα : Vv (puAmalgam h.le) (baseB _) ≤ Qv _ (baseA _) :=
     S46.vv_le_qv_of_adj_of_not_isMVtx hb hβ hαβ.symm
@@ -158,9 +153,9 @@ theorem false_of_commutator_le_Z0q (h : PUHyp M T L) (hb : 2 < critDist (puAmalg
     rw [tdist_comm, dist_eq_one_of_adj _ hδ]
     omega
   have hZK : ZM (puAmalgam h.le) (baseA _) ≤ Vv _ (baseB _) :=
-    S46.zm_le_vv_of_adj hαβ.symm (isMVtx_baseA _)
+    S46.zm_le_vv_of_adj hαβ.symm (PU.isMVtx_baseA _)
   have hM : stab (puAmalgam h.le) (baseA _) = imM h.le L ⊔ imM h.le T := by
-    rw [puAmalgam.stab_baseA, ← S5.imM_sup_of_le h h.L_le h.le]
+    rw [puAmalgam.stab_baseA, ← S4A.imM_sup h h.L_le h.le]
     exact congrArg (imM h.le) h.eq_sup
   have hαN : stab (puAmalgam h.le) (baseA _) ≤
       Subgroup.normalizer (Vv (puAmalgam h.le) (baseB _) : Set (puAmalgam h.le).Universal) := by
@@ -170,13 +165,13 @@ theorem false_of_commutator_le_Z0q (h : PUHyp M T L) (hb : 2 < critDist (puAmalg
       calc ⁅Vv (puAmalgam h.le) (baseB _), imM h.le L⁆
           ≤ ⁅Qv (puAmalgam h.le) (baseA _), imM h.le L⁆ := Subgroup.commutator_mono hKα le_rfl
         _ = imM h.le ⁅pCoreOf 2 M, L⁆ := by
-          rw [S5.qv_baseA_eq h, imM_commutator h.le (pCoreOf_le' M) h.L_le]
+          rw [S5.qv_baseA_eq h, imM_commutator h.le (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M) h.L_le]
         _ ≤ imM h.le (Z0q M T) := imM_mono h.le hcomm
         _ = ZM (puAmalgam h.le) (baseA _) := (puAmalgam.zm_baseA h.le).symm
         _ ≤ Vv (puAmalgam h.le) (baseB _) := hZK
     · rw [← puAmalgam.qv_baseB h.le]
       exact (qv_le_stab _ (baseB _)).trans (stab_le_normalizer_vv h (baseB _))
-  have hbot := ms21_iii _ h20 (isMVtx_baseA _) hαβ hKβ hαN (stab_le_normalizer_vv h (baseB _))
+  have hbot := ms21_iii _ h20 (PU.isMVtx_baseA _) hαβ hKβ hαN (stab_le_normalizer_vv h (baseB _))
   have hZ : ZH (puAmalgam h.le) (baseB _) ≤ ⊥ := hbot ▸ (zh_le_zm _ hαβ).trans hZK
   exact zh_ne_bot _ h20 hβ (le_bot_iff.mp hZ)
 
@@ -188,11 +183,11 @@ theorem s51_of (_h32 : S32) : S51 := by
   rw [puAmalgam.qv_baseB] at hE₁ hE₂
   obtain ⟨E₁', hE₁T, hE₁M, rfl⟩ := S5.exists_eq_imM h.le hE₁
   obtain ⟨E₂', hE₂T, hE₂M, rfl⟩ := S5.exists_eq_imM h.le hE₂
-  rw [S5.qv_baseA_eq h, S5.relIndex_imM h.le hE₁M] at hc₁
-  rw [S5.qv_baseA_eq h, S5.relIndex_imM h.le hE₂M] at hc₂
-  rw [S5.uSub_baseA h, S5.relIndex_centralizer_imM h.le (Uq_le h.L_le) hE₁M] at hu₁
-  rw [S5.uSub_baseA h, S5.relIndex_centralizer_imM h.le (Uq_le h.L_le) hE₂M] at hu₂
-  rw [S5.jOff_baseA h, ← S5.imM_sup_of_le h hE₁M hE₂M] at hJeq
+  rw [S5.qv_baseA_eq h, S33.relIndex_imM h.le hE₁M] at hc₁
+  rw [S5.qv_baseA_eq h, S33.relIndex_imM h.le hE₂M] at hc₂
+  rw [S5.uSub_baseA h, relIndex_centralizer_imM_eq h.le (Uq_le h.L_le) hE₁M] at hu₁
+  rw [S5.uSub_baseA h, relIndex_centralizer_imM_eq h.le (Uq_le h.L_le) hE₂M] at hu₂
+  rw [S5.jOff_baseA h, ← S4A.imM_sup h hE₁M hE₂M] at hJeq
   have hJM : S5.jOffM M T L (2 ^ k) ≤ M :=
     (iSup₂_le fun E hE => hE.1.1 : S5.jOffM M T L (2 ^ k) ≤ T).trans h.le
   have hJeq' : S5.jOffM M T L (2 ^ k) = E₁' ⊔ E₂' :=

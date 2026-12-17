@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8G2Core
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8G2Torus
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8G2Levi
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -67,9 +71,9 @@ theorem rightConjugate_oTwoIn (M : Subgroup G) (x : G) :
     rightConjugate (oTwoIn M) x = oTwoIn (rightConjugate M x) := by
   refine le_antisymm (rightConjugate_oTwoIn_le M x) ?_
   have h := rightConjugate_oTwoIn_le (rightConjugate M x) x⁻¹
-  rw [RankTwoClassical.rightConjugate_rightConjugate_inv] at h
+  rw [Asc76.L26.rightConjugate_inv] at h
   have h2 := (RankTwoClassical.rightConjugate_le_rightConjugate_iff (x := x)).2 h
-  rwa [RankTwoClassical.rightConjugate_inv_rightConjugate] at h2
+  rwa [Asc76.L28.rightConjugate_inv_cancel'] at h2
 
 theorem mem_normalizer_oTwoIn {M : Subgroup G} {x : G} (hx : x ∈ normalizer (M : Set G)) :
     x ∈ normalizer (oTwoIn M : Set G) := by
@@ -93,7 +97,7 @@ theorem exists_shortCent_of_mem
     ∃ c : ↥(adjointGroup .G2 K), ψ ⟨a, le_normalizer (mem_inf.1 ha).1⟩ = MulAut.conj c ∧
       (c : ModGL .G2 K) ∈ g2ShortCent K := by
   have hZC := LieType.Chevalley.center_adjointGroup_eq_bot (τ := .G2) (K := K)
-  have hinj := RankTwoHypIIY.conj_injective_of_center_eq_bot hZC
+  have hinj := conj_injective_of_center_bot hZC
   obtain ⟨haA, haT⟩ := mem_inf.1 ha
   obtain ⟨t₀, ht₀, -, ht₀N, y, hy1, hψt₀⟩ := hTp
   obtain ⟨c, hc⟩ := hψ.map_mem a haA
@@ -188,7 +192,7 @@ theorem twoLift_bc_le_perfectCore
     (hTv : ActsIn ψ T (rootSubgroup .G2 K g2v)) :
     twoLift ψ (g2BCGroup K) ≤ CFSG.Quasithin.perfectCore (A ⊓ centralizer (T : Set G)) := by
   have hZ : Odd (Nat.card (A ⊓ centralizer (A : Set G) : Subgroup G)) := by
-    rwa [RankTwoL3Even.card_inf_centralizer_eq]
+    rwa [card_inf_centralizer_eq_card_center]
   obtain ⟨hperf, -⟩ := h184s K hK4
   have hSC : ⁅g2ShortCent K, g2ShortCent K⁆ ≤ adjointGroup .G2 K :=
     ((commutator_le).2 fun a ha b hb => RankTwoL3Even.commutatorElement_mem' ha hb).trans
@@ -213,9 +217,9 @@ theorem oTwoIn_perfectCore_eq
     oTwoIn (CFSG.Quasithin.perfectCore (A ⊓ centralizer (T : Set G))) =
       twoLift ψ (g2BCGroup K) := by
   have hZ : Odd (Nat.card (A ⊓ centralizer (A : Set G) : Subgroup G)) := by
-    rwa [RankTwoL3Even.card_inf_centralizer_eq]
+    rwa [card_inf_centralizer_eq_card_center]
   have hZC := LieType.Chevalley.center_adjointGroup_eq_bot (τ := .G2) (K := K)
-  have hinj := RankTwoHypIIY.conj_injective_of_center_eq_bot hZC
+  have hinj := conj_injective_of_center_bot hZC
   have hUc : ∀ u ∈ g2BCGroup K, ∀ v ∈ g2BCGroup K, u * v = v * u :=
     fun u hu v hv => g2ShortRadical_comm u (g2BCGroup_le hu) v (g2BCGroup_le hv)
   have hU2 : ∀ u ∈ g2BCGroup K, u ^ 2 = 1 := fun u hu => g2ShortRadical_sq u (g2BCGroup_le hu)
@@ -308,8 +312,8 @@ theorem oTwoIn_perfectCore_eq
       rw [e, map_pow, ← hc', ← map_pow]
       have hc2 : c ^ 2 = 1 := Subtype.ext (by simpa using hU2 _ hcBC)
       rw [hc2, map_one]
-    refine RankTwoL3Even.eq_one_of_odd_of_pow_two (RankTwoL3Even.odd_orderOf_of_mem hZ hn2)
-      (k := k) ?_
+    refine eq_one_of_odd_orderOf (ABGTheoremB.odd_orderOf_of_mem hZ hn2)
+      (n := k) ?_
     rw [← pow_mul, mul_comm, pow_mul, hk', one_pow]
   ·
     intro m hm
@@ -337,7 +341,7 @@ theorem twoLift_radical_eq_sup
     (α γ : K) :
     twoLift ψ (g2ShortRadical K) = twoLift ψ (g2YGroup K α γ) ⊔ twoLift ψ (g2BCGroup K) := by
   have hZ : Odd (Nat.card (A ⊓ centralizer (A : Set G) : Subgroup G)) := by
-    rwa [RankTwoL3Even.card_inf_centralizer_eq]
+    rwa [card_inf_centralizer_eq_card_center]
   have hAvC : g2ShortRadical K ≤ adjointGroup .G2 K := fun q hq =>
     g2LongRadical_le_adjointGroup (g2ShortRadical_le_g2LongRadical hq)
   refine twoLift_eq_sup hψ hZ g2ShortRadical_sq g2ShortRadical_comm (g2YGroup_le α γ)
@@ -369,7 +373,7 @@ theorem isElemAbelian_sup_twoLift
       (MulAut.conj : ↥(adjointGroup .G2 K) →* MulAut ↥(adjointGroup .G2 K)).range ψ) :
     IsElemAbelian 2 (R ⊔ twoLift ψ (g2ShortRadical K) : Subgroup G) := by
   have hZ : Odd (Nat.card (A ⊓ centralizer (A : Set G) : Subgroup G)) := by
-    rwa [RankTwoL3Even.card_inf_centralizer_eq]
+    rwa [card_inf_centralizer_eq_card_center]
   refine isElemAbelian_sup_of_commute (hc.elemR h32)
     (isElemAbelian_twoLift hψ hZ g2ShortRadical_comm) fun r hr => ?_
   rw [mem_centralizer_iff]
@@ -384,7 +388,7 @@ theorem sup_twoLift_inf_centralizer
       (MulAut.conj : ↥(adjointGroup .G2 K) →* MulAut ↥(adjointGroup .G2 K)).range ψ) :
     (R ⊔ twoLift ψ (g2ShortRadical K)) ⊓ centralizer (A : Set G) = R := by
   have hZ : Odd (Nat.card (A ⊓ centralizer (A : Set G) : Subgroup G)) := by
-    rwa [RankTwoL3Even.card_inf_centralizer_eq]
+    rwa [card_inf_centralizer_eq_card_center]
   refine le_antisymm (fun x hx => ?_) (le_inf le_sup_left hc.sylowR.le)
   obtain ⟨hxRB, hxK⟩ := mem_inf.1 hx
   have hN : twoLift ψ (g2ShortRadical K) ≤ normalizer (R : Set G) := by
@@ -397,8 +401,8 @@ theorem sup_twoLift_inf_centralizer
   have hbK : b ∈ centralizer (A : Set G) := by
     have h1 := mul_mem (inv_mem (hc.sylowR.le hr)) hxK
     rwa [inv_mul_cancel_left] at h1
-  have hb1 : b = 1 := RankTwoL3Even.eq_one_of_odd_of_pow_two
-    (RankTwoL3Even.odd_orderOf_of_mem hZ (mem_inf.2 ⟨twoLift_le hb, hbK⟩)) (k := 1)
+  have hb1 : b = 1 := eq_one_of_odd_orderOf
+    (ABGTheoremB.odd_orderOf_of_mem hZ (mem_inf.2 ⟨twoLift_le hb, hbK⟩)) (n := 1)
     (by rw [pow_one]; exact sq_eq_one_of_mem_twoLift hψ hZ g2ShortRadical_comm hb)
   rw [hb1, mul_one]
   exact hr
@@ -444,7 +448,7 @@ theorem lift_mem_unipStab
       ((c * y * c⁻¹ * y⁻¹ : ↥(adjointGroup .G2 K)) : ModGL .G2 K) ∈ g2BCGroup K) :
     a ∈ unipStab A (twoLift ψ (g2ShortRadical K)) (twoLift ψ (g2BCGroup K)) := by
   have hZ : Odd (Nat.card (A ⊓ centralizer (A : Set G) : Subgroup G)) := by
-    rwa [RankTwoL3Even.card_inf_centralizer_eq]
+    rwa [card_inf_centralizer_eq_card_center]
   have hUc : ∀ u ∈ g2BCGroup K, ∀ v ∈ g2BCGroup K, u * v = v * u :=
     fun u hu v hv => g2ShortRadical_comm u (g2BCGroup_le hu) v (g2BCGroup_le hv)
   have haN := le_normalizer ha

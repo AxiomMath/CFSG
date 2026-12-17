@@ -6,6 +6,9 @@ public import CFSG.Quasithin.Vol2.Ch3T325B
 public import CFSG.Quasithin.Vol2.Ch3T325E
 public import CFSG.Quasithin.Vol2.Ch3T325H
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34SzComp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Quasithin.Background.AutOnBasics
+import CFSG.Shared.Quasithin.Background.F918P6
 
 public section
 
@@ -49,7 +52,7 @@ theorem d3Std (h316 : Theorem316Statement) [IsMulCommutative ↥(conjClosure V�
   have hsyl : IsSylowTwoOf S X := by
     have := isSylowTwoOf_map_subgroupOf ((conjAct VM).comp (Subgroup.inclusion hMW)) c.sylowM
     rwa [map_subgroupOf_conjAct c.T_le_M hMW, map_subgroupOf_conjAct le_rfl hMW] at this
-  have hcomp : K ∈ cComp X := mem_cComp_of_quasisimple hKq
+  have hcomp : K ∈ cComp X := mem_cComp_of_isQuasisimple_of_isSubnormal hKq
     (A3.subnormal_of_normal hKX ((Subgroup.normal_subgroupOf_iff_le_normalizer hKX).mpr hXK))
   have hMpeq : K = conjClosure K S :=
     (le_antisymm (conjClosure_le fun t ht x hx =>
@@ -60,9 +63,9 @@ theorem d3Std (h316 : Theorem316Statement) [IsMulCommutative ↥(conjClosure V�
     rw [orbSup_eq_biSup_smul, biSup_smul_eq_of_actCompat (actCompat_autOn_onA M)]
     apply Subgroup.map_injective VM.subtype_injective
     rw [map_biSup_smul hMW, Subgroup.map_subgroupOf_eq_of_le ((V₀_le_V T V₀).trans
-      (V_le_VM T L V₀)), map_subtype_top, hVMdef, c.VM_eq]
+      (V_le_VM T L V₀)), CFSG.map_top_subtype, hVMdef, c.VM_eq]
   have hKS : K ≤ K ⊔ S := le_sup_left
-  have hcompKS : K ∈ cComp (K ⊔ S) := mem_cComp_of_quasisimple hKq
+  have hcompKS : K ∈ cComp (K ⊔ S) := mem_cComp_of_isQuasisimple_of_isSubnormal hKq
     (A3.subnormal_of_normal hKS ((Subgroup.normal_subgroupOf_iff_le_normalizer hKS).mpr
       (sup_le Subgroup.le_normalizer hSK)))
   have hSylF : IsSylowTwoOf S (K ⊔ S) := F7.isSylowTwoOf_mono_right hsyl le_sup_right
@@ -80,7 +83,7 @@ theorem d3Std (h316 : Theorem316Statement) [IsMulCommutative ↥(conjClosure V�
     rw [hstab] at h2
     exact h2
   have hqhat : qhatOf (autSub (K ⊔ S) (orbSup S I)) ≤ ((2 : ℚ) : WithTop ℚ) := by
-    rw [qhatOf_autSub_congr c.orbSup_eq, hKdef, hSdef, ← autOn_sup hLW hTW]
+    rw [qhatOf_autSub_congr c.orbSup_eq, hKdef, hSdef, ← autOn_sup_eq_sup_autOn hLW hTW]
     have h1 := qhatOf_autSub_autOn_le (X := L ⊔ T) (V_le_VM T L V₀)
       (sup_le c.L_le_NV (T_le_NV T V₀)) (sup_le hLW hTW)
     have h2 : qhatInt (L ⊔ T) V c.elemV ≤ ((2 : ℚ) : WithTop ℚ) := by

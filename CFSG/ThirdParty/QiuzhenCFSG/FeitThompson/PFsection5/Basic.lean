@@ -110,17 +110,6 @@ public theorem integerSpan_sub
   intro hφ hψ
   simpa [sub_eq_add_neg] using integerSpan_add hφ (integerSpan_neg hψ)
 
-public theorem integerSpan_zsmul
-    {L : Type u} [Group L]
-    {S : Finset (Section1.ClassFunction L)}
-    {φ : Section1.ClassFunction L} (z : ℤ) :
-    integerSpan S φ → integerSpan S ((z : ℂ) • φ) := by
-  classical
-  rintro ⟨v, rfl⟩
-  refine ⟨z • v, ?_⟩
-  ext g
-  simp [Section1.evalCoeff, Finset.mul_sum, mul_assoc]
-
 /-- Linear maps commute with integral coefficient evaluation. -/
 public theorem map_evalCoeff
     {L : Type u} [Group L]
@@ -463,33 +452,6 @@ public theorem scalarProduct_self_eq_cfNormSq
         norm_cast
   rw [hcard, hsum, Complex.ofReal_mul]
 
-public theorem scalarProduct_add_right
-    {G : Type*} [Finite G]
-    (φ ψ₁ ψ₂ : Section1.ClassFunction G) :
-    Section1.scalarProduct G φ (ψ₁ + ψ₂) =
-      Section1.scalarProduct G φ ψ₁ + Section1.scalarProduct G φ ψ₂ := by
-  simp [Section1.scalarProduct, mul_add, Finset.sum_add_distrib]
-
-public theorem scalarProduct_sub_left
-    {G : Type*} [Finite G]
-    (φ₁ φ₂ ψ : Section1.ClassFunction G) :
-    Section1.scalarProduct G (φ₁ - φ₂) ψ =
-      Section1.scalarProduct G φ₁ ψ - Section1.scalarProduct G φ₂ ψ := by
-  rw [sub_eq_add_neg, Section1.scalarProduct_add_left]
-  rw [show -φ₂ = (-1 : ℂ) • φ₂ by ext g; simp]
-  rw [Section1.scalarProduct_smul_left]
-  ring
-
-public theorem scalarProduct_sub_right
-    {G : Type*} [Finite G]
-    (φ ψ₁ ψ₂ : Section1.ClassFunction G) :
-    Section1.scalarProduct G φ (ψ₁ - ψ₂) =
-      Section1.scalarProduct G φ ψ₁ - Section1.scalarProduct G φ ψ₂ := by
-  rw [sub_eq_add_neg, scalarProduct_add_right]
-  rw [show -ψ₂ = (-1 : ℂ) • ψ₂ by ext g; simp]
-  rw [Section1.scalarProduct_smul_right]
-  simp [sub_eq_add_neg]
-
 public theorem cfNormSq_add_eq_add_of_orthogonal
     {G : Type*} [Group G] [Finite G]
     {φ ψ : Section1.ClassFunction G}
@@ -497,8 +459,8 @@ public theorem cfNormSq_add_eq_add_of_orthogonal
     (hψφ : Section1.scalarProduct G ψ φ = 0) :
     cfNormSq (φ + ψ) = cfNormSq φ + cfNormSq ψ := by
   unfold cfNormSq
-  rw [Section1.scalarProduct_add_left, scalarProduct_add_right,
-    scalarProduct_add_right]
+  rw [Section1.scalarProduct_add_left, Section3.sp_add_right,
+    Section3.sp_add_right]
   rw [hφψ, hψφ]
   norm_num
 
@@ -509,7 +471,7 @@ public theorem cfNormSq_sub_eq_add_of_orthogonal
     (hψφ : Section1.scalarProduct G ψ φ = 0) :
     cfNormSq (φ - ψ) = cfNormSq φ + cfNormSq ψ := by
   unfold cfNormSq
-  rw [scalarProduct_sub_left, scalarProduct_sub_right, scalarProduct_sub_right]
+  rw [scalarProduct_sub_left_pf53, scalarProduct_sub_right_pf53, scalarProduct_sub_right_pf53]
   rw [hφψ, hψφ]
   norm_num
 
@@ -659,5 +621,96 @@ public theorem IsCoherentTriple_mono
     isCFLinearIsometryOnSpan_mono hsub hIso,
     mapsIntegerSpanToVirtualCharacters_mono hsub hvirt,
     agreesOnIntegerSpanOn_mono hsub hagree⟩
+
+end CFSG.Section5
+
+end
+
+namespace CFSG.Section6
+universe u
+
+public theorem theorem_6_6_cfNormSq_irreducible
+    {L : Type u} [Group L] [Finite L]
+    {χ : Section1.ClassFunction L}
+    (hχ : Section1.IsIrreducibleCharacterOnGroup χ) :
+    Section5.cfNormSq χ = 1 := by
+  unfold Section5.cfNormSq
+  rw [Section1.scalarProduct_irreducibleCharacter_self hχ]
+  simp
+
+end CFSG.Section6
+
+namespace CFSG.Section12
+universe u v
+
+/-- Orthogonality to a finite family kills every integral linear combination of
+that family. -/
+public theorem scalarProduct_eq_zero_of_orthogonalToFinset_integerSpan
+    {G : Type u} [Group G] [Finite G]
+    {R : Finset (Section1.ClassFunction G)}
+    {ψ α : Section1.ClassFunction G}
+    (horth : Section5.orthogonalToFinset R ψ)
+    (hα : Section5.integerSpan R α) :
+    Section1.scalarProduct G ψ α = 0 := by
+  classical
+  rcases hα with ⟨v, rfl⟩
+  unfold Section1.evalCoeff
+  have hsum :
+      (∑ X : R, (v X : ℂ) • (X : Section1.ClassFunction G)) =
+        (fun g => ∑ X : R,
+          ((v X : ℂ) • (X : Section1.ClassFunction G)) g) := by
+    ext g
+    simp
+  rw [hsum]
+  rw [Section1.scalarProduct_fintype_sum_right]
+  refine Finset.sum_eq_zero ?_
+  intro X _hX
+  rw [Section1.scalarProduct_smul_right]
+  simp [horth X.property]
+
+end CFSG.Section12
+
+namespace CFSG.Section5
+universe u
+
+public theorem isCFLinearIsometryOnSpan_mono_pf56
+    {L G : Type u} [Group L] [Finite L] [Group G] [Finite G]
+    {S1 S2 : Finset (Section1.ClassFunction L)}
+    (hsub : S1 ⊆ S2)
+    {T : Section1.ClassFunction L →ₗ[ℂ] Section1.ClassFunction G} :
+    isCFLinearIsometryOnSpan S2 T → isCFLinearIsometryOnSpan S1 T := by
+  intro hIso φ ψ hφ hψ
+  exact hIso φ ψ (integerSpan_mono hsub hφ) (integerSpan_mono hsub hψ)
+
+end CFSG.Section5
+
+namespace CFSG.Section5
+universe u
+
+public theorem mapsIntegerSpanToVirtualCharacters_mono_pf56
+    {L G : Type u} [Group L] [Group G]
+    {S1 S2 : Finset (Section1.ClassFunction L)}
+    (hsub : S1 ⊆ S2)
+    {T : Section1.ClassFunction L →ₗ[ℂ] Section1.ClassFunction G} :
+    mapsIntegerSpanToVirtualCharacters S2 T →
+      mapsIntegerSpanToVirtualCharacters S1 T := by
+  intro hvirt χ hχ
+  exact hvirt χ (integerSpan_mono hsub hχ)
+
+end CFSG.Section5
+
+namespace CFSG.Section5
+universe u
+
+public theorem integerSpan_zsmul
+    {L : Type u} [Group L]
+    {S : Finset (Section1.ClassFunction L)}
+    {φ : Section1.ClassFunction L} (z : ℤ) :
+    integerSpan S φ → integerSpan S ((z : ℂ) • φ) := by
+  classical
+  rintro ⟨v, rfl⟩
+  refine ⟨z • v, ?_⟩
+  ext g
+  simp [Section1.evalCoeff, Finset.mul_sum, mul_assoc]
 
 end CFSG.Section5

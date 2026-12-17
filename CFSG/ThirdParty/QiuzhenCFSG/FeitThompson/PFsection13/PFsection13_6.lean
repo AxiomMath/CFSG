@@ -4,6 +4,8 @@ import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection3.PFsection3_9
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection13.PFsection13_5
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection8.PFsection8_5_a
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection8.PFsection8_15
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 namespace CFSG
 end CFSG
@@ -49,17 +51,6 @@ private theorem theorem_13_6_theorem_13_5_hypothesis_of_core
     theorem_13_5_hypothesis Smax H P C S1 τS ζ0 lam lamτ (1 : ℂ) := by
   exact ⟨hH, hS1, hζ0, hlam, hζ0_ne_lam, hvirt, ha, horth⟩
 
-public theorem theorem_13_6_exists_nonkernelInducedFamily
-    {G : Type u}
-    [Group G]
-    [Finite G]
-    (M H K : Subgroup G)
-    (hHM : H ≤ M)
-    (hKH : K ≤ H) :
-    ∃ S : Finset (Section1.ClassFunction M),
-      nonkernelInducedFamily M H K S := by
-  exact exists_nonkernelInducedFamily M H K hHM hKH
-
 private theorem theorem_13_6_nonkernelInducedFamily_pairwise_orthogonal
     {G : Type u}
     [Group G]
@@ -86,110 +77,6 @@ private theorem theorem_13_6_nonkernelInducedFamily_pairwise_orthogonal
   rw [hζeq, hηeq, hθζeq, hθηeq]
   exact Section1.proposition_1_5_c_conjugate_orbit_canonical
     (H.subgroupOf M) ρη ρζ.character i hconj
-
-private theorem theorem_13_6_conjugateCharacter_inducedCF
-    {G : Type u}
-    [Group G]
-    [Finite G]
-    (H : Subgroup G)
-    [Finite H]
-    (theta : Section1.ClassFunction H) :
-    Section1.conjugateCharacter (Section1.inducedCF H theta) =
-      Section1.inducedCF H (Section1.conjugateCharacter theta) := by
-  classical
-  funext g
-  unfold Section1.conjugateCharacter Section1.inducedCF Section1.inducedClassFunction
-  calc
-    star ((Nat.card H : ℂ)⁻¹ *
-        ∑ x : G, (if hx : x * g * x⁻¹ ∈ H then theta ⟨x * g * x⁻¹, hx⟩ else 0))
-        =
-      (Nat.card H : ℂ)⁻¹ *
-        star (∑ x : G, (if hx : x * g * x⁻¹ ∈ H then theta ⟨x * g * x⁻¹, hx⟩ else 0)) := by
-          simp
-    _ = (Nat.card H : ℂ)⁻¹ *
-        ∑ x : G, star (if hx : x * g * x⁻¹ ∈ H then theta ⟨x * g * x⁻¹, hx⟩ else 0) := by
-          rw [star_sum]
-    _ = (Nat.card H : ℂ)⁻¹ *
-        ∑ x : G, (if hx : x * g * x⁻¹ ∈ H then
-          (Section1.conjugateCharacter theta) ⟨x * g * x⁻¹, hx⟩ else 0) := by
-          congr 1
-          refine Finset.sum_congr rfl ?_
-          intro x _hx
-          by_cases hmem : x * g * x⁻¹ ∈ H
-          · simp [hmem]
-            rfl
-          · simp [hmem]
-
-public theorem theorem_13_6_nonkernelInducedFamily_conjugate_mem
-    {G : Type u}
-    [Group G]
-    [Finite G]
-    (M H K : Subgroup G)
-    (S : Finset (Section1.ClassFunction M))
-    (hS : nonkernelInducedFamily M H K S)
-    {χ : Section1.ClassFunction M}
-    (hχ : χ ∈ S) :
-    Section1.conjugateCharacter χ ∈ S := by
-  rcases hS with ⟨_hHM, _hKH, hS⟩
-  rcases (hS χ).mp hχ with ⟨θ, hθirr, hθnotker, hχeq⟩
-  refine (hS (Section1.conjugateCharacter χ)).mpr ?_
-  refine ⟨Section1.conjugateCharacter θ,
-    Section1.isIrreducibleCharacterOnGroup_conjugateCharacter hθirr, ?_, ?_⟩
-  · intro hkerbar
-    apply hθnotker
-    intro a
-    have h := hkerbar a
-    have hstar := congrArg star h
-    simpa [Section1.conjugateCharacter, Section1.degree] using hstar
-  · rw [hχeq, theorem_13_6_conjugateCharacter_inducedCF (H.subgroupOf M) θ]
-
-private theorem theorem_13_6_subgroupInKernel_inducedCF_of_source
-    {G : Type u}
-    [Group G]
-    [Finite G]
-    (H A : Subgroup G)
-    [Finite H]
-    [hA : A.Normal]
-    (hAH : A ≤ H)
-    (θ : Section1.ClassFunction H)
-    (hθker : Section1.subgroupInKernel' θ (A.subgroupOf H)) :
-    Section1.subgroupInKernel' (Section1.inducedCF H θ) A := by
-  classical
-  intro a
-  have hcardH : (Nat.card H : ℂ) ≠ 0 := by
-    exact_mod_cast (Nat.card_pos (α := H)).ne'
-  have hindex : (Subgroup.index H : ℂ) * Nat.card H = Nat.card G := by
-    exact_mod_cast H.index_mul_card
-  have hxA : ∀ x : G, x * (a : G) * x⁻¹ ∈ A := by
-    intro x
-    simpa using hA.conj_mem (a : G) a.2 x
-  have hxH : ∀ x : G, x * (a : G) * x⁻¹ ∈ H :=
-    fun x => hAH (hxA x)
-  have hsum :
-      (∑ x : G,
-          if hx : x * (a : G) * x⁻¹ ∈ H then
-            θ ⟨x * (a : G) * x⁻¹, hx⟩
-          else
-            0) = ∑ _x : G, Section1.degree θ := by
-    refine Finset.sum_congr rfl ?_
-    intro x _hx
-    rw [dite_eq_left (hxH x)]
-    exact hθker ⟨⟨x * (a : G) * x⁻¹, hxH x⟩,
-      Subgroup.mem_subgroupOf.mpr (hxA x)⟩
-  calc
-    Section1.inducedCF H θ a
-        = (Nat.card H : ℂ)⁻¹ * ((Nat.card G : ℂ) * Section1.degree θ) := by
-          unfold Section1.inducedCF Section1.inducedClassFunction
-          rw [hsum]
-          simp [Finset.card_univ]
-    _ = ((Nat.card H : ℂ)⁻¹ * (Nat.card G : ℂ)) * Section1.degree θ := by
-          ring
-    _ = (Subgroup.index H : ℂ) * Section1.degree θ := by
-          apply congrArg (fun z => z * Section1.degree θ)
-          rw [← hindex]
-          field_simp [hcardH]
-    _ = Section1.degree (Section1.inducedCF H θ) := by
-          rw [Section1.degree_inducedClassFunction H θ]
 
 public theorem theorem_13_6_lambda_inducedFromNonkernel_H_source
     {G : Type u}
@@ -234,7 +121,7 @@ public theorem theorem_13_6_lambda_inducedFromNonkernel_H_source
       (by simpa [Subgroup.mem_subgroupOf] using hx)
   have hlamPker : Section1.subgroupInKernel' lam (P.subgroupOf Smax) := by
     rw [hlam_ind]
-    exact theorem_13_6_subgroupInKernel_inducedCF_of_source
+    exact hypothesis_13_1_subgroupInKernel_inducedCF_of_source
       (H.subgroupOf Smax) (P.subgroupOf Smax) hPHsub θ hθker
   rcases (hSfam.2.2 lam).1 hlamS with
     ⟨θPU, hθPUirr, hθPUnotker, hlamPU⟩
@@ -316,7 +203,7 @@ public theorem theorem_13_6_lambda_mem_S1_source
     intro x hxP
     rw [hH]
     exact (show P ≤ P ⊔ C from le_sup_left) hxP
-  rcases theorem_13_6_exists_nonkernelInducedFamily Smax H P hHS hPH with
+  rcases exists_nonkernelInducedFamily Smax H P hHS hPH with
     ⟨S1, hS1⟩
   have h6hyp' : theorem_13_6_hypothesis Smax H P C τ1 lam lamτ p q u :=
     ⟨hH, hlam_irred, hlam_deg, ⟨hHS, θ, hθirr, hθdeg, hlam_ind⟩, hlamτ_eq⟩
@@ -373,7 +260,7 @@ private theorem theorem_13_6_tauS_lambda_scalarProduct_self_one_of_sourceContext
     Section1.scalarProduct G (τ1 lam) lamτ = 1 := by
   rcases h6hyp with ⟨_hH, hlam_irred, _hlam_deg, _hlam_linear, hlamτ_eq⟩
   have hselfS : Section1.scalarProduct Smax lam lam = 1 :=
-    section13_scalarProduct_self_of_irreducibleCharacter hlam_irred
+    Section1.scalarProduct_irreducibleCharacter_self hlam_irred
   have hselfTau : Section1.scalarProduct G (τ1 lam) (τ1 lam) = 1 := by
     calc
       Section1.scalarProduct G (τ1 lam) (τ1 lam) =
@@ -425,7 +312,7 @@ private theorem theorem_13_6_theorem_13_5_hypothesis_core_of_orthogonal_to_lambd
       horth ζ0 hζ0 hζ0_ne_lam
     calc
       (1 : ℂ) = Section1.scalarProduct G (τ1 (lam - ζ0)) lamτ := by
-        rw [map_sub, Section5.scalarProduct_sub_left, hself, hζ0orth]
+        rw [map_sub, Section5.scalarProduct_sub_left_pf53, hself, hζ0orth]
         simp
       _ = Section1.scalarProduct G (τS (lam - ζ0)) lamτ := by
         rw [hagree lam hlam]
@@ -437,7 +324,7 @@ private theorem theorem_13_6_theorem_13_5_hypothesis_core_of_orthogonal_to_lambd
           Section1.scalarProduct G (τ1 (ζ - ζ0)) lamτ := by
         rw [hagree ζ hζ]
       _ = 0 := by
-        rw [map_sub, Section5.scalarProduct_sub_left,
+        rw [map_sub, Section5.scalarProduct_sub_left_pf53,
           horth ζ hζ hζ_ne_lam, hζ0orth]
         simp
 
@@ -526,7 +413,7 @@ private theorem theorem_13_6_calS1_split1_conjugate_choice_source
     ∃ ζ0 : Section1.ClassFunction Smax,
       ζ0 ∈ S1 ∧ ζ0 ≠ lam := by
   refine ⟨Section1.conjugateCharacter lam,
-    theorem_13_6_nonkernelInducedFamily_conjugate_mem Smax H P S1 hS1 hlamS1, ?_⟩
+    section13_nonkernelInducedFamily_conjugate_mem Smax H P S1 hS1 hlamS1, ?_⟩
   exact theorem_13_6_calS1_split1_conjugate_ne_source
     Smax Tmax W W1 W2 P Q U V C D H Sfam Tfam τS τ1 τT
     lam lamτ p q u v c d _hsource _hlamS _h6hyp S1 hS1 hlamS1
@@ -648,7 +535,7 @@ public theorem section13_muSum_mem_nonkernelInducedFamily_source
     ⟨θH, hθHirr, hθHnotker, hMuInd⟩
   exact (hS1.2.2 (μsum j)).2 ⟨θH, hθHirr, hθHnotker, hMuInd⟩
 
-private theorem section13_H_subgroupOf_Smax_normal_of_sourceContext
+public theorem section13_H_subgroupOf_Smax_normal_of_sourceContext
     {G : Type u}
     [Group G]
     [Finite G]
@@ -672,7 +559,7 @@ private theorem section13_H_subgroupOf_Smax_normal_of_sourceContext
     simpa [hfit] using section8FittingSubgroup_normal_in Smax
   simpa [hH] using hPCnormal
 
-private theorem section13_H_le_P_sup_U_of_sourceContext
+public theorem section13_H_le_P_sup_U_of_sourceContext
     {G : Type u}
     [Group G]
     [Finite G]
@@ -932,58 +819,6 @@ public theorem section13_calS1_P_sup_U_constituent_decomposition_source
       (H.subgroupOf Smax) ((P ⊔ U).subgroupOf Smax) e ψ θ
       hψclass horthT hdecompT i.down (hepos i.down)
 
-private theorem section13_subgroupInKernel'_of_irreducible_constituent_of_kernel_character
-    {K : Type u} [Group K] [Finite K]
-    (B : Subgroup K)
-    (φ χ : Section1.ClassFunction K)
-    (hφirr : Section1.IsIrreducibleCharacterOnGroup φ)
-    (hχchar : Section1.IsCharacter χ)
-    (hχker : Section1.subgroupInKernel' χ B)
-    (hsp : Section1.scalarProduct K φ χ ≠ 0) :
-    Section1.subgroupInKernel' φ B := by
-  classical
-  rcases hφirr with ⟨_nφ, φρ, hφρirr, hφeq⟩
-  rcases hχchar with ⟨_Vχ, _haddχ, _hmodχ, _hfdχ, χρ, hχeq⟩
-  have hsp_swap : Section1.scalarProduct K χ φ ≠ 0 :=
-    (Section1.scalarProduct_ne_zero_swap (G := K) φ χ).mp hsp
-  have hhom_ne : Module.finrank ℂ (Representation.IntertwiningMap φρ χρ) ≠ 0 := by
-    intro hzero
-    apply hsp_swap
-    rw [hχeq, hφeq, Section1.scalarProduct_representation_char_eq_finrank φρ χρ]
-    exact_mod_cast hzero
-  have hexists : ∃ f : Representation.IntertwiningMap φρ χρ, f ≠ 0 := by
-    by_contra hnone
-    push Not at hnone
-    have hsub : Subsingleton (Representation.IntertwiningMap φρ χρ) := by
-      refine ⟨fun f g => ?_⟩
-      rw [hnone f, hnone g]
-    exact hhom_ne (Module.finrank_zero_of_subsingleton)
-  rcases hexists with ⟨f, hfne⟩
-  let : Representation.IsIrreducible φρ := hφρirr
-  have hfinj : Function.Injective f := by
-    rcases Representation.IsIrreducible.injective_or_eq_zero f with hfinj | hfzero
-    · exact hfinj
-    · exact (hfne hfzero).elim
-  have hχρker : Section1.subgroupInRepresentationKernel χρ B :=
-    (Section1.subgroupInKernel'_character_iff_subgroupInRepresentationKernel χρ B).mp
-      (by simpa [hχeq] using hχker)
-  have hφρker : Section1.subgroupInRepresentationKernel φρ B := by
-    intro b
-    apply LinearMap.ext
-    intro v
-    apply hfinj
-    calc
-      f (φρ (b : K) v) = χρ (b : K) (f v) := by
-        simpa using
-          (Representation.IntertwiningMap.isIntertwining
-            (ρ := φρ) (σ := χρ) f (b : K) v)
-      _ = f v := by
-        rw [hχρker b]
-        rfl
-  rw [hφeq]
-  exact (Section1.subgroupInKernel'_character_iff_subgroupInRepresentationKernel φρ B).mpr
-    hφρker
-
 
 public theorem section13_calS1_P_sup_U_constituent_not_subgroupInKernel_source
     {G : Type u}
@@ -1061,7 +896,7 @@ public theorem section13_calS1_P_sup_U_constituent_not_subgroupInKernel_source
       (Section1.subgroupOfClassFunction (T := (P ⊔ U).subgroupOf Smax) θ)
       (((P.subgroupOf Smax).subgroupOf ((P ⊔ U).subgroupOf Smax)).subgroupOf
         ((H.subgroupOf Smax).subgroupOf ((P ⊔ U).subgroupOf Smax))) :=
-    section13_subgroupInKernel'_of_irreducible_constituent_of_kernel_character
+    hypothesis_13_1_subgroupInKernel_of_irreducible_constituent_of_kernel_character
       (((P.subgroupOf Smax).subgroupOf ((P ⊔ U).subgroupOf Smax)).subgroupOf
         ((H.subgroupOf Smax).subgroupOf ((P ⊔ U).subgroupOf Smax)))
       (Section1.subgroupOfClassFunction (T := (P ⊔ U).subgroupOf Smax) θ)
@@ -1341,9 +1176,9 @@ private theorem section13_signed_irreducible_sign_eq_of_smul_eq
   rcases hε with rfl | rfl <;> rcases hδ with rfl | rfl
   · rfl
   · exfalso
-    rcases Section12.positive_degree_nat_of_isIrreducibleCharacterOnGroup hχ with
+    rcases Section4.positiveNatDegree_of_irreducible_pf43 hχ with
       ⟨n, hnpos, hn⟩
-    rcases Section12.positive_degree_nat_of_isIrreducibleCharacterOnGroup hψ with
+    rcases Section4.positiveNatDegree_of_irreducible_pf43 hψ with
       ⟨m, _hmpos, hm⟩
     have hdeg := congrArg Section1.degree h
     have hχdeg : χ 1 = (n : ℂ) := by
@@ -1360,9 +1195,9 @@ private theorem section13_signed_irreducible_sign_eq_of_smul_eq
       exact_mod_cast Nat.ne_of_gt hpos
     exact hne hzero
   · exfalso
-    rcases Section12.positive_degree_nat_of_isIrreducibleCharacterOnGroup hχ with
+    rcases Section4.positiveNatDegree_of_irreducible_pf43 hχ with
       ⟨n, hnpos, hn⟩
-    rcases Section12.positive_degree_nat_of_isIrreducibleCharacterOnGroup hψ with
+    rcases Section4.positiveNatDegree_of_irreducible_pf43 hψ with
       ⟨m, _hmpos, hm⟩
     have hdeg := congrArg Section1.degree h
     have hχdeg : χ 1 = (n : ℂ) := by
@@ -1552,7 +1387,7 @@ public theorem section13_typeP_prTIres_pf4_primeTIirr_spec_natural_same_column_n
         (W1.subgroupOf Smax)
         (W2.subgroupOf Smax)
         ((W1 ⊔ W2).subgroupOf Smax) :=
-    Section8.theorem_8_15_hypothesis_4_2_of_typeP
+    Section8.theorem_8_15_hypothesis42_core
       (G := G) (M := Smax) (MF := P) (U := U)
       (W1 := W1) (W2 := W2) hMin hTypePAll
   have h42 :
@@ -1741,7 +1576,7 @@ public theorem section13_typeP_prTIres_pf4_primeTIirr_spec_natural_same_column_i
       simpa [← hEq] using horth
     have hone :
         Section1.scalarProduct Smax (μ i1.1 j.1) (μ i1.1 j.1) = 1 :=
-      section13_scalarProduct_self_of_irreducibleCharacter
+      Section1.scalarProduct_irreducibleCharacter_self
         (hμirr i1.1 j.1 i1.2 j.2)
     have hcontr : (1 : ℂ) = 0 := by
       exact hone.symm.trans hzero
@@ -1816,7 +1651,7 @@ public theorem section13_typeP_prTIres_pf4_primeTIirr_spec_natural_distinct_colu
         (W1.subgroupOf Smax)
         (W2.subgroupOf Smax)
         ((W1 ⊔ W2).subgroupOf Smax) :=
-    Section8.theorem_8_15_hypothesis_4_2_of_typeP
+    Section8.theorem_8_15_hypothesis42_core
       (G := G) (M := Smax) (MF := P) (U := U)
       (W1 := W1) (W2 := W2) hMin hTypePAll
   have h42 :
@@ -1993,7 +1828,7 @@ public theorem section13_typeP_prTIres_pf4_primeTIirr_spec_natural_distinct_colu
     simpa [hEq] using horth
   have hone :
       Section1.scalarProduct Smax (μ i1.1 j1.1) (μ i1.1 j1.1) = 1 :=
-    section13_scalarProduct_self_of_irreducibleCharacter
+    Section1.scalarProduct_irreducibleCharacter_self
       (hμirr i1.1 j1.1 i1.2 j1.2)
   have hcontr : (1 : ℂ) = 0 := by
     exact hone.symm.trans hzero
@@ -2503,71 +2338,6 @@ public theorem section13_typeP_prTIres_pf4_primeTIirr_spec_muV2_signed_output_so
 
 /- Checked projection from the typed-sign `muV2` source output to the previous
 plain-integer downstream interface. -/
-public theorem section13_typeP_prTIres_pf4_primeTIirr_spec_muV2_cyclicTI_value_source
-    {G : Type u}
-    [Group G]
-    [Finite G]
-    (Smax Tmax W W1 W2 P Q U V C D : Subgroup G)
-    (Sfam : Finset (Section1.ClassFunction Smax))
-    (Tfam : Finset (Section1.ClassFunction Tmax))
-    (τS : Section1.ClassFunction Smax →ₗ[ℂ] Section1.ClassFunction G)
-    (τT : Section1.ClassFunction Tmax →ₗ[ℂ] Section1.ClassFunction G)
-    (ω : ℕ → ℕ → Section1.ClassFunction W)
-    (η : ℕ → ℕ → Section1.ClassFunction G)
-    (μ : ℕ → ℕ → Section1.ClassFunction Smax)
-    (ν : ℕ → ℕ → Section1.ClassFunction Tmax)
-    (μsum : ℕ → Section1.ClassFunction Smax)
-    (νsum : ℕ → Section1.ClassFunction Tmax)
-    (δ δ' : ℕ → ℤ)
-    (σ : Section1.ClassFunction W →ₗ[ℂ] Section1.ClassFunction G)
-    (p q u v c d : ℕ)
-    (_hsource : hypothesis_13_1_sourceData Smax Tmax W W1 W2 P Q U V C D
-      Sfam Tfam τS τT p q u v c d)
-    (_hnotation : hypothesis_13_1_characterNotationDataFor Smax Tmax W W1 W2 p q
-      ω η μ ν μsum νsum δ δ' σ)
-    {I J : Type u}
-    [Fintype I]
-    [DecidableEq I]
-    [Fintype J]
-    [DecidableEq J]
-    (Wsec : Subgroup Smax)
-    (A0 : Set Smax)
-    (i0 : I)
-    (j0 : J)
-    (piChar : I → J → Section1.ClassFunction Smax)
-    (δSign : J → ℤ)
-    (ωsec : I → J → Section1.ClassFunction Wsec)
-    (σsec : Section1.ClassFunction Wsec →ₗ[ℂ] Section1.ClassFunction G)
-    (_hpackage : section13_typeP_prTIres_pf4_sourceSelectedPackageData
-      Smax P U W1 W2 Wsec A0 i0 j0 piChar δSign ωsec σsec τS) :
-              ∃ fI : {i : ℕ // i < q} → I,
-                ∃ fJ : {j : ℕ // j < p} → J,
-                  ∃ dLocal : {j : ℕ // j < p} → ℤ,
-                    (∀ j : {j : ℕ // j < p}, dLocal j = δ j.1) ∧
-                      (∀ j : {j : ℕ // j < p}, dLocal j = 1 ∨ dLocal j = -1) ∧
-                        ∀ i : {i : ℕ // i < q},
-                          ∀ j : {j : ℕ // j < p},
-                            ∀ x : Smax,
-                              ∀ hx : x ∈ Section3.cyclicTISet
-                                (W1.subgroupOf Smax) (W2.subgroupOf Smax) Wsec,
-                                (((dLocal j : ℤ) : ℂ) • μ i.1 j.1) x =
-                                  ωsec (fI i) (fJ j)
-                                    ⟨x, Section3.cyclicTISet_subset
-                                      (W1.subgroupOf Smax) (W2.subgroupOf Smax)
-                                      Wsec hx⟩ := by
-  rcases
-      section13_typeP_prTIres_pf4_primeTIirr_spec_muV2_signed_output_source
-        Smax Tmax W W1 W2 P Q U V C D Sfam Tfam τS τT
-        ω η μ ν μsum νsum δ δ' σ p q u v c d _hsource _hnotation
-        Wsec A0 i0 j0 piChar δSign ωsec σsec _hpackage with
-    ⟨fI, fJ, dLocal, hdLocalEq, hvalue⟩
-  refine ⟨fI, fJ, (fun j => (dLocal j : ℤ)), ?_, ?_, ?_⟩
-  · intro j
-    exact hdLocalEq j
-  · intro j
-    exact (dLocal j).property
-  · intro i j x hx
-    exact hvalue i j x hx
 
 
 public theorem section13_typeP_prTIres_pf4_primeTIirr_spec_Dsigma_entry_core_source
@@ -2641,7 +2411,7 @@ public theorem section13_typeP_prTIres_pf4_primeTIirr_spec_Dsigma_entry_core_sou
         hωsecData σM0 hσM0map with
     ⟨χ, horth, hsigned, h00, hInd, hσM0eq⟩
   rcases
-      section13_typeP_prTIres_pf4_primeTIirr_spec_muV2_cyclicTI_value_source
+      section13_typeP_prTIres_pf4_primeTIirr_spec_muV2_restrict_compl_ortho_source
         Smax Tmax W W1 W2 P Q U V C D Sfam Tfam τS τT
         ω η μ ν μsum νsum δ δ' σ p q u v c d _hsource
         ⟨_hωNat, _hσNat, _hηNat, hδ, _hδ', hμirr, _hνirr,
@@ -2761,64 +2531,6 @@ public theorem section13_typeP_prTIres_pf4_primeTIirr_spec_Dd_local_source
   exact _hdLocalEq
 
 
-public theorem section13_typeP_prTIres_pf4_primeTIirr_spec_dLocal_integer_identification_source
-    {G : Type u}
-    [Group G]
-    [Finite G]
-    (Smax Tmax W W1 W2 P Q U V C D : Subgroup G)
-    (Sfam : Finset (Section1.ClassFunction Smax))
-    (Tfam : Finset (Section1.ClassFunction Tmax))
-    (τS : Section1.ClassFunction Smax →ₗ[ℂ] Section1.ClassFunction G)
-    (τT : Section1.ClassFunction Tmax →ₗ[ℂ] Section1.ClassFunction G)
-    (ω : ℕ → ℕ → Section1.ClassFunction W)
-    (η : ℕ → ℕ → Section1.ClassFunction G)
-    (μ : ℕ → ℕ → Section1.ClassFunction Smax)
-    (ν : ℕ → ℕ → Section1.ClassFunction Tmax)
-    (μsum : ℕ → Section1.ClassFunction Smax)
-    (νsum : ℕ → Section1.ClassFunction Tmax)
-    (δ δ' : ℕ → ℤ)
-    (σ : Section1.ClassFunction W →ₗ[ℂ] Section1.ClassFunction G)
-    (p q u v c d : ℕ)
-    (_hsource : hypothesis_13_1_sourceData Smax Tmax W W1 W2 P Q U V C D
-      Sfam Tfam τS τT p q u v c d)
-    (_hnotation : hypothesis_13_1_characterNotationDataFor Smax Tmax W W1 W2 p q
-      ω η μ ν μsum νsum δ δ' σ)
-    {I J : Type u}
-    [Fintype I]
-    [DecidableEq I]
-    [Fintype J]
-    [DecidableEq J]
-    (Wsec : Subgroup Smax)
-    (A0 : Set Smax)
-    (i0 : I)
-    (j0 : J)
-    (piChar : I → J → Section1.ClassFunction Smax)
-    (δSign : J → ℤ)
-    (ωsec : I → J → Section1.ClassFunction Wsec)
-    (σsec : Section1.ClassFunction Wsec →ₗ[ℂ] Section1.ClassFunction G)
-    (_hpackage : section13_typeP_prTIres_pf4_sourceSelectedPackageData
-      Smax P U W1 W2 Wsec A0 i0 j0 piChar δSign ωsec σsec τS)
-    (σM : Section1.ClassFunction Wsec →ₗ[ℂ] Section1.ClassFunction Smax)
-    (_hSigma : ∀ i j, σM (ωsec i j) = (δSign j : ℂ) • piChar i j)
-    (fI : {i : ℕ // i < q} → I)
-    (fJ : {j : ℕ // j < p} → J)
-    (dLocal : {j : ℕ // j < p} → ℤ)
-    (_hdLocalEq : ∀ j : {j : ℕ // j < p}, dLocal j = δ j.1)
-    (_hdLocal : ∀ j : {j : ℕ // j < p}, dLocal j = 1 ∨ dLocal j = -1)
-    (_hDsigmaLocal : ∀ i : {i : ℕ // i < q},
-      ∀ j : {j : ℕ // j < p},
-        σM (ωsec (fI i) (fJ j)) =
-          ((dLocal j : ℤ) : ℂ) • μ i.1 j.1) :
-      ∀ j : {j : ℕ // j < p},
-        dLocal j = δ j.1 := by
-  intro j
-  exact
-    section13_typeP_prTIres_pf4_primeTIirr_spec_Dd_local_source
-      Smax Tmax W W1 W2 P Q U V C D Sfam Tfam τS τT
-      ω η μ ν μsum νsum δ δ' σ p q u v c d _hsource _hnotation
-      Wsec A0 i0 j0 piChar δSign ωsec σsec _hpackage σM _hSigma
-      fI fJ dLocal _hdLocalEq _hdLocal _hDsigmaLocal j
-
 
 public theorem section13_typeP_prTIres_pf4_primeTIirr_spec_selected_sign_integer_identification_source
     {G : Type u}
@@ -2893,7 +2605,7 @@ public theorem section13_typeP_prTIres_pf4_primeTIirr_spec_selected_sign_integer
     ⟨_hσmap, hδSign, hpiIrr, _hselectedDistinct, _hind, _hSigma0⟩
   have hdLocalNatural :
       ∀ j : {j : ℕ // j < p}, dLocal j = δ j.1 :=
-    section13_typeP_prTIres_pf4_primeTIirr_spec_dLocal_integer_identification_source
+    section13_typeP_prTIres_pf4_primeTIirr_spec_Dd_local_source
       Smax Tmax W W1 W2 P Q U V C D Sfam Tfam τS τT
       ω η μ ν μsum νsum δ δ' σ p q u v c d _hsource hnotationForSource
       Wsec A0 i0 j0 piChar δSign ωsec σsec hpackageForSource σM _hSigma
@@ -3407,64 +3119,6 @@ public theorem section13_typeP_prTIres_pf4_primeTIirr_spec_signed_table_source
   exact ⟨fI, fJ, hsign, hsignedEntry⟩
 
 
-public theorem section13_typeP_prTIres_pf4_primeTIirr_spec_signed_Dmu_identification_source
-    {G : Type u}
-    [Group G]
-    [Finite G]
-    (Smax Tmax W W1 W2 P Q U V C D : Subgroup G)
-    (Sfam : Finset (Section1.ClassFunction Smax))
-    (Tfam : Finset (Section1.ClassFunction Tmax))
-    (τS : Section1.ClassFunction Smax →ₗ[ℂ] Section1.ClassFunction G)
-    (τT : Section1.ClassFunction Tmax →ₗ[ℂ] Section1.ClassFunction G)
-    (ω : ℕ → ℕ → Section1.ClassFunction W)
-    (η : ℕ → ℕ → Section1.ClassFunction G)
-    (μ : ℕ → ℕ → Section1.ClassFunction Smax)
-    (ν : ℕ → ℕ → Section1.ClassFunction Tmax)
-    (μsum : ℕ → Section1.ClassFunction Smax)
-    (νsum : ℕ → Section1.ClassFunction Tmax)
-    (δ δ' : ℕ → ℤ)
-    (σ : Section1.ClassFunction W →ₗ[ℂ] Section1.ClassFunction G)
-    (p q u v c d : ℕ)
-    (_hsource : hypothesis_13_1_sourceData Smax Tmax W W1 W2 P Q U V C D
-      Sfam Tfam τS τT p q u v c d)
-    (_hnotation : hypothesis_13_1_characterNotationDataFor Smax Tmax W W1 W2 p q
-      ω η μ ν μsum νsum δ δ' σ)
-    {I J : Type u}
-    [Fintype I]
-    [DecidableEq I]
-    [Fintype J]
-    [DecidableEq J]
-    (Wsec : Subgroup Smax)
-    (A0 : Set Smax)
-    (i0 : I)
-    (j0 : J)
-    (piChar : I → J → Section1.ClassFunction Smax)
-    (δSign : J → ℤ)
-    (ωsec : I → J → Section1.ClassFunction Wsec)
-    (σsec : Section1.ClassFunction Wsec →ₗ[ℂ] Section1.ClassFunction G)
-    (_hpackage : section13_typeP_prTIres_pf4_sourceSelectedPackageData
-      Smax P U W1 W2 Wsec A0 i0 j0 piChar δSign ωsec σsec τS)
-    (_hselectedData :
-      (∀ i j, Section1.IsIrreducibleCharacterOnGroup (piChar i j)) ∧
-        (∀ i j,
-          Section1.inducedCF Wsec (ωsec i j - ωsec i0 j) =
-            ((δSign j : ℂ) • (piChar i j - piChar i0 j))) ∧
-          ∃ σM : Section1.ClassFunction Wsec →ₗ[ℂ] Section1.ClassFunction Smax,
-            ∀ i j, σM (ωsec i j) = (δSign j : ℂ) • piChar i j) :
-            ∃ fI : {i : ℕ // i < q} → I,
-              ∃ fJ : {j : ℕ // j < p} → J,
-                (∀ j : {j : ℕ // j < p},
-                  (δSign (fJ j) : ℂ) = ((δ j.1 : ℤ) : ℂ)) ∧
-                  ∀ i : {i : ℕ // i < q},
-                    ∀ j : {j : ℕ // j < p},
-                      (δSign (fJ j) : ℂ) • piChar (fI i) (fJ j) =
-                        ((δ j.1 : ℤ) : ℂ) • μ i.1 j.1 := by
-  exact
-    section13_typeP_prTIres_pf4_primeTIirr_spec_signed_table_source
-      Smax Tmax W W1 W2 P Q U V C D Sfam Tfam τS τT
-      ω η μ ν μsum νsum δ δ' σ p q u v c d _hsource _hnotation
-      Wsec A0 i0 j0 piChar δSign ωsec σsec _hpackage _hselectedData
-
 
 public theorem section13_typeP_prTIres_pf4_primeTIirr_spec_Dmu_identification_source
     {G : Type u}
@@ -3521,7 +3175,7 @@ public theorem section13_typeP_prTIres_pf4_primeTIirr_spec_Dmu_identification_so
       _hμzero_nonprincipal, _hνzero_nonprincipal, _hμind, _hνind,
       _hμsum, _hνsum⟩
   rcases
-      section13_typeP_prTIres_pf4_primeTIirr_spec_signed_Dmu_identification_source
+      section13_typeP_prTIres_pf4_primeTIirr_spec_signed_table_source
         Smax Tmax W W1 W2 P Q U V C D Sfam Tfam τS τT
         ω η μ ν μsum νsum δ δ' σ p q u v c d _hsource
         ⟨_hω, _hσ, _hη, hδ, _hδ', _hμirr, _hνirr,
@@ -4069,36 +3723,6 @@ public theorem section13_typeP_prTIres_pf4_natural_table_normalized_functions_ch
       hq0 hp0
 
 
-public theorem section13_typeP_prTIres_natural_mu_pairwise_distinct_core_source
-    {G : Type u}
-    [Group G]
-    [Finite G]
-    (Smax Tmax W W1 W2 P Q U V C D : Subgroup G)
-    (Sfam : Finset (Section1.ClassFunction Smax))
-    (Tfam : Finset (Section1.ClassFunction Tmax))
-    (τS : Section1.ClassFunction Smax →ₗ[ℂ] Section1.ClassFunction G)
-    (τT : Section1.ClassFunction Tmax →ₗ[ℂ] Section1.ClassFunction G)
-    (ω : ℕ → ℕ → Section1.ClassFunction W)
-    (η : ℕ → ℕ → Section1.ClassFunction G)
-    (μ : ℕ → ℕ → Section1.ClassFunction Smax)
-    (ν : ℕ → ℕ → Section1.ClassFunction Tmax)
-    (μsum : ℕ → Section1.ClassFunction Smax)
-    (νsum : ℕ → Section1.ClassFunction Tmax)
-    (δ δ' : ℕ → ℤ)
-    (σ : Section1.ClassFunction W →ₗ[ℂ] Section1.ClassFunction G)
-    (p q u v c d : ℕ)
-    (_hsource : hypothesis_13_1_sourceData Smax Tmax W W1 W2 P Q U V C D
-      Sfam Tfam τS τT p q u v c d)
-    (_hnotation : hypothesis_13_1_characterNotationDataFor Smax Tmax W W1 W2 p q
-      ω η μ ν μsum νsum δ δ' σ) :
-    ∀ i1 i2 : {i : ℕ // i < q},
-      ∀ j1 j2 : {j : ℕ // j < p},
-        μ i1.1 j1.1 = μ i2.1 j2.1 → i1 = i2 ∧ j1 = j2 := by
-  exact
-    section13_typeP_prTIres_pf4_primeTIirr_spec_natural_pairwise_distinct_source
-      Smax Tmax W W1 W2 P Q U V C D Sfam Tfam τS τT
-      ω η μ ν μsum νsum δ δ' σ p q u v c d _hsource _hnotation
-
 
 /- Checked wrapper extracting the natural positivity bounds from the Section 13
 notation package before delegating only the normalized table-function
@@ -4194,7 +3818,7 @@ public theorem section13_typeP_prTIres_natural_primeTIirr_package_source
       ∀ i1 i2 : {i : ℕ // i < q},
         ∀ j1 j2 : {j : ℕ // j < p},
           μ i1.1 j1.1 = μ i2.1 j2.1 → i1 = i2 ∧ j1 = j2 :=
-    section13_typeP_prTIres_natural_mu_pairwise_distinct_core_source
+    section13_typeP_prTIres_pf4_primeTIirr_spec_natural_pairwise_distinct_source
       Smax Tmax W W1 W2 P Q U V C D Sfam Tfam τS τT
       ω η μ ν μsum νsum δ δ' σ p q u v c d _hsource hnotationForSource
   refine ⟨hbaseNatural, hdistinctNatural, ?_⟩
@@ -4214,64 +3838,6 @@ public theorem section13_typeP_prTIres_natural_primeTIirr_package_source
   exact ⟨fI', fJ', hentry'⟩
 
 
-public theorem section13_typeP_prTIres_natural_mu_base_principal_source
-    {G : Type u}
-    [Group G]
-    [Finite G]
-    (Smax Tmax W W1 W2 P Q U V C D : Subgroup G)
-    (Sfam : Finset (Section1.ClassFunction Smax))
-    (Tfam : Finset (Section1.ClassFunction Tmax))
-    (τS : Section1.ClassFunction Smax →ₗ[ℂ] Section1.ClassFunction G)
-    (τT : Section1.ClassFunction Tmax →ₗ[ℂ] Section1.ClassFunction G)
-    (ω : ℕ → ℕ → Section1.ClassFunction W)
-    (η : ℕ → ℕ → Section1.ClassFunction G)
-    (μ : ℕ → ℕ → Section1.ClassFunction Smax)
-    (ν : ℕ → ℕ → Section1.ClassFunction Tmax)
-    (μsum : ℕ → Section1.ClassFunction Smax)
-    (νsum : ℕ → Section1.ClassFunction Tmax)
-    (δ δ' : ℕ → ℤ)
-    (σ : Section1.ClassFunction W →ₗ[ℂ] Section1.ClassFunction G)
-    (p q u v c d : ℕ)
-    (_hsource : hypothesis_13_1_sourceData Smax Tmax W W1 W2 P Q U V C D
-      Sfam Tfam τS τT p q u v c d)
-    (_hnotation : hypothesis_13_1_characterNotationDataFor Smax Tmax W W1 W2 p q
-      ω η μ ν μsum νsum δ δ' σ) :
-    μ 0 0 = Section1.principalCharacter Smax := by
-  exact
-    (section13_typeP_prTIres_natural_primeTIirr_package_source
-      Smax Tmax W W1 W2 P Q U V C D Sfam Tfam τS τT
-      ω η μ ν μsum νsum δ δ' σ p q u v c d _hsource _hnotation).1
-
-
-public theorem section13_typeP_prTIres_natural_mu_pairwise_distinct_source
-    {G : Type u}
-    [Group G]
-    [Finite G]
-    (Smax Tmax W W1 W2 P Q U V C D : Subgroup G)
-    (Sfam : Finset (Section1.ClassFunction Smax))
-    (Tfam : Finset (Section1.ClassFunction Tmax))
-    (τS : Section1.ClassFunction Smax →ₗ[ℂ] Section1.ClassFunction G)
-    (τT : Section1.ClassFunction Tmax →ₗ[ℂ] Section1.ClassFunction G)
-    (ω : ℕ → ℕ → Section1.ClassFunction W)
-    (η : ℕ → ℕ → Section1.ClassFunction G)
-    (μ : ℕ → ℕ → Section1.ClassFunction Smax)
-    (ν : ℕ → ℕ → Section1.ClassFunction Tmax)
-    (μsum : ℕ → Section1.ClassFunction Smax)
-    (νsum : ℕ → Section1.ClassFunction Tmax)
-    (δ δ' : ℕ → ℤ)
-    (σ : Section1.ClassFunction W →ₗ[ℂ] Section1.ClassFunction G)
-    (p q u v c d : ℕ)
-    (_hsource : hypothesis_13_1_sourceData Smax Tmax W W1 W2 P Q U V C D
-      Sfam Tfam τS τT p q u v c d)
-    (_hnotation : hypothesis_13_1_characterNotationDataFor Smax Tmax W W1 W2 p q
-      ω η μ ν μsum νsum δ δ' σ) :
-    ∀ i1 i2 : {i : ℕ // i < q},
-      ∀ j1 j2 : {j : ℕ // j < p},
-        μ i1.1 j1.1 = μ i2.1 j2.1 → i1 = i2 ∧ j1 = j2 := by
-  exact
-    section13_typeP_prTIres_natural_mu_pairwise_distinct_core_source
-      Smax Tmax W W1 W2 P Q U V C D Sfam Tfam τS τT
-      ω η μ ν μsum νsum δ δ' σ p q u v c d _hsource _hnotation
 
 /- Checked projection for the natural-row/Section `(4.6)` table convention once
 the source-selected Section `(4.6)` package and natural positivity have already
@@ -4383,12 +3949,12 @@ public theorem section13_typeP_prTIres_pf4_natural_table_function_compatibility_
         Wsec A0 i0 j0 piChar δSign ωsec σsec hpackage hp0 with
     ⟨fI, fJ, hentry⟩
   have hmuDistinct :=
-    section13_typeP_prTIres_natural_mu_pairwise_distinct_source
+    section13_typeP_prTIres_pf4_primeTIirr_spec_natural_pairwise_distinct_source
       Smax Tmax W W1 W2 P Q U V C D Sfam Tfam τS τT
       ω η μ ν μsum νsum δ δ' σ p q u v c d hsource hnotationAll
   have hmuBase :
       μ 0 0 = Section1.principalCharacter Smax :=
-    section13_typeP_prTIres_natural_mu_base_principal_source
+    section13_typeP_prTIres_pf4_primeTIirr_spec_base_principal_source
       Smax Tmax W W1 W2 P Q U V C D Sfam Tfam τS τT
       ω η μ ν μsum νsum δ δ' σ p q u v c d hsource hnotationAll
   have hselectedBase :
@@ -4855,7 +4421,7 @@ private theorem section13_typeP_prTIres_derivedSubgroup_eq_P_sup_U_subgroupOf
       hDercomp, _hMFnotcyc, _hsecond, _hfit, _hfitDer, _hW2le, _hW2cyc,
       _hW2ne, _hcent, _hnorm⟩
   have hsub : (P ⊔ U).subgroupOf Smax = derivedSubgroup Smax := by
-    have hbase := section12_ambientDerivedSubgroup_subgroupOf_eq (G := G) (E := Smax)
+    have hbase := section15_ambientDerived_subgroupOf_eq (G := G) (M := Smax)
     rw [hDercomp.2.2.1] at hbase
     exact hbase
   exact hsub.symm
@@ -5347,7 +4913,7 @@ public theorem section13_inducedCF_pairing_ne_zero_of_constituent_row_source
   have hrowclass : Section1.IsClassFunction rowG :=
     Section1.isCharacter_isClassFunction rowG hrowchar
   have hψdegree : Section1.degree ψ ≠ 0 := by
-    rcases Section10.exists_pos_nat_degree_of_irreducible_character hψirr with
+    rcases Section4.positiveNatDegree_of_irreducible_pf43 hψirr with
       ⟨n, hn, hdegree⟩
     rw [hdegree]
     exact_mod_cast (Nat.ne_of_gt hn)
@@ -6351,7 +5917,7 @@ private theorem theorem_13_6_theorem_13_5_input_source
     ⟨lamH, hres⟩
   exact ⟨S1, ζ0, lamH, h5hyp, hres⟩
 
-private theorem theorem_13_6_q_prime_of_source
+public theorem theorem_13_6_q_prime_of_source
     {G : Type u}
     [Group G]
     [Finite G]
@@ -6364,7 +5930,7 @@ private theorem theorem_13_6_q_prime_of_source
     (hsource : hypothesis_13_1_sourceData Smax Tmax W W1 W2 P Q U V C D
       Sfam Tfam τS τT p q u v c d) :
     Nat.Prime q := by
-  rcases theorem_13_2_case_9_7_sourceData_of_sourceContext
+  rcases section13_theorem_13_2_case_9_7_sourceData_of_sourceContext
       Smax Tmax W W1 W2 P Q U V C D Sfam Tfam τS τT
       p q u v c d hsource with hcaseA | hcaseB
   · rcases hcaseA with
@@ -6377,26 +5943,7 @@ private theorem theorem_13_6_q_prime_of_source
         _hprimeField⟩
     exact hqPrime
 
-private theorem theorem_13_6_virtualCharacter_one_eq_int
-    {G : Type u}
-    [Group G]
-    [Finite G]
-    {χ : Section1.ClassFunction G}
-    (hχ : Theory.Character.IsVirtualCharacter χ) :
-    ∃ n : ℤ, χ 1 = (n : ℂ) := by
-  classical
-  rcases hχ with ⟨r, m, n, ρ, hχeq⟩
-  refine ⟨∑ i : Fin r, m i * (n i : ℤ), ?_⟩
-  have hdeg : ∀ i : Fin r, (ρ i).character 1 = (n i : ℂ) := by
-    intro i
-    simp
-  rw [hχeq]
-  unfold Theory.Character.virtualCharacterOfRepresentations
-  simp_rw [hdeg]
-  exact_mod_cast (rfl : (∑ i : Fin r, m i * (n i : ℤ)) =
-    ∑ i : Fin r, m i * (n i : ℤ))
-
-private theorem theorem_13_6_congruentModOneSub_symm
+public theorem theorem_13_6_congruentModOneSub_symm
     {etaRoot eps z w : ℂ}
     (hepsMem : eps ∈ Theory.Character.cyclotomicOrder etaRoot)
     (hzMem : z ∈ Theory.Character.cyclotomicOrder etaRoot)
@@ -6419,7 +5966,7 @@ private theorem theorem_13_6_congruentModOneSub_symm
     _ = -(oneSub * r) := by rw [hr]
     _ = oneSub * (-r) := by ring
 
-private theorem theorem_13_6_congruentModOneSub_trans
+public theorem theorem_13_6_congruentModOneSub_trans
     {etaRoot eps z w v : ℂ}
     (hepsMem : eps ∈ Theory.Character.cyclotomicOrder etaRoot)
     (hzMem : z ∈ Theory.Character.cyclotomicOrder etaRoot)
@@ -6449,96 +5996,6 @@ private theorem theorem_13_6_congruentModOneSub_trans
     _ = oneSub * r + oneSub * s := by rw [hr, hs]
     _ = oneSub * (r + s) := by ring
 
-private theorem theorem_13_6_virtualCharacter_congruent_at_mul_of_order_dvd
-    {K : Type*} [Group K] [Finite K]
-    {p M : ℕ} {etaRoot eps : ℂ}
-    (heps : IsPrimitiveRoot eps p) (hp : p ≠ 0)
-    (hetaRoot : IsPrimitiveRoot etaRoot M) (hM : M ≠ 0)
-    (hepsMem : eps ∈ Theory.Character.cyclotomicOrder etaRoot)
-    {χ : K → ℂ} (hχ : Theory.Character.IsVirtualCharacter χ)
-    {x y : K}
-    (hx_order : orderOf x = p)
-    (hy_order_dvd : orderOf y ∣ M)
-    (hcomm : x * y = y * x) :
-    ∃ hxy : χ (x * y) ∈ Theory.Character.cyclotomicOrder etaRoot,
-      ∃ hy : χ y ∈ Theory.Character.cyclotomicOrder etaRoot,
-        Theory.Character.CongruentModOneSub etaRoot eps (χ (x * y)) (χ y)
-          hepsMem hxy hy := by
-  classical
-  rcases hχ with ⟨r, m, n, ρ, hχeq⟩
-  let A := Theory.Character.cyclotomicOrder etaRoot
-  have hrep : ∀ i : Fin r,
-      ∃ hxy : (ρ i).character (x * y) ∈ A,
-        ∃ hy : (ρ i).character y ∈ A,
-          Theory.Character.CongruentModOneSub etaRoot eps
-            ((ρ i).character (x * y)) ((ρ i).character y) hepsMem hxy hy := by
-    intro i
-    let N := orderOf y
-    have hN : N ≠ 0 := Nat.ne_of_gt (orderOf_pos y)
-    have hNM : N ∣ M := by
-      simpa [N] using hy_order_dvd
-    have hxpow : x ^ p = 1 := by
-      rw [← hx_order]
-      exact pow_orderOf_eq_one x
-    have hf : (ρ i x) ^ p = 1 := by
-      rw [← MonoidHom.map_pow, hxpow, MonoidHom.map_one]
-    have hTpow : (ρ i y) ^ N = 1 := by
-      subst N
-      rw [← MonoidHom.map_pow, pow_orderOf_eq_one, MonoidHom.map_one]
-    have hcommEnd : ρ i x * ρ i y = ρ i y * ρ i x := by
-      calc
-        ρ i x * ρ i y = ρ i (x * y) := (map_mul (ρ i) x y).symm
-        _ = ρ i (y * x) := by rw [hcomm]
-        _ = ρ i y * ρ i x := map_mul (ρ i) y x
-    rcases Theory.Character.finite_order_commuting_trace_mul_congruent
-        (η := etaRoot) (ξ := eps) (p := p) (N := N) (M := M)
-        heps hp hetaRoot hM hNM hepsMem (f := ρ i x) (T := ρ i y)
-        hN hf hTpow hcommEnd with
-      ⟨hmul, hy, hcong⟩
-    have hxy : (ρ i).character (x * y) ∈ A := by
-      simpa [Representation.character, map_mul] using hmul
-    refine ⟨hxy, hy, ?_⟩
-    simpa [Theory.Character.CongruentModOneSub, Representation.character, map_mul] using hcong
-  choose hxyi hyi hcongi using hrep
-  have hxy_mem : χ (x * y) ∈ A := by
-    rw [hχeq]
-    exact A.sum_mem fun i _ =>
-      A.mul_mem (Theory.Character.intCast_mem_cyclotomicOrder etaRoot (m i)) (hxyi i)
-  have hy_mem : χ y ∈ A := by
-    rw [hχeq]
-    exact A.sum_mem fun i _ =>
-      A.mul_mem (Theory.Character.intCast_mem_cyclotomicOrder etaRoot (m i)) (hyi i)
-  refine ⟨hxy_mem, hy_mem, ?_⟩
-  let oneSub : A := ⟨1 - eps, A.sub_mem A.one_mem hepsMem⟩
-  change Theory.Character.congruentModIn A oneSub
-    (⟨χ (x * y), hxy_mem⟩ : A)
-    (⟨χ y, hy_mem⟩ : A)
-  let zterm : Fin r → A := fun i =>
-    ⟨(m i : ℂ) * (ρ i).character (x * y),
-      A.mul_mem (Theory.Character.intCast_mem_cyclotomicOrder etaRoot (m i)) (hxyi i)⟩
-  let wterm : Fin r → A := fun i =>
-    ⟨(m i : ℂ) * (ρ i).character y,
-      A.mul_mem (Theory.Character.intCast_mem_cyclotomicOrder etaRoot (m i)) (hyi i)⟩
-  unfold Theory.Character.congruentModIn
-  have hdiff :
-      (⟨χ (x * y), hxy_mem⟩ : A) - ⟨χ y, hy_mem⟩ =
-        ∑ i : Fin r, (zterm i - wterm i) := by
-    ext
-    change χ (x * y) - χ y = ((∑ i : Fin r, (zterm i - wterm i) : A) : ℂ)
-    rw [hχeq]
-    simp [Theory.Character.virtualCharacterOfRepresentations, zterm, wterm,
-      Finset.sum_sub_distrib]
-  rw [hdiff]
-  refine Ideal.sum_mem _ fun i _ => ?_
-  have hci : Theory.Character.congruentModIn A oneSub
-      (⟨(ρ i).character (x * y), hxyi i⟩ : A)
-      (⟨(ρ i).character y, hyi i⟩ : A) := by
-    simpa [Theory.Character.CongruentModOneSub, oneSub] using hcongi i
-  change Theory.Character.congruentModIn A oneSub (zterm i) (wterm i)
-  have hmul := Theory.Character.congruentModIn_mul_left hci
-    (⟨(m i : ℂ), Theory.Character.intCast_mem_cyclotomicOrder etaRoot (m i)⟩ : A)
-  simpa [zterm, wterm] using hmul
-
 private theorem theorem_13_6_alpha_one_q_multiple_of_congruence
     {G : Type u}
     [Group G]
@@ -6555,7 +6012,7 @@ private theorem theorem_13_6_alpha_one_q_multiple_of_congruence
     (hcong : Theory.Character.CongruentModOneSub etaRoot eps (α 1) 0
       hepsMem hαmem (Theory.Character.cyclotomicOrder etaRoot).zero_mem) :
     ∃ b : ℤ, α 1 = (q : ℂ) * (b : ℂ) := by
-  rcases theorem_13_6_virtualCharacter_one_eq_int hvirt with ⟨n, hn⟩
+  rcases theorem_13_5_virtualCharacter_one_eq_int hvirt with ⟨n, hn⟩
   have hcongInt : Theory.Character.CongruentModOneSub etaRoot eps (n : ℂ) 0
       hepsMem
       (Theory.Character.intCast_mem_cyclotomicOrder etaRoot n)
@@ -6645,7 +6102,7 @@ private theorem theorem_13_6_alpha_one_congruent_zero_mod_one_sub_of_lambda_cong
     _ = ((oneSub * r : A) : ℂ) := by
       exact congrArg (fun z : A => (z : ℂ)) hr
 
-private theorem theorem_13_6_primitive_root_package_of_q_prime
+public theorem theorem_13_6_primitive_root_package_of_q_prime
     {G : Type u}
     [Group G]
     [Finite G]
@@ -6776,7 +6233,7 @@ private theorem theorem_13_6_lambda_congruent_mod_one_sub_of_vanish
     theorem_13_6_congruentModOneSub_trans hepsMem hτxMem
       (Theory.Character.cyclotomicOrder etaRoot).zero_mem hLamMem hτx0 hLam0H⟩
 
-private theorem theorem_13_6_exists_Hsharp_mem_W2_of_source
+public theorem theorem_13_6_exists_Hsharp_mem_W2_of_source
     {G : Type u}
     [Group G]
     [Finite G]
@@ -6814,7 +6271,7 @@ private theorem theorem_13_6_exists_Hsharp_mem_W2_of_source
     exact (le_sup_left : P ≤ P ⊔ C) (hW2leP hxW2)
   exact ⟨⟨x, hxH⟩, hxW2, hxne⟩
 
-private theorem theorem_13_6_exists_W1_order_comm_of_source
+public theorem theorem_13_6_exists_W1_order_comm_of_source
     {G : Type u}
     [Group G]
     [Finite G]
@@ -6893,26 +6350,6 @@ private theorem theorem_13_6_C_le_U_of_sourceContext
   rw [hC]
   exact inf_le_left
 
-private theorem theorem_13_6_H_le_P_sup_U_of_sourceContext
-    {G : Type u}
-    [Group G]
-    [Finite G]
-    (Smax Tmax W W1 W2 P Q U V C D H : Subgroup G)
-    (Sfam : Finset (Section1.ClassFunction Smax))
-    (Tfam : Finset (Section1.ClassFunction Tmax))
-    (τS : Section1.ClassFunction Smax →ₗ[ℂ] Section1.ClassFunction G)
-    (τT : Section1.ClassFunction Tmax →ₗ[ℂ] Section1.ClassFunction G)
-    (p q u v c d : ℕ)
-    (hsource : hypothesis_13_1_sourceData Smax Tmax W W1 W2 P Q U V C D
-      Sfam Tfam τS τT p q u v c d)
-    (hH : H = P ⊔ C) :
-    H ≤ P ⊔ U := by
-  rw [hH]
-  exact sup_le le_sup_left
-    ((theorem_13_6_C_le_U_of_sourceContext
-      Smax Tmax W W1 W2 P Q U V C D Sfam Tfam τS τT p q u v c d
-      hsource).trans le_sup_right)
-
 
 private theorem theorem_13_6_P_sup_U_subgroupOf_Smax_normal_of_sourceContext
     {G : Type u}
@@ -6960,7 +6397,7 @@ private theorem theorem_13_6_lambda_inducedCF_from_P_sup_U_of_sourceContext
       lam = Section1.inducedCF ((P ⊔ U).subgroupOf Smax) θPU := by
   rcases h6hyp with ⟨hH, _hlam_irred, _hlam_deg, hlam_linear, _hlamτ_eq⟩
   rcases hlam_linear with ⟨_hHleS, θ, _hθ_irred, _hθ_deg, hlam_eq⟩
-  have hHlePU := theorem_13_6_H_le_P_sup_U_of_sourceContext
+  have hHlePU := section13_H_le_P_sup_U_of_sourceContext
     Smax Tmax W W1 W2 P Q U V C D H Sfam Tfam τS τT p q u v c d
     hsource hH
   have hHT : H.subgroupOf Smax ≤ (P ⊔ U).subgroupOf Smax := by
@@ -6996,7 +6433,7 @@ private theorem theorem_13_6_lambda_vanish_on_yx_of_not_mem_P_sup_U
     exact hgPU (by
       simpa [Subgroup.mem_subgroupOf] using hg)
   rw [hlam]
-  exact Section1.inducedClassFunction_eq_zero_of_not_mem_of_normal
+  exact Section1.inducedClassFunction_eq_zero_of_not_mem
     ((P ⊔ U).subgroupOf Smax) θPU hgPUsub
 
 
@@ -7095,25 +6532,6 @@ private theorem theorem_13_6_yx_mem_cyclicTISet_of_sourceContext
   · intro hyxW2
     exact hyx_not_PU
       ((le_sup_left : P ≤ P ⊔ U) ((le_inf_iff.mp hW2le).1 hyxW2))
-
-private theorem theorem_13_6_coherentFamily_of_source
-    {G : Type u}
-    [Group G]
-    [Finite G]
-    (Smax Tmax W W1 W2 P Q U V C D : Subgroup G)
-    (Sfam : Finset (Section1.ClassFunction Smax))
-    (Tfam : Finset (Section1.ClassFunction Tmax))
-    (τS : Section1.ClassFunction Smax →ₗ[ℂ] Section1.ClassFunction G)
-    (τT : Section1.ClassFunction Tmax →ₗ[ℂ] Section1.ClassFunction G)
-    (p q u v c d : ℕ)
-    (hsource : hypothesis_13_1_sourceData Smax Tmax W W1 W2 P Q U V C D
-      Sfam Tfam τS τT p q u v c d) :
-    Section6.coherentFamily Sfam τS := by
-  rcases theorem_13_2 Smax Tmax W W1 W2 P Q U V C D Sfam Tfam τS τT
-      p q u v c d hsource with
-    ⟨_hMF, _htype, _hq_lt_p, _hUcomm, _hfrob, _hPelem, _hPcard, _hu,
-      hcoh, _hBook, _hA0, _hnormalizer⟩
-  exact hcoh
 
 
 private theorem theorem_13_6_tauS_lambda_vanish_on_cyclicTI_of_orthogonal_source
@@ -7299,7 +6717,7 @@ private theorem theorem_13_6_lambda_tau_vanish_on_yx_cyclicTI_source
     (hxyS : y * (x : G) ∈ Smax) :
     lamτ (y * (x : G)) = 0 := by
   have hcoh : Section6.coherentFamily Sfam τS :=
-    theorem_13_6_coherentFamily_of_source
+    section13_theorem_13_2_coherence_of_sourceContext
       Smax Tmax W W1 W2 P Q U V C D Sfam Tfam τS τT
       p q u v c d hsource
   rcases hsource with
@@ -7610,7 +7028,7 @@ private theorem theorem_13_6_alpha_one_congruent_zero_mod_one_sub_source
       ζ0 lam lamτ p q u v c d lamH hsource hcoh hlamS h6hyp h5hyp hres with
     ⟨x, eps, hxne, hxP, heps, etaRoot, hetaInt, hepsMem, hτMem, hLamMem, hcong⟩
   rcases hα with ⟨hαvirt, hαker⟩
-  rcases theorem_13_6_virtualCharacter_one_eq_int hαvirt with ⟨n, hn⟩
+  rcases theorem_13_5_virtualCharacter_one_eq_int hαvirt with ⟨n, hn⟩
   have hαMem : α 1 ∈ Theory.Character.cyclotomicOrder etaRoot := by
     rw [hn]
     exact Theory.Character.intCast_mem_cyclotomicOrder etaRoot n
@@ -7746,7 +7164,7 @@ private theorem theorem_13_6_energy_identity_of_alpha_one_q_multiple_source
   exact theorem_13_6_energy_identity_of_lambda_normSq_one Smax H lam lamτ
     lamH α u q b _hres hdeg hcf _hformula _hα1
 
-private theorem theorem_13_6_p_prime_of_source
+public theorem theorem_13_6_p_prime_of_source
     {G : Type u}
     [Group G]
     [Finite G]
@@ -7759,7 +7177,7 @@ private theorem theorem_13_6_p_prime_of_source
     (hsource : hypothesis_13_1_sourceData Smax Tmax W W1 W2 P Q U V C D
       Sfam Tfam τS τT p q u v c d) :
     Nat.Prime p := by
-  rcases theorem_13_2_case_9_7_sourceData_of_sourceContext
+  rcases section13_theorem_13_2_case_9_7_sourceData_of_sourceContext
       Smax Tmax W W1 W2 P Q U V C D Sfam Tfam τS τT
       p q u v c d hsource with hcaseA | hcaseB
   · rcases hcaseA with
@@ -7772,7 +7190,7 @@ private theorem theorem_13_6_p_prime_of_source
         _hprimeField⟩
     exact hpPrime
 
-private theorem theorem_13_6_p_ne_two_of_source
+public theorem theorem_13_6_p_ne_two_of_source
     {G : Type u}
     [Group G]
     [Finite G]
@@ -7798,25 +7216,6 @@ private theorem theorem_13_6_p_ne_two_of_source
   intro hp2
   apply hW2_ne_two
   rw [← hp_card, hp2]
-
-private theorem theorem_13_6_two_mul_u_le_card_P_sub_one_of_pf13_2
-    {p q u cardP : ℕ}
-    (hp : Nat.Prime p)
-    (hp_ne_two : p ≠ 2)
-    (hPcard : cardP = p ^ q)
-    (hu : u ≤ (p ^ q - 1) / (p - 1)) :
-    2 * u ≤ cardP - 1 := by
-  have hp_ge3 : 3 ≤ p := by
-    have hp2le : 2 ≤ p := hp.two_le
-    omega
-  have hden_ge : 2 ≤ p - 1 := by omega
-  have hquot_le : (p ^ q - 1) / (p - 1) ≤ (p ^ q - 1) / 2 := by
-    exact Nat.div_le_div (Nat.le_refl (p ^ q - 1)) hden_ge
-      (by decide : (2 : ℕ) ≠ 0)
-  have hu_half : u ≤ (p ^ q - 1) / 2 := hu.trans hquot_le
-  have hmul : u * 2 ≤ p ^ q - 1 := by
-    exact (Nat.le_div_iff_mul_le (by decide : 0 < 2)).mp hu_half
-  omega
 
 private theorem theorem_13_6_two_mul_u_le_card_P_sub_one_source
     {G : Type u}

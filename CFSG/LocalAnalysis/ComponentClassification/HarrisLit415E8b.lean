@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit415E8a
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit415V
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public noncomputable section
 
@@ -10,13 +12,6 @@ namespace CFSG.ComponentClassification.HarrisLit
 open CFSG Subgroup CFSG.ABGLocalTools HarrisEnd
 
 namespace L415
-
-theorem card_le_four {α : Type*} [DecidableEq α] (a b c d : α) :
-    ({a, b, c, d} : Finset α).card ≤ 4 := by
-  calc ({a, b, c, d} : Finset α).card ≤ ({b, c, d} : Finset α).card + 1 :=
-        Finset.card_insert_le _ _
-    _ ≤ (({c, d} : Finset α).card + 1) + 1 := by gcongr; exact Finset.card_insert_le _ _
-    _ ≤ (2 + 1) + 1 := by gcongr; exact Finset.card_le_two
 
 end L415
 
@@ -152,11 +147,11 @@ theorem card_Y₃ :
   have hz₂W : t * z₁ * t⁻¹ ∈ W := mul_mem (mul_mem hc.t_mem_W hz₁W) (inv_mem hc.t_mem_W)
   obtain ⟨hB₁c, hB₁2⟩ := L415.elem_zpowers hz₁2
   have hz₂B₁ : t * z₁ * t⁻¹ ∉ zpowers z₁ := fun h1 => by
-    rcases L415.mem_zpowers_two hz₁2 h1 with h2 | h2
+    rcases mem_zpowers_involution hz₁2 h1 with h2 | h2
     · exact hz₂1 h2
     · exact hc.z₁_ne h2.symm
   obtain ⟨hB₂c, hB₂2, hB₂⟩ := L415.elem_sup hB₁c hB₁2 hz₂2 hz₂B₁ (fun a ha => by
-    rcases L415.mem_zpowers_two hz₁2 ha with rfl | rfl
+    rcases mem_zpowers_involution hz₁2 ha with rfl | rfl
     · simp
     · exact hc.z₁_comm_z₂)
   have hB₂W : zpowers z₁ ⊔ zpowers (t * z₁ * t⁻¹) ≤ W :=
@@ -175,12 +170,12 @@ theorem inf_centralizer_Y₃ {𝒱 : Subgroup X} (h𝒱 : IsSylowOf 2 𝒱 ⊤) 
     have hx𝒱 := (mem_inf.mp hx).1
     have hxc := Subgroup.mem_centralizer_iff.mp (mem_inf.mp hx).2
     have hxβ : x ∈ centralizer ({w ^ (orderOf w / 2) * t ^ i * z ^ j} : Set X) :=
-      mem_centralizer_singleton_iff.mpr (hxc _ (mem_sup_right (mem_zpowers _))).symm
+      mem_centralizer_singleton_iff.mpr (hxc _ (Subgroup.mem_sup_right (mem_zpowers _))).symm
     have hxW : x ∈ W := by
       rw [← hc.inf_V_beta h𝒱 hW𝒱]
       exact mem_inf.mpr ⟨hx𝒱, hxβ⟩
     exact mem_inf.mpr ⟨hxW, mem_centralizer_singleton_iff.mpr
-      (hxc _ (mem_sup_left (mem_sup_left (mem_zpowers _)))).symm⟩
+      (hxc _ (Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers _)))).symm⟩
   · intro x hx
     have hxW := (mem_inf.mp hx).1
     have hxz₁ := mem_centralizer_singleton_iff.mp (mem_inf.mp hx).2

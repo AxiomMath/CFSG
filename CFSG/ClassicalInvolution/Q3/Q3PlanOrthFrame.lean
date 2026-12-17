@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3PlanOrthTwin
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalOrthFrame4
 public import CFSG.ClassicalInvolution.SmallOrth.Orth3OddCoreAll
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -167,7 +168,7 @@ theorem range_le_of_pow_three (hK : Nat.card K = 3) {G : Type*} [Group G] (ψ : 
     {T : Subgroup G} (h : ∀ x : SL(2, K), x ^ 3 = 1 → ψ x ∈ T) : ψ.range ≤ T := by
   obtain ⟨e₃⟩ := nonempty_mulEquiv_sl2Three_of_natCard_eq_three hK
   rintro _ ⟨g, rfl⟩
-  obtain ⟨a, b, c, ha, hb, hc, hg⟩ := sl2Three_exists_cubes (e₃ g)
+  obtain ⟨a, b, c, ha, hb, hc, hg⟩ := sl3_three_factors (e₃ g)
   have hg' : g = e₃.symm a * e₃.symm b * e₃.symm c := by
     rw [← map_mul, ← map_mul, ← hg, MulEquiv.symm_apply_apply]
   have key : ∀ x : SL(2, ZMod 3), x ^ 3 = 1 → ψ (e₃.symm x) ∈ T := fun x hx =>

@@ -13,6 +13,7 @@ public import Certificates.Data.CFSGNative.H13.J4Elems
 public import Certificates.Kernel.J4F2.Pair
 public import Certificates.Kernel.J4Q.Mat
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Init.Data.List.Basic
 
 public section
 
@@ -110,18 +111,18 @@ theorem pChecks_eq : pChecks = pChecksK := by
   have hq := pe_getD_map (List.range 12) (fun a => pe_rProd (qIdx.getD a []))
   congr 1
   · congr 1
-    · apply mkRange_congr
+    · apply CFSG.mkRange_congr
       intro a _
-      exact mkEq (mkMul (hq a).1 (hq a).1) mkId
-    · apply mkRange_congr
+      exact CFSG.KC.J4Q.eqRows_of (mkMul (hq a).1 (hq a).1) mkId
+    · apply CFSG.mkRange_congr
       intro a _
-      apply mkRange_congr
+      apply CFSG.mkRange_congr
       intro b _
-      exact mkEq (mkMul (hq a).1 (hq b).1)
+      exact CFSG.KC.J4Q.eqRows_of (mkMul (hq a).1 (hq b).1)
         (mkIte (mkMul (mkMul (hq b).1 (hq a).1) pe_t.1) (mkMul (hq b).1 (hq a).1))
-  · apply mkRange_congr
+  · apply CFSG.mkRange_congr
     intro i _
-    exact mkEq (pt_r i).1 (mkIte (mkMul pe_t.1 (pe_qProd _).1) (pe_qProd _).1)
+    exact CFSG.KC.J4Q.eqRows_of (pt_r i).1 (mkIte (mkMul pe_t.1 (pe_qProd _).1) (pe_qProd _).1)
 
 open CFSG CFSG.Quasithin CFSG.Quasithin.H13 CFSG.Quasithin.H13.J4 CFSG.Sporadic.J4 in
 open CFSG.Sporadic.J4.Native CFSG.Quasithin.H13.J4.Native CFSG.Certificates.ExtraspecialNF in
@@ -147,11 +148,11 @@ theorem tChecks_ok : tChecks = true := by
   simp only [Bool.and_eq_true] at h ⊢
   obtain ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ := h
   refine ⟨⟨⟨?_, ?_⟩, ?_⟩, rowsNe_of pe_t.1 mkId h4⟩
-  · rw [mkEq (mkMul pe_t.1 (pt_uv 0).1) (mkMul (pt_uv 0).1 pe_t.1)]
+  · rw [CFSG.KC.J4Q.eqRows_of (mkMul pe_t.1 (pt_uv 0).1) (mkMul (pt_uv 0).1 pe_t.1)]
     exact h1
-  · rw [mkEq (mkMul pe_t.1 (pt_uv 1).1) (mkMul (pt_uv 1).1 pe_t.1)]
+  · rw [CFSG.KC.J4Q.eqRows_of (mkMul pe_t.1 (pt_uv 1).1) (mkMul (pt_uv 1).1 pe_t.1)]
     exact h2
-  · rw [mkEq (mkMul pe_t.1 pe_t.1) mkId]
+  · rw [CFSG.KC.J4Q.eqRows_of (mkMul pe_t.1 pe_t.1) mkId]
     exact h3
 
 open CFSG CFSG.Quasithin CFSG.Quasithin.H13 CFSG.Quasithin.H13.J4 CFSG.Sporadic.J4 in
@@ -205,17 +206,17 @@ theorem plusChecks_eq : plusChecks = plusChecksK := by
   unfold plusChecks plusChecksK
   simp only []
   congr 1
-  · apply mkRange_congr
+  · apply CFSG.mkRange_congr
     intro i _
-    rw [mkEq (pe_mul (pe_hyp _) (pe_hyp _)).1 mkId, mkEq (pe_mul (pe_hyp _) (pe_hyp _)).1 mkId,
-      mkEq (pe_mul (pe_mul (pe_hyp _) (pe_hyp _)) (pe_mul (pe_hyp _) (pe_hyp _))).1 pe_tP.1]
-  · apply mkRange_congr
+    rw [CFSG.KC.J4Q.eqRows_of (pe_mul (pe_hyp _) (pe_hyp _)).1 mkId, CFSG.KC.J4Q.eqRows_of (pe_mul (pe_hyp _) (pe_hyp _)).1 mkId,
+      CFSG.KC.J4Q.eqRows_of (pe_mul (pe_mul (pe_hyp _) (pe_hyp _)) (pe_mul (pe_hyp _) (pe_hyp _))).1 pe_tP.1]
+  · apply CFSG.mkRange_congr
     intro i _
-    apply mkRange_congr
+    apply CFSG.mkRange_congr
     intro j _
-    rw [mkEq (pe_mul (pe_hyp _) (pe_hyp _)).1 (pe_mul (pe_hyp _) (pe_hyp _)).1,
-      mkEq (pe_mul (pe_hyp (2 * i)) (pe_hyp (2 * j + 1))).1 (pe_mul (pe_hyp _) (pe_hyp _)).1,
-      mkEq (pe_mul (pe_hyp (2 * i + 1)) (pe_hyp (2 * j + 1))).1 (pe_mul (pe_hyp _) (pe_hyp _)).1]
+    rw [CFSG.KC.J4Q.eqRows_of (pe_mul (pe_hyp _) (pe_hyp _)).1 (pe_mul (pe_hyp _) (pe_hyp _)).1,
+      CFSG.KC.J4Q.eqRows_of (pe_mul (pe_hyp (2 * i)) (pe_hyp (2 * j + 1))).1 (pe_mul (pe_hyp _) (pe_hyp _)).1,
+      CFSG.KC.J4Q.eqRows_of (pe_mul (pe_hyp (2 * i + 1)) (pe_hyp (2 * j + 1))).1 (pe_mul (pe_hyp _) (pe_hyp _)).1]
 
 @[expose] noncomputable def hypProdK (l : List Nat) : Nat × Nat :=
   l.foldl (fun acc k => prMulK acc (hypK k)) prOneK
@@ -232,9 +233,9 @@ theorem genChecksK_ok : genChecksK = true := by quickRfl
 theorem genChecks_eq : genChecks = genChecksK := by
   unfold genChecks genChecksK
   simp only []
-  apply mkRange_congr
+  apply CFSG.mkRange_congr
   intro j _
-  exact mkEq (pt_r j).1 (pe_mul (pe_pow pe_t _) (pe_hypProd _)).1
+  exact CFSG.KC.J4Q.eqRows_of (pt_r j).1 (pe_mul (pe_pow pe_t _) (pe_hypProd _)).1
 
 @[expose] noncomputable def weakK : Nat × Nat :=
   prMulK (prPowK (prMulK tK (prMulK (prMulK (prInvK (prWordK baseK weakWord)) (hypK 0))
@@ -252,7 +253,7 @@ theorem weakChecks_ok : weakChecks = true := by
   have h := weak_chk
   simp only [Bool.and_eq_true] at h ⊢
   refine ⟨?_, rowsNe_of (pe_hyp 0).1 pe_t.1 h.2⟩
-  rw [mkEq (pe_mul (pe_mul (pe_inv pe_weak) pe_tP) pe_weak).1 (pe_hyp 0).1]
+  rw [CFSG.KC.J4Q.eqRows_of (pe_mul (pe_mul (pe_inv pe_weak) pe_tP) pe_weak).1 (pe_hyp 0).1]
   exact h.1
 
 open CFSG CFSG.Quasithin CFSG.Quasithin.H13 CFSG.Quasithin.H13.J4 CFSG.Sporadic.J4.Native in

@@ -207,7 +207,7 @@ theorem eq_bot_of_normal_isPGroup {c : Fin 6} {Y : Subgroup (Equiv.Perm (Fin 6))
     intro a ha
     simp only [Set.mem_ofPred_eq]
     rintro rfl
-    exact (Equiv.Perm.mem_support.mp ha) hyc
+    exact (Equiv.Perm.mem_supportFinset_iff.mp ha) hyc
   obtain ⟨x, hx⟩ := hmem
   rw [← hx]
   have hxY' : x ∈ Y' := by

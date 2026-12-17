@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGQ2SpNormalizerStatements
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -11,12 +12,6 @@ open CFSG CFSG.Assembly CFSG.StandardType
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 noncomputable section
-
-private lemma l02qacv_conj_pow {M : Type*} [Group M] (x y : M) (n : ℕ) :
-    (x * y * x⁻¹) ^ n = x * y ^ n * x⁻¹ := by
-  induction n with
-  | zero => simp
-  | succ k ih => rw [pow_succ, ih, pow_succ]; group
 
 theorem automizerCoverEq_holds : AutomizerCoverEq := by
   intro G _ _ H A R _ hAH π ρ hρ hA hker hcop X φ
@@ -70,7 +65,7 @@ theorem automizerCoverEq_holds : AutomizerCoverEq := by
         (Subgroup.mem_center_iff.mp htc (Subgroup.inclusion hAH (φ a))).symm
       have ht_pow : t ^ (3 ^ max n1 n2) = 1 := by
         have hconjpow : (h₀ * Subgroup.inclusion hAH a * h₀⁻¹) ^ (3 ^ max n1 n2) = 1 := by
-          rw [l02qacv_conj_pow, ← map_pow, hpow_a, map_one]
+          rw [conj_pow_gl, ← map_pow, hpow_a, map_one]
           group
         have hm : (t * Subgroup.inclusion hAH (φ a)) ^ (3 ^ max n1 n2) =
             t ^ (3 ^ max n1 n2) * (Subgroup.inclusion hAH (φ a)) ^ (3 ^ max n1 n2) :=

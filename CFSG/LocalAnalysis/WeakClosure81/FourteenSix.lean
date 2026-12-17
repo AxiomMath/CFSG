@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.SixTwo
 public import CFSG.RankThree.GF2n.Tim77Prop24Core
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -42,13 +43,7 @@ theorem le_of_normalizer_of_ne_of_conjGenerated {M V₀ V W : Subgroup G}
   exact hne (eq_of_normalizer_of_not_le_of_conjGenerated hgen hW hMW hnot)
 
 omit [Finite G] in
-private theorem timmesfeld_conjSubgroup_eq (T : Subgroup G) (g : G) :
-    CFSG.CGT.Timmesfeld75.conjSubgroup g T = conjSubgroup T g⁻¹ := by
-  ext x
-  rw [CFSG.CGT.Timmesfeld75.mem_conjSubgroup, mem_conjSubgroup_iff, inv_inv]
-
-omit [Finite G] in
-private theorem conjSubgroup_zpowers (x g : G) :
+public theorem conjSubgroup_zpowers (x g : G) :
     conjSubgroup (Subgroup.zpowers x) g = Subgroup.zpowers (g⁻¹ * x * g) := by
   rw [conjSubgroup, MonoidHom.map_zpowers]
   congr 1
@@ -71,7 +66,7 @@ theorem conjSubgroup_inf_self_eq_bot {M V₀ : Subgroup G}
         _ ≤ conjSubgroup V₀ g := inf_le_right
     have heqC : conjSubgroup V₀ g = V₀ := by
       have hEq : V₀ = conjSubgroup V₀ g :=
-        Subgroup.eq_of_le_of_card_ge hle (le_of_eq (E3.card_conjSubgroup V₀ g))
+        Subgroup.eq_of_le_of_card_ge hle (le_of_eq (S153E.card_conjSubgroup153 V₀ g))
       exact hEq.symm
     exact hg ((le_of_eq hN) (conjSubgroup_eq_iff_mem_normalizer.mp heqC))
 
@@ -101,7 +96,7 @@ private theorem le_preTil_fixV_actTil {V₀ V C : Subgroup G} (hV : IsElemAbelia
     C ≤ preTil V₀ V hV (fixV (Subgroup.zpowers (actTil V₀ V hV ⟨t, hts⟩))) := by
   intro c hc
   rw [mem_preTil_iff_of_mem V₀ V hV _ (hCV hc)]
-  rw [mem_fixV_zpowers, actTil_mk, mkTil_eq_iff, actStab_apply_val]
+  rw [ASVolI.ChH.mem_fixV_zpowers, actTil_mk, mkTil_eq_iff, actStab_apply_val]
   change t * c * t⁻¹ * c⁻¹ ∈ V₀
   have hcomm : t * c = c * t :=
     (Subgroup.mem_centralizer_singleton_iff.mp (hCt hc)).symm
@@ -187,23 +182,6 @@ theorem mem_cTilde_of_mQuot_lt {M V₀ V : Subgroup G} (hV : IsElemAbelian 2 V) 
     exact_mod_cast (h1.trans h2)
   exact absurd (lt_of_lt_of_le hlt hbar) (lt_irrefl _)
 
-omit [Finite G] in
-private theorem centralizer_zpowers_eq_singleton (x : G) :
-    Subgroup.centralizer (Subgroup.zpowers x : Set G) = Subgroup.centralizer ({x} : Set G) := by
-  refine le_antisymm (Subgroup.centralizer_le ?_) ?_
-  · intro y hy
-    rw [Set.mem_singleton_iff] at hy
-    rw [hy]
-    exact Subgroup.mem_zpowers x
-  · intro z hz
-    have hxz : x * z = z * x :=
-      (Subgroup.mem_centralizer_singleton_iff.mp hz).symm
-    have hcomm : Commute x z := hxz
-    rw [Subgroup.mem_centralizer_iff]
-    intro y hy
-    obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-    exact hcomm.zpow_left n
-
 private theorem centralizer_singleton_of_mem_cTilde_of_mQuot_lt {M V₀ V : Subgroup G}
     (hV : IsElemAbelian 2 V) (hV₀ : V₀ ≤ V)
     (hM : M ≤ Subgroup.normalizer (V : Set G))
@@ -222,7 +200,7 @@ private theorem centralizer_singleton_of_mem_cTilde_of_mQuot_lt {M V₀ V : Subg
   have hDV₀ : D ⊓ V₀ = ⊥ := by
     rw [hD, hC, inf_assoc, inf_eq_right.2 hV₀]
     exact conjSubgroup_inf_self_eq_bot hN₀ hTI hg
-  have hVp : IsPGroup 2 V := CFSG.Quasithin.B2F.isPGroup_of_isElemAbelian hV
+  have hVp : IsPGroup 2 V := G92.isPGroup_two_of_elem hV
   have hDleV : D ≤ V := by rw [hD]; exact inf_le_right
   have hCxV : V ⊓ Subgroup.centralizer (Subgroup.zpowers x : Set G) ≤ V := inf_le_left
   have hDne : D ⊓ (V ⊓ Subgroup.centralizer (Subgroup.zpowers x : Set G)) ≠ ⊥ := by
@@ -287,8 +265,8 @@ theorem mQuot_centralizer_ge_rk_conjSubgroup_inf {M V₀ V : Subgroup G}
       E3.mQuot V (V ⊓ Subgroup.centralizer ({x} : Set G)) := by
   have hM₀ : M ≤ Subgroup.normalizer (V₀ : Set G) := le_of_eq hN₀.symm
   have hxV' : ¬ V ≤ Subgroup.centralizer (Subgroup.zpowers x : Set G) := by
-    rwa [centralizer_zpowers_eq_singleton x]
-  rw [← centralizer_zpowers_eq_singleton x]
+    rwa [centralizer_zpowers' x]
+  rw [← centralizer_zpowers' x]
   by_contra hcon
   have hlt : (E3.mQuot V (V ⊓ Subgroup.centralizer (Subgroup.zpowers x : Set G)) : ℕ∞)
       < (rk ↥(conjSubgroup V₀ g ⊓ V) : ℕ∞) := by
@@ -342,7 +320,7 @@ theorem mQuot_centralizer_ge_rk_conjSubgroup_inf {M V₀ V : Subgroup G}
     have hDm : D ≤ Subgroup.centralizer ({m⁻¹ * x * m} : Set G) :=
       centralizer_singleton_of_mem_cTilde_of_mQuot_lt hV hV₀ hM hN₀ hTI hg hmx hlt'
     have hDmz : D ≤ Subgroup.centralizer (Subgroup.zpowers (m⁻¹ * x * m) : Set G) := by
-      rwa [centralizer_zpowers_eq_singleton]
+      rwa [centralizer_zpowers']
     have hDm' : conjSubgroup D m⁻¹ ≤ Subgroup.centralizer (Subgroup.zpowers x : Set G) := by
       have hcm : conjSubgroup (Subgroup.centralizer (Subgroup.zpowers (m⁻¹ * x * m) : Set G)) m⁻¹ =
           Subgroup.centralizer (Subgroup.zpowers x : Set G) := by

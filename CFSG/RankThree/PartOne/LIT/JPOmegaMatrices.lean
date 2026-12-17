@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.LIT.CongruenceSplit
 public import CFSG.RankThree.SubgroupLists.OrthogonalForms
+public import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -122,17 +123,12 @@ theorem uGL_mem_omega (h2 : (2 : K) ≠ 0) (s : K) : uGL s ∈ omegaGL (splitFor
   rw [← uGL_comm h2 s]
   exact Subgroup.commutator_mem_commutator (dGL_mem_so h2) (uGL_mem_so s)
 
-theorem four_ne_zero' (h2 : (2 : K) ≠ 0) : (4 : K) ≠ 0 := by
-  have : (4 : K) = 2 * 2 := by norm_num
-  rw [this]
-  exact mul_ne_zero h2 h2
-
 theorem dGL_four_mem_omega (h2 : (2 : K) ≠ 0) :
-    dGL 4 (four_ne_zero' h2) ∈ omegaGL (splitFormK K) := by
+    dGL 4 (four_ne_zero_of_two_ne_zero h2) ∈ omegaGL (splitFormK K) := by
   have h : (2 : K)⁻¹ ≠ 0 := inv_ne_zero h2
   have e : ((2 : K)⁻¹)⁻¹ * ((2 : K)⁻¹)⁻¹ = 4 := by norm_num
   have := Subgroup.commutator_mem_commutator (nGL_mem_so (K := K)) (dGL_mem_so h)
-  rw [nGL_comm h, dGL_congr e _ (four_ne_zero' h2)] at this
+  rw [nGL_comm h, dGL_congr e _ (four_ne_zero_of_two_ne_zero h2)] at this
   exact this
 
 end CFSG.RankThree.PartOne.LIT

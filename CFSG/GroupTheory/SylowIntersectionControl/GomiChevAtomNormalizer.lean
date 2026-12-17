@@ -1,19 +1,14 @@
 module
 
 public import CFSG.GroupTheory.SylowIntersectionControl.GomiChevParabolicInputs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
 namespace CFSG.GroupTheory
 
 open Subgroup CFSG.ABGLocalTools
-
-private theorem mem_normalizer_of_map_conj_le_can {G : Type} [Group G] [Finite G]
-    {P : Subgroup G} {s : G} (h : P.map (MulAut.conj s).toMonoidHom ≤ P) :
-    s ∈ normalizer (P : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  refine Subgroup.eq_of_le_of_card_ge h ?_
-  exact le_of_eq (Subgroup.card_map_of_injective (MulAut.conj s).injective).symm
 
 private theorem map_conj_le_of_isGomiAtom_can (hOrb : GomiChevAtomOrbit)
     {G : Type} [Group G] [Finite G] {L U T H P A : Subgroup G}
@@ -42,7 +37,7 @@ theorem le_normalizer_of_forall_isGomiAtom (hGen : GomiChevAtomGeneration)
       ∃ h ∈ H, A.map (MulAut.conj h).toMonoidHom ≠ A) :
     T ≤ normalizer (P : Set G) := by
   intro s hs
-  refine mem_normalizer_of_map_conj_le_can ?_
+  refine mem_normalizer_of_map_le ?_
   have hLN : (L ⊓ normalizer (U : Set G)).map (MulAut.conj s).toMonoidHom ≤ P := by
     have hLs : L.map (MulAut.conj s).toMonoidHom = L :=
       Subgroup.mem_normalizer_iff_map_conj_eq.mp (hTL hs)
@@ -82,7 +77,7 @@ theorem le_normalizer_sup_map_conj (hOrb : GomiChevAtomOrbit) {G : Type} [Group 
     (hAt : A.map (MulAut.conj t).toMonoidHom ≠ A) :
     T ≤ normalizer ((A ⊔ A.map (MulAut.conj t).toMonoidHom : Subgroup G) : Set G) := by
   intro s hs
-  refine mem_normalizer_of_map_conj_le_can ?_
+  refine mem_normalizer_of_map_le ?_
   rw [Subgroup.map_sup, Subgroup.map_conj_map_conj]
   refine sup_le ?_ ?_
   · rcases hOrb G L U T A hL hU hT hTL hTU hA t ht s hs with h1 | h2 | h3

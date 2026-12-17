@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGKGForkUSplitE
 public import CFSG.LocalAnalysis.StandardType.GGKGForkUSplitOddC
 public import CFSG.LocalAnalysis.StandardType.GGKGForkUSplitOddL
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 

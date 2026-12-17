@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecO7q
 public import CFSG.Quasithin.Vol2.Ch11SecQ9bKGC
 public import CFSG.RankThree.PartOne.S12K.Rigidity
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_5
 
 public section
 

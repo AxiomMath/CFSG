@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtH23P4RowSporBase
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtH23P4OutSpor
 public import CFSG.Quasithin.Vol2.KGFactAutSylowM23
+import Certificates.Kernel.M23Dc.O2
 
 public section
 
@@ -24,7 +25,7 @@ theorem rowOK_of_isSporadic_M23 {X : Type} [Group X] [Finite X] (h : IsSporadic 
   have hmems : ∀ r ∈ m23Mems, r.order = 2 ^ 7 ∨ 3 ∣ r.order := by decide +kernel
   refine rowOK_of_rows hX (by norm_num) (by norm_num) (by norm_num) hcard ?_ hout
   intro T Y hT hTY
-  rcases m23_overgroups ⟨e⟩ hT hTY with hY | ⟨r, hr, hord, -, -⟩
+  rcases KD.M23Dc.m23K_overgroups ⟨e⟩ hT hTY with hY | ⟨r, hr, hord, -, -⟩
   · exact Or.inl hY
   · exact Or.inr (by rw [hord]; exact hmems r hr)
 

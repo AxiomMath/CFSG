@@ -13,7 +13,6 @@ import CFSG.LocalAnalysis.StandardType.GGSecFiveTier1OfPrim
 import CFSG.LocalAnalysis.StandardType.GGTypeANbrKappaBase
 import CFSG.LocalAnalysis.StandardType.GGFieldCaseTableBIrred
 import CFSG.HardMathSupport.Cooperstein.Coordinator.LieInput.SpinPlusBlocks
-import CFSG.LieType.Universal.Spin
 
 public section
 
@@ -91,7 +90,7 @@ theorem ggSecFiveBPermOm_agreement_crossing_of_frames {G : Type} [Group G] [Fini
   have hw1 : w (π 1) = π 1 := by
     rw [hw_eq]
     exact Equiv.swap_apply_of_ne_of_ne
-      (π.injective.ne (ggSecFiveBSp_fin_one_ne_zero (n := r + 2) (by omega)))
+      (π.injective.ne (SeitzGeneration.singerUG_one_ne_zero (p := r + 2) (by omega)))
       (π.injective.ne (ggSecFiveBSp_fin_one_ne_two (n := r + 2) (by omega)))
   have hwlast : w (π (Fin.last (r + 1))) = π (Fin.last (r + 1)) := by
     rw [hw_eq]
@@ -101,7 +100,7 @@ theorem ggSecFiveBPermOm_agreement_crossing_of_frames {G : Type} [Group G] [Fini
   have hC1 : ⁅Subgroup.centralizer (ggBsCoordEq Bs eta (π 0) (π 1) : Set G), Bs⁆ =
       (σ.comp (blockSL2 (GaloisField 2 f) (r + 1) 0)).range := by
     have h := ggSecFiveBPermSp_reflComm_L hp2 hr hBc hBsmax hxBs hX₁ hσ (0 : Fin (r + 1))
-    simpa only [ggSecFiveBSp_fin_castSucc_zero, ggSecFiveBSp_fin_succ_zero] using h
+    simpa only [ggSecFiveBSp_fin_castSucc_zero, Fin.succ_zero_eq_one] using h
   have h1c : ((1 : Fin (r + 1)).castSucc : Fin (r + 2)) = 1 := by
     ext
     rw [Fin.val_castSucc, ggSecFiveBSp_fin_val_one (n := r + 1) (by omega),

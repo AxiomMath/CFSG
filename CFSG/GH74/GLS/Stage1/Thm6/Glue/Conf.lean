@@ -32,6 +32,6 @@ theorem Conf12B.not_solvable {Kb : Subgroup (CentralizerBar x)} (c : Conf12B G x
   have h1 : Group.IsSolvable (CentralizerBar x) := inferInstance
   have h2 : Group.IsSolvable ↥Kb :=
     Group.isSolvable_of_isSolvable_injective (Subgroup.subtype_injective Kb)
-  exact CFSG.LocalAnalysis.ComponentInitial.not_isSolvable_of_isQuasisimple c.comp.1 h2
+  exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable c.comp.1 h2
 
 end CFSG.GH74.GLS.Stage1.Thm6.Glue

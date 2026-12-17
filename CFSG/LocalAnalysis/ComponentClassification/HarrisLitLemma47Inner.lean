@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma47Center
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitRankFour
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitBlowup
 public import CFSG.GroupTheory.QuasisimpleCommutingProductBound
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -32,7 +34,7 @@ theorem card_sup_zpowers [Finite G] {E : Subgroup G} {x : G} (hc : ∀ a ∈ E, 
   have hinf : E ⊓ zpowers x = ⊥ := by
     rw [eq_bot_iff]
     intro y ⟨hyE, hyx⟩
-    rcases eq_one_or_eq_of_mem_zpowers_two hx hyx with rfl | rfl
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements hx hyx with rfl | rfl
     · exact one_mem _
     · exact absurd hyE hxE
   rw [hinf, card_bot, mul_one, Nat.card_zpowers, hx] at h1
@@ -80,7 +82,7 @@ theorem mem_sup_zpowers_two [Finite G] {E : Subgroup G} {x : G} (hc : ∀ a ∈ 
   have hg' : g ∈ ((E ⊔ zpowers x : Subgroup G) : Set G) := hg
   rw [hset] at hg'
   obtain ⟨a, ha, y, hy, rfl⟩ := hg'
-  rcases eq_one_or_eq_of_mem_zpowers_two hx hy with rfl | rfl
+  rcases ProperTwoGeneratedCore.involution_zpowers_elements hx hy with rfl | rfl
   · exact ⟨a, ha, .inl (mul_one a)⟩
   · exact ⟨a, ha, .inr rfl⟩
 

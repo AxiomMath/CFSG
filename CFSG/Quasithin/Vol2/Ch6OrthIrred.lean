@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch6NatMod
 public import CFSG.Quasithin.Background.JonesParshallOrthogonal
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -219,9 +220,9 @@ theorem IsOrthCh5.irreducible_ch6 {L V : Subgroup G} {n : ℕ} (h : IsOrthCh5 L 
     exact (E w).2
   have hinv : ∀ g : SL2 K, ∀ X ∈ S, twistActCh6 m g X ∈ S := by
     rintro g _ ⟨w, hw, rfl⟩
-    obtain ⟨ℓ, hℓL, hℓ⟩ := mem_autOn_iff.mp (π (slToStated g)).2
+    obtain ⟨ℓ, hℓL, hℓ⟩ := Vol2.Ch10.SecA.mem_autOn_iff'.mp (π (slToStated g)).2
     refine ⟨((π (slToStated g) : ↥(autOn L V)) : MulAut ↥V) w, ?_, ?_⟩
-    · rw [← hℓ, conjAct_apply_coe]
+    · rw [← hℓ, Ch4.G2Ru.conjAct_apply_coe]
       exact (Subgroup.mem_normalizer_iff.mp (hLW hℓL) w).mp hw
     · exact congrArg Multiplicative.toAdd (hE (slToStated g) w)
   obtain ⟨w₀, hw₀⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hW

@@ -132,7 +132,7 @@ theorem ggTBJTorusNoncomm_rowR1Exc
     ggInnerDiagOnLabel_excSplit_of_rowR1Exc hRig hHyp hL
   obtain ⟨hXc, lab, hlab, hraw⟩ := largeEvenMarking_and_labelAll_simple
     (S := fun lab => GGTableBE7E8Label p lab ∨ GGTableBE6LabelNotThree p lab)
-    (fun lab _ hs => nbrC_labelAll_guard (ggR1ExcRow_labelAll_adjoint hp hp2 hs))
+    (fun lab _ hs => tm_labelAll_guard (ggR1ExcRow_labelAll_adjoint hp hp2 hs))
     (fun _ _ _ _ _ _ hP => hP.1) hLE
   obtain ⟨R, _, I, F, -, -, θ, ⟨-, hBsN, h3I⟩, τ, hτ, hp3, K, _, _, _, e, hlift, hpq, hIp⟩ :=
     largeEvenRawDatum_exists hraw

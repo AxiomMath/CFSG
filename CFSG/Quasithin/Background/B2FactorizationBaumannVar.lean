@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.B2FactorizationBaumann
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -26,38 +27,10 @@ theorem isSylowTwoOf_cjSub {T H : Subgroup G} (g : G) (hT : IsSylowTwoOf T H) :
       rw [← h]
       exact h2)
 
-theorem exists_two_part_odd_part [Finite G] (c : G) :
-    ∃ a b : G, c = b * a ∧ a ∈ Subgroup.zpowers c ∧ b ∈ Subgroup.zpowers c ∧
-      (∃ k : ℕ, a ^ 2 ^ k = 1) ∧ Odd (orderOf b) := by
-  obtain ⟨s, t, ht, hm⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos c).ne'
-  have hcop : Nat.Coprime (2 ^ s) t := (Nat.coprime_two_left.2 ht).pow_left s
-  obtain ⟨e, he0, he1⟩ := Nat.chineseRemainder hcop 0 1
-  obtain ⟨u, hu⟩ := (Nat.modEq_zero_iff_dvd).1 he0
-  obtain ⟨w, hw⟩ := Nat.modEq_iff_dvd.1 he1
-  refine ⟨c ^ ((1 : ℤ) - e), c ^ e, ?_, Subgroup.zpow_mem _ (Subgroup.mem_zpowers c) _,
-    Subgroup.pow_mem _ (Subgroup.mem_zpowers c) e, ⟨s, ?_⟩, ?_⟩
-  · rw [← zpow_natCast, ← zpow_add]
-    simp
-  · have hexp : ((1 : ℤ) - e) * ((2 ^ s : ℕ) : ℤ) = (orderOf c : ℤ) * w := by
-      have h : (1 : ℤ) - e = t * w := by exact_mod_cast hw
-      rw [h, hm]
-      push_cast
-      ring
-    rw [← zpow_natCast, ← zpow_mul, hexp, zpow_mul, zpow_natCast, pow_orderOf_eq_one, one_zpow]
-  · have h1 : (c ^ e) ^ t = 1 := by
-      rw [← pow_mul, hu, show 2 ^ s * u * t = orderOf c * u by rw [hm]; ring, pow_mul,
-        pow_orderOf_eq_one, one_pow]
-    exact Odd.of_dvd_nat ht (orderOf_dvd_of_pow_eq_one h1)
-
 theorem mem_normalizer_of_normal {V : Subgroup G} (hVN : V.Normal) :
     ∀ g : G, g ∈ Subgroup.normalizer (V : Set G) := fun g => by
   rw [Subgroup.normalizer_eq_top_iff.2 hVN]
   exact Subgroup.mem_top g
-
-theorem isPGroup_zpowers [Finite G] {a : G} {k : ℕ} (h : a ^ 2 ^ k = 1) : IsPGroup 2 (Subgroup.zpowers a) := by
-  have h1 : orderOf a ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one h
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 h1
-  exact IsPGroup.iff_card.2 ⟨j, by rw [Nat.card_zpowers, hj]⟩
 
 theorem isMaxElemAbelian_of_pRank_eq [Finite G] {D S R : Subgroup G} (hD : IsMaxElemAbelian R D)
     (hDS : D ≤ S) (h : Open.pRank 2 S = Open.pRank 2 R) : IsMaxElemAbelian S D := by
@@ -446,7 +419,7 @@ theorem B2_19 [Finite G] {V L R : Subgroup G} (hV : IsElemAbelian 2 V) (hVN : V.
     have hdec := L_decomp hV hN hL hB hLI₀
     have hRQ : R ≤ Subgroup.normalizer
         ((R ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) : Set G) :=
-      le_normalizer_inf Subgroup.le_normalizer (le_normalizer_centralizer hRN)
+      LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer (B6.le_normalizer_centralizer hRN)
     have hLRN : L ⊔ R ≤ Subgroup.normalizer
         ((R ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) : Set G) := sup_le hA₃ hRQ
     have hfacts := alpha_facts hV hVR hRN hC

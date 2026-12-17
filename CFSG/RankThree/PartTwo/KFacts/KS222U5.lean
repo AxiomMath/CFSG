@@ -5,6 +5,11 @@ public import CFSG.RankThree.PartTwo.Sec21.KS21U4TorusLines
 public import CFSG.RankThree.PartOne.KF.R6LeviA
 public import CFSG.RankThree.PartOne.KF.R56Final
 import CFSG.RankThree.PartTwo.Sec21.Item222ProofStar
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Open.PGLModelStated
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LieType.Universal.Unitary.Clause0
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -18,9 +23,8 @@ open CFSG.Assembly.LowTwoRank (StatedClassicalModel StatedProj StatedSU)
 open CFSG.RankThree.PartOne (suQ isCentralPQuot_suQ)
 open CFSG.RankThree.PartOne.KFU (dvec5 diagU diagU_one permGL permGL_mem_SU permGL_conj_diagU
   mem_torus6_iff bA6 coe_bA6 b6 coe_b6 su3Emb su3Emb_injective suBlock6 suBlock6_injective
-  perfectResidual_centralizer_bA6 perfectResidual_centralizer_b6 card_center_SU_three
-  card_center_SL_two statedModel_SU_three exists_conj_into_d8Tor_su d8Comb_five
-  card_center_mulEquiv IsCentralPQuot map_inSubgroup_perfectResidual)
+  perfectResidual_centralizer_bA6 perfectResidual_centralizer_b6 statedModel_SU_three
+  exists_conj_into_d8Tor_su d8Comb_five IsCentralPQuot map_inSubgroup_perfectResidual)
 
 theorem exists_eq_zpowers_of_card_three {M : Type*} [Group M] {X : Subgroup M}
     (hX : Nat.card X = 3) : ∃ y ∈ X, y ≠ 1 ∧ y ^ 3 = 1 ∧ X = Subgroup.zpowers y := by
@@ -158,8 +162,8 @@ theorem perfectResidual_centralizer_cases (hK : Nat.card K = (2 ^ 2) ^ 2)
       (inSubgroup perfectResidual (Subgroup.centralizer
         ({x} : Set ↥(SU (unitaryInvolution K 2 2) 5)))).map (MulAut.conj h).toMonoidHom := by
     have := U4Lines.perfectResidual_conj (Y := ⊤) (Subgroup.mem_top h) (Subgroup.zpowers x)
-    rw [← hzp, top_inf_eq, top_inf_eq, Item222Proof.centralizer_zpowers_eq,
-      Item222Proof.centralizer_zpowers_eq] at this
+    rw [← hzp, top_inf_eq, top_inf_eq, centralizer_zpowers',
+      centralizer_zpowers'] at this
     exact this
   have e₁ : inSubgroup perfectResidual (Subgroup.centralizer
       ({x} : Set ↥(SU (unitaryInvolution K 2 2) 5))) ≃*
@@ -218,13 +222,13 @@ theorem perfectResidual_centralizer_proj_cases (hK : Nat.card K = (2 ^ 2) ^ 2)
   · left
     obtain ⟨e⟩ := he
     have hc : Nat.card (Subgroup.center H) = 1 := by
-      rw [card_center_mulEquiv e, card_center_SL_two]
+      rw [card_center_congr e, LocalAnalysis.RankFourTheoremC.PEmpty.KPLeviSub.card_center_SL_two]
     obtain ⟨e'⟩ := hiso hc
     exact ⟨e'.trans e⟩
   · right
     obtain ⟨e⟩ := he
     have hc : Nat.card (Subgroup.center H) = 1 := by
-      rw [card_center_mulEquiv e, card_center_SU_three hK le_rfl]
+      rw [card_center_congr e, LieType.Universal.Unitary.card_center_SU_three_of_card hK le_rfl]
       norm_num
     obtain ⟨e'⟩ := hiso hc
     exact ⟨e'.trans e⟩
@@ -232,10 +236,10 @@ theorem perfectResidual_centralizer_proj_cases (hK : Nat.card K = (2 ^ 2) ^ 2)
 theorem statedClassicalModel_SU_three (hK : Nat.card K = (2 ^ 2) ^ 2) :
     StatedClassicalModel ↥(SU (unitaryInvolution K 2 2) 3) .PSU 3 2 2 := by
   have hc : Nat.card (Subgroup.center ↥(SU (unitaryInvolution K 2 2) 3)) = 1 := by
-    rw [card_center_SU_three hK le_rfl]
+    rw [LieType.Universal.Unitary.card_center_SU_three_of_card hK le_rfl]
     norm_num
   have hbot := Subgroup.card_eq_one.mp hc
-  exact CFSG.LieType.CurtisTits.statedClassicalModel_of_mulEquiv
+  exact Open.StatedAPI.statedClassicalModel_of_mulEquiv
     ((QuotientGroup.quotientMulEquivOfEq hbot).trans QuotientGroup.quotientBot)
     (statedModel_SU_three hK le_rfl)
 
@@ -253,7 +257,7 @@ theorem ks222U5 : KS222U5 := by
   set K := GaloisField 2 (2 * 2) with hKdef
   have hK : Nat.card K = (2 ^ 2) ^ 2 := U4Lines.card_galoisField_two_mul 2 (by norm_num)
   let e₀ : projSU 5 2 2 ≃* StatedProj (StatedSU 5 (2 ^ 2) K) :=
-    (MulEquiv.subgroupCongr (Census.projImage_statedSU 5 2 2).symm).trans
+    (MulEquiv.subgroupCongr (PGLModel.projImage_statedSU 5 2 2).symm).trans
       (Census.statedProjEquivProjImage _).symm
   let e : L ≃* ↥(⊤ : Subgroup (StatedProj (StatedSU 5 (2 ^ 2) K))) :=
     (eL.trans e₀).trans Subgroup.topEquiv.symm
@@ -262,7 +266,7 @@ theorem ks222U5 : KS222U5 := by
   have hC : (⊤ : Subgroup (StatedProj (StatedSU 5 (2 ^ 2) K))) ⊓
       Subgroup.centralizer (mapL e ℓ : Set (StatedProj (StatedSU 5 (2 ^ 2) K))) =
       Subgroup.centralizer ({y} : Set (StatedProj (StatedSU 5 (2 ^ 2) K))) := by
-    rw [top_inf_eq, hXy, Item222Proof.centralizer_zpowers_eq]
+    rw [top_inf_eq, hXy, centralizer_zpowers']
   have e₁ := perfectResidualEquiv e hℓL
   rw [hC] at e₁
   rcases U5Lines.perfectResidual_centralizer_proj_cases hK hy3 hy1 with he | he
@@ -271,7 +275,7 @@ theorem ks222U5 : KS222U5 := by
     exact ⟨e₁.trans (e₂.trans (projSLTwoEquivSL K).symm)⟩
   · right
     obtain ⟨e₂⟩ := he
-    exact CFSG.LieType.CurtisTits.statedClassicalModel_of_mulEquiv (e₁.trans e₂).symm
+    exact Open.StatedAPI.statedClassicalModel_of_mulEquiv (e₁.trans e₂).symm
       (U5Lines.statedClassicalModel_SU_three hK)
 
 end CFSG.RankThree.PartTwo.Sec21

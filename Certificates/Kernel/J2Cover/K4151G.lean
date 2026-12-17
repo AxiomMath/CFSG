@@ -31,7 +31,7 @@ theorem countProducts_eq_one {Q : RawSchreierDatum 315} (hQ : ValidSchreier Q)
     (P := fun y : Equiv.Perm (Fin 315) => y * a = a * y ∧ y * b = b * y)
     (f := commAll 315 [toTable a, toTable b]) (fun T y hT => by
       simp only [commAll, List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
-      rw [commT_iff hT (rep_toTable hn a), commT_iff hT (rep_toTable hn b)])
+      rw [CFSG.OddStandard.commT_iff hT (rep_toTable hn a), CFSG.OddStandard.commT_iff hT (rep_toTable hn b)])
     (forall₂_levelTables hn Q) (CFSG.Sporadic.Th.Rep.idT hn)
   simp only [one_mul, List.map_id'] at hspec
   change _ = (enumeration Q).countP _ at hspec
@@ -60,16 +60,11 @@ theorem unpack_get' {p i : Nat} (hi : i < 315) : (unpack 315 9 p)[i]! = pg 9 (ma
 
 @[expose] noncomputable def py : Equiv.Perm (Fin 315) := permOfArr 315 fixDStrong[1]!
 
-theorem fD_ok : rawChainOK 315 (fixDStrong.extract 0 2) fixDStrong
-    (([1] : List (Fin 315)).map Fin.val).toArray fixDWords 4 = true := by
-  rw [fixDBase_eq]
-  exact CertificateChecks.KernelJ2Cover.fD_chain.1
-
 theorem rep_px0 : Rep 315 fixDStrong[0]! px :=
-  rep_permOfArr_of_chainOK fD_ok (by rw [CertificateChecks.KernelJ2Cover.fD_binds.2.2.2.1]; omega)
+  rep_permOfArr_of_chainOK CFSG.ComponentClassification.J2Cover.External.chainD_ok (by rw [CertificateChecks.KernelJ2Cover.fD_binds.2.2.2.1]; omega)
 
 theorem rep_py0 : Rep 315 fixDStrong[1]! py :=
-  rep_permOfArr_of_chainOK fD_ok (by rw [CertificateChecks.KernelJ2Cover.fD_binds.2.2.2.1]; omega)
+  rep_permOfArr_of_chainOK CFSG.ComponentClassification.J2Cover.External.chainD_ok (by rw [CertificateChecks.KernelJ2Cover.fD_binds.2.2.2.1]; omega)
 
 theorem rep_px : Rep 315 (unpack 315 9 (CertificateChecks.KernelJ2Cover.FD.S 0)) px := by
   rw [← CertificateChecks.KernelJ2Cover.fD_S 0 (by omega)]
@@ -166,15 +161,8 @@ theorem levelTables_chainP0 :
       CertificateChecks.KernelJ2Cover.subBase := by
   rw [chainP0, ofArrays_levelTables chainP0_ok, subBase_eq]
 
-theorem autChain_ok' : rawChainOK 315 (autStrong.extract 0 2) autStrong
-    (([0, 4, 3] : List (Fin 315)).map Fin.val).toArray autWords 4 = true := by
-  rw [autBase_eq]
-  exact CertificateChecks.KernelJ2Cover.autChain.1
-
-theorem autChain_valid' : ValidSchreier autChain := ofArrays_valid (by norm_num) autChain_ok'
-
 theorem levelTables_autChain' : levelTables autChain = chainTables 315 autStrong autBase := by
-  rw [autChain, ofArrays_levelTables autChain_ok', autBase_eq]
+  rw [autChain, ofArrays_levelTables CFSG.ComponentClassification.J2Cover.autChain_ok, autBase_eq]
 
 theorem subStrong_get {i : Nat} (hi : i < 5) :
     CertificateChecks.KernelJ2Cover.subStrong[i]! = autStrong[i + 2]! := by
@@ -187,7 +175,7 @@ theorem mem_chainP0 {g : Equiv.Perm (Fin 315)} (hg : g ∈ autChain.originalSubg
     (h0 : g 0 = 0) : g ∈ chainP0.originalSubgroup := by
   have hbase : autChain.base.toList = [0, 4, 3] := RawSchreierDatum.ofArrays_base_toList
   have hl : g ∈ autChain.levelSubgroup 1 := by
-    refine (autChain.mem_levelSubgroup_iff autChain_valid' 1 (by decide) g).2 ⟨hg, ?_⟩
+    refine (autChain.mem_levelSubgroup_iff CFSG.ComponentClassification.J2Cover.autChain_valid 1 (by decide) g).2 ⟨hg, ?_⟩
     rw [hbase]
     intro b hb
     simp only [List.take_succ_cons, List.take_zero, List.mem_singleton] at hb
@@ -207,7 +195,7 @@ theorem mem_chainP0 {g : Equiv.Perm (Fin 315)} (hg : g ∈ autChain.originalSubg
   · refine Subgroup.subset_closure ⟨j - 2, by omega, ?_⟩
     rw [subStrong_get (by omega), Nat.sub_add_cancel hj2]
   · exfalso
-    have hrep := rep_permOfArr_of_chainOK autChain_ok' (j := j) (by rw [autStrong_size]; omega)
+    have hrep := rep_permOfArr_of_chainOK CFSG.ComponentClassification.J2Cover.autChain_ok (j := j) (by rw [autStrong_size]; omega)
     have hv : (autStrong[j]!)[0]! = 0 := by
       have := hrep 0
       simp only at hs0
@@ -228,7 +216,7 @@ theorem eq_one {g : Equiv.Perm (Fin 315)} (hg : g ∈ autChain.originalSubgroup)
 theorem centPD : countProducts 315 (commAll 315 [tblX, tblY]) (chainTables 315 autStrong autBase)
     (idT 315) = 1 := by
   rw [tblX_eq, tblY_eq, ← levelTables_autChain']
-  exact countProducts_eq_one autChain_valid' fun g hg hgx hgy => eq_one hg hgx hgy
+  exact countProducts_eq_one CFSG.ComponentClassification.J2Cover.autChain_valid fun g hg hgx hgy => eq_one hg hgx hgy
 
 end CertificateChecks.J2Cover4151
 

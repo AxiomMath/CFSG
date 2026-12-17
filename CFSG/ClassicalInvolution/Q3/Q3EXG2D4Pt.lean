@@ -260,7 +260,7 @@ theorem Pkg3.fb_iff (P : Pkg3 a t n Ω w) (hΩ : InClass3 Ω) (hex : ExactMember
 theorem Pkg3.cn_of_isClassicalMember (P : Pkg3 a t n Ω w) (hΩ : InClass3 Ω)
     (hex : ExactMembers3 Ω) (F : G2D4Facts3 (CompData.model t n)) {N : Subgroup G}
     (hN : N ∈ Ω) (hw : IsClassicalMember3 N w) : Cn Ω w N := by
-  have hNw : N ∈ centralizingMembers Ω {w} := ⟨hN, isSubnormal_le hw.subnormal⟩
+  have hNw : N ∈ centralizingMembers Ω {w} := ⟨hN, Open.IsSubnormal.le hw.subnormal⟩
   by_contra hcn
   have hcomp := (P.fb_iff hΩ hex F).mp ⟨hNw, hcn⟩
   have hF := P.facts F
@@ -299,7 +299,7 @@ theorem Pkg3.cnbhd_iff (P : Pkg3 a t n Ω w) (hΩ : InClass3 Ω) (hex : ExactMem
     (L = N ∨ Commutes L N) ↔ L ∈ centralizingMembers Ω {w} := by
   constructor
   · rintro (rfl | h)
-    · exact ⟨hN, isSubnormal_le hw.subnormal⟩
+    · exact ⟨hN, Open.IsSubnormal.le hw.subnormal⟩
     · exact mem_centralizingMembers_of_commutes hL hw.mem h
   · intro hLw
     rcases (P.cn_of_isClassicalMember hΩ hex F hN hw).2 L hLw with h | h

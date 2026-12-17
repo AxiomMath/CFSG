@@ -54,7 +54,7 @@ private theorem CFSG.section16_not_typeI_of_MFamilyP
   have hKU : section16KUData M K U :=
     section16_KUData_of_section15 (G := G) hKU15
   have hKne : K ≠ ⊥ :=
-    section16_K_ne_bot_of_MFamilyP (G := G) hMP hKU15.1
+    CFSG.section14_hall_kappa_ne_bot (G := G) hMP hKU15.1
   intro hType
   have hCaseF : section16CaseF K U :=
     section16_caseF_of_typeI (G := G) hMP.1 hMF hKU hType
@@ -85,7 +85,7 @@ public theorem CFSG.section16_typeI_of_not_MFamilyP
   · exact section16_typeI_of_caseF (G := G) hM hMF hKU
       ((section16_caseF_iff_K_eq_bot (G := G) hM hMF hKU).2 hKbot)
   · have hMP : M ∈ section14MFamilyP G :=
-      section16_MFamilyP_of_nontrivial_hall_kappa (G := G) hM hKU15.1 hKbot
+      CFSG.section15_MFamilyP_of_nontrivial_hall_kappa (G := G) hM hKU15.1 hKbot
     exact False.elim (hnotP hMP)
 
 private theorem CFSG.section16_typeII_to_V_of_K_ne_bot
@@ -144,7 +144,7 @@ public theorem CFSG.section16_typeII_of_MFamilyP2
   have hKU15 : section15KUData M K U :=
     section16_kudata_to_section15 (G := G) hKU
   have hKne : K ≠ ⊥ :=
-    section16_K_ne_bot_of_MFamilyP (G := G) hP2.1 hKU15.1
+    CFSG.section14_hall_kappa_ne_bot (G := G) hP2.1 hKU15.1
   have hUne : U ≠ ⊥ :=
     section16_U_ne_bot_of_MFamilyP2 (G := G) hKU15 hP2
   exact section16_typeII_of_caseP2 (G := G) hP2.1.1 hMF hKU ⟨hKne, hUne⟩
@@ -285,7 +285,7 @@ public theorem CFSG.theorem_16_I :
             ((section16_caseF_iff_K_eq_bot (G := G) hM hMF hKU).2 hKbot)
         exact hNotTypeI hTypeI
       have hMP : M ∈ section14MFamilyP G :=
-        section16_MFamilyP_of_nontrivial_hall_kappa (G := G) hM hKU15.1 hKne
+        CFSG.section15_MFamilyP_of_nontrivial_hall_kappa (G := G) hM hKU15.1 hKne
       let Kstar : Subgroup G := section16Kstar M K
       have hC : section16TheoremCConclusions M MF K U :=
         theorem_16_C (G := G) hM hMF hKU hKne
@@ -302,7 +302,7 @@ public theorem CFSG.theorem_16_I :
       have hKUT : section16KUData Mstar KT UT :=
         section16_KUData_of_section15 (G := G) hKUT15
       have hKTne : KT ≠ ⊥ :=
-        section16_K_ne_bot_of_MFamilyP (G := G) hMstarP hKUT15.1
+        CFSG.section14_hall_kappa_ne_bot (G := G) hMstarP hKUT15.1
       have hNotTypeI_Mstar : ¬ section16TypeI Mstar TF :=
         section16_not_typeI_of_MFamilyP (G := G) hMstarP hTF
       have hCompM : section12ComplementIn M K (ambientDerivedSubgroup M) :=

@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.S10.ThetaContract
 import CFSG.RankThree.PartOne.S10.AmbientTheta
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -29,10 +30,10 @@ theorem section_ten_moving_two_stratum_upward_closure_of
   have hRN : ⁅R ⊓ inSubgroup (aschbacherSolvableCore p) L, A⁆ = ⊥ :=
     vanishing_centralizes_invariant_two_subgroups hp hvan hAe hAcard hcA hc1
       (inf_le_right.trans hNθ) (hR2.to_le inf_le_left)
-      (le_normalizer_inf_of_le_normalizer hAR hAN)
+      (le_normalizer_inf_of_le hAR hAN)
   obtain ⟨T, hTM, hT1, hT2, hAT, hTA⟩ := ambient_two_commutator_lift hp hp2
     (IsElementaryAbelian.isPGroup p A) hAL hNL hNn hAN (theta_solvable_and_not_dvd hp L).2
-    (M := L ⊓ K) inf_le_left (le_normalizer_inf_of_le_normalizer hAL hAK) hLK hRL hR1 hR2 hAR
+    (M := L ⊓ K) inf_le_left (le_normalizer_inf_of_le hAL hAK) hLK hRL hR1 hR2 hAR
     hRA.symm hRN
   exact ⟨hK, T, hTM.trans inf_le_right, hT1, hT2, hAT, hTA.symm⟩
 

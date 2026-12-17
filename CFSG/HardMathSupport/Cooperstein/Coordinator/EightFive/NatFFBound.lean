@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.EightFive.NatFFMatching
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -81,12 +82,6 @@ theorem one_le_of_no_fixed {m : Orb E → ℕ} (hm : ∀ ω, Nat.card (orbit E �
   have h1 : Nat.card (orbit E ω.out) = 1 := by
     rw [hm, show m ω = 0 by omega, pow_zero]
   exact hf ⟨ω.out, fixed_of_card_orbit_eq_one h1⟩
-
-theorem two_mul_add_two_le_two_pow {M : ℕ} (hM : 3 ≤ M) : 2 * M + 2 ≤ 2 ^ M := by
-  rcases Nat.eq_or_lt_of_le hM with h | h
-  · subst h
-    norm_num
-  · exact (two_pow_gt_four h).le
 
 theorem two_mul_card_mul_card_FixUp_le (hE : IsExp2 E) (hn : 5 ≤ Nat.card Ω)
     (hΔ : ¬ IsMatchingGroup E) : 2 * (Nat.card E * Nat.card (FixUp E)) ≤ 2 ^ Nat.card Ω := by

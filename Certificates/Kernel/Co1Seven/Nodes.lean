@@ -5,6 +5,8 @@ public import Certificates.Kernel.Co1Seven.Seeds
 public import Certificates.Kernel.Co1Seven.Slp
 public import CFSG.Certificates.Kernel.SporSch.Co1RankGrpSound
 public import CFSG.Certificates.Kernel.Co1Seven.PackEnc
+import CFSG.Init.Core
+import CFSG.Certificates.Kernel.Spor.PackFld
 
 public section
 
@@ -33,7 +35,7 @@ theorem recK_parts {TS : Nat → Nat} {S : List Nat} {lo k c : Nat} (h : recK TS
       TS k = mulWK (TS (refK S S.length lo (Nat.land (Nat.shiftRight c 1) 1048575)))
         (TS (refK S S.length lo (Nat.shiftRight c 21)))) := by
   unfold recK at h
-  simp only [strictB_eq, CFSG.KC.Co1Cl.lenL_eq, brec_eq_true, Bool.false_eq_true, and_false, or_false] at h
+  simp only [CFSG.KS.PackFld.strictB_eqP, CFSG.KC.Co1Sub.lenL_eq_length, CFSG.bIf_iff, Bool.false_eq_true, and_false, or_false] at h
   obtain ⟨h0, -, h3⟩ := h
   refine ⟨h0, fun hc => ?_, fun hc => ?_⟩
   · rcases h3 with ⟨-, h3⟩ | ⟨h3c, -⟩

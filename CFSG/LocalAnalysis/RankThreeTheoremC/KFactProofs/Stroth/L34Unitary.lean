@@ -22,17 +22,6 @@ open CFSG.ComponentClassification.PSL3Four
 
 namespace KFactProofs.Stroth.L34Unitary
 
-private theorem isRankThreeL34_iff_index {K : Type} [Group K] :
-    IsRankThreeL34 K ↔ ∃ d : TauCeti.ValidLieTypeIndex, IsL34Index d ∧
-      Nonempty (K ≃* (TauCeti.CFSGIndex.lie d).Group) := by
-  constructor
-  · rintro ⟨q, hq2, hqe, hv, he⟩
-    exact ⟨⟨.A 2 q, hv⟩, ⟨q, hq2, hqe, rfl⟩, he⟩
-  · rintro ⟨⟨d, hv⟩, ⟨q, hq2, hqe, hd⟩, he⟩
-    simp only at hd
-    subst hd
-    exact ⟨q, hq2, hqe, hv, he⟩
-
 private theorem part_one_aux {X : Type} [Group X] [Finite X] {K : Subgroup X} [K.Normal]
     (hC : centralizer (K : Set X) = ⊥) (hL : IsRankThreeL34 ↥K) {T : Subgroup X}
     (hTc : Nat.card T = 9) (hTK : T ≤ K) {O : Subgroup X} (hcop : Nat.Coprime 3 (Nat.card O))

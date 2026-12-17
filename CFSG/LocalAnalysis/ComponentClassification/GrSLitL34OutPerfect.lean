@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSmallL34Out
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitTypeClosure
 public import CFSG.LocalAnalysis.ComponentInitial.TwoPrimeSolvable
+import CFSG.Shared.LocalAnalysis.ComponentClassification.PSL3FourExactModel
 
 public section
 
@@ -16,7 +17,7 @@ theorem le_sup_centralizer_of_perfect {X : Type} [Group X]
     (hH : ⁅H, H⁆ = H) (hHK : H ≤ normalizer (K : Set X)) :
     H ≤ K ⊔ centralizer (K : Set X) := by
   classical
-  obtain ⟨ψ⟩ := nonempty_equiv_psl34_of_lieModel hKt
+  obtain ⟨ψ⟩ := EvenSporadicStandard.L34Q8.nonempty_equiv_S_of_lieModel hKt
   obtain ⟨eR, -, hinn⟩ := PSL3Four.full_automorphism_action
   let f : MulAut ↥K →* PSL3Four.R :=
     eR.symm.toMonoidHom.comp ((MulAut.congr ψ).toMonoidHom.comp inducedHom)
@@ -85,6 +86,6 @@ theorem le_sup_centralizer_of_perfect {X : Type} [Group X]
       _ = (k : X)⁻¹ * (h * x * h⁻¹) * h := by rw [h1]
       _ = (k : X)⁻¹ * h * x := by group
   rw [show h = (k : X) * ((k : X)⁻¹ * h) by group]
-  exact mul_mem (mem_sup_left k.2) (mem_sup_right hc)
+  exact mul_mem (Subgroup.mem_sup_left k.2) (Subgroup.mem_sup_right hc)
 
 end CFSG.ComponentClassification.GrSLit.L34Out

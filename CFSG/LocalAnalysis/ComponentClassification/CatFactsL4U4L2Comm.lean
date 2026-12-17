@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog82L2
 public import CFSG.LocalAnalysis.ComponentClassification.GSLitType
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2KleinFourSelfCentralizer
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.KleinFourMapInjective
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -13,15 +15,6 @@ namespace L2Comm
 
 open CFSG Subgroup CFSG.ComponentClassification.GSThmB GorensteinWalter
 open scoped commutatorElement
-
-theorem commutator_le_of_isCyclic {G : Type*} [Group G] (N : Subgroup G) [N.Normal]
-    [IsCyclic (G ⧸ N)] : commutator G ≤ N := by
-  rw [commutator_def, commutator_le]
-  intro a _ b _
-  rw [← QuotientGroup.eq_one_iff]
-  change QuotientGroup.mk' N ⁅a, b⁆ = 1
-  rw [map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
-  exact (IsMulCommutative.is_comm (M := G ⧸ N)).comm _ _
 
 variable (K : Type) [Field K] [Finite K]
 
@@ -37,29 +30,10 @@ theorem mem_range_of_mem_commutator (hK : IsOddPrimePower (Nat.card K))
   rw [hc] at hσ
   obtain ⟨x, hx, rfl⟩ := hσ
   have := pGammaL2_quotient_pgl_isCyclic K hK
-  have hx' := commutator_le_of_isCyclic
+  have hx' := commutator_le_of_isCyclic_quotient
     ((SemidirectProduct.inl : PGL2 K →* PGammaL2 K).range) hx
   obtain ⟨g, rfl⟩ := hx'
   exact ⟨g, pGammaL2ToMulAutPSL2_inl K hK hcard g⟩
-
-theorem apply_eq_of_comm_conj' {G : Type*} [Group G] (hZ : center G = ⊥) {σ : MulAut G} {t : G}
-    (h : MulAut.conj t * σ = σ * MulAut.conj t) : σ t = t := by
-  have h1 : MulAut.conj (σ t) = MulAut.conj t := by
-    ext y
-    have := congrArg (fun χ : MulAut G => χ (σ.symm y)) h
-    simp only [MulAut.mul_apply, MulAut.conj_apply, MulEquiv.apply_symm_apply] at this
-    rw [MulAut.conj_apply, MulAut.conj_apply, this, map_mul, map_mul, map_inv,
-      MulEquiv.apply_symm_apply]
-  have h2 : (σ t)⁻¹ * t ∈ center G := by
-    rw [mem_center_iff]
-    intro y
-    have := congrArg (fun χ : MulAut G => χ y) h1
-    simp only [MulAut.conj_apply] at this
-    calc y * ((σ t)⁻¹ * t) = (σ t)⁻¹ * (σ t * y * (σ t)⁻¹) * t := by group
-      _ = (σ t)⁻¹ * (t * y * t⁻¹) * t := by rw [this]
-      _ = (σ t)⁻¹ * t * y := by group
-  rw [hZ, mem_bot, inv_mul_eq_one] at h2
-  exact h2
 
 theorem exists_center_of_fix (hK : IsOddPrimePower (Nat.card K)) (hcard : 3 < Nat.card K)
     (T : Subgroup (PSL2 K)) {V : Subgroup (PSL2 K)} (hVT : V ≤ T) (hV : IsKleinFour V)
@@ -98,7 +72,7 @@ theorem cf82L2Comm : CF82L2Comm := by
   intro Y _ _ p f hp hp2 hf hL T hT σ hσc hσT
   classical
   have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨-, F, hFf, hFfin, hF, ⟨e₀⟩⟩ := GSLit.statedClassicalModel_of_lieModel_psl_two hL
+  obtain ⟨-, F, hFf, hFfin, hF, ⟨e₀⟩⟩ := FooteLit.statedClassicalModel_of_lieModel_psl_two hL
   set e₁ : Y ≃* PSL2 F :=
     e₀.trans (Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 2 F).symm with he₁
   have hK : IsOddPrimePower (Nat.card F) := ⟨p, f, hp, hp.odd_of_ne_two hp2, hf, hF⟩
@@ -138,7 +112,7 @@ theorem cf82L2Comm : CF82L2Comm := by
     exact this
   have hfix : ∀ t ∈ (T : Subgroup Y), σ t = t := by
     intro t ht
-    apply apply_eq_of_comm_conj' hZ
+    apply apply_eq_of_conj_comm hZ
     exact (mem_centralizer_iff.mp hσT) (MulAut.conj t) ⟨t, ht, rfl⟩
   set σ' := MulAut.congr e₁ σ with hσ'
   have hσ'c : σ' ∈ commutator (MulAut (PSL2 F)) := by

@@ -1,6 +1,11 @@
 module
 
 public import CFSG.GH74.L5U5.ModelsInvolution
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_4
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Quaternion_2
 
 public section
 
@@ -12,15 +17,6 @@ open CFSG.GH74 CFSG.GH74.Filter CFSG.GH74.Filter.ClassicalOdd
 section Counting
 
 variable {C : Type*} [Group C]
-
-theorem q8Frattini_a_two : q8Frattini (QuaternionGroup.a 2) = 1 := by decide
-
-theorem q8Frattini_eq_one_of_central (g : Q8) (hg : ∀ x, g * x = x * g) : q8Frattini g = 1 := by
-  rcases quaternion_center g hg with rfl | rfl
-  · exact map_one _
-  · exact q8Frattini_a_two
-
-theorem V4_sq : ∀ a : V4, a ^ 2 = 1 := by decide
 
 theorem central_of_comm_q8q8 {φ : Q8 × Q8 →* C} (hφ : Function.Injective φ) {g : Q8 × Q8}
     (hg : ∀ a : Q8 × Q8, φ a * φ g = φ g * φ a) : ∀ a : Q8 × Q8, g * a = a * g := by
@@ -133,17 +129,6 @@ theorem q8q8_commuting_two_subgroup_le_center (hC : Gen4 C) (φ : Q8 × Q8 →* 
   refine ⟨g, hg, central_of_comm_q8q8 hφ fun a => ?_⟩
   rw [hg]
   exact hcomm a t ht
-
-omit [Finite C] in
-theorem isPGroup_zpowers_of_orderOf_eq_two {g : C} (h : orderOf g = 2) :
-    IsPGroup 2 (Subgroup.zpowers g) := by
-  have hg : g ^ 2 = 1 := h ▸ pow_orderOf_eq_one g
-  rintro ⟨a, ha⟩
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
-  refine ⟨1, ?_⟩
-  apply Subtype.ext
-  change (g ^ n) ^ (2 ^ 1) = 1
-  rw [pow_one, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hg, one_zpow]
 
 omit [Finite C] in
 theorem isPGroup_two_sup_zpowers (A : Subgroup C) (hA : IsPGroup 2 A) (w : C) (hw : w * w = 1)
@@ -318,7 +303,7 @@ theorem layer_frame (hG : Gen4 G) {x : G} (hx : orderOf x = 2) (hL : IsSL4Model 
   have hC := gen4_centralizerBar hG x
   have hT : Subgroup.zpowers (xbar x) ≤ Φ.range :=
     q8q8_commuting_two_subgroup_le hC Φ hΦ _
-      (isPGroup_zpowers_of_orderOf_eq_two (orderOf_xbar hx))
+      (isPGroup_zpowers_of_orderOf_two (orderOf_xbar hx))
       (fun a t ht => commute_of_mem_zpowers_xbar x (Φ a) ht)
   have hmem : xbar x ∈ layerBar x := by
     obtain ⟨a, ha⟩ := hT (Subgroup.mem_zpowers _)
@@ -428,10 +413,10 @@ theorem center_sylow_centralizerBar (hG : Gen4 G) {x : G} (hx : orderOf x = 2)
       exact (h1.zpow_right k).eq
     obtain ⟨a, ha, hac⟩ := q8q8_commuting_two_subgroup_le_center hC Φ hΦ _ hT2 hcomm
       (g⁻¹ * s * g) (Subgroup.mem_zpowers _)
-    have ha1 : a.1 = 1 ∨ a.1 = QuaternionGroup.a 2 := quaternion_center a.1 (fun y => by
+    have ha1 : a.1 = 1 ∨ a.1 = QuaternionGroup.a 2 := ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.WF.q8_central a.1 (fun y => by
       have := congrArg Prod.fst (hac (y, 1))
       simpa using this)
-    have ha2 : a.2 = 1 ∨ a.2 = QuaternionGroup.a 2 := quaternion_center a.2 (fun y => by
+    have ha2 : a.2 = 1 ∨ a.2 = QuaternionGroup.a 2 := ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.WF.q8_central a.2 (fun y => by
       have := congrArg Prod.snd (hac (1, y))
       simpa using this)
     have hswap : w' * (g⁻¹ * s * g) * w'⁻¹ = g⁻¹ * s * g := by
@@ -512,7 +497,7 @@ theorem xH_mem_sylow {x : G} (hx : orderOf x = 2)
         exact (h.zpow_right k).eq
       rw [this]
       exact Subgroup.zpow_mem _ (Subgroup.mem_zpowers _) _⟩
-  exact (isPGroup_zpowers_of_orderOf_eq_two (orderOf_xH hx)).le_sylow_of_normal S
+  exact (isPGroup_zpowers_of_orderOf_two (orderOf_xH hx)).le_sylow_of_normal S
     (Subgroup.mem_zpowers _)
 
 theorem eq_one_of_mem_sylow_of_mem_pPrimeCore {H : Type*} [Group H] [Finite H] (S : Sylow 2 H)
@@ -557,23 +542,6 @@ theorem central_sylow_le_zpowers (hG : Gen4 G) {x : G} (hx : orderOf x = 2)
   rw [this]
   exact hy
 
-omit [Finite G] in
-theorem isPGroup_subgroupOf {p : ℕ} {K : Subgroup G} (hK : IsPGroup p K) (H : Subgroup G) :
-    IsPGroup p ↥(K.subgroupOf H) := by
-  rintro ⟨h, hh⟩
-  obtain ⟨k, hk⟩ := hK ⟨(h : G), Subgroup.mem_subgroupOf.1 hh⟩
-  refine ⟨k, Subtype.ext (Subtype.ext ?_)⟩
-  simpa using congrArg Subtype.val hk
-
-omit [Finite G] in
-theorem zpow_eq_one_or_self {x : G} (hx : x * x = 1) (k : ℤ) : x ^ k = 1 ∨ x ^ k = x := by
-  have hx2 : x ^ 2 = 1 := by rw [sq]; exact hx
-  obtain ⟨m, rfl | rfl⟩ := Int.even_or_odd' k
-  · left
-    rw [zpow_mul, zpow_ofNat, hx2, one_zpow]
-  · right
-    rw [zpow_add_one, zpow_mul, zpow_ofNat, hx2, one_zpow, one_mul]
-
 theorem sylow_centralizer_isSylow (hG : Gen4 G) {x : G} (hx : orderOf x = 2)
     (hL : IsSL4Model ↥(layerBar x)) (S : Sylow 2 ↥(Subgroup.centralizer ({x} : Set G))) :
     ∃ T : Sylow 2 G,
@@ -600,7 +568,7 @@ theorem sylow_centralizer_isSylow (hG : Gen4 G) {x : G} (hx : orderOf x = 2)
     have hle : St ⊔ Subgroup.zpowers c ≤ (T₁ : Subgroup G) :=
       sup_le hT₁ ((Subgroup.zpowers_le).2 hcT)
     have hQ2 : IsPGroup 2 ↥((St ⊔ Subgroup.zpowers c).subgroupOf H) :=
-      isPGroup_subgroupOf (T₁.isPGroup.to_le hle) H
+      ga_isPGroup_subgroupOf (T₁.isPGroup.to_le hle) H
     have hSQ : (S : Subgroup ↥H) ≤ (St ⊔ Subgroup.zpowers c).subgroupOf H := fun s hs =>
       Subgroup.mem_subgroupOf.2 (Subgroup.mem_sup_left (⟨s, hs, rfl⟩ : (s : G) ∈ St))
     have hQS := (S.maximal_isPGroup.eq_of_le hQ2 hSQ).symm
@@ -626,7 +594,7 @@ theorem sylow_centralizer_isSylow (hG : Gen4 G) {x : G} (hx : orderOf x = 2)
   have hcx := key (c : G) c.2 hcc
   have hcx' : (c : G) = x := by
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 hcx
-    rcases zpow_eq_one_or_self hxx k with h | h
+    rcases zpow_eq_one_or_eq hxx k with h | h
     · exfalso
       apply hcne
       apply Subtype.ext
@@ -641,7 +609,7 @@ theorem sylow_centralizer_isSylow (hG : Gen4 G) {x : G} (hx : orderOf x = 2)
       subst hh
       exact (hxc t ht).symm)
   have hQ2 : IsPGroup 2 ↥((T₁ : Subgroup G).subgroupOf H) :=
-    isPGroup_subgroupOf T₁.isPGroup H
+    ga_isPGroup_subgroupOf T₁.isPGroup H
   have hSQ : (S : Subgroup ↥H) ≤ (T₁ : Subgroup G).subgroupOf H := fun s hs =>
     Subgroup.mem_subgroupOf.2 (hT₁ (⟨s, hs, rfl⟩ : (s : G) ∈ St))
   have hQS := (S.maximal_isPGroup.eq_of_le hQ2 hSQ).symm

@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitKD7Frame
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7Sec7Two
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public noncomputable section
 
@@ -32,9 +36,9 @@ abbrev Q₀ : Subgroup X := S.Q0 P.F.yF P.F.kF P.D.w₁ P.D.w₂
 
 theorem E0_le_Q0 : P.E₀ ≤ P.Q₀ := le_sup_left.trans le_sup_left
 
-theorem w₁_mem_Q0 : P.D.w₁ ∈ P.Q₀ := mem_sup_left (mem_sup_right (mem_zpowers _))
+theorem w₁_mem_Q0 : P.D.w₁ ∈ P.Q₀ := Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers _))
 
-theorem w₂_mem_Q0 : P.D.w₂ ∈ P.Q₀ := mem_sup_right (mem_zpowers _)
+theorem w₂_mem_Q0 : P.D.w₂ ∈ P.Q₀ := Subgroup.mem_sup_right (mem_zpowers _)
 
 theorem centerEq : CenterEq P.Q₀ P.E₀ := by
   have h := P.D.q0_holds
@@ -106,7 +110,7 @@ theorem w₂_inv_t : P.D.w₂⁻¹ * t * P.D.w₂ = t * P.F.yF :=
 
 theorem w₁_not_mem_E0 : P.D.w₁ ∉ P.E₀ := fun h => z_ne_one S (by
   have h1 := P.w₁_t
-  rw [Sec7.conj_eq_of_comm (P.F.t_comm_E0 h).symm] at h1
+  rw [conj_of_comm (P.F.t_comm_E0 h).symm] at h1
   simpa using h1.symm)
 
 theorem comm_w₁w₂_mem : P.D.w₁ * P.D.w₂ * P.D.w₁⁻¹ * P.D.w₂⁻¹ ∈ P.E₀ := by
@@ -121,18 +125,18 @@ theorem comm_w₁w₂_mem : P.D.w₁ * P.D.w₂ * P.D.w₁⁻¹ * P.D.w₂⁻¹ 
   have hN := normal_of_index_eq_two hidx
   have hw : P.D.w₂ * P.D.w₁⁻¹ * P.D.w₂⁻¹ ∈ P.E₀ ⊔ zpowers P.D.w₁ := by
     have := hN.conj_mem ⟨P.D.w₁⁻¹, inv_mem P.w₁_mem_Q0⟩
-      (mem_subgroupOf.mpr (inv_mem (mem_sup_right (mem_zpowers _)))) ⟨P.D.w₂, P.w₂_mem_Q0⟩
+      (mem_subgroupOf.mpr (inv_mem (Subgroup.mem_sup_right (mem_zpowers _)))) ⟨P.D.w₂, P.w₂_mem_Q0⟩
     exact mem_subgroupOf.mp this
   have hcS : c ∈ P.E₀ ⊔ zpowers P.D.w₁ := by
     rw [hc, show P.D.w₁ * P.D.w₂ * P.D.w₁⁻¹ * P.D.w₂⁻¹ =
       P.D.w₁ * (P.D.w₂ * P.D.w₁⁻¹ * P.D.w₂⁻¹) by group]
-    exact mul_mem (mem_sup_right (mem_zpowers _)) hw
-  rcases Sec7.mem_or_of_mem_sup_zpowers P.w₁_normalizes P.w₁_sq_mem hcS with h | h
+    exact mul_mem (Subgroup.mem_sup_right (mem_zpowers _)) hw
+  rcases mem_or_of_mem_sup_zpowers P.w₁_normalizes P.w₁_sq_mem hcS with h | h
   · exact h
   · exfalso
     have hct : c * t * c⁻¹ = t := by
       have e2 : P.D.w₁⁻¹ * (t * P.F.yF) * P.D.w₁ = t * S.z * P.F.yF := by
-        have := Sec7.conj_mul_eq P.D.w₁⁻¹ t P.F.yF
+        have := conj_mul_eq_mul_conj P.D.w₁⁻¹ t P.F.yF
         rw [inv_inv] at this
         rw [this, P.w₁_inv_t]
         have hy : P.D.w₁⁻¹ * P.F.yF * P.D.w₁ = P.F.yF := by
@@ -142,23 +146,23 @@ theorem comm_w₁w₂_mem : P.D.w₁ * P.D.w₂ * P.D.w₁⁻¹ * P.D.w₂⁻¹ 
             _ = P.F.yF := by group
         rw [hy]
       have e3 : P.D.w₂ * (t * S.z * P.F.yF) * P.D.w₂⁻¹ = t * S.z := by
-        rw [Sec7.conj_mul_eq, Sec7.conj_mul_eq, P.w₂_t, P.w₂_E0 P.F.z_mem_E0,
+        rw [conj_mul_eq_mul_conj, conj_mul_eq_mul_conj, P.w₂_t, P.w₂_E0 P.F.z_mem_E0,
           P.w₂_E0 P.F.yF_mem_E0,
           show t * P.F.yF * S.z * P.F.yF = t * S.z * (P.F.yF * P.F.yF) by
             rw [mul_assoc t, mul_assoc t, P.F.comm_E0 P.F.yF_mem_E0 P.F.z_mem_E0]; group,
           P.F.yF_yF, mul_one]
       have e4 : P.D.w₁ * (t * S.z) * P.D.w₁⁻¹ = t := by
-        rw [Sec7.conj_mul_eq, P.w₁_t, P.w₁_E0 P.F.z_mem_E0, mul_assoc, zz S, mul_one]
+        rw [conj_mul_eq_mul_conj, P.w₁_t, P.w₁_E0 P.F.z_mem_E0, mul_assoc, zz S, mul_one]
       calc c * t * c⁻¹ = P.D.w₁ * (P.D.w₂ * (P.D.w₁⁻¹ * (P.D.w₂⁻¹ * t * P.D.w₂) *
             P.D.w₁) * P.D.w₂⁻¹) * P.D.w₁⁻¹ := by rw [hc]; group
         _ = t := by rw [P.w₂_inv_t, e2, e3, e4]
     set e := c * P.D.w₁⁻¹ with he
     have hce : c = e * P.D.w₁ := by rw [he]; group
     have hcomm : e * (t * S.z) = t * S.z * e :=
-      Sec7.comm_mul_of (P.F.t_comm_E0 h).symm (P.F.comm_E0 h P.F.z_mem_E0)
+      comm_mul_of (P.F.t_comm_E0 h).symm (P.F.comm_E0 h P.F.z_mem_E0)
     have : c * t * c⁻¹ = t * S.z := by
       calc c * t * c⁻¹ = e * (P.D.w₁ * t * P.D.w₁⁻¹) * e⁻¹ := by rw [hce]; group
-        _ = t * S.z := by rw [P.w₁_t, Sec7.conj_eq_of_comm hcomm]
+        _ = t * S.z := by rw [P.w₁_t, conj_of_comm hcomm]
     rw [hct] at this
     exact z_ne_one S (by simpa using this)
 
@@ -173,22 +177,22 @@ theorem w₂_normalizes_P₀ : P.D.w₂ ∈ normalizer (P.P₀ : Set X) := by
     refine sup_le (fun e he => ?_) (zpowers_le.mpr ?_)
     · show P.D.w₂ * e * P.D.w₂⁻¹ ∈ P.P₀
       rw [P.w₂_E0 he]
-      exact mem_sup_left he
+      exact Subgroup.mem_sup_left he
     · show P.D.w₂ * P.D.w₁ * P.D.w₂⁻¹ ∈ P.P₀
       rw [P.w₂_conj_w₁]
-      exact mul_mem (mem_sup_left (inv_mem P.comm_w₁w₂_mem)) (mem_sup_right (mem_zpowers _))
-  refine Sec7.mem_normalizer_of_map_eq (Subgroup.eq_of_le_of_card_ge hle ?_)
+      exact mul_mem (Subgroup.mem_sup_left (inv_mem P.comm_w₁w₂_mem)) (Subgroup.mem_sup_right (mem_zpowers _))
+  refine mem_normalizer_of_map_conj_eq_self (Subgroup.eq_of_le_of_card_ge hle ?_)
   rw [card_map_of_injective (MulAut.conj P.D.w₂).injective]
 
 theorem mem_Q₀ {a : X} (ha : a ∈ P.Q₀) :
     a ∈ P.E₀ ∨ a * P.D.w₁⁻¹ ∈ P.E₀ ∨ a * P.D.w₂⁻¹ ∈ P.E₀ ∨
       a * P.D.w₂⁻¹ * P.D.w₁⁻¹ ∈ P.E₀ := by
-  rcases Sec7.mem_or_of_mem_sup_zpowers P.w₂_normalizes_P₀ (mem_sup_left P.w₂_sq_mem) ha with
+  rcases mem_or_of_mem_sup_zpowers P.w₂_normalizes_P₀ (Subgroup.mem_sup_left P.w₂_sq_mem) ha with
     h | h
-  · rcases Sec7.mem_or_of_mem_sup_zpowers P.w₁_normalizes P.w₁_sq_mem h with h' | h'
+  · rcases mem_or_of_mem_sup_zpowers P.w₁_normalizes P.w₁_sq_mem h with h' | h'
     · exact Or.inl h'
     · exact Or.inr (Or.inl h')
-  · rcases Sec7.mem_or_of_mem_sup_zpowers P.w₁_normalizes P.w₁_sq_mem h with h' | h'
+  · rcases mem_or_of_mem_sup_zpowers P.w₁_normalizes P.w₁_sq_mem h with h' | h'
     · exact Or.inr (Or.inr (Or.inl h'))
     · exact Or.inr (Or.inr (Or.inr h'))
 
@@ -197,7 +201,7 @@ theorem conj_t_of_mem_E0 {e g : X} (he : e ∈ P.E₀) (hg : g * t * g⁻¹ = t 
     (e * g) * t * (e * g)⁻¹ = t * S.z ∨ (e * g) * t * (e * g)⁻¹ = t * P.F.yF ∨
       (e * g) * t * (e * g)⁻¹ = t * (S.z * P.F.yF) := by
   have hc : ∀ b ∈ P.E₀, e * (t * b) * e⁻¹ = t * b := fun b hb =>
-    Sec7.conj_eq_of_comm (Sec7.comm_mul_of (P.F.t_comm_E0 he).symm (P.F.comm_E0 he hb))
+    conj_of_comm (comm_mul_of (P.F.t_comm_E0 he).symm (P.F.comm_E0 he hb))
   have : (e * g) * t * (e * g)⁻¹ = e * (g * t * g⁻¹) * e⁻¹ := by group
   rw [this]
   rcases hg with h | h | h <;> rw [h]
@@ -231,7 +235,7 @@ theorem mem_E0_of_mem_Q0 {a : X} (ha : a ∈ P.Q₀) (hat : a * t = t * a) : a �
       calc (P.D.w₁ * P.D.w₂) * t * (P.D.w₁ * P.D.w₂)⁻¹ =
             P.D.w₁ * (P.D.w₂ * t * P.D.w₂⁻¹) * P.D.w₁⁻¹ := by group
         _ = t * (S.z * P.F.yF) := by
-          rw [P.w₂_t, Sec7.conj_mul_eq, P.w₁_t, P.w₁_E0 P.F.yF_mem_E0, mul_assoc]
+          rw [P.w₂_t, conj_mul_eq_mul_conj, P.w₁_t, P.w₁_E0 P.F.yF_mem_E0, mul_assoc]
     have hd := P.conj_t_of_mem_E0 h (g := P.D.w₁ * P.D.w₂) (Or.inr (Or.inr hw))
     rw [show a * P.D.w₂⁻¹ * P.D.w₁⁻¹ * (P.D.w₁ * P.D.w₂) = a by group, hfix] at hd
     rcases hd with hd | hd | hd

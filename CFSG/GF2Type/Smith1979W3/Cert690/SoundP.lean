@@ -1,7 +1,7 @@
 module
 
 public import CFSG.GF2Type.Smith1979W3.Cert690.SqReps
-public import Certificates.Certificate690002
+public import Certificates.Kernel.Cert690.SqPglGlue4
 
 public section
 
@@ -404,7 +404,7 @@ private theorem fixed_moved (C : Cert D) {b : Bool × Bool} {cu : ℕ} {w : SqWi
       rw [← h2]
       exact hweq
     have hlt : xN / 2 < 64 := by omega
-    exact hxNne (vec_injective_of_lt (Code.act_lt c0 (xN / 2)) hlt hvec)
+    exact hxNne (LocalAnalysis.UniquenessCase.PartTwo.s16c1cE_vec_inj (Code.act_lt c0 (xN / 2)) hlt hvec)
 
 theorem pglSquare_sound_of (hK : EnumCert kPGLGens (pglData ()).elems.toList)
     (hK0 : EnumCert kPGL0Gens (pglData ()).elems0.toList) (hS : pglSquareCheck () = true) :
@@ -416,9 +416,9 @@ theorem pglSquare_sound_of (hK : EnumCert kPGLGens (pglData ()).elems.toList)
   obtain ⟨⟨⟨hS1, hS2⟩, hS3⟩, hS4⟩ := by
     simpa only [Bool.and_eq_true] using hS'
   let C : Cert D :=
-    ⟨by rw [pglSquareData_pgl]; exact hK, by rw [pglSquareData_pgl]; exact hK0,
-      hS1, hS2, hS3, hS4, pglSquareData_pgl, pglSquareData_theta, pglSquareData_root,
-      pglSquareData_witMap, pglSquareData_innTabs, pglSquareData_qmulFlat⟩
+    ⟨by rw [CFSG.KC.C690.sq_pgl]; exact hK, by rw [CFSG.KC.C690.sq_pgl]; exact hK0,
+      hS1, hS2, hS3, hS4, CFSG.KC.C690.sq_pgl, pglSquareData_theta, pglSquareData_root,
+      pglSquareData_witMap, CFSG.KC.C690.sq_innTabs, CFSG.KC.C690.sq_qmulFlat⟩
   obtain ⟨cu, hcu_lt, hcu, hcu_out, hcu_invol⟩ := outer_code C hu hu0 hu2
   obtain ⟨b, hb⟩ := IsSquareData.exists_bits hσ (reps_size C) (reps_hrep C)
     (reps_hhom C) (rootsOK_reps C)
@@ -449,7 +449,7 @@ theorem pglSquare_sound_of (hK : EnumCert kPGLGens (pglData ()).elems.toList)
 theorem pglSquare_sound_of_cert
     (hK : EnumCert kPGLGens (pglData ()).elems.toList)
     (hK0 : EnumCert kPGL0Gens (pglData ()).elems0.toList) : PGLSquareProp :=
-  pglSquare_sound_of hK hK0 Certificates.certificate690002
+  pglSquare_sound_of hK hK0 CertificateChecks.KernelC690.SqPgl.pglSquareP
 
 end CFSG.GF2Type.Smith1979W3.Cert690
 

@@ -30,3 +30,15 @@ open CFSG.Walter.J1Recog Word
 abbrev PresHat := PresentedGroup (relSet relsHat)
 
 end CFSG.Walter.Ree.T2.BaseFin
+
+end
+
+namespace CFSG.ClassicalInvolution.Asc77.C25I
+set_option linter.unusedSectionVars false
+variable {X : Type} [Group X] [Finite X] (O : Subgroup X) [O.Normal]
+
+public theorem mem_normalizer_of_normal (u : X) : u ∈ Subgroup.normalizer (O : Set X) := by
+  rw [Subgroup.normalizer_eq_top_iff.mpr inferInstance]
+  exact Subgroup.mem_top _
+
+end CFSG.ClassicalInvolution.Asc77.C25I

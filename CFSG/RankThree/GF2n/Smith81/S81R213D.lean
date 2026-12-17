@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.GF2n.Smith81.S81RRangeEq
 public import CFSG.RankThree.GF2n.Smith81.S81R213X
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -39,7 +41,7 @@ theorem mem_comm_sup_Z_iff {X : Subgroup G} {x : G} (hs : Sit M Q Z X x) (Tx : X
       refine sup_le ?_ ?_
       · rw [Subgroup.commutator_le]
         intro a ha b hb
-        rcases eq_one_or_eq_of_mem_zpowers hs.x_sq hb with rfl | rfl
+        rcases mem_zpowers_involution hs.x_sq hb with rfl | rfl
         · simp only [commutatorElement_def, inv_one, mul_one, mul_inv_cancel]
           exact S.one_mem
         · refine ⟨comm_mem_Q H hs.memM ha, ?_⟩

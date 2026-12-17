@@ -39,7 +39,7 @@ private theorem omegaOneCenterOf_le_thompsonJ (S : Subgroup G) :
     (CFSG.Quasithin.A4.omegaOneCenterOf_le S hz)
     (fun s hs => Subgroup.mem_centralizer_iff.mp
       (CFSG.Quasithin.A4.centerOf_le_centralizer S
-        (CFSG.Quasithin.A4.omegaOneCenterOf_le_centerOf S hz)) s hs)
+        (SimsBaumann.sbred_omegaOneCenterOf_le S hz)) s hs)
     (CFSG.Quasithin.A4.sq_eq_one_of_mem_omegaOneCenterOf hz)
 
 omit [Finite G] in
@@ -128,7 +128,7 @@ theorem le_normalizer_thompsonJ₁ (h : Conf683 A c L Y₁ Y₂ S b Lb) :
     rw [← Nat.card_zpowers]
     exact (zpowers_mem_omegaA_iff.mp h.omega_b).2.1
   have hZCS : Z ≤ Subgroup.centralizer (S : Set G) :=
-    (CFSG.Quasithin.A4.omegaOneCenterOf_le_centerOf S).trans
+    (SimsBaumann.sbred_omegaOneCenterOf_le S).trans
       (CFSG.Quasithin.A4.centerOf_le_centralizer S)
   have hZCQ : Z ≤ Subgroup.centralizer (Q₁ : Set G) :=
     hZCS.trans (Subgroup.centralizer_le (pCoreOf_sup_le₁ h))
@@ -193,7 +193,7 @@ private theorem eq_of_not_le_pCoreOf (h : Conf683 A c L Y₁ Y₂ S b Lb)
     rw [hbot] at hmem
     have h1 : QuotientGroup.mk' Pk (⟨d, hdY⟩ : ↥Y₂) = 1 := Subgroup.mem_bot.mp hmem
     have hdP : d ∈ CFSG.Open.pCoreOf 2 Y₂ :=
-      (CFSG.mem_openPCoreOf_iff (H := Y₂) (⟨d, hdY⟩ : ↥Y₂)).mpr
+      (Sec17.PropU.pu_mem_pCoreOf_iff (H := Y₂) (⟨d, hdY⟩ : ↥Y₂)).mpr
         ((QuotientGroup.eq_one_iff _).mp h1)
     rwa [← hP] at hdP
   have hDkTop : Dk.map (QuotientGroup.mk' Pk) = ⊤ := by
@@ -214,7 +214,7 @@ private theorem eq_of_not_le_pCoreOf (h : Conf683 A c L Y₁ Y₂ S b Lb)
       change QuotientGroup.mk' Pk (d⁻¹ * ⟨y, hy⟩) = 1
       rw [map_mul, map_inv, hdeq, inv_mul_cancel]
     have hmemP : (d : G)⁻¹ * y ∈ P := by
-      have hmem' := (CFSG.mem_openPCoreOf_iff (H := Y₂) (d⁻¹ * ⟨y, hy⟩)).mpr hmem
+      have hmem' := (Sec17.PropU.pu_mem_pCoreOf_iff (H := Y₂) (d⁻¹ * ⟨y, hy⟩)).mpr hmem
       rwa [← hP] at hmem'
     have hy_eq : y = (d : G) * ((d : G)⁻¹ * y) := by group
     rw [hy_eq]
@@ -286,7 +286,7 @@ theorem le_centralizer_omegaOneCenterOf (h : Conf683 A c L Y₁ Y₂ S b Lb) :
   let R : Subgroup G := CFSG.Open.pCoreOf 2 (Y₂ ⊔ S)
   have hZR : Z ≤ R := omegaOneCenterOf_le_R h
   have hZCS : Z ≤ Subgroup.centralizer (S : Set G) :=
-    (CFSG.Quasithin.A4.omegaOneCenterOf_le_centerOf S).trans
+    (SimsBaumann.sbred_omegaOneCenterOf_le S).trans
       (CFSG.Quasithin.A4.centerOf_le_centralizer S)
   have hZCR : Z ≤ Subgroup.centralizer (R : Set G) :=
     hZCS.trans (Subgroup.centralizer_le (R_le h))
@@ -382,7 +382,7 @@ private theorem map_conj_le_centralizer_pCoreOf (h : Conf683 A c L Y₁ Y₂ S b
   let Z : Subgroup G := Quasithin.omegaOneCenterOf S
   let Q₁ : Subgroup G := CFSG.Open.pCoreOf 2 (Y₁ ⊔ S)
   have hZCS : Z ≤ Subgroup.centralizer (S : Set G) :=
-    (CFSG.Quasithin.A4.omegaOneCenterOf_le_centerOf S).trans
+    (SimsBaumann.sbred_omegaOneCenterOf_le S).trans
       (CFSG.Quasithin.A4.centerOf_le_centralizer S)
   have hQmap : Q₁.map (MulAut.conj y⁻¹).toMonoidHom = Q₁ :=
     Subgroup.mem_normalizer_iff_map_conj_eq.mp

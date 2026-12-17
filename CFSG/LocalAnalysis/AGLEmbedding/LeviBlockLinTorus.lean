@@ -19,7 +19,7 @@ theorem linBlock_eq_two_of_sixty [Finite K] {f : ℕ} (hK : Nat.card K = 2 ^ f) 
     (h60 : Nat.card (↥(linBlockSL K n I a) ⧸ Subgroup.center ↥(linBlockSL K n I a)) = 60) :
     linBlockLen n I a = 2 ∧ Nat.card K = 4 := by
   have h2 := two_le_of_isQuasisimple_specialLinear
-    (isQuasisimple_of_mulEquiv (slEquivToGLRange (K := K) (linBlockLen n I a)).symm hq)
+    (LocalAnalysis.GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv (slEquivToGLRange (K := K) (linBlockLen n I a)).symm hq)
   rw [card_range_toGL_quotient_center (by omega)] at h60
   obtain ⟨h1, h4⟩ := (ordA_eq_sixty_iff hK).mp h60
   exact ⟨by omega, h4⟩

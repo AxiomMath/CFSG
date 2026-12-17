@@ -149,7 +149,7 @@ theorem exists_rigid_core_of_mulEquiv_U2 {m : ℕ} {Y : Type} [Group Y] (φ : Y 
     rw [hai] at hu
     have e : x⁻¹ * (s⁻¹ * x⁻¹ * s)⁻¹ = x⁻¹ * s⁻¹ * x * s := by group
     rwa [e] at hu
-  rcases (Sec4PSU.mem_zpowers_iff_of_mul_self hdd hd1).1 hsA with h | h
+  rcases (ClassicalInvolution.FourCentralizer.mem_zpowers_iff_of_mul_self_eq_one hdd hd1).1 hsA with h | h
   · left
     rw [has, h, map_one]
   · right

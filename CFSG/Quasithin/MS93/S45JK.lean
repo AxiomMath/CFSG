@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.MS93.S45JA
 public import CFSG.Quasithin.MS93.S45GQ
 public import CFSG.Quasithin.MS93.S45M2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -135,7 +137,7 @@ theorem mem_zm_sup_qv (hq : Fintype.card F = 2) (hp : IsGoodPath _ p N) {x : ℕ
   have hfix : Module.finrank F ↥(fixN E) = 2 := by
     have h1 : 2 ≤ Module.finrank F ↥(fixN E) := hT.2 ▸ Submodule.finrank_mono (fixN_anti hET)
     have h2 : Module.finrank F ↥(fixN E) < 3 := by
-      have := Submodule.finrank_lt (fixN_ne_top hE)
+      have := Submodule.finrank_lt (S4A.F.fixN_ne_top hE)
       rwa [Module.finrank_fin_fun] at this
     omega
   have hcomm : commN E = fixN (natImage ψ (Qv (puAmalgam h.le) (p (x + 15)))) := by
@@ -318,7 +320,7 @@ theorem commutator_mem_hloc (hq : Fintype.card F = 2) (hp : IsGoodPath _ p N) {x
   have hZn : ZM (puAmalgam h.le) (p (x + 8)) ≤
       Subgroup.normalizer (Qv (puAmalgam h.le) (p (x + 16)) : Set _) :=
     (zm_le_stab_of_isCritical _ h20 c.bpos hc16).trans (stab_le_normalizer_qv _ _)
-  rw [S45R.mem_sup_iff_mul_of_le_normalizer hZn] at hd3
+  rw [mem_sup_iff_mul_of_le_normalizer hZn] at hd3
   obtain ⟨zα, hzα, t, ht, hdeq⟩ := hd3
   obtain ⟨ψ₈, -, hψ₈⟩ := exists_natural_Uloc h c.via hM8
   have ha87 : (puAmalgam h.le).treeGraph.Adj (p (x + 8)) (p (x + 7)) :=

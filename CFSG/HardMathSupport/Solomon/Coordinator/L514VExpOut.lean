@@ -9,6 +9,9 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 import CFSG.RankThree.PartTwo.KFacts.K72FieldKind
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwoPglFaithful
 
 public section
 
@@ -28,7 +31,7 @@ theorem l514vexp_inner_of_fieldPart {K : Type} [Field K] [Finite K] {δ : MulAut
     (h : autFieldPart K δ = 1) (h3 : δ ^ 3 = 1) : ∃ x : PSL2 K, MulAut.conj x = δ := by
   obtain ⟨g, hg⟩ := mem_range_pglAction_of_autFieldPart_eq_one h
   have hg3 : g ^ 3 = 1 :=
-    pglAction_injective_of_finite K (by rw [map_pow, hg, h3, map_one])
+    RankThree.PartTwo.Sec4.Item434CharThree.pglAction_injective K (by rw [map_pow, hg, h3, map_one])
   obtain ⟨x, hx⟩ := l514vexp_toPGL_of_pow_three g hg3
   exact ⟨x, by rw [← pglAction_toPGL K x, hx, hg]⟩
 

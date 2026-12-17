@@ -51,6 +51,8 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.CharP.Basic
+import CFSG.Mathlib.GroupTheory.Coset.Card
 
 public section
 
@@ -72,15 +74,6 @@ private theorem coprime_sub_one (p : ℕ) (hp : 2 ≤ p) : Nat.Coprime p (p - 1)
   have he : p - (p - 1) = 1 := by omega
   rw [he] at hd3
   exact Nat.eq_one_of_dvd_one hd3
-
-theorem exists_nsmul_eq_of_prime {q : ℕ} [NeZero q] (hq : q.Prime) {m : Fin q} (hm : m ≠ 0)
-    (c : Fin q) : ∃ n : ℕ, n • m = c := by
-  have : Fact q.Prime := ⟨hq⟩
-  set e := ZMod.finEquiv q with he
-  have hM : e m ≠ 0 := fun h => hm (by
-    simpa using e.injective (show e m = e 0 by simpa using h))
-  refine ⟨((e c) * (e m)⁻¹).val, e.injective ?_⟩
-  rw [map_nsmul, nsmul_eq_mul, ZMod.natCast_val, ZMod.cast_id, inv_mul_cancel_right₀ hM]
 
 section DiagScalar
 
@@ -182,7 +175,6 @@ theorem lineBasis_coord (i k : Fin q) :
     S.lineBasis.coord i (S.lineVec k) = if i = k then 1 else 0 := by
   rw [← S.lineBasis_apply k, Basis.coord_apply, Basis.repr_self]
   simp only [Finsupp.single_apply]
-  exact if_congr eq_comm rfl rfl
 
 theorem exists_smul_lineVec {k : Fin q} {v : V} (hv : v ∈ S.line k) :
     ∃ c : ZMod p, v = c • S.lineVec k := by
@@ -211,14 +203,6 @@ theorem twoCoordForm_eq_zero_of_mem {i j k : Fin q} (hki : k ≠ i) (hkj : k ≠
 
 theorem exists_baseHom_eq (x : S.base) : ∃ y : Multiplicative V, S.baseHom y = x :=
   ⟨S.baseEquiv.symm x, by rw [← S.baseEquiv_apply, MulEquiv.apply_symm_apply]⟩
-
-theorem base_eq_range_inl :
-    S.base = (SemidirectProduct.inl : Multiplicative V →* S.grp).range := by
-  refine le_antisymm (fun g hg => ?_) (fun g hg => ?_)
-  · obtain ⟨y, hy⟩ := S.exists_baseHom_eq ⟨g, hg⟩
-    exact ⟨y, by simpa using congrArg (fun x : S.base => (x : S.grp)) hy⟩
-  · obtain ⟨y, rfl⟩ := hg
-    exact S.inl_mem_base y
 
 theorem base_sup_range_inr : S.base ⊔ (inr : U →* S.grp).range = ⊤ := by
   rw [S.base_eq_range_inl]; exact range_inl_sup_range_inr S.mulAutHom
@@ -469,7 +453,7 @@ theorem natCard_le_sq_of_inf_eq_bot {U : Type*} [Group U] [Finite U] {A B : Subg
   have hAeqB : Nat.card A = Nat.card B :=
     Nat.eq_of_mul_eq_mul_right ha0 (hcardA.trans hcardB.symm)
   have hprod : Nat.card ((A : Set U) * (B : Set U)) = Nat.card A * Nat.card B := by
-    have h := natCard_mul_mul_natCard_inf A B
+    have h := card_setMul_mul_card_inf A B
     rw [hAB] at h
     simpa using h
   have hle : Nat.card ((A : Set U) * (B : Set U)) ≤ Nat.card U :=

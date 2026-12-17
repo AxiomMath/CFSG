@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindOmegaMinusPie
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindOmegaMinusPiecesTwisted
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindOmegaPieces
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindOmegaMinus
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -135,7 +137,7 @@ theorem kOmM_pieceCore_short_eq_map {r f : ℕ} (hKc : Nat.card K = 2 ^ f) (hf :
   rw [kOmM_pieceCore_eq_map hKc hf hr3 e k hirr Φ σ hΦ hk]
   congr 1
   apply Subgroup.map_injective (StatedOmega (StatedQuadMinus (r + 1) K b c)).subtype_injective
-  rw [kOmM_map_subtype_perfectCore_centralizer, hshort, kOmega_map_subtype_subgroupOf hle]
+  rw [kOmM_map_subtype_perfectCore_centralizer, hshort, map_subgroupOf_eq hle]
 
 theorem kOmM_pieceCore_long_eq_map {r f : ℕ} (hKc : Nat.card K = 2 ^ f) (hf : 2 ≤ f)
     (hr3 : 3 ≤ r) (e : L ≃* StatedSp (r + 1) K) (k : Fin (r + 1)) {b c : K}
@@ -183,7 +185,7 @@ theorem kOmM_pieceCore_long_eq_map {r f : ℕ} (hKc : Nat.card K = 2 ^ f) (hf : 
   rw [kOmM_pieceCore_eq_map hKc hf hr3 e k hirr Φ σ hΦ hk]
   congr 1
   apply Subgroup.map_injective (StatedOmega (StatedQuadMinus (r + 1) K b c)).subtype_injective
-  rw [kOmM_map_subtype_perfectCore_centralizer, hlong, kOmega_map_subtype_subgroupOf hle]
+  rw [kOmM_map_subtype_perfectCore_centralizer, hlong, map_subgroupOf_eq hle]
 
 end Pieces
 
@@ -368,7 +370,7 @@ theorem kOmM_twistedPair {m f : ℕ} (hm : 2 ≤ m) (hKc : Nat.card K = 2 ^ f) (
     intro H S hS
     have hSM : S ≤ StatedOmega (StatedQuadMinus (m + 2) K b c) := hS ▸ map_subtype_le _
     apply Subgroup.map_injective (StatedOmega (StatedQuadMinus (m + 2) K b c)).subtype_injective
-    rw [hS, kOmega_map_subtype_subgroupOf hSM]
+    rw [hS, map_subgroupOf_eq hSM]
   refine ⟨b, c, hirr, (Ψ₀.comp Θ).range, Ψ₀.comp Θ, rfl, ?_, hΨ₀inj.comp hΘl, hΨ₀inj.comp hΘs,
     ?_, ?_⟩
   · rw [(MonoidHom.ker_eq_bot_iff (Ψ₀.comp Θ)).2 (hΨ₀inj.comp hΘ)]
@@ -396,7 +398,7 @@ theorem kOmMParams_of_rootKind (hset : SeitzSetting G L) {m f : ℕ} (hm : 2 ≤
 
 theorem spOmegaMinusPieceInput_holds : SpOmegaMinusPieceInput := by
   intro G _ _ L hset m f K _ _ _ hm hKc hf e t ht hKt hroot
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   exact spOmegaMinusPieces_of_params hm hKc hf e
     (kOmMParams_of_rootKind hset hm hKc hf e htC ht hroot)
 

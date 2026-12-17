@@ -20,27 +20,6 @@ section Sp4
 
 variable {F : Type} [Field F]
 
-theorem xPoint_inf_xPoint_eq_bot {p₁ p₂ : Submodule F (MSP.V4 F)} (hp₁ : MSP.IsPoint p₁)
-    (hp₂ : MSP.IsPoint p₂) (hp : p₁ ≠ p₂) : MSP.xPoint p₁ ⊓ MSP.xPoint p₂ = ⊥ := by
-  have hinf : p₁ ⊓ p₂ = ⊥ := by
-    rw [← Submodule.finrank_eq_zero (R := F)]
-    by_contra hne0
-    have hle1 : Module.finrank F ↥(p₁ ⊓ p₂) ≤ 1 := by
-      have := Submodule.finrank_mono (inf_le_left : p₁ ⊓ p₂ ≤ p₁)
-      unfold MSP.IsPoint at hp₁
-      omega
-    have h1 : Module.finrank F ↥(p₁ ⊓ p₂) = 1 := by omega
-    have e1 : p₁ ⊓ p₂ = p₁ :=
-      Submodule.eq_of_le_of_finrank_eq inf_le_left (by rw [h1, hp₁])
-    have e2 : p₁ ⊓ p₂ = p₂ :=
-      Submodule.eq_of_le_of_finrank_eq inf_le_right (by rw [h1, hp₂])
-    exact hp (e1.symm.trans e2)
-  refine MSP.fixSp_eq_top_iff.1 (eq_top_iff.2 fun v _ => MSP.mem_fixSp.2 fun g hg => ?_)
-  have h3 : MSP.mat g *ᵥ v - v ∈ p₁ ⊓ p₂ :=
-    ⟨MSP.sub_mem_of_mem_fixer_perp hg.1 v, MSP.sub_mem_of_mem_fixer_perp hg.2 v⟩
-  rw [hinf, Submodule.mem_bot, sub_eq_zero] at h3
-  exact h3
-
 theorem card_xPoint_sup_ge [Finite F] {p₁ p₂ : Submodule F (MSP.V4 F)} (hp₁ : MSP.IsPoint p₁)
     (hp₂ : MSP.IsPoint p₂) (hp : p₁ ≠ p₂) :
     Nat.card F ^ 2 ≤ Nat.card ↥(MSP.xPoint p₁ ⊔ MSP.xPoint p₂) := by
@@ -51,7 +30,7 @@ theorem card_xPoint_sup_ge [Finite F] {p₁ p₂ : Submodule F (MSP.V4 F)} (hp�
       (MSP.xPoint p₁).relIndex (MSP.xPoint p₁ ⊔ MSP.xPoint p₂) :=
     Subgroup.relIndex_le_of_le_right le_sup_right
       (by rw [Subgroup.relIndex]; exact Subgroup.index_ne_zero_of_finite)
-  rw [← Subgroup.inf_relIndex_right, xPoint_inf_xPoint_eq_bot hp₁ hp₂ hp,
+  rw [← Subgroup.inf_relIndex_right, S5.xPoint_inf_xPoint hp₁ hp₂ hp,
     Subgroup.relIndex_bot_left, MSP.card_xPoint hp₂] at h2
   calc Nat.card F ^ 2 = Nat.card F * Nat.card F := sq _
     _ ≤ Nat.card F * (MSP.xPoint p₁).relIndex (MSP.xPoint p₁ ⊔ MSP.xPoint p₂) :=
@@ -112,7 +91,7 @@ theorem sq_lt_card_imSp_M (h51 : S51) (h54 : S54) (h : PUHyp M T L) (hmin : PUMi
   have hJM : S5.jOffM M T L (2 ^ k) ≤ M := hJT.trans h.le
   have hJ : S5.jOffM M T L (2 ^ k) = T := by
     rcases h54 G M T L h hmin hb k F _ _ a hd with ⟨-, -, hJ2⟩ | ⟨-, -, p, hp, hTq⟩
-    · rw [S5B.qv_baseA_eq h, S5.jOff_baseA h, S5B.relIndex_imM h.le hJM] at hJ2
+    · rw [S5.qv_baseA_eq h, S5.jOff_baseA h, S33.relIndex_imM h.le hJM] at hJ2
       have hJ2' : (2 ^ k) ^ 2 ≤ Nat.card (((S5.jOffM M T L (2 ^ k)).subgroupOf M).map a) :=
         le_of_le_of_eq hJ2 (S5.IsSp4Data.card_imSp hd h hJT).symm
       exact S512T.jOffM_eq_of_le_qLine_M h hd hl hTl hJ2'
@@ -154,7 +133,7 @@ theorem sq_lt_relIndex_of_two (h51 : S51) (h54 : S54) (h : PUHyp M T L) (hmin : 
     rw [qv_smul, puAmalgam.qv_baseB]
   have hQδ : Qv _ (c • baseA (puAmalgam h.le)) =
       (imM h.le (pCoreOf 2 M)).map (MulAut.conj c).toMonoidHom := by
-    rw [qv_smul, S5B.qv_baseA_eq h]
+    rw [qv_smul, S5.qv_baseA_eq h]
   have hT : ∀ {E₀ : Subgroup G}, E₀ ≤ M →
       (imM h.le E₀).map (MulAut.conj c).toMonoidHom ≤ Qv _ (c • baseB (puAmalgam h.le)) →
       E₀ ≤ T := by
@@ -166,15 +145,15 @@ theorem sq_lt_relIndex_of_two (h51 : S51) (h54 : S54) (h : PUHyp M T L) (hmin : 
         ((imM h.le E₀).map (MulAut.conj c).toMonoidHom) = (pCoreOf 2 M).relIndex E₀ := by
     intro E₀ hE₀M
     rw [hQδ, Subgroup.relIndex_map_map_of_injective _ _ (MulAut.conj c).injective,
-      S5B.relIndex_imM h.le hE₀M]
+      S33.relIndex_imM h.le hE₀M]
   have hrel : ∀ {E₀ : Subgroup G}, E₀ ≤ M →
       (Subgroup.centralizer (((imM h.le E₀).map (MulAut.conj c).toMonoidHom : Subgroup _) :
         Set (puAmalgam h.le).Universal)).relIndex (S5.uSub h.le L (c • baseA _)) = 2 ^ k →
       (Subgroup.centralizer (E₀ : Set G)).relIndex (Uq M T L) = 2 ^ k := by
     intro E₀ hE₀M hr
-    rw [hU, PU.centralizer_map_mulEquiv,
+    rw [hU, centralizer_map_mulEquiv_toMonoidHom,
       Subgroup.relIndex_map_map_of_injective _ _ (MulAut.conj c).injective,
-      S5B.relIndex_centralizer_imM h.le (Uq_le h.L_le) hE₀M] at hr
+      relIndex_centralizer_imM_eq h.le (Uq_le h.L_le) hE₀M] at hr
     exact hr
   have hinf : ∀ {E₀ : Subgroup G}, E₀ ≤ M →
       S5.uSub h.le L (c • baseA (puAmalgam h.le)) ⊓ Subgroup.centralizer
@@ -183,7 +162,7 @@ theorem sq_lt_relIndex_of_two (h51 : S51) (h54 : S54) (h : PUHyp M T L) (hmin : 
         (imM h.le (Uq M T L ⊓ Subgroup.centralizer (E₀ : Set G))).map
           (MulAut.conj c).toMonoidHom := by
     intro E₀ hE₀M
-    rw [hU, PU.centralizer_map_mulEquiv,
+    rw [hU, centralizer_map_mulEquiv_toMonoidHom,
       ← Subgroup.map_inf _ _ _ (MulAut.conj c).injective, imM_inf_centralizer h.le _ hE₀M]
   have hne₀ : Uq M T L ⊓ Subgroup.centralizer (E₁₀ : Set G) ≠
       Uq M T L ⊓ Subgroup.centralizer (E₂₀ : Set G) := by
@@ -196,7 +175,7 @@ theorem sq_lt_relIndex_of_two (h51 : S51) (h54 : S54) (h : PUHyp M T L) (hmin : 
     (by rw [← hidx hE₁₀M]; exact hc₁) (hrel hE₁₀M hr₁) (by rw [← hidx hE₂₀M]; exact hc₂)
     (hrel hE₂₀M hr₂) hne₀
   rw [hQδ, hQε, Subgroup.relIndex_map_map_of_injective _ _ (MulAut.conj c).injective,
-    S5B.relIndex_imM h.le h.le, ← S5.IsSp4Data.card_imSp hd h le_rfl]
+    S33.relIndex_imM h.le h.le, ← S5.IsSp4Data.card_imSp hd h le_rfl]
   exact key
 
 @[expose] def Three56ResL : Prop :=
@@ -327,7 +306,7 @@ theorem three56F_of_s51 (h32 : S32) (h52 : S52) (h54 : S54) (h58 : S5B.S58)
   obtain ⟨-, -, -, hd₂, -, -, -, -, -, -, -, -⟩ := S512T.pair_facts h hb4 hcrit
   have hdαwγ : (puAmalgam h.le).treeGraph.dist (baseA _)
       (w • geo _ (baseA (puAmalgam h.le)) α' 2) = 2 := by
-    have := dist_smul _ w (baseA (puAmalgam h.le)) (geo _ (baseA (puAmalgam h.le)) α' 2)
+    have := PU.dist_smul _ w (baseA (puAmalgam h.le)) (geo _ (baseA (puAmalgam h.le)) α' 2)
     rw [(mem_stab _).1 hwst] at this
     rw [this, hαγ]
   have hmid₂ : geo _ μ₁ (w • geo _ (baseA (puAmalgam h.le)) α' 2) 2 = baseA _ := by

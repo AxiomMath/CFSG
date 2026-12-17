@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.YS1011I91
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.FPFieldN
 public import CFSG.LocalAnalysis.GLTheoremA.S12.CanonSubcompIdx
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.D4YDArith
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -59,18 +60,10 @@ private theorem isD4any_index {i : TauCeti.CFSGIndex} (h : isD4any i) :
     | _ => exact absurd h (by simp [isD4any, onLie])
   | _ => exact absurd h (by simp [isD4any, onLie])
 
-private theorem card_four_p_two {q : TauCeti.PrimePower} (hq : q.card = 4) : q.p = 2 := by
-  have h1 : q.p ^ q.exponent = 4 := (TauCeti.PrimePower.card_def q).symm.trans hq
-  have h2 : q.p ∣ 4 := by
-    rw [← h1]
-    exact dvd_pow_self q.p q.exponent_pos.ne'
-  have h3 : q.p ∣ 2 := q.prime_p.dvd_of_dvd_pow (show q.p ∣ 2 ^ 2 from h2)
-  exact (Nat.prime_dvd_prime_iff_eq q.prime_p Nat.prime_two).1 h3
-
 private theorem char_A_two {q : TauCeti.PrimePower} (hq : q.card = 4) :
     (TauCeti.LieTypeIndex.A 2 q).characteristic = 2 := by
   rw [TauCeti.LieTypeIndex.characteristic_A]
-  exact card_four_p_two hq
+  exact primePower_p_eq_two_of_card_four hq
 
 private theorem chev2L34_isChevSimple {S : Type} [Group S] (h : catalogIs S chev2L34) :
     IsChevSimple 2 S := by

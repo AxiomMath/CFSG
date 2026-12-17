@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.SmallCases.NDB5dSp
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -9,7 +10,7 @@ namespace CFSG.ClassicalInvolution.NDB.WC.Sp
 open CFSG.ClassicalInvolution.Models.SymplecticPairs
   CFSG.ClassicalInvolution.ModelFacts.Orth15.InnerSp CFSG.ClassicalInvolution.NDB.Model
 open CFSG.LieType.Universal.Symplectic.SpExtras (mat mat_apply mat_injective)
-open CFSG.ClassicalInvolution.ModelFacts.Orth15.InnerL4 (QE r0 isQuasisimple_sl2)
+open CFSG.ClassicalInvolution.ModelFacts.Orth15.InnerL4 (QE r0)
 open CFSG.RankThreeCoreUniqueness.Helpers (perfectResidualOf perfectResidual)
 open CFSG.Assembly.LowTwoRank
 open CFSG.ClassicalInvolution.RouteD.SCRSp4 (commute_longBlock_01 sq_neg_one_of_center_same
@@ -55,7 +56,7 @@ theorem exists_conj_u0_of_twin [Finite F] (h2 : (2 : F) ≠ 0)
     simpa [mul_assoc] using this
   have hA₁ : longBlock F 2 k A * longBlock F 2 k A * (longInv F 2 k)⁻¹ ∈
       Subgroup.center (StatedSp 2 F) := by
-    refine CFSG.ClassicalInvolution.RouteD.SCRSL4.mem_center_of_conj (g := g) ?_
+    refine mem_center_of_conj (g := g) ?_
     have e : g * (longBlock F 2 k A * longBlock F 2 k A * (longInv F 2 k)⁻¹) * g⁻¹ =
         a * a * x⁻¹ := by
       rw [← hae, hA, hxg]
@@ -64,7 +65,7 @@ theorem exists_conj_u0_of_twin [Finite F] (h2 : (2 : F) ≠ 0)
     exact hsq
   have hA₂ : longBlock F 2 (Fin.rev k) A' * longBlock F 2 (Fin.rev k) A' * (longInv F 2 k)⁻¹ ∈
       Subgroup.center (StatedSp 2 F) := by
-    refine CFSG.ClassicalInvolution.RouteD.SCRSL4.mem_center_of_conj (g := g) ?_
+    refine mem_center_of_conj (g := g) ?_
     have e : g * (longBlock F 2 (Fin.rev k) A' * longBlock F 2 (Fin.rev k) A' *
         (longInv F 2 k)⁻¹) * g⁻¹ = a' * a' * x⁻¹ := by
       rw [← hae', hA', hxg]

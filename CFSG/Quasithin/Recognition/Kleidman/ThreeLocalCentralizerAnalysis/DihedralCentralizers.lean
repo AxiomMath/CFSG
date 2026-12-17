@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.I4Dihedral
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
@@ -9,10 +10,6 @@ namespace CFSG.Quasithin.Kleidman.ThreeLocal
 open DihedralGroup
 
 theorem dih4_central : ∀ x : DihedralGroup 4, (∀ y, x * y = y * x) → x ≠ 1 → x = r 2 := by
-  decide
-
-theorem dih4_prod : ∀ x : DihedralGroup 4, ∃ a b : DihedralGroup 4, a * a = 1 ∧ b * b = 1 ∧
-    x = a * b := by
   decide
 
 theorem dih4_r_two : (r 2 : DihedralGroup 4) = r 1 * r 1 := by

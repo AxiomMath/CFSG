@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcE6ThreeAd
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcE6Basic
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -286,3 +287,19 @@ end Index
 end TableBExc.E6Three
 
 end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType.E6NonToralThree
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open TableBExc.Three
+open TableBExc.E6Three
+
+public theorem modelHomE6_inl_single_one (i : Fin 3) : modelHomE6
+    (SemidirectProduct.inl (Multiplicative.ofAdd (Pi.single i 1))) = gE6 i := by
+  rw [modelHomE6_inl]
+  congr 1
+  fin_cases i <;> rfl
+
+end CFSG.StandardType.E6NonToralThree

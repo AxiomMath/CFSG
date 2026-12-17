@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.LThreeEpsCentL
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.Algebra.Order.Star.Int
 
 public section
 
@@ -118,7 +121,7 @@ theorem LModel.false_of_no_field_cover (M : LModel L π p f K ν) (hinj : Functi
   have hxq : (QuotientGroup.mk x : X ⧸ L) ^ 3 = 1 := by
     rw [← QuotientGroup.mk_pow, hx3, QuotientGroup.mk_one]
   obtain ⟨b, hbA, hbx⟩ : ∃ b ∈ A, b * x⁻¹ ∈ L := by
-    rcases eq_of_mem_zpowers_of_pow_three hxq (hAx a haA) with h1 | h1 | h1
+    rcases mem_zpowers_cube hxq (hAx a haA) with h1 | h1 | h1
     · exact absurd ((QuotientGroup.eq_one_iff a).1 h1) haL
     · refine ⟨a, haA, (QuotientGroup.eq_one_iff _).1 ?_⟩
       rw [QuotientGroup.mk_mul, QuotientGroup.mk_inv, h1, mul_inv_cancel]
@@ -169,7 +172,7 @@ theorem LModel.false_of_no_field_cover (M : LModel L π p f K ν) (hinj : Functi
   have : IsCyclic ↥(A ⊓ L) := isCyclic_of_surjective
     (Subgroup.subgroupOfEquivOfLe hle).toMonoidHom (Subgroup.subgroupOfEquivOfLe hle).surjective
   have h3 : Nat.card ↥(A ⊓ L) ≤ 3 :=
-    card_le_three_of_isCyclic (fun w => Subtype.ext (hA.2 _ w.2.1))
+    Quasithin.card_le_three_OrbI151c (fun w => Subtype.ext (hA.2 _ w.2.1))
   omega
 
 end CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott

@@ -32,7 +32,7 @@ theorem T4Hyp.tightDatum (h : T4Hyp r G Δ) {J : Subgroup G} (hJ : J ∈ Δ) {u 
   obtain ⟨e⟩ := h.quat J hJ _ hS
   have e' : ↥(S : Subgroup J) ≃* QuaternionGroup (2 ^ (r - 2)) :=
     ((S : Subgroup J).equivMapOfInjective J.subtype J.subtype_injective).trans e
-  have hcent : J ≤ Subgroup.centralizer ({u} : Set G) := isUniqueInvolution_le_centralizer hu
+  have hcent : J ≤ Subgroup.centralizer ({u} : Set G) := PhilipHall.Frame.le_centralizer_of_unique hu
   refine ⟨⟨r, h.three_le hJ, ⟨e'⟩⟩, ?_, orderOf_eq_prime (by rw [pow_two]; exact hu.sq)
     hu.ne_one, hcent, (Subgroup.normal_subgroupOf_iff_le_normalizer hcent).mpr
     (h.tight J hJ u hu), h.twoGroup J hJ⟩

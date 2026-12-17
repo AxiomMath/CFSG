@@ -20,22 +20,18 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenSixte
 public import CFSG.LocalAnalysis.UniquenessCase.FundamentalLie
 public import CFSG.Quasithin.H13.A5W1618f
 public import CFSG.LocalAnalysis.ComponentClassification.GS82PumpP1Defs
-public import CFSG.ClassicalInvolution.ModelFacts.OddCover
 public import CFSG.ClassicalInvolution.ModelFacts.StandardPairDichotomy
 public import CFSG.ClassicalInvolution.Models.LinearFrames
-public import CFSG.ClassicalInvolution.Models.LinearPairs
-public import CFSG.ClassicalInvolution.Models.OrthogonalPairs
-public import CFSG.ClassicalInvolution.Models.Transfer
 public import CFSG.ClassicalInvolution.Models.UnitaryFrames
-public import CFSG.ClassicalInvolution.Models.UnitaryPairs
 public import CFSG.LocalAnalysis.ComponentClassification.GS82PumpInputs
 public import CFSG.LocalAnalysis.ComponentClassification.GSFMMaximal
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeSteps
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitFrontier46
-public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitKGFieldClass
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLit39b
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.Defs
 public import CFSG.Open.GorensteinHaradaSectionalRankFourMilestoneDefs
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Anisotropic
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Standard
 
 public section
 
@@ -62,7 +58,7 @@ theorem alt_five_of_odd_central_extension
   have : Group.IsPerfect E := Group.isPerfect_def.mpr hperf
   have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by norm_num)
   have hc5 : Subgroup.center (alternatingGroup (Fin 5)) = ⊥ :=
-    CFSG.Walter.center_eq_bot_of_isSimpleGroup
+    HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot
       ⟨⟨Equiv.swap 0 1 * Equiv.swap 1 2, by decide⟩,
         ⟨Equiv.swap 0 1 * Equiv.swap 1 3, by decide⟩, by decide⟩
   have hcenter : Subgroup.center E = Z := by
@@ -86,7 +82,7 @@ theorem alt_five_of_odd_central_extension
       e.injective (by rw [hc1, map_one])
     exact (QuotientGroup.eq_one_iff x).mp h1
   have hdvd : Nat.card (Subgroup.center E) ∣ 2 := by
-    have h := uc22p20r_card_center_dvd_hopf (K := E) (X := alternatingGroup (Fin 5))
+    have h := StandardType.l05nL4s_card_center_dvd_hopfMultiplier (L := E) (X := alternatingGroup (Fin 5))
       ((QuotientGroup.quotientMulEquivOfEq hcenter).trans e)
     have h2 := CFSG.Alternating.Multipliers.hopfMultiplier_alternatingGroup_five.2
     rw [h2] at h
@@ -219,7 +215,7 @@ theorem seventeen_six_reductio_bot (D : Data G) (V₀ V : Subgroup G)
     (h15 : R17_15At D 𝔉 V₀ V L r q hC) (hV₀ : V₀ = ⊥) : False := by
   have hLM : CFSG.Open.IsSubnormal L D.M := hC.memL.1
   have hU : UniqueMax D.M (UC22.conjClosure D.M L) :=
-    uc22p22u_uniqueMax_mono D (TwelveTwentyThree.le_conjClosure D.M L)
+    uc22p22u_uniqueMax_mono D (InS3.Campbell340.le_conjClosure_self D.M L)
       (TwelveTwentyThree.conjClosure_le hLM.le) (h7 L r q hC).1
   have hL1 : barSub V₀ V hC.hyp125.isElemAbelian L ≠ ⊥ := by
     subst hV₀

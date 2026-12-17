@@ -6,6 +6,7 @@ public import Certificates.Kernel.Sporadic.Fi22.Five8124G
 public import Certificates.Kernel.Sporadic.Fi22.WordKit
 public import Certificates.Kernel.Fi22Reps.Final
 public import CFSG.Certificates.Kernel.Misc.PtOrbFSound
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -57,12 +58,7 @@ theorem card_fix_pe {t : ℕ} (ht : PP 3510 12 t) :
   exact ⟨fun e => congrArg Fin.val e, Fin.ext⟩
 
 theorem pG {k : ℕ} (hk : k < 2) : PP 3510 12 (Fi22CGT.F k) :=
-  PP_of_permOK hsz (allN_spec Fi22W.permG k hk)
-
-theorem gen_pe {k : ℕ} (hk : k < 2) : fi22GenPerm k = pe (Fi22CGT.F k) := by
-  unfold fi22GenPerm pe
-  rw [Fi22W.gen_eq hk]
-  rfl
+  PP_of_permOK KernelFi22Twist.szTX (allN_spec Fi22W.permG k hk)
 
 theorem smul_ent {t : ℕ} {g : J} (hT : RepE t g) (v : Fin 3510) :
     ((g • v : Fin 3510) : ℕ) = ent t v := by
@@ -71,19 +67,19 @@ theorem smul_ent {t : ℕ} {g : J} (hT : RepE t g) (v : Fin 3510) :
 theorem sigC_spec {S A G : ℕ → ℕ} (h : sigC S A G = true) {x : ℕ} (hx : x < 3510) :
     S (A x) = G (S x) := by
   unfold sigC at h
-  exact Nat.eq_of_beq_eq_true (allN_spec' h hx)
+  exact Nat.eq_of_beq_eq_true (Q3AG.allN_get h hx)
 
 theorem commC_spec {Y X : ℕ → ℕ} (h : commC Y X = true) {x : ℕ} (hx : x < 3510) :
     Y (X x) = X (Y x) := by
   unfold commC at h
-  exact Nat.eq_of_beq_eq_true (allN_spec' h hx)
+  exact Nat.eq_of_beq_eq_true (Q3AG.allN_get h hx)
 
 theorem orbC_spec {f : ℕ → ℕ → ℕ} {k r x c : ℕ} (h : orbC f k r x c = true) :
     orbClosed f k 3510 r x = true ∧ popF (closeF f k 3510 r (Nat.shiftLeft 1 x)) 3510 = c := by
   unfold orbC at h
-  rw [Fv8124.strictB_eq] at h
+  rw [CFSG.KS.PF.strictB_eqP] at h
   unfold orbClosed
-  rw [Fv8124.strictB_eq]
+  rw [CFSG.KS.PF.strictB_eqP]
   revert h
   cases closedF f k (nat_lit 3510) (closeF f k (nat_lit 3510) r (Nat.shiftLeft (nat_lit 1) x))
   · intro h
@@ -94,8 +90,6 @@ theorem orbC_spec {f : ℕ → ℕ → ℕ} {k r x c : ℕ} (h : orbC f k r x c 
 section Generic
 
 variable {n : ℕ}
-
-theorem app2 (f g : Equiv.Perm (Fin n)) (x : Fin n) : (f * g) x = f (g x) := rfl
 
 theorem app3 (f g h : Equiv.Perm (Fin n)) (x : Fin n) : (f * g * h) x = f (g (h x)) := rfl
 
@@ -109,16 +103,12 @@ theorem pow3_app {f : Equiv.Perm (Fin n)} (h : f ^ 3 = 1) (x : Fin n) : f (f (f 
   have e := congrArg (fun g : Equiv.Perm (Fin n) => g x) h
   simpa only [pow_succ, pow_zero, one_mul, Equiv.Perm.mul_apply, Equiv.Perm.one_apply] using e
 
-theorem comm_app {f g : Equiv.Perm (Fin n)} (h : f * g = g * f) (x : Fin n) :
-    f (g x) = g (f x) :=
-  congrArg (fun k : Equiv.Perm (Fin n) => k x) h
-
 end Generic
 
 theorem sigma_eq {s A G : ℕ} {g : J} (hs : PP 3510 12 s) (hG : PP 3510 12 G) (hA : RepE A g)
     (h : sigC (ev s) (ent A) (ev G) = true) : pe s * MulAction.toPerm g = pe G * pe s := by
   refine ext_val fun v => ?_
-  rw [app2, app2, toPerm_app, pe_apply hs, pe_apply hG, pe_apply hs, smul_ent hA]
+  rw [CFSG.burnsideF48t_perm_mul_apply, CFSG.burnsideF48t_perm_mul_apply, toPerm_app, pe_apply hs, pe_apply hG, pe_apply hs, smul_ent hA]
   exact sigC_spec h v.2
 
 theorem X_apply {s t : ℕ} {g : J} (hs : PP 3510 12 s) (hT : RepE t g) (v : Fin 3510) :
@@ -132,7 +122,7 @@ theorem lt_mem {s : Set (Equiv.Perm (Fin 3510))} {g : Equiv.Perm (Fin 3510)}
 theorem okS' : isP S = true ∧ sigC (ev S) (ent (LT 0)) (ev (Fi22CGT.F 0)) = true ∧
     sigC (ev S) (ent (LT 1)) (ev (Fi22CGT.F 1)) = true := by
   have h := okS
-  simp only [Fv8124.strictB_eq] at h
+  simp only [CFSG.KS.PF.strictB_eqP] at h
   unfold chkS at h
   simp only [Bool.and_eq_true] at h
   exact ⟨h.1.1, h.1.2, h.2⟩
@@ -152,8 +142,8 @@ theorem rep_sigma : ∀ v : Fin 3510,
 
 theorem okY' {j : ℕ} (hj : j < 2) : chkY S (Fi22X.inv S) (xT 3) (Y j) = true := by
   have h := okY
-  simp only [Fv8124.strictB_eq] at h
-  exact allN_spec' h hj
+  simp only [CFSG.KS.PF.strictB_eqP] at h
+  exact Q3AG.allN_get h hj
 
 theorem letJ0 : CFSG.KD.Fi22Reps.letJ 0 = a := by simp [CFSG.KD.Fi22Reps.letJ]
 
@@ -166,7 +156,7 @@ theorem sigma_facts : pe S * MulAction.toPerm a = fi22GenPerm 0 * pe S ∧
   have r1 := LTRep 1
   rw [letJ0] at r0
   rw [letJ1] at r1
-  rw [gen_pe (by norm_num), gen_pe (by norm_num)]
+  rw [Cent17336.gen_pe (by norm_num), Cent17336.gen_pe (by norm_num)]
   exact ⟨sigma_eq pS (pG (by norm_num)) r0 h0, sigma_eq pS (pG (by norm_num)) r1 h1⟩
 
 theorem fix_facts : Nat.card {v : Fin 3510 // xRep 0 • v = v} = 0 ∧
@@ -177,7 +167,7 @@ theorem fix_facts : Nat.card {v : Fin 3510 // xRep 0 • v = v} = 0 ∧
   have c1 := okC1
   have c2 := okC2
   have c3 := okC3
-  simp only [Fv8124.strictB_eq] at c0 c1 c2 c3
+  simp only [CFSG.KS.PF.strictB_eqP] at c0 c1 c2 c3
   rw [card_fix (rep_xT (by norm_num)), card_fix (rep_xT (by norm_num)),
     card_fix (rep_xT (by norm_num)), card_fix (rep_xT (by norm_num))]
   exact ⟨Nat.eq_of_beq_eq_true c0, Nat.eq_of_beq_eq_true c1, Nat.eq_of_beq_eq_true c2,
@@ -200,7 +190,7 @@ theorem y_facts {j : ℕ} (hj : j < 2) :
     exact ne_of pY PP_id h1
   · have hT := rep_xT (k := 3) (by norm_num)
     refine ext_val fun v => ?_
-    rw [app2 (pe (Y j)), app2 _ (pe (Y j)), pe_apply pY, X_apply pS hT, X_apply pS hT,
+    rw [CFSG.burnsideF48t_perm_mul_apply (pe (Y j)), CFSG.burnsideF48t_perm_mul_apply _ (pe (Y j)), pe_apply pY, X_apply pS hT, X_apply pS hT,
       pe_apply pY]
     exact commC_spec hc v.2
 
@@ -255,7 +245,7 @@ theorem card_pair : 1260 ≤ Nat.card (Subgroup.closure
     simp only [Bool.and_eq_true] at h
     exact h.1.1.1.1)
   have h := okO
-  simp only [Fv8124.strictB_eq] at h
+  simp only [CFSG.KS.PF.strictB_eqP] at h
   exact card_pair_gen (fun x => (pe_apply pY0 x).symm) (fun x => (pe_apply pY1 x).symm) h
 
 theorem pump_facts :
@@ -282,10 +272,10 @@ theorem q2_mem : pe Q2 ∈ fi22FiveQ := by
 theorem row_facts {i : ℕ} (hi : i < 60) :
     rowF (ev (Fv8124E.T i)) (ev Q2) fi22FiveKeyPts (Nat.beq (Fv8124E.T i) idP) = true := by
   have h := okF
-  rw [Fv8124.strictB_eq] at h
+  rw [CFSG.KS.PF.strictB_eqP] at h
   unfold rowsF at h
-  have h' := allN_spec' h hi
-  rw [Fv8124.strictB_eq] at h'
+  have h' := Q3AG.allN_get h hi
+  rw [CFSG.KS.PF.strictB_eqP] at h'
   exact h'
 
 theorem mem_D0_of_three
@@ -346,7 +336,7 @@ theorem comm_of_commC {t q : ℕ} (pT : PP 3510 12 t) (pq : PP 3510 12 q)
     (hc : pe t * pe q = pe q * pe t) : commC (ev t) (ev q) = true := by
   unfold commC
   refine Orb.allN_iff.2 fun x hx => ?_
-  have e := congrArg Fin.val (comm_app hc ⟨x, hx⟩)
+  have e := congrArg Fin.val (CFSG.perm_comm_apply hc ⟨x, hx⟩)
   rw [pe_apply pT, pe_apply pq, pe_apply pq, pe_apply pT] at e
   change ev t (ev q x) = ev q (ev t x) at e
   change Nat.beq (ev t (ev q x)) (ev q (ev t x)) = true

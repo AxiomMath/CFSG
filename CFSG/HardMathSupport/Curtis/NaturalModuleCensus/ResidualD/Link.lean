@@ -66,14 +66,6 @@ end
 variable {n : ℕ} {F : Type} [Field F] [Finite F] [CharP F 2]
 
 omit [Finite F] [CharP F 2] in
-theorem exists_smul_mulVec_of_mk_eq' {σ : Type} [Fintype σ] [DecidableEq σ] {K : Type} [Field K]
-    {Q₀ : (σ → K) → K} {A B : StatedOmega Q₀}
-    (h : (QuotientGroup.mk A : StatedProj (StatedOmega Q₀)) = QuotientGroup.mk B) :
-    ∃ d : K, ∀ x : σ → K, ((A : GL σ K) : Matrix σ σ K) *ᵥ x =
-      d • (((B : GL σ K) : Matrix σ σ K) *ᵥ x) :=
-  CFSG.Open.StatedAPI.exists_smul_mulVec_of_mk_eq h
-
-omit [Finite F] [CharP F 2] in
 theorem two_le_finrank_flagSpace (hn : 4 ≤ n) (c : Fin n → ℤ) (h0 : 1 ≤ c ⟨0, by omega⟩)
     (h1 : 1 ≤ c ⟨1, by omega⟩) : 2 ≤ Module.finrank F (flagSpace F c) := by
   let f : Fin 2 → Fin n ⊕ Fin n := fun j => .inl ⟨j.val, by have := j.isLt; omega⟩
@@ -194,7 +186,7 @@ theorem exists_conj_data_plus (hn : 4 ≤ n) {Y : Type} [Group Y] [Finite Y]
       rw [Matrix.mulVecLin_apply]
       have hek : (QuotientGroup.mk A : StatedProj (StatedOmega (StatedQuadPlus n F))) =
           QuotientGroup.mk (Ag * genΩ hn3 x * Ag⁻¹) := by rw [hA, hπx]
-      obtain ⟨d, hd⟩ := exists_smul_mulVec_of_mk_eq' hek
+      obtain ⟨d, hd⟩ := Open.StatedAPI.exists_smul_mulVec_of_mk_eq hek
       rw [hd]
       refine Submodule.smul_mem _ _ ⟨spinMatrix (quadPlus n F) x *ᵥ v, ?_, ?_⟩
       · rw [spinMatrix_mulVec]

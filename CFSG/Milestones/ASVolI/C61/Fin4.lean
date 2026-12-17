@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Milestones.ASVolI.C61.Fin2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -41,13 +42,13 @@ include hκ in
 theorem burnsideC56_finL_N (X : Subgroup ↥Λ) :
     (⊤ : Subgroup ↥Λ).map κ ⊓ Subgroup.normalizer ((X.map κ : Subgroup G') : Set G') =
       ((⊤ : Subgroup ↥Λ) ⊓ Subgroup.normalizer (X : Set ↥Λ)).map κ :=
-  (burnsideC56_tr_normalizer hκ ⊤ X).symm
+  (burnsideA315y_map_inf_normalizer hκ ⊤ X).symm
 
 theorem burnsideC56_finL_N' (X : Subgroup ↥Λ) :
     Λ ⊓ Subgroup.normalizer ((X.map Λ.subtype : Subgroup G) : Set G) =
       ((⊤ : Subgroup ↥Λ) ⊓ Subgroup.normalizer (X : Set ↥Λ)).map Λ.subtype := by
-  have := burnsideC56_tr_normalizer Λ.subtype_injective ⊤ X
-  rw [burnsideC56_fin_top] at this
+  have := burnsideA315y_map_inf_normalizer Λ.subtype_injective ⊤ X
+  rw [map_top_subtype] at this
   exact this.symm
 
 end Dict

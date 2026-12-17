@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch10SecE9ZB
 public import CFSG.Quasithin.Vol2.Ch10SecE9U
 public import CFSG.Quasithin.Vol2.Ch10SecB6Lt
 public import CFSG.Quasithin.Vol2.Ch10SecB6Prep
+import CFSG.Shared.Quasithin.Vol2.Ch1ModO2_2
 
 public section
 
@@ -26,7 +27,7 @@ theorem inf_oddCore_eq_bot {Q : Type} [Group Q] [Finite Q] {I K : Subgroup Q} (h
   have : ((CFSG.oddCore ↥I).comap (Subgroup.inclusion hKI)).Normal :=
     Subgroup.Normal.comap inferInstance _
   have hodd : Odd (Nat.card ((CFSG.oddCore ↥I).comap (Subgroup.inclusion hKI))) :=
-    (CFSG.ABGLocalTools.odd_card_oddCore (H := ↥I)).of_dvd_nat
+    (GH74.GLS.SP.Local.zstar_odd_card_oddCore (H := ↥I)).of_dvd_nat
       (Subgroup.card_comap_dvd_of_injective _ _ (Subgroup.inclusion_injective hKI))
   have hbot := eq_bot_of_normal_of_odd h24 e hodd
   rw [eq_bot_iff]
@@ -69,11 +70,11 @@ theorem false_of_le (hList : Vol2Native.A312ListFactsCat)
   have h5X : ¬ 5 ∣ Nat.card (modO2Image H X) := E9.not_dvd_card_of_sl3 hX (by norm_num) (by omega)
   have hQ := Vol2Native.sqtkHypCat_quotient_of_pCoreOf_ne_bot hK hH2
   obtain ⟨L', -, -, huniq, hcases⟩ := a312Refined_of_facts hList hSL2 h36 h37 h39 hQ _
-    (isSylowTwoOf_modO2Image hS) _ (modO2Image_mem_lFamily hS hXH hXfam)
+    (P134.sylow_bar hS) _ (modO2Image_mem_lFamily hS hXH hXfam)
   obtain rfl : modO2Image H I = L' :=
-    huniq _ (modO2Image_mem_cComp hIc) (modO2Image_mono' hXI)
-  have hKI' : modO2Image H K ≤ modO2Image H I := modO2Image_mono' hKI
-  have hXI' : modO2Image H X ≤ modO2Image H I := modO2Image_mono' hXI
+    huniq _ (modO2Image_mem_cComp hIc) (L32A.modO2Image_mono hXI)
+  have hKI' : modO2Image H K ≤ modO2Image H I := L32A.modO2Image_mono hKI
+  have hXI' : modO2Image H X ≤ modO2Image H I := L32A.modO2Image_mono hXI
   rcases hcases with heq | ⟨-, hcase⟩ | ⟨-, hnonq⟩
   ·
     exact hpX (hpK.trans (Subgroup.card_dvd_of_le (heq ▸ hKI')))

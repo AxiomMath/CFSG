@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma44a
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -14,8 +15,8 @@ omit [Finite X] in
 theorem map_conj_inf_centralizer {g τ : X} (hg : g ∈ centralizer ({t} : Set X)) :
     (centralizer ({t} : Set X) ⊓ centralizer {τ}).map (MulAut.conj g).toMonoidHom =
       centralizer ({t} : Set X) ⊓ centralizer {g * τ * g⁻¹} := by
-  rw [Subgroup.map_inf_eq _ _ _ (MulAut.conj g).injective, map_conj_centralizer,
-    map_conj_centralizer]
+  rw [Subgroup.map_inf_eq _ _ _ (MulAut.conj g).injective, map_conj_cen,
+    map_conj_cen]
   congr 2
   have : g * t = t * g := mem_centralizer_singleton_iff.mp hg
   rw [this, mul_inv_cancel_right]
@@ -43,7 +44,7 @@ theorem factorization_two_succ {p f : ℕ} (hp : Odd p) (hf : Even f) :
   have hq : p ^ (k + k) + 1 = 2 * (2 * (m ^ 2 + m) + 1) := by
     rw [← two_mul, pow_mul', hm]
     ring
-  rw [hq, Nat.factorization_mul two_ne_zero (by omega), Finsupp.add_apply,
+  rw [hq, Nat.factorization_mul two_ne_zero (by omega), add_apply,
     Nat.Prime.factorization_self Nat.prime_two, Nat.factorization_eq_zero_of_not_dvd (by omega)]
 
 namespace Standing.Setup42
@@ -65,7 +66,7 @@ theorem rho_not_mem_of_not_mem_T (hσ : Setup42 h hS w z) {τ : X} (hτS : τ �
   have h2 := h.mem_zpowers_of_rho_eq_one hS (S.mul_mem (S.inv_mem hxS) hτS) hk
   apply hτT
   rw [show τ = x * (x⁻¹ * τ) by group]
-  exact mul_mem hxT (mem_sup_left (mem_sup_left h2))
+  exact mul_mem hxT (Subgroup.mem_sup_left (Subgroup.mem_sup_left h2))
 
 theorem dihedral_CL_of_not_mem_T (hI : AutPSL2InvolutionInput) (hσ : Setup42 h hS w z)
     {τ : X} (hτS : τ ∈ S) (hτT : τ ∉ zpowers t ⊔ (S ⊓ L) ⊔ zpowers w) (hτ2 : τ ^ 2 = 1) :
@@ -104,7 +105,7 @@ theorem isSylowOf_z_CL_of_not_mem_T (hI : AutPSL2InvolutionInput) (hσ : Setup42
       exact even_iff_two_dvd.mp this
     omega
   rw [hcard, DihedralGroup.nat_card, hq, Nat.factorization_mul (by omega) Nat.card_pos.ne',
-    Finsupp.add_apply, factorization_two_succ hodd heven, Nat.factorization_eq_zero_of_not_dvd
+    add_apply, factorization_two_succ hodd heven, Nat.factorization_eq_zero_of_not_dvd
       ((Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mp (coprime_card_ker_barMap _)), add_zero,
     pow_one]
 

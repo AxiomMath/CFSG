@@ -9,7 +9,6 @@ public import Certificates.Kernel.ThCent.Leaves
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.ShortRoot
-public import CFSG.Foundations
 public import CFSG.GroupTheory.HallHigmanPiCore
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Prop22
 public import CFSG.Holt.Centralizer
@@ -34,7 +33,6 @@ public import CFSG.RankThree.PartOne.S8.Statements
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 public import CFSG.StronglyEmbedded
 public import CFSG.StronglyEmbedded.BenderNormalSeries
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.IG1114
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
@@ -45,6 +43,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.ZJTheorem
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.GW1965RemarkDGroup
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29Helpers
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -53,21 +52,11 @@ namespace CFSG.RankThree.PartOne.N143.T2
 open CFSG CFSG.Assembly CFSG.RankThree.PartTwo
 open CFSG.HardMathSupport.Solomon.LocalBalance.Lemma25Ns (IsLThreeEps)
 
-theorem finiteField_card_primePow (K : Type) [Field K] [Finite K] :
-    ∃ p n : ℕ, p.Prime ∧ 1 ≤ n ∧ Nat.card K = p ^ n := by
-  let : Fintype K := Fintype.ofFinite K
-  obtain ⟨p, -, n, hp, hn⟩ := FiniteField.card' K
-  refine ⟨p, (n : ℕ), hp, ?_, ?_⟩
-  · have := n.pos
-    omega
-  · rw [Nat.card_eq_fintype_card]
-    exact hn
-
 theorem pRank_three_le_two_of_isLThreeEps {Y : Type} [Group Y] [Finite Y] (h : IsLThreeEps Y) :
     CFSG.Open.pRank 3 (⊤ : Subgroup Y) ≤ 2 := by
   obtain ⟨K, _, hK, hmod, ⟨e⟩⟩ | ⟨K, _, hK, q, hcard, hq, ⟨e⟩⟩ := h
   ·
-    obtain ⟨p, f, hp, hf, hKc⟩ := finiteField_card_primePow K
+    obtain ⟨p, f, hp, hf, hKc⟩ := GH74.Generic.exists_prime_pow_card K
     have hmod' : p ^ f % 3 = 1 := by
       rw [← hKc]
       exact hmod
@@ -76,7 +65,7 @@ theorem pRank_three_le_two_of_isLThreeEps {Y : Type} [Group Y] [Finite Y] (h : I
       hp hf hKc h3
     exact (CFSG.SectionRank.pRank_top_eq_of_mulEquiv (by norm_num : 1 < 3) e).trans_le hr
   ·
-    obtain ⟨p, n, hp, -, hKc⟩ := finiteField_card_primePow K
+    obtain ⟨p, n, hp, -, hKc⟩ := GH74.Generic.exists_prime_pow_card K
     have hpn : p ^ n = q ^ 2 := hKc.symm.trans hcard
     have hqdvd : q ∣ p ^ n := by
       rw [hpn]

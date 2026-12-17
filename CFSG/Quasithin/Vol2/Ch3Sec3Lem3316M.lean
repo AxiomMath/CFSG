@@ -1,6 +1,11 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3316J
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -58,7 +63,7 @@ theorem j1_step {T M L D : Subgroup G} (h : Hyp331 G T M L D) (hJ1 : FactJ1Norm3
         have h2 := (CFSG.pCore_isPGroup (p := 2) (G := ↥Y)).map f
         rw [h1] at h2
         obtain ⟨k, hk⟩ := (h2.of_equiv Subgroup.topEquiv).exists_card_eq
-        rw [card_alt 5 (by norm_num)] at hk
+        rw [Vol2.Ch10.SecA.card_alt 5 (by norm_num)] at hk
         have h3 : 3 ∣ 2 ^ k := by rw [← hk]; decide
         have := Nat.prime_three.dvd_of_dvd_pow h3
         norm_num at this
@@ -153,7 +158,7 @@ theorem j1_step {T M L D : Subgroup G} (h : Hyp331 G T M L D) (hJ1 : FactJ1Norm3
         g ∈ Nmap := by
       intro g hg hgT
       refine ⟨⟨g, hg⟩, ?_, rfl⟩
-      exact L3316.mem_normalizer_inf (L3312.mk_mem_normalizer_modO2Image hg hgT) (hCbN _)
+      exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (L3312.mk_mem_normalizer_modO2Image hg hgT) (hCbN _)
     intro g hg
     have hgH : g ∈ H₁ := (sup_le hTH hDH) hg
     have hgN : g ∈ Subgroup.normalizer (T : Set G) := by rw [h.ND]; exact hg

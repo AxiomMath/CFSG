@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.U4ParPoint
 public import CFSG.Quasithin.Background.A3ComponentsBasic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -185,37 +186,11 @@ section SL2
 
 variable (F : Type) [Field F] [CharP F 2]
 
-theorem center_sl2_eq_bot_of_charTwo :
-    Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F) = ⊥ := by
-  rw [eq_bot_iff]
-  intro A hA
-  obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hA
-  rw [Fintype.card_fin] at hr
-  have hr1 : r = 1 := by
-    have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
-    have h1 : (r + 1) * (r + 1) = 0 := by linear_combination hr + (r + 1) * h2
-    have h3 := mul_self_eq_zero.mp h1
-    rw [add_eq_zero_iff_eq_neg, CharTwo.neg_eq] at h3
-    exact h3
-  rw [Subgroup.mem_bot]
-  ext i j
-  rw [← hrA, hr1]
-  simp
-
 @[expose] noncomputable def sl2U : Matrix.SpecialLinearGroup (Fin 2) F :=
   ⟨!![1, 1; 0, 1], by simp [det_fin_two]⟩
 
 @[expose] noncomputable def sl2L : Matrix.SpecialLinearGroup (Fin 2) F :=
   ⟨!![1, 0; 1, 1], by simp [det_fin_two]⟩
-
-omit [CharP F 2] in
-theorem exists_sl2_ne_comm : ∃ A B : Matrix.SpecialLinearGroup (Fin 2) F, A * B ≠ B * A := by
-  refine ⟨sl2U F, sl2L F, fun hc => ?_⟩
-  have hm := congrArg (fun A : Matrix.SpecialLinearGroup (Fin 2) F =>
-    (A : Matrix (Fin 2) (Fin 2) F)) hc
-  simp only [Matrix.SpecialLinearGroup.coe_mul] at hm
-  have := congrFun (congrFun hm 0) 0
-  simp [sl2U, sl2L, Matrix.mul_apply, Fin.sum_univ_two] at this
 
 theorem isSimpleGroup_sl2_of_charTwo (h4 : 4 ≤ Nat.card F) :
     IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 2) F) := by
@@ -223,7 +198,7 @@ theorem isSimpleGroup_sl2_of_charTwo (h4 : 4 ≤ Nat.card F) :
     Matrix.ProjectiveSpecialLinearGroup.rank_two_simple h4
   let e : Matrix.SpecialLinearGroup (Fin 2) F ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 2) F :=
     QuotientGroup.quotientBot.symm.trans
-      (QuotientGroup.quotientMulEquivOfEq (center_sl2_eq_bot_of_charTwo F).symm)
+      (QuotientGroup.quotientMulEquivOfEq (center_specialLinear_two_eq_bot F).symm)
   exact e.isSimpleGroup
 
 theorem commutator_sl2_eq_top_of_charTwo (h4 : 4 ≤ Nat.card F) :
@@ -235,7 +210,7 @@ theorem commutator_sl2_eq_top_of_charTwo (h4 : 4 ≤ Nat.card F) :
     ⁅(⊤ : Subgroup (Matrix.SpecialLinearGroup (Fin 2) F)),
       (⊤ : Subgroup (Matrix.SpecialLinearGroup (Fin 2) F))⁆ with h0 | h0
   · exfalso
-    obtain ⟨A, B, hAB⟩ := exists_sl2_ne_comm F
+    obtain ⟨A, B, hAB⟩ := sl2_noncomm F
     have hmem := Subgroup.commutator_mem_commutator (Subgroup.mem_top A) (Subgroup.mem_top B)
     rw [h0, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hmem
     exact hAB hmem
@@ -245,10 +220,10 @@ theorem not_isPGroup_sl2_of_charTwo [Finite F] :
     ¬ IsPGroup 2 (Matrix.SpecialLinearGroup (Fin 2) F) := by
   intro hp
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨A, B, hAB⟩ := exists_sl2_ne_comm F
+  obtain ⟨A, B, hAB⟩ := sl2_noncomm F
   have : Nontrivial (Matrix.SpecialLinearGroup (Fin 2) F) := ⟨⟨A * B, B * A, hAB⟩⟩
   have hc := hp.center_nontrivial
-  rw [center_sl2_eq_bot_of_charTwo] at hc
+  rw [center_specialLinear_two_eq_bot] at hc
   exact (Subgroup.nontrivial_iff_ne_bot _).mp hc rfl
 
 end SL2
@@ -469,3 +444,65 @@ theorem pCoreOf_perfectCore_parP2_comm {x y : hypSU h 2 0}
   radQ2_comm h (pCoreOf_perfectCore_parP2_le_radQ2 h hx) (pCoreOf_perfectCore_parP2_le_radQ2 h hy)
 
 end CFSG.Quasithin.H13.U4Par
+
+end
+
+namespace CFSG.Quasithin.H13.Sec53F.Unit
+open scoped Pointwise
+open Matrix
+open CFSG.Quasithin
+open CFSG.ClassicalGroups.UnitaryFlag
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
+open CFSG.Quasithin.H13.U4Par
+variable {m : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 m K)
+
+public theorem parP_inf_parP2 : parP h ⊓ parP2 h = hypBorel h 2 0 := by
+  ext g
+  rw [Subgroup.mem_inf, mem_hypBorel]
+  constructor
+  · rintro ⟨h1, h2⟩ i hi1 hi2
+    interval_cases i
+    · exact MulAction.mem_stabilizer_iff.mp h1
+    · exact MulAction.mem_stabilizer_iff.mp h2
+  · intro hg
+    exact ⟨MulAction.mem_stabilizer_iff.mpr (hg 1 le_rfl (by norm_num)),
+      MulAction.mem_stabilizer_iff.mpr (hg 2 (by norm_num) le_rfl)⟩
+
+end CFSG.Quasithin.H13.Sec53F.Unit
+
+namespace CFSG.Quasithin.F112R.St84
+open Matrix
+open CFSG.Quasithin
+open CFSG.Quasithin.H13
+open CFSG.ClassicalGroups.UnitaryFlag
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.Quasithin.H13.U4Par
+open scoped MatrixGroups
+
+public theorem radQ2_le_hypUnitriangular_ptv {m : ℕ} {K : Type} [Field K]
+    (h : UnitaryFieldData 2 m K) : radQ2 h ≤ hypUnitriangular h 2 0 := by
+  intro g hg
+  obtain ⟨a1, -, a3, a4, a5, a6, a7, a8, a9, a10, -, a12⟩ := hg
+  refine mem_hypUnitriangular.mpr ⟨?_, fun a => ?_⟩
+  · intro i j hij
+    rcases ix_cases i with rfl | rfl | rfl | rfl <;>
+      rcases ix_cases j with rfl | rfl | rfl | rfl <;> simp at hij <;> assumption
+  · rcases ix_cases a with rfl | rfl | rfl | rfl <;> assumption
+
+end CFSG.Quasithin.F112R.St84
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLevi
+open Matrix
+open CFSG.ClassicalGroups.UnitaryFlag
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.Quasithin.H13.U4Par
+variable {m : ℕ} {K : Type} [Field K]
+
+public theorem rho2_eq_one_of_mem_radQ2 (h : UnitaryFieldData 2 m K) {g : hypSU h 2 0}
+    (hg : g ∈ radQ2 h) : rho2 h g = 1 := by
+  obtain ⟨a1, a2, a3, a4, -⟩ := hg
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [rho2, a1, a2, a3, a4]
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLevi

@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.Generic.S45.LG4Defs
 public import CFSG.GH74.GLS.TwoThin.ClassCongr
 public import CFSG.GH74.Generic.S45.PumpTail
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -147,7 +148,7 @@ theorem pump_tail_g4 {X : Type} [Group X] [Finite X] (hX : Gen4 X)
   have hzJ : z ∉ J := by
     intro hzJ
     have : (⟨z, hzJ⟩ : ↥J) = 1 := by
-      apply eq_one_of_central_of_simple hsimple hnab
+      apply eq_one_of_central_simple hsimple hnab
       intro w
       exact Subtype.ext (hzc w)
     exact hz1 (congrArg Subtype.val this)

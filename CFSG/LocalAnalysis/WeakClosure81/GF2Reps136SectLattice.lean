@@ -154,7 +154,7 @@ theorem w1369_alt_odd {U C : Subgroup W} {X : Subgroup (MulAut W)} (hX : StabPai
     exact hcop
   have hxq : xbar (QuotientGroup.mk ⟨u, hu⟩) = QuotientGroup.mk ⟨u, hu⟩ := by
     have hqmem : QuotientGroup.mk ⟨u, hu⟩ ∈ fixV (Subgroup.zpowers (xbar ^ m)) :=
-      (mem_fixV_zpowers (xbar ^ m) (QuotientGroup.mk ⟨u, hu⟩)).mpr hfq
+      (ASVolI.ChH.mem_fixV_zpowers (xbar ^ m) (QuotientGroup.mk ⟨u, hu⟩)).mpr hfq
     exact hqmem xbar hmem
   have hq1 : ((⟨u, hu⟩ : ↥U) : Sect U C) = 1 := hfix _ hxq
   exact Subgroup.mem_subgroupOf.mp

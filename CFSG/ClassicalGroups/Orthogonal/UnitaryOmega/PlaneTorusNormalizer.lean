@@ -446,19 +446,13 @@ private theorem normPlaneTorus_exists_coord_perm {m p : ℕ} [Fact p.Prime] (hm 
   have hinj := normPlaneTorus_support_index_injective (E := E) hm hpq hχ hφ hπf
   exact ⟨Equiv.ofBijective πf (Finite.injective_iff_bijective.mp hinj), hπf⟩
 
-private theorem normPlaneTorus_apply_pair {m p : ℕ} (hm : 2 ≤ m) (hpq : p ∣ 2 ^ f + 1)
-    (χ : Multiplicative (ZMod p) →* Kˣ) (s : Fin m → Multiplicative (ZMod p))
-    (v : (F × F) × (Fin m → K)) :
-    (normPlaneTorus E hm hpq χ s : normOmega E m).1 v =
-      (v.1, fun j => (χ (s j) : K) * v.2 j) := rfl
-
 private theorem normPlaneTorus_apply_piVec {m p : ℕ} (hm : 2 ≤ m) (hpq : p ∣ 2 ^ f + 1)
     (χ : Multiplicative (ZMod p) →* Kˣ) (s : Fin m → Multiplicative (ZMod p)) (j : Fin m)
     (y : K) :
     (normPlaneTorus E hm hpq χ s : normOmega E m).1
         (((0, 0) : F × F), Pi.single (M := fun _ => K) j y) =
       (((0, 0) : F × F), Pi.single (M := fun _ => K) j ((χ (s j) : K) * y)) := by
-  rw [normPlaneTorus_apply_pair]
+  rw [normPlaneTorus_apply]
   refine Prod.ext rfl (funext fun l => ?_)
   show (χ (s l) : K) * Pi.single (M := fun _ => K) j y l =
     Pi.single (M := fun _ => K) j ((χ (s j) : K) * y) l

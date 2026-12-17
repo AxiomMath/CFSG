@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.InductionSylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -9,50 +10,6 @@ namespace CFSG.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoTwelve
 open Subgroup CFSG.Semidihedral.Principal.PrimewiseScalar
 
 variable {G : Type} [Group G]
-
-theorem card_sup_mul_card_inf {X Y : Subgroup G} (h : X ≤ normalizer (Y : Set G)) :
-    Nat.card (X ⊔ Y : Subgroup G) * Nat.card (X ⊓ Y : Subgroup G) = Nat.card X * Nat.card Y := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer h
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer h
-  have e := QuotientGroup.quotientInfEquivProdNormalizerQuotient X Y h
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (Y.subgroupOf X)
-  have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup (Y.subgroupOf (X ⊔ Y))
-  have h3 : Nat.card (Y.subgroupOf X) = Nat.card (X ⊓ Y : Subgroup G) := by
-    rw [← Subgroup.card_map_of_injective X.subtype_injective, Subgroup.subgroupOf_map_subtype,
-      inf_comm]
-  have h4 : Nat.card (Y.subgroupOf (X ⊔ Y)) = Nat.card Y :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe le_sup_right).toEquiv
-  rw [h2, h4, h1, h3, Nat.card_congr e.toEquiv]
-  ring
-
-theorem card_sup_of_inf_eq_bot {X Y : Subgroup G} (h : X ≤ normalizer (Y : Set G))
-    (hb : X ⊓ Y = ⊥) : Nat.card (X ⊔ Y : Subgroup G) = Nat.card X * Nat.card Y := by
-  have := card_sup_mul_card_inf h
-  rwa [hb, Subgroup.card_bot, mul_one] at this
-
-theorem exists_mul_of_mem_sup {X Y : Subgroup G} (h : X ≤ normalizer (Y : Set G)) {g : G}
-    (hg : g ∈ X ⊔ Y) : ∃ x ∈ X, ∃ y ∈ Y, x * y = g := by
-  have hg' : g ∈ ((X ⊔ Y : Subgroup G) : Set G) := hg
-  rw [Subgroup.coe_mul_of_left_le_normalizer_right X Y h] at hg'
-  obtain ⟨x, hx, y, hy, rfl⟩ := hg'
-  exact ⟨x, hx, y, hy, rfl⟩
-
-theorem le_normalizer_of_commute {X Y : Subgroup G} (h : ∀ x ∈ X, ∀ y ∈ Y, x * y = y * x) :
-    X ≤ normalizer (Y : Set G) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    rw [h x hx y hy, mul_inv_cancel_right]
-    exact hy
-  · intro hy
-    have hc := h x hx _ hy
-    have h1 : x⁻¹ * (x * y * x⁻¹) * x = x * y * x⁻¹ := by
-      rw [mul_assoc, ← hc, ← mul_assoc, inv_mul_cancel, one_mul]
-    rw [show x⁻¹ * (x * y * x⁻¹) * x = y by group] at h1
-    rw [h1]
-    exact hy
 
 theorem oddCoreOf_map_conj (C : Subgroup G) (g : G) :
     oddCoreOf (C.map (MulAut.conj g).toMonoidHom) =
@@ -78,7 +35,7 @@ theorem mem_normalizer_oddCoreOf {C : Subgroup G} {g : G} (hg : g ∈ normalizer
 theorem le_of_odd_of_card_eq_two_mul [Finite G] {V X B : Subgroup G} (hXV : X ≤ V)
     (hV : V ≤ normalizer (X : Set G)) (hcard : Nat.card V = 2 * Nat.card X) (hBV : B ≤ V)
     (hodd : Odd (Nat.card B)) : B ≤ X := by
-  have h1 := card_sup_mul_card_inf (hBV.trans hV)
+  have h1 := nfCard_sup_mul_card_inf (hBV.trans hV)
   have h2 : Nat.card (B ⊔ X : Subgroup G) ∣ 2 * Nat.card X :=
     hcard ▸ Subgroup.card_dvd_of_le (sup_le hBV hXV)
   obtain ⟨d, hd⟩ := Subgroup.card_dvd_of_le (le_sup_right : X ≤ B ⊔ X)
@@ -145,13 +102,6 @@ theorem card_oddCoreOf_mul_of_isCyclic [Finite G] {C P : Subgroup G} (hP : IsSyl
     le_antisymm (Nat.le_of_dvd Nat.card_pos hdvd) (Subgroup.card_le_of_le hle)
   rw [hO, heq, hcardQ, hmul]
 
-theorem oddCore_eq_pPrimeCore (X : Type) [Group X] [Finite X] :
-    CFSG.oddCore X = CFSG.pPrimeCore 2 X := by
-  apply le_antisymm
-  · exact sSup_le fun N hN => le_sSup ⟨hN.1, Nat.coprime_two_left.mpr hN.2⟩
-  · have hn : (CFSG.pPrimeCore 2 X).Normal := CFSG.pPrimeCore_normal
-    exact le_sSup ⟨hn, Nat.coprime_two_left.mp (CFSG.pPrimeCore_coprime_card (G := X) (p := 2))⟩
-
 theorem exists_mul_oddCoreOf_of_quaternion [Finite G] {X T : Subgroup G} {z : G}
     (hz : orderOf z = 2) (hT : IsSylowOf X 2 T) (hzT : z ∈ T)
     (hquat : Nonempty (T ≃* QuaternionGroup 2)) :
@@ -175,28 +125,14 @@ theorem exists_mul_oddCoreOf_of_quaternion [Finite G] {X T : Subgroup G} {z : G}
     rwa [hzord, sq] at this
   intro g hg
   obtain ⟨c, hc, k, hk, hgck⟩ := CFSG.Adapters.eq_centralizer_mul_oddCore hzz hcen ⟨g, hg⟩
-  rw [oddCore_eq_pPrimeCore] at hk
+  rw [GH74.Uniqueness.SU.SU13.TB.oddCore_eq_pPrimeCore] at hk
   refine ⟨c.1, Subgroup.mem_inf.mpr ⟨c.2, ?_⟩, k.1, ⟨k, hk, rfl⟩, congrArg Subtype.val hgck⟩
   rw [Subgroup.mem_centralizer_singleton_iff]
   exact congrArg Subtype.val (Subgroup.mem_centralizer_singleton_iff.mp hc)
 
-theorem card_le_of_isPGroup_le [Finite G] {B W : Subgroup G} (hB : IsPGroup 3 B) (hBW : B ≤ W) :
-    Nat.card B ≤ 3 ^ (Nat.card W).factorization 3 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hB
-  rw [hk]
-  refine Nat.pow_le_pow_right (by norm_num) ?_
-  have h := Subgroup.card_dvd_of_le hBW
-  rw [hk] at h
-  exact (Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_three Nat.card_pos.ne').mp h
-
-theorem factorization_le_of_dvd {a n : ℕ} (hn : n ≠ 0) (h : a ∣ n) (p : ℕ) :
-    a.factorization p ≤ n.factorization p :=
-  (Nat.factorization_le_iff_dvd (ne_zero_of_dvd_ne_zero hn h) hn).mpr h p
-
 theorem factorization_card_twoANine : (362880 : ℕ).factorization 3 = 4 := by
   rw [show (362880 : ℕ) = 3 ^ 4 * 4480 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 

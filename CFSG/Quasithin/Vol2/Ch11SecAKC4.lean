@@ -29,7 +29,7 @@ theorem exists_g2T_mul_of_mem_stabQ_one {γ : ↥(cayleyGroup F)} (hγ : γ ∈ 
     rw [zero_smul] at ha
     exact g2Act_eu_ne_zero γ (by rw [ha])
   refine ⟨Units.mk0 a ha0, (g2T (Units.mk0 a ha0, 1))⁻¹ * γ, ?_, by group⟩
-  rw [mem_stabV0, ← map_inv, g2Act_mul_apply, ha, G2Q8.g2Act_smul, g2Act_g2T_eu, smul_eu]
+  rw [mem_stabV0, ← map_inv, g2Act_mul_apply, ha, JonesParshall.g2Act_smul, g2Act_g2T_eu, smul_eu]
   congr 1
   simp [ha0]
 
@@ -139,14 +139,14 @@ theorem inner_of_mem_stabQ_one [Finite F] {γ₁ : ↥(cayleyGroup F)} (hγ₁ :
 
 theorem frobConj_g2T (σ : F ≃+* F) (s : Fˣ × Fˣ) :
     frobConj σ (g2T s) = g2T (Units.map (σ : F →* F) s.1, Units.map (σ : F →* F) s.2) := by
-  apply cayley_ext
+  apply G2Q8.cayley_ext_Q
   intro w
   have h := g2Act_frobConj σ (g2T s) (frobQ (σ.symm : F →+* F) w)
   rw [frobQ_symm] at h
   rw [h]
   funext j
   rw [frobQ, g2Act_g2T_apply, g2Act_g2T_apply, map_mul]
-  simp only [frobQ, RingEquiv.coe_toRingHom, RingEquiv.apply_symm_apply]
+  simp only [frobQ, RingHom.coe_coe, RingEquiv.apply_symm_apply]
   congr 1
   rcases j with j | j <;> fin_cases j <;> simp [chiT]
 

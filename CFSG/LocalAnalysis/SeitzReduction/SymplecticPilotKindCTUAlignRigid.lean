@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindCTUAlignTwist
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotRecognizeGen
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherIsotropicCentralizer
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindCTUAlignBlock
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -32,11 +33,6 @@ theorem ctua_comm_single {A : Matrix (Fin n) (Fin n) F} {a b : Fin n}
     exact this.symm
   · have := congrFun (congrFun h a) b
     rwa [mul_single_apply_same, single_mul_apply_same, mul_one, one_mul] at this
-
-theorem ctua_comm_one_add {A S : Matrix (Fin n) (Fin n) F} (h : A * (1 + S) = (1 + S) * A) :
-    A * S = S * A := by
-  rw [Matrix.mul_add, Matrix.add_mul, Matrix.mul_one, Matrix.one_mul] at h
-  exact add_left_cancel h
 
 end Comm
 

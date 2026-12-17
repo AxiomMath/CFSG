@@ -45,15 +45,6 @@ theorem commIn_normal (N X : Subgroup G) [N.Normal] [hX : X.Normal] :
     rw [e]
     exact ‹N.Normal›.conj_mem _ (hy _ hx') g⟩
 
-theorem le_normalizer_of_forall_conj_mem {S P : Subgroup G}
-    (h : ∀ s ∈ S, ∀ p ∈ P, s * p * s⁻¹ ∈ P) : S ≤ normalizer (P : Set G) := by
-  intro s hs
-  rw [mem_normalizer_iff]
-  intro p
-  refine ⟨h s hs p, fun hp => ?_⟩
-  have h1 := h s⁻¹ (inv_mem hs) _ hp
-  simpa [mul_assoc] using h1
-
 theorem commute_of_odd_orderOf {y : G} (hy : Odd (orderOf y)) {X P : Subgroup G}
     (hX : IsPGroup 2 X) (hPX : P ≤ X) (hyP : ∀ p ∈ P, y * p = p * y)
     (hyX : ∀ x ∈ X, y * x * y⁻¹ * x⁻¹ ∈ P) : ∀ x ∈ X, y * x = x * y := by
@@ -137,18 +128,18 @@ theorem qrc_conjugate_pair_produces_cubic_action_and_exact_kernel {I : Type*} [G
     congrArg Subtype.val (mul_comm' (⟨v, hv⟩ : V) ⟨w, hw⟩)
   have hWab : ∀ w ∈ conjugate V g, ∀ w' ∈ conjugate V g, w * w' = w' * w := by
     intro w hw w' hw'
-    have h1 := hVab _ (mem_conjugate_iff.1 hw) _ (mem_conjugate_iff.1 hw')
+    have h1 := hVab _ (GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 hw) _ (GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 hw')
     calc w * w' = g⁻¹ * ((g * w * g⁻¹) * (g * w' * g⁻¹)) * g := by group
       _ = g⁻¹ * ((g * w' * g⁻¹) * (g * w * g⁻¹)) * g := by rw [h1]
       _ = w' * w := by group
   have hW2 : ∀ w ∈ conjugate V g, w * w = 1 := by
     intro w hw
-    have h1 := hV2 _ (mem_conjugate_iff.1 hw)
+    have h1 := hV2 _ (GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 hw)
     calc w * w = g⁻¹ * ((g * w * g⁻¹) * (g * w * g⁻¹)) * g := by group
       _ = 1 := by rw [h1]; group
   have hJW : J ≤ normalizer (conjugate V g : Set I) := by
-    refine le_normalizer_of_forall_conj_mem fun j hj x hx => ?_
-    rw [mem_conjugate_iff] at hx ⊢
+    refine LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem fun j hj x hx => ?_
+    rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv] at hx ⊢
     have hgj : g * j * g⁻¹ ∈ J := hJn.conj_mem j hj g
     have h1 := (mem_normalizer_iff.mp (hJV hgj) (g * x * g⁻¹)).mp hx
     rw [show g * (j * x * j⁻¹) * g⁻¹ = g * j * g⁻¹ * (g * x * g⁻¹) * (g * j * g⁻¹)⁻¹ by group]
@@ -212,7 +203,7 @@ theorem qrc_conjugate_pair_produces_cubic_action_and_exact_kernel {I : Type*} [G
       mul_mem (mul_mem hj haJ) (inv_mem hj)⟩
   have hAB : A = conjugate B g := by
     ext x
-    rw [hAdef, hBdef, mem_inf, mem_conjugate_iff, mem_conjugate_iff, mem_inf]
+    rw [hAdef, hBdef, mem_inf, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, mem_inf]
     constructor
     · rintro ⟨h1, h2⟩
       exact ⟨h1, hJn.conj_mem x h2 g⟩
@@ -234,7 +225,7 @@ theorem qrc_conjugate_pair_produces_cubic_action_and_exact_kernel {I : Type*} [G
       rw [show w * p * w⁻¹ = (w * p * w⁻¹ * p⁻¹) * p by group]
       exact mul_mem (hAP h1) hp
     have hle : V ⊔ conjugate V g ≤ normalizer (P : Set I) :=
-      sup_le (le_normalizer_of_forall_conj_mem hcV) (le_normalizer_of_forall_conj_mem hcW)
+      sup_le (LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem hcV) (LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem hcW)
     rw [hI] at hle
     exact normalizer_eq_top_iff.1 (eq_top_iff.2 hle)
   have hBA : B ⊓ A = Z := by
@@ -340,13 +331,13 @@ theorem qrc_conjugate_pair_produces_cubic_action_and_exact_kernel {I : Type*} [G
         exact hx
       have hle : V ⊔ conjugate V g ≤ normalizer ((A ⊓ commIn Z (V : Set I) : Subgroup I) :
           Set I) :=
-        sup_le (le_normalizer_of_forall_conj_mem hcV) (le_normalizer_of_forall_conj_mem hcW)
+        sup_le (LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem hcV) (LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem hcW)
       rw [hI] at hle
       exact normalizer_eq_top_iff.1 (eq_top_iff.2 hle)
     intro x hxA hxV
     have h1 : g⁻¹ * x * g⁻¹⁻¹ ∈ A ⊓ commIn Z (V : Set I) :=
       hXn.conj_mem x (mem_inf.2 ⟨hxA, hxV⟩) g⁻¹
-    have h2 := mem_conjugate_iff.1 (hAW (mem_inf.1 h1).1)
+    have h2 := GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 (hAW (mem_inf.1 h1).1)
     have hxV' : x ∈ V := by simpa [mul_assoc] using h2
     rw [hZdef]
     exact mem_inf.2 ⟨hxV', hAW hxA⟩
@@ -433,7 +424,7 @@ theorem qrc_conjugate_pair_produces_cubic_action_and_exact_kernel {I : Type*} [G
         exact inv_mem (hBP (hVJB v hv j hj))
     have hVJ : V ≤ J := hVY.trans hYJ
     have hWJ : conjugate V g ≤ J := fun x hx => by
-      have h1 := hVJ (mem_conjugate_iff.1 hx)
+      have h1 := hVJ (GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 hx)
       have h2 := hJn.conj_mem _ h1 g⁻¹
       simpa [mul_assoc] using h2
     have hJtop : J = ⊤ := by

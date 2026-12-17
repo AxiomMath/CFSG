@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148SBasic
 public import CFSG.RankThree.PartTwo.Sec14.Item143DescProofFix
+import CFSG.Shared.RankThree.PartTwo.Setup
 
 public section
 
@@ -187,7 +188,7 @@ theorem eq_of_le_centralizer {L : Subgroup G} (hL : IsComponent L) {c : G}
       · rintro ⟨k, hk, rfl⟩
         exact ⟨k, hk, rfl⟩
     rwa [heq] at hmap
-  exact Res429.eq_of_le_of_isSubnormal_of_isQuasisimple hK'L hL.1 inferInstance hnt hsn
+  exact Sec14.Main148.eq_of_le_of_isSubnormal_of_isQuasisimple hK'L hL.1 inferInstance hnt hsn
 
 end Main
 
@@ -201,7 +202,7 @@ theorem item4_25Fix_of_rows (R : K425Rows) : Item4_25Fix := by
   · exact Or.inl (eq_of_le_centralizer hL hLc hK hK')
   · right
     have hq : IsQuasisimple L := hL.1
-    have hlist := RonanK432.list42_quotient_center hq (sectionFourHyp_subgroup hG L)
+    have hlist := RonanK432.list42_quotient_center hq (Census.sectionFourHyp_subgroup hG L)
     exact R.row_of_list42 hq.2.1 hq.2.2 hlist G hG A hA h3 hθ L hL ⟨MulEquiv.refl _⟩ c hLc K hK
       K' hK' htype hAZ hN
 

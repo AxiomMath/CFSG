@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.Chevalley.G2CyclotomicTori
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -54,7 +56,7 @@ theorem even_G2_cyclotomic_three_six_tori_and_prime_centralizers (K : Type) [Fie
   have hdodd : Odd d := odd_of_eq_sq_add_mul_add_one hε hd
   have hconjT : ∀ P : Subgroup (adjointGroup .G2 K), IsPGroup p P →
       ∃ g : adjointGroup .G2 K, P.map (MulAut.conj g).toMonoidHom ≤ T := fun P hP =>
-    exists_conj_map_le_of_not_dvd_index hidx hP
+    exists_conj_map_le hidx hP
   refine ⟨T, hcyc, hcard, ?_, fun P hP => ?_, fun x hx => ?_⟩
   · obtain ⟨S₀⟩ : Nonempty (Sylow p T) := inferInstance
     have hS : IsPGroup p ((S₀ : Subgroup T).map T.subtype) := S₀.isPGroup.map T.subtype
@@ -77,7 +79,7 @@ theorem even_G2_cyclotomic_three_six_tori_and_prime_centralizers (K : Type) [Fie
       rw [← MulAut.conj_apply, ← MulEquiv.coe_toMonoidHom,
         orderOf_injective _ (MulAut.conj g).injective x, hx]
     have hmap : (Subgroup.centralizer {x}).map (MulAut.conj g).toMonoidHom = T := by
-      rw [map_conj_centralizer_singleton_eq, hcent _ hxT hto]
+      rw [map_conj_cen, hcent _ hxT hto]
     have e : Subgroup.centralizer ({x} : Set (adjointGroup .G2 K)) ≃* T :=
       (Subgroup.equivMapOfInjective _ _ (MulAut.conj g).injective).trans
         (MulEquiv.subgroupCongr hmap)

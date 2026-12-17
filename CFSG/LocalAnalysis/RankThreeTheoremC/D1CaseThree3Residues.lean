@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseThree3SporRank
 public import CFSG.LocalAnalysis.AGLEmbedding.UnitaryFacts
 import CFSG.LocalAnalysis.AGLEmbedding.AltOuterOdd
 import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseThree3SporSections
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -12,10 +13,9 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC
 
 open CFSG.Open CFSG.PreuniquenessRankFour.Helpers CFSG.RankThreeCoreUniqueness.Helpers
 open CFSG.ComponentClassification.OuterAutomorphisms
-open CFSG.AGLEmbedding (AltCaseThreeKFacts CatGroup HasKlingenData IsLinTwoIndex
-  IsP1ChevTwoIndex IsReeGTwoIndex IsUnitaryIndex KFactKlingenSpFour KFactP1ThreeLie
-  KFactUnitaryAutElemRank KFactUnitarySchur KFactUnitarySylowStructure
-  ker_conjNormal_eq_centralizer normal_of_forall_isComponentOf_eq
+open CFSG.AGLEmbedding (AltCaseThreeKFacts CatGroup HasKlingenData IsLinTwoIndex IsP1ChevTwoIndex
+  IsReeGTwoIndex IsUnitaryIndex KFactKlingenSpFour KFactP1ThreeLie KFactUnitaryAutElemRank
+  KFactUnitarySchur KFactUnitarySylowStructure normal_of_forall_isComponentOf_eq
   not_dvd_card_outer_alternatingGroup not_dvd_card_outer_of_quotient)
 
 variable {G : Type} [Group G] [Finite G]
@@ -152,7 +152,7 @@ theorem d1CaseThreeUnitary3_of_kFacts (hKU1 : KFactUnitarySchur)
   have hL : Nonempty (K ≃* CatGroup d) := ⟨eK.trans e₁⟩
   have hinj : Function.Injective
       (MulAut.conjNormal (H := K) : (H ⧸ primeComplementCore (G := H) p) →* MulAut K) := by
-    rw [← MonoidHom.ker_eq_bot_iff, ker_conjNormal_eq_centralizer,
+    rw [← MonoidHom.ker_eq_bot_iff, ker_conjNormal,
       hcfg.centralizer_eq_bot hK huniq hcent hZ]
   have hle : Open.pRank p (Rbar : Subgroup (H ⧸ primeComplementCore (G := H) p)) ≤
       2 * d.1.fieldExponent := by
@@ -162,7 +162,7 @@ theorem d1CaseThreeUnitary3_of_kFacts (hKU1 : KFactUnitarySchur)
     rw [Subgroup.card_map_of_injective hinj, hcard] at h
     exact (Nat.pow_le_pow_iff_right hp.one_lt).mp h
   obtain ⟨T₀, hT₀⟩ := CFSG.Walter.exists_sylow_map_eq_inf_of_isSubnormal Rbar
-    (CFSG.ComponentClassification.Components.mathlib_subnormal_of_chain hK.2.1
+    (IsSubnormal.mathlib hK.2.1
       Subgroup.IsSubnormal.top)
   obtain ⟨-, -, -, E, hET, hE, hEcard⟩ := hKU2 K p d hcfg.red.ne_two hd hL T₀
   have hER : E.map K.subtype ≤ (Rbar : Subgroup (H ⧸ primeComplementCore (G := H) p)) := by

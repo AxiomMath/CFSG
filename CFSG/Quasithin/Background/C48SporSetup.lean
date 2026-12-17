@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.C48SporImg
 public import CFSG.Quasithin.Background.C2Nine
 public import CFSG.Quasithin.Background.C31Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -22,23 +24,10 @@ variable {G : Type} [Group G]
 theorem mem_sporN {H K : Subgroup G} {x : ↥(sporX H K)} :
     x ∈ sporN H K ↔ (x : G) ∈ Subgroup.centralizer (K : Set G) := Iff.rfl
 
-theorem conj_mem_centralizer {K : Subgroup G} {g c : G}
-    (hg : g ∈ Subgroup.normalizer (K : Set G)) (hc : c ∈ Subgroup.centralizer (K : Set G)) :
-    g * c * g⁻¹ ∈ Subgroup.centralizer (K : Set G) := by
-  rw [Subgroup.mem_centralizer_iff] at hc ⊢
-  intro k hk
-  have hgk : g⁻¹ * k * g ∈ K := by
-    have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hg) k).mp hk
-    simpa using this
-  have h1 := hc _ hgk
-  calc k * (g * c * g⁻¹) = g * (g⁻¹ * k * g * c) * g⁻¹ := by group
-    _ = g * (c * (g⁻¹ * k * g)) * g⁻¹ := by rw [h1]
-    _ = g * c * g⁻¹ * k := by group
-
 instance sporN_normal (H K : Subgroup G) : (sporN H K).Normal := by
   refine ⟨fun n hn g => ?_⟩
   rw [mem_sporN] at hn ⊢
-  simpa using conj_mem_centralizer g.2.2 hn
+  simpa using EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer g.2.2 hn
 
 theorem le_sporX {H K Y : Subgroup G} (hYH : Y ≤ H) (hYK : Y ≤ Subgroup.normalizer (K : Set G)) :
     Y ≤ sporX H K :=
@@ -66,42 +55,6 @@ theorem ker_imgHom_K {H K : Subgroup G} (hK : K ≤ sporX H K) :
   (QuotientGroup.quotientMulEquivOfEq (ker_imgHom_K hK).symm).trans
     (QuotientGroup.quotientKerEquivOfSurjective _ (imgHom_surjective hK))
 
-theorem mem_centralizer_of_perfect {K : Subgroup G} (hperf : ⁅K, K⁆ = K) {x : G}
-    (hxK : x ∈ Subgroup.normalizer (K : Set G))
-    (hx : ∀ k ∈ K, x * k * x⁻¹ * k⁻¹ ∈ Subgroup.centralizer (K : Set G)) :
-    x ∈ Subgroup.centralizer (K : Set G) := by
-  have hmemK : ∀ k ∈ K, x * k * x⁻¹ * k⁻¹ ∈ K := fun k hk =>
-    K.mul_mem ((Subgroup.mem_normalizer_iff.mp hxK k).mp hk) (K.inv_mem hk)
-  let f : ↥K →* G :=
-    { toFun := fun k => x * k * x⁻¹ * (k : G)⁻¹
-      map_one' := by simp
-      map_mul' := fun a b => by
-        have hb := Subgroup.mem_centralizer_iff.mp (hx b b.2) (a : G)⁻¹ (K.inv_mem a.2)
-        simp only [Subgroup.coe_mul]
-        calc x * (a * b) * x⁻¹ * ((a : G) * b)⁻¹
-            = x * a * x⁻¹ * ((x * b * x⁻¹ * (b : G)⁻¹) * (a : G)⁻¹) := by group
-          _ = x * a * x⁻¹ * ((a : G)⁻¹ * (x * b * x⁻¹ * (b : G)⁻¹)) := by rw [hb]
-          _ = x * a * x⁻¹ * (a : G)⁻¹ * (x * b * x⁻¹ * (b : G)⁻¹) := by group }
-  have hker : ⁅(⊤ : Subgroup ↥K), ⊤⁆ ≤ f.ker := by
-    rw [Subgroup.commutator_le]
-    intro a _ b _
-    rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
-    change (x * a * x⁻¹ * (a : G)⁻¹) * (x * b * x⁻¹ * (b : G)⁻¹) =
-      (x * b * x⁻¹ * (b : G)⁻¹) * (x * a * x⁻¹ * (a : G)⁻¹)
-    exact (Subgroup.mem_centralizer_iff.mp (hx a a.2) _ (hmemK b b.2)).symm
-  have htop : ⁅(⊤ : Subgroup ↥K), (⊤ : Subgroup ↥K)⁆ = (⊤ : Subgroup ↥K) := by
-    apply Subgroup.map_injective K.subtype_injective
-    rw [Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype, hperf]
-  rw [htop, top_le_iff] at hker
-  rw [Subgroup.mem_centralizer_iff]
-  intro k hk
-  have h1 : f ⟨k, hk⟩ = 1 := by
-    have : (⟨k, hk⟩ : ↥K) ∈ f.ker := by rw [hker]; trivial
-    exact this
-  have h2 : x * k * x⁻¹ * k⁻¹ = 1 := h1
-  calc k * x = (x * k * x⁻¹ * k⁻¹)⁻¹ * (x * k) := by group
-    _ = x * k := by rw [h2, inv_one, one_mul]
-
 theorem centralizer_kStar_eq_bot {H K : Subgroup G} (hperf : ⁅K, K⁆ = K) (hK : K ≤ sporX H K) :
     Subgroup.centralizer (img (sporN H K) K : Set (↥(sporX H K) ⧸ sporN H K)) = ⊥ := by
   rw [eq_bot_iff]
@@ -116,38 +69,10 @@ theorem centralizer_kStar_eq_bot {H K : Subgroup G} (hperf : ⁅K, K⁆ = K) (hK
     simpa [mul_assoc] using hc
   have hkx : k * (x : G) ∈ Subgroup.normalizer (K : Set G) :=
     Subgroup.mul_mem _ (Subgroup.le_normalizer hk) x.2.2
-  have := conj_mem_centralizer hkx hc'
+  have := EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hkx hc'
   have heq : k * (x : G) * ((x : G)⁻¹ * k⁻¹ * x * k) * (k * x)⁻¹ = x * k * (x : G)⁻¹ * k⁻¹ := by
     group
   rwa [heq] at this
-
-theorem le_normalizer_commutator_left' (A B : Subgroup G) :
-    A ≤ Subgroup.normalizer ((⁅A, B⁆ : Subgroup G) : Set G) := by
-  have key : ∀ a ∈ A, ∀ c ∈ ⁅A, B⁆, a * c * a⁻¹ ∈ ⁅A, B⁆ := by
-    intro a ha c hc
-    have hle : ⁅A, B⁆ ≤ (⁅A, B⁆).comap (MulAut.conj a).toMonoidHom := by
-      rw [Subgroup.commutator_def, Subgroup.closure_le]
-      rintro _ ⟨x, hx, y, hy, rfl⟩
-      show (MulAut.conj a).toMonoidHom ⁅x, y⁆ ∈ ⁅A, B⁆
-      have e : (MulAut.conj a).toMonoidHom ⁅x, y⁆ = ⁅a * x, y⁆ * ⁅a, y⁆⁻¹ := by
-        simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, commutatorElement_def]
-        group
-      rw [e]
-      exact (⁅A, B⁆).mul_mem (Subgroup.commutator_mem_commutator (A.mul_mem ha hx) hy)
-        ((⁅A, B⁆).inv_mem (Subgroup.commutator_mem_commutator ha hy))
-    exact hle hc
-  intro a ha
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  refine ⟨fun hc => key a ha c hc, fun hc => ?_⟩
-  have h1 := key a⁻¹ (A.inv_mem ha) _ hc
-  have e : a⁻¹ * (a * c * a⁻¹) * a⁻¹⁻¹ = c := by group
-  rwa [e] at h1
-
-theorem le_normalizer_commutator_right' (A B : Subgroup G) :
-    B ≤ Subgroup.normalizer ((⁅A, B⁆ : Subgroup G) : Set G) := by
-  rw [Subgroup.commutator_comm]
-  exact le_normalizer_commutator_left' B A
 
 section Hyp
 

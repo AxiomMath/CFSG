@@ -1,9 +1,10 @@
 module
 
-public import Certificates.Certificate14961
 public import CFSG.RankThree.PartOne.KS.ONPlane
 public import CFSG.Sporadic.ONOddCore.PointwiseInner
 public import CFSG.Sporadic.ONOddCore.LocalAutOrders
+import Certificates.Kernel.Sporadic.ONPw.Final
+public import CFSG.RankThree.PartOne.KS.ONPwCheck
 
 public section
 
@@ -56,7 +57,7 @@ theorem exists_decomp (hlw : liftWords.length = nLifts) (β : MulAut onM) :
   obtain ⟨⟨x, k, β'⟩, hβ⟩ := (decompose_bijective hl).2 β
   have hk : (k : ℕ) < 12 := k.isLt
   obtain ⟨i, hi, hβ'⟩ := (mem_liftSet_iff hk).1 β'.2
-  have he : (recK k).lifts.getD i default ∈ (recK k).lifts := getD_mem hi default
+  have he : (recK k).lifts.getD i default ∈ (recK k).lifts := AGLEmbedding.MaxD2.getD_mem_of_lt hi default
   set e := (recK k).lifts.getD i default with he_def
   have hβm : ∀ m : onM, β m = lM l x * liftAut hk he m * (lM l x)⁻¹ := by
     intro m
@@ -129,7 +130,7 @@ theorem wF_le : ∀ l ∈ wF, l ≤ 6 := by decide
 
 theorem onPointwiseSeven_holds : ONPointwiseSeven := by
   intro α hfix
-  obtain ⟨hF, hlw⟩ := Certificates.certificate14961
+  obtain ⟨hF, hlw⟩ := CertificateChecks.KernelSpor.ONPw.pw_facts
   set E := concreteEnv with hE
   let bV : Pv := ⟨E.bP, evalS_mem _⟩
   let x0V : Pv := ⟨E.x0P, evalS_mem _⟩

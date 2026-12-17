@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.ThreeCentLieTwoO
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabThreeSmall
 import CFSG.RankThree.PartTwo.Census.Carrier.SpinTDBridge
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockThreeCentCoprimeDefs
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -23,7 +24,7 @@ theorem threeAutFixedTwoThree_lie_twistedD_two (d : TauCeti.ValidLieTypeIndex)
   obtain ⟨r, q, hq, hd⟩ := hd
   simp only at hd
   subst hd
-  obtain ⟨hp2, hf⟩ := ParabHub.primePower_eq_of_card_eq Nat.prime_two hq
+  obtain ⟨hp2, hf⟩ := primePower_eq_of_card Nat.prime_two hq
   have h := CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeTwistedD_even r q hv hp2
     (MulEquiv.refl _)
   rw [hp2, hf] at h
@@ -37,7 +38,7 @@ theorem threeAutFixedTwoThree_lie_D_two_of (hD4 : KFactThreeCentTrialityTwo)
   obtain ⟨r, q, hq, hd⟩ := hd
   simp only at hd
   subst hd
-  obtain ⟨hp2, hf⟩ := ParabHub.primePower_eq_of_card_eq Nat.prime_two hq
+  obtain ⟨hp2, hf⟩ := primePower_eq_of_card Nat.prime_two hq
   have h := CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeD_even r q hv hp2
     (MulEquiv.refl _)
   rw [hp2, hf] at h

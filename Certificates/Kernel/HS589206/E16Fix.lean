@@ -11,6 +11,8 @@ public import Certificates.Kernel.HS589206.E16Sub
 public import CFSG.Certificates.Kernel.HS589206E16Sound
 public import CFSG.Certificates.Kernel.HS589206E16BSound
 public import CFSG.Quasithin.H13.HSLocInv
+import CFSG.Init.Data.List.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 set_option maxRecDepth 100000
 
@@ -78,10 +80,6 @@ theorem GS_lt : ∀ t < 3, ∀ q < 100, GS t q < 100 := fun t ht q hq =>
 theorem GS5_lt : ∀ t < 3, ∀ q < 100, GS5 t q < 100 := fun t ht q hq =>
   ((good_s5Tabs t (by rw [s5Tabs_size]; exact ht)).2 q hq).2
 
-theorem getD_toArray_map' (f : Nat → Nat) {N k : Nat} (hk : k < N) :
-    ((List.range N).map f).toArray.getD k 0 = f k := by
-  simp [Array.getD_eq_getD_getElem?, hk]
-
 theorem good_sElems : ∀ k < 512, Good 100 (sElems.getD k #[]) (sF k) := by
   have hb : bfsEnumL 100 B100 sTabs 600 =
       (((List.range 512).map ES.par).toArray, ((List.range 512).map ES.lab).toArray) :=
@@ -91,7 +89,7 @@ theorem good_sElems : ∀ k < 512, Good 100 (sElems.getD k #[]) (sF k) := by
   rw [hb]
   refine enumTabs_good good_sTabs h0 (fun k hk0 hk => ?_) hlt
   obtain ⟨hp, hl, hr⟩ := hs k hk0 hk
-  rw [getD_toArray_map' _ hk, getD_toArray_map' _ hk, sTabs_size]
+  rw [getD_range_map _ hk, getD_range_map _ hk, sTabs_size]
   exact ⟨hp, hl, hr⟩
 
 theorem good_s5Elems : ∀ k < 125, Good 100 (s5Elems.getD k #[]) (s5F k) := by
@@ -103,7 +101,7 @@ theorem good_s5Elems : ∀ k < 125, Good 100 (s5Elems.getD k #[]) (s5F k) := by
   rw [hb]
   refine enumTabs_good good_s5Tabs h0 (fun k hk0 hk => ?_) hlt
   obtain ⟨hp, hl, hr⟩ := hs k hk0 hk
-  rw [getD_toArray_map' _ hk, getD_toArray_map' _ hk, s5Tabs_size]
+  rw [getD_range_map _ hk, getD_range_map _ hk, s5Tabs_size]
   exact ⟨hp, hl, hr⟩
 
 theorem sElems_size : sElems.size = 512 := by simp [sElems, enumTabs]
@@ -111,10 +109,10 @@ theorem sElems_size : sElems.size = 512 := by simp [sElems, enumTabs]
 theorem s5Elems_size : s5Elems.size = 125 := by simp [s5Elems, enumTabs]
 
 theorem sSpec' : SubSpec Sg sElems 512 :=
-  subSpec_words sWords_lt enum_S
+  subSpec_words CFSG.KD.HS589206.E16Tabs.sWords_lt4 enum_S
 
 theorem s5Spec' : SubSpec S5g s5Elems 125 :=
-  subSpec_words s5Words_lt enum_S5
+  subSpec_words CFSG.KD.HS589206.E16Tabs.s5Words_lt4 enum_S5
 
 theorem map_of_mem {X : Array (Array Nat)} {F : Nat → Nat → Nat} {N : Nat} (hX : X.size = N)
     (hg : ∀ k < N, Good 100 (X.getD k #[]) (F k)) {x : PG} (hx : T x ∈ X.toList) :
@@ -241,13 +239,6 @@ theorem eq_pr_of_nodup [Finite Γ] {E : Subgroup Γ} (hcard : Nat.card E = 16) {
   rw [← heq] at this
   exact List.mem_toFinset.mp this
 
-theorem comm_of_sq {E : Subgroup Γ} (h2 : ∀ a ∈ E, a * a = 1) {a b : Γ} (ha : a ∈ E)
-    (hb : b ∈ E) : a * b = b * a := by
-  have ia : a⁻¹ = a := inv_eq_of_mul_eq_one_right (h2 a ha)
-  have ib : b⁻¹ = b := inv_eq_of_mul_eq_one_right (h2 b hb)
-  calc a * b = (a * b)⁻¹ := (inv_eq_of_mul_eq_one_right (h2 _ (E.mul_mem ha hb))).symm
-    _ = b * a := by rw [mul_inv_rev, ia, ib]
-
 theorem pr_mul_mem {E : Subgroup Γ} (h2 : ∀ a ∈ E, a * a = 1) :
     ∀ (l : List Γ), (∀ x ∈ l, x ∈ E) → ∀ x ∈ pr l, ∀ y ∈ pr l, x * y ∈ pr l
   | [], _, x, hx, y, hy => by
@@ -262,10 +253,10 @@ theorem pr_mul_mem {E : Subgroup Γ} (h2 : ∀ a ∈ E, a * a = 1) :
     rcases hx with hx | ⟨x', hx', rfl⟩ <;> rcases hy with hy | ⟨y', hy', rfl⟩
     · exact Or.inl (ih x hx y hy)
     · refine Or.inr ⟨x * y', ih x hx y' hy', ?_⟩
-      rw [← mul_assoc, ← mul_assoc, comm_of_sq h2 ht (hE x hx)]
+      rw [← mul_assoc, ← mul_assoc, four_comm h2 ht (hE x hx)]
     · exact Or.inr ⟨x' * y, ih x' hx' y hy, (mul_assoc _ _ _).symm⟩
     · left
-      have e : x' * t = t * x' := comm_of_sq h2 (hE x' hx') ht
+      have e : x' * t = t * x' := four_comm h2 (hE x' hx') ht
       have e2 : t * x' * (t * y') = x' * y' := by
         calc t * x' * (t * y') = t * (x' * t) * y' := by simp only [mul_assoc]
           _ = (t * t) * (x' * y') := by rw [e]; simp only [mul_assoc]
@@ -298,8 +289,6 @@ theorem map_range_eq {f g : Nat → Nat} (h : (List.range 100).map f = (List.ran
 theorem map_range_of {f g : Nat → Nat} (h : ∀ q < 100, f q = g q) :
     (List.range 100).map f = (List.range 100).map g :=
   List.map_congr_left fun q hq => h q (List.mem_range.1 hq)
-
-theorem F0_lt' : ∀ f ∈ F0, f < 100 := by decide
 
 theorem inv_index {z : PG} (hz : z ∈ Sg) (h1 : z ≠ 1) (h2 : z * z = 1) :
     ∃ i < 87, ∀ q < 100, IF i q = act 100 z q := by
@@ -359,7 +348,7 @@ theorem mask_of_le_Sg {E : Subgroup PG} (hES : E ≤ Sg) (h2 : ∀ x ∈ E, x * 
       (∀ x ∈ xs, ∃ z ∈ E, ∀ q < 100, IF x q = act 100 z q) ∧
       ∀ z ∈ E, z ≠ 1 → ∃ x ∈ xs, ∀ q < 100, IF x q = act 100 z q := by
   classical
-  have hc : ∀ {a b : PG}, a ∈ E → b ∈ E → a * b = b * a := fun ha hb => comm_of_sq h2 ha hb
+  have hc : ∀ {a b : PG}, a ∈ E → b ∈ E → a * b = b * a := fun ha hb => four_comm h2 ha hb
   have hι : ∀ z : PG, ∃ i, z ∈ E → z ≠ 1 → i < 87 ∧ ∀ q < 100, IF i q = act 100 z q := by
     intro z
     by_cases h : z ∈ E ∧ z ≠ 1
@@ -771,7 +760,7 @@ theorem fix_of_le_Sg {E : Subgroup PG} (hES : E ≤ Sg) (h2 : ∀ x ∈ E, x * x
   · obtain ⟨hw, hfix⟩ := eT_good hrow h0
     refine ⟨wAB ga gb (wdR (eR t)), fun q hq => ?_⟩
     have e : F0.map (wordF A (wdR (eR t))) = F0.map (act 100 (wAB ga gb (wdR (eR t)))) :=
-      List.map_congr_left fun f hf => wordF_eq hw (F0_lt' f hf)
+      List.map_congr_left fun f hf => wordF_eq hw (Facts.F0_lt f hf)
     rw [← e, ← hfix q hq]
     constructor
     · intro hz i _ hbi
@@ -840,11 +829,11 @@ theorem fix_PG {E : Subgroup PG} (h2 : ∀ x ∈ E, x * x = 1) (hcard : Nat.card
       rw [act_conj_pt _ _ hq, hz z hz']
     obtain ⟨f, hf, hfe⟩ := List.mem_map.1 ((hX _ hgq).1 h1)
     refine List.mem_map.2 ⟨f, hf, ?_⟩
-    rw [act_mul _ _ (F0_lt' f hf), hfe, act_inv_act' g hq]
+    rw [act_mul _ _ (Facts.F0_lt f hf), hfe, act_inv_act' g hq]
   · intro hm z hz
     obtain ⟨f, hf, hfe⟩ := List.mem_map.1 hm
     have hfX : act 100 X f = act 100 g q := by
-      rw [← hfe, act_mul _ _ (F0_lt' f hf), act_act_inv' g (act_lt _ (F0_lt' f hf))]
+      rw [← hfe, act_mul _ _ (Facts.F0_lt f hf), act_act_inv' g (act_lt _ (Facts.F0_lt f hf))]
     have h1 := (hX _ hgq).2 (List.mem_map.2 ⟨f, hf, hfX⟩) _ (hmem z hz)
     rw [act_conj_pt _ _ hq] at h1
     exact act_inj (act_lt _ hq) hq h1

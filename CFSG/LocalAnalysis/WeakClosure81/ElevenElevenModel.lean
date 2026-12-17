@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.ElevenElevenLine
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -59,7 +60,7 @@ theorem eleven11_card_blockU {M V Q U L X : Subgroup G}
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe (blockZ_le_blockU L)).toEquiv
   have hmod : Nat.card (Multiplicative (Fin 2 → GaloisField 2 2)) = 16 := by
     rw [Nat.card_congr Multiplicative.toAdd,
-      CFSG.QuasithinUnique.Setup.Campbell.card_fin_two_pi,
+      card_fin_two_pi,
       GaloisField.card 2 2 (by norm_num)]
     norm_num
   rw [hker, hmod] at hcard
@@ -109,8 +110,8 @@ theorem eleven11_inf_centralizerModCore {M V Q U L X : Subgroup G}
     rw [hαker] at ht'ker
     exact Subgroup.mem_subgroupOf.mp ht'ker
   · intro g hg
-    refine Subgroup.mem_inf.mpr ⟨Subgroup.mem_inf.mpr ⟨oTwoIn_le L hg, hO2Q hg⟩, ?_⟩
-    refine ⟨Subgroup.le_normalizer (oTwoIn_le L hg), ?_⟩
+    refine Subgroup.mem_inf.mpr ⟨Subgroup.mem_inf.mpr ⟨SixThree.oTwoIn_le L hg, hO2Q hg⟩, ?_⟩
+    refine ⟨Subgroup.le_normalizer (SixThree.oTwoIn_le L hg), ?_⟩
     intro x hx
     have hconj : x * g⁻¹ * x⁻¹ ∈ oTwoIn L :=
       conj_mem_oTwoIn (Subgroup.le_normalizer hx) (inv_mem hg)
@@ -131,7 +132,7 @@ theorem eleven11_card_sylow {M V Q U L X : Subgroup G}
     rw [hαker] at hx
     have hxO : (x : G) ∈ oTwoIn L := Subgroup.mem_subgroupOf.mp hx
     exact Subgroup.mem_subgroupOf.mpr
-      (Subgroup.mem_inf.mpr ⟨oTwoIn_le L hxO, hO2Q hxO⟩)
+      (Subgroup.mem_inf.mpr ⟨SixThree.oTwoIn_le L hxO, hO2Q hxO⟩)
   have hrel : α.ker.relIndex ((L ⊓ Q).subgroupOf L) = 4 := by
     rw [Subgroup.relIndex_ker ((L ⊓ Q).subgroupOf L) α, hαS,
       CFSG.QuasithinUnique.Setup.Campbell.card_rootGrp,
@@ -139,7 +140,7 @@ theorem eleven11_card_sylow {M V Q U L X : Subgroup G}
     norm_num
   have hkerα : Nat.card α.ker = Nat.card (oTwoIn L : Subgroup G) := by
     rw [hαker]
-    exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe (oTwoIn_le L)).toEquiv
+    exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe (SixThree.oTwoIn_le L)).toEquiv
   have hcardS : Nat.card ((L ⊓ Q).subgroupOf L) = Nat.card (L ⊓ Q : Subgroup G) :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_left).toEquiv
   have hmain := Subgroup.relIndex_mul_card (α.ker) ((L ⊓ Q).subgroupOf L)

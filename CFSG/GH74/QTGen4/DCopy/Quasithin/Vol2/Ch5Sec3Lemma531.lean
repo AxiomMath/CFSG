@@ -11,6 +11,7 @@ import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A3Native38
 import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A134Final
 import CFSG.Quasithin.Background.KnownMultTypes
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5StatementsS331
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -98,7 +99,7 @@ theorem stmt5_3_1_of_F4
     rw [hzS, orderOf_one] at hz2
     exact absurd hz2 (by norm_num)
   have hTS : T ≤ Subgroup.normalizer (sec53S T L : Set G) :=
-    le_normalizer_inf_of_normalizes Subgroup.le_normalizer hTL
+    le_normalizer_inf' Subgroup.le_normalizer hTL
   have hS2 : IsPGroup 2 (sec53S T L) := hyp.sylow.1.to_le inf_le_left
   have hSN : sec53S T L ≤ pCoreOf 2 (Subgroup.normalizer (sec53S T L : Set G)) :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 Subgroup.le_normalizer le_rfl hS2
@@ -112,7 +113,7 @@ theorem stmt5_3_1_of_F4
       exact hSLs
     obtain ⟨R₀, hR₀, hR₀S, hR₀N⟩ := h311 _ (L ⊔ T) (sec53S T L) hInHN ⟨le_sup_right,
       hLmax.1.2.2.2⟩ ⟨N, hN.uniqueMax⟩ hSne inf_le_left hsyl le_rfl
-    refine le_sup_left.trans (hR₀N.trans (le_of_isUniqueM_of_isTwoLocal hU1
+    refine le_sup_left.trans (hR₀N.trans (Ch4.isUniqueM_le_of_isTwoLocal hU1
       ⟨R₀, hR₀, hS2.to_le hR₀S, rfl⟩ (le_sup_right.trans hR₀N)))
   have hN2 : Subgroup.normalizer (sec53S T L : Set G) ≤ sec53M2 H := by
     have hmin := ((h511 G T M L V n hyp.toHyp5_0_1 hyp.ch5Module).2.1 H hyp.hStar).1
@@ -123,7 +124,7 @@ theorem stmt5_3_1_of_F4
       ⟨H ⊓ M, hmin.uniqueMax⟩ hSne inf_le_left hsyl le_rfl
     have hKT : oTwoUpper H ⊔ T ≤ Subgroup.normalizer (R₀ : Set G) :=
       hHKT ▸ (le_sup_right.trans hR₀N)
-    exact le_sup_left.trans (hR₀N.trans (le_of_isUniqueM_of_isTwoLocal hU2
+    exact le_sup_left.trans (hR₀N.trans (Ch4.isUniqueM_le_of_isTwoLocal hU2
       ⟨R₀, hR₀, hS2.to_le hR₀S, rfl⟩ hKT))
 
   have hSLK : sec53S T L ≤ L ⊓ oTwoUpper H :=
@@ -134,11 +135,11 @@ theorem stmt5_3_1_of_F4
     rw [show sec53S T L = T ⊓ L from rfl, ← hSL, hSO]
     exact CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _
   have hOLK : pCoreOf 2 (L ⊓ oTwoUpper H) = sec53S T L :=
-    pCoreOf_eq_of_isSylowTwoOf_of_normal (isSylowTwoOf_of_le_of_le hSLs hSLK inf_le_left)
+    pCoreOf_eq_of_isSylowTwoOf_of_normal (ya7_isSylowTwoOf_restrict hSLs hSLK inf_le_left)
       (hLKG.trans hGS)
   have hM12S : sec53M12 L H ≤ Subgroup.normalizer (sec53S T L : Set G) := by
     rw [← hOLK]
-    exact (le_normalizer_inf_of_normalizes inf_le_left inf_le_right).trans
+    exact (le_normalizer_inf' inf_le_left inf_le_right).trans
       (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _)
   have hNS : Subgroup.normalizer (sec53S T L : Set G) = sec53M12 L H :=
     le_antisymm (le_inf hN1 hN2) hM12S

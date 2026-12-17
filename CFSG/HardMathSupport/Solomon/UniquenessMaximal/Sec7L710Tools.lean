@@ -73,7 +73,7 @@ theorem sylow_lift {p : ℕ} [Fact p.Prime] {M Z N₀ : Subgroup G} (hN₀M : N�
     apply Subgroup.eq_of_le_of_card_ge hPS
     rw [hPcard, Sylow.card_eq_multiplicity S, Sylow.card_eq_multiplicity T, hMN,
       Nat.factorization_mul Nat.card_pos.ne' (Subgroup.index_ne_zero_of_finite),
-      Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hndvd, add_zero]
+      add_apply, Nat.factorization_eq_zero_of_not_dvd hndvd, add_zero]
   have hxM : (⟨x, hx⟩ : M) ^ (p ^ n) = 1 := Subtype.ext (by simpa using hxn)
   have hZp' : IsPGroup p (Subgroup.zpowers (⟨x, hx⟩ : M)) := by
     have := orderOf_dvd_of_pow_eq_one hxM

@@ -39,6 +39,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.S3.Lemma35
 public import CFSG.LocalAnalysis.GLTheoremA.S9.Inputs95
 public import CFSG.LocalAnalysis.GLTheoremA.S9.Lemma94
 public import CFSG.LocalAnalysis.GLTheoremA.S9.Lemma95A
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 
@@ -171,7 +172,7 @@ theorem false_of_famFive_E6 {Ω : Type} [Group Ω] [Finite Ω] {S B N D K : Subg
   obtain ⟨-, α, -, -, hαroot, hαUK⟩ :=
     exists_rootCharKernel_famFive_E6 hcfg hq h3F M hZ hdiag
   have hW := weylElt_mem_normalizer_piImg_closureIn_famFive_E6 hcfg hq M hZ hdiag
-  have hKle : K ≤ closureIn K N := le_closureIn_self K N
+  have hKle : K ≤ closureIn K N := T173S.le_closureIn_self K N
   have hαX : rootSubgroup Tag.E6 F α ≤ M.piImg (closureIn K N) := by
     intro y hy
     exact Subgroup.map_mono (Subgroup.map_mono (Subgroup.subgroupOf_mono S hKle)) (hαUK hy)

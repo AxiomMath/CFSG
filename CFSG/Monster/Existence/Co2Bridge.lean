@@ -21,10 +21,10 @@ noncomputable abbrev eMat : Matrix (Fin 22) (Fin 22) (ZMod 2) := rowsMatrix 22 e
 noncomputable abbrev eInvMat : Matrix (Fin 22) (Fin 22) (ZMod 2) := rowsMatrix 22 eInvRows
 
 theorem eMat_mul_eInvMat : eMat * eInvMat = 1 := by
-  rw [← rowsMatrix_mulRows, mulRows_e_eInv, rowsMatrix_idRows]
+  rw [← rowsMatrix_mulRows, CertificateChecks.Batch8954.mulRows_e_eInv_0, rowsMatrix_idRows]
 
 theorem eInvMat_mul_eMat : eInvMat * eMat = 1 := by
-  rw [← rowsMatrix_mulRows, mulRows_eInv_e, rowsMatrix_idRows]
+  rw [← rowsMatrix_mulRows, CertificateChecks.Batch8954.mulRows_eInv_e_0, rowsMatrix_idRows]
 
 noncomputable def vecMulE :
     (Fin 22 → ZMod 2) ≃ₗ[ZMod 2] (Fin 22 → ZMod 2) :=
@@ -89,38 +89,42 @@ theorem wAct_wordK_decW
 
 theorem wAct_xK_decW
     (c : ℕ) : wAct v0 xK (decW c) = decW (actWordQ xWord c) :=
-  wAct_wordK_decW xWord xWord_lt c
+  wAct_wordK_decW xWord CertificateChecks.Batch8954.xWord_lt_0 c
 
 theorem wAct_yK_decW
     (c : ℕ) : wAct v0 yK (decW c) = decW (actWordQ yWord c) :=
-  wAct_wordK_decW yWord yWord_lt c
+  wAct_wordK_decW yWord CertificateChecks.Batch8954.yWord_lt_0 c
 
 attribute [irreducible] xK yK
 
-irreducible_def aMat : Matrix (Fin 22) (Fin 22) (ZMod 2) :=
+@[irreducible] def aMat : Matrix (Fin 22) (Fin 22) (ZMod 2) :=
   rowsMatrix 22 CFSG.Sporadic.Co2.Native.co2Data.rowsA
 
-irreducible_def bMat : Matrix (Fin 22) (Fin 22) (ZMod 2) :=
+alias aMat_def := aMat.eq_def
+
+@[irreducible] def bMat : Matrix (Fin 22) (Fin 22) (ZMod 2) :=
   rowsMatrix 22 CFSG.Sporadic.Co2.Native.co2Data.rowsB
+
+alias bMat_def := bMat.eq_def
 
 theorem theta_aMat_single
     (i : Fin 22) :
     theta (aMat *ᵥ Pi.single i 1) = wAct v0 xK (theta (Pi.single i 1)) := by
-  rw [aMat_def, ← toVecD_shiftLeft, rowsMatrix_mulVec, transposeRows_rowsA, theta_toVecD,
-    theta_toVecD, wAct_xK_decW, xCheck i i.isLt]
+  rw [aMat_def, ← toVecD_shiftLeft, rowsMatrix_mulVec, CertificateChecks.Batch8954.transposeRows_rowsA_0, theta_toVecD,
+    theta_toVecD, wAct_xK_decW, CertificateChecks.Batch8954.xCheck_0 i i.isLt]
 
 theorem theta_bMat_single
     (i : Fin 22) :
     theta (bMat *ᵥ Pi.single i 1) = wAct v0 yK (theta (Pi.single i 1)) := by
-  rw [bMat_def, ← toVecD_shiftLeft, rowsMatrix_mulVec, transposeRows_rowsB, theta_toVecD,
-    theta_toVecD, wAct_yK_decW, yCheck i i.isLt]
+  rw [bMat_def, ← toVecD_shiftLeft, rowsMatrix_mulVec, CertificateChecks.Batch8954.transposeRows_rowsB_0, theta_toVecD,
+    theta_toVecD, wAct_yK_decW, CertificateChecks.Batch8954.yCheck_0 i i.isLt]
 
 theorem theta_aMat_mulVec
     (u : Fin 22 → ZMod 2) : theta (aMat *ᵥ u) = wAct v0 xK (theta u) := by
   have key : theta.toLinearMap ∘ₗ Matrix.mulVecLin aMat = wAct v0 xK ∘ₗ theta.toLinearMap := by
     refine LinearMap.pi_ext' fun i => LinearMap.ext_ring ?_
     simpa only [LinearMap.comp_apply, LinearMap.coe_single, Matrix.mulVecLin_apply,
-      LinearEquiv.coe_coe] using theta_aMat_single i
+      LinearEquiv.coe_toLinearMap] using theta_aMat_single i
   exact LinearMap.congr_fun key u
 
 theorem theta_bMat_mulVec
@@ -128,16 +132,16 @@ theorem theta_bMat_mulVec
   have key : theta.toLinearMap ∘ₗ Matrix.mulVecLin bMat = wAct v0 yK ∘ₗ theta.toLinearMap := by
     refine LinearMap.pi_ext' fun i => LinearMap.ext_ring ?_
     simpa only [LinearMap.comp_apply, LinearMap.coe_single, Matrix.mulVecLin_apply,
-      LinearEquiv.coe_coe] using theta_bMat_single i
+      LinearEquiv.coe_toLinearMap] using theta_bMat_single i
   exact LinearMap.congr_fun key u
 
 theorem aMat_mul_self : aMat * aMat = 1 := by
-  rw [aMat_def, ← rowsMatrix_mulRows, rowsA_sq, rowsMatrix_idRows]
+  rw [aMat_def, ← rowsMatrix_mulRows, CertificateChecks.Batch8954.rowsA_sq_0, rowsMatrix_idRows]
 
 theorem bMat_pow_five :
     bMat * (bMat * (bMat * (bMat * bMat))) = 1 := by
   rw [bMat_def, ← rowsMatrix_mulRows, ← rowsMatrix_mulRows, ← rowsMatrix_mulRows,
-    ← rowsMatrix_mulRows, rowsB_pow_five, rowsMatrix_idRows]
+    ← rowsMatrix_mulRows, CertificateChecks.Batch8954.rowsB_pow_five_0, rowsMatrix_idRows]
 
 @[expose] noncomputable def gA22 : GL (Fin 22) (ZMod 2) :=
   ⟨aMat, aMat, aMat_mul_self, aMat_mul_self⟩

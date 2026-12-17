@@ -13,6 +13,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Fourteen1c
 public import CFSG.Quasithin.Background.E2TwoLieQuotLift
 public import CFSG.Quasithin.Background.SmithB45HatA6Out
 public import CFSG.RankThree.PartTwo.KFacts.KS21Mult
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -57,7 +58,7 @@ theorem exists_three_distinct_conj_of_isJ1 {M L : Subgroup G}
   obtain ⟨K, hKS, hKL⟩ := exists_mem_conjSetOf_ne_of_conjClosure_ne hne
   by_cases hthree : ∃ K' ∈ UC22.conjSetOf M L, K' ≠ L ∧ K' ≠ K
   · obtain ⟨K', hK'S, hK'L, hK'K⟩ := hthree
-    exact ⟨L, self_mem_conjSetOf M L, K, hKS, K', hK'S, hKL.symm, hK'L.symm, hK'K.symm⟩
+    exact ⟨L, PartOne.Section8.mem_conjSetOf_self M L, K, hKS, K', hK'S, hKL.symm, hK'L.symm, hK'K.symm⟩
   · exfalso
     push Not at hthree
     have hthree' : ∀ K' ∈ UC22.conjSetOf M L, K' = L ∨ K' = K := by
@@ -71,7 +72,7 @@ theorem exists_three_distinct_conj_of_isJ1 {M L : Subgroup G}
         rcases hthree' A hA with hAL | hAK
         · rw [hAL]; exact le_sup_left
         · rw [hAK]; exact le_sup_right
-      · exact sup_le (TwelveTwentyThree.le_conjClosure M L)
+      · exact sup_le (InS3.Campbell340.le_conjClosure_self M L)
           (le_iSup₂_of_le K hKS le_rfl)
     obtain ⟨hKM, hJK⟩ := conjSetOf_calC_and_isJ1 hL hJ K hKS
     have hKY : K ≤ Subgroup.normalizer (L : Set G) := calC_le_normalizer_of_ne hL hKM hKL.symm
@@ -147,7 +148,7 @@ theorem k_eq_one_of_pRank_le_two
       obtain ⟨K, hK, hKL⟩ := exists_mem_conjSetOf_ne_of_conjClosure_ne hne
       have h4M : 4 ≤ CFSG.Open.pRank 3 D.M :=
         four_le_pRank_three_of_two_conj_of_not_three_dvd_center
-          c.mem_calC (self_mem_conjSetOf D.M L) hK hKL.symm h2eq
+          c.mem_calC (PartOne.Section8.mem_conjSetOf_self D.M L) hK hKL.symm h2eq
           (fun h => by rw [hZ, Subgroup.card_bot] at h; norm_num at h)
       exact Data.k_eq_one_of_isStronglyPEmbedded D
         (UC6S846.sp_of_mem_sig hSg (UC6S846.not_solvable_of_mem_calC c.mem_calC)

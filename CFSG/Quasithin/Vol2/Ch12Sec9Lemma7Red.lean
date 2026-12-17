@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma9Core
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -52,7 +54,7 @@ theorem commutator_mem_of_commutator_mem {T L V : Subgroup G} {n : ℕ}
     intro hx
     obtain ⟨y, hy, z, hz, hyz⟩ := Submodule.mem_sup.1 hx
     obtain ⟨t, rfl⟩ := Submodule.mem_span_singleton.1 hz
-    rcases zmod_two_cases t with rfl | rfl
+    rcases zmod2_cases t with rfl | rfl
     · rw [zero_smul, add_zero] at hyz
       have heV₁ : e ∈ V₁ := by
         have := (hmem y).1 hy
@@ -95,7 +97,7 @@ theorem commutator_mem_of_commutator_mem {T L V : Subgroup G} {n : ℕ}
     intro hx
     obtain ⟨y, hy, z, hz, hyz⟩ := Submodule.mem_sup.1 hx
     obtain ⟨t, rfl⟩ := Submodule.mem_span_singleton.1 hz
-    rcases zmod_two_cases t with rfl | rfl
+    rcases zmod2_cases t with rfl | rfl
     · rw [zero_smul, add_zero] at hyz
       exact he' (hyz ▸ hy)
     · rw [one_smul] at hyz
@@ -209,10 +211,10 @@ theorem centralizerMod_le_normalizer (h1222 : Stmt12_2_2) (h12213 : Stmt12_2_13)
   obtain ⟨hdG₁, -, hdc⟩ := hd
   have hdV : d ∈ Subgroup.normalizer (V : Set G) := by
     rcases hyp.ti_of_1222 h1222 hdM with h1 | h1
-    · exact SteinbergBS.mem_normalizer_of_conjugate_eq h1
+    · exact LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq h1
     · exfalso
       have h2 : V₁ ≤ V ⊓ CFSG.conjugate V d := le_inf hV₁.1 fun x hx => by
-        rw [SteinbergBS.mem_conjugate_iff]
+        rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
         exact hV₁.1 ((Subgroup.mem_normalizer_iff.1 hdG₁ x).1 hx)
       rw [h1, le_bot_iff] at h2
       have h3 := hV₁.2.1
@@ -228,7 +230,7 @@ theorem centralizerMod_le_normalizer (h1222 : Stmt12_2_2) (h12213 : Stmt12_2_13)
       (LieType.BorelTits.pCoreOf_isPGroup 2 K₁)
   have hVQ : ∀ y ∈ pCoreOf 2 K₁, ∀ v ∈ V, y * v * y⁻¹ * v⁻¹ ∈ V₁ := by
     intro y hy v hv
-    have h1 := V₁.inv_mem (commutator_mem_of_mem_pCoreOf hA (le_conjClosure V _ hv) (hO₂ hy))
+    have h1 := V₁.inv_mem (almostSpecial_commutator_mem_of_mem_pCoreOf hA (le_conjClosure V _ hv) (hO₂ hy))
     rwa [show (v * y * v⁻¹ * y⁻¹)⁻¹ = y * v * y⁻¹ * v⁻¹ by group] at h1
   have hkey := commutator_mem_of_commutator_mem h hn4 hV₁ hdV hdG₁
     (fun l hl v hv => hVQ _ (hdc l (hLK hl)) v hv)

@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer1.BkP89J2Setup
 public import CFSG.Walter.W67.Section6.Util
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -84,10 +86,10 @@ theorem imgM_H0 : imgM M (H0 M Ebar v) = Ebar := by
 theorem card_W0_eq_sylow_H0 :
     Nat.card ↥(W0 M W Ebar) = 2 ^ (Nat.card ↥(H0 M Ebar v)).factorization 2 := by
   rw [card_eq_card_imgM_mul (M := M) (H0_le_M), h.imgM_H0, h.facts.card_E,
-    Nat.factorization_mul (by norm_num) Nat.card_pos.ne', Finsupp.add_apply]
+    Nat.factorization_mul (by norm_num) Nat.card_pos.ne', add_apply]
   have hodd : Odd (Nat.card ↥(H0 M Ebar v ⊓ pPrimeCoreOf 2 M)) :=
-    Odd.of_dvd_nat (TwoThin.card_pPrimeCoreOf_odd M) (Subgroup.card_dvd_of_le inf_le_right)
-  rw [C3.Layer1.Back.Setup91.factorization_two_of_odd hodd, h.card_W0]
+    Odd.of_dvd_nat (Stage2.Signalizer.L52Two.odd_card_O M) (Subgroup.card_dvd_of_le inf_le_right)
+  rw [factorization_two_of_odd hodd, h.card_W0]
   have : (32 : ℕ) = 2 ^ 5 := by norm_num
   rw [this, Nat.Prime.factorization_pow Nat.prime_two]
   simp
@@ -114,7 +116,7 @@ theorem imgM_N0 :
     have hcv : (c : G) * v = v * c :=
       congrArg Subtype.val (Subgroup.mem_centralizer_singleton_iff.1 hcC)
     have hcmem : (c : G) ∈ normalizer (H0 M Ebar v : Set G) := by
-      refine CFSG.GH74.Generic.S45.EvSpor.mem_normalizer_of_conj_le fun x hx => ?_
+      refine mem_normalizer_of_forall fun x hx => ?_
       obtain ⟨hxC, hxP⟩ := hx
       obtain ⟨hxM, hxE⟩ := mem_preimgM_iff.1 hxP
       have hxv : x * v = v * x := Subgroup.mem_centralizer_singleton_iff.1 hxC

@@ -32,7 +32,7 @@ theorem commutator_Vz_ne_bot {Gz V K₁ M : Subgroup G} (hGzV : Gz ≤ Subgroup.
       _ = g * x * g⁻¹ * v := by group
   have hK₁N : K₁ ≤ Gz ⊓ Subgroup.centralizer (V : Set G) := le_inf hK₁ hbot
   have hK₂N : CFSG.conjugate K₁ s ≤ Gz ⊓ Subgroup.centralizer (V : Set G) := fun x hx => by
-    have hx' : s * x * s⁻¹ ∈ K₁ := SecA.mem_conjugate_iff.mp hx
+    have hx' : s * x * s⁻¹ ∈ K₁ := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hx
     have e1 : x = s⁻¹ * (s * x * s⁻¹) * s⁻¹⁻¹ := by group
     rw [e1]
     exact hN _ (Gz.inv_mem hs) _ (hK₁N hx')
@@ -108,7 +108,7 @@ theorem stmtClose10_of
         K₁ ⊔ CFSG.conjugate K₁ s := by
       rw [hPX, ← hKz]
       exact le_conjClosure _ _
-    refine ⟨K₁, ⟨hloc, fun K' hK' hle => ?_⟩, hfl, isQuasisimple_of_mulEquiv_alt5 eA5,
+    refine ⟨K₁, ⟨hloc, fun K' hK' hle => ?_⟩, hfl, C126.A5.isQuasisimple_of_alt_five eA5,
       fun hTN => hsn (hTN hs), ⟨eA5⟩⟩
     exact eq_of_isLocal_of_le hW hA hAut hK h37 h1024 h h3 hc (hMax G T L I h h3 hc t v₁ v₂ hd)
       (le_inf le_sup_right hTz) hH.2.1 hHz hTGz e hK₁ hs (hKz ▸ hO) hKT hXK

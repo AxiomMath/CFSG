@@ -71,7 +71,7 @@ theorem o4CaseAFacts_of_mulEquiv_orthogonalMinus {X : Type} [Group X] {F : Type}
     calc 2 < 2 ^ 2 := by norm_num
       _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
   obtain ⟨ω, hω0, hω1⟩ :=
-    CFSG.Timmesfeld.Bridge.Higman.exists_ne_zero_ne_one (K := D.F) h4DF
+    LocalAnalysis.UniquenessCase.UC22.KTabA.exists_ne_zero_one (K := D.F) h4DF
   let e' : X ≃* ↥(CFSG.PGLModel.orthogonalMinus 1 D.F D.b D.c) :=
     e.trans (CFSG.ClassicalGroups.Orthogonal.orthogonalMinusCongr ι 1 hιb hιc)
   have hcover : ∀ (E : Type) [Group E] [Finite E]

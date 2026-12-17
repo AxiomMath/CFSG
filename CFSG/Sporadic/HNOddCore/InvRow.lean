@@ -2,24 +2,21 @@
 module
 
 public import CFSG.Sporadic.HNOddCore.InvFixBase
-public import CFSG.Sporadic.HNOddCore.SCheck
 public import CFSG.Sporadic.HNOddCore.ChainUtil
 public import CFSG.Sporadic.HNOddCore.OrbitCert
 public import CFSG.Sporadic.HNSchreier.ChainCheckInputs
 public import CFSG.Sporadic.HNSchreier.LevelInputs
-public meta import CFSG.Sporadic.HNSchreier.OrbitCheck
 public meta import Certificates.Data.CFSGNative.ONSchreier.Vectors
 public import CFSG.Sporadic.HNSchreier.InvolCheckInputs
-public meta import CFSG.Sporadic.HNSchreier.SeedsCheck
 public meta import CFSG.Sporadic.HNSchreier.LocalCheck
 public import CFSG.Sporadic.HNSchreier.LocalCheckInputs
-public meta import CFSG.Sporadic.HNSchreier.PrimCheck
 public meta import CFSG.Sporadic.HNSchreier.LocalData
 public meta import CFSG.Sporadic.HNSchreier.MaskCheck
 public import CFSG.Sporadic.HNSchreier.OrbitCheckInputs
 public import CFSG.Sporadic.HNSchreier.PrimCheckInputs
 public meta import Certificates.Data.CFSGNative.Perm.Chain
 public import CFSG.Sporadic.HNSchreier.VectorData
+public import CFSG.Sporadic.HNOddCore.SCheckInputs
 
 public noncomputable section
 
@@ -55,7 +52,7 @@ theorem jR_comm_cR
       swap 0 1 * (thetaJ ⟨h, hh⟩ : Perm (Fin 12))) :
     jR h * cR = cR * jR h := by
   have e : (⟨conjC h, conjC_mem_HJ hh⟩ : HJ) = ⟨h, hh⟩ := thetaJ.injective (Subtype.ext (by
-    rw [thetaJ_conjC h hh, ← hc, mul_assoc, swap01_mul_self, mul_one]))
+    rw [HNSchreier.theta_conjC h hh, ← hc, mul_assoc, swap01_mul_self, mul_one]))
   have e' : conjC h = h := Subtype.mk.inj e
   rw [cR_mul_jR, e']
 

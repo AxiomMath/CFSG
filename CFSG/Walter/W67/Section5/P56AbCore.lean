@@ -2,6 +2,7 @@ module
 
 public import CFSG.Walter.W67.Section5.P56AbBar
 public import CFSG.Walter.W67.Section5.P56AbHallTools
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -61,14 +62,14 @@ theorem V_le_M : d.V ≤ d.M := d.V_le_CV.trans d.CV_le_M
 theorem Nbar_le_normalizer_Mbar :
     d.Nbar ≤ Subgroup.normalizer (d.Mbar : Set (MulAut d.V)) := by
   intro α hα
-  apply Sec53.mem_normalizer_of_conj_le
+  apply mem_normalizer_of_forall_conj_mem
   rintro _ ⟨β, hβ, rfl⟩
   have hn := (pCore_normal (p := 3) (G := d.Nbar)).conj_mem β hβ ⟨α, hα⟩
   exact ⟨_, hn, rfl⟩
 
 theorem NV_le_normalizer_M : d.NV ≤ Subgroup.normalizer (d.M : Set G) := by
   intro g hg
-  apply Sec53.mem_normalizer_of_conj_le
+  apply mem_normalizer_of_forall_conj_mem
   intro x hx
   obtain ⟨hxN, hxM⟩ := d.mem_M.mp hx
   refine d.mem_M.mpr ⟨d.NV.mul_mem (d.NV.mul_mem hg hxN) (d.NV.inv_mem hg), ?_⟩
@@ -108,7 +109,7 @@ theorem odd_card_M : Odd (Nat.card d.M) := by
 theorem H_le_normalizer_B : d.H ≤ Subgroup.normalizer (d.B : Set G) := by
   refine sup_le (sup_le ?_ Subgroup.le_normalizer) d.E_le_normalizer_B
   rw [Subgroup.zpowers_le]
-  apply Sec53.mem_normalizer_of_conj_le
+  apply mem_normalizer_of_forall_conj_mem
   intro b hb
   rw [← Subgroup.mem_centralizer_singleton_iff.mp (d.B_le hb), mul_inv_cancel_right]
   exact hb
@@ -133,7 +134,7 @@ theorem Mbar_inf_centralizer_eq_bot :
     have hbN := d.bar_le_Nbar d.B ⟨b, hb, rfl⟩
     have hbJ : d.φ b * d.Jbar = d.Jbar * d.φ b :=
       d.phi_comm_Jbar_of_comm b.2 (Subgroup.mem_centralizer_singleton_iff.mp (d.B_le hb))
-    apply Sec53.mem_normalizer_of_conj_le
+    apply mem_normalizer_of_forall_conj_mem
     intro y hy
     obtain ⟨hyM, hyC⟩ := Subgroup.mem_inf.mp hy
     refine Subgroup.mem_inf.mpr ⟨(Subgroup.mem_normalizer_iff.mp
@@ -201,7 +202,7 @@ theorem mem_normalizer_sylow_M {S : Subgroup G} (hSM : S ≤ d.M)
       (Subgroup.card_map_of_injective (MulAut.conj g).injective)
   have hJS' : Subgroup.zpowers d.J ≤ Subgroup.normalizer (S' : Set G) := by
     intro a ha
-    apply Sec53.mem_normalizer_of_conj_le
+    apply mem_normalizer_of_forall_conj_mem
     rintro _ ⟨s, hs, rfl⟩
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
     have hga : g * d.J ^ k = d.J ^ k * g := (Commute.zpow_right (show Commute g d.J from hgJ) k).eq
@@ -233,7 +234,7 @@ theorem mem_normalizer_sylow_M {S : Subgroup G} (hSM : S ≤ d.M)
       simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
       group
   rw [hSc] at hceq
-  apply Sec53.mem_normalizer_of_conj_le
+  apply mem_normalizer_of_forall_conj_mem
   intro s hs
   rw [← hceq]
   exact hmemS' s hs
@@ -274,7 +275,7 @@ theorem pCore_Nbar_eq_bot : pCore 3 d.Nbar = ⊥ := by
       rw [h0, mul_zero] at h1
       exact Nat.card_pos.ne' h1.symm
     rw [← h1, Nat.factorization_mul (by positivity) hidx0]
-    simp only [Finsupp.coe_add, Pi.add_apply]
+    simp only [FunLike.coe_add, Pi.add_apply]
     rw [Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd hidx, add_zero]
   have hfacC : 2 * d.n ≤ (Nat.card d.CV).factorization 3 := by
@@ -282,7 +283,7 @@ theorem pCore_Nbar_eq_bot : pCore 3 d.Nbar = ⊥ := by
     exact (Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_three Nat.card_pos.ne').mp hdvd
   have hcard := d.card_M
   have hfac := congrArg (fun m => m.factorization 3) hcard
-  simp only [Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.coe_add,
+  simp only [Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', FunLike.coe_add,
     Pi.add_apply] at hfac
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp d.Mbar_isPGroup
   rw [hk, Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same] at hfac

@@ -14,16 +14,6 @@ namespace A1c
 
 variable {G : Type*} [Group G]
 
-theorem exists_isElemAbelian_card_sq [Finite G] {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
-    {B : Subgroup G} (hB : IsPGroup p B) (hnc : ¬ IsCyclic B) :
-    ∃ E : Subgroup G, E ≤ B ∧ IsElemAbelian p E ∧ Nat.card E = p ^ 2 := by
-  have : Fact (IsPGroup p B) := ⟨hB⟩
-  obtain ⟨S, -, hScard, hSel⟩ := CFSG.lemma_4_5_a hp2 hnc
-  have hS : IsElemAbelian p S :=
-    ⟨hSel.toIsMulCommutative, fun x hx => CFSG.elemPow_eq_one_of_isElementaryAbelian x hx⟩
-  refine ⟨S.map B.subtype, Subgroup.map_subtype_le S, CFSG.SectionRank.isElemAbelian_map hS _, ?_⟩
-  rw [Subgroup.card_map_of_injective B.subtype_injective, hScard]
-
 theorem le_total_of_isCyclic_isPGroup [Finite G] {p : ℕ} [Fact p.Prime] {C U V : Subgroup G}
     [IsCyclic C] (hC : IsPGroup p C) (hU : U ≤ C) (hV : V ≤ C) : U ≤ V ∨ V ≤ U := by
   obtain ⟨i, hi⟩ := (IsPGroup.iff_card).1 (hC.to_le hU)
@@ -186,16 +176,16 @@ theorem exists_lift_fixed [Finite G] {φ : G →* Q} (hker : IsPGroup p φ.ker) 
     obtain ⟨k, hk⟩ := (IsPGroup.iff_card).1 hker
     rw [hk]
     exact Odd.pow ((Fact.out : p.Prime).odd_of_ne_two hp2)
-  have hsupp : σ.support ≠ Finset.univ := by
+  have hsupp : σ.supportFinset ≠ Finset.univ := by
     intro h
-    have h2 := Equiv.Perm.two_dvd_card_support hσ
+    have h2 := Equiv.Perm.two_dvd_card_supportFinset hσ
     rw [h, Finset.card_univ] at h2
     exact (Nat.not_even_iff_odd.2 hodd) (even_iff_two_dvd.2 h2)
-  obtain ⟨w, hw⟩ : ∃ w : S, w ∉ σ.support := by
+  obtain ⟨w, hw⟩ : ∃ w : S, w ∉ σ.supportFinset := by
     by_contra hcon
     push Not at hcon
     exact hsupp (Finset.eq_univ_iff_forall.2 hcon)
-  rw [Equiv.Perm.notMem_support] at hw
+  rw [Equiv.Perm.notMem_supportFinset_iff] at hw
   refine ⟨w.1, w.2, ?_⟩
   have h1 : t * w.1 * t⁻¹ = w.1 := congrArg Subtype.val hw
   rw [mul_inv_eq_iff_eq_mul] at h1

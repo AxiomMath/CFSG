@@ -24,13 +24,13 @@ theorem w4Thm11_1RowM_Co3_holds :
   have hkt : CFSG.AGLEmbedding.KernelTrivialAt (NativeSporadic.Carrier .Co3) 5 :=
     CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.kernelTrivialAt_carrier_of_sporadicKernelTrivial
       CFSG.RankThree.PartOne.MultRes.sporadicKernelTrivial_co3_five
-  have hZ : ¬ 5 ∣ Nat.card (Subgroup.center ↥L) := not_dvd_card_center_of_kernelTrivialAt hkt e
+  have hZ : ¬ 5 ∣ Nat.card (Subgroup.center ↥L) := Co2Model.not_dvd_card_center_of_kernelTrivial hkt e
   have hcard : Nat.card (NativeSporadic.Carrier .Co3) = 495766656000 :=
     CFSG.Sporadic.Schreier.Co3.card_Co3_of_perm
   have h2S : 2 ∣ Nat.card (NativeSporadic.Carrier .Co3) := by
     rw [hcard]
     norm_num
   exact W4Row.le_mParam_of_heisCfg hW hLY hO2 (fun t ht _ => hYL.le ht) e h2S (p := 5) (n := 0)
-    (by norm_num) hZ (by rw [orderOf_two_zmod_five_co3]; norm_num) co3_heisGen
+    (by norm_num) hZ (by rw [HardMathSupport.Cooperstein.Coordinator.FFSporadic.orderOf_two_zmod_five_mcl]; norm_num) co3_heisGen
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719

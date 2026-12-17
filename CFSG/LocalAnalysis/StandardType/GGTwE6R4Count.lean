@@ -3,27 +3,13 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTwE6ThreeSCFourOddDefs
 public import CFSG.LocalAnalysis.StandardType.GGBstarDeltaUnitaryDesc
 public import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
 namespace CFSG.StandardType.TwE6R4
 
 open CFSG.Open
-
-private theorem ct_conj_mul {G : Type} [Group G] (φ : MulAut G) (r : G) :
-    MulAut.conj (φ r) = φ * MulAut.conj r * φ⁻¹ := by
-  ext g
-  simp only [MulAut.mul_apply, MulAut.conj_apply, MulAut.inv_apply, map_mul, map_inv,
-    MulEquiv.apply_symm_apply]
-
-private theorem ct_conj_eq_one_mem_center {G : Type} [Group G] {g : G}
-    (h : MulAut.conj g = 1) : g ∈ Subgroup.center G := by
-  rw [Subgroup.mem_center_iff]
-  intro x
-  have h' := congrArg (fun f : MulAut G => f x) h
-  simp only [MulAut.conj_apply, MulAut.one_apply] at h'
-  calc x * g = g * x * g⁻¹ * g := by rw [h']
-    _ = g * x := by group
 
 private theorem ct_card_comap {G H : Type} [Group G] [Group H] (f : G →* H)
     (K : Subgroup H) :
@@ -62,7 +48,7 @@ theorem oddNotTwoLocal_of_torus {R : Type} [Group R] [Finite R] (hZR : Subgroup.
   classical
   intro L' _ _ ψ hψ hker hperf hodd A hA hAJ hA4 hSC
   rintro ⟨V, hV0, hV2, hAV⟩
-  have hZ : ψ.ker = Subgroup.center L' := BstarDesc.ker_eq_center hψ hker hZR
+  have hZ : ψ.ker = Subgroup.center L' := ComponentClassification.RankTwoL3Four.ker_eq_center hψ hker hZR
   let D : MulAut L' →* MulAut R := BstarDesc.descAut hψ hZ
   have hDapp : ∀ (a : MulAut L') (l : L'), D a (ψ l) = ψ (a l) :=
     fun a l => BstarDesc.descAut_apply hψ hZ a l
@@ -77,7 +63,7 @@ theorem oddNotTwoLocal_of_torus {R : Type} [Group R] [Finite R] (hZR : Subgroup.
   have hconjinj : Function.Injective (MulAut.conj : R →* MulAut R) := by
     rw [injective_iff_map_eq_one]
     intro r hr
-    have hrZ := ct_conj_eq_one_mem_center hr
+    have hrZ := ii4_mem_center_of_conj_eq_one hr
     rw [hZR] at hrZ
     exact hrZ
   have hDJ : ∀ a ∈ A, D a ∈ J := by
@@ -130,7 +116,7 @@ theorem oddNotTwoLocal_of_torus {R : Type} [Group R] [Finite R] (hZR : Subgroup.
   have hmod : ∀ a ∈ A, ∀ x ∈ P, ψ (a x) = ψ x := by
     intro a ha x hx
     refine hconjinj ?_
-    rw [← hDapp a x, ct_conj_mul, IsElemAbelian.comm hYab (hDY a ha) ((hPmem x).mp hx)]
+    rw [← hDapp a x, conj_apply_mulAut, IsElemAbelian.comm hYab (hDY a ha) ((hPmem x).mp hx)]
     group
   let A₀ : Subgroup (MulAut L') :=
     A ⊓ (MulAut.conj : R →* MulAut R).range.comap D
@@ -242,7 +228,7 @@ theorem oddNotTwoLocal_of_torus {R : Type} [Group R] [Finite R] (hZR : Subgroup.
       intro z hz
       obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.mp hz
       have hx1 : MulAut.conj x.1 = 1 := hx
-      have hxcenter : x.1 ∈ Subgroup.center L' := ct_conj_eq_one_mem_center hx1
+      have hxcenter : x.1 ∈ Subgroup.center L' := ii4_mem_center_of_conj_eq_one hx1
       rw [hZ]
       exact hxcenter
     have hker_card : Nat.card ↥conjHom.ker =

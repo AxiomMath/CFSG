@@ -10,7 +10,6 @@ public import CFSG.HardMathSupport.Dickson.I271.SporGenAux.RecordExtra
 public import CFSG.HardMathSupport.Dickson.I271.SporGenAux.RankOK
 public import CFSG.HardMathSupport.Dickson.I271.SporGenAux.PrimePowMod
 public import CFSG.HardMathSupport.Dickson.I271.SporGenAux.PlaneNoSig
-public import Certificates.Certificate17304
 public import CFSG.CharacterTheory.CyclicBlocks.Family
 public import CFSG.CharacterTheory.PSL2Table.BlocksProduct
 public import CFSG.CharacterTheory.Semidihedral.Principal.LargePrimeTorusSylowCentralizers
@@ -57,15 +56,12 @@ public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.TypeB2
 public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.Unitary
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19Defs
 public import CFSG.Open.SplitBNPair
-public import CFSG.Permutation.UnitaryThreeRecognition.Model
 public import CFSG.Quasithin.Background.A3Structure314Defs
 public import CFSG.Quasithin.Background.A3Structure319
 public import CFSG.Quasithin.Background.C1PackS15212C
 public import CFSG.Quasithin.Background.C1PackS1531Top
 public import CFSG.Quasithin.Background.C2PushThree
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Cyclic
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F918H5
@@ -86,7 +82,6 @@ public import CFSG.Quasithin.EmptyFaithful.S153E59A
 public import CFSG.Quasithin.EmptyFaithful.T1515Der
 public import CFSG.Quasithin.EmptyFaithful.T1531Final
 public import CFSG.Quasithin.H13.A7NatMain
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.Quasithin.Recognition.ModelBridges
 public import CFSG.Quasithin.Vol2.Ch10SecB4
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS
@@ -122,6 +117,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2NormalizedRootSylowCount
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
+import Certificates.Kernel.ThCent.C5Glue
+public import Certificates.Certificate7014
 
 public section
 
@@ -188,14 +185,14 @@ theorem th5_cube :
   have hfac : (Nat.card ↥J).factorization 5 = 3 := by
     rw [CFSG.Sporadic.Th.Max3.natCard_J,
       show (90745943887872000 : ℕ) = 5 ^ 3 * 725967551102976 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow (by norm_num), Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
-  have hcx' : c5 * x5 = x5 * c5 := thFive_facts.cx
-  have hcy' : c5 * y5 = y5 * c5 := thFive_facts.cy
+  have hcx' : c5 * x5 = x5 * c5 := Certificates.certificate16949.cx
+  have hcy' : c5 * y5 = y5 * c5 := Certificates.certificate16949.cy
   have hc : c5 = x5 * y5 * x5 ^ (5 - 1) * y5 ^ (5 - 1) := rfl
-  obtain ⟨h1, h2, h3, h4, h5, h6, h7⟩ := cube_facts (c := c5) thFive_facts.x_pow
-    thFive_facts.y_pow hc hcx' hcy' thFive_facts.inj hfac thFive_facts.conj
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7⟩ := cube_facts (c := c5) Certificates.certificate16949.x_pow
+    Certificates.certificate16949.y_pow hc hcx' hcy' Certificates.certificate16949.inj hfac Certificates.certificate16949.conj
   exact ⟨h1, h2, h3, h4, h5, h6, h7, hcx', hcy'⟩
 
 theorem th5_rankOK (s : ↥J) (hs : orderOf s = 5) :
@@ -248,7 +245,7 @@ theorem th5_normalizes :
     ∀ g ∈ Subgroup.centralizer ({c5} : Set ↥J), ∀ q ∈ Subgroup.closure ({x5, y5} : Set ↥J),
       g * q * g⁻¹ ∈ Subgroup.closure ({x5, y5} : Set ↥J) := by
   obtain ⟨hcomp, -⟩ := thFive_complete
-  obtain ⟨hnorm, -⟩ := Certificates.certificate17304
+  obtain ⟨hnorm, -⟩ := CertificateChecks.KernelThList.th_cent5
   intro g hg q hq
   obtain ⟨i, hi, rfl⟩ := hcomp g hg
   exact hnorm i hi q hq
@@ -257,7 +254,7 @@ set_option maxRecDepth 100000 in
 theorem th5_K_eq :
     Subgroup.centralizer ((Subgroup.closure ({x5, y5} : Set ↥J) : Subgroup ↥J) : Set ↥J) ⊓
       (JT ⊓ Subgroup.centralizer ({c5} : Set ↥J)) = Subgroup.zpowers c5 := by
-  obtain ⟨-, hK⟩ := Certificates.certificate17304
+  obtain ⟨-, hK⟩ := CertificateChecks.KernelThList.th_cent5
   obtain ⟨hcomp, -⟩ := thFive_complete
   have hxQ : x5 ∈ Subgroup.closure ({x5, y5} : Set ↥J) := Subgroup.subset_closure (by simp)
   have hyQ : y5 ∈ Subgroup.closure ({x5, y5} : Set ↥J) := Subgroup.subset_closure (by simp)

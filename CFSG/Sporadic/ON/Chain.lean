@@ -6,6 +6,7 @@ public import CFSG.Sporadic.ON.ChainBase
 public import CFSG.Sporadic.ON.Action
 public import CFSG.Sporadic.HS.Chain
 public import CFSG.Perm.ChainComplete
+import Certificates.Kernel.Sporadic.ONC.GroupBase
 
 public section
 
@@ -149,18 +150,15 @@ theorem card_lvl_zero : Nat.card (lvl 0) = 460815505920 := by
   rw [Finset.prod_congr rfl hs]
   decide
 
-theorem chainQ_lt'
-    {t : ℕ} (ht : t < chainQ.size) : chainQ[t]! < nPts := chainQ_lt ht
-
 theorem ga_mem_lvl : ga ∈ lvl 0 := by
   refine chain_sift_mem rep_letters sep chain_ok (img := apT orb.alpha chainQ) (apT_size _ _)
     (fun t ht => ?_) chain_parts.2.2.2.2.2.2.2.1
-  rw [apT_get _ _ ht, rep_ga _ (chainQ_lt ht)]
+  rw [apT_get _ _ ht, rep_ga _ (CertificateChecks.KernelSpor.ONC.chainQ_lt0 ht)]
 
 theorem gb_mem_lvl : gb ∈ lvl 0 := by
   refine chain_sift_mem rep_letters sep chain_ok (img := apT orb.beta chainQ) (apT_size _ _)
     (fun t ht => ?_) chain_parts.2.2.2.2.2.2.2.2.1
-  rw [apT_get _ _ ht, rep_gb _ (chainQ_lt ht)]
+  rw [apT_get _ _ ht, rep_gb _ (CertificateChecks.KernelSpor.ONC.chainQ_lt0 ht)]
 
 theorem lvl_zero : lvl 0 = ⊤ := by
   rw [eq_top_iff, ← closure_gab, Subgroup.closure_le]
@@ -179,7 +177,7 @@ theorem regsG_mem
   · exact Subgroup.one_mem _
 
 theorem gs_mem (j : ℕ) : gs j ∈ Subgroup.closure ({a, b} : Set J) :=
-  CFSG.Sporadic.SmallF2.runSLPG_mem _ prog regsG regsG_mem _
+  EvenSmallLie.Child3.SelK3.runSLPG_mem _ prog regsG regsG_mem _
 
 theorem lvl_zero_le : lvl 0 ≤ Subgroup.closure ({a, b} : Set J) := by
   unfold lvl levelGroup lettersGroup
@@ -203,7 +201,7 @@ theorem mat_ne_neg_one (g : J) : mat g ≠ -1 := by
   refine not_mem_levelGroup_of_sift_eq_false rep_letters sep chain_ok (g := g)
     (img := apT negT chainQ) (apT_size _ _) (fun t ht => ?_) chain_parts.2.2.2.2.2.2.2.2.2
     (mem_lvl_zero g)
-  rw [apT_get _ _ ht, hrep _ (chainQ_lt ht)]
+  rw [apT_get _ _ ht, hrep _ (CertificateChecks.KernelSpor.ONC.chainQ_lt0 ht)]
 
 theorem lvl_one_iff (g : J) : idx nPts g 0 = 0 ↔ g ∈ lvl 1 := by
   have := chain_facts'.2.1 0 (by rw [chainBase_size]; norm_num) g (mem_lvl_zero g)

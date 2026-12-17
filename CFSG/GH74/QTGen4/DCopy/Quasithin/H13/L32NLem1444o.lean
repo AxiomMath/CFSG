@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NLem1444n
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
 
 public section
 
@@ -36,7 +38,7 @@ theorem exists_swap_invol_F4 {A : Subgroup G}
     exact (Subgroup.mem_normalizer_iff.mp
       (L14332.l32nH_le_normalizer_fsuU T V (S.Wg_le_H hxW)) q).mp hq
   rcases S.cfg.map_conj_cases hxU with ⟨h1, h2⟩ | ⟨h1, h2⟩
-  · exact absurd (Q8SqE9.mem_normalizer_of_map_eq h2) (hxN (Q8SqE9.mem_normalizer_of_map_eq h1))
+  · exact absurd (linodd_mem_normalizer_of_map_eq h2) (hxN (linodd_mem_normalizer_of_map_eq h1))
   have hx12 : ∀ q ∈ Q₁, x * q * x⁻¹ ∈ Q₂ := fun q hq => by
     rw [← h1]
     exact ⟨q, hq, by simp⟩
@@ -82,7 +84,7 @@ theorem lemma1444Six_of_inputs_F4 (h1332 : Stmt13_3_2_F4) (h1334 : A6.Stmt13_3_4
   intro G _ _ T L V h hext h32 hG2
   classical
   refine ⟨?_, fun V₂ g hV₂ hgP hgH A hA helem => ?_⟩
-  · have h13322 := stmt13_3_2_two_of_stmt13_3_2_F4 h1332
+  · have h13322 := stmt13_3_2_two_of_F4 h1332
     have hV := stmtL32NModule_of_inputs_F4 h1332 h1334
     obtain ⟨V₂, g, hV₂, hgP, hgH⟩ := h.exists_plane_and_g_F4 h13322 hV (exist1282g_F4 h1222)
     obtain ⟨D, Q₁, Q₂, S⟩ := exists_setup5_F4 h1332 h1334 h1222 h12213 h37 h38 h39 hRest hCTL h hext
@@ -102,7 +104,7 @@ theorem fsuU_eq_pCoreOf_of_inputs_F4 (h1332 : Stmt13_3_2_F4) (h1334 : A6.Stmt13_
       ¬ LieModel G .G2 0 3 1 → fsuU T V = pCoreOf 2 (l32nH T V) := by
   intro G _ _ T L V h hext h32 hG2
   classical
-  have h13322 := stmt13_3_2_two_of_stmt13_3_2_F4 h1332
+  have h13322 := stmt13_3_2_two_of_F4 h1332
   have hV := stmtL32NModule_of_inputs_F4 h1332 h1334
   obtain ⟨V₂, g, hV₂, hgP, hgH⟩ := h.exists_plane_and_g_F4 h13322 hV (exist1282g_F4 h1222)
   obtain ⟨D, Q₁, Q₂, S⟩ := exists_setup5_F4 h1332 h1334 h1222 h12213 h37 h38 h39 hRest hCTL h hext

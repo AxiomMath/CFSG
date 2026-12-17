@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.DefsModule
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22ye
 import CFSG.LocalAnalysis.WeakClosure81.GF2RepsIrr
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -138,6 +139,6 @@ theorem card_eq_prod_of_indep {W : Type} [CommGroup W] [Finite W] {n : ℕ}
   have hcomm : Pairwise fun i j : Fin n => ∀ x y : W, x ∈ M i → y ∈ M j → Commute x y :=
     fun _ _ _ x y _ _ => mul_comm x y
   rw [← Subgroup.card_top (G := W), ← hiSup]
-  exact CFSG.LocalAnalysis.UniquenessCase.UC22.P22y.card_iSup_of_iSupIndep hcomm hindI
+  exact card_iSup_of_iSupIndep hcomm hindI
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719

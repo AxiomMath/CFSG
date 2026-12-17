@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.GF2n.Tim78S48AffElem
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -113,7 +116,7 @@ theorem hyp48_pair (h48 : Hyp48 M B T g) (hP : ¬ conjSubgroup g B ≤ P)
   · intro z hz
     obtain ⟨b, hb, rfl⟩ := mem_conj_iff.mp hz
     have hL : k * (g * b * g⁻¹) * k⁻¹ ∈ H.aC g ⊔ conjSubgroup g B :=
-      conj_le_of_mem_normalizer hkN hBgL
+      Tim77.sec41_conj_le hkN hBgL
         (mem_conj_iff.mpr ⟨g * b * g⁻¹, mem_conj_iff.mpr ⟨b, hb, rfl⟩, rfl⟩)
     have := mem_conjSubgroup.mp (hLM hL)
     convert this using 1
@@ -121,7 +124,7 @@ theorem hyp48_pair (h48 : Hyp48 M B T g) (hP : ¬ conjSubgroup g B ≤ P)
   · intro a ha t ht
     obtain ⟨b, hb, rfl⟩ := mem_conj_iff.mp ha
     have ha₁ : k * (g * b * g⁻¹) * k⁻¹ ∈ H.aC g ⊔ conjSubgroup g B :=
-      conj_le_of_mem_normalizer hkN hBgL
+      Tim77.sec41_conj_le hkN hBgL
         (mem_conj_iff.mpr ⟨g * b * g⁻¹, mem_conj_iff.mpr ⟨b, hb, rfl⟩, rfl⟩)
     have ht' : g * t * g⁻¹ ∈ conjSubgroup g T :=
       mem_conj_iff.mpr ⟨t, ht, rfl⟩
@@ -135,7 +138,7 @@ theorem hyp48_pair (h48 : Hyp48 M B T g) (hP : ¬ conjSubgroup g B ≤ P)
     obtain ⟨t₀, ht₀, rfl⟩ := mem_conj_iff.mp ht
     have ht' : g * t₀ * g⁻¹ ∈ conjSubgroup g T := mem_conj_iff.mpr ⟨t₀, ht₀, rfl⟩
     have hd : k⁻¹ * (g * b * g⁻¹) * k ∈ H.aC g ⊔ conjSubgroup g B :=
-      conj_le_of_mem_normalizer (Subgroup.inv_mem _ hkN) hBgL
+      Tim77.sec41_conj_le (Subgroup.inv_mem _ hkN) hBgL
         (mem_conj_iff.mpr ⟨g * b * g⁻¹, mem_conj_iff.mpr ⟨b, hb, rfl⟩,
           by simp⟩)
     have hcm := H.L_comm_Tg h48 h1 hTgW hcent hd ht'
@@ -204,7 +207,7 @@ theorem point_through_good (h48 : Hyp48 M B T g) (hP : ¬ conjSubgroup g B ≤ P
   have hgh : g * h * g⁻¹ ∈ Subgroup.normalizer (L : Set G) := by
     have hconj : conjSubgroup g (T ⊔ conjSubgroup (g⁻¹ * k * g) T) ≤
         Subgroup.normalizer (L : Set G) := by
-      rw [conj_sup, ← conjSubgroup_mul, show g * (g⁻¹ * k * g) = k * g by group,
+      rw [Tim77.conjSubgroup_sup_t77, ← conjSubgroup_mul, show g * (g⁻¹ * k * g) = k * g by group,
         conjSubgroup_mul]
       exact sup_le hTgN (conj_le_of_mem hkN hTgN)
     exact hconj (mem_conj_iff.mpr ⟨h, hhX, rfl⟩)
@@ -221,9 +224,9 @@ theorem point_through_good (h48 : Hyp48 M B T g) (hP : ¬ conjSubgroup g B ≤ P
     have hle : conjSubgroup g U'' ≤ conjSubgroup g (B ⊔ conjSubgroup (g⁻¹ * k * g) B) :=
       Subgroup.map_mono hU''cls.2
     refine hle.trans ?_
-    rw [conj_sup, ← conjSubgroup_mul, show g * (g⁻¹ * k * g) = k * g by group,
+    rw [Tim77.conjSubgroup_sup_t77, ← conjSubgroup_mul, show g * (g⁻¹ * k * g) = k * g by group,
       conjSubgroup_mul]
-    exact sup_le le_sup_right (conj_le_of_mem_normalizer hkN le_sup_right)
+    exact sup_le le_sup_right (Tim77.sec41_conj_le hkN le_sup_right)
 
 
 theorem point_through_C (h48 : Hyp48 M B T g) (hP : ¬ conjSubgroup g B ≤ P)
@@ -254,7 +257,7 @@ theorem point_through_C (h48 : Hyp48 M B T g) (hP : ¬ conjSubgroup g B ≤ P)
   · rw [conjSubgroup_mul]
     exact mem_conj_iff.mpr ⟨y₁⁻¹ * c * y₁, hcr', by group⟩
   · rw [conjSubgroup_mul]
-    exact conj_le_of_mem_normalizer (hQN hy₁) hLr'
+    exact Tim77.sec41_conj_le (hQN hy₁) hLr'
 
 theorem point_through_aff (h48 : Hyp48 M B T g) (hP : ¬ conjSubgroup g B ≤ P)
     (hBgQ : conjSubgroup g B ⊓ Q = ⊥) (h1 : Phase1 B T g)
@@ -265,8 +268,8 @@ theorem point_through_aff (h48 : Hyp48 M B T g) (hP : ¬ conjSubgroup g B ≤ P)
       l ∈ conjSubgroup r B ∧ conjSubgroup r B ≤ H.aC g ⊔ conjSubgroup g B := by
   have hQN := H.Q_le_normalizer_aL h48 hP hBgQ h1.part_W hcent
   have hXN := H.X_le_normalizer_aL h48 hP h1 hBgQ hTgW hcent
-  obtain ⟨c, hc, y, hy, rfl⟩ := exists_mul_of_mem_sup
-    (le_normalizer_of_comm fun y hy c hc => (hcent c hc y hy).symm) hl
+  obtain ⟨c, hc, y, hy, rfl⟩ := exists_mul_of_sup
+    (shift_le_normalizer_of_comm fun y hy c hc => (hcent c hc y hy).symm) hl
   have hy1 : y ≠ 1 := fun h => hlC (by rw [h, mul_one]; exact hc)
   obtain ⟨y₁, hy₁, hy₁e⟩ := H.exists_Q_conj_eq h48 hP hBgQ h1 hcent hy hy1 hc
   obtain ⟨x₀, hx₀X, hx₀B⟩ := h1.trans_X (conjSubgroup g B) ⟨⟨g, rfl⟩, le_sup_right⟩
@@ -274,7 +277,7 @@ theorem point_through_aff (h48 : Hyp48 M B T g) (hP : ¬ conjSubgroup g B ≤ P)
   · rw [conjSubgroup_mul, ← hx₀B, ← hy₁e]
     exact mem_conj_iff.mpr ⟨y, hy, rfl⟩
   · rw [conjSubgroup_mul, ← hx₀B]
-    exact conj_le_of_mem_normalizer (hQN hy₁) le_sup_right
+    exact Tim77.sec41_conj_le (hQN hy₁) le_sup_right
 
 theorem point_through (h48 : Hyp48 M B T g) (hP : ¬ conjSubgroup g B ≤ P)
     (hBgQ : conjSubgroup g B ⊓ Q = ⊥) (h1 : Phase1 B T g)

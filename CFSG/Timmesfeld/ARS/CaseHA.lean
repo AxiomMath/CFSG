@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Timmesfeld.ARS.CaseHIdent
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -113,7 +115,7 @@ theorem Tp_add_left (r r' w : E) : c.Tp (r + r') w = c.Tp r w + c.Tp r' w := by
     (QD.commuting_M S.hyp.root S.hA _ (c.comm_x3_x5_mem r' w) _
       (Setup.U3_le_M (c.x3_mem r))).symm
   rw [c.x4_add, c.x4_Tp, c.x4_Tp, c.x4_Tp, c.x3_add,
-    Plane.commutatorElement_mul_left_of_commute hc]
+    Quasithin.F112R.St84.commutatorElement_mul_left_eq hc]
   exact (S.hyp.root.commuting_self S.hA _ (c.comm_x3_x5_mem r' w) _ (c.comm_x3_x5_mem r w)).eq
 
 theorem Tp_zero_right (r : E) : c.Tp r 0 = 0 := by

@@ -11,17 +11,6 @@ open scoped commutatorElement
 
 variable {G H : Type*} [Group G] [Group H]
 
-theorem isSubnormal_le {A X : Subgroup G} (h : IsSubnormal A X) : A ≤ X := by
-  induction h with
-  | refl => exact le_rfl
-  | step hAM _ _ ih => exact hAM.trans ih
-
-theorem isSubnormal_trans' {A B C : Subgroup G} (h₁ : IsSubnormal A B) (h₂ : IsSubnormal B C) :
-    IsSubnormal A C := by
-  induction h₁ with
-  | refl => exact h₂
-  | step hAM hn _ ih => exact IsSubnormal.step hAM hn (ih h₂)
-
 theorem isSubnormal_inf_comap (f : G →* H) {N T : Subgroup H} (h : IsSubnormal N T)
     (X : Subgroup G) : IsSubnormal (X ⊓ N.comap f) (X ⊓ T.comap f) := by
   induction h with
@@ -47,23 +36,6 @@ theorem isSubnormal_of_le_of_le {A X M : Subgroup G} (h : IsSubnormal A X) (hAM 
   have := isSubnormal_inf_comap (MonoidHom.id G) h M
   rw [Subgroup.comap_id, Subgroup.comap_id, inf_eq_right.2 hAM, inf_eq_left.2 hMX] at this
   exact this
-
-theorem isSubnormal_map (f : G →* H) {A X : Subgroup G} (h : IsSubnormal A X) :
-    IsSubnormal (A.map f) (X.map f) := by
-  induction h with
-  | refl => exact IsSubnormal.refl _
-  | @step A' M X' hAM hn _ ih =>
-    refine IsSubnormal.step (Subgroup.map_mono hAM) ?_ ih
-    refine ⟨fun n hn' g => ?_⟩
-    rw [Subgroup.mem_subgroupOf] at hn' ⊢
-    obtain ⟨x, hx, hxn⟩ := Subgroup.mem_map.1 hn'
-    obtain ⟨m, hm, hmg⟩ := Subgroup.mem_map.1 g.2
-    have hc : m * x * m⁻¹ ∈ A' := by
-      have := hn.conj_mem (⟨x, hAM hx⟩ : M) (Subgroup.mem_subgroupOf.2 hx) ⟨m, hm⟩
-      exact Subgroup.mem_subgroupOf.1 this
-    refine Subgroup.mem_map.2 ⟨m * x * m⁻¹, hc, ?_⟩
-    rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, ← hmg, ← hxn, map_mul, map_mul,
-      map_inv]
 
 theorem isComponentOf_trans {K N X : Subgroup G} (hK : IsComponentOf K N)
     (hN : IsSubnormal N X) : IsComponentOf K X :=
@@ -148,9 +120,6 @@ theorem le_GLALayer {X K : Subgroup G} (h : IsComponentOf K X) : K ≤ GLALayer 
 theorem GLALayer_le_of {X M : Subgroup G} (h : ∀ K, IsComponentOf K X → K ≤ M) :
     GLALayer X ≤ M :=
   sSup_le fun K hK => h K hK
-
-theorem GLALayer_le (X : Subgroup G) : GLALayer X ≤ X :=
-  GLALayer_le_of fun _ hK => hK.1
 
 theorem GLALayer_mono_of_isSubnormal {N X : Subgroup G} (h : IsSubnormal N X) :
     GLALayer N ≤ GLALayer X :=

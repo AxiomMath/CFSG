@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.I22_7Defs
 public import CFSG.HardMathSupport.Solomon.Coordinator.I22_7RkB
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.ConjAct_2
 
 public section
 
@@ -9,43 +11,12 @@ namespace CFSG.HardMathSupport.Solomon.Coordinator
 
 open Subgroup
 
-theorem i227rk_isSubnormal_trans {G : Type*} [Group G] {A B C : Subgroup G}
-    (h₁ : CFSG.Open.IsSubnormal A B) (h₂ : CFSG.Open.IsSubnormal B C) :
-    CFSG.Open.IsSubnormal A C :=
-  h₁.trans h₂
-
-theorem i227rk_isSubnormal_map {X Y : Type*} [Group X] [Group Y] (f : X →* Y) {A B : Subgroup X}
-    (h : CFSG.Open.IsSubnormal A B) : CFSG.Open.IsSubnormal (A.map f) (B.map f) :=
-  h.map f
-
-theorem i227rk_isQuasisimple_map {X Y : Type*} [Group X] [Group Y] (f : X →* Y)
-    (hf : Function.Injective f) {K : Subgroup X} (hK : CFSG.Open.IsQuasisimple K) :
-    CFSG.Open.IsQuasisimple (K.map f) := by
-  set e : K ≃* K.map f := K.equivMapOfInjective f hf
-  obtain ⟨hp, hs⟩ := hK
-  have hc : (Subgroup.center K).map (e : K →* K.map f) = Subgroup.center (K.map f) :=
-    Subgroup.map_center_eq e
-  let e' := QuotientGroup.congr _ _ e hc
-  refine ⟨?_, e'.symm.isSimpleGroup⟩
-  rw [_root_.commutator_def] at hp ⊢
-  rw [← Subgroup.map_top_of_surjective (e : K →* K.map f) e.surjective,
-    ← Subgroup.map_commutator, hp]
-
-theorem i227rk_normal_map {K : Type*} [Group K] (W : Subgroup K) [W.Normal] (N : Subgroup W)
-    [hN : N.Characteristic] : (N.map W.subtype).Normal := by
-  refine ⟨?_⟩
-  rintro _ ⟨n, hn, rfl⟩ g
-  have hmem : (MulAut.conjNormal g : MulAut W) n ∈ N :=
-    (Subgroup.characteristic_iff_map_le.mp hN) (MulAut.conjNormal g)
-      (Subgroup.mem_map_of_mem _ hn)
-  exact ⟨_, hmem, by simp⟩
-
 theorem i227_rank_holds : I22_7Rank := by
   intro K _ _ hK hO R' W _ hW hnc hrk
   have hWn : W.Normal := by rw [hW]; infer_instance
   have hcore : CFSG.pPrimeCore 3 W = ⊥ := by
     set N := CFSG.pPrimeCore 3 W with hNdef
-    have hN : (N.map W.subtype).Normal := i227rk_normal_map W N
+    have hN : (N.map W.subtype).Normal := normal_map_subtype_of_characteristic W N
     have hcop : Nat.Coprime 3 (Nat.card (N.map W.subtype)) := by
       rw [← Nat.card_congr (N.equivMapOfInjective W.subtype W.subtype_injective).toEquiv]
       exact CFSG.pPrimeCore_coprime_card
@@ -57,9 +28,9 @@ theorem i227_rank_holds : I22_7Rank := by
     exfalso
     obtain ⟨-, hsub, hqs⟩ := (CFSG.isComponent_iff_open L).mp hL
     have hJsub : CFSG.Open.IsSubnormal (L.map W.subtype) ⊤ := by
-      have h1 := i227rk_isSubnormal_map W.subtype hsub
+      have h1 := Open.IsSubnormal.map W.subtype hsub
       rw [Subgroup.map_top, Subgroup.range_subtype] at h1
-      exact i227rk_isSubnormal_trans h1
+      exact Open.IsSubnormal.trans h1
         (CFSG.Open.IsSubnormal.step le_top inferInstance (CFSG.Open.IsSubnormal.refl ⊤))
     exact hnc _ (Subgroup.map_subtype_le L) hJsub
       (i227rk_isQuasisimple_map W.subtype W.subtype_injective hqs)
@@ -67,7 +38,7 @@ theorem i227_rank_holds : I22_7Rank := by
     CFSG.isCharacteristicP_of_pPrimeCore_eq_bot_of_layer_eq_bot W 3 hcore hlayer
   set O : Subgroup W := CFSG.pCore 3 W with hOdef
   set V : Subgroup K := O.map W.subtype with hVdef
-  have hVn : V.Normal := i227rk_normal_map W O
+  have hVn : V.Normal := normal_map_subtype_of_characteristic W O
   have hVp : IsPGroup 3 V :=
     (CFSG.pCore_isPGroup (p := 3) (G := W)).of_equiv
       (O.equivMapOfInjective W.subtype W.subtype_injective)

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1F3OQA4
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
 
 public noncomputable section
 
@@ -10,9 +12,6 @@ open CFSG Subgroup
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner)
 open scoped MatrixGroups
 
-theorem mul_comm_of_isCyclic {Q : Type*} [Group Q] [IsCyclic Q] (a b : Q) : a * b = b * a :=
-  isMulCommutative_iff.mp inferInstance a b
-
 theorem isCyclic_of_card_dvd_prime {G : Type*} [Group G] {p : ℕ} (hp : p.Prime)
     (h : Nat.card G ∣ p) : IsCyclic G := by
   rcases (Nat.dvd_prime hp).mp h with h1 | h1
@@ -20,18 +19,6 @@ theorem isCyclic_of_card_dvd_prime {G : Type*} [Group G] {p : ℕ} (hp : p.Prime
     exact isCyclic_of_subsingleton
   · have : Fact p.Prime := ⟨hp⟩
     exact isCyclic_of_prime_card h1
-
-theorem isCyclic_quotient_of_exists_zpow {G : Type*} [Group G] {N H : Subgroup G}
-    [(N.subgroupOf H).Normal] (h : ∃ g ∈ H, ∀ x ∈ H, ∃ k : ℤ, g ^ k * x ∈ N) :
-    IsCyclic (H ⧸ N.subgroupOf H) := by
-  obtain ⟨g, hg, hgen⟩ := h
-  refine ⟨⟨QuotientGroup.mk ⟨g, hg⟩, fun y => ?_⟩⟩
-  obtain ⟨⟨x, hx⟩, rfl⟩ := QuotientGroup.mk_surjective y
-  obtain ⟨k, hk⟩ := hgen x hx
-  refine ⟨-k, ?_⟩
-  change (QuotientGroup.mk ⟨g, hg⟩ : H ⧸ N.subgroupOf H) ^ (-k) = QuotientGroup.mk ⟨x, hx⟩
-  rw [← QuotientGroup.mk_zpow, QuotientGroup.eq, mem_subgroupOf]
-  simpa [zpow_neg] using hk
 
 theorem isCyclic_quotient_of_exists_zpow_top {G : Type*} [Group G] {N : Subgroup G} [N.Normal]
     (h : ∃ g : G, ∀ x : G, ∃ k : ℤ, g ^ k * x ∈ N) : IsCyclic (G ⧸ N) := by
@@ -149,7 +136,7 @@ theorem outNoA4_of_chain_zpow {D E : Subgroup (MulAut T)} [D.Normal] [E.Normal]
   have := isCyclic_quotient_of_exists_zpow_top hA
   refine outNoA4_of_chain (QuotientGroup.mk' ((inner T).subgroupOf D)) (fun x hx => ?_)
     (QuotientGroup.mk' (D.subgroupOf E)) (fun x hx => ?_) (QuotientGroup.mk' E)
-    mul_comm_of_isCyclic fun x hx => ?_
+    comm_of_isCyclic fun x hx => ?_
   · rwa [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, mem_subgroupOf] at hx
   · rwa [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, mem_subgroupOf] at hx
   · rwa [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hx

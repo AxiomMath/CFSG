@@ -4,6 +4,8 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Vol2.Ch4Sec3L4313
 public import CFSG.Quasithin.Vol2.Ch4Sec3L4314R
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -54,7 +56,7 @@ theorem commutator_mem_of_conjModO2_eq_one {L : Subgroup G}
     simp only [Subgroup.coe_mul, Subgroup.coe_inv]
     group
   rw [h2] at h1
-  exact (mem_pCoreOf_iff' _).mpr h1
+  exact (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).mpr h1
 
 theorem conjModO2_of_mem (L : Subgroup G) (k : ↥L) :
     conjModO2 L ⟨(k : G), Subgroup.le_normalizer k.2⟩ =
@@ -63,56 +65,9 @@ theorem conjModO2_of_mem (L : Subgroup G) (k : ↥L) :
   induction x using QuotientGroup.induction_on
   rfl
 
-theorem eq_one_of_commute_conj {Q : Type} [Group Q] (hperf : commutator Q = ⊤) (φ : MulAut Q)
-    (h : ∀ q : Q, φ * MulAut.conj q = MulAut.conj q * φ) : φ = 1 := by
-  have hc : ∀ q : Q, q⁻¹ * φ q ∈ Subgroup.center Q := by
-    intro q
-    rw [Subgroup.mem_center_iff]
-    intro x
-    have h1 := congrArg (fun ψ : MulAut Q => ψ (φ.symm x)) (h q)
-    simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv,
-      MulEquiv.apply_symm_apply] at h1
-    calc x * (q⁻¹ * φ q) = q⁻¹ * (q * x * q⁻¹) * φ q := by group
-      _ = q⁻¹ * (φ q * x * (φ q)⁻¹) * φ q := by rw [h1]
-      _ = q⁻¹ * φ q * x := by group
-  let f : Q →* ↥(Subgroup.center Q) :=
-    { toFun := fun q => ⟨q⁻¹ * φ q, hc q⟩
-      map_one' := Subtype.ext (by simp)
-      map_mul' := fun a b => Subtype.ext (by
-        show (a * b)⁻¹ * φ (a * b) = a⁻¹ * φ a * (b⁻¹ * φ b)
-        have hca : b⁻¹ * (a⁻¹ * φ a) = a⁻¹ * φ a * b⁻¹ := Subgroup.mem_center_iff.mp (hc a) b⁻¹
-        rw [map_mul, mul_inv_rev]
-        calc b⁻¹ * a⁻¹ * (φ a * φ b) = b⁻¹ * (a⁻¹ * φ a) * φ b := by group
-          _ = a⁻¹ * φ a * b⁻¹ * φ b := by rw [hca]
-          _ = a⁻¹ * φ a * (b⁻¹ * φ b) := by group) }
-  have hker : commutator Q ≤ f.ker := Group.Abelianization.commutator_le_ker f
-  rw [hperf] at hker
-  ext q
-  have hq : f q = 1 := hker (Subgroup.mem_top q)
-  have h1 : q⁻¹ * φ q = 1 := congrArg Subtype.val hq
-  rw [MulAut.one_apply]
-  calc φ q = q * (q⁻¹ * φ q) := by group
-    _ = q := by rw [h1, mul_one]
-
-theorem ker_conj (Q : Type) [Group Q] :
-    (MulAut.conj : Q →* MulAut Q).ker = Subgroup.center Q := by
-  ext q
-  rw [MonoidHom.mem_ker, Subgroup.mem_center_iff]
-  constructor
-  · intro h g
-    have h1 := congrArg (fun φ : MulAut Q => φ g) h
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h1
-    calc g * q = q * g * q⁻¹ * q := by rw [h1]
-      _ = q * g := by group
-  · intro h
-    ext g
-    simp only [MulAut.conj_apply, MulAut.one_apply]
-    rw [← h g]
-    group
-
 @[expose] noncomputable def innEquiv (Q : Type) [Group Q] :
     Q ⧸ Subgroup.center Q ≃* ↥(MulAut.conj : Q →* MulAut Q).range :=
-  (QuotientGroup.quotientMulEquivOfEq (ker_conj Q).symm).trans
+  (QuotientGroup.quotientMulEquivOfEq (qtwoDB40_ker_conj Q).symm).trans
     (QuotientGroup.quotientKerEquivRange _)
 
 theorem isSimpleGroup_inn {Q : Type} [Group Q] (h : IsSimpleGroup (Q ⧸ Subgroup.center Q)) :
@@ -146,7 +101,7 @@ theorem le_pCoreOf_of_central {G : Type} [Group G] {L A : Subgroup G} (hAL : A �
   have h1 : f ⟨a, ha⟩ = 1 := hker (Subgroup.mem_top _)
   have h2 : (QuotientGroup.mk ⟨a, hAL ha⟩ : ModO2 L) = 1 := congrArg Subtype.val h1
   rw [QuotientGroup.eq_one_iff] at h2
-  exact (mem_pCoreOf_iff' _).mpr h2
+  exact (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).mpr h2
 
 theorem le_of_perfect_of_le_sup {G : Type} [Group G] {A B P : Subgroup G}
     (hAperf : ⁅A, A⁆ = A) (hBA : B ≤ A) (hP : Group.IsSolvable ↥P)
@@ -204,7 +159,7 @@ theorem le_of_perfect_of_le_sup {G : Type} [Group G] {A B P : Subgroup G}
   have : Group.IsSolvable ↥(⊤ : Subgroup (↥A ⧸ B.subgroupOf A)) :=
     Group.isSolvable_of_isSolvable_injective (f := (⊤ : Subgroup (↥A ⧸ B.subgroupOf A)).subtype)
       Subtype.coe_injective
-  have htop := CFSG.LieType.SteinbergBR.eq_bot_of_perfect_of_isSolvable hperfQ
+  have htop := eq_bot_of_perfect_of_isSolvable hperfQ
   intro a ha
   have h1 : (QuotientGroup.mk ⟨a, ha⟩ : ↥A ⧸ B.subgroupOf A) = 1 := by
     have : (QuotientGroup.mk ⟨a, ha⟩ : ↥A ⧸ B.subgroupOf A) ∈
@@ -316,7 +271,7 @@ theorem isSylowTwoOf_R₂_sup (h135 : AsC135Three) (hR : L2RankOneSylowFact) (hC
   refine isSylowTwoOf_iff_maximal.mpr ⟨le_sup_left, s.isPGroup_R₂, fun P hP hP2 hRP => ?_⟩
   by_contra hPR
   have hlt : R₂ < P := lt_of_le_of_ne hRP fun h => hPR (h ▸ le_rfl)
-  obtain ⟨w, hwP, hwN, hwR⟩ := A4.exists_mem_normalizer_not_mem hP2 hlt
+  obtain ⟨w, hwP, hwN, hwR⟩ := exists_mem_normalizer_ssub_twoGroup hP2 hlt
   apply hwR
   have hw1 := s.N_R₂ hwN
   rw [s.R₂_eq_P₀] at hwN ⊢
@@ -446,7 +401,7 @@ theorem not_K₂_le_pCoreOf_KZ : ¬ K₂ ≤ pCoreOf 2 KZ := by
   have : Group.IsSolvable ↥K₂ := by
     have := h2.isNilpotent
     infer_instance
-  have hbot := CFSG.LieType.SteinbergBR.eq_bot_of_perfect_of_isSolvable s.K₂_perfect
+  have hbot := eq_bot_of_perfect_of_isSolvable s.K₂_perfect
   obtain ⟨k, hk⟩ := s.levi_surjective ⟨!![1, 1; 0, 1], by simp [Matrix.det_fin_two]⟩
   have hk1 : (k : G) = 1 := (Subgroup.eq_bot_iff_forall K₂).mp hbot k k.2
   have hk1' : k = 1 := Subtype.ext hk1
@@ -493,7 +448,7 @@ theorem map_R₂_ne_bot (h135 : AsC135Three) (hR : L2RankOneSylowFact) (hC : Lem
   ·
     apply s.not_K₂_le_pCoreOf_KZ
     refine L4315.le_pCoreOf_of_central s.K₂_le_KZ s.K₂_perfect fun k hk => ?_
-    rw [← L4315.ker_conj, MonoidHom.mem_ker]
+    rw [← qtwoDB40_ker_conj, MonoidHom.mem_ker]
     have h1 : (⟨_, hKsInn (hrhoK k hk)⟩ : ↥Inn) ∈ Ks.subgroupOf Inn := hrhoK k hk
     rw [h, Subgroup.mem_bot] at h1
     exact congrArg Subtype.val h1
@@ -509,7 +464,7 @@ theorem map_R₂_ne_bot (h135 : AsC135Three) (hR : L2RankOneSylowFact) (hC : Lem
       obtain ⟨⟨k₂, hk₂G⟩, hk₂, he⟩ := (Subgroup.mem_subgroupOf.mp h1 :
         MulAut.conj (QuotientGroup.mk k : ModO2 KZ) ∈ Ks)
       refine ⟨k₂, hk₂, ?_⟩
-      rw [← L4315.ker_conj, MonoidHom.mem_ker, map_mul, map_inv]
+      rw [← qtwoDB40_ker_conj, MonoidHom.mem_ker, map_mul, map_inv]
       have he' : s.rho ⟨k₂, hk₂G⟩ = MulAut.conj (QuotientGroup.mk ⟨k₂, s.K₂_le_KZ hk₂⟩) :=
         s.rho_KZ (s.K₂_le_KZ hk₂)
       rw [← he', he, inv_mul_cancel]
@@ -540,7 +495,7 @@ theorem map_R₂_ne_bot (h135 : AsC135Three) (hR : L2RankOneSylowFact) (hC : Lem
       intro k hk
       obtain ⟨⟨k₂, hk₂KZ⟩, hk₂, he⟩ := htop (Subgroup.mem_top (QuotientGroup.mk ⟨k, hk⟩))
       rw [QuotientGroup.mk'_apply, QuotientGroup.eq] at he
-      have hq' : k₂⁻¹ * k ∈ pCoreOf 2 KZ := (mem_pCoreOf_iff' _).mpr he
+      have hq' : k₂⁻¹ * k ∈ pCoreOf 2 KZ := (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).mpr he
       have e : k = k₂ * (k₂⁻¹ * k) := by group
       rw [e]
       exact Subgroup.mul_mem _ (Subgroup.mem_sup_left hk₂) (Subgroup.mem_sup_right hq')

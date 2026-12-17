@@ -22,20 +22,20 @@ theorem sec11_cenSA [Finite G] (hp : Asc82Pre11) {t : G} {L S : Subgroup G} {z :
   have hcomm : ∀ b ∈ JElem (S ⊓ L), ∀ y ∈ centralizer (L : Set G), b * y = y * b := by
     intro b hb y hy
     exact Subgroup.mem_centralizer_iff.mp hy b (secB_le_L S L hb)
-  obtain ⟨b, hb, y, hy, rfl⟩ := exists_mul_of_mem_sup_of_commute hcomm hmem
+  obtain ⟨b, hb, y, hy, rfl⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hcomm hmem
   have hyS : y ∈ S := by
     have h1 : b⁻¹ * (b * y) ∈ S := S.mul_mem (S.inv_mem (secB_le_S S L hb)) hc
     simpa using h1
   have hyt : y ∈ zpowers t := by
     rw [← hp.r10.l106 G t L S z K1 K2 hctx]
     exact ⟨hy, hyS⟩
-  exact (secA t S L).mul_mem (hBA hb) (mem_sup_right hyt)
+  exact (secA t S L).mul_mem (hBA hb) (Subgroup.mem_sup_right hyt)
 
 theorem sec11_cenTA [Finite G] (hp : Asc82Pre11) {t : G} {L S : Subgroup G} {z : G}
     {K1 K2 T R : Subgroup G} (hctx : Sec11Ctx G t L S z K1 K2 T R) {c : G} (hc : c ∈ T)
     (hcA : ∀ a ∈ secA t S L, c * a = a * c) : c ∈ secA t S L := by
   obtain ⟨-, -, -, -, htS, -⟩ := hp.basic G t L S z hctx.toSec10Z
-  have htA : t ∈ secA t S L := mem_sup_right (mem_zpowers t)
+  have htA : t ∈ secA t S L := Subgroup.mem_sup_right (mem_zpowers t)
   have hcS : c ∈ S :=
     sec11L114_cent_le hctx.sylow hctx.sylowT.2.1 hctx.S_le hc (hcA t htA)
   exact sec11_cenSA hp hctx.toSec10Ctx hcS hcA
@@ -51,7 +51,7 @@ theorem sec11_A_inf_L [Finite G] (hp : Asc82Pre11) {t : G} {L S : Subgroup G} {z
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
     have hbt : b * t = t * b := Subgroup.mem_centralizer_iff.mp htc b (secB_le_L S L hb)
     exact ((Commute.zpow_right (show Commute b t from hbt) k).eq)
-  obtain ⟨b, hb, y, hy, rfl⟩ := exists_mul_of_mem_sup_of_commute hcomm hxA
+  obtain ⟨b, hb, y, hy, rfl⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hcomm hxA
   have hyL : y ∈ L := by
     have h1 : b⁻¹ * (b * y) ∈ L := L.mul_mem (L.inv_mem (secB_le_L S L hb)) hxL
     simpa using h1

@@ -5,6 +5,8 @@ public import CFSG.GH74.GLS.SP.Local.SPLK3B
 public import CFSG.GH74.GLS.SP.Local.SPLFitA
 public import CFSG.GH74.GLS.SP.Local.SPLFitK1
 public import CFSG.GH74.GLS.SP.Local.SPLFitK2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -21,7 +23,7 @@ theorem splCenUAt {G : Type} [Group G] [Finite G] (D : SPLNot1 G) (hs : SPLSetup
   obtain ⟨hprod, htorus, hinf, hCKcard⟩ := K3_elem D hs huK hu2 huz hut
   have hEcard : Nat.card ↥(D.Eu u) = D.e * D.e := by
     obtain ⟨E₁, E₂, hsup, hinfE, hcomm, -, -, hc₁, hc₂, -, -⟩ := hprod
-    rw [← hsup, IVK.Proofs2.card_sup_eq_mul hcomm hinfE, hc₁, hc₂]
+    rw [← hsup, card_sup_eq_mul hcomm hinfE, hc₁, hc₂]
   refine ⟨hprod, K3_O2_of D hs hu hu2 huz hut hnorm hCKcard hEcard, hinf, ?_, htorus⟩
   intro Y hYle hYnorm hYodd hYab
   obtain ⟨u₁, hu₁, u₂, hu₂, hdec, hsq₁, hsq₂⟩ := K3_decomp D hs huK hu2 huz hut

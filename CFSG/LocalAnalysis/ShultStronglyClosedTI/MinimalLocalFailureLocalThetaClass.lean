@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureSylowAssemblyProper
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureLocalNormalizerOddJoin
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureLocalThetaCentralExtension
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.CharacterTheory.TwoRankLowerBound.Helpers
 
 public noncomputable section
 
@@ -17,15 +19,6 @@ open scoped IsMulCommutative
 universe u v
 
 variable {G : Type u} [Group G]
-
-theorem numeric_rank_two_of_four [Finite G] (hfour : TwoRankAtLeastTwo G) :
-    2 ≤ twoRank G := by
-  obtain ⟨E, hcard, hsq⟩ := hfour
-  have hE : IsElemAbelian 2 E := by
-    refine ⟨isMulCommutative_of_forall_sq_one hsq, ?_⟩
-    intro x hx
-    exact congrArg Subtype.val (hsq ⟨x, hx⟩)
-  exact rank_le (⊤ : Subgroup G) E le_top hE 2 (by norm_num [hcard])
 
 theorem proper_commuting_images_of_injective [Finite G]
     (hcomm : ProperStrongEmbeddingCommutingImages G)
@@ -57,7 +50,7 @@ theorem proper_commuting_images_of_injective [Finite G]
       (A.map (QuotientGroup.mk' (CFSG.oddCore F))).map q.toMonoidHom =
         (A.map e.toMonoidHom).map (QuotientGroup.mk' (CFSG.oddCore M)) := by
     rw [Subgroup.map_map, hq, ← Subgroup.map_map]
-  have hsmall := hcomm M hMproper (numeric_rank_two_of_four hMrank)
+  have hsmall := hcomm M hMproper (ComponentClassification.AschbacherTheorem5.FusionTwo.two_le_twoRank_of_four hMrank)
     (A.map e.toMonoidHom) hMA
   intro a b ha ha2 hb hb2
   have hqa : q a ∈ (A.map e.toMonoidHom).map (QuotientGroup.mk' (CFSG.oddCore M)) := by

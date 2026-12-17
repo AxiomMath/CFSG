@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.H13.L32NLem1449f
 public import CFSG.Quasithin.H13.L32NLem1449c
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -26,30 +30,9 @@ theorem mem_preH {e : D.V ≃ₗ[ZMod 2] (Fin 8 → ZMod 2)} {A : Subgroup (GL (
   · rintro ⟨hn, hA⟩
     exact ⟨⟨n, hn⟩, hA, rfl⟩
 
-theorem zmod2_eq_zero_or_one : ∀ t : ZMod 2, t = 0 ∨ t = 1 := by decide
-
-theorem sylow_of_normalizer_le {M X S : Subgroup G} (hS : IsSylowTwoOf S (M ⊓ X))
-    (hN : X ⊓ Subgroup.normalizer (S : Set G) ≤ M) : IsSylowTwoOf S X := by
-  have hSX : S ≤ X := hS.1.trans inf_le_right
-  obtain ⟨R, hR, hSR⟩ := A4.exists_isSylowTwoOf_ge hSX hS.2.1
-  rcases eq_or_lt_of_le hSR with h | h
-  · rw [h]
-    exact hR
-  · exfalso
-    obtain ⟨s, hsR, hsN, hsS⟩ := A4.exists_mem_normalizer_not_mem hR.2.1 h
-    have hsM : s ∈ M := hN ⟨hR.1 hsR, hsN⟩
-    have hmax := (A4.isSylowTwoOf_iff_maximal.mp hS).2.2 (R ⊓ M)
-      (fun x hx => ⟨hx.2, hR.1 hx.1⟩) (hR.2.1.to_inf_left) (le_inf hSR (hS.1.trans inf_le_left))
-    exact hsS (hmax ⟨hsR, hsM⟩)
-
 omit [Finite G] in
 theorem preH_le_H {e : D.V ≃ₗ[ZMod 2] (Fin 8 → ZMod 2)} {A : Subgroup (GL (Fin 8) (ZMod 2))} :
     preH D e A ≤ l32nH T V := fun _ hn => (mem_preH.mp hn).1
-
-omit [Finite G] in
-theorem le_normalizer_R (X : Subgroup G) :
-    X ≤ Subgroup.normalizer (pCoreOf 2 X : Set G) :=
-  Subgroup.le_normalizer.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _)
 
 namespace Good
 
@@ -106,11 +89,11 @@ theorem U_inf_R (hout : ∃ w ∈ Subgroup.normalizer (dI T V i : Set G), w ∉ 
   set X := Subgroup.normalizer (dI T V i : Set G) with hX
   set R := pCoreOf 2 X with hR
   have hdR : dI T V i ≤ R := C.dI_le_R
-  have hXR : X ≤ Subgroup.normalizer (R : Set G) := le_normalizer_R _
+  have hXR : X ≤ Subgroup.normalizer (R : Set G) := AGLEmbeddingD2.le_normalizer_twoCore _
   have hrM : rI T V i ≤ fsuU T V ⊓ R := le_inf rI_le_U (rI_le_dI.trans hdR)
   refine le_antisymm ?_ hrM
   by_contra hne
-  rw [IsConcreteLE.not_le_iff_exists] at hne
+  rw [not_le_iff_exists_mem_notMem] at hne
   obtain ⟨m, hm, hmr⟩ := hne
   set M := fsuU T V ⊓ R with hM
   let W : Submodule (ZMod 2) (Fin 8 → ZMod 2) :=
@@ -118,11 +101,11 @@ theorem U_inf_R (hout : ∃ w ∈ Subgroup.normalizer (dI T V i : Set G), w ∉ 
       add_mem' := by
         rintro _ _ ⟨a, ha, rfl⟩ ⟨b, hb, rfl⟩
         exact ⟨a * b, M.mul_mem ha hb, by rw [D.π_mul _ ha.1 _ hb.1, map_add]⟩
-      zero_mem' := ⟨1, M.one_mem, by rw [L128A.HatU.π_one, map_zero]⟩
+      zero_mem' := ⟨1, M.one_mem, by rw [HatModelU.π_one, map_zero]⟩
       smul_mem' := by
         rintro t _ ⟨a, ha, rfl⟩
-        rcases zmod2_eq_zero_or_one t with rfl | rfl
-        · exact ⟨1, M.one_mem, by rw [L128A.HatU.π_one, map_zero, zero_smul]⟩
+        rcases zmod2_cases t with rfl | rfl
+        · exact ⟨1, M.one_mem, by rw [HatModelU.π_one, map_zero, zero_smul]⟩
         · exact ⟨a, ha, by rw [one_smul]⟩ }
   have hall : ∀ w, w ∈ W := by
     refine eq_top_of_irr C.hc C.hx₀ W (fun v hv => ?_) (fun a ha v hv => ?_)
@@ -135,7 +118,7 @@ theorem U_inf_R (hout : ∃ w ∈ Subgroup.normalizer (dI T V i : Set G), w ∉ 
       have haΓ : a ∈ img8 D e (l32nH T V) := by rw [C.imgH]; exact (cenA_le C.hc x₀ ha).1
       obtain ⟨h, hh, hhN, rfl⟩ := (mem_img8 D e).mp haΓ
       have hhX : h ∈ X := C.preH_le_normalizer (mem_preH.mpr ⟨hh, ha⟩)
-      refine ⟨h * m' * h⁻¹, ⟨L128A.HatU.conj_mem (HN hh) hm'.1,
+      refine ⟨h * m' * h⁻¹, ⟨conj_mem_of_mem_normalizer' (HN hh) hm'.1,
         (Subgroup.mem_normalizer_iff.mp (hXR hhX) m').mp hm'.2⟩, ?_⟩
       rw [matOf_mulVec, D.ρ_π _ m' hm'.1]
   have hUR : fsuU T V ≤ R := fun u hu => by
@@ -188,7 +171,7 @@ theorem exists_sylow : ∃ S₀ : Subgroup G,
   obtain ⟨z, -, -, hz, hz1, -⟩ := S.exists_basis
   have hzU : z ∈ fsuU T V := V_le_U (C.base.plane.1.1 (C.base.plane.2 hz))
   set X := Subgroup.normalizer (dI T V i : Set G) with hX
-  obtain ⟨S₀, hS₀, hUS⟩ := A4.exists_isSylowTwoOf_ge (le_inf C.UH C.U_le_normalizer_dI) C.U_two
+  obtain ⟨S₀, hS₀, hUS⟩ := Loc442Q.exists_sylowTwo_ge (le_inf C.UH C.U_le_normalizer_dI) C.U_two
   refine ⟨S₀, sylow_of_normalizer_le hS₀ fun w hw => ?_, fun s hs => ?_⟩
   ·
     have hwN := hw.2
@@ -216,7 +199,7 @@ theorem exists_sylow : ∃ S₀ : Subgroup G,
     have hsX : s ∈ X := (hS₀.1.trans inf_le_right) hs
     have hsi : s * i * s⁻¹ ∈ dI T V i := (Subgroup.mem_normalizer_iff.mp hsX i).mp y_mem_dI
     have hsiU : s * i * s⁻¹ ∉ fsuU T V := fun h => C.y_not_mem_U (by
-      have := L128A.HatU.conj_mem (HN ((l32nH T V).inv_mem hsH)) h
+      have := conj_mem_of_mem_normalizer' (HN ((l32nH T V).inv_mem hsH)) h
       simpa [mul_assoc] using this)
     have hsi' : s * i * s⁻¹ * i ∈ rI T V i := by
       rcases C.mem_dI_iff.mp hsi with h | h

@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec21.Item22Res4ProofFamilies
 public import CFSG.RankThree.PartTwo.KFacts.KP4
 import CFSG.RankThree.PartTwo.Sec4.Item426A6U43
 import CFSG.RankThree.PartTwo.Sec21.Item223CensusProofFamilies
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -92,15 +93,6 @@ theorem isPerfect_of_simple {S : Type*} [Group S] [IsSimpleGroup S] {a b : S}
       Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
     rwa [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hc
   · exact h
-
-theorem exists_ne_comm_of_center_eq_bot {S : Type*} [Group S] [Nontrivial S]
-    (hZ : Subgroup.center S = ⊥) : ∃ a b : S, a * b ≠ b * a := by
-  obtain ⟨a, ha⟩ := exists_ne (1 : S)
-  have haZ : a ∉ Subgroup.center S := by rw [hZ, Subgroup.mem_bot]; exact ha
-  rw [Subgroup.mem_center_iff] at haZ
-  push Not at haZ
-  obtain ⟨b, hb⟩ := haZ
-  exact ⟨a, b, fun h => hb h.symm⟩
 
 theorem exists_hom_of_isExtOf {Y T : Type} [Group Y] [Group T] [Group.IsPerfect T]
     (hZT : Subgroup.center T = ⊥) (h : Sec4.IsExtOf Y T (Multiplicative (ZMod 3))) :

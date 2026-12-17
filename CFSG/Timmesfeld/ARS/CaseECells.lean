@@ -1,7 +1,7 @@
 module
 
 public import CFSG.LieType.Steinberg.Bruhat
-public import TauCeti.GroupTheory.Coxeter.Parabolic
+public import TauCeti.GroupTheory.Coxeter.Parabolic.Basic
 
 public section
 

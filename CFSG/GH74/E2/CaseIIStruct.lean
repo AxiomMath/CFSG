@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.E2.CaseIStruct
 import CFSG.GH74.E2.QuasiRank
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Rank
 
 public section
 
@@ -102,13 +105,6 @@ theorem false_of_center_card {K P : Subgroup C} (hgen : Gen4 C) (hP : IsPGroup 2
   obtain ⟨h1, h2⟩ := rank_add_le_of_centralizing hgen hP hPK hU
   have h3 := rank_le_one_of_card_le_two (h2.trans hcen)
   omega
-
-omit [Finite C] in
-theorem isPGroup_zpowers_of_sq {x : C} (hx : x ^ 2 = 1) : IsPGroup 2 ↥(zpowers x) := by
-  have h1 : orderOf x ∣ 2 := orderOf_dvd_of_pow_eq_one hx
-  rcases (Nat.dvd_prime Nat.prime_two).mp h1 with h | h
-  · exact IsPGroup.of_card (n := 0) (by rw [Nat.card_zpowers, h]; rfl)
-  · exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, h]; rfl)
 
 theorem two_le_rank_of_two_involutions {W : Subgroup C} {t t' : C} (ht : t ∈ W) (ht' : t' ∈ W)
     (hne : t ≠ t') (ht1 : t ≠ 1) (ht'1 : t' ≠ 1) (ht2 : t ^ 2 = 1) (ht'2 : t' ^ 2 = 1) :
@@ -241,16 +237,16 @@ theorem caseII_structure {C : Type} [Group C] [Finite C] (hgen : Gen4 C) {Q K : 
       have h2 : t' * k * t'⁻¹ = k := h1
       calc t' * k = (t' * k * t'⁻¹) * t' := by group
         _ = k * t' := by rw [h2]
-    have hz : IsPGroup 2 ↥(zpowers t) := isPGroup_zpowers_of_sq ht2
-    have hz' : IsPGroup 2 ↥(zpowers t') := isPGroup_zpowers_of_sq ht'2
+    have hz : IsPGroup 2 ↥(zpowers t) := frattini_isPGroup_zpowers ht2
+    have hz' : IsPGroup 2 ↥(zpowers t') := frattini_isPGroup_zpowers ht'2
     have hcz : ∀ q ∈ zpowers t, ∀ s ∈ zpowers t', q * s = s * q := by
       intro q hq s hs
       obtain ⟨m, rfl⟩ := mem_zpowers_iff.1 hq
       obtain ⟨n, rfl⟩ := mem_zpowers_iff.1 hs
       exact (Commute.zpow_zpow (show Commute t t' from hcomm) m n).eq
     have hW2 : IsPGroup 2 ↥(zpowers t ⊔ zpowers t') := isPGroup_sup_of_commute _ _ hz hz' hcz
-    have htW : t ∈ zpowers t ⊔ zpowers t' := mem_sup_left (mem_zpowers t)
-    have ht'W : t' ∈ zpowers t ⊔ zpowers t' := mem_sup_right (mem_zpowers t')
+    have htW : t ∈ zpowers t ⊔ zpowers t' := Subgroup.mem_sup_left (mem_zpowers t)
+    have ht'W : t' ∈ zpowers t ⊔ zpowers t' := Subgroup.mem_sup_right (mem_zpowers t')
     have hWrank : 2 ≤ Group.rank ↥(zpowers t ⊔ zpowers t') :=
       two_le_rank_of_two_involutions htW ht'W htt'.symm ht1 ht'1 ht2 ht'2
     have hWK : ∀ w ∈ zpowers t ⊔ zpowers t', ∀ k ∈ K, w * k = k * w := by

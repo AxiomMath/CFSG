@@ -94,10 +94,6 @@ theorem Z_mem_center : Z ∈ Subgroup.center (GeneralLinearGroup (Fin 2) (ZMod 3
     (-1) * (g : Matrix (Fin 2) (Fin 2) (ZMod 3))
   simp
 
-theorem GL2_three_card : Nat.card (GeneralLinearGroup (Fin 2) (ZMod 3)) = 48 := by
-  rw [Matrix.card_GL_field]
-  norm_num [Fintype.card_fin]
-
 @[expose] def parabolicMatrix (i : Fin 6) : Matrix (Fin 2) (Fin 2) (ZMod 3) :=
   match i.val with
   | 0 => 1

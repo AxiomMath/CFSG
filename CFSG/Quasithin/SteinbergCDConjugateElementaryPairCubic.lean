@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.GroupTheory.SteinbergBYAlphaTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -11,16 +14,6 @@ namespace CFSG.Quasithin.SteinbergCD
 open CFSG Subgroup
 
 variable {X : Type*} [Group X]
-
-theorem le_normalizer_of_forall_conj_mem {H K : Subgroup X}
-    (h : ∀ k ∈ K, ∀ x ∈ H, k * x * k⁻¹ ∈ H) : K ≤ normalizer (H : Set X) := by
-  intro k hk
-  rw [mem_normalizer_iff]
-  intro x
-  refine ⟨h k hk x, fun hx => ?_⟩
-  have h1 := h k⁻¹ (K.inv_mem hk) _ hx
-  have e : k⁻¹ * (k * x * k⁻¹) * k⁻¹⁻¹ = x := by group
-  rwa [e] at h1
 
 theorem commutatorElement_mem_inf_of_le_normalizer {W Q : Subgroup X} (hQn : Q.Normal)
     (hQW : Q ≤ normalizer (W : Set X)) {w q : X} (hw : w ∈ W) (hq : q ∈ Q) :
@@ -175,7 +168,7 @@ theorem conjugate_elementary_pair_order_two_core_image_cubic_bound {X : Type*} [
     exact IsPGroup.le_sylow_of_normal hQ2 (hS.toSylow hSodd)
   have hQV : Q ≤ normalizer (V : Set X) := hQS.trans hSV
   have hQV' : Q ≤ normalizer (conjugate V g : Set X) := by
-    refine le_normalizer_of_forall_conj_mem fun q hq x hx => ?_
+    refine CFSG.HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward fun q hq x hx => ?_
     rw [hmem'] at hx ⊢
     have hgq : g * q * g⁻¹ ∈ Q := hQn.conj_mem q hq g
     have h := (mem_normalizer_iff.mp (hQV hgq) _).mp hx
@@ -214,7 +207,7 @@ theorem conjugate_elementary_pair_order_two_core_image_cubic_bound {X : Type*} [
     rw [← commutatorElement_inv]
     exact B.inv_mem h2
   have hAnB : A ≤ normalizer (B : Set X) := by
-    refine hAQ.trans (le_normalizer_of_forall_conj_mem fun q hq x hx => ?_)
+    refine hAQ.trans (CFSG.HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward fun q hq x hx => ?_)
     rw [hB] at hx ⊢
     exact ⟨(mem_normalizer_iff.mp (hQV hq) x).mp hx.1, hQn.conj_mem x hx.2 q⟩
   have hPBA : (P : Set X) = (B : Set X) * (A : Set X) := by
@@ -233,7 +226,7 @@ theorem conjugate_elementary_pair_order_two_core_image_cubic_bound {X : Type*} [
     rw [e]
     exact P.mul_mem (hxB b hb) (hxA a ha)
   have hVnP : V ≤ normalizer (P : Set X) := by
-    refine le_normalizer_of_forall_conj_mem fun v hv => hPnorm v (fun a ha => ?_) (fun b hb => ?_)
+    refine CFSG.HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward fun v hv => hPnorm v (fun a ha => ?_) (fun b hb => ?_)
     · have e : v * a * v⁻¹ = ⁅v, a⁆ * a := by rw [commutatorElement_def]; group
       rw [e]
       exact P.mul_mem (hBP (hcomV v hv a (hAQ ha))) (hAP ha)
@@ -241,7 +234,7 @@ theorem conjugate_elementary_pair_order_two_core_image_cubic_bound {X : Type*} [
       rw [e]
       exact hBP hb
   have hV'nP : conjugate V g ≤ normalizer (P : Set X) := by
-    refine le_normalizer_of_forall_conj_mem fun v hv => hPnorm v (fun a ha => ?_) (fun b hb => ?_)
+    refine CFSG.HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward fun v hv => hPnorm v (fun a ha => ?_) (fun b hb => ?_)
     · have e : v * a * v⁻¹ = a := by rw [hV'c v hv a (hAV' ha), mul_inv_cancel_right]
       rw [e]
       exact hAP ha
@@ -372,7 +365,7 @@ theorem conjugate_elementary_pair_order_two_core_image_cubic_bound {X : Type*} [
       exact commutator_eq_bot_iff_le_centralizer.mpr hr)
     have hAB : Nat.card A = Nat.card B := by
       have hQc : Q.map (MulAut.conj g⁻¹).toMonoidHom = Q :=
-        RankThree.GroupTheory.SteinbergBY.map_conj_eq_of_mem_normalizer
+        CFSG.map_conj_eq_of_mem_normalizer'
           (by rw [normalizer_eq_top_iff.mpr hQn]; exact mem_top _)
       have hAeq : A = B.map (MulAut.conj g⁻¹).toMonoidHom := by
         rw [hA, hB, Subgroup.map_inf _ _ _ (MulAut.conj g⁻¹).injective, hQc]

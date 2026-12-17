@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec1Lem317
 public import CFSG.Quasithin.Vol2.Ch3Sec1Cases
+import CFSG.Shared.Quasithin.Vol2.Ch3Sec1Defs
 
 section
 
@@ -108,7 +109,7 @@ theorem pCoreOf_sup_eq_bot_of_isUniqueM {M₀ H M : Subgroup G} (hMu : IsUniqueM
   by_contra hne
   have hloc : IsTwoLocal (Subgroup.normalizer (pCoreOf 2 (M₀ ⊔ H) : Set G)) :=
     ⟨pCoreOf 2 (M₀ ⊔ H), hne, pCoreOf_isPGroup 2 _, rfl⟩
-  obtain ⟨M', hM'max, hle⟩ := exists_maxTwoLocal_ge hloc
+  obtain ⟨M', hM'max, hle⟩ := H13.NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
   have hsupN : M₀ ⊔ H ≤ M' := (le_normalizer_pCoreOf 2 (M₀ ⊔ H)).trans hle
   have hM'eq : M' = M := hMu.2 M' ⟨hM'max, le_sup_left.trans hsupN⟩
   exact hH (hM'eq ▸ (le_sup_right.trans hsupN))

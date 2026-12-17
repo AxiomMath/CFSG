@@ -65,9 +65,9 @@ private theorem rk1Block_cM (M : Matrix.SpecialLinearGroup (Fin 2) K) {p : ℕ} 
       rw [hC, LinearMap.det_toMatrix]
       rw [show ((cM M : (Fin 2 → K) ≃ₗ[K] (Fin 2 → K)) :
             (Fin 2 → K) →ₗ[K] (Fin 2 → K)) =
-          Matrix.toLin' (M : Matrix (Fin 2) (Fin 2) K) from by
+          (M : Matrix (Fin 2) (Fin 2) K).mulVecLin from by
         rw [cM, Matrix.SpecialLinearGroup.toLin'_to_linearMap]]
-      rw [LinearMap.det_toLin']
+      rw [Matrix.det_mulVecLin]
       exact M.2
     have h1 := hdetC
     rw [Matrix.det_fin_two] at h1
@@ -213,12 +213,12 @@ private theorem sigma_modelAct (hD : finrank K D = 2)
   · funext i
     fin_cases i <;>
       simp [sigma, transposeE, cM, rk1ModelAct_apply, Matrix.SpecialLinearGroup.toLin'_apply,
-        Matrix.toLin'_apply, Matrix.mulVec, Matrix.vecHead, Matrix.vecTail,
+        Matrix.mulVec, Matrix.vecHead, Matrix.vecTail,
         map_add, map_smul, smul_eq_mul]
   · funext i
     fin_cases i <;>
       simp [sigma, transposeE, cM, rk1ModelAct_apply, Matrix.SpecialLinearGroup.toLin'_apply,
-        Matrix.toLin'_apply, Matrix.mulVec, Matrix.vecHead, Matrix.vecTail,
+        Matrix.mulVec, Matrix.vecHead, Matrix.vecTail,
         map_add, map_smul, smul_eq_mul]
 
 private noncomputable def swapD (hD : finrank K D = 2) :=

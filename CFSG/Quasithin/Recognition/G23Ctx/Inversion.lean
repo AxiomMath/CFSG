@@ -88,8 +88,8 @@ theorem fitting_le_sup [Finite G] (hH : G23One H H₁ H₂) {z : G} (hz : IsZ H�
   obtain ⟨a, b, y, h, haV, hbV, ha1, haz, hb1, hbz, hab1, habz, hgen, hyM, hy3, hyz, hya, hyb,
     -, -, -, -⟩ := exists_basis_act hM hzV hz.ne_one
   have hzK : z ∈ H₁ ⊔ H₂ := (le_sup_left : H₁ ≤ H₁ ⊔ H₂) hz.mem_left
-  have haH : a ∈ H := mem_H_of_comm hH hz (G23Two.fitting_comm hM haV hzV)
-  have hbH : b ∈ H := mem_H_of_comm hH hz (G23Two.fitting_comm hM hbV hzV)
+  have haH : a ∈ H := mem_H_of_comm hH hz (G23Two.comm_fitting hM haV hzV)
+  have hbH : b ∈ H := mem_H_of_comm hH hz (G23Two.comm_fitting hM hbV hzV)
   have hyH : y ∈ H := mem_H_of_comm hH hz (by
     have := hyz
     rwa [mul_inv_eq_iff_eq_mul] at this)

@@ -2,9 +2,7 @@ module
 
 public import Certificates.Certificate1952
 public import Certificates.Certificate2264
-public import Certificates.Certificate2267
 public import Certificates.Certificate8033
-public import Certificates.Certificate8064
 public import Certificates.Certificate13659
 public import Certificates.Certificate13660
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerTwRigid
@@ -17,6 +15,7 @@ public import CFSG.LocalAnalysis.StandardType.ExcPos.U1aPairOuterTwo
 public import CFSG.LocalAnalysis.StandardType.GGJ4dKernel24
 public import CFSG.LocalAnalysis.StandardType.GGLieCoreSmallSetup
 public import CFSG.LocalAnalysis.StandardType.GGRootCentralizerExcBruhat
+import CFSG.Mathlib.Algebra.Field.ULift
 
 public section
 
@@ -150,7 +149,7 @@ theorem exists_stable_pair_outer {τ : Tag} (hτ : τ = .E6 ∨ τ = .E7 ∨ τ 
   let χ : Multiplicative (Fin τ.rank → ℤ) →* GGLˣ × GGLˣ := LieCore.jointChar a₁ a₂
   let Ψ : Set (Fin τ.rank → ℤ) := componentRoots χ iJ
   have himg : (ρ : (Fin τ.rank → ℤ) → (Fin τ.rank → ℤ)) '' Ψ = Ψ :=
-    CFSG.StandardType.LangRat.j4d_image_eq_of_componentOrbitLength_eq_one hb
+    u1aE3i_image_eq_of_componentOrbitLength_eq_one hb
   have hrat : LieCore.ratOrbit ρ Ψ = Ψ := u1aO1_ratOrbit_eq_of_image_eq himg
   have hker : ∀ γ ∈ kernelRoots χ, ρ γ ∈ kernelRoots χ := by
     intro γ hγ
@@ -227,7 +226,7 @@ theorem exists_stable_pair_outer {τ : Tag} (hτ : τ = .E6 ∨ τ = .E7 ∨ τ 
   have hcurveneg : (excCurve (-θ) z).map Δ.step = excCurve (-θ) z :=
     u1aO1_curve_map_eq hstepXneg
   have hZle : torusGroup τ GGL ⊔ rootSpan τ GGL (kernelRoots χ) ≤ adjointGroup τ GGL :=
-    sup_le CFSG.LieType.AlgebraicGroups.torusGroup_le_adjointGroup
+    sup_le LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup
       (CFSG.LieType.Chevalley.rootSpan_le_adjointGroup GGL _)
   have hzAdj : z ∈ adjointGroup τ GGL := hZle hzZ
   have hratComp : LieCore.ratComp ρ Δ.Γ Ψ =

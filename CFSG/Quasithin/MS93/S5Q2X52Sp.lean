@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.MS93.S5A53
 public import CFSG.Quasithin.MS93.S5Q2Par
 public import CFSG.Quasithin.MS93.S33LamQ
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -174,12 +175,12 @@ theorem exists_conj_Q₁ {φ : Sp4 F → V4 F} (hφ : ∀ g g', φ (g * g') = φ
   set J := E.map (MulAut.conj g₀⁻¹).toMonoidHom with hJ
   have hJE : J.map (MulAut.conj g₀).toMonoidHom = E := by
     ext x
-    rw [hJ, map_conj_map_conj, mul_inv_cancel, mem_map_conj]
+    rw [hJ, Subgroup.map_conj_map_conj, mul_inv_cancel, mem_map_conj_iff']
     simp
   have hJQ : J ≤ Q₁ F := by
     rintro _ ⟨z, hz, rfl⟩
     have := hEl hz
-    rw [mem_map_conj] at this
+    rw [mem_map_conj_iff'] at this
     simpa using this
   set ψ : Sp4 F → V4 F := fun g => φ g - (mat g *ᵥ v - v) with hψ
   have hψc : ∀ g g', ψ (g * g') = ψ g + mat g *ᵥ ψ g' := cocycle_sub_cob hφ v

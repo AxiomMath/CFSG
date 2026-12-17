@@ -50,7 +50,7 @@ theorem orb_at {i : ℕ} (hi : i < 315) :
   have h := actionChecks_parts.1
   unfold orbOK at h
   simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at h
-  have hc := (allIn_eq_true.1 h.2) i (Nat.zero_le _) (by rw [orb_size]; exact hi)
+  have hc := (KS.PK.mth_allIn_iff.1 h.2) i (Nat.zero_le _) (by rw [orb_size]; exact hi)
   unfold orbCheckAt at hc
   simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, Bool.or_eq_true, orb_size] at hc
   obtain ⟨⟨⟨⟨⟨hv, ha⟩, hb⟩, hra⟩, hrb⟩, ht⟩ := hc
@@ -78,7 +78,7 @@ theorem vec_inj : ∀ i < 315, ∀ j < 315, vec i = vec j → i = j := by
   unfold vecSep at hsep
   have key : ∀ i j, i < j → j < 315 → vec i = vec j → False := by
     intro i j hij hj he
-    have hc := (allIn_eq_true.1 ((allIn_eq_true.1 hsep) i (Nat.zero_le _)
+    have hc := (KS.PK.mth_allIn_iff.1 ((KS.PK.mth_allIn_iff.1 hsep) i (Nat.zero_le _)
       (by rw [orb_size]; omega))) j (by omega) (by rw [orb_size]; exact hj)
     rw [bne_iff_ne] at hc
     exact hc (toV_inj (orb_at (by omega)).1 (orb_at hj).1 he)

@@ -37,7 +37,7 @@ theorem isQuasisimple_commutator_of_equiv {G G' : Type*} [Group G] [Group G'] (e
     Subgroup.equivMapOfInjective _ e.toMonoidHom e.injective
   have h' : CFSG.IsQuasisimple ↥((commutator G).map e.toMonoidHom) := by
     rw [hmap]; exact h
-  exact isQuasisimple_of_equiv e1.symm h'
+  exact LocalCores.isQuasisimple_of_mulEquiv e1.symm h'
 
 section Branches
 

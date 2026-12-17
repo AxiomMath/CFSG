@@ -52,7 +52,7 @@ theorem l1_star_le_centralizer {K : Subgroup (↥H ⧸ CFSG.pCore 2 ↥H)} [K.No
       rw [← Subgroup.orderOf_mk x hxH]
       exact orderOf_map_dvd _ _
     exact Odd.of_dvd_nat hx.2 h1
-  exact (modO2Image_mono' hle).trans (modO2Image_pre _).le
+  exact (modO2Image_mono hle).trans (modO2Image_pre _).le
 
 theorem false_of_card_three (S : Setting147 G T L V H) (h1222 : Stmt12_2_2)
     (h1332 : Stmt13_3_2) (h1334 : A6.Stmt13_3_4) (h76 : Lemma14_7_6)

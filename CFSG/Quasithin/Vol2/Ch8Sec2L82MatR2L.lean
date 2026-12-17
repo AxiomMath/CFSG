@@ -45,7 +45,7 @@ theorem code22_E32_comm_std
   obtain ⟨g, l, hind, hpred, hchain⟩ := exists_chainModel psiC22 rhoC10_mog22plus_injective
     phi22 (T22s2.toSub_injective _ _) card_T22s2 (fun _ h1 h2 => T22s2.mem_invols h1 h2)
     (hMB22Greedy le_rfl) e (map_le_rangeC22 hLM he hXN) hXe2 hX
-  have hcl := card_of_chainSub hchain (chainAutC22_injective e g) hind
+  have hcl := ASVolI.AppH.chain_card hchain (chainAutC22_injective e g) hind
   rw [hX] at hcl
   have hlen : l.length = 5 := (Nat.pow_right_injective (le_refl 2) hcl).symm
   have hinv : ∀ a ∈ l, a * a = 1 := (isCommInvol_of_indepList hind).1
@@ -58,7 +58,7 @@ theorem code22_E32_comm_std
     simp only [hlen, bne_self_eq_false, Bool.false_or, Bool.and_eq_true] at h2
     exact h2
   have hfix : fixMasks 10 codeAct22 l = u22Masks := by
-    rw [← codeFixMasks22_eq hinv]
+    rw [← CertificateChecks.KernelHMathieu.T22.codeFixMasks_eq hinv]
     have h1 := hpred'.1
     simp only [predU22, hlen, bne_self_eq_false, Bool.false_or, beq_iff_eq] at h1
     exact h1
@@ -96,7 +96,7 @@ theorem code22_E32_comm_std
   ·
     ext w
     obtain ⟨m, hm, rfl⟩ := toW_surj 10 w
-    refine (mem_fixV_map_congrHom_iff' e' X _).trans ?_
+    refine (ZTrans.mem_fixV_map_congrHom e' X _).trans ?_
     change (MaskCoords.ofEquiv e').vm m ∈ fixV X ↔ _
     rw [vm_mem_fixV_iff hc hchain hm]
     have h2 : (l.all fun s => codeAct22 s m == m) = true ↔ m ∈ fixMasks 10 codeAct22 l := by

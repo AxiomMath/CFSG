@@ -5,6 +5,13 @@ public import CFSG.GH74.Generic.S1.Exo.NbDefs
 public import CFSG.GH74.GLS.TwoThin.G.Reduction
 public import CFSG.GH74.GLS.AssemblyBridge
 public import CFSG.GroupTheory.PCore.PrimeSetCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Cyclic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -27,14 +34,14 @@ theorem proj_injective_of_quasisimple {v : G} {B : Subgroup G} (hBv : B ≤ cent
     have h1 : φ₀ ⟨e, heB⟩ = 1 := by
       have : (⟨e, heB⟩ : ↥B) ∈ φ₀.ker := by rw [hk]; trivial
       exact this
-    exact he1 (S45.eq_one_of_proj_eq_one_of_sq (hBv heB) h1 he2)
+    exact he1 (BProg.B3.Thm9S45Fusion.eq_one_of_proj_one_sq (hBv heB) h1 he2)
   · rw [eq_bot_iff]
     intro b hb
     rw [Subgroup.mem_bot]
     have hbZ : b ∈ center ↥B := hk hb
     have hb2 : b * b = 1 := hZ b hbZ
     have h1 : φ₀ b = 1 := hb
-    exact Subtype.ext (S45.eq_one_of_proj_eq_one_of_sq (hBv b.2) h1 (congrArg Subtype.val hb2))
+    exact Subtype.ext (BProg.B3.Thm9S45Fusion.eq_one_of_proj_one_sq (hBv b.2) h1 (congrArg Subtype.val hb2))
 
 theorem exists_mulEquiv_barSub {v : G} {B : Subgroup G} (hBv : B ≤ centralizer ({v} : Set G))
     (hq : IsQuasisimple ↥B) (hZ : ∀ z ∈ center ↥B, z * z = 1) (he : ∃ e ∈ B, e * e = 1 ∧ e ≠ 1) :
@@ -161,10 +168,6 @@ section Global
 variable (hs : IsSimpleGroup G) (hn : ∃ a b : G, a * b ≠ b * a) (hgen : Gen4 G) (hkgh : KGH G)
   {c : G} (hc2 : orderOf c = 2)
 
-include hs hn hc2 in
-omit [Finite G] in
-theorem barC_proper : centralizer ({c} : Set G) ≠ ⊤ := GLS.centralizer_involution_ne_top hs hn hc2
-
 theorem barC_core : pPrimeCore 2 (CentralizerBar c) = ⊥ :=
   CFSG.pPrimeCore_quotient_eq_bot Nat.prime_two
 
@@ -204,30 +207,24 @@ end Global
 
 
 
-theorem natCard_center_eq_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    Nat.card (center A) = Nat.card (center B) := by
-  have h1 : (center A).map e.toMonoidHom = center B := Subgroup.map_center_eq e
-  rw [← h1]
-  exact (Nat.card_congr ((center A).equivMapOfInjective e.toMonoidHom e.injective).toEquiv)
-
 section Fields
 
 variable (mo : ModelOps S) {y c : G} (D : LayerData y S)
 
 theorem blk_center_card (a b : Fin 4) (hab : a ≠ b) : Nat.card (center ↥(mo.ops.blk a b)) = 2 := by
   obtain ⟨F₀, _, _, hF₀, ⟨e⟩⟩ := mo.blk_model a b hab
-  have h2 : (2 : F₀) ≠ 0 := two_ne_zero_of_odd_card (by rw [hF₀]; exact mo.qM_odd)
-  rw [← natCard_center_eq_of_mulEquiv e]
+  have h2 : (2 : F₀) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard (by rw [hF₀]; exact mo.qM_odd)
+  rw [← card_center_congr e]
   exact natCard_center_sl2_eq_two h2
 
 theorem blkA_center_card : Nat.card (center ↥(blkA mo D)) = 2 := by
   change Nat.card (center ↥((mo.ops.blk 0 1).map D.ι)) = 2
-  rw [← natCard_center_eq_of_mulEquiv ((mo.ops.blk 0 1).equivMapOfInjective D.ι D.ι_injective)]
+  rw [← card_center_congr ((mo.ops.blk 0 1).equivMapOfInjective D.ι D.ι_injective)]
   exact blk_center_card mo 0 1 (by decide)
 
 theorem blkB_center_card : Nat.card (center ↥(blkB mo D)) = 2 := by
   change Nat.card (center ↥((mo.ops.blk 2 3).map D.ι)) = 2
-  rw [← natCard_center_eq_of_mulEquiv ((mo.ops.blk 2 3).equivMapOfInjective D.ι D.ι_injective)]
+  rw [← card_center_congr ((mo.ops.blk 2 3).equivMapOfInjective D.ι D.ι_injective)]
   exact blk_center_card mo 2 3 (by decide)
 
 theorem c_mem_center_blkA (hDc : D.ι mo.z0 = c) :
@@ -273,15 +270,6 @@ section JFields
 
 variable (mo : ModelOps S) {x c : G} (D : LayerData x S)
 
-theorem eq_one_or_of_mem_zpowers_of_sq {B : Type*} [Group B] {e z : B} (he : e * e = 1) (he1 : e ≠ 1)
-    (hz : z ∈ Subgroup.zpowers e) : z = 1 ∨ z = e := by
-  have hord : orderOf e = 2 := orderOf_eq_prime (by rw [pow_two]; exact he) he1
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hz
-  have hk : k % 2 = 0 ∨ k % 2 = 1 := by omega
-  rw [← zpow_mod_orderOf, hord]
-  push_cast
-  rcases hk with h | h <;> rw [h] <;> simp
-
 
 end JFields
 
@@ -297,7 +285,7 @@ theorem barSub_cent {c : G} {B : Subgroup G} (hBv : B ≤ centralizer ({c} : Set
   have hZ : ∀ z ∈ center ↥B, z * z = 1 := by
     intro z hz
     rw [hcen] at hz
-    rcases eq_one_or_of_mem_zpowers_of_sq he2' he1' hz with h | h
+    rcases EvenSporadicStandard.HNRecog.Simple2S5.zpowers_eq_one_or_self he2' he1' hz with h | h
     · rw [h, one_mul]
     · rw [h]; exact he2'
   obtain ⟨φ, hφ⟩ := exists_mulEquiv_barSub hBv hq hZ ⟨e, heB, he2, he1⟩
@@ -316,7 +304,7 @@ theorem barSub_cent {c : G} {B : Subgroup G} (hBv : B ≤ centralizer ({c} : Set
     rw [haφ]
     exact (hcomm _ (φ b₀).2).symm
   rw [hcen] at ha₀c
-  rcases eq_one_or_of_mem_zpowers_of_sq he2' he1' ha₀c with h | h
+  rcases EvenSporadicStandard.HNRecog.Simple2S5.zpowers_eq_one_or_self he2' he1' ha₀c with h | h
   · left
     rw [← haφ, h, map_one]
     rfl
@@ -364,7 +352,7 @@ theorem perfect_le_barSub_resCent {c u : G} (hu : u ∈ centralizer ({c} : Set G
   have h1 := finite_perfectResidual_surjects_to_perfect_image f hf
   set Q' : Subgroup ↥C := perfectResidualOf P with hQ'
   set Q : Subgroup G := Q'.map C.subtype with hQ
-  have hQ'perf : ⁅Q', Q'⁆ = Q' := perfectResidualOf_perfect P
+  have hQ'perf : ⁅Q', Q'⁆ = Q' := QuasithinUnique.Id2519.HSAut.commutator_perfectResidualOf P
   have hQperf : ⁅Q, Q⁆ = Q := by
     rw [hQ, ← Subgroup.map_commutator, hQ'perf]
   have hQ'P : Q' ≤ P := Subgroup.map_subtype_le _
@@ -509,14 +497,14 @@ theorem nbhdHyp_of_classical (hs : IsSimpleGroup G) (hn : ∃ a b : G, a * b ≠
     intro z hz
     rw [hcenA] at hz
     have h2 : (⟨c, hcA⟩ : ↥(blkA mo D)) * ⟨c, hcA⟩ = 1 := Subtype.ext hc2'
-    rcases eq_one_or_of_mem_zpowers_of_sq h2 (fun h => hc1 (congrArg Subtype.val h)) hz with h | h
+    rcases EvenSporadicStandard.HNRecog.Simple2S5.zpowers_eq_one_or_self h2 (fun h => hc1 (congrArg Subtype.val h)) hz with h | h
     · rw [h, one_mul]
     · rw [h]; exact h2
   have hZB : ∀ z ∈ center ↥(blkB mo D), z * z = 1 := by
     intro z hz
     rw [hcenB] at hz
     have h2 : (⟨x * c, hycB⟩ : ↥(blkB mo D)) * ⟨x * c, hycB⟩ = 1 := Subtype.ext hxc2
-    rcases eq_one_or_of_mem_zpowers_of_sq h2 (fun h => hxc1 (congrArg Subtype.val h)) hz with h | h
+    rcases EvenSporadicStandard.HNRecog.Simple2S5.zpowers_eq_one_or_self h2 (fun h => hxc1 (congrArg Subtype.val h)) hz with h | h
     · rw [h, one_mul]
     · rw [h]; exact h2
   have heA : ∃ e ∈ blkA mo D, e * e = 1 ∧ e ≠ 1 := ⟨c, hcA, hc2', hc1⟩
@@ -573,13 +561,13 @@ theorem nbhdHyp_of_classical (hs : IsSimpleGroup G) (hn : ∃ a b : G, a * b ≠
     rw [hybar, ← map_mul]
     have : (⟨x * c, hxcC⟩ : ↥(centralizer ({c} : Set G))) * ⟨x * c, hxcC⟩ = 1 := Subtype.ext hxc2
     rw [this, map_one]
-  have hybar_ne : ybar ≠ 1 := fun h => hxc1 (S45.eq_one_of_proj_eq_one_of_sq hxcC h hxc2)
+  have hybar_ne : ybar ≠ 1 := fun h => hxc1 (BProg.B3.Thm9S45Fusion.eq_one_of_proj_one_sq hxcC h hxc2)
   have hw_ne_y : xbar c ≠ ybar := by
     intro h
     have h1 : proj c ⟨x, hxc⟩ = 1 := by
       rw [← hwy, ← h]
       exact xbar_mul_self hc2
-    exact hx1 (S45.eq_one_of_proj_eq_one_of_sq hxc h1 hx2')
+    exact hx1 (BProg.B3.Thm9S45Fusion.eq_one_of_proj_one_sq hxc h1 hx2')
   have hcenterB := yc_mem_center_blkB mo D hDc hx hxK
   have balx : ∀ L : Subgroup ↥(centralizer ({proj c ⟨x, hxc⟩} : Set (CentralizerBar c))),
       IsComponent L → L.map (centralizer ({proj c ⟨x, hxc⟩} : Set (CentralizerBar c))).subtype ≤
@@ -600,7 +588,7 @@ theorem nbhdHyp_of_classical (hs : IsSimpleGroup G) (hn : ∃ a b : G, a * b ≠
       rw [blkA, ← Subgroup.map_commutator, mo.ops.perfect 0 1 (by decide)]
     have hB : ⁅blkB mo D, blkB mo D⁆ = blkB mo D := by
       rw [blkB, ← Subgroup.map_commutator, mo.ops.perfect 2 3 (by decide)]
-    exact commutator_sup_self hA hB
+    exact commutator_sup_eq_of_perfect hA hB
   have hBres : blkA mo D ⊔ blkB mo D ≤ resCent ({x, c} : Set G) := by
     refine le_resCent ?_ hBperf
     refine sup_le ?_ ?_

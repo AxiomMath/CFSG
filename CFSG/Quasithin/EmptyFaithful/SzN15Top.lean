@@ -5,6 +5,8 @@ public import CFSG.Quasithin.EmptyFaithful.SzN15Br2
 public import CFSG.Quasithin.EmptyFaithful.SzN2Main
 public import CFSG.Quasithin.EmptyFaithful.T1515dA
 public import CFSG.Quasithin.Background.B69Red
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -65,7 +67,7 @@ theorem exists_normalized_parabolic (hB51 : AsB51) (hA21 : AsA21SQTKSection)
     have h0 : autOn L W = ⊥ := by
       rw [eq_bot_iff]
       intro x hx
-      obtain ⟨g, hg, rfl⟩ := Setup.mem_autOn_iff.1 hx
+      obtain ⟨g, hg, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hx
       exact Subgroup.mem_bot.2 (InternalSec.conjAct_eq_one_of_mem_centralizer g (hc hg))
     exact hA'.2.1 (hcomm_le A' hA'R (by rw [h0, Subgroup.commutator_bot_left]))
   have hq := isQuasisimple_quot_of_lie hlie
@@ -92,7 +94,7 @@ theorem exists_normalized_parabolic (hB51 : AsB51) (hA21 : AsA21SQTKSection)
   have hN := xOrd_autOn hLW hker hnt hq hlie
   have hL45 := not_surjective_autOn hcover hLW hker hnt hq hsq hlie
   have hNat := natOutcome_of_part1 hconcl.1 hN hL45
-  have hSyl : IsSylowTwoOf (autOn S₀ W) (autOn L W) := Setup.isSylowTwoOf_autOn hS₀ hLW
+  have hSyl : IsSylowTwoOf (autOn S₀ W) (autOn L W) := AutOn.isSylowTwoOf_autOn hS₀ hLW
   have hgood := goodCoatom_of_natOutcome hNat hSyl
   exact exists_good_parabolic hLW hS₀ hAL hAW hAS hgood
 
@@ -104,7 +106,7 @@ theorem noGraphAutOnFFModule3_of_b51 (hB51 : AsB51) (hA21 : AsA21SQTKSection)
   have hAW : A ≤ Subgroup.normalizer ((omegaOneCenterOf (pCoreOf 2 (L ⊔ R)) : Subgroup G) : Set G) := by
     intro g hg
     exact normalizer_le_normalizer_omegaOneCenterOf'
-      (normalizer_le_normalizer_pCoreOf 2 (L ⊔ R) (mem_normalizer_sup (hAL hg) (hAR hg)))
+      (normalizer_le_normalizer_pCoreOf 2 (L ⊔ R) (mem_normalizer_sup_of_mem (hAL hg) (hAR hg)))
   obtain ⟨P₀, hP₀, hBP₀, hAP₀⟩ := exists_normalized_parabolic hB51 hA21 hcover hlie hSQ hS₀ hR2 hRL
     hAL hAS hAW h1a hred hA'R hA'
   obtain ⟨P₁, P₂, hP₁, hP₂, hne, hB₁, hB₂, huniq⟩ := rankTwoMaxParabolics_holds G L S₀ hlie hS₀

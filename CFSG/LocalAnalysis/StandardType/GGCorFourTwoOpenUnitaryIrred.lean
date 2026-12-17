@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGCorFourTwoOpenUnitary
 public import CFSG.LocalAnalysis.StandardType.GGCorFourTwoOpenVac
+import CFSG.Mathlib.Logic.Equiv.Defs
+import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Logic.Equiv.Basic
 
 public section
 
@@ -157,7 +162,7 @@ theorem ggTableBIrred_of_ggTorusIrredSC {p : ℕ} {B Bs : Subgroup G} {x : G} {L
     have hex : ∀ a ∈ γ.range, ∃ h, ∃ hh : h ∈ H, γ ⟨h, hHB hh⟩ = a := by
       rintro _ ⟨b, rfl⟩
       have hxH : ∀ h ∈ H, x * h = h * x := fun h hh =>
-        mul_comm_of_isElemAbelian hBs hxB (hHB hh)
+        Open.IsElemAbelian.comm hBs hxB (hHB hh)
       have hbsup : (b : G) ∈ H ⊔ Subgroup.zpowers x := by
         rw [hHsup]
         exact b.2
@@ -259,7 +264,7 @@ theorem eq_bot_or_eq_top_of_permAutV {d p : ℕ} (hp : p.Prime) (hd : 2 ≤ d) (
     exact U.pow_mem h1 _
   have hall : ∀ a b : Fin d, a ≠ b → rootV a b ∈ U := by
     intro a b hab
-    obtain ⟨σ, hσa, hσb⟩ := exists_perm_apply_apply hij' hab
+    obtain ⟨σ, hσa, hσb⟩ := exists_perm_pair hij' hab
     rw [← hσa, ← hσb, ← permAutV_rootV]
     exact hU σ _ hroot
   set k₀ : Fin d := ⟨0, by omega⟩ with hk₀
@@ -394,7 +399,7 @@ theorem recipeUnitary_torusIrredSC {d n p : ℕ} (hp : p.Prime) (hpq : p ∣ 2 ^
     LargeEvenRecipeUnitary d (2 ^ n) fun R _ I F => Q R I F ∧ GGTorusIrredSC p R I := by
   obtain ⟨K, _, _, hK, hQ⟩ := hQ
   exact ⟨K, inferInstance, inferInstance, hK, hQ, ggTorusIrredSC_unitary hK hn hd hdq hp
-    (TableBU.ne_two_of_dvd_two_pow_add_one hn hpq) hpq hpd⟩
+    (ne_two_of_dvd_two_pow_add_one hn hpq) hpq hpd⟩
 
 end Unitary
 
@@ -437,7 +442,7 @@ theorem largeEvenLabelAll_torusIrredSC_unitary {p : ℕ} (hp : p.Prime) {lab : L
     subst h hl
     dsimp only [LargeEvenRawDatum] at hQ ⊢
     rw [ite_eq_right (show ¬ (3 = 2) by decide), ite_eq_left (show (3 = 3) from rfl)] at hQ ⊢
-    have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one hn hpn
+    have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one hn hpn
     refine recipeUnitary_torusIrredSC hp hpn hn (by norm_num) (by simp) (fun h4 => hp2 ?_) hQ
     have h1 : p ∣ 2 ^ 2 := by norm_num; exact h4
     exact (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow h1)

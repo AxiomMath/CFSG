@@ -4,6 +4,7 @@ public import CFSG.Quasithin.H13.AS91Sec8Pt
 public import Mathlib.Data.Finite.Perm
 public import Mathlib.Data.Nat.Totient
 public import Mathlib.Tactic.NormNum.GCD
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -87,16 +88,6 @@ theorem exists_mem_smul_eq_perm [Finite G] (A B S N : Subgroup G) (hSB : S ≤ B
   rw [← hs]
   exact (hρ s p).symm
 
-private theorem exists_perm_pair {α : Type*} [DecidableEq α] {a b a' b' : α} (hab : a ≠ b)
-    (hab' : a' ≠ b') : ∃ σ : Equiv.Perm α, σ a = a' ∧ σ b = b' := by
-  have hac : a' ≠ Equiv.swap a a' b := by
-    have h := (Equiv.swap a a').injective.ne hab
-    rwa [Equiv.swap_apply_left] at h
-  refine ⟨(Equiv.swap a a').trans (Equiv.swap (Equiv.swap a a' b) b'), ?_, ?_⟩
-  · rw [Equiv.trans_apply, Equiv.swap_apply_left]
-    exact Equiv.swap_apply_of_ne_of_ne hac hab'
-  · rw [Equiv.trans_apply, Equiv.swap_apply_left]
-
 theorem exists_mem_smul_pair [Finite G] (A B S N : Subgroup G) (hSB : S ≤ B) {n : ℕ}
     (hcard : Nat.card (objOf A B (basePt B)) = n)
     (hker : ∀ g ∈ S, (∀ p ∈ objOf A B (basePt B), g • p = p) → g ∈ N)
@@ -105,8 +96,8 @@ theorem exists_mem_smul_pair [Finite G] (A B S N : Subgroup G) (hSB : S ≤ B) {
     (ha' : a' ∈ objOf A B (basePt B)) (hb' : b' ∈ objOf A B (basePt B)) (hab : a ≠ b)
     (hab' : a' ≠ b') : ∃ s ∈ S, s • a = a' ∧ s • b = b' := by
   classical
-  obtain ⟨σ, hσa, hσb⟩ := exists_perm_pair (a := (⟨a, ha⟩ : ↥(objOf A B (basePt B))))
-    (b := ⟨b, hb⟩) (a' := ⟨a', ha'⟩) (b' := ⟨b', hb'⟩)
+  obtain ⟨σ, hσa, hσb⟩ := exists_perm_two (i := (⟨a, ha⟩ : ↥(objOf A B (basePt B))))
+    (j := ⟨b, hb⟩) (u := ⟨a', ha'⟩) (v := ⟨b', hb'⟩)
     (fun h => hab (congrArg Subtype.val h)) (fun h => hab' (congrArg Subtype.val h))
   obtain ⟨s, hs, hsp⟩ := exists_mem_smul_eq_perm A B S N hSB hcard hker hidx σ
   exact ⟨s, hs, (hsp ⟨a, ha⟩).trans (congrArg Subtype.val hσa),

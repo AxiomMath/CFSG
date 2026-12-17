@@ -2,7 +2,6 @@
 module
 
 import Mathlib.Tactic.IrreducibleDef
-public import CFSG.Sporadic.Schreier.J4SSylowCheckBase
 public import CFSG.Sporadic.Schreier.J4SLocalNodesBase
 public import CFSG.Sporadic.Schreier.J4SNative
 public import CFSG.Sporadic.Schreier.J4SCols
@@ -20,7 +19,9 @@ open CFSG.Sporadic.J4 CFSG.Sporadic.GLQ CFSG.Sporadic.SmallF2 CFSG.Sporadic.Smal
 
 def ActsBy (g : J) (C : Array ℕ) : Prop := ∀ a, g * η a * g⁻¹ = η (app11 C a)
 
-irreducible_def kgen (i : ℕ) : J := signedWord x y (fiveGenWords[i]!)
+@[irreducible, no_expose] def kgen (i : ℕ) : J := signedWord x y (fiveGenWords[i]!)
+
+alias kgen_def := kgen.eq_def
 
 def vS : J := η 4
 
@@ -49,7 +50,5 @@ theorem U_le_S0 : U ≤ S0 := by
   rw [U, Subgroup.closure_le]
   rintro _ ⟨i, rfl⟩
   exact kgen_mem_S0 i
-
-instance : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
 
 end CFSG.Sporadic.J4Schreier

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3Elem
 public import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -13,11 +15,6 @@ section Powers
 
 variable {X : Type*} [Group X] {p : ℕ}
 
-theorem zpow_eq_one_of_dvd {x : X} (hxp : x ^ p = 1) {k : ℤ} (hk : (p : ℤ) ∣ k) :
-    x ^ k = 1 := by
-  obtain ⟨t, rfl⟩ := hk
-  rw [zpow_mul, zpow_natCast, hxp, one_zpow]
-
 theorem mem_of_zpow_mem_of_not_dvd (hp : p.Prime) {E : Subgroup X} {x : X} (hxp : x ^ p = 1)
     {k : ℤ} (hk : ¬ (p : ℤ) ∣ k) (hx : x ^ k ∈ E) : x ∈ E := by
   obtain ⟨s, t, hst⟩ := (Nat.prime_iff_prime_int.mp hp).coprime_iff_not_dvd.2 hk
@@ -28,27 +25,6 @@ theorem mem_of_zpow_mem_of_not_dvd (hp : p.Prime) {E : Subgroup X} {x : X} (hxp 
       _ = (x ^ k) ^ t := by rw [zpow_natCast, hxp, one_zpow, one_mul]
   rw [hx']
   exact zpow_mem hx t
-
-theorem exists_zpow_mul_zpow_of_mem_sup {z w x : X} (h : Commute z w)
-    (hx : x ∈ zpowers z ⊔ zpowers w) : ∃ a b : ℤ, x = z ^ a * w ^ b := by
-  let S : Subgroup X :=
-    { carrier := {y | ∃ a b : ℤ, y = z ^ a * w ^ b}
-      mul_mem' := by
-        rintro _ _ ⟨a, b, rfl⟩ ⟨a', b', rfl⟩
-        refine ⟨a + a', b + b', ?_⟩
-        calc z ^ a * w ^ b * (z ^ a' * w ^ b') = z ^ a * (w ^ b * z ^ a') * w ^ b' := by
-              simp only [mul_assoc]
-          _ = z ^ a * (z ^ a' * w ^ b) * w ^ b' := by rw [← (h.zpow_zpow a' b).eq]
-          _ = z ^ (a + a') * w ^ (b + b') := by rw [zpow_add, zpow_add]; simp only [mul_assoc]
-      one_mem' := ⟨0, 0, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨a, b, rfl⟩
-        refine ⟨-a, -b, ?_⟩
-        rw [mul_inv_rev, ← zpow_neg, ← zpow_neg]
-        exact (h.zpow_zpow (-a) (-b)).eq.symm }
-  have hle : zpowers z ⊔ zpowers w ≤ S :=
-    sup_le (zpowers_le.2 ⟨1, 0, by simp⟩) (zpowers_le.2 ⟨0, 1, by simp⟩)
-  exact hle hx
 
 end Powers
 

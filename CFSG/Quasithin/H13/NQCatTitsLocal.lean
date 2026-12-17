@@ -5,6 +5,8 @@ public import CFSG.Walter.AStar.Subnormal
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
+import Certificates.Kernel.LocalQT.Tits4139.Overgroups
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6TitsLatticeCoreBase
 
 public section
 
@@ -29,7 +31,7 @@ theorem eq_top_or_isSolvable_of_sylow_le
       Subgroup.index_map_equiv _ e
     rw [h3]
     exact P.not_dvd_index
-  obtain ⟨m, hm⟩ := exists_conj_sylow hS2 hSi hU' hU'i
+  obtain ⟨m, hm⟩ := QuasithinUnique.Fin257.exists_conj_sylow hS2 hSi hU' hU'i
   let ψ : Y ≃* titsD := e.trans (MulAut.conj m⁻¹)
   have hUψ : titsFlagStab.comap ψ.toMonoidHom = P := by
     ext x
@@ -38,7 +40,7 @@ theorem eq_top_or_isSolvable_of_sylow_le
     rw [hx, hm]
     simp only [Subgroup.mem_comap, MulEquiv.coe_toMonoidHom, ψ, MulEquiv.trans_apply,
       MulAut.conj_apply, inv_inv]
-  rcases lattice_comap ψ tits_overgroups M (hUψ ▸ hPM) with h | h | h | h
+  rcases lattice_comap ψ CertificateChecks.KernelLocalQT.Tits4139.overgroups M (hUψ ▸ hPM) with h | h | h | h
   · right
     rw [h, hUψ]
     have := P.isPGroup.isNilpotent
@@ -64,7 +66,7 @@ theorem Tits_actual_Sylow_local_component_equality
     rw [mem_subgroupOf]
     have h1 : (x : X) ∈ (P : Subgroup ↥K).map K.subtype := ⟨x, hx, rfl⟩
     rw [hP] at h1
-    exact ⟨mem_sup_right h1.1, h1.2⟩
+    exact ⟨Subgroup.mem_sup_right h1.1, h1.2⟩
   have hBeq : B = K := by
     rcases eq_top_or_isSolvable_of_sylow_le e P hPL with htop | hsolv
     ·

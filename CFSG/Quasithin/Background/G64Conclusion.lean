@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.G64ProofBasic
 public import CFSG.Quasithin.Background.G64NatTop
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -32,15 +34,6 @@ theorem conclusion_of_single (h : Hyp61 G a) (hGK : G = conjClosure (Subgroup.zp
     fun g hg _ => ⟨0, map_conj_classK hg⟩, fun _ _ => ⟨1, G.one_mem, map_conj_classK G.one_mem⟩,
     fun _ => by rw [hKV]; exact hmod, Or.inl ⟨rfl, hGK⟩, fun hT => ⟨rfl, hGK, h4 hT⟩⟩
 
-theorem map_conj_inv_of_map_conj {M : Type*} [Group M] {A B : Subgroup M} {g : M}
-    (h : A.map (MulAut.conj g).toMonoidHom = B) : B.map (MulAut.conj g⁻¹).toMonoidHom = A := by
-  rw [← h, Subgroup.map_map]
-  convert Subgroup.map_id A using 2
-  ext x
-  simp only [MonoidHom.coe_comp, MulEquiv.coe_toMonoidHom, Function.comp_apply,
-    MulAut.conj_apply, MonoidHom.id_apply]
-  group
-
 theorem conclusion_of_pair {K₀ K₁ : Subgroup (MulAut V)}
     (hK : K₀ ⊔ K₁ = conjClosure (Subgroup.zpowers a) G) (hdis : K₀ ⊓ K₁ = ⊥)
     (hcomm : ∀ x ∈ K₀, ∀ y ∈ K₁, x * y = y * x) (hV : commV K₀ ⊔ commV K₁ = ⊤)
@@ -57,14 +50,14 @@ theorem conclusion_of_pair {K₀ K₁ : Subgroup (MulAut V)}
   set Ks : Fin 2 → Subgroup (MulAut V) := ![K₀, K₁] with hKs
   have hfin : ∀ i : Fin 2, i = 0 ∨ i = 1 := fun i => by fin_cases i <;> simp
   have ht₁ : K₁.map (MulAut.conj t).toMonoidHom = K₀ := by
-    have h1 := map_conj_inv_of_map_conj ht₀
+    have h1 := map_conj_inv_eq ht₀
     have ht' : t⁻¹ = t := by rw [inv_eq_iff_mul_eq_one, ← sq, ht2]
     rwa [ht'] at h1
   refine ⟨2, Ks, le_rfl, ?_, ?_, fun i j hij => ?_, ?_, fun i j hij => ?_,
     ⟨two_pos, show a ∈ K₀ from ha⟩,
     fun g hg i => ?_, fun i j => ?_, fun i => ?_, Or.inr ⟨rfl, fun i => ?_, t, htG, ht1, ht2, hGt,
       fun i j hij => ?_⟩, fun hT => absurd hT h4⟩
-  · rw [G6.iSup_fin_two]
+  · rw [iSup_fin_two]
     exact hK
   · rw [iSupIndep_pair (by decide : (0 : Fin 2) ≠ 1) hfin]
     exact disjoint_iff.2 hdis
@@ -73,7 +66,7 @@ theorem conclusion_of_pair {K₀ K₁ : Subgroup (MulAut V)}
     · exact hcomm
     · exact fun x hx y hy => (hcomm y hy x hx).symm
     · exact absurd rfl hij
-  · rw [G6.iSup_fin_two]
+  · rw [iSup_fin_two]
     exact hV
   · rcases hfin i with rfl | rfl <;> rcases hfin j with rfl | rfl
     · exact absurd rfl hij
@@ -119,7 +112,7 @@ theorem conclusion_of_case2 [Finite V] (hV2 : ∀ v : V, v ^ 2 = 1) (h : Hyp61 G
     MulEquiv.ofBijective π ⟨hinj, hπ.1⟩
   have htop6 : Nat.card ↥(⊤ : Subgroup (MulAut V)) = 6 := by
     rw [← Nat.card_congr θ.toEquiv]
-    exact card_statedSL_two (by simp)
+    exact GroupTheory.card_statedSL_two_eq_six_ba3s (by simp)
   have hK6 : Nat.card K = 6 := by
     rw [Nat.card_congr e.toEquiv, Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_fin]
     rfl

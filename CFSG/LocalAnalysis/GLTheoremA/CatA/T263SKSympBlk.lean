@@ -37,6 +37,7 @@ public import CFSG.RankThree.PartOne.K159.AutCore
 public import CFSG.RankThree.PartOne.K159.AutSzIso
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoIVDefs
 public import CFSG.RankThree.ThinCatalog.EvenLinearTwoLocal
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -78,12 +79,6 @@ theorem skBad_of_coprime [Finite H] {p : ℕ} (hcop : Nat.Coprime p (Nat.card H)
   have h1 : orderOf u ∣ p := orderOf_dvd_of_pow_eq_one hu
   have h2 : orderOf u = 1 := (Nat.Coprime.coprime_dvd_left h1 hcop).eq_one_of_dvd (orderOf_dvd_natCard u)
   rw [orderOf_eq_one_iff.1 h2, one_mul, mul_one]
-
-theorem sk_eq_one_of_pow_two_pow {F : Type*} [Field F] [CharP F 2] {c : F} {k : ℕ} (h : c ^ 2 ^ k = 1) :
-    c = 1 := by
-  have h1 : (c - 1) ^ 2 ^ k = 0 := by
-    rw [sub_pow_char_pow (p := 2), one_pow, h, sub_self]
-  exact sub_eq_zero.1 ((pow_eq_zero_iff (pow_ne_zero k two_ne_zero)).1 h1)
 
 end Generic
 
@@ -220,19 +215,7 @@ variable {K : Type} [Field K] [Finite K]
 omit [Finite K] in
 theorem sk_center_statedSp [CharP K 2] {s : ℕ} [NeZero s] : Subgroup.center ↥(StatedSp s K) = ⊥ := by
   rw [CFSG.LieType.Universal.Symplectic.center_eq]
-  exact UnitaryHigher.spScalars_eq_bot_of_charTwo
-
-theorem sk_card_eq_two_of_lt_four [CharP K 2] (h : Nat.card K < 4) : Nat.card K = 2 := by
-  have := Fintype.ofFinite K
-  obtain ⟨n, -, hn⟩ := FiniteField.card K 2
-  rw [Nat.card_eq_fintype_card, hn] at h ⊢
-  have hn1 : 1 ≤ (n : ℕ) := n.pos
-  have hn2 : (n : ℕ) < 2 := by
-    by_contra h2
-    push Not at h2
-    have : 2 ^ 2 ≤ 2 ^ (n : ℕ) := Nat.pow_le_pow_right (by norm_num) h2
-    omega
-  rw [show (n : ℕ) = 1 by omega, pow_one]
+  exact RankThree.PartOne.AUTSL.spScalars_eq_bot_of_charTwo
 
 theorem skGood_statedSp [CharP K 2] {s : ℕ} (hs : 1 ≤ s) (hK : 4 ≤ Nat.card K ∨ 3 ≤ s) (p : ℕ) :
     SkGood p ↥(StatedSp s K) := by

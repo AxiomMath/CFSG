@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec2M23Gen
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec2M23Z
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Combinatorics.SimpleGraph.IncMatrix
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -102,7 +106,7 @@ theorem setting_L_facts_F4
   have e60 : 2 ^ 2 * ((2 ^ 2) ^ 2 - 1) = 60 := by norm_num
   rw [e60] at hcardL
   have hG1 : Nat.card ↥(L ⊔ (sec52S M H ⊓ L) ⊔ (B ⊓ oTwoUpper H)) = 960 :=
-    card_left_eq_960_of_isAmalgamOfGroup hM23.1
+    card_eq_960_of_isAmalgamOfGroup hM23.1
   have hLdvd : Nat.card L ∣ 960 := hG1 ▸ Subgroup.card_dvd_of_le (le_sup_left.trans le_sup_left)
   have hUQ : blockU L ≤ pCoreOf 2 L := by
     show ⁅pCoreOf 2 L, L⁆ ≤ pCoreOf 2 L
@@ -177,7 +181,7 @@ theorem pCoreOf_centralizer_eq_of_setting_F4
 
   have hzR : Subgroup.zpowers z ≤ pCoreOf 2 (Subgroup.centralizer ({z} : Set G)) := by
     refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
-      (Subgroup.zpowers_le.mpr hzGz) (fun g hg => mem_normalizer_zpowers_of_commute ?_) ?_
+      (Subgroup.zpowers_le.mpr hzGz) (fun g hg => CGT.Hall82.Setting.normalizer_zpowers_of_commute ?_) ?_
     · exact ((memGz g).mp hg).symm
     · exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hz2, pow_one])
   have hz1 : z ≠ 1 := by
@@ -343,7 +347,7 @@ theorem card_centralizer_le_four_F4 (h526 : Stmt5_2_6_F4)
       rw [← hαk]
       exact h2
     have h4 : (k : G) ∈ pCoreOf 2 (oTwoUpper H) := by
-      rw [CFSG.Quasithin.BlueprintB2.pCore_eq_open_pCore] at h3
+      rw [GH74.QTGen4.Recog.G23.open_pCore_eq] at h3
       exact ⟨_, h3, rfl⟩
     rw [hQeq] at h4
     have h5 : k ∈ π'.ker := by rw [hker, Subgroup.mem_subgroupOf]; exact h4
@@ -719,7 +723,7 @@ theorem sup_eq_top_of_setting_F4
     obtain ⟨-, ⟨α, hα, hαker⟩, -⟩ := hS.excA7
     have h1 := card_eq_card_modO2_mul M2
     have h2 : Nat.card (↥M2 ⧸ CFSG.pCore 2 ↥M2) = 2520 := by
-      rw [← card_alternatingGroup_seven]
+      rw [← card_alt7]
       exact Nat.card_congr ((QuotientGroup.quotientMulEquivOfEq hαker.symm).trans
         (QuotientGroup.quotientKerEquivOfSurjective α hα)).toEquiv
     rw [h1, h2, hU16]

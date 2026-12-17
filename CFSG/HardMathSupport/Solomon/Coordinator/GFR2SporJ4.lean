@@ -5,6 +5,8 @@ public import CFSG.HardMathSupport.Timmesfeld.Tables.Census.Sporadic
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J4CentCEQuasisimple
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J4ThreeClass
 public import CFSG.HardMathSupport.Solomon.Coordinator.GFR2SporRed
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Open.GLADefs
 
 public section
 
@@ -14,38 +16,12 @@ open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.HardMathSupport.Solomon.LocalB
   CFSG.HardMathSupport.Timmesfeld.Coordinator CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier
   CFSG.HardMathSupport.Timmesfeld.Tables.Census
 
-private theorem isSubnormal_eq_or_le_center_j4 {X : Type*} [Group X] {A B : Subgroup X}
-    (h : CFSG.Open.IsSubnormal A B) (hB : CFSG.IsQuasisimple ↥B) :
-    A = B ∨ A ≤ (Subgroup.center ↥B).map B.subtype := by
-  induction h with
-  | refl A => exact Or.inl rfl
-  | step hAM hn _ ih =>
-    rename_i A M
-    rcases ih hB with hMB | hM
-    · subst hMB
-      rcases CFSG.LocalCores.quasisimple_normal_subgroups hB hn with h | h
-      · exact Or.inl (le_antisymm hAM (Subgroup.subgroupOf_eq_top.mp h))
-      · exact Or.inr fun x hx => ⟨⟨x, hAM hx⟩, h hx, rfl⟩
-    · exact Or.inr (hAM.trans hM)
-
-private theorem eq_bot_of_perfect_of_le_center_j4 {X : Type*} [Group X] {A B : Subgroup X}
-    (hA : ⁅A, A⁆ = A) (h : A ≤ (Subgroup.center ↥B).map B.subtype) : A = ⊥ := by
-  have hcomm : ⁅A, A⁆ = ⊥ := by
-    rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
-    intro a ha
-    rw [Subgroup.mem_centralizer_iff]
-    intro b hb
-    obtain ⟨z, hz, rfl⟩ := h ha
-    obtain ⟨w, -, rfl⟩ := h hb
-    exact congrArg Subtype.val (Subgroup.mem_center_iff.1 hz w)
-  rw [← hA, hcomm]
-
 private theorem eq_of_isSubnormal_of_perfect_j4 {X : Type*} [Group X] {A B : Subgroup X}
     (hB : CFSG.IsQuasisimple ↥B) (h : CFSG.Open.IsSubnormal A B) (hA : ⁅A, A⁆ = A)
     (hne : A ≠ ⊥) : A = B := by
-  rcases isSubnormal_eq_or_le_center_j4 h hB with h1 | h1
+  rcases ClassicalInvolution.ModelFacts.eq_or_le_center_of_isSubnormal h hB with h1 | h1
   · exact h1
-  · exact absurd (eq_bot_of_perfect_of_le_center_j4 hA h1) hne
+  · exact absurd (eq_bot_of_perfect_of_le_center hA h1) hne
 
 private theorem card_GLAPPrimeCoreOf_le_card_center_j4 {X : Type*} [Group X] [Finite X]
     {C : Subgroup X} {p : ℕ} (hp : p.Prime) (hC : CFSG.IsQuasisimple ↥C) (hpC : p ∣ Nat.card C) :
@@ -60,18 +36,6 @@ private theorem card_GLAPPrimeCoreOf_le_card_center_j4 {X : Type*} [Group X] [Fi
   · unfold GLAPPrimeCoreOf
     rw [Subgroup.card_map_of_injective C.subtype_injective]
     exact Subgroup.card_le_of_le hle
-
-private theorem map_centralizer_mulEquiv_j4 {S M : Type*} [Group S] [Group M] (e : S ≃* M)
-    (s : S) : (Subgroup.centralizer ({s} : Set S)).map e.toMonoidHom =
-      Subgroup.centralizer ({e s} : Set M) := by
-  ext y
-  simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    exact hz.map e.toMonoidHom
-  · intro hy
-    refine ⟨e.symm y, ?_, e.apply_symm_apply y⟩
-    simpa using hy.map e.symm.toMonoidHom
 
 private theorem centralizer_facts_of_model_j4 {S G₀ : Type*} [Group S] [Group G₀]
     {H : Subgroup G₀} {c : ↥H} {N : ℕ} (e : S ≃* ↥H)
@@ -93,7 +57,7 @@ private theorem centralizer_facts_of_model_j4 {S G₀ : Type*} [Group S] [Group 
   have hcs : Nat.card ↥(Subgroup.centralizer ({φ s} : Set ↥H)) = N := hφ ▸ hc
   let ψ : ↥(Subgroup.centralizer ({s} : Set S)) ≃* ↥(Subgroup.centralizer ({φ s} : Set ↥H)) :=
     (Subgroup.equivMapOfInjective _ φ.toMonoidHom φ.injective).trans
-      (MulEquiv.subgroupCongr (map_centralizer_mulEquiv_j4 φ s))
+      (MulEquiv.subgroupCongr (map_centralizer_singleton_eq φ s))
   refine ⟨CFSG.IsQuasisimple.of_mulEquiv ψ hqs, ?_, ?_⟩
   · rw [← hzs, ← Subgroup.map_center_eq ψ, Subgroup.card_map_of_injective ψ.injective]
   · rw [← hcs]

@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec20.SimsAsc1412L3Skeleton
 import CFSG.RankThree.PartTwo.Sec20.SimsAsc1411Hyp
 import CFSG.RankThree.PartTwo.Sec20.SimsAsc1412L3Heis
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -97,30 +98,6 @@ end Criteria
 
 variable {X : Type} [Group X] [Finite X] {L S : Subgroup X}
 
-omit [Finite X] in
-private theorem relIndex_centralizer_conj1412 {I : Subgroup X} (hI : I.Normal) (g x : X) :
-    (centralizer ({g * x * g⁻¹} : Set X)).relIndex I =
-      (centralizer ({x} : Set X)).relIndex I := by
-  have hcomap : (centralizer ({g * x * g⁻¹} : Set X)).comap
-      (MulAut.conj g).toMonoidHom = centralizer ({x} : Set X) := by
-    ext y
-    simp only [Subgroup.mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply,
-      Subgroup.mem_centralizer_singleton_iff]
-    constructor
-    · intro hy
-      have h1 : g * (x * y) * g⁻¹ = g * (y * x) * g⁻¹ := by
-        calc g * (x * y) * g⁻¹ = g * x * g⁻¹ * (g * y * g⁻¹) := by group
-          _ = g * y * g⁻¹ * (g * x * g⁻¹) := hy.symm
-          _ = g * (y * x) * g⁻¹ := by group
-      exact (mul_left_cancel (mul_right_cancel h1)).symm
-    · intro hy
-      calc g * y * g⁻¹ * (g * x * g⁻¹) = g * (y * x) * g⁻¹ := by group
-        _ = g * (x * y) * g⁻¹ := by rw [hy]
-        _ = g * x * g⁻¹ * (g * y * g⁻¹) := by group
-  rw [← hcomap, Subgroup.relIndex_comap]
-  congr 1
-  exact (Subgroup.normal_iff_map_conj_eq.mp hI g).symm
-
 private theorem le_of_two_pow_le_prod_sixteen {d e : ℕ} (h : 2 ^ e ≤ ∏ _i : Fin d, (16 : ℕ)) :
     e ≤ 4 * d := by
   rw [Finset.prod_const, Finset.card_univ, Fintype.card_fin,
@@ -150,7 +127,7 @@ private theorem false_of_excl1412_two (h : Hyp1411 X L S) {π : X →* X ⧸ CFS
     fin_cases i
     · exact hle
     · change (centralizer ({ℓ * t⁻¹ * ℓ⁻¹} : Set X)).relIndex I ≤ 16
-      rw [htinv, relIndex_centralizer_conj1412 hIn]
+      rw [htinv, relIndex_centralizer_conj_eight hIn]
       exact hle
   set y : X := t * (ℓ * t⁻¹ * ℓ⁻¹) with hy
   have hymem : y ∈ closure (Set.range u) :=
@@ -215,7 +192,7 @@ private theorem false_of_excl1412_three (h : Hyp1411 X L S) {π : X →* X ⧸ C
     exact mem_top _
   have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_right htt
   have hc' : ∀ ℓ : X, (centralizer ({ℓ * t⁻¹ * ℓ⁻¹} : Set X)).relIndex I ≤ 16 := fun ℓ => by
-    rw [htinv, relIndex_centralizer_conj1412 hIn]
+    rw [htinv, relIndex_centralizer_conj_eight hIn]
     exact hle
   have hu16 : ∀ i, (centralizer ({u i} : Set X)).relIndex I ≤ 16 := by
     intro i
@@ -277,7 +254,7 @@ private theorem false_of_excl1412_heis (h : Hyp1411 X L S)
     exact mem_top _
   have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_right htt
   have hc' : ∀ ℓ : X, (centralizer ({ℓ * t⁻¹ * ℓ⁻¹} : Set X)).relIndex I ≤ 16 := fun ℓ => by
-    rw [htinv, relIndex_centralizer_conj1412 hIn]
+    rw [htinv, relIndex_centralizer_conj_eight hIn]
     exact hle
   have hu16 : ∀ i, (centralizer ({u i} : Set X)).relIndex I ≤ 16 := by
     intro i

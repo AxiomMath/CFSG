@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryOddCoverOddCharSplit
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryOddCoverLargeComplement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public noncomputable section
 
@@ -80,7 +83,7 @@ theorem exists_radical_complement (hq : 5 ≤ p ^ f) (hr : 2 ≤ r) (hp : IsPGro
               rw [hzc, pow_succ]
               group
     obtain ⟨w, hw, hwn⟩ := hk (Nat.card Kˣ)
-    rw [conj_eq_of_mem_center (hC hg₀m)] at hwn
+    rw [center_conj_eq (hC hg₀m)] at hwn
     have hzw : z ^ Nat.card Kˣ * w = 1 := mul_eq_right.mp hwn.symm
     have hzn : z ^ Nat.card Kˣ = 1 := by
       have hmem : z ^ Nat.card Kˣ ∈ Vt := by

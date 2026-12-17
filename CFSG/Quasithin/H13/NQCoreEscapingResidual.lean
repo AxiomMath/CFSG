@@ -23,7 +23,7 @@ theorem pCore_map_eq_inf_of_normal {Q : Type*} [Group Q] [Finite Q] {Y : Subgrou
   · refine le_inf (map_subtype_le _) (CFSG.LieType.BorelTits.le_pCore 2 ?_
       ((CFSG.LieType.BorelTits.pCore_isPGroup 2).map _))
     refine Subgroup.normalizer_eq_top_iff.mp (top_le_iff.mp fun g _ => ?_)
-    exact CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _
+    exact Holt.General.NoRelevant.normalizer_le_normalizer_map _
       (by rw [Subgroup.normalizer_eq_top_iff.mpr hY]; exact mem_top g)
   · have hn : (Y ⊓ CFSG.Open.pCore 2 Q).Normal :=
       Subgroup.normal_inf_normal Y _

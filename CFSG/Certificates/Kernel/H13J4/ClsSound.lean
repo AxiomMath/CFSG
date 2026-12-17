@@ -77,7 +77,7 @@ theorem conjCols_inv {a b x : Nat} (h : comp11 (unpack11 a) (unpack11 b) = idRow
 theorem packUpK_succ (f : Nat → Nat) (n : Nat) :
     packUpK f (n + 1) = packUpK f n ||| f n <<< (11 * n) := by
   unfold packUpK
-  exact PackFld.strictN_eqP _ _
+  exact QMdlK.strictN_q _ _
 
 theorem packK_eq (f : Nat → Nat) : packK f = packUpK f (nat_lit 11) := rfl
 
@@ -175,7 +175,7 @@ theorem appRec_succ (P a n : Nat) :
         (nat_lit 1), Nat.xor s (colK P j), s))) n) ^^^
       (Nat.land (Nat.shiftRight a n) (nat_lit 1) * colK P n) := by
   change strictN _ _ = _
-  rw [PackFld.strictN_eqP]
+  rw [QMdlK.strictN_q]
   have hb : Nat.land (Nat.shiftRight a n) (nat_lit 1) < 2 := by
     change (a >>> n) &&& 1 < 2
     rw [Nat.and_one_is_mod]
@@ -214,7 +214,7 @@ theorem conjTabK_eq {P R : Nat} (hR : rowOK P R = true) (L B : Nat) :
   | zero => exact (packUpK_zero _).symm
   | succ n ih =>
     change strictN _ _ = _
-    rw [PackFld.strictN_eqP, ih (Nat.le_of_succ_le hn), hX n (Nat.lt_of_succ_le hn)]
+    rw [QMdlK.strictN_q, ih (Nat.le_of_succ_le hn), hX n (Nat.lt_of_succ_le hn)]
     have hr := Nat.eq_of_beq_eq_true (allN_spec hR n (Nat.lt_of_succ_le hn))
     change _ ^^^ (colK (compTabK L B) n * rowK R n) = _
     rw [hr, packK_eq, mul_packUpK (b := fun j => Nat.land (Nat.shiftRight (colK P j) n) (nat_lit 1))

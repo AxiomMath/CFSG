@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.H158TNF
 public import CFSG.Quasithin.Background.HLUCoc24
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -56,10 +58,10 @@ theorem smul_blk {σ : Equiv.Perm (Fin 24)} (hσ : σ ∈ trioP) (r : Fin 24) :
     σ • blk (lab r) = blk (lab (σ r)) := by
   ext x
   have h1 := mem_smul_perm_iff σ (blk (lab r)) (σ⁻¹ x)
-  rw [perm_apply_inv] at h1
+  rw [KC.LQT.PH.pAI24] at h1
   rw [h1]
   have h2 := (inv_mem hσ : σ⁻¹ ∈ trioP) x (σ r)
-  rw [perm_inv_apply] at h2
+  rw [KC.LQT.PH.pIA24] at h2
   simp only [blk, Finset.mem_filter, Finset.mem_univ, true_and]
   exact h2
 
@@ -85,7 +87,7 @@ theorem smul_labTrio {σ : Equiv.Perm (Fin 24)} (hσ : σ ∈ trioP) : σ • la
 
 theorem stab_facts :
     Nat.card ↥stabUTP = 64512 ∧ stabUTP ≤ trioP ∧ Nat.card ↥trQ = 10752 := by
-  have : Finite (MulAut W11) := finite_mulAut_z (V := W11)
+  have : Finite (MulAut W11) := finite_mulAut_z (W := W11)
   have hS : Nat.card ↥stabUTP ≤ 64512 := card_stabUTP.trans_le card_stab_UT_le
   have hC64 := le_card_cent
   have hCK := card_cent_mul_le
@@ -133,7 +135,7 @@ theorem trio_conj_form
     ⟨t, ht, by simp⟩
   have hTcard : Nat.card ↥T = 2 ^ 10 := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hT.1).toEquiv.symm, card_sylow_two hT,
-      factor_AutPerm]
+      Monster.B.TwoA.Census.factorization_card_AutPerm]
   have hT₁card : Nat.card ↥T₁ = 2 ^ 10 := by
     rw [hT₁, Subgroup.card_map_of_injective (MulAut.conj h₀⁻¹).injective, hTcard]
   have hT₁P : T₁ ≤ P := by
@@ -153,7 +155,7 @@ theorem trio_conj_form
     have hP0 : Nat.card ↥P ≠ 0 := Nat.card_pos.ne'
     have hA0 : Nat.card ↥AutPerm ≠ 0 := Nat.card_pos.ne'
     refine le_antisymm ?_ ?_
-    · rw [← factor_AutPerm]
+    · rw [← Monster.B.TwoA.Census.factorization_card_AutPerm]
       exact (Nat.factorization_le_iff_dvd hP0 hA0).2 hPdvd 2
     · refine (Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_two hP0).1 ?_
       rw [← hQ₀card]

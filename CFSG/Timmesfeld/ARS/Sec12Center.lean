@@ -4,6 +4,7 @@ public import CFSG.Timmesfeld.ARS.CaseMSkeleton
 public import CFSG.Timmesfeld.ARS.CaseERoots
 public import CFSG.Timmesfeld.ARS.CaseBHidden
 public import CFSG.Timmesfeld.ARS.CaseMD4
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -23,7 +24,7 @@ theorem map_rootGroup_mem (hR : IsRootClass R) {K : Type*} [Group K] {D : Univer
       (weylAction D.isFiniteType) D.roots D.rootGroup n H)
     (hdiv : D.divisible = ∅) (Ψ : K →* G) (hP : ∀ k, (D.rootGroup (Pi.single k 1)).map Ψ ∈ R)
     {γ : Fin D.rank → ℤ} (hγ : γ ∈ D.roots) : (D.rootGroup γ).map Ψ ∈ R := by
-  obtain ⟨w, i, rfl⟩ := exists_eq_weylAction_single hdiv hγ
+  obtain ⟨w, i, rfl⟩ := StandardType.exists_eq_weylAction hdiv hγ
   rw [← actsAs_nrep hct w _
     ((Steinberg.RootSystem.ofCartan D.isFiniteType D.divisible).single_mem i), ← map_conjSub_eq]
   exact hR.conjSub_mem (hP i) _
@@ -120,7 +121,7 @@ theorem conjSub_eq_of_forall_commute {z : G} (hz : z ∈ levi R A A₀)
   · rintro ⟨hX, hXB⟩
     refine ⟨hX, ?_⟩
     have := conjSub_mem_lambdaSet hR hXB z⁻¹
-    rwa [Plane.conjSub_conjSub_inv, hfix hX z⁻¹ (hzX' X hX)] at this
+    rwa [RankThree.PartOne.SEITZ3.conjSub_conjSub_inv', hfix hX z⁻¹ (hzX' X hX)] at this
   · rintro ⟨hX, hXB⟩
     refine ⟨hX, ?_⟩
     have := conjSub_mem_lambdaSet hR hXB z
@@ -137,38 +138,38 @@ theorem commute_of_isSubframe {E C : Subgroup G} {P Q : Fin 3 → Subgroup G}
   obtain ⟨-, -, hcfg⟩ := Sec12.IsSubframe.isConfig hS hfr
   obtain ⟨f, hf, hcard, Ψ, hΨA, -, -, -⟩ := CaseM.exists_hom_D hR hiso le_rfl hcfg
   have hF : Nat.card (GaloisField 2 f) = 2 ^ f := GaloisField.card 2 f (by omega)
-  have hpar := SpinPlus.isParametrization (n := 4) (K := GaloisField 2 f) CaseM.three_le_four
-  have hxmem : ∀ γ ∈ (Spin.plusDatum 4 (GaloisField 2 f) CaseM.three_le_four).roots, ∀ c,
-      SpinPlus.x 4 (GaloisField 2 f) CaseM.three_le_four γ c ∈
-        (Spin.plusDatum 4 (GaloisField 2 f) CaseM.three_le_four).rootGroup γ :=
+  have hpar := SpinPlus.isParametrization (n := 4) (K := GaloisField 2 f) three_le_four
+  have hxmem : ∀ γ ∈ (Spin.plusDatum 4 (GaloisField 2 f) three_le_four).roots, ∀ c,
+      SpinPlus.x 4 (GaloisField 2 f) three_le_four γ c ∈
+        (Spin.plusDatum 4 (GaloisField 2 f) three_le_four).rootGroup γ :=
     fun γ hγ c => ((hpar γ hγ).1 _).2 ⟨c, rfl⟩
-  have hxsurj : ∀ γ ∈ (Spin.plusDatum 4 (GaloisField 2 f) CaseM.three_le_four).roots,
-      ∀ g ∈ (Spin.plusDatum 4 (GaloisField 2 f) CaseM.three_le_four).rootGroup γ,
-        ∃ c, SpinPlus.x 4 (GaloisField 2 f) CaseM.three_le_four γ c = g :=
+  have hxsurj : ∀ γ ∈ (Spin.plusDatum 4 (GaloisField 2 f) three_le_four).roots,
+      ∀ g ∈ (Spin.plusDatum 4 (GaloisField 2 f) three_le_four).rootGroup γ,
+        ∃ c, SpinPlus.x 4 (GaloisField 2 f) three_le_four γ c = g :=
     fun γ hγ g hg => ((hpar γ hγ).1 g).1 hg
   have hsingle : ∀ k : Fin 4, (Pi.single k 1 : Fin 4 → ℤ) ∈
-      (Spin.plusDatum 4 (GaloisField 2 f) CaseM.three_le_four).roots := fun k =>
-    LevisExtras.single_mem_roots (D := Spin.plusDatum 4 (GaloisField 2 f) CaseM.three_le_four) k
+      (Spin.plusDatum 4 (GaloisField 2 f) three_le_four).roots := fun k =>
+    LevisExtras.single_mem_roots (D := Spin.plusDatum 4 (GaloisField 2 f) three_le_four) k
   have hΨmem : ∀ k : Fin 4, ∀ c,
-      Ψ (SpinPlus.x 4 (GaloisField 2 f) CaseM.three_le_four (Pi.single k 1) c) ∈
+      Ψ (SpinPlus.x 4 (GaloisField 2 f) three_le_four (Pi.single k 1) c) ∈
         ![P 0, E, P 1, P 2] k := by
     intro k c
     rw [← hΨA k]
     exact ⟨_, hxmem _ (hsingle k) c, rfl⟩
-  have hP : ∀ k, ((Spin.plusDatum 4 (GaloisField 2 f) CaseM.three_le_four).rootGroup
+  have hP : ∀ k, ((Spin.plusDatum 4 (GaloisField 2 f) three_le_four).rootGroup
       (Pi.single k 1)).map Ψ ∈ R := fun k => by
     have := hcfg.memA k
     rwa [← hΨA k] at this
-  have hmemR : ∀ γ ∈ (Spin.plusDatum 4 (GaloisField 2 f) CaseM.three_le_four).roots,
-      ((Spin.plusDatum 4 (GaloisField 2 f) CaseM.three_le_four).rootGroup γ).map Ψ ∈ R :=
-    fun γ hγ => CaseM.map_rootGroup_mem hR (Spin.plusDatum_isCTGroupDatum CaseM.three_le_four
-      (Spin.plusDatum_iSup_eq_top 4 _ CaseM.three_le_four)) rfl Ψ hP hγ
-  have hinjγ : ∀ γ ∈ (Spin.plusDatum 4 (GaloisField 2 f) CaseM.three_le_four).roots,
-      Function.Injective fun c => Ψ (SpinPlus.x 4 (GaloisField 2 f) CaseM.three_le_four γ c) := by
+  have hmemR : ∀ γ ∈ (Spin.plusDatum 4 (GaloisField 2 f) three_le_four).roots,
+      ((Spin.plusDatum 4 (GaloisField 2 f) three_le_four).rootGroup γ).map Ψ ∈ R :=
+    fun γ hγ => CaseM.map_rootGroup_mem hR (Spin.plusDatum_isCTGroupDatum three_le_four
+      (Spin.plusDatum_iSup_eq_top 4 _ three_le_four)) rfl Ψ hP hγ
+  have hinjγ : ∀ γ ∈ (Spin.plusDatum 4 (GaloisField 2 f) three_le_four).roots,
+      Function.Injective fun c => Ψ (SpinPlus.x 4 (GaloisField 2 f) three_le_four γ c) := by
     intro γ hγ c d hcd
     let φ : GaloisField 2 f →
-        ↥(((Spin.plusDatum 4 (GaloisField 2 f) CaseM.three_le_four).rootGroup γ).map Ψ) :=
-      fun c => ⟨Ψ (SpinPlus.x 4 (GaloisField 2 f) CaseM.three_le_four γ c),
+        ↥(((Spin.plusDatum 4 (GaloisField 2 f) three_le_four).rootGroup γ).map Ψ) :=
+      fun c => ⟨Ψ (SpinPlus.x 4 (GaloisField 2 f) three_le_four γ c),
         ⟨_, hxmem γ hγ c, rfl⟩⟩
     have hsurj : Function.Surjective φ := by
       rintro ⟨_, g, hg, rfl⟩
@@ -192,64 +193,64 @@ theorem commute_of_isSubframe {E C : Subgroup G} {P Q : Fin 3 → Subgroup G}
   have hP1 : P 1 ∈ leviSet R A A₀ := (hfr.memP 1).1
   have hP2 : P 2 ∈ leviSet R A A₀ := (hfr.memP 2).1
   have hEM : E ≤ M R A := QD.le_M hfr.memE.1
-  have r1 : ∀ c, Ψ (SpinPlus.x 4 (GaloisField 2 f) CaseM.three_le_four CaseM.rootB₁ c) =
-      ⁅Ψ (SpinPlus.x 4 (GaloisField 2 f) CaseM.three_le_four (Pi.single 0 1) c),
-        Ψ (SpinPlus.x 4 (GaloisField 2 f) CaseM.three_le_four (Pi.single 1 1) 1)⁆ := fun c => by
+  have r1 : ∀ c, Ψ (SpinPlus.x 4 (GaloisField 2 f) three_le_four CaseM.rootB₁ c) =
+      ⁅Ψ (SpinPlus.x 4 (GaloisField 2 f) three_le_four (Pi.single 0 1) c),
+        Ψ (SpinPlus.x 4 (GaloisField 2 f) three_le_four (Pi.single 1 1) 1)⁆ := fun c => by
     rw [← map_commutatorElement, CaseM.commutator_x_α₀_α₁, mul_one]
-  have r2 : ∀ c, Ψ (SpinPlus.x 4 (GaloisField 2 f) CaseM.three_le_four CaseM.rootB₂ c) =
-      ⁅Ψ (SpinPlus.x 4 (GaloisField 2 f) CaseM.three_le_four CaseM.rootB₁ c),
-        Ψ (SpinPlus.x 4 (GaloisField 2 f) CaseM.three_le_four (Pi.single 2 1) 1)⁆ := fun c => by
+  have r2 : ∀ c, Ψ (SpinPlus.x 4 (GaloisField 2 f) three_le_four CaseM.rootB₂ c) =
+      ⁅Ψ (SpinPlus.x 4 (GaloisField 2 f) three_le_four CaseM.rootB₁ c),
+        Ψ (SpinPlus.x 4 (GaloisField 2 f) three_le_four (Pi.single 2 1) 1)⁆ := fun c => by
     rw [← map_commutatorElement, CaseM.commutator_x_β₁_α₂, mul_one]
-  have r3 : ∀ c, Ψ (SpinPlus.x 4 (GaloisField 2 f) CaseM.three_le_four CaseM.rootB₃ c) =
-      ⁅Ψ (SpinPlus.x 4 (GaloisField 2 f) CaseM.three_le_four CaseM.rootB₂ c),
-        Ψ (SpinPlus.x 4 (GaloisField 2 f) CaseM.three_le_four (Pi.single 3 1) 1)⁆ := fun c => by
+  have r3 : ∀ c, Ψ (SpinPlus.x 4 (GaloisField 2 f) three_le_four CaseM.rootB₃ c) =
+      ⁅Ψ (SpinPlus.x 4 (GaloisField 2 f) three_le_four CaseM.rootB₂ c),
+        Ψ (SpinPlus.x 4 (GaloisField 2 f) three_le_four (Pi.single 3 1) 1)⁆ := fun c => by
     rw [← map_commutatorElement, CaseM.commutator_x_β₂_α₃, mul_one]
-  have r4 : ∀ c, Ψ (SpinPlus.x 4 (GaloisField 2 f) CaseM.three_le_four CaseM.rootTheta c) =
-      ⁅Ψ (SpinPlus.x 4 (GaloisField 2 f) CaseM.three_le_four CaseM.rootB₃ c),
-        Ψ (SpinPlus.x 4 (GaloisField 2 f) CaseM.three_le_four (Pi.single 1 1) 1)⁆ := fun c => by
+  have r4 : ∀ c, Ψ (SpinPlus.x 4 (GaloisField 2 f) three_le_four CaseM.rootTheta c) =
+      ⁅Ψ (SpinPlus.x 4 (GaloisField 2 f) three_le_four CaseM.rootB₃ c),
+        Ψ (SpinPlus.x 4 (GaloisField 2 f) three_le_four (Pi.single 1 1) 1)⁆ := fun c => by
     rw [← map_commutatorElement, CaseM.commutator_x_β₃_α₁, mul_one]
-  have hβ₁M : ∀ c, Ψ (SpinPlus.x 4 (GaloisField 2 f) CaseM.three_le_four CaseM.rootB₁ c) ∈
+  have hβ₁M : ∀ c, Ψ (SpinPlus.x 4 (GaloisField 2 f) three_le_four CaseM.rootB₁ c) ∈
       M R A := fun c => by
     rw [r1]
     exact hcm₁ (hNM hP0 (hΨmem 0 c)) (hEM (hΨmem 1 1))
-  have hβ₂M : ∀ c, Ψ (SpinPlus.x 4 (GaloisField 2 f) CaseM.three_le_four CaseM.rootB₂ c) ∈
+  have hβ₂M : ∀ c, Ψ (SpinPlus.x 4 (GaloisField 2 f) three_le_four CaseM.rootB₂ c) ∈
       M R A := fun c => by
     rw [r2]
     exact hcm₂ (hNM hP1 (hΨmem 2 1)) (hβ₁M c)
-  have hβ₃M : ∀ c, Ψ (SpinPlus.x 4 (GaloisField 2 f) CaseM.three_le_four CaseM.rootB₃ c) ∈
+  have hβ₃M : ∀ c, Ψ (SpinPlus.x 4 (GaloisField 2 f) three_le_four CaseM.rootB₃ c) ∈
       M R A := fun c => by
     rw [r3]
     exact hcm₂ (hNM hP2 (hΨmem 3 1)) (hβ₂M c)
-  have hX₃R : ((Spin.plusDatum 4 (GaloisField 2 f) CaseM.three_le_four).rootGroup
+  have hX₃R : ((Spin.plusDatum 4 (GaloisField 2 f) three_le_four).rootGroup
       CaseM.rootB₃).map Ψ ∈ R := hmemR _ CaseM.mem_roots_B₃
-  have hX₃M : ((Spin.plusDatum 4 (GaloisField 2 f) CaseM.three_le_four).rootGroup
+  have hX₃M : ((Spin.plusDatum 4 (GaloisField 2 f) three_le_four).rootGroup
       CaseM.rootB₃).map Ψ ≤ M R A := by
     rintro _ ⟨g, hg, rfl⟩
     obtain ⟨c, rfl⟩ := hxsurj _ CaseM.mem_roots_B₃ g hg
     exact hβ₃M c
-  have hθ1 : Ψ (SpinPlus.x 4 (GaloisField 2 f) CaseM.three_le_four CaseM.rootTheta 1) ≠ 1 :=
+  have hθ1 : Ψ (SpinPlus.x 4 (GaloisField 2 f) three_le_four CaseM.rootTheta 1) ≠ 1 :=
     fun h1 => by
-      have h0 : Ψ (SpinPlus.x 4 (GaloisField 2 f) CaseM.three_le_four CaseM.rootTheta 0) = 1 := by
+      have h0 : Ψ (SpinPlus.x 4 (GaloisField 2 f) three_le_four CaseM.rootTheta 0) = 1 := by
         have e0 := (hpar _ CaseM.mem_roots_theta).2.1 0 0
         rw [add_zero] at e0
         rw [left_eq_mul.1 e0, map_one]
       exact one_ne_zero (hinjγ _ CaseM.mem_roots_theta (h1.trans h0.symm))
-  have hncomm : ¬ Commuting (((Spin.plusDatum 4 (GaloisField 2 f) CaseM.three_le_four).rootGroup
+  have hncomm : ¬ Commuting (((Spin.plusDatum 4 (GaloisField 2 f) three_le_four).rootGroup
       CaseM.rootB₃).map Ψ) E := fun hc => hθ1 (by
     rw [r4, commutatorElement_eq_one_iff_mul_comm]
     exact hc _ ⟨_, hxmem _ CaseM.mem_roots_B₃ 1, rfl⟩ _ (hΨmem 1 1))
-  have hX₃A : ((Spin.plusDatum 4 (GaloisField 2 f) CaseM.three_le_four).rootGroup
+  have hX₃A : ((Spin.plusDatum 4 (GaloisField 2 f) three_le_four).rootGroup
       CaseM.rootB₃).map Ψ ≠ A := fun e => hncomm (by rw [e]; exact hfr.memE.1.1.2.2)
-  have hX₃E : ((Spin.plusDatum 4 (GaloisField 2 f) CaseM.three_le_four).rootGroup
+  have hX₃E : ((Spin.plusDatum 4 (GaloisField 2 f) three_le_four).rootGroup
       CaseM.rootB₃).map Ψ ≠ E := fun e => hncomm (by rw [e]; exact hR.commuting_self hfr.memE.1.1.1)
   have hX₃EA := ((commuting_or_commutator_eq_of_mem_lambdaSet hS.hyp hA
     (mem_lambdaSet_of_le_M_of_hyp hS.hyp hA hX₃R hX₃M hX₃A) hfr.memE.1 hX₃E).resolve_left
       hncomm).2
-  have hθA : ∀ c, Ψ (SpinPlus.x 4 (GaloisField 2 f) CaseM.three_le_four CaseM.rootTheta c) ∈ A :=
+  have hθA : ∀ c, Ψ (SpinPlus.x 4 (GaloisField 2 f) three_le_four CaseM.rootTheta c) ∈ A :=
     fun c => by
       rw [r4, ← hX₃EA]
       exact Subgroup.commutator_mem_commutator ⟨_, hxmem _ CaseM.mem_roots_B₃ c, rfl⟩ (hΨmem 1 1)
-  have hE1 : ((Spin.plusDatum 4 (GaloisField 2 f) CaseM.three_le_four).rootGroup
+  have hE1 : ((Spin.plusDatum 4 (GaloisField 2 f) three_le_four).rootGroup
       (Pi.single (1 : Fin 4) 1)).map Ψ = E := hΨA 1
   have hzE₀ : conjSub E z = E := hS.conjSub_eq_of_forall_commute hz hzV hfr.memE
   have key := CaseM.commute_of_commute_legs (F := GaloisField 2 f) Ψ (z := z)
@@ -261,7 +262,7 @@ theorem commute_of_isSubframe {E C : Subgroup G} {P Q : Fin 3 → Subgroup G}
       · exact hP1
       · exact hP2)
     (fun c => by
-      have hmem : z * Ψ (SpinPlus.x 4 (GaloisField 2 f) CaseM.three_le_four (Pi.single 1 1) c) *
+      have hmem : z * Ψ (SpinPlus.x 4 (GaloisField 2 f) three_le_four (Pi.single 1 1) c) *
           z⁻¹ ∈ E := by
         rw [← hzE₀]
         exact conj_mem_conjSub z (hΨmem 1 c)

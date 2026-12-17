@@ -9,6 +9,7 @@ public import CFSG.RankThree.PartOne.N143.SectionListBound
 import CFSG.RankThree.PartOne.F106.ZeroStar
 import CFSG.RankThree.PartOne.S10.EmbeddingTransport
 import CFSG.RankThree.PartOne.S10.EmbeddingFixedResidual
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -39,7 +40,7 @@ theorem noncentral_false (hS : SchreierFor InCatalog) (hTwo : TwoActionInputs)
   have hLperf : Group.IsPerfect L := isPerfect_of_mem_thetaComponentsAt hLc
   have hLC : L ≤ Subgroup.centralizer ({c} : Set G) := (mem_thetaComponentsAt_iff.mp hLc).1
   have hordc : orderOf c = 5 :=
-    EmbeddingFixedResidual.orderOf_eq_of_isElementaryAbelian hp hcA hc1
+    SteinbergBY.orderOf_eq_of_isElementaryAbelian hp hcA hc1
   have key : ∀ x ∈ E, x ≠ 1 →
       z ∈ inSubgroup (aschbacherSolvableCore 5) (Subgroup.centralizer ({x} : Set G)) := by
     intro x hxE hx1
@@ -51,13 +52,13 @@ theorem noncentral_false (hS : SchreierFor InCatalog) (hTwo : TwoActionInputs)
     by_cases hxc : x ∈ Subgroup.zpowers c
     ·
       have hordx : orderOf x = 5 :=
-        EmbeddingFixedResidual.orderOf_eq_of_isElementaryAbelian hp hxA hx1
+        SteinbergBY.orderOf_eq_of_isElementaryAbelian hp hxA hx1
       have hzp : Subgroup.zpowers x = Subgroup.zpowers c :=
         Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr hxc)
           (by rw [Nat.card_zpowers, Nat.card_zpowers, hordc, hordx])
       have hcent : Subgroup.centralizer ({x} : Set G) = Subgroup.centralizer ({c} : Set G) := by
-        rw [SteinbergBY.centralizer_singleton_eq_centralizer_zpowers x,
-          SteinbergBY.centralizer_singleton_eq_centralizer_zpowers c, hzp]
+        rw [centralizer_singleton_eq_centralizer_zpowers x,
+          centralizer_singleton_eq_centralizer_zpowers c, hzp]
       have hLx : L ∈ thetaComponentsAt 5 x := by
         have h : thetaComponentsAt 5 x = thetaComponentsAt 5 c := by
           unfold thetaComponentsAt
@@ -77,7 +78,7 @@ theorem noncentral_false (hS : SchreierFor InCatalog) (hTwo : TwoActionInputs)
             thetaComponentsAt 5 x
       ·
         refine core_le_of_decomposition hp hgood ?_ ?_ hzθ
-        · refine EmbeddingTransport.le_inSubgroup_perfectResidual_of_isPerfect
+        · refine U4F.le_inSubgroup_perfectResidual_of_perfect
             ((Subgroup.map_subtype_le _).trans le_sup_left)
             (EmbeddingFixedResidual.isPerfect_inSubgroup_perfectResidual _)
         · exact perfectResidual_sup_core_decomposition (inf_le_right :

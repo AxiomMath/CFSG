@@ -12,6 +12,10 @@ public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.RankThree.GF2n.Tim78S47
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.CGT.Timmesfeld75.L2Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -198,8 +202,8 @@ theorem W_cent_Tg (h48 : Hyp48 M B T g) (hP : ¬ conjSubgroup g B ≤ P)
 
 theorem comm_T_W_mem_B (h48 : Hyp48 M B T g) {t : G} (ht : t ∈ T) {w : G}
     (hw : w ∈ B ⊔ conjSubgroup g B) : t * w * t⁻¹ * w⁻¹ ∈ B := by
-  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup
-    (le_normalizer_of_comm fun x hx y hy => (H.commute_of_conj_le_M h48.leM y hy x hx).symm) hw
+  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_sup
+    (shift_le_normalizer_of_comm fun x hx y hy => (H.commute_of_conj_le_M h48.leM y hy x hx).symm) hw
   have h1 := h48.comm_T b hb t ht
   have hB : t * a * t⁻¹ = a := by
     rw [H.T_comm_B ht ha]; group
@@ -398,7 +402,7 @@ theorem exists_natural_W (h48 : Hyp48 M B T g) (hP : ¬ conjSubgroup g B ≤ P)
       rwa [h2] at h1
     rw [eq_top_iff]
     intro v _
-    obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_of_mem_sup (le_normalizer_of_comm fun x hx y hy =>
+    obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_of_sup (shift_le_normalizer_of_comm fun x hx y hy =>
       (H.commute_of_conj_le_M h48.leM y hy x hx).symm) v.toMul.2
     have hv : v = Additive.ofMul (⟨a, Subgroup.mem_sup_left ha⟩ : ↥WW) +
         Additive.ofMul (⟨b, Subgroup.mem_sup_right hb⟩ : ↥WW) := by

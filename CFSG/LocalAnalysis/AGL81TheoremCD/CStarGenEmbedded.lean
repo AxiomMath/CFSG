@@ -20,7 +20,7 @@ theorem CStarGen.isStronglyPEmbedded_of_not_isSolvable (hC : CStarGen G) {M : Su
   obtain ⟨P, hPM, -, hcase⟩ := hC.almost M hM d hd
   have : IsSimpleGroup G := hC.simple
   have hMtop : M ≠ ⊤ :=
-    CFSG.RankThreeCoreUniqueness.Helpers.twoLocal_ne_top hC.nonab M hM.1
+    RankThreeEvenClassification.Helpers.twoLocal_ne_top hC.nonab M hM.1
   have hd2 : 2 ≤ CFSG.Open.pRank d M := hd.2
   have hdvd : d ∣ Nat.card G :=
     CFSG.RankThreeCoreUniqueness.Helpers.prime_dvd_card_of_pRank_pos d M (by omega)

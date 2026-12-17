@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3AMLY5Ax02
 public import CFSG.ClassicalInvolution.Q3.Q3AMLY5Stmt
 public import CFSG.ClassicalInvolution.Q3.Q3T8B13
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -119,7 +120,7 @@ theorem e1Y_of_center_eq_bot [IsSimpleGroup G] (hset : E4SettingY Ω K J S R T W
     simpa using Y.mul_mem hmem (Y.inv_mem htY))
   have hind : g⁻¹ * t * g ∉ Subgroup.closure ({z, t} : Set G) := by
     intro hmem
-    rcases Thompson.eq_of_mem_closure_pair hs.hz.sq hs.ht.sq hzt hmem with h1 | h1 | h1 | h1
+    rcases fzfus_mem_four hs.hz.sq hs.ht.sq hzt hmem with h1 | h1 | h1 | h1
     · exact ht1ne h1
     · exact hzY (h1 ▸ hsY)
     · exact hgne h1

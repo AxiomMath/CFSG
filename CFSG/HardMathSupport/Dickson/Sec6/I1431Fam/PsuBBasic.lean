@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.PslBadEigen
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.PsuHBlocks
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma510
+import CFSG.Mathlib.LinearAlgebra.GeneralLinearGroup.Basic
 
 public section
 
@@ -133,26 +134,13 @@ section Eigen
 
 variable {K : Type} [Field K]
 
-theorem t6psub_injective_of_glUnit {W : Type*} [AddCommGroup W] [Module K W]
-    (u : LinearMap.GeneralLinearGroup K W) : Function.Injective (u : Module.End K W) := by
-  intro a b hab
-  have h1 : ((u⁻¹ : LinearMap.GeneralLinearGroup K W) : Module.End K W)
-      ((u : Module.End K W) a) = a := by
-    rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel]
-    rfl
-  have h2 : ((u⁻¹ : LinearMap.GeneralLinearGroup K W) : Module.End K W)
-      ((u : Module.End K W) b) = b := by
-    rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel]
-    rfl
-  rw [← h1, ← h2, hab]
-
 theorem t6psub_glA_scalar_apply {n : ℕ} (ν : Kˣ) (v : Fin n → K) :
     ((Matrix.GeneralLinearGroup.toLin (Matrix.GeneralLinearGroup.scalar (Fin n) ν) :
       LinearMap.GeneralLinearGroup K (Fin n → K)) : Module.End K (Fin n → K)) v =
         (ν : K) • v := by
   show (Matrix.toLin' ((Matrix.GeneralLinearGroup.scalar (Fin n) ν : GL (Fin n) K) :
       Matrix (Fin n) (Fin n) K)) v = (ν : K) • v
-  rw [Matrix.toLin'_apply, Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply]
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply]
   funext i
   rw [Matrix.mulVec_diagonal]
   rfl
@@ -212,9 +200,9 @@ theorem t6psub_no_twist {G M : GL (Fin 3) K} {μ : Kˣ}
         Module.End K (Fin 3 → K)) v) hGM
     simp only [map_mul, Units.val_mul, mul_apply_eq_comp, t6psub_glA_scalar_apply] at h1
     exact h1
-  exact eigen_twist_false _ (t6psub_injective_of_glUnit _) (by simp) (M :=
+  exact eigen_twist_false _ (unit_injective _) (by simp) (M :=
     ((Matrix.GeneralLinearGroup.toLin M : LinearMap.GeneralLinearGroup K (Fin 3 → K)) :
-      Module.End K (Fin 3 → K))) (t6psub_injective_of_glUnit _) (μ := (μ : K))
+      Module.End K (Fin 3 → K))) (unit_injective _) (μ := (μ : K))
     (fun h1 => hμ (Units.ext h1)) key hc
 
 end Eigen

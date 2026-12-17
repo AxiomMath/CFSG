@@ -31,7 +31,7 @@ theorem step5_core_even {W V : Subgroup G} {gA x : G} (hVW : conjSubgroup gA⁻�
   have h2 : Nat.card ↥⁅conjSubgroup gA⁻¹ V, Subgroup.zpowers (gA⁻¹ * x * gA)⁆ ≤
       Nat.card ↥(⁅W, Subgroup.zpowers (gA⁻¹ * x * gA)⁆ ⊔ Z) :=
     Subgroup.card_le_of_le (le_trans (Subgroup.commutator_mono hVW le_rfl) le_sup_left)
-  rw [h1, card_conjSubgroup] at h2
+  rw [h1, Stroth80.natCard_conjSubgroup] at h2
   have h3 : Nat.card ↥(⁅W, Subgroup.zpowers (gA⁻¹ * x * gA)⁆ ⊔ Z) = Nat.card Z ^ (1 + 1) := hdim
   rw [h3] at h2
   exact h2
@@ -56,12 +56,12 @@ theorem OddSetup.QB_inf_QB_eq_bot_even {V V' : Subgroup G} (S : OddSetup M Q Z B
   have hle : Nat.card ↥⁅V, Subgroup.zpowers x⁆ ≤ Nat.card Z ^ 2 := by
     rcases hV with h | h
     · have hVW : conjSubgroup gA⁻¹ V ≤ V := by
-        have := (conjSubgroup_le_conjSubgroup_iff gA⁻¹).mpr h
-        rwa [conjSubgroup_inv_conj] at this
+        have := (Tim78.EndHelp.conj_le_conj_iff gA⁻¹).mpr h
+        rwa [Tim78.EndHelp.conj_inv_conj] at this
       exact step5_core_even hVW hd1
     · have hVW : conjSubgroup gA⁻¹ V ≤ V' := by
-        have := (conjSubgroup_le_conjSubgroup_iff gA⁻¹).mpr h
-        rwa [conjSubgroup_inv_conj] at this
+        have := (Tim78.EndHelp.conj_le_conj_iff gA⁻¹).mpr h
+        rwa [Tim78.EndHelp.conj_inv_conj] at this
       exact step5_core_even hVW hd2
   rw [hVcard] at hle
   have hpow : Nat.card Z ^ 3 ≤ Nat.card Z ^ m := Nat.pow_le_pow_right (by omega) hm
@@ -138,9 +138,9 @@ theorem lin28aEven_core (hF : LinSwapStatement) (hN : LinNonswapStatement)
     obtain ⟨y₀, hsY0, hy₀L⟩ := exists_sit_lgen hF hN hc hS hn3 hsY
     have hLx : Lx M (conjSubgroup g⁻¹ Z) = conjSubgroup g⁻¹ (Kx Q X) := by
       unfold Lx Kx
-      rw [conjSubgroup_inf, hnormX, conjSubgroup_inv_conj, hQYg]
+      rw [conjSubgroup_inf, hnormX, Tim78.EndHelp.conj_inv_conj, hQYg]
     have hle := hFour G M Q Z B (conjSubgroup g⁻¹ Z) y₀ V₁ V₂ hc hS S.sqV S.sqV' hsY0 hy₀L hQY
-    rw [hLx, card_conjSubgroup, hKx] at hle
+    rw [hLx, Stroth80.natCard_conjSubgroup, hKx] at hle
     have hq : 2 ≤ Nat.card Z := by have := H.q4; omega
     have := Nat.pow_le_pow_iff_right (by omega : 1 < Nat.card Z) |>.mp hle
     omega
@@ -197,13 +197,13 @@ theorem lin28aEven_core (hF : LinSwapStatement) (hN : LinNonswapStatement)
           ⟨H, hAt, htA, ht1, (hTL ht).2, htQ⟩
         have hQAt : Q ⊓ QB (conjSubgroup g⁻¹ (conjSubgroup ga Z)) = ⊥ := by
           rw [QB_conj_of_isZConjugate H hA]
-          have h1 : Q = conjSubgroup g⁻¹ (QB X) := by rw [hQXg, conjSubgroup_inv_conj]
+          have h1 : Q = conjSubgroup g⁻¹ (QB X) := by rw [hQXg, Tim78.EndHelp.conj_inv_conj]
           have h2 : conjSubgroup g⁻¹ (QB X ⊓ QB (conjSubgroup ga Z)) = ⊥ := by
             rw [inf_comm, hQA]; exact Subgroup.map_bot _
           rw [conjSubgroup_inf] at h2
           rw [h1]; exact h2
         exact (hasDim_of_sit' hc hS hn hm hsAt hQAt htL).1
-    · rw [card_conjSubgroup, hS₁, hD₁]
+    · rw [Stroth80.natCard_conjSubgroup, hS₁, hD₁]
       exact Nat.pow_lt_pow_right (by have := H.q4; omega) (by omega)
 
 end CFSG.RankThree.GF2n.Smith81

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.RonanE68Defs
 public import CFSG.Quasithin.Background.ONanE68LieDispatch
+import CFSG.Shared.Foundations.Basic_2
 
 public section
 
@@ -92,7 +93,7 @@ theorem case1P_of_borel (hInn : Ch1.EvenLieAutInner) (hmod : Ch1.SQTKCharTwoLie 
   obtain ⟨hd1, hd2⟩ := decomp_of_fixed hV inf_le_left hXN hXU hodd hfix
   refine ⟨by rw [inf_comm]; exact hd1, by rw [sup_comm]; exact hd2, ?_⟩
   exact mQuot_bot_eq_of_decomp h.isPGroup_V inf_le_left (le_sup_right.trans hd2.le)
-    (fun a ha b hb => B2F.isElemAbelian_comm hV ha hb) hd1 hd2 hm
+    (fun a ha b hb => LocalAnalysis.RankThreeTheoremC.parity_comm hV ha hb) hd1 hd2 hm
 
 theorem out_of_coverP
     (hF : E68LieFacts) (hInn : Ch1.EvenLieAutInner)

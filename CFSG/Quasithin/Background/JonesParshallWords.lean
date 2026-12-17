@@ -140,3 +140,28 @@ theorem closure_eq_top_of_transvection {n : ℕ}
     exact h t
 
 end CFSG.Quasithin.JonesParshall
+
+end
+
+namespace CFSG.Quasithin.JonesParshall
+
+public theorem coe_wordEval_sub {G : Type*} [Group G] {H : Subgroup G} {k : ℕ} (gens : Fin k → ↥H)
+    (w : List (Fin k)) : ((wordEval gens w : ↥H) : G) = wordEval (fun i => (gens i : G)) w := by
+  induction w with
+  | nil => rfl
+  | cons i w ih =>
+    change ((gens i : G) * ((wordEval gens w : ↥H) : G)) = _
+    rw [ih]
+    rfl
+
+end CFSG.Quasithin.JonesParshall
+
+namespace CFSG.Quasithin.JonesParshall
+
+public theorem wordEval_mem_closure {G : Type*} [Group G] {k : ℕ} (gens : Fin k → G)
+    (w : List (Fin k)) : wordEval gens w ∈ Subgroup.closure (Set.range gens) := by
+  induction w with
+  | nil => exact Subgroup.one_mem _
+  | cons i w ih => exact Subgroup.mul_mem _ (Subgroup.subset_closure ⟨i, rfl⟩) ih
+
+end CFSG.Quasithin.JonesParshall

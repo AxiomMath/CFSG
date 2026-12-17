@@ -28,7 +28,7 @@ theorem sl2Data (hf : 2 ≤ f) :
   let eS : PSL(2, K) ≃* SL(2, K) := CFSG.Walter.psl2MulEquivSL2OfCharTwo
   have : Finite PSL(2, K) := Finite.of_injective eS eS.injective
   have hB : fusionBenderBorel SL(2, K) (2 ^ f) 1 :=
-    (CFSG.Milestones.ctgms_bender_1971_even_rank_one_model_and_strong_embedding_input_1 f
+    (Open.bender_psl2_borel_full f
       hf).map_mulEquiv eS
   have hsimple : IsSimpleGroup SL(2, K) :=
     CFSG.QuasithinUnique.RankOneRecog.isSimpleGroup_of_fusionIsBenderGroup
@@ -174,7 +174,7 @@ theorem card_fix_sq_le_of_sq_inner_sl2 (hf : 2 ≤ f)
   have hmemU : ∀ y : SL(2, K),
       y ∈ (R : Subgroup SL(2, K)) ↔ g * y * g⁻¹ ∈ (U : Subgroup SL(2, K)) := by
     intro y
-    rw [← hg, Omega.mem_conj_smul_iff]
+    rw [← hg, CGT.T75B.mem_smul_sylow]
     simp [mul_assoc]
   have hex : ∀ y : {y : (R : Subgroup SL(2, K)) // γ y = y}, ∃ b : K,
       g * (y.1 : SL(2, K)) * g⁻¹ = up b ∧ lam * θ b = b := by
@@ -267,12 +267,12 @@ theorem card_fix_sq_le_of_sq_inner_psl2 {X : Type*} [Group X]
   have hγγ : ∃ y, γ * γ = MulAut.conj y := by
     obtain ⟨y, hy⟩ := hαα
     refine ⟨e' y, ?_⟩
-    rw [hγ, ← map_mul, hy, AschbacherToolkit.Bender.AutTransport.congr_conj]
+    rw [hγ, ← map_mul, hy, congr_mulAutConj]
   have hγout : ¬ ∃ y, γ = MulAut.conj y := by
     rintro ⟨y, hy⟩
     apply hα
     refine ⟨e'.symm y, (MulAut.congr e').injective ?_⟩
-    rw [AschbacherToolkit.Bender.AutTransport.congr_conj, MulEquiv.apply_symm_apply, ← hγ, hy]
+    rw [congr_mulAutConj, MulEquiv.apply_symm_apply, ← hγ, hy]
   let R' : Sylow 2 SL(2, GaloisField 2 f) := R.mapSurjective (f := e'.toMonoidHom) e'.surjective
   have hR' : (R' : Subgroup SL(2, GaloisField 2 f)) = (R : Subgroup X).map e'.toMonoidHom := rfl
   have hγR : ∀ r ∈ (R' : Subgroup SL(2, GaloisField 2 f)),
@@ -319,13 +319,13 @@ theorem mul_inv_inner_of_sq_inner_psl2 {X : Type*} [Group X]
   have hsq : ∀ δ : MulAut X, (∃ y, δ * δ = MulAut.conj y) →
       ∃ y, MulAut.congr e' δ * MulAut.congr e' δ = MulAut.conj y := by
     rintro δ ⟨y, hy⟩
-    exact ⟨e' y, by rw [← map_mul, hy, AschbacherToolkit.Bender.AutTransport.congr_conj]⟩
+    exact ⟨e' y, by rw [← map_mul, hy, congr_mulAutConj]⟩
   have hout : ∀ δ : MulAut X, (¬ ∃ y, δ = MulAut.conj y) →
       ¬ ∃ y, MulAut.congr e' δ = MulAut.conj y := by
     rintro δ hδ ⟨y, hy⟩
     apply hδ
     refine ⟨e'.symm y, (MulAut.congr e').injective ?_⟩
-    rw [AschbacherToolkit.Bender.AutTransport.congr_conj, MulEquiv.apply_symm_apply, hy]
+    rw [congr_mulAutConj, MulEquiv.apply_symm_apply, hy]
   let R' : Sylow 2 SL(2, GaloisField 2 f) := R.mapSurjective (f := e'.toMonoidHom) e'.surjective
   have hR' : (R' : Subgroup SL(2, GaloisField 2 f)) = (R : Subgroup X).map e'.toMonoidHom := rfl
   have hmaps : ∀ δ : MulAut X, (∀ r ∈ (R : Subgroup X), δ r ∈ (R : Subgroup X)) →
@@ -338,7 +338,7 @@ theorem mul_inv_inner_of_sq_inner_psl2 {X : Type*} [Group X]
   obtain ⟨y, hy⟩ := mul_inv_inner_of_sq_inner_sl2 hf (hsq α hαα) (hsq β hββ) (hout α hα)
     (hout β hβ) R' (hmaps α hαR) (hmaps β hβR)
   refine ⟨e'.symm y, (MulAut.congr e').injective ?_⟩
-  rw [AschbacherToolkit.Bender.AutTransport.congr_conj, MulEquiv.apply_symm_apply, map_mul,
+  rw [congr_mulAutConj, MulEquiv.apply_symm_apply, map_mul,
     map_inv, hy]
 
 theorem inner_of_sq_inner_of_odd_psl2 {X : Type*} [Group X]
@@ -353,7 +353,7 @@ theorem inner_of_sq_inner_of_odd_psl2 {X : Type*} [Group X]
     rwa [MulEquiv.apply_symm_apply] at h
   have hsq : ∃ y, MulAut.congr e' α * MulAut.congr e' α = MulAut.conj y := by
     obtain ⟨y, hy⟩ := hαα
-    exact ⟨e' y, by rw [← map_mul, hy, AschbacherToolkit.Bender.AutTransport.congr_conj]⟩
+    exact ⟨e' y, by rw [← map_mul, hy, congr_mulAutConj]⟩
   let R' : Sylow 2 SL(2, GaloisField 2 f) := R.mapSurjective (f := e'.toMonoidHom) e'.surjective
   have hR' : (R' : Subgroup SL(2, GaloisField 2 f)) = (R : Subgroup X).map e'.toMonoidHom := rfl
   have hmaps : ∀ r ∈ (R' : Subgroup SL(2, GaloisField 2 f)),
@@ -364,6 +364,6 @@ theorem inner_of_sq_inner_of_odd_psl2 {X : Type*} [Group X]
     exact hαR _ hr
   obtain ⟨y, hy⟩ := inner_of_sq_inner_of_odd_sl2 hf hodd _ hsq R' hmaps
   refine ⟨e'.symm y, (MulAut.congr e').injective ?_⟩
-  rw [AschbacherToolkit.Bender.AutTransport.congr_conj, MulEquiv.apply_symm_apply, hy]
+  rw [congr_mulAutConj, MulEquiv.apply_symm_apply, hy]
 
 end CFSG.ComponentClassification.GMS78

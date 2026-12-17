@@ -43,7 +43,7 @@ theorem sq_eq_neg_one_of_sq_mem_center (hrange : (spinAction Q).range = elementa
   obtain ⟨w, hwperp, hw0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hperp
   obtain ⟨μ, hμ⟩ := exists_smul_of_central hrange hZ hsq
   have hinv : (fr.La (-1))⁻¹ = fr.La (-1) := inv_eq_of_mul_eq_one_right fr.La_neg_one_mul_self
-  have hw1 : fr.La (-1) w = w := La_neg_one_of_mem_perp fr hwperp
+  have hw1 : fr.La (-1) w = w := Balance.Bootstrap.La_neg_one_of_mem_perp fr hwperp
   have hw2 : fr.La A w = w :=
     Frame.La_apply_of_coords_eq_zero fr A ((Frame.mem_perp_iff fr).mp hwperp)
   have e1 : spinAction Q (a * a * x⁻¹) w = w := by

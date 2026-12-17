@@ -12,12 +12,6 @@ open scoped LinearAlgebra.Projectivization Pointwise
 
 variable {a : ℕ} {K : Type} [Field K]
 
-theorem isPGroup_suzukiU
-    [Finite K] (hK : Nat.card K = 2 ^ (2 * a + 1)) :
-    IsPGroup 2 (suzukiU a K) := by
-  apply IsPGroup.of_card (n := 2 * (2 * a + 1))
-  rw [(suzuki_unipotent_structure hK).2.1, ← pow_mul, mul_comm]
-
 theorem not_two_dvd_index_suzukiU
     [Finite K] (hK : Nat.card K = 2 ^ (2 * a + 1)) :
     ¬ 2 ∣ (suzukiU a K).index := by
@@ -53,7 +47,7 @@ theorem exists_le_conj_suzukiU
     have h1 : 1 < 2 ^ (2 * a + 1) := Nat.one_lt_two_pow (by omega)
     have : 0 < 2 ^ (2 * a + 1) - 1 := by omega
     positivity)
-  let S : Sylow 2 (suzukiGroup a K) := (isPGroup_suzukiU hK).toSylow (not_two_dvd_index_suzukiU hK)
+  let S : Sylow 2 (suzukiGroup a K) := (AGLEmbeddingD2.Tits.MsideParabolicEscape.MinPar.suzukiU_isPGroup hK).toSylow (not_two_dvd_index_suzukiU hK)
   obtain ⟨Q, hPQ⟩ := hP.exists_le_sylow
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq (suzukiGroup a K) S Q
   refine ⟨g, fun x hx => ?_⟩

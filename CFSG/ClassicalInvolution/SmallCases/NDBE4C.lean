@@ -75,6 +75,7 @@ import CFSG.Timmesfeld.ARS.Sec12Center
 import CFSG.Timmesfeld.ARS.Sec13Closed
 import CFSG.Timmesfeld.ARS.Sec13Maximal
 import CFSG.Timmesfeld.Special.TwoCore
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -147,7 +148,7 @@ theorem link_z {a : G} (haY : a ∈ exactLayer (𝒞 K) z) (ha2 : a * a = 1)
     ∃ h ∈ exactLayer (𝒞 K) z, w = h * z * h⁻¹ ∨ w = h * a * h⁻¹ := by
   have hwY : w ∈ exactLayer (𝒞 K) z :=
     exactCore_le_exactLayer hN (C.X.involution_mem_exactCore hN hw)
-  have hw2 : w * w = 1 := (isCentralInvolution_of_isClassicalMember hw).sq
+  have hw2 : w * w = 1 := (IsClassicalMember.isCentralInvolution hw).sq
   have hU := C.X.isUniqueInvolution_modOdd hN hw
   obtain ⟨j, R, hR, hRN⟩ := C.X.exists_fund_of_mem hN
   rcases C.eq_or_eq j with rfl | rfl
@@ -199,7 +200,7 @@ theorem exists_swap {M : Subgroup G} (hM : M ∈ tqMembers (𝒞 K) z) {a : G}
   have hΩ := C.X.hΩ
   have haY : a ∈ exactLayer (𝒞 K) z :=
     exactCore_le_exactLayer hM (C.X.involution_mem_exactCore hM hMa)
-  have ha2 : a * a = 1 := (isCentralInvolution_of_isClassicalMember hMa).sq
+  have ha2 : a * a = 1 := (IsClassicalMember.isCentralInvolution hMa).sq
   obtain ⟨g₀, hg₀⟩ := hM.1
   have hg₀' : conjSub g₀ K = M := hg₀
   have hUa := ConnectedA2.isUniqueInvolution_of_isClassicalMember hp2 hq hMa
@@ -216,7 +217,7 @@ theorem exists_swap {M : Subgroup G} (hM : M ∈ tqMembers (𝒞 K) z) {a : G}
     rwa [e] at h
   obtain ⟨h, hh, hcase⟩ := C.link_z haY ha2 hRa hxa habar hK'tq (C.X.K_cl.conj g₀⁻¹)
   have hhz : h * z * h⁻¹ = z :=
-    conj_eq_of_mem_centralizer_singleton (exactLayer_le_centralizer (𝒞 K) z hh)
+    t_conj_of_mem_C (exactLayer_le_centralizer (𝒞 K) z hh)
   rcases hcase with hc | hc
   · exfalso
     have h2 : g₀⁻¹ * z * g₀⁻¹⁻¹ = z := hc.trans hhz
@@ -257,7 +258,7 @@ theorem hyp51At_of_witness {a b : G} (haB : a ∈ L.B) (hbB : b ∈ L.B) (ha1 : 
       _ = s⁻¹ * a * s := by rw [hsz]
   rw [← hyp51At_conj s⁻¹ a L.B, show s⁻¹ * a * s⁻¹⁻¹ = z by rw [inv_inv, ← hzs]]
   set B' := conjSub s⁻¹ L.B with hB'
-  have hB'e : IsElemAbelian 2 B' := isElemAbelian_conjSub L.B_elem s⁻¹
+  have hB'e : IsElemAbelian 2 B' := BootRank3.isElemAbelian_two_conjSub L.B_elem s⁻¹
   have hmem : ∀ {x : G}, x ∈ L.B → s⁻¹ * x * s ∈ B' := fun {x} hx => by
     rw [hB', mem_conjSub_iff]
     convert hx using 1
@@ -277,7 +278,7 @@ theorem hyp51At_of_witness {a b : G} (haB : a ∈ L.B) (hbB : b ∈ L.B) (ha1 : 
   exfalso
   rw [hmovQ M' hM' hm] at hm
   have hnorm := FrameVertex.modOdd_le_normalizer hp2 hq hΩ.conjInvariant hΩ.classical
-    C.hS.below C.X.hc2 (CoreAssembly.singleton_not_subset_center C.hS.nonabelian hz1) hB'e hzB'
+    C.hS.below C.X.hc2 (not_subset_center_of_ne_one C.hS.nonabelian hz1) hB'e hzB'
     hz1 haB' ha1 haz hM hMa (C.X.isComponent_range C.i₁) hm
   set v := oddQuotMk z ⟨s⁻¹ * b * s, hb'C⟩ with hv
   have hvN : v ∈ Subgroup.normalizer ((C.psi C.i₁).range : Set (OddQuot z)) :=
@@ -286,7 +287,7 @@ theorem hyp51At_of_witness {a b : G} (haB : a ∈ L.B) (hbB : b ∈ L.B) (ha1 : 
     rw [hv, ← map_mul]
     have e : (⟨s⁻¹ * b * s, hb'C⟩ * ⟨s⁻¹ * b * s, hb'C⟩ :
         ↥(Subgroup.centralizer ({z} : Set G))) = 1 :=
-      Subtype.ext (Lemma52Proof.mul_self_eq_one_of_mem hB'e hb'B')
+      Subtype.ext (Q3.PhilipHall.Frame.FrameAEmptyPf.elem_sq hB'e hb'B')
     rw [e, map_one]
   have hKM : conjSub s⁻¹ K = M := by
     have h1 : IsUniqueInvolution (conjSub s⁻¹ K) a := by

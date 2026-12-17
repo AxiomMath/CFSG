@@ -3,9 +3,7 @@ module
 public import CFSG.Sporadic.HNSchreier.InvolSpec
 public import CFSG.Sporadic.HNSchreier.Recognition
 public import Certificates.Certificate2096
-public import Certificates.Certificate2099
 public import Certificates.Certificate2100
-public import Certificates.Certificate2102
 public import Certificates.Certificate2104
 public import Certificates.Certificate2107
 
@@ -301,5 +299,19 @@ theorem ctuc_hn_explicit_normalizing_involution :
     have e : h' = conjCH h := Subtype.ext (matJ_injective (hh'.trans (matJ_conjCH h).symm))
     rw [e]
     exact thetaJ_conjCH h
+
+end CFSG.Sporadic.HNSchreier
+
+end
+
+namespace CFSG.Sporadic.HNSchreier
+open CFSG.Sporadic.HNSchreier.Native
+open Equiv
+
+public theorem theta_conjC
+    (x : JH) (hx : x ∈ HJ) :
+    (thetaJ ⟨conjC x, conjC_mem_HJ hx⟩ : Perm (Fin 12)) =
+      swap 0 1 * (thetaJ ⟨x, hx⟩ : Perm (Fin 12)) * swap 0 1 :=
+  thetaJ_conjCH ⟨x, hx⟩
 
 end CFSG.Sporadic.HNSchreier

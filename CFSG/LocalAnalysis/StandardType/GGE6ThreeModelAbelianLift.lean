@@ -3,35 +3,14 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGE6ThreeModelAbelianLiftDefs
 import Mathlib.GroupTheory.SpecificGroups.Cyclic
 import Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
 open scoped commutatorElement
 
 namespace CFSG.StandardType
-
-private theorem mul_inv_mul_of_mem_center {G : Type*} [Group G] {z : G}
-    (hz : z ∈ Subgroup.center G) (g : G) : g * z * g⁻¹ = z := by
-  have h : g * z = z * g := Subgroup.mem_center_iff.mp hz g
-  rw [h]
-  group
-
-private theorem commutatorElement_mul_of_mem_center_left {G : Type*} [Group G] {c : G}
-    (hc : c ∈ Subgroup.center G) (a b : G) : ⁅a * c, b⁆ = ⁅a, b⁆ := by
-  have h : ⁅c, b⁆ = 1 :=
-    commutatorElement_eq_one_iff_mul_comm.mpr (Subgroup.mem_center_iff.mp hc b).symm
-  rw [commutatorElement_mul_left_eq_conj_mul, h, mul_one, mul_inv_cancel, one_mul]
-
-private theorem commutatorElement_mul_of_mem_center_right {G : Type*} [Group G] {c : G}
-    (hc : c ∈ Subgroup.center G) (a b : G) : ⁅a, b * c⁆ = ⁅a, b⁆ := by
-  have h : ⁅a, c⁆ = 1 :=
-    commutatorElement_eq_one_iff_mul_comm.mpr (Subgroup.mem_center_iff.mp hc a)
-  rw [commutatorElement_mul_right_eq_mul_conj, h, mul_one, mul_assoc, mul_inv_cancel, mul_one]
-
-private theorem commutatorElement_mul_mul_of_mem_center {G : Type*} [Group G] {c d : G}
-    (hc : c ∈ Subgroup.center G) (hd : d ∈ Subgroup.center G) (a b : G) :
-    ⁅a * c, b * d⁆ = ⁅a, b⁆ := by
-  rw [commutatorElement_mul_of_mem_center_left hc, commutatorElement_mul_of_mem_center_right hd]
 
 private theorem commutatorElement_eq_of_map_eq {L R : Type*} [Group L] [Group R] (ψ : L →* R)
     (hkc : ψ.ker ≤ Subgroup.center L) {l₁ l₂ l₁' l₂' : L}
@@ -46,7 +25,7 @@ private theorem commutatorElement_eq_of_map_eq {L R : Type*} [Group L] [Group R]
   have e1 : l₁ * (l₁⁻¹ * l₂) = l₂ := by group
   have e2 : l₁' * (l₁'⁻¹ * l₂') = l₂' := by group
   have h2 : ⁅l₁ * (l₁⁻¹ * l₂), l₁' * (l₁'⁻¹ * l₂')⁆ = ⁅l₁, l₁'⁆ :=
-    commutatorElement_mul_mul_of_mem_center hc1 hc2 l₁ l₁'
+    commutator_mul_central_gc hc1 hc2 l₁ l₁'
   rw [← e1, ← e2]
   exact h2.symm
 
@@ -160,7 +139,7 @@ theorem ggAbelianLift : GGAbelianLift := by
       have hkey : ⁅s (x : R) * s (y : R), s (z : R)⁆
           = ⁅s (y : R), s (z : R)⁆ * ⁅s (x : R), s (z : R)⁆ := by
         rw [commutatorElement_mul_left_eq_conj_mul]
-        rw [mul_inv_mul_of_mem_center (hkc (hmem_comm y z))]
+        rw [conj_central (hkc (hmem_comm y z))]
       rw [hkey]
       exact Subgroup.mem_center_iff.mp (hkc (hmem_comm x z)) (⁅s (y : R), s (z : R)⁆)
     have hκ_mul_right : ∀ x y z : ↥T, κ x (y * z) = κ x y * κ x z := by
@@ -184,7 +163,7 @@ theorem ggAbelianLift : GGAbelianLift := by
           _ = ⁅s (x : R), s (y : R)⁆ * (s (y : R) * ⁅s (x : R), s (z : R)⁆ * (s (y : R))⁻¹) := by
               group
           _ = ⁅s (x : R), s (y : R)⁆ * ⁅s (x : R), s (z : R)⁆ := by
-              rw [mul_inv_mul_of_mem_center (hkc (hmem_comm x z))]
+              rw [conj_central (hkc (hmem_comm x z))]
       rw [hkey]
     have hκ_self : ∀ x : ↥T, κ x x = 1 := by
       intro x
@@ -204,7 +183,7 @@ theorem ggAbelianLift : GGAbelianLift := by
       apply Subtype.ext
       change ⁅n * s (x : R) * n⁻¹, n * s (y : R) * n⁻¹⁆ = ⁅s (x : R), s (y : R)⁆
       rw [← conjugate_commutatorElement]
-      rw [mul_inv_mul_of_mem_center (hkc (hmem_comm x y))]
+      rw [conj_central (hkc (hmem_comm x y))]
     have hAlt_eq : ∀ x y : ↥T, κ x y = 1 :=
       hAlt κ hκ_mul_left hκ_mul_right hκ_self hκ_inv
     have hab : ∀ x ∈ T.comap ψ, ∀ y ∈ T.comap ψ, x * y = y * x := by
@@ -274,7 +253,7 @@ theorem ggAbelianLift : GGAbelianLift := by
         calc a (n * l * n⁻¹) * (n * l * n⁻¹)⁻¹
             = (n * a l * n⁻¹) * (n * l * n⁻¹)⁻¹ := by rw [hconj]
           _ = n * (a l * l⁻¹) * n⁻¹ := by group
-          _ = a l * l⁻¹ := mul_inv_mul_of_mem_center hc n
+          _ = a l * l⁻¹ := conj_central hc n
       have hf_inv : ∀ n ∈ N, ∀ w w' : ↥T, (w' : R) = ψ n * w * (ψ n)⁻¹ → f w' = f w := by
         intro n hn w w' hw'
         have h1 : a (s (w' : R)) * (s (w' : R))⁻¹
@@ -344,7 +323,7 @@ theorem ggAbelianLift : GGAbelianLift := by
             (by rw [hs, map_mul, map_mul, map_inv, hs, hv'])
         have h2 : (n * s (v : R) * n⁻¹) ^ 3 = (s (v : R)) ^ 3 := by
           rw [conj_pow]
-          exact mul_inv_mul_of_mem_center (hkc (hg_mem v)) n
+          exact conj_central (hkc (hg_mem v)) n
         show e ⟨(s (v' : R)) ^ 3, hg_mem v'⟩ = e ⟨(s (v : R)) ^ 3, hg_mem v⟩
         apply congrArg e
         apply Subtype.ext

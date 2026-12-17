@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.YF3B4
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -43,35 +44,6 @@ private theorem f3_mem_Vt {s : Setting3 G L} {p : G}
   · right
     refine ⟨v, hv, ?_⟩
     rw [hm, zpow_add, zpow_mul, h2, one_zpow, one_mul, zpow_one]
-
-omit [Finite G] in
-private theorem mem_normalizer_inf_centralizer {K V : Subgroup G} {a : G}
-    (haK : a ∈ Subgroup.normalizer (K : Set G))
-    (haV : a ∈ Subgroup.normalizer (V : Set G)) :
-    a ∈ Subgroup.normalizer ((K ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_set_normalizer_iff]
-  intro b
-  constructor
-  · intro hb
-    obtain ⟨hbK, hbC⟩ := Subgroup.mem_inf.mp hb
-    refine Subgroup.mem_inf.mpr ⟨?_, ?_⟩
-    · exact (Subgroup.mem_set_normalizer_iff.mp haK b).mp hbK
-    · rw [Subgroup.mem_centralizer_iff] at hbC ⊢
-      intro v hv
-      have hv' : a⁻¹ * v * a ∈ V := (Subgroup.mem_set_normalizer_iff''.mp haV v).mp hv
-      calc v * (a * b * a⁻¹) = a * ((a⁻¹ * v * a) * b) * a⁻¹ := by group
-        _ = a * (b * (a⁻¹ * v * a)) * a⁻¹ := by rw [hbC (a⁻¹ * v * a) hv']
-        _ = (a * b * a⁻¹) * v := by group
-  · intro hb
-    obtain ⟨hbK, hbC⟩ := Subgroup.mem_inf.mp hb
-    refine Subgroup.mem_inf.mpr ⟨?_, ?_⟩
-    · exact (Subgroup.mem_set_normalizer_iff.mp haK b).mpr hbK
-    · rw [Subgroup.mem_centralizer_iff] at hbC ⊢
-      intro v hv
-      have hv' : a * v * a⁻¹ ∈ V := (Subgroup.mem_set_normalizer_iff.mp haV v).mp hv
-      calc v * b = a⁻¹ * ((a * v * a⁻¹) * (a * b * a⁻¹)) * a := by group
-        _ = a⁻¹ * ((a * b * a⁻¹) * (a * v * a⁻¹)) * a := by rw [hbC (a * v * a⁻¹) hv']
-        _ = b * v := by group
 
 theorem f3_X_le_normVt {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) :
     s.X ≤ normalizer ((cen s.fr.B ⊔ zpowers s.t : Subgroup G) : Set G) := by
@@ -148,7 +120,7 @@ theorem f3_normVt_le_X {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e)
         f3_centIn_L_V hH
       have hhcent : h ∈ Subgroup.normalizer
           ((L ⊓ Subgroup.centralizer (cen s.fr.B : Set G) : Subgroup G) : Set G) :=
-        mem_normalizer_inf_centralizer hhL hhV
+        mem_N_CLE hhL hhV
       rwa [hB] at hhcent
     have hhN : h ∈ f3N s := Subgroup.mem_inf.mpr ⟨hhH, hhB⟩
     have hx : x = y * h := by rw [hh_def]; group

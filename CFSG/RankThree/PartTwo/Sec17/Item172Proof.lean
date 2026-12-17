@@ -58,7 +58,7 @@ theorem pPrimeCoreOf_centralizer_mem_scriptQ {A : Subgroup G} {LB : Subgroup G �
     have hle : O ⊓ Subgroup.centralizer (B : Set G) ≤
         pPrimeCoreOf 3 (Subgroup.centralizer (B : Set G)) :=
       le_pPrimeCoreOf inf_le_right
-        (Late.le_normalizer_inf (hCB.trans hON) Subgroup.le_normalizer)
+        (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (hCB.trans hON) Subgroup.le_normalizer)
         (Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_le inf_le_left) hcop)
     exact hle.trans (le_sup_left.trans le_sup_left)
   ·
@@ -70,7 +70,7 @@ theorem pPrimeCoreOf_centralizer_mem_scriptQ {A : Subgroup G} {LB : Subgroup G �
     have hle : O ⊓ Subgroup.centralizer (A : Set G) ≤
         pPrimeCoreOf 3 (Subgroup.centralizer (A : Set G)) :=
       le_pPrimeCoreOf inf_le_right
-        (Late.le_normalizer_inf (hCAb.trans hON) Subgroup.le_normalizer)
+        (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (hCAb.trans hON) Subgroup.le_normalizer)
         (Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_le inf_le_left) hcop)
     exact (le_inf inf_le_left hCA |>.trans hle).trans (le_sup_right.trans le_sup_left)
 

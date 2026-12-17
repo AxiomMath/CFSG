@@ -3,6 +3,7 @@ module
 public import Mathlib
 public import CFSG.GH74.KGroups.Generic3
 import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Gaschutz
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -314,7 +315,7 @@ theorem ker_eq_bot_of_sd16 {C J : Type*} [Group C] [Finite C] [Group J] (π : C 
   have hsup : N ⊔ H = (H.map π).comap π := by
     rw [Subgroup.comap_map_eq, sup_comm]
   have hNH : Nat.card (N ⊔ H : Subgroup C) = 16 * Nat.card N := by
-    rw [hsup, card_comap_of_surjective π hπ, hHmap]
+    rw [hsup, card_comap_surj π hπ, hHmap]
   have : Finite J := Finite.of_surjective π hπ
   obtain ⟨k, hk⟩ := hNp.exists_card_eq
   have hcardC : Nat.card C = Nat.card N * (16 * m) := by

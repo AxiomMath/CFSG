@@ -147,3 +147,14 @@ theorem Arc.fixes_of_ends (hT : Γ.IsTree) (hadj : ∀ (g : G) (u v : V), Γ.Adj
 end Action
 
 end CFSG.Quasithin.Fan86
+
+end
+
+namespace CFSG
+variable {V : Type*} {G : Type*} [Group G] [MulAction G V]
+
+public theorem relIndex_stab_eq_ncard (M : Subgroup G) (w : V) :
+    (MulAction.stabilizer G w).relIndex M = (MulAction.orbit M w).ncard := by
+  rw [← MulAction.index_stabilizer, ← MulAction.stabilizer_subgroupOf, Subgroup.relIndex]
+
+end CFSG

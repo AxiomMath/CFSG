@@ -141,7 +141,7 @@ theorem sq_eq_one_of_pow_of_det_eq_one {p : ℕ} [Fact p.Prime] {W : Type*} [Gro
   have hlin : (NQSetup.mulAutLinear p W γ : Additive W →ₗ[ZMod p] Additive W) =
       (m : ZMod p) • LinearMap.id := by
     ext x
-    rw [LinearEquiv.coe_coe, NQSetup.mulAutLinear_apply, hm, LinearMap.smul_apply,
+    rw [LinearEquiv.coe_toLinearMap, NQSetup.mulAutLinear_apply, hm, LinearMap.smul_apply,
       LinearMap.id_apply, ofMul_pow, Nat.cast_smul_eq_nsmul]
     rfl
   have hdet' : LinearMap.det (NQSetup.mulAutLinear p W γ : Additive W →ₗ[ZMod p] Additive W) =

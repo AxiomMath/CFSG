@@ -4,6 +4,10 @@ public import CFSG.Quasithin.EmptyFaithful.S151CLG2F4Gen
 public import CFSG.Quasithin.EmptyFaithful.S151CLG2Step
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListRank2c
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.B113LieEngine
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_2
 
 public section
 
@@ -90,13 +94,13 @@ theorem not_isSolvable_perfectCore_of_levi {Y : Type} [Group Y] [Finite Y] {P : 
   · have hK4 : ∃ s : Finset K, s.card = 4 := by
       refine exists_finset_card_four ?_
       rw [hK]
-      exact four_le_pow_two hn
+      exact four_le_two_pow hn
     exact SzN2.not_isSolvable_sl2 hK4 (Group.isSolvable_of_surjective hg)
   · have hSz : IsSz (2 * a + 1) (suzukiGroup a K) :=
       ⟨rfl, a, ha, K, hF, hFin, rfl, hfa ▸ hK, ⟨MulEquiv.refl _⟩⟩
     have hq : CFSG.IsQuasisimple (suzukiGroup a K) :=
       isQuasisimple_of_psl2_or_sz (n := 2 * a + 1) (by omega) (Or.inr hSz)
-    have hsimple : IsSimpleGroup (suzukiGroup a K) := isSimpleGroup_of_psl2_or_sz (Or.inr hSz)
+    have hsimple : IsSimpleGroup (suzukiGroup a K) := E2.isSimpleGroup_of_psl_or_sz (Or.inr hSz)
     have : Group.IsPerfect (suzukiGroup a K) := hq.1
     have : Group.IsSolvable (suzukiGroup a K) := Group.isSolvable_of_surjective hg
     have hsub : Subsingleton (suzukiGroup a K) :=

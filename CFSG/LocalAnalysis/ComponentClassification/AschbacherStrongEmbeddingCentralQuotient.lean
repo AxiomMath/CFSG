@@ -24,7 +24,7 @@ theorem mem_center_of_isolated {Y : Type} [Group Y] [Finite Y] (hO : CFSG.oddCor
     intro g hg
     exact hiso _ (class_conj_mem (distinguished_mem_pointClass y) g) (hycomm _ hg)
   obtain ⟨-, hycenter⟩ :=
-    CFSG.Milestones.glauberman_zStar_central_sylow_involution S ⟨y, hyS⟩ hyc hyorder hwc
+    Adapters.glauberman_zStar S ⟨y, hyS⟩ hyc hyorder hwc
   refine Subgroup.mem_center_iff.mpr fun g => ?_
   have hc := Subgroup.mem_center_iff.mp hycenter (QuotientGroup.mk g)
   change (QuotientGroup.mk (g * y) : Y ⧸ CFSG.oddCore Y) = QuotientGroup.mk (y * g) at hc
@@ -33,22 +33,6 @@ theorem mem_center_of_isolated {Y : Type} [Group Y] [Finite Y] (hO : CFSG.oddCor
   simpa only [mul_inv_cancel_left, mul_one] using h.symm
 
 variable {X : Type*} [Group X] [Finite X]
-
-omit [Finite X] in
-theorem mem_zpowers_of_orderOf_two {u w : X} (hu : orderOf u = 2) :
-    w ∈ Subgroup.zpowers u ↔ w = 1 ∨ w = u := by
-  constructor
-  · intro hw
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw
-    have huu : u * u = 1 := by simpa only [pow_two] using (orderOf_eq_prime_iff.mp hu).1
-    obtain ⟨m, rfl | rfl⟩ := Int.even_or_odd' k
-    · left
-      rw [zpow_mul, zpow_two, huu, one_zpow]
-    · right
-      rw [zpow_add_one, zpow_mul, zpow_two, huu, one_zpow, one_mul]
-  · rintro (rfl | rfl)
-    · exact Subgroup.one_mem _
-    · exact Subgroup.mem_zpowers _
 
 theorem oddCore_central_quotient_eq_bot (hO : CFSG.oddCore X = ⊥) (Z : Subgroup X) [Z.Normal]
     (hZc : Z ≤ Subgroup.center X) (hZ2 : Nat.card Z = 2) : CFSG.oddCore (X ⧸ Z) = ⊥ := by
@@ -126,7 +110,7 @@ theorem orderOf_central_quotient {M : Subgroup X} {x u : X} (hx : orderOf x = 2)
   · rw [← map_pow, (orderOf_eq_prime_iff.mp hx).1, map_one]
   · intro h
     rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, hZ,
-      mem_zpowers_of_orderOf_two hu2] at h
+      Subgroup.mem_zpowers_iff_of_orderOf_eq_two hu2] at h
     rcases h with h | h
     · exact hx1 h
     · exact hxu h
@@ -147,7 +131,7 @@ theorem centralProduct_central_quotient {M : Subgroup X} {x u : X} (hx : orderOf
   have huc : ∀ g : X, g * u = u * g := fun g => Subgroup.mem_center_iff.mp hu g
   have hmemZ : ∀ w : X, w ∈ Z ↔ w = 1 ∨ w = u := by
     intro w
-    rw [hZ, mem_zpowers_of_orderOf_two hu2]
+    rw [hZ, Subgroup.mem_zpowers_iff_of_orderOf_eq_two hu2]
   refine ⟨?_, ?_⟩
   · obtain ⟨T, -, hxT, hcomm⟩ := CFSG.ProperTwoGeneratedCore.central_sylow_two_image q hq S hxS
       (commute_of_mem_center hxS hxc)

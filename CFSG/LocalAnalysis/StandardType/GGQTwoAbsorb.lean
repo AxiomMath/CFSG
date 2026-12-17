@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGQTwoPairsBasic
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyDichotomy
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -10,43 +11,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly CFSG.ComponentClassification
 
 open scoped commutatorElement
-
-private theorem ggQ2x_commutator_zpowers_le {G : Type} [Group G] {X P : Subgroup G} {c : G}
-    (hcP : c ∈ Subgroup.normalizer (P : Set G))
-    (h : ∀ x ∈ X, ⁅x, c⁆ ∈ P) :
-    ⁅X, Subgroup.zpowers c⁆ ≤ P := by
-  rw [Subgroup.commutator_le]
-  intro x hx z hz
-  have hT : ∀ z ∈ Subgroup.zpowers c, ⁅x, z⁆ ∈ P := by
-    let T : Subgroup G :=
-      { carrier := {z : G | z ∈ Subgroup.normalizer (P : Set G) ∧ ⁅x, z⁆ ∈ P}
-        one_mem' := ⟨Subgroup.one_mem _, by simp⟩
-        mul_mem' := by
-          intro y z hy hz
-          obtain ⟨hyN, hyP⟩ := hy
-          obtain ⟨hzN, hzP⟩ := hz
-          refine ⟨Subgroup.mul_mem _ hyN hzN, ?_⟩
-          have h1 : ⁅x, y * z⁆ = ⁅x, y⁆ * (y * ⁅x, z⁆ * y⁻¹) := by
-            rw [commutatorElement_def, commutatorElement_def]
-            group
-          rw [h1]
-          exact P.mul_mem hyP ((Subgroup.mem_normalizer_iff.mp hyN _).mp hzP)
-        inv_mem' := by
-          intro y hy
-          obtain ⟨hyN, hyP⟩ := hy
-          refine ⟨Subgroup.inv_mem _ hyN, ?_⟩
-          have h1 : ⁅x, y⁻¹⁆ = y⁻¹ * ⁅x, y⁆⁻¹ * y := by
-            rw [commutatorElement_def, commutatorElement_def]
-            group
-          have h2 : y⁻¹ * ⁅x, y⁆ * y ∈ P := by
-            have h3 := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hyN) _).mp hyP
-            simpa only [inv_inv] using h3
-          rw [h1]
-          simpa only [mul_inv_rev, inv_inv, mul_assoc] using Subgroup.inv_mem _ h2 }
-    have hcT : c ∈ T := ⟨hcP, h x hx⟩
-    intro z hz
-    exact (Subgroup.zpowers_le.mpr hcT hz).2
-  exact hT z hz
 
 theorem ggQ2_absorb {G : Type} [Group G] [Finite G] (hLB : GGLBalanceInput) {p : ℕ}
     {B Bs : Subgroup G} {x : G}
@@ -71,7 +35,7 @@ theorem ggQ2_absorb {G : Type} [Group G] [Finite G] (hLB : GGLBalanceInput) {p :
   have hQY : Q ≤ Y := hQF.trans (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hwF))
   have hBsY : Bs ≤ Y := fun b hb =>
     Subgroup.mem_centralizer_singleton_iff.mpr (hcomm w hwBs b hb).symm
-  have hYne : Y ≠ ⊤ := centralizer_singleton_ne_top_of_isSimpleGroup hI.2.1 hX.2.1
+  have hYne : Y ≠ ⊤ := centralizer_ne_top hI.2.1 hX.2.1
   have hYK : CFSG.Open.lBalanceIsKGroup ↥Y := lBalanceIsKGroup_of_kProper hI.2.2.1 hYne
   have hXpc : CFSG.Open.lBalanceIsPComponent p Y X :=
     ((largeEvenPComponent_iff_lBalance p Y X).1 hX.2.2.1).2

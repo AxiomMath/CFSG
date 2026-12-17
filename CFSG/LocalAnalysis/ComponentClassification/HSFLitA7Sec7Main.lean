@@ -29,7 +29,7 @@ variable {X : Type} [Group X] [Finite X] {S : A7Base X}
   kF_sq := (isK_zkF F).sq
   kF_comm := fun r hr => S.central_of_mem_B (mul_mem z_mem_B (kF_mem_B F)) hr.1
   kF_not_mem := fun h => F.kF_not_mem (by
-    have := mul_mem (inv_mem (mem_sup_left S.z_mem)) h
+    have := mul_mem (inv_mem (Subgroup.mem_sup_left S.z_mem)) h
     rwa [inv_mul_cancel_left] at this)
   kF_fixed := fun n hn => hfix n hn.1
 

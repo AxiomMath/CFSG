@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartOne.LSTD.Frame
 public import CFSG.RankThree.PartOne.LSTD.TorusFacts
 public import CFSG.RankThree.PartOne.KFOUT3.KtyCore
 public import CFSG.RankThree.PartOne.S12.Facts
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -28,7 +29,7 @@ theorem projU_mem_torusBar_iff {f : ℕ} {K : Type} [Field K] (hU : UnitaryField
       (torusSU 5 5 K).subgroupOf (unitarySU 2 f K 5) := by
     unfold torusBar
     rw [Subgroup.comap_map_eq, ker_projU]
-    exact sup_eq_left.mpr (scalarsU_le_torus hU)
+    exact sup_eq_left.mpr (KFOUT3.scalarsU_le_torus hU)
   have := Subgroup.ext_iff.mp hcomap g
   rw [Subgroup.mem_comap, Subgroup.mem_subgroupOf] at this
   exact this
@@ -50,7 +51,7 @@ theorem exists_ctx_row12 (hGA : CFSG.Open.GriessAllModelsStatement)
   have hcore : Table123Core 5 L (A ⊓ L) (E ⊓ L) := KFOUT3.table_core_of h hG
   obtain ⟨K, hKf, hKfin, hU, -, ε, hε⟩ := exists_r12iso hcore hGA hf1 h5 h25 hmod
   refine ⟨f, K, hKf, hf1, h5, h25, hmod, ⟨?_⟩⟩
-  refine ⟨h, hE4, R, hU, two_le_of_five_dvd h5, h5,
+  refine ⟨h, hE4, R, hU, two_le_of_dvd_five h5, h5,
     L.subtype.comp (ε.symm.toMonoidHom.comp (projU K f)), fun g => (ε.symm (projU K f g)).2,
     fun l hl => ?_, fun g hg => ?_, fun g => ?_⟩
   · obtain ⟨g, hg⟩ := projU_surjective (K := K) (f := f) (ε ⟨l, hl⟩)

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.L32A712
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -54,27 +56,6 @@ theorem eq_sum_stE : ∀ v : Fin 2 → F4, v = smF4 (stCoord v 0) (stE 0) + smF4
   decide
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-open Classical in
-theorem ite_mul_of_card_two {V₁ : Subgroup G} (hV1 : Nat.card ↥V₁ = 2) {a b : G} (ha : a ∈ V₁)
-    (hb : b ∈ V₁) : (if a * b = 1 then (0 : ZMod 2) else 1) =
-      (if a = 1 then 0 else 1) + (if b = 1 then 0 else 1) := by
-  obtain ⟨z, hzV, hz1, hgen⟩ := exists_gen_of_card_two hV1
-  have hzz : z * z = 1 := by
-    rcases hgen _ (mul_mem hzV hzV) with h | h
-    · exact h
-    · exfalso
-      apply hz1
-      calc z = z⁻¹ * (z * z) := by group
-        _ = 1 := by rw [h, inv_mul_cancel]
-  rcases hgen a ha with rfl | rfl <;> rcases hgen b hb with rfl | rfl
-  · simp
-  · simp [hz1]
-  · simp [hz1]
-  · rw [hzz]
-    simp [hz1]
-    decide
 
 omit [Finite G] in
 theorem isL24Section_dual {K Q U V₁ : Subgroup G} (hU : IsL24Section K U V₁)

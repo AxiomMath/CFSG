@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGWPlusD4CardPos
 public import CFSG.LocalAnalysis.StandardType.GGWPlusD4CardOrth
 public import CFSG.LocalAnalysis.StandardType.GGCorFourTwoOpenTableBMoreOrth
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseL48TBBridge
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -25,7 +26,7 @@ theorem largeEvenLabelAll_irredTableB_D4_split {p : ℕ} (hp : p.Prime) {lab : L
   · subst hrk
     obtain ⟨K, _, _, hK, hQ'⟩ := hQ
     have : CharP K 2 := charP_two_of_card hK
-    have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_sub_one' hlab.1 hpn
+    have hp2 : p ≠ 2 := CFSG.ne_two_of_dvd_two_pow_sub_one hlab.1 hpn
     have hpq : p ∣ Nat.card K - 1 := by rw [hK]; exact hpn
     have hL : GGTorusLift p 4 (LargeEvenProj (LargeEvenOmega (LargeEvenQPlus K 4))) :=
       TableBSymp.ggTorusLift_omegaPlus (K := K) hp hp2 hpq (by omega)

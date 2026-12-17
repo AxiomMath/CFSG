@@ -14,22 +14,15 @@ variable {G : Type} [Group G] [Finite G] {z : G} {n : ℕ}
 @[expose] def psi (z₁ q : G) : G := z₁ * (q * z₁ * q⁻¹)
 
 omit [Finite G] in
-private theorem comm_of_conj_eq {z₁ y : G} (hz₁ : z₁ * z₁ = 1) (h : z₁ * y * z₁ = y) :
-    y * z₁ = z₁ * y := by
-  calc y * z₁ = (z₁ * z₁) * y * z₁ := by rw [hz₁, one_mul]
-    _ = z₁ * (z₁ * y * z₁) := by simp only [mul_assoc]
-    _ = z₁ * y := by rw [h]
-
-omit [Finite G] in
 private theorem mem_inf_of_conj_inv {z₁ y : G} (hz₁ : z₁ * z₁ = 1) (hy : y ∈ coreAt z)
     (hinv : z₁ * y * z₁ = y⁻¹) (hy2 : y ^ 2 = 1) :
     y ∈ coreAt z ⊓ centralizer ({z₁} : Set G) := by
   have hyinv : y⁻¹ = y := inv_eq_of_mul_eq_one_right (by rw [← sq]; exact hy2)
   rw [hyinv] at hinv
-  exact ⟨hy, Subgroup.mem_centralizer_singleton_iff.mpr (comm_of_conj_eq hz₁ hinv)⟩
+  exact ⟨hy, Subgroup.mem_centralizer_singleton_iff.mpr (sec51_dih_comm_of_conj hz₁ hinv)⟩
 
 omit [Finite G] in
-private theorem mul_self_eq_one_of_config (hC : Config z n) : z * z = 1 := by
+public theorem mul_self_eq_one_of_config (hC : Config z n) : z * z = 1 := by
   have h := pow_orderOf_eq_one z
   rw [hC.orderOf_eq] at h
   rw [← sq]
@@ -196,7 +189,7 @@ theorem CaseB.sq_eq_of_not_mem (hC : Config z n) {g : G}
     rw [hcinv, hz1inv] at hconj
     have hcR : c ∈ coreAt z ⊓ centralizer ({g⁻¹ * z * g} : Set G) :=
       ⟨hC.center_le_core hc, Subgroup.mem_centralizer_singleton_iff.mpr
-        (comm_of_conj_eq hz₁ hconj)⟩
+        (sec51_dih_comm_of_conj hz₁ hconj)⟩
     exact Subgroup.mul_mem _ hr hcR
   · have hc4 : c ^ 4 = 1 := by
       have h : (⟨c, hc⟩ : centerAt z) ^ Nat.card (centerAt z) = 1 := pow_card_eq_one'

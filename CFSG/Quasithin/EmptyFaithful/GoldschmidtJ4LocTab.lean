@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4LocCheckB
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4LocSubs
 public import CFSG.Sporadic.J4.QTOutNorm
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -17,7 +18,7 @@ theorem range_mem (hF : J4Facts)
   have hM := hF.mat
   refine (hB _).2 ⟨Nat.xor_lt_two_pow (actT_lt hat.1 c) hc, ?_⟩
   have e : eta uJ 11 (actT t c ^^^ c) = a * eta uJ 11 c * a⁻¹ * (eta uJ 11 c)⁻¹ := by
-    rw [← eta_mul_eta hM, ← hat.2 c hc, eta_inv hM]
+    rw [← J4Seven.eta_mul_eta' hM, ← hat.2 c hc, eta_inv hM]
   rw [e]
   refine ⟨?_, ?_⟩
   · have h1 : eta uJ 11 c * a⁻¹ * (eta uJ 11 c)⁻¹ ∈ A :=
@@ -117,13 +118,13 @@ theorem card_C_ge
     rw [actT_idT hc] at this
     calc a * eta uJ 11 c = (a * eta uJ 11 c * a⁻¹) * a := by group
       _ = eta uJ 11 c * a := by rw [this]
-  have h16 := rank_ge htL ht1
+  have h16 := CertificateChecks.KernelJ4Loc.k4174_rank htL ht1
   have hsub : (Finset.range 2048).image (fun c => actT t c ^^^ c) ⊆ B.toFinset := by
     intro y hy
     obtain ⟨c, hc, rfl⟩ := Finset.mem_image.1 hy
     exact List.mem_toFinset.2 (range_mem hF hn hB haA (hAP haA) hat (Finset.mem_range.1 hc))
   calc 16 ≤ ((Finset.range 2048).image (fun c => actT t c ^^^ c)).card := h16
     _ ≤ B.toFinset.card := Finset.card_le_card hsub
-    _ = B.length := List.toFinset_card_of_nodup (nodup_of_pairwise_lt (subs_prop hBs).2.1)
+    _ = B.length := List.toFinset_card_of_nodup (nodup_of_pairwise_lt (CertificateChecks.KernelJ4Loc.k4174_subs_prop hBs).2.1)
 
 end CFSG.Quasithin.J4Loc

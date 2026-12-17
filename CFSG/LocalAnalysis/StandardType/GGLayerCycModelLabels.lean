@@ -33,14 +33,14 @@ theorem ggLayerCenterCyclicInput_of_orthogonal
 theorem ggLayerOmegaPlusModelInput_of
     (hM : GGLayerOmegaPlusInnerModelInput) : GGLayerOmegaPlusModelInput := by
   intro m n K _ _ hK hn hm p hp hp2
-  have := LayerCC.charP_two_of_natCard hK
+  have := charP_two_of_card hK
   exact ⟨LayerCyc.commutator_largeEvenOmegaPlus (by omega),
     ggPSections_largeEvenOmegaPlus (by omega) hp hp2, hM m n K hK hn hm p hp hp2⟩
 
 theorem ggLayerOmegaMinusModelInput_of
     (hM : GGLayerOmegaMinusInnerModelInput) : GGLayerOmegaMinusModelInput := by
   intro m n K _ _ hK hn hm b c hbc p hp hp2
-  have := LayerCC.charP_two_of_natCard hK
+  have := charP_two_of_card hK
   exact ⟨LayerCyc.commutator_largeEvenOmegaMinus hm hbc,
     ggPSections_largeEvenOmegaMinus hm hbc hp hp2, hM m n K hK hn hm b c hbc p hp hp2⟩
 
@@ -70,11 +70,11 @@ theorem ggLayerCenterCyclic_of_isSolvable_fix {p : ℕ} {R : Type} [Group R] {I 
   have hfix : Group.IsSolvable (ggFix a) :=
     Group.isSolvable_of_ker_le_range f.ker.subtype f (Subgroup.range_subtype f.ker).ge
   have hEq : CFSG.IsQuasisimple (LargeEvenLayer (ggFix a)) :=
-    (TableBSymp.isQuasisimple_iff _).mp hcomp.2.2
+    (ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mp hcomp.2.2
   have : Group.IsSolvable (LargeEvenLayer (ggFix a)) :=
     Group.isSolvable_of_isSolvable_injective
       (Subgroup.inclusion_injective (LayerCC.largeEvenLayer_le (ggFix a)))
-  obtain ⟨x, hx1⟩ := LayerCC.exists_ne_one_of_isQuasisimple hEq
+  obtain ⟨x, hx1⟩ := GH74.E2.Box.exists_ne_one_of_quasisimple hEq
   have : Nontrivial (LargeEvenLayer (ggFix a)) := ⟨⟨x, 1, hx1⟩⟩
   exact (Group.IsSolvable.commutator_lt_top_of_nontrivial (LargeEvenLayer (ggFix a))).ne
     (Group.isPerfect_def.mp hEq.1)

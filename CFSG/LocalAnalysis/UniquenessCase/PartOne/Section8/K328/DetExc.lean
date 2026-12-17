@@ -20,6 +20,10 @@ public import CFSG.LieType.Chevalley.CoordinateFieldBaseChange
 public import CFSG.LieType.Chevalley.GraphFixedData
 public import CFSG.LieType.Ree.Duality
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCoreLinear
+import CFSG.Mathlib.Algebra.Module.Equiv.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -42,31 +46,6 @@ private theorem k328dg2c_card_of_isSLThreePiAt {X : Type} [Group X] {q : ℕ}
     have hq1 : q % 3 ≠ 1 := by omega
     rw [k328det_sl3eps, ite_eq_right hq1]
     ring
-
-private theorem k328dg2c_perfect_le_commutator {G : Type*} [Group G] {N C : Subgroup G}
-    (hN : Group.IsPerfect N) (hNC : N ≤ C) : N ≤ ⁅C, C⁆ := by
-  have h := congrArg (Subgroup.map N.subtype) hN.commutator_eq_top
-  rw [_root_.commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
-    Subgroup.range_subtype] at h
-  exact fun x hx => Subgroup.commutator_mono hNC hNC (by rw [h]; exact hx)
-
-private theorem k328dg2c_map_centralizer_singleton {A B : Type*} [Group A] [Group B]
-    (e : A ≃* B) (z : A) :
-    (Subgroup.centralizer ({z} : Set A)).map e.toMonoidHom =
-      Subgroup.centralizer ({e z} : Set B) := by
-  ext y
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff] at hx
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    show e x * e z = e z * e x
-    rw [← e.map_mul, ← e.map_mul, hx]
-  · intro hy
-    refine ⟨e.symm y, ?_, e.apply_symm_apply y⟩
-    rw [Subgroup.mem_centralizer_singleton_iff] at hy ⊢
-    apply e.injective
-    simpa only [map_mul, e.apply_symm_apply] using hy.eq
 
 private theorem k328dg2c_adjoint_card
     (r : TauCeti.PrimePower) {K : Type} [Field K] [Finite K]
@@ -107,7 +86,7 @@ private theorem k328dg2c_adjoint_card
   have hsub' :
       (X'.subgroupOf (Subgroup.centralizer ({w} : Set (adjointGroup .G2 K)))).IsSubnormal := by
     rw [hX', hw]
-    have hmapC := k328dg2c_map_centralizer_singleton (MulAut.conj g) z
+    have hmapC := map_centralizer_singleton_eq (MulAut.conj g) z
     have h := isSubnormal_subgroupOf_map' (MulAut.conj g) hXC hsub
     rwa [hmapC] at h
   have hperf' : Group.IsPerfect ↥X' := by
@@ -136,7 +115,7 @@ private theorem k328dg2c_adjoint_card
     have hcomm :=
       (CFSG.RankThree.PartTwo.Sec11.KS11Lie4Proof.g2ThreeBCent_holds K hchar h4 w hM hw3 hw1).1
     have hX'S : X' ≤ CFSG.RankThree.PartTwo.Sec11.KS11Lie4Proof.g2ShortSL2 K := by
-      refine (k328dg2c_perfect_le_commutator hperf' hX'C).trans ?_
+      refine (HardMathSupport.Dickson.LocalTwoBalance.Cross.G2Aux.le_commutator_of_isPerfect hperf' hX'C).trans ?_
       rw [Subgroup.commutator_le]
       intro a ha b hb
       rw [commutatorElement_def]
@@ -194,53 +173,16 @@ theorem k328det_excThreeCompG2 :
   have hsub' :
       (X'.subgroupOf (Subgroup.centralizer ({z'} : Set (adjointGroup .G2 K)))).IsSubnormal := by
     rw [hX'def, hz'def]
-    have hmapC := k328dg2c_map_centralizer_singleton e z
+    have hmapC := map_centralizer_singleton_eq e z
     have h := isSubnormal_subgroupOf_map' e hXC hsub
     rwa [hmapC] at h
   have hq' : CFSG.Open.IsQuasisimple ↥X' := by
     rw [hX'def]
-    exact isQuasisimple_of_mulEquiv' (X.equivMapOfInjective e.toMonoidHom e.injective) hq
+    exact GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv (X.equivMapOfInjective e.toMonoidHom e.injective) hq
   have hcore := k328dg2c_adjoint_card r hr hchar h4 hz' hzX' hXC' hsub' hq'
   calc Nat.card X = Nat.card X' := Nat.card_congr eX.toEquiv
     _ = k328det_sl3eps (Nat.card K) := hcore
     _ = k328det_sl3eps (p ^ f) := by rw [hKcard]
-
-private theorem k328df4c_map_centralizer {S T : Type*} [Group S] [Group T] (e : S ≃* T) (z : S) :
-    (Subgroup.centralizer ({z} : Set S)).map e.toMonoidHom =
-      Subgroup.centralizer ({e z} : Set T) := by
-  refine le_antisymm ?_ ?_
-  · simpa only [Set.image_singleton, MulEquiv.coe_toMonoidHom] using
-      Subgroup.map_centralizer_le_centralizer_image ({z} : Set S) e.toMonoidHom
-  · intro x hx
-    rw [Subgroup.mem_map]
-    refine ⟨e.symm x, ?_, e.apply_symm_apply x⟩
-    rw [Subgroup.mem_centralizer_singleton_iff] at hx ⊢
-    apply e.injective
-    simpa only [map_mul, MulEquiv.apply_symm_apply] using hx.eq
-
-private theorem k328df4c_open_of_isQuasisimple {Q : Type*} [Group Q]
-    (h : CFSG.IsQuasisimple Q) : CFSG.Open.IsQuasisimple Q :=
-  ⟨h.1.commutator_eq_top, h.2.1⟩
-
-private theorem k328df4c_perfect_of_quasisimple {G : Type*} [Group G] {J : Subgroup G}
-    (hJ : CFSG.Open.IsQuasisimple ↥J) : ⁅J, J⁆ = J := by
-  have hmap : (⊤ : Subgroup ↥J).map J.subtype = J := by
-    rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  have h1 : Subgroup.map J.subtype ⁅(⊤ : Subgroup ↥J), (⊤ : Subgroup ↥J)⁆ = J := by
-    rw [← _root_.commutator_def, hJ.1, hmap]
-  rwa [Subgroup.map_commutator, hmap] at h1
-
-private theorem k328df4c_ne_bot_of_quasisimple {G : Type*} [Group G] {J : Subgroup G}
-    (hJ : CFSG.Open.IsQuasisimple ↥J) : J ≠ ⊥ := by
-  intro hbot
-  have hnt : Nontrivial ↥J := by
-    obtain ⟨x, y, hxy⟩ := hJ.2.exists_pair_ne
-    obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective x
-    obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective y
-    exact ⟨a, b, fun hab => hxy (by rw [hab])⟩
-  have hsub : Subsingleton ↥J := by rw [hbot]; exact inferInstance
-  obtain ⟨a, b, hab⟩ := hnt.exists_pair_ne
-  exact hab (hsub.elim a b)
 
 theorem k328det_f4ThreeComp :
     ∀ (S : Type) [Group S] [Finite S] (f : ℕ), LieModel S .twistedF4 0 2 f → ∀ z : S,
@@ -266,7 +208,7 @@ theorem k328det_f4ThreeComp :
     simp [hz]
   have hSq : CFSG.Open.IsQuasisimple
       ↥(Subgroup.centralizer ({e z} : Set (CFSG.LieType.Ree.ReeTag.F4.reeGamma K a))) :=
-    k328df4c_open_of_isQuasisimple
+    GLTheoremA.T263.DX.open_of_native
       (CFSG.RankThree.PartTwo.Sec19.SimsC198.reeGamma_isQuasisimple_centralizer ha hKcard (e z) hy)
   have hsubOpen : CFSG.Open.IsSubnormal X (Subgroup.centralizer ({z} : Set S)) :=
     (CFSG.Open.IsSubnormal.iff_subgroupOf hXle).2 hXsub
@@ -275,14 +217,14 @@ theorem k328det_f4ThreeComp :
     CFSG.Open.IsSubnormal.map e.toMonoidHom hsubOpen
   have hsub' : CFSG.Open.IsSubnormal (X.map e.toMonoidHom)
       (Subgroup.centralizer ({e z} : Set (CFSG.LieType.Ree.ReeTag.F4.reeGamma K a))) := by
-    rwa [k328df4c_map_centralizer e z] at hsubMap
+    rwa [map_centralizer_singleton_eq e z] at hsubMap
   let eX : ↥X ≃* ↥(X.map e.toMonoidHom) := X.equivMapOfInjective e.toMonoidHom e.injective
   have hX'q : CFSG.Open.IsQuasisimple ↥(X.map e.toMonoidHom) :=
     CFSG.Open.IsQuasisimple.of_mulEquiv eX.symm hXq
   have hJeq : X.map e.toMonoidHom =
       Subgroup.centralizer ({e z} : Set (CFSG.LieType.Ree.ReeTag.F4.reeGamma K a)) :=
     CFSG.LocalAnalysis.GLTheoremA.K155X.l154_eq_of_subnormal_quasisimple hsub' hSq
-      (k328df4c_perfect_of_quasisimple hX'q) (k328df4c_ne_bot_of_quasisimple hX'q)
+      (AGLEmbedding.commutator_eq_self_of_open_isQuasisimple hX'q) (SeitzReduction.ne_bot_of_isQuasisimple hX'q)
   have hcardC : Nat.card
       (Subgroup.centralizer ({e z} : Set (CFSG.LieType.Ree.ReeTag.F4.reeGamma K a))) =
       (2 ^ (2 * a + 1)) ^ 3 * ((2 ^ (2 * a + 1)) ^ 2 - 1) *
@@ -298,19 +240,13 @@ theorem k328det_f4ThreeComp :
           rw [hf, k328det_su3]
           ring
 
-private theorem k328dd4c_center_map_bot {G H : Type*} [Group G] [Group H] (e : G ≃* H)
-    (h : Subgroup.center H = ⊥) : Subgroup.center G = ⊥ := by
-  have h1 : (Subgroup.center G).map e.toMonoidHom = Subgroup.center H := Subgroup.map_center_eq e
-  rw [h] at h1
-  exact (Subgroup.map_eq_bot_iff_of_injective _ e.injective).mp h1
-
 private theorem k328dd4c_center_d4ShortSL2
     {K : Type} [Field K] [Finite K] [CharP K 2] {σ : K ≃+* K} (hσ3 : σ ^ 3 = 1) :
     Subgroup.center
       (CFSG.RankThree.PartTwo.Sec11.KS11Lie4Proof.d4ShortSL2 K σ.toRingHom) = ⊥ := by
   obtain ⟨e⟩ := CFSG.RankThree.PartTwo.Sec11.KS11Lie4Proof.nonempty_mulEquiv_d4ShortSL2 hσ3
-  exact k328dd4c_center_map_bot e.symm
-    (CFSG.RankThree.PartTwo.Sec19.Item19Res2Proof.center_sl2_eq_bot)
+  exact GorensteinWalter.center_eq_bot_of_mulEquiv e.symm
+    (center_SL2_eq_bot')
 
 private theorem k328dd4c_model_comp
     {f : ℕ} (hf : 1 ≤ f) (K : Type) [Field K] [Finite K]
@@ -357,8 +293,8 @@ private theorem k328dd4c_model_comp
     have hYcomp : CFSG.Assembly.IsComponentOf Y (Subgroup.centralizer ({g' z} : Set
         (CFSG.LieType.Chevalley.graphFixedRootGroup
           CFSG.Blueprint.Chevalley.TwistTag.D4 K σ.toRingHom))) := by
-      have h := CFSG.LocalAnalysis.GLTheoremA.tcent_isComponentOf_map g' hComp
-      rw [CFSG.LocalAnalysis.GLTheoremA.tcent_map_centralizer g' z] at h
+      have h := StandardType.ClassicalPosition.bmstm_isComponentOf_map g' hComp
+      rw [lmap_centralizer g' z] at h
       rwa [hYdef]
     have hYcard : Nat.card Y = Nat.card X := by
       rw [hYdef, Subgroup.card_map_of_injective g'.injective]
@@ -385,8 +321,8 @@ private theorem k328dd4c_model_comp
           (Subgroup.centralizer ({c' (g' z)} : Set
             (CFSG.LieType.Chevalley.graphFixedRootGroup
               CFSG.Blueprint.Chevalley.TwistTag.D4 K σ.toRingHom))) := by
-        have h := CFSG.LocalAnalysis.GLTheoremA.tcent_isComponentOf_map c' hYcomp
-        rw [CFSG.LocalAnalysis.GLTheoremA.tcent_map_centralizer c' (g' z)] at h
+        have h := StandardType.ClassicalPosition.bmstm_isComponentOf_map c' hYcomp
+        rw [lmap_centralizer c' (g' z)] at h
         exact h
       have hZR : Y.map c'.toMonoidHom = R := by
         refine CFSG.LocalAnalysis.GLTheoremA.tcent_component_eq hZcomp ?_ ?_ hRq
@@ -413,8 +349,8 @@ private theorem k328dd4c_model_comp
             (Subgroup.centralizer ({c' (g' z)} : Set
               (CFSG.LieType.Chevalley.graphFixedRootGroup
                 CFSG.Blueprint.Chevalley.TwistTag.D4 K σ.toRingHom))) := by
-          have h := CFSG.LocalAnalysis.GLTheoremA.tcent_isComponentOf_map c' hYcomp
-          rw [CFSG.LocalAnalysis.GLTheoremA.tcent_map_centralizer c' (g' z)] at h
+          have h := StandardType.ClassicalPosition.bmstm_isComponentOf_map c' hYcomp
+          rw [lmap_centralizer c' (g' z)] at h
           exact h
         have hqsZ : CFSG.Open.IsQuasisimple ↥(Y.map c'.toMonoidHom) := by
           have e : ↥X ≃* ↥(Y.map c'.toMonoidHom) :=
@@ -475,8 +411,8 @@ private theorem k328dd4c_model_comp
             (Subgroup.centralizer ({c' (g' z)} : Set
               (CFSG.LieType.Chevalley.graphFixedRootGroup
                 CFSG.Blueprint.Chevalley.TwistTag.D4 K σ.toRingHom))) := by
-          have h := CFSG.LocalAnalysis.GLTheoremA.tcent_isComponentOf_map c' hYcomp
-          rw [CFSG.LocalAnalysis.GLTheoremA.tcent_map_centralizer c' (g' z)] at h
+          have h := StandardType.ClassicalPosition.bmstm_isComponentOf_map c' hYcomp
+          rw [lmap_centralizer c' (g' z)] at h
           exact h
         have hZR : Y.map c'.toMonoidHom = R := by
           refine CFSG.LocalAnalysis.GLTheoremA.tcent_component_eq hZcomp ?_ ?_ hRq
@@ -501,8 +437,8 @@ private theorem k328dd4c_model_comp
     have hYcomp : CFSG.Assembly.IsComponentOf Y (Subgroup.centralizer ({g' z} : Set
         (CFSG.LieType.Chevalley.graphFixedRootGroup
           CFSG.Blueprint.Chevalley.TwistTag.D4 K σ.toRingHom))) := by
-      have h := CFSG.LocalAnalysis.GLTheoremA.tcent_isComponentOf_map g' hComp
-      rw [CFSG.LocalAnalysis.GLTheoremA.tcent_map_centralizer g' z] at h
+      have h := StandardType.ClassicalPosition.bmstm_isComponentOf_map g' hComp
+      rw [lmap_centralizer g' z] at h
       rwa [hYdef]
     have hgz : g' z = g * z * g⁻¹ := by rw [hg'def, MulAut.conj_apply]
     have hyC : g' z ∈ Subgroup.centralizer
@@ -577,12 +513,12 @@ private theorem k328dd4c_transport
   have hXC' : X.map e.toMonoidHom ≤
       Subgroup.centralizer ({e z} : Set (CFSG.LieType.Chevalley.graphFixedRootGroup
         CFSG.Blueprint.Chevalley.TwistTag.D4 K σ.toRingHom)) := by
-    rw [← CFSG.LocalAnalysis.GLTheoremA.tcent_map_centralizer e z]
+    rw [← lmap_centralizer e z]
     exact Subgroup.map_mono hXC
   have hsub' : ((X.map e.toMonoidHom).subgroupOf (Subgroup.centralizer ({e z} : Set
       (CFSG.LieType.Chevalley.graphFixedRootGroup CFSG.Blueprint.Chevalley.TwistTag.D4
         K σ.toRingHom)))).IsSubnormal := by
-    rw [← CFSG.LocalAnalysis.GLTheoremA.tcent_map_centralizer e z]
+    rw [← lmap_centralizer e z]
     exact isSubnormal_subgroupOf_map' e hXC hsub
   have hqs' : CFSG.Open.IsQuasisimple ↥(X.map e.toMonoidHom) :=
     CFSG.Open.IsQuasisimple.of_mulEquiv
@@ -738,65 +674,6 @@ private theorem k328dd4o_eigenspace_finrank_le {K : Type} [Field K] {d : ℕ}
     (fun v hv => k328dd4o_eigenspace_singular hA hμ (Module.End.mem_eigenspace_iff.mp hv))
   have h2 : Module.finrank K (Fin d → K) = d := by simp
   omega
-
-private theorem k328dd4o_test_poly {K V : Type} [Field K] [AddCommGroup V] [Module K V]
-    (T : Module.End K V) {ω : K} (hω : ω ^ 2 + ω + 1 = 0) (hω3 : ω ^ 3 = 1)
-    (hT3 : T ^ 3 = 1) :
-    (T - 1) * (T - ω • 1) * (T - ω ^ 2 • 1) = 0 := by
-  have h1 : (1 : K) + ω + ω ^ 2 = 0 := by linear_combination hω
-  have hfac : (Polynomial.X - Polynomial.C (1 : K)) * (Polynomial.X - Polynomial.C ω) *
-      (Polynomial.X - Polynomial.C (ω ^ 2)) = Polynomial.X ^ 3 - Polynomial.C (1 : K) := by
-    rw [map_one]
-    ring_nf
-    have hA : (1 : K[X]) + Polynomial.C ω + Polynomial.C (ω ^ 2) = 0 := by
-      simpa [map_add, map_one] using congrArg (Polynomial.C : K →+* K[X]) h1
-    have hB : Polynomial.C ω * Polynomial.C (ω ^ 2) = 1 := by
-      have h2 : ω * ω ^ 2 = 1 := by linear_combination hω3
-      simpa [map_mul, map_one] using congrArg (Polynomial.C : K →+* K[X]) h2
-    linear_combination (Polynomial.X - Polynomial.X ^ 2) * hA + (Polynomial.X - 1) * hB
-  let aevalT : K[X] →ₐ[K] Module.End K V :=
-    @Polynomial.aeval K (Module.End K V) _ _ (Module.End.instAlgebra K K V) T
-  have h := congrArg aevalT hfac
-  simpa only [aevalT, Polynomial.aeval_X, Polynomial.aeval_C, map_neg, map_add, map_sub, map_mul,
-    map_pow, map_one, ← Algebra.algebraMap_eq_smul_one, hT3, sub_eq_add_neg, add_neg_cancel] using h
-
-private theorem k328dd4o_eigenvalue_exists {K V : Type} [Field K] [AddCommGroup V] [Module K V]
-    [FiniteDimensional K V] (T : Module.End K V) {ω : K}
-    (hω : ω ^ 2 + ω + 1 = 0) (hω3 : ω ^ 3 = 1) (hT3 : T ^ 3 = 1) (hTne : T ≠ 1) :
-    T.eigenspace ω ≠ ⊥ ∨ T.eigenspace (ω ^ 2) ≠ ⊥ := by
-  by_contra h
-  rw [not_or] at h
-  have hωe : T.eigenspace ω = ⊥ := by simpa using h.1
-  have hω2e : T.eigenspace (ω ^ 2) = ⊥ := by simpa using h.2
-  have hker1 : (T - ω • (1 : Module.End K V)).ker = ⊥ := by
-    rw [← Module.End.eigenspace_def]
-    exact hωe
-  have hker2 : (T - ω ^ 2 • (1 : Module.End K V)).ker = ⊥ := by
-    rw [← Module.End.eigenspace_def]
-    exact hω2e
-  have hinj1 : Function.Injective (T - ω • (1 : Module.End K V)) := by simpa using LinearMap.ker_eq_bot.mp hker1
-  have hinj2 : Function.Injective (T - ω ^ 2 • (1 : Module.End K V)) := by simpa using LinearMap.ker_eq_bot.mp hker2
-  have hsurj1 : Function.Surjective (T - ω • (1 : Module.End K V)) :=
-    LinearMap.injective_iff_surjective.mp hinj1
-  have hsurj2 : Function.Surjective (T - ω ^ 2 • (1 : Module.End K V)) :=
-    LinearMap.injective_iff_surjective.mp hinj2
-  have hfac := k328dd4o_test_poly T hω hω3 hT3
-  let g : Module.End K V := (T - ω • (1 : Module.End K V)) * (T - ω ^ 2 • (1 : Module.End K V))
-  have hsurjG : Function.Surjective g := by
-    rw [show g = (T - ω • (1 : Module.End K V)).comp (T - ω ^ 2 • (1 : Module.End K V)) by
-      simp [g, Module.End.mul_eq_comp]]
-    exact hsurj1.comp hsurj2
-  have hzero : (T - 1) * g = 0 := by
-    rw [show (T - 1) * g = (T - 1) * (T - ω • (1 : Module.End K V)) * (T - ω ^ 2 • (1 : Module.End K V)) by
-      simp [g, mul_assoc]]
-    exact hfac
-  have hTsub : T - 1 = 0 := by
-    ext v
-    obtain ⟨u, hu⟩ := hsurjG v
-    have h1 : ((T - 1) * g) u = 0 := by rw [hzero]; rfl
-    rw [Module.End.mul_eq_comp, LinearMap.comp_apply, hu] at h1
-    exact h1
-  exact hTne (sub_eq_zero.mp hTsub)
 
 private theorem k328dd4o_embed {S : Type} [Group S] [Finite S] {p f : ℕ}
     (hp2 : p ≠ 2) (hp3 : p ≠ 3)
@@ -1010,14 +887,14 @@ theorem k328det_triD4OddExcluded :
     simpa only [Subgroup.coe_pow, Subgroup.coe_one, map_pow, map_one, Units.val_pow_eq_pow_val, Units.val_one, zslGL] using h
   have hT3 : T ^ 3 = 1 := by
     dsimp [T]
-    rw [← Matrix.toLin'_pow, hzslMat3, Matrix.toLin'_one]
+    rw [← Matrix.mulVecLin_pow, hzslMat3, Matrix.mulVecLin_one]
     rfl
   have hTne : T ≠ 1 := by
     intro h
     apply hzsl_ne_one
     have h1 : (zslGL : Matrix (Fin 8) (Fin 8) E) = 1 := by
       have := congrArg LinearMap.toMatrix' h
-      simpa [T, LinearMap.toMatrix'_toLin'] using this
+      simpa [T, Matrix.toMatrix'_mulVecLin] using this
     exact Subtype.ext (Subtype.ext h1)
   have hnd : (QuadraticMap.polarBilin (coordinateQuadPlus 4 E)).Nondegenerate :=
     k328dd4o_nondegenerate_coordinateQuadPlus 4 E
@@ -1032,7 +909,7 @@ theorem k328det_triD4OddExcluded :
     have h1 : y = eYsl (eYsl.symm y) := (eYsl.apply_symm_apply y).symm
     rw [h1, ← Subgroup.map_center_eq eYsl]
     exact Subgroup.mem_map_of_mem _ hy''
-  rcases k328dd4o_eigenvalue_exists T hω hω3 hT3 hTne with hEig | hEig
+  rcases k328dpuo_eigenvalue_exists T hω hω3 hT3 hTne with hEig | hEig
   · have hdim := k328dd4o_eigenspace_finrank_le hnd hzsl_mem (A := zslGL) hωsq
     have hdim4 : Module.finrank E (Module.End.eigenspace
         (Matrix.toLin' (zslGL : Matrix (Fin 8) (Fin 8) E)) ω) ≤ 4 := by
@@ -1146,16 +1023,6 @@ private theorem k328dg2_pow_eq (p f : ℕ) (hp : p.Prime) (hf : 1 ≤ f)
     · right; rfl
   exact ⟨rfl, hf23⟩
 
-private theorem k328dg2_exists_generator {S : Type} [Group S] [Finite S] {Z : Subgroup S}
-    (hZ : Nat.card Z = 3) :
-    ∃ z : S, z ∈ Z ∧ orderOf z = 3 ∧ Subgroup.zpowers z = Z := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨z, hzord⟩ := exists_prime_orderOf_dvd_card' (G := ↥Z) 3 (by rw [hZ])
-  refine ⟨(z : S), z.2, ?_, ?_⟩
-  · rw [Subgroup.orderOf_coe]; exact hzord
-  · apply Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le_of_mem z.2)
-    rw [Nat.card_zpowers, Subgroup.orderOf_coe, hzord, hZ]
-
 theorem k328det_famG2 :
     ∀ (S : Type) [Group S] [Finite S], IsSimpleGroup S → CFSG.Open.pRank 3 (⊤ : Subgroup S) ≤ 3 →
       ∀ p f : ℕ, LieModel S .G2 0 p f → K328DetPosIn S →
@@ -1169,7 +1036,7 @@ theorem k328det_famG2 :
     have hf1 : 1 ≤ f := hadm.2.1
     have h3le : 3 ≤ p ^ f := hadm.2.2.2
     obtain ⟨Z, X, hpZ, -⟩ := hpos
-    obtain ⟨z, hzZ, hzord, hZzp⟩ := k328dg2_exists_generator hpZ.1
+    obtain ⟨z, hzZ, hzord, hZzp⟩ := covbarsmall_zpowers hpZ.1
     have hCeq : Subgroup.centralizer (Z : Set S) = Subgroup.centralizer ({z} : Set S) := by
       rw [← hZzp, Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
     have hXC : X ≤ Subgroup.centralizer ({z} : Set S) := by
@@ -1339,7 +1206,7 @@ theorem k328det_famTwF4 :
     exact h3
   have hq2 : 2 ≤ 2 ^ f := by
     calc 2 = 2 ^ 1 := by norm_num
-      _ ≤ 2 ^ f := pow_le_pow_right' (by norm_num : 1 ≤ 2) (by omega : 1 ≤ f)
+      _ ≤ 2 ^ f := pow_le_pow_right (by norm_num : 1 ≤ 2) (by omega : 1 ≤ f)
   have hsu3 : (2 ^ f) ^ 6 ≤ k328det_su3 (2 ^ f) := k328df4_su3_ge_six (2 ^ f) hq2
   have hpow : (2 ^ f) ^ 6 ≤ 16547328 := by
     calc (2 ^ f) ^ 6 ≤ k328det_su3 (2 ^ f) := hsu3
@@ -1353,7 +1220,7 @@ theorem k328det_famTwF4 :
     by_contra h
     have h4 : 24 ≤ f * 6 := by omega
     have hge : 2 ^ 24 ≤ 2 ^ (f * 6) :=
-      pow_le_pow_right' (by norm_num : 1 ≤ 2) h4
+      pow_le_pow_right (by norm_num : 1 ≤ 2) h4
     omega
   have hf : f = 3 := le_antisymm hf_le hf3
   simpa [hf] using hLM

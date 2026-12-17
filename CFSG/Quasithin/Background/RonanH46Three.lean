@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.HFL3PRank
 public import CFSG.Quasithin.Background.RonanH44Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 

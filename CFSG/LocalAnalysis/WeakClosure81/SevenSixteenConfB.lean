@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.SevenSixteenConf
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.LocalAnalysis.WeakClosure81.SevenKDefs
 
 public section
 
@@ -11,37 +15,6 @@ open CFSG.LocalAnalysis.WeakClosure81.SevenK
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {V H E : Subgroup G}
-
-omit [Finite G] in
-theorem s716D_mem_normalizer_of_forall {W : Subgroup G} {g : G}
-    (h1 : ∀ t ∈ W, g * t * g⁻¹ ∈ W) (h2 : ∀ t ∈ W, g⁻¹ * t * g ∈ W) :
-    g ∈ Subgroup.normalizer (W : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro t
-  refine ⟨h1 t, fun ht => ?_⟩
-  have h3 := h2 _ ht
-  have e : g⁻¹ * (g * t * g⁻¹) * g = t := by group
-  rwa [e] at h3
-
-omit [Finite G] in
-theorem s716D_le_normalizer_of_le_abelian {I A B : Subgroup G} (hI : IsMulCommutative ↥I)
-    (hA : A ≤ I) (hB : B ≤ I) : A ≤ Subgroup.normalizer (B : Set G) := by
-  intro x hx
-  apply Subgroup.centralizer_le_normalizer
-  rw [Subgroup.mem_centralizer_iff]
-  intro y hy
-  have := hI
-  exact setLike_mul_comm (hB hy) (hA hx)
-
-omit [Finite G] in
-theorem s716D_card_sup_le {A B : Subgroup G} (h : A ≤ Subgroup.normalizer (B : Set G)) :
-    Nat.card ↥(A ⊔ B) ≤ Nat.card ↥A * Nat.card ↥B := by
-  have hmul := Subgroup.coe_mul_of_left_le_normalizer_right A B h
-  have h1 : Nat.card ↑((A ⊔ B : Subgroup G) : Set G) ≤
-      Nat.card ↑(A : Set G) * Nat.card ↑(B : Set G) := by
-    rw [hmul]
-    exact Set.natCard_mul_le
-  exact h1
 
 
 theorem nIn_eq_inf_iSub (h : Hyp716 V H E) {Q : Type} [Group Q] {φ : ↥(kSub V H E) →* Q}
@@ -87,7 +60,7 @@ theorem nIn_eq_inf_iSub (h : Hyp716 V H E) {Q : Type} [Group Q] {φ : ↥(kSub V
       have h1 : φ ⟨n, hAK hnA⟩ ∈ Subgroup.center Q := hcen ⟨n, hAK hnA⟩ hnY
       have h2 : φ ⟨n, hAK hnA⟩ ∈ barSub (kSub V H E) φ (conjSubgroup V (a : G)) :=
         mem_barSub.mpr ⟨_, hnA, rfl⟩
-      rw [barSub_conjSubgroup] at h2
+      rw [DichCfg.w16q_barSub_conjSubgroup] at h2
       have h2' : φ a * φ ⟨n, hAK hnA⟩ * (φ a)⁻¹ ∈ barSub (kSub V H E) φ V :=
         Quasithin.mem_conjSubgroup_iff.mp h2
       have hc : φ a * φ ⟨n, hAK hnA⟩ * (φ a)⁻¹ = φ ⟨n, hAK hnA⟩ := by
@@ -200,7 +173,7 @@ theorem inf_centralizer_conj_eq_bot (h : Hyp716 V H E) {Q : Type} [Group Q]
       simpa using h2
     rw [h1, hx₀m, mul_one, inv_mul_cancel]
   generalize k⁻¹ * x₀ * k = y at hy₁ hy₂ hym ⊢
-  obtain ⟨lb, hlb, xb, hxb, hyx⟩ := mem_sup_of_le_centralizer hXL hy₁
+  obtain ⟨lb, hlb, xb, hxb, hyx⟩ := exists_mul_of_mem_sup_of_le_centralizer hXL hy₁
   obtain ⟨l, hlL, rfl⟩ := mem_barSub.mp hlb
   obtain ⟨x', hx'X, rfl⟩ := mem_barSub.mp hxb
   have hφl : φ l ≠ 1 := by
@@ -313,10 +286,10 @@ theorem iSub_eq_sup_inf_of_kSub_eq (h : Hyp716 V H E) {a b : G} (ha : a ∈ kSub
         sup_le (sup_le (hT _ hV1 inf_le_right) (hT _ hV2 inf_le_right))
           (hT _ hV3 inf_le_right)
       exact hle ht
-    exact s716D_mem_normalizer_of_forall (hconj u hu) (fun t ht => by
+    exact mem_normalizer_of_conj' (hconj u hu) (fun t ht => by
       simpa using hconj u⁻¹ (inv_mem hu) t ht)
   have hIN : iSub V H E ≤ Subgroup.normalizer (I' : Set G) :=
-    s716D_le_normalizer_of_le_abelian hIab le_rfl hI'I
+    uc22pws_le_normalizer hIab le_rfl hI'I
   have hW : kSub V H E ≤ Subgroup.normalizer (I' : Set G) := by
     rw [hK]
     exact sup_le hIN (sup_le (sup_le (hnorm h.mem hV1) (hnorm hAΩ hV2)) (hnorm hBΩ hV3))
@@ -330,10 +303,10 @@ theorem card_iSub_le_pow_three (h : Hyp716 V H E) {a b : G} (ha : a ∈ kSub V H
   have hIab : IsMulCommutative ↥(iSub V H E) := (isElemAbelian_iSub h).1
   have hN12 : V ⊓ iSub V H E ≤
       Subgroup.normalizer ((conjSubgroup V a ⊓ iSub V H E : Subgroup G) : Set G) :=
-    s716D_le_normalizer_of_le_abelian hIab inf_le_right inf_le_right
+    uc22pws_le_normalizer hIab inf_le_right inf_le_right
   have hN3 : (V ⊓ iSub V H E) ⊔ (conjSubgroup V a ⊓ iSub V H E) ≤
       Subgroup.normalizer ((conjSubgroup V b ⊓ iSub V H E : Subgroup G) : Set G) :=
-    s716D_le_normalizer_of_le_abelian hIab (sup_le inf_le_right inf_le_right) inf_le_right
+    uc22pws_le_normalizer hIab (sup_le inf_le_right inf_le_right) inf_le_right
   have ha' := card_conjSubgroup_inf_iSub h ha
   have hb' := card_conjSubgroup_inf_iSub h hb
   calc Nat.card ↥(iSub V H E)
@@ -341,10 +314,10 @@ theorem card_iSub_le_pow_three (h : Hyp716 V H E) {a b : G} (ha : a ∈ kSub V H
           (conjSubgroup V b ⊓ iSub V H E)) :=
         congrArg (fun S : Subgroup G => Nat.card ↥S) hI
     _ ≤ Nat.card ↥((V ⊓ iSub V H E) ⊔ (conjSubgroup V a ⊓ iSub V H E)) *
-          Nat.card ↥(conjSubgroup V b ⊓ iSub V H E) := s716D_card_sup_le hN3
+          Nat.card ↥(conjSubgroup V b ⊓ iSub V H E) := card_sup_le_mul_of_le_normalizer_count33 hN3
     _ ≤ (Nat.card ↥(V ⊓ iSub V H E) * Nat.card ↥(conjSubgroup V a ⊓ iSub V H E)) *
           Nat.card ↥(conjSubgroup V b ⊓ iSub V H E) :=
-        Nat.mul_le_mul_right _ (s716D_card_sup_le hN12)
+        Nat.mul_le_mul_right _ (card_sup_le_mul_of_le_normalizer_count33 hN12)
     _ = Nat.card ↥(V ⊓ iSub V H E) ^ 3 := by rw [ha', hb']; ring
 
 end CFSG.LocalAnalysis.WeakClosure81

@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Vol2.Asc94.He42Spec
 public import CFSG.Quasithin.Vol2.Asc94.He42SE1
 public import CFSG.Quasithin.Vol2.Asc94.He42SE2
 public import CFSG.Quasithin.Vol2.Asc94.He42SE3
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
 
 public section
 
@@ -16,25 +19,6 @@ variable {G : Type} [Group G] [Finite G]
 private lemma he42s7_mem_map_iff {Γ Y : Type} [Group Γ] [Group Y] (f : Γ →* Y) {K : Subgroup Γ}
     (hK : f.ker ≤ K) (g : Γ) : f g ∈ K.map f ↔ g ∈ K := by
   rw [← Subgroup.mem_comap, Subgroup.comap_map_eq_self hK]
-
-private lemma he42s7_isPGroup_two {Γ : Type} [Group Γ] (P : Subgroup Γ)
-    (h : ∀ x ∈ P, x * x = 1) : IsPGroup 2 P := by
-  intro g
-  refine ⟨1, Subtype.ext ?_⟩
-  have h2 := h _ g.2
-  simp [pow_two, h2]
-
-private lemma he42s7_orderOf_two {Γ : Type} [Group Γ] {x : Γ} (hx2 : x * x = 1) (hx1 : x ≠ 1) :
-    orderOf x = 2 := by
-  have h2 : x ^ 2 = 1 := by rw [pow_two]; exact hx2
-  exact orderOf_eq_prime h2 hx1
-
-private lemma he42s7_not_solvable_alt5 : ¬ Group.IsSolvable ↥(alternatingGroup (Fin 5)) := by
-  have h5 : 5 ≤ Nat.card (Fin 5) := by simp
-  have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup h5
-  have : Group.IsPerfect ↥(alternatingGroup (Fin 5)) :=
-    Subgroup.isPerfect_iff.2 (commutator_alternatingGroup_eq_self h5)
-  exact Group.IsPerfect.not_isSolvable _
 
 private lemma he42s7_not_solvable_of_surj {P Q : Type} [Group P] [Group Q] (θ : P →* Q)
     (hθ : Function.Surjective θ) (ψ : P →* Equiv.Perm (Fin 5)) (hker : θ.ker ≤ ψ.ker)
@@ -68,7 +52,7 @@ private lemma he42s7_not_solvable_of_surj {P Q : Type} [Group P] [Group Q] (θ :
     have hp' : p ∈ χ.range := by rw [hrχ]; exact hp
     obtain ⟨q, hq⟩ := MonoidHom.mem_range.1 hp'
     exact ⟨q, Subtype.ext hq⟩
-  exact he42s7_not_solvable_alt5 (Group.isSolvable_of_surjective hf)
+  exact not_isSolvable_alternatingGroup_five (Group.isSolvable_of_surjective hf)
 
 private lemma he42s7_normal_subgroupOf {Γ : Type} [Group Γ] (M N : Subgroup Γ)
     (hN : ∀ m ∈ M, ∀ n ∈ N, m * n = n * m) : (N.subgroupOf M).Normal := by
@@ -190,10 +174,10 @@ theorem HeSetup.centralizer_le_L
     have hjj1 : (⟨j, hjH⟩ : ↥H) ≠ 1 := fun h => hj1 (congrArg Subtype.val h)
     have hord_i : orderOf (eH.symm ⟨i, hiH⟩) = 2 := by
       rw [MulEquiv.orderOf_eq]
-      exact he42s7_orderOf_two hii2 hii1
+      exact OddStandard.Solomon75.sca_orderOf_two hii2 hii1
     have hord_j : orderOf (eH.symm ⟨j, hjH⟩) = 2 := by
       rw [MulEquiv.orderOf_eq]
-      exact he42s7_orderOf_two hjj2 hjj1
+      exact OddStandard.Solomon75.sca_orderOf_two hjj2 hjj1
     have hconj := MonoidHom.map_isConj eH.toMonoidHom
       (CFSG.Quasithin.A94.He42SE.typeL34_isConj hmain.2 hord_i hord_j)
     simp only [MulEquiv.coe_toMonoidHom, MulEquiv.apply_symm_apply] at hconj

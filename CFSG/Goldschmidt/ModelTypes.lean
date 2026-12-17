@@ -7,6 +7,7 @@ public import CFSG.Milestones.CL_LIT_Walter_abelian_Sylow_two_simple
 import CFSG.LieType.CurtisTits.Conclusion
 import CFSG.GH74.KGroups.PSL2
 import CFSG.GH74.Bender.Suzuki
+import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 
 public section
 
@@ -28,15 +29,15 @@ theorem simpleModels_of_mulEquiv {L L' : Type} [Group L] [Group L'] (e : L ≃* 
     (h : SimpleModels L') : SimpleModels L := by
   rcases h with ⟨f, hf, hm⟩ | ⟨f, ho, hf, hm⟩ | ⟨f, hf, hm⟩ |
     ⟨p, f, hp, hp2, hf, h5, h8, hm⟩ | ⟨f, ho, hf, hm⟩ | hJ
-  · exact Or.inl ⟨f, hf, CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e.symm hm⟩
+  · exact Or.inl ⟨f, hf, Blueprint.LieModel.of_mulEquiv e.symm hm⟩
   · exact Or.inr (Or.inl ⟨f, ho, hf,
-      CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e.symm hm⟩)
+      Blueprint.LieModel.of_mulEquiv e.symm hm⟩)
   · exact Or.inr (Or.inr (Or.inl ⟨f, hf,
-      CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e.symm hm⟩))
+      Blueprint.LieModel.of_mulEquiv e.symm hm⟩))
   · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨p, f, hp, hp2, hf, h5, h8,
-      CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e.symm hm⟩)))
+      Blueprint.LieModel.of_mulEquiv e.symm hm⟩)))
   · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨f, ho, hf,
-      CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e.symm hm⟩))))
+      Blueprint.LieModel.of_mulEquiv e.symm hm⟩))))
   · change Nonempty (L' ≃* CFSG.Blueprint.NativeSporadic.J1) at hJ
     change _ ∨ _ ∨ _ ∨ _ ∨ _ ∨ Nonempty (L ≃* CFSG.Blueprint.NativeSporadic.J1)
     obtain ⟨eJ⟩ := hJ
@@ -79,7 +80,7 @@ theorem simpleModels_of_psu3 {L : Type} [Group L] {f : ℕ} (hf : 2 ≤ f)
         (CFSG.Assembly.LowTwoRank.StatedSU 3 (2 ^ f) (GaloisField 2 (2 * f))) :=
     MulEquiv.refl _
   refine Or.inr (Or.inr (Or.inl ⟨f, hf, Or.inl ⟨by decide, ?_⟩⟩))
-  exact ⟨CFSG.ShultStronglyClosedTI.unitaryCover_psu_admissible f hf,
+  exact ⟨RankTwoShapes.statedLieAdmissible_PSU_three_two f hf,
     GaloisField 2 (2 * f), inferInstance, inferInstance, hc,
     ⟨(e.trans (CFSG.ShultStronglyClosedTI.glaSUCanonicalEquivNative f).symm).trans eC⟩⟩
 

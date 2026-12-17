@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.P55.I336.Basic
 public import CFSG.LocalAnalysis.GLTheoremA.P55.I336.ClassTwo
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -45,7 +46,7 @@ theorem class_two_of_inf_centralizer_eq {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
         rw [← hrr, ← hss]
         exact h'⟩⟩
     have hDR : D ≤ Subgroup.normalizer (R : Set G) := by
-      refine le_normalizer_of_forall_mem fun d hd r hr => ?_
+      refine le_normalizer_of_forall_conj fun d hd r hr => ?_
       obtain ⟨r', hr', rfl⟩ := hr
       have hσ := CFSG.SectionRank.Ccomm.char_apply_mem hAc
         (T.normalizerMonoidHom ⟨d, hDT hd⟩) hr'

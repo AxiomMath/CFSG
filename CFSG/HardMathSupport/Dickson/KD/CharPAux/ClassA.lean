@@ -18,10 +18,11 @@ variable {n : ℕ} {K : Type} [Field K]
     Matrix.SpecialLinearGroup (Fin n) K →* Module.End K (Fin n → K) where
   toFun s := Matrix.toLin' (s : Matrix (Fin n) (Fin n) K)
   map_one' := by
-    rw [Matrix.SpecialLinearGroup.coe_one, Matrix.toLin'_one]
+    rw [Matrix.SpecialLinearGroup.coe_one, Matrix.toLin'_apply', Matrix.mulVecLin_one]
     rfl
   map_mul' a b := by
-    rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.toLin'_mul, Module.End.mul_eq_comp]
+    rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.toLin'_apply', Matrix.mulVecLin_mul, Module.End.mul_eq_comp]
+    rfl
 
 theorem slRep_injective : Function.Injective (slRep n K) := fun _a _b h =>
   Subtype.ext (Matrix.toLin'.injective h)
@@ -36,22 +37,22 @@ theorem tvSL_mem_flagSub {N : Matrix (Fin n) (Fin n) K} {w ψ : Fin n → K} (h 
     tvSL w ψ h ∈ flagSub (slRep n K) (Matrix.toLin' N) := by
   show InFlag (Matrix.toLin' N) (Matrix.toLin' ((tvSL w ψ h : Matrix.SpecialLinearGroup (Fin n) K) :
     Matrix (Fin n) (Fin n) K))
-  rw [coe_tvSL, map_add, Matrix.toLin'_one]
+  rw [coe_tvSL, map_add, Matrix.toLin'_apply' (1 : Matrix (Fin n) (Fin n) K), Matrix.mulVecLin_one]
   refine inFlag_one_add ?_ ?_ ?_
   · rw [toLin'_mul_eq, toLin'_mul_eq, zN_eq_zero hψ, Nz_eq_zero hw]
   · intro x _
-    rw [Matrix.toLin'_apply, vecMulVec_mulVec]
+    rw [Matrix.toLin'_apply' (vecMulVec w ψ), Matrix.mulVecLin_apply, vecMulVec_mulVec]
     simp only [op_smul_eq_smul]
     exact Submodule.smul_mem _ _ (mem_Wsp_iff.1 hw)
   · intro x hx
-    rw [Matrix.toLin'_apply, vecMulVec_mulVec, dot_eq_zero_of_mem (mem_Wsp_iff.2 hx) hψ]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, vecMulVec_mulVec, dot_eq_zero_of_mem (mem_Wsp_iff.2 hx) hψ]
     simp
 
 theorem uni_mem_flagSub {N : Matrix (Fin n) (Fin n) K} {s : Matrix.SpecialLinearGroup (Fin n) K}
     {t : K} (hs : (s : Matrix (Fin n) (Fin n) K) = 1 + t • N) :
     s ∈ flagSub (slRep n K) (Matrix.toLin' N) := by
   show InFlag (Matrix.toLin' N) (Matrix.toLin' (s : Matrix (Fin n) (Fin n) K))
-  rw [hs, map_add, Matrix.toLin'_one, map_smul]
+  rw [hs, map_add, Matrix.toLin'_apply' (1 : Matrix (Fin n) (Fin n) K), Matrix.mulVecLin_one, map_smul]
   refine inFlag_one_add ?_ ?_ ?_
   · rw [smul_mul_assoc, mul_smul_comm]
   · intro x hx

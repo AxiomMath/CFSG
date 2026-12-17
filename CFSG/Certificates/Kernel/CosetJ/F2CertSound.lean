@@ -3,6 +3,8 @@ module
 public import CFSG.Sporadic.Co1.Cover.Fox
 public import CFSG.Sporadic.Schreier.J4SCols
 public import CFSG.Certificates.Kernel.CosetJ.F2Bits
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -49,7 +51,7 @@ theorem formOK_sound {S₁ S₂ S₃ S₄ a b : Array ℕ}
     have hqi := qi.isLt
     have hqj := qj.isLt
     have hn : 11 * qi.val + qj.val < 121 := by omega
-    simp only [natXor_eq, Nat.testBit_xor, ind_xor]
+    simp only [CFSG.raw_xor, Nat.testBit_xor, ind_xor]
     rw [hsp _ _ _ (rowSym_lt hn), hsp _ _ _ (rowDiag_lt hn), hsp _ _ _ (rowInv_lt _ hn),
       hsp _ _ _ (rowInv_lt _ hn), ind_testBit_rowSym hqi hqj hci hcj,
       ind_testBit_rowDiag hqj hcj, ind_testBit_rowInv _ hqi hqj hci hcj,
@@ -207,7 +209,7 @@ theorem getW_eq : ∀ (ws : List (List Bool)) (i : ℕ),
 theorem rowFox_eq (a b : List ℕ) (ws : List (List Bool)) (q : ℕ) :
     rowFox a b ws q = foxW a b (ws.getD (q / 11) []) (2 ^ (q % 11)) >>> 11 := by
   unfold rowFox
-  rw [getW_eq, natDiv_eq, natMod_eq, natShiftLeft_eq, Nat.one_shiftLeft]
+  rw [getW_eq, ndiv_eq, nmod_eq, r_shl, Nat.one_shiftLeft]
   rfl
 
 theorem wordsPos_getD (i : Fin 6) : ((List.finRange 6).map wordsPos).getD i.val [] = wordsPos i := by

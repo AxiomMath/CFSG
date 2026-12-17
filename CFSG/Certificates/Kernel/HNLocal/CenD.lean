@@ -4,6 +4,7 @@ public import Certificates.Data.Kernel.HNLocalD
 public import CFSG.Certificates.Kernel.HNLocal.Defs
 import all CFSG.Certificates.Kernel.HNLocal.Cen
 import all CFSG.Certificates.Kernel.HNLocal.CenV
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -31,7 +32,7 @@ private theorem cenVD_succ {vm : Nat → Nat → Nat} {PC TG : Nat → Nat} {D :
       (letB (vm v (PC k)) (fun v' => cenVD vm PC TG D nb U n (Nat.succ k) v'
         (Nat.add idx (Nat.shiftLeft (nat_lit 1) k))))
       (cenVD vm PC TG D nb U n (Nat.succ k) v idx) = true := h
-  obtain ⟨h1, h2⟩ := CenPf.bAndT h'
+  obtain ⟨h1, h2⟩ := SporSch.Pf.band_t h'
   rw [CenPf.letB_eq] at h2
   exact ⟨h1, h2⟩
 
@@ -118,8 +119,8 @@ theorem cenDL_sound {PC RP TG : Nat → Nat} {np k : Nat}
           ONE RM d0 k 0,
           cenDL (mulR 5 13 1729 133 9 L H CM RM) (vecR 5 13 1729 133 9 LV HV RM) PC RP TG np ONE RM
             k D)) = true := h
-    obtain ⟨hlt, h'⟩ := CenPf.bAndT h'
-    obtain ⟨hcen, hrest⟩ := CenPf.bAndT h'
+    obtain ⟨hlt, h'⟩ := SporSch.Pf.band_t h'
+    obtain ⟨hcen, hrest⟩ := SporSch.Pf.band_t h'
     rcases List.mem_cons.1 hd with rfl | hd
     · have hlt' : d < 2 ^ k := by
         have h1 : d.succ ≤ 1 <<< k := Nat.le_of_ble_eq_true hlt

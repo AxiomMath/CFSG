@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartOne.KE.TwoA2Exchange
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Assembly.RankThreeEvenDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public noncomputable section
 
@@ -70,9 +72,9 @@ theorem two_family_exchange'
   have hN₂H : H ≤ Subgroup.normalizer (Q₂ : Set (ModGL τ L)) :=
     KE.torusGroup_le_normalizer_rootSpan hS₂
   have hQ₂N₁ : Q₂ ≤ Subgroup.normalizer (Q₁ : Set (ModGL τ L)) := fun x hx =>
-    mem_normalizer_of_forall_commute fun k hk => hcom21 x hx k hk
+    mem_normalizer_of_commutes fun k hk => hcom21 x hx k hk
   have hQ₁N₂ : Q₁ ≤ Subgroup.normalizer (Q₂ : Set (ModGL τ L)) := fun x hx =>
-    mem_normalizer_of_forall_commute fun k hk => hcomm x hx k hk
+    mem_normalizer_of_commutes fun k hk => hcomm x hx k hk
   have hN₁ : H ⊔ rootSpan τ L (S₁ ∪ S₂) ≤ Subgroup.normalizer (Q₁ : Set (ModGL τ L)) := by
     rw [rootSpan_union_eq]
     exact sup_le hN₁H (sup_le Subgroup.le_normalizer hQ₂N₁)

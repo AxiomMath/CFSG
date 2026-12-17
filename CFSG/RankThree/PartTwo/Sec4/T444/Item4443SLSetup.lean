@@ -7,6 +7,7 @@ import CFSG.RankThree.PartTwo.KFacts.KS18OuterCore
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.RankThree.PartTwo.Sec4.T444.Basic
 import CFSG.Fischer.Classification.Recognition.PSU6
+import CFSG.Shared.RankThree.PartTwo.Setup
 
 public section
 
@@ -20,7 +21,7 @@ variable {G : Type} [Group G] [Finite G]
 
 theorem ctx444_subgroupOf {A M H : Subgroup G} (h : Ctx444 G A M)
     (hH : H ∈ Late.scriptH₀ A M) : Ctx444 H (A.subgroupOf H) ((H ⊓ M).subgroupOf H) where
-  sectionFourHyp := sectionFourHyp_subgroup h.sectionFourHyp H
+  sectionFourHyp := Census.sectionFourHyp_subgroup h.sectionFourHyp H
   isE27 := Sec18.isE27_subgroupOf h.isE27 (Sec18.le_of_mem_scriptH₀ hH)
   lt_top := by
     refine lt_top_iff_ne_top.mpr fun heq => Sec18.inf_ne_of_mem_scriptH₀ hH
@@ -128,7 +129,7 @@ theorem forall_mem_pCoreOf_of_commutator_ne {X : Type} [Group X] [Finite X] {I Q
         (c ⟨x, hx⟩ * (⟨x, hx⟩ : I)⁻¹)⁻¹ := by group
     rw [h3] at h2
     have h4 := Subgroup.inv_mem _ h2
-    rw [inv_inv, Sec18.mem_pCore_iff_mem_pCoreOf] at h4
+    rw [inv_inv, Sec15.Push153.mem_pCore_iff_mem_pCoreOf] at h4
     simpa [hcx] using h4
 
 end CFSG.RankThree.PartTwo.Sec4.Item4443SL

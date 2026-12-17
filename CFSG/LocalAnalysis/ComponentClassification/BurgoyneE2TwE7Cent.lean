@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneE2TwE7Orbit
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneE2Diag
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalTrialityD4CubeReturn
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Shared.LieType.Chevalley.E7SupportedBruhatTorus
+import CFSG.Shared.LieType.Chevalley.LangRootRankOneTorus
 
 public noncomputable section
 
@@ -19,13 +21,6 @@ open CFSG.LieType.Chevalley.OrthogonalSemilinearFixedRootDatum
 section Torus
 
 variable {τ : Tag} {M : Type} [Field M]
-
-theorem torusRootChar_rootTorusSL2 {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β) (c : Mˣ)
-    (j : Fin τ.rank) :
-    torusRootChar (rootTorusSL2 τ M β c) (Pi.single j 1) =
-      ((c ^ corootPair β (Pi.single j 1) : Mˣ) : M) := by
-  obtain ⟨-, -, -, -, h5, -⟩ := exceptional_Lang_root_rank_one_torus_transport τ M hβ
-  exact torusRootChar_eq_of_apply (isRoot_single τ j) ((h5 c).2 _ (isRoot_single τ j))
 
 theorem exists_commute_rootTorus_prod {x : ModGL τ M} (ζ : Mˣ)
     (Γ : List ((Fin τ.rank → ℤ) × ℤ)) (hΓ : ∀ y ∈ Γ, IsRoot τ y.1)
@@ -82,7 +77,7 @@ theorem mem_torusGroup_of_commute_rootTorus {τ : Tag} (hτ : τ = .E6 ∨ τ = 
     obtain ⟨j, -, rfl⟩ := List.mem_map.1 hq
     exact torusElt_mem_torusGroup j _
   have hPeq : P = rootDiagUnit τ (fun j => ζ ^ zc j) := eq_of_torusRootChar_single hPT hdz
-    fun j => by rw [hPχ j, torusRootChar_rootDiagUnit _ (isRoot_single τ j), rootChar_single']
+    fun j => by rw [hPχ j, torusRootChar_rootDiagUnit _ (isRoot_single τ j), RankThree.PartOne.KE.CTTorus.rootChar_single]
   rw [← toralCentralizer_eq_torusGroup_of_regular hτ hℓ hℓ7 hζ zc fun α hα hdvd => ?_]
   · refine Subgroup.mem_inf.2 ⟨hz, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
     rw [← hPeq]

@@ -2,6 +2,11 @@ module
 
 public import CFSG.Sporadic.SuzOddCore.CharClassA
 public import CFSG.Sporadic.SuzOddCore.GammaBound
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import Certificates.Kernel.Sporadic.OddCore.SuzGamFacts
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -78,7 +83,7 @@ theorem autMap_conj_eq
   set h := gOf ((g : Equiv.Perm (Fin 22880)) 0) with hdef
   have hh : (h : Equiv.Perm (Fin 22880)) 0 = (g : Equiv.Perm (Fin 22880)) 0 := gOf_spec _
   have hk : ((h⁻¹ * g : suzP) : Equiv.Perm (Fin 22880)) 0 = 0 := by
-    rw [Subgroup.coe_mul, Subgroup.coe_inv, Equiv.Perm.mul_apply, ← hh, perm_inv_apply_self]
+    rw [Subgroup.coe_mul, Subgroup.coe_inv, Equiv.Perm.mul_apply, ← hh, ComponentClassification.SolMax.NFOrb.perm_inv_apply]
   have e : g = h * (h⁻¹ * g) := by group
   rw [suzTheta3, ← hdef]
   conv_lhs => rw [e]
@@ -129,15 +134,6 @@ theorem suzTheta3_unique
   funext i
   rw [← gOf_spec i, heq, h0, autMap_conj_eq, gOf_spec]
 
-theorem commutator_eq_bot_iff {G : Type*} [Group G] {H K : Subgroup G} :
-    ⁅H, K⁆ = ⊥ ↔ ∀ h ∈ H, ∀ k ∈ K, h * k = k * h := by
-  rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
-  constructor
-  · intro hle h hh k hk
-    exact (Subgroup.mem_centralizer_iff.1 (hle hh) k hk).symm
-  · intro h x hx
-    exact Subgroup.mem_centralizer_iff.2 fun k hk => (h x hx k hk).symm
-
 theorem commutator_autMap (α : MulAut suzP) (H K : Subgroup suzP) :
     ⁅autMap α H, autMap α K⁆ = ⊥ ↔ ⁅H, K⁆ = ⊥ := by
   rw [autMap, autMap, ← Subgroup.map_commutator]
@@ -146,39 +142,6 @@ theorem commutator_autMap (α : MulAut suzP) (H K : Subgroup suzP) :
     exact (Subgroup.map_eq_bot_iff_of_injective _ α.injective).1 h
   · intro h
     rw [h, Subgroup.map_bot]
-
-theorem conj_eq_of_order_three {G : Type*} [Group G] {z y : G} (hz : z ^ 3 = 1)
-    (hy : orderOf y = 3) (h : z * y * z⁻¹ ∈ Subgroup.zpowers y) : z * y * z⁻¹ = y := by
-  have hy3 : y ^ 3 = 1 := by rw [← hy]; exact pow_orderOf_eq_one y
-  have hy1 : y ≠ 1 := by
-    intro h1
-    rw [h1, orderOf_one] at hy
-    norm_num at hy
-  rcases mem_zpowers_three hy h with h1 | h1 | h1
-  · exfalso
-    apply hy1
-    have := congrArg (fun w => z⁻¹ * w * z) h1
-    simpa [mul_assoc] using this
-  · exact h1
-  · exfalso
-    apply hy1
-    have hc : ∀ n : ℕ, z ^ n * y * (z ^ n)⁻¹ = y ^ (2 ^ n) := by
-      intro n
-      induction n with
-      | zero => simp
-      | succ n ih =>
-        calc z ^ (n + 1) * y * (z ^ (n + 1))⁻¹ = z * (z ^ n * y * (z ^ n)⁻¹) * z⁻¹ := by group
-          _ = z * y ^ (2 ^ n) * z⁻¹ := by rw [ih]
-          _ = (z * y * z⁻¹) ^ (2 ^ n) := by
-            rw [← MulAut.conj_apply, ← MulAut.conj_apply, map_pow]
-          _ = y ^ (2 ^ (n + 1)) := by rw [h1, ← pow_two, ← pow_mul, pow_succ, mul_comm]
-    have h3 := hc 3
-    rw [hz, one_mul, inv_one, mul_one] at h3
-    have : y ^ 8 = y ^ 2 := by
-      rw [show 8 = 3 * 2 + 2 by norm_num, pow_add, pow_mul, hy3, one_pow, one_mul]
-    have hy2 : y = y ^ 2 := by rw [← this]; simpa using h3
-    have := congrArg (fun w => y⁻¹ * w) hy2
-    simpa [pow_two] using this.symm
 
 theorem suzZ_pow_three' :
     zP ^ 3 = 1 := Subtype.ext (by
@@ -194,13 +157,13 @@ theorem mem_delta_iff_commutator
     rw [suzTheta3, suzQP_eq, autMap, MonoidHom.map_zpowers]
     rfl
   have hy : orderOf (g * zP * g⁻¹) = 3 := by
-    rw [orderOf_conj_eq, ← Subgroup.orderOf_coe]
+    rw [Monster.GMS.orderOf_conj_aux, ← Subgroup.orderOf_coe]
     exact orderOf_suzZ
   constructor
   · intro hjΔ
     have h0 : ((g⁻¹ * zP * g : suzP) : Equiv.Perm (Fin 22880)) 0 = 0 := by
       simp only [Subgroup.coe_mul, Subgroup.coe_inv, Equiv.Perm.mul_apply, hgj]
-      rw [show (zP : Equiv.Perm (Fin 22880)) j = j from hjΔ.1, ← hgj, perm_inv_apply_self]
+      rw [show (zP : Equiv.Perm (Fin 22880)) j = j from hjΔ.1, ← hgj, ComponentClassification.SolMax.NFOrb.perm_inv_apply]
     have hfix := autMap_conj_of_zero h0
     have hn : zP * (g * zP * g⁻¹) * zP⁻¹ ∈ Subgroup.zpowers (g * zP * g⁻¹) := by
       have hmem : g⁻¹ * zP * g * zP * (g⁻¹ * zP * g)⁻¹ ∈ suzQP := by
@@ -214,8 +177,8 @@ theorem mem_delta_iff_commutator
         rw [← MulAut.conj_apply, ← MulAut.conj_apply, map_zpow]
       rw [e, hk]
       group
-    have hc := conj_eq_of_order_three suzZ_pow_three' hy hn
-    rw [commutator_eq_bot_iff, hθ]
+    have hc := StandardType.QTwo.conj_eq_self_of_pow_three suzZ_pow_three' hy hn
+    rw [commutator_eq_bot_iff_commute, hθ]
     intro a ha b hb
     rw [suzQP_eq] at ha
     obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
@@ -226,7 +189,7 @@ theorem mem_delta_iff_commutator
         _ = (g * zP * g⁻¹) * zP := by rw [hc]
     exact (hcomm.zpow_zpow m n).eq
   · intro h
-    rw [commutator_eq_bot_iff, hθ] at h
+    rw [commutator_eq_bot_iff_commute, hθ] at h
     have hc := h zP (by rw [suzQP_eq]; exact Subgroup.mem_zpowers _) (g * zP * g⁻¹)
       (Subgroup.mem_zpowers _)
     have hnorm : autMap (MulAut.conj (g⁻¹ * zP * g)) suzQP = suzQP := by
@@ -246,11 +209,6 @@ theorem mem_delta_iff_commutator
     rw [perm_apply_inv_self, hgj] at this
     exact ⟨this, hj⟩
 
-theorem suzP_adj_iff
-    {g : Equiv.Perm (Fin 22880)} (hg : g ∈ suzP) (x y : Fin 22880) :
-    suzGamma.Adj (g x) (g y) ↔ suzGamma.Adj x y :=
-  suzGamma_adj_map hg x y
-
 theorem adj_iff_commutator
     {i j : Fin 22880} (hij : i ≠ j) :
     suzGamma.Adj i j ↔ ⁅suzTheta3 i, suzTheta3 j⁆ = ⊥ := by
@@ -262,9 +220,9 @@ theorem adj_iff_commutator
     intro h0
     apply hij
     rw [← hhi, ← hj', h0]
-  rw [← hhi, ← hj', suzP_adj_iff h.2, hhi, ← hj'] at *
+  rw [← hhi, ← hj', CFSG.Sporadic.SuzOddCore.suzGamma_adj_map h.2, hhi, ← hj'] at *
   rw [suzTheta3_equivariant, suzTheta3_equivariant, suzTheta3_zero, commutator_autMap]
-  rw [suzGamma_adj_zero]
+  rw [CertificateChecks.KernelSpor.OddCore.SGam.suzGamma_adj_zero]
   exact mem_delta_iff_commutator hj'0
 
 end CFSG.Sporadic.SuzOddCore

@@ -5,6 +5,8 @@ public import CFSG.Certificates.SchreierPointSift
 public import CFSG.Certificates.SchreierChainOrder
 public import CFSG.Monster.B.Co2.BFS
 public import Mathlib.Data.List.GetD
+import CFSG.Mathlib.Data.Array
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Nat
 
 public noncomputable section
 
@@ -86,10 +88,6 @@ theorem prep_of_peq {t u : Array ℕ} {g : Equiv.Perm (Fin n)} (h : peq n t u = 
   have := allBelowN_spec h x.2
   rw [beq_iff_eq] at this
   rw [this, hu x]
-
-theorem getElem!_map' {α β : Type*} [Inhabited α] [Inhabited β] (f : α → β) (a : Array α) {i : ℕ}
-    (hi : i < a.size) : (a.map f)[i]! = f a[i]! := by
-  rw [getElem!_pos (a.map f) i (by simpa using hi), Array.getElem_map, getElem!_pos a i hi]
 
 theorem stepsOf_getElem {S : Array (Array ℕ)} {base : Array ℕ} {i : ℕ} (hi : i < base.size) :
     (stepsOf n S base)[i]! = levSteps S (pinvs n S) base i := by
@@ -527,13 +525,6 @@ theorem trInvApp_eq {i : ℕ} (hi : i < Q.baseCount) : ∀ fuel k, k < fuel →
 
 end Facts
 
-theorem schreierSiftSucceeds_cons_some (b : Fin n) (q : SchreierOrbitState n)
-    (levels : List (Fin n × SchreierOrbitState n)) (h t : Equiv.Perm (Fin n))
-    (ht : q.transversal? (h b) = some t) :
-    schreierSiftSucceeds ((b, q) :: levels) h = schreierSiftSucceeds levels (t⁻¹ * h) := by
-  unfold schreierSiftSucceeds
-  rw [schreierSiftResidual_available b q levels h t ht]
-
 theorem schreierPointSiftSucceeds_cons_some (b : Fin n) (q : SchreierOrbitState n)
     (levels : List (Fin n × SchreierOrbitState n)) (h t : Equiv.Perm (Fin n))
     (ht : q.transversal? (h b) = some t) :
@@ -603,9 +594,9 @@ theorem psift_sound (hcover : full = true → ∀ x : Fin n, ∃ t < pts.size, p
     have ht := hA.transversal_of_lt hF hlb hk
     rw [hpts] at ht
     rw [schreierPointSiftSucceeds_cons_some _ _ _ _ _ ht,
-      schreierSiftSucceeds_cons_some _ _ _ _ _ ht]
+      ChainArrays.schreierSiftSucceeds_cons_some _ _ _ _ _ ht]
     refine ih (l + 1) (by omega) _ _ (by rw [Array.size_map, hsz]) (fun t htp => ?_) hs
-    rw [getElem!_map' _ _ (by rw [hsz]; exact htp), hG t htp,
+    rw [getElem!_map_of_lt _ _ (by rw [hsz]; exact htp), hG t htp,
       hA.trInvApp_eq hF hlb _ _ hk hk _ (Fin.isLt _), Equiv.Perm.mul_apply]
 
 end Facts
@@ -632,7 +623,7 @@ theorem schreierImgs_spec {i : ℕ} (hi : i < Q.baseCount) {h j : ℕ}
           (((levT Q S base i k)⁻¹ * (Q.levelSteps i)[j] * levT Q S base i h)
             ⟨pts[t]!, hF.pts_lt t ht⟩ : ℕ) := by
   refine ⟨by simp [schreierImgs], fun t ht => ?_⟩
-  rw [schreierImgs, getElem!_map' _ _ ht, hA.trApp_eq hF hi _ _ hh hh _ (hF.pts_lt t ht),
+  rw [schreierImgs, getElem!_map_of_lt _ _ ht, hA.trApp_eq hF hi _ _ hh hh _ (hF.pts_lt t ht),
     (hA.prep_steps hF hi hj).apply (Fin.isLt _), hA.trInvApp_eq hF hi _ _ hk hk _ (Fin.isLt _),
     Equiv.Perm.mul_apply, Equiv.Perm.mul_apply]
 
@@ -711,7 +702,7 @@ theorem validSchreier_of_fullChainOK {Q : RawSchreierDatum n} {m : ℕ}
   refine ⟨?_, fun i => hA.orbitSize_eq hF i.2⟩
   have hcover : true = true → ∀ x : Fin n, ∃ t < (pid n).size, (pid n)[t]! = x := by
     intro _ x
-    exact ⟨x, by simp [pid], by rw [pid_get x.2]⟩
+    exact ⟨x, by simp [pid], by rw [KS.PW.pid_get' x.2]⟩
   rw [validSchreier_iff]
   refine ⟨hA.initial, hA.words, fun s hs => ?_, fun i x tx htx s hs => ?_⟩
   · rw [hA.levelGenerators_eq hF le_rfl, List.mem_map] at hs

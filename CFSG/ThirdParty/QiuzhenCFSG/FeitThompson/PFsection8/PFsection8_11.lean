@@ -78,49 +78,6 @@ private theorem theorem_8_11_section15MFSubgroup
   simpa [section16MFSubgroup, section15MFSubgroup,
     section16NilpotentNormalHallIn, section15NilpotentNormalHallIn] using hMF
 
-private theorem theorem_8_11_mf_hall_in_ambientDerived
-    {G : Type u} [Group G] [Finite G] [IsMinCE G]
-    {M MF : Subgroup G}
-    (hM : M ∈ section9MaximalSubgroups G)
-    (hMF : section16MFSubgroup M MF) :
-    IsHallSubgroup (subgroupPrimeSet MF)
-      (MF.subgroupOf (ambientDerivedSubgroup M)) := by
-  classical
-  let D : Subgroup G := ambientDerivedSubgroup M
-  have hMF15 : section15MFSubgroup M MF :=
-    theorem_8_11_section15MFSubgroup (G := G) hMF
-  have hMFleD : MF ≤ D := by
-    simpa [D] using (corollary_15_5_c (G := G) hM hMF15).1
-  rcases hMF.1 with ⟨hMFM, _hMFnormM, _hMFnil, hMFHallM⟩
-  let Dsub : Subgroup M := D.subgroupOf M
-  have hMFcardM : Nat.card (MF.subgroupOf M) = Nat.card MF :=
-    natCard_subgroupOf_eq MF M hMFM
-  have hMFcardD : Nat.card (MF.subgroupOf D) = Nat.card MF :=
-    natCard_subgroupOf_eq MF D hMFleD
-  have hDleM : D ≤ M := by
-    simpa [D] using (section12_ambientDerivedSubgroup_le (G := G) (E := M))
-  have hMFsub_le_Dsub : MF.subgroupOf M ≤ Dsub := by
-    intro x hx
-    exact hMFleD hx
-  refine isHallSubgroup_of (G := D) (π := subgroupPrimeSet MF)
-    (H := MF.subgroupOf D) ?_ ?_
-  · intro p hp
-    exact hMFHallM.p_in_pi_of_p_dvd_card p
-      (by simpa [hMFcardM, hMFcardD] using hp)
-  · intro p hpπ hpidx
-    have hrel_eq :
-        (MF.subgroupOf D).index = (MF.subgroupOf M).relIndex Dsub := by
-      have hsub :=
-        Subgroup.relIndex_subgroupOf (H := MF) (K := D) (L := M) hDleM
-      simpa [Dsub, Subgroup.relIndex] using hsub.symm
-    have hidx_dvd :
-        (MF.subgroupOf D).index ∣ (MF.subgroupOf M).index := by
-      have hrel_dvd :
-          (MF.subgroupOf M).relIndex Dsub ∣ (MF.subgroupOf M).index :=
-        Subgroup.relIndex_dvd_index_of_le hMFsub_le_Dsub
-      simpa [hrel_eq] using hrel_dvd
-    exact (hMFHallM.p_in_pi_of_p_dvd_index p (hpidx.trans hidx_dvd)) hpπ
-
 private theorem theorem_8_11_hall_trans
     {G : Type u} [Group G] [Finite G]
     {H D : Subgroup G}
@@ -194,7 +151,7 @@ private theorem theorem_8_11_conclusion_of_derived_eq_msigma
     (corollary_15_5_c (G := G) hM hMF15).1
   have hMFHallD : IsHallSubgroup (subgroupPrimeSet MF)
       (MF.subgroupOf (ambientDerivedSubgroup M)) :=
-    theorem_8_11_mf_hall_in_ambientDerived (G := G) hM hMF
+    section16_mf_hallSubgroup_in_ambientDerived (G := G) hM hMF
   refine ⟨theorem_8_11_normalizer_le_of_eq_msigma (G := G) hM hMs_eq_sigma,
     ?_, ?_⟩
   · exact theorem_8_11_hall_trans (G := G) hMFleD hMFHallD hDHall
@@ -292,7 +249,7 @@ public theorem theorem_8_11_msChoice_of_source
     rcases hBG with hTypeI | hTypeII | hTypeIII | hTypeIV | hTypeV
     · exact Or.inl ⟨Or.inl hTypeI, hMs_eq⟩
     · exact False.elim
-        (hnotII (theorem_8_8_typeII_to_source_public (G := G) hM hMF hTypeII))
+        (hnotII (theorem_8_8_typeII_to_source_of_canonical (G := G) hM hMF hTypeII))
     · exact False.elim
         (hnotIII (theorem_8_8_typeIII_to_source_public (G := G) hM hMF hTypeIII))
     · exact False.elim
@@ -302,7 +259,7 @@ public theorem theorem_8_11_msChoice_of_source
   · rcases hII with ⟨hnotI, _hSrcII, hnotIII, hnotIV, hnotV, hMs_eq⟩
     rcases hBG with hTypeI | hTypeII | hTypeIII | hTypeIV | hTypeV
     · exact False.elim
-        (hnotI (theorem_8_8_typeI_to_source_public (G := G) hM hMF hTypeI))
+        (hnotI (theorem_8_8_typeI_to_source (G := G) hM hMF hTypeI))
     · exact Or.inl ⟨Or.inr (Or.inl hTypeII), hMs_eq⟩
     · exact False.elim
         (hnotIII (theorem_8_8_typeIII_to_source_public (G := G) hM hMF hTypeIII))
@@ -313,9 +270,9 @@ public theorem theorem_8_11_msChoice_of_source
   · rcases hIII with ⟨hnotI, hnotII, _hSrcIII, hnotIV, hnotV, hMs_eq⟩
     rcases hBG with hTypeI | hTypeII | hTypeIII | hTypeIV | hTypeV
     · exact False.elim
-        (hnotI (theorem_8_8_typeI_to_source_public (G := G) hM hMF hTypeI))
+        (hnotI (theorem_8_8_typeI_to_source (G := G) hM hMF hTypeI))
     · exact False.elim
-        (hnotII (theorem_8_8_typeII_to_source_public (G := G) hM hMF hTypeII))
+        (hnotII (theorem_8_8_typeII_to_source_of_canonical (G := G) hM hMF hTypeII))
     · exact Or.inr ⟨Or.inl hTypeIII, hMs_eq⟩
     · exact False.elim
         (hnotIV (theorem_8_8_typeIV_to_source_public (G := G) hM hMF hTypeIV))
@@ -324,9 +281,9 @@ public theorem theorem_8_11_msChoice_of_source
   · rcases hIV with ⟨hnotI, hnotII, hnotIII, _hSrcIV, hnotV, hMs_eq⟩
     rcases hBG with hTypeI | hTypeII | hTypeIII | hTypeIV | hTypeV
     · exact False.elim
-        (hnotI (theorem_8_8_typeI_to_source_public (G := G) hM hMF hTypeI))
+        (hnotI (theorem_8_8_typeI_to_source (G := G) hM hMF hTypeI))
     · exact False.elim
-        (hnotII (theorem_8_8_typeII_to_source_public (G := G) hM hMF hTypeII))
+        (hnotII (theorem_8_8_typeII_to_source_of_canonical (G := G) hM hMF hTypeII))
     · exact False.elim
         (hnotIII (theorem_8_8_typeIII_to_source_public (G := G) hM hMF hTypeIII))
     · exact Or.inr ⟨Or.inr hTypeIV, hMs_eq⟩
@@ -335,9 +292,9 @@ public theorem theorem_8_11_msChoice_of_source
   · rcases hV with ⟨hnotI, hnotII, hnotIII, hnotIV, _hSrcV, hMs_eq⟩
     rcases hBG with hTypeI | hTypeII | hTypeIII | hTypeIV | hTypeV
     · exact False.elim
-        (hnotI (theorem_8_8_typeI_to_source_public (G := G) hM hMF hTypeI))
+        (hnotI (theorem_8_8_typeI_to_source (G := G) hM hMF hTypeI))
     · exact False.elim
-        (hnotII (theorem_8_8_typeII_to_source_public (G := G) hM hMF hTypeII))
+        (hnotII (theorem_8_8_typeII_to_source_of_canonical (G := G) hM hMF hTypeII))
     · exact False.elim
         (hnotIII (theorem_8_8_typeIII_to_source_public (G := G) hM hMF hTypeIII))
     · exact False.elim

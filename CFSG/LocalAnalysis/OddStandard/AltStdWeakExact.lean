@@ -3,6 +3,11 @@ module
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecLookupConsAlt
 public import CFSG.LocalAnalysis.OddStandard.AltStdWeakShape
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -19,7 +24,7 @@ theorem card_mul_card_le_of_weakShape (h : WeakShape t A m) (hm : 5 ≤ m) :
       Nat.card (centralizer ({t} : Set X)) := by
   set D := centralizer (A : Set X) ⊓ centralizer ({t} : Set X) with hD
   obtain ⟨e⟩ := h.iso
-  have hZ : center A = ⊥ := center_eq_bot_of_alt (by omega) e
+  have hZ : center A = ⊥ := center_eq_bot_of_mulEquiv_alt (by omega) e
   have hDA : ∀ x ∈ D, x ∈ A → x = 1 := by
     intro x hxD hxA
     have : (⟨x, hxA⟩ : A) ∈ center A := by
@@ -52,7 +57,7 @@ theorem card_mul_card_le_of_weakShape (h : WeakShape t A m) (hm : 5 ≤ m) :
 theorem WeakShape.exactShape_of_card_centralizer_le (h : WeakShape t A m) (hm : 5 ≤ m)
     (hC : Nat.card (centralizer ({t} : Set X)) ≤ 2 * m.factorial) : ExactShape t A m := by
   obtain ⟨e⟩ := h.iso
-  have hcA : Nat.card A = m.factorial / 2 := card_eq_of_equiv_alt (by omega) e
+  have hcA : Nat.card A = m.factorial / 2 := card_of_alt (by omega) e
   have h1 := card_mul_card_le_of_weakShape h hm
   have h2 : 2 ∣ m.factorial := Nat.dvd_factorial (by norm_num) (by omega)
   have h3 : 0 < m.factorial / 2 :=
@@ -73,7 +78,7 @@ theorem exists_even_commuting_involution {N : ℕ} {τ : Perm (Fin N)} (hτ : τ
     {a c : Fin N} (ha : τ a ≠ a) (hc : τ c ≠ c) (hac : c ≠ a) (hacτ : c ≠ τ a) :
     ∃ g : Perm (Fin N), g ∈ alternatingGroup (Fin N) ∧ g * τ = τ * g ∧ g ≠ 1 ∧ g ≠ τ ∧
       g * g = 1 ∧ ∀ x, g x ≠ x → τ x ≠ x := by
-  have hτ2 := perm_involution_apply_apply hτ
+  have hτ2 := sigma_sq_apply hτ
   have hab : a ≠ τ a := ha.symm
   have hcd : c ≠ τ c := hc.symm
   have had : a ≠ τ c := fun h => hacτ (by rw [h, hτ2])
@@ -124,7 +129,7 @@ theorem card_centralizer_le_of_alt {W : Subgroup X} [W.Normal] {N : ℕ} (h : We
     Nat.card (centralizer ({t} : Set X)) ≤ 2 * m.factorial := by
   classical
   obtain ⟨eA⟩ := h.iso
-  have hcA : Nat.card A = m.factorial / 2 := card_eq_of_equiv_alt (by omega) eA
+  have hcA : Nat.card A = m.factorial / 2 := card_of_alt (by omega) eA
   have hNm : m ≤ N := by
     by_contra hlt
     rw [not_le] at hlt
@@ -187,7 +192,7 @@ theorem card_centralizer_le_of_alt {W : Subgroup X} [W.Normal] {N : ℕ} (h : We
       ((A.map ι).subgroupOf
         (alternatingGroup (Fin N) ⊓ centralizer ({τ} : Set (Perm (Fin N))))) := by
     have h1 : CFSG.Assembly.IsComponentOf A (W ⊓ centralizer ({t} : Set X)) :=
-      CFSG.LocalAnalysis.ComponentInitial.isComponentOf_of_le hcomp
+      Assembly.IsComponentOf.of_le_of_le hcomp
         (le_inf hAW h.le_cent) inf_le_right
     have h2 := (CFSG.LocalAnalysis.ComponentInitial.isComponentOf_map_iff hι).2 h1
     rw [hCWt] at h2
@@ -235,7 +240,7 @@ theorem card_centralizer_le_of_alt {W : Subgroup X} [W.Normal] {N : ℕ} (h : We
       rw [map_pow, hw, pow_one, sq, hgg, map_one]
     obtain ⟨k, hk⟩ := mem_zpowers_iff.1 hmem
     have hgk : g = τ ^ k := by rw [← hw, ← hk, map_zpow]
-    rcases lookup_zpow_eq_one_or_self hτ2 k with h1 | h1
+    rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq hτ2 k with h1 | h1
     · exact hg1 (hgk.trans h1)
     · exact hgτ' (hgk.trans h1)
   have hswap : τ = swap a (τ a) := eq_swap_of_unique_cycle hτ2 ha hcyc

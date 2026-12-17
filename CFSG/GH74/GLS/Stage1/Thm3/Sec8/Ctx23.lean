@@ -1,6 +1,11 @@
 module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Ctx22
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -34,7 +39,7 @@ theorem V₁V₂_relIndex (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_
   have hcomm : ∀ a ∈ Vof S K₁ W₂, ∀ b ∈ Vof S K₂ W₁, a * b = b * a :=
     fun a ha b hb => hs.P_comm hII a ha.2 b hb.2
   have h1 := M.card_sup_mul_card_inf (A := Vof S K₁ W₂) (B := Vof S K₂ W₁)
-    (M.le_normalizer_of_commute hcomm)
+    (le_normalizer_of_elementwise_commute hcomm)
   have hz2 : Nat.card ↥(zpowers z) = 2 := by
     rw [Nat.card_zpowers]
     exact orderOf_eq_prime (by rw [pow_two]; exact hs.z_sq) hs.z_ne
@@ -43,7 +48,7 @@ theorem V₁V₂_relIndex (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_
     sup_le le_sup_left (hs.V₂_le_A hII hq hrec hk)
   have h2 : Nat.card ↥(Vof S K₁ W₂ ⊔ Vof S K₂ W₁) *
       (Vof S K₁ W₂ ⊔ Vof S K₂ W₁).relIndex (Aof S K₁ W₂ h) = Nat.card ↥(Aof S K₁ W₂ h) :=
-    Basic.card_mul_relIndex_of_le hMA
+    ComponentClassification.AutL2Facts.card_mul_relIndex hMA
   rw [hs.card_A hII hq hrec hk] at h2
   have hpos : 0 < Nat.card ↥(Vof S K₁ W₂ ⊔ Vof S K₂ W₁) := Nat.card_pos
   exact Nat.eq_of_mul_eq_mul_left hpos (by rw [h2, ← h1])
@@ -58,9 +63,9 @@ theorem y_inv_mod_U (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_recipr
   have hcomm : ∀ a ∈ Vof S K₁ W₂, ∀ b ∈ Vof S K₂ W₁, a * b = b * a :=
     fun a ha b hb => hs.P_comm hII a ha.2 b hb.2
   have haaM : a * a ∈ Vof S K₁ W₂ ⊔ Vof S K₂ W₁ :=
-    Basic.mul_self_mem_of_relIndex_two (hs.V₁V₂_relIndex hII hq hrec hk2 hk) ha
+    mul_self_mem_of_relIndex_eq_two (hs.V₁V₂_relIndex hII hq hrec hk2 hk) ha
   have hinvM : y * (a * a) * y⁻¹ = (a * a)⁻¹ := by
-    obtain ⟨v₁, hv₁, v₂, hv₂, hv⟩ := Basic.mem_sup_of_commute' hcomm haaM
+    obtain ⟨v₁, hv₁, v₂, hv₂, hv⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm haaM
     rw [hv]
     have hc : v₁ * v₂ = v₂ * v₁ := hcomm v₁ hv₁ v₂ hv₂
     calc y * (v₁ * v₂) * y⁻¹ = (y * v₁ * y⁻¹) * (y * v₂ * y⁻¹) := by group

@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Proving.CoverCentKit
 public import CFSG.RankThree.PartTwo.Sec4.Item4Res7ProofSixRee
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -31,18 +34,6 @@ theorem isSolvable_quotient_of_commutator_le {C : Type} [Group C] (E : Subgroup 
   let _ : CommGroup (C ⧸ E) := { (inferInstance : Group (C ⧸ E)) with mul_comm := hc }
   infer_instance
 
-
-theorem perfect_of_equiv_alt6 {S : Type*} [Group S] (D : Subgroup S)
-    (e : ↥D ≃* alternatingGroup (Fin 6)) : ⁅D, D⁆ = D := by
-  have h1 : commutator ↥D = ⊤ := by
-    apply Subgroup.map_injective (f := e.toMonoidHom) e.injective
-    rw [show commutator ↥D = ⁅(⊤ : Subgroup ↥D), ⊤⁆ from rfl,
-      Subgroup.map_commutator, Subgroup.map_top, MonoidHom.range_eq_top.2 e.surjective]
-    exact commutator_alternatingGroup_eq_top (by simp)
-  rw [← Subgroup.map_subtype_commutator, h1, Subgroup.map_top, Subgroup.range_subtype]
-
-theorem conj_eq_of_comm {G : Type*} [Group G] {a x : G} (h : a * x = x * a) : a * x * a⁻¹ = x := by
-  rw [h]; group
 
 theorem commutator_sup_le_of_central {G : Type*} [Group G] (A E : Subgroup G)
     (hA : ∀ a ∈ A, ∀ f ∈ A ⊔ E, a * f = f * a) : ⁅A ⊔ E, A ⊔ E⁆ ≤ E := by
@@ -81,17 +72,6 @@ theorem commutator_sup_le_of_central {G : Type*} [Group G] (A E : Subgroup G)
   show _ ∈ E
   rw [key]
   exact E.mul_mem (E.mul_mem (E.mul_mem he he') (E.inv_mem he)) (E.inv_mem he')
-
-theorem not_isSolvable_alt_six : ¬ Group.IsSolvable (alternatingGroup (Fin 6)) := by
-  intro h
-  have : IsSimpleGroup (alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)
-  have hc := (IsSimpleGroup.comm_iff_isSolvable (G := alternatingGroup (Fin 6))).2 h
-  let g1 : alternatingGroup (Fin 6) :=
-    ⟨Equiv.swap 0 1 * Equiv.swap 2 3, by rw [Equiv.Perm.mem_alternatingGroup]; decide⟩
-  let g2 : alternatingGroup (Fin 6) :=
-    ⟨Equiv.swap 1 2 * Equiv.swap 3 4, by rw [Equiv.Perm.mem_alternatingGroup]; decide⟩
-  have hne : g1 * g2 ≠ g2 * g1 := by decide +kernel
-  exact hne (hc g1 g2)
 
 theorem not_hasType424_of_alt6_normal {K : Type} [Group K] [Finite K] (C E : Subgroup K)
     (hEC : E ≤ C) [(E.subgroupOf C).Normal] (hq : Group.IsSolvable (↥C ⧸ E.subgroupOf C))

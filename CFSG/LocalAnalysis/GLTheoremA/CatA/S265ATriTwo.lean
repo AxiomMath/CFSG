@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S265BAct
 import CFSG.LocalAnalysis.GLTheoremA.CatA.S265ARank
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S265Cfg
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -13,21 +14,6 @@ open CFSG.LocalAnalysis.GLTheoremA.S265
 open scoped commutatorElement
 
 variable {Ω : Type} [Group Ω] [Finite Ω]
-
-omit [Finite Ω] in
-private theorem card_eq_mul_card_map {X J B D : Subgroup Ω} (hN : NLAct 3 X J B D) :
-    Nat.card B = Nat.card D *
-      Nat.card ((B.subgroupOf (Subgroup.normalizer (J : Set Ω))).map (chevAut 3 J)) := by
-  set N : Subgroup Ω := Subgroup.normalizer (J : Set Ω)
-  have hker : (chevAut 3 J).ker ⊓ B.subgroupOf N = D.subgroupOf N := by
-    ext ⟨e, he⟩
-    simp only [Subgroup.mem_inf, MonoidHom.mem_ker, Subgroup.mem_subgroupOf]
-    exact ⟨fun h => (hN.ker e h.2 he).1 h.1,
-      fun hd => ⟨(hN.ker e (hN.le hd) he).2 hd, hN.le hd⟩⟩
-  have h1 := Subgroup.relIndex_mul_card (H := (chevAut 3 J).ker) (K := B.subgroupOf N)
-  rw [Subgroup.relIndex_ker, hker, D4T.card_subgroupOf_of_le (hN.le.trans hN.norm),
-    D4T.card_subgroupOf_of_le hN.norm] at h1
-  rw [← h1, mul_comm]
 
 private theorem image_facts {J B : Subgroup Ω} (hB : IsElemAbelian 3 B)
     (hF : D4T.D4TwoFacts (PSimple 3 J))
@@ -66,7 +52,7 @@ theorem tri_noTwo_comp {X J B D W : Subgroup Ω}
     (hW : IsPGroup 2 W) (hBW : B ≤ Subgroup.normalizer (W : Set Ω))
     (hWJ : W ≤ Subgroup.centralizer (J : Set Ω)) : W = ⊥ := by
   by_contra hne
-  have hD : IsElemAbelian 3 D := isElemAbelian_mono hB hN.le
+  have hD : IsElemAbelian 3 D := GLTheoremB.MovingAround.l1110_isElemAbelian_of_le hB hN.le
   have hDpos : 0 < Nat.card D := Nat.card_pos
   obtain ⟨E, hEJ, hEel, hEc⟩ := exists_lift_eightyOne hZ hD hDJ hF
   have hJW : J ≤ Subgroup.centralizer (W : Set Ω) := Subgroup.le_centralizer_iff.1 hWJ
@@ -94,7 +80,7 @@ theorem tri_noTwo_cent {X J B D W : Subgroup Ω}
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   by_contra hne
-  have hD : IsElemAbelian 3 D := isElemAbelian_mono hB hN.le
+  have hD : IsElemAbelian 3 D := GLTheoremB.MovingAround.l1110_isElemAbelian_of_le hB hN.le
   have hDpos : 0 < Nat.card D := Nat.card_pos
   have hcardB := card_eq_mul_card_map hN
   obtain ⟨hAel, hAni, hAle⟩ := image_facts hB hF hout
@@ -124,7 +110,7 @@ theorem tri_noTwo_cent {X J B D W : Subgroup Ω}
     have hY3 : ¬ 3 ∣ Nat.card ↥(O ⊔ W) := by
       intro h3
       have h3' : 3 ∣ Nat.card O * Nat.card W :=
-        card_sup_mul_card_inf_of_le_normalizer hWO ▸ dvd_mul_of_dvd_left h3 _
+        GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hWO ▸ dvd_mul_of_dvd_left h3 _
       rcases (Nat.Prime.dvd_mul Nat.prime_three).1 h3' with h | h
       · exact CFSG.LocalAnalysis.GLTheoremB.not_dvd_card_glaPPrimeCoreOf Nat.prime_three J h
       · obtain ⟨k, hk⟩ := hW.exists_card_eq
@@ -160,7 +146,7 @@ theorem tri_noTwo_cent {X J B D W : Subgroup Ω}
         exact Subgroup.subset_closure hg
     obtain ⟨W', hW'ne, -, hW'2, hEW'⟩ :=
       CFSG.HardMathSupport.Solomon.LocalBalance.exists_twoGroup_normalized_of_coprime_even
-        Nat.prime_three (by norm_num) (isPGroup_of_isElemAbelian hEel) hEY hY3 hYeven
+        Nat.prime_three (by norm_num) (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hEel) hEY hY3 hYeven
     have h := (card_le_pow_glaTwoLocalRank Nat.prime_three hEel hW'ne hW'2 hEW').trans hrank
     omega
   ·

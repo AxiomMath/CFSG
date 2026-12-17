@@ -8,6 +8,7 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55L2Core
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55E1All
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87L2Card
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87SubSecTransport
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -18,15 +19,6 @@ open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.Blueprint CFSG.Assembly.LowTwoRa
   CFSG.GH74.GLS.Stage2.Signalizer.Odd87 CFSG.ComponentClassification.OuterAutomorphisms
 
 namespace L2V
-
-theorem eq_five_of_mul {Q : ℕ} (h : Q * (Q ^ 2 - 1) = 120) : Q = 5 := by
-  have hle : Q ≤ 5 := by
-    by_contra h6
-    have h6' : 6 ≤ Q := by omega
-    have := Nat.mul_le_mul h6' (Nat.sub_le_sub_right (Nat.pow_le_pow_left h6' 2) 1)
-    norm_num at this
-    omega
-  interval_cases Q <;> first | rfl | (norm_num at h)
 
 theorem card_psl2_five {F : Type} [Field F] [Finite F] (hF : Nat.card F = 5) :
     Nat.card (GorensteinWalter.PSL2 F) = 60 := by
@@ -74,7 +66,7 @@ theorem false_of_fl2_moved (hd : Data5A2 z k S T Tstar p H P t q I Q₁) {J : Su
   have hq := hM.quasi
   obtain ⟨e, -⟩ := LinkB.exists_equiv hq hL
   obtain ⟨r, f, hr, hf1, hr2, hlie⟩ := hF
-  have hlieK : LieModel (↥K ⧸ center ↥K) .PSL 2 r f := Transport.lieModel_of_mulEquiv e hlie
+  have hlieK : LieModel (↥K ⧸ center ↥K) .PSL 2 r f := LieModel.of_mulEquiv e hlie
   obtain ⟨Xi, hXperf, hXne, hXN⟩ := exists_perfect_image hd hq hL hI
   have hWp : IsPGroup p ↥(innerPart (K := K) P') :=
     isPGroup_innerPart (center_quot_eq_bot hq) hM.pgrp

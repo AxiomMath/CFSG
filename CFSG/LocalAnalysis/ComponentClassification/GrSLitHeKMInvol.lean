@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeZInvol
+import CFSG.Shared.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
 
 public section
 
@@ -24,7 +25,7 @@ theorem exists_center_mul_of_involution
   have hKL : K ≤ L := (gsFixedLayer_le_inf L u).trans inf_le_left
   have haL : a ∈ CL :=
     mem_centralizer_iff.mpr fun l hl => mem_centralizer_singleton_iff.mp (hLa hl)
-  have hCN := HeZ.centralizer_le_normalizer hstd haL ha
+  have hCN := HeKN.centralizer_le_normalizer hstd haL ha
   have hcard : Nat.card K = 80640 :=
     HeZ.card_gsFixedLayer heldTwoALayerFact heldTwoAKFact ⟨e⟩ hu
   obtain ⟨-, -, hAK⟩ := heldTwoAKFact X L ⟨e⟩ u hu

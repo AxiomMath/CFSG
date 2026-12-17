@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec20.Item20Res2ProofSL3
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -73,7 +74,7 @@ theorem le_normalizer (d : NatData G K V F) (hVK : V ≤ K) :
 theorem mem_of_forall_commute (d : NatData G K V F) {k : G} (hk : k ∈ K)
     (hkV : ∀ v ∈ V, k * v * k⁻¹ = v) : k ∈ V := by
   have h1 : d.α ⟨k, hk⟩ = 1 := by
-    apply eq_one_of_forall_mulVec_eq
+    apply eq_one_of_mulVec
     intro x
     obtain ⟨v, rfl⟩ := d.vec_surjective x
     have h := d.equiv ⟨k, hk⟩ v v (hkV v v.2).symm
@@ -122,7 +123,7 @@ theorem XData.image_pCoreOf_le_urad [Finite G] [Fintype F] [CharP F 2] (hX : XDa
   have hnorm : (X.subgroupOf K).map d.α ≤
       Subgroup.normalizer (R : Set (SpecialLinearGroup (Fin 3) F)) := by
     rintro _ ⟨x, hx, rfl⟩
-    apply Sec20.mem_normalizer_of_map_conj_le
+    apply Sec21.Item2113Proof.mem_normalizer_of_map_le
     rintro _ ⟨_, ⟨r, hr, rfl⟩, rfl⟩
     refine ⟨x * r * x⁻¹, ?_, by simp⟩
     have hx' : (x : G) ∈ X := Subgroup.mem_subgroupOf.mp hx
@@ -168,7 +169,7 @@ theorem XData.exists_mem_pCoreOf_of_mem_urad [Finite G] [Fintype F] [CharP F 2] 
     rw [pow_succ, pow_mul', hk']
   have hXQt : X ≤ Subgroup.normalizer (Qt : Set G) := by
     intro x hx
-    apply Sec20.mem_normalizer_of_map_conj_le
+    apply Sec21.Item2113Proof.mem_normalizer_of_map_le
     rintro _ ⟨q, hq, rfl⟩
     have hqX := hQtX hq
     have hxqX : x * q * x⁻¹ ∈ X := X.mul_mem (X.mul_mem hx hqX) (X.inv_mem hx)

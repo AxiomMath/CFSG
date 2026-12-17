@@ -176,7 +176,7 @@ theorem ggQTwoDUnit_dEven_fix_mem {m : ℕ} (hm : 4 ≤ m) {a b c : Fin m} (hab 
           have hpos : 0 < T.card := Finset.card_pos.mpr ⟨i, hiT⟩
           omega
         have hne : (T.erase i).Nonempty := by
-          rw [Finset.nonempty_iff_ne_empty]
+          rw [← Finset.ne_empty_iff_nonempty]
           intro hempty
           have hcard0 : (T.erase i).card = 0 := by rw [hempty]; simp
           rw [Finset.card_erase_of_mem hiT] at hcard0

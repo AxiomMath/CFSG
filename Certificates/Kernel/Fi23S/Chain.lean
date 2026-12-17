@@ -163,3 +163,14 @@ theorem tw_T23 {i : Nat} (hi : i < 2) : ∀ k < CNTS i,
 end CertificateChecks.KernelFi23S
 
 end
+
+namespace CertificateChecks.KernelFi23Y.KSY
+open CFSG.KD.Fi23S
+open CFSG.KS.PC
+open CFSG.Sporadic.Fi23.Native
+open CertificateChecks.KernelFi23S
+set_option maxRecDepth 400000
+
+public theorem sylBase_size : sylBase.size = 2 := syl_hyp.base.1
+
+end CertificateChecks.KernelFi23Y.KSY

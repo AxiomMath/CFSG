@@ -74,7 +74,7 @@ theorem noSqE1_of_centralizer_twoCore_le {G : Type} [Group G] {D : Set G}
   have hPCnormal : PC.Normal := ConjAct.normal_of_characteristic_of_normal
   have hPCp : IsPGroup 2 PC := CFSG.pCore_isPGroup.map KC.subtype
   have hPCle : PC ≤ CFSG.pCore 2 C :=
-    CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup hPCnormal hPCp
+    Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup hPCnormal hPCp
   have hcomp : C.subtype.comp KC.subtype = K.subtype.comp e.toMonoidHom := by
     ext z
     rfl

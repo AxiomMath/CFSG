@@ -84,10 +84,10 @@ theorem card_mulAut_of_statedPSU42 {U : Type} [Group U]
 theorem index_inn_eq_two_of_statedPSU42 {U : Type} [Group U]
     (hU : StatedClassicalModel U .PSU 4 2 1) : (MulAutSimple.inn U).index = 2 := by
   have := isSimpleGroup_of_statedPSU42 hU
-  have : Finite U := Nat.finite_of_card_ne_zero (by rw [card_of_statedPSU42 hU]; norm_num)
+  have : Finite U := Nat.finite_of_card_ne_zero (by rw [StatedAPI.card_of_statedClassicalModel_psu_four_two hU]; norm_num)
   refine MulAutSimple.index_inn_eq_two (exists_mul_ne_of_statedPSU42 hU) ?_
   have h1 := card_mulAut_of_statedPSU42 hU
-  have h2 := card_of_statedPSU42 hU
+  have h2 := StatedAPI.card_of_statedClassicalModel_psu_four_two hU
   omega
 
 theorem commutator_eq_comap_inn_of_statedPSU42 {A U : Type}

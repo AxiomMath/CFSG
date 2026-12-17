@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Uniqueness.SU.SU1Basic
 public import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -10,27 +11,6 @@ namespace CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.FongKFCo1
 open Subgroup
 
 variable {p : ℕ}
-
-theorem mem_normalizer_map {G H : Type*} [Group G] [Group H] (f : G →* H)
-    {S : Subgroup G} {n : G}
-    (hn : n ∈ Subgroup.normalizer (S : Set G)) :
-    f n ∈ Subgroup.normalizer ((S.map f : Subgroup H) : Set H) := by
-  rw [Subgroup.mem_normalizer_iff] at hn ⊢
-  intro h
-  constructor
-  · intro hh
-    obtain ⟨s, hs, rfl⟩ := Subgroup.mem_map.1 hh
-    refine Subgroup.mem_map.2 ⟨n * s * n⁻¹, (hn s).1 hs, ?_⟩
-    rw [map_mul, map_mul, map_inv]
-  · intro hh
-    obtain ⟨s', hs', hs'e⟩ := Subgroup.mem_map.1 hh
-    have hh' : h = f (n⁻¹ * s' * n) := by
-      rw [map_mul, map_mul, map_inv, hs'e]
-      simp [mul_assoc]
-    rw [hh']
-    refine Subgroup.mem_map.2 ⟨n⁻¹ * s' * n, ?_, rfl⟩
-    refine (hn (n⁻¹ * s' * n)).2 ?_
-    simpa [mul_assoc] using hs'
 
 theorem le_of_normalizers_generate [Fact p.Prime] {Z C : Type} [Group Z] [Finite Z] [Group C]
     [Finite C] {L : Subgroup Z} (φ : L ≃* C) {P : Subgroup Z} (_hPL : P ≤ L)
@@ -94,7 +74,7 @@ theorem le_of_normalizers_generate [Fact p.Prime] {Z C : Type} [Group Z] [Finite
     rw [Subgroup.card_map_of_injective hψinj, hEc]
   have hnorm : ∀ i, ∀ n ∈ N i, ψ n ∈ Y := by
     intro i n hn
-    exact hY (T i) (hTP i) (hTr i) (mem_normalizer_map ψ (hN i n hn))
+    exact hY (T i) (hTP i) (hTr i) (map_mem_normalizer ψ (hN i n hn))
   have hall : ∀ c : C, ψ c ∈ Y := by
     have : (⊤ : Subgroup C) ≤ Y.comap ψ := by
       rw [← hgen, Subgroup.closure_le]

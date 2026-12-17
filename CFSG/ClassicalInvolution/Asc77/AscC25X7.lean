@@ -25,14 +25,6 @@ theorem coe_diagSL4 (a b c d : F) (h : a * b * c * d = 1) :
       Matrix.diagonal ![a, b, c, d] :=
   rfl
 
-theorem zMat_pair01 : zMat F 4 ({0, 1} : Finset (Fin 4)) = Matrix.diagonal ![-1, -1, 1, 1] := by
-  ext a b
-  fin_cases a <;> fin_cases b <;> simp [zMat]
-
-theorem zMat_pair02 : zMat F 4 ({0, 2} : Finset (Fin 4)) = Matrix.diagonal ![-1, 1, -1, 1] := by
-  ext a b
-  fin_cases a <;> fin_cases b <;> simp [zMat]
-
 theorem nc4_sl4_matrix (h2 : (2 : F) ≠ 0) {i : F} (hi : i * i = -1) :
     ∃ R₁ ∈ longRootSet (K := F) (show 2 ≤ 4 by norm_num),
       ∃ R₂ ∈ longRootSet (K := F) (show 2 ≤ 4 by norm_num), ∃ y ∈ R₁, ∃ x₂ ∈ R₂,
@@ -44,7 +36,7 @@ theorem nc4_sl4_matrix (h2 : (2 : F) ≠ 0) {i : F} (hi : i * i = -1) :
   have hm1 : (-1 : F) ≠ 1 := fun h => h2 (by linear_combination -h)
   have hi4 : i * i * i * i = 1 := by linear_combination (i * i - 1) * hi
   have hx2c : ((zElt F T₂ : SL(4, F)) : Matrix (Fin 4) (Fin 4) F) =
-      Matrix.diagonal ![-1, 1, -1, 1] := zMat_pair02
+      Matrix.diagonal ![-1, 1, -1, 1] := zMat_pair02_u
   refine ⟨Lc F T₁, Lc_mem_longRootSet h2 (by norm_num) T₁, Lc F T₂,
     Lc_mem_longRootSet h2 (by norm_num) T₂, diagSL4 i (-i) 1 1 hy1, ?_, zElt F T₂, ?_,
     ?_, ?_, ?_, ?_, ?_, ?_⟩
@@ -52,7 +44,7 @@ theorem nc4_sl4_matrix (h2 : (2 : F) ≠ 0) {i : F} (hi : i * i = -1) :
     show _ ∧ _
     rw [coe_diagSL4]
     show Matrix.diagonal ![i, -i, 1, 1] * zMat F 4 ({0, 1} : Finset (Fin 4)) = _ ∧ _
-    rw [zMat_pair01]
+    rw [zMat_pair01_u]
     constructor
     · ext a b
       fin_cases a <;> fin_cases b <;> simp [Matrix.mul_apply, Matrix.diagonal_apply]

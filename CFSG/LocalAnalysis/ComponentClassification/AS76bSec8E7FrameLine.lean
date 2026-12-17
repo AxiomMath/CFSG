@@ -177,7 +177,7 @@ theorem prod_zpow_iform_frame {F : List (Fin Tag.E7.rank → ℤ)} (hr : ∀ σ 
     rw [List.pairwise_cons] at ho
     have hr' : ∀ σ ∈ F, IsRoot .E7 σ := fun σ hσ => hr σ (List.mem_cons_of_mem _ hσ)
     have haa : iform a a = 2 :=
-      EvenOddRadical.iform_self_eq_two (Or.inr (Or.inr (Or.inl rfl))) (hr a List.mem_cons_self)
+      HardMathSupport.Dickson.Sec6.I1431.excOth_iform_self (Or.inr (Or.inr (Or.inl rfl))) (hr a List.mem_cons_self)
     simp only [List.map_cons, List.prod_cons]
     rcases List.mem_cons.1 hα with h | hα'
     · rw [h]

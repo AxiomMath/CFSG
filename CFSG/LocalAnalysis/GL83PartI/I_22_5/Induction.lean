@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GL83PartI.I_22_5.Gen
+import CFSG.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -74,13 +75,13 @@ theorem IsFam.layer_le_centGen (k : ℕ) : ∀ {B : Subgroup G} {𝒦 : Set (Sub
       have hAB : stab B K₀ ≤ B := inf_le_left
       have hCA : cen B K₀ ≤ stab B K₀ := cen_le_stab B K₀
       have hCle : Nat.card (cen B K₀) ≤ p ^ k := by
-        obtain ⟨j, hj⟩ := exists_card_eq_pow (elem_mono hF.elem hCB)
+        obtain ⟨j, hj⟩ := exists_card_eq_pow (IsElemAbelian.mono hF.elem hCB)
         rw [hj] at hC ⊢
         have : j < k + 1 := (Nat.pow_lt_pow_iff_right hp.one_lt).1 (not_le.1 hC)
         exact Nat.pow_le_pow_right hp.pos (by omega)
       have hnum := index_cases hp hr (Subgroup.card_dvd_of_le hCA) (Subgroup.card_dvd_of_le hAB)
-        (exists_card_eq_pow (elem_mono hF.elem hAB)) (exists_card_eq_pow hF.elem)
-        (exists_card_eq_pow (elem_mono hF.elem hCB)) hB hA hCle
+        (exists_card_eq_pow (IsElemAbelian.mono hF.elem hAB)) (exists_card_eq_pow hF.elem)
+        (exists_card_eq_pow (IsElemAbelian.mono hF.elem hCB)) hB hA hCle
       have hnorm : layer 𝒦 ≤ normJoin hF K₀ := by
         rcases hnum with h | ⟨h1, h2⟩
         · exact hF.layer_le_normJoin_two hK₀ h

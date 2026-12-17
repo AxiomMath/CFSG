@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173UniStd
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173UniNorm
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173UniOmega
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S172CCentTypeSum
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -225,7 +226,7 @@ theorem type126_closureIn_of_fullSupport (hQ : (QuadraticMap.polarBilin Q).Nonde
     rw [hq] at hL1 hK hI
     subst hp3
     exact Or.inr (Or.inl ⟨rfl, n, hodd, hL1, hK, hI⟩)
-  · obtain ⟨f, hf1, hf⟩ := exists_natCard_eq_two_pow F
+  · obtain ⟨f, hf1, hf⟩ := spHomTriv_card F
     have hL1 := catalogIs_pSimple_top_orthDerived_minus hQ hn hdim hminus hp hp2 hpq
     have hI := catalogIs_pSimple_eichlerGroupOn_odd hQ hdim hn hF.toIsPlaneSystem
       (by obtain ⟨m, hm⟩ := hev; exact ⟨m - 1, by omega⟩) hp hp2 hpq

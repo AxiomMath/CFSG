@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofEvenOuter
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofMonster
 public import CFSG.LocalAnalysis.SeitzReduction.GLS3OddHolds
 public import CFSG.Monster.SteinbergMSporadicOddCoreFree
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatLeafProofOddInnerPSp
 
 public section
 

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15D4Ord
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -54,7 +55,7 @@ theorem exists_aut_of_centralizing_at (hodd : Odd (Nat.card F)) (h5 : 5 ≤ Nat.
       (∀ x ∈ fr.span, a x = c • x) ∧ (∃ μ : Fˣ, (μ : F) = c ^ 2 ∧
         ∀ v, Q (a v) = μ * Q v) := by
   classical
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := nb_two_ne_zero_of_odd_card hodd
   set θ := spinAction Q with hθ
   obtain ⟨α, hαψ, A, φ, μ, hsim, hmat⟩ := hlift
   set P : Subgroup ((ι → F) ≃ₗ[F] (ι → F)) := fr.La.range ⊔ fr.swap.La.range with hP
@@ -232,7 +233,7 @@ theorem alphaOf_spin_frame_centralizer_eq_bot_at (hodd : Odd (Nat.card F)) (h5 :
     alphaOf (Subgroup.closure ({toInducedAutOn ψ.range ⟨ψ s₂, mem_normalizer_range ψ s₂⟩, v * v} :
       Set ↥(inducedAutOn ψ.range))) = ⊥ := by
   classical
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := nb_two_ne_zero_of_odd_card hodd
   have h3 : 3 ≤ Module.finrank F (ι → F) := by omega
   obtain ⟨e, he, hker, hnorm, hcent⟩ := exists_hom_spin hodd hQ h3 hrange ψ hψ
   have : Finite ↥(inducedAutOn ψ.range) := inferInstance

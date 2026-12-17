@@ -37,10 +37,6 @@ theorem mem_weyl_of_word {U : Submodule (ZMod 3) (V m)} {c : Finset (Root m)}
     (∃ x, (∀ i ∈ c₁, root m i x = 0) ∧ g x ≠ x) ∧
     ∃ x, (∀ i, root m i u = 0 → i ∉ c₁ → root m i x = 0) ∧ g x ≠ x
 
-theorem mem_cent_iff {c : Finset (Root m)} {x : V m} :
-    x ∈ cent m c ↔ ∀ i ∈ c, root m i x = 0 := by
-  simp only [cent, Submodule.mem_iInf, LinearMap.mem_ker]
-
 theorem not_splitAt_of_mem_cent {U : Submodule (ZMod 3) (V m)} {c : Finset (Root m)}
     (hc : occurs m U c) {g : V m ≃ₗ[ZMod 3] V m} (hfix : ∀ v ∈ cent m c, g v = v) {u : V m}
     (hu : u ∈ cent m c) : ¬ SplitAt m g u := by

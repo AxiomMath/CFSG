@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL4Conn26E4A
 public import CFSG.ClassicalInvolution.Q3.TL4Conn26Lay
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -90,7 +91,7 @@ theorem TightStd8R.T_le_centralizer_z (hs : TightStd8R r n Rd Sd z J S R T W t) 
   have hΩ := hs.hyp
   obtain ⟨hRΩ, hRK, hRS⟩ := hs.hR
   obtain ⟨hTΩ, -, hTS⟩ := hs.hT
-  have hRsyl := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hs.mem hRΩ hRK
+  have hRsyl := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hs.mem hRΩ hRK
   have h8 := Sec6Gen.eight_le_of_mem_RSet hΩ hRΩ
   have hzR : z ∈ R := T3.mem_of_isPGroup hs.hz hRK hRsyl.2.1 (by omega)
   intro y hy
@@ -118,7 +119,7 @@ theorem TightStd8R.xMem_J (hs : TightStd8R r n Rd Sd z J S R T W t) :
   have h := TightLargeHypR.typeRFam hs.large
   have hzt := Q3CL.T8.mul_comm_of_mem_omegaNbr hs.hyp hs.hz hs.hJ hs.ht
   refine ⟨hs.hJ.1, h.tight J hs.hJ.1 t hs.ht ?_, T,
-    Q3CL.T3.isSylow2In_of_mem_RSet_of_le hs.hyp hs.hJ.1 hs.hT.1 hs.hT.2.1, fun y hy =>
+    Sec6Gen.isSylow2In_of_mem_RSet_of_le hs.hyp hs.hJ.1 hs.hT.1 hs.hT.2.1, fun y hy =>
       Subgroup.mem_centralizer_singleton_iff.mp (hs.T_le_centralizer_mul hy)⟩
   rw [Subgroup.mem_centralizer_singleton_iff]
   calc z * t * t = (t * z) * t := by rw [hzt]
@@ -128,7 +129,7 @@ theorem TightStd8R.centralizer_t_le_sigmaNorm (hs : TightStd8R r n Rd Sd z J S R
     Subgroup.centralizer ({t} : Set Y) ≤
       sigmaNorm (CoreAssembly.conjClass (tightCore Rd)) (tightCore Rd) :=
   ((TightLargeHypR.typeRFam hs.large).tight J hs.hJ.1 t hs.ht).trans
-    (normalizer_le_sigmaNorm_of_mem hs.hyp.conjInvariant hs.mem (mem_dComp_of_mem_omegaNbr hs.hJ))
+    (normalizer_le_sigmaNorm_of_mem hs.hyp.conjInvariant hs.mem (T7A.mem_dComp_of_mem_omegaNbr hs.hJ))
 
 theorem TightStd8R.dComp_eq_of_E4 (hs : TightStd8R r n Rd Sd z J S R T W t)
     (hE : MuIsoE4 (CoreAssembly.conjClass (tightCore Rd)) W) :
@@ -139,7 +140,7 @@ theorem TightStd8R.dComp_eq_of_E4 (hs : TightStd8R r n Rd Sd z J S R T W t)
   have hW := hs.hW.1
   have hnc : ¬ DbarConnected (CoreAssembly.conjClass (tightCore Rd)) W :=
     Q3T6.Mu.thompsonGraphAll hP hs.mem hne hW
-  exact s26_not_comm_of_muIso (Q3T8.Asc77.l7_10_proved Y _ hP W hW hnc) (s26_comm_of_muIsoE4 hE)
+  exact s26_not_comm_of_muIso (Q3T8.Asc77.l7_10_proved Y _ hP W hW hnc) (T7D.muGroup_comm_of_E4 hE)
 
 theorem TightStd8R.exists_good_involution_E4_of_ne_top (hLC : TightLambdaCommR r n)
     (hs : TightStd8R r n Rd Sd z J S R T W t)
@@ -176,7 +177,7 @@ theorem TightStd8R.exists_good_involution_E4_of_ne_top (hLC : TightLambdaCommR r
     calc t * (g⁻¹ * t * g) = (g⁻¹ * t * g * t * (g⁻¹ * t * g)⁻¹) * (g⁻¹ * t * g) := by
           rw [hct]
       _ = g⁻¹ * t * g * t := by group
-  have hRsyl : IsSylow2In R K := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hK hs.hR.1 hs.hR.2.1
+  have hRsyl : IsSylow2In R K := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hK hs.hR.1 hs.hR.2.1
   have h8 := Sec6Gen.eight_le_of_mem_RSet hΩ hs.hR.1
   have hzR : z ∈ R := T3.mem_of_isPGroup hs.hz hs.hR.2.1 hRsyl.2.1 (by omega)
   have hS₂2 : IsPGroup 2 ↥(S₂ : Subgroup Y) := S₂.isPGroup
@@ -310,7 +311,7 @@ theorem TightStd8R.not_trivial_on_secImg_J_of_not_le (hs : TightStd8R r n Rd Sd 
     simpa [QuotientGroup.mk'_apply, map_mul, map_inv] using h0
   set La : Subgroup Y := coreAt (z * t) J with hLa
   have hLaJ : La ≤ J := coreAt_le (z * t) J
-  have hTJ : IsSylow2In T J := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hJΩ hs.hT.1 hs.hT.2.1
+  have hTJ : IsSylow2In T J := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hJΩ hs.hT.1 hs.hT.2.1
   have hTLa : IsSylow2In T La := (isSylow2In_coreAt_iff hXJ).mpr ⟨hTJ, hs.T_le_centralizer_mul⟩
   have hzp : IsPGroup 2 ↥(Subgroup.zpowers t₁) := by
     obtain ⟨m, hm⟩ := T8.exists_orderOf_eq_two_pow ht1sq
@@ -444,7 +445,7 @@ theorem TightStd8R.layerY_le_sigmaNorm_E4 (hgen : TightE4SecGenR r n)
       exact hu
   have hne' : secImg Ω (z * t) K ≠ secImg Ω (z * t) J :=
     secImg_ne h hXK hXJ hs.hz hs.ht hzt (ne_of_mem_omegaNbr hs.noTwins hs.hJ hs.hz hs.ht)
-  have hTJ : IsSylow2In T J := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hs.hJ.1 hs.hT.1 hs.hT.2.1
+  have hTJ : IsSylow2In T J := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hs.hJ.1 hs.hT.1 hs.hT.2.1
   have hTN : T ≤ Subgroup.normalizer (K : Set Y) :=
     hs.T_le_centralizer_z.trans hs.large.datum.le_normalizer_core
   have hAB : secImg Ω (z * t) J ∈ omegaNbr (secFam Ω (z * t)) (secImg Ω (z * t) K) :=
@@ -465,7 +466,7 @@ theorem TightStd8R.layerY_le_sigmaNorm_E4 (hgen : TightE4SecGenR r n)
     show t = t₁ * t * t₁⁻¹
     calc t = t * t₁ * t₁⁻¹ := by group
       _ = t₁ * t * t₁⁻¹ := by rw [htt1]
-  have hRsyl : IsSylow2In R K := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hK hs.hR.1 hs.hR.2.1
+  have hRsyl : IsSylow2In R K := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hK hs.hR.1 hs.hR.2.1
   have hyNK : t₁ ∈ Subgroup.normalizer (K : Set Y) :=
     hs.large.datum.le_normalizer_core (Subgroup.mem_centralizer_singleton_iff.mpr hzt1.symm)
   have hcommK : ∀ k ∈ K, ⁅t₁, k⁆ ∈ oddCoreOf K := fun k hk =>

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSlNsRootGenModel
 public import CFSG.LocalAnalysis.StandardType.GGTableBTypeATransport
 public import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerLinearNonsplit
 public import CFSG.Adapters.SpecialLinearPerfect
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 @[expose] public section
 

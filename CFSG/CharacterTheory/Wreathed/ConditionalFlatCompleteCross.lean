@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CharacterTheory.Wreathed.ConditionalFlatCompleteDiagonal
+import CFSG.Mathlib.Data.Int.Init
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -141,7 +143,7 @@ theorem offPairs_of_shape {k : K} {v : I → ℤ} {a : Fin 3}
     have hval : ∀ i ∈ outK i₀ i₁ i₂ i₃ i₄ p (q k), v i = if i = i₀ then 0 else 0 := by
       intro i hi
       rw [ite_self]
-      exact eq_zero_of_sum_mul_self_eq_zero' (by rw [hR]; norm_num) hi
+      exact eq_zero_of_sum_mul_self_eq_zero (by rw [hR]; norm_num) hi
     exact ⟨i₀, 0, by norm_num, hcore, hp, hval, fun hx => absurd rfl hx⟩
 
 omit [Fintype K] F in
@@ -182,11 +184,11 @@ theorem dot_offPairs {k k' : K} (hkk : k ≠ k') {v w : I → ℤ} {a b : Fin 3}
   have hcore : v i₀ * w i₀ + v i₁ * w i₁ + v i₂ * w i₂ + v i₃ * w i₃ + v i₄ * w i₄ =
       if a = b then caseNorm a else 4 := by
     rw [v0, v1, v2, v3, v4, w0, w1, w2, w3, w4, ← case_prod a b]
-    have s₀ := sign_mul_self F.sδ₀
-    have s₁ := sign_mul_self F.sδ₁
-    have s₂ := sign_mul_self F.sδ₂
-    have s₃ := sign_mul_self F.sδ₃
-    have s₄ := sign_mul_self F.sδ₄
+    have s₀ := mul_self_of_sign F.sδ₀
+    have s₁ := mul_self_of_sign F.sδ₁
+    have s₂ := mul_self_of_sign F.sδ₂
+    have s₃ := mul_self_of_sign F.sδ₃
+    have s₄ := mul_self_of_sign F.sδ₄
     linear_combination (caseZ0 a * caseZ0 b) * s₀ + (caseZ0 a * caseZ0 b) * s₁ +
       (caseZ2 a * caseZ2 b) * s₂ + (caseZ2 a * caseZ2 b) * s₃ + (caseW a * caseW b) * s₄
   rw [hvw, hsplit, hodd, hq, hrest, ← hcore]
@@ -226,11 +228,11 @@ theorem dot_pair_column {k : K} {v w : I → ℤ} {a b : Fin 3} {ξ : I} {x σ :
   have hcore : w i₀ * v i₀ + w i₁ * v i₁ + w i₂ * v i₂ + w i₃ * v i₃ + w i₄ * v i₄ =
       if b = a then caseNorm b else 4 := by
     rw [v0, v1, v2, v3, v4, w0, w1, w2, w3, w4, ← case_prod b a]
-    have s₀ := sign_mul_self F.sδ₀
-    have s₁ := sign_mul_self F.sδ₁
-    have s₂ := sign_mul_self F.sδ₂
-    have s₃ := sign_mul_self F.sδ₃
-    have s₄ := sign_mul_self F.sδ₄
+    have s₀ := mul_self_of_sign F.sδ₀
+    have s₁ := mul_self_of_sign F.sδ₁
+    have s₂ := mul_self_of_sign F.sδ₂
+    have s₃ := mul_self_of_sign F.sδ₃
+    have s₄ := mul_self_of_sign F.sδ₄
     linear_combination (caseZ0 b * caseZ0 a) * s₀ + (caseZ0 b * caseZ0 a) * s₁ +
       (caseZ2 b * caseZ2 a) * s₂ + (caseZ2 b * caseZ2 a) * s₃ + (caseW b * caseW a) * s₄
   rw [hwv, hsplit, hodd, hq, hrest, ← hcore]

@@ -79,6 +79,8 @@ import CFSG.Quasithin.Vol2.Ch3Sec3Lem3323B
 import CFSG.Quasithin.Vol2.Ch3Sec3Lem3324X
 import CFSG.RankThree.PartOne.KEXC.Basic
 import CFSG.RankThree.PartOne.TCX.Ree.Perm
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -182,7 +184,7 @@ private theorem lieModel_twoD_highG_compRank
     have h := hCart (ε.symm j) (ε.symm k)
     rw [Equiv.apply_symm_apply, Equiv.apply_symm_apply] at h
     rw [← h]
-    exact (CompsPTwoDBase.corootPair_eq_iform (hbroot j)
+    exact (LangRat.langRatCI_corootPair_eq_iform (hbroot j)
       (hsl _ (simpleRoots_subset (ε.symm j).2)) _).symm
   have hrange : Set.range (fun j : Fin m => (ε.symm j : Fin τ.rank → ℤ)) =
       ((simpleRoots (componentRoots (rootCharHom a) i) : Finset (Fin τ.rank → ℤ)) :
@@ -195,7 +197,7 @@ private theorem lieModel_twoD_highG_compRank
       exact ⟨ε ⟨β, hβ⟩, by simp⟩
   have hsw := hswap ⟨m - 2, by omega⟩ ⟨m - 1, by omega⟩ (by simp only; omega)
     (by simp only; omega)
-  have hlie := lieModel_orbitGroup_of_datum_four hτ D (by omega) hR
+  have hlie := LocalAnalysis.GLTheoremA.KD264Lie.ExcUntw.lieModel_orbitGroup_of_datum_four_of_root_data hτ D (by omega) hR
     (fun j : Fin m => (ε.symm j : Fin τ.rank → ℤ)) hbroot hbinj hG (hDs.trans hrange.symm) hfix
     hsw.1 hsw.2
     (fun j k hjk => exists_dFrames hτ K hK hT hadj hcheck hlt hcard hcount htrees hframes S hp hpL
@@ -231,8 +233,8 @@ private theorem lieModel_twoD_highG_compRank_all
         Subgroup.center ↥(rationalComponent S.ρ S.Γ (rootCharHom a) i)) .POmegaMinus
         (compRank (componentRoots (rootCharHom a) i)) 2 e := by
   have hℓp : ringChar L ≠ p := ringChar_ne_of_pow_eq_one hp hap h1
-  have hpL : ((p : ℕ) : L) ≠ 0 := natCast_ne_zero_of_ringChar_ne hp hℓp
-  have hTp : rootDiagUnit τ a ^ p = 1 := rootDiagUnit_pow_eq_one_of_forall hap
+  have hpL : ((p : ℕ) : L) ≠ 0 := famComp_natCast_ne_zero_of_ringChar_ne hp hℓp
+  have hTp : rootDiagUnit τ a ^ p = 1 := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   have hkind : twistKind S.ρ (rootCharHom a) i = .twoD := by
     unfold twistKind
     rw [ite_eq_right hout, ite_eq_right, ite_eq_left ⟨by omega, hn⟩]
@@ -519,7 +521,7 @@ theorem lieModel_rationalComponent_of_d4_triality
     obtain ⟨f, hf, hmodel⟩ :=
       lieModel_rootSpan_inf_model_d4_of_layer_triality S hFr hΦ hn v hu hlayer hact
     refine ⟨f, hf, ?_⟩
-    rw [rationalComponent_eq_of_layer S i hρ hqs, hΨ]
+    rw [HardMathSupport.Timmesfeld.LangTorus.rationalComponent_eq_rootSpan_inf_model_of_layer S i hρ hqs, hΨ]
     exact hmodel
   rcases hπ.eq_cycle hπ1 hπ2 with hπe | hπe
   · subst hπe
@@ -612,7 +614,7 @@ private theorem lieModel_rank4_exc_all
     rw [ringChar.eq L 2] at hf hmodel
     exact ⟨f, hf, Or.inr hmodel⟩
 
-private theorem tag_eq_twD_of_markTag {lab : LargeEvenLabel}
+public theorem tag_eq_twD_of_markTag {lab : LargeEvenLabel}
     (h : markTag lab = .POmegaMinus) : lab.tag = .twD := by
   obtain ⟨tag, rank, n⟩ := lab
   cases tag <;> simp only [markTag] at h <;>
@@ -621,7 +623,7 @@ private theorem tag_eq_twD_of_markTag {lab : LargeEvenLabel}
       | (split_ifs at h)
       | simp_all
 
-private theorem rank_ne_of_markTag
+public theorem rank_ne_of_markTag
     {lab : LargeEvenLabel}
     (h : markTag lab = .POmegaMinus) : lab.rank ≠ 2 ∧ lab.rank ≠ 3 := by
   have htag := tag_eq_twD_of_markTag h
@@ -639,7 +641,7 @@ private theorem rank_ne_of_markTag
     exact absurd h (by decide)
   exact ⟨h2, h3⟩
 
-private theorem markRank_eq_self_of_markTag
+public theorem markRank_eq_self_of_markTag
     {lab : LargeEvenLabel}
     (htag : lab.tag = .twD) (hm : markTag lab = .POmegaMinus) :
     markRank lab = lab.rank := by
@@ -649,7 +651,7 @@ private theorem markRank_eq_self_of_markTag
   simp only [markRank]
   rw [ite_eq_right h2, ite_eq_right h3]
 
-private theorem markDeg_eq_n_of_markTag {lab : LargeEvenLabel}
+public theorem markDeg_eq_n_of_markTag {lab : LargeEvenLabel}
     (htag : lab.tag = .twD) (h2 : lab.rank ≠ 2) : markDeg lab = lab.n := by
   obtain ⟨tag, rank, n⟩ := lab
   subst htag
@@ -662,7 +664,7 @@ private theorem exists_label_pOmegaMinus
     (h : CFSG.Blueprint.LieModel (↥X ⧸ Subgroup.center ↥X) .POmegaMinus m 2 f) :
     ∃ lab : LargeEvenLabel, lab.tag = .twD ∧ lab.rank = m ∧ lab.n = f ∧
       LargeEvenInLambda2 lab ∧ GGHasLabel lab (↥X ⧸ Subgroup.center ↥X) := by
-  have hZ := CFSG.HardMathSupport.Timmesfeld.SporadicRank.center_quotient_center_eq_bot hq
+  have hZ := LocalAnalysis.GLTheoremA.Y10F.center_centerQuot_eq_bot hq
   obtain ⟨lab, hlab, htag, hrank, hchar, hdeg, hraw⟩ := exists_label_rawDatum_of_lieModel hZ h
   have htag' : lab.tag = .twD := tag_eq_twD_of_markTag htag
   obtain ⟨h2, -⟩ := rank_ne_of_markTag htag
@@ -677,7 +679,7 @@ private theorem exists_label_triD4 {G : Type} [Group G] {X : Subgroup G}
     (h : CFSG.Blueprint.LieModel (↥X ⧸ Subgroup.center ↥X) .trialityD4 0 2 f) :
     ∃ lab : LargeEvenLabel, lab.tag = .triD4 ∧ lab.n = f ∧
       LargeEvenInLambda2 lab ∧ GGHasLabel lab (↥X ⧸ Subgroup.center ↥X) := by
-  have hZ := CFSG.HardMathSupport.Timmesfeld.SporadicRank.center_quotient_center_eq_bot hq
+  have hZ := LocalAnalysis.GLTheoremA.Y10F.center_centerQuot_eq_bot hq
   obtain ⟨lab, hlab, htag, hrank, hchar, hdeg, hraw⟩ := exists_label_rawDatum_of_lieModel hZ h
   have htag' : lab.tag = .triD4 := by
     obtain ⟨tag, rank, n⟩ := lab
@@ -691,7 +693,7 @@ private theorem exists_label_triD4 {G : Type} [Group G] {X : Subgroup G}
     simp only [markDeg, htag']
   exact ⟨lab, htag', hn', hlab, hraw⟩
 
-private theorem rationalLabel_outerD_aux
+public theorem rationalLabel_outerD_aux
     {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] [CharP L 2] {p₀ : ℕ}
     (S : LangSetup τ L p₀) {p : ℕ} (hp : p.Prime) {a : Fin τ.rank → Lˣ}
     (hT : rootDiagUnit τ a ∈ S.D.torus) (hap : ∀ i, a i ^ p = 1) (h1 : rootDiagUnit τ a ≠ 1)
@@ -710,10 +712,10 @@ private theorem rationalLabel_outerD_aux
       (twistKind S.ρ (rootCharHom a) i = .exc → compRank (componentRoots (rootCharHom a) i) = 4 →
         (lab.tag = .twD ∧ lab.rank = 4) ∨ lab.tag = .triD4) ∧
       RationalLabelIs S i lab := by
-  have hpL : ((p : ℕ) : L) ≠ 0 := natCast_ne_zero_of_ringChar_ne hp (ringChar_ne_of_pow_eq_one hp hap h1)
-  have hTp : rootDiagUnit τ a ^ p = 1 := rootDiagUnit_pow_eq_one_of_forall hap
+  have hpL : ((p : ℕ) : L) ≠ 0 := famComp_natCast_ne_zero_of_ringChar_ne hp (ringChar_ne_of_pow_eq_one hp hap h1)
+  have hTp : rootDiagUnit τ a ^ p = 1 := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   have hQS' : CFSG.Open.IsQuasisimple ↥(rationalComponent S.ρ S.Γ (rootCharHom a) i) :=
-    CFSG.HardMathSupport.Solomon.Coordinator.isQuasisimple_open hQS
+    LocalAnalysis.GLTheoremA.T263.DX.open_of_native hQS
   by_cases h5 : 5 ≤ compRank (componentRoots (rootCharHom a) i)
   · have hm : componentOrbitLength S.ρ (componentRoots (rootCharHom a) i) = 1 :=
       S.componentOrbitLength_eq_one_of_five_leT hT i h5
@@ -803,27 +805,6 @@ end Tracked
 
 open CFSG.LocalAnalysis.GLTheoremA.KD264Lie.ExcUntw CFSG.LocalAnalysis.GLTheoremA.K155X
   CFSG.HardMathSupport.Solomon.Coordinator.LieComp CFSG.RankThree.PartOne.KD4T
-
-theorem rationalLabel_outerD
-    {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] [CharP L 2] {p₀ : ℕ}
-    (S : LangSetup τ L p₀) {p : ℕ} (hp : p.Prime) {a : Fin τ.rank → Lˣ}
-    (hT : rootDiagUnit τ a ∈ S.D.torus) (hap : ∀ i, a i ^ p = 1) (h1 : rootDiagUnit τ a ≠ 1)
-    (i : KernelComponent (rootCharHom a))
-    (hshape : 4 ≤ compRank (componentRoots (rootCharHom a) i) ∧
-      (componentRoots (rootCharHom a) i).ncard =
-        2 * compRank (componentRoots (rootCharHom a) i) * (compRank (componentRoots (rootCharHom a) i) - 1))
-    (hout : ¬ twistInner (componentRoots (rootCharHom a) i)
-      ((S.ρ : (Fin τ.rank → ℤ) → _)^[componentOrbitLength S.ρ (componentRoots (rootCharHom a) i)]))
-    (hQS : CFSG.IsQuasisimple ↥(rationalComponent S.ρ S.Γ (rootCharHom a) i)) :
-    ∃ lab : LargeEvenLabel, 2 ^ lab.n = S.D.q ^ componentOrbitLength S.ρ (componentRoots (rootCharHom a) i) ∧
-      (twistKind S.ρ (rootCharHom a) i = .twoD → compRank (componentRoots (rootCharHom a) i) ≠ 4 →
-        lab.tag = .twD ∧ lab.rank = compRank (componentRoots (rootCharHom a) i)) ∧
-      (twistKind S.ρ (rootCharHom a) i = .twoD → compRank (componentRoots (rootCharHom a) i) = 4 →
-        (lab.tag = .twD ∧ lab.rank = 4) ∨ lab.tag = .triD4) ∧
-      (twistKind S.ρ (rootCharHom a) i = .exc → compRank (componentRoots (rootCharHom a) i) = 4 →
-        (lab.tag = .twD ∧ lab.rank = 4) ∨ lab.tag = .triD4) ∧
-      RationalLabelIs S i lab := by
-  exact rationalLabel_outerD_aux S hp hT hap h1 i hshape hout hQS
 
 end CFSG.StandardType.TablePThreeKG
 

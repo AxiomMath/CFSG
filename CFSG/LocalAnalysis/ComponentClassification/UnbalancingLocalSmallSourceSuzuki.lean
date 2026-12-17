@@ -2,35 +2,15 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancingLocalSmallSource
 public import CFSG.LieType.Ree.SuzukiOrder
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.LieType.Ree.SuzukiUnipotentStructure
 
 public section
 
 namespace CFSG.ComponentClassification.UnbalancingLocal
 
 open CFSG.Assembly.LowTwoRank CFSG.Blueprint CFSG.LieType.Ree
-
-theorem suzukiZ0_elementary {m : ℕ} {K : Type} [Field K] [Finite K]
-    (hK : Nat.card K = 2 ^ (2 * m + 1)) :
-    IsElementaryAbelian 2 (suzukiZ0 m K) ∧ Nat.card (suzukiZ0 m K) = 2 ^ (2 * m + 1) := by
-  have := Fintype.ofFinite K
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : CharP K 2 := charP_of_card_eq_prime_pow (by rw [← Nat.card_eq_fintype_card, hK])
-  have hmul : ∀ v w : K, suzukiSElt m K 0 v * suzukiSElt m K 0 w = suzukiSElt m K 0 (v + w) :=
-    fun v w => by rw [suzukiSElt_mul hK]; simp
-  refine ⟨{ toIsMulCommutative := isMulCommutative_iff.mpr ?_, exponent_dvd_p := ?_ }, ?_⟩
-  · intro x y
-    obtain ⟨v, hv⟩ := (mem_suzukiZ0_iff hK).mp x.2
-    obtain ⟨w, hw⟩ := (mem_suzukiZ0_iff hK).mp y.2
-    apply Subtype.ext
-    change (x : suzukiGroup m K) * y = y * x
-    rw [← hv, ← hw, hmul, hmul, add_comm]
-  · refine Monoid.exponent_dvd_of_forall_pow_eq_one fun x => ?_
-    obtain ⟨v, hv⟩ := (mem_suzukiZ0_iff hK).mp x.2
-    apply Subtype.ext
-    change (x : suzukiGroup m K) ^ 2 = 1
-    rw [← hv, pow_two, hmul, CharTwo.add_self_eq_zero, suzukiSElt_zero_zero hK]
-  · rw [← SetLike.coe_sort_coe, coe_suzukiZ0 hK, Nat.card_range_of_injective
-      (fun v w h => (suzukiSElt_inj.mp h).2), hK]
 
 theorem small_standard_source_Suzuki_model_exclusion_stated {m : ℕ} (hm : 1 ≤ m) {K : Type}
     [Field K] (hK : Nat.card K = 2 ^ (2 * m + 1)) {X : Type} [Group X]
@@ -59,9 +39,9 @@ theorem small_standard_source_Suzuki_model_exclusion_stated {m : ℕ} (hm : 1 �
     have : 2 ^ 3 ≤ 2 ^ (2 * m + 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
     omega
   ·
-    have hX7 : Nat.card X = 2520 := (Nat.card_congr e7.toEquiv).trans card_alternating_seven
+    have hX7 : Nat.card X = 2520 := (Nat.card_congr e7.toEquiv).trans card_alt7
     rw [hX7, show (2520 : ℕ) = 2 ^ 3 * 315 by norm_num] at hdvd
-    have := two_pow_dvd_of_dvd_mul_odd (by decide) hdvd
+    have := StandardType.ggAKFG_le_of_two_pow_dvd (by decide) hdvd
     omega
   ·
     obtain ⟨-, K₃, _, _, hK₃, ⟨χ⟩⟩ := hZ
@@ -69,7 +49,7 @@ theorem small_standard_source_Suzuki_model_exclusion_stated {m : ℕ} (hm : 1 �
       (Nat.card_congr χ.toEquiv).trans (card_psl_three_four K₃ (by rw [hK₃]; norm_num))
     have hdvd' := hdvd
     rw [hX3, show (20160 : ℕ) = 2 ^ 6 * 315 by norm_num] at hdvd'
-    have := two_pow_dvd_of_dvd_mul_odd (by decide) hdvd'
+    have := StandardType.ggAKFG_le_of_two_pow_dvd (by decide) hdvd'
     have hm1 : m = 1 := by omega
     subst hm1
     rw [hX3] at hXcard

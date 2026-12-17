@@ -5,6 +5,7 @@ public import CFSG.Quasithin.EmptyFaithful.R3c2Types
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem5FP
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem5FU
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem5FV
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 namespace CFSG.Quasithin.H13
@@ -42,17 +43,17 @@ theorem exists_of_b56Case1_ch615_F4 (h432 : Stmt4_3_2_F4) (c : Cx615C G T M L V 
     ⟨m, K, _, _, hK, ⟨e⟩⟩ | h6 | h7 | hh | ⟨K, _, _, hK, ⟨e⟩⟩ | h4 | h5
   ·
     exfalso
-    have hm := EmptyFaithfulMultiple.FFL.one_le_of_card hK
+    have hm := one_le_of_card_field hK
     rcases (by omega : m = 1 ∨ m = 2 ∨ m = 3 ∨ 4 ≤ m) with rfl | rfl | rfl | hm4
     · refine G64.not_isQuasisimple_of_card_six ?_ hq
-      rw [Nat.card_congr e.toEquiv, card_statedSL_two1527d, hK]
+      rw [Nat.card_congr e.toEquiv, GH74.GLS.Stage4.Rest.ng_card_statedSL, hK]
       norm_num
     · exact c.false_of_case1_sl2_four_ch615 hU hN h1 hK e
     · exact c.false_of_case1_sl2_eight_ch615 hU h1 hK e
     · exact c.false_of_case1_sl2_ch615 hU h1 hm4 hK e
   ·
     exfalso
-    have hm := EmptyFaithfulMultiple.FFL.one_le_of_card hK
+    have hm := one_le_of_card_field hK
     rcases (by omega : m = 1 ∨ 2 ≤ m) with rfl | hm2
     · have hK2 : Nat.card K = 2 := by simpa using hK
       by_cases hfix : fixV (quasithinGenFitting (ffJ (autI hU (borelL T L ⊔ H)))) = ⊥
@@ -61,13 +62,13 @@ theorem exists_of_b56Case1_ch615_F4 (h432 : Stmt4_3_2_F4) (c : Cx615C G T M L V 
     · exact c.false_of_case1_sl3_ch615 hU h1 hm2 hK e
   ·
     exfalso
-    have hm := EmptyFaithfulMultiple.FFL.one_le_of_card hK
+    have hm := one_le_of_card_field hK
     rcases (by omega : m = 1 ∨ 2 ≤ m) with rfl | hm2
     · exact R3c2.not_isQuasisimple_statedSp_two (by simpa using hK) e hq
     · exact c.false_of_case1_sp4_ch615 hU h1 hm2 hK e
   ·
     exfalso
-    have hm := EmptyFaithfulMultiple.FFL.one_le_of_card hK
+    have hm := one_le_of_card_field hK
     rcases (by omega : m = 1 ∨ 2 ≤ m) with rfl | hm2
     · exact R3c2.not_isQuasisimple_quasithinG2_two (by simpa using hK) e hq
     · exact c.false_of_case1_g2_ch615 hU h1 hm2 hK e

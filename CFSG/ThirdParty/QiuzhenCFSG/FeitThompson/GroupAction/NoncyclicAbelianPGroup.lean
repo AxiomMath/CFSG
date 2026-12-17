@@ -4,6 +4,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection1.Defs
 import Mathlib.RepresentationTheory.Submodule
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Frattini.Core
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.GroupAction.CoprimeHall
+import CFSG.Mathlib.GroupTheory.Frattini
+import CFSG.Mathlib.GroupTheory.Sylow
 
 namespace CFSG
 end CFSG
@@ -259,7 +261,7 @@ theorem CFSG.proposition_1_16_b_qgroup
       simp
     exact (Subgroup.mem_sup_of_normal_right (s := K) (t := frattini G) (x := g)).2
       ⟨k, hkK, k⁻¹ * g, hkgΦ, by simp⟩
-  have hKtop : K = ⊤ := lemma_1_7_a (R := G) (p := q) K hKsup
+  have hKtop : K = ⊤ := CFSG.frattini_nongenerating_of_isPGroup (R := G) (p := q) K hKsup
   simpa [K, Y1, iSup_subtype] using hKtop
 
 theorem CFSG.fixedPointSubgroup_map_subtype_le
@@ -308,41 +310,6 @@ public theorem CFSG.exists_invariant_sylow
       Subgroup.smul_mem_pointwise_smul (a • g) a⁻¹ (P : Subgroup G) hg
     simpa [hsmulPinv] using this
 
-theorem CFSG.eq_top_of_exists_sylow_le
-    {G : Type*} [Group G] [Finite G] (H : Subgroup G)
-    (hSyl :
-      ∀ p : ℕ, p ∈ (Nat.card G).primeFactors → ∀ [Fact p.Prime],
-        ∃ P : Sylow p G, (P : Subgroup G) ≤ H) :
-    H = ⊤ := by
-  rw [← Subgroup.card_eq_iff_eq_top]
-  apply Nat.eq_of_factorization_eq Nat.card_pos.ne' Nat.card_pos.ne'
-  intro p
-  by_cases hp : p.Prime
-  · let _ : Fact p.Prime := ⟨hp⟩
-    by_cases hd : p ∈ (Nat.card G).primeFactors
-    · obtain ⟨P, hPle⟩ := hSyl p hd
-      refine le_antisymm
-        (Nat.factorization_le_factorization_of_dvd_right
-          (Subgroup.card_subgroup_dvd_card H) Nat.card_pos.ne' Nat.card_pos.ne') ?_
-      rw [← pow_le_pow_iff_right₀ (Nat.Prime.one_lt hp), ← Sylow.card_eq_multiplicity P]
-      have hc : Nat.card P = Nat.card (P.subgroupOf H) :=
-        Nat.card_congr (Subgroup.subgroupOfEquivOfLe hPle).symm
-      have hpP : IsPGroup p (P.subgroupOf H) := by
-        refine IsPGroup.of_card (n := (Nat.card G).factorization p) ?_
-        rw [← hc, ← Sylow.card_eq_multiplicity P]
-      rcases IsPGroup.exists_le_sylow hpP with ⟨P', hP'⟩
-      rw [← Sylow.card_eq_multiplicity P', hc]
-      exact Subgroup.card_le_of_le hP'
-    · have hnpG : ¬ p ∣ Nat.card G := by
-        intro hpG
-        exact hd ((Nat.mem_primeFactors).2 ⟨hp, hpG, Nat.card_pos.ne'⟩)
-      have hnpH : ¬ p ∣ Nat.card H := by
-        intro hpH
-        exact hnpG (dvd_trans hpH (Subgroup.card_subgroup_dvd_card H))
-      simp [Nat.factorization_eq_zero_of_not_dvd hnpG, Nat.factorization_eq_zero_of_not_dvd hnpH]
-  · simp [Nat.factorization_eq_zero_of_not_prime (n := Nat.card G) (p := p) hp,
-      Nat.factorization_eq_zero_of_not_prime (n := Nat.card H) (p := p) hp]
-
 public theorem CFSG.iSup_fixedPointSubgroup_cyclicQuot_eq_top_of_noncyclic_abelian_pGroup_action
     {G A : Type*} [Group G] [Finite G] [CommGroup A] [Finite A] (p : ℕ) [Fact p.Prime]
     (hG : Nat.Coprime p (Nat.card G)) [Fact (IsPGroup p A)] [MulDistribMulAction A G]
@@ -352,7 +319,7 @@ public theorem CFSG.iSup_fixedPointSubgroup_cyclicQuot_eq_top_of_noncyclic_abeli
   classical
   let H : Subgroup G := ⨆ (Y : Subgroup A) (_ : IsCyclic (A ⧸ Y)), fixedPointSubgroup (↥Y) G
   have hHtop : H = ⊤ := by
-    refine eq_top_of_exists_sylow_le H ?_
+    refine CFSG.eq_top_of_exists_sylow_le H ?_
     intro q hq _hq
     obtain ⟨Q, hQinv⟩ := exists_invariant_sylow (G := G) (A := A) (p := p) (q := q) hG
     let _ : IsInvariant A G (Q : Subgroup G) := hQinv
@@ -435,3 +402,60 @@ public theorem CFSG.iSup_fixedPointSubgroup_zpowers_eq_top_of_noncyclic_abelian_
           (⨆ (Y : Subgroup A) (_ : IsCyclic (A ⧸ Y)), fixedPointSubgroup (↥Y) G) := hcyc.symm
       _ ≤ (⨆ (a : A) (_ : a ≠ 1), fixedPointSubgroup (↥(Subgroup.zpowers a)) G) := hle
   exact top_le_iff.mp htop_le
+
+namespace CFSG.RankThree.PartTwo.Sec17.HeadProof
+open CFSG
+variable {G : Type} [Group G] [Finite G]
+
+public theorem _root_.CFSG.RankThree.PartTwo.Sec14.Ronan1422IQB.exists_invariant_sylow_of_three {A Q : Subgroup G} (hA : IsPGroup 3 A)
+    (hQ : ¬ 3 ∣ Nat.card Q) (hAQ : A ≤ Subgroup.normalizer (Q : Set G)) {r : ℕ} (hr : r.Prime) :
+    ∃ R : Subgroup G, R ≤ Q ∧ IsPGroup r R ∧ A ≤ Subgroup.normalizer (R : Set G) ∧
+      Nat.card R = r ^ (Nat.card Q).factorization r := by
+  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+  have : Fact r.Prime := ⟨hr⟩
+  obtain ⟨S, hS⟩ := exists_invariant 3 r
+    hA hQ (Q.normalizerMonoidHom.comp (Subgroup.inclusion hAQ))
+  refine ⟨(S : Subgroup Q).map Q.subtype, Subgroup.map_subtype_le _, S.isPGroup.map _,
+    fun a ha => ?_, ?_⟩
+  · rw [Subgroup.mem_normalizer_iff_map_conj_eq]
+    conv_rhs => rw [← hS ⟨a, ha⟩]
+    rw [Subgroup.map_map, Subgroup.map_map]
+    rfl
+  · rw [Subgroup.card_map_of_injective Q.subtype_injective, Sylow.card_eq_multiplicity]
+
+end CFSG.RankThree.PartTwo.Sec17.HeadProof
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+public theorem s1614_sh_zpowers_three {G : Type*} [Group G] {c : G} (hc3 : c ^ 3 = 1) {z : G}
+    (hz : z ∈ Subgroup.zpowers c) : z = 1 ∨ z = c ∨ z = c ^ 2 := by
+  obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp hz
+  have h3 : c ^ m = c ^ (m % 3) := zpow_eq_zpow_emod' m hc3
+  have h0 : 0 ≤ m % 3 := Int.emod_nonneg (a := m) (b := 3) (by norm_num)
+  have hlt : m % 3 < 3 := Int.emod_lt_of_pos (a := m) (b := 3) (by norm_num)
+  have hcases : m % 3 = 0 ∨ m % 3 = 1 ∨ m % 3 = 2 := by omega
+  rw [← hm, h3]
+  rcases hcases with h | h | h
+  · exact Or.inl (by rw [h]; simp)
+  · exact Or.inr (Or.inl (by rw [h]; simp))
+  · exact Or.inr (Or.inr (by rw [h]; simp))
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+section
+
+public theorem CFSG.isPGroup_of_isHallSubgroup_singleton
+    {G : Type*} [Group G] [Finite G] {P : Subgroup G} {p : ℕ} [Fact p.Prime]
+    (hP : IsHallSubgroup ({⟨p, Fact.out⟩} : Set Nat.Primes) P) :
+    IsPGroup p P := by
+  rw [IsPGroup.iff_card]
+  have hcard_ne_zero : Nat.card P ≠ 0 := Nat.card_pos.ne'
+  refine ⟨(Nat.card P).primeFactorsList.length, ?_⟩
+  rw [← List.prod_replicate, ← List.eq_replicate_of_mem ?_, Nat.prod_primeFactorsList hcard_ne_zero]
+  intro q hq
+  obtain ⟨hq_prime, hq_dvd⟩ := (Nat.mem_primeFactorsList hcard_ne_zero).mp hq
+  let q' : Nat.Primes := ⟨q, hq_prime⟩
+  have hq_mem : q' ∈ ({⟨p, Fact.out⟩} : Set Nat.Primes) := hP.p_in_pi_of_p_dvd_card q' hq_dvd
+  simpa [q'] using congrArg Subtype.val hq_mem
+
+end

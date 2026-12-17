@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecEE3Factor
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -15,10 +16,6 @@ open CFSG.Quasithin CFSG.QuasithinUnique CFSG.QuasithinUnique.A5.Delta5 Equiv
 theorem relabelPerm_spec : ∀ a b c d : Fin 5, a ≠ b → a ≠ c → a ≠ d → b ≠ c → b ≠ d → c ≠ d →
     relabelPerm a b c d a = 0 ∧ relabelPerm a b c d b = 1 ∧ relabelPerm a b c d c = 2 ∧
       relabelPerm a b c d d = 3 := by
-  decide +kernel
-
-theorem disjoint_of_commute_swap : ∀ a b c d : Fin 5, a ≠ b → c ≠ d → swap a b ≠ swap c d →
-    swap a b * swap c d = swap c d * swap a b → a ≠ c ∧ a ≠ d ∧ b ≠ c ∧ b ≠ d := by
   decide +kernel
 
 @[expose] def vactEquiv (π : Perm (Fin 5)) : evenWeight 5 ≃+ evenWeight 5 where
@@ -110,7 +107,7 @@ theorem exists_swap_pair [Finite W] (θ : ↥K ≃* Perm (Fin 5)) {P X : Subgrou
     rw [← e₁, ← e₂, ← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext hcommP
-  obtain ⟨hac, had, hbc, hbd⟩ := disjoint_of_commute_swap a b c d hab hcd hne' hcomm'
+  obtain ⟨hac, had, hbc, hbd⟩ := swaps_comm_disj a b c d hab hcd hne' hcomm'
   refine ⟨x₁, x₂, hx₁K, hx₂K, a, b, c, d, hab, hac, had, hbc, hbd, hcd, e₁, e₂, fun g => ?_⟩
   have h1 := (hinv x₁ hx₁).1
   have h2 := (hinv x₂ hx₂).1

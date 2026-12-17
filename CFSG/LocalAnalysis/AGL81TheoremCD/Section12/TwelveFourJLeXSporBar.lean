@@ -84,8 +84,8 @@ theorem le_sup_and_le_centralizer {Q : Type*} [Group Q] [Finite Q] {Y J J₂ : S
     intro x hx n hn
     have hle : Y ⊔ J₂ ≤ (Y ⊔ J₂).comap (MulAut.conj x).toMonoidHom := by
       refine sup_le (fun y hy => ?_) (fun t ht => ?_)
-      · exact mem_sup_left (by simpa using hYn.conj_mem y hy x)
-      · exact mem_sup_right (by simpa using hJ₂n x hx t ht)
+      · exact Subgroup.mem_sup_left (by simpa using hYn.conj_mem y hy x)
+      · exact Subgroup.mem_sup_right (by simpa using hJ₂n x hx t ht)
     simpa using hle hn
   rcases hq (Y ⊔ J₂) le_sup_right (sup_le hYJ hJ₂J) hNn with h | h
   · exact h.ge
@@ -94,7 +94,7 @@ theorem le_sup_and_le_centralizer {Q : Type*} [Group Q] [Finite Q] {Y J J₂ : S
     refine _root_.Group.isSolvable_of_comm fun a b => ?_
     have hc : (a : Q) * b * (a : Q)⁻¹ * (b : Q)⁻¹ ∈ Y ⊓ J₂ :=
       ⟨Y.mul_mem (Y.mul_mem (Y.mul_mem a.2 b.2) (Y.inv_mem a.2)) (Y.inv_mem b.2),
-        h a (hYJ a.2) b (mem_sup_left b.2)⟩
+        h a (hYJ a.2) b (Subgroup.mem_sup_left b.2)⟩
     rw [hYJ₂, mem_bot] at hc
     apply Subtype.ext
     simp only [Subgroup.coe_mul]
@@ -376,17 +376,6 @@ open CFSG.LocalAnalysis.RankThreeUC.AGL81C
 open CFSG.AGLEmbedding
 
 variable {M : Subgroup G} {p : ℕ} {H : Subgroup G} [((xSub p M H).subgroupOf (H ⊓ M)).Normal]
-
-omit [Finite G] in
-private theorem isQuasisimple_quotient_of_isTwoPrimeComponent_self {I : Subgroup G}
-    (h : IsTwoPrimeComponent I I) : CFSG.IsQuasisimple (↥I ⧸ CFSG.pCore 2 ↥I) := by
-  have h1 := h.component.2.2
-  have htop : barM I I = ⊤ := by
-    unfold barM
-    rw [Subgroup.subgroupOf_self, Subgroup.map_top, QuotientGroup.range_mk']
-  rw [htop] at h1
-  exact CFSG.Quasithin.A3.isQuasisimple_iff_open.2
-    (CFSG.Open.IsQuasisimple.of_mulEquiv Subgroup.topEquiv.symm h1)
 
 omit [Finite G] in
 theorem barX_mono {A A' : Subgroup G} (h : A ≤ A') : barX p M H A ≤ barX p M H A' :=

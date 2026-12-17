@@ -71,7 +71,7 @@ theorem alternatives_elementary
     · have h10 := (hp5 hp5').1
       have hne : {r : G | r ∈ R ∧ r ≠ 1 ∧
           CFSG.pRank q ↥(D ⊓ Subgroup.centralizer ({r} : Set G)) = 3}.Nonempty := by
-        rw [Set.nonempty_iff_ne_empty]
+        rw [← Set.ne_empty_iff_nonempty]
         intro hemp
         rw [hemp] at h10
         simp at h10

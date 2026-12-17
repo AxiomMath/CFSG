@@ -1,24 +1,13 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec6L26a
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
 namespace CFSG.Quasithin.H13.S126Crd
 
 variable {G : Type*} [Group G]
-
-theorem mem_or_inv_mul_mem' {Vp V : Subgroup G} (hidx : Vp.relIndex V = 2) {v w : G}
-    (hv : v ∈ V) (hvp : v ∉ Vp) (hw : w ∈ V) : w ∈ Vp ∨ v⁻¹ * w ∈ Vp := by
-  by_cases hwp : w ∈ Vp
-  · exact Or.inl hwp
-  right
-  have key := Subgroup.mul_mem_iff_of_index_two (H := Vp.subgroupOf V) hidx
-    (a := (⟨v, hv⟩ : ↥V)⁻¹) (b := ⟨w, hw⟩)
-  simp only [Subgroup.mem_subgroupOf, Subgroup.coe_mul, Subgroup.coe_inv] at key
-  refine key.2 (iff_of_false (fun h => hvp ?_) hwp)
-  have := Vp.inv_mem h
-  rwa [inv_inv] at this
 
 namespace Setup
 
@@ -300,7 +289,7 @@ theorem exists_fix [Finite G] {p : G} (hpZ : ∀ z ∈ Z, p * z * p⁻¹ = z)
     have hKpos : 0 < Nat.card K := Nat.card_pos
     show (Z.subgroupOf K).index = 2
     omega
-  rcases mem_or_inv_mul_mem' hidx haK haZ hcK with h1 | h1
+  rcases mem_or_inv_mul_mem hidx haK haZ hcK with h1 | h1
   · exact absurd h1 hcZ'
   · exact h1
 

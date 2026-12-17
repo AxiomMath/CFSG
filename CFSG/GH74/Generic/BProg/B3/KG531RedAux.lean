@@ -10,16 +10,6 @@ namespace CFSG.GH74.Generic.BProg.B3.KG531Red
 open Subgroup CFSG
 open scoped MatrixGroups
 
-theorem not_le_center_of_isQuasisimple {X : Type*} [Group X] {J : Subgroup X}
-    (hJ : IsQuasisimple J) : ¬ J ≤ center X := by
-  intro hJZ
-  obtain ⟨-, -, a, b, hab⟩ := hJ
-  obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b
-  apply hab
-  have h : a * b = b * a := Subtype.ext (mem_center_iff.mp (hJZ a.2) b).symm
-  rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, h]
-
 theorem conj_mem_centralizer {Q : Type*} [Group Q] {u q c : Q}
     (hq : QuotientGroup.mk' (center Q) q ∈ centralizer ({QuotientGroup.mk' (center Q) u} : Set _))
     (hc : c ∈ centralizer ({u} : Set Q)) : q * c * q⁻¹ ∈ centralizer ({u} : Set Q) := by
@@ -74,7 +64,7 @@ theorem isComponent_central_quotient {K Q : Type*} [Group K] [Group Q] (κ : K �
   let ρ' : K →* ↥Cb := ρ.codRestrict Cb (fun k => hle ⟨k, rfl⟩)
   have hrange' : ρ'.range = ρ.range.subgroupOf Cb := by
     ext x
-    simp [MonoidHom.mem_range, Subgroup.mem_subgroupOf, ρ', Subtype.ext_iff]
+    simp [Subgroup.mem_subgroupOf, ρ', Subtype.ext_iff]
   have hnorm : (ρ.range.subgroupOf Cb).Normal := by
     constructor
     intro n hn g
@@ -99,7 +89,7 @@ theorem isComponent_central_quotient {K Q : Type*} [Group K] [Group Q] (κ : K �
     rw [MonoidHom.mem_ker] at hk ⊢
     exact congrArg Subtype.val hk
   refine ⟨CFSG.LocalCores.isQuasisimple_map hJ.1 ρ'
-    (fun h => not_le_center_of_isQuasisimple hJ.1 (h.trans hkerρ')), ?_⟩
+    (fun h => RankThree.PartOne.not_le_center_of_isQuasisimple' hJ.1 (h.trans hkerρ')), ?_⟩
   have h1 : (J.map ρ'.rangeRestrict).IsSubnormal := hJ.2.map ρ'.rangeRestrict_surjective
   have hn' : ρ'.range.Normal := hrange' ▸ hnorm
   have h2 := h1.trans' hn'.isSubnormal
@@ -127,13 +117,6 @@ theorem false_of_components_top {S : Type*} [Group S] (hS : IsSimpleGroup S)
   refine hab (hcomm a ?_ b ?_)
   · rw [key B₁ hc₁]; exact Subgroup.mem_top a
   · rw [key B₂ hc₂]; exact Subgroup.mem_top b
-
-theorem center_of_equiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) {a : A}
-    (h : a ∈ center A) : e a ∈ center B := by
-  rw [Subgroup.mem_center_iff]
-  intro g
-  obtain ⟨g', rfl⟩ := e.surjective g
-  rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp h g']
 
 theorem sl2_center_cases {F : Type*} [Field F] {z w : SL(2, F)} (hz : z ∈ center SL(2, F))
     (hw : w ∈ center SL(2, F)) (hw1 : w ≠ 1) : z = 1 ∨ z = w := by

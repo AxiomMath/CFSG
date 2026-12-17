@@ -125,7 +125,7 @@ theorem commutator_zpowers_eq_clPre {α : G} (hαM : α ∈ S.M) (hαQ : α ∉ 
   apply le_antisymm
   · rw [commutator_le]
     intro a ha y hy
-    rcases (mem_zpowers_iff_of_mul_self hαα).mp ha with rfl | rfl
+    rcases (SectionRank.mem_zpowers_iff_eq_or_of_sq hαα).mp ha with rfl | rfl
     · rw [commutatorElement_one_left]
       exact one_mem _
     · rw [commutatorElement_def]
@@ -415,3 +415,48 @@ theorem lemma_3_2_index {α : G} (hαM : α ∈ S.M) (hα2 : α ^ 2 = 1)
 end Setting
 
 end CFSG.LargeExtraspecial
+
+end
+
+namespace CFSG.GF2Type.SmithTypeE.E7
+open Subgroup
+open CFSG.LargeExtraspecial
+variable {G : Type} [Group G] [Finite G] (S : Setting G) {g : G}
+
+public theorem fixQt_eq_of_not_isConj (hxM : g * S.z * g⁻¹ ∈ S.M)
+    (hxz : ¬ IsConj S.z (g * S.z * g⁻¹ * S.z)) :
+    S.fixQt (g * S.z * g⁻¹) = S.clSub (S.QG ⊓ centralizer ({g * S.z * g⁻¹} : Set G)) := by
+  by_contra h
+  exact not_exists_conj_mul_z S hxz (S.lemma_3_2_1 hxM h)
+
+end CFSG.GF2Type.SmithTypeE.E7
+
+namespace CFSG.LargeExtraspecial.S8
+open Subgroup
+open Module
+open CFSG.RankThree.OrthogonalInvolutions
+open CFSG.LargeExtraspecial.S4
+universe u
+variable {G : Type u} [Group G] [Finite G] {S : Setting G}
+
+public theorem commSpace_conj (x t : S.O) :
+    commSpace ((x * t * x⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) =
+      (commSpace (t : S.Qt ≃ₗ[ZMod 2] S.Qt)).map (x : S.Qt ≃ₗ[ZMod 2] S.Qt).toLinearMap := by
+  ext v
+  rw [mem_commSpace, Submodule.mem_map]
+  constructor
+  · rintro ⟨w, rfl⟩
+    refine ⟨(t : S.Qt ≃ₗ[ZMod 2] S.Qt) (((x⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) w) -
+      ((x⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) w, sub_mem_commSpace _ _, ?_⟩
+    change (x : S.Qt ≃ₗ[ZMod 2] S.Qt) (_ - _) = _
+    rw [map_sub, apply_inv_apply_O]
+    rfl
+  · rintro ⟨_, hu, rfl⟩
+    obtain ⟨w, rfl⟩ := mem_commSpace.mp hu
+    refine ⟨(x : S.Qt ≃ₗ[ZMod 2] S.Qt) w, ?_⟩
+    change (x : S.Qt ≃ₗ[ZMod 2] S.Qt) ((t : S.Qt ≃ₗ[ZMod 2] S.Qt)
+      (((x⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) ((x : S.Qt ≃ₗ[ZMod 2] S.Qt) w))) - _ = _
+    rw [inv_apply_apply_O, map_sub]
+    rfl
+
+end CFSG.LargeExtraspecial.S8

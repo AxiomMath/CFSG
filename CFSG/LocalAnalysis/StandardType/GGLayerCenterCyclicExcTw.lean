@@ -10,6 +10,7 @@ public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LieType.Steinberg.TwistedD4.Quasisimple
 public import CFSG.LieType.Chevalley.GraphFixedFinitePerfect
 public import CFSG.LieType.Ree.LargeReeInvolutionCentralizersRankOne
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -79,7 +80,7 @@ theorem largeEvenLabelAll_layerCenterCyclic_triD4
   obtain ⟨hfin, hsec⟩ := finite_ggPSections_recipe_triD4 hn K hK hp hp2
   exact ggLayerCenterCyclic_of_mulEquiv_inn hp (MulEquiv.refl _)
     (TableBExcSmallRest.chevIDImage_subset_inn_triD4 hn K hK)
-    (LayerCycExc.commutator_eq_top_of_simple hsimple hnab)
+    (ssexc_commutator_eq_top_of_simple hsimple hnab)
     hsec (hmod hsimple hnab)
 
 end TriD4
@@ -125,7 +126,7 @@ theorem largeEvenLabelAll_layerCenterCyclic_twF4
   refine ⟨K, i1, i2, hK, hq, fun hsimple hnab => ?_⟩
   obtain ⟨hfin, hsec⟩ := finite_ggPSections_recipe_twF4 ha K hK hp hp2
   exact ggLayerCenterCyclic_of_mulEquiv_inn hp (MulEquiv.refl _)
-    (chevIDImage_subset_inn_twF4 ha K hK) (LayerCycExc.commutator_eq_top_of_simple hsimple hnab)
+    (chevIDImage_subset_inn_twF4 ha K hK) (ssexc_commutator_eq_top_of_simple hsimple hnab)
     hsec (hmod hsimple hnab)
 
 end TwF4

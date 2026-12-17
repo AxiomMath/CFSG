@@ -47,6 +47,7 @@ theorem on_mem_statedOmega_of_even_six (Q : QuadraticForm K (ι → K))
     TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mpr fun v => by rw [pdLinEquiv_apply]; exact hA v
   have hΩ : pdLinEquiv A ∈ omegaGroup Q hQ := mem_omegaGroup.mpr ⟨hO, by
     rw [pd_commSpace_eq]
+    rw [Matrix.finrank_range_mulVecLin]
     exact hev⟩
   have hD := OmegaPilot.omegaGroup_le_orthDerived_of_six hQ
     (by rw [Module.finrank_fintype_fun_eq_card, hdim]) hts hΩ
@@ -92,14 +93,14 @@ theorem onExists_pcExtMat_eq_of_fix (hRM : R * M = 1)
     {A : GL κ K} (hA : A ∈ StatedOmega ⇑Qg)
     (hfix : ∀ x, R *ᵥ x = 0 → (A : Matrix κ κ K) *ᵥ x = x) :
     ∃ h : GL ι K, h ∈ StatedOmega ⇑Qm ∧ pcExtMat M R (h : Matrix ι ι K) = A := by
-  have hAiso := pd_isometry_of_mem_statedOmega hA
+  have hAiso := LieType.Steinberg.preserves_of_mem_statedOmega hA
   have hAinv : A⁻¹ ∈ StatedOmega ⇑Qg := inv_mem hA
   have hfixinv : ∀ x, R *ᵥ x = 0 → ((A⁻¹ : GL κ K) : Matrix κ κ K) *ᵥ x = x := by
     intro x hx
     conv_lhs => rw [← hfix x hx]
     rw [Matrix.mulVec_mulVec, ← Units.val_mul, inv_mul_cancel, Units.val_one, Matrix.one_mulVec]
   obtain ⟨hAM, hA1⟩ := pcExtMat_eq_of_fix hRM hQ hker hAiso hfix
-  obtain ⟨-, hA2⟩ := pcExtMat_eq_of_fix hRM hQ hker (pd_isometry_of_mem_statedOmega hAinv)
+  obtain ⟨-, hA2⟩ := pcExtMat_eq_of_fix hRM hQ hker (LieType.Steinberg.preserves_of_mem_statedOmega hAinv)
     hfixinv
   set H := R * (A : Matrix κ κ K) * M with hH
   set H' := R * ((A⁻¹ : GL κ K) : Matrix κ κ K) * M with hH'

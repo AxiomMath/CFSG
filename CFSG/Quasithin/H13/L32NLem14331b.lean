@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.L32NLem14331a
 public import CFSG.Quasithin.H13.L32NLem14330d
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -31,7 +32,7 @@ theorem centralizer_le_normalizer_zv {v : G} (hv : v ∈ V) :
   have hcv : c ∈ Subgroup.normalizer (Subgroup.zpowers v : Set G) :=
     Subgroup.centralizer_le_normalizer _
       (Subgroup.centralizer_le (Subgroup.zpowers_le.mpr hv) hc)
-  exact L14332.normalizer_le_normalizer_centerOf _ (le_normalizer_conjClosure _ _ hcv)
+  exact normalizer_le_normalizer_centerOf_self _ (le_normalizer_conjClosure _ _ hcv)
 
 omit [Finite G] [IsMulCommutative ↥V] in
 theorem kA_le {a : G} (ha : a ∈ l32nH T V) : kA T V a ≤ l32nH T V :=
@@ -50,8 +51,8 @@ theorem kA_le_centralizer {a : G} (ha : ∀ w ∈ centerOf (fsuU T V), a * w = w
     intro w hw
     exact (ha w hw).symm
   refine conjClosure_le fun h hh y hy => ?_
-  have hhN := mem_normalizer_centralizer
-    (L14332.normalizer_le_normalizer_centerOf _ (L14332.l32nH_le_normalizer_fsuU T V hh))
+  have hhN := mem_normalizer_centralizer_of_mem_normalizer
+    (normalizer_le_normalizer_centerOf_self _ (L14332.l32nH_le_normalizer_fsuU T V hh))
   exact (Subgroup.mem_normalizer_iff.mp hhN y).mp (haC hy)
 
 namespace Ctx
@@ -90,7 +91,7 @@ theorem eq_one_of_conj (h14325 : Lemma14325One) (h1222 : Stmt12_2_2) {e x : G}
     have h2 : e ∈ CFSG.conjugate (zv V (z * b)) x := by
       rw [hc]
       exact he.2
-    rw [mem_conj_iff, hxe] at h2
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate, hxe] at h2
     exact h2
   have hmem : e ∈ centerOf (fsuU T V) ⊓ CFSG.conjugate (centerOf (fsuU T V)) g ⊓
       CFSG.conjugate (centerOf (fsuU T V)) l := by
@@ -102,7 +103,7 @@ theorem eq_one_of_conj (h14325 : Lemma14325One) (h1222 : Stmt12_2_2) {e x : G}
 theorem comm_zU (h14325 : Lemma14325One) (h1222 : Stmt12_2_2) (h12813 : Lemma12_8_13) {a w : G}
     (ha : a ∈ CFSG.conjugate (centerOf (fsuU T V)) g ⊓ CFSG.conjugate (centerOf (fsuU T V)) l)
     (hw : w ∈ centerOf (fsuU T V)) : a * w = w * a := by
-  have hwV : w ∈ Subgroup.centralizer (V : Set G) := Subgroup.centralizer_le V_le_U hw.2
+  have hwV : w ∈ Subgroup.centralizer (V : Set G) := Subgroup.centralizer_le L1447.V_le_U hw.2
   have hgN : w ∈ Subgroup.normalizer (CFSG.conjugate (centerOf (fsuU T V)) g : Set G) := by
     rw [C.conj_zU (C.P_le C.gP)]
     exact centralizer_le_normalizer_zv C.a_V hwV
@@ -110,7 +111,7 @@ theorem comm_zU (h14325 : Lemma14325One) (h1222 : Stmt12_2_2) (h12813 : Lemma12_
     rw [C.conj_zU (C.L_le C.l_mem), C.l_inv_z]
     exact centralizer_le_normalizer_zv (V.mul_mem C.z_V C.b_mem) hwV
   have haH : a ∈ l32nH T V := L14332.conj_zU_le h12813 C.setting C.gP C.gN ha.1
-  have haZ := L14332.normalizer_le_normalizer_centerOf _ (L14332.l32nH_le_normalizer_fsuU T V haH)
+  have haZ := normalizer_le_normalizer_centerOf_self _ (L14332.l32nH_le_normalizer_fsuU T V haH)
   set c := a * w * a⁻¹ * w⁻¹ with hc
   have hcZ : c ∈ centerOf (fsuU T V) :=
     (centerOf (fsuU T V)).mul_mem ((Subgroup.mem_normalizer_iff.mp haZ w).mp hw)

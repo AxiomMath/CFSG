@@ -29,11 +29,6 @@ theorem near_aut_sylow_cyclic
     exact isCyclic_of_prime_card h1
 
 omit [Finite X] in
-theorem near_exists_aut
-    (h : NearSimple p X) : ∃ f : MulAut X, orderOf f = p :=
-  exists_aut_of_nearSimple h
-
-omit [Finite X] in
 theorem near_aut_centralizer_pGroup
     (h : NearSimple p X) {f : MulAut X} (hf : orderOf f = p) :
     IsPGroup p (fixingSubgroup (MulAut X) (signalizerFixedSubgroup f : Set X)) :=

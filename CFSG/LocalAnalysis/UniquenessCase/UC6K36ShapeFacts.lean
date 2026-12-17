@@ -9,6 +9,10 @@ import CFSG.RankThree.PartTwo.KFacts.L34Sylow
 import CFSG.GroupTheory.ElementaryAbelianTransport
 import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
 public import CFSG.LocalAnalysis.UniquenessCase.UC6K36Stab
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_14
 
 public section
 
@@ -17,24 +21,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.UCK
 open Subgroup CFSG.Open
 open CFSG.ASVolI.ChIJK (IsGraphFieldAut F4)
 open scoped MatrixGroups
-
-theorem center_eq_bot_of_isSimpleGroup_of_isPerfect {H : Type*} [Group H] [IsSimpleGroup H]
-    [Group.IsPerfect H] : center H = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center H) with h | h
-  · exact h
-  · exfalso
-    have : IsMulCommutative H := ⟨⟨fun a b => by
-      have ha : a ∈ center H := h ▸ Subgroup.mem_top a
-      exact ((Subgroup.mem_center_iff.1 ha) b).symm⟩⟩
-    have : Subsingleton H := Group.IsPerfect.subsingleton_of_isMulCommutative
-    exact (not_subsingleton H) inferInstance
-
-theorem card_F4 : Nat.card F4 = 4 := by
-  have h := GaloisField.card 2 2 (by norm_num)
-  simpa using h
-
-theorem sl3F4_isQuasisimple : CFSG.IsQuasisimple SL(3, F4) :=
-  CFSG.LieType.Universal.SpecialLinear.isQuasisimple 2 F4 le_rfl
 
 theorem sl3F4_isPerfect : Group.IsPerfect SL(3, F4) := sl3F4_isQuasisimple.1
 
@@ -73,7 +59,7 @@ theorem exists_elemAbelian_nine_sl3F4 :
     exact (Prod.ext_iff.1 (qElt_injective h2)).1
   have hcube : ∀ u : F4ˣ, u ^ 3 = 1 := fun u => by
     have := pow_card_eq_one' (G := F4ˣ) (x := u)
-    rwa [CFSG.LocalAnalysis.ComponentInitial.LinearThreeFourOuter.card_units_eq_three card_F4] at this
+    rwa [nat_card_units_of_card_four card_F4] at this
   refine ⟨(CFSG.LocalAnalysis.ComponentInitial.LinearThreeFourFixedNine.dHom (k := F4)).range,
     ⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => ?_⟩, ?_⟩
   · obtain ⟨p, hp⟩ := a.2
@@ -86,18 +72,13 @@ theorem exists_elemAbelian_nine_sl3F4 :
     have : p ^ 3 = 1 := Prod.ext (hcube p.1) (hcube p.2)
     rw [this, map_one]
   · rw [← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv, Nat.card_prod,
-      CFSG.LocalAnalysis.ComponentInitial.LinearThreeFourOuter.card_units_eq_three card_F4]
+      nat_card_units_of_card_four card_F4]
 
 theorem a11_isSimple : IsSimpleGroup (alternatingGroup (Fin 11)) :=
   alternatingGroup.isSimpleGroup (by simp)
 
 theorem a11_isPerfect : Group.IsPerfect (alternatingGroup (Fin 11)) :=
   Group.isPerfect_def.mpr (commutator_alternatingGroup_eq_top (by simp))
-
-theorem a11_center : center (alternatingGroup (Fin 11)) = ⊥ := by
-  have := a11_isSimple
-  have := a11_isPerfect
-  exact center_eq_bot_of_isSimpleGroup_of_isPerfect
 
 private def cyc1 : Equiv.Perm (Fin 11) := Equiv.swap 0 1 * Equiv.swap 1 2
 
@@ -165,10 +146,10 @@ theorem a11_exists_elemAbelian_nine :
       exact absurd h0 (by decide)
     · rw [hr] at h0
       exact absurd h0 (by decide)
-  have hcard := card_sup_mul_card_inf_of_commute hcomm
+  have hcard := y7a_card_sup_mul_inf hcomm
   rw [hinf, Subgroup.card_bot, mul_one, Nat.card_zpowers, Nat.card_zpowers, hoa, hob] at hcard
-  refine ⟨zpowers a ⊔ zpowers b, isElemAbelian_sup_of_commute (isElemAbelian_zpowers ha3)
-    (isElemAbelian_zpowers hb3) hcomm, hcard⟩
+  refine ⟨zpowers a ⊔ zpowers b, RankThreeTheoremC.SmallRankE3.l62_isElemAbelian_sup (Quasithin.isElemAbelian_zpowers_of_pow_eq_one ha3)
+    (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hb3) hcomm, hcard⟩
 
 theorem a11_exists_inner (φ : MulAut (alternatingGroup (Fin 11))) (hφ : φ * φ * φ = 1) :
     ∃ g : alternatingGroup (Fin 11), ∀ x, φ x = g * x * g⁻¹ := by

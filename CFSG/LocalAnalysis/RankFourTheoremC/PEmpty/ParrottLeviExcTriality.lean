@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKFactParabolicLeviSubAbstract
 public import CFSG.RankThree.PartOne.KF.ClsExcD4
 public import CFSG.RankThree.PartOne.KLC.TriTorus
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -23,9 +24,6 @@ theorem dvd_add_one_or_dvd_sq_sub {p q : ℕ} (hp : p.Prime) (h : p ∣ 1 + q ^ 
   rw [e] at h
   exact hp.dvd_mul.1 h
 
-theorem not_dvd_two_pow {p m : ℕ} (hp : p.Prime) (h5 : 5 ≤ p) : ¬ p ∣ 2 ^ m := fun h =>
-  absurd (Nat.le_of_dvd (by norm_num) (hp.dvd_of_dvd_pow h)) (by omega)
-
 end Tri
 
 
@@ -41,33 +39,6 @@ theorem graphFixedRootBorel_subgroupOf_le_normalizer (t : TwistTag) (σ : K →+
         Subgroup ↥(graphFixedRootGroup t K σ)) : Set ↥(graphFixedRootGroup t K σ)) := by
   rw [← Subgroup.subgroupOf_normalizer_eq (graphFixedPosUnipotent_le_graphFixedRootGroup t K σ)]
   exact fun x hx => graphFixedRootBorel_le_normalizer_graphFixedPosUnipotent hx
-
-theorem exists_le_graphFixedParabolic_singleton (σ : K ≃+* K)
-    {A : Subgroup (ModGL TwistTag.D4.tag K)}
-    (hBA : graphFixedRootBorel TwistTag.D4 K σ.toRingHom ≤ A)
-    (hAC : A ≤ graphFixedRootGroup TwistTag.D4 K σ.toRingHom)
-    (hA : A ≠ graphFixedRootGroup TwistTag.D4 K σ.toRingHom) :
-    ∃ b : Fin TwistTag.D4.foldedTag.rank,
-      A ≤ graphFixedParabolic TwistTag.D4 K σ.toRingHom {b} := by
-  have hAJ := (fixed_Borel_overgroup_classification TwistTag.D4 K σ A hBA hAC).1
-  obtain ⟨a, ha⟩ : ∃ a : Fin TwistTag.D4.foldedTag.rank,
-      canonicalRep (coxeterSystem TwistTag.D4.tag) K (TwistTag.D4.orbitReflection a) ∉ A := by
-    by_contra h
-    have hJ : {a | canonicalRep (coxeterSystem TwistTag.D4.tag) K
-        (TwistTag.D4.orbitReflection a) ∈ A} = Set.univ :=
-      Set.eq_univ_of_forall fun a => by
-        by_contra ha
-        exact h ⟨a, ha⟩
-    apply hA
-    rw [hAJ, hJ]
-    exact (fixed_standard_parabolic_cells TwistTag.D4 K σ).2.2.2.2.2
-  have hex : ∀ i : Fin TwistTag.D4.foldedTag.rank, ∃ j : Fin TwistTag.D4.foldedTag.rank,
-      ∀ k, k ≠ i → k = j := by decide
-  obtain ⟨b, hb⟩ := hex a
-  refine ⟨b, ?_⟩
-  rw [hAJ]
-  exact ((fixed_standard_parabolic_cells TwistTag.D4 K σ).2.2.2.1 _ {b}).2 fun k hk =>
-    hb k fun h => ha (h ▸ hk)
 
 theorem exists_le_parabolic_of_normalizer_le (σ : K ≃+* K)
     {K₀ : Subgroup ↥(graphFixedRootGroup TwistTag.D4 K σ.toRingHom)}
@@ -130,7 +101,7 @@ theorem two_le_pRank_of_dvd_card_parabolic [Finite K] [CharP K 2] (σ : K ≃+* 
   obtain ⟨m, hm⟩ := IsPGroup.iff_card.1 hU2
   have hnU : ¬ p ∣ Nat.card (graphFixedPosUnipotent TwistTag.D4 K σ.toRingHom) := by
     rw [hm]
-    exact not_dvd_two_pow hp h5
+    exact not_dvd_two_pow_of_five_le hp h5
   rw [hcard] at hdvd
   rcases hp.dvd_mul.1 hdvd with hHU | hk
   ·

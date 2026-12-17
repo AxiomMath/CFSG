@@ -26,7 +26,7 @@ theorem isSectionMember3_map {C : Subgroup Y} {L : Subgroup ↥C} {z : ↥C}
   subnormal := by
     have h1 : IsSubnormal (L.map C.subtype)
         ((Subgroup.centralizer ({z} : Set ↥C)).map C.subtype) :=
-      CFSG.ComponentClassification.Components.chain_map C.subtype h.subnormal
+      LocalAnalysis.GLTheoremA.I142N.isSubnormal_map C.subtype h.subnormal
     have h2 : (Subgroup.centralizer ({z} : Set ↥C)).map C.subtype =
         Subgroup.centralizer ({(z : Y)} : Set Y) ⊓ C := by
       have := subgroupOf_centralizer_inf (z := (z : Y)) z.2

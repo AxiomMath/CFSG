@@ -23,7 +23,7 @@ theorem map_eq_one_of_perfect_threePrime_projectiveSL_two
   have hσs : Group.IsSolvable σ.range := isSolvable_of_not_three_dvd_psl2
     (F := F) (p := p) (f := f) (by rw [Nat.card_eq_fintype_card, hF]) σ.range
       (fun hd => hG3 (hd.trans (Subgroup.card_range_dvd σ)))
-  have hσeq : σ.range = ⊥ := eq_bot_of_isPerfect_of_isSolvable inferInstance hσs
+  have hσeq : σ.range = ⊥ := Sec11.KS11Lie4Proof.eq_bot_of_isPerfect_of_isSolvable inferInstance hσs
   apply e.injective
   have hg : σ g ∈ σ.range := ⟨g, rfl⟩
   simpa only [hσeq, Subgroup.mem_bot, σ, MonoidHom.comp_apply,

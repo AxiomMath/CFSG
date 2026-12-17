@@ -5,6 +5,8 @@ public import Mathlib.Data.Finite.Perm
 public import Mathlib.Data.Sym.Sym2.Init
 public import Mathlib.GroupTheory.Perm.Sign
 public import Mathlib.Tactic.NormNum.GCD
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -321,35 +323,13 @@ theorem card_closure_D4 {s : Fin 4 → G} (hR : IsRel MD4 s) :
   rw [this] at hc
   omega
 
-theorem comm_of_sq_eq_one {a b : G} (ha : a * a = 1) (hb : b * b = 1) (h : (a * b) ^ 2 = 1) :
-    a * b = b * a := by
-  have hai : a⁻¹ = a := inv_eq_of_mul_eq_one_left ha
-  have hbi : b⁻¹ = b := inv_eq_of_mul_eq_one_left hb
-  have h2 : a * b * (a * b) = 1 := by rw [← pow_two]; exact h
-  have := eq_inv_of_mul_eq_one_left h2
-  rw [mul_inv_rev, hai, hbi] at this
-  exact this
-
-theorem braid_of_cube_eq_one {a b : G} (ha : a * a = 1) (hb : b * b = 1) (h : (a * b) ^ 3 = 1) :
-    a * b * a = b * a * b := by
-  have hai : a⁻¹ = a := inv_eq_of_mul_eq_one_left ha
-  have hbi : b⁻¹ = b := inv_eq_of_mul_eq_one_left hb
-  have h6 : a * b * a * (b * a * b) = 1 := by
-    have : (a * b) ^ 3 = a * b * a * (b * a * b) := by
-      simp only [pow_succ, pow_zero, one_mul, mul_assoc]
-    rw [← this]
-    exact h
-  have h7 := eq_inv_of_mul_eq_one_left h6
-  rw [h7]
-  simp only [mul_inv_rev, hai, hbi, mul_assoc]
-
 theorem IsRel.of_pow {M : Fin n → Fin n → ℕ} {s : Fin n → G} (hdiag : ∀ i, M i i = 1)
     (h : ∀ i j, (s i * s j) ^ M i j = 1) : IsRel M s := by
   have hsq : ∀ i, s i * s i = 1 := fun i => by
     have := h i i
     rwa [hdiag i, pow_one] at this
-  refine ⟨hsq, fun i j hij => comm_of_sq_eq_one (hsq i) (hsq j) ?_, fun i j hij =>
-    braid_of_cube_eq_one (hsq i) (hsq j) ?_⟩
+  refine ⟨hsq, fun i j hij => vtri_comm_of_sq (hsq i) (hsq j) ?_, fun i j hij =>
+    braid_of_pow_three (hsq i) (hsq j) ?_⟩
   · have := h i j
     rwa [hij] at this
   · have := h i j

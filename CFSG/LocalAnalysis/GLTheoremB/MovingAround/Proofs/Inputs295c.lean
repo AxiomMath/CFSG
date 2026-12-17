@@ -4,9 +4,12 @@ public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs295b
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.RankOne
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.Sp62AutElemRank
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.OmegaEightMinusElemRank
-public import Certificates.Certificate29530
 import CFSG.Assembly.ComponentFreeOddCores
 import CFSG.CGT.PushingUpLit.BHS5.FiveSixGrp
+import Certificates.Kernel.D42Tri.P0Glue
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -26,7 +29,7 @@ theorem d42T2NoNine_holds :
     Inputs295.D42T2NoNine := by
   intro g hg h9
   rw [← genOf_k2_eq] at hg
-  exact Certificates.certificate29530 g hg h9
+  exact CertificateChecks.KernelD42Tri.p0_k2_nine g hg h9
 
 section Facts
 
@@ -80,15 +83,6 @@ theorem fixSubgroup_conjNormal {X : Type} [Group X] {L : Subgroup X} [L.Normal] 
     simp only [MulAut.conjNormal_apply]
     rw [← hs]
     group
-
-theorem isElemAbelian_zpowers {X : Type} [Group X] {x : X} (hx3 : x ^ 3 = 1) :
-    CFSG.Open.IsElemAbelian 3 (Subgroup.zpowers x) := by
-  refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, fun z hz => ?_⟩
-  · obtain ⟨i, hi⟩ := Subgroup.mem_zpowers_iff.1 a.2
-    obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.1 b.2
-    rw [Subgroup.coe_mul, Subgroup.coe_mul, ← hi, ← hj, ← zpow_add, ← zpow_add, add_comm]
-  · obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hz
-    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hx3, one_zpow]
 
 theorem commute_of_le_centralizer {X : Type} [Group X] {x : X} {Q : Subgroup X}
     (hQ : Q ≤ Subgroup.centralizer ({x} : Set X)) :
@@ -173,7 +167,7 @@ theorem false_of_outerExcl295 {X : Type} [Group X] [Finite X] {L : Subgroup X} [
       ⟨1, Subtype.ext (by simpa using hE'a.2 g g.2)⟩
     obtain ⟨hAC, -, hAc⟩ := exists_pGroup_sup_zpowers hx3 hE'C hE'p (hxP E) hE'c
     have hA : CFSG.Open.IsElemAbelian 3 (E.map L.subtype ⊔ Subgroup.zpowers x) :=
-      CFSG.Open.IsElemAbelian.sup_of_commute hE'a (isElemAbelian_zpowers hx3)
+      CFSG.Open.IsElemAbelian.sup_of_commute hE'a (HardMathSupport.Solomon.LocalBalance.Lemma27Ns.j_isElemAbelian_zpowers hx3)
         (commute_of_le_centralizer hE'C)
     have hAp : IsPGroup 3 ↥(E.map L.subtype ⊔ Subgroup.zpowers x) := fun g =>
       ⟨1, Subtype.ext (by simpa using hA.2 g g.2)⟩
@@ -187,17 +181,13 @@ theorem false_of_outerExcl295 {X : Type} [Group X] [Finite X] {L : Subgroup X} [
     exact hs (isPSolvable_of_mulEquiv (Subgroup.subgroupOfEquivOfLe inf_le_left).symm
       (isPSolvable_of_le hsolv inf_le_right))
 
-theorem lieIndexChar_eq_characteristic (d : TauCeti.LieTypeIndex) :
-    CFSG.HardMathSupport.Solomon.Coordinator.lieIndexChar d = d.characteristic := by
-  cases d <;> simp [CFSG.HardMathSupport.Solomon.Coordinator.lieIndexChar]
-
 theorem characteristic_ne_three {Q : Type} [Group Q] {d : TauCeti.ValidLieTypeIndex}
     (e : Q ≃* (TauCeti.CFSGIndex.lie d).Group) (h : ¬ IsChevOfChar 3 Q) :
     d.1.characteristic ≠ 3 := by
   intro h3
   refine h
-    ⟨d, CFSG.HardMathSupport.Solomon.Coordinator.YS08.isChevIndexOfChar_of_lieIndexChar_eq ?_, ⟨e⟩⟩
-  rw [lieIndexChar_eq_characteristic]
+    ⟨d, RankThreeTheoremC.KFactProofs.Stroth.Bal3.isChevIndexOfChar_of_lieIndexChar' ?_, ⟨e⟩⟩
+  rw [HardMathSupport.Solomon.Coordinator.YS08.LieQ.lieIndexChar_eq_characteristic]
   exact h3
 
 theorem false_of_at {X : Type} [Group X] [Finite X] {L : Subgroup X} (hLn : L.Normal)
@@ -221,7 +211,7 @@ theorem false_of_at {X : Type} [Group X] [Finite X] {L : Subgroup X} (hLn : L.No
   have : IsSimpleGroup (↥L ⧸ Subgroup.center ↥L) := hq.2
   have hs : IsSimpleGroup ↥L := eQ.isSimpleGroup
   have hnab : ∃ a b : ↥L, a * b ≠ b * a :=
-    CFSG.CGT.PushingUpLit.BHS5.exists_noncomm_of_isQuasisimple hq
+    HardMathSupport.Solomon.Coordinator.b3Lie_exists_noncomm_of_isQuasisimple hq
   have hchevL : ¬ IsChevOfChar 3 ↥L := fun ⟨d', hd', ⟨f⟩⟩ => hchev ⟨d', hd', ⟨eQ.symm.trans f⟩⟩
   have hx3 : x ^ 3 = 1 := by rw [← hx]; exact pow_orderOf_eq_one x
   have hinj : Function.Injective (MulAut.conjNormal : X →* MulAut ↥L) := by
@@ -347,7 +337,7 @@ theorem pRank_mulAut_le_three_of_chain {K : Type} [Group K] [Finite K] [IsSimple
     (hc : CFSG.RankThree.PartOne.OutStructure.OutPChain 3 K) :
     CFSG.Open.pRank 3 (⊤ : Subgroup (MulAut K)) ≤ 3 := by
   have h1 := pRank_mulAut_le_of_outPChain Nat.prime_three
-    (GL83.I713.center_eq_bot_of_simple hnab) hc
+    (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab) hc
   have h2 := pRank_le_two_of_noE27 hE
   omega
 
@@ -372,14 +362,14 @@ theorem inner295At_D4 (hD4 : CFSG.HardMathSupport.Solomon.LocalBalance.Lemma27Ns
   have hch : q.p ≠ 3 := by
     have := characteristic_ne_three e hchev
     simpa using this
-  have hZ : Subgroup.center K = ⊥ := GL83.I713.center_eq_bot_of_simple hnab
+  have hZ : Subgroup.center K = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab
   let eQ : K ≃* K ⧸ Subgroup.center K :=
     QuotientGroup.quotientBot.symm.trans (QuotientGroup.quotientMulEquivOfEq hZ.symm)
   have hType : CFSG.HardMathSupport.Solomon.LocalBalance.Lemma27Ns.IsD4Type K :=
     ⟨q.p, q.exponent, hch, CFSG.Open.StatedAPI.statedClassicalModel_of_mulEquiv eQ
       (CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeD 4 q hv e)⟩
   have hqO : CFSG.Open.IsQuasisimple K :=
-    ⟨CFSG.Assembly.Dichotomy.commutator_eq_top_of_isSimpleGroup hnab, eQ.symm.isSimpleGroup⟩
+    ⟨commutator_eq_top_of_nonabelian hnab, eQ.symm.isSimpleGroup⟩
   have hq' : CFSG.IsQuasisimple K := ⟨⟨hqO.1⟩, hqO.2,
     CFSG.ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian K hqO⟩
   have hK' : CFSG.IsKGroup K := CFSG.KCore.KGroupNonab.kGroupAllSimple
@@ -450,7 +440,7 @@ theorem at_of_tits (hv : TauCeti.LieTypeIndex.tits.Valid) :
     rw [Nat.card_congr (CFSG.ComponentClassification.OuterAutomorphisms.equivalence f).toEquiv,
       CFSG.Sporadic.Schreier.Tits.card_outer_titsD]
     decide
-  have h1 := GL83.I713.pRank_mulAut_le Nat.prime_three (GL83.I713.center_eq_bot_of_simple hnab)
+  have h1 := GL83.I713.pRank_mulAut_le Nat.prime_three (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab)
   have h2 := GL83.I713.pRank_top_eq_zero_of_not_dvd Nat.prime_three hO
   have h3 : CFSG.Open.pRank 3 (⊤ : Subgroup K) ≤ 2 := pRank_le_two_of_noE27 fun E hE h27 =>
     CFSG.HardMathSupport.Timmesfeld.CrossChar.no_elemAbelian27_cat_tits hv

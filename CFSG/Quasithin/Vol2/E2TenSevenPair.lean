@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.E2TenSevenCore
 public import CFSG.Quasithin.Background.A4Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -126,13 +127,6 @@ theorem top_eq_Vbar_sup_conj [Finite G] (h : Pair X T M V g)
   simp only [Subgroup.coe_mul, Subgroup.coe_inv]
   group
 
-theorem commutator_eq_top_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : commutator B = ⊤) : commutator A = ⊤ := by
-  have hmap : (commutator B).map e.symm.toMonoidHom = commutator A := by
-    rw [commutator_def, commutator_def, Subgroup.map_commutator,
-      Subgroup.map_top_of_surjective _ e.symm.surjective]
-  rw [← hmap, h, Subgroup.map_top_of_surjective _ e.symm.surjective]
-
 theorem Vbar_sq [Finite G] (h : Pair X T M V g) [((PP M V X g).subgroupOf X).Normal] :
     ∀ v ∈ Vbar M V X g, v * v = 1 := by
   rintro _ ⟨u, hu, rfl⟩
@@ -156,7 +150,7 @@ theorem center_quot_facts [Finite G] (h : Pair X T M V g)
   have := h.normal_Jbar
   set e := h.quotJbarEquiv
   have hS : commutator ((X ⧸ (PP M V X g).subgroupOf X) ⧸ Jbar M V X g) = ⊤ :=
-    commutator_eq_top_of_mulEquiv e hXp
+    commutator_eq_top_of_mulEquiv' e hXp
   have hsimp : IsSimpleGroup ((X ⧸ (PP M V X g).subgroupOf X) ⧸ Jbar M V X g) :=
     MulEquiv.isSimpleGroup e
   have hna : ∃ a b : (X ⧸ (PP M V X g).subgroupOf X) ⧸ Jbar M V X g, a * b ≠ b * a := by

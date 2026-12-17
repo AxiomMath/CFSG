@@ -10,26 +10,6 @@ namespace CFSG.RankThree.PartTwo.Sec13.F135Last
 open CFSG Subgroup
 open scoped commutatorElement
 
-theorem gb_pRank_le_card {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : 1 < p)
-    (H : Subgroup G) : CFSG.Open.pRank p H ≤ Nat.card G := by
-  obtain ⟨E, -, -, hE⟩ := CFSG.SectionRank.exists_pRank hp H
-  have h1 : CFSG.Open.pRank p H < p ^ CFSG.Open.pRank p H := Nat.lt_pow_self hp
-  have h2 : Nat.card E ≤ Nat.card G := Subgroup.card_le_card_group E
-  omega
-
-theorem gb_pRank_le_evenRank {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)
-    (hp2 : p ≠ 2) {H : Subgroup G} (hH : CFSG.Open.IsTwoLocal H) :
-    CFSG.Open.pRank p H ≤ CFSG.Open.evenRank G := by
-  have hbdd : BddAbove {k | ∃ (q : ℕ) (K : Subgroup G), q.Prime ∧ q ≠ 2 ∧
-      CFSG.Open.IsTwoLocal K ∧ CFSG.Open.pRank q K = k} := by
-    refine ⟨Nat.card G, ?_⟩
-    rintro k ⟨q, K, hq, -, -, rfl⟩
-    exact gb_pRank_le_card hq.one_lt K
-  have hmem : CFSG.Open.pRank p H ∈ {k | ∃ (q : ℕ) (K : Subgroup G), q.Prime ∧ q ≠ 2 ∧
-      CFSG.Open.IsTwoLocal K ∧ CFSG.Open.pRank q K = k} :=
-    ⟨p, H, hp, hp2, hH, rfl⟩
-  exact le_csSup hbdd hmem
-
 theorem gb_conj_fix_zpowers {G : Type*} [Group G] {g x : G} (hc : g * x = x * g) :
     ∀ z ∈ Subgroup.zpowers x, g * z * g⁻¹ = z := by
   intro z hz
@@ -87,7 +67,7 @@ theorem hrank3_of_evenRank {G : Type} [Group G] [Finite G] (h : CFSG.Open.evenRa
     have h2 := congrArg (fun y : M => (y : G)) htt
     simpa using h2
   have hHrank : CFSG.Open.pRank 3 (Subgroup.centralizer ({(t : G)} : Set G)) ≤ 3 := by
-    have hle := gb_pRank_le_evenRank (p := 3) Nat.prime_three (by norm_num)
+    have hle := PartOne.Sec12Two.pRank_le_evenRank_of_isTwoLocal (p := 3) Nat.prime_three (by norm_num)
       (gb_isTwoLocal_centralizer hx1 hxx)
     rwa [h] at hle
   have hf : Function.Injective (M.subtype.comp X.subtype) :=

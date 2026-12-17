@@ -67,15 +67,6 @@ theorem fj_central_not_mem_pocket {A : Type} [Group A] [Finite A] {y z : A} {B :
     _ = (y * z) * z := by rw [mul_assoc]
     _ = z := by rw [h1, one_mul]
 
-private theorem fj_isSubnormal_subgroupOf_trans {G : Type*} [Group G] {H K M : Subgroup G}
-    (hHK : H ≤ K) (hKM : K ≤ M) (hH : (H.subgroupOf K).IsSubnormal)
-    (hK : (K.subgroupOf M).IsSubnormal) : (H.subgroupOf M).IsSubnormal := by
-  refine Subgroup.IsSubnormal.trans (K := K.subgroupOf M) (fun x hx => hHK hx) ?_ hK
-  have h := hH.comap (Subgroup.subgroupOfEquivOfLe hKM).toMonoidHom
-  convert h using 1
-  ext x
-  simp [Subgroup.mem_subgroupOf]
-
 theorem fj_pocket_map_cover {A C : Type} [Group A] [Group C] (φ : A →* C)
     (hφ : Function.Surjective φ) (hker : φ.ker ≤ center A) {b : A} {B : Subgroup A}
     (hB : Sl23PocketIn ⊤ b B) (hdis : Disjoint B φ.ker) :

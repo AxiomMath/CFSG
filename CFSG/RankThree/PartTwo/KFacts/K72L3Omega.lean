@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.KFacts.K72L3Linear
 public import CFSG.RankThree.PartTwo.KFacts.K72L3Unitary
 public import CFSG.RankThree.PartTwo.Sec8.Notation
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -112,12 +113,6 @@ private theorem center_unitaryPSU_three_eq_bot (h : UnitaryFieldData p f K) (hq 
 
 end Unitary
 
-theorem center_eq_bot_of_mulEquiv_of_center_eq_bot {X Y : Type*} [Group X] [Group Y]
-    (e : X ≃* Y) (hY : Subgroup.center Y = ⊥) : Subgroup.center X = ⊥ := by
-  have h := Subgroup.map_center_eq e
-  rw [hY] at h
-  exact (Subgroup.map_eq_bot_iff_of_injective _ (by exact e.injective)).mp h
-
 theorem exists_pow_mul_isInnerAut_of_isoLThreeMinusPi {X : Type} [Group X] [Finite X] {n : ℕ}
     (hn : 1 ≤ n) (hX : Sec8.IsoLThreeMinusPi X 2 (3 * n)) {P : Subgroup (MulAut X)}
     (_hP : IsPGroup 3 P) {σ τ : MulAut X} (_hσP : σ ∈ P) (_hτP : τ ∈ P) (hσ3 : σ ^ 3 = 1)
@@ -143,10 +138,10 @@ theorem center_eq_bot_of_isoLThreeMinusPi {X : Type} [Group X] [Finite X] {n : �
   · have h : UnitaryFieldData 2 (3 * n) (GaloisField 2 (2 * (3 * n))) :=
       ⟨Nat.prime_two, by omega, GaloisField.card 2 _ (by omega)⟩
     obtain ⟨φ⟩ := nonempty_unitaryPSU_mulEquiv_projSU h
-    exact center_eq_bot_of_mulEquiv_of_center_eq_bot (e.trans φ.symm)
+    exact GorensteinWalter.center_eq_bot_of_mulEquiv (e.trans φ.symm)
       (center_unitaryPSU_three_eq_bot h hq hq2)
   · obtain ⟨φ⟩ := nonempty_projSL_mulEquiv 3 (GaloisField 2 (3 * n))
-    exact center_eq_bot_of_mulEquiv_of_center_eq_bot (e.trans φ)
+    exact GorensteinWalter.center_eq_bot_of_mulEquiv (e.trans φ)
       (center_projectiveSL_three_eq_bot (by rwa [GaloisField.card 2 (3 * n) (by omega)]))
 
 end CFSG.RankThree.PartTwo.KFacts

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Dickson.Sec6.HeisAux.Good
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -68,11 +69,6 @@ theorem cube_mul_comm {R : Type*} [Ring R] [Algebra K R] {X Y : R} {ζ : K} (hζ
   rw [e3, h6, one_smul]
 
 omit [CharP K 2] [Finite K] in
-theorem cube_root_nontrivial {t : K} (h3 : t ^ 3 = 1) (h1 : t ≠ 1) : t ^ 2 + t + 1 = 0 := by
-  have : (t - 1) * (t ^ 2 + t + 1) = 0 := by linear_combination h3
-  exact (mul_eq_zero.1 this).resolve_left (sub_ne_zero.2 h1)
-
-omit [CharP K 2] [Finite K] in
 theorem swap_comm {X Y : Matrix (Fin 3) (Fin 3) K} {z : K} (hz3 : z ^ 3 = 1)
     (h : X * Y = z • (Y * X)) : Y * X = z ^ 2 • (X * Y) := by
   calc Y * X = (z ^ 3) • (Y * X) := by rw [hz3, one_smul]
@@ -91,8 +87,8 @@ theorem pair_gen_distinct (hK : Nat.card K = 64) (hσ : orderOf σ = 3) (hω : �
     (ht1c : t1 ^ 3 = 1) (ht2c : t2 ^ 3 = 1) (ht1σ : σ t1 = t1) (_ht2σ : σ t2 = t2)
     (h1 : t1 ≠ 1) (h2 : t2 ≠ 1) (h12 : t1 ≠ t2) : GenP A := by
   have hz3 : z ^ 3 = 1 := by linear_combination (z - 1) * hz
-  have ht1r := cube_root_nontrivial ht1c h1
-  have ht2r := cube_root_nontrivial ht2c h2
+  have ht1r := kds_quad ht1c h1
+  have ht2r := kds_quad ht2c h2
   have ht12 : t1 * t2 = 1 := by
     have : (t1 - t2) * (t1 + t2 + 1) = 0 := by linear_combination ht1r - ht2r
     have h' := (mul_eq_zero.1 this).resolve_left (sub_ne_zero.2 h12)
@@ -129,12 +125,12 @@ theorem pair_gen (hK : Nat.card K = 64) (hσ : orderOf σ = 3) (hω : ω ^ 2 + �
     · subst h1 h2
       exact hsw u1 u2 z hr1 hr2 hc1 hc2 hz hzσ hcomm (by simpa using ht1) (by simpa using ht2)
     · subst h1
-      exact good_gen hK hσ hω hσω hAel hA27 hf z t2 hz hzσ (cube_root_nontrivial ht2c h2) ht2σ
+      exact good_gen hK hσ hω hσω hAel hA27 hf z t2 hz hzσ (kds_quad ht2c h2) ht2σ
         u1 u2 hr1 hr2 (by simpa using ht1) ht2 hcomm hc1 hc2
   · by_cases h2 : t2 = 1
     · subst h2
       exact good_gen hK hσ hω hσω hAel hA27 hf (z ^ 2) t1 (by linear_combination (z ^ 2 - z + 1) * hz)
-        (by rw [map_pow, hzσ]) (cube_root_nontrivial ht1c h1) ht1σ u2 u1 hr2 hr1 (by simpa using ht2)
+        (by rw [map_pow, hzσ]) (kds_quad ht1c h1) ht1σ u2 u1 hr2 hr1 (by simpa using ht2)
         ht1 (swap_comm hz3 hcomm) hc2 hc1
     · by_cases h12 : t1 = t2
       · subst h12

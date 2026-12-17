@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Foote.ModuleExclusions.G2General
 public import CFSG.HardMathSupport.Foote.ModuleExclusions.ExcSigns
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -61,7 +62,7 @@ theorem f4_invData_charFive
     {K : Type} [Field K] [Finite K] {f : ℕ} (hKc : Nat.card K = 5 ^ f)
     (t : ↥(adjointGroup Tag.F4 K)) (ht1 : t ≠ 1) (ht2 : t * t = 1) :
     InvData ↥(adjointGroup Tag.F4 K) t := by
-  have : CharP K 5 := charP_five_of_natCard hKc
+  have : CharP K 5 := charP_five_of_card hKc
   refine invData_charFive_of_toral (τ := Tag.F4) (by simp) hKc ?_ t ht1 ht2
   intro ι w a ha ha1 hw
   exact exc_invData_of_toral ι w a hw (exists_pair_rootChar f4_signCheck f4_length a ha ha1)
@@ -82,7 +83,7 @@ theorem e6_invData_charFive
     {K : Type} [Field K] [Finite K] {f : ℕ} (hKc : Nat.card K = 5 ^ f)
     (t : ↥(adjointGroup Tag.E6 K)) (ht1 : t ≠ 1) (ht2 : t * t = 1) :
     InvData ↥(adjointGroup Tag.E6 K) t := by
-  have : CharP K 5 := charP_five_of_natCard hKc
+  have : CharP K 5 := charP_five_of_card hKc
   refine invData_charFive_of_toral (τ := Tag.E6) (by simp) hKc ?_ t ht1 ht2
   intro ι w a ha ha1 hw
   exact exc_invData_of_toral ι w a hw (exists_pair_rootChar e6_signCheck e6_length a ha ha1)
@@ -103,7 +104,7 @@ theorem e8_invData_charFive
     {K : Type} [Field K] [Finite K] {f : ℕ} (hKc : Nat.card K = 5 ^ f)
     (t : ↥(adjointGroup Tag.E8 K)) (ht1 : t ≠ 1) (ht2 : t * t = 1) :
     InvData ↥(adjointGroup Tag.E8 K) t := by
-  have : CharP K 5 := charP_five_of_natCard hKc
+  have : CharP K 5 := charP_five_of_card hKc
   refine invData_charFive_of_toral (τ := Tag.E8) (by simp) hKc ?_ t ht1 ht2
   intro ι w a ha ha1 hw
   exact exc_invData_of_toral ι w a hw (exists_pair_rootChar e8_signCheck e8_length a ha ha1)

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.Census1916.Defs
 import CFSG.RankThree.PartTwo.Sec19.Census194.RonanC194Psl
 import CFSG.RankThree.PartTwo.Census.Classical.EvenPrimes
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -19,11 +20,11 @@ theorem census1916SurvPSL_holds :
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : CharP K 2 := CFSG.SectionRank.ClassicalOdd.charP_of_card hK
   have : Group.IsPerfect Y := hR.quasisimple.1
-  have hodd := RonanC194.odd_card_center_of_pCore_eq_bot hR.pCore_two
+  have hodd := GroupTheory.odd_card_center_of_pCore hR.pCore_two
   obtain ⟨φ, hφs, hker, hD⟩ :=
     CFSG.SectionRank.EvenCover.even_linear_perfect_odd_cover_map hn2 hodd e
-  have hDn := (RonanC194.card_scalars_statedSL_dvd (K := K) (n := n) (by omega)).1
-  have hDq := (RonanC194.card_scalars_statedSL_dvd (K := K) (n := n) (by omega)).2
+  have hDn := (RankThreeUC.S15.RankChevLinProof.card_scalars_statedSL_dvd (F := K) (m := n) (by omega)).1
+  have hDq := (RankThreeUC.S15.RankChevLinProof.card_scalars_statedSL_dvd (F := K) (m := n) (by omega)).2
   have hkerD : Nat.card φ.ker ∣
       Nat.card ((StatedScalars (Fin n) K).subgroupOf (StatedSL n K)) :=
     Subgroup.card_dvd_of_le hker
@@ -40,7 +41,7 @@ theorem census1916SurvPSL_holds :
     by_contra hf
     have hf2 : 2 ≤ f := by omega
     obtain ⟨r, hr, hr2, hr5, hrd⟩ :=
-      CFSG.RankThree.PartTwo.Census.exists_prime_ne_five_dvd_two_pow_sub_one hf2
+      exists_prime_ne_five_dvd_two_pow_sub_one hf2
     have h4 : 4 ≤ CFSG.Open.pRank r (⊤ : Subgroup (StatedSL n K ⧸ φ.ker)) := by
       rcases Nat.lt_or_ge n 6 with hn6 | hn6
       · have hn5' : n = 5 := by omega

@@ -124,7 +124,7 @@ theorem f4DescGood_L2' {z : ModGL .F4 K}
       (fun δ hδ => by
         rw [Set.mem_singleton_iff.1 hδ]
         exact ⟨(f4_isRoot_pos (by norm_num)).1, by decide +kernel⟩)
-      (classKill_pinnedX_mem (Set.mem_singleton _) b) (hb _ (Or.inr rfl))
+      (LieType.Chevalley.pinnedX_mem_rootSpan (Set.mem_singleton _) b) (hb _ (Or.inr rfl))
 
 theorem f4DescGood_L2 {ℓ : ModGL .F4 K}
     (hℓ : ℓ ∈ rootSpan .F4 K (parabolicPosRoots .F4 {j | j ∈ [1, 2]})) (h2 : ℓ ^ 2 = 1) :

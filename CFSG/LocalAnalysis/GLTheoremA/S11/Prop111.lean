@@ -46,8 +46,8 @@ theorem nosplit_of_gt (hin : Inputs111 G) (hH : Hyp111 G m p B x L) (hm : 4 ≤ 
   have hp := hH.prime
   have hBx : B ≤ Subgroup.centralizer ({x} : Set G) := fun b hb => by
     rw [Subgroup.mem_centralizer_singleton_iff]
-    exact isElemAbelian_commute hH.elem hb hH.mem
-  have hrank : CFSG.Open.pRank p B = m := pRank_eq_of_card hp hH.elem hH.card_B
+    exact RankThreeUC.S15.tiPair_comm hH.elem hb hH.mem
+  have hrank : CFSG.Open.pRank p B = m := KD264Lie.X2E6.pRank_eq_of_card_eq hp hH.elem hH.card_B
   refine hin.i164 p hp hH.ne_two (Subgroup.centralizer ({x} : Set G)) L B ⟨hH.comp.1, hH.comp.2.1, hH.qs⟩ hH.isChev2 hBx
     hH.elem hH.idiag (hrank ▸ hm) ⟨x, ⟨hH.mem, ?_⟩, hH.ne_one⟩ ?_ (hrank ▸ hgt)
   · show x ∈ Subgroup.centralizer (L : Set G)
@@ -111,7 +111,7 @@ theorem cor112_full (hctx : ThmACtx G m) (hsf : StageFacts G m) (hin : Inputs111
   have hne : evenRank ↥L ≠ m - 1 := by
     intro heq
     obtain ⟨lab, hlab, hsp⟩ := hin.i163 p hH.prime hH.ne_two L hH.isChev2 (by omega) (by omega)
-      (Or.inr ⟨B ⊓ L, inf_le_right, isElemAbelian_mono hH.elem inf_le_left, by rw [hrk]; exact card_inf_eq hH hindep.direct,
+      (Or.inr ⟨B ⊓ L, inf_le_right, MovingAround.l1110_isElemAbelian_of_le hH.elem inf_le_left, by rw [hrk]; exact card_inf_eq hH hindep.direct,
         hindep.comm⟩)
     exact hns lab hlab hsp
   have he_eq : evenRank ↥L = m := by omega

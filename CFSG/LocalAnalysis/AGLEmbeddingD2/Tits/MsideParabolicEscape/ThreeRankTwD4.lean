@@ -86,3 +86,34 @@ theorem two_le_pRank_three_twistedD4 (hq : 2 ≤ q) (hK : Nat.card K = q ^ 3)
   exact hcomm (φl a) (h1 ⟨a, rfl⟩) _ ⟨φs b, h2 ⟨b, rfl⟩, rfl⟩
 
 end CFSG.AGLEmbeddingD2.Tits.MsideParabolicEscape.ThreeRank
+
+end
+
+namespace CFSG.LocalAnalysis.RankFourTheoremC.PEmpty
+open CFSG.Open
+open TauCeti
+open CFSG.AGLEmbeddingD2.Tits.MsideParabolicEscape.ThreeRank
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.TauCetiBridge
+open CFSG.TauCetiBridge.Even
+set_option linter.unusedSectionVars false
+
+public theorem two_le_pRank_three_of_trialityD4 {S : Type} [Group S] [Finite S] (q : PrimePower)
+    (hv : (LieTypeIndex.trialityD4 q).Valid)
+    (e : S ≃* ValidLieTypeIndex.Group ⟨.trialityD4 q, hv⟩) :
+    2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup S) := by
+  have hm : 0 < TwistTag.D4.order := by decide
+  have hF := card_fieldOf q hm
+  obtain ⟨φ⟩ := chevalleyBridgesAll.trialityD4 q hv (fieldOf q TwistTag.D4.order) hF
+    (frobOf q TwistTag.D4.order) (frobOf_apply q TwistTag.D4.order)
+  have hk : Nat.card (fieldOf q TwistTag.D4.order) = q.card ^ 3 := hF
+  have hq2 : 2 ≤ q.card := by
+    rw [PrimePower.card_def]
+    calc 2 ≤ q.p := q.prime_p.two_le
+      _ = q.p ^ 1 := (pow_one _).symm
+      _ ≤ q.p ^ q.exponent := Nat.pow_le_pow_right q.prime_p.pos q.exponent_pos
+  exact two_le_pRank_three_twistedD4 hq2 hk (frobOf_apply q TwistTag.D4.order)
+    (e.trans φ.symm)
+
+end CFSG.LocalAnalysis.RankFourTheoremC.PEmpty

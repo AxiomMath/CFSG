@@ -51,7 +51,7 @@ theorem abel_of_K (hk : bfsK n w ng G N T E S = true) (hl : gens.length = ng)
   have e := Nat.eq_of_beq_eq_true (allN_spec (allN_spec hab i hi) j hj)
   have h1 := prep_pcomp hn32 hxi hyj
   rw [e] at h1
-  exact prep_unique h1 (prep_pcomp hn32 hyj hxi)
+  exact Suz27216.suzPrep_eq h1 (prep_pcomp hn32 hyj hxi)
 
 theorem sq_of_K (hk : bfsK n w ng G N T E S = true) (hl : gens.length = ng)
     (hG : ∀ k < ng, PRep n w (G k) (gens.getD k 1)) (hp : powK n w 1 N T = true) :
@@ -62,7 +62,7 @@ theorem sq_of_K (hk : bfsK n w ng G N T E S = true) (hl : gens.length = ng)
   have e := Nat.eq_of_beq_eq_true (allN_spec hp i hi)
   have h1 := prep_psqK (by omega) hxi 1
   rw [e] at h1
-  simpa using prep_unique h1 (prep_pidn hn hw)
+  simpa using Suz27216.suzPrep_eq h1 (prep_pidn hn hw)
 
 theorem not_mem_of_K (hk : bfsK n w ng G N T E S = true) (hl : gens.length = ng)
     (hG : ∀ k < ng, PRep n w (G k) (gens.getD k 1)) {R : Nat} {r : Equiv.Perm (Fin n)}
@@ -70,7 +70,7 @@ theorem not_mem_of_K (hk : bfsK n w ng G N T E S = true) (hl : gens.length = ng)
     (hout : CFSG.KLie.CT.notB (inK N T R) = true) : r ∉ Subgroup.closure {s | s ∈ gens} := by
   intro hr
   obtain ⟨i, hi, hTi⟩ := ((enum_closure hk hl hG).1 r).1 hr
-  have e := eq_of_prep (bfsK_canon hk i hi) hRc hTi hR
+  have e := KC.ThreeChain.code_eq_of_prep (bfsK_canon hk i hi) hRc hTi hR
   have hin : inK N T R = true := by
     unfold inK
     rw [anyN_eq, List.any_eq_true]

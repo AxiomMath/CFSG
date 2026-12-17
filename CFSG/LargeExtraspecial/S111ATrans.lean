@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.S111ABasic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -22,7 +23,7 @@ theorem IncClosed.commutator_mem (hA : IncClosed S A) {k y x : G} (hk : k * S.z 
 theorem IncClosed.apply_sub_mem_span (hA : IncClosed S A) {k : G} (hk : k * S.z * k⁻¹ ∈ A)
     {s : S.O} (hs : s ∈ S.Lbar k) {v : S.Qt} (hv : v ∈ S.clSub A) :
     (s : S.Qt ≃ₗ[ZMod 2] S.Qt) v - v ∈ (ZMod 2) ∙ S.cl (k * S.z * k⁻¹) := by
-  obtain ⟨y, hyL, rfl⟩ := (mem_Lbar S).mp hs
+  obtain ⟨y, hyL, rfl⟩ := (Setting.mem_Lbar_iff S).mp hs
   obtain ⟨x, hx, hxQ, rfl⟩ := S.mem_clSub_iff.mp hv
   rw [S.ρ_cl y hxQ]
   have e : (y : G) * x * (y : G)⁻¹ = ((y : G) * x * (y : G)⁻¹ * x⁻¹) * x := by group
@@ -82,7 +83,7 @@ theorem IncClosed.exists_transvection (hA : IncClosed S A) {k : G} (hk : k * S.z
   obtain ⟨x, hx, hxQ, rfl⟩ := S.mem_clSub_iff.mp hv
   rw [S.ρ_cl ⟨w, hwM⟩ hxQ]
   have hpx := hpol x hx
-  rcases CFSG.RankThree.Literature.FSmith.zmod2_cases (f (S.cl x)) with h0 | h1
+  rcases zmod2_cases (f (S.cl x)) with h0 | h1
   · rw [h0] at hpx
     rw [h0, zero_smul, add_zero]
     have hc := (T.polar_cl_eq_zero_iff hwQ (hAT hx)).mp hpx
@@ -116,7 +117,7 @@ theorem Lbar_inf_le_Lbar_mul {k k' k'' : G} (hk'Q : k' * S.z * k'⁻¹ ∈ S.QG)
       _ = k * S.z * k⁻¹ * (k * S.z * k⁻¹ * T.z) := mul_assoc _ _ _
       _ = k * S.z * k⁻¹ * S.z := by rw [← h]
   obtain ⟨w, hwQ, hwz, hwα⟩ :=
-    T.exists_conj_eq_mul_z_of_commute hkk' hzT (conj_z_ne_one S k) hne.symm hkz.symm hzα
+    T.exists_conj_eq_mul_z_of_commute hkk' hzT (Setting.s12_conj_z_ne_one S k) hne.symm hkz.symm hzα
   have hwM : w ∈ S.M := S.mem_M_iff.mpr hwz
   rintro s ⟨hsk, hsk'⟩
   have hwL : S.ρ ⟨w, hwM⟩ ∈ S.Lbar k' := ρ_mem_Lbar S (y := ⟨w, hwM⟩) ⟨hwQ, hwM⟩
@@ -127,6 +128,6 @@ theorem Lbar_inf_le_Lbar_mul {k k' k'' : G} (hk'Q : k' * S.z * k'⁻¹ ∈ S.QG)
   have e : (w * k) * S.z * (w * k)⁻¹ = k'' * S.z * k''⁻¹ := by
     rw [hk'', mul_conj_z S, hwα]
     rfl
-  rwa [Lbar_eq_of_conj_eq S e] at hs'
+  rwa [Setting.Lbar_eq_of_conj_eq S e] at hs'
 
 end CFSG.LargeExtraspecial.S11

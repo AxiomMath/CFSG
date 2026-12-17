@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalInvolution.ModelFacts.G2D4SL2TorusFive
 public import CFSG.ClassicalInvolution.ModelFacts.G2D4G2Class
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public noncomputable section
 
@@ -155,7 +158,7 @@ theorem antidiag_of_inverting {Φ : SL2 F →* ModGL Tag.G2 F} (hΦinj : Functio
   simp only [glConjSL_coe] at h3
   have h4' : (D : Matrix (Fin 2) (Fin 2) F) * (HSL t : Matrix (Fin 2) (Fin 2) F) =
       (((HSL t)⁻¹ : SL2 F) : Matrix (Fin 2) (Fin 2) F) * (D : Matrix (Fin 2) (Fin 2) F) := by
-    rw [← h3, Matrix.mul_assoc, Matrix.mul_assoc, gl_inv_mul D, Matrix.mul_one]
+    rw [← h3, Matrix.mul_assoc, Matrix.mul_assoc, glInv_mul D, Matrix.mul_one]
   have e00 := congrFun (congrFun h4' 0) 0
   have e11 := congrFun (congrFun h4' 1) 1
   simp [Matrix.mul_apply, Fin.sum_univ_two, coe_HSL, Matrix.SpecialLinearGroup.coe_inv,
@@ -203,7 +206,7 @@ theorem ratio_of_antidiag {Φ : SL2 F →* ModGL Tag.G2 F} (hΦinj : Function.In
   simp only [glConjSL_coe] at h2
   have h3 : (D : Matrix (Fin 2) (Fin 2) F) * ((vSL (1 : F) : SL2 F) : Matrix (Fin 2) (Fin 2) F) =
       ((uSL θ : SL2 F) : Matrix (Fin 2) (Fin 2) F) * (D : Matrix (Fin 2) (Fin 2) F) := by
-    rw [← h2, Matrix.mul_assoc, Matrix.mul_assoc, gl_inv_mul D, Matrix.mul_one]
+    rw [← h2, Matrix.mul_assoc, Matrix.mul_assoc, glInv_mul D, Matrix.mul_one]
   have e := congrFun (congrFun h3 0) 0
   rw [hDe] at e
   simp [Matrix.mul_apply, Fin.sum_univ_two, coe_vSL, coe_uSL] at e
@@ -267,7 +270,7 @@ theorem chart_le_sup_of_antidiag {Φ : SL2 F →* ModGL Tag.G2 F}
       ext i j
       fin_cases i <;> fin_cases j <;> simp [B₀, Matrix.mul_apply, Fin.sum_univ_two] <;> ring
     have hglB : glConjSL D B₀ = B₀ :=
-      Subtype.ext (by rw [glConjSL_coe, hcomm, Matrix.mul_assoc, gl_mul_inv, Matrix.mul_one])
+      Subtype.ext (by rw [glConjSL_coe, hcomm, Matrix.mul_assoc, mul_glInv, Matrix.mul_one])
     have hyB : y * Φ B₀ = Φ B₀ * y := by
       have := hD B₀
       rw [hglB] at this
@@ -276,8 +279,8 @@ theorem chart_le_sup_of_antidiag {Φ : SL2 F →* ModGL Tag.G2 F}
       ⟨hΦmem B₀, Subgroup.mem_centralizer_singleton_iff.mpr hyB.symm⟩
     obtain ⟨b, hb⟩ := hΦconj s'
     rw [hconj, ← hb B₀]
-    exact mul_mem (mul_mem (hTM (g2_rootDiagUnit_mem_torusGroup _)) (hQM hP))
-      (inv_mem (hTM (g2_rootDiagUnit_mem_torusGroup _)))
+    exact mul_mem (mul_mem (hTM (RankThree.Chevalley.rootDiagUnit_mem_torusGroup_G2 _)) (hQM hP))
+      (inv_mem (hTM (RankThree.Chevalley.rootDiagUnit_mem_torusGroup_G2 _)))
   have htop := hNT κ rfl _ hA hB
   have : A ∈ M.comap Φ := by rw [htop]; trivial
   exact this
@@ -297,7 +300,7 @@ theorem rootChart_mem_adjointGroup (w : WeylGroup Tag.G2) (i : Fin Tag.G2.rank) 
 theorem rootChart_HSL_mem_torusGroup (w : WeylGroup Tag.G2) (i : Fin Tag.G2.rank) (t : Fˣ) :
     rootChart Tag.G2 F w i (HSL t) ∈ torusGroup Tag.G2 F := by
   rw [rootChart_apply, simpleRootSL2_HSL, torusElt_eq_rootDiagUnit, canonicalRep_conj_rootDiagUnit]
-  exact g2_rootDiagUnit_mem_torusGroup _
+  exact RankThree.Chevalley.rootDiagUnit_mem_torusGroup_G2 _
 
 theorem rootChart_conj_exists (w : WeylGroup Tag.G2) (i : Fin Tag.G2.rank) {x : ℤ}
     (hγ : w • (Pi.single i 1 : Fin Tag.G2.rank → ℤ) = g2vec 1 x) (s' : Fˣ) :
@@ -314,13 +317,6 @@ end Charts
 section TM0
 
 variable {F : Type} [Field F] [Finite F]
-
-omit [Finite F] in
-theorem g2_torusGroup_commute {t s : ModGL Tag.G2 F} (ht : t ∈ torusGroup Tag.G2 F)
-    (hs : s ∈ torusGroup Tag.G2 F) : t * s = s * t := by
-  obtain ⟨b, rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup ht
-  obtain ⟨c, rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hs
-  rw [← rootDiagUnit_mul, ← rootDiagUnit_mul, mul_comm]
 
 omit [Finite F] in
 theorem t_m0_inverts {t : ModGL Tag.G2 F} (ht : t ∈ torusGroup Tag.G2 F) {s : ModGL Tag.G2 F}
@@ -347,9 +343,9 @@ theorem chart_le_sup_t_m0 (hodd : Odd (Nat.card F)) (h4 : 4 ≤ Nat.card F)
     rootChart Tag.G2 F w i A ∈ P ⊔ (adjointGroup Tag.G2 F ⊓
       Subgroup.centralizer ({rootDiagUnit Tag.G2 b * (g2ChartA F WSL * g2ChartB F WSL)} :
         Set (ModGL Tag.G2 F))) := by
-  have hK2 : ringChar F ≠ 2 := ringChar_ne_two_of_odd_nat_card hodd
+  have hK2 : ringChar F ≠ 2 := ComponentClassification.Sol76.Sig.GSYard02.ringChar_ne_two_of_odd_card hodd
   set y : ModGL Tag.G2 F := rootDiagUnit Tag.G2 b * (g2ChartA F WSL * g2ChartB F WSL) with hy
-  have hbT : rootDiagUnit Tag.G2 b ∈ torusGroup Tag.G2 F := g2_rootDiagUnit_mem_torusGroup b
+  have hbT : rootDiagUnit Tag.G2 b ∈ torusGroup Tag.G2 F := RankThree.Chevalley.rootDiagUnit_mem_torusGroup_G2 b
   have hbK : rootDiagUnit Tag.G2 b ∈ adjointGroup Tag.G2 F :=
     (mem_toralCentralizer.mp (torusGroup_le_toralCentralizer a hbT)).1
   have hm₀K : g2ChartA F WSL * g2ChartB F WSL ∈ adjointGroup Tag.G2 F :=
@@ -360,7 +356,7 @@ theorem chart_le_sup_t_m0 (hodd : Odd (Nat.card F)) (h4 : 4 ≤ Nat.card F)
   have hy_a : y ∈ toralCentralizer Tag.G2 F a := by
     rw [mem_toralCentralizer]
     refine ⟨hyK, ?_⟩
-    have hd := hinv _ (g2_rootDiagUnit_mem_torusGroup (K := F) a)
+    have hd := hinv _ (RankThree.Chevalley.rootDiagUnit_mem_torusGroup_G2 (L := F) a)
     have hdinv : (rootDiagUnit Tag.G2 a)⁻¹ = rootDiagUnit Tag.G2 a := by
       rw [rootDiagUnit_inv]
       congr 1

@@ -9,6 +9,12 @@ public import CFSG.Quasithin.Background.A1cA132Struct
 public import CFSG.Quasithin.Background.F6Components
 import CFSG.FeitThompson.OddOrderTheorem
 public import CFSG.Quasithin.Background.F6Solvable
+import CFSG.Mathlib.GroupTheory.Perm.Sign
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank_3
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -146,14 +152,6 @@ section Vertex
 
 variable [Finite D] {G₁ G₂ : Subgroup D}
 
-theorem perm_three_cube_mem_alternating : ∀ σ : Equiv.Perm (Fin 3), σ ^ 3 = 1 →
-    Equiv.Perm.sign σ = 1 := by
-  decide +kernel
-
-theorem perm_three_alternating_cube : ∀ σ : Equiv.Perm (Fin 3), Equiv.Perm.sign σ = 1 →
-    σ ^ 3 = 1 := by
-  decide +kernel
-
 theorem inf_twoResidual_le_pCoreOf_left (h : IsGoldschmidtTriple G₁ G₂) :
     G₁ ⊓ G₂ ⊓ twoResidual G₁ ≤ pCoreOf 2 G₁ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -161,12 +159,12 @@ theorem inf_twoResidual_le_pCoreOf_left (h : IsGoldschmidtTriple G₁ G₂) :
   set φ : ↥G₁ →* Equiv.Perm (Fin 3) :=
     e.toMonoidHom.comp (QuotientGroup.mk' (Open.pCore 2 ↥G₁)) with hφ
   have hL : twoResidual G₁ ≤ ((alternatingGroup (Fin 3)).comap φ).map G₁.subtype := by
-    rw [twoResidual_eq_oTwoUpper]
+    rw [H13.twoResidual_eq_oTwoUpper_bridge]
     refine (Subgroup.closure_le _).mpr fun x hx => ?_
     refine ⟨⟨x, hx.1⟩, ?_, rfl⟩
     show φ ⟨x, hx.1⟩ ∈ alternatingGroup (Fin 3)
     rw [Equiv.Perm.mem_alternatingGroup]
-    refine perm_three_cube_mem_alternating _ ?_
+    refine sign_eq_one_of_pow_three _ ?_
     have h3 : x ^ 3 = 1 := orderOf_dvd_iff_pow_eq_one.mp (orderOf_dvd_three_of_odd h hx.1 hx.2)
     rw [← map_pow]
     have : (⟨x, hx.1⟩ : ↥G₁) ^ 3 = 1 := Subtype.ext (by simpa using h3)
@@ -199,7 +197,7 @@ theorem card_twoResidual_left (h : IsGoldschmidtTriple G₁ G₂) :
   set L := twoResidual G₁ with hLdef
   have hTN : T ≤ Subgroup.normalizer (L : Set D) :=
     inf_le_left.trans (le_normalizer_twoResidual G₁)
-  have h1 := A4.relIndex_sup_eq_of_le_normalizer' hTN
+  have h1 := relIndex_sup_of_le_normalizer_ctl hTN
   rw [inf_sup_twoResidual_left h] at h1
   have ha := Subgroup.relIndex_mul_card (H := L) (K := G₁)
   rw [inf_eq_left.mpr (twoResidual_le G₁)] at ha
@@ -257,7 +255,7 @@ theorem pCoreOf_twoResidual_right_eq (h : IsGoldschmidtTriple G₁ G₂) :
       refine le_pCoreOf_of_le_normalizer 2 inf_le_right ?_
         ((pCoreOf_isPGroup 2 G₂).to_le inf_le_left)
       intro g hg
-      exact mem_normalizer_inf (le_normalizer_pCoreOf 2 G₂ (twoResidual_le G₂ hg))
+      exact mem_normalizer_inf_of_mem (le_normalizer_pCoreOf 2 G₂ (twoResidual_le G₂ hg))
         (le_normalizer_twoResidual G₂ (twoResidual_le G₂ hg))
     exact (le_inf h1 inf_le_right).trans h2
   refine le_antisymm (le_inf (le_inf ?_ ?_) hRL) hTR
@@ -305,7 +303,7 @@ theorem pCoreOf_twoResidual_le_ker (h : IsGoldschmidtTriple G₁ G₂)
     have : u ^ 3 = 1 := hu3 ▸ pow_orderOf_eq_one u
     rw [← map_pow, this, map_one]
   have hL₂ : L₂ ≤ (Subgroup.zpowers (ψ u)).comap ψ := by
-    rw [hL₂def, twoResidual_eq_oTwoUpper]
+    rw [hL₂def, H13.twoResidual_eq_oTwoUpper_bridge]
     refine (Subgroup.closure_le _).mpr fun x hx => ?_
     have hxL : x ∈ L₂ := mem_twoResidual_of_odd hx.1 hx.2
     obtain ⟨r, hr, k, rfl⟩ := exists_mul_zpow_of_relIndex_eq_three
@@ -384,7 +382,7 @@ theorem isPGroup_three_of_inf_le (h : IsGoldschmidtTriple G₁ G₂) (hO : CFSG.
     IsPGroup 3 ↥K := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hQ : Open.pCore 2 D = ⊥ := le_bot_iff.mp (hO ▸ pCore_le_pPrimeCore)
+  have hQ : Open.pCore 2 D = ⊥ := le_bot_iff.mp (hO ▸ RankThree.PartTwo.Sec15.pCore_two_le_pPrimeCore_three)
   have hodd : Odd (Nat.card ↥K) := by
     have := odd_card_map_of_normal h h₁ h₂
     rwa [card_map_mk, hQ, Subgroup.relIndex_bot_left] at this
@@ -490,7 +488,7 @@ theorem false_of_not_le (h : IsGoldschmidtTriple G₁ G₂) (hO : CFSG.pPrimeCor
     (hL : ¬ IsPGroup 3 ↥(twoResidual (⊤ : Subgroup D))) : False := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hQ : Open.pCore 2 D = ⊥ := le_bot_iff.mp (hO ▸ pCore_le_pPrimeCore)
+  have hQ : Open.pCore 2 D = ⊥ := le_bot_iff.mp (hO ▸ RankThree.PartTwo.Sec15.pCore_two_le_pPrimeCore_three)
   obtain ⟨x₁, hx₁, hx₁3, hx₁X⟩ := exists_orderOf_eq_three_not_mem h h₁
   obtain ⟨x₂, hx₂, hx₂3, hx₂X⟩ := exists_orderOf_eq_three_not_mem h.symm h₂
   have hx₁L : x₁ ∈ twoResidual G₁ := mem_twoResidual_of_odd hx₁ (by rw [hx₁3]; decide)
@@ -528,7 +526,7 @@ theorem false_of_not_le (h : IsGoldschmidtTriple G₁ G₂) (hO : CFSG.pPrimeCor
   obtain ⟨g, hgL, hgA⟩ := A.2
   have hψg2 : orderOf (ψ g) = 2 := by rw [hgA, Subgroup.orderOf_coe, hA]
   have hLdet : L ≤ (Matrix.GeneralLinearGroup.det.comp ψ).ker := by
-    rw [hLdef, twoResidual_eq_oTwoUpper]
+    rw [hLdef, H13.twoResidual_eq_oTwoUpper_bridge]
     refine (Subgroup.closure_le _).mpr fun y hy => ?_
     show Matrix.GeneralLinearGroup.det (ψ y) = 1
     exact det_eq_one_of_odd (Odd.of_dvd_nat hy.2 (orderOf_map_dvd ψ y))
@@ -576,7 +574,7 @@ theorem isPGroup_twoResidual_of_noncyclic (h : IsGoldschmidtTriple G₁ G₂)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hp1 : 1 < 3 := Nat.prime_three.one_lt
-  have hQ : Open.pCore 2 D = ⊥ := le_bot_iff.mp (hO ▸ pCore_le_pPrimeCore)
+  have hQ : Open.pCore 2 D = ⊥ := le_bot_iff.mp (hO ▸ RankThree.PartTwo.Sec15.pCore_two_le_pPrimeCore_three)
   set P := Open.pCore 3 D with hPdef
   have hPn : P.Normal := CFSG.LieType.BorelTits.pCore_normal 3
   have hP : IsPGroup 3 ↥P := CFSG.LieType.BorelTits.pCore_isPGroup 3

@@ -23,7 +23,7 @@ theorem commutator_fsuUL_eq_bot_of (hyp : Hyp10 G T L I) {p : ℕ} (hp : p.Prime
     (hA : A ≤ cenL0 T L I) (hAp : IsPGroup p A) : ⁅fsuUL T L I, A⁆ = ⊥ := by
   have hc : ∀ a ∈ A, ∀ l ∈ L,
       a * l * a⁻¹ * l⁻¹ ∈ Subgroup.centralizer (fsuUL T L I : Set G) := fun a ha l hl =>
-    Subgroup.centralizer_le (fsuUL_le' T L I) ((mem_cenL0.mp (hA ha)).2 l (SecA.le_fsuL0 T L hl))
+    Subgroup.centralizer_le (SecA.fsuUL_le_fsuVM T L I) ((mem_cenL0.mp (hA ha)).2 l (SecA.le_fsuL0 T L hl))
   exact commutator_fsuUL_eq_bot hyp hA (comm_mem_of_autOn hA
     (hfact _ (not_dvd_card_autOn_L hp hp2 hpL _) (isPGroup_autOn hAp) (autOn_comm hc)
       (autOn_mem_cV1 hA)))
@@ -36,7 +36,7 @@ theorem commutator_fsuVM_eq_bot_of_conj (h37 : Vol2Native.A37ForSQTKCat)
   have h3 : ⁅fsuVM T L I, CFSG.conjugate L t⁆ ≤ Subgroup.centralizer (A : Set G) := by
     rw [← SecA.conjugate_commutator_fsuVM htM]
     intro x hx
-    rw [SecA.mem_conjugate_iff] at hx
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hx
     rw [Subgroup.mem_centralizer_iff]
     intro a ha
     have hta : t * a * t⁻¹ ∈ A.map (MulAut.conj t).toMonoidHom :=

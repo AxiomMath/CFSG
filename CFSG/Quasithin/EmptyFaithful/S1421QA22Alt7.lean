@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.Perm.Cycle.Concrete
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Type
 
 public section
 
@@ -20,38 +21,6 @@ theorem comm_g5 : ∀ σ : Perm (Fin 7), σ * σ = 1 → σ * g5 = g5 * σ → �
 set_option maxRecDepth 100000 in
 theorem comm_g5six : ∀ σ : Perm (Fin 6), σ * σ = 1 → σ * g5six = g5six * σ → σ = 1 := by
   decide +kernel
-
-theorem cycleType_eq_five {n : ℕ} (hn : n ≤ 9) {g : Perm (Fin n)} (hg : orderOf g = 5) :
-    g.cycleType = {5} := by
-  have hne : g ≠ 1 := by
-    rintro rfl
-    simp at hg
-  have hmem : ∀ m ∈ g.cycleType, m = 5 := by
-    intro m hm
-    have h1 : m ∣ 5 := hg ▸ dvd_of_mem_cycleType hm
-    have h2 := two_le_of_mem_cycleType hm
-    rcases (Nat.dvd_prime (by decide : Nat.Prime 5)).mp h1 with h | h
-    · omega
-    · exact h
-  have hrep : g.cycleType = Multiset.replicate (Multiset.card g.cycleType) 5 :=
-    Multiset.eq_replicate_card.mpr hmem
-  have hsum : g.cycleType.sum = g.support.card := sum_cycleType g
-  have hsupp : g.support.card ≤ n := by
-    have := Finset.card_le_univ g.support
-    simpa using this
-  have hcard : Multiset.card g.cycleType = 1 := by
-    have hpos : Multiset.card g.cycleType ≠ 0 := by
-      intro h0
-      apply hne
-      rw [← cycleType_eq_zero]
-      exact Multiset.card_eq_zero.mp h0
-    have : g.cycleType.sum = 5 * Multiset.card g.cycleType := by
-      rw [hrep]
-      simp [Multiset.sum_replicate, mul_comm]
-    rw [this] at hsum
-    omega
-  rw [hrep, hcard]
-  rfl
 
 set_option maxRecDepth 100000 in
 theorem orderOf_g5 : orderOf g5 = 5 := by

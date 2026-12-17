@@ -18,7 +18,7 @@ theorem det_id_add_smulRight {ι : Type*} [Fintype ι] [DecidableEq ι]
         Matrix.replicateRow Unit (fun j => θ (b j)) := by
     ext i j
     simp [LinearMap.toMatrix_apply, Matrix.mul_apply, Matrix.one_apply, Finsupp.single_apply,
-      mul_comm, eq_comm]
+      mul_comm]
   have hsum : dotProduct (fun j => θ (b j)) (fun i => b.repr c i) = θ c := by
     have h := congrArg θ (b.sum_repr c)
     rw [map_sum] at h

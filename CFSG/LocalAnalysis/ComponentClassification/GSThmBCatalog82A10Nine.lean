@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog82A10
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsStab
 public import CFSG.GH74.Orders.LieType
+public import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.Classification_2
 
 public noncomputable section
 
@@ -14,19 +16,13 @@ section Field
 
 variable {F : Type} [Field F] [Finite F]
 
-theorem charP_three_of_card (hF : Nat.card F = 9) : CharP F 3 := by
-  have : Fintype F := Fintype.ofFinite F
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  exact charP_of_card_eq_prime_pow (p := 3) (f := 2)
-    (by rw [← Nat.card_eq_fintype_card, hF]; norm_num)
-
 theorem exists_unit_orderOf_eight (hF : Nat.card F = 9) : ∃ g : Fˣ, orderOf g = 8 := by
   obtain ⟨g, hg⟩ := IsCyclic.exists_ofOrder_eq_natCard (α := Fˣ)
   refine ⟨g, hg.trans ?_⟩
   rw [Nat.card_units, hF]
 
 @[expose] def cube (hF : Nat.card F = 9) : F ≃+* F :=
-  haveI := charP_three_of_card hF
+  haveI := charP_three_of_card_nine hF
   haveI : ExpChar F 3 := ExpChar.prime Nat.prime_three
   RingEquiv.ofBijective (frobenius F 3)
     (Finite.injective_iff_bijective.mp (frobenius F 3).injective)
@@ -137,7 +133,7 @@ theorem card_le_eight_of_commute (hF : Nat.card F = 9) (B : Subgroup (PGammaL2 F
   classical
   have : Fintype F := Fintype.ofFinite F
   have h2 : (2 : F) ≠ 0 :=
-    two_ne_zero_of_isOddPrimePower ⟨3, 2, Nat.prime_three, by decide, by norm_num,
+    GorensteinWalter.two_ne_zero_of_isOddPrimePower_card ⟨3, 2, Nat.prime_three, by decide, by norm_num,
       by rw [hF]; norm_num⟩
   set C := centralizer ({SemidirectProduct.inl (tor F (-1))} : Set (PGammaL2 F))
   have hBC : B ≤ C := by
@@ -267,7 +263,7 @@ theorem cf82L2NineAbelian : CF82L2NineAbelian := by
   have hodd := isOddPrimePower_of Nat.prime_three (by norm_num) (by norm_num : 1 ≤ 2) hF
   have hsq := isSquare_neg_one_of_card_sq (f := 1) Nat.prime_three (by norm_num) hF
   obtain ⟨z₀, hz₀⟩ := exists_psl2_tor_neg_one hsq
-  have h2F := two_ne_zero_of_isOddPrimePower hodd
+  have h2F := GorensteinWalter.two_ne_zero_of_isOddPrimePower_card hodd
   have hinv : ∀ y : PSL2 F, orderOf y = 2 → BenderSuzuki.PFAppendixIII.IsInvolution y := by
     intro y hy
     refine ⟨fun h1 => ?_, by have := pow_orderOf_eq_one y; rwa [hy] at this⟩

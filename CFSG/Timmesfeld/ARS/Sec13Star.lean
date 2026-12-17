@@ -20,7 +20,7 @@ theorem conjSet_lambdaSet (hR : IsRootClass R) (X : Subgroup G) (g : G) :
     rwa [Plane.conjSub_inv_conjSub] at this
   · intro hY
     have := conjSub_mem_lambdaSet hR hY g⁻¹
-    rwa [Plane.conjSub_conjSub_inv] at this
+    rwa [RankThree.PartOne.SEITZ3.conjSub_conjSub_inv'] at this
 
 theorem conjSet_insert_insert_inter (hR : IsRootClass R) {A B : Subgroup G} {g : G}
     (hB : conjSub B g = B) (hA : conjSub A g = A) :
@@ -28,7 +28,7 @@ theorem conjSet_insert_insert_inter (hR : IsRootClass R) {A B : Subgroup G} {g :
       insert B (insert A (lambdaSet R B ∩ lambdaSet R A)) := by
   have hinj : Function.Injective fun X : Subgroup G => conjSub X g := fun X Y h => by
     have := congrArg (fun Z => conjSub Z g⁻¹) h
-    simpa only [Plane.conjSub_conjSub_inv] using this
+    simpa only [RankThree.PartOne.SEITZ3.conjSub_conjSub_inv'] using this
   rw [conjSet, Set.image_insert_eq, Set.image_insert_eq, Set.image_inter hinj, ← conjSet,
     ← conjSet, conjSet_lambdaSet hR, conjSet_lambdaSet hR, hA, hB]
 
@@ -114,7 +114,7 @@ theorem insert_insert_inter_eq {B D : Subgroup G} (hB : B ∈ lambdaStar R A A�
     ((commuting_centralGroup (R := R) B) b hb c hc).symm
   have hinj : Function.Injective fun X : Subgroup G => conjSub X c := fun X Y h => by
     have := congrArg (fun Z => conjSub Z c⁻¹) h
-    simpa only [Plane.conjSub_conjSub_inv] using this
+    simpa only [RankThree.PartOne.SEITZ3.conjSub_conjSub_inv'] using this
   have himage : conjSet (insert B (insert A (lambdaSet R B ∩ lambdaSet R A))) c =
       insert B (insert D (lambdaSet R B ∩ lambdaSet R D)) := by
     rw [conjSet, Set.image_insert_eq, Set.image_insert_eq, Set.image_inter hinj, ← conjSet,
@@ -207,7 +207,7 @@ theorem deltaSet_inter_nonempty_of_mem_lambdaSet {B D : Subgroup G}
   have hA := hS.mem
   have hBR : B ∈ R := hB.1.1.1
   have hDR : D ∈ R := hD.1.1.1
-  rw [Set.nonempty_iff_ne_empty]
+  rw [← Set.ne_empty_iff_nonempty]
   intro hemp
   have hΛ := hS.insert_insert_inter_eq hB hD hDB hemp
   obtain ⟨E, hE, hAE, hDE⟩ := hS.exists_mem_omegaSet_psiSet hB hD hDB

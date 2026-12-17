@@ -8,6 +8,7 @@ import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 import CFSG.OddTranspositions.CommutatorSize
 import CFSG.OddTranspositions.SecondKindCentralizer
 import CFSG.OddTranspositions.WidthOne
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -20,30 +21,6 @@ variable {G : Type} [Group G] [Finite G] {D : Set G}
 namespace ElevenOneHyp
 
 variable {hC : HypothesisC D}
-
-private theorem s11v_zpowers_eq_one_or {x y : G} (hx : orderOf x = 2)
-    (hy : y ∈ Subgroup.zpowers x) : y = 1 ∨ y = x := by
-  classical
-  rw [mem_zpowers_iff_mem_range_orderOf] at hy
-  rw [hx] at hy
-  simp only [Finset.mem_image, Finset.mem_range] at hy
-  obtain ⟨i, hi, hyi⟩ := hy
-  interval_cases i
-  · left; simpa using hyi.symm
-  · right; simpa using hyi.symm
-
-private theorem s11v_d_not_mem_DalphaStar (hC : HypothesisC D) :
-    hC.d ∉ DalphaStar D hC.alpha := by
-  rintro ⟨β, hβ, hdβ⟩
-  obtain ⟨hclass, -, hne, -⟩ := hβ
-  obtain ⟨g, hg⟩ := mem_blockClass_iff.mp hclass
-  have hgN : g ∉ Subgroup.normalizer hC.alpha := by
-    intro hgN
-    apply hne
-    rw [hg]
-    exact Subgroup.mem_normalizer_iff_conj_image_eq.mp hgN
-  exact (Set.disjoint_left.mp (hC.isBlock_alpha.disjoint_conj hgN) hC.d_mem_alpha)
-    (hg ▸ hdβ)
 
 private theorem s11v_mk_d_eq_one (h : ElevenOneHyp hC) :
     QuotientGroup.mk' (CFSG.solvableRadical (Halpha D hC.alpha))
@@ -70,7 +47,7 @@ private theorem s11v_coset_eq_or_mul (h : ElevenOneHyp hC)
   rw [h.Malpha_eq] at hM
   have hM' : ((a * b⁻¹ : Halpha D hC.alpha) : G) = 1 ∨
       ((a * b⁻¹ : Halpha D hC.alpha) : G) = hC.d :=
-    s11v_zpowers_eq_one_or (hC.setup.oddT.1 hC.d hC.hd) hM
+    eq_one_or_eq_of_mem_zpowers_of_orderOf (hC.setup.oddT.1 hC.d hC.hd) hM
   have hcoe : ((a * b⁻¹ : Halpha D hC.alpha) : G) = (a : G) * (b : G)⁻¹ := by simp
   rw [hcoe] at hM'
   have hcenter : (⟨hC.d, h.d_mem_Halpha⟩ : Halpha D hC.alpha) ∈
@@ -155,7 +132,7 @@ private theorem s11v_commute_of_commute_mul {a b c : G} (hD : IsOddTransp D)
   · rw [hord] at h
     exact Nat.not_odd_iff_even.2 even_two (Nat.odd_mul.1 h).2
 
-private theorem s11v_mem_Halpha_of_mem_D_commute (h : ElevenOneHyp hC) {x : G}
+public theorem s11v_mem_Halpha_of_mem_D_commute (h : ElevenOneHyp hC) {x : G}
     (hxD : x ∈ D) (hxu : Commute x hC.d) : x ∈ Halpha D hC.alpha := by
   have hx := hC.eq_alpha_union ▸ hxD
   rcases hx with (hxα | hxE) | hxA
@@ -172,11 +149,6 @@ private theorem s11v_sl25_unique_involution (g : Matrix.SpecialLinearGroup (Fin 
   revert g
   set_option maxRecDepth 100000 in
   decide
-
-private theorem s11v_sq_eq_one_of_orderOf_eq_two {K : Type*} [Group K] {g : K}
-    (hg : orderOf g = 2) : g ^ 2 = 1 := by
-  have := pow_orderOf_eq_one g
-  rwa [hg] at this
 
 private theorem s11v_Malpha_ne_bot (h : ElevenOneHyp hC) : Malpha D hC.alpha ≠ ⊥ := by
   intro hbot
@@ -199,9 +171,9 @@ private theorem s11v_mk_eq_one_of_mem_lift (h : ElevenOneHyp hC)
   have hord_y : orderOf (⟨y, hyL⟩ : L) = 2 := by
     rw [← Subgroup.orderOf_coe]; exact hy2
   have hu2 : (e ⟨hC.d, huL⟩) ^ 2 = 1 := by
-    rw [← map_pow, s11v_sq_eq_one_of_orderOf_eq_two hord_u, map_one]
+    rw [← map_pow, sq_eq_one_of_orderOf hord_u, map_one]
   have hy2' : (e ⟨y, hyL⟩) ^ 2 = 1 := by
-    rw [← map_pow, s11v_sq_eq_one_of_orderOf_eq_two hord_y, map_one]
+    rw [← map_pow, sq_eq_one_of_orderOf hord_y, map_one]
   have hu1 : e ⟨hC.d, huL⟩ ≠ 1 := by
     intro h1
     have h2 : (⟨hC.d, huL⟩ : L) = 1 := e.injective (by rw [h1, map_one])
@@ -265,10 +237,10 @@ private theorem s11v_frame_pair (h : ElevenOneHyp hC)
     exact hmem.1
   have hxne_u : (x : G) ≠ hC.d := by
     intro hxu
-    exact s11v_d_not_mem_DalphaStar hC (hxu ▸ (mem_DstarH_iff hC).mp hx)
+    exact d_not_mem_DalphaStar hC (hxu ▸ (mem_DstarH_iff hC).mp hx)
   have hzne_u : (z : G) ≠ hC.d := by
     intro hzu
-    exact s11v_d_not_mem_DalphaStar hC (hzu ▸ (mem_DstarH_iff hC).mp hz)
+    exact d_not_mem_DalphaStar hC (hzu ▸ (mem_DstarH_iff hC).mp hz)
   have hxins : (x : G) ∈ insert hC.d (Set.range v) :=
     hv.inter_eq ▸ (⟨hxS, hxD⟩ : (x : G) ∈ (S : Set G) ∩ D)
   have hzins : (z : G) ∈ insert hC.d (Set.range v) :=
@@ -388,7 +360,7 @@ theorem involution_mem (h : ElevenOneHyp hC) {y : G} (hy : y ∈ Halpha D hC.alp
         ⟨y, hy⟩).mp hyq
     have hyMal : y ∈ Malpha D hC.alpha := Subgroup.mem_map.mpr ⟨⟨y, hy⟩, hyM, rfl⟩
     rw [h.Malpha_eq] at hyMal
-    rcases s11v_zpowers_eq_one_or (hC.setup.oddT.1 hC.d hC.hd) hyMal with h1 | hd
+    rcases eq_one_or_eq_of_mem_zpowers_of_orderOf (hC.setup.oddT.1 hC.d hC.hd) hyMal with h1 | hd
     · rw [h1, orderOf_one] at hy2
       exact absurd hy2 (by norm_num)
     · left; rw [hd]; exact hC.hd
@@ -416,7 +388,7 @@ theorem involution_mem (h : ElevenOneHyp hC) {y : G} (hy : y ∈ Halpha D hC.alp
       · right
         have hxne_u : (x : G) ≠ hC.d := by
           intro hxu
-          exact s11v_d_not_mem_DalphaStar hC (hxu ▸ (mem_DstarH_iff hC).mp hx)
+          exact d_not_mem_DalphaStar hC (hxu ▸ (mem_DstarH_iff hC).mp hx)
         exact ⟨(x : G), hxD, hC.d, hC.hd, hxne_u,
           (hC.DalphaStar_subset_commute ((mem_DstarH_iff hC).mp hx)).2, h2⟩
     · obtain ⟨p, hp, q, hq, hpq_ne, hpq_c, hy_pq⟩ := hprod

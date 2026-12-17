@@ -97,14 +97,6 @@ theorem conj_mem_of_comm {G : Type} [Group G] {d c₀ c : G} {R : Subgroup G}
       exact hcomm a ha b hb
   exact h3 (h2 h1)
 
-theorem conj_pow_eq_conj {G : Type} [Group G] (a b : G) (n : ℕ) :
-    (a * b * a⁻¹) ^ n = a * b ^ n * a⁻¹ := by
-  induction n with
-  | zero => simp
-  | succ k ih =>
-    rw [pow_succ (a * b * a⁻¹) k, ih, pow_succ b k]
-    simp only [mul_assoc, inv_mul_cancel_left]
-
 end CFSG.RankThree.PartTwo.Sec11.Item1118Res3ProofU3Main
 
 end

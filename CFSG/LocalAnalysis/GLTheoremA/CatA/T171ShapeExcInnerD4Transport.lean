@@ -26,7 +26,7 @@ theorem centerQuotientHom_mem_inner_iff_of_surjective [Group.IsPerfect C]
     centerQuotientHom T γ ∈ inner (T ⧸ Subgroup.center T) ↔
       centerQuotientHom C α ∈ inner (C ⧸ Subgroup.center C) := by
   rw [← congr_centerQuotientHom_of_surjective π hπ hker hαγ]
-  exact congr_mem_inner_iff (equivalence π hπ hker) _
+  exact HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv (equivalence π hπ hker) _
 
 theorem centerQuotientHom_mem_inner_of_central_surjection [Group.IsPerfect C]
     (π : C →* T) (hπ : Function.Surjective π) (hker : π.ker ≤ Subgroup.center C)
@@ -42,84 +42,6 @@ section NormTransfer
 
 variable {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {p : ℕ} (S : LangSetup τ L p)
   {a : Fin τ.rank → Lˣ}
-
-private theorem exists_norm_hom_of_hom_T'
-    (hT : rootDiagUnit τ a ∈ S.D.torus)
-    (i : KernelComponent (rootCharHom a)) {s : ℕ} [NeZero s]
-    (hs : (S.ρ : (Fin τ.rank → ℤ) → _)^[s] '' componentRoots (rootCharHom a) i =
-      componentRoots (rootCharHom a) i)
-    (hmin : ∀ k, 0 < k → k < s →
-      (S.ρ : (Fin τ.rank → ℤ) → _)^[k] '' componentRoots (rootCharHom a) i ≠
-        componentRoots (rootCharHom a) i)
-    {C : Type*} [Group C] (θ : C →* ModGL τ L)
-    (hθS : ∀ c, θ c ∈ rootSpan τ L (componentRoots (rootCharHom a) i))
-    (hθfix : ∀ c, iterHom S.D.step s (θ c) = θ c)
-    (hθY : ∀ g g' : ModGL τ L, g ∈ rootSpan τ L (componentRoots (rootCharHom a) i) →
-      g' ∈ rootSpan τ L (componentRoots (rootCharHom a) i) →
-      iterHom S.D.step s g * g⁻¹ ∈ (outerOrbitFamily S hT i hs hmin).Z →
-      iterHom S.D.step s g' * g'⁻¹ ∈ (outerOrbitFamily S hT i hs hmin).Z → ⁅g, g'⁆ ∈ θ.range)
-    (hθZ : ∀ c, θ c ∈ (outerOrbitFamily S hT i hs hmin).Z → c ∈ Subgroup.center C)
-    {y : ModGL τ L}
-    (_hyZ : y ∈ torusGroup τ L ⊔ rootSpan τ L (kernelRoots (rootCharHom a)))
-    (hyF : S.D.step y = y)
-    {α : MulAut C} (hθα : ∀ c, θ (α c) = y * θ c * y⁻¹) :
-    ∃ f : C →* ModGL τ L,
-      rationalComponent S.ρ S.Γ (rootCharHom a) i ≤ f.range ∧
-      f.ker ≤ Subgroup.center C ∧
-      (Group.IsPerfect C → f.range ≤ rationalComponent S.ρ S.Γ (rootCharHom a) i) ∧
-      (∀ c, f (α c) = y * f c * y⁻¹) := by
-  classical
-  set P := outerOrbitFamily S hT i hs hmin with hP
-  set Ψ := componentRoots (rootCharHom a) i with hΨ
-  have hP0 : P.S 0 = rootSpan τ L Ψ := by
-    rw [hP, outerOrbitFamily_S, ZMod.val_zero]
-    simp only [Function.iterate_zero, id_eq, Set.image_id']
-    rfl
-  let θ₀ : C →* P.S 0 := θ.codRestrict (P.S 0) fun c => by
-    rw [hP0]
-    exact hθS c
-  have hθ₀ : ∀ c, ((θ₀ c : P.S 0) : ModGL τ L) = θ c := fun c => rfl
-  let f : C →* ModGL τ L := P.norm.comp θ₀
-  have hfix : ∀ c, iterHom S.D.step s ((θ₀ c : P.S 0) : ModGL τ L) = θ₀ c := fun c => by
-    rw [hθ₀]; exact hθfix c
-  have hYW : ⁅P.Y, P.Y⁆ ≤ θ.range := by
-    rw [Subgroup.commutator_le]
-    intro u hu u' hu'
-    obtain ⟨hu0, huZ⟩ := P.mem_Y.1 hu
-    obtain ⟨hu0', huZ'⟩ := P.mem_Y.1 hu'
-    rw [hP0] at hu0 hu0'
-    exact hθY u u' hu0 hu0' huZ huZ'
-  have hΓM : S.Γ ≤ S.D.model := Subgroup.commutator_le_self _
-  have hrsA : rationalSpan S.ρ S.Γ (rootCharHom a) i ≤ P.Afix := by
-    intro x hx
-    obtain ⟨hx1, hx2⟩ := Subgroup.mem_inf.1 hx
-    refine ⟨?_, (hΓM hx2).2⟩
-    rw [hP, outerOrbitFamily_A]
-    exact hx1
-  have hle : rationalComponent S.ρ S.Γ (rootCharHom a) i ≤ f.range := by
-    intro g hg
-    have h1 := P.commutator_Afix_le (Subgroup.commutator_mono hrsA hrsA hg)
-    obtain ⟨y', hyY, rfl⟩ := P.mem_normImage.1 h1
-    obtain ⟨c, hc⟩ := hYW hyY
-    refine ⟨c, ?_⟩
-    change P.norm (θ₀ c) = P.norm y'
-    congr 1
-    exact Subtype.ext hc
-  have hker : f.ker ≤ Subgroup.center C := by
-    intro c hc
-    have h1 : P.norm (θ₀ c) = 1 := hc
-    exact hθZ c (P.mem_Z_of_norm_eq_one h1)
-  have hperf_le : Group.IsPerfect C →
-      f.range ≤ rationalComponent S.ρ S.Γ (rootCharHom a) i := by
-    intro hperf
-    rintro _ ⟨x, rfl⟩
-    exact outer_norm_mem_rationalComponent S hT i hs hmin hperf θ₀ hfix x
-  have hfα : ∀ c, f (α c) = y * f c * y⁻¹ := by
-    intro c
-    change P.norm (θ₀ (α c)) = y * P.norm (θ₀ c) * y⁻¹
-    refine cycFamily_norm_conj P hyF ?_
-    rw [hθ₀ (α c), hθ₀ c, hθα c]
-  exact ⟨f, hle, hker, hperf_le, hfα⟩
 
 theorem centerQuotientHom_subgroupStabRestrict_mem_inner_of_norm
     (hT : rootDiagUnit τ a ∈ S.D.torus)
@@ -153,7 +75,7 @@ theorem centerQuotientHom_subgroupStabRestrict_mem_inner_of_norm
         Subgroup.center ↥(rationalComponent S.ρ S.Γ (rootCharHom a) i)) := by
   classical
   set R := rationalComponent S.ρ S.Γ (rootCharHom a) i with hR
-  obtain ⟨f, hle, hker, hperf_le, hfα⟩ := exists_norm_hom_of_hom_T' S hT i hs hmin θ
+  obtain ⟨f, hle, hker, hperf_le, hfα⟩ := exists_norm_hom_of_hom_T S hT i hs hmin θ
     hθS hθfix hθY hθZ hyZ hyF hθα
   have hfr : f.range = R := le_antisymm (hperf_le hperf) hle
   let π : C →* R := f.codRestrict R fun c => by

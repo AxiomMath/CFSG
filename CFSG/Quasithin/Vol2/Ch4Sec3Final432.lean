@@ -10,6 +10,7 @@ public import CFSG.Quasithin.Vol2.Ch4Sec3C136
 public import CFSG.Quasithin.Vol2.KGFactSL3
 public import CFSG.Quasithin.H13.VolIA36
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeLocalNormal
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final
 
 public section
 

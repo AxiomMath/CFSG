@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.ComponentInitial.LinearHigherFieldInvolution
 import CFSG.LocalAnalysis.ComponentInitial.LinearFlagOrder
 import CFSG.LocalAnalysis.ComponentInitial.LinearHigherSubspaceIndex
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearHigherFieldInvolution
 
 public section
 
@@ -25,11 +26,6 @@ private theorem fix_blockSL_of_fix_pairs {K : Type} [Field K] {n : ℕ}
     rintro _ ⟨i, j, hij, c, hi, hj, rfl⟩
     exact h i j hij hi hj c
   exact fun x hx => hle hx
-
-private theorem exists_gl_scalar_of_conjAut_eq_one {K : Type} [Field K] [Finite K] {n : ℕ}
-    (hn : 3 ≤ n) {B : GL (Fin n) K} (h : conjAut n K B = 1) :
-    ∃ u : Kˣ, GeneralLinearGroup.scalar (Fin n) u = B :=
-  (eq_one_of_conjAut_mul_fieldAut_eq_one hn B 1 (by rw [map_one, mul_one, h])).2
 
 private theorem isDiag_mul_apply_eq {K : Type} [Field K] {n : ℕ} {B : Matrix (Fin n) (Fin n) K}
     (hB : B.IsDiag) (M : Matrix (Fin n) (Fin n) K) (x y : Fin n) :
@@ -94,7 +90,7 @@ theorem eq_one_of_commute_diag_fix_pairs {K : Type} [Field K] [Finite K] [CharP 
     intro i
     have h1 : conjAut n K (D i * A * (A * D i)⁻¹) = 1 := by
       rw [map_mul, map_inv, map_mul, map_mul, hcomm i, mul_inv_cancel]
-    obtain ⟨u, hu⟩ := exists_gl_scalar_of_conjAut_eq_one hn h1
+    obtain ⟨u, hu⟩ := GH74.GLS.Stage2.Bender.Thm1.Ln.eq_scalar_of_conjAut_eq_one hn h1
     exact ⟨u, by rw [hu, inv_mul_cancel_right]⟩
   have hrel : ∀ i x y, (A : Matrix (Fin n) (Fin n) K) x y *
       ((D i : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) y y =
@@ -135,7 +131,7 @@ theorem eq_one_of_commute_diag_fix_pairs {K : Type} [Field K] [Finite K] [CharP 
       · rw [diagonal_apply_ne _ hxy, hoff x y hxy]⟩
   have hdA : ∀ x, (A : Matrix (Fin n) (Fin n) K) x x = d x := fun x => by
     rw [hd, diagonal_apply_eq]
-  obtain ⟨u, hu⟩ := exists_gl_scalar_of_conjAut_eq_one hn (B := A ^ 2 ^ k)
+  obtain ⟨u, hu⟩ := GH74.GLS.Stage2.Bender.Thm1.Ln.eq_scalar_of_conjAut_eq_one hn (A := A ^ 2 ^ k)
     (by rw [map_pow]; exact hβ)
   have hpow : ∀ x, d x ^ 2 ^ k = (u : K) := by
     intro x

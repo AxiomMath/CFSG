@@ -47,16 +47,6 @@ theorem mem_root_iff (J : HermitianForm 3 K) (hJ : J.form = !![0, 0, 1; 0, 1, 0;
     rw [hermitianUnipotentGL_val, hermitianUnipotentMatrix_eq_heisenbergMatrix, hM]
     simp only [z, map_neg, neg_neg, J.conj_involutive a]
 
-theorem coord_mul_comm_of_fst_eq_zero (J : HermitianForm 3 K) {z : hermitianUnipotentCoord J}
-    (hz : z.1.1 = 0) (w : hermitianUnipotentCoord J) : z * w = w * z := by
-  apply Subtype.ext
-  apply Prod.ext
-  · change z.1.1 + w.1.1 = w.1.1 + z.1.1
-    rw [add_comm]
-  · change z.1.2 + w.1.2 - z.1.1 * J.conj w.1.1 = w.1.2 + z.1.2 - w.1.1 * J.conj z.1.1
-    rw [hz, map_zero]
-    ring
-
 theorem root_inf_stabilizer_two (J : HermitianForm 3 K)
     (hJ : J.form = !![0, 0, 1; 0, 1, 0; 1, 0, 0]) :
     (hermitianUnipotentPSU J hJ).range ⊓ unitaryCoordinateStabilizer J 2 = ⊥ := by
@@ -113,7 +103,7 @@ theorem point_involution_mem_center (J : HermitianForm 3 K) (f : ℕ) (hf : 2 �
     (unitary_point_involution_coordinates J f hf hcard hfixed hJ g).mp ⟨hg, horder⟩
   refine ⟨⟨z, rfl⟩, ?_⟩
   rintro _ ⟨w, rfl⟩
-  rw [← map_mul, ← map_mul, coord_mul_comm_of_fst_eq_zero J hz1 w]
+  rw [← map_mul, ← map_mul, UnitaryRootAutomorphism.mul_comm_of_fst_eq_zero J hz1 w]
 
 theorem exists_elementary_root_center (J : HermitianForm 3 K) (f : ℕ)
     (hcard : Nat.card K = (2 ^ f) ^ 2) (hfixed : Nat.card {x : K // J.conj x = x} = 2 ^ f)
@@ -142,10 +132,10 @@ theorem exists_elementary_root_center (J : HermitianForm 3 K) (f : ℕ)
     apply Subtype.ext
     change hermitianUnipotentPSU J hJ z * hermitianUnipotentPSU J hJ w =
       hermitianUnipotentPSU J hJ w * hermitianUnipotentPSU J hJ z
-    rw [← map_mul, ← map_mul, coord_mul_comm_of_fst_eq_zero J (show z.1.1 = 0 from hz) w]
+    rw [← map_mul, ← map_mul, UnitaryRootAutomorphism.mul_comm_of_fst_eq_zero J (show z.1.1 = 0 from hz) w]
   · rintro _ ⟨z, hz, rfl⟩
     exact (unitary_projective_root_square_one_iff J hJ z).mpr hz
-  · rw [Subgroup.card_map_of_injective (CFSG.BenderSuzuki.Background.hermitianUnipotentPSU_injective J hJ)]
+  · rw [Subgroup.card_map_of_injective (BenderSuzuki.Converse.hUPSU_injective J hJ)]
     exact hZcard
 
 theorem two_le_twoRank (J : HermitianForm 3 K) (f : ℕ) (hf : 2 ≤ f)

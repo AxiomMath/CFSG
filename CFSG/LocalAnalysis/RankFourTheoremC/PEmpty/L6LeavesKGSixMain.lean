@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKGSixMod
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKGMain
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKGSixJ
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -56,7 +59,7 @@ theorem transvection_of_data
     apply d.L_not_le
     intro l hl
     apply hV₁M
-    refine KGB.mem_normalizer_of_commute fun t ht => ?_
+    refine normalizer_of_commute fun t ht => ?_
     have hlH : l ∈ H := d.L_le_H hl
     have hq : KGC.qmk H D ⟨l, hlH⟩ ∈ KGC.img H D L := KGC.mem_img.mpr ⟨⟨l, hlH⟩, hl, rfl⟩
     have h2 : ρ₀ ⟨l, hlH⟩ = 1 := hle hq

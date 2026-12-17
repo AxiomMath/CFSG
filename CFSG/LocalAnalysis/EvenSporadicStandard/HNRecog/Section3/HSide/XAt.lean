@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.HSide.HData
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.HSide.XSets
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.HSide.XFusion
+import CFSG.Shared.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Classes
 
 public section
 
@@ -21,7 +22,7 @@ theorem exists_tableX_at (hI : TwoHSInterface) (hS : SuborbitFacts) {G : Type} [
   obtain ⟨z₀, b₀, u₀, hF, hz₀, hbz₀, -, -, hpc, -⟩ := hF1.rep_z
   obtain ⟨⟨hb, hbb, -, -⟩, ⟨hu, hbu, -⟩⟩ := hF2.reps_bu z₀ b₀ u₀ hF hz₀
   have hL : HLab p z z₀ b₀ u₀ :=
-    ⟨hF, not_isConj_of_isF5Type hI hbF, hz₀, hbz₀, hb, hbb, hu, hbu⟩
+    ⟨hF, not_isConj_of_isF5Type' hI hbF, hz₀, hbz₀, hb, hbb, hu, hbu⟩
   have hD : A8Dict z₀ b₀ := a8Dict_of_pictures hPic hL
   let x : ↥(Gx p) := ⟨z, hzp⟩
   have hx : IsConj z₀ x := (HLab.isConj_z₀_iff hL (t := x) (IsConj.refl z)).2 hpz

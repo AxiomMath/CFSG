@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec10.Sec10XStepsTwo
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -33,7 +34,7 @@ theorem exists_w_of_isSylowOf (h107 : Item107) (h97 : Sec9.Item97) (h : Sec10Std
   obtain ⟨τ, hτT, hτa, hτc⟩ := Sec10XProof.exists_transvection h hdL hd3 hAcl
   obtain ⟨w₀, hw₀N, -, hw₀τ⟩ := Sec4.mem_autIn_iff.mp (h107 G A c L a R h d hdA hdL hτT)
   have hw₀ : ∀ x : A, w₀ * x * w₀⁻¹ = (τ x : G) := fun x => by
-    rw [← hw₀τ, Sec4.normalizerMonoidHom_apply_coe]
+    rw [← hw₀τ, StandardType.GGRootNorm.coe_normalizerMonoidHom]
   have hw₀a : w₀ * a * w₀⁻¹ = a := (hw₀ ⟨a, h.a_mem⟩).trans hτa
   have hw₀c : w₀ * c * w₀⁻¹ = c * d := (hw₀ ⟨c, h.mem_A⟩).trans hτc
   have hw₀d : w₀ * d * w₀⁻¹ = d := (hw₀ ⟨d, hdA⟩).trans (congrArg Subtype.val hτT.1)
@@ -48,12 +49,12 @@ theorem exists_w_of_isSylowOf (h107 : Item107) (h97 : Sec9.Item97) (h : Sec10Std
   have hw₀Θ : w₀ ∈ Subgroup.normalizer (Θ : Set G) := Sec6.le_normalizer_theta Ca hw₀C
   set ρ : A →* MulAut Θ := Θ.normalizerMonoidHom.comp (Subgroup.inclusion hAN) with hρ
   have hρapp : ∀ (x : A) (y : Θ), ((ρ x y : Θ) : G) = (x : G) * y * (x : G)⁻¹ := fun x y =>
-    Sec4.normalizerMonoidHom_apply_coe (hAN x.2) y
-  have hΘ3 : ¬ 3 ∣ Nat.card Θ := (Sec6.theta_solvable_and_not_dvd Ca).2
+    StandardType.GGRootNorm.coe_normalizerMonoidHom (hAN x.2) y
+  have hΘ3 : ¬ 3 ∣ Nat.card Θ := (Sec4.Item422Proof.inSubgroup_theta_solvable_coprime Ca).2
   have hcop : Nat.Coprime (Nat.card A) (Nat.card Θ) := by
     rw [h.card_eq, show (27 : ℕ) = 3 ^ 3 by norm_num]
     exact Nat.Coprime.pow_left 3 ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr hΘ3)
-  have hΘs : Group.IsSolvable Θ := (Sec6.theta_solvable_and_not_dvd Ca).1
+  have hΘs : Group.IsSolvable Θ := (Sec4.Item422Proof.inSubgroup_theta_solvable_coprime Ca).1
   obtain ⟨Q, hQS⟩ := hS
   have hQinv' : ∀ x : A, ∀ y ∈ (Q : Subgroup Θ), ρ x y ∈ (Q : Subgroup Θ) := by
     intro x y hy
@@ -67,12 +68,12 @@ theorem exists_w_of_isSylowOf (h107 : Item107) (h97 : Sec9.Item97) (h : Sec10Std
     exact hz
   set ρw : MulAut Θ := Θ.normalizerMonoidHom ⟨w₀, hw₀Θ⟩ with hρw
   have hρwapp : ∀ z : Θ, ((ρw z : Θ) : G) = w₀ * z * w₀⁻¹ := fun z =>
-    Sec4.normalizerMonoidHom_apply_coe hw₀Θ z
+    StandardType.GGRootNorm.coe_normalizerMonoidHom hw₀Θ z
   have hρwinv : ∀ z : Θ, ((ρw⁻¹ z : Θ) : G) = w₀⁻¹ * z * w₀ := fun z => by
     have h1 : ρw⁻¹ = Θ.normalizerMonoidHom ⟨w₀⁻¹, Subgroup.inv_mem _ hw₀Θ⟩ := by
       rw [hρw, ← map_inv]
       rfl
-    rw [h1, Sec4.normalizerMonoidHom_apply_coe, inv_inv]
+    rw [h1, StandardType.GGRootNorm.coe_normalizerMonoidHom, inv_inv]
   set Q' : Sylow 2 Θ := ρw • Q with hQ'
   have hQ'mem : ∀ z : Θ, z ∈ (Q' : Subgroup Θ) ↔ ρw⁻¹ z ∈ (Q : Subgroup Θ) := fun z => by
     rw [hQ', Sylow.pointwise_smul_def, Subgroup.mem_pointwise_smul_iff_inv_smul_mem]
@@ -150,7 +151,7 @@ theorem le_theta_e (h1011 : Item1011Two) (h : Sec10Std G A c L a R) {d : G}
       have : i % 3 = 1 ∨ i % 3 = 2 := by omega
       rcases this with h1 | h1 <;> rw [Int.mul_emod, h1] <;> norm_num
     have h3 := h2.zpow_right i
-    rw [← zpow_mul, Sec10XProof.zpow_eq_zpow_emod_three (h.pow_three h.a_mem), hii,
+    rw [← zpow_mul, zpow_emod_three (h.pow_three h.a_mem), hii,
       zpow_one] at h3
     exact hxa (Subgroup.mem_centralizer_singleton_iff.mpr h3)
   have hxO : x ∈ inSubgroup (CFSG.pCore 2) (Subgroup.centralizer (sec10U L a : Set G) ⊓

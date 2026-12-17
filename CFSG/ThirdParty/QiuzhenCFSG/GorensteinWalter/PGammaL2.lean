@@ -47,7 +47,7 @@ public theorem finiteField_ringAut_isCyclic_of_oddPrimePower
   let : Algebra (ZMod p) K := ZMod.algebra K p
   let e : (K ≃+* K) ≃* (K ≃ₐ[ZMod p] K) := {
     toFun := fun sigma =>
-      AlgEquiv.ofRingEquiv (f := sigma) (by
+      AlgEquiv.ofCommutes (e := sigma) (by
         intro x
         have h :
             (sigma.toRingHom.comp (algebraMap (ZMod p) K) :
@@ -389,3 +389,31 @@ public theorem pGammaL2ToMulAutPSL2_surjective
     _ = alpha := by group
 
 end CFSG.GorensteinWalter
+
+end
+
+namespace CFSG.ComponentClassification.HSDihedral.Model
+open CFSG
+open GorensteinWalter
+variable {F : Type} [Field F] [Finite F]
+
+omit [Finite F] in
+public theorem eq_inl_of_right {x : PGammaL2 F} (hx : x.right = 1) :
+    x = SemidirectProduct.inl x.left :=
+  SemidirectProduct.ext rfl (by rw [hx]; rfl)
+
+end CFSG.ComponentClassification.HSDihedral.Model
+
+namespace CFSG.ClassicalInvolution.Q3.TL4.Z2W
+open CFSG
+open scoped commutatorElement
+open CFSG.GorensteinWalter
+variable {F : Type} [Field F] [Finite F]
+
+omit [Finite F] in
+public theorem right_pow (b : PGammaL2 F) (n : ℕ) : (b ^ n).right = b.right ^ n := by
+  induction n with
+  | zero => rfl
+  | succ n ih => rw [pow_succ, SemidirectProduct.mul_right, ih, pow_succ]
+
+end CFSG.ClassicalInvolution.Q3.TL4.Z2W

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch10SecA312LC
 public import CFSG.Quasithin.Vol2.Ch10SecKRefA312
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListF4
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6TitsLattice
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -13,28 +14,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.QuasithinUnique.Setup.X6
 open CFSG.LieType.Chevalley CFSG.LieType.Ree CFSG.LieType.Ree.ReeTag
   CFSG.LieType.Ree.LargeReeInvolution CFSG.Blueprint CFSG.Blueprint.Chevalley
   CFSG.QuasithinUnique.Vol2Native.A312L
-
-theorem three_dvd_two_pow_mul (m : ℕ) : 3 ∣ 2 ^ m * ((2 ^ m) ^ 2 - 1) := by
-  have h : ((2 : ℕ) ^ m) ^ 2 % 3 = 1 := by
-    rw [← pow_mul, mul_comm, pow_mul, Nat.pow_mod]
-    norm_num
-  have h1 : 1 ≤ ((2 : ℕ) ^ m) ^ 2 := Nat.one_le_pow _ _ (by positivity)
-  exact Dvd.dvd.mul_left (by omega) _
-
-theorem not_three_dvd_suzuki (a : ℕ) :
-    ¬ 3 ∣ (2 ^ (2 * a + 1)) ^ 2 * (2 ^ (2 * a + 1) - 1) * ((2 ^ (2 * a + 1)) ^ 2 + 1) := by
-  have hq : 2 ^ (2 * a + 1) % 3 = 2 := by
-    rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-    norm_num
-  generalize 2 ^ (2 * a + 1) = q at hq ⊢
-  have hq2 : q ^ 2 % 3 = 1 := by rw [Nat.pow_mod, hq]
-  intro h
-  rcases (Nat.Prime.dvd_mul Nat.prime_three).1 h with h | h
-  · rcases (Nat.Prime.dvd_mul Nat.prime_three).1 h with h | h
-    · have := Nat.prime_three.dvd_of_dvd_pow h
-      omega
-    · omega
-  · omega
 
 theorem dvd_of_is2F4
     {G : Type} [Group G] [Finite G] {L P : Subgroup G} {f : ℕ} (hL : Is2F4 f ↥L)
@@ -92,7 +71,7 @@ theorem dvd_of_is2F4
       (isSimpleGroup_rankOneGroupTwo ha hK).2 g hg hk)).trans
       (rankOneEquivSuzuki K a ha hK)).toEquiv
     rw [CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two, hK', suzuki_order hK] at hc
-    exact not_three_dvd_suzuki a (hc ▸ three_dvd_two_pow_mul m)
+    exact not_three_dvd_suzuki_order a (hc ▸ three_dvd_card_mul m)
 
 theorem false_of_isTits
     {G : Type} [Group G] [Finite G] {L P : Subgroup G} (hL : IsTits ↥L)

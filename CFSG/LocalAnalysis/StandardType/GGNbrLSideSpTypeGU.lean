@@ -23,6 +23,8 @@ import CFSG.RankThree.PartTwo.Sec4.Item47Statement
 import CFSG.RankThree.PartTwo.Sec4.Item47Witness
 import CFSG.RankThree.PartTwo.Sec4.LThreePiItem411
 import CFSG.RankThree.PartTwo.Sec4.ProjSLEquiv
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.CharacterTheory.Burnside
 
 public section
 
@@ -30,13 +32,6 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Open CFSG.Open.StatedAPI
 open CFSG.LieType.SemisimpleCentralizers.Held (heldGU heldSU)
-
-private theorem typeGU_commutator_le_heldSU {r : ℕ} {E : Type} [Field E] {τ : E ≃+* E}
-    {hτ : ∀ y, τ (τ y) = y} :
-    ⁅(heldGU r E τ hτ : Subgroup (GL (Fin r) E)), heldGU r E τ hτ⁆ ≤ heldSU r E τ hτ := by
-  rw [Subgroup.commutator_le]
-  intro x hx y hy
-  exact CFSG.LieType.SemisimpleCentralizers.Held.commutatorElement_mem_heldSU hx hy
 
 private noncomputable def typeGU_commutator_equiv_self {G : Type} [Group G] (A : Subgroup G) :
     ↥(commutator ↥A) ≃* ↥⁅A, A⁆ :=
@@ -54,14 +49,6 @@ private theorem typeGU_isSolvable_commutator_of_isSolvable_heldSU {r : ℕ} {E :
   exact Group.isSolvable_of_surjective
     (f := (typeGU_commutator_equiv_self (heldGU r E τ hτ)).symm.toMonoidHom)
     (typeGU_commutator_equiv_self (heldGU r E τ hτ)).symm.surjective
-
-theorem GGNbrLSideKit.commutator_heldGU_eq_heldSU_of_isPerfect {r : ℕ} {E : Type} [Field E]
-    {τ : E ≃+* E} {hτ : ∀ y, τ (τ y) = y} (hperf : Group.IsPerfect ↥(heldSU r E τ hτ)) :
-    ⁅(heldGU r E τ hτ : Subgroup (GL (Fin r) E)), heldGU r E τ hτ⁆ = heldSU r E τ hτ := by
-  refine le_antisymm ?_ ?_
-  · exact typeGU_commutator_le_heldSU
-  · rw [← Subgroup.isPerfect_iff.mp hperf]
-    exact Subgroup.commutator_mono inf_le_left inf_le_left
 
 theorem GGNbrLSideKit.lieModel_commutator_heldGU {n r : ℕ} {K E : Type} [Field K] [Finite K]
     [Field E] [Finite E] {τ : E ≃+* E} {hτ : ∀ y, τ (τ y) = y}
@@ -88,7 +75,7 @@ theorem GGNbrLSideKit.lieModel_commutator_heldGU {n r : ℕ} {K E : Type} [Field
     have hsolSU : Group.IsSolvable ↥(heldSU r E τ hτ) := by
       have hcomm : ∀ a b : ↥(heldSU r E τ hτ), a * b = b * a := by
         intro a b
-        exact Subtype.ext (CFSG.LieType.SemisimpleCentralizers.Held.mul_comm_GL_of_le_one
+        exact Subtype.ext (mul_comm_GL_of_le_one
           (M := E) hrle (a : GL (Fin r) E) (b : GL (Fin r) E))
       exact Group.isSolvable_of_comm hcomm
     exact hq_notsolv (typeGU_isSolvable_commutator_of_isSolvable_heldSU hsolSU)
@@ -100,7 +87,7 @@ theorem GGNbrLSideKit.lieModel_commutator_heldGU {n r : ℕ} {K E : Type} [Field
       norm_num
     have hsol : Group.IsSolvable ↥(heldSU 3 E τ hτ) := by
       rw [CFSG.LieType.SemisimpleCentralizers.Held.hct_heldSU_eq_statedSU hτQ, hK2]
-      exact CFSG.LieType.SemisimpleCentralizers.Held.hct_isSolvable_of_natCard_eq
+      exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard
         (p := 2) (q := 3) (a := 3) (b := 3) Nat.prime_two Nat.prime_three (by norm_num)
         (by
           have h216 : Nat.card ↥(StatedSU 3 2 E) = 216 := by simpa using hcard
@@ -122,10 +109,10 @@ theorem GGNbrLSideKit.lieModel_commutator_heldGU {n r : ℕ} {K E : Type} [Field
       have hsolSU : Group.IsSolvable ↥(heldSU 2 E τ hτ) := by
         rw [CFSG.LieType.SemisimpleCentralizers.Held.hct_heldSU_eq_statedSU hτQ]
         rcases hQ2 with h | h
-        · exact CFSG.LieType.SemisimpleCentralizers.Held.hct_isSolvable_of_natCard_eq
+        · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard
             (p := 2) (q := 3) (a := 1) (b := 1) Nat.prime_two Nat.prime_three (by norm_num)
             (by rw [hcard, h]; norm_num)
-        · exact CFSG.LieType.SemisimpleCentralizers.Held.hct_isSolvable_of_natCard_eq
+        · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard
             (p := 2) (q := 3) (a := 3) (b := 1) Nat.prime_two Nat.prime_three (by norm_num)
             (by rw [hcard, h]; norm_num)
       exact hq_notsolv (typeGU_isSolvable_commutator_of_isSolvable_heldSU hsolSU)
@@ -143,11 +130,11 @@ theorem GGNbrLSideKit.lieModel_commutator_heldGU {n r : ℕ} {K E : Type} [Field
       exact CFSG.RankThree.SubgroupLists.isPerfect_statedSU_two hEcard hq4
     · rw [CFSG.LieType.SemisimpleCentralizers.Held.hct_heldSU_eq_statedSU hτQ, hK]
       exact CFSG.ClassicalGroups.Unitary.isPerfect_statedSU hEcard hr3 ham
-  have hcomm_eq := GGNbrLSideKit.commutator_heldGU_eq_heldSU_of_isPerfect (r := r) (E := E)
+  have hcomm_eq := LocalAnalysis.GLTheoremA.K1419.commutator_heldGU_eq_of_perfect (r := r) (E := E)
     (τ := τ) (hτ := hτ) hperfSU
   have e : ↥(commutator (heldGU r E τ hτ)) ≃* ↥(heldSU r E τ hτ) :=
     (typeGU_commutator_equiv_self (heldGU r E τ hτ)).trans (MulEquiv.subgroupCongr hcomm_eq)
-  obtain ⟨eZ⟩ := CFSG.LocalAnalysis.GLTheoremA.Y10GCenterQuot.nonempty_centerQuot_of_mulEquiv e
+  obtain ⟨eZ⟩ := psimple_equiv e
   rcases Nat.lt_or_ge r 3 with hr3 | hr3
   ·
     have hr : r = 2 := by omega

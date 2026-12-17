@@ -1,7 +1,9 @@
 module
 
 public import CFSG.Adapters.ProjectiveSpecialLinear
+public import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Symplectic.TorusGeneration
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -18,7 +20,7 @@ variable {F : Type} [Field F]
 theorem eq_top_of_elt_mem {n : ℕ} (H : Subgroup (StatedSp n F))
     (h : ∀ (r : RootSubgroupIndex n) (c : F), elt r c ∈ H) : H = ⊤ := by
   have hT : H.comap (CFSG.LieType.Universal.Symplectic.equivStatedSp n F).toMonoidHom = ⊤ :=
-    eq_top_of_root_subgroups _ fun r c => h r c.toAdd
+    TauCeti.GLSymplecticFin.eq_top_of_root_subgroups _ fun r c => h r c.toAdd
   rw [eq_top_iff]
   intro x _
   obtain ⟨y, rfl⟩ := (CFSG.LieType.Universal.Symplectic.equivStatedSp n F).surjective x
@@ -92,31 +94,6 @@ theorem phi4_mem_centralizer_x0 (h : SL(2, F) × SL(2, F)) :
   congr 1
   ext <;> simp
 
-
-theorem sup_centralizer_conj {G : Type*} [Group G] (g x₁ x₂ x₃ : G)
-    (h : Subgroup.centralizer ({x₁} : Set G) ⊔ Subgroup.centralizer ({x₂} : Set G) ⊔
-      Subgroup.centralizer ({x₃} : Set G) = ⊤) :
-    Subgroup.centralizer ({g * x₁ * g⁻¹} : Set G) ⊔ Subgroup.centralizer ({g * x₂ * g⁻¹} : Set G) ⊔
-      Subgroup.centralizer ({g * x₃ * g⁻¹} : Set G) = ⊤ := by
-  have hle : ∀ y : G, (Subgroup.centralizer ({y} : Set G)).map (MulAut.conj g).toMonoidHom ≤
-      Subgroup.centralizer ({g * y * g⁻¹} : Set G) := by
-    intro y z hz
-    obtain ⟨w, hw, rfl⟩ := hz
-    have hw' : w * y = y * w := Subgroup.mem_centralizer_singleton_iff.mp hw
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    calc g * w * g⁻¹ * (g * y * g⁻¹) = g * (w * y) * g⁻¹ := by group
-      _ = g * (y * w) * g⁻¹ := by rw [hw']
-      _ = g * y * g⁻¹ * (g * w * g⁻¹) := by group
-  rw [eq_top_iff]
-  intro y _
-  have hy : g⁻¹ * y * g ∈ (⊤ : Subgroup G) := Subgroup.mem_top _
-  rw [← h] at hy
-  have hy' : y ∈ ((Subgroup.centralizer ({x₁} : Set G) ⊔ Subgroup.centralizer ({x₂} : Set G) ⊔
-      Subgroup.centralizer ({x₃} : Set G)).map (MulAut.conj g).toMonoidHom) :=
-    ⟨g⁻¹ * y * g, hy, by simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]; group⟩
-  rw [Subgroup.map_sup, Subgroup.map_sup] at hy'
-  exact (sup_le_sup (sup_le_sup (hle x₁) (hle x₂)) (hle x₃)) hy'
 
 theorem sup_eq_top_of_conj (h h' B B' : SL(2, F))
     (key : Subgroup.centralizer ({x0 F} : Set (StatedSp 2 F)) ⊔

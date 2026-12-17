@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatB.U4InnD4b
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.HSubTCompD4
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.HSubTFinComm
 public import CFSG.LieType.SemisimpleCentralizers.HeldUnitaryComponents
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -36,32 +39,6 @@ theorem mem_OmInSp {Ω : Subgroup SpGL} {x : ↥(StatedSp 4 (ZMod 2))} :
     ∀ K : Subgroup ↥(StatedSp 4 (ZMod 2)),
       IsComponentOf K (spSupported t {(Polynomial.X - 1 : Polynomial (ZMod 2))} ⊓ OmInSp Ω) →
       catalogIs (↥K ⧸ Subgroup.center ↥K) S9.isU4two
-
-theorem isSolvable_of_le_of_solvable {G : Type} [Group G] {X A : Subgroup G} (hle : X ≤ A)
-    (hA : Group.IsSolvable ↥A) : Group.IsSolvable ↥X :=
-  Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hle)
-    (Subgroup.inclusion_injective hle)
-
-theorem exists_mul_of_mem_sup_of_commute {G : Type} [Group G] {A B : Subgroup G}
-    (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : G} (hx : x ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  let S : Subgroup G :=
-    { carrier := {x | ∃ a ∈ A, ∃ b ∈ B, x = a * b}
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        refine ⟨a * a', A.mul_mem ha ha', b * b', B.mul_mem hb hb', ?_⟩
-        calc a * b * (a' * b') = a * (b * a') * b' := by group
-          _ = a * (a' * b) * b' := by rw [← hc a' ha' b hb]
-          _ = a * a' * (b * b') := by group
-      one_mem' := ⟨1, A.one_mem, 1, B.one_mem, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-        rw [mul_inv_rev]
-        exact (Commute.inv_inv (show Commute a b from hc a ha b hb)).eq.symm }
-  have hle : A ⊔ B ≤ S :=
-    sup_le (fun a ha => ⟨a, ha, 1, B.one_mem, by simp⟩) (fun b hb => ⟨1, A.one_mem, b, hb, by simp⟩)
-  exact hle hx
 
 theorem omegaCentDecompOf_gen (Ω : Subgroup SpGL) (hΩ : Ω ≤ StatedSp 4 (ZMod 2))
     (hZ : Subgroup.center ↥Ω = ⊥) (hU : OmegaUnitaryInOm8 Ω) (h2 : OmegaOrthRank2Solvable Ω)
@@ -128,7 +105,7 @@ theorem omegaCentDecompOf_gen (Ω : Subgroup SpGL) (hΩ : Ω ≤ StatedSp 4 (ZMo
         rw [Set.mem_singleton_iff] at hh
         rw [hh]
         exact hx'
-      obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_of_mem_sup_of_commute hC.commute hxC
+      obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_of_mem_sup_of_comm hC.commute hxC
       have hbO : b ∈ OmInSp Ω := hA₁ hb
       have haO : a ∈ OmInSp Ω := by
         have hae : a = incl x * b⁻¹ := by rw [hab, mul_inv_cancel_right]
@@ -181,7 +158,7 @@ theorem omegaCentDecompOf_gen (Ω : Subgroup SpGL) (hΩ : Ω ≤ StatedSp 4 (ZMo
       catalogIs (↥K ⧸ Subgroup.center ↥K) S9.isU4two := by
     intro K hK
     have hK'' : IsComponentOf (K.map incl) (A₀ ⊓ OmInSp Ω) := by
-      have h := isComponentOf_map_of_injective incl hincl hK
+      have h := S172B.Cent.comp_cases_orthDerived_aux1 incl hincl hK
       have hmap : A₀'.map incl = A₀ ⊓ OmInSp Ω := by
         rw [show A₀' = A₀.comap incl from rfl, Subgroup.map_comap_eq, hrange, inf_comm]
       rwa [hmap] at h
@@ -191,7 +168,7 @@ theorem omegaCentDecompOf_gen (Ω : Subgroup SpGL) (hΩ : Ω ≤ StatedSp 4 (ZMo
     ·
       have h := h1' rfl (K.map incl) hK''
       let eK : ↥K ≃* ↥(K.map incl) := Subgroup.equivMapOfInjective K incl hincl
-      exact catalogIs_of_mulEquiv
+      exact I2018.catalogIs_congr'
         (QuotientGroup.congr (Subgroup.center ↥K) (Subgroup.center ↥(K.map incl)) eK
           (Subgroup.map_center_eq eK)).symm h
     · exact (not_isComponentOf_of_solvable (h2' rfl) hK'').elim
@@ -204,7 +181,7 @@ theorem omegaCentDecompOf_gen (Ω : Subgroup SpGL) (hΩ : Ω ≤ StatedSp 4 (ZMo
           rw [hs0] at e
           have hA₀ : Group.IsSolvable ↥A₀ :=
             Group.isSolvable_of_surjective (f := e.symm.toMonoidHom) e.symm.surjective
-          exact isSolvable_of_le_of_solvable inf_le_left hA₀
+          exact RankThree.PartTwo.Sec6.Wales65B.isSolvable_subgroup_of_le inf_le_left hA₀
       exact (not_isComponentOf_of_solvable hsolv hK'').elim
     ·
       have hs0 : s₀ = 0 := by omega
@@ -218,7 +195,7 @@ theorem omegaCentDecompOf_gen (Ω : Subgroup SpGL) (hΩ : Ω ≤ StatedSp 4 (ZMo
       exact (not_isComponentOf_of_solvable hsolv hK'').elim
   refine ⟨m, A₀', A₁', hC.one_le, by have := hC.sum_eq; omega, hcent, hcomm, hdisj, ?_, hcomp⟩
   obtain ⟨E, hEf, hE, W, hWa, hWm, hWf, Hf, hsymm, hsep, hfr, ⟨eA1⟩⟩ := hC.unitary
-  obtain ⟨eA1'⟩ := comap_equiv_of_injective_le_range incl hincl A₁ hA₁le
+  obtain ⟨eA1'⟩ := nonempty_comap_mulEquiv incl hincl A₁ hA₁le
   exact ⟨E, hEf, hE, W, hWa, hWm, hWf, Hf, hsymm, hsep, hfr, ⟨eA1'.trans eA1⟩⟩
 
 theorem omegaCentDecomp_of_gaps (hZ : Subgroup.center ↥CFSG.AGLEmbedding.Om8 = ⊥)

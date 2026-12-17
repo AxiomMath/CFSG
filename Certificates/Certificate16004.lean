@@ -13,12 +13,12 @@ namespace CertificateChecks.Batch16004
 open CFSG CFSG.YGroups CFSG.YGroups.Y443 CFSG.Monster CFSG.Monster.AxisCount CFSG.Monster.Griess
   CFSG.Monster.Generated CFSG.Open
 
-private theorem slet_map_ρL_0 : slet.map ρL =
+public theorem slet_map_ρL_0 : slet.map ρL =
     (List.replicate 9 [0, 5, 6, 7, 1, 2, 9]).flatten ++
       (List.replicate 9 [0, 9, 10, 11, 5, 6, 1]).flatten := by
   decide +kernel
 
-private theorem slet_map_ρL_le_1 : ∀ c ∈ slet.map ρL, c ≤ 11 := by
+public theorem slet_map_ρL_le_1 : ∀ c ∈ slet.map ρL, c ≤ 11 := by
   decide +kernel
 
 end CertificateChecks.Batch16004

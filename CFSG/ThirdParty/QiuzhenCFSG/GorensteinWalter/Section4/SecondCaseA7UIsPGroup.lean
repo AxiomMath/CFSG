@@ -47,7 +47,7 @@ public theorem secondCase_a7_U_isPGroup_three
     exact hBsubp.of_equiv (Subgroup.subgroupOfEquivOfLe hBleX)
   have hBnormFU : od.B ≤ Subgroup.normalizer (c.FU : Set G) :=
     hBleU.trans
-      (le_normalizer_of_isNormalIn (fittingSubgroupOf_isNormalIn c.U))
+      (le_normalizer_of_isNormalIn_local (fittingSubgroupOf_isNormalIn c.U))
   have hLp : IsPGroup 3 L := by
     change IsPGroup 3 (od.B ⊔ c.FU : Subgroup G)
     exact IsPGroup.to_sup_of_normal_right' hBp od.FU_isPGroup hBnormFU

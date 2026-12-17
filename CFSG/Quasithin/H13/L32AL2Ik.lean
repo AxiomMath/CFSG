@@ -52,7 +52,6 @@ public import CFSG.Quasithin.Background.C126Defs
 public import CFSG.Quasithin.Background.C1PackC129Case
 public import CFSG.Quasithin.Background.C1PackS1531Top
 public import CFSG.Quasithin.Background.E2Statements
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F6CatRecogL2
@@ -74,7 +73,6 @@ public import CFSG.Quasithin.EmptyFaithful.S153E59A
 public import CFSG.Quasithin.EmptyFaithful.S153LNs
 public import CFSG.Quasithin.EmptyFaithful.S1565C
 public import CFSG.Quasithin.EmptyFaithful.S1565I
-public import CFSG.Quasithin.EmptyFaithful.S1565L18
 public import CFSG.Quasithin.EmptyFaithful.S1565M3
 public import CFSG.Quasithin.EmptyFaithful.T1515dA
 public import CFSG.Quasithin.EmptyFaithful.T1531Final
@@ -103,9 +101,6 @@ public import CFSG.Quasithin.Vol2.Ch11StatementsG
 public import CFSG.Quasithin.Vol2.Ch12Sec8NonabHatTen
 public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent.Radical
 public import CFSG.Sporadic.Schreier.J4SCommGenBase1
-public import CFSG.Walter.J1Props
-public import CFSG.Walter.J1Recog
-public import CFSG.Walter.PSL2Facts
 public import CFSG.Walter.W67.Statements
 public import Certificates.Certificate100
 public import Certificates.Certificate101
@@ -122,6 +117,11 @@ public import Certificates.Certificate97
 public import Certificates.Certificate98
 public import Certificates.Certificate99
 public import Certificates.Kernel.J4Count.Prim
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple_2
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyLinearBinary_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -179,7 +179,7 @@ theorem autOn_le_normalizer_J :
     autOn (iI T L V z z') (vI T L V z z') ≤
       Subgroup.normalizer (autOn (thompsonJ (iI T L V z z')) (vI T L V z z') :
         Set (MulAut ↥(vI T L V z z'))) :=
-  le_normalizer_of_conj (InternalSec.autOn_normal_of iI_le_normalizer_thompsonJ)
+  CFSG.le_normalizer_of_conj (InternalSec.autOn_normal_of iI_le_normalizer_thompsonJ)
 
 omit D [Finite G] in
 theorem autOn_J_le :
@@ -207,7 +207,7 @@ theorem false_of_cComp (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (h1334 : A6.Stm
     apply hne
     rw [eq_bot_iff]
     intro φ hφ
-    obtain ⟨⟨k, hkN⟩, hkK, rfl⟩ := Setup.mem_autOn_iff.mp hφ
+    obtain ⟨⟨k, hkN⟩, hkK, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.mp hφ
     rw [Subgroup.mem_bot]
     refine A1b.conjAct_eq_one_iff.mpr (Subgroup.mem_centralizer_iff.mpr fun v hv => ?_)
     have h1 := Subgroup.commutator_mem_commutator hv hkK
@@ -232,7 +232,7 @@ theorem false_of_cComp (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (h1334 : A6.Stm
     InternalSec.autOn_le_autOn_of_le hKI
   have hIKp : autOn (iI T L V z z') (vI T L V z z') ≤
       Subgroup.normalizer (autOn K (vI T L V z z') : Set (MulAut ↥(vI T L V z z'))) :=
-    le_normalizer_of_conj (InternalSec.autOn_normal_of hIK)
+    CFSG.le_normalizer_of_conj (InternalSec.autOn_normal_of hIK)
   have hO2K : pCoreOf 2 K ≤ Subgroup.centralizer (vI T L V z z' : Set G) := by
     refine hred.2.2.2 _ ((pCoreOf_le 2 K).trans hKI)
       (hIK.trans (normalizer_le_normalizer_pCoreOf 2 K)) fun d hd => ?_
@@ -248,7 +248,7 @@ theorem false_of_cComp (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (h1334 : A6.Stm
       exact (MulEquiv.isSimpleGroup_congr e).mpr (alternatingGroup.isSimpleGroup (by simp))
     · obtain ⟨e⟩ := LieType.SteinbergBR.AltFiveGL3.nonempty_equiv_GL32 hlin
       exact (MulEquiv.isSimpleGroup_congr e).mpr
-        LocalAnalysis.ComponentInitial.BinarySymplecticSix.FusionOrbits.isSimpleGroup_GL_three_two
+        ProperTwoGeneratedCore.CosetNormalizerSinger.isSimpleGroup_GL_three_zmod_two
   have hker : IsPGroup 2 ↥(K ⊓ Subgroup.centralizer (vI T L V z z' : Set G)) := by
     set M : Subgroup ↥K := (K ⊓ Subgroup.centralizer (vI T L V z z' : Set G)).subgroupOf K
       with hM
@@ -256,7 +256,7 @@ theorem false_of_cComp (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (h1334 : A6.Stm
       refine ⟨fun n hn g => ?_⟩
       rw [hM, Subgroup.mem_subgroupOf] at hn ⊢
       refine Subgroup.mem_inf.mpr ⟨mul_mem (mul_mem g.2 hn.1) (inv_mem g.2), ?_⟩
-      exact (Subgroup.mem_normalizer_iff.mp (mem_normalizer_centralizer (hKW g.2)) _).mp hn.2
+      exact (Subgroup.mem_normalizer_iff.mp (mem_normalizer_centralizer_of_mem_normalizer (hKW g.2)) _).mp hn.2
     have hMn' : (M.map (QuotientGroup.mk' (CFSG.pCore 2 ↥K))).Normal :=
       Subgroup.Normal.map hMn _ (QuotientGroup.mk'_surjective _)
     have hmap := hsimp.eq_bot_or_eq_top_of_normal (M.map (QuotientGroup.mk' (CFSG.pCore 2 ↥K)))
@@ -279,7 +279,7 @@ theorem false_of_cComp (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (h1334 : A6.Stm
       apply hne
       rw [eq_bot_iff]
       intro φ hφ
-      obtain ⟨⟨k, hkN⟩, hkK, rfl⟩ := Setup.mem_autOn_iff.mp hφ
+      obtain ⟨⟨k, hkN⟩, hkK, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.mp hφ
       rw [Subgroup.mem_bot]
       refine A1b.conjAct_eq_one_iff.mpr ?_
       have hk1 : QuotientGroup.mk' (CFSG.pCore 2 ↥K) ⟨k, hkK⟩ ∈

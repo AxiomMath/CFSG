@@ -29,16 +29,6 @@ theorem s208a_gen_le_cCompSpan (D : Data G) {H : Subgroup G} (hTH : D.T ≤ H) :
   rw [hLK]
   exact iSup_le fun t => CFSG.Quasithin.le_cCompSpan (uc22p20b_cj_mem_cComp hKH (hTH t.2))
 
-theorem s208a_cCompSpan_le_normalizer_of_mem (D : Data G) {H L : Subgroup G} (hTH : D.T ≤ H)
-    (hL : L ∈ calLOf D.T D.M H) : CFSG.Quasithin.cCompSpan H ≤ normalizer (L : Set G) := by
-  obtain ⟨⟨-, -, -, K, hK, hLK⟩, hsub⟩ := hL
-  have hKH : K ∈ CFSG.Quasithin.cComp H :=
-    CFSG.Quasithin.cComp_mem_of_subnormal hsub (uc22p20e_cComp_of_calC hK)
-  rw [hLK]
-  exact uc22p20b_le_normalizer_iSup (fun t : D.T => uc22p20bCj (t : G) K)
-    (CFSG.Quasithin.cCompSpan H) fun t =>
-      uc22p20e_cCompSpan_le_normalizer (uc22p20b_cj_mem_cComp hKH (hTH t.2))
-
 theorem s208a_pCoreOf_ne_bot_of_normal {N W : Subgroup G}
     (hF : N ⊓ centralizer (pCoreOf 2 N : Set G) ≤ pCoreOf 2 N) (hWN : W ≤ N)
     (hNW : N ≤ normalizer (W : Set G)) (hW : W ≠ ⊥) : pCoreOf 2 W ≠ ⊥ := by
@@ -133,10 +123,6 @@ theorem s208a_cj_le_cj {g : G} {A B : Subgroup G} (h : A ≤ B) : uc22p20bCj g A
   Subgroup.map_mono h
 
 omit [Finite G] in
-theorem s208a_cj_inv_cj (g : G) (A : Subgroup G) : uc22p20bCj g⁻¹ (uc22p20bCj g A) = A := by
-  rw [uc22p20b_cj_cj, inv_mul_cancel, uc22p20b_cj_one]
-
-omit [Finite G] in
 theorem s208a_cj_cj_inv (g : G) (A : Subgroup G) : uc22p20bCj g (uc22p20bCj g⁻¹ A) = A := by
   rw [uc22p20b_cj_cj, mul_inv_cancel, uc22p20b_cj_one]
 
@@ -167,7 +153,7 @@ theorem s208a_cj_mem_hSet (D : Data G) {g : G} (hg : g ∈ normalizer (D.T : Set
   · intro h
     apply hH.2.1
     have := s208a_cj_le_cj (g := g⁻¹) h
-    rwa [s208a_cj_inv_cj, ← hM, s208a_cj_inv_cj] at this
+    rwa [uc22pwu_cj_inv_cj, ← hM, uc22pwu_cj_inv_cj] at this
   · rintro _ ⟨hx, hxc⟩
     obtain ⟨y, hy, rfl⟩ := uc22p20b_mem_cj.1 hx
     have hxc' : g * y * g⁻¹ ∈ centralizer (pCoreOf 2 (uc22p20bCj g H) : Set G) := hxc
@@ -255,7 +241,7 @@ theorem s208a_cj_mem_calLStar (D : Data G) {g : G} (hg : g ∈ normalizer (D.T :
   refine ⟨s208a_cj_mem_calL D hg hL.1, fun L' hL' hle => ?_⟩
   have h1 : L ≤ uc22p20bCj g⁻¹ L' := by
     have := s208a_cj_le_cj (g := g⁻¹) hle
-    rwa [s208a_cj_inv_cj] at this
+    rwa [uc22pwu_cj_inv_cj] at this
   have h2 := hL.2 (s208a_cj_mem_calL D hg' hL') h1
   have := s208a_cj_le_cj (g := g) h2
   rwa [s208a_cj_cj_inv] at this

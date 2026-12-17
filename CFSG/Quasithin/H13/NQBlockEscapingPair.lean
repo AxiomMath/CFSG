@@ -9,18 +9,16 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeLocalNormal
 public import CFSG.Quasithin.Background.B69E22Link
 public import CFSG.Quasithin.H13.NQBlockContainingLocals
 public import CFSG.Quasithin.H13.StatementsL1
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final_2
 
 public section
 
 namespace CFSG.Quasithin.H13.NQBlock
 
 open Subgroup CFSG.Open
-
-theorem exists_mul_ne_mul_of_isPerfect {Q : Type*} [Group Q] [IsSimpleGroup Q]
-    [Group.IsPerfect Q] : ∃ a b : Q, a * b ≠ b * a := by
-  by_contra hc
-  push Not at hc
-  exact Group.IsPerfect.not_isMulCommutative Q ⟨⟨fun a b => hc a b⟩⟩
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -74,7 +72,7 @@ theorem faithfulLocal_of_mem_cComp_of_not_le {T L M H B : Subgroup G} (h : QTNQ 
     exact CFSG.Quasithin.A4.pCoreOf_le_of_subnormal 2 (subnormal_of_mem_cComp hB) h1
   have hiff := prime_residual_subnormal_core_center_action
     (R := (pCoreOf 2 H).subgroupOf H)
-    (CFSG.Quasithin.B69.isSubnormal_subgroupOf_of_chain (subnormal_of_mem_cComp hB))
+    (Open.IsSubnormal.subgroupOf (subnormal_of_mem_cComp hB))
     (CFSG.QuasithinUnique.Setup.Campbell.NoPQuotient.of_isPerfect hXp)
     ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H).comap_subtype :
       IsPGroup 2 ((pCoreOf 2 H).subgroupOf H)) hQP
@@ -114,18 +112,18 @@ theorem stmtEscapingPairExcluded_of (h1001 : Stmt10_0_1)
     QuasithinUnique.Vol2Native.isLocal_of_mem_cComp hO2 hTs hB
   have hBf := faithfulLocal_of_mem_cComp_of_not_le h hTH hO2 hB hBM
   have hTB : T ≤ normalizer (B : Set G) := by
-    obtain ⟨D, hDm, hBD⟩ := exists_maximalLocal_ge hBloc
+    obtain ⟨D, hDm, hBD⟩ := A7.exists_maximalLocal_ge hBloc
     have hDf := local_faithfulness_upward LocDbl.local_double_embedding_exclusion h.simple
       h.nonabelian h.qtke h.sylow hDm.1 hBD hBf
     have hTD : T ≤ normalizer (D : Set G) := by
       have hDc : D ∈ cComp (D ⊔ T) := CFSG.Quasithin.cComp_of_isLocal hDm.1
       rcases QuasithinUnique.Vol2Native.lemma_1_2_1_three hloc
-          QuasithinUnique.Vol2Native.a37ForSQTKCat_proved Vol2.Ch10.SecA.a38ForSQTKCat_proved
+          QuasithinUnique.Vol2Native.a37ForSQTKCat_proved A7.a38ForSQTKCat_holds
           hDm.1.2.2.2 hDc with hn | ⟨-, htypes⟩
       · exact le_sup_right.trans ((normal_subgroupOf_iff_le_normalizer le_sup_left).mp hn)
       · have hs := QuasithinUnique.Vol2Native.L122A.isSimpleGroup_of_a38Types htypes
         have hDp : Group.IsPerfect ↥D := Subgroup.isPerfect_iff.mpr (perfect_of_mem_cComp hDc)
-        have hnab := exists_mul_ne_mul_of_isPerfect (Q := ↥D ⧸ CFSG.pCore 2 ↥D)
+        have hnab := exists_mul_ne_mul_of_simple_perfect (Q := ↥D ⧸ CFSG.pCore 2 ↥D)
         exact h1001 G T D h.simple h.nonabelian h.qtke h.sylow hDm hDf
           (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hnab).1
     have heq := local_normalizer_chain_equality_of QuasithinUnique.Vol2Native.a37ForSQTKCat_proved
@@ -187,7 +185,7 @@ theorem stmtEscapingPairExcluded_of (h1001 : Stmt10_0_1)
         QuotientGroup.eq_one_iff]
       have hRH : (CFSG.solvableRadical ↥B).map B.subtype ≤ H := (map_subtype_le _).trans hBH
       have hHR : H ≤ normalizer (((CFSG.solvableRadical ↥B).map B.subtype : Subgroup G) : Set G) :=
-        hHB.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _)
+        hHB.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map _)
       have hRs : Group.IsSolvable ↥((CFSG.solvableRadical ↥B).map B.subtype) := by
         have := CFSG.SignalizerFunctorTheorem.Nonsolvable.isSolvable_solvableRadical (G := ↥B)
         exact Group.isSolvable_of_surjective (f := ((CFSG.solvableRadical ↥B).equivMapOfInjective
@@ -195,7 +193,7 @@ theorem stmtEscapingPairExcluded_of (h1001 : Stmt10_0_1)
       have hTsol : Group.IsSolvable ↥T := by
         have := h.sylow.1.isNilpotent
         infer_instance
-      have hRT := CFSG.RankThree.GroupTheory.isSolvable_sup_of_le_normalizer (hTH.trans hHR) hRs
+      have hRT := RankThree.PartTwo.Sec6.isSolvable_sup_of_le_normalizer (hTH.trans hHR) hRs
         hTsol
       have hRM : (CFSG.solvableRadical ↥B).map B.subtype ≤ M :=
         le_sup_left.trans (NQCore.le_of_isSolvable_of_TI h hTI hW le_sup_right hRT)

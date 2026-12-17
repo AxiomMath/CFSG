@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.L1332Inputs
 public import CFSG.Quasithin.Vol2.Ch12Sec2Action
 public import CFSG.Quasithin.H13.AssemblyLocal
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Quasithin.EmptyFaithful.Setting
 
 public section
 
@@ -11,25 +13,6 @@ namespace CFSG.Quasithin.H13
 open CFSG.Open CFSG.QuasithinUnique
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem eq_bot_of_perfect_of_solvable {X : Type*} [Group X] {B : Subgroup X}
-    (hB : ⁅B, B⁆ = B) (hs : Group.IsSolvable B) : B = ⊥ := by
-  have htop : commutator B = ⊤ := by
-    apply Subgroup.map_injective B.subtype_injective
-    rw [Subgroup.map_subtype_commutator, hB, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  have hder : ∀ n, Subgroup.derivedSeries B n = ⊤ := by
-    intro n
-    induction n with
-    | zero => rfl
-    | succ n ih => rw [Subgroup.derivedSeries_succ, ih, ← commutator_def, htop]
-  obtain ⟨n, hn⟩ := hs.solvable
-  rw [hder] at hn
-  rw [eq_bot_iff]
-  intro x hx
-  have hx' : (⟨x, hx⟩ : B) ∈ (⊥ : Subgroup B) := hn ▸ Subgroup.mem_top _
-  rw [Subgroup.mem_bot] at hx' ⊢
-  exact congrArg Subtype.val hx'
 
 theorem le_normalizer_of_le_of_isLocal
     (hD : LocalDoubleEmbeddingExclusion) (hs : IsSimpleGroup G)
@@ -86,7 +69,7 @@ theorem eq_of_faithfulLocal_le
       simpa [mul_assoc] using h2
   set X : Subgroup (↥I ⧸ CFSG.pCore 2 ↥I) := Kb ⊔ Sb with hX
   have hsyl : IsSylowTwoOf (T ⊓ I) I :=
-    A4.isSylowTwoOf_inf_normal (isSylowTwoOf_of_quasithinIsSylowTwo hT le_sup_right)
+    A4.isSylowTwoOf_inf_normal (isSylowTwoOf_of_isSylowTwo hT le_sup_right)
       (le_sup_left : I ≤ I ⊔ T) (sup_le Subgroup.le_normalizer hTI)
   have hXodd : ¬ 2 ∣ X.index := by
     intro h2
@@ -110,7 +93,7 @@ theorem eq_of_faithfulLocal_le
         exact Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective
           (le_sup_left : Kb ≤ X))
     by_contra hne
-    have hbot := eq_bot_of_perfect_of_solvable hKbp (hsolv hne)
+    have hbot := AGLEmbedding.eq_bot_of_commutator_eq_of_isSolvable hKbp (hsolv hne)
     have hKO : ∀ k : ↥K, (Subgroup.inclusion hKI k) ∈ CFSG.pCore 2 ↥I := by
       intro k
       have : ρ k ∈ Kb := ⟨k, rfl⟩
@@ -125,7 +108,7 @@ theorem eq_of_faithfulLocal_le
       simpa using this
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have : Group.IsNilpotent ↥K := h2.isNilpotent
-    exact hK1 (eq_bot_of_perfect_of_solvable hKp inferInstance)
+    exact hK1 (AGLEmbedding.eq_bot_of_commutator_eq_of_isSolvable hKp inferInstance)
   have hdecomp : ∀ x : ↥I, ∃ k : ↥K, ∃ p ∈ CFSG.pCore 2 ↥I, x = Subgroup.inclusion hKI k * p := by
     intro x
     have hx : π x ∈ Kb := hKbtop ▸ Subgroup.mem_top _

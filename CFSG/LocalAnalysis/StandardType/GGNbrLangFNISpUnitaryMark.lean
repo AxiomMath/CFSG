@@ -86,7 +86,7 @@ theorem kgfniSp_unitaryBlock_negMarking_congr {X H : Type} [Group X] [Group H] {
     by_contra h
     have hm1 : m ≤ 1 := by omega
     have : Subsingleton ↥(StatedSL m E) :=
-      CFSG.LieType.SemisimpleCentralizers.Held.hct_subsingleton_statedSL_of_le_one hm1
+      LocalAnalysis.UniquenessCase.PartTwo.s16h_subsingleton_statedSL_of_le_one hm1
     have : Subsingleton ↥(StatedSU m (2 ^ f) E) := by
       refine ⟨fun x y => ?_⟩
       have hx : (⟨x.1, CFSG.Open.StatedAPI.statedSU_le_statedSL m (2 ^ f) E x.2⟩ :
@@ -116,7 +116,7 @@ theorem kgfniSp_unitaryBlock_negMarking_congr {X H : Type} [Group X] [Group H] {
           · rw [pow_one] at hK
             have hsolv : Group.IsSolvable ↥(StatedSU 2 2 E) :=
               isSolvable_statedSU_two_two hK
-            exact (ResU3Three.not_isSolvable_of_isQuasisimple (hCgl_eq ▸ hCgl.2.2) hsolv).elim
+            exact (Line63.H5.isQuasisimple_not_isSolvable (hCgl_eq ▸ hCgl.2.2) hsolv).elim
         · exact hge
       have hUF : CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData 2 f E := by
         refine ⟨Nat.prime_two, ?_, ?_⟩
@@ -180,7 +180,7 @@ theorem kgfniSp_unitaryBlock_negMarking_congr {X H : Type} [Group X] [Group H] {
         have hK2 : Nat.card E = 2 ^ 2 := by rw [hK, h2]
         have hCgl_eq' : Cgl = StatedSU 3 2 E := by rw [hCgl_eq, h2]
         have hsolv : Group.IsSolvable ↥(StatedSU 3 2 E) := isSolvable_statedSU_three_two hK2
-        exact (ResU3Three.not_isSolvable_of_isQuasisimple (hCgl_eq' ▸ hCgl.2.2) hsolv).elim
+        exact (Line63.H5.isQuasisimple_not_isSolvable (hCgl_eq' ▸ hCgl.2.2) hsolv).elim
       exact kgfniSpUMark_marking_high hK hm3 h32 B hB τ hτ hτodd g hg
   have hfg : ∀ x : X, (θ.trans eC) (fX x) = g ((θ.trans eC) x) := by
     intro x

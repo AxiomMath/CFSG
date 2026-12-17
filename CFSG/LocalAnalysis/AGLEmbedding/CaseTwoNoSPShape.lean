@@ -5,6 +5,8 @@ import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoNoSPCyclic
 import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoNoSPIdent
 import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoNoSPOmega
 import CFSG.LocalAnalysis.AGLEmbedding.OneSmallCentralizer
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -42,13 +44,13 @@ theorem D1CzReduced.twoCore_inf_le (hc : D1CzReduced p M z T Pbar K) (hzK : d1Cz
   subst hτt
   have hτM : (τ : G) ∈ M := hTM ⟨τ, hτT, rfl⟩
   have hτU₀ : τ ∈ Subgroup.normalizer (U₀ : Set C) := by
-    apply mem_normalizer_of_conj_map_le
+    apply CFSG.mem_normalizer_of_map_conj_le
     rintro _ ⟨u, hu, rfl⟩
     have h1 := (Subgroup.mem_normalizer_iff.mp (localGroup_le_normalizer_pCoreOf 2 M hτM) u).mp
       hu.1
     exact ⟨by simpa using h1, (MulAut.conj τ u).2⟩
   have hπτU : π τ ∈ Subgroup.normalizer (U : Set (D1CzQuot p z)) := by
-    apply mem_normalizer_of_conj_map_le
+    apply CFSG.mem_normalizer_of_map_conj_le
     rintro _ ⟨_, ⟨u, hu, rfl⟩, rfl⟩
     refine ⟨τ * u * τ⁻¹, (Subgroup.mem_normalizer_iff.mp hτU₀ u).mp hu, ?_⟩
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, map_mul, map_inv]
@@ -59,14 +61,14 @@ theorem D1CzReduced.twoCore_inf_le (hc : D1CzReduced p M z T Pbar K) (hzK : d1Cz
     simp [MulAut.conjNormal_apply]
   have hVn : MulAut.conj (⟨π τ, htA.2⟩ : K) ∈ Subgroup.normalizer (V : Set (MulAut K)) := by
     rw [← hconj]
-    apply mem_normalizer_of_conj_map_le
+    apply CFSG.mem_normalizer_of_map_conj_le
     rintro _ ⟨_, ⟨u, hu, rfl⟩, rfl⟩
     refine ⟨π τ * u * (π τ)⁻¹, (Subgroup.mem_normalizer_iff.mp hπτU u).mp hu, ?_⟩
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, map_mul, map_inv]
   have hτp : orderOf (⟨π τ, htA.2⟩ : K) = p := by rw [Subgroup.orderOf_mk]; exact htp
   have hVbot := hNo2 p K hK _ hτp V hV2 hVn
   have hUC : U ≤ Subgroup.centralizer (K : Set (D1CzQuot p z)) := by
-    rw [← ker_conjNormal_eq_centralizer]
+    rw [← ker_conjNormal]
     exact (Subgroup.map_eq_bot_iff _).mp hVbot
   have hUbot : U = ⊥ := by
     rw [eq_bot_iff]

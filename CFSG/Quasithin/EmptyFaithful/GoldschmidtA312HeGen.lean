@@ -6,6 +6,7 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312RuCases
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312RuL32
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312RuSimple
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -101,7 +102,7 @@ theorem modO2_psl32_gen {T B Y Y₃ : Subgroup Γ} {e k : ℕ} (hB : B ∈ lFami
   have hcardA : Nat.card (⊤ : Subgroup ρ0.range) = 168 := by
     rw [Subgroup.card_top, hcardG]
   have hAnab : ∃ a b : (⊤ : Subgroup ρ0.range), a * b ≠ b * a :=
-    nonabelian_of_simple (by rw [hcardA]; norm_num)
+    exists_noncomm_of_simple_not_prime (by rw [hcardA]; norm_num)
   have hidx : Nat.card (ρ0.range ⧸ (⊤ : Subgroup ρ0.range)) = 1 := Subgroup.index_top
   have hHA : IsPGroup 2 (ρ0.range ⧸ (⊤ : Subgroup ρ0.range)) :=
     IsPGroup.of_card (n := 0) (by rw [hidx]; norm_num)

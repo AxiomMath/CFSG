@@ -4,6 +4,7 @@ public import CFSG.Timmesfeld.Transvection.PresSp
 public import CFSG.Timmesfeld.Transvection.PresSU
 public import CFSG.Timmesfeld.Transvection.ModelRankSp
 public import CFSG.Timmesfeld.Transvection.ModelRankSU
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -68,9 +69,9 @@ theorem sp_branch_of_spRelations {K : Type} [Field K] [Finite K] [CharP K 2] {H 
   refine ⟨⟨R.toHom hn, hbij, fun X => ⟨fun hX => ?_, ?_⟩⟩, fun A hA => ?_⟩
   · obtain ⟨h, rfl⟩ := hΔ.exists_conjSub_eq hlong hX
     obtain ⟨g, rfl⟩ := hbij.2 h
-    exact ⟨g, conjSub_map _ _ _⟩
+    exact ⟨g, CaseH.conjSub_map _ _ _⟩
   · rintro ⟨g, rfl⟩
-    rw [← conjSub_map]
+    rw [← CaseH.conjSub_map]
     exact hΔ.conjSub_mem hlong _
   · rw [hΔ.card_eq hA hlong, Subgroup.card_map_of_injective hbij.1]
     refine ModelRank.IsTransGroup.natCard_eq (fun h => ?_)
@@ -118,7 +119,7 @@ theorem eq_one_of_mem_rootGroup_unitaryLongRoot_of_mem_center {F : Type} [Field 
   have hcomm := congrArg (suMat (unitaryInvolution F p f) m)
     ((Subgroup.mem_center_iff.1 hxc y).symm)
   rw [map_mul, map_mul, hxc', hy] at hcomm
-  rcases uForm_eq_zero_of_commute _ hσ (single_one_ne_zero i₀) hc hζ hcomm with h | ⟨l, hl⟩
+  rcases uForm_eq_zero_of_commute _ hσ (LocalAnalysis.ComponentInitial.ProjectiveGeometry.single_ne_zero i₀) hc hζ hcomm with h | ⟨l, hl⟩
   · rw [uForm_single_left] at h
     simp at h
   · have := congrFun hl (Fin.rev i₀)
@@ -151,9 +152,9 @@ theorem su_branch_of_suRelations {F : Type} [Field F] [Finite F] [CharP F 2] {f 
   · rw [← hX₀] at hA₀
     obtain ⟨h, rfl⟩ := hΔ.exists_conjSub_eq hA₀ hX
     obtain ⟨g, rfl⟩ := hsurj h
-    exact ⟨g, conjSub_map _ _ _⟩
+    exact ⟨g, CaseH.conjSub_map _ _ _⟩
   · rintro ⟨g, rfl⟩
-    rw [← conjSub_map, hX₀]
+    rw [← CaseH.conjSub_map, hX₀]
     exact hΔ.conjSub_mem hA₀ _
   ·
     have hinj : Set.InjOn (R.toHom hF he hm)
@@ -173,7 +174,7 @@ theorem su_branch_of_suRelations {F : Type} [Field F] [Finite F] [CharP F 2] {f 
     rw [show Nat.card ↥(((Unitary.rootDatum hF m).rootGroup (unitaryLongRoot m (by omega)) :
       Set (SU (unitaryInvolution F 2 f) m))) = Nat.card ↥((Unitary.rootDatum hF m).rootGroup
         (unitaryLongRoot m (by omega))) from rfl]
-    exact (ModelRank.IsUTransGroup.natCard_eq (single_one_ne_zero _)
+    exact (ModelRank.IsUTransGroup.natCard_eq (LocalAnalysis.ComponentInitial.ProjectiveGeometry.single_ne_zero _)
       (isUTransGroup_rootGroup_unitaryLongRoot (m := m) (unitaryInvolution_involutive hF)
         (by omega))).trans (CFSG.LieType.Steinberg.card_traceZero hF)
 

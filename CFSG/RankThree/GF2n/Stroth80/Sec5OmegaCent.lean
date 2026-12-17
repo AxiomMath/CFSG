@@ -15,14 +15,6 @@ open scoped commutatorElement Matrix
 
 variable {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G}
 
-omit [Finite G] in
-theorem isElemAbelian_two_of_le {E F : Subgroup G} (h : E ≤ F) (hF : IsElemAbelian 2 F) :
-    IsElemAbelian 2 E :=
-  ⟨⟨⟨fun a b => by
-      apply Subtype.ext
-      have := hF.1.is_comm.comm ⟨a, h a.2⟩ ⟨b, h b.2⟩
-      exact congrArg (fun z : ↥F => (z : G)) this⟩⟩, fun x hx => hF.2 x (h hx)⟩
-
 theorem Ctx.card_LB_inf_CN_mul (hc : Ctx M Q Z B) {n : ℕ} {t : G} (hs : Sec5Hyp hc n t) :
     Nat.card ↥(LB M Q B ⊓ hc.CN t) * Nat.card ↥(Q ⊓ QB B) =
       Nat.card ↥((QB B ⊓ M) ⊓ hc.CN t) * Nat.card Q := by
@@ -145,13 +137,13 @@ theorem Ctx.centLam_omega (h34 : Stroth34Statement) (hRoot : Stroth310RootStatem
   obtain ⟨u, hQu, hu0, -, hW, hL, -⟩ :=
     hc.omega_points_core h34 hRoot hs hnatSO hK E hQ h3 hX φ hφ hker ψ hψ hsing
   have h35 := stroth_3_5 h34 hc hs.width hs.n_gt hs.noA2 hs.gen
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hVQ := hc.Vt_le_Q t
   have hZQB : Z ≤ QB B := hc.Z_le_QB.1
   have hZW0 : Z ≤ Vt M (LB M Q B) B Z t ⊓ QB B := le_inf hZV hZQB
   have hW0le : Vt M (LB M Q B) B Z t ⊓ QB B ≤ Q ⊓ QB B := inf_le_inf_right _ hVQ
   have hW0el : IsElemAbelian 2 (Vt M (LB M Q B) B Z t ⊓ QB B) :=
-    isElemAbelian_two_of_le hW0le hc.inf_QB_elemAbelian
+    LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isElemAbelian_of_le hW0le hc.inf_QB_elemAbelian
   obtain ⟨A, hAW, -, hAZ, hAsup⟩ := CFSG.SignalizerFunctorTheorem.exists_complement_containing
     Nat.prime_two hW0el hZW0 (bot_le : (⊥ : Subgroup G) ≤ _) (inf_bot_eq Z)
   have hd3 : 3 ≤ Fintype.card ι := by

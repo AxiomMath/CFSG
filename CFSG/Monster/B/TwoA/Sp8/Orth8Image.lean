@@ -18,9 +18,6 @@ open CFSG.Monster CFSG.Monster.Code CFSG.Monster.B CFSG.Monster.B.TwoA
     MulAction Xgrp Dfull :=
   MulAction.compHom Dfull ((MulAut.conj (G := Dfull)).comp Xgrp.subtype)
 
-theorem P4_le_Xgrp' :
-    P4 ≤ Xgrp := P4_le_Xgrp
-
 theorem Psi_rhoX
     (x : Xgrp) (v : V8) : Psi (rhoX x v) = x * Psi v * (x : Dfull)⁻¹ := by
   have h := aEquiv_rhoX x v

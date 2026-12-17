@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatB.U42CatDefs
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.Lift
 public import CFSG.LocalAnalysis.GLTheoremA.S12.Common
 public import CFSG.LocalAnalysis.GLTheoremA.S3.ChevTools
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -65,7 +66,7 @@ theorem exists_rank_five (h3 : U42RankAt) {X L : Subgroup G} (hL : GLAPComponent
       ∃ W : Subgroup G, W ≤ L ∧ IsElemAbelian 3 W ∧ Nat.card W = Nat.card W₀ := by
     intro W₀ hW₀
     obtain ⟨W, hWp, hWmap, hWinj⟩ := CatB.exists_pSubgroup_lift Nat.prime_three (pQuotHom 3 L) hker
-      (isPGroup_of_isElemAbelian hW₀)
+      (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hW₀)
       (by rw [MonoidHom.range_eq_top.2 (pQuotHom_surjective 3 L)]; exact le_top)
     have hel : IsElemAbelian 3 W :=
       CatB.isElemAbelian_of_injective_comp_subtype (pQuotHom 3 L) hWinj (hWmap ▸ hW₀)
@@ -99,10 +100,10 @@ theorem exists_rank_five (h3 : U42RankAt) {X L : Subgroup G} (hL : GLAPComponent
       rw [Subgroup.mem_bot]
       by_contra hy1
       exact hxW ((Subgroup.zpowers_le.2 hy.1) (S12.mem_zpowers_of_prime_order hxo hy.2 hy1))
-    have h1 := card_sup_mul_card_inf_of_le_normalizer hnorm
+    have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hnorm
     rw [hinf, Subgroup.card_bot, mul_one, Nat.card_zpowers, hxo, hWc, hW₀c] at h1
     exact ⟨W ⊔ Subgroup.zpowers x, sup_le_sup_right hWL _,
-      CFSG.Open.IsElemAbelian.sup_of_commute hWe (CFSG.Open.isElemAbelian_zpowers hx3) hcomm,
+      CFSG.Open.IsElemAbelian.sup_of_commute hWe (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hx3) hcomm,
       by rw [h1]; norm_num⟩
 
 end CFSG.LocalAnalysis.GLTheoremA.CatB.U42Cat

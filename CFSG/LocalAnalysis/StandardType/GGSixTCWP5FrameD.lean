@@ -11,7 +11,6 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwNotAll24Pl
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwNotAll24Red
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3C143AltMain
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Basic
-public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Certs
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcInnerLang.TwE6
 public import CFSG.HardMathSupport.Solomon.Coordinator.YS08.Down
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.GenL3.Input252
@@ -28,7 +27,6 @@ public import CFSG.LocalAnalysis.SeitzReduction.E6PilotSwapCoverConj
 public import CFSG.Quasithin.Background.A3Structure314Defs
 public import CFSG.Quasithin.Background.C1PackS15212C
 public import CFSG.Quasithin.Background.C1PackS1531Top
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.F918H5
 public import CFSG.Quasithin.Background.GoldschmidtRankOneFacts
 public import CFSG.Quasithin.Background.GoldschmidtS146RBend1
@@ -51,6 +49,8 @@ public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3315R
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3323B
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3324X
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.ComponentsExcTw
+public import CFSG.Quasithin.Background.E3Nprime
+public import CFSG.Quasithin.Background.E3Uniq
 
 public section
 
@@ -88,19 +88,6 @@ theorem w5F_rho_eq_smul {L : Type} [Field L] [IsAlgClosed L] {p : ℕ}
     IsRoot.smul (hγ.permLattice e6Graph_cartan) w
   exact eq_of_rootSubgroup_eq ((S.frob.isRoot_iff γ).2 hγ) hr h3
 
-
-private theorem w5F_exists_langDatum_of_toral_twisted_subgroup
-    (t : TwistTag) {L : Type} [Field L] [IsAlgClosed L] {ℓ : ℕ} [Fact ℓ.Prime]
-    [CharP L ℓ] (f : ℕ) (hf : 1 ≤ f) {A : Subgroup (ModGL t.tag L)}
-    (hfix : ∀ x ∈ A, twistHom t L (iterateFrobenius L ℓ f) x = x)
-    (hconj : ∃ g ∈ adjointGroup t.tag L, ∀ x ∈ A, g⁻¹ * x * g ∈ torusGroup t.tag L) :
-    ∃ D : LangDatum t.tag L, D.Φ = twistHom t L (iterateFrobenius L ℓ f) ∧
-      D.q = ℓ ^ f ∧ ∀ x ∈ A, x ∈ D.torus.map (MulAut.conj D.g0).toMonoidHom := by
-  obtain ⟨g, hg, hgu⟩ := hconj
-  obtain ⟨w, g0, hg0, hF, hmem⟩ :=
-    exists_lang_torus_of_conj_torus_twisted ℓ t f hf hfix hg hgu
-  exact ⟨LangDatum.ofTwist t (iterateFrobenius L ℓ f) (ℓ ^ f)
-    (iterateFrobenius_def ℓ f) w hg0 hF, rfl, rfl, hmem⟩
 
 theorem exists_frameO_twE6_sub
     (hf : 1 ≤ f) (act : TwE6Act G₀ B hf) {D : Subgroup X} (hDB : D ≤ B)

@@ -6,6 +6,8 @@ import CFSG.RankThree.PartTwo.Sec6.Item612Plus
 import CFSG.RankThree.GF2n.Tim78Normal
 import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
 public import CFSG.RankThree.PartTwo.Sec18.SimsItem186HStatement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.GroupTheory.PerfectResidualNodes
 
 public section
 
@@ -20,33 +22,6 @@ variable {G : Type} [Group G] [Finite G] {A M H : Subgroup G} {c : G}
 private abbrev r187Comm (H : Subgroup G) (c : G) : Subgroup G :=
   ⁅CFSG.Open.pCoreOf 2 H, Subgroup.zpowers c⁆
 
-omit [Finite G] in
-private theorem r187_conj_pCore {H : Subgroup G} {x q : G} (hx : x ∈ H)
-    (hq : q ∈ CFSG.Open.pCoreOf 2 H) : x * q * x⁻¹ ∈ CFSG.Open.pCoreOf 2 H :=
-  (Subgroup.mem_normalizer_iff.mp (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H hx) q).mp hq
-
-omit [Finite G] in
-private theorem r187_mem_normalizer {R : Subgroup G} {g : G}
-    (h1 : ∀ x ∈ R, g * x * g⁻¹ ∈ R) (h2 : ∀ x ∈ R, g⁻¹ * x * g⁻¹⁻¹ ∈ R) :
-    g ∈ Subgroup.normalizer (R : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h1 x, fun hx => ?_⟩
-  have h := h2 _ hx
-  have e : g⁻¹ * (g * x * g⁻¹) * g⁻¹⁻¹ = x := by group
-  rwa [e] at h
-
-omit [Finite G] in
-private theorem r187_conj_mem {X Y : Subgroup G} {g : G}
-    (h : ∀ q ∈ X, ∀ z ∈ Y, g * ⁅q, z⁆ * g⁻¹ ∈ ⁅X, Y⁆) :
-    ∀ x ∈ ⁅X, Y⁆, g * x * g⁻¹ ∈ ⁅X, Y⁆ := by
-  have hle : ⁅X, Y⁆ ≤ ⁅X, Y⁆.comap (MulAut.conj g).toMonoidHom := by
-    rw [Subgroup.commutator_le]
-    intro q hq z hz
-    exact h q hq z hz
-  intro x hx
-  exact hle hx
-
 private def r187Central (H : Subgroup G) (c : G) : Subgroup G where
   carrier := {x | x ∈ H ∧ x * c * x⁻¹ * c⁻¹ ∈ CFSG.Open.pCoreOf 2 H}
   mul_mem' := by
@@ -55,14 +30,14 @@ private def r187Central (H : Subgroup G) (c : G) : Subgroup G where
     have e : a * b * c * (a * b)⁻¹ * c⁻¹ =
         (a * (b * c * b⁻¹ * c⁻¹) * a⁻¹) * (a * c * a⁻¹ * c⁻¹) := by group
     rw [e]
-    exact (CFSG.Open.pCoreOf 2 H).mul_mem (r187_conj_pCore ha hb') ha'
+    exact (CFSG.Open.pCoreOf 2 H).mul_mem (Quasithin.H13.kzPCoreOfConj_kz3 ha hb') ha'
   one_mem' := ⟨H.one_mem, by simp⟩
   inv_mem' := by
     rintro a ⟨ha, ha'⟩
     refine ⟨H.inv_mem ha, ?_⟩
     have e : a⁻¹ * c * a⁻¹⁻¹ * c⁻¹ = a⁻¹ * (a * c * a⁻¹ * c⁻¹)⁻¹ * a⁻¹⁻¹ := by group
     rw [e]
-    exact r187_conj_pCore (H.inv_mem ha) ((CFSG.Open.pCoreOf 2 H).inv_mem ha')
+    exact Quasithin.H13.kzPCoreOfConj_kz3 (H.inv_mem ha) ((CFSG.Open.pCoreOf 2 H).inv_mem ha')
 
 omit [Finite G] in
 private theorem mem_r187Central {H : Subgroup G} {c x : G} :
@@ -99,11 +74,6 @@ private theorem mem_r187Test {H : Subgroup G} {c x : G}
     x ∈ r187Test H c hN ↔ x ∈ H ∧ ∀ z ∈ Subgroup.zpowers c, ⁅x, z⁆ ∈ r187Comm H c :=
   Iff.rfl
 
-private theorem r187_A_le (hH : Sec18H G A M H c) : A ≤ H :=
-  (le_sup_right.trans le_sup_left :
-      A ≤ inSubgroup perfectResidual H ⊔ A ⊔ CFSG.Open.pCoreOf 2 (H ⊓ M)).trans
-    (le_of_eq hH.mem_scriptH.2.1.symm)
-
 section Certified
 
 
@@ -118,7 +88,7 @@ theorem commutator_mem_pCoreOf (h1812 : Item181_2) (hH : Sec18H G A M H c) {h : 
     refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
       ((CFSG.LieType.BorelTits.pCoreOf_le 2 _).trans hLH) ?_
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _)
-    exact (CFSG.RankThree.PartTwo.Sec18.le_normalizer_inSubgroup_perfectResidual H).trans
+    exact (Sec6.le_normalizer_residual H).trans
       (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _)
   have hLc : ∀ x ∈ inSubgroup perfectResidual H, x * c * x⁻¹ * c⁻¹ ∈ CFSG.Open.pCoreOf 2 H := by
     intro x hx
@@ -153,7 +123,7 @@ theorem commutator_mem_pCoreOf (h1812 : Item181_2) (hH : Sec18H G A M H c) {h : 
         have e : q * c * q⁻¹ * c⁻¹ = q * (c * q⁻¹ * c⁻¹) := by group
         rw [e]
         exact (CFSG.Open.pCoreOf 2 H).mul_mem hq
-          (r187_conj_pCore hcH ((CFSG.Open.pCoreOf 2 H).inv_mem hq))
+          (Quasithin.H13.kzPCoreOfConj_kz3 hcH ((CFSG.Open.pCoreOf 2 H).inv_mem hq))
   exact (mem_r187Central.mp (hHK hh)).2
 
 theorem le_normalizer_commutator (h1812 : Item181_2) (hH : Sec18H G A M H c) :
@@ -198,14 +168,14 @@ theorem le_normalizer_commutator (h1812 : Item181_2) (hH : Sec18H G A M H c) :
     have e : z * ⁅q, w⁆ * z⁻¹ = ⁅z * q * z⁻¹, z * w * z⁻¹⁆ := by
       simp only [commutatorElement_def]; group
     rw [e, h1]
-    exact Subgroup.commutator_mem_commutator (r187_conj_pCore (hCH hz) hq) hw
+    exact Subgroup.commutator_mem_commutator (Quasithin.H13.kzPCoreOfConj_kz3 (hCH hz) hq) hw
   have hDN : CFSG.Open.pCoreOf 2 H ⊔ Subgroup.zpowers c ≤
       Subgroup.normalizer (r187Comm H c : Set G) := by
     refine sup_le ?_ ?_
     · intro y hy
-      exact r187_mem_normalizer (hQR y hy) (hQR y⁻¹ (inv_mem hy))
+      exact keyRR_mem_normalizer_of (hQR y hy) (hQR y⁻¹ (inv_mem hy))
     · intro z hz
-      exact r187_mem_normalizer (hCQR z hz) (hCQR z⁻¹ (inv_mem hz))
+      exact keyRR_mem_normalizer_of (hCQR z hz) (hCQR z⁻¹ (inv_mem hz))
   have hDQ : CFSG.Open.pCoreOf 2 H ⊔ Subgroup.zpowers c ≤
       Subgroup.normalizer (CFSG.Open.pCoreOf 2 H : Set G) :=
     sup_le Subgroup.le_normalizer hCN
@@ -226,7 +196,7 @@ theorem le_normalizer_commutator (h1812 : Item181_2) (hH : Sec18H G A M H c) :
   have hCcard : Nat.card (Subgroup.zpowers c) = 3 := by rw [Nat.card_zpowers, hord]
   have hDcard : Nat.card (CFSG.Open.pCoreOf 2 H ⊔ Subgroup.zpowers c : Subgroup G) =
       3 * Nat.card (CFSG.Open.pCoreOf 2 H) := by
-    have hprod := Sec6.card_sup_mul_card_inf hCN
+    have hprod := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hCN
     rw [hcard_inter, hCcard, mul_one, sup_comm] at hprod
     exact hprod
   have hsyl : ∀ x ∈ CFSG.Open.pCoreOf 2 H ⊔ Subgroup.zpowers c, x ^ 3 = 1 → x ≠ 1 →
@@ -268,7 +238,7 @@ theorem le_normalizer_commutator (h1812 : Item181_2) (hH : Sec18H G A M H c) :
     apply r187_conj_mem
     intro q hq z hz
     have hX : k⁻¹ * (h * q * h⁻¹) * k ∈ CFSG.Open.pCoreOf 2 H :=
-      (Subgroup.mem_normalizer_iff''.mp hkQ (h * q * h⁻¹)).mp (r187_conj_pCore hh hq)
+      (Subgroup.mem_normalizer_iff''.mp hkQ (h * q * h⁻¹)).mp (Quasithin.H13.kzPCoreOfConj_kz3 hh hq)
     have hzc : h * z * h⁻¹ ∈ Subgroup.zpowers (h * c * h⁻¹) := by
       obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
       exact Subgroup.mem_zpowers_iff.mpr ⟨m, by rw [conj_zpow]⟩
@@ -282,7 +252,7 @@ theorem le_normalizer_commutator (h1812 : Item181_2) (hH : Sec18H G A M H c) :
     rw [e]
     exact hmem
   intro h hh
-  exact r187_mem_normalizer (hstep h hh) (hstep h⁻¹ (inv_mem hh))
+  exact keyRR_mem_normalizer_of (hstep h hh) (hstep h⁻¹ (inv_mem hh))
 
 theorem commutator_pCoreOf_inf_eq (h1812 : Item181_2) (hH : Sec18H G A M H c) :
     ⁅CFSG.Open.pCoreOf 2 (H ⊓ M), Subgroup.zpowers c⁆ =

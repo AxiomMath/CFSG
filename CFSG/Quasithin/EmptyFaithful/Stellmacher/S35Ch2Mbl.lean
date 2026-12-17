@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Ch2Zl
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35ChMbl
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -25,16 +28,6 @@ variable {G : Type} [Group G] [Finite G] {H M S : Subgroup G}
 @[expose] def MblC (δ l : Geo H M) : Subgroup G :=
   Subgroup.normalizer ((Zv l ⊔ Cb δ : Subgroup G) : Set G) ⊓ stab δ
 
-omit [Finite G] in
-theorem normalizer_inf_le_sup {A B : Subgroup G} :
-    Subgroup.normalizer (A : Set G) ⊓ Subgroup.normalizer (B : Set G) ≤
-      Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  refine Chart2.le_normalizer_of_forall' fun k hk u hu => ?_
-  have h : A ⊔ B ≤ (A ⊔ B).comap (MulAut.conj k).toMonoidHom := sup_le
-    (fun a ha => Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.mp hk.1 a).mp ha))
-    (fun b hb => Subgroup.mem_sup_right ((Subgroup.mem_normalizer_iff.mp hk.2 b).mp hb))
-  exact h hu
-
 theorem inf_le_Mbl (hS : Sit H M S) {δ l : Geo H M} : stab δ ⊓ stab l ≤ Mbl δ l :=
   le_inf (inf_le_right.trans (stab_le_normalizer_Zv hS.glob.amalg l)) inf_le_left
 
@@ -43,7 +36,7 @@ theorem Qv_le_Mbl (hS : Sit H M S) {δ l : Geo H M} (hl : l ∈ nbrs δ) : Qv δ
 
 theorem vp_inv (p : Fin 5) : IsInvSub orth (ptStab p) (Subgroup.zpowers (vp p)) := by
   intro σ hσ y hy
-  rcases (mem_zpowers_iff_of_mul_self (vp_mul_self p)).mp hy with rfl | rfl
+  rcases (mem_zpowers_sq (vp_mul_self p)).mp hy with rfl | rfl
   · rw [map_one]; exact Subgroup.one_mem _
   · rw [act_vp, mem_ptStab.mp hσ]; exact Subgroup.mem_zpowers _
 
@@ -74,20 +67,11 @@ theorem stab_le_normalizer_Cb : stab δ ≤ Subgroup.normalizer ((Cb δ : Subgro
       have := c.conj_mem_Cb ((stab δ).inv_mem hg) hx
       simpa [mul_assoc] using this⟩
 
-omit [Finite G] in
-theorem img_sup_Cb {U : Subgroup G} (hUV : U ≤ Vn δ) : c.img (U ⊔ Cb δ) = c.img U := by
-  apply le_antisymm
-  · have h : U ⊔ Cb δ ≤ c.pre (c.img U) :=
-      sup_le ((c.le_pre_iff hUV).mpr le_rfl) (c.Cb_le_pre _)
-    calc c.img (U ⊔ Cb δ) ≤ c.img (c.pre (c.img U)) := c.img_mono h
-      _ = c.img U := c.img_pre _
-  · exact c.img_mono le_sup_left
-
 theorem MblC_eq_preθ (hS : Sit H M S) (hδ : vtype δ = false) {l : Geo H M} (hl : l ∈ nbrs δ) :
     MblC δ l = c.preθ (ptStab (c.pt l)) := by
-  have hU : Zv l ⊔ Cb δ ≤ Vn δ := sup_le (Zv_le_Vn hl) c.le
+  have hU : Zv l ⊔ Cb δ ≤ Vn δ := sup_le (S34.Zv_le_Vn_nbr hl) c.le
   have himg : c.img (Zv l ⊔ Cb δ) = Subgroup.zpowers (vp (c.pt l)) := by
-    rw [c.img_sup_Cb (Zv_le_Vn hl)]
+    rw [c.img_sup_Cb (S34.Zv_le_Vn_nbr hl)]
     exact c.img_Zv_nbr hS hδ hl
   apply le_antisymm
   · intro g hg
@@ -97,7 +81,7 @@ theorem MblC_eq_preθ (hS : Sit H M S) (hδ : vtype δ = false) {l : Geo H M} (h
     have h2 := hinv (c.θ ⟨g, hgS⟩) (c.mem_bar_of_mem hg hgS) (vp (c.pt l)) (Subgroup.mem_zpowers _)
     rw [act_vp] at h2
     refine (c.mem_preθ_iff ⟨g, hgS⟩).mpr (mem_ptStab.mpr ?_)
-    rcases (mem_zpowers_iff_of_mul_self (vp_mul_self (c.pt l))).mp h2 with h3 | h3
+    rcases (mem_zpowers_sq (vp_mul_self (c.pt l))).mp h2 with h3 | h3
     · exact absurd h3 (vp_ne_one _)
     · exact vp_injective h3
   · intro g hg

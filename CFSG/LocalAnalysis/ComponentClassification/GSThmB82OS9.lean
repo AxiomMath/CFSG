@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82CB5
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82CB6
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -18,7 +21,7 @@ theorem sylow_eq_Dbar_of_le_rhoImg {h : Hyp52 X} (hZJ : center (Jbar h) = ⊥)
     (hT : innOf (T : Subgroup (Jbar h)) ≤ rhoImg h.J h.S) :
     (T : Subgroup (Jbar h)) = Dbar h := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hinj := conj_injective_of_center_eq_bot hZJ
+  have hinj := conj_injective_of_center_bot hZJ
   have hS2 : IsPGroup 2 (rhoImg h.J h.S) :=
     (h.isPGroup_S.of_equiv (subgroupOfEquivOfLe h.S_le_normalizer).symm).map _
   have hDS : innOf (Dbar h) ≤ rhoImg h.J h.S := by
@@ -47,7 +50,7 @@ theorem conj_mem_center_D {d : X} (hc : ∀ x ∈ s.Dt, x * d = d * x) :
     ∀ y ∈ s.h.D, s.t * d * s.t⁻¹ * y = y * (s.t * d * s.t⁻¹) := by
   intro y hy
   have hy' : s.t⁻¹ * y * s.t ∈ s.Dt := by
-    rw [mem_conjugate_iff, show s.t * (s.t⁻¹ * y * s.t) * s.t⁻¹ = y by group]
+    rw [SolAltLit.mem_conjugate_iff_conj, show s.t * (s.t⁻¹ * y * s.t) * s.t⁻¹ = y by group]
     exact hy
   have h1 := hc _ hy'
   calc s.t * d * s.t⁻¹ * y = s.t * (d * (s.t⁻¹ * y * s.t)) * s.t⁻¹ := by group
@@ -56,7 +59,7 @@ theorem conj_mem_center_D {d : X} (hc : ∀ x ∈ s.Dt, x * d = d * x) :
 
 theorem eq_one_or_of_mem_center_Dt (Z : ZData s.h) {d : X} (hd : d ∈ s.Dt)
     (hc : ∀ x ∈ s.Dt, x * d = d * x) : d = 1 ∨ d = s.t⁻¹ * Z.z * s.t := by
-  have hd' : s.t * d * s.t⁻¹ ∈ s.h.D := mem_conjugate_iff.mp hd
+  have hd' : s.t * d * s.t⁻¹ ∈ s.h.D := SolAltLit.mem_conjugate_iff_conj.mp hd
   rcases Z.hZDz _ hd' (s.conj_mem_center_D hc) with h1 | h1
   · left
     calc d = s.t⁻¹ * (s.t * d * s.t⁻¹) * s.t := by group
@@ -89,16 +92,16 @@ theorem sup_B0_inf_conjugate_P (Z : ZData s.h) {u : X}
   obtain ⟨w, hw, hw1, hwZ⟩ := exists_mem_center_of_normal hV2 inf_le_left
     (fun v hv x hx => by
       refine mem_inf.mpr ⟨mul_mem (mul_mem hv (mem_inf.mp hx).1) (inv_mem hv), ?_⟩
-      have hx' : u * x * u⁻¹ ∈ s.h.P := mem_conjugate_iff.mp (mem_inf.mp hx).2
+      have hx' : u * x * u⁻¹ ∈ s.h.P := SolAltLit.mem_conjugate_iff_conj.mp (mem_inf.mp hx).2
       have hvu : u * v * u⁻¹ ∈ s.h.S := (mem_normalizer_iff.mp hu v).mp (hVS hv)
-      rw [mem_conjugate_iff, show u * (v * x * v⁻¹) * u⁻¹ =
+      rw [SolAltLit.mem_conjugate_iff_conj, show u * (v * x * v⁻¹) * u⁻¹ =
         (u * v * u⁻¹) * (u * x * u⁻¹) * (u * v * u⁻¹)⁻¹ by group]
       exact s.h.conj_mem_P hvu hx') hne
   obtain ⟨hwV, hwP'⟩ := mem_inf.mp hw
-  obtain ⟨d, hd, b', hb', rfl⟩ := exists_mul_of_mem_sup (fun x hx y hy => s.Dt_comm_B0 hx hy) hwV
+  obtain ⟨d, hd, b', hb', rfl⟩ := exists_mul_of_mem_sup_of_comm (fun x hx y hy => s.Dt_comm_B0 hx hy) hwV
   have hdc : ∀ x ∈ s.Dt, x * d = d * x := by
     intro x hx
-    have h1 := hwZ x (mem_sup_left hx)
+    have h1 := hwZ x (Subgroup.mem_sup_left hx)
     have h2 := s.Dt_comm_B0 hx hb'
     apply mul_right_cancel (b := b')
     calc x * d * b' = x * (d * b') := by group
@@ -126,9 +129,9 @@ theorem conjugate_sup_B0_inf_kernel (Z : ZData s.h) {u : X}
   obtain ⟨hxV, hxK⟩ := mem_inf.mp hx
   have hxS : x ∈ s.h.S := ((map_mono hVS).trans (conjugate_le_of_mem_normalizer' hu)) hxV
   have hxP : x ∈ s.h.P := mem_inf.mpr ⟨hxS, hxK⟩
-  rw [mem_conjugate_iff] at hxV
+  rw [SolAltLit.mem_conjugate_iff_conj] at hxV
   have h1 : u * x * u⁻¹ ∈ conjugate s.h.P u := by
-    rw [mem_conjugate_iff, show u * (u * x * u⁻¹) * u⁻¹ = (u * u) * x * (u * u)⁻¹ by group]
+    rw [SolAltLit.mem_conjugate_iff_conj, show u * (u * x * u⁻¹) * u⁻¹ = (u * u) * x * (u * u)⁻¹ by group]
     exact s.h.conj_mem_P huu hxP
   have h2 := s.sup_B0_inf_conjugate_P Z hu hua ▸ mem_inf.mpr ⟨hxV, h1⟩
   rw [mem_bot] at h2 ⊢
@@ -163,7 +166,7 @@ theorem conj_B0_comm_D (hA : CFL2A) (Z : ZData s.h) {u : X}
     change c * e = e * c
     have he' := mem_subgroupOf.mp he
     have hc' := mem_subgroupOf.mp hc
-    rw [mem_conjugate_iff] at he' hc'
+    rw [SolAltLit.mem_conjugate_iff_conj] at he' hc'
     have h1 : (u * c * u⁻¹) * (u * e * u⁻¹) = (u * e * u⁻¹) * (u * c * u⁻¹) :=
       s.Dt_comm_B0 hc' he'
     calc c * e = u⁻¹ * ((u * c * u⁻¹) * (u * e * u⁻¹)) * u := by group
@@ -178,8 +181,8 @@ theorem conj_B0_comm_D (hA : CFL2A) (Z : ZData s.h) {u : X}
     have hec : e = c := congrArg Subtype.val hce
     have hc1 : c ∈ conjugate s.Dt u := mem_subgroupOf.mp hc
     have he1 : e ∈ conjugate (s.h.secB0 s.y) u := mem_subgroupOf.mp he
-    rw [hec, mem_conjugate_iff] at he1
-    rw [mem_conjugate_iff] at hc1
+    rw [hec, SolAltLit.mem_conjugate_iff_conj] at he1
+    rw [SolAltLit.mem_conjugate_iff_conj] at hc1
     have h0 : u * c * u⁻¹ = 1 := mem_bot.mp (s.Dt_inf_B0 ▸ mem_inf.mpr ⟨hc1, he1⟩)
     have hc0 : c = 1 := by
       calc c = u⁻¹ * (u * c * u⁻¹) * u := by group
@@ -193,7 +196,7 @@ theorem conj_B0_comm_D (hA : CFL2A) (Z : ZData s.h) {u : X}
     rw [eq_bot_iff]
     intro b' hb'
     have hb'u : u⁻¹ * b' * u ∈ conjugate (s.h.secB0 s.y) u := by
-      rw [mem_conjugate_iff, show u * (u⁻¹ * b' * u) * u⁻¹ = b' by group]
+      rw [SolAltLit.mem_conjugate_iff_conj, show u * (u⁻¹ * b' * u) * u⁻¹ = b' by group]
       exact hb'
     have h1 : Eight.oddBarAction s.h.J ⟨u⁻¹ * b' * u, hWN (hBW hb'u)⟩ ∈ E :=
       mem_map_of_mem _ (mem_subgroupOf.mpr hb'u)
@@ -207,7 +210,7 @@ theorem conj_B0_comm_D (hA : CFL2A) (Z : ZData s.h) {u : X}
       _ = 1 := by rw [h3]; group
   obtain ⟨T₀, hT₀⟩ := Z.sylow
   obtain ⟨p, f, hp, hp2, hf, hLie⟩ := Z.lie
-  have hinj := conj_injective_of_center_eq_bot s.center_J
+  have hinj := conj_injective_of_center_bot s.center_J
   have hDN : s.h.D ≤ normalizer (s.h.J : Set X) := s.h.D_le_S.trans s.h.S_le_normalizer
   have hDK : s.h.D ⊓ coreActionKernel s.h.J = ⊥ := by
     rw [eq_bot_iff, ← s.h.D_inf_P_eq_bot s.center_J]
@@ -227,7 +230,7 @@ theorem conj_B0_comm_D (hA : CFL2A) (Z : ZData s.h) {u : X}
     rw [← hTD]
     exact hT.trans (sup_le (le_centralizer_iff.mp hcomm) (le_centralizer_self_of_card_two hE2))
   have hbuB : u⁻¹ * b * u ∈ conjugate (s.h.secB0 s.y) u := by
-    rw [mem_conjugate_iff, show u * (u⁻¹ * b * u) * u⁻¹ = b by group]
+    rw [SolAltLit.mem_conjugate_iff_conj, show u * (u⁻¹ * b * u) * u⁻¹ = b by group]
     exact hb
   have hbuN := hWN (hBW hbuB)
   have hdS := s.h.D_le_S hd
@@ -239,13 +242,13 @@ theorem conj_B0_comm_D (hA : CFL2A) (Z : ZData s.h) {u : X}
       rhoE s.h.J d * rhoE s.h.J (u⁻¹ * b * u) :=
     mem_centralizer_iff.mp (hcent hρd) _ (rhoE_mem_rhoImg (hBW.trans hWN) hbuB)
   have hbuP : u⁻¹ * b * u ∈ conjugate s.h.P u := by
-    rw [mem_conjugate_iff, show u * (u⁻¹ * b * u) * u⁻¹ = b by group]
+    rw [SolAltLit.mem_conjugate_iff_conj, show u * (u⁻¹ * b * u) * u⁻¹ = b by group]
     exact s.B0_le_P hb
   have hdbu : d * (u⁻¹ * b * u) * d⁻¹ ∈ conjugate s.h.P u := by
     have hdu : u * d * u⁻¹ ∈ s.h.S := (mem_normalizer_iff.mp hu d).mp hdS
-    rw [mem_conjugate_iff, show u * (d * (u⁻¹ * b * u) * d⁻¹) * u⁻¹ =
+    rw [SolAltLit.mem_conjugate_iff_conj, show u * (d * (u⁻¹ * b * u) * d⁻¹) * u⁻¹ =
       (u * d * u⁻¹) * (u * (u⁻¹ * b * u) * u⁻¹) * (u * d * u⁻¹)⁻¹ by group]
-    exact s.h.conj_mem_P hdu (mem_conjugate_iff.mp hbuP)
+    exact s.h.conj_mem_P hdu (SolAltLit.mem_conjugate_iff_conj.mp hbuP)
   have hx : d * (u⁻¹ * b * u) * d⁻¹ * (u⁻¹ * b * u)⁻¹ ∈
       conjugate s.h.P u ⊓ coreActionKernel s.h.J := by
     refine mem_inf.mpr ⟨mul_mem hdbu (inv_mem hbuP), ?_⟩

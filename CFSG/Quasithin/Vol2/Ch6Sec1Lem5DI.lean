@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch6Sec1Lem5DE
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem5DG
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem5DH
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem5CentC
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -124,14 +125,14 @@ theorem s2_facts_ch615 (hR1 : L2RankOneSylowFact) (c : Cx615C G T M L V H n) :
         have hV : V ≤ pCoreOf 2 (L ⊔ T) := by
           rw [← h.centralizer_eq]
           exact le_inf c.V_facts.2.2 (fun v hv => Subgroup.mem_centralizer_iff.mpr fun w hw =>
-            (B2F.isElemAbelian_comm c.V_facts.1 hw hv))
+            (LocalAnalysis.RankThreeTheoremC.parity_comm c.V_facts.1 hw hv))
         rw [h0, le_bot_iff] at hV
         rw [hV]
         exact Subgroup.commutator_bot_left L)⟩
     have hle : L ⊔ s2615 T L H ≤ L ⊔ T := sup_le_sup le_rfl hS2T
     refine CharTwo.of_normal hLT hle ((Subgroup.normal_subgroupOf_iff_le_normalizer hle).mpr ?_)
     refine sup_le (fun l hl => ?_) (fun t ht => ?_)
-    · refine mem_normalizer_of_conj_mem_ch6 fun y hy => ?_
+    · refine mem_normalizer_of_forall_conj_mem fun y hy => ?_
       have hy' : y ∈ ((L ⊔ s2615 T L H : Subgroup G) : Set G) := hy
       rw [Subgroup.coe_mul_of_right_le_normalizer_left L _ (hS2T.trans hTL)] at hy'
       obtain ⟨a, ha, s, hs, rfl⟩ := hy'
@@ -279,7 +280,7 @@ theorem exists_s3_one_ch615 (hR1 : L2RankOneSylowFact) (c : Cx615C G T M L V H n
         rw [Subgroup.relIndex_bot_left, hJ6]
         norm_num
       have hjS2 : j ∈ S2 :=
-        Subgroup.mem_sup_left ((thompsonJ_le_baum_ch615 T) hjJ)
+        Subgroup.mem_sup_left ((C1GN.thompsonJ_le_baum T) hjJ)
       set j' : ↥P₁ := ⟨j, Subgroup.mem_sup_right hjS2⟩
       have hj1 : ρ j' ≠ 1 := fun h1 => hjC ((hρ1 j').mp h1)
       have hj2 : ρ j' ^ 2 = 1 := by

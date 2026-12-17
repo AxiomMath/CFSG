@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerPDivSp
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -39,10 +41,10 @@ theorem dvd_card_of_isComponentOf_sp (hAltP : AltFactorPDivInput)
     (hK : IsComponentOf K (ψ.range ⊓ Subgroup.centralizer (E : Set G))) : p ∣ Nat.card K := by
   have hinj : Function.Injective ψ := by
     rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-    exact hker.trans (CFSG.SeitzReduction.SymplecticPilot.center_statedSp_eq_bot (K := F) n).le
+    exact hker.trans (LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot (K := F) n).le
   have hZ1 : ∀ g : StatedSp n F, ((1 : G), g) ∈ ggConjPairs ψ → g = 1 := fun g hg => by
     have h := mem_center_of_mem_ggConjPairs_one hinj hg
-    rwa [CFSG.SeitzReduction.SymplecticPilot.center_statedSp_eq_bot, Subgroup.mem_bot] at h
+    rwa [LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot, Subgroup.mem_bot] at h
   set A := ggConjLifts ψ E with hA
   have hAp : IsPGroup p A := by
     intro t
@@ -81,7 +83,7 @@ theorem dvd_card_of_isComponentOf_sp (hAltP : AltFactorPDivInput)
     exists_coreFamily_sp_pDiv hAltP hHermP hp hp2 hpF hAp
   rw [hH] at hK
   obtain ⟨c, rfl⟩ := exists_eq_map_of_isComponentOf ψ hker le_rfl
-    (by rw [Subgroup.subgroupOf_self]; infer_instance) (ggCommutator_self_le _) S hSle hSn hSq
+    (by rw [Subgroup.subgroupOf_self]; infer_instance) (Subgroup.commutator_le_self _) S hSle hSn hSq
     hder hK
   rw [Subgroup.card_map_of_injective hinj]
   exact hdvd c
@@ -95,7 +97,7 @@ theorem ggLayerPDivTag_PSp_of_factors (hAltP : LayerPDiv.AltFactorPDivInput)
     (hHermP : LayerPDiv.HermFactorPDivInput) : GGLayerPDivTag .PSp := by
   intro G _ _ n f ψ G₀ hpres p hp hp2 hpq y hy _ hdiag K hK
   obtain ⟨⟨hadm, hrk⟩, ⟨hrange, hker⟩, -, -⟩ := hpres
-  rw [← hrange, ← ggCentralizer_zpowers_eq] at hK
+  rw [← hrange, ← centralizer_zpowers'] at hK
   have hF : Nat.card (GaloisField 2 f) = 2 ^ f := GaloisField.card 2 f (by have := hadm.2.1; omega)
   obtain ⟨t, ht⟩ := LayerPDiv.exists_mem_ggConjPairs_sp (F := GaloisField 2 f) hrk ψ hker hdiag
   have hlift : ∀ e ∈ Subgroup.zpowers y, ∃ t, (e, t) ∈ ggConjPairs ψ := by
@@ -103,7 +105,7 @@ theorem ggLayerPDivTag_PSp_of_factors (hAltP : LayerPDiv.AltFactorPDivInput)
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp he
     exact ⟨t ^ k, (ggConjPairs ψ).zpow_mem ht k⟩
   exact LayerPDiv.dvd_card_of_isComponentOf_sp (F := GaloisField 2 f) hAltP hHermP hker hp hp2
-    (by rw [hF]; exact LayerPDiv.dvd_sq_sub_one hpq) (ggIsPGroup_zpowers_of_pow_eq_one hy)
+    (by rw [hF]; exact dvd_sq_sub_one_of_dvd_sub_one_or_add_one hpq) (isPGroup_zpowers_four hy)
     hlift hK
 
 end Tags

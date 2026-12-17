@@ -45,9 +45,6 @@ theorem PerfGen.map {U : Type*} [Group U] {P : Subgroup W} (hP : PerfGen P) (ι 
     rintro _ ⟨y, ⟨p, hp, rfl⟩, rfl⟩
     exact ⟨ι p, ⟨p, hp, rfl⟩, by simp⟩
 
-theorem comm_of_isElemAbelian {E : Subgroup W} (hE : CFSG.Open.IsElemAbelian 2 E) {a b : W}
-    (ha : a ∈ E) (hb : b ∈ E) : a * b = b * a := CFSG.Open.IsElemAbelian.comm hE ha hb
-
 end PerfGen
 
 @[expose] def entryG (E : List GL24) (k : ℕ) : GL24 := E.getD (k - 1) 1

@@ -141,7 +141,7 @@ theorem ZetaData.no_inner_core (Z : ZetaData h p) {Ã : Subgroup (VM p)}
   classical
   have hfinK := h.finite
   have hcharK : CharP K 2 := h.charP
-  obtain ⟨q, hqQ, hq1, hq2, hqc⟩ := exists_central_involution hQ2 hQne
+  obtain ⟨q, hqQ, hq1, hq2, hqc⟩ := Quasithin.ModH.exists_central_involution hQ2 hQne
   obtain ⟨y₀, hy₀2, hy₀q⟩ := Z.exists_lift_involution (hQinn hqQ) hq2
   have hy₀ : y₀ ∈ sigmaSet h Q := ⟨hy₀2, hy₀q ▸ hqQ, fun q' hq' => hy₀q ▸ hqc q' hq'⟩
   have hy₀ne : y₀ ≠ 1 := by

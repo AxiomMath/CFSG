@@ -19,8 +19,8 @@ private abbrev P5Setup (G : Type) [Group G] (F : Type) [Field F] (m n : ℕ)
     (φ : ↥(unitarySU 2 1 F m) →* ↥L) (ζ : Fˣ) : Prop :=
   ∃ (u : G → Fin m → ZMod 3) (ι : ↥(ggGamma L hN).range →* UTorus.Proj F m),
     (∀ b ∈ Bs, ∀ s s' : ↥(unitarySU 2 1 F m),
-      (s' : GL (Fin m) F) = TauCeti.diagGL (fun i => ζ ^ (u b i).val) * s *
-        (TauCeti.diagGL (fun i => ζ ^ (u b i).val))⁻¹ →
+      (s' : GL (Fin m) F) = Matrix.GeneralLinearGroup.diagonal (fun i => ζ ^ (u b i).val) * s *
+        (Matrix.GeneralLinearGroup.diagonal (fun i => ζ ^ (u b i).val))⁻¹ →
       ((φ s' : ↥L) : G) = b⁻¹ * φ s * b) ∧
     (∀ b ∈ Bs, ∀ b' ∈ Bs, ∃ c : ZMod 3, ∀ i, u (b * b') i = u b i + u b' i + c) ∧
     (∀ b ∈ Bs, (∃ c : ZMod 3, ∀ i, u b i = c) ↔ b ∈ Subgroup.zpowers x) ∧
@@ -63,8 +63,8 @@ private abbrev P5CoordProp (G : Type) [Group G] (F : Type) [Field F] (m : ℕ)
     (Bs L : Subgroup G) (x : G) (φ : ↥(unitarySU 2 1 F m) →* ↥L) (ζ : Fˣ) : Prop :=
   ∃ u : G → Fin m → ZMod 3,
     (∀ b ∈ Bs, ∀ s s' : ↥(unitarySU 2 1 F m),
-      (s' : GL (Fin m) F) = TauCeti.diagGL (fun i => ζ ^ (u b i).val) * s *
-        (TauCeti.diagGL (fun i => ζ ^ (u b i).val))⁻¹ →
+      (s' : GL (Fin m) F) = Matrix.GeneralLinearGroup.diagonal (fun i => ζ ^ (u b i).val) * s *
+        (Matrix.GeneralLinearGroup.diagonal (fun i => ζ ^ (u b i).val))⁻¹ →
       ((φ s' : ↥L) : G) = b⁻¹ * φ s * b) ∧
     (∀ b ∈ Bs, ∀ b' ∈ Bs, ∃ c : ZMod 3, ∀ i, u (b * b') i = u b i + u b' i + c) ∧
     (∀ b ∈ Bs, (∃ c : ZMod 3, ∀ i, u b i = c) ↔ b ∈ Subgroup.zpowers x) ∧
@@ -148,8 +148,8 @@ private theorem assemble
       ((g : GL (Fin m) F) : Matrix (Fin m) (Fin m) F) = Matrix.diagonal fun _ => c)
     (hζ : orderOf ζ = 3)
     (hw : ∀ b ∈ Bs, ∀ s s' : ↥(unitarySU 2 1 F m),
-      (s' : GL (Fin m) F) = TauCeti.diagGL (fun i => ζ ^ (u b i).val) * s *
-        (TauCeti.diagGL (fun i => ζ ^ (u b i).val))⁻¹ →
+      (s' : GL (Fin m) F) = Matrix.GeneralLinearGroup.diagonal (fun i => ζ ^ (u b i).val) * s *
+        (Matrix.GeneralLinearGroup.diagonal (fun i => ζ ^ (u b i).val))⁻¹ →
       ((φ s' : ↥L) : G) = b⁻¹ * φ s * b)
     {I : Finset (Fin m)} {t : ZMod 3} (hI : ∀ i, i ∈ I ↔ u z i = t)
     (h5 : 5 ≤ I.card) (hId : I.card < m) (hdI : m ≤ I.card + 2)
@@ -179,8 +179,8 @@ private abbrev P5UnitaryOut (G : Type) [Group G] [Finite G] (B Bs L : Subgroup G
     (F : Type) [Field F] (m : ℕ) (φ : ↥(unitarySU 2 1 F m) →* ↥L) (ζ : Fˣ) : Prop :=
   ∃ (u : G → Fin m → ZMod 3) (z : G) (J₁ : Subgroup G) (k : ℕ),
     (∀ b ∈ Bs, ∀ s s' : ↥(unitarySU 2 1 F m),
-      (s' : GL (Fin m) F) = TauCeti.diagGL (fun i => ζ ^ (u b i).val) * s *
-        (TauCeti.diagGL (fun i => ζ ^ (u b i).val))⁻¹ →
+      (s' : GL (Fin m) F) = Matrix.GeneralLinearGroup.diagonal (fun i => ζ ^ (u b i).val) * s *
+        (Matrix.GeneralLinearGroup.diagonal (fun i => ζ ^ (u b i).val))⁻¹ →
       ((φ s' : ↥L) : G) = b⁻¹ * φ s * b) ∧
     (∀ b ∈ Bs, ∀ b' ∈ Bs, ∃ c : ZMod 3, ∀ i, u (b * b') i = u b i + u b' i + c) ∧
     (∀ b ∈ Bs, (∃ c : ZMod 3, ∀ i, u b i = c) ↔ b ∈ Subgroup.zpowers x) ∧
@@ -293,8 +293,8 @@ theorem exists_p5Out_of_unitaryModel
     (hSC : GGTorusSelfCent 3 (ggGamma L hN).range) {ζ : Fˣ} (hζ : orderOf ζ = 3) :
     ∃ (u : G → Fin m → ZMod 3) (z : G) (J₁ : Subgroup G) (k : ℕ),
       (∀ b ∈ Bs, ∀ s s' : ↥(unitarySU 2 1 F m),
-        (s' : GL (Fin m) F) = TauCeti.diagGL (fun i => ζ ^ (u b i).val) * s *
-          (TauCeti.diagGL (fun i => ζ ^ (u b i).val))⁻¹ →
+        (s' : GL (Fin m) F) = Matrix.GeneralLinearGroup.diagonal (fun i => ζ ^ (u b i).val) * s *
+          (Matrix.GeneralLinearGroup.diagonal (fun i => ζ ^ (u b i).val))⁻¹ →
         ((φ s' : ↥L) : G) = b⁻¹ * φ s * b) ∧
       (∀ b ∈ Bs, ∀ b' ∈ Bs, ∃ c : ZMod 3, ∀ i, u (b * b') i = u b i + u b' i + c) ∧
       (∀ b ∈ Bs, (∃ c : ZMod 3, ∀ i, u b i = c) ↔ b ∈ Subgroup.zpowers x) ∧

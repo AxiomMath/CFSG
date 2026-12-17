@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanP1ThreeLieWeakCore
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.Basic.Finite.Defs
 
 public section
 
@@ -24,7 +25,7 @@ theorem exists_card_ge_of_commRoots (hext : SteinbergExtras D n H) {p : ℕ} (_h
     ∃ E : Subgroup K, E ≤ posUnipotent D ⊓ Subgroup.centralizer {t} ∧ IsElemAbelian p E ∧
       p ^ (∑ γ ∈ S, w γ) ≤ Nat.card E := by
   classical
-  obtain ⟨L, hnd, hmem, hs⟩ := exists_sorted_list
+  obtain ⟨L, hnd, hmem, hs⟩ := exists_nodup_sorted
     (S := {γ | γ ∈ D.roots ∧ 0 < ht γ ∧ ∀ δ ∈ D.roots, γ ≠ 2 • δ})
     ((RootSystem.ofCartan D.isFiniteType D.divisible).finite_roots.subset fun _ h => h.1) ht
   have hinj : ProdInjectiveFor D.rootGroup L :=
@@ -102,27 +103,6 @@ theorem exists_involution_of_central_cover {K X : Type*} [Group K] [Finite K] [G
     rw [← map_mul, ← map_mul, this]
   · rw [hmap, ← Nat.card_congr (MonoidHom.ofInjective hinjE).toEquiv, hEcard]
 
-theorem exists_isElemAbelian_of_isPGroup {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)
-    {X : Subgroup G} (hX : IsPGroup p X) (hne : X ≠ ⊥) :
-    ∃ E ≤ X, IsElemAbelian p E ∧ p ^ 1 ≤ Nat.card E := by
-  have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_card).1 hX
-  have hk1 : k ≠ 0 := by
-    rintro rfl
-    exact hne (Subgroup.card_eq_one.1 (by simpa using hk))
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := X) p (by
-    rw [hk]
-    exact dvd_pow_self p hk1)
-  have hxo : orderOf (x : G) = p := by rw [Subgroup.orderOf_coe, hx]
-  refine ⟨Subgroup.zpowers (x : G), ?_, ⟨inferInstance, ?_⟩, ?_⟩
-  · rw [Subgroup.zpowers_le]
-    exact x.2
-  · intro y hy
-    obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, ← hxo, pow_orderOf_eq_one,
-      one_zpow]
-  · rw [Nat.card_zpowers, hxo, pow_one]
-
 section FourRoots
 
 variable {K : Type*} [Group K] [Finite K] {D : UniversalRootDatum K} {n : Fin D.rank → K}
@@ -158,7 +138,7 @@ theorem exists_elemAbelian_of_four_roots (hext : SteinbergExtras D n H) {p : ℕ
     (htc : ∀ γ ∈ S, ∀ x ∈ D.rootGroup γ, t * x = x * t) :
     ∃ E : Subgroup K, E ≤ Subgroup.centralizer {t} ∧ IsElemAbelian p E ∧ Nat.card E = p ^ 4 :=
   exists_elemAbelian_of_weighted_roots hext hp t (fun _ => 1) S hS hcomm htc
-    (fun γ hγ => exists_isElemAbelian_of_isPGroup hp (hX γ (hS γ hγ).1)
+    (fun γ hγ => AGLEmbedding.P1Lie.exists_elemAbelian_of_pGroup_ne_bot hp (hX γ (hS γ hγ).1)
       (hext.ne_bot γ (hS γ hγ).1))
     (by rw [Finset.sum_const, hcard, smul_eq_mul, mul_one])
 

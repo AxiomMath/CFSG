@@ -34,19 +34,6 @@ section Four
 
 variable {G : Type} [Group G]
 
-theorem pPrimeCoreOf_conj_mem [Finite G] {X : Subgroup G} {g y : G} (hg : g ∈ X)
-    (hy : y ∈ pPrimeCoreOf 2 X) : g * y * g⁻¹ ∈ pPrimeCoreOf 2 X := by
-  obtain ⟨m, hm, rfl⟩ := hy
-  exact ⟨⟨g, hg⟩ * m * ⟨g, hg⟩⁻¹,
-    (pPrimeCore_normal (G := ↥X)).conj_mem m hm ⟨g, hg⟩, rfl⟩
-
-theorem odd_card_pPrimeCoreOf [Finite G] (X : Subgroup G) :
-    Odd (Nat.card ↥(pPrimeCoreOf 2 X)) := by
-  have h : Nat.card ↥(pPrimeCoreOf 2 X) = Nat.card ↥(pPrimeCore 2 ↥X) :=
-    Subgroup.card_map_of_injective X.subtype_injective
-  rw [h, ← Nat.coprime_two_left]
-  exact pPrimeCore_coprime_card
-
 theorem lift_four {H : Subgroup G} (hlift : LiftTwo H) {U : Subgroup (HBar H)}
     (hU : IVK.IsFourSubgroup U) :
     ∃ Ũ : Subgroup G, Ũ ≤ H ∧ IVK.IsFourSubgroup Ũ ∧ barIn H Ũ = U ∧
@@ -87,7 +74,7 @@ theorem lift_four {H : Subgroup G} (hlift : LiftTwo H) {U : Subgroup (HBar H)}
     rw [hW'N, Subgroup.mem_bot] at h3
     exact h3
   refine ⟨W'.map H.subtype, Subgroup.map_subtype_le W', ?_, ?_, ?_⟩
-  · refine hat_isFourSubgroup_of_card_sq _ ?_ ?_
+  · refine IVK.Proofs2.isFourSubgroup_of_card_sq _ ?_ ?_
     · rw [Subgroup.card_map_of_injective H.subtype_injective, hcard]
     · rintro _ ⟨y, hy, rfl⟩
       have := congrArg (fun t : ↥H => (t : G)) (hsq y hy)
@@ -139,7 +126,7 @@ theorem hbar_four [Finite G] {z : G} {S : Subgroup G} (hctx : Stage2Ctx G z Kind
     · intro g hg y hy
       exact ⟨H.mul_mem (H.mul_mem hg.1 hy.1) (H.inv_mem hg.1),
         pPrimeCoreOf_conj_mem hg.2 hy.2⟩
-    · exact (odd_card_pPrimeCoreOf (centralizer (Ũ : Set G))).of_dvd_nat
+    · exact (L52Two.odd_card_O (centralizer (Ũ : Set G))).of_dvd_nat
         (Subgroup.card_dvd_of_le inf_le_right)
   have hd₁P : ((d ^ j : ↥H) : G) ∈ pPrimeCoreOf 2 D := hN₁ ⟨(d ^ j).2, hmem⟩
   let P₂ : Subgroup G := pPrimeCoreOf 2 D
@@ -169,7 +156,7 @@ theorem hbar_four [Finite G] {z : G} {S : Subgroup G} (hctx : Stage2Ctx G z Kind
     · have h1 : Nat.card ↥(barIn H P₂) ∣ Nat.card ↥(P₂.subgroupOf H) :=
         Subgroup.card_map_dvd _ _
       rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hP₂H).toEquiv] at h1
-      exact (odd_card_pPrimeCoreOf D).of_dvd_nat h1
+      exact (L52Two.odd_card_O D).of_dvd_nat h1
   rw [← hfj]
   exact hN₂ ⟨d ^ j, Subgroup.mem_subgroupOf.2 hd₁P, rfl⟩
 

@@ -103,7 +103,7 @@ theorem eq_one_and_agrees_of_forall_involution {J : Finset (Fin n)} (hJ : 3 ≤ 
         ((glAut φ g : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) *ᵥ fun i => φ (x i) := by
       funext i
       have h1 := RingHom.map_mulVec (φ : K →+* K) (g : Matrix (Fin n) (Fin n) K) x i
-      simp only [RingEquiv.coe_toRingHom] at h1
+      simp only [RingHom.coe_coe] at h1
       rw [h1, coe_glAut]
       rfl
     rw [hφg, Matrix.mulVec_mulVec, ← Units.val_mul, hg, Units.val_mul, ← Matrix.mulVec_mulVec]

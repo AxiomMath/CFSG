@@ -62,7 +62,7 @@ theorem weakCT_of_frame_pinned {t : StatedLieTag} {n p f : ℕ}
     · exact Subgroup.subset_closure (Set.mem_iUnion.2 ⟨k, Or.inl ⟨c, rfl⟩⟩)
     · exact Subgroup.subset_closure (Set.mem_iUnion.2 ⟨k, Or.inr ⟨c, rfl⟩⟩)
   have hnt : ∃ k c, ρ k (tv 0 1 c) ≠ 1 := ⟨k₀, 1, fun h =>
-    tv_zero_one_one_ne_one ((hρ k₀).1 (h.trans (map_one _).symm))⟩
+    tv01_ne_one ((hρ k₀).1 (h.trans (map_one _).symm))⟩
   obtain ⟨Ψ, hΨu, hΨv, hsurj, hker, hqs, hcent, hmodel⟩ :=
     exists_surjective_of_simplyLacedFrame hCT hL hD hfr hgen' hnt
   have hk : ∀ k, sroot k ∈ D.roots ∧ -sroot k ∈ D.roots := fun k =>

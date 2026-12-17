@@ -107,7 +107,7 @@ theorem oneComponent (hCF : CFSG.ClassicalInvolution.ModelFacts.CommutingFundame
     obtain ⟨y, hy, hyN⟩ := c.xOrbit hCF e hK hT hKT hKiso hTiso hJ hJK hJT hN hNK hNT
     rw [← hyN, Gaps.locImg_conjSub_layer J ⟨y, hy⟩]
     rintro _ ⟨j, hj, rfl⟩
-    exact ((range_normal3 D i₀).conj_mem j (hi₀.2 hj) _)
+    exact ((LieSystemData3.range_normal D i₀).conj_mem j (hi₀.2 hj) _)
   refine ⟨i₀, fun i => ?_, hmem⟩
   by_contra hne
   obtain ⟨R, -, hRmem⟩ := D.meets i

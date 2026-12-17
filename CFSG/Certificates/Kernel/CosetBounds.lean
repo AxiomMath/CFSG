@@ -8,6 +8,7 @@ import Mathlib.Data.ZMod.QuotientGroup
 import CFSG.Sporadic.Presentation.Common
 public import CFSG.Certificates.Kernel.CosetBoundsLemmas
 import Mathlib
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -629,7 +630,7 @@ theorem powOk_sound {G : Type*} [Group G] (gen : ℕ → G) {rels : List (List (
     have hn : Nat.land (w.length + 2 ^ 24 * pkb 256 (w.map (sCode amap))) (nat_lit 16777215) =
         (w.map (sCode amap)).length := by
       change (w.length + 2 ^ 24 * pkb 256 (w.map (sCode amap))) &&& (2 ^ 24 - 1) = _
-      rw [land_mask, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (by omega), hll]
+      rw [land_low, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (by omega), hll]
     have hP : Nat.shiftRight (w.length + 2 ^ 24 * pkb 256 (w.map (sCode amap))) (nat_lit 24) =
         pkb 256 (w.map (sCode amap)) := by
       change (w.length + 2 ^ 24 * pkb 256 (w.map (sCode amap))) >>> 24 = _
@@ -770,3 +771,21 @@ theorem finite_card_le_of_route (P : TauCeti.GroupPresentation) {amap n N : ℕ}
   exact finite_card_le_of_top (alphaSub_top P h256 htop) h
 
 end CFSG.Certificates.KB
+
+end
+
+namespace CertificateChecks.KernelCo1
+open CFSG.Certificates
+
+public theorem card_le_step' {G : Type*} [Group G] {H K : Subgroup G} {N M : ℕ}
+    (h : H.relIndex K ≠ 0 ∧ H.relIndex K ≤ N) (hH : Nat.card H ≠ 0 ∧ Nat.card H ≤ M) :
+    Nat.card K ≠ 0 ∧ Nat.card K ≤ N * M := by
+  have hf : Finite H := Nat.finite_of_card_ne_zero hH.1
+  have hi : (H ⊓ K).relIndex K = H.relIndex K := Subgroup.inf_relIndex_right H K
+  have hf' : Finite (H ⊓ K : Subgroup G) :=
+    Finite.of_injective _ (Subgroup.inclusion_injective (inf_le_left : H ⊓ K ≤ H))
+  have hc : Nat.card (H ⊓ K : Subgroup G) ≠ 0 ∧ Nat.card (H ⊓ K : Subgroup G) ≤ M :=
+    ⟨Nat.card_pos.ne', (Subgroup.card_le_of_le inf_le_left).trans hH.2⟩
+  exact KB.card_le_step ⟨inf_le_right, hi ▸ h.1, hi ▸ h.2⟩ hc
+
+end CertificateChecks.KernelCo1

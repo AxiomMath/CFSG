@@ -77,7 +77,7 @@ theorem exists_weak (hC : Counterexample G D r Abar) {g : G}
       sylow_normalizer := by
         rw [inf_eq_left.mpr hXSN]
         exact hsylb.of_le (le_inf hsylb.le hXSN) inf_le_left }
-  have hO := oddCore_bar_eq_bot hAD (Eight.le_normalizer_factor hC a)
+  have hO := oddCore_bar_eq_bot hAD (DeltaGlobal.le_normalizer_factor hC a)
   by_contra hno
   push Not at hno
   have hwc : ∀ yb ∈ bar D A, rightConjugate (bar D X) yb ≤ bar D X ⊔ bar D S →

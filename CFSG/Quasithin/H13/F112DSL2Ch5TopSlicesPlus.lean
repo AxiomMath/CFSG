@@ -226,12 +226,10 @@ public import CFSG.GH74.GLS.IVK.L2.Lemma14f
 public import CFSG.GH74.GLS.IVK.L2.Lemma14j
 public import CFSG.GH74.GLS.IVK.L2.Lemma19b
 public import CFSG.GH74.GLS.IVK.Prod.Lemma31
-public import CFSG.GH74.GLS.IVK.Proofs
 public import CFSG.GH74.GLS.IVK.Proofs2.C3Ivk102L
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma12hb
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma13d
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma13g
-public import CFSG.GH74.GLS.IVK.Statements
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Statements
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Defs
@@ -247,7 +245,6 @@ public import CFSG.LieType.Chevalley.C2E6UnitaryFourImages
 public import CFSG.LieType.Chevalley.CLSEvenE6AllInvolutionFourGroup
 public import CFSG.LieType.Chevalley.CLSEvenTrialityFourGroup
 public import CFSG.LieType.Chevalley.CLSOddTrialityAllInvolutionFourGroup
-public import CFSG.LieType.Chevalley.CLSOddTwistedE6AllInvolutionFourGroup
 public import CFSG.LieType.Chevalley.EvenF4OuterInvolutionsCanonical
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsFooteCore
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsSquareProd
@@ -334,7 +331,6 @@ public import CFSG.Quasithin.Vol2.Ch10SecQ3CK7D
 public import CFSG.Quasithin.Vol2.Ch10SecQ9H50
 public import CFSG.Quasithin.Vol2.Ch11SecBNPCaseS
 public import CFSG.Quasithin.Vol2.Ch11SecCB51Trans
-public import CFSG.Quasithin.Vol2.Ch11SecD552
 public import CFSG.Quasithin.Vol2.Ch11SecD556
 public import CFSG.Quasithin.Vol2.Ch11SecD556I
 public import CFSG.Quasithin.Vol2.Ch11SecS12R
@@ -366,10 +362,8 @@ public import CFSG.RankThree.PartOne.S11c.Sec66Sp
 public import CFSG.RankThree.PartOne.S11d.OutClassicalTwo
 public import CFSG.RankThree.PartOne.S11d.OutSymplectic
 public import CFSG.RankThree.S4Free.Statement
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ConjugatedInvertedSubgroup
 public import CFSG.Walter.Ree.Thompson2.BaseFin
-public import CFSG.Walter.ReeOrder.WardLocal
 public import CFSG.Walter.W67.Section8.Prop83
 public import CFSG.Walter.W67.W2Lemma26A
 public import Certificates.Certificate7000
@@ -385,6 +379,11 @@ public import Certificates.Certificate7009
 public import Certificates.Certificate7010
 public import Certificates.Certificate7011
 public import Certificates.Certificate7056
+public import CFSG.GH74.GLS.IVK.Statements.Sec11
+public import CFSG.GH74.GLS.IVK.Statements.Sec9
+public import CFSG.LieType.Chevalley.CLSOddE6AllInvolutionFourGroup
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final_2
 
 public section
 
@@ -405,31 +404,31 @@ theorem stmt5_2_2_of_steps_corrected_slicesPlus
     (hlistC : Stmt5_2_2_bot_listC) : Stmt5_2_2C :=
   have hF5113 : FactF5113 := F5113.factF5113_holds
   have hL2 := stmt5_2_L2_of (stmt5_2_L2Gen_of_cat h510)
-  have hcart := stmt5_2_2_eq_cartan_of h510 a38ForSQTKCat_holds
+  have hcart := stmt5_2_2_eq_cartan_of h510 A7.a38ForSQTKCat_holds
     (stmt5_2_2_eq_cartan_rank2_of h510 NQCat.factL2LieParabolic_holds hL2
       )
   have hLie := stmt5_2_L2Lie_of_inputs_cat hU3 hRL h515 h510
   have hD42 := stmt5_2_2_eq_D42_of h510 h331 hR NQCat.factL2LieParabolic_holds hLie
-    Vol2Native.a37ForSQTKCat_proved a38ForSQTKCat_holds
+    Vol2Native.a37ForSQTKCat_proved A7.a38ForSQTKCat_holds
   stmt5_2_2_of_cat h515 h516 h510 h5111 h5113 h5114 hU3 hRL
     (stmt5_2_2_bot_of_correctedPlus l2TorusFact (theorem311Stmt_of_C58 hC58) h510 h331 hR hL2 hLie
       hDSB hDSC h516 hlistC)
     (stmt5_2_2_ne_of l2TorusFact h510 h331 hR hL2 hLie
       (stmt5_2_2_ne_core_of h510 h331 hR h432
-        (stmt5_2_2_ne_index_of h510 a38ForSQTKCat_holds NQCat.factL2LieParabolic_holds)
+        (stmt5_2_2_ne_index_of h510 A7.a38ForSQTKCat_holds NQCat.factL2LieParabolic_holds)
         (stmt5_2_2_ne_conj_of h510 h331 hR (theorem311Stmt_of_C58 hC58) h512
-          Vol2Native.a37ForSQTKCat_proved a38ForSQTKCat_holds NQCat.factL2LieParabolic_holds
+          Vol2Native.a37ForSQTKCat_proved A7.a38ForSQTKCat_holds NQCat.factL2LieParabolic_holds
           (stmt5_2_2_ne_conj_c2_of h510 h331 hR h432 h515 h5113 Vol2Native.a37ForSQTKCat_proved
-            a38ForSQTKCat_holds Vol2Native.a39ForSQTKCat_proved hc2))
+            A7.a38ForSQTKCat_holds Vol2Native.a39ForSQTKCat_proved hc2))
         (stmt5_2_2_ne_lt_of h510 h331 hR h515 h5113 Vol2Native.a37ForSQTKCat_proved
-          a38ForSQTKCat_holds Vol2Native.a39ForSQTKCat_proved)
+          A7.a38ForSQTKCat_holds Vol2Native.a39ForSQTKCat_proved)
         (stmt5_2_2_ne_eq_of h510 h331 hR NQCat.factL2LieParabolic_holds hLie
-          Vol2Native.a37ForSQTKCat_proved a38ForSQTKCat_holds Vol2Native.a39ForSQTKCat_proved
+          Vol2Native.a37ForSQTKCat_proved A7.a38ForSQTKCat_holds Vol2Native.a39ForSQTKCat_proved
           (stmt5_1_12_loc_of factMathieuOrders_holds hF314 a314NotLie2_holds hPar
             VolI.a36ForSQTK_holds (a312ForSQTK_of_cat h312c))
-          (stmt5_1_13_loc_lie_of Vol2Native.a37ForSQTKCat_proved a38ForSQTKCat_holds hF5113)
+          (stmt5_1_13_loc_lie_of Vol2Native.a37ForSQTKCat_proved A7.a38ForSQTKCat_holds hF5113)
           hD42 (stmt5_2_2_eq_three_of h510 h331 hR hL2 Vol2Native.a37ForSQTKCat_proved
-            a38ForSQTKCat_holds Vol2Native.a36ForSQTKCat_proved hTc hTp hcart) hcart)))
+            A7.a38ForSQTKCat_holds Vol2Native.a36ForSQTKCat_proved hTc hTp hcart) hcart)))
 
 end Lemma522
 
@@ -483,7 +482,7 @@ theorem stmt5_2_3S_of_open_correctedW_slicesPlus
   have hL13 : CFSG.Quasithin.H13.Lemma128TwoAS :=
     CFSG.Quasithin.Ch1Two.lemma128TwoAS_of_inputs
       (CFSG.Quasithin.a37ForSQTK_of_cat CFSG.QuasithinUnique.Vol2Native.a37ForSQTKCat_proved)
-      (CFSG.Quasithin.a38ForSQTK_of_cat CFSG.Quasithin.H13.a38ForSQTKCat_holds) hL31
+      (CFSG.Quasithin.a38ForSQTK_of_cat A7.a38ForSQTKCat_holds) hL31
       CFSG.Quasithin.H13.NQCat.lemma128One_holds
   have hL10 : CFSG.Quasithin.A314Facts := CFSG.Quasithin.H13.NQCat.A314D.a314Facts_holds
   have hL12 : CFSG.Quasithin.Vol2.Ch11.SecA.FactL2Parabolic :=
@@ -495,7 +494,7 @@ theorem stmt5_2_3S_of_open_correctedW_slicesPlus
   have hL5 : CFSG.Quasithin.A37ForSQTK :=
     CFSG.Quasithin.a37ForSQTK_of_cat CFSG.QuasithinUnique.Vol2Native.a37ForSQTKCat_proved
   have hL6 : CFSG.Quasithin.A38ForSQTK :=
-    CFSG.Quasithin.a38ForSQTK_of_cat CFSG.Quasithin.H13.a38ForSQTKCat_holds
+    CFSG.Quasithin.a38ForSQTK_of_cat A7.a38ForSQTKCat_holds
   have hL7 : CFSG.Quasithin.A39ForSQTK :=
     CFSG.Quasithin.a39ForSQTK_of_cat CFSG.QuasithinUnique.Vol2Native.a39ForSQTKCat_proved
   have hL8 : CFSG.ComponentClassification.TBLit.GriessMultipliersAllModels :=
@@ -523,7 +522,7 @@ theorem stmt5_2_3S_of_open_correctedW_slicesPlus
     CFSG.Quasithin.H13.FiveNorm.fiveRigidLie_holds
   have hL49 : CFSG.Quasithin.H13.Stmt5_2_2_ne_c2_conj :=
     CFSG.Quasithin.H13.stmt5_2_2_ne_c2_conj_of CFSG.Quasithin.H13.factL2qOddAutNormalizes_holds
-      hL5 hL6 hL7 CFSG.Quasithin.H13.a38ForSQTKCat_holds CFSG.Quasithin.H13.NQCat.lemma128One_holds
+      hL5 hL6 hL7 A7.a38ForSQTKCat_holds CFSG.Quasithin.H13.NQCat.lemma128One_holds
   have hL11 : CFSG.Quasithin.H13.FactM23L34 := CFSG.Quasithin.H13.factM23L34_holds
   have hL33 : CFSG.Quasithin.H13.FiveNorm.FiveRigid (CFSG.Blueprint.NativeSporadic.Carrier .J4) :=
     CFSG.Quasithin.H13.FiveNorm.J4F.fiveRigid_J4
@@ -598,7 +597,7 @@ theorem stmt5_2_3S_of_open_correctedW_slicesPlus
   have h49 := CFSG.Quasithin.H13.stmt5_1_21_of_inputs h7 h48 h22
   have h50 := CFSG.Quasithin.H13.stmt5_1_22_of h7 h22 h3 h30 h44 h48 h49
   have h51 := CFSG.Quasithin.H13.d310L34Fact_of_d35 h12
-  have h53 := CFSG.Quasithin.H13.a38ForSQTKCat_holds
+  have h53 := A7.a38ForSQTKCat_holds
   have h55 := CFSG.Quasithin.H13.stmt5_1_23_direct h7 h22 h48 h50 hH47
   have h56 := CFSG.Quasithin.H13.l2ModFixTwoFact
   have h57 := CFSG.Quasithin.H13.l4NatSumFact

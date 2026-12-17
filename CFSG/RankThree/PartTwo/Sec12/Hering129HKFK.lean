@@ -8,6 +8,8 @@ public import CFSG.RankThree.PartTwo.KFacts.KS21Mult
 public import CFSG.RankThree.PartTwo.Sec12.Hering129HBasic
 public import CFSG.RankThree.PartTwo.Sec18.Transport
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.GroupTheory.PerfectResidualNodes
 
 public section
 
@@ -41,7 +43,7 @@ theorem map_resCent_quot {Y : Type} [Group Y] [Finite Y] (N : Subgroup Y) [N.Nor
     (inSubgroup perfectResidual (Subgroup.centralizer ({t} : Set Y))).map
         (QuotientGroup.mk' N) =
       resCent (⊤ : Subgroup (Y ⧸ N)) (QuotientGroup.mk' N t) := by
-  rw [Sec18.Claim184LcProof.map_inSubgroup_perfectResidual,
+  rw [Quasithin.H13.S125KG.map_inSubgroup_perfectResidual,
     Hering129HLift.map_centralizer_eq N hN ht]
   unfold resCent
   rw [top_inf_eq]
@@ -79,12 +81,12 @@ theorem inf_centralizer_eq_of_mem_D {A K : Subgroup G} {a b x : G}
     rcases h3 with h | h | h
     · exfalso
       apply hxb
-      rw [hij, Sec4.zpow_emod_three ha3 i, h, zpow_zero, one_mul]
+      rw [hij, zpow_emod_three ha3 i, h, zpow_zero, one_mul]
       exact Subgroup.zpow_mem_zpowers b j
     · left
-      rw [Sec4.zpow_emod_three ha3 i, h, zpow_one]
+      rw [zpow_emod_three ha3 i, h, zpow_one]
     · right
-      rw [Sec4.zpow_emod_three ha3 i, h]
+      rw [zpow_emod_three ha3 i, h]
       have h3 : a ^ (3 : ℤ) = 1 := by
         rw [show (3 : ℤ) = ((3 : ℕ) : ℤ) from rfl, zpow_natCast]
         exact ha3
@@ -115,14 +117,6 @@ theorem inf_centralizer_eq_of_mem_D {A K : Subgroup G} {a b x : G}
     rw [hij]
     exact Subgroup.mem_centralizer_singleton_iff.mpr
       ((hka'.zpow_right i).mul_right (hkb.zpow_right j))
-
-theorem eq_one_of_pow_three_of_pow_two_pow {Y : Type} [Group Y] {z : Y} (h3 : z ^ 3 = 1)
-    {k : ℕ} (h2 : z ^ 2 ^ k = 1) : z = 1 := by
-  have h : orderOf z ∣ Nat.gcd 3 (2 ^ k) :=
-    Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one h3) (orderOf_dvd_of_pow_eq_one h2)
-  have hg : Nat.gcd 3 (2 ^ k) = 1 := Nat.Coprime.pow_right _ (by norm_num)
-  rw [hg] at h
-  exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp h)
 
 end Aux
 

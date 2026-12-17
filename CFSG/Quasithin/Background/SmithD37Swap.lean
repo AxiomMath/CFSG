@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.SmithD37Cent
 public import CFSG.Quasithin.Background.SmithD37Diag
 public import CFSG.Quasithin.Background.SmithD37Num
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -41,10 +42,6 @@ theorem mul_mem_of_mem_normalizer {a l : MulAut U} {L : Subgroup (MulAut U)}
     (ha : a ∈ Subgroup.normalizer (L : Set (MulAut U))) (hl : l ∈ L) : a * l * a⁻¹ ∈ L :=
   (Subgroup.mem_normalizer_iff.mp ha l).1 hl
 
-theorem mem_fixV_zpowers_iff {t : MulAut U} {u : U} :
-    u ∈ fixV (Subgroup.zpowers t) ↔ t u = u :=
-  CFSG.Quasithin.mem_fixV_zpowers_iff_apply
-
 theorem MatModel.not_comm {F : Type} [Field F] {d : ℕ} (Mm : MatModel L₁ L₂ F d) (hd : 2 ≤ d) :
     ∃ x y : ↥L₁, x * y ≠ y * x := by
   by_contra h
@@ -74,17 +71,6 @@ theorem MatModel.not_comm {F : Type} [Field F] {d : ℕ} (Mm : MatModel L₁ L�
   have hij : i ≠ j := by simp [i, j, Fin.ext_iff]
   have h1 := congrFun (congrFun (hall (Matrix.single i j 1) (Matrix.single j i 1)) i) i
   simp [Matrix.mul_apply, Matrix.single_apply, hij.symm] at h1
-
-theorem conj_mul_toMonoidHom (a t : MulAut U) :
-    (MulAut.conj (a * t)).toMonoidHom =
-      (MulAut.conj a).toMonoidHom.comp (MulAut.conj t).toMonoidHom := by
-  ext x : 1
-  simp [mul_assoc]
-
-theorem map_conj_mul (L : Subgroup (MulAut U)) (a t : MulAut U) :
-    L.map (MulAut.conj (a * t)).toMonoidHom =
-      (L.map (MulAut.conj t).toMonoidHom).map (MulAut.conj a).toMonoidHom := by
-  rw [Subgroup.map_map, conj_mul_toMonoidHom]
 
 theorem commute_of_swap {a t : MulAut U} (ht₂ : ∀ k ∈ L₂, t * k * t⁻¹ ∈ L₁)
     (hat : a * t = t * a) (hc : ∀ l ∈ L₁, a * l = l * a) : ∀ k ∈ L₂, a * k = k * a := by
@@ -160,12 +146,6 @@ section Bound
 variable [Finite U] {X : Subgroup (MulAut U)} {s : MulAut U} {F : Type} [Field F] [Fintype F]
   [CharP F 2] {d : ℕ}
 
-theorem three_le_choose (hd : 3 ≤ d) : 3 ≤ d * (d - 1) / 2 := by
-  have h : 6 ≤ d * (d - 1) := by
-    calc 6 = 3 * 2 := by norm_num
-      _ ≤ d * (d - 1) := Nat.mul_le_mul hd (by omega)
-  omega
-
 theorem out_bound (hC : Core X L₁ L₂ s) (Mm : MatModel L₁ L₂ F d) (hd : 3 ≤ d)
     {A : Subgroup (MulAut U)} (hA2 : IsA2 X A) (hAr : rAV A ≤ 2) {t : MulAut U} (htA : t ∈ A)
     (ht₁ : L₁.map (MulAut.conj t).toMonoidHom = L₂)
@@ -182,7 +162,7 @@ theorem out_bound (hC : Core X L₁ L₂ s) (Mm : MatModel L₁ L₂ F d) (hd : 
   have hle : fixV A ≤ fixV (Subgroup.zpowers t) := fixV_anti (Subgroup.zpowers_le.mpr htA)
   have hr := card_le_sq_mul_fixV hexp hA2 hAr
   have hq : 2 ≤ Nat.card F := Finite.one_lt_card
-  have hk := three_le_choose hd
+  have hk := tri_ge_three hd
   have hq8 : 8 ≤ Nat.card F ^ (d * (d - 1) / 2) :=
     calc 8 = 2 ^ 3 := by norm_num
       _ ≤ Nat.card F ^ 3 := Nat.pow_le_pow_left hq 3
@@ -218,7 +198,7 @@ theorem out_bound (hC : Core X L₁ L₂ s) (Mm : MatModel L₁ L₂ F d) (hd : 
       have hat : (a : MulAut U) * t = t * a := hA2.2.2.1 _ haA _ htA
       have hfix : ∀ u, t u = u → (a : MulAut U) u = u := by
         intro u hu
-        have hu' : u ∈ fixV A := heq ▸ mem_fixV_zpowers_iff.mpr hu
+        have hu' : u ∈ fixV A := heq ▸ Vol2.Ch10.SecB.KL7.mem_fixV_zp.mpr hu
         exact hu' _ haA
       have := hC.simple
       have hc₁ := commute_of_fix_t ht hC.comm hsw₁ hexp hC.inf (Mm.not_comm (by omega)) hat

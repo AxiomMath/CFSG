@@ -40,7 +40,6 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.J3OuterInvSound
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.AltThreeRank
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.HSFiveCaseTwo
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.ScalarTorus
-public import CFSG.LocalAnalysis.AGLEmbeddingD2.Survivor
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.ThreeStrong
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Census219.M24Tc
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J4CentCEHj
@@ -64,17 +63,12 @@ public import CFSG.RankThree.PartOne.Mult.Sec68
 public import CFSG.RankThree.PartTwo.Sec4.Census.CoverCenterThreeRestNative
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.OrderCheckF
 public import CFSG.RankThree.PartTwo.Sec4.Census.WiringDoubleCover
-public import CFSG.Sporadic.Fi24
 public import CFSG.Sporadic.Ly.ThreeBSpec
 public import CFSG.Sporadic.Recognition.HNMultiplier
 public import CFSG.Sporadic.Recognition.LyonsAS44Quat
 public import CFSG.Sporadic.Recognition.LyonsAmalgamModelYAut
 public import CFSG.Sporadic.Recognition.LyonsFinalDist2
-public import CFSG.Sporadic.Suz
-public import Certificates.Certificate131101Base
-public import Certificates.Certificate13620Base
-public import Certificates.Certificate13622Base
-public import Certificates.Certificate7233Base
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -86,7 +80,7 @@ namespace CFSG.HardMathSupport.Solomon.Coordinator
 theorem sporNoPumpup_of_rest12 (hR : ∀ name ∈ restNames12, SporNoPumpup name) :
     ∀ name ∈ restNames, SporNoPumpup name := by
   have hbr : CFSG.HardMathSupport.Timmesfeld.Tables.Census.SporadicBridges :=
-    CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+    RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
   have hSpM := CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.sporadicMultipliers_holds
   have hOut := CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds
   intro name hname
@@ -111,7 +105,7 @@ theorem gapFinalPumpup_of_open12 (hR : ∀ name ∈ restNames12, SporNoPumpup na
 theorem sporNoPumpup_of_restOpen (hR : ∀ name ∈ restNamesOpen, SporNoPumpup name) :
     ∀ name ∈ restNames12, SporNoPumpup name := by
   have hbr : CFSG.HardMathSupport.Timmesfeld.Tables.Census.SporadicBridges :=
-    CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+    RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
   have hSpM := CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.sporadicMultipliers_holds
   have hOut := CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds
   intro name hname

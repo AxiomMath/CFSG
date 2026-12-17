@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps136SumNat
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps136Bridge135
+import CFSG.Shared.Assembly.Subnormal
 
 public section
 
@@ -26,11 +27,11 @@ theorem case_T_conc (h135 : W4Lem13_5) (hw2 : ∀ w : W, w ^ 2 = 1)
   refine ⟨lemmaS c.comp.1 (comm_top_of_component c.std hw2 c.comp), ?_, ?_⟩
   · intro g hg hgn
     have hcomp : IsComponentOf (L.map (MulAut.conj g).toMonoidHom) Y :=
-      CFSG.LargeExtraspecial.S5.isComponentOf_map_conj c.comp hg
+      CGT.Foote82.BranchAAux.isComponentOf_conj c.comp hg
     have hne : L ≠ L.map (MulAut.conj g).toMonoidHom := by
       intro heq
       exact hgn (Subgroup.mem_normalizer_iff_map_conj_eq.mpr heq.symm)
-    exact ⟨CFSG.LargeExtraspecial.S5.commute_of_isComponentOf_ne c.comp hcomp hne,
+    exact ⟨UniquenessCase.PartTwo.s15_semiBot_commute_of_isComponentOf_ne c.comp hcomp hne,
       hT g hg hgn⟩
   · by_cases hirr : IsIrrOn L (Wd L) (Cd L)
     · exact Or.inr (Or.inr (Or.inr

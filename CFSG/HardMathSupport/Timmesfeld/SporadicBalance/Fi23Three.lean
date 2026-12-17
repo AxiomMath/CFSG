@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.FiLocal
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Fi22
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.OuterTrivial
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -105,7 +107,7 @@ theorem fi23_local_d {s : J} (hs : orderOf s = 3) (hsd : s * d = d * s) (x : J)
   have hdd : dCd * dCd = 1 := Subtype.ext d_sq
   have hds : dCd * s₀ = s₀ * dCd := Subtype.ext hsd.symm
   have hker : ∀ u : Cd, rho u = 1 → u = 1 ∨ u = dCd := fun u hu =>
-    eq_one_or_eq_of_mem_zpowers hdd (by rw [← ker_rho]; exact hu)
+    mem_zpowers_involution hdd (by rw [← ker_rho]; exact hu)
   obtain ⟨t, ht⟩ := MonoidHom.mem_range.1
     (show rho s₀ ∈ pi22.range by rw [← range_rho]; exact MonoidHom.mem_range.2 ⟨s₀, rfl⟩)
   have ht3 : t * t * t = 1 := by

@@ -48,7 +48,7 @@ theorem pocketOK_chain {sift : Table → Bool} {cap ord : ℕ} {gs : List Table}
   have hmul : ∀ A B : SL2F3,
       tp n (rhoT n rho (A * B)) = tp n (rhoT n rho A) * tp n (rhoT n rho B) := by
     intro A B
-    exact ((tblEq_iff_eq (Rep.compT (hrep A) (hrep B)) (hrep (A * B))).1
+    exact ((KS.Tbl.tblEq_iff_eq (Rep.compT (hrep A) (hrep B)) (hrep (A * B))).1
       (hhom A (slList_complete A) B (slList_complete B))).symm
   let ρ : SL2F3 →* Equiv.Perm (Fin n) := MonoidHom.mk' (fun A => tp n (rhoT n rho A)) hmul
   have hρinj : Function.Injective ρ := by
@@ -61,7 +61,7 @@ theorem pocketOK_chain {sift : Table → Bool} {cap ord : ℕ} {gs : List Table}
       exact absurd h2 (by decide)
     · exact h2
   obtain ⟨A₂, -, hA₂⟩ := hany
-  have hA₂' : ρ A₂ = tg := (tblEq_iff_eq (hrep A₂) ht).1 hA₂
+  have hA₂' : ρ A₂ = tg := (KS.Tbl.tblEq_iff_eq (hrep A₂) ht).1 hA₂
   have hKset : genOf n (slList ()|>.map (rhoT n rho)) = ρ.range := by
     rw [genOf, ← Subgroup.closure_eq ρ.range, MonoidHom.coe_range]
     congr 1

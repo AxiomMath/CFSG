@@ -134,13 +134,13 @@ private theorem factorization_piPart_aux (π : Set ℕ) [DecidablePred (· ∈ �
       if q ∈ n.primeFactors ∧ q ∈ π then n.factorization q else 0 := by
   rw [piPart_eq_prod, Nat.factorization_prod (fun p hp =>
     pow_ne_zero _ (Nat.pos_of_mem_primeFactors (Finset.mem_filter.1 hp).1).ne'),
-    Finsupp.finsetSum_apply]
+    sum_apply]
   have h : ∀ p ∈ {p ∈ n.primeFactors | p ∈ π},
-      ((p ^ n.factorization p).factorization) q = if p = q then n.factorization p else 0 := by
+      ((p ^ n.factorization p).factorization) q = if q = p then n.factorization p else 0 := by
     intro p hp
     rw [(Nat.prime_of_mem_primeFactors (Finset.mem_filter.1 hp).1).factorization_pow]
     simp [Finsupp.single_apply]
-  rw [Finset.sum_congr rfl h, Finset.sum_ite_eq' _ q]
+  rw [Finset.sum_congr rfl h, Finset.sum_ite_eq _ q]
   simp [Finset.mem_filter]
 
 @[simp]
@@ -211,7 +211,7 @@ theorem piPart_mul_piPart (h : Disjoint π π') (n : ℕ) :
   refine Nat.eq_of_factorization_eq (mul_ne_zero (piPart_ne_zero _ n) (piPart_ne_zero _ n))
     (piPart_ne_zero _ n) fun q => ?_
   rw [Nat.factorization_mul (piPart_ne_zero _ n) (piPart_ne_zero _ n)]
-  simp only [Finsupp.add_apply]
+  simp only [add_apply]
   by_cases hq : q ∈ π
   · have hq' : q ∉ π' := Set.disjoint_left.1 h hq
     rw [factorization_piPart_of_mem hq, factorization_piPart_of_notMem hq',

@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.Item2130Res4ProofU4
 public import CFSG.RankThree.PartTwo.Sec21.Item2130Res4ProofU4Rad
 import CFSG.RankThree.PartTwo.Sec9.Item95
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -99,7 +100,7 @@ theorem u4PlusAt_of_subtype {G : Type} [Group G] [Finite G] (S : Subgroup G) {E 
   have hR : (inSubgroup perfectResidual (Subgroup.centralizer ({x} : Set S))).map S.subtype =
       inSubgroup perfectResidual (S ⊓ Subgroup.centralizer ({(x : G)} : Set G)) := by
     rw [GroupTheory.SteinbergBY.map_inSubgroup_perfectResidual_of_injective _
-      S.subtype_injective, GroupTheory.SteinbergBY.map_subtype_centralizer_singleton]
+      S.subtype_injective, map_subtype_centralizer]
   obtain ⟨hR1, hR2⟩ := Item2130Res4Proof.perfectResidual_centralizer_of_subtype S x h1 h2
   refine ⟨hxE, hx1, hR1, hR2, fun y hy hle => hα y hy ?_, ?_⟩
   · rw [← hR]
@@ -136,7 +137,7 @@ theorem map_conj_le_centralizer_iff (P y : G) (H : Subgroup G) :
       H ≤ Subgroup.centralizer ({P⁻¹ * y * P} : Set G) := by
   have e : Subgroup.centralizer ({y} : Set G) =
       (Subgroup.centralizer ({P⁻¹ * y * P} : Set G)).map (MulAut.conj P).toMonoidHom := by
-    rw [map_conj_centralizer_singleton]
+    rw [map_centralizer_conj]
     congr 2
     group
   rw [e]
@@ -216,7 +217,7 @@ theorem exists_u4PlusAt_uS (hf : Odd f) (hf1 : 1 < f) (E : Subgroup (uS h 4))
   have hmapC : (uS h 4 ⊓ Subgroup.centralizer ({D} : Set (GL (Fin 4) K))).map
       (MulAut.conj P).toMonoidHom = uS h 4 ⊓ Subgroup.centralizer ({X} : Set (GL (Fin 4) K)) := by
     rw [Subgroup.map_inf_eq _ _ _ (MulAut.conj P).injective, map_conj_uS h hPU,
-      map_conj_centralizer_singleton, ← hXD]
+      map_centralizer_conj, ← hXD]
   have hR : inSubgroup perfectResidual
       (uS h 4 ⊓ Subgroup.centralizer ({X} : Set (GL (Fin 4) K))) =
       (blk3SU h).map (MulAut.conj P).toMonoidHom := by
@@ -229,7 +230,7 @@ theorem exists_u4PlusAt_uS (hf : Odd f) (hf1 : 1 < f) (E : Subgroup (uS h 4))
   · rw [hR, show (x : GL (Fin 4) K) = P * D * P⁻¹ from hXD]
     exact ⟨D, hDmem, rfl⟩
   · rw [hR]
-    exact Sec9.isSLThreePiAt_of_mulEquiv
+    exact Sec12.isSLThreePiAt_congr
       (Subgroup.equivMapOfInjective _ _ (MulAut.conj P).injective) (isSLThreePiAt_blk3SU h hf)
   ·
     intro y hy hle

@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15RG2Wit
 public import CFSG.ClassicalInvolution.RouteD.G2D4E189Rest
 public import CFSG.ClassicalInvolution.Asc77.AscT3TypedExactComp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -16,13 +18,6 @@ section G2
 
 variable {p f : ℕ} [Fact p.Prime] {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
 
-theorem eq_of_map_eq_of_injOn_aux {M X : Type*} [Group M] [Group X] (ψ : M →* X)
-    {T : Subgroup M}
-    (hinj : ∀ x ∈ T, ψ x = 1 → x = 1) {x y : M} (hx : x ∈ T) (hy : y ∈ T) (h : ψ x = ψ y) :
-    x = y := by
-  have : x⁻¹ * y = 1 := hinj _ (T.mul_mem (T.inv_mem hx) hy) (by simp [map_mul, map_inv, h])
-  exact inv_mul_eq_one.mp this
-
 theorem false_of_g2_pair' (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmega p f Ω)
     (hA : ∀ K ∈ Ω, AEmpty Ω K) (D : OmegaLie p f Ω) (i : Fin D.card) (hG2 : D.tag i = .G2)
     {R S : Subgroup (D.model i).K} (hR : R ∈ fundamentalSubgroups (D.tag i) (D.model i).D)
@@ -35,7 +30,7 @@ theorem false_of_g2_pair' (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmega p f
   have hker := D.ker_le_center i
   have hinjR := D.injOn_fund i hne hR
   have hinjS := D.injOn_fund i hne hS
-  have hodd : Odd (Nat.card (GaloisField p f)) := odd_natCard_galoisField hp2 hq
+  have hodd : Odd (Nat.card (GaloisField p f)) := odd_card_galoisField hp2 hq
   set K := R.map (D.hom i) with hKdef
   set J := S.map (D.hom i) with hJdef
   obtain ⟨zK, hzK0⟩ := hΩ.classical K hK
@@ -45,10 +40,10 @@ theorem false_of_g2_pair' (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmega p f
   obtain ⟨rR, hrR, hψrR⟩ := hzK.mem
   obtain ⟨rS, hrS, hψrS⟩ := hzJ.mem
   have hrR2 : rR * rR = 1 := by
-    refine eq_of_map_eq_of_injOn_aux (D.hom i) hinjR (R.mul_mem hrR hrR) R.one_mem ?_
+    refine CFSG.eq_of_map_eq_of_injOn (D.hom i) hinjR (R.mul_mem hrR hrR) R.one_mem ?_
     rw [map_mul, hψrR, map_one, hzK.sq]
   have hrS2 : rS * rS = 1 := by
-    refine eq_of_map_eq_of_injOn_aux (D.hom i) hinjS (S.mul_mem hrS hrS) S.one_mem ?_
+    refine CFSG.eq_of_map_eq_of_injOn (D.hom i) hinjS (S.mul_mem hrS hrS) S.one_mem ?_
     rw [map_mul, hψrS, map_one, hzJ.sq]
   have hrR1 : rR ≠ 1 := fun h => hzK.ne_one (by rw [← hψrR, h, map_one])
   have hrS1 : rS ≠ 1 := fun h => hzJ.ne_one (by rw [← hψrS, h, map_one])
@@ -97,10 +92,10 @@ theorem false_of_g2_pair' (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmega p f
   obtain ⟨c₀, hc₀R, hψc₀⟩ : (cK : G) ∈ K := cK.2
   obtain ⟨j₀, hj₀S, hψj₀⟩ : (j : G) ∈ J := j.2
   have hc₀sq : c₀ * c₀ = rR := by
-    refine eq_of_map_eq_of_injOn_aux (D.hom i) hinjR (R.mul_mem hc₀R hc₀R) hrR ?_
+    refine CFSG.eq_of_map_eq_of_injOn (D.hom i) hinjR (R.mul_mem hc₀R hc₀R) hrR ?_
     rw [map_mul, hψc₀, hψrR, ← sq, hcK]
   have hj₀sq : j₀ * j₀ = rS := by
-    refine eq_of_map_eq_of_injOn_aux (D.hom i) hinjS (S.mul_mem hj₀S hj₀S) hrS ?_
+    refine CFSG.eq_of_map_eq_of_injOn (D.hom i) hinjS (S.mul_mem hj₀S hj₀S) hrS ?_
     rw [map_mul, hψj₀, hψrS, ← sq, hj]
   set c₁ : (D.model i).K := g * c₀ * g⁻¹ with hc₁def
   have hc₁sq : c₁ * c₁ = rS := by

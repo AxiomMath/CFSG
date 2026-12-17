@@ -3,6 +3,9 @@ module
 public import Certificates.Data.Kernel.ASVolI.K43K7277
 public import CFSG.Certificates.Kernel.ASVolI.K43Sound
 public import CFSG.Certificates.Kernel.HMathieu.TabSound
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Certificates.Data.ASVolIK43
 
 public section
 
@@ -27,23 +30,6 @@ theorem fixesOct_unpk (p : ℕ) : fixesOct (unpk p) = fixesOctP p := by
   · rw [unpk_get p (h i hi)]
     exact H i hi
 
-theorem arrMul_unpk (p : ℕ) {q : ℕ} (hq : vpK q = true) :
-    arrMul (unpk p) (unpk q) = unpk (pc24 p q) := by
-  apply Array.ext (by simp [arrMul, size_unpk])
-  intro i h1 h2
-  have hi : i < 24 := by simpa [size_unpk] using h2
-  rw [← getElem!_pos (unpk (pc24 p q)) i h2, unpk_get _ hi, pg_pc24 p q hi]
-  simp only [arrMul, Array.getElem_ofFn]
-  rw [unpk_get q hi, unpk_get p ((vpK_spec hq).2 i hi)]
-
-theorem unpk_beq {p q : ℕ} (hp : vpK p = true) (hq : vpK q = true) :
-    (unpk p == unpk q) = (p == q) := by
-  by_cases h : p = q
-  · subst h
-    simp
-  · have : unpk p ≠ unpk q := fun e => h (unpk_inj hp hq e)
-    simp [h, this]
-
 theorem k43_findIdx?_congr {α : Type} {p q : α → Bool} :
     ∀ {l : List α}, (∀ x ∈ l, p x = q x) → l.findIdx? p = l.findIdx? q
   | [], _ => rfl
@@ -56,10 +42,6 @@ variable {E : List ℕ}
 theorem vp_getD (H : Packed T24s2 E) {p : ℕ} (hp : p < E.length) : vpK (E.getD p 0) = true := by
   rw [List.getD_eq_getElem _ _ hp]
   exact H.vp _ (List.getElem_mem hp)
-
-theorem tArr_eq (H : Packed T24s2 E) {p : ℕ} (hp : p < E.length) : tArr p = unpk (E.getD p 0) := by
-  unfold tArr
-  exact elems_get H hp
 
 theorem kIdx_eq (H : Packed T24s2 E) : kIdx () = kIdxK E := by
   unfold kIdx kIdxK
@@ -86,15 +68,6 @@ theorem z0Idx_eq (H : Packed T24s2 E) (hz : unpk z0P = z0Arr) (hvz : vpK z0P = t
 theorem lt_of_mem_filter_range {f : ℕ → Bool} {n p : ℕ} (h : p ∈ (List.range n).filter f) :
     p < n :=
   List.mem_range.1 (List.mem_filter.1 h).1
-
-theorem getD_mem {p : ℕ} (hp : p < E.length) : E.getD p 0 ∈ E := by
-  rw [List.getD_eq_getElem _ _ hp]
-  exact List.getElem_mem hp
-
-theorem map_getD_range (E : List ℕ) : (List.range E.length).map (fun p => E.getD p 0) = E := by
-  apply List.ext_getElem (by simp)
-  intro i _ h2
-  simp [List.getElem?_eq_getElem h2]
 
 theorem map_filter_range (f : ℕ → Bool) (E : List ℕ) :
     ((List.range E.length).filter fun p => f (E.getD p 0)).map (fun p => E.getD p 0) =

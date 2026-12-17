@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.RichardWeiss.Proving.PermCohomology
 public import CFSG.HardMathSupport.RichardWeiss.Proving.HeartFixed
+import CFSG.Mathlib.Data.Finset.Card
 
 public section
 
@@ -220,11 +221,6 @@ theorem cocycle_heart_stab (hn : 4 ≤ n) (hev : Even n) (a : Fin n)
   have : (Perm.ofSubtype σ0) = (g : Perm (Fin n)) := Perm.ofSubtype_subtypePerm h₁ h₂
   rw [this]
 
-theorem altHeart_add_comm (a b : altHeart n) : a + b = b + a := by
-  obtain ⟨x, rfl⟩ := QuotientAddGroup.mk_surjective a
-  obtain ⟨y, rfl⟩ := QuotientAddGroup.mk_surjective b
-  rw [← QuotientAddGroup.mk_add, ← QuotientAddGroup.mk_add, add_comm]
-
 section Decomp
 
 noncomputable instance altHeartAddCommGroup : AddCommGroup (altHeart n) :=
@@ -235,11 +231,6 @@ noncomputable instance altHeartAddCommGroup : AddCommGroup (altHeart n) :=
       rw [← QuotientAddGroup.mk_add, ← QuotientAddGroup.mk_add, add_comm] }
 
 open CFSG.HardMathSupport.Cooperstein.AlternatingGeometry
-
-theorem exists_notMem_fin (s : Finset (Fin n)) (h : s.card < n) : ∃ k, k ∉ s := by
-  obtain ⟨e, -, he⟩ := Finset.exists_mem_notMem_of_card_lt_card (s := s) (t := Finset.univ)
-    (by simpa using h)
-  exact ⟨e, he⟩
 
 theorem pairEW_self_altHeart (k : Fin n) : (pairEW k k : altHeart n) = 0 := by
   have h : pairEW k k = 0 := Subtype.ext <| funext fun p => by
@@ -257,7 +248,7 @@ theorem exists_alt_stab_apply (hn : 4 ≤ n) {a j k : Fin n} (hj : j ≠ a) (hk 
   classical
   by_cases hjk : j = k
   · exact ⟨1, rfl, by simp [hjk]⟩
-  · obtain ⟨c, hc⟩ := exists_notMem_fin ({a, j, k} : Finset (Fin n))
+  · obtain ⟨c, hc⟩ := exists_notMem_of_card_lt ({a, j, k} : Finset (Fin n))
       (lt_of_le_of_lt (Finset.card_le_three) (by omega))
     simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hc
     obtain ⟨hca, hcj, hck⟩ := hc
@@ -349,7 +340,7 @@ theorem cocycle_heart_decomp (hn : 6 ≤ n) (hev : Even n) (a : Fin n)
       exact ⟨b, fun _ => hb⟩
   choose b hb using hb
   obtain ⟨j₀, hj₀⟩ : ∃ j₀ : Fin n, j₀ ≠ a := by
-    obtain ⟨e, he⟩ := exists_notMem_fin ({a} : Finset (Fin n)) (by simp; omega)
+    obtain ⟨e, he⟩ := exists_notMem_of_card_lt ({a} : Finset (Fin n)) (by simp; omega)
     exact ⟨e, by simpa using he⟩
   have hconst : ∀ j : Fin n, j ≠ a → b j = b j₀ := by
     intro j hj
@@ -387,5 +378,25 @@ theorem cocycle_heart_decomp (hn : 6 ≤ n) (hev : Even n) (a : Fin n)
   exact sub_eq_iff_eq_add.mp this
 
 end Decomp
+
+end CFSG.HardMathSupport.RichardWeiss.Proving
+
+end
+
+namespace CFSG.HardMathSupport.RichardWeiss.Proving
+open CFSG.RankThree.PartTwo
+open CFSG.QuasithinUnique
+open scoped commutatorElement
+variable {N : ℕ}
+
+public theorem altHeart_add_self (a : altHeart N) : a + a = 0 := by
+  obtain ⟨x, rfl⟩ := QuotientAddGroup.mk_surjective a
+  rw [← QuotientAddGroup.mk_add]
+  have : x + x = 0 := by
+    apply Subtype.ext
+    funext p
+    have h2 : ∀ c : ZMod 2, c + c = 0 := by decide
+    exact h2 _
+  rw [this]; rfl
 
 end CFSG.HardMathSupport.RichardWeiss.Proving

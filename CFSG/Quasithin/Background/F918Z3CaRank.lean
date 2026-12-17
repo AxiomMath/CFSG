@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.F918Z3Ca
 public import Mathlib.LinearAlgebra.FreeModule.Finite.Matrix
 public import Mathlib.LinearAlgebra.Matrix.Rank
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -92,8 +94,8 @@ variable {F : Type} [Field F] {d : ℕ}
 
 theorem one_add_mul_self [CharP F 2] {P : Matrix (Fin d) (Fin d) F} (hP : P * P = 1) :
     (1 + P) * (1 + P) = 0 := by
-  have e1 : (1 : Matrix (Fin d) (Fin d) F) + 1 = 0 := add_self_eq_zero F _
-  have e2 : P + P = 0 := add_self_eq_zero F _
+  have e1 : (1 : Matrix (Fin d) (Fin d) F) + 1 = 0 := add_self_eq_zero_of_charTwo F _
+  have e2 : P + P = 0 := add_self_eq_zero_of_charTwo F _
   have : (1 + P) * (1 + P) = ((1 : Matrix (Fin d) (Fin d) F) + 1) + (P + P) := by
     rw [add_mul, mul_add, mul_add, one_mul, one_mul, mul_one, hP]
     abel
@@ -108,11 +110,13 @@ theorem two_mul_rank_le {A : Matrix (Fin d) (Fin d) F} (hA : A * A = 0) :
   have h1 := Submodule.finrank_mono hle
   have h2 := LinearMap.finrank_range_add_finrank_ker A.mulVecLin
   rw [Module.finrank_fin_fun] at h2
-  have h3 : A.rank = Module.finrank F (LinearMap.range A.mulVecLin) := rfl
+  have h3 : A.rank = Module.finrank F (LinearMap.range A.mulVecLin) :=
+    (Matrix.finrank_range_mulVecLin A).symm
   omega
 
 theorem eq_zero_of_rank_eq_zero {A : Matrix (Fin d) (Fin d) F} (h : A.rank = 0) : A = 0 := by
-  have h0 : Module.finrank F (LinearMap.range A.mulVecLin) = 0 := h
+  have h0 : Module.finrank F (LinearMap.range A.mulVecLin) = 0 := by
+    rw [Matrix.finrank_range_mulVecLin]; exact h
   rw [Submodule.finrank_eq_zero, LinearMap.range_eq_bot] at h0
   have h1 : A.mulVecLin = 0 := h0
   apply Matrix.toLin'.injective
@@ -136,18 +140,19 @@ theorem card_fixed_le [Finite F] [CharP F 2] {P Q : Matrix (Fin d) (Fin d) F}
   have hKrank : (1 + Qᵀ).rank = (1 + Q).rank := by
     rw [show (1 : Matrix (Fin d) (Fin d) F) + Qᵀ = (1 + Q)ᵀ by simp, Matrix.rank_transpose]
   have key := card_intertwiners_le (K := F) (V := Fin d → F) (Matrix.toLin' (1 + P))
-    (Matrix.toLin' (1 + Qᵀ)) (by rw [← Matrix.toLin'_mul, hK, map_zero])
+    (Matrix.toLin' (1 + Qᵀ)) (by rw [Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, hK, Matrix.mulVecLin_zero])
   have hr1 : finrank F (range (Matrix.toLin' (1 + P))) = (1 + P).rank := by
-    rw [Matrix.toLin'_apply']; rfl
+    rw [Matrix.toLin'_apply']; exact Matrix.finrank_range_mulVecLin _
   have hr2 : finrank F (range (Matrix.toLin' (1 + Qᵀ))) = (1 + Q).rank := by
-    rw [Matrix.toLin'_apply', ← hKrank]; rfl
+    rw [Matrix.toLin'_apply', ← hKrank]; exact Matrix.finrank_range_mulVecLin _
   rw [hr1, hr2, Module.finrank_fin_fun] at key
   refine le_trans (le_of_eq ?_) key
   refine Nat.card_congr (Matrix.toLin'.toEquiv.subtypeEquiv fun M => ?_)
   rw [fixed_iff_intertwiner hQ]
   change _ ↔ Matrix.toLin' (1 + P) ∘ₗ Matrix.toLin' M = Matrix.toLin' M ∘ₗ Matrix.toLin' (1 + Qᵀ)
-  rw [← Matrix.toLin'_mul, ← Matrix.toLin'_mul]
-  exact Matrix.toLin'.injective.eq_iff.symm
+  rw [Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul,
+    ← Matrix.mulVecLin_mul]
+  exact Matrix.mulVecLin_inj.symm
 
 theorem one_le_rank_one_add [CharP F 2] {P : Matrix (Fin d) (Fin d) F} (hP : P ≠ 1) :
     1 ≤ (1 + P).rank := by

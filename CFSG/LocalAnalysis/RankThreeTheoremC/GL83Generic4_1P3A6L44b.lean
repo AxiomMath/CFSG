@@ -62,30 +62,6 @@ theorem a6l44_le_normalizer_of_not_le {X : Type} [Group X] [Finite X] (hK1 : A6S
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem a6l44_img_eq_map (x : G) (J A : Subgroup G) :
-    l34Img x J A = ((A.subgroupOf (centralizer ({x} : Set G))).map
-      (QuotientGroup.mk' (primeComplementCore (G := centralizer ({x} : Set G)) 3))).map
-      (QuotientGroup.mk' (reducedCentralizerOfJ x J).normalCore) := by
-  unfold l34Img l34Hom
-  rw [Subgroup.map_map]
-
-theorem a6l44_mem_of_mk_mem (hS : Setting G) (hp : 3 ∈ rankThreeSigmaA G) {P : Sylow 3 G}
-    {M : Subgroup G} (hM : IsCoreMaxLocal 3 P M) {x : G} (hgen : IsGenericPoint 3 P M x)
-    {c : centralizer ({x} : Set G)}
-    (hc : QuotientGroup.mk' (primeComplementCore (G := centralizer ({x} : Set G)) 3) c ∈
-      ((centralizer ({x} : Set G) ⊓ M).subgroupOf (centralizer ({x} : Set G))).map
-        (QuotientGroup.mk' (primeComplementCore (G := centralizer ({x} : Set G)) 3))) :
-    (c : G) ∈ M := by
-  have hOM : primeComplementCore (G := centralizer ({x} : Set G)) 3 ≤
-      (centralizer ({x} : Set G) ⊓ M).subgroupOf (centralizer ({x} : Set G)) := by
-    have h1 : GLBPrimeCore 3 (centralizer ({x} : Set G)) ≤ M :=
-      (glbPrimeCore_le_pPrimeCoreIn 3 _).trans (pPrimeCoreIn_centralizer_le hS hp hM hgen.2.2.2.ge)
-    rw [← glbPrimeCore_subgroupOf 3 (centralizer ({x} : Set G))]
-    exact glbPrimeCore_subgroupOf_le_inf h1
-  have h2 := Subgroup.mem_comap.mpr hc
-  rw [Subgroup.comap_map_eq, QuotientGroup.ker_mk', sup_eq_left.mpr hOM] at h2
-  exact (Subgroup.mem_inf.mp (Subgroup.mem_subgroupOf.mp h2)).2
-
 theorem a6l44_mem_of_img_mem (hS : Setting G) (hU0 : FullCoreLocal G) (hK1 : A6SylowData)
     (hp : 3 ∈ rankThreeSigmaA G) {P : Sylow 3 G} {M : Subgroup G} (hM : IsCoreMaxLocal 3 P M)
     {x : G} (hgen : IsGenericPoint 3 P M x) {J : Subgroup G} (hJ : IsA6Normal M x J)
@@ -108,7 +84,7 @@ theorem a6l44_mem_of_img_mem (hS : Setting G) (hU0 : FullCoreLocal G) (hK1 : A6S
         (QuotientGroup.mk' (reducedCentralizerOfJ x J).normalCore)).comap
         (QuotientGroup.mk' (reducedCentralizerOfJ x J).normalCore) := hc
   rw [Subgroup.comap_map_eq, hker, sup_eq_left.mpr hDΓ] at h2
-  exact a6l44_mem_of_mk_mem hS hp hM hgen h2
+  exact l28s_mem_of_mk_mem hS hp hM hgen h2
 
 theorem a6l44_gamma_le (hS : Setting G) (hU0 : FullCoreLocal G) (hK1 : A6SylowData)
     (hp : 3 ∈ rankThreeSigmaA G) {P : Sylow 3 G} {M : Subgroup G} (hM : IsCoreMaxLocal 3 P M)

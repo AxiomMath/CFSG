@@ -126,7 +126,7 @@ noncomputable def swapSU (n : ℕ) (a b : Fin n) : Su K 2 f n :=
       exact det_swapMatrix a b
     · rw [swapUnit_val]
       have hm := swapMatrix_map (K := K) (unitaryInvolution K 2 f).toRingHom a b
-      simp only [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom] at hm
+      simp only [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe] at hm
       have hT : conjTr (unitaryInvolution K 2 f) (swapMatrix K a b) = swapMatrix K a b := by
         rw [conjTr, hm, swapMatrix_transpose]
       rw [hT, swapMatrix_mul_self]⟩

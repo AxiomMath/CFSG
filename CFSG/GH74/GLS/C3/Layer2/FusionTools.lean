@@ -30,17 +30,6 @@ theorem exists_conj_mem_of_simple {G : Type*} [Group G] [Finite G] (hG : IsSimpl
         rw [inv_eq_of_mul_eq_one_right (hx a), inv_eq_of_mul_eq_one_right (hx b)]
   · exact huN (by rw [h]; exact Subgroup.mem_top u)
 
-theorem exists_mem_conj_le_of_isSylowOf {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    {P K X : Subgroup G} (hP : IsSylowOf p P K) (hXK : X ≤ K) (hX : IsPGroup p X) :
-    ∃ k ∈ K, ∀ y ∈ X, k⁻¹ * y * k ∈ P := by
-  obtain ⟨Q, rfl⟩ := hP
-  obtain ⟨Q', hQ'⟩ := (hX.comap_subtype (K := K)).exists_le_sylow
-  obtain ⟨c, rfl⟩ := MulAction.exists_smul_eq K Q Q'
-  refine ⟨c, c.2, fun y hy => ?_⟩
-  have hy' : (⟨y, hXK hy⟩ : K) ∈ ((c • Q : Sylow p K) : Subgroup K) := hQ' hy
-  rw [Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem] at hy'
-  exact ⟨_, hy', by simp [MulAut.inv_apply]⟩
-
 private theorem centralizer_map_equiv {G G' : Type*} [Group G] [Group G'] {P : Subgroup G}
     {P' : Subgroup G'} (e : ↥P ≃* ↥P') {g : G} (hg : g ∈ P) {w : G} (hw : w ∈ P)
     (hwc : w ∈ centralizer ({g} : Set G)) :

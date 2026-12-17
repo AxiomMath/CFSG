@@ -85,3 +85,23 @@ end TypeBDatum
 end CFSG.StandardType
 
 end
+
+namespace CFSG.StandardType
+open SpCoord
+open Multiplicative
+
+public theorem permAutHom_injective {n p : ℕ} (hp : p.Prime) :
+    Function.Injective (TypeBDatum.permAutHom n p) := by
+  intro σ τ h
+  apply Equiv.ext
+  intro i
+  have h1 : (TypeBDatum.permAutHom n p σ) (Pi.mulSingle i (ofAdd (1 : ZMod p))) =
+      (TypeBDatum.permAutHom n p τ) (Pi.mulSingle i (ofAdd (1 : ZMod p))) := by
+    rw [h]
+  change permAut (p := p) σ (Pi.mulSingle i (ofAdd (1 : ZMod p))) =
+      permAut (p := p) τ (Pi.mulSingle i (ofAdd (1 : ZMod p))) at h1
+  rw [permAut_mulSingle, permAut_mulSingle] at h1
+  exact (mulSingle_ofAdd_eq_iff (p := p)
+    (fun h0 => coord_zero_ne_one hp h0.symm) h1).1
+
+end CFSG.StandardType

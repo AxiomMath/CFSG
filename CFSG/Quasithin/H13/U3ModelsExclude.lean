@@ -24,7 +24,6 @@ public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerPrimeComp
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerRestrictionCompletion
 public import CFSG.Quasithin.Background.A3Structure312Facts
 public import CFSG.Quasithin.Background.A3Structure36A
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BPrimeDataBase
 public import CFSG.Quasithin.Vol2.Ch1Unique
 public import CFSG.Sporadic.Schreier.J4SProfileNode
@@ -33,8 +32,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theor
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CPrime
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.DihedralAut
-import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
+import CFSG.Mathlib.GroupTheory.Nilpotent
+import CFSG.Shared.StronglyEmbedded.BenderUnitaryBorel
 
 public section
 
@@ -42,16 +42,6 @@ namespace CFSG.Quasithin.H13.U3
 
 open Subgroup CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique
 open scoped MatrixGroups
-
-theorem exists_fusionBenderBorel {G : Type*} [Group G] [Finite G] (h : fusionIsBenderGroup G) :
-    ∃ q k : ℕ, fusionBenderBorel G q k := by
-  rcases h with ⟨f, hf, ⟨e⟩⟩ | ⟨f, hf, ⟨e⟩⟩ | ⟨a, ha, ⟨e⟩⟩
-  · have : Finite PSL(2, GaloisField 2 f) := Finite.of_equiv G e.toEquiv
-    exact ⟨_, _, (bender_psl2_borel_full f hf).map_mulEquiv e.symm⟩
-  · have : Finite (PSU3 2 f) := Finite.of_equiv G e.toEquiv
-    exact ⟨_, _, (bender_psu3_borel_full f hf).map_mulEquiv e.symm⟩
-  · have : Finite (Sz a) := Finite.of_equiv G e.toEquiv
-    exact ⟨_, _, (bender_suzuki_borel_full a ha).map_mulEquiv e.symm⟩
 
 theorem le_of_fusionStronglyEmbedded {G : Type*} [Group G] [Finite G] {B E P : Subgroup G}
     (hB : fusionStronglyEmbedded B) (hP2 : IsPGroup 2 P) (hP1 : P ≠ ⊥) (hPB : P ≤ B)
@@ -69,39 +59,6 @@ theorem le_of_fusionStronglyEmbedded {G : Type*} [Group G] [Finite G] {B E P : S
     hP2.card_eq_or_dvd.resolve_left fun h => hP1 (Subgroup.card_eq_one.1 h)
   have h3 := h2.trans (Subgroup.card_dvd_of_le hsub)
   omega
-
-theorem isSolvable_normalizer_of_sup {G : Type*} [Group G] [Finite G] {Q D : Subgroup G}
-    (hQ : IsPGroup 2 Q) (hD : IsCyclic D) (hQD : Q ⊔ D = normalizer (Q : Set G)) :
-    Group.IsSolvable (normalizer (Q : Set G)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set B := normalizer (Q : Set G) with hB
-  have hQB : Q ≤ B := le_normalizer
-  have hDB : D ≤ B := hQD ▸ le_sup_right
-  set Q' : Subgroup B := Q.subgroupOf B with hQ'
-  have : Q'.Normal := Subgroup.normal_in_normalizer
-  set D' : Subgroup B := D.subgroupOf B with hD'
-  have hD'c : IsCyclic D' :=
-    isCyclic_of_surjective (Subgroup.subgroupOfEquivOfLe hDB).symm.toMonoidHom
-      (Subgroup.subgroupOfEquivOfLe hDB).symm.surjective
-  have htop : Q' ⊔ D' = ⊤ := by
-    rw [hQ', hD', ← Subgroup.subgroupOf_sup hQB hDB, hQD, Subgroup.subgroupOf_self]
-  have hmap : D'.map (QuotientGroup.mk' Q') = ⊤ := by
-    have h1 : (Q' ⊔ D').map (QuotientGroup.mk' Q') = ⊤ := by
-      rw [htop, Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective Q')]
-    rwa [Subgroup.map_sup, (Subgroup.map_eq_bot_iff Q').2 (QuotientGroup.ker_mk' Q').ge,
-      bot_sup_eq] at h1
-  have hsurj : Function.Surjective ((QuotientGroup.mk' Q').comp D'.subtype) := by
-    intro y
-    obtain ⟨d, hd, rfl⟩ := Subgroup.mem_map.1 (hmap ▸ Subgroup.mem_top y)
-    exact ⟨⟨d, hd⟩, rfl⟩
-  have : IsCyclic (↥B ⧸ Q') := isCyclic_of_surjective _ hsurj
-  have hsq : Group.IsSolvable (↥B ⧸ Q') :=
-    Group.isSolvable_of_comm fun a b => (IsMulCommutative.is_comm (M := ↥B ⧸ Q')).comm a b
-  have hsQ : Group.IsSolvable Q' := by
-    have := (hQ.of_equiv (Subgroup.subgroupOfEquivOfLe hQB).symm).isNilpotent
-    infer_instance
-  exact Group.isSolvable_of_ker_le_range Q'.subtype (QuotientGroup.mk' Q')
-    (le_of_eq (by rw [QuotientGroup.ker_mk', Subgroup.range_subtype]))
 
 theorem exists_lift_exponent_three {L : Type*} [Group L] [Finite L] {R : Subgroup L} [R.Normal]
     (hR : IsPGroup 2 R) {A : Subgroup (L ⧸ R)} (hA3 : ∀ a ∈ A, a ^ 3 = 1)
@@ -181,7 +138,7 @@ theorem unique_models_exclude_U3_sections
     obtain ⟨hSE, ⟨D, hDc, -, -, hsup⟩, -⟩ := hBB (hT.1.toSylow hT.2)
     rw [IsPGroup.toSylow_coe] at hSE hsup
     have hPT : pCoreOf 2 E ≤ T :=
-      QuasithinUnique.EscapingLocal.pCoreOf_le_of_isSylowTwoOf (isSylowTwoOf_of_le hT hTE)
+      QuasithinUnique.EscapingLocal.pCoreOf_le_of_isSylowTwoOf (isSylowTwoOf_of_isSylowTwo hT hTE)
     have hEB : E ≤ normalizer (T : Set G) :=
       le_of_fusionStronglyEmbedded hSE (LieType.BorelTits.pCoreOf_isPGroup 2 E) hO2
         (hPT.trans le_normalizer) (LieType.BorelTits.le_normalizer_pCoreOf 2 E)

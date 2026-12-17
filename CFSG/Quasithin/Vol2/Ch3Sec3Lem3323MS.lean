@@ -5,6 +5,10 @@ public import CFSG.Quasithin.Background.C134L32Corr
 public import CFSG.Quasithin.Background.B1ChiefCount
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3328Pre
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem338
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Star.SelfAdjoint
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -47,11 +51,11 @@ theorem inf_centralizer_eq (hTL : T ≤ Subgroup.normalizer (L : Set G)) :
     (L ⊔ T) ⊓ Subgroup.centralizer (omegaOneCenterOf T : Set G) =
       L ⊓ Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) ⊔ T := by
   have hTZ : T ≤ Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) :=
-    CFSG.QuasithinUnique.L246C127.le_centralizer_omegaOneCenter T
+    A5.T_le_centralizer_omegaOneCenter T
   rw [omegaOneCenterOf_eq]
   apply le_antisymm
   · rintro x ⟨hx, hxZ⟩
-    obtain ⟨l, hl, t, ht, rfl⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hTL).mp hx
+    obtain ⟨l, hl, t, ht, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hTL).mp hx
     have hlZ : l ∈ Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) := by
       have := Subgroup.mul_mem _ hxZ (Subgroup.inv_mem _ (hTZ ht))
       simpa using this
@@ -64,18 +68,18 @@ theorem lt_sup
     L ⊓ Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) ⊔ T < L ⊔ T := by
   set N := L ⊓ Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) with hN
   have hTZ : T ≤ Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) :=
-    CFSG.QuasithinUnique.L246C127.le_centralizer_omegaOneCenter T
+    A5.T_le_centralizer_omegaOneCenter T
   have hTN : T ≤ Subgroup.normalizer (N : Set G) := fun t ht =>
-    ChiefCount.mem_normalizer_inf (hTL ht) (Subgroup.le_normalizer (hTZ ht))
+    mem_normalizer_inf_of_mem (hTL ht) (Subgroup.le_normalizer (hTZ ht))
   have hT2 : IsPGroup 2 T := h.toSetup331.isSylowTwoOf.2.1
   refine lt_of_le_of_ne (sup_le_sup_right inf_le_left T) fun heq => ?_
   apply h.not_L_le_centralizer h38 h39
   refine le_centralizer_vPlus hTL ?_
-  rw [← CFSG.Quasithin.C2Nine.oTwoUpper_eq_of_perfect h.toSetup331.perfect]
+  rw [← A5.oTwoUpper_eq_of_perfect' h.toSetup331.perfect]
   refine (Subgroup.closure_le _).mpr ?_
   rintro x ⟨hxL, hxo⟩
   have hxH : x ∈ N ⊔ T := heq ▸ Subgroup.mem_sup_left hxL
-  obtain ⟨n, hn, t, ht, rfl⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hTN).mp hxH
+  obtain ⟨n, hn, t, ht, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hTN).mp hxH
   obtain ⟨a, ha⟩ := hT2 ⟨t, ht⟩
   have ha' : t ^ 2 ^ a = 1 := by
     have := congrArg Subtype.val ha
@@ -92,7 +96,7 @@ theorem lt_sup
         group
   obtain ⟨n', hn', e⟩ := hstep (2 ^ a)
   rw [ha', mul_one] at e
-  have hxN : n * t ∈ N := Lem3328.mem_of_pow_odd hxo (by rw [pow_orderOf_eq_one]; exact N.one_mem)
+  have hxN : n * t ∈ N := mem_of_pow_odd hxo (by rw [pow_orderOf_eq_one]; exact N.one_mem)
     (e ▸ hn')
   exact hxN.2
 
@@ -160,7 +164,7 @@ theorem exists_char
     | n + 6, hi => exact hi.elim
   · push Not at hMS3
     obtain ⟨C, hCR, hC1, hchar, hLTC⟩ := hMS3
-    exact ⟨C, hC1, hCR, hLTC, Hyp331.normalizer_le_normalizer_of_characteristic hCR hchar⟩
+    exact ⟨C, hC1, hCR, hLTC, normalizer_le_normalizer_of_characteristic hCR hchar⟩
 
 end MS3323
 

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.ModelOddCentralizerSUHyp
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -17,7 +20,7 @@ theorem exists_smul_one_of_mem_center_su (hE : Nat.card E = 9) {n : ℕ} (hn : 3
     {z : SU (unitaryInvolution E 3 1) n}
     (hz : z ∈ Subgroup.center (SU (unitaryInvolution E 3 1) n)) :
     ∃ c : E, ((z : GL (Fin n) E) : Matrix (Fin n) (Fin n) E) = c • 1 := by
-  have hE' := card_sq_of_card_nine hE
+  have hE' := card_eq_sq_pow hE
   have hnq : (n, 3 ^ 1) ≠ (3, 2) := fun h' => by
     have := congrArg Prod.snd h'
     simp only at this
@@ -27,7 +30,7 @@ theorem exists_smul_one_of_mem_center_su (hE : Nat.card E = 9) {n : ℕ} (hn : 3
     (conjEquiv P (exists_wittMatrix hE' n).choose_spec).trans
       (MulEquiv.subgroupCongr (SUid_eq_statedSU hE' n)) with he
   have h1 : e z ∈ Subgroup.center (StatedSU n (3 ^ 1) E) := by
-    rw [← map_center_mulEquiv e]
+    rw [← ComponentClassification.OuterAutomorphisms.center_map_equiv e]
     exact ⟨z, hz, rfl⟩
   rw [(isQuasisimple_statedSU_of_card hE' hn hnq).2] at h1
   obtain ⟨u, hu⟩ : ((e z : StatedSU n (3 ^ 1) E) : GL (Fin n) E) ∈ StatedScalars (Fin n) E := h1
@@ -73,7 +76,7 @@ omit [Finite E] [CharP E 3] in
 theorem isPGroup_center_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
     (h : IsPGroup 2 (Subgroup.center Y)) : IsPGroup 2 (Subgroup.center X) := by
   have h1 := h.map e.symm.toMonoidHom
-  rwa [map_center_mulEquiv e.symm] at h1
+  rwa [ComponentClassification.OuterAutomorphisms.center_map_equiv e.symm] at h1
 
 theorem mem_center_su_of_smul_one {n : ℕ} {g : SU (unitaryInvolution E 3 1) n} {c : E}
     (hg : ((g : GL (Fin n) E) : Matrix (Fin n) (Fin n) E) = c • 1) :
@@ -106,16 +109,6 @@ theorem dgn_right_zero {a : ℕ} (μ : E) : dgn μ a 0 = μ • (1 : Matrix (Fin
     · exact j.elim0
   · exact i.elim0
 
-omit [Finite E] [CharP E 3] in
-theorem eq_smul_one_of_mul_eq {ι ι' : Type} [Fintype ι] [DecidableEq ι] [Fintype ι']
-    [DecidableEq ι'] {g : Matrix ι ι E} {Q : Matrix ι ι' E} {Q' : Matrix ι' ι E}
-    {D : Matrix ι' ι' E}
-    {d : E} (h1 : Q * Q' = 1) (hgQ : g * Q = Q * D) (hD : D = d • 1) : g = d • 1 := by
-  calc g = g * (Q * Q') := by rw [h1, Matrix.mul_one]
-    _ = (g * Q) * Q' := by rw [Matrix.mul_assoc]
-    _ = d • 1 := by
-        rw [hgQ, hD, Matrix.mul_smul, Matrix.mul_one, Matrix.smul_mul, h1]
-
 theorem oddCoreIn_centralizer_eq_bot_su (hE : Nat.card E = 9) {n : ℕ} (hn : 3 ≤ n)
     (hZ : IsPGroup 2 (Subgroup.center (SU (unitaryInvolution E 3 1) n)))
     (s : SU (unitaryInvolution E 3 1) n ⧸ Subgroup.center (SU (unitaryInvolution E 3 1) n))
@@ -123,7 +116,7 @@ theorem oddCoreIn_centralizer_eq_bot_su (hE : Nat.card E = 9) {n : ℕ} (hn : 3 
     oddCoreIn (Subgroup.centralizer
       ({s} : Set (SU (unitaryInvolution E 3 1) n ⧸
         Subgroup.center (SU (unitaryInvolution E 3 1) n)))) = ⊥ := by
-  have h2 : (2 : E) ≠ 0 := two_ne_zero_of_charP_three
+  have h2 : (2 : E) ≠ 0 := two_ne_zero_of_charThree
   obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective s
   have hs2 : (QuotientGroup.mk g : SU (unitaryInvolution E 3 1) n ⧸
       Subgroup.center (SU (unitaryInvolution E 3 1) n)) ^ 2 = 1 := by

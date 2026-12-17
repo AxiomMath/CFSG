@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBri
 public import CFSG.Quasithin.H13.A6S1372L76A
 public import CFSG.Quasithin.H13.Sp62Over
 public import CFSG.Quasithin.Vol2.Ch12Sec2OrbitG2Cert
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -79,13 +80,6 @@ theorem mul_self_of_inR : ∀ A : SL3.S, InR A → A * A = 1 := by
 theorem a3_facts : a3 ^ 3 = 1 ∧ SL3.InX1 a3 ∧ SL3.InX1 (a3 ^ 2) ∧ ¬ InR a3 ∧ ¬ InR (a3 ^ 2) := by
   decide +kernel
 
-theorem two_pow_mod_three (c : ℕ) : 2 ^ c % 3 = 1 ∨ 2 ^ c % 3 = 2 := by
-  induction c with
-  | zero => left; rfl
-  | succ c ih =>
-    rw [pow_succ, Nat.mul_mod]
-    rcases ih with h | h <;> rw [h] <;> simp
-
 theorem a3_pow_two_pow (c : ℕ) : a3 ^ 2 ^ c = a3 ∨ a3 ^ 2 ^ c = a3 ^ 2 := by
   rw [pow_eq_pow_mod (2 ^ c) a3_facts.1]
   rcases two_pow_mod_three c with h | h <;> rw [h]
@@ -103,18 +97,12 @@ theorem sl2_comm_three : ∀ n : SL22.S2, n ≠ 1 → n * n = 1 →
     ∃ g : SL22.S2, (n * (g * n⁻¹ * g⁻¹)) ^ 3 = 1 ∧ n * (g * n⁻¹ * g⁻¹) ≠ 1 := by
   decide +kernel
 
-theorem eq_one_of_pow_two_pow {X : Type*} [Monoid X] {x : X} {j m : ℕ} (hj : x ^ 2 ^ j = 1)
-    (hm : x ^ m = 1) (hodd : Odd m) : x = 1 := by
-  have h1 := Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one hj) (orderOf_dvd_of_pow_eq_one hm)
-  have hcop : Nat.Coprime (2 ^ j) m := (Odd.coprime_two_left hodd).pow_left j
-  rwa [hcop, Nat.dvd_one, orderOf_eq_one_iff] at h1
-
 theorem mul_self_of_pow_two_pow {X : Type*} [Monoid X] {x : X} {j : ℕ} (hj : x ^ 2 ^ j = 1)
     (h6 : x ^ 6 = 1) : x * x = 1 := by
   have h3 : (x * x) ^ 3 = 1 := by rw [← pow_two, ← pow_mul]; exact h6
   have h2 : (x * x) ^ 2 ^ j = 1 := by
     rw [← pow_two, ← pow_mul, mul_comm, pow_mul, hj, one_pow]
-  exact eq_one_of_pow_two_pow h2 h3 (by decide)
+  exact GH74.Uniqueness.SU.SU8.Setup.eq_one_of_pow_odd h2 h3 (by decide)
 
 theorem sl2_normal_two (N : Subgroup SL22.S2) (hN : N.Normal) (h2 : IsPGroup 2 ↥N) : N = ⊥ := by
   rw [eq_bot_iff]
@@ -128,7 +116,7 @@ theorem sl2_normal_two (N : Subgroup SL22.S2) (hN : N.Normal) (h2 : IsPGroup 2 �
   have hmem : n * (g * n⁻¹ * g⁻¹) ∈ N := N.mul_mem hn (hN.conj_mem _ (N.inv_mem hn) g)
   obtain ⟨k, hk⟩ := h2 ⟨_, hmem⟩
   have hk' : (n * (g * n⁻¹ * g⁻¹)) ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  exact hg1 (eq_one_of_pow_two_pow hk' hg3 (by decide))
+  exact hg1 (GH74.Uniqueness.SU.SU8.Setup.eq_one_of_pow_odd hk' hg3 (by decide))
 
 theorem sl3_normal_two (N : Subgroup SL3.S) (hN : N.Normal) (h2 : IsPGroup 2 ↥N) : N = ⊥ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩

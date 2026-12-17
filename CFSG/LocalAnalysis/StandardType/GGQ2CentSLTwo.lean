@@ -45,11 +45,11 @@ private theorem ggQ2CentSLTwoAux_at {G : Type} [Group G] [Finite G] {B Bs : Subg
     rintro a ⟨b, rfl⟩
     obtain ⟨r, hr⟩ := hout _ (ggBeta_mem L θ' hN hBs3 b) (hAea.2 _ ⟨b, rfl⟩)
     exact ⟨r, hr.symm⟩
-  have hZ := ggQ2Cent_center_eq_bot hperf θ'
+  have hZ := center_eq_bot_of_marking hperf θ'
   have hinj : Function.Injective (MulAut.conj :
       LargeEvenProj (LargeEvenSLGroup (Fin d) K) →*
         MulAut (LargeEvenProj (LargeEvenSLGroup (Fin d) K))) :=
-    fun a b hab => ggQ2Cent_eq_of_conj_eq hZ hab
+    fun a b hab => eq_of_conj_eq_conj hZ hab
   let E := (ggBeta L θ' hN).range.comap (MulAut.conj :
       LargeEvenProj (LargeEvenSLGroup (Fin d) K) →*
         MulAut (LargeEvenProj (LargeEvenSLGroup (Fin d) K)))
@@ -83,7 +83,7 @@ private theorem ggQ2CentSLTwoAux_at {G : Type} [Group G] [Finite G] {B Bs : Subg
   by_cases hd6 : 6 ≤ d
   ·
     have hlift : GGTorusLift 3 (d / 2) (LargeEvenProj (LargeEvenSLGroup (Fin d) K)) :=
-      TypeA.ggTorusLift_of_mulEquiv (TypeA.recipeEquiv d K)
+      TableBF4.ggTorusLift_of_mulEquiv (TypeA.recipeEquiv d K)
         (TwoThree.ggTorusLift_two hK (by omega))
     have hcard₁ : 3 ^ (d / 2) ≤ Nat.card E₁ := by
       rw [hE₁card, hEcard]

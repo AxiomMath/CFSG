@@ -3,6 +3,9 @@ module
 public import CFSG.LargeExtraspecial.S13EightA
 public import CFSG.LargeExtraspecial.S13SevenE
 public import CFSG.LargeExtraspecial.S13Six
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -85,7 +88,7 @@ theorem exists_pre_config (hCE : CentralExtInput.{u}) (Y : Hyp13 S g K) {σ : S.
   obtain ⟨x, hxF, hxP, hxV, hWx, hcodim⟩ := Y.exists_x hCE hσ hσE hpts hVP hk hk1 hcU ha
   set V := Vt S g σ with hV
   set a := S.cl (g * S.z * g⁻¹) with hadef
-  have ha0 : a ≠ 0 := cl_conj_z_ne_zero S Y.haQ Y.hne
+  have ha0 : a ≠ 0 := Setting.cl_conj_z_ne_zero S Y.haQ Y.hne
   set W₀ := V ⊓ perp S (Fbar S ((c : G) * g) K) with hW₀
   obtain ⟨vf, hvfV, hvfx⟩ : ∃ v ∈ V, v ∉ S.clSub (S.QG ⊓ S.Qa ((x : G) * g)) := by
     by_contra hcon
@@ -112,13 +115,13 @@ theorem exists_pre_config (hCE : CentralExtInput.{u}) (Y : Hyp13 S g K) {σ : S.
   have hfe : pe ≠ pf := fun h => hvfx (h ▸ hex)
   obtain ⟨l, hl, hla, hle⟩ := exists_Lbar_fix_add Y.H (e := me) (f := mf) (hVf (cl_a_mem_Vt hσ))
     (hVf hveV) (fun h => by
-      rcases mem_span_cl_iff.mp h with h | h
+      rcases mem_span_singleton_iff.mp h with h | h
       · exact hve0 h
       · exact hfe h)
     (fun h => by
-      rcases mem_span_cl_iff.mp h with h | h
+      rcases mem_span_singleton_iff.mp h with h | h
       · apply hvea
-        have h' : a = pe := eq_of_add_eq_zero_zmod2 h
+        have h' : a = pe := eq_of_add_eq_zero_V h
         rw [h']
         exact Submodule.mem_span_singleton_self _
       · have h' : a + pe = pf := h
@@ -126,7 +129,7 @@ theorem exists_pre_config (hCE : CentralExtInput.{u}) (Y : Hyp13 S g K) {σ : S.
   have hll : l⁻¹ = l := inv_eq_of_mem_Lbar Y.H hl
   obtain ⟨ml, rfl⟩ := MonoidHom.mem_range.mp (S.Lbar_le_Mbar _ hl)
   have hf'V : pe + pf ∈ V := add_mem hveV hvfV
-  have hf'0 : pe + pf ≠ 0 := fun h => hfe (eq_of_add_eq_zero_zmod2 h)
+  have hf'0 : pe + pf ≠ 0 := fun h => hfe (eq_of_add_eq_zero_V h)
   obtain ⟨mF, hmF, hσF, hVF⟩ := hpts _ hf'V hf'0
   have hρe : ((S.ρ ml : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) pe =
       S.cl ((mF : G) * g * S.z * ((mF : G) * g)⁻¹) := by rw [hle, hmF]
@@ -185,7 +188,7 @@ theorem exists_pre_config (hCE : CentralExtInput.{u}) (Y : Hyp13 S g K) {σ : S.
     have hFF : S.cl ((mF : G) * g * S.z * ((mF : G) * g)⁻¹) ∉ Fbar S g K := by
       intro hF
       have h2 := Y.Fbar_inf_Vt_le hσ hσE hpts (Submodule.mem_inf.mpr ⟨hF, hmF ▸ hf'V⟩)
-      rcases mem_span_cl_iff.mp h2 with h2 | h2
+      rcases mem_span_singleton_iff.mp h2 with h2 | h2
       · exact hf'0 (hmF.trans h2)
       · apply hvfx
         have h3 : pf = a + pe := by
@@ -196,8 +199,8 @@ theorem exists_pre_config (hCE : CentralExtInput.{u}) (Y : Hyp13 S g K) {σ : S.
         exact add_mem hax hex
     have h2 := Y.Fbar_inf_clSub_le (e := mF) (hVP (hmF ▸ hf'V)) hFF
       (Submodule.mem_inf.mpr ⟨h1, huF⟩)
-    rcases mem_span_cl_iff.mp h2 with h2 | h2
-    · exact pt_ne_zero Y.H pU h2
+    rcases mem_span_singleton_iff.mp h2 with h2 | h2
+    · exact S4.cl_conj_ne_zero Y.H pU h2
     · apply hxV
       have h3 : px = a := by
         have h4 := congrArg (((S.ρ ml)⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) h2

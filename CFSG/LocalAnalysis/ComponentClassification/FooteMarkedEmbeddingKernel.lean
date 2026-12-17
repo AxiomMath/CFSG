@@ -22,7 +22,7 @@ theorem oddCore_sup_twoLayerIn_centralizer_le_of_marked
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set U : Subgroup G := zpowers t with hU
-  have hU2 : IsPGroup 2 U := Sol76.isPGroup_zpowers_of_pow htk
+  have hU2 : IsPGroup 2 U := HSFLit.Sec8.isPGroup_zpowers_of_pow htk
   have hUne : U ≠ ⊥ := fun h => ht1 (zpowers_eq_bot.mp h)
   have hUK : U ≤ coreActionKernel K := zpowers_le.mpr htK
   obtain ⟨H, hHcomp, -, hHclosure, hHcover⟩ :=

@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsSporLift
 public import CFSG.Quasithin.EmptyFaithful.S151S9ULift
 public import CFSG.Quasithin.EmptyFaithful.S151S9UCQ
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InS2G3
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -113,21 +115,6 @@ theorem mem_cComp_sup_of_normalizes {K : Subgroup G} (hK : K ∈ cComp K)
     ((Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).mpr hnorm), ?_⟩
   intro K' hlt hK'ne hK'perf hsub
   exact hmin K' hlt hK'ne hK'perf (A3.subnormal_of_le_of_le hsub hlt.le le_sup_left)
-
-theorem eq_top_of_sup_central {L : Type*} [Group L] (hperf : commutator L = ⊤) {D Z : Subgroup L}
-    (hZ : Z ≤ Subgroup.center L) (hDZ : D ⊔ Z = ⊤) : D = ⊤ := by
-  have : Z.Normal := Subgroup.normal_of_le_center hZ
-  have hcomm : commutator L ≤ D := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro a _ b _
-    have ha : a ∈ D ⊔ Z := hDZ ▸ Subgroup.mem_top a
-    have hb : b ∈ D ⊔ Z := hDZ ▸ Subgroup.mem_top b
-    obtain ⟨d, hd, z, hz, rfl⟩ := Subgroup.mem_sup_of_normal_right.1 ha
-    obtain ⟨d', hd', z', hz', rfl⟩ := Subgroup.mem_sup_of_normal_right.1 hb
-    rw [S151S9U.commutatorElement_mul_central_mul_central (hZ hz) (hZ hz'), commutatorElement_def]
-    exact D.mul_mem (D.mul_mem (D.mul_mem hd hd') (D.inv_mem hd)) (D.inv_mem hd')
-  rw [hperf, top_le_iff] at hcomm
-  exact hcomm
 
 theorem exists_local_of_canonical [Finite G] (hLperf : ⁅L, L⁆ = L)
     (hRN : R ≤ Subgroup.normalizer (L : Set G)) (hR2 : IsPGroup 2 ↥R)
@@ -259,7 +246,7 @@ theorem exists_local_of_canonical [Finite G] (hLperf : ⁅L, L⁆ = L)
     ⟨(QuotientGroup.quotientMulEquivOfEq hpc).trans
       (QuotientGroup.quotientKerEquivOfSurjective ψ hψs)⟩
   have hodd : ¬ 2 ∣ (R.subgroupOf (K ⊔ R)).index := by
-    have h1 : IsSylowTwoOf R (L ⊔ R) := Lin2.isSylowTwoOf_sup_of_inf_aux hR2 hRN hS
+    have h1 : IsSylowTwoOf R (L ⊔ R) := A5.S2.isSylow_sup_of_inf hR2 hRN hS
     have h2 : IsSylowTwoOf R (K ⊔ R) :=
       A4.isSylowTwoOf_mono h1 le_sup_right (sup_le_sup_right hKL R)
     exact h2.2.2
@@ -286,7 +273,7 @@ theorem exists_local_of_canonical [Finite G] (hLperf : ⁅L, L⁆ = L)
     rw [← Subgroup.comap_map_eq, hD, Subgroup.comap_top]
   have hDtop : (K.subgroupOf L) ⊔
       (L ⊓ Subgroup.centralizer (centerOf (R ⊓ L) : Set G)).subgroupOf L = ⊤ :=
-    eq_top_of_sup_central (Subgroup.isPerfect_iff.2 hLperf).commutator_eq_top hkerZ hDker
+    eq_top_of_sup_eq_top_of_le_center (Subgroup.isPerfect_iff.2 hLperf).commutator_eq_top hkerZ hDker
   have hKC : K ⊔ (L ⊓ Subgroup.centralizer (centerOf (R ⊓ L) : Set G)) = L := by
     have h1 := congrArg (Subgroup.map L.subtype) hDtop
     rw [Subgroup.map_sup, Subgroup.map_subgroupOf_eq_of_le hKL,

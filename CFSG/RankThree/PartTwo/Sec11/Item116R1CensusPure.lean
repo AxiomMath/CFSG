@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec16.SuzukiSectionProofCyclic
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.RankThree.PartTwo.Sec11.Item116R1Comp
 public import CFSG.RankThree.PartTwo.Sec11.Item116R1Lift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -200,49 +201,6 @@ open CFSG Subgroup
 open scoped commutatorElement
 
 namespace CFSG.RankThree.PartTwo.Sec11
-
-theorem cdP3_closure_cube {G : Type*} [Group G] {a b : G} (hab : a * b = b * a)
-    (ha : a ^ 3 = 1) (hb : b ^ 3 = 1) :
-    ∀ x ∈ Subgroup.closure ({a, b} : Set G), x ^ 3 = 1 := by
-  have h1 : Subgroup.closure ({a, b} : Set G) ≤ Subgroup.centralizer ({a, b} : Set G) := by
-    rw [Subgroup.closure_le]
-    intro s hs
-    simp only [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-    intro h hh
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hh hs
-    rcases hh with rfl | rfl <;> rcases hs with rfl | rfl <;>
-      first | rfl | exact hab | exact hab.symm
-  have h2 : ∀ x ∈ Subgroup.closure ({a, b} : Set G),
-      ∀ y ∈ Subgroup.closure ({a, b} : Set G), x * y = y * x := by
-    intro x hx
-    have hsub : ({a, b} : Set G) ⊆
-        (Subgroup.centralizer ((Subgroup.closure ({a, b} : Set G) : Set G)) : Set G) := by
-      intro s hs
-      simp only [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-      intro h hh
-      exact ((Subgroup.mem_centralizer_iff.mp (h1 hh)) s hs).symm
-    have hle : Subgroup.closure ({a, b} : Set G) ≤
-        Subgroup.centralizer ((Subgroup.closure ({a, b} : Set G) : Set G)) :=
-      (Subgroup.closure_le _).mpr hsub
-    intro y hy
-    exact ((Subgroup.mem_centralizer_iff.mp (hle hx)) y hy).symm
-  intro x hx
-  refine Subgroup.closure_induction (p := fun x _ => x ^ 3 = 1) ?_ ?_ ?_ ?_ hx
-  · intro s hs
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hs
-    rcases hs with rfl | rfl
-    · exact ha
-    · exact hb
-  · exact one_pow 3
-  · intro x y hx hy hx3 hy3
-    have hx3' : x ^ 3 = 1 := hx3
-    have hy3' : y ^ 3 = 1 := hy3
-    show (x * y) ^ 3 = 1
-    rw [(show Commute x y from h2 x hx y hy).mul_pow, hx3', hy3', one_mul]
-  · intro x hx hx3
-    have hx3' : x ^ 3 = 1 := hx3
-    show x⁻¹ ^ 3 = 1
-    rw [inv_pow, hx3', inv_one]
 
 section Pure
 
@@ -772,14 +730,6 @@ section Aux
 
 variable {X : Type} [Group X]
 
-theorem cdP6_exists_noncomm {J : Subgroup X} (hJ : CFSG.IsComponent J) :
-    ∃ x y : J, x * y ≠ y * x := by
-  obtain ⟨a, b, hab⟩ := hJ.1.2.2
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective b
-  refine ⟨x, y, fun h => hab ?_⟩
-  rw [← QuotientGroup.mk_mul, h, QuotientGroup.mk_mul]
-
 open scoped Pointwise in
 theorem cdP6_mem_conj_smul (g : X) (H : Subgroup X) (y : X) :
     y ∈ MulAut.conj g • H ↔ g⁻¹ * y * g ∈ H := by
@@ -890,7 +840,7 @@ theorem cdP6_core (hK1 : CyclicSylowThreeOutAbelian) (hX : CFSG.IsKGroup X)
     cdP6_all_sylow_cyclic S hcycS
   have hK1' : ∀ σ τ : MulAut ↥J, KFacts.IsInnerAut (σ * τ * σ⁻¹ * τ⁻¹) :=
     hK1 ↥J (CFSG.IsKGroup.subgroup hX J) (isSimpleGroup_of_component_center_bot hJ hZ)
-      (cdP6_exists_noncomm hJ) hcyc
+      (LocalAnalysis.UniquenessCase.PartTwo.s13_Layer13_component_not_commutative hJ) hcyc
   have hνJ : ∀ x ∈ J, ν x ∈ J := cd_swap H ν hi hνc hνd hJ hZ heJ he1 heB
   have habJ : ∀ x ∈ J, ab * x * ab⁻¹ ∈ J := hnorm ab (H.A_le_R H.ab_mem)
   have hab3 : ab ^ 3 = 1 := H.A_exp ab H.ab_mem

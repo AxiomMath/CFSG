@@ -358,7 +358,7 @@ theorem PspSetting.false_of_commuting_partner (hset : PspSetting Ω K J S R T W 
   have ht2 : t * t = 1 := hstd.ht.sq
   have hLK : L ∉ omegaNbr Ω K := by
     rintro ⟨-, -, R', hR', hR'L, hR'N⟩
-    exact hno ⟨R', Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hL hR' hR'L, hNC ▸ hR'N⟩
+    exact hno ⟨R', AschTight.Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hL hR' hR'L, hNC ▸ hR'N⟩
   have hLJ := hset.not_mem_omegaNbr_J hD hL he hez hcz hLK
   have hLK' := hset.not_mem_omegaNbr_K' hD hL he hez hcz hLK
   have hLneK : L ≠ K := by

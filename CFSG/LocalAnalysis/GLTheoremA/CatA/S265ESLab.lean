@@ -31,46 +31,6 @@ theorem s265e_exists_label {Γ : Type} [Group Γ] {L B : Subgroup Γ} (h : Inner
 section Certs
 
 
-private theorem mem_innAutDerived_aux
-    (hRest : GGInndiagCommRestInput) {S : Type} [Group S] [Finite S] {lab : GLALabel}
-    {α : MulAut S} (hcen : Subgroup.center S = ⊥)
-    (hnd : lab.tag ≠ .B2der ∧ lab.tag ≠ .G2der ∧ lab.tag ≠ .twF4der)
-    (hin : Y10GField.InnDiagKind S lab α) : α ∈ innAutDerived S := by
-  by_cases hF : Y10GField.FamOrth lab
-  · obtain ⟨-, a, ha⟩ := Y10GInnOrthMark.innDiagKind_orth_data hcen hF hin
-    exact CFSG.ComponentClassification.OuterAutomorphisms.inner_le_innAutDerived S ⟨a, ha⟩
-  obtain ⟨-, lab', hlam, hraw⟩ := hin
-  obtain ⟨_, _, _, _, -, -, -, hlab, -⟩ := CFSG.StandardType.Canonical.largeEvenRawDatum_exists hraw
-  subst lab'
-  have hnd' : ¬ MI.DerivedLab lab := fun h => h.elim hnd.2.1 hnd.2.2
-  have hne : ¬ GGInndiagCommExclLabel lab := by
-    rintro (⟨ht, hr⟩ | h)
-    · exact hF (Or.inl ⟨ht, by omega⟩)
-    · exact hnd.1 h
-  have hall : CFSG.StandardType.LargeEvenLabelAll lab (LargeEvenSimpleGuard GGInndiagCommEq) := by
-    by_cases hp : GGInndiagCommProvedLabel lab
-    · exact CFSG.StandardType.largeEvenLabelAll_inndiagComm_proved hlam hp
-    · exact hRest lab hlam hne hp
-  have h2 := (MI.canonAll_iff_legacyAll hlam hnd' _).2 hall _ hraw
-  obtain ⟨R, _, I, F, ⟨hs, hna, θ, -, u, hu, hind⟩, hEq⟩ :=
-    CFSG.StandardType.Canonical.largeEvenRawDatum_exists h2
-  have hu' : u ∈ ggInndiagComm R := by
-    rw [← hEq hs hna]
-    exact Subgroup.mem_sup_right (Subgroup.subset_closure hu)
-  let e : S ≃* R := (CanonInn.quotCenterEquivOfBot hcen).symm.trans θ
-  have he : ∀ s, e s = θ (QuotientGroup.mk s) := fun s => by
-    show θ ((CanonInn.quotCenterEquivOfBot hcen).symm s) = _
-    congr 1
-    rw [MulEquiv.symm_apply_eq, CanonInn.quotCenterEquivOfBot_mk]
-  have hconj : MulAut.congr e α = u := by
-    ext r
-    obtain ⟨s, rfl⟩ := e.surjective r
-    show e (α (e.symm (e s))) = u (e s)
-    rw [MulEquiv.symm_apply_apply, he, he]
-    exact (hind s (α s) rfl).symm
-  rw [← CFSG.ComponentClassification.OuterAutomorphisms.mem_innAutDerived_congr e, hconj]
-  exact hu'
-
 theorem s265e_mem_innAutDerived
     {Γ : Type} [Group Γ] [Finite Γ] {L : Subgroup Γ} {y : Γ}
     (hy : y ∈ Subgroup.normalizer (L : Set Γ)) {lab : GLALabel} (hM : MarkedInnDiag L y lab)

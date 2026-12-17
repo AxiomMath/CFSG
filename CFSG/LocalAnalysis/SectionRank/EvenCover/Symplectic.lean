@@ -21,15 +21,11 @@ theorem even_symplectic_central_odd_extension_splitting
       (∀ τ : StatedSp r K →* E, (∀ g, π (τ g) = g) → τ = σ) ∧
       ∃ e : π.ker × σ.range ≃* E, ∀ a, e a = (a.1 : E) * a.2 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hC := not_two_dvd_of_odd hodd
+  have hC := Odd.not_two_dvd_nat hodd
   refine exists_section_mulEquiv_of_existsUnique hcen
     (sp_existsUnique_section_of_sl2_lift (p := 2) r hπ hcen hC fun ρ => ?_)
   obtain ⟨ρ', hρ', -⟩ := sl2_existsUnique_lift hπ hcen hC ρ
   exact ⟨ρ', fun g => congrArg (· g) hρ'⟩
-
-theorem statedScalars_subgroupOf_statedSp_eq_bot {K : Type} [Field K] [CharP K 2] (n : ℕ) :
-    (StatedScalars (Fin n ⊕ Fin n) K).subgroupOf (StatedSp n K) = ⊥ :=
-  CFSG.Open.StatedAPI.statedScalars_subgroupOf_statedSp_eq_bot
 
 theorem center_eq_bot_of_even_symplectic
     {K : Type} [Field K] [Finite K] [CharP K 2] {n : ℕ}

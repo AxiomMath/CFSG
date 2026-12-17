@@ -5,6 +5,8 @@ public import CFSG.CGT.PushingUpLit.CGT6.TwoFiveTv
 public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.ENatToNat
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -39,7 +41,7 @@ theorem mul_self_eq_one (h : TwoFiveHyp ρ D σ) {d : G} (hd : d ∈ D) : d * d 
 
 theorem comm_of_pow_four (h : TwoFiveHyp ρ D σ) {d d' : G} (hd : d ∈ D)
     (hd' : d' ∈ D) (h4 : (d * d') ^ 4 = 1) : d * d' = d' * d := by
-  obtain ⟨c, hc⟩ := h.conj_swap _ (isPGroup_closure_pair_of_dihedral (h.mul_self_eq_one hd)
+  obtain ⟨c, hc⟩ := h.conj_swap _ (isPGroup_closure_dihedral (h.mul_self_eq_one hd)
     (h.mul_self_eq_one hd') h4)
   obtain ⟨i, j, hij, e1⟩ := hc d hd (Subgroup.subset_closure (by simp))
   obtain ⟨k, l, hkl, e2⟩ := hc d' hd' (Subgroup.subset_closure (by simp))
@@ -58,7 +60,7 @@ theorem comm_of_pow_four (h : TwoFiveHyp ρ D σ) {d d' : G} (hd : d ∈ D)
 theorem three_trans (h : TwoFiveHyp ρ D σ) {d d' : G} (hd : d ∈ D) (hd' : d' ∈ D)
     {φ ψ : Dual (ZMod 2) V} {a c : V} (hg : IsTv (ρ d) φ a) (hg' : IsTv (ρ d') ψ c)
     (hnc : d * d' ≠ d' * d) : φ c = 1 ∧ ψ a = 1 := by
-  rcases zmod2_eq_zero_or_one (φ c) with h1 | h1 <;> rcases zmod2_eq_zero_or_one (ψ a) with h2 | h2
+  rcases zmod2_cases (φ c) with h1 | h1 <;> rcases zmod2_cases (ψ a) with h2 | h2
   · exfalso
     apply hnc
     apply h.ρ_inj
@@ -83,7 +85,7 @@ theorem three_trans (h : TwoFiveHyp ρ D σ) {d d' : G} (hd : d ∈ D) (hd' : d'
 theorem card_commuting_le (h : TwoFiveHyp ρ D σ) (C : Finset G)
     (hCD : ∀ x ∈ C, x ∈ D) (hC : ∀ x ∈ C, ∀ y ∈ C, x * y = y * x) : C.card ≤ m := by
   classical
-  have hP := isPGroup_closure_of_commuting_involutions (C := (C : Set G))
+  have hP := isPGroup_two_closure (S := (C : Set G))
     (fun x hx => h.mul_self_eq_one (hCD x hx)) (fun x hx y hy => hC x hx y hy)
   obtain ⟨c, hc⟩ := h.conj_swap _ hP
   have hsw : ∀ x ∈ C, ∃ i j, i ≠ j ∧ c x = σ (swap i j) := fun x hx =>

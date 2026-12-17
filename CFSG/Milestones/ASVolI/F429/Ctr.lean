@@ -9,6 +9,8 @@ import all CFSG.Milestones.ASVolI.F4
 import all CFSG.Milestones.ASVolI.F4Conjugacy
 public import CFSG.Milestones.ASVolI.F4Native
 public import CFSG.Quasithin.Vol2.GoldschmidtF431Un5OutLieSyl
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Index
 
 public noncomputable section
 
@@ -86,70 +88,7 @@ open Matrix Subgroup CFSG.LocalAnalysis CFSG.LocalAnalysis.ComponentInitial
   CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher CFSG.ClassicalGroups.UnitaryFlag
   CFSG.LocalAnalysis.EvenBN.U4 CFSG.QuasithinUnique CFSG.Quasithin.H13.F431.Un
 
-theorem burnsideF429_m_exists_model_yamStd {D : Type} [Group D] {f : ℕ} (hf1 : 1 ≤ f)
-    (hD : CFSG.Blueprint.LieModel D .PSU 4 2 f) :
-    ∃ (K : Type) (_ : Field K) (h : UnitaryFieldData 2 f K) (_ : CharP K 2),
-      IsSimpleGroup (Xg h) ∧ Nonempty (D ≃* Xg h) ∧
-      CFSG.Quasithin.H13.Sec53F.Yam.YamStd (Xg h) (Psy h) (Pt h) (Ln h) := by
-  obtain ⟨F, _, _, _, hF, ⟨e⟩⟩ := un_model_equiv hD
-  obtain ⟨hS, hY⟩ := yamStd_of_eps hF (brFD hF hf1) (brEps hF hf1) (brEps_map_Psy hF hf1)
-  exact ⟨F, inferInstance, brFD hF hf1, inferInstance, hS,
-    ⟨e.symm.trans (brEps hF hf1).symm⟩, hY⟩
-
 variable {f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K) [CharP K 2]
-
-theorem burnsideF429_m_center_Ssd_le (F₂ : Subgroup (K ≃+* K)) (w : MulAut (Xg h))
-    (hw : w ∈ Ssd h (Psy h) (fStab_Psy h) F₂)
-    (hc : ∀ y ∈ Ssd h (Psy h) (fStab_Psy h) F₂, y * w = w * y) :
-    w ∈ Ssd h (ZX h) (fStab_ZX h) ⊥ := by
-  have hfix : ∀ u ∈ Psy h, w u = u :=
-    fun u hu => fix_of_comm_cj h (fun u hu => (hc _ (cj_mem_Ssd h hu)).symm) hu
-  obtain ⟨a, haA, rfl⟩ := (fixes_miyamotoZ2_iff h w).1 fun g hg =>
-    hfix g (miyamotoA1_le_P h (miyamotoZ2_le_A1 h hg))
-  have haP : (a : GL (Fin 4) K) ∈ miyamotoP h := miyamotoA1_le_P h haA
-  have haZ : (a : GL (Fin 4) K) ∈ miyamotoZ h := by
-    rw [← centerIn_miyamotoP]
-    refine ⟨haP, Subgroup.mem_centralizer_iff.2 fun y hy => ?_⟩
-    have hyX : y ∈ gramSU h (miyamotoJ4 K) := miyamotoUnipotent_le_SU h false false hy
-    have e := hfix ⟨y, hyX⟩ hy
-    have e2 : a * ⟨y, hyX⟩ = ⟨y, hyX⟩ * a := by
-      rw [MulAut.conj_apply] at e
-      have := congrArg (fun x => x * a) e
-      simpa [mul_assoc] using this
-    exact (congrArg Subtype.val e2).symm
-  exact cj_mem_Ssd h haZ
-
-theorem burnsideF429_m_ZX_eq_of_q2 (hf : f = 1) {a : Xg h} (ha : a ∈ ZX h) (ha1 : a ≠ 1) :
-    a = z1X h := by
-  obtain ⟨d, hd, e⟩ := (mem_Z h).1 (show (a : GL (Fin 4) K) ∈ miyamotoZ h from ha)
-  have hd2 : d ^ 2 = d := by
-    rw [UnitaryFieldData.bar_apply, hf, pow_one] at hd
-    exact hd
-  have h3 : d * (d - 1) = 0 := by linear_combination hd2
-  rcases mul_eq_zero.1 h3 with h0 | h1
-  · subst h0
-    exact absurd (Subtype.ext (e.trans (miyamotoXGL_zero h))) ha1
-  · have : d = 1 := sub_eq_zero.1 h1
-    subst this
-    exact Subtype.ext (e.trans (coe_z1X h).symm)
-
-theorem burnsideF429_m_Ssd_le_autStab_Pt [IsSimpleGroup (Xg h)] (hPt : IsCoatom (Pt h))
-    {K₀ : Subgroup (MulAut (Xg h))} (hinn : (MulAut.conj : Xg h →* MulAut (Xg h)).range ≤ K₀)
-    {F₂ : Subgroup (K ≃+* K)} (hF : F₂ ≤ FK h K₀) :
-    Ssd h (Psy h) (fStab_Psy h) F₂ ≤ autStab (Pt h) := by
-  intro x hx
-  have hx' : x ∈ Ssd h (Pt h) (fStab_Pt h) (FK h K₀) := Ssd_mono h (Psy_le_Pt h) hF hx
-  rw [← inf_autStab_Pt h hPt hinn] at hx'
-  exact hx'.2
-
-theorem burnsideF429_m_Ssd_le_autStab_Ln [IsSimpleGroup (Xg h)] (hLn : IsCoatom (Ln h))
-    {K₀ : Subgroup (MulAut (Xg h))} (hinn : (MulAut.conj : Xg h →* MulAut (Xg h)).range ≤ K₀)
-    {F₂ : Subgroup (K ≃+* K)} (hF : F₂ ≤ FK h K₀) :
-    Ssd h (Psy h) (fStab_Psy h) F₂ ≤ autStab (Ln h) := by
-  intro x hx
-  have hx' : x ∈ Ssd h (Ln h) (fStab_Ln h) (FK h K₀) := Ssd_mono h (Psy_le_Ln h) hF hx
-  rw [← inf_autStab_Ln h hLn hinn] at hx'
-  exact hx'.2
 
 end CFSG.Quasithin.H13.F431.Un.OL
 
@@ -162,7 +101,7 @@ open Matrix Subgroup CFSG.LocalAnalysis CFSG.LocalAnalysis.ComponentInitial
 
 theorem burnsideF429_m_unCenterProp_four_one : burnsideF429_m_UnCenterProp 4 1 := by
   intro D _ hD A _
-  obtain ⟨K, _, h, _, _, ⟨e⟩, hY⟩ := burnsideF429_m_exists_model_yamStd le_rfl hD
+  obtain ⟨K, _, h, _, _, ⟨e⟩, hY⟩ := OL.burnsideF4m_exists_model_yamStd le_rfl hD
   obtain ⟨A', hTD, hP, ⟨L⟩⟩ := exists_unNormalized h hY e A
   have hsup : A'.P1 ⊔ A'.P2 = ⊤ := by
     rcases hP with ⟨h1, h2⟩ | ⟨h1, h2⟩
@@ -174,8 +113,8 @@ theorem burnsideF429_m_unCenterProp_four_one : burnsideF429_m_UnCenterProp 4 1 :
   have := finite_aut h
   obtain ⟨F₂, hF₂⟩ := exists_isSylowTwoOf (FK h A'.K)
   have hsyl := isSylowTwoOf_Ssd_Psy h hinn hF₂
-  have hPt := burnsideF429_m_Ssd_le_autStab_Pt h hY.coatom₀ hinn hF₂.1
-  have hLn := burnsideF429_m_Ssd_le_autStab_Ln h hY.coatom₁ hinn hF₂.1
+  have hPt := OL.burnsideF4m_Ssd_le_autStab_Pt h hY.coatom₀ hinn hF₂.1
+  have hLn := OL.burnsideF4m_Ssd_le_autStab_Ln h hY.coatom₁ hinn hF₂.1
   have hT1 : Ssd h (Psy h) (fStab_Psy h) F₂ ≤ autStab A'.P1 := by
     rcases hP with ⟨h1, -⟩ | ⟨h1, -⟩ <;> rw [h1]
     exacts [hPt, hLn]
@@ -185,12 +124,12 @@ theorem burnsideF429_m_unCenterProp_four_one : burnsideF429_m_UnCenterProp 4 1 :
   refine burnsideF429_m_unCenterConcl_of_kiso L
     (burnsideF429_m_unCenterConcl_of_model A' hsyl hT1 hT2 (hinn ⟨z1X h, rfl⟩) ?_)
   intro w hw hc hw1
-  obtain ⟨a, ha, φ, hφ, rfl⟩ := burnsideF429_m_center_Ssd_le h F₂ w hw hc
+  obtain ⟨a, ha, φ, hφ, rfl⟩ := OL.burnsideF4m_center_Ssd_le h F₂ w hw hc
   rw [Subgroup.mem_bot] at hφ
   subst hφ
   rw [fa_one, mul_one] at hw1 ⊢
   have ha1 : a ≠ 1 := fun e => hw1 (by rw [e, cj_one])
-  rw [burnsideF429_m_ZX_eq_of_q2 h rfl ha ha1]
+  rw [OL.burnsideF4m_ZX_eq_of_q2 h rfl ha ha1]
   exact ⟨1, A'.K.one_mem, by rw [one_mul, inv_one, mul_one]⟩
 
 theorem burnsideF429_m_unCenterProp_four_all (f : ℕ) : burnsideF429_m_UnCenterProp 4 f := by
@@ -210,84 +149,6 @@ open Subgroup Matrix CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.Compone
 
 variable {f : ℕ} {K : Type} [Field K]
 
-theorem burnsideF429_m_twoCentralizerV (h : UnitaryFieldData 2 f K)
-    (hZ : center (hypPSU h 2 1) = ⊥) (ρ : MulAut (hypPSU h 2 1))
-    (hρk : ∃ k : ℕ, ρ ^ 2 ^ k = 1) (hρ : ∀ w ∈ Vh h, ρ * w = w * ρ) : ρ ∈ Sh h := by
-  obtain ⟨k, hk⟩ := hρk
-  obtain ⟨x, hxL, hx, hE, hF⟩ := lam_lift_of_central hZ hρ
-  have hxk : x ^ 2 ^ k = 1 :=
-    Phi_injOn_Lam (pow_mem hxL _) (one_mem _) (by rw [map_pow, hx, hk, map_one])
-  have hzz : lmat x (.inr (.inl 0)) (.inr (.inl 0)) = 1 := by
-    have h1 : (psiL h ⟨x, hxL⟩) ^ 2 ^ k = 1 := by
-      rw [← map_pow]
-      have : (⟨x, hxL⟩ : Lam h) ^ 2 ^ k = 1 := Subtype.ext hxk
-      rw [this, map_one]
-    exact eq_one_of_pow_two_pow_eq_one h h1
-  obtain ⟨hxr, hxP, -⟩ := hxL
-  have hP1 : blkP (lmat x) = 1 := by
-    ext a b
-    fin_cases a; fin_cases b
-    exact hzz
-  have hA : lmat x = blk3 1 (blkX (lmat x)) (blkY (lmat x)) 1 (blkQ (lmat x)) 1 := by
-    have h1 := eq_blk3_of_para hxP
-    have hEA : blkA (lmat x) = 1 := hE
-    have hFD : blkD (lmat x) = 1 := hF
-    rwa [hEA, hFD, hP1] at h1
-  obtain ⟨ν, -, -, hgram⟩ := x.2
-  have hg' : ((lmat x).map h.bar)ᵀ * hypGram 2 1 K * lmat x = ν • hypGram 2 1 K := hgram
-  rw [hA] at hg'
-  have hν : ν = 1 := by
-    have e := congrFun (congrFun hg' (.inl 0)) (.inr (.inr 0))
-    simp [Fintype.sum_sum_type, Matrix.mul_apply, hypGram] at e
-    exact e.symm
-  have hgram' : ((blk3 1 (blkX (lmat x)) (blkY (lmat x)) 1 (blkQ (lmat x)) 1).map h.bar)ᵀ *
-      hypGram 2 1 K * blk3 1 (blkX (lmat x)) (blkY (lmat x)) 1 (blkQ (lmat x)) 1 =
-        hypGram 2 1 K := by
-    rw [hg', hν, one_smul]
-  rw [blk3_gram_iff] at hgram'
-  obtain ⟨-, -, hXQ, hYQ⟩ := hgram'
-  set X := blkX (lmat x)
-  set Y := blkY (lmat x)
-  set Q := blkQ (lmat x)
-  have hQ : Q = -(X.map h.bar)ᵀ := by
-    rw [Matrix.map_one _ (map_zero _) (map_one _), Matrix.transpose_one, Matrix.one_mul,
-      Matrix.mul_one] at hXQ
-    rw [eq_neg_iff_add_eq_zero, add_comm]
-    exact hXQ
-  set v : Fin 2 → K := fun i => X i 0 with hv
-  have hXv : X = replicateCol (Fin 1) v := by
-    ext i l
-    fin_cases l
-    rfl
-  have hQv : Q = replicateRow (Fin 1) fun j => -h.bar (v j) := by
-    ext l j
-    fin_cases l
-    rw [hQ]
-    simp [hv]
-  have hcon : Y + (Y.map h.bar)ᵀ = -vecMulVec v fun j => h.bar (v j) := by
-    have := h.charP
-    rw [Matrix.map_one _ (map_zero _) (map_one _), Matrix.transpose_one, Matrix.mul_one,
-      Matrix.one_mul] at hYQ
-    rw [hQv] at hYQ
-    ext i j
-    have e := congrFun (congrFun hYQ i) j
-    simp [Matrix.mul_apply, vecMulVec, h.bar_bar] at e ⊢
-    linear_combination e
-  have hAN : lmat x = oddUni h v Y := by
-    rw [hA, hXv, hQv]
-    rfl
-  obtain ⟨g, hg, hgm⟩ := exists_mem_Ssub hcon
-  have hxg : x = inlG g := by
-    apply Subtype.ext
-    apply SemidirectProduct.ext
-    · apply Units.ext
-      change lmat x = mat g
-      rw [hgm, hAN]
-    · rw [hxr]
-      rfl
-  rw [← hx, hxg, Phi_inlG]
-  exact ⟨g, hg, rfl⟩
-
 end CFSG.LocalAnalysis.EvenBN.U5
 
 namespace CFSG.Quasithin.H13.F431.Un.OL5
@@ -302,45 +163,6 @@ open Matrix Subgroup CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.Compone
 variable {f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K)
 
 section Center
-
-include h in
-theorem burnsideF429_m_center_T5 {K₀ : Subgroup (MulAut (hypPSU h 2 1))} (hinn : Pi h ≤ K₀)
-    {F₂ : Subgroup (K ≃+* K)}
-    (hT2 : IsPGroup 2 ↥(Ssd5 h (hypProjUnitriangular h 2 1) (fStab5_U h) F₂))
-    {w : MulAut (hypPSU h 2 1)} (hw : w ∈ Ssd5 h (hypProjUnitriangular h 2 1) (fStab5_U h) F₂)
-    (hc : ∀ y ∈ Ssd5 h (hypProjUnitriangular h 2 1) (fStab5_U h) F₂, y * w = w * y)
-    (hw1 : w ≠ 1) :
-    ∃ m ∈ K₀ ⊓ autStab (u5PtP h), m * cj5 h (z5Y h) * m⁻¹ = w := by
-  have hZ := u5_center_eq_bot h
-  have hinj := CFSG.RankThree.PartOne.U5K.Hyp.conj_injective hZ
-  obtain ⟨k, hk⟩ := hT2 ⟨w, hw⟩
-  have hk' : w ^ 2 ^ k = 1 := congrArg Subtype.val hk
-  have hVT : ∀ v ∈ Vh h, v ∈ Ssd5 h (hypProjUnitriangular h 2 1) (fStab5_U h) F₂ := by
-    intro v hv
-    have : v ∈ Ssd5 h (hypProjUnitriangular h 2 1) (fStab5_U h) ⊥ := by
-      rw [Ssd5_bot_eq_Uh]
-      exact Sh_le_Uh (Vh_le_Sh hv)
-    exact Ssd5_mono h le_rfl bot_le this
-  have hwS : w ∈ Sh h :=
-    burnsideF429_m_twoCentralizerV h hZ w ⟨k, hk'⟩ (fun v hv => (hc v (hVT v hv)).symm)
-  obtain ⟨g, hg, rfl⟩ := hwS
-  set y : hypPSU h 2 1 := hypProj h 2 1 g with hy
-  have hyU : y ∈ hypProjUnitriangular h 2 1 := ⟨g, Ssub_le_Usub hg, rfl⟩
-  have hcomm : ∀ u ∈ hypProjUnitriangular h 2 1, u * y = y * u := by
-    intro u hu
-    have hcu : cj5 h u ∈ Ssd5 h (hypProjUnitriangular h 2 1) (fStab5_U h) F₂ :=
-      cj5_mem_Ssd5 h hu
-    have := hc _ hcu
-    apply hinj
-    rw [map_mul, map_mul]
-    exact this
-  have hy1 : y ≠ 1 := fun e => hw1 (by
-    change MulAut.conj y = 1
-    rw [e, map_one])
-  obtain ⟨b, hb, e⟩ := center_Y hyU hcomm hy1
-  refine ⟨cj5 h b, ⟨hinn ⟨b, rfl⟩, cj5_mem_autStab h hb.1⟩, ?_⟩
-  rw [← cj5_inv, ← cj5_mul, ← cj5_mul, e]
-  rfl
 
 end Center
 
@@ -528,21 +350,6 @@ theorem burnsideF429_m_exists_normalized5 {K' : Subgroup (MulAut (hypPSU h 2 1))
   exact IsSylowTwoOf.map_equiv (MulAut.conj g) hT
 
 include h in
-theorem burnsideF429_m_lab5_perm {g : MulAut (hypPSU h 2 1)}
-    (hg : g ∈ autStab (hypProjUnitriangular h 2 1)) :
-    ((u5PtP h).map g.toMonoidHom = u5PtP h ∧ (u5LnP h).map g.toMonoidHom = u5LnP h) ∨
-      ((u5PtP h).map g.toMonoidHom = u5LnP h ∧ (u5LnP h).map g.toMonoidHom = u5PtP h) := by
-  have hY := u5_yamStd (h := h)
-  have hne : (u5PtP h).map g.toMonoidHom ≠ (u5LnP h).map g.toMonoidHom := fun e =>
-    hY.ne (Subgroup.map_injective g.injective e)
-  rcases lab5_map_eq h hg hY.coatom₀ hY.le₀ with h1 | h1 <;>
-    rcases lab5_map_eq h hg hY.coatom₁ hY.le₁ with h2 | h2
-  · exact absurd (h1.trans h2.symm) hne
-  · exact Or.inl ⟨h1, h2⟩
-  · exact Or.inr ⟨h1, h2⟩
-  · exact absurd (h1.trans h2.symm) hne
-
-include h in
 theorem burnsideF429_m_un5_exists_normalized2 {A' : LieAmalgamExt (hypPSU h 2 1)}
     (hTD : A'.TD = hypProjUnitriangular h 2 1)
     (hP : (A'.P1 = u5PtP h ∧ A'.P2 = u5LnP h) ∨ (A'.P1 = u5LnP h ∧ A'.P2 = u5PtP h))
@@ -556,7 +363,7 @@ theorem burnsideF429_m_un5_exists_normalized2 {A' : LieAmalgamExt (hypPSU h 2 1)
   obtain ⟨g, hg, F₂, hsyl⟩ := burnsideF429_m_exists_normalized5 h (K' := A'.K) hinn
   have hgU : (hypProjUnitriangular h 2 1).map g.toMonoidHom = hypProjUnitriangular h 2 1 :=
     (AG.mem_autStab_iff_map_eq g _).1 hg
-  have hperm := burnsideF429_m_lab5_perm h hg
+  have hperm := burnsideF4m_lab5_perm h hg
   let E : LieExt (hypPSU h 2 1) A'.N1 A'.N2 := A'.toLieExt
   refine ⟨(E.congr g).toLieAmalgamExt, ?_, ?_, ⟨(E.congrOfLocIso g _ rfl).toKIso⟩, F₂, ?_⟩
   · show A'.TD.map g.toMonoidHom = _
@@ -619,7 +426,7 @@ theorem burnsideF429_m_unCenterProp_five_all (f : ℕ) : burnsideF429_m_UnCenter
   refine burnsideF429_m_unCenterConcl_of_kiso L1 (burnsideF429_m_unCenterConcl_of_kiso L2
     (burnsideF429_m_unCenterConcl_of_model A'' hsyl hT1 hT2 (hinn'' ⟨z5Y h, rfl⟩) ?_))
   intro w hw hc hw1
-  obtain ⟨m, hm, hme⟩ := burnsideF429_m_center_T5 h hinn'' hsyl.2.1 hw hc hw1
+  obtain ⟨m, hm, hme⟩ := OL5.burnsideF4m_center_T5 h hinn'' hsyl.2.1 hw hc hw1
   exact ⟨m, hm.1, hme⟩
 
 end Main
@@ -629,31 +436,6 @@ end CFSG.Quasithin.H13.F431.Un
 namespace CFSG.ASVolI
 
 open CFSG.Open CFSG.ASVolI.ChF
-
-theorem burnsideF429_jb_exists_two_elt {E : Type} [Group E] {H B P₁ P₂ : Subgroup E}
-    (hP : IsLieParabolics 2 H B P₁ P₂) : ∃ x ∈ H, x ≠ 1 ∧ ∃ k : ℕ, orderOf x = 2 ^ k := by
-  obtain ⟨⟨S, ⟨hSH, hSp, -⟩, hB⟩, -, -, hmax⟩ := hP
-  obtain ⟨hBP1, hP1H, hP1ne, -⟩ := (hmax P₁).mpr (Or.inl rfl)
-  by_contra hcon
-  push Not at hcon
-  have hS : S = ⊥ := by
-    rw [eq_bot_iff]
-    intro x hx
-    rw [Subgroup.mem_bot]
-    by_contra hx1
-    obtain ⟨k, hk⟩ := IsPGroup.iff_orderOf.mp hSp ⟨x, hx⟩
-    exact hcon x (hSH hx) hx1 k (by rw [← Subgroup.orderOf_mk x hx]; exact hk)
-  have hBH : B = H := by
-    rw [hB, hS, Subgroup.normalizer_eq_top, inf_top_eq]
-  exact hP1ne (le_antisymm hP1H (by rw [← hBH]; exact hBP1))
-
-theorem burnsideF429_jb_parabolics (hcompat : NativeChartCompatibilityGoal) {κ : GLKind} {p f : ℕ}
-    {E : Type} [Group E] {Gp M₁ M₂ : Subgroup E} (hyp : HypF_4_4 κ p f Gp M₁ M₂) :
-    IsLieParabolics p Gp (Gp ⊓ (M₁ ⊓ M₂)) (Gp ⊓ M₁) (Gp ⊓ M₂) := by
-  obtain ⟨h1, h2, h3⟩ := hyp.toHypF_4_4g.chart_matches
-  have hlp := (hcompat κ p f E Gp hyp.toHypF_4_4g.chart).1
-  rw [← h1, ← h2, ← h3] at hlp
-  exact hlp
 
 end CFSG.ASVolI
 
@@ -722,16 +504,6 @@ theorem burnsideF429_m_center_mem_of_center_T [Finite K] {T I N : Subgroup K} {z
   rw [hconj]
   exact hI.conj_mem _ hw₀I' _
 
-theorem burnsideF429_m_eq_of_sylow_le {G : Type*} [Group G] [Finite G] {S H P : Subgroup G}
-    (hS : IsSylowTwoOf S H) (hP : IsPGroup 2 P) (hSP : S ≤ P) (hPH : P ≤ H) : P = S := by
-  obtain ⟨x, -, hx⟩ := F7.isSylowTwoOf_exists_conj_le hS hPH hP
-  have h1 : Nat.card P ≤ Nat.card S := by
-    have := Subgroup.card_le_of_le hx
-    have e : Nat.card ↥(conjSub x S) = Nat.card ↥S :=
-      Subgroup.card_map_of_injective (MulAut.conj x).injective
-    rwa [e] at this
-  exact (Subgroup.eq_of_le_of_card_ge hSP h1).symm
-
 theorem burnsideF429_m_ctr_le_of_transport {E : Type} [Group E] [Finite E] (θ : E ≃* K)
     {Gp M₁ M₂ : Subgroup E} (hGp : Gp.Normal) {T : Subgroup K} (hT : IsSylowTwoOf T ⊤)
     (hTM : T.comap θ.toMonoidHom ≤ M₁ ⊓ M₂)
@@ -760,7 +532,7 @@ theorem burnsideF429_m_ctr_le_of_transport {E : Type} [Group E] [Finite E] (θ :
     rw [mem_conjSub] at hy
     have := (M₁ ⊓ M₂).mul_mem ((M₁ ⊓ M₂).mul_mem hc (hTM hy)) ((M₁ ⊓ M₂).inv_mem hc)
     simpa [mul_assoc] using this
-  have heq : conjSub c T' = Tb := burnsideF429_m_eq_of_sylow_le hTb hcp hle hcle
+  have heq : conjSub c T' = Tb := burnsideF4m_eq_of_sylow_le hTb hcp hle hcle
   have hxT : x ∈ conjSub c T' := heq ▸ hx.1
   have hx' : c⁻¹ * x * c ∈ T' := mem_conjSub.mp hxT
   have hx'c : ∀ y ∈ T', y * (c⁻¹ * x * c) = (c⁻¹ * x * c) * y := by
@@ -790,31 +562,6 @@ section Bridge
 set_option linter.unusedSectionVars false
 
 variable {κ : GLKind} {f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : Subgroup E}
-
-theorem burnsideF429_m_mem_of_odd [Gp.Normal] [Finite E] (hodd : Odd Gp.index) {Tb H : Subgroup E}
-    (hTb : IsSylowTwoOf Tb H) {x : E} (hx : x ∈ Tb) : x ∈ Gp := by
-  obtain ⟨k, hk⟩ := IsPGroup.iff_orderOf.mp hTb.2.1 ⟨x, hx⟩
-  refine burnsideF4d_two_elt_mem hodd (k := k) ?_
-  rw [Subgroup.orderOf_mk] at hk
-  rw [← hk]
-  exact pow_orderOf_eq_one x
-
-theorem burnsideF429_m_not_odd [Finite E] (hyp : HypF_4_4 κ 2 f Gp M₁ M₂) {TD : Subgroup ↥Gp}
-    (hyam : IsYAmalgamPair TD (M₁.subgroupOf Gp) (M₂.subgroupOf Gp)) (hodd : ¬ Odd Gp.index) :
-    ¬ Odd (Nat.card ↥(burnsideF4d_lieExtE hyp.toHypF_4_4g hyam).K / Nat.card ↥Gp) := by
-  have := hyp.normal
-  have hinj : Function.Injective (burnsideF4d_rho Gp) :=
-    burnsideF4d_rho_injective hyp.centralizer_trivial
-  have hK : Nat.card ↥(burnsideF4d_lieExtE hyp.toHypF_4_4g hyam).K = Nat.card E := by
-    have : (burnsideF4d_lieExtE hyp.toHypF_4_4g hyam).K = (burnsideF4d_rho Gp).range :=
-      burnsideF4d_K_eq hyp.toHypF_4_4g hyam
-    rw [this, ← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv]
-  rw [hK]
-  have := Subgroup.card_mul_index Gp
-  have hpos : 0 < Nat.card ↥Gp := Nat.card_pos
-  rw [show Nat.card E / Nat.card ↥Gp = Gp.index by
-    rw [← this, Nat.mul_div_cancel_left _ hpos]]
-  exact hodd
 
 theorem burnsideF429_m_ctr_le_of_lieExt [Finite E] (hyp : HypF_4_4 κ 2 f Gp M₁ M₂)
     {TD : Subgroup ↥Gp} (hyam : IsYAmalgamPair TD (M₁.subgroupOf Gp) (M₂.subgroupOf Gp))
@@ -849,8 +596,8 @@ theorem burnsideF429_m_ctr_le_of_lieExt [Finite E] (hyp : HypF_4_4 κ 2 f Gp M�
     exact ⟨hinj he1e ▸ he1, hinj he2e ▸ he2⟩
   have hInorm : (Gp.map θ.toMonoidHom).Normal :=
     Subgroup.Normal.map inferInstance _ θ.surjective
-  obtain ⟨j, hjG, hj1, k, hk⟩ := burnsideF429_jb_exists_two_elt
-    (burnsideF429_jb_parabolics ChF.nativeChartCompatibility hyp)
+  obtain ⟨j, hjG, hj1, k, hk⟩ := burnsideF4jb_exists_two_elt
+    (burnsideF4j_parabolics ChF.nativeChartCompatibility hyp)
   have hTI : T ⊓ Gp.map θ.toMonoidHom ≠ ⊥ :=
     burnsideF429_m_inf_normal_ne_bot hT hInorm (Subgroup.mem_map_of_mem θ.toMonoidHom hjG)
       (fun h => hj1 (θ.injective (h.trans (map_one θ).symm)))
@@ -863,11 +610,11 @@ theorem burnsideF429_m_ctr_le_G2 (hyp : HypF_4_4 .G2 2 f Gp M₁ M₂) (hf : 2 �
   have := hyp.finite
   have := hyp.normal
   by_cases hodd : Odd Gp.index
-  · exact burnsideF429_m_mem_of_odd hodd hTb hx.1
+  · exact burnsideF4m_mem_of_odd hodd hTb hx.1
   obtain ⟨K, fK, finK, hcard, marking, h1, h2⟩ := burnsideF4g_chart_G2 hyp.toHypF_4_4g
   let := fK
   have := finK
-  have : CharP K 2 := burnsideF4f_charP_of_card (by omega) hcard
+  have : CharP K 2 := burnsideB49_charP_two (by omega) hcard
   have hK3 : 3 ≤ Nat.card K := by
     rw [hcard]
     have : 2 ^ 2 ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
@@ -876,7 +623,7 @@ theorem burnsideF429_m_ctr_le_G2 (hyp : HypF_4_4 .G2 2 f Gp M₁ M₂) (hf : 2 �
   rw [← h1, ← h2] at hTD
   have hmodel := burnsideF4g_lieModel_G2 hf hyp.model
   obtain ⟨T, S, g, z, I, hO | hO⟩ := G2.f431TwoOutLieProp_g2 f ↥Gp hmodel
-    (burnsideF4d_lieExtE hyp.toHypF_4_4g hTD).toLieAmalgamExt (burnsideF429_m_not_odd hyp hTD hodd)
+    (burnsideF4d_lieExtE hyp.toHypF_4_4g hTD).toLieAmalgamExt (burnsideF4m_not_odd hyp hTD hodd)
   · exact burnsideF429_m_ctr_le_of_lieExt hyp hTD hO.sylow hO.T_le hO.T_le' hO.center_T hTb hx
   · exact burnsideF429_m_ctr_le_of_lieExt hyp hTD hO.sylow hO.T_le' hO.T_le hO.center_T hTb hx
 
@@ -885,7 +632,7 @@ theorem burnsideF429_m_ctr_le_D4tw (hyp : HypF_4_4 .D4tw 2 f Gp M₁ M₂)
   have := hyp.finite
   have := hyp.normal
   by_cases hodd : Odd Gp.index
-  · exact burnsideF429_m_mem_of_odd hodd hTb hx.1
+  · exact burnsideF4m_mem_of_odd hodd hTb hx.1
   obtain ⟨K, fK, finK, sigma, hscope, marking, h1, h2⟩ := burnsideF4g_chart_D4tw hyp.toHypF_4_4g
   let := fK
   have := finK
@@ -894,7 +641,7 @@ theorem burnsideF429_m_ctr_le_D4tw (hyp : HypF_4_4 .D4tw 2 f Gp M₁ M₂)
   have hmodel := burnsideF4g_lieModel_D4tw hyp.model
   have hf1 : 1 ≤ f := hyp.model.2.1
   obtain ⟨T, S, g, z, I, hO | hO⟩ := D4q.f431TwoOutLieProp_d4q f hf1 ↥Gp hmodel
-    (burnsideF4d_lieExtE hyp.toHypF_4_4g hTD).toLieAmalgamExt (burnsideF429_m_not_odd hyp hTD hodd)
+    (burnsideF4d_lieExtE hyp.toHypF_4_4g hTD).toLieAmalgamExt (burnsideF4m_not_odd hyp hTD hodd)
   · exact burnsideF429_m_ctr_le_of_lieExt hyp hTD hO.sylow hO.T_le hO.T_le' hO.center_T hTb hx
   · exact burnsideF429_m_ctr_le_of_lieExt hyp hTD hO.sylow hO.T_le' hO.T_le hO.center_T hTb hx
 
@@ -918,13 +665,13 @@ theorem burnsideF429_m_ctr_le_U4_all (hyp : HypF_4_4 .U4 2 f Gp M₁ M₂)
   have := hyp.finite
   have := hyp.normal
   by_cases hodd : Odd Gp.index
-  · exact burnsideF429_m_mem_of_odd hodd hTb hx.1
+  · exact burnsideF4m_mem_of_odd hodd hTb hx.1
   obtain ⟨marking, h1, h2⟩ := burnsideF4g_marking (c := .U4) hyp.toHypF_4_4g
   obtain ⟨TD, hTD⟩ := burnsideF4g_yamU4 marking
   rw [← h1, ← h2] at hTD
   have hmodel := burnsideF4g_lieModel_U4 hyp.model
   obtain ⟨T, N, z, hT, hT1, hT2, hcen⟩ := Un.burnsideF429_m_unCenterProp_four_all f ↥Gp hmodel
-    (burnsideF4d_lieExtE hyp.toHypF_4_4g hTD).toLieAmalgamExt (burnsideF429_m_not_odd hyp hTD hodd)
+    (burnsideF4d_lieExtE hyp.toHypF_4_4g hTD).toLieAmalgamExt (burnsideF4m_not_odd hyp hTD hodd)
   exact burnsideF429_m_ctr_le_of_lieExt hyp hTD hT hT1 hT2 hcen hTb hx
 
 theorem burnsideF429_m_ctr_le_U5_all (hyp : HypF_4_4 .U5 2 f Gp M₁ M₂)
@@ -932,13 +679,13 @@ theorem burnsideF429_m_ctr_le_U5_all (hyp : HypF_4_4 .U5 2 f Gp M₁ M₂)
   have := hyp.finite
   have := hyp.normal
   by_cases hodd : Odd Gp.index
-  · exact burnsideF429_m_mem_of_odd hodd hTb hx.1
+  · exact burnsideF4m_mem_of_odd hodd hTb hx.1
   obtain ⟨marking, h1, h2⟩ := burnsideF4g_marking (c := .U5) hyp.toHypF_4_4g
   obtain ⟨TD, hTD⟩ := burnsideF4g_yamU5 marking
   rw [← h1, ← h2] at hTD
   have hmodel := burnsideF4g_lieModel_U5 hyp.model
   obtain ⟨T, N, z, hT, hT1, hT2, hcen⟩ := Un.burnsideF429_m_unCenterProp_five_all f ↥Gp hmodel
-    (burnsideF4d_lieExtE hyp.toHypF_4_4g hTD).toLieAmalgamExt (burnsideF429_m_not_odd hyp hTD hodd)
+    (burnsideF4d_lieExtE hyp.toHypF_4_4g hTD).toLieAmalgamExt (burnsideF4m_not_odd hyp hTD hodd)
   exact burnsideF429_m_ctr_le_of_lieExt hyp hTD hT hT1 hT2 hcen hTb hx
 
 end Final

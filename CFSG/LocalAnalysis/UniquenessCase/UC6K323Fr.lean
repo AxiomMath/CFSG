@@ -172,7 +172,8 @@ theorem pow_pred_eq_one {g : GL (Fin 3) (ZMod p)} {n : ℕ} (hn : 0 < n) (hpn : 
     have hMw : M *ᵥ (s • z + t • v + r • u) = s • z + t • v + r • u := by
       have h1 : M = N + 1 := by rw [hN]; abel
       rw [h1, Matrix.add_mulVec, hNw, Matrix.one_mulVec, zero_add]
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, hMw, Matrix.one_mulVec]
+    rw [Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply,
+      hMw, Matrix.one_mulVec]
   exact Units.ext hM1
 
 theorem false_of_fixed_outside {g y : GL (Fin 3) (ZMod p)} {n : ℕ} (horder : orderOf g = n)

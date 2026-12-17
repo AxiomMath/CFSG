@@ -1,6 +1,11 @@
 module
 
 public import CFSG.GH74.GLS.Balance.Step4Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -162,8 +167,8 @@ theorem decomp (H : OrbitHyp A S K₀) {g : X} (hg : g ∈ compProd S) :
       rcases CFSG.LocalCores.distinct_components_commute (H.comp K hK) H.isComponent_K₀ with h | h
       · exact absurd h hKK
       · exact Subgroup.commutator_eq_bot_iff_le_centralizer.mp h
-  obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute (H := K₀)
-    (K := compProd S ⊓ centralizer (K₀ : Set X))
+  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_comm (A := K₀)
+    (B := compProd S ⊓ centralizer (K₀ : Set X))
     (fun a ha b hb => mem_centralizer_iff.mp hb.2 a ha) (hle hg)
   exact ⟨a, ha, b, hb, rfl⟩
 
@@ -195,7 +200,7 @@ theorem exists_part (H : OrbitHyp A S K₀) (hO : pPrimeCore 2 X = ⊥) :
   obtain ⟨a, ha, b, hb, rfl⟩ := H.decomp (H.P_le hp)
   have hanc : a ∉ centralizer (K₀ : Set X) := fun h => hpc (mul_mem h hb.2)
   have hab : Commute a b := mem_centralizer_iff.mp hb.2 a ha
-  obtain ⟨m, hm⟩ := exists_pow_eq_one_of_mem A.P_two hp
+  obtain ⟨m, hm⟩ := pgroup_elt A.P_two hp
   rw [hab.mul_pow] at hm
   have h1 : a ^ (2 ^ m) ∈ layerZ X := by
     have hbm : b ^ (2 ^ m) ∈ compProd S ⊓ centralizer (K₀ : Set X) :=
@@ -204,7 +209,7 @@ theorem exists_part (H : OrbitHyp A S K₀) (hO : pPrimeCore 2 X = ⊥) :
     have : a ^ (2 ^ m) ∈ K₀ ⊓ centralizer (K₀ : Set X) :=
       ⟨K₀.pow_mem ha _, by rw [e]; exact (centralizer (K₀ : Set X)).inv_mem hbm.2⟩
     exact inf_centralizer_le_layerZ H.isComponent_K₀ this
-  obtain ⟨j, hj⟩ := exists_pow_eq_one_of_mem (layerZ_isPGroup hO) h1
+  obtain ⟨j, hj⟩ := pgroup_elt (layerZ_isPGroup hO) h1
   exact ⟨a, ha, b, hb, hp, hanc, m + j, by rw [pow_add, pow_mul]; exact hj⟩
 
 theorem conjElt_comm_le (H : OrbitHyp A S K₀) {a b : X} (ha : a ∈ K₀)
@@ -271,10 +276,10 @@ theorem orbit_lemma [Finite X] (hx : orderOf x = 2) (hO : pPrimeCore 2 X = ⊥) 
   have h2 : ∀ y ∈ (Set.range (conjElt A.w a) ∪ (layerZ X : Set X)), ∃ k : ℕ, y ^ (2 ^ k) = 1 := by
     rintro y (⟨n, rfl⟩ | hy)
     · exact ⟨m, conjElt_pow hm n⟩
-    · exact exists_pow_eq_one_of_mem hZ2 hy
+    · exact pgroup_elt hZ2 hy
   have hwT : A.w ∈ normalizer
       ((Subgroup.closure (Set.range (conjElt A.w a) ∪ (layerZ X : Set X)) : Subgroup X) : Set X) := by
-    refine mem_normalizer_closure fun y hy => ?_
+    refine mem_normalizer_of_maps_gens fun y hy => ?_
     rcases hy with ⟨n, rfl⟩ | hy
     · rw [conjElt_succ]
       exact Subgroup.subset_closure (Or.inl ⟨n + 1, rfl⟩)
@@ -283,7 +288,7 @@ theorem orbit_lemma [Finite X] (hx : orderOf x = 2) (hO : pPrimeCore 2 X = ⊥) 
   have hz1Z : a⁻¹ * (x * a * x⁻¹) ∈ layerZ X := inf_centralizer_le_layerZ H.isComponent_K₀ hz1
   have hxT : x ∈ normalizer
       ((Subgroup.closure (Set.range (conjElt A.w a) ∪ (layerZ X : Set X)) : Subgroup X) : Set X) := by
-    refine mem_normalizer_closure fun y hy => ?_
+    refine mem_normalizer_of_maps_gens fun y hy => ?_
     rcases hy with ⟨n, rfl⟩ | hy
     · have e : x * a * x⁻¹ = a * (a⁻¹ * (x * a * x⁻¹)) := by group
       have : x * conjElt A.w a n * x⁻¹ = conjElt A.w a n *
@@ -295,7 +300,7 @@ theorem orbit_lemma [Finite X] (hx : orderOf x = 2) (hO : pPrimeCore 2 X = ⊥) 
       exact mul_mem (Subgroup.subset_closure (Or.inl ⟨n, rfl⟩))
         (Subgroup.subset_closure (Or.inr (hZn.conj_mem _ hz1Z (A.w ^ n))))
     · exact Subgroup.subset_closure (Or.inr (hZn.conj_mem y hy x))
-  have hT := A.abelian hx _ (isPGroup_closure_of_commute hcomm h2) (closure_comm hcomm) hwT hxT
+  have hT := A.abelian hx _ (isPGroup_closure_of_commute hcomm h2) (Stage2.Signalizer.Odd87.closure_comm hcomm) hwT hxT
   have h0 : a ∈ Subgroup.closure (Set.range (conjElt A.w a) ∪ (layerZ X : Set X)) :=
     Subgroup.subset_closure (Or.inl ⟨0, conjElt_zero _ _⟩)
   have hwa : A.w * a = a * A.w :=

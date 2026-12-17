@@ -3,7 +3,11 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3MixedL3BA1
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3MixedL3BA2
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3MixedL3BB1
-public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3MixedL3BB2
+public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3MixedL3BB2A
+public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3MixedL3BB2BAA
+public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3MixedL3BB2BABABA
+public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3MixedL3BB2BABABB
+public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3MixedL3BB2C
 
 public section
 
@@ -41,7 +45,7 @@ theorem s16h_e3_l3_mixed_three_ne_bot_false
     hcomp hthin hZ hbad hrow hL3
   rcases Nat.lt_or_ge (rk ↥(commSub ⊤ (lBar ⊥ V h.hyp151.isElemAbelian L) ⊓
       fixV (lBar ⊥ V h.hyp151.isElemAbelian L))) 3 with hlt | hge
-  · exact s16h_e3_l3_three_ne_bot_dim_le_two_false D S hσ hJP h hs2 ht ht2 ht1 htr hW
+  · exact s16h_e3_l3_three_ne_bot_dim_le_two_false_aux D S hσ hJP h hs2 ht ht2 ht1 htr hW
       hcomp hthin hZ hbad hrow hL3 (by omega)
       (s16h_e3_l3_three_ne_bot_dim_le_two_sig D S hσ hJP h hs2 ht ht2 ht1 htr hW
         hcomp hthin hZ hbad hrow hL3 (by omega))

@@ -203,7 +203,7 @@ theorem graphLike_lin {F : Type} [Field F] [Finite F] (hF : Nat.card F % 4 = 3)
     GoodFixedCentral (Nat.card F = 3) α ∨ IsExoticLin (StatedSL 4 F) α := by
   obtain ⟨g, hgt, hact⟩ := h
   have hodd : Odd (Nat.card F) := Nat.odd_iff.2 (by omega)
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   have hdetg : (g : Matrix (Fin 4) (Fin 4) F).det ≠ 0 := (Matrix.isUnits_det_units g).ne_zero
   rcases hgt with hsym | hskew
   · by_cases hsq : IsSquare (g : Matrix (Fin 4) (Fin 4) F).det

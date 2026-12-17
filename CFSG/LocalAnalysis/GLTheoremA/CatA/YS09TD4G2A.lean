@@ -14,6 +14,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.CrossChar
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.LocalAnalysis.StandardType.ChevTwoMarking
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.LocalAnalysis.StandardType.ChevTwoMarking
 
 public section
 
@@ -83,116 +85,12 @@ end Field
 abbrev td4g2C (K : Type) [Field K] (σ : K ≃+* K) : Type :=
   CFSG.LieType.Chevalley.graphFixedRootGroup CFSG.Blueprint.Chevalley.TwistTag.D4 K σ.toRingHom
 
-theorem td4g2_td4_of_catalog {S : Type} [Group S] (h : catalogIs S (onLie isTrialityD4Big)) :
-    ∃ (q : TauCeti.PrimePower) (hv : (TauCeti.LieTypeIndex.trialityD4 q).Valid),
-      2 < q.card ∧ ¬ 3 ∣ q.card ∧
-        Nonempty (S ≃* TauCeti.ValidLieTypeIndex.Group ⟨.trialityD4 q, hv⟩) := by
-  obtain ⟨d, hv, hP, ⟨e⟩⟩ := CFSG.LocalAnalysis.GLTheoremA.CatB.exists_lieIndex h
-  cases d with
-  | trialityD4 q =>
-    obtain ⟨h1, h2⟩ := hP
-    exact ⟨q, hv, h1, h2, ⟨e⟩⟩
-  | _ => exact hP.elim
-
-theorem td4g2_blueprint_model {S : Type} [Group S] {q : TauCeti.PrimePower}
-    (hv : (TauCeti.LieTypeIndex.trialityD4 q).Valid)
-    (e : S ≃* TauCeti.ValidLieTypeIndex.Group ⟨.trialityD4 q, hv⟩) :
-    CFSG.Blueprint.LieModel S .trialityD4 0 q.p q.exponent := by
-  have : Fact q.p.Prime := ⟨q.prime_p⟩
-  have hto : 0 < (CFSG.Blueprint.Chevalley.TwistTag.D4).order := by decide
-  have hKc : Nat.card (GaloisField q.p (q.exponent * (CFSG.Blueprint.Chevalley.TwistTag.D4).order)) =
-      (q.p ^ q.exponent) ^ (CFSG.Blueprint.Chevalley.TwistTag.D4).order := by
-    rw [GaloisField.card _ _ (Nat.mul_ne_zero q.exponent_pos.ne' hto.ne'), pow_mul]
-  obtain ⟨b⟩ := CFSG.TauCetiBridge.Even.chevalleyBridgesAll.trialityD4 q hv
-    (GaloisField q.p (q.exponent * (CFSG.Blueprint.Chevalley.TwistTag.D4).order))
-    (by rw [hKc, TauCeti.PrimePower.card_def]) (iterateFrobenius _ q.p q.exponent)
-    (fun x => by rw [iterateFrobenius_def, TauCeti.PrimePower.card_def])
-  have hC : CFSG.Blueprint.ChevalleyExceptionalModel S .trialityD4 q.p q.exponent :=
-    ⟨⟨q.prime_p, q.exponent_pos, rfl⟩,
-      GaloisField q.p (q.exponent * (CFSG.Blueprint.Chevalley.TwistTag.D4).order), inferInstance,
-      inferInstance, hKc, iterateFrobenius _ q.p q.exponent,
-      fun x => by rw [iterateFrobenius_def], ⟨e.trans b.symm⟩⟩
-  exact Or.inr (Or.inl ⟨rfl, by simp [CFSG.Blueprint.chevalleyExceptionalTags], hC⟩)
-
-theorem td4g2_order {S : Type} [Group S] {q : TauCeti.PrimePower}
-    (hv : (TauCeti.LieTypeIndex.trialityD4 q).Valid)
-    (e : S ≃* TauCeti.ValidLieTypeIndex.Group ⟨.trialityD4 q, hv⟩) :
-    Finite S ∧ (Nat.card S).factorization q.p = 12 * q.exponent := by
-  have hL := td4g2_blueprint_model hv e
-  obtain ⟨hfin, -, hfac⟩ := CFSG.ComponentClassification.CatLeafProof.lieOrderFormulasInput S
-    .trialityD4 0 q.p q.exponent (CFSG.Blueprint.LieModel.admissible hL) hL
-  exact ⟨hfin, hfac⟩
-
-theorem td4g2_odd_false {S : Type} [Group S] {q : TauCeti.PrimePower}
-    (hv : (TauCeti.LieTypeIndex.trialityD4 q).Valid) (hp : q.p ≠ 2)
-    (e : S ≃* TauCeti.ValidLieTypeIndex.Group ⟨.trialityD4 q, hv⟩) (hchev : IsChevSimple 2 S) :
-    False := by
-  have : Fact q.p.Prime := ⟨q.prime_p⟩
-  have hodd := td4g2_blueprint_model hv e
-  have hadm := CFSG.Blueprint.LieModel.admissible hodd
-  have hO := CFSG.ComponentClassification.CatLeafProof.lieOrderFormulasInput
-  have hcard := (hO S .trialityD4 0 q.p q.exponent hadm hodd).2.1
-  have hp3 : 3 ≤ q.p := by
-    have := q.prime_p.two_le
-    omega
-  have hQ : 3 ≤ q.p ^ q.exponent := le_trans hp3 (Nat.le_self_pow q.exponent_pos.ne' _)
-  have hNS : Nat.card S = (q.p ^ q.exponent) ^ 12 * ((q.p ^ q.exponent) ^ 8 + (q.p ^ q.exponent) ^ 4 + 1) *
-      ((q.p ^ q.exponent) ^ 6 - 1) * ((q.p ^ q.exponent) ^ 2 - 1) := by
-    simpa [CFSG.ComponentClassification.CatLeaf.lieOrderDivisor,
-      CFSG.ComponentClassification.CatLeaf.lieOrderNumerator] using hcard
-  have hbig : 3 ^ 12 ≤ Nat.card S := by
-    rw [hNS]
-    have h6 : 2 ≤ (q.p ^ q.exponent) ^ 6 := le_trans (by omega) (Nat.pow_le_pow_left hQ 6)
-    have h2 : 2 ≤ (q.p ^ q.exponent) ^ 2 := le_trans (by omega) (Nat.pow_le_pow_left hQ 2)
-    have hX : 0 < ((q.p ^ q.exponent) ^ 8 + (q.p ^ q.exponent) ^ 4 + 1) *
-        ((q.p ^ q.exponent) ^ 6 - 1) * ((q.p ^ q.exponent) ^ 2 - 1) :=
-      Nat.mul_pos (Nat.mul_pos (by omega) (by omega)) (by omega)
-    have h12 : 3 ^ 12 ≤ (q.p ^ q.exponent) ^ 12 := Nat.pow_le_pow_left hQ 12
-    calc 3 ^ 12 ≤ (q.p ^ q.exponent) ^ 12 := h12
-      _ ≤ (q.p ^ q.exponent) ^ 12 * (((q.p ^ q.exponent) ^ 8 + (q.p ^ q.exponent) ^ 4 + 1) *
-          ((q.p ^ q.exponent) ^ 6 - 1) * ((q.p ^ q.exponent) ^ 2 - 1)) :=
-        Nat.le_mul_of_pos_right _ hX
-      _ = _ := by ring
-  rcases CFSG.StandardType.ChevTwo.chevTwo_cases hchev with ⟨t', n', f', hX⟩ | ⟨e6⟩ | hPSU
-  · have hodd' : CFSG.Blueprint.OddLieType S :=
-      ⟨.trialityD4, 0, q.p, q.exponent, q.prime_p, hp, hadm, hodd⟩
-    rcases CFSG.SeitzReduction.CrossChar.eq_of_lieModel_two_of_oddLieType hO hX hodd' with
-      ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-    · have h := (hO S _ _ 2 _ (CFSG.Blueprint.LieModel.admissible hX) hX).2.1
-      rw [show CFSG.ComponentClassification.CatLeaf.lieOrderNumerator .PSL 2 (2 ^ 2) = 60 from by decide,
-        show CFSG.ComponentClassification.CatLeaf.lieOrderDivisor .PSL 2 (2 ^ 2) = 1 from rfl] at h
-      norm_num at hbig
-      omega
-    · have h := (hO S _ _ 2 _ (CFSG.Blueprint.LieModel.admissible hX) hX).2.1
-      rw [show CFSG.ComponentClassification.CatLeaf.lieOrderNumerator .PSL 3 (2 ^ 1) = 168 from by decide,
-        show CFSG.ComponentClassification.CatLeaf.lieOrderDivisor .PSL 3 (2 ^ 1) = 1 from rfl] at h
-      norm_num at hbig
-      omega
-    · have h := (hO S _ _ 2 _ (CFSG.Blueprint.LieModel.admissible hX) hX).2.1
-      rw [show CFSG.ComponentClassification.CatLeaf.lieOrderNumerator .PSU 4 (2 ^ 1) = 25920 from by decide,
-        show CFSG.ComponentClassification.CatLeaf.lieOrderDivisor .PSU 4 (2 ^ 1) = 1 from rfl] at h
-      norm_num at hbig
-      omega
-  · obtain ⟨e6'⟩ := e6
-    have h6 : Nat.card S = 360 := by
-      rw [Nat.card_congr e6'.toEquiv, Nat.card_eq_fintype_card, card_alternatingGroup]
-      simp [Nat.factorial]
-    norm_num at hbig
-    omega
-  · have hL : CFSG.Blueprint.LieModel S .PSU 3 3 1 :=
-      Or.inl ⟨by simp [CFSG.Blueprint.classicalTags], hPSU⟩
-    have h := (hO S .PSU 3 3 1 (CFSG.Blueprint.LieModel.admissible hL) hL).2.1
-    rw [show CFSG.ComponentClassification.CatLeaf.lieOrderNumerator .PSU 3 (3 ^ 1) = 6048 from by decide,
-      show CFSG.ComponentClassification.CatLeaf.lieOrderDivisor .PSU 3 (3 ^ 1) = 1 from rfl] at h
-    norm_num at hbig
-    omega
-
 theorem td4g2_p_two {S : Type} [Group S] {q : TauCeti.PrimePower}
     (hv : (TauCeti.LieTypeIndex.trialityD4 q).Valid)
     (e : S ≃* TauCeti.ValidLieTypeIndex.Group ⟨.trialityD4 q, hv⟩) (hchev : IsChevSimple 2 S) :
     q.p = 2 := by
   by_contra hne
-  exact td4g2_odd_false hv hne e hchev
+  exact tri_odd_false hv hne e hchev
 
 theorem td4g2_fixSub_G2 {q : TauCeti.PrimePower} (hv : (TauCeti.LieTypeIndex.G2 q).Valid)
     {K : Type} [Field K] [Finite K] (hK : Nat.card K = (q.p ^ q.exponent) ^ 3) {σ : K ≃+* K}
@@ -240,42 +138,6 @@ theorem td4g2_fixSub_catalog {q : TauCeti.PrimePower} (hq : 2 < q.card ∧ ¬ 3 
   obtain ⟨e⟩ := td4g2_fixSub_G2 hv hK hσ
   exact ⟨TauCeti.CFSGIndex.lie ⟨.G2 q, hv⟩, hq, ⟨e⟩⟩
 
-private theorem td4g2_twoPart_two_pow_mul_odd {a m : ℕ} (hm : Odd m) :
-    twoPart (2 ^ a * m) = 2 ^ a := by
-  unfold twoPart
-  congr 1
-  have hm0 : m ≠ 0 := hm.pos.ne'
-  have h2 : ¬ 2 ∣ m := by
-    rw [← even_iff_two_dvd]
-    exact Nat.not_even_iff_odd.2 hm
-  rw [Nat.factorization_mul (pow_ne_zero a two_ne_zero) hm0, Finsupp.add_apply,
-    Nat.factorization_eq_zero_of_not_dvd h2, add_zero, Nat.factorization_pow, Finsupp.smul_apply,
-    Nat.Prime.factorization_self Nat.prime_two, smul_eq_mul, mul_one]
-
-private theorem td4g2_twoPart_pow_mul_odd {f k m : ℕ} (hm : Odd m) :
-    twoPart ((2 ^ f) ^ k * m) = (2 ^ f) ^ k := by
-  rw [← pow_mul, td4g2_twoPart_two_pow_mul_odd hm, pow_mul]
-
-private theorem td4g2_odd_two_pow_sub_one {k : ℕ} (hk : 1 ≤ k) : Odd (2 ^ k - 1) := by
-  obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by omega⟩
-  have h1 : 1 ≤ 2 ^ j := Nat.one_le_two_pow
-  rw [pow_succ]
-  exact ⟨2 ^ j - 1, by omega⟩
-
-private theorem td4g2_odd_pow_sub_one {f k : ℕ} (hf : 1 ≤ f) (hk : 1 ≤ k) :
-    Odd ((2 ^ f) ^ k - 1) := by
-  rw [← pow_mul]
-  exact td4g2_odd_two_pow_sub_one (Nat.mul_pos hf hk)
-
-private theorem td4g2_odd_pgl {π : Bool} {f : ℕ} (hf : 1 ≤ f) :
-    Odd (((2 ^ f) ^ 2 - 1) * cond π ((2 ^ f) ^ 3 - 1) ((2 ^ f) ^ 3 + 1)) := by
-  refine Odd.mul (td4g2_odd_pow_sub_one (k := 2) hf (by norm_num)) ?_
-  cases π
-  · have hE : Even ((2 ^ f) ^ 3) :=
-      Nat.even_pow.2 ⟨Nat.even_pow.2 ⟨even_two, by omega⟩, by norm_num⟩
-    exact hE.add_one
-  · exact td4g2_odd_pow_sub_one (k := 3) hf (by norm_num)
-
 theorem td4g2_pgl_case_twoPart {f : ℕ} (hf : 1 ≤ f) {K : Type} [Field K] [Finite K] {σ : K ≃+* K}
     (hK : Nat.card K = (2 ^ f) ^ 3) (hσ : ∀ c, σ c = c ^ 2 ^ f)
     {β : MulAut (td4g2C K σ)} (e2 : ↥(CFSG.RankThree.PartTwo.Sec4.autFix β) ≃*
@@ -286,12 +148,12 @@ theorem td4g2_pgl_case_twoPart {f : ℕ} (hf : 1 ≤ f) {K : Type} [Field K] [Fi
       CFSG.RankThree.PartTwo.Sec8.kF82D4SecondCentY0Even_holds f hfe hf K σ hK hσ
     have hPi : PiField true 2 f F := ⟨Nat.prime_two, hf, hF⟩
     rw [Nat.card_congr (e2.trans e3).toEquiv, card_projImage_glPi_three hPi, mul_assoc,
-      td4g2_twoPart_pow_mul_odd (td4g2_odd_pgl (π := true) hf)]
+      twoPart_pow_mul_odd (odd_pgl_factor (π := true) hf)]
   · obtain ⟨F, _, _, hF, ⟨e3⟩⟩ :=
       CFSG.RankThree.PartTwo.Sec8.kF82D4SecondCentY0_holds f hfo K σ hK hσ
     have hPi : PiField false 2 f F := ⟨Nat.prime_two, hf, hF⟩
     rw [Nat.card_congr (e2.trans e3).toEquiv, card_projImage_glPi_three hPi, mul_assoc,
-      td4g2_twoPart_pow_mul_odd (td4g2_odd_pgl (π := false) hf)]
+      twoPart_pow_mul_odd (odd_pgl_factor (π := false) hf)]
 
 end CFSG.LocalAnalysis.GLTheoremA
 

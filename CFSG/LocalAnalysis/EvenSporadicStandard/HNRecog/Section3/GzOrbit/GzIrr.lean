@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.GzOrbit.C
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.GzOrbit.GzCenter
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Fusion1.Qz
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.HSide.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -39,20 +40,6 @@ private noncomputable def gzIrr_gxyMulEquivCentralizer {G : Type} [Group G] {w :
   (MulEquiv.subgroupCongr (gzIrr_gxy_eq_map_centralizer y)).trans
     (Subgroup.equivMapOfInjective _ (Gx w).subtype Subtype.coe_injective).symm
 
-private lemma gzIrr_eq_one_or_eq_of_mem_zpowers_of_sq_eq_one {H : Type*} [Group H] {g h : H}
-    (hg : g ^ 2 = 1) (hh : h ∈ Subgroup.zpowers g) : h = 1 ∨ h = g := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hh
-  by_cases hg1 : g = 1
-  · left; rw [hg1]; simp
-  · have hord : orderOf g = 2 := orderOf_eq_prime hg hg1
-    have hk : g ^ (k % 2) = g ^ k := by
-      have h := zpow_mod_orderOf g k
-      rw [hord] at h
-      simpa using h
-    rcases Int.emod_two_eq_zero_or_one k with h0 | h1
-    · left; rw [← hk, h0]; simp
-    · right; rw [← hk, h1]; simp
-
 theorem gz_irreducible (hD : AschbacherDichotomy) {G : Type} [Group G] [Finite G] {a z : G}
     (h : IsF5Type a z) (hq : ∃ q : G, q ∈ Qz z ∧ q ≠ 1 ∧ q ≠ z ∧ IsShapeTwoTwoSixS5 ↥(Gxy z q)) :
     ∀ W : Subgroup G, Subgroup.zpowers z ≤ W → W ≤ Qz z →
@@ -73,7 +60,7 @@ theorem gz_irreducible (hD : AschbacherDichotomy) {G : Type} [Group G] [Finite G
     have hg2 : (GxSelf z) ^ 2 = 1 := by
       rw [← hord]
       exact pow_orderOf_eq_one _
-    rcases gzIrr_eq_one_or_eq_of_mem_zpowers_of_sq_eq_one hg2 hmem with h1 | h1
+    rcases mem_zpowers_of_sq hg2 hmem with h1 | h1
     · exact hq1 (hq'eq ▸ (by rw [h1]; rfl))
     · exact hqz (hq'eq ▸ (by rw [h1]; rfl))
   have heq : Gxy z q = Gxy (q' : G) z := by

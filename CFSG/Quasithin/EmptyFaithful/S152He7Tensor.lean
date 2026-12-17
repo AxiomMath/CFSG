@@ -2,6 +2,7 @@ module
 
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Quasithin.EmptyFaithful.S152He6Core
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -160,10 +161,10 @@ theorem not_nontrivial_both (P : PairData W) (h168 : Nat.card ↥P.A = 168) {a a
     apply hy1
     have hle : T₀ ≤ fixV (Subgroup.zpowers a') := by
       refine (Subgroup.closure_le _).2 fun z hz => ?_
-      rw [SetLike.mem_coe, mem_fixV_zpowers]
+      rw [SetLike.mem_coe, Vol2.Ch10.SecB.KL7.mem_fixV_zp]
       exact hall z hz
     have : y ∈ T₀ := by rw [hT₀S']; exact hy
-    exact mem_fixV_zpowers.1 (hle this)
+    exact Vol2.Ch10.SecB.KL7.mem_fixV_zp.1 (hle this)
   set S₁ : Subgroup W := S₀.map (g' : MulAut W).toMonoidHom with hS₁
   have hS₁A : ∀ h ∈ P.A, ∀ y ∈ S₁, h y ∈ S₁ := by
     rintro h hh _ ⟨v, hv, rfl⟩
@@ -215,7 +216,7 @@ theorem not_nontrivial_both (P : PairData W) (h168 : Nat.card ↥P.A = 168) {a a
       exact hy
   have hcent : ∀ h ∈ P.A, ∀ y ∈ fixV (Subgroup.zpowers a'), h y ∈ fixV (Subgroup.zpowers a') := by
     intro h hh y hy
-    rw [mem_fixV_zpowers] at hy ⊢
+    rw [Vol2.Ch10.SecB.KL7.mem_fixV_zp] at hy ⊢
     have := congrArg (fun m : MulAut W => m y) (P.comm' ha' hh)
     calc a' (h y) = (a' * h) y := rfl
       _ = (h * a') y := this
@@ -226,7 +227,7 @@ theorem not_nontrivial_both (P : PairData W) (h168 : Nat.card ↥P.A = 168) {a a
     · exact h
     · exfalso
       have : g' u ∈ S₁ ⊓ fixV (Subgroup.zpowers a') := by rw [h]; exact hxS₁
-      exact hx (mem_fixV_zpowers.1 this.2)
+      exact hx (Vol2.Ch10.SecB.KL7.mem_fixV_zp.1 this.2)
   have hnt₁ : ∃ g ∈ P.A, ∃ y ∈ S₁, g y ≠ y := by
     by_contra hall
     push Not at hall
@@ -257,7 +258,7 @@ theorem not_nontrivial_both (P : PairData W) (h168 : Nat.card ↥P.A = 168) {a a
   have h6 : 6 ≤ Nat.card ↥S₁ := six_le_card_of_faithful P h168 hS₁A hnt₁
   have h7 : Nat.card ↥S₁ ≤ Nat.card (cmt (a * a') ⊤) :=
     card_le_card_cmt_mul P.hW ha'2 (P.comm a ha a' ha') (hS₁A a ha) fun y hy hy' => by
-      have : y ∈ S₁ ⊓ fixV (Subgroup.zpowers a') := ⟨hy, mem_fixV_zpowers.2 hy'⟩
+      have : y ∈ S₁ ⊓ fixV (Subgroup.zpowers a') := ⟨hy, Vol2.Ch10.SecB.KL7.mem_fixV_zp.2 hy'⟩
       rw [hI, Subgroup.mem_bot] at this
       exact this
   omega
@@ -277,12 +278,6 @@ structure GoodPair (P : PairData W) (a a' : MulAut W) : Prop where
   hz : Nat.card (cmt (a * a') ⊤) ≤ 4
 
 variable {P : PairData W} {a a' : MulAut W}
-
-omit [Finite W] in
-theorem exists_moved {g : MulAut W} (hg : g ≠ 1) : ∃ w : W, g w ≠ w := by
-  by_contra h
-  push Not at h
-  exact hg (MulEquiv.ext h)
 
 omit [Finite W] in
 theorem fixes_of_simple_A (P : PairData W) {a : MulAut W} (ha : a ∈ P.A) (ha1 : a ≠ 1)
@@ -314,7 +309,7 @@ theorem GoodPair.dichotomy (G : GoodPair P a a') (h168 : Nat.card ↥P.A = 168) 
 omit [Finite W] in
 theorem GoodPair.top_ne_bot (G : GoodPair P a a') : (⊤ : Subgroup W) ≠ ⊥ := by
   intro h
-  obtain ⟨w, hw⟩ := exists_moved G.ha1
+  obtain ⟨w, hw⟩ := exists_apply_ne G.ha1
   apply hw
   have : w ∈ (⊥ : Subgroup W) := h ▸ Subgroup.mem_top w
   rw [Subgroup.mem_bot.1 this]
@@ -336,7 +331,7 @@ theorem GoodPair.inf_eq_bot (G : GoodPair P a a') : fixV P.A ⊓ fixV P.A' = ⊥
     rcases P.fix_stay_or_swap hg with ⟨h1, h2⟩ | ⟨h1, h2⟩
     · exact ⟨h1 u hu.1, h2 u hu.2⟩
     · exact ⟨h2 u hu.2, h1 u hu.1⟩
-  · obtain ⟨w, hw⟩ := exists_moved G.ha1
+  · obtain ⟨w, hw⟩ := exists_apply_ne G.ha1
     apply hw
     have : w ∈ fixV P.A ⊓ fixV P.A' := by rw [htop]; exact Subgroup.mem_top w
     exact mem_fixV.1 this.1 a G.ha
@@ -346,7 +341,7 @@ theorem GoodPair.fixA_ne_bot (G : GoodPair P a a') (h168 : Nat.card ↥P.A = 168
   intro h
   have h2 := G.sup_eq_top h168
   rw [h, bot_sup_eq] at h2
-  obtain ⟨w, hw⟩ := exists_moved G.ha'1
+  obtain ⟨w, hw⟩ := exists_apply_ne G.ha'1
   apply hw
   have : w ∈ fixV P.A' := by rw [h2]; exact Subgroup.mem_top w
   exact mem_fixV.1 this a' G.ha'
@@ -356,7 +351,7 @@ theorem GoodPair.fixA'_ne_bot (G : GoodPair P a a') (h168 : Nat.card ↥P.A = 16
   intro h
   have h2 := G.sup_eq_top h168
   rw [h, sup_bot_eq] at h2
-  obtain ⟨w, hw⟩ := exists_moved G.ha1
+  obtain ⟨w, hw⟩ := exists_apply_ne G.ha1
   apply hw
   have : w ∈ fixV P.A := by rw [h2]; exact Subgroup.mem_top w
   exact mem_fixV.1 this a G.ha

@@ -38,7 +38,7 @@ theorem componentQuotientAction_coe (J : Subgroup X) [J.Normal] (j : J) :
     ext y
     simp [MulAut.conjNormal_apply, MulAut.conj_apply]
   change PerfectAutomorphisms.centerQuotientHom J (MulAut.conjNormal (H := J) (j : X)) = _
-  rw [hconj, centerQuotient_conj]
+  rw [hconj, PerfectAutomorphisms.centerQuotientHom_conj]
 
 omit [Finite X] in
 theorem componentQuotientAction_eq_one_of_mem_center (J : Subgroup X) [J.Normal] {x : X}

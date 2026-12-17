@@ -11,18 +11,6 @@ open CFSG.Assembly CFSG.LocalAnalysis.GLTheoremA.Y10F CFSG.LocalAnalysis.Compone
   CFSG.LocalAnalysis.ComponentInitial.LinearFlag CFSG.Open CFSG.Yardstones.Md0ec50421ce4
   CFSG.LocalAnalysis.GLTheoremB
 
-theorem rawDatum_exists {lab : LargeEvenLabel} {Q : LargeEvenRawCont}
-    (h : LargeEvenRawDatum lab Q) : ∃ (R : Type) (_ : Group R) (I F : Set (MulAut R)), Q R I F := by
-  obtain ⟨tag, rank, n⟩ := lab
-  cases tag <;> dsimp only [LargeEvenRawDatum] at h <;> (try split_ifs at h) <;>
-    (repeat' (obtain ⟨_, h⟩ := h)) <;> exact ⟨_, _, _, _, h⟩
-
-theorem charP_two_of_card_pow {K : Type} [Field K] [Finite K] {m : ℕ} (hK : Nat.card K = 2 ^ m) :
-    CharP K 2 := by
-  have := Fintype.ofFinite K
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact charP_of_card_eq_prime_pow (f := m) (by rw [← Nat.card_eq_fintype_card, hK])
-
 theorem famLin_recipe {lab : LargeEvenLabel} (hΛ : LargeEvenInLambda2 lab) (hfam : FamLin lab) :
     ∃ (d m : ℕ), 2 ≤ d ∧ 1 ≤ m ∧
       ∀ Q : LargeEvenRawCont, LargeEvenRawDatum lab Q ↔ LargeEvenRecipeLinear d (2 ^ m) Q := by
@@ -55,13 +43,13 @@ theorem ClsLin_holds : ClsLin := by
   intro S _ _ p α labK hfam hp hp2 _ hlab hα
   have hlab' : LargeEvenMarking S (fun lab _ _ _ _ _ => lab = labK) := hlab
   obtain ⟨hcomm, lab, hΛ, hraw⟩ := hlab'
-  obtain ⟨_, _, _, _, hQ0⟩ := rawDatum_exists hraw
+  obtain ⟨_, _, _, _, hQ0⟩ := StandardType.Canonical.largeEvenRawDatum_exists hraw
   obtain ⟨_, _, θ0, hlabEq⟩ := hQ0
   subst hlabEq
   obtain ⟨d, m, hd, _, hiff⟩ := famLin_recipe hΛ hfam
   obtain ⟨K, instF, instFin, hK, hQ⟩ := (hiff _).1 hraw
   obtain ⟨hsimple, hnonab, θ, -⟩ := hQ
-  have : CharP K 2 := charP_two_of_card_pow hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have hodd : Odd p := hp.odd_of_ne_two hp2
   set φ : MulAut (LargeEvenProj (LargeEvenSLGroup (Fin d) K)) :=
     MulAut.congr θ (centerQuotAut S α) with hφdef

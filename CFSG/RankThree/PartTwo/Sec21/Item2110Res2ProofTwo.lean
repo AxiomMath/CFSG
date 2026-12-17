@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec12.Item124Bar
 public import CFSG.RankThree.PartTwo.Sec21.Item2113Res2ProofTwelve
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -104,7 +105,7 @@ theorem item2110Two_of (h211 : Item211) (h129 : Item129Bar) (hH : Item2110Hyp121
     exact hle ⟨hcA, hcJ⟩
   have hle : normalizer (A : Set G) ⊓ centralizer ({d} : Set G) ≤
       normalizer (A : Set G) ⊓ normalizer ((zpowers d : Subgroup G) : Set G) :=
-    inf_le_inf_left _ fun x hx => Item2113Res2Proof.mem_normalizer_zpowers (by
+    inf_le_inf_left _ fun x hx => mem_normalizer_zpowers (by
       rw [mem_centralizer_singleton_iff.mp hx, mul_inv_cancel_right]
       exact mem_zpowers d)
   rw [CFSG.GH74.GLS.oPrimeResidualOf, CFSG.GH74.GLS.oPrimeResidual, map_le_iff_le_comap,
@@ -113,7 +114,7 @@ theorem item2110Two_of (h211 : Item211) (h129 : Item129Bar) (hH : Item2110Hyp121
   have hk' : (x : G) ^ (3 ^ k) = 1 := by simpa using congrArg Subtype.val hk
   have hxc := commute_of_forall_sylow hsyl (hle x.2) hk'
   show (x : G) ∈ normalizer ((zpowers c : Subgroup G) : Set G)
-  exact Item2113Res2Proof.mem_normalizer_zpowers (by
+  exact mem_normalizer_zpowers (by
     rw [hxc, mul_inv_cancel_right]
     exact mem_zpowers c)
 

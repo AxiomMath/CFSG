@@ -2,6 +2,7 @@ module
 
 public import Certificates.Kernel.McLCls.Glue1
 public import Certificates.Kernel.McLCls.Cls
+import CFSG.Init.Core
 
 public section
 
@@ -41,7 +42,7 @@ theorem sq_iff {P : Nat} {g : Equiv.Perm (Fin 275)} (cP : canonK 275 9 (mask 9) 
     exact eq_of_beq (prep_mul hP hP) prep_one e
   · intro e
     have h1 : m305mul P P = m305id :=
-      CFSG.ClassicalInvolution.ListBridge.eq_of_prep (canon_mul cP cP) canon_one
+      CFSG.KC.ThreeChain.code_eq_of_prep (canon_mul cP cP) canon_one
         (prep_mul hP hP) (e ▸ prep_one)
     rw [h1]
     exact Nat.beq_refl _
@@ -100,17 +101,17 @@ theorem cls_fact : ∀ x ∈ F.S, x * x = 1 → x ∈ F.W ∨
   have hc := cls
   unfold m305cls at hc
   have hc := CFSG.KS.Raw.Orb.allN_iff.1 hc i hi
-  rcases bif_iff.1 hc with ⟨-, hA⟩ | ⟨-, hc⟩
+  rcases MonsterExist.ShortKey.bRec_true.1 hc with ⟨-, hA⟩ | ⟨-, hc⟩
   · exfalso
-    rcases bif_iff.1 hA with ⟨h1, h2⟩ | ⟨h1, -⟩
+    rcases MonsterExist.ShortKey.bRec_true.1 hA with ⟨h1, h2⟩ | ⟨h1, -⟩
     · exact Bool.false_ne_true h2
     · rw [(sq_iff (canon_SE i hi) hxi).2 hx2] at h1
       exact Bool.noConfusion h1
-  rcases bif_iff.1 hc with ⟨-, hB⟩ | ⟨-, hc⟩
+  rcases MonsterExist.ShortKey.bRec_true.1 hc with ⟨-, hB⟩ | ⟨-, hc⟩
   · left
     rw [eq_of_beq hxi (prep_prod4 (Nat.sub (pg 6 (mask 6) sCodes i) 1)) hB]
     exact W_mem_of_prod _
-  rcases bif_iff.1 hc with ⟨-, hC⟩ | ⟨-, hD⟩
+  rcases MonsterExist.ShortKey.bRec_true.1 hc with ⟨-, hC⟩ | ⟨-, hD⟩
   · right
     left
     have e := eq_of_beq (prep_mul hxi prep_rK)
@@ -120,7 +121,7 @@ theorem cls_fact : ∀ x ∈ F.S, x * x = 1 → x ∈ F.W ∨
     rw [← e, mul_inv_cancel_right]
   right
   right
-  obtain ⟨-, hD⟩ := band.1 hD
+  obtain ⟨-, hD⟩ := CFSG.band_true.1 hD
   have hlt := Nat.blt_eq.mp hD
   rw [cnt_eq] at hlt
   refine lt_of_le_of_lt ?_ hlt
@@ -131,7 +132,7 @@ theorem cls_fact : ∀ x ∈ F.S, x * x = 1 → x ∈ F.W ∨
       ↥((Finset.range SE.N).filter fun j => bAnd(m305sq (SE.T j), m305comm (SE.T j) (SE.T i)) =
         true) := fun g => ⟨Classical.choose (hsel g.1 g.2), by
       obtain ⟨hj, hp⟩ := Classical.choose_spec (hsel g.1 g.2)
-      rw [Finset.mem_filter, Finset.mem_range, band]
+      rw [Finset.mem_filter, Finset.mem_range, CFSG.band_true]
       exact ⟨hj, (sq_iff (canon_SE _ hj) hp).2 g.2.2.1, (comm_iff hp hxi).2 g.2.2.2⟩⟩
   have hf : Function.Injective f := by
     intro a b e

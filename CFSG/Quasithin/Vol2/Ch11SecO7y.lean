@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecO7x
 public import CFSG.Quasithin.Vol2.Ch11SecO7w
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -15,11 +16,6 @@ open CFSG.Open CFSG.Blueprint
       IsPSU 3 p 1 ↥L ∨ IsSU3 p ↥L))
 
 variable {Y : Type} [Group Y] [Finite Y] {B L : Subgroup Y} {X : Type} [Group X]
-
-theorem five_le_of_prime {r : ℕ} (hr : r.Prime) (h : 3 < r) : 5 ≤ r := by
-  by_contra h'
-  obtain rfl : r = 4 := by omega
-  norm_num at hr
 
 theorem a312List11_c10 (e : ModO2 B ≃* X) (hXq : CFSG.IsQuasisimple X)
     (hXZ : Nat.card (Subgroup.center X) ∣ 3) (h : A312C10 B L) : False := by
@@ -86,7 +82,7 @@ theorem a312List11_c9 {n : ℕ} (e : ModO2 B ≃* X) (hIn : InLists X n)
     · rcases hL with hL | hL
       · exact Or.inr (Or.inl hL)
       · exact Or.inr (Or.inr (Or.inl hL))
-  · exact (hB 360 (card_of_isAlt6 h1) (by norm_num) (by norm_num) (by norm_num)).elim
-  · exact (hB 1080 (card_of_isHatAlt6 h1) (by norm_num) (by norm_num) (by norm_num)).elim
+  · exact (hB 360 (SBc11.card_of_isAlt_six h1) (by norm_num) (by norm_num) (by norm_num)).elim
+  · exact (hB 1080 (H13.card_hat_six h1) (by norm_num) (by norm_num) (by norm_num)).elim
 
 end CFSG.Quasithin.Vol2.Ch11.SecE.C10KH

@@ -90,7 +90,7 @@ private theorem map_stabCenter_le {A B C : Type} [Group A] [Group C] [Group B]
   have hzs := (S5B.stabCenter_le_inf δ hz).1
   have hzc := (S5B.stabCenter_le_inf δ hz).2
   have hgz : (MulAut.conj g).toMonoidHom z ∈ stab X (g • δ) := by
-    rw [stab_smul]
+    rw [PU.stab_smul]
     exact ⟨z, hzs, rfl⟩
   refine ⟨⟨_, hgz⟩, Subgroup.mem_center_iff.2 fun y => Subtype.ext ?_, rfl⟩
   have hy : g⁻¹ * (y : X.Universal) * g ∈ stab X δ := (mem_stab_smul X).1 y.2
@@ -111,13 +111,13 @@ theorem relIndex_qv_le_two (hd : S5.IsSp4Data M T L 1 F a) {ρ : Vtx (puAmalgam 
   by_cases hEQ : E ≤ Qv _ ρ
   · rw [Subgroup.relIndex_eq_one.2 hEQ]
     omega
-  obtain ⟨g, rfl⟩ := exists_smul_eq_of_isMVtx _ (isMVtx_baseA _) hρ
+  obtain ⟨g, rfl⟩ := exists_smul_eq_of_isMVtx _ (PU.isMVtx_baseA _) hρ
   obtain ⟨E₀, hE₀M, rfl⟩ := S5B.exists_eq_map_imM h.le g hE
   obtain ⟨hE₀2, -⟩ := S5B.isPGroup_not_le_of_smul h g hE₀M hE2 hEQ
   rw [S5B.relIndex_centralizer_smul h g hE₀M] at hrel
-  rw [qv_smul, S5B.qv_baseA_eq h,
+  rw [qv_smul, S5.qv_baseA_eq h,
     Subgroup.relIndex_map_map_of_injective _ _ (MulAut.conj g).injective,
-    S5B.relIndex_imM h.le hE₀M]
+    S33.relIndex_imM h.le hE₀M]
   exact relIndex_pCoreOf_le_two h hd hE₀M hE₀2 hrel
 
 theorem xm_inf_centralizer_le (hd : S5.IsSp4Data M T L 1 F a)
@@ -130,7 +130,7 @@ theorem xm_inf_centralizer_le (hd : S5.IsSp4Data M T L 1 F a)
       S5.uSub h.le L ρ ⊔ (XM _ ρ ⊓ stabCenter _ ρ) := by
   have hLn : (L.subgroupOf M).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer h.L_le).2 h.le_normalizer
-  obtain ⟨g, rfl⟩ := exists_smul_eq_of_isMVtx _ (isMVtx_baseA _) hρ
+  obtain ⟨g, rfl⟩ := exists_smul_eq_of_isMVtx _ (PU.isMVtx_baseA _) hρ
   obtain ⟨E₀, hE₀M, rfl⟩ := S5B.exists_eq_map_imM h.le g hE
   obtain ⟨hE₀2, hE₀O⟩ := S5B.isPGroup_not_le_of_smul h g hE₀M hE2 hEQ
   rw [S5B.relIndex_centralizer_smul h g hE₀M] at hrel
@@ -141,14 +141,14 @@ theorem xm_inf_centralizer_le (hd : S5.IsSp4Data M T L 1 F a)
   have h1 : imM h.le (Xq M ⊓ Subgroup.centralizer (E₀ : Set G)) ≤
       imM h.le (Uq M T L) ⊔ (XM _ (baseA (puAmalgam h.le)) ⊓ stabCenter _ (baseA _)) := by
     refine (imM_mono h.le key).trans ?_
-    rw [S5B.imM_sup_of_le h.le hle1 hle2]
+    rw [S33.imM_sup h.le hle1 hle2]
     refine sup_le_sup_left ?_ _
-    rw [S5B.xm_baseA_eq h, S5B.stabCenter_baseA, ← imM_inf]
+    rw [S5.xm_baseA_eq h, S5.stabCenter_baseA, ← imM_inf]
     exact imM_mono h.le (le_inf (inf_le_left.trans inf_le_left) (le_inf hle2 inf_le_right))
-  rw [imM_inf_centralizer h.le _ hE₀M, ← S5B.xm_baseA_eq h, ← S5B.uSub_baseA h] at h1
+  rw [imM_inf_centralizer h.le _ hE₀M, ← S5.xm_baseA_eq h, ← S5B.uSub_baseA h] at h1
   have h2 := Subgroup.map_mono (f := (MulAut.conj g).toMonoidHom) h1
   rw [Subgroup.map_inf _ _ _ (MulAut.conj g).injective, ← xm_smul,
-    ← PU.centralizer_map_mulEquiv, Subgroup.map_sup,
+    ← centralizer_map_mulEquiv_toMonoidHom, Subgroup.map_sup,
     Subgroup.map_inf _ _ _ (MulAut.conj g).injective, ← xm_smul,
     ← S5B.uSub_smul h.le hLn] at h2
   exact h2.trans (sup_le_sup_left (inf_le_inf_left _ (map_stabCenter_le _ g _)) _)
@@ -160,17 +160,17 @@ theorem xm_inf_centralizer_le_zm (hd : S5.IsSp4Data M T L 1 F a)
     (hrel : (Subgroup.centralizer (E : Set (puAmalgam h.le).Universal)).relIndex
       (S5.uSub h.le L ρ) ≤ 2) :
     XM _ ρ ⊓ Subgroup.centralizer (E : Set (puAmalgam h.le).Universal) ≤ ZM _ ρ := by
-  obtain ⟨g, rfl⟩ := exists_smul_eq_of_isMVtx _ (isMVtx_baseA _) hρ
+  obtain ⟨g, rfl⟩ := exists_smul_eq_of_isMVtx _ (PU.isMVtx_baseA _) hρ
   obtain ⟨E₀, hE₀M, rfl⟩ := S5B.exists_eq_map_imM h.le g hE
   obtain ⟨hE₀2, hE₀O⟩ := S5B.isPGroup_not_le_of_smul h g hE₀M hE2 hEQ
   rw [S5B.relIndex_centralizer_smul h g hE₀M] at hrel
   have key := (xq_inf_centralizer_le_of_relIndex h hd hXU hE₀M hE₀2 hE₀O hrel).trans
     (sup_le (Uq_le_Z0q h.L_le) (zq_inf_centralizer_le_z0q h))
   have h1 := imM_mono h.le key
-  rw [imM_inf_centralizer h.le _ hE₀M, ← S5B.xm_baseA_eq h, ← puAmalgam.zm_baseA h.le] at h1
+  rw [imM_inf_centralizer h.le _ hE₀M, ← S5.xm_baseA_eq h, ← puAmalgam.zm_baseA h.le] at h1
   have h2 := Subgroup.map_mono (f := (MulAut.conj g).toMonoidHom) h1
   rwa [Subgroup.map_inf _ _ _ (MulAut.conj g).injective, ← xm_smul,
-    ← PU.centralizer_map_mulEquiv, ← zm_smul] at h2
+    ← centralizer_map_mulEquiv_toMonoidHom, ← zm_smul] at h2
 
 theorem xm_inf_dSub_inf_centralizer_le (hd : S5.IsSp4Data M T L 1 F a)
     {ρ : Vtx (puAmalgam h.le)} (hρ : IsMVtx _ ρ) {E : Subgroup (puAmalgam h.le).Universal}
@@ -181,20 +181,20 @@ theorem xm_inf_dSub_inf_centralizer_le (hd : S5.IsSp4Data M T L 1 F a)
       stabCenter _ ρ := by
   have hLn : (L.subgroupOf M).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer h.L_le).2 h.le_normalizer
-  obtain ⟨g, rfl⟩ := exists_smul_eq_of_isMVtx _ (isMVtx_baseA _) hρ
+  obtain ⟨g, rfl⟩ := exists_smul_eq_of_isMVtx _ (PU.isMVtx_baseA _) hρ
   obtain ⟨E₀, hE₀M, rfl⟩ := S5B.exists_eq_map_imM h.le g hE
   obtain ⟨hE₀2, hE₀O⟩ := S5B.isPGroup_not_le_of_smul h g hE₀M hE2 hEQ
   rw [S5B.relIndex_centralizer_smul h g hE₀M] at hrel
   have key := zq_inf_centralizer_le_of_relIndex h hd hE₀M hE₀2 hE₀O hrel
   have h1 : imM h.le (Xq M ⊓ Dq M L ⊓ Subgroup.centralizer (E₀ : Set G)) ≤
       stabCenter _ (baseA (puAmalgam h.le)) := by
-    rw [S5B.stabCenter_baseA]
+    rw [S5.stabCenter_baseA]
     exact imM_mono h.le fun x hx => ⟨Xq_le M hx.1.1, key ⟨⟨hx.1.1, hx.1.2.2⟩, hx.2⟩⟩
-  rw [imM_inf_centralizer h.le _ hE₀M, imM_inf, ← S5B.xm_baseA_eq h, ← S5B.dSub_baseA h] at h1
+  rw [imM_inf_centralizer h.le _ hE₀M, imM_inf, ← S5.xm_baseA_eq h, ← S5B.dSub_baseA h] at h1
   have h2 := Subgroup.map_mono (f := (MulAut.conj g).toMonoidHom) h1
   rw [Subgroup.map_inf _ _ _ (MulAut.conj g).injective,
     Subgroup.map_inf _ _ _ (MulAut.conj g).injective, ← xm_smul, ← S5B.dSub_smul h.le hLn,
-    ← PU.centralizer_map_mulEquiv] at h2
+    ← centralizer_map_mulEquiv_toMonoidHom] at h2
   exact h2.trans (map_stabCenter_le _ g _)
 
 end Vertex
@@ -236,7 +236,7 @@ theorem relIndex_centralizer_zm_le {ρ ρ' : Vtx (puAmalgam h.le)} (hc : IsCriti
   obtain ⟨ρ'', rfl⟩ : ∃ ρ'', ρ' = g • ρ'' := ⟨g⁻¹ • ρ', by rw [smul_inv_smul]⟩
   have hc'' : IsCritical _ (baseA (puAmalgam h.le)) ρ'' := (isCritical_smul _ g _ _).1 hc
   have key := relIndex_centralizer_zm_le_baseA h hc''
-  rwa [S5B.uSub_smul h.le hLn, zm_smul, PU.centralizer_map_mulEquiv, qv_smul, zm_smul,
+  rwa [S5B.uSub_smul h.le hLn, zm_smul, centralizer_map_mulEquiv_toMonoidHom, qv_smul, zm_smul,
     Subgroup.relIndex_map_map_of_injective _ _ (MulAut.conj g).injective,
     Subgroup.relIndex_map_map_of_injective _ _ (MulAut.conj g).injective]
 
@@ -307,7 +307,7 @@ theorem xq_inf_centralizer_eq (h : PUHyp M T L) {k : ℕ} (hd : S5.IsSp4Data M T
         rw [← hprod, mul_inv_cancel_right]
       rw [h1]
       have h2 : u * (c * (j * c * j⁻¹)⁻¹) = (c * (j * c * j⁻¹)⁻¹) * u :=
-        mul_comm_of_mem_Xq huX (mul_mem hc.1 (inv_mem hc'.1))
+        S33.xq_comm huX (mul_mem hc.1 (inv_mem hc'.1))
       calc u * c * (j * c * j⁻¹)⁻¹ * u⁻¹ = u * (c * (j * c * j⁻¹)⁻¹) * u⁻¹ := by group
         _ = c * (j * c * j⁻¹)⁻¹ := by rw [h2, mul_inv_cancel_right]
     have hL : j * u * j⁻¹ * u⁻¹ ∈ Subgroup.centralizer (L : Set G) := by
@@ -334,7 +334,7 @@ theorem zq_le_centralizer_of_two_le (h : PUHyp M T L) {k : ℕ} (hd : S5.IsSp4Da
   refine (S5B.eq_sup_pCoreOf h hd hk).le.trans (sup_le ?_ ?_)
   · exact Subgroup.le_centralizer_iff.1 inf_le_right
   · refine Subgroup.le_centralizer_iff.1 (inf_le_left.trans ?_)
-    exact (PU.omegaOneCenterOf_le_centerOf (pCoreOf 2 M)).trans inf_le_right
+    exact (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le (pCoreOf 2 M)).trans inf_le_right
 
 theorem exists_mem_T_not_mem_commutator (h : PUHyp M T L) (hd : S5.IsSp4Data M T L 1 F a) :
     ∃ t : ↥M, (t : G) ∈ T ∧ a t ∉ commutator (MSP.Sp4 F) := by
@@ -377,15 +377,15 @@ theorem xm_inf_centralizer_inf_centralizer_qv_le (h : PUHyp M T L) {k : ℕ}
       Subgroup.centralizer (puTrans h.le L (baseA _) : Set (puAmalgam h.le).Universal) ⊓
       Subgroup.centralizer (Qv _ (baseB (puAmalgam h.le)) : Set (puAmalgam h.le).Universal) ≤
       stabCenter _ (baseA (puAmalgam h.le)) := by
-    rw [S5B.xm_baseA_eq h, S5B.puTrans_L_baseA h, puAmalgam.qv_baseB,
+    rw [S5.xm_baseA_eq h, S5.puTrans_L_baseA h, puAmalgam.qv_baseB,
       ← imM_inf_centralizer h.le _ h.L_le, ← imM_inf_centralizer h.le _ h.le,
-      S5B.stabCenter_baseA]
+      S5.stabCenter_baseA]
     exact imM_mono h.le (le_inf (inf_le_left.trans (inf_le_left.trans (Xq_le M)))
       (zq_inf_centralizer_T_le h hd))
   have h2 := Subgroup.map_mono (f := (MulAut.conj g).toMonoidHom) h1
   rw [Subgroup.map_inf _ _ _ (MulAut.conj g).injective,
-    Subgroup.map_inf _ _ _ (MulAut.conj g).injective, ← xm_smul, ← PU.centralizer_map_mulEquiv,
-    ← puTrans_smul h.le hLn, ← PU.centralizer_map_mulEquiv, ← qv_smul] at h2
+    Subgroup.map_inf _ _ _ (MulAut.conj g).injective, ← xm_smul, ← centralizer_map_mulEquiv_toMonoidHom,
+    ← puTrans_smul h.le hLn, ← centralizer_map_mulEquiv_toMonoidHom, ← qv_smul] at h2
   exact h2.trans (map_stabCenter_le _ g _)
 
 end EdgeT
@@ -402,11 +402,11 @@ theorem xm_eq_uSub_sup_centralizer (h : PUHyp M T L) (hXU : Xq M = Uq M T L ⊔ 
   have e0 : XM _ (baseA (puAmalgam h.le)) = S5.uSub h.le L (baseA _) ⊔
       XM _ (baseA (puAmalgam h.le)) ⊓
         Subgroup.centralizer (puTrans h.le L (baseA _) : Set (puAmalgam h.le).Universal) := by
-    rw [S5B.uSub_baseA h, S5B.puTrans_L_baseA h, S5B.xm_baseA_eq h,
+    rw [S5B.uSub_baseA h, S5.puTrans_L_baseA h, S5.xm_baseA_eq h,
       ← imM_inf_centralizer h.le _ h.L_le,
-      ← S5B.imM_sup_of_le h.le (Uq_le h.L_le) (inf_le_left.trans (Xq_le M))]
+      ← S33.imM_sup h.le (Uq_le h.L_le) (inf_le_left.trans (Xq_le M))]
     conv_lhs => rw [hXU]
-  rw [xm_smul, S5B.uSub_smul h.le hLn, puTrans_smul h.le hLn, PU.centralizer_map_mulEquiv,
+  rw [xm_smul, S5B.uSub_smul h.le hLn, puTrans_smul h.le hLn, centralizer_map_mulEquiv_toMonoidHom,
     ← Subgroup.map_inf _ _ _ (MulAut.conj g).injective, ← Subgroup.map_sup, ← e0]
 
 theorem xm_inf_centralizer_le_stabCenter (h : PUHyp M T L)
@@ -420,12 +420,12 @@ theorem xm_inf_centralizer_le_stabCenter (h : PUHyp M T L)
   have h1 : XM _ (baseA (puAmalgam h.le)) ⊓
       Subgroup.centralizer (puTrans h.le L (baseA _) : Set (puAmalgam h.le).Universal) ≤
       stabCenter _ (baseA (puAmalgam h.le)) := by
-    rw [S5B.xm_baseA_eq h, S5B.puTrans_L_baseA h, ← imM_inf_centralizer h.le _ h.L_le,
-      S5B.stabCenter_baseA]
+    rw [S5.xm_baseA_eq h, S5.puTrans_L_baseA h, ← imM_inf_centralizer h.le _ h.L_le,
+      S5.stabCenter_baseA]
     exact imM_mono h.le (le_inf (inf_le_left.trans (Xq_le M)) hZc)
   have h2 := Subgroup.map_mono (f := (MulAut.conj g).toMonoidHom) h1
   rw [Subgroup.map_inf _ _ _ (MulAut.conj g).injective, ← xm_smul,
-    ← PU.centralizer_map_mulEquiv, ← puTrans_smul h.le hLn] at h2
+    ← centralizer_map_mulEquiv_toMonoidHom, ← puTrans_smul h.le hLn] at h2
   exact h2.trans (map_stabCenter_le _ g _)
 
 theorem xm_inf_dSub_inf_centralizer_le_of_mem (h : PUHyp M T L) (hd : S5.IsSp4Data M T L 1 F a)

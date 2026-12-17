@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.Harris.L3.Classify
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Finiteness
 
 public section
 
@@ -33,7 +35,7 @@ theorem sl3_classification_wide {f : ℕ} (hf : 2 ≤ f) {F : Type} [Field F] [F
       ⟨-, -, -, hR4⟩ | hR5
   · left
     obtain ⟨ψ, hψ, E, hE⟩ := B42SL3.exists_natural_of_single hF ρ bas hirr hS hH W₀ e₀
-    refine ⟨⟨ψ, hψ, E, hE⟩, finrank_eq_of_natCard ?_⟩
+    refine ⟨⟨ψ, hψ, E, hE⟩, H13.C1294.finrank_of_natCard ?_⟩
     rw [Nat.card_congr E.toEquiv, Nat.card_fun, Nat.card_fin, Nat.card_eq_fintype_card (α := F),
       hF, ← pow_mul, mul_comm]
   · right
@@ -44,7 +46,7 @@ theorem sl3_classification_wide {f : ℕ} (hf : 2 ≤ f) {F : Type} [Field F] [F
       rw [← card_HMod hm hK]
       exact (Nat.card_congr (Multiplicative.toAdd : Multiplicative W ≃ W).symm).symm.trans
         (Nat.card_congr E.toEquiv)
-    exact ⟨m, hfm, finrank_eq_of_natCard hcard, hK, ψ, hψ, E, hE⟩
+    exact ⟨m, hfm, H13.C1294.finrank_of_natCard hcard, hK, ψ, hψ, E, hE⟩
   · omega
   · omega
 

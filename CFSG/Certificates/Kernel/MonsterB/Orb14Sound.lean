@@ -4,6 +4,10 @@ module
 public import CFSG.Certificates.Kernel.MonsterB.F4CodeSound
 public import CFSG.Monster.B.TwoA.Unitary.Orbit1408PlanesInputsBase
 public import CFSG.Certificates.Kernel.MonsterB.Orb14NetSound
+import CFSG.Init.Data.Bool
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Shared.Mathlib.Algebra.BigOperators.Group.Finset.Basic_2
 
 public section
 
@@ -11,11 +15,6 @@ namespace CFSG.KC.Orb14
 
 open CFSG.Fischer CFSG.Monster.B.TwoA.Unitary CFSG.Monster.B.TwoA.Census CFSG.KLie.CT
   CFSG.KC.U6Orb CFSG.KC.Bfs
-
-theorem beq_true_iff {a b : ℕ} : Nat.beq a b = true ↔ a = b := by rw [Nat.beq_eq]
-
-theorem testBit_pw2 (a x : ℕ) : (pw2 a).testBit x = decide (a = x) := by
-  rw [pw2_eq, Nat.testBit_two_pow]
 
 theorem testBit_maskB (n : ℕ) (f : ℕ → Bool) (x : ℕ) :
     (maskB n f).testBit x = (decide (x < n) && f x) := by
@@ -27,27 +26,27 @@ theorem testBit_maskB (n : ℕ) (f : ℕ → Bool) (x : ℕ) :
       exact absurd (Nat.zero_testBit x ▸ h) (by decide)
     · rw [hf] at h
       change (pw2 t).testBit x = true at h
-      rw [testBit_pw2, decide_eq_true_iff] at h
+      rw [BfsPin.testBit_pw2, decide_eq_true_iff] at h
       subst h
       exact ⟨ht, hf⟩
   · rintro ⟨hx, hf⟩
     refine ⟨x, hx, ?_⟩
     rw [hf]
     change (pw2 x).testBit x = true
-    rw [testBit_pw2, decide_eq_true rfl]
+    rw [BfsPin.testBit_pw2, decide_eq_true rfl]
 
 theorem testBit_bitsOf : ∀ (L : List ℕ) (x : ℕ), (bitsOf L).testBit x = true ↔ x ∈ L
   | [], x => by simp [bitsOf]
   | a :: L, x => by
     change (Nat.lor (pw2 a) (bitsOf L)).testBit x = true ↔ _
-    rw [testBit_nlor, Bool.or_eq_true, testBit_pw2, decide_eq_true_iff, testBit_bitsOf L x,
+    rw [tb_lor, Bool.or_eq_true, BfsPin.testBit_pw2, decide_eq_true_iff, testBit_bitsOf L x,
       List.mem_cons]
     exact ⟨fun h => h.imp Eq.symm id, fun h => h.imp Eq.symm id⟩
 
 theorem testBit_maskF (A m w x : ℕ) :
     (maskF A m w).testBit x = true ↔ ∃ t < m, fget A t w = x := by
   rw [maskF, testBit_orN']
-  simp only [testBit_pw2, decide_eq_true_iff]
+  simp only [BfsPin.testBit_pw2, decide_eq_true_iff]
 
 theorem incOK_spec {A m w N : ℕ} (h : incOK A m w N = true) :
     (∀ t < m, fget A t w < N) ∧ ∀ a < m, ∀ b < m, a < b → fget A a w < fget A b w := by
@@ -58,13 +57,13 @@ theorem incOK_spec {A m w N : ℕ} (h : incOK A m w N = true) :
     rw [Nat.blt_eq] at this
     by_cases e : t + 1 = m
     · rw [ite_eq_left e]
-      have hb : Nat.beq (Nat.succ t) m = true := beq_true_iff.2 e
+      have hb : Nat.beq (Nat.succ t) m = true := beq_eq_true.2 e
       rwa [hb] at this
     · rw [ite_eq_right e]
       have hb : Nat.beq (Nat.succ t) m = false := by
         rw [Bool.eq_false_iff]
         intro hc
-        exact e (beq_true_iff.1 hc)
+        exact e (beq_eq_true.1 hc)
       rwa [hb] at this
   have mono : ∀ a b, a < b → b < m → fget A a w < fget A b w := by
     intro a b hab hb
@@ -83,17 +82,10 @@ theorem incOK_spec {A m w N : ℕ} (h : incOK A m w N = true) :
   · exact lt_trans (mono t (m - 1) h' (by omega)) hl
   · rwa [show t = m - 1 by omega]
 
-theorem sumN_eq' (n : ℕ) (g : ℕ → ℕ) : sumN n g = ∑ i ∈ Finset.range n, g i := by
-  induction n with
-  | zero => rw [Finset.sum_range_zero]; rfl
-  | succ n ih =>
-    rw [Finset.sum_range_succ, ← ih]
-    exact Nat.add_comm _ _
-
 theorem card_eq_popc (N X : ℕ) :
     (Finset.univ.filter fun y : Fin N => X.testBit y = true).card = popc N X := by
   rw [Finset.card_filter, Fin.sum_univ_eq_sum_range (fun y => if X.testBit y = true then 1 else 0) N,
-    popc, sumN_eq']
+    popc, GmsPath.sumN_eq]
   refine Finset.sum_congr rfl fun j _ => ?_
   have e : Nat.land (Nat.shiftRight X j) 1 = (X >>> j) % 2 := Nat.and_one_is_mod _
   have e2 : X.testBit j = decide ((X >>> j) % 2 = 1) := by
@@ -103,7 +95,7 @@ theorem card_eq_popc (N X : ℕ) :
 
 theorem bindL_spec {L : Array ℕ} {X w n b : ℕ} (hb : b ≤ 2 ^ w) (h : bindL L.toList X w n b = true) :
     L.size = n ∧ ∀ j < n, L[j]! < b ∧ fget X j w = L[j]! := by
-  simp only [bindL, andB_eq_true, Nat.beq_eq, lenL_eq, Array.length_toList] at h
+  simp only [bindL, SortTree.andB_true_iff, Nat.beq_eq, lenL_eq, Array.length_toList] at h
   obtain ⟨hX, hn, hB⟩ := h
   refine ⟨hn, fun j hj => ?_⟩
   have hlt : ∀ x ∈ L.toList, x < b := (boundL_iff _ _).1 hB
@@ -137,7 +129,7 @@ theorem packP_get' {P : Array (Array ℕ)} {n w b : ℕ} (hb : b ≤ 2 ^ w)
 theorem bindP_spec {P : Array (Array ℕ)} {X n w m b : ℕ} (hb : b ≤ 2 ^ w)
     (h : bindP P.toList X n w m b = true) :
     P.size = m ∧ ∀ k < m, ∀ i < n, (P[k]!)[i]! < b ∧ permTab n w X i k = (P[k]!)[i]! := by
-  simp only [bindP, andB_eq_true, Nat.beq_eq, lenL_eq, Array.length_toList] at h
+  simp only [bindP, SortTree.andB_true_iff, Nat.beq_eq, lenL_eq, Array.length_toList] at h
   obtain ⟨hX, hm, hS⟩ := h
   refine ⟨hm, fun k hk i hi => ⟨?_, ?_⟩⟩
   · have hk' : P[k]! ∈ P.toList := by
@@ -159,16 +151,12 @@ theorem eq_of_bits10 {a b : ℕ} (ha : a < 1024) (hb : b < 1024)
       (Nat.pow_le_pow_right (by decide) (by omega))
     rw [Nat.testBit_lt_two_pow (lt_of_lt_of_le ha hle), Nat.testBit_lt_two_pow (lt_of_lt_of_le hb hle)]
 
-theorem fget_lt (X i w : ℕ) : fget X i w < 2 ^ w := by
-  rw [fget_eq]
-  exact Nat.mod_lt _ (Nat.two_pow_pos w)
-
 theorem netPerm_of_tieN {NW P N : ℕ} (h : tieN NW P N = true) (hN : N ≤ 1024)
     (hlt : ∀ k < 17, ∀ x < N, permTab N 10 P x k < N) :
     ∀ k < 17, NetPerm (fun x => permTab N 10 P x k) N (nw NW k) := by
   intro k hk
   rw [tieN, allN_iff] at h
-  obtain ⟨hok, hb⟩ := andB_eq_true.1 (h k hk)
+  obtain ⟨hok, hb⟩ := SortTree.andB_true_iff.1 (h k hk)
   rw [allN_iff] at hb
   let G' : ℕ → ℕ := fun x => if x < N then permTab N 10 P x k else x
   have hG'lt : ∀ x < 1024, G' x < 1024 := by
@@ -182,9 +170,9 @@ theorem netPerm_of_tieN {NW P N : ℕ} (h : tieN NW P N = true) (hN : N ≤ 1024
     intro q hq
     have hp := phi_lt hok hq
     refine eq_of_bits10 (hG'lt _ hp) hq fun c hc => ?_
-    have e := congrArg (fun z : ℕ => z.testBit q) (beq_true_iff.1 (hb c hc))
+    have e := congrArg (fun z : ℕ => z.testBit q) (beq_eq_true.1 (hb c hc))
     rw [testBit_netK hok, permPl, testBit_maskB, idPl, testBit_maskB, decide_eq_true hp,
-      decide_eq_true hq, Bool.true_and, Bool.true_and, bit_eq, bit_eq] at e
+      decide_eq_true hq, Bool.true_and, Bool.true_and, F2Mat.bit_eq_testBit, F2Mat.bit_eq_testBit] at e
     rw [← e]
     by_cases h' : phi (nw NW k) q < N
     · have : Nat.blt (phi (nw NW k) q) N = true := by rw [Nat.blt_eq]; exact h'
@@ -239,12 +227,12 @@ theorem singU_high {X M F k i : ℕ} (h : ∀ c < 12, (xp X c).testBit i = false
   · have e : singU X M F k t 0 = Nat.xor
         (Nat.land (Nat.xor (leadPl (imPl X M F k) 0) (leadPl (imPl X M F k) 1)) (imPl X M F k t 0))
         (Nat.land (leadPl (imPl X M F k) 1) (imPl X M F k t 1)) := rfl
-    rw [e, testBit_nxor, testBit_nland, testBit_nland, h0, h1]
+    rw [e, testBit_nxor, tb_land, tb_land, h0, h1]
     simp
   · have e : singU X M F k t 1 = Nat.xor (Nat.land (leadPl (imPl X M F k) 1) (imPl X M F k t 0))
         (Nat.land (Nat.xor (Nat.xor (leadPl (imPl X M F k) 0) (leadPl (imPl X M F k) 1))
           (leadPl (imPl X M F k) 1)) (imPl X M F k t 1)) := rfl
-    rw [e, testBit_nxor, testBit_nland, testBit_nland, h0, h1]
+    rw [e, testBit_nxor, tb_land, tb_land, h0, h1]
     simp
 
 theorem vec6_zero : vec6 0 = 0 := by
@@ -264,14 +252,14 @@ theorem netPerm_of_tieS {NW X M F : ℕ} (h : tieS NW X M F = true)
     ∀ k < 17, NetPerm (fun x => (singGenArr[k]!)[x]!) 693 (nw NW k) := by
   intro k hk
   rw [tieS, allN_iff] at h
-  obtain ⟨hok, hc⟩ := andB_eq_true.1 (h k hk)
+  obtain ⟨hok, hc⟩ := SortTree.andB_true_iff.1 (h k hk)
   rw [allN_iff] at hc
   have hc' : ∀ t < 6, ∀ s < 2, ∀ q, (singU X M F k t s).testBit (phi (nw NW k) q) =
       (xp X (t + t + s)).testBit q := by
     intro t ht s hs q
     have h2 := hc t ht
     rw [allN_iff] at h2
-    rw [← testBit_netK hok, beq_true_iff.1 (h2 s hs)]
+    rw [← testBit_netK hok, beq_eq_true.1 (h2 s hs)]
     rfl
   have hphi : ∀ q < 693, phi (nw NW k) q < 693 := by
     intro q hq

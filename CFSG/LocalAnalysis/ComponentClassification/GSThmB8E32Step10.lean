@@ -40,20 +40,20 @@ theorem conj_inv_eq {A : Subgroup X} (hA : C.W ≤ normalizer (A : Set X)) :
     conjugate A y⁻¹ = conjugate A y := by
   have h1 : conjugate A (y * y) = A := conjugate_eq_of_mem_normalizer (hA (C.sq_mem_W hyU hyN hyW))
   calc conjugate A y⁻¹ = conjugate (conjugate A (y * y)) y⁻¹ := by rw [h1]
-    _ = conjugate A y := by rw [conjugate_conjugate, mul_inv_cancel_right]
+    _ = conjugate A y := by rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel_right]
 
 theorem conj_mem_Ey {A : Subgroup X} (hA : C.W ≤ normalizer (A : Set X)) {f : X}
     (hf : f * y⁻¹ ∈ C.W) {e : X} (he : e ∈ A) : f * e * f⁻¹ ∈ conjugate A y := by
   have hAy : C.W ≤ normalizer ((conjugate A y : Subgroup X) : Set X) := by
     intro w hw
-    apply mem_normalizer_of_conjugate_eq
+    apply LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq
     have hw' : y * w * y⁻¹ ∈ C.W := by
       have := (mem_normalizer_iff.mp hyN w).mp hw
       exact this
-    rw [conjugate_conjugate, show y * w = (y * w * y⁻¹) * y by group, ← conjugate_conjugate,
+    rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, show y * w = (y * w * y⁻¹) * y by group, ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul,
       conjugate_eq_of_mem_normalizer (hA hw')]
   have h1 : y * e * y⁻¹ ∈ conjugate A y := by
-    rw [← C.conj_inv_eq hyU hyN hyW hA, mem_conjugate_iff, inv_inv]
+    rw [← C.conj_inv_eq hyU hyN hyW hA, SolAltLit.mem_conjugate_iff_conj, inv_inv]
     rwa [show y⁻¹ * (y * e * y⁻¹) * y = e by group]
   have h2 := (mem_normalizer_iff.mp (hAy hf) _).mp h1
   rwa [show f * y⁻¹ * (y * e * y⁻¹) * (f * y⁻¹)⁻¹ = f * e * f⁻¹ by group] at h2
@@ -62,7 +62,7 @@ end Setup
 
 theorem conj_mem_E {y : X} {A : Subgroup X} (hA : C.W ≤ normalizer (A : Set X)) {f : X}
     (hf : f * y⁻¹ ∈ C.W) {g : X} (hg : g ∈ conjugate A y) : f * g * f⁻¹ ∈ A := by
-  rw [mem_conjugate_iff] at hg
+  rw [SolAltLit.mem_conjugate_iff_conj] at hg
   have := (mem_normalizer_iff.mp (hA hf) _).mp hg
   rwa [show f * y⁻¹ * (y * g * y⁻¹) * (f * y⁻¹)⁻¹ = f * g * f⁻¹ by group] at this
 

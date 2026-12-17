@@ -55,19 +55,16 @@ theorem hr : ∀ r < lenRels CFSG.KD.OrdHN.rels,
   rw [hn] at hr
   exact Or.inl (R.all r hr)
 
-theorem gens_eq : TauCeti.Sporadic.hnPresentation.generatorCount = 5 := by
-  exact TauCeti.Sporadic.hnPresentation_generatorCount
-
 theorem le_range : ∃ φ : TauCeti.Sporadic.hnPresentation.Group →*
       GL (Fin (CFSG.Sporadic.HN.Native.hnData ()).d) (ZMod 5),
     J CFSG.Sporadic.HN.Native.hnData ≤ φ.range := by
-  have hab := (andB_iff _ _).1 hAB
-  have hA := (andB_iff _ _).1 hab.1
-  have hB := (andB_iff _ _).1 hab.2
+  have hab := (CFSG.KC.SlpM.andB_iff _ _).1 hAB
+  have hA := (CFSG.KC.SlpM.andB_iff _ _).1 hab.1
+  have hB := (CFSG.KC.SlpM.andB_iff _ _).1 hab.2
   have hre : TauCeti.Sporadic.hnPresentation.relatorLetters = CFSG.KD.OrdHN.rels := by
     rw [CFSG.KC.HNA.rels_eq, CFSG.KD.OrdHN.rels_eq]
   obtain ⟨φ, hφ⟩ := le_range_of_homP (d := (CFSG.Sporadic.HN.Native.hnData ()).d) TauCeti.Sporadic.hnPresentation (hnb := rfl)
-    consts hre gens_eq hroots hinv relB hr regs (Nat.blt_eq.mp hA.1) (Nat.blt_eq.mp hA.2)
+    consts hre TauCeti.Sporadic.hnPresentation_generatorCount hroots hinv relB hr regs (Nat.blt_eq.mp hA.1) (Nat.blt_eq.mp hA.2)
     (Nat.blt_eq.mp hB.1) (Nat.blt_eq.mp hB.2) mA_eq mB_eq
   exact ⟨φ, closure_dite_le hφ⟩
 

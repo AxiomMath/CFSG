@@ -5,6 +5,7 @@ import CFSG.RankThree.PartTwo.KFacts.ONanKS152J2InvolNine
 import CFSG.RankThree.PartTwo.Sec6.Item612Local
 import CFSG.RankThree.PartTwo.Sec5.Tools
 import CFSG.GroupTheory.QuasisimpleCommutingProductBound
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -14,16 +15,6 @@ open CFSG CFSG.Blueprint CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.
 open Subgroup
 
 variable {G : Type} [Group G]
-
-theorem eq_one_or_eq_of_mem_zpowers_of_sq {t x : G} (ht : t ^ 2 = 1) (hx : x ∈ zpowers t) :
-    x = 1 ∨ x = t := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hx
-  have h2 : t ^ (2 : ℤ) = 1 := by rw [zpow_two, ← pow_two, ht]
-  rcases Int.even_or_odd k with ⟨r, hr⟩ | ⟨r, hr⟩
-  · left
-    rw [hr, ← two_mul, zpow_mul, h2, one_zpow]
-  · right
-    rw [hr, zpow_add, zpow_mul, h2, one_zpow, one_mul, zpow_one]
 
 theorem four_of_commute [Finite G] {t w : G} (ht : t ^ 2 = 1) (hw : w ^ 2 = 1) (ht1 : t ≠ 1)
     (hw1 : w ≠ 1) (hne : t ≠ w) (htw : t * w = w * t) :
@@ -163,7 +154,7 @@ theorem conj_mul_inv_mem_theta_of_j2
   have hinj : Set.InjOn (QuotientGroup.mk' θ) (F' : Set ↥L) :=
     injOn_mk_of_isPGroup Nat.prime_three hF'3
   have hcard : Nat.card (F'.map (QuotientGroup.mk' θ)) = 9 := by
-    rw [Item21Res10Proof.card_map_eq_of_injOn' _ hinj, hF',
+    rw [Sec13.card_map_eq_of_injOn _ hinj, hF',
       Nat.card_congr (subgroupOfEquivOfLe hFL).toEquiv, hF9]
   set σ := Sec4.thetaQuotMulAut ↥L (L.normalizerMonoidHom ⟨t, htN⟩) with hσ
   have hσ2 : σ ^ 2 = 1 := by
@@ -199,7 +190,7 @@ theorem exists_involution_of_even [Finite G] {A : Subgroup G} (hS : A ∈ partTw
     Subgroup.card_map_of_injective X.subtype_injective
   have hΓ3 : ¬ 3 ∣ Nat.card Γ := hcardΓ ▸ hT3
   have hAΓ : A ≤ normalizer (Γ : Set G) := le_normalizer_theta hAX
-  have hA3 : IsPGroup 3 A := Sec5.isPGroup_of_isElemAbelian hS.1.1
+  have hA3 : IsPGroup 3 A := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hS.1.1
   obtain ⟨P, hP⟩ := Item21Res10Proof.exists_sylow_two_normalized hAΓ hA3 hΓ3
   have h2 : 2 ∣ Nat.card Γ := by
     rw [hcardΓ]

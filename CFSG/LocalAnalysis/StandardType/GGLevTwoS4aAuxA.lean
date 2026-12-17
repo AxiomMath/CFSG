@@ -39,20 +39,6 @@ theorem levTwoS4a_data (T : LevTwoType) (hT : T.Valid) :
   | F4 =>
       exact ⟨ggIntCartan_F₄, SecFiveRootRefl.entries_F₄, SecFiveRootRefl.cartanTree_F₄⟩
 
-theorem levTwoS4a_ggIntCartan_transpose {Γ : Type*} {M : CoxeterMatrix Γ}
-    {C : Matrix Γ Γ ℤ} (hC : GGIntCartan M C) : GGIntCartan M Cᵀ := by
-  refine ⟨fun i => by simpa [Matrix.transpose_apply] using hC.1 i, fun i j hij => ?_⟩
-  rcases hC.2 i j hij with ⟨hm, h1, h2⟩ | ⟨hm, h1, h2⟩ | ⟨hm, h12, h1, h2⟩ |
-    ⟨hm, h12, h1, h2⟩
-  · exact Or.inl ⟨hm, by simpa [Matrix.transpose_apply] using h2,
-      by simpa [Matrix.transpose_apply] using h1⟩
-  · exact Or.inr (Or.inl ⟨hm, by simpa [Matrix.transpose_apply] using h2,
-      by simpa [Matrix.transpose_apply] using h1⟩)
-  · exact Or.inr (Or.inr (Or.inl ⟨hm, by simpa [Matrix.transpose_apply, mul_comm] using h12,
-      by simpa [Matrix.transpose_apply] using h2, by simpa [Matrix.transpose_apply] using h1⟩))
-  · exact Or.inr (Or.inr (Or.inr ⟨hm, by simpa [Matrix.transpose_apply, mul_comm] using h12,
-      by simpa [Matrix.transpose_apply] using h2, by simpa [Matrix.transpose_apply] using h1⟩))
-
 theorem levTwoS4a_cast_simple {B : Type} [Fintype B] {M M' : CoxeterMatrix B} (h : M = M')
     (i : B) : (MulEquiv.cast h) (M.simple i) = M'.simple i := by
   cases h
@@ -119,7 +105,7 @@ theorem levTwoS4a_ell_reflection {ι : Type} [Fintype ι] [DecidableEq ι] {p : 
       Matrix.transpose_apply]
     push_cast
     exact Finset.sum_congr rfl fun j _ => mul_comm _ _
-  rw [LinearMap.comp_apply, LinearEquiv.coe_coe, Module.reflection_apply, map_sub, map_smul,
+  rw [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, Module.reflection_apply, map_sub, map_smul,
     smul_eq_mul, hH, hL, hL]
   simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul, Int.cast_sub, Int.cast_mul, sub_mul,
     Finset.sum_sub_distrib]
@@ -158,7 +144,8 @@ theorem matrix_rank_add_finrank_le_of_le_ker {K : Type*} [Field K] {m n : Type*}
     (hA : A.mulVecLin = β.comp Φ) {T : Submodule K V} (hT : T ≤ LinearMap.ker β) :
     A.rank + Module.finrank K T ≤ Module.finrank K V := by
   have hle : A.rank ≤ Module.finrank K (LinearMap.range β) := by
-    have hrank : A.rank = Module.finrank K (LinearMap.range A.mulVecLin) := rfl
+    have hrank : A.rank = Module.finrank K (LinearMap.range A.mulVecLin) :=
+      (Matrix.finrank_range_mulVecLin A).symm
     rw [hrank, hA, LinearMap.range_comp]
     exact Submodule.finrank_mono (LinearMap.map_le_range (f := β))
   have hTle : Module.finrank K T ≤ Module.finrank K (LinearMap.ker β) :=

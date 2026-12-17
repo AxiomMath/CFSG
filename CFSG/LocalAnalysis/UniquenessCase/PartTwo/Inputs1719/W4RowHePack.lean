@@ -1,8 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1HeAut
-public import Certificates.Certificate725005
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4RowConjInvSound
+import Certificates.Kernel.W4Row.HeE25
+public import Certificates.Data.W4RowHeE25
 
 public section
 
@@ -63,7 +64,7 @@ theorem he_e25_package :
   obtain ⟨h0, h0P, h0r⟩ := regIn_heP.word heE25WH0
   obtain ⟨h1, h1P, h1r⟩ := regIn_heP.word heE25WH1
   obtain ⟨hu, huP, hur⟩ := regIn_heP.word heE25WHU
-  have hc := Certificates.certificate725005
+  have hc := KD.W4E.HeE25.check
   simp only [heE25Check, Bool.and_eq_true] at hc
   obtain ⟨⟨⟨he25, hc0⟩, hc1⟩, hcu⟩ := hc
   obtain ⟨hx5, hy5, hxne, hcomm, hnotmem, hm1e, hm2e, hm3e, hm4e, hm5e⟩ :=

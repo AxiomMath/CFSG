@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.StandardType.GGSixRCK1416Defs
 import CFSG.LieType.Universal.SpinOmega.Kernel
 import CFSG.ClassicalGroups.Orthogonal.EichlerCentralizerScalar
 import CFSG.ClassicalGroups.Orthogonal.RootGroupFixedCard
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -11,23 +13,6 @@ namespace CFSG.StandardType.RCKC1
 
 open CFSG.Assembly CFSG.Blueprint CFSG.LieType.Universal CFSG.LieType.RootSystem
   CFSG.Assembly.LowTwoRank CFSG.StandardType CFSG.StandardType.S2MathFi1035Pos
-
-theorem rck1416_gf2_eq_zero_or_one (a : GaloisField 2 1) : a = 0 ∨ a = 1 := by
-  classical
-  have : Fintype (GaloisField 2 1) := Fintype.ofFinite _
-  have hcard : Nat.card (GaloisField 2 1) = 2 := by
-    simpa using GaloisField.card 2 1 one_ne_zero
-  have hcard' : Fintype.card (GaloisField 2 1) = 2 := by
-    rwa [← Nat.card_eq_fintype_card]
-  by_contra hc
-  push Not at hc
-  have h3 : ({0, 1, a} : Finset (GaloisField 2 1)).card = 3 := by
-    rw [Finset.card_insert_of_notMem, Finset.card_insert_of_notMem, Finset.card_singleton]
-    · simpa using Ne.symm hc.2
-    · simpa using Ne.symm hc.1
-  have hle := Finset.card_le_univ ({0, 1, a} : Finset (GaloisField 2 1))
-  rw [hcard'] at hle
-  omega
 
 private theorem center_spinGroup_eq_bot_of_spinAction {K V : Type*} [Field K] [Finite K]
     [AddCommGroup V] [Module K V] [FiniteDimensional K V] [CharP K 2] {Q : QuadraticForm K V}
@@ -140,7 +125,7 @@ theorem rck1416_quadPlus_facts {n : ℕ} (hn : 3 ≤ n) :
       rw [h1]
       exact one_ne_zero
     exact center_spinGroup_eq_bot_of_spinAction hnd hrange hinj P hwP hQw
-      rck1416_gf2_eq_zero_or_one
+      gf2_eq_zero_or_one
   have hfin : Module.finrank (GaloisField 2 1)
       (Fin n ⊕ Fin n → GaloisField 2 1) = 2 * n := by
     rw [Module.finrank_fintype_fun_eq_card, Fintype.card_sum, Fintype.card_fin]
@@ -215,7 +200,7 @@ theorem rck1416_quadMinus_facts {n : ℕ} (hn : 3 ≤ n) :
       rw [h1]
       exact one_ne_zero
     exact center_spinGroup_eq_bot_of_spinAction hnd hrange hinj P hwP hQw
-      rck1416_gf2_eq_zero_or_one
+      gf2_eq_zero_or_one
   have hfin : Module.finrank (GaloisField 2 1)
       (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2 → GaloisField 2 1) = 2 * n := by
     rw [Module.finrank_fintype_fun_eq_card]

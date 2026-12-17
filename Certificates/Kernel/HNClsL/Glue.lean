@@ -12,6 +12,7 @@ public import CFSG.Certificates.Kernel.SporSch.HNXCnt.Asm
 public import CFSG.Sporadic.HNOddCore.InvDefs
 public import CFSG.Sporadic.HNOddCore.ThreeInvol
 public import CFSG.Sporadic.HNOddCore.OuterFix
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -72,7 +73,7 @@ noncomputable abbrev evR : ℕ → RH := evM OM matR
 
 theorem canon_inj {a b : ℕ} (ha : Canon 5 133 13 a) (hb : Canon 5 133 13 b) (h : OM a = OM b) :
     a = b :=
-  CFSG.KS.J4Hub.ordMat_inj CFSG.KD.OrdHN.consts rfl
+  CFSG.KS.J4Hub.ordMat_inj' CFSG.KD.OrdHN.consts rfl
     (CFSG.KS.OrdCanon.validM_of_canon CFSG.KD.OrdHN.consts ha)
     (CFSG.KS.OrdCanon.validM_of_canon CFSG.KD.OrdHN.consts hb) h
 
@@ -90,7 +91,7 @@ theorem finite_RH : Finite RH :=
 
 theorem lt_R {c : ℕ} (h : c < 36) : CFSG.KD.HNClsL.lt c = CFSG.KD.HNPt.R c := by
   unfold CFSG.KD.HNClsL.lt
-  rw [blt_t h]
+  rw [CFSG.blt_t h]
 
 theorem lt_36 : CFSG.KD.HNClsL.lt 36 = CFSG.KD.HNPtC.GT 10 := rfl
 
@@ -130,10 +131,10 @@ theorem baseA (c : ℕ) (h1 : okC c = true) : CanR (CFSG.KD.HNClsL.LMA c) ∧
   obtain ⟨h37, -⟩ := (okC_iff c).1 h1
   have e1 : CFSG.KD.HNClsL.LMA c = CFSG.KD.HNClsL.lt c := by
     unfold CFSG.KD.HNClsL.LMA
-    rw [blt_t h37]
+    rw [CFSG.blt_t h37]
   have e2 : CFSG.KD.HNClsL.EMA c = [c] := by
     unfold CFSG.KD.HNClsL.EMA
-    rw [blt_t h37]
+    rw [CFSG.blt_t h37]
   rw [e1, e2]
   refine ⟨(letter_mem h1).1, ?_⟩
   unfold lw
@@ -172,10 +173,10 @@ theorem baseB (c : ℕ) (h1 : okC c = true) : CanR (CFSG.KD.HNClsL.ClsB.LM c) �
   obtain ⟨h37, -⟩ := (okC_iff c).1 h1
   have e1 : CFSG.KD.HNClsL.ClsB.LM c = CFSG.KD.HNClsL.lt c := by
     unfold CFSG.KD.HNClsL.ClsB.LM
-    rw [blt_t h37]
+    rw [CFSG.blt_t h37]
   have e2 : CFSG.KD.HNClsL.ClsB.EM c = [c] := by
     unfold CFSG.KD.HNClsL.ClsB.EM
-    rw [blt_t h37]
+    rw [CFSG.blt_t h37]
   rw [e1, e2]
   refine ⟨(letter_mem h1).1, ?_⟩
   unfold lw
@@ -214,7 +215,7 @@ theorem gGLB : (fun j => wordP CFSG.KC.LL.HN.mm CFSG.KD.OrdHN.ONE CFSG.KD.HNClsL
 
 theorem rawB : Raw (fun c => evR (CFSG.KD.HNClsL.lt c)) CFSG.KD.HNClsL.poolB CFSG.KD.HNClsL.gensB
     CFSG.KD.HNClsL.nQB CFSG.KD.HNClsL.linesB CFSG.KD.HNClsL.wlB :=
-  raw_of_rest model (fun _ hc => (letter_mem hc).1) CFSG.KD.HNClsL.ClsB.gAl
+  raw_of_rest model (fun _ hc => (letter_mem hc).1) CFSG.KD.HNClsL.gAl
     CFSG.KD.HNClsL.ClsB.gOk macB (fun j => by
       rw [← gGLB]
       exact invW_ev model (fun _ hc => (letter_mem hc).1) CFSG.KD.HNClsL.ClsB.gOk j)
@@ -226,10 +227,10 @@ theorem baseC (c : ℕ) (h1 : okC c = true) : CanR (CFSG.KD.HNClsL.ClsC.LM c) �
   obtain ⟨h37, -⟩ := (okC_iff c).1 h1
   have e1 : CFSG.KD.HNClsL.ClsC.LM c = CFSG.KD.HNClsL.lt c := by
     unfold CFSG.KD.HNClsL.ClsC.LM
-    rw [blt_t h37]
+    rw [CFSG.blt_t h37]
   have e2 : CFSG.KD.HNClsL.ClsC.EM c = [c] := by
     unfold CFSG.KD.HNClsL.ClsC.EM
-    rw [blt_t h37]
+    rw [CFSG.blt_t h37]
   rw [e1, e2]
   refine ⟨(letter_mem h1).1, ?_⟩
   unfold lw
@@ -268,7 +269,7 @@ theorem gGLC : (fun j => wordP CFSG.KC.LL.HN.mm CFSG.KD.OrdHN.ONE CFSG.KD.HNClsL
 
 theorem rawC : Raw (fun c => evR (CFSG.KD.HNClsL.lt c)) CFSG.KD.HNClsL.poolC CFSG.KD.HNClsL.gensC
     CFSG.KD.HNClsL.nQC CFSG.KD.HNClsL.linesC CFSG.KD.HNClsL.wlC :=
-  raw_of_rest model (fun _ hc => (letter_mem hc).1) CFSG.KD.HNClsL.ClsC.gAl
+  raw_of_rest model (fun _ hc => (letter_mem hc).1) CFSG.KD.HNClsL.gAl
     CFSG.KD.HNClsL.ClsC.gOk macC (fun j => by
       rw [← gGLC]
       exact invW_ev model (fun _ hc => (letter_mem hc).1) CFSG.KD.HNClsL.ClsC.gOk j)

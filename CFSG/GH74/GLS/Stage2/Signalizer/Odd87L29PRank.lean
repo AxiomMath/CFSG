@@ -47,6 +47,6 @@ theorem pRank_two_eq_one_of_odd_cover {K L : Type} [Group K] [Finite K] [Group L
       CFSG.IsElementaryAbelian.zpowers_of_pow_eq_one ht2
     have hcard : Nat.card (Subgroup.zpowers t) = 2 ^ 1 := by
       rw [Nat.card_zpowers, ht, pow_one]
-    exact CFSG.LieType.SteinbergBR.le_pRank_of_card one_lt_two _ hE hcard
+    exact RankThree.PartOne.le_pRank_of_elementaryAbelian one_lt_two _ hE hcard
 
 end CFSG.GH74.GLS.Stage2.Signalizer.Odd87

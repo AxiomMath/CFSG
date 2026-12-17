@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.NQCoreSChainStmts
 public import CFSG.Quasithin.H13.NQBlockCharNormalizerConfine
+import CFSG.GroupTheory.Fitting.MulEquiv
 
 public section
 
@@ -150,7 +151,7 @@ theorem sylow_normalized_prime_residual_characteristic_normalizers_and_core_cont
         QuotientGroup.congr _ _ φ (CFSG.pCore_map_iso 2 φ)
       have hqF' : q ∈ (Nat.card (CFSG.fittingSubgroup
           (D.subgroupOf (D ⊔ T) ⧸ CFSG.pCore 2 (D.subgroupOf (D ⊔ T))))).primeFactors := by
-        rw [← CFSG.SignalizerFunctorTheorem.McBride.fittingSubgroup_map_equiv ψ,
+        rw [← WholeGroup.fittingSubgroup_map_mulEquiv ψ,
           Subgroup.card_map_of_injective (f := ψ.toMonoidHom) ψ.injective]
         exact hqF
       obtain ⟨⟨A, hA12, hXA, hXqA⟩, hconfine⟩ :=
@@ -195,7 +196,7 @@ theorem sylow_normalized_prime_residual_characteristic_normalizers_and_core_cont
         rw [hRG] at hc
         have hCG : C.map (D ⊔ T).subtype ≤ pCoreOf 2 (X ⊔ T) :=
           (Subgroup.map_mono hCR).trans hRG.le
-        have h1 := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+        have h1 := Holt.General.NoRelevant.normalizer_le_normalizer_map
           ((C.map (D ⊔ T).subtype).subgroupOf (pCoreOf 2 (X ⊔ T)))
         rw [map_subgroupOf_eq_of_le hCG] at h1
         exact h1.trans (hNC.trans hNX.le)

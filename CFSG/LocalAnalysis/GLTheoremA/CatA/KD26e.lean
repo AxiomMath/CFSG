@@ -126,25 +126,6 @@ theorem kd26e_tag {p m : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hm : ∃ k : ℕ, 
       have h4 : p ∣ 2 ^ 2 := by simpa using hpm.trans (hdvd.trans hG)
       exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (hp.dvd_of_dvd_pow h4))
 
-private theorem qEps_true_card (q : TauCeti.PrimePower) :
-    qEps true q.card = q.p ^ q.exponent - 1 := by
-  simp [qEps, TauCeti.PrimePower.card_def]
-
-private theorem qEps_false_card (q : TauCeti.PrimePower) :
-    qEps false q.card = q.p ^ q.exponent + 1 := by
-  simp [qEps, TauCeti.PrimePower.card_def]
-
-private theorem kd26e_lieModel_twistedA {G : Type} [Group G] (r : ℕ) (q : TauCeti.PrimePower)
-    (hv : (TauCeti.LieTypeIndex.twistedA r q).Valid)
-    (e : G ≃* TauCeti.ValidLieTypeIndex.Group ⟨.twistedA r q, hv⟩) :
-    CFSG.Models.LieModel G .PSU (r + 1) q.p q.exponent := by
-  have hc : TauCeti.ValidLieTypeIndex.characteristic ⟨.twistedA r q, hv⟩ = q.p :=
-    TauCeti.LieTypeIndex.characteristic_twistedA r q
-  have hf : TauCeti.ValidLieTypeIndex.fieldExponent ⟨.twistedA r q, hv⟩ = q.exponent :=
-    TauCeti.LieTypeIndex.fieldExponent_twistedA r q
-  have h := CFSG.Models.lieModel_twistedA r q hv e
-  rwa [hc, hf] at h
-
 theorem kd26e_lie (hGA : CFSG.Open.GriessAllModelsStatement)
     (hSmall : CFSG.AGLEmbedding.FixedThree.OutSmallLie)
     {K : Type} [Group K] [Finite K] (hK : CFSG.Open.IsQuasisimple K) {p : ℕ} (hp : p.Prime)
@@ -178,9 +159,9 @@ theorem kd26e_lie (hGA : CFSG.Open.GriessAllModelsStatement)
     rcases key hmod with ⟨-, hd⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨-, -, hn, hP, hf⟩ | ⟨-, h, -⟩ |
       ⟨-, h, -⟩ | ⟨-, h, -⟩
     · refine Or.inl ⟨r + 1, q.card, true, ⟨.lie ⟨.A r q, hv⟩, ⟨rfl, rfl⟩, ⟨e⟩⟩, ?_, ?_⟩
-      · rw [qEps_true_card]
+      · rw [qEps_card_true]
         exact hpZ.trans hd
-      · rw [qEps_true_card]
+      · rw [qEps_card_true]
         exact hd
     · cases h
     · cases h
@@ -195,14 +176,14 @@ theorem kd26e_lie (hGA : CFSG.Open.GriessAllModelsStatement)
     · cases h
     · cases h
   | twistedA r q =>
-    have hmod := kd26e_lieModel_twistedA r q hv e
+    have hmod := lieModel_twistedA_pp r q hv e
     rcases key hmod with ⟨h, -⟩ | ⟨-, hd⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨-, h, -⟩ |
       ⟨hp3, -, hn, hP, hf⟩ | ⟨-, h, -⟩ | ⟨-, h, -⟩
     · cases h
     · refine Or.inl ⟨r + 1, q.card, false, ⟨.lie ⟨.twistedA r q, hv⟩, ⟨rfl, rfl⟩, ⟨e⟩⟩, ?_, ?_⟩
-      · rw [qEps_false_card]
+      · rw [qEps_card_false]
         exact hpZ.trans hd
-      · rw [qEps_false_card]
+      · rw [qEps_card_false]
         exact hd
     · cases h
     · cases h
@@ -244,7 +225,7 @@ theorem kd26e_lie (hGA : CFSG.Open.GriessAllModelsStatement)
       have h3m : 3 ∣ Nat.card (Subgroup.center K) := hp3 ▸ hpZ
       refine Or.inr ⟨q.card, true, ⟨.lie ⟨.E6 q, hv⟩, rfl, ⟨e⟩⟩, hp3, ?_,
         hd.trans (Nat.gcd_dvd_left _ _)⟩
-      rw [qEps_true_card]
+      rw [qEps_card_true]
       exact (Nat.dvd_gcd_iff.1 (h3m.trans hd)).2
     · cases h
     · cases h
@@ -293,7 +274,7 @@ theorem kd26e_lie (hGA : CFSG.Open.GriessAllModelsStatement)
       have h3m : 3 ∣ Nat.card (Subgroup.center K) := hp3 ▸ hpZ
       refine Or.inr ⟨q.card, false, ⟨.lie ⟨.twistedE6 q, hv⟩, rfl, ⟨e⟩⟩, hp3, ?_,
         hd.trans (Nat.gcd_dvd_left _ _)⟩
-      rw [qEps_false_card]
+      rw [qEps_card_false]
       exact (Nat.dvd_gcd_iff.1 (h3m.trans hd)).2
     · cases h
     · cases h

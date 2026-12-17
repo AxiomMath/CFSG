@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec8.Item812Res8ProofSp4
 public import CFSG.RankThree.PartTwo.Sec8.Item812Res8ProofShift
 import CFSG.RankThree.PartTwo.KFacts.K71Item89
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -38,7 +40,7 @@ theorem kF89G2TwoLocal_of
       refine Dvd.dvd.mul_left ?_ _
       have h4' : (2 ^ m) ^ 2 = 4 ^ m := by rw [← pow_mul, mul_comm, pow_mul]; norm_num
       rw [h4']
-      exact Item87Proof.three_dvd_four_pow_sub_one m
+      exact three_dvd_four_pow_sub_one m
     have hTL : TwoLocalThree H := by
       obtain ⟨y, hy⟩ := exists_prime_orderOf_dvd_card' (G := H) 3 h3
       have hy3 : y ^ 3 = 1 := by rw [← hy]; exact pow_orderOf_eq_one y
@@ -57,13 +59,13 @@ theorem kF89G2TwoLocal_of
         exact this
       · refine IsPGroup.of_card (n := 1) ?_
         rw [Nat.card_zpowers, orderOf_eq_prime hs2 hs1, pow_one]
-      · refine mem_normalizer_of_forall_conj_mem _ fun t ht => ?_
+      · refine res1L2B_mem_normalizer _ fun t ht => ?_
         obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp ht
         have hc : y * s ^ j * y⁻¹ = s ^ j := by
           rw [(Commute.zpow_right (show Commute y s from hsy.symm) j).eq, mul_inv_cancel_right]
         rw [hc]
         exact Subgroup.zpow_mem_zpowers s j
-    rw [KFacts.perfectResidual_eq_top_of_isPerfect hq.1]
+    rw [LocalAnalysis.EvenBN.TrialityD4.ProductCase.ProductN1LayerAux.perfectResidual_eq_top_of_perfect hq.1]
     exact TwoLocalThree.of_mulEquiv Subgroup.topEquiv hTL
 
 end CFSG.RankThree.PartTwo.Sec8

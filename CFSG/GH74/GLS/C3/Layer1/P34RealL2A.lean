@@ -6,6 +6,7 @@ public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.GH74.GLS.IVK.L2.Fixed14a
 public import CFSG.GH74.GLS.IVK.L2.NotationTransport
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -39,13 +40,6 @@ theorem L2Field_of_fieldAut (hodd : Odd (Nat.card F)) (e : K ≃* L2 F) {α : Mu
     have : Subsingleton (F ≃+* F) := Nat.card_eq_one_iff_unique.1 hone |>.1
     exact Subsingleton.elim _ _
   exact hα1 (by rw [hτ, map_one])
-
-theorem factorization_two_mul_odd' {a b : ℕ} (ha : a ≠ 0) (hb : Odd b) :
-    (a * b).factorization 2 = a.factorization 2 := by
-  have hb0 : b ≠ 0 := hb.pos.ne'
-  have hb2 : b.factorization 2 = 0 :=
-    Nat.factorization_eq_zero_of_not_dvd (by rw [← even_iff_two_dvd, Nat.not_even_iff_odd]; exact hb)
-  rw [Nat.factorization_mul ha hb0, Finsupp.add_apply, hb2, add_zero]
 
 variable [Finite K]
 
@@ -102,8 +96,8 @@ theorem fix_two_part_L2 (hF : L2Field F) (e : K ≃* L2 F) {α : MulAut K} (hα 
       ring
     rw [h1, Nat.mul_div_cancel_left _ (by norm_num)]
   have hc0 : 8 * c ≠ 0 := by omega
-  rw [hCc, hKc, factorization_two_mul_odd' hc0 (hk ▸ ⟨k, rfl⟩),
-    factorization_two_mul_odd' hc0 ?_]
+  rw [hCc, hKc, factorization_two_mul_odd hc0 (hk ▸ ⟨k, rfl⟩),
+    factorization_two_mul_odd hc0 ?_]
   refine Odd.mul ?_ ?_
   · exact ⟨4 * c, by ring⟩
   · exact ⟨2 * c, by ring⟩

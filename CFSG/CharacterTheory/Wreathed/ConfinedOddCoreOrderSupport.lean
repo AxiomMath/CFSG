@@ -3,6 +3,11 @@ module
 public import CFSG.CharacterTheory.Wreathed.ConfinedOddCoreStructure
 public import CFSG.CharacterTheory.Semidihedral.Principal.RegularityInvertedOddFactorSupport
 public import CFSG.CharacterTheory.Wreathed.ReducedNoncentralInvolutionTorus
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -36,7 +41,7 @@ theorem model_y0_not_mem_center {F : Type} [Field F] [Finite F] {p f : ℕ} (hp 
   rw [htop, Subgroup.card_top, hcardH] at hcardC
   have hq3 : 3 ≤ Nat.card F := by
     rw [hcard]
-    exact ConditionalGlobalDegrees.three_le_prime_pow hp hpodd hf
+    exact three_le_prime_pow hp hpodd hf
   have hd0 : 0 < Nat.card Sigma := Nat.card_pos
   set q := Nat.card F with hq
   set d := Nat.card Sigma with hdd
@@ -235,7 +240,7 @@ theorem exists_prime_dvd_not_dvd_index [Finite G] (n : ℕ) (hn : 2 ≤ n) (S : 
     CFSG.Semidihedral.Principal.normalizer_le_centralizer_of_confined (orderOf_x n hn S e) hBodd
       hinv (fun u hu hu1 => centralizer_le_of_conf n S e hconf (hBR hu) hu1) hP'B hP'1 hPQ
       (Subgroup.map_subtype_le _)
-  obtain ⟨T, hT⟩ := CFSG.Semidihedral.Principal.exists_sylow_eq_map_of_normalizer_le Q₀ hNQ
+  obtain ⟨T, hT⟩ := exists_sylow_eq_map_of_normalizer_le Q₀ hNQ
   have hTN : (T : Subgroup G) ≤ involutionCentralizer n S e := by
     rw [hT]
     exact Subgroup.map_subtype_le _
@@ -365,13 +370,13 @@ theorem fourCentralizer_centralizes_torusCore [Finite G] [IsSimpleGroup G]
     rw [Subgroup.mem_normalizer_iff]
     intro h
     constructor
-    · exact fun hh => ambientOddCore_conj_mem _ (normalizer_le_normalizer_centralizer _ haT) hh
+    · exact fun hh => ambientOddCore_conj_mem _ (normalizer_le_centralizer_normalizer _ haT) hh
     · intro hh
       have h1 := ambientOddCore_conj_mem _
-        (normalizer_le_normalizer_centralizer _ (Subgroup.inv_mem _ haT)) hh
+        (normalizer_le_centralizer_normalizer _ (Subgroup.inv_mem _ haT)) hh
       rwa [show a⁻¹ * (a * h * a⁻¹) * a⁻¹⁻¹ = h by group] at h1
   have haCT : a ∈ Subgroup.normalizer (CT : Set G) :=
-    normalizer_le_normalizer_centralizer _ haT
+    normalizer_le_centralizer_normalizer _ haT
   set K : Subgroup G := ⁅CT, C₀⁆ with hKdef
   have haK : a ∈ Subgroup.normalizer (K : Set G) := by
     rw [Subgroup.mem_normalizer_iff_map_conj_eq, Subgroup.map_commutator,
@@ -456,7 +461,7 @@ theorem lift_inf_sylow
     exact ⟨k, by simpa using congrArg Subtype.val hk⟩
   have hR1 : ∀ r : involutionCentralizer n S e, r ∈ R → ∀ k : ℕ, r ^ 2 ^ k = 1 → r = 1 := by
     intro r hr k hk
-    have hodd := odd_orderOf_of_mem (centralizerOddCore_card_odd n S e) hr
+    have hodd := ABGTheoremB.odd_orderOf_of_mem (centralizerOddCore_card_odd n S e) hr
     have hdvd : orderOf r ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk
     have hcop : Nat.Coprime (orderOf r) (2 ^ k) :=
       Nat.Coprime.pow_right _ (Nat.coprime_two_right.mpr hodd)
@@ -487,7 +492,7 @@ theorem lift_inf_sylow
     rw [ActualCentralizerSemilinear.actual_quotient_sylow_inter_layer hnonab n hn S e hfour]
       at hgM
     obtain ⟨v, hv, hve⟩ := hgM
-    rw [ActualCentralizerSemilinear.actual_quotient_wreath_value] at hve
+    rw [centralizerOddCoreModelHom_apply] at hve
     have heq := hπS _ gN (by
       rw [centralizerModelHom_coe]
       exact BrauerWong.wreathModelHom_mem S e v) hgS hve
@@ -507,7 +512,7 @@ theorem lift_inf_sylow
             modelY (centralizerOddCoreSylow n hn S e) (centralizerOddCoreCoordinates n hn S e) :=
         Subgroup.mem_map_of_mem _ hv
       rw [← ActualCentralizerSemilinear.actual_quotient_sylow_inter_layer hnonab n hn S e hfour,
-        ActualCentralizerSemilinear.actual_quotient_wreath_value] at h1
+        centralizerOddCoreModelHom_apply] at h1
       exact h1.2
     rw [← hJM] at hgM
     obtain ⟨j, hjJ, hj⟩ := hgM
@@ -673,7 +678,7 @@ theorem lift_sylow_complement [Finite G] (n : ℕ) (hn : 2 ≤ n) (S : Sylow 2 G
       rw [hψ]
       exact orderOf_dvd_of_pow_eq_one (by rw [← map_pow, hk', map_one])
     have hd2 : orderOf (ψ (j * s)) ∣ orderOf (j * s) := orderOf_map_dvd ψ _
-    have hodd := odd_orderOf_of_mem (centralizerOddCore_card_odd n S e) hgR
+    have hodd := ABGTheoremB.odd_orderOf_of_mem (centralizerOddCore_card_odd n S e) hgR
     have hcop : Nat.Coprime (orderOf (ψ (j * s))) (2 ^ k) :=
       Nat.Coprime.pow_right _ (Nat.coprime_two_right.mpr (hodd.of_dvd_nat hd2))
     have h1 : ψ (j * s) = 1 := orderOf_eq_one_iff.mp (Nat.Coprime.eq_one_of_dvd hcop hd1)

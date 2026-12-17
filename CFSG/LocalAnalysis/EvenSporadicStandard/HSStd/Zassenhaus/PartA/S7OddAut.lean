@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S7Lam
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -10,29 +14,16 @@ open Subgroup
 
 local notation "A6" => alternatingGroup (Fin 6)
 
-theorem eq_one_of_two_group_of_odd_orderOf {T : Type} [Group T] {V : Subgroup T}
-    (hV : IsPGroup 2 V) {v : T} (hv : v ∈ V) (hodd : Odd (orderOf v)) : v = 1 := by
-  obtain ⟨k, hk⟩ := hV ⟨v, hv⟩
-  have hk' : v ^ 2 ^ k = 1 := congrArg Subtype.val hk
-  have hd : orderOf v ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk'
-  obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hd
-  rw [hi] at hodd
-  have : i = 0 := by
-    by_contra hne
-    exact (Nat.not_even_iff_odd.2 hodd) (by rw [Nat.even_pow]; exact ⟨even_two, hne⟩)
-  rw [this, pow_zero] at hi
-  exact orderOf_eq_one_iff.1 hi
-
 theorem eq_bot_of_odd_normal_mulAut_alt6 (K : Subgroup (MulAut (alternatingGroup (Fin 6))))
     [K.Normal] (hK : Odd (Nat.card K)) : K = ⊥ := by
-  have := isSimple_alt6
+  have := isSimpleGroup_alt6
   have : ((K ⊓ innA6).comap (MulAut.conj : A6 →* MulAut A6)).Normal := inferInstance
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
     ((K ⊓ innA6).comap (MulAut.conj : A6 →* MulAut A6)) with h | h
   · rw [eq_bot_iff]
     intro k hk
     rw [mem_bot]
-    refine eq_one_of_commute_conj alt6_nonabelian k fun s => ?_
+    refine eq_one_of_commute_conj LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian k fun s => ?_
     have hi : (MulAut.conj s : MulAut A6) ∈ innA6 := ⟨s, rfl⟩
     have hc : k * MulAut.conj s * k⁻¹ * (MulAut.conj s)⁻¹ ∈ K ⊓ innA6 := by
       refine mem_inf.2 ⟨?_, ?_⟩
@@ -84,7 +75,7 @@ theorem odd_normal_inf_eq_bot {T : Type} [Group T] [Finite T] (W V B M : Subgrou
     rw [Subgroup.card_map_of_injective e.injective]
     exact Odd.of_dvd_nat hM hdvd
   have hbot := @eq_bot_of_odd_normal_mulAut_alt6 _ hMap hodd
-  have := isSimple_alt6
+  have := isSimpleGroup_alt6
   rw [eq_bot_iff]
   intro m hm
   rw [mem_bot]
@@ -121,11 +112,11 @@ theorem odd_normal_inf_eq_bot {T : Type} [Group T] [Finite T] (W V B M : Subgrou
     rw [← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext (hcen b'' b''.2).symm
-  rw [center_mulAut_eq_bot alt6_nonabelian, mem_bot] at hz
+  rw [center_mulAut_eq_bot LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian, mem_bot] at hz
   have hb1 : (⟨b, hb⟩ : ↥B) = 1 := e.injective (by rw [hz, map_one])
   have hb2 : b = 1 := congrArg Subtype.val hb1
   rw [hb2, mul_one] at hmM ⊢
   have hodd' : Odd (orderOf v) := Odd.of_dvd_nat hM (Subgroup.orderOf_dvd_natCard M hmM)
-  exact eq_one_of_two_group_of_odd_orderOf hV hv hodd'
+  exact Quasithin.F53Push.eq_one_of_odd_of_mem hV hv hodd'
 
 end CFSG.EvenSporadicStandard.HSStd.Zassenhaus.PartA

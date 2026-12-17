@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.H13.L32A723a
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -191,15 +193,15 @@ theorem exists_d (C : Ctx722 G T L V H γ γ' g k) (D : Data T L V θ c) {d : G}
   have hcent : ∀ v ∈ fsuV1 T V, ∀ y ∈ Y, v * y = y * v := fun v hv y hy =>
     (v1_comm C ((pCoreOf_le 2 _).trans (oTwoUpper_le H) hy.1) hv).symm
   have hTY : T ≤ Subgroup.normalizer (Y : Set G) := fun t ht =>
-    F7.mem_normalizer_inf (le_normalizer_p (hTH ht))
-      (mem_normalizer_centralizer' (le_normalizer_oTwoUpper H (hTH ht)))
+    ABGLocalTools.mem_normalizer_inf (le_normalizer_p (hTH ht))
+      (mem_normalizer_centralizer_of_mem_normalizer (le_normalizer_oTwoUpper H (hTH ht)))
   obtain ⟨D', hlt', hD'Y, hD'4, hTD'⟩ := exists_card_four_of_lt hF.sylow.2.1 hYp hlt D.card_v1
     hcent hTY D.t_v1
   have hD'c : ∀ x ∈ D', ∀ y ∈ oTwoUpper H, x * y = y * x := fun x hx y hy =>
     (Subgroup.mem_centralizer_iff.mp (hD'Y hx).2 y hy).symm
   refine ⟨D', fun x hx => (pCoreOf_le 2 _) (hD'Y hx).1, hD'c, hD'4, hlt', ?_⟩
   rw [C.eq_kt]
-  refine sup_le (fun y hy => mem_normalizer_of_forall_conj (Q := oTwoUpper H)
+  refine sup_le (fun y hy => GH74.GLS.C3.Layer1.U1a.mem_normalizer_of_norm (M := oTwoUpper H)
     (fun y hy x hx => ?_) hy) hTD'
   rw [← hD'c x hx y hy, mul_inv_cancel_right]
   exact hx

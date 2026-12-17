@@ -7,6 +7,7 @@ public import Certificates.Kernel.Co2Syl.Letters
 public import CFSG.Certificates.Kernel.Co2J.Glue
 public import CFSG.Certificates.Kernel.Co2Syl.Words
 public import CFSG.RankThree.Co2.JFacts
+import CFSG.Shared.Certificates.Kernel.Co2Syl.Words
 
 public section
 
@@ -15,11 +16,6 @@ namespace CertificateChecks.KernelSpor.Co2J
 open CFSG.KC.Co2InvS CFSG.KC.Co2Syl CFSG.KC.Co2J CFSG.KC.TabMatGrp CFSG.RankThree.Co2
 
 local notation "M22" => Matrix (Fin 22) (Fin 22) (ZMod 2)
-
-theorem MatP_wordK' {w : List ℕ} (hw : ∀ l ∈ w, l < 42) :
-    MatP 22 (CertificateChecks.KernelSpor.Co2Syl.wordK w) = wordMat w :=
-  MatP_foldR_eq
-    (f := CertificateChecks.KernelSpor.Co2Syl.lAt CertificateChecks.KernelSpor.Co2Syl.LT) fun l hl => (rowsMat_eq_MatP (CertificateChecks.KernelSpor.Co2Syl.letters l (hw l hl))).symm
 
 theorem MatP_G {k : ℕ} (hk : k < 5) : MatP 22 (G k) = wordMat sylWords[k]! := by
   rw [Nat.eq_of_beq_eq_true (gensT k hk), MatP_wordK' (sylWords_lt k hk)]

@@ -12,18 +12,12 @@ open CFSG.KC.WrTwin CFSG.KC.WrPack CFSG.ClassicalInvolution.Q3 CFSG.ClassicalInv
 
 variable {n e pp : Nat}
 
-theorem ofVec_inv (v : Fin n → ZMod 2) : (ofVec v : Wr n)⁻¹ = ofVec v := by
-  refine Wr.ext (funext fun i => ?_) ?_
-  · rfl
-  · change (1 : Equiv.Perm (Fin n))⁻¹ = 1
-    exact inv_one
-
 theorem enc_inv_lvl (hn : n ≤ 8) (a : Wr n) :
     pm n (lvl a.perm).2 (enc (ofVec a.vec)) = enc a⁻¹ := by
   rw [lvl_snd, pm_enc hn]
   congr 1
-  conv_rhs => rw [← ofVec_mul_ofPerm a]
-  rw [mul_inv_rev, ofVec_inv]
+  conv_rhs => rw [← TL4.Mdl117.ofVec_mul_ofPerm a]
+  rw [mul_inv_rev, AE.ofVec_inv]
 
 theorem allPF_sound (hn : n ≤ 8) {P : List (Nat × Nat)} {V : List Nat} {g : Nat → Bool}
     {f : Nat → Nat → Bool} (h : allPF n P V g f = true) (a : Wr n) (hP : lvl a.perm ∈ P)
@@ -51,7 +45,7 @@ theorem okW_sound (hn : n ≤ 8) {P : List (Nat × Nat)} {V : List Nat} {w : (Na
   obtain ⟨x, hx, rfl⟩ := hV v hv
   refine ⟨σ, x, hσ, hx, ?_, ?_⟩
   · rw [wx, ← h1, h3, lvl_fst, pm_enc hn]
-  · rw [wxi, ← h2, h3, lvl_snd, pm_enc hn, mul_inv_rev, ofVec_inv]
+  · rw [wxi, ← h2, h3, lvl_snd, pm_enc hn, mul_inv_rev, AE.ofVec_inv]
 
 theorem any_beq_or (B : List Nat) (p q : Nat → Bool) :
     B.any (fun y => p y || q y) = (B.any p || B.any q) := by
@@ -92,7 +86,7 @@ theorem conj_perm_only (c z : Wr n) (hz : z.perm = 1) :
     rw [mul_perm, mul_perm, inv_perm, hz, mul_one]
     exact mul_inv_cancel _
   have hv : (ofVec c.vec : Wr n).perm = 1 := rfl
-  conv_lhs => rw [← ofVec_mul_ofPerm c]
+  conv_lhs => rw [← TL4.Mdl117.ofVec_mul_ofPerm c]
   calc ofVec c.vec * ofPerm c.perm * z * (ofVec c.vec * ofPerm c.perm)⁻¹ =
         ofVec c.vec * (ofPerm c.perm * z * (ofPerm c.perm)⁻¹) * (ofVec c.vec)⁻¹ := by group
     _ = ofPerm c.perm * z * (ofPerm c.perm)⁻¹ := by

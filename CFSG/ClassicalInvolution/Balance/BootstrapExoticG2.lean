@@ -202,7 +202,7 @@ theorem leviBlockImage_conj_rankOne_g2 {n e : ℕ} (hadm : StatedLieAdmissible .
     LeviBlockImage p e (conjSub g ((modelUniv .G2 n p e hp.out).D.rootGroup γ ⊔
       (modelUniv .G2 n p e hp.out).D.rootGroup (-γ))) := by
   obtain ⟨δ, -, -, W, hW⟩ := exists_standardPair_partner_g2 hadm hγ
-  exact Or.inl ⟨_, _, ModelFacts.linearBlockStandardPair_map_conj hW g⟩
+  exact Or.inl ⟨_, _, StandardType.ggLinearBlockPair_map_conj hW g⟩
 
 theorem fundamental_leviBlockImage_of_g2 {t : StatedLieTag} {n e : ℕ}
     (hadm : StatedLieAdmissible t n p e) (ht : t = .G2) (hp3 : p = 3) (hq : 5 ≤ p ^ e) :

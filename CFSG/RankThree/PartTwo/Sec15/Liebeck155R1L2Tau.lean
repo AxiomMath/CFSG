@@ -11,6 +11,8 @@ import CFSG.RankThree.PartTwo.Sec15.Gagen155R1HJYFactsL2
 public import CFSG.RankThree.PartTwo.Sec15.Sylow155R1CentDefs
 public import CFSG.RankThree.PartTwo.Sec15.Sylow155R1OpenSplit
 public import CFSG.RankThree.PartTwo.Sec17.RouteForms
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -86,11 +88,6 @@ private theorem res1L2T_mem_zpowers_of_cyclic {C : Type*} [Group C] [Finite C] [
     exact ⟨Finset.mem_univ _, ha⟩
   rw [← heq, Set.mem_toFinset] at this
   exact this
-
-private theorem res1L2T_mulAut_mul_conj_mul_inv (α : MulAut Y₀) (y : Y₀) :
-    α * MulAut.conj y * α⁻¹ = MulAut.conj (α y) := by
-  ext u
-  simp [MulAut.conj_apply]
 
 private theorem res1L2T_commutator_inner {n : ℕ} (hn : 2 ≤ n)
     (e : Y₀ ≃* ↥(CFSG.PGLModel.projSL 2 (GaloisField 2 n))) (α β : MulAut Y₀) {x : Y₀}
@@ -231,7 +228,7 @@ theorem res1L2T_commutator_facts {n : ℕ} (hn : 2 ≤ n)
     have h1 : ρ (z * (u : P₀) * z⁻¹) = ρ (u : P₀) := by
       rw [map_mul, map_mul, map_inv]
       calc ρ z * ρ ↑u * (ρ z)⁻¹ = ρ z * MulAut.conj y * (ρ z)⁻¹ := by rw [hyu]
-        _ = MulAut.conj (ρ z y) := res1L2T_mulAut_mul_conj_mul_inv _ _
+        _ = MulAut.conj (ρ z y) := Fischer.mul_conj_mul_inv _ _
         _ = MulAut.conj y := by rw [hzy]
         _ = ρ ↑u := hyu.symm
     rw [hinv u u.2, map_inv] at h1
@@ -323,7 +320,7 @@ private theorem res1L2T_card_le_sq_of_localRank {G : Type} [Group G] [Finite G] 
     exact Subtype.ext (by simpa using hE.2 g.1 g.2)⟩
   obtain ⟨n, hn⟩ := (IsPGroup.iff_card).mp hpg
   have hk : Nat.card E' = p ^ n := hcard.trans hn
-  have hbdd1 := CFSG.RankThreeEvenClassification.Helpers.pRank_bddAbove p hp M
+  have hbdd1 := PreuniquenessRankFour.Helpers.pRank_bddAbove p hp M
   have h1 : n ≤ CFSG.Open.pRank p M := le_csSup hbdd1 ⟨E', hE'M, hE', hk⟩
   have hbdd2 : BddAbove
       {k | ∃ H : Subgroup G, CFSG.Open.IsTwoLocal H ∧ CFSG.Open.pRank p H = k} := by
@@ -397,13 +394,6 @@ theorem res1L2_pGroup_ker_le {A : Subgroup G} {c : G} {L M : Subgroup G}
   have h1 := Sylow155R1.res1_eq_one_of_centralizes hS hY.1 hY.2.2.2.1 hsimple hcop hcomm
   exact (QuotientGroup.eq_one_iff x).mp h1
 
-omit [Finite G] in
-private theorem res1L2_conj_mem_pPrimeCoreOf {H : Subgroup G} {h x : G} (hh : h ∈ H)
-    (hx : x ∈ pPrimeCoreOf 2 H) : h * x * h⁻¹ ∈ pPrimeCoreOf 2 H := by
-  obtain ⟨x₀, hx₀, rfl⟩ := hx
-  exact ⟨⟨h, hh⟩ * x₀ * ⟨h, hh⟩⁻¹,
-    (inferInstance : (CFSG.pPrimeCore 2 ↥H).Normal).conj_mem x₀ hx₀ ⟨h, hh⟩, rfl⟩
-
 theorem res1L2_commutator_le {A : Subgroup G} {c : G} {L : Subgroup G}
     {X K Y M T P' : Subgroup G} (hS : Sec14Std G A c L) (h146 : Item146 A (lB A))
     (hC : Ctx155 A X K Y M T) (hE : End155N A X K Y M T P')
@@ -418,15 +408,9 @@ theorem res1L2_commutator_le {A : Subgroup G} {c : G} {L : Subgroup G}
   rw [Subgroup.commutator_le]
   intro o ho g hg
   have hgH := (Subgroup.zpowers_le.mpr hzH) hg
-  have h1 := res1L2_conj_mem_pPrimeCoreOf hgH (inv_mem ho)
+  have h1 := Stage2.Signalizer.Odd87.conj_mem_pPrimeCoreOf_of_mem hgH (inv_mem ho)
   rw [commutatorElement_def, show o * g * o⁻¹ * g⁻¹ = o * (g * o⁻¹ * g⁻¹) by group]
   exact mul_mem ho h1
-
-omit [Finite G] in
-theorem res1L2_centralizer_le_res1C (A L : Subgroup G) :
-    Subgroup.centralizer (A : Set G) ≤ Res1C A L := fun _ hx =>
-  Subgroup.mem_centralizer_iff.mpr fun b hb =>
-    Subgroup.mem_centralizer_iff.mp hx b (Subgroup.mem_inf.mp hb).1
 
 theorem res1L2_prop142 {A : Subgroup G} {c : G} {L : Subgroup G} {X K Y M T P' : Subgroup G}
     {Yc : Subgroup (Res1Q A L)} [Yc.Normal] (hS : Sec14Std G A c L)
@@ -474,8 +458,8 @@ theorem res1L2_prop142 {A : Subgroup G} {c : G} {L : Subgroup G} {X K Y M T P' :
     exact hEA
   have hzA : z ∈ Subgroup.centralizer (A : Set G) :=
     Subgroup.mem_centralizer_iff.mpr fun a ha => Subgroup.mem_centralizer_singleton_iff.mp (hAz ha)
-  have hOC : Ob ≤ C := hOA.trans (res1L2_centralizer_le_res1C A L)
-  have hzC' : z ∈ C := res1L2_centralizer_le_res1C A L hzA
+  have hOC : Ob ≤ C := hOA.trans (Sylow155R1.centralizer_le_res1C A L)
+  have hzC' : z ∈ C := Sylow155R1.centralizer_le_res1C A L hzA
   have hJC : J ≤ C := hJO.trans hOC
   have hcA : c ∈ A := (zpowers_mem_omegaA_iff.mp hS.zpowers_mem_omegaA).1
   obtain ⟨c', hc'Y, hc'⟩ := hY.2.2.2.1.2.1
@@ -591,20 +575,6 @@ theorem res1L2_card_le_sq {A : Subgroup G} {c : G} {L : Subgroup G} {X K Y M T :
   res1L2T_card_le_sq_of_localRank hp (res1L2_localRank_lt hS hp hp5).1 hC.mem_m.1.1 (Res1C A L)
     hEM hE
 
-omit [Finite G] in
-private theorem res1L2_conj_mem_centralizer {X : Subgroup G} {m x : G}
-    (hm : m ∈ Subgroup.normalizer (X : Set G)) (hx : x ∈ Subgroup.centralizer (X : Set G)) :
-    m * x * m⁻¹ ∈ Subgroup.centralizer (X : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro a ha
-  have hm' : m⁻¹ * a * m ∈ X := by
-    have := (Subgroup.mem_normalizer_iff.mp (inv_mem hm) a).mp ha
-    simpa using this
-  have h := Subgroup.mem_centralizer_iff.mp hx _ hm'
-  calc a * (m * x * m⁻¹) = m * ((m⁻¹ * a * m) * x) * m⁻¹ := by group
-    _ = m * (x * (m⁻¹ * a * m)) * m⁻¹ := by rw [h]
-    _ = (m * x * m⁻¹) * a := by group
-
 theorem res1L2Abs_of_tau {Q : ∀ (X : Type) [Group X], Prop} (h142 : Concl142S14)
     (hCent : Sylow155R1.Res1CentLeMN Q Res1OpenL2Type) (hCT : Res1L2CThetaZ Q)
     {A : Subgroup G} {c : G} {L : Subgroup G} (hR : Sec15R G A c L)
@@ -667,7 +637,7 @@ theorem res1L2Abs_of_tau {Q : ∀ (X : Type) [Group X], Prop} (h142 : Concl142S1
   have hp3 : p ≠ 3 := by omega
   have hzA : z ∈ Subgroup.centralizer (A : Set G) :=
     Subgroup.mem_centralizer_iff.mpr fun a ha => Subgroup.mem_centralizer_singleton_iff.mp (hAz ha)
-  have hzP : z ∈ Res1C A L := res1L2_centralizer_le_res1C A L hzA
+  have hzP : z ∈ Res1C A L := Sylow155R1.centralizer_le_res1C A L hzA
   have hjP : j ∈ Res1C A L := hJC hjJ
   have hzM : z ∈ M :=
     hC.mem_m.2 (Subgroup.mem_sup_right (CFSG.LieType.BorelTits.pCoreOf_le 2 Y hzR))
@@ -702,7 +672,7 @@ theorem res1L2Abs_of_tau {Q : ∀ (X : Type) [Group X], Prop} (h142 : Concl142S1
     exact congrArg Subtype.val hu
   · intro m hm x hx
     have hmN : (m : G) ∈ Subgroup.normalizer (X : Set G) := hMX ▸ Subgroup.mem_subgroupOf.mp hm
-    exact res1L2_conj_mem_centralizer hmN (Subgroup.mem_subgroupOf.mp hx)
+    exact EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hmN (Subgroup.mem_subgroupOf.mp hx)
   · exact Subgroup.mem_subgroupOf.mpr (Subgroup.mem_centralizer_iff.mpr fun a ha =>
       Subgroup.mem_centralizer_singleton_iff.mp (hKz (hC.le_k ha)))
   · intro x hx

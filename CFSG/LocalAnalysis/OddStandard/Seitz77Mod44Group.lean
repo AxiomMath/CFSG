@@ -128,7 +128,7 @@ theorem exists_conj_mem_zpowers {Ĥ : Type*} [Group Ĥ] (Λ : Subgroup Ĥ) (h60 
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hf : (Nat.card Λ).factorization 3 = 1 := by
     rw [h60, show (60 : ℕ) = 3 * 20 by norm_num, Nat.factorization_mul (by norm_num) (by norm_num),
-      Finsupp.add_apply, Nat.Prime.factorization_self Nat.prime_three,
+      add_apply, Nat.Prime.factorization_self Nat.prime_three,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   let h₀ : Λ := ⟨h, hh⟩
   let g₀ : Λ := ⟨g, hg⟩

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanFixedThreeGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -10,20 +12,11 @@ open CFSG.ComponentClassification.PerfectAutomorphisms (onCenterQuotient onCente
   centerQuotientHom)
 open CFSG.ComponentClassification.OuterAutomorphisms (inner Outer centerQuotientOuterHom
   centerQuotient_outer_injective)
-open CFSG.AGLEmbedding.FixedThree (FixedThreeConclusion isPGroup_zpowers_of_pow_eq_one)
+open CFSG.AGLEmbedding.FixedThree (FixedThreeConclusion)
 
 @[expose] def ThreePrimeFixedRich {K : Type*} [Group K] (β : MulAut K) : Prop :=
   ∃ S : Set K, (∀ s ∈ S, Nat.Coprime (orderOf s) 3 ∧ β s = s) ∧
     3 ∣ Nat.card (Subgroup.closure S) ∧ Nat.card (Subgroup.closure S) ≠ 0
-
-theorem card_closure_image_mulEquiv {K K' : Type*} [Group K] [Group K'] (e : K ≃* K')
-    (S : Set K) : Nat.card (Subgroup.closure (e '' S)) = Nat.card (Subgroup.closure S) := by
-  have h : Subgroup.closure (e '' S) = (Subgroup.closure S).map e.toMonoidHom := by
-    rw [MonoidHom.map_closure]
-    rfl
-  rw [h]
-  exact Nat.card_congr ((Subgroup.closure S).equivMapOfInjective e.toMonoidHom
-    e.injective).toEquiv.symm
 
 theorem ThreePrimeFixedRich.map_equiv {K K' : Type*} [Group K] [Group K'] {β : MulAut K}
     (h : ThreePrimeFixedRich β) (e : K ≃* K') :
@@ -33,8 +26,8 @@ theorem ThreePrimeFixedRich.map_equiv {K K' : Type*} [Group K] [Group K'] {β : 
   · rintro _ ⟨s, hs, rfl⟩
     refine ⟨by rw [MulEquiv.orderOf_eq]; exact (hS s hs).1, ?_⟩
     simp only [MulEquiv.trans_apply, MulEquiv.symm_apply_apply, (hS s hs).2]
-  · rwa [card_closure_image_mulEquiv]
-  · rwa [card_closure_image_mulEquiv]
+  · rwa [card_closure_image]
+  · rwa [card_closure_image]
 
 theorem ThreePrimeFixedRich.of_pair {K : Type*} [Group K] [Finite K] {β : MulAut K} {x y : K}
     (hx : β x = x) (hy : β y = y) (ox : Nat.Coprime (orderOf x) 3)
@@ -198,7 +191,7 @@ theorem fixedThreeConclusion_of_rich {X : Type} [Group X] [Finite X] {L : Subgro
     (h : ThreePrimeFixedRich (centerQuotientConj L huN)) : FixedThreeConclusion L u := by
   obtain ⟨g, ⟨k, hk⟩, hfix, hnc⟩ := exists_fixed_three_elt_of_rich hZ _ h
   left
-  refine ⟨g, g.2, isPGroup_zpowers_of_pow_eq_one (k := k) ?_, ?_, ?_⟩
+  refine ⟨g, g.2, RankThree.PartTwo.Sec21.Item21Res9Proof.isPGroup_zpowers_of_pow (k := k) ?_, ?_, ?_⟩
   · have := congrArg Subtype.val hk
     simpa using this
   · have h1 := congrArg Subtype.val hfix

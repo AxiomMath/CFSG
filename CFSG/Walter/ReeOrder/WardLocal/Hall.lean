@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Walter.ReeOrder.WardLocal.CY
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -71,7 +72,7 @@ theorem hall_coprime {q m : ℕ} (hm : q = 3 * m ^ 2) (hmodd : Odd m) :
 
 theorem ordProj_dvd_of_not_dvd {a K p : ℕ} (ha : 0 < a) (hK : 0 < K) (hpK : ¬ p ∣ K) :
     p ^ (a * K).factorization p ∣ a := by
-  rw [Nat.factorization_mul ha.ne' hK.ne', Finsupp.add_apply,
+  rw [Nat.factorization_mul ha.ne' hK.ne', add_apply,
     Nat.factorization_eq_zero_of_not_dvd hpK, add_zero]
   exact Nat.ordProj_dvd a p
 
@@ -389,8 +390,8 @@ theorem d_zero : S.d2 B.ξ₂ = 0 ∧ S.d3 B.ξ₂ = 0 ∧ S.d1 B.ξ₅ = 0 ∧ 
     S.d2 (starRingEnd ℂ ∘ B.ξ₆) = 0 :=
   ⟨S.van2 B.irr_2 B.ξ₂_S2, S.van3 B.irr_2 B.ξ₂_S3, S.van1 B.irr_5 B.ξ₅_S1,
     S.van3 B.irr_5 B.ξ₅_S3, S.van1 B.irr_6 B.ξ₆_S1, S.van3 B.irr_6 B.ξ₆_S3,
-    S.van1 (irr_conj B.irr_5) B.c5_S1, S.van2 (irr_conj B.irr_5) B.c5_S2,
-    S.van1 (irr_conj B.irr_6) B.c6_S1, S.van2 (irr_conj B.irr_6) B.c6_S2⟩
+    S.van1 (DirectProduct.star_comp_mem_blocksIrr B.irr_5) B.c5_S1, S.van2 (DirectProduct.star_comp_mem_blocksIrr B.irr_5) B.c5_S2,
+    S.van1 (DirectProduct.star_comp_mem_blocksIrr B.irr_6) B.c6_S1, S.van2 (DirectProduct.star_comp_mem_blocksIrr B.irr_6) B.c6_S2⟩
 
 omit [CharP K 3] in
 theorem xi5_one_real : starRingEnd ℂ (B.ξ₅ 1) = B.ξ₅ 1 := by rw [← deg_eq B.irr_5]; simp
@@ -765,7 +766,7 @@ theorem mul_card_dvd_minus (hm : q = 3 * m ^ 2) {x : G} (h5 : B.ξ₅ x = -1) :
       2 * q ^ 3 * (q + 1) * (q + 1 - 3 * m) := by
   have hdvd := omega_dvd B.irr_5 x (t := -1) (by rw [h5]; simp)
   rw [mul_neg_one, dvd_neg] at hdvd
-  have hcls := card_conjClass_mul_card_centralizer x
+  have hcls := card_conjClass_carrier_mul_card_centralizer x
   set c := Nat.card (Subgroup.centralizer ({x} : Set G)) with hc
   set n := Nat.card (ConjClasses.mk x).carrier with hn
   have hle := hall_le hm
@@ -792,7 +793,7 @@ theorem mul_card_dvd_plus (hm : q = 3 * m ^ 2) {x : G} (h6 : B.ξ₆ x = 1) :
       2 * q ^ 3 * (q + 1) * (q + 1 + 3 * m) := by
   have hdvd := omega_dvd B.irr_6 x (t := 1) (by rw [h6]; simp)
   rw [mul_one] at hdvd
-  have hcls := card_conjClass_mul_card_centralizer x
+  have hcls := card_conjClass_carrier_mul_card_centralizer x
   set c := Nat.card (Subgroup.centralizer ({x} : Set G)) with hc
   set n := Nat.card (ConjClasses.mk x).carrier with hn
   have hle := hall_le hm

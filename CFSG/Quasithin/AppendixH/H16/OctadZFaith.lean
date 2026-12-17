@@ -19,7 +19,7 @@ open CFSG.ASVolI.ChH CFSG.Quasithin CFSG.Quasithin.H.Mathieu CFSG.Quasithin.H.Ma
   CFSG.Quasithin.H.ModChk CFSG.Quasithin.H.Coc CFSG.Quasithin.H.FixSyl CFSG.Quasithin.H.LU24
   CFSG.Monster.Code CFSG.ASVolI.AppH CFSG.Quasithin.H156
 
-private theorem rho_mem_octV5 {γ : ↥AutPerm} (hγ : (γ : S24) ∈ octStab octad0) {y : W11}
+public theorem rho_mem_octV5 {γ : ↥AutPerm} (hγ : (γ : S24) ∈ octStab octad0) {y : W11}
     (hy : y ∈ octV5) : rhoC11 AutPerm le_rfl γ y ∈ octV5 :=
   isActsInv_octV5 (fun v => rhoC11 AutPerm le_rfl γ v)
     ⟨rhoC11 AutPerm le_rfl γ, rhoCd_mem_imgCd γ.2 hγ, rfl⟩ y hy

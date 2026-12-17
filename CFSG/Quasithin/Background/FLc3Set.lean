@@ -15,28 +15,6 @@ open CFSG.Open CFSG.Quasithin Matrix CFSG.LocalAnalysis.ComponentInitial.LinearF
 
 variable {G : Type} [Group G]
 
-theorem mem_autOn_iff {H V : Subgroup G} {a : MulAut ↥V} :
-    a ∈ autOn H V ↔ ∃ (x : G) (hx : x ∈ Subgroup.normalizer (V : Set G)), x ∈ H ∧
-      conjAct V ⟨x, hx⟩ = a :=
-  CFSG.Quasithin.AutOn.mem_autOn_iff_exists
-
-theorem conjAct_coe {V : Subgroup G} {x : G} (hx : x ∈ Subgroup.normalizer (V : Set G)) (v : ↥V) :
-    ((conjAct V ⟨x, hx⟩ v : ↥V) : G) = x * v * x⁻¹ :=
-  Subgroup.normalizerMonoidHom_apply_apply_coe V _ v
-
-theorem conjAct_conj {V : Subgroup G} {x y : G} (hx : x ∈ Subgroup.normalizer (V : Set G))
-    (hy : y ∈ Subgroup.normalizer (V : Set G)) (hxyx : x * y * x⁻¹ ∈ Subgroup.normalizer (V : Set G)) :
-    conjAct V ⟨x, hx⟩ * conjAct V ⟨y, hy⟩ * (conjAct V ⟨x, hx⟩)⁻¹ = conjAct V ⟨x * y * x⁻¹, hxyx⟩ := by
-  have : (⟨x * y * x⁻¹, hxyx⟩ : ↥(Subgroup.normalizer (V : Set G))) =
-      ⟨x, hx⟩ * ⟨y, hy⟩ * ⟨x, hx⟩⁻¹ := rfl
-  rw [this, map_mul, map_mul, map_inv]
-
-theorem autOn_mono' {H K V : Subgroup G} (h : H ≤ K) : autOn H V ≤ autOn K V :=
-  CFSG.Quasithin.AutOn.autOn_mono h
-
-theorem isPGroup_autOn {S V : Subgroup G} (hS : IsPGroup 2 S) : IsPGroup 2 (autOn S V) :=
-  CFSG.Quasithin.AutOn.isPGroup_autOn hS
-
 theorem stSetting_ctx {U L S Z₂ : Subgroup G} (hU : IsElemAbelian 2 U) {n : ℕ}
     (ρ : SLt n →* MulAut ↥U) (hρinj : Function.Injective ρ)
     (hLU : L ≤ Subgroup.normalizer (U : Set G))
@@ -47,7 +25,7 @@ theorem stSetting_ctx {U L S Z₂ : Subgroup G} (hU : IsElemAbelian 2 U) {n : �
     (hT : ∀ u ∈ Ut n, ρ u ∈ autOn S U) :
     @StSetting ↥U (commGroupOfElemAbelian hU) n ρ (autOn S U) := by
   let _ : CommGroup ↥U := commGroupOfElemAbelian hU
-  refine ⟨hρinj, isPGroup_autOn hS2, hT, ?_, ?_⟩
+  refine ⟨hρinj, H13.autOn_isPGroup hS2, hT, ?_, ?_⟩
   ·
     intro s hs y
     obtain ⟨s₀, hs₀, hs₀S, rfl⟩ := mem_autOn_iff.1 hs
@@ -74,7 +52,7 @@ theorem stSetting_ctx {U L S Z₂ : Subgroup G} (hU : IsElemAbelian 2 U) {n : �
       have h1 := congrArg (fun a : MulAut ↥U => ((a (⟨z, hZ₂ hz⟩ : ↥U) : ↥U) : G))
         (hcent l hl hlN)
       simp only [MulAut.mul_apply] at h1
-      rw [conjAct_coe hs₀, conjAct_coe hlN, conjAct_coe hlN, conjAct_coe hs₀] at h1
+      rw [SimsF5.tr_conjAct_apply hs₀, SimsF5.tr_conjAct_apply hlN, SimsF5.tr_conjAct_apply hlN, SimsF5.tr_conjAct_apply hs₀] at h1
       have h2 : s₀ * (l * z * l⁻¹) * s₀⁻¹ = l * z * l⁻¹ := by
         rw [h1, hSZ s₀ hs₀S z hz]
       refine Eq.symm ?_
@@ -86,7 +64,7 @@ theorem stSetting_ctx {U L S Z₂ : Subgroup G} (hU : IsElemAbelian 2 U) {n : �
       calc s₀ * (v : G) * s₀⁻¹ = ((v : G) * s₀) * s₀⁻¹ := by rw [← this]
         _ = v := by group
     ext v
-    rw [conjAct_coe hs₀]
+    rw [SimsF5.tr_conjAct_apply hs₀]
     exact hUc v
 
 section Twist
